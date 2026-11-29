@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-11-29, main `52adb08`, live)
+## Current handoff (2026-11-29, main docs `344bc76`+, live game `52adb08`)
+
+**Next session starts here:** [slice-1-work-map.md](slice-1-work-map.md) (how to work + Slice 1 steps with code addresses), decisions D1–D30 in [owner-feedback-2026-11-29.md](owner-feedback-2026-11-29.md), answers В1–В96 in [questions-2026-11-29.md](questions-2026-11-29.md). Helper research tasks for Wednesday: [helper-prompts-2026-11-29.md](helper-prompts-2026-11-29.md); owner inputs: [owner-todo-2026-11-29.md](owner-todo-2026-11-29.md). Work method: vertical slice (D30).
+
+## Handoff (2026-11-29, main `52adb08`, live)
 
 Released 2026-11-28: release gate, bug-hunt fixes, vendored icons, warlock 1–14 nerf (`90a20dd`); CLASS-01 warrior with the Classic trainer list (PR #36); warrior stances without switching (PR #37). Owner play-test feedback 2026-11-29 is recorded in [owner-feedback-2026-11-29.md](owner-feedback-2026-11-29.md) with decisions D1–D5 and a proposed order; **the owner asked to wait before starting** (usage limit). Rule from the owner: what he writes is to be done; if it contradicts an earlier decision, say so and say which idea is better; never raise the legal topic.
 
