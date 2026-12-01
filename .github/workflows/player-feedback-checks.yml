@@ -12,7 +12,9 @@ permissions:
   contents: read
 concurrency:
   # PR runs share refs/pull/N/merge, so a newer push to the PR cancels the older run.
-  group: player-feedback-checks-${{ github.ref }}
+  # Editing the PR text ('edited' without a base change) skips every job; it gets its own
+  # group so it no longer cancels a real run in progress.
+  group: player-feedback-checks-${{ github.ref }}${{ github.event.action == 'edited' && github.event.changes.base == null && '-edited' || '' }}
   cancel-in-progress: true
 env:
   SOURCE_COMMIT: ${{ github.sha }}

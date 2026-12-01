@@ -46,21 +46,18 @@ jobs:
           done
       - run: python3 -m unittest discover -s scripts -p test_coin_assets.py
       - run: python3 scripts/build_game.py
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-1.56.0-chromium-ubuntu-24.04
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
       - run: python3 scripts/test_dungeon_lobby.py
-      - name: Elwynn Eagan dialogue and Raelen gathering in the built game
-        run: |
-          python3 scripts/test_elwynn_dialogue_browser.py
-          python3 scripts/test_elwynn_gather_browser.py
       - name: Build combined entry and hero release candidate
         run: python3 scripts/build_combined_preview.py
-      - name: New player path for every class in the candidate (release gate)
-        run: python3 scripts/test_new_player_path_browser.py
       - name: Save backup, export, import and restore in both builds
         run: python3 scripts/test_save_backup_browser.py
-      - name: Verify eight-class training in the candidate engine
-        run: python3 scripts/test_neutral_training_browser.py
       - name: Verify the exact combined HTML before packaging
         run: python3 scripts/test_combined_preview.py
       - name: Verify the root loader against the packaged site
@@ -85,14 +82,74 @@ jobs:
           if-no-files-found: warn
           path: |
             test-results/combined-preview/
-            test-results/neutral-training-browser/
-            test-results/new-player-path/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  # The three slowest browser checks (~4 min each) run in parallel with the build job
+  # instead of after it. Each job rebuilds the same commit (the build is deterministic
+  # for a commit) and must pass before deploy; the release payload still comes only
+  # from the build job.
+  browser-checks:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: New player path for every class in the candidate (release gate)
+            combined: true
+            tests: scripts/test_new_player_path_browser.py
+            diagnostics: test-results/new-player-path/
+          - name: Verify eight-class training in the candidate engine
+            combined: true
+            tests: scripts/test_neutral_training_browser.py
+            diagnostics: test-results/neutral-training-browser/
+          - name: Elwynn Eagan dialogue and Raelen gathering in the built game
+            combined: false
+            tests: scripts/test_elwynn_dialogue_browser.py scripts/test_elwynn_gather_browser.py
+            diagnostics: test-results/elwynn/
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify release source
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+      - run: python3 scripts/build_game.py
+      - name: Build combined entry and hero release candidate
+        if: matrix.combined
+        run: python3 scripts/build_combined_preview.py
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-1.56.0-chromium-ubuntu-24.04
+      - run: python -m pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium
+      - name: ${{ matrix.name }}
+        run: |
+          for test in ${{ matrix.tests }}; do
+            python3 "$test"
+          done
+      - name: Upload browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-browser-diagnostics-${{ strategy.job-index }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: ${{ matrix.diagnostics }}
   deploy:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-    needs: build
+    needs: [build, browser-checks]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
