@@ -44,7 +44,7 @@ try:
             # pick, then cancel the cast
             y0 = pg.evaluate('scrollY'); sel.locator('[data-spec-pick="fury"]').click(); pg.wait_for_timeout(200)
             assert abs(pg.evaluate('scrollY') - y0) < 4, 'picking a spec keeps the scroll position: %s -> %s' % (y0, pg.evaluate('scrollY'))
-            go = pg.locator('#w-hero [data-spec-activate="fury"]'); assert go.count() == 1 and '2 с' in go.inner_text()
+            go = pg.locator('#w-hero [data-spec-activate="fury"]'); assert go.count() == 1 and go.inner_text().strip() == 'Активировать «Неистовство»'
             assert stored(pg)[0]['specs']['me'] == 'prot', 'picking alone changes nothing'
             go.click()
             bar = pg.locator('#az-spec-cast'); bar.wait_for(state='visible')
