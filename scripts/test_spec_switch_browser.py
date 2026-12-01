@@ -1,5 +1,5 @@
 """TALENT-01 spec selector (owner 2026-11-27, mock-up A) in the built hero-mode game: one selector in the hero tab (talents button, points per spec)
-and the party tab (spec only); switching is a 5-second cast with a bar, cancellable, saved after it ends; each spec keeps its own talent build.
+and the party tab (spec only); switching is a 2-second cast (В16) with a bar, cancellable, saved after it ends; each spec keeps its own talent build.
 Synthetic isolated save; Chromium only, not physical-device acceptance. Screenshots go to test-results/spec-switch/."""
 import functools, http.server, json, threading, time
 from pathlib import Path
@@ -26,7 +26,7 @@ try:
         for name, w, h in [('phone', 390, 844), ('desktop', 1280, 800)]:
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if name == 'phone' else 1); pg = c.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
-            pg.add_init_script("window.__plays=[];HTMLMediaElement.prototype.play=function(){window.__plays.push(this.src.slice(0,14));return Promise.resolve();};")
+            pg.add_init_script("window.__plays=[];window.__fx=0;HTMLMediaElement.prototype.play=function(){window.__plays.push(this.src.slice(0,14));return Promise.resolve();};const st0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){window.__fx++;return st0.apply(this,arguments);};")
             pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
             pg.goto(url, wait_until='load', timeout=90000)
             pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': KEY, 'v': json.dumps({'chars': [hero], 'cur': 'ss-hero', 'compAll': False, 'sound': True}, ensure_ascii=False)})
@@ -42,13 +42,14 @@ try:
             assert 'Защита' in sel.locator('[data-tree-view]').inner_text()
             sel.scroll_into_view_if_needed(); sel.screenshot(path=str(out / (name + '-hero.png')))
             # pick, then cancel the cast
-            sel.locator('[data-spec-pick="fury"]').click()
-            go = pg.locator('#w-hero [data-spec-activate="fury"]'); assert go.count() == 1 and '5 с' in go.inner_text()
+            y0 = pg.evaluate('scrollY'); sel.locator('[data-spec-pick="fury"]').click(); pg.wait_for_timeout(200)
+            assert abs(pg.evaluate('scrollY') - y0) < 4, 'picking a spec keeps the scroll position: %s -> %s' % (y0, pg.evaluate('scrollY'))
+            go = pg.locator('#w-hero [data-spec-activate="fury"]'); assert go.count() == 1 and '2 с' in go.inner_text()
             assert stored(pg)[0]['specs']['me'] == 'prot', 'picking alone changes nothing'
             go.click()
             bar = pg.locator('#az-spec-cast'); bar.wait_for(state='visible')
-            assert 'data:audio/ogg' not in pg.evaluate('window.__plays'), 'no spec sound during the cast'
-            pg.wait_for_timeout(1500)
+            assert 'data:audio/ogg' not in pg.evaluate('window.__plays') and pg.evaluate('window.__fx') == 0, 'no spec sound during the cast'
+            pg.wait_for_timeout(500)
             assert pg.locator('#w-hero [data-spec-pick]').first.is_disabled(), 'cards locked during the cast'
             bar.screenshot(path=str(out / (name + '-cast.png')))
             bar.locator('[data-spec-cancel]').click(); pg.wait_for_timeout(300)
@@ -57,9 +58,10 @@ try:
             # full cast
             pg.locator('#w-hero [data-spec-pick="fury"]').click(); pg.locator('#w-hero [data-spec-activate="fury"]').click()
             t0 = time.time(); pg.locator('#az-spec-cast').wait_for(state='detached', timeout=9000); took = time.time() - t0
-            assert 4.0 <= took <= 7.5, 'cast takes about 5 s: %.1f' % took
+            assert 1.2 <= took <= 4.0, 'cast takes about 2 s (В16): %.1f' % took
             assert any(x['specs']['me'] == 'fury' for x in stored(pg)), 'switch saved'
-            assert pg.evaluate('window.__plays').count('data:audio/ogg') == 1, 'completion plays the WotLK sound (Ogg in Chromium): %s' % pg.evaluate('window.__plays')
+            pg.wait_for_function('window.__fx===1', timeout=5000)
+            assert 'data:audio/ogg' not in pg.evaluate('window.__plays'), 'completion sound goes through the WebAudio effects bus, not a media element that interrupts music: %s' % pg.evaluate('window.__plays')
             sel = pg.locator('#w-hero [data-spec-switch="hero"]')
             assert sel.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true' and '0/21' in sel.locator('[data-tree-view]').inner_text(), 'Fury build is its own'
             assert all(x.get('specTalents', {}).get('prot') == {'shieldspec': 5, 'impbloodrage': 2, 'toughness': 1} for x in stored(pg)), 'Protection build kept'

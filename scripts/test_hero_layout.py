@@ -46,7 +46,7 @@ def run(browser,url,label,size,profile,identity):
   assert page.locator('#w-hero').evaluate('e=>e.scrollWidth<=e.clientWidth'),'Horizontal clipping'
   attr='data-integrated-skill' if cls=='warrior' else 'data-skill'
   actual=overview.locator(f'[{attr}]').evaluate_all('(ns,a)=>ns.map(n=>({id:n.getAttribute(a),available:n.dataset.available}))',attr)
-  expected=page.evaluate("""({cls,spec,level})=>(cls==='warrior'?Battle.armsIntegrated.slots(level,{},true):Battle.abilityProgression.slots(cls,spec,level)).map(s=>({id:s.id,available:String(s.available)}))""",dict(cls=cls,spec=spec,level=level))
+  expected=page.evaluate("""({cls,spec,level})=>(cls==='warrior'?Battle.armsIntegrated.slots(level,{},true):Battle.abilityProgression.slots(cls,spec,level).slice().sort((x,y)=>(x.unlockLevel||0)-(y.unlockLevel||0))).map(s=>({id:s.id,available:String(s.available)}))""",dict(cls=cls,spec=spec,level=level))
   assert actual==expected,(actual,expected)
   trigger=overview.get_by_role('button',name='Подробно',exact=True)
   helpd=page.locator('#w-hero dialog[aria-label="Подробно о характеристиках"]')

@@ -131,7 +131,7 @@ JS = r"""
         + (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')
         + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" data-tw-hide>Скрыть</button></div>') + '</div>';
     }
-    const status = s0.live ? (s0.level < 15 ? 'Таланты откроются на 15 уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : (talentRules(tree) ? 'Распределение — когда эта ветка станет вашей' : 'Только просмотр · скоро');
+    const status = s0.live ? (s0.level < 15 ? 'Таланты откроются на 15 уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : (talentRules(tree) ? '' : 'Только просмотр · скоро') /* шаг 2: без надписи «Распределение — когда…» */;
     d.innerHTML = '<div class="tw-wrap"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
       + '<div class="tw-portrait" aria-hidden="true">' + classBadge(S.main, specKey('me')) + '</div>'
       + '<button type="button" class="tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
