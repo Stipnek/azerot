@@ -56,6 +56,11 @@
    "name": "Spec cards: the spec name never breaks mid-word (the last letter of «Неистовство» no longer wraps), smaller font on narrow screens",
    "old": ".az-spec-card{min-height:56px;padding:6px 2px;font-size:14px;overflow-wrap:anywhere}",
    "new": ".az-spec-card{min-height:56px;padding:6px 2px;font-size:14px;overflow-wrap:anywhere}.az-spec-card>span{white-space:nowrap;overflow-wrap:normal;font-size:clamp(11px,3.3vw,14px);max-width:100%}"
+  },
+  {
+   "name": "Spec activate button without the cast time (owner 2026-12-01)",
+   "old": "'\">Активировать «' + esc(c.specs[pick].name) + '» · ' + SPEC_CAST_MS / 1000 + ' с</button>'",
+   "new": "'\">Активировать «' + esc(c.specs[pick].name) + '»</button>' /* владелец 2026-12-01: без « · 2 с», время видно на полосе каста */"
   }
  ]
 }
