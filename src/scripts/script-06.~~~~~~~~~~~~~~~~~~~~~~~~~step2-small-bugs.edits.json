@@ -1,0 +1,41 @@
+{
+ "sourceSha256": "d6b8884a64eac761cbb061e28a3cfe001324a01b19917a813ae6bb6c1a0879c3",
+ "description": "Slice 1 step 2 small bugs (owner feedback section A).",
+ "edits": [
+  {
+   "name": "Companion racials: party heroes from the tavern carry their race into battle, not only the main hero",
+   "old": "race: S.hero && k === 'me' ? S.hero.race : undefined,",
+   "new": "race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */"
+  },
+  {
+   "name": "Battle summary meters: multi-word names show the first word, full name in the tooltip",
+   "old": "unitBadge(h) + ' ' + esc(h.name) + '</span><span>' + Math.round(h.stats[key])",
+   "new": "unitBadge(h) + ' <span title=\"' + esc(h.name) + '\">' + esc(String(h.name).trim().split(/\\s+/)[0]) + '</span></span><span>' + Math.round(h.stats[key])"
+  },
+  {
+   "name": "Party spec switch: no duplicated free / out-of-combat captions",
+   "old": "<p class=\"sect\" style=\"margin:0\">Специализация</p><small>вне боя · бесплатно</small></div>'",
+   "new": "<p class=\"sect\" style=\"margin:0\">Специализация</p>' + (hero ? '<small>вне боя · бесплатно</small>' : '') + '</div>'"
+  },
+  {
+   "name": "Party spec switch: drop the second free / out-of-combat hint",
+   "old": "'Таланты у каждой специализации свои: вернётся раскладка «' + esc(c.specs[pick].name) + '».' : 'Смена бесплатная, только вне боя.') + '</p>'",
+   "new": "'Таланты у каждой специализации свои: вернётся раскладка «' + esc(c.specs[pick].name) + '».' : '') + '</p>'"
+  },
+  {
+   "name": "Spec pick keeps the scroll position (re-render no longer jumps to the top)",
+   "old": "  function specRefresh() {\n    if (S.hero && typeof renderHero === 'function'",
+   "new": "  function specRefresh() {\n    const keepY = typeof window !== 'undefined' ? window.scrollY : 0; /* шаг 2: перерисовка не прыгает наверх */\n    try { specRefreshNow(); } finally { if (typeof window !== 'undefined' && window.scrollY !== keepY) window.scrollTo(0, keepY); }\n  }\n  function specRefreshNow() {\n    if (S.hero && typeof renderHero === 'function'"
+  },
+  {
+   "name": "Hero skill list in unlock-level order",
+   "old": "B.abilityProgression.slots(k, auKey, ownLevel).map(function (slot) {",
+   "new": "B.abilityProgression.slots(k, auKey, ownLevel).slice().sort(function (a, b) { return (a.unlockLevel || 0) - (b.unlockLevel || 0); }).map(function (slot) { /* шаг 2: по уровню открытия */"
+  },
+  {
+   "name": "Neutral training skill list in unlock-level order",
+   "old": "B.neutralTraining.slots(cls,level).map(function(slot){",
+   "new": "B.neutralTraining.slots(cls,level).slice().sort(function(a,b){return (a.unlockLevel||0)-(b.unlockLevel||0);}).map(function(slot){"
+  }
+ ]
+}
