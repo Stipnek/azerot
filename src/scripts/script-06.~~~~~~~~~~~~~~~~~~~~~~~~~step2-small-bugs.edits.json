@@ -36,6 +36,21 @@
    "name": "Neutral training skill list in unlock-level order",
    "old": "B.neutralTraining.slots(cls,level).map(function(slot){",
    "new": "B.neutralTraining.slots(cls,level).slice().sort(function(a,b){return (a.unlockLevel||0)-(b.unlockLevel||0);}).map(function(slot){"
+  },
+  {
+   "name": "Spec change sound through the WebAudio effects bus, not a media element (background music no longer switches)",
+   "old": "    try {\n      const a = specCastSound.el || (specCastSound.el = new Audio());",
+   "new": "    /* Шаг 2 (отзыв, раздел А): отдельный <audio> на телефоне забирает аудиофокус у фоновой музыки. Звук идёт через WebAudio-шину эффектов (громкость эффектов из настроек), музыку не трогает. */\n    try {\n      const AC = window.AudioContext || window.webkitAudioContext;\n      if (AC && window.AzerothAudio && window.AzerothAudio.effectsOutput) {\n        if (!actx) actx = new AC();\n        if (actx.state === 'suspended') actx.resume();\n        const ctx = actx, play = function (buf) { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(); };\n        if (specCastSound.buf) { play(specCastSound.buf); return; }\n        const bytes = function (uri) { const bin = atob(uri.slice(uri.indexOf(',') + 1)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };\n        const decode = function (uri, fail) { ctx.decodeAudioData(bytes(uri), function (buf) { specCastSound.buf = buf; play(buf); }, fail); };\n        decode(SPEC_SOUND.ogg, function () { decode(SPEC_SOUND.mp3, function () {}); });\n        return;\n      }\n    } catch (e) {}\n    try {\n      const a = specCastSound.el || (specCastSound.el = new Audio());"
+  },
+  {
+   "name": "Spec change cast takes 2 seconds (В16)",
+   "old": "  const SPEC_CAST_MS = 5000;",
+   "new": "  const SPEC_CAST_MS = 2000; /* В16: каст смены спека 2 с */"
+  },
+  {
+   "name": "Hero spec hint names the 2-second cast",
+   "old": "чтобы сменить её (5 секунд, вне боя, бесплатно).",
+   "new": "чтобы сменить её (2 секунды, вне боя, бесплатно)."
   }
  ]
 }
