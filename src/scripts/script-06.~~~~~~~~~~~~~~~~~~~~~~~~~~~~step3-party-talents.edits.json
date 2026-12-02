@@ -1,21 +1,36 @@
 {
  "sourceSha256": "d6b8884a64eac761cbb061e28a3cfe001324a01b19917a813ae6bb6c1a0879c3",
- "description": "Slice 1 step 3 (owner 2026-12-02): the «Отряд» spec selector also has the talents button of the active spec, so a role change for a fight or dungeon is finished without leaving the party tab (supersedes «party tab: spec only» of mock-up A). Spec cards and the talents button show free points in words («свободно N», «всё вложено») instead of spent/budget, which read as «8 points per tree».",
+ "description": "Slice 1 step 3 (owner 2026-12-02): the «Отряд» spec selector has the active spec's talents button, so a role change is finished in the party tab (supersedes «party tab: spec only» of mock-up A). Owner: fewer captions, as in WoW — no talent points on spec cards or the talents button (they are in the talent window), no «вне боя · бесплатно» / «Нажмите… 2 секунды» / «Таланты у каждой специализации свои» hints.",
  "edits": [
   {
-   "name": "Helper: free talent points in words",
-   "old": "  function specSelectorHtml(where) {",
-   "new": "  function specFreeText(key, short) {\n    const p = specPoints(key); if (!p) return '';\n    const m = p.split('/'), budget = Number(m[1]), free = budget - Number(m[0]);\n    if (!(budget > 0)) return '';\n    return free > 0 ? 'свободно ' + free : (short ? '' : 'всё вложено');\n  }\n  function specSelectorHtml(where) {"
+   "name": "Spec cards: no «· активна» (the active card is outlined)",
+   "old": "(on && !hero ? ' · активна' : '')",
+   "new": "''"
   },
   {
-   "name": "Spec cards in both tabs show free talent points",
+   "name": "Book talents section: no «Очки: x / y» (points are in the talent window)",
+   "old": "(s0.level < 15 ? 'Откроются на 15 уровне.' : 'Очки: ' + s0.spent + ' / ' + s0.budget + '.')",
+   "new": "(s0.level < 15 ? 'Откроются на 15 уровне.' : '')"
+  },
+  {
+   "name": "Spec cards: role only, no talent points",
    "old": "pts = hero ? specPoints(key) : '';",
-   "new": "pts = specFreeText(key, false);"
+   "new": "pts = '';"
   },
   {
-   "name": "Talents button: free points of the active spec",
+   "name": "Talents button: no points (shown in the talent window)",
    "old": "    const pts = hero ? specPoints(active) : '';\n",
-   "new": "    const pts = specFreeText(active, true);\n"
+   "new": "    const pts = '';\n"
+  },
+  {
+   "name": "No explanatory hints under the selector (cast bar shows the switch)",
+   "old": "    const note = specCast ? '<p class=\"hint\" role=\"status\">Идёт смена специализации: «' + esc(c.specs[specCast.spec].name) + '».</p>'\n      : pick ? '<p class=\"hint\">' + (hero ? 'Таланты у каждой специализации свои: вернётся раскладка «' + esc(c.specs[pick].name) + '».' : '') + '</p>'\n      : hero ? '<p class=\"hint\">Активна: <b>' + esc(c.specs[active].name) + '</b>. Нажмите другую специализацию, чтобы сменить её (2 секунды, вне боя, бесплатно).</p>' : '';",
+   "new": "    const note = specCast ? '<p class=\"az-sr\" role=\"status\" style=\"position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)\">Смена специализации: «' + esc(c.specs[specCast.spec].name) + '».</p>' : '';"
+  },
+  {
+   "name": "No «вне боя · бесплатно» caption",
+   "old": "(hero ? '<small>вне боя · бесплатно</small>' : '')",
+   "new": "''"
   },
   {
    "name": "Party selector: talents button of the active spec",

@@ -128,3 +128,9 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-book-head small{color:var(--muted);font-size:12.5px}
 .az-book-card-h>div{flex:1;min-width:0;text-align:left}
 .az-book-card-h h2{text-align:left}
+/* Owner 2026-12-02: the active spec must look active (fewer captions, more visual). */
+.az-spec .az-spec-cards .az-spec-card[aria-checked=false]:not(.az-spec-picked){color:var(--muted)}
+.az-spec .az-spec-cards .az-spec-card[aria-checked=false]:not(.az-spec-picked) .az-spec-icon{filter:grayscale(.85);opacity:.6;border-color:var(--line)}
+.az-spec .az-spec-cards .az-spec-card[aria-checked=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 30%,var(--panel)),var(--panel));border:2px solid var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
+.az-spec .az-spec-cards .az-spec-card[aria-checked=true] .az-spec-icon{box-shadow:0 0 8px var(--gold);transform:scale(1.12)}
+.az-spec .az-spec-cards .az-spec-card.az-spec-picked{border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
