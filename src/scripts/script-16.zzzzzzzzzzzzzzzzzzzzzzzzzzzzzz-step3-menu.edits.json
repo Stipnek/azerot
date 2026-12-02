@@ -1,0 +1,11 @@
+{
+ "sourceSha256": "4578cf91cc349ebcbf8ee879b2f16ff701649966202f9841f0b97e4bc76bb2bd",
+ "description": "Slice 1 step 3 sector 1: the skill grouping helper is shared with the «Умения» tab (script-06 renderBook).",
+ "edits": [
+  {
+   "name": "Expose the grouping helper for the «Умения» tab",
+   "old": "  /* HERO_SKILL_GROUPS_END */\n",
+   "new": "  /* HERO_SKILL_GROUPS_END */\n  window.azGroupHeroSkills = groupHeroSkills;\n"
+  }
+ ]
+}

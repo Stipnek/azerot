@@ -36,18 +36,25 @@ def run(browser,url,label,size,profile,identity):
   page.locator('#bnav [data-tab="hero"]').click()
   overview=page.locator('#w-hero > .az-hero-content:visible')
   expect(overview).to_have_count(1);saved=snapshot()
-  expect(overview.locator('details.sk')).to_be_visible()
-  expect(overview.locator('details.sk')).to_have_attribute('open','')
-  expect(overview.locator('details.sk > summary')).to_have_text('Умения')
+  # Slice 1 step 3 (D3, В41): skills are in the «Умения» tab, not in «Герой».
+  expect(overview.locator('details.sk')).to_have_count(0)
   order=overview.evaluate("""e=>[...e.children].map(n=>n.querySelector('.hstats')?'stats':n.querySelector('details.sk')?'skills':n.querySelector('.sect')?.textContent==='Специализация'?'spec':'other')""")
-  assert order[:3]==['stats','skills','spec'],order
+  assert order[:2]==['stats','spec'],order
+  page.locator('#bnav [data-tab="book"]').click()
+  book=page.locator('#w-book:visible');expect(book).to_have_count(1)
+  expect(book.locator('details.sk')).to_be_visible()
+  expect(book.locator('details.sk')).to_have_attribute('open','')
+  expect(book.locator('details.sk > summary')).to_have_text('Умения')
+  expect(book.locator('[data-tw-launch]')).to_have_count(1 if cls=='warrior' else 0)
+  assert page.locator('#w-book').evaluate('e=>e.scrollWidth<=e.clientWidth'),'Horizontal clipping in the book'
   expect(overview.locator('[data-arms-panel]')).to_have_count(0)
   expect(overview.locator('.hstats').locator('..').locator(':scope > p.hint')).to_have_count(0)
   assert page.locator('#w-hero').evaluate('e=>e.scrollWidth<=e.clientWidth'),'Horizontal clipping'
   attr='data-integrated-skill' if cls=='warrior' else 'data-skill'
-  actual=overview.locator(f'[{attr}]').evaluate_all('(ns,a)=>ns.map(n=>({id:n.getAttribute(a),available:n.dataset.available}))',attr)
+  actual=book.locator(f'[{attr}]').evaluate_all('(ns,a)=>ns.map(n=>({id:n.getAttribute(a),available:n.dataset.available}))',attr)
   expected=page.evaluate("""({cls,spec,level})=>(cls==='warrior'?Battle.armsIntegrated.slots(level,{},true):Battle.abilityProgression.slots(cls,spec,level).slice().sort((x,y)=>(x.unlockLevel||0)-(y.unlockLevel||0))).map(s=>({id:s.id,available:String(s.available)}))""",dict(cls=cls,spec=spec,level=level))
   assert actual==expected,(actual,expected)
+  page.locator('#bnav [data-tab="hero"]').click();expect(overview).to_have_count(1)
   trigger=overview.get_by_role('button',name='Подробно',exact=True)
   helpd=page.locator('#w-hero dialog[aria-label="Подробно о характеристиках"]')
   trigger.scroll_into_view_if_needed()
@@ -68,12 +75,12 @@ def run(browser,url,label,size,profile,identity):
   more.click();extra=page.locator('#w-hero dialog[aria-label="Дополнительные сведения"]')
   expect(extra).to_be_visible()
   expect(extra.locator('[data-arms-panel]')).to_have_count(0)  # talents now open in the Classic talent window (launcher in the overview)
-  expect(overview.locator('[data-tw-launch]')).to_have_count(1 if cls=='warrior' else 0)
+  expect(overview.locator('[data-tw-launch]')).to_have_count(1 if cls=='warrior' else 0)  # spec selector keeps its talents button until sector 2
   extra.locator(':scope > button').first.click();expect(extra).to_be_hidden();expect(more).to_be_focused()
   page.locator('#w-hero').get_by_role('button',name='Экипировка',exact=True).click()
   gear=page.locator('dialog.az-full-gear[open]');expect(gear).to_be_visible()
   gear.get_by_role('button',name='Назад к герою',exact=True).click();expect(gear).to_have_count(0)
-  expect(overview.locator('details.sk')).to_be_visible()
+  expect(overview.locator('.hstats')).to_be_visible()
   assert snapshot()==saved and snapshot()[1]==MARKER,'UI wrote isolated or normal saves'
   assert not errors,errors
   result['status']='passed'

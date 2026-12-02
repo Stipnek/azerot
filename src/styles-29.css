@@ -89,3 +89,8 @@
 @media (max-width:420px){#dm-lobby .az-dm-nav button{padding-inline:.16rem}}
 @media (max-width:20rem){.az-dm-footer{grid-template-columns:1fr}}
 @media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 8px))}}
+/* Slice 1 step 3 sector 1: six-button bottom menu with WoW icons (В39). */
+#bnav .i img{display:block;width:26px;height:26px;border-radius:5px;border:1px solid #0006;box-shadow:0 1px 2px #0004}
+#bnav button[aria-current="page"] .i img{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 6px #e8bd6899}
+#bnav button{white-space:nowrap}
+@media (max-width:520px){body.navon #bnav{padding-left:6px;padding-right:6px;gap:4px}body.navon #bnav button{min-width:0;padding-left:2px;padding-right:2px;font-size:12px}}

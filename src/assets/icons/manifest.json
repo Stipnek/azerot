@@ -290,6 +290,10 @@
    "bytes": 1890,
    "sha256": "381b0c671135dc229752506d781af08778a2326b66c91d09a4028948e322e7dd"
   },
+  "inv_banner_02": {
+   "bytes": 1736,
+   "sha256": "351e65e832acaa7bdb8cd76311a5413921b98b5c3c094d3e10d4e2c87670011a"
+  },
   "inv_enchant_essenceeternallarge": {
    "bytes": 1185,
    "sha256": "e0ac46b3c56d21f55cb4ac021abb79e40c70dbc63a79a3b89394dea06902077a"
@@ -302,9 +306,25 @@
    "bytes": 1745,
    "sha256": "1b98b7b6467c5108aec5ef66efd18996d64487086a628767f01610d3fb024cd6"
   },
+  "inv_helmet_03": {
+   "bytes": 1677,
+   "sha256": "2ed01436fef8c4563e821d964256cd36e7e7510484017389fcca5962488fc4c2"
+  },
   "inv_mace_01": {
    "bytes": 1654,
    "sha256": "913b85406ffd514016112275e38475ea90e0ebc03546ba59324b1994d0b9ad60"
+  },
+  "inv_misc_book_09": {
+   "bytes": 1807,
+   "sha256": "96e78430bca4f44617baecbb548c3d99e2a1e84318e33850212a48e300c5b0ad"
+  },
+  "inv_misc_gear_01": {
+   "bytes": 1838,
+   "sha256": "fb090b995c7dd4a40557ff711afb900d411c46a4ec892b6d4c4651d67e9ea53f"
+  },
+  "inv_misc_map_01": {
+   "bytes": 1511,
+   "sha256": "5ee26bb93b3e618c53c8979f54079d8d2adf3515b74933e7b94c36c085b18bca"
   },
   "inv_misc_monsterclaw_03": {
    "bytes": 2089,
@@ -401,6 +421,10 @@
   "spell_arcane_starfire": {
    "bytes": 2045,
    "sha256": "60e0ad33a1772e6de86dbf97f5c994d452cd713d6c10096255ae6e92b2e6d230"
+  },
+  "spell_arcane_teleportstormwind": {
+   "bytes": 1684,
+   "sha256": "805319e7695464ac845c04bd55cf46646d061fa2fe395dab2481f939621ba70f"
   },
   "spell_fire_firearmor": {
    "bytes": 1974,
