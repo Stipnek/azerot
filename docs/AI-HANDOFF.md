@@ -2,6 +2,10 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
+## Current handoff (2026-12-02 evening)
+
+Step 3 sectors 1–2 (bottom menu, skill book) and the owner's screenshot fixes are on `claude/gracious-meitner-9zaen3`, PR #43, CI green; **owner: do not merge until everything is checked**. Next: step 3 sector 3, the battle skill bar (D6), then the remaining step 3 items in order. Owner rules added to the work map memo: fewer captions, more visual; WoW icons always; stay on the documented order.
+
 ## Current handoff (2026-12-02, live `6e32d1d`)
 
 **Next session starts here:** [slice-1-work-map.md](slice-1-work-map.md), step 3. Done 2026-12-01: step 1 (save backup/export/import/restore, PR #38), most of step 2 (PR #38, #40; remaining items listed under step 2), CI speed-up (PR #39: Publish ~6–8 min, three heavy browser checks in parallel). New owner rules in the work map memo: fast path for small UI changes, and screenshot/video approval before every merge. The session environment allows `stipnek.github.io` for live checks.

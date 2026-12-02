@@ -89,3 +89,58 @@
 @media (max-width:420px){#dm-lobby .az-dm-nav button{padding-inline:.16rem}}
 @media (max-width:20rem){.az-dm-footer{grid-template-columns:1fr}}
 @media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 8px))}}
+/* Slice 1 step 3 sector 1: six-button bottom menu with WoW icons (В39). */
+#bnav .i img{display:block;width:26px;height:26px;border-radius:5px;border:1px solid #0006;box-shadow:0 1px 2px #0004}
+#bnav button[aria-current="page"] .i img{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 6px #e8bd6899}
+#bnav button{white-space:nowrap}
+@media (max-width:520px){body.navon #bnav{padding-left:6px;padding-right:6px;gap:4px}body.navon #bnav button{min-width:0;padding-left:2px;padding-right:2px;font-size:12px}}
+/* Slice 1 step 3 sector 2: skill book (D7). Game palette; layout only. */
+.az-skill-book .az-book-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.az-skill-book .az-book-tabs .btn{min-height:40px;padding:6px 10px;font-size:13px}
+.az-skill-book .az-book-tabs .btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.az-skill-book .az-book-tabs small{opacity:.7;font-weight:400}
+.az-book-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media (min-width:700px){.az-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.az-book-tile{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:5px 6px;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}
+.az-book-tile:hover,.az-book-tile:focus-visible{border-color:var(--gold)}
+.az-book-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;font-size:26px;line-height:1}
+.az-book-ic img{width:40px;height:40px;border-radius:5px;border:1px solid #0006}
+.az-book-ic .az-skill-icon{width:40px;height:40px}
+.az-book-nm{display:grid;min-width:0;line-height:1.2}
+.az-book-nm b{font-size:13.5px;overflow-wrap:anywhere}
+.az-book-nm small{font-size:11.5px;color:var(--muted)}
+.az-book-locked .az-book-ic{filter:grayscale(1);opacity:.55}
+.az-book-locked .az-book-nm b{color:var(--muted)}
+dialog.az-book-dlg{width:min(560px,calc(100vw - 24px));max-height:86dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+dialog.az-book-dlg .az-book-x{float:right;min-height:40px}
+dialog.az-book-dlg .az-skill-book{border:0;padding:0;background:none}
+.az-book-card-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.az-book-card-h h2{margin:0;font-size:19px}
+.az-book-card-h .hint{margin:2px 0 0}
+dialog.az-book-dlg h3{margin:12px 0 2px;font-size:14px;color:var(--gold)}
+dialog.az-book-dlg p{margin:0}
+.az-book-classic{margin-top:12px!important;color:var(--muted);opacity:.85}
+button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
+.az-book-head{display:flex;align-items:center;gap:10px}
+.az-book-head .az-badge{--az-size:40px;flex:none}
+.az-book-head div{display:grid;line-height:1.25}
+.az-book-head b{font-size:17px}
+.az-book-head small{color:var(--muted);font-size:12.5px}
+.az-book-card-h>div{flex:1;min-width:0;text-align:left}
+.az-book-card-h h2{text-align:left}
+/* Owner 2026-12-02: the active spec must look active (fewer captions, more visual). */
+.az-spec .az-spec-cards .az-spec-card[aria-checked=false]:not(.az-spec-picked){color:var(--muted)}
+.az-spec .az-spec-cards .az-spec-card[aria-checked=false]:not(.az-spec-picked) .az-spec-icon{filter:grayscale(.85);opacity:.6;border-color:var(--line)}
+.az-spec .az-spec-cards .az-spec-card[aria-checked=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 30%,var(--panel)),var(--panel));border:2px solid var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
+.az-spec .az-spec-cards .az-spec-card[aria-checked=true] .az-spec-icon{box-shadow:0 0 8px var(--gold);transform:scale(1.12)}
+.az-spec .az-spec-cards .az-spec-card.az-spec-picked{border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+img.az-aura-ic{display:inline-block;vertical-align:-4px;border-radius:4px;border:1px solid #0006}
+.az-book-ic img.az-aura-ic,.sic img.az-aura-ic{vertical-align:middle}
+/* Slice 1 step 3 sector 3 (D6, В31–В33): battle bar. Next skill: gold frame; situational cell set apart and fading; proc icon over the hero. */
+#skillbar .abrow .ab.pre{outline:3px solid #ffd75e;outline-offset:1px;box-shadow:0 0 12px #ffd75e,0 0 4px #ffd75e inset}
+#skillbar .abrow .ab.sit{margin-left:10px;position:relative;opacity:calc(1 - var(--sit-age,0) * .55)}
+#skillbar .abrow .ab.sit::before{content:"";position:absolute;left:-8px;top:12%;bottom:12%;width:2px;border-radius:1px;background:#ffd75e88}
+#skillbar .abrow .ab.sit.pre{opacity:1}
+#skillbar .abrow .ab.sit.empty{background:#0006;border-style:dashed;border-color:#ffd75e66}
+.ffct.az-proc{font-size:0;animation:frise 1.1s ease-out forwards}
+.ffct.az-proc .az-skill-icon,.ffct.az-proc img{width:32px;height:32px;border-radius:5px;box-shadow:0 0 10px #ffd75e}

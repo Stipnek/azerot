@@ -12,9 +12,8 @@ const passiveHelper = source.match(/  function passivesOf\(sp\) \{[^\n]*\}/);
 assert.ok(passiveHelper, 'load the real passive helper used by skillsHtml');
 // Every skills view must pass the displayed character's own level; a new view must be added here explicitly.
 const callers = [
-  'skillsHtml(S.main, sp, cl, true, lv)',
+  'skillsHtml(cls, sp, c, isMain, lv)', // skill book (slice 1 step 3): lv = hLevel(k) of the hero whose book it is
   "skillsHtml(ck, sp, c, k === 'me', hLevel(k))",
-  'skillsHtml(x.cls,B.specOf(x.cls,x.sp),B.CLASSES[x.cls],false,hLevel(id))',
   'skillsHtml(x.cls,B.specOf(x.cls,x.sp),B.CLASSES[x.cls],false,1)'
 ];
 for (const call of callers) assert.equal(source.split(call).length - 1, 1, 'caller wired once: ' + call);
@@ -23,7 +22,8 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 function renderer(progression) {
   return vm.runInNewContext(passiveHelper[0] + '\n(' + source.slice(start, end).trim() + ')', {
     B: { ...B, abilityProgression: progression }, openSk: {}, esc,
-    wowIcon() { return '<i class="test-icon"></i>'; }
+    wowIcon() { return '<i class="test-icon"></i>'; },
+    auraIcon() { return '<i class="test-aura"></i>'; }
   });
 }
 function row(html, id) {

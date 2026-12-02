@@ -64,6 +64,7 @@
       <aside class="az-desktop-guide"><h2>Приключения в Азероте</h2><p>Выбери задание в журнале справа или нажми на метку на карте. Здесь появятся описание, цель и доступные действия.</p><p>Кнопка «Карта мира» открывает путешествия между доступными территориями. Герой, отряд и настройки находятся на панели навигации.</p></aside>
 </div>
       <div class="more hero" id="w-hero" hidden></div>
+      <div class="more hero az-book" id="w-book" hidden></div>
       <div class="more" id="w-more" hidden>
         <div class="box"><p class="sect">Меню</p><button class="btn" id="tosel">К выбору персонажа</button></div>
         <div class="box" id="az-settings"><p class="sect">Звук и музыка</p><label class="chk"><input type="checkbox" id="az-enabled" checked> Включить звук</label><label class="az-slider" for="az-master">Общая громкость<output id="az-master-value">100%</output><input type="range" id="az-master" min="0" max="100" value="100" aria-label="Общая громкость"></label><label class="chk"><input type="checkbox" id="az-musicEnabled" checked> Музыка</label><label class="az-slider" for="az-music">Громкость музыки<output id="az-music-value">30%</output><input type="range" id="az-music" min="0" max="100" value="30" aria-label="Громкость музыки"></label><label class="chk"><input type="checkbox" id="chk-snd"> Звуковые эффекты</label><label class="az-slider" for="az-sfx">Громкость эффектов<output id="az-sfx-value">100%</output><input type="range" id="az-sfx" min="0" max="100" value="100" aria-label="Громкость эффектов"></label><p class="hint" id="az-status" role="status"></p><p class="hint" id="az-time-status"></p><p class="hint" id="az-fallback"></p><p class="hint">День: 06:00–18:00, ночь: 18:00–06:00 по местному времени устройства. В Западном Крае днём DayPlains01–02, ночью NightPlains01–02. В лесных зонах пока DayForest01–03.</p><p class="hint">Звук входа синтезированный, не оригинальная запись Blizzard. Настройки сохраняются.</p></div><div class="box"><p class="sect">Тест</p><label class="chk"><input type="checkbox" id="az-force-night"> Включить ночную музыку (тест)</label><p class="hint">Принудительно включает ночные треки. Сними галочку, чтобы вернуться к времени устройства. Пока ночные треки есть только для Западного Края.</p>
@@ -85,10 +86,11 @@
   </section>
   <div class="holdring" id="holdring" hidden aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="20"/><circle class="fg" cx="24" cy="24" r="20"/></svg></div>
   <nav class="bnav" id="bnav" aria-label="Навигация" hidden>
-    <button type="button" data-tab="hero"><span class="i" aria-hidden="true">🧙</span>Герой</button>
-    <button type="button" data-tab="party"><span class="i" aria-hidden="true">🛡️</span>Отряд</button>
-    <button type="button" data-tab="map" class="big"><span class="i" aria-hidden="true">🗺️</span>Карта</button>
-    <button type="button" data-tab="more"><span class="i" aria-hidden="true">☰</span>Ещё</button>
+    <button type="button" data-tab="hero"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_helmet_03.jpg"></span>Герой</button>
+    <button type="button" data-tab="book"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg"></span>Умения</button>
+    <button type="button" data-tab="party"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_banner_02.jpg"></span>Отряд</button>
+    <button type="button" data-tab="map" class="big"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_map_01.jpg"></span>Карта</button>
+    <button type="button" data-tab="more"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_gear_01.jpg"></span>Ещё</button>
   </nav>
   <div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Подробнее" hidden><div class="pop-b"><button class="btn pop-x" id="pop-x" aria-label="Закрыть">✕</button><div id="pop-c"></div></div></div>
   <dialog id="sel-all-dialog" aria-labelledby="sel-all-title"><div class="sel-all-head"><h2 id="sel-all-title">Все персонажи</h2><button class="btn" id="sel-all-close" aria-label="Закрыть">Закрыть</button></div><div id="sel-all-list" class="chars" role="group" aria-label="Все персонажи"></div></dialog>

@@ -53,11 +53,11 @@ def run(browser, label, viewport):
         page.locator('#bnav [data-tab="hero"]').click()
         expect(page.locator('#w-hero .hname')).to_have_text('Общий тест')
 
-    dialog = page.locator('#w-hero dialog[aria-label="Дополнительные сведения"]')
     talents = page.locator('dialog.az-talents')
     rank_button = talents.locator('[data-tw-node="ihs"]')
     def open_talents():
-        page.locator('#w-hero [data-tw-launch] [data-tree-view]').click()
+        page.locator('#bnav [data-tab="book"]').click(); page.locator('#w-book [data-book-tab="talents"]').click()  # talents live in «Умения»
+        page.locator('#w-book [data-tw-launch] [data-tree-view]').click()
         expect(talents).to_be_visible()
     try:
         page.goto(URL, wait_until='domcontentloaded', timeout=90000)
@@ -89,6 +89,7 @@ def run(browser, label, viewport):
         page.screenshot(path=str(out / 'talent.png'), full_page=True)
         talents.locator('.tw-bar [data-tw-close]').click()
         expect(talents).to_be_hidden()
+        page.locator('#bnav [data-tab="hero"]').click()  # talents were opened from «Умения»
         page.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
         gear = page.locator('dialog.az-full-gear[open]')
         bag = gear.locator('.az573-bag .az573-cell:visible')

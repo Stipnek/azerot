@@ -228,7 +228,8 @@ def flow(c, cls, folder):
     check_text(pg, cls, 'hero tab 15'); pg.screenshot(path=str(folder / 'hero-15.png'), full_page=True)
     if pg.locator('#w-hero [data-spec-switch="hero"]').count() != 1:
         failures.append('%s / hero tab 15: no spec selector' % cls)
-    tw = pg.locator('#w-hero [data-tw-launch]')
+    pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.wait_for_timeout(300)  # talents live in «Умения»
+    tw = pg.locator('#w-book [data-tw-launch] [data-tree-view]')
     if tw.count():
         tw.first.click(); pg.wait_for_timeout(800)
         bg = pg.evaluate("(()=>{const d=[...document.querySelectorAll('dialog[open], [role=dialog]')].filter(e=>e.offsetParent||e.open).pop();return d?getComputedStyle(d).backgroundColor:'none'})()")
@@ -247,6 +248,9 @@ def flow(c, cls, folder):
     if 'wow.zamimg.com' in external:
         failures.append('%s: icons loaded from Wowhead at runtime (must be vendored, scripts/icon_assets.py)' % cls)
     hero = pg.evaluate("""()=>{for(const k of Object.keys(localStorage)){try{const v=JSON.parse(localStorage.getItem(k));if(v&&v.chars&&v.chars[0])return v.chars[0];}catch(e){}}return null}""")
+    bars = (hero or {}).get('skillBars', {}).get('me', {})  # D6: the battle bar learns from real fights (not the polygon)
+    if not any(len(r.get('bar', [])) and len(r.get('hist', [])) for r in bars.values()):
+        failures.append('%s: battle bar did not record real fights: %s' % (cls, json.dumps(bars, ensure_ascii=False)[:300]))
     return {'class': cls, 'level': hero and hero.get('level'), 'party': hero and len(hero.get('party', [])), 'externalHosts': sorted(external)}
 
 

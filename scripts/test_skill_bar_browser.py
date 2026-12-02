@@ -1,0 +1,50 @@
+"""Slice 1 step 3 sector 3 (D6, В30–В33): the battle skill bar in the combined build, Chromium, isolated synthetic save.
+Polygon fight of a level-20 Arms warrior: the hero's bar has at most 7 skill cells (6 main + 1 situational), no auto-attack cell and no
+passive row; the skill about to be used gets the gold frame; the start bar is simulated from the build and saved (skillBars); the polygon
+does not add to the history. Rules (+20%, last 10 battles) are in test_skill_bar.cjs; real-fight history is checked by the new player path."""
+import functools, http.server, json, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+KEY = 'azeroth-arms-hero-v1'
+out = Path('test-results/skill-bar'); out.mkdir(parents=True, exist_ok=True)
+hero = {'id': 'bar-1', 'name': 'Панель', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 120000}, 'party': ['me'], 'specs': {'me': 'arms'},
+        'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False,
+        'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, vp in (('phone', {'width': 390, 'height': 844}), ('desktop', {'width': 1280, 'height': 800})):
+            pg = b.new_context(viewport=vp).new_page(); errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+            pg.goto(URL, wait_until='load', timeout=180000)
+            pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': KEY, 'v': json.dumps({'chars': [hero], 'cur': 'bar-1', 'sound': False, 'compAll': False}, ensure_ascii=False)})
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000); pg.locator('#poly-go').click()
+            seen = set()
+            for i in range(4):
+                pg.wait_for_function("()=>{const p=document.querySelector('#skillbar .abrow .ab.pre');return p&&!document.querySelector('#skillbar').classList.contains('idle')&&p.dataset.sk!=='atk'}", timeout=30000, polling=20)
+                info = pg.evaluate("""()=>{const row=document.querySelector('#skillbar .abrow'),cells=[...row.querySelectorAll('.ab')],pre=row.querySelector('.ab.pre');
+                  return {cells:cells.length,skills:cells.filter(c=>c.dataset.sk).map(c=>c.dataset.sk),auto:!!row.querySelector('[data-sk="auto"]'),pas:!!document.querySelector('#skillbar .pasrow'),
+                    sit:cells.filter(c=>c.classList.contains('sit')).length,last:cells[cells.length-1].classList.contains('sit'),pre:pre.dataset.sk,outline:getComputedStyle(pre).outlineColor}}""")
+                assert info['cells'] <= 7 and info['sit'] == 1 and info['last'], info
+                assert not info['auto'] and not info['pas'], 'no auto-attack cell and no passive row: %s' % info
+                assert info['outline'] == 'rgb(255, 215, 94)', 'gold frame on the next skill: %s' % info
+                seen.add(info['pre'])
+                if i == 1: pg.screenshot(path=str(out / (name + '.png')))
+                pg.wait_for_timeout(700)
+            saved = pg.evaluate('(k)=>JSON.parse(localStorage.getItem(k)).chars[0].skillBars', KEY)
+            rec = saved['me']['arms']
+            assert len(rec['bar']) == 6 and rec['hist'] == [] and rec['sig'], 'start bar simulated and saved, polygon adds no history: %s' % rec
+            assert not errors, errors
+            print('ok', name, sorted(seen))
+        b.close()
+finally:
+    srv.shutdown()
+print('Skill bar passed: 6 + 1 cells, no auto-attack or passives, gold next-skill frame, simulated start bar saved.')

@@ -1,0 +1,71 @@
+{
+ "sourceSha256": "d6b8884a64eac761cbb061e28a3cfe001324a01b19917a813ae6bb6c1a0879c3",
+ "description": "Slice 1 step 3 (owner 2026-12-02): the «Отряд» spec selector has the active spec's talents button, so a role change is finished in the party tab (supersedes «party tab: spec only» of mock-up A). Owner: fewer captions, as in WoW — no talent points on spec cards or the talents button (they are in the talent window), no «вне боя · бесплатно» / «Нажмите… 2 секунды» / «Таланты у каждой специализации свои» hints.",
+ "edits": [
+  {
+   "name": "Spec cards: no «· активна» (the active card is outlined)",
+   "old": "(on && !hero ? ' · активна' : '')",
+   "new": "''"
+  },
+  {
+   "name": "Book talents section: no «Очки: x / y» (points are in the talent window)",
+   "old": "(s0.level < 15 ? 'Откроются на 15 уровне.' : 'Очки: ' + s0.spent + ' / ' + s0.budget + '.')",
+   "new": "(s0.level < 15 ? 'Откроются на 15 уровне.' : '')"
+  },
+  {
+   "name": "Spec cards: role only, no talent points",
+   "old": "pts = hero ? specPoints(key) : '';",
+   "new": "pts = '';"
+  },
+  {
+   "name": "Talents button: no points (shown in the talent window)",
+   "old": "    const pts = hero ? specPoints(active) : '';\n",
+   "new": "    const pts = '';\n"
+  },
+  {
+   "name": "No explanatory hints under the selector (cast bar shows the switch)",
+   "old": "    const note = specCast ? '<p class=\"hint\" role=\"status\">Идёт смена специализации: «' + esc(c.specs[specCast.spec].name) + '».</p>'\n      : pick ? '<p class=\"hint\">' + (hero ? 'Таланты у каждой специализации свои: вернётся раскладка «' + esc(c.specs[pick].name) + '».' : '') + '</p>'\n      : hero ? '<p class=\"hint\">Активна: <b>' + esc(c.specs[active].name) + '</b>. Нажмите другую специализацию, чтобы сменить её (2 секунды, вне боя, бесплатно).</p>' : '';",
+   "new": "    const note = specCast ? '<p class=\"az-sr\" role=\"status\" style=\"position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)\">Смена специализации: «' + esc(c.specs[specCast.spec].name) + '».</p>' : '';"
+  },
+  {
+   "name": "No «вне боя · бесплатно» caption",
+   "old": "(hero ? '<small>вне боя · бесплатно</small>' : '')",
+   "new": "''"
+  },
+  {
+   "name": "Party selector: talents button of the active spec",
+   "old": "    const talents = hero && talentTrees().length ?",
+   "new": "    const talents = talentTrees().length ?"
+  },
+  {
+   "name": "Talent window: refresh «Отряд» after a change",
+   "old": "if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); }",
+   "new": "if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); if (S.tab === 'party') renderPrep(); }"
+  },
+  {
+   "name": "Focus fallback includes the party launcher",
+   "old": "'#w-book [data-tw-launch] [data-tree-view], #w-hero [data-tw-launch] [data-tree-view]'",
+   "new": "'#w-book [data-tw-launch] [data-tree-view], #w-hero [data-tw-launch] [data-tree-view], #prep [data-tw-launch] [data-tree-view]'"
+  },
+  {
+   "name": "Open the talent window from «Отряд»",
+   "old": "  /* SLICE1_SKILL_BOOK_END */\n",
+   "new": "  /* SLICE1_SKILL_BOOK_END */\n  $('prep').addEventListener('click', function (ev) {\n    const tree = ev.target.closest('[data-spec-switch=\"party\"] [data-tree-view]');\n    if (tree) { ev.preventDefault(); ev.stopPropagation(); openTalentWindow(tree.dataset.treeView, tree); }\n  }, true);\n"
+  },
+  {
+   "name": "Owner 2026-12-02: no talents button in «Герой» (talents live in «Умения» and «Отряд»)",
+   "old": "    const talents = talentTrees().length ?",
+   "new": "    const talents = !hero && talentTrees().length ?"
+  },
+  {
+   "name": "Owner 2026-12-02: tapping a companion in «Состав» removes it at once («+» adds)",
+   "old": "if(slot&&slot.dataset.sel!=='me'){azOpen(S.party.indexOf(slot.dataset.sel),slot);return;}",
+   "new": "if(slot&&slot.dataset.sel!=='me'){const i=S.party.indexOf(slot.dataset.sel);if(i>0){S.party.splice(i,1);S.ptSel='me';completeV57Party();save();renderPrep();const n=$('slots').children[Math.min(i,$('slots').children.length-1)];if(n)n.focus();}return;}"
+  },
+  {
+   "name": "Companion slot label says what a tap does",
+   "old": "aria-label=\"' + esc((me ? 'Вы: ' : '') + heroName(k)",
+   "new": "aria-label=\"' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k)"
+  }
+ ]
+}

@@ -31,7 +31,7 @@ try:
             pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-ab-setup-v5', 'v': json.dumps(saved, ensure_ascii=False)})
             pg.reload(wait_until='load'); enter(pg)
             assert pg.locator('#w-hero [data-arms-panel]').count() == 0, 'old Arms panel is replaced by the launcher'
-            pg.locator('#w-hero [data-tw-launch] [data-tree-view]').click()
+            pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»
             dlg = pg.locator('dialog.az-talents[open]'); dlg.wait_for()
             box = pg.locator('.tw-box').bounding_box()
             assert box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= w + 1 and box['y'] + box['height'] <= h + 1, 'frame fits the screen: %s' % box
@@ -61,7 +61,7 @@ try:
             others = [c for v in stored for c in v['chars'] if c['id'] == 'tw-other']
             assert others and all(c.get('armsTalents') == {'imprend': 1} for c in others), 'second hero untouched: %s' % others
             pg.reload(wait_until='load'); enter(pg)
-            pg.locator('#specbox [data-tree-view="arms"], #w-hero [data-tree-view="arms"]').first.click()
+            pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tree-view="arms"]').click()
             pg.locator('dialog.az-talents[open]').wait_for()
             assert rank(pg, 'tactical') == '1/5', 'allocation persists after reload'
             pg.locator('[data-tw-reset]').click()
@@ -77,7 +77,7 @@ try:
         pg.goto(url, wait_until='load', timeout=90000)
         pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-ab-setup-v5', 'v': json.dumps({'chars': [prot], 'cur': 'tw-prot', 'compAll': False, 'sound': False}, ensure_ascii=False)})
         pg.reload(wait_until='load'); enter(pg)
-        pg.locator('#w-hero [data-tw-launch] [data-tree-view]').click(); pg.locator('dialog.az-talents[open]').wait_for()
+        pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»; pg.locator('dialog.az-talents[open]').wait_for()
         assert pg.locator('.tw-title').inner_text() == 'Защита', 'launcher opens the current spec tree'
         for _ in range(3):
             pg.locator('[data-tw-node="shieldspec"]').click(); pg.locator('[data-tw-add]').click()
@@ -89,7 +89,7 @@ try:
         me = [x for v in stored for x in v['chars'] if x['id'] == 'tw-prot']
         assert any(x.get('specTalents') == {'prot': {'shieldspec': 3, 'toughness': 1}} and x.get('armsTalents') == {'imprend': 3} for x in me), 'per-spec save: %s' % me
         pg.reload(wait_until='load'); enter(pg)
-        pg.locator('#w-hero [data-tw-launch] [data-tree-view]').click(); pg.locator('dialog.az-talents[open]').wait_for()
+        pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»; pg.locator('dialog.az-talents[open]').wait_for()
         assert rank(pg, 'shieldspec') == '3/5' and pg.locator('.tw-foot').inner_text() == 'Потрачено в ветке: 4 из 21', 'Protection build persists after reload'
         assert not errors, errors
         print('ok protection build'); c.close()
