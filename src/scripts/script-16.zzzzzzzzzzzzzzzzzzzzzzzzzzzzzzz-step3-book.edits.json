@@ -1,0 +1,16 @@
+{
+ "sourceSha256": "4578cf91cc349ebcbf8ee879b2f16ff701649966202f9841f0b97e4bc76bb2bd",
+ "description": "Slice 1 step 3 sector 2: «Герой» without «Дополнительные сведения» (owner list А, В41). What was inside stays in the tab (pet choice) or moved to the skill book (racials, talents).",
+ "edits": [
+  {
+   "name": "Remaining hero boxes (pet choice) stay in the overview",
+   "old": "if([head,stats,specBox,skillBox].includes(b)||b.querySelector('.sect')?.textContent==='Экипировка')continue;extra.append(b)}",
+   "new": "if([head,stats,specBox,skillBox].includes(b)||b.querySelector('.sect')?.textContent==='Экипировка')continue;overview.append(b)}"
+  },
+  {
+   "name": "No «Дополнительные сведения» button",
+   "old": "const more=makeButton('Дополнительные сведения',()=>{extra.showModal();close.focus({preventScroll:true});});more.setAttribute('aria-haspopup','dialog');extra.addEventListener('close',()=>more.focus({preventScroll:true}));overview.append(more,statHelp);",
+   "new": "overview.append(statHelp);"
+  }
+ ]
+}

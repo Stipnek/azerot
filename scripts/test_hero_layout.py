@@ -42,18 +42,39 @@ def run(browser,url,label,size,profile,identity):
   assert order[:2]==['stats','spec'],order
   page.locator('#bnav [data-tab="book"]').click()
   book=page.locator('#w-book:visible');expect(book).to_have_count(1)
-  expect(book.locator('details.sk')).to_be_visible()
-  expect(book.locator('details.sk')).to_have_attribute('open','')
-  expect(book.locator('details.sk > summary')).to_have_text('Умения')
+  # Sector 2 (D7): the skill book. Sections; every skill tile opens a card with «У нас» and «Когда применяет».
+  tabs=book.locator('[data-book-tab]').evaluate_all('ns=>ns.map(n=>n.dataset.bookTab)')
+  assert tabs==['main','sit','passive','race','talents'],tabs
+  expect(book.locator('[data-book-tab="main"]')).to_have_attribute('aria-pressed','true')
+  ids=[]
+  for tab in ['main','sit','passive','race']:
+   book.locator(f'[data-book-tab="{tab}"]').click()
+   expect(book.locator(f'[data-book-tab="{tab}"]')).to_have_attribute('aria-pressed','true')
+   ids+=book.locator('[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)')
+  card=page.locator('#az-skill-card')
+  for sid in [i for i in ids if not i.startswith('p') and i not in ('auto','aura','race-passive')][:3]+['auto']:
+   for tab in ['main','sit','passive','race']:
+    book.locator(f'[data-book-tab="{tab}"]').click()
+    if book.locator(f'[data-book-skill="{sid}"]').count():break
+   book.locator(f'[data-book-skill="{sid}"]').click();expect(card).to_be_visible()
+   text=card.inner_text();assert 'У нас' in text and 'Когда применяет' in text,text
+   assert card.locator('h3 + p').nth(1).inner_text().strip() not in ('','—'),('no «когда»',sid)
+   if cls=='warrior' and sid!='auto':assert 'В WoW Classic' in text,('warrior Classic note',sid)
+   card.get_by_role('button',name='Закрыть',exact=True).click();expect(card).to_be_hidden()
+  book.locator('[data-book-tab="talents"]').click()
   expect(book.locator('[data-tw-launch]')).to_have_count(1 if cls=='warrior' else 0)
+  book.locator('[data-book-tab="main"]').click()
   assert page.locator('#w-book').evaluate('e=>e.scrollWidth<=e.clientWidth'),'Horizontal clipping in the book'
   expect(overview.locator('[data-arms-panel]')).to_have_count(0)
   expect(overview.locator('.hstats').locator('..').locator(':scope > p.hint')).to_have_count(0)
   assert page.locator('#w-hero').evaluate('e=>e.scrollWidth<=e.clientWidth'),'Horizontal clipping'
-  attr='data-integrated-skill' if cls=='warrior' else 'data-skill'
-  actual=book.locator(f'[{attr}]').evaluate_all('(ns,a)=>ns.map(n=>({id:n.getAttribute(a),available:n.dataset.available}))',attr)
+  actual=[]
+  for tab in ['main','sit','passive']:
+   book.locator(f'[data-book-tab="{tab}"]').click()
+   actual+=book.locator('[data-book-skill]').evaluate_all("ns=>ns.filter(n=>!/^(auto|aura|p\\d+)$/.test(n.dataset.bookSkill)).map(n=>({id:n.dataset.bookSkill,available:String(!n.classList.contains('az-book-locked'))}))")
+  book.locator('[data-book-tab="main"]').click()
   expected=page.evaluate("""({cls,spec,level})=>(cls==='warrior'?Battle.armsIntegrated.slots(level,{},true):Battle.abilityProgression.slots(cls,spec,level).slice().sort((x,y)=>(x.unlockLevel||0)-(y.unlockLevel||0))).map(s=>({id:s.id,available:String(s.available)}))""",dict(cls=cls,spec=spec,level=level))
-  assert actual==expected,(actual,expected)
+  key=lambda x:x['id'];assert sorted(actual,key=key)==sorted(expected,key=key),(actual,expected)
   page.locator('#bnav [data-tab="hero"]').click();expect(overview).to_have_count(1)
   trigger=overview.get_by_role('button',name='Подробно',exact=True)
   helpd=page.locator('#w-hero dialog[aria-label="Подробно о характеристиках"]')
@@ -71,12 +92,8 @@ def run(browser,url,label,size,profile,identity):
    expect(helpd).to_be_hidden();expect(trigger).to_be_focused()
    after=geometry();assert all(abs(a-b)<=1 for a,b in zip(before,after)),(before,after)
    assert snapshot()==saved,'Read-only help wrote saves'
-  more=overview.get_by_role('button',name='Дополнительные сведения',exact=True)
-  more.click();extra=page.locator('#w-hero dialog[aria-label="Дополнительные сведения"]')
-  expect(extra).to_be_visible()
-  expect(extra.locator('[data-arms-panel]')).to_have_count(0)  # talents now open in the Classic talent window (launcher in the overview)
-  expect(overview.locator('[data-tw-launch]')).to_have_count(1 if cls=='warrior' else 0)  # spec selector keeps its talents button until sector 2
-  extra.locator(':scope > button').first.click();expect(extra).to_be_hidden();expect(more).to_be_focused()
+  expect(overview.get_by_role('button',name='Дополнительные сведения',exact=True)).to_have_count(0)  # sector 2: removed (owner list А)
+  expect(overview.locator('[data-tw-launch]')).to_have_count(1 if cls=='warrior' else 0)  # spec selector keeps its talents button (mock-up A)
   page.locator('#w-hero').get_by_role('button',name='Экипировка',exact=True).click()
   gear=page.locator('dialog.az-full-gear[open]');expect(gear).to_be_visible()
   gear.get_by_role('button',name='Назад к герою',exact=True).click();expect(gear).to_have_count(0)
@@ -115,6 +132,8 @@ def main():
    finally:browser.close()
  finally:server.shutdown();server.server_close()
  (OUT/'summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+ for r in results:
+  if r['status']!='passed':print('FAILED',r['profile'],r['viewport'],r.get('failure','')[-1500:],flush=True)
  assert len(results)==9 and all(r['status']=='passed' for r in results),'Hero UI regressions failed; inspect diagnostics'
 
 if __name__=='__main__':main()

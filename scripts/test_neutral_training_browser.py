@@ -151,42 +151,42 @@ def run_case(browser,label,options,cls):
             assert hero['hxp']['me']==page.evaluate('(level)=>Battle.xpAt(level)',level)
             for field in ['money','items','gear']:
                 assert hero.get(field,{ } if field!='money' else 0)==initial.get(field,{ } if field!='money' else 0),(field,hero,initial)
-            stage(page,'verify visible main-screen skills')
+            stage(page,'verify visible skill book')
             before_skills=page.evaluate('(key)=>localStorage.getItem(key)',KEY)
-            overview=page.locator('#w-hero > .az-hero-content:visible')
-            expect(overview).to_have_count(1)
-            skills=overview.locator('details.sk')
-            expect(skills).to_have_count(1)
-            expect(skills).to_be_visible()
-            expect(skills).to_have_attribute('open','')
-            expect(skills.locator(':scope > summary')).to_have_text('Умения')
+            # Slice 1 step 3 (D3, D7): skills live in the «Умения» tab as a skill book, not in «Герой».
+            expect(page.locator('#w-hero details.sk, #w-hero [data-neutral-training]')).to_have_count(0)
+            page.locator('#bnav [data-tab="book"]').click()
+            book=page.locator('#w-book:visible [data-book-of="me"]')
+            expect(book).to_have_count(1)
             stage(page,'verify training slots or level-15 specialization')
-            training=skills.locator('[data-neutral-training]')
+            def tiles():
+                out={}
+                for tab in ['main','sit','passive']:
+                    book.locator(f'[data-book-tab="{tab}"]').click()
+                    for t in book.locator('[data-book-skill]').evaluate_all("ns=>ns.map(n=>({id:n.dataset.bookSkill,locked:n.classList.contains('az-book-locked'),text:n.textContent}))"):
+                        out[t['id']]=t
+                book.locator('[data-book-tab="main"]').click()
+                return out
             if level<15:
                 assert hero['autoSpec15']['chosen'] is None
-                training=overview.locator('[data-neutral-training]')
-                expect(page.locator('#w-hero [data-neutral-training]')).to_have_count(1)
-                expect(training).to_have_count(1)
-                expect(training).to_be_visible()
-                expect(training).to_have_attribute('data-neutral-training',cls)
-                expect(training).to_have_attribute('data-own-level',str(level))
+                expect(book).to_contain_text('без специализации')
                 slots=page.evaluate('({cls,level})=>Battle.neutralTraining.slots(cls,level)',{'cls':cls,'level':level})
-                expect(training.locator('[data-neutral-skill]')).to_have_count(len(slots))  # CLASS-01: the warrior has the whole Classic trainer list
+                got=tiles()
+                assert sorted(k for k in got if k!='auto' and not k.startswith('p'))==sorted(s['id'] for s in slots),(sorted(got),slots)  # CLASS-01: the warrior has the whole Classic trainer list
                 for slot in slots:
-                    row=training.locator('[data-neutral-skill="'+slot['id']+'"]')
-                    expect(row).to_have_attribute('data-available',str(slot['available']).lower())
-                    expect(row).to_contain_text(slot['name'])
+                    t=got[slot['id']]
+                    assert t['locked']==(not slot['available']) and slot['name'] in t['text'],(slot,t)
                     if not slot['available']:
-                        expect(row).to_contain_text('Откроется на '+str(slot['unlockLevel'])+' уровне')
-                assert training.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),'Horizontal training overflow'
+                        assert ('с '+str(slot['unlockLevel'])+' ур.') in t['text'],(slot,t)
+                assert book.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),'Horizontal book overflow'
                 expect(page.locator('#w-hero [data-arms-panel]')).to_have_count(0)
             else:
-                expect(page.locator('#w-hero [data-neutral-training]')).to_have_count(0)
+                expect(book).not_to_contain_text('без специализации')
                 expected=page.evaluate('({cls,roll})=>Object.keys(Battle.CLASSES[cls].specs).filter(s=>Battle.CLASSES[cls].specs[s].role==="dd").sort()[Math.floor(roll*Object.values(Battle.CLASSES[cls].specs).filter(s=>s.role==="dd").length)]',{'cls':cls,'roll':roll})
                 assert hero['autoSpec15']['chosen']==expected and hero['specs']['me']==expected,hero
             if level in [1,14,15]:
                 page.screenshot(path=str(folder/f'level-{level}.png'),full_page=True)
-            stage(page,'verify main-screen skill inspection did not write saves')
+            stage(page,'verify skill book inspection did not write saves')
             assert page.evaluate('(key)=>localStorage.getItem(key)',KEY)==before_skills
             if level==9:
                 live_battle(page,cls,folder)
