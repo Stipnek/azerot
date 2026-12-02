@@ -2,9 +2,9 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-02 evening)
+## Current handoff (2026-12-02 night, live `5f56733`)
 
-Step 3 sectors 1–2 (bottom menu, skill book) and the owner's screenshot fixes are on `claude/gracious-meitner-9zaen3`, PR #43, CI green; **owner: do not merge until everything is checked**. Next: step 3 sector 3, the battle skill bar (D6), then the remaining step 3 items in order. Owner rules added to the work map memo: fewer captions, more visual; WoW icons always; stay on the documented order.
+**Released 2026-12-02 (PR #43, Publish green, live `version.json` = `5f56733`):** step 3 sectors 1–3 — bottom menu with WoW icons, skill book («Умения»: sections, cards with «У нас» / «Когда применяет» / «В WoW Classic», companions' books), battle skill bar 6 + 1 with the gold next-skill frame (D6), talents from «Отряд», spec selector without captions, tap a companion to remove it, Classic icons for every skill/aura/auto-attack. **Next session: [next-session-prompt.md](next-session-prompt.md)** — step 3 sector 4 (numbers and school flashes) onward. Note: on 2026-12-02 GitHub delivered push/PR events to Actions with a long delay; manual `workflow_dispatch` runs worked meanwhile.
 
 ## Current handoff (2026-12-02, live `6e32d1d`)
 
