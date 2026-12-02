@@ -1,0 +1,59 @@
+"""Slice 1 step 3 sector 4 (В34–В36): floating numbers and school flashes in the combined build, Chromium, isolated synthetic save.
+Polygon «Танк» fight at level 20 (Protection warrior, Holy priest, Fire mage, Affliction warlock): numbers over the target are white for damage,
+yellow for crits, green for heals and red for damage taken by own heroes; every direct hit or heal flashes in its WoW school colour
+(physical for auto-attacks, fire, shadow, holy…); parries never float «щит 0»; the stage does not jump on a pet's turn (bar height and padding stay fixed). Presentation only — combat rules are in the Node tests."""
+import functools, http.server, json, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+KEY = 'azeroth-arms-hero-v1'
+out = Path('test-results/battle-numbers'); out.mkdir(parents=True, exist_ok=True)
+coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1},
+        'g2': {'cls': 'mage', 'n': 'Джайна', 'sp': 'fire', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 2},
+        'g3': {'cls': 'warlock', 'n': 'Нокс', 'sp': 'affliction', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 3}}
+hero = {'id': 'num-1', 'name': 'Числа', 'race': 'dwarf', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3'],
+        'specs': {'me': 'prot', 'warrior': 'prot', 'g1': 'holy', 'g2': 'fire', 'g3': 'affliction'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
+        'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
+WATCH = """()=>{window.__fx={n:[],s:[],pad:new Set(),bar:new Set(),pet:0};setInterval(()=>{const b=document.getElementById('skillbar');if(!b||!b.offsetHeight)return;
+  window.__fx.pad.add(b.parentElement.style.getPropertyValue('--pad'));window.__fx.bar.add(b.offsetHeight);if(/Бес/.test((b.querySelector('.wico')||{}).title||''))window.__fx.pet++;},25);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(e=>{if(!e.classList)return;
+  if(e.classList.contains('ffct')&&!e.classList.contains('az-proc'))window.__fx.n.push({c:e.className,t:e.textContent,col:getComputedStyle(e).color});
+  if(e.classList.contains('az-sfx'))window.__fx.s.push({c:e.className,sc:e.style.getPropertyValue('--sc')});}))).observe(document.getElementById('fx'),{childList:true});}"""
+COLOR = {'phys': '#fff4d6', 'holy': '#ffe680', 'fire': '#ff8000', 'nature': '#4dff4d', 'frost': '#80ffff', 'shadow': '#8080ff', 'arcane': '#ff80ff'}
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
+            pg = b.new_context(viewport=vp).new_page(); errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+            pg.goto(URL, wait_until='load', timeout=180000)
+            pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
+            pg.locator('[data-pmode="tank"]').click(); pg.evaluate(WATCH); pg.locator('#poly-go').click()
+            pg.locator('[data-speed="2"]').click()
+            pg.wait_for_function("""()=>{const f=window.__fx,k=new Set(f.s.map(s=>s.c.split(' ')[1]));
+              return f.n.some(n=>/ crit/.test(n.c)&&!/heal|hurt/.test(n.c))&&f.n.some(n=>/heal/.test(n.c))&&f.n.some(n=>/hurt/.test(n.c))&&
+                k.has('az-sfx-phys')&&k.has('az-sfx-fire')&&k.has('az-sfx-shadow')&&k.has('az-sfx-holy')&&f.pet>0}""", timeout=150000, polling=200)
+            fx = pg.evaluate('()=>({n:__fx.n,s:__fx.s,pad:[...__fx.pad],bar:[...__fx.bar],pet:__fx.pet})')
+            # owner 2026-12-02 (sector 4 video): the screen jumped on the imp's turn — the stage padding and the bar height never change mid-fight
+            assert len(fx['pad']) == 1 and len(fx['bar']) == 1, ('battle layout jumps', fx['pad'], fx['bar']); pg.screenshot(path=str(out / (name + '.png')))
+            for n in fx['n']:
+                c = n['c'].split()
+                want = 'rgb(255, 107, 90)' if 'hurt' in c else 'rgb(109, 255, 122)' if 'heal' in c else 'rgb(255, 210, 0)' if 'crit' in c else 'rgb(255, 255, 255)'
+                assert n['col'] == want, ('number colour', n, want)
+                assert n['t'] != 'щит 0', ('parry floats «щит 0»', n)
+            for s in fx['s']:
+                school = s['c'].split()[1][len('az-sfx-'):]
+                assert COLOR.get(school) == s['sc'], ('school colour', s)
+            assert not errors, errors
+            print('ok', name, len(fx['n']), 'numbers,', len(fx['s']), 'flashes:', sorted({s['c'].split()[1] for s in fx['s']}))
+        b.close()
+finally:
+    srv.shutdown()
+print('Battle numbers passed: white damage, yellow crit, green heal, red damage taken, WoW school flashes.')

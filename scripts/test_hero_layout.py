@@ -44,7 +44,8 @@ def run(browser,url,label,size,profile,identity):
   book=page.locator('#w-book:visible');expect(book).to_have_count(1)
   # Sector 2 (D7): the skill book. Sections; every skill tile opens a card with «У нас» and «Когда применяет».
   tabs=book.locator('[data-book-tab]').evaluate_all('ns=>ns.map(n=>n.dataset.bookTab)')
-  assert tabs==['main','sit','passive','race','talents'],tabs
+  # Owner 2026-12-02: «Таланты» only when the talent window can be opened (warrior 15+ here; mage has no tree yet).
+  assert tabs==['main','sit','passive','race']+(['talents'] if cls=='warrior' else []),tabs
   expect(book.locator('[data-book-tab="main"]')).to_have_attribute('aria-pressed','true')
   ids=[]
   for tab in ['main','sit','passive','race']:
@@ -61,9 +62,10 @@ def run(browser,url,label,size,profile,identity):
    assert card.locator('h3 + p').nth(1).inner_text().strip() not in ('','—'),('no «когда»',sid)
    if cls=='warrior' and sid!='auto':assert 'В WoW Classic' in text,('warrior Classic note',sid)
    card.get_by_role('button',name='Закрыть',exact=True).click();expect(card).to_be_hidden()
-  book.locator('[data-book-tab="talents"]').click()
-  expect(book.locator('[data-tw-launch]')).to_have_count(1 if cls=='warrior' else 0)
-  book.locator('[data-book-tab="main"]').click()
+  if cls=='warrior':
+   book.locator('[data-book-tab="talents"]').click()
+   expect(book.locator('[data-tw-launch]')).to_have_count(1)
+   book.locator('[data-book-tab="main"]').click()
   assert page.locator('#w-book').evaluate('e=>e.scrollWidth<=e.clientWidth'),'Horizontal clipping in the book'
   expect(overview.locator('[data-arms-panel]')).to_have_count(0)
   expect(overview.locator('.hstats').locator('..').locator(':scope > p.hint')).to_have_count(0)

@@ -1,0 +1,11 @@
+{
+ "sourceSha256": "d6b8884a64eac761cbb061e28a3cfe001324a01b19917a813ae6bb6c1a0879c3",
+ "description": "Owner 2026-12-02 (video of sector 4): the screen jumped on a pet's turn — the pet's bar still drew the old invisible passive-row placeholder, the stage padding grew by 42 px and every token moved up until the next hero turn. Pets, like heroes with the 6 + 1 bar, have no passive row.",
+ "edits": [
+  {
+   "name": "No passive-row placeholder on a pet's bar",
+   "old": "      if (barMap[u.id]) pr = '';",
+   "new": "      if (barMap[u.id] || u.pet) pr = '';"
+  }
+ ]
+}
