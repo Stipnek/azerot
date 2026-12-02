@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-11-29, main docs `344bc76`+, live game `52adb08`)
+## Current handoff (2026-12-02, live `6e32d1d`)
+
+**Next session starts here:** [slice-1-work-map.md](slice-1-work-map.md), step 3. Done 2026-12-01: step 1 (save backup/export/import/restore, PR #38), most of step 2 (PR #38, #40; remaining items listed under step 2), CI speed-up (PR #39: Publish ~6–8 min, three heavy browser checks in parallel). New owner rules in the work map memo: fast path for small UI changes, and screenshot/video approval before every merge. The session environment allows `stipnek.github.io` for live checks.
+
+## Handoff (2026-11-29, main docs `344bc76`+, live game `52adb08`)
 
 **Next session starts here:** [slice-1-work-map.md](slice-1-work-map.md) (how to work + Slice 1 steps with code addresses), decisions D1–D30 in [owner-feedback-2026-11-29.md](owner-feedback-2026-11-29.md), answers В1–В96 in [questions-2026-11-29.md](questions-2026-11-29.md). Helper research tasks for Wednesday: [helper-prompts-2026-11-29.md](helper-prompts-2026-11-29.md); owner inputs: [owner-todo-2026-11-29.md](owner-todo-2026-11-29.md). Work method: vertical slice (D30).
 
