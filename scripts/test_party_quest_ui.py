@@ -72,6 +72,14 @@ try:
                 page.screenshot(path=str(out/'picker-rarity.png'),full_page=True)
                 picker.locator('[data-candidate="ghighrare"]').click()
                 assert saved_hero(page)['party']==['me','ghighrare']
+                # Owner 2026-12-02: a tap on a companion in «Состав» removes it at once; «+» adds again.
+                page.locator('#slots button[data-sel="ghighrare"]').click()
+                assert saved_hero(page)['party']==['me'] and page.locator('#slots [data-sel="ghighrare"]').count()==0
+                page.locator('#slots button[data-sel="me"]').click()
+                assert saved_hero(page)['party']==['me'],'tapping your own hero does not remove it'
+                page.locator('#slots [data-empty-slot="1"]').click()
+                page.locator('.az573-pick[open] [data-candidate="ghighrare"]').click()
+                assert saved_hero(page)['party']==['me','ghighrare']
                 checks.append('Real slot picker: current-rarity frame/label, level/rarity ordering, power mode, combined filters and manual selection')
                 page.locator('#bnav [data-tab="map"]').click()
                 page.locator('#az-services-toggle').click()

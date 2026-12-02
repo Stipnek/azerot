@@ -35,11 +35,10 @@ try:
             tab(pg, 'hero')
             sel = pg.locator('#w-hero [data-spec-switch="hero"]')
             assert sel.count() == 1, 'one selector in the hero tab'
-            assert pg.locator('#w-hero [data-tw-launch]').count() == 1, 'talents button inside the selector, no separate launcher'
+            assert pg.locator('#w-hero [data-tw-launch]').count() == 0, 'owner 2026-12-02: no talents button in «Герой» (it is in «Умения» and «Отряд»)'
             cards = sel.locator('[data-spec-pick]')
             assert cards.count() == 3 and sel.locator('[data-spec-pick="prot"]').get_attribute('aria-checked') == 'true'
             assert not any(w in sel.inner_text() for w in ('/21', 'свободно', 'бесплатно', 'Нажмите')), 'owner 2026-12-02: no points or hints on the selector, points live in the talent window: ' + sel.inner_text()
-            assert 'Защита' in sel.locator('[data-tree-view]').inner_text()
             sel.scroll_into_view_if_needed(); sel.screenshot(path=str(out / (name + '-hero.png')))
             # pick, then cancel the cast
             y0 = pg.evaluate('scrollY'); sel.locator('[data-spec-pick="fury"]').click(); pg.wait_for_timeout(200)
@@ -63,7 +62,7 @@ try:
             pg.wait_for_function('window.__fx===1', timeout=5000)
             assert 'data:audio/ogg' not in pg.evaluate('window.__plays'), 'completion sound goes through the WebAudio effects bus, not a media element that interrupts music: %s' % pg.evaluate('window.__plays')
             sel = pg.locator('#w-hero [data-spec-switch="hero"]')
-            assert sel.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true' and sel.locator('[data-tree-view]').inner_text().strip() == 'Таланты «Неистовство»', 'Fury build is its own'
+            assert sel.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true' and sel.locator('[data-tree-view]').count() == 0, 'Fury build is its own'
             assert all(x.get('specTalents', {}).get('prot') == {'shieldspec': 5, 'impbloodrage': 2, 'toughness': 1} for x in stored(pg)), 'Protection build kept'
             # party tab (owner 2026-12-02): the same selector with talent points and the active spec's talents button,
             # so a role change is finished without leaving «Отряд».

@@ -51,6 +51,21 @@
    "name": "Open the talent window from «Отряд»",
    "old": "  /* SLICE1_SKILL_BOOK_END */\n",
    "new": "  /* SLICE1_SKILL_BOOK_END */\n  $('prep').addEventListener('click', function (ev) {\n    const tree = ev.target.closest('[data-spec-switch=\"party\"] [data-tree-view]');\n    if (tree) { ev.preventDefault(); ev.stopPropagation(); openTalentWindow(tree.dataset.treeView, tree); }\n  }, true);\n"
+  },
+  {
+   "name": "Owner 2026-12-02: no talents button in «Герой» (talents live in «Умения» and «Отряд»)",
+   "old": "    const talents = talentTrees().length ?",
+   "new": "    const talents = !hero && talentTrees().length ?"
+  },
+  {
+   "name": "Owner 2026-12-02: tapping a companion in «Состав» removes it at once («+» adds)",
+   "old": "if(slot&&slot.dataset.sel!=='me'){azOpen(S.party.indexOf(slot.dataset.sel),slot);return;}",
+   "new": "if(slot&&slot.dataset.sel!=='me'){const i=S.party.indexOf(slot.dataset.sel);if(i>0){S.party.splice(i,1);S.ptSel='me';completeV57Party();save();renderPrep();const n=$('slots').children[Math.min(i,$('slots').children.length-1)];if(n)n.focus();}return;}"
+  },
+  {
+   "name": "Companion slot label says what a tap does",
+   "old": "aria-label=\"' + esc((me ? 'Вы: ' : '') + heroName(k)",
+   "new": "aria-label=\"' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k)"
   }
  ]
 }

@@ -93,7 +93,7 @@ def run(browser,url,label,size,profile,identity):
    after=geometry();assert all(abs(a-b)<=1 for a,b in zip(before,after)),(before,after)
    assert snapshot()==saved,'Read-only help wrote saves'
   expect(overview.get_by_role('button',name='Дополнительные сведения',exact=True)).to_have_count(0)  # sector 2: removed (owner list А)
-  expect(overview.locator('[data-tw-launch]')).to_have_count(1 if cls=='warrior' else 0)  # spec selector keeps its talents button (mock-up A)
+  expect(overview.locator('[data-tw-launch]')).to_have_count(0)  # owner 2026-12-02: talents live in «Умения» and «Отряд», not «Герой»
   page.locator('#w-hero').get_by_role('button',name='Экипировка',exact=True).click()
   gear=page.locator('dialog.az-full-gear[open]');expect(gear).to_be_visible()
   gear.get_by_role('button',name='Назад к герою',exact=True).click();expect(gear).to_have_count(0)
