@@ -26,6 +26,7 @@ jobs:
       - run: python3 scripts/test_hero_skill_groups.py
       - run: python3 scripts/test_hero_tree_navigation.py
       - run: python3 scripts/test_hero_layout.py
+      - run: python3 scripts/test_skill_icons_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

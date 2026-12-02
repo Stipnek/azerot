@@ -1,0 +1,36 @@
+{
+ "sourceSha256": "d6b8884a64eac761cbb061e28a3cfe001324a01b19917a813ae6bb6c1a0879c3",
+ "description": "Owner 2026-12-02 («иконки всегда и для всех»): Classic WoW icons instead of placeholders — Sweeping Strikes, the bear's Paw auto-attack and every leader aura (was ✦) in the skill book, skill lists, the party aura line, the battle aura button and party analytics.",
+ "edits": [
+  {
+   "name": "Sweeping Strikes and the bear Paw auto-attack icons; aura icon helper",
+   "old": "  const AZ_REFS = new WeakMap();\n",
+   "new": "  AZ_ASSET_REGISTRY.assets[\"skill:sweeping\"] = { name: \"Размашистые удары\", icon: \"ability_rogue_slicedice\", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_slicedice.jpg', category: \"active\", verified: false };\n  AZ_ASSET_REGISTRY.assets[\"auto:druid:bear\"] = { name: \"Удар лапой\", icon: \"ability_racial_bearform\", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_racial_bearform.jpg', category: \"auto\", verified: false };\n  /* Owner 2026-12-02: leader auras have Classic icons (vendored by scripts/icon_assets.py as the class badges). */\n  const AURA_ICONS = {\"Боевой клич\": \"ability_warrior_battleshout\", \"Зов полководца\": \"ability_warrior_rallyingcry\", \"Ярость берсерка\": \"spell_nature_ancestralguardian\", \"Аура благочестия\": \"spell_holy_devotionaura\", \"Аура сопротивления\": \"spell_frost_wizardmark\", \"Аура воздаяния\": \"spell_holy_auraoflight\", \"Знак дикой природы\": \"spell_nature_regeneration\", \"Аура жизни\": \"spell_nature_healingtouch\", \"Вожак стаи\": \"spell_nature_unyeildingstamina\", \"Аура лунного совуха\": \"spell_nature_moonglow\", \"Слово силы: Стойкость\": \"spell_holy_wordfortitude\", \"Внутренний огонь\": \"spell_holy_innerfire\", \"Аура тьмы\": \"spell_shadow_shadowwordpain\", \"Искра\": \"spell_nature_wispsplode\", \"Чародейский интеллект\": \"spell_holy_magicalsentry\", \"Ледяная аура\": \"spell_frost_frostarmor02\", \"Аура меткого выстрела\": \"ability_trueshot\", \"Дух зверя\": \"ability_hunter_beastwithin\", \"Шипы\": \"spell_nature_thorns\", \"Аура мастера клинка\": \"ability_dualwield\", \"Аура отравы\": \"ability_poisons\", \"Аура тени\": \"ability_stealth\", \"Кровавый союз\": \"spell_shadow_lifedrain02\", \"Демонический пакт\": \"spell_shadow_summonimp\", \"Пламя Скверны\": \"spell_fire_felfire\"};\n  function auraIcon(name, size) { const f = AURA_ICONS[name]; if (!f) return ''; const s = size || 20; return '<img class=\"az-aura-ic\" src=\"' + AZ_ICON_ROOT + f + '.jpg' + '\" width=\"' + s + '\" height=\"' + s + '\" alt=\"\" aria-hidden=\"true\" decoding=\"async\">'; }\n  const AZ_REFS = new WeakMap();\n"
+  },
+  {
+   "name": "Party analytics: aura icon",
+   "old": "'<div class=\"arow\"><div class=\"an-t\">✦ ' + esc(agg.name)",
+   "new": "'<div class=\"arow\"><div class=\"an-t\">' + (auraIcon(agg.name) || '✦') + ' ' + esc(agg.name)"
+  },
+  {
+   "name": "Skill list: aura icon",
+   "old": "<li class=\"au\"><span class=\"sic\" aria-hidden=\"true\">✦</span><span><b>Аура вашего героя: «' + esc(auL.n)",
+   "new": "<li class=\"au\"><span class=\"sic\" aria-hidden=\"true\">' + (auraIcon(auL.n, 36) || '✦') + '</span><span><b>Аура вашего героя: «' + esc(auL.n)"
+  },
+  {
+   "name": "Party aura line: aura icon",
+   "old": "'<b>✦ Аура «' + esc(au.name)",
+   "new": "'<b>' + (auraIcon(au.name) || '✦') + ' Аура «' + esc(au.name)"
+  },
+  {
+   "name": "Battle aura button: aura icon",
+   "old": "'\">✦ Аура: ' + esc(nm)",
+   "new": "'\">' + (auraIcon(nm) || '✦') + ' Аура: ' + esc(nm)"
+  },
+  {
+   "name": "Skill book: integrated aura entry icon",
+   "old": "list.push({ id: 'aura', tab: 'passive', name: 'Аура: ' + m[1], icon: '✦',",
+   "new": "list.push({ id: 'aura', tab: 'passive', name: 'Аура: ' + m[1], icon: auraIcon(m[1], 40) || '✦',"
+  }
+ ]
+}

@@ -134,3 +134,5 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-spec .az-spec-cards .az-spec-card[aria-checked=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 30%,var(--panel)),var(--panel));border:2px solid var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
 .az-spec .az-spec-cards .az-spec-card[aria-checked=true] .az-spec-icon{box-shadow:0 0 8px var(--gold);transform:scale(1.12)}
 .az-spec .az-spec-cards .az-spec-card.az-spec-picked{border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+img.az-aura-ic{display:inline-block;vertical-align:-4px;border-radius:4px;border:1px solid #0006}
+.az-book-ic img.az-aura-ic,.sic img.az-aura-ic{vertical-align:middle}
