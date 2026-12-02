@@ -228,7 +228,13 @@ def flow(c, cls, folder):
     check_text(pg, cls, 'hero tab 15'); pg.screenshot(path=str(folder / 'hero-15.png'), full_page=True)
     if pg.locator('#w-hero [data-spec-switch="hero"]').count() != 1:
         failures.append('%s / hero tab 15: no spec selector' % cls)
-    pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.wait_for_timeout(300)  # talents live in «Умения»
+    pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)  # talents live in «Умения»
+    # owner 2026-12-02: the «Таланты» tab exists only when the talent window can be opened (no buttons that open nothing)
+    has_tree = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'talents', cls + '.json'))
+    if pg.locator('#w-book [data-book-tab="talents"]').count() != (1 if has_tree else 0):
+        failures.append('%s / book 15: talents tab %s' % (cls, 'missing' if has_tree else 'without a talent window'))
+    if pg.locator('#w-book [data-book-tab="talents"]').count():
+        pg.locator('#w-book [data-book-tab="talents"]').click(); pg.wait_for_timeout(300)
     tw = pg.locator('#w-book [data-tw-launch] [data-tree-view]')
     if tw.count():
         tw.first.click(); pg.wait_for_timeout(800)
