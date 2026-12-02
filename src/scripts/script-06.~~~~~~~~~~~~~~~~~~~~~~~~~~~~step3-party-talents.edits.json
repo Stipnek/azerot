@@ -1,0 +1,41 @@
+{
+ "sourceSha256": "d6b8884a64eac761cbb061e28a3cfe001324a01b19917a813ae6bb6c1a0879c3",
+ "description": "Slice 1 step 3 (owner 2026-12-02): the «Отряд» spec selector also has the talents button of the active spec, so a role change for a fight or dungeon is finished without leaving the party tab (supersedes «party tab: spec only» of mock-up A). Spec cards and the talents button show free points in words («свободно N», «всё вложено») instead of spent/budget, which read as «8 points per tree».",
+ "edits": [
+  {
+   "name": "Helper: free talent points in words",
+   "old": "  function specSelectorHtml(where) {",
+   "new": "  function specFreeText(key, short) {\n    const p = specPoints(key); if (!p) return '';\n    const m = p.split('/'), budget = Number(m[1]), free = budget - Number(m[0]);\n    if (!(budget > 0)) return '';\n    return free > 0 ? 'свободно ' + free : (short ? '' : 'всё вложено');\n  }\n  function specSelectorHtml(where) {"
+  },
+  {
+   "name": "Spec cards in both tabs show free talent points",
+   "old": "pts = hero ? specPoints(key) : '';",
+   "new": "pts = specFreeText(key, false);"
+  },
+  {
+   "name": "Talents button: free points of the active spec",
+   "old": "    const pts = hero ? specPoints(active) : '';\n",
+   "new": "    const pts = specFreeText(active, true);\n"
+  },
+  {
+   "name": "Party selector: talents button of the active spec",
+   "old": "    const talents = hero && talentTrees().length ?",
+   "new": "    const talents = talentTrees().length ?"
+  },
+  {
+   "name": "Talent window: refresh «Отряд» after a change",
+   "old": "if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); }",
+   "new": "if (talentDlg.changed) { talentDlg.changed = false; renderHero(); if (S.tab === 'book') renderBook(); if (S.tab === 'party') renderPrep(); }"
+  },
+  {
+   "name": "Focus fallback includes the party launcher",
+   "old": "'#w-book [data-tw-launch] [data-tree-view], #w-hero [data-tw-launch] [data-tree-view]'",
+   "new": "'#w-book [data-tw-launch] [data-tree-view], #w-hero [data-tw-launch] [data-tree-view], #prep [data-tw-launch] [data-tree-view]'"
+  },
+  {
+   "name": "Open the talent window from «Отряд»",
+   "old": "  /* SLICE1_SKILL_BOOK_END */\n",
+   "new": "  /* SLICE1_SKILL_BOOK_END */\n  $('prep').addEventListener('click', function (ev) {\n    const tree = ev.target.closest('[data-spec-switch=\"party\"] [data-tree-view]');\n    if (tree) { ev.preventDefault(); ev.stopPropagation(); openTalentWindow(tree.dataset.treeView, tree); }\n  }, true);\n"
+  }
+ ]
+}

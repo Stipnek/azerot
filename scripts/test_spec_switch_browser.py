@@ -38,7 +38,7 @@ try:
             assert pg.locator('#w-hero [data-tw-launch]').count() == 1, 'talents button inside the selector, no separate launcher'
             cards = sel.locator('[data-spec-pick]')
             assert cards.count() == 3 and sel.locator('[data-spec-pick="prot"]').get_attribute('aria-checked') == 'true'
-            assert '8/21' in sel.locator('[data-spec-pick="prot"]').inner_text() and '3/21' in sel.locator('[data-spec-pick="arms"]').inner_text(), 'points per spec'
+            assert 'свободно 13' in sel.locator('[data-spec-pick="prot"]').inner_text() and 'свободно 18' in sel.locator('[data-spec-pick="arms"]').inner_text(), 'free points per spec, in words (owner 2026-12-02)'
             assert 'Защита' in sel.locator('[data-tree-view]').inner_text()
             sel.scroll_into_view_if_needed(); sel.screenshot(path=str(out / (name + '-hero.png')))
             # pick, then cancel the cast
@@ -63,13 +63,17 @@ try:
             pg.wait_for_function('window.__fx===1', timeout=5000)
             assert 'data:audio/ogg' not in pg.evaluate('window.__plays'), 'completion sound goes through the WebAudio effects bus, not a media element that interrupts music: %s' % pg.evaluate('window.__plays')
             sel = pg.locator('#w-hero [data-spec-switch="hero"]')
-            assert sel.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true' and '0/21' in sel.locator('[data-tree-view]').inner_text(), 'Fury build is its own'
+            assert sel.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true' and 'свободно 21' in sel.locator('[data-tree-view]').inner_text(), 'Fury build is its own'
             assert all(x.get('specTalents', {}).get('prot') == {'shieldspec': 5, 'impbloodrage': 2, 'toughness': 1} for x in stored(pg)), 'Protection build kept'
-            # party tab: same selector without talents
+            # party tab (owner 2026-12-02): the same selector with talent points and the active spec's talents button,
+            # so a role change is finished without leaving «Отряд».
             tab(pg, 'party')
             ps = pg.locator('[data-spec-switch="party"]')
-            assert ps.count() == 1 and ps.locator('[data-tree-view]').count() == 0 and ps.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true'
-            assert '/21' not in ps.inner_text(), 'no talent points in the party tab'
+            assert ps.count() == 1 and ps.locator('[data-tree-view]').count() == 1 and ps.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true'
+            assert 'свободно 21' in ps.locator('[data-tree-view]').inner_text() and 'свободно 13' in ps.locator('[data-spec-pick="prot"]').inner_text(), ps.inner_text()
+            ps.locator('[data-tree-view]').click(); pg.locator('dialog.az-talents[open]').wait_for(timeout=5000)
+            pg.keyboard.press('Escape'); pg.locator('dialog.az-talents[open]').wait_for(state='detached', timeout=5000)
+            assert pg.evaluate("document.activeElement && !!document.activeElement.closest('[data-spec-switch=\"party\"]')"), 'focus returns to the party launcher'
             ps.scroll_into_view_if_needed(); ps.screenshot(path=str(out / (name + '-party.png')))
             ps.locator('[data-spec-pick="prot"]').click()
             pg.locator('[data-spec-switch="party"] [data-spec-activate="prot"]').click()
