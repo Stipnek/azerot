@@ -100,9 +100,15 @@ def live_battle(page,cls,folder):
     stage(page,'battle: close skill tooltip and open actor card')
     page.locator('#cardx').click()
     page.locator('#t-'+actor['id']).click()
-    expect(page.locator('#card')).to_contain_text('Без специализации')
+    expect(page.locator('#card .sb')).to_contain_text('без специализации')
+    # Slice 1 step 3 sector 5 (В37): the hero card has no skill list; «Умения» opens the hero's book over the card
+    page.locator('#card [data-book="me"]').click()
+    expect(page.locator('#az-book-dlg')).to_be_visible()
+    book=page.evaluate("""()=>{const d=document.getElementById('az-book-dlg'),out=[];for(const t of ['main','sit','passive','race']){const b=d.querySelector('[data-book-tab="'+t+'"]');if(!b)continue;b.click();
+     d.querySelectorAll('.az-book-tile b').forEach(n=>out.push(n.textContent));}return out;}""")
     for name in page.evaluate('(ids)=>ids.map(id=>Battle.SKILLS[id].name)',actor['skills']):
-        expect(page.locator('#card')).to_contain_text(name)
+        assert name in book,(name,book)
+    page.locator('#az-book-dlg [data-book-close]').click()
     stage(page,'battle: verify actions and capture screenshot')
     page.wait_for_function('window.__neutralLiveBattle.actions>0')
     page.screenshot(path=str(folder/'live-training-card.png'),full_page=True)
