@@ -16,10 +16,11 @@ const known = JSON.parse(fs.readFileSync(KNOWN_FILE, 'utf8')).known;
 const found = new Map(); // key -> message
 const flag = (key, msg) => { if (!found.has(key)) found.set(key, msg); };
 
-const MAIN_TRAINING_LEVELS = [1, 4, 8, 10, 14];
-const SPEC_LEVELS = [15, 20, 23, 25, 30];
+// Step 3b (owner 2026-12-03): training kit 1-9, specialization and talents from 10.
+const MAIN_TRAINING_LEVELS = [1, 4, 8, 9];
+const SPEC_LEVELS = [10, 15, 20, 23, 25, 30];
 const COMPANION_LEVELS = [5, 15, 30];
-// combat-passives-2026-11-21.md: primary mechanic at own level 15, listed secondary passives at 30.
+// combat-passives-2026-11-21.md: primary mechanic with the spec (own level 10 since step 3b), listed secondary passives at 30.
 const SECONDARY_30 = { 'warrior:prot': ['deflect'], 'mage:arcane': ['arcinst'], 'rogue:subt': ['initiative'], 'warlock:demo': ['masterdemo'] };
 // Wording that belongs to developers, not players (ARMS-02 and the bug hunt, section 3.6).
 // References to Classic are intentional owner wording and are not flagged.
@@ -75,7 +76,7 @@ function checkCaster(tag, cls, spec, L, role, ctx) {
 
 function checkPassives(tag, cls, spec, L, role, ctx) {
   const pids = ctx.solo2.pids || [], key = cls + ':' + spec;
-  if (L < 15 && pids.length) flag(`passive-early:${tag}`, `Пассивки спека (${pids.join(', ')}) действуют на ${L} ур.; по combat-passives основная открывается с 15.`);
+  if (L < 10 && pids.length) flag(`passive-early:${tag}`, `Пассивки спека (${pids.join(', ')}) действуют на ${L} ур.; основная открывается со спеком (10).`);
   if (L < 30) for (const id of SECONDARY_30[key] || []) if (pids.includes(id)) flag(`passive30-early:${tag}:${id}`, `Вторая пассивка «${id}» действует на ${L} ур.; по combat-passives она открывается с 30.`);
 }
 

@@ -16,7 +16,7 @@ const esc = value => String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&l
 let stored, writes = 0, refreshes = 0, allowSave = true, alerts = 0;
 const S = { hero: {id:'first',cls:'warrior',race:'human',name:'First',level:30,hxp:{me:B.xpAt(30)},armsTalents:plain(B.armsIntegrated.line(30))}, main:'warrior', party:['me','low','healer'] };
 const specs = {me:'arms',low:'arms',healer:'holy'}, levels = {me:30,low:14,healer:30};
-const context = vm.createContext({B,S,ARMS_HERO_MODE:true,st:null,esc,
+const context = vm.createContext({B,S,ARMS_HERO_MODE:true,SPEC_LEVEL:10,st:null,esc,
   document:{addEventListener(){}}, window:{alert(){alerts++;}},
   clsOf:k=>k==='me'?S.main:k==='healer'?'priest':'warrior',specKey:k=>specs[k],hLevel:k=>levels[k],
   battleParty:()=>S.party,tavRec:()=>null,petFor:()=>null,heroName:k=>k,equipmentStats:()=>({}),hasMorbentsBane:()=>false,tavBonus:()=>0,
@@ -35,7 +35,7 @@ assert.equal(party[0].proto,'arms');assert.equal(party[1].proto,'arms');
 assert.equal(party[1].level,14);assert.ok(!('talents' in party[1]));assert.ok(!('proto' in party[2]));
 let battle = B.createBattle({party,main:'warrior',level:30,encounter:'daily_wf_coast',seed:1});
 assert.deepEqual(plain(battle.heroes[0].tal),plain(B.armsIntegrated.line(30)));
-assert.deepEqual(plain(battle.heroes[1].tal),{});
+assert.deepEqual(plain(battle.heroes[1].tal),plain(B.armsIntegrated.line(14))); // step 3b: talents from 10, companion line
 assert.deepEqual(plain(battle.heroes[1].skills),plain(B.armsIntegrated.kit(14,{},false))); // CLASS-01: Classic trainer list by own level
 levels.low=25;party=plain(call('partyArg()'));
 battle=B.createBattle({party,main:'warrior',level:30,encounter:'daily_wf_coast',seed:1});
@@ -108,9 +108,9 @@ checkPreview('imprend');const beforeMax=writes;
 click({armsHero:'first',armsNode:'imprend',armsDelta:'1'});assert.equal(writes,beforeMax);
 click({armsHero:'first',armsNode:'imprend',armsDelta:'-1'});assert.equal(S.hero.armsTalents.imprend,maxNode.max-1);
 click({armsHero:'first',armsReset:'1'});assert.deepEqual(plain(S.hero.armsTalents),{});
-S.hero.armsTalents=plain(B.armsIntegrated.line(30));levels.me=14;
+S.hero.armsTalents=plain(B.armsIntegrated.line(30));levels.me=9;
 assert.deepEqual(plain(call("armsLoadout('me').talents")),{});
-assert.match(call('armsHeroPanel()'),/откроются на 15 уровне/);
+assert.match(call('armsHeroPanel()'),/откроются на 10 уровне/);
 levels.me=30;specs.me='prot';assert.deepEqual(plain(call("armsLoadout('me')")),{talents:{}},'Protection main without a saved build');assert.equal(call('armsHeroPanel()'),'');
 {const R=B.specTalents.rules('warrior','prot');S.hero.specTalents={prot:plain(R.line(30)),fury:{bad:1}};
  assert.deepEqual(plain(call("armsLoadout('me')")),{talents:plain(R.line(30))},'TALENT-01: own Protection build goes into battle');

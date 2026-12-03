@@ -1,7 +1,7 @@
 'use strict';
 // Shared class probe for test_class_rules.cjs and report_class_cards.cjs (not a balance gate).
 // Builds heroes the way the hero-mode UI does (src/scripts/script-06 armsLoadout): the main uses the neutral training kit
-// at own levels 1-14 and its specialization from 15 (Arms through integratedArms, other specs with talent rules through
+// at own levels 1-9 and its specialization from 10 (step 3b; Arms through integratedArms, other specs with talent rules through
 // B.specTalents with the companion line as a reasonable build); companions fight with their spec from level 1 (PLAY-02),
 // Arms companions through integratedArms. Runs seeded battles and aggregates per-hero events.
 const B = require('./lib_engine_load.cjs')();
@@ -22,7 +22,7 @@ function starter(cls) { return { armorFlat: 8, stamina: 1, [B.primaryKey(cls, B.
 // One party member as the game builds it. role: 'main' | 'companion'.
 function member(cls, spec, L, role) {
   const u = { cls, spec, level: L, main: role === 'main', race: 'human', pet: PET[cls], statBonuses: role === 'main' ? starter(cls) : undefined };
-  if (role === 'main' && L < 15) return Object.assign(u, { spec: B.CLASSES[cls].def, neutralTraining: true });
+  if (role === 'main' && L < 10) return Object.assign(u, { spec: B.CLASSES[cls].def, neutralTraining: true });
   if (cls === 'warrior' && spec === 'arms') return Object.assign(u, { proto: 'arms', integratedArms: true }, role === 'main' ? { talents: B.armsIntegrated.line(L) } : {});
   const R = B.specTalents && B.specTalents.rules(cls, spec);
   if (R && role === 'main') u.talents = R.line(L);
@@ -82,7 +82,7 @@ function contexts(cls, spec, L, role, n) {
   const party = sp.role === 'tank' ? [dd, me, heal] : sp.role === 'heal' ? [dd, tank, me] : [me, tank, heal], at = party.indexOf(me);
   // Three tough enemies with a tank and a healer around the subject: long enough for cooldowns to come back.
   out.long3 = probe({ party, L, enemies: [mob, mob, mob], n: Math.max(4, n >> 2), hpMul: 5, subject: at });
-  if (L >= 15 || role === 'companion') {
+  if (L >= 10 || role === 'companion') {
     out.party = probe({ party, L, enemies: [mob, mob, mob], n: Math.max(4, n >> 1), hpMul: 2, subject: at });
     // A hard fight (four tougher enemies three levels up) for situational spells: big heals, mana and panic buttons.
     out.hard = probe({ party, L: L + 3, enemies: [mob, mob, mob, mob], n: Math.max(4, n >> 1), hpMul: 2.5, subject: at });
@@ -92,7 +92,7 @@ function contexts(cls, spec, L, role, n) {
 
 // Declared unlock level of each kit skill for this character, as the hero tab shows it.
 function declaredUnlocks(cls, spec, L, role) {
-  if (role === 'main' && L < 15) return Object.fromEntries(B.neutralTraining.slots(cls, L).map(r => [r.id, r.unlockLevel]));
+  if (role === 'main' && L < 10) return Object.fromEntries(B.neutralTraining.slots(cls, L).map(r => [r.id, r.unlockLevel]));
   return Object.assign({}, B.ABILITY_UNLOCKS[cls + ':' + spec] || {});
 }
 

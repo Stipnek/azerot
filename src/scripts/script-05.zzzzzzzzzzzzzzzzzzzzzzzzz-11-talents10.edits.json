@@ -1,0 +1,101 @@
+{
+ "sourceSha256": "1cb486c38b2cbb8481158a36ac830013209a0f1f7718b6d1e8ac18b156164637",
+ "description": "Slice 1 step 3b PR 1 (owner 2026-12-03, «всё как в классике»): talents and spec from level 10, 1 point per level from 10, 5 points per tier (was 3 from 15); companion lines for Arms/Fury/Protection recomputed (Sweeping/Death Wish/Concussion Blow at 30, Mortal Strike/Bloodthirst/Shield Slam at 40); neutral training kit until 10; with a spec the Heroic Strike rage dump no longer waits for Mortal Strike/Bloodthirst; Battle.setTestCap for test levels 40–60 over XPC.cap = 30.",
+ "edits": [
+  {
+   "name": "test level cap after XPC",
+   "old": "  const XPC = { first: 350, step: 0.10, base: 100, rew: 0.05, cap: 30, talk: 0.6, elite: 2.5, group: 2, room: 0.6, mainPct: 1, fightPct: 1.25, rosterPct: 1 };\n",
+   "new": "  const XPC = { first: 350, step: 0.10, base: 100, rew: 0.05, cap: 30, talk: 0.6, elite: 2.5, group: 2, room: 0.6, mainPct: 1, fightPct: 1.25, rosterPct: 1 };\n  /* Шаг 3б (2026-12-03): тестовые уровни 31–60 поверх XPC.cap — только для тестов и симуляторов (Battle.setTestCap); опыт и сохранения потолок не меняют. */\n  const LEVEL_MAX = 60; let LEVEL_TEST_CAP = 0;\n  function ownLevelCap() { return Math.max(XPC.cap, LEVEL_TEST_CAP); }\n"
+  },
+  {
+   "name": "neutral training ends at 10",
+   "old": "    if (!Number.isInteger(p.level) || p.level < 1 || p.level > XPC.cap) throw new RangeError('Neutral training requires an explicit own level');\n    if (p.level >= 15) return false;",
+   "new": "    if (!Number.isInteger(p.level) || p.level < 1 || p.level > ownLevelCap()) throw new RangeError('Neutral training requires an explicit own level');\n    if (p.level >= TALENT_CFG.specLevel) return false; /* шаг 3б: учебный набор до 10 */"
+  },
+  {
+   "name": "integrated arms aura from 10",
+   "old": "    if (lead.proto === 'arms' && (Number(lead.level) || 0) < ARMS_PROTO.specLevel) return a;",
+   "new": "    if (lead.proto === 'arms' && (Number(lead.level) || 0) < (lead.integratedArms === true ? TALENT_CFG.specLevel : ARMS_PROTO.specLevel)) return a;"
+  },
+  {
+   "name": "integrated arms spec name from 10",
+   "old": "      h.specName = lvl < 15 ? 'Учебный набор' : 'Оружие';",
+   "new": "      h.specName = lvl < TALENT_CFG.specLevel ? 'Учебный набор' : 'Оружие';"
+  },
+  {
+   "name": "talent rules as Classic: comment",
+   "old": "     Решение B: пока потолок 30, ряды сжаты — 3 очка на ряд вместо 5 (ряд 7 требует 18 очков в ветке; 19-е очко — 28 уровень); на потолке 60 — снова 5.\n     Очки — уровень − 9 с 15 уровня, как у Оружия.",
+   "new": "     Шаг 3б (владелец 2026-12-03, «всё как в классике»): первое очко на 10, дальше 1 за уровень (51 к 60); следующий ряд — после 5 очков в дереве\n     (ряд 7 — 30 очков, 40 уровень). Раньше (решение B) ряды были сжаты до 3 очков и таланты открывались на 15."
+  },
+  {
+   "name": "talent rules as Classic: config",
+   "old": "  const TALENT_CFG = Object.freeze({ specLevel: 15, pointsOffset: 9, perTier: 3, classicPerTier: 5 });",
+   "new": "  const TALENT_CFG = Object.freeze({ specLevel: 10, pointsOffset: 9, perTier: 5, classicPerTier: 5 });"
+  },
+  {
+   "name": "talent lines checked to 60",
+   "old": "    for (let l = 1; l <= XPC.cap; l++) { const v = validate(line(l), l); if (!v.ok) throw new Error('Invalid talent line ' + def.key + ' at ' + l + ': ' + v.errors.join('; ')); }",
+   "new": "    for (let l = 1; l <= LEVEL_MAX; l++) { const v = validate(line(l), l); if (!v.ok) throw new Error('Invalid talent line ' + def.key + ' at ' + l + ': ' + v.errors.join('; ')); }"
+  },
+  {
+   "name": "fury line: 5 per tier",
+   "old": "    line: ['cruelty', 'cruelty', 'cruelty', 'unbridled', 'unbridled', 'unbridled', 'bloodcraze', 'bloodcraze', 'piercinghowl', 'enrage', 'enrage', 'enrage', 'deathwish',\n      'enrage', 'enrage', 'flurry', 'flurry', 'flurry', 'bloodthirst', 'flurry', 'flurry',\n      'cruelty', 'cruelty', 'unbridled', 'unbridled', 'dualwield', 'dualwield', 'dualwield', 'dualwield', 'dualwield', 'impexecute', 'impexecute', 'impslam', 'impslam', 'impslam', 'impslam', 'impslam', 'bloodcraze', 'impcleave', 'impcleave', 'impcleave'],",
+   "new": "    /* Шаг 3б: линия спутника под 5 очков на ряд — Жажда смерти на 30, Кровожадность на 40 (как в Classic). */\n    line: ['cruelty', 'cruelty', 'cruelty', 'cruelty', 'cruelty', 'unbridled', 'unbridled', 'unbridled', 'unbridled', 'unbridled',\n      'piercinghowl', 'bloodcraze', 'bloodcraze', 'bloodcraze', 'impcleave', 'enrage', 'enrage', 'enrage', 'enrage', 'enrage', 'deathwish',\n      'impslam', 'impslam', 'impslam', 'impslam', 'flurry', 'flurry', 'flurry', 'flurry', 'flurry', 'bloodthirst',\n      'dualwield', 'dualwield', 'dualwield', 'dualwield', 'dualwield', 'impexecute', 'impexecute', 'impslam', 'impcleave', 'impcleave'],"
+  },
+  {
+   "name": "prot line: 5 per tier",
+   "old": "    line: ['shieldspec', 'shieldspec', 'shieldspec', 'shieldspec', 'shieldspec', 'impbloodrage', 'impbloodrage', 'toughness', 'laststand', 'defiance', 'defiance', 'defiance', 'imptaunt', 'concussion',\n      'toughness', 'toughness', 'onehand', 'onehand', 'shieldslam', 'impshieldblock', 'impshieldblock', 'toughness', 'toughness', 'defiance', 'defiance', 'imptaunt', 'impwall', 'impwall', 'impshieldblock',\n      'imprevenge', 'imprevenge', 'imprevenge', 'onehand', 'onehand', 'onehand', 'anticipation', 'anticipation', 'anticipation', 'anticipation', 'anticipation'],",
+   "new": "    /* Шаг 3б: линия спутника под 5 очков на ряд — Оглушающий удар на 30, Мощный удар щитом на 40 (как в Classic). */\n    line: ['shieldspec', 'shieldspec', 'shieldspec', 'shieldspec', 'shieldspec', 'impbloodrage', 'impbloodrage', 'toughness', 'toughness', 'toughness',\n      'laststand', 'defiance', 'defiance', 'defiance', 'defiance', 'imptaunt', 'imptaunt', 'defiance', 'impshieldblock', 'impshieldblock', 'concussion',\n      'impwall', 'impwall', 'impshieldblock', 'toughness', 'onehand', 'onehand', 'onehand', 'onehand', 'onehand', 'shieldslam',\n      'toughness', 'imprevenge', 'imprevenge', 'imprevenge', 'anticipation', 'anticipation', 'anticipation', 'anticipation', 'anticipation'],"
+  },
+  {
+   "name": "integrated arms line: 5 per tier",
+   "old": "    const LINE = Object.freeze(['imprend', 'imprend', 'imprend', 'tactical', 'tactical', 'tactical', 'deepwounds', 'deepwounds', 'deepwounds', 'impale', 'impale', 'twohand', 'sweeping',\n      'tactical', 'tactical', 'anger', 'twohand', 'twohand', 'mortal', 'twohand', 'twohand',\n      'deflection', 'deflection', 'deflection', 'deflection', 'deflection', 'impthunder', 'impthunder', 'impthunder', 'ihs', 'ihs', 'ihs', 'impcharge', 'impcharge']);\n    function levelCheck(level) { if (!Number.isInteger(level) || level < 1 || level > XPC.cap) throw new RangeError('Integrated Arms requires own level within the current cap'); }",
+   "new": "    /* Шаг 3б: 5 очков на ряд, очки с 10 — Размашистые удары на 30, Смертельный удар на 40 (как в Classic). */\n    const LINE = Object.freeze(['imprend', 'imprend', 'imprend', 'deflection', 'deflection', 'tactical', 'tactical', 'tactical', 'tactical', 'tactical',\n      'deepwounds', 'deepwounds', 'deepwounds', 'anger', 'impthunder', 'impale', 'impale', 'twohand', 'twohand', 'twohand', 'sweeping',\n      'twohand', 'twohand', 'deflection', 'deflection', 'deflection', 'impthunder', 'impthunder', 'ihs', 'ihs', 'mortal',\n      'ihs', 'impcharge', 'impcharge']);\n    const points = talentPoints;\n    function levelCheck(level) { if (!Number.isInteger(level) || level < 1 || level > ownLevelCap()) throw new RangeError('Integrated Arms requires own level within the current cap'); }"
+  },
+  {
+   "name": "integrated arms budget",
+   "old": "      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {ok:false,errors:['Некорректный формат талантов'],spent:0,budget:P.points(level)};\n      if (Object.keys(raw).some(id => !known.has(id))) return {ok:false,errors:['Неизвестный узел талантов'],spent:0,budget:P.points(level)};",
+   "new": "      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {ok:false,errors:['Некорректный формат талантов'],spent:0,budget:points(level)};\n      if (Object.keys(raw).some(id => !known.has(id))) return {ok:false,errors:['Неизвестный узел талантов'],spent:0,budget:points(level)};"
+  },
+  {
+   "name": "integrated arms line points",
+   "old": "    function line(level) { levelCheck(level); const a = {}; LINE.slice(0, P.points(level)).forEach(id => { a[id] = (a[id] || 0) + 1; }); return a; }",
+   "new": "    function line(level) { levelCheck(level); const a = {}; LINE.slice(0, points(level)).forEach(id => { a[id] = (a[id] || 0) + 1; }); return a; }\n    for (let l = 1; l <= LEVEL_MAX; l++) { const v = talentValidate(TREE, (function () { const a = {}; LINE.slice(0, points(l)).forEach(id => { a[id] = (a[id] || 0) + 1; }); return a; })(), l); if (!v.ok) throw new Error('Invalid Arms line at ' + l + ': ' + v.errors.join('; ')); }"
+  },
+  {
+   "name": "integrated arms bleed from 10",
+   "old": "      return {totalOfAtk:level < 15 || !r ? 0 : P.CONFIG.deepWounds.totalOfAtk[r-1],ticks:P.CONFIG.deepWounds.ticks};",
+   "new": "      return {totalOfAtk:level < TALENT_CFG.specLevel || !r ? 0 : P.CONFIG.deepWounds.totalOfAtk[r-1],ticks:P.CONFIG.deepWounds.ticks};"
+  },
+  {
+   "name": "integrated arms talent skills from 10",
+   "old": "      rows.push({id:'sweeping',unlockLevel:talentTierLevel(5),source:'talent',available:level>=15 && !!a.sweeping});\n      rows.push({id:'mortal',unlockLevel:talentTierLevel(7),source:'talent',available:level>=15 && !!a.mortal});",
+   "new": "      rows.push({id:'sweeping',unlockLevel:talentTierLevel(5),source:'talent',available:level>=TALENT_CFG.specLevel && !!a.sweeping});\n      rows.push({id:'mortal',unlockLevel:talentTierLevel(7),source:'talent',available:level>=TALENT_CFG.specLevel && !!a.mortal});"
+  },
+  {
+   "name": "integrated arms export points",
+   "old": "    return Object.freeze({CONFIG,TREE,LINE,validate,change,line,cost,bleed,slots,kit,passives,describe,points:P.points,tierLevel:talentTierLevel});",
+   "new": "    return Object.freeze({CONFIG,TREE,LINE,validate,change,line,cost,bleed,slots,kit,passives,describe,points:points,tierLevel:talentTierLevel});"
+  },
+  {
+   "name": "training range to 9",
+   "old": "      if (!Number.isInteger(level) || level < 1 || level >= 15) throw new RangeError('Training requires own level 1..14; select a specialization kit from 15');",
+   "new": "      if (!Number.isInteger(level) || level < 1 || level >= TALENT_CFG.specLevel) throw new RangeError('Training requires own level 1..9; select a specialization kit from 10');"
+  },
+  {
+   "name": "training api specLevel",
+   "old": "    return Object.freeze({classes: Object.freeze(Object.keys(catalog)), specLevel: 15, slots: slots,",
+   "new": "    return Object.freeze({classes: Object.freeze(Object.keys(catalog)), specLevel: TALENT_CFG.specLevel, slots: slots,"
+  },
+  {
+   "name": "api test cap",
+   "old": "  api.specTalents = Object.freeze({",
+   "new": "  /* Шаг 3б: тестовые уровни 40–60 (0 — выключено). Только тесты и симуляторы. */\n  api.setTestCap = function (n) { n = Number(n) || 0; if (n !== 0 && (!Number.isInteger(n) || n <= XPC.cap || n > LEVEL_MAX)) throw new RangeError('Test cap must be 0 or ' + (XPC.cap + 1) + '..' + LEVEL_MAX); LEVEL_TEST_CAP = n; return ownLevelCap(); };\n  api.levelCap = ownLevelCap;\n  api.specTalents = Object.freeze({"
+  },
+  {
+   "name": "warrior AI: Heroic Strike rage dump without MS/BT",
+   "old": "      if ((has('mortal') || has('bloodthirst')) && h.rage >= 50 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', t, PROT_CFG.heroicMultiplier); return; } /* Classic: rage dump */",
+   "new": "      if (!h.neutralTraining && h.rage >= 50 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', t, PROT_CFG.heroicMultiplier); return; } /* Classic: rage dump (шаг 3б: Смертельный удар и Кровожадность теперь с 40 — у спека сброс ярости не ждёт их; учебный набор без изменений) */"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 """Release gate «new player path» (owner 2026-11-28): every class from a fresh save in the exact release candidate preview/combined.html.
 Per class: entry screen -> create -> enter the world -> «Первая тренировка» fight and turn-in -> free tavern companion -> add it to the party ->
 «Первая совместная тренировка» -> two polygon fights -> hero tab (equipment, talents if any) -> party tab.
-Checks: no page errors, every fight ends with a result, a caster with mana does not swing the staff, no spec badge on the main hero before 15,
+Checks: no page errors, every fight ends with a result, a caster with mana does not swing the staff, no spec badge on the main hero before 10 (step 3b),
 no developer / broken strings on screen. Isolated synthetic saves (localStorage cleared per class); Chromium only, not physical-device
 acceptance. Screenshots: test-results/new-player-path/<class>/. Run: python3 scripts/build_combined_preview.py first.
 Usage: python3 scripts/test_new_player_path_browser.py [class ...]; without classes all eight run in NP_JOBS (default 4) processes."""
@@ -52,11 +52,11 @@ def check_text(pg, cls, where):
 
 
 def no_spec_badge(pg, cls, where):
-    """Before 15 the main hero has no specialization (PLAY-06, bug hunt 1.4): no spec face on its badges."""
+    """Before 10 (step 3b) the main hero has no specialization (PLAY-06, bug hunt 1.4): no spec face on its badges."""
     bad = pg.evaluate("""()=>[...document.querySelectorAll('[data-sel="me"] .az-badge[data-spec], #w-hero .az-badge[data-spec]')]
       .filter(e=>e.offsetParent&&e.querySelector('.az-spec-face')).map(e=>e.getAttribute('aria-label'))""")
     if bad:
-        failures.append('%s / %s: spec badge before level 15: %s' % (cls, where, bad))
+        failures.append('%s / %s: spec badge before level 10: %s' % (cls, where, bad))
 
 
 def fight(pg, cls, where):
@@ -218,21 +218,31 @@ def flow(c, cls, folder):
         check_text(pg, cls, 'equipment'); pg.screenshot(path=str(folder / 'equipment.png'))
     else:
         failures.append('%s / hero tab: no equipment button' % cls)
-    # level 15: the specialization arrives (PLAY-06 / spec15 transition); same save, level raised by a synthetic edit
-    STEP['now'] = 'level 15'
+    # level 10 (step 3b, owner 2026-12-03): the player picks the specialization in a window; same save, level raised by a synthetic edit
+    STEP['now'] = 'level 10'
     pg.evaluate('''()=>{for(const k of Object.keys(localStorage)){let v;try{v=JSON.parse(localStorage.getItem(k));}catch(e){continue;}
-      if(!v||!v.chars||!v.chars[0])continue;const h=v.chars[0];h.level=15;h.hxp={...h.hxp,me:Battle.xpAt(15)};localStorage.setItem(k,JSON.stringify(v));}}''')
+      if(!v||!v.chars||!v.chars[0])continue;const h=v.chars[0];h.level=10;h.hxp={...h.hxp,me:Battle.xpAt(10)};localStorage.setItem(k,JSON.stringify(v));}}''')
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
-    skip_travel(pg, cls, 'level 15')
+    pick = pg.locator('#az-specpick [data-spec-first]')
+    try:
+        pick.first.wait_for(state='visible', timeout=8000)
+    except Exception:
+        failures.append('%s / level 10: no specialization window' % cls)
+    else:
+        if pick.count() != len(pg.evaluate('(c)=>Object.keys(Battle.CLASSES[c].specs)', cls)):
+            failures.append('%s / level 10: spec window does not offer every spec' % cls)
+        check_text(pg, cls, 'spec window'); pg.screenshot(path=str(folder / 'spec-pick.png'))
+        pick.first.click(); pg.wait_for_timeout(400)
+    skip_travel(pg, cls, 'level 10')
     pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(500)
-    check_text(pg, cls, 'hero tab 15'); pg.screenshot(path=str(folder / 'hero-15.png'), full_page=True)
+    check_text(pg, cls, 'hero tab 10'); pg.screenshot(path=str(folder / 'hero-10.png'), full_page=True)
     if pg.locator('#w-hero [data-spec-switch="hero"]').count() != 1:
-        failures.append('%s / hero tab 15: no spec selector' % cls)
+        failures.append('%s / hero tab 10: no spec selector' % cls)
     pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)  # talents live in «Умения»
     # owner 2026-12-02: the «Таланты» tab exists only when the talent window can be opened (no buttons that open nothing)
     has_tree = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'talents', cls + '.json'))
     if pg.locator('#w-book [data-book-tab="talents"]').count() != (1 if has_tree else 0):
-        failures.append('%s / book 15: talents tab %s' % (cls, 'missing' if has_tree else 'without a talent window'))
+        failures.append('%s / book 10: talents tab %s' % (cls, 'missing' if has_tree else 'without a talent window'))
     if pg.locator('#w-book [data-book-tab="talents"]').count():
         pg.locator('#w-book [data-book-tab="talents"]').click(); pg.wait_for_timeout(300)
     tw = pg.locator('#w-book [data-tw-launch] [data-tree-view]')
@@ -241,14 +251,14 @@ def flow(c, cls, folder):
         bg = pg.evaluate("(()=>{const d=[...document.querySelectorAll('dialog[open], [role=dialog]')].filter(e=>e.offsetParent||e.open).pop();return d?getComputedStyle(d).backgroundColor:'none'})()")
         if bg in ('none', 'rgb(255, 255, 255)'):
             failures.append('%s / talent window: missing or unstyled (%s)' % (cls, bg))
-        check_text(pg, cls, 'talent window'); pg.screenshot(path=str(folder / 'talents-15.png'))
+        check_text(pg, cls, 'talent window'); pg.screenshot(path=str(folder / 'talents-10.png'))
         pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
-    pg.locator('#bnav [data-tab="party"]').click(); pg.wait_for_timeout(400); check_text(pg, cls, 'party tab 15')
+    pg.locator('#bnav [data-tab="party"]').click(); pg.wait_for_timeout(400); check_text(pg, cls, 'party tab 10')
     pg.locator('#bnav [data-tab="map"]').click(); pg.wait_for_timeout(400)
-    open_polygon(pg, cls, 'polygon walk 15')
+    open_polygon(pg, cls, 'polygon walk 10')
     pg.locator('#poly-go').click(); pg.locator('[data-speed="8"]').click()
     pg.get_by_text('Полигон: итоги').wait_for(state='visible', timeout=60000)
-    check_text(pg, cls, 'polygon 15'); pg.get_by_role('button', name='На карту').click()
+    check_text(pg, cls, 'polygon 10'); pg.get_by_role('button', name='На карту').click()
     if errors:
         failures.append('%s: page errors %s' % (cls, errors))
     if 'wow.zamimg.com' in external:
