@@ -30,6 +30,7 @@ CARD = """()=>{const c=document.getElementById('card');if(c.hidden)return null;c
 
 
 def still(pg, ms=1600):
+    pg.wait_for_timeout(700)  # a turn already being animated when the card opened finishes first (as with the older card)
     a = pg.evaluate(LOG); pg.wait_for_timeout(ms); return a == pg.evaluate(LOG)
 
 
