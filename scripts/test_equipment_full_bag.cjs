@@ -1,12 +1,6 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const raw=fs.readFileSync('src/scripts/script-16.txt'),sha=crypto.createHash('sha256').update(raw).digest('hex'),blob=crypto.createHash('sha1').update(Buffer.from('blob '+raw.length+'\0')).update(raw).digest('hex');
-let source=raw.toString('utf8');
-for(const name of fs.readdirSync('src/scripts').filter(n=>n.startsWith('script-16')&&n.endsWith('.edits.json')).sort()){
- const p=JSON.parse(fs.readFileSync('src/scripts/'+name,'utf8'));
- assert.ok(p.sourceSha256===sha||p.sourceBlobSha1===blob,name);
- for(const e of p.edits){assert.ok(e.old);assert.equal(source.split(e.old).length-1,1,name+': '+e.name);source=source.replace(e.old,e.new);}
-}
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let source=require('./lib_engine_load.cjs').source('src/scripts/script-16.txt');
 new vm.Script(source);
 assert.ok(source.includes('.az-slot-tabs button[aria-pressed=true]{outline:2px solid #e8bd68;outline-offset:-2px;background:#493b24;border-color:#e8bd68;color:#fff2dc}')); // bug hunt 1.3: readable pressed slot
 const start=source.indexOf('function azDecorate('),end=source.indexOf('window.AzerotEquipmentWindow=',start);assert.ok(start>=0&&end>start);

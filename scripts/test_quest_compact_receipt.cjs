@@ -1,12 +1,6 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-let source=fs.readFileSync('src/scripts/script-06.txt','utf8');
-const hash=crypto.createHash('sha256').update(source).digest('hex');
-for(const name of fs.readdirSync('src/scripts').filter(n=>n.startsWith('script-06')&&n.endsWith('.edits.json')).sort()){
- const spec=JSON.parse(fs.readFileSync('src/scripts/'+name,'utf8'));
- assert.equal(spec.sourceSha256,hash,name);
- for(const edit of spec.edits){assert.equal(source.split(edit.old).length-1,1,name+': '+edit.name);source=source.replace(edit.old,edit.new);}
-}
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 const start=source.indexOf('  function azItemReceiptHtml('),end=source.indexOf('  function turnIn(',start);
 assert.ok(start>=0&&end>start);

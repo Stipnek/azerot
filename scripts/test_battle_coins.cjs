@@ -1,18 +1,11 @@
 'use strict';
-const fs = require('node:fs');
 const vm = require('node:vm');
-const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
-const spec = JSON.parse(fs.readFileSync('src/scripts/script-06.edits.json', 'utf8'));
-let source = fs.readFileSync('src/scripts/script-06.txt', 'utf8');
-assert.equal(crypto.createHash('sha256').update(source).digest('hex'), spec.sourceSha256);
-for (const edit of spec.edits) {
-  assert.ok(edit.old.length > 0);
-  assert.equal(source.split(edit.old).length - 1, 1, edit.name);
-  source = source.replace(edit.old, edit.new);
-}
+const source = require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
-const helper = spec.edits[0].new.split('  function finish() {')[0];
+// The helper as the game runs it: the receipt map and creditBattleCoins / battleCoinsHtml (everything up to finish()).
+function slice(start, end) { const a = source.indexOf(start), b = source.indexOf(end, a); assert.ok(a >= 0 && b > a && source.indexOf(start, a + 1) < 0, start); return source.slice(a, b); }
+const helper = slice('  const battleCoinReceipts = new WeakMap();', '\n') + '\n' + slice('  function creditBattleCoins(state) {', '  function finish() {');
 function fixture() {
   const context = {S:{hero:{},money:100,amb:null},B:{ENCOUNTERS:{ordinary:{level:1},room:{level:10}}},save:()=>true,moneyHtml:n=>String(n)};
   vm.createContext(context);

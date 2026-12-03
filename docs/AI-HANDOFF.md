@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-03, main `98ed53e`)
+## Current handoff (2026-12-03, architecture stage 2, branch `claude/arch-bake-edits`)
+
+Stage 1 analysis: [architecture-analysis-2026-12-03.md](architecture-analysis-2026-12-03.md) (PR #59). Owner chose option A, removal of `script-06.parts`, one HTML. Stage 2 baked all 166 manifests into the script sources; generated data (talent window, two sounds) moved to `src/generated/` with `__AZEROT_DATA_*__` markers; 20 tests moved to the shared loader (T1–T4 fixed); `check_source_edits.py` now rejects manifests and syntax-checks every script; new `scripts/build_fingerprint.py`. Proof: commit-independent SHA256 of `index.html`, `arms-hero.html`, `combined.html` equal to main `36dd2e2`. Next: stage 3, modules one per PR.
+
+## Previous handoff (2026-12-03, main `98ed53e`)
 
 **Released:** step 3b PR 1 (PR #57). **Owner decision: architecture first, then step 3b PR 2–3.** Stages, each its own PR: (1) read-only analysis of the edits manifests, build size and source-slicing tests, reconciled with the unfinished [architecture proposal](architecture-proposal-2026-11-28.md), [modularization notes](modularization-notes.md) and [core module contract](core-module-contract.md); (2) bake edits into the base with byte-identical built HTML (SHA256) and unchanged fight fingerprint; (3) modules into `src/core/` one per PR; (4) trimming only by an owner-approved list. **Next session: [next-session-prompt.md](next-session-prompt.md).**
 

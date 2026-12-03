@@ -23,7 +23,7 @@ for folder in Path('src/scripts').glob('script-*.parts'):
     assert source.is_file(), 'Retained test source is missing: ' + str(source)
     assert read_source(source) == source.read_bytes()
     mirrors += 1
-assert mirrors > 0, 'Expected at least one split source in this repository'
+# Owner 2026-12-03: script-06.parts removed; the reader keeps supporting split sources (checked below).
 with TemporaryDirectory() as directory:
     source = Path(directory) / 'script-06.txt'
     raw = (('строка' + chr(10)) * 4000 + 'Ж' * 8000).encode('utf-8')

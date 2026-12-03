@@ -1,9 +1,8 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-let source=fs.readFileSync('src/scripts/script-06.txt','utf8');const hash=crypto.createHash('sha256').update(source).digest('hex');
-for(const n of fs.readdirSync('src/scripts').filter(n=>n.startsWith('script-06')&&n.endsWith('.edits.json')).sort()){const p=JSON.parse(fs.readFileSync('src/scripts/'+n,'utf8'));assert.equal(p.sourceSha256,hash);for(const e of p.edits){assert.equal(source.split(e.old).length-1,1,n+': '+e.name);source=source.replace(e.old,e.new);}}
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
-const engine={module:{exports:{}}};vm.runInNewContext(fs.readFileSync('src/scripts/script-05.txt','utf8'),engine,{timeout:15000});const B=engine.module.exports;
+const engine={module:{exports:{}}};vm.runInNewContext(require('./lib_engine_load.cjs').source('src/scripts/script-05.txt'),engine,{timeout:15000});const B=engine.module.exports;
 function section(a,b){const x=source.indexOf(a),y=source.indexOf(b,x);assert.ok(x>=0&&y>x,a);return source.slice(x,y);}
 const code=section('  const dungeonRoomReceipts','  function beginBattle(')+section('  let deadminesGearDialog','  function bindTail(')+section('  function runNext()','  function runRest(');
 function fixture(cls='warrior',spec='prot'){const hero={cls,items:{},gear:{}},events={saves:0,xp:0,begins:[]},nodes={result:{hidden:false},rcookie:{},rnext:{},runstat:{}};const c={B,S:{hero,main:cls,specs:{me:spec},auto:true},run:null,autoTimer:null,Map,Math,clearTimeout(){},$:id=>nodes[id],save:()=>{events.saves++;return true;},syncLevel(){},giveXp:()=>{events.xp++;return {main:10};},questItemReceiptHtml:a=>a.map(x=>x.item.name).join(','),statusLine:()=>'',renderRoom(){},renderV56Gear:(h,s,fn)=>{events.refresh=fn;},gearButton:(text,fn)=>({textContent:text,onclick:fn}),beginBattle:(key,carry)=>events.begins.push({key,carry}),document:{body:{append(){}},createElement:()=>({open:false,parts:{},setAttribute(){},querySelector(k){return this.parts[k]||(this.parts[k]={append(){},textContent:''});},showModal(){this.open=true;},close(){this.open=false;}})}};vm.createContext(c);vm.runInContext(code,c);return {c,hero,events,exec:s=>vm.runInContext(s,c)};}

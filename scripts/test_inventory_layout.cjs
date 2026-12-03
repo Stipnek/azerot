@@ -1,7 +1,6 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-let source=fs.readFileSync('src/scripts/script-06.txt','utf8');const hash=crypto.createHash('sha256').update(source).digest('hex');
-for(const name of fs.readdirSync('src/scripts').filter(n=>n.startsWith('script-06')&&n.endsWith('.edits.json')).sort()){const p=JSON.parse(fs.readFileSync('src/scripts/'+name,'utf8'));assert.equal(p.sourceSha256,hash);for(const e of p.edits){assert.ok(e.old);assert.equal(source.split(e.old).length-1,1,name+': '+e.name);source=source.replace(e.old,e.new);}}
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 const a=source.indexOf('  function azGearTypeCount('),b=source.indexOf('  function azGearStatRows(',a);assert.ok(a>=0&&b>a);const c={};vm.createContext(c);vm.runInContext(source.slice(a,b),c);
 for(const [n,label] of [[0,'0 типов'],[1,'1 тип'],[2,'2 типа'],[4,'4 типа'],[5,'5 типов'],[11,'11 типов'],[12,'12 типов'],[14,'14 типов'],[21,'21 тип'],[22,'22 типа'],[25,'25 типов'],[111,'111 типов']])assert.equal(c.azGearTypeCount(n),label);

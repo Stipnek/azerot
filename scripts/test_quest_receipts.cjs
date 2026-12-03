@@ -1,11 +1,9 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-let source=fs.readFileSync('src/scripts/script-06.txt','utf8');
-const hash=crypto.createHash('sha256').update(source).digest('hex');
-for(const name of fs.readdirSync('src/scripts').filter(n=>n.startsWith('script-06')&&n.endsWith('.edits.json')).sort()){const spec=JSON.parse(fs.readFileSync('src/scripts/'+name,'utf8'));assert.equal(spec.sourceSha256,hash);for(const edit of spec.edits){assert.equal(source.split(edit.old).length-1,1,edit.name);source=source.replace(edit.old,edit.new);}}
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 function catalogueCode(){const a=source.indexOf('  function dmCatalogue(){'),b=source.indexOf('  function dmGrant(',a);assert.ok(a>=0&&b>a,'Deadmines catalogue dependency');return source.slice(a,b);}
-const engine={module:{exports:{}}};vm.runInNewContext(fs.readFileSync('src/scripts/script-05.txt','utf8'),engine,{timeout:15000});const B=engine.module.exports;
+const engine={module:{exports:{}}};vm.runInNewContext(require('./lib_engine_load.cjs').source('src/scripts/script-05.txt'),engine,{timeout:15000});const B=engine.module.exports;
 const begin=source.indexOf('  function questItemReceipt('),end=source.indexOf('  function navOff()',begin);
 const catalogStart=source.indexOf('  const gearItems='),inventoryEnd=source.indexOf('  function equipmentStats(',catalogStart),statsEnd=source.indexOf('  function hasMorbentsBane(',inventoryEnd);
 assert.ok(catalogStart>=0&&inventoryEnd>catalogStart&&statsEnd>inventoryEnd&&begin>=0&&end>begin);

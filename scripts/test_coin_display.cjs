@@ -1,8 +1,6 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const spec=JSON.parse(fs.readFileSync('src/scripts/script-06.edits.json','utf8'));
-let source=fs.readFileSync('src/scripts/script-06.txt','utf8');
-for(const edit of spec.edits){assert.equal(source.split(edit.old).length-1,1,edit.name);source=source.replace(edit.old,edit.new);}
+const vm=require('node:vm'),assert=require('node:assert/strict');
+const source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 const begin=source.indexOf('  function moneyParts('),end=source.indexOf('  const Q_MARK',begin);
 assert.ok(begin>=0&&end>begin);
 const c={};vm.createContext(c);vm.runInContext(source.slice(begin,end),c);

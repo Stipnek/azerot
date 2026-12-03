@@ -11,7 +11,10 @@ Historical requirements from the previous guide remain available in [its checkpo
 ## Source layout and builds
 
 - `src/template.html` defines markup and source-block order.
-- Styles and `src/scripts/script-NN.txt` contain extracted source blocks; ordered `.edits.json` manifests apply source edits. Inspect script types and the assembler before changing blocks.
+- Styles and `src/scripts/script-NN.txt` contain the source blocks. Edit the source file directly: the ordered `.edits.json` manifests were baked into the sources on 2026-12-03 and `scripts/check_source_edits.py` rejects new ones (the builder still reads manifests only for the frozen baseline round-trip in `browser-smoke.yml`). Inspect script types and the assembler before changing blocks.
+- The build inlines `src/core/*.js` at `__AZEROT_CORE_*__` and `src/generated/*.json` at `__AZEROT_DATA_*__` (`scripts/core_sources.py`). Generated data (talent window art, level-up and spec-switch sounds) is written by `scripts/build_talent_window.py`, `build_level_sound.py`, `build_spec_sound.py`; never edit it by hand.
+- Node tests read a script exactly as the build assembles it through `scripts/lib_engine_load.cjs` (`.source(path)` for text, `()` for the engine).
+- `scripts/build_fingerprint.py` prints commit-independent SHA256 of the three built outputs: equal fingerprints prove a refactor did not change the game.
 - Preserve hashed resources, approved artwork, stable internal identifiers and save keys.
 - `scripts/build_game.py` builds `preview/index.html` without publishing.
 - `scripts/build_entry_preview.py` builds the separate entry preview.

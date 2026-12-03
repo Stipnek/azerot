@@ -1,1 +1,61 @@
+(()=>{
+  const root=document.getElementById('world');if(!root)return;
+  let mountedBar=null,dialog=null,trigger=null;
+  const labels={
+    'Таверна':['Призвать соратников','M4 5h13v8a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V5zm13 2h2a2 2 0 0 1 0 4h-2M7 2v3m4-3v3m3-3v3'],
+    'Торговец':['Покупка и продажа','M4 8h16l-1 12H5L4 8zm5 0V6a3 3 0 0 1 6 0v2m-7 5h8'],
+    'Каталог':['Посмотреть героев','M3 5a8 8 0 0 1 9 1 8 8 0 0 1 9-1v14a8 8 0 0 0-9 1 8 8 0 0 0-9-1V5zm9 1v14M6 9l3 1m6 0 3-1']};
+  function sync(){
+    observer.disconnect();
+    try{
+      const nav=document.getElementById('bnav'),hero=nav?.querySelector('[data-tab=hero]');
+      const bar=document.getElementById('v571-services')||root.querySelector('.v57-services');
+      if(!bar||!hero){dialog?.remove();dialog=null;mountedBar=null;if(trigger)trigger.hidden=true;return;}
+      bar.style.setProperty('display','none','important');
+      bar.querySelector('#free-deadmines-entry')?.remove();
+      const actions=Array.from(bar.children).filter(n=>n.tagName==='BUTTON');
+      if(!trigger){
+        trigger=document.createElement('button');trigger.id='az-services-toggle';trigger.type='button';trigger.className='btn';
+        trigger.innerHTML='<span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/spell_arcane_teleportstormwind.jpg"></span>Город';
+        trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','az-services-menu');trigger.setAttribute('aria-expanded','false');
+        trigger.onclick=event=>{event.preventDefault();event.stopPropagation();const current=dialog;if(!current?.isConnected||current.open)return;const rect=trigger.getBoundingClientRect();current.style.setProperty('--svc-left',Math.max(8,Math.min(rect.left,window.innerWidth-352))+'px');current.style.setProperty('--svc-bottom',Math.max(8,window.innerHeight-rect.top+8)+'px');current.showModal();trigger.setAttribute('aria-expanded','true');};
+      }
+      trigger.hidden=false;
+      const after=nav.querySelector('[data-tab=more]')||hero;if(trigger.nextElementSibling!==after||trigger.parentElement!==nav)nav.insertBefore(trigger,after);
+      nav.style.setProperty('grid-template-columns','repeat(6,minmax(0,1fr))','important');trigger.style.flex='1';
+      if(mountedBar!==bar||!dialog?.isConnected){
+        dialog?.remove();trigger.setAttribute('aria-expanded','false');
+        const panel=document.createElement('dialog');dialog=panel;panel.id='az-services-menu';panel.className='az-sheet az-review';panel.setAttribute('aria-labelledby','az-services-title');
+        panel.innerHTML='<header><div class="az-eyebrow">БЫСТРЫЙ ДОСТУП</div><h2 id="az-services-title">Город</h2></header><div class="az-svc-list"></div>';
+        document.body.append(panel);
+        panel.addEventListener('close',()=>{if(dialog===panel&&!panel.open)trigger.setAttribute('aria-expanded','false');});
+        panel.addEventListener('click',event=>{const button=event.target.closest('.az-svc-action');if(button&&!button.disabled)panel.close();},true);
+        mountedBar=bar;
+      }
+      for(const action of actions){
+        const name=action.textContent.trim(),data=labels[name];
+        action.classList.add('az-svc-action');
+        if(data){const [hint,path]=data;action.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span><strong>'+name+'</strong><small>'+hint+'</small></span><span class="az-svc-arrow" aria-hidden="true">›</span><span class="az-svc-disabled">Недоступно</span>';}
+        dialog.querySelector('.az-svc-list').append(action);
+      }
+    }finally{observer.observe(root,{childList:true,subtree:true});}
+  }
+  const observer=new MutationObserver(sync);sync();
+})();
+// AZ_SETTINGS_CLEANUP_BEGIN
+(()=>{'use strict';
+  const root=document.getElementById('w-more');if(!root)return;
+  const style=document.createElement('style');style.id='az-settings-layout-fix';
+  style.textContent="#world #w-more:not([hidden]){display:flex!important;flex-direction:column!important;align-items:stretch!important;align-content:start!important;justify-content:flex-start!important;gap:12px!important;width:100%!important;max-width:820px!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:0 0 24px!important;box-sizing:border-box!important}#world #w-more>*,#world #w-more>.box{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;align-self:stretch!important;float:none!important}#world #w-more>.az49-row{display:flex!important;justify-content:flex-start!important;padding:0!important}#world #w-more .az-slider{min-width:0;max-width:100%}#world #w-more input[type=range]{box-sizing:border-box;max-width:100%}#world #w-more .lvl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#world #w-more .disc{text-align:center;padding:8px 0}";
+  document.head.append(style);
+  function cleanup(){
+    for(const heading of root.querySelectorAll('.sect,h2,h3,h4,summary')){
+      if(!/^Таверна,\s*манекены и герои$/i.test(heading.textContent.trim()))continue;
+      let block=heading;while(block.parentElement&&block.parentElement!==root)block=block.parentElement;
+      if(block.parentElement===root)block.remove();
+    }
+  }
+  const observer=new MutationObserver(cleanup);observer.observe(root,{childList:true,subtree:true});cleanup();
+})();
+// AZ_SETTINGS_CLEANUP_END
 (()=>{let down=null;function outside(d,e){const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom}function target(e){const d=e.target;return d instanceof HTMLDialogElement&&d.open&&outside(d,e)?d:d instanceof Element&&d.matches('.qsheet:not([hidden])')?d:null}document.addEventListener('pointerdown',e=>{down=target(e)},true);document.addEventListener('click',e=>{const d=target(e),ok=d&&d===down;down=null;if(!ok)return;if(d instanceof HTMLDialogElement)d.close();else d.querySelector('button[data-close],button.q-close,button[id$="close"]')?.click();},true)})();
