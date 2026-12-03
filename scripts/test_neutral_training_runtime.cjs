@@ -8,7 +8,7 @@ function turn(st){st.heroes[0].tm=2000;st.enemies.forEach(e=>{e.tm=0;});return B
 function view(h){const keys=['spec','ai','role','maxHp','atk','armor','res','spd','crit','threatMult','type','healPow','fury','shadowform','pids','skills','primary','resource','maxEnergy','energy','maxRage','rage','maxMana','mana','maxCp','cp','effects'];return plain(Object.fromEntries(keys.map(k=>[k,h[k]])));}
 let profiles=0;
 for(const [cls,c]of Object.entries(B.CLASSES)){
- for(const level of [1,2,4,5,8,9,14]){
+ for(const level of [1,2,4,5,8,9]){ // step 3b: training until 10
   let first;
   for(const spec of Object.keys(c.specs)){
    const st=make(cls,spec,level),h=st.heroes[0],v=view(h);
@@ -20,19 +20,19 @@ for(const [cls,c]of Object.entries(B.CLASSES)){
    const ev=turn(st);if(level===1)assert.ok(ev.some(e=>e.t==='skill'&&e.src===h.id&&expected[cls].includes(e.skill)),cls+': a Classic level-1 ability from level 1');profiles++;
   }
  }
- const base=Object.keys(c.specs)[0],st=make(cls,base,10),h=st.heroes[0],used=new Set();
+ const base=Object.keys(c.specs)[0],st=make(cls,base,9),h=st.heroes[0],used=new Set();
  st.enemies.forEach(e=>{e.boss=false;});h.crit=1;
  for(let i=0;i<25;i++){if(h.maxMana)h.mana=h.maxMana;if(h.maxEnergy)h.energy=h.maxEnergy;if(h.maxRage)h.rage=h.maxRage;
   for(const e of turn(st))if(e.t==='skill'&&e.src===h.id){assert.ok(expected[cls].includes(e.skill));used.add(e.skill);}
   assert.ok(h.mana>=0&&h.mana<=h.maxMana);assert.ok(h.energy>=0&&h.energy<=h.maxEnergy);assert.ok(h.rage>=0&&h.rage<=h.maxRage);assert.ok(h.cp>=0&&h.cp<=h.maxCp);assert.deepEqual(plain(h.pids),[]);
  }
  if(cls==='warrior')assert.ok(['heroicstrike','rend'].every(id=>used.has(id)),'warrior uses its trainer core; every trainer ability is checked by test_class_rules.cjs (CLASS-01)');
- else assert.deepEqual([...used].sort(),expected[cls].slice().sort(),cls+' must actually use all three actives in suitable conditions');
+ else assert.deepEqual([...used].sort(),expected[cls].filter((id,i)=>9>=LEVELS[cls][i]).sort(),cls+' must actually use every training active open at 9 (Mind Blast/level-10 skills come with the spec, step 3b)');
  assert.ok(!h.effects.some(f=>['veng','hidden','nfb'].includes(f.kind)));assert.ok(!st.enemies.some(e=>e.effects.some(f=>['Глубокие раны','Воспламенение'].includes(f.name))));
  const dry=make(cls,base,2),d=dry.heroes[0];d.mana=0;d.energy=0;d.rage=0;d.atk=0;
  assert.ok(!turn(dry).some(e=>e.t==='skill'&&e.src===d.id),cls+' must wait for its resource');
  for(const spec of Object.keys(c.specs)){
-  const normal=make(cls,spec,15,{neutralTraining:false}),boundary=make(cls,spec,15);
+  const normal=make(cls,spec,10,{neutralTraining:false}),boundary=make(cls,spec,10);
   assert.deepEqual(plain(boundary),plain(normal));assert.notEqual(boundary.heroes[0].neutralTraining,true);
   const off=make(cls,spec,9,{neutralTraining:false}),absent=make(cls,spec,9,{neutralTraining:undefined});assert.deepEqual(plain(off),plain(absent));
  }
@@ -46,4 +46,4 @@ for(const spec of ['aff','demo','destro']){const st=make('warlock',spec,9,{pet:'
 for(const level of [undefined,0,-1,1.5,'2',NaN])assert.throws(()=>make('mage','fire',level),/explicit own level/);
 assert.throws(()=>make('warrior','arms',9,{proto:'arms'}),/cannot use a specialization prototype/);
 const trained={cls:'warrior',spec:'prot',main:true,level:9,neutralTraining:true},copy=JSON.stringify(trained);Object.freeze(trained);B.createBattle({party:[trained],level:9,encounter:'test',seed:901});assert.equal(JSON.stringify(trained),copy);
-console.log('Neutral combat foundation passed:',profiles,'own-level/profile cases; all 24 skills cast, resource waits, no future passives/auras/pet bonuses, level-15 and opt-out boundaries. UI activation/save migration are intentionally not covered.');
+console.log('Neutral combat foundation passed:',profiles,'own-level/profile cases; every skill open at 9 cast, resource waits, no future passives/auras/pet bonuses, level-10 and opt-out boundaries. UI activation/save migration are intentionally not covered.');

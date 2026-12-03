@@ -21,7 +21,7 @@ for (const tree of data.trees) {
     if (n.req) assert.equal(e.req, n.req, 'prerequisite matches engine: ' + n.id);
     if (n.max) assert.equal(e.max, n.max, 'rank count matches engine: ' + n.id);
   }
-  assert.equal(R.CONFIG.perTier, 3, 'compressed tiers while the cap is 30');
+  assert.equal(R.CONFIG.perTier, 5, 'Classic: 5 points per tier (step 3b)');
 }
 const ms = B.armsIntegrated.TREE.find(n => n.id === 'mortal'), bt = B.specTalents.rules('warrior', 'fury').TREE.find(n => n.id === 'bloodthirst'), ss = B.specTalents.rules('warrior', 'prot').TREE.find(n => n.id === 'shieldslam');
 for (const n of [ms, bt, ss]) assert.ok(n.tier === 7 && n.active, 'tier-7 ability talent: ' + n.id);

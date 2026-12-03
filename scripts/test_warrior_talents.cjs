@@ -1,20 +1,25 @@
 'use strict';
-// TALENT-03 warrior: Fury/Protection rules (3-point tiers, lines, ability talents) and the reworked Last Stand (owner 2026-11-27:
+// TALENT-03 warrior: Fury/Protection rules (Classic 5-point tiers from 10, step 3b; lines, ability talents) and the reworked Last Stand (owner 2026-11-27:
 // triggers by itself on a lethal hit, leaves 1 HP, immortal until the warrior's next turn, once per fight).
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
 const plain = x => JSON.parse(JSON.stringify(x));
 for (const spec of ['fury', 'prot']) {
   const R = B.specTalents.rules('warrior', spec);
-  assert.ok(R && R.CONFIG.perTier === 3, spec + ' rules with 3-point tiers');
-  for (let l = 1; l <= B.XPC.cap; l++) assert.ok(R.validate(R.line(l), l).ok, spec + ' line valid at ' + l);
+  assert.ok(R && R.CONFIG.perTier === 5 && R.CONFIG.specLevel === 10, spec + ' rules with 5-point tiers from 10');
+  B.setTestCap(60);
+  for (let l = 1; l <= 60; l++) assert.ok(R.validate(R.line(l), l).ok, spec + ' line valid at ' + l);
+  B.setTestCap(0);
   for (const n of R.TREE) if (n.active) assert.ok(B.SKILLS[n.active], 'skill for ' + n.id);
   assert.ok(!B.CLASSES.warrior.specs[spec].skills.some(id => R.TREE.some(n => n.active === id)), spec + ' kit has no talent abilities');
 }
 const F = B.specTalents.rules('warrior', 'fury'), P = B.specTalents.rules('warrior', 'prot');
-assert.equal(F.line(27).bloodthirst, undefined); assert.equal(F.line(28).bloodthirst, 1);
-assert.equal(P.line(27).shieldslam, undefined); assert.equal(P.line(28).shieldslam, 1);
-assert.equal(P.validate({ shieldspec: 2, toughness: 1 }, 15).ok, false, 'tier 2 needs 3 points');
+assert.equal(F.line(29).deathwish, undefined); assert.equal(F.line(30).deathwish, 1); assert.equal(P.line(29).concussion, undefined); assert.equal(P.line(30).concussion, 1);
+assert.equal(F.line(39).bloodthirst, undefined); assert.equal(F.line(40).bloodthirst, 1, 'tier 7 at 40 (Classic)');
+assert.equal(P.line(39).shieldslam, undefined); assert.equal(P.line(40).shieldslam, 1);
+assert.equal(P.points(9), 0); assert.equal(P.points(10), 1);
+assert.equal(P.validate({ shieldspec: 4, toughness: 1 }, 15).ok, false, 'tier 2 needs 5 points');
+assert.equal(P.validate({ shieldspec: 5, toughness: 1 }, 15).ok, true);
 assert.equal(P.validate({ ironwill: 1, shieldspec: 3 }, 20).ok, false, 'closed node');
 assert.equal(P.validate(P.line(30), 29).ok, false, 'budget');
 // Last Stand

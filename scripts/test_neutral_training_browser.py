@@ -53,9 +53,16 @@ def create(page,cls):
     expect(page.locator('#select')).to_be_visible()
 
 
-def enter(page,hero_id):
+def enter(page,hero_id,pick=None,shot=None):
     page.locator(f'#sel-chars [data-char="{hero_id}"]').click()
     page.locator('#sel-enter').click()
+    if pick:
+        # Step 3b (owner 2026-12-03): at 10 the player picks the specialization in a window (no random spec any more).
+        card=page.locator(f'#az-specpick [data-spec-first="{pick}"]')
+        expect(card).to_be_visible()
+        if shot: page.screenshot(path=shot)
+        card.click()
+        expect(page.locator('#az-specpick')).to_be_hidden()
     page.locator('#bnav [data-tab="hero"]').click()
     expect(page.locator('#w-hero .hname')).to_have_text('Учебник')
 
@@ -143,14 +150,19 @@ def run_case(browser,label,options,cls):
         roll=initial['autoSpec15']['roll']
         assert 0<=roll<1 and initial['autoSpec15']['chosen'] is None
         hero_id=initial['id']
-        # Desktop covers the whole training path (start, live battle at 9, last training level, spec at 15 and its reload);
-        # mobile checks layout at the first and last training level and at 15. Slot logic for every level is in test_neutral_training*.cjs.
-        for level in ([1,9,14,15,15] if label=='desktop' else [1,14,15]):
+        # Desktop covers the whole training path (start, live battle at 9 = last training level, spec window at 10 and its reload);
+        # mobile checks layout at the first and last training level and at 10. Slot logic for every level is in test_neutral_training*.cjs.
+        pick=page.evaluate('(cls)=>{const k=Object.keys(Battle.CLASSES[cls].specs);return k[k.length-1];}',cls); picked=False
+        for level in ([1,9,10,10] if label=='desktop' else [1,9,10]):
             page._neutral_case['ownLevel']=level
             stage(page,'set test XP and reload')
             level_fixture(page,level)
             stage(page,'enter world and open hero screen')
-            enter(page,hero_id)
+            enter(page,hero_id,pick if level>=10 and not picked else None,str(folder/'spec-pick.png'))
+            if level>=10:
+                if picked:
+                    page.wait_for_timeout(700); expect(page.locator('#az-specpick:visible')).to_have_count(0)
+                picked=True
             stage(page,'verify saved identity XP money items and gear')
             hero=saved(page)['chars'][0]
             assert hero['id']==hero_id and hero['autoSpec15']['roll']==roll
@@ -164,7 +176,7 @@ def run_case(browser,label,options,cls):
             page.locator('#bnav [data-tab="book"]').click()
             book=page.locator('#w-book:visible [data-book-of="me"]')
             expect(book).to_have_count(1)
-            stage(page,'verify training slots or level-15 specialization')
+            stage(page,'verify training slots or level-10 specialization')
             def tiles():
                 out={}
                 for tab in ['main','sit','passive']:
@@ -173,7 +185,7 @@ def run_case(browser,label,options,cls):
                         out[t['id']]=t
                 book.locator('[data-book-tab="main"]').click()
                 return out
-            if level<15:
+            if level<10:
                 assert hero['autoSpec15']['chosen'] is None
                 expect(book).to_contain_text('без специализации')
                 slots=page.evaluate('({cls,level})=>Battle.neutralTraining.slots(cls,level)',{'cls':cls,'level':level})
@@ -188,9 +200,8 @@ def run_case(browser,label,options,cls):
                 expect(page.locator('#w-hero [data-arms-panel]')).to_have_count(0)
             else:
                 expect(book).not_to_contain_text('без специализации')
-                expected=page.evaluate('({cls,roll})=>Object.keys(Battle.CLASSES[cls].specs).filter(s=>Battle.CLASSES[cls].specs[s].role==="dd").sort()[Math.floor(roll*Object.values(Battle.CLASSES[cls].specs).filter(s=>s.role==="dd").length)]',{'cls':cls,'roll':roll})
-                assert hero['autoSpec15']['chosen']==expected and hero['specs']['me']==expected,hero
-            if level in [1,14,15]:
+                assert hero['autoSpec15']['chosen']==pick and hero['specs']['me']==pick,hero
+            if level in [1,9,10]:
                 page.screenshot(path=str(folder/f'level-{level}.png'),full_page=True)
             stage(page,'verify skill book inspection did not write saves')
             assert page.evaluate('(key)=>localStorage.getItem(key)',KEY)==before_skills
