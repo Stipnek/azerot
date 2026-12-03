@@ -252,3 +252,14 @@ img.az-aura-ic{display:inline-block;vertical-align:-4px;border-radius:4px;border
 .az-book-tile.az-book-new{border-color:#ffd75e;box-shadow:0 0 0 1px #ffd75e,0 0 12px rgba(255,210,80,.75)}
 .az-book-tile.az-book-new .az-book-ic{box-shadow:0 0 10px rgba(255,210,80,.9)}
 @media (prefers-reduced-motion: reduce){.az-ns-in{animation:none}}
+
+/* Hero stats (step 3 sector 8, В43–В44): Classic character sheet — gold labels, white values, green above base, red below, difference in brackets. */
+#w-hero .hstats.az-stsheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin:6px 0 0;padding:10px 12px;font-size:14px;border-radius:8px;background:linear-gradient(#1b140b,#0f0b06);border:1px solid #8f7448;color:#fff}
+.az-st-sec h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#c9a24f;border-bottom:1px solid #8f744866;padding-bottom:2px}
+.az-st-row{display:flex;align-items:baseline;gap:6px;font-size:14px;line-height:1.55}
+.az-st-l{flex:1;color:#ffd100}
+.az-st-row.main .az-st-l{font-weight:800;text-shadow:0 0 6px rgba(255,209,0,.45)}
+.az-st-v{font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.az-st-v.up,.az-st-d.up{color:#1eff00}
+.az-st-v.down,.az-st-d.down{color:#ff2020}
+.az-st-d{font-size:12px;font-variant-numeric:tabular-nums}

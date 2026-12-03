@@ -1,9 +1,9 @@
 """Slice 1 step 3 sector 7 (owner 2026-12-03): «Новый уровень» and «Новое умение» notices in the combined build, Chromium,
-isolated synthetic save, phone and desktop. A level-5 warrior one experience point short of level 6 wins a quest fight:
+isolated synthetic save, phone and desktop. A level-5 warrior one experience point short of level 6 turns in a finished quest:
 «Новый уровень 6» shows and the owner's WoW «Level Up» sound decodes and plays (through WebAudio, sound on); after the
-level notice a centred «Новое умение» lists Thunder Clap with its WoW icon; «В книгу» opens the skill book, where the new
-tile glows until its card is opened. LEVEL_VIDEO=1 also records a short phone video."""
-import functools, http.server, os, threading
+level notice a centred «Новое умение» lists Thunder Clap with its WoW icon; «Умения» opens the skill book, where the new
+tile glows until its card is opened."""
+import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -16,19 +16,16 @@ URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/level-notify'); out.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'lvl-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 5, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
-        'specs': {'me': 'arms', 'warrior': 'arms'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'threat': 3},
+        'specs': {'me': 'arms', 'warrior': 'arms'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'threat': 3, 'wolves': 2},
         'zone': 'elwynn', 'at': 'abbey', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 AUDIO = """(()=>{window.__snd={ok:0,played:0};const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
   const d=A.prototype.decodeAudioData;A.prototype.decodeAudioData=function(buf,ok,fail){return d.call(this,buf,function(b){if(b&&b.duration>4&&b.duration<5)window.__snd.ok++;ok&&ok(b);},fail);};
   const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&this.buffer.duration>4&&this.buffer.duration<5)window.__snd.played++;return s.apply(this,arguments);};})()"""
-video = bool(os.environ.get('LEVEL_VIDEO'))
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         for name, vp, dpr in (('phone', {'width': 412, 'height': 915}, 2), ('desktop', {'width': 1280, 'height': 800}, 1)):
             opts = {'viewport': vp, 'device_scale_factor': dpr}
-            if video and name == 'phone':
-                opts.update(record_video_dir=str(out / 'video'), record_video_size=vp)
             c = b.new_context(**opts); c.add_init_script(AUDIO); pg = c.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
@@ -37,13 +34,11 @@ try:
             pg.locator('#bnav [data-tab="book"]').click()
             assert pg.locator('#w-book [data-book-skill="thunder"].az-book-locked').count() == 1, 'Thunder Clap is locked at 5'
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-q="wolves"]').first.click()
-            pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
-            if pg.locator('#q-take').is_visible():
-                pg.locator('#q-take').click()
-            pg.locator('#q-fight').click()
-            pg.locator('[data-speed="8"]').wait_for(state='visible', timeout=60000)
-            pg.locator('[data-speed="%s"]' % ('2' if video and name == 'phone' else '8')).click()
-            pg.locator('#lvup.on').wait_for(state='visible', timeout=180000); pg.wait_for_timeout(600)
+            pg.locator('#q-turn').wait_for(state='visible', timeout=20000); pg.locator('#q-turn').click()
+            try:
+                pg.locator('#lvup.on').wait_for(state='visible', timeout=120000)
+            except Exception:
+                pg.screenshot(path=str(out / (name + '-fail.png'))); raise; pg.wait_for_timeout(600)
             assert pg.locator('#lvup .lv-n').inner_text().strip() == '6'
             pg.screenshot(path=str(out / (name + '-1-level.png')))
             ns = pg.locator('#az-newskill .az-ns-in'); ns.wait_for(state='visible', timeout=6000); pg.wait_for_timeout(450)
