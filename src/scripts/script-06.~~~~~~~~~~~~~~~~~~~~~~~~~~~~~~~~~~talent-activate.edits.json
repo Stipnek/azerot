@@ -1,0 +1,26 @@
+{
+ "sourceSha256": "d6b8884a64eac761cbb061e28a3cfe001324a01b19917a813ae6bb6c1a0879c3",
+ "description": "Owner 2026-12-03: in the talent window an inactive tree has «Активировать» where the active tree has «Сбросить очки». It starts the usual 2 s spec switch cast with its sound; the cast bar shows inside the modal talent window and the window redraws when the spec changes.",
+ "edits": [
+  {
+   "name": "Spec cast bar shows above the open talent window",
+   "old": "    if (!bar) { bar = document.createElement('div'); bar.id = 'az-spec-cast'; bar.className = 'az-spec-cast'; document.body.append(bar); }\n",
+   "new": "    if (!bar) { bar = document.createElement('div'); bar.id = 'az-spec-cast'; bar.className = 'az-spec-cast'; }\n    const host = talentDlg && talentDlg.open ? talentDlg : document.body; if (bar.parentNode !== host) host.append(bar); /* окно талантов — модальное: полоса каста внутри него, иначе её не видно */\n"
+  },
+  {
+   "name": "Spec change redraws the open talent window",
+   "old": "    if (S.hero) renderPrep();\n  }\n",
+   "new": "    if (S.hero) renderPrep();\n    if (talentDlg && talentDlg.open) talentRender();\n  }\n"
+  },
+  {
+   "name": "Inactive tree: «Активировать» in place of «Сбросить очки»",
+   "old": "(s0.live ? '<button type=\"button\" data-tw-reset aria-disabled=\"' + !s0.spent + '\">Сбросить очки</button>' : '')",
+   "new": "(s0.live ? '<button type=\"button\" data-tw-reset aria-disabled=\"' + !s0.spent + '\">Сбросить очки</button>' : talentRules(tree) && specSwitchAllowed() ? '<button type=\"button\" data-spec-activate=\"' + esc(tree.id) + '\" aria-disabled=\"' + !!specCast + '\">Активировать</button>' : '')"
+  },
+  {
+   "name": "Talent redraw keeps the cast bar",
+   "old": "    talentFit();\n  }\n  function talentFit() {",
+   "new": "    if (specCast) specCastBar();\n    talentFit();\n  }\n  function talentFit() {"
+  }
+ ]
+}

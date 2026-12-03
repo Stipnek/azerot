@@ -29,6 +29,7 @@ jobs:
       - run: python3 scripts/test_skill_icons_browser.py
       - run: python3 scripts/test_skill_bar_browser.py
       - run: python3 scripts/test_battle_numbers_browser.py
+      - run: python3 scripts/test_talent_activate_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
