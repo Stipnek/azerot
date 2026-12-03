@@ -165,3 +165,37 @@ img.az-aura-ic{display:inline-block;vertical-align:-4px;border-radius:4px;border
 /* Owner 2026-12-03: on the battle bar the icon fills its cell (as in WoW), not 1.05em in the middle of a bigger square. */
 #skillbar .ab>span:first-child{position:absolute;inset:0;display:grid;place-items:center}
 #skillbar .ab>span:first-child>.az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none}
+
+/* Slice 1 step 3 sector 5 (В37–В38): hero card in battle — badge, name, class · spec · level, HP/resource bars with numbers,
+   effects as WoW icons with turns left, «Умения» opens the hero's book. Enemy and skill cards keep the older .card layout. */
+#card.az-hero-card{display:flex;flex-direction:column;gap:8px;background:rgba(20,14,8,.98);font-size:14px;line-height:1.3;padding:12px 14px;max-height:min(70dvh,560px)}
+#card.az-hero-card h3{font-size:22px;padding-right:28px}
+#card.az-hero-card .sb{font-size:13px}
+#card.az-hero-card .cl{font-size:24px}
+.az-card-h{display:flex;gap:10px;align-items:center}
+.az-card-h .az-badge{flex:none;--az-size:48px}
+.az-card-emo{display:inline-grid;place-items:center;width:100%;height:100%;font-size:22px}
+.az-card-h>.az-card-emo{width:48px;height:48px;flex:none;border-radius:50%;background:#0006;border:1px solid #c9a24f88}
+.az-card-bars{position:relative;display:grid;gap:4px}
+.az-card-bar{position:relative;height:20px;border-radius:4px;background:#000a;border:1px solid #0008;box-shadow:inset 0 0 0 1px #ffffff14;overflow:hidden}
+.az-card-bar>i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#5fe05f,#1e9a1e 55%,#137013)}
+.az-card-bar>span{position:relative;display:block;text-align:center;font-size:12px;line-height:20px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
+.az-card-bar.dead>i{background:#555}
+.az-card-bar.mana>i{background:linear-gradient(#5a8cff,#1c48c8 55%,#12318e)}
+.az-card-bar.rage>i{background:linear-gradient(#ff5a5a,#c81c1c 55%,#8e1212)}
+.az-card-bar.energy>i{background:linear-gradient(#fff36a,#d8c21a 55%,#a08c0e)}
+.az-card-shield{position:absolute;left:0;top:0;height:20px;border-radius:4px;background:repeating-linear-gradient(135deg,#fff6 0 4px,#fff2 4px 8px);pointer-events:none}
+.az-card-cp{display:flex;gap:4px;justify-content:center}
+.az-card-cp>i{width:12px;height:12px;border-radius:50%;background:#000a;border:1px solid #c9a24f88}
+.az-card-cp>i.on{background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a020 60%,#8a5a00)}
+#card.az-hero-card ul.az-card-eff{display:grid;grid-template-columns:1fr;gap:6px;margin:2px 0 0}
+#card.az-hero-card ul.az-card-eff li{align-items:center;gap:8px}
+.az-card-ei{position:relative;flex:none;width:34px;height:34px;border-radius:5px;overflow:hidden;border:1px solid #c9a24f99;background:#0008}
+.az-card-ei>.az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none;font-size:inherit}
+.az-card-ei>.az-skill-icon img{width:100%;height:100%}
+.az-card-ei>i{position:absolute;right:1px;bottom:0;font-style:normal;font-weight:700;font-size:12px;color:#ffd75e;text-shadow:0 1px 2px #000,0 0 2px #000}
+.az-card-en{display:flex;flex-direction:column;min-width:0}
+.az-card-en small{opacity:.72;font-size:12px}
+#card .az-card-book{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:2px;font-size:16px;font-weight:700;background:linear-gradient(#3a2a12,#1e1408);color:#ffd75e;border:1px solid #c9a24f;border-radius:8px;cursor:pointer}
+#card .az-card-book img{width:28px;height:28px;border-radius:4px}
+@media (min-width:900px){#card.az-hero-card{width:340px}}
