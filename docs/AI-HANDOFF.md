@@ -2,6 +2,10 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
+## Current handoff (2026-12-03 night, main `28c42a7`)
+
+**Released 2026-12-03 (PR #54, Publish green):** step 3 sectors 7–8. Sector 7: «Новый уровень» plays the owner's WoW Level Up sound via the WebAudio effects bus (`scripts/build_level_sound.py`, `--check`); after it a centred «Новое умение» (WoW icon, name, button «Умения» — named like the menu tab, owner: names must be consistent everywhere) opens the book on that section, new tiles glow until their card is opened. Sector 8: hero stats as the Classic character sheet (Основные / Атака / Защита / Ресурс), base = hero alone without items and party effects, green/red with the difference in brackets, «От экипировки» removed. Tests `test_level_notify_browser.py`, `test_hero_stats_browser.py`. The live check from the session environment failed (`stipnek.github.io` unreachable); the owner will look in the live game later. Owner decision for step 3b: existing heroes above 10 without a chosen spec — **talents are reset as in WoW** and the spec choice window is shown; no migration of old talent points. **Next session: [next-session-prompt.md](next-session-prompt.md)**, step 3b.
+
 ## Current handoff (2026-12-03 evening, live `d92f62d`)
 
 **Released 2026-12-03 (PR #52, Publish green):** step 3 sector 6 — battle summary (В96): deaths in order with the enemy ability, damage and turn; tabs Урон / Лечение / Получено with WoW icons; tap a hero → skills with uses and amounts. DoT/HoT events carry the effect name `fx` (presentation only, fingerprint unchanged). Tests `test_battle_summary.cjs`, `test_battle_summary_browser.py`. Notes for later in the work map (enemy abilities without WoW icons — Wowhead was blocked in this session; «Без танка» hint before spec 10). **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 7.
