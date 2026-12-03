@@ -199,3 +199,7 @@ img.az-aura-ic{display:inline-block;vertical-align:-4px;border-radius:4px;border
 #card .az-card-book{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:2px;font-size:16px;font-weight:700;background:linear-gradient(#3a2a12,#1e1408);color:#ffd75e;border:1px solid #c9a24f;border-radius:8px;cursor:pointer}
 #card .az-card-book img{width:28px;height:28px;border-radius:4px}
 @media (min-width:900px){#card.az-hero-card{width:340px}}
+/* Enemy card (owner 2026-12-03): same bars; its abilities with turns until ready on the icon, dimmed while on cooldown. */
+#card.az-hero-card ul.az-card-esk{border-top:1px solid #c9a24f44;padding-top:6px}
+#card.az-hero-card li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
+.az-card-tgt{font-size:13px;opacity:.85}

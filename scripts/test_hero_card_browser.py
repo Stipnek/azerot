@@ -3,7 +3,7 @@ Polygon «Танк» fight at level 20 (Protection warrior, Holy priest, Fire ma
 tapping a hero opens the card — class badge, name, «Класс · Спек · N ур.», HP and resource bars that match the unit, active effects
 with WoW icons (no emoji), and «Умения». The card pauses the fight; «Умения» opens that hero's skill book over the card (no «Таланты» tab
 in battle) and the fight stays paused until the card is closed, then it goes on. A companion's card opens the companion's book;
-the pet's card has no «Умения». Presentation only — combat rules are in the Node tests."""
+the pet's card has no «Умения»; an enemy gets the same card with its target and no book. Presentation only — combat rules are in the Node tests."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -82,9 +82,14 @@ try:
             c = pg.evaluate(CARD)
             assert c['hero'] and c['book'] is None and c['sub'].startswith('Питомец'), c
             pg.locator('#cardx').click()
-            # enemy card keeps the older layout
+            # owner 2026-12-03: the enemy gets the same card — level, HP bar (∞ for the polygon dummy), effects with WoW icons, target, no book
             pg.locator('#tokens .tok.foe .tc').first.click()
-            assert not pg.evaluate("()=>document.getElementById('card').classList.contains('az-hero-card')")
+            c = pg.evaluate(CARD)
+            assert c['hero'] and c['book'] is None and c['sub'].startswith('20 ур.') and c['rage'] is None, c
+            assert pg.evaluate("()=>document.querySelector('#card .az-card-bar.hp span').textContent") == '∞'
+            assert pg.evaluate("()=>/^Цель: /.test(document.querySelector('#card .az-card-tgt').textContent)")
+            assert c['eff'] and all(e['img'] and not e['emo'] for e in c['eff']), ('enemy effect without a WoW icon', c['eff'])
+            assert still(pg), 'the fight goes on under the enemy card'
             pg.locator('#cardx').click()
             assert not errors, errors
             print('ok', name, names)

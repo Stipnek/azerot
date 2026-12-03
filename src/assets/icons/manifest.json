@@ -242,6 +242,10 @@
    "bytes": 1538,
    "sha256": "798bea7b796a39e82c6d447ed8264a299ae7d61d159f00e7e478628428488fb8"
   },
+  "ability_warrior_riposte": {
+   "bytes": 1660,
+   "sha256": "bed6683c4f997476975d04951698282e54d631d5308d3e1c8d6b5db3e28eda15"
+  },
   "ability_warrior_savageblow": {
    "bytes": 1868,
    "sha256": "acd1260800366349f03ae8ed85a5398a69e81562499c07ebff2bd1beb64d3566"
