@@ -203,3 +203,33 @@ img.az-aura-ic{display:inline-block;vertical-align:-4px;border-radius:4px;border
 #card.az-hero-card ul.az-card-esk{border-top:1px solid #c9a24f44;padding-top:6px}
 #card.az-hero-card li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 .az-card-tgt{font-size:13px;opacity:.85}
+/* Battle summary (step 3 sector 6, В96): deaths in order, tabs Урон / Лечение / Получено with WoW icons, per-skill breakdown with uses. */
+.az-sum-deaths{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:4px}
+.az-sum-deaths li{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;background:rgba(20,14,8,.1);font-size:14px}
+.az-sum-deaths li.first{background:rgba(150,30,20,.16);box-shadow:inset 3px 0 0 #b3261e}
+.az-sum-dead{display:inline-flex;filter:grayscale(1) brightness(.75)}
+.az-sum-dead .az-badge{--az-size:26px;margin:0}
+.az-sum-arrow{opacity:.55;font-weight:700}
+.az-sum-by{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.15}
+.az-sum-by small,.bd .brow small{display:block;opacity:.65;font-size:11.5px}
+.az-sum-turn{flex:none;opacity:.6;font-size:12px;white-space:nowrap}
+.az-sum-ic{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:4px;overflow:hidden;border:1px solid #c9a24f88;background:#0006;font-weight:400}
+.az-sum-ic .az-skill-icon,.az-sum-use .az-skill-icon,.az-sum-pet .az-skill-icon,.az-sum-tab .az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none}
+.az-sum-ic img,.az-sum-use img,.az-sum-pet img,.az-sum-tab img{width:100%;height:100%}
+.az-sum-pet{display:inline-grid;width:24px;height:24px;border-radius:50%;overflow:hidden;vertical-align:middle;margin-right:4px;border:1px solid #c9a24f88}
+.az-sum-tabs{display:flex;gap:4px;margin:10px 0 6px}
+.az-sum-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 6px;border-radius:6px;border:1px solid #8f744866;background:rgba(20,14,8,.08);color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.az-sum-tab .az-skill-icon{width:24px;height:24px;flex:none;border-radius:4px;overflow:hidden}
+.az-sum-tab[aria-pressed="true"]{background:linear-gradient(#3a2a12,#1e1408);color:#ffd75e;border-color:#c9a24f}
+.az-sum-tab[aria-pressed="false"] .az-skill-icon{filter:grayscale(.6) brightness(.85)}
+.az-sum-meter .mrow{height:30px}
+.az-sum-meter .mtxt{font-size:14px}
+.az-sum-meter .mtxt .az-badge{--az-size:22px}
+.bd .brow{align-items:center}
+.bd .brow .nm{align-items:center;flex:1}
+.bd .brow em{font-style:normal;flex:none;opacity:.75;font-size:12px;min-width:2.4em;text-align:right}
+.az-sum-uses{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px;margin-top:2px;border-top:1px solid #8f744444}
+.az-sum-use{position:relative;display:inline-grid;width:28px;height:28px;border-radius:4px;overflow:hidden;border:1px solid #c9a24f88;background:#0006}
+.az-sum-use>i{position:absolute;right:1px;bottom:0;font-style:normal;font-weight:700;font-size:10.5px;color:#ffd75e;text-shadow:0 1px 2px #000,0 0 2px #000}
+.az-sum-ic .az-card-emo,.az-sum-use .az-card-emo{font-size:16px}
+.az-sum-meter .bd{font-size:14px}.az-sum-meter .bd .brow{font-size:14px}
