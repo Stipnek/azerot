@@ -1,0 +1,36 @@
+{
+ "sourceSha256": "d6b8884a64eac761cbb061e28a3cfe001324a01b19917a813ae6bb6c1a0879c3",
+ "description": "Slice 1 step 3 sector 7 (owner 2026-12-03): after the «Новый уровень» notice, a centred «Новое умение» notice lists the skills the level opened (WoW icon and name) with «В книгу», which opens the skill book on that section; new tiles glow gold in the book until their card is opened. Talent-row skills and racials are not «new skills». Presentation only.",
+ "edits": [
+  {
+   "name": "giveXp: skills before the experience",
+   "old": "    const before = {}; heroes.forEach(function (h) { before[h.cls] = h.level; });\n",
+   "new": "    const before = {}; heroes.forEach(function (h) { before[h.cls] = h.level; });\n    const skillsBefore = learnedSkillIds(); /* сектор 7: какие умения открылись с новым уровнем */\n"
+  },
+  {
+   "name": "giveXp: new skills after the level",
+   "old": "    if (mainUp) setTimeout(function () { levelUpFx(mainUp); }, 250);\n",
+   "new": "    if (mainUp) { const after = learnedSkillIds(), fresh = skillsBefore && after ? after.filter(function (id) { return skillsBefore.indexOf(id) === -1; }) : [];\n      fresh.forEach(function (id) { bookNew[id] = 1; }); setTimeout(function () { levelUpFx(mainUp, fresh); }, 250); }\n"
+  },
+  {
+   "name": "levelUpFx takes the new skills",
+   "old": "  function levelUpFx(n) {\n    let el = $('lvup');\n    if (!el) { el = document.createElement('div'); el.id = 'lvup'; el.setAttribute('role', 'status'); document.body.appendChild(el); el.addEventListener('click', function () { el.classList.remove('on'); }); }\n",
+   "new": "  function levelUpFx(n, fresh) {\n    let el = $('lvup');\n    if (!el) { el = document.createElement('div'); el.id = 'lvup'; el.setAttribute('role', 'status'); document.body.appendChild(el); el.addEventListener('click', function () { lvupDone(el); }); }\n"
+  },
+  {
+   "name": "levelUpFx: then the new skill notice",
+   "old": "    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2600);\n    levelUpSound();\n  }\n",
+   "new": "    clearTimeout(el._t); el._fresh = (el._fresh || []).concat(fresh || []); el._t = setTimeout(function () { lvupDone(el); }, 2600);\n    levelUpSound();\n  }\n  /* SLICE1_NOTIFY: сектор 7 (владелец 2026-12-03) — после «Нового уровня» по центру «Новое умение»: иконка WoW, название, «В книгу». */\n  const bookNew = {};\n  function lvupDone(el) {\n    clearTimeout(el._t); el.classList.remove('on');\n    const f = el._fresh; el._fresh = null;\n    if (f && f.length) newSkillFx(f);\n  }\n  function learnedSkillIds() {\n    if (!S.hero) return null;\n    try { return bookEntries('me').filter(function (e) { return e.available && !e.talent && e.tab !== 'race' && B.SKILLS[e.id]; }).map(function (e) { return e.id; }); }\n    catch (e) { return null; }\n  }\n  function newSkillFx(ids) {\n    let all = []; try { all = bookEntries('me'); } catch (e) {}\n    const rows = ids.map(function (id) { return all.find(function (x) { return x.id === id; }); }).filter(Boolean);\n    if (!rows.length) return;\n    let el = $('az-newskill');\n    if (!el) {\n      el = document.createElement('div'); el.id = 'az-newskill'; document.body.appendChild(el);\n      el.addEventListener('click', function (ev) {\n        if (ev.target.closest('[data-ns-book]')) { el.hidden = true; const first = el._first; if (first) bookTab.me = first.tab; openBook('me'); return; }\n        if (ev.target === el || ev.target.closest('[data-ns-close]')) el.hidden = true;\n      });\n    }\n    el._first = rows[0];\n    el.innerHTML = '<div class=\"az-ns-in\" role=\"dialog\" aria-label=\"Новое умение\"><button type=\"button\" class=\"az-ns-x\" data-ns-close aria-label=\"Закрыть\">×</button><div class=\"az-ns-t\">Новое умение</div><ul class=\"az-ns-list\">' +\n      rows.map(function (e) { return '<li><span class=\"az-ns-ic\" aria-hidden=\"true\">' + e.icon + '</span><b>' + esc(e.name) + '</b></li>'; }).join('') +\n      '</ul><button type=\"button\" class=\"btn az-ns-book\" data-ns-book><img alt=\"\" src=\"https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg\" width=\"26\" height=\"26\"><span>В книгу</span></button></div>';\n    el.hidden = false;\n    const b = el.querySelector('[data-ns-book]'); if (b) b.focus({ preventScroll: true });\n  }\n"
+  },
+  {
+   "name": "Book tile: new skill glows",
+   "old": "class=\"az-book-tile' + (e.available ? '' : ' az-book-locked') + '\"",
+   "new": "class=\"az-book-tile' + (e.available ? '' : ' az-book-locked') + (k === 'me' && e.available && bookNew[e.id] ? ' az-book-new' : '') + '\""
+  },
+  {
+   "name": "Book card: seen, no glow",
+   "old": "  function openBookCard(k, id, trigger) {\n    const html = bookCardHtml(k, id); if (!html) return;\n",
+   "new": "  function openBookCard(k, id, trigger) {\n    const html = bookCardHtml(k, id); if (!html) return;\n    if (k === 'me' && bookNew[id]) { delete bookNew[id]; if (trigger && trigger.classList) trigger.classList.remove('az-book-new'); }\n"
+  }
+ ]
+}

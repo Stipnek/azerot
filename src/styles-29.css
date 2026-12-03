@@ -233,3 +233,22 @@ img.az-aura-ic{display:inline-block;vertical-align:-4px;border-radius:4px;border
 .az-sum-use>i{position:absolute;right:1px;bottom:0;font-style:normal;font-weight:700;font-size:10.5px;color:#ffd75e;text-shadow:0 1px 2px #000,0 0 2px #000}
 .az-sum-ic .az-card-emo,.az-sum-use .az-card-emo{font-size:16px}
 .az-sum-meter .bd{font-size:14px}.az-sum-meter .bd .brow{font-size:14px}
+
+/* Notices (step 3 sector 7): «Новое умение» after «Новый уровень» — centred, WoW icon, «В книгу»; new tiles glow in the book. */
+#az-newskill{position:fixed;inset:0;z-index:91;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
+#az-newskill[hidden]{display:none}
+.az-ns-in{position:relative;min-width:240px;max-width:340px;padding:18px 20px 16px;border-radius:10px;text-align:center;color:#fff;background:radial-gradient(ellipse at top,#3a2a12,#140d06 75%);border:2px solid #c9a24f;box-shadow:0 0 0 1px #000,0 0 24px rgba(255,200,60,.35),0 8px 30px #000;animation:aznsin .35s ease-out}
+.az-ns-t{font-size:20px;font-weight:800;letter-spacing:.03em;color:#ffd75e;text-shadow:0 0 10px rgba(255,200,60,.7),0 2px 0 #5a3b00;margin-bottom:10px}
+.az-ns-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.az-ns-list li{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}
+.az-ns-list b{font-size:14px;line-height:1.15;color:#fff3c4}
+.az-ns-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:6px;overflow:hidden;border:2px solid #ffd75e;box-shadow:0 0 14px rgba(255,210,80,.8);background:#000}
+.az-ns-ic .az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none}
+.az-ns-ic img{width:100%;height:100%}
+.az-ns-book{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 18px;font-weight:700;color:#ffd75e;background:linear-gradient(#4a3516,#1e1408);border:1px solid #c9a24f;border-radius:6px;box-shadow:0 0 8px rgba(255,200,60,.3)}
+.az-ns-book img{border-radius:4px}
+.az-ns-x{position:absolute;top:4px;right:6px;width:32px;height:32px;border:0;background:none;color:#c9a24f;font-size:22px;line-height:1;cursor:pointer}
+@keyframes aznsin{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+.az-book-tile.az-book-new{border-color:#ffd75e;box-shadow:0 0 0 1px #ffd75e,0 0 12px rgba(255,210,80,.75)}
+.az-book-tile.az-book-new .az-book-ic{box-shadow:0 0 10px rgba(255,210,80,.9)}
+@media (prefers-reduced-motion: reduce){.az-ns-in{animation:none}}

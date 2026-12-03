@@ -12,7 +12,7 @@ function fixture(status=3){
  const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,playing:false,tavBusy:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{entrance:{z:'westfall'}},ZONES:{westfall:{entry:'entrance'}},
  document:{getElementById:id=>id==='v571-services'?{append:b=>events.buttons.push(b)}:id==='free-deadmines-entry'?events.buttons[0]:null},
  gearButton:(text,fn)=>({textContent:text,onclick:fn}),$:id=>nodes[id],travel:(place,fn)=>{events.travel.push(place);fn();},clearTimeout(){},setTimeout(){},partyArg:()=>[],
- isDungeon:key=>key.startsWith('dungeon:'),beginBattle:(key,carry)=>events.begins.push({key,carry}),rosterKeys:()=>['g1','g2'],hLevel:key=>B.levelOf(hero.hxp[key]||0),
+ isDungeon:key=>key.startsWith('dungeon:'),beginBattle:(key,carry)=>events.begins.push({key,carry}),rosterKeys:()=>['g1','g2'],learnedSkillIds:()=>null,bookNew:{},hLevel:key=>B.levelOf(hero.hxp[key]||0),
  syncLevel:()=>{c.S.level=B.levelOf(hero.hxp.me);},save:()=>{events.saved.push(JSON.stringify(hero));return true;},encOf:key=>key==='dungeon:deadmines'?B.DUNGEONS.deadmines:B.ENCOUNTERS.hogger};
  vm.createContext(c);vm.runInContext(code,c);return {c,hero,events,q,nodes};
 }
