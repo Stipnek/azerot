@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 html = Path('preview/arms-hero.html').read_text(encoding='utf-8')
 q = {k: 3 for k in ['tutorial57_train', 'tutorial57_hire', 'tutorial57_party', 'tutorial57_team']}
-hero = {'id': 'tw-hero', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 25, 'hxp': {'me': 400000}, 'party': ['me'], 'specs': {'me': 'arms'},
+hero = {'id': 'tw-hero', 'talentsV': 2, 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 25, 'hxp': {'me': 400000}, 'party': ['me'], 'specs': {'me': 'arms'},
         'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'v57onboarding': True, 'v57migrated': True, 'intro': {'elwynn': 1},
         'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'armsTalents': {'imprend': 3, 'deflection': 5, 'impthunder': 3, 'deepwounds': 3, 'ihs': 2}}
 other = dict(hero, id='tw-other', name='Второй', armsTalents={'imprend': 1})
@@ -43,7 +43,7 @@ try:
             px, py, pw, ph = geo['badge']; assert abs(px + pw / 2 - 37) < 2 and abs(py + ph / 2 - 36) < 2 and pw >= 54, 'PLAY-08: portrait fills the frame circle: %s' % geo
             assert pg.locator('.tw-node').count() == 18 and rank(pg, 'tactical') == '0/5' and rank(pg, 'mortal') == '0/1', 'all seven rows; Mortal Strike is a talent (TALENT-03)'
             pg.locator('[data-tw-node="mortal"]').click()
-            assert pg.locator('[data-tw-add]').get_attribute('aria-disabled') == 'true' and 'Нужно 18 очков' in pg.locator('.tw-info').inner_text(), 'tier 7 needs 18 points (3 per tier)'
+            assert pg.locator('[data-tw-add]').get_attribute('aria-disabled') == 'true' and 'Нужно 30 очков' in pg.locator('.tw-info').inner_text(), 'tier 7 needs 30 points (Classic, 5 per tier, step 3b)'
             pg.locator('[data-tw-node="tactical"]').click(); pg.locator('[data-tw-add]').click()
             assert rank(pg, 'tactical') == '1/5', 'point added'
             pg.locator('[data-tw-node="axe"]').click()
