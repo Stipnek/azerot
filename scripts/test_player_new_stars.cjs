@@ -5,15 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const dir = path.join(root, 'src/scripts');
-let source = fs.readFileSync(path.join(dir, 'script-06.txt'), 'utf8');
-for (const name of fs.readdirSync(dir).filter(n => n.startsWith('script-06') && n.endsWith('.edits.json')).sort()) {
-  const spec = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
-  for (const edit of spec.edits) {
-    assert.ok(edit.old, name);
-    assert.equal(source.split(edit.old).length - 1, 1, name + ': ' + edit.name);
-    source = source.replace(edit.old, () => edit.new);
-  }
-}
+let source = require('./lib_engine_load.cjs').source(path.join(dir, 'script-06.txt'));
 function section(start, end) {
   const a = source.indexOf(start), b = source.indexOf(end, a);
   assert.ok(a >= 0 && b > a, start);

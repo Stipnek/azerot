@@ -1,6 +1,8 @@
-const fs=require('node:fs'),vm=require('node:vm');
-const spec=JSON.parse(fs.readFileSync('src/scripts/script-06.zzzzzzzzzz-world-hint.edits.json','utf8'));
-const source=spec.edits[0].new.replace('  function polyBtn() {','');
+const vm=require('node:vm'),assert=require('node:assert/strict');
+const game=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
+const a=game.indexOf('  function worldTravelHint(){'),b=game.indexOf('  function polyBtn() {',a);
+assert.ok(a>=0&&b>a&&game.indexOf('  function worldTravelHint(){',a+1)<0,'worldTravelHint in the game source');
+const source=game.slice(a,b);
 const tests=`
 const assert=require('node:assert/strict');
 let S={hero:{}},QUESTS=[],ZONES={a:{entry:'pa',name:'A'},b:{entry:'pb',name:'B'},c:{entry:'missing',name:'C'}},PLACES={pa:{z:'a'},pb:{z:'b'}},states={};

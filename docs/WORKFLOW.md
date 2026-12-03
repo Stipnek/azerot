@@ -18,7 +18,7 @@ Practical rules for the owner, Claude and other AI helpers (e.g. Perplexity). Sh
 
 1. **Pick one item** from [OPEN-WORK.md](OPEN-WORK.md). If it has no ID, add it first. If it needs a decision, the owner decides before code.
 2. **Branch from current main**: `fix/<topic>`, `feat/<topic>`, `docs/<topic>`, `chore/<topic>`. One item per branch. Never two agents on one branch at the same time.
-3. **Change the owning source layer**: base script/parts, a new ordered `*.edits.json`, or `src/core/`. Never edit generated HTML. New edits anchor to the code as it looks after all earlier edits in filename order (`scripts/check_source_edits.py` tells you).
+3. **Change the owning source layer**: the script source `src/scripts/script-NN.txt`, `src/core/`, or generated data through its generator. Never edit generated HTML. Edit manifests (`*.edits.json`) are retired since 2026-12-03; `scripts/check_source_edits.py` rejects them.
 4. **Run local checks before pushing**:
    ```sh
    python3 scripts/check_source_edits.py

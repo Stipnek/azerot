@@ -1,7 +1,6 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-let source=fs.readFileSync('src/scripts/script-06.txt','utf8');const hash=crypto.createHash('sha256').update(source).digest('hex');
-for(const name of fs.readdirSync('src/scripts').filter(name=>name.startsWith('script-06')&&name.endsWith('.edits.json')).sort()){const patch=JSON.parse(fs.readFileSync('src/scripts/'+name,'utf8'));assert.equal(patch.sourceSha256,hash);for(const edit of patch.edits){assert.ok(edit.old);assert.equal(source.split(edit.old).length-1,1,edit.name);source=source.replace(edit.old,edit.new);}}
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 const begin=source.indexOf('  let tavReversePending = null;'),end=source.indexOf('  function tavPullResolved() {',begin);assert.ok(begin>=0&&end>begin);
 const wrapper=source.slice(begin,end);

@@ -1,12 +1,6 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-let source=fs.readFileSync('src/scripts/script-06.txt','utf8');
-const hash=crypto.createHash('sha256').update(source).digest('hex');
-for(const name of fs.readdirSync('src/scripts').filter(n=>n.startsWith('script-06')&&n.endsWith('.edits.json')).sort()){
-  const spec=JSON.parse(fs.readFileSync('src/scripts/'+name,'utf8'));
-  assert.equal(spec.sourceSha256,hash,name);
-  for(const edit of spec.edits){assert.ok(edit.old);assert.equal(source.split(edit.old).length-1,1,edit.name);source=source.replace(edit.old,edit.new);}
-}
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 const ca=source.indexOf('  function dmCatalogue(){'),cb=source.indexOf('  function dmGrant(',ca);
 const gs=source.indexOf('  const gearItems='),start=source.indexOf('  function inventoryCount('),end=source.indexOf('  function equipmentStats(',start);

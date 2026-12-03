@@ -1,40 +1,45 @@
+"""Check the game script sources (run in CI before the tests).
+
+Since 2026-12-03 (architecture stage 2) every source edit is made directly in src/scripts/script-NN.txt: the old
+ordered *.edits.json manifests were baked into the bases and new ones are rejected here. The builder keeps reading
+manifests only so that the frozen baseline round-trip (browser-smoke.yml, --check-original) still builds.
+
+Checks: no edit manifests; every source referenced by src/template.html exists; JavaScript sources parse with
+node --check after core and generated-data inlining; JSON sources parse; generated data is up to date.
+"""
 from pathlib import Path
-import hashlib
 import json
+import re
 import subprocess
+import sys
 from core_sources import inline_core
 
-folder = Path(__file__).resolve().parents[1] / 'src' / 'scripts'
-groups = {}
-for manifest in sorted(folder.glob('*.edits.json')):
-    source = folder / (manifest.name.split('.', 1)[0] + '.txt')
-    groups.setdefault(source, []).append(manifest)
-count = 0
-for source, manifests in sorted(groups.items()):
-    data = source.read_bytes()
-    sha256 = hashlib.sha256(data).hexdigest()
-    blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
-    for manifest in manifests:
+root = Path(__file__).resolve().parents[1]
+folder = root / 'src' / 'scripts'
+manifests = sorted(p.name for p in folder.glob('*.edits.json'))
+if manifests:
+    raise SystemExit('Edit manifests are retired: change src/scripts/script-NN.txt directly. Found: ' + ', '.join(manifests))
+template = (root / 'src' / 'template.html').read_text(encoding='utf-8')
+tags = re.findall(r'<script([^>]*)>__AZEROT_SCRIPT_SOURCE_([0-9]+)__', template)
+if not tags:
+    raise SystemExit('No script source markers in src/template.html')
+checked = {'js': 0, 'json': 0}
+for attrs, number in tags:
+    source = folder / f'script-{int(number):02d}.txt'
+    data = inline_core(source.read_bytes(), root)
+    if 'application/json' in attrs:
         try:
-            spec = json.loads(manifest.read_text(encoding='utf-8'))
-        except json.JSONDecodeError as error:
-            raise SystemExit(f'{manifest}:{error.lineno}:{error.colno}: {error.msg}') from error
-        if not isinstance(spec, dict):
-            raise SystemExit(f'{manifest}: expected an object')
-        if spec.get('sourceSha256') != sha256 and spec.get('sourceBlobSha1') != blob:
-            raise SystemExit(f'{manifest}: original source checksum mismatch')
-        if not isinstance(spec.get('edits'), list):
-            raise SystemExit(f'{manifest}: expected an edits array')
-        for edit in spec['edits']:
-            if not isinstance(edit, dict) or not isinstance(edit.get('old'), str) or not edit['old'] or not isinstance(edit.get('new'), str):
-                raise SystemExit(f'{manifest}: invalid old/new replacement strings')
-            old, new = edit['old'].encode('utf-8'), edit['new'].encode('utf-8')
-            if data.count(old) != 1:
-                raise SystemExit(f'{manifest}: non-unique anchor: {edit.get("name", "unnamed")}')
-            data = data.replace(old, new, 1)
-            count += 1
-    data = inline_core(data, folder.parent.parent)
-    checked = subprocess.run(['node', '--check'], input=data, capture_output=True)
-    if checked.returncode:
-        raise SystemExit(str(source) + ': patched JavaScript syntax error\n' + checked.stderr.decode('utf-8', errors='replace'))
-print(f'Validated {len(groups)} edited JavaScript sources, {sum(map(len, groups.values()))} strict JSON manifests and {count} unique replacements; no source files modified.')
+            json.loads(data)
+        except ValueError as error:
+            raise SystemExit(f'{source}: invalid JSON: {error}') from error
+        checked['json'] += 1
+        continue
+    result = subprocess.run(['node', '--check'], input=data, capture_output=True)
+    if result.returncode:
+        raise SystemExit(f'{source}: JavaScript syntax error\n' + result.stderr.decode('utf-8', errors='replace'))
+    checked['js'] += 1
+for generator in ('build_talent_window.py', 'build_spec_sound.py', 'build_level_sound.py'):
+    result = subprocess.run([sys.executable, str(root / 'scripts' / generator), '--check'], capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit(f'{generator}: ' + (result.stdout + result.stderr).strip())
+print(f'Checked {checked["js"]} JavaScript and {checked["json"]} JSON script sources and 3 generated data files; no edit manifests.')

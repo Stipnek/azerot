@@ -18,6 +18,13 @@ assert.equal(expanded.status, 0, expanded.stderr);
 assert.equal(expanded.stdout, core, 'Python and Node embed identical bytes');
 assert.notEqual(python(marker + marker).status, 0);
 assert.notEqual(python('__AZEROT_CORE_UNKNOWN__').status, 0);
+for (const [key, file] of [['TALENT_WINDOW', 'talent-window.json'], ['SPEC_SOUND', 'spec-sound.json'], ['LEVEL_SOUND', 'level-sound.json']]) {
+  const data = '__AZEROT_DATA_' + key + '__', bytes = fs.readFileSync(path.join(root, 'src/generated', file), 'utf8');
+  assert.equal(load.inlineCore('x=' + data + ';'), 'x=' + bytes + ';', 'generated data inlined verbatim: ' + key);
+  assert.equal(python('x=' + data + ';').stdout, 'x=' + bytes + ';', 'Python and Node inline identical data: ' + key);
+  assert.throws(() => load.inlineCore(data + data), /Duplicate data marker/);
+}
+assert.throws(() => load.inlineCore('__AZEROT_DATA_UNKNOWN__'), /Unresolved data marker/);
 const B = load();
 const plain = value => JSON.parse(JSON.stringify(value));
 const standalone = vm.runInNewContext(core)(B.CLASSES, B.SKILLS)(JSON.parse(JSON.stringify(B.ABILITY_UNLOCKS)));

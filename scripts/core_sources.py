@@ -10,8 +10,31 @@ MAP_ASSETS = {
     'DUSKWOOD': 'file_000000006a9081f58eda6c57319bffc7.png',
     'TIRISFAL': 'file_00000000ebf881f5a401dd8c3ad2c6a5.png',
 }
+# Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py write these files).
+DATA_PREFIX = b'__AZEROT_DATA_'
+DATA_FILES = {
+    'TALENT_WINDOW': 'talent-window.json',
+    'SPEC_SOUND': 'spec-sound.json',
+    'LEVEL_SOUND': 'level-sound.json',
+}
+
+def inline_data(data, root):
+    for key, filename in DATA_FILES.items():
+        marker = DATA_PREFIX + key.encode() + b'__'
+        if marker not in data:
+            continue
+        if data.count(marker) != 1:
+            raise ValueError('Duplicate data marker: ' + key)
+        payload = (Path(root) / 'src' / 'generated' / filename).read_bytes()
+        if not payload.strip() or b'\n' in payload or b'</script' in payload.lower() or b'__AZEROT_' in payload:
+            raise ValueError('Unsafe generated data: ' + filename)
+        data = data.replace(marker, payload, 1)
+    if DATA_PREFIX in data:
+        raise ValueError('Unresolved data marker')
+    return data
 
 def inline_core(data, root):
+    data = inline_data(data, root)
     modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js'}
     for marker, filename in modules.items():
         if marker not in data:
