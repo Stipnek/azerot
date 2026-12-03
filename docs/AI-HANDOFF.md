@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-03 late night, branch `step3b-talents10`)
+## Current handoff (2026-12-03, main `98ed53e`)
+
+**Released:** step 3b PR 1 (PR #57). **Owner decision: architecture first, then step 3b PR 2–3.** Stages, each its own PR: (1) read-only analysis of the edits manifests, build size and source-slicing tests, reconciled with the unfinished [architecture proposal](architecture-proposal-2026-11-28.md), [modularization notes](modularization-notes.md) and [core module contract](core-module-contract.md); (2) bake edits into the base with byte-identical built HTML (SHA256) and unchanged fight fingerprint; (3) modules into `src/core/` one per PR; (4) trimming only by an owner-approved list. **Next session: [next-session-prompt.md](next-session-prompt.md).**
+
+## Current handoff (2026-12-03 late night, merged as PR #57)
 
 **Step 3b PR 1 (owner «ок» 2026-12-03, not merged yet):** spec and talents from level 10 as in Classic — 1 point per level from 10, 5 points per tier; companion lines recomputed (tier 5 at 30, tier 7 — Mortal Strike, Bloodthirst, Shield Slam — at 40, beyond the cap of 30); spec choice window at 10 instead of the random spec; one-time talent reset for every hero on rollout (`talentsV: 2`), the spec stays; `Battle.setTestCap(60)` for test levels; with a spec the Heroic Strike rage dump no longer waits for MS/BT. Fingerprint: 74 of 300 battles changed, all with a warrior. Details in the [work map](slice-1-work-map.md), step 3b. Next: PR 2 (distance model + Charge).
 
