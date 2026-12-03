@@ -27,6 +27,7 @@ HERO = "(k)=>JSON.parse(localStorage.getItem(k)).chars[0]"
 
 def enter(pg):
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+    pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
 
 def talents_free(pg):
     pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click()

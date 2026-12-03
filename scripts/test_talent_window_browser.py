@@ -79,18 +79,21 @@ try:
         pg.reload(wait_until='load'); enter(pg)
         pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»; pg.locator('dialog.az-talents[open]').wait_for()
         assert pg.locator('.tw-title').inner_text() == 'Защита', 'launcher opens the current spec tree'
-        for _ in range(3):
+        for _ in range(4):
             pg.locator('[data-tw-node="shieldspec"]').click(); pg.locator('[data-tw-add]').click()
-        assert rank(pg, 'shieldspec') == '3/5'
+        pg.locator('[data-tw-node="toughness"]').click()
+        assert pg.locator('[data-tw-add]').get_attribute('aria-disabled') == 'true', 'tier 2 is closed with 4 points'
+        pg.locator('[data-tw-node="shieldspec"]').click(); pg.locator('[data-tw-add]').click()
+        assert rank(pg, 'shieldspec') == '5/5'
         pg.locator('[data-tw-node="toughness"]').click(); pg.locator('[data-tw-add]').click()
-        assert rank(pg, 'toughness') == '1/5', 'tier 2 opens after 3 points'
+        assert rank(pg, 'toughness') == '1/5', 'tier 2 opens after 5 points (Classic, step 3b)'
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         stored = pg.evaluate("Object.keys(localStorage).map(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}).filter(v=>v&&Array.isArray(v.chars))")
         me = [x for v in stored for x in v['chars'] if x['id'] == 'tw-prot']
-        assert any(x.get('specTalents') == {'prot': {'shieldspec': 3, 'toughness': 1}} and x.get('armsTalents') == {'imprend': 3} for x in me), 'per-spec save: %s' % me
+        assert any(x.get('specTalents') == {'prot': {'shieldspec': 5, 'toughness': 1}} and x.get('armsTalents') == {'imprend': 3} for x in me), 'per-spec save: %s' % me
         pg.reload(wait_until='load'); enter(pg)
         pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»; pg.locator('dialog.az-talents[open]').wait_for()
-        assert rank(pg, 'shieldspec') == '3/5' and pg.locator('.tw-foot').inner_text() == 'Потрачено в ветке: 4 из 21', 'Protection build persists after reload'
+        assert rank(pg, 'shieldspec') == '5/5' and pg.locator('.tw-foot').inner_text() == 'Потрачено в ветке: 6 из 21', 'Protection build persists after reload'
         assert not errors, errors
         print('ok protection build'); c.close()
         b.close()
