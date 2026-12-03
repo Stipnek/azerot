@@ -3,6 +3,7 @@ Quest fight «Разыскивается: Дробитель» (elite level 7) w
 in order (fallen hero's badge, the enemy ability with its icon, damage and turn; the first one highlighted), then the tabs Урон / Лечение /
 Получено with WoW icons. Each tab lists heroes by that total; the totals equal the engine's h.stats; tapping a row lists its skills
 (or, for damage taken, the enemy abilities) with the number of uses and amounts that add up to the row; every skill icon is a WoW image.
+The quest is already taken and the party stands at the fight point (no travel: a random ambush on the way made the test flaky).
 Combat rules are in scripts/test_battle_summary.cjs. SUMMARY_VIDEO=1 also records a short video of the end of the fight."""
 import functools, http.server, os, re, threading
 from pathlib import Path
@@ -19,8 +20,8 @@ out = Path('test-results/battle-summary'); out.mkdir(parents=True, exist_ok=True
 coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1},
         'g2': {'cls': 'mage', 'n': 'Джайна', 'sp': 'fire', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 2}}
 hero = {'id': 'sum-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 6, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2'],
-        'specs': {'me': 'prot', 'warrior': 'prot', 'g1': 'holy', 'g2': 'fire'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
-        'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
+        'specs': {'me': 'prot', 'warrior': 'prot', 'g1': 'holy', 'g2': 'fire'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'hogger': 1},
+        'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(){const s=o.apply(this,arguments);window.__sumSt=s;return s;};}"
 TAB = """()=>{const r=document.getElementById('result'),st=window.__sumSt,u=id=>st.heroes.concat(st.pets||[]).find(x=>x.id===id);
   const k=r.querySelector('.az-sum-tab[aria-pressed="true"]').dataset.bdtab;
