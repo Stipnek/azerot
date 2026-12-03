@@ -26,7 +26,7 @@ S.hero.autoSpec15={version:1,roll:0,chosen:null};sandbox.ARMS_HERO_MODE=false;as
 const originalB=sandbox.B;sandbox.B={...B,neutralTraining:{...B.neutralTraining,slots:(cls,level)=>B.neutralTraining.slots(cls,level).map(s=>({...s,name:'<unsafe>',description:'<unsafe-description>'}))}};
 const escaped=call("neutralTrainingSkillsHtml('mage',2)");assert.ok(escaped.includes('&lt;unsafe&gt;'));assert.ok(escaped.includes('&lt;unsafe-description&gt;'));assert.ok(!escaped.includes('<unsafe>'));sandbox.B=originalB;
 assert.ok(!call("neutralTrainingText('heroicstrike',B.SKILLS.heroicstrike.text)").includes('сохраняет 20'));
-assert.ok(source.includes("u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text"));assert.ok(source.includes("u.neutralTraining ? 'Без специализации' : RN[u.role]"));
+assert.ok(source.includes("u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text"));assert.ok(source.includes("(u.neutralTraining ? 'без специализации' : u.specName)")); /* battle card (slice 1 sector 5): «Класс · без специализации · N ур.» */
 console.log('New-main neutral UI adapter passed:',cases,'class/roll/own-level cases, actual partyArg and previewStats, shared slots, reload, resources, 14/15 DD replacement, escaping, old heroes and flag-off. Browser click/layout coverage remains separate.');
 `;
 vm.runInNewContext(fs.readFileSync(fixturePath,'utf8')+'\n'+extra,{require:createRequire(fixturePath),console},{filename:fixturePath,timeout:30000});
