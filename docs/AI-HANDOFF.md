@@ -2,6 +2,10 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
+## Current handoff (2026-12-03 evening, live `d92f62d`)
+
+**Released 2026-12-03 (PR #52, Publish green):** step 3 sector 6 — battle summary (В96): deaths in order with the enemy ability, damage and turn; tabs Урон / Лечение / Получено with WoW icons; tap a hero → skills with uses and amounts. DoT/HoT events carry the effect name `fx` (presentation only, fingerprint unchanged). Tests `test_battle_summary.cjs`, `test_battle_summary_browser.py`. Notes for later in the work map (enemy abilities without WoW icons — Wowhead was blocked in this session; «Без танка» hint before spec 10). **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 7.
+
 ## Current handoff (2026-12-03, live `701faf4`)
 
 **Released 2026-12-03 (PR #50, Publish green, live `version.json` = `701faf4`):** step 3 sector 5 — battle card for heroes, pets and enemies (bars, effects with WoW icons, «Умения» opens the book over the card, fight paused; enemies show target and abilities). Earlier the same day: «Активировать» in the talent window (PR #48) and full-cell battle bar icons (PR #49). Owner decisions recorded in the work map: a distance model (far / approaching / in melee) for the warrior's Charge in step 3b, then ranged retreat and kiting (step 3c); quests in step 6 with packs of 3–5 instead of fights of 2 and progress by map points. **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 6 (battle summary).
