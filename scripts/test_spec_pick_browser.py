@@ -47,6 +47,9 @@ try:
             pg.evaluate(SAVE, {'k': KEY, 'h': h, 'lv': 9, 'short': True}); enter(pg)
             pg.wait_for_timeout(800)
             assert not pg.locator('#az-specpick:visible').count(), 'no window before 10'
+            pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)
+            assert pg.locator('#w-book [data-spec-later]').inner_text().strip() == 'Специализация — на 10 уровне' and pg.locator('#w-book [data-spec-pick]').count() == 0, 'before 10 the book header says when the spec opens'
+            pg.screenshot(path=str(out / (name + '-A-book-9.png')))
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-q="wolves"]').first.click()
             pg.locator('#q-turn').wait_for(state='visible', timeout=20000); pg.locator('#q-turn').click()
             pg.locator('#lvup.on').wait_for(state='visible', timeout=120000)
@@ -61,8 +64,11 @@ try:
             win.wait_for(state='hidden', timeout=3000)
             hero = pg.evaluate(HERO, KEY)
             assert hero['autoSpec15']['chosen'] == 'fury' and hero['specs']['me'] == 'fury' and hero['hxp']['me'] >= pg.evaluate('Battle.xpAt(10)'), hero
+            pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)  # owner 2026-12-04: the selector is in the «Умения» header
+            assert pg.locator('#w-book [data-spec-switch="book"] [data-spec-pick="fury"][aria-checked="true"]').count() == 1
+            assert pg.locator('#w-book [data-spec-later]').count() == 0
             pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(300)
-            assert pg.locator('#w-hero [data-spec-switch="hero"] [data-spec-pick="fury"][aria-checked="true"]').count() == 1
+            assert pg.locator('#w-hero [data-spec-switch], #w-hero [data-spec-pick]').count() == 0, 'no spec block in «Герой»'
             pg.screenshot(path=str(out / (name + '-A-hero.png')), full_page=True)
             dlg = talents_free(pg)
             assert 'Свободно очков: 1' in dlg.inner_text(), dlg.inner_text()[:300]
