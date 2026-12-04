@@ -134,8 +134,6 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-spec .az-spec-cards .az-spec-card[aria-checked=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 30%,var(--panel)),var(--panel));border:2px solid var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
 .az-spec .az-spec-cards .az-spec-card[aria-checked=true] .az-spec-icon{box-shadow:0 0 8px var(--gold);transform:scale(1.12)}
 .az-spec .az-spec-cards .az-spec-card.az-spec-picked{border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
-img.az-aura-ic{display:inline-block;vertical-align:-4px;border-radius:4px;border:1px solid #0006}
-.az-book-ic img.az-aura-ic,.sic img.az-aura-ic{vertical-align:middle}
 /* Slice 1 step 3 sector 3 (D6, В31–В33): battle bar. Next skill: gold frame; situational cell set apart and fading; proc icon over the hero. */
 #skillbar .abrow .ab.pre{outline:3px solid #ffd75e;outline-offset:1px;box-shadow:0 0 12px #ffd75e,0 0 4px #ffd75e inset}
 #skillbar .abrow .ab.sit{margin-left:10px;position:relative;opacity:calc(1 - var(--sit-age,0) * .55)}

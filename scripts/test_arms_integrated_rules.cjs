@@ -23,7 +23,7 @@ for(let level=1;level<=B.XPC.cap;level++){
  assert.deepEqual(plain(state.heroes[0].skills),plain(main));
  assert.deepEqual(plain(state.heroes[1].skills),plain(comp));
  assert.ok(!state.heroes[0].pids.includes('deepwounds'),'no ordinary duplicate proc');
- assert.equal(!!state.aura.name,level>=10);
+ assert.equal(state.aura,undefined); // step 4a: no leader aura at any level
 }
 assert.equal(I.kit(30,{},true).length,base.length);
 assert.equal(I.kit(30,I.line(30),true).length,base.length+1);

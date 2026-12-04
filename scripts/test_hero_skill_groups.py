@@ -7,8 +7,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 FIXTURES = {
- 'legacy': '<summary>Умения</summary><ul><li id="auto"><b>Удар</b><span class="scd">автоатака</span></li><li id="active" data-skill="bolt">Мана 10; перезарядка 2</li><li id="passive" class="au"><b>Пассивка</b>Описание</li><li id="aura" class="au"><b>Аура вашего героя: тест</b>Описание</li></ul>',
- 'integrated': '<summary>Умения</summary><p>Автоатака: Удар</p><ul><li id="active" data-integrated-skill="mortal" data-available="false">Закрыто до уровня 15</li><li id="passive" data-integrated-passive="deepwounds">Глубокие раны</li></ul><p>Аура: тест</p>',
+ 'legacy': '<summary>Умения</summary><ul><li id="auto"><b>Удар</b><span class="scd">автоатака</span></li><li id="active" data-skill="bolt">Мана 10; перезарядка 2</li><li id="passive" class="au"><b>Пассивка</b>Описание</li></ul>',
+ 'integrated': '<summary>Умения</summary><p>Автоатака: Удар</p><ul><li id="active" data-integrated-skill="mortal" data-available="false">Закрыто до уровня 15</li><li id="passive" data-integrated-passive="deepwounds">Глубокие раны</li></ul>',
  'active-only': '<summary>Умения</summary><ul><li id="active" data-skill="bolt" data-available="true">Умение</li></ul>',
  'empty': '<summary>Умения</summary>'
 }
@@ -17,11 +17,11 @@ CHECK = """({helper,name})=>{
  const d=document.querySelector('details'),rows=[...d.querySelectorAll('li')];
  const before=rows.map(n=>n.outerHTML);
  groupHeroSkills(d);
- const expected=name==='legacy'?['auto','active','passive','aura']:name==='integrated'?['active','passive','aura']:name==='active-only'?['active']:[];
+ const expected=name==='legacy'?['auto','active','passive']:name==='integrated'?['active','passive']:name==='active-only'?['active']:[];
  const groups=[...d.querySelectorAll('[data-skill-group]')];
  const kinds=groups.map(n=>n.dataset.skillGroup);
  if(JSON.stringify(kinds)!==JSON.stringify(expected))throw Error('Wrong groups '+kinds);
- const labels={auto:'Автоматическое действие',active:'Активные умения',passive:'Пассивные эффекты',aura:'Аура'};
+ const labels={auto:'Автоматическое действие',active:'Активные умения',passive:'Пассивные эффекты'};
  for(const g of groups)if(g.querySelector('h4').textContent!==labels[g.dataset.skillGroup])throw Error('Wrong heading');
  if(rows.some((n,i)=>!n.isConnected||n.outerHTML!==before[i]))throw Error('Row identity or content changed');
  for(const row of rows)if(row.closest('[data-skill-group]').dataset.skillGroup!==row.id)throw Error('Misclassified '+row.id);

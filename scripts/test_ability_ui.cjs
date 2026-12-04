@@ -22,8 +22,7 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 function renderer(progression) {
   return vm.runInNewContext(passiveHelper[0] + '\n(' + source.slice(start, end).trim() + ')', {
     B: { ...B, abilityProgression: progression }, openSk: {}, esc,
-    wowIcon() { return '<i class="test-icon"></i>'; },
-    auraIcon() { return '<i class="test-aura"></i>'; }
+    wowIcon() { return '<i class="test-icon"></i>'; }
   });
 }
 function row(html, id) {

@@ -58,7 +58,7 @@ ok('party with a melee fighter: the first target is reached at once (as before)'
   assert.ok(!until(st, evs => evs.some(e => e.t === 'eskill' && e.id === 'approach'), 8));
 });
 ok('pushback: a melee hit on a caster makes its next ability weaker, then it is spent', () => {
-  const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }], 'daily_wf_coast', 5), m = st.heroes[0];
+  const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }], 'daily_wf_coast', 7), m = st.heroes[0]; // step 4a: seed 5 -> 7, without the leader aura seed 5 has no melee hit on the mage within 60 steps
   assert.ok(until(st, evs => evs.some(e => e.t === 'dmg' && e.tgt === m.id && e.amt > 0 && st.enemies.some(x => x.id === e.src && x.ai !== 'mystic')), 60));
   assert.equal(m.pushback, true);
   until(st, evs => evs.some(e => e.t === 'turn' && e.id === m.id), 20);

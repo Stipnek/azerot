@@ -60,12 +60,12 @@
     if (has('ignite') && type === 'magic' && tgt.hp > 0) addEffect(tgt, { kind: 'dot', mult: 0.2, turns: 3, src: src.id, name: 'Воспламенение', icon: '🔥' });
   }
   function targetsOf(st) { let hs = alive(st.heroes); const vis = hs.filter(function (h) { return !h.effects.some(function (f) { return f.kind === 'hidden'; }); }); if (vis.length) hs = vis; return hs.concat(st.petTargets ? alive(st.pets || []) : []); }
-  function createPet(st, owner, key, spec, f, aura) {
+  function createPet(st, owner, key, spec, f) {
     const d = PETS[key]; if (!d) return null;
     const pb = protoPetBonus(st, owner);
-    const maxHp = Math.round(spec.hp * d.hp * f * (1 + (aura.hp || 0)) * (1 + pb));
+    const maxHp = Math.round(spec.hp * d.hp * f * (1 + pb));
     const p = { id: 'p' + (st.uid++), side: 'hero', pet: true, owner: owner.id, ownerCls: owner.cls, level: owner.level, cls: 'pet', spec: key, ai: 'pet_' + key, name: d.name, specName: 'питомец', icon: d.icon, role: 'dd',
-      maxHp, hp: maxHp, atk: spec.atk * d.atk * f * ATKMUL * (1 + pb), armor: d.armor, res: d.res, spd: d.spd * (1 + (aura.spd || 0)), crit: d.crit + (aura.crit || 0), threatMult: 1, type: d.type, healPow: 0,
+      maxHp, hp: maxHp, atk: spec.atk * d.atk * f * ATKMUL * (1 + pb), armor: d.armor, res: d.res, spd: d.spd, crit: d.crit, threatMult: 1, type: d.type, healPow: 0,
       skills: d.skills.slice(), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
     st.pets.push(p);
     return p;

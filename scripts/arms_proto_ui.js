@@ -27,7 +27,7 @@
     $('kit').innerHTML = all.map(x => '<li class="' + (have.includes(x[0]) ? '' : 'lock') + '">' + SK[x[0]] + ' — ' + x[1] + ' ур.' + (x[1] >= 15 ? ' (Оружие)' : ' (учебное)') + '</li>').join('') +
       ['sweeping', 'mortal'].map(id => '<li class="' + (have.includes(id) ? '' : 'lock') + '">' + SK[id] + ' — талант</li>').join('') +
       '<li>Компаньон: уровень ' + S.comp.level + ', линия: ' + (Object.entries(P.line(S.comp.level)).map(e => P.TREE.find(n => n.id === e[0]).ru + ' ' + e[1]).join(', ') || 'нет очков') + '</li>';
-    $('spec').textContent = lv < 15 ? 'Учебный набор: таланты и спековая аура отключены до 15 уровня.' : 'Оружие (прототип).';
+    $('spec').textContent = lv < 15 ? 'Учебный набор: таланты отключены до 15 уровня.' : 'Оружие (прототип).';
   }
   function party(size) {
     const acc = S.exp.acc ? P.ACC_SCALES[S.exp.scale][S.exp.tier] : 0;

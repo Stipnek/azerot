@@ -49,9 +49,6 @@
   AZ_ASSET_REGISTRY.assets["talent:flurry"] = { name: "Шквал", icon: "ability_ghoulfrenzy", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_ghoulfrenzy.jpg', category: "passive", verified: false };
   AZ_ASSET_REGISTRY.assets["skill:sweeping"] = { name: "Размашистые удары", icon: "ability_rogue_slicedice", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_slicedice.jpg', category: "active", verified: false };
   AZ_ASSET_REGISTRY.assets["auto:druid:bear"] = { name: "Удар лапой", icon: "ability_racial_bearform", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_racial_bearform.jpg', category: "auto", verified: false };
-  /* Owner 2026-12-02: leader auras have Classic icons (vendored by scripts/icon_assets.py as the class badges). */
-  const AURA_ICONS = {"Боевой клич": "ability_warrior_battleshout", "Зов полководца": "ability_warrior_rallyingcry", "Ярость берсерка": "spell_nature_ancestralguardian", "Аура благочестия": "spell_holy_devotionaura", "Аура сопротивления": "spell_frost_wizardmark", "Аура воздаяния": "spell_holy_auraoflight", "Знак дикой природы": "spell_nature_regeneration", "Аура жизни": "spell_nature_healingtouch", "Вожак стаи": "spell_nature_unyeildingstamina", "Аура лунного совуха": "spell_nature_moonglow", "Слово силы: Стойкость": "spell_holy_wordfortitude", "Внутренний огонь": "spell_holy_innerfire", "Аура тьмы": "spell_shadow_shadowwordpain", "Искра": "spell_nature_wispsplode", "Чародейский интеллект": "spell_holy_magicalsentry", "Ледяная аура": "spell_frost_frostarmor02", "Аура меткого выстрела": "ability_trueshot", "Дух зверя": "ability_hunter_beastwithin", "Шипы": "spell_nature_thorns", "Аура мастера клинка": "ability_dualwield", "Аура отравы": "ability_poisons", "Аура тени": "ability_stealth", "Кровавый союз": "spell_shadow_lifedrain02", "Демонический пакт": "spell_shadow_summonimp", "Пламя Скверны": "spell_fire_felfire"};
-  function auraIcon(name, size) { const f = AURA_ICONS[name]; if (!f) return ''; const s = size || 20; return '<img class="az-aura-ic" src="' + AZ_ICON_ROOT + f + '.jpg' + '" width="' + s + '" height="' + s + '" alt="" aria-hidden="true" decoding="async">'; }
   const AZ_REFS = new WeakMap();
   function registerAz(obj,key) { if(obj && AZ_ASSET_REGISTRY.assets[key]) AZ_REFS.set(obj,key); }
   Object.keys(B.SKILLS).forEach(function(id) { registerAz(B.SKILLS[id],'skill:'+id); });
@@ -120,15 +117,14 @@
       return '<li data-integrated-skill="'+slot.id+'" data-available="'+slot.available+'" data-own-level="'+level+'"'+(slot.available?'':' style="opacity:.55"')+'>'+wowIcon(B.SKILLS[slot.id])+' <b>'+esc(slot.name)+'</b> · '+esc(label)+' · ярость '+esc(cost)+' · перезарядка '+slot.cd+'<br>'+esc(slot.description)+'</li>';
     }).join('');
     const passives = P.passives(level,alloc).map(p=>'<li data-integrated-passive="'+p.id+'">'+wowIcon(p)+' <b>'+esc(p.name)+'</b><br>'+esc(p.text)+'</li>').join('') + (B.permanentEffects ? B.permanentEffects('warrior', level < SPEC_LEVEL ? null : 'arms', level < SPEC_LEVEL, level).map(function (e) { const on = level >= e.level; return '<li data-permanent-effect="' + esc(e.id) + '"' + (on ? '' : ' style="opacity:.55"') + '>' + (typeof permanentIcon === 'function' ? permanentIcon(e) : '') + ' <b>' + esc(e.name) + '</b> · ' + (on ? 'весь бой' : 'с ' + e.level + ' ур.') + '<br>' + esc(e.desc) + '</li>'; }).join('') : '');
-    const aura = isMain && level >= SPEC_LEVEL ? B.auraOf('warrior','arms') : null;
-    return '<details class="sk" open data-integrated-level="'+level+'"><summary>'+(level<SPEC_LEVEL?'Учебный набор воина':'Умения Оружия')+'</summary><p>Автоатака: '+esc(auto.name)+'. '+(level<SPEC_LEVEL?'Аура и пассивки специализации закрыты до '+SPEC_LEVEL+' уровня.':'')+'</p><ul>'+items+passives+'</ul>'+(aura?'<p>Аура: '+esc(aura.name)+' · '+esc(aura.text)+'</p>':'')+'</details>';
+    return '<details class="sk" open data-integrated-level="'+level+'"><summary>'+(level<SPEC_LEVEL?'Учебный набор воина':'Умения Оружия')+'</summary><p>Автоатака: '+esc(auto.name)+'. '+(level<SPEC_LEVEL?'Пассивки специализации закрыты до '+SPEC_LEVEL+' уровня.':'')+'</p><ul>'+items+passives+'</ul></details>';
   }
   function integratedUnitPassives(u) { return u.neutralTraining ? [] : u.integratedArms ? B.armsIntegrated.passives(u.level,u.tal) : passivesOf(B.specOf(u.cls,u.spec)); }
   function integratedRageText(u,id) { const cost=u.integratedArms?B.armsIntegrated.cost(id,u.tal):undefined;return id==='execute'||cost===undefined?B.rageCostText(id):String(cost); }
 
   function skillsHtml(k, sp, c, isMain, ownLevel) {
     if (typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && isMain && k===S.main && armsLoadout('me').neutralTraining === true) return neutralTrainingSkillsHtml(k,ownLevel);
-    const A = sp.auto || B.AUTO[k] || B.AUTO_DEFAULT, auKey = Object.keys(c.specs).find(function (x) { return c.specs[x] === sp; }) || c.def, auL = B.AURAS[k + ':' + auKey];
+    const A = sp.auto || B.AUTO[k] || B.AUTO_DEFAULT, auKey = Object.keys(c.specs).find(function (x) { return c.specs[x] === sp; }) || c.def;
     /* PLAY-02: учебный набор воина до 15 — только у своего героя; спутник показывает умения выпавшей специализации. */
     if (typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && k === 'warrior' && ((isMain && ownLevel < SPEC_LEVEL) || auKey === 'arms')) return integratedSkillsHtml(ownLevel,isMain);
     const autoLi = '<li><span class="sic" aria-hidden="true">' + wowIcon(A) + '</span><span><b>' + esc(A.name) + '</b> <span class="scd">автоатака</span><br>' + (sp.role === 'heal' ? 'Каждый ход перед умением лечит раненого (' + Math.round(B.HEALAUTO.frac * 100) + '% силы лечения, мана ' + B.HEALAUTO.mana + '), если все здоровы или не хватает маны на лечение, бесплатно бьёт: ' + esc(A.name).toLowerCase() + '.' : 'Каждый ход перед умением, ' + Math.round(B.AUTO_MULT * 100) + '% атаки' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.') + '</span></li>';
@@ -153,7 +149,7 @@
     })();
     return '<details class="sk" data-sk="' + k + '"' + (openSk[k] ? ' open' : '') + '><summary>Умения: ' + esc(sp.name) + '</summary><ul>' + items +
       passivesOf(sp).map(function (p) { return '<li class="au"><span class="sic" aria-hidden="true">' + wowIcon(p) + '</span><span><b>' + esc(p.name) + '</b> <span class="scd">пассивно</span><br>' + esc(p.text) + '</span></li>'; }).join('') + (typeof permanentSpecLis === 'function' ? permanentSpecLis(k, auKey, ownLevel) : '') +
-      (isMain && auL ? '<li class="au"><span class="sic" aria-hidden="true">' + (auraIcon(auL.n, 36) || '✦') + '</span><span><b>Аура вашего героя: «' + esc(auL.n) + '»</b><br>' + esc(auL.t) + '.' + auL.r.map(function (r) { return '<br>Резонанс «' + esc(r.n) + '» — ' + esc(r.w) + ': ' + esc(r.x) + '.'; }).join('') + '</span></li>' : '') + '</ul></details>';
+      '</ul></details>';
   }
 
   function pagerHtml(page, pages, id) { return pages > 1 ? '<button class="btn" data-pg="' + id + '" data-d="-1" aria-label="Предыдущая страница"' + (page ? '' : ' disabled') + '>‹</button><span>' + (page + 1) + ' / ' + pages + '</span><button class="btn" data-pg="' + id + '" data-d="1" aria-label="Следующая страница"' + (page < pages - 1 ? '' : ' disabled') + '>›</button>' : ''; }

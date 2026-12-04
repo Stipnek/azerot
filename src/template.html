@@ -96,7 +96,7 @@
   <dialog id="sel-all-dialog" aria-labelledby="sel-all-title"><div class="sel-all-head"><h2 id="sel-all-title">Все персонажи</h2><button class="btn" id="sel-all-close" aria-label="Закрыть">Закрыть</button></div><div id="sel-all-list" class="chars" role="group" aria-label="Все персонажи"></div></dialog>
 <section id="select" hidden><div class="wrap cr48-shell">
 <header class="cr48-head"><p class="brand">Pocket Azeroth</p><h1 class="cr-h">Ваши герои</h1></header>
-<div class="sel"><div class="cr-col sel-fig"><div class="cr-stage big" id="sel-stage"></div><div class="cr48-hero-summary"><p class="sel-nm" id="sel-name"></p><p class="sel-in" id="sel-info"></p><details class="cr48-aura"><summary>Аура лидера</summary><p class="sel-au" id="sel-aura"></p></details></div></div>
+<div class="sel"><div class="cr-col sel-fig"><div class="cr-stage big" id="sel-stage"></div><div class="cr48-hero-summary"><p class="sel-nm" id="sel-name"></p><p class="sel-in" id="sel-info"></p></div></div>
 <div class="cr-col cr48-roster"><p class="sect">Последние герои <small>Альянс</small></p><div class="chars" id="sel-chars" role="group" aria-label="Персонажи"></div><div class="cr48-roster-actions"><div class="pager" id="sel-pager" hidden></div><button class="btn" id="sel-all">Все персонажи</button><button class="btn" id="sel-new">Создать персонажа</button><button class="btn" id="sel-del">Удалить персонажа</button></div></div></div>
 <div class="cr48-enter"><button class="go sel-go" id="sel-enter">Войти в мир</button></div><p class="hint disc">Фан-игра, не связана с Blizzard Entertainment.</p>
 <div aria-labelledby="del-t" aria-modal="true" class="delbox" hidden="" id="sel-delbox" role="alertdialog">
@@ -123,7 +123,6 @@
         <div class="row"><button class="btn" id="pick-no">Назад</button><button class="go" id="pick-ok">ОК</button></div>
       </div>
       <div class="slots" id="slots"></div>
-      <div class="aura" id="aura"></div>
       <div class="pt-card" id="pt-card"></div>
       <p class="msg" id="msg" role="status"></p>
       <div class="pt-flt" id="pt-flt"></div>
@@ -146,7 +145,7 @@
       <svg class="aggro" id="aggro" aria-hidden="true"></svg>
       <div class="tokens" id="tokens"></div>
       <div class="fx" id="fx"></div>
-      <div class="hud tl"><div class="order" id="order" aria-label="Очередь ходов"></div><div class="enr" id="enr" aria-live="polite"></div><div class="room" id="room"></div><div class="resrow" id="resrow" aria-live="polite"></div></div>
+      <div class="hud tl"><div class="order" id="order" aria-label="Очередь ходов"></div><div class="enr" id="enr" aria-live="polite"></div><div class="room" id="room"></div></div>
       <div class="hud tc2" id="bossbar"></div>
       <div class="hud tr" role="group" aria-label="Управление боем">
         <button class="hb" id="pause">Пауза</button>
@@ -177,7 +176,7 @@
 <audio id="az-a0" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_8bff6636176243c2f3030079b89ef19a30ac674a14e05489adcb731034d8c7c7__"></audio><audio id="az-a1" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_7bff58c9e4bb9b2a73985cbc0c983b00fb916ca707971472e51993e0b93b71c2__"></audio><audio id="az-a2" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_fe035fb05d0439a744dcbe7252e4249f2233f36b8c097fd620326b7ce4116e30__"></audio><audio id="az-a3" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_db2f11233a616624ad3a0def49e5167b756cb2840b2ce3ec1cfcf72ba47ef99c__"></audio><audio id="az-a4" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_a4d3878a1ea46eba70e3fc6b90ccc58d5affe75a71974f4048a9631acb124f87__"></audio><audio id="az-a5" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_c35533cdd12e9f8a38b742b88a1ecfae2da6ff47171fc0f7223cea28ceb73560__"></audio><audio id="az-a6" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_f0141d6f7dcd63c25b7876af521514ede7f70be76af72cea724ad7146890b884__"></audio><audio id="az-a7" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_eedcb105f55c9fc893938a6c9b619eb8fb7e26cbfa842314236908228aff7ac8__"></audio><div id="az-entry" role="status" hidden><h2 id="az-entry-zone"></h2><p>Вход в мир…</p></div><script id="az-audio-controller">__AZEROT_SCRIPT_SOURCE_03__</script><script type="application/json" id="az-asset-manifest">__AZEROT_SCRIPT_SOURCE_04__</script>
 <script>__AZEROT_SCRIPT_SOURCE_05__</script>
 <script>__AZEROT_SCRIPT_SOURCE_06__</script>
-<script id="az-responsive-accessibility">__AZEROT_SCRIPT_SOURCE_07__</script><dialog id="aura-info" aria-labelledby="aura-info-title"><h3 id="aura-info-title"></h3><div id="aura-info-body"></div><form method="dialog"><button class="aura-close" autofocus>Закрыть</button></form></dialog>
+<script id="az-responsive-accessibility">__AZEROT_SCRIPT_SOURCE_07__</script>
 
 <!-- AZ49_GALLERY_BEGIN -->
 <style id="az49-gallery-style">__AZEROT_CSS_BLOCK_28__</style>

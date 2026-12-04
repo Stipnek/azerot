@@ -57,7 +57,7 @@ def run(browser,url,label,size,profile,identity):
    expect(book.locator(f'[data-book-tab="{tab}"]')).to_have_attribute('aria-pressed','true')
    ids+=book.locator('[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)')
   card=page.locator('#az-skill-card')
-  for sid in [i for i in ids if not i.startswith('p') and i not in ('auto','aura','race-passive')][:3]+['auto']:
+  for sid in [i for i in ids if not i.startswith('p') and i not in ('auto','race-passive')][:3]+['auto']:
    for tab in ['main','sit','passive','race']:
     book.locator(f'[data-book-tab="{tab}"]').click()
     if book.locator(f'[data-book-skill="{sid}"]').count():break
@@ -77,7 +77,7 @@ def run(browser,url,label,size,profile,identity):
   actual=[]
   for tab in ['main','sit','passive']:
    book.locator(f'[data-book-tab="{tab}"]').click()
-   actual+=book.locator('[data-book-skill]').evaluate_all("ns=>ns.filter(n=>!/^(auto|aura|p\\d+)$/.test(n.dataset.bookSkill)).map(n=>({id:n.dataset.bookSkill,available:String(!n.classList.contains('az-book-locked'))}))")
+   actual+=book.locator('[data-book-skill]').evaluate_all("ns=>ns.filter(n=>!/^(auto|p\\d+)$/.test(n.dataset.bookSkill)).map(n=>({id:n.dataset.bookSkill,available:String(!n.classList.contains('az-book-locked'))}))")
   book.locator('[data-book-tab="main"]').click()
   expected=page.evaluate("""({cls,spec,level})=>(cls==='warrior'?Battle.armsIntegrated.slots(level,{},true):Battle.abilityProgression.slots(cls,spec,level).slice().sort((x,y)=>(x.unlockLevel||0)-(y.unlockLevel||0))).map(s=>({id:s.id,available:String(s.available)}))""",dict(cls=cls,spec=spec,level=level))
   key=lambda x:x['id'];assert sorted(actual,key=key)==sorted(expected,key=key),(actual,expected)

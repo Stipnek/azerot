@@ -14,10 +14,6 @@
   function canSpecialize(k) {
     return !!B.CLASSES[clsOf(k)] && (hLevel(k) >= SPEC_LEVEL || (!ARMS_HERO_MODE && S.allSpecs));
   }
-  function runtimeLeaderAura(party) {
-    if (ARMS_HERO_MODE && S.hero && hLevel('me') < SPEC_LEVEL) return { res: [] };
-    return B.leaderAura(party);
-  }
   /* SPEC15_END */
   /* v33: стартовый путь до SPEC_LEVEL: воин — Защита, друид — Баланс (начинает заклинателем, облик медведя на 10 уровне), остальные — первый боец. */
   function startSpec(cls) { return cls === 'warrior' ? 'prot' : cls === 'druid' ? 'balance' : ddSpec(cls); }

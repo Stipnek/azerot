@@ -3,12 +3,9 @@
  "known": {
   "approach-melee:druid:resto": "1.1",
   "cast:companion:priest:15:desperate": "4V1",
-  "cast:companion:warlock:demo:30:fear": "4V4",
   "cast:main:mage:frost:23:blink": "3V2",
   "cast:main:mage:frost:25:blink": "3V2",
   "cast:main:priest:15:desperate": "4V1",
-  "cast:main:priest:25:flashheal": "4V2",
-  "cast:main:warlock:demo:30:fear": "4V4",
   "cast:training:priest:8:lesserheal": "4V3",
   "cast:training:priest:9:fade": "4V3",
   "cast:training:priest:9:lesserheal": "4V3",

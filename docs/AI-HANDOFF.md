@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-04, step 4: priest by Classic, CLASS-01)
+## Current handoff (2026-12-04, step 4a: leader auras removed)
+
+Branch `claude/youthful-johnson-x5umku` from main `0df02e0` (PR #70 merged). Owner decision: leader auras (`AURAS`, `leaderAura`, `st.aura`, resonances) are gone from the engine and the interface; no balance compensation. Paladin Classic abilities (Retribution Aura `retaura`) stay. Saves never stored the aura; no migration, keys unchanged. Battle fingerprint regenerated: 300/300 changed, wins 212 → 197; `sim_early` unchanged; `sim_class_audit` party 15 dropped most (Arms 57% → 10%). The part file name `080-battle-consts-auras.js` was kept (no renames). Details, numbers and the Classic comparison: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 4а». Waiting for the owner's «ок»; PR open, not merged.
+
+## Previous handoff (2026-12-04, step 4: priest by Classic, CLASS-01)
 
 Branch `claude/festive-maxwell-a98uju` from main `5291ff4` (PR #69). Step 4 is done and waits for the owner's «ок»; no PR yet. New engine part `src/scripts/script-05/225-priest-classic.js` (trainer list, Fortitude, Inner Fire, racials, `priestTurn`); priest talents in `240-spec-talents.js`, window data `src/talents/priest.json` (generated `talent-window.json` rebuilt by its generator); new test `scripts/test_priest_classic.cjs`. Battle fingerprint recomputed (108/300 changed, all with a priest). Class-rule exceptions 4V1–4V4. Details, numbers, adaptations and the Classic comparison: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 4». Next: owner review, then step 5.
 

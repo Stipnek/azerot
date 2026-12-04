@@ -1,4 +1,4 @@
-"""Owner 2026-12-02: every skill, passive, aura and auto-attack has a Classic WoW icon, always and for everyone.
+"""Owner 2026-12-02: every skill, passive and auto-attack has a Classic WoW icon, always and for everyone.
 Combined build, Chromium, isolated synthetic saves: for every class and spec at levels 10 and 30 open the skill book (all sections)
 and the hero tab and fail on any tile or row without an image (emoji or ✦ placeholders). Not a check of which icon is right."""
 import functools, http.server, json, threading

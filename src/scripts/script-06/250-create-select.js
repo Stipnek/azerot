@@ -169,8 +169,6 @@ function renderCreate() {
     $('sel-name').textContent = c ? c.name : '';
     $('sel-name').style.setProperty('--cc', c ? 'var(--c-' + c.cls + ')' : 'var(--ink)');
     $('sel-info').textContent = c ? c.level + ' ур. · ' + RACES[c.race].name + ' · Альянс' : '';
-    const au = c ? B.AURAS[c.cls + ':' + effectiveSpec(c)] : null;
-    $('sel-aura').textContent = au ? 'Аура лидера: «' + au.n + '» — ' + au.t + '.' : (c ? 'Аура лидера появится на ' + SPEC_LEVEL + ' уровне вместе со специализацией.' : '');
     $('sel-del').disabled = !c;
     if (c) startCrGallery(c.race,c.cls,'sel-stage');
   }
