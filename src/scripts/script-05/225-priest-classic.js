@@ -1,0 +1,186 @@
+  /* Шаг 4, CLASS-01 (владелец 2026-11-28 «как в классике», 2026-12-04 «хочу как в wow classic»): жрец учит умения тренера Classic по своему
+     уровню, одинаково во всех спеках и в учебном наборе до 10 (на 10 ничего не пропадает). Уровни сверены с warcraft.wiki.gg «Priest abilities (Classic)».
+     Не переносятся (нет механики в автобое): Воскрешение (10), Излечение/Устранение болезни (14), Рассеивание заклинаний (18), Сковывание нежити,
+     Умиротворение, Видение (20–22), Сожжение маны (24: у врагов нет маны), Контроль над разумом и Защита от тёмной магии (30).
+     «Слово силы: Стойкость» — первый ход жреца в бою (В23: баффы на отряд — видимый каст, бафф всем, не складывается);
+     «Внутренний огонь» (12) — бафф на себя на весь бой без хода (адаптация: в Classic его вешают до боя). */
+  const PRIEST_TRAINER = [["lesserheal", 1], ["smiteh", 1], ["pwf", 1], ["swp", 4], ["pws", 6], ["renew", 8], ["fade", 8], ["mindblast", 10], ["pscream", 14], ["pheal", 16], ["flashheal", 20], ["holyfire", 20], ["prayer", 30]];
+  const PRIEST_CLASSIC = { fort: 0.08, innerFire: 0.05, innerFireLevel: 12, fade: 0.4, renew: 0.55, shield: 1.9, ddHeal: 0.7,
+    /* Расовые заклинания жреца Альянса (Classic, раздел 3а CLASS-01): Отчаянная молитва — человек и дварф, 10; Звёздные осколки — ночной эльф, 10;
+       Благодать Элуны — ночной эльф, 20. Ответная реакция (человек 20) и Защита от страха (дварф 20) — нет: у врагов нет маны и страха. */
+    racial: { desperate: { races: ['human', 'dwarf'], level: 10 }, starshards: { races: ['nelf'], level: 10 }, elunegrace: { races: ['nelf'], level: 20 } },
+    holy: ['smiteh', 'holyfire', 'holynova', 'lesserheal', 'pheal', 'flashheal', 'prayer', 'renew'],
+    shadow: ['swp', 'mindblast', 'mindflay', 'vampembrace'],
+    instant: ['pws', 'renew', 'swp', 'holynova', 'pscream', 'fade', 'pwf', 'powerinf', 'divinespirit', 'vampembrace', 'psilence'] };
+  const PRIEST_PERMANENT = [
+    { id: 'innerfire', kind: 'innerfire', name: 'Внутренний огонь', icon: '🔥', level: PRIEST_CLASSIC.innerFireLevel, desc: '+5% брони жреца на весь бой; жрец зажигает его до боя (адаптация)' }];
+  /* Цена маны с талантами: Внутреннее сосредоточение (следующее заклинание бесплатно), Ментальная ловкость, Улучшенное исцеление, Улучшенная Молитва исцеления. */
+  function priestManaCost(h, skill) {
+    const c = SKILLS[skill] && SKILLS[skill].mana; if (!c || !h || h.cls !== 'priest') return c;
+    if (skill !== 'innerfocus' && h.effects && h.effects.some(function (f) { return f.kind === 'innerfocus'; })) return 0;
+    const T = h.wt || {};
+    let m = 1;
+    if (T.mentalagility && PRIEST_CLASSIC.instant.indexOf(skill) !== -1) m -= 0.02 * T.mentalagility;
+    if (T.impheal && (skill === 'lesserheal' || skill === 'pheal')) m -= 0.05 * T.impheal;
+    if (T.impprayer && skill === 'prayer') m -= 0.10 * T.impprayer;
+    return c * m;
+  }
+  /* Внутреннее сосредоточение расходуется следующим платным заклинанием: оно бесплатно и критует на 25% чаще (ifNow до конца хода). */
+  function priestSpend(h, skill) {
+    if (h.cls !== 'priest' || skill === 'innerfocus' || !SKILLS[skill].mana) return;
+    const f = h.effects.find(function (x) { return x.kind === 'innerfocus'; });
+    if (f) { h.effects = h.effects.filter(function (x) { return x !== f; }); h.ifNow = true; }
+  }
+  /* Восстановление маны за ход: Медитация, Божественный дух, Захват духа (вдвое на 3 хода). */
+  function manaRegenOf(u) {
+    let m = u.regenMul || 1;
+    if (u.effects && u.effects.some(function (f) { return f.kind === 'spirittap'; })) m *= 2;
+    if (u.effects && u.effects.some(function (f) { return f.kind === 'dspirit'; })) m *= 1.3;
+    return MANA_CFG.regen * m;
+  }
+  function priestClassicSetup(st, opts) {
+    st.heroes.forEach(function (h, i) {
+      if (h.cls !== 'priest' || h.pet || h.dummy) return;
+      const p = opts.party[i] || {};
+      /* У Тьмы и учебного набора нет силы лечения спека: самолечение жреца — от силы лечения Света ×0,7 (в Classic лечит любой жрец). */
+      if (!h.healPow) h.healPow = heroStats('priest', 'holy', h.level, p.statBonuses).rawHeal * PRIEST_CLASSIC.ddHeal * (h.primaryMultiplier || 1);
+      if (h.level >= PRIEST_CLASSIC.innerFireLevel) {
+        const b = PRIEST_PERMANENT[0], amt = PRIEST_CLASSIC.innerFire * (1 + 0.10 * ((h.wt && h.wt.impinnerfire) || 0));
+        h.armor = Math.min(0.75, (h.armor || 0) + amt);
+        h.effects.push({ kind: 'innerfire', turns: 999, src: h.id, name: b.name, icon: b.icon, permanent: true, desc: b.desc });
+      }
+      Object.keys(PRIEST_CLASSIC.racial).forEach(function (id) { const r = PRIEST_CLASSIC.racial[id]; if (h.race && r.races.indexOf(h.race) !== -1 && h.level >= r.level && h.skills.indexOf(id) === -1) h.skills.push(id); });
+    });
+  }
+  /* Талант «Дух воздаяния» (адаптация): в Classic жрец после смерти 10 с лечит бесплатно; в автобое — два бесплатных лечения самым раненым союзникам в момент смерти. */
+  function priestRedemption(st, h) {
+    if (!h.spiritRedemption || h.sorUsed) return;
+    h.sorUsed = true;
+    emit(st, { t: 'skill', src: h.id, skill: 'pheal' });
+    log(st, h.name + ': «Дух воздаяния» — последнее лечение', 'skill');
+    alive(st.heroes).filter(function (x) { return x !== h && !x.dummy; }).sort(function (a, b) { return pct(a) - pct(b); }).slice(0, 2).forEach(function (x) { heal(st, h, x, h.healPow * 1.2, { noCrit: true }); });
+  }
+  /* После удара заклинанием Тьмы: Затмение (оглушение), Плетение теней (уязвимость к Тьме). */
+  function priestShadowHit(st, h, t) {
+    const T = h.wt || {};
+    if (!t || t.hp <= 0) return;
+    if (T.blackout && !t.boss && st.rnd() < 0.02 * T.blackout) { addEffect(t, { kind: 'stun', turns: 2, src: h.id, name: 'Затмение', icon: '🌑' }); emit(st, { t: 'debuff', tgt: t.id }); }
+    if (T.shadowweaving && st.rnd() < 0.2 * T.shadowweaving) {
+      const w = t.effects.find(function (f) { return f.kind === 'shweave'; });
+      if (w) { w.stacks = Math.min(5, w.stacks + 1); w.turns = 5; } else addEffect(t, { kind: 'shweave', amt: 0.03, stacks: 1, turns: 5, src: h.id, name: 'Плетение теней', icon: '🕸️' });
+    }
+  }
+  /* Один ИИ на всех жрецов (Свет и Послушание — лекарь, Тьма и учебный набор — боец, который лечит себя сам). */
+  function priestTurn(st, h) {
+    const foes = alive(st.enemies); if (!foes.length) return; h.prTurn = (h.prTurn || 0) + 1;
+    const T = h.wt || {}, healer = !h.neutralTraining && h.role === 'heal', sf = !!h.shadowform;
+    const t = focusEnemy(st), multi = foes.length >= 2, low = lowestAlly(st), allies = alive(st.heroes).filter(function (x) { return !x.dummy || healer; });
+    const has = function (s) { return h.skills.indexOf(s) !== -1; };
+    const holySpell = function (s) { return PRIEST_CLASSIC.holy.indexOf(s) !== -1; };
+    const sk = function (s) {
+      if (!has(s) || h.cd[s]) return false;
+      if (sf && holySpell(s)) return false; /* Облик Тьмы: заклинания Света недоступны (Classic) */
+      const c = priestManaCost(h, s);
+      if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
+      return true;
+    };
+    const go = function (s) { return !!use(st, h, s); }; /* use(): цена с учётом Внутреннего сосредоточения, затем priestSpend снимает эффект */
+    const crit = function (s) { return (T.holyspec && holySpell(s) ? 0.01 * T.holyspec : 0) + (T.forceofwill && s !== 'renew' && ['lesserheal', 'pheal', 'flashheal', 'prayer'].indexOf(s) === -1 ? 0.01 * T.forceofwill : 0) + (h.ifNow ? 0.25 : 0); };
+    const healMul = function (s) { return (1 + 0.02 * (T.spiritualhealing || 0)) * (1 + 0.01 * (T.spiritualguidance || 0)) * (s === 'pheal' ? 1 + 0.02 * (T.divinefury || 0) : 1); };
+    /* Заклинания лечения: Сосредоточенное исцеление с шансом спасает от сбитого каста. */
+    const healCast = function (s, x, mult, opt) {
+      const saved = h.pushNow; if (saved && T.healfocus && st.rnd() < 0.35 * T.healfocus) h.pushNow = false;
+      const r = heal(st, h, x, h.healPow * mult * healMul(s), Object.assign({ critBonus: crit(s), insp: s === 'flashheal' || s === 'pheal' || s === 'prayer' }, opt || {}));
+      h.pushNow = saved; return r;
+    };
+    const hit = function (s, x, mult, opt) {
+      const r = damage(st, h, x, mult, Object.assign({ type: 'magic', skill: s, critBonus: crit(s), threatBonus: PRIEST_CLASSIC.shadow.indexOf(s) !== -1 && T.shadowaffinity ? 1 - [0.08, 0.16, 0.25][T.shadowaffinity - 1] : 1 }, opt || {}));
+      if (PRIEST_CLASSIC.shadow.indexOf(s) !== -1) priestShadowHit(st, h, x);
+      return r;
+    };
+    const myDot = function (x, name) { return x.effects.some(function (f) { return f.kind === 'dot' && f.src === h.id && f.name === name; }); };
+    const attackers = foes.filter(function (e) { return e.aggro === h.id; });
+    const others = allies.filter(function (x) { return x !== h && !x.pet && !x.dummy; });
+    const fearable = function (list) { return list.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); }); };
+    const finish = function () { h.ifNow = false; };
+    if (h.pushNow && hasEff(h, 'focused')) h.pushNow = false; /* талант «Мученичество» */
+    /* Слово силы: Стойкость — первый ход боя: видимый каст, бафф всему отряду, у двух жрецов не складывается (В23).
+       Адаптация: каст хода не тратит — как Боевой крик воина сейчас (В7–В8); в Classic баффы вешают до боя. */
+    if (!h.fortDone && sk('pwf')) {
+      h.fortDone = true;
+      if (!allies.some(function (x) { return x.effects.some(function (f) { return f.kind === 'fort'; }); })) {
+        go('pwf');
+        const amt = PRIEST_CLASSIC.fort * (1 + 0.15 * (T.impfort || 0)), b = SKILLS.pwf;
+        st.heroes.forEach(function (x) { if (x.dummy || x.hp <= 0) return; const add = Math.round(x.maxHp * amt); x.maxHp += add; x.hp += add; x.effects.push({ kind: 'fort', turns: 999, src: h.id, name: b.name, icon: b.icon, permanent: true, desc: '+' + Math.round(amt * 100) + '% к максимуму ХП до конца боя' }); });
+        emit(st, { t: 'buff', tgt: h.id });
+        log(st, h.name + ': «Слово силы: Стойкость» на весь отряд', 'skill');
+      }
+    }
+    h.fortDone = true;
+    /* Внутреннее сосредоточение хода не тратит: перед большим лечением или Взрывом разума. */
+    if (sk('innerfocus') && !hasEff(h, 'innerfocus') && ((healer && low && pct(low) < 0.65) || (!healer && sk('mindblast')))) { use(st, h, 'innerfocus'); addEffect(h, { kind: 'innerfocus', turns: 3, src: h.id, name: SKILLS.innerfocus.name, icon: SKILLS.innerfocus.icon }); emit(st, { t: 'buff', tgt: h.id }); }
+    /* Свои беды: Отчаянная молитва, Благодать Элуны, Уход в тень, Ментальный крик, щит на себя. */
+    if (sk('desperate') && pct(h) < 0.55) { go('desperate'); heal(st, h, h, h.maxHp * 0.35, { noCrit: true }); return finish(); }
+    if (sk('elunegrace') && pct(h) < 0.7 && attackers.some(function (e) { return e.type !== 'magic'; })) { go('elunegrace'); addEffect(h, { kind: 'dodge', amt: 0.10, turns: 3, src: h.id, name: SKILLS.elunegrace.name, icon: SKILLS.elunegrace.icon }); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
+    const scareMe = fearable(attackers);
+    const scareAll = fearable(foes);
+    const nearMe = scareMe.filter(function (e) { return e.near === h.id && !(e.approach > 0) && !heldByHeroes(e); });
+    if (sk('pscream') && (scareMe.length >= 2 || (nearMe.length && pct(h) < 0.75) || (healer && low && pct(low) < 0.6 && scareAll.length >= 2))) {
+      go('pscream'); if (T.imppscream) h.cd.pscream = Math.max(1, h.cd.pscream - T.imppscream);
+      /* Classic: ранг 1 (14 ур.) пугает 2 врагов, ранг 2 (28) — 3; сначала тех, кто бьёт жреца, затем самых сильных. */
+      const scared = scareMe.concat(scareAll.filter(function (e) { return scareMe.indexOf(e) === -1; }).sort(function (a, b) { return b.atk - a.atk; })).slice(0, h.level >= 28 ? 3 : 2);
+      scared.forEach(function (e) { addEffect(e, { kind: 'stun', fear: true, turns: 2, src: h.id, name: SKILLS.pscream.name, icon: SKILLS.pscream.icon }); });
+      emit(st, { t: 'debuff', tgt: scared[0].id }); log(st, h.name + ': «Ментальный крик» — враги в страхе', 'skill'); return finish();
+    }
+    /* Уход в тень — когда враг бьёт жреца или угроза жреца у врага близка к верхней (вот-вот сорвёт), а рядом есть кому держать. */
+    const nearTop = foes.some(function (e) { if (!e.threat || e.aggro === h.id) return false; const mine = e.threat[h.id] || 0, top = Math.max.apply(null, Object.keys(e.threat).map(function (k) { return e.threat[k]; }).concat([0])); return mine > 0 && mine >= top * 0.7; });
+    if (sk('fade') && (attackers.length || nearTop) && others.length) {
+      go('fade'); if (T.impfade) h.cd.fade = Math.max(1, h.cd.fade - T.impfade);
+      foes.forEach(function (e) { if (e.threat && e.threat[h.id]) e.threat[h.id] *= PRIEST_CLASSIC.fade; });
+      emit(st, { t: 'buff', tgt: h.id }); return finish();
+    }
+    const shieldOn = function (x) { if (!sk('pws') || !x || hasEff(x, 'shield') || hasEff(x, 'weakened')) return false; go('pws'); addEffect(x, { kind: 'shield', amt: Math.round(h.healPow * PRIEST_CLASSIC.shield * (1 + 0.05 * (T.imppws || 0))), turns: 3, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(x, { kind: 'weakened', turns: 3, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: x.id }); return true; };
+    const bestHeal = function (x, urgent) {
+      /* Мало маны (меньше 35%) — Малое исцеление дешевле (как понижение ранга в Classic). */
+      if (h.maxMana && h.mana < h.maxMana * 0.35 && sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', x, 0.7); return true; }
+      if (urgent && sk('flashheal')) { go('flashheal'); healCast('flashheal', x, 0.9); return true; }
+      if (sk('pheal')) { go('pheal'); healCast('pheal', x, 1.2); return true; }
+      if (sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', x, 0.7); return true; }
+      return false;
+    };
+    if (attackers.length && pct(h) < 0.6 && shieldOn(h)) return finish();
+    /* Боец лечит себя прямым лечением только в крайнем случае (ниже 35% ХП, не чаще раза в 3 хода): иначе лечение меньше входящего урона и бой не кончается. */
+    if (!healer && pct(h) < 0.35 && !(h.selfHealAt > h.prTurn - 3) && bestHeal(h, true)) { h.selfHealAt = h.prTurn; return finish(); }
+    if (!healer && attackers.length && pct(h) < 0.8 && sk('renew') && !hasEff(h, 'hot', h.id)) { go('renew'); hot(st, h, h, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
+    if (healer) {
+      const hurt = function (p) { return allies.filter(function (x) { return pct(x) < p; }).length; };
+      if (low && pct(low) < 0.35) { if (shieldOn(low) || bestHeal(low, true)) return finish(); }
+      if (sk('prayer') && (hurt(0.85) >= 3 || hurt(0.75) >= 2)) { go('prayer'); allies.forEach(function (x) { healCast('prayer', x, 0.65); }); return finish(); }
+      if (sk('holynova') && (hurt(0.85) >= 2 || (multi && hurt(0.85) >= 1))) { go('holynova'); allies.forEach(function (x) { healCast('holynova', x, 0.4); }); alive(st.enemies).forEach(function (e) { hit('holynova', e, 0.5, { threatBonus: 0.5 }); }); return finish(); }
+      if (sk('lightwell') && hurt(0.8) >= 2) { go('lightwell'); allies.filter(function (x) { return pct(x) < 0.8; }).sort(function (a, b) { return pct(a) - pct(b); }).slice(0, 3).forEach(function (x) { hot(st, h, x, 'lightwell', h.healPow * 0.35 * healMul('lightwell'), 3); }); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
+      const tank = mostTargeted(st);
+      if (tank && tank !== h && pct(tank) < 0.95 && shieldOn(tank)) return finish();
+      if (low && pct(low) < 0.65 && bestHeal(low, pct(low) < 0.5)) return finish();
+      if (sk('renew') && low && pct(low) < 0.9 && !hasEff(low, 'hot', h.id)) { go('renew'); hot(st, h, low, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: low.id }); return finish(); }
+      if (low && pct(low) < 0.8 && sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', low, 0.7); return finish(); } /* дешёвая подпитка, когда Обновление уже висит */
+      if (sk('divinespirit')) { const ds = allies.filter(function (x) { return x.maxMana && !hasEff(x, 'dspirit'); }).sort(function (a, b) { return (b.role === 'heal') - (a.role === 'heal'); })[0]; if (ds) { go('divinespirit'); ds.effects.push({ kind: 'dspirit', turns: 999, src: h.id, name: SKILLS.divinespirit.name, icon: SKILLS.divinespirit.icon, permanent: true, desc: 'мана восстанавливается на 30% быстрее' }); emit(st, { t: 'buff', tgt: ds.id }); return finish(); } }
+      if (sk('powerinf')) { const al = allies.filter(function (x) { return x !== h && x.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0]; if (al && !hasEff(al, 'pi')) { go('powerinf'); addEffect(al, { kind: 'pi', turns: 3, src: h.id, name: SKILLS.powerinf.name, icon: SKILLS.powerinf.icon }); emit(st, { t: 'buff', tgt: al.id }); return finish(); } }
+      /* Урон лекаря — когда все выше 70% ХП и маны больше трети (в одиночку — всегда). */
+      if ((low && pct(low) < 0.7) || (h.maxMana && h.mana < h.maxMana / 3 && others.length)) return finish();
+    }
+    const caster = foes.filter(function (e) { return !e.boss && WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 && !hasEff(e, 'silence') && !hasEff(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
+    if (caster && sk('psilence')) { go('psilence'); addEffect(caster, { kind: 'silence', turns: 2, src: h.id, name: SKILLS.psilence.name, icon: SKILLS.psilence.icon }); emit(st, { t: 'debuff', tgt: caster.id }); return finish(); }
+    if (sk('vampembrace') && !hasEff(h, 'vemb')) { go('vampembrace'); addEffect(h, { kind: 'vemb', turns: 4, src: h.id, name: SKILLS.vampembrace.name, icon: SKILLS.vampembrace.icon }); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
+    const swp = function () { if (!sk('swp') || myDot(t, SKILLS.swp.name) || pct(t) <= 0.25) return false; go('swp'); addEffect(t, { kind: 'dot', mult: 0.5, turns: 3 + (T.impswp || 0), src: h.id, name: SKILLS.swp.name, icon: SKILLS.swp.icon, skill: 'swp' }); emit(st, { t: 'debuff', tgt: t.id }); return true; };
+    const holyFire = function () { if (!sk('holyfire') || myDot(t, SKILLS.holyfire.name)) return false; go('holyfire'); hit('holyfire', t, 2.0); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.8, turns: 3, src: h.id, name: SKILLS.holyfire.name, icon: SKILLS.holyfire.icon, skill: 'holyfire' }); return true; };
+    const smite = function () { if (!sk('smiteh')) return false; go('smiteh'); hit('smiteh', t, 1.2); return true; };
+    /* Лекарь бьёт Светом (Священный огонь, Кара) и вешает Слово Тьмы: Боль; Взрыв разума и Пытка разума — у бойца. */
+    if (healer) { if (swp() || holyFire() || smite()) return finish(); return finish(); }
+    if (swp()) return finish();
+    if (sk('mindblast')) { go('mindblast'); hit('mindblast', t, 1.7); if (T.impmindblast && h.cd.mindblast > 1 && st.rnd() < 0.15 * T.impmindblast) h.cd.mindblast--; return finish(); }
+    if (sk('mindflay')) { go('mindflay'); for (let i = 0; i < 3 && t.hp > 0; i++) hit('mindflay', t, 0.4); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.3, turns: 2, src: h.id, name: SKILLS.mindflay.name, icon: SKILLS.mindflay.icon }); return finish(); }
+    if (holyFire()) return finish();
+    if (sk('starshards')) { go('starshards'); for (let i = 0; i < 3 && t.hp > 0; i++) hit('starshards', t, 0.5); return finish(); }
+    if (smite()) return finish();
+    return finish();
+  }

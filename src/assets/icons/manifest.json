@@ -158,6 +158,10 @@
    "bytes": 1799,
    "sha256": "d55445d14ec8ef01e32ebd017d4b6b9c3053bc7ce09990fb16beebc41050fca8"
   },
+  "ability_rogue_sprint": {
+   "bytes": 2073,
+   "sha256": "90bec05d67d8bfe976b5b74a1eb499cc3eb12644b23b4678b62cc5927ecfba8f"
+  },
   "ability_rogue_trip": {
    "bytes": 2164,
    "sha256": "5b47640ef027bc7f1ac1082292b09e41b2643ddb327e502844cf4c37a1b12e36"
@@ -526,6 +530,10 @@
    "bytes": 1668,
    "sha256": "697333e20c857615285f83360fbb6f7bdf05a16a3ab88aed6adcc780499a3a4f"
   },
+  "spell_frost_windwalkon": {
+   "bytes": 2338,
+   "sha256": "9471e372332bc2a58396ccf8f3b4c65aa0c9b11c6b844c5b5c3d0def2cee903a"
+  },
   "spell_frost_wizardmark": {
    "bytes": 1657,
    "sha256": "dc59ef7968fe588ac84239252327c47004470f78245ec188e08f8db88134f062"
@@ -537,6 +545,10 @@
   "spell_holy_auraoflight": {
    "bytes": 2195,
    "sha256": "f28e7f4ed2a9f17ee9ca4fc19450ba149fc3c3dc6216bc33153f53fea1cd807d"
+  },
+  "spell_holy_blessedrecovery": {
+   "bytes": 1842,
+   "sha256": "9f8596cc2e0bdea030c379ccf23ca464f42d8c6f1c005285f2bc31fe04ca9083"
   },
   "spell_holy_blessingofprotection": {
    "bytes": 2001,
@@ -557,6 +569,14 @@
   "spell_holy_devotionaura": {
    "bytes": 2191,
    "sha256": "d439c66886b477670deecdcfa228663131bc6c086541b3933667fa3f8fe7ba9e"
+  },
+  "spell_holy_divinespirit": {
+   "bytes": 1815,
+   "sha256": "1f7767c15cb447ae1e982fc9873f378586ea144a069c6916f969e57b301ba8ed"
+  },
+  "spell_holy_elunesgrace": {
+   "bytes": 1403,
+   "sha256": "6307646018ee41587f22006743477104bcc2fb1ecec43f9336726d9c93e1cab7"
   },
   "spell_holy_flashheal": {
    "bytes": 1622,
@@ -614,6 +634,10 @@
    "bytes": 1807,
    "sha256": "8f92caa2970d70b237df954b6eeea2e3607b7769753fc1a8a005b23374194f23"
   },
+  "spell_holy_restoration": {
+   "bytes": 1363,
+   "sha256": "f0d008d7b0fa74ea93176d46f080538414ef4da6ce964e7d841f95ac680b1e5d"
+  },
   "spell_holy_righteousfury": {
    "bytes": 2166,
    "sha256": "b0c1a8d8c9948b29de121fd9dd65eee13aacdbd66b7be8604c3304e075aec545"
@@ -630,6 +654,10 @@
    "bytes": 1672,
    "sha256": "f886d63d467a062ba7a6de7c3e1007b68cf5b89c00432e0b7462feaef45dee37"
   },
+  "spell_holy_summonlightwell": {
+   "bytes": 2041,
+   "sha256": "61f47fddfad0758ae6cc8b73a67bb982179b3e4738bb7112a5daaf2e2af8bd03"
+  },
   "spell_holy_wordfortitude": {
    "bytes": 1630,
    "sha256": "b34fd7402d454427a54fe2545cf5ee4a943f2e3ae51a788e139a037b335f7e0c"
@@ -637,6 +665,10 @@
   "spell_ice_lament": {
    "bytes": 2126,
    "sha256": "8a86773b261f0baa1289bc4842fade4cfdeb7a9483cc32e0ca29deb1c4d704f8"
+  },
+  "spell_magic_lesserinvisibilty": {
+   "bytes": 1625,
+   "sha256": "5cee8a51afc8b50522a146468890a104bf3319321f958e78cc8859cbd4100a11"
   },
   "spell_nature_abolishmagic": {
    "bytes": 1556,
@@ -734,6 +766,10 @@
    "bytes": 2288,
    "sha256": "e2f416e4974d05af3d7f46f45bdba7ec3d6865271cce93612ca374735a2416df"
   },
+  "spell_shadow_blackplague": {
+   "bytes": 1937,
+   "sha256": "2544a3d42eb7ce4293f17fba9c81aa951a0523dafd240177e7193351f1e70a88"
+  },
   "spell_shadow_charm": {
    "bytes": 1465,
    "sha256": "c424e5b28f48d0acb90036bcf1987f4709227e53f648f3b6f674c10160d308db"
@@ -769,6 +805,10 @@
   "spell_shadow_gathershadows": {
    "bytes": 1820,
    "sha256": "68a97ca7fa994fbfdf53115714c8b105ad0f56d186421fb9bf8dba62791b9d7a"
+  },
+  "spell_shadow_impphaseshift": {
+   "bytes": 2319,
+   "sha256": "517e87c020b585e17bdc278708bb1249b96130ec90a5b73affb47063acd6cde1"
   },
   "spell_shadow_lifedrain02": {
    "bytes": 2108,
@@ -809,6 +849,10 @@
   "spell_shadow_rainoffire": {
    "bytes": 1884,
    "sha256": "cd35d889374e96ebb7afd753d6bf2aeb383e24ed68f657ee9a8459fd7eeccb7d"
+  },
+  "spell_shadow_requiem": {
+   "bytes": 1918,
+   "sha256": "0fbff9a002314ca7851afa39cfb9da075b8fa556af223bd5ed782b76ab3d6849"
   },
   "spell_shadow_ritualofsacrifice": {
    "bytes": 1875,

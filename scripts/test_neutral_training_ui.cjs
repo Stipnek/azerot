@@ -18,7 +18,7 @@ for(const [cls,c] of Object.entries(B.CLASSES))for(const roll of [0,0.999999])fo
  assert.equal(call('save()'),true);const saved=JSON.parse(values.get('isolated-test')).chars[0];install(saved);assert.equal(S.hero.autoSpec15.roll,roll);assert.equal(S.hero.autoSpec15.chosen,null);assert.equal(S.hero.money,12345);assert.deepEqual(plain(S.hero.items),{'57001':3});assert.deepEqual(plain(S.hero.gear),{chest:57001});
  S.hero.hxp.me=B.xpAt(10);call('syncLevel()');assert.ok(!call("armsLoadout('me').neutralTraining"));assert.equal(S.specs.me,c.def,'step 3b: no random spec; the window asks');assert.equal(S.hero.autoSpec15.chosen,null);assert.equal(call('specPickNeeded()'),true);
  const after=B.createBattle({party:plain(call('partyArg()')),main:cls,level:30,encounter:'daily_wf_coast',seed:13}).heroes[0];assert.ok(!after.neutralTraining);assert.equal(after.spec,S.specs.me);
- const expected=cls==='warrior'&&after.spec==='arms'?B.armsIntegrated.kit(10,{},true):B.abilityProgression.active(cls,after.spec,10);assert.deepEqual(plain(after.skills),plain(expected));cases++;
+ const expected=cls==='warrior'&&after.spec==='arms'?B.armsIntegrated.kit(10,{},true):B.abilityProgression.active(cls,after.spec,10).concat(cls==='priest'?B.priestClassic.racials(after.race,after.level):[]);assert.deepEqual(plain(after.skills),plain(expected));cases++;
 }
 install(character(9,'prot'));assert.ok(!call("armsLoadout('me').neutralTraining"));
 for(const marker of [{version:2,roll:0,chosen:null},{version:1,roll:-1,chosen:null},{version:1,roll:1,chosen:null},{version:1,roll:'0',chosen:null},{version:1,roll:0,chosen:'arms'}]){S.hero.autoSpec15=marker;assert.ok(!call("armsLoadout('me').neutralTraining"));}

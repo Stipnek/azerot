@@ -48,6 +48,7 @@ ok('approach: all-ranged party — one approach turn; aggro moving to another ra
   const other = st.heroes.find(h => h.hp > 0 && h.id !== brute.near);
   if (other && brute.hp > 0) {
     brute.threat[other.id] = 1e9; brute.aggro = other.id;
+    other.maxHp = other.hp = 1e7; /* step 4: another enemy's bolt could kill the new target before the brute's turn and hide the check */
     assert.ok(until(st, evs => evs.some(e => e.src === brute.id && (e.t === 'eskill' || e.t === 'dmg')), 20).some(e => e.src === brute.id && e.id === 'approach'), 'second approach after the aggro switch');
     assert.equal(brute.near, other.id);
   }

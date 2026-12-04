@@ -34,7 +34,7 @@ const nameOf = id => (B.SKILLS[id] && B.SKILLS[id].name) || id;
 // so a tank's damage fillers or a damage spec's taunts are situational for that spec. For these classes an ability must be cast by
 // at least one spec of the class at that level and role (proof that the AI has a working branch), checked in checkClassCasts below;
 // each context also gets a fight with a spellcaster enemy (Shield Bash and other interrupts).
-const CLASS01 = new Set(['warrior']);
+const CLASS01 = new Set(['warrior', 'priest']); // step 4: priest
 const classCasts = {};
 function checkCasts(tag, cls, spec, L, role, ctx) {
   const skills = ctx.solo2.skills || [];

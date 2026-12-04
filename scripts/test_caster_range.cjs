@@ -31,8 +31,10 @@ for (const cls of ['mage', 'warlock', 'druid']) {
   assert.ok(st.heroes[0].effects.some(f => f.name === W[cls].name), cls + ' ward');
 }
 const pr = l => B.createBattle({ encounter: '__range_t', level: l, main: 'priest', seed: 1, party: [{ cls: 'priest', spec: 'shadow', level: l, main: true, neutralTraining: true, race: 'human' }] }).heroes[0];
-assert.ok(!pr(5).effects.some(f => f.kind === 'shield'), 'Power Word: Shield from 6');
-assert.ok(pr(6).effects.some(f => f.kind === 'shield' && f.amt > 0), 'Power Word: Shield at 6');
+// Step 4 (CLASS-01): the priest has no ward; Power Word: Shield is a trainer spell from 6 (cast by the priest AI, not a battle-start shield).
+assert.ok(!pr(6).effects.some(f => f.kind === 'shield'), 'no priest ward at battle start');
+assert.ok(!pr(5).skills.includes('pws') && pr(6).skills.includes('pws'), 'Power Word: Shield learned at 6');
+assert.ok(!W.priest, 'no priest training ward');
 const spec = B.createBattle({ encounter: '__range_t', level: 16, main: 'mage', seed: 1, party: [{ cls: 'mage', spec: 'fire', level: 16, main: true, race: 'human' }] }).heroes[0];
 assert.ok(!spec.effects.some(f => f.name === W.mage.name), 'wards are training-kit only');
 delete B.ENCOUNTERS.__range_t;

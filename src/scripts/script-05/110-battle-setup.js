@@ -1,3 +1,7 @@
+  /* Типы оружия Classic (владелец 2026-12-04: «у нас будет такой же лут как в вове»). Тип надетого оружия главного героя приходит
+     из предмета (party[i].weapon); спутники без снаряжения бьют оружием стартового комплекта своего класса (адаптация). */
+  const WEAPON_TYPES = Object.freeze({ sword: 'Меч', axe: 'Топор', mace: 'Дробящее', dagger: 'Кинжал', fist: 'Кистевое', polearm: 'Древковое', staff: 'Посох', bow: 'Лук', gun: 'Огнестрельное', crossbow: 'Арбалет', wand: 'Жезл', thrown: 'Метательное' });
+  const HERO_WEAPON = Object.freeze({ warrior: 'sword', paladin: 'mace', druid: 'staff', priest: 'mace', mage: 'staff', hunter: 'bow', rogue: 'dagger', warlock: 'dagger' });
   function createBattle(opts) {
     opts.party.forEach(isNeutralTraining);
     if (opts.test) { ENCOUNTERS.test.level = opts.test.level; ENCOUNTERS.test.size = opts.test.mode === 'dps' && opts.test.count >= 3 ? 3 : 1; }
@@ -22,7 +26,7 @@
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
         maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (soloHealer ? 2.2 : roleAtk) * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, res: s.res, spd: s.spd * (1 + (aura.spd || 0)), crit: s.crit + (aura.crit || 0), threatMult: s.threat, type: s.type, healPow: hs.rawHeal * roleHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)) * (1 + (aura.heal || 0)),
-        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
+        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
         primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
         stats: { dmg: 0, heal: 0, taken: 0 },
       });
@@ -67,6 +71,7 @@
     opts.party.forEach(function (p, i) { specTalentSetup(st, st.heroes[i], p); }); /* TALENT-03 */
     if (opts.experiment || opts.party.some(function (p) { return p.proto; })) protoSetupAll(st, opts);
     warriorClassicSetup(st);
+    priestClassicSetup(st, opts); /* шаг 4 */
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;
       const c = CLASSES[p.cls], sk = c.specs[p.spec] ? p.spec : c.def;

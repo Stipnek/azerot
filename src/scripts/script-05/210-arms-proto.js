@@ -105,6 +105,7 @@
   function protoWeaponMul(src, opt) { return src.proto && (opt.auto || opt.weapon) && !opt.dot ? 1 + ARMS_PROTO.twoHandPerRank * protoRank(src, 'twohand') : 1; }
   function protoAfterHit(st, src, tgt, mult, opt, crit, dealt) {
     if (opt.dot || opt.refl || opt.sweep || opt.noProc || !(opt.auto || opt.weapon)) return;
+    if (dealt > 0) weaponSpecAfterHit(st, src, tgt, opt);
     const dw = protoRank(src, 'deepwounds');
     const dwTotal = src.integratedArms ? api.armsIntegrated.bleed(src.level, src.tal).totalOfAtk : (dw ? ARMS_PROTO.deepWounds.totalOfAtk[dw - 1] : 0);
     if (crit && dwTotal > 0 && tgt.hp > 0) {
@@ -117,6 +118,22 @@
       src.sweepCharges--;
       emit(st, { t: 'proc', src: src.id, tgt: other.id, proc: 'sweeping', left: src.sweepCharges });
       damage(st, src, other, mult, { type: 'phys', weapon: true, autoDerived: !!opt.auto, sweep: true, noProc: true });
+    }
+  }
+  /* Специализации на оружии (Classic 1.12, владелец 2026-12-04): действуют только с оружием своего типа (h.weapon).
+     Меч: 1% за ранг на лишний удар после попадания оружием (лишний удар сам лишних не даёт). Дробящее: 1/2/3/4/6% оглушить не-босса
+     на ход (Classic: 3 с). Топор и древковое: +1% крита за ранг (protoSetup). */
+  const WEAPON_SPEC = Object.freeze({ critPerRank: 0.01, swordPerRank: 0.01, maceStun: Object.freeze([0.01, 0.02, 0.03, 0.04, 0.06]) });
+  function weaponSpecAfterHit(st, src, tgt, opt) {
+    if (!src.integratedArms || tgt.hp <= 0 || opt.extraSwing) return;
+    const r = protoRank(src, src.weapon);
+    if (!r) return;
+    if (src.weapon === 'sword' && st.rnd() < WEAPON_SPEC.swordPerRank * r) {
+      emit(st, { t: 'proc', src: src.id, tgt: tgt.id, proc: 'swordspec' });
+      damage(st, src, tgt, AUTO_MULT * (src.autoMul || 1), { type: 'phys', auto: true, extraSwing: true });
+    } else if (src.weapon === 'mace' && !tgt.boss && st.rnd() < WEAPON_SPEC.maceStun[r - 1]) {
+      addEffect(tgt, { kind: 'stun', turns: 2, src: src.id, name: 'Специализация на дробящем оружии', icon: '🔨' });
+      emit(st, { t: 'proc', src: src.id, tgt: tgt.id, proc: 'macespec' });
     }
   }
   function protoAcc(opts, p) { return opts && opts.experiment && opts.experiment.acc && Number(p.acc) > 0 ? Number(p.acc) : 0; }
@@ -135,7 +152,8 @@
     h.specName = lvl < ARMS_PROTO.specLevel ? 'Учебный набор (прототип)' : 'Оружие (прототип)';
     if (p.integratedArms === true) {
       h.integratedArms = true; h.skills = api.armsIntegrated.kit(lvl, alloc, !!p.main);
-      h.impCharge = alloc.impcharge > 0 ? alloc.impcharge : 0; /* шаг 3б: «Улучшенный рывок» — +3/+6 ярости к Рывку (WARRIOR_CHARGE), не к началу боя */
+      h.impCharge = alloc.impcharge > 0 ? alloc.impcharge : 0;
+      if (h.weapon === 'axe' || h.weapon === 'polearm') h.crit += WEAPON_SPEC.critPerRank * (alloc[h.weapon] || 0); /* Classic: +1% крита за ранг с этим оружием */ /* шаг 3б: «Улучшенный рывок» — +3/+6 ярости к Рывку (WARRIOR_CHARGE), не к началу боя */
       h.specName = lvl < TALENT_CFG.specLevel ? 'Учебный набор' : 'Оружие';
     }
   }

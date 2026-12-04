@@ -1,12 +1,11 @@
 'use strict';
-// The generated talent window edit must match src/talents/*.json and the vendored art; live tree ids must exist in the engine.
+// The generated talent window edit must match src/talents/*.json (warrior, priest) and the vendored art; live tree ids must exist in the engine.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const r = spawnSync('python3', ['scripts/build_talent_window.py', '--check'], { encoding: 'utf8' });
 assert.equal(r.status, 0, r.stdout + r.stderr);
 const B = require('./lib_engine_load.cjs')();
-const data = require('../src/talents/warrior.json');
-for (const tree of data.trees) {
+for (const data of [require('../src/talents/warrior.json'), require('../src/talents/priest.json')]) for (const tree of data.trees) { /* step 4: priest trees too */
   const seen = new Set();
   for (const n of tree.nodes) { const key = n.row + ',' + n.col; assert.ok(!seen.has(key), 'one talent per cell: ' + tree.id + ' ' + key); seen.add(key); }
   // TALENT-03: every warrior tree is live; the window only places nodes, the engine owns ids, ranks, tiers and prerequisites.
