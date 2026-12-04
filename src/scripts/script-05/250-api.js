@@ -1,0 +1,107 @@
+  const api = { armsProto: { CONFIG: ARMS_PROTO, TREE: ARMS_TREE, LINE: ARMS_LINE, BUILD_B: ARMS_BUILD_B, ACC_SCALES: ACC_SCALES, ACC_TIERS: ACC_TIERS, points: armsPoints, validate: armsValidate, change: armsChange, line: armsLine, buildAt: armsFromOrder, kit: armsKit, critMul: protoCritMul, migrateSave: armsMigrateSave, load: armsLoad, save: armsSave }, PROT_CFG, ENERGY_COST, canPayEnergy, ENERGY_CFG, RAGE_COST, rageCostText, canPayRage, rageCost, RAGE_CFG, rageConversion, gainRage, PRIMARY_NAMES, primaryKey, primaryStats, resourceType, HEALAUTO, AUTO, AUTO_MULT, AUTO_DEFAULT, autoOf, casterStaff, permanentEffects, auraOf, effSpd, FURY, RESTAT, RECOVERY, DUNGEONS, LOOT, dungeonXp, newRun, roomKey, startRoom, endRoom, runStatus, restRun, autoDecide, simulateRun, MANA_CFG, MANA_COST, enrageIn, LVL, lvlFactor, ABILITY_UNLOCKS, KEY_TALENT_LEVEL, CLASS_TOOLS, ENEMY_CURVE, SOLO_ENEMY_CURVE, SOLO_MAX_ENEMIES, GROUP_ENEMY_CURVE, DUNGEON_CURVE, dungeonCurve, enemyCurve, groupCurve, encounterCurve, heroStats, levelColor, xpFor, xpShares, xpNeed, XP_TABLE, XP_CURVE, xpReward, questsPerLevel, xpAt, levelOf, levelProgress, XPC, TYPE_NAMES, ROLE_NAMES, CLASSES, SKILLS, PETS, RACES, ENEMIES, ENCOUNTERS, specOf, createBattle, step, turnOrder, byId, pct, alive, lowHpBonus, leaderAura, AURAS };
+  api.abilityProgression = abilityProgression;
+  /* Шаг 3б: тестовые уровни 40–60 (0 — выключено). Только тесты и симуляторы. */
+  api.setTestCap = function (n) { n = Number(n) || 0; if (n !== 0 && (!Number.isInteger(n) || n <= XPC.cap || n > LEVEL_MAX)) throw new RangeError('Test cap must be 0 or ' + (XPC.cap + 1) + '..' + LEVEL_MAX); LEVEL_TEST_CAP = n; return ownLevelCap(); };
+  api.levelCap = ownLevelCap;
+  api.specTalents = Object.freeze({ CONFIG: TALENT_CFG, RULES: SPEC_TALENTS, points: talentPoints, tierLevel: talentTierLevel, rules: function (cls, spec) { return SPEC_TALENTS[cls + ':' + spec] || null; } });
+  api.SHIELD_BLOCK = SHIELD_BLOCK;
+  api.skillBook = Object.freeze({ DATA: SKILL_BOOK, entry: skillBookEntry, when: skillWhen });
+  api.armsIntegrated = (function () {
+    /* TALENT-03 (владелец, 27 ноября): Оружие по Classic. Смертельный удар — только талант 7 ряда (как в Classic), Размашистые удары — талант 5 ряда;
+       спутники берут оба по своей линии. Ряды сжаты до 3 очков (решение B). Удар героя остаётся в наборе (умение тренера), «Улучшенный удар героя» снова удешевляет его;
+       «Глубокие раны» — снова талант Classic (20/40/60% атаки за 4 тика), а не базовая пассивка с 15. «Улучшенный рывок» — запас ярости в начале боя (рывка в игре нет). */
+    const P = api.armsProto;
+    const base = WARRIOR_TRAINER.slice();
+    const CONFIG = Object.freeze(Object.assign({}, P.CONFIG, { perTier: TALENT_CFG.perTier, unavailable: Object.freeze(['impoverpower', 'axe', 'mace', 'sword', 'polearm', 'imphamstring']) }));
+    const TREE = Object.freeze(P.TREE.map(n => Object.freeze(Object.assign({}, n, { unavailable: CONFIG.unavailable.indexOf(n.id) !== -1 }))));
+    const known = new Set(TREE.map(n => n.id));
+    /* Шаг 3б: 5 очков на ряд, очки с 10 — Размашистые удары на 30, Смертельный удар на 40 (как в Classic). */
+    const LINE = Object.freeze(['imprend', 'imprend', 'imprend', 'deflection', 'deflection', 'tactical', 'tactical', 'tactical', 'tactical', 'tactical',
+      'deepwounds', 'deepwounds', 'deepwounds', 'anger', 'impthunder', 'impale', 'impale', 'twohand', 'twohand', 'twohand', 'sweeping',
+      'twohand', 'twohand', 'deflection', 'deflection', 'deflection', 'impthunder', 'impthunder', 'ihs', 'ihs', 'mortal',
+      'ihs', 'impcharge', 'impcharge']);
+    const points = talentPoints;
+    function levelCheck(level) { if (!Number.isInteger(level) || level < 1 || level > ownLevelCap()) throw new RangeError('Integrated Arms requires own level within the current cap'); }
+    function validate(raw, level) {
+      levelCheck(level);
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {ok:false,errors:['Некорректный формат талантов'],spent:0,budget:points(level)};
+      if (Object.keys(raw).some(id => !known.has(id))) return {ok:false,errors:['Неизвестный узел талантов'],spent:0,budget:points(level)};
+      return talentValidate(TREE, raw, level);
+    }
+    function change(raw, id, delta, level) {
+      if (!known.has(id) || CONFIG.unavailable.includes(id) || ![1,-1].includes(delta)) return {ok:false,alloc:Object.assign({},raw),errors:['Узел недоступен']};
+      const next = Object.assign({}, raw); next[id] = (next[id] || 0) + delta; if (!next[id]) delete next[id];
+      const v = validate(next, level);
+      return {ok:v.ok,alloc:v.ok?next:Object.assign({},raw),errors:v.errors};
+    }
+    function line(level) { levelCheck(level); const a = {}; LINE.slice(0, points(level)).forEach(id => { a[id] = (a[id] || 0) + 1; }); return a; }
+    for (let l = 1; l <= LEVEL_MAX; l++) { const v = talentValidate(TREE, (function () { const a = {}; LINE.slice(0, points(l)).forEach(id => { a[id] = (a[id] || 0) + 1; }); return a; })(), l); if (!v.ok) throw new Error('Invalid Arms line at ' + l + ': ' + v.errors.join('; ')); }
+    function rank(a, id, max) { const r = a && a[id]; return Number.isInteger(r) && r >= 1 && r <= max ? r : 0; }
+    function cost(id, a) {
+      if (id === 'sweeping') return P.CONFIG.sweeping.rage;
+      if (id === 'heroicstrike') { const r = rank(a, 'ihs', 3); return Math.max(0, RAGE_COST.heroicstrike - (r ? P.CONFIG.ihs[r-1] : 0)); }
+      if (id === 'thunder') { const r = rank(a, 'impthunder', 3); return Math.max(0, RAGE_COST.thunder - (r ? P.CONFIG.impThunder[r-1] : 0)); }
+      return RAGE_COST[id];
+    }
+    function bleed(level, a) {
+      levelCheck(level); const r = rank(a, 'deepwounds', 3);
+      return {totalOfAtk:level < TALENT_CFG.specLevel || !r ? 0 : P.CONFIG.deepWounds.totalOfAtk[r-1],ticks:P.CONFIG.deepWounds.ticks};
+    }
+    function slots(level, raw, isMain) {
+      levelCheck(level);
+      const a = isMain ? (validate(raw || {},level).ok ? raw || {} : {}) : line(level);
+      const rows = base.map(x => ({id:x[0],unlockLevel:x[1],source:'level',available:level>=x[1]}));
+      rows.push({id:'sweeping',unlockLevel:talentTierLevel(5),source:'talent',available:level>=TALENT_CFG.specLevel && !!a.sweeping});
+      rows.push({id:'mortal',unlockLevel:talentTierLevel(7),source:'talent',available:level>=TALENT_CFG.specLevel && !!a.mortal});
+      return rows.map(row => Object.freeze(Object.assign({},row,{name:SKILLS[row.id].name,description:SKILLS[row.id].text,rage:cost(row.id,a),cd:SKILLS[row.id].cd})));
+    }
+    function kit(level, a, isMain) { return slots(level,a,isMain !== false).filter(x => x.available).map(x => x.id); }
+    function passives(level, a) {
+      const b = bleed(level,a);
+      return !b.totalOfAtk ? [] : [{id:'deepwounds',name:'Глубокие раны',azIconKey:'passive:warrior:arms:0',text:'Подходящий крит оружия вызывает одно кровотечение: суммарно '+Math.round(b.totalOfAtk*100)+'% атаки за '+b.ticks+' тика. Периодический урон и дополнительные Размашистые удары его не запускают. Талант Classic.'}];
+    }
+    function describe(id) {
+      if (id === 'ihs') return 'Удар героя требует на 1/2/3 ярости меньше (Classic).';
+      if (id === 'deepwounds') return 'Крит оружием вызывает кровотечение: 20/40/60% атаки за 4 тика (Classic: за 12 с).';
+      if (id === 'sweeping') return 'Умение-талант: оружейные удары дополнительно поражают вторую цель.';
+      if (id === 'mortal') return 'Умение-талант: 180% урона цели, лечение цели −25% на 3 хода.';
+      if (id === 'impcharge') return 'Бой начинается с +3/+6 ярости (Classic: Рывок даёт больше ярости; рывка в игре нет).';
+      return 'Эффект по Classic, адаптирован к автобою; баланс тестовый.';
+    }
+    return Object.freeze({CONFIG,TREE,LINE,validate,change,line,cost,bleed,slots,kit,passives,describe,points:points,tierLevel:talentTierLevel});
+  })();
+  api.neutralTraining = (function () {
+    const ids = {
+      warrior: WARRIOR_TRAINER.map(function (r) { return r[0]; }),
+      paladin: ['crusader', 'judgement', 'hoj'],
+      druid: ['wrath', 'moonfire', 'entangle'],
+      priest: ['smiteh', 'swp', 'mindblast'],
+      mage: ['fireball', 'frostbolt', 'missiles'],
+      hunter: ['raptor', 'serpent', 'arcshot'],
+      rogue: ['sinister', 'eviscerate', 'sliceanddice'],
+      warlock: ['shadowbolt', 'immolate', 'corruption']
+    };
+    /* PLAY-11 (владелец, 27 ноября, вариант А): умение 1 уровня из Classic с 1 уровня, остальные — на уровнях тренера Classic. */
+    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: [1, 4, 8], druid: [1, 4, 8], priest: [1, 4, 10], mage: [1, 4, 8], hunter: [1, 4, 6], rogue: [1, 1, 10], warlock: [1, 1, 4]}, catalog = Object.create(null);
+    Object.keys(ids).forEach(function (cls) {
+      if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('Unknown training class: ' + cls);
+      catalog[cls] = Object.freeze(ids[cls].map(function (id, i) {
+        if (!Object.prototype.hasOwnProperty.call(SKILLS, id)) throw new Error('Missing training skill: ' + id);
+        return Object.freeze({id: id, unlockLevel: levels[cls][i]});
+      }));
+    });
+    function slots(cls, level) {
+      if (!Object.prototype.hasOwnProperty.call(catalog, cls)) throw new Error('Unknown training class: ' + cls);
+      if (!Number.isInteger(level) || level < 1 || level >= TALENT_CFG.specLevel) throw new RangeError('Training requires own level 1..9; select a specialization kit from 10');
+      return catalog[cls].map(function (row) {
+        const skill = SKILLS[row.id];
+        return Object.freeze({id: row.id, name: skill.name, icon: skill.icon, description: skill.text,
+          unlockLevel: row.unlockLevel, source: 'training', available: level >= row.unlockLevel});
+      });
+    }
+    function active(cls, level) { return slots(cls, level).filter(function (row) { return row.available; }).map(function (row) { return row.id; }); }
+    return Object.freeze({classes: Object.freeze(Object.keys(catalog)), specLevel: TALENT_CFG.specLevel, slots: slots, active: active, shape: TRAINING_SHAPE, wards: TRAINING_WARDS, approach: APPROACH});
+  })();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Battle = api;
+})(this);

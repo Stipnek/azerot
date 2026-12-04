@@ -2,7 +2,15 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-03, architecture stage 2, branch `claude/arch-bake-edits`)
+## Current handoff (2026-12-04, architecture stage 3 step 2, branch `claude/eager-carson-7cddv9`)
+
+`script-05` is now the folder `src/scripts/script-05/` (26 parts, boundaries of [source-map.md](source-map.md) §3), glued byte-identically by `read_source` / `lib_engine_load.readSource`. Fingerprints unchanged (`1dadbee8…`, `4e0f739d…`, `f0c716e2…`), 54/54 Node tests. `build_arms_proto.py` now inlines the core (arms-proto preview runs again). Next: step 3, split `script-06` the same way (38 parts, §4).
+
+## Previous handoff (2026-12-04, architecture stage 3 step 1)
+
+Document only: [source-map.md](source-map.md) maps `script-05` (26 proposed parts) and `script-06` (38 parts) by system with line ranges, sizes, cross-part references (TypeScript parser) and the tests that cut each part. Proposed format `src/scripts/script-NN/NNN-<system>.js`, glued in name order, byte-identical. Found: `preview/arms-proto.html` does not run (unresolved core marker, pre-existing since before stage 2). Baseline at `096c463`: fingerprints equal `a990238`, 54/54 Node tests green. Waiting for the owner to approve boundaries before step 2.
+
+## Previous handoff (2026-12-03, architecture stage 2, branch `claude/arch-bake-edits`)
 
 Stage 1 analysis: [architecture-analysis-2026-12-03.md](architecture-analysis-2026-12-03.md) (PR #59). Owner chose option A, removal of `script-06.parts`, one HTML. Stage 2 baked all 166 manifests into the script sources; generated data (talent window, two sounds) moved to `src/generated/` with `__AZEROT_DATA_*__` markers; 20 tests moved to the shared loader (T1–T4 fixed); `check_source_edits.py` now rejects manifests and syntax-checks every script; new `scripts/build_fingerprint.py`. Proof: commit-independent SHA256 of `index.html`, `arms-hero.html`, `combined.html` equal to main `36dd2e2`. Next: stage 3, modules one per PR.
 

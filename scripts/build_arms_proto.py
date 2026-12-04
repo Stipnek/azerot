@@ -2,9 +2,13 @@
 from pathlib import Path
 import hashlib
 import json
+import sys
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / 'scripts'))
+from core_sources import inline_core
+from split_script_sources import read_source
 source = root / 'src' / 'scripts' / 'script-05.txt'
-data = source.read_bytes()
+data = read_source(source)
 sha256 = hashlib.sha256(data).hexdigest()
 blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
 for manifest in sorted(source.parent.glob(source.stem + '*.edits.json')):
@@ -16,7 +20,8 @@ for manifest in sorted(source.parent.glob(source.stem + '*.edits.json')):
         if not old or data.count(old) != 1:
             raise SystemExit(f'Non-unique source edit: {manifest.name}: {edit["name"]}')
         data = data.replace(old, new, 1)
-engine = data.decode('utf-8')
+# Same core inlining as build_game.py (before 2026-12-04 the marker stayed unresolved and the page did not run).
+engine = inline_core(data, root).decode('utf-8')
 ui = (root / 'scripts' / 'arms_proto_ui.js').read_text(encoding='utf-8')
 skin = (root / 'scripts' / 'arms_proto_skin.js').read_text(encoding='utf-8')
 panels = (root / 'scripts' / 'arms_proto_panels.js').read_text(encoding='utf-8')
