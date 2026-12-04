@@ -6,6 +6,7 @@ const B = require('./lib_engine_load.cjs')();
 const plain = x => JSON.parse(JSON.stringify(x));
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const PC = B.priestClassic;
+const run = (st, f) => { let g = 0; while (!st.over && g++ < 4000) { B.step(st); if (f) f(st.events); st.events.length = 0; } };
 const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
 
 ok('trainer kit: same Classic schedule for all three specs and the training kit', () => {
@@ -83,6 +84,16 @@ ok('Psychic Scream: 2 targets before 28, 3 from 28', () => {
       }
     }
     assert.ok(casts > 0, 'scream used at ' + L);
+  }
+});
+ok('Holy and Shadow Reach (owner 2026-12-04): an enemy needs an extra turn to reach the priest, by the Classic range bonus', () => {
+  for (const [spec, id, max, want] of [['holy', 'holyreach', 2, 0.2], ['shadow', 'shadowreach', 3, 0.2]]) {
+    const Q = B.specTalents.rules('priest', spec), base = plain(Q.line(30 - max)); assert.equal(base[id], undefined);
+    const tal = Object.assign({}, base, { [id]: max }); assert.ok(Q.validate(tal, 30).ok, spec + ': ' + Q.validate(tal, 30).errors);
+    const appr = t => { let n = 0; for (let s = 0; s < 40; s++) { B.ENCOUNTERS.__re = { name: 're', place: 're', type: 'solo', size: 1, level: 30, enemies: ['dw_wolf', 'dw_wolf'] };
+      const st = battle([{ cls: 'priest', spec, level: 30, main: true, talents: t }], '__re', s * 7919 + 13); run(st, ev => { n += ev.filter(e => e.t === 'eskill' && e.id === 'approach').length; }); } return n; };
+    const h = battle([{ cls: 'priest', spec, level: 30, main: true, talents: tal }]).heroes[0]; assert.ok(Math.abs(h.reach - want) < 1e-9, spec);
+    assert.ok(appr(tal) > appr(base), spec + ': more approach turns');
   }
 });
 console.log('priest classic checks passed: ' + n);

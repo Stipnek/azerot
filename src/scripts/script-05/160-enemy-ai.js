@@ -57,6 +57,8 @@
       const party = alive(st.heroes).filter(function (h) { return !h.pet && !h.dummy; });
       const meleePet = (st.pets || []).some(function (p) { return p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }); /* с питомцем сближения нет: в Classic враг шёл на питомца (у чернокнижника с 10 — Демон Бездны) */
       e.approach = APPROACH.turns > 0 && APPROACH.skipAi.indexOf(e.ai) === -1 && party.length && !meleePet && party.every(rangedHero) ? APPROACH.turns : 0;
+      const rt = e.approach > 0 && e.aggro ? byId(st, e.aggro) : null;
+      if (rt && rt.reach && st.rnd() < rt.reach) e.approach++;
     }
     if (!(e.approach > 0)) {
       if (!(APPROACH.turns > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
@@ -65,6 +67,7 @@
       if (e.near === '*' || t.pet || t.side !== 'hero' || !rangedHero(t)) { e.near = t.id; return false; }
       if (e.near === t.id) return false;
       e.approach = APPROACH.turns; e.near = t.id; e.approachSlowed = false;
+      if (t.reach && st.rnd() < t.reach) { e.approach++; log(st, t.name + ' держится дальше: ' + e.name + ' подходит на ход дольше', 'info'); } /* Досягаемость Света/Тьмы (владелец 2026-12-04) */
     }
     if (e.effects.some(function (f) { return f.kind === 'root' && f.src && String(f.src).charAt(0) === 'h'; })) {
       emit(st, { t: 'eskill', src: e.id, id: 'root', name: 'Скован', icon: '🧊' }); log(st, e.name + ' скован и не может подойти', 'info'); return true;

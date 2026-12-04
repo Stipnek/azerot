@@ -75,7 +75,7 @@
     } });
   /* Шаг 4 (CLASS-01): три дерева жреца Classic 1.12 — ряды, ранги и требования сверены с warcraft.wiki.gg «Priest abilities (Classic)», раздел Talents.
      Закрыты узлы без механики в автобое: Несгибаемая воля (враги не оглушают и не пугают героев), Улучшенное сожжение маны (у врагов нет маны),
-     Досягаемость Света и Тьмы (нет дальности). Время каста Classic переведено в силу (адаптация). */
+     Досягаемость Света и Тьмы — с 2026-12-04 открыты: лишний ход подхода врага к жрецу (владелец). Время каста Classic переведено в силу (адаптация). */
   const PRIEST_SHADOW_SKILLS = ['swp', 'mindblast', 'mindflay'];
   const PRIEST_DISC = makeTalentRules({ key: 'priest:disc',
     tree: [
@@ -115,7 +115,7 @@
       { id: 'holynova', tier: 3, max: 1, ru: 'Святая нова', en: 'Holy Nova', active: 'holynova', text: 'Лечит весь отряд на 40% силы лечения и бьёт всех врагов на 50% урона.', note: 'Открывает «Святую нову»: лечит весь отряд на 40% силы лечения и бьёт всех врагов на 50% урона.' },
       { id: 'blessedrec', tier: 3, max: 3, ru: 'Благословенное восстановление', en: 'Blessed Recovery', text: 'После получения критического удара восстанавливает 8/16/24% его урона за 2 хода.', note: 'После полученного критического удара восстанавливает 8/16/24% его урона за 2 хода (Classic: за 6 с).' },
       { id: 'inspiration', tier: 3, max: 3, ru: 'Вдохновение', en: 'Inspiration', text: 'Критическое лечение даёт цели +8/16/25% брони на 2 хода.', note: 'Критическое Быстрое исцеление, Исцеление или Молитва исцеления дают цели +8/16/25% к броне на 2 хода (Classic: 15 с).' },
-      { id: 'holyreach', tier: 4, max: 2, ru: 'Досягаемость Света', en: 'Holy Reach', unavailable: true },
+      { id: 'holyreach', tier: 4, max: 2, ru: 'Досягаемость Света', en: 'Holy Reach', text: 'С шансом 10/20% враг тратит лишний ход, чтобы подойти к жрецу.', note: 'Classic: дальность заклинаний Света +10/20%. Владелец 2026-12-04: жрец стоит дальше — лишний ход подхода (модель дистанции шага 3б).' },
       { id: 'impheal', tier: 4, max: 3, ru: 'Улучшенное исцеление', en: 'Improved Healing', text: 'Малое исцеление и Исцеление стоят на 5/10/15% маны меньше.', note: 'Малое исцеление и Исцеление стоят на 5/10/15% маны меньше (Classic).' },
       { id: 'searinglight', tier: 4, max: 2, ru: 'Опаляющий свет', en: 'Searing Light', req: 'divinefury', text: 'Урон Кары и Священного огня +5/10%.', note: 'Урон Кары и Священного огня +5/10% (Classic).' },
       { id: 'impprayer', tier: 5, max: 2, ru: 'Улучшенная молитва исцеления', en: 'Improved Prayer of Healing', text: 'Молитва исцеления стоит на 10/20% маны меньше.', note: 'Молитва исцеления стоит на 10/20% маны меньше (Classic).' },
@@ -129,6 +129,7 @@
       'spiritualguidance', 'spiritualguidance', 'spiritualguidance', 'spiritualguidance', 'spiritualguidance', 'spiritualhealing', 'spiritualhealing', 'spiritualhealing', 'spiritualhealing', 'lightwell', 'spiritualhealing',
       'impprayer', 'impprayer', 'blessedrec', 'blessedrec', 'blessedrec', 'healfocus', 'healfocus', 'spellwarding', 'spellwarding', 'spellwarding', 'spellwarding', 'spellwarding', 'searinglight', 'searinglight'],
     apply: function (h, T) {
+      if (T.holyreach) h.reach = 0.10 * T.holyreach;
       if (T.spellwarding) h.spellWard = 0.02 * T.spellwarding;
       if (T.inspiration) h.inspireAmt = [0.08, 0.16, 0.25][T.inspiration - 1];
       if (T.spiritredemption) h.spiritRedemption = true;
@@ -144,7 +145,7 @@
       { id: 'impmindblast', tier: 3, max: 5, ru: 'Улучшенный взрыв разума', en: 'Improved Mind Blast', text: 'С шансом 15/30/45/60/75% перезарядка Взрыва разума на ход короче.', note: 'С шансом 15% за ранг перезарядка Взрыва разума на ход короче (Classic: −0,5 с за ранг из 8 с; адаптация).' },
       { id: 'mindflay', tier: 3, max: 1, ru: 'Пытка разума', en: 'Mind Flay', active: 'mindflay', text: 'Три удара Тьмой по 40% урона, цель замедлена на 2 хода.', note: 'Открывает «Пытку разума»: три удара Тьмой по 40% урона, цель замедлена на 2 хода.' },
       { id: 'impfade', tier: 4, max: 2, ru: 'Улучшенный уход в тень', en: 'Improved Fade', text: 'Перезарядка Ухода в тень −1/2 хода.', note: 'Перезарядка Ухода в тень −1/−2 хода (Classic: −3/−6 с).' },
-      { id: 'shadowreach', tier: 4, max: 3, ru: 'Досягаемость Тьмы', en: 'Shadow Reach', unavailable: true },
+      { id: 'shadowreach', tier: 4, max: 3, ru: 'Досягаемость Тьмы', en: 'Shadow Reach', text: 'С шансом 6/13/20% враг тратит лишний ход, чтобы подойти к жрецу.', note: 'Classic: дальность заклинаний Тьмы +6/13/20%. Владелец 2026-12-04: жрец стоит дальше — лишний ход подхода (модель дистанции шага 3б).' },
       { id: 'shadowweaving', tier: 4, max: 5, ru: 'Плетение теней', en: 'Shadow Weaving', text: 'Заклинания Тьмы с шансом 20/40/60/80/100% усиливают урон Тьмой по цели на 3% (до 5 раз, 5 ходов).', note: 'Заклинания Тьмы с шансом 20% за ранг вешают на цель уязвимость: урон Тьмой по ней +3% за слой, до 5 слоёв, 5 ходов (Classic: 15 с).' },
       { id: 'silence', tier: 5, max: 1, ru: 'Безмолвие', en: 'Silence', active: 'psilence', req: 'imppscream', text: 'Вражеский заклинатель 2 хода не может колдовать. Не действует на боссов.', note: 'Открывает «Безмолвие»: заклинатель врага (не босс) 2 хода не колдует (Classic: 5 с).' },
       { id: 'vampembrace', tier: 5, max: 1, ru: 'Объятия вампира', en: 'Vampiric Embrace', active: 'vampembrace', text: '4 хода отряд лечится на 10% урона, который наносит жрец.', note: 'Открывает «Объятия вампира»: 4 хода отряд лечится на 10% урона, который наносит жрец (Classic: 20% урона Тьмой, 1 мин; адаптация).' },
@@ -157,6 +158,7 @@
       'impve', 'impve', 'impmindblast', 'impmindblast', 'impmindblast', 'darkness', 'darkness', 'darkness', 'darkness', 'shadowform', 'darkness',
       'blackout', 'blackout', 'blackout', 'blackout', 'blackout', 'shadowaffinity', 'shadowaffinity', 'shadowaffinity', 'imppscream', 'imppscream', 'silence', 'impfade', 'impfade'],
     apply: function (h, T) {
+      if (T.shadowreach) h.reach = [0.06, 0.13, 0.20][T.shadowreach - 1];
       if (T.spirittap) h.spiritTap = 0.2 * T.spirittap;
       if (T.impve) h.vembPct = 0.10 * (1 + 0.25 * T.impve);
       if (T.shadowform) h.shadowform = true;
