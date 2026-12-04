@@ -438,6 +438,10 @@
    "bytes": 1850,
    "sha256": "1eff702874e192f92457ebeb2b9cf8e25de52f1bc028b44a57f7740ec5b623c5"
   },
+  "spell_arcane_blink": {
+   "bytes": 1573,
+   "sha256": "0c9f440fc624dc4e63f7c57554f2c712cc5b159f24ae1ea8d1984a68a22d78cd"
+  },
   "spell_arcane_starfire": {
    "bytes": 2045,
    "sha256": "60e0ad33a1772e6de86dbf97f5c994d452cd713d6c10096255ae6e92b2e6d230"
@@ -789,6 +793,10 @@
   "spell_shadow_mindsteal": {
    "bytes": 1559,
    "sha256": "23b2e77ec483c0b35a6797364896671eb45883da22c5e82f08a4a3170b3178cf"
+  },
+  "spell_shadow_possession": {
+   "bytes": 1497,
+   "sha256": "c0b25325fb2053c662477a4566a558464e2f14e9e8307c263a8e414630d95af3"
   },
   "spell_shadow_psychicscream": {
    "bytes": 1714,

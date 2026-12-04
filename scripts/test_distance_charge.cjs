@@ -70,4 +70,58 @@ ok('dead zone: a non-Survival hunter with an enemy in melee deals less; Survival
     assert.equal(seen, want, spec);
   }
 });
-console.log(n, 'distance/Charge checks passed');
+
+// Step 3в (owner 2026-12-04, «как в WoW»): kiting of ranged heroes on the distance model.
+ok('kite kits as in the Classic trainer: Frost Nova 10 / Blink 20 for every mage, Wing Clip 12 for every hunter, Fear 8, Entangling Roots 8', () => {
+  const kit = (cls, spec, level) => battle([{ cls, spec, level, main: true }]).heroes[0].skills;
+  for (const spec of ['fire', 'arcane']) { assert.ok(!kit('mage', spec, 9).includes('frostnova')); assert.ok(kit('mage', spec, 10).includes('frostnova')); }
+  for (const spec of ['fire', 'arcane', 'frost']) { assert.ok(!kit('mage', spec, 19).includes('blink')); assert.ok(kit('mage', spec, 20).includes('blink'), spec); }
+  for (const spec of ['mm', 'bm', 'surv']) assert.ok(kit('hunter', spec, 12).includes('wingclip') && !kit('hunter', spec, 11).includes('wingclip'), spec);
+  for (const spec of ['aff', 'demo', 'destro']) assert.ok(kit('warlock', spec, 10).includes('fear'), spec);
+  for (const spec of ['balance', 'resto']) assert.ok(kit('druid', spec, 10).includes('entangle'), spec);
+});
+const solo = (cls, spec, level, seed) => { const st = battle([{ cls, spec, level, main: true }], 'gnolls', seed || 3); return { st, h: st.heroes[0] }; };
+const heroTurn = (st, h) => until(st, evs => evs.some(e => e.t === 'turn' && e.id === h.id), 40);
+ok('retreat: a held enemy in melee is left at the start of the ranged hero turn; it must approach again', () => {
+  const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'brute');
+  e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects.push({ kind: 'root', turns: 3, src: h.id, name: 'Кольцо льда' });
+  const ev = heroTurn(st, h);
+  assert.ok(ev.some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'retreat event');
+  assert.notEqual(e.near, h.id);
+  e.effects = e.effects.filter(f => f.kind !== 'root');
+  assert.ok(until(st, evs => evs.some(x => x.src === e.id && (x.t === 'eskill' || x.t === 'dmg')), 20).some(x => x.src === e.id && x.id === 'approach'), 'approach again');
+});
+ok('a rooted enemy cannot approach', () => {
+  const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'brute');
+  e.near = null; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects.push({ kind: 'root', turns: 9, src: h.id, name: 'Кольцо льда' });
+  const ev = until(st, evs => evs.some(x => x.src === e.id && x.t === 'eskill'), 20);
+  assert.ok(ev.some(x => x.src === e.id && x.id === 'root'), 'rooted'); assert.ok(e.approach > 0);
+});
+ok('mage: Frost Nova roots everyone when an enemy is in melee; Blink when it is on cooldown', () => {
+  const { st, h } = solo('mage', 'arcane', 20), e = st.enemies.find(x => x.ai === 'brute');
+  e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
+  heroTurn(st, h);
+  assert.ok(st.enemies.filter(x => x.hp > 0).every(x => x.effects.some(f => f.kind === 'root' && f.src === h.id)), 'nova roots');
+  const { st: s2, h: m2 } = solo('mage', 'arcane', 20), e2 = s2.enemies.find(x => x.ai === 'brute');
+  e2.near = m2.id; e2.approach = 0; e2.aggro = m2.id; e2.threat[m2.id] = 1e9; e2.effects = []; m2.cd.frostnova = 5;
+  const ev = heroTurn(s2, m2);
+  assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'blink')); assert.equal(e2.near, null);
+});
+ok('warlock: Fear on an ordinary enemy in melee — it skips 2 turns «В страхе»; never on a boss', () => {
+  const { st, h } = solo('warlock', 'destro', 20), e = st.enemies.find(x => x.ai === 'brute');
+  e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
+  heroTurn(st, h);
+  assert.ok(e.effects.some(f => f.kind === 'stun' && f.fear), 'feared');
+  assert.ok(until(st, evs => evs.some(x => x.src === e.id && x.t === 'eskill'), 20).some(x => x.src === e.id && x.name === 'В страхе'));
+  const b = battle([{ cls: 'warlock', spec: 'destro', level: 10, main: true }], 'hogger'), w = b.heroes[0], boss = b.enemies[0];
+  boss.near = w.id; boss.approach = 0; boss.aggro = w.id; boss.threat[w.id] = 1e9;
+  heroTurn(b, w); assert.ok(!boss.effects.some(f => f.fear));
+});
+ok('hunter: Wing Clip slows an enemy in melee, then the hunter steps back', () => {
+  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'brute');
+  e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
+  heroTurn(st, h);
+  assert.ok(e.effects.some(f => f.kind === 'slow' && f.name === 'Подрезать крылья'));
+  const ev = heroTurn(st, h); assert.ok(ev.some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'));
+});
+console.log(n, 'distance/Charge/kite checks passed');

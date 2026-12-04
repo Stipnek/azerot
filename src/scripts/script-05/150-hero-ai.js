@@ -2,6 +2,31 @@
     if (h.cls === 'warrior' && !h.pet && !h.dummy) return warriorTurn(st, h);
     return heroActCore(st, h);
   }
+  /* Шаг 3в (владелец 2026-12-03/04, «как в WoW»): кайт дальников на модели дистанции (DISTANCE, 160-enemy-ai.js). Если враг вплотную к дальнику
+     и ничем не удержан, дальник своим ходом его удерживает или отходит: маг — Кольцо льда (корни 2 хода всем) или Скачок (отход сразу),
+     охотник — Подрезать крылья (замедление), чернокнижник — Страх (обычный враг убегает на 2 хода), друид — Опутывающие корни (обычный враг
+     на 2 хода). Удержанного врага дальник покидает бесплатно в начале своего хода (distanceTurn); подойти снова враг может только освободившись. */
+  function frostNova(st, h) {
+    use(st, h, 'frostnova');
+    alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.3, { type: 'magic' }); if (e.hp > 0) { e.tm = Math.max(0, e.tm - 400); addEffect(e, { kind: 'root', turns: 2, src: h.id, name: SKILLS.frostnova.name, icon: SKILLS.frostnova.icon }); } });
+    emit(st, { t: 'debuff', tgt: alive(st.enemies).map(function (e) { return e.id; })[0] });
+    log(st, h.name + ': «Кольцо льда» сковывает врагов', 'skill');
+  }
+  function kiteTurn(st, h, sk) {
+    if (h.pet || h.dummy || !rangedHero(h)) return false;
+    const close = alive(st.enemies).filter(function (e) { return e.near === h.id && e.aggro === h.id && !(e.approach > 0) && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; });
+    if (!close.length) return false;
+    const e = close[0];
+    if (h.cls === 'mage') {
+      if (sk('frostnova')) { frostNova(st, h); return true; }
+      if (sk('blink')) { use(st, h, 'blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «Скачок» — прочь от врагов', 'skill'); return true; }
+      return false;
+    }
+    if (h.cls === 'hunter' && sk('wingclip')) { use(st, h, 'wingclip'); damage(st, h, e, 0.8); if (e.hp > 0) addEffect(e, { kind: 'slow', amt: 0.30, turns: 3, src: h.id, name: SKILLS.wingclip.name, icon: SKILLS.wingclip.icon }); return true; }
+    if (h.cls === 'warlock' && sk('fear') && !e.boss && pct(e) > 0.3) { use(st, h, 'fear'); addEffect(e, { kind: 'stun', fear: true, turns: 2, src: h.id, name: SKILLS.fear.name, icon: SKILLS.fear.icon }); emit(st, { t: 'debuff', tgt: e.id }); log(st, e.name + ' в страхе убегает', 'skill'); return true; }
+    if (h.cls === 'druid' && sk('entangle') && !e.boss && pct(e) > 0.3) { use(st, h, 'entangle'); addEffect(e, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, name: 'Опутывающие корни', icon: '🌿' }); addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: e.id }); return true; }
+    return false;
+  }
   function heroActCore(st, h) {
     if (h.neutralTraining) return neutralTrainingAct(st,h);
     const foes = alive(st.enemies);
@@ -15,6 +40,7 @@
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return canPayRage(h, s) && canPayEnergy(h, s);
     };
+    if (kiteTurn(st, h, sk)) return;
 
     switch (h.ai) {
       case 'warrior_prot': {
@@ -155,7 +181,7 @@
       }
       case 'mage_frost': {
         if (sk('icebarrier') && pct(h) < 0.9 && !hasEff(h, 'shield')) { use(st, h, 'icebarrier'); addEffect(h, { kind: 'shield', amt: Math.round(h.maxHp * 0.35), turns: 3, src: h.id, name: 'Ледяная преграда', icon: '🛡️' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('frostnova') && multi) { use(st, h, 'frostnova'); alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.3, { type: 'magic' }); e.tm = Math.max(0, e.tm - 400); }); log(st, h.name + ': «Кольцо льда» задерживает ход врагов', 'skill'); return; }
+        if (sk('frostnova') && multi) { frostNova(st, h); return; }
         if (sk('cone') && multi) { use(st, h, 'cone'); aoe(st, h, 0.6, { type: 'magic' }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.3, turns: 3, src: h.id, name: 'Конус холода', icon: '❄️' }); }); return; }
         if (sk('frostbolt')) { use(st, h, 'frostbolt'); damage(st, h, t, 1.2, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 3, src: h.id, name: 'Ледяная стрела', icon: '🧊' }); return; }
         return;

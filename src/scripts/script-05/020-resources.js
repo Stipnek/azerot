@@ -7,7 +7,7 @@
     mindblast: 9, swp: 8, mindflay: 7, vampembrace: 6,
     fireball: 8, scorch: 5, fireblast: 7, combustion: 10,
     missiles: 9, arcexplosion: 12, arcpower: 10, pom: 6,
-    frostbolt: 7, frostnova: 9, icebarrier: 10, cone: 11,
+    frostbolt: 7, frostnova: 9, blink: 7, fear: 6, icebarrier: 10, cone: 11,
     arcshot: 7, aimed: 10, steady: 5, multishot: 12, rapidfire: 8,
     scorpid: 6, intimidation: 8, bwrath: 10, raptor: 6, wingclip: 5, immotrap: 10, serpent: 7,
     shadowbolt: 8, corruption: 8, agony: 7, deathcoil: 12, demonarmor: 7, feldom: 6,

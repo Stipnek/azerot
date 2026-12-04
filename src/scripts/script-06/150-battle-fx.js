@@ -99,6 +99,7 @@
     const sk = after.find(function (e) { return e.t === 'skill'; });
     const es = after.find(function (e) { return e.t === 'eskill'; });
     if (es && es.id === 'approach' && actor.side === 'enemy') approachStep(actor);
+    after.filter(function (e) { return e.t === 'eskill' && e.id === 'retreat' && e.ids; }).forEach(function (e) { e.ids.forEach(retreatStep); });
     const icon = sk ? wowIcon(B.SKILLS[sk.skill]) : (es && es.icon ? es.icon : (actor.side === 'hero' ? '✦' : '✸'));
     const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && e.amt > 0) || e.t === 'buff' || e.t === 'debuff'; });
     effects.forEach(function (e) { if (e.t === 'dmg' || e.t === 'heal') fxSchool.set(e, e.auto ? 'phys' : schoolOf(actor, sk, es)); });
@@ -152,6 +153,14 @@
     const css = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; };
     if (reduced || !t.el.animate) { t.el.style.translate = css(to); return; }
     t.el.animate([{ translate: css(prev) }, { translate: css(to) }], { duration: Math.min(700, 600 / speed), easing: 'ease-out' }).onfinish = function () { t.el.style.translate = css(to); };
+  }
+  /* Step 3в: a ranged hero's retreat («Отход», Blink) opens the gap again — the enemy tokens it left go back to their place. */
+  function retreatStep(id) {
+    const t = toks[id]; if (!t || !t.el || !t.el.dataset.approach) return;
+    const prev = t.el.dataset.approach.split(',').map(Number), css = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; };
+    delete t.el.dataset.approach;
+    if (reduced || !t.el.animate) { t.el.style.translate = ''; return; }
+    t.el.animate([{ translate: css(prev) }, { translate: '0px 0px' }], { duration: Math.min(700, 600 / speed), easing: 'ease-out' }).onfinish = function () { t.el.style.translate = ''; };
   }
   function addLine(text, cls) { lines.push({ text: text, cls: cls }); if (lines.length > 14) lines.shift(); }
   function renderLog() { $('log').innerHTML = lines.map(function (l) { return '<p class="' + l.cls + '">' + esc(l.text) + '</p>'; }).join(''); }

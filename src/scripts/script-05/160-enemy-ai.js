@@ -35,8 +35,20 @@
      Вплотную: удар ближнего боя по заклинателю сбивает каст (pushback Classic) — его следующее умение ×DISTANCE.pushback; охотник
      (не Выживание), к которому враг вплотную, — в мёртвой зоне: его урон ×DISTANCE.deadZone. Числа — адаптация, баланс симуляторами потом. */
   const DISTANCE = { pushback: 0.75, deadZone: 0.7 };
+  /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; такого врага дальник покидает (отход). */
+  function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
   function distanceTurn(st, u) {
     u.pushNow = !!u.pushback; u.pushback = false;
+    if (!u.pet && rangedHero(u)) {
+      const held = alive(st.enemies).filter(function (e) { return e.near === u.id && heldByHeroes(e); });
+      if (held.length) {
+        held.forEach(function (e) { e.near = null; });
+        const pet = st.petTargets && u.cls === 'hunter' ? (st.pets || []).find(function (p) { return p.owner === u.id && p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }) : null;
+        if (pet) held.forEach(function (e) { e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; }); e.effects.push({ kind: 'taunt', target: pet.id, turns: 2, src: pet.id, name: 'Рык: ' + pet.name, icon: '🐾' }); refreshAggro(st, e); });
+        emit(st, { t: 'eskill', src: u.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: held.map(function (e) { return e.id; }) });
+        log(st, u.name + ' отходит' + (pet ? ', ' + pet.name + ' держит врага' : ''), 'info');
+      }
+    }
     u.deadZone = u.cls === 'hunter' && u.spec !== 'surv' && alive(st.enemies).some(function (e) { return e.near === u.id && e.aggro === u.id && !(e.approach > 0); });
   }
   function enemyApproach(st, e) {
@@ -52,7 +64,10 @@
       if (!t || t.hp <= 0) return false;
       if (e.near === '*' || t.pet || t.side !== 'hero' || !rangedHero(t)) { e.near = t.id; return false; }
       if (e.near === t.id) return false;
-      e.approach = APPROACH.turns; e.near = t.id;
+      e.approach = APPROACH.turns; e.near = t.id; e.approachSlowed = false;
+    }
+    if (e.effects.some(function (f) { return f.kind === 'root' && f.src && String(f.src).charAt(0) === 'h'; })) {
+      emit(st, { t: 'eskill', src: e.id, id: 'root', name: 'Скован', icon: '🧊' }); log(st, e.name + ' скован и не может подойти', 'info'); return true;
     }
     e.approach--;
     if (!e.approachSlowed && e.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && f.src && String(f.src).charAt(0) === 'h'; })) { e.approachSlowed = true; e.approach++; }

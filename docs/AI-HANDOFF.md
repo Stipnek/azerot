@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-04, step 3b PR 2)
+## Current handoff (2026-12-04, step 3в)
+
+Step 3b PR 2 (#67) and CI shards (#66) are merged and live; test heroes are PR #68 (open, green). Step 3в (kiting) is committed locally on top of #68; push after #68 merges. Details and numbers: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 3в», «Сделано». Next by plan: step 4 (priest by Classic).
+
+## Previous handoff (2026-12-04, step 3b PR 2)
 
 Branch with step 3b PR 2 (distance model + warrior Charge; details and numbers in [slice-1-work-map.md](slice-1-work-map.md) «Шаг 3б», «PR 2 сделан»). Battle fingerprint recomputed (241/300 battles changed, wins 168 → 174). The warrior Classic check in «Потом» is corrected: Battle Shout and stances exist (`WARRIOR_PERMANENT`, `WARRIOR_STANCES`); the earlier note said they did not. Working mode (whole steps, one report, targeted tests, docs in the same push) is in the memo. Next by plan: test-save buttons PR (warrior 10/20/30 in «Ещё»), then step 3в.
 
