@@ -231,11 +231,15 @@ def run_case(browser,label,options,cls):
 
 
 failures=[]
+VIEWPORT=os.environ.get('NEUTRAL_VIEWPORT','')  # CI shard: 'desktop' or 'mobile'; empty = both (default)
+if VIEWPORT not in ('','desktop','mobile'): raise SystemExit('NEUTRAL_VIEWPORT must be desktop or mobile')
+CASES=len(CLASSES)*(1 if VIEWPORT else 2)
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch()
         try:
             for label,options in [('desktop',{'viewport':{'width':1280,'height':900}}),('mobile',dict(p.devices['iPhone 13']))]:
+                if VIEWPORT and label!=VIEWPORT: continue
                 for cls in CLASSES:
                     try:
                         run_case(browser,label,options,cls)
@@ -248,6 +252,6 @@ try:
 finally:
     server.shutdown()
 ROOT.mkdir(parents=True,exist_ok=True)
-(ROOT/'summary.json').write_text(json.dumps({'sourceCommit':os.environ.get('SOURCE_COMMIT'),'cases':16,'failures':failures},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(ROOT/'summary.json').write_text(json.dumps({'sourceCommit':os.environ.get('SOURCE_COMMIT'),'cases':CASES,'failures':failures},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 if failures:
-    raise SystemExit(f'{len(failures)} of 16 browser cases failed; see artifacts')
+    raise SystemExit(f'{len(failures)} of {CASES} browser cases failed; see artifacts')
