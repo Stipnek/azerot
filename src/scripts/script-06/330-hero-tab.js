@@ -150,9 +150,10 @@
     if (sel) {
       const r = rankOf(sel), need = sel.baseline ? 0 : s0.perTier * (sel.row - 1), above = nodes.filter(function (n) { return n.row < sel.row; }).reduce(function (t, n) { return t + (s0.alloc[n.id] || 0); }, 0);
       const req = sel.req && nodes.find(function (n) { return n.id === sel.req; });
-      const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'В игре это базовое умение ветки: изучается само с ' + sel.baseline + ' уровня, очко не нужно.' : !s0.P ? 'Ветка «' + tree.name + '» пока только для просмотра: её таланты появятся позже.' : sel.unavailable ? 'Этот талант пока недоступен: такой механики в игре нет.' : talentEffect(tree, sel.id) + (s0.live ? '' : ' Очки в эту ветку вкладываются, когда «' + tree.name + '» — ваша специализация.');
+      const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'В игре это базовое умение ветки: изучается само с ' + sel.baseline + ' уровня, очко не нужно.' : !s0.P ? 'Ветка «' + tree.name + '» пока только для просмотра: её таланты появятся позже.' : sel.unavailable ? 'Этот талант пока недоступен: такой механики в игре нет.' : talentEffect(tree, sel.id);
       const add = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, 1, s0.level).ok, del = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, -1, s0.level).ok;
       info = '<div class="tw-info" role="dialog" aria-label="' + esc(sel.name) + '"><h3>' + esc(sel.name) + '</h3><p>Ранг ' + r + '/' + sel.max + '</p><p class="tw-desc">' + esc(desc) + '</p>'
+        + (!sel.baseline && s0.P && !s0.live ? '<p class="tw-need">Только для специализации «' + esc(tree.name) + '».</p>' : '')
         + (need && above < need && s0.P ? '<p class="tw-need">Нужно ' + need + ' очков в ветке выше (сейчас ' + above + ').</p>' : '')
         + (req && rankOf(req) < req.max ? '<p class="tw-need">Требуется: ' + esc(req.name) + ' ' + req.max + '/' + req.max + '.</p>' : '')
         + (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')
