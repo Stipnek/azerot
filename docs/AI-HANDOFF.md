@@ -4,7 +4,7 @@
 
 ## Current handoff (2026-12-04, step 4a: leader auras removed)
 
-Branch `claude/youthful-johnson-x5umku` from main `0df02e0` (PR #70 merged). Owner decision: leader auras (`AURAS`, `leaderAura`, `st.aura`, resonances) are gone from the engine and the interface; no balance compensation. Paladin Classic abilities (Retribution Aura `retaura`) stay. Saves never stored the aura; no migration, keys unchanged. Battle fingerprint regenerated: 300/300 changed, wins 212 → 197; `sim_early` unchanged; `sim_class_audit` party 15 dropped most (Arms 57% → 10%). The part file name `080-battle-consts-auras.js` was kept (no renames). Details, numbers and the Classic comparison: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 4а». Waiting for the owner's «ок»; PR open, not merged.
+Branch `claude/youthful-johnson-x5umku` from main `0df02e0` (PR #70 merged). Owner decision: leader auras (`AURAS`, `leaderAura`, `st.aura`, resonances) are gone from the engine and the interface; no balance compensation. Paladin Classic abilities (Retribution Aura `retaura`) stay. Saves never stored the aura; no migration, keys unchanged. Battle fingerprint regenerated: 300/300 changed, wins 212 → 197; `sim_early` unchanged; `sim_class_audit` party 15 dropped most (Arms 57% → 10%). The part file name `080-battle-consts-auras.js` was kept (no renames). Details, numbers and the Classic comparison: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 4а». Same PR: short battle log and turn banner, skill book texts as WoW tooltips (tests `test_battle_log_short.cjs`, `test_book_texts.cjs`). Owner said «ок» 2026-12-04; PR #71 open, merge only on the owner's separate command.
 
 ## Previous handoff (2026-12-04, step 4: priest by Classic, CLASS-01)
 
