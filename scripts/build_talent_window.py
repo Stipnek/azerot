@@ -5,7 +5,7 @@ Inputs (owner decision 2026-11-27: original Classic look, one window for every c
   src/assets/talents/frame.png  Classic talent frame (384x512), rank.png rank border
   src/assets/talents/bg-<id>.jpg Wowhead classic talent backgrounds; icons/<name>.jpg talent icons
 Output: src/generated/talent-window.json, the TALENT_WINDOW literal; the build inlines it at __AZEROT_DATA_TALENT_WINDOW__
-in script-06 (the game fetches nothing). The window code (TALENT_WINDOW_BEGIN ... TALENT_WINDOW_END) lives in src/scripts/script-06.txt.
+in script-06 (the game fetches nothing). The window code (TALENT_WINDOW_BEGIN ... TALENT_WINDOW_END) lives in src/scripts/script-06/330-hero-tab.js.
 To add a class: add src/talents/<class>.json with its backgrounds and node layout, vendor the art, rerun.
 Run: python3 scripts/build_talent_window.py [--check]
 World of Warcraft artwork is copyright Blizzard Entertainment (see src/assets/talents/NOTICE.md); no licence is granted.

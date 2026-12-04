@@ -1,0 +1,151 @@
+  /* SLICE1_BOOK_TAB_BEGIN: шаг 3, сектор 1 — вкладка «Умения» нижнего меню. Сектор 2 заменит список книгой умений. */
+  /* SLICE1_SKILL_BOOK_BEGIN: шаг 3, сектор 2 — книга умений (D3, D7, В40–В42). Разделы: Основные, По ситуации, Пассивные, Расовые, Таланты.
+     Строки умений берутся из того же skillsHtml, что и прежний список (уровни открытия, таланты, учебный набор совпадают); «Когда применяет» —
+     Battle.skillBook рядом с ИИ (script-05). Книга своего героя — вкладка «Умения», спутника — по нажатию на героя в «Отряде». */
+  const BOOK_TABS = [['main', 'Основные'], ['sit', 'По ситуации'], ['passive', 'Пассивные'], ['race', 'Расовые'], ['talents', 'Таланты']];
+  const bookTab = {};
+  function bookCost(cls, spec, id, brief) {
+    const d = B.SKILLS[id] || {}, rt = B.resourceType(cls, spec || B.CLASSES[cls].def), out = [];
+    if (d.rage !== undefined && rt === 'rage') out.push('ярость ' + B.rageCostText(id));
+    if (d.energy !== undefined && rt === 'energy') out.push('энергия ' + d.energy);
+    if (d.mana !== undefined && rt === 'mana') out.push('мана ' + d.mana);
+    if (!brief) out.push(d.cd ? 'перезарядка ' + d.cd + ' х.' : 'без перезарядки'); else if (d.cd) out.push('перезарядка ' + d.cd);
+    return out.join(' · ');
+  }
+  function bookRowText(li) {
+    const desc = li.querySelector('.az-training-description'); if (desc) return desc.textContent.trim();
+    const parts = li.innerHTML.split('<br>'); if (parts.length < 2) return '';
+    const tmp = document.createElement('div'); tmp.innerHTML = parts.slice(1).join(' '); return tmp.textContent.trim();
+  }
+  function bookIcon(li, d) {
+    const own = li && li.querySelector('.sic, .az-training-icon');
+    if (own) return own.innerHTML;
+    const first = li && li.firstElementChild;
+    if (first && first.matches('.az-skill-icon, img, .az-perm-icon, .az-icon')) return first.outerHTML;
+    return d ? wowIcon(d) : '';
+  }
+  function bookEntries(k) {
+    const cls = clsOf(k), c = B.CLASSES[cls], spec = specKey(k), sp = B.specOf(cls, spec), lv = hLevel(k), isMain = k === 'me';
+    const neutral = armsLoadout(k).neutralTraining === true, bookSpec = neutral ? null : spec;
+    const box = document.createElement('div'); box.innerHTML = skillsHtml(cls, sp, c, isMain, lv);
+    const list = [];
+    const A = B.autoOf(cls, bookSpec) || sp.auto || B.AUTO_DEFAULT;
+    const autoRow = Array.from(box.querySelectorAll('li')).find(function (li) { const s = li.querySelector('.scd'); return s && s.textContent === 'автоатака'; });
+    list.push({ id: 'auto', tab: 'main', name: A.name, icon: wowIcon(A), available: true, meta: 'автоатака',
+      text: autoRow ? bookRowText(autoRow) : 'Каждый ход перед умением, ' + Math.round(B.AUTO_MULT * 100) + '% атаки' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.',
+      when: 'Каждый ход, перед умением. Бесплатно.' });
+    box.querySelectorAll('li[data-skill], li[data-integrated-skill], li[data-neutral-skill]').forEach(function (li) {
+      const id = li.dataset.skill || li.dataset.integratedSkill || li.dataset.neutralSkill, d = B.SKILLS[id]; if (!d) return;
+      const e = B.skillBook.entry(cls, id) || {}, available = li.dataset.available === 'true', t = li.textContent;
+      const m = t.match(/Откроется на (\d+)|ряд с (\d+)|с (\d+) ур/), at = m ? Number(m[1] || m[2] || m[3]) : null;
+      const talent = !!li.dataset.talentSkill || /талант/.test(t);
+      list.push({ id: id, tab: e.passive ? 'passive' : e.sit ? 'sit' : 'main', name: (li.querySelector('b') || {}).textContent || d.name, icon: wowIcon(d), available: available,
+        meta: (available ? '' : 'с ' + at + ' ур.') + (talent ? (available ? 'талант' : ' · талант') : ''), talent: talent, short: available && !e.passive ? bookCost(cls, bookSpec, id, true) : '', unlock: at, cost: e.passive ? '' : bookCost(cls, bookSpec, id),
+        text: bookRowText(li) || d.text, when: B.skillBook.when(cls, bookSpec, id, neutral), classic: e.classic || '' });
+    });
+    box.querySelectorAll('li.au, li[data-integrated-passive], li[data-permanent-effect], li[data-talent-passive]').forEach(function (li) {
+      const b = li.querySelector('b'); if (!b) return;
+      const name = b.textContent.replace(/^Аура вашего героя: «(.*)»$/, 'Аура: $1'), aura = /^Аура/.test(name), off = /opacity/.test(li.getAttribute('style') || '');
+      list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: aura ? 'аура лидера' : (off ? (li.textContent.match(/с \d+ ур\./) || [''])[0] : 'пассивно'),
+        text: bookRowText(li), when: aura ? 'Весь бой, пока ваш герой в отряде: действует на весь отряд.' : 'Действует сама, весь бой.' });
+    });
+    box.querySelectorAll('details > p').forEach(function (p) {
+      const m = p.textContent.match(/^Аура: (.+?) · (.+)$/); if (!m) return;
+      list.push({ id: 'aura', tab: 'passive', name: 'Аура: ' + m[1], icon: auraIcon(m[1], 40) || '✦', available: true, meta: 'аура лидера', text: m[2], when: 'Весь бой, пока ваш герой в отряде: действует на весь отряд.' });
+    });
+    const race = isMain ? S.hero && S.hero.race : (tavRec(k) || {}).race, rd = race && B.RACES[race];
+    if (rd) {
+      list.push({ id: 'race-passive', tab: 'race', name: rd.passive.name, icon: wowIcon(rd.passive), available: true, meta: 'пассивно · ' + rd.name, text: racePassText(race, cls, spec), when: 'Действует сама, весь бой.' });
+      if (rd.active) { const d = B.SKILLS[rd.active], e = B.skillBook.entry(cls, rd.active) || {};
+        list.push({ id: rd.active, tab: 'race', name: d.name, icon: wowIcon(d), available: true, meta: rd.name, cost: bookCost(cls, bookSpec, rd.active), text: d.text, when: B.skillBook.when(cls, bookSpec, rd.active, neutral), classic: e.classic || '' }); }
+    }
+    return list;
+  }
+  function bookHasTalents(k) {
+    if (k !== 'me' || armsLoadout('me').neutralTraining === true || !$('battle').hidden) return false;
+    const tree = talentTrees().find(function (t) { return talentLive(t); });
+    return !!tree && talentState(tree).budget > 0;
+  }
+  function bookTalentsHtml(k) {
+    if (k !== 'me') return '<p class="hint">Спутник распределяет таланты сам, по своей линии развития.</p>';
+    const lv = hLevel('me'), launch = armsLoadout('me').neutralTraining === true ? '' : talentLauncher();
+    return launch || '<p class="hint">' + (lv < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне.' : 'Ветка талантов этого класса появится позже.') + '</p>';
+  }
+  function bookSpecHtml(k) {
+    /* Владелец 2026-12-04: выбор специализации — в шапке вкладки «Умения» (те же карточки и каст, что в «Отряде»), не в «Герое». */
+    if (k !== 'me' || !ARMS_HERO_MODE || !S.hero) return '';
+    if (!canSpecialize('me')) return '<p class="hint" data-spec-later>Специализация — на ' + SPEC_LEVEL + ' уровне</p>';
+    return specSelectorHtml('book');
+  }
+  function bookHtml(k, inTab) {
+    const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return '';
+    const neutral = armsLoadout(k).neutralTraining === true, sp = B.specOf(cls, specKey(k));
+    const talents = bookHasTalents(k), tab = bookTab[k] === 'talents' && !talents ? 'main' : bookTab[k] || 'main', all = bookEntries(k);
+    const tabs = BOOK_TABS.filter(function (t) { return t[0] !== 'talents' || talents; }).map(function (t) { const n = t[0] === 'talents' ? 0 : all.filter(function (e) { return e.tab === t[0]; }).length;
+      return '<button type="button" class="btn" data-book-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? ' <small>' + n + '</small>' : '') + '</button>'; }).join('');
+    const tiles = tab === 'talents' ? bookTalentsHtml(k) : (function () {
+      const rows = all.filter(function (e) { return e.tab === tab; });
+      if (!rows.length) return '<p class="hint">' + (tab === 'sit' ? 'Умений «по ситуации» пока нет.' : 'Пока пусто.') + '</p>';
+      return '<ul class="az-book-grid">' + rows.map(function (e) {
+        return '<li><button type="button" class="az-book-tile' + (e.available ? '' : ' az-book-locked') + (k === 'me' && e.available && bookNew[e.id] ? ' az-book-new' : '') + '" data-book-skill="' + esc(e.id) + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + e.icon + '</span><span class="az-book-nm"><b>' + esc(e.name) + '</b><small>' + esc([e.meta, e.short].filter(Boolean).join(' · ')) + '</small></span></button></li>';
+      }).join('') + '</ul>';
+    })();
+    return '<section class="box az-skill-book" data-book-of="' + esc(k) + '"><div class="az-book-head">' + classBadge(cls, badgeSpec(k)) + '<div><b>' + esc(heroName(k) || c.name) + '</b><small>' + esc(c.name + ' · ' + (neutral ? 'без специализации' : sp.name) + ' · ' + hLevel(k) + ' ур.') + '</small></div></div>' +
+      (inTab ? bookSpecHtml(k) : '') + '<div class="az-book-tabs" role="group" aria-label="Разделы книги">' + tabs + '</div>' + tiles + '</section>';
+  }
+  function bookCardHtml(k, id) {
+    const e = bookEntries(k).find(function (x) { return x.id === id; }); if (!e) return '';
+    return '<header class="az-book-card-h"><span class="az-book-ic" aria-hidden="true">' + e.icon + '</span><div><h2>' + esc(e.name) + '</h2><p class="hint">' + esc([e.available ? e.meta : '', e.cost].filter(Boolean).join(' · ')) + '</p></div></header>' +
+      (e.available ? '' : '<p class="hint">' + (e.talent ? 'Талант: ряд открывается на ' + e.unlock + ' уровне. ' + (k === 'me' ? (bookHasTalents(k) ? 'Взять — вкладка «Таланты» этой книги.' : '') : 'Спутник возьмёт его сам по своей линии.') : 'Откроется на ' + e.unlock + ' уровне.') + '</p>') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p><h3>Когда применяет</h3><p>' + esc(e.when || '—') + '</p>' +
+      (e.classic ? '<p class="az-book-classic"><small>В WoW Classic: ' + esc(e.classic) + '</small></p>' : '');
+  }
+  function bookDialog(id) {
+    let d = document.getElementById(id);
+    if (!d) { d = document.createElement('dialog'); d.id = id; d.className = 'az-sheet az-book-dlg'; d.innerHTML = '<button type="button" class="btn az-book-x" data-book-close>Закрыть</button><div class="az-book-body"></div>'; document.body.append(d);
+      d.addEventListener('close', function () { const back = d.ret; d.ret = null; if (back && back.isConnected) back.focus({ preventScroll: true }); }); }
+    return d;
+  }
+  function openBookCard(k, id, trigger) {
+    const html = bookCardHtml(k, id); if (!html) return;
+    if (k === 'me' && bookNew[id]) { delete bookNew[id]; if (trigger && trigger.classList) trigger.classList.remove('az-book-new'); }
+    const d = bookDialog('az-skill-card'); d.querySelector('.az-book-body').innerHTML = html; d.ret = trigger || null; if (!d.open) d.showModal(); d.querySelector('[data-book-close]').focus({ preventScroll: true });
+  }
+  function openBook(k, trigger) {
+    if (!B.CLASSES[clsOf(k)]) return;
+    const d = bookDialog('az-book-dlg'); d.querySelector('.az-book-body').innerHTML = bookHtml(k); d.ret = trigger || null; if (!d.open) d.showModal(); d.querySelector('[data-book-close]').focus({ preventScroll: true });
+  }
+  function rerenderBook(root) {
+    const k = root.dataset.bookOf;
+    if (root.closest('#w-book')) renderBook(); else root.outerHTML = bookHtml(k);
+  }
+  document.addEventListener('click', function (ev) {
+    const close = ev.target.closest('[data-book-close]'); if (close) { close.closest('dialog').close(); return; }
+    const opener = ev.target.closest('[data-book]'); if (opener) { ev.preventDefault(); openBook(opener.dataset.book, opener); return; }
+    const root = ev.target.closest('[data-book-of]'); if (!root) return;
+    const tab = ev.target.closest('[data-book-tab]');
+    if (tab) { bookTab[root.dataset.bookOf] = tab.dataset.bookTab; const keep = window.scrollY; rerenderBook(root); window.scrollTo(0, keep); const again = document.querySelector('[data-book-of="' + root.dataset.bookOf + '"] [data-book-tab="' + tab.dataset.bookTab + '"]'); if (again) again.focus({ preventScroll: true }); return; }
+    const tile = ev.target.closest('[data-book-skill]'); if (tile) openBookCard(root.dataset.bookOf, tile.dataset.bookSkill, tile);
+  });
+  /* SLICE1_SKILL_BOOK_END */
+  $('prep').addEventListener('click', function (ev) {
+    const tree = ev.target.closest('[data-spec-switch="party"] [data-tree-view]');
+    if (tree) { ev.preventDefault(); ev.stopPropagation(); openTalentWindow(tree.dataset.treeView, tree); }
+  }, true);
+  function renderBook() {
+    const box = $('w-book'); if (!box) return;
+    box.innerHTML = S.hero ? bookHtml('me', true) : '';
+  }
+  if ($('w-book')) $('w-book').addEventListener('click', function (ev) {
+    const tree = ev.target.closest('[data-tree-view]');
+    if (tree) { ev.preventDefault(); openTalentWindow(tree.dataset.treeView, tree); }
+  });
+  /* SLICE1_BOOK_TAB_END */
+  $('w-hero').addEventListener('click', function (ev) {
+    const tree = ev.target.closest('[data-tree-view]');
+    if (tree) { ev.preventDefault(); openTalentWindow(tree.dataset.treeView,tree); return; }
+    const pb = ev.target.closest('[data-cpet]');
+    if (pb && S.hero) { setPet('me', pb.dataset.cpet); renderHero(); return; }
+    const b = ev.target.closest('[data-hspec]'); if (!b) return;
+    if (!canSpecialize('me') || !B.CLASSES[S.main].specs[b.dataset.hspec]) return;
+    S.specs.me = b.dataset.hspec; save(); renderHero();
+  });

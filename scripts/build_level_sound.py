@@ -2,7 +2,7 @@
 
 Input: src/assets/audio/level-up.ogg (bytes as supplied) and its .mp3 fallback.
 Output: src/generated/level-sound.json, the LEVEL_SOUND literal; the build inlines it at __AZEROT_DATA_LEVEL_SOUND__
-in script-06 (the game fetches nothing). The code that plays it (levelUpFx) lives in src/scripts/script-06.txt: the sound
+in script-06 (the game fetches nothing). The code that plays it (levelUpFx) lives in src/scripts/script-06/300-ambush-quest-state-xp.js: the sound
 goes through the WebAudio effects bus, like the spec switch sound (a separate <audio> element takes audio focus from the
 background music on phones).
 Run: python3 scripts/build_level_sound.py [--check]

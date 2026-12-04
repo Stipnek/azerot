@@ -1,0 +1,170 @@
+  function effNote(f) {
+    if (f.desc) return f.desc;
+    const pc = function (x) { return Math.round(x * 100) + '%'; };
+    switch (f.kind) {
+      case 'dot': return f.ramp ? 'урон по времени, растёт с каждым ходом' : 'урон по времени';
+      case 'hot': return 'лечение по времени';
+      case 'wall': return 'получает на ' + pc(1 - f.mult) + ' меньше урона';
+      case 'armorbreak': return 'броня снижена, физический урон по цели выше';
+      case 'taunt': return 'бьёт того, кто спровоцировал';
+      case 'shield': return 'поглощает урон';
+      case 'enrage': return 'урон врагов растёт';
+      case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
+      case 'stun': return 'пропускает ход';
+      case 'silence': return 'не использует умения, бьёт только обычным ударом';
+      case 'weak': return 'наносит на 15% меньше урона';
+      case 'weakened': return 'на эту цель нельзя наложить «Слово силы: Щит»';
+      case 'vuln': return 'получает на ' + pc((f.amt || 0.05) * (f.stacks || 1)) + ' больше магического урона';
+      case 'healred': return 'получаемое лечение ниже на ' + pc(Math.min(0.9, (f.amt || 0.25) * (f.stacks || 1)));
+      case 'deathwish': return 'наносит на 20% больше урона, получает на 5% больше';
+      case 'btheal': return 'следующие удары лечат владельца';
+      case 'favor': return 'следующее лечение гарантированно критует';
+      case 'feldom': return 'наносит на 25% больше урона';
+      case 'howl': return 'наносит на 8% больше урона';
+      case 'pi': return 'наносит и лечит на 20% больше';
+      case 'pom': return 'следующее умение наносит урон дважды';
+      case 'arcpow': return 'наносит на 30% больше урона';
+      case 'combust': return 'шанс крита выше на 40%';
+      case 'seal': return 'удары с шансом 30% добавляют урон Святым светом';
+      case 'vemb': return 'союзники лечатся на 10% от урона жреца';
+      case 'reflect': return 'бьёт по ударившему врагу (' + pc(f.amt || 0.3) + ' атаки)';
+      case 'armorup': return 'броня выше на ' + pc(f.amt || 0.1);
+      case 'veng': return 'урон выше на ' + pc(0.05 * (f.stacks || 1));
+      case 'nfb': return 'следующая «Стрела Тьмы» на 60% сильнее';
+      case 'miss': return 'промахивается по ' + pc(f.amt || 0.3) + ' ударов';
+      case 'bwrath': return 'наносит на 50% больше урона';
+      case 'dodge': return 'шанс уклониться от удара врага +' + pc(f.amt || 0.35);
+      case 'coldblood': return 'следующий удар точно критует';
+      case 'hidden': return 'враги не выбирают его целью, пока есть другие цели';
+      case 'power': return 'урон выше на ' + pc((f.mult || 1.25) - 1);
+      default: return '';
+    }
+  }
+  function openCard(id) {
+    const u = B.byId(st, id); if (!u || u.dummy) return;
+    battleHeroCard(u);
+  }
+  /* SLICE1_HERO_CARD_BEGIN: шаг 3, сектор 5 (В37–В38) — карточка героя в бою: имя, класс · спек · уровень, полосы ХП и ресурса, активные эффекты
+     (иконки WoW по умению, давшему эффект), кнопка «Умения» — книга героя (openBook из сектора 2). Карточка ставит бой на паузу (cardPause),
+     книга открывается поверх карточки, пауза держится, пока открыта карточка. Только показ, движок не менялся. */
+  [['retaura', 'Аура воздаяния', 'spell_holy_auraoflight'], ['weakened', 'Ослабленная душа', 'spell_holy_ashestoashes'], ['wtenrage', 'Исступление', 'spell_shadow_unholyfrenzy'],
+   ['bloodcraze', 'Кровавое бешенство', 'spell_shadow_summonimp'], ['manashield', 'Мана-щит', 'spell_shadow_detectlesserinvisibility'], ['stealth', 'Скрытность', 'ability_stealth'],
+   ['exposearmor', 'Снятая броня', 'ability_warrior_riposte'], ['firevuln', 'Уязвимость к магии', 'spell_fire_soulburn']].forEach(function (a) {
+    if (!AZ_ASSET_REGISTRY.assets['effect:' + a[0]]) AZ_ASSET_REGISTRY.assets['effect:' + a[0]] = { name: a[1], icon: a[2], url: 'https://wow.zamimg.com/images/wow/icons/large/' + a[2] + '.jpg', category: 'passive', verified: false };
+  });
+  let cardEffIcons = null;
+  function cardEffIcon(f) {
+    if (!cardEffIcons) {
+      cardEffIcons = {};
+      const add = function (d) { if (d && d.name && azKey(d) && !cardEffIcons[d.name]) cardEffIcons[d.name] = d; };
+      Object.keys(B.SKILLS).forEach(function (id) { add(B.SKILLS[id]); });
+      Object.keys(B.RACES).forEach(function (r) { add(B.RACES[r].passive); });
+      /* эффект назван не как умение, которое его повесило */
+      [['Щит', 'skill:pws'], ['Горение', 'skill:fireball'], ['Корни', 'skill:entangle']].forEach(function (a) { cardEffIcons[a[0]] = { name: a[0], azIconKey: a[1] }; });
+      Object.keys(AZ_ASSET_REGISTRY.assets).forEach(function (key) { const a = AZ_ASSET_REGISTRY.assets[key]; if (/^(skill|effect|passive|racepassive):/.test(key) && a.name && !cardEffIcons[a.name]) cardEffIcons[a.name] = { name: a.name, azIconKey: key }; });
+    }
+    const nm = String(f.name || ''), d = cardEffIcons[nm] || cardEffIcons[nm.replace(/\s*×\d+$/, '').replace(/:.*$/, '').trim()];
+    return d ? wowIcon({ name: f.name || d.name, icon: f.icon || d.icon, azIconKey: azKey(d) }) : '<span class="az-card-emo">' + esc(f.icon || EFF_ICON[f.kind] || '•') + '</span>';
+  }
+  function cardKey(u) {
+    if (!u || u.pet || u.dummy || u.side !== 'hero') return null;
+    if (u.key) return u.key;
+    if (S.hero && u.isMain) return 'me';
+    return battleParty()[st.heroes.indexOf(u)] || null;
+  }
+  function cardBar(kind, v, max, label, inf) {
+    if (inf) return '<div class="az-card-bar ' + kind + '" role="meter" aria-label="' + label + '"><i style="width:100%"></i><span>∞</span></div>';
+    const now = Math.max(0, Math.min(max, Number.isFinite(v) ? v : 0));
+    return '<div class="az-card-bar ' + kind + '" role="meter" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="' + max + '" aria-valuenow="' + Math.floor(now) + '"><i style="width:' + (max ? now / max * 100 : 0) + '%"></i><span>' + Math.floor(now) + ' / ' + max + '</span></div>';
+  }
+  function battleHeroCard(u) {
+    const foe = u.side === 'enemy', k = cardKey(u), owner = u.pet ? B.byId(st, u.owner) : null, c = !foe && B.CLASSES[u.cls], tgt = foe && u.aggro && B.byId(st, u.aggro);
+    const sub = foe ? u.level + ' ур.' + (u.boss ? ' · босс' : '') : u.pet ? 'Питомец' + (owner ? ' · ' + owner.name : '') : (c ? c.name : '') + ' · ' + (u.neutralTraining ? 'без специализации' : u.specName) + ' · ' + u.level + ' ур.';
+    const face = u.pet || !c ? '<span class="az-card-emo">' + esc(u.icon || '') + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
+    /* враг: его способности — иконка (с ходами до готовности), название, коротко что делает */
+    const esk = foe ? (u.eskills || []).map(function (s) {
+      const left = u.cd[s.id] || 0;
+      return '<li' + (left ? ' class="az-card-cd"' : '') + '><span class="az-card-ei">' + cardEffIcon({ name: s.name, icon: s.icon }) + (left ? '<i>' + left + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(s.name) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + '</span></li>';
+    }).join('') : '';
+    const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
+    const efs = u.hp > 0 ? u.effects : [];
+    const eff = efs.map(function (f) {
+      const turns = f.kind !== 'enrage' && f.kind !== 'shield' && !f.permanent && f.turns ? f.turns : '';
+      const note = f.kind === 'shield' ? (f.desc ? f.desc + ' · ' : '') + 'поглотит ещё ' + f.amt : effNote(f);
+      return '<li><span class="az-card-ei">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
+    }).join('');
+    $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button>' +
+      '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div></div></div>' +
+      '<div class="az-card-bars">' + cardBar('hp' + (u.hp <= 0 ? ' dead' : ''), u.hp, u.maxHp, 'Здоровье', u.dummyInf) +
+      (sh ? '<div class="az-card-shield" style="width:' + Math.min(100, sh.amt / u.maxHp * 100) + '%" aria-hidden="true"></div>' : '') +
+      (u.maxMana ? cardBar('mana', u.mana, u.maxMana, 'Мана') : '') + (u.maxRage ? cardBar('rage', u.rage, u.maxRage, 'Ярость') : '') + (u.maxEnergy ? cardBar('energy', u.energy, u.maxEnergy, 'Энергия') : '') +
+      (u.maxCp ? '<div class="az-card-cp" role="meter" aria-label="Очки комбо" aria-valuemin="0" aria-valuemax="' + u.maxCp + '" aria-valuenow="' + u.cp + '">' + '<i class="on"></i>'.repeat(u.cp) + '<i></i>'.repeat(Math.max(0, u.maxCp - u.cp)) + '</div>' : '') + '</div>' +
+      (tgt ? '<div class="az-card-tgt">Цель: <b>' + esc(tgt.name) + '</b></div>' : '') +
+      (eff ? '<ul class="az-card-eff">' + eff + '</ul>' : '') + (esk ? '<ul class="az-card-eff az-card-esk">' + esk + '</ul>' : '') +
+      (k && B.CLASSES[clsOf(k)] ? '<button type="button" class="btn az-card-book" data-book="' + esc(k) + '"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" width="28" height="28">Умения</button>' : '');
+    $('card').classList.add('az-hero-card'); $('card').hidden = false;
+    if (cardPause === null) { cardPause = paused; paused = true; clearTimeout(timer); $('pause').textContent = 'Продолжить'; }
+    $('cardx').addEventListener('click', closeCard);
+  }
+  /* SLICE1_HERO_CARD_END */
+  /* Нажатие на умение в панели: описание и пауза боя (как у карточки героя). */
+  function openSkill(sid) {
+    if (!st || st.over) return;
+    const u = (barUid && B.byId(st, barUid)) || (st.current && B.byId(st, st.current)); if (!u || u.side !== 'hero') return;
+    if (sid === 'racial') sid = u.racial;
+    let d, left;
+    if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: u.role === 'heal' ? 'Автоатака лекаря: каждый ход перед умением лечит раненого союзника (' + Math.round(B.HEALAUTO.frac * 100) + '% силы лечения, мана ' + B.HEALAUTO.mana + '), а если все здоровы или не хватает маны на лечение, бесплатно бьёт: ' + A.name.toLowerCase() + '.' : 'Автоатака: ' + Math.round(B.AUTO_MULT * 100) + '% атаки каждый ход перед умением' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.' }; left = 0; }
+    else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon || '🌑', azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
+    else if (u.side === 'hero') { d = B.SKILLS[sid]; left = u.cd[sid] || 0; }
+    else if (sid === 'atk') { d = { name: 'Атака', icon: '⚔️', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
+    else { d = (u.eskills || []).find(function (x) { return x.id === sid; }); left = u.cd[sid] || 0; }
+    if (!d) return;
+    const cdTxt = String(sid).indexOf('passive') === 0 ? 'пассивно' : (d.cd ? 'перезарядка ' + d.cd + ' х.' + (left ? ', ещё ' + left + ' х.' : ', готово') : 'без перезарядки');
+    $('card').classList.remove('az-hero-card');
+    $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button><h3>' + wowIcon(d) + ' ' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ', ' + esc(u.specName) : '') + '</div>' +
+      '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdTxt + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen + ' за свой ход.</p>' : '');
+    $('card').hidden = false;
+    if (cardPause === null) { cardPause = paused; paused = true; clearTimeout(timer); $('pause').textContent = 'Продолжить'; }
+    $('cardx').addEventListener('click', closeCard);
+  }
+  $('skillbar').addEventListener('click', function (ev) {
+    const a = ev.target.closest('.ab[data-sk]'); if (a) openSkill(a.dataset.sk);
+  });
+  function closeCard() {
+    $('card').hidden = true;
+    if (cardPause === null) return;
+    paused = cardPause; cardPause = null;
+    $('pause').textContent = paused ? 'Продолжить' : 'Пауза';
+    if (!paused && st && !st.over) schedule(200);
+  }
+  $('tokens').addEventListener('click', function (ev) {
+    const t = ev.target.closest('.tok'); if (!t || !st) return;
+    openCard(t.dataset.id);
+  });
+  $('log').addEventListener('click', function () { $('log').classList.toggle('open'); });
+
+  $('pause').addEventListener('click', function () {
+    if (!st || st.over) return;
+    if (cardPause !== null) { closeCard(); return; }
+    paused = !paused;
+    $('pause').textContent = paused ? 'Продолжить' : 'Пауза';
+    if (!paused) schedule(200); else clearTimeout(timer);
+  });
+  document.querySelectorAll('[data-speed]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      speed = Number(b.dataset.speed);
+      document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      if (st && !st.over && !paused) schedule();
+    });
+  });
+  function toggleBd(row) {
+    const box = row.nextElementSibling; if (!box || !box.classList.contains('bd')) return;
+    const open = box.hidden; box.hidden = !open; row.setAttribute('aria-expanded', String(open));
+  }
+  $('result').addEventListener('click', function (ev) { const t = ev.target.closest('[data-bdtab]'); if (t && $('az-sum')) { bdTab = t.dataset.bdtab; $('az-sum').innerHTML = bdMeterHtml(); return; } const r = ev.target.closest('.mrow[data-bd]'); if (r) toggleBd(r); });
+  $('result').addEventListener('keydown', function (ev) { if (ev.key !== 'Enter' && ev.key !== ' ') return; const r = ev.target.closest('.mrow[data-bd]'); if (r) { ev.preventDefault(); toggleBd(r); } });
+  $('quit').addEventListener('click', function () { if (st && st.test && !st.over) { st.over = true; st.result = 'test'; log0Stop(); finish(); } else toPrep(); });
+  function log0Stop() { try { addLine('Проба остановлена', 'good'); } catch (e) {} }
+  window.addEventListener('resize', function () { if (st) drawAggro(); });
+
+  /* Рисованные задники боёв (сгенерированы 14 ноября), векторные сцены — фолбэк */

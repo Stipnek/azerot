@@ -1,0 +1,147 @@
+  /* Случайная встреча по дороге к заданию: соло-бой мейна с двумя обычными врагами зоны его уровня. */
+  function ambush(resume) {
+    const p = mePos(), lv = Math.max(1, Math.min(B.XPC.cap, S.level)), hz = heroZone();
+    const pools = hz === 'duskwood' ? ['dw_wolf', 'dw_spider', 'dw_skeleton'] : hz === 'westfall' ? ['goretusk', 'vulture', 'looter'] : hz === 'redridge' ? ['gnollRunt', 'tarantula', 'murlocWarrior'] : p.y < 56 ? ['wolf', 'kobold', 'thief'] : p.x > 60 ? ['murloc', 'wolf', 'thief'] : p.x < 32 ? ['thief', 'boar', 'gnollRunt'] : ['boar', 'kobold', 'thief'];
+    const sp = pools[Math.floor(Math.random() * pools.length)], cap = { dw_wolf: 2, dw_spider: 2, dw_skeleton: 2, gnollRunt: 2, boar: 2, thief: 2, goretusk: 2, looter: 2, tarantula: 2, murlocWarrior: 2 }[sp] || 3;
+    const n = Math.min(cap, B.SOLO_MAX_ENEMIES || 3, 1 + Math.floor(Math.random() * 3)); /* BAL-04: засада — одиночный бой, не больше SOLO_MAX_ENEMIES врагов */
+    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, xpMult: 0.25 * n, cnt: n,
+      text: 'В пути на тебя напали', tip: '', enemies: Array(n).fill(sp) };
+    S.amb = { resume: resume };
+    const wc = $('map').querySelector('.wcap'); if (wc) wc.remove();
+    $('map').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">⚔ Засада!</div>');
+    setTimeout(function () { run = null; lines = []; beginBattle('ambush', null); }, 900);
+  }
+  function qPlace(q) { const s = qState(q.k); return s === 1 ? q.d : s === 2 ? (q.e || q.t) : q.t; }
+  function placeQuests(pl) { return QUESTS.filter(function (q, i) { return qVisible(i) && qPlace(q) === pl; }); }
+  function qCount(n) { const a = n % 100, b = n % 10; return n + (a > 10 && a < 15 ? ' квестов' : b === 1 ? ' квест' : b > 1 && b < 5 ? ' квеста' : ' квестов'); }
+  /* Камни призыва за квесты (решено 15 ноября): сюжетный квест даёт 5 + уровень, дейлик — 15, дейлик-данж — 20. */
+  function qStones(k) {
+    const e0 = encOf(k);
+    if (e0.daily) return e0.type === 'dungeon' ? 20 : 15;
+    if (qRepN(k)) return 0;
+    return Math.round((5 + e0.level) * (e0.size >= 3 ? 1.5 : 1));
+  }
+  function qMoney(k) {
+    const e0 = encOf(k);
+    if (e0.daily) return Math.round(40 * (1 + 0.05 * (e0.level - 1)) * (k === 'dungeon:waves' || k === 'dungeon:murlocs' ? 2.5 : k === 'daily_boss' ? 3 : 1.5));
+    if (isDungeon(k)) return 2500;
+    const e = e0;
+    return Math.round(40 * (1 + 0.05 * (e.level - 1)) * (e.type === 'talk' ? 0.6 : e.type === 'group' ? 2.5 : 1) * (e.elite ? 6 : 1));
+  }
+  function moneyParts(c) { c = Math.max(0, Math.round(c)); return [Math.floor(c / 10000), Math.floor(c % 10000 / 100), c % 100]; }
+  function moneyTxt(c) { const p = moneyParts(c), o = []; if (p[0]) o.push(p[0] + ' з'); if (p[1]) o.push(p[1] + ' с'); if (p[2] || !o.length) o.push(p[2] + ' м'); return o.join(' '); }
+  function moneyHtml(c) {
+    const p = moneyParts(c), out = [];
+    const images = ['data:image/png;base64,__AZEROT_COIN_ICON_gold__', 'data:image/png;base64,__AZEROT_COIN_ICON_silver__', 'data:image/png;base64,__AZEROT_COIN_ICON_copper__'];
+    const names = ['золото', 'серебро', 'медь'], classes = ['cg', 'cs', 'cm'];
+    p.forEach(function (n, i) {
+      if (n || (i === 2 && !out.length)) out.push('<span class="' + classes[i] + '">' + n + ' <img src="' + images[i] + '" alt="' + names[i] + '" width="14" height="14" style="vertical-align:-2px;object-fit:contain"></span>');
+    });
+    return out.join(' ');
+  }
+  const Q_MARK = ['!', '⚔', '?', '✓'];
+  const Q_WORD = ['можно взять', 'взят', 'выполнен, сдай', 'сдан'];
+  function qState(k) { return (S.hero && S.hero.q && S.hero.q[k]) || 0; }
+  function setQ(k, v) { if (!S.hero) return; S.hero.q[k] = v; save(); }
+  function qIdx(k) { return QUESTS.findIndex(function (q) { return q.k === k; }); }
+  /* Повторяемые данжи (решено 16 ноября): после первой сдачи квест снова можно взять — опыт и деньги дают, камни призыва нет. */
+  function qRepN(k) { return (S.hero && S.hero.rep && S.hero.rep[k]) || 0; }
+  function qDone(k) { return qState(k) === 3 || qRepN(k) > 0; }
+  function qNeedMet(q) { if(!q)return false;if(q.v57intro&&!S.hero?.v57onboarding)return false;if(!q.v57intro&&S.hero?.v57onboarding&&!qDone('tutorial57_team'))return false;return (!q.minLevel || hLevel('me') >= q.minLevel) && (q.need || []).every(function(k){return qDone(k);}); }
+  function qOpen(i) { return S.allQ || qNeedMet(QUESTS[i]); }
+  function dlyLeft(k) { const t = S.hero && S.hero.dly && S.hero.dly[k]; return t ? Math.max(0, t - Date.now()) : 0; }
+  function leftTxt(ms) { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return (h ? h + ' ч ' : '') + (m % 60) + ' мин'; }
+  function qCool(i) { const q = QUESTS[i]; return !!q.daily && (S.allQ || qNeedMet(q)) && dlyLeft(q.k) > 0; }
+  function qVisible(i) { const q = QUESTS[i]; if (q.drop && !S.allQ) return qState(q.k) === 1 || qState(q.k) === 2; if (q.daily) return (S.allQ || qNeedMet(q)) && dlyLeft(q.k) === 0; return S.allQ || (qNeedMet(q) && qState(q.k) !== 3); }
+  function giveXp(e) {
+    const fighters = e.size === 1 ? ['me'] : S.party, keys = ['me'].concat(rosterKeys());
+    const heroes = keys.map(function (k) { return { cls: k, level: hLevel(k), main: k === 'me', fights: fighters.indexOf(k) !== -1 }; });
+    const before = {}; heroes.forEach(function (h) { before[h.cls] = h.level; });
+    const skillsBefore = learnedSkillIds(); /* сектор 7: какие умения открылись с новым уровнем */
+    const sh = B.xpShares(e, heroes);
+    sh.forEach(function (s) { S.hero.hxp[s.cls] = (S.hero.hxp[s.cls] || 0) + s.xp; });
+    let mainUp = 0, others = 0;
+    keys.forEach(function (k) { const l = hLevel(k); if (l > before[k]) { if (k === 'me') mainUp = l; else others++; } });
+    if (mainUp) { const after = learnedSkillIds(), fresh = skillsBefore && after ? after.filter(function (id) { return skillsBefore.indexOf(id) === -1; }) : [];
+      fresh.forEach(function (id) { bookNew[id] = 1; }); setTimeout(function () { levelUpFx(mainUp, fresh); }, 250); }
+    return { main: sh.find(function (s) { return s.cls === 'me'; }).xp, mainUp: mainUp, others: others };
+  }
+  const LEVEL_SOUND = __AZEROT_DATA_LEVEL_SOUND__;
+  /* Новый уровень вашего героя: надпись на весь экран и звук WoW «Level Up» от владельца (src/assets/audio, встроен scripts/build_level_sound.py). */
+  function levelUpFx(n, fresh) {
+    let el = $('lvup');
+    if (!el) { el = document.createElement('div'); el.id = 'lvup'; el.setAttribute('role', 'status'); document.body.appendChild(el); el.addEventListener('click', function () { lvupDone(el); }); }
+    el.innerHTML = '<div class="lv-in"><div class="lv-t">Новый уровень</div><div class="lv-n">' + n + '</div><div class="lv-s">' + esc(S.hero ? S.hero.name : '') + ' стал сильнее</div></div>';
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(el._t); el._fresh = (el._fresh || []).concat(fresh || []); el._t = setTimeout(function () { lvupDone(el); }, 2600);
+    levelUpSound();
+  }
+  /* SLICE1_NOTIFY: сектор 7 (владелец 2026-12-03) — после «Нового уровня» по центру «Новое умение»: иконка WoW, название, «Умения» (как вкладка меню). */
+  const bookNew = {};
+  function lvupDone(el) {
+    clearTimeout(el._t); el.classList.remove('on');
+    const f = el._fresh; el._fresh = null;
+    if (specPickNeeded()) { specPickShow(); return; } /* шаг 3б: на 10 — окно выбора специализации */
+    if (f && f.length) newSkillFx(f);
+  }
+  function learnedSkillIds() {
+    if (!S.hero) return null;
+    try { return bookEntries('me').filter(function (e) { return e.available && !e.talent && e.tab !== 'race' && B.SKILLS[e.id]; }).map(function (e) { return e.id; }); }
+    catch (e) { return null; }
+  }
+  function newSkillFx(ids) {
+    let all = []; try { all = bookEntries('me'); } catch (e) {}
+    const rows = ids.map(function (id) { return all.find(function (x) { return x.id === id; }); }).filter(Boolean);
+    if (!rows.length) return;
+    let el = $('az-newskill');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'az-newskill'; document.body.appendChild(el);
+      el.addEventListener('click', function (ev) {
+        if (ev.target.closest('[data-ns-book]')) { el.hidden = true; const first = el._first; if (first) bookTab.me = first.tab; openBook('me'); return; }
+        if (ev.target === el || ev.target.closest('[data-ns-close]')) el.hidden = true;
+      });
+    }
+    el._first = rows[0];
+    el.innerHTML = '<div class="az-ns-in" role="dialog" aria-label="Новое умение"><button type="button" class="az-ns-x" data-ns-close aria-label="Закрыть">×</button><div class="az-ns-t">Новое умение</div><ul class="az-ns-list">' +
+      rows.map(function (e) { return '<li><span class="az-ns-ic" aria-hidden="true">' + e.icon + '</span><b>' + esc(e.name) + '</b></li>'; }).join('') +
+      '</ul><button type="button" class="btn az-ns-book" data-ns-book><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" width="26" height="26"><span>Умения</span></button></div>';
+    el.hidden = false;
+    const b = el.querySelector('[data-ns-book]'); if (b) b.focus({ preventScroll: true });
+  }
+  /* Сектор 7: звук через WebAudio-шину эффектов (громкость эффектов из настроек), музыку не трогает — как звук смены спека. */
+  function levelUpSound() {
+    if (S.sound === false) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || !window.AzerothAudio || !window.AzerothAudio.effectsOutput) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      const ctx = actx, play = function (buf) { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(); };
+      if (levelUpSound.buf) { play(levelUpSound.buf); return; }
+      const bytes = function (uri) { const bin = atob(uri.slice(uri.indexOf(',') + 1)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+      const decode = function (uri, fail) { ctx.decodeAudioData(bytes(uri), function (buf) { levelUpSound.buf = buf; play(buf); }, fail); };
+      decode(LEVEL_SOUND.ogg, function () { decode(LEVEL_SOUND.mp3, function () {}); });
+    } catch (e) {}
+  }
+  /* Звук сдачи квеста, как в WoW: короткая восходящая фанфара из трёх нот и аккорда. Синтез в браузере, файлов нет. */
+  let actx = null;
+  function questSound() {
+    if (S.sound === false) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime + 0.02, master = actx.createGain();
+      master.gain.value = 0.22; master.connect(window.AzerothAudio.effectsOutput(actx));
+      const note = function (f, at, len, type, vol) {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + at + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+        o.connect(g); g.connect(master); o.start(t0 + at); o.stop(t0 + at + len + 0.05);
+      };
+      [[392, 0, 0.16], [523.25, 0.12, 0.16], [659.25, 0.24, 0.2]].forEach(function (n) { note(n[0], n[1], n[2], 'triangle', 0.9); note(n[0] * 2, n[1], n[2], 'sine', 0.25); });
+      [[392, 0.4], [523.25, 0.4], [659.25, 0.4], [783.99, 0.4]].forEach(function (n) { note(n[0], n[1], 0.9, 'triangle', 0.5); note(n[0] * 2, n[1], 0.9, 'sine', 0.16); });
+    } catch (e) {}
+  }

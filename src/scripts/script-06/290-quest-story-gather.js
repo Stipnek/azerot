@@ -1,0 +1,184 @@
+  /* QUEST-07: короткий пересказ того, что происходит в задании, для телефона — 1–2 предложения своими словами по сюжету Classic,
+     не перевод и не текст Blizzard. Показывается в карточке над задачей; служебные заглушки вместо описания при этом скрываются. */
+  function questStory(k) {
+    const m = questStory.m || (questStory.m = Object.freeze({
+      kobold_camp: "Маршал Макбрайд встречает новичков у аббатства Североземья: армия ушла на войну, долину защищать некому, а кобольды уже разбили лагерь у самых стен.",
+      wolves: "Иган Шкуродёр живёт охотой, но волков в долине стало слишком много: они подходят к самым фермам. Ему нужно мясо, а долине — поменьше волков.",
+      thieves: "Помощник шерифа Виллем узнал, что люди в красных банданах шарят по дорогам Североземья. Это Братство Справедливости, и оно наглеет с каждым днём.",
+      echo_scout: "Кобольды что-то роют в пещерах Эхо-хребта. Макбрайду нужно знать, сколько их там и не готовят ли они удар по аббатству.",
+      echo_raid: "Разведка подтвердила худшее: на Эхо-хребте целый лагерь кобольдов. Макбрайд просит ударить первым, пока они не вышли из шахт.",
+      garrick: "Ворами в Североземье верховодит Гаррик Тихоступ. Виллем назначил награду за его голову: без главаря банда разбежится.",
+      necklace: "Тётушка Бернис обронила ожерелье на поле, которое перерыли кабаны. Пока там хозяйничают звери, искать его некому.",
+      pie: "Малыш Билли Маклюр выпросил пирог, но для начинки нужно кабанье мясо. Кабанов у ферм хватает с избытком.",
+      goldtooth: "Ожерелье Бернис утащил кобольд Золотозуб: он тащит в нору всё, что блестит. Сам он не боец, но его охраняют.",
+      fargo: "Маршал Дугхан из Златоземья беспокоится: в шахте Фарго хозяйничают кобольды. Спустись и посмотри, сколько их там.",
+      gold_dust: "Реми Повторюха из Златоземья скупает золотую пыль и не спрашивает, откуда она. Её копят кобольды, и Реми готов заплатить вдвойне.",
+      jasper: "В Яшмовом руднике кобольды добрались до глубокой жилы. Дугхан просит разведать рудник, пока они не стали сильнее.",
+      princess: "Огромная кабаниха по кличке Принцесса разоряет ферму Стоунфилдов, а с ней ходит свита из кабанов. Ма Стоунфилд хочет, чтобы с этим покончили.",
+      gnolls: "Гноллы Риверпо перешли реку и грабят западные фермы Элвинна. Заместитель Рейнер платит за каждую их нарукавную повязку.",
+      manhunt: "По графику из сумки гнолла Дугхан узнал, где Братство забирает награбленное золото. Сборщика прикрывают пираты, так что тихо не выйдет.",
+      hogger: "Объявление в Златоземье: огромный гнолл Дробитель нападает на путников. Стража не справляется, награда — тому, кто его остановит.",
+      ef_candles: "Вильям Пест из Златоземья скупает большие свечи, которые кобольды носят в шахтах. Ему есть кому их продать.",
+      ef_kelp: "Вильяму Песту для зелья нужны кристальные водоросли с Хрустального озера. Зелье он варит для Мэйбелл Маклюр: та хочет тайком сбежать к Томми Джо Стоунфилду.",
+      ef_linen: "Сара Тимберлейн шьёт для лесорубов Восточной вырубки, но ткани нет. Красный лён носят бандиты Братства — у них и забери.",
+      ef_frontier: "Страж Томас держит восточную границу Элвинна. Волки и медведи нападают на лесорубов, и он просит проредить зверьё.",
+      ef_bounty: "Мурлоки с озера тащат всё, что плохо лежит. Страж Томас платит за каждый плавник.",
+      ef_eagan: "Помощник шерифа Виллем говорит, что Иган Шкуродёр у аббатства ищет охотника: волков в долине всё больше. Иган будет рад помощи.",
+      ef_bundle: "У бригадира Раелена на Восточной лесопилке беда: связки древесины разбросаны вокруг лагеря, а в лесу неспокойно. Собери их, пока не растащили.",
+      wf_pie: "Семья Хмуробровов потеряла ферму и живёт в фургоне у дороги. Верна не унывает и печёт пирог, но для него нужна печень жутеклыков.",
+      wf_heirloom: "Гноллы Риверпо хозяйничают на ферме Янсенов и утащили карманные часы старика Хмуроброва — память о покойной жене. Верни их.",
+      wf_killing: "Механические дозорные полей у Сальденов сошли с ума и вместо урожая косят всё подряд. Без урожая ферме не пережить зиму.",
+      wf_militia1: "Штормград забыл о Западном крае, и Братство грабит фермы. Грайан Стаутмантл собирает ополчение на Сторожевом холме — каждый боец на счету.",
+      wf_patrol: "Гноллы Риверпо заняли восточные поля Западного края. Капитан Данувин просит патрулировать дорогу и выбить их оттуда.",
+      wf_stew2: "Салма Сальден кормит беженцев похлёбкой, но продуктов не хватает. Мясо стервятника и рыло жутеклыка — всё пойдёт в котёл.",
+      wf_bandanas: "Разведчица Галиан ведёт счёт людям Братства. Красные банданы с убитых бандитов покажут ополчению, как их много.",
+      wf_militia2: "Братство засело в Луноречье и чувствует себя хозяином. Грайан посылает ополчение выбить главаря и его подручных.",
+      wf_coast1: "Призрак капитана Грейсона всё ещё стережёт маяк Западного края. Мурлоки облепили береговые хижины, и капитан просит их прогнать.",
+      wf_sander4: "Карта капитана Сандера ведёт к закопанному сундуку в Кинжальных холмах. Братство тоже про него слышало и уже копает рядом.",
+      wf_coast2: "Вожак мурлоков Брак собрал у маяка целую стаю, с ним воитель и шаман. Грейсон предупреждает: в одиночку туда не ходи.",
+      db3: "Грайан узнал, что гонец Братства везёт приказы главарям. Гонец прячется в руинах Луноречья — перехвати его, пока он не ушёл.",
+      db4: "Один из людей Братства решил предать своих и показать, где их логово. Доведи его живым — путь ведёт к Мёртвым копям.",
+      wf_militia3: "Ополчение крепнет, но Братство не отступает: грабители, охотники и налётчики всё ещё рыщут по полям. Грайан просит ударить по ним всем сразу.",
+      wf_silk: "Разведчица Риэль следит за главарями Братства у Мёртвых копей. Их красные шёлковые банданы — доказательство, что удар достиг цели.",
+      rr_gnolls: "Стражник Паркер у Трёх Углов видит, как гноллы идут на Приозерье. Если их не остановить здесь, они будут у города через день.",
+      rr_tools: "Мурлоки утащили ящик с инструментами штейгера Ослоу на дно Озера Безмолвия. Без инструментов мост не починить.",
+      rr_assess: "Помощнику Фелдону нужно понять, сколько гноллов в долине Галардель. Лучше всего считать их, сокращая.",
+      rr_goulash: "Шеф Бриана в Приозерье славится гуляшом, но ингредиенты теперь опасно добывать: тарантулы заняли все тропы.",
+      rr_poach: "Мурлоки опустошают Озеро Безмолвия, и рыбакам Приозерья нечего ловить. Смотритель порта Барен просит разогнать браконьеров.",
+      rr_menace: "Орки Чёрной горы спустились в долину Ренда. Маршал Маррис хочет видеть их боевые топоры: пусть Штормград поверит в угрозу.",
+      rr_whelps: "Вернеру Осгуду нужна чешуя с брюха чёрных дракончиков. Они гнездятся в пещерах у Приозерья — недобрый знак для всего Красногорья.",
+      rr_fangore: "Лейтенант Фангор ведёт стаю гноллов в долине Галардель. Он трус и зовёт подмогу, едва запахнет жареным.",
+      rr_tharil: "Орк Тарил’зун занял старую крепость и командует налётами на Красногорье. С ним два воина Чёрной горы.",
+      rr_morganth: "В башне Ильгалара засел тёмный маг Моргант со слугами. Судья Соломон хочет, чтобы эта угроза Красногорью исчезла.",
+      rr_baying: "Ночами в Красногорье слышен лай гноллов, и Вернер Осгуд уже не спит. Проредите стаи у ферм.",
+      rr_howler: "Вожак гноллов Кровавый Рык воет в холмах и собирает стаю. Вернер просит заставить его замолчать навсегда.",
+      rr_bridge: "Гноллы растащили железо для моста через Озеро Безмолвия. Бригадир Ослоу просит вернуть клёпки и балки.",
+      rr_fish: "Барену в порту нечем торговать: мурлоки забирают весь улов. Отбери у них рыбу — Приозерье не обидит.",
+      rr_shadow: "Орки-заклинатели Чёрной горы носят полуночные сферы. Маррис хочет знать, что за тёмная сила за ними стоит.",
+      rr_law: "Судья Соломон объявил закон: каждый гнолл в Красногорье — вне закона. Судья Конахер следит за исполнением.",
+      rr_gath: "Объявление в Приозерье: орк Гат’Илзогг, хозяин Каменной Стражи, разыскивается живым или мёртвым. Один не ходи.",
+      cl_watch1: "Темнолесье держится только благодаря Ночному Дозору. Командир Алтея Чернодрев просит отбросить скелетов от кладбища Вороньего холма.",
+      cl_watch2: "Мёртвые встают снова и снова. Алтея посылает Дозор дальше, к тем, кто ведёт нежить на Темнолесье.",
+      cl_watch3: "Дозор отбил кладбище, но разносчики чумы ещё бродят у деревни. Алтея просит закончить начатое.",
+      cl_cakes: "Повар Груаль в Темнолесье готовит из того, что даёт лес, а лес здесь опасный. Добудь ему ингредиенты.",
+      cl_spiders: "Пауки Темнолесья подходят к самой деревне. Дозорный Додс просит проредить их, пока они не утащили кого-нибудь ещё.",
+      cl_wolves: "Ларс с фермы у дороги еле отбивается от волков: голодные стаи идут за ним по пятам. Помоги ему, пока ферма цела.",
+      cl_totem: "Мадам Ева, гадалка Темнолесья, собирает Тотем кары. Ей нужны части нежити и пауков, которых здесь в избытке.",
+      cl_kabobs: "Повар Груаль обещает Дозору пряные волчьи кебабы. Волков в Темнолесье хватит на всех, только поймай.",
+      cl_emb7: "Отшельник Аберкромби в хижине у леса просит собрать цветы гнили. Он вежлив и щедр — кто станет спрашивать, зачем ему такое?",
+      cl_emb9: "Аберкромби снова нужна помощь: для «чучела» ему нужны части вурдалаков. Странная просьба для одинокого старика.",
+      cl_emb10: "Огры украли у Аберкромби ящик с припасами. Он очень просит вернуть его — и не заглядывать внутрь.",
+      cl_emb15: "Записка выдала Аберкромби: он копил припасы для тёмного ритуала, чтобы поднять свою мёртвую невесту Элизу. Лорд Элло Чернодрев просит остановить её.",
+      cl_stalvan13: "Мадам Ева распутала старую трагедию семьи Мистмантл. Все следы ведут к Сталвану Мистмантлу — и он всё ещё в Темнолесье.",
+      cl_grave3: "Алтея рассказала о рыцаре Моргане Ладиморе: проклятие сделало его чудовищем Мор’Ладимом, и он бродит у кладбища. Освободи его.",
+      cl_worgen1: "В лесах Темнолесья видели воргенов, и Калор уверен, что это не простые звери. Начни с того, что ближе к деревне.",
+      cl_worgen2: "Воргены из стаи Ночной Погибели уходят глубже в лес. Калор просит идти за ними.",
+      cl_worgen3: "Калор вышел на логово стаи. Пора ударить по самым опасным воргенам.",
+      cl_sven8: "Свен Йорген живёт в лесу один и не доверяет чужакам. Докажи, что выстоишь против нежити, — тогда он расскажет больше.",
+      cl_sven15: "Свен выследил некроманта Морбента Фела, который поднимает мёртвых на Темнолесье. Погибель Морбента ослабит его — без неё он почти неуязвим.",
+      cl_stars3: "Астроном Виктори Призм’Антрас остался без зеркала: его утащил безумный вурдалак. Слепая Мэри подсказывает, где его искать.",
+      cl_stars4: "Монокль Виктори достался огру Ззарку’Вулу. Без него астроному не прочесть звёзды над Темнолесьем."
+    }));
+    return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : '';
+  }
+  const QUEST_TEXT_STUB = /Выполни цель и обратись к указанному персонажу\.?$|^Выполни поручение [^.]+\.$|^Цепочка Аберкромби\. Передай поручение или собери указанные материалы\.$/;
+  function questStoryHtml(k, text) {
+    const story = questStory(k);
+    if (!story) return '<p>' + esc(text) + '</p>';
+    return '<p class="az-quest-story">' + esc(story) + '</p>';
+  }
+  /* ELWYNN_GATHER (задача #24): сбор на карте, пилот Раелена. Classic 5545 A Bundle of Trouble: 8 связок; согласованная адаптация — 4.
+     Обычный сбор идёт на экране карты (~2 с, полоса на метке). Иконка метки — значок предмета Wowhead inv_tradeskillitem_03 (src/assets/icons/), встроена в сборку; бой только при нападении через существующую засаду.
+     Шанс нападения при сборе 5% (утверждено владельцем 26 ноября); настройка attackChance. */
+  function elwynnGatherCfg() {
+    return elwynnGatherCfg.v || (elwynnGatherCfg.v = Object.freeze({ key: 'ef_bundle', classicId: 5545, originalCount: 8, count: 4,
+      item: 'quest:ef_bundle:wood', place: 'eastvale', ms: 2000, attackChance: 0.05, interruptAt: 0.6,
+      nodes: Object.freeze([{ x: 91.5, y: 59 }, { x: 86.5, y: 61 }, { x: 82.5, y: 65.5 }, { x: 89, y: 65 }, { x: 76.5, y: 64 }, { x: 86, y: 69.5 }]) }));
+  }
+  function elwynnGatherState() {
+    const p = (S.hero && S.hero.qprog && S.hero.qprog[elwynnGatherCfg().key + ':gather']) || [];
+    return { mask: p[0] || 0, pending: p[1] ? p[1] - 1 : -1 };
+  }
+  function elwynnGatherSetState(mask, pending) {
+    S.hero.qprog = S.hero.qprog || {};
+    S.hero.qprog[elwynnGatherCfg().key + ':gather'] = [mask, pending >= 0 ? pending + 1 : 0];
+  }
+  function elwynnGatherHave() { return S.hero ? inventoryCount(S.hero.items, elwynnGatherCfg().item) : 0; }
+  function elwynnGatherFree() { return !!S.hero && !S.walk && !S.amb && !run && !playing && !tavBusy && $('battle').hidden && !S.gatherBusy; }
+  function elwynnGatherNodes() {
+    const C = elwynnGatherCfg();
+    if (!S.hero || qState(C.key) !== 1 || heroZone() !== PLACES[C.place].z || (S.mapZ && S.mapZ !== heroZone())) return [];
+    const need = C.count - elwynnGatherHave(), st = elwynnGatherState(), out = [];
+    if (need <= 0) return [];
+    let mask = st.mask;
+    if (C.nodes.every(function (n, i) { return mask & (1 << i); })) mask = 0;
+    C.nodes.forEach(function (n, i) { if (out.length < need && !(mask & (1 << i))) out.push(i); });
+    if (st.pending >= 0 && out.indexOf(st.pending) === -1) out.unshift(st.pending);
+    return out;
+  }
+  function elwynnGatherMsg(t) { const m = $('jmsg'); if (m) { m.textContent = t; m.classList.remove('ok'); } }
+  function elwynnGatherGo(k) {
+    const C = elwynnGatherCfg(), q = QUESTS[qIdx(k)], hero = S.hero, s = qState(k);
+    if (!q || !elwynnGatherFree() || !qOpen(qIdx(k))) return;
+    if (s === 0) { travel(q.t, function () { if (S.hero !== hero || qState(k) !== 0) return; setQ(k, 1); S.qsel = k; S.qopen = false; renderMap(); elwynnGatherMsg('Задание принято. Выбери связку древесины на карте.'); }); return; }
+    if (s !== 1) return;
+    travel(C.place, function () { if (S.hero !== hero) return; S.qopen = false; renderMap(); elwynnGatherMsg('Выбери связку древесины на карте.'); });
+  }
+  function elwynnGatherClick(i) {
+    const C = elwynnGatherCfg(), hero = S.hero, busy = S.gatherBusy;
+    if (busy) { if (busy.i === i && busy.hero === hero) { clearTimeout(busy.timer); S.gatherBusy = null; renderMap(); elwynnGatherMsg('Сбор прерван: связка не засчитана.'); } return; }
+    if (!elwynnGatherFree() || qState(C.key) !== 1 || elwynnGatherNodes().indexOf(i) === -1) return;
+    if (hero.at !== C.place) { travel(C.place, function () { if (S.hero === hero) { renderMap(); elwynnGatherMsg('Ты у лесопилки. Выбери связку.'); } }); return; }
+    const st = elwynnGatherState();
+    if (st.pending === i) { elwynnGatherAttack(i); return; }
+    if (st.pending >= 0) { elwynnGatherMsg('Сначала отбейся у прерванной связки (⚔).'); return; }
+    const roll = typeof window.__AZ_GATHER_ROLL === 'number' ? window.__AZ_GATHER_ROLL : Math.random();
+    const b = S.gatherBusy = { i: i, hero: hero, attack: roll < C.attackChance };
+    b.timer = setTimeout(function () { elwynnGatherDone(b); }, b.attack ? Math.round(C.ms * C.interruptAt) : C.ms);
+    S.qopen = false; renderMap(); elwynnGatherMsg('Собираешь связку древесины… Нажми на неё ещё раз, чтобы прервать.');
+  }
+  function elwynnGatherDone(b) {
+    const C = elwynnGatherCfg(), hero = b.hero;
+    if (S.gatherBusy !== b) return;
+    S.gatherBusy = null;
+    if (S.hero !== hero || qState(C.key) !== 1) { renderMap(); return; }
+    const mask0 = elwynnGatherState().mask;
+    if (b.attack) {
+      elwynnGatherSetState(mask0, b.i);
+      if (save() !== true) { elwynnGatherSetState(mask0, -1); renderMap(); elwynnGatherMsg('Не удалось сохранить игру. Сбор остановлен.'); return; }
+      elwynnGatherAttack(b.i); return;
+    }
+    const before = Object.assign({}, hero.items || {});
+    hero.items = Object.assign({}, hero.items || {}); hero.items[C.item] = elwynnGatherHave() + 1;
+    elwynnGatherSetState(mask0 | (1 << b.i), -1);
+    if (elwynnGatherHave() >= C.count) hero.q[C.key] = 2;
+    if (save() !== true) { hero.items = before; hero.q[C.key] = 1; elwynnGatherSetState(mask0, -1); renderMap(); elwynnGatherMsg('Не удалось сохранить игру: связка не засчитана. Сбор остановлен.'); return; }
+    renderMap();
+    elwynnGatherMsg(elwynnGatherHave() >= C.count ? 'Собрано ' + C.count + ' / ' + C.count + '. Отнеси древесину бригадиру Раелену.' : 'Связка в сумке: ' + elwynnGatherHave() + ' / ' + C.count + '.');
+  }
+  function elwynnGatherAttack(i) {
+    const hero = S.hero;
+    ambush(function () {
+      if (S.hero !== hero) return;
+      const st = elwynnGatherState();
+      if (st.pending === i) { elwynnGatherSetState(st.mask, -1); save(); }
+      renderMap(); elwynnGatherMsg('Нападение отбито. Связка осталась на месте — её можно собрать.');
+    });
+    if (B.ENCOUNTERS.ambush) { B.ENCOUNTERS.ambush.name = 'Нападение у лесопилки'; B.ENCOUNTERS.ambush.text = 'На тебя напали во время сбора'; }
+    const ax = $('map').querySelector('.ambx'); if (ax) ax.textContent = '⚔ Нападение!';
+  }
+  function elwynnGatherStyle() {
+    if (document.getElementById('az-gather-style')) return;
+    const st = document.createElement('style'); st.id = 'az-gather-style';
+    st.textContent = '.az-gather{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #e8c873;background:#241808 url(data:image/jpeg;base64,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) center/125% no-repeat;box-shadow:0 2px 6px rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;padding:0;z-index:6;cursor:pointer;text-shadow:0 1px 3px #000}.az-gather.pend{border-color:#e0574a;background-color:#3a0d08;background-blend-mode:multiply}.az-gather:focus-visible{outline:3px solid #fff;outline-offset:2px}.az-gather-bar{position:absolute;left:-8px;right:-8px;bottom:-10px;height:6px;background:#2b1d0c;border-radius:3px;overflow:hidden}.az-gather-bar::after{content:"";position:absolute;inset:0;background:#e8c873;transform-origin:left;animation:azGatherFill linear forwards;animation-duration:inherit}@keyframes azGatherFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (max-width:600px){.az-gather{width:26px;height:26px;font-size:14px;border-width:1.5px}.az-gather-bar{bottom:-8px;height:5px}}@media (prefers-reduced-motion:reduce){.az-gather-bar::after{animation:none;transform:scaleX(1);opacity:.55}}';
+    document.head.append(st);
+  }
+  document.addEventListener('click', function (ev) {
+    const b = ev.target.closest && ev.target.closest('[data-az-gather]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation(); elwynnGatherClick(+b.dataset.azGather);
+  }, true);
+  function legacyElwynnGoDo(k) {
+    if(k==='tutorial57_hire'){tavOpen();return;}if(k==='tutorial57_party'){completeV57Party();showWorld('party');return;}
+    const q = QUESTS[qIdx(k)], e = encOf(k);
+    travel(q.d, function () { if(e.type==='talk'&&q.v56){if(qState(k)===3)return;setQ(k,2);if((q.e||q.t)===q.d)turnIn(k);else renderMap();}else if(e.type==='talk')turnIn(k);else startBattle(); });
+  }
