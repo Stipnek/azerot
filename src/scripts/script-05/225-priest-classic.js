@@ -13,7 +13,7 @@
     shadow: ['swp', 'mindblast', 'mindflay', 'vampembrace'],
     instant: ['pws', 'renew', 'swp', 'holynova', 'pscream', 'fade', 'pwf', 'powerinf', 'divinespirit', 'vampembrace', 'psilence'] };
   const PRIEST_PERMANENT = [
-    { id: 'innerfire', kind: 'innerfire', name: 'Внутренний огонь', icon: '🔥', level: PRIEST_CLASSIC.innerFireLevel, desc: '+5% брони жреца на весь бой; жрец зажигает его до боя (адаптация)' }];
+    { id: 'innerfire', kind: 'innerfire', name: 'Внутренний огонь', icon: '🔥', level: PRIEST_CLASSIC.innerFireLevel, desc: '+5% брони жреца на весь бой.' }];
   /* Цена маны с талантами: Внутреннее сосредоточение (следующее заклинание бесплатно), Ментальная ловкость, Улучшенное исцеление, Улучшенная Молитва исцеления. */
   function priestManaCost(h, skill) {
     const c = SKILLS[skill] && SKILLS[skill].mana; if (!c || !h || h.cls !== 'priest') return c;

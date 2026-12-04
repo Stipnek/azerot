@@ -19,7 +19,6 @@
     e.threat[h.id] = (e.threat[h.id] || 0) + amt;
   }
 
-  function lowHpBonus(p) { if (p > 0.9) return 0; return Math.min(9, Math.floor((0.9 - p) / 0.1) + 1) * 0.05; }
   function armorMod(u) { const f = u.effects.find(function (x) { return x.kind === 'armorbreak'; }); return f ? 1 - 0.14 * f.stacks : 1; }
   function breakArmor(src, tgt) {
     const f = tgt.effects.find(function (x) { return x.kind === 'armorbreak'; });
@@ -32,12 +31,7 @@
       src.effects.forEach(function (f) { if (f.kind === 'power') pm *= f.mult; });
       return (hasEff(src, 'enrage') ? 1.5 : 1) * pm * (1 + (st.enrage ? st.enrageStacks * st.enrage.step : 0));
     }
-    const a = st.aura;
-    let m = 1 + (a.allDmg || 0);
-    if (a.lowHp) m += lowHpBonus(src.hp / src.maxHp) * a.lowHp;
-    if (src.type === 'phys') m += a.physDmg || 0;
-    if (src.type === 'magic') m += a.magicDmg || 0;
-    return m;
+    return 1;
   }
 
   // v30: faster damage-based rage; bear gains extra rage only when taking damage.
@@ -128,7 +122,6 @@
     if (tgt.shadowform && type !== 'magic') amt *= 0.85; /* Облик Тьмы: −15% физического урона (Classic; шаг 4) */
     if (tgt.spellWard && type === 'magic') amt *= 1 - tgt.spellWard; /* шаг 4: талант «Защита от заклинаний» */
     if (!opt.pure) amt *= 1 - (type === 'magic' ? tgt.res : (tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
-    if (tgt.side === 'hero') amt *= 1 - (st.aura.dmgTaken || 0);
     if (src.side === 'hero' && tgt.side === 'enemy') amt *= heroDmgMod(st.encLevel - src.level);
     if (src.side === 'enemy' && tgt.side === 'hero') amt *= foeDmgMod(st.encLevel - tgt.level);
     tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
@@ -153,7 +146,7 @@
     if (tgt.side === 'hero' && tgt.hp > 0 && amt >= tgt.hp && tgt.skills && tgt.skills.indexOf('laststand') !== -1 && !tgt.lastStandUsed) { /* «Ни шагу назад»: срабатывает само, раз за бой */
       tgt.lastStandUsed = true; lastStand = true; tgt.cd.laststand = 99;
       addEffect(tgt, { kind: 'undying', turns: 1, src: tgt.id, name: 'Ни шагу назад', icon: '🗿' });
-      log(st, tgt.name + ': «Ни шагу назад!» — смертельный удар не валит воина, до своего хода он бессмертен', 'skill');
+      log(st, tgt.name + ': «Ни шагу назад!» — бессмертен до своего хода', 'skill');
     }
     if (amt >= tgt.hp && tgt.effects.some(function (f) { return f.kind === 'undying'; })) amt = Math.max(0, tgt.hp - 1);
     const dealt = Math.min(tgt.hp, amt);

@@ -21,7 +21,7 @@ function fn(name) {
   }
   throw new Error('Unclosed function: ' + name);
 }
-const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','runtimeLeaderAura','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','cleanInventory','canEquipQuestGear','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','armsLoadout','partyArg','petFree'];
+const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','cleanInventory','canEquipQuestGear','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','armsLoadout','partyArg','petFree'];
 const code = names.map(fn).join('\n');
 const S = {main:'warrior',specs:{me:'fury'},level:9,party:['me','g_low'],allSpecs:false,chars:[],cur:'hero'};
 const values = new Map();
@@ -49,8 +49,8 @@ for (const spec of ['prot','arms','fury']) for (let level=5;level<=9;level++) {
   const state=B.createBattle({encounter:'daily_wf_coast',level:30,main:'warrior',party:plain(call('partyArg()')),seed:13});
   assert.deepEqual(plain(state.heroes[0].skills),plain(B.armsIntegrated.kit(level,{},true))); // CLASS-01: Classic trainer list
   assert.deepEqual(plain(state.heroes[0].pids),[]);assert.deepEqual(plain(state.heroes[0].tal),{});
-  assert.equal(state.heroes[0].parryBase,level>=6?0.05:0);assert.equal(state.aura.name,undefined); // CLASS-01: Classic Parry from 6, no talents
-  assert.equal(call('runtimeLeaderAura([]).name'),undefined);
+  assert.equal(state.heroes[0].parryBase,level>=6?0.05:0);assert.equal(state.aura,undefined); // CLASS-01: Classic Parry from 6, no talents
+  assert.equal(call('typeof runtimeLeaderAura'),'undefined'); // step 4a: leader auras removed
   assert.equal(call('save()'),true);
   const saved=JSON.parse(values.get('isolated-test')).chars[0];install(saved);
   assert.equal(S.specs.me,spec);assert.equal(S.hero.hxp.me,B.xpAt(level));assert.equal(S.hero.money,12345);

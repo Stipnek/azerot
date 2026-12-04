@@ -256,7 +256,7 @@
     if (st.actions >= c.after && (st.actions - c.after) % c.every === 0) {
       st.enrageStacks++;
       const pct = Math.round(st.enrageStacks * c.step * 100);
-      log(st, st.enrageStacks === 1 ? 'Бой затянулся: враги приходят в ярость, их урон растёт каждые ' + c.every + ' ходов (сейчас +' + pct + '%)' : 'Ярость врагов растёт: урон +' + pct + '%', 'yell');
+      log(st, st.enrageStacks === 1 ? 'Враги в ярости: урон +' + pct + '%' : 'Ярость врагов растёт: урон +' + pct + '%', 'yell');
       emit(st, { t: 'enrage', stacks: st.enrageStacks, pct: pct });
     }
   }

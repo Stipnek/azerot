@@ -6,13 +6,13 @@
     if (p.proto || p.integratedArms) throw new Error('Neutral training cannot use a specialization prototype');
     return true;
   }
-  function applyNeutralTraining(h, p, aura) {
+  function applyNeutralTraining(h, p) {
     if (!isNeutralTraining(p)) return;
     const key = NEUTRAL_BASE_SPEC[p.cls], base = CLASSES[p.cls].specs[key];
     const hs = heroStats(p.cls,key,h.level,p.statBonuses), rb = p.rb || 0;
     Object.assign(h, {neutralTraining:true,spec:null,ai:'neutral_training',specName:'Учебный набор',role:'training',
-      maxHp:Math.round(hs.hp*(1+(aura.hp||0))*(1+rb)),atk:hs.rawAtk*(1+rb),armor:hs.armor,res:base.res,
-      spd:base.spd*(1+(aura.spd||0)),crit:base.crit+(aura.crit||0),threatMult:1,type:base.type,healPow:0,
+      maxHp:Math.round(hs.hp*(1+rb)),atk:hs.rawAtk*(1+rb),armor:hs.armor,res:base.res,
+      spd:base.spd,crit:base.crit,threatMult:1,type:base.type,healPow:0,
       fury:false,shadowform:false,pids:[],skills:api.neutralTraining.active(p.cls,h.level),primary:hs.primary,
       primaryMultiplier:1+rb,resource:hs.resource,maxEnergy:hs.resource==='energy'?ENERGY_CFG.max:0,
       energy:hs.resource==='energy'?ENERGY_CFG.start:0,maxRage:hs.resource==='rage'?RAGE_CFG.max:0,
@@ -35,15 +35,15 @@
   function wardEffect(cls) {
     const w = TRAINING_WARDS[cls]; if (!w) return null;
     return { id: WARD_IDS[cls], kind: w.shield ? 'shield' : 'ward', name: w.name, icon: w.icon, level: w.level,
-      desc: w.armor ? '+' + Math.round(w.armor * 100) + '% брони на весь бой' : 'в начале боя щит на ' + Math.round(w.shield * 100) + '% максимума ХП' };
+      desc: w.armor ? '+' + Math.round(w.armor * 100) + '% брони на весь бой' : 'В начале боя щит на ' + Math.round(w.shield * 100) + '% максимума ХП' };
   }
   function toolEffects(cls, spec) {
     const t = CLASS_TOOLS[cls + ':' + spec], out = []; if (!t) return out;
     const pc = function (x) { return Math.round(x * 100) + '%'; };
-    if (t.rf) out.push({ id: 'rf', kind: 'rf', name: 'Праведное неистовство', icon: '🔥', level: t.level, desc: 'угроза от урона ×1,6: враги охотнее бьют паладина' });
-    if (t.reflect) out.push({ id: 'retaura', kind: 'reflect', name: 'Аура воздаяния', icon: '✨', level: t.level, desc: 'враг, ударивший паладина, получает ' + pc(t.reflect) + ' его атаки уроном Света' });
-    if (t.seal) out.push({ id: 'sealright', kind: 'seal', name: 'Печать праведности', icon: '⚖️', level: t.level, desc: 'удары с шансом 30% добавляют 70% атаки уроном Света' });
-    if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'в начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
+    if (t.rf) out.push({ id: 'rf', kind: 'rf', name: 'Праведное неистовство', icon: '🔥', level: t.level, desc: 'Угроза от урона ×1,6: враги охотнее бьют паладина.' });
+    if (t.reflect) out.push({ id: 'retaura', kind: 'reflect', name: 'Аура воздаяния', icon: '✨', level: t.level, desc: 'Враг, ударивший паладина, получает ' + pc(t.reflect) + ' его атаки уроном Света.' });
+    if (t.seal) out.push({ id: 'sealright', kind: 'seal', name: 'Печать праведности', icon: '⚖️', level: t.level, desc: 'Удары с шансом 30% добавляют 70% атаки уроном Света.' });
+    if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'В начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
     return out;
   }
   function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }

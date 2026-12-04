@@ -4,50 +4,30 @@
     if (d && d.classList && d.classList.contains('sk')) openSk[d.dataset.sk] = d.open;
   }, true);
 
-  /* Аналитика отряда: что даёт состав. Считается так же, как в бою: ауры по классам без повторов,
-     ХП растёт от ауры ХП, урон от аур общего, физического и магического урона, получаемый урон снижается аурой защиты. */
+  /* Аналитика отряда: что даёт состав (ХП, урон за удар и лечение героев с учётом уровня). */
   function openAnalytics() {
     if (!S.hero || !S.party.length) return;
-    const keys = S.party.slice(), agg = runtimeLeaderAura(keys.map(function (k) { return { cls: clsOf(k), spec: specKey(k), main: k === 'me', pet: petFor(k) }; }));
+    const keys = S.party.slice();
     const rows = keys.map(function (k) {
       const ck = clsOf(k), sp = B.specOf(ck, specKey(k)), hs = B.heroStats(ck, specKey(k), hLevel(k));
-      const m = 1 + (agg.allDmg || 0) + (sp.type === 'phys' ? (agg.physDmg || 0) : sp.type === 'magic' ? (agg.magicDmg || 0) : 0);
-      const hpE = Math.round(hs.hp * (1 + (agg.hp || 0)));
-      return { k: k, name: heroName(k), ck: ck, sp: sp, role: sp.role, hpB: hs.hp, hpE: hpE, eff: Math.round(hpE / (1 - (agg.dmgTaken || 0))), atkB: hs.atk, atkE: Math.round(hs.atk * m), heal: Math.round((hs.heal || 0) * (1 + (agg.heal || 0))) };
+      return { k: k, name: heroName(k), ck: ck, sp: sp, role: sp.role, hp: hs.hp, atk: hs.atk, heal: Math.round(hs.heal || 0) };
     });
     const sum = function (f) { return rows.reduce(function (a, r) { return a + f(r); }, 0); };
-    const hpB = sum(function (r) { return r.hpB; }), hpE = sum(function (r) { return r.eff; });
-    const dB = sum(function (r) { return r.role === 'heal' ? 0 : r.atkB; }), dE = sum(function (r) { return r.role === 'heal' ? 0 : r.atkE; });
-    const heal = sum(function (r) { return r.heal; });
-    const pct = function (a, b) { return b ? Math.round((a / b - 1) * 100) : 0; };
-    const up = function (a, b) { const p = pct(a, b); return p > 0 ? '<span class="up">+' + p + '%</span> <small>от ауры</small>' : '<span>ауры нет</span>'; };
-    const mk = S.main + ':' + (B.CLASSES[S.main].specs[S.specs.me] ? S.specs.me : B.CLASSES[S.main].def), MA = B.AURAS[mk];
-    const chips = [];
-    if (agg.hp) chips.push('+' + Math.round(agg.hp * 100) + '% ХП');
-    if (agg.allDmg) chips.push('+' + Math.round(agg.allDmg * 100) + '% урон всем');
-    if (agg.physDmg) chips.push('+' + Math.round(agg.physDmg * 100) + '% физ. урон');
-    if (agg.magicDmg) chips.push('+' + Math.round(agg.magicDmg * 100) + '% магический урон');
-    if (agg.dmgTaken) chips.push('−' + Math.round(agg.dmgTaken * 100) + '% получаемый урон');
-    if (agg.crit) chips.push('+' + Math.round(agg.crit * 100) + '% шанс крита');
-    if (agg.heal) chips.push('+' + Math.round(agg.heal * 100) + '% сила лечения');
-    if (agg.spd) chips.push('+' + Math.round(agg.spd * 100) + '% скорость');
-    if (agg.lowHp) chips.push('урон растёт при потере ХП');
-    const auraRows = agg.name ? '<div class="arow"><div class="an-t">' + (auraIcon(agg.name) || '✦') + ' ' + esc(agg.name) + ' <small>' + esc(B.CLASSES[S.main].name) + ', спек вашего героя</small></div>' + chips.map(function (c) { return '<span class="acp g">' + esc(c) + '</span>'; }).join('') +
-      (MA ? '<br><small>' + MA.r.map(function (r) { return (agg.res.indexOf(r.n) !== -1 ? '✓ <b>' : '— <b>') + esc(r.n) + '</b> (' + esc(r.w) + ': ' + esc(r.x) + ')'; }).join(' · ') + '</small>' : '') + '</div>' : '';
-    const maxHp = Math.max.apply(null, rows.map(function (r) { return r.eff; })), maxAtk = Math.max.apply(null, rows.map(function (r) { return Math.max(r.atkE, r.heal); }));
+    const hpT = sum(function (r) { return r.hp; }), dT = sum(function (r) { return r.role === 'heal' ? 0 : r.atk; }), heal = sum(function (r) { return r.heal; });
+    const maxHp = Math.max.apply(null, rows.map(function (r) { return r.hp; })), maxAtk = Math.max.apply(null, rows.map(function (r) { return Math.max(r.atk, r.heal); }));
     const heroRows = rows.map(function (r) {
-      const gainHp = r.eff - r.hpB, main = r.role === 'heal' ? r.heal : r.atkE, mainB = r.role === 'heal' ? r.heal : r.atkB;
+      const main = r.role === 'heal' ? r.heal : r.atk;
       return '<div class="hrow"><div class="hn"><span><b>' + esc(r.name) + '</b> ' + esc(B.CLASSES[r.ck].name) + ', ' + RN[r.role] + '</span><span>' + (S.party.indexOf(r.k) === 0 ? 'вы' : '') + '</span></div>' +
-        '<div class="bar" title="ХП"><i class="b" style="width: ' + Math.round(r.hpB / maxHp * 100) + '%"></i><i class="g" style="width: ' + Math.max(0, Math.round(gainHp / maxHp * 100)) + '%"></i></div><div class="bl"><span>Живучесть ' + r.eff + (gainHp > 0 ? ' (+' + gainHp + ')' : '') + '</span><span>ХП ' + r.hpB + '</span></div>' +
-        '<div class="bar" title="' + (r.role === 'heal' ? 'Лечение' : 'Урон') + '"><i class="b" style="width: ' + Math.round(mainB / maxAtk * 100) + '%"></i><i class="g" style="width: ' + Math.max(0, Math.round((main - mainB) / maxAtk * 100)) + '%"></i></div><div class="bl"><span>' + (r.role === 'heal' ? 'Лечение ' + r.heal : 'Урон ' + r.atkE + (r.atkE > r.atkB ? ' (+' + (r.atkE - r.atkB) + ')' : '')) + '</span><span>' + (r.role === 'heal' ? '' : 'база ' + r.atkB) + '</span></div></div>';
+        '<div class="bar" title="ХП"><i class="b" style="width: ' + Math.round(r.hp / maxHp * 100) + '%"></i></div><div class="bl"><span>ХП ' + r.hp + '</span></div>' +
+        '<div class="bar" title="' + (r.role === 'heal' ? 'Лечение' : 'Урон') + '"><i class="b" style="width: ' + Math.round(main / maxAtk * 100) + '%"></i></div><div class="bl"><span>' + (r.role === 'heal' ? 'Лечение ' + r.heal : 'Урон ' + r.atk) + '</span></div></div>';
     }).join('');
     const roles = { tank: 0, heal: 0, dd: 0 }; rows.forEach(function (r) { roles[r.role]++; });
     const warns = [];
     if (!roles.tank) warns.push('Нет танка: враги бьют тех, кто наносит больше всего урона.');
     if (!roles.heal) warns.push('Нет лекаря: урон никто не восполнит.');
-    $('pop-c').innerHTML = '<div class="an"><p class="sect">Аналитика отряда</p><p class="hint">Что даёт состав: ' + rows.length + ' героев. Числа как в бою, с учётом уровня, ауры лидера и резонансов. Процент: на сколько больше, чем у этого же отряда без ауры лидера.</p>' +
-      '<div class="mets"><div class="met"><small>Живучесть</small><b>' + hpE + '</b>' + up(hpE, hpB) + '</div><div class="met"><small>Урон за удар</small><b>' + dE + '</b>' + up(dE, dB) + '</div><div class="met"><small>Лечение</small><b>' + heal + '</b><span>' + 'танки ' + roles.tank + ', лекари ' + roles.heal + ', бойцы ' + roles.dd + '</span></div></div>' +
-      '<h4>Аура лидера</h4>' + auraRows + '<h4>Герои</h4>' + heroRows + warns.map(function (w) { return '<p class="warn">' + esc(w) + '</p>'; }).join('') + '</div>';
+    $('pop-c').innerHTML = '<div class="an"><p class="sect">Аналитика отряда</p><p class="hint">Что даёт состав: ' + rows.length + ' героев. Числа как в бою, с учётом уровня.</p>' +
+      '<div class="mets"><div class="met"><small>Живучесть</small><b>' + hpT + '</b></div><div class="met"><small>Урон за удар</small><b>' + dT + '</b></div><div class="met"><small>Лечение</small><b>' + heal + '</b><span>' + 'танки ' + roles.tank + ', лекари ' + roles.heal + ', бойцы ' + roles.dd + '</span></div></div>' +
+      '<h4>Герои</h4>' + heroRows + warns.map(function (w) { return '<p class="warn">' + esc(w) + '</p>'; }).join('') + '</div>';
     $('pop').hidden = false;
   }
   /* Удержание 0,8 секунды вверху экрана «Отряд» (палец или мышь) открывает аналитику; вокруг точки касания рисуется кольцо по часовой стрелке. */

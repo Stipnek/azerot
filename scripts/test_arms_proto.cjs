@@ -43,13 +43,13 @@ ok('companion line legal at every level 15..30 and milestones exact', () => {
   deq(P.line(25), { imprend: 3, deflection: 5, impthunder: 3, deepwounds: 3, ihs: 1, impale: 1 });
   deq(P.line(30), { imprend: 3, deflection: 5, impthunder: 3, deepwounds: 3, ihs: 1, impale: 2, twohand: 3, sweeping: 1 });
 });
-ok('14 -> 15: training kit, no talents and no spec aura before 15; own level of companion', () => {
+ok('14 -> 15: training kit, no talents before 15; own level of companion; no leader aura (step 4a)', () => {
   const mk = (lm, lc) => B.createBattle({ encounter: 'daily_wf_coast', level: 15, main: 'warrior', seed: 1, party: [{ cls: 'warrior', spec: 'arms', level: lm, main: true, proto: 'arms', talents: {} }, { cls: 'warrior', spec: 'arms', level: lc, proto: 'arms' }] });
   const a = mk(14, 30), b = mk(15, 14);
-  assert.equal(a.aura.name, undefined); assert.equal(a.aura.physDmg, undefined);
+  assert.equal(a.aura, undefined);
   deq(a.heroes[0].skills, ['heroicstrike', 'thunder', 'rend']); deq(a.heroes[0].tal, {});
   deq(a.heroes[1].tal, P.line(30));
-  assert.equal(b.aura.name, 'Зов полководца');
+  assert.equal(b.aura, undefined);
   deq(b.heroes[1].tal, {}); deq(b.heroes[1].skills, ['heroicstrike', 'thunder', 'rend']);
   deq(b.heroes[0].pids, []);
 });

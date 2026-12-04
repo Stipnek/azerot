@@ -4,7 +4,6 @@
     window.AzerothAudio.world(heroZone());
     if (tab !== 'map') document.body.classList.remove('qlock');
     if (tab !== 'party') S.pick = null;
-    if (tab === 'party' && S.tab !== 'party') S.lastAuras = null;
     S.tab = tab;
     $('create').hidden = true; $('battle').hidden = true; $('select').hidden = true;
     $('prep').hidden = tab !== 'party'; $('world').hidden = tab === 'party';

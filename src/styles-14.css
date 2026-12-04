@@ -79,7 +79,7 @@
 #select #sel-stage{height:clamp(290px,44dvh,500px);min-height:230px;max-height:none;flex:none;width:100%}
 #select #sel-name{font-family:Georgia,serif;font-weight:400;font-size:28px;line-height:1.2;color:#f3e8d3;margin:19px 20px 7px;min-height:0}
 #select #sel-info{font-size:12px;text-align:left;color:#afb4c0;margin:0 20px;line-height:1.5}
-#select #sel-aura{font-size:11px;line-height:1.7;text-align:left;color:#a6aab4;margin:12px 20px 0;max-height:none;overflow:visible;flex:none!important}
+
 #select #sel-enter{margin:18px 20px 20px;align-self:stretch;background:linear-gradient(135deg,#e0c58b,#b99557);border:1px solid #ead5a6;border-radius:8px;color:#1e1c19;padding:13px 18px;min-height:46px;font-size:14px;box-shadow:0 4px 22px #b99b4520}
 #select .sel>.cr-col:not(.sel-fig){display:flex;flex-direction:column;gap:12px;padding:22px}
 #select .sect{color:#c7b48c;letter-spacing:.08em;font-size:12px;margin:0 0 4px}
@@ -102,5 +102,5 @@
 #sel-all-list .ch{background:#ffffff04;border:1px solid #ffffff16;border-radius:10px;padding:12px;color:#e6dfd0}
 #sel-all-list .ch[aria-pressed=true]{border-color:#c8ac72}
 #select .cr46-art-backdrop>.az-badge,#create .cr46-art-backdrop>.az-badge{--az-size:90px}
-@media(max-width:760px){#select .wrap{padding:12px 12px max(12px,env(safe-area-inset-bottom));gap:9px}#select .cr-h{font-size:20px;margin:0;padding-right:40px}#select .brand{display:none}#select .sel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:13px;align-content:start}#select .sel-fig{position:relative;top:auto}#select #sel-stage{height:250px;min-height:220px}#select .sel>.cr-col:not(.sel-fig){padding:17px}#select #sel-name{font-size:25px;margin-top:15px}#select #sel-aura{margin-top:9px}#select #sel-enter{margin-top:14px;margin-bottom:17px}#select .ch{min-height:77px;padding:12px}}
+@media(max-width:760px){#select .wrap{padding:12px 12px max(12px,env(safe-area-inset-bottom));gap:9px}#select .cr-h{font-size:20px;margin:0;padding-right:40px}#select .brand{display:none}#select .sel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:13px;align-content:start}#select .sel-fig{position:relative;top:auto}#select #sel-stage{height:250px;min-height:220px}#select .sel>.cr-col:not(.sel-fig){padding:17px}#select #sel-name{font-size:25px;margin-top:15px}#select #sel-enter{margin-top:14px;margin-bottom:17px}#select .ch{min-height:77px;padding:12px}}
 @media(orientation:landscape) and (max-height:540px){#select .wrap{padding:8px 12px;gap:8px}#select .brand,#select .cr-h,#select .disc{display:none}#select .sel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;gap:12px}#select .sel-fig{position:sticky;top:0}#select #sel-stage{height:220px;min-height:190px}#select .sel>.cr-col:not(.sel-fig){padding:15px}#select .ch{min-height:70px;padding:11px}}

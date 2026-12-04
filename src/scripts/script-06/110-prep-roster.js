@@ -1,4 +1,4 @@
-  /* Характеристики героя по ключу: уровень, рабочий спек и сила таверны (как в бою, без ауры). */
+  /* Характеристики героя по ключу: уровень, рабочий спек и сила таверны (как в бою). */
   function previewStats(k) {
     const keys = S.hero ? S.party.slice() : battleParty().slice();
     if (keys.indexOf(k) === -1) keys.push(k);
@@ -66,10 +66,6 @@
       else sh += '<div class="slot lock" aria-hidden="true"><span class="si">🔒</span><span class="sl">лимит</span></div>';
     }
     $('slots').innerHTML = sh;
-    /* аура лидера и резонансы */
-    const au = runtimeLeaderAura(S.party.map(function (k) { return { cls: clsOf(k), spec: specKey(k), main: k === 'me', pet: petFor(k) }; }));
-    const MA = B.AURAS[S.main + ':' + specKey('me')];
-    $('aura').innerHTML = (au.name ? '<b>' + (auraIcon(au.name) || '✦') + ' Аура «' + esc(au.name) + '»</b>: ' + esc(au.text) : 'Аура появится у вашего героя') + (MA ? '<div class="rcs">' + MA.r.map(function (r) { const on = au.res.indexOf(r.n) !== -1; return '<span class="rc' + (on ? ' on' : '') + '" title="' + esc(r.w + ': ' + r.x) + '">' + (on ? '✓ ' : '') + esc(r.n) + ' · ' + esc(r.w) + '</span>'; }).join('') + '</div>' : '');
     $('pt-card').innerHTML = heroCard(S.ptSel);
     /* фильтры */
     const F = S.ptF || (S.ptF = { role: 'all', cls: 'all', sort: 'rar' });

@@ -45,13 +45,9 @@
     });
     box.querySelectorAll('li.au, li[data-integrated-passive], li[data-permanent-effect], li[data-talent-passive]').forEach(function (li) {
       const b = li.querySelector('b'); if (!b) return;
-      const name = b.textContent.replace(/^Аура вашего героя: «(.*)»$/, 'Аура: $1'), aura = /^Аура/.test(name), off = /opacity/.test(li.getAttribute('style') || '');
-      list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: aura ? 'аура лидера' : (off ? (li.textContent.match(/с \d+ ур\./) || [''])[0] : 'пассивно'),
-        text: bookRowText(li), when: aura ? 'Весь бой, пока ваш герой в отряде: действует на весь отряд.' : 'Действует сама, весь бой.' });
-    });
-    box.querySelectorAll('details > p').forEach(function (p) {
-      const m = p.textContent.match(/^Аура: (.+?) · (.+)$/); if (!m) return;
-      list.push({ id: 'aura', tab: 'passive', name: 'Аура: ' + m[1], icon: auraIcon(m[1], 40) || '✦', available: true, meta: 'аура лидера', text: m[2], when: 'Весь бой, пока ваш герой в отряде: действует на весь отряд.' });
+      const name = b.textContent, off = /opacity/.test(li.getAttribute('style') || '');
+      list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: off ? (li.textContent.match(/с \d+ ур\./) || [''])[0] : 'пассивно',
+        text: bookRowText(li), when: 'Действует сама, весь бой.' });
     });
     const race = isMain ? S.hero && S.hero.race : (tavRec(k) || {}).race, rd = race && B.RACES[race];
     if (rd) {

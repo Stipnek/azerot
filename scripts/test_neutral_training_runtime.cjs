@@ -14,7 +14,7 @@ for(const [cls,c]of Object.entries(B.CLASSES)){
    const st=make(cls,spec,level),h=st.heroes[0],v=view(h);
    assert.equal(h.neutralTraining,true);assert.equal(h.spec,null);assert.equal(h.role,'training');assert.equal(h.ai,'neutral_training');
    assert.deepEqual(plain(h.skills),expected[cls].filter((id,i)=>level>=LEVELS[cls][i]));assert.deepEqual(plain(h.pids),[]);assert.deepEqual(plain(h.effects).filter(f=>!(B.neutralTraining.wards[cls]&&f.name===B.neutralTraining.wards[cls].name)&&f.kind!=='bshout'&&f.kind!=='stance'),[]); /* PLAY-19: only the Classic training ward */
-   assert.equal(h.autoMul,SHAPE[cls].auto);assert.equal(h.trainSkill,SHAPE[cls].skill);for(const key of [...(cls==='warrior'&&level>=6?[]:['parryBase']),'dodgeBase','impwps','shatter','critMul','arcConc','mdAll','mdMagic','mdTaken'])assert.ok(!h[key],cls+' inherited '+key);assert.equal(B.autoOf(cls,h.spec).hits||1,1);assert.equal(h.fury,false);assert.equal(h.shadowform,false);if(cls==='priest')assert.ok(h.healPow>0,'step 4: a training priest heals itself');else assert.equal(h.healPow,0);assert.equal(h.threatMult,1);assert.deepEqual(plain(st.aura),{res:[]});
+   assert.equal(h.autoMul,SHAPE[cls].auto);assert.equal(h.trainSkill,SHAPE[cls].skill);for(const key of [...(cls==='warrior'&&level>=6?[]:['parryBase']),'dodgeBase','impwps','shatter','critMul','arcConc','mdAll','mdMagic','mdTaken'])assert.ok(!h[key],cls+' inherited '+key);assert.equal(B.autoOf(cls,h.spec).hits||1,1);assert.equal(h.fury,false);assert.equal(h.shadowform,false);if(cls==='priest')assert.ok(h.healPow>0,'step 4: a training priest heals itself');else assert.equal(h.healPow,0);assert.equal(h.threatMult,1);assert.equal(st.aura,undefined,'step 4a: no leader aura');
    if(first)assert.deepEqual(v,first);else first=v;
    assert.equal(h.resource,cls==='warrior'?'rage':cls==='rogue'?'energy':'mana');assert.equal(h.maxCp,cls==='rogue'?5:0);
    const ev=turn(st);if(level===1)assert.ok(ev.some(e=>e.t==='skill'&&e.src===h.id&&expected[cls].includes(e.skill)),cls+': a Classic level-1 ability from level 1');profiles++;
@@ -38,10 +38,7 @@ for(const [cls,c]of Object.entries(B.CLASSES)){
   const off=make(cls,spec,9,{neutralTraining:false}),absent=make(cls,spec,9,{neutralTraining:undefined});assert.deepEqual(plain(off),plain(absent));
  }
 }
-for(const [cls,c]of Object.entries(B.CLASSES))for(const spec of Object.keys(c.specs)){
- const lead={cls,spec,level:15,main:true},comp={cls:'rogue',spec:'subt',level:9,neutralTraining:true};
- assert.deepEqual(plain(B.leaderAura([lead,comp])),plain(B.leaderAura([lead])));
-}
+assert.equal(B.leaderAura,undefined);assert.equal(B.AURAS,undefined); /* step 4a (owner 2026-12-04): leader auras removed */
 for(const cls of ['paladin','druid']){const st=make(cls,B.CLASSES[cls].def,9);for(let i=0;i<8;i++){st.heroes[0].mana=st.heroes[0].maxMana;turn(st);}assert.ok(!st.enemies.some(e=>e.effects.some(f=>f.kind==='stun')));}
 for(const spec of ['aff','demo','destro']){const st=make('warlock',spec,9,{pet:'imp'}),h=st.heroes[0],pet=st.pets[0];assert.ok(pet);assert.ok(!h.mdMagic&&!h.mdAll&&!h.mdTaken);assert.ok(!pet.frenzy);const ref=make('warlock','aff',9,{pet:'imp'}).pets[0];for(const k of ['atk','maxHp','crit','spd'])assert.equal(pet[k],ref[k]);}
 for(const level of [undefined,0,-1,1.5,'2',NaN])assert.throws(()=>make('mage','fire',level),/explicit own level/);

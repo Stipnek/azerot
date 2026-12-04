@@ -1,5 +1,5 @@
 """Slice 1 step 3 sector 8 (В43–В44): hero stats as the Classic character sheet, combined build, Chromium, isolated synthetic save,
-phone and desktop. A level-12 warrior with worn Night Watch legs and a paladin companion (leader aura) in the party: sections
+phone and desktop. A level-12 warrior with worn Night Watch legs and a paladin companion in the party: sections
 Основные / Атака / Защита / Ресурс; the base is the hero alone without items and party effects; values above it are green with
 (+N), below red; the «От экипировки» line is gone; with nothing worn and no party every value is plain."""
 import functools, http.server, threading

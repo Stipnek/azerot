@@ -133,38 +133,8 @@ const SPR = {};
       if (u.side === 'hero' && !u.pet && !u.dummy && u.hp > 0 && u.hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
     });
     updateBoss();
-    updateRes();
     drawAggro();
   }
-  /* Аура лидера и сработавшие резонансы: видно прямо в бою */
-  let resKey = '';
-  function updateRes() {
-    const el = $('resrow'); if (!el) return;
-    const a = st && st.aura; const nm = a && a.name ? a.name : '', rs = a && a.res ? a.res : [];
-    const key = nm + '|' + rs.join(',');
-    if (key === resKey) return; resKey = key;
-    el.innerHTML = nm ? '<button type="button" class="rc" data-aura-info="1" aria-haspopup="dialog" aria-label="' + esc('Аура: ' + nm + '. Показать бонусы') + '">' + (auraIcon(nm) || '✦') + ' Аура: ' + esc(nm) + '</button>' + rs.map(function (r) { return '<span class="rc on">✓ ' + esc(r) + '</span>'; }).join('') : '';
-  }
-
-  let auraDialogBattle = null, auraDialogPause = null;
-  $('resrow').addEventListener('click', function (ev) {
-    if (!ev.target.closest('[data-aura-info]') || !st || !st.aura || !st.aura.name) return;
-    const dialog = $('aura-info'), a = st.aura;
-    $('aura-info-title').textContent = 'Аура: ' + a.name;
-    const hero = st.heroes.find(function (h) { return h.isMain; }) || st.heroes[0];
-    const def = hero && B.AURAS[hero.cls + ':' + hero.spec];
-    const active = def ? def.r.filter(function (r) { return a.res.indexOf(r.n) !== -1; }) : [];
-    $('aura-info-body').innerHTML = '<p>Аура вашего героя даёт бонус отряду.</p><p>' + esc(a.text || '') + '</p>' +
-      (active.length ? '<p>Активные резонансы:</p><ul>' + active.map(function (r) { return '<li>' + esc(r.n) + ': ' + esc(r.x) + '</li>'; }).join('') + '</ul>' : '<p>Дополнительные резонансы сейчас не активны.</p>');
-    auraDialogBattle = st; auraDialogPause = paused;
-    if (!st.over) { paused = true; clearTimeout(timer); $('pause').textContent = 'Продолжить'; }
-    dialog.onclose = function () {
-      if (st === auraDialogBattle && st && !st.over) { paused = auraDialogPause; $('pause').textContent = paused ? 'Продолжить' : 'Пауза'; if (!paused) schedule(200); }
-      auraDialogBattle = null; auraDialogPause = null;
-    };
-    dialog.showModal();
-  });
-
   function updateBoss() {
     const boss = st.enemies.find(function (e) { return e.boss && e.hp > 0; }) || st.enemies.find(function (e) { return e.boss; });
     const el = $('bossbar');

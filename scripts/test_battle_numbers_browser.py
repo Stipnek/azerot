@@ -20,7 +20,7 @@ coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r
 hero = {'id': 'num-1', 'name': 'Числа', 'race': 'dwarf', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3'],
         'specs': {'me': 'prot', 'warrior': 'prot', 'g1': 'holy', 'g2': 'fire', 'g3': 'affliction'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
         'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
-WATCH = """()=>{window.__fx={n:[],s:[],pad:new Set(),bar:new Set(),pet:0};setInterval(()=>{const b=document.getElementById('skillbar');if(!b||!b.offsetHeight)return;
+WATCH = """()=>{window.__fx={n:[],s:[],pad:new Set(),bar:new Set(),pet:0,l2:[]};new MutationObserver(()=>{const l=document.querySelector('#now .l2');if(l)window.__fx.l2.push(l.textContent)}).observe(document.getElementById('now'),{childList:true,subtree:true});setInterval(()=>{const b=document.getElementById('skillbar');if(!b||!b.offsetHeight)return;
   window.__fx.pad.add(b.parentElement.style.getPropertyValue('--pad'));window.__fx.bar.add(b.offsetHeight);if(/Бес/.test((b.querySelector('.wico')||{}).title||''))window.__fx.pet++;},25);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(e=>{if(!e.classList)return;
   if(e.classList.contains('ffct')&&!e.classList.contains('az-proc'))window.__fx.n.push({c:e.className,t:e.textContent,col:getComputedStyle(e).color});
   if(e.classList.contains('az-sfx'))window.__fx.s.push({c:e.className,sc:e.style.getPropertyValue('--sc')});}))).observe(document.getElementById('fx'),{childList:true});}"""
@@ -48,6 +48,11 @@ try:
                 want = 'rgb(255, 107, 90)' if 'hurt' in c else 'rgb(109, 255, 122)' if 'heal' in c else 'rgb(255, 210, 0)' if 'crit' in c else 'rgb(255, 255, 255)'
                 assert n['col'] == want, ('number colour', n, want)
                 assert n['t'] != 'щит 0', ('parry floats «щит 0»', n)
+            # owner 2026-12-04: the turn banner never repeats the long skill description (it lives in the book); Charge used to show it
+            l2 = pg.evaluate('()=>__fx.l2'); texts = pg.evaluate('()=>Object.values(Battle.SKILLS).map(s=>s.text).filter(t=>t&&t.length>30)')
+            assert l2, 'banner lines seen'
+            assert not [t for t in l2 if any(x in t for x in texts)], ('skill description in the banner', [t for t in l2 if any(x in t for x in texts)][:2])
+            assert max(len(t) for t in l2) <= 60, ('banner line too long', max(l2, key=len))
             for s in fx['s']:
                 school = s['c'].split()[1][len('az-sfx-'):]
                 assert COLOR.get(school) == s['sc'], ('school colour', s)
