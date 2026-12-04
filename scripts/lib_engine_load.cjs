@@ -12,10 +12,11 @@ function inlineCore(text, root = path.resolve(__dirname, '..')) {
     if (result.status !== 0) throw new Error((result.stderr || '').trim() || 'Production core inliner failed');
     return result.stdout;
   }
-  const marker = '__AZEROT_CORE_ABILITY_PROGRESSION__';
-  if (text.includes(marker)) {
+  // Same modules as MODULES in scripts/core_sources.py (pure-JS path, no world maps or generated data).
+  for (const [marker, file] of [['__AZEROT_CORE_ABILITY_PROGRESSION__', 'ability-progression.js'], ['__AZEROT_CORE_TALENTS__', 'talents.js']]) {
+    if (!text.includes(marker)) continue;
     if (text.split(marker).length !== 2) throw new Error('Duplicate core module marker');
-    const payload = fs.readFileSync(path.join(root, 'src/core/ability-progression.js'), 'utf8');
+    const payload = fs.readFileSync(path.join(root, 'src/core', file), 'utf8');
     if (!payload.trim() || payload.toLowerCase().includes('</script') || payload.includes('__AZEROT_CORE_')) throw new Error('Unsafe or recursive core module source');
     text = text.replace(marker, () => payload);
   }

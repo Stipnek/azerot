@@ -209,6 +209,12 @@ Workflows менять не нужно: фильтры путей `src/scripts/*
 
 `script-06.txt` заменён папкой `src/scripts/script-06/` (38 частей по таблице §4, имена как в таблице + `.js`). Нарезка сделана после переноса спека из «Героя» в «Умения» (PR #63), поэтому строки сдвинулись: участки `340-skill-book` и далее начинаются на 1–5 строк позже, чем в таблице (таблица — по `4092eca`). Границы найдены по тексту строк старого файла, все правки PR #63 лежат внутри участков `040`, `330`, `340`. Склейка частей байт в байт равна файлу до нарезки (SHA256 `791eeb20…`), отпечатки сборки те же. Тесты не менялись: они берут склеенный текст через загрузчики.
 
+## 8г. Шаг 4, модуль 1: `src/core/talents.js` (2026-12-04)
+
+Из `240-spec-talents` вынесены чистые правила талантов: `TALENT_CFG`, `talentPoints`, `talentTierLevel`, `talentValidate`, `makeTalentRules`. Модуль — фабрика `(function talentsCore(SKILLS, LEVEL_MAX, XPC) {...})`, встраивается по метке `__AZEROT_CORE_TALENTS__` (`core_sources.py` и `lib_engine_load.cjs`, одинаковые байты — `test_core_inlining`). В движке остались деревья Неистовства/Защиты с их `apply` и боевые крючки (`specTalentSetup`, `talentDmgMul`, `talentCritTaken` и др.): они вызывают `addEffect`/урон и уйдут вместе с модулем боя. Прототип Оружия (`210`) и `armsIntegrated` (`250`) пользуются тем же `talentValidate`/`talentTierLevel` из модуля.
+
+Доказательство: дамп `specTalents` и `armsIntegrated` (раскладки, проверки, слоты, ошибки, уровни 1–60) до и после — байт в байт; отпечаток боёв `test_arms_proto` не изменился; новый `scripts/test_core_talents.cjs` подключает модуль напрямую (правила Classic на синтетическом дереве + 120 сверок с движком). Отпечатки HTML меняются (код обёрнут в модуль), игра та же.
+
 ## 9. Что запускалось (2026-12-04, `096c463`)
 
 - `python3 scripts/check_source_edits.py` — «Checked 13 JavaScript and 4 JSON script sources and 3 generated data files; no edit manifests.»

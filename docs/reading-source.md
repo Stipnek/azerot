@@ -46,7 +46,7 @@ Inspect relevant edit files in that same order, including later edits that can c
 
 ## Following core modules
 
-After applying edits, the builder calls `inline_core`. The inspected inliner resolves the ability-progression marker from `src/core/ability-progression.js`, rejects duplicate markers when present, and rejects unsafe or unresolved core content. Follow the referenced module rather than treating a marker as the full implementation.
+After applying edits, the builder calls `inline_core`. The inspected inliner resolves the ability-progression marker from `src/core/ability-progression.js` (since 2026-12-04 also the talent-rules marker from `src/core/talents.js` and the world-maps marker), rejects duplicate markers when present, and rejects unsafe or unresolved core content. Follow the referenced module rather than treating a marker as the full implementation.
 
 ## Node-test loader difference to investigate
 

@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-04, after PR #62, main `4092eca`)
+## Current handoff (2026-12-04, after PRs #63–#65)
+
+Merged and live: **PR #63** (`4203ad0`, Publish green incl. deploy): the spec selector moved from «Герой» to the «Умения» book header (same cards and 2 s cast as «Отряд», no talents button there — the book has its «Таланты» tab; before 10 the line «Специализация — на 10 уровне»; «Отряд» unchanged; `script-16` finds the non-hero-mode spec box by `data-hero-spec`). **PR #64** (`ef91c4c`): `script-06` split into 38 parts `src/scripts/script-06/` (byte-identical build). **PR #65** (open at handoff, CI running): talent rules core `src/core/talents.js` (marker `__AZEROT_CORE_TALENTS__`, test `test_core_talents.cjs`; behaviour proven identical by a full rules dump and the battle fingerprint; HTML fingerprints changed). Owner decision 2026-12-04: stop architecture after #65 (the combat module is not needed now; extract modules only where a change runs into the code structure) and go to step 3b PR 2 (distance model + Charge). Next: [next-session-prompt.md](next-session-prompt.md).
+
+## Previous handoff (2026-12-04, after PR #62, main `4092eca`)
 
 Steps 1–2 of stage 3 merged. Owner decision 2026-12-04: first move the spec selector out of «Герой» (it makes the hero tab shift on phones) into «Умения» (same cards as in «Отряд», in the book header); «Отряд» unchanged. Then split `script-06`. Details: [next-session-prompt.md](next-session-prompt.md). No workflow ran on `4092eca` after the merge (publish did not run; site build is byte-identical).
 

@@ -35,7 +35,7 @@ def inline_data(data, root):
 
 def inline_core(data, root):
     data = inline_data(data, root)
-    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js'}
+    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js'}
     for marker, filename in modules.items():
         if marker not in data:
             continue

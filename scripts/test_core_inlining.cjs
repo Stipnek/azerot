@@ -37,6 +37,12 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
     }
   }
 }
+// Talents core (stage 3 step 4): same parity rules as the ability core.
+const talentMarker = '__AZEROT_CORE_TALENTS__', talents = fs.readFileSync(path.join(root, 'src/core/talents.js'), 'utf8');
+assert.equal(load.inlineCore(talentMarker), talents);
+assert.equal(python(talentMarker).stdout, talents, 'Python and Node embed identical talents core');
+assert.throws(() => load.inlineCore(talentMarker + talentMarker), /Duplicate/);
+assert.ok(load.source().includes(talents), 'engine includes the actual talents core source');
 assert.ok(load.source().includes(core), 'engine includes the actual standalone core source');
 assert.ok(!load.source().includes('__AZEROT_CORE_'), 'no unresolved core marker');
 console.log('Core inlining passed: Python/Node parity, rejected markers, standalone API and', checked, 'slot comparisons');
