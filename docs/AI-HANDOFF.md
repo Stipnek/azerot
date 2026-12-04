@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-04, architecture stage 3 step 1, branch `claude/eager-carson-7cddv9`)
+## Current handoff (2026-12-04, architecture stage 3 step 2, branch `claude/eager-carson-7cddv9`)
+
+`script-05` is now the folder `src/scripts/script-05/` (26 parts, boundaries of [source-map.md](source-map.md) §3), glued byte-identically by `read_source` / `lib_engine_load.readSource`. Fingerprints unchanged (`1dadbee8…`, `4e0f739d…`, `f0c716e2…`), 54/54 Node tests. `build_arms_proto.py` now inlines the core (arms-proto preview runs again). Next: step 3, split `script-06` the same way (38 parts, §4).
+
+## Previous handoff (2026-12-04, architecture stage 3 step 1)
 
 Document only: [source-map.md](source-map.md) maps `script-05` (26 proposed parts) and `script-06` (38 parts) by system with line ranges, sizes, cross-part references (TypeScript parser) and the tests that cut each part. Proposed format `src/scripts/script-NN/NNN-<system>.js`, glued in name order, byte-identical. Found: `preview/arms-proto.html` does not run (unresolved core marker, pre-existing since before stage 2). Baseline at `096c463`: fingerprints equal `a990238`, 54/54 Node tests green. Waiting for the owner to approve boundaries before step 2.
 

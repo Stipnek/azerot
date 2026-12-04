@@ -199,6 +199,12 @@ Workflows менять не нужно: фильтры путей `src/scripts/*
 3. Длинные строки данных — отдельным PR после нарезки, байты сборки те же.
 4. `arms-proto.html` починить в шаге 2: `build_arms_proto.py` всё равно переводится на `read_source`, туда же добавить `inline_core`. Прототип не публикуется, на игру не влияет.
 
+## 8б. Шаг 2 сделан (2026-12-04)
+
+`script-05.txt` заменён папкой `src/scripts/script-05/` (26 частей по таблице §3, имена как в таблице + `.js`). Склейка частей байт в байт равна прежнему файлу (SHA256 `be30c1c5…`), отпечатки сборки те же. Читатели: `split_script_sources.read_source` и `lib_engine_load.readSource` (одни правила; `test_split_source_mirror` сверяет их между собой и проверяет отказы). `check_source_edits.py` читает через `read_source` и ищет манифесты и в подпапках. `build_arms_proto.py` читает через `read_source` и встраивает ядро: находка 1 исправлена, прототип открывается без ошибок.
+
+Ещё одна старая находка: `python3 scripts/script_sources.py` (проверка шаблона против `game-1/2.txt`) падает «Rebuilt HTML differs from original» и на чистом `096c463`. В CI не вызывается. Читатель в нём переведён на `read_source`, сама проверка не чинилась.
+
 ## 9. Что запускалось (2026-12-04, `096c463`)
 
 - `python3 scripts/check_source_edits.py` — «Checked 13 JavaScript and 4 JSON script sources and 3 generated data files; no edit manifests.»

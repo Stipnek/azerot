@@ -22,9 +22,30 @@ function inlineCore(text, root = path.resolve(__dirname, '..')) {
   if (text.includes('__AZEROT_CORE_')) throw new Error('Unresolved core module marker');
   return text;
 }
+// Same rules as read_source in scripts/split_script_sources.py: a script is src/scripts/script-NN.txt or a folder
+// src/scripts/script-NN/ of NNN-<system>.js parts glued in name order without separators (docs/source-map.md).
+const PART_NAME = /^([0-9]{3})-[a-z0-9]+(?:-[a-z0-9]+)*\.js$/;
+function readSource(file) {
+  const folder = file.replace(/\.txt$/, '');
+  if (folder !== file && fs.existsSync(folder) && fs.statSync(folder).isDirectory()) {
+    if (fs.existsSync(file) || fs.existsSync(folder + '.parts')) throw new Error('Two sources for one script: ' + file + ' and ' + folder);
+    const names = fs.readdirSync(folder).sort();
+    if (!names.length) throw new Error('Empty source folder: ' + folder);
+    const bad = names.filter(function (n) { return !PART_NAME.test(n) || !fs.statSync(path.join(folder, n)).isFile(); });
+    if (bad.length) throw new Error('Unexpected entries in source folder ' + folder + ': ' + bad.join(', '));
+    const numbers = names.map(function (n) { return PART_NAME.exec(n)[1]; });
+    if (new Set(numbers).size !== numbers.length) throw new Error('Duplicate part numbers in ' + folder);
+    return names.map(function (n) {
+      const data = fs.readFileSync(path.join(folder, n), 'utf8');
+      if (!data.trim() || !data.endsWith('\n')) throw new Error('Source part must be nonempty and end with a newline: ' + n);
+      return data;
+    }).join('');
+  }
+  return fs.readFileSync(file, 'utf8');
+}
 function engineSource(sourcePath) {
-  // Since 2026-12-03 the base is the source: edits are made in src/scripts/script-NN.txt (check_source_edits.py rejects manifests).
-  return inlineCore(fs.readFileSync(path.resolve(sourcePath || 'src/scripts/script-05.txt'), 'utf8'));
+  // Since 2026-12-03 the base is the source: edits are made in the script source itself (check_source_edits.py rejects manifests).
+  return inlineCore(readSource(path.resolve(sourcePath || 'src/scripts/script-05.txt')));
 }
 module.exports = function loadEngine(sourcePath) {
   const m = { exports: {} };
@@ -33,3 +54,4 @@ module.exports = function loadEngine(sourcePath) {
 };
 module.exports.source = engineSource;
 module.exports.inlineCore = inlineCore;
+module.exports.readSource = readSource;

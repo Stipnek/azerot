@@ -1,0 +1,292 @@
+  function alive(list) { return list.filter(function (u) { return u.hp > 0; }); }
+  function pct(u) { return u.hp / u.maxHp; }
+  function all(st) { return st.heroes.concat(st.pets || [], st.enemies); }
+  function byId(st, id) { return all(st).find(function (u) { return u.id === id; }); }
+  function hasEff(u, kind, src) { return u.effects.some(function (f) { return f.kind === kind && (!src || f.src === src); }); }
+  function emit(st, ev) { st.events.push(ev); }
+  function log(st, text, cls) { st.log.push({ text, cls: cls || '' }); if (st.log.length > 80) st.log.shift(); }
+
+  function refreshAggro(st, e) {
+    const taunt = e.effects.find(function (f) { return f.kind === 'taunt'; });
+    if (taunt) { const t = byId(st, taunt.target); if (t && t.hp > 0) { e.aggro = t.id; return; } }
+    let best = null, bestV = 0;
+    targetsOf(st).forEach(function (h) { const v = e.threat[h.id] || 0; if (v > bestV) { bestV = v; best = h; } });
+    e.aggro = best ? best.id : null;
+  }
+
+  function addThreat(e, h, amt) {
+    if (!e || e.side !== 'enemy' || !h || h.side !== 'hero') return;
+    e.threat[h.id] = (e.threat[h.id] || 0) + amt;
+  }
+
+  function lowHpBonus(p) { if (p > 0.9) return 0; return Math.min(9, Math.floor((0.9 - p) / 0.1) + 1) * 0.05; }
+  function armorMod(u) { const f = u.effects.find(function (x) { return x.kind === 'armorbreak'; }); return f ? 1 - 0.14 * f.stacks : 1; }
+  function breakArmor(src, tgt) {
+    const f = tgt.effects.find(function (x) { return x.kind === 'armorbreak'; });
+    if (f) { f.stacks = Math.min(5, f.stacks + 1); f.turns = 4; f.name = 'Снятая броня ×' + f.stacks; }
+    else tgt.effects.push({ kind: 'armorbreak', stacks: 1, turns: 4, src: src.id, name: 'Снятая броня ×1', icon: '🔻' });
+  }
+  function dmgMult(st, src) {
+    if (src.side !== 'hero') {
+      let pm = 1;
+      src.effects.forEach(function (f) { if (f.kind === 'power') pm *= f.mult; });
+      return (hasEff(src, 'enrage') ? 1.5 : 1) * pm * (1 + (st.enrage ? st.enrageStacks * st.enrage.step : 0));
+    }
+    const a = st.aura;
+    let m = 1 + (a.allDmg || 0);
+    if (a.lowHp) m += lowHpBonus(src.hp / src.maxHp) * a.lowHp;
+    if (src.type === 'phys') m += a.physDmg || 0;
+    if (src.type === 'magic') m += a.magicDmg || 0;
+    return m;
+  }
+
+  // v30: faster damage-based rage; bear gains extra rage only when taking damage.
+  // v31: provisional turn-based energy; costs are deliberately not active yet.
+  const ENERGY_CFG = Object.freeze({ max: 100, start: 100, regen: 35 });
+  const RAGE_CFG = Object.freeze({ max: 100, start: 0, autoFactor: 15, takenFactor: 5, bearAutoFactor: 7.5, takenPerTurn: 25 });
+  function rageConversion(level) {
+    const l = Math.max(1, Math.min(60, Number.isFinite(level) ? level : 1));
+    return 0.0091107836 * l * l + 3.225598133 * l + 4.2652911;
+  }
+  function gainRage(u, amount, source) {
+    if (!u || u.resource !== 'rage' || !u.maxRage || u.hp <= 0 || !Number.isFinite(amount) || amount <= 0) return 0;
+    const before = Number.isFinite(u.rage) ? Math.max(0, Math.min(u.maxRage, u.rage)) : 0;
+    let grant = amount;
+    if (source === 'taken') grant = Math.min(grant, Math.max(0, RAGE_CFG.takenPerTurn - (u.rageTakenThisTurn || 0)));
+    grant = Math.max(0, Math.min(grant, u.maxRage - before));
+    u.rage = before + grant;
+    if (source === 'taken') u.rageTakenThisTurn = (u.rageTakenThisTurn || 0) + grant;
+    return grant;
+  }
+
+  function damage(st, src, tgt, mult, opt) {
+    opt = opt || {};
+    if (tgt.hp <= 0) return 0;
+    const type = opt.type || src.type || 'phys';
+    let blocked = false;
+    if (tgt.ghost) return 0;
+    if (!st.test && !opt.refl && src.side !== tgt.side) {
+      const ld = src.side === 'hero' ? st.encLevel - src.level : tgt.level - st.encLevel;
+      if (ld > 0 && st.rnd() < lvlMiss(ld)) {
+        emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, miss: true });
+        return 0;
+      }
+    }
+    if (tgt.side === 'hero' && src.side === 'enemy' && !opt.dot && !opt.refl && type !== 'magic') {
+      const ms = src.effects.reduce(function (a, f) { return a + (f.kind === 'miss' ? f.amt : 0); }, 0);
+      if (ms > 0 && st.rnd() < ms) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, miss: true }); log(st, src.name + ' промахивается', 'good'); return 0; }
+      const dg = tgt.effects.reduce(function (a, f) { return a + (f.kind === 'dodge' ? f.amt : 0); }, 0) + (tgt.dodgeBase || 0);
+      if (dg > 0 && st.rnd() < dg) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', 'good'); if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns; return 0; }
+      if (tgt.parryBase > 0 && st.rnd() < tgt.parryBase) {
+        if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns;
+        emit(st, {t:'dmg',src:src.id,tgt:tgt.id,amt:0,absorbed:0,crit:false,dot:false,auto:!!opt.auto,parry:true}); log(st,tgt.name+' парирует удар','good'); return 0;
+      }
+      const sblk = tgt.ai === 'warrior_prot' ? tgt.effects.find(function (f) { return f.kind === 'sblock'; }) : null;
+      if (tgt.ai === 'warrior_prot' && st.rnd() < PROT_CFG.blockChance + (tgt.blockBonus || 0) + (sblk ? SHIELD_BLOCK.chance : 0)) {
+        blocked = true; tgt.revengeReady = PROT_CFG.revengeTurns;
+        if (sblk && --sblk.charges <= 0) tgt.effects = tgt.effects.filter(function (f) { return f !== sblk; });
+        if (tgt.blockRage && st.rnd() < tgt.blockRage) gainRage(tgt, 1, 'block');
+        emit(st,{t:'block',src:src.id,tgt:tgt.id}); log(st,tgt.name+' блокирует удар щитом','good');
+      }
+    }
+    if (src.side === 'hero' && !src.pet && src.cls === 'warrior' && tgt.side === 'enemy' && !opt.dot && !opt.refl && !opt.noDodge && type !== 'magic' && st.rnd() < WARRIOR_CLASSIC.enemyDodge) {
+      emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', '');
+      if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = 2; return 0;
+    }
+    if (src.trainSkill && !opt.auto && !opt.refl) mult *= src.trainSkill; /* PLAY-11/12: учебный набор */
+    let amt = src.atk * mult * dmgMult(st, src) * (0.9 + st.rnd() * 0.2);
+    const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
+    if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
+    if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
+    const crit = !!cbEff || !opt.noCrit && st.rnd() < (src.crit || 0) + (src.effects && src.effects.some(function (f) { return f.kind === 'combust'; }) ? 0.4 : 0) + (opt.critBonus || 0) + (src.shatter && tgt.effects.some(function (f) { return f.kind === 'slow' || f.kind === 'stun'; }) ? 0.4 : 0);
+    if (crit) amt *= (src.proto ? protoCritMul(src, opt) : (src.critMul || 1.5));
+    if (src.proto) amt *= protoWeaponMul(src, opt);
+    if (src.wt) amt *= talentDmgMul(src, opt);
+    if (crit && src.pet && src.frenzy) addEffect(src, { kind: 'haste', amt: 0.30, turns: 2, src: src.id, name: 'Неистовство', icon: '🐺' });
+    if (src.effects && src.effects.some(function (f) { return f.kind === 'bwrath'; })) amt *= 1.5;
+    if (src.effects && src.effects.some(function (f) { return f.kind === 'deathwish'; })) amt *= DEATHWISH.dealt;
+    if (src.effects && src.effects.some(function (f) { return f.kind === 'arcpow'; })) amt *= 1.3;
+    if (src.pomNow && !opt.auto && !opt.dot) amt *= 2;
+    if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
+    if (src.side === 'enemy' && src.effects.some(function (f) { return f.kind === 'weak'; })) amt *= 0.85;
+    if (src.stanceDealt) amt *= src.stanceDealt;
+    if (tgt.stanceTaken) amt *= tgt.stanceTaken;
+    if (src.side === 'enemy' && type !== 'magic' && src.effects.some(function (f) { return f.kind === 'disarm'; })) amt *= 0.6;
+    if (src.side === 'hero' && src.effects && src.effects.some(function (f) { return f.kind === 'bshout'; })) amt *= 1 + WARRIOR_CLASSIC.shout;
+    if (type === 'magic') { const vl = tgt.effects.find(function (f) { return f.kind === 'vuln'; }); if (vl) amt *= 1 + vl.amt * vl.stacks; }
+    if (tgt.effects.some(function (f) { return f.kind === 'deathwish'; })) amt *= DEATHWISH.taken;
+    if (src.effects && src.effects.some(function (f) { return f.kind === 'howl'; })) amt *= 1.08;
+    if (src.shadowform) amt *= 1.15;
+    if (src.mdMagic && type === 'magic') amt *= 1 + src.mdMagic;
+    if (src.raceAll) amt *= 1 + src.raceAll;
+    if (src.mdAll) amt *= 1 + src.mdAll;
+    const vgn = src.effects && src.effects.find(function (f) { return f.kind === 'veng'; }); if (vgn) amt *= 1 + 0.05 * vgn.stacks;
+    if (tgt.mdTaken) amt *= 1 - tgt.mdTaken;
+    if (src.effects && src.effects.some(function (f) { return f.kind === 'feldom'; })) amt *= 1.25;
+    if (tgt.shadowform) amt *= 0.85;
+    if (!opt.pure) amt *= 1 - (type === 'magic' ? tgt.res : (tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
+    if (tgt.side === 'hero') amt *= 1 - (st.aura.dmgTaken || 0);
+    if (src.side === 'hero' && tgt.side === 'enemy') amt *= heroDmgMod(st.encLevel - src.level);
+    if (src.side === 'enemy' && tgt.side === 'hero') amt *= foeDmgMod(st.encLevel - tgt.level);
+    tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
+    if (blocked) amt *= 1 - PROT_CFG.blockReduction; /* Блок щитом: −30% урона удара, как в описании пассивки (раньше флаг ставился, но урон не снижался). */
+    amt = Math.max(1, Math.round(amt));
+    let absorbed = 0;
+    const gs = tgt.side === 'hero' ? tgt.effects.find(function (f) { return f.kind === 'healup' && f.cheat; }) : null;
+    if (gs && tgt.hp - amt <= 0) {
+      tgt.effects = tgt.effects.filter(function (f) { return f !== gs; });
+      absorbed = amt; amt = 0;
+      const back = Math.max(0, Math.round(tgt.maxHp * 0.5) - tgt.hp); tgt.hp += back;
+      const gsrc = byId(st, gs.src); if (gsrc && gsrc.side === 'hero') gsrc.stats.heal += back;
+      emit(st, { t: 'heal', src: gs.src, tgt: tgt.id, amt: back, crit: false, hot: false });
+      log(st, tgt.name + ' спасён Духом-хранителем', 'skill');
+    }
+    const sh = tgt.effects.find(function (f) { return f.kind === 'shield'; });
+    if (sh) {
+      absorbed = Math.min(sh.amt, amt); sh.amt -= absorbed; amt -= absorbed;
+      if (sh.amt <= 0) tgt.effects = tgt.effects.filter(function (f) { return f !== sh; });
+    }
+    let lastStand = false;
+    if (tgt.side === 'hero' && tgt.hp > 0 && amt >= tgt.hp && tgt.skills && tgt.skills.indexOf('laststand') !== -1 && !tgt.lastStandUsed) { /* «Ни шагу назад»: срабатывает само, раз за бой */
+      tgt.lastStandUsed = true; lastStand = true; tgt.cd.laststand = 99;
+      addEffect(tgt, { kind: 'undying', turns: 1, src: tgt.id, name: 'Ни шагу назад', icon: '🗿' });
+      log(st, tgt.name + ': «Ни шагу назад!» — смертельный удар не валит воина, до своего хода он бессмертен', 'skill');
+    }
+    if (amt >= tgt.hp && tgt.effects.some(function (f) { return f.kind === 'undying'; })) amt = Math.max(0, tgt.hp - 1);
+    const dealt = Math.min(tgt.hp, amt);
+    tgt.hp -= dealt;
+    if (dealt > 0 && !opt.dot && !opt.refl) {
+      if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * (src.cls === 'druid' && src.spec === 'bear' ? RAGE_CFG.bearAutoFactor : RAGE_CFG.autoFactor) / rageConversion(src.level), 'auto');
+      if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');
+      if (src.wtRageChance && opt.auto && tgt.side === 'enemy' && st.rnd() < src.wtRageChance) gainRage(src, 1, 'talent');
+    }
+    if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? 1.6 : 1)); }
+    if (tgt.side === 'hero') tgt.stats.taken += dealt;
+    emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, laststand: lastStand || undefined, fx: opt.fx || undefined });
+    if (st.test && src.side === 'hero' && !src.dummy) { const so = src.pet ? byId(st, src.owner) : src; st.series.push([so ? (so.stats.turns || 0) : 0, so ? so.id : src.id, dealt, crit ? 1 : 0]); }
+    if (crit && !opt.dot && !opt.refl) { if (src.side === 'hero' && !src.pet && src.pids) onCrit(st, src, tgt, type); if (src.side === 'enemy' && tgt.side === 'hero' && tgt.pids && tgt.pids.indexOf('reckon') !== -1) tgt.extraAuto = true; }
+    if (crit && !opt.dot && !opt.refl && tgt.side === 'hero' && tgt.wt && tgt.hp > 0) talentCritTaken(st, tgt);
+    if (src.proto) protoAfterHit(st, src, tgt, mult, opt, crit, dealt);
+    if (src.side === 'hero' && !opt.dot && !opt.refl && dealt > 0 && src.effects.some(function (f) { return f.kind === 'vemb'; })) alive(st.heroes).forEach(function (x) { heal(st, src, x, dealt * 0.10, { noCrit: true }); });
+    if (tgt.side === 'hero' && src.side === 'enemy' && !opt.dot && !opt.refl && src.hp > 0) { tgt.effects.filter(function (f) { return f.kind === 'reflect' && (!f.meleeOnly || type !== 'magic'); }).forEach(function (rfl) { if (tgt.hp > 0 && src.hp > 0) damage(st, tgt, src, rfl.amt, { type: rfl.dtype || 'magic', refl: true, noCrit: true }); }); }
+    if (src.side === 'hero' && !opt.dot && !opt.seal && !opt.refl && tgt.hp > 0 && src.effects.some(function (f) { return f.kind === 'seal'; }) && st.rnd() < 0.3) damage(st, src, tgt, 0.7, { type: 'magic', seal: true, noCrit: true });
+    if (src.side === 'hero' && !opt.dot && src.hp > 0) { const bt = src.effects.find(function (f) { return f.kind === 'btheal'; }); if (bt) { heal(st, src, src, Math.round(src.maxHp * 0.02), { noCrit: true }); bt.charges--; if (bt.charges <= 0) src.effects = src.effects.filter(function (f) { return f !== bt; }); } }
+    if (tgt.hp <= 0) kill(st, tgt);
+    else if (src.cls === 'rogue' && tgt.side === 'enemy' && !opt.dot) breakArmor(src, tgt);
+    return dealt + absorbed;
+  }
+
+  function heal(st, src, tgt, raw, opt) {
+    opt = opt || {};
+    if (tgt.hp <= 0) return 0;
+    let amt = raw * (0.9 + st.rnd() * 0.2);
+    const fav = src.effects && !opt.hot ? src.effects.find(function (f) { return f.kind === 'favor'; }) : null;
+    const crit = fav ? true : (!opt.noCrit && st.rnd() < (src.crit || 0));
+    if (fav) src.effects = src.effects.filter(function (f) { return f !== fav; });
+    if (crit) amt *= 1.5;
+    if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
+    if (src.raceAll) amt *= 1 + src.raceAll;
+    if (crit && src.pids) { if (src.pids.indexOf('illum') !== -1 && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + 5); if (src.pids.indexOf('inspir') !== -1) addEffect(tgt, { kind: 'armorup', amt: 0.20, turns: 2, src: src.id, name: 'Вдохновение', icon: '✨' }); }
+    const hr = tgt.effects.reduce(function (a, f) { return f.kind === 'healred' ? a + f.amt * (f.stacks || 1) : a; }, 0);
+    if (hr) amt *= Math.max(0.1, 1 - hr);
+    const hu = tgt.effects.reduce(function (a, f) { return f.kind === 'healup' ? a + f.amt : a; }, 0);
+    if (hu) amt *= 1 + hu;
+    amt = Math.round(amt);
+    const eff = Math.min(amt, tgt.maxHp - tgt.hp);
+    tgt.hp += eff;
+    if (st.test && src.side === 'hero' && !src.dummy) st.hlog.push([src.stats.turns || 0, src.id, eff, amt - eff]);
+    if (src.side === 'hero' && eff > 0) {
+      src.stats.heal += eff;
+      const foes = alive(st.enemies);
+      foes.forEach(function (e) { addThreat(e, src, eff * 0.5 / Math.max(1, foes.length)); });
+    }
+    emit(st, { t: 'heal', src: src.id, tgt: tgt.id, amt: eff, crit, hot: !!opt.hot, fx: opt.fx || undefined });
+    return eff;
+  }
+
+  function kill(st, u) {
+    u.hp = 0; u.effects = [];
+    emit(st, { t: 'death', id: u.id });
+    log(st, u.name + ' погибает', u.side === 'hero' ? 'bad' : 'good');
+    if (u.side === 'enemy' && u.onDeath && !u.flags.spawned) {
+      u.flags.spawned = true;
+      const ne = spawnEnemy(st, u.onDeath);
+      log(st, 'Из Крошилки выбирается ' + ne.name, 'yell');
+      emit(st, { t: 'yell', src: ne.id });
+    }
+    if (u.side === 'hero') st.enemies.forEach(function (e) { delete e.threat[u.id]; });
+  }
+
+  function addEffect(u, eff) {
+    u.effects = u.effects.filter(function (f) { return !(f.kind === eff.kind && f.src === eff.src && f.name === eff.name); });
+    u.effects.push(eff);
+  }
+
+  /* Неистовство: скорость растёт ступенями по 10% потерянного ХП, максимум +60% при ХП ниже 10%; лечение возвращает скорость. */
+  const FURY = { step: 0.0667, max: 9 };
+  const DEATHWISH = { dealt: 1.20, taken: 1.05 };
+  function effSpd(u) {
+    let m = 1;
+    if (u.fury) m += Math.min(FURY.max, Math.max(0, Math.floor((1 - u.hp / u.maxHp) * 10))) * FURY.step;
+    const hs = u.effects ? u.effects.find(function (f) { return f.kind === 'haste'; }) : null;
+    if (hs) m += hs.amt;
+    const sl = u.effects ? u.effects.find(function (f) { return f.kind === 'slow'; }) : null;
+    if (sl) m -= sl.amt;
+    const ab = u.effects ? u.effects.find(function (f) { return f.kind === 'arcb'; }) : null;
+    if (ab) m -= 0.05 * ab.stacks;
+    return u.spd * m;
+  }
+  function nextActor(st) {
+    const units = all(st).filter(function (u) { return u.hp > 0; });
+    let ready = units.filter(function (u) { return u.tm >= TM; });
+    if (!ready.length) {
+      let ticks = Infinity;
+      units.forEach(function (u) { ticks = Math.min(ticks, Math.ceil((TM - u.tm) / effSpd(u))); });
+      units.forEach(function (u) { u.tm += effSpd(u) * ticks; });
+      ready = units.filter(function (u) { return u.tm >= TM; });
+    }
+    ready.sort(function (a, b) { return b.tm - a.tm; });
+    return ready[0];
+  }
+
+  function turnOrder(st, n) {
+    const sim = all(st).filter(function (u) { return u.hp > 0; }).map(function (u) { return { id: u.id, tm: u.tm, spd: effSpd(u) }; });
+    const out = [];
+    for (let i = 0; i < n && sim.length; i++) {
+      let ready = sim.filter(function (u) { return u.tm >= TM; });
+      if (!ready.length) {
+        let ticks = Infinity;
+        sim.forEach(function (u) { ticks = Math.min(ticks, Math.ceil((TM - u.tm) / u.spd)); });
+        sim.forEach(function (u) { u.tm += u.spd * ticks; });
+        ready = sim.filter(function (u) { return u.tm >= TM; });
+      }
+      ready.sort(function (a, b) { return b.tm - a.tm; });
+      ready[0].tm -= TM;
+      out.push(ready[0].id);
+    }
+    return out;
+  }
+
+  function startTurn(st, u) {
+    if (u.maxEnergy) u.energy = Math.min(u.maxEnergy, Math.max(0, Number.isFinite(u.energy) ? u.energy : 0) + ENERGY_CFG.regen);
+    if (u.maxRage) u.rageTakenThisTurn = 0;
+    Object.keys(u.cd).forEach(function (k) { if (u.cd[k] > 0) u.cd[k]--; });
+    if (u.proto && u.sweepTurns > 0 && --u.sweepTurns === 0) u.sweepCharges = 0;
+    if (u.proto && u.tal && u.tal.anger > 0) gainRage(u, ARMS_PROTO.angerRage, 'anger');
+    if (u.side === 'hero' && u.maxMana) {
+      u.mana = Math.min(u.maxMana, u.mana + MANA_CFG.regen);
+      if (u.oom && u.mana >= u.maxMana * MANA_CFG.oomBack) u.oom = false;
+    }
+    const list = u.effects.slice();
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      if (u.hp <= 0) break;
+      if (u.effects.indexOf(f) === -1) continue;
+      const src = f.src ? byId(st, f.src) : null;
+      if (f.kind === 'dot' && src) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.mult; f.tick = (f.tick || 0) + 1; if (src.pids && src.pids.indexOf('nightfall') !== -1 && f.name === 'Порча' && st.rnd() < 0.10) addEffect(src, { kind: 'nfb', turns: 4, src: src.id, name: 'Сумерки', icon: '🌌' }); const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, noCrit: !!src.proto, fx: f.name }); if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); }
+      if (f.kind === 'hot' && src && src.hp > 0) heal(st, src, u, f.amt, { hot: true, fx: f.name });
+    }
+    if (u.hp <= 0) return;
+    u.effects = u.effects.filter(function (f) { if (f.kind === 'enrage') return true; f.turns--; return f.turns > 0; });
+  }
+

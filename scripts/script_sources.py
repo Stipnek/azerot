@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 from unittest.mock import patch
 import html_assets
+from split_script_sources import read_source
 
 TEMPLATE = Path('src/template.html')
 SOURCES = Path('src/scripts')
@@ -51,7 +52,7 @@ def extract():
 
 def verify():
     def restore(match):
-        return (SOURCES / f'script-{int(match[1]):02d}.txt').read_bytes()
+        return read_source(SOURCES / f'script-{int(match[1]):02d}.txt')
     restored, count = MARKER.subn(restore, TEMPLATE.read_bytes())
     if not count:
         raise SystemExit('No script markers found')

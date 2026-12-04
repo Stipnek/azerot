@@ -1,0 +1,129 @@
+  function createBattle(opts) {
+    opts.party.forEach(isNeutralTraining);
+    if (opts.test) { ENCOUNTERS.test.level = opts.test.level; ENCOUNTERS.test.size = opts.test.mode === 'dps' && opts.test.count >= 3 ? 3 : 1; }
+    const rnd = makeRng(opts.seed || ((Date.now() ^ (Math.random() * 1e9)) >>> 0));
+    const mainCls = opts.main && CLASSES[opts.main] ? opts.main : null;
+    const aura = leaderAura(opts.party);
+    const lvl = opts.level || ENCOUNTERS[opts.encounter].level;
+    const en = ENCOUNTERS[opts.encounter].enrage || null;
+    const st = { morbentsBane: opts.party.some(function(p){return !!p.morbentsBane;}), rnd, aura, mainCls, enrage: en, enrageStacks: 0, level: lvl, lvlDiff: ENCOUNTERS[opts.encounter].level - lvl, encLevel: ENCOUNTERS[opts.encounter].level, actions: 0, over: false, result: null, log: [], events: [], heroes: [], enemies: [], uid: 0, encounter: opts.encounter, pets: [], petTargets: opts.party.length === 1 };
+    opts.party.forEach(function (p) {
+      const c = CLASSES[p.cls];
+      const specKey = c.specs[p.spec] ? p.spec : c.def;
+      const s = c.specs[specKey];
+      const hl = p.level || lvl, f = lvlFactor(hl), hs = heroStats(p.cls, specKey, hl, p.statBonuses);
+      /* Ролевой баланс: танк держит удар, но не конкурирует с ДД по урону; хил платит за лечение личным DPS. */
+      const roleHp = s.role === 'tank' ? 1.08 : s.role === 'heal' ? 1.04 : 0.98;
+      const roleAtk = s.role === 'tank' ? 0.90 : s.role === 'heal' ? 0.85 : 1.04;
+      const roleHeal = s.role === 'heal' ? 1.08 : 1;
+      const rb = p.rb || 0;
+      const maxHp = Math.round((s.hp * f + Math.max(0,Number(p.statBonuses && p.statBonuses.stamina)||0)*10) * roleHp * (1 + (aura.hp || 0)) * (1 + rb + protoAcc(opts, p)));
+      const soloHealer = opts.party.length === 1 && s.role === 'heal';
+      st.heroes.push({
+        id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
+        maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (soloHealer ? 2.2 : roleAtk) * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, res: s.res, spd: s.spd * (1 + (aura.spd || 0)), crit: s.crit + (aura.crit || 0), threatMult: s.threat, type: s.type, healPow: hs.rawHeal * roleHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)) * (1 + (aura.heal || 0)),
+        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
+        primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
+        stats: { dmg: 0, heal: 0, taken: 0 },
+      });
+    });
+    opts.party.forEach(function (p,i) { applyNeutralTraining(st.heroes[i],p,aura); });
+    /* PLAY-19: защитные заклинания Classic 1–6 уровня в учебном наборе (1–14) — действуют с начала боя, без кнопки:
+       маг «Ледяной доспех» (1), чернокнижник «Демоническая кожа» (1), друид «Знак дикой природы» (1) — броня; жрец «Слово силы: Щит» (6) — поглощение. */
+    st.heroes.forEach(function (h) {
+      if (!h.neutralTraining) return;
+      const w = TRAINING_WARDS[h.cls]; if (!w || h.level < w.level) return;
+      if (w.armor) h.armor = Math.min(0.75, (h.armor || 0) + w.armor);
+      const pe = wardEffect(h.cls);
+      if (w.shield) h.effects.push({ kind: 'shield', amt: Math.round(h.maxHp * w.shield), turns: 999, src: h.id, name: w.name, icon: w.icon, permanent: true, desc: pe.desc });
+      else h.effects.push({ kind: 'ward', turns: 999, src: h.id, name: w.name, icon: w.icon, permanent: true, desc: pe.desc });
+    });
+    opts.party.forEach(function (p, i) {
+      const rc = RACES[p.race]; if (!rc) return; const h = st.heroes[i];
+      h.race = p.race; h.racial = rc.active || null; h.racePassive = rc.passive;
+      if (p.race === 'human') h.raceAll = 0.03;
+      if (p.race === 'dwarf') h.res += 0.02;
+      if (p.race === 'gnome') { h.primaryMultiplier *= 1.02; if (h.role === 'heal') h.healPow *= 1.02; else h.atk *= 1.02; } /* +2% к главной характеристике: лекарю к лечению, остальным к атаке */
+      if (p.race === 'nelf') h.spd *= 1.02;
+    });
+    st.heroes.forEach(function (h) { const sq = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (sq && sq.stealth) h.effects.push({ kind: 'hidden', turns: 999, src: h.id, name: 'Скрытность', icon: '🥷' }); });
+    st.heroes.forEach(function (h) {
+      const sp = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (!sp || !sp.passives) return;
+      h.pids = sp.passives.map(function (x) { return x.id; });
+      sp.passives.forEach(function (p) { if (p.id === 'dualwield') h.autoMul = 1.25; if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = 0.05; } if (p.id === 'thickhide') h.armor *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'shatter') h.shatter = true; if (p.id === 'ruin') h.critMul = 2.0; if (p.id === 'mortal') h.critMul = 1.65; if (p.id === 'arcconc') h.arcConc = true; if (p.id === 'arcinst') { h.crit += 0.03; h.mdAll = (h.mdAll || 0) + 0.03; } });
+    });
+    /* Классовые инструменты Classic, которых не было в наборах (владелец, 27 ноября; аудит классов): действуют весь бой, по собственному уровню, не в учебном наборе.
+       Защита паладина — «Праведное неистовство» (Classic 16: угроза ×1.6) и ответный урон Светом атакующим (как Аура воздаяния);
+       Свет паладина — «Печать праведности» (Classic 1: удары с шансом добавляют урон Светом); Тайная магия — «Мана-щит» (Classic 20: щит в начале боя). */
+    st.heroes.forEach(function (h) {
+      if (h.neutralTraining || h.dummy) return;
+      const t = CLASS_TOOLS[h.cls + ':' + h.spec]; if (!t || h.level < t.level) return;
+      toolEffects(h.cls, h.spec).forEach(function (e) {
+        const f = { kind: e.kind, turns: 999, src: h.id, name: e.name, icon: e.icon, permanent: true, desc: e.desc };
+        if (e.kind === 'reflect') f.amt = t.reflect; else if (e.kind === 'shield') f.amt = Math.round(h.maxHp * t.shield);
+        h.effects.push(f);
+      });
+    });
+    opts.party.forEach(function (p, i) { specTalentSetup(st, st.heroes[i], p); }); /* TALENT-03 */
+    if (opts.experiment || opts.party.some(function (p) { return p.proto; })) protoSetupAll(st, opts);
+    warriorClassicSetup(st);
+    opts.party.forEach(function (p, i) {
+      if (!p.pet) return;
+      const c = CLASSES[p.cls], sk = c.specs[p.spec] ? p.spec : c.def;
+      const pet = createPet(st, st.heroes[i], p.pet, st.heroes[i].neutralTraining ? c.specs[NEUTRAL_BASE_SPEC[p.cls]] : c.specs[sk], lvlFactor(p.level || lvl), aura), ps = c.specs[sk].passives, o = st.heroes[i]; if (pet && o.neutralTraining && (TRAINING_SHAPE[p.cls] || {}).pet) pet.atk *= TRAINING_SHAPE[p.cls].pet; /* owner 2026-11-28 (BAL-04/05): warlock 1-14 lost only 8-20% HP against two enemies */
+      if (pet && ps && !o.neutralTraining) {
+        if (ps.some(function (x) { return x.id === 'unholy'; })) pet.atk *= 1.2;
+        if (ps.some(function (x) { return x.id === 'frenzy'; })) pet.frenzy = true;
+        if (ps.some(function (x) { return x.id === 'masterdemo'; })) { if (pet.spec === 'imp') o.mdMagic = 0.10; if (pet.spec === 'succubus') o.mdAll = 0.05; if (pet.spec === 'voidwalker') o.mdTaken = 0.10; if (pet.spec === 'felhunter') o.crit += 0.10; }
+      }
+    });
+    if (opts.carry) st.heroes.forEach(function (h, i) {
+      const c = opts.carry[i]; if (!c) return;
+      h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
+      if (c.lastStandUsed) { h.lastStandUsed = true; h.cd.laststand = 99; } /* «Ни шагу назад» — раз за подземелье */
+      if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
+    });
+    ENCOUNTERS[opts.encounter].enemies.forEach(function (key) { spawnEnemy(st, key); });
+    if (opts.test) setupTest(st, opts.test);
+    st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) st.enemies.forEach(function (e) { e.threat[h.id] = 40; }); });
+    st.enemies.forEach(function (e) { refreshAggro(st, e); });
+    return st;
+  }
+
+  function setupTest(st, T) {
+    st.test = T; st.mainTurns = 0; st.series = []; st.hlog = []; st.dummyDeaths = 0; st.enrage = null;
+    const lv = T.level, armor = Math.min(0.75, 0.05 + 0.0075 * lv), res = Math.min(0.6, 0.05 + 0.005 * lv);
+    const mk = function (key, name) { const e = spawnEnemy(st, key); e.name = name; e.armor = armor; e.res = res; e.dummyInf = true; e.crit = 0; return e; };
+    if (T.mode === 'dps') { for (let i = 0; i < (T.count >= 3 ? 3 : 1); i++) mk('dummy_dps', T.count >= 3 ? 'Манекен ' + (i + 1) : 'Манекен'); }
+    else if (T.mode === 'tank') {
+      const tk = st.heroes.find(function (h) { return h.role === 'tank'; }) || st.heroes[0], tl = tk.level;
+      const e = mk('dummy_tank', 'Боевой манекен'); e.atk = ENEMIES.dummy_tank.atk * lvlFactor(tl) * Math.max(0.05, Math.min(200, Math.pow(18, (lv - tl) / 10)));
+    }
+    else {
+      const maxHp = Math.round(1800 * lvlFactor(lv));
+      const dm = { id: 'h' + (st.uid++), side: 'hero', dummy: true, level: lv, cls: 'dummy', spec: 'dummy', ai: 'dummy', name: 'Раненый манекен', specName: 'мишень для лекарей', icon: '💚', role: 'dd', maxHp, hp: maxHp, atk: 0, armor: 0, res: 0, spd: 4, crit: 0, threatMult: 0, type: 'phys', healPow: 0, skills: [], cd: {}, effects: [], tm: 0, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0, turns: 0 } };
+      st.heroes.push(dm);
+      const e = mk('dummy_src', 'Источник урона'); e.flags.targetId = dm.id; e.flags.pattern = T.pattern || 'steady'; e.flags.n = 0; e.ghost = true; e.boss = false;
+    }
+  }
+  function directHit(st, src, tgt, amt) {
+    amt = Math.max(1, Math.round(amt)); tgt.hp -= amt; tgt.stats.taken += amt;
+    emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: amt, absorbed: 0, crit: false, dot: false, auto: false });
+    if (tgt.hp <= 0) { st.dummyDeaths++; tgt.hp = tgt.maxHp; tgt.effects = []; log(st, tgt.name + ' погибает и сразу воскресает', 'info'); }
+  }
+  function spawnEnemy(st, key) {
+    const d = ENEMIES[key];
+    const elvl = ENCOUNTERS[st.encounter].level, ef = lvlFactor(elvl), gsc = groupScale(st), dummy = /dummy/.test(d.ai || '') || d.hp >= 1e8;
+    const solo = ENCOUNTERS[st.encounter].size === 1 && ENCOUNTERS[st.encounter].type !== 'dungeon' && !st.test;
+    const chp = dummy ? 1 : enemyCurve(elvl, 'hp', solo) * groupCurve(ENCOUNTERS[st.encounter], 'hp', st.encounter) * dungeonCurve(st.encounter, 'hp'), catk = dummy ? 1 : enemyCurve(elvl, 'atk', solo) * groupCurve(ENCOUNTERS[st.encounter], 'atk', st.encounter) * dungeonCurve(st.encounter, 'atk');
+    const e = {
+      id: 'e' + (st.uid++), side: 'enemy', key, name: d.name, icon: d.icon, boss: !!d.boss,
+      maxHp: Math.round(d.hp * ef * gsc * 1.08 * chp), hp: Math.round(d.hp * ef * gsc * 1.08 * chp), atk: d.atk * ef * gsc * 1.06 * catk, armor: d.armor, res: d.res, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
+      eskills: d.skills || [], phases: d.phases || [], onDeath: d.onDeath || null,
+      cd: {}, effects: [], tm: st.rnd() * 150, threat: {}, aggro: null, flags: {},
+    };
+    if(key==='v56_morbent' && st.morbentsBane){e.armor=.12;e.res=.05;}
+    st.enemies.push(e);
+    return e;
+  }
+
