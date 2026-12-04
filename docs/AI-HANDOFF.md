@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-04, architecture stage 3 step 2, branch `claude/eager-carson-7cddv9`)
+## Current handoff (2026-12-04, after PR #62, main `4092eca`)
+
+Steps 1–2 of stage 3 merged. Owner decision 2026-12-04: first move the spec selector out of «Герой» (it makes the hero tab shift on phones) into «Умения» (same cards as in «Отряд», in the book header); «Отряд» unchanged. Then split `script-06`. Details: [next-session-prompt.md](next-session-prompt.md). No workflow ran on `4092eca` after the merge (publish did not run; site build is byte-identical).
+
+## Previous handoff (2026-12-04, architecture stage 3 step 2, branch `claude/eager-carson-7cddv9`)
 
 `script-05` is now the folder `src/scripts/script-05/` (26 parts, boundaries of [source-map.md](source-map.md) §3), glued byte-identically by `read_source` / `lib_engine_load.readSource`. Fingerprints unchanged (`1dadbee8…`, `4e0f739d…`, `f0c716e2…`), 54/54 Node tests. `build_arms_proto.py` now inlines the core (arms-proto preview runs again). Next: step 3, split `script-06` the same way (38 parts, §4).
 
