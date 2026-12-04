@@ -64,6 +64,12 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || github.event.action != 'edited' || github.event.changes.base != null }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    # Three parallel shards (2026-12-04): eight classes on desktop, on mobile, and the other two checks.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [classes-desktop, classes-mobile, preview-talents]
+    name: browser (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
         with:
@@ -86,12 +92,15 @@ jobs:
         id: browser-ready
         run: python -m playwright install --with-deps chromium
       - name: Existing combined preview acceptance
+        if: ${{ matrix.part == 'preview-talents' }}
         run: python3 scripts/test_combined_preview.py
       - name: Eight classes on combined HTML and entry screen
-        if: ${{ !cancelled() && steps.browser-ready.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.browser-ready.outcome == 'success' && startsWith(matrix.part, 'classes-') }}
+        env:
+          NEUTRAL_VIEWPORT: ${{ matrix.part == 'classes-desktop' && 'desktop' || 'mobile' }}
         run: python3 scripts/test_neutral_training_combined.py
       - name: Classic talent window (portrait, landscape, desktop)
-        if: ${{ !cancelled() && steps.browser-ready.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.browser-ready.outcome == 'success' && matrix.part == 'preview-talents' }}
         run: python3 scripts/test_talent_window_browser.py
       - name: Browser failures - annotations and summary
         if: always()
@@ -152,7 +161,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: player-feedback-browser-${{ github.sha }}
+          name: player-feedback-browser-${{ matrix.part }}-${{ github.sha }}
           retention-days: 7
           if-no-files-found: warn
           path: |

@@ -9,6 +9,18 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    # Three parallel shards (2026-12-04): same tests, balanced by CI timings (skill icons alone ~4.5 min).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: icons-bar
+            tests: test_skill_icons_browser test_skill_bar_browser
+          - part: layout-battle
+            tests: test_hero_skill_groups test_hero_tree_navigation test_hero_layout test_battle_numbers_browser test_talent_activate_browser
+          - part: card-summary-spec
+            tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser
+    name: test (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,20 +35,19 @@ jobs:
       - run: python3 scripts/build_combined_preview.py
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
-      - run: python3 scripts/test_hero_skill_groups.py
-      - run: python3 scripts/test_hero_tree_navigation.py
-      - run: python3 scripts/test_hero_layout.py
-      - run: python3 scripts/test_skill_icons_browser.py
-      - run: python3 scripts/test_skill_bar_browser.py
-      - run: python3 scripts/test_battle_numbers_browser.py
-      - run: python3 scripts/test_talent_activate_browser.py
-      - run: python3 scripts/test_hero_card_browser.py
-      - run: python3 scripts/test_battle_summary_browser.py
-      - run: python3 scripts/test_spec_pick_browser.py
+      - name: Browser tests (${{ matrix.part }})
+        run: |
+          failed=0
+          for t in ${{ matrix.tests }}; do
+            echo "::group::$t"
+            python3 "scripts/$t.py" || { echo "::error::$t failed"; failed=1; }
+            echo '::endgroup::'
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hero-layout-results
+          name: hero-layout-results-${{ matrix.part }}
           path: |
             test-results/hero-layout/
             test-results/spec-pick/
