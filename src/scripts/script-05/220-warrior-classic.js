@@ -1,8 +1,8 @@
   /* CLASS-01 (owner 2026-11-28: «как в классике»): the warrior learns the Classic trainer abilities by own level, the same for every
      specialization and before 15 (nothing is lost at 15). Stances are the spec's state (adaptation): abilities of another stance are used
      without switching. Shield abilities (Shield Bash, Shield Block, Shield Wall) need a shield, so only Protection has them.
-     Levels checked against warcraft.wiki.gg «Warrior abilities (Classic)» (2026-11-28). Charge/Intercept (movement) are not in the game. */
-  const WARRIOR_TRAINER = [["heroicstrike", 1], ["rend", 4], ["thunder", 6], ["hamstring", 8], ["bloodrage", 10], ["taunt", 10], ["sunder", 10], ["overpower", 12], ["demoshout", 14], ["revenge", 14], ["mockingblow", 16], ["disarm", 18], ["cleave", 20], ["retaliation", 20], ["intimshout", 22], ["execute", 24], ["challshout", 26], ["slam", 30]];
+     Levels checked against warcraft.wiki.gg «Warrior abilities (Classic)» (2026-11-28). Charge (step 3b, owner 2026-12-03) is the warrior's first turn (WARRIOR_CHARGE below); Intercept is not in the game. */
+  const WARRIOR_TRAINER = [["heroicstrike", 1], ["rend", 4], ["charge", 4], ["thunder", 6], ["hamstring", 8], ["bloodrage", 10], ["taunt", 10], ["sunder", 10], ["overpower", 12], ["demoshout", 14], ["revenge", 14], ["mockingblow", 16], ["disarm", 18], ["cleave", 20], ["retaliation", 20], ["intimshout", 22], ["execute", 24], ["challshout", 26], ["slam", 30]];
   const WARRIOR_CLASSIC = { shout: 0.05, enemyDodge: 0.05, parry: 0.05, parryLevel: 6, casters: ['mystic', 'hexer', 'summoner', 'smite'] }; /* Shield Bash interrupts spellcasters */
   const WARRIOR_PERMANENT = [
     { id: 'battleshout', kind: 'bshout', name: 'Боевой крик', icon: '📯', level: 1, desc: '+5% урона всему отряду; воин кричит перед боем' },
@@ -40,6 +40,23 @@
   }
   /* One priority list for every warrior (main from level 1, companions, all specs): the spec decides tank or damage priorities
      and adds its talent abilities; no ability of the kit is left unused when its situation comes. */
+  /* Шаг 3б, Рывок (Classic: 4 ур., 9 ярости, оглушение): первый ход воина в бою — бросок к цели (к заклинателю, если он есть: дальника
+     иначе не достать), +9 ярости (+3/+6 от «Улучшенного рывка»), цель не босс — оглушена на ход; сам рывок, как в Classic, урона не наносит. Цель становится вплотную
+     к воину (DISTANCE), её подход отменяется. Ход идёт до автоатаки, как в Classic: рывок мгновенный, замах — следом по той же цели. */
+  const WARRIOR_CHARGE = { rage: 9, impRage: [3, 6] };
+  function warriorCharge(st, h) {
+    if (h.cls !== 'warrior' || h.charged || !h.skills || h.skills.indexOf('charge') === -1) return false;
+    h.charged = true;
+    const foes = alive(st.enemies); if (!foes.length) return false;
+    const caster = foes.filter(function (e) { return WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1; }).sort(function (a, b) { return b.atk - a.atk; })[0];
+    const tgt = caster || (h.role === 'tank' ? tankTarget(st, h) : focusEnemy(st));
+    use(st, h, 'charge');
+    h.rage = Math.min(h.maxRage || 100, (Number(h.rage) || 0) + WARRIOR_CHARGE.rage + (h.impCharge ? WARRIOR_CHARGE.impRage[h.impCharge - 1] : 0));
+    tgt.near = h.id; tgt.approach = 0;
+    addThreat(tgt, h, 1);
+    if (!tgt.boss) { addEffect(tgt, { kind: 'stun', turns: 2, src: h.id, name: SKILLS.charge.name, icon: SKILLS.charge.icon }); emit(st, { t: 'debuff', tgt: tgt.id }); }
+    return tgt;
+  }
   function warriorTurn(st, h) {
     const foes = alive(st.enemies); if (!foes.length) return;
     const t = focusEnemy(st), multi = foes.length >= 2, mode = h.neutralTraining ? 'none' : h.spec, tank = mode === 'prot';

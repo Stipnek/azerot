@@ -17,7 +17,7 @@
 
   // v29: base Classic costs; Execute/Regeneration have explicit project adaptations.
   const PROT_CFG = Object.freeze({ heroicMultiplier: 1, revengeMultiplier: 1.2, reserve: 20, revengeTurns: 2, blockChance: 0.05, blockReduction: 0.30 });
-  const RAGE_COST = Object.freeze({ heroicstrike: 15, revenge: 5, shieldslam: 20, taunt: 0, thunder: 20, wall: 0,
+  const RAGE_COST = Object.freeze({ charge: 0, heroicstrike: 15, revenge: 5, shieldslam: 20, taunt: 0, thunder: 20, wall: 0,
     mortal: 30, slam: 15, rend: 10, cleave: 20, execute: 15, bloodthirst: 30,
     whirlwind: 25, deathwish: 10, maul: 15, swipe: 20, roar: 0, regen: 1, shieldblock: 10, concussion: 15, laststand: 0, piercinghowl: 10,
     hamstring: 10, bloodrage: 0, sunder: 15, overpower: 5, demoshout: 10, mockingblow: 10, disarm: 20, retaliation: 0, intimshout: 25, challshout: 5, shieldbash: 10 });

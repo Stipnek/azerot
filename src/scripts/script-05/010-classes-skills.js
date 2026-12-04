@@ -3,11 +3,11 @@
   const CLASSES = {
     warrior: { name: 'Воин', icon: '⚔️', def: 'prot',
       specs: {
-        prot: { name: 'Защита', role: 'tank', hp: 1456, atk: 62, armor: 0.35, res: 0.05, spd: 100, crit: 0.08, threat: 3, type: 'phys', passives: [{ id: 'deflect', name: 'Отражение', icon: '🤺', text: '+5% к шансу парировать прямой физический удар (вместе с Парированием тренера — 10%); парирование открывает Реванш' }, { id: 'protblock', name: 'Блок', icon: '🛡️', text: '5% шанс заблокировать прямой физический удар: −30% урона этого удара и доступ к Реваншу.' }], skills: ['heroicstrike', 'rend', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'shieldbash', 'demoshout', 'revenge', 'mockingblow', 'shieldblock', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'wall', 'slam'] },
-        arms: { name: 'Оружие', role: 'dd', hp: 1150, atk: 116, armor: 0.30, res: 0.05, spd: 105, crit: 0.12, threat: 1, type: 'phys', passives: [{ id: 'deepwounds', name: 'Глубокие раны', icon: '🩸', text: 'критический удар вешает на врага кровотечение на 3 хода' }], skills: ['heroicstrike', 'rend', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam'] },
+        prot: { name: 'Защита', role: 'tank', hp: 1456, atk: 62, armor: 0.35, res: 0.05, spd: 100, crit: 0.08, threat: 3, type: 'phys', passives: [{ id: 'deflect', name: 'Отражение', icon: '🤺', text: '+5% к шансу парировать прямой физический удар (вместе с Парированием тренера — 10%); парирование открывает Реванш' }, { id: 'protblock', name: 'Блок', icon: '🛡️', text: '5% шанс заблокировать прямой физический удар: −30% урона этого удара и доступ к Реваншу.' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'shieldbash', 'demoshout', 'revenge', 'mockingblow', 'shieldblock', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'wall', 'slam'] },
+        arms: { name: 'Оружие', role: 'dd', hp: 1150, atk: 116, armor: 0.30, res: 0.05, spd: 105, crit: 0.12, threat: 1, type: 'phys', passives: [{ id: 'deepwounds', name: 'Глубокие раны', icon: '🩸', text: 'критический удар вешает на врага кровотечение на 3 хода' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam'] },
         fury: { name: 'Неистовство', role: 'dd', hp: 1080, atk: 168, armor: 0.24, res: 0.05, spd: 100, crit: 0.14, threat: 1, type: 'phys', fury: true,
           auto: { name: 'Удар двумя мечами', icon: '⚔️', type: 'phys', hits: 2 },
-          passives: [{ id: 'furyladder', name: 'Неистовство', icon: '😡', text: 'скорость растёт ступенями с потерянным ХП, до +60%' }], skills: ['heroicstrike', 'rend', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam'] },
+          passives: [{ id: 'furyladder', name: 'Неистовство', icon: '😡', text: 'скорость растёт ступенями с потерянным ХП, до +60%' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam'] },
       } },
     paladin: { name: 'Паладин', icon: '🔨', def: 'holy',
       specs: {
@@ -76,6 +76,7 @@
   const SKILLS = {
     steady: { name: 'Оглушающий выстрел', icon: '💫', cd: 0, text: '100% урона цели и замедление на 20% на 2 хода (Classic, вместо «Верного выстрела» из поздних дополнений)' },
     heroic: { name: 'Удар героя', icon: '⚔️', cd: 0, text: '110% урона, много угрозы' },
+    charge: { name: 'Рывок', icon: '💨', cd: 0, text: 'Первый ход боя: воин бросается к цели — даже к дальнему врагу или заклинателю — и сразу бьёт с замаха, получает 9 ярости; цель (не босс) оглушена на ход.' },
     heroicstrike: { name: 'Удар героя', icon: '⚔️', cd: 0, text: '100% атаки, повышенная угроза. Отдельный удар после обычной автоатаки.' },
     revenge: { name: 'Реванш', icon: '↩️', cd: 1, text: '120% атаки, повышенная угроза. Доступен после блока, уклонения или парирования, в течение 2 своих ходов.' },
     shieldslam: { name: 'Мощный удар щитом', icon: '🛡️', cd: 2, text: '140% урона цели, очень много угрозы' },

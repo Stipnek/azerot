@@ -6,7 +6,7 @@ assert.ok(I,'integrated rules exported');
 function fixture(mainLevel,compLevel,alloc,integrated=true){return B.createBattle({encounter:'daily_wf_coast',level:30,main:'warrior',seed:13,party:[{cls:'warrior',spec:'arms',level:mainLevel,main:true,proto:'arms',integratedArms:integrated,talents:alloc},{cls:'warrior',spec:'arms',level:compLevel,proto:'arms',integratedArms:integrated,protoNoExtraActive:true}]});}
 // TALENT-03 (owner 2026-11-27) + step 3b (owner 2026-12-03, Classic rules): talents from 10, 5 points per tier; Mortal Strike (tier 7, level 40) and
 // Sweeping Strikes (tier 5, level 30) only through talents, companions take both on their line; Heroic Strike stays in the kit; Deep Wounds is the Classic talent (20/40/60%), not a level-15 baseline.
-const base=B.WARRIOR_TRAINER||[['heroicstrike',1],['rend',4],['thunder',6],['hamstring',8],['bloodrage',10],['taunt',10],['sunder',10],['overpower',12],['demoshout',14],['revenge',14],['mockingblow',16],['disarm',18],['cleave',20],['retaliation',20],['intimshout',22],['execute',24],['challshout',26],['slam',30]]; // CLASS-01
+const base=B.WARRIOR_TRAINER||[['heroicstrike',1],['rend',4],['charge',4],['thunder',6],['hamstring',8],['bloodrage',10],['taunt',10],['sunder',10],['overpower',12],['demoshout',14],['revenge',14],['mockingblow',16],['disarm',18],['cleave',20],['retaliation',20],['intimshout',22],['execute',24],['challshout',26],['slam',30]]; // CLASS-01
 for(let level=1;level<=B.XPC.cap;level++){
  const main=I.kit(level,{},true),comp=I.kit(level,{},false);
  assert.equal(new Set(main).size,main.length);assert.equal(new Set(comp).size,comp.length);
@@ -44,7 +44,7 @@ assert.equal(I.line(30).mortal,undefined);
 assert.equal(I.validate([],30).ok,false);
 assert.equal(I.validate(JSON.parse('{"constructor":1}'),30).ok,false);
 assert.equal(I.validate({axe:1,imprend:3},20).ok,false,'weapon specializations stay closed');
-assert.equal(I.validate({impcharge:2,imprend:3,deflection:2},20).ok,true,'Improved Charge is open (battle-start rage)');
+assert.equal(I.validate({impcharge:2,imprend:3,deflection:2},20).ok,true,'Improved Charge is open (Charge rage)');
 assert.equal(I.bleed(9,{deepwounds:3}).totalOfAtk,0);
 for(let rank=0;rank<=3;rank++)assert.ok(Math.abs(I.bleed(15,{deepwounds:rank}).totalOfAtk-[0,.2,.4,.6][rank])<1e-12);
 for(const [level,alloc] of [[20,I.line(20)],[30,I.line(30)]]){
@@ -61,7 +61,7 @@ for(const [level,alloc] of [[20,I.line(20)],[30,I.line(30)]]){
 {const state=fixture(30,14,{}),h=state.heroes[0];h.crit=1;h.rage=100;for(const e of state.enemies){e.hp=1e9;e.maxHp=1e9;e.atk=0;}
  let proc=false,steps=0;while(!state.over&&steps++<120){B.step(state);proc=proc||state.events.some(e=>e.t==='proc'&&e.proc==='deepwounds');state.events.length=0;}
  assert.equal(proc,false,'no Deep Wounds without the talent');}
-{const st=fixture(30,14,{impcharge:2,imprend:3,deflection:2});assert.ok(st.heroes[0].rage>=6,'Improved Charge rage at battle start');}
+{const st=fixture(30,14,{impcharge:2,imprend:3,deflection:2}),h=st.heroes[0];assert.equal(h.impCharge,2);let g=0;while(!st.over&&g++<50){const was=h.charged;h.rage=was?h.rage:0;B.step(st);if(!was&&h.charged){assert.ok(h.rage>=15,'Charge 9 + Improved Charge 6 rage');break;}}assert.ok(h.charged,'warrior charged on its first turn');}
 const h=fixture(30,14,I.line(30)).heroes[0];h.rage=100;
 assert.equal(B.rageCost(h,'mortal'),I.cost('mortal',h.tal));
 assert.equal(I.cost('mortal',{ihs:3}),B.RAGE_COST.mortal,'Improved Heroic Strike no longer changes Mortal Strike');

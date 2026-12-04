@@ -5,8 +5,8 @@
      на 15–30, последнее на 30. Оружие — как в утверждённых правилах интегрированного воина (Размах 20, Казнь 24, Мощный удар 30). */
   const ABILITY_UNLOCKS = {
     /* TALENT-03: умения-таланты (Мощный удар щитом, Кровожадность, Жажда смерти, Смертельный удар) — только через таланты; на их место — умения тренера Classic. */
-    'warrior:prot': { heroicstrike: 1, rend: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, shieldbash: 12, demoshout: 14, revenge: 14, mockingblow: 16, shieldblock: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, wall: 28, slam: 30 },
-    'warrior:fury': { heroicstrike: 1, rend: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, demoshout: 14, revenge: 14, mockingblow: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, slam: 30 },
+    'warrior:prot': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, shieldbash: 12, demoshout: 14, revenge: 14, mockingblow: 16, shieldblock: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, wall: 28, slam: 30 },
+    'warrior:fury': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, demoshout: 14, revenge: 14, mockingblow: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, slam: 30 },
     'paladin:holy': { hshock: 1, holylight: 1, hoj: 23, divinefavor: 30 },
     'paladin:prot': { pjudgement: 1, pconsecrate: 1, holyshield: 23, hoj: 30 },
     'paladin:ret': { crusader: 1, judgement: 1, hoj: 20, seal: 25, hammer: 30 },
@@ -29,7 +29,7 @@
     'warlock:aff': { shadowbolt: 1, corruption: 1, agony: 23, deathcoil: 30 },
     'warlock:demo': { shadowbolt: 1, corruption: 1, demonarmor: 23, feldom: 30 },
     'warlock:destro': { searing: 1, immolate: 1, shadowburn: 23, conflag: 30 },
-    'warrior:arms': { heroicstrike: 1, rend: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, demoshout: 14, revenge: 14, mockingblow: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, slam: 30 }
+    'warrior:arms': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, demoshout: 14, revenge: 14, mockingblow: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, slam: 30 }
   };
   const abilityProgression = makeAbilityProgression(ABILITY_UNLOCKS);
   /* Владелец, 27 ноября: ключевые таланты-состояния открываются как последний талант ветки (в Classic Облик Тьмы — 31-очковый талант, 40 уровень),

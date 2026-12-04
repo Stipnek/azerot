@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict');
 const B=require('./lib_engine_load.cjs')();
 const T=B.neutralTraining,plain=x=>JSON.parse(JSON.stringify(x));
-const expected={warrior:['heroicstrike','rend','thunder','hamstring','bloodrage','taunt','sunder','overpower','demoshout','revenge','mockingblow','disarm','cleave','retaliation','intimshout','execute','challshout','slam'],paladin:['crusader','judgement','hoj'],druid:['wrath','moonfire','entangle'],priest:['smiteh','swp','mindblast'],mage:['fireball','frostbolt','missiles'],hunter:['raptor','serpent','arcshot'],rogue:['sinister','eviscerate','sliceanddice'],warlock:['shadowbolt','immolate','corruption']};
-const LEVELS={warrior:[1,4,6,8,10,10,10,12,14,14,16,18,20,20,22,24,26,30],paladin:[1,4,8],druid:[1,4,8],priest:[1,4,10],mage:[1,4,8],hunter:[1,4,6],rogue:[1,1,10],warlock:[1,1,4]}; // PLAY-11 (owner 2026-11-27, option A): Classic trainer levels; warrior: CLASS-01 full Classic trainer list (owner 2026-11-28)
+const expected={warrior:['heroicstrike','rend','charge','thunder','hamstring','bloodrage','taunt','sunder','overpower','demoshout','revenge','mockingblow','disarm','cleave','retaliation','intimshout','execute','challshout','slam'],paladin:['crusader','judgement','hoj'],druid:['wrath','moonfire','entangle'],priest:['smiteh','swp','mindblast'],mage:['fireball','frostbolt','missiles'],hunter:['raptor','serpent','arcshot'],rogue:['sinister','eviscerate','sliceanddice'],warlock:['shadowbolt','immolate','corruption']};
+const LEVELS={warrior:[1,4,4,6,8,10,10,10,12,14,14,16,18,20,20,22,24,26,30],paladin:[1,4,8],druid:[1,4,8],priest:[1,4,10],mage:[1,4,8],hunter:[1,4,6],rogue:[1,1,10],warlock:[1,1,4]}; // PLAY-11 (owner 2026-11-27, option A): Classic trainer levels; warrior: CLASS-01 full Classic trainer list (owner 2026-11-28)
 assert.ok(T&&Object.isFrozen(T));assert.equal(T.specLevel,10); // step 3b: training kit until 10assert.ok(Object.isFrozen(T.classes));
 assert.deepEqual(plain(T.classes).sort(),Object.keys(expected).sort());
 assert.deepEqual(Object.keys(B.CLASSES).sort(),Object.keys(expected).sort());
