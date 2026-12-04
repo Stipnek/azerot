@@ -35,8 +35,11 @@
       h.effects.push({ kind: 'stance', turns: 999, src: h.id, name: s.name, icon: s.icon, permanent: true, desc: s.desc });
     });
     if (!ws.length) return;
-    const w = ws[0], b = WARRIOR_PERMANENT[0];
-    st.heroes.forEach(function (h) { if (!h.dummy) h.effects.push({ kind: 'bshout', turns: 999, src: w.id, name: b.name, icon: b.icon, permanent: true, desc: b.desc }); });
+    /* Улучшенный боевой крик (Classic: сила атаки крика +5% за ранг): кричит воин с лучшим рангом, бонус крика ×(1 + 0,05 × ранг). */
+    const rk = function (x) { return (x.wt && x.wt.impbattleshout) || 0; };
+    const w = ws.reduce(function (a, x) { return rk(x) > rk(a) ? x : a; }, ws[0]), b = WARRIOR_PERMANENT[0], ibs = rk(w);
+    const amt = ibs ? WARRIOR_CLASSIC.shout * (1 + WARRIOR_TALENT_FX.impbattleshout * ibs) : 0;
+    st.heroes.forEach(function (h) { if (!h.dummy) h.effects.push(Object.assign({ kind: 'bshout', turns: 999, src: w.id, name: b.name, icon: b.icon, permanent: true, desc: b.desc }, amt ? { amt: amt, desc: '+' + Math.round(amt * 1000) / 10 + '% урона всему отряду; воин кричит перед боем' } : {})); });
   }
   /* One priority list for every warrior (main from level 1, companions, all specs): the spec decides tank or damage priorities
      and adds its talent abilities; no ability of the kit is left unused when its situation comes. */
@@ -57,10 +60,18 @@
     if (!tgt.boss) { addEffect(tgt, { kind: 'stun', turns: 2, src: h.id, name: SKILLS.charge.name, icon: SKILLS.charge.icon }); emit(st, { t: 'debuff', tgt: tgt.id }); }
     return tgt;
   }
+  /* Таланты воина на механиках, которые уже есть (владелец 2026-12-04, «всё что можно сделать уже делай»). Classic → ходы: длительность
+     умножается и округляется случайно (3,6 хода = 3 хода и 60% шанс на четвёртый, адаптация), без ранга случайность не тратится. */
+  const WARRIOR_TALENT_FX = Object.freeze({ impoverpower: 0.25, imphamstring: 0.05, boomingvoice: 0.10, impdemo: 0.08, impbattleshout: 0.05, impsunder: 1, impdisarm: 0.10, impshieldbash: 0.5 });
   function warriorTurn(st, h) {
     const foes = alive(st.enemies); if (!foes.length) return;
     const t = focusEnemy(st), multi = foes.length >= 2, mode = h.neutralTraining ? 'none' : h.spec, tank = mode === 'prot';
     const T = h.wt || {};
+    const R = function (id) { return (h.wt && h.wt[id]) || protoRank(h, id); }, FX = WARRIOR_TALENT_FX;
+    const dur = function (base, mul) { const x = base * mul, n = Math.floor(x + 1e-9); return n + (x - n > 1e-9 && st.rnd() < x - n ? 1 : 0); };
+    const opX = function (extra) { return R('impoverpower') ? Object.assign({ critBonus: FX.impoverpower * R('impoverpower') }, extra) : extra; };
+    const ham = function (e) { ui(e, 'slow', { amt: 0.2, turns: 3 }, 'hamstring'); if (R('imphamstring') && !e.boss && st.rnd() < FX.imphamstring * R('imphamstring')) ui(e, 'root', { turns: 2 }, 'hamstring'); };
+    const demo = function (e) { ui(e, 'weak', Object.assign({ turns: dur(4, 1 + FX.boomingvoice * R('boomingvoice')) }, R('impdemo') ? { amt: 0.15 * (1 + FX.impdemo * R('impdemo')) } : {}), 'demoshout'); };
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) { return has(s) && !h.cd[s] && canPayRage(h, s) && (s !== 'revenge' || h.revengeReady > 0) && (s !== 'overpower' || h.overpowerReady > 0); };
     const spare = function (s, keep) { return sk(s) && h.rage >= rageCost(h, s) + (keep || 0); };
@@ -80,21 +91,21 @@
     if (sk('retaliation') && pct(h) < 0.5 && attackers.length >= 2) { use(st, h, 'retaliation'); addEffect(h, { kind: 'reflect', amt: 0.5, dtype: 'phys', meleeOnly: true, turns: 4, src: h.id, name: SKILLS.retaliation.name, icon: SKILLS.retaliation.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
     const scared = attackers.filter(function (e) { return !e.boss; });
     if (((pct(h) < (tank ? 0.25 : 0.5) && scared.length >= 2) || (!tank && scared.length >= 3)) && spare('intimshout')) { use(st, h, 'intimshout'); attackers.filter(function (e) { return !e.boss; }).forEach(function (e) { ui(e, 'stun', { turns: 2 }, 'intimshout'); }); return; }
-    if (!tank && sk('overpower')) { use(st, h, 'overpower'); h.overpowerReady = 0; w('overpower', t, 1.2, { noDodge: true }); return; }
+    if (!tank && sk('overpower')) { use(st, h, 'overpower'); h.overpowerReady = 0; w('overpower', t, 1.2, opX({ noDodge: true })); return; }
     /* Enemies on allies: the tank takes them back; a damage warrior pulls one off a healer or a weak ally. */
     const loose = foes.filter(function (e) { const a = on(e); return a && a !== h && !isTank(a); });
     const rescue = loose.filter(function (e) { const a = on(e); return tank || a.role === 'heal' || pct(a) < 0.5 || !tankAlive; });
     if (sk('challshout') && rescue.length >= (tank ? 3 : 2) && (!tank || h.cd.taunt)) { use(st, h, 'challshout'); alive(st.enemies).forEach(function (e) { tauntOne(e, 'challshout'); }); log(st, h.name + ': «Вызывающий крик», все враги переключаются на него', 'skill'); return; }
     const save = rescue.sort(function (a, b) { return b.atk - a.atk; })[0];
     if (save && sk('taunt')) { use(st, h, 'taunt'); doTaunt(st, h, 'taunt', save); if (T.imptaunt) h.cd.taunt = Math.max(1, h.cd.taunt - T.imptaunt); return; }
-    if (!tank && save && !hasEffOn(save, 'slow', SKILLS.hamstring.name) && h.cd.taunt && spare('hamstring')) { use(st, h, 'hamstring'); w('hamstring', save, 0.25); if (save.hp > 0) ui(save, 'slow', { amt: 0.2, turns: 3 }, 'hamstring'); return; }
+    if (!tank && save && !hasEffOn(save, 'slow', SKILLS.hamstring.name) && h.cd.taunt && spare('hamstring')) { use(st, h, 'hamstring'); w('hamstring', save, 0.25); if (save.hp > 0) ham(save); return; }
     if (save && (!tank || on(save).role === 'heal') && spare('mockingblow')) { use(st, h, 'mockingblow'); w('mockingblow', save, 0.5, { threatBonus: 2 }); if (save.hp > 0) tauntOne(save, 'mockingblow'); return; }
     const stunE = foes.filter(function (e) { return !e.boss && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (stunE && sk('concussion') && pct(h) < 0.6) { use(st, h, 'concussion'); ui(stunE, 'stun', { turns: 2 }, 'concussion'); return; }
     const armed = attackers.filter(function (e) { return !e.boss && e.type !== 'magic' && !hasEffOn(e, 'disarm'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-    if (armed && pct(h) < (tank ? 0.5 : 0.6) && spare('disarm', tank ? 0 : 10)) { use(st, h, 'disarm'); ui(armed, 'disarm', { turns: 3 }, 'disarm'); return; }
+    if (armed && pct(h) < (tank ? 0.5 : 0.6) && spare('disarm', tank ? 0 : 10)) { use(st, h, 'disarm'); ui(armed, 'disarm', { turns: dur(3, 1 + FX.impdisarm * R('impdisarm')) }, 'disarm'); return; }
     const caster = foes.filter(function (e) { return !e.boss && WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 && !hasEffOn(e, 'silence') && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-    if (caster && spare('shieldbash', 10)) { use(st, h, 'shieldbash'); w('shieldbash', caster, 0.2, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { turns: 2 }, 'shieldbash'); return; }
+    if (caster && spare('shieldbash', 10)) { use(st, h, 'shieldbash'); w('shieldbash', caster, 0.2, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { turns: 2 + (R('impshieldbash') && st.rnd() < FX.impshieldbash * R('impshieldbash') ? 1 : 0) }, 'shieldbash'); return; }
     if (!tank && sk('execute') && pct(t) < 0.2) { use(st, h, 'execute'); w('execute', t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85)); return; }
     if (tank) {
       const tt = tankTarget(st, h);
@@ -104,19 +115,19 @@
       if (sk('revenge')) { use(st, h, 'revenge'); w('revenge', tt, PROT_CFG.revengeMultiplier, { threatBonus: 2 }); if (T.imprevenge && tt.hp > 0 && !tt.boss && st.rnd() < 0.15 * T.imprevenge) ui(tt, 'stun', { turns: 2 }, 'revenge'); return; }
       if (sk('shieldblock') && !hasEff(h, 'sblock') && attackers.length && h.rage >= RAGE_COST.shieldblock + (has('shieldslam') ? RAGE_COST.shieldslam : 0)) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: 1 + (T.impshieldblock || 0), turns: SHIELD_BLOCK.turns, src: h.id, name: 'Блок щитом', icon: '🛡️' }); emit(st, { t: 'buff', tgt: h.id }); return; }
       const nw = foes.filter(function (e) { return !hasEffOn(e, 'weak'); });
-      if (nw.length >= 2 && spare('demoshout')) { use(st, h, 'demoshout'); nw.forEach(function (e) { ui(e, 'weak', { turns: 4 }, 'demoshout'); }); return; }
+      if (nw.length >= 2 && spare('demoshout')) { use(st, h, 'demoshout'); nw.forEach(demo); return; }
       if (multi && spare('cleave')) { use(st, h, 'cleave'); w('cleave', tt, 0.8, { threatBonus: 1.5 }); const o = alive(st.enemies).find(function (e) { return e !== tt; }); if (o) w('cleave', o, 0.8, { threatBonus: 1.5 }); return; }
       const tsT = tt.effects.find(function (x) { return x.kind === 'sunder'; });
       if ((!tsT || tsT.stacks < 3) && spare('sunder', 5)) { use(st, h, 'sunder'); if (tsT) { tsT.stacks += 1; tsT.turns = 8; } else tt.effects.push({ kind: 'sunder', amt: 0.03, stacks: 1, turns: 8, src: h.id, name: SKILLS.sunder.name, icon: SKILLS.sunder.icon }); addThreat(tt, h, h.atk * 1.2 * (h.threatMult || 1)); emit(st, { t: 'debuff', tgt: tt.id }); return; }
       if (!multi && h.rage >= 50 && spare('slam')) { use(st, h, 'slam'); w('slam', tt, 1.0, { threatBonus: 1.2 }); return; }
       if (pct(t) < 0.2 && h.rage >= 30 && spare('execute')) { use(st, h, 'execute'); w('execute', t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85)); return; }
-      if (sk('overpower')) { use(st, h, 'overpower'); h.overpowerReady = 0; w('overpower', tt, 1.2, { noDodge: true, threatBonus: 1.2 }); return; }
+      if (sk('overpower')) { use(st, h, 'overpower'); h.overpowerReady = 0; w('overpower', tt, 1.2, opX({ noDodge: true, threatBonus: 1.2 })); return; }
       if (h.rage >= 35 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
     } else {
       if (sk('deathwish') && h.rage >= RAGE_COST.deathwish + (has('bloodthirst') ? RAGE_COST.bloodthirst : 0) && !hasEff(h, 'deathwish') && pct(h) >= 0.4) { use(st, h, 'deathwish'); addEffect(h, { kind: 'deathwish', turns: 3, src: h.id, name: 'Жажда смерти', icon: '🔥' }); emit(st, { t: 'buff', tgt: h.id }); return; }
       if ((h.integratedArms || h.proto === 'arms') && has('sweeping') && multi && !h.sweepCharges && !h.cd.sweeping && h.rage >= ARMS_PROTO.sweeping.rage) { const S = ARMS_PROTO.sweeping; h.rage -= S.rage; h.lastRageSpent = S.rage; h.totalRageSpent = (h.totalRageSpent || 0) + S.rage; h.cd.sweeping = S.cd; h.sweepCharges = S.charges; h.sweepTurns = S.turns; emit(st, { t: 'skill', src: h.id, skill: 'sweeping', name: 'Размашистые удары', icon: '🌀' }); return; }
       const nwd = foes.filter(function (e) { return !hasEffOn(e, 'weak'); });
-      if (nwd.length >= 2 && attackers.length >= 2 && pct(h) < 0.8 && spare('demoshout')) { use(st, h, 'demoshout'); nwd.forEach(function (e) { ui(e, 'weak', { turns: 4 }, 'demoshout'); }); return; }
+      if (nwd.length >= 2 && attackers.length >= 2 && pct(h) < 0.8 && spare('demoshout')) { use(st, h, 'demoshout'); nwd.forEach(demo); return; }
       if (sk('thunder') && foes.length >= 3) { use(st, h, 'thunder'); aoe(st, h, 0.55, { skill: 'thunder', threatBonus: 1 }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.10, turns: 3, src: h.id, name: 'Удар грома', icon: '⚡' }); }); return; }
       if (sk('mortal')) { use(st, h, 'mortal'); w('mortal', t, 1.8); if (t.hp > 0) addEffect(t, { kind: 'healred', amt: 0.25, stacks: 1, turns: 3, src: h.id, name: 'Смертельный удар', icon: '💀' }); return; }
       if (sk('bloodthirst')) { use(st, h, 'bloodthirst'); w('bloodthirst', t, 1.6); addEffect(h, { kind: 'btheal', charges: 3, turns: 4, src: h.id, name: 'Кровожадность', icon: '🩸' }); return; }
@@ -127,7 +138,7 @@
       if (!h.neutralTraining && h.rage >= 50 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', t, PROT_CFG.heroicMultiplier); return; } /* Classic: rage dump (шаг 3б: Смертельный удар и Кровожадность теперь с 40 — у спека сброс ярости не ждёт их; учебный набор без изменений) */
     }
     const notWeak = foes.filter(function (e) { return !hasEffOn(e, 'weak'); });
-    if (notWeak.length >= 2 && (attackers.length || tank || foes.some(function (e) { const a = on(e); return a && !isTank(a); })) && spare('demoshout', tank ? 0 : 15)) { use(st, h, 'demoshout'); notWeak.forEach(function (e) { ui(e, 'weak', { turns: 4 }, 'demoshout'); }); return; }
+    if (notWeak.length >= 2 && (attackers.length || tank || foes.some(function (e) { const a = on(e); return a && !isTank(a); })) && spare('demoshout', tank ? 0 : 15)) { use(st, h, 'demoshout'); notWeak.forEach(demo); return; }
     if (multi && spare('cleave', 10)) { use(st, h, 'cleave'); w('cleave', t, 0.8, { threatBonus: tank ? 1.5 : 1 }); const o = alive(st.enemies).find(function (e) { return e !== t; }); if (o) w('cleave', o, 0.8, { threatBonus: tank ? 1.5 : 1 }); return; }
     const rendOn = t.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание'; });
     if (!rendOn && pct(t) > 0.5 && spare('rend', tank ? 10 : 0)) { use(st, h, 'rend'); const ir = protoRank(h, 'imprend'); addEffect(t, { kind: 'dot', bleed: true, mult: 0.12 * (1 + (ir ? ARMS_PROTO.impRend[ir - 1] : 0)), turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
@@ -137,7 +148,7 @@
       if (f) { f.stacks = Math.min(5, f.stacks + 1); f.turns = 8; } else sT.effects.push({ kind: 'sunder', amt: 0.03, stacks: 1, turns: 8, src: h.id, name: SKILLS.sunder.name, icon: SKILLS.sunder.icon });
       addThreat(sT, h, h.atk * 1.2 * (h.threatMult || 1)); emit(st, { t: 'debuff', tgt: sT.id }); return;
     }
-    if (!hasEffOn(t, 'slow', SKILLS.hamstring.name) && pct(t) > 0.3 && spare('hamstring', 15)) { use(st, h, 'hamstring'); w('hamstring', t, 0.25); if (t.hp > 0) ui(t, 'slow', { amt: 0.2, turns: 3 }, 'hamstring'); return; }
+    if (!hasEffOn(t, 'slow', SKILLS.hamstring.name) && pct(t) > 0.3 && spare('hamstring', 15)) { use(st, h, 'hamstring'); w('hamstring', t, 0.25); if (t.hp > 0) ham(t); return; }
     if (spare('slam', tank ? 10 : 0)) { use(st, h, 'slam'); w('slam', t, 1.0); return; }
     if (spare('heroicstrike', tank ? 10 : 15)) { use(st, h, 'heroicstrike'); w('heroicstrike', tank ? tankTarget(st, h) : t, PROT_CFG.heroicMultiplier, { threatBonus: tank ? 1.5 : 1 }); return; }
   }

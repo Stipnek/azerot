@@ -113,4 +113,6 @@
   }
   function cleanGear(h){const items=cleanInventory(h.items);return Object.fromEntries(gearItems.filter(i=>items[i.id]&&h.gear?.[i.slot]===i.id&&canEquipQuestGear(h,i)).map(i=>[i.slot,i.id]));}
   function equipmentStats(k){const out={};if(k!=='me'||!S.hero)return out;for(const i of gearItems)if(S.hero.items?.[i.id]&&S.hero.gear?.[i.slot]===i.id&&canEquipQuestGear(S.hero,i))for(const key of ['armorFlat','stamina','strength','agility','intellect'])if(i[key])out[key]=(out[key]||0)+i[key];return out;}
+  /* Тип надетого оружия главного героя (шаг: типы оружия, 2026-12-04); у спутников снаряжения нет — движок берёт тип стартового оружия класса. */
+  function equippedWeapon(k){if(k!=='me'||!S.hero)return undefined;const i=gearItems.find(x=>x.slot==='mainhand'&&S.hero.gear?.mainhand===x.id&&S.hero.items?.[x.id]&&canEquipQuestGear(S.hero,x));return i&&i.weaponType||null;}
   function hasMorbentsBane(){return !!S.hero&&[1,2].includes(qState('cl_sven15'));}

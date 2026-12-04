@@ -5,7 +5,7 @@
     const party = keys.map(function (key) { const g = tavRec(key); return {
       ...armsLoadout(key), cls: clsOf(key), spec: specKey(key), level: hLevel(key), main: S.hero ? key === 'me' : key === S.main,
       race: key === 'me' ? S.hero && S.hero.race : g && g.race,
-      statBonuses:equipmentStats(key), rb: tavBonus(g), pet: petFor(key)
+      statBonuses:equipmentStats(key), weapon:equippedWeapon(key), rb: tavBonus(g), pet: petFor(key)
     }; });
     return B.createBattle({ party: party, main: S.main, encounter: 'test', level: S.level, seed: 1 }).heroes[keys.indexOf(k)];
   }

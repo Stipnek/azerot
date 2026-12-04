@@ -23,7 +23,7 @@
       [4, 'mainhand', 'Правая рука', wname, wen, { stamina: 1, [primary]: 1 }, STARTER_ICONS[weapon]]];
     rows.forEach(function (r) {
       gearItems.push(Object.assign({ id: 920000 + ci * 10 + r[0], slot: r[1], label: r[2], name: r[3], englishName: r[4], requiredLevel: 1, price: 1, color: '#ffffff',
-        origin: 'azerot', starterKit: cls, allowedClasses: [cls], iconPath: r[6] }, r[5]));
+        origin: 'azerot', starterKit: cls, allowedClasses: [cls], iconPath: r[6] }, r[1] === 'mainhand' ? { weaponType: weapon } : {}, r[5]));
     });
   });
   function starterKitItems(cls) { return gearItems.filter(function (i) { return i.starterKit === cls; }); }

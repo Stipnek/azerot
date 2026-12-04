@@ -2,7 +2,7 @@
      Шаг 3б (владелец 2026-12-03, «всё как в классике»): первое очко на 10, дальше 1 за уровень (51 к 60); следующий ряд — после 5 очков в дереве
      (ряд 7 — 30 очков, 40 уровень). Раньше (решение B) ряды были сжаты до 3 очков и таланты открывались на 15. У каждого спека своя раскладка (сохранение героя), действует только дерево текущего спека.
      Умения, которые в Classic давали таланты, открываются только талантом; спутники берут их автоматически по своей линии.
-     Эффекты — по Classic; где механики нет (крики, стойки, Перехват, Разоружение, Раскол брони, оглушения героев), узел закрыт.
+     Эффекты — по Classic; где механики нет (Перехват, Ярость берсерка, оглушения героев врагами), узел закрыт. 2026-12-04: крики, Раскол брони, Разоружение и Удар щитом открыты (WARRIOR_TALENT_FX в 220).
      Числа с пометкой «адаптация» переводят секунды Classic в ходы автобоя — это предложение, баланс проверяется симуляторами. */
   const TALENTS_CORE = __AZEROT_CORE_TALENTS__(SKILLS, LEVEL_MAX, XPC); /* src/core/talents.js */
   const TALENT_CFG = TALENTS_CORE.TALENT_CFG, talentPoints = TALENTS_CORE.talentPoints, talentTierLevel = TALENTS_CORE.talentTierLevel,
@@ -12,14 +12,14 @@
   const pctTxt = function (a) { return a.map(function (x) { return Math.round(x * 1000) / 10; }).join('/') + '%'; };
   const WARRIOR_FURY = makeTalentRules({ key: 'warrior:fury',
     tree: [
-      { id: 'boomingvoice', tier: 1, max: 5, ru: 'Зычный голос', en: 'Booming Voice', unavailable: true },
+      { id: 'boomingvoice', tier: 1, max: 5, ru: 'Зычный голос', en: 'Booming Voice', text: 'Деморализующий крик действует на 10% дольше за ранг: 4 хода → до 6 на 5/5 (дробная часть — шанс на лишний ход; адаптация). Classic: +10% длительности и радиуса Боевого и Деморализующего крика; радиуса и срока Боевого крика в автобое нет — он на весь бой.' },
       { id: 'cruelty', tier: 1, max: 5, ru: 'Жестокость', en: 'Cruelty', text: 'Шанс критического удара +1% за ранг (Classic).' },
-      { id: 'impdemo', tier: 2, max: 5, ru: 'Улучшенный деморализующий крик', en: 'Improved Demoralizing Shout', unavailable: true },
+      { id: 'impdemo', tier: 2, max: 5, ru: 'Улучшенный деморализующий крик', en: 'Improved Demoralizing Shout', text: 'Деморализующий крик ослабляет урон врагов сильнее: 15% → ×(1 + 8% за ранг), 21% на 5/5 (Classic: сила атаки от крика +8% за ранг).' },
       { id: 'unbridled', tier: 2, max: 5, ru: 'Необузданный гнев', en: 'Unbridled Wrath', text: 'Удар автоатаки с шансом ' + pctTxt([0.08, 0.16, 0.24, 0.32, 0.40]) + ' даёт ещё 1 ярость (Classic).' },
       { id: 'impcleave', tier: 3, max: 3, ru: 'Улучшенный рассекающий удар', en: 'Improved Cleave', text: 'Урон Рассекающего удара +10/20/30%. Classic: +40/80/120% к бонусу урона Рассекающего удара (адаптация).' },
       { id: 'piercinghowl', tier: 3, max: 1, ru: 'Пронзительный вой', en: 'Piercing Howl', active: 'piercinghowl', text: 'Открывает умение «Пронзительный вой»: все враги медленнее на 20% на 3 хода (Classic: −50% скорости на 6 с; адаптация).' },
       { id: 'bloodcraze', tier: 3, max: 3, ru: 'Кровавое бешенство', en: 'Blood Craze', text: 'После полученного критического удара восстанавливает 1/2/3% максимума ХП за 3 хода (Classic: за 6 с).' },
-      { id: 'impbattleshout', tier: 3, max: 5, ru: 'Улучшенный боевой крик', en: 'Improved Battle Shout', unavailable: true },
+      { id: 'impbattleshout', tier: 3, max: 5, ru: 'Улучшенный боевой крик', en: 'Improved Battle Shout', text: 'Боевой крик даёт отряду больше урона: 5% → ×(1 + 5% за ранг), 6,25% на 5/5 (Classic: сила атаки от крика +5% за ранг). Кричит воин отряда с лучшим рангом.' },
       { id: 'dualwield', tier: 4, max: 5, ru: 'Специализация на бое двумя оружиями', en: 'Dual Wield Specialization', text: 'Урон второй руки +5% за ранг (Classic); в автобое автоатака двумя мечами сильнее на 2,5% за ранг.' },
       { id: 'impexecute', tier: 4, max: 2, ru: 'Улучшенная казнь', en: 'Improved Execute', text: 'Казнь требует на 2/5 ярости меньше (Classic).' },
       { id: 'enrage', tier: 4, max: 5, ru: 'Исступление', en: 'Enrage', text: 'После полученного критического удара урон +5% за ранг на 3 своих хода (Classic: 12 с или 12 ударов; адаптация).' },
@@ -52,12 +52,12 @@
       { id: 'impshieldblock', tier: 3, max: 3, ru: 'Улучшенный блок щитом', en: 'Improved Shield Block', req: 'shieldspec', text: 'Блок щитом блокирует ещё 1 удар за ранг (Classic: ещё один удар и дольше действует).' },
       { id: 'imprevenge', tier: 3, max: 3, ru: 'Улучшенный реванш', en: 'Improved Revenge', text: 'Реванш с шансом 15/30/45% оглушает цель (не босса): она пропускает следующий ход (Classic: оглушение на 3 с).' },
       { id: 'defiance', tier: 3, max: 5, ru: 'Непокорность', en: 'Defiance', text: 'Угроза +3% за ранг (Classic: в оборонительной стойке; стоек в игре нет).' },
-      { id: 'impsunder', tier: 4, max: 3, ru: 'Улучшенный раскол брони', en: 'Improved Sunder Armor', unavailable: true },
-      { id: 'impdisarm', tier: 4, max: 3, ru: 'Улучшенное разоружение', en: 'Improved Disarm', unavailable: true },
+      { id: 'impsunder', tier: 4, max: 3, ru: 'Улучшенный раскол брони', en: 'Improved Sunder Armor', text: 'Раскол брони требует на 1/2/3 ярости меньше (Classic).' },
+      { id: 'impdisarm', tier: 4, max: 3, ru: 'Улучшенное разоружение', en: 'Improved Disarm', text: 'Разоружение действует на 10/20/30% дольше: 3 хода → 3,3/3,6/3,9 (дробная часть — шанс на четвёртый ход; адаптация). Classic: +1/2/3 с к 10 с.' },
       { id: 'imptaunt', tier: 4, max: 2, ru: 'Улучшенная провокация', en: 'Improved Taunt', text: 'Перезарядка Провокации −1 ход за ранг (Classic: −1/−2 с из 10; адаптация).' },
       { id: 'impwall', tier: 5, max: 2, ru: 'Улучшенная глухая оборона', en: 'Improved Shield Wall', text: 'Глухая оборона действует на 1/2 хода дольше (Classic: +3/+5 с из 10).' },
       { id: 'concussion', tier: 5, max: 1, ru: 'Оглушающий удар', en: 'Concussion Blow', active: 'concussion', text: 'Открывает умение «Оглушающий удар»: враг (не босс) пропускает следующий ход (Classic: оглушение на 5 с).' },
-      { id: 'impshieldbash', tier: 5, max: 2, ru: 'Улучшенный удар щитом', en: 'Improved Shield Bash', unavailable: true },
+      { id: 'impshieldbash', tier: 5, max: 2, ru: 'Улучшенный удар щитом', en: 'Improved Shield Bash', text: 'Удар щитом с шансом 50/100% продлевает немоту заклинателя на 1 ход (Classic: 50/100% шанс немоты на 3 с; сам Удар щитом в игре уже даёт немоту на ход — адаптация).' },
       { id: 'onehand', tier: 6, max: 5, ru: 'Специализация на одноручном оружии', en: 'One-Handed Weapon Specialization', text: 'Физический урон оружием +2% за ранг (Classic: с одноручным оружием).' },
       { id: 'shieldslam', tier: 7, max: 1, ru: 'Мощный удар щитом', en: 'Shield Slam', active: 'shieldslam', req: 'concussion', text: 'Открывает умение «Мощный удар щитом»: 140% урона цели, очень много угрозы.' }
     ],
@@ -190,6 +190,7 @@
   function talentRageNeed(h, skill) {
     const base = RAGE_COST[skill];
     if (skill === 'execute' && specTalentRank(h, 'impexecute')) return Math.max(0, base - [2, 5][specTalentRank(h, 'impexecute') - 1]);
+    if (skill === 'sunder' && specTalentRank(h, 'impsunder')) return Math.max(0, base - specTalentRank(h, 'impsunder')); /* Classic: −1/2/3 ярости */
     return base;
   }
   function talentDmgMul(src, opt, tgt) {

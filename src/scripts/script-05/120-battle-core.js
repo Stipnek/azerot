@@ -110,11 +110,11 @@
     if (src.pushNow && !opt.auto && !opt.dot) amt *= DISTANCE.pushback;
     if (src.deadZone && !opt.dot) amt *= DISTANCE.deadZone;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
-    if (src.side === 'enemy' && src.effects.some(function (f) { return f.kind === 'weak'; })) amt *= 0.85;
+    if (src.side === 'enemy') { const wk = src.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) amt *= 1 - (wk.amt || 0.15); } /* amt: Улучшенный деморализующий крик */
     if (src.stanceDealt) amt *= src.stanceDealt;
     if (tgt.stanceTaken) amt *= tgt.stanceTaken;
     if (src.side === 'enemy' && type !== 'magic' && src.effects.some(function (f) { return f.kind === 'disarm'; })) amt *= 0.6;
-    if (src.side === 'hero' && src.effects && src.effects.some(function (f) { return f.kind === 'bshout'; })) amt *= 1 + WARRIOR_CLASSIC.shout;
+    if (src.side === 'hero' && src.effects) { const bs = src.effects.find(function (f) { return f.kind === 'bshout'; }); if (bs) amt *= 1 + (bs.amt || WARRIOR_CLASSIC.shout); } /* amt: Улучшенный боевой крик */
     if (type === 'magic') { const vl = tgt.effects.find(function (f) { return f.kind === 'vuln'; }); if (vl) amt *= 1 + vl.amt * vl.stacks; }
     if (tgt.effects.some(function (f) { return f.kind === 'deathwish'; })) amt *= DEATHWISH.taken;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'howl'; })) amt *= 1.08;

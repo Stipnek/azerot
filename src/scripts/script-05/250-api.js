@@ -1,5 +1,6 @@
   const api = { armsProto: { CONFIG: ARMS_PROTO, TREE: ARMS_TREE, LINE: ARMS_LINE, BUILD_B: ARMS_BUILD_B, ACC_SCALES: ACC_SCALES, ACC_TIERS: ACC_TIERS, points: armsPoints, validate: armsValidate, change: armsChange, line: armsLine, buildAt: armsFromOrder, kit: armsKit, critMul: protoCritMul, migrateSave: armsMigrateSave, load: armsLoad, save: armsSave }, PROT_CFG, ENERGY_COST, canPayEnergy, ENERGY_CFG, RAGE_COST, rageCostText, canPayRage, rageCost, RAGE_CFG, rageConversion, gainRage, PRIMARY_NAMES, primaryKey, primaryStats, resourceType, HEALAUTO, AUTO, AUTO_MULT, AUTO_DEFAULT, autoOf, casterStaff, permanentEffects, auraOf, effSpd, FURY, RESTAT, RECOVERY, DUNGEONS, LOOT, dungeonXp, newRun, roomKey, startRoom, endRoom, runStatus, restRun, autoDecide, simulateRun, MANA_CFG, MANA_COST, enrageIn, LVL, lvlFactor, ABILITY_UNLOCKS, KEY_TALENT_LEVEL, CLASS_TOOLS, ENEMY_CURVE, SOLO_ENEMY_CURVE, SOLO_MAX_ENEMIES, GROUP_ENEMY_CURVE, DUNGEON_CURVE, dungeonCurve, enemyCurve, groupCurve, encounterCurve, heroStats, levelColor, xpFor, xpShares, xpNeed, XP_TABLE, XP_CURVE, xpReward, questsPerLevel, xpAt, levelOf, levelProgress, XPC, TYPE_NAMES, ROLE_NAMES, CLASSES, SKILLS, PETS, RACES, ENEMIES, ENCOUNTERS, specOf, createBattle, step, turnOrder, byId, pct, alive, lowHpBonus, leaderAura, AURAS };
   api.abilityProgression = abilityProgression;
+  api.WEAPON_TYPES = WEAPON_TYPES; api.HERO_WEAPON = HERO_WEAPON; api.WEAPON_SPEC = WEAPON_SPEC; api.WARRIOR_TALENT_FX = WARRIOR_TALENT_FX;
   /* Шаг 3б: тестовые уровни 40–60 (0 — выключено). Только тесты и симуляторы. */
   api.setTestCap = function (n) { n = Number(n) || 0; if (n !== 0 && (!Number.isInteger(n) || n <= XPC.cap || n > LEVEL_MAX)) throw new RangeError('Test cap must be 0 or ' + (XPC.cap + 1) + '..' + LEVEL_MAX); LEVEL_TEST_CAP = n; return ownLevelCap(); };
   api.levelCap = ownLevelCap;
@@ -15,7 +16,7 @@
        «Глубокие раны» — снова талант Classic (20/40/60% атаки за 4 тика), а не базовая пассивка с 15. «Улучшенный рывок» — +3/+6 ярости к Рывку (шаг 3б: Рывок — первый ход воина). */
     const P = api.armsProto;
     const base = WARRIOR_TRAINER.slice();
-    const CONFIG = Object.freeze(Object.assign({}, P.CONFIG, { perTier: TALENT_CFG.perTier, unavailable: Object.freeze(['impoverpower', 'axe', 'mace', 'sword', 'polearm', 'imphamstring']) }));
+    const CONFIG = Object.freeze(Object.assign({}, P.CONFIG, { perTier: TALENT_CFG.perTier, unavailable: Object.freeze([]) }));
     const TREE = Object.freeze(P.TREE.map(n => Object.freeze(Object.assign({}, n, { unavailable: CONFIG.unavailable.indexOf(n.id) !== -1 }))));
     const known = new Set(TREE.map(n => n.id));
     /* Шаг 3б: 5 очков на ряд, очки с 10 — Размашистые удары на 30, Смертельный удар на 40 (как в Classic). */
@@ -69,6 +70,9 @@
       if (id === 'sweeping') return 'Умение-талант: оружейные удары дополнительно поражают вторую цель.';
       if (id === 'mortal') return 'Умение-талант: 180% урона цели, лечение цели −25% на 3 хода.';
       if (id === 'impcharge') return 'Рывок даёт ещё +3/+6 ярости (Classic).';
+      if (id === 'impoverpower') return 'Шанс крита Превосходства +25/50% (Classic).';
+      if (id === 'imphamstring') return 'Подрезание сухожилий с шансом 5/10/15% обездвиживает не-босса на ход (Classic: на 5 с).';
+      if (id === 'sword' || id === 'axe' || id === 'mace' || id === 'polearm') return 'Специализация на оружии: действует только с оружием этого типа.';
       return 'Эффект по Classic, адаптирован к автобою; баланс тестовый.';
     }
     return Object.freeze({CONFIG,TREE,LINE,validate,change,line,cost,bleed,slots,kit,passives,describe,points:points,tierLevel:talentTierLevel});

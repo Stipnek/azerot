@@ -19,7 +19,7 @@ const specs = {me:'arms',low:'arms',healer:'holy'}, levels = {me:30,low:14,heale
 const context = vm.createContext({B,S,ARMS_HERO_MODE:true,SPEC_LEVEL:10,st:null,esc,
   document:{addEventListener(){}}, window:{alert(){alerts++;}},
   clsOf:k=>k==='me'?S.main:k==='healer'?'priest':'warrior',specKey:k=>specs[k],hLevel:k=>levels[k],
-  battleParty:()=>S.party,tavRec:()=>null,petFor:()=>null,heroName:k=>k,equipmentStats:()=>({}),hasMorbentsBane:()=>false,tavBonus:()=>0,
+  battleParty:()=>S.party,tavRec:()=>null,petFor:()=>null,heroName:k=>k,equipmentStats:()=>({}),equippedWeapon:()=>undefined,hasMorbentsBane:()=>false,tavBonus:()=>0,
   save(){writes++;if(allowSave)stored=JSON.stringify(S.hero);return allowSave;},showWorld(tab){assert.equal(tab,'hero');refreshes++;}
 });
 vm.runInContext(funcs+'\n'+partySource[0],context);
@@ -85,9 +85,10 @@ function checkPreview(id) {
   return ui;
 }
 checkPreview('imprend');checkPreview('imprend');
+// 2026-12-04: every Arms node is open (weapon specializations, Improved Overpower, Improved Hamstring); the locked-node branch stays for a future closed node.
 const locked=B.armsIntegrated.CONFIG.unavailable[0];
-assert.ok(locked);checkPreview(locked);
-click({armsHero:'first',armsNode:locked,armsDelta:'1'});
+assert.deepEqual(plain(B.armsIntegrated.CONFIG.unavailable),[]);
+if(locked){checkPreview(locked);click({armsHero:'first',armsNode:locked,armsDelta:'1'});}
 assert.deepEqual(plain(S.hero.armsTalents),{});assert.equal(writes,0);
 click({armsHero:'first',armsNode:'imprend',armsDelta:'1'});
 assert.equal(S.hero.armsTalents.imprend,1);assert.equal(writes,1);assert.equal(refreshes,1);
