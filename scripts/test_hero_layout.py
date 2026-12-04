@@ -39,9 +39,13 @@ def run(browser,url,label,size,profile,identity):
   # Slice 1 step 3 (D3, В41): skills are in the «Умения» tab, not in «Герой».
   expect(overview.locator('details.sk')).to_have_count(0)
   order=overview.evaluate("""e=>[...e.children].map(n=>n.querySelector('.hstats')?'stats':n.querySelector('details.sk')?'skills':n.querySelector('.sect')?.textContent==='Специализация'?'spec':'other')""")
-  assert order[:2]==['stats','spec'],order
+  # Owner 2026-12-04: no spec block in «Герой» (it made the tab shift on phones); the selector is in the «Умения» header, above the tabs.
+  assert order[0]=='stats' and 'spec' not in order,order
+  expect(page.locator('#w-hero [data-spec-switch], #w-hero [data-spec-pick]')).to_have_count(0)
   page.locator('#bnav [data-tab="book"]').click()
   book=page.locator('#w-book:visible');expect(book).to_have_count(1)
+  expect(book.locator('[data-spec-switch="book"] [data-spec-pick]')).to_have_count(len(page.evaluate('c=>Object.keys(Battle.CLASSES[c].specs)',cls)))
+  assert book.evaluate("e=>{const s=e.querySelector('[data-spec-switch=book]'),t=e.querySelector('.az-book-tabs');return !!(s&&t&&s.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING)}"),'selector above the book tabs'
   # Sector 2 (D7): the skill book. Sections; every skill tile opens a card with «У нас» and «Когда применяет».
   tabs=book.locator('[data-book-tab]').evaluate_all('ns=>ns.map(n=>n.dataset.bookTab)')
   # Owner 2026-12-02: «Таланты» only when the talent window can be opened (warrior 15+ here; mage has no tree yet).

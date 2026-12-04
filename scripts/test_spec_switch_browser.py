@@ -1,5 +1,6 @@
-"""TALENT-01 spec selector (owner 2026-11-27, mock-up A) in the built hero-mode game: one selector in the hero tab (talents button, points per spec)
-and the party tab (spec only); switching is a 2-second cast (В16) with a bar, cancellable, saved after it ends; each spec keeps its own talent build.
+"""TALENT-01 spec selector (owner 2026-11-27, mock-up A) in the built hero-mode game: the selector lives in the «Умения» book header
+(owner 2026-12-04: not in «Герой», it made that tab shift on phones; no talents button there, the book has its «Таланты» tab)
+and the party tab (with the talents button); switching is a 2-second cast (В16) with a bar, cancellable, saved after it ends; each spec keeps its own talent build.
 Synthetic isolated save; Chromium only, not physical-device acceptance. Screenshots go to test-results/spec-switch/."""
 import functools, http.server, json, threading, time
 from pathlib import Path
@@ -33,35 +34,40 @@ try:
             pg.reload(wait_until='load')
             pg.locator('#sel-enter').click(timeout=30000); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
             tab(pg, 'hero')
-            sel = pg.locator('#w-hero [data-spec-switch="hero"]')
-            assert sel.count() == 1, 'one selector in the hero tab'
-            assert pg.locator('#w-hero [data-tw-launch]').count() == 0, 'owner 2026-12-02: no talents button in «Герой» (it is in «Умения» and «Отряд»)'
+            assert pg.locator('#w-hero [data-spec-switch], #w-hero [data-spec-pick], #w-hero [data-hero-spec], #w-hero [data-tw-launch]').count() == 0, 'owner 2026-12-04: no spec block in «Герой»'
+            assert pg.locator('#w-hero .hstats').count() == 1 and 'Специализация' not in pg.locator('#w-hero').inner_text(), 'hero tab keeps the stats, no spec title'
+            pg.locator('#w-hero').screenshot(path=str(out / (name + '-hero-tab.png')))
+            tab(pg, 'book')
+            sel = pg.locator('#w-book [data-spec-switch="book"]')
+            assert sel.count() == 1, 'one selector in the book header'
+            assert pg.evaluate("(()=>{const s=document.querySelector('#w-book [data-spec-switch=book]'),t=document.querySelector('#w-book .az-book-tabs');return !!(s&&t&&s.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING)})()"), 'selector above the book tabs'
+            assert sel.locator('[data-tw-launch], [data-tree-view]').count() == 0, 'no talents button in the book header (the book has a «Таланты» tab)'
             cards = sel.locator('[data-spec-pick]')
             assert cards.count() == 3 and sel.locator('[data-spec-pick="prot"]').get_attribute('aria-checked') == 'true'
             assert not any(w in sel.inner_text() for w in ('/21', 'свободно', 'бесплатно', 'Нажмите')), 'owner 2026-12-02: no points or hints on the selector, points live in the talent window: ' + sel.inner_text()
-            sel.scroll_into_view_if_needed(); sel.screenshot(path=str(out / (name + '-hero.png')))
+            sel.scroll_into_view_if_needed(); sel.screenshot(path=str(out / (name + '-book.png')))
             # pick, then cancel the cast
             y0 = pg.evaluate('scrollY'); sel.locator('[data-spec-pick="fury"]').click(); pg.wait_for_timeout(200)
             assert abs(pg.evaluate('scrollY') - y0) < 4, 'picking a spec keeps the scroll position: %s -> %s' % (y0, pg.evaluate('scrollY'))
-            go = pg.locator('#w-hero [data-spec-activate="fury"]'); assert go.count() == 1 and go.inner_text().strip() == 'Активировать «Неистовство»'
+            go = pg.locator('#w-book [data-spec-activate="fury"]'); assert go.count() == 1 and go.inner_text().strip() == 'Активировать «Неистовство»'
             assert stored(pg)[0]['specs']['me'] == 'prot', 'picking alone changes nothing'
             go.click()
             bar = pg.locator('#az-spec-cast'); bar.wait_for(state='visible')
             assert 'data:audio/ogg' not in pg.evaluate('window.__plays') and pg.evaluate('window.__fx') == 0, 'no spec sound during the cast'
             pg.wait_for_timeout(500)
-            assert pg.locator('#w-hero [data-spec-pick]').first.is_disabled(), 'cards locked during the cast'
+            assert pg.locator('#w-book [data-spec-pick]').first.is_disabled(), 'cards locked during the cast'
             bar.screenshot(path=str(out / (name + '-cast.png')))
             bar.locator('[data-spec-cancel]').click(); pg.wait_for_timeout(300)
             assert pg.locator('#az-spec-cast').count() == 0 and all(x['specs']['me'] == 'prot' for x in stored(pg)), 'cancel keeps the spec'
             assert 'data:audio/ogg' not in pg.evaluate('window.__plays'), 'no spec sound on cancel: %s' % pg.evaluate('window.__plays')
             # full cast
-            pg.locator('#w-hero [data-spec-pick="fury"]').click(); pg.locator('#w-hero [data-spec-activate="fury"]').click()
+            pg.locator('#w-book [data-spec-pick="fury"]').click(); pg.locator('#w-book [data-spec-activate="fury"]').click()
             t0 = time.time(); pg.locator('#az-spec-cast').wait_for(state='detached', timeout=9000); took = time.time() - t0
             assert 1.2 <= took <= 4.0, 'cast takes about 2 s (В16): %.1f' % took
             assert any(x['specs']['me'] == 'fury' for x in stored(pg)), 'switch saved'
             pg.wait_for_function('window.__fx===1', timeout=5000)
             assert 'data:audio/ogg' not in pg.evaluate('window.__plays'), 'completion sound goes through the WebAudio effects bus, not a media element that interrupts music: %s' % pg.evaluate('window.__plays')
-            sel = pg.locator('#w-hero [data-spec-switch="hero"]')
+            sel = pg.locator('#w-book [data-spec-switch="book"]')
             assert sel.locator('[data-spec-pick="fury"]').get_attribute('aria-checked') == 'true' and sel.locator('[data-tree-view]').count() == 0, 'Fury build is its own'
             assert all(x.get('specTalents', {}).get('prot') == {'shieldspec': 5, 'impbloodrage': 2, 'toughness': 1} for x in stored(pg)), 'Protection build kept'
             # party tab (owner 2026-12-02): the same selector with talent points and the active spec's talents button,

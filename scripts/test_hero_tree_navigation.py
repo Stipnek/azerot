@@ -44,9 +44,9 @@ def main():
  source=subprocess.check_output(['node','-e',"process.stdout.write(require('./scripts/lib_engine_load.cjs').source('src/scripts/script-06.txt'))"],text=True)
  start='/* HERO_TREE_VIEW_BEGIN */';end='/* HERO_TREE_VIEW_END */'
  assert source.count(start)==source.count(end)==1
- # TALENT-01: the hero tab shows the spec selector; the tree buttons remain where the spec cannot be switched yet and in the tree viewer.
- # Bug hunt 2026-11-28 (1.4): before 15 the tree buttons show only for classes with the talent window; the helper itself is still tested below.
- assert "const specBox = specSelectorHtml('hero');" in source and "specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>'" in source
+ # Owner 2026-12-04: in hero mode «Герой» has no spec block (the selector is in the «Умения» header); outside hero mode the old box keeps the tree buttons.
+ # Bug hunt 2026-11-28 (1.4): the tree buttons show only for classes with the talent window; the helper itself is still tested below.
+ assert "(ARMS_HERO_MODE ? '' : ('<div class=\"box\" data-hero-spec>" in source and "specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>'" in source
  helper=source.split(start)[1].split(end)[0]
  commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
  out=Path('test-results/hero-layout/tree-navigation');out.mkdir(parents=True,exist_ok=True)

@@ -393,7 +393,7 @@ const PULL_COST = 50;
   function specSelectorHtml(where) {
     if (!specSwitchAllowed()) return '';
     specSelectorStyle();
-    const c = B.CLASSES[S.main], active = specKey('me'), hero = where === 'hero';
+    const c = B.CLASSES[S.main], active = specKey('me'), hero = where === 'hero', book = where === 'book';
     const order = (typeof HERO_TREES !== 'undefined' && HERO_TREES[S.main] || []).map(function (r) { return r[0]; }).filter(function (k) { return c.specs[k]; });
     const keys = order.concat(Object.keys(c.specs).filter(function (k) { return order.indexOf(k) === -1; })); /* порядок веток Classic, как в окне талантов */
     if (specPick === active || !c.specs[specPick]) specPick = null;
@@ -407,10 +407,10 @@ const PULL_COST = 50;
     const go = pick ? '<button type="button" class="az-spec-go" data-spec-activate="' + esc(pick) + '">Активировать «' + esc(c.specs[pick].name) + '»</button>' /* владелец 2026-12-01: без « · 2 с», время видно на полосе каста */ : '';
     const note = specCast ? '<p class="az-sr" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Смена специализации: «' + esc(c.specs[specCast.spec].name) + '».</p>' : '';
     const pts = '';
-    const talents = !hero && talentTrees().length ? '<div data-tw-launch><button type="button" class="btn" data-tree-view="' + esc(active) + '" style="width:100%;min-height:44px">Таланты «' + esc(c.specs[active].name) + '»' + (pts ? ' · ' + pts : '') + '</button></div>' : '';
+    const talents = !hero && !book && talentTrees().length ? '<div data-tw-launch><button type="button" class="btn" data-tree-view="' + esc(active) + '" style="width:100%;min-height:44px">Таланты «' + esc(c.specs[active].name) + '»' + (pts ? ' · ' + pts : '') + '</button></div>' : '';
     const body = '<div class="az-spec-head"><p class="sect" style="margin:0">Специализация</p>' + '' + '</div>'
       + '<div class="az-spec-cards" role="radiogroup" aria-label="Специализация" style="--az-spec-n:' + keys.length + '">' + cards + '</div>' + go + note + talents;
-    return hero ? '<section class="box az-spec" data-spec-switch="hero">' + body + '</section>' : '<div class="az-spec az-spec-party" data-spec-switch="party">' + body + '</div>';
+    return hero ? '<section class="box az-spec" data-spec-switch="hero">' + body + '</section>' : '<div class="az-spec az-spec-party" data-spec-switch="' + (book ? 'book' : 'party') + '">' + body + '</div>';
   }
   function specRefresh() {
     const keepY = typeof window !== 'undefined' ? window.scrollY : 0; /* шаг 2: перерисовка не прыгает наверх */
@@ -4496,7 +4496,6 @@ rows=rows.filter(x=>F.owned==='owned'?!!v571Owned(x):F.owned==='missing'?!v571Ow
     const c = S.hero; if (!c) { $('w-hero').innerHTML = ''; return; }
     const cl = B.CLASSES[S.main], sk = specKey('me'), sp = B.specOf(S.main, sk), lv = hLevel('me'), view = kStats('me'), unit = view.unit, hs = unit.neutralTraining ? {primary:view.primary} : B.heroStats(S.main, sk, lv);
     const p = B.levelProgress(c.hxp.me || 0), keys = Object.keys(cl.specs);
-    const specBox = specSelectorHtml('hero');
     const specNotice = !canSpecialize('me')
       ? (armsLoadout('me').neutralTraining === true ? '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне.</p>' : '<p class="hint">Выбор специализации откроется на ' + SPEC_LEVEL + ' уровне. Сохранённый выбор: ' + esc(B.specOf(S.main, selectedSpec('me')).name) + '.</p>')
       : '';
@@ -4505,7 +4504,7 @@ rows=rows.filter(x=>F.owned==='owned'?!!v571Owned(x):F.owned==='missing'?!v571Ow
     const raceBox = !rd ? '' : '<div class="box"><p class="sect">Раса: ' + esc(rd.name) + '</p><ul class="sklist"><li>' + wowIcon(rd.passive) + ' <b>' + esc(rd.passive.name) + '</b> <small>пассивно</small><br><span class="hint">' + esc(racePassText(rk, S.main, S.specs.me)) + '</span></li>' + (rd.active ? '<li>' + wowIcon(B.SKILLS[rd.active]) + ' <b>' + esc(B.SKILLS[rd.active].name) + '</b> <small>перезарядка ' + B.SKILLS[rd.active].cd + ' х.</small><br><span class="hint">' + esc(B.SKILLS[rd.active].text) + '</span></li>' : '') + '</ul></div>';
     $('w-hero').innerHTML =
       '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(RACES[c.race].name) + ', ' + esc(cl.name) + ' · ' + lv + ' ур.' + (p.need ? ' · опыт ' + p.cur + ' / ' + p.need : '') + '</div></div></div></div>' +
-      (specBox || ('<div class="box"><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Учебный набор' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +
+      (ARMS_HERO_MODE ? '' : ('<div class="box" data-hero-spec><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Учебный набор' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +
       petBox +
       '<div class="box"><p class="sect">Характеристики</p><div class="hstats az-stsheet">' + statSheetHtml('me', view, statBase('me')) +
         '</div><p class="hint">Показатели на начало боя с текущим отрядом, аурой и пассивками. Главная характеристика усиливает атаку и лечение. У пользователей маны интеллект увеличивает её запас. ' +
@@ -4586,7 +4585,13 @@ rows=rows.filter(x=>F.owned==='owned'?!!v571Owned(x):F.owned==='missing'?!v571Ow
     const lv = hLevel('me'), launch = armsLoadout('me').neutralTraining === true ? '' : talentLauncher();
     return launch || '<p class="hint">' + (lv < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне.' : 'Ветка талантов этого класса появится позже.') + '</p>';
   }
-  function bookHtml(k) {
+  function bookSpecHtml(k) {
+    /* Владелец 2026-12-04: выбор специализации — в шапке вкладки «Умения» (те же карточки и каст, что в «Отряде»), не в «Герое». */
+    if (k !== 'me' || !ARMS_HERO_MODE || !S.hero) return '';
+    if (!canSpecialize('me')) return '<p class="hint" data-spec-later>Специализация — на ' + SPEC_LEVEL + ' уровне</p>';
+    return specSelectorHtml('book');
+  }
+  function bookHtml(k, inTab) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return '';
     const neutral = armsLoadout(k).neutralTraining === true, sp = B.specOf(cls, specKey(k));
     const talents = bookHasTalents(k), tab = bookTab[k] === 'talents' && !talents ? 'main' : bookTab[k] || 'main', all = bookEntries(k);
@@ -4600,7 +4605,7 @@ rows=rows.filter(x=>F.owned==='owned'?!!v571Owned(x):F.owned==='missing'?!v571Ow
       }).join('') + '</ul>';
     })();
     return '<section class="box az-skill-book" data-book-of="' + esc(k) + '"><div class="az-book-head">' + classBadge(cls, badgeSpec(k)) + '<div><b>' + esc(heroName(k) || c.name) + '</b><small>' + esc(c.name + ' · ' + (neutral ? 'без специализации' : sp.name) + ' · ' + hLevel(k) + ' ур.') + '</small></div></div>' +
-      '<div class="az-book-tabs" role="group" aria-label="Разделы книги">' + tabs + '</div>' + tiles + '</section>';
+      (inTab ? bookSpecHtml(k) : '') + '<div class="az-book-tabs" role="group" aria-label="Разделы книги">' + tabs + '</div>' + tiles + '</section>';
   }
   function bookCardHtml(k, id) {
     const e = bookEntries(k).find(function (x) { return x.id === id; }); if (!e) return '';
@@ -4642,7 +4647,7 @@ rows=rows.filter(x=>F.owned==='owned'?!!v571Owned(x):F.owned==='missing'?!v571Ow
   }, true);
   function renderBook() {
     const box = $('w-book'); if (!box) return;
-    box.innerHTML = S.hero ? bookHtml('me') : '';
+    box.innerHTML = S.hero ? bookHtml('me', true) : '';
   }
   if ($('w-book')) $('w-book').addEventListener('click', function (ev) {
     const tree = ev.target.closest('[data-tree-view]');

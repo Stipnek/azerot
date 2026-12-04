@@ -236,9 +236,11 @@ def flow(c, cls, folder):
     skip_travel(pg, cls, 'level 10')
     pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(500)
     check_text(pg, cls, 'hero tab 10'); pg.screenshot(path=str(folder / 'hero-10.png'), full_page=True)
-    if pg.locator('#w-hero [data-spec-switch="hero"]').count() != 1:
-        failures.append('%s / hero tab 10: no spec selector' % cls)
-    pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)  # talents live in «Умения»
+    if pg.locator('#w-hero [data-spec-switch], #w-hero [data-spec-pick]').count() != 0:
+        failures.append('%s / hero tab 10: spec block still in «Герой»' % cls)
+    pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)  # talents and the spec selector live in «Умения» (owner 2026-12-04)
+    if pg.locator('#w-book [data-spec-switch="book"] [data-spec-pick]').count() != len(pg.evaluate('(c)=>Object.keys(Battle.CLASSES[c].specs)', cls)):
+        failures.append('%s / book 10: no spec selector in the header' % cls)
     # owner 2026-12-02: the «Таланты» tab exists only when the talent window can be opened (no buttons that open nothing)
     has_tree = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'talents', cls + '.json'))
     if pg.locator('#w-book [data-book-tab="talents"]').count() != (1 if has_tree else 0):
