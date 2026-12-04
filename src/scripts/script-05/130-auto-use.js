@@ -46,7 +46,7 @@
     }
     if (opt && opt.healOnly) return false;
     const a = autoOf(h.cls, h.spec), tank = h.role === 'tank', n = a.hits || 1;
-    let t = tank ? tankTarget(st, h) : focusEnemy(st);
+    let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : focusEnemy(st);
     emit(st, { t: 'auto', src: h.id, name: a.name, icon: a.icon });
     for (let i = 0; i < n; i++) {
       if (t.hp <= 0) { if (!alive(st.enemies).length) break; t = tank ? tankTarget(st, h) : focusEnemy(st); }

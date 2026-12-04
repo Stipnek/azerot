@@ -135,7 +135,7 @@
     h.specName = lvl < ARMS_PROTO.specLevel ? 'Учебный набор (прототип)' : 'Оружие (прототип)';
     if (p.integratedArms === true) {
       h.integratedArms = true; h.skills = api.armsIntegrated.kit(lvl, alloc, !!p.main);
-      if (alloc.impcharge > 0 && h.maxRage) h.rage = Math.min(h.maxRage, (Number(h.rage) || 0) + [3, 6][alloc.impcharge - 1]);
+      h.impCharge = alloc.impcharge > 0 ? alloc.impcharge : 0; /* шаг 3б: «Улучшенный рывок» — +3/+6 ярости к Рывку (WARRIOR_CHARGE), не к началу боя */
       h.specName = lvl < TALENT_CFG.specLevel ? 'Учебный набор' : 'Оружие';
     }
   }

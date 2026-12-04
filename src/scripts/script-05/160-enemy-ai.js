@@ -28,13 +28,33 @@
     if (h.cls === 'mage' || h.cls === 'priest' || h.cls === 'warlock') return true;
     return h.cls === 'druid' && (h.neutralTraining || h.spec === 'balance' || h.spec === 'resto');
   }
+  /* Шаг 3б (владелец 2026-12-03, «готов попробовать»): модель дистанции без координат. Враг ближнего боя помнит, с кем он вплотную (e.near).
+     Бойцы ближнего боя и питомцы подходят к врагу сами; к герою дальнего боя (rangedHero) враг тратит ход на «Сближение» — в начале боя отряда
+     из одних дальников (как раньше) и когда агро уходит на дальника, с которым он не вплотную. Первую цель в отряде с бойцом ближнего боя
+     или питомцем враг берёт без подхода (как раньше). Рывок воина ставит цель вплотную к воину и отменяет её подход.
+     Вплотную: удар ближнего боя по заклинателю сбивает каст (pushback Classic) — его следующее умение ×DISTANCE.pushback; охотник
+     (не Выживание), к которому враг вплотную, — в мёртвой зоне: его урон ×DISTANCE.deadZone. Числа — адаптация, баланс симуляторами потом. */
+  const DISTANCE = { pushback: 0.75, deadZone: 0.7 };
+  function distanceTurn(st, u) {
+    u.pushNow = !!u.pushback; u.pushback = false;
+    if (u.pushNow) log(st, u.name + ': каст сбит ударом вплотную — умение слабее', 'info');
+    u.deadZone = u.cls === 'hunter' && u.spec !== 'surv' && alive(st.enemies).some(function (e) { return e.near === u.id && e.aggro === u.id && !(e.approach > 0); });
+  }
   function enemyApproach(st, e) {
     if (e.approach === undefined) {
+      e.near = '*';
       const party = alive(st.heroes).filter(function (h) { return !h.pet && !h.dummy; });
       const meleePet = (st.pets || []).some(function (p) { return p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }); /* с питомцем сближения нет: в Classic враг шёл на питомца (у чернокнижника с 10 — Демон Бездны) */
       e.approach = APPROACH.turns > 0 && APPROACH.skipAi.indexOf(e.ai) === -1 && party.length && !meleePet && party.every(rangedHero) ? APPROACH.turns : 0;
     }
-    if (!(e.approach > 0)) return false;
+    if (!(e.approach > 0)) {
+      if (!(APPROACH.turns > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
+      const t = e.aggro ? byId(st, e.aggro) : null;
+      if (!t || t.hp <= 0) return false;
+      if (e.near === '*' || t.pet || t.side !== 'hero' || !rangedHero(t)) { e.near = t.id; return false; }
+      if (e.near === t.id) return false;
+      e.approach = APPROACH.turns; e.near = t.id;
+    }
     e.approach--;
     if (!e.approachSlowed && e.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && f.src && String(f.src).charAt(0) === 'h'; })) { e.approachSlowed = true; e.approach++; }
     emit(st, { t: 'eskill', src: e.id, id: 'approach', name: 'Сближение', icon: '🏃' });

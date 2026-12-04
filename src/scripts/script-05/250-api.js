@@ -9,7 +9,7 @@
   api.armsIntegrated = (function () {
     /* TALENT-03 (владелец, 27 ноября): Оружие по Classic. Смертельный удар — только талант 7 ряда (как в Classic), Размашистые удары — талант 5 ряда;
        спутники берут оба по своей линии. Ряды сжаты до 3 очков (решение B). Удар героя остаётся в наборе (умение тренера), «Улучшенный удар героя» снова удешевляет его;
-       «Глубокие раны» — снова талант Classic (20/40/60% атаки за 4 тика), а не базовая пассивка с 15. «Улучшенный рывок» — запас ярости в начале боя (рывка в игре нет). */
+       «Глубокие раны» — снова талант Classic (20/40/60% атаки за 4 тика), а не базовая пассивка с 15. «Улучшенный рывок» — +3/+6 ярости к Рывку (шаг 3б: Рывок — первый ход воина). */
     const P = api.armsProto;
     const base = WARRIOR_TRAINER.slice();
     const CONFIG = Object.freeze(Object.assign({}, P.CONFIG, { perTier: TALENT_CFG.perTier, unavailable: Object.freeze(['impoverpower', 'axe', 'mace', 'sword', 'polearm', 'imphamstring']) }));
@@ -65,7 +65,7 @@
       if (id === 'deepwounds') return 'Крит оружием вызывает кровотечение: 20/40/60% атаки за 4 тика (Classic: за 12 с).';
       if (id === 'sweeping') return 'Умение-талант: оружейные удары дополнительно поражают вторую цель.';
       if (id === 'mortal') return 'Умение-талант: 180% урона цели, лечение цели −25% на 3 хода.';
-      if (id === 'impcharge') return 'Бой начинается с +3/+6 ярости (Classic: Рывок даёт больше ярости; рывка в игре нет).';
+      if (id === 'impcharge') return 'Рывок даёт ещё +3/+6 ярости (Classic).';
       return 'Эффект по Classic, адаптирован к автобою; баланс тестовый.';
     }
     return Object.freeze({CONFIG,TREE,LINE,validate,change,line,cost,bleed,slots,kit,passives,describe,points:points,tierLevel:talentTierLevel});

@@ -107,6 +107,8 @@
     if (src.effects && src.effects.some(function (f) { return f.kind === 'deathwish'; })) amt *= DEATHWISH.dealt;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'arcpow'; })) amt *= 1.3;
     if (src.pomNow && !opt.auto && !opt.dot) amt *= 2;
+    if (src.pushNow && !opt.auto && !opt.dot) amt *= DISTANCE.pushback;
+    if (src.deadZone && !opt.dot) amt *= DISTANCE.deadZone;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
     if (src.side === 'enemy' && src.effects.some(function (f) { return f.kind === 'weak'; })) amt *= 0.85;
     if (src.stanceDealt) amt *= src.stanceDealt;
@@ -158,6 +160,7 @@
     if (dealt > 0 && !opt.dot && !opt.refl) {
       if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * (src.cls === 'druid' && src.spec === 'bear' ? RAGE_CFG.bearAutoFactor : RAGE_CFG.autoFactor) / rageConversion(src.level), 'auto');
       if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');
+      if (src.side === 'enemy' && tgt.side === 'hero' && type !== 'magic' && !tgt.pet && tgt.cls !== 'hunter' && rangedHero(tgt)) tgt.pushback = true; /* шаг 3б: сбитый каст */
       if (src.wtRageChance && opt.auto && tgt.side === 'enemy' && st.rnd() < src.wtRageChance) gainRage(src, 1, 'talent');
     }
     if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? 1.6 : 1)); }
@@ -185,6 +188,7 @@
     if (fav) src.effects = src.effects.filter(function (f) { return f !== fav; });
     if (crit) amt *= 1.5;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
+    if (src.pushNow && !opt.hot) amt *= DISTANCE.pushback;
     if (src.raceAll) amt *= 1 + src.raceAll;
     if (crit && src.pids) { if (src.pids.indexOf('illum') !== -1 && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + 5); if (src.pids.indexOf('inspir') !== -1) addEffect(tgt, { kind: 'armorup', amt: 0.20, turns: 2, src: src.id, name: 'Вдохновение', icon: '✨' }); }
     const hr = tgt.effects.reduce(function (a, f) { return f.kind === 'healred' ? a + f.amt * (f.stacks || 1) : a; }, 0);
