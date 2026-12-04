@@ -37,7 +37,6 @@
   const DISTANCE = { pushback: 0.75, deadZone: 0.7 };
   function distanceTurn(st, u) {
     u.pushNow = !!u.pushback; u.pushback = false;
-    if (u.pushNow) log(st, u.name + ': каст сбит ударом вплотную — умение слабее', 'info');
     u.deadZone = u.cls === 'hunter' && u.spec !== 'surv' && alive(st.enemies).some(function (e) { return e.near === u.id && e.aggro === u.id && !(e.approach > 0); });
   }
   function enemyApproach(st, e) {
