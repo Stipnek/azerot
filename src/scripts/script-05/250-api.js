@@ -62,7 +62,7 @@
     function kit(level, a, isMain) { return slots(level,a,isMain !== false).filter(x => x.available).map(x => x.id); }
     function passives(level, a) {
       const b = bleed(level,a);
-      return !b.totalOfAtk ? [] : [{id:'deepwounds',name:'Глубокие раны',azIconKey:'passive:warrior:arms:0',text:'Подходящий крит оружия вызывает одно кровотечение: суммарно '+Math.round(b.totalOfAtk*100)+'% атаки за '+b.ticks+' тика. Периодический урон и дополнительные Размашистые удары его не запускают. Талант Classic.'}];
+      return !b.totalOfAtk ? [] : [{id:'deepwounds',name:'Глубокие раны',azIconKey:'passive:warrior:arms:0',text:'Крит оружием вызывает кровотечение: '+Math.round(b.totalOfAtk*100)+'% атаки за '+b.ticks+' тика (не от урона по времени и Размашистых ударов).'}];
     }
     function describe(id) {
       if (id === 'ihs') return 'Удар героя требует на 1/2/3 ярости меньше (Classic).';

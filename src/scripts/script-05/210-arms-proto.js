@@ -22,7 +22,7 @@
   SKILLS.sweeping = {
     name: 'Размашистые удары', icon: '\u{1F300}',
     cd: ARMS_PROTO.sweeping.cd, rage: ARMS_PROTO.sweeping.rage,
-    text: 'При наличии второй цели подходящие оружейные удары дополнительно поражают её: до ' + ARMS_PROTO.sweeping.charges + ' дополнительных ударов в течение ' + ARMS_PROTO.sweeping.turns + ' своих ходов.'
+    text: 'Если рядом есть вторая цель, удары оружием задевают и её: до ' + ARMS_PROTO.sweeping.charges + ' ударов за ' + ARMS_PROTO.sweeping.turns + ' своих хода.'
   };
   const ARMS_TREE = Object.freeze([
     { id: 'ihs', tier: 1, max: 3, en: 'Improved Heroic Strike', ru: 'Улучшенный удар героя', wdb: 12664 },

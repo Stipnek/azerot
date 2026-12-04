@@ -35,15 +35,15 @@
   function wardEffect(cls) {
     const w = TRAINING_WARDS[cls]; if (!w) return null;
     return { id: WARD_IDS[cls], kind: w.shield ? 'shield' : 'ward', name: w.name, icon: w.icon, level: w.level,
-      desc: w.armor ? '+' + Math.round(w.armor * 100) + '% брони на весь бой' : 'в начале боя щит на ' + Math.round(w.shield * 100) + '% максимума ХП' };
+      desc: w.armor ? '+' + Math.round(w.armor * 100) + '% брони на весь бой' : 'В начале боя щит на ' + Math.round(w.shield * 100) + '% максимума ХП' };
   }
   function toolEffects(cls, spec) {
     const t = CLASS_TOOLS[cls + ':' + spec], out = []; if (!t) return out;
     const pc = function (x) { return Math.round(x * 100) + '%'; };
-    if (t.rf) out.push({ id: 'rf', kind: 'rf', name: 'Праведное неистовство', icon: '🔥', level: t.level, desc: 'угроза от урона ×1,6: враги охотнее бьют паладина' });
-    if (t.reflect) out.push({ id: 'retaura', kind: 'reflect', name: 'Аура воздаяния', icon: '✨', level: t.level, desc: 'враг, ударивший паладина, получает ' + pc(t.reflect) + ' его атаки уроном Света' });
-    if (t.seal) out.push({ id: 'sealright', kind: 'seal', name: 'Печать праведности', icon: '⚖️', level: t.level, desc: 'удары с шансом 30% добавляют 70% атаки уроном Света' });
-    if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'в начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
+    if (t.rf) out.push({ id: 'rf', kind: 'rf', name: 'Праведное неистовство', icon: '🔥', level: t.level, desc: 'Угроза от урона ×1,6: враги охотнее бьют паладина.' });
+    if (t.reflect) out.push({ id: 'retaura', kind: 'reflect', name: 'Аура воздаяния', icon: '✨', level: t.level, desc: 'Враг, ударивший паладина, получает ' + pc(t.reflect) + ' его атаки уроном Света.' });
+    if (t.seal) out.push({ id: 'sealright', kind: 'seal', name: 'Печать праведности', icon: '⚖️', level: t.level, desc: 'Удары с шансом 30% добавляют 70% атаки уроном Света.' });
+    if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'В начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
     return out;
   }
   function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
