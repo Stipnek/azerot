@@ -1,8 +1,8 @@
   /* CLASS-01 (owner 2026-11-28: «как в классике»): the warrior learns the Classic trainer abilities by own level, the same for every
      specialization and before 15 (nothing is lost at 15). Stances are the spec's state (adaptation): abilities of another stance are used
      without switching. Shield abilities (Shield Bash, Shield Block, Shield Wall) need a shield, so only Protection has them.
-     Levels checked against warcraft.wiki.gg «Warrior abilities (Classic)» (2026-11-28). Charge (step 3b, owner 2026-12-03) is the warrior's first turn (WARRIOR_CHARGE below); Intercept is not in the game. */
-  const WARRIOR_TRAINER = [["heroicstrike", 1], ["rend", 4], ["charge", 4], ["thunder", 6], ["hamstring", 8], ["bloodrage", 10], ["taunt", 10], ["sunder", 10], ["overpower", 12], ["demoshout", 14], ["revenge", 14], ["mockingblow", 16], ["disarm", 18], ["cleave", 20], ["retaliation", 20], ["intimshout", 22], ["execute", 24], ["challshout", 26], ["slam", 30]];
+     Levels checked against warcraft.wiki.gg «Warrior abilities (Classic)» (2026-11-28). Charge (step 3b, owner 2026-12-03) is the warrior's first turn (WARRIOR_CHARGE below); Intercept (30, owner 2026-12-04: «делай А как в классике») is an in-combat charge to an enemy on a healer or ranged ally. */
+  const WARRIOR_TRAINER = [["heroicstrike", 1], ["rend", 4], ["charge", 4], ["thunder", 6], ["hamstring", 8], ["bloodrage", 10], ["taunt", 10], ["sunder", 10], ["overpower", 12], ["demoshout", 14], ["revenge", 14], ["mockingblow", 16], ["disarm", 18], ["cleave", 20], ["retaliation", 20], ["intimshout", 22], ["execute", 24], ["challshout", 26], ["slam", 30], ["intercept", 30]];
   const WARRIOR_CLASSIC = { shout: 0.05, enemyDodge: 0.05, parry: 0.05, parryLevel: 6, casters: ['mystic', 'hexer', 'summoner', 'smite'] }; /* Shield Bash interrupts spellcasters */
   const WARRIOR_PERMANENT = [
     { id: 'battleshout', kind: 'bshout', name: 'Боевой крик', icon: '📯', level: 1, desc: '+5% урона всему отряду; воин кричит перед боем' },
@@ -98,6 +98,10 @@
     if (sk('challshout') && rescue.length >= (tank ? 3 : 2) && (!tank || h.cd.taunt)) { use(st, h, 'challshout'); alive(st.enemies).forEach(function (e) { tauntOne(e, 'challshout'); }); log(st, h.name + ': «Вызывающий крик», все враги переключаются на него', 'skill'); return; }
     const save = rescue.sort(function (a, b) { return b.atk - a.atk; })[0];
     if (save && sk('taunt')) { use(st, h, 'taunt'); doTaunt(st, h, 'taunt', save); if (T.imptaunt) h.cd.taunt = Math.max(1, h.cd.taunt - T.imptaunt); return; }
+    /* Перехват (Classic 30, владелец 2026-12-04 «делай А как в классике»): рывок к врагу, который бьёт лекаря, дальнего бойца или раненого
+       союзника; оглушение на ход (Classic 3 с), небольшой урон; бьёт и тратит ход. Стойка берсерка не нужна (адаптация, как остальные умения). */
+    const icT = loose.filter(function (e) { const a = on(e); return !e.boss && e.near !== h.id && !hasEffOn(e, 'stun') && (a.role === 'heal' || rangedHero(a) || pct(a) < 0.5); }).sort(function (a, b) { return b.atk - a.atk; })[0];
+    if (icT && (!has('taunt') || h.cd.taunt) && spare('intercept', tank ? 0 : 5)) { use(st, h, 'intercept'); if (R('impintercept')) h.cd.intercept = Math.max(1, h.cd.intercept - R('impintercept')); w('intercept', icT, 0.3, { threatBonus: 1.5 }); if (icT.hp > 0) ui(icT, 'stun', { turns: 2 }, 'intercept'); log(st, h.name + ': «Перехват» — ' + icT.name + ' оглушён', 'skill'); return; }
     if (!tank && save && !hasEffOn(save, 'slow', SKILLS.hamstring.name) && h.cd.taunt && spare('hamstring')) { use(st, h, 'hamstring'); w('hamstring', save, 0.25); if (save.hp > 0) ham(save); return; }
     if (save && (!tank || on(save).role === 'heal') && spare('mockingblow')) { use(st, h, 'mockingblow'); w('mockingblow', save, 0.5, { threatBonus: 2 }); if (save.hp > 0) tauntOne(save, 'mockingblow'); return; }
     const stunE = foes.filter(function (e) { return !e.boss && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];

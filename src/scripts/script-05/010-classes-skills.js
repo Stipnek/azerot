@@ -3,11 +3,11 @@
   const CLASSES = {
     warrior: { name: 'Воин', icon: '⚔️', def: 'prot',
       specs: {
-        prot: { name: 'Защита', role: 'tank', hp: 1456, atk: 62, armor: 0.35, res: 0.05, spd: 100, crit: 0.08, threat: 3, type: 'phys', passives: [{ id: 'deflect', name: 'Отражение', icon: '🤺', text: '+5% к шансу парировать прямой физический удар (вместе с Парированием тренера — 10%); парирование открывает Реванш' }, { id: 'protblock', name: 'Блок', icon: '🛡️', text: '5% шанс заблокировать прямой физический удар: −30% урона этого удара и доступ к Реваншу.' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'shieldbash', 'demoshout', 'revenge', 'mockingblow', 'shieldblock', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'wall', 'slam'] },
-        arms: { name: 'Оружие', role: 'dd', hp: 1150, atk: 116, armor: 0.30, res: 0.05, spd: 105, crit: 0.12, threat: 1, type: 'phys', passives: [{ id: 'deepwounds', name: 'Глубокие раны', icon: '🩸', text: 'критический удар вешает на врага кровотечение на 3 хода' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam'] },
+        prot: { name: 'Защита', role: 'tank', hp: 1456, atk: 62, armor: 0.35, res: 0.05, spd: 100, crit: 0.08, threat: 3, type: 'phys', passives: [{ id: 'deflect', name: 'Отражение', icon: '🤺', text: '+5% к шансу парировать прямой физический удар (вместе с Парированием тренера — 10%); парирование открывает Реванш' }, { id: 'protblock', name: 'Блок', icon: '🛡️', text: '5% шанс заблокировать прямой физический удар: −30% урона этого удара и доступ к Реваншу.' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'shieldbash', 'demoshout', 'revenge', 'mockingblow', 'shieldblock', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'wall', 'slam', 'intercept'] },
+        arms: { name: 'Оружие', role: 'dd', hp: 1150, atk: 116, armor: 0.30, res: 0.05, spd: 105, crit: 0.12, threat: 1, type: 'phys', passives: [{ id: 'deepwounds', name: 'Глубокие раны', icon: '🩸', text: 'критический удар вешает на врага кровотечение на 3 хода' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam', 'intercept'] },
         fury: { name: 'Неистовство', role: 'dd', hp: 1080, atk: 168, armor: 0.24, res: 0.05, spd: 100, crit: 0.14, threat: 1, type: 'phys', fury: true,
           auto: { name: 'Удар двумя мечами', icon: '⚔️', type: 'phys', hits: 2 },
-          passives: [{ id: 'furyladder', name: 'Неистовство', icon: '😡', text: 'скорость растёт ступенями с потерянным ХП, до +60%' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam'] },
+          passives: [{ id: 'furyladder', name: 'Неистовство', icon: '😡', text: 'скорость растёт ступенями с потерянным ХП, до +60%' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam', 'intercept'] },
       } },
     paladin: { name: 'Паладин', icon: '🔨', def: 'holy',
       specs: {
@@ -82,6 +82,7 @@
     thunder: { name: 'Удар грома', icon: '⚡', cd: 3, text: '55% урона всем врагам, много угрозы, враги медленнее на 10% на 3 хода' },
     wall: { name: 'Глухая оборона', icon: '🛡️', cd: 6, text: '−50% получаемого урона на 3 хода' },
     slam: { name: 'Мощный удар', icon: '💥', cd: 0, text: '100% урона цели' },
+    intercept: { name: 'Перехват', icon: '🏃', cd: 5, text: 'Воин бросается к врагу, который бьёт лекаря или дальнего бойца, наносит небольшой урон и оглушает его на 1 ход. Не действует на боссов' },
     mortal: { name: 'Смертельный удар', icon: '💀', cd: 2, text: '180% урона цели, лечение цели −25% на 3 хода' },
     cleave: { name: 'Рассекающий удар', icon: '🪓', cd: 2, text: '80% урона цели и ещё одному врагу' },
     rend: { name: 'Кровопускание', icon: '🩸', cd: 3, text: 'кровотечение 6 ходов (12% атаки за ход, броня не мешает)' },

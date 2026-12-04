@@ -158,6 +158,10 @@
    "bytes": 1799,
    "sha256": "d55445d14ec8ef01e32ebd017d4b6b9c3053bc7ce09990fb16beebc41050fca8"
   },
+  "ability_rogue_sprint": {
+   "bytes": 2073,
+   "sha256": "90bec05d67d8bfe976b5b74a1eb499cc3eb12644b23b4678b62cc5927ecfba8f"
+  },
   "ability_rogue_trip": {
    "bytes": 2164,
    "sha256": "5b47640ef027bc7f1ac1082292b09e41b2643ddb327e502844cf4c37a1b12e36"

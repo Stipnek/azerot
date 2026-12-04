@@ -11,7 +11,7 @@ const run = (st, f) => { let g = 0; while (!st.over && g++ < 4000) { B.step(st);
 ok('no closed warrior node left among the talents with a mechanic in the game', () => {
   assert.deepEqual(plain(B.armsIntegrated.CONFIG.unavailable), []);
   const closed = ['fury', 'prot'].flatMap(s => B.specTalents.rules('warrior', s).TREE.filter(x => x.unavailable).map(x => x.id)).sort();
-  assert.deepEqual(closed, ['impberserker', 'impintercept', 'ironwill'], 'only Intercept, Berserker Rage and Iron Will wait for their mechanics');
+  assert.deepEqual(closed, ['impberserker', 'ironwill'], 'only Berserker Rage and Iron Will wait for their mechanics');
 });
 ok('Improved Sunder Armor: −1/2/3 rage', () => {
   const t = { shieldspec: 5, toughness: 5, defiance: 5, impsunder: 3 };
@@ -88,5 +88,19 @@ ok('Improved Hamstring roots, Improved Disarm lasts longer, Improved Shield Bash
       if (ev.some(e => e.t === 'skill' && e.skill === 'shieldbash')) st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'silence' && f.turns === 3)) sil3++; }); });
   }
   assert.ok(disarm4 > 0, 'disarm 4 turns'); assert.ok(sil3 > 0, 'silence 3 turns');
+});
+ok('Intercept (Classic 30): charge an enemy on a healer or ranged ally, stun it for a turn, not before 30, never a boss', () => {
+  assert.ok(!battle([{ cls: 'warrior', spec: 'fury', level: 29, main: true }]).heroes[0].skills.includes('intercept'));
+  for (const spec of ['arms', 'fury', 'prot']) assert.ok(battle([{ cls: 'warrior', spec, level: 30, main: true }]).heroes[0].skills.includes('intercept'), spec);
+  let casts = 0;
+  for (let s = 0; s < 30; s++) {
+    B.ENCOUNTERS.__ic = { name: 'ic', place: 'ic', type: 'group', size: 3, level: 30, enemies: ['dw_skeleton', 'dw_skeleton', 'dw_wolf', 'dw_wolf'] };
+    const st = battle([{ cls: 'warrior', spec: 'fury', level: 30, main: true }, { cls: 'priest', spec: 'holy', level: 30 }, { cls: 'mage', spec: 'fire', level: 30 }], '__ic', s * 7919 + 13);
+    const w = st.heroes[0];
+    run(st, ev => { ev.filter(e => e.t === 'skill' && e.skill === 'intercept' && e.src === w.id).forEach(() => { casts++;
+      const hit = st.enemies.filter(e => e.effects.some(f => f.kind === 'stun' && f.name === B.SKILLS.intercept.name));
+      assert.ok(hit.length <= 1 && hit.every(e => !e.boss)); }); });
+  }
+  assert.ok(casts > 0, 'Intercept used');
 });
 console.log('warrior talents and weapons passed: ' + n);
