@@ -73,7 +73,107 @@
       if (T.toughness) h.armor = Math.min(0.75, h.armor * (1 + 0.02 * T.toughness));
       if (T.defiance) h.threatMult *= 1 + 0.03 * T.defiance;
     } });
-  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT });
+  /* Шаг 4 (CLASS-01): три дерева жреца Classic 1.12 — ряды, ранги и требования сверены с warcraft.wiki.gg «Priest abilities (Classic)», раздел Talents.
+     Закрыты узлы без механики в автобое: Несгибаемая воля (враги не оглушают и не пугают героев), Улучшенное сожжение маны (у врагов нет маны),
+     Досягаемость Света и Тьмы (нет дальности). Время каста Classic переведено в силу (адаптация). */
+  const PRIEST_SHADOW_SKILLS = ['swp', 'mindblast', 'mindflay'];
+  const PRIEST_DISC = makeTalentRules({ key: 'priest:disc',
+    tree: [
+      { id: 'unbreakable', tier: 1, max: 5, ru: 'Несгибаемая воля', en: 'Unbreakable Will', unavailable: true },
+      { id: 'wandspec', tier: 1, max: 5, ru: 'Специализация на жезлах', en: 'Wand Specialization', text: 'Урон жезла +5% за ранг (Classic).' },
+      { id: 'silentresolve', tier: 2, max: 5, ru: 'Безмолвная решимость', en: 'Silent Resolve', text: 'Угроза от заклинаний −4% за ранг (Classic).' },
+      { id: 'impfort', tier: 2, max: 2, ru: 'Улучшенное слово силы: Стойкость', en: 'Improved Power Word: Fortitude', text: 'Слово силы: Стойкость даёт на 15/30% больше (Classic).' },
+      { id: 'imppws', tier: 2, max: 3, ru: 'Улучшенное слово силы: Щит', en: 'Improved Power Word: Shield', text: 'Щит поглощает на 5/10/15% больше (Classic).' },
+      { id: 'martyrdom', tier: 2, max: 2, ru: 'Мученичество', en: 'Martyrdom', text: 'После полученного критического удара с шансом 50/100% на 2 хода каст не сбивается (Classic: «Сосредоточенное заклинание» на 6 с).' },
+      { id: 'innerfocus', tier: 3, max: 1, ru: 'Внутреннее сосредоточение', en: 'Inner Focus', active: 'innerfocus', text: 'Открывает умение «Внутреннее сосредоточение»: следующее заклинание бесплатно и с +25% к шансу крита; ход не тратит (Classic: перезарядка 3 мин).' },
+      { id: 'meditation', tier: 3, max: 3, ru: 'Медитация', en: 'Meditation', text: 'Мана восстанавливается на 10/20/30% быстрее (Classic: 5/10/15% восстановления во время чтения заклинаний; адаптация).' },
+      { id: 'impinnerfire', tier: 4, max: 3, ru: 'Улучшенный внутренний огонь', en: 'Improved Inner Fire', text: 'Броня от Внутреннего огня +10/20/30% (Classic).' },
+      { id: 'mentalagility', tier: 4, max: 5, ru: 'Ментальная ловкость', en: 'Mental Agility', text: 'Мгновенные заклинания стоят на 2% маны меньше за ранг (Classic).' },
+      { id: 'impmanaburn', tier: 4, max: 2, ru: 'Улучшенное сожжение маны', en: 'Improved Mana Burn', unavailable: true },
+      { id: 'mentalstrength', tier: 5, max: 5, ru: 'Ментальная стойкость', en: 'Mental Strength', text: 'Максимум маны +2% за ранг (Classic).' },
+      { id: 'divinespirit', tier: 5, max: 1, ru: 'Божественный дух', en: 'Divine Spirit', active: 'divinespirit', req: 'meditation', text: 'Открывает «Божественный дух»: союзник с маной до конца боя восстанавливает ману на 30% быстрее (Classic: +Дух на 30 мин; адаптация).' },
+      { id: 'forceofwill', tier: 6, max: 5, ru: 'Сила воли', en: 'Force of Will', text: 'Урон заклинаний +1% и шанс крита атакующих заклинаний +1% за ранг (Classic).' },
+      { id: 'powerinf', tier: 7, max: 1, ru: 'Придание сил', en: 'Power Infusion', active: 'powerinf', req: 'mentalstrength', text: 'Открывает «Придание сил»: союзник наносит и лечит на 20% больше 3 хода (Classic: 15 с).' }
+    ],
+    line: ['wandspec', 'wandspec', 'wandspec', 'wandspec', 'wandspec', 'imppws', 'imppws', 'imppws', 'impfort', 'impfort',
+      'innerfocus', 'meditation', 'meditation', 'meditation', 'silentresolve', 'mentalagility', 'mentalagility', 'mentalagility', 'mentalagility', 'mentalagility', 'divinespirit',
+      'mentalstrength', 'mentalstrength', 'mentalstrength', 'mentalstrength', 'mentalstrength', 'forceofwill', 'forceofwill', 'forceofwill', 'forceofwill', 'powerinf', 'forceofwill',
+      'impinnerfire', 'impinnerfire', 'impinnerfire', 'martyrdom', 'martyrdom', 'silentresolve', 'silentresolve', 'silentresolve', 'silentresolve'],
+    apply: function (h, T) {
+      if (T.wandspec) h.autoMul = (h.autoMul || 1) * (1 + 0.05 * T.wandspec);
+      if (T.silentresolve) h.threatMult *= 1 - 0.04 * T.silentresolve;
+      if (T.meditation) h.regenMul = (h.regenMul || 1) + 0.10 * T.meditation;
+      if (T.mentalstrength && h.maxMana) { h.maxMana = Math.round(h.maxMana * (1 + 0.02 * T.mentalstrength)); h.mana = h.maxMana; }
+    } });
+  const PRIEST_HOLY = makeTalentRules({ key: 'priest:holy',
+    tree: [
+      { id: 'healfocus', tier: 1, max: 2, ru: 'Сосредоточенное исцеление', en: 'Healing Focus', text: 'С шансом 35/70% удар вплотную не сбивает каст лечения (Classic).' },
+      { id: 'imprenew', tier: 1, max: 3, ru: 'Улучшенное обновление', en: 'Improved Renew', text: 'Обновление лечит на 5/10/15% больше (Classic).' },
+      { id: 'holyspec', tier: 1, max: 5, ru: 'Специализация на светлой магии', en: 'Holy Specialization', text: 'Шанс крита заклинаний Света +1% за ранг (Classic).' },
+      { id: 'spellwarding', tier: 2, max: 5, ru: 'Защита от заклинаний', en: 'Spell Warding', text: 'Получаемый магический урон −2% за ранг (Classic).' },
+      { id: 'divinefury', tier: 2, max: 5, ru: 'Божественная ярость', en: 'Divine Fury', text: 'Кара, Священный огонь и Исцеление сильнее на 2% за ранг. Classic: время чтения −0,1 с за ранг; в автобое времени чтения нет (адаптация).' },
+      { id: 'holynova', tier: 3, max: 1, ru: 'Святая нова', en: 'Holy Nova', active: 'holynova', text: 'Открывает «Святую нову»: лечит весь отряд на 40% силы лечения и бьёт всех врагов на 50% урона.' },
+      { id: 'blessedrec', tier: 3, max: 3, ru: 'Благословенное восстановление', en: 'Blessed Recovery', text: 'После полученного критического удара восстанавливает 8/16/24% его урона за 2 хода (Classic: за 6 с).' },
+      { id: 'inspiration', tier: 3, max: 3, ru: 'Вдохновение', en: 'Inspiration', text: 'Критическое Быстрое исцеление, Исцеление или Молитва исцеления дают цели +8/16/25% к броне на 2 хода (Classic: 15 с).' },
+      { id: 'holyreach', tier: 4, max: 2, ru: 'Досягаемость Света', en: 'Holy Reach', unavailable: true },
+      { id: 'impheal', tier: 4, max: 3, ru: 'Улучшенное исцеление', en: 'Improved Healing', text: 'Малое исцеление и Исцеление стоят на 5/10/15% маны меньше (Classic).' },
+      { id: 'searinglight', tier: 4, max: 2, ru: 'Опаляющий свет', en: 'Searing Light', req: 'divinefury', text: 'Урон Кары и Священного огня +5/10% (Classic).' },
+      { id: 'impprayer', tier: 5, max: 2, ru: 'Улучшенная молитва исцеления', en: 'Improved Prayer of Healing', text: 'Молитва исцеления стоит на 10/20% маны меньше (Classic).' },
+      { id: 'spiritredemption', tier: 5, max: 1, ru: 'Дух воздаяния', en: 'Spirit of Redemption', text: 'В момент смерти жрец бесплатно лечит двух самых раненых союзников на 120% силы лечения. Classic: после смерти 10 с бесплатно лечит в облике духа (адаптация).' },
+      { id: 'spiritualguidance', tier: 5, max: 5, ru: 'Духовное наставление', en: 'Spiritual Guidance', text: 'Урон и лечение заклинаний +1% за ранг. Classic: +5% Духа за ранг к силе заклинаний; Духа в игре нет (адаптация).' },
+      { id: 'spiritualhealing', tier: 6, max: 5, ru: 'Духовное исцеление', en: 'Spiritual Healing', text: 'Лечение заклинаниями +2% за ранг (Classic).' },
+      { id: 'lightwell', tier: 7, max: 1, ru: 'Колодец Света', en: 'Lightwell', active: 'lightwell', req: 'spiritredemption', text: 'Открывает «Колодец Света»: до трёх раненых союзников 3 хода лечатся по 35% силы лечения, раз за бой (Classic: союзники сами берут лечение у колодца).' }
+    ],
+    line: ['holyspec', 'holyspec', 'holyspec', 'holyspec', 'holyspec', 'divinefury', 'divinefury', 'divinefury', 'divinefury', 'divinefury',
+      'holynova', 'inspiration', 'inspiration', 'inspiration', 'imprenew', 'impheal', 'impheal', 'impheal', 'imprenew', 'imprenew', 'spiritredemption',
+      'spiritualguidance', 'spiritualguidance', 'spiritualguidance', 'spiritualguidance', 'spiritualguidance', 'spiritualhealing', 'spiritualhealing', 'spiritualhealing', 'spiritualhealing', 'lightwell', 'spiritualhealing',
+      'impprayer', 'impprayer', 'blessedrec', 'blessedrec', 'blessedrec', 'healfocus', 'healfocus', 'spellwarding', 'spellwarding', 'spellwarding', 'spellwarding', 'spellwarding', 'searinglight', 'searinglight'],
+    apply: function (h, T) {
+      if (T.spellwarding) h.spellWard = 0.02 * T.spellwarding;
+      if (T.inspiration) h.inspireAmt = [0.08, 0.16, 0.25][T.inspiration - 1];
+      if (T.spiritredemption) h.spiritRedemption = true;
+    } });
+  const PRIEST_SHADOW = makeTalentRules({ key: 'priest:shadow',
+    tree: [
+      { id: 'spirittap', tier: 1, max: 5, ru: 'Захват духа', en: 'Spirit Tap', text: 'Добив врага, с шансом 20% за ранг 3 хода восстанавливает ману вдвое быстрее (Classic: +100% Духа на 15 с).' },
+      { id: 'blackout', tier: 1, max: 5, ru: 'Затмение', en: 'Blackout', text: 'Заклинания Тьмы с шансом 2% за ранг оглушают цель (не босса) на ход (Classic: на 3 с).' },
+      { id: 'shadowaffinity', tier: 2, max: 3, ru: 'Родство с Тьмой', en: 'Shadow Affinity', text: 'Угроза от заклинаний Тьмы −8/16/25% (Classic).' },
+      { id: 'impswp', tier: 2, max: 2, ru: 'Улучшенное слово Тьмы: Боль', en: 'Improved Shadow Word: Pain', text: 'Слово Тьмы: Боль действует на 1/2 хода дольше (Classic: +3/6 с).' },
+      { id: 'shadowfocus', tier: 2, max: 5, ru: 'Средоточие тьмы', en: 'Shadow Focus', text: 'Урон заклинаний Тьмы +1% за ранг. Classic: −2% к шансу цели сопротивиться; сопротивлений по школам в игре нет (адаптация).' },
+      { id: 'imppscream', tier: 3, max: 2, ru: 'Улучшенный ментальный крик', en: 'Improved Psychic Scream', text: 'Перезарядка Ментального крика −1/−2 хода (Classic: −2/−4 с).' },
+      { id: 'impmindblast', tier: 3, max: 5, ru: 'Улучшенный взрыв разума', en: 'Improved Mind Blast', text: 'С шансом 15% за ранг перезарядка Взрыва разума на ход короче (Classic: −0,5 с за ранг из 8 с; адаптация).' },
+      { id: 'mindflay', tier: 3, max: 1, ru: 'Пытка разума', en: 'Mind Flay', active: 'mindflay', text: 'Открывает «Пытку разума»: три удара Тьмой по 40% урона, цель замедлена на 2 хода.' },
+      { id: 'impfade', tier: 4, max: 2, ru: 'Улучшенный уход в тень', en: 'Improved Fade', text: 'Перезарядка Ухода в тень −1/−2 хода (Classic: −3/−6 с).' },
+      { id: 'shadowreach', tier: 4, max: 3, ru: 'Досягаемость Тьмы', en: 'Shadow Reach', unavailable: true },
+      { id: 'shadowweaving', tier: 4, max: 5, ru: 'Плетение теней', en: 'Shadow Weaving', text: 'Заклинания Тьмы с шансом 20% за ранг вешают на цель уязвимость: урон Тьмой по ней +3% за слой, до 5 слоёв, 5 ходов (Classic: 15 с).' },
+      { id: 'silence', tier: 5, max: 1, ru: 'Безмолвие', en: 'Silence', active: 'psilence', req: 'imppscream', text: 'Открывает «Безмолвие»: заклинатель врага (не босс) 2 хода не колдует (Classic: 5 с).' },
+      { id: 'vampembrace', tier: 5, max: 1, ru: 'Объятия вампира', en: 'Vampiric Embrace', active: 'vampembrace', text: 'Открывает «Объятия вампира»: 4 хода отряд лечится на 10% урона, который наносит жрец (Classic: 20% урона Тьмой, 1 мин; адаптация).' },
+      { id: 'impve', tier: 5, max: 2, ru: 'Улучшенные объятия вампира', en: 'Improved Vampiric Embrace', req: 'vampembrace', text: 'Объятия вампира лечат на 25/50% больше (Classic: +5/10% к 20%).' },
+      { id: 'darkness', tier: 6, max: 5, ru: 'Тьма', en: 'Darkness', text: 'Урон заклинаний Тьмы +2% за ранг (Classic).' },
+      { id: 'shadowform', tier: 7, max: 1, ru: 'Облик Тьмы', en: 'Shadowform', req: 'vampembrace', text: 'Облик Тьмы на весь бой: +15% наносимого урона и −15% получаемого физического урона; заклинания Света недоступны (Classic; облик — состояние, без кнопки).' }
+    ],
+    line: ['spirittap', 'spirittap', 'spirittap', 'spirittap', 'spirittap', 'impswp', 'impswp', 'shadowfocus', 'shadowfocus', 'shadowfocus',
+      'mindflay', 'shadowfocus', 'shadowfocus', 'impmindblast', 'impmindblast', 'shadowweaving', 'shadowweaving', 'shadowweaving', 'shadowweaving', 'shadowweaving', 'vampembrace',
+      'impve', 'impve', 'impmindblast', 'impmindblast', 'impmindblast', 'darkness', 'darkness', 'darkness', 'darkness', 'shadowform', 'darkness',
+      'blackout', 'blackout', 'blackout', 'blackout', 'blackout', 'shadowaffinity', 'shadowaffinity', 'shadowaffinity', 'imppscream', 'imppscream', 'silence', 'impfade', 'impfade'],
+    apply: function (h, T) {
+      if (T.spirittap) h.spiritTap = 0.2 * T.spirittap;
+      if (T.impve) h.vembPct = 0.10 * (1 + 0.25 * T.impve);
+      if (T.shadowform) h.shadowform = true;
+    } });
+  /* Урон жреца от талантов (заклинания, в т.ч. периодический урон): Сила воли, Опаляющий свет, Божественная ярость, Духовное наставление,
+     Средоточие тьмы, Тьма, Плетение теней (слои на цели). */
+  function priestTalentDmgMul(src, opt, tgt) {
+    const T = src.wt, s = opt.skill; if (!s || opt.auto || opt.refl) return 1;
+    let m = 1 + 0.01 * (T.forceofwill || 0) + 0.01 * (T.spiritualguidance || 0);
+    if (s === 'smiteh' || s === 'holyfire') m *= (1 + 0.05 * (T.searinglight || 0)) * (1 + 0.02 * (T.divinefury || 0));
+    if (PRIEST_SHADOW_SKILLS.indexOf(s) !== -1) {
+      m *= (1 + 0.01 * (T.shadowfocus || 0)) * (1 + 0.02 * (T.darkness || 0));
+      const w = tgt && tgt.effects && tgt.effects.find(function (f) { return f.kind === 'shweave'; }); if (w) m *= 1 + w.amt * w.stacks;
+    }
+    return m;
+  }
+  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW });
   function specTalentRank(h, id) { return h && h.wt ? (h.wt[id] || 0) : 0; }
   function specTalentSetup(st, h, p) {
     if (!h || !p || h.neutralTraining || h.dummy || p.proto) return;
@@ -92,7 +192,8 @@
     if (skill === 'execute' && specTalentRank(h, 'impexecute')) return Math.max(0, base - [2, 5][specTalentRank(h, 'impexecute') - 1]);
     return base;
   }
-  function talentDmgMul(src, opt) {
+  function talentDmgMul(src, opt, tgt) {
+    if (src.cls === 'priest') return priestTalentDmgMul(src, opt, tgt);
     let m = 1;
     if (opt.dot || opt.refl) return m;
     const T = src.wt;
@@ -103,8 +204,10 @@
     if (en && (opt.auto || opt.weapon)) m *= 1 + en.amt;
     return m;
   }
-  function talentCritTaken(st, h) {
+  function talentCritTaken(st, h, dealt) {
     const T = h.wt;
+    if (T.blessedrec && dealt > 0) addEffect(h, { kind: 'hot', amt: Math.max(1, Math.round(dealt * 0.08 * T.blessedrec / 2)), turns: 2, src: h.id, name: 'Благословенное восстановление', icon: '✨' });
+    if (T.martyrdom && st.rnd() < 0.5 * T.martyrdom) addEffect(h, { kind: 'focused', turns: 2, src: h.id, name: 'Сосредоточенное заклинание', icon: '🧘' });
     if (T.enrage) addEffect(h, { kind: 'wtenrage', amt: 0.05 * T.enrage, turns: 3, src: h.id, name: 'Исступление', icon: '😤' });
     if (T.bloodcraze) addEffect(h, { kind: 'hot', amt: Math.max(1, Math.round(h.maxHp * 0.01 * T.bloodcraze / 3)), turns: 3, src: h.id, name: 'Кровавое бешенство', icon: '🩸' });
   }

@@ -67,6 +67,7 @@
     opts.party.forEach(function (p, i) { specTalentSetup(st, st.heroes[i], p); }); /* TALENT-03 */
     if (opts.experiment || opts.party.some(function (p) { return p.proto; })) protoSetupAll(st, opts);
     warriorClassicSetup(st);
+    priestClassicSetup(st, opts); /* шаг 4 */
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;
       const c = CLASSES[p.cls], sk = c.specs[p.spec] ? p.spec : c.def;

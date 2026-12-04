@@ -190,7 +190,7 @@ def run_case(browser,label,options,cls):
                 expect(book).to_contain_text('без специализации')
                 slots=page.evaluate('({cls,level})=>Battle.neutralTraining.slots(cls,level)',{'cls':cls,'level':level})
                 got=tiles()
-                assert sorted(k for k in got if k!='auto' and not k.startswith('p'))==sorted(s['id'] for s in slots),(sorted(got),slots)  # CLASS-01: the warrior has the whole Classic trainer list
+                assert sorted(k for k in got if k!='auto' and not (k[:1]=='p' and k[1:].isdigit()))==sorted(s['id'] for s in slots),(sorted(got),slots)  # CLASS-01: warrior and priest have the whole Classic trainer list; p<N> are whole-fight effect tiles (step 4: priest ids start with p too)
                 for slot in slots:
                     t=got[slot['id']]
                     assert t['locked']==(not slot['available']) and slot['name'] in t['text'],(slot,t)

@@ -5,6 +5,7 @@
     holyshield: 10, pconsecrate: 12, pjudgement: 7, seal: 6, crusader: 6, hammer: 12,
     innervate: 0, wrath: 6, moonfire: 8, starfire: 10, hurricane: 16,
     mindblast: 9, swp: 8, mindflay: 7, vampembrace: 6,
+    pwf: 5, fade: 3, pheal: 11, flashheal: 9, innerfocus: 0, divinespirit: 6, psilence: 5, lightwell: 15, desperate: 0, starshards: 8, elunegrace: 0,
     fireball: 8, scorch: 5, fireblast: 7, combustion: 10,
     missiles: 9, arcexplosion: 12, arcpower: 10, pom: 6,
     frostbolt: 7, frostnova: 9, blink: 7, fear: 6, icebarrier: 10, cone: 11,

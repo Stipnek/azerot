@@ -14,9 +14,11 @@
     'druid:resto': { rejuv: 1, regrowth: 1, entangle: 8, innervate: 30 },
     'druid:cat': { shred: 1, bite: 1, rake: 23, rip: 30 },
     'druid:balance': { wrath: 1, moonfire: 1, entangle: 8, starfire: 23, hurricane: 30 },
-    'priest:holy': { renew: 1, holyfire: 1, holynova: 23, prayer: 30 },
-    'priest:disc': { pws: 1, smiteh: 1, powerinf: 23, pscream: 30 },
-    'priest:shadow': { swp: 1, mindblast: 1, mindflay: 23, vampembrace: 30 },
+    /* Шаг 4 (CLASS-01): жрец — умения тренера Classic по своему уровню, одинаково у всех спеков (PRIEST_TRAINER в 225-priest-classic.js);
+       Святая нова, Пытка разума, Объятия вампира, Придание сил и др. — только талантами. */
+    'priest:holy': { lesserheal: 1, smiteh: 1, pwf: 1, swp: 4, pws: 6, renew: 8, fade: 8, mindblast: 10, pscream: 14, pheal: 16, flashheal: 20, holyfire: 20, prayer: 30 },
+    'priest:disc': { lesserheal: 1, smiteh: 1, pwf: 1, swp: 4, pws: 6, renew: 8, fade: 8, mindblast: 10, pscream: 14, pheal: 16, flashheal: 20, holyfire: 20, prayer: 30 },
+    'priest:shadow': { lesserheal: 1, smiteh: 1, pwf: 1, swp: 4, pws: 6, renew: 8, fade: 8, mindblast: 10, pscream: 14, pheal: 16, flashheal: 20, holyfire: 20, prayer: 30 },
     'mage:fire': { fireball: 1, fireblast: 1, frostnova: 10, blink: 20, scorch: 23, combustion: 30 },
     'mage:arcane': { missiles: 1, arcexplosion: 1, frostnova: 10, blink: 20, pom: 23, arcpower: 30 },
     'mage:frost': { frostbolt: 1, frostnova: 1, blink: 20, cone: 23, icebarrier: 30 },

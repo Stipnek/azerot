@@ -1,5 +1,6 @@
   function heroAct(st, h) {
     if (h.cls === 'warrior' && !h.pet && !h.dummy) return warriorTurn(st, h);
+    if (h.cls === 'priest' && !h.pet && !h.dummy) return priestTurn(st, h); /* шаг 4: один ИИ жреца (225-priest-classic.js) */
     return heroActCore(st, h);
   }
   /* Шаг 3в (владелец 2026-12-03/04, «как в WoW»): кайт дальников на модели дистанции (DISTANCE, 160-enemy-ai.js). Если враг вплотную к дальнику

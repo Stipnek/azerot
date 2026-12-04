@@ -1,0 +1,88 @@
+'use strict';
+// Step 4 (CLASS-01): priest by the Classic trainer — kit and levels for every spec, Fortitude as a first-turn party buff that does not stack,
+// Inner Fire from 12, Alliance racial priest spells, Shadowform only as a tier-7 talent, Inner Focus makes the next spell free, Psychic Scream targets.
+const assert = require('node:assert/strict');
+const B = require('./lib_engine_load.cjs')();
+const plain = x => JSON.parse(JSON.stringify(x));
+let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
+const PC = B.priestClassic;
+const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
+
+ok('trainer kit: same Classic schedule for all three specs and the training kit', () => {
+  const want = Object.fromEntries(PC.TRAINER);
+  for (const spec of ['holy', 'disc', 'shadow']) {
+    assert.deepEqual(plain(B.ABILITY_UNLOCKS['priest:' + spec]), want, spec);
+    assert.deepEqual(plain(B.CLASSES.priest.specs[spec].skills).sort(), Object.keys(want).sort(), spec + ' kit = trainer list');
+  }
+  assert.deepEqual(plain(B.neutralTraining.slots('priest', 9).map(r => [r.id, r.unlockLevel])), plain(PC.TRAINER), 'training slots show the trainer plan');
+  assert.deepEqual(plain(B.neutralTraining.active('priest', 9)), plain(PC.TRAINER.filter(r => r[1] <= 9).map(r => r[0])));
+  assert.deepEqual(plain(battle([{ cls: 'priest', spec: 'shadow', level: 1, main: true, neutralTraining: true }]).heroes[0].skills).sort(), ['lesserheal', 'pwf', 'smiteh']);
+  for (const id of Object.keys(want)) assert.ok(B.SKILLS[id] && B.skillBook.DATA.priest[id], 'skill and book entry: ' + id);
+});
+ok('Fortitude: visible cast on the first priest turn, +8% max HP to the party, two priests do not stack', () => {
+  const st = battle([{ cls: 'priest', spec: 'holy', level: 12, main: true }, { cls: 'priest', spec: 'disc', level: 12 }, { cls: 'mage', spec: 'fire', level: 12 }]);
+  const base = st.heroes.map(h => h.maxHp); let casts = 0, g = 0;
+  while (!st.heroes.every(h => h.cls !== 'priest' || h.fortDone) && g++ < 200) { B.step(st); casts += st.events.filter(e => e.t === 'skill' && e.skill === 'pwf').length; st.events.length = 0; }
+  assert.equal(casts, 1, 'one cast for two priests');
+  st.heroes.forEach((h, i) => { assert.equal(h.effects.filter(f => f.kind === 'fort').length, 1, h.cls); assert.equal(h.maxHp, base[i] + Math.round(base[i] * PC.CONFIG.fort), h.cls); });
+});
+ok('Inner Fire: armor and a whole-fight effect from 12, not before', () => {
+  const at = L => battle([{ cls: 'priest', spec: 'shadow', level: L, main: true }]).heroes[0];
+  const a11 = at(11), a12 = at(12);
+  assert.ok(!a11.effects.some(f => f.kind === 'innerfire') && a12.effects.some(f => f.kind === 'innerfire' && f.permanent));
+  assert.ok(a12.armor > a11.armor, 'more armor at 12');
+});
+ok('Alliance racial priest spells: Desperate Prayer (human, dwarf 10), Starshards (night elf 10), Elune\'s Grace (night elf 20)', () => {
+  assert.deepEqual(plain(PC.racials('human', 9)), []); assert.deepEqual(plain(PC.racials('human', 10)), ['desperate']);
+  assert.deepEqual(plain(PC.racials('dwarf', 30)), ['desperate']); assert.deepEqual(plain(PC.racials('gnome', 30)), []);
+  assert.deepEqual(plain(PC.racials('nelf', 10)), ['starshards']); assert.deepEqual(plain(PC.racials('nelf', 20)), ['starshards', 'elunegrace']);
+  const h = battle([{ cls: 'priest', spec: 'holy', level: 20, main: true, race: 'nelf' }]).heroes[0];
+  assert.ok(h.skills.includes('starshards') && h.skills.includes('elunegrace') && !h.skills.includes('desperate'));
+});
+ok('Shadowform: tier-7 talent only (not before 40 on the line), it marks the hero; every tier-7 talent of the companion lines at 40', () => {
+  const R = B.specTalents.rules('priest', 'shadow'), sf = R.TREE.find(x => x.id === 'shadowform');
+  assert.equal(sf.tier, 7); assert.equal(sf.req, 'vampembrace');
+  B.setTestCap(60);
+  try {
+    assert.equal(R.line(39).shadowform, undefined); assert.equal(R.line(40).shadowform, 1);
+    const no = battle([{ cls: 'priest', spec: 'shadow', level: 39, main: true, talents: plain(R.line(39)) }]).heroes[0];
+    const yes = battle([{ cls: 'priest', spec: 'shadow', level: 40, main: true, talents: plain(R.line(40)) }]).heroes[0];
+    assert.ok(!no.shadowform && yes.shadowform);
+  } finally { B.setTestCap(0); }
+  B.setTestCap(60);
+  try { for (const spec of ['holy', 'disc', 'shadow']) { const Q = B.specTalents.rules('priest', spec), t7 = Q.TREE.find(x => x.tier === 7).id; assert.equal(Q.line(39)[t7], undefined, spec); assert.equal(Q.line(40)[t7], 1, spec + ': 31-point talent at 40 (Classic)'); } } finally { B.setTestCap(0); }
+  for (const spec of ['holy', 'disc', 'shadow']) { const Q = B.specTalents.rules('priest', spec); B.setTestCap(60); for (let l = 1; l <= 60; l++) assert.ok(Q.validate(Q.line(l), l).ok, spec + ' line ' + l); B.setTestCap(0); }
+});
+ok('Inner Focus: the spell cast with it costs no mana (a bug before the fix: the effect was taken off before the price)', () => {
+  const D = B.specTalents.rules('priest', 'disc'); let seen = 0;
+  B.ENCOUNTERS.__if = { name: 'if', place: 'if', type: 'group', size: 3, level: 24, enemies: ['dw_skeleton', 'dw_skeleton', 'dw_wolf', 'dw_wolf'] };
+  for (let s = 0; s < 10; s++) {
+    const st = battle([{ cls: 'mage', spec: 'fire', level: 22, main: true }, { cls: 'warrior', spec: 'prot', level: 22 }, { cls: 'priest', spec: 'disc', level: 22, talents: plain(D.line(22)) }], '__if', s * 7919 + 13);
+    const p = st.heroes.find(h => h.cls === 'priest'); assert.ok(p.skills.includes('innerfocus'));
+    let g = 0;
+    while (!st.over && g++ < 3000) {
+      const before = p.mana; B.step(st);
+      const mine = st.events.filter(e => e.t === 'skill' && e.src === p.id).map(e => e.skill);
+      if (mine[0] === 'innerfocus' && mine.length > 1) { seen++; assert.ok(p.mana >= before, mine.join(',') + ': ' + before + ' -> ' + p.mana); }
+      st.events.length = 0;
+    }
+  }
+  assert.ok(seen >= 3, 'Inner Focus used with a spell: ' + seen);
+});
+ok('Psychic Scream: 2 targets before 28, 3 from 28', () => {
+  for (const [L, max] of [[20, 2], [28, 3]]) {
+    let casts = 0;
+    for (let s = 0; s < 20; s++) {
+      B.ENCOUNTERS.__ps = { name: 'ps', place: 'ps', type: 'solo', size: 1, level: L, enemies: ['gnollRunt', 'gnollRunt', 'gnollRunt', 'gnollRunt'] };
+      const st = battle([{ cls: 'priest', spec: 'shadow', level: L, main: true }], '__ps', s * 7919 + 13); let g = 0;
+      while (!st.over && g++ < 3000) {
+        const feared = () => st.enemies.filter(e => e.effects.some(f => f.fear && f.name === B.SKILLS.pscream.name)).length;
+        const pre = feared(); B.step(st);
+        if (st.events.some(e => e.t === 'skill' && e.skill === 'pscream')) { casts++; assert.ok(feared() <= max && feared() - pre <= max, L + ': ' + feared()); }
+        st.events.length = 0;
+      }
+    }
+    assert.ok(casts > 0, 'scream used at ' + L);
+  }
+});
+console.log('priest classic checks passed: ' + n);

@@ -27,11 +27,11 @@
   const TRAINING_STAFF = { name: 'Удар посохом', icon: '🪵', type: 'phys' };
   /* Сила подобрана scripts/sim_early.cjs: с умеренными значениями кастеры против двух врагов близки к бойцам ближнего боя (основной вклад — сближение). */
   const TRAINING_WARDS = { mage: { level: 1, armor: 0.05, name: 'Ледяной доспех', icon: '🧊' }, warlock: { level: 1, armor: 0.05, name: 'Демоническая кожа', icon: '😈' },
-    druid: { level: 1, armor: 0.04, name: 'Знак дикой природы', icon: '🍃' }, priest: { level: 6, shield: 0.12, name: 'Слово силы: Щит', icon: '🛡️' } };
+    druid: { level: 1, armor: 0.04, name: 'Знак дикой природы', icon: '🍃' } }; /* шаг 4: у жреца оберега нет — «Слово силы: Щит» с 6 у тренера (CLASS-01) */
   /* Bug hunt 2026-11-28, finding 1.2: effects that last the whole fight (training wards, class tools) carry permanent: true and a
      player text (desc). The battle view shows no turn counter for them, the hero tab lists them with their level, the battle view names them
      at battle start. permanentEffects() is the single source for those texts. */
-  const WARD_IDS = { mage: 'frostarmor', warlock: 'demonskin', druid: 'motw', priest: 'pwsward' };
+  const WARD_IDS = { mage: 'frostarmor', warlock: 'demonskin', druid: 'motw' };
   function wardEffect(cls) {
     const w = TRAINING_WARDS[cls]; if (!w) return null;
     return { id: WARD_IDS[cls], kind: w.shield ? 'shield' : 'ward', name: w.name, icon: w.icon, level: w.level,
@@ -46,7 +46,7 @@
     if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'в начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
     return out;
   }
-  function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
+  function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
   function neutralTrainingAct(st,h) {
     const foes=alive(st.enemies),t=focusEnemy(st);if(!t)return;
     const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=SKILLS[id].mana;if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};

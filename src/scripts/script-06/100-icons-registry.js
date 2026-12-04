@@ -69,6 +69,15 @@
   AZ_ASSET_REGISTRY.assets['effect:retaura'] = { name: 'Аура воздаяния', icon: 'spell_holy_auraoflight', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_auraoflight.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:sealright'] = { name: 'Печать праведности', icon: 'ability_thunderbolt', url: 'https://wow.zamimg.com/images/wow/icons/large/ability_thunderbolt.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:manashield'] = { name: 'Мана-щит', icon: 'spell_shadow_detectlesserinvisibility', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_detectlesserinvisibility.jpg', category: 'passive', verified: false };
+  /* Шаг 4: эффекты жреца (Внутренний огонь на весь бой, таланты) — иконки Classic. */
+  AZ_ASSET_REGISTRY.assets['effect:innerfire'] = { name: 'Внутренний огонь', icon: 'spell_holy_innerfire', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_innerfire.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:blackout'] = { name: 'Затмение', icon: 'spell_shadow_gathershadows', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_gathershadows.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:shweave'] = { name: 'Плетение теней', icon: 'spell_shadow_blackplague', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_blackplague.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:spirittap'] = { name: 'Захват духа', icon: 'spell_shadow_requiem', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_requiem.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:focused'] = { name: 'Сосредоточенное заклинание', icon: 'spell_nature_tranquility', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_nature_tranquility.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:blessedrec'] = { name: 'Благословенное восстановление', icon: 'spell_holy_blessedrecovery', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_blessedrecovery.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:inspiration'] = { name: 'Вдохновение', icon: 'spell_holy_layonhands', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_layonhands.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:shadowform'] = { name: 'Облик Тьмы', icon: 'spell_shadow_shadowform', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_shadowform.jpg', category: 'passive', verified: false };
   Object.keys(B.CLASSES).forEach(function(cls) {
     Object.keys(B.CLASSES[cls].specs).forEach(function(spec) {
       const sp = B.CLASSES[cls].specs[spec];

@@ -1,0 +1,312 @@
+{
+ "class": "priest",
+ "note": "Classic talent window data (step 4, CLASS-01). All three priest trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). Layout and icons: Classic 1.12 trees, tiers/ranks/requirements checked against warcraft.wiki.gg «Priest abilities (Classic)»; backgrounds 201/202/203 and 36x36 icons from wow.zamimg.com like the warrior. Only the current spec's tree can be changed; each spec keeps its own allocation.",
+ "trees": [
+  {
+   "id": "disc",
+   "name": "Послушание",
+   "background": 201,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "unbreakable",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_magic_magearmor"
+    },
+    {
+     "id": "wandspec",
+     "row": 1,
+     "col": 3,
+     "icon": "inv_wand_01"
+    },
+    {
+     "id": "silentresolve",
+     "row": 2,
+     "col": 1,
+     "icon": "spell_nature_manaregentotem"
+    },
+    {
+     "id": "impfort",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_holy_wordfortitude"
+    },
+    {
+     "id": "imppws",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_holy_powerwordshield"
+    },
+    {
+     "id": "martyrdom",
+     "row": 2,
+     "col": 4,
+     "icon": "spell_nature_tranquility"
+    },
+    {
+     "id": "innerfocus",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_frost_windwalkon"
+    },
+    {
+     "id": "meditation",
+     "row": 3,
+     "col": 3,
+     "icon": "spell_nature_sleep"
+    },
+    {
+     "id": "impinnerfire",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_holy_innerfire"
+    },
+    {
+     "id": "mentalagility",
+     "row": 4,
+     "col": 2,
+     "icon": "ability_hibernation"
+    },
+    {
+     "id": "impmanaburn",
+     "row": 4,
+     "col": 4,
+     "icon": "spell_shadow_manaburn"
+    },
+    {
+     "id": "mentalstrength",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_nature_enchantarmor"
+    },
+    {
+     "id": "divinespirit",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_holy_divinespirit"
+    },
+    {
+     "id": "forceofwill",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_nature_slowingtotem"
+    },
+    {
+     "id": "powerinf",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_holy_powerinfusion"
+    }
+   ]
+  },
+  {
+   "id": "holy",
+   "name": "Свет",
+   "background": 202,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "healfocus",
+     "row": 1,
+     "col": 1,
+     "icon": "spell_holy_healingfocus"
+    },
+    {
+     "id": "imprenew",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_holy_renew"
+    },
+    {
+     "id": "holyspec",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_holy_sealofsalvation"
+    },
+    {
+     "id": "spellwarding",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_holy_spellwarding"
+    },
+    {
+     "id": "divinefury",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_holy_sealofwrath"
+    },
+    {
+     "id": "holynova",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_holy_holynova"
+    },
+    {
+     "id": "blessedrec",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_holy_blessedrecovery"
+    },
+    {
+     "id": "inspiration",
+     "row": 3,
+     "col": 4,
+     "icon": "spell_holy_layonhands"
+    },
+    {
+     "id": "holyreach",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_holy_purify"
+    },
+    {
+     "id": "impheal",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_holy_heal02"
+    },
+    {
+     "id": "searinglight",
+     "row": 4,
+     "col": 3,
+     "icon": "spell_holy_searinglightpriest"
+    },
+    {
+     "id": "impprayer",
+     "row": 5,
+     "col": 1,
+     "icon": "spell_holy_prayerofhealing02"
+    },
+    {
+     "id": "spiritredemption",
+     "row": 5,
+     "col": 2,
+     "icon": "inv_enchant_essenceeternallarge"
+    },
+    {
+     "id": "spiritualguidance",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_holy_spiritualguidence"
+    },
+    {
+     "id": "spiritualhealing",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_nature_moonglow"
+    },
+    {
+     "id": "lightwell",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_holy_summonlightwell"
+    }
+   ]
+  },
+  {
+   "id": "shadow",
+   "name": "Тьма",
+   "background": 203,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "spirittap",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_shadow_requiem"
+    },
+    {
+     "id": "blackout",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_shadow_gathershadows"
+    },
+    {
+     "id": "shadowaffinity",
+     "row": 2,
+     "col": 1,
+     "icon": "spell_shadow_shadowward"
+    },
+    {
+     "id": "impswp",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_shadow_shadowwordpain"
+    },
+    {
+     "id": "shadowfocus",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_shadow_burningspirit"
+    },
+    {
+     "id": "imppscream",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_shadow_psychicscream"
+    },
+    {
+     "id": "impmindblast",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_shadow_unholyfrenzy"
+    },
+    {
+     "id": "mindflay",
+     "row": 3,
+     "col": 3,
+     "icon": "spell_shadow_siphonmana"
+    },
+    {
+     "id": "impfade",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_magic_lesserinvisibilty"
+    },
+    {
+     "id": "shadowreach",
+     "row": 4,
+     "col": 3,
+     "icon": "spell_shadow_chilltouch"
+    },
+    {
+     "id": "shadowweaving",
+     "row": 4,
+     "col": 4,
+     "icon": "spell_shadow_blackplague"
+    },
+    {
+     "id": "silence",
+     "row": 5,
+     "col": 1,
+     "icon": "spell_shadow_impphaseshift"
+    },
+    {
+     "id": "vampembrace",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_shadow_unsummonbuilding"
+    },
+    {
+     "id": "impve",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_shadow_improvedvampiricembrace"
+    },
+    {
+     "id": "darkness",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_shadow_twilight"
+    },
+    {
+     "id": "shadowform",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_shadow_shadowform"
+    }
+   ]
+  }
+ ]
+}

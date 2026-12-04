@@ -5,6 +5,9 @@
   api.levelCap = ownLevelCap;
   api.specTalents = Object.freeze({ CONFIG: TALENT_CFG, RULES: SPEC_TALENTS, points: talentPoints, tierLevel: talentTierLevel, rules: function (cls, spec) { return SPEC_TALENTS[cls + ':' + spec] || null; } });
   api.SHIELD_BLOCK = SHIELD_BLOCK;
+  /* Шаг 4: тренер жреца, расовые заклинания и бафф на весь бой — для интерфейса и тестов. */
+  api.PRIEST_TRAINER = PRIEST_TRAINER;
+  api.priestClassic = Object.freeze({ TRAINER: PRIEST_TRAINER, CONFIG: PRIEST_CLASSIC, PERMANENT: PRIEST_PERMANENT, racials: function (race, level) { return Object.keys(PRIEST_CLASSIC.racial).filter(function (id) { const r = PRIEST_CLASSIC.racial[id]; return r.races.indexOf(race) !== -1 && level >= r.level; }); } });
   api.skillBook = Object.freeze({ DATA: SKILL_BOOK, entry: skillBookEntry, when: skillWhen });
   api.armsIntegrated = (function () {
     /* TALENT-03 (владелец, 27 ноября): Оружие по Classic. Смертельный удар — только талант 7 ряда (как в Classic), Размашистые удары — талант 5 ряда;
@@ -75,14 +78,14 @@
       warrior: WARRIOR_TRAINER.map(function (r) { return r[0]; }),
       paladin: ['crusader', 'judgement', 'hoj'],
       druid: ['wrath', 'moonfire', 'entangle'],
-      priest: ['smiteh', 'swp', 'mindblast'],
+      priest: PRIEST_TRAINER.map(function (r) { return r[0]; }),
       mage: ['fireball', 'frostbolt', 'missiles'],
       hunter: ['raptor', 'serpent', 'arcshot'],
       rogue: ['sinister', 'eviscerate', 'sliceanddice'],
       warlock: ['shadowbolt', 'immolate', 'corruption']
     };
     /* PLAY-11 (владелец, 27 ноября, вариант А): умение 1 уровня из Classic с 1 уровня, остальные — на уровнях тренера Classic. */
-    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: [1, 4, 8], druid: [1, 4, 8], priest: [1, 4, 10], mage: [1, 4, 8], hunter: [1, 4, 6], rogue: [1, 1, 10], warlock: [1, 1, 4]}, catalog = Object.create(null);
+    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: [1, 4, 8], druid: [1, 4, 8], priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: [1, 4, 8], hunter: [1, 4, 6], rogue: [1, 1, 10], warlock: [1, 1, 4]}, catalog = Object.create(null);
     Object.keys(ids).forEach(function (cls) {
       if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('Unknown training class: ' + cls);
       catalog[cls] = Object.freeze(ids[cls].map(function (id, i) {

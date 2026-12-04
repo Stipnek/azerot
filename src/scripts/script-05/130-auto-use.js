@@ -70,8 +70,9 @@
     h.cd[skill] = SKILLS[skill].cd;
     if (h.arcConc && st.rnd() < 0.10) { const ks = Object.keys(h.cd).filter(function (k) { return k !== skill && h.cd[k] > 0; }); if (ks.length) { const k = ks[Math.floor(st.rnd() * ks.length)]; h.cd[k] = 0; log(st, h.name + ': «Чародейская концентрация» сбросила перезарядку «' + SKILLS[k].name + '»', 'good'); } }
     if (skill !== 'pom') { const pm = h.effects.find(function (f) { return f.kind === 'pom'; }); if (pm) { h.effects = h.effects.filter(function (f) { return f !== pm; }); h.pomNow = true; } }
-    const c = SKILLS[skill].mana;
+    const c = priestManaCost(h, skill); /* шаг 4: таланты жреца меняют цену; у остальных — SKILLS[skill].mana */
     if (c && h.maxMana) h.mana = Math.max(0, h.mana - c);
+    priestSpend(h, skill);
     emit(st, { t: 'skill', src: h.id, skill });
     return true;
   }
