@@ -105,7 +105,7 @@
     if (document.getElementById('az-talent-style')) return;
     const A = TALENT_WINDOW.art, s = document.createElement('style'); s.id = 'az-talent-style';
     s.textContent = '.az-talents{position:fixed;inset:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;box-sizing:border-box;padding:8px;border:0;background:#0b0906;color:#e8d9b5;overflow:hidden}'
-      + '.az-talents::backdrop{background:#000c}.tw-wrap{display:flex;gap:12px;align-items:flex-start;justify-content:center;height:100%}.tw-wrap.tw-col{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px}'
+      + '.az-talents::backdrop{background:#000c}.tw-wrap{display:flex;gap:12px;align-items:flex-start;justify-content:center;height:100%}.tw-main{display:flex;flex-direction:column;gap:8px}.tw-wrap.tw-col{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px}'
       + '.tw-box{position:relative;flex:0 0 auto}.tw-frame{position:absolute;left:0;top:0;width:344px;height:442px;overflow:hidden;transform-origin:0 0}' + '.tw-frame::before,.tw-frame::after{content:"";position:absolute;top:0;height:442px;z-index:-1;background:url(' + A.frame + ') 0 0/384px 512px no-repeat}.tw-frame::before{left:0;width:300px}.tw-frame::after{left:300px;width:44px;background-position:-318px 0}'
       + '.tw-title{position:absolute;left:75px;top:13px;width:228px;margin:0;text-align:center;font:bold 14px/20px Georgia,serif;color:#ffd100;text-shadow:1px 1px #000}'
       + '.tw-status{position:absolute;left:75px;top:48px;width:246px;margin:0;text-align:center;font:11px/20px Arial,sans-serif;color:#ffd100;text-shadow:1px 1px #000}'
@@ -159,11 +159,11 @@
         + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" data-tw-hide>Скрыть</button></div>') + '</div>';
     }
     const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : (talentRules(tree) ? '' : 'Только просмотр · скоро') /* шаг 2: без надписи «Распределение — когда…» */;
-    d.innerHTML = '<div class="tw-wrap"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
+    d.innerHTML = '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
       + '<div class="tw-portrait" aria-hidden="true">' + classBadge(S.main, specKey('me')) + '</div>'
       + '<button type="button" class="tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
       + '<div class="tw-tree" style="background-image:url(' + tree.bg + ')"><svg aria-hidden="true">' + arrows + '</svg>' + nodes.map(cell).join('') + '</div>'
-      + '<p class="tw-foot">' + (s0.P ? 'Потрачено в ветке: ' + s0.spent + ' из ' + s0.budget : 'Уровень ' + s0.level) + '</p></div></div>'
+      + '<p class="tw-foot">' + (s0.P ? 'Потрачено в ветке: ' + s0.spent + ' из ' + s0.budget : 'Уровень ' + s0.level) + '</p></div></div></div>'
       + '<div class="tw-side"><div class="tw-tabs" role="group" aria-label="Ветки талантов">' + talentTrees().map(function (t) { return '<button type="button" data-tw-tab="' + esc(t.id) + '" aria-pressed="' + (t.id === tree.id) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>'
       + '<div class="tw-bar">' + (s0.live ? '<button type="button" data-tw-reset aria-disabled="' + !s0.spent + '">Сбросить очки</button>' : talentRules(tree) && specSwitchAllowed() ? '<button type="button" data-spec-activate="' + esc(tree.id) + '" aria-disabled="' + !!specCast + '">Активировать</button>' : '') + '<button type="button" data-tw-close>Закрыть</button></div>'
       + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '<p class="hint" style="color:#b6a98d;margin:0">Нажмите на талант, чтобы увидеть описание' + (s0.live ? ' и вложить очко' : '') + '.</p>')) + info + '</div></div>';
@@ -173,10 +173,15 @@
   function talentFit() {
     const d = talentDlg; if (!d) return;
     const box = d.querySelector('.tw-box'), side = d.querySelector('.tw-side'), wrap = d.querySelector('.tw-wrap'); if (!box) return;
-    const W = Math.max(200, innerWidth - 16), H = Math.max(200, innerHeight - 16), col = W < 700 && W / H < 1.15;
-    wrap.classList.toggle('tw-col', col);
+    const W = Math.max(200, innerWidth - 16), H = Math.max(200, innerHeight - 16), col = W < 700 && W / H < 1.15, wide = !col && H >= 560;
+    /* владелец 2026-12-04: на компьютере (wide) ветки и кнопки — под окном, справа — только описание таланта; телефон вертикально (col) и боком — как раньше */
+    const tabs = d.querySelector('.tw-tabs'), bar = d.querySelector('.tw-bar'), main = d.querySelector('.tw-main');
+    if (wide && tabs.parentNode !== main) { main.appendChild(tabs); main.appendChild(bar); }
+    if (!wide && tabs.parentNode !== side) { side.insertBefore(bar, side.firstChild); side.insertBefore(tabs, side.firstChild); }
+    wrap.classList.toggle('tw-col', col); wrap.classList.toggle('tw-wide', wide);
     let s;
     if (col) { const used = d.querySelector('.tw-tabs').offsetHeight + d.querySelector('.tw-bar').offsetHeight + 24; s = Math.min(W / 334, (H - used) / 442); }
+    else if (wide) { const used = tabs.offsetHeight + bar.offsetHeight + 16; s = Math.min((W - Math.min(340, Math.max(220, W * 0.3)) - 12) / 334, (H - used) / 442); }
     else s = Math.min((W - Math.min(340, Math.max(220, W * 0.3)) - 12) / 334, H / 442);
     s = Math.max(0.45, Math.min(1.6, s));
     box.style.width = Math.floor(334 * s) + 'px'; box.style.height = Math.floor(442 * s) + 'px'; /* видимая часть рамки 334x442: владелец 2026-12-04 — щель под полосу прокрутки Classic (x 300–318 картинки рамки) вырезана, рамка прилегает к фону дерева; сама картинка не меняется */
