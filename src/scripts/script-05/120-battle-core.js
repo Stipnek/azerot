@@ -146,7 +146,7 @@
     if (tgt.side === 'hero' && tgt.hp > 0 && amt >= tgt.hp && tgt.skills && tgt.skills.indexOf('laststand') !== -1 && !tgt.lastStandUsed) { /* «Ни шагу назад»: срабатывает само, раз за бой */
       tgt.lastStandUsed = true; lastStand = true; tgt.cd.laststand = 99;
       addEffect(tgt, { kind: 'undying', turns: 1, src: tgt.id, name: 'Ни шагу назад', icon: '🗿' });
-      log(st, tgt.name + ': «Ни шагу назад!» — смертельный удар не валит воина, до своего хода он бессмертен', 'skill');
+      log(st, tgt.name + ': «Ни шагу назад!» — бессмертен до своего хода', 'skill');
     }
     if (amt >= tgt.hp && tgt.effects.some(function (f) { return f.kind === 'undying'; })) amt = Math.max(0, tgt.hp - 1);
     const dealt = Math.min(tgt.hp, amt);

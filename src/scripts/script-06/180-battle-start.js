@@ -102,7 +102,7 @@
     buildTokens();
     addLine(enc.name + ', ' + enc.place + '. Ваш герой ' + S.level + ' ур.', 'skill');
     const mu = st.heroes.find(function (h) { return h.isMain; }); if (mu) addLine(mu.name + ': «В бой!»', 'say');
-    st.heroes.forEach(function (h) { (h.effects || []).forEach(function (f) { if (f.permanent && f.desc && (!f.src || f.src === h.id) && !(f.kind === 'stance' && f.name === 'Боевая стойка')) addLine(h.name + ': «' + f.name + '» — ' + f.desc, 'info'); }); }); /* bug hunt 1.2; CLASS-01: the party's Battle Shout once, by the warrior */
+    st.heroes.forEach(function (h) { (h.effects || []).forEach(function (f) { if (f.permanent && f.desc && (!f.src || f.src === h.id) && !(f.kind === 'stance' && f.name === 'Боевая стойка')) addLine(h.name + ': «' + f.name + '»', 'info'); /* owner 2026-12-04: battle log short, the effect text lives in the book */ }); }); /* bug hunt 1.2; CLASS-01: the party's Battle Shout once, by the warrior */
     renderLog();
     $('now').className = 'banner';
     $('now').innerHTML = '<span class="ic" aria-hidden="true">⏳</span><span><b>Бой начинается</b><br><span class="l2">' + esc(enc.text) + '</span></span>';
