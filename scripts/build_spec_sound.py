@@ -2,7 +2,7 @@
 
 Input: src/assets/audio/ui-dual-talent-specialization.ogg (WotLK UI_DualTalentSpecilization, bytes as supplied) and its .mp3 fallback.
 Output: src/generated/spec-sound.json, the SPEC_SOUND literal; the build inlines it at __AZEROT_DATA_SPEC_SOUND__ in script-06 (the game fetches nothing).
-The code that plays it (specCastSound) lives in src/scripts/script-06.txt.
+The code that plays it (specCastSound) lives in src/scripts/script-06/040-spec-switch.js.
 Run: python3 scripts/build_spec_sound.py [--check]
 World of Warcraft sounds are copyright Blizzard Entertainment (see src/assets/audio/NOTICE.md); no licence is granted.
 """

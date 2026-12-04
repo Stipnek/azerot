@@ -1,0 +1,17 @@
+  function navOff() { $('bnav').hidden = true; document.body.classList.remove('navon', 'qlock'); $('world').hidden = true; }
+  function battleShow() { navOff(); $('prep').hidden = true; $('battle').hidden = false; }
+  function showWorld(tab) {
+    window.AzerothAudio.world(heroZone());
+    if (tab !== 'map') document.body.classList.remove('qlock');
+    if (tab !== 'party') S.pick = null;
+    if (tab === 'party' && S.tab !== 'party') S.lastAuras = null;
+    S.tab = tab;
+    $('create').hidden = true; $('battle').hidden = true; $('select').hidden = true;
+    $('prep').hidden = tab !== 'party'; $('world').hidden = tab === 'party';
+    $('w-map').hidden = tab !== 'map'; $('w-more').hidden = tab !== 'more'; $('w-hero').hidden = tab !== 'hero'; if ($('w-book')) $('w-book').hidden = tab !== 'book';
+    $('bnav').hidden = false; document.body.classList.add('navon');
+    Array.prototype.forEach.call($('bnav').querySelectorAll('[data-tab]'), function (b) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    renderHead();
+    if (tab === 'party') { $('msg').textContent = ''; renderPrep(); } else if (tab === 'map') { renderMap(); zoneIntro(heroZone()); } else if (tab === 'hero') renderHero(); else if (tab === 'book') renderBook(); else renderMore();
+    window.scrollTo(0, 0);
+  }
