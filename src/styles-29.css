@@ -266,3 +266,11 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 #skillbar .ab.unusable .az-tint{background:#666}
 #skillbar .ab.nores .az-tint{background:#8080ff}
 #skillbar .ab.pre .az-tint{display:none}
+
+/* Две плавающие ячейки панели боя (владелец 2026-12-05): отделены от шестёрки ротации чертой, затухают со временем. */
+#skillbar .abrow .ab.sit{position:relative;opacity:calc(1 - var(--sit-age,0) * .55)}
+#skillbar .abrow .ab.sit1{margin-left:10px}
+#skillbar .abrow .ab.sit1::before{content:"";position:absolute;left:-8px;top:12%;bottom:12%;width:2px;border-radius:1px;background:#ffd75e88}
+#skillbar .abrow .ab.sit.pre{opacity:1}
+#skillbar .abrow .ab.sit.empty{background:#0006;border-style:dashed;border-color:#ffd75e66}
+.ffct.immune{color:#f2f2f2;font-size:.8em}

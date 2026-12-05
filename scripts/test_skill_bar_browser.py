@@ -33,7 +33,7 @@ try:
                 info = pg.evaluate("""()=>{const row=document.querySelector('#skillbar .abrow'),cells=[...row.querySelectorAll('.ab')],pre=row.querySelector('.ab.pre');
                   return {cells:cells.length,skills:cells.filter(c=>c.dataset.sk).map(c=>c.dataset.sk),auto:!!row.querySelector('[data-sk="auto"]'),pas:!!document.querySelector('#skillbar .pasrow'),
                     sit:cells.filter(c=>c.classList.contains('sit')).length,last:cells[cells.length-1].classList.contains('sit'),pre:pre.dataset.sk,outline:getComputedStyle(pre).outlineColor}}""")
-                assert info['cells'] <= 6 and info['sit'] == 0 and not info['last'], info  # owner 2026-12-05: no 7th «situational» cell
+                assert info['cells'] <= 8 and info['sit'] == 2 and info['last'], info  # owner 2026-12-05: 6 rotation cells + 2 floating cells
                 assert not info['auto'] and not info['pas'], 'no auto-attack cell and no passive row: %s' % info
                 assert info['outline'] == 'rgb(255, 215, 94)', 'gold frame on the next skill: %s' % info
                 seen.add(info['pre'])

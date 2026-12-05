@@ -151,12 +151,14 @@ ok('owner 2026-12-05: kiting only when the enemy\'s aggro is on that ranged hero
   const ev = until(b, evs => evs.some(x => x.src === boss.id && x.t === 'eskill'), 20);
   assert.ok(!ev || !ev.some(x => x.src === boss.id && x.id === 'root'), 'roots do not hold a boss');
 });
-ok('owner 2026-12-05: bosses are immune to crowd control — no stun, fear, root or slow ever lands on one', () => {
+ok('owner 2026-12-05: bosses are immune to crowd control — no stun, fear, root or slow ever lands on one; «Иммунитет» event when one is tried', () => {
+  let immune = 0;
   for (let seed = 1; seed <= 6; seed++) {
     const st = B.createBattle({ encounter: 'vancleef', level: 20, seed, party: [{ cls: 'warrior', spec: 'prot', level: 20, main: true }, { cls: 'mage', spec: 'frost', level: 20 }, { cls: 'hunter', spec: 'surv', level: 20 }] });
     const bosses = st.enemies.filter(e => e.boss); assert.ok(bosses.length);
-    let g = 0, seen = false; while (!st.over && g++ < 400) { B.step(st); if (st.enemies.some(e => !e.boss && e.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)))) seen = true;
+    let g = 0, seen = false; while (!st.over && g++ < 400) { B.step(st); if (st.events.some(x => x.t === 'immune' && bosses.some(b => b.id === x.tgt) && x.name)) immune++; if (st.enemies.some(e => !e.boss && e.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)))) seen = true;
       bosses.forEach(b => assert.ok(!b.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)), 'CC on a boss: ' + JSON.stringify(b.effects.map(f => f.name)))); }
   }
+  assert.ok(immune > 0, 'immune events for the playback');
 });
 console.log(n, 'distance/Charge/kite checks passed');

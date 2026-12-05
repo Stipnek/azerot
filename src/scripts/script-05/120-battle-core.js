@@ -220,7 +220,7 @@
   /* Владелец 2026-12-05: боссы невосприимчивы к контролю — оглушение, страх, корни, замедление на них не ложатся (warcraft.wiki.gg «Boss»: почти все боссы невосприимчивы к контролю). */
   const BOSS_IMMUNE = { stun: true, root: true, slow: true };
   function addEffect(u, eff) {
-    if (u.boss && u.side === 'enemy' && BOSS_IMMUNE[eff.kind]) return;
+    if (u.boss && u.side === 'enemy' && BOSS_IMMUNE[eff.kind]) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* показ: «Иммунитет» (событие immune в конце хода, step) */
     u.effects = u.effects.filter(function (f) { return !(f.kind === eff.kind && f.src === eff.src && f.name === eff.name); });
     u.effects.push(eff);
   }

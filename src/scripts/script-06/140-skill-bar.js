@@ -1,12 +1,13 @@
 
-  /* SLICE1_SKILL_BAR_BEGIN: шаг 3, сектор 3 (D6, В30–В33). Панель боя героя: 6 активных умений, без автоатаки и пассивок
-     (владелец 2026-12-05: седьмой ячейки для умения не из шестёрки больше нет — в WoW такого не было).
+  /* SLICE1_SKILL_BAR_BEGIN: шаг 3, сектор 3 (D6, В30–В33). Панель боя героя: 6 умений ротации + 2 плавающие ячейки, без автоатаки и пассивок.
+     Плавающие ячейки (владелец 2026-12-05: «вместо 1 надо 2») показывают последние умения не из шестёрки в момент применения и держат их,
+     затухая, пока их не вытеснит следующее; так видно, что ещё герой применяет из книги.
      Основные — самые частые умения этого героя в этом спеке за последние бои (до 10, только настоящие бои, не полигон); у нового героя и
      после смены набора умений (спек, таланты, новое умение) — по симуляции сборки на полигоне. Пересчёт только после боя; новое умение
      вытесняет самое редкое из шести, только если применялось чаще на 20%, и встаёт на его место — остальные не двигаются.
      «Следующее» — золотая рамка: ход считается целиком до показа (B.step), поэтому подсвечивается то, что герой точно применит. */
-  const BAR_SIZE = 6, BAR_HIST = 10, BAR_SWAP = 1.2;
-  let barMap = {}, barUse = {};
+  const BAR_SIZE = 6, BAR_FLOAT = 2, BAR_HIST = 10, BAR_SWAP = 1.2;
+  let barMap = {}, barUse = {}, barSit = {};
   function barSkills(u) { return (u.skills || []).filter(function (id) { return B.SKILLS[id] && !(B.skillBook.entry(u.cls, id) || {}).passive; }); }
   function barStore() { if (!S.hero) return null; if (!S.hero.skillBars || typeof S.hero.skillBars !== 'object' || Array.isArray(S.hero.skillBars)) S.hero.skillBars = {}; return S.hero.skillBars; }
   function barRank(ids, counts) { return ids.map(function (id, i) { return { id: id, n: counts[id] || 0, i: i }; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (x) { return x.id; }); }
@@ -52,7 +53,7 @@
     });
   }
   function barBegin() {
-    barMap = {}; barUse = {};
+    barMap = {}; barUse = {}; barSit = {};
     if (!S.hero || !st || !barPre) return;
     st.heroes.forEach(function (u, i) {
       const pre = barPre[i]; if (u.dummy || u.pet || !pre || !pre.rec) return;
@@ -63,6 +64,7 @@
     evs.forEach(function (e) {
       if (e.t !== 'skill' || !barMap[e.src]) return;
       const c = barUse[e.src] || (barUse[e.src] = {}); c[e.skill] = (c[e.skill] || 0) + 1;
+      if (barMap[e.src].rec.bar.indexOf(e.skill) === -1) barSit[e.src] = [{ id: e.skill, at: st.actions }].concat((barSit[e.src] || []).filter(function (x) { return x.id !== e.skill; })).slice(0, BAR_FLOAT);
     });
   }
   function barFinish() {
@@ -73,7 +75,16 @@
   }
   function barIds(u) {
     const m = barMap[u.id]; if (!m) return u.skills;
-    return m.rec.bar.filter(function (id) { return u.skills.indexOf(id) !== -1; });
+    const out = m.rec.bar.filter(function (id) { return u.skills.indexOf(id) !== -1; });
+    return out.concat((barSit[u.id] || []).map(function (x) { return x.id; }).filter(function (id) { return out.indexOf(id) === -1; }));
+  }
+  function barDecorate(u, el) {
+    const m = barMap[u.id]; if (!m) return;
+    const row = el.querySelector('.abrow'); if (!row) return;
+    const fl = barSit[u.id] || [];
+    fl.forEach(function (x) { const c = row.querySelector('.ab[data-sk="' + x.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - x.at) / 12)))); } });
+    for (let i = fl.length; i < BAR_FLOAT; i++) row.insertAdjacentHTML('beforeend', '<div class="ab sit empty" aria-hidden="true"></div>');
+    const first = row.querySelector('.ab.sit'); if (first) first.classList.add('sit1');
   }
   const PROC_INFO = { sweeping: ['skill:sweeping', 'Размашистые удары'], deepwounds: ['passive:warrior:arms:0', 'Глубокие раны'] };
   function barProcs(evs) {
@@ -129,6 +140,7 @@
       }).join('');
     }
     el.innerHTML = pr + '<div class="abrow">' + h + '</div>';
+    if (u.side === 'hero') barDecorate(u, el);
     const pe = el.querySelector('.pasrow');
     if (el.parentElement) { const pv = (PORTRAIT_MQ.matches && pe ? pe.offsetHeight + 6 : 0) + 'px'; if (el.parentElement.style.getPropertyValue('--pad') !== pv) { el.parentElement.style.setProperty('--pad', pv); relayout(); } }
   }
