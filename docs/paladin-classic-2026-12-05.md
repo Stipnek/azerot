@@ -31,7 +31,7 @@
 
 ## Открытые вопросы до кода
 
-- Раскладка деревьев в окне талантов (колонки узлов) и фоны трёх деревьев: в вики нет колонок; нужен источник раскладки Classic (Wowhead classic talent calculator недоступен из облака — www.wowhead.com отвечает 403).
+- ~~Раскладка деревьев~~ — найдена, см. раздел «Раскладка деревьев» ниже.
 - Эффекты талантов рядов 6–7 (Святой щит, Шок Света, Покаяние) доступны только с 40 — делать сразу (тестовый потолок 60) или пометить, как Облик Тьмы жреца.
 
 ## Таблицы Classic 1.12 (вики)
@@ -130,3 +130,14 @@
 | Retribution | 5 | Sanctity Aura | 1 |  |
 | Retribution | 6 | Vengeance | 5 | Conviction |
 | Retribution | 7 | Repentance | 1 |  |
+
+## Раскладка деревьев (Wowhead classic talent calculator)
+
+Источник: `nether.wowhead.com/classic/data/talents-classic?dataEnv=4&locale=0` (работает из облака, 2026-12-05): ряд, колонка, иконка, ранги (id заклинаний), требования; фоны — `wow.zamimg.com/images/wow/talents/backgrounds/classic/<id>.jpg`. Порядок совпадает с таблицей вики выше (ряд, затем колонка).
+
+
+**holy (Свет), фон 382**: р1 к2 `ability_golemthunderclap` ×5; р1 к3 `spell_nature_sleep` ×5; р2 к2 `spell_arcane_blink` ×5; р2 к3 `ability_thunderbolt` ×5; р3 к1 `spell_holy_holybolt` ×3; р3 к2 `spell_holy_innerfire` ×1; р3 к3 `spell_holy_layonhands` ×2; р3 к4 `spell_holy_unyieldingfaith` ×2; р4 к2 `spell_holy_greaterheal` ×5; р4 к3 `spell_holy_sealofwisdom` ×2; р5 к2 `spell_holy_heal` ×1 ← 1461; р5 к3 `spell_holy_healingaura` ×3; р6 к3 `spell_holy_power` ×5; р7 к2 `spell_holy_searinglight` ×1 ← 1433
+
+**prot (Защита), фон 383**: р1 к2 `spell_holy_devotionaura` ×5; р1 к3 `ability_defend` ×5; р2 к1 `ability_rogue_ambush` ×3; р2 к2 `spell_holy_sealofprotection` ×2; р2 к4 `spell_holy_devotion` ×5; р3 к1 `spell_magic_magearmor` ×1; р3 к2 `spell_holy_sealoffury` ×3; р3 к3 `inv_shield_06` ×3 ← 1421; р3 к4 `spell_magic_lesserinvisibilty` ×5; р4 к2 `spell_holy_sealofmight` ×3; р4 к3 `spell_holy_mindsooth` ×3; р5 к2 `spell_nature_lightningshield` ×1; р5 к3 `spell_holy_blessingofstrength` ×5; р6 к3 `inv_sword_20` ×5; р7 к2 `classic_spell_holy_blessingofprotection` ×1 ← 1431
+
+**ret (Воздаяние), фон 381**: р1 к2 `spell_holy_fistofjustice` ×5; р1 к3 `spell_frost_windwalkon` ×5; р2 к1 `spell_holy_righteousfury` ×2; р2 к2 `spell_holy_holysmite` ×3; р2 к3 `ability_parry` ×5; р3 к1 `spell_holy_vindication` ×3; р3 к2 `spell_holy_retributionaura` ×5; р3 к3 `ability_warrior_innerrage` ×1; р3 к4 `spell_holy_persuitofjustice` ×2; р4 к1 `spell_holy_eyeforaneye` ×2; р4 к3 `spell_holy_auraoflight` ×2; р5 к1 `inv_hammer_04` ×3; р5 к3 `spell_holy_mindvision` ×1; р6 к2 `ability_racial_avatar` ×5 ← 1411; р7 к2 `spell_holy_prayerofhealing` ×1
