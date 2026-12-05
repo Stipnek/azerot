@@ -45,6 +45,7 @@
       }
     }
     if (opt && opt.healOnly) return false;
+    if (st.pal && paladinNoAttack(h)) return false; /* под Божественной защитой и Благословением защиты оружием не бьют (Classic) */
     const a = autoOf(h.cls, h.spec), tank = h.role === 'tank', n = a.hits || 1;
     let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : focusEnemy(st);
     emit(st, { t: 'auto', src: h.id, name: a.name, icon: a.icon });
@@ -71,7 +72,7 @@
     h.curSkill = skill; /* школа магии удара без явного skill (205-creature-schools.js) */
     if (h.arcConc && st.rnd() < 0.10) { const ks = Object.keys(h.cd).filter(function (k) { return k !== skill && h.cd[k] > 0; }); if (ks.length) { const k = ks[Math.floor(st.rnd() * ks.length)]; h.cd[k] = 0; log(st, h.name + ': «' + SKILLS[k].name + '» снова готово', 'good'); } }
     if (skill !== 'pom') { const pm = h.effects.find(function (f) { return f.kind === 'pom'; }); if (pm) { h.effects = h.effects.filter(function (f) { return f !== pm; }); h.pomNow = true; } }
-    const c = priestManaCost(h, skill); /* шаг 4: таланты жреца меняют цену; у остальных — SKILLS[skill].mana */
+    const c = h.cls === 'paladin' ? paladinManaCost(h, skill) : priestManaCost(h, skill); /* шаг 4: таланты жреца и паладина меняют цену; у остальных — SKILLS[skill].mana */
     if (c && h.maxMana) h.mana = Math.max(0, h.mana - c);
     priestSpend(h, skill);
     emit(st, { t: 'skill', src: h.id, skill });

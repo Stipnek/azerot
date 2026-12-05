@@ -36,6 +36,7 @@
     let m = u.regenMul || 1;
     if (u.effects && u.effects.some(function (f) { return f.kind === 'spirittap'; })) m *= 2;
     if (u.effects && u.effects.some(function (f) { return f.kind === 'dspirit'; })) m *= 1.3;
+    if (u.palWisdom) m *= 1 + u.palWisdom; /* Благословение мудрости паладина (227) */
     return MANA_CFG.regen * m;
   }
   function priestClassicSetup(st, opts) {

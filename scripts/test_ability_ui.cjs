@@ -54,7 +54,7 @@ let profiles = 0;
 for (const [cls, clsDef] of Object.entries(B.CLASSES)) {
   for (const [spec, specDef] of Object.entries(clsDef.specs)) {
     profiles++;
-    const html = legacyRender(cls, specDef, clsDef, false, 30);
+    const html = legacyRender(cls, specDef, clsDef, false, cls === 'paladin' ? 60 : 30); /* паладин 1.12 — тренер до 60 (владелец 2026-12-05) */
     for (const id of specDef.skills) assert.match(row(html, id), /data-available="true"/);
     assert.doesNotMatch(html, /Откроется на/);
     const low = legacyRender(cls, specDef, clsDef, false, 1), plan = B.ABILITY_UNLOCKS[cls + ':' + spec];

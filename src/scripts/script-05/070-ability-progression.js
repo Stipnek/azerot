@@ -7,9 +7,11 @@
     /* TALENT-03: умения-таланты (Мощный удар щитом, Кровожадность, Жажда смерти, Смертельный удар) — только через таланты; на их место — умения тренера Classic. */
     'warrior:prot': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, shieldbash: 12, demoshout: 14, revenge: 14, mockingblow: 16, shieldblock: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, wall: 28, slam: 30, intercept: 30 },
     'warrior:fury': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, demoshout: 14, revenge: 14, mockingblow: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, slam: 30, intercept: 30 },
-    'paladin:holy': { hshock: 1, holylight: 1, hoj: 23, divinefavor: 30 },
-    'paladin:prot': { pjudgement: 1, pconsecrate: 1, holylight: 1, holyshield: 23, hoj: 30 },
-    'paladin:ret': { crusader: 1, judgement: 1, holylight: 1, hoj: 20, seal: 25, hammer: 30 },
+    /* Паладин 1.12 (владелец 2026-12-05): умения тренера Classic по уровню, одинаково у всех спеков, до 60 (PALADIN_TRAINER в 227-paladin-classic.js);
+       Шок Света, Освящение, Святой щит, Божественное одобрение, Печать повиновения, Покаяние, Благословения королей и неприкосновенности, Аура святости — только талантами. */
+    'paladin:holy': { holylight: 1, crusader: 1, devotion: 1, judgement: 4, bmight: 4, divprot: 6, sealcrusader: 6, hoj: 8, purify: 8, layhands: 10, bprot: 10, bwisdom: 14, rf: 16, retaura: 16, bfreedom: 18, exorcism: 20, flash: 20, concaura: 22, sealjustice: 22, turnundead: 24, bsalv: 26, shadowaura: 28, seallight: 30, frostaura: 32, divshield: 34, fireaura: 36, sealwisdom: 38, blight: 40, cleanse: 42, hammer: 44, bsacrifice: 46, holywrath: 50 },
+    'paladin:prot': { holylight: 1, crusader: 1, devotion: 1, judgement: 4, bmight: 4, divprot: 6, sealcrusader: 6, hoj: 8, purify: 8, layhands: 10, bprot: 10, bwisdom: 14, rf: 16, retaura: 16, bfreedom: 18, exorcism: 20, flash: 20, concaura: 22, sealjustice: 22, turnundead: 24, bsalv: 26, shadowaura: 28, seallight: 30, frostaura: 32, divshield: 34, fireaura: 36, sealwisdom: 38, blight: 40, cleanse: 42, hammer: 44, bsacrifice: 46, holywrath: 50 },
+    'paladin:ret': { holylight: 1, crusader: 1, devotion: 1, judgement: 4, bmight: 4, divprot: 6, sealcrusader: 6, hoj: 8, purify: 8, layhands: 10, bprot: 10, bwisdom: 14, rf: 16, retaura: 16, bfreedom: 18, exorcism: 20, flash: 20, concaura: 22, sealjustice: 22, turnundead: 24, bsalv: 26, shadowaura: 28, seallight: 30, frostaura: 32, divshield: 34, fireaura: 36, sealwisdom: 38, blight: 40, cleanse: 42, hammer: 44, bsacrifice: 46, holywrath: 50 },
     'druid:bear': { maul: 1, swipe: 1, htouch: 1, roar: 23, regen: 30 },
     'druid:resto': { rejuv: 1, regrowth: 1, entangle: 8, innervate: 30 },
     'druid:cat': { shred: 1, bite: 1, htouch: 1, rake: 23, rip: 30 },
@@ -37,5 +39,5 @@
   /* Владелец, 27 ноября: ключевые таланты-состояния открываются как последний талант ветки (в Classic Облик Тьмы — 31-очковый талант, 40 уровень),
      у спутников — автоматически. Пока потолок 30 — открытие на 30. */
   const KEY_TALENT_LEVEL = 30;
-  const CLASS_TOOLS = {"paladin:prot": {"level": 15, "rf": true, "reflect": 0.3}, "mage:arcane": {"level": 20, "shield": 0.3}, "paladin:holy": {"level": 1, "seal": true}};
+  const CLASS_TOOLS = {"mage:arcane": {"level": 20, "shield": 0.3}}; /* паладин 2026-12-05: Праведное неистовство, Аура воздаяния и Печать праведности — умения тренера (227) */
   ['kobold_camp', 'wolves', 'thieves', 'echo_scout', 'echo_raid', 'garrick', 'necklace', 'pie', 'fargo', 'gold_dust', 'goldtooth', 'jasper', 'princess', 'gnolls', 'collector', 'manhunt', 'fishy', 'lost_guards', 'rolf', 'hogger'].forEach(function (k) { if (ENCOUNTERS[k] && ENCOUNTERS[k].level > 1) ENCOUNTERS[k].level -= 1; });

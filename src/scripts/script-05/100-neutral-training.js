@@ -46,7 +46,7 @@
     if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'В начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
     return out;
   }
-  function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
+  function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.slice() : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
   function neutralTrainingAct(st,h) {
     const foes=alive(st.enemies),t=focusEnemy(st);if(!t)return;
     const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=SKILLS[id].mana;if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};
@@ -61,9 +61,6 @@
         if(foes.length>=2&&cast('thunder',()=>{aoe(st,h,0.55,{threatBonus:1.5});alive(st.enemies).forEach(e=>effect(e,'thunder','slow',{amt:0.10,turns:3}));}))return;
         if(!hasDot('Кровопускание')&&!bleedImmune(t)&&cast('rend',()=>effect(t,'rend','dot',{bleed:true,mult:0.12,turns:6})))return;
         cast('heroicstrike',()=>damage(st,h,t,PROT_CFG.heroicMultiplier,{threatBonus:1.5}));return;
-      case 'paladin':
-        if(control&&cast('hoj',()=>effect(control,'hoj','stun',{turns:2})))return;
-        if(hit('judgement',1.6,'magic'))return;hit('crusader',1,'phys');return;
       case 'druid':
         if(control&&cast('entangle',()=>{effect(control,'entangle','dot',{mult:0.7,turns:3});effect(control,'entangle','stun',{turns:2});}))return;
         if(!hasDot('Лунный огонь')&&cast('moonfire',()=>{damage(st,h,t,0.35,{type:'magic'});if(t.hp>0)dot(st,h,t,'moonfire',0.4);}))return;

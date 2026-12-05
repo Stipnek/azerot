@@ -71,6 +71,7 @@
     if (opts.experiment || opts.party.some(function (p) { return p.proto; })) protoSetupAll(st, opts);
     warriorClassicSetup(st);
     priestClassicSetup(st, opts); /* шаг 4 */
+    paladinClassicSetup(st, opts); /* паладин 1.12: ауры, Парирование, Праведное неистовство танка */
     offHealSetup(st, opts); /* подлечивание не-лекарем, владелец 2026-12-05 */
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;

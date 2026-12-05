@@ -6,6 +6,7 @@ const P = B.abilityProgression;
 const plain = value => JSON.parse(JSON.stringify(value));
 assert.ok(P && Object.isFrozen(P));
 // Production schedule (owner 2026-11-27): every spec configured, two core abilities from 1, the whole kit open by 30, nothing above 30.
+// Owner 2026-12-05: the paladin learns the whole Classic 1.12 trainer to 60 (last trainer ability at 50, Holy Wrath); other classes stay at 30 until their turn.
 assert.equal(P.configuredProfiles.length, Object.keys(B.ABILITY_UNLOCKS).length);
 let profiles = 0;
 for (const [cls, c] of Object.entries(B.CLASSES)) {
@@ -16,7 +17,7 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
     assert.deepEqual(Object.keys(plan).sort(), [...def.skills].sort(), 'schedule covers the kit: ' + cls + ':' + spec);
     // CLASS-01 (owner 2026-11-28): the warrior learns the Classic trainer list, which has one ability at level 1 (Heroic Strike).
     if (cls !== 'warrior') assert.ok(Object.values(plan).filter(l => l === 1).length >= 2, 'two core abilities from 1: ' + cls + ':' + spec);
-    assert.ok(Math.max(...Object.values(plan)) === 30, 'last ability at 30: ' + cls + ':' + spec);
+    assert.ok(Math.max(...Object.values(plan)) === (cls === 'paladin' ? 50 : 30), 'last ability at 30 (paladin: 50): ' + cls + ':' + spec);
     for (const level of [1, 9, 14, 15, 20, 29, 30, 60]) {
       assert.deepEqual(plain(P.active(cls, spec, level)), plain(def.skills.filter(id => plan[id] <= level)));
       for (const slot of P.slots(cls, spec, level)) {
@@ -27,7 +28,7 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
         assert.ok(Object.isFrozen(slot));
       }
     }
-    assert.deepEqual(plain(P.active(cls, spec, 30)), plain(def.skills), 'whole kit at 30: ' + cls + ':' + spec);
+    assert.deepEqual(plain(P.active(cls, spec, cls === 'paladin' ? 60 : 30)), plain(def.skills), 'whole kit at 30 (paladin: 60): ' + cls + ':' + spec);
   }
 }
 // The mechanism is tested on a fixture covering the current Protection kit (CLASS-01 made it the whole Classic trainer list).

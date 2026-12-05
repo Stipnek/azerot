@@ -163,6 +163,92 @@
       if (T.impve) h.vembPct = 0.10 * (1 + 0.25 * T.impve);
       if (T.shadowform) h.shadowform = true;
     } });
+  /* Паладин 1.12 (владелец 2026-12-05): три дерева Classic — ряды, ранги и требования по warcraft.wiki.gg «Paladin abilities (Classic)»,
+     раскладка — калькулятор талантов Wowhead classic. Эффекты — в 227-paladin-classic.js (paladinDmgMod, paladinAfterHit, paladinTurn) и apply ниже.
+     Закрыты узлы без механики в автобое: Непоколебимая вера (враги пока не пугают героев — шаг 5), Стремление к справедливости (нет передвижения). */
+  const PALADIN_HOLY = makeTalentRules({ key: 'paladin:holy',
+    tree: [
+      { id: 'divstrength', tier: 1, max: 5, ru: 'Божественная сила', en: 'Divine Strength', text: 'Атака +2/4/6/8/10%.', note: 'Classic: сила +2% за ранг; в автобое атака +2% за ранг.' },
+      { id: 'divintellect', tier: 1, max: 5, ru: 'Божественный интеллект', en: 'Divine Intellect', text: 'Запас маны +2/4/6/8/10%.', note: 'Classic: интеллект +2% за ранг; в автобое запас маны +2% за ранг.' },
+      { id: 'spiritualfocus', tier: 2, max: 5, ru: 'Духовное сосредоточение', en: 'Spiritual Focus', text: 'С шансом 14/28/42/56/70% удар вплотную не сбивает Свет небес и Вспышку Света.', note: 'Classic: 14% за ранг не терять время чтения Света небес и Вспышки Света от урона.' },
+      { id: 'impsor', tier: 2, max: 5, ru: 'Улучшенная печать праведности', en: 'Improved Seal of Righteousness', text: 'Печать праведности и её Правосудие сильнее на 3/6/9/12/15%.', note: 'Урон Печати праведности и Правосудия праведности +3% за ранг (Classic).' },
+      { id: 'healinglight', tier: 3, max: 3, ru: 'Исцеляющий свет', en: 'Healing Light', text: 'Свет небес и Вспышка Света лечат на 4/8/12% больше.', note: 'Лечение Света небес и Вспышки Света +4% за ранг (Classic).' },
+      { id: 'pconsecrate', tier: 3, max: 1, ru: 'Освящение', en: 'Consecration', active: 'pconsecrate', text: '45% урона Светом всем врагам и ещё 2 хода по 20%.', note: 'Открывает «Освящение»: урон Светом всем врагам сразу и 2 хода по времени (Classic: 8 с).' },
+      { id: 'implayhands', tier: 3, max: 2, ru: 'Улучшенное возложение рук', en: 'Improved Lay on Hands', text: 'Цель Возложения рук получает +5/10% брони на 4 хода.', note: 'Classic: броня от предметов цели +15/30% на 2 мин и перезарядка −10/20 мин; в автобое Возложение рук и так раз за бой (адаптация).' },
+      { id: 'unyieldingfaith', tier: 3, max: 2, ru: 'Непоколебимая вера', en: 'Unyielding Faith', unavailable: true },
+      { id: 'illumination', tier: 4, max: 5, ru: 'Просветление', en: 'Illumination', text: 'Критическое лечение Светом небес, Вспышкой Света или Шоком Света с шансом 20/40/60/80/100% возвращает его ману.', note: 'Classic: после критического лечения шанс 20% за ранг вернуть базовую цену заклинания.' },
+      { id: 'impwisdom', tier: 4, max: 2, ru: 'Улучшенное благословение мудрости', en: 'Improved Blessing of Wisdom', text: 'Благословение мудрости сильнее на 10/20%.', note: 'Эффект Благословения мудрости +10% за ранг (Classic).' },
+      { id: 'divinefavor', tier: 5, max: 1, ru: 'Божественное одобрение', en: 'Divine Favor', active: 'divinefavor', req: 'illumination', text: 'Следующее лечение гарантированно критует.', note: 'Открывает «Божественное одобрение»: следующая Вспышка Света, Свет небес или Шок Света критует (Classic); ход не тратит.' },
+      { id: 'lastingjudgement', tier: 5, max: 3, ru: 'Долгое правосудие', en: 'Lasting Judgement', text: 'Правосудие Света и мудрости действует на 2/4/6 хода дольше.', note: 'Classic: +10 с за ранг к Правосудию Света и мудрости (10 с ≈ 2 хода, адаптация).' },
+      { id: 'holypower', tier: 6, max: 5, ru: 'Сила Света', en: 'Holy Power', text: 'Шанс крита заклинаний Света +1/2/3/4/5%.', note: 'Шанс критического эффекта заклинаний Света +1% за ранг (Classic).' },
+      { id: 'hshock', tier: 7, max: 1, ru: 'Шок Света', en: 'Holy Shock', active: 'hshock', req: 'divinefavor', text: 'Лечит союзника на 130% силы лечения или бьёт врага Светом на 140%.', note: 'Открывает «Шок Света»: мгновенное лечение или урон Светом (Classic), перезарядка 5 ходов (30 с).' }
+    ],
+    /* Линия спутника: Освящение на 20, Божественное одобрение на 30, Шок Света на 40 (как в Classic). */
+    line: ['divintellect', 'divintellect', 'divintellect', 'divintellect', 'divintellect', 'spiritualfocus', 'spiritualfocus', 'spiritualfocus', 'spiritualfocus', 'spiritualfocus',
+      'pconsecrate', 'healinglight', 'healinglight', 'healinglight', 'implayhands', 'illumination', 'illumination', 'illumination', 'illumination', 'illumination', 'divinefavor',
+      'impwisdom', 'impwisdom', 'lastingjudgement', 'lastingjudgement', 'holypower', 'holypower', 'holypower', 'holypower', 'holypower', 'hshock',
+      'implayhands', 'lastingjudgement', 'divstrength', 'divstrength', 'divstrength', 'divstrength', 'divstrength', 'impsor', 'impsor', 'impsor', 'impsor', 'impsor'],
+    apply: function (h, T) {
+      if (T.divstrength) h.atk *= 1 + 0.02 * T.divstrength;
+      if (T.divintellect && h.maxMana) { h.maxMana = Math.round(h.maxMana * (1 + 0.02 * T.divintellect)); h.mana = h.maxMana; }
+    } });
+  const PALADIN_PROT = makeTalentRules({ key: 'paladin:prot',
+    tree: [
+      { id: 'impdevotion', tier: 1, max: 5, ru: 'Улучшенная аура благочестия', en: 'Improved Devotion Aura', text: 'Аура благочестия даёт на 5/10/15/20/25% больше брони.', note: 'Броня от Ауры благочестия +5% за ранг (Classic).' },
+      { id: 'redoubt', tier: 1, max: 5, ru: 'Непоколебимость', en: 'Redoubt', text: 'После полученного критического удара шанс блока +6/12/18/24/30% на 2 хода или 5 блоков.', note: 'Classic: +6% за ранг к блоку на 10 с или 5 блоков после крита по паладину.' },
+      { id: 'precision', tier: 2, max: 3, ru: 'Точность', en: 'Precision', text: 'Шанс промаха по врагам выше уровнем −1/2/3%.', note: 'Classic: меткость в ближнем бою +1% за ранг; в автобое промах бывает только по врагам выше уровнем.' },
+      { id: 'guardiansfavor', tier: 2, max: 2, ru: 'Благосклонность защитника', en: "Guardian's Favor", text: 'Перезарядка Благословения защиты −3/6 ходов; на 2/2 Благословение свободы на ход дольше.', note: 'Classic: −60/120 с к перезарядке Благословения защиты и +3/6 с к Благословению свободы (адаптация).' },
+      { id: 'toughness', tier: 2, max: 5, ru: 'Крепость', en: 'Toughness', text: 'Броня +2/4/6/8/10%.', note: 'Броня +2% за ранг (Classic: броня от предметов).' },
+      { id: 'bkings', tier: 3, max: 1, ru: 'Благословение королей', en: 'Blessing of Kings', active: 'bkings', text: 'Союзнику: максимум ХП, урон и лечение +6% весь бой.', note: 'Открывает «Благословение королей»: в Classic все характеристики +10%; в автобое ХП, урон и лечение +6% (адаптация).' },
+      { id: 'imprf', tier: 3, max: 3, ru: 'Улучшенное праведное неистовство', en: 'Improved Righteous Fury', text: 'Праведное неистовство даёт на 16/33/50% больше угрозы.', note: 'Угроза от Праведного неистовства +16/33/50% (Classic).' },
+      { id: 'shieldspec', tier: 3, max: 3, ru: 'Специализация на щитах', en: 'Shield Specialization', req: 'redoubt', text: 'Блок щитом поглощает на 10/20/30% больше урона.', note: 'Поглощение щита +10% за ранг (Classic).' },
+      { id: 'anticipation', tier: 3, max: 5, ru: 'Предчувствие', en: 'Anticipation', text: 'Уклонение, парирование и блок +0,1/0,2/0,3/0,4/0,5%.', note: 'Защита +2 за ранг (Classic); в автобое +0,1% к уклонению, парированию и блоку за ранг.' },
+      { id: 'imphoj', tier: 4, max: 3, ru: 'Улучшенный молот правосудия', en: 'Improved Hammer of Justice', text: 'Перезарядка Молота правосудия −1/2/3 хода.', note: 'Classic: −5/10/15 с из 60 с (адаптация).' },
+      { id: 'impconc', tier: 4, max: 3, ru: 'Улучшенная аура сосредоточенности', en: 'Improved Concentration Aura', text: 'Аура сосредоточенности бережёт касты ещё на 5/10/15%.', note: 'Classic: эффект ауры +5% за ранг и защита от немоты; немоты у врагов пока нет.' },
+      { id: 'bsanct', tier: 5, max: 1, ru: 'Благословение неприкосновенности', en: 'Blessing of Sanctuary', active: 'bsanct', text: 'Союзнику: получаемый урон −4% весь бой; блок щитом бьёт врага Светом.', note: 'Открывает «Благословение неприкосновенности» (Classic: −10 урона с удара и урон Светом при блоке; адаптация).' },
+      { id: 'reckoning', tier: 5, max: 5, ru: 'Расплата', en: 'Reckoning', text: 'После полученного критического удара с шансом 20/40/60/80/100% лишняя автоатака.', note: 'Classic: шанс 20% за ранг на лишнюю атаку после крита по паладину.' },
+      { id: 'onehand', tier: 6, max: 5, ru: 'Специализация на одноручном оружии', en: 'One-Handed Weapon Specialization', text: 'Урон оружием +2/4/6/8/10%.', note: 'Урон одноручным оружием +2% за ранг (Classic).' },
+      { id: 'holyshield', tier: 7, max: 1, ru: 'Святой щит', en: 'Holy Shield', active: 'holyshield', req: 'bsanct', text: 'Шанс блока +30% на 2 хода (до 4 блоков); каждый блок бьёт врага Светом.', note: 'Открывает «Святой щит» (Classic: +30% к блоку на 10 с, 4 заряда, урон Светом при блоке).' }
+    ],
+    /* Линия спутника: Благословение королей на 20, неприкосновенности на 30, Святой щит на 40. */
+    line: ['redoubt', 'redoubt', 'redoubt', 'redoubt', 'redoubt', 'toughness', 'toughness', 'toughness', 'toughness', 'toughness',
+      'bkings', 'shieldspec', 'shieldspec', 'shieldspec', 'imprf', 'imphoj', 'imphoj', 'imphoj', 'precision', 'precision', 'bsanct',
+      'reckoning', 'reckoning', 'reckoning', 'reckoning', 'onehand', 'onehand', 'onehand', 'onehand', 'onehand', 'holyshield',
+      'reckoning', 'imprf', 'imprf', 'precision', 'impdevotion', 'impdevotion', 'impdevotion', 'impdevotion', 'impdevotion', 'guardiansfavor', 'guardiansfavor',
+      'anticipation', 'anticipation', 'anticipation', 'anticipation', 'anticipation', 'impconc', 'impconc', 'impconc'],
+    apply: function (h, T) {
+      if (T.toughness) h.armor = Math.min(0.75, h.armor * (1 + 0.02 * T.toughness));
+      if (T.precision) h.hitBonus = 0.01 * T.precision;
+      if (T.shieldspec) h.blockMul = 1 + 0.10 * T.shieldspec;
+      if (T.anticipation) { const a = 0.001 * T.anticipation; h.blockBonus = (h.blockBonus || 0) + a; h.parryBase = (h.parryBase || 0) + a; h.dodgeBase = (h.dodgeBase || 0) + a; }
+    } });
+  const PALADIN_RET = makeTalentRules({ key: 'paladin:ret',
+    tree: [
+      { id: 'impmight', tier: 1, max: 5, ru: 'Улучшенное благословение могущества', en: 'Improved Blessing of Might', text: 'Благословение могущества сильнее на 4/8/12/16/20%.', note: 'Сила атаки от Благословения могущества +4% за ранг (Classic).' },
+      { id: 'benediction', tier: 1, max: 5, ru: 'Благодать', en: 'Benediction', text: 'Печати и Правосудие стоят на 3/6/9/12/15% маны меньше.', note: 'Цена печатей и Правосудия −3% за ранг (Classic).' },
+      { id: 'impjudgement', tier: 2, max: 2, ru: 'Улучшенное правосудие', en: 'Improved Judgement', text: 'Перезарядка Правосудия короче: с шансом 50% (1/2) или всегда (2/2) на ход.', note: 'Classic: −1/2 с из 10 с; в автобое −1 ход с шансом 50%/100% (адаптация).' },
+      { id: 'impsotc', tier: 2, max: 3, ru: 'Улучшенная печать воина Света', en: 'Improved Seal of the Crusader', text: 'Печать воина Света и её Правосудие сильнее на 5/10/15%.', note: 'Эффект Печати и Правосудия воина Света +5% за ранг (Classic).' },
+      { id: 'deflection', tier: 2, max: 5, ru: 'Отражение', en: 'Deflection', text: 'Шанс парировать +1/2/3/4/5%.', note: 'Шанс парирования +1% за ранг (Classic).' },
+      { id: 'vindication', tier: 3, max: 3, ru: 'Возмездие', en: 'Vindication', text: 'Удар оружием с шансом 20% ослабляет урон врага на 3/6/9% на 2 хода.', note: 'Classic: удары с шансом снижают силу и ловкость цели на 5/10/15% на 10 с (адаптация).' },
+      { id: 'conviction', tier: 3, max: 5, ru: 'Убеждённость', en: 'Conviction', text: 'Шанс критического удара +1/2/3/4/5%.', note: 'Шанс крита в ближнем бою +1% за ранг (Classic).' },
+      { id: 'sealcommand', tier: 3, max: 1, ru: 'Печать повиновения', en: 'Seal of Command', active: 'seal', text: 'Печать: удары с шансом 30% добавляют 140% урона Светом; Правосудие — 90% урона Светом, по оглушённой вдвое.', note: 'Открывает «Печать повиновения» (Classic: 7 срабатываний в минуту, 70% урона оружием; адаптация на ход автобоя).' },
+      { id: 'pursuit', tier: 3, max: 2, ru: 'Стремление к справедливости', en: 'Pursuit of Justice', unavailable: true },
+      { id: 'eyeforaneye', tier: 4, max: 2, ru: 'Око за око', en: 'Eye for an Eye', text: 'Критическое заклинание по паладину возвращает заклинателю 15/30% урона.', note: 'Classic: 15/30% урона от крита заклинанием, не больше половины здоровья паладина.' },
+      { id: 'impretaura', tier: 4, max: 2, ru: 'Улучшенная аура воздаяния', en: 'Improved Retribution Aura', text: 'Аура воздаяния бьёт на 25/50% сильнее.', note: 'Урон Ауры воздаяния +25% за ранг (Classic).' },
+      { id: 'twohand', tier: 5, max: 3, ru: 'Специализация на двуручном оружии', en: 'Two-Handed Weapon Specialization', text: 'Урон оружием +2/4/6%.', note: 'Урон двуручным оружием +2% за ранг (Classic).' },
+      { id: 'sanctaura', tier: 5, max: 1, ru: 'Аура святости', en: 'Sanctity Aura', active: 'sanctaura', text: 'Аура: урон Светом всего отряда +10%.', note: 'Открывает «Ауру святости» (Classic: +10% урона Светом группы).' },
+      { id: 'vengeance', tier: 6, max: 5, ru: 'Отмщение', en: 'Vengeance', req: 'conviction', text: 'После критического удара физический урон и урон Светом +3/6/9/12/15% на 2 хода.', note: 'Classic: +3% за ранг на 8 с после крита (адаптация: 2 хода).' },
+      { id: 'repentance', tier: 7, max: 1, ru: 'Покаяние', en: 'Repentance', active: 'repentance', text: 'Гуманоид (не босс) 2 хода не действует; урон будит его.', note: 'Открывает «Покаяние» (Classic: только гуманоиды, до 6 с, урон снимает эффект).' }
+    ],
+    /* Линия спутника: Печать повиновения на 25, Аура святости на 30, Покаяние на 40. */
+    line: ['benediction', 'benediction', 'benediction', 'benediction', 'benediction', 'impjudgement', 'impjudgement', 'impsotc', 'impsotc', 'impsotc',
+      'conviction', 'conviction', 'conviction', 'conviction', 'conviction', 'sealcommand', 'impretaura', 'impretaura', 'vindication', 'vindication', 'sanctaura',
+      'twohand', 'twohand', 'twohand', 'vindication', 'vengeance', 'vengeance', 'vengeance', 'vengeance', 'vengeance', 'repentance',
+      'impmight', 'impmight', 'impmight', 'impmight', 'impmight', 'deflection', 'deflection', 'deflection', 'deflection', 'deflection', 'eyeforaneye', 'eyeforaneye'],
+    apply: function (h, T) {
+      if (T.deflection) h.parryBase = (h.parryBase || 0) + 0.01 * T.deflection;
+      if (T.conviction) h.crit += 0.01 * T.conviction;
+    } });
   /* Урон жреца от талантов (заклинания, в т.ч. периодический урон): Сила воли, Опаляющий свет, Божественная ярость, Духовное наставление,
      Средоточие тьмы, Тьма, Плетение теней (слои на цели). */
   function priestTalentDmgMul(src, opt, tgt) {
@@ -175,7 +261,7 @@
     }
     return m;
   }
-  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW });
+  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET });
   function specTalentRank(h, id) { return h && h.wt ? (h.wt[id] || 0) : 0; }
   function specTalentSetup(st, h, p) {
     if (!h || !p || h.neutralTraining || h.dummy || p.proto) return;
@@ -197,6 +283,7 @@
   }
   function talentDmgMul(src, opt, tgt) {
     if (src.cls === 'priest') return priestTalentDmgMul(src, opt, tgt);
+    if (src.cls === 'paladin') return 1; /* таланты паладина — в paladinDmgMod (227) */
     let m = 1;
     if (opt.dot || opt.refl) return m;
     const T = src.wt;

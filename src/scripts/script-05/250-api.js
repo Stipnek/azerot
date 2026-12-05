@@ -11,6 +11,8 @@
   /* Шаг 4: тренер жреца, расовые заклинания и бафф на весь бой — для интерфейса и тестов. */
   api.PRIEST_TRAINER = PRIEST_TRAINER;
   api.priestClassic = Object.freeze({ TRAINER: PRIEST_TRAINER, CONFIG: PRIEST_CLASSIC, PERMANENT: PRIEST_PERMANENT, racials: function (race, level) { return Object.keys(PRIEST_CLASSIC.racial).filter(function (id) { const r = PRIEST_CLASSIC.racial[id]; return r.races.indexOf(race) !== -1 && level >= r.level; }); } });
+  /* Паладин 1.12: тренер, ауры, благословения, печати — для интерфейса и тестов. */
+  api.paladinClassic = Object.freeze({ TRAINER: PALADIN_TRAINER, CONFIG: PALADIN_CLASSIC, PERMANENT: PALADIN_PERMANENT, AURA_IDS: PALADIN_AURA_IDS, SEALS: PALADIN_SEAL_IDS, BLESSINGS: PALADIN_BLESS_IDS, auraValue: paladinAuraValue });
   api.skillBook = Object.freeze({ DATA: SKILL_BOOK, entry: skillBookEntry, when: skillWhen });
   api.armsIntegrated = (function () {
     /* TALENT-03 (владелец, 27 ноября): Оружие по Classic. Смертельный удар — только талант 7 ряда (как в Classic), Размашистые удары — талант 5 ряда;
@@ -82,7 +84,7 @@
   api.neutralTraining = (function () {
     const ids = {
       warrior: WARRIOR_TRAINER.map(function (r) { return r[0]; }),
-      paladin: ['crusader', 'judgement', 'holylight', 'hoj'],
+      paladin: PALADIN_TRAINER.map(function (r) { return r[0]; }),
       druid: ['wrath', 'moonfire', 'htouch', 'entangle'],
       priest: PRIEST_TRAINER.map(function (r) { return r[0]; }),
       mage: ['fireball', 'frostbolt', 'missiles'],
@@ -91,7 +93,7 @@
       warlock: ['shadowbolt', 'immolate', 'corruption']
     };
     /* PLAY-11 (владелец, 27 ноября, вариант А): умение 1 уровня из Classic с 1 уровня, остальные — на уровнях тренера Classic. */
-    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: [1, 4, 1, 8], druid: [1, 4, 1, 8], priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: [1, 4, 8], hunter: [1, 4, 6], rogue: [1, 1, 10], warlock: [1, 1, 4]}, catalog = Object.create(null);
+    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: PALADIN_TRAINER.map(function (r) { return r[1]; }), druid: [1, 4, 1, 8], priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: [1, 4, 8], hunter: [1, 4, 6], rogue: [1, 1, 10], warlock: [1, 1, 4]}, catalog = Object.create(null);
     Object.keys(ids).forEach(function (cls) {
       if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('Unknown training class: ' + cls);
       catalog[cls] = Object.freeze(ids[cls].map(function (id, i) {
