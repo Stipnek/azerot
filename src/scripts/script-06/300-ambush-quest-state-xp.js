@@ -123,9 +123,31 @@
       decode(LEVEL_SOUND.ogg, function () { decode(LEVEL_SOUND.mp3, function () {}); });
     } catch (e) {}
   }
-  /* Звук сдачи квеста, как в WoW: короткая восходящая фанфара из трёх нот и аккорда. Синтез в браузере, файлов нет. */
+  /* Владелец 2026-12-05: звуки WoW принятия («iQuestActivate») и сдачи («Quest Complete») квеста — файлы владельца (src/assets/audio,
+     встроены scripts/build_quest_sound.py). Через WebAudio-шину эффектов, как «Новый уровень»; музыку не трогают.
+     Если браузер не смог декодировать файл, сдача играет прежнюю синтезированную фанфару, принятие — ничего. */
+  const QUEST_SOUND = __AZEROT_DATA_QUEST_SOUND__;
+  const questBufs = {};
   let actx = null;
-  function questSound() {
+  function questFile(kind, fail) {
+    if (S.sound === false) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || !window.AzerothAudio || !window.AzerothAudio.effectsOutput) { if (fail) fail(); return; }
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      const ctx = actx, play = function (buf) { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(); };
+      if (questBufs[kind]) { play(questBufs[kind]); return; }
+      const bytes = function (uri) { const bin = atob(uri.slice(uri.indexOf(',') + 1)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+      const list = QUEST_SOUND[kind] || [];
+      const tryAt = function (i) { if (i >= list.length) { if (fail) fail(); return; } ctx.decodeAudioData(bytes(list[i]), function (buf) { questBufs[kind] = buf; play(buf); }, function () { tryAt(i + 1); }); };
+      tryAt(0);
+    } catch (e) { if (fail) fail(); }
+  }
+  function questSound() { questFile('done', questSynth); }
+  function questAcceptSound() { questFile('accept'); }
+  /* Прежний звук сдачи (запасной): короткая восходящая фанфара из трёх нот и аккорда, синтез в браузере. */
+  function questSynth() {
     if (S.sound === false) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;

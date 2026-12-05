@@ -1,8 +1,9 @@
   /* SLICE1_BOOK_TAB_BEGIN: шаг 3, сектор 1 — вкладка «Умения» нижнего меню. Сектор 2 заменит список книгой умений. */
-  /* SLICE1_SKILL_BOOK_BEGIN: шаг 3, сектор 2 — книга умений (D3, D7, В40–В42). Разделы: Основные, По ситуации, Пассивные, Расовые, Таланты.
+  /* SLICE1_SKILL_BOOK_BEGIN: шаг 3, сектор 2 — книга умений (D3, D7, В40–В42). Разделы (владелец 2026-12-05): Все, Активные, Пассивные, Расовые, Таланты; раздела «По ситуации» нет — в WoW такого не было.
      Строки умений берутся из того же skillsHtml, что и прежний список (уровни открытия, таланты, учебный набор совпадают); «Когда применяет» —
      Battle.skillBook рядом с ИИ (script-05). Книга своего героя — вкладка «Умения», спутника — по нажатию на героя в «Отряде». */
-  const BOOK_TABS = [['main', 'Основные'], ['sit', 'По ситуации'], ['passive', 'Пассивные'], ['race', 'Расовые'], ['talents', 'Таланты']];
+  const BOOK_TABS = [['all', 'Все'], ['main', 'Активные'], ['passive', 'Пассивные'], ['race', 'Расовые'], ['talents', 'Таланты']];
+  const BOOK_ORDER = { main: 0, passive: 1, race: 2 }; /* «Все»: сначала активные, потом пассивные и расовые */
   const bookTab = {};
   function bookCost(cls, spec, id, brief) {
     const d = B.SKILLS[id] || {}, rt = B.resourceType(cls, spec || B.CLASSES[cls].def), out = [];
@@ -39,7 +40,7 @@
       const e = B.skillBook.entry(cls, id) || {}, available = li.dataset.available === 'true', t = li.textContent;
       const m = t.match(/Откроется на (\d+)|ряд с (\d+)|с (\d+) ур/), at = m ? Number(m[1] || m[2] || m[3]) : null;
       const talent = !!li.dataset.talentSkill || /талант/.test(t);
-      list.push({ id: id, tab: e.passive ? 'passive' : e.sit ? 'sit' : 'main', name: (li.querySelector('b') || {}).textContent || d.name, icon: wowIcon(d), available: available,
+      list.push({ id: id, tab: e.passive ? 'passive' : 'main', name: (li.querySelector('b') || {}).textContent || d.name, icon: wowIcon(d), available: available,
         meta: (available ? '' : 'с ' + at + ' ур.') + (talent ? (available ? 'талант' : ' · талант') : ''), talent: talent, short: available && !e.passive ? bookCost(cls, bookSpec, id, true) : '', unlock: at, cost: e.passive ? '' : bookCost(cls, bookSpec, id),
         text: bookRowText(li) || d.text, when: B.skillBook.when(cls, bookSpec, id, neutral), classic: e.classic || '' });
     });
@@ -76,12 +77,12 @@
   function bookHtml(k, inTab) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return '';
     const neutral = armsLoadout(k).neutralTraining === true, sp = B.specOf(cls, specKey(k));
-    const talents = bookHasTalents(k), tab = bookTab[k] === 'talents' && !talents ? 'main' : bookTab[k] || 'main', all = bookEntries(k);
-    const tabs = BOOK_TABS.filter(function (t) { return t[0] !== 'talents' || talents; }).map(function (t) { const n = t[0] === 'talents' ? 0 : all.filter(function (e) { return e.tab === t[0]; }).length;
+    const talents = bookHasTalents(k), tab = bookTab[k] === 'talents' && !talents ? 'all' : bookTab[k] || 'all', all = bookEntries(k);
+    const tabs = BOOK_TABS.filter(function (t) { return t[0] !== 'talents' || talents; }).map(function (t) { const n = t[0] === 'talents' ? 0 : t[0] === 'all' ? all.length : all.filter(function (e) { return e.tab === t[0]; }).length;
       return '<button type="button" class="btn" data-book-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? ' <small>' + n + '</small>' : '') + '</button>'; }).join('');
     const tiles = tab === 'talents' ? bookTalentsHtml(k) : (function () {
-      const rows = all.filter(function (e) { return e.tab === tab; });
-      if (!rows.length) return '<p class="hint">' + (tab === 'sit' ? 'Умений «по ситуации» пока нет.' : 'Пока пусто.') + '</p>';
+      const rows = tab === 'all' ? all.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return BOOK_ORDER[a[0].tab] - BOOK_ORDER[b[0].tab] || a[1] - b[1]; }).map(function (a) { return a[0]; }) : all.filter(function (e) { return e.tab === tab; });
+      if (!rows.length) return '<p class="hint">Пока пусто.</p>';
       return '<ul class="az-book-grid">' + rows.map(function (e) {
         return '<li><button type="button" class="az-book-tile' + (e.available ? '' : ' az-book-locked') + (k === 'me' && e.available && bookNew[e.id] ? ' az-book-new' : '') + '" data-book-skill="' + esc(e.id) + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + e.icon + '</span><span class="az-book-nm"><b>' + esc(e.name) + '</b><small>' + esc([e.meta, e.short].filter(Boolean).join(' · ')) + '</small></span></button></li>';
       }).join('') + '</ul>';

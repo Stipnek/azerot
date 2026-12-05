@@ -1,0 +1,93 @@
+"""Owner 2026-12-05 (pull): a solo kill quest starts with 1–3 enemies; «Пулл» adds one enemy of the quest type while fewer than 5
+are alive and kills are still needed beyond the enemies on the field; every kill counts for the quest at once; the enrage timer
+starts over on a pull; group quests show no pull. Built game (preview/index.html), synthetic save, test-only hook."""
+import functools
+import http.server
+from pathlib import Path
+import threading
+from playwright.sync_api import sync_playwright
+
+KEY = 'azeroth-ab-setup-v5'
+html = Path('preview/index.html').read_text(encoding='utf-8')
+anchor = '  if (S.chars.length) showSelect(); else openCreate();'
+assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
+hook = r'''
+  window.__pullStart = function (k) { S.amb = null; S.enc = k; setQ(k, 1); save(); startBattle(); return true; };
+  window.__pullInfo = function () { const b = document.getElementById('pull'); return { alive: st.enemies.filter(function (e) { return e.hp > 0; }).length, n: st.enemies.length, pulled: st.enemies.filter(function (e) { return e.pulled; }).length,
+    hidden: !b, disabled: !b || b.classList.contains('unusable'), cells: document.querySelectorAll('#skillbar .abrow .ab').length, last: (document.querySelector('#skillbar .abrow .ab:last-child') || {}).id || '', prog: ((S.hero.qprog || {})[st.questK || 'x'] || [0])[0] || 0, enrIn: B.enrageIn(st), actions: st.actions, over: st.over, result: st.result, q: qState(S.enc),
+    slots: st.enemies.filter(function (e) { return e.hp > 0; }).map(function (e, i) { return e.slot != null ? e.slot : st.enemies.indexOf(e); }) }; };
+  window.__pullActions = function (n) { st.actions = n; };
+  window.__pullPrep = function () { $('result').hidden = true; toPrep(); };
+  window.__pullReady = function () { return !!S.hero; };
+  window.__pullPause = function (v) { paused = v; if (!v) schedule(); };
+'''
+html = html.replace(anchor, hook + anchor, 1)
+hero = {'id': 'pull-browser', 'name': 'Пуллер', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 300000}, 'party': ['me'], 'specs': {'me': 'prot'},
+        'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial57_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'v57onboarding': False, 'v57migrated': True,
+        'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = 'http://127.0.0.1:' + str(server.server_port) + '/'
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
+            ctx = b.new_context(viewport=vp); pg = ctx.new_page(); errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e)))
+            pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
+            pg.route('https://**/*', lambda r: r.abort())
+            pg.add_init_script('Math.random=()=>0.99;')  # the start roll gives 3 enemies
+            pg.goto(url, wait_until='load', timeout=90000)
+            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
+            pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
+            pg.wait_for_function('()=>window.__pullReady()', timeout=30000)
+            pg.evaluate("()=>window.__pullStart('ef_candles')")
+            pg.wait_for_function("()=>!document.getElementById('battle').hidden")
+            pg.wait_for_selector('#skillbar #pull', timeout=60000)  # the 9th cell, on the right end of the skill bar
+            pg.evaluate('()=>window.__pullPause(true)')
+            i = pg.evaluate('()=>window.__pullInfo()')
+            assert i['last'] == 'pull' and i['cells'] == 9, ('pull is the 9th cell at the right end', i)
+            assert i['n'] == 3 and not i['hidden'] and not i['disabled'], ('3 to start, pull lit', i)
+            if name == 'phone': pg.wait_for_timeout(700); pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/pull-phone-on.png')
+            pg.evaluate('()=>window.__pullActions(40)')
+            pg.locator('#pull').click()
+            i = pg.evaluate('()=>window.__pullInfo()')
+            assert i['n'] == 4 and i['pulled'] == 1 and i['enrIn'] == 150, ('pulled one, enrage starts over', i)
+            pg.locator('#pull').click()
+            i = pg.evaluate('()=>window.__pullInfo()')
+            assert i['alive'] == 5 and i['disabled'], ('5 alive: pull off', i)
+            assert sorted(i['slots']) == [0, 1, 2, 3, 4], ('each enemy has its own place', i)
+            pg.wait_for_timeout(700)
+            if name == 'phone': pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/pull-phone.png')
+            else: pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/pull-desktop.png')
+            pg.locator('[data-speed="8"]').click()
+            pg.evaluate('()=>window.__pullPause(false)')
+            pg.wait_for_function('()=>{const i=window.__pullInfo();return i.prog>0||i.over}', timeout=120000)
+            i = pg.evaluate('()=>window.__pullInfo()')
+            assert i['prog'] >= 1 and (not i['over'] or i['prog'] >= 1), ('a kill counts during the fight', i)
+            pg.wait_for_function('()=>{const i=window.__pullInfo();return !i.disabled||i.over}', timeout=120000)
+            i = pg.evaluate('()=>window.__pullInfo()')
+            if not i['over']:
+                assert i['alive'] < 5 and not i['disabled'], ('a death relights pull: 8 needed − kills > alive', i)
+                pg.locator('#pull').click()
+                j = pg.evaluate('()=>window.__pullInfo()')
+                assert j['n'] == i['n'] + 1 and len(set(j['slots'])) == len(j['slots']), ('pulled onto a free place', j)
+            pg.wait_for_function('()=>window.__pullInfo().over', timeout=180000)
+            pg.wait_for_selector('#result:not([hidden])', timeout=60000)
+            i = pg.evaluate('()=>window.__pullInfo()')
+            print('ok', name, i['result'], 'kills', i['prog'], 'quest state', i['q'])
+            assert i['result'] == 'win' and i['prog'] == 6, ('3 + 2 + 1 pulls = 6 kobolds', i)
+            assert i['q'] == 1, 'quest needs 8, still open'
+            assert i['hidden'], 'pull hidden after the fight'
+            # group quest: no pull
+            pg.evaluate("()=>window.__pullPrep()")
+            pg.evaluate("()=>window.__pullStart('cl_watch1')")
+            pg.wait_for_function("()=>!document.getElementById('battle').hidden")
+            pg.wait_for_selector('#skillbar .abrow .ab', timeout=60000)
+            assert pg.evaluate('()=>window.__pullInfo().hidden'), 'group quest: no pull'
+            assert not errors, errors
+            ctx.close()
+        b.close()
+finally:
+    server.shutdown()
+print('Quest pull passed: 1–3 to start, pull up to 5 alive while kills are needed, kills count at once, enrage resets, no pull in group quests.')

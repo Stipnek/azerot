@@ -115,6 +115,19 @@
     emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: amt, absorbed: 0, crit: false, dot: false, auto: false });
     if (tgt.hp <= 0) { st.dummyDeaths++; tgt.hp = tgt.maxHp; tgt.effects = []; log(st, tgt.name + ' погибает и сразу воскресает', 'info'); }
   }
+  /* Пулл (владелец 2026-12-05): в одиночном квесте игрок притягивает ещё одного врага посреди боя. Новый враг встаёт в бой как обычный
+     (подход к дальникам — по правилам дистанции), таймер ярости врагов сбрасывается: он нужен против затягивания боя, а не против пулла. */
+  function pullEnemy(st, key) {
+    if (st.over || !ENEMIES[key]) return null;
+    const e = spawnEnemy(st, key); e.pulled = true;
+    const base = ENCOUNTERS[st.encounter].enrage;
+    if (st.enrage && base) { st.enrage = Object.assign({}, st.enrage, { after: st.actions + base.after }); st.enrageStacks = 0; }
+    st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) e.threat[h.id] = 40; });
+    refreshAggro(st, e);
+    log(st, 'Пулл: ' + e.name, 'yell');
+    emit(st, { t: 'pull', id: e.id });
+    return e;
+  }
   function spawnEnemy(st, key) {
     const d = ENEMIES[key];
     const elvl = ENCOUNTERS[st.encounter].level, ef = lvlFactor(elvl), gsc = groupScale(st), dummy = /dummy/.test(d.ai || '') || d.hp >= 1e8;

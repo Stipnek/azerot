@@ -63,8 +63,7 @@
     if(k==='cl_sven15'){addInventoryItem(S.hero,2954,1);}
     const questItemsReceived = questItemReceipt(questItemsBefore, S.hero.items || {});
     syncLevel(); const questRewardSaved = save() === true;
-    const vis = QUESTS.filter(function (q, i) { return qVisible(i); });
-    if (vis.length) S.qsel = vis[0].k;
+    S.qsel = null; /* владелец 2026-12-05: после сдачи выбран верхний квест журнала (самый лёгкий, групповые ниже) — выбирает renderMap, а не первый по порядку QUESTS */
     S.qopen = false;
     renderHead(); renderMap();
     const pl = function (n) { const a = n % 100, b = n % 10; return n + (a > 10 && a < 15 ? ' героев' : b === 1 ? ' герой' : b > 1 && b < 5 ? ' героя' : ' героев'); };

@@ -9,7 +9,7 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,director
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 URL='http://127.0.0.1:%d/combined.html'%srv.server_port
 RACE={'warrior':'human','paladin':'dwarf','druid':'nelf','hunter':'dwarf','rogue':'gnome','priest':'human','mage':'gnome','warlock':'human'}
-SCAN="""()=>{const out=[];for(const t of ['main','sit','passive','race']){const b=document.querySelector('#w-book [data-book-tab="'+t+'"]');if(!b)continue;b.click();
+SCAN="""()=>{const out=[];for(const t of ['main','passive','race']){const b=document.querySelector('#w-book [data-book-tab="'+t+'"]');if(!b)continue;b.click();
  document.querySelectorAll('#w-book .az-book-tile').forEach(n=>{if(!n.querySelector('.az-book-ic img'))out.push(n.querySelector('b').textContent+' ['+n.dataset.bookSkill+'] '+n.querySelector('.az-book-ic').textContent.trim())});}
  document.querySelectorAll('#w-hero .sklist li, #w-hero [data-cpet] ~ * li, #w-hero li').forEach(li=>{if(!li.querySelector('img'))out.push('HERO: '+li.textContent.trim().slice(0,40))});return out;}"""
 found={}

@@ -93,7 +93,7 @@
   }
   function finish() {
     clearTimeout(timer);
-    barFinish();
+    barFinish(); renderPull();
     if (st.test) { finishTest(); return; }
     const win = st.result === 'win';
     if (run) settleDungeonRoom(st);
@@ -110,7 +110,7 @@
     else if (!win && !roles.heal) tip = 'Без лекаря отряд не восполняет урон. Поставь кого-то лекарем: жреца, паладина или друида.';
     else if (!win) tip = 'Попробуй другой состав или вернись, когда отряд станет сильнее.'; /* step 4a: no leader-aura advice */
     const xp = B.xpFor(S.level, B.ENCOUNTERS[st.encounter]);
-    const qDone = win && !S.amb && (!run || run.state === 'cleared') && qState(S.enc) === 1 && recordQuestVictory(S.enc,st);
+    const qDone = !S.amb && (!run || run.state === 'cleared') && qState(S.enc) === 1 && (st.questK ? questFinishKills(st) : win && recordQuestVictory(S.enc,st)); /* owner 2026-12-05: убийства засчитаны и при поражении */
     if (qDone) setQ(S.enc, 2);
     let dropTxt = '';
     QUESTS.forEach(function (dq) { if (qDone && dq.drop === S.enc && qState(dq.k) === 0) { setQ(dq.k, 2); dropTxt = 'С гнолла выпал график сбора золота: квест «' + encOf(dq.k).name + '» взят, его сдают в Златоземье.'; } });

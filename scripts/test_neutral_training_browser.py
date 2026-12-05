@@ -111,7 +111,7 @@ def live_battle(page,cls,folder):
     # Slice 1 step 3 sector 5 (В37): the hero card has no skill list; «Умения» opens the hero's book over the card
     page.locator('#card [data-book="me"]').click()
     expect(page.locator('#az-book-dlg')).to_be_visible()
-    book=page.evaluate("""()=>{const d=document.getElementById('az-book-dlg'),out=[];for(const t of ['main','sit','passive','race']){const b=d.querySelector('[data-book-tab="'+t+'"]');if(!b)continue;b.click();
+    book=page.evaluate("""()=>{const d=document.getElementById('az-book-dlg'),out=[];for(const t of ['main','passive','race']){const b=d.querySelector('[data-book-tab="'+t+'"]');if(!b)continue;b.click();
      d.querySelectorAll('.az-book-tile b').forEach(n=>out.push(n.textContent));}return out;}""")
     for name in page.evaluate('(ids)=>ids.map(id=>Battle.SKILLS[id].name)',actor['skills']):
         assert name in book,(name,book)
@@ -179,7 +179,7 @@ def run_case(browser,label,options,cls):
             stage(page,'verify training slots or level-10 specialization')
             def tiles():
                 out={}
-                for tab in ['main','sit','passive']:
+                for tab in ['main','passive']:
                     book.locator(f'[data-book-tab="{tab}"]').click()
                     for t in book.locator('[data-book-skill]').evaluate_all("ns=>ns.map(n=>({id:n.dataset.bookSkill,locked:n.classList.contains('az-book-locked'),text:n.textContent}))"):
                         out[t['id']]=t

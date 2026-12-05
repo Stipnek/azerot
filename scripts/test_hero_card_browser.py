@@ -47,6 +47,9 @@ try:
             pg.locator('[data-pmode="tank"]').click(); pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
             # wait until the priest's shield is on someone, so the card shows a spell effect as well as the stance and the shout
             pg.wait_for_function("()=>document.querySelectorAll('#tokens .tok.hero').length>=5&&[...document.querySelectorAll('#tokens .tok.hero .bfs')].some(x=>x.children.length>=3)", timeout=60000)
+            # owner 2026-12-05: effect badges over the figures are WoW icons, as on the card
+            bf = pg.evaluate("()=>[...document.querySelectorAll('#tokens .tok.hero .bfs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>!!x.querySelector('.az-skill-icon img'))")
+            assert bf and all(bf), ('effect badge without a WoW icon', bf)
             pg.locator('#tokens .tok.hero:not(.pet) .tc[aria-label="Бранн"]').click()
             c = pg.evaluate(CARD)
             assert c and c['hero'] and c['badge'] and c['name'].startswith('Бранн') and c['sub'] == 'Воин · Защита · 20 ур.', c
@@ -82,9 +85,12 @@ try:
             pg.evaluate("()=>document.querySelector('#tokens .tok.pet .tc').click()")  # on desktop the imp sits under the battle log (known, work map «Потом»)
             c = pg.evaluate(CARD)
             assert c['hero'] and c['book'] is None and c['sub'].startswith('Питомец'), c
-            pg.locator('#cardx').click()
+            # owner 2026-12-05: a tap outside the card closes it and resumes the fight; a tap on another figure swaps the card
+            sb = pg.locator('#scene').bounding_box(); pg.mouse.click(sb['x'] + 6, sb['y'] + 6)
+            assert pg.evaluate(CARD) is None and pg.evaluate("()=>document.getElementById('pause').textContent") == 'Пауза', 'tap outside did not close the card'
+            pg.locator('#tokens .tok.hero:not(.pet) .tc[aria-label="Бранн"]').click(); assert pg.evaluate(CARD)['name'].startswith('Бранн')
             # owner 2026-12-03: the enemy gets the same card — level, HP bar (∞ for the polygon dummy), effects with WoW icons, target, no book
-            pg.locator('#tokens .tok.foe .tc').first.click()
+            pg.evaluate("()=>document.querySelector('#tokens .tok.foe .tc').click()")  # the open hero card may cover the enemy on the phone; the card swaps, not closes
             c = pg.evaluate(CARD)
             assert c['hero'] and c['book'] is None and c['sub'].startswith('20 ур.') and c['rage'] is None, c
             assert pg.evaluate("()=>document.querySelector('#card .az-card-bar.hp span').textContent") == '∞'
@@ -97,4 +103,4 @@ try:
         b.close()
 finally:
     srv.shutdown()
-print('Hero card passed: badge, class · spec · level, HP/resource bars, WoW effect icons, book over the card, pause held until the card closes.')
+print('Hero card passed: WoW effect badges over figures, tap outside closes, badge, class · spec · level, HP/resource bars, WoW effect icons, book over the card, pause held until the card closes.')

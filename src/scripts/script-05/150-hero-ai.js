@@ -15,7 +15,7 @@
   }
   function kiteTurn(st, h, sk) {
     if (h.pet || h.dummy || !rangedHero(h)) return false;
-    const close = alive(st.enemies).filter(function (e) { return e.near === h.id && e.aggro === h.id && !(e.approach > 0) && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; });
+    const close = alive(st.enemies).filter(function (e) { return !e.boss && e.near === h.id && e.aggro === h.id && !(e.approach > 0) && !heldByHeroes(e); }) /* владелец 2026-12-05: босса не кайтят — не тратить на него то, что не работает */.sort(function (a, b) { return b.atk - a.atk; });
     if (!close.length) return false;
     const e = close[0];
     if (h.cls === 'mage') {
@@ -74,7 +74,7 @@
         const howlOn = function (e) { return e.effects.some(function (f) { return f.kind === 'slow' && f.name === 'Пронзительный вой'; }); };
         if (sk('execute') && pct(t) < 0.2) { if (!use(st, h, 'execute')) return; damage(st, h, t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85), { weapon: true, skill: 'execute' }); return; }
         if (sk('deathwish') && h.rage >= RAGE_COST.deathwish + (h.skills.indexOf('bloodthirst') !== -1 ? RAGE_COST.bloodthirst : 0) && !hasEff(h, 'deathwish') && pct(h) >= 0.4) { if (!use(st, h, 'deathwish')) return; addEffect(h, { kind: 'deathwish', turns: 3, src: h.id, name: 'Жажда смерти', icon: '🔥' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('piercinghowl') && foes.filter(function (e) { return !howlOn(e); }).length >= 2) { if (!use(st, h, 'piercinghowl')) return; foes.forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.20, turns: 3, src: h.id, name: 'Пронзительный вой', icon: '📣' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('piercinghowl') && foes.filter(function (e) { return !e.boss && !howlOn(e); }).length >= 2) { if (!use(st, h, 'piercinghowl')) return; foes.forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.20, turns: 3, src: h.id, name: 'Пронзительный вой', icon: '📣' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
         if (multi && sk('whirlwind')) { if (!use(st, h, 'whirlwind')) return; aoe(st, h, 0.6, { weapon: true, skill: 'whirlwind' }); return; }
         if (sk('bloodthirst')) { if (!use(st, h, 'bloodthirst')) return; damage(st, h, t, 1.6, { weapon: true, skill: 'bloodthirst' }); addEffect(h, { kind: 'btheal', charges: 3, turns: 4, src: h.id, name: 'Кровожадность', icon: '🩸' }); return; }
         if (sk('cleave') && multi && h.rage >= RAGE_COST.cleave + 20) { if (!use(st, h, 'cleave')) return; damage(st, h, t, 0.8, { weapon: true, skill: 'cleave' }); const o = alive(st.enemies).find(function (e) { return e !== t; }); if (o) damage(st, h, o, 0.8, { weapon: true, skill: 'cleave' }); return; }
@@ -208,7 +208,7 @@
         const myDot = function (nm) { return t.effects.some(function (f) { return f.kind === 'dot' && f.name === nm && f.src === h.id; }); };
         if (sk('immotrap') && (multi || pct(t) > 0.5)) { use(st, h, 'immotrap'); foes.forEach(function (e) { addEffect(e, { kind: 'dot', mult: 0.35, turns: 3, src: h.id, name: 'Огненная ловушка', icon: '🔥' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
         if (sk('serpent') && !myDot('Укус змеи')) { use(st, h, 'serpent'); damage(st, h, t, 0.4); if (t.hp > 0) { addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, name: 'Укус змеи', icon: '🐍' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
-        if (sk('wingclip') && !t.effects.some(function (f) { return f.kind === 'slow' && f.src === h.id; })) { use(st, h, 'wingclip'); damage(st, h, t, 0.8); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.30, turns: 3, src: h.id, name: 'Подрезать крылья', icon: '🪽' }); return; }
+        if (sk('wingclip') && !t.boss && !t.effects.some(function (f) { return f.kind === 'slow' && f.src === h.id; })) { use(st, h, 'wingclip'); damage(st, h, t, 0.8); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.30, turns: 3, src: h.id, name: 'Подрезать крылья', icon: '🪽' }); return; }
         if (sk('raptor')) { use(st, h, 'raptor'); damage(st, h, t, 1.5); return; }
         if (sk('steady')) { use(st, h, 'steady'); damage(st, h, t, 1.0); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 2, src: h.id, name: 'Оглушающий выстрел', icon: '💫' }); return; }
         return;

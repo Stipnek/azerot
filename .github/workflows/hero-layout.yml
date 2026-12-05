@@ -15,7 +15,7 @@ jobs:
       matrix:
         include:
           - part: icons-bar
-            tests: test_skill_icons_browser test_skill_bar_browser
+            tests: test_skill_icons_browser test_skill_bar_browser test_skill_bar_unusable_browser
           - part: layout-battle
             tests: test_hero_skill_groups test_hero_tree_navigation test_hero_layout test_battle_numbers_browser test_talent_activate_browser
           - part: card-summary-spec
