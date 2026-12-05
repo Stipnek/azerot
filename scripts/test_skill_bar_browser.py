@@ -38,6 +38,9 @@ try:
                 assert info['outline'] == 'rgb(255, 215, 94)', 'gold frame on the next skill: %s' % info
                 seen.add(info['pre'])
                 if i == 1: pg.screenshot(path=str(out / (name + '.png')))
+                ico = pg.evaluate('''()=>{const w=document.querySelector('#skillbar .abrow .wico'),c=document.querySelector('#skillbar .abrow .ab:not(.pullc)'),s=getComputedStyle(w);
+                  return {w:w.offsetWidth,h:w.offsetHeight,cell:c.offsetWidth,sq:[...document.querySelectorAll('#skillbar .abrow .ab')].every(e=>{return Math.abs(e.offsetWidth-e.offsetHeight)<=1}),border:s.borderTopColor,badge:!!w.querySelector('.az-badge')}}''')
+                assert ico['sq'] and ico['badge'] and abs(ico['w'] - ico['cell']) <= 1 and ico['w'] == ico['h'] and ico['border'] == 'rgba(0, 0, 0, 0)', 'hero badge as big as a skill cell, no second ring (owner 2026-12-05): %s' % ico
                 pg.wait_for_timeout(700)
             saved = pg.evaluate('(k)=>JSON.parse(localStorage.getItem(k)).chars[0].skillBars', KEY)
             rec = saved['me']['arms']
@@ -47,4 +50,4 @@ try:
         b.close()
 finally:
     srv.shutdown()
-print('Skill bar passed: 6 + 1 cells, no auto-attack or passives, gold next-skill frame, simulated start bar saved.')
+print('Skill bar passed: hero badge sized like a cell, 6 + 1 cells, no auto-attack or passives, gold next-skill frame, simulated start bar saved.')
