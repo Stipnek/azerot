@@ -24,7 +24,7 @@ Start with [CLAUDE.md](../CLAUDE.md), [AI-HANDOFF.md](AI-HANDOFF.md) and the cur
 
 ## Tests
 
-All under `scripts/`. Node tests (`test_*.cjs`, 63) run in CI as a whole (`for test in scripts/test_*.cjs`). Browser tests (`test_*.py`, Playwright) run in named jobs of `.github/workflows/*.yml`; five are not wired into CI (listed in [AI-HANDOFF.md](AI-HANDOFF.md)). See `scripts/CI_POLICY.md`.
+All under `scripts/`. Node tests (`test_*.cjs`, 63) run in CI as a whole (`for test in scripts/test_*.cjs`). Browser tests (`test_*.py`, Playwright) run in named jobs of `.github/workflows/*.yml`. See `scripts/CI_POLICY.md`.
 
 | Area | Files |
 |---|---|

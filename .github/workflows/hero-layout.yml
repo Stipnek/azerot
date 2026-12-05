@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    # Three parallel shards (2026-12-04): same tests, balanced by CI timings (skill icons alone ~4.5 min).
+    # Parallel shards (2026-12-04; fourth shard 2026-12-05 for five browser tests that had no CI job): same tests, balanced by CI timings (skill icons alone ~4.5 min).
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +20,8 @@ jobs:
             tests: test_hero_skill_groups test_hero_tree_navigation test_hero_layout test_battle_numbers_browser test_talent_activate_browser
           - part: card-summary-spec
             tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_test_heroes_browser test_book_scroll_browser
+          - part: stats-notify-starter
+            tests: test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser
     name: test (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4

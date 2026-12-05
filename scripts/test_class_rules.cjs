@@ -1,7 +1,7 @@
 'use strict';
 // Class rules: documented and in-game consistency rules checked for every class, specialization and role on the effective
 // engine (base + ordered edits + core). Rules come from docs/OPEN-WORK.md, docs/combat-*.md and the 2026-11-28 bug hunt
-// (docs/bug-hunt-2026-11-28.md). Known violations are listed in scripts/fixtures/class-rules-known.json with the report id;
+// (docs/archive/bug-hunt-2026-11-28.md). Known violations are listed in scripts/fixtures/class-rules-known.json with the report id;
 // the test fails on any NEW violation and also when a listed one no longer occurs (remove it from the list after a fix).
 // Run: node scripts/test_class_rules.cjs [--n 16] [--list]   (--list prints every violation with its message)
 const fs = require('node:fs');
