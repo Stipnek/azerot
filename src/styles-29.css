@@ -327,3 +327,9 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 @media (orientation: portrait){#skillbar .abrow.has-pull .ab.pullc{width:10.4cqw;height:10.4cqw}}
 #skillbar .ab.pullc .pull-lb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:.15em 0 .1em;text-align:center;font:700 .5em/1 Arial,Helvetica,sans-serif;color:#ffd100;background:linear-gradient(transparent,#000c 45%);text-shadow:0 1px 1px #000;pointer-events:none}
 #skillbar .ab.pullc.unusable .pull-lb{color:#bbb}
+/* Значок героя на панели боя (владелец 2026-12-05): одного размера с ячейками умений и без второго кольца — у значка класса своё; прозрачная рамка той же толщины, что у ячеек, чтобы сжимался одинаково */
+@media (orientation: portrait){#skillbar .abrow .ab,#skillbar .abrow .wico{width:9.2cqw;height:9.2cqw}#skillbar .abrow.has-pull .wico{width:8.2cqw;height:8.2cqw}}
+@media (orientation: landscape){#skillbar .abrow .wico{width:5.2cqw;height:5.2cqw}}
+#skillbar .wico:has(.az-badge){border:.3cqw solid transparent;background:none}
+@media (orientation: portrait){#skillbar .wico:has(.az-badge){border-width:.63cqw}#skillbar .abrow.has-pull .wico:has(.az-badge){border-width:.5cqw}}
+/* на телефоне значок + 8 ячеек не влезали по 10.92cqw и ячейки сплющивались до 34×43; 9.2cqw вмещает максимум, панель не меняет высоту между ходами группы */
