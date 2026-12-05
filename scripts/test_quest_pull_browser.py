@@ -4,6 +4,7 @@ starts over on a pull; group quests show no pull.
 Owner 2026-12-05 later: «кнопка пула должна работать всегда» — lit while fewer than 5 are alive even when the quest already has
 enough; labelled «Пулл» and a little bigger than the other cells. Built game (preview/index.html), synthetic save, test-only hook."""
 import functools
+import os
 import http.server
 from pathlib import Path
 import threading
@@ -23,6 +24,7 @@ hook = r'''
   window.__soloNoGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.k !== 'test' && !/dummy/.test((e.enemies || []).join()) && !(q.goals && q.goals.length); }).map(function (q) { return q.k; }); };
   window.__soloGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.goals && q.goals.length; }).length; };
   window.__pullReady = function () { return !!S.hero; };
+  window.__pullFoeTurn = function () { st.current = st.enemies[0].id; renderSkillBar(); const b = document.getElementById('pull'); let o = 1, n = b; while (n) { o *= +getComputedStyle(n).opacity; n = n.parentElement; } const c = document.querySelector('#skillbar .abrow .ab:not(.pullc)'); let oc = 1; n = c; while (n) { oc *= +getComputedStyle(n).opacity; n = n.parentElement; } return { idle: $('skillbar').classList.contains('idle'), pull: o, other: oc }; };
   window.__pullPause = function (v) { paused = v; if (!v) schedule(); };
   window.__pullEnough = function (v) { const q = QUESTS[qIdx(st.questK)]; S.hero.qprog = S.hero.qprog || {}; if (v) S.hero.qprog[st.questK] = q.goals.map(function (g) { return g.count; }); else delete S.hero.qprog[st.questK]; renderPull(); };
 '''
@@ -61,6 +63,10 @@ try:
             sz = pg.evaluate('''()=>{const p=document.getElementById('pull').getBoundingClientRect(),o=document.querySelector('#skillbar .abrow .ab:not(.pullc):not(.sit)').getBoundingClientRect();return {p:p.width,o:o.width,lb:(document.querySelector('#pull .pull-lb')||{}).textContent}}''')
             assert sz['lb'] == 'Пулл' and sz['p'] > sz['o'] * 1.1, ('labelled and a little bigger', sz)
             if name == 'phone': pg.wait_for_timeout(700); pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/pull-phone-on.png')
+            # owner 2026-12-05: «кнопка пула всё ещё серая когда ход врага — не должно быть так»: only the hero's skills dim
+            ft = pg.evaluate('()=>window.__pullFoeTurn()')
+            assert ft['idle'] and ft['pull'] > 0.99 and ft['other'] < 0.6, ('enemy turn: skills dim, pull stays bright', ft)
+            if name == 'phone' and os.environ.get('SHOT_DIR'): pg.screenshot(path=os.environ['SHOT_DIR'] + '/pull-foe-turn.png')
             pg.evaluate('()=>window.__pullActions(40)')
             pg.locator('#pull').click()
             i = pg.evaluate('()=>window.__pullInfo()')
