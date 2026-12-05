@@ -11,6 +11,7 @@ src/template.html  (markup, order of style and script blocks)
   + src/core/*.js           inlined at __AZEROT_CORE_*__   (ability progression, talent rules, world maps)
   + src/generated/*.json    inlined at __AZEROT_DATA_*__   (talent window, sounds, elite frame textures)
   -> preview/index.html     (scripts/build_game.py)
+  -> preview/combined.html  (+ hero flag + entry screen; embedded files moved to preview/assets/ by externalize_assets.py)
 ```
 
 - The script file or folder *is* the effective source: edit it directly. A script must not exist both as `.txt` and as a folder. `script-05` (engine) and `script-06` (interface) are folders; their parts share one closure, so a function in one part is visible in the others. Map of parts and systems: [source-map.md](source-map.md).

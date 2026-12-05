@@ -4,9 +4,11 @@ Run from the repository root after scripts/build_combined_preview.py:
     SOURCE_COMMIT=$(git rev-parse HEAD) python3 scripts/package_site.py [--out _site]
 Checks are the same as the former inline packaging step; additionally the root loader gets the entry-screen markup,
 its stylesheet and the two approved entry images as separate files, plus the exact part sizes for real progress.
+Pictures, sounds and fonts of the game are copied from preview/assets/ to assets/ (scripts/externalize_assets.py).
 """
 from pathlib import Path
 import argparse, hashlib, json, os, shutil
+from externalize_assets import referenced
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY_ART = {'portrait': 'image-2.png', 'landscape': 'image-3.png'}  # same files and checks as build_entry_preview.py
@@ -55,10 +57,20 @@ def main():
     (out / 'index.html').write_text(page, encoding='utf-8')
     (out / 'game-1.txt').write_bytes(parts[0])
     (out / 'game-2.txt').write_bytes(parts[1])
+    # owner 2026-12-05: pictures, sounds and fonts are files in assets/ (scripts/externalize_assets.py), checked against the build manifest
+    names, known = referenced(raw), manifest.get('assets', {})
+    if set(names) != set(known):
+        raise SystemExit('Asset references differ from the build manifest')
+    (out / 'assets').mkdir()
+    for name in names:
+        data = (ROOT / 'preview/assets' / name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != known[name]:
+            raise SystemExit('Asset changed after the build: ' + name)
+        (out / 'assets' / name).write_bytes(data)
     (out / 'version.json').write_text(json.dumps({'build': digest, 'sourceCommit': source_commit}), encoding='utf-8')
     if (out / 'game-1.txt').read_bytes() + (out / 'game-2.txt').read_bytes() != raw:
         raise SystemExit('Release split mismatch')
-    print('Release source:', source_commit, 'build:', digest, 'bytes:', len(raw), 'entry and hero integration enabled; loader with entry art')
+    print('Release source:', source_commit, 'build:', digest, 'bytes:', len(raw), 'assets:', len(names), 'entry and hero integration enabled; loader with entry art')
 
 
 if __name__ == '__main__':

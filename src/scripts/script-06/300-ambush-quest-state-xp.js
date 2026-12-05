@@ -118,8 +118,8 @@
       if (actx.state === 'suspended') actx.resume();
       const ctx = actx, play = function (buf) { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(); };
       if (levelUpSound.buf) { play(levelUpSound.buf); return; }
-      const bytes = function (uri) { const bin = atob(uri.slice(uri.indexOf(',') + 1)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
-      const decode = function (uri, fail) { ctx.decodeAudioData(bytes(uri), function (buf) { levelUpSound.buf = buf; play(buf); }, fail); };
+      const bytes = function (uri) { return fetch(uri).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); }; /* 2026-12-05: data: URI или файл из assets/ */
+      const decode = function (uri, fail) { bytes(uri).then(function (b) { ctx.decodeAudioData(b, function (buf) { levelUpSound.buf = buf; play(buf); }, fail); }, fail); };
       decode(LEVEL_SOUND.ogg, function () { decode(LEVEL_SOUND.mp3, function () {}); });
     } catch (e) {}
   }
@@ -138,9 +138,9 @@
       if (actx.state === 'suspended') actx.resume();
       const ctx = actx, play = function (buf) { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(); };
       if (questBufs[kind]) { play(questBufs[kind]); return; }
-      const bytes = function (uri) { const bin = atob(uri.slice(uri.indexOf(',') + 1)), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+      const bytes = function (uri) { return fetch(uri).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); }; /* 2026-12-05: data: URI или файл из assets/ */
       const list = QUEST_SOUND[kind] || [];
-      const tryAt = function (i) { if (i >= list.length) { if (fail) fail(); return; } ctx.decodeAudioData(bytes(list[i]), function (buf) { questBufs[kind] = buf; play(buf); }, function () { tryAt(i + 1); }); };
+      const tryAt = function (i) { if (i >= list.length) { if (fail) fail(); return; } bytes(list[i]).then(function (b) { ctx.decodeAudioData(b, function (buf) { questBufs[kind] = buf; play(buf); }, function () { tryAt(i + 1); }); }, function () { tryAt(i + 1); }); };
       tryAt(0);
     } catch (e) { if (fail) fail(); }
   }

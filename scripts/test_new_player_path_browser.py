@@ -263,8 +263,8 @@ def flow(c, cls, folder):
     check_text(pg, cls, 'polygon 10'); pg.get_by_role('button', name='На карту').click()
     if errors:
         failures.append('%s: page errors %s' % (cls, errors))
-    if 'wow.zamimg.com' in external:
-        failures.append('%s: icons loaded from Wowhead at runtime (must be vendored, scripts/icon_assets.py)' % cls)
+    if external:  # owner 2026-12-05: every picture, sound and font comes from our assets/ (icon_assets.py, remote_assets.py)
+        failures.append('%s: runtime requests to other sites %s (vendor them)' % (cls, sorted(external)))
     hero = pg.evaluate("""()=>{for(const k of Object.keys(localStorage)){try{const v=JSON.parse(localStorage.getItem(k));if(v&&v.chars&&v.chars[0])return v.chars[0];}catch(e){}}return null}""")
     bars = (hero or {}).get('skillBars', {}).get('me', {})  # D6: the battle bar learns from real fights (not the polygon)
     if not any(len(r.get('bar', [])) and len(r.get('hist', [])) for r in bars.values()):

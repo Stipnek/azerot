@@ -30,4 +30,5 @@ jobs:
             test-results/combined-preview/
             preview/combined.html
             preview/combined-build.json
+            preview/assets/
           retention-days: 14

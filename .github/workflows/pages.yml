@@ -72,6 +72,7 @@ jobs:
           path: |
             preview/combined.html
             preview/combined-build.json
+            preview/assets/
             _site/version.json
       - name: Upload browser diagnostics
         if: always()
