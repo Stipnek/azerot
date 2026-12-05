@@ -5,6 +5,7 @@ Inputs (WoW Classic 1.13.5 textures from the Gethe/wow-ui-textures `classic` bra
   src/assets/ui/status-bar.png        TargetingFrame/UI-StatusBar.PNG (texture of every health/resource bar)
   src/assets/ui/name-background.png   TargetingFrame/UI-TargetingFrame-LevelBackground.PNG (boss name background)
   src/assets/ui/skull.png             TargetingFrame/UI-TargetingFrame-Skull.PNG (level "??": boss 10+ levels above)
+  src/assets/ui/resistance-icons.png  PaperDollInfoFrame/UI-Character-ResistanceIcons.PNG (resistances in the hero sheet and cards)
 Output: src/generated/elite-frame.json, the ELITE_FRAME literal {frame, bar, nameBg, skull}; the build inlines it at __AZEROT_DATA_ELITE_FRAME__ in
 script-06 (the game fetches nothing). The boss frame code lives in src/scripts/script-06/130-battle-view.js (updateBoss).
 Run: python3 scripts/build_elite_frame.py [--check]
@@ -16,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'src/assets/ui'
-FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-background.png', 'skull': 'skull.png'}
+FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-background.png', 'skull': 'skull.png', 'resist': 'resistance-icons.png'}
 OUT = ROOT / 'src/generated/elite-frame.json'
 
 

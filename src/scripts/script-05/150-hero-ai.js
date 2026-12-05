@@ -86,7 +86,7 @@
         if (sk('execute') && pct(t) < 0.2) { if (!use(st, h, 'execute')) return; damage(st, h, t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85)); return; }
         if (sk('mortal')) { if (!use(st, h, 'mortal')) return; damage(st, h, t, 1.8); if (t.hp > 0) addEffect(t, { kind: 'healred', amt: 0.25, stacks: 1, turns: 3, src: h.id, name: 'Смертельный удар', icon: '💀' }); return; }
         if (sk('cleave') && multi && h.rage >= RAGE_COST.cleave + RAGE_COST.mortal) { if (!use(st, h, 'cleave')) return; damage(st, h, t, 0.8); const o = alive(st.enemies).find(function (e) { return e !== t; }); if (o) damage(st, h, o, 0.8); return; }
-        if (sk('rend') && !rendOn) { if (!use(st, h, 'rend')) return; addEffect(t, { kind: 'dot', bleed: true, mult: 0.12, turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('rend') && !rendOn && !bleedImmune(t)) { if (!use(st, h, 'rend')) return; addEffect(t, { kind: 'dot', bleed: true, mult: 0.12, turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
         if (sk('slam') && h.rage >= RAGE_COST.slam + 30) { if (!use(st, h, 'slam')) return; damage(st, h, t, 1.0); return; }
         if (sk('heroicstrike') && h.rage >= RAGE_COST.heroicstrike + (h.skills.indexOf('mortal') !== -1 ? RAGE_COST.mortal : 15)) { if (!use(st, h, 'heroicstrike')) return; damage(st, h, t, PROT_CFG.heroicMultiplier); return; }
         return;
@@ -249,11 +249,11 @@
         const rup = t.effects.some(function (f) { return f.kind === 'dot' && f.name === 'Разрыв' && f.src === h.id; });
         const pz = t.effects.find(function (f) { return f.kind === 'dot' && f.name === 'Смертельный яд' && f.src === h.id; });
         if (sk('coldblood') && !h.effects.some(function (f) { return f.kind === 'coldblood'; }) && pct(t) > 0.3) { if (!use(st, h, 'coldblood')) return; addEffect(h, { kind: 'coldblood', turns: 99, src: h.id, name: 'Холодная кровь', icon: '🥶' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        const ruptureNow = h.cp >= 3 && !rup && pct(t) > 0.4, evisNow = h.skills.indexOf('eviscerate') !== -1 && (h.cp >= 5 || (rup && h.cp >= 4) || (h.cp >= 2 && pct(t) < 0.25));
+        const ruptureNow = h.cp >= 3 && !rup && !bleedImmune(t) && pct(t) > 0.4, evisNow = h.skills.indexOf('eviscerate') !== -1 && (h.cp >= 5 || (rup && h.cp >= 4) || (h.cp >= 2 && pct(t) < 0.25));
         if (ruptureNow && energyBlocked(h, 'rupture')) return;
         if (!ruptureNow && evisNow && energyBlocked(h, 'eviscerate')) return;
         if (!ruptureNow && evisNow && sk('eviscerate')) { const n = h.cp; if (!use(st, h, 'eviscerate')) return; h.cp = 0; damage(st, h, t, 0.5 + 0.4 * n); rk(); return; }
-        if (sk('rupture') && (ruptureNow || (h.cp >= 5 && h.skills.indexOf('eviscerate') === -1))) { const n = h.cp; if (!use(st, h, 'rupture')) return; h.cp = 0; addEffect(t, { kind: 'dot', mult: 0.25, turns: 3 + n, src: h.id, bleed: true, name: 'Разрыв', icon: '💉' }); emit(st, { t: 'debuff', tgt: t.id }); rk(); return; }
+        if (sk('rupture') && !bleedImmune(t) && (ruptureNow || (h.cp >= 5 && h.skills.indexOf('eviscerate') === -1))) { const n = h.cp; if (!use(st, h, 'rupture')) return; h.cp = 0; addEffect(t, { kind: 'dot', mult: 0.25, turns: 3 + n, src: h.id, bleed: true, name: 'Разрыв', icon: '💉' }); emit(st, { t: 'debuff', tgt: t.id }); rk(); return; }
         if (sk('deadlypoison') && (!pz || pz.stacks < 5 || pz.turns <= 1)) { if (!use(st, h, 'deadlypoison')) return; if (pz) { pz.stacks = Math.min(5, pz.stacks + 1); pz.turns = 4; pz.mult = 0.12 * pz.stacks; } else addEffect(t, { kind: 'dot', mult: 0.12, stacks: 1, turns: 4, src: h.id, name: 'Смертельный яд', icon: '☠️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
         if (!sk('backstab')) return;
         if (!use(st, h, 'backstab')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 1.5); return;
@@ -274,8 +274,8 @@
         const rakeOn = t.effects.some(function (f) { return f.bleed && f.name === 'Глубокая рана'; });
         if (h.cp >= 3 && (ripOn || h.cp >= 4 || pct(t) < 0.4) && energyBlocked(h, 'bite')) return;
         if (h.cp >= 3 && sk('bite') && (ripOn || h.cp >= 4 || pct(t) < 0.4)) { const n = h.cp; if (!use(st, h, 'bite')) return; h.cp = 0; damage(st, h, t, 0.8 + 0.7 * n); return; }
-        if (sk('rip') && h.cp >= 3 && !ripOn) { const n = h.cp; if (!use(st, h, 'rip')) return; h.cp = 0; addEffect(t, { kind: 'dot', bleed: true, mult: 0.10 * n, turns: 6, src: h.id, name: 'Разорвать', icon: '🦷' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('rake') && !rakeOn) { if (!use(st, h, 'rake')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 0.4); if (t.hp > 0) { addEffect(t, { kind: 'dot', bleed: true, mult: 0.35, turns: 4, src: h.id, name: 'Глубокая рана', icon: '🥀' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
+        if (sk('rip') && h.cp >= 3 && !ripOn && !bleedImmune(t)) { const n = h.cp; if (!use(st, h, 'rip')) return; h.cp = 0; addEffect(t, { kind: 'dot', bleed: true, mult: 0.10 * n, turns: 6, src: h.id, name: 'Разорвать', icon: '🦷' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('rake') && !rakeOn && !bleedImmune(t)) { if (!use(st, h, 'rake')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 0.4); if (t.hp > 0) { addEffect(t, { kind: 'dot', bleed: true, mult: 0.35, turns: 4, src: h.id, name: 'Глубокая рана', icon: '🥀' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
         if (sk('shred')) { if (!use(st, h, 'shred')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 1.5); return; }
         return;
       }

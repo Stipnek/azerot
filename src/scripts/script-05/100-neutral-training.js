@@ -59,7 +59,7 @@
     switch(h.cls){
       case 'warrior':
         if(foes.length>=2&&cast('thunder',()=>{aoe(st,h,0.55,{threatBonus:1.5});alive(st.enemies).forEach(e=>effect(e,'thunder','slow',{amt:0.10,turns:3}));}))return;
-        if(!hasDot('Кровопускание')&&cast('rend',()=>effect(t,'rend','dot',{bleed:true,mult:0.12,turns:6})))return;
+        if(!hasDot('Кровопускание')&&!bleedImmune(t)&&cast('rend',()=>effect(t,'rend','dot',{bleed:true,mult:0.12,turns:6})))return;
         cast('heroicstrike',()=>damage(st,h,t,PROT_CFG.heroicMultiplier,{threatBonus:1.5}));return;
       case 'paladin':
         if(control&&cast('hoj',()=>effect(control,'hoj','stun',{turns:2})))return;

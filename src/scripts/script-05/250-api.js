@@ -6,6 +6,8 @@
   api.levelCap = ownLevelCap;
   api.specTalents = Object.freeze({ CONFIG: TALENT_CFG, RULES: SPEC_TALENTS, points: talentPoints, tierLevel: talentTierLevel, rules: function (cls, spec) { return SPEC_TALENTS[cls + ':' + spec] || null; } });
   api.SHIELD_BLOCK = SHIELD_BLOCK;
+  /* Типы существ и школы магии (205-creature-schools.js). */
+  api.creatureSchools = Object.freeze({ TYPES: CREATURE_TYPES, SCHOOLS: MAGIC_SCHOOLS, SKILL_SCHOOL: SKILL_SCHOOL, BLEED_IMMUNE: BLEED_IMMUNE_TYPES, schoolOf: schoolOf, bleedImmune: bleedImmune, damage: damage, RACE_RESIST: RACE_RESIST, RESIST_SCHOOLS: RESIST_SCHOOLS, resistAvg: resistAvg, heroResist: heroResist });
   /* Шаг 4: тренер жреца, расовые заклинания и бафф на весь бой — для интерфейса и тестов. */
   api.PRIEST_TRAINER = PRIEST_TRAINER;
   api.priestClassic = Object.freeze({ TRAINER: PRIEST_TRAINER, CONFIG: PRIEST_CLASSIC, PERMANENT: PRIEST_PERMANENT, racials: function (race, level) { return Object.keys(PRIEST_CLASSIC.racial).filter(function (id) { const r = PRIEST_CLASSIC.racial[id]; return r.races.indexOf(race) !== -1 && level >= r.level; }); } });

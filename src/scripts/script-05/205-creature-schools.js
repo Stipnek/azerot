@@ -1,0 +1,79 @@
+  /* Владелец 2026-12-05 («как в Classic, последний патч до TBC»): типы существ и школы магии с сопротивлениями.
+     Типы — как в WoW 1.12 (warcraft.wiki.gg «Creature type»): гуманоид, животное, нежить, демон, элементаль, великан, дракон, механизм;
+     «не указано» — у тренировочных манекенов (в Classic так у мелких зверьков). Правило Classic: на механизмы и элементалей
+     не действуют кровотечения (Кровопускание, Разрыв, Глубокая рана, Разорвать, Глубокие раны).
+     Школы — физический урон отдельно (type 'phys'), магический делится на Свет, огонь, лёд, природу, Тьму и тайную магию.
+     Сопротивление школе — число, как в Classic (`resist[школа]`): средняя доля отражённого урона = 0,75 × сопротивление / (5 × уровень атакующего),
+     не больше 75%; каждый удар отражается ступенью 0/25/50/75% (владелец 2026-12-05: «как в классике»). Невосприимчивость — отдельный флаг
+     `immune[школа]` (Рагнарос к огню, элементаль к своей стихии), не сопротивление. Общее магическое `res` пока остаётся (уберём вместе с паладином). */
+  const CREATURE_TYPES = Object.freeze({ humanoid: 'Гуманоид', beast: 'Животное', undead: 'Нежить', demon: 'Демон', elemental: 'Элементаль',
+    giant: 'Великан', dragonkin: 'Дракон', mechanical: 'Механизм', none: 'Не указано' });
+  const BLEED_IMMUNE_TYPES = Object.freeze({ mechanical: true, elemental: true });
+  const MAGIC_SCHOOLS = Object.freeze({ holy: 'Свет', fire: 'Огонь', frost: 'Лёд', nature: 'Природа', shadow: 'Тьма', arcane: 'Тайная магия' });
+  /* Типы по Classic: Братство, кобольды, гноллы, мурлоки, орки, огры, воргены Ночной Погибели — гуманоиды; Дозорный полей, Жнец-4000 и
+     Крошилка — механизмы; скелеты, вурдалаки, тени и Сшиватель — нежить; Чёрный дракончик — дракон. Слуга Ильгалара — нежить (по виду, уточнить). */
+  const ENEMY_CREATURE = {
+    dummy_dps: 'none', dummy_tank: 'none', dummy_src: 'none', v56_dummy: 'none',
+    watchman: 'humanoid', rhahkzor: 'humanoid', shredder: 'mechanical', sneed: 'humanoid', gilnid: 'humanoid', smite: 'humanoid', greenskin: 'humanoid', cookie: 'humanoid',
+    boar: 'beast', kobold: 'humanoid', gnollBrute: 'humanoid', gnollMystic: 'humanoid', wolf: 'beast', thief: 'humanoid', murloc: 'humanoid', gnollRunt: 'humanoid',
+    garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', goretusk: 'beast', vulture: 'beast',
+    harvester: 'mechanical', looter: 'humanoid', pillager: 'humanoid', trapper: 'humanoid', gnollMiner: 'humanoid', murlocWarrior: 'humanoid', murlocNetter: 'humanoid',
+    murlocShaman: 'humanoid', tarantula: 'beast', whelp: 'dragonkin', orcGrunt: 'humanoid', shadowServant: 'undead', courier: 'humanoid', reaper: 'mechanical',
+    brack: 'humanoid', moonChief: 'humanoid', fangore: 'humanoid', tharilzun: 'humanoid', morganth: 'humanoid', defiasCaptain: 'humanoid',
+    dw_wolf: 'beast', dw_spider: 'beast', dw_skeleton: 'undead', dw_ghoul: 'undead', dw_shade: 'undead', dw_worgen: 'humanoid', dw_ogre: 'humanoid',
+    dw_morladim: 'undead', dw_lupos: 'beast', dw_worgenlord: 'humanoid', dw_stitches: 'undead',
+    v56_skw: 'undead', v56_skm: 'undead', v56_fiend: 'undead', v56_horror: 'undead', v56_plague: 'undead', v56_raider: 'undead', v56_healer: 'undead', v56_warder: 'undead',
+    v56_weaver: 'humanoid', v56_runner: 'humanoid', v56_fang: 'humanoid', v56_tainted: 'humanoid', v56_rabid: 'beast', v56_eliza: 'undead', v56_stalvan: 'undead',
+    v56_morbent: 'undead', v56_zzarc: 'humanoid', v56_insane: 'undead', v56_bluegill: 'humanoid', v56_bear: 'beast', v56_howler: 'beast', v56_gath: 'humanoid' };
+  /* Школа заклинаний врага (у кого есть магический урон): гнолл-мистик и мурлок-шаман — Молния (природа), Гилнид — расплавленный металл (огонь),
+     Кук — варево (огонь), Моргант, тени и Морбент — Тьма, скелет-маг и Элиза — лёд (Ледяная стрела), скелет-лекарь и Нечистый — Тьма. */
+  const ENEMY_SCHOOL = { gnollMystic: 'nature', murlocShaman: 'nature', gilnid: 'fire', cookie: 'fire', morganth: 'shadow', dw_shade: 'shadow', v56_skm: 'frost',
+    v56_healer: 'shadow', v56_tainted: 'shadow', v56_eliza: 'frost', v56_morbent: 'shadow' };
+  Object.keys(ENEMIES).forEach(function (k) {
+    const c = ENEMY_CREATURE[k];
+    if (!c || !CREATURE_TYPES[c]) throw new Error('Enemy without a Classic creature type: ' + k);
+    ENEMIES[k].creature = c;
+    if (ENEMY_SCHOOL[k]) ENEMIES[k].school = ENEMY_SCHOOL[k];
+  });
+  /* Школы умений героев и питомцев (Classic 1.12): Лунный огонь, Звёздный огонь и Звёздные осколки — тайная магия; Священный огонь — Свет; яды — природа. */
+  const SKILL_SCHOOL = {};
+  [['holy', 'flash hshock holylight consecrate layhands righteous pconsecrate holyshield seal holyfire crusader judgement hammer pjudgement smiteh holynova lightwell desperate lesserheal renew prayer pheal flashheal'],
+   ['fire', 'fireball scorch fireblast combustion immotrap searing immolate conflag rainfire pfireball pfireshield'],
+   ['frost', 'frostbolt icebarrier cone blizzard frostnova'],
+   ['arcane', 'arcexplosion missiles arcpower arcshot moonfire starfire starshards counterspell'],
+   ['nature', 'wrath entangle hurricane serpent scorpid deadlypoison tranq'],
+   ['shadow', 'mindflay swp mindblast vampembrace shadowbolt agony deathcoil corruption shadowburn drainlife ptorment pconsume plash fear']
+  ].forEach(function (r) { r[1].split(' ').forEach(function (id) { if (!SKILLS[id]) throw new Error('School for unknown skill: ' + id); SKILL_SCHOOL[id] = r[0]; }); });
+  const SCHOOL_BY_NAME = {}; Object.keys(SKILL_SCHOOL).forEach(function (id) { SCHOOL_BY_NAME[SKILLS[id].name] = SKILL_SCHOOL[id]; });
+  SCHOOL_BY_NAME['Проклятие тени'] = 'shadow'; SCHOOL_BY_NAME['Горение'] = 'fire';
+  /* Магия без названного умения (автоатака жезлом/посохом, общие удары заклинателя) — школа класса и спека. */
+  const CLASS_SCHOOL = { priest: 'holy', paladin: 'holy', druid: 'nature', mage: 'arcane', warlock: 'shadow', hunter: 'arcane', rogue: 'nature', warrior: 'holy' };
+  const SPEC_SCHOOL = { 'priest:shadow': 'shadow', 'mage:fire': 'fire', 'mage:frost': 'frost', 'warlock:destro': 'fire', 'druid:balance': 'arcane' };
+  function schoolOf(src, opt) {
+    if (opt.school) return opt.school;
+    if (opt.skill && SKILL_SCHOOL[opt.skill]) return SKILL_SCHOOL[opt.skill];
+    if (opt.fx && SCHOOL_BY_NAME[opt.fx]) return SCHOOL_BY_NAME[opt.fx];
+    if (!opt.dot && !opt.auto && src.curSkill && SKILL_SCHOOL[src.curSkill]) return SKILL_SCHOOL[src.curSkill];
+    if (src.side === 'enemy') return (src.key && ENEMIES[src.key] && ENEMIES[src.key].school) || 'shadow';
+    return SPEC_SCHOOL[src.cls + ':' + src.spec] || CLASS_SCHOOL[src.cls] || 'arcane';
+  }
+  /* Расовые сопротивления Classic 1.12: дворф — лёд +10, ночной эльф — природа +10, гном — тайная магия +10 (у человека нет). */
+  const RACE_RESIST = { dwarf: { frost: 10 }, nelf: { nature: 10 }, gnome: { arcane: 10 } };
+  const RESIST_SCHOOLS = ['arcane', 'fire', 'nature', 'frost', 'shadow']; /* порядок окна персонажа 1.12; сопротивления Свету в окне нет */
+  function resistOf(u, school) { return (u.resist && u.resist[school]) || 0; }
+  function immuneTo(u, school) { return !!(u.immune && u.immune[school]); }
+  function resistAvg(rating, level) { return rating > 0 ? Math.min(0.75, 0.75 * rating / (5 * Math.max(1, level || 1))) : 0; }
+  /* Ступень отражения 0/25/50/75% со средним resistAvg (без броска при нулевом сопротивлении — ход случайных чисел не меняется). */
+  function resistRoll(st, rating, level) {
+    const avg = resistAvg(rating, level); if (!avg) return 0;
+    const x = avg / 0.25, lo = Math.floor(x);
+    return Math.min(3, lo + (st.rnd() < x - lo ? 1 : 0)) * 0.25;
+  }
+  /* Сопротивления героя вне боя (окно героя): по школам — значение и источники. */
+  function heroResist(race) {
+    const out = {}; RESIST_SCHOOLS.forEach(function (s) { out[s] = { value: 0, sources: [] }; });
+    const r = RACE_RESIST[race]; if (r) Object.keys(r).forEach(function (s) { out[s].value += r[s]; out[s].sources.push({ name: RACES[race].name, value: r[s] }); });
+    return out;
+  }
+  function creatureOf(u) { return u && u.side === 'enemy' && u.key && ENEMIES[u.key] ? ENEMIES[u.key].creature : null; }
+  function bleedImmune(u) { return !!BLEED_IMMUNE_TYPES[creatureOf(u)]; }

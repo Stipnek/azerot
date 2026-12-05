@@ -145,7 +145,7 @@
     if (notWeak.length >= 2 && (attackers.length || tank || foes.some(function (e) { const a = on(e); return a && !isTank(a); })) && spare('demoshout', tank ? 0 : 15)) { use(st, h, 'demoshout'); notWeak.forEach(demo); return; }
     if (multi && spare('cleave', 10)) { use(st, h, 'cleave'); w('cleave', t, 0.8, { threatBonus: tank ? 1.5 : 1 }); const o = alive(st.enemies).find(function (e) { return e !== t; }); if (o) w('cleave', o, 0.8, { threatBonus: tank ? 1.5 : 1 }); return; }
     const rendOn = t.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание'; });
-    if (!rendOn && pct(t) > 0.5 && spare('rend', tank ? 10 : 0)) { use(st, h, 'rend'); const ir = protoRank(h, 'imprend'); addEffect(t, { kind: 'dot', bleed: true, mult: 0.12 * (1 + (ir ? ARMS_PROTO.impRend[ir - 1] : 0)), turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+    if (!rendOn && !bleedImmune(t) && pct(t) > 0.5 && spare('rend', tank ? 10 : 0)) { use(st, h, 'rend'); const ir = protoRank(h, 'imprend'); addEffect(t, { kind: 'dot', bleed: true, mult: 0.12 * (1 + (ir ? ARMS_PROTO.impRend[ir - 1] : 0)), turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
     const sT = tank ? tankTarget(st, h) : t;
     if (sunderStacks(sT) < (tank ? 5 : 3) && (tank || pct(sT) > 0.6) && spare('sunder', tank ? 0 : 25)) {
       use(st, h, 'sunder'); const f = sT.effects.find(function (x) { return x.kind === 'sunder'; });
@@ -167,7 +167,7 @@
     if (sk('cleave') && multi && h.rage >= protoRageNeed(h, 'cleave') + 10) { if (!use(st, h, 'cleave')) return; damage(st, h, t, 0.8, { weapon: true, skill: 'cleave' }); const o = alive(st.enemies).find(function (e) { return e !== t; }); if (o) damage(st, h, o, 0.8, { weapon: true, skill: 'cleave' }); return; }
     if (sk('thunder') && multi) { if (!use(st, h, 'thunder')) return; aoe(st, h, 0.55, { skill: 'thunder' }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.10, turns: 3, src: h.id, name: 'Удар грома', icon: '⚡' }); }); return; }
     const rendOn = t.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание'; });
-    if (sk('rend') && !rendOn && pct(t) > 0.3) { if (!use(st, h, 'rend')) return; const ir = protoRank(h, 'imprend'); addEffect(t, { kind: 'dot', bleed: true, mult: 0.12 * (1 + (ir ? ARMS_PROTO.impRend[ir - 1] : 0)), turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+    if (sk('rend') && !rendOn && !bleedImmune(t) && pct(t) > 0.3) { if (!use(st, h, 'rend')) return; const ir = protoRank(h, 'imprend'); addEffect(t, { kind: 'dot', bleed: true, mult: 0.12 * (1 + (ir ? ARMS_PROTO.impRend[ir - 1] : 0)), turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
     if (sk('slam') && h.rage >= protoRageNeed(h, 'slam') + 30) { if (!use(st, h, 'slam')) return; damage(st, h, t, 1.0, { weapon: true, skill: 'slam' }); return; }
     if (sk('heroicstrike') && h.rage >= protoRageNeed(h, 'heroicstrike') + 15) { if (!use(st, h, 'heroicstrike')) return; damage(st, h, t, PROT_CFG.heroicMultiplier, { weapon: true, skill: 'heroicstrike' }); return; }
   }

@@ -258,6 +258,7 @@
         row('Крит', pct(u.crit), pct(bs.crit), '%'), row('Скорость', Math.round(u.spd), Math.round(bs.spd))]) +
       sect('Защита', [row('Здоровье', u.maxHp, bs.maxHp), row('Броня', pct(u.armor), pct(bs.armor), '%'), u.parryBase ? row('Парирование', pct(u.parryBase), pct(bs.parryBase), '%') : '',
         row('Сопр. магии', pct(u.res), pct(bs.res), '%')]) +
+      (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '<div class="az-res-tip" hidden></div></section>' : '') +
       sect('Ресурс', [u.maxMana ? row('Мана', u.maxMana, bs.maxMana || 0) : '', u.maxRage ? row('Ярость', u.maxRage, bs.maxRage || 0) : '', u.maxEnergy ? row('Энергия', u.maxEnergy, bs.maxEnergy || 0) : '']);
   }
   function renderHero() {
@@ -280,3 +281,18 @@
       '<div class="box"><p class="sect">Экипировка</p><p class="hint">Пока пусто: появится вместе со шмотом.</p></div>' +
       '';
   }
+  /* Подсказка сопротивления в «Характеристиках» (владелец 2026-12-05, как подсказка WoW): значение, что делает, средний процент против врага своего уровня, источники. */
+  const RES_DAT = { fire: 'огню', frost: 'льду', nature: 'природе', shadow: 'Тьме', arcane: 'тайной магии' }, RES_GEN = { fire: 'огня', frost: 'льда', nature: 'природы', shadow: 'Тьмы', arcane: 'тайной магии' },
+    RES_INS = { fire: 'огнём', frost: 'льдом', nature: 'природой', shadow: 'Тьмой', arcane: 'тайной магией' };
+  document.addEventListener('click', function (ev) {
+    const b = ev.target.closest('[data-res-sheet] [data-res]'); if (!b || !B.creatureSchools) return;
+    const sec = b.closest('[data-res-sheet]'), tip = sec.querySelector('.az-res-tip'), s = b.dataset.res, C = B.creatureSchools, was = b.classList.contains('on');
+    sec.querySelectorAll('.az-res.on').forEach(function (x) { x.classList.remove('on'); });
+    if (was) { tip.hidden = true; return; }
+    b.classList.add('on');
+    const lvl = Number(sec.dataset.resLevel) || 1, v = Number(b.querySelector('b').textContent) || 0, src = C.heroResist(sec.dataset.resRace)[s].sources;
+    tip.innerHTML = '<b>Сопротивление ' + RES_DAT[s] + ' ' + v + '</b><span class="g">Уменьшает урон от атак, заклинаний и способностей ' + RES_GEN[s] + '.</span>' +
+      '<span>Против врага ' + lvl + ' ур.: в среднем −' + Math.round(C.resistAvg(v, lvl) * 100) + '% урона ' + RES_INS[s] + '</span>' +
+      src.map(function (x) { return '<span class="s">' + esc(x.name) + ': +' + x.value + '</span>'; }).join('');
+    tip.hidden = false;
+  });

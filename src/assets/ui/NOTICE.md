@@ -13,5 +13,7 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
 - `name-background.png` — `TargetingFrame/UI-TargetingFrame-LevelBackground.PNG`, 64×64, the name background (red).
 - `skull.png` — `TargetingFrame/UI-TargetingFrame-Skull.PNG`, 32×32, shown instead of the level when the boss is
   10 or more levels above the hero.
+- `resistance-icons.png` — `PaperDollInfoFrame/UI-Character-ResistanceIcons.PNG`, 32×256, five resistance icons of the 1.12
+  character window (fire, nature, arcane, frost, shadow, top to bottom), added 2026-12-05.
 
 Inlined into the game by `scripts/build_elite_frame.py` → `src/generated/elite-frame.json`.

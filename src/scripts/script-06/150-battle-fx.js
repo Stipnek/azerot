@@ -51,7 +51,7 @@
     if (!st) return;
     const tgt = B.byId(st, e.tgt); if (!tgt || !toks[e.tgt]) return;
     if (e.t === 'dmg') {
-      const shown = e.miss ? 'Промах' : e.dodge ? 'Уклонение' : e.parry ? 'Парирование' : (e.amt ? ((tgt.side === 'hero' ? '−' : '') + Math.round(e.amt) + (e.absorbed ? ' (щит ' + Math.round(e.absorbed) + ')' : '')) : ('щит ' + Math.round(e.absorbed)));
+      const shown = e.immune ? 'Иммунитет' : e.miss ? 'Промах' : e.dodge ? 'Уклонение' : e.parry ? 'Парирование' : (e.amt ? ((tgt.side === 'hero' ? '−' : '') + Math.round(e.amt) + (e.absorbed ? ' (щит ' + Math.round(e.absorbed) + ')' : '')) : ('щит ' + Math.round(e.absorbed)));
       float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : ''));
       if (!e.dot && e.amt) setPose(e.tgt, 'hit', 340);
       if (!e.dot && !e.miss && !e.dodge && !e.parry && (e.amt || e.absorbed)) schoolFx(e);

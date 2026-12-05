@@ -22,7 +22,7 @@
   /* ===== Расовые способности: у мейна, одна пассивка и (у трёх рас) одна активная с перезарядкой ===== */
   const RACES = {
     human: { name: 'Человек', passive: { name: 'Человеческий дух', icon: '🙏', text: '+3% к наносимому урону и лечению' }, active: 'r_emfh' },
-    dwarf: { name: 'Дварф', passive: { name: 'Сопротивление магии', icon: '⛰️', text: '+2% сопротивления магии' }, active: 'r_stoneform' },
+    dwarf: { name: 'Дварф', passive: { name: 'Сопротивление льду', icon: '❄️', text: '+10 к сопротивлению льду' }, active: 'r_stoneform' },
     gnome: { name: 'Гном', passive: { name: 'Пытливый ум', icon: '🧠', text: '+2% к главной характеристике класса' }, active: 'r_escape' },
     nelf: { name: 'Ночной эльф', passive: { name: 'Проворство', icon: '🍃', text: '+2% к скорости' }, active: 'r_meld' },
   };
