@@ -125,4 +125,19 @@ ok('hunter: Wing Clip slows an enemy in melee, then the hunter steps back', () =
   assert.ok(e.effects.some(f => f.kind === 'slow' && f.name === 'Подрезать крылья'));
   const ev = heroTurn(st, h); assert.ok(ev.some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'));
 });
+ok('owner 2026-12-05 (Goldtooth): no retreat from a slowed enemy that is still approaching; it arrives and is left only then', () => {
+  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'brute');
+  e.near = h.id; e.approach = 1; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [{ kind: 'slow', amt: 0.2, turns: 9, src: h.id, name: 'Оглушающий выстрел' }];
+  const ev = heroTurn(st, h);
+  assert.ok(!ev.some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'no retreat while it approaches');
+  assert.equal(e.near, h.id);
+  e.approach = 0;
+  assert.ok(heroTurn(st, h).some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'retreat once it is in melee');
+});
+ok('owner 2026-12-05: Оглушающий выстрел has a 3-turn cooldown (Concussive Shot in Classic: 12 s)', () => {
+  assert.equal(B.SKILLS.steady.cd, 3);
+  const { st, h } = solo('hunter', 'bm', 1); let casts = 0, last = -9, g = 0;
+  while (!st.over && g++ < 200) { const before = h.cd.steady || 0; B.step(st); if ((h.cd.steady || 0) > before) { assert.ok(st.actions - last > 1, 'not on consecutive turns'); last = st.actions; casts++; } }
+  assert.ok(casts >= 1, 'used');
+});
 console.log(n, 'distance/Charge/kite checks passed');

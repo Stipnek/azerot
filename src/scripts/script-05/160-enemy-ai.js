@@ -40,7 +40,7 @@
   function distanceTurn(st, u) {
     u.pushNow = !!u.pushback; u.pushback = false;
     if (!u.pet && rangedHero(u)) {
-      const held = alive(st.enemies).filter(function (e) { return e.near === u.id && heldByHeroes(e); });
+      const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего */
       if (held.length) {
         held.forEach(function (e) { e.near = null; });
         const pet = st.petTargets && u.cls === 'hunter' ? (st.pets || []).find(function (p) { return p.owner === u.id && p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }) : null;
