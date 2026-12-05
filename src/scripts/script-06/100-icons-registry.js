@@ -10,17 +10,42 @@
     const img = function(name,alt) { return '<img class="az-icon-img" src="' + AZ_ICON_ROOT + name + '.jpg" width="56" height="56" alt="' + esc(alt) + '" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;az-icon-failed&quot;)">'; };
     return '<span class="az-badge" data-class="'+cls+'" data-spec="'+(sp?spec:'')+'" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--az-class-color:var(--c-'+cls+',#b89a5a)"><span class="az-class-face"><span class="az-icon-fallback" aria-hidden="true">'+esc(c.name.slice(0,2))+'</span>'+img('classicon_'+cls,c.name)+'</span>'+(icon?'<span class="az-spec-face"><span class="az-icon-fallback" aria-hidden="true">'+esc(sp.name.slice(0,1))+'</span>'+img(icon,sp.name)+'</span>':'')+'</span>';
   }
-  /* Иконки врагов WoW вместо эмодзи (владелец 2026-12-05, прототип одобрен: «так в целом мне нравится»). Ключ — тип врага
-     (ENEMIES), значение — иконка WoW (src/assets/icons, icon_assets.py). Сначала Classic; если там нет — WoW-иконка, которую
-     владелец выбрал: Ван Клиф в красной маске — иконка достижения (3.0), рядовые Братства — красная маска Братства, вожаки —
-     лица людей. Остальные враги — таблицей шага 5. Без иконки — прежний эмодзи. Только показ, бой не меняется. */
+  /* Иконки врагов WoW вместо эмодзи (владелец 2026-12-05, прототип одобрен: «так в целом мне нравится»). Ключ — тип врага (ENEMIES),
+     значение — иконка WoW (src/assets/icons, icon_assets.py). Только показ, бой не меняется. Без иконки — прежний эмодзи. */
+  /* Владелец 2026-12-05: иконки врагов — любые WoW до Cataclysm (портреты рас и боссов из достижений WotLK, питомцы охотника, заклинания),
+     но не отрубленные головы (inv_misc_head_* — для квестовых предметов «принеси голову»): кобольды — свеча, мурлоки — Оракулы мурлоков,
+     огры — Огры (репутация), гноллы — гиена, воргены — чёрный лютоволк, нежить — «Воскрешение мёртвых»/портреты нежити. Манекены — эмодзи. */
   const ENEMY_WOW_ICON = {
-    kobold: 'inv_misc_head_kobold_01', goldtooth: 'inv_misc_head_kobold_01',
-    murloc: 'inv_misc_head_murloc_01', brack: 'inv_misc_head_murloc_01', /* владелец 2026-12-05 (скриншот, лягушка-эмодзи): мурлоки Элвинна и Брак — как остальные мурлоки */
-    murlocWarrior: 'inv_misc_head_murloc_01', murlocNetter: 'inv_misc_head_murloc_01', murlocShaman: 'inv_misc_head_murloc_01',
-    vancleef: 'achievement_boss_edwinvancleef', pirate: 'inv_misc_bandana_03',
+    vancleef: 'achievement_boss_edwinvancleef',
+    pirate: 'inv_misc_bandana_03',
     thief: 'inv_leather_a_03defias', looter: 'inv_leather_a_03defias', pillager: 'inv_leather_a_03defias', trapper: 'inv_leather_a_03defias', courier: 'inv_leather_a_03defias',
-    garrick: 'achievement_character_human_male', defiasCaptain: 'achievement_character_human_male', moonChief: 'achievement_character_human_female'
+    garrick: 'achievement_character_human_male', defiasCaptain: 'achievement_character_human_male',
+    moonChief: 'achievement_character_human_female',
+    kobold: 'inv_misc_candle_01', goldtooth: 'inv_misc_candle_01',
+    murloc: 'achievement_reputation_murlocoracle', murlocWarrior: 'achievement_reputation_murlocoracle', murlocNetter: 'achievement_reputation_murlocoracle', murlocShaman: 'achievement_reputation_murlocoracle', brack: 'achievement_reputation_murlocoracle', cookie: 'achievement_reputation_murlocoracle', v56_bluegill: 'achievement_reputation_murlocoracle',
+    watchman: 'achievement_boss_bazil_thredd',
+    rhahkzor: 'achievement_reputation_ogre', dw_ogre: 'achievement_reputation_ogre', v56_zzarc: 'achievement_reputation_ogre', v56_gath: 'achievement_reputation_ogre',
+    shredder: 'inv_gizmo_02', harvester: 'inv_gizmo_02', reaper: 'inv_gizmo_02',
+    sneed: 'inv_misc_gear_01',
+    gilnid: 'inv_gizmo_01',
+    smite: 'achievement_character_tauren_male',
+    greenskin: 'inv_misc_bandana_01',
+    boar: 'ability_hunter_pet_boar', princess: 'ability_hunter_pet_boar', goretusk: 'ability_hunter_pet_boar',
+    gnollBrute: 'ability_hunter_pet_hyena', gnollMystic: 'ability_hunter_pet_hyena', gnollRunt: 'ability_hunter_pet_hyena', gnollMiner: 'ability_hunter_pet_hyena', hogger: 'ability_hunter_pet_hyena', fangore: 'ability_hunter_pet_hyena',
+    wolf: 'ability_hunter_pet_wolf', dw_wolf: 'ability_hunter_pet_wolf', dw_lupos: 'ability_hunter_pet_wolf', v56_rabid: 'ability_hunter_pet_wolf', v56_howler: 'ability_hunter_pet_wolf',
+    vulture: 'ability_hunter_pet_vulture',
+    tarantula: 'ability_hunter_pet_spider', dw_spider: 'ability_hunter_pet_spider',
+    v56_bear: 'ability_hunter_pet_bear',
+    whelp: 'achievement_boss_onyxia',
+    orcGrunt: 'achievement_character_orc_male', tharilzun: 'achievement_character_orc_male',
+    shadowServant: 'spell_shadow_summonvoidwalker',
+    morganth: 'spell_shadow_animatedead', v56_morbent: 'spell_shadow_animatedead',
+    dw_skeleton: 'spell_shadow_raisedead', dw_morladim: 'spell_shadow_raisedead', v56_skw: 'spell_shadow_raisedead', v56_skm: 'spell_shadow_raisedead', v56_fiend: 'spell_shadow_raisedead', v56_horror: 'spell_shadow_raisedead', v56_raider: 'spell_shadow_raisedead', v56_healer: 'spell_shadow_raisedead', v56_warder: 'spell_shadow_raisedead',
+    dw_ghoul: 'achievement_character_undead_male', v56_plague: 'achievement_character_undead_male', v56_insane: 'achievement_character_undead_male',
+    v56_eliza: 'achievement_character_undead_female',
+    dw_shade: 'spell_holy_senseundead', v56_stalvan: 'spell_holy_senseundead',
+    dw_worgen: 'ability_mount_blackdirewolf', dw_worgenlord: 'ability_mount_blackdirewolf', v56_weaver: 'ability_mount_blackdirewolf', v56_runner: 'ability_mount_blackdirewolf', v56_fang: 'ability_mount_blackdirewolf', v56_tainted: 'ability_mount_blackdirewolf',
+    dw_stitches: 'achievement_boss_patchwerk'
   };
   function enemyWowIcon(u) { const n = u && u.side === 'enemy' && ENEMY_WOW_ICON[u.key]; return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
   function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec) : (enemyWowIcon(u) || (u ? u.icon : '')); }

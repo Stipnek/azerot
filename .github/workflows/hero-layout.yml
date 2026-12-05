@@ -21,7 +21,7 @@ jobs:
           - part: card-summary-spec
             tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_test_heroes_browser test_book_scroll_browser
           - part: stats-notify-starter
-            tests: test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser
+            tests: test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser test_enemy_icons_browser
     name: test (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4

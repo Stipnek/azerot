@@ -70,6 +70,26 @@
    "bytes": 1964,
    "sha256": "c6005272bcad68f332b09d41b8a3c064f4d6f493466cdfbc08c99b4bd72edda5"
   },
+  "ability_hunter_pet_bear": {
+   "bytes": 1900,
+   "sha256": "6ebc67b2b5616f4e13fb01c2b9bdc505c9b7b45c5e54b834424362110be1a814"
+  },
+  "ability_hunter_pet_boar": {
+   "bytes": 1781,
+   "sha256": "c6cf53bc41bcf78ca73b51edf06423f5d41ebd99b56325fc92d1b3d23d9d0c70"
+  },
+  "ability_hunter_pet_hyena": {
+   "bytes": 1849,
+   "sha256": "4993239090a21a79c82b4c7d0749cc250add220c543ef372045a520b48285e8d"
+  },
+  "ability_hunter_pet_spider": {
+   "bytes": 1828,
+   "sha256": "297a49555132a5e621b5ed6de3884243f80798b6c60fbffeab14c171f0038632"
+  },
+  "ability_hunter_pet_vulture": {
+   "bytes": 1746,
+   "sha256": "fec4f153006fde63bd6a190bb1f6bb57a2ca253ec12e4cf97e9b305ddd1276b4"
+  },
   "ability_hunter_pet_wolf": {
    "bytes": 1688,
    "sha256": "f7653738bed4c61c5c068190bbf08baba4fee1d61faa92de82ce03eb5e5da43a"
@@ -101,6 +121,10 @@
   "ability_meleedamage": {
    "bytes": 1706,
    "sha256": "d77cd7949c863181d79bdead9b1d83299fb4682ca4e61a13fbe78fd1dcc5cb51"
+  },
+  "ability_mount_blackdirewolf": {
+   "bytes": 1745,
+   "sha256": "ce98c2719da28094e27e7a82f126bd062f94794eac4367b49da509bbf262b172"
   },
   "ability_parry": {
    "bytes": 1886,
@@ -274,9 +298,21 @@
    "bytes": 2177,
    "sha256": "b818645d62c44c3c00be87ef87f7377dd5b29a85a8edf3a6d3bf720a016b634a"
   },
+  "achievement_boss_bazil_thredd": {
+   "bytes": 1659,
+   "sha256": "6427f1606ea47128bd0e73f981ba4ea676d55e8f2eb3738b600db17017a18117"
+  },
   "achievement_boss_edwinvancleef": {
    "bytes": 2039,
    "sha256": "40166663f604375caf0edbccbe2c84ee261928c25853b6c039b87319ebc2c6c9"
+  },
+  "achievement_boss_onyxia": {
+   "bytes": 1737,
+   "sha256": "f35369ba728a215758889fd9ccf8dee7a169245c389af0e5335eb0173e96c5b0"
+  },
+  "achievement_boss_patchwerk": {
+   "bytes": 1682,
+   "sha256": "7ba5fc26c67d2ea45614ef21928abdfc29d0c5cacad8a612eb8232e2c5d4c929"
   },
   "achievement_character_human_female": {
    "bytes": 1893,
@@ -285,6 +321,30 @@
   "achievement_character_human_male": {
    "bytes": 1835,
    "sha256": "e786f1ae1b4345e0f1e67505a257f4247a811e443935586619f32fa7f5ca098b"
+  },
+  "achievement_character_orc_male": {
+   "bytes": 2012,
+   "sha256": "44fae27e3d3079cb2aa5231f0ed69a4168baab3b9ace91546874a0cfe5519014"
+  },
+  "achievement_character_tauren_male": {
+   "bytes": 1915,
+   "sha256": "6318529ed80bf2c85382260ef83c74521133d9adda8edd46c0b0c8ea3da849b0"
+  },
+  "achievement_character_undead_female": {
+   "bytes": 1796,
+   "sha256": "a3d812d2970aadc0f3d362033ddda7a561e0f92cefbe2e9aa8b9e27b0fe48ca9"
+  },
+  "achievement_character_undead_male": {
+   "bytes": 1945,
+   "sha256": "9e3b55c70364a2d184172cee13ba64c14f3e6991f1384431939d8f4dae5aae5b"
+  },
+  "achievement_reputation_murlocoracle": {
+   "bytes": 1909,
+   "sha256": "47bdca8a96595c72dd4879c685186b041315f93fd41fd0ea022b0bfad685a134"
+  },
+  "achievement_reputation_ogre": {
+   "bytes": 1975,
+   "sha256": "54122dca8ce1220e38c502536f6db562276192d5bf905a24cffc117b687af600"
   },
   "classicon_druid": {
    "bytes": 1819,
@@ -338,6 +398,14 @@
    "bytes": 1140,
    "sha256": "462acd1a6973d743e920ce93354e3d5e6e10a254406fc065f287dd27312a222c"
   },
+  "inv_gizmo_01": {
+   "bytes": 1857,
+   "sha256": "d832d96465e84765f926641e82769813b1eac3a37ab1784175553f1d20b91738"
+  },
+  "inv_gizmo_02": {
+   "bytes": 1718,
+   "sha256": "5fe2fd66f9cc4b0cbb86ba58ce749ae5f176e721e67fe3375f9b4dd7536d9930"
+  },
   "inv_hammer_01": {
    "bytes": 1745,
    "sha256": "1b98b7b6467c5108aec5ef66efd18996d64487086a628767f01610d3fb024cd6"
@@ -354,6 +422,10 @@
    "bytes": 1654,
    "sha256": "913b85406ffd514016112275e38475ea90e0ebc03546ba59324b1994d0b9ad60"
   },
+  "inv_misc_bandana_01": {
+   "bytes": 1324,
+   "sha256": "59f4ef02c3994a20374c1e48c04ed77534f22ba127fbb5c5f12a2f477864bbbd"
+  },
   "inv_misc_bandana_03": {
    "bytes": 1446,
    "sha256": "6675c2791354c7137f7a315a6007661d6f0495d8c461f2f775135dc2d6fd0bc6"
@@ -361,6 +433,10 @@
   "inv_misc_book_09": {
    "bytes": 1807,
    "sha256": "96e78430bca4f44617baecbb548c3d99e2a1e84318e33850212a48e300c5b0ad"
+  },
+  "inv_misc_candle_01": {
+   "bytes": 1683,
+   "sha256": "126bec9437f278236117176997fe39e27b43ca7a27786cda22bd8222dfb954f3"
   },
   "inv_misc_gear_01": {
    "bytes": 1838,
@@ -682,6 +758,10 @@
    "bytes": 1672,
    "sha256": "f886d63d467a062ba7a6de7c3e1007b68cf5b89c00432e0b7462feaef45dee37"
   },
+  "spell_holy_senseundead": {
+   "bytes": 1901,
+   "sha256": "20aee5c1726e26890406dca855530443b3e04036e1e12677d43def9f46c8e754"
+  },
   "spell_holy_summonlightwell": {
    "bytes": 2041,
    "sha256": "61f47fddfad0758ae6cc8b73a67bb982179b3e4738bb7112a5daaf2e2af8bd03"
@@ -790,6 +870,10 @@
    "bytes": 1924,
    "sha256": "9b7a3e81cbcd194fd2bdf27877a95cafd8665aa22ef1f281050d5c6dad9ee5ec"
   },
+  "spell_shadow_animatedead": {
+   "bytes": 1625,
+   "sha256": "6be515f43d1f67733fc3c506ca65cf90c4aaa4581403ed3abf5714277d599479"
+  },
   "spell_shadow_antishadow": {
    "bytes": 2288,
    "sha256": "e2f416e4974d05af3d7f46f45bdba7ec3d6865271cce93612ca374735a2416df"
@@ -878,6 +962,10 @@
    "bytes": 1884,
    "sha256": "cd35d889374e96ebb7afd753d6bf2aeb383e24ed68f657ee9a8459fd7eeccb7d"
   },
+  "spell_shadow_raisedead": {
+   "bytes": 1789,
+   "sha256": "c009ad34cd82b80842491931f2a5f44ca65f78a14e83b7b959cedcce40b6ad84"
+  },
   "spell_shadow_requiem": {
    "bytes": 1918,
    "sha256": "0fbff9a002314ca7851afa39cfb9da075b8fa556af223bd5ed782b76ab3d6849"
@@ -921,6 +1009,10 @@
   "spell_shadow_summonimp": {
    "bytes": 2112,
    "sha256": "e8cb772e99298fff578988aaad81eaeb55178183ed3ea257a7fcf23b8a2f31ad"
+  },
+  "spell_shadow_summonvoidwalker": {
+   "bytes": 1589,
+   "sha256": "20faed5c2767f27b2dfb95c52b98129a6ecaa39c8f80034dcb3b511d7c2d569e"
   },
   "spell_shadow_teleport": {
    "bytes": 1307,
