@@ -127,8 +127,10 @@ const SPR = {};
       if (u.hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
       t.el.classList.toggle('act', st.current === u.id && !st.over && u.hp > 0);
       const efs = u.hp > 0 ? u.effects : [];
-      const shown = efs.slice(0, 3).map(function (f) { return '<span class="bf">' + (f.icon || EFF_ICON[f.kind] || '•') + (f.turns && f.kind !== 'enrage' && !f.permanent ? '<i>' + f.turns + '</i>' : '') + '</span>'; }).join('');
-      t.bf.innerHTML = shown + (efs.length > 3 ? '<span class="bf">+' + (efs.length - 3) + '</span>' : '');
+      /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
+      const shown = efs.slice(0, 3).map(function (f) { const wi = cardEffIcon(f); return '<span class="bf">' + (wi.indexOf('az-skill-icon') !== -1 ? wi : (f.icon || EFF_ICON[f.kind] || '•')) + (f.turns && f.kind !== 'enrage' && !f.permanent ? '<i>' + f.turns + '</i>' : '') + '</span>'; }).join('');
+      const bfHtml = shown + (efs.length > 3 ? '<span class="bf">+' + (efs.length - 3) + '</span>' : '');
+      if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; } /* не пересоздавать картинки иконок без изменений */
       if (u.side === 'enemy') t.el.classList.toggle('warn', u.hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
       if (u.side === 'hero' && !u.pet && !u.dummy && u.hp > 0 && u.hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
     });

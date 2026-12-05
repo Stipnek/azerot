@@ -137,6 +137,12 @@
     $('pause').textContent = paused ? 'Продолжить' : 'Пауза';
     if (!paused && st && !st.over) schedule(200);
   }
+  /* владелец 2026-12-05: карточку в бою закрывает тап вне окна (крестик остаётся); тап по фигурке или умению открывает другую карточку, книга умений (dialog) поверх карточки её не закрывает */
+  document.addEventListener('click', function (ev) {
+    const t = ev.target;
+    if ($('card').hidden || !(t instanceof Element) || !document.contains(t) || $('card').contains(t) || t.closest('dialog, .tok, #skillbar .ab[data-sk], #pause')) return;
+    closeCard();
+  });
   $('tokens').addEventListener('click', function (ev) {
     const t = ev.target.closest('.tok'); if (!t || !st) return;
     openCard(t.dataset.id);
