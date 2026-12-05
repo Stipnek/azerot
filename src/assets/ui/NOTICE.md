@@ -2,6 +2,16 @@
 
 World of Warcraft artwork, copyright Blizzard Entertainment, Inc. All rights reserved. No licence is granted.
 
-- `target-elite.png` — the Classic target frame of an elite enemy (gold dragon, `UI-TargetingFrame-Elite`), 256×128 PNG,
-  bytes as supplied by the owner on 2026-12-05 (from the `Gethe/wow-ui-textures` collection the owner found).
-  Inlined into the game by `scripts/build_elite_frame.py`; the boss bar in battle is drawn as this frame.
+Unchanged PNG copies from the `classic` branch (WoW Classic client 1.13.5, commit `312a6e6`) of the `Gethe/wow-ui-textures`
+collection the owner found; chosen by the owner on 2026-12-05. Each file is used by the original 1.12 interface
+(FrameXML, Interface 11200: TargetFrame.xml / TargetFrame.lua).
+
+- `target-elite.png` — `TargetingFrame/UI-TargetingFrame-Elite.PNG`, 256×128 (boss frame). Replaced on 2026-12-05 the
+  earlier owner-supplied copy of the same texture, whose bytes matched no branch of the collection.
+- `status-bar.png` — `TargetingFrame/UI-StatusBar.PNG`, 64×8, the texture of every health and resource bar, coloured
+  by the resource as in Classic.
+- `name-background.png` — `TargetingFrame/UI-TargetingFrame-LevelBackground.PNG`, 64×64, the name background (red).
+- `skull.png` — `TargetingFrame/UI-TargetingFrame-Skull.PNG`, 32×32, shown instead of the level when the boss is
+  10 or more levels above the hero.
+
+Inlined into the game by `scripts/build_elite_frame.py` → `src/generated/elite-frame.json`.

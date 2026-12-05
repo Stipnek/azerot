@@ -10,7 +10,19 @@
     const img = function(name,alt) { return '<img class="az-icon-img" src="' + AZ_ICON_ROOT + name + '.jpg" width="56" height="56" alt="' + esc(alt) + '" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;az-icon-failed&quot;)">'; };
     return '<span class="az-badge" data-class="'+cls+'" data-spec="'+(sp?spec:'')+'" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--az-class-color:var(--c-'+cls+',#b89a5a)"><span class="az-class-face"><span class="az-icon-fallback" aria-hidden="true">'+esc(c.name.slice(0,2))+'</span>'+img('classicon_'+cls,c.name)+'</span>'+(icon?'<span class="az-spec-face"><span class="az-icon-fallback" aria-hidden="true">'+esc(sp.name.slice(0,1))+'</span>'+img(icon,sp.name)+'</span>':'')+'</span>';
   }
-  function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec) : (u ? u.icon : ''); }
+  /* Иконки врагов WoW вместо эмодзи (владелец 2026-12-05, прототип одобрен: «так в целом мне нравится»). Ключ — тип врага
+     (ENEMIES), значение — иконка WoW (src/assets/icons, icon_assets.py). Сначала Classic; если там нет — WoW-иконка, которую
+     владелец выбрал: Ван Клиф в красной маске — иконка достижения (3.0), рядовые Братства — красная маска Братства, вожаки —
+     лица людей. Остальные враги — таблицей шага 5. Без иконки — прежний эмодзи. Только показ, бой не меняется. */
+  const ENEMY_WOW_ICON = {
+    kobold: 'inv_misc_head_kobold_01', goldtooth: 'inv_misc_head_kobold_01',
+    murlocWarrior: 'inv_misc_head_murloc_01', murlocNetter: 'inv_misc_head_murloc_01', murlocShaman: 'inv_misc_head_murloc_01',
+    vancleef: 'achievement_boss_edwinvancleef', pirate: 'inv_misc_bandana_03',
+    thief: 'inv_leather_a_03defias', looter: 'inv_leather_a_03defias', pillager: 'inv_leather_a_03defias', trapper: 'inv_leather_a_03defias', courier: 'inv_leather_a_03defias',
+    garrick: 'achievement_character_human_male', defiasCaptain: 'achievement_character_human_male', moonChief: 'achievement_character_human_female'
+  };
+  function enemyWowIcon(u) { const n = u && u.side === 'enemy' && ENEMY_WOW_ICON[u.key]; return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
+  function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec) : (enemyWowIcon(u) || (u ? u.icon : '')); }
 
 
   // v42: image metadata belongs to the presentation layer, never to Battle state.

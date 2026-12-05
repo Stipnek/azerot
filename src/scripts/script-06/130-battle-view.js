@@ -70,6 +70,9 @@ const SPR = {};
   }
   /* владелец 2026-12-05: «хп бар как в вов» — полоса босса наверху = рамка цели элиты WoW Classic (золотой дракон): имя, здоровье, мана, портрет в кольце, уровень в кружке цветом сложности. */
   const ELITE_FRAME = __AZEROT_DATA_ELITE_FRAME__;
+  /* Текстура полос Classic (UI-StatusBar) и подложка имени — для CSS (владелец 2026-12-05). */
+  document.documentElement.style.setProperty('--az-sb', 'url("' + ELITE_FRAME.bar + '")');
+  document.documentElement.style.setProperty('--az-namebg', 'url("' + ELITE_FRAME.nameBg + '")');
   const CON_COLOR = { red: '#ff2020', orange: '#ff8040', yellow: '#ffff00', green: '#40c040', grey: '#808080' };
   function tokHtml(u, p) {
     const foe = u.side === 'enemy';
@@ -167,9 +170,13 @@ const SPR = {};
     if (!boss) { el.classList.remove('on'); return; }
     el.classList.add('on');
     if (!el.firstChild || !el.querySelector('.wtf')) el.innerHTML = '<div class="wtf" role="group" aria-label="Босс"><div class="wtf-por" id="bn-por"></div><div class="wtf-name"><span id="bn-n"></span></div><div class="wtf-hp"><i id="bb-i"></i><span id="bb-p"></span><span class="bt" id="bb-t"></span></div><div class="wtf-mp"><i id="bb-m"></i></div><img class="wtf-img" src="' + ELITE_FRAME.frame + '" alt="" aria-hidden="true" draggable="false"><span class="wtf-lv" id="bn-l"></span></div>';
-    if (el.dataset.boss !== boss.id) { el.dataset.boss = boss.id; $('bn-por').innerHTML = unitBadge(boss); }
+    /* id врага ('e' + номер) повторяется от боя к бою — сверяем ещё и тип, иначе портрет оставался от прошлого босса */
+    if (el.dataset.boss !== boss.key + ':' + boss.id) { el.dataset.boss = boss.key + ':' + boss.id; $('bn-por').innerHTML = unitBadge(boss); }
     $('bn-n').textContent = boss.name;
-    $('bn-l').textContent = boss.level; $('bn-l').style.color = CON_COLOR[B.levelColor(S.level, boss.level)];
+    /* как в 1.12 (TargetFrame): враг на 10+ уровней выше — череп вместо уровня */
+    const skull = boss.level >= S.level + 10;
+    $('bn-l').classList.toggle('skull', skull); $('bn-l').innerHTML = skull ? '' : '<b>' + esc(String(boss.level)) + '</b>'; $('bn-l').style.color = CON_COLOR[B.levelColor(S.level, boss.level)];
+    $('bn-l').style.backgroundImage = skull ? 'url("' + ELITE_FRAME.skull + '")' : '';
     $('bb-i').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%';
     $('bb-m').style.width = boss.maxMana ? Math.max(0, boss.mana / boss.maxMana * 100) + '%' : '0%';
     $('bb-t').textContent = boss.dummyInf ? '∞' : (boss.hp > 0 ? boss.hp + ' / ' + boss.maxHp : 'Повержен');

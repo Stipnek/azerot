@@ -1,7 +1,11 @@
 """Inline the elite dragon ring into the game (owner 2026-12-05: the boss bar is the WoW Classic elite target frame).
 
-Input: src/assets/ui/target-elite.png (the owner-supplied UI-TargetingFrame-Elite texture, bytes as supplied).
-Output: src/generated/elite-frame.json, the ELITE_FRAME literal; the build inlines it at __AZEROT_DATA_ELITE_FRAME__ in
+Inputs (WoW Classic 1.13.5 textures from the Gethe/wow-ui-textures `classic` branch, bytes unchanged; owner 2026-12-05):
+  src/assets/ui/target-elite.png      TargetingFrame/UI-TargetingFrame-Elite.PNG (boss frame)
+  src/assets/ui/status-bar.png        TargetingFrame/UI-StatusBar.PNG (texture of every health/resource bar)
+  src/assets/ui/name-background.png   TargetingFrame/UI-TargetingFrame-LevelBackground.PNG (boss name background)
+  src/assets/ui/skull.png             TargetingFrame/UI-TargetingFrame-Skull.PNG (level "??": boss 10+ levels above)
+Output: src/generated/elite-frame.json, the ELITE_FRAME literal {frame, bar, nameBg, skull}; the build inlines it at __AZEROT_DATA_ELITE_FRAME__ in
 script-06 (the game fetches nothing). The boss frame code lives in src/scripts/script-06/130-battle-view.js (updateBoss).
 Run: python3 scripts/build_elite_frame.py [--check]
 """
@@ -11,12 +15,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / 'src/assets/ui/target-elite.png'
+UI = ROOT / 'src/assets/ui'
+FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-background.png', 'skull': 'skull.png'}
 OUT = ROOT / 'src/generated/elite-frame.json'
 
 
 def build():
-    return json.dumps({'frame': 'data:image/png;base64,' + base64.b64encode(SRC.read_bytes()).decode('ascii')}, separators=(',', ':'))
+    return json.dumps({k: 'data:image/png;base64,' + base64.b64encode((UI / f).read_bytes()).decode('ascii') for k, f in FILES.items()}, separators=(',', ':'))
 
 
 if __name__ == '__main__':

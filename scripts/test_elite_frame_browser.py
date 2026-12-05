@@ -1,5 +1,8 @@
 """Owner 2026-12-05 («как в вове»): «хп бар как в вов» — the boss bar is the WoW Classic elite target frame (gold dragon):
-name, health, portrait in the ring, level in the orb coloured by difficulty; tokens carry no ring. Built game (preview/index.html), synthetic save."""
+name, health, portrait in the ring, level in the orb coloured by difficulty; tokens carry no ring. Built game (preview/index.html), synthetic save.
+Owner 2026-12-05 (texture revision): Classic textures — bars are UI-StatusBar tinted by the resource, the name background is
+LevelBackground, the level digit sits in the centre of the orb, a skull replaces the level when the boss is 10+ levels above,
+enemy portraits are WoW icons, and the portrait follows the boss from one battle to the next (enemy ids repeat between battles)."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -27,6 +30,7 @@ with sync_playwright() as p:
         pg.reload(wait_until='load');pg.locator('#sel-enter').click(timeout=30000)
         pg.wait_for_function('()=>window.__ready()')
         pg.evaluate("()=>window.__bs('goldtooth')")
+        pg.wait_for_timeout(200); pg.evaluate("()=>{const i=document.querySelector('#bn-por img');window.__goldPor=i?i.src:''}")
         pg.wait_for_function("()=>{const i=document.querySelector('#bossbar.on .wtf-img');return i&&i.complete&&i.naturalWidth>0}", timeout=30000)
         r=pg.evaluate('''()=>{const f=document.querySelector('#bossbar .wtf'),i=f.querySelector('.wtf-img'),l=document.getElementById('bn-l');
           return {w:i.naturalWidth,h:i.naturalHeight,name:document.getElementById('bn-n').textContent,hp:document.getElementById('bb-t').textContent,lv:l.textContent,col:getComputedStyle(l).color,
@@ -35,7 +39,19 @@ with sync_playwright() as p:
         assert r['name']=='Золотозуб' and '/' in r['hp'] and r['por'], r
         assert r['lv']=='5' and r['col']=='rgb(255, 255, 0)', ('level 5 vs hero 6: yellow, as in WoW', r)
         assert abs(r['ratio']-2)<0.02, r
-        if name=='phone': pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/boss-phone.png')
+        t=pg.evaluate('''()=>{const cs=e=>getComputedStyle(document.querySelector(e));const hp=cs('#bb-i'),nm=cs('#bossbar .wtf-name'),tok=cs('.tok.foe .hp i');
+          const img=document.querySelector('#bn-por img'),f=document.querySelector('#bossbar .wtf-img').getBoundingClientRect(),b=document.querySelector('#bn-l b').getBoundingClientRect();
+          return {hp:hp.backgroundImage.slice(0,26),hpc:hp.backgroundColor,blend:hp.backgroundBlendMode,nm:nm.backgroundImage.slice(0,26),tok:tok.backgroundImage.slice(0,26),
+            por:img?img.src.slice(0,22):'',dx:(b.left+b.width/2-(f.left+f.width*202.5/256))/f.width*256,dy:(b.top+b.height/2-(f.top+f.height*65.8/128))/f.height*128}}''')
+        assert t['hp'].startswith('url("data:image/png') and t['hpc']=='rgb(0, 255, 0)' and t['blend'].startswith('multiply'), ('UI-StatusBar tinted green', t)
+        assert t['nm'].startswith('url("data:image/png') and t['tok'].startswith('url("data:image/png'), t
+        assert t['por'].startswith('data:image/jpeg'), ('Goldtooth portrait is a WoW icon', t)
+        assert abs(t['dx'])<1.5 and abs(t['dy'])<1.5, ('level box centred on the orb (texture px)', t)
+        pg.evaluate("()=>window.__bs('db4')")
+        pg.wait_for_function("()=>document.getElementById('bn-n').textContent==='Капитан Братства'", timeout=30000)
+        k=pg.evaluate('''()=>{const l=document.getElementById('bn-l'),i=document.querySelector('#bn-por img');return {skull:l.classList.contains('skull'),txt:l.textContent,bg:l.style.backgroundImage.slice(0,26),por:i?i.src:''}}''')
+        assert k['skull'] and k['txt']=='' and k['bg'].startswith('url("data:image/png'), ('level 17 vs hero 6: skull', k)
+        assert k['por'] and k['por']!=pg.evaluate("()=>window.__goldPor||''"), k
         assert not err, err
         print('ok',name,r)
         ctx.close()

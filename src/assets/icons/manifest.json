@@ -274,6 +274,18 @@
    "bytes": 2177,
    "sha256": "b818645d62c44c3c00be87ef87f7377dd5b29a85a8edf3a6d3bf720a016b634a"
   },
+  "achievement_boss_edwinvancleef": {
+   "bytes": 2039,
+   "sha256": "40166663f604375caf0edbccbe2c84ee261928c25853b6c039b87319ebc2c6c9"
+  },
+  "achievement_character_human_female": {
+   "bytes": 1893,
+   "sha256": "412d89116f6627ee17ee0cec7548bb5fe55977dcd167e2d4b61884e2e5463429"
+  },
+  "achievement_character_human_male": {
+   "bytes": 1835,
+   "sha256": "e786f1ae1b4345e0f1e67505a257f4247a811e443935586619f32fa7f5ca098b"
+  },
   "classicon_druid": {
    "bytes": 1819,
    "sha256": "a7bebda84d39cfd12de138c3db3d0b277772c9dfed17f9f3e402e3915bb6f2fb"
@@ -334,9 +346,17 @@
    "bytes": 1677,
    "sha256": "2ed01436fef8c4563e821d964256cd36e7e7510484017389fcca5962488fc4c2"
   },
+  "inv_leather_a_03defias": {
+   "bytes": 1272,
+   "sha256": "03705f8b6d13b93d3125e13bc4c660b28e6e925fc41a6dcd51f0b99977f917f4"
+  },
   "inv_mace_01": {
    "bytes": 1654,
    "sha256": "913b85406ffd514016112275e38475ea90e0ebc03546ba59324b1994d0b9ad60"
+  },
+  "inv_misc_bandana_03": {
+   "bytes": 1446,
+   "sha256": "6675c2791354c7137f7a315a6007661d6f0495d8c461f2f775135dc2d6fd0bc6"
   },
   "inv_misc_book_09": {
    "bytes": 1807,
@@ -345,6 +365,14 @@
   "inv_misc_gear_01": {
    "bytes": 1838,
    "sha256": "fb090b995c7dd4a40557ff711afb900d411c46a4ec892b6d4c4651d67e9ea53f"
+  },
+  "inv_misc_head_kobold_01": {
+   "bytes": 1778,
+   "sha256": "27ffc8be9dc0fc7f9375208d3cd2c5285e65a552a0e48e2efcf75f569e526a0d"
+  },
+  "inv_misc_head_murloc_01": {
+   "bytes": 1938,
+   "sha256": "5676e5d1650e2f4646a77a872b2a3cc5518a4f59875356520767ca9b1a2f108c"
   },
   "inv_misc_map_01": {
    "bytes": 1511,
