@@ -140,7 +140,7 @@
       }).join('');
     }
     el.innerHTML = pr + '<div class="abrow">' + h + '</div>';
-    if (u.side === 'hero') { barDecorate(u, el); const rw = el.querySelector('.abrow'); if (rw && st.questPull) { rw.classList.add('has-pull'); rw.insertAdjacentHTML('beforeend', '<div class="ab pullc" id="pull" role="button" tabindex="0"><span aria-hidden="true">' + wowIcon({ azIconKey: 'skill:roar', name: 'Пулл', icon: '📣' }) + '</span><span class="az-tint"></span></div>'); renderPull(); } }
+    if (u.side === 'hero') { barDecorate(u, el); const rw = el.querySelector('.abrow'); if (rw && st.questPull) { rw.classList.add('has-pull'); rw.insertAdjacentHTML('beforeend', '<div class="ab pullc" id="pull" role="button" tabindex="0"><span aria-hidden="true">' + wowIcon({ azIconKey: 'skill:roar', name: 'Пулл', icon: '📣' }) + '</span><b class="pull-lb">Пулл</b><span class="az-tint"></span></div>'); renderPull(); } }
     const pe = el.querySelector('.pasrow');
     if (el.parentElement) { const pv = (PORTRAIT_MQ.matches && pe ? pe.offsetHeight + 6 : 0) + 'px'; if (el.parentElement.style.getPropertyValue('--pad') !== pv) { el.parentElement.style.setProperty('--pad', pv); relayout(); } }
   }

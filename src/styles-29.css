@@ -322,3 +322,8 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-content:start;max-width:1100px;width:100%;margin:0 auto}
 .az-book-grid{grid-auto-rows:1fr}
 .az-book-tile{height:100%}
+/* «Пулл» (владелец 2026-12-05): кнопка чуть больше остальных и с надписью «Пулл» внизу */
+#skillbar .abrow .ab.pullc{width:6.5cqw;height:6.5cqw}
+@media (orientation: portrait){#skillbar .abrow.has-pull .ab.pullc{width:10.4cqw;height:10.4cqw}}
+#skillbar .ab.pullc .pull-lb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:.15em 0 .1em;text-align:center;font:700 .5em/1 Arial,Helvetica,sans-serif;color:#ffd100;background:linear-gradient(transparent,#000c 45%);text-shadow:0 1px 1px #000;pointer-events:none}
+#skillbar .ab.pullc.unusable .pull-lb{color:#bbb}

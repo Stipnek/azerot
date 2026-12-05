@@ -1,6 +1,8 @@
 """Owner 2026-12-05 (pull): a solo kill quest starts with 1–3 enemies; «Пулл» adds one enemy of the quest type while fewer than 5
 are alive and kills are still needed beyond the enemies on the field; every kill counts for the quest at once; the enrage timer
-starts over on a pull; group quests show no pull. Built game (preview/index.html), synthetic save, test-only hook."""
+starts over on a pull; group quests show no pull.
+Owner 2026-12-05 later: «кнопка пула должна работать всегда» — lit while fewer than 5 are alive even when the quest already has
+enough; labelled «Пулл» and a little bigger than the other cells. Built game (preview/index.html), synthetic save, test-only hook."""
 import functools
 import http.server
 from pathlib import Path
@@ -22,6 +24,7 @@ hook = r'''
   window.__soloGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.goals && q.goals.length; }).length; };
   window.__pullReady = function () { return !!S.hero; };
   window.__pullPause = function (v) { paused = v; if (!v) schedule(); };
+  window.__pullEnough = function (v) { const q = QUESTS[qIdx(st.questK)]; S.hero.qprog = S.hero.qprog || {}; if (v) S.hero.qprog[st.questK] = q.goals.map(function (g) { return g.count; }); else delete S.hero.qprog[st.questK]; renderPull(); };
 '''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'pull-browser', 'name': 'Пуллер', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 300000}, 'party': ['me'], 'specs': {'me': 'prot'},
@@ -52,6 +55,11 @@ try:
             i = pg.evaluate('()=>window.__pullInfo()')
             assert i['last'] == 'pull' and i['cells'] == 9, ('pull is the 9th cell at the right end', i)
             assert i['n'] == 3 and not i['hidden'] and not i['disabled'], ('3 to start, pull lit', i)
+            pg.evaluate('()=>window.__pullEnough(true)')
+            assert not pg.evaluate('()=>window.__pullInfo().disabled'), 'pull works always: lit even when the quest has enough'
+            pg.evaluate('()=>window.__pullEnough(false)')
+            sz = pg.evaluate('''()=>{const p=document.getElementById('pull').getBoundingClientRect(),o=document.querySelector('#skillbar .abrow .ab:not(.pullc):not(.sit)').getBoundingClientRect();return {p:p.width,o:o.width,lb:(document.querySelector('#pull .pull-lb')||{}).textContent}}''')
+            assert sz['lb'] == 'Пулл' and sz['p'] > sz['o'] * 1.1, ('labelled and a little bigger', sz)
             if name == 'phone': pg.wait_for_timeout(700); pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/pull-phone-on.png')
             pg.evaluate('()=>window.__pullActions(40)')
             pg.locator('#pull').click()
