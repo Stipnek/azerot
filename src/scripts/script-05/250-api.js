@@ -80,8 +80,8 @@
   api.neutralTraining = (function () {
     const ids = {
       warrior: WARRIOR_TRAINER.map(function (r) { return r[0]; }),
-      paladin: ['crusader', 'judgement', 'hoj'],
-      druid: ['wrath', 'moonfire', 'entangle'],
+      paladin: ['crusader', 'judgement', 'holylight', 'hoj'],
+      druid: ['wrath', 'moonfire', 'htouch', 'entangle'],
       priest: PRIEST_TRAINER.map(function (r) { return r[0]; }),
       mage: ['fireball', 'frostbolt', 'missiles'],
       hunter: ['raptor', 'serpent', 'arcshot'],
@@ -89,7 +89,7 @@
       warlock: ['shadowbolt', 'immolate', 'corruption']
     };
     /* PLAY-11 (владелец, 27 ноября, вариант А): умение 1 уровня из Classic с 1 уровня, остальные — на уровнях тренера Classic. */
-    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: [1, 4, 8], druid: [1, 4, 8], priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: [1, 4, 8], hunter: [1, 4, 6], rogue: [1, 1, 10], warlock: [1, 1, 4]}, catalog = Object.create(null);
+    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: [1, 4, 1, 8], druid: [1, 4, 1, 8], priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: [1, 4, 8], hunter: [1, 4, 6], rogue: [1, 1, 10], warlock: [1, 1, 4]}, catalog = Object.create(null);
     Object.keys(ids).forEach(function (cls) {
       if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('Unknown training class: ' + cls);
       catalog[cls] = Object.freeze(ids[cls].map(function (id, i) {

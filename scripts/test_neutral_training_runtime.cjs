@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),B=require('./lib_engine_load.cjs')(),plain=x=>JSON.parse(JSON.stringify(x));
-const expected={warrior:['heroicstrike','rend','charge','thunder','hamstring','bloodrage','taunt','sunder','overpower','demoshout','revenge','mockingblow','disarm','cleave','retaliation','intimshout','execute','challshout','slam'],paladin:['crusader','judgement','hoj'],druid:['wrath','moonfire','entangle'],priest:['lesserheal','smiteh','pwf','swp','pws','renew','fade','mindblast','pscream','pheal','flashheal','holyfire','prayer'],mage:['fireball','frostbolt','missiles'],hunter:['raptor','serpent','arcshot'],rogue:['sinister','eviscerate','sliceanddice'],warlock:['shadowbolt','immolate','corruption']};
-const LEVELS={warrior:[1,4,4,6,8,10,10,10,12,14,14,16,18,20,20,22,24,26,30],paladin:[1,4,8],druid:[1,4,8],priest:[1,1,1,4,6,8,8,10,14,16,20,20,30],mage:[1,4,8],hunter:[1,4,6],rogue:[1,1,10],warlock:[1,1,4]}; // PLAY-11 (owner 2026-11-27, option A): Classic trainer levels; warrior: CLASS-01 full Classic trainer list (owner 2026-11-28)
+const expected={warrior:['heroicstrike','rend','charge','thunder','hamstring','bloodrage','taunt','sunder','overpower','demoshout','revenge','mockingblow','disarm','cleave','retaliation','intimshout','execute','challshout','slam'],paladin:['crusader','judgement','holylight','hoj'],druid:['wrath','moonfire','htouch','entangle'],priest:['lesserheal','smiteh','pwf','swp','pws','renew','fade','mindblast','pscream','pheal','flashheal','holyfire','prayer'],mage:['fireball','frostbolt','missiles'],hunter:['raptor','serpent','arcshot'],rogue:['sinister','eviscerate','sliceanddice'],warlock:['shadowbolt','immolate','corruption']};
+const LEVELS={warrior:[1,4,4,6,8,10,10,10,12,14,14,16,18,20,20,22,24,26,30],paladin:[1,4,1,8],druid:[1,4,1,8],priest:[1,1,1,4,6,8,8,10,14,16,20,20,30],mage:[1,4,8],hunter:[1,4,6],rogue:[1,1,10],warlock:[1,1,4]}; // PLAY-11 (owner 2026-11-27, option A): Classic trainer levels; warrior: CLASS-01 full Classic trainer list (owner 2026-11-28)
 const SHAPE=B.neutralTraining.shape;
 function make(cls,spec,level,extra={}){return B.createBattle({party:[{cls,spec,level,main:true,neutralTraining:true,...extra}],main:cls,level,encounter:'test',seed:901,test:{mode:'dps',level,count:3,limit:100}});}
 function turn(st){st.heroes[0].tm=2000;st.enemies.forEach(e=>{e.tm=0;});return B.step(st);}
@@ -14,7 +14,7 @@ for(const [cls,c]of Object.entries(B.CLASSES)){
    const st=make(cls,spec,level),h=st.heroes[0],v=view(h);
    assert.equal(h.neutralTraining,true);assert.equal(h.spec,null);assert.equal(h.role,'training');assert.equal(h.ai,'neutral_training');
    assert.deepEqual(plain(h.skills),expected[cls].filter((id,i)=>level>=LEVELS[cls][i]));assert.deepEqual(plain(h.pids),[]);assert.deepEqual(plain(h.effects).filter(f=>!(B.neutralTraining.wards[cls]&&f.name===B.neutralTraining.wards[cls].name)&&f.kind!=='bshout'&&f.kind!=='stance'),[]); /* PLAY-19: only the Classic training ward */
-   assert.equal(h.autoMul,SHAPE[cls].auto);assert.equal(h.trainSkill,SHAPE[cls].skill);for(const key of [...(cls==='warrior'&&level>=6?[]:['parryBase']),'dodgeBase','impwps','shatter','critMul','arcConc','mdAll','mdMagic','mdTaken'])assert.ok(!h[key],cls+' inherited '+key);assert.equal(B.autoOf(cls,h.spec).hits||1,1);assert.equal(h.fury,false);assert.equal(h.shadowform,false);if(cls==='priest')assert.ok(h.healPow>0,'step 4: a training priest heals itself');else assert.equal(h.healPow,0);assert.equal(h.threatMult,1);assert.equal(st.aura,undefined,'step 4a: no leader aura');
+   assert.equal(h.autoMul,SHAPE[cls].auto);assert.equal(h.trainSkill,SHAPE[cls].skill);for(const key of [...(cls==='warrior'&&level>=6?[]:['parryBase']),'dodgeBase','impwps','shatter','critMul','arcConc','mdAll','mdMagic','mdTaken'])assert.ok(!h[key],cls+' inherited '+key);assert.equal(B.autoOf(cls,h.spec).hits||1,1);assert.equal(h.fury,false);assert.equal(h.shadowform,false);if(cls==='priest'||cls==='paladin'||cls==='druid')assert.ok(h.healPow>0,'step 4 and owner 2026-12-05: priest, paladin and druid can heal before 10');else assert.equal(h.healPow,0);assert.equal(h.threatMult,1);assert.equal(st.aura,undefined,'step 4a: no leader aura');
    if(first)assert.deepEqual(v,first);else first=v;
    assert.equal(h.resource,cls==='warrior'?'rage':cls==='rogue'?'energy':'mana');assert.equal(h.maxCp,cls==='rogue'?5:0);
    const ev=turn(st);if(level===1)assert.ok(ev.some(e=>e.t==='skill'&&e.src===h.id&&expected[cls].includes(e.skill)),cls+': a Classic level-1 ability from level 1');profiles++;
@@ -22,7 +22,7 @@ for(const [cls,c]of Object.entries(B.CLASSES)){
  }
  const base=Object.keys(c.specs)[0],st=make(cls,base,9),h=st.heroes[0],used=new Set();
  st.enemies.forEach(e=>{e.boss=false;});h.crit=1;
- for(let i=0;i<25;i++){if(h.maxMana)h.mana=h.maxMana;if(h.maxEnergy)h.energy=h.maxEnergy;if(h.maxRage)h.rage=h.maxRage;
+ for(let i=0;i<25;i++){if(i===12&&h.hp>0)h.hp=Math.round(h.maxHp*0.3); /* owner 2026-12-05: below 40% a paladin or druid heals (off-heal) */if(h.maxMana)h.mana=h.maxMana;if(h.maxEnergy)h.energy=h.maxEnergy;if(h.maxRage)h.rage=h.maxRage;
   for(const e of turn(st))if(e.t==='skill'&&e.src===h.id){assert.ok(expected[cls].includes(e.skill));used.add(e.skill);}
   assert.ok(h.mana>=0&&h.mana<=h.maxMana);assert.ok(h.energy>=0&&h.energy<=h.maxEnergy);assert.ok(h.rage>=0&&h.rage<=h.maxRage);assert.ok(h.cp>=0&&h.cp<=h.maxCp);assert.deepEqual(plain(h.pids),[]);
  }

@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
 const T = B.neutralTraining;
-const L1 = { warrior: ['heroicstrike'], paladin: ['crusader'], druid: ['wrath'], priest: ['lesserheal', 'smiteh', 'pwf'], mage: ['fireball'], hunter: ['raptor'], rogue: ['sinister', 'eviscerate'], warlock: ['shadowbolt', 'immolate'] };
+const L1 = { warrior: ['heroicstrike'], paladin: ['crusader', 'holylight'], druid: ['wrath', 'htouch'], priest: ['lesserheal', 'smiteh', 'pwf'], mage: ['fireball'], hunter: ['raptor'], rogue: ['sinister', 'eviscerate'], warlock: ['shadowbolt', 'immolate'] };
 for (const [cls, ids] of Object.entries(L1)) assert.deepEqual(JSON.parse(JSON.stringify(T.active(cls, 1))), ids, cls + ' level-1 Classic abilities');
 for (const cls of ['mage', 'priest', 'warlock']) {
   assert.equal(B.autoOf(cls, null).name, 'Удар посохом'); assert.ok(!B.autoOf(cls, null).ranged, cls + ' staff is melee');

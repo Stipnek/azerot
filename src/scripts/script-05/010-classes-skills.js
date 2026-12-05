@@ -12,17 +12,17 @@
     paladin: { name: 'Паладин', icon: '🔨', def: 'holy',
       specs: {
         holy: { name: 'Свет', role: 'heal', hp: 1050, atk: 45, armor: 0.25, res: 0.10, spd: 100, crit: 0.08, threat: 1, type: 'magic', heal: 138, passives: [{ id: 'illum', name: 'Просветление', icon: '💡', text: 'Критическое лечение возвращает 5 маны' }], skills: ['hshock', 'holylight', 'divinefavor', 'hoj'] },
-        prot: { name: 'Защита', role: 'tank', hp: 1450, atk: 58, armor: 0.36, res: 0.12, spd: 98, crit: 0.08, threat: 3, type: 'magic', passives: [{ id: 'reckon', name: 'Расплата', icon: '⚔️', text: 'После полученного критического удара следующая автоатака бьёт дважды' }], skills: ['holyshield', 'pconsecrate', 'pjudgement', 'hoj'] },
-        ret: { name: 'Воздаяние', role: 'dd', hp: 1150, atk: 163, armor: 0.30, res: 0.10, spd: 102, crit: 0.12, threat: 1, type: 'phys', passives: [{ id: 'vengeance', name: 'Месть', icon: '😠', text: 'После критического удара +5% урона за стак, до 3 стаков на 3 хода' }], skills: ['seal', 'judgement', 'crusader', 'hoj', 'hammer'] },
+        prot: { name: 'Защита', role: 'tank', hp: 1450, atk: 58, armor: 0.36, res: 0.12, spd: 98, crit: 0.08, threat: 3, type: 'magic', passives: [{ id: 'reckon', name: 'Расплата', icon: '⚔️', text: 'После полученного критического удара следующая автоатака бьёт дважды' }], skills: ['holyshield', 'pconsecrate', 'pjudgement', 'hoj', 'holylight'] },
+        ret: { name: 'Воздаяние', role: 'dd', hp: 1150, atk: 163, armor: 0.30, res: 0.10, spd: 102, crit: 0.12, threat: 1, type: 'phys', passives: [{ id: 'vengeance', name: 'Месть', icon: '😠', text: 'После критического удара +5% урона за стак, до 3 стаков на 3 хода' }], skills: ['seal', 'judgement', 'crusader', 'hoj', 'hammer', 'holylight'] },
       } },
     druid: { name: 'Друид', icon: '🐻', def: 'bear',
       specs: {
-        bear: { name: 'Медведь', role: 'tank', hp: 1650, atk: 70, armor: 0.33, res: 0.10, spd: 95, crit: 0.08, threat: 3, type: 'phys', auto: { name: 'Удар лапой', icon: '🐾', type: 'phys' }, passives: [{ id: 'thickhide', name: 'Толстая шкура', icon: '🐻', text: '+10% к броне' }], skills: ['maul', 'swipe', 'roar', 'regen'] },
+        bear: { name: 'Медведь', role: 'tank', hp: 1650, atk: 70, armor: 0.33, res: 0.10, spd: 95, crit: 0.08, threat: 3, type: 'phys', auto: { name: 'Удар лапой', icon: '🐾', type: 'phys' }, passives: [{ id: 'thickhide', name: 'Толстая шкура', icon: '🐻', text: '+10% к броне' }], skills: ['maul', 'swipe', 'roar', 'regen', 'htouch'] },
         resto: { name: 'Исцеление', role: 'heal', hp: 900, atk: 40, armor: 0.15, res: 0.10, spd: 103, crit: 0.08, threat: 1, type: 'magic', heal: 156, passives: [{ id: 'giftnature', name: 'Дар природы', icon: '🌿', text: '+10% к лечению' }], skills: ['rejuv', 'regrowth', 'entangle', 'innervate'] },
         cat: { name: 'Сила зверя', role: 'dd', hp: 1000, atk: 105, armor: 0.22, res: 0.08, spd: 108, crit: 0.12, threat: 1, type: 'phys', combo: 5,
           auto: { name: 'Удар лапой', icon: '🐾', type: 'phys' },
-          passives: [{ id: 'primalfury', name: 'Первобытная ярость', icon: '🐾', text: 'Критический удар даёт лишнее очко комбо' }], skills: ['shred', 'rake', 'rip', 'bite'] },
-        balance: { name: 'Баланс', role: 'dd', hp: 880, atk: 124, armor: 0.15, res: 0.10, spd: 104, crit: 0.11, threat: 1, type: 'magic', auto: { name: 'Удар посохом', icon: '🪵', type: 'phys', ranged: true }, passives: [{ id: 'natgrace', name: 'Благодать природы', icon: '🍃', text: 'После критического удара +30% к скорости на 1 ход' }], skills: ['wrath', 'moonfire', 'starfire', 'hurricane', 'entangle'] },
+          passives: [{ id: 'primalfury', name: 'Первобытная ярость', icon: '🐾', text: 'Критический удар даёт лишнее очко комбо' }], skills: ['shred', 'rake', 'rip', 'bite', 'htouch'] },
+        balance: { name: 'Баланс', role: 'dd', hp: 880, atk: 124, armor: 0.15, res: 0.10, spd: 104, crit: 0.11, threat: 1, type: 'magic', auto: { name: 'Удар посохом', icon: '🪵', type: 'phys', ranged: true }, passives: [{ id: 'natgrace', name: 'Благодать природы', icon: '🍃', text: 'После критического удара +30% к скорости на 1 ход' }], skills: ['wrath', 'moonfire', 'starfire', 'hurricane', 'entangle', 'htouch'] },
       } },
     priest: { name: 'Жрец', icon: '✨', def: 'holy',
       specs: {
