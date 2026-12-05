@@ -68,16 +68,15 @@ const SPR = {};
     t.tc.dataset.pose = pose;
     if (ms && pose !== 'idle' && pose !== 'dead') t.poseT = setTimeout(function () { if (!st) return; const w = B.byId(st, id); t.tc.dataset.pose = (w && w.hp <= 0) ? 'dead' : 'idle'; }, ms);
   }
-  /* владелец 2026-12-05: «как в вове» — босс в бою в кольце с золотым драконом из рамки цели элиты WoW Classic, в кружке снизу его уровень цветом сложности. */
+  /* владелец 2026-12-05: «хп бар как в вов» — полоса босса наверху = рамка цели элиты WoW Classic (золотой дракон): имя, здоровье, мана, портрет в кольце, уровень в кружке цветом сложности. */
   const ELITE_FRAME = __AZEROT_DATA_ELITE_FRAME__;
   const CON_COLOR = { red: '#ff2020', orange: '#ff8040', yellow: '#ffff00', green: '#40c040', grey: '#808080' };
-  function eliteHtml(u) { return u.boss && u.side === 'enemy' ? '<img class="elite" src="' + ELITE_FRAME.ring + '" alt="" aria-hidden="true" draggable="false"><span class="elv" aria-hidden="true" style="color:' + CON_COLOR[B.levelColor(S.level, u.level)] + '">' + u.level + '</span>' : ''; }
   function tokHtml(u, p) {
     const foe = u.side === 'enemy';
     const spr = false;
     return '<div class="tok' + (foe ? ' foe' : ' hero') + (u.pet ? ' pet' : '') + (spr ? ' hasspr' : '') + (u.boss ? ' boss' : '') + '" id="t-' + u.id + '" data-id="' + u.id + '" style="left: ' + p[0] + '%; top: ' + p[1] + '%;' + (foe ? '' : ' --tc: var(--c-' + (u.pet ? u.ownerCls : u.cls) + ');') + '">' +
       '<div class="bfs"></div><div class="bars"><div class="hp"><i></i><b></b></div>' + (u.maxMana ? '<div class="mp"><i></i></div>' : '') + (u.maxRage ? '<div class="mp rage" role="meter" aria-label="Ярость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Ярость 0 / 100 — накапливается от ударов, расходуется умениями"><i></i></div>' : '') + (u.maxEnergy ? '<div class="mp energy" role="meter" aria-label="Энергия" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Энергия 100 / 100 — тратится на умения"><i></i></div>' : '') + (u.maxCp ? '<div class="cpp"></div>' : '') + '</div>' +
-      '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + eliteHtml(u) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div></div>';
+      '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div></div>';
   }
   function bindTok(u) {
     if (u.ghost) return;
@@ -167,10 +166,12 @@ const SPR = {};
     const el = $('bossbar');
     if (!boss) { el.classList.remove('on'); return; }
     el.classList.add('on');
-    if (!el.firstChild) el.innerHTML = '<div class="bossbar"><div class="bn"><span id="bn-n"></span><span id="bn-l"></span></div><div class="bb"><i id="bb-i"></i><span id="bb-p"></span><span class="bt" id="bb-t"></span></div></div>';
+    if (!el.firstChild || !el.querySelector('.wtf')) el.innerHTML = '<div class="wtf" role="group" aria-label="Босс"><div class="wtf-por" id="bn-por"></div><div class="wtf-name"><span id="bn-n"></span></div><div class="wtf-hp"><i id="bb-i"></i><span id="bb-p"></span><span class="bt" id="bb-t"></span></div><div class="wtf-mp"><i id="bb-m"></i></div><img class="wtf-img" src="' + ELITE_FRAME.frame + '" alt="" aria-hidden="true" draggable="false"><span class="wtf-lv" id="bn-l"></span></div>';
+    if (el.dataset.boss !== boss.id) { el.dataset.boss = boss.id; $('bn-por').innerHTML = unitBadge(boss); }
     $('bn-n').textContent = boss.name;
-    $('bn-l').textContent = boss.level + ' ур.';
+    $('bn-l').textContent = boss.level; $('bn-l').style.color = CON_COLOR[B.levelColor(S.level, boss.level)];
     $('bb-i').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%';
+    $('bb-m').style.width = boss.maxMana ? Math.max(0, boss.mana / boss.maxMana * 100) + '%' : '0%';
     $('bb-t').textContent = boss.dummyInf ? '∞' : (boss.hp > 0 ? boss.hp + ' / ' + boss.maxHp : 'Повержен');
     const ph = boss.phases.filter(function (p) { return !boss.flags[p.flag]; });
     $('bb-p').innerHTML = ph.map(function (p) { return '<u style="left: ' + (p.at * 100) + '%" title="' + esc(p.name) + '"></u>'; }).join('');
