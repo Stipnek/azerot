@@ -140,4 +140,23 @@ ok('owner 2026-12-05: Оглушающий выстрел has a 3-turn cooldown 
   while (!st.over && g++ < 200) { const before = h.cd.steady || 0; B.step(st); if ((h.cd.steady || 0) > before) { assert.ok(st.actions - last > 1, 'not on consecutive turns'); last = st.actions; casts++; } }
   assert.ok(casts >= 1, 'used');
 });
+ok('owner 2026-12-05: kiting only when the enemy\'s aggro is on that ranged hero, and never a boss (bosses are immune)', () => {
+  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'brute'), other = st.enemies.find(x => x !== e);
+  e.near = h.id; e.approach = 0; e.aggro = other ? other.id : 'nobody'; e.effects = [{ kind: 'slow', amt: 0.2, turns: 9, src: h.id, name: 'Оглушающий выстрел' }];
+  assert.ok(!heroTurn(st, h).some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'aggro elsewhere: no retreat');
+  const b = battle([{ cls: 'hunter', spec: 'mm', level: 10, main: true }], 'hogger'), m = b.heroes[0], boss = b.enemies.find(x => x.boss);
+  boss.near = m.id; boss.approach = 0; boss.aggro = m.id; boss.threat[m.id] = 1e9; boss.effects = [{ kind: 'root', turns: 9, src: m.id, name: 'Кольцо льда' }];
+  assert.ok(!heroTurn(b, m).some(x => x.t === 'eskill' && x.src === m.id && x.id === 'retreat'), 'boss: no retreat');
+  boss.near = null; boss.approach = 0; m.hp = m.maxHp;
+  const ev = until(b, evs => evs.some(x => x.src === boss.id && x.t === 'eskill'), 20);
+  assert.ok(!ev || !ev.some(x => x.src === boss.id && x.id === 'root'), 'roots do not hold a boss');
+});
+ok('owner 2026-12-05: bosses are immune to crowd control — no stun, fear, root or slow ever lands on one', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const st = B.createBattle({ encounter: 'vancleef', level: 20, seed, party: [{ cls: 'warrior', spec: 'prot', level: 20, main: true }, { cls: 'mage', spec: 'frost', level: 20 }, { cls: 'hunter', spec: 'surv', level: 20 }] });
+    const bosses = st.enemies.filter(e => e.boss); assert.ok(bosses.length);
+    let g = 0, seen = false; while (!st.over && g++ < 400) { B.step(st); if (st.enemies.some(e => !e.boss && e.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)))) seen = true;
+      bosses.forEach(b => assert.ok(!b.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)), 'CC on a boss: ' + JSON.stringify(b.effects.map(f => f.name)))); }
+  }
+});
 console.log(n, 'distance/Charge/kite checks passed');

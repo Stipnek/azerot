@@ -1,12 +1,12 @@
 
-  /* SLICE1_SKILL_BAR_BEGIN: шаг 3, сектор 3 (D6, В30–В33). Панель боя героя: 6 основных умений + 1 «по ситуации», без автоатаки и пассивок.
+  /* SLICE1_SKILL_BAR_BEGIN: шаг 3, сектор 3 (D6, В30–В33). Панель боя героя: 6 активных умений, без автоатаки и пассивок
+     (владелец 2026-12-05: седьмой ячейки для умения не из шестёрки больше нет — в WoW такого не было).
      Основные — самые частые умения этого героя в этом спеке за последние бои (до 10, только настоящие бои, не полигон); у нового героя и
      после смены набора умений (спек, таланты, новое умение) — по симуляции сборки на полигоне. Пересчёт только после боя; новое умение
      вытесняет самое редкое из шести, только если применялось чаще на 20%, и встаёт на его место — остальные не двигаются.
-     Ячейка «по ситуации» показывает умение не из шестёрки в момент применения и держит его до следующего, затухая.
      «Следующее» — золотая рамка: ход считается целиком до показа (B.step), поэтому подсвечивается то, что герой точно применит. */
   const BAR_SIZE = 6, BAR_HIST = 10, BAR_SWAP = 1.2;
-  let barMap = {}, barUse = {}, barSit = {};
+  let barMap = {}, barUse = {};
   function barSkills(u) { return (u.skills || []).filter(function (id) { return B.SKILLS[id] && !(B.skillBook.entry(u.cls, id) || {}).passive; }); }
   function barStore() { if (!S.hero) return null; if (!S.hero.skillBars || typeof S.hero.skillBars !== 'object' || Array.isArray(S.hero.skillBars)) S.hero.skillBars = {}; return S.hero.skillBars; }
   function barRank(ids, counts) { return ids.map(function (id, i) { return { id: id, n: counts[id] || 0, i: i }; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (x) { return x.id; }); }
@@ -52,7 +52,7 @@
     });
   }
   function barBegin() {
-    barMap = {}; barUse = {}; barSit = {};
+    barMap = {}; barUse = {};
     if (!S.hero || !st || !barPre) return;
     st.heroes.forEach(function (u, i) {
       const pre = barPre[i]; if (u.dummy || u.pet || !pre || !pre.rec) return;
@@ -63,7 +63,6 @@
     evs.forEach(function (e) {
       if (e.t !== 'skill' || !barMap[e.src]) return;
       const c = barUse[e.src] || (barUse[e.src] = {}); c[e.skill] = (c[e.skill] || 0) + 1;
-      if (barMap[e.src].rec.bar.indexOf(e.skill) === -1) barSit[e.src] = { id: e.skill, at: st.actions };
     });
   }
   function barFinish() {
@@ -74,15 +73,7 @@
   }
   function barIds(u) {
     const m = barMap[u.id]; if (!m) return u.skills;
-    const sit = barSit[u.id], out = m.rec.bar.filter(function (id) { return u.skills.indexOf(id) !== -1; });
-    return sit && out.indexOf(sit.id) === -1 ? out.concat([sit.id]) : out;
-  }
-  function barDecorate(u, el) {
-    const m = barMap[u.id]; if (!m) return;
-    const row = el.querySelector('.abrow'); if (!row) return;
-    const sit = barSit[u.id];
-    if (sit) { const c = row.querySelector('.ab[data-sk="' + sit.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - sit.at) / 12)))); } }
-    else row.insertAdjacentHTML('beforeend', '<div class="ab sit empty" aria-hidden="true"></div>');
+    return m.rec.bar.filter(function (id) { return u.skills.indexOf(id) !== -1; });
   }
   const PROC_INFO = { sweeping: ['skill:sweeping', 'Размашистые удары'], deepwounds: ['passive:warrior:arms:0', 'Глубокие раны'] };
   function barProcs(evs) {
@@ -124,7 +115,9 @@
       if (!barMap[u.id]) h += '<div class="ab auto" data-sk="auto" title="' + esc(A.name) + '"><span aria-hidden="true">' + wowIcon(A) + '</span></div>';
       h += barIds(u).map(function (s) {
         const d = B.SKILLS[s], left = cdHide && cdHide.id === u.id && cdHide.sk === s ? 0 : (u.cd[s] || 0), nomana = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.mana && u.maxMana && u.mana < d.mana, norage = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.rage !== undefined && !B.canPayRage(u, s), noenergy = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.energy !== undefined && !B.canPayEnergy(u, s);
-        return '<div class="ab' + (nomana ? ' nomana' : '') + (norage ? ' norage' : '') + (noenergy ? ' noenergy' : '') + (s === 'revenge' && !(u.revengeReady > 0) ? ' noproc' : '') + '" data-sk="' + s + '" title="' + esc(d.name + (s === 'revenge' ? (u.revengeReady > 0 ? ': готов, осталось ' + u.revengeReady + ' х.' : ': нужен блок, уклонение или парирование') : '') + (norage ? ': недостаточно ярости' : '') + (noenergy ? ': недостаточно энергии' : '') + (d.rage !== undefined ? ', ярость ' + integratedRageText(u,s) : '') + (d.energy !== undefined ? ', энергия ' + d.energy : '')) + '"><span aria-hidden="true">' + wowIcon(d) + '</span><span class="sw" style="--p: ' + (left ? left / (d.cd || 1) * 100 : 0) + '%"></span><span class="cdn">' + (left || '') + '</span></div>';
+        /* владелец 2026-12-05: как панель WoW Classic — умение, которое сейчас нельзя применить (Рывок после начала боя, Реванш и Превосходство без условия), затемнено; не хватает ресурса — значок синеет */
+        const unusable = (s === 'charge' && u.charged) || (s === 'revenge' && !(u.revengeReady > 0)) || (s === 'overpower' && !(u.overpowerReady > 0)), nores = !unusable && (nomana || norage || noenergy);
+        return '<div class="ab' + (nomana ? ' nomana' : '') + (norage ? ' norage' : '') + (noenergy ? ' noenergy' : '') + (s === 'revenge' && !(u.revengeReady > 0) ? ' noproc' : '') + (unusable ? ' unusable' : '') + (nores ? ' nores' : '') + '" data-sk="' + s + '" title="' + esc(d.name + (s === 'charge' && u.charged ? ': только в начале боя' : '') + (s === 'overpower' && !(u.overpowerReady > 0) ? ': после уклонения цели' : '') + (s === 'revenge' ? (u.revengeReady > 0 ? ': готов, осталось ' + u.revengeReady + ' х.' : ': нужен блок, уклонение или парирование') : '') + (norage ? ': недостаточно ярости' : '') + (noenergy ? ': недостаточно энергии' : '') + (nomana ? ': недостаточно маны' : '') + (d.rage !== undefined ? ', ярость ' + integratedRageText(u,s) : '') + (d.energy !== undefined ? ', энергия ' + d.energy : '')) + '"><span aria-hidden="true">' + wowIcon(d) + '</span>' + (unusable || nores ? '<span class="az-tint" aria-hidden="true"></span>' : '') + '<span class="sw" style="--p: ' + (left ? left / (d.cd || 1) * 100 : 0) + '%"></span><span class="cdn">' + (left || '') + '</span></div>';
       }).join('');
       const pss = u.pet ? [] : integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : []);
       if (barMap[u.id] || u.pet) pr = ''; else if (!pss.length && !u.racial) pr = '<div class="pasrow" aria-hidden="true" style="visibility:hidden"><div class="pasbox"><div class="ab pass"><span>•</span></div></div></div>'; else pr = '<div class="pasrow"><div class="pasbox">' + pss.map(function (ps, i) { return '<div class="ab pass" data-sk="passive:' + i + '" title="' + esc(ps.name) + '"><span aria-hidden="true">' + wowIcon(ps) + '</span></div>'; }).join('') + (u.racial ? '<div class="ab pass racial' + ((u.cd[u.racial] || 0) ? ' oncd' : '') + '" data-sk="racial" title="' + esc(B.SKILLS[u.racial].name) + '"><span aria-hidden="true">' + wowIcon(B.SKILLS[u.racial]) + '</span></div>' : '') + '</div></div>';
@@ -136,7 +129,6 @@
       }).join('');
     }
     el.innerHTML = pr + '<div class="abrow">' + h + '</div>';
-    if (u.side === 'hero') barDecorate(u, el);
     const pe = el.querySelector('.pasrow');
     if (el.parentElement) { const pv = (PORTRAIT_MQ.matches && pe ? pe.offsetHeight + 6 : 0) + 'px'; if (el.parentElement.style.getPropertyValue('--pad') !== pv) { el.parentElement.style.setProperty('--pad', pv); relayout(); } }
   }

@@ -136,10 +136,6 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-spec .az-spec-cards .az-spec-card.az-spec-picked{border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
 /* Slice 1 step 3 sector 3 (D6, В31–В33): battle bar. Next skill: gold frame; situational cell set apart and fading; proc icon over the hero. */
 #skillbar .abrow .ab.pre{outline:3px solid #ffd75e;outline-offset:1px;box-shadow:0 0 12px #ffd75e,0 0 4px #ffd75e inset}
-#skillbar .abrow .ab.sit{margin-left:10px;position:relative;opacity:calc(1 - var(--sit-age,0) * .55)}
-#skillbar .abrow .ab.sit::before{content:"";position:absolute;left:-8px;top:12%;bottom:12%;width:2px;border-radius:1px;background:#ffd75e88}
-#skillbar .abrow .ab.sit.pre{opacity:1}
-#skillbar .abrow .ab.sit.empty{background:#0006;border-style:dashed;border-color:#ffd75e66}
 .ffct.az-proc{font-size:0;animation:frise 1.1s ease-out forwards}
 .ffct.az-proc .az-skill-icon,.ffct.az-proc img{width:32px;height:32px;border-radius:5px;box-shadow:0 0 10px #ffd75e}
 
@@ -261,3 +257,12 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-st-v.up,.az-st-d.up{color:#1eff00}
 .az-st-v.down,.az-st-d.down{color:#ff2020}
 .az-st-d{font-size:12px;font-variant-numeric:tabular-nums}
+
+/* Владелец 2026-12-05: недоступные умения на панели боя — как в WoW Classic. Нельзя применить сейчас — значок затемнён (цвет ×0,4);
+   не хватает маны, ярости или энергии — значок синеет (цвет ×(0,5; 0,5; 1)). Прежние метки «!», «💧» и полупрозрачность убраны. */
+#skillbar .ab.unusable,#skillbar .ab.nores{opacity:1;box-shadow:none}
+#skillbar .ab.unusable::after,#skillbar .ab.nores::after{content:none}
+#skillbar .ab .az-tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;z-index:1}
+#skillbar .ab.unusable .az-tint{background:#666}
+#skillbar .ab.nores .az-tint{background:#8080ff}
+#skillbar .ab.pre .az-tint{display:none}

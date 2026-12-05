@@ -40,7 +40,7 @@
   function distanceTurn(st, u) {
     u.pushNow = !!u.pushback; u.pushback = false;
     if (!u.pet && rangedHero(u)) {
-      const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего */
+      const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && !e.boss && e.aggro === u.id && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего; кайт — только когда агро врага на этом дальнике и только обычного врага: босса не закайтить */
       if (held.length) {
         held.forEach(function (e) { e.near = null; });
         const pet = st.petTargets && u.cls === 'hunter' ? (st.pets || []).find(function (p) { return p.owner === u.id && p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }) : null;
@@ -69,11 +69,11 @@
       e.approach = APPROACH.turns; e.near = t.id; e.approachSlowed = false;
       if (t.reach && st.rnd() < t.reach) { e.approach++; log(st, t.name + ' держится дальше: ' + e.name + ' подходит на ход дольше', 'info'); } /* Досягаемость Света/Тьмы (владелец 2026-12-04) */
     }
-    if (e.effects.some(function (f) { return f.kind === 'root' && f.src && String(f.src).charAt(0) === 'h'; })) {
+    if (!e.boss && e.effects.some(function (f) { return f.kind === 'root' && f.src && String(f.src).charAt(0) === 'h'; })) { /* босса корни героев не держат (владелец 2026-12-05) */
       emit(st, { t: 'eskill', src: e.id, id: 'root', name: 'Скован', icon: '🧊' }); log(st, e.name + ' скован и не может подойти', 'info'); return true;
     }
     e.approach--;
-    if (!e.approachSlowed && e.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && f.src && String(f.src).charAt(0) === 'h'; })) { e.approachSlowed = true; e.approach++; }
+    if (!e.boss && !e.approachSlowed && e.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && f.src && String(f.src).charAt(0) === 'h'; })) { e.approachSlowed = true; e.approach++; }
     emit(st, { t: 'eskill', src: e.id, id: 'approach', name: 'Сближение', icon: '🏃' });
     log(st, e.name + ' сближается', 'info');
     return true;
