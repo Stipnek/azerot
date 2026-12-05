@@ -170,7 +170,7 @@
   }
   function legacyElwynnGoTake(k) {
     const q = QUESTS[qIdx(k)];
-    travel(q.t, function () { setQ(k, 1); S.qsel = k; S.qopen = true; renderMap(); });
+    travel(q.t, function () { setQ(k, 1); questAcceptSound(); S.qsel = k; S.qopen = true; renderMap(); });
   }
   function legacyElwynnGoTurn(k) {
     const q = QUESTS[qIdx(k)];

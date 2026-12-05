@@ -10,12 +10,13 @@ MAP_ASSETS = {
     'DUSKWOOD': 'file_000000006a9081f58eda6c57319bffc7.png',
     'TIRISFAL': 'file_00000000ebf881f5a401dd8c3ad2c6a5.png',
 }
-# Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py write these files).
+# Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py write these files).
 DATA_PREFIX = b'__AZEROT_DATA_'
 DATA_FILES = {
     'TALENT_WINDOW': 'talent-window.json',
     'SPEC_SOUND': 'spec-sound.json',
     'LEVEL_SOUND': 'level-sound.json',
+    'QUEST_SOUND': 'quest-sound.json',
 }
 
 def inline_data(data, root):

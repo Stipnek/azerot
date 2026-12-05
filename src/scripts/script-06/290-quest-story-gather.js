@@ -120,7 +120,7 @@
   function elwynnGatherGo(k) {
     const C = elwynnGatherCfg(), q = QUESTS[qIdx(k)], hero = S.hero, s = qState(k);
     if (!q || !elwynnGatherFree() || !qOpen(qIdx(k))) return;
-    if (s === 0) { travel(q.t, function () { if (S.hero !== hero || qState(k) !== 0) return; setQ(k, 1); S.qsel = k; S.qopen = false; renderMap(); elwynnGatherMsg('Задание принято. Выбери связку древесины на карте.'); }); return; }
+    if (s === 0) { travel(q.t, function () { if (S.hero !== hero || qState(k) !== 0) return; setQ(k, 1); questAcceptSound(); S.qsel = k; S.qopen = false; renderMap(); elwynnGatherMsg('Задание принято. Выбери связку древесины на карте.'); }); return; }
     if (s !== 1) return;
     travel(C.place, function () { if (S.hero !== hero) return; S.qopen = false; renderMap(); elwynnGatherMsg('Выбери связку древесины на карте.'); });
   }
