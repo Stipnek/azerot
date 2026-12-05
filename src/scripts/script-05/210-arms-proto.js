@@ -149,12 +149,12 @@
     h.proto = 'arms'; h.tal = Object.assign({}, alloc); h.ai = 'warrior_armsproto'; h.pids = []; h.skills = armsKit(lvl, alloc);
     h.parryBase = ARMS_PROTO.deflectionPerRank * (alloc.deflection || 0); h.sweepCharges = 0; h.sweepTurns = 0;
     if (alloc.tactical > 0 && h.maxRage) h.rage = Math.min(h.maxRage, (Number(h.rage) || 0) + ARMS_PROTO.tacticalRage * alloc.tactical);
-    h.specName = lvl < ARMS_PROTO.specLevel ? 'Учебный набор (прототип)' : 'Оружие (прототип)';
+    h.specName = lvl < ARMS_PROTO.specLevel ? 'без специализации (прототип)' : 'Оружие (прототип)';
     if (p.integratedArms === true) {
       h.integratedArms = true; h.skills = api.armsIntegrated.kit(lvl, alloc, !!p.main);
       h.impCharge = alloc.impcharge > 0 ? alloc.impcharge : 0;
       if (h.weapon === 'axe' || h.weapon === 'polearm') h.crit += WEAPON_SPEC.critPerRank * (alloc[h.weapon] || 0); /* Classic: +1% крита за ранг с этим оружием */ /* шаг 3б: «Улучшенный рывок» — +3/+6 ярости к Рывку (WARRIOR_CHARGE), не к началу боя */
-      h.specName = lvl < TALENT_CFG.specLevel ? 'Учебный набор' : 'Оружие';
+      h.specName = lvl < TALENT_CFG.specLevel ? 'без специализации' : 'Оружие';
     }
   }
   function protoSetupAll(st, opts) {

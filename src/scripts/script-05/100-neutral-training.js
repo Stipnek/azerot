@@ -10,7 +10,7 @@
     if (!isNeutralTraining(p)) return;
     const key = NEUTRAL_BASE_SPEC[p.cls], base = CLASSES[p.cls].specs[key];
     const hs = heroStats(p.cls,key,h.level,p.statBonuses), rb = p.rb || 0;
-    Object.assign(h, {neutralTraining:true,spec:null,ai:'neutral_training',specName:'Учебный набор',role:'training',
+    Object.assign(h, {neutralTraining:true,spec:null,ai:'neutral_training',specName:'без специализации',role:'training',
       maxHp:Math.round(hs.hp*(1+rb)),atk:hs.rawAtk*(1+rb),armor:hs.armor,res:base.res,
       spd:base.spd,crit:base.crit,threatMult:1,type:base.type,healPow:0,
       fury:false,shadowform:false,pids:[],skills:api.neutralTraining.active(p.cls,h.level),primary:hs.primary,

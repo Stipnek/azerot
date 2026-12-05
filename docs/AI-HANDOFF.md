@@ -16,6 +16,8 @@ Owner decisions 2026-12-05: reference is **patch 1.12.1** (last before TBC) for 
 
 Next: the owner is play-testing and will bring bugs and questions to a new session (prompt in [next-session-prompt.md](next-session-prompt.md)); then «Шаг 4г» PR B, step 5, step 6.
 
+Branch `ccr-cb950983-oeleah` (not merged): owner decision on hybrid talents recorded (work map, «Потом»); «Шаг 4г» PR B — the term «Учебный набор» removed from every screen, battle unchanged (see work map).
+
 Known flaky test: `test_dot_death_browser.py` failed once in CI on `265e683` (the dummy died from a wand hit before the Corruption tick; rerun passed).
 
 ## Working facts
