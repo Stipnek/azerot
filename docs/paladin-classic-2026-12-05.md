@@ -1,0 +1,132 @@
+# Паладин по Classic 1.12 — план (2026-12-05)
+
+Решения владельца 2026-12-05 (work map, шаг 5): паладин целиком — тренер 1.12, все ауры (одна активная; игрок выбирает ауру своему герою — новое поле сохранения разрешено; ИИ по роли и без повтора ауры другого паладина), благословения по роли, Экзорцизм и Изгнание нежити по типу врага (типы существ и школы магии сделаны: `script-05/205-creature-schools.js`), три дерева талантов. Без временных заглушек: выпуск, когда работает всё. Воскрешение в бою — только у легендарных героев (Искупление не переносится). Образец — жрец (`225-priest-classic.js`, `PRIEST_SPEC`/`PRIEST_*` в `240-spec-talents.js`, `src/talents/priest.json`).
+
+Источник таблиц: warcraft.wiki.gg «Paladin abilities (Classic)», раздел Classic (MediaWiki API, получено 2026-12-05). «Ветка в вики» — к какой ветке вики относит умение тренера; у нас умения тренера одинаковы у всех спеков, как у жреца.
+
+## Что есть сейчас (до переделки)
+
+`ABILITY_UNLOCKS` паладина — своё расписание: Шок Света и Освящение с 1 (в Classic — таланты), Святой щит 23, Божественное одобрение 30, Печать повиновения 25 (таланты), Молот гнева 30 (Classic 44), Молот правосудия 20–30 (Classic 8). ИИ — `paladin_holy/prot/ret` в `150-hero-ai.js`; учебный режим до 10 — `neutralTrainingAct` (`crusader`, `judgement`, `holylight`, `hoj`). `CLASS_TOOLS`: Защита — Праведное неистовство и Аура воздаяния с 15, Свет — Печать праведности с 1. Подлечивание не-лекарем — `OFF_HEAL` (Свет небес).
+
+## Предлагаемая адаптация умений тренера (до 30)
+
+| Ур. | Умение | В автобое |
+|---|---|---|
+| 1 | Свет небес; Печать праведности; Аура благочестия | лечение; печать — удары добавляют урон Светом; аура — броня отряду весь бой |
+| 4 | Правосудие; Благословение могущества | Правосудие поглощает печать; благословение — атака союзнику весь бой (без хода, как Стойкость) |
+| 6 | Божественная защита; Печать воина Света | невосприимчивость 1–2 хода раз за бой; печать — атака паладина, Правосудие делает врага уязвимым к Свету |
+| 8 | Молот правосудия; Очищение | оглушение (не босса); Очищение — когда у врагов будут яды/болезни (шаг 5) |
+| 10 | Возложение рук; Благословение защиты | полное лечение раз за бой; физическая неуязвимость союзнику на ход |
+| 14 | Благословение мудрости | мана лекарям/кастерам |
+| 16 | Праведное неистовство; Аура воздаяния | угроза ×1,6; урон Светом ударившему |
+| 18 | Благословение свободы | снять сеть/корни/замедление с союзника |
+| 20 | Экзорцизм; Вспышка Света | Экзорцизм — только нежить и демоны; быстрое лечение |
+| 22 | Аура сосредоточенности; Печать справедливости | меньше сбитых кастов; печать — шанс оглушить (адаптация) |
+| 24 | Изгнание нежити | страх на нежить (не босса) |
+| 26 | Благословение спасения | −30% угрозы союзнику |
+| 28 | Аура защиты от тёмной магии | сопротивление Тьме отряду (школы готовы) |
+| 30 | Печать Света; Божественное вмешательство | удары лечат; вмешательство — не переносится (вне боя/рейд) |
+
+Не переносятся: Искупление (воскрешение — только легендарки), Чувство нежити, призыв коней, Божественное вмешательство. Выше 30 (вернутся с потолком 60): ауры огня/льда (32/36), Божественный щит 34, Мудрость Света 38, Молот гнева 44, Гнев небес 50 и т. д.
+
+## Открытые вопросы до кода
+
+- Раскладка деревьев в окне талантов (колонки узлов) и фоны трёх деревьев: в вики нет колонок; нужен источник раскладки Classic (Wowhead classic talent calculator недоступен из облака — www.wowhead.com отвечает 403).
+- Эффекты талантов рядов 6–7 (Святой щит, Шок Света, Покаяние) доступны только с 40 — делать сразу (тестовый потолок 60) или пометить, как Облик Тьмы жреца.
+
+## Таблицы Classic 1.12 (вики)
+
+| Ур. | Умение (en) | Ветка в вики | Источник |
+|---|---|---|---|
+| 1 | Devotion Aura | Protection | Trainer |
+| 1 | Holy Light | Holy | Default |
+| 1 | Seal of Righteousness | Holy | Default |
+| 4 | Blessing of Might | Retribution | Trainer |
+| 4 | Judgment | Retribution | Trainer |
+| 6 | Divine Protection | Protection | Trainer |
+| 6 | Seal of the Crusader | Retribution | Trainer |
+| 8 | Hammer of Justice | Protection | Trainer |
+| 8 | Parry | General | Trainer |
+| 8 | Purify | Holy | Trainer |
+| 10 | Blessing of Protection | Protection | Trainer |
+| 10 | Lay on Hands | Holy | Trainer |
+| 12 | Redemption | Holy | The Tome of Divinity |
+| 14 | Blessing of Wisdom | Holy | Trainer |
+| 16 | Retribution Aura | Retribution | Trainer |
+| 16 | Righteous Fury | Protection | Trainer |
+| 18 | Blessing of Freedom | Protection | Trainer |
+| 20 | Exorcism | Holy | Trainer |
+| 20 | Flash of Light | Holy | Trainer |
+| 20 | Sense Undead | Holy | The Tome of Valor |
+| 22 | Concentration Aura | Protection | Trainer |
+| 22 | Seal of Justice | Protection | Trainer |
+| 24 | Turn Undead | Holy | Trainer |
+| 26 | Blessing of Salvation | Protection | Trainer |
+| 28 | Shadow Resistance Aura | Protection | Trainer |
+| 30 | Divine Intervention | Protection | Trainer |
+| 30 | Seal of Light | Holy | Trainer |
+| 32 | Frost Resistance Aura | Protection | Trainer |
+| 34 | Divine Shield | Protection | Trainer |
+| 36 | Fire Resistance Aura | Protection | Trainer |
+| 38 | Seal of Wisdom | Holy | Trainer |
+| 40 | Blessing of Light | Holy | Trainer |
+| 40 | Plate armor | General | Trainer |
+| 40 | Summon Warhorse | Holy | The Tome of Nobility (2) |
+| 42 | Cleanse | Holy | Trainer |
+| 44 | Hammer of Wrath | Holy | Trainer |
+| 46 | Blessing of Sacrifice | Protection | Trainer |
+| 50 | Holy Wrath | Holy | Trainer |
+| 52 | Greater Blessing of Might | Retribution | Trainer |
+| 54 | Greater Blessing of Wisdom | Holy | Trainer |
+| 60 | Greater Blessing of Kings | Protection | Trainer |
+| 60 | Greater Blessing of Light | Holy | Trainer |
+| 60 | Greater Blessing of Salvation | Protection | Trainer |
+| 60 | Greater Blessing of Sanctuary | Protection | Trainer |
+| 60 | Summon Charger | Holy | Judgment and Redemption |
+
+| Ветка | Ряд | Талант (en) | Рангов | Требует |
+|---|---|---|---|---|
+| Holy | 1 | Divine Strength | 5 |  |
+| Holy | 1 | Divine Intellect | 5 |  |
+| Holy | 2 | Spiritual Focus | 5 |  |
+| Holy | 2 | Improved Seal of Righteousness | 5 |  |
+| Holy | 3 | Healing Light | 3 |  |
+| Holy | 3 | Consecration | 1 |  |
+| Holy | 3 | Improved Lay on Hands | 2 |  |
+| Holy | 3 | Unyielding Faith | 2 |  |
+| Holy | 4 | Illumination | 5 |  |
+| Holy | 4 | Improved Blessing of Wisdom | 2 |  |
+| Holy | 5 | Divine Favor | 1 | Illumination |
+| Holy | 5 | Lasting Judgement | 3 |  |
+| Holy | 6 | Holy Power | 5 |  |
+| Holy | 7 | Holy Shock | 1 | Divine Favor |
+| Protection | 1 | Improved Devotion Aura | 5 |  |
+| Protection | 1 | Redoubt | 5 |  |
+| Protection | 2 | Precision | 3 |  |
+| Protection | 2 | Guardian's Favor | 2 |  |
+| Protection | 2 | Toughness | 5 |  |
+| Protection | 3 | Blessing of Kings | 1 |  |
+| Protection | 3 | Improved Righteous Fury | 3 |  |
+| Protection | 3 | Shield Specialization | 3 | Redoubt |
+| Protection | 3 | Anticipation | 5 |  |
+| Protection | 4 | Improved Hammer of Justice | 3 |  |
+| Protection | 4 | Improved Concentration Aura | 3 |  |
+| Protection | 5 | Blessing of Sanctuary | 1 |  |
+| Protection | 5 | Reckoning | 5 |  |
+| Protection | 6 | One-Handed Weapon Specialization | 5 |  |
+| Protection | 7 | Holy Shield | 1 | Blessing of Sanctuary |
+| Retribution | 1 | Improved Blessing of Might | 5 |  |
+| Retribution | 1 | Benediction | 5 |  |
+| Retribution | 2 | Improved Judgement | 2 |  |
+| Retribution | 2 | Improved Seal of the Crusader | 3 |  |
+| Retribution | 2 | Deflection | 5 |  |
+| Retribution | 3 | Vindication | 3 |  |
+| Retribution | 3 | Conviction | 5 |  |
+| Retribution | 3 | Seal of Command | 1 |  |
+| Retribution | 3 | Pursuit of Justice | 2 |  |
+| Retribution | 4 | Eye for an Eye | 2 |  |
+| Retribution | 4 | Improved Retribution Aura | 2 |  |
+| Retribution | 5 | Two-Handed Weapon Specialization | 3 |  |
+| Retribution | 5 | Sanctity Aura | 1 |  |
+| Retribution | 6 | Vengeance | 5 | Conviction |
+| Retribution | 7 | Repentance | 1 |  |
