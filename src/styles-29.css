@@ -287,14 +287,16 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 #bossbar .wtf-img{left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
 #bossbar .wtf-por{left:59.77%;top:13.28%;width:21.875%;height:43.75%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a4a33,#17120c);display:grid;place-items:center;font-size:12cqw;overflow:hidden;z-index:1}
 #bossbar .wtf-por .az-skill-icon,#bossbar .wtf-por img{width:100%;height:100%}
-#bossbar .wtf-name{left:12.11%;top:19.53%;width:44.92%;height:12.5%;background:#c40000b3;display:flex;align-items:center;justify-content:center;z-index:1}
+#bossbar .wtf-name{left:12.11%;top:19.53%;width:44.92%;height:12.5%;background:linear-gradient(to bottom,rgba(255,40,40,.95) 0%,rgba(220,0,0,.9) 40%,rgba(140,0,0,.75) 100%);display:flex;align-items:center;justify-content:center;z-index:1}
 #bossbar .wtf-name span{color:#ffd100;font:600 4.4cqw/1 Georgia,'Times New Roman',serif;text-shadow:0 1px 1px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
 #bossbar .wtf-hp,#bossbar .wtf-mp{left:12.11%;width:44.92%;background:#000a;overflow:hidden;z-index:1}
 #bossbar .wtf-hp{top:32.03%;height:8.59%}
 #bossbar .wtf-mp{top:41.41%;height:7.81%}
 #bossbar .wtf-hp i,#bossbar .wtf-mp i{position:absolute;inset:0 auto 0 0;transition:width .3s}
-#bossbar .wtf-hp i{background:#00d000}
-#bossbar .wtf-mp i{background:#0000ff}
-#bossbar .wtf-hp .bt{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:600 3.3cqw/1 system-ui,sans-serif;text-shadow:0 0 2px #000,0 1px 1px #000;z-index:2}
+/* как UI-StatusBar в Classic: серый градиент с бликом сверху, тонированный чистым зелёным / синим */
+#bossbar .wtf-hp i{background:linear-gradient(to bottom,#8cff8c 0%,#3cf03c 18%,#00d200 45%,#00a000 70%,#006400 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.4)}
+#bossbar .wtf-mp i{background:linear-gradient(to bottom,#8c8cff 0%,#3c3cff 18%,#0000e6 45%,#0000a8 70%,#000064 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.4)}
+#bossbar .wtf-hp i::after,#bossbar .wtf-mp i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
+#bossbar .wtf-hp .bt{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:600 3.1cqw/1 Arial,Helvetica,sans-serif;text-shadow:0 0 2px #000,0 1px 1px #000;z-index:2}
 #bossbar .wtf-hp #bb-p u{position:absolute;top:0;bottom:0;width:2px;background:#ffd75e;z-index:1}
 #bossbar .wtf-lv{left:78.1%;top:50%;transform:translate(-50%,-50%);z-index:4;font:700 4.2cqw/1 Georgia,'Times New Roman',serif;text-shadow:0 0 2px #000,0 1px 2px #000}
