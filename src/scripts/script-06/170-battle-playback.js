@@ -116,11 +116,12 @@
   }
   function tick() {
     const mySt = st, evs = B.step(st);
+    questSyncKills(st).forEach(function (t) { addLine('Задание: ' + t, 'info'); });
     barCount(evs);
     playTurn(evs, function () {
       if (st !== mySt) return;
       playing = false;
-      updateTokens(); renderOrder(); renderEnrage();
+      updateTokens(); renderOrder(); renderEnrage(); renderPull();
       if (st.over) finish(); else schedule();
     });
   }

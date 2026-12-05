@@ -274,3 +274,9 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 #skillbar .abrow .ab.sit.pre{opacity:1}
 #skillbar .abrow .ab.sit.empty{background:#0006;border-style:dashed;border-color:#ffd75e66}
 .ffct.immune{color:#f2f2f2;font-size:.8em}
+
+/* owner 2026-12-05 (пулл): кнопка «Пулл» горит, когда можно подтянуть врага; выключенная — тусклая */
+/* 9-я ячейка справа на панели умений (владелец 2026-12-05); выключенная — затемнена, как недоступное умение */
+#skillbar .ab.pullc{cursor:pointer;margin-left:6px}
+@media (orientation: portrait){#skillbar .abrow.has-pull{gap:1cqw}#skillbar .abrow.has-pull .ab{width:8.2cqw;height:8.2cqw;font-size:4.4cqw;border-width:.5cqw}#skillbar .abrow.has-pull .wico{width:7.6cqw;height:7.6cqw}}
+#skillbar .ab.pullc.unusable{cursor:default}

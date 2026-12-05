@@ -169,6 +169,8 @@
   }
   $('result').addEventListener('click', function (ev) { const t = ev.target.closest('[data-bdtab]'); if (t && $('az-sum')) { bdTab = t.dataset.bdtab; $('az-sum').innerHTML = bdMeterHtml(); return; } const r = ev.target.closest('.mrow[data-bd]'); if (r) toggleBd(r); });
   $('result').addEventListener('keydown', function (ev) { if (ev.key !== 'Enter' && ev.key !== ' ') return; const r = ev.target.closest('.mrow[data-bd]'); if (r) { ev.preventDefault(); toggleBd(r); } });
+  $('skillbar').addEventListener('click', function (ev) { if (ev.target.closest('#pull') && st && !st.over) doPull(); });
+  $('skillbar').addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('#pull') && st && !st.over) { ev.preventDefault(); doPull(); } });
   $('quit').addEventListener('click', function () { if (st && st.test && !st.over) { st.over = true; st.result = 'test'; log0Stop(); finish(); } else toPrep(); });
   function log0Stop() { try { addLine('Проба остановлена', 'good'); } catch (e) {} }
   window.addEventListener('resize', function () { if (st) drawAggro(); });

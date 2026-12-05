@@ -62,10 +62,16 @@ const start = source.indexOf('function prepareQuestEnemies(');
 assert.ok(start >= 0);
 const fnSrc = source.slice(start, source.indexOf('\n', start));
 const ctx = vm.createContext({ B: { ENCOUNTERS: { q: { size: 1, level: 25, enemies: [] }, g: { size: 3, level: 25, enemies: [] } }, SOLO_MAX_ENEMIES: 2 }, questProgress: () => [] });
+const solo = source.indexOf('function questSoloEnc('); assert.ok(solo >= 0);
+vm.runInContext(source.slice(solo, source.indexOf('\n', solo)), ctx);
 vm.runInContext(fnSrc, ctx);
-vm.runInContext("prepareQuestEnemies({ k: 'q', goals: [{ enemy: 'dw_wolf', count: 10 }] }); prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_ghoul', count: 2 }, { enemy: 'dw_spider', count: 5 }] });", ctx);
-assert.equal(ctx.B.ENCOUNTERS.q.enemies.length, 2, 'solo goal fight at 25 spawns two');
-assert.equal(ctx.B.ENCOUNTERS.q.packSize, 2);
+// owner 2026-12-05 (pull): a solo goal fight starts with 1–3 random enemies, never more than the kills still needed.
+const seen = {};
+for (let r = 0; r < 60; r++) { vm.runInContext("prepareQuestEnemies({ k: 'q', goals: [{ enemy: 'dw_wolf', count: 10 }] });", ctx); seen[ctx.B.ENCOUNTERS.q.enemies.length] = true; }
+assert.deepEqual(Object.keys(seen).sort(), ['1', '2', '3'], 'solo goal fight starts with 1, 2 or 3 enemies');
+assert.equal(ctx.B.ENCOUNTERS.q.packSize, 2, 'packSize (group budget only) keeps the old cap');
+for (let r = 0; r < 30; r++) { vm.runInContext("prepareQuestEnemies({ k: 'q', goals: [{ enemy: 'dw_wolf', count: 1 }] });", ctx); assert.equal(ctx.B.ENCOUNTERS.q.enemies.length, 1, 'no more than the kills left'); }
+vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_ghoul', count: 2 }, { enemy: 'dw_spider', count: 5 }] });", ctx);
 assert.equal(ctx.B.ENCOUNTERS.g.enemies.length, 3, 'group goal fight spawns three');
 assert.equal(ctx.B.ENCOUNTERS.g.packSize, 3);
 console.log('bal05/06 curves ok: three heroes ' + three + ', two heroes ' + two);

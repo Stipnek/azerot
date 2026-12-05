@@ -96,14 +96,35 @@ const SPR = {};
     const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
     hs.forEach(function (h, i) { const t = toks[h.id]; if (t) { const p = heroPos(i); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     st.pets.forEach(function (pt) { const t = toks[pt.id]; if (t) { const p = petPos(hs, pt); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
-    st.enemies.forEach(function (e, i) { const t = toks[e.id]; if (t) { const p = foePos(i); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
+    st.enemies.forEach(function (e, i) { const t = toks[e.id]; if (t) { const p = foePos(foeSlotOf(e, i)); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     drawAggro();
   }
   if (PORTRAIT_MQ.addEventListener) PORTRAIT_MQ.addEventListener('change', relayout);
+  /* owner 2026-12-05 (пулл): подтянутый враг встаёт на первое место без живого врага, труп с этого места убирается. */
+  function foeSlotOf(e, i) { return e.slot != null ? e.slot : Math.min(4, i); }
+  function placePulled(e) {
+    const used = {}; st.enemies.forEach(function (o, i) { if (o !== e && o.hp > 0 && !o.ghost) used[foeSlotOf(o, i)] = true; });
+    let s = 0; while (s < 4 && used[s]) s++;
+    e.slot = s;
+    st.enemies.forEach(function (o, i) { if (o !== e && o.hp <= 0 && foeSlotOf(o, i) === s && toks[o.id]) toks[o.id].el.hidden = true; });
+  }
+  function renderPull() {
+    const b = document.getElementById('pull'); if (!b) return; /* 9-я ячейка панели умений, есть только в одиночных заданиях на убийство */
+    const k = st && !st.test && !st.over ? questPullKey(st) : null;
+    b.classList.toggle('unusable', !k); b.setAttribute('aria-disabled', k ? 'false' : 'true');
+    b.title = k ? 'Пулл: подтянуть ещё врага (' + B.ENEMIES[k].name + ')' : 'Пулл: на поле 5 врагов или для задания уже хватает';
+  }
+  function doPull() {
+    const k = questPullKey(st); if (!k) return;
+    const e = B.pullEnemy(st, k); if (!e) return;
+    placePulled(e); syncFoes(); updateTokens();
+    while (logIdx < st.log.length) { const l = st.log[logIdx++]; addLine(l.text, l.cls); }
+    renderLog(); renderOrder(); renderEnrage(); renderPull(); drawAggro();
+  }
   function syncFoes() {
     if (st.enemies.length <= shownFoes) return;
     st.enemies.slice(shownFoes).forEach(function (e, j) {
-      const idx = Math.min(4, shownFoes + j);
+      const idx = foeSlotOf(e, shownFoes + j);
       $('tokens').insertAdjacentHTML('beforeend', tokHtml(e, foePos(idx)));
       bindTok(e);
       if (!reduced) toks[e.id].el.animate([{ opacity: 0, transform: 'translate(-50%, -100%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%, -100%) scale(1)' }], { duration: 450, easing: 'ease-out' });
