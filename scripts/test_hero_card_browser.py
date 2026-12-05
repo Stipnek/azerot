@@ -90,8 +90,12 @@ try:
             assert pg.evaluate(CARD) is None and pg.evaluate("()=>document.getElementById('pause').textContent") == 'Пауза', 'tap outside did not close the card'
             pg.locator('#tokens .tok.hero:not(.pet) .tc[aria-label="Бранн"]').click(); assert pg.evaluate(CARD)['name'].startswith('Бранн')
             # owner 2026-12-03: the enemy gets the same card — level, HP bar (∞ for the polygon dummy), effects with WoW icons, target, no book
-            pg.evaluate("()=>document.querySelector('#tokens .tok.foe .tc').click()")  # the open hero card may cover the enemy on the phone; the card swaps, not closes
-            c = pg.evaluate(CARD)
+            # the enemy may have no effect at this moment (2026-12-05: flaky): reopen its card until an effect is on it
+            for _ in range(40):
+                pg.evaluate("()=>document.querySelector('#tokens .tok.foe .tc').click()")  # the open hero card may cover the enemy on the phone; the card swaps, not closes
+                c = pg.evaluate(CARD)
+                if c and c['eff']: break
+                pg.wait_for_timeout(250)
             assert c['hero'] and c['book'] is None and c['sub'].startswith('20 ур.') and c['rage'] is None, c
             assert pg.evaluate("()=>document.querySelector('#card .az-card-bar.hp span').textContent") == '∞'
             assert pg.evaluate("()=>/^Цель: /.test(document.querySelector('#card .az-card-tgt').textContent)")

@@ -21,4 +21,4 @@ Next by plan: step 5 (mobs of Elwynn and Westfall), then step 6 (Westfall quests
 - Saves: `azeroth-arms-hero-v1` (hero mode, the released game), `azeroth-ab-setup-v5` (ordinary preview). Browser tests use synthetic saves only.
 - Local browser tests: `pip install playwright==1.63.0` (matches the preinstalled Chromium). A hero below 10 in hero mode needs `autoSpec15: {version: 1, chosen: null, roll: <0..1>}` to get the neutral training set.
 - Sources of Classic data: `nether.wowhead.com/classic/tooltip/item|spell/<id>` works from the cloud (www.wowhead.com answers 403); original 1.12 FrameXML: `AtheneGenesis/Vanilla_enUS_FrameXML`; textures: `Gethe/wow-ui-textures`, branch `classic`.
-- Browser tests not wired into CI (run them locally when touching their area): `test_dot_death_browser.py`, `test_hero_stats_browser.py`, `test_level_notify_browser.py`, `test_spec_switch_browser.py`, `test_starter_kit_browser.py`.
+- Every browser test runs in CI (2026-12-05: five tests moved into the `stats-notify-starter` shard of `hero-layout.yml`; the flaky hero-card and DoT-death tests fixed).

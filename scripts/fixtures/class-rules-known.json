@@ -1,5 +1,5 @@
 {
- "_comment": "Known class-rule violations at ae2e70e, keyed by rule; value = finding id in docs/bug-hunt-2026-11-28.md. Remove an entry when its fix makes the rule pass; never add one without a report id.",
+ "_comment": "Known class-rule violations at ae2e70e, keyed by rule; value = finding id in docs/archive/bug-hunt-2026-11-28.md. Remove an entry when its fix makes the rule pass; never add one without a report id.",
  "known": {
   "approach-melee:druid:resto": "1.1",
   "cast:companion:priest:15:desperate": "4V1",
