@@ -37,6 +37,18 @@
       $('now').innerHTML = '<span class="ic" aria-hidden="true">' + icon + '</span><span><b>' + colorName(u) + ': «' + esc(nm) + '»</b><br><span class="l2">' + l2 + '</span></span>';
       if (au && adm) addLine(u.name + ': «' + au.name + '» по ' + B.byId(st, adm.tgt).name + ', ' + Math.round(admSum) + (adm.crit ? ', крит' : ''), side);
       if (logTxt) addLine(logTxt, hlv.length && !dm.length ? 'heal' : side);
+    } else {
+      /* owner 2026-12-04 (Garrick): a unit killed by a periodic tick at the start of its own turn has no action, so the banner kept the
+         previous turn and the death looked causeless. Show the lethal tick: whose effect, on whom, how much. */
+      evs.forEach(function (e) {
+        if (e.t !== 'death') return;
+        const tick = evs.filter(function (d) { return d.t === 'dmg' && d.dot && d.tgt === e.id; }).pop(), v = tick && B.byId(st, tick.tgt), s0 = tick && B.byId(st, tick.src);
+        if (!tick || !v || !s0) return;
+        const nm2 = tick.fx || 'Урон по времени', amt2 = Math.round(tick.amt + (tick.absorbed || 0));
+        $('now').className = 'banner' + (s0.side === 'enemy' ? ' foe' : '');
+        $('now').innerHTML = '<span class="ic" aria-hidden="true">☠️</span><span><b>' + colorName(s0) + ': «' + esc(nm2) + '»</b><br><span class="l2">по ' + colorName(v) + ': <b>' + amt2 + '</b></span></span>';
+        addLine(s0.name + ': «' + nm2 + '» по ' + v.name + ', ' + amt2, s0.side === 'hero' ? 'h' : 'e');
+      });
     }
     if (!holdLog) while (logIdx < st.log.length) { const l = st.log[logIdx++]; addLine(l.text, l.cls); }
     evs.forEach(function (e) { if (e.t === 'oom') say(B.byId(st, e.id), 'oom'); });

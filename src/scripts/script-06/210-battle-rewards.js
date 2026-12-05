@@ -108,7 +108,7 @@
     if (!win && st.enrageStacks > 0) tip = 'Бой затянулся, и враги вошли в ярость: не хватило урона' + (oomAny ? ', а у лекарей кончилась мана' : '') + '. Попробуй взять ещё одного бойца вместо второго лекаря или танка.';
     else if (!win && !roles.tank) tip = 'Без танка враги бьют самых опасных героев. Поставь кого-то танком: воина, паладина или друида.';
     else if (!win && !roles.heal) tip = 'Без лекаря отряд не восполняет урон. Поставь кого-то лекарем: жреца, паладина или друида.';
-    else if (!win) tip = 'Попробуй другой состав: против сильных ударов хорошо работает «Аура благочестия» паладина.';
+    else if (!win) tip = 'Попробуй другой состав или вернись, когда отряд станет сильнее.'; /* step 4a: no leader-aura advice */
     const xp = B.xpFor(S.level, B.ENCOUNTERS[st.encounter]);
     const qDone = win && !S.amb && (!run || run.state === 'cleared') && qState(S.enc) === 1 && recordQuestVictory(S.enc,st);
     if (qDone) setQ(S.enc, 2);

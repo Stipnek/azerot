@@ -284,7 +284,7 @@
       if (u.effects.indexOf(f) === -1) continue;
       const src = f.src ? byId(st, f.src) : null;
       if (f.kind === 'dot' && src) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.mult; f.tick = (f.tick || 0) + 1; if (src.pids && src.pids.indexOf('nightfall') !== -1 && f.name === 'Порча' && st.rnd() < 0.10) addEffect(src, { kind: 'nfb', turns: 4, src: src.id, name: 'Сумерки', icon: '🌌' }); const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, noCrit: !!src.proto, fx: f.name, skill: f.skill }); if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); }
-      if (f.kind === 'hot' && src && src.hp > 0) heal(st, src, u, f.amt, { hot: true, fx: f.name });
+      if (f.kind === 'hot' && src) heal(st, src, u, f.amt, { hot: true, fx: f.name }); /* owner 2026-12-04: effects cast before death keep ticking until they expire */
     }
     if (u.hp <= 0) return;
     u.effects = u.effects.filter(function (f) { if (f.kind === 'enrage') return true; f.turns--; return f.turns > 0; });
