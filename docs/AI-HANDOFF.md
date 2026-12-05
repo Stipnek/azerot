@@ -2,7 +2,11 @@
 
 > **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
 
-## Current handoff (2026-12-04, step 4a: leader auras removed)
+## Current handoff (2026-12-05, texture revision and skill book scroll)
+
+Branch `ccr-a39148bc-4wjuic` from main `2f6cc88`. Owner approved in chat («внедряй в лайв»): Classic interface textures from `Gethe/wow-ui-textures` (`classic` branch) for the boss frame, every bar (UI-StatusBar), name background and skull; WoW icons for kobolds, murlocs, VanCleef and the Defias; boss portrait no longer sticks from the previous battle; «Умения» scrolls and its tiles are even. Presentation only, battle fingerprint unchanged. Details: [slice-1-work-map.md](slice-1-work-map.md), end of «Шаг 4а» notes. Next by plan: step 5 (mobs; full enemy → icon table first).
+
+## Previous handoff (2026-12-04, step 4a: leader auras removed)
 
 Branch `claude/youthful-johnson-x5umku` from main `0df02e0` (PR #70 merged). Owner decision: leader auras (`AURAS`, `leaderAura`, `st.aura`, resonances) are gone from the engine and the interface; no balance compensation. Paladin Classic abilities (Retribution Aura `retaura`) stay. Saves never stored the aura; no migration, keys unchanged. Battle fingerprint regenerated: 300/300 changed, wins 212 → 197; `sim_early` unchanged; `sim_class_audit` party 15 dropped most (Arms 57% → 10%). The part file name `080-battle-consts-auras.js` was kept (no renames). Details, numbers and the Classic comparison: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 4а». Same PR: short battle log and turn banner, skill book texts as WoW tooltips (tests `test_battle_log_short.cjs`, `test_book_texts.cjs`). Owner said «ок» 2026-12-04; PR #71 open, merge only on the owner's separate command.
 
