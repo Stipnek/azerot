@@ -1,5 +1,7 @@
 # Общая кривая силы врагов — отчёт (2026-11-23)
 
+> **Адреса в коде (2026-12-05):** номера строк и файлы `script-05.txt` / `script-06.txt` / `*.edits.json` ниже относятся к дате документа. Сейчас: квесты `QUESTS`, `V56_*`, места `NEWP` — `src/scripts/script-06/260-world-content.js`; враги и бои `ENEMIES`, `ENCOUNTERS` — `src/scripts/script-05/030-enemies-encounters.js`; кривая врагов `ENEMY_CURVE` — `050-enemy-curves.js`; `spawnEnemy` — `110-battle-setup.js`. Манифесты правок запечены в исходники 2026-12-03 ([source-map.md](source-map.md)).
+
 > **Статус 2026-11-26:** кривая врагов и сдвиг уровней влиты в main и опубликованы. Пять ключей сдвига написаны с ошибкой и не применяются. Открытые решения — в [OPEN-WORK](OPEN-WORK.md) (BAL-01…BAL-04).
 
 Статус: тестовая ветка `work/enemy-curve` от `work/first-quests-balance`. Не слито, не опубликовано, `main` не менялся.

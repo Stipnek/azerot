@@ -16,9 +16,9 @@ Practical rules for the owner, Claude and other AI helpers (e.g. Perplexity). Sh
 
 ## The loop for every change
 
-1. **Pick one item** from [OPEN-WORK.md](OPEN-WORK.md). If it has no ID, add it first. If it needs a decision, the owner decides before code.
+1. **Pick the next step** of [slice-1-work-map.md](slice-1-work-map.md) (or an item of [OPEN-WORK.md](OPEN-WORK.md)). If it needs a decision, the owner decides before code.
 2. **Branch from current main**: `fix/<topic>`, `feat/<topic>`, `docs/<topic>`, `chore/<topic>`. One item per branch. Never two agents on one branch at the same time.
-3. **Change the owning source layer**: the script source `src/scripts/script-NN.txt`, `src/core/`, or generated data through its generator. Never edit generated HTML. Edit manifests (`*.edits.json`) are retired since 2026-12-03; `scripts/check_source_edits.py` rejects them.
+3. **Change the owning source layer**: the script source `src/scripts/script-NN.txt` or the part `src/scripts/script-05|06/NNN-<system>.js` ([source map](source-map.md)), `src/core/`, or generated data through its generator. Never edit generated HTML. Edit manifests (`*.edits.json`) are retired since 2026-12-03; `scripts/check_source_edits.py` rejects them.
 4. **Run local checks before pushing**:
    ```sh
    python3 scripts/check_source_edits.py
@@ -44,7 +44,7 @@ Practical rules for the owner, Claude and other AI helpers (e.g. Perplexity). Sh
 - **Measure balance.** Change balance numbers only with a simulation or play-test result before and after; record it in the PR. If the simulator disagrees with real play, fix the simulator first.
 - **Protect saves.** Never rename save keys or stable IDs. Any change to saved data needs a migration and a test with an old save. Back up real saves before testing; tests use isolated synthetic saves.
 - **Play the release.** Every release ends with the owner playing the changed part on the real site (phone and desktop when relevant).
-- **Keep one source of truth.** Requirements in OPEN-WORK, decisions in design docs, history in `docs/archive/` and git. No parallel task lists in chats.
+- **Keep one source of truth.** The current plan in the work map, older requirement IDs in OPEN-WORK, decisions in design docs, history in `docs/archive/` and git. No parallel task lists in chats.
 
 ## Brief template for an AI helper task
 

@@ -1,5 +1,7 @@
 # Training roles and specialization transition — 2026-11-21
 
+> **Update 2026-12-05:** the specialization choice moved from own level 15 to 10 with Classic talents (work map step 3b, PR #57); neutral training now covers levels 1–9. Statements about 15 below describe their date.
+
 ## Status
 
 User-approved general design policy, reconciled 2026-11-24 against source checkpoint `2c2fc62a4d6ebddaf8ac846f399a56fe3d1ee156`. Addendum to [Combat decisions](combat-decisions-2026-11-21.md) and [Passive unlock schedule](combat-passives-2026-11-21.md). This documentation update neither changes gameplay nor executes tests or confirms publication.
@@ -14,9 +16,9 @@ User-approved general design policy, reconciled 2026-11-24 against source checkp
 
 ## Later source evidence: keep scope explicit
 
-The original statement that exact per-class training abilities were entirely unspecified is historical. The later neutral registry defines three teaching actives per class at 2/5/9 for eight classes. [Transition history](spec15-transition-scope.md) records the newer evidence and distinguishes it from the early warrior-only patch.
+The original statement that exact per-class training abilities were entirely unspecified is historical. The later neutral registry defines three teaching actives per class at 2/5/9 for eight classes. [Transition history](archive/spec15-transition-scope.md) records the newer evidence and distinguishes it from the early warrior-only patch.
 
-The inspected UI adapter `src/scripts/script-06.zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-neutral-training.edits.json` enables neutral training only for `k === 'me'` in integration mode with a valid, not-yet-chosen autoSpec15 marker and own level 1..14. Its edits share training skill views, stat identity and contextual descriptions and suppress specialization-derived passive display for neutral actors. It does not automatically convert old heroes or companions.
+The inspected UI adapter (then the manifest `script-06.zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-neutral-training.edits.json`, now `armsLoadout` in `src/scripts/script-06/050-arms-hero.js`; engine side `src/scripts/script-05/100-neutral-training.js`) enables neutral training only for `k === 'me'` in integration mode with a valid, not-yet-chosen autoSpec15 marker and own level 1..14. Its edits share training skill views, stat identity and contextual descriptions and suppress specialization-derived passive display for neutral actors. It does not automatically convert old heroes or companions.
 
 The autoSpec15 path stores a roll for newly created integrated-mode mains and assigns one class DD once from own level 15. Do not equate that scoped DD path with a complete healer/tank training-role catalogue, manual-selection UI for all actors or a validated migration for existing saves. Engine support for a descriptor does not prove every game caller supplies it.
 

@@ -1,58 +1,24 @@
 # Reading the effective game source
 
-> **Update 2026-12-03 (architecture stage 2):** all 166 `*.edits.json` manifests were baked into their `script-NN.txt` bases and `script-06.parts` was removed (owner decision). The source file *is* the effective source now. **Update 2026-12-04 (stage 3):** `script-05` and `script-06` are the folders `src/scripts/script-05/` and `src/scripts/script-06/` of parts `NNN-<system>.js`, glued in name order without separators by `read_source` and `lib_engine_load.cjs`; a script must not exist both as `.txt` and as a folder (map: [source-map.md](source-map.md)). Otherwise: read `src/scripts/script-NN.txt`, then the core modules (`src/core/`, `__AZEROT_CORE_*__`) and generated data (`src/generated/`, `__AZEROT_DATA_*__`) inlined by `scripts/core_sources.py`. The Node loader `scripts/lib_engine_load.cjs` reads the same file and uses the same inliner for data and world maps. The sections on parts and ordered edits below are historical; the reader and builder keep that support only for the frozen baseline round-trip.
-
-Status: source-reading guide, not a complete subsystem map. Base source inspection: `69997572a43473255b0aa2dc35653909bac3ffe9`. Build-variant inspection: `b69e328805f51ae965c3545c040d5cfa4a51032a`. Both revisions are on `work/docs-release-guide`, reviewed 2026-11-24. No builds or tests were executed for this guide.
-
-## Scope and inspected entry points
-
-- [Base HTML builder](../scripts/build_game.py)
-- [Split-source reader](../scripts/split_script_sources.py)
-- [Core inliner](../scripts/core_sources.py)
-- [Node engine loader](../scripts/lib_engine_load.cjs)
-- [Hero variant builder](../scripts/build_arms_hero.py)
-- [Entry-screen builder](../scripts/build_entry_preview.py)
-- [Combined candidate builder](../scripts/build_combined_preview.py)
-
-This page describes source assembly and candidate variants. For release triggers and packaging, see the [release section](../DEVELOPMENT.md#production-boundary). It is not a save-compatibility acceptance report.
+Updated 2026-12-05 against main `fef9fe7`. Earlier versions (with `.parts` directories and ordered `*.edits.json` manifests) are in git history; both mechanisms were retired on 2026-12-03.
 
 ## Source layers
 
 ```text
-Base script file OR ordered source parts
-  -> matching edits.json files in filename order
-  -> core module inlining
-  -> substitution into the HTML template
-  -> base preview/index.html
+src/template.html  (markup, order of style and script blocks)
+  + src/styles.css, src/styles-N.css
+  + src/scripts/script-NN.txt, or the folder src/scripts/script-NN/ (parts NNN-<system>.js glued in name order)
+  + src/core/*.js           inlined at __AZEROT_CORE_*__   (ability progression, talent rules, world maps)
+  + src/generated/*.json    inlined at __AZEROT_DATA_*__   (talent window, sounds, elite frame textures)
+  -> preview/index.html     (scripts/build_game.py)
 ```
 
-Reading a base script alone is not enough to establish effective behavior. An edit may replace that code, and an inserted marker may load a separate core module. Inspect all relevant layers and callers.
-
-## Reading split sources completely
-
-The builder calls `read_source` for each numbered script. If the corresponding `.parts` directory exists, the reader uses its `manifest.json`; otherwise it reads the whole `.txt` file.
-
-Read the manifest and all listed `part-NNN.txt` files in order. The reader requires consecutive names starting at `part-001.txt`, checks for missing or extra matching parts, validates UTF-8, byte lengths and SHA256 values, and checks the reconstructed source length and hash. Each part must be nonempty and no larger than 12000 bytes. This is a project limit, not a guarantee about every AI tool's retrieval or context limits.
-
-If the whole source file is retained, the reader also requires it to match the joined parts byte for byte. Do not treat the whole file and the parts as independent editable versions. Before changing a split source, inspect how its mirror and manifest must be updated together. This guide does not authorize regenerating them blindly.
-
-Record which parts were obtained in full. If retrieval is truncated, obtain the missing content before claiming a complete review.
-
-## Following applied edits
-
-For a script stem, the builder finds matching `*.edits.json` files and sorts their names. Each edit specification must match the original source SHA256 or Git blob SHA1. Its edits then run sequentially on the evolving source; every nonempty old fragment must occur exactly once at the time it is replaced.
-
-Inspect relevant edit files in that same order, including later edits that can change earlier results. Do not rename, reorder, or squash them merely for readability: names affect application order. Such changes require a separate equivalence check and regression review.
-
-## Following core modules
-
-After applying edits, the builder calls `inline_core`. The inspected inliner resolves the ability-progression marker from `src/core/ability-progression.js` (since 2026-12-04 also the talent-rules marker from `src/core/talents.js` and the world-maps marker), rejects duplicate markers when present, and rejects unsafe or unresolved core content. Follow the referenced module rather than treating a marker as the full implementation.
-
-## Node-test loader difference to investigate
-
-The inspected Node engine loader reads the whole `.txt` file directly, then applies sorted edits and inlines core. It does not use the Python split-source reader. The base HTML builder can read the parts and checks them against a retained whole file when present.
-
-This is an observed input-reading difference, not proof that tests currently fail or disagree with the game. Before changing either path, inspect consumers, mirror checks, and fixtures; compare effective source and behavior. No loader changes are included here.
+- The script file or folder *is* the effective source: edit it directly. A script must not exist both as `.txt` and as a folder. `script-05` (engine) and `script-06` (interface) are folders; their parts share one closure, so a function in one part is visible in the others. Map of parts and systems: [source-map.md](source-map.md).
+- `scripts/check_source_edits.py` rejects `*.edits.json` manifests and syntax-checks every script. The builder still reads manifests only for the frozen baseline round-trip (`browser-smoke.yml`, root `game-1.txt` + `game-2.txt`).
+- `scripts/core_sources.py` inlines core modules and generated data; core modules must not contain the text of a core marker.
+- Generated data changes only through its generator: `build_talent_window.py`, `build_level_sound.py`, `build_spec_sound.py`, `build_quest_sound.py`, `build_elite_frame.py` (each has `--check`). Vendored icons: `scripts/icon_assets.py` (`src/assets/icons`, manifest checked by the build).
+- Node tests read a script exactly as the build assembles it through `scripts/lib_engine_load.cjs` (`.source(path)` for text, `()` for the engine). Tests cut pieces of the glued text by anchors such as `'  function X('`.
+- `scripts/build_fingerprint.py` prints commit-independent SHA256 of the built outputs: equal fingerprints prove a change did not alter the game.
 
 ## Build variants
 
@@ -97,8 +63,8 @@ The hero builder inserts a flag; that alone does not prove save isolation or com
 ## Before choosing where to fix a problem
 
 1. Record the exact revision.
-2. Read the base source or all its parts.
-3. Follow matching edits in application order and any inlined core.
+2. Read the script file or all its parts (see [source-map.md](source-map.md)).
+3. Follow inlined core modules and generated data.
 4. Inspect callers, data inputs, saved state, and related tests.
 5. Identify later candidate-build transformations if the affected behavior depends on them.
 6. Choose the owning source layer; do not default to editing generated HTML.

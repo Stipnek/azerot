@@ -8,7 +8,7 @@ The source is split into large script files plus many ordered edits.json patches
 
 ## Recommended work, in order
 
-1. docs/source-map.md: a table mapping each script file to its game subsystem. Safe, no code change. Done 2026-12-04: [source-map.md](source-map.md) (proposal, awaiting owner).
+1. docs/source-map.md: a table mapping each script file to its game subsystem. Safe, no code change. Done 2026-12-04: [source-map.md](../source-map.md) (proposal, awaiting owner).
 2. Move more shared logic into src/core/ one module per PR, only when behavior is unchanged (pattern: commit 1bd84ef). Candidates: inventory, combat, party, training.
 3. Move Node tests that read script-06.txt directly to the same source reader the build uses.
 4. Split script-05 into parts the way script-06 is split, then migrate tests that read script-05.txt.

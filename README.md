@@ -8,7 +8,7 @@ The game was previously named Azerot / Азерот. The repository name, site a
 
 Pocket Azeroth is a non-commercial hobby fan project made for fun. It is not affiliated with, endorsed or sponsored by Blizzard Entertainment. World of Warcraft, Warcraft, Azeroth and related names, characters, quest texts and artwork are trademarks or copyrighted material of Blizzard Entertainment, Inc.
 
-The repository has no licence file. No licence is granted for third-party material, including Blizzard textures and names (see the NOTICE.md inside `classic-original-art-*/`), referenced quest data, music, sounds or icons. If a rights holder asks, the affected material will be changed or removed.
+The repository has no licence file. No licence is granted for third-party material, including Blizzard textures and names (see the NOTICE.md inside `classic-original-art-*/` and `src/assets/ui/`), referenced quest data, music, sounds or icons. If a rights holder asks, the affected material will be changed or removed.
 
 Некоммерческий фан-проект «для души». Не связан с Blizzard Entertainment и не одобрен ею. Права на World of Warcraft, названия, тексты и графику Blizzard принадлежат Blizzard Entertainment, Inc. Лицензии на сторонние материалы нет; по запросу правообладателя материалы будут переделаны или удалены.
 
@@ -23,6 +23,7 @@ The repository has no licence file. No licence is granted for third-party materi
 
 ## Documentation
 - [Documentation index](docs/INDEX.md): the single catalogue of current and archived documents
+- [AI handoff](docs/AI-HANDOFF.md) and [Slice 1 work map](docs/slice-1-work-map.md): current state and the plan
 - [How we work](docs/WORKFLOW.md): branches, pull requests, checks, release and AI helpers
 - [Open work register](docs/OPEN-WORK.md): every requirement, decision and its status
 - [Development guide](DEVELOPMENT.md): build, source layout and the release pipeline

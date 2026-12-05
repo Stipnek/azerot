@@ -1,5 +1,7 @@
 # BAL-05 / BAL-06 evidence (2026-11-27)
 
+> **Адреса в коде (2026-12-05):** номера строк и файлы `script-05.txt` / `script-06.txt` / `*.edits.json` ниже относятся к дате документа. Сейчас: квесты `QUESTS`, `V56_*`, места `NEWP` — `src/scripts/script-06/260-world-content.js`; враги и бои `ENEMIES`, `ENCOUNTERS` — `src/scripts/script-05/030-enemies-encounters.js`; кривая врагов `ENEMY_CURVE` — `050-enemy-curves.js`; `spawnEnemy` — `110-battle-setup.js`. Манифесты правок запечены в исходники 2026-12-03 ([source-map.md](../../source-map.md)).
+
 Base: main `c56bd95`. Owner decisions 2026-11-27 (OPEN-WORK): BAL-05 the solo rule (one enemy easy, two same-level ≈ half HP without gear, three need gear or levels) at every level; BAL-06 group quests practically impossible with two heroes unless the companion is a strong epic/legendary and the main is levelled and geared, normal with three at the quest level.
 
 Tool: `node scripts/sim_campaign.cjs 30` (engine via `lib_engine_load.cjs`, N = 30 seeds per class, seeds `s*7919+13`). Files:

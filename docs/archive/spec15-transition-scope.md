@@ -1,6 +1,6 @@
 # Own-level specialization transition: scope and history
 
-> **Status 2026-11-26:** the release workflow publishes the combined build, which includes the integrated hero mode with the own-level-15 transition. Statements below that this is preview-only, test-only or unpublished describe their own date. Open items are tracked in [OPEN-WORK](OPEN-WORK.md) (SPEC-01).
+> **Status 2026-11-26:** the release workflow publishes the combined build, which includes the integrated hero mode with the own-level-15 transition. Statements below that this is preview-only, test-only or unpublished describe their own date. Open items are tracked in [OPEN-WORK](../OPEN-WORK.md) (SPEC-01).
 
 Reconciled: 2026-11-24 against source checkpoint `2c2fc62a4d6ebddaf8ac846f399a56fe3d1ee156`. Documentation changes are on `docs/documentation-refresh`, not yet merged.
 
@@ -11,7 +11,7 @@ The original patch below reviewed `b6aec79a83e5f0c643bb9556a0a13e0c6fe9b82e`. It
 - `scripts/test_neutral_training.cjs` defines registry invariants for all eight classes: three class training actives at own levels 2/5/9, valid training levels 1..14, and a specialization boundary at 15. A test definition is not a fresh execution result.
 - The auto-spec15 source manifest persists a validated version-1 roll for newly created integrated-mode heroes. At own level 15 or above, with no choice yet recorded, it chooses once from the class DD specializations and stores the choice. This is not automatic retrofit of every old hero or a new companion policy.
 - Related source/test records include neutral-training runtime and UI manifests, `test_auto_spec15.cjs`, `test_neutral_training_runtime.cjs`, `test_neutral_training_ui.cjs` and `test_neutral_training_browser.py`. Inspect effective assembled sources and actual results before claiming acceptance of a specific path.
-- The combined Pages build includes hero integration; the original test-branch-only/no-publication wording describes the initial patch, not the current release architecture. See [development guide](../DEVELOPMENT.md). Deployment and live acceptance remain separate evidence.
+- The combined Pages build includes hero integration; the original test-branch-only/no-publication wording describes the initial patch, not the current release architecture. See [development guide](../../DEVELOPMENT.md). Deployment and live acceptance remain separate evidence.
 
 This reconciliation does not approve a complete six-slot specialization catalogue, coefficients, cap expansion, personal seventh abilities, old-save migration or changes to pet timing. It does not claim the early warrior-only profile and later new-main training path apply to identical populations. No tests were executed for this documentation update.
 

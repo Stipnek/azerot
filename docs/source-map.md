@@ -2,7 +2,7 @@
 
 Статус: **предложение границ нарезки, только документ.** Код не менялся. Ревизия: main `096c463` (= `a990238` + промпт PR #61). Разметка и связи получены разбором исходника парсером TypeScript (`ts.createSourceFile`, верхний уровень тела IIFE) 2026-12-04. Скрипт анализа в репозиторий не добавлен; если нужен для шага 2, его можно положить в `scripts/` отдельным коммитом. Решение по границам принимает владелец.
 
-Это этап 3, шаг 1 из [next-session-prompt.md](next-session-prompt.md). Контекст: [architecture-analysis-2026-12-03.md](architecture-analysis-2026-12-03.md), [core-module-contract.md](core-module-contract.md).
+Это этап 3, шаг 1 из [next-session-prompt.md](next-session-prompt.md). Контекст: [architecture-analysis-2026-12-03.md](archive/architecture-analysis-2026-12-03.md), [core-module-contract.md](archive/core-module-contract.md).
 
 ## 1. Цифры
 

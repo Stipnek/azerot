@@ -1,6 +1,6 @@
 # Arms hero integration gates: decisions and history
 
-> **Status 2026-11-26:** the release workflow publishes the combined build, which includes the integrated hero mode (`__AZEROT_ARMS_HERO__=true`). Statements below that this is preview-only, test-only or unpublished describe their own date. Open items are tracked in [OPEN-WORK](OPEN-WORK.md) (ARMS-01, ARMS-02).
+> **Status 2026-11-26:** the release workflow publishes the combined build, which includes the integrated hero mode (`__AZEROT_ARMS_HERO__=true`). Statements below that this is preview-only, test-only or unpublished describe their own date. Open items are tracked in [OPEN-WORK](../OPEN-WORK.md) (ARMS-01, ARMS-02).
 
 Reconciled: 2026-11-24. Source checkpoint: `2c2fc62a4d6ebddaf8ac846f399a56fe3d1ee156`. This update changes documentation only; it neither executes tests nor confirms deployment.
 
@@ -8,13 +8,13 @@ Reconciled: 2026-11-24. Source checkpoint: `2c2fc62a4d6ebddaf8ac846f399a56fe3d1e
 
 This record began with implementation `de045d320efddd597e1ea08e5b7b80810db66d45` and failing regressions in workflow run `44969285567`. Chromium and original-art checks succeeded at that historical stage. That failure is not the latest CI result, and its cause is not diagnosed here. The Opus audit did not pin an execution SHA and is not current-code test evidence.
 
-PR #21 subsequently merged as `2c2fc62`, with tested candidate `f8bc129`. Its build, source-and-modules, combined-preview, safe-area, browser and portrait rerun succeeded before merge. This does not establish every gate below, balance, physical-device acceptance or deployment of the merge. See [design status](design.md).
+PR #21 subsequently merged as `2c2fc62`, with tested candidate `f8bc129`. Its build, source-and-modules, combined-preview, safe-area, browser and portrait rerun succeeded before merge. This does not establish every gate below, balance, physical-device acceptance or deployment of the merge. See [design status](../design.md).
 
-The old test-branch-only statement is historical: the current Pages workflow packages the combined entry/hero build. Runtime flag boundaries and isolated-save tests still matter; they do not by themselves prove production-save compatibility. See [DEVELOPMENT.md](../DEVELOPMENT.md).
+The old test-branch-only statement is historical: the current Pages workflow packages the combined entry/hero build. Runtime flag boundaries and isolated-save tests still matter; they do not by themselves prove production-save compatibility. See [DEVELOPMENT.md](../../DEVELOPMENT.md).
 
 ## Reconciled requirements
 
-- Own-level 15 remains the specialization boundary in the integrated policy. No future-specialization aura or passive should leak before it. See [training policy](combat-training-2026-11-21.md).
+- Own-level 15 remains the specialization boundary in the integrated policy. No future-specialization aura or passive should leak before it. See [training policy](../combat-training-2026-11-21.md).
 - Deep Wounds is baseline from own level 15 for integrated Arms, not a passive granted only by buying a level-20 talent. The later [temporary rules](arms-stage1-temporary-rules.md) explicitly record a numerical baseline-plus-talent adaptation. The general passive schedule alone did not authorize those numbers.
 - The early open question about Mortal Strike and the six-slot Arms kit was resolved for the temporary cap-30 package: Mortal Strike 15, Thunder Clap 5, Rend 9, Cleave 20, Execute 24, Slam 30. This is not an approved six-slot catalogue for every class or final level-60 progression.
 - Sweeping Strikes remains the main's separate talent active in that temporary package, not an automatic extra active for ordinary companions. Legendary personal sevenths are a different system.
