@@ -118,7 +118,7 @@ const SPR = {};
     const b = document.getElementById('pull'); if (!b) return; /* 9-я ячейка панели умений, есть только в одиночных заданиях на убийство */
     const k = st && !st.test && !st.over ? questPullKey(st) : null;
     b.classList.toggle('unusable', !k); b.setAttribute('aria-disabled', k ? 'false' : 'true');
-    b.title = k ? 'Пулл: подтянуть ещё врага (' + B.ENEMIES[k].name + ')' : 'Пулл: на поле 5 врагов или для задания уже хватает';
+    b.title = k ? 'Пулл: подтянуть ещё врага (' + B.ENEMIES[k].name + ')' : 'Пулл: на поле уже 5 врагов';
   }
   function doPull() {
     const k = questPullKey(st); if (!k) return;
