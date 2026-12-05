@@ -49,16 +49,21 @@ def run(browser,url,label,size,profile,identity):
   # Sector 2 (D7): the skill book. Sections; every skill tile opens a card with «У нас» and «Когда применяет».
   tabs=book.locator('[data-book-tab]').evaluate_all('ns=>ns.map(n=>n.dataset.bookTab)')
   # Owner 2026-12-02: «Таланты» only when the talent window can be opened (warrior 15+ here; mage has no tree yet).
-  assert tabs==['main','sit','passive','race']+(['talents'] if cls=='warrior' else []),tabs
-  expect(book.locator('[data-book-tab="main"]')).to_have_attribute('aria-pressed','true')
+  # Owner 2026-12-05: «Все» first (active, then passive, then racial), «Основные» → «Активные», no «По ситуации» (WoW had no such section).
+  assert tabs==['all','main','passive','race']+(['talents'] if cls=='warrior' else []),tabs
+  assert book.locator('[data-book-tab="main"]').inner_text().startswith('Активные')
+  expect(book.locator('[data-book-tab="all"]')).to_have_attribute('aria-pressed','true')
+  all_ids=book.locator('[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)')
+  assert 'ситуац' not in book.inner_text().lower()
   ids=[]
-  for tab in ['main','sit','passive','race']:
+  for tab in ['main','passive','race']:
    book.locator(f'[data-book-tab="{tab}"]').click()
    expect(book.locator(f'[data-book-tab="{tab}"]')).to_have_attribute('aria-pressed','true')
    ids+=book.locator('[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)')
+  assert all_ids==ids,('«Все» = active, then passive, then racial',all_ids,ids)
   card=page.locator('#az-skill-card')
   for sid in [i for i in ids if not i.startswith('p') and i not in ('auto','race-passive')][:3]+['auto']:
-   for tab in ['main','sit','passive','race']:
+   for tab in ['main','passive','race']:
     book.locator(f'[data-book-tab="{tab}"]').click()
     if book.locator(f'[data-book-skill="{sid}"]').count():break
    book.locator(f'[data-book-skill="{sid}"]').click();expect(card).to_be_visible()
@@ -75,7 +80,7 @@ def run(browser,url,label,size,profile,identity):
   expect(overview.locator('.hstats').locator('..').locator(':scope > p.hint')).to_have_count(0)
   assert page.locator('#w-hero').evaluate('e=>e.scrollWidth<=e.clientWidth'),'Horizontal clipping'
   actual=[]
-  for tab in ['main','sit','passive']:
+  for tab in ['main','passive']:
    book.locator(f'[data-book-tab="{tab}"]').click()
    actual+=book.locator('[data-book-skill]').evaluate_all("ns=>ns.filter(n=>!/^(auto|p\\d+)$/.test(n.dataset.bookSkill)).map(n=>({id:n.dataset.bookSkill,available:String(!n.classList.contains('az-book-locked'))}))")
   book.locator('[data-book-tab="main"]').click()

@@ -82,7 +82,7 @@
     const row = el.querySelector('.abrow'); if (!row) return;
     const sit = barSit[u.id];
     if (sit) { const c = row.querySelector('.ab[data-sk="' + sit.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - sit.at) / 12)))); } }
-    else row.insertAdjacentHTML('beforeend', '<div class="ab sit empty" aria-hidden="true" title="По ситуации"></div>');
+    else row.insertAdjacentHTML('beforeend', '<div class="ab sit empty" aria-hidden="true"></div>');
   }
   const PROC_INFO = { sweeping: ['skill:sweeping', 'Размашистые удары'], deepwounds: ['passive:warrior:arms:0', 'Глубокие раны'] };
   function barProcs(evs) {
