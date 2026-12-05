@@ -12,13 +12,13 @@ Historical requirements from the previous guide remain available in [its checkpo
 
 - `src/template.html` defines markup and source-block order.
 - Styles and `src/scripts/script-NN.txt` contain the source blocks; since 2026-12-04 `script-05` (engine) and `script-06` (interface) are the folders `src/scripts/script-05/` and `src/scripts/script-06/` of parts `NNN-<system>.js`, glued in name order without separators by `scripts/split_script_sources.py` (`read_source`) and `scripts/lib_engine_load.cjs` (map: `docs/source-map.md`). Edit the source file or part directly: the ordered `.edits.json` manifests were baked into the sources on 2026-12-03 and `scripts/check_source_edits.py` rejects new ones (the builder still reads manifests only for the frozen baseline round-trip in `browser-smoke.yml`). Inspect script types and the assembler before changing blocks.
-- The build inlines `src/core/*.js` (ability progression, talent rules, world maps) at `__AZEROT_CORE_*__` and `src/generated/*.json` at `__AZEROT_DATA_*__` (`scripts/core_sources.py`). Generated data (talent window art, level-up, quest and spec-switch sounds, elite boss frame textures) is written by `scripts/build_talent_window.py`, `build_level_sound.py`, `build_quest_sound.py`, `build_spec_sound.py`, `build_elite_frame.py` (each has `--check`); never edit it by hand. WoW icons are vendored into `src/assets/icons` by `scripts/icon_assets.py` (the build fails on an unknown icon); Classic interface textures live in `src/assets/ui/` with their source in `NOTICE.md`.
+- The build inlines `src/core/*.js` (ability progression, talent rules, world maps) at `__AZEROT_CORE_*__` and `src/generated/*.json` at `__AZEROT_DATA_*__` (`scripts/core_sources.py`). Generated data (talent window art, level-up, quest and spec-switch sounds, elite boss frame textures) is written by `scripts/build_talent_window.py`, `build_level_sound.py`, `build_quest_sound.py`, `build_spec_sound.py`, `build_elite_frame.py` (each has `--check`); never edit it by hand. WoW icons are vendored into `src/assets/icons` by `scripts/icon_assets.py` (the build fails on an unknown icon); Hearthstone art and the Forum / PT Sans fonts into `src/assets/hearthstone` and `src/assets/fonts` by `scripts/remote_assets.py` (the game makes no runtime requests to other sites); Classic interface textures live in `src/assets/ui/` with their source in `NOTICE.md`.
 - Node tests read a script exactly as the build assembles it through `scripts/lib_engine_load.cjs` (`.source(path)` for text, `()` for the engine).
 - `scripts/build_fingerprint.py` prints commit-independent SHA256 of the three built outputs: equal fingerprints prove a refactor did not change the game.
 - Preserve hashed resources, approved artwork, stable internal identifiers and save keys.
 - `scripts/build_game.py` builds `preview/index.html` without publishing.
 - `scripts/build_entry_preview.py` builds the separate entry preview.
-- `scripts/build_combined_preview.py` builds the combined entry/hero candidate used by the inspected release workflow.
+- `scripts/build_combined_preview.py` builds the combined entry/hero candidate used by the release workflow and moves its embedded files into `preview/assets/` (serve the `preview/` folder, not the HTML file alone). `preview/index.html` and `arms-hero.html` stay self-contained.
 
 Run from repository root:
 
@@ -69,6 +69,9 @@ Packaging (`scripts/package_site.py`, also used by `scripts/test_root_loader_bro
 - `_site/entry/`: `screen.css` and the two approved entry images (portrait `image-2.png`, landscape `image-3.png`) shown while the game downloads;
 - `_site/game-1.txt` and `_site/game-2.txt`: two parts generated from the
   combined candidate;
+- `_site/assets/`: every picture, sound and font of the game as a file named by its content hash
+  (since 2026-12-05: `scripts/externalize_assets.py` moves them out of `combined.html`, which shrank from ~62 MB to ~2 MB;
+  `preview/combined-build.json` lists their SHA256 and packaging checks them);
 - `_site/version.json`: the build hash and source commit.
 
 It verifies that joining the generated parts reproduces the candidate

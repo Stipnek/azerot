@@ -8,6 +8,7 @@ from coin_assets import restore_coin
 from split_script_sources import read_source
 from core_sources import inline_core
 from icon_assets import vendor as vendor_icons
+from remote_assets import vendor as vendor_remote
 
 p = argparse.ArgumentParser(description='Build Azerot without publishing')
 p.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
@@ -63,6 +64,7 @@ if re.search(rb'__AZEROT_(?:SCRIPT_SOURCE|CSS_BLOCK|HTML_ASSET|CSS_ASSET|COIN_IC
     raise SystemExit('Unresolved source marker in build')
 if not a.check_original:
     data = vendor_icons(data)  # owner 2026-11-28: Wowhead icons are embedded, not loaded at runtime
+    data = vendor_remote(data)  # owner 2026-12-05: Hearthstone art and fonts from our folders, not other sites
 if a.check_original:
     original = (root / 'game-1.txt').read_bytes() + (root / 'game-2.txt').read_bytes()
     if data != original:
