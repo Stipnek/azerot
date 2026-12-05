@@ -46,8 +46,8 @@ for attrs, number in tags:
     if result.returncode:
         raise SystemExit(f'{source}: JavaScript syntax error\n' + result.stderr.decode('utf-8', errors='replace'))
     checked['js'] += 1
-for generator in ('build_talent_window.py', 'build_spec_sound.py', 'build_level_sound.py', 'build_quest_sound.py'):
+for generator in ('build_talent_window.py', 'build_spec_sound.py', 'build_level_sound.py', 'build_quest_sound.py', 'build_elite_frame.py'):
     result = subprocess.run([sys.executable, str(root / 'scripts' / generator), '--check'], capture_output=True, text=True)
     if result.returncode:
         raise SystemExit(f'{generator}: ' + (result.stdout + result.stderr).strip())
-print(f'Checked {checked["js"]} JavaScript and {checked["json"]} JSON script sources and 4 generated data files; no edit manifests.')
+print(f'Checked {checked["js"]} JavaScript and {checked["json"]} JSON script sources and 5 generated data files; no edit manifests.')

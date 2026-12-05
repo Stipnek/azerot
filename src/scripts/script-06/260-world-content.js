@@ -163,6 +163,52 @@
   const V56_LEVELS={"rr_gnolls":16,"rr_tools":16,"rr_assess":17,"rr_goulash":18,"rr_poach":20,"rr_menace":21,"rr_whelps":18,"rr_fangore":26,"rr_tharil":25,"rr_morganth":26};
   Object.keys(V56_LEVELS).forEach(function(k){if(B.ENCOUNTERS[k])B.ENCOUNTERS[k].level=V56_LEVELS[k];});
   B.ENCOUNTERS.db4.text='Сопроводи предателя к входу в Мёртвые копи.';
+  /* Владелец 2026-12-05 (вариант «а»): у одиночных заданий без счётчика — счётчик убийств, как в WoW, чтобы работал «Пулл».
+     Число = враги прежнего боя по типам × 2 (задания до 5 уровня) или × 3 (с 6-го). Бой начинается с 1–3 врагов, остальное — пуллом или следующими боями. */
+  const SOLO_KILL_GOALS = {
+    kobold_camp: [['kobold', 4]],
+    wolves: [['wolf', 4]],
+    thieves: [['thief', 4]],
+    echo_scout: [['kobold', 6]],
+    echo_raid: [['kobold', 4], ['thief', 2]],
+    necklace: [['boar', 4]],
+    pie: [['boar', 4]],
+    fargo: [['kobold', 6]],
+    gold_dust: [['kobold', 4], ['thief', 2]],
+    jasper: [['kobold', 6]],
+    collector: [['gnollRunt', 4]],
+    fishy: [['murloc', 6]],
+    lost_guards: [['murloc', 6], ['wolf', 3]],
+    rolf: [['murloc', 9]],
+    wf_pie: [['goretusk', 9]],
+    wf_heirloom: [['gnollRunt', 6], ['wolf', 3]],
+    wf_killing: [['harvester', 9]],
+    wf_militia1: [['looter', 9]],
+    wf_patrol: [['gnollRunt', 3], ['gnollMiner', 3], ['wolf', 3]],
+    wf_mines: [['kobold', 6], ['gnollMiner', 3]],
+    wf_stew2: [['vulture', 3], ['goretusk', 3], ['murloc', 3]],
+    wf_bandanas: [['looter', 3], ['trapper', 3], ['thief', 3]],
+    wf_coast1: [['murlocWarrior', 3], ['murloc', 3], ['murlocShaman', 3]],
+    wf_sander4: [['pillager', 3], ['thief', 6]],
+    rr_gnolls: [['gnollRunt', 3], ['gnollMiner', 6]],
+    rr_tools: [['murlocWarrior', 6], ['murloc', 3]],
+    rr_assess: [['gnollMiner', 9]],
+    rr_goulash: [['tarantula', 9]],
+    rr_poach: [['murlocWarrior', 6], ['murlocShaman', 3]],
+    rr_menace: [['orcGrunt', 6]],
+    rr_whelps: [['whelp', 6]],
+    db3: [['courier', 3], ['trapper', 3]],
+    dw_road1: [['dw_wolf', 6]],
+    dw_spiders: [['dw_spider', 6]],
+    dw_supplies: [['dw_wolf', 3], ['dw_spider', 3]],
+    dw_mine: [['dw_skeleton', 6]],
+    dw_river: [['dw_wolf', 3], ['dw_spider', 3]],
+    dw_hermit_supply: [['dw_skeleton', 3], ['dw_ghoul', 3]],
+    dw_farm: [['dw_worgen', 3], ['dw_wolf', 3]],
+    dw_worgen_trace: [['dw_worgen', 6]],
+    dw_manor: [['dw_shade', 3], ['dw_skeleton', 3]]
+  };
+  QUESTS.forEach(function (q) { const g = SOLO_KILL_GOALS[q.k]; if (!g || (q.goals && q.goals.length)) return; q.goals = g.map(function (x) { return { enemy: x[0], count: x[1], label: B.ENEMIES[x[0]].name, kind: 'kill' }; }); });
 
   /* V57_GOLDSHIRE: compress courier stages; never grant rewards for removed stages. */
   const V57_OLD_QUESTS=new Map(QUESTS.map(q=>[q.k,{...q,need:(q.need||[]).slice()}]));

@@ -18,6 +18,8 @@ hook = r'''
     slots: st.enemies.filter(function (e) { return e.hp > 0; }).map(function (e, i) { return e.slot != null ? e.slot : st.enemies.indexOf(e); }) }; };
   window.__pullActions = function (n) { st.actions = n; };
   window.__pullPrep = function () { $('result').hidden = true; toPrep(); };
+  window.__soloNoGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.k !== 'test' && !/dummy/.test((e.enemies || []).join()) && !(q.goals && q.goals.length); }).map(function (q) { return q.k; }); };
+  window.__soloGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.goals && q.goals.length; }).length; };
   window.__pullReady = function () { return !!S.hero; };
   window.__pullPause = function (v) { paused = v; if (!v) schedule(); };
 '''
@@ -41,6 +43,8 @@ try:
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
             pg.wait_for_function('()=>window.__pullReady()', timeout=30000)
+            assert pg.evaluate('()=>window.__soloNoGoals()') == [], ('owner 2026-12-05 (option a): every solo quest counts kills', pg.evaluate('()=>window.__soloNoGoals()'))
+            ng = pg.evaluate('()=>window.__soloGoals()'); print('solo quests with a kill counter:', ng); assert ng >= 40, ng
             pg.evaluate("()=>window.__pullStart('ef_candles')")
             pg.wait_for_function("()=>!document.getElementById('battle').hidden")
             pg.wait_for_selector('#skillbar #pull', timeout=60000)  # the 9th cell, on the right end of the skill bar
