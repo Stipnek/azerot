@@ -116,7 +116,7 @@
       if (!AC || !window.AzerothAudio || !window.AzerothAudio.effectsOutput) return;
       if (!actx) actx = new AC();
       if (actx.state === 'suspended') actx.resume();
-      const ctx = actx, play = function (buf) { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(); };
+      const ctx = actx, play = function (buf) { const go = function () { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(Math.max(ctx.currentTime, questTail.end)); }; if (questTail.wait) questTail.wait.push(go); else go(); };
       if (levelUpSound.buf) { play(levelUpSound.buf); return; }
       const bytes = function (uri) { return fetch(uri).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); }; /* 2026-12-05: data: URI или файл из assets/ */
       const decode = function (uri, fail) { bytes(uri).then(function (b) { ctx.decodeAudioData(b, function (buf) { levelUpSound.buf = buf; play(buf); }, fail); }, fail); };
@@ -129,6 +129,12 @@
   const QUEST_SOUND = __AZEROT_DATA_QUEST_SOUND__;
   const questBufs = {};
   let actx = null;
+  /* Владелец 2026-12-05: «сдаёшь квест — звук сдачи квеста, получаешь экспу, получаешь уровень — срабатывает музыка уровня»: звук уровня
+     после звука сдачи, а не поверх. Слышимая часть «Quest Complete» — первые ~5,5 с (дальше тихий хвост до 8,6 с), с неё и стартует звук уровня.
+     wait — пока файл сдачи ещё грузится, звук уровня ждёт его начала. */
+  const QUEST_DONE_AUDIBLE = 5.5;
+  const questTail = { end: 0, wait: null };
+  function questTailDone(end) { questTail.end = end; const w = questTail.wait || []; questTail.wait = null; w.forEach(function (f) { f(); }); }
   function questFile(kind, fail) {
     if (S.sound === false) return;
     try {
@@ -136,13 +142,15 @@
       if (!AC || !window.AzerothAudio || !window.AzerothAudio.effectsOutput) { if (fail) fail(); return; }
       if (!actx) actx = new AC();
       if (actx.state === 'suspended') actx.resume();
-      const ctx = actx, play = function (buf) { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(); };
+      const ctx = actx, play = function (buf) { const src = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.8; src.buffer = buf; src.connect(g); g.connect(window.AzerothAudio.effectsOutput(ctx)); src.start(); if (kind === 'done') questTailDone(ctx.currentTime + Math.min(buf.duration, QUEST_DONE_AUDIBLE)); };
+      if (kind === 'done' && !questTail.wait) questTail.wait = [];
+      const failed = function () { if (kind === 'done') questTailDone(0); if (fail) fail(); };
       if (questBufs[kind]) { play(questBufs[kind]); return; }
       const bytes = function (uri) { return fetch(uri).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }); }; /* 2026-12-05: data: URI или файл из assets/ */
       const list = QUEST_SOUND[kind] || [];
-      const tryAt = function (i) { if (i >= list.length) { if (fail) fail(); return; } bytes(list[i]).then(function (b) { ctx.decodeAudioData(b, function (buf) { questBufs[kind] = buf; play(buf); }, function () { tryAt(i + 1); }); }, function () { tryAt(i + 1); }); };
+      const tryAt = function (i) { if (i >= list.length) { failed(); return; } bytes(list[i]).then(function (b) { ctx.decodeAudioData(b, function (buf) { questBufs[kind] = buf; play(buf); }, function () { tryAt(i + 1); }); }, function () { tryAt(i + 1); }); };
       tryAt(0);
-    } catch (e) { if (fail) fail(); }
+    } catch (e) { if (kind === 'done' && questTail.wait) questTailDone(0); if (fail) fail(); }
   }
   function questSound() { questFile('done', questSynth); }
   function questAcceptSound() { questFile('accept'); }
