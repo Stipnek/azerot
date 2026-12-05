@@ -2,20 +2,21 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Current state (2026-12-05, live `fef9fe7`)
+## Current state (2026-12-05 evening, live `74bb141`)
 
-Main = live = `fef9fe7` (PR #79). Every PR up to #79 is merged except the obsolete draft #11; no open feature branches are pending.
+Main = live = `74bb141` (PR #83). Every PR up to #83 is merged except the obsolete draft #11.
 
-Released 2026-12-05 (owner «в лайв» each time):
-- **PR #77** (`4a79771`): Classic interface textures from `Gethe/wow-ui-textures` (`classic` branch): elite boss frame, UI-StatusBar texture on every bar, name background, skull when the boss is 10+ levels above the hero (`src/assets/ui/`, generator `scripts/build_elite_frame.py` → `src/generated/elite-frame.json`). WoW icons for kobolds, murlocs, VanCleef and the Defias (`ENEMY_WOW_ICON` in `src/scripts/script-06/100-icons-registry.js`). The boss portrait no longer sticks from the previous battle. «Умения» scrolls and its tiles are even. Presentation only.
-- **PR #78** (`8ff5cb3`): the «Пулл» button is lit whenever fewer than 5 enemies are on the field (`questPullKey` in `030-quest-progress.js` falls back to the first goal), has the label «Пулл» and is larger than the other cells. Gameplay accepted by the owner: a quest fight can be continued with pulls indefinitely (farming, as in WoW).
-- **PR #79** (`fef9fe7`): the hero badge in the battle bar is the size of a skill cell and has no second ring; on phones the cells are square at a fixed 9.2cqw (the bar height does not change between party turns). Test `test_skill_bar_browser.py`.
+Released 2026-12-05 (owner «в лайв» / «вливай после тестов» each time):
+- **PR #77–#79:** Classic textures (elite boss frame, UI-StatusBar bars), «Пулл» lit while fewer than 5 enemies, hero badge the size of a skill cell.
+- **PR #81:** five browser tests in CI (`stats-notify-starter` shard of `hero-layout.yml`), two flaky tests fixed.
+- **PR #82** (`f05836f`): pictures, sounds and fonts out of the HTML into `assets/` (`scripts/externalize_assets.py`, `scripts/remote_assets.py`, fonts in `src/assets/fonts`); no runtime requests to other sites.
+- **PR #83** (`74bb141`): boss frame on phones half size, centred under the turn order (`styles-29.css`); «Пулл» stays bright on enemy turns; **off-heal** — paladin Holy Light and druid Healing Touch in every spec from 1, a non-healer heals the most wounded hero below 40% HP, a non-healer priest in a party shields/heals such an ally at most every 2 turns (`OFF_HEAL`, `offHealAct` in `script-05/150-hero-ai.js`; `225-priest-classic.js`), fight fingerprint 178 → 186 wins of 300; level-up sound after the audible part of the quest turn-in sound (`questTail` in `script-06/300-ambush-quest-state-xp.js`); **enemy icons** for all 77 enemies (WoW icons up to Cataclysm, no severed heads `inv_misc_head_*`; kobolds — candle for now), test `test_enemy_icons_browser.py`.
 
-After that (owner «да», 2026-12-05): **PR #81** — five browser tests in CI, two flaky tests fixed; then **assets out of the HTML** (work map «Шаг 4в»): `combined.html` ~2 MB, pictures, sounds and fonts in `assets/` (`scripts/externalize_assets.py`, `remote_assets.py`), no runtime requests to other sites. Owner plays that build before step 5.
+Owner decisions 2026-12-05: reference is **patch 1.12.1** (last before TBC) for mechanics; icons may come from any WoW set up to Cataclysm, combined, but no severed heads (those are for «bring the head» quest items). «Учебный набор» goes away entirely: before 10 as in Classic (no spec, trainer abilities by level, class AI) — work map «Шаг 4г», PR B.
 
-Quest kills already count the moment an enemy dies (`questSyncKills`, battle log line «Задание: … n / N», saved). There is no on-screen quest counter or «Задание выполнено» notice: planned for step 6.
+Next: the owner is play-testing and will bring bugs and questions to a new session (prompt in [next-session-prompt.md](next-session-prompt.md)); then «Шаг 4г» PR B, step 5, step 6.
 
-Next by plan: step 5 (mobs of Elwynn and Westfall), then step 6 (Westfall quests). The ready prompt is in [next-session-prompt.md](next-session-prompt.md).
+Known flaky test: `test_dot_death_browser.py` failed once in CI on `265e683` (the dummy died from a wand hit before the Corruption tick; rerun passed).
 
 ## Working facts
 
