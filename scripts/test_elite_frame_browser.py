@@ -1,5 +1,5 @@
-"""Owner 2026-12-05 («как в вове»): a boss token sits in the gold elite dragon ring of the WoW Classic target frame, its level in
-the orb coloured by difficulty; ordinary enemies and heroes have no ring. Built game (preview/index.html), synthetic save."""
+"""Owner 2026-12-05 («как в вове»): «хп бар как в вов» — the boss bar is the WoW Classic elite target frame (gold dragon):
+name, health, portrait in the ring, level in the orb coloured by difficulty; tokens carry no ring. Built game (preview/index.html), synthetic save."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -27,18 +27,18 @@ with sync_playwright() as p:
         pg.reload(wait_until='load');pg.locator('#sel-enter').click(timeout=30000)
         pg.wait_for_function('()=>window.__ready()')
         pg.evaluate("()=>window.__bs('goldtooth')")
-        pg.wait_for_function("()=>{const i=document.querySelector('.tok.boss .tc img.elite');return i&&i.complete&&i.naturalWidth>0}", timeout=30000)
-        r=pg.evaluate('''()=>{const t=document.querySelector('.tok.boss .tc'),i=t.querySelector('img.elite'),l=t.querySelector('.elv'),a=t.getBoundingClientRect(),b=i.getBoundingClientRect();
-          return {w:i.naturalWidth,h:i.naturalHeight,lv:l.textContent,col:getComputedStyle(l).color,others:document.querySelectorAll('.tok:not(.boss) img.elite').length,
-            ratio:b.width/t.clientWidth,cx:(a.left+a.width/2-b.left)/b.width,cy:(a.top+a.height/2-b.top)/b.height}}''')
-        assert r['w']==124 and r['h']==100, r
+        pg.wait_for_function("()=>{const i=document.querySelector('#bossbar.on .wtf-img');return i&&i.complete&&i.naturalWidth>0}", timeout=30000)
+        r=pg.evaluate('''()=>{const f=document.querySelector('#bossbar .wtf'),i=f.querySelector('.wtf-img'),l=document.getElementById('bn-l');
+          return {w:i.naturalWidth,h:i.naturalHeight,name:document.getElementById('bn-n').textContent,hp:document.getElementById('bb-t').textContent,lv:l.textContent,col:getComputedStyle(l).color,
+            por:!!document.querySelector('#bn-por').textContent.trim()||!!document.querySelector('#bn-por img'),ratio:f.clientWidth/f.clientHeight}}''')
+        assert r['w']==256 and r['h']==128, r
+        assert r['name']=='Золотозуб' and '/' in r['hp'] and r['por'], r
         assert r['lv']=='5' and r['col']=='rgb(255, 255, 0)', ('level 5 vs hero 6: yellow, as in WoW', r)
-        assert r['others']==0, 'only bosses get the ring'
-        assert abs(r['ratio']-124/54)<0.05 and abs(r['cx']-49/124)<0.02 and abs(r['cy']-45/100)<0.02, ('the ring hole is centred on the token', r)
+        assert abs(r['ratio']-2)<0.02, r
         if name=='phone': pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/boss-phone.png')
         assert not err, err
         print('ok',name,r)
         ctx.close()
     b.close()
 srv.shutdown()
-print('Elite frame passed: bosses in the gold dragon ring with a difficulty-coloured level, nobody else.')
+print('Elite frame passed: the boss bar is the Classic elite target frame with a difficulty-coloured level.')
