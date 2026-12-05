@@ -16,6 +16,7 @@
      лица людей. Остальные враги — таблицей шага 5. Без иконки — прежний эмодзи. Только показ, бой не меняется. */
   const ENEMY_WOW_ICON = {
     kobold: 'inv_misc_head_kobold_01', goldtooth: 'inv_misc_head_kobold_01',
+    murloc: 'inv_misc_head_murloc_01', brack: 'inv_misc_head_murloc_01', /* владелец 2026-12-05 (скриншот, лягушка-эмодзи): мурлоки Элвинна и Брак — как остальные мурлоки */
     murlocWarrior: 'inv_misc_head_murloc_01', murlocNetter: 'inv_misc_head_murloc_01', murlocShaman: 'inv_misc_head_murloc_01',
     vancleef: 'achievement_boss_edwinvancleef', pirate: 'inv_misc_bandana_03',
     thief: 'inv_leather_a_03defias', looter: 'inv_leather_a_03defias', pillager: 'inv_leather_a_03defias', trapper: 'inv_leather_a_03defias', courier: 'inv_leather_a_03defias',
