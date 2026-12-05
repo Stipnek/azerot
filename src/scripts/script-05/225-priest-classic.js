@@ -149,6 +149,12 @@
       return false;
     };
     if (attackers.length && pct(h) < 0.6 && shieldOn(h)) return finish();
+    /* Подлечивание не-лекарем в отряде (владелец 2026-12-05: «прист … видит, что кто-то проседает, накидывает на него хил»): союзник ниже 40% ХП —
+       щит или лечение, не чаще раза в 2 хода; в одиночку жрец по-прежнему лечит только себя. */
+    if (!healer && others.length && !(h.offHealAt > h.prTurn - 2)) {
+      const x = allies.filter(function (a) { return !a.pet && !a.dummy; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
+      if (x && pct(x) < OFF_HEAL.pct && (shieldOn(x) || bestHeal(x, true))) { h.offHealAt = h.prTurn; return finish(); }
+    }
     /* Боец лечит себя прямым лечением только в крайнем случае (ниже 35% ХП, не чаще раза в 3 хода): иначе лечение меньше входящего урона и бой не кончается. */
     if (!healer && pct(h) < 0.35 && !(h.selfHealAt > h.prTurn - 3) && bestHeal(h, true)) { h.selfHealAt = h.prTurn; return finish(); }
     if (!healer && attackers.length && pct(h) < 0.8 && sk('renew') && !hasEff(h, 'hot', h.id)) { go('renew'); hot(st, h, h, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: h.id }); return finish(); }

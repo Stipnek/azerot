@@ -28,6 +28,26 @@
     if (h.cls === 'druid' && sk('entangle') && !e.boss && pct(e) > 0.3) { use(st, h, 'entangle'); addEffect(e, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, name: 'Опутывающие корни', icon: '🌿' }); addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: e.id }); return true; }
     return false;
   }
+  /* Подлечивание не-лекарем (владелец 2026-12-05: «если он не хил, но может хилить … видит, что кто-то проседает, накидывает на него хил,
+     чтобы сохранить команду»). Как в Classic, Свет небес у паладина и Целительное прикосновение у друида — с 1 уровня в любом спеке.
+     Сила лечения не-лекаря — от силы лечения спека-лекаря ×0,7 (как самолечение жреца Тьмы); жрец подлечивает в priestTurn. */
+  const OFF_HEAL = { pct: 0.4, ddHeal: 0.7, spec: { paladin: 'holy', druid: 'resto' }, mul: { holylight: 2.2, htouch: 1.8 } };
+  function offHealSetup(st, opts) {
+    st.heroes.forEach(function (h, i) {
+      if (h.pet || h.dummy || h.role === 'heal' || h.healPow || !OFF_HEAL.spec[h.cls]) return;
+      if (!h.skills.some(function (s) { return OFF_HEAL.mul[s]; })) return;
+      const p = opts.party[i] || {};
+      h.healPow = heroStats(h.cls, OFF_HEAL.spec[h.cls], h.level, p.statBonuses).rawHeal * OFF_HEAL.ddHeal * (h.primaryMultiplier || 1);
+    });
+  }
+  function offHealAct(st, h, ready) {
+    if (h.role === 'heal' || !h.healPow || h.pet || h.dummy) return false;
+    const x = alive(st.heroes).filter(function (a) { return !a.dummy && !a.pet; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
+    if (!x || pct(x) >= OFF_HEAL.pct) return false;
+    const id = Object.keys(OFF_HEAL.mul).find(function (s) { return ready(s); }); if (!id) return false;
+    if (!use(st, h, id)) return false;
+    heal(st, h, x, h.healPow * OFF_HEAL.mul[id]); return true;
+  }
   function heroActCore(st, h) {
     if (h.neutralTraining) return neutralTrainingAct(st,h);
     const foes = alive(st.enemies);
@@ -42,6 +62,7 @@
       return canPayRage(h, s) && canPayEnergy(h, s);
     };
     if (kiteTurn(st, h, sk)) return;
+    if (offHealAct(st, h, sk)) return;
 
     switch (h.ai) {
       case 'warrior_prot': {

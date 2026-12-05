@@ -8,12 +8,12 @@
     'warrior:prot': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, shieldbash: 12, demoshout: 14, revenge: 14, mockingblow: 16, shieldblock: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, wall: 28, slam: 30, intercept: 30 },
     'warrior:fury': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, demoshout: 14, revenge: 14, mockingblow: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, slam: 30, intercept: 30 },
     'paladin:holy': { hshock: 1, holylight: 1, hoj: 23, divinefavor: 30 },
-    'paladin:prot': { pjudgement: 1, pconsecrate: 1, holyshield: 23, hoj: 30 },
-    'paladin:ret': { crusader: 1, judgement: 1, hoj: 20, seal: 25, hammer: 30 },
-    'druid:bear': { maul: 1, swipe: 1, roar: 23, regen: 30 },
+    'paladin:prot': { pjudgement: 1, pconsecrate: 1, holylight: 1, holyshield: 23, hoj: 30 },
+    'paladin:ret': { crusader: 1, judgement: 1, holylight: 1, hoj: 20, seal: 25, hammer: 30 },
+    'druid:bear': { maul: 1, swipe: 1, htouch: 1, roar: 23, regen: 30 },
     'druid:resto': { rejuv: 1, regrowth: 1, entangle: 8, innervate: 30 },
-    'druid:cat': { shred: 1, bite: 1, rake: 23, rip: 30 },
-    'druid:balance': { wrath: 1, moonfire: 1, entangle: 8, starfire: 23, hurricane: 30 },
+    'druid:cat': { shred: 1, bite: 1, htouch: 1, rake: 23, rip: 30 },
+    'druid:balance': { wrath: 1, moonfire: 1, htouch: 1, entangle: 8, starfire: 23, hurricane: 30 },
     /* Шаг 4 (CLASS-01): жрец — умения тренера Classic по своему уровню, одинаково у всех спеков (PRIEST_TRAINER в 225-priest-classic.js);
        Святая нова, Пытка разума, Объятия вампира, Придание сил и др. — только талантами. */
     'priest:holy': { lesserheal: 1, smiteh: 1, pwf: 1, swp: 4, pws: 6, renew: 8, fade: 8, mindblast: 10, pscream: 14, pheal: 16, flashheal: 20, holyfire: 20, prayer: 30 },

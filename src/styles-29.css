@@ -333,3 +333,7 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 #skillbar .wico:has(.az-badge){border:.3cqw solid transparent;background:none}
 @media (orientation: portrait){#skillbar .wico:has(.az-badge){border-width:.63cqw}#skillbar .abrow.has-pull .wico:has(.az-badge){border-width:.5cqw}}
 /* на телефоне значок + 8 ячеек не влезали по 10.92cqw и ячейки сплющивались до 34×43; 9.2cqw вмещает максимум, панель не меняет высоту между ходами группы */
+/* Рамка босса на телефоне (владелец 2026-12-05: «бар врага в 2 раза меньше и поднять выше, очень много места занимает»): вдвое уже и выше; по центру под очередью ходов (владелец: «рамку в центре наверху под очередью») */
+@media (orientation: portrait){#bossbar.hud.tc2{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 29cqw);width:46cqw}#bossbar .wtf-name span{font-size:6.6cqw}#bossbar .wtf-hp .bt{font-size:5.6cqw}#bossbar .wtf-lv{font-size:6.4cqw}}
+/* «Пулл» не гаснет на ходу врага (владелец 2026-12-05): приглушаются только умения героя, кнопка пулла работает всегда */
+#skillbar.idle{opacity:1}#skillbar.idle .abrow>:not(.pullc),#skillbar.idle .pasrow{opacity:.55}

@@ -50,6 +50,7 @@
   function neutralTrainingAct(st,h) {
     const foes=alive(st.enemies),t=focusEnemy(st);if(!t)return;
     const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=SKILLS[id].mana;if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};
+    if(offHealAct(st,h,ready))return;
     const cast=(id,fn)=>{if(!ready(id))return false;if(!use(st,h,id))return false;fn();return true;};
     const hit=(id,m,type)=>cast(id,()=>damage(st,h,t,m,{type:type||h.type}));
     const hasDot=name=>t.effects.some(f=>f.kind==='dot'&&f.src===h.id&&f.name===name);
