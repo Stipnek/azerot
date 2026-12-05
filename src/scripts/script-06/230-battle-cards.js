@@ -79,7 +79,7 @@
   }
   function battleHeroCard(u) {
     const foe = u.side === 'enemy', k = cardKey(u), owner = u.pet ? B.byId(st, u.owner) : null, c = !foe && B.CLASSES[u.cls], tgt = foe && u.aggro && B.byId(st, u.aggro);
-    const sub = foe ? u.level + ' ур.' + (u.boss ? ' · босс' : '') : u.pet ? 'Питомец' + (owner ? ' · ' + owner.name : '') : (c ? c.name : '') + ' · ' + (u.neutralTraining ? 'без специализации' : u.specName) + ' · ' + u.level + ' ур.';
+    const sub = foe ? u.level + ' ур.' + (u.creature && u.creature !== 'none' && B.creatureSchools ? ' · ' + B.creatureSchools.TYPES[u.creature] : '') + (u.boss ? ' · босс' : '') + (u.resist && B.creatureSchools ? Object.keys(u.resist).filter(function (r) { return u.resist[r] > 0; }).map(function (r) { return ' · ' + B.creatureSchools.SCHOOLS[r] + (u.resist[r] >= 1 ? ': иммунитет' : ' −' + Math.round(u.resist[r] * 100) + '%'); }).join('') : '') : u.pet ? 'Питомец' + (owner ? ' · ' + owner.name : '') : (c ? c.name : '') + ' · ' + (u.neutralTraining ? 'без специализации' : u.specName) + ' · ' + u.level + ' ур.';
     const face = u.pet || !c ? '<span class="az-card-emo">' + (enemyWowIcon(u) || esc(u.icon || '')) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
     /* враг: его способности — иконка (с ходами до готовности), название, коротко что делает */
     const esk = foe ? (u.eskills || []).map(function (s) {

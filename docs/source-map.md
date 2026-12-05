@@ -51,6 +51,7 @@
 | `180-dungeons` | 2136–2230 | 6.3 | DUNGEON_CURVE, DUNGEONS, LOOT, забег по комнатам | 000 030 040 110 120 170 | 110 250 |
 | `190-zones-westfall-redridge` | 2231–2297 | 18.8 | враги и бои Западного края и Красногорья | 030 | — |
 | `200-zones-duskwood-v56` | 2298–2304 | 75.8 | Темнолесье и v56: две пары строк данных 3–52 КБ | 030 | — |
+| `205-creature-schools` | новый, 2026-12-05 | 5.5 | типы существ Classic (`ENEMY_CREATURE` → `ENEMIES[k].creature`), школы магии (`SKILL_SCHOOL`, `ENEMY_SCHOOL`, `schoolOf`), сопротивления `resist[школа]`, `bleedImmune` (механизмы и элементали) | 010 030 200 | 100 110 120 130 150 220 250 |
 | `210-arms-proto` | 2305–2458 | 12.7 | прототип Оружия: дерево, валидатор, бонусы, сохранение | 010 020 120 240↓ 250↓ | 020 080 090 110 120 220 250 |
 | `220-warrior-classic` | 2459–2620 | 21.9 | тренер воина, стойки, Рывок (`warriorCharge`, шаг 3б), warriorTurn, armsProtoAct, armsLoad/Save | 010 020 030 040 120 130 210 240↓ | 100 110 120 150 250 |
 | `225-priest-classic` | новый, шаг 4 (2026-12-04) | 21.6 | тренер жреца Classic (`PRIEST_TRAINER`), `PRIEST_CLASSIC`, Внутренний огонь, расовые заклинания, цена маны с талантами (`priestManaCost`/`priestSpend`), `manaRegenOf`, `priestRedemption`, `priestShadowHit`, `priestTurn` (один ИИ: лекарь/Тьма/боец) | 010 020 060 120 130 160 220 240↓ | 100 110 120 130 150 240 250 |
