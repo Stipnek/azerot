@@ -77,9 +77,21 @@
     const now = Math.max(0, Math.min(max, Number.isFinite(v) ? v : 0));
     return '<div class="az-card-bar ' + kind + '" role="meter" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="' + max + '" aria-valuenow="' + Math.floor(now) + '"><i style="width:' + (max ? now / max * 100 : 0) + '%"></i><span>' + Math.floor(now) + ' / ' + max + '</span></div>';
   }
+  /* Сопротивления как в окне персонажа WoW 1.12 (владелец 2026-12-05): пять иконок Classic с числом; иммунитет — «∞». only — только ненулевые (карточки). */
+  const RES_SPRITE = { fire: 0, nature: 1, arcane: 2, frost: 3, shadow: 4 };
+  function resistIconsHtml(resist, immune, only, sel) {
+    const C = B.creatureSchools; if (!C) return '';
+    const list = C.RESIST_SCHOOLS.filter(function (s) { return !only || (resist && resist[s] > 0) || (immune && immune[s]); });
+    if (!list.length) return '';
+    return '<div class="az-res-row' + (only ? ' az-res-only' : '') + '">' + list.map(function (s) {
+      const v = immune && immune[s] ? '∞' : (resist && resist[s]) || 0;
+      return '<button type="button" class="az-res' + (sel === s ? ' on' : '') + '" data-res="' + s + '" aria-label="' + esc('Сопротивление: ' + C.SCHOOLS[s] + ' ' + v) + '"><i style="background-position:0 ' + (RES_SPRITE[s] * 12.87).toFixed(2) + '%"></i><b' + (v && v !== '∞' ? ' class="up"' : '') + '>' + v + '</b></button>';
+    }).join('') + '</div>';
+  }
   function battleHeroCard(u) {
     const foe = u.side === 'enemy', k = cardKey(u), owner = u.pet ? B.byId(st, u.owner) : null, c = !foe && B.CLASSES[u.cls], tgt = foe && u.aggro && B.byId(st, u.aggro);
-    const sub = foe ? u.level + ' ур.' + (u.creature && u.creature !== 'none' && B.creatureSchools ? ' · ' + B.creatureSchools.TYPES[u.creature] : '') + (u.boss ? ' · босс' : '') + (u.resist && B.creatureSchools ? Object.keys(u.resist).filter(function (r) { return u.resist[r] > 0; }).map(function (r) { return ' · ' + B.creatureSchools.SCHOOLS[r] + (u.resist[r] >= 1 ? ': иммунитет' : ' −' + Math.round(u.resist[r] * 100) + '%'); }).join('') : '') : u.pet ? 'Питомец' + (owner ? ' · ' + owner.name : '') : (c ? c.name : '') + ' · ' + (u.neutralTraining ? 'без специализации' : u.specName) + ' · ' + u.level + ' ур.';
+    const sub = foe ? u.level + ' ур.' + (u.creature && u.creature !== 'none' && B.creatureSchools ? ' · ' + B.creatureSchools.TYPES[u.creature] : '') + (u.boss ? ' · босс' : '')  : u.pet ? 'Питомец' + (owner ? ' · ' + owner.name : '') : (c ? c.name : '') + ' · ' + (u.neutralTraining ? 'без специализации' : u.specName) + ' · ' + u.level + ' ур.';
+    const resRow = foe ? resistIconsHtml(u.resist, u.immune, true) : resistIconsHtml(u.resist, null, true);
     const face = u.pet || !c ? '<span class="az-card-emo">' + (enemyWowIcon(u) || esc(u.icon || '')) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
     /* враг: его способности — иконка (с ходами до готовности), название, коротко что делает */
     const esk = foe ? (u.eskills || []).map(function (s) {
@@ -94,7 +106,7 @@
       return '<li><span class="az-card-ei">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
     }).join('');
     $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button>' +
-      '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div></div></div>' +
+      '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div>' + resRow + '</div></div>' +
       '<div class="az-card-bars">' + cardBar('hp' + (u.hp <= 0 ? ' dead' : ''), u.hp, u.maxHp, 'Здоровье', u.dummyInf) +
       (sh ? '<div class="az-card-shield" style="width:' + Math.min(100, sh.amt / u.maxHp * 100) + '%" aria-hidden="true"></div>' : '') +
       (u.maxMana ? cardBar('mana', u.mana, u.maxMana, 'Мана') : '') + (u.maxRage ? cardBar('rage', u.rage, u.maxRage, 'Ярость') : '') + (u.maxEnergy ? cardBar('energy', u.energy, u.maxEnergy, 'Энергия') : '') +

@@ -73,6 +73,7 @@ const SPR = {};
   /* Текстура полос Classic (UI-StatusBar) и подложка имени — для CSS (владелец 2026-12-05). */
   document.documentElement.style.setProperty('--az-sb', 'url("' + ELITE_FRAME.bar + '")');
   document.documentElement.style.setProperty('--az-namebg', 'url("' + ELITE_FRAME.nameBg + '")');
+  document.documentElement.style.setProperty('--az-res', 'url("' + ELITE_FRAME.resist + '")'); /* иконки сопротивлений окна персонажа 1.12 */
   const CON_COLOR = { red: '#ff2020', orange: '#ff8040', yellow: '#ffff00', green: '#40c040', grey: '#808080' };
   function tokHtml(u, p) {
     const foe = u.side === 'enemy';

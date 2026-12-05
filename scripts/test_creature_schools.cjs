@@ -14,13 +14,20 @@ function battle(cls, spec, enemies, seed) { B.ENCOUNTERS.__cs.enemies = enemies;
   assert.equal(e.creature, 'humanoid'); assert.equal(C.schoolOf(e, {}), 'nature');
   assert.equal(C.schoolOf(h, { skill: 'frostbolt' }), 'frost'); assert.equal(C.schoolOf(h, {}), 'fire');
   assert.equal(C.schoolOf(h, { dot: true, fx: 'Слово Тьмы: Боль' }), 'shadow'); }
-// Resistance: a school resistance lowers the hit, 1 means immune (0 damage, an immune event).
-{ const hit = (res) => { const st = battle('mage', 'fire', ['kobold'], 11), h = st.heroes[0], e = st.enemies[0]; e.hp = e.maxHp = 1e7; e.resist = res;
-    let sum = 0; for (let i = 0; i < 200; i++) sum += C.damage(st, h, e, 1, { type: 'magic', skill: 'fireball', noCrit: true }); return { sum, st }; };
-  const base = hit(null).sum, half = hit({ fire: 0.5 }).sum, other = hit({ frost: 0.5 }).sum, imm = hit({ fire: 1 });
-  assert.ok(half < base * 0.75 && half > base * 0.3, 'fire resistance lowers fire damage ' + half + ' vs ' + base);
+// Resistance (Classic): a rating; average share = 0.75 * R / (5 * attacker level), capped at 75%; each hit resists 0/25/50/75%.
+assert.equal(C.resistAvg(0, 10), 0); assert.equal(C.resistAvg(25, 10), 0.375); assert.equal(C.resistAvg(500, 10), 0.75);
+{ const hit = (res, imm) => { const st = battle('mage', 'fire', ['kobold'], 11), h = st.heroes[0], e = st.enemies[0]; e.hp = e.maxHp = 1e7; e.resist = res; e.immune = imm || null;
+    let sum = 0, steps = new Set(); for (let i = 0; i < 400; i++) { sum += C.damage(st, h, e, 1, { type: 'magic', skill: 'fireball', noCrit: true }); }
+    for (const x of st.events || []) if (x.resisted) steps.add(x.resisted); return { sum, st }; };
+  const base = hit(null).sum, half = hit({ fire: 25 }).sum, other = hit({ frost: 25 }).sum, imm = hit(null, { fire: true });
+  const ratio = half / base; assert.ok(ratio > 0.55 && ratio < 0.7, 'fire resistance 25 vs level 10 resists about 37.5%: ' + ratio);
   assert.ok(Math.abs(other - base) / base < 0.05, 'frost resistance does not lower fire damage');
   assert.equal(imm.sum, 0); assert.ok(imm.st.log.some(l => /невосприимчивость/.test(l.text || l)), 'immune is logged'); }
+// Racial resistances (Classic 1.12): dwarf frost 10, night elf nature 10, gnome arcane 10, human none.
+{ B.ENCOUNTERS.__cs.enemies = ['kobold'];
+  const race = r => B.createBattle({ encounter: '__cs', level: 10, main: 'warrior', seed: 3, party: [{ cls: 'warrior', spec: 'prot', level: 10, main: true, race: r }] }).heroes[0].resist; const J = x => JSON.stringify(x);
+  assert.equal(JSON.stringify(race('dwarf')), '{"frost":10}'); assert.equal(JSON.stringify(race('nelf')), '{"nature":10}'); assert.equal(JSON.stringify(race('gnome')), '{"arcane":10}'); assert.ok(!race('human'));
+  assert.equal(C.heroResist('dwarf').frost.value, 10); assert.equal(C.heroResist('human').fire.value, 0); }
 // Bleeds do not stick to mechanicals (Classic): the warrior does not waste Rend on the Harvest Watcher.
 { assert.equal(C.bleedImmune({ side: 'enemy', key: 'harvester' }), true); assert.equal(C.bleedImmune({ side: 'enemy', key: 'wolf' }), false);
   const st = battle('warrior', 'prot', ['harvester'], 5); let g = 0, rendOnMech = false;

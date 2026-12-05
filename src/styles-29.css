@@ -337,3 +337,15 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 @media (orientation: portrait){#bossbar.hud.tc2{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 29cqw);width:46cqw}#bossbar .wtf-name span{font-size:6.6cqw}#bossbar .wtf-hp .bt{font-size:5.6cqw}#bossbar .wtf-lv{font-size:6.4cqw}}
 /* «Пулл» не гаснет на ходу врага (владелец 2026-12-05): приглушаются только умения героя, кнопка пулла работает всегда */
 #skillbar.idle{opacity:1}#skillbar.idle .abrow>:not(.pullc),#skillbar.idle .pasrow{opacity:.55}
+/* Сопротивления (владелец 2026-12-05): иконки окна персонажа WoW 1.12 (src/assets/ui/resistance-icons.png, --az-res), число на иконке. */
+.az-res-row{display:flex;gap:8px;justify-content:space-between;padding:4px 0}
+.az-res-row.az-res-only{justify-content:flex-start;gap:6px;padding:4px 0 0}
+.az-res{position:relative;width:48px;height:44px;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}
+.az-res i{display:block;width:48px;height:44px;background-image:var(--az-res);background-repeat:no-repeat;background-size:48px 384px;image-rendering:pixelated}
+.az-res b{position:absolute;right:4px;bottom:2px;color:#fff;font:700 14px/1 'PT Sans',sans-serif;text-shadow:0 0 2px #000,0 0 2px #000,0 0 2px #000}
+.az-res b.up{color:#20ff20}
+.az-res.on{outline:2px solid #ffd100;outline-offset:1px}
+.az-res-only .az-res,.az-res-only .az-res i{width:32px;height:29px;background-size:32px 256px}
+.az-res-only .az-res b{font-size:12px;right:2px;bottom:1px}
+.az-res-tip{margin-top:8px;background:rgba(10,10,20,.95);border:1px solid #888;border-radius:4px;padding:8px 10px;color:#fff;font:14px/1.35 'PT Sans',sans-serif;display:grid;gap:2px}
+.az-res-tip .g{color:#ffd100}.az-res-tip .s{color:#20ff20}

@@ -121,12 +121,14 @@
     if (src.effects && src.effects.some(function (f) { return f.kind === 'feldom'; })) amt *= 1.25;
     if (tgt.shadowform && type !== 'magic') amt *= 0.85; /* Облик Тьмы: −15% физического урона (Classic; шаг 4) */
     if (tgt.spellWard && type === 'magic') amt *= 1 - tgt.spellWard; /* шаг 4: талант «Защита от заклинаний» */
-    const school = type === 'magic' ? schoolOf(src, opt) : null, sres = school ? resistOf(tgt, school) : 0;
-    if (sres >= 1 && !opt.pure) { /* иммунитет к школе (элементаль к своей стихии, Classic) */
+    const school = type === 'magic' ? schoolOf(src, opt) : null;
+    if (school && !opt.pure && immuneTo(tgt, school)) { /* иммунитет к школе (элементаль к своей стихии, Classic) */
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true, school: school });
       log(st, tgt.name + ': невосприимчивость (' + MAGIC_SCHOOLS[school] + ')', ''); return 0;
     }
-    if (!opt.pure) amt *= 1 - (type === 'magic' ? Math.min(0.95, tgt.res + sres) : (tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
+    const sres = school && !opt.pure ? resistRoll(st, resistOf(tgt, school), src.level) : 0;
+    if (sres) amt *= 1 - sres;
+    if (!opt.pure) amt *= 1 - (type === 'magic' ? tgt.res : (tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
     if (src.side === 'hero' && tgt.side === 'enemy') amt *= heroDmgMod(st.encLevel - src.level);
     if (src.side === 'enemy' && tgt.side === 'hero') amt *= foeDmgMod(st.encLevel - tgt.level);
     tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
@@ -164,7 +166,7 @@
     }
     if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? 1.6 : 1)); }
     if (tgt.side === 'hero') tgt.stats.taken += dealt;
-    emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, laststand: lastStand || undefined, fx: opt.fx || undefined });
+    emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, laststand: lastStand || undefined, fx: opt.fx || undefined, resisted: sres || undefined });
     if (st.test && src.side === 'hero' && !src.dummy) { const so = src.pet ? byId(st, src.owner) : src; st.series.push([so ? (so.stats.turns || 0) : 0, so ? so.id : src.id, dealt, crit ? 1 : 0]); }
     if (crit && !opt.dot && !opt.refl) { if (src.side === 'hero' && !src.pet && src.pids) onCrit(st, src, tgt, type); if (src.side === 'enemy' && tgt.side === 'hero' && tgt.pids && tgt.pids.indexOf('reckon') !== -1) tgt.extraAuto = true; }
     if (crit && !opt.dot && !opt.refl && tgt.side === 'hero' && tgt.wt && tgt.hp > 0) talentCritTaken(st, tgt, dealt);

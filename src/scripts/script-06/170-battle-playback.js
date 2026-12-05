@@ -17,7 +17,7 @@
       let l2 = '', logTxt = '';
       if (dm.length === 1) {
         const t = B.byId(st, dm[0].tgt), v = Math.round(dm[0].amt + dm[0].absorbed);
-        l2 = 'по ' + colorName(t) + ': <b>' + v + '</b>' + (dm[0].crit ? ' крит' : '') + (dm[0].absorbed ? (dm[0].amt ? ' (щит забрал ' + Math.round(dm[0].absorbed) + ')' : ', всё забрал щит') : '');
+        l2 = 'по ' + colorName(t) + (dm[0].immune ? ': иммунитет' : ': <b>' + v + '</b>') + (dm[0].crit ? ' крит' : '') + (dm[0].resisted ? ' (сопр. ' + Math.round(dm[0].resisted * 100) + '%)' : '') + (dm[0].absorbed ? (dm[0].amt ? ' (щит забрал ' + Math.round(dm[0].absorbed) + ')' : ', всё забрал щит') : '');
         logTxt = u.name + ': «' + nm + '» по ' + t.name + ', ' + v + (dm[0].crit ? ', крит' : '');
         if (dm[0].crit && u.side === 'hero' && Math.random() < 0.35) setTimeout(function () { say(u, 'crit'); renderLog(); }, 0);
       } else if (dm.length > 1) {

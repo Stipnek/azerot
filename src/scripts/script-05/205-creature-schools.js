@@ -3,7 +3,9 @@
      «не указано» — у тренировочных манекенов (в Classic так у мелких зверьков). Правило Classic: на механизмы и элементалей
      не действуют кровотечения (Кровопускание, Разрыв, Глубокая рана, Разорвать, Глубокие раны).
      Школы — физический урон отдельно (type 'phys'), магический делится на Свет, огонь, лёд, природу, Тьму и тайную магию.
-     Сопротивление: общее магическое `res` (как раньше) + сопротивление школе `resist[школа]` (0..1; 1 — иммунитет, как у элементалей к своей школе). */
+     Сопротивление школе — число, как в Classic (`resist[школа]`): средняя доля отражённого урона = 0,75 × сопротивление / (5 × уровень атакующего),
+     не больше 75%; каждый удар отражается ступенью 0/25/50/75% (владелец 2026-12-05: «как в классике»). Невосприимчивость — отдельный флаг
+     `immune[школа]` (Рагнарос к огню, элементаль к своей стихии), не сопротивление. Общее магическое `res` пока остаётся (уберём вместе с паладином). */
   const CREATURE_TYPES = Object.freeze({ humanoid: 'Гуманоид', beast: 'Животное', undead: 'Нежить', demon: 'Демон', elemental: 'Элементаль',
     giant: 'Великан', dragonkin: 'Дракон', mechanical: 'Механизм', none: 'Не указано' });
   const BLEED_IMMUNE_TYPES = Object.freeze({ mechanical: true, elemental: true });
@@ -55,6 +57,23 @@
     if (src.side === 'enemy') return (src.key && ENEMIES[src.key] && ENEMIES[src.key].school) || 'shadow';
     return SPEC_SCHOOL[src.cls + ':' + src.spec] || CLASS_SCHOOL[src.cls] || 'arcane';
   }
+  /* Расовые сопротивления Classic 1.12: дворф — лёд +10, ночной эльф — природа +10, гном — тайная магия +10 (у человека нет). */
+  const RACE_RESIST = { dwarf: { frost: 10 }, nelf: { nature: 10 }, gnome: { arcane: 10 } };
+  const RESIST_SCHOOLS = ['arcane', 'fire', 'nature', 'frost', 'shadow']; /* порядок окна персонажа 1.12; сопротивления Свету в окне нет */
   function resistOf(u, school) { return (u.resist && u.resist[school]) || 0; }
+  function immuneTo(u, school) { return !!(u.immune && u.immune[school]); }
+  function resistAvg(rating, level) { return rating > 0 ? Math.min(0.75, 0.75 * rating / (5 * Math.max(1, level || 1))) : 0; }
+  /* Ступень отражения 0/25/50/75% со средним resistAvg (без броска при нулевом сопротивлении — ход случайных чисел не меняется). */
+  function resistRoll(st, rating, level) {
+    const avg = resistAvg(rating, level); if (!avg) return 0;
+    const x = avg / 0.25, lo = Math.floor(x);
+    return Math.min(3, lo + (st.rnd() < x - lo ? 1 : 0)) * 0.25;
+  }
+  /* Сопротивления героя вне боя (окно героя): по школам — значение и источники. */
+  function heroResist(race) {
+    const out = {}; RESIST_SCHOOLS.forEach(function (s) { out[s] = { value: 0, sources: [] }; });
+    const r = RACE_RESIST[race]; if (r) Object.keys(r).forEach(function (s) { out[s].value += r[s]; out[s].sources.push({ name: RACES[race].name, value: r[s] }); });
+    return out;
+  }
   function creatureOf(u) { return u && u.side === 'enemy' && u.key && ENEMIES[u.key] ? ENEMIES[u.key].creature : null; }
   function bleedImmune(u) { return !!BLEED_IMMUNE_TYPES[creatureOf(u)]; }
