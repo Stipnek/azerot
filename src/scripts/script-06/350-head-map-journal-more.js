@@ -202,7 +202,7 @@
     const inf = ev.target.closest('[data-info]');
     if (inf) {
       const k = inf.dataset.info, ck = clsOf(k), c = B.CLASSES[ck], training=armsLoadout(k).neutralTraining===true, view=training?kStats(k):null;
-      const sp=training?{name:'Учебный набор',role:'training',armor:view.unit.armor,res:view.unit.res,spd:view.unit.spd}:B.specOf(ck,specKey(k));
+      const sp=training?{name:'без специализации',role:'training',armor:view.unit.armor,res:view.unit.res,spd:view.unit.spd}:B.specOf(ck,specKey(k));
       const hs=training?view:B.heroStats(ck,specKey(k),hLevel(k)), lg=document.querySelector('#prep details.legend');
       $('pop-c').innerHTML = '<p class="sect">' + classBadge(ck,badgeSpec(k)) + ' ' + (k === 'me' ? esc(S.hero.name) + ' · ' : '') + esc(c.name) + ' <small>' + esc(sp.name) + (k === 'me' ? ', ур.\u00a0' + hLevel(k) : '') + '</small></p><p class="hint">ХП ' + hs.hp + ', ' + (sp.role === 'heal' ? 'лечение ' + hs.heal + ', мана ' + hs.mana : 'атака ' + hs.atk) + ', броня ' + Math.round(sp.armor * 100) + '%, сопр. магии ' + Math.round(sp.res * 100) + '%, скорость ' + sp.spd + '</p>' + petPanel(k, false) + skillsHtml(ck, sp, c, k === 'me', hLevel(k)).replace('<details', '<details open') + (lg ? lg.outerHTML : '');
       $('pop').hidden = false; $('pop-x').focus(); return;
