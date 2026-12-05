@@ -1,167 +1,24 @@
-# AI review handoff
+# AI handoff
 
-> **Status 2026-11-26:** the current coverage, findings and checkpoints are in [REVIEW-LEDGER.md](REVIEW-LEDGER.md); requirements in [OPEN-WORK.md](OPEN-WORK.md). The checkpoints below are historical. Documents named here as unread have since been read (see the ledger); historical audits moved to [archive/](archive/).
+Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Current handoff (2026-12-05, texture revision and skill book scroll)
+## Current state (2026-12-05, live `fef9fe7`)
 
-Branch `ccr-a39148bc-4wjuic` from main `2f6cc88`. Owner approved in chat («внедряй в лайв»): Classic interface textures from `Gethe/wow-ui-textures` (`classic` branch) for the boss frame, every bar (UI-StatusBar), name background and skull; WoW icons for kobolds, murlocs, VanCleef and the Defias; boss portrait no longer sticks from the previous battle; «Умения» scrolls and its tiles are even. Presentation only, battle fingerprint unchanged. Details: [slice-1-work-map.md](slice-1-work-map.md), end of «Шаг 4а» notes. Next by plan: step 5 (mobs; full enemy → icon table first).
+Main = live = `fef9fe7` (PR #79). Every PR up to #79 is merged except the obsolete draft #11; no open feature branches are pending.
 
-## Previous handoff (2026-12-04, step 4a: leader auras removed)
+Released 2026-12-05 (owner «в лайв» each time):
+- **PR #77** (`4a79771`): Classic interface textures from `Gethe/wow-ui-textures` (`classic` branch): elite boss frame, UI-StatusBar texture on every bar, name background, skull when the boss is 10+ levels above the hero (`src/assets/ui/`, generator `scripts/build_elite_frame.py` → `src/generated/elite-frame.json`). WoW icons for kobolds, murlocs, VanCleef and the Defias (`ENEMY_WOW_ICON` in `src/scripts/script-06/100-icons-registry.js`). The boss portrait no longer sticks from the previous battle. «Умения» scrolls and its tiles are even. Presentation only.
+- **PR #78** (`8ff5cb3`): the «Пулл» button is lit whenever fewer than 5 enemies are on the field (`questPullKey` in `030-quest-progress.js` falls back to the first goal), has the label «Пулл» and is larger than the other cells. Gameplay accepted by the owner: a quest fight can be continued with pulls indefinitely (farming, as in WoW).
+- **PR #79** (`fef9fe7`): the hero badge in the battle bar is the size of a skill cell and has no second ring; on phones the cells are square at a fixed 9.2cqw (the bar height does not change between party turns). Test `test_skill_bar_browser.py`.
 
-Branch `claude/youthful-johnson-x5umku` from main `0df02e0` (PR #70 merged). Owner decision: leader auras (`AURAS`, `leaderAura`, `st.aura`, resonances) are gone from the engine and the interface; no balance compensation. Paladin Classic abilities (Retribution Aura `retaura`) stay. Saves never stored the aura; no migration, keys unchanged. Battle fingerprint regenerated: 300/300 changed, wins 212 → 197; `sim_early` unchanged; `sim_class_audit` party 15 dropped most (Arms 57% → 10%). The part file name `080-battle-consts-auras.js` was kept (no renames). Details, numbers and the Classic comparison: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 4а». Same PR: short battle log and turn banner, skill book texts as WoW tooltips (tests `test_battle_log_short.cjs`, `test_book_texts.cjs`). Owner said «ок» 2026-12-04; PR #71 open, merge only on the owner's separate command.
+Quest kills already count the moment an enemy dies (`questSyncKills`, battle log line «Задание: … n / N», saved). There is no on-screen quest counter or «Задание выполнено» notice: planned for step 6.
 
-## Previous handoff (2026-12-04, step 4: priest by Classic, CLASS-01)
+Next by plan: step 5 (mobs of Elwynn and Westfall), then step 6 (Westfall quests). The ready prompt is in [next-session-prompt.md](next-session-prompt.md).
 
-Branch `claude/festive-maxwell-a98uju` from main `5291ff4` (PR #69). Step 4 is done and waits for the owner's «ок»; no PR yet. New engine part `src/scripts/script-05/225-priest-classic.js` (trainer list, Fortitude, Inner Fire, racials, `priestTurn`); priest talents in `240-spec-talents.js`, window data `src/talents/priest.json` (generated `talent-window.json` rebuilt by its generator); new test `scripts/test_priest_classic.cjs`. Battle fingerprint recomputed (108/300 changed, all with a priest). Class-rule exceptions 4V1–4V4. Details, numbers, adaptations and the Classic comparison: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 4». Next: owner review, then step 5.
+## Working facts
 
-Also on this branch (owner 2026-12-04, «всё что можно сделать уже делай»), step 4б: 11 warrior talents opened on existing mechanics (`WARRIOR_TALENT_FX` in `220-warrior-classic.js`, `talentRageNeed` sunder, `weak.amt` and `bshout.amt` in `120-battle-core.js`), weapon types (`WEAPON_TYPES`/`HERO_WEAPON` in `110`, `WEAPON_SPEC`/`weaponSpecAfterHit` in `210`, `equippedWeapon` in `script-06/020`), test `test_warrior_talents_weapons.cjs`. Intercept added as a trainer ability at 30 (owner chose Classic variant A; `intercept` in `220-warrior-classic.js`), fingerprint regenerated (5/300 changed, wins 212 → 212). Talent tooltips are short in-game text; Classic/adaptation notes live in the `note` field. Holy/Shadow Reach opened (extra approach turn, `h.reach`). Owner said «ок» to steps 4 and 4б on 2026-12-04; Mana Burn and Unbreakable Will go with step 5. Design: `docs/warrior-priest-to-60-2026-12-04.md`.
-
-## Previous handoff (2026-12-04, step 3в)
-
-Step 3b PR 2 (#67) and CI shards (#66) are merged and live; test heroes are PR #68 (open, green). Step 3в (kiting) is committed locally on top of #68; push after #68 merges. Details and numbers: [slice-1-work-map.md](slice-1-work-map.md) «Шаг 3в», «Сделано». Next by plan: step 4 (priest by Classic).
-
-## Previous handoff (2026-12-04, step 3b PR 2)
-
-Branch with step 3b PR 2 (distance model + warrior Charge; details and numbers in [slice-1-work-map.md](slice-1-work-map.md) «Шаг 3б», «PR 2 сделан»). Battle fingerprint recomputed (241/300 battles changed, wins 168 → 174). The warrior Classic check in «Потом» is corrected: Battle Shout and stances exist (`WARRIOR_PERMANENT`, `WARRIOR_STANCES`); the earlier note said they did not. Working mode (whole steps, one report, targeted tests, docs in the same push) is in the memo. Next by plan: test-save buttons PR (warrior 10/20/30 in «Ещё»), then step 3в.
-
-## Previous handoff (2026-12-04, after PRs #63–#65)
-
-Merged and live: **PR #63** (`4203ad0`, Publish green incl. deploy): the spec selector moved from «Герой» to the «Умения» book header (same cards and 2 s cast as «Отряд», no talents button there — the book has its «Таланты» tab; before 10 the line «Специализация — на 10 уровне»; «Отряд» unchanged; `script-16` finds the non-hero-mode spec box by `data-hero-spec`). **PR #64** (`ef91c4c`): `script-06` split into 38 parts `src/scripts/script-06/` (byte-identical build). **PR #65** (open at handoff, CI running): talent rules core `src/core/talents.js` (marker `__AZEROT_CORE_TALENTS__`, test `test_core_talents.cjs`; behaviour proven identical by a full rules dump and the battle fingerprint; HTML fingerprints changed). Owner decision 2026-12-04: stop architecture after #65 (the combat module is not needed now; extract modules only where a change runs into the code structure) and go to step 3b PR 2 (distance model + Charge). Next: [next-session-prompt.md](next-session-prompt.md).
-
-## Previous handoff (2026-12-04, after PR #62, main `4092eca`)
-
-Steps 1–2 of stage 3 merged. Owner decision 2026-12-04: first move the spec selector out of «Герой» (it makes the hero tab shift on phones) into «Умения» (same cards as in «Отряд», in the book header); «Отряд» unchanged. Then split `script-06`. Details: [next-session-prompt.md](next-session-prompt.md). No workflow ran on `4092eca` after the merge (publish did not run; site build is byte-identical).
-
-## Previous handoff (2026-12-04, architecture stage 3 step 2, branch `claude/eager-carson-7cddv9`)
-
-`script-05` is now the folder `src/scripts/script-05/` (26 parts, boundaries of [source-map.md](source-map.md) §3), glued byte-identically by `read_source` / `lib_engine_load.readSource`. Fingerprints unchanged (`1dadbee8…`, `4e0f739d…`, `f0c716e2…`), 54/54 Node tests. `build_arms_proto.py` now inlines the core (arms-proto preview runs again). Next: step 3, split `script-06` the same way (38 parts, §4).
-
-## Previous handoff (2026-12-04, architecture stage 3 step 1)
-
-Document only: [source-map.md](source-map.md) maps `script-05` (26 proposed parts) and `script-06` (38 parts) by system with line ranges, sizes, cross-part references (TypeScript parser) and the tests that cut each part. Proposed format `src/scripts/script-NN/NNN-<system>.js`, glued in name order, byte-identical. Found: `preview/arms-proto.html` does not run (unresolved core marker, pre-existing since before stage 2). Baseline at `096c463`: fingerprints equal `a990238`, 54/54 Node tests green. Waiting for the owner to approve boundaries before step 2.
-
-## Previous handoff (2026-12-03, architecture stage 2, branch `claude/arch-bake-edits`)
-
-Stage 1 analysis: [architecture-analysis-2026-12-03.md](architecture-analysis-2026-12-03.md) (PR #59). Owner chose option A, removal of `script-06.parts`, one HTML. Stage 2 baked all 166 manifests into the script sources; generated data (talent window, two sounds) moved to `src/generated/` with `__AZEROT_DATA_*__` markers; 20 tests moved to the shared loader (T1–T4 fixed); `check_source_edits.py` now rejects manifests and syntax-checks every script; new `scripts/build_fingerprint.py`. Proof: commit-independent SHA256 of `index.html`, `arms-hero.html`, `combined.html` equal to main `36dd2e2`. Next: stage 3, modules one per PR.
-
-## Previous handoff (2026-12-03, main `98ed53e`)
-
-**Released:** step 3b PR 1 (PR #57). **Owner decision: architecture first, then step 3b PR 2–3.** Stages, each its own PR: (1) read-only analysis of the edits manifests, build size and source-slicing tests, reconciled with the unfinished [architecture proposal](architecture-proposal-2026-11-28.md), [modularization notes](modularization-notes.md) and [core module contract](core-module-contract.md); (2) bake edits into the base with byte-identical built HTML (SHA256) and unchanged fight fingerprint; (3) modules into `src/core/` one per PR; (4) trimming only by an owner-approved list. **Next session: [next-session-prompt.md](next-session-prompt.md).**
-
-## Current handoff (2026-12-03 late night, merged as PR #57)
-
-**Step 3b PR 1 (owner «ок» 2026-12-03, not merged yet):** spec and talents from level 10 as in Classic — 1 point per level from 10, 5 points per tier; companion lines recomputed (tier 5 at 30, tier 7 — Mortal Strike, Bloodthirst, Shield Slam — at 40, beyond the cap of 30); spec choice window at 10 instead of the random spec; one-time talent reset for every hero on rollout (`talentsV: 2`), the spec stays; `Battle.setTestCap(60)` for test levels; with a spec the Heroic Strike rage dump no longer waits for MS/BT. Fingerprint: 74 of 300 battles changed, all with a warrior. Details in the [work map](slice-1-work-map.md), step 3b. Next: PR 2 (distance model + Charge).
-
-## Current handoff (2026-12-03 night, main `28c42a7`)
-
-**Released 2026-12-03 (PR #54, Publish green):** step 3 sectors 7–8. Sector 7: «Новый уровень» plays the owner's WoW Level Up sound via the WebAudio effects bus (`scripts/build_level_sound.py`, `--check`); after it a centred «Новое умение» (WoW icon, name, button «Умения» — named like the menu tab, owner: names must be consistent everywhere) opens the book on that section, new tiles glow until their card is opened. Sector 8: hero stats as the Classic character sheet (Основные / Атака / Защита / Ресурс), base = hero alone without items and party effects, green/red with the difference in brackets, «От экипировки» removed. Tests `test_level_notify_browser.py`, `test_hero_stats_browser.py`. The live check from the session environment failed (`stipnek.github.io` unreachable); the owner will look in the live game later. Owner decision for step 3b: when the new talent rules (points from 10, 5 per tier) go live, **every existing hero's talents are reset, as in WoW after a talent patch**: points are refunded under the new rules and the player spends them again; the chosen spec stays. Heroes at 10–14 (no spec yet under the old rule) get the spec choice window. No conversion of old talent picks. **Next session: [next-session-prompt.md](next-session-prompt.md)**, step 3b.
-
-## Current handoff (2026-12-03 evening, live `d92f62d`)
-
-**Released 2026-12-03 (PR #52, Publish green):** step 3 sector 6 — battle summary (В96): deaths in order with the enemy ability, damage and turn; tabs Урон / Лечение / Получено with WoW icons; tap a hero → skills with uses and amounts. DoT/HoT events carry the effect name `fx` (presentation only, fingerprint unchanged). Tests `test_battle_summary.cjs`, `test_battle_summary_browser.py`. Notes for later in the work map (enemy abilities without WoW icons — Wowhead was blocked in this session; «Без танка» hint before spec 10). **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 7.
-
-## Current handoff (2026-12-03, live `701faf4`)
-
-**Released 2026-12-03 (PR #50, Publish green, live `version.json` = `701faf4`):** step 3 sector 5 — battle card for heroes, pets and enemies (bars, effects with WoW icons, «Умения» opens the book over the card, fight paused; enemies show target and abilities). Earlier the same day: «Активировать» in the talent window (PR #48) and full-cell battle bar icons (PR #49). Owner decisions recorded in the work map: a distance model (far / approaching / in melee) for the warrior's Charge in step 3b, then ranged retreat and kiting (step 3c); quests in step 6 with packs of 3–5 instead of fights of 2 and progress by map points. **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 6 (battle summary).
-
-## Current handoff (2026-12-02 late night, live `1d36732`)
-
-**Released 2026-12-02 (PR #46, Publish green, live `version.json` = `1d36732`):** two small fixes from the owner: Improved Heroic Strike now has its Classic icon `ability_rogue_ambush`, and the «Таланты» tab in the skill book is shown only when the talent window can be opened (never for companions). Step 3 sector 4: floating numbers like WoW (white damage, yellow crit, green heal; damage taken by own heroes stays red, as in Classic, owner decision) and flashes in the WoW school colour on the target (presentation only, `FX_SCHOOL` in `script-06.…step3-numbers-fx`). A parry now floats «Парирование» instead of «щит 0». Fix found on the owner's video: the screen jumped on a pet's turn (an invisible passive-row placeholder on the pet's bar). New test `test_battle_numbers_browser.py`. **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 5 (hero card in battle) onward. Local browser tests need `pip install playwright==1.63.0`. A short video (Playwright `record_video_dir`) caught a bug the screenshots missed: keep sending video for battle sectors.
-
-## Current handoff (2026-12-02 night, live `5f56733`)
-
-**Released 2026-12-02 (PR #43, Publish green, live `version.json` = `5f56733`):** step 3 sectors 1–3 — bottom menu with WoW icons, skill book («Умения»: sections, cards with «У нас» / «Когда применяет» / «В WoW Classic», companions' books), battle skill bar 6 + 1 with the gold next-skill frame (D6), talents from «Отряд», spec selector without captions, tap a companion to remove it, Classic icons for every skill/aura/auto-attack. **Next session: [next-session-prompt.md](next-session-prompt.md)** — step 3 sector 4 (numbers and school flashes) onward. Note: on 2026-12-02 GitHub delivered push/PR events to Actions with a long delay; manual `workflow_dispatch` runs worked meanwhile.
-
-## Current handoff (2026-12-02, live `6e32d1d`)
-
-**Next session starts here:** [slice-1-work-map.md](slice-1-work-map.md), step 3. Done 2026-12-01: step 1 (save backup/export/import/restore, PR #38), most of step 2 (PR #38, #40; remaining items listed under step 2), CI speed-up (PR #39: Publish ~6–8 min, three heavy browser checks in parallel). New owner rules in the work map memo: fast path for small UI changes, and screenshot/video approval before every merge. The session environment allows `stipnek.github.io` for live checks.
-
-## Handoff (2026-11-29, main docs `344bc76`+, live game `52adb08`)
-
-**Next session starts here:** [slice-1-work-map.md](slice-1-work-map.md) (how to work + Slice 1 steps with code addresses), decisions D1–D30 in [owner-feedback-2026-11-29.md](owner-feedback-2026-11-29.md), answers В1–В96 in [questions-2026-11-29.md](questions-2026-11-29.md). Helper research tasks for Wednesday: [helper-prompts-2026-11-29.md](helper-prompts-2026-11-29.md); owner inputs: [owner-todo-2026-11-29.md](owner-todo-2026-11-29.md). Work method: vertical slice (D30).
-
-## Handoff (2026-11-29, main `52adb08`, live)
-
-Released 2026-11-28: release gate, bug-hunt fixes, vendored icons, warlock 1–14 nerf (`90a20dd`); CLASS-01 warrior with the Classic trainer list (PR #36); warrior stances without switching (PR #37). Owner play-test feedback 2026-11-29 is recorded in [owner-feedback-2026-11-29.md](owner-feedback-2026-11-29.md) with decisions D1–D5 and a proposed order; **the owner asked to wait before starting** (usage limit). Rule from the owner: what he writes is to be done; if it contradicts an earlier decision, say so and say which idea is better; never raise the legal topic.
-
-## Handoff (2026-11-28 late, branch `claude/pocket-azeroth-continue-50hrxf`)
-
-Done in order of the plan below (details: [bug hunt section 9](bug-hunt-2026-11-28.md), OPEN-WORK REL-GATE, ICON-01, CLASS-01):
-(1) release gate `scripts/test_new_player_path_browser.py` in pages.yml (all classes, ~4 min with 4 processes); (2) P1, W1–W8, R1, D1, 3.6, 3.7 and a spec badge before 15 in the party tab; (3) Wowhead icons vendored (`scripts/icon_assets.py`, `src/assets/icons`), warlock 1–14 training imp at a third; (4) design doc [class-trainer-abilities-2026-11-28.md](class-trainer-abilities-2026-11-28.md) awaiting the owner (lists from memory, verify against a Classic database per class before code).
-Owner 2026-11-28 night: publish when the checks are green. Open: race portraits from art.hearthstonejson.com (host blocked here), Assassination weak at 25–30, then CLASS-01 after approval.
-
-## Handoff (2026-11-28; main `fd0203b`, live after the Publish run)
-
-Released 2026-11-27/28: warrior Classic talents + spec selector with the WotLK switch sound (#33), Last Stand rework and one Deadmines rest (#34), the owner's bug-hunt fixes (#35: casters keep range, whole-fight effects shown, worn gear visible, no talent stub, visible approach). Bug list still open: [bug-hunt-2026-11-28.md](bug-hunt-2026-11-28.md) (sections 2–4).
-
-**Owner direction 2026-11-28 (answers to the bug-hunt questions):**
-1. **Remove the training kits; abilities exactly like WoW Classic trainers.** Every class learns its Classic trainer abilities by own level (same for all specs), learned abilities are never lost (nothing is lost at 15); the spec gives the role and the talent tree; ability talents only through talents (done for the warrior). No limit on the number of abilities (auto-battle AI chooses). Restoration druid keeps Wrath, hunters keep Serpent Sting, etc. Deviations from Classic only where our format needs them, labelled «адаптация».
-2. **Spec passives come from talents, as in Classic** (Thick Hide, Deep Wounds…); companions get them when their talent line reaches that row.
-3. **Bear: Growl with bear form** (Classic), not at 23.
-4. Covered by 1 (Wrath stays for Restoration).
-5. **Hunter pets like warlock demons** by own level: Turtle 10 (tanks solo), Cat 20, Wolf 30, Owl 40 ([pets](combat-pets-2026-11-21.md), PET-01); no pet before 10 as in Classic. First re-measure hunter 1–9 without a pet *with* the PLAY-19 approach turn before adding any compensation.
-6. **Warlock 1–9 too easy after the imp change: nerf** (HP and similar) to the BAL-04/05 target (two enemies ≈ half HP).
-7. **Vendor all icons into the build** (no runtime Wowhead/hearthstonejson loads), like `src/assets/talents/`.
-8. **Architecture proposal approved** ([proposal](architecture-proposal-2026-11-28.md)), after stabilisation.
-
-**Owner complaint:** new player play keeps hitting bugs. Agreed process: feature freeze (steps 4–6 gathering, Loch Modan, class preview wait); before every release a gate: `test_class_rules.cjs` (no new violations, known list only shrinks) + a new browser test «new player path» (create each class from a fresh save, first fights, hero/equipment/talents/party tabs); short «what to look at» report per release.
-
-**Plan in order:** (1) the new-player-path gate; (2) obvious bugs from the report: Holy Shield never cast (P1), Whirlwind once per fight (W1), stuns lasting one turn less (W2/W3), Shield Wall text (W4), Assassination without finishers (R1), bear staff auto (D1), stale texts (W6–W8, 3.6); (3) vendored icons and the warlock nerf; (4) design doc «Classic trainer abilities to level 30 per class» for owner approval (lists, AI changes, what replaces training kits and spec passives); (5) after approval, rebuild class by class (warrior first) with hunter pets and Growl.
-
-Local browser tests: Python Playwright 1.63.0 matches the preinstalled Chromium.
-
-## Previous handoff (2026-11-27 late)
-
-Step 3 (TALENT-03 + TALENT-01, warrior) on the branch, details in OPEN-WORK: COMBAT-02 shield-block fix; Classic talents for Arms/Fury/Protection with 3-point tiers (`B.specTalents` for Fury/Protection, `B.armsIntegrated` for Arms); ability talents only through talents (companions take them on their line); kits refilled with trainer abilities; per-spec saves (`armsTalents`, new `specTalents[spec]`); all three trees live in the talent window (TALENT-04 tree id fix). Simulators give mains the companion line as build; evidence in `docs/evidence/talent-03/`.
-Spec selector (mock-up A, owner-approved): one selector in the hero tab (small spec icon, role, points, talents button for classes with the talent window) and the party tab (spec only); switch = 5 s cancellable cast with a bar, out of combat only; the owner-supplied WotLK sound `UI_DualTalentSpecilization` plays on completion (`scripts/build_spec_sound.py`). Wetlands map lost the leftover placeholder frame and label. Last Stand reworked by the owner: automatic immortality on a lethal hit until the next own turn, once per fight / per dungeon run (duos at 24–30 still above the BAL-06 target: follow-up). Next: other classes' trees (TALENT-03), then steps 4–6 (gathering PLAY-14, Loch Modan PLAY-15 research, class preview PLAY-07) and quest loot.
-Local browser tests need Python Playwright 1.63.0 (matches the preinstalled Chromium 1243), not the 1.56.0 pinned in pages.yml.
-
-## Earlier handoff (2026-11-27 night)
-
-Done on the branch (each a commit, details in OPEN-WORK): step 1 UI/text fixes PLAY-05, 06, 08, 09, 10, 13, 16, 17 + PARTY-02; step 2 PLAY-11/12 (Classic level-1 abilities, trainer levels, training damage shape, level-1 solo curve); PLAY-18 Classic starter set (new save field `starterKit`); PLAY-19 approach turn + Classic wards for casters. New tools: `scripts/sim_early.cjs`; tests `test_quest_text_counts.cjs`, `test_early_classic.cjs`, `test_caster_range.cjs`, `test_starter_kit_browser.py` (the browser test is not in pages.yml yet). Nothing published; merge to main only with the owner's «да».
-
-Checks at `30fb5d7` (2026-11-27): source edits, all `scripts/test_*.cjs`, coin test and every browser test of `pages.yml` plus equipment, party picker, starter kit, hero layout, talent window, world map saves pass locally (Chromium, synthetic saves). Test fixtures that check exact bag contents need `starterKit: 1` (otherwise the starter set is added). Owner is play-testing the live build meanwhile; branch changes are not live.
-
-Next: step 3 TALENT-03, owner chose real Classic effects tree by tree, warrior first. Code facts: only Arms is live (`B.armsIntegrated`, save `hero.armsTalents`, tiers 5×(t−1) in `armsValidate`, points level−9 from 15, Mortal Strike is `baseline: 15` in `src/talents/warrior.json` and `mortal@15` in the integrated base kit). Fury/Protection nodes in the JSON have no engine effects; their kits still give Bloodthirst, Death Wish, Shield Slam for free. Plan: (1) compressed tiers 3×(t−1) while the cap is 30 (tier 7 at 18 points = level 27) for Arms, Mortal Strike only via the talent, companions' line reaches it automatically, refill the Arms kit with a trainer ability; (2) a generic per-spec talent store and validation (new save field per spec, keep `armsTalents`); (3) Fury then Protection effects, kits without talent abilities, AI; (4) rerun `sim_campaign.cjs` and `sim_class_audit.cjs`. Then steps 4–6 (gathering PLAY-14, Loch Modan PLAY-15, class preview PLAY-07) and quest loot (owner).
-
-## Previous handoff (2026-11-27 evening)
-
-Released today (owner approved each publish): BAL-05/06 (solo rule at every level, group quests need three, size-5 quests need five), Deadmines ×1.15, QUEST-07 (quest card only, short retellings), developer notes removed, ability unlock schedule to 30 (two core abilities from 1, the rest 15–30), Shadowform at 30 (KEY_TALENT_LEVEL), Classic order for Bear / Protection paladin / Shadow, Classic class tools (Protection paladin Righteous Fury + holy damage back, Holy paladin Seal of Righteousness, Arcane Mana Shield), Tactical Mastery and Anger Management learnable, desktop quest journal fix, the Classic talent window (`scripts/build_talent_window.py`, data in `src/talents/`, art in `src/assets/talents/`), Crusader Strike → Seal of Righteousness and Steady Shot → Concussive Shot (ids kept). Issues #24, #22, #13, #12 closed.
-
-Tools: `scripts/sim_campaign.cjs` (feel, campaign, group with `--calibrate`, Deadmines), `scripts/sim_class_audit.cjs` (every spec in its role at 15/20/25/30).
-
-Next session (owner, TALENT-03, decision B): talent trees for all 25 specs in the talent window; abilities that were Classic talents only through talents (22 listed in [talent-abilities-audit](talent-abilities-audit-2026-11-27.md)), companions take ability talents automatically; compressed tiers while the cap is 30 (e.g. 3 points per tier, back to 5 at the 60 cap); kits refilled with Classic trainer abilities; Mortal Strike is a stop-gap «learned at 15» in the window until then; rebalance with both simulators. Open: rename «Таланты и дополнительные сведения» (talents moved out), Holy paladin solo and Protection paladin tank at 30 still weak (BAL-07), issues #23 and #3 closed 2026-11-27 (Shadowform portrait idea → OPEN-WORK UI-10).
-
-Prepared: 2026-11-25. Bounded handoff, not a completed audit or a replacement requirements register.
-
-## Goal
-
-Help the owner and another AI understand where code lives, how effective behavior is assembled, why decisions exist, where to fix problems and how to verify them. Finish documentation discovery before proposing moves, merges or removals of files. Open requirements stay in docs/OPEN-WORK.md. For a targeted source and test index see docs/REVIEW-MAP.md.
-
-## Recorded checkpoints
-
-- PR #27 merged to main as 204f22da1114e75f1723ab04ea9d562ace2f4f63: onboarding, corrected release guidance, initial index and source-reading guide. No gameplay change.
-- Index relationships committed on work/docs-release-guide as 16513013d739763ff38305b173ea43fcaf48a64c; AI entry files at 2acb455044f6b8135a3b882b4ada5973b7deb5ca; review map at 222d96346f2024dc5c3ec6b2aabf4d5075d7c855. These may not be merged into main; recheck.
-- main was inspected at 2f4296dcf3fc3c3caf652d192f6aaeecfe873669 (entry documents) and 9938f081b7d6ac15705b27dd0893f9218653cb0a on 2026-11-25. It has moved on from this working branch; compare before use and never overwrite newer files.
-- At 9938f08 scripts/lib_engine_load.cjs delegates world-map core inlining to Python via scripts/core_sources.py. Earlier descriptions covering only the ability-progression marker are incomplete.
-
-## Document relationships established by reading
-
-- design-layout-correction.md explicitly corrects the service-menu placement in design.md; the correction is scoped.
-- design-world-travel.md supplements design.md with world-map hint rules.
-- OPEN-WORK.md is the existing requirements register. Open means reconciliation or acceptance remains. Its PR #7 checkpoint is historical.
-- ui-review-register.md and validation records are bounded historical checks, not acceptance of the current game.
-- ENTRY-ARTWORK.md supersedes the low-resolution artwork description in ENTRY-SCREEN.md; ENTRY-POLISH.md adds a later polish step.
-- ENTRY-SCREEN.md says the preview is not published. The inspected workflow packages preview/combined.html with the entry overlay and hero flag, so preview-only language is historical. Workflow configuration does not prove a particular deployment succeeded.
-
-## Not yet verified
-
-Combat and progression documents, remaining quest documents, archived audits (opus-audit.txt and the DOCX archive; presence is not review) and validation records are unread. There is no completed system-to-function map, no test-assertion review, and no conclusion about unused files, save migration safety, live sourceCommit, physical-device acceptance or complete dungeon runs. No builds, link checks, browser tests or deployments were executed for these handoff files.
-
-## Requested output
-
-1. Revision, working tree state and divergence from these checkpoints.
-2. Document inventory with roles, supersession and unresolved conflicts.
-3. Systems traced to sources, applied edits, core, callers and tests, with partial coverage marked.
-4. Findings by category with file/line evidence.
-5. A fix plan awaiting the owner's approval.
+- Release: a push to `main` touching `src/**`, `scripts/**`, `index.html` or `pages.yml` publishes `preview/combined.html` (Publish Azerot, ~15 min). Check `https://stipnek.github.io/azerot/version.json` → `sourceCommit`. Merge and publish only on the owner's explicit command.
+- Saves: `azeroth-arms-hero-v1` (hero mode, the released game), `azeroth-ab-setup-v5` (ordinary preview). Browser tests use synthetic saves only.
+- Local browser tests: `pip install playwright==1.63.0` (matches the preinstalled Chromium). A hero below 10 in hero mode needs `autoSpec15: {version: 1, chosen: null, roll: <0..1>}` to get the neutral training set.
+- Sources of Classic data: `nether.wowhead.com/classic/tooltip/item|spell/<id>` works from the cloud (www.wowhead.com answers 403); original 1.12 FrameXML: `AtheneGenesis/Vanilla_enUS_FrameXML`; textures: `Gethe/wow-ui-textures`, branch `classic`.
+- Browser tests not wired into CI (run them locally when touching their area): `test_dot_death_browser.py`, `test_hero_stats_browser.py`, `test_level_notify_browser.py`, `test_spec_switch_browser.py`, `test_starter_kit_browser.py`.

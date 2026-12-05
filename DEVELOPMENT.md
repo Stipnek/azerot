@@ -1,10 +1,10 @@
 # Azerot development guide
 
-Updated: 2026-11-24. Reconciled against `2c2fc62a4d6ebddaf8ac846f399a56fe3d1ee156`; deployment of that revision is not confirmed here.
+Updated: 2026-12-05 against main `fef9fe7` (live). Current state and next steps: [AI handoff](docs/AI-HANDOFF.md) and [Slice 1 work map](docs/slice-1-work-map.md).
 
 ## Source of truth
 
-Start with [the documentation index](docs/INDEX.md), [design](docs/design.md) and [open requirements](docs/OPEN-WORK.md). Read current sources before editing; do not rebuild the project from old chat summaries. Technical documentation is maintained in English; existing Russian design records and game UI are preserved.
+Start with [the documentation index](docs/INDEX.md), [the work map](docs/slice-1-work-map.md) and [open requirements](docs/OPEN-WORK.md). Read current sources before editing; do not rebuild the project from old chat summaries. Technical documentation is maintained in English; existing Russian design records and game UI are preserved.
 
 Historical requirements from the previous guide remain available in [its checkpoint version](https://github.com/Stipnek/azerot/blob/2c2fc62a4d6ebddaf8ac846f399a56fe3d1ee156/DEVELOPMENT.md). They are not cancelled by this rewrite. The old working-branch assignment, production architecture and blanket pending-implementation labels are not current status reports. Reconcile requirements individually in OPEN-WORK rather than copying a second backlog here.
 
@@ -12,7 +12,7 @@ Historical requirements from the previous guide remain available in [its checkpo
 
 - `src/template.html` defines markup and source-block order.
 - Styles and `src/scripts/script-NN.txt` contain the source blocks; since 2026-12-04 `script-05` (engine) and `script-06` (interface) are the folders `src/scripts/script-05/` and `src/scripts/script-06/` of parts `NNN-<system>.js`, glued in name order without separators by `scripts/split_script_sources.py` (`read_source`) and `scripts/lib_engine_load.cjs` (map: `docs/source-map.md`). Edit the source file or part directly: the ordered `.edits.json` manifests were baked into the sources on 2026-12-03 and `scripts/check_source_edits.py` rejects new ones (the builder still reads manifests only for the frozen baseline round-trip in `browser-smoke.yml`). Inspect script types and the assembler before changing blocks.
-- The build inlines `src/core/*.js` (ability progression, talent rules, world maps) at `__AZEROT_CORE_*__` and `src/generated/*.json` at `__AZEROT_DATA_*__` (`scripts/core_sources.py`). Generated data (talent window art, level-up and spec-switch sounds) is written by `scripts/build_talent_window.py`, `build_level_sound.py`, `build_spec_sound.py`; never edit it by hand.
+- The build inlines `src/core/*.js` (ability progression, talent rules, world maps) at `__AZEROT_CORE_*__` and `src/generated/*.json` at `__AZEROT_DATA_*__` (`scripts/core_sources.py`). Generated data (talent window art, level-up, quest and spec-switch sounds, elite boss frame textures) is written by `scripts/build_talent_window.py`, `build_level_sound.py`, `build_quest_sound.py`, `build_spec_sound.py`, `build_elite_frame.py` (each has `--check`); never edit it by hand. WoW icons are vendored into `src/assets/icons` by `scripts/icon_assets.py` (the build fails on an unknown icon); Classic interface textures live in `src/assets/ui/` with their source in `NOTICE.md`.
 - Node tests read a script exactly as the build assembles it through `scripts/lib_engine_load.cjs` (`.source(path)` for text, `()` for the engine).
 - `scripts/build_fingerprint.py` prints commit-independent SHA256 of the three built outputs: equal fingerprints prove a refactor did not change the game.
 - Preserve hashed resources, approved artwork, stable internal identifiers and save keys.

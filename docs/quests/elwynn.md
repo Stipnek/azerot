@@ -1,5 +1,7 @@
 # Элвиннский лес — список квестов Wowhead Classic и сверка с кодом
 
+> **Адреса в коде (2026-12-05):** номера строк и файлы `script-05.txt` / `script-06.txt` / `*.edits.json` ниже относятся к дате документа. Сейчас: квесты `QUESTS`, `V56_*`, места `NEWP` — `src/scripts/script-06/260-world-content.js`; враги и бои `ENEMIES`, `ENCOUNTERS` — `src/scripts/script-05/030-enemies-encounters.js`; кривая врагов `ENEMY_CURVE` — `050-enemy-curves.js`; `spawnEnemy` — `110-battle-setup.js`. Манифесты правок запечены в исходники 2026-12-03 ([source-map.md](../source-map.md)).
+
 Дата: 26.11.2026. Статус: исследовательская сверка, не готовый импорт. Ничего в игре не изменено.
 
 ## Источник и границы

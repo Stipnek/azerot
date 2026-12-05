@@ -132,7 +132,7 @@ Done on `claude/nifty-fermat-oci73c` (not on main):
 
 ### BAL-04: why the simulator says early quests are passable
 
-Executed: `python3 scripts/build_combined_preview.py` (local), runtime dump of quests and encounters from the built game in Chromium (isolated context, no saves, scratch-only debug hook), engine probe. Evidence and scripts: [evidence/bal-04](evidence/bal-04/README.md).
+Executed: `python3 scripts/build_combined_preview.py` (local), runtime dump of quests and encounters from the built game in Chromium (isolated context, no saves, scratch-only debug hook), engine probe. Evidence and scripts: [evidence/bal-04](../evidence/bal-04/README.md).
 
 Checked and **not** the cause: runtime `Battle.ENCOUNTERS` for every early quest (levels, enemies, size, type) and `ENEMY_CURVE` are identical in the release build and in the engine the simulator loads; new heroes do get neutral training (`autoSpec15` v1 on creation, arms-hero mode); companions never get neutral training in either.
 
