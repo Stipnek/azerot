@@ -4,7 +4,7 @@
   Object.assign(MANA_COST, {
     holyshield: 8, pconsecrate: 10, pjudgement: 7, seal: 5, crusader: 4, hammer: 8,
     /* Паладин 1.12 (227-paladin-classic.js): ауры и Праведное неистовство бесплатны (весь бой), благословения — цена одного на первом ходу. */
-    devotion: 0, retaura: 0, concaura: 0, sanctaura: 0, rf: 0,
+    devotion: 0, retaura: 0, concaura: 0, sanctaura: 0, resaura: 0, rf: 0,
     bmight: 4, bwisdom: 4, bsalv: 4, blight: 4, bkings: 6, bsanct: 6, bprot: 6, bfreedom: 4, bsacrifice: 4,
     sealcrusader: 4, sealjustice: 4, seallight: 4, sealwisdom: 4, divprot: 4, divshield: 6, purify: 4, cleanse: 5, exorcism: 7, turnundead: 6, holywrath: 14, repentance: 5,
     innervate: 0, wrath: 6, moonfire: 8, starfire: 10, hurricane: 16,

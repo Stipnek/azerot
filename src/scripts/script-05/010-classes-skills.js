@@ -11,7 +11,7 @@
       } },
     paladin: { name: 'Паладин', icon: '🔨', def: 'holy',
       specs: {
-        holy: { name: 'Свет', role: 'heal', hp: 1050, atk: 45, armor: 0.25, spd: 100, crit: 0.08, threat: 1, type: 'magic', heal: 138, skills: ['holylight', 'crusader', 'judgement', 'bmight', 'divprot', 'sealcrusader', 'hoj', 'purify', 'layhands', 'bprot', 'bwisdom', 'rf', 'bfreedom', 'exorcism', 'flash', 'sealjustice', 'turnundead', 'bsalv', 'seallight', 'divshield', 'sealwisdom', 'blight', 'cleanse', 'hammer', 'bsacrifice', 'holywrath'] },
+        holy: { name: 'Свет', role: 'heal', hp: 1050, atk: 45, armor: 0.25, spd: 100, crit: 0.08, threat: 1, type: 'magic', heal: 138, skills: ['holylight', 'crusader', 'judgement', 'bmight', 'divprot', 'sealcrusader', 'hoj', 'purify', 'layhands', 'bprot', 'bwisdom', 'rf', 'bfreedom', 'exorcism', 'flash', 'sealjustice', 'turnundead', 'bsalv', 'seallight', 'divshield', 'sealwisdom', 'blight', 'cleanse', 'hammer', 'bsacrifice', 'holywrath', 'resaura'] },
         prot: { name: 'Защита', role: 'tank', hp: 1450, atk: 58, armor: 0.36, spd: 98, crit: 0.08, threat: 3, type: 'magic', skills: ['holylight', 'crusader', 'judgement', 'bmight', 'divprot', 'sealcrusader', 'hoj', 'purify', 'layhands', 'bprot', 'bwisdom', 'rf', 'bfreedom', 'exorcism', 'flash', 'sealjustice', 'turnundead', 'bsalv', 'seallight', 'divshield', 'sealwisdom', 'blight', 'cleanse', 'hammer', 'bsacrifice', 'holywrath'] },
         ret: { name: 'Воздаяние', role: 'dd', hp: 1150, atk: 163, armor: 0.30, spd: 102, crit: 0.12, threat: 1, type: 'phys', skills: ['holylight', 'crusader', 'judgement', 'bmight', 'divprot', 'sealcrusader', 'hoj', 'purify', 'layhands', 'bprot', 'bwisdom', 'rf', 'bfreedom', 'exorcism', 'flash', 'sealjustice', 'turnundead', 'bsalv', 'seallight', 'divshield', 'sealwisdom', 'blight', 'cleanse', 'hammer', 'bsacrifice', 'holywrath'] },
       } },
@@ -130,6 +130,7 @@
     devotion: { name: 'Аура благочестия', icon: '🛡️', cd: 0, text: 'Аура: броня отряда +3% (с уровнем до +6%) на весь бой' },
     retaura: { name: 'Аура воздаяния', icon: '✨', cd: 0, text: 'Аура: враг, ударивший героя отряда в ближнем бою, получает урон Светом (10% атаки паладина)' },
     concaura: { name: 'Аура сосредоточенности', icon: '🧘', cd: 0, text: 'Аура: удары по отряду сбивают касты на 35% реже' },
+    resaura: { name: 'Аура сопротивления', icon: '🔰', cd: 0, text: 'Перед боем: сопротивление огню, льду и Тьме у отряда +45 (с 60 ур. +60) до конца боя' },
     sanctaura: { name: 'Аура святости', icon: '🌟', cd: 0, text: 'Аура: урон Светом всего отряда +10%' },
     bmight: { name: 'Благословение могущества', icon: '💪', cd: 0, text: 'Бойцам ближнего боя и охотникам: физический урон +6% на весь бой' },
     bwisdom: { name: 'Благословение мудрости', icon: '📘', cd: 0, text: 'Лекарям и заклинателям: мана восстанавливается на 30% быстрее весь бой' },

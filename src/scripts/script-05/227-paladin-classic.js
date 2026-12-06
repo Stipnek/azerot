@@ -19,6 +19,8 @@
     /* Аура благочестия: ранги Classic на 1, 10, 20, 30, 40, 50, 60 — броня +3…6% (адаптация брони Classic 55…735). */
     devotion: [[1, 0.03], [10, 0.035], [20, 0.04], [30, 0.045], [40, 0.05], [50, 0.055], [60, 0.06]],
     retaura: 0.10, conc: 0.35, sanct: 0.10,
+    /* Аура сопротивления (владелец 2026-12-06): только Свет, тренер 54 (пауза 50–60), бафф перед каждым боем; огонь, лёд и Тьма. */
+    resAura: { level: 54, ranks: [[54, 45], [60, 60]], schools: ['fire', 'frost', 'shadow'] },
     might: 0.06, wisdom: 0.30, salv: 0.7, light: 0.10, kings: 0.06, sanctuary: 0.04, sanctBlock: 0.3,
     sealTurns: 5, sor: 0.4, jor: 1.0, sotc: 0.10, jotc: 0.10, jotcTurns: 4, soj: 0.10, sol: 0.3, solHeal: 0.4, jolHeal: 0.12, sow: 0.3, sowMana: 4, jowMana: 2, jlTurns: 3,
     soc: 0.3, socMul: 1.4, joc: 0.9,
@@ -82,15 +84,31 @@
   }
   /* Паладин погиб — его аура пропадает (Classic). Благословения остаются до конца боя. */
   function paladinDown(st, h) {
-    if (!h.auraNow) return;
+    if (!h.auraNow && !h.resAuraOn) return;
     st.heroes.forEach(function (x) {
       x.effects = x.effects.filter(function (f) {
-        if (f.kind !== 'aura' || f.src !== h.id) return true;
+        if ((f.kind !== 'aura' && f.kind !== 'resaura') || f.src !== h.id) return true;
         if (f.armorAdd) x.armor = Math.max(0, (x.armor || 0) - f.armorAdd);
+        if (f.resAdd && x.resist) f.schools.forEach(function (sc) { x.resist[sc] = Math.max(0, (x.resist[sc] || 0) - f.resAdd); });
         return false;
       });
     });
-    h.auraNow = null;
+    h.auraNow = null; h.resAuraOn = false;
+  }
+  /* Аура сопротивления: первый ход паладина Света, хода не тратит; от двух паладинов не складывается. */
+  function paladinResAura(st, h) {
+    const C = PALADIN_CLASSIC.resAura;
+    if (h.skills.indexOf('resaura') === -1 || h.level < C.level) return;
+    if (st.heroes.some(function (x) { return x.effects.some(function (f) { return f.kind === 'resaura'; }); })) return;
+    const v = rankAt(C.ranks, h.level), sk = SKILLS.resaura;
+    h.resAuraOn = true;
+    st.heroes.forEach(function (x) {
+      if (x.dummy || x.hp <= 0) return;
+      x.resist = Object.assign({}, x.resist || {}); C.schools.forEach(function (sc) { x.resist[sc] = (x.resist[sc] || 0) + v; });
+      x.effects.push({ kind: 'resaura', resAdd: v, schools: C.schools.slice(), turns: 999, src: h.id, name: sk.name, icon: sk.icon, permanent: true, desc: 'Сопротивление огню, льду и Тьме +' + v + ' до конца боя' });
+    });
+    emit(st, { t: 'skill', src: h.id, skill: 'resaura' }); emit(st, { t: 'buff', tgt: h.id });
+    log(st, h.name + ': «' + sk.name + '»', 'skill');
   }
   function auraOn(u, id) { return u && u.effects && u.effects.find(function (f) { return f.kind === 'aura' && f.aura === id; }); }
   function paladinClassicSetup(st, opts) {
@@ -310,7 +328,7 @@
     };
     const holyHit = function (s, x, mult, opt) { return damage(st, h, x, mult, Object.assign({ type: 'magic', school: 'holy', skill: s, critBonus: holyCrit }, opt || {})); };
     /* Первый ход: благословения отряду, хода не тратят. */
-    if (!h.blessDone) paladinBlessAll(st, h);
+    if (!h.blessDone) { paladinBlessAll(st, h); paladinResAura(st, h); }
     /* Невосприимчивость себе: Божественный щит (34), Божественная защита (6). */
     if (attackers.length && pct(h) < 0.3 && !forbearance(h)) {
       const id = sk('divshield') ? 'divshield' : sk('divprot') ? 'divprot' : null;
