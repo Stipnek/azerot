@@ -55,6 +55,7 @@
     renderLog();
     animateStep(evs);
     const used = evs.find(function (e) { return e.t === 'skill' || e.t === 'eskill'; });
+    if (used && used.t === 'skill' && typeof skillSound === 'function') skillSound(used.skill);
     renderSkillBar();
     const autoUsed = evs.find(function (e) { return e.t === 'auto'; });
     if (autoUsed) { const ab = $('skillbar').querySelector('[data-sk="auto"]'); if (ab) { ab.classList.add('used'); setTimeout(function () { ab.classList.remove('used'); }, 320); } }
