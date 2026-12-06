@@ -26,7 +26,7 @@ const SECONDARY_30 = { 'warrior:prot': ['deflect'], 'mage:arcane': ['arcinst'], 
 // References to Classic are intentional owner wording and are not flagged.
 const DEV_WORDS = [/ИИ /, /Адаптация автобоя/, /Временная схема/, /не подключен/, /\(ход ≈/, /из поздних дополнений/, /баланс тестовый/, /решение владельца/, /Classic: умение тренера с/];
 // Kit entries that trigger by themselves instead of being cast (Last Stand, owner 2026-11-27).
-const AUTOMATIC = new Set(['laststand']);
+const AUTOMATIC = new Set(['laststand', 'rf']); // paladin 1.12: Righteous Fury is a whole-fight state; auras are spec states like warrior stances (not in the kit)
 const skillByName = Object.fromEntries(Object.entries(B.SKILLS).map(([id, s]) => [s.name, id]));
 const nameOf = id => (B.SKILLS[id] && B.SKILLS[id].name) || id;
 
@@ -34,7 +34,7 @@ const nameOf = id => (B.SKILLS[id] && B.SKILLS[id].name) || id;
 // so a tank's damage fillers or a damage spec's taunts are situational for that spec. For these classes an ability must be cast by
 // at least one spec of the class at that level and role (proof that the AI has a working branch), checked in checkClassCasts below;
 // each context also gets a fight with a spellcaster enemy (Shield Bash and other interrupts).
-const CLASS01 = new Set(['warrior', 'priest']); // step 4: priest
+const CLASS01 = new Set(['warrior', 'priest', 'paladin']); // step 4: priest; 2026-12-05: paladin 1.12
 const classCasts = {};
 function checkCasts(tag, cls, spec, L, role, ctx) {
   const skills = ctx.solo2.skills || [];

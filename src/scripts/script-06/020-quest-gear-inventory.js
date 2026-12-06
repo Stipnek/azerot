@@ -61,6 +61,29 @@
     if(rewards)rewards.append(section);else if(turn)turn.parentElement.before(section);else $('jd').append(section);
   }
   // AZ_ELWYNN_QUEST_GEAR_END
+  // AZ_VENDOR_GEAR_BEGIN — владелец 2026-12-06: «нагенерить в магазин шмотки», вещи на все 6 ячеек. Белые вещи торговца на 5, 15 и 25 ур.;
+  // броня — только броня, как у белых вещей Classic; оружие и левая рука дают характеристики (в движке нет урона оружия от предмета). Новые id 930000–932999.
+  const VENDOR_GEAR_ICONS={head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',feet:'M8 4h11v13l7 4v6H5v-8h3z',
+    sword:'M24 3h5v5L14 23l3 3-2 2-3-3-5 5-2-2 5-5-3-3 2-2 3 3z',axe:'M17 3c6 0 11 4 11 10-4 0-7-2-9-4L8 29l-3-2 12-19c-2-1-2-3 0-5z',mace:'M20 4l8 8-4 4-3-1-12 14-3-3L20 14l-1-3z',staff:'M23 3l6 6-3 1-17 19-3-3L25 7z',
+    dagger:'M25 4h3v3L16 19l2 2-2 2-2-2-6 6-2-2 6-6-2-2 2-2 2 2z',bow:'M10 3c12 4 18 13 17 26l-3-1C25 17 20 10 8 6zM9 5l16 23',shield:'M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z',orb:'M16 4a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM10 25h12v4H10z'};
+  const VENDOR_GEAR_TIERS=[[5,'путника',1,80],[15,'наёмника',1.3,300],[25,'ветерана',1.6,800]];
+  (function vendorGear(){
+    const slots=[['head','Голова',0.8],['chest','Грудь',1],['legs','Ноги',0.9],['feet','Ступни',0.65]];
+    const armor=[['cloth',['mage','priest','warlock'],8,['Тканевый капюшон','Тканевая роба','Тканевые штаны','Тканевые туфли']],
+      ['leather',['hunter','rogue','druid'],18,['Кожаный шлем','Кожаная куртка','Кожаные штаны','Кожаные сапоги']],
+      ['mail',['warrior','paladin'],32,['Кольчужный шлем','Кольчужная рубаха','Кольчужные поножи','Кольчужные сапоги']]];
+    const weapons=[['sword','strength',['warrior','paladin'],'Длинный меч'],['axe','strength',['warrior','paladin'],'Боевой топор'],['mace','strength',['warrior','paladin'],'Боевой молот'],
+      ['mace','intellect',['paladin','priest','druid'],'Булава'],['staff','intellect',['mage','priest','druid','warlock'],'Посох'],['staff','agility',['druid'],'Дубовый посох'],
+      ['dagger','agility',['rogue','hunter'],'Кинжал'],['dagger','intellect',['mage','warlock','priest','druid'],'Ритуальный кинжал'],['sword','agility',['rogue','hunter'],'Короткий меч'],['bow','agility',['hunter'],'Лук']];
+    const offhands=[['shield','Щит',['warrior','paladin'],null],['orb','Сфера',['mage','priest','warlock','druid','paladin'],'intellect'],['dagger','Кинжал левой руки',['rogue','hunter'],'agility']];
+    const base=(id,slot,label,name,level,buy,extra)=>gearItems.push(Object.assign({id,slot,label,name,requiredLevel:level,price:Math.max(1,Math.round(buy/8)),vendorPrice:buy,color:'#ffffff',origin:'azerot',vendorGear:true},extra));
+    VENDOR_GEAR_TIERS.forEach(([level,who,mul,buy],t)=>{
+      armor.forEach(([type,classes,chest,names],a)=>slots.forEach(([slot,label,ratio],k)=>base(930000+a*100+k*10+t+1,slot,label,names[k]+' '+who,level,buy,{armorType:type,armorFlat:Math.round(chest*mul*ratio),allowedClasses:classes,iconPath:VENDOR_GEAR_ICONS[slot]})));
+      weapons.forEach(([type,stat,classes,noun],w)=>base(931000+w*10+t+1,'mainhand','Правая рука',noun+' '+who,level,Math.round(buy*1.5),{weaponType:type,[stat]:2*(t+1),stamina:t+1,allowedClasses:classes,iconPath:VENDOR_GEAR_ICONS[type]}));
+      offhands.forEach(([icon,noun,classes,stat],o)=>base(932000+o*10+t+1,'offhand','Левая рука',noun+' '+who,level,Math.round(buy*1.25),Object.assign({allowedClasses:classes,iconPath:VENDOR_GEAR_ICONS[icon]},stat?{[stat]:t+2}:{armorFlat:Math.round(32*mul*0.6)})));
+    });
+  })();
+  // AZ_VENDOR_GEAR_END
   gearItems.push(...dmCatalogue());
   function inventoryCount(items, id) {
     if (!items || typeof items !== 'object' || !Object.prototype.hasOwnProperty.call(items, id)) return 0;

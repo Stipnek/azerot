@@ -63,9 +63,9 @@
     vendorRender('');if(!vendorDialog.open)vendorDialog.showModal();
   }
   var vendorSavePending = false;
-  let vendorTab = 'equipment';
+  let vendorTab = 'equipment', vendorPick = null;
   const VENDOR_PRICES = { stone: 100, items: { 57001: 40, 1433: 120, 1427: 100 } };
-  function vendorItemPrice(id) { return Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id) ? VENDOR_PRICES.items[id] : 0; }
+  function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; const item = gearItems.find(function (entry) { return entry.id === id && entry.vendorGear; }); return item && Number.isSafeInteger(item.vendorPrice) ? item.vendorPrice : 0; }
   function vendorFailure(message) { return { ok: false, message: message }; }
   function finishVendorPurchase() {
     let persisted = false;
@@ -78,6 +78,7 @@
     if (vendorSavePending) return vendorFailure('Сначала сохраните предыдущую операцию.');
     const item = gearItems.find(function (entry) { return entry.id === id; }), price = vendorItemPrice(id);
     if (!item || !Number.isSafeInteger(price) || price <= 0) return vendorFailure('Этот предмет не продаётся.');
+    if (!canEquipQuestGear(hero, item)) return vendorFailure('Этот предмет не подходит вашему классу.');
     if (!Number.isSafeInteger(S.money) || S.money < price) return vendorFailure('Недостаточно денег.');
     if (!addInventoryItem(hero, id, 1)) return vendorFailure('Не удалось добавить предмет в сумку.');
     S.money -= price;
@@ -117,10 +118,31 @@
     header.after(balance, tabs);
     if (vendorTab !== 'sale') list.replaceChildren();
     if (vendorTab === 'equipment') {
-      for (const item of gearItems.filter(function (entry) { return vendorItemPrice(entry.id) > 0; })) {
-        const row = document.createElement('section'), title = document.createElement('strong'), details = document.createElement('p'); row.className = 'box'; title.textContent = item.name; title.style.color = item.color;
+      /* Владелец 2026-12-06: витрина ячейками с иконками, как сумка; товар только своего класса; выбранная вещь — сравнение и покупка. */
+      const order = ['head','chest','legs','feet','mainhand','offhand'], stock = gearItems.filter(function (entry) { return vendorItemPrice(entry.id) > 0 && canEquipQuestGear(hero, entry); }).sort(function (x, y) { return order.indexOf(x.slot) - order.indexOf(y.slot) || (x.requiredLevel || 1) - (y.requiredLevel || 1) || x.id - y.id; });
+      if (!stock.some(function (entry) { return entry.id === vendorPick; })) vendorPick = (stock.find(function (entry) { return !(entry.requiredLevel > hLevel('me')); }) || stock[0] || {}).id;
+      const shelf = document.createElement('div'); shelf.className = 'az-vendor-shelf';
+      for (const [slot, label] of [['head','Голова'],['chest','Грудь'],['legs','Ноги'],['feet','Ступни'],['mainhand','Правая рука'],['offhand','Левая рука']]) {
+        const items = stock.filter(function (entry) { return entry.slot === slot; }).sort(function (x, y) { return (x.requiredLevel || 1) - (y.requiredLevel || 1) || x.id - y.id; });
+        if (!items.length) continue;
+        const group = document.createElement('section'), head = document.createElement('h4'), row = document.createElement('div'); group.className = 'az-vendor-slot'; head.textContent = label; row.className = 'az-vendor-row';
+        for (const item of items) {
+          const cell = document.createElement('div'), button = gearButton('', function () { vendorPick = item.id; vendorRender(''); }), cap = document.createElement('small');
+          button.className = 'az573-cell'; button.dataset.gearSlot = slot; button.style.setProperty('--item', item.color);
+          button.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + azGearSlotIcon(item) + '" fill="currentColor" stroke="#c9ab79"/></svg>';
+          button.setAttribute('aria-pressed', String(item.id === vendorPick)); button.setAttribute('aria-label', label + ': ' + item.name + ', ' + (item.requiredLevel || 1) + ' уровень');
+          cap.textContent = (item.requiredLevel || 1) + ' ур.'; if (item.requiredLevel > hLevel('me')) cap.className = 'az573-down';
+          cell.append(button, cap); row.append(cell);
+        }
+        group.append(head, row); shelf.append(group);
+      }
+      list.append(shelf);
+      const item = stock.find(function (entry) { return entry.id === vendorPick; });
+      if (item) {
+        const row = document.createElement('section'), title = document.createElement('strong'), details = document.createElement('p'); row.className = 'box az-vendor-pick'; title.textContent = item.name; title.style.color = item.color === '#ffffff' ? '#3a2a12' : item.color;
         const worn = gearItems.find(function (entry) { return entry.slot === item.slot && hero.gear?.[entry.slot] === entry.id && inventoryCount(hero.items, entry.id) > 0; });
-        details.textContent = item.label + (item.requiredLevel ? ' · Надеть с ' + item.requiredLevel + ' уровня' : ''); row.append(title, details);
+        const material = { cloth: 'Ткань', leather: 'Кожа', mail: 'Кольчуга', plate: 'Латы' }[item.armorType], weapon = item.weaponType && B.WEAPON_TYPES ? B.WEAPON_TYPES[item.weaponType] : '';
+        details.textContent = item.label + (material ? ' · ' + material : '') + (weapon ? ' · ' + weapon : '') + (item.requiredLevel ? ' · Надеть с ' + item.requiredLevel + ' уровня' : '') + (worn ? ' · Надето: ' + worn.name : ''); row.append(title, details);
         for (const pair of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]) {
           const value = item[pair[0]] || 0, delta = value - (worn?.[pair[0]] || 0); if (!value && !delta) continue;
           const stat = document.createElement('p'); stat.className = delta > 0 ? 'az573-up' : delta < 0 ? 'az573-down' : ''; stat.textContent = pair[1] + ': ' + value + ' (' + (delta > 0 ? '+' : '') + delta + ' к надетому)'; row.append(stat);
@@ -128,6 +150,7 @@
         const price = vendorItemPrice(item.id), buy = gearButton('', function () { const result = buyVendorItem(hero, item.id); renderHead(); vendorRender((result.ok ? 'Куплено: ' + item.name + '. ' : '') + result.message); });
         buy.innerHTML = 'Купить за ' + moneyHtml(price); buy.disabled = vendorSavePending || S.money < price; row.append(buy); list.append(row);
       }
+      if (!document.getElementById('az-vendor-css')) { const css = document.createElement('style'); css.id = 'az-vendor-css'; css.textContent = '.az-vendor-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px}.az-vendor-slot h4{margin:4px 0}.az-vendor-row{display:flex;flex-wrap:wrap;gap:6px}.az-vendor-row>div{display:flex;flex-direction:column;align-items:center;width:50px}.az-vendor-row .az573-cell{width:46px;height:46px;min-width:0;padding:4px}.az-vendor-row small{font-size:11px}.az-vendor-pick{margin-top:8px}'; document.head.append(css); }
     } else if (vendorTab === 'stones') {
       const note = document.createElement('p'); note.innerHTML = 'Один камень: ' + moneyHtml(VENDOR_PRICES.stone) + '. Призыв героя выполняется в таверне.'; list.append(note);
       for (const quantity of [1, 10, 50]) {

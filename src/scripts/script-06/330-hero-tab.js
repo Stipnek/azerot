@@ -256,8 +256,7 @@
     return sect('Основные', Object.keys(B.PRIMARY_NAMES).map(function (key) { return row(B.PRIMARY_NAMES[key], prim(u, key), prim(bs, key), '', key === mainKey); })) +
       sect('Атака', [u.role === 'heal' ? row('Сила лечения', Math.round(u.healPow), Math.round(bs.healPow)) : '', row('Сила атаки', Math.round(u.atk), Math.round(bs.atk)),
         row('Крит', pct(u.crit), pct(bs.crit), '%'), row('Скорость', Math.round(u.spd), Math.round(bs.spd))]) +
-      sect('Защита', [row('Здоровье', u.maxHp, bs.maxHp), row('Броня', pct(u.armor), pct(bs.armor), '%'), u.parryBase ? row('Парирование', pct(u.parryBase), pct(bs.parryBase), '%') : '',
-        row('Сопр. магии', pct(u.res), pct(bs.res), '%')]) +
+      sect('Защита', [row('Здоровье', u.maxHp, bs.maxHp), row('Броня', pct(u.armor), pct(bs.armor), '%'), u.parryBase ? row('Парирование', pct(u.parryBase), pct(bs.parryBase), '%') : '']) +
       (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '<div class="az-res-tip" hidden></div></section>' : '') +
       sect('Ресурс', [u.maxMana ? row('Мана', u.maxMana, bs.maxMana || 0) : '', u.maxRage ? row('Ярость', u.maxRage, bs.maxRage || 0) : '', u.maxEnergy ? row('Энергия', u.maxEnergy, bs.maxEnergy || 0) : '']);
   }

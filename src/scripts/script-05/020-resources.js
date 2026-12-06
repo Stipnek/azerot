@@ -1,8 +1,12 @@
   const MANA_CFG = { pool: 100, regen: 3.5, oomBack: 0.3 };
-  const MANA_COST = { hshock: 9, judgement: 6, flash: 7, holylight: 15, consecrate: 8, layhands: 20, lesserheal: 6, entangle: 8, divinefavor: 6, hoj: 8, holyfire: 6, pws: 8, renew: 6, prayer: 17, smiteh: 4, holynova: 12, powerinf: 10, pscream: 14, rejuv: 6, regrowth: 9, htouch: 16, tranq: 24 };
+  const MANA_COST = { hshock: 9, judgement: 5, flash: 6, holylight: 12, consecrate: 8, layhands: 0, lesserheal: 6, entangle: 8, divinefavor: 3, hoj: 6, holyfire: 6, pws: 8, renew: 6, prayer: 17, smiteh: 4, holynova: 12, powerinf: 10, pscream: 14, rejuv: 6, regrowth: 9, htouch: 16, tranq: 24 };
   // Mini-WoW mana costs, not original Classic spell costs.
   Object.assign(MANA_COST, {
-    holyshield: 10, pconsecrate: 12, pjudgement: 7, seal: 6, crusader: 6, hammer: 12,
+    holyshield: 8, pconsecrate: 10, pjudgement: 7, seal: 5, crusader: 4, hammer: 8,
+    /* Паладин 1.12 (227-paladin-classic.js): ауры и Праведное неистовство бесплатны (весь бой), благословения — цена одного на первом ходу. */
+    devotion: 0, retaura: 0, concaura: 0, sanctaura: 0, shadowaura: 0, frostaura: 0, fireaura: 0, rf: 0,
+    bmight: 4, bwisdom: 4, bsalv: 4, blight: 4, bkings: 6, bsanct: 6, bprot: 6, bfreedom: 4, bsacrifice: 4,
+    sealcrusader: 4, sealjustice: 4, seallight: 4, sealwisdom: 4, divprot: 4, divshield: 6, purify: 4, cleanse: 5, exorcism: 7, turnundead: 6, holywrath: 14, repentance: 5,
     innervate: 0, wrath: 6, moonfire: 8, starfire: 10, hurricane: 16,
     mindblast: 9, swp: 8, mindflay: 7, vampembrace: 6,
     pwf: 5, fade: 3, pheal: 11, flashheal: 9, innerfocus: 0, divinespirit: 6, psilence: 5, lightwell: 15, desperate: 0, starshards: 8, elunegrace: 0,

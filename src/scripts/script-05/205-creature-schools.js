@@ -5,7 +5,7 @@
      Школы — физический урон отдельно (type 'phys'), магический делится на Свет, огонь, лёд, природу, Тьму и тайную магию.
      Сопротивление школе — число, как в Classic (`resist[школа]`): средняя доля отражённого урона = 0,75 × сопротивление / (5 × уровень атакующего),
      не больше 75%; каждый удар отражается ступенью 0/25/50/75% (владелец 2026-12-05: «как в классике»). Невосприимчивость — отдельный флаг
-     `immune[школа]` (Рагнарос к огню, элементаль к своей стихии), не сопротивление. Общее магическое `res` пока остаётся (уберём вместе с паладином). */
+     `immune[школа]` (Рагнарос к огню, элементаль к своей стихии), не сопротивление. Общего магического `res` больше нет (владелец 2026-12-05, вместе с паладином): магический урон снижают только сопротивление школе и невосприимчивость. */
   const CREATURE_TYPES = Object.freeze({ humanoid: 'Гуманоид', beast: 'Животное', undead: 'Нежить', demon: 'Демон', elemental: 'Элементаль',
     giant: 'Великан', dragonkin: 'Дракон', mechanical: 'Механизм', none: 'Не указано' });
   const BLEED_IMMUNE_TYPES = Object.freeze({ mechanical: true, elemental: true });
@@ -37,7 +37,7 @@
   });
   /* Школы умений героев и питомцев (Classic 1.12): Лунный огонь, Звёздный огонь и Звёздные осколки — тайная магия; Священный огонь — Свет; яды — природа. */
   const SKILL_SCHOOL = {};
-  [['holy', 'flash hshock holylight consecrate layhands righteous pconsecrate holyshield seal holyfire crusader judgement hammer pjudgement smiteh holynova lightwell desperate lesserheal renew prayer pheal flashheal'],
+  [['holy', 'flash hshock holylight consecrate layhands righteous pconsecrate holyshield seal holyfire crusader judgement hammer pjudgement smiteh holynova lightwell desperate lesserheal renew prayer pheal flashheal exorcism holywrath turnundead sealcrusader sealjustice seallight sealwisdom'],
    ['fire', 'fireball scorch fireblast combustion immotrap searing immolate conflag rainfire pfireball pfireshield'],
    ['frost', 'frostbolt icebarrier cone blizzard frostnova'],
    ['arcane', 'arcexplosion missiles arcpower arcshot moonfire starfire starshards counterspell'],

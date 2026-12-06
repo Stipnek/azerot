@@ -61,10 +61,13 @@
     if (tgt.ghost) return 0;
     if (!st.test && !opt.refl && src.side !== tgt.side) {
       const ld = src.side === 'hero' ? st.encLevel - src.level : tgt.level - st.encLevel;
-      if (ld > 0 && st.rnd() < lvlMiss(ld)) {
+      if (ld > 0 && st.rnd() < lvlMiss(ld) - (src.hitBonus || 0)) { /* hitBonus: талант паладина «Точность» */
         emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, miss: true });
         return 0;
       }
+    }
+    if (st.pal && tgt.side === 'hero' && src.side === 'enemy' && paladinImmune(tgt, type)) { /* паладин: Божественная защита/щит, Благословение защиты */
+      emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); log(st, tgt.name + ': невосприимчивость', 'good'); return 0;
     }
     if (tgt.side === 'hero' && src.side === 'enemy' && !opt.dot && !opt.refl && type !== 'magic') {
       const ms = src.effects.reduce(function (a, f) { return a + (f.kind === 'miss' ? f.amt : 0); }, 0);
@@ -76,7 +79,8 @@
         emit(st, {t:'dmg',src:src.id,tgt:tgt.id,amt:0,absorbed:0,crit:false,dot:false,auto:!!opt.auto,parry:true}); log(st,tgt.name+' парирует удар','good'); return 0;
       }
       const sblk = tgt.ai === 'warrior_prot' ? tgt.effects.find(function (f) { return f.kind === 'sblock'; }) : null;
-      if (tgt.ai === 'warrior_prot' && st.rnd() < PROT_CFG.blockChance + (tgt.blockBonus || 0) + (sblk ? SHIELD_BLOCK.chance : 0)) {
+      if (tgt.shieldBlock && st.rnd() < paladinBlockChance(tgt)) { blocked = true; emit(st, { t: 'block', src: src.id, tgt: tgt.id }); log(st, tgt.name + ' блокирует удар щитом', 'good'); paladinBlocked(st, tgt, src); } /* паладин-танк со щитом (Classic) */
+      else if (tgt.ai === 'warrior_prot' && st.rnd() < PROT_CFG.blockChance + (tgt.blockBonus || 0) + (sblk ? SHIELD_BLOCK.chance : 0)) {
         blocked = true; tgt.revengeReady = PROT_CFG.revengeTurns;
         if (sblk && --sblk.charges <= 0) tgt.effects = tgt.effects.filter(function (f) { return f !== sblk; });
         if (tgt.blockRage && st.rnd() < tgt.blockRage) gainRage(tgt, 1, 'block');
@@ -87,7 +91,7 @@
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', '');
       if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = 2; return 0;
     }
-    if (src.trainSkill && !opt.auto && !opt.refl) mult *= src.trainSkill; /* PLAY-11/12: учебный набор */
+    if (src.trainSkill && !opt.auto && !opt.seal && !opt.refl) mult *= src.trainSkill; /* PLAY-11/12: учебный набор */
     let amt = src.atk * mult * dmgMult(st, src) * (0.9 + st.rnd() * 0.2);
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
@@ -126,14 +130,16 @@
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true, school: school });
       log(st, tgt.name + ': невосприимчивость (' + MAGIC_SCHOOLS[school] + ')', ''); return 0;
     }
+    if (st.pal) amt *= paladinDmgMod(st, src, tgt, opt, type, school); /* ауры, благословения, печати и таланты паладина (227) */
     const sres = school && !opt.pure ? resistRoll(st, resistOf(tgt, school), src.level) : 0;
     if (sres) amt *= 1 - sres;
-    if (!opt.pure) amt *= 1 - (type === 'magic' ? tgt.res : (tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
+    if (!opt.pure && type !== 'magic') amt *= 1 - ((tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
     if (src.side === 'hero' && tgt.side === 'enemy') amt *= heroDmgMod(st.encLevel - src.level);
     if (src.side === 'enemy' && tgt.side === 'hero') amt *= foeDmgMod(st.encLevel - tgt.level);
     tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
-    if (blocked) amt *= 1 - PROT_CFG.blockReduction; /* Блок щитом: −30% урона удара, как в описании пассивки (раньше флаг ставился, но урон не снижался). */
+    if (blocked) amt *= 1 - PROT_CFG.blockReduction * (tgt.blockMul || 1); /* Блок щитом: −30% урона удара, как в описании пассивки (раньше флаг ставился, но урон не снижался). */
     amt = Math.max(1, Math.round(amt));
+    if (st.pal && tgt.side === 'hero' && src.side === 'enemy') amt = paladinSacrifice(st, src, tgt, amt); /* Благословение жертвенности */
     let absorbed = 0;
     const gs = tgt.side === 'hero' ? tgt.effects.find(function (f) { return f.kind === 'healup' && f.cheat; }) : null;
     if (gs && tgt.hp - amt <= 0) {
@@ -161,22 +167,23 @@
     if (dealt > 0 && !opt.dot && !opt.refl) {
       if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * (src.cls === 'druid' && src.spec === 'bear' ? RAGE_CFG.bearAutoFactor : RAGE_CFG.autoFactor) / rageConversion(src.level), 'auto');
       if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');
-      if (src.side === 'enemy' && tgt.side === 'hero' && type !== 'magic' && !tgt.pet && tgt.cls !== 'hunter' && rangedHero(tgt)) tgt.pushback = true; /* шаг 3б: сбитый каст */
+      if (src.side === 'enemy' && tgt.side === 'hero' && type !== 'magic' && !tgt.pet && tgt.cls !== 'hunter' && (rangedHero(tgt) || tgt.cls === 'paladin') && !(st.pal && paladinKeepCast(st, tgt))) tgt.pushback = true; /* шаг 3б: сбитый каст */
       if (src.wtRageChance && opt.auto && tgt.side === 'enemy' && st.rnd() < src.wtRageChance) gainRage(src, 1, 'talent');
     }
-    if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? 1.6 : 1)); }
+    if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? (src.rfMul || 1.6) : 1)); }
     if (tgt.side === 'hero') tgt.stats.taken += dealt;
     emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, laststand: lastStand || undefined, fx: opt.fx || undefined, resisted: sres || undefined });
     if (st.test && src.side === 'hero' && !src.dummy) { const so = src.pet ? byId(st, src.owner) : src; st.series.push([so ? (so.stats.turns || 0) : 0, so ? so.id : src.id, dealt, crit ? 1 : 0]); }
     if (crit && !opt.dot && !opt.refl) { if (src.side === 'hero' && !src.pet && src.pids) onCrit(st, src, tgt, type); if (src.side === 'enemy' && tgt.side === 'hero' && tgt.pids && tgt.pids.indexOf('reckon') !== -1) tgt.extraAuto = true; }
-    if (crit && !opt.dot && !opt.refl && tgt.side === 'hero' && tgt.wt && tgt.hp > 0) talentCritTaken(st, tgt, dealt);
+    if (crit && !opt.dot && !opt.refl && tgt.side === 'hero' && tgt.wt && tgt.hp > 0) { if (tgt.cls === 'paladin') paladinCritTaken(st, tgt); else talentCritTaken(st, tgt, dealt); }
     if (src.proto) protoAfterHit(st, src, tgt, mult, opt, crit, dealt);
     if (src.side === 'hero' && !opt.dot && !opt.refl && dealt > 0 && src.effects.some(function (f) { return f.kind === 'vemb'; })) alive(st.heroes).forEach(function (x) { heal(st, src, x, dealt * (src.vembPct || 0.10), { noCrit: true }); });
     if (tgt.side === 'hero' && src.side === 'enemy' && !opt.dot && !opt.refl && src.hp > 0) { tgt.effects.filter(function (f) { return f.kind === 'reflect' && (!f.meleeOnly || type !== 'magic'); }).forEach(function (rfl) { if (tgt.hp > 0 && src.hp > 0) damage(st, tgt, src, rfl.amt, { type: rfl.dtype || 'magic', refl: true, noCrit: true }); }); }
-    if (src.side === 'hero' && !opt.dot && !opt.seal && !opt.refl && tgt.hp > 0 && src.effects.some(function (f) { return f.kind === 'seal'; }) && st.rnd() < 0.3) damage(st, src, tgt, 0.7, { type: 'magic', seal: true, noCrit: true });
+    if (st.pal) paladinAfterHit(st, src, tgt, opt, type, crit, dealt); /* печати, Правосудия, Аура воздаяния, таланты паладина (227) */
     if (src.side === 'hero' && !opt.dot && src.hp > 0) { const bt = src.effects.find(function (f) { return f.kind === 'btheal'; }); if (bt) { heal(st, src, src, Math.round(src.maxHp * 0.02), { noCrit: true }); bt.charges--; if (bt.charges <= 0) src.effects = src.effects.filter(function (f) { return f !== bt; }); } }
     if (tgt.hp <= 0 && tgt.side === 'enemy' && src.spiritTap && st.rnd() < src.spiritTap) addEffect(src, { kind: 'spirittap', turns: 3, src: src.id, name: 'Захват духа', icon: '👻' }); /* шаг 4 */
     if (tgt.hp <= 0 && tgt.spiritRedemption) priestRedemption(st, tgt);
+    if (tgt.hp <= 0 && st.pal && tgt.cls === 'paladin' && tgt.side === 'hero') paladinDown(st, tgt);
     if (tgt.hp <= 0) kill(st, tgt);
     else if (src.cls === 'rogue' && tgt.side === 'enemy' && !opt.dot) breakArmor(src, tgt);
     return dealt + absorbed;
@@ -193,6 +200,7 @@
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
     if (src.pushNow && !opt.hot) amt *= DISTANCE.pushback;
     if (src.raceAll) amt *= 1 + src.raceAll;
+    if (st.pal) amt *= paladinHealMod(st, src, tgt, opt);
     if (crit && src.pids) { if (src.pids.indexOf('illum') !== -1 && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + 5); } if (crit && opt.insp && src.inspireAmt) addEffect(tgt, { kind: 'armorup', amt: src.inspireAmt, turns: 2, src: src.id, name: 'Вдохновение', icon: '✨' }); /* шаг 4: талант жреца «Вдохновение» */
     const hr = tgt.effects.reduce(function (a, f) { return f.kind === 'healred' ? a + f.amt * (f.stacks || 1) : a; }, 0);
     if (hr) amt *= Math.max(0.1, 1 - hr);

@@ -208,7 +208,7 @@
       case 'dummy': return;
       case 'netter': {
         const t = enemyTarget(st, e);
-        const mel = heroes.filter(function (h) { return h.role !== 'heal' && !autoOf(h.cls, h.spec).ranged && !casterStaff(h) && !h.effects.some(function (f) { return f.kind === 'root'; }); });
+        const mel = heroes.filter(function (h) { return h.role !== 'heal' && !autoOf(h.cls, h.spec).ranged && !casterStaff(h) && !h.effects.some(function (f) { return f.kind === 'root' || f.kind === 'freedom'; }); }); /* freedom: Благословение свободы паладина */
         if (ready('net') && mel.length) { const v = mel.indexOf(t) !== -1 ? t : mel[0]; eskill(st, e, 'net', 4); addEffect(v, { kind: 'root', turns: 2, src: e.id, name: 'Сеть', icon: '🕸️' }); log(st, v.name + ' в сети: не может подойти к врагу', 'bad'); emit(st, { t: 'debuff', tgt: v.id }); return; }
         damage(st, e, t, 1.0); return;
       }

@@ -49,7 +49,8 @@
      книга открывается поверх карточки, пауза держится, пока открыта карточка. Только показ, движок не менялся. */
   [['retaura', 'Аура воздаяния', 'spell_holy_auraoflight'], ['weakened', 'Ослабленная душа', 'spell_holy_ashestoashes'], ['wtenrage', 'Исступление', 'spell_shadow_unholyfrenzy'],
    ['bloodcraze', 'Кровавое бешенство', 'spell_shadow_summonimp'], ['manashield', 'Мана-щит', 'spell_shadow_detectlesserinvisibility'], ['stealth', 'Скрытность', 'ability_stealth'],
-   ['exposearmor', 'Снятая броня', 'ability_warrior_riposte'], ['firevuln', 'Уязвимость к магии', 'spell_fire_soulburn']].forEach(function (a) {
+   ['exposearmor', 'Снятая броня', 'ability_warrior_riposte'], ['firevuln', 'Уязвимость к магии', 'spell_fire_soulburn'],
+   ['forbear', 'Воздержанность', 'spell_holy_removecurse']].forEach(function (a) {
     if (!AZ_ASSET_REGISTRY.assets['effect:' + a[0]]) AZ_ASSET_REGISTRY.assets['effect:' + a[0]] = { name: a[1], icon: a[2], url: 'https://wow.zamimg.com/images/wow/icons/large/' + a[2] + '.jpg', category: 'passive', verified: false };
   });
   let cardEffIcons = null;

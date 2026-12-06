@@ -24,7 +24,7 @@
       const soloHealer = opts.party.length === 1 && s.role === 'heal';
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
-        maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (soloHealer ? 2.2 : roleAtk) * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, res: s.res, spd: s.spd, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * roleHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
+        maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (soloHealer ? 2.2 : roleAtk) * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: s.spd, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * roleHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
         skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
         primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
         stats: { dmg: 0, heal: 0, taken: 0 },
@@ -71,6 +71,7 @@
     if (opts.experiment || opts.party.some(function (p) { return p.proto; })) protoSetupAll(st, opts);
     warriorClassicSetup(st);
     priestClassicSetup(st, opts); /* шаг 4 */
+    paladinClassicSetup(st, opts); /* паладин 1.12: ауры, Парирование, Праведное неистовство танка */
     offHealSetup(st, opts); /* подлечивание не-лекарем, владелец 2026-12-05 */
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;
@@ -97,8 +98,8 @@
 
   function setupTest(st, T) {
     st.test = T; st.mainTurns = 0; st.series = []; st.hlog = []; st.dummyDeaths = 0; st.enrage = null;
-    const lv = T.level, armor = Math.min(0.75, 0.05 + 0.0075 * lv), res = Math.min(0.6, 0.05 + 0.005 * lv);
-    const mk = function (key, name) { const e = spawnEnemy(st, key); e.name = name; e.armor = armor; e.res = res; e.dummyInf = true; e.crit = 0; return e; };
+    const lv = T.level, armor = Math.min(0.75, 0.05 + 0.0075 * lv);
+    const mk = function (key, name) { const e = spawnEnemy(st, key); e.name = name; e.armor = armor; e.dummyInf = true; e.crit = 0; return e; };
     if (T.mode === 'dps') { for (let i = 0; i < (T.count >= 3 ? 3 : 1); i++) mk('dummy_dps', T.count >= 3 ? 'Манекен ' + (i + 1) : 'Манекен'); }
     else if (T.mode === 'tank') {
       const tk = st.heroes.find(function (h) { return h.role === 'tank'; }) || st.heroes[0], tl = tk.level;
@@ -106,7 +107,7 @@
     }
     else {
       const maxHp = Math.round(1800 * lvlFactor(lv));
-      const dm = { id: 'h' + (st.uid++), side: 'hero', dummy: true, level: lv, cls: 'dummy', spec: 'dummy', ai: 'dummy', name: 'Раненый манекен', specName: 'мишень для лекарей', icon: '💚', role: 'dd', maxHp, hp: maxHp, atk: 0, armor: 0, res: 0, spd: 4, crit: 0, threatMult: 0, type: 'phys', healPow: 0, skills: [], cd: {}, effects: [], tm: 0, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0, turns: 0 } };
+      const dm = { id: 'h' + (st.uid++), side: 'hero', dummy: true, level: lv, cls: 'dummy', spec: 'dummy', ai: 'dummy', name: 'Раненый манекен', specName: 'мишень для лекарей', icon: '💚', role: 'dd', maxHp, hp: maxHp, atk: 0, armor: 0, spd: 4, crit: 0, threatMult: 0, type: 'phys', healPow: 0, skills: [], cd: {}, effects: [], tm: 0, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0, turns: 0 } };
       st.heroes.push(dm);
       const e = mk('dummy_src', 'Источник урона'); e.flags.targetId = dm.id; e.flags.pattern = T.pattern || 'steady'; e.flags.n = 0; e.ghost = true; e.boss = false;
     }
@@ -136,11 +137,11 @@
     const chp = dummy ? 1 : enemyCurve(elvl, 'hp', solo) * groupCurve(ENCOUNTERS[st.encounter], 'hp', st.encounter) * dungeonCurve(st.encounter, 'hp'), catk = dummy ? 1 : enemyCurve(elvl, 'atk', solo) * groupCurve(ENCOUNTERS[st.encounter], 'atk', st.encounter) * dungeonCurve(st.encounter, 'atk');
     const e = {
       id: 'e' + (st.uid++), side: 'enemy', key, name: d.name, icon: d.icon, boss: !!d.boss, creature: d.creature, resist: d.resist ? Object.assign({}, d.resist) : null, immune: d.immune ? Object.assign({}, d.immune) : null,
-      maxHp: Math.round(d.hp * ef * gsc * 1.08 * chp), hp: Math.round(d.hp * ef * gsc * 1.08 * chp), atk: d.atk * ef * gsc * 1.06 * catk, armor: d.armor, res: d.res, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
+      maxHp: Math.round(d.hp * ef * gsc * 1.08 * chp), hp: Math.round(d.hp * ef * gsc * 1.08 * chp), atk: d.atk * ef * gsc * 1.06 * catk, armor: d.armor, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
       eskills: d.skills || [], phases: d.phases || [], onDeath: d.onDeath || null,
       cd: {}, effects: [], tm: st.rnd() * 150, threat: {}, aggro: null, flags: {},
     };
-    if(key==='v56_morbent' && st.morbentsBane){e.armor=.12;e.res=.05;}
+    if(key==='v56_morbent' && st.morbentsBane){e.armor=.12;}
     st.enemies.push(e);
     return e;
   }

@@ -2,6 +2,14 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
+## Paladin 1.12 (2026-12-06, branch `ccr-3e6aaf91-p1mh4s`, not merged)
+
+Paladin by Classic 1.12 to 60 and removal of the general magic resistance `res` — see «Шаг 4д» in [slice-1-work-map.md](slice-1-work-map.md) and [paladin-classic-2026-12-05.md](paladin-classic-2026-12-05.md). All `scripts/test_*.cjs` pass; fingerprint baseline regenerated. Owner 2026-12-06: auras work like warrior stances (spec state, no picker, resistance auras removed) — done; merge after the owner sees the answers. Next after the owner: warrior and priest to 60, then step 5.
+
+## Vendor gear (2026-12-06, same branch, not merged)
+
+Merchant sells 75 generated white items for all six slots, and the equipment window shows worn items as icon cells in the slot buttons. See «Шаг 4е» in [slice-1-work-map.md](slice-1-work-map.md).
+
 ## Current state (2026-12-05 evening, live `74bb141`)
 
 Main = live = `74bb141` (PR #83). Every PR up to #83 is merged except the obsolete draft #11.

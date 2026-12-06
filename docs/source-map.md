@@ -55,6 +55,7 @@
 | `210-arms-proto` | 2305–2458 | 12.7 | прототип Оружия: дерево, валидатор, бонусы, сохранение | 010 020 120 240↓ 250↓ | 020 080 090 110 120 220 250 |
 | `220-warrior-classic` | 2459–2620 | 21.9 | тренер воина, стойки, Рывок (`warriorCharge`, шаг 3б), warriorTurn, armsProtoAct, armsLoad/Save | 010 020 030 040 120 130 210 240↓ | 100 110 120 150 250 |
 | `225-priest-classic` | новый, шаг 4 (2026-12-04) | 21.6 | тренер жреца Classic (`PRIEST_TRAINER`), `PRIEST_CLASSIC`, Внутренний огонь, расовые заклинания, цена маны с талантами (`priestManaCost`/`priestSpend`), `manaRegenOf`, `priestRedemption`, `priestShadowHit`, `priestTurn` (один ИИ: лекарь/Тьма/боец) | 010 020 060 120 130 160 220 240↓ | 100 110 120 130 150 240 250 |
+| `227-paladin-classic` | новый, 2026-12-05 | 40.8 | паладин Classic 1.12: тренер до 60 (`PALADIN_TRAINER`), `PALADIN_CLASSIC`, ауры (одна на паладина, выбор `aura` в записи отряда), благословения, печати и Правосудие, `paladinTurn`, хуки урона/лечения (`paladinDmgMod`, `paladinAfterHit` и др., только при `st.pal`) | 010 020 110 120 130 205 225 240 | 100 110 120 130 150 225 250 |
 | `230-acc-solo-cap` | 2621–2629 | 1.0 | ACC_SCALES, SOLO_MAX_ENEMIES (правит ENCOUNTERS) | 030 | 250 |
 | `240-spec-talents` | 2630–2788 | 18.9 | TALENT_CFG, talentValidate, правила Неистовства/Защиты, бонусы талантов | 010 020 040 120 | 9 участкам |
 | `250-api` | 2789–2895 | 11.0 | объект api, armsIntegrated, neutralTraining, экспорт | 010 020 030 040 050 060 070 080 090 100 110 120 130 140 160 170 180 210 220 230 240 | 100 210 |

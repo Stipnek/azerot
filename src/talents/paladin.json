@@ -1,0 +1,294 @@
+{
+ "class": "paladin",
+ "note": "Classic talent window data (paladin 1.12, owner 2026-12-05). All three paladin trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). Layout and icons: Wowhead Classic talent data (nether.wowhead.com talents-classic), checked against warcraft.wiki.gg «Paladin talents (Classic)»; backgrounds 382/383/381 and 36x36 icons from wow.zamimg.com like the warrior and priest. Unyielding Faith and Pursuit of Justice are shown but not available (no fear or movement in auto-battle). Only the current spec's tree can be changed; each spec keeps its own allocation.",
+ "trees": [
+  {
+   "id": "holy",
+   "name": "Свет",
+   "background": 382,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "divstrength",
+     "row": 1,
+     "col": 2,
+     "icon": "ability_golemthunderclap"
+    },
+    {
+     "id": "divintellect",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_nature_sleep"
+    },
+    {
+     "id": "spiritualfocus",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_arcane_blink"
+    },
+    {
+     "id": "impsor",
+     "row": 2,
+     "col": 3,
+     "icon": "ability_thunderbolt"
+    },
+    {
+     "id": "healinglight",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_holy_holybolt"
+    },
+    {
+     "id": "pconsecrate",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_holy_innerfire"
+    },
+    {
+     "id": "implayhands",
+     "row": 3,
+     "col": 3,
+     "icon": "spell_holy_layonhands"
+    },
+    {
+     "id": "unyieldingfaith",
+     "row": 3,
+     "col": 4,
+     "icon": "spell_holy_unyieldingfaith"
+    },
+    {
+     "id": "illumination",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_holy_greaterheal"
+    },
+    {
+     "id": "impwisdom",
+     "row": 4,
+     "col": 3,
+     "icon": "spell_holy_sealofwisdom"
+    },
+    {
+     "id": "divinefavor",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_holy_heal"
+    },
+    {
+     "id": "lastingjudgement",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_holy_healingaura"
+    },
+    {
+     "id": "holypower",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_holy_power"
+    },
+    {
+     "id": "hshock",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_holy_searinglight"
+    }
+   ]
+  },
+  {
+   "id": "prot",
+   "name": "Защита",
+   "background": 383,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "impdevotion",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_holy_devotionaura"
+    },
+    {
+     "id": "redoubt",
+     "row": 1,
+     "col": 3,
+     "icon": "ability_defend"
+    },
+    {
+     "id": "precision",
+     "row": 2,
+     "col": 1,
+     "icon": "ability_rogue_ambush"
+    },
+    {
+     "id": "guardiansfavor",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_holy_sealofprotection"
+    },
+    {
+     "id": "toughness",
+     "row": 2,
+     "col": 4,
+     "icon": "spell_holy_devotion"
+    },
+    {
+     "id": "bkings",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_magic_magearmor"
+    },
+    {
+     "id": "imprf",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_holy_sealoffury"
+    },
+    {
+     "id": "shieldspec",
+     "row": 3,
+     "col": 3,
+     "icon": "inv_shield_06"
+    },
+    {
+     "id": "anticipation",
+     "row": 3,
+     "col": 4,
+     "icon": "spell_magic_lesserinvisibilty"
+    },
+    {
+     "id": "imphoj",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_holy_sealofmight"
+    },
+    {
+     "id": "impconc",
+     "row": 4,
+     "col": 3,
+     "icon": "spell_holy_mindsooth"
+    },
+    {
+     "id": "bsanct",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_nature_lightningshield"
+    },
+    {
+     "id": "reckoning",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_holy_blessingofstrength"
+    },
+    {
+     "id": "onehand",
+     "row": 6,
+     "col": 3,
+     "icon": "inv_sword_20"
+    },
+    {
+     "id": "holyshield",
+     "row": 7,
+     "col": 2,
+     "icon": "classic_spell_holy_blessingofprotection"
+    }
+   ]
+  },
+  {
+   "id": "ret",
+   "name": "Воздаяние",
+   "background": 381,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "impmight",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_holy_fistofjustice"
+    },
+    {
+     "id": "benediction",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_frost_windwalkon"
+    },
+    {
+     "id": "impjudgement",
+     "row": 2,
+     "col": 1,
+     "icon": "spell_holy_righteousfury"
+    },
+    {
+     "id": "impsotc",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_holy_holysmite"
+    },
+    {
+     "id": "deflection",
+     "row": 2,
+     "col": 3,
+     "icon": "ability_parry"
+    },
+    {
+     "id": "vindication",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_holy_vindication"
+    },
+    {
+     "id": "conviction",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_holy_retributionaura"
+    },
+    {
+     "id": "sealcommand",
+     "row": 3,
+     "col": 3,
+     "icon": "ability_warrior_innerrage"
+    },
+    {
+     "id": "pursuit",
+     "row": 3,
+     "col": 4,
+     "icon": "spell_holy_persuitofjustice"
+    },
+    {
+     "id": "eyeforaneye",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_holy_eyeforaneye"
+    },
+    {
+     "id": "impretaura",
+     "row": 4,
+     "col": 3,
+     "icon": "spell_holy_auraoflight"
+    },
+    {
+     "id": "twohand",
+     "row": 5,
+     "col": 1,
+     "icon": "inv_hammer_04"
+    },
+    {
+     "id": "sanctaura",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_holy_mindvision"
+    },
+    {
+     "id": "vengeance",
+     "row": 6,
+     "col": 2,
+     "icon": "ability_racial_avatar"
+    },
+    {
+     "id": "repentance",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_holy_prayerofhealing"
+    }
+   ]
+  }
+ ]
+}

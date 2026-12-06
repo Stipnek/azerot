@@ -1,10 +1,10 @@
   /* ===== Питомцы (чернокнижник и охотник): отдельное тело в бою, слот отряда не занимает ===== */
   const PETS = {
-    imp: { name: 'Бес', icon: '👿', hp: 0.45, atk: 0.9, armor: 0.05, res: 0.25, spd: 104, crit: 0.08, type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненный залп', icon: '🔥' } },
-    voidwalker: { name: 'Демон Бездны', icon: '👹', hp: 1.2, atk: 0.45, armor: 0.30, res: 0.10, spd: 100, crit: 0.05, type: 'phys', skills: ['ptorment', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
-    felhunter: { name: 'Охотник Скверны', icon: '🐕', hp: 0.8, atk: 0.75, armor: 0.10, res: 0.30, spd: 106, crit: 0.08, type: 'phys', skills: ['pspelllock', 'pfelbite'], auto: { name: 'Укус', icon: '🦷' } },
-    succubus: { name: 'Суккуб', icon: '😈', hp: 0.75, atk: 0.85, armor: 0.08, res: 0.10, spd: 107, crit: 0.10, type: 'magic', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
-    wolf: { name: 'Волк', icon: '🐺', hp: 0.9, atk: 0.8, armor: 0.12, res: 0.05, spd: 108, crit: 0.10, type: 'phys', skills: ['pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
+    imp: { name: 'Бес', icon: '👿', hp: 0.45, atk: 0.9, armor: 0.05, spd: 104, crit: 0.08, type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненный залп', icon: '🔥' } },
+    voidwalker: { name: 'Демон Бездны', icon: '👹', hp: 1.2, atk: 0.45, armor: 0.30, spd: 100, crit: 0.05, type: 'phys', skills: ['ptorment', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
+    felhunter: { name: 'Охотник Скверны', icon: '🐕', hp: 0.8, atk: 0.75, armor: 0.10, spd: 106, crit: 0.08, type: 'phys', skills: ['pspelllock', 'pfelbite'], auto: { name: 'Укус', icon: '🦷' } },
+    succubus: { name: 'Суккуб', icon: '😈', hp: 0.75, atk: 0.85, armor: 0.08, spd: 107, crit: 0.10, type: 'magic', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
+    wolf: { name: 'Волк', icon: '🐺', hp: 0.9, atk: 0.8, armor: 0.12, spd: 108, crit: 0.10, type: 'phys', skills: ['pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
   };
   const PET_AUTO = 0.3, PET_REVIVE = { turns: 3, hp: 0.5 };
   Object.assign(SKILLS, {
@@ -65,7 +65,7 @@
     const pb = protoPetBonus(st, owner);
     const maxHp = Math.round(spec.hp * d.hp * f * (1 + pb));
     const p = { id: 'p' + (st.uid++), side: 'hero', pet: true, owner: owner.id, ownerCls: owner.cls, level: owner.level, cls: 'pet', spec: key, ai: 'pet_' + key, name: d.name, specName: 'питомец', icon: d.icon, role: 'dd',
-      maxHp, hp: maxHp, atk: spec.atk * d.atk * f * ATKMUL * (1 + pb), armor: d.armor, res: d.res, spd: d.spd, crit: d.crit, threatMult: 1, type: d.type, healPow: 0,
+      maxHp, hp: maxHp, atk: spec.atk * d.atk * f * ATKMUL * (1 + pb), armor: d.armor, spd: d.spd, crit: d.crit, threatMult: 1, type: d.type, healPow: 0,
       skills: d.skills.slice(), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
     st.pets.push(p);
     return p;

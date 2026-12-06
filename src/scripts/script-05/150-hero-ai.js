@@ -1,6 +1,7 @@
   function heroAct(st, h) {
     if (h.cls === 'warrior' && !h.pet && !h.dummy) return warriorTurn(st, h);
     if (h.cls === 'priest' && !h.pet && !h.dummy) return priestTurn(st, h); /* шаг 4: один ИИ жреца (225-priest-classic.js) */
+    if (h.cls === 'paladin' && !h.pet && !h.dummy) return paladinTurn(st, h); /* паладин 1.12: один ИИ на все спеки (227-paladin-classic.js) */
     return heroActCore(st, h);
   }
   /* Шаг 3в (владелец 2026-12-03/04, «как в WoW»): кайт дальников на модели дистанции (DISTANCE, 160-enemy-ai.js). Если враг вплотную к дальнику
@@ -41,7 +42,7 @@
     });
   }
   function offHealAct(st, h, ready) {
-    if (h.role === 'heal' || !h.healPow || h.pet || h.dummy) return false;
+    if (h.role === 'heal' || !h.healPow || h.pet || h.dummy || h.cls === 'paladin') return false; /* паладин подлечивает в paladinTurn */
     const x = alive(st.heroes).filter(function (a) { return !a.dummy && !a.pet; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
     if (!x || pct(x) >= OFF_HEAL.pct) return false;
     const id = Object.keys(OFF_HEAL.mul).find(function (s) { return ready(s); }); if (!id) return false;
