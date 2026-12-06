@@ -141,3 +141,24 @@
 **prot (Защита), фон 383**: р1 к2 `spell_holy_devotionaura` ×5; р1 к3 `ability_defend` ×5; р2 к1 `ability_rogue_ambush` ×3; р2 к2 `spell_holy_sealofprotection` ×2; р2 к4 `spell_holy_devotion` ×5; р3 к1 `spell_magic_magearmor` ×1; р3 к2 `spell_holy_sealoffury` ×3; р3 к3 `inv_shield_06` ×3 ← 1421; р3 к4 `spell_magic_lesserinvisibilty` ×5; р4 к2 `spell_holy_sealofmight` ×3; р4 к3 `spell_holy_mindsooth` ×3; р5 к2 `spell_nature_lightningshield` ×1; р5 к3 `spell_holy_blessingofstrength` ×5; р6 к3 `inv_sword_20` ×5; р7 к2 `classic_spell_holy_blessingofprotection` ×1 ← 1431
 
 **ret (Воздаяние), фон 381**: р1 к2 `spell_holy_fistofjustice` ×5; р1 к3 `spell_frost_windwalkon` ×5; р2 к1 `spell_holy_righteousfury` ×2; р2 к2 `spell_holy_holysmite` ×3; р2 к3 `ability_parry` ×5; р3 к1 `spell_holy_vindication` ×3; р3 к2 `spell_holy_retributionaura` ×5; р3 к3 `ability_warrior_innerrage` ×1; р3 к4 `spell_holy_persuitofjustice` ×2; р4 к1 `spell_holy_eyeforaneye` ×2; р4 к3 `spell_holy_auraoflight` ×2; р5 к1 `inv_hammer_04` ×3; р5 к3 `spell_holy_mindvision` ×1; р6 к2 `ability_racial_avatar` ×5 ← 1411; р7 к2 `spell_holy_prayerofhealing` ×1
+
+
+## Сделано (2026-12-06, ветка `ccr-3e6aaf91-p1mh4s`)
+
+Владелец: «Да делаем пала до 60 и потом вара и приста тоже». Код — `script-05/227-paladin-classic.js` (тренер `PALADIN_TRAINER`, настройки `PALADIN_CLASSIC`, `paladinTurn`), таланты — `240-spec-talents.js` (`PALADIN_HOLY/PROT/RET`), окно талантов — `src/talents/paladin.json`, книга — `140-skill-book.js`. Тест — `scripts/test_paladin_classic.cjs`.
+
+### Известные отклонения правил классов (`scripts/fixtures/class-rules-known.json`)
+
+| id | умения | почему не применяются в пробных боях |
+|---|---|---|
+| PAL1 | Очищение, Очищение от всех недугов | в зонах нет ядов, болезней и вредной магии на героях (придут в шаге 5); снятие проверено синтетическим ядом |
+| PAL2 | Благословение свободы | в пробах нет сетей мурлоков и замедлений |
+| PAL3 | Экзорцизм, Изгнание нежити, Гнев небес | нежить и демоны только в Темнолесье; проверено боем со скелетами |
+| PAL4 | Благословение спасения, Благословение света | нужен второй/третий паладин в отряде (Спасение — не танку) |
+| PAL5 | Божественная защита и щит, Возложение рук, Благословение защиты и жертвенности | экстренные: срабатывают ниже 20–30% ХП, в части проб так низко никто не падает |
+
+### Отличия от Classic (адаптация к автобою)
+
+- Ход ≈ 6 с: печать 5 ходов (30 с), Воздержанность 10 ходов, Возложение рук и Божественный щит раз за бой.
+- Правосудие хода не тратит (в Classic вне общего восстановления); печать накладывается до боя.
+- Правосудие справедливости в автобое не используется (бегства нет); Непоколебимая вера и Стремление к справедливости — недоступны (нет страха на героях и движения).
