@@ -15,5 +15,12 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
   10 or more levels above the hero.
 - `resistance-icons.png` — `PaperDollInfoFrame/UI-Character-ResistanceIcons.PNG`, 32×256, five resistance icons of the 1.12
   character window (fire, nature, arcane, frost, shadow, top to bottom), added 2026-12-05.
+- Merchant window (owner 2026-12-06, «как в WoW»), layout from 1.12 `MerchantFrame.xml`:
+  - `merchant-topleft.png`, `merchant-topright.png`, `merchant-botleft.png`, `merchant-botright.png` — `MerchantFrame/UI-Merchant-TopLeft`, `-TopRight`, `UI-MERCHANT-BOTLEFT`, `UI-MERCHANT-BOTRIGHT`;
+  - `merchant-labelslots.png` — `MerchantFrame/UI-MERCHANT-LABELSLOTS`, the name plate of an item;
+  - `empty-slot.png` — `Buttons/UI-EmptySlot`, the item slot;
+  - `tab-active.png`, `tab-inactive.png` — `PaperDollInfoFrame/UI-Character-ActiveTab`, `-InActiveTab`;
+  - `page-button-bg.png`, `page-prev.png`, `page-next.png`, `page-prev-off.png`, `page-next-off.png` — `Buttons/UI-PageButton-Background`, `UI-SpellbookIcon-PrevPage-Up`, `-NextPage-Up`, `-PrevPage-Disabled`, `-NextPage-Disabled`;
+  - `close-button.png` — `Buttons/UI-Panel-MinimizeButton-Up`.
 
 Inlined into the game by `scripts/build_elite_frame.py` → `src/generated/elite-frame.json`.
