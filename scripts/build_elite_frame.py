@@ -6,6 +6,8 @@ Inputs (WoW Classic 1.13.5 textures from the Gethe/wow-ui-textures `classic` bra
   src/assets/ui/name-background.png   TargetingFrame/UI-TargetingFrame-LevelBackground.PNG (boss name background)
   src/assets/ui/skull.png             TargetingFrame/UI-TargetingFrame-Skull.PNG (level "??": boss 10+ levels above)
   src/assets/ui/resistance-icons.png  PaperDollInfoFrame/UI-Character-ResistanceIcons.PNG (resistances in the hero sheet and cards)
+  merchant window (owner 2026-12-06, see src/assets/ui/NOTICE.md): MERCHANTFRAME/*, Buttons/UI-EmptySlot, tabs, page and close buttons;
+  used by the merchant in src/scripts/script-06/360-gear-vendor.js
 Output: src/generated/elite-frame.json, the ELITE_FRAME literal {frame, bar, nameBg, skull}; the build inlines it at __AZEROT_DATA_ELITE_FRAME__ in
 script-06 (the game fetches nothing). The boss frame code lives in src/scripts/script-06/130-battle-view.js (updateBoss).
 Run: python3 scripts/build_elite_frame.py [--check]
@@ -17,7 +19,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / 'src/assets/ui'
-FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-background.png', 'skull': 'skull.png', 'resist': 'resistance-icons.png'}
+FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-background.png', 'skull': 'skull.png', 'resist': 'resistance-icons.png',
+         # merchant window, 1.12 MerchantFrame.xml (owner 2026-12-06)
+         'mfTL': 'merchant-topleft.png', 'mfTR': 'merchant-topright.png', 'mfBL': 'merchant-botleft.png', 'mfBR': 'merchant-botright.png',
+         'mfLabel': 'merchant-labelslots.png', 'mfSlot': 'empty-slot.png', 'tabOn': 'tab-active.png', 'tabOff': 'tab-inactive.png',
+         'pageBg': 'page-button-bg.png', 'pagePrev': 'page-prev.png', 'pageNext': 'page-next.png', 'pagePrevOff': 'page-prev-off.png', 'pageNextOff': 'page-next-off.png', 'close': 'close-button.png'}
 OUT = ROOT / 'src/generated/elite-frame.json'
 
 
