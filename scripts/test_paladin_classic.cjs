@@ -18,7 +18,7 @@ ok('trainer kit: the same Classic schedule for all three specs, the training kit
   const want = Object.fromEntries(PC.TRAINER);
   assert.equal(PC.TRAINER.length, 26); assert.equal(Math.max(...PC.TRAINER.map(r => r[1])), 50);
   for (const spec of ['holy', 'prot', 'ret']) {
-    const kit = spec === 'holy' ? Object.assign({}, want, { resaura: 54 }) : want; /* owner 2026-12-06: Resistance Aura for Holy only, at 54 */
+    const kit = Object.assign({}, want, { holy: { shadowaura: 52 }, ret: { frostaura: 55 }, prot: { fireaura: 58 } }[spec]); /* owner 2026-12-06: one resistance aura per spec in the 50-60 gap */
     assert.deepEqual(plain(B.ABILITY_UNLOCKS['paladin:' + spec]), kit, spec);
     assert.deepEqual(plain(B.CLASSES.paladin.specs[spec].skills).sort(), Object.keys(kit).sort(), spec + ' kit = trainer list');
   }
@@ -55,25 +55,30 @@ ok('auras: the spec aura works by itself, like a warrior stance (owner 2026-12-0
   assert.ok(plain(B.permanentEffects('paladin', 'holy', false, 30)).some(e => e.id === 'concaura' && e.kind === 'aura'), 'shown with the permanent effects');
 });
 
-ok('Resistance Aura: Holy from 54, cast on the first turn of every fight like a shout, fire/frost/shadow resistance, no stacking, gone with the paladin', () => {
+ok('resistance auras: one per spec (Holy Shadow 52, Retribution Frost 55, Protection Fire 58), first turn of every fight like a shout, no stacking, gone with the paladin', () => {
+  const RA = ['shadowaura', 'frostaura', 'fireaura'];
+  const run = party => { const st = battle(party); let g = 0; const cast = []; const pals = st.heroes.filter(h => h.cls === 'paladin');
+    while (!st.over && g++ < 40 && !pals.every(h => h.blessDone)) { B.step(st); st.events.forEach(e => { if (e.t === 'skill' && RA.includes(e.skill)) cast.push(e.skill); }); st.events.length = 0; } return { st, cast }; };
   withCap(() => {
-    const run = (party, k) => { const st = battle(party); let casts = 0, g = 0; const pals = st.heroes.filter(h => h.cls === 'paladin'); while (!st.over && g++ < (k || 30) && !pals.every(h => h.blessDone)) { B.step(st); casts += st.events.filter(e => e.t === 'skill' && e.skill === 'resaura').length; st.events.length = 0; } return { st, casts }; };
-    const no = run([{ cls: 'paladin', spec: 'holy', level: 53, main: true }, { cls: 'warrior', spec: 'arms', level: 53 }]);
-    assert.equal(no.casts, 0, 'not before 54');
-    const ref = battle([{ cls: 'mage', spec: 'fire', level: 54, main: true }, { cls: 'warrior', spec: 'arms', level: 54 }]).heroes[1];
-    const a = run([{ cls: 'paladin', spec: 'holy', level: 54, main: true }, { cls: 'warrior', spec: 'arms', level: 54 }]);
-    assert.equal(a.casts, 1, 'cast once at the start');
+    assert.deepEqual(plain(run([{ cls: 'paladin', spec: 'holy', level: 51, main: true }]).cast), [], 'not before 52');
+    const ref = battle([{ cls: 'mage', spec: 'fire', level: 52, main: true }, { cls: 'warrior', spec: 'arms', level: 52 }]).heroes[1];
+    const a = run([{ cls: 'paladin', spec: 'holy', level: 52, main: true }, { cls: 'warrior', spec: 'arms', level: 52 }]);
+    assert.deepEqual(plain(a.cast), ['shadowaura'], 'Holy: Shadow at 52');
     const w = a.st.heroes[1];
-    for (const sc of ['fire', 'frost', 'shadow']) assert.equal((w.resist[sc] || 0), ((ref.resist && ref.resist[sc]) || 0) + 45, sc + ' +45 at 54');
-    const r60 = battle([{ cls: 'paladin', spec: 'holy', level: 60, main: true }]); firstTurns(r60, 6);
+    assert.equal(w.resist.shadow || 0, ((ref.resist && ref.resist.shadow) || 0) + 45, 'shadow +45');
+    assert.equal(w.resist.fire || 0, (ref.resist && ref.resist.fire) || 0, 'only its school');
+    assert.deepEqual(plain(run([{ cls: 'paladin', spec: 'ret', level: 54, main: true }]).cast), [], 'Retribution not before 55');
+    assert.deepEqual(plain(run([{ cls: 'paladin', spec: 'ret', level: 55, main: true }]).cast), ['frostaura'], 'Retribution: Frost at 55');
+    assert.deepEqual(plain(run([{ cls: 'paladin', spec: 'prot', level: 58, main: true }]).cast), ['fireaura'], 'Protection: Fire at 58');
+    const r60 = run([{ cls: 'paladin', spec: 'holy', level: 60, main: true }]).st;
     assert.equal(r60.heroes[0].effects.find(f => f.kind === 'resaura').resAdd, 60, '+60 at 60');
-    assert.equal(run([{ cls: 'paladin', spec: 'ret', level: 60, main: true }]).casts, 0, 'Holy only');
     const two = run([{ cls: 'paladin', spec: 'holy', level: 60, main: true }, { cls: 'paladin', spec: 'holy', level: 60 }]);
-    assert.equal(two.casts, 1, 'two Holy paladins: one aura');
-    two.st.heroes.forEach(h => assert.equal(h.effects.filter(f => f.kind === 'resaura').length, 1));
+    assert.deepEqual(plain(two.cast), ['shadowaura'], 'two Holy paladins: no stacking');
+    const mix = run([{ cls: 'paladin', spec: 'holy', level: 60, main: true }, { cls: 'paladin', spec: 'prot', level: 60 }]);
+    assert.deepEqual(plain(mix.cast).sort(), ['fireaura', 'shadowaura'], 'different specs: both auras');
     const p = a.st.heroes[0]; p.hp = 1; p.armor = 0; p.parryBase = 0; p.dodgeBase = 0; p.effects = p.effects.filter(f => f.kind !== 'divine' && f.kind !== 'bop');
     a.st.encLevel = p.level; for (let i = 0; i < 40 && p.hp > 0; i++) B.creatureSchools.damage(a.st, a.st.enemies[0], p, 9999, { type: 'phys', noMiss: true });
-    assert.ok(p.hp <= 0); assert.equal((w.resist.fire || 0), ((ref.resist && ref.resist.fire) || 0), 'resistance back when the paladin dies');
+    assert.ok(p.hp <= 0); assert.equal(w.resist.shadow || 0, (ref.resist && ref.resist.shadow) || 0, 'resistance back when the paladin dies');
   });
 });
 
