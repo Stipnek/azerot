@@ -97,6 +97,7 @@
     if (st.test) { finishTest(); return; }
     const win = st.result === 'win';
     if (run) settleDungeonRoom(st);
+    if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }
     const battleCoins = creditBattleCoins(st);
     const worldDrop = creditWorldDrop(st);
     const stoneDrop = creditStoneDrop(st);

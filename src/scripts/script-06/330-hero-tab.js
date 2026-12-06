@@ -257,7 +257,7 @@
       sect('Атака', [u.role === 'heal' ? row('Сила лечения', Math.round(u.healPow), Math.round(bs.healPow)) : '', row('Сила атаки', Math.round(u.atk), Math.round(bs.atk)),
         row('Крит', pct(u.crit), pct(bs.crit), '%'), row('Скорость', Math.round(u.spd), Math.round(bs.spd))]) +
       sect('Защита', [row('Здоровье', u.maxHp, bs.maxHp), row('Броня', pct(u.armor), pct(bs.armor), '%'), u.parryBase ? row('Парирование', pct(u.parryBase), pct(bs.parryBase), '%') : '']) +
-      (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '<div class="az-res-tip" hidden></div></section>' : '') +
+      (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '</section>' : '') +
       sect('Ресурс', [u.maxMana ? row('Мана', u.maxMana, bs.maxMana || 0) : '', u.maxRage ? row('Ярость', u.maxRage, bs.maxRage || 0) : '', u.maxEnergy ? row('Энергия', u.maxEnergy, bs.maxEnergy || 0) : '']);
   }
   function renderHero() {
@@ -285,8 +285,11 @@
     RES_INS = { fire: 'огнём', frost: 'льдом', nature: 'природой', shadow: 'Тьмой', arcane: 'тайной магией' };
   document.addEventListener('click', function (ev) {
     const b = ev.target.closest('[data-res-sheet] [data-res]'); if (!b || !B.creatureSchools) return;
-    const sec = b.closest('[data-res-sheet]'), tip = sec.querySelector('.az-res-tip'), s = b.dataset.res, C = B.creatureSchools, was = b.classList.contains('on');
-    sec.querySelectorAll('.az-res.on').forEach(function (x) { x.classList.remove('on'); });
+    /* Владелец 2026-12-06: подсказка раскрывалась внутри листа и двигала его. Теперь — всплывающее окошко у иконки, лист не меняет высоту. */
+    const sec = b.closest('[data-res-sheet]'), s = b.dataset.res, C = B.creatureSchools, was = b.classList.contains('on');
+    let tip = document.getElementById('az-res-pop');
+    if (!tip) { tip = document.createElement('div'); tip.id = 'az-res-pop'; tip.className = 'az-res-tip az-res-pop'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; document.body.append(tip); }
+    document.querySelectorAll('.az-res.on').forEach(function (x) { x.classList.remove('on'); });
     if (was) { tip.hidden = true; return; }
     b.classList.add('on');
     const lvl = Number(sec.dataset.resLevel) || 1, v = Number(b.querySelector('b').textContent) || 0, src = C.heroResist(sec.dataset.resRace)[s].sources;
@@ -294,4 +297,10 @@
       '<span>Против врага ' + lvl + ' ур.: в среднем −' + Math.round(C.resistAvg(v, lvl) * 100) + '% урона ' + RES_INS[s] + '</span>' +
       src.map(function (x) { return '<span class="s">' + esc(x.name) + ': +' + x.value + '</span>'; }).join('');
     tip.hidden = false;
+    const r = b.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 16);
+    tip.style.width = w + 'px'; tip.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8)) + 'px';
+    const h = tip.offsetHeight, below = r.bottom + 8;
+    tip.style.top = (below + h <= window.innerHeight - 8 ? below : Math.max(8, r.top - h - 8)) + 'px';
   });
+  function resPopClose(ev) { const tip = document.getElementById('az-res-pop'); if (!tip || tip.hidden) return; if (ev && ev.type === 'click' && ev.target.closest && ev.target.closest('[data-res-sheet] [data-res], #az-res-pop')) return; if (ev && ev.type === 'keydown' && ev.key !== 'Escape') return; tip.hidden = true; document.querySelectorAll('.az-res.on').forEach(function (x) { x.classList.remove('on'); }); }
+  document.addEventListener('click', resPopClose); document.addEventListener('keydown', resPopClose); window.addEventListener('scroll', resPopClose, true); window.addEventListener('resize', resPopClose);

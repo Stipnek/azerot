@@ -15,7 +15,7 @@
     h += petFree(k)
       ? '<div class="specs" role="group" aria-label="Питомец">' + opts.map(function (o) { return '<button class="sp" data-cpet="' + o + '" data-pk="' + k + '" aria-pressed="' + (o === 'none' ? !pk : pk === o) + '">' + (o === 'none' ? 'Без питомца' : esc(B.PETS[o].name)) + '</button>'; }).join('') + '</div>'
       : '<p class="hint">До ' + PET_SELECTION_LEVEL + ' уровня ' + (cls === 'hunter' ? 'волк' : 'только бес') + '. Выбор питомца откроется на ' + PET_SELECTION_LEVEL + ' уровне.</p>';
-    if (pd) h += '<ul class="sklist">' + pd.skills.map(function (x) { const d = B.SKILLS[x]; return '<li>' + wowIcon(d) + ' <b>' + esc(d.name) + '</b> <small>перезарядка ' + d.cd + ' х.</small><br><span class="hint">' + esc(d.text) + '</span></li>'; }).join('') + '</ul>';
+    if (pd) h += '<ul class="sklist">' + pd.skills.map(function (x) { const d = B.SKILLS[x]; return '<li>' + wowIcon(d) + ' <b>' + esc(d.name) + '</b> <small>' + cdTxt(d.cd) + '</small><br><span class="hint">' + esc(d.text) + '</span></li>'; }).join('') + '</ul>';
     return wide ? '<div class="box">' + h + '</div>' : '<div class="pbox">' + h + '</div>';
   }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
@@ -24,7 +24,7 @@
     ev.stopPropagation(); setPet(pb.dataset.pk, pb.dataset.cpet);
     const inf = document.querySelector('#prep [data-info="' + pb.dataset.pk + '"]'); if (inf) inf.click();
   });
-  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k), morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g) }; }); }
+  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k), morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
   /* Рабочий спек героя: у героя таверны спек выпадения; галочка «Все спеки с любого уровня» в тестах открывает любой. */
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;

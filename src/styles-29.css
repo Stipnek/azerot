@@ -348,4 +348,4 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-res-only .az-res,.az-res-only .az-res i{width:32px;height:29px;background-size:32px 256px}
 .az-res-only .az-res b{font-size:12px;right:2px;bottom:1px}
 .az-res-tip{margin-top:8px;background:rgba(10,10,20,.95);border:1px solid #888;border-radius:4px;padding:8px 10px;color:#fff;font:14px/1.35 'PT Sans',sans-serif;display:grid;gap:2px}
-.az-res-tip .g{color:#ffd100}.az-res-tip .s{color:#20ff20}
+.az-res-pop{position:fixed;z-index:1000;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.6)}.az-res-tip .g{color:#ffd100}.az-res-tip .s{color:#20ff20}

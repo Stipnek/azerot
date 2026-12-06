@@ -14,6 +14,9 @@
     ["layhands", 10], ["bprot", 10], ["bwisdom", 14], ["rf", 16], ["bfreedom", 18], ["exorcism", 20], ["flash", 20], ["sealjustice", 22],
     ["turnundead", 24], ["bsalv", 26], ["seallight", 30], ["divshield", 34], ["sealwisdom", 38], ["blight", 40],
     ["cleanse", 42], ["hammer", 44], ["bsacrifice", 46], ["holywrath", 50]];
+  /* Владелец 2026-12-06: Возложение рук, Божественная защита и щит — не каждый бой, а заряжаются боями (как час перезарядки в Classic ≈ раз за подземелье).
+     Сколько боёв нужно после применения; счётчик ведёт интерфейс (запись персонажа), в бой приходит party[i].fightCharges. */
+  const PALADIN_FIGHT_CHARGE = Object.freeze({ layhands: 5, divprot: 2, divshield: 2 });
   const PALADIN_CLASSIC = {
     parry: 0.05, parryLevel: 8, block: 0.05,
     /* Аура благочестия: ранги Classic на 1, 10, 20, 30, 40, 50, 60 — броня +3…6% (адаптация брони Classic 55…735). */
