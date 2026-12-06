@@ -99,7 +99,16 @@
   }
 
   
-window.__az53Describe=function(race,cls,level){const c=B.CLASSES[cls],r=B.RACES[race];return {race:race,cls:cls,level:Number(level)||1,name:c?c.name:'',initial:c?startSpec(cls):'',initialName:c?B.specOf(cls,startSpec(cls)).name:'',specLevel:SPEC_LEVEL,abilities:r?[{type:'Пассивная',name:r.passive.name,text:r.passive.text,cd:0,iconHtml:wowIcon(r.passive)},{type:'Активная',name:B.SKILLS[r.active].name,text:B.SKILLS[r.active].text,cd:B.SKILLS[r.active].cd,iconHtml:wowIcon(B.SKILLS[r.active])}]:[],specs:c?Object.keys(c.specs).map(function(k){const q=c.specs[k];return {key:k,name:q.name,role:q.role,skills:q.skills.map(function(id){const d=B.SKILLS[id];return {name:d.name,text:d.text};})};}):[]};};
+window.__az53Describe=function(race,cls,level){const c=B.CLASSES[cls],r=B.RACES[race];return {race:race,cls:cls,level:Number(level)||1,name:c?c.name:'',initial:c?startSpec(cls):'',initialName:c?B.specOf(cls,startSpec(cls)).name:'',specLevel:SPEC_LEVEL,abilities:r?[{type:'Пассивная',name:r.passive.name,text:r.passive.text,cd:0,iconHtml:wowIcon(r.passive)},{type:'Активная',name:B.SKILLS[r.active].name,text:B.SKILLS[r.active].text,cd:B.SKILLS[r.active].cd,iconHtml:wowIcon(B.SKILLS[r.active])}]:[],specs:c?Object.keys(c.specs).map(function(k){const q=c.specs[k];return {key:k,name:q.name,role:q.role,skills:q.skills.map(function(id){const d=B.SKILLS[id];return {name:d.name,text:d.text};}),kit:az53Kit(cls,k,q)};}):[]};};
+/* Владелец 2026-12-06: окно класса при создании — умения иконками с уровнем, отдельно таланты спека; карточка умения как в книге. */
+function az53Kit(cls,spec,q){
+  const one=function(id,level,talent){const d=B.SKILLS[id];if(!d)return null;const e=B.skillBook&&B.skillBook.entry(cls,id)||{};let when='';try{when=B.skillBook.when(cls,spec,id,false)||'';}catch(_){}
+    const rule=(typeof fightChargeRule==='function'&&fightChargeRule(id))||cdTxt(d.cd);return {id:id,name:d.name,text:d.text,when:when,classic:e.classic||'',level:level||1,talent:!!talent,meta:[d.mana!==undefined&&d.mana!==null?'мана '+d.mana:'',d.rage!==undefined?'ярость '+d.rage:'',d.energy!==undefined?'энергия '+d.energy:'',e.passive?'пассивно':rule].filter(Boolean).join(' · '),iconHtml:wowIcon(d)};};
+  let base=[];try{base=B.abilityProgression.slots(cls,spec,60).filter(function(x){return x.source==='level';}).map(function(x){return one(x.id,x.unlockLevel,false);});}catch(_){}
+  if(!base.length)base=q.skills.map(function(id){return one(id,(B.ABILITY_UNLOCKS[cls+':'+spec]||{})[id]||1,false);});
+  let tal=[];try{const r=B.specTalents.rules(cls,spec);if(r)tal=r.slots(60,{}).map(function(x){return one(x.id,x.unlockLevel,true);});}catch(_){}
+  const seen={};return {base:base.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);}),talents:tal.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);})};
+}
 function az53AbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="az53-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="az53-ability" data-az53-kind="ability" data-az53-race="'+race+'" data-az53-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+a.cd+' ходов':'')+'</small></span></button>';}).join('')+'</div><p class="az53-hint">Наведи, выбери клавиатурой или нажми на способность для пояснения её эффекта в автобатлере.</p>';}
 
 function renderCreate() {
