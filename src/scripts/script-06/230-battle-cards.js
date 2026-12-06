@@ -132,7 +132,7 @@
     else if (sid === 'atk') { d = { name: 'Атака', icon: '⚔️', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
     else { d = (u.eskills || []).find(function (x) { return x.id === sid; }); left = u.cd[sid] || 0; }
     if (!d) return;
-    const cdTxt = String(sid).indexOf('passive') === 0 ? 'пассивно' : (d.cd ? 'перезарядка ' + d.cd + ' х.' + (left ? ', ещё ' + left + ' х.' : ', готово') : 'без перезарядки');
+    const cdTxt = String(sid).indexOf('passive') === 0 ? 'пассивно' : (d.cd ? cdTxt(d.cd) + (left ? (d.cd >= 99 ? ', использовано' : ', ещё ' + left + ' х.') : ', готово') : 'без перезарядки');
     $('card').classList.remove('az-hero-card');
     $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button><h3>' + wowIcon(d) + ' ' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ', ' + esc(u.specName) : '') + '</div>' +
       '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdTxt + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen + ' за свой ход.</p>' : '');

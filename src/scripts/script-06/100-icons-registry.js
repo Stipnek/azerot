@@ -1,3 +1,5 @@
+  /* Владелец 2026-12-06: cd 99 в движке — «раз за бой» (бой короче 99 ходов), так и пишем. */
+  function cdTxt(cd, brief) { return !cd ? (brief ? '' : 'без перезарядки') : cd >= 99 ? 'раз за бой' : 'перезарядка ' + cd + (brief ? '' : ' х.'); }
   function passivesOf(sp) { return sp.passives || (sp.passive ? [sp.passive] : []); }
 
   const AZ_SPEC_ICONS = {"warrior": {"prot": "ability_warrior_defensivestance", "arms": "ability_warrior_savageblow", "fury": "ability_warrior_innerrage"}, "paladin": {"holy": "spell_holy_holybolt", "prot": "spell_holy_devotionaura", "ret": "spell_holy_auraoflight"}, "druid": {"bear": "ability_racial_bearform", "cat": "ability_druid_catform", "resto": "spell_nature_healingtouch", "balance": "spell_nature_starfall"}, "priest": {"holy": "spell_holy_holybolt", "disc": "spell_holy_wordfortitude", "shadow": "spell_shadow_shadowwordpain"}, "mage": {"fire": "spell_fire_firebolt02", "arcane": "spell_holy_magicalsentry", "frost": "spell_frost_frostbolt02"}, "hunter": {"mm": "ability_marksmanship", "bm": "ability_hunter_beasttaming", "surv": "ability_hunter_swiftstrike"}, "rogue": {"combat": "ability_backstab", "assn": "ability_rogue_eviscerate", "subt": "ability_stealth"}, "warlock": {"aff": "spell_shadow_deathcoil", "demo": "spell_shadow_metamorphosis", "destro": "spell_shadow_rainoffire"}};
@@ -173,7 +175,7 @@
     const items = autoLi + B.abilityProgression.slots(k, auKey, ownLevel).slice().sort(function (a, b) { return (a.unlockLevel || 0) - (b.unlockLevel || 0); }).map(function (slot) { /* шаг 2: по уровню открытия */
       const s = slot.id, d = B.SKILLS[s];
       const unlock = slot.unlockLevel === null ? '' : (slot.available ? ' · с ' + slot.unlockLevel + ' ур.' : ' · Откроется на ' + slot.unlockLevel + ' уровне');
-      const cd = d.cd ? 'перезарядка ' + d.cd + ' х.' : 'без перезарядки';
+      const cd = cdTxt(d.cd);
       const mana = d.mana !== undefined && B.resourceType(k, auKey) === 'mana' ? ', мана ' + d.mana : '';
       const rage = d.rage !== undefined && B.resourceType(k, auKey) === 'rage' ? ', ярость ' + B.rageCostText(s) : '';
       const energy = d.energy !== undefined && B.resourceType(k, auKey) === 'energy' ? ', энергия ' + d.energy : '';
@@ -184,7 +186,7 @@
       if (!TR) return '';
       const a = isMain && S.hero ? specTalentData(S.hero, auKey, ownLevel) : TR.line(ownLevel);
       return TR.slots(ownLevel, a).map(function (slot) {
-        const d = B.SKILLS[slot.id], cd = d.cd ? 'перезарядка ' + d.cd + ' х.' : 'без перезарядки', rage = d.rage !== undefined ? ', ярость ' + B.rageCostText(slot.id) : '';
+        const d = B.SKILLS[slot.id], cd = cdTxt(d.cd), rage = d.rage !== undefined ? ', ярость ' + B.rageCostText(slot.id) : '';
         const note = slot.available ? ' · талант' : ' · талант, ряд с ' + slot.unlockLevel + ' ур.';
         return '<li class="az-ability-row' + (slot.available ? '' : ' az-ability-locked') + '" data-skill="' + slot.id + '" data-talent-skill="' + esc(slot.talent) + '" data-available="' + slot.available + '" data-own-level="' + ownLevel + '"' + (slot.available ? '' : ' style="opacity:.55;filter:grayscale(1)"') + '><span class="sic" aria-hidden="true">' + wowIcon(d) + '</span><span><b>' + esc(slot.name) + '</b> <span class="scd">' + cd + rage + esc(note) + '</span><br>' + esc(slot.description) + '</span></li>';
       }).join('') + (TR.rank(a, 'flurry') ? '<li class="au" data-talent-passive="flurry"><span class="sic" aria-hidden="true">' + wowIcon({ azIconKey: 'talent:flurry', name: 'Шквал' }) + '</span><span><b>Шквал</b> <span class="scd">талант</span><br>' + esc(TR.effect('flurry')) + '</span></li>' : '');

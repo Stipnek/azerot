@@ -20,7 +20,8 @@ for (const call of callers) assert.equal(source.split(call).length - 1, 1, 'call
 assert.equal((source.match(/\bskillsHtml\s*\(/g) || []).length, callers.length + 1, 'audit every caller when adding another skills view');
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function renderer(progression) {
-  return vm.runInNewContext(passiveHelper[0] + '\n(' + source.slice(start, end).trim() + ')', {
+  const cdHelper = source.match(/  function cdTxt\(cd, brief\) \{[^\n]*\n/); assert.ok(cdHelper, 'cooldown text helper'); /* 2026-12-06: cd 99 reads «раз за бой» */
+  return vm.runInNewContext(passiveHelper[0] + '\n' + cdHelper[0] + '\n(' + source.slice(start, end).trim() + ')', {
     B: { ...B, abilityProgression: progression }, openSk: {}, esc,
     wowIcon() { return '<i class="test-icon"></i>'; }
   });

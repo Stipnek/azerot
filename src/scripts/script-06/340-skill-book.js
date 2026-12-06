@@ -10,7 +10,7 @@
     if (d.rage !== undefined && rt === 'rage') out.push('ярость ' + B.rageCostText(id));
     if (d.energy !== undefined && rt === 'energy') out.push('энергия ' + d.energy);
     if (d.mana !== undefined && rt === 'mana') out.push('мана ' + d.mana);
-    if (!brief) out.push(d.cd ? 'перезарядка ' + d.cd + ' х.' : 'без перезарядки'); else if (d.cd) out.push('перезарядка ' + d.cd);
+    if (!brief) out.push(cdTxt(d.cd)); else if (d.cd) out.push(cdTxt(d.cd, true));
     return out.join(' · ');
   }
   function bookRowText(li) {
@@ -47,7 +47,8 @@
     box.querySelectorAll('li.au, li[data-integrated-passive], li[data-permanent-effect], li[data-talent-passive]').forEach(function (li) {
       const b = li.querySelector('b'); if (!b) return;
       const name = b.textContent, off = /opacity/.test(li.getAttribute('style') || '');
-      list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: off ? (li.textContent.match(/с \d+ ур\./) || [''])[0] : 'пассивно',
+      const lvl = (li.textContent.match(/с (\d+) ур\./) || [])[1]; /* владелец 2026-12-06: у закрытой пассивки (ауры паладина) уровень открытия брался как undefined */
+      list.push({ id: 'p' + list.length, tab: 'passive', name: name, icon: bookIcon(li) || '✦', available: !off, meta: off ? (lvl ? 'с ' + lvl + ' ур.' : '') : 'пассивно', unlock: lvl ? Number(lvl) : null,
         text: bookRowText(li), when: 'Действует сама, весь бой.' });
     });
     const race = isMain ? S.hero && S.hero.race : (tavRec(k) || {}).race, rd = race && B.RACES[race];
@@ -93,7 +94,7 @@
   function bookCardHtml(k, id) {
     const e = bookEntries(k).find(function (x) { return x.id === id; }); if (!e) return '';
     return '<header class="az-book-card-h"><span class="az-book-ic" aria-hidden="true">' + e.icon + '</span><div><h2>' + esc(e.name) + '</h2><p class="hint">' + esc([e.available ? e.meta : '', e.cost].filter(Boolean).join(' · ')) + '</p></div></header>' +
-      (e.available ? '' : '<p class="hint">' + (e.talent ? 'Талант: ряд открывается на ' + e.unlock + ' уровне. ' + (k === 'me' ? (bookHasTalents(k) ? 'Взять — вкладка «Таланты» этой книги.' : '') : 'Спутник возьмёт его сам по своей линии.') : 'Откроется на ' + e.unlock + ' уровне.') + '</p>') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p><h3>Когда применяет</h3><p>' + esc(e.when || '—') + '</p>' +
+      (e.available ? '' : '<p class="hint">' + (e.talent ? 'Талант: ряд открывается на ' + e.unlock + ' уровне. ' + (k === 'me' ? (bookHasTalents(k) ? 'Взять — вкладка «Таланты» этой книги.' : '') : 'Спутник возьмёт его сам по своей линии.') : e.unlock ? 'Откроется на ' + e.unlock + ' уровне.' : 'Пока не открыто.') + '</p>') + '<h3>У нас</h3><p>' + esc(e.text || '') + '</p><h3>Когда применяет</h3><p>' + esc(e.when || '—') + '</p>' +
       (e.classic ? '<p class="az-book-classic"><small>В WoW Classic: ' + esc(e.classic) + '</small></p>' : '');
   }
   function bookDialog(id) {

@@ -15,7 +15,7 @@
     h += petFree(k)
       ? '<div class="specs" role="group" aria-label="Питомец">' + opts.map(function (o) { return '<button class="sp" data-cpet="' + o + '" data-pk="' + k + '" aria-pressed="' + (o === 'none' ? !pk : pk === o) + '">' + (o === 'none' ? 'Без питомца' : esc(B.PETS[o].name)) + '</button>'; }).join('') + '</div>'
       : '<p class="hint">До ' + PET_SELECTION_LEVEL + ' уровня ' + (cls === 'hunter' ? 'волк' : 'только бес') + '. Выбор питомца откроется на ' + PET_SELECTION_LEVEL + ' уровне.</p>';
-    if (pd) h += '<ul class="sklist">' + pd.skills.map(function (x) { const d = B.SKILLS[x]; return '<li>' + wowIcon(d) + ' <b>' + esc(d.name) + '</b> <small>перезарядка ' + d.cd + ' х.</small><br><span class="hint">' + esc(d.text) + '</span></li>'; }).join('') + '</ul>';
+    if (pd) h += '<ul class="sklist">' + pd.skills.map(function (x) { const d = B.SKILLS[x]; return '<li>' + wowIcon(d) + ' <b>' + esc(d.name) + '</b> <small>' + cdTxt(d.cd) + '</small><br><span class="hint">' + esc(d.text) + '</span></li>'; }).join('') + '</ul>';
     return wide ? '<div class="box">' + h + '</div>' : '<div class="pbox">' + h + '</div>';
   }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
