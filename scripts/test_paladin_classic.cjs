@@ -1,6 +1,6 @@
 'use strict';
-// Paladin 1.12 (owner 2026-12-05): trainer kit to 60 for every spec, one aura per paladin (same aura from two paladins does not stack,
-// player choice through the party entry, resistance auras add resistance), blessings by role without stacking, the seal before the pull,
+// Paladin 1.12 (owner 2026-12-05): trainer kit to 60 for every spec, one aura per paladin (same aura from two paladins does not stack;
+// owner 2026-12-06: the aura is the spec's state like a warrior stance, no player choice, no resistance auras), blessings by role without stacking, the seal before the pull,
 // Exorcism / Turn Undead only against undead and demons, Purify removes a poison, three talent trees with tier 7 at 40.
 // Synthetic battles only (no saves).
 const assert = require('node:assert/strict');
@@ -16,44 +16,45 @@ const withCap = f => { B.setTestCap(60); try { f(); } finally { B.setTestCap(0);
 
 ok('trainer kit: the same Classic schedule for all three specs, the training kit and the book', () => {
   const want = Object.fromEntries(PC.TRAINER);
-  assert.equal(PC.TRAINER.length, 32); assert.equal(Math.max(...PC.TRAINER.map(r => r[1])), 50);
+  assert.equal(PC.TRAINER.length, 26); assert.equal(Math.max(...PC.TRAINER.map(r => r[1])), 50);
   for (const spec of ['holy', 'prot', 'ret']) {
     assert.deepEqual(plain(B.ABILITY_UNLOCKS['paladin:' + spec]), want, spec);
     assert.deepEqual(plain(B.CLASSES.paladin.specs[spec].skills).sort(), Object.keys(want).sort(), spec + ' kit = trainer list');
   }
   assert.deepEqual(plain(B.neutralTraining.slots('paladin', 9).map(r => [r.id, r.unlockLevel])), plain(PC.TRAINER), 'training slots show the trainer plan');
-  assert.deepEqual(plain(B.neutralTraining.active('paladin', 1)), ['holylight', 'crusader', 'devotion']);
+  assert.deepEqual(plain(B.neutralTraining.active('paladin', 1)), ['holylight', 'crusader']);
+  for (const id of ['devotion', 'retaura', 'concaura']) assert.ok(!(id in want), 'auras are spec states, not kit abilities: ' + id);
   for (const id of Object.keys(want)) assert.ok(B.SKILLS[id] && B.skillBook.DATA.paladin[id] && B.skillBook.DATA.paladin[id].classic, 'skill, book entry and Classic note: ' + id);
-  for (const id of ['hshock', 'divinefavor', 'pconsecrate', 'holyshield', 'seal', 'repentance', 'sanctaura', 'bkings', 'bsanct']) assert.ok(B.skillBook.DATA.paladin[id], 'talent ability in the book: ' + id);
+  for (const id of ['hshock', 'divinefavor', 'pconsecrate', 'holyshield', 'seal', 'repentance', 'bkings', 'bsanct']) assert.ok(B.skillBook.DATA.paladin[id], 'talent ability in the book: ' + id);
 });
 
 ok('auras: one per paladin, two paladins never share an aura, every hero gets each aura once', () => {
   const st = battle([{ cls: 'paladin', spec: 'prot', level: 25, main: true }, { cls: 'paladin', spec: 'ret', level: 25 }, { cls: 'mage', spec: 'fire', level: 25 }]);
   const [a, b] = st.heroes.filter(h => h.cls === 'paladin').map(h => h.auraNow);
   assert.ok(a && b && a !== b, 'different auras: ' + a + ' / ' + b);
-  assert.equal(a, 'devotion', 'tank: Devotion Aura'); assert.equal(b, 'retaura', 'second paladin: next by role');
+  assert.equal(a, 'devotion', 'Protection: Devotion Aura'); assert.equal(b, 'retaura', 'Retribution: Retribution Aura');
   st.heroes.filter(h => !h.pet).forEach(h => assert.deepEqual(auras(h), [a, b].sort(), h.cls + ' has each aura once'));
 });
 
-ok('auras: the player choice (party entry aura) wins; two choices of the same aura do not stack', () => {
-  const st = battle([{ cls: 'paladin', spec: 'ret', level: 25, main: true, aura: 'concaura' }, { cls: 'paladin', spec: 'holy', level: 25, aura: 'concaura' }]);
-  assert.equal(st.heroes[0].auraNow, 'concaura', 'main hero keeps the chosen aura');
-  assert.notEqual(st.heroes[1].auraNow, 'concaura', 'the second paladin takes another aura');
-  assert.equal(st.heroes[0].effects.filter(f => f.aura === 'concaura').length, 1);
-  const unknown = battle([{ cls: 'paladin', spec: 'ret', level: 10, main: true, aura: 'fireaura' }]);
-  assert.equal(unknown.heroes[0].auraNow, 'devotion', 'an aura not trained yet (Fire 36) falls back to the AI choice');
-  const bogus = battle([{ cls: 'paladin', spec: 'ret', level: 10, main: true, aura: 'constructor' }]);
-  assert.equal(bogus.heroes[0].auraNow, 'devotion', 'unknown ids are ignored');
+ok('auras: the spec aura works by itself, like a warrior stance (owner 2026-12-06), no player choice', () => {
+  const at = (spec, level, talents) => battle([{ cls: 'paladin', spec, level, main: true, talents }]).heroes[0].auraNow;
+  assert.equal(at('holy', 21), 'devotion'); assert.equal(at('holy', 22), 'concaura', 'Holy: Concentration from 22');
+  assert.equal(at('prot', 30), 'devotion', 'Protection: Devotion');
+  assert.equal(at('ret', 15), 'devotion'); assert.equal(at('ret', 16), 'retaura', 'Retribution: Retribution Aura from 16');
+  const R = B.specTalents.rules('paladin', 'ret');
+  withCap(() => { const line = plain(R.line(40)); assert.equal(line.sanctaura, 1); assert.equal(at('ret', 40, line), 'sanctaura', 'Sanctity Aura talent replaces it'); });
+  assert.equal(battle([{ cls: 'paladin', spec: 'ret', level: 25, main: true, aura: 'concaura' }]).heroes[0].auraNow, 'retaura', 'party entry aura is ignored');
+  assert.equal(battle([{ cls: 'paladin', spec: 'ret', level: 5, main: true, neutralTraining: true }]).heroes[0].auraNow, 'devotion', 'before 10: Devotion');
+  const two = battle([{ cls: 'paladin', spec: 'holy', level: 25, main: true }, { cls: 'paladin', spec: 'holy', level: 25 }]);
+  assert.deepEqual(plain(two.heroes.map(h => h.auraNow)), ['concaura', 'devotion'], 'second Holy paladin: next aura of the spec');
+  assert.deepEqual(plain(PC.auraList('ret', false, 10).map(e => [e.id, e.level])), [['devotion', 1], ['retaura', 16]], 'hero view: aura now and the next one greyed');
+  assert.deepEqual(plain(PC.auraList('ret', false, 20).map(e => e.id)), ['retaura']);
+  assert.deepEqual(plain(PC.auraList('prot', false, 30).map(e => e.id)), ['devotion']);
+  assert.deepEqual(plain(PC.auraList('holy', true, 9).map(e => e.id)), ['devotion'], 'before 10 only Devotion');
+  assert.ok(plain(B.permanentEffects('paladin', 'holy', false, 30)).some(e => e.id === 'concaura' && e.kind === 'aura'), 'shown with the permanent effects');
 });
 
-ok('auras: resistance auras add resistance to their school; Devotion adds armor; the aura goes when the paladin dies', () => {
-  withCap(() => {
-    const ref = battle([{ cls: 'mage', spec: 'fire', level: 40, main: true }, { cls: 'warrior', spec: 'arms', level: 40 }]);
-    const st = battle([{ cls: 'paladin', spec: 'ret', level: 40, main: true, aura: 'fireaura' }, { cls: 'warrior', spec: 'arms', level: 40 }]);
-    const w = st.heroes[1], w0 = ref.heroes[1], v = PC.auraValue(st.heroes[0], 'fireaura');
-    assert.ok(v >= 30, 'Fire Resistance Aura value ' + v);
-    assert.equal((w.resist && w.resist.fire) || 0, ((w0.resist && w0.resist.fire) || 0) + v, 'fire resistance raised by the aura');
-  });
+ok('auras: Devotion adds armor; the aura goes when the paladin dies', () => {
   const ref = battle([{ cls: 'mage', spec: 'fire', level: 10, main: true }, { cls: 'warrior', spec: 'arms', level: 10 }]);
   const st = battle([{ cls: 'paladin', spec: 'ret', level: 10, main: true }, { cls: 'warrior', spec: 'arms', level: 10 }]);
   assert.ok(st.heroes[1].armor > ref.heroes[1].armor, 'Devotion Aura: more armor');

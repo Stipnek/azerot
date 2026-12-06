@@ -102,6 +102,10 @@
   AZ_ASSET_REGISTRY.assets['effect:pwsward'] = { name: 'Слово силы: Щит', icon: 'spell_holy_powerwordshield', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_powerwordshield.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:rf'] = { name: 'Праведное неистовство', icon: 'spell_holy_sealoffury', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_sealoffury.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:retaura'] = { name: 'Аура воздаяния', icon: 'spell_holy_auraoflight', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_auraoflight.jpg', category: 'passive', verified: false };
+  /* Паладин 1.12 (владелец 2026-12-06): аура — состояние спека, как стойка воина; иконки Classic для окна героя и книги. */
+  AZ_ASSET_REGISTRY.assets['effect:devotion'] = { name: 'Аура благочестия', icon: 'spell_holy_devotionaura', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_devotionaura.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:concaura'] = { name: 'Аура сосредоточенности', icon: 'spell_holy_mindsooth', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_mindsooth.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:sanctaura'] = { name: 'Аура святости', icon: 'spell_holy_mindvision', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_mindvision.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:sealright'] = { name: 'Печать праведности', icon: 'ability_thunderbolt', url: 'https://wow.zamimg.com/images/wow/icons/large/ability_thunderbolt.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:manashield'] = { name: 'Мана-щит', icon: 'spell_shadow_detectlesserinvisibility', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_detectlesserinvisibility.jpg', category: 'passive', verified: false };
   /* Шаг 4: эффекты жреца (Внутренний огонь на весь бой, таланты) — иконки Classic. */

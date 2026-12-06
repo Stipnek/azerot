@@ -9,16 +9,15 @@
        Могущество — ближнему бою и охотникам, Мудрость — лекарям и заклинателям; второй паладин даёт другое (Короли, Спасение, Свет);
      — печати: одна на паладине, 5 ходов; Правосудие (в Classic вне общего восстановления) хода не тратит: снимает печать и обрушивает её силу;
      — каст Света небес, Вспышки Света, Молота гнева, Гнева небес и Изгнания нежити сбивается ударом вплотную (как у дальних заклинателей). */
-  const PALADIN_TRAINER = [["holylight", 1], ["crusader", 1], ["devotion", 1], ["judgement", 4], ["bmight", 4], ["divprot", 6], ["sealcrusader", 6], ["hoj", 8], ["purify", 8],
-    ["layhands", 10], ["bprot", 10], ["bwisdom", 14], ["rf", 16], ["retaura", 16], ["bfreedom", 18], ["exorcism", 20], ["flash", 20], ["concaura", 22], ["sealjustice", 22],
-    ["turnundead", 24], ["bsalv", 26], ["shadowaura", 28], ["seallight", 30], ["frostaura", 32], ["divshield", 34], ["fireaura", 36], ["sealwisdom", 38], ["blight", 40],
+  /* Ауры в набор не входят (владелец 2026-12-06: «как у вара стойки»): аура — состояние спека на весь бой, см. PALADIN_AURA_LEVEL. */
+  const PALADIN_TRAINER = [["holylight", 1], ["crusader", 1], ["judgement", 4], ["bmight", 4], ["divprot", 6], ["sealcrusader", 6], ["hoj", 8], ["purify", 8],
+    ["layhands", 10], ["bprot", 10], ["bwisdom", 14], ["rf", 16], ["bfreedom", 18], ["exorcism", 20], ["flash", 20], ["sealjustice", 22],
+    ["turnundead", 24], ["bsalv", 26], ["seallight", 30], ["divshield", 34], ["sealwisdom", 38], ["blight", 40],
     ["cleanse", 42], ["hammer", 44], ["bsacrifice", 46], ["holywrath", 50]];
   const PALADIN_CLASSIC = {
     parry: 0.05, parryLevel: 8, block: 0.05,
     /* Аура благочестия: ранги Classic на 1, 10, 20, 30, 40, 50, 60 — броня +3…6% (адаптация брони Classic 55…735). */
     devotion: [[1, 0.03], [10, 0.035], [20, 0.04], [30, 0.045], [40, 0.05], [50, 0.055], [60, 0.06]],
-    /* Ауры сопротивления: ранги Classic 30/45/60 сопротивления школе. */
-    resistAuras: { shadowaura: { school: 'shadow', ranks: [[28, 30], [40, 45], [52, 60]] }, frostaura: { school: 'frost', ranks: [[32, 30], [44, 45], [56, 60]] }, fireaura: { school: 'fire', ranks: [[36, 30], [48, 45], [60, 60]] } },
     retaura: 0.10, conc: 0.35, sanct: 0.10,
     might: 0.06, wisdom: 0.30, salv: 0.7, light: 0.10, kings: 0.06, sanctuary: 0.04, sanctBlock: 0.3,
     sealTurns: 5, sor: 0.4, jor: 1.0, sotc: 0.10, jotc: 0.10, jotcTurns: 4, soj: 0.10, sol: 0.3, solHeal: 0.4, jolHeal: 0.12, sow: 0.3, sowMana: 4, jowMana: 2, jlTurns: 3,
@@ -26,18 +25,23 @@
     holylight: 1.6, flash: 0.85, exorcism: 2.2, hammer: 2.0, holywrath: 1.2, hshockHeal: 1.3, hshockDmg: 1.4, consec: 0.45, consecDot: 0.2,
     forbear: 10, bopTurns: 2, freeTurns: 2, sacrifice: 0.2, sacrificeTurns: 3, holyShield: 0.3, holyShieldDmg: 0.4, offHealGap: 2,
     undead: ['undead', 'demon'], cast: ['holylight', 'flash', 'hammer', 'holywrath', 'turnundead'] };
-  const PALADIN_AURA_IDS = ['devotion', 'retaura', 'concaura', 'shadowaura', 'frostaura', 'fireaura', 'sanctaura'];
+  /* Ауры (владелец 2026-12-06): работает та, что больше всего подходит спеку; ауры сопротивления убраны. Уровни тренера Classic;
+     Аура святости — талант Воздаяния. Второй паладин в отряде берёт следующую по списку своего спека: одинаковые не складываются. */
+  const PALADIN_AURA_IDS = ['devotion', 'retaura', 'concaura', 'sanctaura'];
+  const PALADIN_AURA_LEVEL = { devotion: 1, retaura: 16, concaura: 22 };
+  const PALADIN_AURA_PREF = { holy: ['concaura', 'devotion', 'retaura'], prot: ['devotion', 'retaura', 'concaura'], ret: ['sanctaura', 'retaura', 'devotion', 'concaura'] };
   const PALADIN_SEAL_IDS = ['crusader', 'sealcrusader', 'sealjustice', 'seallight', 'sealwisdom', 'seal'];
   const PALADIN_BLESS_IDS = ['bmight', 'bwisdom', 'bsalv', 'blight', 'bkings', 'bsanct'];
   const PALADIN_PERMANENT = [
     { id: 'parry', kind: 'passive', name: 'Парирование', icon: '🤺', level: PALADIN_CLASSIC.parryLevel, desc: '5% шанс парировать удар ближнего боя' }];
   function rankAt(ranks, level) { let v = 0; ranks.forEach(function (r) { if (level >= r[0]) v = r[1]; }); return v; }
-  function paladinAuraKnown(h) { return PALADIN_AURA_IDS.filter(function (id) { return h.skills.indexOf(id) !== -1; }); }
+  function paladinAuraKnownAt(level, T) { return PALADIN_AURA_IDS.filter(function (id) { return id === 'sanctaura' ? !!(T && T.sanctaura) : level >= PALADIN_AURA_LEVEL[id]; }); }
+  function paladinAuraKnown(h) { return paladinAuraKnownAt(h.level, h.neutralTraining ? null : h.wt); }
+  function paladinAuraPrefOf(spec) { return PALADIN_AURA_PREF[spec] || ['devotion', 'retaura', 'concaura']; }
   /* Сила ауры паладина h (с талантами). */
   function paladinAuraValue(h, id) {
     const T = h.wt || {};
     if (id === 'devotion') return rankAt(PALADIN_CLASSIC.devotion, h.level) * (1 + 0.05 * (T.impdevotion || 0));
-    if (PALADIN_CLASSIC.resistAuras[id]) return rankAt(PALADIN_CLASSIC.resistAuras[id].ranks, h.level);
     if (id === 'retaura') return PALADIN_CLASSIC.retaura * (1 + 0.25 * (T.impretaura || 0));
     if (id === 'concaura') return PALADIN_CLASSIC.conc + 0.05 * (T.impconc || 0);
     if (id === 'sanctaura') return PALADIN_CLASSIC.sanct;
@@ -45,30 +49,33 @@
   }
   function paladinAuraDesc(id, v) {
     if (id === 'devotion') return 'Броня отряда +' + (Math.round(v * 1000) / 10) + '% на весь бой';
-    if (PALADIN_CLASSIC.resistAuras[id]) return 'Сопротивление: ' + MAGIC_SCHOOLS[PALADIN_CLASSIC.resistAuras[id].school].toLowerCase() + ' +' + v + ' у всего отряда';
     if (id === 'retaura') return 'Враг, ударивший героя отряда вплотную, получает ' + Math.round(v * 100) + '% атаки паладина уроном Светом';
     if (id === 'concaura') return 'Удары по отряду сбивают касты на ' + Math.round(v * 100) + '% реже';
     if (id === 'sanctaura') return 'Урон Светом всего отряда +' + Math.round(v * 100) + '%';
     return '';
   }
-  /* Выбор ауры: игрок для своего героя (если аура выучена и не занята), иначе по роли; затем ауры сопротивления против школ врагов. */
+  /* Аура паладина: первая выученная по списку спека, не занятая другим паладином. */
   function paladinAuraPick(st, h, taken) {
-    const known = paladinAuraKnown(h); if (!known.length) return null;
-    if (h.auraChoice && known.indexOf(h.auraChoice) !== -1 && !taken[h.auraChoice]) return h.auraChoice;
-    const pref = h.role === 'tank' ? ['devotion', 'retaura', 'concaura'] : h.role === 'heal' ? ['concaura', 'devotion', 'retaura'] : ['sanctaura', 'retaura', 'devotion', 'concaura'];
-    const cnt = {}; st.enemies.forEach(function (e) { const s = e.key && ENEMIES[e.key] && ENEMIES[e.key].school; if (s) cnt[s] = (cnt[s] || 0) + 1; });
-    const res = Object.keys(PALADIN_CLASSIC.resistAuras).filter(function (id) { return cnt[PALADIN_CLASSIC.resistAuras[id].school]; })
-      .sort(function (a, b) { return cnt[PALADIN_CLASSIC.resistAuras[b].school] - cnt[PALADIN_CLASSIC.resistAuras[a].school]; });
-    return pref.concat(res, known).find(function (id) { return known.indexOf(id) !== -1 && !taken[id]; }) || null;
+    const known = paladinAuraKnown(h);
+    return paladinAuraPrefOf(h.neutralTraining ? null : h.spec).find(function (id) { return known.indexOf(id) !== -1 && !taken[id]; }) || null;
+  }
+  /* Для окна героя и книги (как стойки воина): аура спека сейчас и следующая лучшая с её уровнем (серой до него). */
+  function paladinAuraList(spec, training, level, talents) {
+    const lv = Number.isInteger(level) ? level : 1, T = training ? null : talents || null, pref = paladinAuraPrefOf(training ? null : spec);
+    const known = paladinAuraKnownAt(lv, T), now = pref.find(function (id) { return known.indexOf(id) !== -1; });
+    const best = training ? now : pref.find(function (id) { return id !== 'sanctaura' || (T && T.sanctaura); });
+    const item = function (id) { const v = paladinAuraValue({ level: Math.max(lv, PALADIN_AURA_LEVEL[id] || lv), wt: T || {} }, id);
+      return { id: id, kind: 'aura', name: SKILLS[id].name, icon: SKILLS[id].icon, level: PALADIN_AURA_LEVEL[id] || TALENT_CFG.specLevel, desc: paladinAuraDesc(id, v) }; };
+    const out = [item(now)]; if (best && best !== now) out.push(item(best));
+    return out;
   }
   function paladinApplyAura(st, h, id) {
-    const v = paladinAuraValue(h, id), sk = SKILLS[id], ra = PALADIN_CLASSIC.resistAuras[id];
+    const v = paladinAuraValue(h, id), sk = SKILLS[id];
     h.auraNow = id;
     st.heroes.forEach(function (x) {
       if (x.dummy || x.hp <= 0) return;
       const f = { kind: 'aura', aura: id, amt: v, turns: 999, src: h.id, name: sk.name, icon: sk.icon, permanent: true, desc: paladinAuraDesc(id, v) };
       if (id === 'devotion') { const add = Math.max(0, Math.min(0.75, (x.armor || 0) + v) - (x.armor || 0)); x.armor = (x.armor || 0) + add; f.armorAdd = add; }
-      if (ra) { x.resist = Object.assign({}, x.resist || {}); x.resist[ra.school] = (x.resist[ra.school] || 0) + v; f.resAdd = v; f.school = ra.school; }
       x.effects.push(f);
     });
     log(st, h.name + ': «' + sk.name + '»', 'skill');
@@ -80,7 +87,6 @@
       x.effects = x.effects.filter(function (f) {
         if (f.kind !== 'aura' || f.src !== h.id) return true;
         if (f.armorAdd) x.armor = Math.max(0, (x.armor || 0) - f.armorAdd);
-        if (f.resAdd && x.resist) x.resist[f.school] = Math.max(0, (x.resist[f.school] || 0) - f.resAdd);
         return false;
       });
     });
@@ -93,7 +99,6 @@
     st.pal = true;
     pals.forEach(function (h) {
       const p = opts.party[st.heroes.indexOf(h)] || {};
-      h.auraChoice = typeof p.aura === 'string' && PALADIN_AURA_IDS.indexOf(p.aura) !== -1 ? p.aura : null;
       if (h.level >= PALADIN_CLASSIC.parryLevel) h.parryBase = (h.parryBase || 0) + PALADIN_CLASSIC.parry;
       if (h.ai === 'paladin_prot') h.shieldBlock = true; /* Classic: щит у паладина-танка */
       /* Сила лечения у Защиты, Воздаяния и учебного набора — от силы лечения Света ×0,7 (как у жреца Тьмы). */
@@ -106,9 +111,9 @@
       const s0 = (h.role === 'heal' ? ['sealwisdom', 'seallight', 'crusader'] : ['crusader']).find(function (id) { return h.skills.indexOf(id) !== -1; });
       if (s0) h.effects.push({ kind: 'pseal', seal: s0, turns: PALADIN_CLASSIC.sealTurns + 1, src: h.id, name: SKILLS[s0].name, icon: SKILLS[s0].icon });
     });
-    /* Ауры: сначала паладин с выбором игрока, затем остальные; одинаковые не складываются. */
+    /* Ауры: по порядку героев в отряде, каждый паладин — лучшую свободную для своего спека; одинаковые не складываются. */
     const taken = {};
-    pals.slice().sort(function (a, b) { return (b.auraChoice ? 1 : 0) - (a.auraChoice ? 1 : 0); }).forEach(function (h) {
+    pals.forEach(function (h) {
       const id = paladinAuraPick(st, h, taken); if (!id) return; taken[id] = true; paladinApplyAura(st, h, id);
     });
   }
