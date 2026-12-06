@@ -175,7 +175,7 @@
     const items = autoLi + B.abilityProgression.slots(k, auKey, ownLevel).slice().sort(function (a, b) { return (a.unlockLevel || 0) - (b.unlockLevel || 0); }).map(function (slot) { /* шаг 2: по уровню открытия */
       const s = slot.id, d = B.SKILLS[s];
       const unlock = slot.unlockLevel === null ? '' : (slot.available ? ' · с ' + slot.unlockLevel + ' ур.' : ' · Откроется на ' + slot.unlockLevel + ' уровне');
-      const cd = cdTxt(d.cd);
+      const cd = (typeof fightChargeRule === 'function' && fightChargeRule(s)) || cdTxt(d.cd);
       const mana = d.mana !== undefined && B.resourceType(k, auKey) === 'mana' ? ', мана ' + d.mana : '';
       const rage = d.rage !== undefined && B.resourceType(k, auKey) === 'rage' ? ', ярость ' + B.rageCostText(s) : '';
       const energy = d.energy !== undefined && B.resourceType(k, auKey) === 'energy' ? ', энергия ' + d.energy : '';
@@ -186,7 +186,7 @@
       if (!TR) return '';
       const a = isMain && S.hero ? specTalentData(S.hero, auKey, ownLevel) : TR.line(ownLevel);
       return TR.slots(ownLevel, a).map(function (slot) {
-        const d = B.SKILLS[slot.id], cd = cdTxt(d.cd), rage = d.rage !== undefined ? ', ярость ' + B.rageCostText(slot.id) : '';
+        const d = B.SKILLS[slot.id], cd = (typeof fightChargeRule === 'function' && fightChargeRule(slot.id)) || cdTxt(d.cd), rage = d.rage !== undefined ? ', ярость ' + B.rageCostText(slot.id) : '';
         const note = slot.available ? ' · талант' : ' · талант, ряд с ' + slot.unlockLevel + ' ур.';
         return '<li class="az-ability-row' + (slot.available ? '' : ' az-ability-locked') + '" data-skill="' + slot.id + '" data-talent-skill="' + esc(slot.talent) + '" data-available="' + slot.available + '" data-own-level="' + ownLevel + '"' + (slot.available ? '' : ' style="opacity:.55;filter:grayscale(1)"') + '><span class="sic" aria-hidden="true">' + wowIcon(d) + '</span><span><b>' + esc(slot.name) + '</b> <span class="scd">' + cd + rage + esc(note) + '</span><br>' + esc(slot.description) + '</span></li>';
       }).join('') + (TR.rank(a, 'flurry') ? '<li class="au" data-talent-passive="flurry"><span class="sic" aria-hidden="true">' + wowIcon({ azIconKey: 'talent:flurry', name: 'Шквал' }) + '</span><span><b>Шквал</b> <span class="scd">талант</span><br>' + esc(TR.effect('flurry')) + '</span></li>' : '');

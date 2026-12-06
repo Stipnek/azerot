@@ -65,7 +65,7 @@
       } else if (i < cap) sh += '<button type="button" class="slot empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
       else sh += '<div class="slot lock" aria-hidden="true"><span class="si">🔒</span><span class="sl">лимит</span></div>';
     }
-    $('slots').innerHTML = sh;
+    $('slots').innerHTML = sh; if (typeof renderFightCharges === 'function') renderFightCharges();
     $('pt-card').innerHTML = heroCard(S.ptSel);
     /* фильтры */
     const F = S.ptF || (S.ptF = { role: 'all', cls: 'all', sort: 'rar' });

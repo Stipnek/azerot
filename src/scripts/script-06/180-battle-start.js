@@ -24,7 +24,7 @@
     ev.stopPropagation(); setPet(pb.dataset.pk, pb.dataset.cpet);
     const inf = document.querySelector('#prep [data-info="' + pb.dataset.pk + '"]'); if (inf) inf.click();
   });
-  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k), morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g) }; }); }
+  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k), morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
   /* Рабочий спек героя: у героя таверны спек выпадения; галочка «Все спеки с любого уровня» в тестах открывает любой. */
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;
