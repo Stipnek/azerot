@@ -2,6 +2,10 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
+## Next action (2026-12-09)
+
+When the owner says «продолжить работу», start with the quick fix pack from the 2026-12-09 feedback (seven items а–ж in [next-session-prompt.md](next-session-prompt.md); details, files and lines in «Шаг 4к» of [slice-1-work-map.md](slice-1-work-map.md)), then warrior and priest to 60 with the tank and healer-AI work folded in.
+
 ## Current state (2026-12-06, PR #89)
 
 Live after PR #87 (paladin 1.12 to 60, vendor gear), PR #88 (post-play fixes, fight charges, class window at creation) and PR #89 (merchant window as WoW 1.12 MerchantFrame, test `test_vendor_frame_browser.py`). Details: steps «4д»–«4з» in [slice-1-work-map.md](slice-1-work-map.md). Owner is play-testing. Next: warrior and priest to 60 by Classic 1.12 (like the paladin), then step 5; Classic items after all quests («Потом»). Prompt for a new session: [next-session-prompt.md](next-session-prompt.md).
