@@ -26,6 +26,32 @@
       B.ENCOUNTERS.ef_bundle.verb = 'Собрать';
     }
   }
+  // Quest revision 2026-12-10 (docs/evidence/quest-revision-2026-12-10/README.md, bugs Б1, Б2, Б4–Б6), owner approved
+  // the same day. Runs after the final V57 removal pass and the Eagan restore, so nothing below is re-expanded.
+  (function () {
+    const byKey = {}; QUESTS.forEach(function (q) { byKey[q.k] = q; });
+    const set = function (k, fields) { if (byKey[k]) Object.assign(byKey[k], fields); };
+    // Б1: Westfall entry quests are gated by level only, as in Classic (required 9), not by Hogger.
+    ['wf_pie', 'wf_heirloom', 'wf_militia1', 'wf_stew2'].forEach(function (k) {
+      if (!byKey[k]) return;
+      byKey[k].need = (byKey[k].need || []).filter(function (n) { return n !== 'hogger'; });
+      byKey[k].minLevel = Math.max(byKey[k].minLevel || 0, 9);
+    });
+    // Б2: the Defias messenger no longer needs Redridge quests (Classic: required 14, Westfall chain only).
+    set('db3', { need: [], minLevel: 14 });
+    // Б4: Eagan Peltskinner opens Wolves Across the Border, as in Classic.
+    if (byKey.ef_eagan && byKey.wolves) byKey.wolves.need = ['ef_eagan'];
+    // Б6: Redridge quests use the Classic required level instead of 1.
+    const REQ = { rr_whelps: 14, rr_baying: 15, rr_bridge: 15, rr_howler: 15, rr_fish: 16, rr_law: 17, rr_shadow: 18, rr_gath: 11, rr_morganth: 20 };
+    Object.keys(REQ).forEach(function (k) { if (byKey[k]) byKey[k].minLevel = Math.max(byKey[k].minLevel || 0, REQ[k]); });
+    // Б5: a kill goal is labelled with the name of the enemy that is actually fought and counted.
+    QUESTS.forEach(function (q) {
+      (q.goals || []).forEach(function (g) {
+        const e = g.kind === 'kill' && B.ENEMIES[g.enemy];
+        if (e && e.name) g.label = e.name;
+      });
+    });
+  })();
   v571Services();
   /* Владелец, 27 ноября: на широком экране без выбранного задания журнал сжимался до двух строк, а под ним стояла плашка «Приключения в Азероте».
      Теперь журнал занимает всю правую колонку, пока задание не выбрано; плашка не показывается. Телефон не затронут. */
