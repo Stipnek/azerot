@@ -17,7 +17,7 @@ Status: **proposal for the owner**. Nothing here has been implemented. Source da
 | Category | Count | ≈ Classic XP | Meaning |
 |---|---|---|---|
 | есть | 77 | 89 586 | Already in the game (see `table.md`) |
-| вернуть | 108 | 67 451 | Import: chains, deliveries, talk, gather. Stormwind errands are cut (below), so 108 − 9 dropped = 99 |
+| вернуть | 108 | 67 451 | Import: chains, deliveries, talk, gather. Stormwind errands are cut (below): 8 dropped plus 7 chain steps, so 93 remain |
 | классовый | 36 | 23 410 | Class/race quests: separate list, D24 |
 | позже | 23 | 55 165 | Level 30+ or needs content we do not have |
 | выкинуть | 6 | 3 045 | Do not work here or are not needed |
