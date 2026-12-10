@@ -260,6 +260,22 @@
       (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '</section>' : '') +
       sect('Ресурс', [u.maxMana ? row('Мана', u.maxMana, bs.maxMana || 0) : '', u.maxRage ? row('Ярость', u.maxRage, bs.maxRage || 0) : '', u.maxEnergy ? row('Энергия', u.maxEnergy, bs.maxEnergy || 0) : '']);
   }
+  /* Владелец 2026-12-09: «Характеристики» — все расписаны. Строки по движку (060-primary-stats, 120-battle-core): главная характеристика
+     даёт силу 0,5 + 0,5 × значение / база; интеллект — +1 маны; выносливость вещей — 10 здоровья; крит ×1,5 (таланты больше); броня режет
+     только физический урон; парирование — любой физический удар врага; скорость — частота ходов. Абзацы p.hint уходят в окно «Подробно» (script-16). */
+  function statHelpHtml(u) {
+    const main = u.primary && B.PRIMARY_NAMES[u.primary.key], line = function (name, text) { return '<p class="hint az-st-help"><b>' + name + '</b> — ' + text + '</p>'; };
+    return '<p class="hint az-st-help">Показатели на начало боя с текущим отрядом и пассивками. Зелёное (+N) — выше, чем у героя без вещей и отряда, красное (−N) — ниже.</p>' +
+      line('Сила, Ловкость, Интеллект', 'главная характеристика' + (main ? ' (у героя — ' + esc(main) + ', выделена)' : '') + ' усиливает атаку и лечение: +10% к ней сверх базы дают +5% к силе атаки и лечения. Интеллект у героев с маной добавляет 1 ману за единицу. Остальные характеристики пока ни на что не влияют.') +
+      (u.role === 'heal' ? line('Сила лечения', 'основа исцелений: каждое лечит на свой процент от неё.') : '') +
+      line('Сила атаки', 'урон автоатаки и основа урона умений: умение бьёт на свой процент от неё.') +
+      line('Крит', 'шанс, что удар или исцеление сработает в 1,5 раза сильнее (некоторые таланты — больше).') +
+      line('Скорость', 'как часто герой ходит: при скорости 110 — на 10% чаще, чем при 100.') +
+      line('Здоровье', 'запас здоровья на начало боя; выносливость на вещах даёт 10 здоровья за единицу.') +
+      line('Броня', 'на столько процентов меньше физический урон по герою; урон магией броня не уменьшает.') +
+      (u.parryBase ? line('Парирование', 'шанс полностью отбить физический удар врага.') : '') +
+      (B.creatureSchools ? line('Сопротивления', 'уменьшают урон магией своей школы; нажмите на значок — подробности.') : '');
+  }
   function renderHero() {
     const c = S.hero; if (!c) { $('w-hero').innerHTML = ''; return; }
     const cl = B.CLASSES[S.main], sk = specKey('me'), sp = B.specOf(S.main, sk), lv = hLevel('me'), view = kStats('me'), unit = view.unit, hs = unit.neutralTraining ? {primary:view.primary} : B.heroStats(S.main, sk, lv);
@@ -275,7 +291,7 @@
       (ARMS_HERO_MODE ? '' : ('<div class="box" data-hero-spec><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Без специализации' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +
       petBox +
       '<div class="box"><p class="sect">Характеристики</p><div class="hstats az-stsheet">' + statSheetHtml('me', view, statBase('me')) +
-        '</div><p class="hint">Показатели на начало боя с текущим отрядом и пассивками. Главная характеристика усиливает атаку и лечение. У пользователей маны интеллект увеличивает её запас. ' +
+        '</div>' + statHelpHtml(unit) + '<p class="hint az-st-help"><b>Ресурс.</b> ' +
         (view.mana ? 'Восстановление: ' + B.MANA_CFG.regen + ' маны за свой ход.' : (unit.maxRage ? 'Бой начинается с 0 ярости. Успешные автоатаки и прямой входящий урон дают ярость. Ярость расходуется умениями; основной удар может ждать накопления ресурса.' : 'Энергия восстанавливается на ' + B.ENERGY_CFG.regen + ' за свой ход и тратится на умения. При нехватке остаётся бесплатная автоатака.')) + '</p></div>' +
       '<div class="box"><p class="sect">Экипировка</p><p class="hint">Пока пусто: появится вместе со шмотом.</p></div>' +
       '';

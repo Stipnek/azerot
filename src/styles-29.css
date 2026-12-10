@@ -257,6 +257,13 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-st-v.up,.az-st-d.up{color:#1eff00}
 .az-st-v.down,.az-st-d.down{color:#ff2020}
 .az-st-d{font-size:12px;font-variant-numeric:tabular-nums}
+/* Владелец 2026-12-09: окошко «ездило» — на телефоне не влезало в панель героя (внутренняя прокрутка на 26–50 px). Секции попарно в две колонки
+   (Основные | Атака, Защита | Ресурс), сопротивления — строкой во всю ширину: всё видно сразу, без прокрутки. Широкий экран — как было. */
+#w-hero .hstats.az-stsheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;align-items:start}
+#w-hero .az-stsheet .az-st-res{grid-column:1/-1;order:2}
+#w-hero .az-stsheet .az-st-row{flex-wrap:wrap;column-gap:4px}
+@media (min-width:900px){#w-hero .hstats.az-stsheet{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#w-hero .az-stsheet .az-st-res{grid-column:auto;order:0}}
+.az-sheet p.az-st-help{margin:0}
 
 /* Владелец 2026-12-05: недоступные умения на панели боя — как в WoW Classic. Нельзя применить сейчас — значок затемнён (цвет ×0,4);
    не хватает маны, ярости или энергии — значок синеет (цвет ×(0,5; 0,5; 1)). Прежние метки «!», «💧» и полупрозрачность убраны. */

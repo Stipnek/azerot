@@ -1,7 +1,8 @@
 """Slice 1 step 3 sector 8 (В43–В44): hero stats as the Classic character sheet, combined build, Chromium, isolated synthetic save,
 phone and desktop. A level-12 warrior with worn Night Watch legs and a paladin companion in the party: sections
 Основные / Атака / Защита / Сопротивления (owner 2026-12-05) / Ресурс; the base is the hero alone without items and party effects; values above it are green with
-(+N), below red; the «От экипировки» line is gone; with nothing worn and no party every value is plain."""
+(+N), below red; the «От экипировки» line is gone; with nothing worn and no party every value is plain.
+Owner 2026-12-09: on a phone the sheet fits the hero pane (two columns, no inner scroll), «Подробно» explains every stat."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -25,7 +26,7 @@ SHEET = """()=>{const s=document.querySelector('#w-hero .az-stsheet');return {tx
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for name, vp, dpr in (('phone', {'width': 412, 'height': 915}, 2), ('desktop', {'width': 1280, 'height': 800}, 1)):
+        for name, vp, dpr in (('phone', {'width': 412, 'height': 915}, 2), ('s23fe', {'width': 384, 'height': 832}, 1), ('desktop', {'width': 1280, 'height': 800}, 1)):
             for case, gear, party in (('buffed', True, ['me', 'g1']), ('plain', False, ['me'])):
                 c = b.new_context(viewport=vp, device_scale_factor=dpr); pg = c.new_page(); errors = []
                 pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
@@ -48,6 +49,19 @@ try:
                     assert not ups and not any(r['d'] for r in s['rows']), s['rows']
                 else:
                     assert 'Броня' in ups, ('worn legs raise armour', s['rows'])
+                # owner 2026-12-09: the sheet «ездит» — the hero pane scrolled by a few dozen px on a phone. It must fit: no inner scroll.
+                fit = pg.evaluate("()=>{const c=[...document.querySelectorAll('#w-hero .az-hero-content')].find(e=>!e.hidden);return [c.scrollHeight,c.clientHeight]}")
+                assert fit[0] <= fit[1], ('hero pane scrolls', name, case, fit)
+                if name != 'desktop':
+                    cols = pg.evaluate("()=>getComputedStyle(document.querySelector('#w-hero .az-stsheet')).gridTemplateColumns.split(' ').length")
+                    assert cols == 2, cols
+                # every stat is explained in «Подробно»
+                pg.locator('#w-hero button', has_text='Подробно').click()
+                helptxt = pg.locator('dialog[open]').inner_text()
+                for l in ('Сила, Ловкость, Интеллект', 'Сила атаки', 'Крит', 'Скорость', 'Здоровье', 'Броня', 'Парирование', 'Сопротивления', 'Ресурс'):
+                    assert l + ' —' in helptxt or l + '.' in helptxt, (l, helptxt)
+                assert 'Сила лечения' not in helptxt, 'healer-only line'
+                pg.locator('dialog[open] button', has_text='Закрыть').click()
                 pg.locator('#w-hero .az-stsheet').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
                 pg.screenshot(path=str(out / ('%s-%s.png' % (name, case))))
                 pg.locator('#w-hero .az-stsheet').screenshot(path=str(out / ('%s-%s-sheet.png' % (name, case))))
