@@ -2,7 +2,15 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Next action (2026-12-10, night): step 5
+## Next action (2026-12-10, late night): quest revision, then step 5
+
+Owner 2026-12-10: «давай ревизию сделаем, а потом мобы». Order:
+1. **Quest revision, read-only.** All 81 runtime quests (`scripts/fixtures/quest-graph.json`: Elwynn 27, Duskwood 21, Redridge 17, Westfall 16) against Classic 1.12 and the zone cards in `docs/quests/`. Check chains, levels and level gaps (PLAY-15), XP to the next zone, kill counts, solo/group split, places, layered patches (V56/V57 overrides in `260-world-content.js`). Output: one table for the owner «как у нас / как в Classic / что не так», confirmed bugs separate from design questions.
+2. **Quest machine, proposal for approval.** One data file per zone (places, NPCs, quests, goals, enemies, levels, rewards) in the `ZONE-TEMPLATE.md` format, a generator into game data (no hand-edited quest code), automatic checks (chains, level gaps, XP, fight sims, solo/group), a one-table report per zone.
+3. Step 5 (mobs) goes into the same zone files.
+Maps: the owner has map art for all these zones, in different formats (2026-12-10). In the repo only Westfall, Duskwood, Wetlands, Tirisfal are wired (`scripts/core_sources.py`, `src/core/world-maps.js`); Elwynn and Redridge are not. Ask the owner to upload the rest; art and style stay the owner's.
+
+## Previous next action (2026-12-10, night): step 5
 
 PR #95 was merged and published on 2026-12-10 (`8a4a60b`). It held the tank and healer AI, cast pushback, warrior 32–50 and priest 14–40 with Mind Control. Start step 5 from main on a new branch; merge or publish only on «вливай» / «в лайв».
 
