@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands', 'hillsbrad']
+ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands', 'hillsbrad', 'alterac']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 REPORT = ROOT / 'docs/quests/machine'

@@ -32,33 +32,18 @@
 | Stormwind Ho! (562) | 32 | в игре | `hb_ho` |  |
 | Hints of a New Plague? (659) | 33 | позже | — | Нагорье Арати |
 | Syndicate Assassins (505) | 33 | в игре | `hb_syndicate` |  |
-| Bartolo's Yeti Fur Cloak (565) | 34 | позже | — | Альтеракские горы (йети) и материалы портного |
 | Costly Menace (564) | 34 | в игре | `hb_lions` |  |
-| Encrypted Letter (Hillsbrad Foothills) (511) | 34 | позже | — | Альтеракские горы |
-| Foreboding Plans (quest) (510) | 34 | позже | — | Альтеракские горы |
-| Further Mysteries (525) | 34 | не нужен | — | выдаётся в Стальгорне — беготня по столице |
-| Letter to Stormpike (514) | 34 | не нужен | — | сдаётся в Стальгорне — беготня по столице |
-| Crushridge Bounty (500) | 36 | позже | — | Альтеракские горы (огры) |
 | Hints of a New Plague? (2) (658) | 36 | позже | — | Нагорье Арати |
 | Hints of a New Plague? (3) (657) | 36 | позже | — | Нагорье Арати |
-| Noble Deaths (512) | 36 | позже | — | Альтеракские горы (Странбрад) |
 | Hints of a New Plague? (4) (660) | 37 | позже | — | Нагорье Арати (сопровождение) |
 | Hints of a New Plague? (5) (661) | 37 | позже | — | цепочка Нагорья Арати |
-| Assassin's Contract (quest) (522) | 38 | позже | — | Альтеракские горы |
-| Preserving Knowledge (540) | 38 | позже | — | Альтеракские горы |
-| Return to Milton (542) | 38 | не нужен | — | сдаётся в Штормграде — беготня по столице |
 | Southshore (quest) (538) | 38 | не нужен | — | выдаётся в Штормграде — беготня по столице |
-| Baron's Demise (523) | 40 | позже | — | Альтеракские горы (барон Вардус) |
-| Crushridge Warmongers (504) | 40 | позже | — | Альтеракские горы (огры, групповой) |
-| Dark Council (537) | 40 | позже | — | Альтеракские горы |
 | Down the Scarlet Path (2) (1052) | 40 | позже | — | цепочка Монастыря Алого ордена |
 | Eagle's Fist (79975) | 40 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | In the Name of the Light (1053) | 40 | позже | — | подземелье (Монастырь Алого ордена) |
-| Stormpike's Deciphering (554) | 40 | не нужен | — | сдаётся в Стальгорне — беготня по столице |
-| The Ensorcelled Parchment (551) | 40 | позже | — | Альтеракские горы |
 | This Must Be The Place (79976) | 40 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | A Newly Discovered Purpose... (81944) | 50 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Manna-Enriched Horse Feed (Alliance) (7645) | 60 | позже | — | 60 уровень, Серебряный Рассвет |
 | Syndicate Emblems (6701) | 60 | классовый (D24) | — | разбойник (Равенхольдт) |
 
-Итого: классовый (D24) 2, не нужен 10, в игре 9, позже 19.
+Итого: классовый (D24) 2, не нужен 6, в игре 9, позже 8.

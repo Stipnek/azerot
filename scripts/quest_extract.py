@@ -31,6 +31,7 @@ ZONES = {
     'duskwood': ('Duskwood', 'Duskwood quests'),
     'wetlands': ('Wetlands', 'Wetlands quests'),
     'hillsbrad': ('Hillsbrad Foothills', 'Hillsbrad Foothills quests'),
+    'alterac': ('Alterac Mountains', 'Alterac Mountains quests'),
 }
 
 
@@ -60,9 +61,24 @@ def links(cell):
 def parse_list(text, zone_name):
     """Rows of the darktable: faction/class icons, level, name, giver, subzone, prerequisite, flags."""
     rows = []
-    for block in text.split('\n|-')[1:]:
+    # Most zone pages have one table with faction icons in the first column. Some (Alterac Mountains) have one
+    # table per faction section and no icon column: level, name, giver, subzone, prerequisites, flags.
+    section = ''
+    parts = re.split(r'^(=+[^=\n]+=+)\s*$', text, flags=re.M)
+    blocks = []
+    for part in parts:
+        if re.match(r'^=+[^=\n]+=+$', part):
+            section = 'Alliance' if 'Alliance' in part else 'Horde' if 'Horde' in part else 'Neutral'
+            continue
+        blocks += [(section, b) for b in part.split('\n|-')[1:]]
+    for section, block in blocks:
         cells = [c.strip() for c in re.split(r'\n\|', '\n' + block.strip())][1:]
         cells = [re.sub(r'^align="[^"]*"\|', '', c).strip() for c in cells]
+        if len(cells) >= 2 and re.fullmatch(r'[0-9]+[A-Za-z+]*|\?|', cells[0]) and links(cells[1]) and '{{' not in cells[0]:
+            icons = {'Alliance': '{{Alliance}}', 'Horde': '{{Horde}}'}.get(section, '')
+            if section == 'Horde':
+                continue
+            cells = [icons] + cells
         if len(cells) < 6 or not links(cells[2]):
             continue
         icons = cells[0]
@@ -142,18 +158,24 @@ def extract(zone, cache):
             p = got.get(target)
             if p and 'revisions' in p:
                 pages[t] = p['revisions'][0]['slots']['main']['*']
-    out = []
+    out, skipped = [], []
     for r in rows:
         q = dict(r)
         q.update(parse_quest(r['title'], pages.get(r['title'], '')))
         q['id'] = ID_FIX.get(r['title']) or q['id']
+        if q['id'] is None:  # a row that links an item or object page, not a quest (Alterac: Elegant Letter)
+            skipped.append(r['title'])
+            continue
         if q['level'] is None and r['listLevel'].isdigit():
             q['level'] = int(r['listLevel'])
         q['postClassic'] = q['postClassic'] or 'Patch 2.' in r['flags']
         out.append(q)
     out.sort(key=lambda q: (q['level'] or 0, q['title']))
-    return {'zone': zone, 'source': API.replace('/api.php', '/wiki/') + page.replace(' ', '_'),
+    data = {'zone': zone, 'source': API.replace('/api.php', '/wiki/') + page.replace(' ', '_'),
             'retrieved': time.strftime('%Y-%m-%d'), 'quests': out}
+    if skipped:
+        data['skipped'] = sorted(set(skipped))
+    return data
 
 
 def main(argv):
