@@ -135,6 +135,8 @@ def check_shape(g):
             out.append('a new quest needs enc.name, level, size, type, text and enemies')
         elif e['type'] != 'talk' and not e['enemies']:
             out.append('a fight needs enemies')
+        elif e['type'] == 'solo' and e['size'] == 1 and not q.get('goals'):
+            out.append('a one-hero solo fight needs goals (owner 2026-12-05: every solo quest counts kills; test_quest_pull_browser.py)')
     for goal in q.get('goals', []):
         if set(goal) != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not 0 < goal['count'] <= KILL_CAP:
             out.append(f'goal {goal}: enemy, count 1..{KILL_CAP}, label, kind kill|collect')
