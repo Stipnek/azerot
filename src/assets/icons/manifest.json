@@ -82,13 +82,29 @@
    "bytes": 1781,
    "sha256": "c6cf53bc41bcf78ca73b51edf06423f5d41ebd99b56325fc92d1b3d23d9d0c70"
   },
+  "ability_hunter_pet_cat": {
+   "bytes": 1837,
+   "sha256": "65da381b50dbc8ddfc83a2c8a8e657b44c2418f3f228a60e4a46f5e41fb17714"
+  },
+  "ability_hunter_pet_crocolisk": {
+   "bytes": 1665,
+   "sha256": "8bc37febe76311c24fee84770b17cf5f5f14f99a516ef4d572b25aec68e33fdc"
+  },
   "ability_hunter_pet_hyena": {
    "bytes": 1849,
    "sha256": "4993239090a21a79c82b4c7d0749cc250add220c543ef372045a520b48285e8d"
   },
+  "ability_hunter_pet_raptor": {
+   "bytes": 1622,
+   "sha256": "86114ceeb7079f8da6aa2bea22b31fa3afd5b9ee5800d73d43f24523224fbb9e"
+  },
   "ability_hunter_pet_spider": {
    "bytes": 1828,
    "sha256": "297a49555132a5e621b5ed6de3884243f80798b6c60fbffeab14c171f0038632"
+  },
+  "ability_hunter_pet_turtle": {
+   "bytes": 1735,
+   "sha256": "6836f837103a10abfe489f4a6feec7948b24fcca463c59f73178358ab5c30ed7"
   },
   "ability_hunter_pet_vulture": {
    "bytes": 1746,
@@ -318,6 +334,10 @@
    "bytes": 1682,
    "sha256": "7ba5fc26c67d2ea45614ef21928abdfc29d0c5cacad8a612eb8232e2c5d4c929"
   },
+  "achievement_character_dwarf_male": {
+   "bytes": 1978,
+   "sha256": "7a36179adc9f994bb838e49fe03a3b5085b3c670a720acdb2ee769c202968436"
+  },
   "achievement_character_human_female": {
    "bytes": 1893,
    "sha256": "412d89116f6627ee17ee0cec7548bb5fe55977dcd167e2d4b61884e2e5463429"
@@ -477,6 +497,10 @@
   "inv_misc_pelt_bear_03": {
    "bytes": 1722,
    "sha256": "afbf331c148296dc35ccb46ea670d65d96341682ad116f3c1f0d6a8b8c9724e7"
+  },
+  "inv_misc_slime_01": {
+   "bytes": 2202,
+   "sha256": "775a70a8f384005771d1878acfb8d02f9bdec6cbd4dcd32acc0fb76946b03ffa"
   },
   "inv_shield_05": {
    "bytes": 2037,
@@ -925,6 +949,10 @@
   "spell_nature_naturesblessing": {
    "bytes": 1997,
    "sha256": "753cb1a8e7d520a489314dfa442d7dab6ce6bd5a4b6b4d3e712a6c69a73e4d3f"
+  },
+  "spell_nature_naturetouchdecay": {
+   "bytes": 1867,
+   "sha256": "1274b2711fdbcef64e7d71c14fc1e3b4ea14a5ad151498db16739546a4881286"
   },
   "spell_nature_nullifydisease": {
    "bytes": 2490,
