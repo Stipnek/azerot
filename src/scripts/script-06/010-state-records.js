@@ -31,8 +31,9 @@
   function legacyXpToV2(v) {
     let x = Math.max(0, Math.round(+v) || 0), l = 1;
     const need = function (n) { return Math.round(350 * (1 + 0.1 * (n - 1))); };
-    while (l < B.XPC.cap && x >= need(l)) { x -= need(l); l++; }
-    if (l >= B.XPC.cap) return B.xpAt(B.XPC.cap);
+    const cap = 30; /* потолок, при котором действовала старая кривая (до 2026-12-10 XPC.cap) */
+    while (l < cap && x >= need(l)) { x -= need(l); l++; }
+    if (l >= cap) return B.xpAt(cap);
     return B.xpAt(l) + Math.floor(x / need(l) * B.xpNeed(l));
   }
   function cleanHxp(h) {

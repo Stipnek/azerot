@@ -44,6 +44,8 @@
     // Б6: Redridge quests use the Classic required level instead of 1.
     const REQ = { rr_whelps: 14, rr_baying: 15, rr_bridge: 15, rr_howler: 15, rr_fish: 16, rr_law: 17, rr_shadow: 18, rr_gath: 11, rr_morganth: 20 };
     Object.keys(REQ).forEach(function (k) { if (byKey[k]) byKey[k].minLevel = Math.max(byKey[k].minLevel || 0, REQ[k]); });
+    // Classic quest XP also for encounters created in script-06 (owner 2026-12-10).
+    Object.keys(B.CLASSIC_QUEST_XP).forEach(function (k) { if (B.ENCOUNTERS[k]) B.ENCOUNTERS[k].classicXp = B.CLASSIC_QUEST_XP[k]; });
     // Б5: a kill goal is labelled with the name of the enemy that is actually fought and counted.
     QUESTS.forEach(function (q) {
       (q.goals || []).forEach(function (g) {

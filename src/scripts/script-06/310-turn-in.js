@@ -29,7 +29,7 @@
   }
   function questRewardEncounter(k) {
     const encounter = encOf(k);
-    return k === 'dungeon:deadmines' ? Object.assign({}, encounter, { rooms: null, type: 'talk', size: 1, xpMult: B.XPC.talk }) : encounter;
+    return k === 'dungeon:deadmines' ? Object.assign({}, encounter, { rooms: null, type: 'talk', size: 1, classicXp: B.CLASSIC_QUEST_XP[k] }) : encounter; /* 2026-12-10: опыт квеста Classic (2600) */
   }
   function turnIn(k) {
     const C = elwynnGatherCfg();
