@@ -32,6 +32,37 @@
   /* Подлечивание не-лекарем (владелец 2026-12-05: «если он не хил, но может хилить … видит, что кто-то проседает, накидывает на него хил,
      чтобы сохранить команду»). Как в Classic, Свет небес у паладина и Целительное прикосновение у друида — с 1 уровня в любом спеке.
      Сила лечения не-лекаря — от силы лечения спека-лекаря ×0,7 (как самолечение жреца Тьмы); жрец подлечивает в priestTurn. */
+  /* Владелец 2026-12-09/10: лекарь просчитывает урон до своего следующего хода. Очередь ходов (turnOrder) — до хода лекаря: каждый враг,
+     который успеет ходить (не оглушён, не подходит), бьёт свою цель на оценку удара (атака, слабость, броня, стойка, разница уровней, ×margin
+     на разброс и криты); тики вражеских DoT на героях. Лечить нужно, если по прогнозу союзник окажется ниже HEAL_AI.pct ХП (щит учтён);
+     иначе лекарь бьёт или контролит (жрец, паладин, друид). Порог 50% — вариант по умолчанию (владелец 2026-12-10, «да»). */
+  const HEAL_AI = { pct: 0.5, margin: 1.15, look: 24, dpsMana: 0.5 }; /* dpsMana: в отряде лекарь бьёт, только пока маны не меньше половины — остальное бережёт на лечение */
+  function enemyHitGuess(st, e, t) {
+    const phys = (e.type || 'phys') !== 'magic';
+    let a = e.atk * HEAL_AI.margin;
+    const wk = e.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) a *= 1 - (wk.amt || 0.15);
+    if (phys && e.effects.some(function (f) { return f.kind === 'disarm'; })) a *= 0.6;
+    if (phys) a *= 1 - Math.min(0.75, Math.max(0, (t.armor || 0) - sunderOf(t)));
+    if (t.stanceTaken) a *= t.stanceTaken;
+    a *= foeDmgMod(st.encLevel - t.level);
+    return a;
+  }
+  function healForecast(st, h) {
+    const inc = {}, add = function (id, v) { inc[id] = (inc[id] || 0) + v; };
+    const order = turnOrder(st, HEAL_AI.look);
+    for (let i = 0; i < order.length; i++) {
+      const u = byId(st, order[i]); if (u === h) break; if (!u || u.hp <= 0) continue;
+      if (u.side === 'enemy') {
+        if (u.effects.some(function (f) { return f.kind === 'stun'; }) || u.approach > 0) continue;
+        const t = u.aggro ? byId(st, u.aggro) : null; if (!t || t.hp <= 0 || t.side !== 'hero') continue;
+        add(t.id, enemyHitGuess(st, u, t));
+      } else u.effects.forEach(function (f) { const src = f.kind === 'dot' && f.src ? byId(st, f.src) : null; if (src && src.side === 'enemy') add(u.id, src.atk * (f.mult || 0.3)); });
+    }
+    return inc;
+  }
+  /* Доля ХП союзника к следующему ходу лекаря по прогнозу (щит поглощает). */
+  function healAfter(x, inc) { const sh = x.effects.reduce(function (a, f) { return a + (f.kind === 'shield' ? f.amt || 0 : 0); }, 0); return (x.hp + sh - Math.max(0, (inc[x.id] || 0))) / x.maxHp; }
+  function healNeedy(st, h, list) { const inc = healForecast(st, h); return list.filter(function (x) { return x.hp > 0 && healAfter(x, inc) < HEAL_AI.pct; }).sort(function (a, b) { return healAfter(a, inc) - healAfter(b, inc); }).map(function (x) { return { x: x, after: healAfter(x, inc), inc: inc[x.id] || 0 }; }); }
   const OFF_HEAL = { pct: 0.4, ddHeal: 0.7, spec: { paladin: 'holy', druid: 'resto' }, mul: { holylight: 2.2, htouch: 1.8 } };
   function offHealSetup(st, opts) {
     st.heroes.forEach(function (h, i) {
@@ -148,13 +179,15 @@
           const mt = alive(st.heroes).filter(function (x) { return x.maxMana; }).sort(function (a, b) { return a.mana / a.maxMana - b.mana / b.maxMana; })[0];
           if (mt && mt.mana / mt.maxMana < (mt === h ? 0.4 : 0.5)) { use(st, h, 'innervate'); mt.mana = Math.min(mt.maxMana, mt.mana + mt.maxMana * (mt === h ? 0.2 : 0.5)); emit(st, { t: 'buff', tgt: mt.id }); return; }
         }
+        /* Владелец 2026-12-09/10: лечит, если по прогнозу до следующего хода друида кто-то окажется ниже 50% ХП (healNeedy), иначе контролит. */
+        const need = healNeedy(st, h, alive(st.heroes).filter(function (x) { return !x.dummy; })), nx = need.length ? need[0] : null;
+        if (nx && sk('rejuv') && nx.after >= 0.4 && !hasEff(nx.x, 'hot', h.id)) { use(st, h, 'rejuv'); hot(st, h, nx.x, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: nx.x.id }); return; }
+        if (nx && sk('regrowth')) { use(st, h, 'regrowth'); heal(st, h, nx.x, h.healPow * 0.85); hot(st, h, nx.x, 'regrowth', h.healPow * 0.25, 2); return; }
+        if (nx && sk('rejuv') && !hasEff(nx.x, 'hot', h.id)) { use(st, h, 'rejuv'); hot(st, h, nx.x, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: nx.x.id }); return; }
+        if (sk('entangle') && stunD && !nx) { use(st, h, 'entangle'); addEffect(stunD, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, name: 'Опутывающие корни', icon: '🌿' }); addEffect(stunD, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: stunD.id }); return; }
+        /* Атакующих заклинаний у друида-лекаря нет (бьёт он только автоатакой, она идёт и так): свободный ход — подпитка, как раньше. */
         if (sk('regrowth') && low && pct(low) < 0.8) { use(st, h, 'regrowth'); heal(st, h, low, h.healPow * 0.85); hot(st, h, low, 'regrowth', h.healPow * 0.25, 2); return; }
-        if (sk('rejuv')) {
-          const tank = mostTargeted(st);
-          const tg = [low, tank].find(function (x) { return x && pct(x) < 0.9 && !hasEff(x, 'hot', h.id); });
-          if (tg) { use(st, h, 'rejuv'); hot(st, h, tg, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: tg.id }); return; }
-        }
-        if (sk('entangle') && stunD && (!low || pct(low) >= 0.5)) { use(st, h, 'entangle'); addEffect(stunD, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, name: 'Опутывающие корни', icon: '🌿' }); addEffect(stunD, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: stunD.id }); return; }
+        if (sk('rejuv')) { const tank = mostTargeted(st), tg = [low, tank].find(function (x) { return x && pct(x) < 0.9 && !hasEff(x, 'hot', h.id); }); if (tg) { use(st, h, 'rejuv'); hot(st, h, tg, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: tg.id }); return; } }
         return;
       }
       case 'druid_balance':

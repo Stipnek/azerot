@@ -141,9 +141,11 @@
       emit(st, { t: 'buff', tgt: h.id }); return finish();
     }
     const shieldOn = function (x) { if (!sk('pws') || !x || hasEff(x, 'shield') || hasEff(x, 'weakened')) return false; go('pws'); addEffect(x, { kind: 'shield', amt: Math.round(h.healPow * PRIEST_CLASSIC.shield * (1 + 0.05 * (T.imppws || 0))), turns: 3, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(x, { kind: 'weakened', turns: 3, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: x.id }); return true; };
-    const bestHeal = function (x, urgent) {
-      /* Мало маны (меньше 35%) — Малое исцеление дешевле (как понижение ранга в Classic). */
+    const bestHeal = function (x, urgent, deficit) {
+      /* Мало маны (меньше 35%) — Малое исцеление дешевле (как понижение ранга в Classic). Владелец 2026-12-10 (прогноз лекаря): если до
+         безопасных 80% ХП не хватает меньше, чем даёт Малое исцеление, — оно (как выбор ранга по ране в Classic). */
       if (h.maxMana && h.mana < h.maxMana * 0.35 && sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', x, 0.7); return true; }
+      if (!urgent && deficit != null && deficit <= h.healPow * 0.7 * healMul('lesserheal') && sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', x, 0.7); return true; }
       if (urgent && sk('flashheal')) { go('flashheal'); healCast('flashheal', x, 0.9); return true; }
       if (sk('pheal')) { go('pheal'); healCast('pheal', x, 1.2); return true; }
       if (sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', x, 0.7); return true; }
@@ -160,20 +162,23 @@
     if (!healer && pct(h) < 0.35 && !(h.selfHealAt > h.prTurn - 3) && bestHeal(h, true)) { h.selfHealAt = h.prTurn; return finish(); }
     if (!healer && attackers.length && pct(h) < 0.8 && sk('renew') && !hasEff(h, 'hot', h.id)) { go('renew'); hot(st, h, h, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
     if (healer) {
-      const hurt = function (p) { return allies.filter(function (x) { return pct(x) < p; }).length; };
-      if (low && pct(low) < 0.35) { if (shieldOn(low) || bestHeal(low, true)) return finish(); }
-      if (sk('prayer') && (hurt(0.85) >= 3 || hurt(0.75) >= 2)) { go('prayer'); allies.forEach(function (x) { healCast('prayer', x, 0.65); }); return finish(); }
-      if (sk('holynova') && (hurt(0.85) >= 2 || (multi && hurt(0.85) >= 1))) { go('holynova'); allies.forEach(function (x) { healCast('holynova', x, 0.4); }); alive(st.enemies).forEach(function (e) { hit('holynova', e, 0.5, { threatBonus: 0.5 }); }); return finish(); }
-      if (sk('lightwell') && hurt(0.8) >= 2) { go('lightwell'); allies.filter(function (x) { return pct(x) < 0.8; }).sort(function (a, b) { return pct(a) - pct(b); }).slice(0, 3).forEach(function (x) { hot(st, h, x, 'lightwell', h.healPow * 0.35 * healMul('lightwell'), 3); }); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
-      const tank = mostTargeted(st);
-      if (tank && tank !== h && pct(tank) < 0.95 && shieldOn(tank)) return finish();
-      if (low && pct(low) < 0.65 && bestHeal(low, pct(low) < 0.5)) return finish();
-      if (sk('renew') && low && pct(low) < 0.9 && !hasEff(low, 'hot', h.id)) { go('renew'); hot(st, h, low, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: low.id }); return finish(); }
-      if (low && pct(low) < 0.8 && sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', low, 0.7); return finish(); } /* дешёвая подпитка, когда Обновление уже висит */
-      if (sk('divinespirit')) { const ds = allies.filter(function (x) { return x.maxMana && !hasEff(x, 'dspirit'); }).sort(function (a, b) { return (b.role === 'heal') - (a.role === 'heal'); })[0]; if (ds) { go('divinespirit'); ds.effects.push({ kind: 'dspirit', turns: 999, src: h.id, name: SKILLS.divinespirit.name, icon: SKILLS.divinespirit.icon, permanent: true, desc: 'мана восстанавливается на 30% быстрее' }); emit(st, { t: 'buff', tgt: ds.id }); return finish(); } }
-      if (sk('powerinf')) { const al = allies.filter(function (x) { return x !== h && x.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0]; if (al && !hasEff(al, 'pi')) { go('powerinf'); addEffect(al, { kind: 'pi', turns: 3, src: h.id, name: SKILLS.powerinf.name, icon: SKILLS.powerinf.icon }); emit(st, { t: 'buff', tgt: al.id }); return finish(); } }
-      /* Урон лекаря — когда все выше 70% ХП и маны больше трети (в одиночку — всегда). */
-      if ((low && pct(low) < 0.7) || (h.maxMana && h.mana < h.maxMana / 3 && others.length)) return finish();
+      /* Владелец 2026-12-09/10: лечит, если по прогнозу до следующего хода жреца кто-то окажется ниже 50% ХП (healNeedy, 150);
+         иначе — баффы, контроль и урон. Самому слабому по прогнозу: ниже 25% — щит или быстрое лечение, групповое — когда в беде двое-трое. */
+      const need = healNeedy(st, h, allies), n = need.length, x = n ? need[0].x : null, after = n ? need[0].after : 1;
+      if (n) {
+        if (after < 0.25 && (shieldOn(x) || bestHeal(x, true))) return finish();
+        if (sk('prayer') && n >= 3) { go('prayer'); allies.forEach(function (a) { healCast('prayer', a, 0.65); }); return finish(); }
+        if (sk('prayer') && n >= 2 && allies.filter(function (a) { return pct(a) < 0.75; }).length >= 3) { go('prayer'); allies.forEach(function (a) { healCast('prayer', a, 0.65); }); return finish(); }
+        if (sk('holynova') && n >= 2) { go('holynova'); allies.forEach(function (a) { healCast('holynova', a, 0.4); }); alive(st.enemies).forEach(function (e) { hit('holynova', e, 0.5, { threatBonus: 0.5 }); }); return finish(); }
+        if (sk('lightwell') && n >= 2) { go('lightwell'); need.slice(0, 3).forEach(function (o) { hot(st, h, o.x, 'lightwell', h.healPow * 0.35 * healMul('lightwell'), 3); }); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
+        if (need[0].inc > 0 && shieldOn(x)) return finish();
+        if (after >= 0.4 && sk('renew') && !hasEff(x, 'hot', h.id)) { go('renew'); hot(st, h, x, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: x.id }); return finish(); }
+        if (bestHeal(x, after < 0.35 || need[0].inc >= x.maxHp * 0.25, Math.max(0, (0.8 - after) * x.maxHp))) return finish(); /* срочно: ниже 35% по прогнозу или удары на четверть ХП — Быстрое исцеление */
+      }
+      if (sk('divinespirit')) { const ds = allies.filter(function (a) { return a.maxMana && !hasEff(a, 'dspirit'); }).sort(function (a, b) { return (b.role === 'heal') - (a.role === 'heal'); })[0]; if (ds) { go('divinespirit'); ds.effects.push({ kind: 'dspirit', turns: 999, src: h.id, name: SKILLS.divinespirit.name, icon: SKILLS.divinespirit.icon, permanent: true, desc: 'мана восстанавливается на 30% быстрее' }); emit(st, { t: 'buff', tgt: ds.id }); return finish(); } }
+      if (sk('powerinf')) { const al = allies.filter(function (a) { return a !== h && a.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0]; if (al && !hasEff(al, 'pi')) { go('powerinf'); addEffect(al, { kind: 'pi', turns: 3, src: h.id, name: SKILLS.powerinf.name, icon: SKILLS.powerinf.icon }); emit(st, { t: 'buff', tgt: al.id }); return finish(); } }
+      /* Маны меньше трети в отряде — жрец бережёт её для лечения. */
+      if (h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return finish();
     }
     const caster = foes.filter(function (e) { return !e.boss && WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 && !hasEff(e, 'silence') && !hasEff(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (caster && sk('psilence')) { go('psilence'); addEffect(caster, { kind: 'silence', turns: 2, src: h.id, name: SKILLS.psilence.name, icon: SKILLS.psilence.icon }); emit(st, { t: 'debuff', tgt: caster.id }); return finish(); }

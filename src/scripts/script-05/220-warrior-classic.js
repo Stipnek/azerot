@@ -113,9 +113,6 @@
     if (!tank && sk('execute') && pct(t) < 0.2) { use(st, h, 'execute'); w('execute', t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85)); return; }
     if (tank) {
       const tt = tankTarget(st, h);
-      /* Лишняя ярость (Classic: Удар героя «в очередь» при полной ярости): одному с 60 ярости, в отряде с 80 — Удар героя прежде остального
-         (в отряде ярость приходит от ударов врагов быстрее, она нужна Раскол брони и Удару грома для угрозы). */
-      if (h.rage >= (alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }) ? 80 : 60) && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
       if (multi && h.lastMainRageSkill === 'thunder' && sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1.4, { threatBonus: 2 }); return; }
       if (sk('thunder') && multi) { use(st, h, 'thunder'); aoe(st, h, 0.55, { threatBonus: 1.5, skill: 'thunder' }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.10, turns: 3, src: h.id, name: 'Удар грома', icon: '⚡' }); }); return; }
       if (sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1.4, { threatBonus: 2 }); return; }
@@ -130,6 +127,9 @@
       if (!group && h.rage >= 40 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
       const tsT = tt.effects.find(function (x) { return x.kind === 'sunder'; });
       if ((!tsT || tsT.stacks < 3) && group && spare('sunder', 5)) { use(st, h, 'sunder'); if (tsT) { tsT.stacks += 1; tsT.turns = 8; } else tt.effects.push({ kind: 'sunder', amt: 0.03, stacks: 1, turns: 8, src: h.id, name: SKILLS.sunder.name, icon: SKILLS.sunder.icon }); addThreat(tt, h, h.atk * 1.2 * (h.threatMult || 1)); emit(st, { t: 'debuff', tgt: tt.id }); return; }
+      /* Лишняя ярость (Classic: Удар героя «в очередь» при полной ярости): одному с 60 ярости, в отряде с 80 — Удар героя после главных умений угрозы (Мощный удар щитом, Удар грома, Реванш, в отряде — Раскол брони до 3)
+         (в отряде ярость приходит от ударов врагов быстрее, она нужна Раскол брони и Удару грома для угрозы). */
+      if (h.rage >= (alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }) ? 80 : 60) && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
       if (multi && spare('cleave')) { use(st, h, 'cleave'); w('cleave', tt, 0.8, { threatBonus: 1.5 }); const o = alive(st.enemies).find(function (e) { return e !== tt; }); if (o) w('cleave', o, 0.8, { threatBonus: 1.5 }); return; }
       if (!multi && h.rage >= 50 && spare('slam')) { use(st, h, 'slam'); w('slam', tt, 1.0, { threatBonus: 1.2 }); return; }
       if (pct(t) < 0.2 && h.rage >= 30 && spare('execute')) { use(st, h, 'execute'); w('execute', t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85)); return; }

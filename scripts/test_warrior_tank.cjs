@@ -28,10 +28,10 @@ ok('tank AI in a party still stacks Sunder Armor for threat', () => {
   for (let seed = 1; seed <= 5; seed++) { const st = B.createBattle({ encounter: 'vancleef', level: 19, main: 'warrior', seed, party: [{ cls: 'warrior', spec: 'prot', level: 19, race: 'human' }, { cls: 'mage', spec: 'fire', level: 19 }, { cls: 'priest', spec: 'holy', level: 19 }] }); sunder += skillsOf(st, st.heroes[0], 3000).filter(x => x === 'sunder').length; }
   assert.ok(sunder >= 3, 'sunder ' + sunder);
 });
-ok('tank AI: at 60+ rage Heroic Strike comes first', () => {
+ok('tank AI: at 60+ rage alone Heroic Strike is used after the main threat abilities, never Sunder Armor', () => {
   const st = solo('prot', 14, 3), h = st.heroes[0];
   let g = 0, seen = 0;
-  while (!st.over && g++ < 300) { h.rage = 70; for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && x.skill !== 'charge') { assert.equal(x.skill, 'heroicstrike'); seen++; } }
+  while (!st.over && g++ < 300) { h.rage = 70; for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && x.skill !== 'charge') { assert.notEqual(x.skill, 'sunder'); if (x.skill === 'heroicstrike') seen++; } }
   assert.ok(seen > 0);
 });
 ok('Protection attack is about 65% of Arms (Classic: same strength, one-hander and shield instead of a two-hander)', () => {
