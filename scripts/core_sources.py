@@ -19,6 +19,8 @@ DATA_FILES = {
     'QUEST_SOUND': 'quest-sound.json',
     'ELITE_FRAME': 'elite-frame.json',
     'SKILL_SOUND': 'skill-sound.json',
+    'QUEST_DATA': 'quest-data.json',  # scripts/build_quest_data.py (quest machine)
+    'QUEST_XP': 'quest-xp.json',  # scripts/build_quest_data.py (quest machine)
 }
 
 def inline_data(data, root):

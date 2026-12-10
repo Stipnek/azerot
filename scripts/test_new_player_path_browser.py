@@ -180,16 +180,20 @@ def flow(c, cls, folder):
     if pg.locator('#q-turn').count() and pg.locator('#q-turn').is_visible():
         pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
     # polygon (training dummy, 30 turns): result panel instead of the battle result
-    # first world quests at level 1
-    for qid in ('wolves', 'kobold_camp'):
+    # first world quests at level 1; Classic order since 2026-12-10 (quest machine): A Threat Within and Eagan (talk) open Wolves and Kobolds
+    for qid in ('threat', 'ef_eagan', 'wolves', 'kobold_camp'):
         STEP['now'] = 'quest ' + qid
         done = False
         for n in range(8):
+            if n and not pg.locator('[data-q="%s"]' % qid).count():
+                done = True; break  # a talk quest at its own place is turned in on arrival and leaves the journal
             quest(pg, qid, cls)
             if pg.locator('#q-turn').is_visible():
                 pg.locator('#q-turn').click(); pg.wait_for_timeout(800); done = True; break
             if pg.locator('#q-fight').is_visible():
                 pg.locator('#q-fight').click(); pg.wait_for_timeout(300); skip_travel(pg, cls, qid)
+            elif pg.locator('#q-go').is_visible():
+                pg.locator('#q-go').click(); pg.wait_for_timeout(300); skip_travel(pg, cls, qid)
             elif pg.locator('#q-take').is_visible():
                 pg.locator('#q-take').click(); pg.wait_for_timeout(300)
         if not done:

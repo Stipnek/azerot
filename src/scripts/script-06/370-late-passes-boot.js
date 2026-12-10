@@ -26,54 +26,24 @@
       B.ENCOUNTERS.ef_bundle.verb = 'Собрать';
     }
   }
-  // Quest revision 2026-12-10 (docs/evidence/quest-revision-2026-12-10/README.md, bugs Б1, Б2, Б4–Б6), owner approved
-  // the same day. Runs after the final V57 removal pass and the Eagan restore, so nothing below is re-expanded.
+  // Quest machine (owner 2026-12-10, docs/quests/MACHINE.md): prerequisites, required levels and the quests brought back from their
+  // pre-V57 records come from the zone files (src/quests/zones/*.json) through scripts/build_quest_data.py. Edit the zone file, not this code.
+  // Runs after the final V57 removal pass and the Eagan/bundle restores, so nothing here is re-expanded.
   (function () {
-    // Classic import, Elwynn (owner 2026-12-10: «делаем максимум квестов», talk and delivery quests come back). Restores quests removed
-    // by V57 from their original records, then relinks quests whose original prerequisites are back. Classic XP per quest (warcraft.wiki.gg).
-    // Not yet: Milly's chain (gather, needs the shared gather mechanic), Shipment to Stormwind (capital errand, cut by the owner).
-    const RESTORE = { threat: 40, report_goldshire: 230, back_billy: 135, garrison: 210, collector: 210, fishy: 91, further_concerns: 420,
-      lost_guards: 210, rolf: 420, report_thomas: 210, thomas_report: 1050, stoutmantle: 625, ef_lovers1: 140, ef_lovers2: 140,
-      ef_lovers3: 140, ef_escape: 800, ef_cloth: 50, ef_rest: 45 };
-    const RESTORE_NEED = { stoutmantle: [] }; // Classic: Report to Gryan Stoutmantle has no Hogger prerequisite (see Б1)
-    const KEEP_NEED = { wf_pie: 1, wf_heirloom: 1, wf_militia1: 1, wf_stew2: 1, db3: 1, wolves: 1 }; // fixed below by Б1, Б2, Б4
-    const present = function (k) { return QUESTS.some(function (q) { return q.k === k; }); };
-    const back = Object.keys(RESTORE).filter(function (k) { const o = V57_OLD_QUESTS.get(k); return o && !present(k) && PLACES[o.t] && PLACES[o.d] && (!o.e || PLACES[o.e]) && encOf(k); });
-    const backSet = new Set(back);
-    const link = function (need) { return [...new Set((need || []).flatMap(function (k) { return backSet.has(k) || present(k) ? [k] : v57Expand(k); }))]; };
-    back.forEach(function (k) { const o = V57_OLD_QUESTS.get(k); QUESTS.push(Object.assign({}, o, { need: RESTORE_NEED[k] || o.need || [], classicImport: '2026-12-10' }, k === 'stoutmantle' ? { minLevel: Math.max(o.minLevel || 0, 9) } : {})); if (B.ENCOUNTERS[k]) B.ENCOUNTERS[k].classicXp = RESTORE[k]; });
-    back.forEach(function (k) { const q = QUESTS.find(function (x) { return x.k === k; }); q.need = link(q.need); });
-    QUESTS.forEach(function (q) {
-      const o = V57_OLD_QUESTS.get(q.k);
-      if (!o || KEEP_NEED[q.k] || backSet.has(q.k) || !(o.need || []).some(function (k) { return backSet.has(k); })) return;
-      q.need = link(o.need);
+    const QUEST_DATA = __AZEROT_DATA_QUEST_DATA__;
+    const present = new Set(QUESTS.map(function (q) { return q.k; }));
+    Object.keys(QUEST_DATA.quests).forEach(function (k) {
+      const o = V57_OLD_QUESTS.get(k);
+      if (!QUEST_DATA.quests[k].restore || present.has(k) || !o || !PLACES[o.t] || !PLACES[o.d] || (o.e && !PLACES[o.e]) || !encOf(k)) return;
+      QUESTS.push(Object.assign({}, o, { classicImport: true })); present.add(k);
     });
-    const byKey = {}; QUESTS.forEach(function (q) { byKey[q.k] = q; });
-    const set = function (k, fields) { if (byKey[k]) Object.assign(byKey[k], fields); };
-    // Б1: Westfall entry quests are gated by level only, as in Classic (required 9), not by Hogger.
-    ['wf_pie', 'wf_heirloom', 'wf_militia1', 'wf_stew2'].forEach(function (k) {
-      if (!byKey[k]) return;
-      byKey[k].need = (byKey[k].need || []).filter(function (n) { return n !== 'hogger'; });
-      byKey[k].minLevel = Math.max(byKey[k].minLevel || 0, 9);
-    });
-    // Б2: the Defias messenger no longer needs Redridge quests (Classic: required 14, Westfall chain only).
-    set('db3', { need: [], minLevel: 14 });
-    // Б4: Eagan Peltskinner opens Wolves Across the Border, as in Classic.
-    if (byKey.ef_eagan && byKey.wolves) byKey.wolves.need = ['ef_eagan'];
-    // Б6: Redridge quests use the Classic required level instead of 1.
-    const REQ = { rr_whelps: 14, rr_baying: 15, rr_bridge: 15, rr_howler: 15, rr_fish: 16, rr_law: 17, rr_shadow: 18, rr_gath: 11, rr_morganth: 20 };
-    Object.keys(REQ).forEach(function (k) { if (byKey[k]) byKey[k].minLevel = Math.max(byKey[k].minLevel || 0, REQ[k]); });
-    // Classic quest XP also for encounters created in script-06 (owner 2026-12-10).
+    QUESTS.forEach(function (q) { const d = QUEST_DATA.quests[q.k]; if (d) { q.need = d.need.filter(function (k) { return present.has(k); }); q.minLevel = d.minLevel; } });
+    // Classic quest XP (engine CLASSIC_QUEST_XP, same generator) also for encounters created in script-06.
     Object.keys(B.CLASSIC_QUEST_XP).forEach(function (k) { if (B.ENCOUNTERS[k]) B.ENCOUNTERS[k].classicXp = B.CLASSIC_QUEST_XP[k]; });
-    // Owner 2026-12-10 (В62): no more than 10 per kill goal («а то скучно будет»); earlier progress above it shows as done (questProgress).
-    QUESTS.forEach(function (q) { (q.goals || []).forEach(function (g) { if (g.kind === 'kill' && g.count > 10) g.count = 10; }); });
-    // Б5: a kill goal is labelled with the name of the enemy that is actually fought and counted.
-    QUESTS.forEach(function (q) {
-      (q.goals || []).forEach(function (g) {
-        const e = g.kind === 'kill' && B.ENEMIES[g.enemy];
-        if (e && e.name) g.label = e.name;
-      });
-    });
+    // Owner 2026-12-10 (В62): no more than killCap per kill goal («а то скучно будет»); earlier progress above it shows as done (questProgress).
+    QUESTS.forEach(function (q) { (q.goals || []).forEach(function (g) { if (g.kind === 'kill' && g.count > QUEST_DATA.killCap) g.count = QUEST_DATA.killCap; }); });
+    // Revision Б5: a kill goal is labelled with the name of the enemy that is actually fought and counted.
+    QUESTS.forEach(function (q) { (q.goals || []).forEach(function (g) { const e = g.kind === 'kill' && B.ENEMIES[g.enemy]; if (e && e.name) g.label = e.name; }); });
   })();
   v571Services();
   /* Владелец, 27 ноября: на широком экране без выбранного задания журнал сжимался до двух строк, а под ним стояла плашка «Приключения в Азероте».
