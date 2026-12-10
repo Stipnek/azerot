@@ -10,6 +10,7 @@ MAP_ASSETS = {
     'DUSKWOOD': 'file_000000006a9081f58eda6c57319bffc7.png',
     'TIRISFAL': 'file_00000000ebf881f5a401dd8c3ad2c6a5.png',
     'HILLSBRAD': 'hillsbrad.png',
+    'ALTERAC': 'alterac.png',  # temporary placeholder rendered from alterac-placeholder.svg
 }
 # Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py, build_elite_frame.py, build_skill_sound.py write these files).
 DATA_PREFIX = b'__AZEROT_DATA_'

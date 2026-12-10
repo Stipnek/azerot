@@ -10,8 +10,8 @@ const fs = require('fs');
 const path = require('path');
 const B = require(path.resolve(__dirname, '../../../scripts/lib_engine_load.cjs'))();
 const dump = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad'];
-const NAMES = { elwynn: 'Элвинн', westfall: 'Западный край', redridge: 'Красногорье', duskwood: 'Сумеречный лес', wetlands_route: 'Болотина', hillsbrad: 'Хилсбрад' };
+const ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac'];
+const NAMES = { elwynn: 'Элвинн', westfall: 'Западный край', redridge: 'Красногорье', duskwood: 'Сумеречный лес', wetlands_route: 'Болотина', hillsbrad: 'Хилсбрад', alterac: 'Альтерак' };
 const zoneOf = q => (dump.places[q.t] || {}).z;
 const all = dump.quests.filter(x => x.enc && !x.q.daily && !/^tutorial/.test(x.q.k) && ZONES.includes(zoneOf(x.q)));
 
