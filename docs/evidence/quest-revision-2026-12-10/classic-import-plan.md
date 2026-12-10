@@ -90,8 +90,9 @@ Shortened chains (the story stays, the Stormwind step goes; the cut step's XP mo
 
 The two wreck quests in the Wetlands are field work and stay. Whether the Morbent chain should skip the Wetlands too (Sven hands Morbent's Bane over directly) is an owner question.
 
-## Open questions
+## Owner answers (2026-12-10, later)
 
-- Kill counts: keep the ≤10 limit (В62), or use Classic counts (10–15, Blackrock Bounty 15)?
-- A temporary XP multiplier while only four zones exist?
-- Order of work: bugs Б1–Б6 first, then XP and the cap, then quest import through the quest machine?
+- Morbent chain: the Wetlands ingot quests stay («это не сложно»).
+- Kill counts: no more than 10 (В62 stands), «а то скучно будет».
+- No temporary XP multiplier. If the curve runs short, add the Wetlands zone.
+- Order: bugs Б1–Б6 first, then Classic XP and cap 60, then the quest import.
