@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 html = Path('preview/arms-hero.html').read_text(encoding='utf-8')
 out = Path('test-results/spec-switch'); out.mkdir(parents=True, exist_ok=True)
 q = {k: 3 for k in ['tutorial57_train', 'tutorial57_hire', 'tutorial57_party', 'tutorial57_team']}
-hero = {'id': 'ss-hero', 'talentsV': 2, 'name': 'Торвин', 'race': 'human', 'cls': 'warrior', 'level': 30, 'hxp': {'me': 2000000}, 'party': ['me'], 'specs': {'me': 'prot'},
+hero = {'id': 'ss-hero', 'talentsV': 2, 'name': 'Торвин', 'race': 'human', 'cls': 'warrior', 'level': 30, 'hxp': {'me': 499000}, 'party': ['me'], 'specs': {'me': 'prot'},
         'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'v57onboarding': True, 'v57migrated': True, 'intro': {'elwynn': 1},
         'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'armsTalents': {'imprend': 3}, 'specTalents': {'prot': {'shieldspec': 5, 'impbloodrage': 2, 'toughness': 1}}}
 KEY = 'azeroth-ab-setup-v5'

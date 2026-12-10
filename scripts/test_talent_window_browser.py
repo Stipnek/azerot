@@ -70,7 +70,7 @@ try:
             print('ok', name)
             c.close()
         # TALENT-01: a Protection main allocates its own tree; the build is saved per spec and the Arms build is kept.
-        prot = dict(hero, id='tw-prot', name='Щит', level=30, hxp={'me': 2000000}, specs={'me': 'prot'}, armsTalents={'imprend': 3})
+        prot = dict(hero, id='tw-prot', name='Щит', level=30, hxp={'me': 499000}, specs={'me': 'prot'}, armsTalents={'imprend': 3})
         c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = c.new_page(); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))

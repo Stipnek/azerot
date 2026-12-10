@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 KEY = 'azeroth-ab-setup-v5'
 OUT = Path('test-results/fight-charges-browser')
 OUT.mkdir(parents=True, exist_ok=True)
-hero = {'id': 'charges-browser', 'name': 'Заряды', 'race': 'human', 'cls': 'paladin', 'level': 40, 'xpCurve': 2, 'hxp': {'me': 10 ** 7},
+hero = {'id': 'charges-browser', 'name': 'Заряды', 'race': 'human', 'cls': 'paladin', 'level': 40, 'xpCurve': 2, 'hxp': {'me': 499000},
         'party': ['me'], 'specs': {'me': 'holy'}, 'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial57_team': 3}, 'qprog': {}, 'zone': 'elwynn',
         'at': 'goldshire', 'v57onboarding': False, 'v57migrated': True, 'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0,
         'fightCharges': {'me': {'layhands': 2}}}
