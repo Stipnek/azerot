@@ -58,7 +58,7 @@
 | The Shieldsmith (1702) | 22 | классовый (D24) | — |  |
 | Shadow Magic (115) | 23 | в игре | `rr_shadow` |  |
 | Solomon's Law (91) | 23 | в игре | `rr_law` |  |
-| An Unwelcome Guest (26509) | 24 | перенести | — |  |
+| An Unwelcome Guest (34) | 24 | перенести | — |  |
 | Blackrock Bounty (128) | 25 | перенести | — |  |
 | Missing In Action (219) | 25 | перенести | — |  |
 | Tharil'zun (quest) (19) | 25 | в игре | `rr_tharil` |  |

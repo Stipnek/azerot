@@ -122,7 +122,7 @@
    "start": "Priestess Anetta",
    "end": "",
    "objectives": "Slay kobolds in Echo Ridge Mine to receive a memory. Kneel within Northshire Abbey to meditate on the light, then use the memory to learn a new ability. Afterwards, return to Priestess Anetta.\n*Learn Spell: Engrave Gloves - Penance (priest rune)",
-   "postClassic": false
+   "postClassic": true
   },
   {
    "title": "Relics of the Light (human)",
@@ -147,7 +147,7 @@
    "start": "Brother Sammuel",
    "end": "",
    "objectives": "Recover the libram and follow its guidance to learn a new ability, then return to Brother Sammuel in Northshire.\n*Learn Spell: Engrave Gloves - Crusader Strike (paladin rune)",
-   "postClassic": false
+   "postClassic": true
   },
   {
    "title": "Spell Research (human)",
@@ -172,7 +172,7 @@
    "start": "Khelden Bremen",
    "end": "",
    "objectives": "Recover research notes from the Defias bandits and use them to learn a new spell, then return to Khelden Bremen in Northshire.\n*Learn Spell: Engrave Gloves - Ice Lance (mage rune)\n*Comprehension Primer (provided)",
-   "postClassic": false
+   "postClassic": true
   },
   {
    "title": "Stolen Power (human)",
@@ -197,7 +197,7 @@
    "start": "Drusilla La Salle",
    "end": "",
    "objectives": "Recover the rune from the Defias camps to the east and use it to learn a new ability, then return to Drusilla La Salle in Northshire.\n*Learn Spell: Engrave Gloves - Haunt (warlock rune)",
-   "postClassic": false
+   "postClassic": true
   },
   {
    "title": "The Lost Rune (human)",
@@ -222,7 +222,7 @@
    "start": "Llane Beshere",
    "end": "",
    "objectives": "Find the lost rune within Echo Ridge Mine and use it to learn a new ability, then report back to Llane Beshere in Northshire.\n*Learn Spell: Engrave Gloves - Victory Rush (warrior rune)",
-   "postClassic": false
+   "postClassic": true
   },
   {
    "title": "Thrice Stolen (human)",
@@ -247,7 +247,7 @@
    "start": "Jorik Kerridan",
    "end": "",
    "objectives": "Recover the lost rune from the Defias camps and use it to learn a new ability, then return to Jorik Kerridan in Northshire.\n*Learn Spell: Engrave Gloves - Shadowstrike (rogue rune)",
-   "postClassic": false
+   "postClassic": true
   },
   {
    "title": "Wolves Across the Border",

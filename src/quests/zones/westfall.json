@@ -61,7 +61,7 @@
   {"id": 1652, "title": "The Tome of Valor (5)", "level": 25, "status": "class"},
   {"id": 67, "title": "The Legend of Stalvan (2)", "level": 28, "status": "import"},
   {"id": 68, "title": "The Legend of Stalvan (3)", "level": 28, "status": "import"},
-  {"id": 79008, "title": "...and that note you found (Alliance)", "level": 40, "status": "import"},
+  {"id": 79008, "title": "...and that note you found (Alliance)", "level": 40, "status": "cut", "why": "Season of Discovery (1.15), не Classic 1.12"},
   {"id": 48, "title": "Sweet Amber", "level": 44, "status": "later", "why": "нужны Тернистая долина, Танарис, Фералас, Тлеющее ущелье; ур. 44"},
   {"id": 49, "title": "Sweet Amber (2)", "level": 44, "status": "later", "why": "то же"},
   {"id": 50, "title": "Sweet Amber (3)", "level": 44, "status": "later", "why": "то же + горное дело"},

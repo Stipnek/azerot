@@ -1085,7 +1085,7 @@
    "start": "Burned-Out Remains {{co|37.5|50.7|Westfall (Classic)}}",
    "end": "Burned-Out Remains {{co|46.4|73.9|Barrens (Classic)}}",
    "objectives": "Charred remains of the note serve as your only guide.",
-   "postClassic": false
+   "postClassic": true
   },
   {
    "title": "Sweet Amber",

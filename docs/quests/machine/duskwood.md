@@ -36,7 +36,7 @@
 | Jitters' Growling Gut (5) | 20 | перенести | — |  |
 | Raven Hill (quest) (163) | 20 | перенести | — |  |
 | Return to Jitters (240) | 20 | перенести | — |  |
-| Secrets of Elune (78194) | 20 | перенести | — |  |
+| Secrets of Elune (78194) | 20 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Travel to Darkshire (9429) | 20 | не нужен | — | после Classic |
 | Eight-Legged Menaces (245) | 21 | в игре | `cl_spiders` |  |
 | Wolves at Our Heels (Classic) (226) | 21 | в игре | `cl_wolves` |  |
@@ -99,16 +99,16 @@
 | Worgen in the Woods (Classic, 3) (222) | 31 | в игре | `cl_worgen3` |  |
 | Worgen in the Woods (Classic, 4) (223) | 31 | перенести | — |  |
 | Morbent Fel (quest) (55) | 32 | в игре | `cl_sven15` |  |
-| A Daughter's Love (26797) | 35 | перенести | — |  |
-| Mor'Ladim (quest) (26795) | 35 | в игре | `cl_grave3` |  |
-| Morgan Ladimore (quest) (26794) | 35 | перенести | — |  |
-| The Daughter Who Lived (26796) | 35 | перенести | — |  |
+| A Daughter's Love (231) | 35 | перенести | — |  |
+| Mor'Ladim (quest) (228) | 35 | в игре | `cl_grave3` |  |
+| Morgan Ladimore (quest) (227) | 35 | перенести | — |  |
+| The Daughter Who Lived (229) | 35 | перенести | — |  |
 | The Legend of Stalvan (13) (98) | 35 | в игре | `cl_stalvan13` |  |
-| The Weathered Grave (quest) (26793) | 35 | перенести | — |  |
-| Curious Dalaran Relic (Glittering) (80147) | 40 | перенести | — |  |
+| The Weathered Grave (quest) (225) | 35 | перенести | — |  |
+| Curious Dalaran Relic (Glittering) (80147) | 40 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Supplies for Nethergarde (1395) | 45 | позже | — | то же |
 | Vital Supplies (quest) (1477) | 45 | позже | — | Выжженные земли, ур. 45 |
 | Shrouded in Nightmare (8446) | 60 | позже | — | рейд, ур. 60 |
 | The Nightmare's Corruption (8735) | 60 | позже | — | рейд, ур. 60 |
 
-Итого: не нужен 5, в игре 21, перенести 40, позже 12.
+Итого: не нужен 7, в игре 21, перенести 38, позже 12.

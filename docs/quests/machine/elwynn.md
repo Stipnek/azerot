@@ -60,12 +60,12 @@
 | Give Gerard a Drink (16) | 1 | решает владелец | — | нужна родниковая вода |
 | Eagan Peltskinner (quest) (5261) | 2 | в игре | `ef_eagan` |  |
 | Kobold Camp Cleanup (7) | 2 | в игре | `kobold_camp` |  |
-| Meditation on the Light (human) (77619) | 2 | перенести | — |  |
-| Relics of the Light (human) (77617) | 2 | перенести | — |  |
-| Spell Research (human) (77620) | 2 | перенести | — |  |
-| Stolen Power (human) (77621) | 2 | перенести | — |  |
-| The Lost Rune (human) (77616) | 2 | перенести | — |  |
-| Thrice Stolen (human) (77618) | 2 | перенести | — |  |
+| Meditation on the Light (human) (77619) | 2 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
+| Relics of the Light (human) (77617) | 2 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
+| Spell Research (human) (77620) | 2 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
+| Stolen Power (human) (77621) | 2 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
+| The Lost Rune (human) (77616) | 2 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
+| Thrice Stolen (human) (77618) | 2 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Wolves Across the Border (33) | 2 | в игре | `wolves` |  |
 | Consecrated Letter (quest) (3101) | 3 | классовый (D24) | — |  |
 | Encrypted Letter (quest) (3102) | 3 | классовый (D24) | — |  |
@@ -150,4 +150,4 @@
 | The Legend of Stalvan (8) (75) | 28 | перенести | — |  |
 | The Legend of Stalvan (9) (78) | 28 | перенести | — |  |
 
-Итого: классовый (D24) 25, не нужен 6, решает владелец 1, в игре 42, перенести 18, позже 1.
+Итого: классовый (D24) 25, не нужен 12, решает владелец 1, в игре 42, перенести 12, позже 1.

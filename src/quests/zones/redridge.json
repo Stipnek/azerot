@@ -50,7 +50,7 @@
   {"id": 1702, "title": "The Shieldsmith", "level": 22, "status": "class"},
   {"id": 115, "title": "Shadow Magic", "level": 23, "status": "game", "key": "rr_shadow"},
   {"id": 91, "title": "Solomon's Law", "level": 23, "status": "game", "key": "rr_law"},
-  {"id": 26509, "title": "An Unwelcome Guest", "level": 24, "status": "import"},
+  {"id": 34, "title": "An Unwelcome Guest", "level": 24, "status": "import"},
   {"id": 128, "title": "Blackrock Bounty", "level": 25, "status": "import"},
   {"id": 219, "title": "Missing In Action", "level": 25, "status": "import"},
   {"id": 19, "title": "Tharil'zun (quest)", "level": 25, "status": "game", "key": "rr_tharil"},

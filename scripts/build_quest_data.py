@@ -8,7 +8,7 @@ Owner 2026-12-10: «строй машину». Pipeline (docs/quests/MACHINE.md)
                               -> docs/quests/machine/<zone>.md        (one-table report, with --report)
 Checks (the build fails on any): unique keys; every prerequisite is a game quest; no prerequisite cycles; every Classic id
 in a zone file exists in a snapshot; every snapshot quest has exactly one decision; a «game» decision names a game quest
-mapped to that id; statuses and fields are known. Level gaps are reported, not failed.
+mapped to that id; a post-Classic quest is «cut»; statuses and fields are known. Level gaps are reported, not failed.
 Run: python3 scripts/build_quest_data.py [--check] [--report]
 """
 import json
@@ -84,6 +84,8 @@ def check(zones, snaps):
             decided[c['id']] = c
             if c['id'] not in classic:
                 errors.append(f'{z}: Classic {c["id"]} is in no snapshot')
+            elif classic[c['id']].get('postClassic') and c.get('status') != 'cut':
+                errors.append(f'{z}: Classic {c["id"]} is post-Classic (2.x+ or Season of Discovery) and must be «cut»')
             if c.get('status') == 'game':
                 g = game.get(c.get('key'))
                 if not g or g.get('classic') != c['id']:

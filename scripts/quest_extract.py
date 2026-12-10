@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 API = 'https://warcraft.wiki.gg/api.php'
 # Quest pages without an id on the wiki (checked by hand; Classic quest ids).
-ID_FIX = {'Rest and Relaxation': 2158}
+ID_FIX = {'Rest and Relaxation': 2158, 'An Unwelcome Guest': 34}
 ZONES = {
     'elwynn': ('Elwynn Forest', 'Elwynn Forest (Classic) quests'),
     'westfall': ('Westfall', 'Westfall quests'),
@@ -107,7 +107,9 @@ def parse_quest(title, text):
         obj = re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]+)\]\]', r'\1', m.group(1)).strip()
     level = field(box, 'level')
     return {
-        'id': number(field(box, 'id')) or number((re.search(r'Elinks-quest\|(\d+)', text) or [None, ''])[1]),
+        # Elinks-quest/cr|<Classic id>|<Cataclysm id>: the box id is the later one (Patch 4.0.3a «Quest ID changed»).
+        'id': number((re.search(r'Elinks-quest/cr\|(\d+)', text) or [None, ''])[1]) or number(field(box, 'id'))
+              or number((re.search(r'Elinks-quest\|(\d+)', text) or [None, ''])[1]),
         'name': field(box, 'name') or title,
         'level': int(level) if level.isdigit() else None,
         'req': number(field(box, 'levelreq')),
@@ -116,7 +118,8 @@ def parse_quest(title, text):
         'start': re.sub(r'[\[\]]', '', field(box, 'start')),
         'end': re.sub(r'[\[\]]', '', field(box, 'end')),
         'objectives': obj[:600],
-        'postClassic': bool(re.search(r'\{\{Patch (?:[2-9]|1\d)\.[^|}]*\|[^}]*note=Added', text)),
+        # 2.x and later, and 1.15.x (Season of Discovery) «Added» are not Classic 1.12.
+        'postClassic': bool(re.search(r'\{\{Patch (?:[2-9]|1\d|1\.1[5-9])\.[^|}]*\|[^}]*note=Added', text)),
     }
 
 
@@ -142,7 +145,7 @@ def extract(zone, cache):
     for r in rows:
         q = dict(r)
         q.update(parse_quest(r['title'], pages.get(r['title'], '')))
-        q['id'] = q['id'] or ID_FIX.get(r['title'])
+        q['id'] = ID_FIX.get(r['title']) or q['id']
         if q['level'] is None and r['listLevel'].isdigit():
             q['level'] = int(r['listLevel'])
         q['postClassic'] = q['postClassic'] or 'Patch 2.' in r['flags']
