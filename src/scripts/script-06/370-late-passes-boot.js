@@ -46,6 +46,8 @@
     Object.keys(REQ).forEach(function (k) { if (byKey[k]) byKey[k].minLevel = Math.max(byKey[k].minLevel || 0, REQ[k]); });
     // Classic quest XP also for encounters created in script-06 (owner 2026-12-10).
     Object.keys(B.CLASSIC_QUEST_XP).forEach(function (k) { if (B.ENCOUNTERS[k]) B.ENCOUNTERS[k].classicXp = B.CLASSIC_QUEST_XP[k]; });
+    // Owner 2026-12-10 (В62): no more than 10 per kill goal («а то скучно будет»); earlier progress above it shows as done (questProgress).
+    QUESTS.forEach(function (q) { (q.goals || []).forEach(function (g) { if (g.kind === 'kill' && g.count > 10) g.count = 10; }); });
     // Б5: a kill goal is labelled with the name of the enemy that is actually fought and counted.
     QUESTS.forEach(function (q) {
       (q.goals || []).forEach(function (g) {
