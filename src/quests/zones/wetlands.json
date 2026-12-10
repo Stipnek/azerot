@@ -69,7 +69,6 @@
   {"id": 296, "title": "Ormer's Revenge (3)", "level": 29, "status": "game", "key": "wt_ormer3"},
   {"id": 293, "title": "Cleansing the Eye", "level": 30, "status": "cut", "why": "сдаётся в Штормграде — беготня по столице"},
   {"id": 290, "title": "Lifting the Curse (Classic)", "level": 30, "status": "game", "key": "wt_curse"},
-  {"id": 647, "title": "MacKreel's Moonshine (quest)", "level": 30, "status": "later", "why": "сдаётся в Южнобережье (Хилсбрад)"},
   {"id": 289, "title": "The Cursed Crew (Classic)", "level": 30, "status": "game", "key": "wt_crew"},
   {"id": 303, "title": "The Dark Iron War", "level": 30, "status": "game", "key": "wt_ironwar"},
   {"id": 292, "title": "The Eye of Paleth (Classic)", "level": 30, "status": "game", "key": "wt_paleth"},

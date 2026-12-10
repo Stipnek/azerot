@@ -4,18 +4,23 @@
     westfall: { file: 'westfall.png', uri: '__AZEROT_WORLD_MAP_WESTFALL__', ratio: '__AZEROT_WORLD_RATIO_WESTFALL__' },
     wetlands_route: { file: 'wetlands.png', uri: '__AZEROT_WORLD_MAP_WETLANDS__', ratio: '__AZEROT_WORLD_RATIO_WETLANDS__' },
     duskwood: { file: 'duskwood.png', uri: '__AZEROT_WORLD_MAP_DUSKWOOD__', ratio: '__AZEROT_WORLD_RATIO_DUSKWOOD__' },
-    tirisfal: { file: 'tirisfal-glades.png', uri: '__AZEROT_WORLD_MAP_TIRISFAL__', ratio: '__AZEROT_WORLD_RATIO_TIRISFAL__' }
+    tirisfal: { file: 'tirisfal-glades.png', uri: '__AZEROT_WORLD_MAP_TIRISFAL__', ratio: '__AZEROT_WORLD_RATIO_TIRISFAL__' },
+    hillsbrad: { file: 'hillsbrad.png', uri: '__AZEROT_WORLD_MAP_HILLSBRAD__', ratio: '__AZEROT_WORLD_RATIO_HILLSBRAD__' }
   };
   ZONES.wetlands_route.name = 'Болотина';
   ZONES.wetlands_route.short = 'Болотина';
-  ZONES.wetlands_route.lv = '20–30';
+  ZONES.wetlands_route.lv = '20–32';
   ZONES.tirisfal = { name: 'Тирисфальские леса', short: 'Тирисфальские леса', entry: 'tg_brill', lv: '1–10', icon: '✦', wm: [30, 12] };
   PLACES.tg_brill = { x: 61, y: 52, name: 'Брилл', label: 'Брилл', lx: 0, ly: 5, z: 'tirisfal' };
   if (!ZONE_KEYS.includes('tirisfal')) ZONE_KEYS.push('tirisfal');
+  /* 2026-12-10: Hillsbrad Foothills, owner's art; places, roads and quests come from the quest machine (src/quests/zones/hillsbrad.json). */
+  ZONES.hillsbrad = { name: 'Предгорья Хилсбрада', short: 'Хилсбрад', entry: 'hb_southshore', lv: '28–35', icon: '✦', wm: [34, 29] };
+  if (!ZONE_KEYS.includes('hillsbrad')) ZONE_KEYS.push('hillsbrad');
   for (let i = WM_ZONES.length - 1; i >= 0; i--) {
     if (Object.keys(ZONES).some(function (key) { return ZONES[key].name === WM_ZONES[i][0]; })) WM_ZONES.splice(i, 1);
   }
   ZONE_INTRO.wetlands_route = ['✦', 'Болотина. Существующий маршрут за светосталью остаётся частью заданий этой локации.'];
+  ZONE_INTRO.hillsbrad = ['✦', 'Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката.'];
   ZONE_INTRO.tirisfal = ['✦', 'Тирисфальские леса. Новые задания пока не добавлены.'];
   const worldMapArtStyle = document.createElement('style');
   worldMapArtStyle.id = 'az-world-map-art';

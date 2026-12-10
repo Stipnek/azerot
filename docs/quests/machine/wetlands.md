@@ -77,7 +77,6 @@
 | Ormer's Revenge (3) (296) | 29 | в игре | `wt_ormer3` |  |
 | Cleansing the Eye (293) | 30 | не нужен | — | сдаётся в Штормграде — беготня по столице |
 | Lifting the Curse (Classic) (290) | 30 | в игре | `wt_curse` |  |
-| MacKreel's Moonshine (quest) (647) | 30 | позже | — | сдаётся в Южнобережье (Хилсбрад) |
 | The Cursed Crew (Classic) (289) | 30 | в игре | `wt_crew` |  |
 | The Dark Iron War (303) | 30 | в игре | `wt_ironwar` |  |
 | The Eye of Paleth (Classic) (292) | 30 | в игре | `wt_paleth` |  |
@@ -97,4 +96,4 @@
 | No Good Deed Goes Unpunished (85453) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Scale of the Dragon Lord (85446) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 
-Итого: не нужен 6, в игре 32, позже 15.
+Итого: не нужен 6, в игре 32, позже 14.
