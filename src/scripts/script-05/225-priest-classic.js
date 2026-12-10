@@ -230,8 +230,11 @@
       if (n) {
         if (sk('prayer') && n >= 3) { go('prayer'); allies.forEach(function (a) { healCast('prayer', a, 0.65); }); return finish(); }
         if (sk('prayer') && n >= 2 && allies.filter(function (a) { return pct(a) < 0.75; }).length >= 3) { go('prayer'); allies.forEach(function (a) { healCast('prayer', a, 0.65); }); return finish(); }
-        if (sk('holynova') && n >= 2 && !foes.some(function (e) { return e.effects.some(function (f) { return f.brk; }); })) { go('holynova'); allies.forEach(function (a) { healCast('holynova', a, 0.4); }); alive(st.enemies).forEach(function (e) { hit('holynova', e, 0.5, { threatBonus: 0.5 }); }); return finish(); }
+        if (sk('holynova') && n >= 2 && !shackleUp(st)) { go('holynova'); allies.forEach(function (a) { healCast('holynova', a, 0.4); }); alive(st.enemies).forEach(function (e) { hit('holynova', e, 0.5, { threatBonus: 0.5 }); }); return finish(); }
         if (sk('lightwell') && n >= 2) { go('lightwell'); need.slice(0, 3).forEach(function (o) { hot(st, h, o.x, 'lightwell', h.healPow * 0.35 * healMul('lightwell'), 3); }); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
+        /* Великое исцеление (владелец 2026-12-10): дорогое, когда цель резко проседает — по ней бьют на 15% ХП за круг или по прогнозу
+           ниже 40%, но время на долгий каст есть (не ниже 35%) и маны от 35%. */
+        if (sk('greatheal') && after >= 0.35 && (need[0].inc >= x.maxHp * 0.15 || after < 0.4) && (0.8 - after) * x.maxHp > h.healPow * 1.2 * healMul('pheal') && (!h.maxMana || h.mana >= h.maxMana * 0.35)) { go('greatheal'); healCast('greatheal', x, 1.6); return finish(); }
         if (need[0].inc > 0 && shieldOn(x)) return finish();
         if (after >= 0.4 && sk('renew') && !hasEff(x, 'hot', h.id)) { go('renew'); hot(st, h, x, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: x.id }); return finish(); }
         if (bestHeal(x, after < 0.35 || need[0].inc >= x.maxHp * 0.25, Math.max(0, (0.8 - after) * x.maxHp))) return finish(); /* срочно: ниже 35% по прогнозу или удары на четверть ХП — Быстрое исцеление */
@@ -242,9 +245,11 @@
       if (h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return finish();
     }
     if (!healer && cleanse()) return finish();
-    /* Контроль над разумом: самый сильный гуманоид (не босс, не выше уровня жреца), когда врагов двое и больше, жрецу ничего не грозит
-       (ХП от 50%), а лекарю по прогнозу лечить некого. */
-    const mcT = foes.length >= 2 && !h.mcHold && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    /* Контроль над разумом (владелец 2026-12-10: «может работать, если имеет смысл»): самый сильный гуманоид (не босс, не выше уровня жреца).
+       Врагов двое — они дерутся между собой; больше — только если остальных держит отряд и на жреца никто не идёт (иначе третий бьёт жреца,
+       лучше разбираться самому). ХП жреца от 50%, лекарю по прогнозу лечить некого. */
+    const mcC = foes.length >= 2 && !h.mcHold && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    const mcT = mcC && (foes.length === 2 || foes.every(function (e) { return e === mcC || (e.aggro && e.aggro !== h.id); })) ? mcC : null;
     if (mcT && sk('mindcontrol')) { go('mindcontrol'); addEffect(mcT, { kind: 'mc', turns: 99, src: h.id, name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon }); h.mcHold = mcT.id; h.mcTurns = 0; emit(st, { t: 'debuff', tgt: mcT.id }); log(st, h.name + ': «Контроль над разумом» — ' + mcT.name + ' бьёт своих', 'skill'); return finish(); }
     /* Сковывание нежити (20): вторая нежить (не босс, не цель отряда) — до 3 ходов в оковах; урон их снимает, отряд её не бьёт, пока есть другие. Одна за раз (Classic). */
     const shk = foes.length >= 2 && !foes.some(function (e) { return e.effects.some(function (f) { return f.shackle && f.src === h.id; }); }) ? foes.filter(function (e) { return !e.boss && e !== t && creatureOf(e) === 'undead' && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;

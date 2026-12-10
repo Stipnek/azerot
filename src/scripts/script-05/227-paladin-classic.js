@@ -396,7 +396,7 @@
       const need = healNeedy(st, h, people), x = need.length ? need[0].x : null, after = need.length ? need[0].after : 1;
       if (x && sk('hshock') && after < 0.35) { go('hshock'); healCast('hshock', x, C.hshockHeal); return done(); }
       if (x && bestHeal(x, after < 0.35)) return done();
-      if (sk('pconsecrate') && foes.length >= 2 && h.maxMana && h.mana >= h.maxMana * 0.5 && !paladinNoAttack(h)) { go('pconsecrate'); foes.forEach(function (e) { holyHit('pconsecrate', e, C.consec); if (e.hp > 0) addEffect(e, { kind: 'dot', mult: C.consecDot, turns: 2, src: h.id, name: SKILLS.pconsecrate.name, icon: SKILLS.pconsecrate.icon, skill: 'pconsecrate' }); }); return done(); }
+      if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st) && h.maxMana && h.mana >= h.maxMana * 0.5 && !paladinNoAttack(h)) { go('pconsecrate'); foes.forEach(function (e) { holyHit('pconsecrate', e, C.consec); if (e.hp > 0) addEffect(e, { kind: 'dot', mult: C.consecDot, turns: 2, src: h.id, name: SKILLS.pconsecrate.name, icon: SKILLS.pconsecrate.icon, skill: 'pconsecrate' }); }); return done(); }
     } else if (!h.offHealAt || h.offHealAt <= h.paTurn - C.offHealGap) {
       const x = people.filter(function (a) { return a !== h; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
       if (x && pct(x) < OFF_HEAL.pct && bestHeal(x, true)) { h.offHealAt = h.paTurn; return done(); }
@@ -419,11 +419,11 @@
     if (healer && h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return done(); /* владелец 2026-12-10: бьёт, когда лечить не нужно (прогноз выше); маны меньше трети в отряде — бережёт */
     /* Урон Светом: Экзорцизм и Гнев небес по нежити и демонам, Молот гнева — добивание. */
     const undeadFoes = foes.filter(paladinUndead);
-    if (sk('holywrath') && undeadFoes.length >= 2) { go('holywrath'); undeadFoes.forEach(function (e) { holyHit('holywrath', e, C.holywrath, { threatBonus: tank ? 1.5 : 1 }); }); return done(); }
+    if (sk('holywrath') && undeadFoes.length >= 2 && !shackleUp(st)) { go('holywrath'); undeadFoes.forEach(function (e) { holyHit('holywrath', e, C.holywrath, { threatBonus: tank ? 1.5 : 1 }); }); return done(); }
     const exT = paladinUndead(t) ? t : undeadFoes[0];
     if (sk('exorcism') && exT) { go('exorcism'); holyHit('exorcism', exT, C.exorcism, { threatBonus: tank ? 1.5 : 1 }); return done(); }
     if (sk('hammer') && t && pct(t) < 0.2) { go('hammer'); holyHit('hammer', t, C.hammer); return done(); }
-    if (sk('pconsecrate') && foes.length >= 2) { go('pconsecrate'); foes.forEach(function (e) { holyHit('pconsecrate', e, C.consec, { threatBonus: tank ? 1.5 : 1 }); if (e.hp > 0) addEffect(e, { kind: 'dot', mult: C.consecDot, turns: 2, src: h.id, name: SKILLS.pconsecrate.name, icon: SKILLS.pconsecrate.icon, skill: 'pconsecrate' }); }); return done(); }
+    if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st)) { go('pconsecrate'); foes.forEach(function (e) { holyHit('pconsecrate', e, C.consec, { threatBonus: tank ? 1.5 : 1 }); if (e.hp > 0) addEffect(e, { kind: 'dot', mult: C.consecDot, turns: 2, src: h.id, name: SKILLS.pconsecrate.name, icon: SKILLS.pconsecrate.icon, skill: 'pconsecrate' }); }); return done(); }
     if (healer && sk('hshock') && t) { go('hshock'); holyHit('hshock', t, C.hshockDmg); return done(); }
     /* Печать справедливости: враг (не босс) бьёт не танка, а Молот правосудия перезаряжается — удары паладина с шансом оглушают. */
     if (!healer && has('sealjustice') && loose.length && h.cd.hoj && !(sealOf(h) && sealOf(h).seal === 'sealjustice') && sealUp('sealjustice')) return done();

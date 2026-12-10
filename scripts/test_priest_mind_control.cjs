@@ -60,4 +60,15 @@ ok('a healer lets go to heal when an ally is about to fall', () => {
   }
   assert.ok(released >= 3, 'released ' + released);
 });
+ok('three enemies (owner 2026-12-10): alone — not while three are up (the third would beat the priest); in a party with a tank holding them — yes', () => {
+  let solo3 = 0, party3 = 0;
+  for (let s = 1; s <= 8; s++) {
+    const st = solo(30, ['looter', 'looter', 'looter'], s); let g = 0;
+    while (!st.over && g++ < 4000) { const up = st.enemies.filter(e => e.hp > 0).length; for (const x of B.step(st)) if (x.t === 'skill' && x.skill === 'mindcontrol' && up >= 3) solo3++; }
+    const sp = battle([{ cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'mage', spec: 'fire', level: 30 }, { cls: 'priest', spec: 'shadow', level: 30 }], 30, ['looter', 'looter', 'looter'], s);
+    sp.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 3; }); g = 0;
+    while (!sp.over && g++ < 4000) { const up = sp.enemies.filter(e => e.hp > 0).length; for (const x of B.step(sp)) if (x.t === 'skill' && x.skill === 'mindcontrol' && up >= 3) party3++; }
+  }
+  assert.equal(solo3, 0); assert.ok(party3 >= 3, 'party ' + party3);
+});
 console.log('priest mind control passed:', n);

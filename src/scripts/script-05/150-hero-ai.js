@@ -20,7 +20,7 @@
     if (!close.length) return false;
     const e = close[0];
     if (h.cls === 'mage') {
-      if (sk('frostnova')) { frostNova(st, h); return true; }
+      if (sk('frostnova') && !shackleUp(st)) { frostNova(st, h); return true; }
       if (sk('blink')) { use(st, h, 'blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «Скачок» — прочь от врагов', 'skill'); return true; }
       return false;
     }
@@ -84,7 +84,7 @@
     if (h.neutralTraining) return neutralTrainingAct(st,h);
     const foes = alive(st.enemies);
     if (!foes.length) return;
-    const multi = foes.length >= 2;
+    const multi = foes.length >= 2 && !shackleUp(st); /* площадь — не по оковам */
     const low = lowestAlly(st);
     const t = focusEnemy(st);
     const sk = function (s) {
@@ -153,7 +153,7 @@
         if (sk('pjudgement')) { const jt = tankTarget(st, h); use(st, h, 'pjudgement'); damage(st, h, jt, 1.0, { type: 'magic', threatBonus: 1.5 }); if (jt.hp > 0) addEffect(jt, { kind: 'weak', turns: 3, src: h.id, name: 'Правосудие', icon: '⚖️' }); return; }
         const stunT = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); }).sort(function (a, b) { return b.atk - a.atk; })[0];
         if (sk('hoj') && stunT) { use(st, h, 'hoj'); addEffect(stunT, { kind: 'stun', turns: 2, src: h.id, name: 'Молот правосудия', icon: '💫' }); emit(st, { t: 'debuff', tgt: stunT.id }); return; }
-        if (sk('pconsecrate')) { use(st, h, 'pconsecrate'); aoe(st, h, 0.5, { threatBonus: 1.5 }); return; }
+        if (sk('pconsecrate') && !shackleUp(st)) { use(st, h, 'pconsecrate'); aoe(st, h, 0.5, { threatBonus: 1.5 }); return; }
         return;
       }
       case 'paladin_ret': {
@@ -199,7 +199,7 @@
       case 'priest_holy': {
         const hurt85 = alive(st.heroes).filter(function (x) { return pct(x) < 0.85; }).length;
         if (sk('prayer') && hurt85 >= 2) { use(st, h, 'prayer'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.65); }); return; }
-        if (sk('holynova') && (hurt85 >= 2 || (multi && hurt85 >= 1))) { use(st, h, 'holynova'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.4); }); alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.5, { type: 'magic' }); }); return; }
+        if (sk('holynova') && !shackleUp(st) && (hurt85 >= 2 || (multi && hurt85 >= 1))) { use(st, h, 'holynova'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.4); }); alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.5, { type: 'magic' }); }); return; }
         if (sk('renew') && low && pct(low) < 0.85 && !hasEff(low, 'hot', h.id)) { use(st, h, 'renew'); hot(st, h, low, 'renew', h.healPow * 0.45, 3); heal(st, h, low, h.healPow * 0.45, { hot: true }); return; }
         if (sk('holyfire') && (!low || pct(low) >= 0.7) && !t.effects.some(function (f) { return f.kind === 'dot' && f.name === 'Священный огонь'; })) { use(st, h, 'holyfire'); damage(st, h, t, 2.0, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.8, turns: 3, src: h.id, name: 'Священный огонь', icon: '🔥' }); return; }
         return;
@@ -232,7 +232,7 @@
         if (sk('pom') && !h.effects.some(function (f) { return f.kind === 'pom'; }) && (sk('missiles') || (sk('arcexplosion') && multi))) { use(st, h, 'pom'); addEffect(h, { kind: 'pom', turns: 4, src: h.id, name: 'Присутствие разума', icon: '🧠' }); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('arcexplosion') && multi) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
         if (sk('missiles')) { use(st, h, 'missiles'); for (let i = 0; i < 5; i++) if (t.hp > 0) damage(st, h, t, 0.4, { type: 'magic' }); return; }
-        if (sk('arcexplosion')) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
+        if (sk('arcexplosion') && !shackleUp(st)) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
         return;
       }
       case 'mage_frost': {

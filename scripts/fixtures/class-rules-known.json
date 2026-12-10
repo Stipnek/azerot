@@ -1,7 +1,11 @@
 {
  "_comment": "Known class-rule violations at ae2e70e, keyed by rule; value = finding id in docs/archive/bug-hunt-2026-11-28.md. Remove an entry when its fix makes the rule pass; never add one without a report id.",
  "known": {
+  "aoe-once:companion:druid:balance:30:hurricane": "SHACKLECC",
+  "aoe-once:companion:mage:frost:30:cone": "SHACKLECC",
   "aoe-once:companion:warrior:prot:30:thunder": "SHACKLECC",
+  "aoe-once:main:druid:balance:30:hurricane": "SHACKLECC",
+  "aoe-once:main:mage:frost:30:cone": "SHACKLECC",
   "aoe-once:main:warrior:prot:30:thunder": "SHACKLECC",
   "approach-melee:druid:resto": "1.1",
   "cast:companion:paladin:15:purify": "PAL1",

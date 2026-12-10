@@ -81,6 +81,8 @@
   }
 
   /* Не бить без нужды скованного (урон снимет оковы) и подконтрольного жрецу врага (Контроль над разумом), пока есть другие. */
+  /* Оковы жреца (урон их снимает, Classic): пока они на враге, герои не бьют по площади — как игроки в Classic (владелец 2026-12-10 «как было в классике»). */
+  function shackleUp(st) { return alive(st.enemies).some(function (e) { return e.effects.some(function (f) { return f.brk; }); }); }
   function heldOff(e) { return e.effects.some(function (f) { return f.brk || f.kind === 'mc'; }); }
   function freeFoes(st) { const f = alive(st.enemies), free = f.filter(function (e) { return !heldOff(e); }); return free.length ? free : f; }
   function focusEnemy(st) { const f = freeFoes(st); f.sort(function (a, b) { return a.hp - b.hp; }); return f[0]; }

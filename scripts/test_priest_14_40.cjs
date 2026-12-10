@@ -53,11 +53,21 @@ ok('Shackle Undead (20): a second undead (not a boss, not the focus) skips turns
   B.creatureSchools.damage(st, st.heroes[0], e, 0.1, { weapon: true });
   assert.ok(!e.effects.some(f => f.shackle), 'damage breaks the shackle');
 });
-ok('Greater Heal (40): a big wound without hurry (forecast 35-50%, Renew already on); not before 40', () => {
-  const first = (lv) => { const st = battle(party(lv), lv, ['dw_wolf', 'dw_wolf'], 3), w = st.heroes[0], p = st.heroes[1];
-    st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; e.effects.push({ kind: 'stun', turns: 99, src: w.id, name: 'test' }); });
-    p.skills = p.skills.filter(k => k !== 'fade'); w.hp = Math.round(w.maxHp * 0.32); /* автолечение лекаря добавит ~6% до его хода */ w.effects.push({ kind: 'hot', amt: 1, turns: 99, src: p.id, name: B.SKILLS.renew.name });
-    let g = 0; while (!st.over && g++ < 40) for (const x of B.step(st)) if (x.t === 'skill' && x.src === p.id && ['lesserheal', 'pheal', 'flashheal', 'greatheal', 'renew', 'pws', 'prayer', 'holynova'].includes(x.skill)) return x.skill; return null; };
-  assert.equal(first(40), 'greatheal'); assert.notEqual(first(39), 'greatheal');
+ok('Greater Heal (40, owner 2026-12-10): the tank sinks hard under heavy hits — the big heal is the main one; not before 40', () => {
+  const count = (lv) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle(party(lv), lv, ['dw_wolf', 'dw_wolf'], s), p = st.heroes[1];
+    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 4; }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
+  const a = count(40), b = count(39);
+  assert.ok((a.greatheal || 0) >= 10 && a.greatheal > (a.flashheal || 0) && a.greatheal > (a.renew || 0), JSON.stringify(a)); assert.equal(b.greatheal || 0, 0);
+});
+ok('while a Shackle holds, no hero hits an area (Classic): mage, paladin, druid, hunter', () => {
+  for (const [cls, spec, skills] of [['mage', 'arcane', ['arcexplosion']], ['mage', 'frost', ['cone', 'frostnova']], ['paladin', 'prot', ['pconsecrate']], ['druid', 'balance', ['hurricane']], ['hunter', 'mm', ['multishot']]]) {
+    let aoe = 0;
+    for (let s = 1; s <= 4; s++) {
+      const st = battle([{ cls, spec, level: 30 }, { cls: 'warrior', spec: 'prot', level: 30 }], 30, ['dw_skeleton', 'dw_skeleton', 'dw_skeleton'], s), h = st.heroes[0];
+      st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; }); const e = st.enemies[2];
+      let g = 0; while (!st.over && g++ < 120) { e.hp = e.maxHp; if (!e.effects.some(f => f.brk)) e.effects.push({ kind: 'stun', brk: true, shackle: true, turns: 99, src: 'hX', name: 'Сковывание нежити' }); for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && skills.includes(x.skill)) aoe++; }
+    }
+    assert.equal(aoe, 0, cls + ' ' + spec);
+  }
 });
 console.log('priest 14-40 passed:', n);

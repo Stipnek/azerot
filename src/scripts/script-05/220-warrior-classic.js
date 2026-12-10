@@ -66,7 +66,7 @@
   function warriorTurn(st, h) {
     const foes = alive(st.enemies); if (!foes.length) return;
     /* Пока на враге оковы жреца (урон их снимает), воин не бьёт по площади — Удар грома, Вихрь (как игроки в Classic). */
-    const shackled = foes.some(function (e) { return e.effects.some(function (f) { return f.brk; }); });
+    const shackled = shackleUp(st);
     const t = focusEnemy(st), multi = foes.length >= 2 && !shackled, mode = h.neutralTraining ? 'none' : h.spec, tank = mode === 'prot';
     const T = h.wt || {};
     const R = function (id) { return (h.wt && h.wt[id]) || protoRank(h, id); }, FX = WARRIOR_TALENT_FX;
