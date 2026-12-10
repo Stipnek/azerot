@@ -41,7 +41,8 @@
     whelp: 'achievement_boss_onyxia',
     orcGrunt: 'achievement_character_orc_male', tharilzun: 'achievement_character_orc_male',
     shadowServant: 'spell_shadow_summonvoidwalker',
-    morganth: 'spell_shadow_animatedead', v56_morbent: 'spell_shadow_animatedead',
+    /* Владелец 2026-12-09: Моргант — человек-чернокнижник, портрет мужчины-человека (не иконка способности). */
+    morganth: 'achievement_character_human_male', v56_morbent: 'spell_shadow_animatedead',
     dw_skeleton: 'spell_shadow_raisedead', dw_morladim: 'spell_shadow_raisedead', v56_skw: 'spell_shadow_raisedead', v56_skm: 'spell_shadow_raisedead', v56_fiend: 'spell_shadow_raisedead', v56_horror: 'spell_shadow_raisedead', v56_raider: 'spell_shadow_raisedead', v56_healer: 'spell_shadow_raisedead', v56_warder: 'spell_shadow_raisedead',
     dw_ghoul: 'achievement_character_undead_male', v56_plague: 'achievement_character_undead_male', v56_insane: 'achievement_character_undead_male',
     v56_eliza: 'achievement_character_undead_female',
@@ -49,7 +50,9 @@
     dw_worgen: 'ability_mount_blackdirewolf', dw_worgenlord: 'ability_mount_blackdirewolf', v56_weaver: 'ability_mount_blackdirewolf', v56_runner: 'ability_mount_blackdirewolf', v56_fang: 'ability_mount_blackdirewolf', v56_tainted: 'ability_mount_blackdirewolf',
     dw_stitches: 'achievement_boss_patchwerk'
   };
-  function enemyWowIcon(u) { const n = u && u.side === 'enemy' && ENEMY_WOW_ICON[u.key]; return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
+  /* Владелец 2026-12-09: питомцы — иконки призыва WoW вместо смайликов (ключ — вид питомца, u.spec). */
+  const PET_WOW_ICON = { imp: 'spell_shadow_summonimp', voidwalker: 'spell_shadow_summonvoidwalker', succubus: 'spell_shadow_summonsuccubus', felhunter: 'spell_shadow_summonfelhunter', wolf: 'ability_hunter_pet_wolf' };
+  function enemyWowIcon(u) { const n = u && (u.side === 'enemy' ? ENEMY_WOW_ICON[u.key] : u.pet && PET_WOW_ICON[u.spec]); return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
   function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec) : (enemyWowIcon(u) || (u ? u.icon : '')); }
 
 
