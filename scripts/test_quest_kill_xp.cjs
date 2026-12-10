@@ -1,0 +1,44 @@
+'use strict';
+// Owner 2026-12-10: every enemy killed in a quest fight gives Classic mob XP, also enemies pulled beyond the quest goals («гриндить пуллом»).
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const load = require('./lib_engine_load.cjs');
+const B = load(), source = load.source('src/scripts/script-06.txt');
+function fn(name) {
+  const start = source.indexOf('  function ' + name + '(');
+  assert.ok(start >= 0, 'function ' + name);
+  let depth = 0;
+  for (let i = source.indexOf('{', start); i < source.length; i++) { if (source[i] === '{') depth++; if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1); }
+  throw new Error('Unclosed ' + name);
+}
+const names = ['questProgress', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
+function ctx(quest) {
+  const given = [];
+  const c = vm.createContext({ B, S: { hero: { qprog: {} } }, QUESTS: [quest], qIdx: () => 0, given,
+    giveXp: e => { given.push(B.xpFor(10, e)); return { main: 0 }; }, syncLevel: () => {}, save: () => true });
+  vm.runInContext(names.map(fn).join('\n'), c);
+  return c;
+}
+const quest = { k: 'wf_pie', goals: [{ enemy: 'goretusk', count: 2, label: 'x', kind: 'kill' }] };
+const lvl = B.ENCOUNTERS.wf_pie.level, one = B.mobXp(10, lvl, false);
+{ // pull path (questK): 2 goal kills + 1 pulled extra, all give XP; goal progress stops at the count
+  const c = ctx(quest);
+  const state = { questK: 'wf_pie', enemies: [{ key: 'goretusk', hp: 0 }, { key: 'goretusk', hp: 0 }, { key: 'goretusk', hp: 0, pulled: true }, { key: 'goretusk', hp: 5 }, { key: 'dummy_src', hp: 0, ghost: true }] };
+  assert.equal(vm.runInContext('questFinishKills(state)', Object.assign(c, { state })), true);
+  assert.deepEqual([...c.given], [3 * one], 'three kills, the ghost and the living enemy give nothing');
+  assert.deepEqual([...c.S.hero.qprog.wf_pie], [2]);
+  vm.runInContext('questFinishKills(state)', c); assert.equal(c.given.length, 1, 'counted once');
+}
+{ // quest already complete: extra pulled kills still give XP
+  const c = ctx(quest); c.S.hero.qprog.wf_pie = [2];
+  c.state = { questK: 'wf_pie', enemies: [{ key: 'goretusk', hp: 0 }] };
+  vm.runInContext('questFinishKills(state)', c);
+  assert.deepEqual([...c.given], [one]);
+}
+{ // victory path without questK, quest without goals: every kill gives XP
+  const c = ctx({ k: 'wf_pie' });
+  c.state = { enemies: [{ key: 'goretusk', hp: 0 }, { key: 'goretusk', hp: 0 }] };
+  assert.equal(vm.runInContext("recordQuestVictory('wf_pie', state)", c), true);
+  assert.deepEqual([...c.given], [2 * one]);
+}
+console.log('Quest-fight kills give Classic mob XP, pulled extras included, once per fight');
