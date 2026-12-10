@@ -34,4 +34,15 @@ ok('tank AI: at 60+ rage Heroic Strike comes first', () => {
   while (!st.over && g++ < 300) { h.rage = 70; for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && x.skill !== 'charge') { assert.equal(x.skill, 'heroicstrike'); seen++; } }
   assert.ok(seen > 0);
 });
+ok('Protection attack is about 65% of Arms (Classic: same strength, one-hander and shield instead of a two-hander)', () => {
+  const W = B.CLASSES.warrior.specs, r = W.prot.atk / W.arms.atk; assert.ok(r >= 0.6 && r <= 0.7, String(r));
+});
+ok('levelling (sim_tank.cjs pass): Protection alone beats two enemies of its level at 10, 14 and 20 in at least 70% of fights', () => {
+  for (const [L, mob] of [[10, 'goretusk'], [14, 'murlocWarrior'], [20, 'dw_ghoul']]) {
+    B.ENCOUNTERS.__tank.level = L; B.ENCOUNTERS.__tank.enemies = [mob, mob]; let w = 0;
+    for (let s = 0; s < 30; s++) { const st = B.createBattle({ encounter: '__tank', level: L, main: 'warrior', seed: s * 7919 + 17, party: [{ cls: 'warrior', spec: 'prot', level: L, race: 'human', statBonuses: { armorFlat: 8, stamina: 1, strength: 1 } }] }); let g = 0; while (!st.over && g++ < 8000) B.step(st); w += st.result === 'win'; }
+    assert.ok(w >= 21, L + ': ' + w + '/30');
+  }
+  B.ENCOUNTERS.__tank.enemies = ['looter', 'looter'];
+});
 console.log(n + ' tests passed');
