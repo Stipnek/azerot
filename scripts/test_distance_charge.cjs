@@ -161,4 +161,34 @@ ok('owner 2026-12-05: bosses are immune to crowd control — no stun, fear, root
   }
   assert.ok(immune > 0, 'immune events for the playback');
 });
+ok('owner 2026-12-09: a boss walked to the hunter; after the tank takes aggro back it returns to the tank (regroup event, no extra turn)', () => {
+  let seen = 0;
+  for (let seed = 1; seed <= 6; seed++) {
+    const st = B.createBattle({ encounter: 'hogger', level: 12, seed, party: [{ cls: 'warrior', spec: 'prot', level: 12, main: true }, { cls: 'hunter', spec: 'mm', level: 12 }] });
+    const [w, h] = st.heroes, boss = st.enemies.find(e => e.boss);
+    /* the hunter pulled aggro and the boss walked to it */
+    boss.near = h.id; boss.approach = 0; boss.aggro = h.id; boss.threat[h.id] = 1e9;
+    h.maxHp = h.hp = 1e7;
+    let ev = until(st, evs => evs.some(x => x.src === boss.id && (x.t === 'dmg' || x.t === 'eskill')), 20);
+    assert.ok(ev && !ev.some(x => x.t === 'regroup' && x.id === boss.id), 'still on the hunter: no regroup');
+    if (!ev.some(x => x.t === 'eskill' && x.src === boss.id && x.id === 'approach')) { assert.ok(!boss.walked); continue; } /* Charge reached it first: it never walked */
+    /* the tank taunts it back */
+    boss.threat[w.id] = 1e10; boss.aggro = w.id; w.maxHp = w.hp = 1e7;
+    ev = until(st, evs => evs.some(x => x.src === boss.id && x.t === 'dmg') || evs.some(x => x.t === 'regroup' && x.id === boss.id), 20);
+    if (!ev || boss.hp <= 0) continue;
+    const rg = ev.filter(x => x.t === 'regroup' && x.id === boss.id);
+    assert.equal(JSON.stringify(rg.map(x => [x.id, x.tgt])), JSON.stringify([[boss.id, w.id]]), 'one regroup to the tank');
+    assert.ok(ev.findIndex(x => x.t === 'act' && x.id === boss.id) < ev.indexOf(rg[0]), 'shown during the boss turn');
+    assert.ok(ev.some(x => x.t === 'dmg' && x.src === boss.id && x.tgt === w.id), 'and it attacks the tank on the same turn');
+    assert.equal(boss.near, w.id);
+    assert.ok(st.log.some(l => /возвращается к /.test(l.text)), 'log line');
+    ev = until(st, evs => evs.some(x => x.src === boss.id && x.t === 'dmg'), 20);
+    assert.ok(!ev || !ev.some(x => x.t === 'regroup' && x.id === boss.id), 'only once');
+    seen++;
+  }
+  assert.ok(seen >= 4, 'checked in ' + seen + ' fights');
+  /* the tank never left: no regroup in an ordinary fight with a melee party */
+  const st = B.createBattle({ encounter: 'hogger', level: 12, seed: 2, party: [{ cls: 'warrior', spec: 'prot', level: 12, main: true }, { cls: 'paladin', spec: 'ret', level: 12 }] });
+  let g = 0; while (!st.over && g++ < 300) { B.step(st); assert.ok(!st.events.some(x => x.t === 'regroup'), 'melee party: nothing to return from'); }
+});
 console.log(n, 'distance/Charge/kite checks passed');
