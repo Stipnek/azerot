@@ -90,8 +90,13 @@
     const raw = items[id], n = raw === true ? 1 : typeof raw === 'number' ? raw : typeof raw === 'string' && /^[0-9]+$/.test(raw) ? Number(raw) : 0;
     return Number.isSafeInteger(n) && n > 0 ? n : 0;
   }
+  /* Квестовая машина (владелец 2026-12-10, docs/quests/MACHINE.md): данные квестов из файлов зон. var, а не const: загрузка сохранения (060)
+     чистит инвентарь по worldQuestItems раньше, чем идут поздние проходы (370), и части скрипта проверяются в тестах по отдельности. */
+  var QUEST_DATA = __AZEROT_DATA_QUEST_DATA__;
   function worldQuestItems() {
-    return [{id:'quest:ef_bundle:wood',name:'Связка древесины',questKey:'ef_bundle',questItem:true}];
+    const wood = [{id:'quest:ef_bundle:wood',name:'Связка древесины',short:'Древесина',questKey:'ef_bundle',questItem:true}];
+    if (typeof QUEST_DATA === 'undefined' || !QUEST_DATA) return wood;
+    return wood.concat(Object.keys(QUEST_DATA.quests).filter(k=>QUEST_DATA.quests[k].gather).map(k=>{const g=QUEST_DATA.quests[k].gather;return {id:'quest:'+k+':'+g.item,name:g.name,short:g.short,questKey:k,questItem:true};}));
   }
   function renderWorldQuestBag(root) {
     if (!S.hero) return;
@@ -101,7 +106,7 @@
     if (!rows.length) return;
     for (const item of rows) {
       const n=inventoryCount(S.hero.items,item.id), cell=document.createElement('div');
-      const button=gearButton('Древесина',function () { (root.querySelector('.az-gear-footer')||detail).textContent=item.name+' ×'+n+' · Предмет задания. Нельзя надеть или продать.'; });
+      const button=gearButton(item.short,function () { (root.querySelector('.az-gear-footer')||detail).textContent=item.name+' ×'+n+' · Предмет задания. Нельзя надеть или продать.'; });
       button.className='az573-cell';
       button.style.cssText='font-size:10px;overflow-wrap:anywhere';
       button.setAttribute('aria-label',item.name+', количество '+n+', предмет задания');

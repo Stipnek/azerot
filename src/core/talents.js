@@ -52,7 +52,8 @@
     }
     function effect(id) { const n = NODE[id]; return n && !n.unavailable ? n.text : null; }
     for (let l = 1; l <= LEVEL_MAX; l++) { const v = validate(line(l), l); if (!v.ok) throw new Error('Invalid talent line ' + def.key + ' at ' + l + ': ' + v.errors.join('; ')); }
-    if (def.line.length < talentPoints(XPC.cap)) throw new Error('Talent line too short: ' + def.key);
+    /* Линии спутников написаны до 30 уровня; с потолком 60 (владелец 2026-12-10) выше 30 спутник просто не тратит новые очки. */
+    if (def.line.length < talentPoints(Math.min(XPC.cap, 30))) throw new Error('Talent line too short: ' + def.key);
     return Object.freeze({ key: def.key, TREE: TREE, CONFIG: CONFIG, LINE: Object.freeze(def.line.slice()), points: talentPoints, tierLevel: talentTierLevel, validate: validate, change: change, line: line, rank: rank, actives: actives, slots: slots, effect: effect, apply: def.apply });
   }
   return Object.freeze({ TALENT_CFG: TALENT_CFG, talentPoints: talentPoints, talentTierLevel: talentTierLevel, talentValidate: talentValidate, makeTalentRules: makeTalentRules });

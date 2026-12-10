@@ -48,7 +48,24 @@
     v56_eliza: 'achievement_character_undead_female',
     dw_shade: 'spell_holy_senseundead', v56_stalvan: 'spell_holy_senseundead',
     dw_worgen: 'ability_mount_blackdirewolf', dw_worgenlord: 'ability_mount_blackdirewolf', v56_weaver: 'ability_mount_blackdirewolf', v56_runner: 'ability_mount_blackdirewolf', v56_fang: 'ability_mount_blackdirewolf', v56_tainted: 'ability_mount_blackdirewolf',
-    dw_stitches: 'achievement_boss_patchwerk'
+    dw_stitches: 'achievement_boss_patchwerk',
+    /* 2026-12-10: враги квестовой машины (Красногорье, Болотина, Хилсбрад, Альтерак) — свои иконки по виду существа, не иконка базового врага. */
+    rr_bellygrub: 'ability_hunter_pet_boar',
+    rr_bchampion: 'achievement_character_orc_male', wt_dmscout: 'achievement_character_orc_male', wt_dmgrunt: 'achievement_character_orc_male', wt_nekrosh: 'achievement_character_orc_male',
+    wt_bluegill: 'achievement_reputation_murlocoracle', wt_gobbler: 'achievement_reputation_murlocoracle', hb_tidehunter: 'achievement_reputation_murlocoracle', hb_oracle: 'achievement_reputation_murlocoracle', hb_muckdweller: 'achievement_reputation_murlocoracle', hb_coastrunner: 'achievement_reputation_murlocoracle', hb_shorehunter: 'achievement_reputation_murlocoracle', hb_siren: 'achievement_reputation_murlocoracle',
+    wt_sailor: 'spell_shadow_raisedead', wt_marine: 'spell_shadow_raisedead', wt_snellig: 'spell_shadow_raisedead', wt_halyndor: 'spell_shadow_raisedead',
+    wt_mgnoll: 'ability_hunter_pet_hyena', wt_mongrel: 'ability_hunter_pet_hyena',
+    wt_fen: 'spell_nature_naturetouchdecay',
+    wt_ycroc: 'ability_hunter_pet_crocolisk', wt_gcroc: 'ability_hunter_pet_crocolisk',
+    wt_ooze: 'inv_misc_slime_01',
+    wt_screecher: 'ability_hunter_pet_raptor', wt_mraptor: 'ability_hunter_pet_raptor', wt_scythe: 'ability_hunter_pet_raptor', wt_razormaw: 'ability_hunter_pet_raptor', wt_sarltooth: 'ability_hunter_pet_raptor',
+    wt_diron: 'achievement_character_dwarf_male', wt_tunneler: 'achievement_character_dwarf_male', wt_saboteur: 'achievement_character_dwarf_male', wt_balgaras: 'achievement_character_dwarf_male',
+    hb_footpad: 'achievement_character_human_male', hb_thief: 'achievement_character_human_male', al_spy: 'achievement_character_human_male', al_sentry: 'achievement_character_human_male', al_saboteur: 'achievement_character_human_male', al_assassin: 'achievement_character_human_male', al_shadowy: 'achievement_character_human_male', al_nagaz: 'achievement_character_human_male', al_vardus: 'achievement_character_human_male',
+    al_wizard: 'spell_frost_frostbolt02',
+    al_argus: 'spell_shadow_shadowbolt',
+    hb_lion: 'ability_hunter_pet_cat', hb_hlion: 'ability_hunter_pet_cat',
+    hb_snapjaw: 'ability_hunter_pet_turtle',
+    al_ogre: 'achievement_reputation_ogre', al_brute: 'achievement_reputation_ogre', al_warmonger: 'achievement_reputation_ogre'
   };
   /* Владелец 2026-12-09: питомцы — иконки призыва WoW вместо смайликов (ключ — вид питомца, u.spec). */
   const PET_WOW_ICON = { imp: 'spell_shadow_summonimp', voidwalker: 'spell_shadow_summonvoidwalker', succubus: 'spell_shadow_summonsuccubus', felhunter: 'spell_shadow_summonfelhunter', wolf: 'ability_hunter_pet_wolf' };

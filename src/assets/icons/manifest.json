@@ -82,13 +82,29 @@
    "bytes": 1781,
    "sha256": "c6cf53bc41bcf78ca73b51edf06423f5d41ebd99b56325fc92d1b3d23d9d0c70"
   },
+  "ability_hunter_pet_cat": {
+   "bytes": 1837,
+   "sha256": "65da381b50dbc8ddfc83a2c8a8e657b44c2418f3f228a60e4a46f5e41fb17714"
+  },
+  "ability_hunter_pet_crocolisk": {
+   "bytes": 1665,
+   "sha256": "8bc37febe76311c24fee84770b17cf5f5f14f99a516ef4d572b25aec68e33fdc"
+  },
   "ability_hunter_pet_hyena": {
    "bytes": 1849,
    "sha256": "4993239090a21a79c82b4c7d0749cc250add220c543ef372045a520b48285e8d"
   },
+  "ability_hunter_pet_raptor": {
+   "bytes": 1622,
+   "sha256": "86114ceeb7079f8da6aa2bea22b31fa3afd5b9ee5800d73d43f24523224fbb9e"
+  },
   "ability_hunter_pet_spider": {
    "bytes": 1828,
    "sha256": "297a49555132a5e621b5ed6de3884243f80798b6c60fbffeab14c171f0038632"
+  },
+  "ability_hunter_pet_turtle": {
+   "bytes": 1735,
+   "sha256": "6836f837103a10abfe489f4a6feec7948b24fcca463c59f73178358ab5c30ed7"
   },
   "ability_hunter_pet_vulture": {
    "bytes": 1746,
@@ -318,6 +334,10 @@
    "bytes": 1682,
    "sha256": "7ba5fc26c67d2ea45614ef21928abdfc29d0c5cacad8a612eb8232e2c5d4c929"
   },
+  "achievement_character_dwarf_male": {
+   "bytes": 1978,
+   "sha256": "7a36179adc9f994bb838e49fe03a3b5085b3c670a720acdb2ee769c202968436"
+  },
   "achievement_character_human_female": {
    "bytes": 1893,
    "sha256": "412d89116f6627ee17ee0cec7548bb5fe55977dcd167e2d4b61884e2e5463429"
@@ -446,6 +466,14 @@
    "bytes": 1683,
    "sha256": "126bec9437f278236117176997fe39e27b43ca7a27786cda22bd8222dfb954f3"
   },
+  "inv_misc_food_58": {
+   "bytes": 1917,
+   "sha256": "d9cefccbf0bed62ea263f567b9ba04c5900acaec115fb73cbb86c0ded599b5c8"
+  },
+  "inv_misc_food_wheat_02": {
+   "bytes": 1615,
+   "sha256": "5a04d7751c41373cc402459d50f0a3befb8f6aff980ce0c881fdfb5b53ff8a6b"
+  },
   "inv_misc_gear_01": {
    "bytes": 1838,
    "sha256": "fb090b995c7dd4a40557ff711afb900d411c46a4ec892b6d4c4651d67e9ea53f"
@@ -470,6 +498,10 @@
    "bytes": 1722,
    "sha256": "afbf331c148296dc35ccb46ea670d65d96341682ad116f3c1f0d6a8b8c9724e7"
   },
+  "inv_misc_slime_01": {
+   "bytes": 2202,
+   "sha256": "775a70a8f384005771d1878acfb8d02f9bdec6cbd4dcd32acc0fb76946b03ffa"
+  },
   "inv_shield_05": {
    "bytes": 2037,
    "sha256": "9240c4884de15af74760f4c46be6221548bc17c3d15b9071f88f0a2400acbdfa"
@@ -486,6 +518,10 @@
    "bytes": 1984,
    "sha256": "73e50f9df82c747a7ce93d5f79c79027a9903600fffae07d5d03618b349014e1"
   },
+  "inv_stone_09": {
+   "bytes": 1350,
+   "sha256": "fcb8ebaba7efa100be9f6b4852e8077b549d169abcbd40f99cb945a8ca7f657a"
+  },
   "inv_sword_04": {
    "bytes": 1379,
    "sha256": "83ba186ef6764b623972040e5d6397bec635c2f27fef0390eb7e3d9bb9b03e30"
@@ -501,6 +537,10 @@
   "inv_sword_48": {
    "bytes": 2223,
    "sha256": "a17e5a162d969fcd2aa89dd195efaa3047adff304a2ea0ee1c74603fec403b93"
+  },
+  "inv_torch_lit": {
+   "bytes": 1437,
+   "sha256": "c60ea5994e771d06efe30188cf2991a45c0c36a982da86a64643008ce71126e7"
   },
   "inv_tradeskillitem_03": {
    "bytes": 1909,
@@ -909,6 +949,10 @@
   "spell_nature_naturesblessing": {
    "bytes": 1997,
    "sha256": "753cb1a8e7d520a489314dfa442d7dab6ce6bd5a4b6b4d3e712a6c69a73e4d3f"
+  },
+  "spell_nature_naturetouchdecay": {
+   "bytes": 1867,
+   "sha256": "1274b2711fdbcef64e7d71c14fc1e3b4ea14a5ad151498db16739546a4881286"
   },
   "spell_nature_nullifydisease": {
    "bytes": 2490,

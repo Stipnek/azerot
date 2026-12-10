@@ -125,6 +125,7 @@
     clearTimeout(timer); clearTimeout(autoTimer); st = null; run = null; S.amb = null; playing = false;
     showWorld('map');
     if (amb && won && amb.resume) amb.resume();
+    else if (amb && amb.fail) amb.fail();
     else if (amb) $('jmsg').textContent = 'Засада не отбита: ничего не потеряно, попробуй ещё раз.';
   }
 

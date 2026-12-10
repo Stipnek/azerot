@@ -1,0 +1,123 @@
+"""Classic quest mechanics (owner 2026-12-10: «хочу чтобы нормально эти квесты делались»): Nek'rosh's Gambit (465) burns
+guarded catapults (the first click on a catapult always fights its guard, a lost fight keeps the guard), Missing In Action (219)
+escorts Corporal Keeshan to Lakeshire through two waves of pursuers (a lost wave loses Keeshan, the quest stays taken).
+Built preview/index.html, synthetic save, test-only hooks injected into the served HTML (not into sources). Fights are ended
+through toPrep() with a forced result, so no combat balance is tested."""
+import functools
+import http.server
+import json
+from pathlib import Path
+import threading
+from playwright.sync_api import sync_playwright
+
+OUT = Path('test-results/quest-mechanics')
+OUT.mkdir(parents=True, exist_ok=True)
+KEY = 'azeroth-ab-setup-v5'
+html = Path('preview/index.html').read_text(encoding='utf-8')
+anchor = '  if (S.chars.length) showSelect(); else openCreate();'
+assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
+hook = r'''
+  window.__qg = {
+    prepare: function(k, state, zone, at, xp) {
+      if (xp) { S.hero.hxp.me=xp; syncLevel(); }
+      const q=QUESTS.find(x=>x.k===k);
+      if (!q) throw Error(k+' missing from built game');
+      if (QUESTS.filter(x=>x.k===k).length!==1) throw Error(k+' must be registered once');
+      (q.need||[]).forEach(n=>{S.hero.q[n]=3;});
+      S.hero.q[k]=state; S.hero.items={}; S.hero.qprog={};
+      S.hero.zone=zone; S.hero.at=at; S.hero.pos=spot(at); S.qsel=k; S.qopen=false;
+      if(save()!==true) throw Error('Fixture save failed');
+      renderMap();
+    },
+    amb: function(){const e=B.ENCOUNTERS.ambush;return e?{enemies:e.enemies.slice(),name:e.name}:null;},
+    note: function(){const n=document.querySelector('#map .az-gather-note');return n?n.textContent:'';},
+    cleared: function(k){return elwynnGatherState(k).cleared;},
+    info: function(k){const C=GATHER[k]?elwynnGatherCfg(k):null,g=C?elwynnGatherState(k):{};return {state:qState(k),have:C?elwynnGatherHave(k):0,count:C&&C.count,nodes:C?elwynnGatherNodes(k):[],pending:g.pending,at:S.hero.at,walking:!!S.walk,busy:!!S.gatherBusy,battle:!$('battle').hidden,item:C&&C.item,text:B.ENCOUNTERS[k].text,places:C?C.nodes.map(n=>n.at):[],bag:worldQuestItems().map(i=>i.id)};},
+    saved: function(k){const o=JSON.parse(localStorage.getItem('azeroth-ab-setup-v5'));const h=o.chars.find(c=>c.id===o.cur);return {q:h.q[k]||0,items:h.items||{}};},
+    go: function(k){goDo(k);}, turn: function(k){goTurn(k);},
+    click: function(i,k){elwynnGatherClick(i,k);},
+    roll: function(v){window.__AZ_GATHER_ROLL=v;},
+    endBattle: function(win){if(!st)throw Error('no battle');st.over=true;st.result=win?'win':'lose';toPrep();},
+    xp: function(){return S.hero.hxp.me;},
+    why: function(k){const i=qIdx(k);return {open:qOpen(i),free:elwynnGatherFree(),lvl:S.level,st:qState(k),at:S.hero.at,need:QUESTS[i].need,min:QUESTS[i].minLevel,t:QUESTS[i].t};}
+  };
+'''
+html = html.replace(anchor, hook + anchor, 1)
+hero = {'id':'qm-browser','name':'Проводник','race':'human','cls':'warrior','level':25,'xpCurve':2,'hxp':{'me':330000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{'tutorial57_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','v57onboarding':False,'v57migrated':True,'intro':{'elwynn':1,'westfall':1,'redridge':1,'wetlands':1},'items':{},'gear':{},'money':0}
+saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':False}
+server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url = 'http://127.0.0.1:' + str(server.server_port) + '/'
+checks = []
+def T(page, expr):
+    return page.evaluate('()=>{const t=window.__qg;'+expr+'}')
+def enter(page):
+    page.locator('#sel-enter').click(timeout=30000)
+    page.locator('#bnav [data-tab="map"]').wait_for(state='visible', timeout=30000)
+def settle(page, k):
+    page.wait_for_function('(k)=>{const i=window.__qg.info(k);return !i.walking&&!i.busy;}', arg=k, timeout=20000)
+def battle(page, k):
+    page.wait_for_function('(k)=>window.__qg.info(k).battle', arg=k, timeout=20000)
+try:
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            context = browser.new_context(viewport={'width':1280,'height':900})
+            page = context.new_page(); errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.route(url, lambda route: route.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
+            page.add_init_script('Math.random=()=>0.99;')  # no road ambush
+            page.goto(url, wait_until='load', timeout=90000)
+            page.evaluate('(d)=>localStorage.setItem(d.key,d.value)', {'key':KEY,'value':json.dumps(saved,ensure_ascii=False)})
+            page.reload(wait_until='load'); enter(page)
+            # Nek'rosh's Gambit: guarded catapults
+            k = 'wt_gambit'; J = json.dumps(k)
+            I = lambda: T(page, 'return t.info(%s);' % J)
+            T(page, 't.prepare(%s,0,"wetlands","wt_dig",330000);' % J)
+            T(page, 't.go(%s);' % J); settle(page, k); assert I()['state'] == 1, T(page, 'return t.why(%s);' % J)
+            T(page, 't.go(%s);' % J); settle(page, k)
+            i1 = I(); assert i1['count'] == 3 and len(i1['nodes']) == 3 and i1['at'] == 'wt_nekrosh', i1
+            assert page.locator('#map [data-az-gk="wt_gambit"]').count() == 3
+            page.locator('#map').screenshot(path=str(OUT / 'gambit-nodes.png'))
+            n0, n1 = i1['nodes'][0], i1['nodes'][1]
+            T(page, 't.click(%d,%s);' % (n0, J)); battle(page, k)
+            a = T(page, 'return t.amb();'); assert a['enemies'] == ['wt_dmgrunt', 'wt_dmgrunt'] and a['name'] == 'Охрана катапульты', a
+            assert I()['pending'] == n0 and I()['have'] == 0
+            T(page, 't.endBattle(false);')
+            assert I()['pending'] == n0 and T(page, 'return t.cleared(%s);' % J) == 0, 'a lost fight keeps the guard'
+            T(page, 't.click(%d,%s);' % (n1, J)); assert 'охрану' in T(page, 'return t.note();')
+            T(page, 't.click(%d,%s);' % (n0, J)); battle(page, k); T(page, 't.endBattle(true);')
+            assert I()['pending'] == -1 and T(page, 'return t.cleared(%s);' % J) == 1 << n0 and I()['have'] == 0
+            T(page, 't.click(%d,%s);' % (n0, J)); assert I()['busy'] and not I()['battle'], 'a cleared catapult burns without a fight'
+            settle(page, k); assert I()['have'] == 1
+            for _ in range(2):
+                n = I()['nodes'][0]
+                T(page, 't.click(%d,%s);' % (n, J)); battle(page, k); T(page, 't.endBattle(true);')
+                T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
+            assert I()['have'] == 3 and I()['state'] == 2, I()
+            T(page, 't.turn(%s);' % J); page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
+            assert I()['at'] == 'wt_dig'
+            checks.append({'quest': k, 'passed': ['3 guarded catapults', 'first click fights two Dragonmaw grunts', 'lost fight keeps the guard and blocks other nodes', 'cleared catapult burns without a fight', 'hand-in at Captain Stoutfist (wt_dig)']})
+            # Missing In Action: escort with two waves
+            k = 'rr_keeshan'; J = json.dumps(k)
+            T(page, 't.prepare(%s,1,"redridge","orcs",330000);' % J)
+            T(page, 't.go(%s);' % J); battle(page, k)
+            assert T(page, 'return t.amb();')['enemies'] == ['orcGrunt', 'orcGrunt']
+            T(page, 't.endBattle(false);')
+            assert I()['state'] == 1 and 'Кишан потерян' in T(page, 'return t.note();'), 'a lost wave loses Keeshan, quest stays taken'
+            T(page, 't.go(%s);' % J); battle(page, k); T(page, 't.endBattle(true);')
+            battle(page, k)
+            assert T(page, 'return t.amb();')['enemies'] == ['orcGrunt', 'rr_bchampion'], 'second wave on the road'
+            assert I()['at'] is None, 'second wave stops the walk midway'
+            T(page, 't.endBattle(true);')
+            page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
+            assert I()['at'] == 'lakeshire'
+            checks.append({'quest': k, 'passed': ['wave 1 at the camp', 'lost wave keeps the quest taken', 'wave 2 midway to Lakeshire', 'arrival completes and hands in at Lakeshire']})
+            assert not errors, errors
+            context.close()
+        finally:
+            browser.close()
+finally:
+    server.shutdown(); server.server_close()
+    (OUT / 'results.json').write_text(json.dumps({'checks': checks, 'scope': 'Built preview/index.html in Chromium with a synthetic save and injected test hooks; road ambush disabled via Math.random; fights ended through toPrep() with a forced result.'}, ensure_ascii=False, indent=2), encoding='utf-8')
+print('Quest mechanics browser test passed:', json.dumps(checks, ensure_ascii=False))

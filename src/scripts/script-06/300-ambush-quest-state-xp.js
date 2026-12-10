@@ -1,12 +1,28 @@
   /* Случайная встреча по дороге к заданию: соло-бой мейна с двумя обычными врагами зоны его уровня. */
-  function ambush(resume) {
-    const p = mePos(), lv = Math.max(1, Math.min(B.XPC.cap, S.level)), hz = heroZone();
-    const pools = hz === 'duskwood' ? ['dw_wolf', 'dw_spider', 'dw_skeleton'] : hz === 'westfall' ? ['goretusk', 'vulture', 'looter'] : hz === 'redridge' ? ['gnollRunt', 'tarantula', 'murlocWarrior'] : p.y < 56 ? ['wolf', 'kobold', 'thief'] : p.x > 60 ? ['murloc', 'wolf', 'thief'] : p.x < 32 ? ['thief', 'boar', 'gnollRunt'] : ['boar', 'kobold', 'thief'];
-    const sp = pools[Math.floor(Math.random() * pools.length)], cap = { dw_wolf: 2, dw_spider: 2, dw_skeleton: 2, gnollRunt: 2, boar: 2, thief: 2, goretusk: 2, looter: 2, tarantula: 2, murlocWarrior: 2 }[sp] || 3;
+  /* 2026-12-10: zones from the quest machine (Wetlands, Hillsbrad, Alterac) had no ambush pool and fell back to Elwynn's wolves and kobolds.
+     Their pool is the ordinary enemies of the zone's one-hero quest fights (no bosses). */
+  const AMBUSH_ZONE_POOL = {};
+  function ambushZonePool(hz) {
+    if (AMBUSH_ZONE_POOL[hz]) return AMBUSH_ZONE_POOL[hz];
+    const seen = {};
+    QUESTS.forEach(function (q) {
+      const e = B.ENCOUNTERS[q.k], pl = PLACES[q.d];
+      if (!e || !pl || pl.z !== hz || e.type !== 'solo' || e.size !== 1) return;
+      (e.enemies || []).forEach(function (k) { const en = B.ENEMIES[k]; if (en && en.hp < 1000) seen[k] = 1; });
+    });
+    return (AMBUSH_ZONE_POOL[hz] = Object.keys(seen));
+  }
+  /* opts (optional): enemies (exact list), level, name, text, fail (called when the fight is lost) — escort waves and guarded gather nodes. */
+  function ambush(resume, opts) {
+    const p = mePos(), hz = heroZone(), o = opts || {}, lv = Math.max(1, Math.min(B.XPC.cap, o.level || S.level));
+    const own = ['elwynn', 'duskwood', 'westfall', 'redridge'].indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
+    const pools = own || (hz === 'duskwood' ? ['dw_wolf', 'dw_spider', 'dw_skeleton'] : hz === 'westfall' ? ['goretusk', 'vulture', 'looter'] : hz === 'redridge' ? ['gnollRunt', 'tarantula', 'murlocWarrior'] : p.y < 56 ? ['wolf', 'kobold', 'thief'] : p.x > 60 ? ['murloc', 'wolf', 'thief'] : p.x < 32 ? ['thief', 'boar', 'gnollRunt'] : ['boar', 'kobold', 'thief']);
+    const sp = pools[Math.floor(Math.random() * pools.length)], cap = { dw_wolf: 2, dw_spider: 2, dw_skeleton: 2, gnollRunt: 2, boar: 2, thief: 2, goretusk: 2, looter: 2, tarantula: 2, murlocWarrior: 2 }[sp] || (own ? 2 : 3);
     const n = Math.min(cap, B.SOLO_MAX_ENEMIES || 3, 1 + Math.floor(Math.random() * 3)); /* BAL-04: засада — одиночный бой, не больше SOLO_MAX_ENEMIES врагов */
-    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, xpMult: 0.25 * n, cnt: n,
-      text: 'В пути на тебя напали', tip: '', enemies: Array(n).fill(sp) };
-    S.amb = { resume: resume };
+    const list = o.enemies ? o.enemies.slice(0, B.SOLO_MAX_ENEMIES || 3) : Array(n).fill(sp);
+    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, xpMult: 0.25 * list.length, cnt: list.length,
+      text: o.text || 'В пути на тебя напали', tip: '', enemies: list };
+    S.amb = { resume: resume, fail: o.fail };
     const wc = $('map').querySelector('.wcap'); if (wc) wc.remove();
     $('map').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">⚔ Засада!</div>');
     setTimeout(function () { run = null; lines = []; beginBattle('ambush', null); }, 900);

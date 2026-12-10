@@ -29,6 +29,8 @@ jobs:
       - run: python3 scripts/test_elite_frame_browser.py
       - run: python3 scripts/test_quest_sound_browser.py
       - run: python3 scripts/test_skill_sound_browser.py
+      - run: python3 scripts/test_quest_gather_browser.py
+      - run: python3 scripts/test_quest_mechanics_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

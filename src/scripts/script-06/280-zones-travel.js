@@ -188,6 +188,6 @@
   function goTake(k) { return legacyElwynnGoTake(k); }
   function goTurn(k) { return legacyElwynnGoTurn(k); }
   function goDo(k) {
-    if (k === elwynnGatherCfg().key) return elwynnGatherGo(k);
+    if (GATHER[k]) return elwynnGatherGo(k);
     return legacyElwynnGoDo(k);
   }

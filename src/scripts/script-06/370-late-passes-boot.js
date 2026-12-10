@@ -26,6 +26,47 @@
       B.ENCOUNTERS.ef_bundle.verb = 'Собрать';
     }
   }
+  // Quest machine (owner 2026-12-10, docs/quests/MACHINE.md): prerequisites, required levels and the quests brought back from their
+  // pre-V57 records (restore, with quest/enc overrides), new quests (new: quest record + encounter), gather quests (gather) and enemy clones
+  // (enemies) come from the zone files (src/quests/zones/*.json) through scripts/build_quest_data.py. Edit the zone file, not this code.
+  // Runs after the final V57 removal pass and the Eagan/bundle restores, so nothing here is re-expanded.
+  (function () {
+    /* QUEST_DATA: 020-quest-gear-inventory.js */
+    const present = new Set(QUESTS.map(function (q) { return q.k; }));
+    Object.keys(QUEST_DATA.places || {}).forEach(function (k) {
+      const p = QUEST_DATA.places[k];
+      if (ZONES[p.z]) PLACES[k] = Object.assign({}, PLACES[k] || {}, p);
+    });
+    (QUEST_DATA.roads || []).forEach(function (r) {
+      if (PLACES[r[0]] && PLACES[r[1]] && !ROADS.some(function (x) { return (x[0] === r[0] && x[1] === r[1]) || (x[0] === r[1] && x[1] === r[0]); })) ROADS.push([r[0], r[1]]);
+    });
+    Object.keys(QUEST_DATA.enemies || {}).forEach(function (k) {
+      const e = QUEST_DATA.enemies[k];
+      if (!B.ENEMIES[k] && B.ENEMIES[e.base]) B.ENEMIES[k] = Object.assign({}, B.ENEMIES[e.base], e.set);
+    });
+    Object.keys(QUEST_DATA.quests).forEach(function (k) {
+      const d = QUEST_DATA.quests[k];
+      if ((!d.restore && !d.new) || present.has(k)) return;
+      const o = d.new ? Object.assign({ k: k, need: [], goals: [] }, d.quest) : V57_OLD_QUESTS.get(k) && Object.assign({}, V57_OLD_QUESTS.get(k), d.quest || {});
+      if (!o || !PLACES[o.t] || !PLACES[o.d] || (o.e && !PLACES[o.e])) return;
+      if (d.new) {
+        if (B.ENCOUNTERS[k] || !d.enc.enemies.every(function (id) { return B.ENEMIES[id]; }) || !(o.goals || []).every(function (g) { return B.ENEMIES[g.enemy]; })) return;
+        B.ENCOUNTERS[k] = Object.assign({}, d.enc);
+      } else if (d.enc && B.ENCOUNTERS[k]) Object.assign(B.ENCOUNTERS[k], d.enc);
+      if (!encOf(k)) return;
+      if (d.gather) { gatherRegister(k, d.gather, d.gather.classicId); if (!GATHER[k]) return; o.gather = { originalCount: d.gather.originalCount, count: d.gather.count }; }
+      if (d.gather && d.gather.guard && !d.gather.guard.every(function (id) { return B.ENEMIES[id]; })) return;
+      if (d.escort) { if (!d.escort.waves.every(function (w) { return w.every(function (id) { return B.ENEMIES[id]; }); })) return; ESCORT[k] = Object.freeze(d.escort); }
+      QUESTS.push(Object.assign(o, { classicImport: true })); present.add(k);
+    });
+    QUESTS.forEach(function (q) { const d = QUEST_DATA.quests[q.k]; if (d) { q.need = d.need.filter(function (k) { return present.has(k); }); q.minLevel = d.minLevel; } });
+    // Classic quest XP (engine CLASSIC_QUEST_XP, same generator) also for encounters created in script-06.
+    Object.keys(B.CLASSIC_QUEST_XP).forEach(function (k) { if (B.ENCOUNTERS[k]) B.ENCOUNTERS[k].classicXp = B.CLASSIC_QUEST_XP[k]; });
+    // Owner 2026-12-10 (В62): no more than killCap per kill goal («а то скучно будет»); earlier progress above it shows as done (questProgress).
+    QUESTS.forEach(function (q) { (q.goals || []).forEach(function (g) { if (g.kind === 'kill' && g.count > QUEST_DATA.killCap) g.count = QUEST_DATA.killCap; }); });
+    // Revision Б5: a kill goal is labelled with the name of the enemy that is actually fought and counted.
+    QUESTS.forEach(function (q) { (q.goals || []).forEach(function (g) { const e = g.kind === 'kill' && B.ENEMIES[g.enemy]; if (e && e.name) g.label = e.name; }); });
+  })();
   v571Services();
   /* Владелец, 27 ноября: на широком экране без выбранного задания журнал сжимался до двух строк, а под ним стояла плашка «Приключения в Азероте».
      Теперь журнал занимает всю правую колонку, пока задание не выбрано; плашка не показывается. Телефон не затронут. */

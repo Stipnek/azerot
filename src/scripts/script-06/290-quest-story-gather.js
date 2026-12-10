@@ -89,26 +89,44 @@
   }
   /* ELWYNN_GATHER (задача #24): сбор на карте, пилот Раелена. Classic 5545 A Bundle of Trouble: 8 связок; согласованная адаптация — 4.
      Обычный сбор идёт на экране карты (~2 с, полоса на метке). Иконка метки — значок предмета Wowhead inv_tradeskillitem_03 (src/assets/icons/), встроена в сборку; бой только при нападении через существующую засаду.
-     Шанс нападения при сборе 5% (утверждено владельцем 26 ноября); настройка attackChance. */
-  function elwynnGatherCfg() {
-    return elwynnGatherCfg.v || (elwynnGatherCfg.v = Object.freeze({ key: 'ef_bundle', classicId: 5545, originalCount: 8, count: 4,
-      item: 'quest:ef_bundle:wood', place: 'eastvale', ms: 2000, attackChance: 0.05, interruptAt: 0.6,
-      nodes: Object.freeze([{ x: 91.5, y: 59 }, { x: 86.5, y: 61 }, { x: 82.5, y: 65.5 }, { x: 89, y: 65 }, { x: 76.5, y: 64 }, { x: 86, y: 69.5 }]) }));
+     Шанс нападения при сборе 5% (утверждено владельцем 26 ноября); настройка attackChance.
+     Квестовая машина (владелец 2026-12-10, «квесты на сбор вернуть, иконки как у айтема»): тот же сбор для любого квеста. Настройки и тексты
+     остальных квестов на сбор — в файле зоны (поле gather, docs/quests/MACHINE.md); регистрирует их gatherRegister из 370. Ключ сохранения
+     прежний: hero.qprog['<квест>:gather'], предмет 'quest:<квест>:<предмет>'. Без ключа функции работают с ef_bundle, как раньше. */
+  const GATHER = { ef_bundle: Object.freeze({ key: 'ef_bundle', classicId: 5545, originalCount: 8, count: 4,
+    item: 'quest:ef_bundle:wood', name: 'Связка древесины', short: 'Древесина', icon: '', place: 'eastvale', ms: 2000, attackChance: 0.05, interruptAt: 0.6,
+    nodes: Object.freeze([{ x: 91.5, y: 59 }, { x: 86.5, y: 61 }, { x: 82.5, y: 65.5 }, { x: 89, y: 65 }, { x: 76.5, y: 64 }, { x: 86, y: 69.5 }]),
+    msg: Object.freeze({ accept: 'Задание принято. Выбери связку древесины на карте.', pick: 'Выбери связку древесины на карте.', arrive: 'Ты у лесопилки. Выбери связку.',
+      stop: 'Сбор прерван: связка не засчитана.', pend: 'Сначала отбейся у прерванной связки (⚔).', busy: 'Собираешь связку древесины… Нажми на неё ещё раз, чтобы прервать.',
+      saveFail: 'Не удалось сохранить игру: связка не засчитана. Сбор остановлен.', bring: 'Отнеси древесину бригадиру Раелену.', inBag: 'Связка в сумке: ',
+      won: 'Нападение отбито. Связка осталась на месте — её можно собрать.', ambush: 'Нападение у лесопилки', lPend: 'Связка древесины: нападение не отбито, начать бой',
+      lBusy: 'Связка древесины: идёт сбор, нажми, чтобы прервать', lTake: 'Собрать связку древесины', toPlace: 'К лесопилке',
+      progress: 'Связки древесины в сумке: ', progressTail: '. Выбирай связки на карте у лесопилки; во время сбора могут напасть.', needA: 'Нужно ', needB: ' связки древесины в сумке: сейчас ' }) }) };
+  function gatherRegister(k, g, classicId) {
+    if (GATHER[k]) return;
+    const nodes = g.nodes.map(function (n) { const p = PLACES[n.at]; return p ? Object.freeze({ x: Math.min(97, Math.max(3, p.x + n.dx)), y: Math.min(95, Math.max(5, p.y + n.dy)), at: n.at }) : null; });
+    if (nodes.some(function (n) { return !n; })) return;
+    GATHER[k] = Object.freeze({ key: k, classicId: classicId, originalCount: g.originalCount, count: g.count, item: 'quest:' + k + ':' + g.item, name: g.name, short: g.short, icon: g.icon,
+      place: nodes[0].at, ms: 2000, attackChance: g.guarded ? 0 : 0.05, interruptAt: 0.6, guarded: !!g.guarded, guard: g.guard ? Object.freeze(g.guard.slice()) : null,
+      nodes: Object.freeze(nodes), msg: Object.freeze(Object.assign({}, g.msg)) });
   }
-  function elwynnGatherState() {
-    const p = (S.hero && S.hero.qprog && S.hero.qprog[elwynnGatherCfg().key + ':gather']) || [];
-    return { mask: p[0] || 0, pending: p[1] ? p[1] - 1 : -1 };
+  function elwynnGatherCfg(k) { return GATHER[k || 'ef_bundle']; }
+  function elwynnGatherState(k) {
+    const p = (S.hero && S.hero.qprog && S.hero.qprog[elwynnGatherCfg(k).key + ':gather']) || [];
+    return { mask: p[0] || 0, pending: p[1] ? p[1] - 1 : -1, cleared: p[2] || 0 };
   }
-  function elwynnGatherSetState(mask, pending) {
+  /* cleared (2026-12-10, guarded nodes): bit i = the guard at node i is beaten; kept as a third element only for guarded quests. */
+  function elwynnGatherSetState(mask, pending, k, cleared) {
     S.hero.qprog = S.hero.qprog || {};
-    S.hero.qprog[elwynnGatherCfg().key + ':gather'] = [mask, pending >= 0 ? pending + 1 : 0];
+    const C = elwynnGatherCfg(k), c = cleared === undefined ? elwynnGatherState(k).cleared : cleared;
+    S.hero.qprog[C.key + ':gather'] = C.guarded ? [mask, pending >= 0 ? pending + 1 : 0, c] : [mask, pending >= 0 ? pending + 1 : 0];
   }
-  function elwynnGatherHave() { return S.hero ? inventoryCount(S.hero.items, elwynnGatherCfg().item) : 0; }
+  function elwynnGatherHave(k) { return S.hero ? inventoryCount(S.hero.items, elwynnGatherCfg(k).item) : 0; }
   function elwynnGatherFree() { return !!S.hero && !S.walk && !S.amb && !run && !playing && !tavBusy && $('battle').hidden && !S.gatherBusy; }
-  function elwynnGatherNodes() {
-    const C = elwynnGatherCfg();
+  function elwynnGatherNodes(k) {
+    const C = elwynnGatherCfg(k);
     if (!S.hero || qState(C.key) !== 1 || heroZone() !== PLACES[C.place].z || (S.mapZ && S.mapZ !== heroZone())) return [];
-    const need = C.count - elwynnGatherHave(), st = elwynnGatherState(), out = [];
+    const need = C.count - elwynnGatherHave(k), st = elwynnGatherState(k), out = [];
     if (need <= 0) return [];
     let mask = st.mask;
     if (C.nodes.every(function (n, i) { return mask & (1 << i); })) mask = 0;
@@ -125,53 +143,59 @@
     n.textContent = t; n.classList.toggle('err', !!err);
   }
   function elwynnGatherGo(k) {
-    const C = elwynnGatherCfg(), q = QUESTS[qIdx(k)], hero = S.hero, s = qState(k);
+    const C = elwynnGatherCfg(k), q = QUESTS[qIdx(k)], hero = S.hero, s = qState(k);
     if (!q || !elwynnGatherFree() || !qOpen(qIdx(k))) return;
-    if (s === 0) { travel(q.t, function () { if (S.hero !== hero || qState(k) !== 0) return; setQ(k, 1); questAcceptSound(); S.qsel = k; S.qopen = false; renderMap(); elwynnGatherMsg('Задание принято. Выбери связку древесины на карте.'); }); return; }
+    if (s === 0) { travel(q.t, function () { if (S.hero !== hero || qState(k) !== 0) return; setQ(k, 1); questAcceptSound(); S.qsel = k; S.qopen = false; renderMap(); elwynnGatherMsg(C.msg.accept); }); return; }
     if (s !== 1) return;
-    travel(C.place, function () { if (S.hero !== hero) return; S.qopen = false; renderMap(); elwynnGatherMsg('Выбери связку древесины на карте.'); });
+    const first = C.nodes[elwynnGatherNodes(k)[0]], at = (first && first.at) || C.place;
+    travel(at, function () { if (S.hero !== hero) return; S.qopen = false; renderMap(); elwynnGatherMsg(C.msg.pick); });
   }
-  function elwynnGatherClick(i) {
-    const C = elwynnGatherCfg(), hero = S.hero, busy = S.gatherBusy;
-    if (busy) { if (busy.i === i && busy.hero === hero) { clearTimeout(busy.timer); S.gatherBusy = null; renderMap(); elwynnGatherMsg('Сбор прерван: связка не засчитана.'); } return; }
-    if (!elwynnGatherFree() || qState(C.key) !== 1 || elwynnGatherNodes().indexOf(i) === -1) return;
-    if (hero.at !== C.place) { travel(C.place, function () { if (S.hero === hero) { renderMap(); elwynnGatherMsg('Ты у лесопилки. Выбери связку.'); } }); return; }
-    const st = elwynnGatherState();
-    if (st.pending === i) { elwynnGatherAttack(i); return; }
-    if (st.pending >= 0) { elwynnGatherMsg('Сначала отбейся у прерванной связки (⚔).', true); return; }
+  function elwynnGatherClick(i, k) {
+    const C = elwynnGatherCfg(k), hero = S.hero, busy = S.gatherBusy, at = C.nodes[i] && C.nodes[i].at || C.place;
+    if (busy) { if (busy.i === i && busy.k === C.key && busy.hero === hero) { clearTimeout(busy.timer); S.gatherBusy = null; renderMap(); elwynnGatherMsg(C.msg.stop); } return; }
+    if (!elwynnGatherFree() || qState(C.key) !== 1 || elwynnGatherNodes(C.key).indexOf(i) === -1) return;
+    if (hero.at !== at) { travel(at, function () { if (S.hero === hero) { renderMap(); elwynnGatherMsg(C.msg.arrive); } }); return; }
+    const st = elwynnGatherState(C.key);
+    if (st.pending === i) { elwynnGatherAttack(i, C.key); return; }
+    if (st.pending >= 0) { elwynnGatherMsg(C.msg.pend, true); return; }
+    if (C.guarded && !(st.cleared & (1 << i))) {
+      elwynnGatherSetState(st.mask, i, C.key);
+      if (save() !== true) { elwynnGatherSetState(st.mask, -1, C.key); renderMap(); elwynnGatherMsg('Не удалось сохранить игру. Сбор остановлен.', true); return; }
+      elwynnGatherAttack(i, C.key); return;
+    }
     const roll = typeof window.__AZ_GATHER_ROLL === 'number' ? window.__AZ_GATHER_ROLL : Math.random();
-    const b = S.gatherBusy = { i: i, hero: hero, attack: roll < C.attackChance };
+    const b = S.gatherBusy = { i: i, k: C.key, hero: hero, attack: roll < C.attackChance };
     b.timer = setTimeout(function () { elwynnGatherDone(b); }, b.attack ? Math.round(C.ms * C.interruptAt) : C.ms);
-    S.qopen = false; renderMap(); elwynnGatherMsg('Собираешь связку древесины… Нажми на неё ещё раз, чтобы прервать.');
+    S.qopen = false; renderMap(); elwynnGatherMsg(C.msg.busy);
   }
   function elwynnGatherDone(b) {
-    const C = elwynnGatherCfg(), hero = b.hero;
+    const C = elwynnGatherCfg(b.k), hero = b.hero, k = C.key;
     if (S.gatherBusy !== b) return;
     S.gatherBusy = null;
-    if (S.hero !== hero || qState(C.key) !== 1) { renderMap(); return; }
-    const mask0 = elwynnGatherState().mask;
+    if (S.hero !== hero || qState(k) !== 1) { renderMap(); return; }
+    const mask0 = elwynnGatherState(k).mask;
     if (b.attack) {
-      elwynnGatherSetState(mask0, b.i);
-      if (save() !== true) { elwynnGatherSetState(mask0, -1); renderMap(); elwynnGatherMsg('Не удалось сохранить игру. Сбор остановлен.', true); return; }
-      elwynnGatherAttack(b.i); return;
+      elwynnGatherSetState(mask0, b.i, k);
+      if (save() !== true) { elwynnGatherSetState(mask0, -1, k); renderMap(); elwynnGatherMsg('Не удалось сохранить игру. Сбор остановлен.', true); return; }
+      elwynnGatherAttack(b.i, k); return;
     }
     const before = Object.assign({}, hero.items || {});
-    hero.items = Object.assign({}, hero.items || {}); hero.items[C.item] = elwynnGatherHave() + 1;
-    elwynnGatherSetState(mask0 | (1 << b.i), -1);
-    if (elwynnGatherHave() >= C.count) hero.q[C.key] = 2;
-    if (save() !== true) { hero.items = before; hero.q[C.key] = 1; elwynnGatherSetState(mask0, -1); renderMap(); elwynnGatherMsg('Не удалось сохранить игру: связка не засчитана. Сбор остановлен.', true); return; }
+    hero.items = Object.assign({}, hero.items || {}); hero.items[C.item] = elwynnGatherHave(k) + 1;
+    elwynnGatherSetState(mask0 | (1 << b.i), -1, k);
+    if (elwynnGatherHave(k) >= C.count) hero.q[k] = 2;
+    if (save() !== true) { hero.items = before; hero.q[k] = 1; elwynnGatherSetState(mask0, -1, k); renderMap(); elwynnGatherMsg(C.msg.saveFail, true); return; }
     renderMap();
-    elwynnGatherMsg(elwynnGatherHave() >= C.count ? 'Собрано ' + C.count + ' / ' + C.count + '. Отнеси древесину бригадиру Раелену.' : 'Связка в сумке: ' + elwynnGatherHave() + ' / ' + C.count + '.');
+    elwynnGatherMsg(elwynnGatherHave(k) >= C.count ? 'Собрано ' + C.count + ' / ' + C.count + '. ' + C.msg.bring : C.msg.inBag + elwynnGatherHave(k) + ' / ' + C.count + '.');
   }
-  function elwynnGatherAttack(i) {
-    const hero = S.hero;
+  function elwynnGatherAttack(i, k) {
+    const hero = S.hero, C = elwynnGatherCfg(k);
     ambush(function () {
       if (S.hero !== hero) return;
-      const st = elwynnGatherState();
-      if (st.pending === i) { elwynnGatherSetState(st.mask, -1); save(); }
-      renderMap(); elwynnGatherMsg('Нападение отбито. Связка осталась на месте — её можно собрать.');
-    });
-    if (B.ENCOUNTERS.ambush) { B.ENCOUNTERS.ambush.name = 'Нападение у лесопилки'; B.ENCOUNTERS.ambush.text = 'На тебя напали во время сбора'; }
+      const st = elwynnGatherState(C.key);
+      if (st.pending === i) { elwynnGatherSetState(st.mask, -1, C.key, C.guarded ? st.cleared | (1 << i) : undefined); save(); }
+      renderMap(); elwynnGatherMsg(C.msg.won);
+    }, C.guard ? { enemies: C.guard } : null);
+    if (B.ENCOUNTERS.ambush) { B.ENCOUNTERS.ambush.name = C.msg.ambush; B.ENCOUNTERS.ambush.text = C.guarded ? C.msg.ambush : 'На тебя напали во время сбора'; }
     const ax = $('map').querySelector('.ambx'); if (ax) ax.textContent = '⚔ Нападение!';
   }
   function elwynnGatherStyle() {
@@ -182,10 +206,38 @@
   }
   document.addEventListener('click', function (ev) {
     const b = ev.target.closest && ev.target.closest('[data-az-gather]'); if (!b) return;
-    ev.preventDefault(); ev.stopPropagation(); elwynnGatherClick(+b.dataset.azGather);
+    ev.preventDefault(); ev.stopPropagation(); elwynnGatherClick(+b.dataset.azGather, b.dataset.azGk);
   }, true);
+  /* ESCORT (владелец 2026-12-10, «хочу чтобы нормально эти квесты делались»): Classic-сопровождение, Missing In Action (219).
+     Поле escort в файле зоны: npc, waves (1..3 волны погони, враги по ключам), msg {start, wave, lost, safe}. Квест — разговорный:
+     герой ведёт спутника от quest.d к quest.e; волны нападают по дороге (первая — на выходе, остальные — на равных долях пути).
+     Проигрыш — спутник потерян, квест остаётся взятым, можно начать заново. Победа во всех волнах — квест выполнен, сдача там же. */
+  const ESCORT = {};
+  function escortGo(k) {
+    const q = QUESTS[qIdx(k)], E = ESCORT[k], hero = S.hero, waves = E.waves;
+    const lost = function () { if (S.hero !== hero) return; S.escort = null; renderMap(); elwynnGatherMsg(E.msg.lost, true); };
+    const wave = function (i) {
+      if (S.hero !== hero || qState(k) !== 1) return;
+      if (i >= waves.length) {
+        walkTo(q.e, function () {
+          if (S.hero !== hero || qState(k) !== 1) return;
+          S.escort = null; setQ(k, 2); elwynnGatherMsg(E.msg.safe); turnIn(k);
+        }, 0);
+        return;
+      }
+      const go = function () { ambush(function () { wave(i + 1); }, { enemies: waves[i], name: q ? encOf(k).name : '', text: E.msg.wave, fail: lost }); };
+      if (i === 0) { go(); return; }
+      walkTo(q.e, function (stopped) { if (S.hero !== hero) return; if (stopped) go(); else wave(waves.length); }, 1 / (waves.length - i + 1));
+    };
+    travel(q.d, function () {
+      if (S.hero !== hero || qState(k) !== 1) return;
+      S.escort = { k: k, npc: E.npc }; renderMap(); elwynnGatherMsg(E.msg.start);
+      setTimeout(function () { wave(0); }, 600);
+    });
+  }
   function legacyElwynnGoDo(k) {
+    if (ESCORT[k] && qState(k) === 1) return escortGo(k);
     if(k==='tutorial57_hire'){tavOpen();return;}if(k==='tutorial57_party'){completeV57Party();showWorld('party');return;}
     const q = QUESTS[qIdx(k)], e = encOf(k);
-    travel(q.d, function () { if(e.type==='talk'&&q.v56){if(qState(k)===3)return;setQ(k,2);if((q.e||q.t)===q.d)turnIn(k);else renderMap();}else if(e.type==='talk')turnIn(k);else startBattle(); });
+    travel(q.d, function () { if(e.type==='talk'){if(qState(k)===3)return;setQ(k,2);if((q.e||q.t)===q.d)turnIn(k);else renderMap();}else startBattle(); }); /* 2026-12-10: every talk quest (also those brought back by the quest machine) completes on arrival, not only v56 ones */
   }

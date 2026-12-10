@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1122" height="1402" viewBox="0 0 1122 1402">
+  <!-- TEMPORARY placeholder for the Alterac Mountains map (owner's art pending, 2026-12-10).
+       Layout follows the Classic zone; landmarks sit at the places in src/quests/zones/alterac.json.
+       Rendered to src/assets/alterac.png by scripts/render_placeholder_map.cjs. -->
+  <defs>
+    <radialGradient id="paper" cx="50%" cy="50%" r="75%">
+      <stop offset="0" stop-color="#d9c59a"/><stop offset="0.75" stop-color="#c4a874"/><stop offset="1" stop-color="#8f7446"/>
+    </radialGradient>
+    <radialGradient id="snow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#eef0ee"/><stop offset="0.7" stop-color="#d4d8d4"/><stop offset="1" stop-color="#d4d8d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dome" cx="45%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#d9b8ff" stop-opacity="0.85"/><stop offset="1" stop-color="#7b4fc4" stop-opacity="0.75"/>
+    </radialGradient>
+    <g id="mtn"><path d="M-34 22 L-6 -26 L4 -12 L12 -22 L36 22 Z" fill="#8a7d68" stroke="#5a4e3c" stroke-width="2"/><path d="M-6 -26 L4 -12 L-2 -6 L-12 -14 Z" fill="#e8e6df"/></g>
+    <g id="pine"><path d="M0 -16 L9 6 L-9 6 Z" fill="#3f5a36" stroke="#2b3f25" stroke-width="1"/><rect x="-1.5" y="6" width="3" height="5" fill="#4a3a28"/></g>
+    <g id="house"><rect x="-14" y="-6" width="28" height="18" fill="#a88c66" stroke="#4a3a28" stroke-width="2"/><path d="M-17 -6 L0 -20 L17 -6 Z" fill="#6e4b33" stroke="#4a3a28" stroke-width="2"/></g>
+    <g id="tent"><path d="M-14 10 L0 -12 L14 10 Z" fill="#7a6a4e" stroke="#3d3222" stroke-width="2"/><path d="M0 -12 L0 10" stroke="#3d3222" stroke-width="1.5"/></g>
+  </defs>
+  <rect width="1122" height="1402" fill="url(#paper)"/>
+  <!-- foothills (south and west) -->
+  <path d="M0 1150 C200 1080 400 1180 600 1130 C800 1080 950 1180 1122 1120 L1122 1402 L0 1402 Z" fill="#9aa86a" opacity="0.55"/>
+  <path d="M0 520 C80 600 120 760 60 900 L0 920 Z" fill="#9aa86a" opacity="0.5"/>
+  <!-- Lordamere Lake (north-west) -->
+  <path d="M0 40 L250 40 C290 120 270 220 210 300 C160 360 70 380 0 360 Z" fill="#7f9db0" stroke="#4f6c7e" stroke-width="3"/>
+  <ellipse cx="90" cy="150" rx="32" ry="20" fill="#b9a879" stroke="#6b5c3e" stroke-width="2"/>
+  <ellipse cx="150" cy="240" rx="24" ry="16" fill="#b9a879" stroke="#6b5c3e" stroke-width="2"/>
+  <!-- river (east) -->
+  <path d="M1122 300 C1040 420 980 520 960 640 C940 780 1000 900 980 1020 C965 1120 1020 1250 1000 1402" fill="none" stroke="#6f90a6" stroke-width="26" stroke-linecap="round"/>
+  <path d="M1122 300 C1040 420 980 520 960 640 C940 780 1000 900 980 1020 C965 1120 1020 1250 1000 1402" fill="none" stroke="#9bb8c9" stroke-width="10" stroke-linecap="round"/>
+  <!-- snowy plateau -->
+  <ellipse cx="505" cy="470" rx="260" ry="230" fill="url(#snow)"/>
+  <!-- mountain ranges -->
+  <g>
+    <use href="#mtn" x="330" y="120"/><use href="#mtn" x="420" y="90"/><use href="#mtn" x="520" y="110"/><use href="#mtn" x="610" y="80"/><use href="#mtn" x="900" y="100"/><use href="#mtn" x="980" y="160"/><use href="#mtn" x="1060" y="120"/>
+    <use href="#mtn" x="300" y="330"/><use href="#mtn" x="330" y="420"/><use href="#mtn" x="300" y="520"/><use href="#mtn" x="340" y="640"/><use href="#mtn" x="390" y="730"/>
+    <use href="#mtn" x="640" y="330"/><use href="#mtn" x="680" y="420"/><use href="#mtn" x="640" y="680"/><use href="#mtn" x="590" y="760"/><use href="#mtn" x="700" y="770"/>
+    <use href="#mtn" x="860" y="330"/><use href="#mtn" x="900" y="420"/><use href="#mtn" x="860" y="760"/><use href="#mtn" x="820" y="860"/>
+    <use href="#mtn" x="150" y="900"/><use href="#mtn" x="320" y="920"/><use href="#mtn" x="740" y="960"/><use href="#mtn" x="840" y="1180"/><use href="#mtn" x="120" y="1250"/>
+    <use href="#mtn" x="660" y="1060"/><use href="#mtn" x="420" y="1080"/>
+  </g>
+  <!-- pine forests -->
+  <g>
+    <use href="#pine" x="620" y="200"/><use href="#pine" x="645" y="215"/><use href="#pine" x="700" y="290"/><use href="#pine" x="730" y="300"/><use href="#pine" x="880" y="240"/><use href="#pine" x="905" y="260"/>
+    <use href="#pine" x="260" y="420"/><use href="#pine" x="240" y="460"/><use href="#pine" x="230" y="760"/><use href="#pine" x="260" y="790"/><use href="#pine" x="120" y="1000"/><use href="#pine" x="150" y="1020"/>
+    <use href="#pine" x="380" y="1180"/><use href="#pine" x="410" y="1200"/><use href="#pine" x="760" y="1120"/><use href="#pine" x="790" y="1100"/><use href="#pine" x="560" y="900"/><use href="#pine" x="590" y="880"/>
+    <use href="#pine" x="900" y="560"/><use href="#pine" x="880" y="600"/><use href="#pine" x="440" y="1330"/><use href="#pine" x="800" y="1330"/><use href="#pine" x="230" y="1320"/><use href="#pine" x="700" y="1240"/>
+  </g>
+  <!-- roads -->
+  <g fill="none" stroke="#7a5c38" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 0" opacity="0.8">
+    <path d="M617 1402 C600 1300 560 1100 505 981"/>
+    <path d="M505 981 C500 820 480 640 505 491"/>
+    <path d="M505 981 C620 900 720 720 785 589"/>
+    <path d="M785 589 C800 450 790 330 785 224"/>
+    <path d="M785 589 C900 520 1000 400 1122 330"/>
+    <path d="M505 491 C430 380 380 260 337 168"/>
+    <path d="M505 981 C380 900 260 760 168 631"/>
+    <path d="M505 981 C400 1040 300 1080 224 1122"/>
+    <path d="M785 589 C860 760 880 920 898 1066"/>
+  </g>
+  <!-- stone bridge over the river -->
+  <rect x="1000" y="410" width="60" height="18" rx="4" fill="#9b9488" stroke="#4d473e" stroke-width="2" transform="rotate(-28 1030 419)"/>
+  <!-- Dalaran: violet dome (west) -->
+  <circle cx="168" cy="631" r="118" fill="none" stroke="#7a5c38" stroke-width="7" opacity="0.8"/>
+  <circle cx="168" cy="631" r="92" fill="url(#dome)" stroke="#4a2c80" stroke-width="4"/>
+  <g fill="#cbb6ef" stroke="#4a2c80" stroke-width="2"><rect x="150" y="590" width="14" height="40"/><rect x="176" y="600" width="12" height="32"/><rect x="128" y="618" width="12" height="22"/></g>
+  <use href="#tent" x="290" y="660"/><use href="#tent" x="270" y="560"/>
+  <!-- Ruins of Alterac (center) -->
+  <g stroke="#3c3730" stroke-width="3">
+    <path d="M430 540 L430 450 L460 450 L460 470 L500 470 L500 440 L540 440 L540 470 L580 470 L580 540" fill="none" stroke-dasharray="40 12"/>
+    <rect x="482" y="455" width="46" height="60" fill="#8c867c"/><path d="M482 455 l8 -14 l8 14 l8 -10 l8 10 l8 -14 l6 14" fill="none"/>
+    <rect x="440" y="480" width="18" height="44" fill="#9c968b"/><rect x="556" y="486" width="18" height="38" fill="#9c968b"/>
+    <path d="M505 441 L505 412" /><path d="M505 412 L528 420 L505 428" fill="#3b2a3e"/>
+  </g>
+  <!-- Crushridge Hold (north-east): ogre palisade -->
+  <g>
+    <path d="M720 255 L720 205 L850 205 L850 255" fill="none" stroke="#5b4129" stroke-width="10" stroke-dasharray="6 3"/>
+    <ellipse cx="760" cy="230" rx="24" ry="16" fill="#8a6a46" stroke="#3d2b1a" stroke-width="2"/><ellipse cx="812" cy="226" rx="26" ry="18" fill="#8a6a46" stroke="#3d2b1a" stroke-width="2"/>
+    <circle cx="786" cy="246" r="7" fill="#e07a2e"/><circle cx="786" cy="246" r="3" fill="#ffd27a"/>
+  </g>
+  <!-- Strahnbrad (east) -->
+  <g><use href="#house" x="755" y="580"/><use href="#house" x="800" y="566"/><use href="#house" x="820" y="610"/><use href="#house" x="770" y="620"/>
+     <rect x="782" y="540" width="10" height="26" fill="#9c968b" stroke="#3c3730" stroke-width="2"/><path d="M780 540 L787 526 L794 540 Z" fill="#6e4b33"/>
+     <use href="#tent" x="735" y="628"/></g>
+  <!-- Dandred's Fold: walled manor (north, near the lake) -->
+  <g><rect x="300" y="140" width="76" height="56" fill="none" stroke="#6b6458" stroke-width="5"/><use href="#house" x="338" y="168"/><circle cx="318" cy="186" r="6" fill="#5c7a44"/><circle cx="360" cy="188" r="6" fill="#5c7a44"/></g>
+  <!-- Gallows' Corner (south-center crossroads) -->
+  <g stroke="#3d2b1a" stroke-width="5" fill="none"><path d="M495 1005 L495 955 L530 955"/><path d="M524 955 L524 970" stroke-width="2"/></g>
+  <!-- Growless Cave (south-west): cave mouth -->
+  <g><path d="M180 1140 C180 1080 270 1080 270 1140 Z" fill="#7d7468" stroke="#3e3830" stroke-width="3"/><path d="M205 1140 C205 1105 245 1105 245 1140 Z" fill="#1e1a16"/>
+     <circle cx="285" cy="1150" r="3" fill="#efece4"/><circle cx="295" cy="1158" r="3" fill="#efece4"/><circle cx="305" cy="1150" r="3" fill="#efece4"/></g>
+  <!-- Syndicate camp (south-east) -->
+  <g><use href="#tent" x="880" y="1066"/><use href="#tent" x="915" y="1056"/><use href="#tent" x="900" y="1090"/><circle cx="870" cy="1092" r="6" fill="#e07a2e"/><rect x="930" y="1086" width="14" height="12" fill="#8a6a46" stroke="#3d2b1a" stroke-width="2"/></g>
+  <!-- foothills meadow (south) -->
+  <g><use href="#pine" x="590" y="1250"/><use href="#pine" x="650" y="1270"/></g>
+  <!-- frame -->
+  <rect x="14" y="14" width="1094" height="1374" fill="none" stroke="#4a3520" stroke-width="20"/>
+  <rect x="30" y="30" width="1062" height="1342" fill="none" stroke="#b08d4f" stroke-width="4"/>
+  <g fill="none" stroke="#b08d4f" stroke-width="4"><circle cx="40" cy="40" r="22"/><circle cx="1082" cy="40" r="22"/><circle cx="40" cy="1362" r="22"/><circle cx="1082" cy="1362" r="22"/></g>
+</svg>

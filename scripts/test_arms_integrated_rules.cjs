@@ -7,7 +7,7 @@ function fixture(mainLevel,compLevel,alloc,integrated=true){return B.createBattl
 // TALENT-03 (owner 2026-11-27) + step 3b (owner 2026-12-03, Classic rules): talents from 10, 5 points per tier; Mortal Strike (tier 7, level 40) and
 // Sweeping Strikes (tier 5, level 30) only through talents, companions take both on their line; Heroic Strike stays in the kit; Deep Wounds is the Classic talent (20/40/60%), not a level-15 baseline.
 const base=B.WARRIOR_TRAINER||[['heroicstrike',1],['rend',4],['charge',4],['thunder',6],['hamstring',8],['bloodrage',10],['taunt',10],['sunder',10],['overpower',12],['demoshout',14],['revenge',14],['mockingblow',16],['disarm',18],['cleave',20],['retaliation',20],['intimshout',22],['execute',24],['challshout',26],['slam',30],['intercept',30]]; // CLASS-01; Intercept 30 (owner 2026-12-04)
-for(let level=1;level<=B.XPC.cap;level++){
+for(let level=1;level<=30;level++){ // trainer list above covers 1-30; cap is 60 since 2026-12-10
  const main=I.kit(level,{},true),comp=I.kit(level,{},false);
  assert.equal(new Set(main).size,main.length);assert.equal(new Set(comp).size,comp.length);
  assert.deepEqual(plain(main),base.filter(x=>level>=x[1]).map(x=>x[0]),'main without talents: trainer kit only at '+level);
@@ -32,7 +32,7 @@ B.setTestCap(60);
 assert.equal(I.kit(40,I.line(40),true).filter(x=>x==='mortal').length,1,'test level 40: Mortal Strike');
 assert.equal(I.line(39).mortal,undefined);assert.equal(I.line(40).mortal,1);
 for(let level=31;level<=60;level++)assert.equal(I.validate(I.line(level),level).ok,true,'companion line valid at test level '+level);
-assert.throws(()=>B.setTestCap(30),/Test cap/);B.setTestCap(0);assert.throws(()=>I.line(31),/current cap/);
+assert.throws(()=>B.setTestCap(61),/Test cap/);B.setTestCap(0);assert.throws(()=>I.line(61),/current cap/); // cap 60 since 2026-12-10
 const ms=I.TREE.find(n=>n.id==='mortal');
 assert.ok(ms && ms.tier===7 && ms.active && ms.req==='sweeping','Mortal Strike is the tier-7 talent');
 assert.equal(I.CONFIG.perTier,5);

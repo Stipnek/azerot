@@ -20,10 +20,10 @@ let f=fixture();vm.runInContext('mountFreeDeadmines();mountFreeDeadmines()',f.c)
 f.hero.rep={'dungeon:deadmines':2};f.hero.q['dungeon:deadmines']=0;vm.runInContext('mountFreeDeadmines()',f.c);assert.equal(f.hero.q['dungeon:deadmines'],3);
 f=fixture();vm.runInContext('enterFreeDeadmines()',f.c);const first=f.c.run,initial=f.hero.hxp.me;
 for(const key of B.DUNGEONS.deadmines.rooms){f.c.room={encounter:key,result:'win',heroes:[{hp:100,maxHp:100,mana:50,maxMana:50}]};vm.runInContext('settleDungeonRoom(room)',f.c);const idx=f.c.run.idx,xp=f.hero.hxp.me;vm.runInContext('settleDungeonRoom(room)',f.c);assert.equal(f.c.run.idx,idx);assert.equal(f.hero.hxp.me,xp);}
-assert.equal(f.c.run.state,'cleared');assert.equal(f.hero.hxp.me-initial,B.dungeonXp(20,'deadmines'));assert.ok(f.hero.hxp.g1>0);assert.ok(f.hero.hxp.g2>B.xpAt(30));
+assert.equal(f.c.run.state,'cleared');assert.equal(f.hero.hxp.me-initial,B.dungeonXp(20,'deadmines'));assert.ok(f.hero.hxp.g1>0);assert.equal(f.hero.hxp.g2,B.xpAt(30),'Classic XP (2026-12-10): Deadmines mobs are gray for a level-30 companion');
 f.c.run=null;assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),true);assert.notEqual(f.c.run,first);assert.equal(f.c.run.idx,0);assert.equal(f.c.run.kills,0);assert.equal(f.c.run.xp,0);assert.equal(f.c.run.carry,null);
 f.c.room={encounter:B.roomKey(f.c.run),result:'lose',heroes:[]};const before=f.hero.hxp.me;vm.runInContext('settleDungeonRoom(room)',f.c);assert.equal(f.c.run.state,'wipe');assert.equal(f.hero.hxp.me,before);
 f=fixture();f.c.S.walk={};assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),false);f.c.S.walk=null;f.nodes.battle.hidden=false;assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),false);
-f=fixture();const bonus=vm.runInContext("questRewardEncounter('dungeon:deadmines')",f.c);assert.equal(bonus.rooms,null);assert.ok(B.xpFor(20,bonus)>0);assert.ok(B.xpFor(20,bonus)<B.dungeonXp(20,'deadmines'));
+f=fixture();const bonus=vm.runInContext("questRewardEncounter('dungeon:deadmines')",f.c);assert.equal(bonus.rooms,null);assert.equal(B.xpFor(20,bonus),2600,'Deadmines quest turn-in gives the Classic 2600 XP');
 assert.ok(source.includes('mountFreeDeadmines();'));assert.ok(source.includes('id="again">Новый забег'));
 console.log('Free Deadmines entry, migration, room XP, repeat guards and fresh runs passed. Service instant-start button is absent. Lobby clicks are checked separately in Chromium.');

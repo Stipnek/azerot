@@ -9,6 +9,8 @@ MAP_ASSETS = {
     'WETLANDS': 'file_00000000301481f588f0385ce354c857.png',
     'DUSKWOOD': 'file_000000006a9081f58eda6c57319bffc7.png',
     'TIRISFAL': 'file_00000000ebf881f5a401dd8c3ad2c6a5.png',
+    'HILLSBRAD': 'hillsbrad.png',
+    'ALTERAC': 'alterac.png',  # temporary placeholder rendered from alterac-placeholder.svg
 }
 # Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py, build_elite_frame.py, build_skill_sound.py write these files).
 DATA_PREFIX = b'__AZEROT_DATA_'
@@ -19,6 +21,8 @@ DATA_FILES = {
     'QUEST_SOUND': 'quest-sound.json',
     'ELITE_FRAME': 'elite-frame.json',
     'SKILL_SOUND': 'skill-sound.json',
+    'QUEST_DATA': 'quest-data.json',  # scripts/build_quest_data.py (quest machine)
+    'QUEST_XP': 'quest-xp.json',  # scripts/build_quest_data.py (quest machine)
 }
 
 def inline_data(data, root):
