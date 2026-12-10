@@ -4,7 +4,7 @@ Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](
 
 ## Next action (2026-12-10, night): step 5
 
-PR from `claude/eager-darwin-qnherr` into main is open, waiting for the owner. It holds the tank and healer AI, cast pushback, warrior 32–50 and priest 14–40 with Mind Control. Merge or publish only on «вливай» / «в лайв». If it is still open, start step 5 on the same branch; if it is merged, start from main on a new branch.
+PR #95 (`claude/eager-darwin-qnherr` into main) is open, waiting for the owner. It holds the tank and healer AI, cast pushback, warrior 32–50 and priest 14–40 with Mind Control. Merge or publish only on «вливай» / «в лайв». If it is still open, start step 5 on the same branch; if it is merged, start from main on a new branch.
 
 Next: **step 5, Elwynn and Westfall mobs** ([slice-1-work-map.md](slice-1-work-map.md), «Шаг 5»). Hooks left open by the warrior/priest work, which step 5 must feed:
 - enemy diseases and magic debuffs, so that Cure/Abolish Disease and Dispel Magic (priest 14/18/32) and the paladin cleanses have something to remove (now they only fire on the few existing debuffs);
