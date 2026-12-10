@@ -119,6 +119,8 @@ def quest(pg, qid, cls=''):
         skip_travel(pg, cls, qid)
         if pg.locator('#qclose').is_visible():
             pg.locator('#qclose').click(); pg.wait_for_timeout(300)
+        if not pg.locator('[data-q="%s"]' % qid).count():
+            return  # a talk quest reached after a road ambush is turned in on arrival and leaves the journal (CI PR 98, warrior)
         pg.locator('[data-q="%s"]' % qid).first.click()
         try:
             pg.locator('#qsheet').locator('#q-take, #q-fight, #q-turn, #q-go').first.wait_for(state='visible', timeout=5000)
