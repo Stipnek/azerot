@@ -63,6 +63,8 @@ Known flaky test: `test_dot_death_browser.py` failed once in CI on `265e683` (th
 
 ## Working facts
 
+- **Local browser runs (owner 2026-12-10):** do not run `scripts/test_new_player_path_browser.py` locally unless the owner asks or the change touches the start of the game (character creation, levels 1–10, first quests, saves). It took ~20 of ~35 minutes here. It stays the release gate in `pages.yml` and runs on GitHub for every PR. Run the other browser tests in parallel, 3–4 at a time.
+
 - Release: a push to `main` touching `src/**`, `scripts/**`, `index.html` or `pages.yml` publishes `preview/combined.html` (Publish Azerot, ~15 min). Check `https://stipnek.github.io/azerot/version.json` → `sourceCommit`. Merge and publish only on the owner's explicit command.
 - Saves: `azeroth-arms-hero-v1` (hero mode, the released game), `azeroth-ab-setup-v5` (ordinary preview). Browser tests use synthetic saves only.
 - Local browser tests: `pip install playwright==1.63.0` (matches the preinstalled Chromium). A hero below 10 in hero mode needs `autoSpec15: {version: 1, chosen: null, roll: <0..1>}` to get the neutral training set.
