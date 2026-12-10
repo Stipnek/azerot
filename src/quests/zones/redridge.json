@@ -25,7 +25,7 @@
   {"k": "rr_messenger5", "classic": 145, "need": ["rr_messenger4"], "minLevel": 18, "restore": true},
   {"k": "rr_messenger6", "classic": 146, "need": ["rr_messenger5"], "minLevel": 18, "restore": true},
   {"k": "rr_eye3", "classic": 248, "need": ["rr_eye2"], "minLevel": 20, "restore": true},
-  {"k": "rr_bellygrub", "classic": 34, "need": [], "minLevel": 19, "new": true, "quest": {"t": "herb", "d": "herb", "e": "herb", "npc": "Марти Джейнроуз", "englishName": "An Unwelcome Guest", "goals": [{"enemy": "rr_bellygrub", "count": 1, "label": "Клык Беллиграба", "kind": "collect"}]}, "enc": {"name": "Незваный гость", "place": "Лес травницы", "scene": "redridge", "level": 24, "size": 1, "type": "solo", "enemies": ["rr_bellygrub"], "text": "Огромный кабан Беллиграб разоряет огород травницы Марти Джейнроуз. Принеси его клык.", "tip": "Один, но крепкий: держи ХП.", "enrage": {"after": 130, "every": 10, "step": 0.15}}, "note": "уровень-требование в вики не указан: уровень квеста − 5"},
+  {"k": "rr_bellygrub", "classic": 34, "need": [], "minLevel": 19, "new": true, "quest": {"t": "herb", "d": "herb", "e": "herb", "npc": "Марти Джейнроуз", "englishName": "An Unwelcome Guest", "goals": [{"enemy": "rr_bellygrub", "count": 1, "label": "Клык Грубобрюха", "kind": "collect"}]}, "enc": {"name": "Незваный гость", "place": "Лес травницы", "scene": "redridge", "level": 24, "size": 1, "type": "solo", "enemies": ["rr_bellygrub"], "text": "Огромный кабан Грубобрюх разоряет огород травницы Марти Джейнроуз. Принеси его клык.", "tip": "Один, но крепкий: держи ХП.", "enrage": {"after": 130, "every": 10, "step": 0.15}}, "note": "уровень-требование в вики не указан: уровень квеста − 5"},
   {"k": "rr_bounty", "classic": 128, "need": [], "minLevel": 20, "new": true, "quest": {"t": "lakeshire", "d": "orcs", "e": "lakeshire", "npc": "стражник Хоу", "englishName": "Blackrock Bounty", "goals": [{"enemy": "rr_bchampion", "count": 10, "label": "Чемпион Чёрной горы", "kind": "kill"}]}, "enc": {"name": "Награда за Чёрную гору", "place": "Лагерь Чёрной горы", "scene": "redridge", "level": 25, "size": 1, "type": "solo", "enemies": ["rr_bchampion", "rr_bchampion"], "text": "Стражник Хоу платит за каждого убитого чемпиона Чёрной горы.", "tip": "Орки в броне: бьют тяжело, держи ХП.", "enrage": {"after": 120, "every": 10, "step": 0.15}}, "note": "Classic 15 чемпионов, у нас 10 (В62)"},
   {"k": "rr_keeshan", "classic": 219, "need": [], "minLevel": 19, "new": true, "quest": {"t": "orcs", "d": "orcs", "e": "lakeshire", "npc": "капрал Кишан", "englishName": "Missing In Action"}, "enc": {"name": "Пропавший без вести", "place": "Лагерь Чёрной горы", "scene": "redridge", "level": 25, "size": 1, "type": "solo", "enemies": ["orcGrunt", "orcGrunt", "rr_bchampion"], "text": "Капрал Кишан выжил в плену у Чёрной горы. Прикрой его на пути в Приозерье: орки бросятся в погоню.", "tip": "Орки в броне: бьют тяжело, держи ХП.", "enrage": {"after": 120, "every": 10, "step": 0.15}}, "note": "Classic: сопровождение; у нас — бой с погоней"}
  ],
@@ -34,7 +34,7 @@
   {"id": 121, "title": "Messenger to Stormwind (2)", "level": 14, "status": "cut", "why": "беготня по столице"},
   {"id": 129, "title": "A Free Lunch", "level": 15, "status": "game", "key": "rr_lunch1"},
   {"id": 131, "title": "Delivering Daffodils", "level": 15, "status": "game", "key": "rr_lunch3"},
-  {"id": 116, "title": "Dry Times", "level": 15, "status": "doubt", "why": "нужна выпивка у торговца"},
+  {"id": 116, "title": "Dry Times", "level": 15, "status": "cut", "why": "нужна выпивка у торговца — механики нет; владелец 2026-12-10: выкинуть"},
   {"id": 3741, "title": "Nida's Necklace (quest)", "level": 15, "status": "game", "key": "rr_hilary"},
   {"id": 130, "title": "Visit the Herbalist", "level": 15, "status": "game", "key": "rr_lunch2"},
   {"id": 244, "title": "Encroaching Gnolls", "level": 16, "status": "game", "key": "rr_gnolls"},
@@ -73,7 +73,7 @@
   {"id": 4223, "title": "The True Masters (5)", "level": 54, "status": "later", "why": "то же"}
  ],
  "enemies": {
-  "rr_bellygrub": {"base": "goretusk", "set": {"name": "Беллиграб", "hp": 740}},
+  "rr_bellygrub": {"base": "goretusk", "set": {"name": "Грубобрюх", "hp": 740}},
   "rr_bchampion": {"base": "orcGrunt", "set": {"name": "Чемпион Чёрной горы"}}
  }
 }

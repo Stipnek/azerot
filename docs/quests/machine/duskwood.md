@@ -119,7 +119,7 @@
 | Worgen in the Woods (Classic, 2) (221) | 29 | в игре | `cl_worgen2` |  |
 | Answered Questions (1044) | 30 | позже | — | Дарнас |
 | Bride of the Embalmer (253) | 30 | в игре | `cl_emb15` |  |
-| Digging Through the Dirt (254) | 30 | решает владелец | — | в вики нет цели, сдающего и опыта: начинается с предмета после «Невесты бальзамировщика» |
+| Digging Through the Dirt (254) | 30 | не нужен | — | повторяемый, без опыта: начинается и сдаётся у могилы Элизы (Wowhead, вики); владелец 2026-12-10: выкинуть |
 | Look To The Stars (4) (181) | 30 | в игре | `cl_stars4` |  |
 | Note to the Mayor (Classic) (160) | 30 | в игре | `cl_emb11` |  |
 | Ogre Thieves (Classic) (134) | 30 | в игре | `cl_emb10` |  |
@@ -147,4 +147,4 @@
 | Shrouded in Nightmare (8446) | 60 | позже | — | рейд, ур. 60 |
 | The Nightmare's Corruption (8735) | 60 | позже | — | рейд, ур. 60 |
 
-Итого: не нужен 8, решает владелец 1, в игре 57, позже 12.
+Итого: не нужен 9, в игре 57, позже 12.

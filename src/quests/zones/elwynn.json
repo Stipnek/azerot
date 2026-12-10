@@ -61,7 +61,7 @@
  ],
  "classic": [
   {"id": 783, "title": "A Threat Within", "level": 1, "status": "game", "key": "threat"},
-  {"id": 16, "title": "Give Gerard a Drink", "level": 1, "status": "doubt", "why": "нужна родниковая вода"},
+  {"id": 16, "title": "Give Gerard a Drink", "level": 1, "status": "cut", "why": "нужна родниковая вода с торговца — механики нет; владелец 2026-12-10: выкинуть"},
   {"id": 5261, "title": "Eagan Peltskinner (quest)", "level": 2, "status": "game", "key": "ef_eagan"},
   {"id": 7, "title": "Kobold Camp Cleanup", "level": 2, "status": "game", "key": "kobold_camp"},
   {"id": 77619, "title": "Meditation on the Light (human)", "level": 2, "status": "cut", "why": "Season of Discovery (1.15), не Classic 1.12"},

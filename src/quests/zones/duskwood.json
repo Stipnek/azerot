@@ -111,7 +111,7 @@
   {"id": 221, "title": "Worgen in the Woods (Classic, 2)", "level": 29, "status": "game", "key": "cl_worgen2"},
   {"id": 1044, "title": "Answered Questions", "level": 30, "status": "later", "why": "Дарнас"},
   {"id": 253, "title": "Bride of the Embalmer", "level": 30, "status": "game", "key": "cl_emb15"},
-  {"id": 254, "title": "Digging Through the Dirt", "level": 30, "status": "doubt", "why": "в вики нет цели, сдающего и опыта: начинается с предмета после «Невесты бальзамировщика»"},
+  {"id": 254, "title": "Digging Through the Dirt", "level": 30, "status": "cut", "why": "повторяемый, без опыта: начинается и сдаётся у могилы Элизы (Wowhead, вики); владелец 2026-12-10: выкинуть"},
   {"id": 181, "title": "Look To The Stars (4)", "level": 30, "status": "game", "key": "cl_stars4"},
   {"id": 160, "title": "Note to the Mayor (Classic)", "level": 30, "status": "game", "key": "cl_emb11"},
   {"id": 134, "title": "Ogre Thieves (Classic)", "level": 30, "status": "game", "key": "cl_emb10"},

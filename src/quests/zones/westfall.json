@@ -49,7 +49,7 @@
   {"id": 399, "title": "Humble Beginnings", "level": 15, "status": "cut", "why": "беготня по столице"},
   {"id": 153, "title": "Red Leather Bandanas", "level": 15, "status": "game", "key": "wf_bandanas"},
   {"id": 9, "title": "The Killing Fields", "level": 15, "status": "game", "key": "wf_killing"},
-  {"id": 117, "title": "Thunderbrew (quest)", "level": 15, "status": "doubt", "why": "нужна выпивка у торговца"},
+  {"id": 117, "title": "Thunderbrew (quest)", "level": 15, "status": "cut", "why": "нужен хмель с торговца — механики нет; владелец 2026-12-10: выкинуть"},
   {"id": 136, "title": "Captain Sanders' Hidden Treasure (Classic 1)", "level": 16, "status": "game", "key": "wf_sander1"},
   {"id": 138, "title": "Captain Sanders' Hidden Treasure (Classic 2)", "level": 16, "status": "game", "key": "wf_sander2"},
   {"id": 139, "title": "Captain Sanders' Hidden Treasure (Classic 3)", "level": 16, "status": "game", "key": "wf_sander3"},

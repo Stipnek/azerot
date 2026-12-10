@@ -57,7 +57,7 @@
 | Humble Beginnings (399) | 15 | не нужен | — | беготня по столице |
 | Red Leather Bandanas (153) | 15 | в игре | `wf_bandanas` |  |
 | The Killing Fields (9) | 15 | в игре | `wf_killing` |  |
-| Thunderbrew (quest) (117) | 15 | решает владелец | — | нужна выпивка у торговца |
+| Thunderbrew (quest) (117) | 15 | не нужен | — | нужен хмель с торговца — механики нет; владелец 2026-12-10: выкинуть |
 | Captain Sanders' Hidden Treasure (Classic 1) (136) | 16 | в игре | `wf_sander1` |  |
 | Captain Sanders' Hidden Treasure (Classic 2) (138) | 16 | в игре | `wf_sander2` |  |
 | Captain Sanders' Hidden Treasure (Classic 3) (139) | 16 | в игре | `wf_sander3` |  |
@@ -88,4 +88,4 @@
 | Sweet Amber (4) (51) | 44 | позже | — | то же |
 | Sweet Amber (5) (53) | 44 | позже | — | то же |
 
-Итого: классовый (D24) 5, не нужен 9, решает владелец 1, в игре 28, позже 5.
+Итого: классовый (D24) 5, не нужен 10, в игре 28, позже 5.

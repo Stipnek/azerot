@@ -69,7 +69,7 @@
 | Classic | Ур. | Решение | Ключ | Почему |
 |---|---|---|---|---|
 | A Threat Within (783) | 1 | в игре | `threat` |  |
-| Give Gerard a Drink (16) | 1 | решает владелец | — | нужна родниковая вода |
+| Give Gerard a Drink (16) | 1 | не нужен | — | нужна родниковая вода с торговца — механики нет; владелец 2026-12-10: выкинуть |
 | Eagan Peltskinner (quest) (5261) | 2 | в игре | `ef_eagan` |  |
 | Kobold Camp Cleanup (7) | 2 | в игре | `kobold_camp` |  |
 | Meditation on the Light (human) (77619) | 2 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
@@ -162,4 +162,4 @@
 | The Legend of Stalvan (8) (75) | 28 | в игре | `cl_stalvan8` |  |
 | The Legend of Stalvan (9) (78) | 28 | в игре | `cl_stalvan9` |  |
 
-Итого: классовый (D24) 25, не нужен 12, решает владелец 1, в игре 54, позже 1.
+Итого: классовый (D24) 25, не нужен 13, в игре 54, позже 1.
