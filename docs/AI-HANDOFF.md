@@ -2,7 +2,11 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Next action (2026-12-10, later)
+## Next action (2026-12-10, evening)
+
+Branch `claude/eager-darwin-qnherr` (not merged, not live), on top of the tank/healer work: warrior 32–50 and priest 14–40 trainer abilities (commit 083eb85) and priest Mind Control 30, AI-driven (08520d8). Numbers, new class-rule ids and three open owner questions (AoE vs Shackle, Mind Control strength, Greater Heal priority): [evidence/warrior-priest-31-60-2026-12-10](evidence/warrior-priest-31-60-2026-12-10/README.md). Merge only on the owner's command.
+
+## Earlier next action (2026-12-10, later)
 
 Branch `claude/eager-darwin-qnherr` (not merged, not live): pushback by any direct hit (instants exempt), Defensive Stance −10% taken, Protection AI and attack 62 → 75, healer AI by damage forecast (priest, paladin, druid), Reach fix — one commit per item with a test; numbers in [evidence/tank-healer-2026-12-10](evidence/tank-healer-2026-12-10/README.md). Next on the same branch: warrior and priest 31–60 by Classic 1.12 (trainer verified against warcraft.wiki.gg, talents, AI, book, tests). Merge only on the owner's command.
 
