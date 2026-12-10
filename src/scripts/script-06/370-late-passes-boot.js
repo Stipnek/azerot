@@ -29,6 +29,25 @@
   // Quest revision 2026-12-10 (docs/evidence/quest-revision-2026-12-10/README.md, bugs Б1, Б2, Б4–Б6), owner approved
   // the same day. Runs after the final V57 removal pass and the Eagan restore, so nothing below is re-expanded.
   (function () {
+    // Classic import, Elwynn (owner 2026-12-10: «делаем максимум квестов», talk and delivery quests come back). Restores quests removed
+    // by V57 from their original records, then relinks quests whose original prerequisites are back. Classic XP per quest (warcraft.wiki.gg).
+    // Not yet: Milly's chain (gather, needs the shared gather mechanic), Shipment to Stormwind (capital errand, cut by the owner).
+    const RESTORE = { threat: 40, report_goldshire: 230, back_billy: 135, garrison: 210, collector: 210, fishy: 91, further_concerns: 420,
+      lost_guards: 210, rolf: 420, report_thomas: 210, thomas_report: 1050, stoutmantle: 625, ef_lovers1: 140, ef_lovers2: 140,
+      ef_lovers3: 140, ef_escape: 800, ef_cloth: 50, ef_rest: 45 };
+    const RESTORE_NEED = { stoutmantle: [] }; // Classic: Report to Gryan Stoutmantle has no Hogger prerequisite (see Б1)
+    const KEEP_NEED = { wf_pie: 1, wf_heirloom: 1, wf_militia1: 1, wf_stew2: 1, db3: 1, wolves: 1 }; // fixed below by Б1, Б2, Б4
+    const present = function (k) { return QUESTS.some(function (q) { return q.k === k; }); };
+    const back = Object.keys(RESTORE).filter(function (k) { const o = V57_OLD_QUESTS.get(k); return o && !present(k) && PLACES[o.t] && PLACES[o.d] && (!o.e || PLACES[o.e]) && encOf(k); });
+    const backSet = new Set(back);
+    const link = function (need) { return [...new Set((need || []).flatMap(function (k) { return backSet.has(k) || present(k) ? [k] : v57Expand(k); }))]; };
+    back.forEach(function (k) { const o = V57_OLD_QUESTS.get(k); QUESTS.push(Object.assign({}, o, { need: RESTORE_NEED[k] || o.need || [], classicImport: '2026-12-10' }, k === 'stoutmantle' ? { minLevel: Math.max(o.minLevel || 0, 9) } : {})); if (B.ENCOUNTERS[k]) B.ENCOUNTERS[k].classicXp = RESTORE[k]; });
+    back.forEach(function (k) { const q = QUESTS.find(function (x) { return x.k === k; }); q.need = link(q.need); });
+    QUESTS.forEach(function (q) {
+      const o = V57_OLD_QUESTS.get(q.k);
+      if (!o || KEEP_NEED[q.k] || backSet.has(q.k) || !(o.need || []).some(function (k) { return backSet.has(k); })) return;
+      q.need = link(o.need);
+    });
     const byKey = {}; QUESTS.forEach(function (q) { byKey[q.k] = q; });
     const set = function (k, fields) { if (byKey[k]) Object.assign(byKey[k], fields); };
     // Б1: Westfall entry quests are gated by level only, as in Classic (required 9), not by Hogger.
