@@ -17,7 +17,7 @@ Status: **proposal for the owner**. Nothing here has been implemented. Source da
 | Category | Count | ≈ Classic XP | Meaning |
 |---|---|---|---|
 | есть | 77 | 89 586 | Already in the game (see `table.md`) |
-| вернуть | 108 | 67 451 | Import: chains, deliveries, talk, gather, Stormwind stages through a Stormwind point on the Elwynn map |
+| вернуть | 108 | 67 451 | Import: chains, deliveries, talk, gather. Stormwind errands are cut (below), so 108 − 9 dropped = 99 |
 | классовый | 36 | 23 410 | Class/race quests: separate list, D24 |
 | позже | 23 | 55 165 | Level 30+ or needs content we do not have |
 | выкинуть | 6 | 3 045 | Do not work here or are not needed |
@@ -66,6 +66,29 @@ Separate list: letters for level 1, Tome of Divinity/Valor, Gakin, SI:7, Mirror 
 ## XP correction
 
 With Classic XP and every quest at its at-level reward, quests found across the four zones total ≈157 000 XP (есть + вернуть). That alone reaches about level 19–20 by the Classic table (145 900 XP to reach 19, 167 200 to reach 20); mob XP comes on top. Dropped quests remove only 3 045 XP (about 2 %), so no correction is needed for them. The real gap is the «позже» Worgen and Diplomat chains, plus missing zones (Loch Modan, Wetlands, Stockade). Recheck with `scripts/sim_campaign.cjs` after the import.
+
+## Capital errands cut (owner 2026-12-10)
+
+Owner: «надо убрать квесты на беготню по столицам, они не нужны и скучные». There is no Stormwind point on the map; the earlier idea of one is withdrawn.
+
+Dropped outright (pure errands, ≈6 500 XP, about 4 % of the import):
+
+| Quest | Why |
+|---|---|
+| Shipment to Stormwind | Delivery to the Trade District |
+| Brother Paxton → Ink Supplies → Rethban Ore → Return to Kristoff | Errand chain from the Stormwind library to Northshire, Lakeshire and back |
+| Messenger to Stormwind (1, 2) | Letter to General Jonathan and back |
+| Humble Beginnings | Giver and turn-in in Cathedral Square |
+
+Shortened chains (the story stays, the Stormwind step goes; the cut step's XP moves to the next step):
+
+| Chain | Cut | Link instead |
+|---|---|---|
+| The Defias Brotherhood | (3) to Shaw, (4) back | Gryan sends the player to the Deadmines straight after Wiley's note |
+| The Legend of Stalvan | (5) letter to the Canal District, (6) possessions there | The letter from the Goldshire chest leads straight to the torn journal page and Marshal Haggard (7) |
+| Morbent's Bane | Seeking Wisdom, The Doomed Fleet, Blessed Arm (Bishop Farthing, Grimand Elmore) | Sven sends the player to the Wetlands wreck for the Lightforge ingots (Lightforge Iron, The Lost Ingots, existing wetlands route), then Armed and Ready returns Morbent's Bane to Sven |
+
+The two wreck quests in the Wetlands are field work and stay. Whether the Morbent chain should skip the Wetlands too (Sven hands Morbent's Bane over directly) is an owner question.
 
 ## Open questions
 
