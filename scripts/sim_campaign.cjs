@@ -8,7 +8,7 @@
 // Section 2 (campaign): quest graph scripts/fixtures/quest-graph.json (runtime QUESTS dump), greedy lowest-level-first, every fight won,
 //   own XP via the engine's xpShares, goal quests as repeated fights of the remaining goal enemies, at most SOLO_MAX_ENEMIES at once (prepareQuestEnemies),
 //   group quests with main + free companion (warrior main: holy priest, otherwise prot warrior) at the companion's own level;
-//   goal fights spawn at most SOLO_MAX_ENEMIES enemies in solo quests and 3 in group quests (prepareQuestEnemies).
+//   goal fights spawn at most SOLO_MAX_ENEMIES enemies in solo quests and 5 in group quests (prepareQuestEnemies; GROUP_PACK env).
 // Section 4 (Deadmines): full runs with a party of five at levels 18-30, without gear, with the main's best gear, with rare companions.
 // Section 3 (BAL-06 group quests, owner 2026-11-27): every group quest at its own level, no gear unless stated, enemies as the game spawns them.
 //   Size 3: short = main + one companion (better of tank or healer), full = main + tank + healer. Size 5 (owner 2026-11-27: more than three):
@@ -26,11 +26,13 @@ const N = +args.find(a => /^\d+$/.test(a)) || 60;
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
 if (!B.SOLO_ENEMY_CURVE) throw new Error('SOLO_ENEMY_CURVE missing: needs script-05.zzzzzzz-solo-enemy-curve edit');
 const SOLO_CAP = B.SOLO_MAX_ENEMIES;
+// Owner 2026-12-05/09: group goal fights start with 5 enemies (prepareQuestEnemies QUEST_GROUP_PACK); GROUP_PACK=3 reproduces the earlier game for before/after reports.
+const GPACK = +process.env.GROUP_PACK || 5;
 // Tuning: SOLO_CURVE='{"hp":[...14],"atk":[...14],"high":[[lvl,hp,atk],...]}' and GROUP_CURVE='{"points":[[lvl,hp,atk],...],"target":{"3":n,"5":n},"single":x}' override the tables for this run only.
 if (process.env.SOLO_CURVE) Object.assign(B.SOLO_ENEMY_CURVE, JSON.parse(process.env.SOLO_CURVE));
 if (process.env.GROUP_CURVE) Object.assign(B.GROUP_ENEMY_CURVE, JSON.parse(process.env.GROUP_CURVE));
 // Goal quests: the game sets packSize (BAL-06 power budget) to the size of a full goal fight (prepareQuestEnemies).
-for (const q of G.quests) { const e = B.ENCOUNTERS[q.k]; if (!e || !q.goals) continue; e.packSize = Math.min(e.size === 1 ? SOLO_CAP : 3, q.goals.reduce((s, g) => s + g.count, 0)); }
+for (const q of G.quests) { const e = B.ENCOUNTERS[q.k]; if (!e || !q.goals) continue; e.packSize = Math.min(e.size === 1 ? SOLO_CAP : GPACK, q.goals.reduce((s, g) => s + g.count, 0)); }
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : ['feel', 'campaign', 'group', 'dungeon'];
 const CLS = ['warrior', 'paladin', 'druid', 'priest', 'mage', 'hunter', 'rogue', 'warlock'];
 const PET = { hunter: 'wolf', warlock: 'imp' };
@@ -112,7 +114,7 @@ for (let guard = 0; guard < 200 && only.includes('campaign'); guard++) {
   const step = { k: q.k, zone: q.z, type: e.type, size: e.size, encLevel: e.level, mainLevel: Lm, compLevel: Lc, fights: [] };
   const share = (enc, fights) => { const x = B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xpMain), main: true, fights: true }, { cls: 'c', level: B.levelOf(xpComp), fights }]); xpMain += x[0].xp; xpComp += x[1].xp; };
   if (q.goals) { // repeated fights of up to 3 remaining goal enemies, 0.12 XP per kill
-    const left = q.goals.map(g => g.count), cap = e.size === 1 ? SOLO_CAP : 3;
+    const left = q.goals.map(g => g.count), cap = e.size === 1 ? SOLO_CAP : GPACK;
     while (left.some(n => n > 0)) { const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], cap - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; });
       const prev = step.fights[step.fights.length - 1];
       if (prev && prev.enemies.join() === en.join() && prev.mainLevel === B.levelOf(xpMain)) prev.count++; else step.fights.push({ enemies: en, count: 1, mainLevel: B.levelOf(xpMain) });
@@ -142,7 +144,7 @@ if (only.includes('group')) {
   GQ.sort((a, b) => B.ENCOUNTERS[a.k].level - B.ENCOUNTERS[b.k].level || a.k.localeCompare(b.k));
   const fightsOf = q => { const e = B.ENCOUNTERS[q.k]; if (!q.goals) return [e.enemies.slice()];
     const seen = new Map(), left = q.goals.map(g => g.count);
-    while (left.some(n => n > 0)) { const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], 3 - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; }); seen.set(en.join(), en); }
+    while (left.some(n => n > 0)) { const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], GPACK - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; }); seen.set(en.join(), en); }
     return [...seen.values()]; };
   const isRemainder = (q, en) => !!q.goals && en.length < B.ENCOUNTERS[q.k].packSize; // last, smaller goal fight: no target
   const worstOf = rs => rs.reduce((a, x) => x.win < a.win ? x : a);

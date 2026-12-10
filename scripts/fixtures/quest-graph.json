@@ -4,24 +4,48 @@
   {
    "k": "kobold_camp",
    "z": "elwynn",
-   "need": []
+   "need": [],
+   "goals": [
+    {
+     "enemy": "kobold",
+     "count": 4
+    }
+   ]
   },
   {
    "k": "wolves",
    "z": "elwynn",
    "need": [],
-   "minLevel": 1
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "wolf",
+     "count": 4
+    }
+   ]
   },
   {
    "k": "thieves",
    "z": "elwynn",
-   "need": []
+   "need": [],
+   "goals": [
+    {
+     "enemy": "thief",
+     "count": 4
+    }
+   ]
   },
   {
    "k": "echo_scout",
    "z": "elwynn",
    "need": [
     "kobold_camp"
+   ],
+   "goals": [
+    {
+     "enemy": "kobold",
+     "count": 6
+    }
    ]
   },
   {
@@ -29,6 +53,16 @@
    "z": "elwynn",
    "need": [
     "echo_scout"
+   ],
+   "goals": [
+    {
+     "enemy": "kobold",
+     "count": 4
+    },
+    {
+     "enemy": "thief",
+     "count": 2
+    }
    ]
   },
   {
@@ -43,6 +77,12 @@
    "z": "elwynn",
    "need": [
     "echo_raid"
+   ],
+   "goals": [
+    {
+     "enemy": "boar",
+     "count": 4
+    }
    ]
   },
   {
@@ -50,6 +90,12 @@
    "z": "elwynn",
    "need": [
     "necklace"
+   ],
+   "goals": [
+    {
+     "enemy": "boar",
+     "count": 4
+    }
    ]
   },
   {
@@ -64,6 +110,12 @@
    "z": "elwynn",
    "need": [
     "echo_raid"
+   ],
+   "goals": [
+    {
+     "enemy": "kobold",
+     "count": 6
+    }
    ]
   },
   {
@@ -71,6 +123,16 @@
    "z": "elwynn",
    "need": [
     "fargo"
+   ],
+   "goals": [
+    {
+     "enemy": "kobold",
+     "count": 4
+    },
+    {
+     "enemy": "thief",
+     "count": 2
+    }
    ]
   },
   {
@@ -78,6 +140,12 @@
    "z": "elwynn",
    "need": [
     "fargo"
+   ],
+   "goals": [
+    {
+     "enemy": "kobold",
+     "count": 6
+    }
    ]
   },
   {
@@ -120,6 +188,12 @@
    "z": "westfall",
    "need": [
     "hogger"
+   ],
+   "goals": [
+    {
+     "enemy": "goretusk",
+     "count": 9
+    }
    ]
   },
   {
@@ -127,6 +201,16 @@
    "z": "westfall",
    "need": [
     "hogger"
+   ],
+   "goals": [
+    {
+     "enemy": "gnollRunt",
+     "count": 6
+    },
+    {
+     "enemy": "wolf",
+     "count": 3
+    }
    ]
   },
   {
@@ -134,6 +218,12 @@
    "z": "westfall",
    "need": [
     "wf_pie"
+   ],
+   "goals": [
+    {
+     "enemy": "harvester",
+     "count": 9
+    }
    ]
   },
   {
@@ -141,6 +231,12 @@
    "z": "westfall",
    "need": [
     "hogger"
+   ],
+   "goals": [
+    {
+     "enemy": "looter",
+     "count": 9
+    }
    ]
   },
   {
@@ -148,6 +244,20 @@
    "z": "westfall",
    "need": [
     "wf_militia1"
+   ],
+   "goals": [
+    {
+     "enemy": "gnollRunt",
+     "count": 3
+    },
+    {
+     "enemy": "gnollMiner",
+     "count": 3
+    },
+    {
+     "enemy": "wolf",
+     "count": 3
+    }
    ]
   },
   {
@@ -155,6 +265,20 @@
    "z": "westfall",
    "need": [
     "hogger"
+   ],
+   "goals": [
+    {
+     "enemy": "vulture",
+     "count": 3
+    },
+    {
+     "enemy": "goretusk",
+     "count": 3
+    },
+    {
+     "enemy": "murloc",
+     "count": 3
+    }
    ]
   },
   {
@@ -162,6 +286,20 @@
    "z": "westfall",
    "need": [
     "wf_militia1"
+   ],
+   "goals": [
+    {
+     "enemy": "looter",
+     "count": 3
+    },
+    {
+     "enemy": "trapper",
+     "count": 3
+    },
+    {
+     "enemy": "thief",
+     "count": 3
+    }
    ]
   },
   {
@@ -176,6 +314,20 @@
    "z": "westfall",
    "need": [
     "wf_stew2"
+   ],
+   "goals": [
+    {
+     "enemy": "murlocWarrior",
+     "count": 3
+    },
+    {
+     "enemy": "murloc",
+     "count": 3
+    },
+    {
+     "enemy": "murlocShaman",
+     "count": 3
+    }
    ]
   },
   {
@@ -183,6 +335,16 @@
    "z": "westfall",
    "need": [
     "wf_coast1"
+   ],
+   "goals": [
+    {
+     "enemy": "pillager",
+     "count": 3
+    },
+    {
+     "enemy": "thief",
+     "count": 6
+    }
    ]
   },
   {
@@ -196,44 +358,98 @@
    "k": "rr_gnolls",
    "z": "redridge",
    "need": [],
-   "minLevel": 10
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "gnollRunt",
+     "count": 3
+    },
+    {
+     "enemy": "gnollMiner",
+     "count": 6
+    }
+   ]
   },
   {
    "k": "rr_tools",
    "z": "redridge",
    "need": [],
-   "minLevel": 10
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "murlocWarrior",
+     "count": 6
+    },
+    {
+     "enemy": "murloc",
+     "count": 3
+    }
+   ]
   },
   {
    "k": "rr_assess",
    "z": "redridge",
    "need": [
     "rr_gnolls"
+   ],
+   "goals": [
+    {
+     "enemy": "gnollMiner",
+     "count": 9
+    }
    ]
   },
   {
    "k": "rr_goulash",
    "z": "redridge",
    "need": [],
-   "minLevel": 10
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "tarantula",
+     "count": 9
+    }
+   ]
   },
   {
    "k": "rr_poach",
    "z": "redridge",
    "need": [],
-   "minLevel": 12
+   "minLevel": 12,
+   "goals": [
+    {
+     "enemy": "murlocWarrior",
+     "count": 6
+    },
+    {
+     "enemy": "murlocShaman",
+     "count": 3
+    }
+   ]
   },
   {
    "k": "rr_menace",
    "z": "redridge",
    "need": [],
-   "minLevel": 15
+   "minLevel": 15,
+   "goals": [
+    {
+     "enemy": "orcGrunt",
+     "count": 6
+    }
+   ]
   },
   {
    "k": "rr_whelps",
    "z": "redridge",
    "need": [],
-   "minLevel": 1
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "whelp",
+     "count": 6
+    }
+   ]
   },
   {
    "k": "rr_fangore",
@@ -261,6 +477,16 @@
    "need": [
     "rr_assess",
     "rr_menace"
+   ],
+   "goals": [
+    {
+     "enemy": "courier",
+     "count": 3
+    },
+    {
+     "enemy": "trapper",
+     "count": 3
+    }
    ]
   },
   {
@@ -297,11 +523,11 @@
    "goals": [
     {
      "enemy": "v56_fiend",
-     "count": 15
+     "count": 10
     },
     {
      "enemy": "v56_horror",
-     "count": 15
+     "count": 10
     }
    ]
   },
@@ -315,7 +541,7 @@
    "goals": [
     {
      "enemy": "v56_plague",
-     "count": 20
+     "count": 10
     }
    ]
   },
@@ -804,6 +1030,22 @@
     "tutorial57_party"
    ],
    "intro": true
+  },
+  {
+   "k": "ef_eagan",
+   "z": "elwynn",
+   "need": [],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "ef_bundle",
+   "z": "elwynn",
+   "need": [
+    "echo_raid"
+   ],
+   "minLevel": 1,
+   "goals": []
   }
  ]
 }
