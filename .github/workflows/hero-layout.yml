@@ -19,7 +19,7 @@ jobs:
           - part: layout-battle
             tests: test_hero_skill_groups test_hero_tree_navigation test_hero_layout test_battle_numbers_browser test_talent_activate_browser
           - part: card-summary-spec
-            tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_test_heroes_browser test_book_scroll_browser
+            tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_test_heroes_browser test_book_scroll_browser test_fight_charges_browser
           - part: stats-notify-starter
             tests: test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser test_enemy_icons_browser
     name: test (${{ matrix.part }})

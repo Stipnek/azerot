@@ -14,7 +14,7 @@ assert "if (used && used.t === 'skill' && typeof skillSound === 'function') skil
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
-html = html.replace(anchor, '  window.__ss = { play: function (id) { skillSound(id); }, sound: function (on) { S.sound = on; } };\n' + anchor, 1)
+html = html.replace(anchor, '  window.__ss = { play: function (id) { skillSound(id); }, sound: function (on) { S.sound = on; }, speed: function (x) { speed = x; } };\n' + anchor, 1)
 AUDIO = """(()=>{window.__snd=[];const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer)window.__snd.push(Math.round(this.buffer.duration*10)/10);return s.apply(this,arguments);};})()"""
 hero = {'id': 'ssound-browser', 'name': 'Слушатель', 'race': 'human', 'cls': 'paladin', 'level': 12, 'xpCurve': 2, 'hxp': {'me': 20000}, 'party': ['me'], 'specs': {'me': 'ret'},
         'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial57_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'v57onboarding': False, 'v57migrated': True,
@@ -39,10 +39,17 @@ try:
             assert pg.evaluate('window.__snd')[n] == dur, (sid, pg.evaluate('window.__snd'))
             pg.wait_for_timeout(200)
         pg.evaluate("()=>window.__ss.play('hoj')"); pg.wait_for_timeout(300)
+        # Owner 2026-12-09: silent at x4 and x8, sound again at x2.
+        for x in (4, 8):
+            pg.evaluate("(x)=>{window.__ss.speed(x);window.__ss.play('holylight');}", x); pg.wait_for_timeout(500)
+        pg.evaluate("()=>{window.__ss.speed(2);window.__ss.play('crusader');}")
+        pg.wait_for_function('()=>window.__snd.length>=4', timeout=10000)
+        assert pg.evaluate('window.__snd')[3] == 0.9, ('x2 plays', pg.evaluate('window.__snd'))
+        pg.evaluate("()=>window.__ss.speed(1)"); pg.wait_for_timeout(200)
         pg.evaluate("()=>{window.__ss.sound(false);window.__ss.play('holylight');}"); pg.wait_for_timeout(500)
-        assert pg.evaluate('window.__snd') == [3.0, 0.9, 2.3], ('only the three sounds, nothing with sound off', pg.evaluate('window.__snd'))
+        assert pg.evaluate('window.__snd') == [3.0, 0.9, 2.3, 0.9], ('three sounds + x2, nothing at x4/x8 or with sound off', pg.evaluate('window.__snd'))
         assert not errors, errors
         b.close()
 finally:
     server.shutdown()
-print('Skill sounds passed: Holy Light 3.0 s, Seal of Righteousness 0.9 s, Judgement 2.3 s; other skills and sound off are silent.')
+print('Skill sounds passed: Holy Light 3.0 s, Seal of Righteousness 0.9 s, Judgement 2.3 s; x2 plays; x4, x8, other skills and sound off are silent.')

@@ -2,7 +2,11 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Next action (2026-12-09)
+## Next action (2026-12-10)
+
+The 2026-12-09 quick fix pack (items а–ж) is done on branch `claude/blissful-brown-lctdkg` (not merged, not live): one commit per item with a test, details in «Шаг 4к» of [slice-1-work-map.md](slice-1-work-map.md). Waiting for the owner: review of the screenshots (stats sheet in two columns, pet icons) and the group-quest numbers ([evidence](evidence/feedback-2026-12-09/group-pack5-sim.md)), then PR / merge only on the owner's command. Next: warrior and priest to 60 with the tank and healer-AI work folded in.
+
+## Previous next action (2026-12-09)
 
 When the owner says «продолжить работу», start with the quick fix pack from the 2026-12-09 feedback (seven items а–ж in [next-session-prompt.md](next-session-prompt.md); details, files and lines in «Шаг 4к» of [slice-1-work-map.md](slice-1-work-map.md)), then warrior and priest to 60 with the tank and healer-AI work folded in.
 

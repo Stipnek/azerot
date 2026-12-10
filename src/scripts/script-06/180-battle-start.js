@@ -94,7 +94,7 @@
     st = B.createBattle({ party: partyArg(), main: S.main, encounter: encKey, level: S.level, carry: carry || undefined, test: test || undefined });
     barBegin();
     st.questK = !S.amb && !test && !run && encKey === S.enc && q56 && q56.goals && q56.goals.length && qState(S.enc) === 1 ? S.enc : null; /* owner 2026-12-05: убийства целей засчитываются сразу */
-    st.questPull = !!st.questK && questSoloEnc(enc); /* пулл — только в одиночных заданиях */
+    st.questPull = !st.questK ? false : questSoloEnc(enc) ? true : questGroupEnc(enc) ? 'group' : false; /* пулл в одиночных и (владелец 2026-12-09) групповых заданиях */
     if (S.hero) { const mh = st.heroes.find(function (h) { return h.isMain; }); if (mh) { mh.name = S.hero.name; mh.race = S.hero.race; } const bpk = battleParty(); st.heroes.forEach(function (h, i) { if (!h.isMain && !h.dummy && bpk[i]) { const nm = heroName(bpk[i]); if (nm) h.name = nm; h.key = bpk[i]; } }); }
     logIdx = 0; paused = false; cardPause = null; saidLow = {}; bd = {}; bdDeaths = []; bdLast = {}; bdTab = 'dmg'; playing = false; cdHide = null;
     $('pause').textContent = 'Пауза'; $('quit').textContent = test ? 'Стоп' : 'Выйти';

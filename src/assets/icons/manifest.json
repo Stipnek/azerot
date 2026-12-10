@@ -1090,9 +1090,17 @@
    "bytes": 2114,
    "sha256": "ee7c27c7c0a8aa0e85f7e7906384f17b54bd565677c2b941532747c37224de0c"
   },
+  "spell_shadow_summonfelhunter": {
+   "bytes": 1884,
+   "sha256": "3c98bd02305beabadaad484ebc3e37d29e3ecf4e5e94695a42d740da2dc42e85"
+  },
   "spell_shadow_summonimp": {
    "bytes": 2112,
    "sha256": "e8cb772e99298fff578988aaad81eaeb55178183ed3ea257a7fcf23b8a2f31ad"
+  },
+  "spell_shadow_summonsuccubus": {
+   "bytes": 1821,
+   "sha256": "93a3cd8c8707d95c3edf87ca168987e05a62ee3acf309c26706400e566aa81c5"
   },
   "spell_shadow_summonvoidwalker": {
    "bytes": 1589,

@@ -26,8 +26,9 @@
      Замерено scripts/sim_campaign.cjs (раздел 3). */
   const GROUP_ENEMY_CURVE = { enabled: true, target: { 3: 1300000, 5: 2400000 }, single: 0.8, min: 0.75, max: 12, points: [[1, 2.70, 2.70], [6, 2.50, 2.50], [8, 1.60, 1.60], [13, 1.25, 1.25], [16, 1.10, 1.10]],
     /* Поправка отдельных заданий поверх формулы (умения врагов формула не видит): подобрана scripts/sim_campaign.cjs --calibrate так, чтобы
-       трое героев уровня задания (главный + защитник + лекарь, без снаряжения) выигрывали самый трудный полный бой задания примерно в 9 случаях из 10. */
-    tune: { cl_emb10: 1.07, cl_emb15: 0.97, cl_emb7: 0.98, cl_emb9: 0.99, cl_grave3: 0.88, cl_stalvan13: 0.96, cl_stars3: 0.85, cl_stars4: 1.18, cl_sven15: 1.02, cl_sven8: 0.84, cl_totem: 0.97, cl_watch1: 0.83, cl_watch2: 0.98, cl_watch3: 1.09, cl_worgen1: 0.84, cl_worgen2: 0.84, cl_worgen3: 0.89, db4: 0.96, garrick: 0.91, gnolls: 0.83, goldtooth: 0.93, hogger: 0.57, manhunt: 0.92, princess: 0.94, rr_fangore: 0.84, rr_gath: 1.10, rr_howler: 0.88, rr_morganth: 0.81, rr_shadow: 0.95, rr_tharil: 1.01, wf_coast2: 0.79, wf_militia2: 0.94, wf_militia3: 0.77, wf_silk: 0.92 } };
+       трое героев уровня задания (главный + защитник + лекарь, без снаряжения) выигрывали самый трудный полный бой задания примерно в 9 случаях из 10.
+       2026-12-09: групповые задания с целями — бой с 5 врагами (packSize 5); вне цели оказался только cl_worgen3 (5 «Порченых», 68%) — 0.89 → 0.82 (--calibrate, N=20); отчёт docs/evidence/feedback-2026-12-09/group-pack5-sim.md. */
+    tune: { cl_emb10: 1.07, cl_emb15: 0.97, cl_emb7: 0.98, cl_emb9: 0.99, cl_grave3: 0.88, cl_stalvan13: 0.96, cl_stars3: 0.85, cl_stars4: 1.18, cl_sven15: 1.02, cl_sven8: 0.84, cl_totem: 0.97, cl_watch1: 0.83, cl_watch2: 0.98, cl_watch3: 1.09, cl_worgen1: 0.84, cl_worgen2: 0.84, cl_worgen3: 0.82, db4: 0.96, garrick: 0.91, gnolls: 0.83, goldtooth: 0.93, hogger: 0.57, manhunt: 0.92, princess: 0.94, rr_fangore: 0.84, rr_gath: 1.10, rr_howler: 0.88, rr_morganth: 0.81, rr_shadow: 0.95, rr_tharil: 1.01, wf_coast2: 0.79, wf_militia2: 0.94, wf_militia3: 0.77, wf_silk: 0.92 } };
   function curvePoints(points, level, kind) {
     const i = kind === 'hp' ? 1 : kind === 'atk' ? 2 : 0;
     if (!i || !Array.isArray(points) || !points.length || !Number.isFinite(level)) return 1;

@@ -1,8 +1,10 @@
 """Owner 2026-12-05 (pull): a solo kill quest starts with 1–3 enemies; «Пулл» adds one enemy of the quest type while fewer than 5
 are alive and kills are still needed beyond the enemies on the field; every kill counts for the quest at once; the enrage timer
-starts over on a pull; group quests show no pull.
+starts over on a pull.
 Owner 2026-12-05 later: «кнопка пула должна работать всегда» — lit while fewer than 5 are alive even when the quest already has
-enough; labelled «Пулл» and a little bigger than the other cells. Built game (preview/index.html), synthetic save, test-only hook."""
+enough; labelled «Пулл» and a little bigger than the other cells.
+Owner 2026-12-09: group quests start with 5 enemies and keep «Пулл» — one more while fewer than 5 are alive and quest targets are
+still needed (no extra copies: a boss is never pulled twice). Built game (preview/index.html), synthetic save, test-only hook."""
 import functools
 import os
 import http.server
@@ -24,6 +26,8 @@ hook = r'''
   window.__soloNoGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.k !== 'test' && !/dummy/.test((e.enemies || []).join()) && !(q.goals && q.goals.length); }).map(function (q) { return q.k; }); };
   window.__soloGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.goals && q.goals.length; }).length; };
   window.__pullReady = function () { return !!S.hero; };
+  window.__pullKill = function () { const e = st.enemies.find(function (x) { return x.hp > 0; }); e.hp = 0; renderPull(); return e.key; };
+  window.__pullTitle = function () { const b = document.getElementById('pull'); return b ? b.title : ''; };
   window.__pullFoeTurn = function () { st.current = st.enemies[0].id; renderSkillBar(); const b = document.getElementById('pull'); let o = 1, n = b; while (n) { o *= +getComputedStyle(n).opacity; n = n.parentElement; } const c = document.querySelector('#skillbar .abrow .ab:not(.pullc)'); let oc = 1; n = c; while (n) { oc *= +getComputedStyle(n).opacity; n = n.parentElement; } return { idle: $('skillbar').classList.contains('idle'), pull: o, other: oc }; };
   window.__pullPause = function (v) { paused = v; if (!v) schedule(); };
   window.__pullEnough = function (v) { const q = QUESTS[qIdx(st.questK)]; S.hero.qprog = S.hero.qprog || {}; if (v) S.hero.qprog[st.questK] = q.goals.map(function (g) { return g.count; }); else delete S.hero.qprog[st.questK]; renderPull(); };
@@ -62,7 +66,7 @@ try:
             pg.evaluate('()=>window.__pullEnough(false)')
             sz = pg.evaluate('''()=>{const p=document.getElementById('pull').getBoundingClientRect(),o=document.querySelector('#skillbar .abrow .ab:not(.pullc):not(.sit)').getBoundingClientRect();return {p:p.width,o:o.width,lb:(document.querySelector('#pull .pull-lb')||{}).textContent}}''')
             assert sz['lb'] == 'Пулл' and sz['p'] > sz['o'] * 1.1, ('labelled and a little bigger', sz)
-            if name == 'phone': pg.wait_for_timeout(700); pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/pull-phone-on.png')
+            if name == 'phone': pg.wait_for_timeout(700); pg.screenshot(path='test-results/quest-pull/pull-phone-on.png')
             # owner 2026-12-05: «кнопка пула всё ещё серая когда ход врага — не должно быть так»: only the hero's skills dim
             ft = pg.evaluate('()=>window.__pullFoeTurn()')
             assert ft['idle'] and ft['pull'] > 0.99 and ft['other'] < 0.6, ('enemy turn: skills dim, pull stays bright', ft)
@@ -76,8 +80,8 @@ try:
             assert i['alive'] == 5 and i['disabled'], ('5 alive: pull off', i)
             assert sorted(i['slots']) == [0, 1, 2, 3, 4], ('each enemy has its own place', i)
             pg.wait_for_timeout(700)
-            if name == 'phone': pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/pull-phone.png')
-            else: pg.screenshot(path='/tmp/claude-0/s/437488842951/scratchpad/pull-desktop.png')
+            if name == 'phone': pg.screenshot(path='test-results/quest-pull/pull-phone.png')
+            else: pg.screenshot(path='test-results/quest-pull/pull-desktop.png')
             pg.locator('[data-speed="8"]').click()
             pg.evaluate('()=>window.__pullPause(false)')
             pg.wait_for_function('()=>{const i=window.__pullInfo();return i.prog>0||i.over}', timeout=120000)
@@ -97,15 +101,27 @@ try:
             assert i['result'] == 'win' and i['prog'] == 6, ('3 + 2 + 1 pulls = 6 kobolds', i)
             assert i['q'] == 1, 'quest needs 8, still open'
             assert i['hidden'], 'pull hidden after the fight'
-            # group quest: no pull
+            # owner 2026-12-09: group quest — 5 enemies to start, pull adds one while targets are still needed
             pg.evaluate("()=>window.__pullPrep()")
             pg.evaluate("()=>window.__pullStart('cl_watch1')")
             pg.wait_for_function("()=>!document.getElementById('battle').hidden")
-            pg.wait_for_selector('#skillbar .abrow .ab', timeout=60000)
-            assert pg.evaluate('()=>window.__pullInfo().hidden'), 'group quest: no pull'
+            pg.wait_for_selector('#skillbar #pull', timeout=60000)
+            pg.evaluate('()=>window.__pullPause(true)')
+            i = pg.evaluate('()=>window.__pullInfo()')
+            assert i['n'] == 5 and i['alive'] == 5 and i['disabled'], ('group: 5 to start, pull off while 5 are alive', i)
+            pg.evaluate('()=>window.__pullKill()')
+            i = pg.evaluate('()=>window.__pullInfo()')
+            assert i['alive'] == 4 and not i['disabled'], ('a death relights pull: targets still needed', i)
+            pg.locator('#pull').click()
+            i = pg.evaluate('()=>window.__pullInfo()')
+            assert i['n'] == 6 and i['alive'] == 5 and i['pulled'] == 1 and i['disabled'], ('pulled one more', i)
+            pg.evaluate('()=>window.__pullEnough(true)'); pg.evaluate('()=>window.__pullKill()')
+            i = pg.evaluate('()=>window.__pullInfo()')
+            assert i['alive'] == 4 and i['disabled'], ('group: nothing left to need — no extra copies', i)
+            assert pg.evaluate('()=>window.__pullTitle()') == 'Пулл: все нужные враги уже в бою', pg.evaluate('()=>window.__pullTitle()')
             assert not errors, errors
             ctx.close()
         b.close()
 finally:
     server.shutdown()
-print('Quest pull passed: 1–3 to start, pull up to 5 alive while kills are needed, kills count at once, enrage resets, no pull in group quests.')
+print('Quest pull passed: 1–3 to start, pull up to 5 alive while kills are needed, kills count at once, enrage resets; group quests: 5 to start, pull only for needed targets.')

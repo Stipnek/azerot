@@ -42,7 +42,7 @@
     if (!u.pet && rangedHero(u)) {
       const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && !e.boss && e.aggro === u.id && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего; кайт — только когда агро врага на этом дальнике и только обычного врага: босса не закайтить */
       if (held.length) {
-        held.forEach(function (e) { e.near = null; });
+        held.forEach(function (e) { e.near = null; e.walked = false; });
         const pet = st.petTargets && u.cls === 'hunter' ? (st.pets || []).find(function (p) { return p.owner === u.id && p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }) : null;
         if (pet) held.forEach(function (e) { e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; }); e.effects.push({ kind: 'taunt', target: pet.id, turns: 2, src: pet.id, name: 'Рык: ' + pet.name, icon: '🐾' }); refreshAggro(st, e); });
         emit(st, { t: 'eskill', src: u.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: held.map(function (e) { return e.id; }) });
@@ -64,7 +64,13 @@
       if (!(APPROACH.turns > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
       const t = e.aggro ? byId(st, e.aggro) : null;
       if (!t || t.hp <= 0) return false;
-      if (e.near === '*' || t.pet || t.side !== 'hero' || !rangedHero(t)) { e.near = t.id; return false; }
+      if (e.near === '*' || t.pet || t.side !== 'hero' || !rangedHero(t)) {
+        /* Владелец 2026-12-09: враг подошёл к дальнику, потом танк (или питомец) перехватил агро — враг возвращается к центру, к танку.
+           Только событие для показа (retreatStep в script-06/150), ход врага и случайные числа не меняются. e.walked — фигурка врага сдвинута
+           «Сближением» (approachStep); сбрасывается здесь и при отходе дальника (retreat). Рывок воина тоже ставит near на воина — возврат тот же. */
+        if (e.walked) { e.walked = false; emit(st, { t: 'regroup', id: e.id, tgt: t.id }); log(st, e.name + ' возвращается к ' + t.name, 'info'); }
+        e.near = t.id; return false;
+      }
       if (e.near === t.id) return false;
       e.approach = APPROACH.turns; e.near = t.id; e.approachSlowed = false;
       if (t.reach && st.rnd() < t.reach) { e.approach++; log(st, t.name + ' держится дальше: ' + e.name + ' подходит на ход дольше', 'info'); } /* Досягаемость Света/Тьмы (владелец 2026-12-04) */
@@ -74,6 +80,7 @@
     }
     e.approach--;
     if (!e.boss && !e.approachSlowed && e.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && f.src && String(f.src).charAt(0) === 'h'; })) { e.approachSlowed = true; e.approach++; }
+    e.walked = true;
     emit(st, { t: 'eskill', src: e.id, id: 'approach', name: 'Сближение', icon: '🏃' });
     log(st, e.name + ' сближается', 'info');
     return true;

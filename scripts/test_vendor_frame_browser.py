@@ -43,6 +43,34 @@ def inside(parts, x0, y0, x1, y1, what, tol=1.25):
         assert l >= x0 - tol and r <= x1 + tol and t >= y0 - tol and b <= y1 + tol, f'{what}: {round(l,1)},{round(t,1)}–{round(r,1)},{round(b,1)} вне {x0},{y0}–{x1},{y1}'
 
 
+def tip_closes(page, out):
+    """Владелец 2026-12-09: окошко товара закрывается после покупки и по тапу вне него (на рамке и на затемнении)."""
+    tip = page.locator('dialog.az-mf-dialog .az-mf-tip')
+    page.locator('#vendor-tab-equipment').click()
+    slot = page.locator('.az-mf-item .az-mf-slot:not(.red)').first
+    slot.click(); tip.wait_for(state='visible')
+    assert tip.locator('.az-mf-btn').is_enabled(), 'покупка доступна'
+    money = page.evaluate('() => document.querySelector(".az-mf-money").textContent')
+    tip.locator('.az-mf-btn').click()
+    assert tip.count() == 0, 'после покупки окошко товара закрыто'
+    assert page.locator('.az-mf-status').text_content().startswith('Куплено:'), page.locator('.az-mf-status').text_content()
+    assert page.evaluate('() => document.querySelector(".az-mf-money").textContent') != money, 'деньги списаны'
+    # Тап по затемнению вокруг окна закрывает всё окно (общее правило игры для диалогов) — здесь проверяем тапы по самой рамке.
+    for where in ('.az-mf-title', '.az-mf-hint', '.az-mf-ptext'):
+        page.locator('.az-mf-item .az-mf-slot').nth(1).click(); tip.wait_for(state='visible')
+        page.locator(where).click()
+        assert tip.count() == 0, f'тап вне окошка ({where}) закрывает его'
+        assert page.locator('dialog.az-mf-dialog[open]').count() == 1, 'окно торговца остаётся открытым'
+    # Окошко товара левой колонки стоит справа и не закрывает ячейку слева.
+    page.locator('.az-mf-item .az-mf-slot').nth(0).click(); tip.wait_for(state='visible')
+    page.locator('.az-mf-item .az-mf-slot').nth(0).click()
+    assert tip.count() == 0, 'повторный тап по товару по-прежнему закрывает окошко'
+    page.locator('.az-mf-item .az-mf-slot').nth(0).click(); tip.wait_for(state='visible')
+    page.locator('.az-mf-item .az-mf-slot').nth(2).click()
+    assert tip.count() == 1, 'тап по другому товару переключает окошко'
+    page.screenshot(path=str(out / 'tip-switch.png'))
+
+
 def run(browser, label, viewport, money, stones):
     out = OUT / label
     out.mkdir(parents=True, exist_ok=True)
@@ -90,6 +118,8 @@ def run(browser, label, viewport, money, stones):
             for t in page.locator('.az-mf-tab').all():
                 assert t.evaluate('e => e.scrollWidth <= e.clientWidth + 1'), 'текст вкладки не влезает'
             page.screenshot(path=str(out / f'{tab}.png'))
+        if label in ('s23fe', 'desktop'):
+            tip_closes(page, out)
         assert not errors, errors
     except Exception:
         (out / 'failure.txt').write_text(traceback.format_exc(), encoding='utf-8')

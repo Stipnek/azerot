@@ -63,7 +63,8 @@ assert.ok(start >= 0);
 const fnSrc = source.slice(start, source.indexOf('\n', start));
 const ctx = vm.createContext({ B: { ENCOUNTERS: { q: { size: 1, level: 25, enemies: [] }, g: { size: 3, level: 25, enemies: [] } }, SOLO_MAX_ENEMIES: 2 }, questProgress: () => [] });
 const solo = source.indexOf('function questSoloEnc('); assert.ok(solo >= 0);
-vm.runInContext(source.slice(solo, source.indexOf('\n', solo)), ctx);
+const grp = source.indexOf('function questGroupEnc('); assert.ok(grp > solo, 'questGroupEnc after questSoloEnc');
+vm.runInContext(source.slice(solo, source.indexOf('\n', grp)), ctx); /* questSoloEnc, QUEST_GROUP_PACK, questGroupEnc */
 vm.runInContext(fnSrc, ctx);
 // owner 2026-12-05 (pull): a solo goal fight starts with 1–3 random enemies, never more than the kills still needed.
 const seen = {};
@@ -72,6 +73,9 @@ assert.deepEqual(Object.keys(seen).sort(), ['1', '2', '3'], 'solo goal fight sta
 assert.equal(ctx.B.ENCOUNTERS.q.packSize, 2, 'packSize (group budget only) keeps the old cap');
 for (let r = 0; r < 30; r++) { vm.runInContext("prepareQuestEnemies({ k: 'q', goals: [{ enemy: 'dw_wolf', count: 1 }] });", ctx); assert.equal(ctx.B.ENCOUNTERS.q.enemies.length, 1, 'no more than the kills left'); }
 vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_ghoul', count: 2 }, { enemy: 'dw_spider', count: 5 }] });", ctx);
-assert.equal(ctx.B.ENCOUNTERS.g.enemies.length, 3, 'group goal fight spawns three');
-assert.equal(ctx.B.ENCOUNTERS.g.packSize, 3);
+// owner 2026-12-05/09: a group goal fight starts with five enemies (the budget packSize is five, so each is weaker), never more than the kills left.
+assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_ghoul,dw_ghoul,dw_spider,dw_spider,dw_spider', 'group goal fight spawns five');
+assert.equal(ctx.B.ENCOUNTERS.g.packSize, 5);
+vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_stitches', count: 1 }] });", ctx);
+assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_stitches', 'a single target stays single');
 console.log('bal05/06 curves ok: three heroes ' + three + ', two heroes ' + two);
