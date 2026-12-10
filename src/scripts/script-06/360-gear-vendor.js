@@ -59,7 +59,10 @@
   let vendorDialog;
   function vendorOpen(){
     if(!S.hero)return;
-    if(!vendorDialog){vendorDialog=document.createElement('dialog');vendorDialog.className='az-mf-dialog';vendorDialog.setAttribute('aria-label','Торговец Златоземья');document.body.append(vendorDialog);window.addEventListener('resize',function(){if(vendorDialog.open)vendorFit();});}
+    if(!vendorDialog){vendorDialog=document.createElement('dialog');vendorDialog.className='az-mf-dialog';vendorDialog.setAttribute('aria-label','Торговец Златоземья');document.body.append(vendorDialog);
+      /* Владелец 2026-12-09: тап вне окошка товара (и вне ячейки товара) закрывает окошко. */
+      vendorDialog.addEventListener('click',function(ev){if(vendorTip!==null&&!(ev.target.closest&&ev.target.closest('.az-mf-tip,.az-mf-slot'))){vendorTip=null;vendorRender(vendorDialog.querySelector('.az-mf-status')?.textContent||'');}});
+      window.addEventListener('resize',function(){if(vendorDialog.open)vendorFit();});}
     vendorRender('');if(!vendorDialog.open)vendorDialog.showModal();
   }
   var vendorSavePending = false;
@@ -142,6 +145,8 @@
     if (row.act === 'buy') { result = buyVendorItem(hero, row.item.id); done = 'Куплено: ' + row.name + '. '; }
     else if (row.act === 'stones') { result = buyVendorStones(hero, row.stones); done = 'Куплено камней: ' + row.stones + '. '; }
     else { if (!sellInventoryItem(hero, row.item.id)) return; const saved = save() === true; vendorSavePending = !saved; renderHead(); vendorTip = null; vendorRender('Продано: ' + row.name + (saved ? '' : ' · Не удалось сохранить. Не закрывайте вкладку.')); return; }
+    /* Владелец 2026-12-09: после покупки окошко товара закрывается, как после продажи. */
+    if (result.ok) vendorTip = null;
     renderHead(); vendorRender((result.ok ? done : '') + result.message);
   }
   function vendorRender(message) {
