@@ -494,6 +494,10 @@
    "bytes": 1984,
    "sha256": "73e50f9df82c747a7ce93d5f79c79027a9903600fffae07d5d03618b349014e1"
   },
+  "inv_stone_09": {
+   "bytes": 1350,
+   "sha256": "fcb8ebaba7efa100be9f6b4852e8077b549d169abcbd40f99cb945a8ca7f657a"
+  },
   "inv_sword_04": {
    "bytes": 1379,
    "sha256": "83ba186ef6764b623972040e5d6397bec635c2f27fef0390eb7e3d9bb9b03e30"

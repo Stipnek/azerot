@@ -9,7 +9,7 @@
   PLACES.lighthouse.y = 65;
   PLACES.lighthouse.lx = 5;
   PLACES.lighthouse.ly = -3;
-  ZONE_INTRO.wetlands_route = ['✦', 'Болотина. Здесь идёт цепочка Морбента Фела: слитки светостали с затонувшего корабля.'];
+  ZONE_INTRO.wetlands_route = ['✦', 'Болотина: Менетил, раскопки Вельгара, Дун Модр и лагеря Драконьей Пасти. Задания для 20–32 уровня.'];
   const MAP_SVG = '';
   function renderMap() {
     legacyGatherRenderMap();

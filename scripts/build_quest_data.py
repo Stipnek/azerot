@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood']
+ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 REPORT = ROOT / 'docs/quests/machine'
@@ -24,6 +24,7 @@ STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не н
 GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'restore', 'new', 'quest', 'enc', 'gather', 'xp', 'note'}
 QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName'}  # quest record fields a zone file may set
 ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
+PLACE_KEYS = {'x', 'y', 'name', 'label', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
 GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
               'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
@@ -35,6 +36,8 @@ def load():
     zones = {z: json.loads((ROOT / 'src/quests/zones' / (z + '.json')).read_text(encoding='utf-8')) for z in ZONES}
     for z in ZONES:
         zones[z].setdefault('enemies', {})
+        zones[z].setdefault('places', {})
+        zones[z].setdefault('roads', [])
     snaps = {z: json.loads((ROOT / 'src/quests/classic' / (z + '.json')).read_text(encoding='utf-8')) for z in ZONES}
     return zones, snaps
 
@@ -60,6 +63,12 @@ def check(zones, snaps):
                 errors.append(f'{z}: {g["k"]}: need (list) and minLevel (int) are required')
             errors += [f'{z}: {g["k"]}: {e}' for e in check_shape(g)]
             game[g['k']] = dict(g, zone=z)
+        for k, p in zones[z]['places'].items():
+            if set(p) != PLACE_KEYS or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
+                errors.append(f'{z}: place {k}: needs exactly {sorted(PLACE_KEYS)}, x and y in 0..100')
+        for r in zones[z]['roads']:
+            if not (isinstance(r, list) and len(r) == 2 and all(isinstance(x, str) for x in r)):
+                errors.append(f'{z}: road {r}: a pair of place keys')
         for k, e in zones[z]['enemies'].items():
             if set(e) - {'base', 'set'} or not isinstance(e.get('base'), str) or not isinstance(e.get('set', {}), dict) or not e.get('set', {}).get('name'):
                 errors.append(f'{z}: enemy {k}: needs base (enemy key) and set with a name')
@@ -144,7 +153,7 @@ def check_shape(g):
     return out
 
 
-def build(game, classic, enemies):
+def build(game, classic, enemies, places=None, roads=None):
     quests, xp = {}, {}
     for k, g in sorted(game.items()):
         value = g.get('xp')
@@ -162,7 +171,7 @@ def build(game, classic, enemies):
         quests[k] = d
         if value:
             xp[k] = value
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'enemies': enemies, 'quests': quests}, ensure_ascii=False, separators=(',', ':'))
+    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'places': places or {}, 'roads': roads or [], 'enemies': enemies, 'quests': quests}, ensure_ascii=False, separators=(',', ':'))
     return data, json.dumps(xp, separators=(',', ':'))
 
 
@@ -196,7 +205,14 @@ def main(argv):
             if k in enemies:
                 raise SystemExit(f'Quest machine checks failed:\n{z}: enemy {k} defined twice')
             enemies[k] = e
-    data, xp = build(game, classic, enemies)
+    places, roads = {}, []
+    for z in ZONES:
+        for k, p in zones[z]['places'].items():
+            if k in places:
+                raise SystemExit(f'Quest machine checks failed:\n{z}: place {k} defined twice')
+            places[k] = p
+        roads += zones[z]['roads']
+    data, xp = build(game, classic, enemies, places, roads)
     if '--check' in argv:
         if not OUT_DATA.exists() or OUT_DATA.read_text(encoding='utf-8') != data or not OUT_XP.exists() or OUT_XP.read_text(encoding='utf-8') != xp:
             raise SystemExit('Quest data is out of date: run python3 scripts/build_quest_data.py')

@@ -1,5 +1,5 @@
-"""Quest machine gather quests (owner 2026-12-10: «квесты на сбор вернуть, иконки как у айтема»): Milly's Harvest and
-Poor Old Blanchy use the shared map gathering of the wood pilot, configured in the zone files. Built preview/index.html,
+"""Quest machine gather quests (owner 2026-12-10: «квесты на сбор вернуть, иконки как у айтема»): Milly's Harvest,
+Poor Old Blanchy and Wetlands' Uncovering the Past use the shared map gathering of the wood pilot, configured in the zone files. Built preview/index.html,
 synthetic saves, test-only hooks injected into the served HTML (not into sources). Fights are ended through toPrep()
 with a forced result, so no combat balance is tested. The full wood scenario stays in test_elwynn_gather_browser.py."""
 import functools
@@ -17,7 +17,8 @@ anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
 hook = r'''
   window.__qg = {
-    prepare: function(k, state, zone, at) {
+    prepare: function(k, state, zone, at, xp) {
+      if (xp) { S.hero.hxp.me=xp; syncLevel(); }
       const q=QUESTS.find(x=>x.k===k);
       if (!q) throw Error(k+' missing from built game');
       if (QUESTS.filter(x=>x.k===k).length!==1) throw Error(k+' must be registered once');
@@ -43,7 +44,8 @@ saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':Fa
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/'
-CASES = [('ef_milly2', 'elwynn', 'abbey', 'винограда'), ('wf_blanchy', 'westfall', 'sentinel', 'овса')]
+CASES = [('ef_milly2', 'elwynn', 'abbey', 'винограда', 0), ('wf_blanchy', 'westfall', 'sentinel', 'овса', 0),
+         ('wt_past', 'wetlands', 'wt_dig', 'обломк', 330000)]  # Wetlands 299: level 25+
 checks = []
 def T(page, expr):
     return page.evaluate('()=>{const t=window.__qg;'+expr+'}')
@@ -64,9 +66,9 @@ try:
             page.goto(url, wait_until='load', timeout=90000)
             page.evaluate('(d)=>localStorage.setItem(d.key,d.value)', {'key':KEY,'value':json.dumps(saved,ensure_ascii=False)})
             page.reload(wait_until='load'); enter(page)
-            for k, zone, at, word in CASES:
+            for k, zone, at, word, xp in CASES:
                 I = lambda: T(page, 'return t.info(%s);' % json.dumps(k))
-                T(page, 't.prepare(%s,0,%s,%s);' % (json.dumps(k), json.dumps(zone), json.dumps(at)))
+                T(page, 't.prepare(%s,0,%s,%s,%d);' % (json.dumps(k), json.dumps(zone), json.dumps(at), xp))
                 i0 = I(); assert i0['nodes'] == [] and i0['count'] == 4 and '4' in i0['text'] and word in i0['text'], i0
                 assert i0['item'] in i0['bag'], ('quest item known to the save cleaner', i0)
                 T(page, 't.go(%s);' % json.dumps(k)); settle(page, k)
