@@ -2,12 +2,13 @@
 // Report, not a regression gate (owner 2026-12-09: the Protection warrior must be a tank you can level with, as in Classic).
 // One hero alone, own level = enemy level, two enemies of the zone at that level (solo enemy curve), companion talent line of the spec,
 // Classic starter-like bonuses as sim_early.cjs. Per spec: win rate, HP lost (losses count 100%), battle length in the hero's turns.
-// Run: node scripts/sim_tank.cjs [N=40] [--levels 10,12,14,16,18,20]
+// Run: node scripts/sim_tank.cjs [N=40] [--levels 10,12,14,16,18,20]   SPEC_STATS='{"warrior:prot":{"atk":80}}' overrides spec stats for one run.
 const B = require('./lib_engine_load.cjs')();
 const args = process.argv.slice(2), N = +args.find(a => /^\d+$/.test(a)) || 40;
 const LV = args.includes('--levels') ? args[args.indexOf('--levels') + 1].split(',').map(Number) : [10, 12, 14, 16, 18, 20];
 const MOBS = { 10: ['goretusk', 'gnollRunt'], 11: ['looter', 'harvester'], 12: ['looter', 'gnollMiner'], 13: ['murlocWarrior', 'looter'], 14: ['murlocWarrior', 'pillager'],
   15: ['pillager', 'trapper'], 16: ['trapper', 'looter'], 17: ['trapper', 'pillager'], 18: ['dw_wolf', 'dw_skeleton'], 19: ['dw_skeleton', 'dw_ghoul'], 20: ['dw_ghoul', 'dw_skeleton'] };
+if (process.env.SPEC_STATS) for (const [k, v] of Object.entries(JSON.parse(process.env.SPEC_STATS))) { const [c, sp] = k.split(':'); Object.assign(B.CLASSES[c].specs[sp], v); }
 const SPECS = [['warrior', 'prot'], ['warrior', 'arms'], ['warrior', 'fury'], ['paladin', 'prot'], ['druid', 'bear']];
 B.ENCOUNTERS.__tank = { name: 'sim', place: 'sim', type: 'solo', size: 1, level: 1, enemies: [] };
 function run(cls, spec, L, enemies, seed) {

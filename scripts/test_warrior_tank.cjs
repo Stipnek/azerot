@@ -17,4 +17,21 @@ ok('an enemy hit on a Defensive Stance warrior is 10% lower than the same hit wi
   const take = (taken) => { const st = solo('prot', 12, 5), h = st.heroes[0]; h.stanceTaken = taken; h.maxHp = h.hp = 1e7; let sum = 0, g = 0; while (!st.over && g++ < 60) for (const x of B.step(st)) if (x.t === 'dmg' && x.tgt === h.id) sum += x.amt; return sum; };
   const a = take(1), b = take(0.9); assert.ok(b < a * 0.95 && b > a * 0.8, a + ' ' + b);
 });
+const skillsOf = (st, h, max) => { const out = []; let g = 0; while (!st.over && g++ < (max || 300)) for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) out.push(x.skill); return out; };
+ok('tank AI alone (owner 2026-12-09): Rend on its target, no Sunder stacking (no threat to hold), Heroic Strike spends rage', () => {
+  let rend = 0, sunder = 0, hs = 0;
+  for (let seed = 1; seed <= 20; seed++) { const st = solo('prot', 14, seed), h = st.heroes[0]; const s = skillsOf(st, h); rend += s.filter(x => x === 'rend').length; sunder += s.filter(x => x === 'sunder').length; hs += s.filter(x => x === 'heroicstrike').length; }
+  assert.ok(rend >= 3, 'rend ' + rend); assert.equal(sunder, 0); assert.ok(hs >= 20, 'heroic strike ' + hs);
+});
+ok('tank AI in a party still stacks Sunder Armor for threat', () => {
+  let sunder = 0;
+  for (let seed = 1; seed <= 5; seed++) { const st = B.createBattle({ encounter: 'vancleef', level: 19, main: 'warrior', seed, party: [{ cls: 'warrior', spec: 'prot', level: 19, race: 'human' }, { cls: 'mage', spec: 'fire', level: 19 }, { cls: 'priest', spec: 'holy', level: 19 }] }); sunder += skillsOf(st, st.heroes[0], 3000).filter(x => x === 'sunder').length; }
+  assert.ok(sunder >= 3, 'sunder ' + sunder);
+});
+ok('tank AI: at 60+ rage Heroic Strike comes first', () => {
+  const st = solo('prot', 14, 3), h = st.heroes[0];
+  let g = 0, seen = 0;
+  while (!st.over && g++ < 300) { h.rage = 70; for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && x.skill !== 'charge') { assert.equal(x.skill, 'heroicstrike'); seen++; } }
+  assert.ok(seen > 0);
+});
 console.log(n + ' tests passed');
