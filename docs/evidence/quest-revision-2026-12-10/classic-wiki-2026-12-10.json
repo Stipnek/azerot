@@ -1,0 +1,618 @@
+{
+"kobold_camp": {
+"id": "7",
+"level": "2",
+"req": "1",
+"type": "",
+"xp": "170",
+"obj": "Kill 8 Kobold Vermin, then return to Marshal McBride. / *Kobold Vermin slain (8)"
+},
+"wolves": {
+"id": "33",
+"level": "2",
+"req": "1",
+"type": "",
+"xp": "170",
+"obj": "Bring 8 pieces of Tough Wolf Meat to Eagan Peltskinner outside Northshire Abbey. / *Tough Wolf Meat (8)"
+},
+"thieves": {
+"id": "18",
+"level": "4",
+"req": "2",
+"type": "",
+"xp": "360",
+"obj": "Bring 8 Red Burlap Bandanas to Deputy Willem outside the Northshire Abbey. / *Red Burlap Bandana (8)"
+},
+"echo_scout": {
+"id": "15",
+"level": "3",
+"req": "1",
+"type": "",
+"xp": "250",
+"obj": "Slay 10 Kobold Workers. Return to Marshal McBride. / *Kobold Worker slain (10)"
+},
+"echo_raid": {
+"id": "21",
+"level": "5",
+"req": "1",
+"type": "",
+"xp": "450",
+"obj": "Kill 8 Kobold Laborers, then return to Marshal McBride at Northshire Abbey. / *Kobold Laborers slain (8)"
+},
+"garrick": {
+"id": "6",
+"level": "5",
+"req": "2",
+"type": "",
+"xp": "340 (or {{cost",
+"obj": "Kill Garrick Padfoot and bring his head to  at Northshire Abbey. / *Garrick's Head"
+},
+"necklace": {
+"id": "85",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "135 EXP",
+"obj": "Speak with Billy Maclure."
+},
+"pie": {
+"id": "86",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "540",
+"obj": "Bring 4 Tender Boar Meat to Auntie Bernice Stonefield at the Stonefield's Farm. / *Tender Boar Meat (4)"
+},
+"goldtooth": {
+"id": "87",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "200",
+"obj": "Bring Bernice's Necklace to \"Auntie\" Bernice Stonefield at the Stonefield Farm. / *Bernice's Necklace"
+},
+"fargo": {
+"id": "62",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "630 EXP",
+"obj": "Explore the Fargodeep Mine, then return to Marshal Dughan in Goldshire. / *Scout through the Fargodeep Mine"
+},
+"gold_dust": {
+"id": "47",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "625 (or {{cost",
+"obj": "Bring 10 Gold Dust to Remy \"Two Times\" in Goldshire. Gold Dust is gathered from Kobolds in Elwynn Forest. / *Gold Dust (10)"
+},
+"jasper": {
+"id": "76",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "85-850",
+"obj": ""
+},
+"princess": {
+"id": "330",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "200",
+"obj": "Kill Princess, grab her Brass Collar, then bring it back to Ma Stonefield at the Stonefield Farm. / * Brass Collar"
+},
+"gnolls": {
+"id": "11",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "200",
+"obj": "Bring 8 Painted Gnoll Armbands to Deputy Rainer at the Barracks. / *Painted Gnoll Armband (8)"
+},
+"manhunt": {
+"id": "147",
+"level": "10",
+"req": "7",
+"type": "",
+"xp": "840",
+"obj": "Find and kill \"the Collector\" then return to Marshal Dughan with The Collector's Ring. / *The Collector's Ring#Classic"
+},
+"hogger": {
+"id": "176",
+"level": "11",
+"req": "5",
+"type": "Elite",
+"xp": "875",
+"obj": "Slay the huge gnoll Hogger and bring his Huge Gnoll Claw to Marshal Dughan. / *Huge Gnoll Claw"
+},
+"ef_candles": {
+"id": "60",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "630",
+"obj": "Bring 8 Large Candles to William Pestle in Goldshire. / *Large Candle (8)"
+},
+"ef_kelp": {
+"id": "112",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "30-341",
+"obj": "Bring 4 Crystal Kelp Fronds to William Pestle in Goldshire. / *Crystal Kelp Frond (4)"
+},
+"ef_linen": {
+"id": "83",
+"level": "9",
+"req": "5",
+"type": "",
+"xp": "775",
+"obj": "Bring 6 Red Linen Bandanas to Sara Timberlain at the Eastvale Logging Camp. / *Red Linen Bandana (6)"
+},
+"ef_frontier": {
+"id": "52",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "150",
+"obj": "Kill 8 Prowlers or Gray Forest Wolves and 5 Young Forest Bears, and then return to Guard Thomas at the east Elwynn bridge. / * Prowler or Forest Wolf slain  (8) / * Young Forest Bear slain (5)"
+},
+"ef_bounty": {
+"id": "46",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "200",
+"obj": "Bring 8 Torn Murloc Fins to Guard Thomas at the east Elwynn bridge. / *Torn Murloc Fin (8)"
+},
+"ef_eagan": {
+"id": "5261",
+"level": "2",
+"req": "1",
+"type": "",
+"xp": "85",
+"obj": "Speak with Eagan Peltskinner."
+},
+"ef_bundle": {
+"id": "5545",
+"level": "{{level",
+"req": "",
+"type": "",
+"xp": "775  (or {{cost",
+"obj": "Bring 8 Bundles of Wood to Raelen at the Eastvale Logging Camp. / *Bundle of Wood (8)"
+},
+"dungeon:deadmines": {
+"id": "166",
+"level": "22",
+"req": "14",
+"type": "Dungeon",
+"xp": "2,600",
+"obj": "Kill Edwin VanCleef and bring his head to Gryan Stoutmantle. / *Head of VanCleef"
+},
+"wf_pie": {
+"id": "22",
+"level": "12",
+"req": "9",
+"type": "",
+"xp": "900 [[XP]]",
+"obj": "Salma Saldean needs 8 Goretusk livers to make a Goretusk Liver Pie. / *Goretusk Liver (8)"
+},
+"wf_heirloom": {
+"id": "64",
+"level": "12",
+"req": "9",
+"type": "",
+"xp": "900",
+"obj": "Farmer Furlbrow wants you to retrieve his pocket watch from the wardrobe in his farmhouse at the pumpkin farm to the West. / * Furlbrow's Pocket Watch"
+},
+"wf_killing": {
+"id": "9",
+"level": "15",
+"req": "8",
+"type": "",
+"xp": "1050",
+"obj": "Farmer Saldean wants you to kill 20 Harvest Watchers. / *Harvest Watchers (20)"
+},
+"wf_militia1": {
+"id": "12",
+"level": "12",
+"req": "9",
+"type": "",
+"xp": "910",
+"obj": "Gryan Stoutmantle wants you to kill 15 Defias Trappers and 15 Defias Smugglers then return to him on Sentinel Hill. / * Defias Trapper (15) / * Defias Smuggler (15)"
+},
+"wf_patrol": {
+"id": "102",
+"level": "14",
+"req": "8",
+"type": "",
+"xp": "975 EXP (or {{cost",
+"obj": "Bring 8 Gnoll Paws to Captain Danuvin on Sentinel Hill. / *Gnoll Paw (8)"
+},
+"wf_stew2": {
+"id": "38",
+"level": "13",
+"req": "9",
+"type": "",
+"xp": "900",
+"obj": "Salma Saldean wants 3 Stringy Vulture Meat, 3 Goretusk Snouts, 3 Murloc Eyes, 3 Okra. / *Stringy Vulture Meat (3) / *Murloc Eye (3) / *Goretusk Snout (3) / *Okra (3)"
+},
+"wf_bandanas": {
+"id": "153",
+"level": "15",
+"req": "10",
+"type": "",
+"xp": "110-1050",
+"obj": "Bring 15 Red Leather Bandanas to Scout Galiaan at Sentinel Hill. / * Red Leather Bandana (15)"
+},
+"wf_militia2": {
+"id": "13",
+"level": "14",
+"req": "9",
+"type": "",
+"xp": "980",
+"obj": "Gryan Stoutmantle wants you to kill 15 Defias Pillagers and 15 Defias Looters and return to him on Sentinel Hill. / * Defias Pillager (15) / * Defias Looter (15)"
+},
+"wf_coast1": {
+"id": "152",
+"level": "19",
+"req": "10",
+"type": "",
+"xp": "150-1450",
+"obj": "Kill 7 Tidehunters, 7 Warriors, 7 Oracles and 7 Coastrunners and return to Captain Grayson at the Westfall Lighthouse. / * Murloc Coastrunner slain (7) / * Murloc Warrior slain (7) / * Murloc Tidehunter slain (7) / * Murloc Oracle slain (7)"
+},
+"wf_sander4": {
+"id": "140",
+"level": "16",
+"req": "13",
+"type": "",
+"xp": "1150",
+"obj": "Locate Captain Sanders' chest and open it for your reward. / *Final Clue to Sanders' Treasure (provided)"
+},
+"wf_coast2": {
+"id": "104",
+"level": "20",
+"req": "15",
+"type": "",
+"xp": "160-1550",
+"obj": "Bring a :Scale of Old Murk-Eye to Captain Grayson at the Westfall Lighthouse. / *Scale of Old Murk-Eye"
+},
+"wf_militia3": {
+"id": "14",
+"level": "17",
+"req": "9",
+"type": "",
+"xp": "1600 (or {{cost",
+"obj": "Gryan Stoutmantle wants you to kill 15 Defias Highwaymen, 5 Defias Pathstalkers and 5 Defias Knuckledusters then return to him on Sentinel Hill. / *Defias Highwayman (15) / *Defias Pathstalker (5) / *Defias Knuckleduster (5)"
+},
+"wf_silk": {
+"id": "214",
+"level": "17",
+"req": "14",
+"type": "",
+"xp": "1250",
+"obj": "Gather 10 Red Silk Bandana from Defias in The Deadmines. / *Red Silk Bandana (10)"
+},
+"db3": {
+"id": "142",
+"level": "18",
+"req": "14",
+"type": "",
+"xp": "1,350",
+"obj": "Track down the Defias Messenger in Westfall and bring his message to Stoutmantle. / *A Mysterious Message"
+},
+"db4": {
+"id": "155",
+"level": "18",
+"req": "14",
+"type": "Group",
+"xp": "1,700",
+"obj": "Escort the Defias Traitor to the secret hideout of the Defias Brotherhood. Once the Defias Traitor shows you where VanCleef and his men are hiding out, return to Gryan Stoutmantle with the information. / *Escort The Defias Traitor to discover where VanCleef is hiding / *Suggested Players [2]"
+},
+"rr_gnolls": {
+"id": "244",
+"level": "16",
+"req": "11",
+"type": "",
+"xp": "290 (or {{cost",
+"obj": "Report to Deputy Feldon."
+},
+"rr_tools": {
+"id": "125",
+"level": "16",
+"req": "15",
+"type": "",
+"xp": "90 - 875",
+"obj": "Foreman Oslow of Lakeshire wants you to retrieve his toolbox from the bottom of Lake Everstill. / *Oslow's Toolbox"
+},
+"rr_assess": {
+"id": "246",
+"level": "17",
+"req": "11",
+"type": "",
+"xp": "950",
+"obj": "Kill 10 Redridge Mongrels and 6 Redridge Poachers, then report back to  in Lakeshire. / *Redridge Mongrel slain (10) / *Redridge Poacher slain (6)"
+},
+"rr_goulash": {
+"id": "92",
+"level": "18",
+"req": "15",
+"type": "",
+"xp": "1,350",
+"obj": "Chef Breanna of Lakeshire wants five pieces of Tough Condor Meat, five Great Goretusk Snouts and five helpings of Crisp Spider Meat. / *Great Goretusk Snout (5) / *Tough Condor Meat (5) / *Crisp Spider Meat (5)"
+},
+"rr_poach": {
+"id": "150",
+"level": "20",
+"req": "20",
+"type": "",
+"xp": "160-1550",
+"obj": "Bring 8 Murloc Fin to Dockmaster Baren in Lakeshire. / *Murloc Fin (8)"
+},
+"rr_menace": {
+"id": "20",
+"level": "21",
+"req": "18",
+"type": "",
+"xp": "1,650",
+"obj": "Bring 10 Battleworn Axes to Marshal Marris in Lakeshire. / *Battleworn Axe (10)"
+},
+"rr_whelps": {
+"id": "122",
+"level": "18",
+"req": "14",
+"type": "",
+"xp": "1,700",
+"obj": "Gather 6 Underbelly Whelp Scales from Black Dragon Whelps, and bring them to Verner Osgood in Redridge. / *Underbelly Whelp Scale (6)"
+},
+"rr_fangore": {
+"id": "180",
+"level": "26",
+"req": "11",
+"type": "",
+"xp": "2650 EXP (or {{cost",
+"obj": "Kill Lieutenant Fangore and return to Magistrate Solomon in Lakeshire with his paw. / *Fangore's Paw"
+},
+"rr_tharil": {
+"id": "19",
+"level": "25",
+"req": "18",
+"type": "",
+"xp": "2550 EXP (or {{cost",
+"obj": "Bring Tharil'zun's Head to Marshal Marris in Redridge. / *Tharil'zun's Head"
+},
+"rr_morganth": {
+"id": "249",
+"level": "26",
+"req": "20",
+"type": "",
+"xp": "2750",
+"obj": "Defeat Morganth. / Bring his Pendant of Shadow to Theocritus at the Tower of Azora in Elwynn Forest. / *Pendant of Shadow"
+},
+"rr_baying": {
+"id": "124",
+"level": "20",
+"req": "15",
+"type": "",
+"xp": "1,150",
+"obj": "Kill 10 Redridge Brutes and 8 Redridge Mystics, then return to Verner Osgood. / *Redridge Brute slain (10) / *Redridge Mystic slain (8)"
+},
+"rr_howler": {
+"id": "126",
+"level": "21",
+"req": "15",
+"type": "",
+"xp": "2,000",
+"obj": "Bring Yowler's Paw to Verner Osgood in Lakeshire. / *Yowler's Paw"
+},
+"rr_bridge": {
+"id": "89",
+"level": "20",
+"req": "15",
+"type": "",
+"xp": "1,550",
+"obj": "Bring 5 Iron Pikes and 5 Iron Rivets to Foreman Oslow in Lakeshire. / * Iron Pike (5) / * Iron Rivet (5)"
+},
+"rr_fish": {
+"id": "127",
+"level": "21",
+"req": "16",
+"type": "",
+"xp": "130-1250",
+"obj": "Bring 10 Spotted Sunfish to Dockmaster Baren in Lakeshire. / * Spotted Sunfish (10)"
+},
+"rr_shadow": {
+"id": "115",
+"level": "23",
+"req": "18",
+"type": "Group",
+"xp": "230-2300",
+"obj": "Bring 3 Midnight Orb to Marshal Marris in Lakeshire. / *Midnight Orb (3)"
+},
+"rr_law": {
+"id": "91",
+"level": "23",
+"req": "17",
+"type": "",
+"xp": "1850 (or {{cost",
+"obj": "Bring 10 Shadowhide Pendants to Bailiff Conacher in the Lakeshire Town Hall. / *Shadowhide Pendant (10)"
+},
+"rr_gath": {
+"id": "169",
+"level": "26",
+"req": "11",
+"type": "Group",
+"xp": "2650 EXP (or {{cost",
+"obj": "Kill Gath'Ilzogg and bring his head to Magistrate Solomon in Lakeshire for the reward. / *Head of Gath'Ilzogg"
+},
+"cl_watch1": {
+"id": "56",
+"level": "24",
+"req": "18",
+"type": "",
+"xp": "1,450",
+"obj": "Commander Althea Ebonlocke of Darkshire wants you to kill 8 Skeletal Warriors and 6 Skeletal Mages. / * Skeletal Warrior slain (8) / * Skeletal Mage slain (6)"
+},
+"cl_watch2": {
+"id": "57",
+"level": "26",
+"req": "18",
+"type": "",
+"xp": "2,100",
+"obj": "Commander Althea Ebonlocke of Darkshire wants you to kill 15 Skeletal Fiends and 15 Skeletal Horrors. / *Skeletal Fiend slain (15) / *Skeletal Horror slain (15)"
+},
+"cl_watch3": {
+"id": "58",
+"level": "30",
+"req": "18",
+"type": "",
+"xp": "2,450",
+"obj": "Commander Althea Ebonlocke of Darkshire wants you to kill 20 Plague Spreaders in the eastern Raven Hill mausoleum. / *Plague Spreader slain (20)"
+},
+"cl_cakes": {
+"id": "93",
+"level": "20",
+"req": "17",
+"type": "",
+"xp": "775",
+"obj": "Gather 6 Gooey Spider Legs and bring them to Chef Grual in Darkshire. / *Gooey Spider Leg (6)"
+},
+"cl_spiders": {
+"id": "245",
+"level": "21",
+"req": "17",
+"type": "",
+"xp": "1,250",
+"obj": "Kill 15 Pygmy Venom Web Spiders, and then report back to Watcher Dodds in Duskwood. / *Pygmy Venom Web Spider slain (15)"
+},
+"cl_wolves": {
+"id": "226",
+"level": "21",
+"req": "19",
+"type": "",
+"xp": "1,250",
+"obj": "Kill 12 Starving Dire Wolves and 8 Rabid Dire Wolves, then return to Lars at Sven's Camp on the western border of Duskwood. / *Starving Dire Wolf slain (12) / *Rabid Dire Wolf slain (8)"
+},
+"cl_totem": {
+"id": "101",
+"level": "25",
+"req": "18",
+"type": "",
+"xp": "2550 (or {{cost",
+"obj": "Bring 10 Ghoul Fangs, 10 Skeleton Fingers and 5 Vials of Spider Venom to Madame Eva in Darkshire. / *Ghoul Fang (10) / *Vial of Spider Venom (5) / *Skeleton Finger (10)"
+},
+"cl_kabobs": {
+"id": "90",
+"level": "25",
+"req": "18",
+"type": "",
+"xp": "2,000",
+"obj": "Gather 10 Lean Wolf Flanks and Stormwind Seasoning Herbs and return to Chef Grual in Darkshire. / *Lean Wolf Flank (10) / *Stormwind Seasoning Herbs"
+},
+"cl_emb7": {
+"id": "156",
+"level": "24",
+"req": "20",
+"type": "",
+"xp": "1,750",
+"obj": "Gather 5 Rot Blossoms from Tranquil Gardens Cemetery. / *Rot Blossom (5)"
+},
+"cl_emb9": {
+"id": "133",
+"level": "27",
+"req": "20",
+"type": "",
+"xp": "1650",
+"obj": "Gather 7 Ghoul Ribs and bring them to Abercrombie at his shack. / * Ghoul Rib (7)"
+},
+"cl_emb10": {
+"id": "134",
+"level": "30",
+"req": "20",
+"type": "",
+"xp": "1200",
+"obj": "Return Abercrombie's Crate to Abercrombie. / * Abercrombie's Crate"
+},
+"cl_emb15": {
+"id": "253",
+"level": "30",
+"req": "20",
+"type": "",
+"xp": "365",
+"obj": "Find Eliza's grave. Retrieve the Embalmer's Heart from her, then return to Ello Ebonlocke. / *The Embalmer's Heart"
+},
+"cl_stalvan13": {
+"id": "98",
+"level": "35",
+"req": "22",
+"type": "",
+"xp": "4100",
+"obj": "Kill Stalvan Mistmantle and show Madame Eva his family ring. / *Mistmantle Family Ring"
+},
+"cl_grave3": {
+"id": "26795",
+"level": "{{level",
+"req": "",
+"type": "Group",
+"xp": "1500",
+"obj": "Kill Mor'Ladim, then return his skull to Commander Althea Ebonlocke in Darkshire. / *Mor'Ladim's Skull / *Suggested Players [3]"
+},
+"cl_worgen1": {
+"id": "173",
+"level": "28",
+"req": "23",
+"type": "",
+"xp": "1150 EXP (or {{cost",
+"obj": "Kill 6 Nightbane Shadow Weaver worgen for Calor in Darkshire. / *Nightbane Shadow Weaver slain (6)"
+},
+"cl_worgen2": {
+"id": "221",
+"level": "29",
+"req": "23",
+"type": "",
+"xp": "1750 EXP (or {{cost",
+"obj": "Kill 12 Nightbane Dark Runner worgen for Calor in Darkshire. / *Nightbane Dark Runner slain (12)"
+},
+"cl_worgen3": {
+"id": "222",
+"level": "31",
+"req": "23",
+"type": "",
+"xp": "1900 EXP (or {{cost",
+"obj": "Kill 8 Nightbane Vile Fang and 8 Nightbane Tainted One worgen for Calor in Darkshire. / *Nightbane Vile Fang slain (8) / *Nightbane Tainted One slain (8)"
+},
+"cl_sven8": {
+"id": "323",
+"level": "28",
+"req": "20",
+"type": "",
+"xp": "230",
+"obj": "Kill 15 Skeletal Raiders, 3 Skeletal Healers and 3 Skeletal Warders, and then return to Sven. / *Skeletal Raider slain (15) / *Skeletal Healer slain (3) / *Skeletal Warder slain (3)"
+},
+"cl_sven15": {
+"id": "55",
+"level": "32",
+"req": "21",
+"type": "Group",
+"xp": "3850",
+"obj": "Use Morbent's Bane on Morbent Fel, kill Morbent Fel, then return Morbent's Bane to Sven at his camp. / * Morbent's Bane (Classic) (provided)"
+},
+"cl_stars3": {
+"id": "177",
+"level": "25",
+"req": "20",
+"type": "",
+"xp": "1500",
+"obj": "Retrieve Blind Mary's Looking Glass from the Insane Ghoul and give it to Viktori in Darkshire. / *Mary's Looking Glass"
+},
+"cl_stars4": {
+"id": "181",
+"level": "30",
+"req": "21",
+"type": "",
+"xp": "2450",
+"obj": "Locate Zzarc'Vul in the southern ogre mound in Duskwood and return his monocle to Viktori in Darkshire. / *Ogre's Monocle"
+}
+}
