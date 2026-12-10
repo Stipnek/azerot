@@ -2,7 +2,26 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Next action (2026-12-10)
+## Next action (2026-12-10, night): step 5
+
+PR #95 (`claude/eager-darwin-qnherr` into main) is open, waiting for the owner. It holds the tank and healer AI, cast pushback, warrior 32–50 and priest 14–40 with Mind Control. Merge or publish only on «вливай» / «в лайв». If it is still open, start step 5 on the same branch; if it is merged, start from main on a new branch.
+
+Next: **step 5, Elwynn and Westfall mobs** ([slice-1-work-map.md](slice-1-work-map.md), «Шаг 5»). Hooks left open by the warrior/priest work, which step 5 must feed:
+- enemy diseases and magic debuffs, so that Cure/Abolish Disease and Dispel Magic (priest 14/18/32) and the paladin cleanses have something to remove (now they only fire on the few existing debuffs);
+- enemy mana for casters and healers, and the priest's Mana Burn 24 (not done);
+- enemy fears and stuns on heroes; then Berserker Rage gets its fear immunity (now only rage ×2 from damage taken), and Iron Will / Unbreakable Will can open;
+- casts as an event «Готовится» with a banner, interruptible by Pummel / Shield Bash / Kick.
+Start by reading the step 5 section and asking the owner short questions; numbers before/after, one commit per item with a test.
+
+## Earlier next action (2026-12-10, evening)
+
+Branch `claude/eager-darwin-qnherr` (not merged, not live), on top of the tank/healer work: warrior 32–50 and priest 14–40 trainer abilities (commit 083eb85) and priest Mind Control 30, AI-driven (08520d8). Numbers, new class-rule ids and three open owner questions (AoE vs Shackle, Mind Control strength, Greater Heal priority): [evidence/warrior-priest-31-60-2026-12-10](evidence/warrior-priest-31-60-2026-12-10/README.md). Merge only on the owner's command.
+
+## Earlier next action (2026-12-10, later)
+
+Branch `claude/eager-darwin-qnherr` (not merged, not live): pushback by any direct hit (instants exempt), Defensive Stance −10% taken, Protection AI and attack 62 → 75, healer AI by damage forecast (priest, paladin, druid), Reach fix — one commit per item with a test; numbers in [evidence/tank-healer-2026-12-10](evidence/tank-healer-2026-12-10/README.md). Next on the same branch: warrior and priest 31–60 by Classic 1.12 (trainer verified against warcraft.wiki.gg, talents, AI, book, tests). Merge only on the owner's command.
+
+## Earlier next action (2026-12-10)
 
 The 2026-12-09 quick fix pack (items а–ж) is done on branch `claude/blissful-brown-lctdkg` (not merged, not live): one commit per item with a test, details in «Шаг 4к» of [slice-1-work-map.md](slice-1-work-map.md). Waiting for the owner: review of the screenshots (stats sheet in two columns, pet icons) and the group-quest numbers ([evidence](evidence/feedback-2026-12-09/group-pack5-sim.md)), then PR / merge only on the owner's command. Next: warrior and priest to 60 with the tank and healer-AI work folded in.
 
@@ -43,6 +62,8 @@ Branch `ccr-cb950983-oeleah` (not merged): owner decision on hybrid talents reco
 Known flaky test: `test_dot_death_browser.py` failed once in CI on `265e683` (the dummy died from a wand hit before the Corruption tick; rerun passed).
 
 ## Working facts
+
+- **Local browser runs (owner 2026-12-10):** do not run `scripts/test_new_player_path_browser.py` locally unless the owner asks or the change touches the start of the game (character creation, levels 1–10, first quests, saves). It took ~20 of ~35 minutes here. It stays the release gate in `pages.yml` and runs on GitHub for every PR. Run the other browser tests in parallel, 3–4 at a time.
 
 - Release: a push to `main` touching `src/**`, `scripts/**`, `index.html` or `pages.yml` publishes `preview/combined.html` (Publish Azerot, ~15 min). Check `https://stipnek.github.io/azerot/version.json` → `sourceCommit`. Merge and publish only on the owner's explicit command.
 - Saves: `azeroth-arms-hero-v1` (hero mode, the released game), `azeroth-ab-setup-v5` (ordinary preview). Browser tests use synthetic saves only.

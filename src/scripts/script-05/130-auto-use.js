@@ -56,6 +56,7 @@
   }
 
   function use(st, h, skill) {
+    h.castNow = skill; /* владелец 2026-12-10: мгновенные заклинания не сбиваются (CAST_INSTANT, 160) */
     if (skill === 'revenge' && !(h.revengeReady > 0)) return false;
     if (!canPayRage(h, skill)) return false;
     if (!canPayEnergy(h, skill)) return false;
@@ -79,8 +80,13 @@
     return true;
   }
 
-  function focusEnemy(st) { const f = alive(st.enemies); f.sort(function (a, b) { return a.hp - b.hp; }); return f[0]; }
-  function tankTarget(st, h) { const f = alive(st.enemies); return f.find(function (e) { return e.aggro !== h.id; }) || focusEnemy(st); }
+  /* Не бить без нужды скованного (урон снимет оковы) и подконтрольного жрецу врага (Контроль над разумом), пока есть другие. */
+  /* Оковы жреца (урон их снимает, Classic): пока они на враге, герои не бьют по площади — как игроки в Classic (владелец 2026-12-10 «как было в классике»). */
+  function shackleUp(st) { return alive(st.enemies).some(function (e) { return e.effects.some(function (f) { return f.brk; }); }); }
+  function heldOff(e) { return e.effects.some(function (f) { return f.brk || f.kind === 'mc'; }); }
+  function freeFoes(st) { const f = alive(st.enemies), free = f.filter(function (e) { return !heldOff(e); }); return free.length ? free : f; }
+  function focusEnemy(st) { const f = freeFoes(st); f.sort(function (a, b) { return a.hp - b.hp; }); return f[0]; }
+  function tankTarget(st, h) { const f = freeFoes(st); return f.find(function (e) { return e.aggro !== h.id; }) || focusEnemy(st); }
   function lowestAlly(st) { const a = alive(st.heroes); a.sort(function (x, y) { return pct(x) - pct(y); }); return a[0]; }
   function mostTargeted(st) {
     const counts = {};

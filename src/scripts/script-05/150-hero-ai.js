@@ -20,7 +20,7 @@
     if (!close.length) return false;
     const e = close[0];
     if (h.cls === 'mage') {
-      if (sk('frostnova')) { frostNova(st, h); return true; }
+      if (sk('frostnova') && !shackleUp(st)) { frostNova(st, h); return true; }
       if (sk('blink')) { use(st, h, 'blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «Скачок» — прочь от врагов', 'skill'); return true; }
       return false;
     }
@@ -32,6 +32,37 @@
   /* Подлечивание не-лекарем (владелец 2026-12-05: «если он не хил, но может хилить … видит, что кто-то проседает, накидывает на него хил,
      чтобы сохранить команду»). Как в Classic, Свет небес у паладина и Целительное прикосновение у друида — с 1 уровня в любом спеке.
      Сила лечения не-лекаря — от силы лечения спека-лекаря ×0,7 (как самолечение жреца Тьмы); жрец подлечивает в priestTurn. */
+  /* Владелец 2026-12-09/10: лекарь просчитывает урон до своего следующего хода. Очередь ходов (turnOrder) — до хода лекаря: каждый враг,
+     который успеет ходить (не оглушён, не подходит), бьёт свою цель на оценку удара (атака, слабость, броня, стойка, разница уровней, ×margin
+     на разброс и криты); тики вражеских DoT на героях. Лечить нужно, если по прогнозу союзник окажется ниже HEAL_AI.pct ХП (щит учтён);
+     иначе лекарь бьёт или контролит (жрец, паладин, друид). Порог 50% — вариант по умолчанию (владелец 2026-12-10, «да»). */
+  const HEAL_AI = { pct: 0.5, margin: 1.15, look: 24, dpsMana: 0.5 }; /* dpsMana: в отряде лекарь бьёт, только пока маны не меньше половины — остальное бережёт на лечение */
+  function enemyHitGuess(st, e, t) {
+    const phys = (e.type || 'phys') !== 'magic';
+    let a = e.atk * HEAL_AI.margin;
+    const wk = e.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) a *= 1 - (wk.amt || 0.15);
+    if (phys && e.effects.some(function (f) { return f.kind === 'disarm'; })) a *= 0.6;
+    if (phys) a *= 1 - Math.min(0.75, Math.max(0, (t.armor || 0) - sunderOf(t)));
+    if (t.stanceTaken) a *= t.stanceTaken;
+    a *= foeDmgMod(st.encLevel - t.level);
+    return a;
+  }
+  function healForecast(st, h) {
+    const inc = {}, add = function (id, v) { inc[id] = (inc[id] || 0) + v; };
+    const order = turnOrder(st, HEAL_AI.look);
+    for (let i = 0; i < order.length; i++) {
+      const u = byId(st, order[i]); if (u === h) break; if (!u || u.hp <= 0) continue;
+      if (u.side === 'enemy') {
+        if (u.effects.some(function (f) { return f.kind === 'stun'; }) || u.approach > 0) continue;
+        const t = u.aggro ? byId(st, u.aggro) : null; if (!t || t.hp <= 0 || t.side !== 'hero') continue;
+        add(t.id, enemyHitGuess(st, u, t));
+      } else u.effects.forEach(function (f) { const src = f.kind === 'dot' && f.src ? byId(st, f.src) : null; if (src && src.side === 'enemy') add(u.id, src.atk * (f.mult || 0.3)); });
+    }
+    return inc;
+  }
+  /* Доля ХП союзника к следующему ходу лекаря по прогнозу (щит поглощает). */
+  function healAfter(x, inc) { const sh = x.effects.reduce(function (a, f) { return a + (f.kind === 'shield' ? f.amt || 0 : 0); }, 0); return (x.hp + sh - Math.max(0, (inc[x.id] || 0))) / x.maxHp; }
+  function healNeedy(st, h, list) { const inc = healForecast(st, h); return list.filter(function (x) { return x.hp > 0 && healAfter(x, inc) < HEAL_AI.pct; }).sort(function (a, b) { return healAfter(a, inc) - healAfter(b, inc); }).map(function (x) { return { x: x, after: healAfter(x, inc), inc: inc[x.id] || 0 }; }); }
   const OFF_HEAL = { pct: 0.4, ddHeal: 0.7, spec: { paladin: 'holy', druid: 'resto' }, mul: { holylight: 2.2, htouch: 1.8 } };
   function offHealSetup(st, opts) {
     st.heroes.forEach(function (h, i) {
@@ -53,7 +84,7 @@
     if (h.neutralTraining) return neutralTrainingAct(st,h);
     const foes = alive(st.enemies);
     if (!foes.length) return;
-    const multi = foes.length >= 2;
+    const multi = foes.length >= 2 && !shackleUp(st); /* площадь — не по оковам */
     const low = lowestAlly(st);
     const t = focusEnemy(st);
     const sk = function (s) {
@@ -122,7 +153,7 @@
         if (sk('pjudgement')) { const jt = tankTarget(st, h); use(st, h, 'pjudgement'); damage(st, h, jt, 1.0, { type: 'magic', threatBonus: 1.5 }); if (jt.hp > 0) addEffect(jt, { kind: 'weak', turns: 3, src: h.id, name: 'Правосудие', icon: '⚖️' }); return; }
         const stunT = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); }).sort(function (a, b) { return b.atk - a.atk; })[0];
         if (sk('hoj') && stunT) { use(st, h, 'hoj'); addEffect(stunT, { kind: 'stun', turns: 2, src: h.id, name: 'Молот правосудия', icon: '💫' }); emit(st, { t: 'debuff', tgt: stunT.id }); return; }
-        if (sk('pconsecrate')) { use(st, h, 'pconsecrate'); aoe(st, h, 0.5, { threatBonus: 1.5 }); return; }
+        if (sk('pconsecrate') && !shackleUp(st)) { use(st, h, 'pconsecrate'); aoe(st, h, 0.5, { threatBonus: 1.5 }); return; }
         return;
       }
       case 'paladin_ret': {
@@ -148,13 +179,15 @@
           const mt = alive(st.heroes).filter(function (x) { return x.maxMana; }).sort(function (a, b) { return a.mana / a.maxMana - b.mana / b.maxMana; })[0];
           if (mt && mt.mana / mt.maxMana < (mt === h ? 0.4 : 0.5)) { use(st, h, 'innervate'); mt.mana = Math.min(mt.maxMana, mt.mana + mt.maxMana * (mt === h ? 0.2 : 0.5)); emit(st, { t: 'buff', tgt: mt.id }); return; }
         }
+        /* Владелец 2026-12-09/10: лечит, если по прогнозу до следующего хода друида кто-то окажется ниже 50% ХП (healNeedy), иначе контролит. */
+        const need = healNeedy(st, h, alive(st.heroes).filter(function (x) { return !x.dummy; })), nx = need.length ? need[0] : null;
+        if (nx && sk('rejuv') && nx.after >= 0.4 && !hasEff(nx.x, 'hot', h.id)) { use(st, h, 'rejuv'); hot(st, h, nx.x, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: nx.x.id }); return; }
+        if (nx && sk('regrowth')) { use(st, h, 'regrowth'); heal(st, h, nx.x, h.healPow * 0.85); hot(st, h, nx.x, 'regrowth', h.healPow * 0.25, 2); return; }
+        if (nx && sk('rejuv') && !hasEff(nx.x, 'hot', h.id)) { use(st, h, 'rejuv'); hot(st, h, nx.x, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: nx.x.id }); return; }
+        if (sk('entangle') && stunD && !nx) { use(st, h, 'entangle'); addEffect(stunD, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, name: 'Опутывающие корни', icon: '🌿' }); addEffect(stunD, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: stunD.id }); return; }
+        /* Атакующих заклинаний у друида-лекаря нет (бьёт он только автоатакой, она идёт и так): свободный ход — подпитка, как раньше. */
         if (sk('regrowth') && low && pct(low) < 0.8) { use(st, h, 'regrowth'); heal(st, h, low, h.healPow * 0.85); hot(st, h, low, 'regrowth', h.healPow * 0.25, 2); return; }
-        if (sk('rejuv')) {
-          const tank = mostTargeted(st);
-          const tg = [low, tank].find(function (x) { return x && pct(x) < 0.9 && !hasEff(x, 'hot', h.id); });
-          if (tg) { use(st, h, 'rejuv'); hot(st, h, tg, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: tg.id }); return; }
-        }
-        if (sk('entangle') && stunD && (!low || pct(low) >= 0.5)) { use(st, h, 'entangle'); addEffect(stunD, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, name: 'Опутывающие корни', icon: '🌿' }); addEffect(stunD, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: stunD.id }); return; }
+        if (sk('rejuv')) { const tank = mostTargeted(st), tg = [low, tank].find(function (x) { return x && pct(x) < 0.9 && !hasEff(x, 'hot', h.id); }); if (tg) { use(st, h, 'rejuv'); hot(st, h, tg, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: tg.id }); return; } }
         return;
       }
       case 'druid_balance':
@@ -166,7 +199,7 @@
       case 'priest_holy': {
         const hurt85 = alive(st.heroes).filter(function (x) { return pct(x) < 0.85; }).length;
         if (sk('prayer') && hurt85 >= 2) { use(st, h, 'prayer'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.65); }); return; }
-        if (sk('holynova') && (hurt85 >= 2 || (multi && hurt85 >= 1))) { use(st, h, 'holynova'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.4); }); alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.5, { type: 'magic' }); }); return; }
+        if (sk('holynova') && !shackleUp(st) && (hurt85 >= 2 || (multi && hurt85 >= 1))) { use(st, h, 'holynova'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.4); }); alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.5, { type: 'magic' }); }); return; }
         if (sk('renew') && low && pct(low) < 0.85 && !hasEff(low, 'hot', h.id)) { use(st, h, 'renew'); hot(st, h, low, 'renew', h.healPow * 0.45, 3); heal(st, h, low, h.healPow * 0.45, { hot: true }); return; }
         if (sk('holyfire') && (!low || pct(low) >= 0.7) && !t.effects.some(function (f) { return f.kind === 'dot' && f.name === 'Священный огонь'; })) { use(st, h, 'holyfire'); damage(st, h, t, 2.0, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.8, turns: 3, src: h.id, name: 'Священный огонь', icon: '🔥' }); return; }
         return;
@@ -199,7 +232,7 @@
         if (sk('pom') && !h.effects.some(function (f) { return f.kind === 'pom'; }) && (sk('missiles') || (sk('arcexplosion') && multi))) { use(st, h, 'pom'); addEffect(h, { kind: 'pom', turns: 4, src: h.id, name: 'Присутствие разума', icon: '🧠' }); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('arcexplosion') && multi) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
         if (sk('missiles')) { use(st, h, 'missiles'); for (let i = 0; i < 5; i++) if (t.hp > 0) damage(st, h, t, 0.4, { type: 'magic' }); return; }
-        if (sk('arcexplosion')) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
+        if (sk('arcexplosion') && !shackleUp(st)) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
         return;
       }
       case 'mage_frost': {

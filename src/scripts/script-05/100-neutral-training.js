@@ -58,7 +58,7 @@
     const control=foes.filter(e=>!e.boss&&!e.effects.some(f=>f.kind==='stun')).sort((a,b)=>b.atk-a.atk)[0];
     switch(h.cls){
       case 'warrior':
-        if(foes.length>=2&&cast('thunder',()=>{aoe(st,h,0.55,{threatBonus:1.5});alive(st.enemies).forEach(e=>effect(e,'thunder','slow',{amt:0.10,turns:3}));}))return;
+        if(foes.length>=2&&!shackleUp(st)&&cast('thunder',()=>{aoe(st,h,0.55,{threatBonus:1.5});alive(st.enemies).forEach(e=>effect(e,'thunder','slow',{amt:0.10,turns:3}));}))return;
         if(!hasDot('Кровопускание')&&!bleedImmune(t)&&cast('rend',()=>effect(t,'rend','dot',{bleed:true,mult:0.12,turns:6})))return;
         cast('heroicstrike',()=>damage(st,h,t,PROT_CFG.heroicMultiplier,{threatBonus:1.5}));return;
       case 'druid':

@@ -26,7 +26,7 @@
       { id: 'impslam', tier: 5, max: 5, ru: 'Улучшенный мощный удар', en: 'Improved Slam', text: 'Урон Мощного удара +4/8/12/16/20%.', note: 'Урон Мощного удара +4% за ранг. Classic: время применения −0,1 с за ранг; в автобое времени применения нет (адаптация).' },
       { id: 'deathwish', tier: 5, max: 1, ru: 'Жажда смерти', en: 'Death Wish', active: 'deathwish', text: 'Урон +20% на 3 хода, получаемый урон +5%.', note: 'Открывает умение «Жажда смерти»: +20% наносимого и +5% получаемого урона на 3 хода (Classic: +20% урона на 30 с).' },
       { id: 'impintercept', tier: 5, max: 2, ru: 'Улучшенный перехват', en: 'Improved Intercept', text: 'Перезарядка Перехвата −1/2 хода.', note: 'Classic: −5/−10 с из 30 с; 30 с = 5 ходов (адаптация).' },
-      { id: 'impberserker', tier: 6, max: 2, ru: 'Улучшенная ярость берсерка', en: 'Improved Berserker Rage', unavailable: true },
+      { id: 'impberserker', tier: 6, max: 2, ru: 'Улучшенная ярость берсерка', en: 'Improved Berserker Rage', text: 'Ярость берсерка сразу даёт 5/10 ярости.', note: 'Ярость берсерка сразу даёт +5/+10 ярости (Classic; само умение — с 32 ур.).' },
       { id: 'flurry', tier: 6, max: 5, ru: 'Шквал', en: 'Flurry', req: 'enrage', text: 'После критического удара скорость атаки +10/15/20/25/30% на 2 хода.', note: 'После критического удара скорость атаки +10/15/20/25/30% на 2 своих хода (Classic: на 3 удара).' },
       { id: 'bloodthirst', tier: 7, max: 1, ru: 'Кровожадность', en: 'Bloodthirst', active: 'bloodthirst', req: 'deathwish', text: 'Удар на 160% урона; следующие 3 удара восстанавливают по 2% здоровья.', note: 'Открывает умение «Кровожадность»: 160% урона цели, следующие 3 удара лечат по 2% максимума ХП.' }
     ],
@@ -34,7 +34,7 @@
     line: ['cruelty', 'cruelty', 'cruelty', 'cruelty', 'cruelty', 'unbridled', 'unbridled', 'unbridled', 'unbridled', 'unbridled',
       'piercinghowl', 'bloodcraze', 'bloodcraze', 'bloodcraze', 'impcleave', 'enrage', 'enrage', 'enrage', 'enrage', 'enrage', 'deathwish',
       'impslam', 'impslam', 'impslam', 'impslam', 'flurry', 'flurry', 'flurry', 'flurry', 'flurry', 'bloodthirst',
-      'dualwield', 'dualwield', 'dualwield', 'dualwield', 'dualwield', 'impexecute', 'impexecute', 'impslam', 'impcleave', 'impcleave'],
+      'dualwield', 'dualwield', 'dualwield', 'dualwield', 'dualwield', 'impexecute', 'impexecute', 'impslam', 'impcleave', 'impcleave', 'impberserker', 'impberserker'],
     apply: function (h, T) {
       h.crit += 0.01 * (T.cruelty || 0);
       if (T.unbridled) h.wtRageChance = 0.08 * T.unbridled;

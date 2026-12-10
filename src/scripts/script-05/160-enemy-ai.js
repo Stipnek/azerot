@@ -35,10 +35,17 @@
      Вплотную: удар ближнего боя по заклинателю сбивает каст (pushback Classic) — его следующее умение ×DISTANCE.pushback; охотник
      (не Выживание), к которому враг вплотную, — в мёртвой зоне: его урон ×DISTANCE.deadZone. Числа — адаптация, баланс симуляторами потом. */
   const DISTANCE = { pushback: 0.75, deadZone: 0.7 };
+  /* Владелец 2026-12-10 (вариант по умолчанию, как в Classic): мгновенные заклинания не сбиваются — сбитый каст ослабляет только заклинания
+     с временем применения или поддержкой. Мгновенные в Classic 1.12 (без талантов): */
+  const CAST_INSTANT = ['fireblast', 'frostnova', 'arcexplosion', 'cone', 'blink', 'combustion', 'pom', 'arcpower', 'icebarrier', 'counterspell',
+    'agony', 'deathcoil', 'shadowburn', 'conflag', 'demonarmor', 'feldom',
+    'moonfire', 'rejuv', 'innervate',
+    'swp', 'pws', 'renew', 'holynova', 'pscream', 'fade', 'pwf', 'vampembrace', 'psilence', 'desperate', 'innerfocus', 'powerinf', 'divinespirit', 'elunegrace'];
+  function castPushed(u) { return !!u.pushNow && CAST_INSTANT.indexOf(u.castNow) === -1; }
   /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; такого врага дальник покидает (отход). */
   function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
   function distanceTurn(st, u) {
-    u.pushNow = !!u.pushback; u.pushback = false;
+    u.pushNow = !!u.pushback; u.pushback = false; u.castNow = null;
     if (!u.pet && rangedHero(u)) {
       const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && !e.boss && e.aggro === u.id && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего; кайт — только когда агро врага на этом дальнике и только обычного врага: босса не закайтить */
       if (held.length) {
@@ -57,7 +64,7 @@
       const party = alive(st.heroes).filter(function (h) { return !h.pet && !h.dummy; });
       const meleePet = (st.pets || []).some(function (p) { return p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }); /* с питомцем сближения нет: в Classic враг шёл на питомца (у чернокнижника с 10 — Демон Бездны) */
       e.approach = APPROACH.turns > 0 && APPROACH.skipAi.indexOf(e.ai) === -1 && party.length && !meleePet && party.every(rangedHero) ? APPROACH.turns : 0;
-      const rt = e.approach > 0 && e.aggro ? byId(st, e.aggro) : null;
+      const rt = e.approach > 0 ? (e.aggro ? byId(st, e.aggro) : party.length === 1 ? party[0] : null) : null; /* 2026-12-10: в первый ход у врага ещё нет цели — в одиночном бою цель одна (Досягаемость работала только при смене цели) */
       if (rt && rt.reach && st.rnd() < rt.reach) e.approach++;
     }
     if (!(e.approach > 0)) {
