@@ -70,4 +70,15 @@ ok('while a Shackle holds, no hero hits an area (Classic): mage, paladin, druid,
     assert.equal(aoe, 0, cls + ' ' + spec);
   }
 });
+ok('owner 2026-12-10: control only with 2-3 enemies; with 4+ no Shackle or Mind Control while four are up — the party hits the area', () => {
+  let cc = 0, aoe = 0;
+  for (let s = 1; s <= 6; s++) {
+    for (const mob of ['dw_skeleton', 'looter']) {
+      const st = battle([{ cls: 'mage', spec: 'arcane', level: 30 }, { cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'priest', spec: 'holy', level: 30 }], 30, [mob, mob, mob, mob], s);
+      st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 2; }); let g = 0;
+      while (!st.over && g++ < 4000) { const up = st.enemies.filter(e => e.hp > 0).length; for (const x of B.step(st)) { if (up >= 4 && x.t === 'skill' && (x.skill === 'shackle' || x.skill === 'mindcontrol')) cc++; if (up >= 4 && x.t === 'skill' && x.skill === 'arcexplosion') aoe++; } }
+    }
+  }
+  assert.equal(cc, 0); assert.ok(aoe >= 6, 'area ' + aoe);
+});
 console.log('priest 14-40 passed:', n);
