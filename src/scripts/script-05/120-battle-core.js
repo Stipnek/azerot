@@ -167,7 +167,7 @@
     if (dealt > 0 && !opt.dot && !opt.refl) {
       if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * (src.cls === 'druid' && src.spec === 'bear' ? RAGE_CFG.bearAutoFactor : RAGE_CFG.autoFactor) / rageConversion(src.level), 'auto');
       if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');
-      if (src.side === 'enemy' && tgt.side === 'hero' && type !== 'magic' && !tgt.pet && tgt.cls !== 'hunter' && (rangedHero(tgt) || tgt.cls === 'paladin') && !(st.pal && paladinKeepCast(st, tgt))) tgt.pushback = true; /* шаг 3б: сбитый каст */
+      if (src.side === 'enemy' && tgt.side === 'hero' && !tgt.pet && tgt.cls !== 'hunter' && (rangedHero(tgt) || tgt.cls === 'paladin') && !(st.pal && paladinKeepCast(st, tgt))) tgt.pushback = true; /* шаг 3б: сбитый каст; владелец 2026-12-10: сбивает любое прямое попадание, и магией тоже (DoT и отражение — нет) */
       if (src.wtRageChance && opt.auto && tgt.side === 'enemy' && st.rnd() < src.wtRageChance) gainRage(src, 1, 'talent');
     }
     if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? (src.rfMul || 1.6) : 1)); }
