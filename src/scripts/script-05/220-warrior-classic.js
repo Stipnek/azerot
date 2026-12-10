@@ -11,7 +11,7 @@
      Every trainer ability stays usable in any stance (adaptation). Defensive Stance is learned at 10, Berserker Stance at 30 (quest). */
   const WARRIOR_STANCES = {
     battle: { id: 'battlestance', kind: 'stance', name: 'Боевая стойка', icon: '⚔️', level: 1, desc: 'Без изменений урона и защиты; умения всех стоек доступны.' },
-    def: { id: 'defstance', kind: 'stance', name: 'Оборонительная стойка', icon: '🛡️', level: 10, desc: 'Свой урон −10%, угроза ×1,3.', dealt: 0.9, threat: 1.3 },
+    def: { id: 'defstance', kind: 'stance', name: 'Оборонительная стойка', icon: '🛡️', level: 10, desc: 'Получаемый урон −10%, свой урон −10%, угроза ×1,3.', dealt: 0.9, taken: 0.9, threat: 1.3 }, /* владелец 2026-12-09: −10% получаемого урона, как в Classic */
     bers: { id: 'berserkerstance', kind: 'stance', name: 'Стойка берсерка', icon: '😡', level: 30, desc: '+3% к шансу крита, получаемый урон +10%', crit: 0.03, taken: 1.1 } };
   function warriorStance(spec, level) {
     if (spec === 'prot' && level >= WARRIOR_STANCES.def.level) return WARRIOR_STANCES.def;
