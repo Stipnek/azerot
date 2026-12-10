@@ -2,10 +2,10 @@
      уровню, одинаково во всех спеках и в учебном наборе до 10 (на 10 ничего не пропадает). Уровни сверены с warcraft.wiki.gg «Priest abilities (Classic)».
      Не переносятся (нет механики в автобое): Воскрешение (10), Умиротворение, Видение (20–22), Сожжение маны (24: у врагов нет маны; шаг 5),
      Защита от тёмной магии (30, владелец 2026-12-10 не выбрал), Левитация (34), «Молитвы» стойкости, духа и защиты (48–60).
-     Владелец 2026-12-10: Излечение болезни (14), Рассеивание заклинаний (18), Сковывание нежити (20), Устранение болезни (32), Великое исцеление (40).
+     Владелец 2026-12-10: Контроль над разумом (30) — сейчас, решает ИИ (тумблер — позже, во вкладке «Бой»); Излечение болезни (14), Рассеивание заклинаний (18), Сковывание нежити (20), Устранение болезни (32), Великое исцеление (40).
      «Слово силы: Стойкость» — первый ход жреца в бою (В23: баффы на отряд — видимый каст, бафф всем, не складывается);
      «Внутренний огонь» (12) — бафф на себя на весь бой без хода (адаптация: в Classic его вешают до боя). */
-  const PRIEST_TRAINER = [["lesserheal", 1], ["smiteh", 1], ["pwf", 1], ["swp", 4], ["pws", 6], ["renew", 8], ["fade", 8], ["mindblast", 10], ["curedisease", 14], ["pscream", 14], ["pheal", 16], ["dispelmagic", 18], ["flashheal", 20], ["holyfire", 20], ["shackle", 20], ["prayer", 30], ["abolishdisease", 32], ["greatheal", 40]];
+  const PRIEST_TRAINER = [["lesserheal", 1], ["smiteh", 1], ["pwf", 1], ["swp", 4], ["pws", 6], ["renew", 8], ["fade", 8], ["mindblast", 10], ["curedisease", 14], ["pscream", 14], ["pheal", 16], ["dispelmagic", 18], ["flashheal", 20], ["holyfire", 20], ["shackle", 20], ["prayer", 30], ["mindcontrol", 30], ["abolishdisease", 32], ["greatheal", 40]];
   const PRIEST_CLASSIC = { fort: 0.08, innerFire: 0.05, innerFireLevel: 12, fade: 0.4, renew: 0.55, shield: 1.9, ddHeal: 0.7,
     /* Расовые заклинания жреца Альянса (Classic, раздел 3а CLASS-01): Отчаянная молитва — человек и дварф, 10; Звёздные осколки — ночной эльф, 10;
        Благодать Элуны — ночной эльф, 20. Ответная реакция (человек 20) и Защита от страха (дварф 20) — нет: у врагов нет маны и страха. */
@@ -71,6 +71,53 @@
       const w = t.effects.find(function (f) { return f.kind === 'shweave'; });
       if (w) { w.stacks = Math.min(5, w.stacks + 1); w.turns = 5; } else addEffect(t, { kind: 'shweave', amt: 0.03, stacks: 1, turns: 5, src: h.id, name: 'Плетение теней', icon: '🕸️' });
     }
+  }
+  /* Контроль над разумом (Classic 30; владелец 2026-12-08/10): гуманоид не выше уровня жреца и не босс бьёт своих, пока жрец держит контроль;
+     жрец в это время сам не действует (Classic: поддерживаемое заклинание). Отряд подконтрольного не бьёт; враг, которого он ударил, отвечает ему (как в Classic).
+     Жрец отпускает контроль: через 4 своих хода (Classic: до 60 с), когда врагов кроме подконтрольного не осталось, жреца оглушили,
+     у него меньше 35% ХП или лекарю надо срочно лечить. После контроля враг дерётся как прежде. */
+  const MIND_CONTROL = { turns: 4, selfPct: 0.35, urgent: 0.25, dmg: 0.8 };
+  function mcRelease(st, h, why) {
+    const e = h.mcHold ? byId(st, h.mcHold) : null; h.mcHold = null; h.mcTurns = 0;
+    if (e) { e.effects = e.effects.filter(function (f) { return !(f.kind === 'mc' && f.src === h.id); }); st.enemies.forEach(function (x) { if (x.mcAgg === e.id) x.mcAgg = null; }); if (e.hp > 0) log(st, h.name + ': контроль снят — ' + e.name + (why ? ' (' + why + ')' : ''), 'info'); }
+  }
+  /* Ход жреца, который держит контроль: true — держит и пропускает ход, false — отпустил и ходит как обычно. */
+  function priestMcHold(st, h) {
+    if (!h.mcHold) return false;
+    const e = byId(st, h.mcHold), others = alive(st.enemies).filter(function (x) { return x !== e; });
+    let why = '';
+    if (!e || e.hp <= 0 || !e.effects.some(function (f) { return f.kind === 'mc' && f.src === h.id; })) why = 'цели нет';
+    else if (!others.length) why = 'врагов больше нет';
+    else if (h.effects.some(function (f) { return f.kind === 'stun'; })) why = 'жрец оглушён';
+    else if (pct(h) < MIND_CONTROL.selfPct) why = 'жрец ранен';
+    else if (h.mcTurns >= MIND_CONTROL.turns) why = 'время вышло';
+    else if (h.role === 'heal' && !h.neutralTraining) { const need = healNeedy(st, h, alive(st.heroes)); if (need.length && need[0].after < MIND_CONTROL.urgent) why = 'надо лечить'; }
+    if (why) { mcRelease(st, h, why); return false; }
+    h.mcTurns++;
+    emit(st, { t: 'eskill', src: h.id, id: 'mc', name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon });
+    log(st, h.name + ' держит контроль: ' + e.name, 'info');
+    return true;
+  }
+  /* Ход врага под контролем: бьёт своего — того, кого добивает отряд (меньше всего ХП). Своих не осталось — контроль спадает, враг ходит сам. */
+  function mcEnemyAct(st, e) {
+    const f = e.effects.find(function (x) { return x.kind === 'mc'; }); if (!f) return false;
+    const o = alive(st.enemies).filter(function (x) { return x !== e; }).sort(function (a, b) { return a.hp - b.hp; })[0];
+    const h = byId(st, f.src);
+    if (!o || !h || h.hp <= 0) { if (h && h.mcHold === e.id) mcRelease(st, h, o ? 'жрец пал' : 'врагов больше нет'); else e.effects = e.effects.filter(function (x) { return x !== f; }); return false; }
+    emit(st, { t: 'eskill', src: e.id, id: 'mcact', name: 'Под контролем', icon: SKILLS.mindcontrol.icon });
+    log(st, e.name + ' (под контролем) бьёт: ' + o.name, 'skill');
+    damage(st, e, o, MIND_CONTROL.dmg); /* Classic: под контролем атакует на 25% реже */
+    if (o.hp > 0) o.mcAgg = e.id; /* Classic: враг отвечает тому, кто его бьёт */
+    return true;
+  }
+  /* Ход врага, которого бьёт подконтрольный: отвечает ему простым ударом, пока контроль держится (адаптация: без своих приёмов). */
+  function mcRetaliate(st, e) {
+    if (!e.mcAgg) return false;
+    const m = byId(st, e.mcAgg);
+    if (!m || m.hp <= 0 || !m.effects.some(function (f) { return f.kind === 'mc'; })) { e.mcAgg = null; return false; }
+    log(st, e.name + ' отвечает: ' + m.name, 'info');
+    damage(st, e, m, 1.0);
+    return true;
   }
   /* Один ИИ на всех жрецов (Свет и Послушание — лекарь, Тьма и учебный набор — боец, который лечит себя сам). */
   function priestTurn(st, h) {
@@ -195,6 +242,10 @@
       if (h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return finish();
     }
     if (!healer && cleanse()) return finish();
+    /* Контроль над разумом: самый сильный гуманоид (не босс, не выше уровня жреца), когда врагов двое и больше, жрецу ничего не грозит
+       (ХП от 50%), а лекарю по прогнозу лечить некого. */
+    const mcT = foes.length >= 2 && !h.mcHold && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    if (mcT && sk('mindcontrol')) { go('mindcontrol'); addEffect(mcT, { kind: 'mc', turns: 99, src: h.id, name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon }); h.mcHold = mcT.id; h.mcTurns = 0; emit(st, { t: 'debuff', tgt: mcT.id }); log(st, h.name + ': «Контроль над разумом» — ' + mcT.name + ' бьёт своих', 'skill'); return finish(); }
     /* Сковывание нежити (20): вторая нежить (не босс, не цель отряда) — до 3 ходов в оковах; урон их снимает, отряд её не бьёт, пока есть другие. Одна за раз (Classic). */
     const shk = foes.length >= 2 && !foes.some(function (e) { return e.effects.some(function (f) { return f.shackle && f.src === h.id; }); }) ? foes.filter(function (e) { return !e.boss && e !== t && creatureOf(e) === 'undead' && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (shk && sk('shackle')) { go('shackle'); addEffect(shk, { kind: 'stun', brk: true, shackle: true, turns: 3, src: h.id, name: SKILLS.shackle.name, icon: SKILLS.shackle.icon }); emit(st, { t: 'debuff', tgt: shk.id }); log(st, h.name + ': «Сковывание нежити» — ' + shk.name + ' в оковах', 'skill'); return finish(); }

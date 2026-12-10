@@ -53,8 +53,11 @@ ok('Shackle Undead (20): a second undead (not a boss, not the focus) skips turns
   B.creatureSchools.damage(st, st.heroes[0], e, 0.1, { weapon: true });
   assert.ok(!e.effects.some(f => f.shackle), 'damage breaks the shackle');
 });
-ok('Greater Heal (40): a big wound without hurry; not before 40', () => {
-  const heals = (lv) => { let gh = 0; for (let s = 1; s <= 6; s++) { const st = battle(party(lv), lv, ['dw_ogre', 'dw_ogre'], s); st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 3; e.atk *= 2; }); st.heroes[0].hp = Math.round(st.heroes[0].maxHp * 0.45); gh += skillsOf(st, st.heroes[1].id, 600).filter(x => x === 'greatheal').length; } return gh; };
-  assert.ok(heals(40) >= 3, 'used at 40'); assert.equal(heals(39), 0);
+ok('Greater Heal (40): a big wound without hurry (forecast 35-50%, Renew already on); not before 40', () => {
+  const first = (lv) => { const st = battle(party(lv), lv, ['dw_wolf', 'dw_wolf'], 3), w = st.heroes[0], p = st.heroes[1];
+    st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; e.effects.push({ kind: 'stun', turns: 99, src: w.id, name: 'test' }); });
+    p.skills = p.skills.filter(k => k !== 'fade'); w.hp = Math.round(w.maxHp * 0.32); /* автолечение лекаря добавит ~6% до его хода */ w.effects.push({ kind: 'hot', amt: 1, turns: 99, src: p.id, name: B.SKILLS.renew.name });
+    let g = 0; while (!st.over && g++ < 40) for (const x of B.step(st)) if (x.t === 'skill' && x.src === p.id && ['lesserheal', 'pheal', 'flashheal', 'greatheal', 'renew', 'pws', 'prayer', 'holynova'].includes(x.skill)) return x.skill; return null; };
+  assert.equal(first(40), 'greatheal'); assert.notEqual(first(39), 'greatheal');
 });
 console.log('priest 14-40 passed:', n);

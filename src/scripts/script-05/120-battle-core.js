@@ -56,6 +56,7 @@
   }
 
   function damage(st, src, tgt, mult, opt) {
+    if (src.side === 'hero' && tgt.side === 'enemy' && tgt.effects.some(function (f) { return f.kind === 'mc'; })) return 0; /* Контроль над разумом: подконтрольный враг сейчас на стороне отряда */
     opt = opt || {};
     if (tgt.hp <= 0) return 0;
     const type = opt.type || src.type || 'phys';

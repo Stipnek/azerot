@@ -1,0 +1,63 @@
+'use strict';
+// Mind Control (priest 30; owner 2026-12-08 «Фишки классов», 2026-12-10: now, the AI decides; the toggle comes later with the «Бой» tab).
+// A humanoid, not a boss, not above the priest's level, fights its own side while the priest holds control and does not act.
+const assert = require('node:assert/strict');
+const B = require('./lib_engine_load.cjs')();
+let n = 0; const ok = (name, f) => { B.setTestCap(60); try { f(); } finally { B.setTestCap(0); } n++; console.log('ok', name); };
+const enc = (level, enemies) => { B.ENCOUNTERS.__mc = { name: 'mc', place: 'mc', type: 'solo', size: 1, level, enemies }; return '__mc'; };
+const battle = (party, level, enemies, seed) => B.createBattle({ encounter: enc(level, enemies), level, main: party[0].cls, seed: seed || 17, party });
+const solo = (lv, enemies, seed, spec) => battle([{ cls: 'priest', spec: spec || 'shadow', level: lv, race: 'human' }], lv, enemies, seed);
+const mcCasts = st => { let c = 0, g = 0; while (!st.over && g++ < 4000) for (const x of B.step(st)) if (x.t === 'skill' && x.skill === 'mindcontrol') c++; return c; };
+
+ok('learned at 30 by all three specs', () => {
+  for (const spec of ['holy', 'disc', 'shadow']) {
+    assert.equal(B.ABILITY_UNLOCKS['priest:' + spec].mindcontrol, 30);
+    assert.ok(!solo(29, ['looter'], 1, spec).heroes[0].skills.includes('mindcontrol'));
+    assert.ok(solo(30, ['looter'], 1, spec).heroes[0].skills.includes('mindcontrol'));
+  }
+});
+ok('the controlled enemy hits only its own side, the party never hits it, the priest skips its turns while holding (at most 4)', () => {
+  let casts = 0, mcHits = 0, wins = 0;
+  for (let s = 1; s <= 12; s++) {
+    const st = solo(30, ['looter', 'looter'], s), p = st.heroes[0]; let g = 0, run = 0;
+    while (!st.over && g++ < 4000) {
+      const held = st.enemies.find(e => e.effects.some(f => f.kind === 'mc'));
+      const ev = B.step(st);
+      for (const x of ev) {
+        if (x.t === 'skill' && x.skill === 'mindcontrol') casts++;
+        if (held && x.t === 'dmg' && x.tgt === held.id && x.amt > 0) assert.equal(st.enemies.some(e => e.id === x.src), true, 'only enemies hit the controlled one');
+        if (held && x.t === 'dmg' && x.src === held.id && x.amt > 0) { mcHits++; assert.ok(st.enemies.some(e => e.id === x.tgt), 'it hits its own side'); }
+      }
+      if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); assert.ok(run <= 4, 'held ' + run); }
+      else if (ev.some(x => x.t === 'turn' && x.id === p.id)) run = 0;
+    }
+    if (st.result === 'win') wins++;
+  }
+  assert.ok(casts >= 10, 'casts ' + casts); assert.ok(mcHits >= casts, 'hits by the controlled ' + mcHits); assert.equal(wins, 12);
+});
+ok('never on undead, beasts, bosses or an enemy above the priest; never with a single enemy', () => {
+  for (const [lv, en] of [[30, ['dw_skeleton', 'dw_skeleton']], [30, ['dw_wolf', 'dw_wolf']], [30, ['looter']]]) for (let s = 1; s <= 4; s++) assert.equal(mcCasts(solo(lv, en, s)), 0, en.join());
+  for (let s = 1; s <= 4; s++) { const st = solo(30, ['looter', 'looter'], s); st.enemies.forEach(e => { e.level = 31; }); assert.equal(mcCasts(st), 0, 'above the priest'); }
+  for (let s = 1; s <= 4; s++) { const st = solo(30, ['looter', 'looter'], s); st.enemies.forEach(e => { e.boss = true; }); assert.equal(mcCasts(st), 0, 'boss'); }
+});
+ok('control ends when no other enemy is left, and the fight still ends', () => {
+  for (let s = 1; s <= 6; s++) {
+    const st = solo(30, ['looter', 'looter'], s); let g = 0;
+    while (!st.over && g++ < 4000) { B.step(st); const alive = st.enemies.filter(e => e.hp > 0); if (alive.length === 1 && !st.heroes[0].mcHold) assert.ok(!alive[0].effects.some(f => f.kind === 'mc')); }
+    assert.equal(st.result, 'win');
+  }
+});
+ok('a healer lets go to heal when an ally is about to fall', () => {
+  let released = 0;
+  for (let s = 1; s <= 8; s++) {
+    const st = battle([{ cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'priest', spec: 'holy', level: 30 }], 30, ['looter', 'looter', 'looter'], s), w = st.heroes[0], p = st.heroes[1];
+    st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 4; });
+    let g = 0; while (!st.over && g++ < 4000 && !p.mcHold) B.step(st);
+    if (!p.mcHold) continue;
+    w.hp = Math.round(w.maxHp * 0.08);
+    g = 0; let healed = false; while (!st.over && g++ < 40 && !healed) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill' && x.skill !== 'mindcontrol') healed = true;
+    if (healed && !p.mcHold) released++;
+  }
+  assert.ok(released >= 3, 'released ' + released);
+});
+console.log('priest mind control passed:', n);

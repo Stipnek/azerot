@@ -26,9 +26,9 @@
       } },
     priest: { name: 'Жрец', icon: '✨', def: 'holy',
       specs: {
-        holy: { name: 'Свет', role: 'heal', hp: 820, atk: 38, armor: 0.08, spd: 105, crit: 0.08, threat: 1, type: 'magic', heal: 156, skills: ['lesserheal', 'smiteh', 'pwf', 'swp', 'pws', 'renew', 'fade', 'mindblast', 'pscream', 'pheal', 'flashheal', 'holyfire', 'prayer', 'curedisease', 'dispelmagic', 'shackle', 'abolishdisease', 'greatheal'] },
-        disc: { name: 'Послушание', role: 'heal', hp: 800, atk: 40, armor: 0.08, spd: 104, crit: 0.08, threat: 1, type: 'magic', heal: 196, skills: ['lesserheal', 'smiteh', 'pwf', 'swp', 'pws', 'renew', 'fade', 'mindblast', 'pscream', 'pheal', 'flashheal', 'holyfire', 'prayer', 'curedisease', 'dispelmagic', 'shackle', 'abolishdisease', 'greatheal'] },
-        shadow: { name: 'Тьма', role: 'dd', hp: 860, atk: 149, armor: 0.08, spd: 103, crit: 0.10, threat: 1, type: 'magic', skills: ['lesserheal', 'smiteh', 'pwf', 'swp', 'pws', 'renew', 'fade', 'mindblast', 'pscream', 'pheal', 'flashheal', 'holyfire', 'prayer', 'curedisease', 'dispelmagic', 'shackle', 'abolishdisease', 'greatheal'] },
+        holy: { name: 'Свет', role: 'heal', hp: 820, atk: 38, armor: 0.08, spd: 105, crit: 0.08, threat: 1, type: 'magic', heal: 156, skills: ['lesserheal', 'smiteh', 'pwf', 'swp', 'pws', 'renew', 'fade', 'mindblast', 'pscream', 'pheal', 'flashheal', 'holyfire', 'prayer', 'curedisease', 'dispelmagic', 'shackle', 'mindcontrol', 'abolishdisease', 'greatheal'] },
+        disc: { name: 'Послушание', role: 'heal', hp: 800, atk: 40, armor: 0.08, spd: 104, crit: 0.08, threat: 1, type: 'magic', heal: 196, skills: ['lesserheal', 'smiteh', 'pwf', 'swp', 'pws', 'renew', 'fade', 'mindblast', 'pscream', 'pheal', 'flashheal', 'holyfire', 'prayer', 'curedisease', 'dispelmagic', 'shackle', 'mindcontrol', 'abolishdisease', 'greatheal'] },
+        shadow: { name: 'Тьма', role: 'dd', hp: 860, atk: 149, armor: 0.08, spd: 103, crit: 0.10, threat: 1, type: 'magic', skills: ['lesserheal', 'smiteh', 'pwf', 'swp', 'pws', 'renew', 'fade', 'mindblast', 'pscream', 'pheal', 'flashheal', 'holyfire', 'prayer', 'curedisease', 'dispelmagic', 'shackle', 'mindcontrol', 'abolishdisease', 'greatheal'] },
       } },
     mage: { name: 'Маг', icon: '🔥', def: 'fire',
       specs: {
@@ -193,6 +193,7 @@
     shackle: { name: 'Сковывание нежити', icon: '⛓️', cd: 3, text: 'Нежить (не босс) до 3 ходов не действует; урон снимает оковы' },
     curedisease: { name: 'Излечение болезни', icon: '💊', cd: 1, text: 'Снимает с союзника болезнь' },
     abolishdisease: { name: 'Устранение болезни', icon: '💊', cd: 1, text: 'Снимает с союзника болезнь; 3 хода новые болезни на него не ложатся' },
+    mindcontrol: { name: 'Контроль над разумом', icon: '🌀', cd: 2, text: 'Гуманоид (не босс, не выше уровня жреца) бьёт своих, пока жрец держит контроль, до 4 ходов' },
     dispelmagic: { name: 'Рассеивание заклинаний', icon: '🔷', cd: 1, text: 'Снимает с союзника вредный магический эффект' },
     innerfocus: { name: 'Внутреннее сосредоточение', icon: '🧘', cd: 6, text: 'Следующее заклинание бесплатно и с +25% к шансу крита; ход не тратит' },
     divinespirit: { name: 'Божественный дух', icon: '🕊️', cd: 99, text: 'Союзник с маной до конца боя восстанавливает ману на 30% быстрее' },
