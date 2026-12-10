@@ -30,6 +30,7 @@ ZONES = {
     'redridge': ('Redridge Mountains', 'Redridge Mountains quests'),
     'duskwood': ('Duskwood', 'Duskwood quests'),
     'wetlands': ('Wetlands', 'Wetlands quests'),
+    'hillsbrad': ('Hillsbrad Foothills', 'Hillsbrad Foothills quests'),
 }
 
 
