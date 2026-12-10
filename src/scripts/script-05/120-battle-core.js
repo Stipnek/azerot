@@ -105,7 +105,7 @@
     if (src.effects && src.effects.some(function (f) { return f.kind === 'deathwish'; })) amt *= DEATHWISH.dealt;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'arcpow'; })) amt *= 1.3;
     if (src.pomNow && !opt.auto && !opt.dot) amt *= 2;
-    if (src.pushNow && !opt.auto && !opt.dot) amt *= DISTANCE.pushback;
+    if (!opt.auto && !opt.dot && castPushed(src)) amt *= DISTANCE.pushback;
     if (src.deadZone && !opt.dot) amt *= DISTANCE.deadZone;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
     if (src.side === 'enemy') { const wk = src.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) amt *= 1 - (wk.amt || 0.15); } /* amt: Улучшенный деморализующий крик */
@@ -198,7 +198,7 @@
     if (fav) src.effects = src.effects.filter(function (f) { return f !== fav; });
     if (crit) amt *= 1.5;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
-    if (src.pushNow && !opt.hot) amt *= DISTANCE.pushback;
+    if (!opt.hot && castPushed(src)) amt *= DISTANCE.pushback;
     if (src.raceAll) amt *= 1 + src.raceAll;
     if (st.pal) amt *= paladinHealMod(st, src, tgt, opt);
     if (crit && src.pids) { if (src.pids.indexOf('illum') !== -1 && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + 5); } if (crit && opt.insp && src.inspireAmt) addEffect(tgt, { kind: 'armorup', amt: src.inspireAmt, turns: 2, src: src.id, name: 'Вдохновение', icon: '✨' }); /* шаг 4: талант жреца «Вдохновение» */

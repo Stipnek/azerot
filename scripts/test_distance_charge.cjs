@@ -80,6 +80,15 @@ ok('pushback (owner 2026-12-10): a direct magic hit sets it too (was physical on
   }
   assert.ok(magic > 0, 'a mystic bolt hit the mage');
 });
+ok('pushback (owner 2026-12-10, as Classic): instant spells are not pushed back, cast spells are', () => {
+  for (const id of ['swp', 'pws', 'renew', 'fireblast', 'cone', 'moonfire', 'shadowburn', 'deathcoil']) assert.equal(B.castPushed({ pushNow: true, castNow: id }), false, id);
+  for (const id of ['smiteh', 'mindblast', 'flashheal', 'pheal', 'frostbolt', 'fireball', 'shadowbolt', 'wrath', 'htouch', 'mindflay']) assert.equal(B.castPushed({ pushNow: true, castNow: id }), true, id);
+  assert.equal(B.castPushed({ pushNow: false, castNow: 'smiteh' }), false);
+  for (const id of B.CAST_INSTANT) assert.ok(B.SKILLS[id], 'known skill ' + id);
+  /* the spell in use is the last one the hero applied this turn */
+  const st = battle([{ cls: 'priest', spec: 'shadow', level: 20, main: true }], 'daily_wf_coast', 3), p = st.heroes[0];
+  let g = 0; while (!st.over && g++ < 80) { B.step(st); const sk = st.events.filter(e => e.t === 'skill' && e.src === p.id).pop(); if (sk) assert.equal(p.castNow, sk.skill); }
+});
 ok('dead zone: a non-Survival hunter with an enemy in melee deals less; Survival does not', () => {
   for (const [spec, want] of [['mm', true], ['surv', false]]) {
     const st = battle([{ cls: 'hunter', spec, level: 20, main: true }], 'gnolls', 9), h = st.heroes[0];

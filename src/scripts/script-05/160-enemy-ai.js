@@ -35,10 +35,17 @@
      Вплотную: удар ближнего боя по заклинателю сбивает каст (pushback Classic) — его следующее умение ×DISTANCE.pushback; охотник
      (не Выживание), к которому враг вплотную, — в мёртвой зоне: его урон ×DISTANCE.deadZone. Числа — адаптация, баланс симуляторами потом. */
   const DISTANCE = { pushback: 0.75, deadZone: 0.7 };
+  /* Владелец 2026-12-10 (вариант по умолчанию, как в Classic): мгновенные заклинания не сбиваются — сбитый каст ослабляет только заклинания
+     с временем применения или поддержкой. Мгновенные в Classic 1.12 (без талантов): */
+  const CAST_INSTANT = ['fireblast', 'frostnova', 'arcexplosion', 'cone', 'blink', 'combustion', 'pom', 'arcpower', 'icebarrier', 'counterspell',
+    'agony', 'deathcoil', 'shadowburn', 'conflag', 'demonarmor', 'feldom',
+    'moonfire', 'rejuv', 'innervate',
+    'swp', 'pws', 'renew', 'holynova', 'pscream', 'fade', 'pwf', 'vampembrace', 'psilence', 'desperate', 'innerfocus', 'powerinf', 'divinespirit', 'elunegrace'];
+  function castPushed(u) { return !!u.pushNow && CAST_INSTANT.indexOf(u.castNow) === -1; }
   /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; такого врага дальник покидает (отход). */
   function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
   function distanceTurn(st, u) {
-    u.pushNow = !!u.pushback; u.pushback = false;
+    u.pushNow = !!u.pushback; u.pushback = false; u.castNow = null;
     if (!u.pet && rangedHero(u)) {
       const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && !e.boss && e.aggro === u.id && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего; кайт — только когда агро врага на этом дальнике и только обычного врага: босса не закайтить */
       if (held.length) {

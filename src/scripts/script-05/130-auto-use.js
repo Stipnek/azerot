@@ -56,6 +56,7 @@
   }
 
   function use(st, h, skill) {
+    h.castNow = skill; /* владелец 2026-12-10: мгновенные заклинания не сбиваются (CAST_INSTANT, 160) */
     if (skill === 'revenge' && !(h.revengeReady > 0)) return false;
     if (!canPayRage(h, skill)) return false;
     if (!canPayEnergy(h, skill)) return false;
