@@ -21,7 +21,10 @@ OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 REPORT = ROOT / 'docs/quests/machine'
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
-GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'restore', 'new', 'quest', 'enc', 'gather', 'xp', 'note'}
+GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'restore', 'new', 'quest', 'enc', 'gather', 'escort', 'xp', 'note'}
+GATHER_OPTIONAL = {'guard', 'guarded'}  # 2026-12-10: guarded nodes (Nek'rosh's Gambit): the first click on a node always fights its guard
+ESCORT_KEYS = {'npc', 'waves', 'msg'}
+ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
 QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName'}  # quest record fields a zone file may set
 ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
 PLACE_KEYS = {'x', 'y', 'name', 'label', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key
@@ -144,7 +147,9 @@ def check_shape(g):
     if gt is not None:
         if not (g.get('restore') or g.get('new')):
             out.append('gather needs restore or new')
-        if set(gt) - GATHER_KEYS - {'msg'} or GATHER_KEYS - set(gt):
+        if gt.get('guarded') is not None and (not isinstance(gt['guarded'], bool) or not isinstance(gt.get('guard'), list) or not 1 <= len(gt['guard']) <= 3):
+            out.append('gather.guarded needs gather.guard: 1..3 enemy keys')
+        if set(gt) - GATHER_KEYS - GATHER_OPTIONAL - {'msg'} or GATHER_KEYS - set(gt):
             out.append(f'gather needs exactly {sorted(GATHER_KEYS | {"msg"})}')
         elif not (0 < gt['count'] <= gt['originalCount']) or not gt['nodes'] or len(gt['nodes']) > 16:
             out.append('gather: 0 < count <= originalCount, 1..16 nodes')
@@ -152,6 +157,16 @@ def check_shape(g):
             out.append('gather nodes are {at, dx, dy}')
         if set(gt.get('msg', {})) != GATHER_MSG:
             out.append(f'gather.msg needs exactly {sorted(GATHER_MSG)}')
+    es = g.get('escort')
+    if es is not None:
+        if not g.get('new') or e.get('type') != 'talk' or q.get('goals'):
+            out.append('escort is a new talk quest without goals')
+        if set(es) != ESCORT_KEYS or set(es.get('msg', {})) != ESCORT_MSG:
+            out.append(f'escort needs exactly {sorted(ESCORT_KEYS)} and msg {sorted(ESCORT_MSG)}')
+        elif not 1 <= len(es['waves']) <= 3 or any(not isinstance(w, list) or not 1 <= len(w) <= 3 for w in es['waves']):
+            out.append('escort.waves: 1..3 waves of 1..3 enemy keys')
+        elif q.get('d') == q.get('e'):
+            out.append('escort leads from quest.d to another quest.e')
     return out
 
 
@@ -170,6 +185,8 @@ def build(game, classic, enemies, places=None, roads=None):
                 d[f] = g[f]
         if g.get('gather'):
             d['gather'] = dict(g['gather'], classicId=g.get('classic'))
+        if g.get('escort'):
+            d['escort'] = g['escort']
         quests[k] = d
         if value:
             xp[k] = value

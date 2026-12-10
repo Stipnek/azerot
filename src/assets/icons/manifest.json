@@ -514,6 +514,10 @@
    "bytes": 2223,
    "sha256": "a17e5a162d969fcd2aa89dd195efaa3047adff304a2ea0ee1c74603fec403b93"
   },
+  "inv_torch_lit": {
+   "bytes": 1437,
+   "sha256": "c60ea5994e771d06efe30188cf2991a45c0c36a982da86a64643008ce71126e7"
+  },
   "inv_tradeskillitem_03": {
    "bytes": 1909,
    "sha256": "144aa1352ec28c79c3c773ea53bee9858afc731dec80958fdee088334b418641"

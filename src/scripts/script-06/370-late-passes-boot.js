@@ -55,6 +55,8 @@
       } else if (d.enc && B.ENCOUNTERS[k]) Object.assign(B.ENCOUNTERS[k], d.enc);
       if (!encOf(k)) return;
       if (d.gather) { gatherRegister(k, d.gather, d.gather.classicId); if (!GATHER[k]) return; o.gather = { originalCount: d.gather.originalCount, count: d.gather.count }; }
+      if (d.gather && d.gather.guard && !d.gather.guard.every(function (id) { return B.ENEMIES[id]; })) return;
+      if (d.escort) { if (!d.escort.waves.every(function (w) { return w.every(function (id) { return B.ENEMIES[id]; }); })) return; ESCORT[k] = Object.freeze(d.escort); }
       QUESTS.push(Object.assign(o, { classicImport: true })); present.add(k);
     });
     QUESTS.forEach(function (q) { const d = QUEST_DATA.quests[q.k]; if (d) { q.need = d.need.filter(function (k) { return present.has(k); }); q.minLevel = d.minLevel; } });

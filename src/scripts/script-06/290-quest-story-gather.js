@@ -107,16 +107,19 @@
     const nodes = g.nodes.map(function (n) { const p = PLACES[n.at]; return p ? Object.freeze({ x: Math.min(97, Math.max(3, p.x + n.dx)), y: Math.min(95, Math.max(5, p.y + n.dy)), at: n.at }) : null; });
     if (nodes.some(function (n) { return !n; })) return;
     GATHER[k] = Object.freeze({ key: k, classicId: classicId, originalCount: g.originalCount, count: g.count, item: 'quest:' + k + ':' + g.item, name: g.name, short: g.short, icon: g.icon,
-      place: nodes[0].at, ms: 2000, attackChance: 0.05, interruptAt: 0.6, nodes: Object.freeze(nodes), msg: Object.freeze(Object.assign({}, g.msg)) });
+      place: nodes[0].at, ms: 2000, attackChance: g.guarded ? 0 : 0.05, interruptAt: 0.6, guarded: !!g.guarded, guard: g.guard ? Object.freeze(g.guard.slice()) : null,
+      nodes: Object.freeze(nodes), msg: Object.freeze(Object.assign({}, g.msg)) });
   }
   function elwynnGatherCfg(k) { return GATHER[k || 'ef_bundle']; }
   function elwynnGatherState(k) {
     const p = (S.hero && S.hero.qprog && S.hero.qprog[elwynnGatherCfg(k).key + ':gather']) || [];
-    return { mask: p[0] || 0, pending: p[1] ? p[1] - 1 : -1 };
+    return { mask: p[0] || 0, pending: p[1] ? p[1] - 1 : -1, cleared: p[2] || 0 };
   }
-  function elwynnGatherSetState(mask, pending, k) {
+  /* cleared (2026-12-10, guarded nodes): bit i = the guard at node i is beaten; kept as a third element only for guarded quests. */
+  function elwynnGatherSetState(mask, pending, k, cleared) {
     S.hero.qprog = S.hero.qprog || {};
-    S.hero.qprog[elwynnGatherCfg(k).key + ':gather'] = [mask, pending >= 0 ? pending + 1 : 0];
+    const C = elwynnGatherCfg(k), c = cleared === undefined ? elwynnGatherState(k).cleared : cleared;
+    S.hero.qprog[C.key + ':gather'] = C.guarded ? [mask, pending >= 0 ? pending + 1 : 0, c] : [mask, pending >= 0 ? pending + 1 : 0];
   }
   function elwynnGatherHave(k) { return S.hero ? inventoryCount(S.hero.items, elwynnGatherCfg(k).item) : 0; }
   function elwynnGatherFree() { return !!S.hero && !S.walk && !S.amb && !run && !playing && !tavBusy && $('battle').hidden && !S.gatherBusy; }
@@ -155,6 +158,11 @@
     const st = elwynnGatherState(C.key);
     if (st.pending === i) { elwynnGatherAttack(i, C.key); return; }
     if (st.pending >= 0) { elwynnGatherMsg(C.msg.pend, true); return; }
+    if (C.guarded && !(st.cleared & (1 << i))) {
+      elwynnGatherSetState(st.mask, i, C.key);
+      if (save() !== true) { elwynnGatherSetState(st.mask, -1, C.key); renderMap(); elwynnGatherMsg('Не удалось сохранить игру. Сбор остановлен.', true); return; }
+      elwynnGatherAttack(i, C.key); return;
+    }
     const roll = typeof window.__AZ_GATHER_ROLL === 'number' ? window.__AZ_GATHER_ROLL : Math.random();
     const b = S.gatherBusy = { i: i, k: C.key, hero: hero, attack: roll < C.attackChance };
     b.timer = setTimeout(function () { elwynnGatherDone(b); }, b.attack ? Math.round(C.ms * C.interruptAt) : C.ms);
@@ -184,10 +192,10 @@
     ambush(function () {
       if (S.hero !== hero) return;
       const st = elwynnGatherState(C.key);
-      if (st.pending === i) { elwynnGatherSetState(st.mask, -1, C.key); save(); }
+      if (st.pending === i) { elwynnGatherSetState(st.mask, -1, C.key, C.guarded ? st.cleared | (1 << i) : undefined); save(); }
       renderMap(); elwynnGatherMsg(C.msg.won);
-    });
-    if (B.ENCOUNTERS.ambush) { B.ENCOUNTERS.ambush.name = C.msg.ambush; B.ENCOUNTERS.ambush.text = 'На тебя напали во время сбора'; }
+    }, C.guard ? { enemies: C.guard } : null);
+    if (B.ENCOUNTERS.ambush) { B.ENCOUNTERS.ambush.name = C.msg.ambush; B.ENCOUNTERS.ambush.text = C.guarded ? C.msg.ambush : 'На тебя напали во время сбора'; }
     const ax = $('map').querySelector('.ambx'); if (ax) ax.textContent = '⚔ Нападение!';
   }
   function elwynnGatherStyle() {
@@ -200,7 +208,35 @@
     const b = ev.target.closest && ev.target.closest('[data-az-gather]'); if (!b) return;
     ev.preventDefault(); ev.stopPropagation(); elwynnGatherClick(+b.dataset.azGather, b.dataset.azGk);
   }, true);
+  /* ESCORT (владелец 2026-12-10, «хочу чтобы нормально эти квесты делались»): Classic-сопровождение, Missing In Action (219).
+     Поле escort в файле зоны: npc, waves (1..3 волны погони, враги по ключам), msg {start, wave, lost, safe}. Квест — разговорный:
+     герой ведёт спутника от quest.d к quest.e; волны нападают по дороге (первая — на выходе, остальные — на равных долях пути).
+     Проигрыш — спутник потерян, квест остаётся взятым, можно начать заново. Победа во всех волнах — квест выполнен, сдача там же. */
+  const ESCORT = {};
+  function escortGo(k) {
+    const q = QUESTS[qIdx(k)], E = ESCORT[k], hero = S.hero, waves = E.waves;
+    const lost = function () { if (S.hero !== hero) return; S.escort = null; renderMap(); elwynnGatherMsg(E.msg.lost, true); };
+    const wave = function (i) {
+      if (S.hero !== hero || qState(k) !== 1) return;
+      if (i >= waves.length) {
+        walkTo(q.e, function () {
+          if (S.hero !== hero || qState(k) !== 1) return;
+          S.escort = null; setQ(k, 2); elwynnGatherMsg(E.msg.safe); turnIn(k);
+        }, 0);
+        return;
+      }
+      const go = function () { ambush(function () { wave(i + 1); }, { enemies: waves[i], name: q ? encOf(k).name : '', text: E.msg.wave, fail: lost }); };
+      if (i === 0) { go(); return; }
+      walkTo(q.e, function (stopped) { if (S.hero !== hero) return; if (stopped) go(); else wave(waves.length); }, 1 / (waves.length - i + 1));
+    };
+    travel(q.d, function () {
+      if (S.hero !== hero || qState(k) !== 1) return;
+      S.escort = { k: k, npc: E.npc }; renderMap(); elwynnGatherMsg(E.msg.start);
+      setTimeout(function () { wave(0); }, 600);
+    });
+  }
   function legacyElwynnGoDo(k) {
+    if (ESCORT[k] && qState(k) === 1) return escortGo(k);
     if(k==='tutorial57_hire'){tavOpen();return;}if(k==='tutorial57_party'){completeV57Party();showWorld('party');return;}
     const q = QUESTS[qIdx(k)], e = encOf(k);
     travel(q.d, function () { if(e.type==='talk'){if(qState(k)===3)return;setQ(k,2);if((q.e||q.t)===q.d)turnIn(k);else renderMap();}else startBattle(); }); /* 2026-12-10: every talk quest (also those brought back by the quest machine) completes on arrival, not only v56 ones */
