@@ -14,6 +14,10 @@
    "bytes": 1724,
    "sha256": "16e3b17de00c51fb8cb7372b667b12783d0407ea90953c4b43181831285282be"
   },
+  "ability_criticalstrike": {
+   "bytes": 2052,
+   "sha256": "93a7fa9e7560e4142ea3942373ccbffa0db1bc7ad4b728903d4d27f460393bd9"
+  },
   "ability_defend": {
    "bytes": 1725,
    "sha256": "82db313c61b9ed6bee314a3e51bf54410bc9d828c8978e294b5955f39ad41d82"
@@ -398,6 +402,10 @@
    "bytes": 1140,
    "sha256": "462acd1a6973d743e920ce93354e3d5e6e10a254406fc065f287dd27312a222c"
   },
+  "inv_gauntlets_04": {
+   "bytes": 2073,
+   "sha256": "2a8c53696ce26e9fbd0014f9c4f5762dc17b85e2a54efcd518b68e499de51488"
+  },
   "inv_gizmo_01": {
    "bytes": 1857,
    "sha256": "d832d96465e84765f926641e82769813b1eac3a37ab1784175553f1d20b91738"
@@ -674,6 +682,10 @@
    "bytes": 2191,
    "sha256": "d439c66886b477670deecdcfa228663131bc6c086541b3933667fa3f8fe7ba9e"
   },
+  "spell_holy_dispelmagic": {
+   "bytes": 1400,
+   "sha256": "b875009ef16fb8116c8137e3f6eee748b8cbd25712a8a12d199901b4bdfbee11"
+  },
   "spell_holy_divineintervention": {
    "bytes": 1613,
    "sha256": "b39049ef2c81a5f09c952fccdc8d2a30a84886ac1a3c6fe818aa143dcb81ee9d"
@@ -749,6 +761,10 @@
   "spell_holy_mindvision": {
    "bytes": 2016,
    "sha256": "96d55548ad9a917b65b54c5a9103e7eb1ce264a594b600b987b8d1f10bff6911"
+  },
+  "spell_holy_nullifydisease": {
+   "bytes": 2220,
+   "sha256": "ca47885dfae905d2716315090bd0197578a4cf844ed55c77753c57da5dd8c83a"
   },
   "spell_holy_powerinfusion": {
    "bytes": 1839,
@@ -894,6 +910,10 @@
    "bytes": 1997,
    "sha256": "753cb1a8e7d520a489314dfa442d7dab6ce6bd5a4b6b4d3e712a6c69a73e4d3f"
   },
+  "spell_nature_nullifydisease": {
+   "bytes": 2490,
+   "sha256": "445bb170316044cc7b80266eb58ebd831bbb11b3461b640a99918780c6247c47"
+  },
   "spell_nature_protectionformnature": {
    "bytes": 2345,
    "sha256": "328524b986f02b851b19dff97f224d267cdfc42e97dbddef3284fd1696274c09"
@@ -917,6 +937,10 @@
   "spell_nature_resistnature": {
    "bytes": 1976,
    "sha256": "a1e8430414ed0a752a574ca947981683e6f249263c0773d814793585fee856f7"
+  },
+  "spell_nature_slow": {
+   "bytes": 1883,
+   "sha256": "c7f55a364a0817bc7e0ca80e2d52046e3e8eef7bafc7bbdbdf2d24a40fc3ff9d"
   },
   "spell_nature_starfall": {
    "bytes": 1617,

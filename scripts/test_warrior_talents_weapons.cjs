@@ -11,7 +11,7 @@ const run = (st, f) => { let g = 0; while (!st.over && g++ < 4000) { B.step(st);
 ok('no closed warrior node left among the talents with a mechanic in the game', () => {
   assert.deepEqual(plain(B.armsIntegrated.CONFIG.unavailable), []);
   const closed = ['fury', 'prot'].flatMap(s => B.specTalents.rules('warrior', s).TREE.filter(x => x.unavailable).map(x => x.id)).sort();
-  assert.deepEqual(closed, ['impberserker', 'ironwill'], 'only Berserker Rage and Iron Will wait for their mechanics');
+  assert.deepEqual(closed, ['ironwill'], 'only Iron Will waits for its mechanic (Improved Berserker Rage opened with Berserker Rage 32, owner 2026-12-10)');
 });
 ok('Improved Sunder Armor: −1/2/3 rage', () => {
   const t = { shieldspec: 5, toughness: 5, defiance: 5, impsunder: 3 };
@@ -75,7 +75,7 @@ ok('Improved Hamstring roots, Improved Disarm lasts longer, Improved Shield Bash
   B.setTestCap(60);
   try {
     let roots = 0;
-    for (let s = 0; s < 400; s++) { const st = arms('sword', { imphamstring: 3, twohand: 4 }, s * 7919 + 13, 37); run(st, () => { st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'root' && f.name === B.SKILLS.hamstring.name && f.turns === 2)) roots++; }); }); }
+    for (let s = 0; s < 400; s++) { const st = arms('sword', { imphamstring: 3, twohand: 4 }, s * 7919 + 13, 37); st.heroes[0].skills = st.heroes[0].skills.filter(x => x !== 'whirlwind'); /* Вихрь (36) против двух врагов вытесняет Подрезать сухожилия; проверяем только талант */ run(st, () => { st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'root' && f.name === B.SKILLS.hamstring.name && f.turns === 2)) roots++; }); }); }
     assert.ok(roots > 0, 'root from Improved Hamstring');
   } finally { B.setTestCap(0); }
   const t = { shieldspec: 5, toughness: 5, defiance: 5, impdisarm: 3, imptaunt: 2, concussion: 1, impshieldbash: 2 };

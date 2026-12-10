@@ -2,8 +2,8 @@
      specialization and before 15 (nothing is lost at 15). Stances are the spec's state (adaptation): abilities of another stance are used
      without switching. Shield abilities (Shield Bash, Shield Block, Shield Wall) need a shield, so only Protection has them.
      Levels checked against warcraft.wiki.gg «Warrior abilities (Classic)» (2026-11-28). Charge (step 3b, owner 2026-12-03) is the warrior's first turn (WARRIOR_CHARGE below); Intercept (30, owner 2026-12-04: «делай А как в классике») is an in-combat charge to an enemy on a healer or ranged ally. */
-  const WARRIOR_TRAINER = [["heroicstrike", 1], ["rend", 4], ["charge", 4], ["thunder", 6], ["hamstring", 8], ["bloodrage", 10], ["taunt", 10], ["sunder", 10], ["overpower", 12], ["demoshout", 14], ["revenge", 14], ["mockingblow", 16], ["disarm", 18], ["cleave", 20], ["retaliation", 20], ["intimshout", 22], ["execute", 24], ["challshout", 26], ["slam", 30], ["intercept", 30]];
-  const WARRIOR_CLASSIC = { shout: 0.05, enemyDodge: 0.05, parry: 0.05, parryLevel: 6, casters: ['mystic', 'hexer', 'summoner', 'smite'] }; /* Shield Bash interrupts spellcasters */
+  const WARRIOR_TRAINER = [["heroicstrike", 1], ["rend", 4], ["charge", 4], ["thunder", 6], ["hamstring", 8], ["bloodrage", 10], ["taunt", 10], ["sunder", 10], ["overpower", 12], ["demoshout", 14], ["revenge", 14], ["mockingblow", 16], ["disarm", 18], ["cleave", 20], ["retaliation", 20], ["intimshout", 22], ["execute", 24], ["challshout", 26], ["slam", 30], ["intercept", 30], ["berserkerrage", 32], ["whirlwind", 36], ["pummel", 38], ["recklessness", 50]];
+  const WARRIOR_CLASSIC = { shout: 0.05, enemyDodge: 0.05, parry: 0.05, parryLevel: 6, casters: ['mystic', 'hexer', 'summoner', 'smite'], recklessTaken: 1.2 }; /* Shield Bash interrupts spellcasters */
   const WARRIOR_PERMANENT = [
     { id: 'battleshout', kind: 'bshout', name: 'Боевой крик', icon: '📯', level: 1, desc: '+5% урона всему отряду; воин кричит перед боем' },
     { id: 'parry', kind: 'passive', name: 'Парирование', icon: '🤺', level: 6, desc: '5% шанс парировать удар ближнего боя; парирование открывает Реванш' }];
@@ -62,10 +62,12 @@
   }
   /* Таланты воина на механиках, которые уже есть (владелец 2026-12-04, «всё что можно сделать уже делай»). Classic → ходы: длительность
      умножается и округляется случайно (3,6 хода = 3 хода и 60% шанс на четвёртый, адаптация), без ранга случайность не тратится. */
-  const WARRIOR_TALENT_FX = Object.freeze({ impoverpower: 0.25, imphamstring: 0.05, boomingvoice: 0.10, impdemo: 0.08, impbattleshout: 0.05, impsunder: 1, impdisarm: 0.10, impshieldbash: 0.5 });
+  const WARRIOR_TALENT_FX = Object.freeze({ impoverpower: 0.25, imphamstring: 0.05, boomingvoice: 0.10, impdemo: 0.08, impbattleshout: 0.05, impsunder: 1, impdisarm: 0.10, impshieldbash: 0.5, impBerserker: [5, 10] });
   function warriorTurn(st, h) {
     const foes = alive(st.enemies); if (!foes.length) return;
-    const t = focusEnemy(st), multi = foes.length >= 2, mode = h.neutralTraining ? 'none' : h.spec, tank = mode === 'prot';
+    /* Пока на враге оковы жреца (урон их снимает), воин не бьёт по площади — Удар грома, Вихрь (как игроки в Classic). */
+    const shackled = foes.some(function (e) { return e.effects.some(function (f) { return f.brk; }); });
+    const t = focusEnemy(st), multi = foes.length >= 2 && !shackled, mode = h.neutralTraining ? 'none' : h.spec, tank = mode === 'prot';
     const T = h.wt || {};
     const R = function (id) { return (h.wt && h.wt[id]) || protoRank(h, id); }, FX = WARRIOR_TALENT_FX;
     const dur = function (base, mul) { const x = base * mul, n = Math.floor(x + 1e-9); return n + (x - n > 1e-9 && st.rnd() < x - n ? 1 : 0); };
@@ -86,6 +88,9 @@
     const sunderStacks = function (e) { const f = e.effects.find(function (x) { return x.kind === 'sunder'; }); return f ? f.stacks : 0; };
     /* Bloodrage does not take the turn (Classic: no global cooldown). */
     if (sk('bloodrage') && h.rage < 20 && pct(h) > 0.4) { use(st, h, 'bloodrage'); h.hp = Math.max(1, h.hp - Math.round(h.maxHp * 0.05)); h.rage = Math.min(h.maxRage || 100, h.rage + 20); emit(st, { t: 'buff', tgt: h.id }); }
+    /* Ярость берсерка (Classic 32; владелец 2026-12-10 «сейчас, часть»): ярость от урона ×2 на 3 хода, когда воина бьют; ход не тратит
+       (адаптация, как Кровавая ярость). «Улучшенная ярость берсерка» — сразу +5/10 ярости (Classic). Защита от страха — с шагом 5. */
+    if (sk('berserkerrage') && attackers.length && h.rage < 60) { use(st, h, 'berserkerrage'); addEffect(h, { kind: 'berserkrage', turns: 3, src: h.id, name: SKILLS.berserkerrage.name, icon: SKILLS.berserkerrage.icon }); if (R('impberserker')) h.rage = Math.min(h.maxRage || 100, h.rage + FX.impBerserker[R('impberserker') - 1]); emit(st, { t: 'buff', tgt: h.id }); }
     /* Emergencies */
     if (tank && sk('wall') && pct(h) < 0.4) { use(st, h, 'wall'); mitig(h, 'wall', 0.5, 3 + (T.impwall || 0)); return; }
     if (sk('retaliation') && pct(h) < 0.5 && attackers.length >= 2) { use(st, h, 'retaliation'); addEffect(h, { kind: 'reflect', amt: 0.5, dtype: 'phys', meleeOnly: true, turns: 4, src: h.id, name: SKILLS.retaliation.name, icon: SKILLS.retaliation.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
@@ -110,6 +115,14 @@
     if (armed && pct(h) < (tank ? 0.5 : 0.6) && spare('disarm', tank ? 0 : 10)) { use(st, h, 'disarm'); ui(armed, 'disarm', { turns: dur(3, 1 + FX.impdisarm * R('impdisarm')) }, 'disarm'); return; }
     const caster = foes.filter(function (e) { return !e.boss && WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 && !hasEffOn(e, 'silence') && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (caster && spare('shieldbash', 10)) { use(st, h, 'shieldbash'); w('shieldbash', caster, 0.2, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { turns: 2 + (R('impshieldbash') && st.rnd() < FX.impshieldbash * R('impshieldbash') ? 1 : 0) }, 'shieldbash'); return; }
+    /* Зуботычина (Classic 38): прерывание, когда Удар щитом недоступен или его нет (Оружие, Неистовство). */
+    if (caster && spare('pummel', tank ? 0 : 10)) { use(st, h, 'pummel'); w('pummel', caster, 0.1, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { turns: 2 }, 'pummel'); return; }
+    /* Безрассудство (Classic 50, раз за бой): все удары критические 3 хода, получаемый урон +20%. Боец — на боссе или против 3+ врагов при ХП от 60%;
+       танк — только один (без отряда) против босса: в отряде лишний урон по танку опаснее. */
+    const party = alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; });
+    if (sk('recklessness') && pct(h) >= 0.6 && (tank ? !party && t.boss : t.boss || foes.length >= 3)) { use(st, h, 'recklessness'); addEffect(h, { kind: 'reckless', turns: 3, src: h.id, name: SKILLS.recklessness.name, icon: SKILLS.recklessness.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
+    /* Вихрь (Classic 36): урон оружием до 4 врагам, цель первой. */
+    const ww = function (first, threat) { use(st, h, 'whirlwind'); [first].concat(foes.filter(function (e) { return e !== first; })).slice(0, 4).forEach(function (e) { if (e.hp > 0) w('whirlwind', e, 1.0, threat ? { threatBonus: threat } : {}); }); };
     if (!tank && sk('execute') && pct(t) < 0.2) { use(st, h, 'execute'); w('execute', t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85)); return; }
     if (tank) {
       const tt = tankTarget(st, h);
@@ -130,6 +143,7 @@
       /* Лишняя ярость (Classic: Удар героя «в очередь» при полной ярости): одному с 60 ярости, в отряде с 80 — Удар героя после главных умений угрозы (Мощный удар щитом, Удар грома, Реванш, в отряде — Раскол брони до 3)
          (в отряде ярость приходит от ударов врагов быстрее, она нужна Раскол брони и Удару грома для угрозы). */
       if (h.rage >= (alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }) ? 80 : 60) && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
+      if (multi && foes.length >= 3 && spare('whirlwind', group ? 10 : 0)) { ww(tt, 1.5); return; }
       if (multi && spare('cleave')) { use(st, h, 'cleave'); w('cleave', tt, 0.8, { threatBonus: 1.5 }); const o = alive(st.enemies).find(function (e) { return e !== tt; }); if (o) w('cleave', o, 0.8, { threatBonus: 1.5 }); return; }
       if (!multi && h.rage >= 50 && spare('slam')) { use(st, h, 'slam'); w('slam', tt, 1.0, { threatBonus: 1.2 }); return; }
       if (pct(t) < 0.2 && h.rage >= 30 && spare('execute')) { use(st, h, 'execute'); w('execute', t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85)); return; }
@@ -140,10 +154,11 @@
       if ((h.integratedArms || h.proto === 'arms') && has('sweeping') && multi && !h.sweepCharges && !h.cd.sweeping && h.rage >= ARMS_PROTO.sweeping.rage) { const S = ARMS_PROTO.sweeping; h.rage -= S.rage; h.lastRageSpent = S.rage; h.totalRageSpent = (h.totalRageSpent || 0) + S.rage; h.cd.sweeping = S.cd; h.sweepCharges = S.charges; h.sweepTurns = S.turns; emit(st, { t: 'skill', src: h.id, skill: 'sweeping', name: 'Размашистые удары', icon: '🌀' }); return; }
       const nwd = foes.filter(function (e) { return !hasEffOn(e, 'weak'); });
       if (nwd.length >= 2 && attackers.length >= 2 && pct(h) < 0.8 && spare('demoshout')) { use(st, h, 'demoshout'); nwd.forEach(demo); return; }
-      if (sk('thunder') && foes.length >= 3) { use(st, h, 'thunder'); aoe(st, h, 0.55, { skill: 'thunder', threatBonus: 1 }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.10, turns: 3, src: h.id, name: 'Удар грома', icon: '⚡' }); }); return; }
+      if (multi && foes.length >= 3 && sk('whirlwind')) { ww(t, 0); return; } /* Classic: против толпы Вихрь — главный удар берсерка, раньше Удара грома */
+      if (multi && sk('thunder') && foes.length >= 3) { use(st, h, 'thunder'); aoe(st, h, 0.55, { skill: 'thunder', threatBonus: 1 }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.10, turns: 3, src: h.id, name: 'Удар грома', icon: '⚡' }); }); return; }
       if (sk('mortal')) { use(st, h, 'mortal'); w('mortal', t, 1.8); if (t.hp > 0) addEffect(t, { kind: 'healred', amt: 0.25, stacks: 1, turns: 3, src: h.id, name: 'Смертельный удар', icon: '💀' }); return; }
       if (sk('bloodthirst')) { use(st, h, 'bloodthirst'); w('bloodthirst', t, 1.6); addEffect(h, { kind: 'btheal', charges: 3, turns: 4, src: h.id, name: 'Кровожадность', icon: '🩸' }); return; }
-      if (multi && sk('whirlwind')) { use(st, h, 'whirlwind'); aoe(st, h, 0.6, { weapon: true, skill: 'whirlwind' }); return; }
+      if (multi && sk('whirlwind')) { ww(t, 0); return; }
       if (sk('piercinghowl') && foes.filter(function (e) { return !e.boss && !hasEffOn(e, 'slow', 'Пронзительный вой'); }).length >= 2) { use(st, h, 'piercinghowl'); foes.forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.20, turns: 3, src: h.id, name: 'Пронзительный вой', icon: '📣' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
       if (sk('thunder') && multi) { use(st, h, 'thunder'); aoe(st, h, 0.55, { skill: 'thunder', threatBonus: 1 }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.10, turns: 3, src: h.id, name: 'Удар грома', icon: '⚡' }); }); return; }
       if (sk('revenge')) { use(st, h, 'revenge'); w('revenge', t, PROT_CFG.revengeMultiplier); return; }

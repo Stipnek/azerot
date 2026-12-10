@@ -9,7 +9,7 @@
     sealcrusader: 4, sealjustice: 4, seallight: 4, sealwisdom: 4, divprot: 4, divshield: 6, purify: 4, cleanse: 5, exorcism: 7, turnundead: 6, holywrath: 14, repentance: 5,
     innervate: 0, wrath: 6, moonfire: 8, starfire: 10, hurricane: 16,
     mindblast: 9, swp: 8, mindflay: 7, vampembrace: 6,
-    pwf: 5, fade: 3, pheal: 11, flashheal: 9, innerfocus: 0, divinespirit: 6, psilence: 5, lightwell: 15, desperate: 0, starshards: 8, elunegrace: 0,
+    pwf: 5, fade: 3, pheal: 11, flashheal: 9, greatheal: 14, shackle: 5, curedisease: 4, abolishdisease: 5, dispelmagic: 4, innerfocus: 0, divinespirit: 6, psilence: 5, lightwell: 15, desperate: 0, starshards: 8, elunegrace: 0,
     fireball: 8, scorch: 5, fireblast: 7, combustion: 10,
     missiles: 9, arcexplosion: 12, arcpower: 10, pom: 6,
     frostbolt: 7, frostnova: 9, blink: 7, fear: 6, icebarrier: 10, cone: 11,
@@ -25,7 +25,7 @@
   const RAGE_COST = Object.freeze({ charge: 0, heroicstrike: 15, revenge: 5, shieldslam: 20, taunt: 0, thunder: 20, wall: 0,
     mortal: 30, slam: 15, rend: 10, cleave: 20, execute: 15, bloodthirst: 30,
     whirlwind: 25, deathwish: 10, maul: 15, swipe: 20, roar: 0, regen: 1, shieldblock: 10, concussion: 15, laststand: 0, piercinghowl: 10,
-    hamstring: 10, bloodrage: 0, sunder: 15, overpower: 5, demoshout: 10, mockingblow: 10, disarm: 20, retaliation: 0, intimshout: 25, challshout: 5, shieldbash: 10, intercept: 10 });
+    hamstring: 10, bloodrage: 0, sunder: 15, overpower: 5, demoshout: 10, mockingblow: 10, disarm: 20, retaliation: 0, intimshout: 25, challshout: 5, shieldbash: 10, intercept: 10, berserkerrage: 0, pummel: 10, recklessness: 0 });
   Object.keys(RAGE_COST).forEach(function (k) { SKILLS[k].rage = RAGE_COST[k]; });
   SKILLS.execute.text = 'Цель ниже 20% ХП. От 15 ярости, тратит всю: 300–600% атаки по остатку ярости.';
   SKILLS.regen.text = 'При ХП ниже 45%: до 30 ярости в здоровье, 1% максимума ХП за единицу.';

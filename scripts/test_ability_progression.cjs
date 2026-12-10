@@ -6,7 +6,7 @@ const P = B.abilityProgression;
 const plain = value => JSON.parse(JSON.stringify(value));
 assert.ok(P && Object.isFrozen(P));
 // Production schedule (owner 2026-11-27): every spec configured, two core abilities from 1, the whole kit open by 30, nothing above 30.
-// Owner 2026-12-05: the paladin learns the whole Classic 1.12 trainer to 60 (last trainer ability at 50, Holy Wrath; 2026-12-06: one resistance aura per spec at 52/55/58); other classes stay at 30 until their turn.
+// Owner 2026-12-05: the paladin learns the whole Classic 1.12 trainer to 60 (last trainer ability at 50, Holy Wrath; 2026-12-06: one resistance aura per spec at 52/55/58); 2026-12-10: the warrior too, last trainer ability Recklessness 50; the priest to Greater Heal 40; other classes stay at 30 until their turn.
 assert.equal(P.configuredProfiles.length, Object.keys(B.ABILITY_UNLOCKS).length);
 let profiles = 0;
 for (const [cls, c] of Object.entries(B.CLASSES)) {
@@ -17,7 +17,7 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
     assert.deepEqual(Object.keys(plan).sort(), [...def.skills].sort(), 'schedule covers the kit: ' + cls + ':' + spec);
     // CLASS-01 (owner 2026-11-28): the warrior learns the Classic trainer list, which has one ability at level 1 (Heroic Strike).
     if (cls !== 'warrior') assert.ok(Object.values(plan).filter(l => l === 1).length >= 2, 'two core abilities from 1: ' + cls + ':' + spec);
-    assert.ok(Math.max(...Object.values(plan)) === (cls === 'paladin' ? ({ holy: 52, ret: 55, prot: 58 }[spec]) : 30), 'last ability at 30 (paladin: resistance aura of the spec 52/55/58): ' + cls + ':' + spec);
+    assert.ok(Math.max(...Object.values(plan)) === (cls === 'paladin' ? ({ holy: 52, ret: 55, prot: 58 }[spec]) : cls === 'warrior' ? 50 : cls === 'priest' ? 40 : 30), 'last ability at 30 (paladin: resistance aura of the spec 52/55/58): ' + cls + ':' + spec);
     for (const level of [1, 9, 14, 15, 20, 29, 30, 60]) {
       assert.deepEqual(plain(P.active(cls, spec, level)), plain(def.skills.filter(id => plan[id] <= level)));
       for (const slot of P.slots(cls, spec, level)) {
@@ -28,7 +28,7 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
         assert.ok(Object.isFrozen(slot));
       }
     }
-    assert.deepEqual(plain(P.active(cls, spec, cls === 'paladin' ? 60 : 30)), plain(def.skills), 'whole kit at 30 (paladin: 60): ' + cls + ':' + spec);
+    assert.deepEqual(plain(P.active(cls, spec, cls === 'paladin' || cls === 'warrior' || cls === 'priest' ? 60 : 30)), plain(def.skills), 'whole kit at 30 (paladin: 60): ' + cls + ':' + spec);
   }
 }
 // The mechanism is tested on a fixture covering the current Protection kit (CLASS-01 made it the whole Classic trainer list).
@@ -43,8 +43,8 @@ assert.ok(!profile.active('warrior', 'prot', 14).includes('shieldblock'));
 assert.ok(profile.active('warrior', 'prot', 15).includes('shieldblock'));
 assert.ok(!profile.active('warrior', 'prot', 3).includes('thunder'));
 assert.deepEqual(plain(profile.active('mage', 'fire', 1)), plain(B.CLASSES.mage.specs.fire.skills));
-const list = P.active('warrior', 'prot', 30); list.length = 0;
-assert.equal(P.active('warrior', 'prot', 30).length, B.CLASSES.warrior.specs.prot.skills.length);
+const list = P.active('warrior', 'prot', 60); list.length = 0;
+assert.equal(P.active('warrior', 'prot', 60).length, B.CLASSES.warrior.specs.prot.skills.length);
 const changed = { ...fixture['warrior:prot'], wall: 30 };
 assert.throws(() => P.create({ 'warrior:prot': { heroicstrike: 1 } }));
 assert.throws(() => P.create({ 'warrior:prot': { ...changed, invented: 10 } }));
@@ -53,5 +53,5 @@ assert.throws(() => P.create({ 'warrior:missing': {} }));
 assert.throws(() => P.create([]));
 assert.throws(() => P.slots('missing', 'prot', 1));
 for (const level of [0, 61, 1.5, '15', NaN]) assert.throws(() => P.slots('warrior', 'prot', level));
-assert.deepEqual(plain(P.active('warrior', 'missing', 30)), plain(B.CLASSES.warrior.specs[B.CLASSES.warrior.def].skills));
+assert.deepEqual(plain(P.active('warrior', 'missing', 60)), plain(B.CLASSES.warrior.specs[B.CLASSES.warrior.def].skills));
 console.log('Shared ability progression API passed; production schedule profiles:', profiles);

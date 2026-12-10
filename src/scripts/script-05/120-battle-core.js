@@ -46,7 +46,9 @@
     if (!u || u.resource !== 'rage' || !u.maxRage || u.hp <= 0 || !Number.isFinite(amount) || amount <= 0) return 0;
     const before = Number.isFinite(u.rage) ? Math.max(0, Math.min(u.maxRage, u.rage)) : 0;
     let grant = amount;
-    if (source === 'taken') grant = Math.min(grant, Math.max(0, RAGE_CFG.takenPerTurn - (u.rageTakenThisTurn || 0)));
+    /* Ярость берсерка (воин 32): ярость от получаемого урона ×2, и потолок за ход ×2 (Classic: дополнительная ярость от урона 10 с). */
+    const berserk = source === 'taken' && u.effects && u.effects.some(function (f) { return f.kind === 'berserkrage'; }) ? 2 : 1;
+    if (source === 'taken') grant = Math.min(grant * berserk, Math.max(0, RAGE_CFG.takenPerTurn * berserk - (u.rageTakenThisTurn || 0)));
     grant = Math.max(0, Math.min(grant, u.maxRage - before));
     u.rage = before + grant;
     if (source === 'taken') u.rageTakenThisTurn = (u.rageTakenThisTurn || 0) + grant;
@@ -96,7 +98,7 @@
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
-    const crit = !!cbEff || !opt.noCrit && st.rnd() < (src.crit || 0) + (src.effects && src.effects.some(function (f) { return f.kind === 'combust'; }) ? 0.4 : 0) + (opt.critBonus || 0) + (src.shatter && tgt.effects.some(function (f) { return f.kind === 'slow' || f.kind === 'stun'; }) ? 0.4 : 0);
+    const crit = !!cbEff || !opt.noCrit && st.rnd() < (src.crit || 0) + (src.effects && src.effects.some(function (f) { return f.kind === 'combust'; }) ? 0.4 : 0) + (opt.critBonus || 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0) + (src.shatter && tgt.effects.some(function (f) { return f.kind === 'slow' || f.kind === 'stun'; }) ? 0.4 : 0);
     if (crit) amt *= (src.proto ? protoCritMul(src, opt) : (src.critMul || 1.5));
     if (src.proto) amt *= protoWeaponMul(src, opt);
     if (src.wt) amt *= talentDmgMul(src, opt, tgt);
@@ -115,6 +117,7 @@
     if (src.side === 'hero' && src.effects) { const bs = src.effects.find(function (f) { return f.kind === 'bshout'; }); if (bs) amt *= 1 + (bs.amt || WARRIOR_CLASSIC.shout); } /* amt: Улучшенный боевой крик */
     if (type === 'magic') { const vl = tgt.effects.find(function (f) { return f.kind === 'vuln'; }); if (vl) amt *= 1 + vl.amt * vl.stacks; }
     if (tgt.effects.some(function (f) { return f.kind === 'deathwish'; })) amt *= DEATHWISH.taken;
+    if (tgt.effects.some(function (f) { return f.kind === 'reckless'; })) amt *= WARRIOR_CLASSIC.recklessTaken; /* Безрассудство: получаемый урон +20% (Classic) */
     if (src.effects && src.effects.some(function (f) { return f.kind === 'howl'; })) amt *= 1.08;
     if (src.shadowform) amt *= 1.15;
     if (src.mdMagic && type === 'magic') amt *= 1 + src.mdMagic;
@@ -164,6 +167,8 @@
     if (amt >= tgt.hp && tgt.effects.some(function (f) { return f.kind === 'undying'; })) amt = Math.max(0, tgt.hp - 1);
     const dealt = Math.min(tgt.hp, amt);
     tgt.hp -= dealt;
+    /* Контроль, который снимает урон (Сковывание нежити, как в Classic): любой урон освобождает цель. */
+    if (dealt > 0 && tgt.hp > 0 && tgt.effects.some(function (f) { return f.brk; })) { tgt.effects = tgt.effects.filter(function (f) { return !f.brk; }); log(st, tgt.name + ': урон снимает контроль', 'info'); }
     if (dealt > 0 && !opt.dot && !opt.refl) {
       if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * (src.cls === 'druid' && src.spec === 'bear' ? RAGE_CFG.bearAutoFactor : RAGE_CFG.autoFactor) / rageConversion(src.level), 'auto');
       if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');
@@ -237,6 +242,8 @@
   function addEffect(u, eff) {
     if (u.boss && u.side === 'enemy' && BOSS_IMMUNE[eff.kind]) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; }
     if (eff.bleed && bleedImmune(u)) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* Classic: механизмы и элементали не кровоточат */ /* показ: «Иммунитет» (событие immune в конце хода, step) */
+    /* Устранение болезни (жрец 32): пока действует, новые болезни врагов не ложатся. */
+    if (eff.disease && String(eff.src || '').charAt(0) !== 'h' && u.effects.some(function (f) { return f.kind === 'abolish'; })) return;
     u.effects = u.effects.filter(function (f) { return !(f.kind === eff.kind && f.src === eff.src && f.name === eff.name); });
     u.effects.push(eff);
   }

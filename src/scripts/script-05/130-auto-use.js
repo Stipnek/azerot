@@ -80,8 +80,11 @@
     return true;
   }
 
-  function focusEnemy(st) { const f = alive(st.enemies); f.sort(function (a, b) { return a.hp - b.hp; }); return f[0]; }
-  function tankTarget(st, h) { const f = alive(st.enemies); return f.find(function (e) { return e.aggro !== h.id; }) || focusEnemy(st); }
+  /* Не бить без нужды скованного (урон снимет оковы) и подконтрольного жрецу врага (Контроль над разумом), пока есть другие. */
+  function heldOff(e) { return e.effects.some(function (f) { return f.brk || f.kind === 'mc'; }); }
+  function freeFoes(st) { const f = alive(st.enemies), free = f.filter(function (e) { return !heldOff(e); }); return free.length ? free : f; }
+  function focusEnemy(st) { const f = freeFoes(st); f.sort(function (a, b) { return a.hp - b.hp; }); return f[0]; }
+  function tankTarget(st, h) { const f = freeFoes(st); return f.find(function (e) { return e.aggro !== h.id; }) || focusEnemy(st); }
   function lowestAlly(st) { const a = alive(st.heroes); a.sort(function (x, y) { return pct(x) - pct(y); }); return a[0]; }
   function mostTargeted(st) {
     const counts = {};
