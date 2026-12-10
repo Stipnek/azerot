@@ -61,6 +61,7 @@
   "al_dalaran": {"x": 15, "y": 45, "name": "Даларан", "label": "Даларан", "lx": 0, "ly": 10, "z": "alterac"},
   "al_growless": {"x": 20, "y": 80, "name": "Пещера йети", "label": "Пещера йети", "lx": 0, "ly": 7, "z": "alterac"},
   "al_sofera": {"x": 80, "y": 76, "name": "Лагерь Синдиката", "label": "Лагерь Синдиката", "lx": 0, "ly": 7, "z": "alterac"},
+  "al_foothills": {"x": 55, "y": 90, "name": "Альтеракские предгорья", "label": "Предгорья", "lx": 0, "ly": -6, "z": "alterac"},
   "al_dandred": {"x": 30, "y": 12, "name": "Усадьба Перенольдов", "label": "Усадьба", "lx": 0, "ly": 7, "z": "alterac"}
  },
  "roads": [
@@ -71,6 +72,7 @@
   ["al_gallows", "al_dalaran"],
   ["al_gallows", "al_growless"],
   ["al_strahnbrad", "al_sofera"],
+  ["al_gallows", "al_foothills"],
   ["al_ruins", "al_crushridge"]
  ],
  "enemies": {
