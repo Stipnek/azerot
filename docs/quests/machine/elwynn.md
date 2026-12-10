@@ -15,6 +15,9 @@
 | `kobold_camp` | Kobold Camp Cleanup | 2 | — | threat | 170 |
 | `wolves` | Wolves Across the Border | 2 | 1 | ef_eagan | 170 |
 | `echo_scout` | Investigate Echo Ridge | 3 | — | kobold_camp | 250 |
+| `ef_milly1` (возвращён) | Milly Osworth (quest) | 4 | 3 | wolves, thieves | 35 |
+| `ef_milly2` (возвращён) | Milly's Harvest (quest) | 4 | 2 | ef_milly1 | 180 |
+| `ef_milly3` (возвращён) | Grape Manifest (quest) | 4 | 3 | ef_milly2 | 360 |
 | `thieves` | Brotherhood of Thieves | 4 | — | threat | 360 |
 | `echo_raid` | Skirmish at Echo Ridge | 5 | — | echo_scout | 450 |
 | `garrick` | Bounty on Garrick Padfoot | 5 | — | thieves | 340 |
@@ -32,6 +35,7 @@
 | `fargo` | The Fargodeep Mine | 7 | — | report_goldshire | 630 |
 | `gold_dust` | Gold Dust Exchange | 8 | — | fargo | 625 |
 | `ef_bundle` | A Bundle of Trouble | 9 | 1 | report_goldshire | 775 |
+| `ef_deed` | Furlbrow's Deed (Classic) | 9 | 8 | — | 600 |
 | `ef_linen` | Red Linen Goods | 9 | 1 | report_goldshire | 775 |
 | `goldtooth` | Goldtooth (quest) | 9 | — | back_billy | 200 |
 | `collector` (возвращён) | The Collector (Classic) | 10 | — | garrison | 210 |
@@ -51,6 +55,14 @@
 | `stoutmantle` (возвращён) | Report to Gryan Stoutmantle | 10 | 9 | — | 625 |
 | `thomas_report` (возвращён) | Deliver Thomas' Report | 10 | — | report_thomas | 1050 |
 | `hogger` | Wanted: "Hogger" | 11 | — | garrison | 875 |
+| `rr_shoes1` (возвращён) | The Price of Shoes | 18 | 14 | — | 340 |
+| `rr_shoes2` (возвращён) | Return to Verner | 18 | 14 | rr_shoes1 | 675 |
+| `rr_eye2` (возвращён) | A Watchful Eye | 21 | 20 | rr_eye1 | 1250 |
+| `rr_eye1` (возвращён) | Theocritus' Retrieval | 23 | 15 | — | 1400 |
+| `cl_stalvan4` (возвращён) | The Legend of Stalvan (4) | 28 | 22 | cl_stalvan3 | 575 |
+| `cl_stalvan7` (возвращён) | The Legend of Stalvan (7) | 28 | 22 | cl_stalvan4 | 1150 |
+| `cl_stalvan8` (возвращён) | The Legend of Stalvan (8) | 28 | 22 | cl_stalvan7 | 75 |
+| `cl_stalvan9` (возвращён) | The Legend of Stalvan (9) | 28 | 22 | cl_stalvan8 | 575 |
 
 ## Квесты Classic зоны и решения
 
@@ -76,10 +88,10 @@
 | Tainted Letter (quest) (3105) | 3 | классовый (D24) | — |  |
 | Brotherhood of Thieves (18) | 4 | в игре | `thieves` |  |
 | Garments of the Light (Elwynn Forest) (5624) | 4 | классовый (D24) | — |  |
-| Grape Manifest (quest) (3905) | 4 | перенести | `ef_milly3` |  |
+| Grape Manifest (quest) (3905) | 4 | в игре | `ef_milly3` |  |
 | In Favor of the Light (Elwynn Forest) (5623) | 4 | классовый (D24) | — |  |
-| Milly Osworth (quest) (3903) | 4 | перенести | `ef_milly1` |  |
-| Milly's Harvest (quest) (3904) | 4 | перенести | `ef_milly2` |  |
+| Milly Osworth (quest) (3903) | 4 | в игре | `ef_milly1` |  |
+| Milly's Harvest (quest) (3904) | 4 | в игре | `ef_milly2` |  |
 | The Stolen Tome (1598) | 4 | классовый (D24) | — |  |
 | Bounty on Garrick Padfoot (6) | 5 | в игре | `garrick` |  |
 | Report to Goldshire (54) | 5 | в игре | `report_goldshire` |  |
@@ -98,7 +110,7 @@
 | The Fargodeep Mine (62) | 7 | в игре | `fargo` |  |
 | Gold Dust Exchange (47) | 8 | в игре | `gold_dust` |  |
 | A Bundle of Trouble (5545) | 9 | в игре | `ef_bundle` |  |
-| Furlbrow's Deed (Classic) (184) | 9 | перенести | — |  |
+| Furlbrow's Deed (Classic) (184) | 9 | в игре | `ef_deed` |  |
 | Goldtooth (quest) (87) | 9 | в игре | `goldtooth` |  |
 | Red Linen Goods (83) | 9 | в игре | `ef_linen` |  |
 | A Fishy Peril (40) | 10 | в игре | `fishy` |  |
@@ -135,19 +147,19 @@
 | Elmore's Task (1097) | 15 | позже | — | продолжение в Лок Модане/Стальгорне |
 | Report to Jennea (1919) | 15 | классовый (D24) | — |  |
 | SI:7 (quest) (2300) | 16 | классовый (D24) | — |  |
-| Return to Verner (119) | 18 | перенести | — |  |
-| The Price of Shoes (118) | 18 | перенести | — |  |
-| A Watchful Eye (94) | 21 | перенести | — |  |
-| Theocritus' Retrieval (178) | 23 | перенести | — |  |
+| Return to Verner (119) | 18 | в игре | `rr_shoes2` |  |
+| The Price of Shoes (118) | 18 | в игре | `rr_shoes1` |  |
+| A Watchful Eye (94) | 21 | в игре | `rr_eye2` |  |
+| Theocritus' Retrieval (178) | 23 | в игре | `rr_eye1` |  |
 | Brother Paxton (quest) (344) | 24 | не нужен | — | беготня по столице |
 | Ink Supplies (345) | 24 | не нужен | — | беготня по столице |
 | Rethban Ore (quest) (347) | 24 | не нужен | — | беготня по столице |
 | Return to Kristoff (346) | 24 | не нужен | — | беготня по столице |
 | Morganth (quest) (249) | 26 | в игре | `rr_morganth` |  |
-| The Legend of Stalvan (4) (69) | 28 | перенести | — |  |
+| The Legend of Stalvan (4) (69) | 28 | в игре | `cl_stalvan4` |  |
 | The Legend of Stalvan (5) (70) | 28 | не нужен | — | шаг в Штормграде вырезан, цепочка сокращена |
-| The Legend of Stalvan (7) (74) | 28 | перенести | — |  |
-| The Legend of Stalvan (8) (75) | 28 | перенести | — |  |
-| The Legend of Stalvan (9) (78) | 28 | перенести | — |  |
+| The Legend of Stalvan (7) (74) | 28 | в игре | `cl_stalvan7` |  |
+| The Legend of Stalvan (8) (75) | 28 | в игре | `cl_stalvan8` |  |
+| The Legend of Stalvan (9) (78) | 28 | в игре | `cl_stalvan9` |  |
 
-Итого: классовый (D24) 25, не нужен 12, решает владелец 1, в игре 42, перенести 12, позже 1.
+Итого: классовый (D24) 25, не нужен 12, решает владелец 1, в игре 54, позже 1.

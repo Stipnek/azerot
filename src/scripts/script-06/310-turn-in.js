@@ -32,17 +32,17 @@
     return k === 'dungeon:deadmines' ? Object.assign({}, encounter, { rooms: null, type: 'talk', size: 1, classicXp: B.CLASSIC_QUEST_XP[k] }) : encounter; /* 2026-12-10: опыт квеста Classic (2600) */
   }
   function turnIn(k) {
-    const C = elwynnGatherCfg();
-    if (k !== C.key) return legacyGatherTurnIn(k);
+    const C = elwynnGatherCfg(k);
+    if (!C || C.key !== k) return legacyGatherTurnIn(k);
     const hero = S.hero;
     if (!hero || qState(k) !== 2) return;
-    if (elwynnGatherState().pending >= 0 || elwynnGatherHave() < C.count) { hero.q[k] = 1; save(); renderMap(); elwynnGatherMsg('Нужно ' + C.count + ' связки древесины в сумке: сейчас ' + elwynnGatherHave() + '.'); return; }
-    const before = Object.assign({}, hero.items || {}), left = elwynnGatherHave() - C.count;
+    if (elwynnGatherState(k).pending >= 0 || elwynnGatherHave(k) < C.count) { hero.q[k] = 1; save(); renderMap(); elwynnGatherMsg(C.msg.needA + C.count + C.msg.needB + elwynnGatherHave(k) + '.'); return; }
+    const before = Object.assign({}, hero.items || {}), left = elwynnGatherHave(k) - C.count;
     hero.items = Object.assign({}, hero.items || {});
     if (left > 0) hero.items[C.item] = left; else delete hero.items[C.item];
     legacyGatherTurnIn(k);
     if (qState(k) !== 3) { hero.items = before; save(); return; }
-    elwynnGatherSetState(0, -1); save();
+    elwynnGatherSetState(0, -1, k); save();
   }
   function legacyGatherTurnIn(k) {
     if(k==='tutorial57_hire'){tavOpen();return;}if(k==='tutorial57_party'){completeV57Party();if(!qDone(k))showWorld('party');return;}

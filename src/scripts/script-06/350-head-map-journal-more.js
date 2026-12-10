@@ -9,19 +9,23 @@
   PLACES.lighthouse.y = 65;
   PLACES.lighthouse.lx = 5;
   PLACES.lighthouse.ly = -3;
-  ZONE_INTRO.wetlands_route = ['✦', 'Болотина. Старые задания маршрута удалены; новые задания пока не добавлены.'];
+  ZONE_INTRO.wetlands_route = ['✦', 'Болотина. Здесь идёт цепочка Морбента Фела: слитки светостали с затонувшего корабля.'];
   const MAP_SVG = '';
   function renderMap() {
     legacyGatherRenderMap();
-    const nodes = elwynnGatherNodes(), map = $('map');
-    if (!nodes.length || !map) return;
-    elwynnGatherStyle();
-    const C = elwynnGatherCfg(), st = elwynnGatherState(), busy = S.gatherBusy;
-    map.insertAdjacentHTML('beforeend', nodes.map(function (i) {
-      const n = C.nodes[i], pend = st.pending === i, act = !!busy && busy.i === i;
-      const label = pend ? 'Связка древесины: нападение не отбито, начать бой' : act ? 'Связка древесины: идёт сбор, нажми, чтобы прервать' : 'Собрать связку древесины';
-      return '<button type="button" class="az-gather' + (pend ? ' pend' : '') + '" data-az-gather="' + i + '" style="left: ' + n.x + '%; top: ' + n.y + '%" aria-label="' + label + '" title="' + label + '">' + (pend ? '⚔' : '') + (act ? '<i class="az-gather-bar" aria-hidden="true" style="animation-duration: ' + (busy.attack ? Math.round(C.ms * C.interruptAt) : C.ms) + 'ms"></i>' : '') + '</button>';
-    }).join(''));
+    const map = $('map'); if (!map) return;
+    Object.keys(GATHER).forEach(function (gk) {
+      const nodes = elwynnGatherNodes(gk);
+      if (!nodes.length) return;
+      elwynnGatherStyle();
+      const C = elwynnGatherCfg(gk), st = elwynnGatherState(gk), busy = S.gatherBusy, M = C.msg;
+      const icon = C.icon, bg = icon ? 'background-image: url(' + 'https://wow.zamimg.com/images/wow/icons/large/' + icon + '.jpg' + '); ' : '';
+      map.insertAdjacentHTML('beforeend', nodes.map(function (i) {
+        const n = C.nodes[i], pend = st.pending === i, act = !!busy && busy.i === i && busy.k === gk;
+        const label = pend ? M.lPend : act ? M.lBusy : M.lTake;
+        return '<button type="button" class="az-gather' + (pend ? ' pend' : '') + '" data-az-gather="' + i + '"' + (gk === 'ef_bundle' ? '' : ' data-az-gk="' + gk + '"') + ' style="' + bg + 'left: ' + n.x + '%; top: ' + n.y + '%" aria-label="' + label + '" title="' + label + '">' + (pend ? '⚔' : '') + (act ? '<i class="az-gather-bar" aria-hidden="true" style="animation-duration: ' + (busy.attack ? Math.round(C.ms * C.interruptAt) : C.ms) + 'ms"></i>' : '') + '</button>';
+      }).join(''));
+    });
   }
   function legacyGatherRenderMap() {
     const Z = zoneSync();
@@ -68,14 +72,14 @@
   }
   function renderJournal() {
     legacyGatherRenderJournal();
-    const C = elwynnGatherCfg();
-    if (S.qsel !== C.key || !S.hero || S.hub) return;
+    const C = GATHER[S.qsel];
+    if (!C || !S.hero || S.hub) return;
     const s = qState(C.key), go = $('q-go'), jd = $('jd');
     if (go && s === 0) go.textContent = 'Принять квест';
-    if (go && s === 1) go.textContent = S.hero.at === C.place ? 'Собрать' : 'К лесопилке';
+    if (go && s === 1) go.textContent = C.nodes.some(function (n) { return (n.at || C.place) === S.hero.at; }) ? 'Собрать' : C.msg.toPlace;
     if ((s === 1 || s === 2) && jd && !$('az-gather-progress')) {
       const box = document.createElement('p'); box.className = 'hint'; box.id = 'az-gather-progress';
-      box.textContent = 'Связки древесины в сумке: ' + Math.min(elwynnGatherHave(), C.count) + ' / ' + C.count + '. Выбирай связки на карте у лесопилки; во время сбора могут напасть.';
+      box.textContent = C.msg.progress + Math.min(elwynnGatherHave(C.key), C.count) + ' / ' + C.count + C.msg.progressTail;
       const row = jd.querySelector('.row'); if (row) row.before(box); else jd.append(box);
     }
   }

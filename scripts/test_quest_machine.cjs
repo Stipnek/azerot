@@ -17,11 +17,27 @@ assert.equal(data.killCap, 10, 'owner rule В62: at most 10 per kill goal');
 // Revision fixes now live in the zone files (Б1, Б2, Б4, Б6).
 const q = data.quests;
 for (const k of ['wf_pie', 'wf_heirloom', 'wf_militia1', 'wf_stew2']) { assert.ok(!q[k].need.includes('hogger'), k + ' not behind Hogger'); assert.equal(q[k].minLevel, 9); }
-assert.deepEqual(q.db3.need, []); assert.equal(q.db3.minLevel, 14);
+// Б2 freed db3 from the removed Stormwind steps; since the import it follows the restored Wiley step (Classic 132 -> 135/141 cut -> 142).
+assert.deepEqual(q.db3.need, ['db2']); assert.equal(q.db3.minLevel, 14); assert.deepEqual(q.db2.need, ['db1']);
 assert.deepEqual(q.wolves.need, ['ef_eagan']);
 assert.equal(q.rr_morganth.minLevel, 20); assert.equal(q.rr_shadow.minLevel, 18);
 // Every restored quest is a pre-V57 record the game can bring back.
 const s06 = load.source('src/scripts/script-06.txt');
-assert.ok(s06.includes('const QUEST_DATA = {"v":1'), 'script-06 inlines the generated quest data');
-for (const [k, v] of Object.entries(q)) if (v.restore) assert.ok(new RegExp("\\bk:\\s*'" + k + "'|\"k\":\"" + k + '"').test(s06), 'restored quest ' + k + ' has an original record in script-06');
+assert.ok(s06.includes('var QUEST_DATA = {"v":1'), 'script-06 inlines the generated quest data');
+for (const [k, v] of Object.entries(q)) if (v.restore) assert.ok(new RegExp("\\bk:\\s*'" + k + "'|\"k\":\"" + k + '"|\\[\'' + k + "', '").test(s06), 'restored quest ' + k + ' has an original record in script-06');
+// New quests carry their record and fight; gather quests their items and nodes; enemy clones name a base the engine has.
+for (const [k, v] of Object.entries(data.enemies)) assert.ok(B.ENEMIES[v.base] && v.set.name, 'enemy ' + k + ' clones ' + v.base);
+const known = new Set(Object.keys(B.ENEMIES).concat(Object.keys(data.enemies)));
+for (const [k, v] of Object.entries(q)) {
+  if (v.new) {
+    assert.ok(v.quest.t && v.quest.d && v.quest.npc && v.enc.name && v.enc.type, k + ': new quest record and encounter');
+    assert.ok(!B.ENCOUNTERS[k], k + ': a new quest does not overwrite an engine encounter');
+    for (const id of v.enc.enemies.concat((v.quest.goals || []).map(g => g.enemy))) assert.ok(known.has(id), k + ': enemy ' + id + ' exists');
+  }
+  if (v.gather) {
+    assert.ok(v.gather.count <= v.gather.originalCount && v.gather.nodes.length >= v.gather.count, k + ': gather counts and nodes');
+    assert.ok(fs.existsSync(path.join(ROOT, 'src/assets/icons', v.gather.icon + '.jpg')), k + ': gather icon ' + v.gather.icon + ' is vendored');
+  }
+}
+for (const k of ['ef_milly2', 'wf_blanchy']) assert.ok(q[k].gather && q[k].restore, k + ' is a gather quest');
 console.log('Quest machine: generator checks, generated data in engine and game, revision fixes in zone files:', Object.keys(q).length, 'quests,', Object.keys(xp).length, 'XP values');

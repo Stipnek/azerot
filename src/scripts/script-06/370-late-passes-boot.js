@@ -27,15 +27,28 @@
     }
   }
   // Quest machine (owner 2026-12-10, docs/quests/MACHINE.md): prerequisites, required levels and the quests brought back from their
-  // pre-V57 records come from the zone files (src/quests/zones/*.json) through scripts/build_quest_data.py. Edit the zone file, not this code.
+  // pre-V57 records (restore, with quest/enc overrides), new quests (new: quest record + encounter), gather quests (gather) and enemy clones
+  // (enemies) come from the zone files (src/quests/zones/*.json) through scripts/build_quest_data.py. Edit the zone file, not this code.
   // Runs after the final V57 removal pass and the Eagan/bundle restores, so nothing here is re-expanded.
   (function () {
-    const QUEST_DATA = __AZEROT_DATA_QUEST_DATA__;
+    /* QUEST_DATA: 020-quest-gear-inventory.js */
     const present = new Set(QUESTS.map(function (q) { return q.k; }));
+    Object.keys(QUEST_DATA.enemies || {}).forEach(function (k) {
+      const e = QUEST_DATA.enemies[k];
+      if (!B.ENEMIES[k] && B.ENEMIES[e.base]) B.ENEMIES[k] = Object.assign({}, B.ENEMIES[e.base], e.set);
+    });
     Object.keys(QUEST_DATA.quests).forEach(function (k) {
-      const o = V57_OLD_QUESTS.get(k);
-      if (!QUEST_DATA.quests[k].restore || present.has(k) || !o || !PLACES[o.t] || !PLACES[o.d] || (o.e && !PLACES[o.e]) || !encOf(k)) return;
-      QUESTS.push(Object.assign({}, o, { classicImport: true })); present.add(k);
+      const d = QUEST_DATA.quests[k];
+      if ((!d.restore && !d.new) || present.has(k)) return;
+      const o = d.new ? Object.assign({ k: k, need: [], goals: [] }, d.quest) : V57_OLD_QUESTS.get(k) && Object.assign({}, V57_OLD_QUESTS.get(k), d.quest || {});
+      if (!o || !PLACES[o.t] || !PLACES[o.d] || (o.e && !PLACES[o.e])) return;
+      if (d.new) {
+        if (B.ENCOUNTERS[k] || !d.enc.enemies.every(function (id) { return B.ENEMIES[id]; }) || !(o.goals || []).every(function (g) { return B.ENEMIES[g.enemy]; })) return;
+        B.ENCOUNTERS[k] = Object.assign({}, d.enc);
+      } else if (d.enc && B.ENCOUNTERS[k]) Object.assign(B.ENCOUNTERS[k], d.enc);
+      if (!encOf(k)) return;
+      if (d.gather) { gatherRegister(k, d.gather, d.gather.classicId); if (!GATHER[k]) return; o.gather = { originalCount: d.gather.originalCount, count: d.gather.count }; }
+      QUESTS.push(Object.assign(o, { classicImport: true })); present.add(k);
     });
     QUESTS.forEach(function (q) { const d = QUEST_DATA.quests[q.k]; if (d) { q.need = d.need.filter(function (k) { return present.has(k); }); q.minLevel = d.minLevel; } });
     // Classic quest XP (engine CLASSIC_QUEST_XP, same generator) also for encounters created in script-06.

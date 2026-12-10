@@ -21,13 +21,20 @@ OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 REPORT = ROOT / 'docs/quests/machine'
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
-GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'restore', 'xp', 'note'}
+GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'restore', 'new', 'quest', 'enc', 'gather', 'xp', 'note'}
+QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName'}  # quest record fields a zone file may set
+ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
+GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
+GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
+              'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
 KILL_CAP = 10  # owner rule В62, 2026-12-10
 
 
 def load():
     zones = {z: json.loads((ROOT / 'src/quests/zones' / (z + '.json')).read_text(encoding='utf-8')) for z in ZONES}
+    for z in ZONES:
+        zones[z].setdefault('enemies', {})
     snaps = {z: json.loads((ROOT / 'src/quests/classic' / (z + '.json')).read_text(encoding='utf-8')) for z in ZONES}
     return zones, snaps
 
@@ -51,7 +58,11 @@ def check(zones, snaps):
                 errors.append(f'{z}: {g["k"]}: Classic id {g["classic"]} is in no snapshot')
             if not isinstance(g.get('need'), list) or not isinstance(g.get('minLevel'), int):
                 errors.append(f'{z}: {g["k"]}: need (list) and minLevel (int) are required')
+            errors += [f'{z}: {g["k"]}: {e}' for e in check_shape(g)]
             game[g['k']] = dict(g, zone=z)
+        for k, e in zones[z]['enemies'].items():
+            if set(e) - {'base', 'set'} or not isinstance(e.get('base'), str) or not isinstance(e.get('set', {}), dict) or not e.get('set', {}).get('name'):
+                errors.append(f'{z}: enemy {k}: needs base (enemy key) and set with a name')
     for k, g in game.items():
         for n in g.get('need', []):
             if n not in game:
@@ -96,19 +107,62 @@ def check(zones, snaps):
     return errors, game, classic
 
 
-def build(game, classic):
+def check_shape(g):
+    """Fields of restored, new and gather quests."""
+    out = []
+    q, e = g.get('quest', {}), g.get('enc', {})
+    if set(q) - QUEST_KEYS:
+        out.append(f'unknown quest fields {sorted(set(q) - QUEST_KEYS)}')
+    if set(e) - ENC_KEYS:
+        out.append(f'unknown enc fields {sorted(set(e) - ENC_KEYS)}')
+    if (q or e) and not (g.get('restore') or g.get('new')):
+        out.append('quest/enc need restore or new')
+    if g.get('restore') and g.get('new'):
+        out.append('restore and new are exclusive')
+    if g.get('new'):
+        if not all(isinstance(q.get(f), str) and q[f] for f in ('t', 'd', 'npc')):
+            out.append('a new quest needs quest.t, quest.d and quest.npc')
+        if not all(e.get(f) not in (None, '') for f in ('name', 'level', 'size', 'type', 'text')) or not isinstance(e.get('enemies'), list):
+            out.append('a new quest needs enc.name, level, size, type, text and enemies')
+        elif e['type'] != 'talk' and not e['enemies']:
+            out.append('a fight needs enemies')
+    for goal in q.get('goals', []):
+        if set(goal) != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not 0 < goal['count'] <= KILL_CAP:
+            out.append(f'goal {goal}: enemy, count 1..{KILL_CAP}, label, kind kill|collect')
+    gt = g.get('gather')
+    if gt is not None:
+        if not (g.get('restore') or g.get('new')):
+            out.append('gather needs restore or new')
+        if set(gt) - GATHER_KEYS - {'msg'} or GATHER_KEYS - set(gt):
+            out.append(f'gather needs exactly {sorted(GATHER_KEYS | {"msg"})}')
+        elif not (0 < gt['count'] <= gt['originalCount']) or not gt['nodes'] or len(gt['nodes']) > 16:
+            out.append('gather: 0 < count <= originalCount, 1..16 nodes')
+        elif any(set(n) != {'at', 'dx', 'dy'} for n in gt['nodes']):
+            out.append('gather nodes are {at, dx, dy}')
+        if set(gt.get('msg', {})) != GATHER_MSG:
+            out.append(f'gather.msg needs exactly {sorted(GATHER_MSG)}')
+    return out
+
+
+def build(game, classic, enemies):
     quests, xp = {}, {}
     for k, g in sorted(game.items()):
         value = g.get('xp')
         if value is None and g.get('classic') in classic:
             value = classic[g['classic']].get('xp')
         d = {'need': g['need'], 'minLevel': g['minLevel']}
-        if g.get('restore'):
-            d['restore'] = True
+        for f in ('restore', 'new'):
+            if g.get(f):
+                d[f] = True
+        for f in ('quest', 'enc'):
+            if g.get(f):
+                d[f] = g[f]
+        if g.get('gather'):
+            d['gather'] = dict(g['gather'], classicId=g.get('classic'))
         quests[k] = d
         if value:
             xp[k] = value
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'quests': quests}, ensure_ascii=False, separators=(',', ':'))
+    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'enemies': enemies, 'quests': quests}, ensure_ascii=False, separators=(',', ':'))
     return data, json.dumps(xp, separators=(',', ':'))
 
 
@@ -136,7 +190,13 @@ def main(argv):
     errors, game, classic = check(zones, snaps)
     if errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(errors))
-    data, xp = build(game, classic)
+    enemies = {}
+    for z in ZONES:
+        for k, e in zones[z]['enemies'].items():
+            if k in enemies:
+                raise SystemExit(f'Quest machine checks failed:\n{z}: enemy {k} defined twice')
+            enemies[k] = e
+    data, xp = build(game, classic, enemies)
     if '--check' in argv:
         if not OUT_DATA.exists() or OUT_DATA.read_text(encoding='utf-8') != data or not OUT_XP.exists() or OUT_XP.read_text(encoding='utf-8') != xp:
             raise SystemExit('Quest data is out of date: run python3 scripts/build_quest_data.py')
