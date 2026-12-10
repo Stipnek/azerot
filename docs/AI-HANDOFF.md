@@ -4,13 +4,14 @@ Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](
 
 ## Next action (2026-12-10, night): step 5
 
-PR #95 (`claude/eager-darwin-qnherr` into main) is open, waiting for the owner. It holds the tank and healer AI, cast pushback, warrior 32–50 and priest 14–40 with Mind Control. Merge or publish only on «вливай» / «в лайв». If it is still open, start step 5 on the same branch; if it is merged, start from main on a new branch.
+PR #95 was merged and published on 2026-12-10 (`8a4a60b`). It held the tank and healer AI, cast pushback, warrior 32–50 and priest 14–40 with Mind Control. Start step 5 from main on a new branch; merge or publish only on «вливай» / «в лайв».
 
 Next: **step 5, Elwynn and Westfall mobs** ([slice-1-work-map.md](slice-1-work-map.md), «Шаг 5»). Hooks left open by the warrior/priest work, which step 5 must feed:
 - enemy diseases and magic debuffs, so that Cure/Abolish Disease and Dispel Magic (priest 14/18/32) and the paladin cleanses have something to remove (now they only fire on the few existing debuffs);
 - enemy mana for casters and healers, and the priest's Mana Burn 24 (not done);
 - enemy fears and stuns on heroes; then Berserker Rage gets its fear immunity (now only rage ×2 from damage taken), and Iron Will / Unbreakable Will can open;
 - casts as an event «Готовится» with a banner, interruptible by Pummel / Shield Bash / Kick.
+Also in step 5 (owner 2026-12-10): DoT ticks must not roll the level-gap miss (Classic rolls once on application). Later, after slice 1: an audit of combat rules the owner cannot see (misses, crits, resists, avoidance, threat, ticks) against Classic 1.12 — «Потом» in the work map.
 Start by reading the step 5 section and asking the owner short questions; numbers before/after, one commit per item with a test.
 
 ## Earlier next action (2026-12-10, evening)
