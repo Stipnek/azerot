@@ -6,7 +6,8 @@
   const skillSoundBufs = {};
   let skillSoundAt = 0;
   function skillSound(id) {
-    if (S.sound === false || !SKILL_SOUND[id] || document.hidden) return;
+    /* Владелец 2026-12-09: на скоростях боя x4 и x8 звуков умений нет (на x1–x2 есть) — у 3–5 героев и мобов будет «галдёж». */
+    if (S.sound === false || !SKILL_SOUND[id] || document.hidden || speed >= 4) return;
     const now = Date.now(); if (now - skillSoundAt < 150) return; skillSoundAt = now;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
