@@ -1,19 +1,18 @@
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const vm=require('node:vm'),assert=require('node:assert/strict');
 let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
-const start=source.indexOf('  function azGearStatRows('),end=source.indexOf('  function renderV56Gear(',start);
-assert.ok(start>=0&&end>start);
-const context={};vm.createContext(context);vm.runInContext(source.slice(start,end),context);
-function rows(selected,other,on){context.selected=selected;context.other=other;context.on=on;return JSON.parse(JSON.stringify(vm.runInContext('azGearStatRows(selected,other,on)',context)));}
-let result=rows({armorFlat:12,stamina:2},{armorFlat:12,stamina:2},true);
-assert.deepEqual(result.map(r=>[r.value,r.delta]),[[12,null],[2,null]]);
-result=rows({armorFlat:15},{armorFlat:12},false);assert.equal(result[0].value,15);assert.equal(result[0].delta,3);
-result=rows({armorFlat:8},{armorFlat:12},false);assert.equal(result[0].value,8);assert.equal(result[0].delta,-4);
-result=rows({armorFlat:12},{armorFlat:12,stamina:2},false);assert.equal(result.find(r=>r.key==='stamina').value,0);assert.equal(result.find(r=>r.key==='stamina').delta,-2);
-result=rows({intellect:3},undefined,false);assert.equal(result[0].delta,3);
-result=rows({armorFlat:12},{armorFlat:12},false);assert.equal(result[0].delta,0);
-assert.deepEqual(rows({},undefined,true),[]);
-assert.ok(source.includes("comparison.textContent=' · При замене: '"));
-assert.ok(!source.includes('delta=on?-value:value-(other?.[key]||0)'));
-console.log('Inventory comparison passed: worn stats stay neutral, upgrades/downgrades are separate, removed stats and empty slots handled. Browser appearance not covered.');
+/* SLOT-01: the item tooltip (GameTooltip style) of non-Classic items and the short stat line under worn item names. The old
+   «При замене» rows (azGearStatRows) left with the list window; the tooltip compares with the item in the target slot. */
+const pick=(name,end)=>{const a=source.indexOf('  function '+name+'('),b=source.indexOf(end,a);assert.ok(a>=0&&b>a,name);return source.slice(a,b);};
+const ctx={B:{WEAPON_TYPES:{sword:'Меч'}},canEquipQuestGear:(h,i)=>!i.allowedClasses||i.allowedClasses.includes(h.cls),classicHeroLevel:h=>h.level,questLootLines:()=>[['classic','']]};
+vm.createContext(ctx);vm.runInContext(pick('azGearShortStats','\n')+pick('azGearTipLines','  function renderV56Gear('),ctx);
+const lines=(h,i)=>JSON.parse(JSON.stringify(ctx.azGearTipLines(h,i)));
+assert.equal(ctx.azGearShortStats({armorFlat:23,stamina:7}),'23 брон. · +7 вын.');assert.equal(ctx.azGearShortStats({}),'');
+let l=lines({cls:'mage',level:5},{label:'Грудь',armorType:'cloth',armorFlat:12,stamina:2,requiredLevel:5});
+assert.deepEqual(l,[['Грудь\tТкань',''],['Броня: 12',''],['+2 к выносливости',''],['Требуется уровень 5','']]);
+l=lines({cls:'mage',level:4},{label:'Правая рука',weaponType:'sword',strength:2,requiredLevel:5,allowedClasses:['warrior']});
+assert.deepEqual(l,[['Правая рука\tМеч','r'],['+2 к силе',''],['Требуется уровень 5','r'],['Не подходит вашему классу.','r']]);
+assert.deepEqual(lines({cls:'mage',level:4},{classic:true}),[['classic','']]);
+assert.ok(source.includes("line('По сравнению с надетым «'+old.name+'»:','cmp')"));
+console.log('Inventory comparison passed: tooltip lines (slot and material, armour, stats, level and class in red), Classic items via questLootLines, short stat line. Browser appearance not covered.');

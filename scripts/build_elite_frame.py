@@ -8,6 +8,8 @@ Inputs (WoW Classic 1.13.5 textures from the Gethe/wow-ui-textures `classic` bra
   src/assets/ui/resistance-icons.png  PaperDollInfoFrame/UI-Character-ResistanceIcons.PNG (resistances in the hero sheet and cards)
   merchant window (owner 2026-12-06, see src/assets/ui/NOTICE.md): MERCHANTFRAME/*, Buttons/UI-EmptySlot, tabs, page and close buttons;
   used by the merchant in src/scripts/script-06/360-gear-vendor.js
+  character window and bag (owner 2026-12-11, SLOT-01): PaperDollInfoFrame/UI-Character-CharacterTab-*, PaperDoll/UI-PaperDoll-Slot-*,
+  ContainerFrame/UI-Bag-Components, Buttons/Button-Backpack-Up, Buttons/UI-Quickslot2; used by renderV56Gear in the same file
 Output: src/generated/elite-frame.json, the ELITE_FRAME literal {frame, bar, nameBg, skull}; the build inlines it at __AZEROT_DATA_ELITE_FRAME__ in
 script-06 (the game fetches nothing). The boss frame code lives in src/scripts/script-06/130-battle-view.js (updateBoss).
 Run: python3 scripts/build_elite_frame.py [--check]
@@ -23,7 +25,12 @@ FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-b
          # merchant window, 1.12 MerchantFrame.xml (owner 2026-12-06)
          'mfTL': 'merchant-topleft.png', 'mfTR': 'merchant-topright.png', 'mfBL': 'merchant-botleft.png', 'mfBR': 'merchant-botright.png',
          'mfLabel': 'merchant-labelslots.png', 'mfSlot': 'empty-slot.png', 'tabOn': 'tab-active.png', 'tabOff': 'tab-inactive.png',
-         'pageBg': 'page-button-bg.png', 'pagePrev': 'page-prev.png', 'pageNext': 'page-next.png', 'pagePrevOff': 'page-prev-off.png', 'pageNextOff': 'page-next-off.png', 'close': 'close-button.png'}
+         'pageBg': 'page-button-bg.png', 'pagePrev': 'page-prev.png', 'pageNext': 'page-next.png', 'pagePrevOff': 'page-prev-off.png', 'pageNextOff': 'page-next-off.png', 'close': 'close-button.png',
+         # character window and bag (SLOT-01, owner 2026-12-11: «как в WoW»), 1.12 PaperDollFrame.xml and ContainerFrame.xml
+         'cfTL': 'character-topleft.png', 'cfTR': 'character-topright.png', 'cfBL': 'character-botleft.png', 'cfBR': 'character-botright.png',
+         'bag': 'bag-components.png', 'bagIcon': 'backpack-button.png', 'itemBorder': 'item-button-border.png',
+         **{'ps' + s: 'paperdoll-slot-' + s.lower() + '.png' for s in ('Head', 'Neck', 'Shoulder', 'Chest', 'Shirt', 'Tabard', 'Wrists', 'Hands', 'Waist', 'Legs',
+                                                                    'Feet', 'Finger', 'RFinger', 'Trinket', 'MainHand', 'SecondaryHand', 'Ranged')}}
 OUT = ROOT / 'src/generated/elite-frame.json'
 
 

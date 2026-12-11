@@ -23,4 +23,11 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
   - `page-button-bg.png`, `page-prev.png`, `page-next.png`, `page-prev-off.png`, `page-next-off.png` — `Buttons/UI-PageButton-Background`, `UI-SpellbookIcon-PrevPage-Up`, `-NextPage-Up`, `-PrevPage-Disabled`, `-NextPage-Disabled`;
   - `close-button.png` — `Buttons/UI-Panel-MinimizeButton-Up`.
 
+- Character window and bag (owner 2026-12-11, SLOT-01 «как в WoW»), layout from 1.12 `PaperDollFrame.xml`, `ContainerFrame.xml`/`.lua`:
+  - `character-topleft.png`, `character-topright.png`, `character-botleft.png`, `character-botright.png` — `PaperDollInfoFrame/UI-Character-CharacterTab-L1`, `-R1`, `-BottomLeft`, `-BottomRight`;
+  - `paperdoll-slot-<name>.png` — `PaperDoll/UI-PaperDoll-Slot-<Name>` (Head, Neck, Shoulder, Chest, Shirt, Tabard, Wrists, Hands, Waist, Legs, Feet, Finger, RFinger, Trinket, MainHand, SecondaryHand, Ranged), the empty-slot pictures;
+  - `bag-components.png` — `ContainerFrame/UI-Bag-Components`, the bag frame (top, middle rows, bottom);
+  - `backpack-button.png` — `Buttons/Button-Backpack-Up`, the bag portrait;
+  - `item-button-border.png` — `Buttons/UI-Quickslot2`, the frame of an item button.
+
 Inlined into the game by `scripts/build_elite_frame.py` → `src/generated/elite-frame.json`.

@@ -30,5 +30,5 @@ for(const bad of [-1,1.5,null,false,{},'invalid',Infinity,NaN]){
 }
 c=fixture({[id]:'4'});assert.equal(vm.runInContext('cleanInventory(h.items)["quest:ef_bundle:wood"]',c),4);
 c=fixture();assert.equal(vm.runInContext('cleanInventory(h.items)["quest:ef_bundle:wood"]',c),undefined);
-assert.ok(source.includes('renderWorldQuestBag(root);'));
+assert.ok(source.includes('quest.map(i=>({item:i,count:inventoryCount(h.items,i.id)}))')); // SLOT-01: quest items are cells of the WoW bag
 console.log('Quest inventory helpers passed: combined patch syntax, known-item save round-trip, quantity validation, no equipment/vendor/drop catalogue entry and unchanged ordinary sales. Bag rendering and collection gameplay require separate browser tests.');

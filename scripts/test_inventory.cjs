@@ -23,5 +23,5 @@ assert.equal(vm.runInContext('addInventoryItem(h,57001,1)',c),true);assert.equal
 assert.equal(vm.runInContext('addInventoryItem(h,999,1)',c),false);assert.equal(vm.runInContext('addInventoryItem(h,57001,-1)',c),false);
 c=fixture({57001:Number.MAX_SAFE_INTEGER});assert.equal(vm.runInContext('addInventoryItem(h,57001,1)',c),false);assert.equal(c.h.items[57001],Number.MAX_SAFE_INTEGER);
 c=fixture();vm.runInContext("gearItems.push({id:90001,slot:'feet',label:'Ступни',name:'Test',price:1})",c);assert.equal(vm.runInContext('addInventoryItem(h,90001,4)',c),true);assert.equal(vm.runInContext('cleanInventory(h.items)[90001]',c),4);
-assert.ok(source.includes('Math.max(12,Math.ceil(inventory.length/6)*6)'));assert.ok(source.includes('items:cleanInventory(h.items)'));
+assert.ok(source.includes('const rows=Math.max(4,Math.ceil(cells.length/4))')); // SLOT-01: WoW bag, at least 4x4assert.ok(source.includes('items:cleanInventory(h.items)'));
 console.log('Inventory tests passed: combined UI syntax, quantities, legacy values, JSON round-trip, worn-copy reservation, single-copy sales, character isolation, overflow and catalogue extension. Full browser inventory interaction is not covered.');

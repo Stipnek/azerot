@@ -218,24 +218,6 @@
     if (typeof QUEST_DATA === 'undefined' || !QUEST_DATA) return wood;
     return wood.concat(Object.keys(QUEST_DATA.quests).filter(k=>QUEST_DATA.quests[k].gather).map(k=>{const g=QUEST_DATA.quests[k].gather;return {id:'quest:'+k+':'+g.item,name:g.name,short:g.short,questKey:k,questItem:true};}));
   }
-  function renderWorldQuestBag(root) {
-    if (!S.hero) return;
-    const bag=root.querySelector('.az573-bag'), count=root.querySelector('.az573-count'), detail=root.querySelector('.az573-inspect');
-    if (!bag || !count || !detail) return;
-    const rows=worldQuestItems().filter(item=>inventoryCount(S.hero.items,item.id)>0);
-    if (!rows.length) return;
-    for (const item of rows) {
-      const n=inventoryCount(S.hero.items,item.id), cell=document.createElement('div');
-      const button=gearButton(item.short,function () { (root.querySelector('.az-gear-footer')||detail).textContent=item.name+' ×'+n+' · Предмет задания. Нельзя надеть или продать.'; });
-      button.className='az573-cell';
-      button.style.cssText='font-size:10px;overflow-wrap:anywhere';
-      button.setAttribute('aria-label',item.name+', количество '+n+', предмет задания');
-      const quantity=document.createElement('small'); quantity.textContent='×'+n;
-      cell.append(button,quantity); bag.append(cell);
-    }
-    const gear=gearItems.filter(item=>bagItemCount(S.hero,item)>0);
-    count.textContent=(gear.length+rows.length)+' типов · '+(gear.reduce((sum,item)=>sum+bagItemCount(S.hero,item),0)+rows.reduce((sum,item)=>sum+inventoryCount(S.hero.items,item.id),0))+' шт.';
-  }
   function cleanInventory(items) {
     return Object.fromEntries(gearItems.concat(worldQuestItems()).map(function (item) { return [item.id, inventoryCount(items, item.id)]; }).filter(function (entry) { return entry[1] > 0; }));
   }
