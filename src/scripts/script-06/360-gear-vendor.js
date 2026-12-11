@@ -1,62 +1,164 @@
 
   const V56_ITEM={id:2954,name:'Штаны Ночного Дозора',englishName:'Night Watch Pantaloons',slot:'legs',armor:39,stamina:9,intellect:8,source:'https://classicdb.ch/?item=2954'};
-  function azGearTypeCount(n){const mod100=n%100,mod10=n%10;return n+' '+(mod100>=11&&mod100<=14?'типов':mod10===1?'тип':mod10>=2&&mod10<=4?'типа':'типов');}
   function azGearSlotIcon(i){return i.iconPath||({feet:'M8 4h11v13l7 4v6H5v-8h3z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z'})[i.slot]||'M5 5h22v22H5z';}
-  function azGearStatRows(selected,other,on){
-    return [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(([key,label])=>{const value=selected[key]||0,delta=on?null:value-(other?.[key]||0);return {key,label,value,delta};}).filter(row=>row.value||(!on&&row.delta));
-  }
-  function azGearPreview(item){const before=kStats('me'),hero=S.hero,previous=hero.gear;try{hero.gear=Object.assign({},previous);if(hero.gear[item.slot]===item.id)delete hero.gear[item.slot];else hero.gear[item.slot]=item.id;return {before,after:kStats('me')};}finally{hero.gear=previous;}}
+  /* SLOT-01: снятие, если вещь надета и запасной копии нет; иначе — надевание в ячейку по умолчанию (свободную или первую). */
+  function azGearRemoving(hero,item){return gearWornKeys(hero,item).length>0&&!bagItemCount(hero,item);}
+  function azGearPreview(item,key){const before=kStats('me'),hero=S.hero,previous=hero.gear;try{hero.gear=Object.assign({},previous);const worn=gearWornKeys(hero,item);if(azGearRemoving(hero,item))delete hero.gear[worn[worn.length-1]];else equipGear(hero,item,key||gearDefaultKey(hero,item));return {before,after:kStats('me')};}finally{hero.gear=previous;}}
+  /* SLOT-01, D4: короткая строка характеристик под названием вещи в кукле. */
+  function azGearShortStats(i){return [['armorFlat','брон.'],['stamina','вын.'],['strength','сил.'],['agility','лов.'],['intellect','инт.']].filter(([k])=>i[k]).map(([k,l])=>(k==='armorFlat'?'':'+')+i[k]+' '+l).join(' · ');}
+  /* SLOT-01 (владелец 2026-12-11: «должно быть как в WoW… цвета и всё остальное», как окно торговца): окно персонажа — CharacterFrame 1.12
+     (PaperDollFrame.xml: рамка 384×512 из UI-Character-CharacterTab-*, ячейки 37×37 слева x 21 и справа x 305 с шагом 41 от y 74, оружие x 122/164/206,
+     y 385; пустая ячейка — UI-PaperDoll-Slot-*). Вместо 3D-модели в центре — названия цветом качества и характеристики (D4, владелец 2026-11-29).
+     Рубашки и накидки в игре нет (D16): владелец 2026-12-11 — их ячейки убраны из рамки, запястья поднимаются на шестое место левой колонки. Сумка — ContainerFrame 1.12 (UI-Bag-Components, 4 колонки,
+     ряд 41 px, сколько угодно рядов, D15). Касание вещи — подсказка как в WoW с кнопками; вещь из сумки подсвечивает подходящие ячейки,
+     касание подсвеченной ячейки надевает вещь туда (как перетаскивание в WoW). */
   var azGearViews;
-  function renderV56Gear(root,selected=null,onChange=null){
-    if(!S.hero)return;azGearViews=azGearViews||new WeakMap();let views=azGearViews.get(S.hero);if(!views){views={};azGearViews.set(S.hero,views);}const key=root.closest('dialog')?'dungeon':'hero',state=views[key]||(views[key]={scroll:0,id:null});if(selected)state.id=selected.id;else selected=gearItems.find(i=>i.id===state.id&&S.hero.items?.[i.id])||null;
-    renderV56GearLegacy(root,selected,onChange);renderWorldQuestBag(root);const inv=root.querySelector('.az573-inv'),detail=root.querySelector('.az573-inspect');if(!inv||!detail)return;
-    if(!document.getElementById('az-gear-dock-style')){const style=document.createElement('style');style.id='az-gear-dock-style';style.textContent='.az-gear-dock{display:flex!important;flex-direction:column;gap:0!important;height:min(660px,74dvh);min-height:360px;overflow:hidden;min-width:0}.az-gear-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;padding:8px}.az-gear-footer{box-sizing:border-box;flex:0 0 252px;height:252px;padding:10px;border-top:1px solid #827151;background:#222a2d;color:#fff2dc;display:flex;flex-direction:column;gap:6px;min-width:0}.az-gear-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px}.az-gear-table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}.az-gear-table th,.az-gear-table td{text-align:right;padding:2px 4px}.az-gear-table th:first-child,.az-gear-table td:first-child{text-align:left}.az-gear-actions{display:flex;gap:8px;margin-top:auto}.az-gear-actions button{min-height:44px;flex:1;white-space:normal}.az-gear-note{font-size:12px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(min-width:760px),(max-height:500px){.az-gear-dock{flex-direction:row;height:360px;min-height:0}.az-gear-scroll{flex:1}.az-gear-footer{flex:0 0 300px;height:100%;border-top:0;border-left:1px solid #827151}}';document.head.append(style);}
-    inv.classList.add('az-gear-dock');const scroll=document.createElement('div');scroll.className='az-gear-scroll';Array.from(inv.children).filter(n=>n!==detail).forEach(n=>scroll.append(n));detail.remove();const footer=document.createElement('section');footer.className='az-gear-footer';footer.setAttribute('aria-label','Сравнение экипировки');inv.append(scroll,footer);scroll.scrollTop=state.scroll;scroll.addEventListener('scroll',()=>{state.scroll=scroll.scrollTop;},{passive:true});if(!selected){footer.textContent='Выбери предмет: здесь появятся изменения характеристик и кнопка действия.';return;}
-    const title=document.createElement('strong');title.className='az-gear-title';title.textContent=selected.name;title.title=selected.name;footer.append(title);const action=detail.querySelector('.az-equip-action');if(action){action.remove();action.removeAttribute('aria-describedby');}const preview=azGearPreview(selected),table=document.createElement('table');table.className='az-gear-table';table.innerHTML='<thead><tr><th scope="col">При '+(S.hero.gear?.[selected.slot]===selected.id?'снятии':'замене')+'</th><th scope="col">Сейчас</th><th scope="col">Станет</th><th scope="col">Разница</th></tr></thead>';const body=document.createElement('tbody');for(const [key,label]of [['hp','ХП'],['atk','Атака'],['heal','Лечение'],['mana','Мана'],['armor','Броня, %']]){if(key==='heal'&&preview.before.role!=='heal')continue;if(key==='mana'&&!preview.before.mana&&!preview.after.mana)continue;const value=x=>key==='armor'?Math.round(x.unit.armor*1000)/10:Math.round(x[key]||0),a=value(preview.before),b=value(preview.after),delta=Math.round((b-a)*10)/10,tr=document.createElement('tr');tr.innerHTML='<th scope="row">'+label+'</th><td>'+a+'</td><td>'+b+'</td><td>'+ (delta>0?'+':'')+delta+'</td>';tr.lastElementChild.style.color=delta>0?'#9fe3aa':delta<0?'#ffaaa0':'inherit';body.append(tr);}table.append(body);footer.append(table);
-    const note=document.createElement('p');note.className='az-gear-note';note.textContent=action?.disabled?(action.title||'Предмет пока нельзя надеть. Подробности — в описании.'):'Прогноз на начало боя; смена вещи не лечит.';note.title=note.textContent;footer.append(note);const actions=document.createElement('div');actions.className='az-gear-actions';const more=gearButton('Подробнее',()=>{const dialog=document.createElement('dialog');dialog.className='az-sheet';dialog.setAttribute('aria-label',selected.name);dialog.style.cssText='width:min(540px,94vw);max-height:85dvh;overflow:auto';const copy=detail.cloneNode(true);copy.removeAttribute('aria-live');copy.style.cssText='height:auto;max-height:none;overflow:visible';copy.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));dialog.append(gearButton('Закрыть',()=>dialog.close()),copy);dialog.addEventListener('close',()=>{dialog.remove();more.focus({preventScroll:true});},{once:true});document.body.append(dialog);dialog.showModal();});actions.append(more);if(action)actions.append(action);footer.append(actions);
+  const CF_SLOTS=(function(){
+    const out=[];
+    [['head','Голова','Head'],['neck','Шея','Neck'],['shoulder','Плечи','Shoulder'],['back','Спина','Chest'],['chest','Грудь','Chest'],['wrist','Запястья','Wrists']]
+      .forEach((s,i)=>out.push({key:s[0],label:s[1],tex:s[2],x:21,y:74+41*i,side:'l'}));
+    [['hands','Кисти рук','Hands'],['waist','Пояс','Waist'],['legs','Ноги','Legs'],['feet','Ступни','Feet'],['finger1','Палец','Finger'],['finger2','Палец','RFinger'],['trinket1','Аксессуар','Trinket'],['trinket2','Аксессуар','Trinket']]
+      .forEach((s,i)=>out.push({key:s[0],label:s[1],tex:s[2],x:305,y:74+41*i,side:'r'}));
+    [['mainhand','Правая рука','MainHand'],['offhand','Левая рука','SecondaryHand'],['ranged','Дальний бой','Ranged']].forEach((s,i)=>out.push({key:s[0],label:s[1],tex:s[2],x:122+42*i,y:385,side:'w'}));
+    return out;
+  })();
+  function azGearCss(){
+    if(document.getElementById('az-cf-css'))return;const css=document.createElement('style');css.id='az-cf-css';css.textContent=
+      '.az-gv{--cf:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px;font:12px/1.15 "PT Sans",Arial,sans-serif;color:#fff}'+
+      '.az-cf-wrap{width:calc(352px*var(--cf));height:calc(440px*var(--cf));overflow:hidden;flex:none}.az-cf{position:relative;width:384px;height:512px;transform:scale(var(--cf));transform-origin:0 0;background-repeat:no-repeat;background-position:0 0,256px 0,0 256px,256px 256px}'+
+      '.az-cf-portrait{position:absolute;left:9px;top:7px;width:58px;height:58px;border-radius:50%;overflow:hidden;background:#000}.az-cf-portrait img{width:100%;height:100%;object-fit:cover;display:block}'+
+      '.az-cf-title{position:absolute;left:74px;right:62px;top:13px;height:16px;text-align:center;color:#ffd100;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+      '.az-cf-level{position:absolute;left:74px;right:42px;top:42px;height:22px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffd100;font-size:11px}.az-cf-level.err{color:#ff2020}'+
+      '.az-cf-close{position:absolute;left:324px;top:8px;width:32px;height:32px;padding:0;border:0;background:transparent center/contain no-repeat;cursor:pointer}'+
+      '.az-cf-slot,.az-cb-slot{position:absolute;width:37px;height:37px;padding:0;border:0;border-radius:0;background:#000 center/37px 37px no-repeat;cursor:pointer;color:#fff}.az-cf-slot::after,.az-cb-slot::after{content:"";position:absolute;left:-14px;top:-14px;width:64px;height:64px;background:var(--cf-border) 0 0/64px 64px no-repeat;pointer-events:none}'+
+      '.az-cf-slot img,.az-cb-slot img{display:block;width:37px;height:37px}.az-cf-slot.off{cursor:default;opacity:.45}.az-cf-slot[aria-pressed=true],.az-cb-slot[aria-pressed=true]{box-shadow:0 0 0 2px #ffd100,0 0 8px #ffd100}.az-cf-slot.fit{box-shadow:0 0 0 2px #ffd100,0 0 10px 2px #ffd100;animation:az-cf-fit 1s ease-in-out infinite alternate}@keyframes az-cf-fit{to{box-shadow:0 0 0 1px #ffd10080,0 0 4px #ffd10080}}@media(prefers-reduced-motion:reduce){.az-cf-slot.fit{animation:none}}'+
+      '.az-cb-slot.red img{filter:sepia(1) saturate(4) hue-rotate(-50deg) brightness(.75)}.az-cb-cnt{position:absolute;right:2px;bottom:1px;font:700 12px Arial;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000;z-index:1;pointer-events:none}'+
+      '.az-cf-name{position:absolute;width:118px;height:37px;display:flex;flex-direction:column;justify-content:center;gap:1px;overflow:hidden;pointer-events:none}.az-cf-name.l{left:62px}.az-cf-name.r{left:182px;text-align:right}'+
+      '.az-cf-name b{font-size:11px;line-height:1.1;font-weight:400;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}.az-cf-name small{font-size:9.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+      '.az-cb-wrap{flex:none;overflow:hidden}.az-cb{position:relative;width:192px;transform:scale(var(--cf));transform-origin:0 0}.az-cb-bg{position:absolute;left:0;width:192px;background-repeat:no-repeat}'+
+      '.az-cb-portrait{position:absolute;left:7px;top:5px;width:40px;height:40px;border-radius:50%;background:center/40px no-repeat}.az-cb-name{position:absolute;left:47px;top:10px;width:112px;height:12px;line-height:12px;color:#fff;font-size:12px;white-space:nowrap;overflow:hidden}'+
+      '.az-cf-tip{position:fixed;z-index:20;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(300px,calc(100vw - 16px));max-height:60dvh;overflow:auto;box-sizing:border-box;padding:8px 10px;display:flex;flex-direction:column;gap:2px;background:rgba(9,9,20,.94);border:1px solid #b8b8b8;border-radius:5px;box-shadow:0 0 0 1px #000,0 6px 14px #000c;font:12px/1.25 "PT Sans",Arial,sans-serif;color:#fff;text-align:left}'+
+      '.az-cf-tip b{font-size:13px;font-weight:400}.az-cf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-cf-tip .g{color:#1eff00}.az-cf-tip .r{color:#ff2020}.az-cf-tip .y,.az-cf-tip .cmp{color:#ffd100}.az-cf-tip .cmp{margin-top:4px}.az-cf-tip .n{color:#9d9d9d}'+
+      '.az-cf-tip .az-cf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.az-cf-tip .az-equip-action{flex:1 1 120px;min-height:44px;padding:4px 8px;border:1px solid #d8b55a;border-radius:4px;background:linear-gradient(#8e1a12,#4a0905);color:#ffd100;font-size:12px;cursor:pointer}.az-cf-tip .az-equip-action:disabled{filter:grayscale(1);opacity:.6;cursor:default}';
+    document.head.append(css);
   }
-  function renderV56GearLegacy(root,selected=null,onChange=null){
-    const h=S.hero;if(!h)return;
-    const stats=equipmentStats('me'),stat=$('v572-armor');if(stat){stat.textContent=(stats.armorFlat||0)?'+'+stats.armorFlat+' к броне':'0 к броне';stat.className=stats.armorFlat?'az573-up':'';}
-    const worn=i=>h.gear?.[i.slot]===i.id&&h.items?.[i.id];
-    const icons={57001:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',2954:'M7 5h18v22h-7l-2-13-2 13H7z'};
-    root.innerHTML='<div class="az573-inv"><section><h3>Экипировка</h3><div class="az573-equip"></div></section><section><h3>Сумка <small class="az573-count"></small></h3><div class="az573-bag"></div></section><div class="az573-inspect" aria-live="polite"></div></div>';
-    const equip=root.querySelector('.az573-equip'),bag=root.querySelector('.az573-bag'),detail=root.querySelector('.az573-inspect');
-    const inventory=gearItems.filter(i=>bagItemCount(h,i)>0);root.querySelector('.az573-count').textContent=azGearTypeCount(inventory.length)+' · '+inventory.reduce((sum,i)=>sum+bagItemCount(h,i),0)+' шт.';
-    function tile(parent,i,label){const cell=document.createElement('div');const button=gearButton('',()=>renderV56Gear(root,i,onChange));button.className='az573-cell';button.dataset.gearSlot=i?.slot||'';button.disabled=!i;button.setAttribute('aria-label',i?label+': '+i.name:label+' — пусто');if(i){button.style.setProperty('--item',i.color);button.innerHTML=azItemIconHtml(i);button.setAttribute('aria-pressed',String(selected===i));}else button.textContent='·';cell.append(button);if(parent===bag&&i){const count=document.createElement('small');count.textContent='×'+bagItemCount(h,i);cell.append(count);button.setAttribute('aria-label',label+': '+i.name+', количество '+bagItemCount(h,i));}if(parent===equip){const cap=document.createElement('small');cap.textContent=label;cell.append(cap);}parent.append(cell);}
-    for(const label of ['Голова','Грудь','Ноги','Ступни','Правая рука','Левая рука'])tile(equip,gearItems.find(i=>i.label===label&&worn(i)),label);
-    for(let n=0;n<Math.max(12,Math.ceil(inventory.length/6)*6);n++)tile(bag,inventory[n],'Ячейка '+(n+1));
-    if(!selected){detail.textContent='Выбери предмет, чтобы сравнить характеристики.';return;}
-    detail.style.cssText='height:auto;max-height:none;overflow:visible;min-width:0;overflow-wrap:anywhere';
-    root.querySelector('.az573-inv').prepend(detail);
-    const on=worn(selected),other=gearItems.find(i=>i.slot===selected.slot&&worn(i));const name=document.createElement('strong');name.textContent=selected.name;name.style.color=selected.color;detail.append(name,' · '+selected.label,document.createElement('br'));
-    for(const row of azGearStatRows(selected,other,on)){
-      const line=document.createElement('div');line.className='az-item-stat';line.style.cssText='display:block;color:#efdfc0;line-height:1.5';line.textContent=row.label+' '+(row.value>0?'+':'')+row.value;
-      if(row.delta!==null&&row.delta!==0){const comparison=document.createElement('small');comparison.className=row.delta>0?'az573-up':'az573-down';comparison.textContent=' · При замене: '+(row.delta>0?'+':'')+row.delta;line.append(comparison); }
-      detail.append(line);
+  function azGearFit(root){
+    const gv=root.querySelector('.az-gv');if(!gv)return;
+    /* по ширине экрана (окно прокручивается); рамка и сумка рядом, если помещаются */
+    const W=Math.max(200,(root.clientWidth||window.innerWidth)-2),side=W>=560,s=side?Math.min(1.5,(W-8)/(352+192)):Math.min(1.5,W/352);
+    gv.style.setProperty('--cf',String(Math.max(0.5,Math.floor(s*100)/100)));
+  }
+  if(typeof window!=='undefined')window.addEventListener('resize',()=>document.querySelectorAll('.az-gv').forEach(gv=>azGearFit(gv.parentElement)));
+  /* Строки подсказки вещи (как GameTooltip WoW): [текст, класс]. Для вещей Classic — questLootLines (LOOT-01). */
+  function azGearTipLines(h,item){
+    if(item.classic)return questLootLines(h,item);
+    const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType||String(item.questProfile||'').split(':')[0]];
+    const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
+    out.push([item.label+'\t'+(material||weapon||''),canEquipQuestGear(h,item)?'':'r']);
+    if(item.armorFlat)out.push(['Броня: '+item.armorFlat,'']);
+    for(const [stat,label] of [['stamina','к выносливости'],['strength','к силе'],['agility','к ловкости'],['intellect','к интеллекту']])if(item[stat])out.push(['+'+item[stat]+' '+label,'']);
+    if(item.requiredLevel)out.push(['Требуется уровень '+item.requiredLevel,item.requiredLevel>classicHeroLevel(h)?'r':'']);
+    if(!canEquipQuestGear(h,item))out.push(['Не подходит вашему классу.','r']);
+    return out;
+  }
+  function renderV56Gear(root,selected=null,onChange=null){
+    if(!S.hero)return;const h=S.hero,F=ELITE_FRAME;azGearCss();
+    azGearViews=azGearViews||new WeakMap();let views=azGearViews.get(h);if(!views){views={};azGearViews.set(h,views);}
+    const view=root.dataset.gearView||'hero',state=views[view]||(views[view]={sel:null});
+    if(selected)state.sel={id:selected.id};
+    const rerender=()=>renderV56Gear(root,null,onChange);
+    const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;if(onChange)onChange(saved);else{renderHero();rerender();}};
+    const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>bagItemCount(h,i)>0);
+    let sel=state.sel,item=null;
+    if(sel&&sel.id!=null){item=gearItems.find(i=>i.id===sel.id)||quest.find(i=>i.id===sel.id)||null;if(!item||!inventoryCount(h.items,item.id)||(sel.key&&h.gear?.[sel.key]!==item.id)||(!sel.key&&!item.questItem&&!bagItemCount(h,item)))sel=state.sel=null,item=null;}
+    const fromBag=!!item&&!sel.key&&!item.questItem;
+    const fitKeys=fromBag&&canEquipQuestGear(h,item)&&(item.requiredLevel||0)<=classicHeroLevel(h)?gearEquipKeys(h,item):[];
+    root.innerHTML='';const gv=document.createElement('div');gv.className='az-gv';root.append(gv);
+    root.onclick=ev=>{if(state.sel&&!(ev.target.closest&&ev.target.closest('.az-cf-tip,.az-cf-slot,.az-cb-slot'))){state.sel=null;rerender();}};
+    /* рамка персонажа */
+    const wrap=document.createElement('div');wrap.className='az-cf-wrap';const cf=document.createElement('div');cf.className='az-cf';cf.setAttribute('role','group');cf.setAttribute('aria-label','Экипировка');
+    cf.style.backgroundImage='url('+F.cfTL+'),url('+F.cfTR+'),url('+F.cfBL+'),url('+F.cfBR+')';cf.style.setProperty('--cf-border','url('+F.itemBorder+')');wrap.append(cf);gv.append(wrap);
+    const portrait=document.createElement('span');portrait.className='az-cf-portrait';portrait.setAttribute('aria-hidden','true');if(typeof azItemIconSrc==='function')portrait.innerHTML='<img alt="" src="'+esc(azItemIconSrc('classicon_'+h.cls))+'">';cf.append(portrait);
+    const title=document.createElement('strong');title.className='az-cf-title';title.textContent=h.name||'';cf.append(title);
+    const level=document.createElement('p');level.className='az-cf-level'+(root.dataset.status?' err':'');level.setAttribute('role','status');
+    level.textContent=root.dataset.status||('Уровень '+hLevel('me')+' '+(RACES[h.race]?.name||'')+' '+(B.CLASSES[h.cls]?.name||'')).trim();cf.append(level);
+    if(root.dataset.closeLabel){const x=gearButton('',()=>root.closest('dialog')?.close());x.className='az-cf-close';x.setAttribute('aria-label',root.dataset.closeLabel);x.title=root.dataset.closeLabel;x.style.backgroundImage='url('+F.close+')';cf.append(x);}
+    for(const s of CF_SLOTS){
+      const ready=GEAR_SLOT_KEYS.includes(s.key),worn=ready?gearItemIn(h,s.key):null,n=/[12]$/.test(s.key)?' '+s.key.slice(-1):'';
+      const b=document.createElement('button');b.type='button';b.className='az-cf-slot'+(ready?'':' off')+(fitKeys.includes(s.key)?' fit':'');b.dataset.slot=s.key;b.style.left=s.x+'px';b.style.top=s.y+'px';
+      b.style.backgroundImage='url('+F['ps'+s.tex]+')';
+      if(!ready){b.disabled=true;b.setAttribute('aria-hidden','true');b.tabIndex=-1;cf.append(b);continue;}
+      b.setAttribute('aria-label',worn?s.label+n+': '+worn.name:s.label+n+' — пусто');b.setAttribute('aria-pressed',String(!!sel&&sel.key===s.key&&!!worn||!!sel&&sel.slot===s.key));
+      if(worn){b.innerHTML=azItemIconHtml(worn);b.dataset.itemId=String(worn.id);}
+      b.onclick=fitKeys.includes(s.key)?commit(()=>equipGear(h,item,s.key),{id:item.id,key:s.key}):()=>{state.sel=worn?{id:worn.id,key:s.key}:{slot:s.key};rerender();};
+      if(fitKeys.includes(s.key))b.setAttribute('aria-label',(worn?'Надеть вместо «'+worn.name+'»: ':'Надеть сюда: ')+s.label+n);
+      cf.append(b);
+      if(worn&&s.side!=='w'){const t=document.createElement('span');t.className='az-cf-name '+s.side;t.style.top=s.y+'px';t.setAttribute('aria-hidden','true');
+        const nm=document.createElement('b');nm.textContent=worn.name;nm.style.color=worn.color||'#fff';const st=document.createElement('small');st.textContent=azGearShortStats(worn);t.append(nm,st);cf.append(t);}
     }
-    const materialKey=selected.armorType||selected.questProfile?.split(':')[0];
-    const materialName={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[materialKey];
-    const materialLine=document.createElement('p');materialLine.className='az-item-material';materialLine.textContent=selected.classic?questLootLines(h,selected)[0][0]:(materialName||'Материал не указан')+' · '+selected.label;detail.append(materialLine);
-    if(selected.classic)for(const [line,cls] of questLootLines(h,selected).slice(1)){if(/^(Броня:|Требуется уровень|\+\d+ к (выносливости|силе|ловкости|интеллекту)$)/.test(line))continue;const node=document.createElement('p');node.className='az-item-extra';node.style.cssText='margin:2px 0;color:'+(cls==='r'?'#a32620':cls==='g'?'#1d7a2c':'inherit');node.textContent=line;detail.append(node);}
-    const required=selected.requiredLevel||0;
-    if(required)detail.append(document.createElement('br'),'Требуется уровень '+required);
-    const action=gearButton(on?'Снять':'Надеть',()=>{if(S.hero!==h||!h.items?.[selected.id]||(!on&&(hLevel('me')<required||!canEquipQuestGear(h,selected)||!gearSlotReady(selected))))return;if(on)delete h.gear[selected.slot];else{(h.gear||={})[selected.slot]=selected.id;/* Classic: двуручное оружие занимает обе руки */if(selected.twoHand)delete h.gear.offhand;else if(selected.slot==='offhand'&&gearItems.find(i=>i.id===h.gear.mainhand)?.twoHand)delete h.gear.mainhand;}const saved=save()===true;if(onChange)onChange(saved);else renderHero();});
-    action.disabled=!on&&(hLevel('me')<required||!gearSlotReady(selected));
-    if(!on&&!canEquipQuestGear(h,selected)){action.disabled=true;if(!selected.kind||selected.kind==='gear')detail.append(document.createElement('br'),'Не подходит вашему классу.');}
-    action.classList.add('az-equip-action');
-    action.style.cssText='min-height:44px;padding:10px 20px;border:2px solid #c7a66b;border-radius:6px;background:#344638;color:#fff4db;font-weight:700;opacity:1;text-shadow:none';
-    const equipReasons=[];
-    if(!on&&hLevel('me')<required)equipReasons.push('Требуется уровень '+required+'. Ваш уровень: '+hLevel('me')+'.');
-    if(!on&&selected.kind&&selected.kind!=='gear')equipReasons.push('Это не снаряжение: предмет лежит в сумке, его можно продать торговцу.');
-    else if(!on&&!canEquipQuestGear(h,selected))equipReasons.push('Ваш класс не может носить этот предмет.');
-    else if(!on&&!gearSlotReady(selected))equipReasons.push('Ячейка «'+selected.label+'» появится позже.');
-    if(equipReasons.length){
-      action.style.background='#383633';action.style.color='#ddd3c1';action.style.borderColor='#827967';
-      const reason=document.createElement('p');reason.className='az-equip-reason';reason.id='az-equip-reason';reason.style.cssText='color:#a32620;background:#fff0d5;padding:8px 10px;border-left:3px solid #a32620;text-align:left';reason.textContent=equipReasons.join(' ');detail.append(reason);
-      action.setAttribute('aria-describedby',reason.id);action.title=reason.textContent;
+    /* сумка */
+    const cells=bagGear.map(i=>({item:i,count:bagItemCount(h,i)})).concat(quest.map(i=>({item:i,count:inventoryCount(h.items,i.id)})));
+    const rows=Math.max(4,Math.ceil(cells.length/4)),bagH=94+((rows-1)*41-9)+10;
+    const bw=document.createElement('div');bw.className='az-cb-wrap';bw.style.width='calc(192px*var(--cf))';bw.style.height='calc('+bagH+'px*var(--cf))';
+    const cb=document.createElement('div');cb.className='az-cb';cb.style.height=bagH+'px';cb.setAttribute('role','group');cb.setAttribute('aria-label','Сумка: '+cells.length+' '+(cells.length%10===1&&cells.length%100!==11?'вещь':[2,3,4].includes(cells.length%10)&&![12,13,14].includes(cells.length%100)?'вещи':'вещей'));bw.append(cb);gv.append(bw);
+    const bg=(top,height,srcY)=>{const d=document.createElement('span');d.className='az-cb-bg';d.style.top=top+'px';d.style.height=height+'px';d.style.backgroundImage='url('+F.bag+')';d.style.backgroundPosition='-64px '+(-srcY)+'px';cb.append(d);};
+    /* ContainerFrame_GenerateFrame 1.12: верх (1 ряд, 94 px), средние ряды кусками до 6 рядов (с y 181 текстуры), низ 10 px (y 169) */
+    bg(0,94,2);let y=94,left=rows-1;while(left>0){const r=Math.min(6,left),hgt=r===left?r*41-9:r*41;bg(y,hgt,181);y+=hgt;left-=r;}bg(y,10,169);
+    const bp=document.createElement('span');bp.className='az-cb-portrait';bp.style.backgroundImage='url('+F.bagIcon+')';bp.setAttribute('aria-hidden','true');cb.append(bp);
+    const bn=document.createElement('span');bn.className='az-cb-name';bn.textContent='Сумка';bn.setAttribute('aria-hidden','true');cb.append(bn);
+    cells.forEach((c,k)=>{
+      const row=Math.floor(k/4),col=k%4,i=c.item,b=document.createElement('button');b.type='button';b.className='az-cb-slot';
+      b.style.left=(17+42*col)+'px';b.style.top=(bagH-9-37-41*(rows-1-row))+'px';b.dataset.itemId=String(i.id);b.dataset.gearSlot=i.questItem?'':gearSlotKeysFor(i).join(' ');
+      if(!i.questItem&&(!canEquipQuestGear(h,i)||(i.requiredLevel||0)>classicHeroLevel(h)))b.classList.add('red');
+      b.innerHTML=i.questItem?'<span style="display:grid;place-items:center;width:37px;height:37px;font-size:9px;line-height:1;text-align:center;color:#ffd100">'+esc(i.short||'')+'</span>':azItemIconHtml(i);
+      if(c.count>1)b.insertAdjacentHTML('beforeend','<i class="az-cb-cnt">'+c.count+'</i>');
+      b.setAttribute('aria-label',i.name+(c.count>1?', количество '+c.count:'')+(i.questItem?', предмет задания':''));b.setAttribute('aria-pressed',String(!!item&&!sel.key&&item.id===i.id));
+      b.onclick=()=>{state.sel=state.sel&&state.sel.id===i.id&&!state.sel.key?null:{id:i.id};rerender();};cb.append(b);
+    });
+    cb.style.setProperty('--cf-border','url('+F.itemBorder+')');
+    /* подсказка */
+    if(sel&&(item||sel.slot)){
+      const tip=document.createElement('div');tip.className='az-cf-tip';tip.setAttribute('role','dialog');
+      const line=(text,cls)=>{const p=document.createElement('span');if(cls)p.className=cls;if(String(text).includes('\t')){p.classList.add('row');const [a,b2]=String(text).split('\t');const x1=document.createElement('span'),x2=document.createElement('span');x1.textContent=a;x2.textContent=b2;p.append(x1,x2);}else p.textContent=text;tip.append(p);return p;};
+      if(!item){const s=CF_SLOTS.find(x=>x.key===sel.slot);tip.setAttribute('aria-label',s.label);line(s.label,'').style.fontSize='13px';const fits=bagGear.filter(i=>gearEquipKeys(h,i).includes(sel.slot)&&canEquipQuestGear(h,i));line(fits.length?'Подходит из сумки: '+fits.map(i=>i.name).join(', '):'В сумке нет подходящих вещей.','n');gv.append(tip);}
+      else{
+        tip.setAttribute('aria-label',item.name);const nm=document.createElement('b');nm.textContent=item.name;nm.style.color=item.color||'#fff';tip.append(nm);
+        if(item.questItem){line('Предмет задания','');line('Нельзя надеть или продать.','n');}
+        else{
+          for(const [text,cls] of azGearTipLines(h,item))line(text,cls==='r'?'r':cls==='g'?'g':cls==='n'?'n':'');
+          const wornKeys=gearWornKeys(h,item),buttons=[],acts=document.createElement('div');acts.className='az-cf-acts';
+          const make=(text,fn,after)=>{const b=gearButton(text,commit(fn,after));b.className='az-equip-action';return b;};
+          let target=null;
+          if(sel.key)buttons.push(make('Снять',()=>unequipGear(h,sel.key),{id:item.id}));
+          else{
+            const keys=gearEquipKeys(h,item).filter(k=>!wornKeys.includes(k)),free=keys.find(k=>gearKeyFree(h,k)),hand={mainhand:'В правую руку',offhand:'В левую руку'};
+            if(free||keys.length<2){target=free||keys[0]||null;buttons.push(make('Надеть',()=>!!target&&equipGear(h,item,target),{id:item.id,key:target}));}
+            else for(const k of keys){const old=gearItemIn(h,k),b=make((hand[k]||'Вместо')+(old?(hand[k]?' (вместо ':' «')+old.name+(hand[k]?')':'»'):''),()=>equipGear(h,item,k),{id:item.id,key:k});b.dataset.gearKey=k;buttons.push(b);}
+            const reasons=[];
+            if(hLevel('me')<(item.requiredLevel||0))reasons.push('Требуется уровень '+item.requiredLevel+'. Ваш уровень: '+hLevel('me')+'.');
+            if(item.kind&&item.kind!=='gear')reasons.push('Это не снаряжение: предмет лежит в сумке, его можно продать торговцу.');
+            else if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');
+            else if(!gearSlotReady(item))reasons.push('Эту вещь нельзя надеть.');
+            else if(!keys.length&&item.slot==='offhand'&&item.weaponType)reasons.push('Оружие в левой руке — после навыка «Бой двумя оружиями».');
+            if(reasons.length){for(const b of buttons)b.disabled=true;const r=line(reasons.join(' '),'r');r.classList.add('az-equip-reason');}
+            else if(keys.length>1&&!free)line('Или коснись подсвеченной ячейки.','n');
+            const old=target?gearItemIn(h,target):null;
+            if(old&&old.id!==item.id&&!reasons.length){line('По сравнению с надетым «'+old.name+'»:','cmp');let any=false;
+              for(const [k,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const d=(item[k]||0)-(old[k]||0);if(d){any=true;line((d>0?'+':'')+d+' '+label,d>0?'g':'r');}}
+              if(!any)line('без разницы','');}
+          }
+          /* прогноз на начало боя (сектор 8: только то, что работает в бою) */
+          if(sel.key||(target&&!buttons.every(b=>b.disabled))){
+            const p=sel.key?(()=>{const prev=h.gear,before=kStats('me');try{h.gear=Object.assign({},prev);delete h.gear[sel.key];return {before,after:kStats('me')};}finally{h.gear=prev;}})():azGearPreview(item,target),rowsOut=[];
+            for(const [k,label] of [['hp','ХП'],['atk','Атака'],['heal','Лечение'],['mana','Мана'],['armor','Броня, %']]){if(k==='heal'&&p.before.role!=='heal')continue;const v=x=>k==='armor'?Math.round(x.unit.armor*1000)/10:Math.round(x[k]||0),a=v(p.before),b=v(p.after),d=Math.round((b-a)*10)/10;if(d)rowsOut.push([label+': '+a+' → '+b+' ('+(d>0?'+':'')+d+')',d>0?'g':'r']);}
+            if(rowsOut.length){line(sel.key?'Если снять (на начало боя):':'Если надеть (на начало боя):','cmp');for(const [t,c] of rowsOut)line(t,c);}
+          }
+          if(buttons.length){acts.append(...buttons);tip.append(acts);}
+        }
+        gv.append(tip);
+      }
     }
-    detail.append(document.createElement('br'),action);
+    azGearFit(root);
   }
   function gearButton(text,fn){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;return b;}
   let vendorDialog;
@@ -118,7 +220,7 @@
   }
   function vendorStock(hero) {
     if (vendorTab === 'equipment') {
-      const order = ['head','chest','legs','feet','mainhand','offhand'];
+      const order = ['head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket','mainhand','offhand','ranged'];
       return gearItems.filter(function (entry) { return vendorItemPrice(entry.id) > 0 && canEquipQuestGear(hero, entry); }).sort(function (x, y) { return order.indexOf(x.slot) - order.indexOf(y.slot) || (x.requiredLevel || 1) - (y.requiredLevel || 1) || x.id - y.id; })
         .map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; });
     }
@@ -130,7 +232,7 @@
     const item = row.item, lv = hLevel('me'), out = ['<b style="color:' + esc(row.color) + '">' + esc(row.name) + '</b>'];
     if (!item) { out.push('<span>Призыв героя в таверне.</span>', '<span class="g">Количество: ' + row.stones + '</span>'); return out.join(''); }
     const material = { cloth: 'Ткань', leather: 'Кожа', mail: 'Кольчуга', plate: 'Латы' }[item.armorType || (item.questProfile || '').split(':')[0]], weapon = item.weaponType && B.WEAPON_TYPES ? B.WEAPON_TYPES[item.weaponType] : '';
-    const worn = gearItems.find(function (entry) { return entry.slot === item.slot && hero.gear?.[entry.slot] === entry.id && inventoryCount(hero.items, entry.id) > 0; });
+    const worn = gearItemIn(hero, gearDefaultKey(hero, item)); /* SLOT-01: вещь в ячейке, куда ляжет покупка */
     if (item.classic) for (const pair of questLootLines(hero, item)) out.push('<span' + (pair[1] === 'r' ? ' class="r"' : pair[1] === 'g' ? ' class="g"' : '') + '>' + esc(pair[0]) + '</span>'); /* LOOT-01 */
     else {
     out.push('<span class="row"><span>' + esc(item.label) + '</span><span>' + esc(material || weapon || '') + '</span></span>');

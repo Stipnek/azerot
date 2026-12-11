@@ -26,6 +26,9 @@ hook = r'''
   };
   window.__lootMove = function (zone, at) { S.hero.zone = zone; S.hero.at = at; save(); };
   window.__lootAdd = function (id) { S.hero.items[id] = 1; save(); };
+  /* No random road ambush here (5% per walk, travel in script-06/280): an ambush battle on the way to the quest giver delayed the hand-in
+     past the 30 s wait (CI equipment-ui, PR #102). The walk itself is kept. */
+  travel = function (pl, done) { const tz = PLACES[pl].z; if (heroZone() !== tz) { crossZone(tz, function () { travel(pl, done); }); return; } S.view = tz; walkTo(pl, function () { done(); }, 0); };
 '''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'loot-browser', 'name': 'Проверка наград', 'race': 'human', 'cls': 'mage', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 0}, 'party': ['me'],
@@ -96,27 +99,34 @@ try:
             pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.cl_sven15===3", arg=KEY)
             items = saved(pg)['items']
             assert items.get('2953') == 1 and items.get('7344') == 1 and '2954' not in items, items
-            # gear window: the cloak waits for its slot; a two-hand staff (added to the bag) frees the off hand
+            # gear window (SLOT-01): the cloak goes to the back slot; a two-hand staff (added to the bag) frees the off hand
             pg.evaluate("()=>window.__lootAdd(6215)")
             pg.locator('#bnav [data-tab="hero"]').click()
             pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
             dialog = pg.locator('dialog.az-full-gear[open]')
             expect(dialog).to_be_visible()
-            dialog.locator('.az573-bag .az573-cell[aria-label*="Плащ начальника караула"]').click()
-            action = dialog.locator('.az-gear-footer .az-equip-action')
-            expect(action).to_be_disabled()
-            expect(dialog).to_contain_text('Ячейка «Спина» появится позже')
-            assert dialog.locator('.az573-bag img.az-item-icon').count() >= 3
-            pg.screenshot(path=str(OUT / (name + '-gear-cloak.png')), full_page=True)
-            dialog.locator('.az573-bag .az573-cell[aria-label*="Сбалансированный боевой посох"]').click()
+            tip = dialog.locator('.az-cf-tip')
+            dialog.locator('.az-cb-slot[aria-label^="Плащ начальника караула"]').click()
+            expect(dialog.locator('.az-cf-slot.fit')).to_have_count(1)
+            expect(dialog.locator('.az-cf-slot.fit')).to_have_attribute('data-slot', 'back')
+            action = tip.locator('.az-equip-action')
+            expect(action).to_be_enabled()
+            assert dialog.locator('.az-cb-slot img.az-item-icon').count() >= 3
+            action.click()
+            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.back===2953", arg=KEY)
+            expect(dialog.locator('.az-cf-slot[data-slot="back"]')).to_have_attribute('data-item-id', '2953')
+            expect(dialog.locator('.az-cf-name')).to_contain_text(['Плащ начальника караула'])
+            pg.screenshot(path=str(OUT / (name + '-gear-cloak.png')), full_page=False)
+            dialog.locator('.az-cf-level').click()
+            dialog.locator('.az-cb-slot[aria-label^="Сбалансированный боевой посох"]').click()
             expect(action).to_be_enabled()
             action.click()
             pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.mainhand===6215", arg=KEY)
-            assert 'offhand' not in saved(pg)['gear'], saved(pg)['gear']
+            assert 'offhand' not in saved(pg)['gear'] and saved(pg)['gear'].get('back') == 2953, saved(pg)['gear']
             assert not errors, errors
             print('ok', name)
             ctx.close()
         b.close()
 finally:
     server.shutdown()
-print('Quest loot browser check passed: Classic choices with icons and red marks, fixed rewards, future slots, two-hand rule.')
+print('Quest loot browser check passed: Classic choices with icons and red marks, fixed rewards, the back slot (SLOT-01), two-hand rule.')

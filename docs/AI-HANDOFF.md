@@ -2,9 +2,13 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Next action (2026-12-11): LOOT-01 review, then SLOT-01
+## Next action (2026-12-11): SLOT-01 (LOOT-01 released)
 
-Branch `claude/elegant-faraday-hkc6fo` (from main `e192112`, not merged, not live): LOOT-01 Classic quest rewards — see the LOOT-01 row of [OPEN-WORK.md](OPEN-WORK.md) and [MACHINE.md](quests/MACHINE.md#награды-loot-01-2026-12-11). Waiting for the owner: the reward list (`docs/quests/machine/loot.md`), then PR. PR #100. Next (owner 2026-12-11): SLOT-01 (all equipment slots) → LOOT-03 Deadmines loot as in Classic → LOOT-04 vendor → LOOT-05 world loot; also STAT-01 (spirit for healers, hit; design first) and LOOT-02 (buffs, auction house).
+SLOT-01 on branch `claude/brave-curie-j21ct5` (from main `f771f11`, not merged, not live): PR 1 (17 slots, Classic dual wield, ring/trinket choice, D4 doll) done with tests, see the SLOT-01 row of [OPEN-WORK.md](OPEN-WORK.md); window remade as the WoW 1.12 CharacterFrame and bag (owner 2026-12-11); PR 2 (solo enemy attack in the reference gear of the level) done, see [evidence/slot-01/enemy-tuning-2026-12-11.md](evidence/slot-01/enemy-tuning-2026-12-11.md) (owner answered its questions 2026-12-11: keep, `rr_menace` one orc at a time, groups after LOOT-03/04/05, shirt/tabard frames removed). Next: owner review of the SLOT-01 pull request (no merge without approval).
+
+Owner input 2026-12-11 (interface, not yet scheduled): «делай красиво и по классике», use the best mobile interface ideas — references Raid: Shadow Legends and AFK Journey (vertical, closest to our game); WoW UI pieces from the texture/FrameXML repositories may be used; always show before/after screenshots; remember it is a pocket WoW. Visual direction stays with the owner: propose concrete changes with before/after, do not restyle on our own.
+
+Branch `claude/elegant-faraday-hkc6fo` (from main `e192112`; merged as PR #100, live `f771f11` since 2026-12-11): LOOT-01 Classic quest rewards — see the LOOT-01 row of [OPEN-WORK.md](OPEN-WORK.md) and [MACHINE.md](quests/MACHINE.md#награды-loot-01-2026-12-11). Owner check in play of the reward list (`docs/quests/machine/loot.md`) is still open. Next (owner 2026-12-11): SLOT-01 (all equipment slots) → LOOT-03 Deadmines loot as in Classic → LOOT-04 vendor → LOOT-05 world loot; also STAT-01 (spirit for healers, hit; design first) and LOOT-02 (buffs, auction house).
 
 ## Next action (2026-12-10, late night): quest revision, then step 5
 
@@ -34,15 +38,15 @@ Start by reading the step 5 section and asking the owner short questions; number
 
 ## Earlier next action (2026-12-10, evening)
 
-Branch `claude/eager-darwin-qnherr` (not merged, not live), on top of the tank/healer work: warrior 32–50 and priest 14–40 trainer abilities (commit 083eb85) and priest Mind Control 30, AI-driven (08520d8). Numbers, new class-rule ids and three open owner questions (AoE vs Shackle, Mind Control strength, Greater Heal priority): [evidence/warrior-priest-31-60-2026-12-10](evidence/warrior-priest-31-60-2026-12-10/README.md). Merge only on the owner's command.
+Branch `claude/eager-darwin-qnherr` (merged later, PR #95–#97), on top of the tank/healer work: warrior 32–50 and priest 14–40 trainer abilities (commit 083eb85) and priest Mind Control 30, AI-driven (08520d8). Numbers, new class-rule ids and three open owner questions (AoE vs Shackle, Mind Control strength, Greater Heal priority): [evidence/warrior-priest-31-60-2026-12-10](evidence/warrior-priest-31-60-2026-12-10/README.md). Merge only on the owner's command.
 
 ## Earlier next action (2026-12-10, later)
 
-Branch `claude/eager-darwin-qnherr` (not merged, not live): pushback by any direct hit (instants exempt), Defensive Stance −10% taken, Protection AI and attack 62 → 75, healer AI by damage forecast (priest, paladin, druid), Reach fix — one commit per item with a test; numbers in [evidence/tank-healer-2026-12-10](evidence/tank-healer-2026-12-10/README.md). Next on the same branch: warrior and priest 31–60 by Classic 1.12 (trainer verified against warcraft.wiki.gg, talents, AI, book, tests). Merge only on the owner's command.
+Branch `claude/eager-darwin-qnherr` (merged later, PR #95–#97): pushback by any direct hit (instants exempt), Defensive Stance −10% taken, Protection AI and attack 62 → 75, healer AI by damage forecast (priest, paladin, druid), Reach fix — one commit per item with a test; numbers in [evidence/tank-healer-2026-12-10](evidence/tank-healer-2026-12-10/README.md). Next on the same branch: warrior and priest 31–60 by Classic 1.12 (trainer verified against warcraft.wiki.gg, talents, AI, book, tests). Merge only on the owner's command.
 
 ## Earlier next action (2026-12-10)
 
-The 2026-12-09 quick fix pack (items а–ж) is done on branch `claude/blissful-brown-lctdkg` (not merged, not live): one commit per item with a test, details in «Шаг 4к» of [slice-1-work-map.md](slice-1-work-map.md). Waiting for the owner: review of the screenshots (stats sheet in two columns, pet icons) and the group-quest numbers ([evidence](evidence/feedback-2026-12-09/group-pack5-sim.md)), then PR / merge only on the owner's command. Next: warrior and priest to 60 with the tank and healer-AI work folded in.
+The 2026-12-09 quick fix pack (items а–ж) is done on branch `claude/blissful-brown-lctdkg` (merged later, PR #94): one commit per item with a test, details in «Шаг 4к» of [slice-1-work-map.md](slice-1-work-map.md). Waiting for the owner: review of the screenshots (stats sheet in two columns, pet icons) and the group-quest numbers ([evidence](evidence/feedback-2026-12-09/group-pack5-sim.md)), then PR / merge only on the owner's command. Next: warrior and priest to 60 with the tank and healer-AI work folded in.
 
 ## Previous next action (2026-12-09)
 

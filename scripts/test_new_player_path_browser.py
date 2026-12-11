@@ -225,9 +225,11 @@ def flow(c, cls, folder):
     eq = pg.locator('#w-hero').get_by_role('button', name=re.compile('Экипировка'))
     if eq.count():
         eq.first.click(); pg.wait_for_timeout(500)
-        txt = visible_text(pg)
-        if 'Надето' not in txt:
-            failures.append('%s / equipment: worn starter items not named' % cls)
+        # SLOT-01: the 1.12 CharacterFrame shows worn items in their slots with names in quality colour (no «Надето» label any more)
+        worn = pg.evaluate("[...document.querySelectorAll('.az-cf-slot[data-item-id]')].filter(b=>b.offsetParent).map(b=>b.dataset.slot)")
+        names = pg.evaluate("[...document.querySelectorAll('.az-cf-name')].filter(n=>n.offsetParent&&n.textContent.trim()).length")
+        if not {'chest', 'legs', 'feet', 'mainhand'} <= set(worn) or names < 3:
+            failures.append('%s / equipment: worn starter items not shown (slots %s, names %d)' % (cls, worn, names))
         check_text(pg, cls, 'equipment'); pg.screenshot(path=str(folder / 'equipment.png'))
     else:
         failures.append('%s / hero tab: no equipment button' % cls)
