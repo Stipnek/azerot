@@ -17,7 +17,7 @@ hook = r'''
     const solo = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z && encOf(q.k).size === 1 && !q.daily && !q.rep && qState(q.k) === 0; })
       .sort(function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); });
     if (solo.length < 1) throw Error('need two solo quests in ' + Z);
-    const k = solo[0].k; setQ(k, 2); save(); turnIn(k);
+    const k = solo[0].k; setQ(k, 2); save(); const opts = questGearOptions(S.hero, k); if (opts.length > 1 && !selectQuestGear(S.hero, k, opts[0].id)) throw Error('cannot pick reward ' + k); turnIn(k); if (qState(k) !== 3) throw Error('not turned in ' + k);
     const old = QUESTS.filter(function (q, i) { return qVisible(i); })[0];
     return { turned: k, sel: S.qsel, oldSel: old && old.k };
   };
