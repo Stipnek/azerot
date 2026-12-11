@@ -5,10 +5,12 @@ import struct
 MARKER = b'__AZEROT_CORE_ABILITY_PROGRESSION__'
 PREFIX = b'__AZEROT_CORE_'
 MAP_ASSETS = {
-    'WESTFALL': 'file_000000004df081f5a1a4a8110095645f.png',
-    'WETLANDS': 'file_00000000301481f588f0385ce354c857.png',
-    'DUSKWOOD': 'file_000000006a9081f58eda6c57319bffc7.png',
-    'TIRISFAL': 'file_00000000ebf881f5a401dd8c3ad2c6a5.png',
+    'ELWYNN': 'elwynn.png',  # owner's art, was a WebP in src/css-assets until 2026-12-11
+    'REDRIDGE': 'redridge.png',  # owner's art, was a WebP in src/css-assets until 2026-12-11
+    'WESTFALL': 'westfall.png',
+    'WETLANDS': 'wetlands.png',
+    'DUSKWOOD': 'duskwood.png',
+    'TIRISFAL': 'tirisfal-glades.png',
     'HILLSBRAD': 'hillsbrad.png',
     'ALTERAC': 'alterac.png',  # owner's art since 2026-12-11
 }

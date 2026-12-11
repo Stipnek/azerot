@@ -1,10 +1,10 @@
 # Review map: where code and tests live
 
-Updated 2026-12-05 against main `fef9fe7`. Navigation aid, not a completed audit: verify callers and tests before relying on an entry. For the part-by-part map of the engine and interface see [source-map.md](source-map.md); for how the build assembles sources see [reading-source.md](reading-source.md).
+Updated 2026-12-11 against main `b48b69c`. Navigation aid, not a completed audit: verify callers and tests before relying on an entry. For the part-by-part map of the engine and interface see [source-map.md](source-map.md); for how the build assembles sources see [reading-source.md](reading-source.md).
 
 ## Read economically
 
-Start with [CLAUDE.md](../CLAUDE.md), [AI-HANDOFF.md](AI-HANDOFF.md) and the current step of [slice-1-work-map.md](slice-1-work-map.md) (it names functions and files per step). Locate symbols first, then read whole functions, their callers and the tests that cover them. Do not dump generated HTML, assets or archives into context.
+Start with [CLAUDE.md](../CLAUDE.md), [PLAN.md](PLAN.md), [AI-HANDOFF.md](AI-HANDOFF.md) and the relevant step of [slice-1-work-map.md](slice-1-work-map.md) (it names functions and files per step). Locate symbols first, then read whole functions, their callers and the tests that cover them. Do not dump generated HTML, assets or archives into context.
 
 ## Source entry points
 
@@ -16,6 +16,8 @@ Start with [CLAUDE.md](../CLAUDE.md), [AI-HANDOFF.md](AI-HANDOFF.md) and the cur
 | Interface (map, quests, battle view, book, hero, saves) | `src/scripts/script-06/` (source-map §4) |
 | Other script blocks | `src/scripts/script-NN.txt` (e.g. `script-16` equipment and windows) |
 | Core modules | `src/core/ability-progression.js`, `talents.js`, `world-maps.js`; `scripts/core_sources.py` |
+| Zone maps | `src/assets/<zone>.png` (1122×1402, shared frame by `scripts/apply_map_frame.py`), listed in `MAP_ASSETS` (`scripts/core_sources.py`) and `WORLD_MAP_ART` (`src/core/world-maps.js`); test `test_world_map_inlining.cjs` |
+| Quest machine | `src/quests/zones/*.json` → `scripts/build_quest_data.py` → `src/generated/quest-data.json`, `quest-xp.json`; [MACHINE.md](quests/MACHINE.md) |
 | Generated data | `src/generated/*.json` and their generators `scripts/build_*.py` |
 | Assets | `src/assets/` (icons, talents, ui textures, entry art), `src/css-assets/`, `src/html-assets/`; `scripts/icon_assets.py`, `coin_assets.py`, `css_assets.py`, `html_assets.py` |
 | Entry screen | `src/entry/`; `scripts/build_entry_preview.py`; [ENTRY-SCREEN.md](ENTRY-SCREEN.md) |
@@ -24,7 +26,7 @@ Start with [CLAUDE.md](../CLAUDE.md), [AI-HANDOFF.md](AI-HANDOFF.md) and the cur
 
 ## Tests
 
-All under `scripts/`. Node tests (`test_*.cjs`, 63) run in CI as a whole (`for test in scripts/test_*.cjs`). Browser tests (`test_*.py`, Playwright) run in named jobs of `.github/workflows/*.yml`. See `scripts/CI_POLICY.md`.
+All under `scripts/`. Node tests (`test_*.cjs`, 74 on 2026-12-11) run in CI as a whole (`for test in scripts/test_*.cjs`). Browser tests (`test_*.py`, Playwright) run in named jobs of `.github/workflows/*.yml`. See `scripts/CI_POLICY.md`.
 
 | Area | Files |
 |---|---|

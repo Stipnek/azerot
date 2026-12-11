@@ -22,8 +22,9 @@ The repository has no licence file. No licence is granted for third-party materi
 6. The presence of code does not establish successful tests or deployment. Report what was read, changed, tested, and published separately.
 
 ## Documentation
+- [Plan](docs/PLAN.md): the single plan — what is done now, what is next, the rules against drifting from it
 - [Documentation index](docs/INDEX.md): the single catalogue of current and archived documents
-- [AI handoff](docs/AI-HANDOFF.md) and [Slice 1 work map](docs/slice-1-work-map.md): current state and the plan
+- [AI handoff](docs/AI-HANDOFF.md): facts of the last session; [Slice 1 work map](docs/slice-1-work-map.md): step details and code addresses
 - [How we work](docs/WORKFLOW.md): branches, pull requests, checks, release and AI helpers
 - [Open work register](docs/OPEN-WORK.md): every requirement, decision and its status
 - [Development guide](DEVELOPMENT.md): build, source layout and the release pipeline

@@ -1,10 +1,10 @@
 # Azerot development guide
 
-Updated: 2026-12-05 against main `fef9fe7` (live). Current state and next steps: [AI handoff](docs/AI-HANDOFF.md) and [Slice 1 work map](docs/slice-1-work-map.md).
+Updated: 2026-12-11 against main `b48b69c` (live). What is done now and next: [the plan](docs/PLAN.md); last session: [AI handoff](docs/AI-HANDOFF.md).
 
 ## Source of truth
 
-Start with [the documentation index](docs/INDEX.md), [the work map](docs/slice-1-work-map.md) and [open requirements](docs/OPEN-WORK.md). Read current sources before editing; do not rebuild the project from old chat summaries. Technical documentation is maintained in English; existing Russian design records and game UI are preserved.
+Start with [the plan](docs/PLAN.md), [the documentation index](docs/INDEX.md) and [open requirements](docs/OPEN-WORK.md). Read current sources before editing; do not rebuild the project from old chat summaries. Technical documentation is maintained in English; existing Russian design records and game UI are preserved.
 
 Historical requirements from the previous guide remain available in [its checkpoint version](https://github.com/Stipnek/azerot/blob/2c2fc62a4d6ebddaf8ac846f399a56fe3d1ee156/DEVELOPMENT.md). They are not cancelled by this rewrite. The old working-branch assignment, production architecture and blanket pending-implementation labels are not current status reports. Reconcile requirements individually in OPEN-WORK rather than copying a second backlog here.
 

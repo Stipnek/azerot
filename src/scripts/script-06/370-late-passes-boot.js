@@ -59,6 +59,11 @@
       if (d.escort) { if (!d.escort.waves.every(function (w) { return w.every(function (id) { return B.ENEMIES[id]; }); })) return; ESCORT[k] = Object.freeze(d.escort); }
       QUESTS.push(Object.assign(o, { classicImport: true })); present.add(k);
     });
+    // PLAN.md Х3 (2026-12-11): a machine quest that could not be added (missing place, enemy or fight) must not vanish silently.
+    // test_world_map_saves.py asserts that this list is empty.
+    const skipped = Object.keys(QUEST_DATA.quests).filter(function (k) { const d = QUEST_DATA.quests[k]; return (d.restore || d.new) && !present.has(k); });
+    window.__azQuestMachineSkipped = Object.freeze(skipped);
+    if (skipped.length) console.warn('Quest machine: quests not added to the game:', skipped.join(', '));
     QUESTS.forEach(function (q) { const d = QUEST_DATA.quests[q.k]; if (d) { q.need = d.need.filter(function (k) { return present.has(k); }); q.minLevel = d.minLevel; } });
     // Classic quest XP (engine CLASSIC_QUEST_XP, same generator) also for encounters created in script-06.
     Object.keys(B.CLASSIC_QUEST_XP).forEach(function (k) { if (B.ENCOUNTERS[k]) B.ENCOUNTERS[k].classicXp = B.CLASSIC_QUEST_XP[k]; });

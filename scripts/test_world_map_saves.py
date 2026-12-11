@@ -21,6 +21,9 @@ try:
             page.route('https://**/*', lambda route: route.abort())
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
             expect(page.locator('#create')).to_be_visible()
+            # PLAN.md Х3: every quest of the quest machine (restore/new) reached the game.
+            skipped = page.evaluate('window.__azQuestMachineSkipped')
+            assert skipped == [], ('quest machine quests missing from the game', skipped)
             page.locator('#cr48-races [data-race="human"]').click()
             page.locator('#cr-go').click()
             page.locator('[data-crcls="warrior"]').click()
@@ -33,7 +36,7 @@ try:
             original['chars'][0].setdefault('items', {})
             original['chars'][0].setdefault('gear', {})
             hero_id = original['chars'][0]['id']
-            for zone, at, x, y in [('wetlands_route', 'wt_inn', 28, 28), ('tirisfal', 'tg_brill', 61, 52), ('westfall', 'lighthouse', 11, 31)]:
+            for zone, at, x, y in [('wetlands_route', 'wt_inn', 28, 28), ('tirisfal', 'tg_brill', 61, 52), ('westfall', 'lighthouse', 11, 31), ('hillsbrad', 'hb_southshore', 51, 54), ('alterac', 'al_gallows', 50, 57)]:
                 for migrated in [False, True]:
                     label = zone + '-' + str(migrated).lower()
                     try:
@@ -68,4 +71,4 @@ finally:
     server.shutdown()
     server.server_close()
     (OUT / 'result.json').write_text(json.dumps({'cases': results, 'pageErrors': errors, 'scope': 'Chromium desktop; ordinary production build; UI-created character and injected saved locations; both migration flag states. No physical-device or live acceptance. Does not verify that the lighthouse marker sits on the artwork.'}, ensure_ascii=False, indent=2), encoding='utf-8')
-assert len(results) == 6, results
+assert len(results) == 10, results

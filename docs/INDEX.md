@@ -1,14 +1,15 @@
 # Documentation index
 
-The single catalogue of project documentation. Updated 2026-12-05 against main `fef9fe7` (live). Documents that only describe past work were moved to [archive/](archive/) on 2026-12-05; git history keeps everything.
+The single catalogue of project documentation. Updated 2026-12-11 against main `b48b69c` (live); the plan itself is [PLAN.md](PLAN.md). Documents that only describe past work were moved to [archive/](archive/) on 2026-12-05; git history keeps everything.
 
 ## Start here
 
 | Need | Read |
 |---|---|
 | What the project is, legal status | [README](../README.md) |
+| **The single plan: now, next, open questions, loose ends, rules** | [PLAN.md](PLAN.md) |
 | AI assistant rules and the current state | [CLAUDE.md](../CLAUDE.md), [AI handoff](AI-HANDOFF.md), [next-session prompt](next-session-prompt.md) |
-| Current plan with code addresses (Slice 1, steps 1–6) | [slice-1-work-map.md](slice-1-work-map.md) |
+| Slice 1 step details with code addresses (reference, not the queue) | [slice-1-work-map.md](slice-1-work-map.md) |
 | How we work: branches, PRs, checks, release | [Workflow](WORKFLOW.md) |
 | Build, source layout, release pipeline | [Development guide](../DEVELOPMENT.md), [reading the effective source](reading-source.md), [source map](source-map.md) |
 | Requirements register (IDs, decisions, status) | [Open work](OPEN-WORK.md) |
