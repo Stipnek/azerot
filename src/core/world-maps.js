@@ -17,7 +17,7 @@
   /* 2026-12-10: Hillsbrad Foothills, owner's art; places, roads and quests come from the quest machine (src/quests/zones/hillsbrad.json). */
   ZONES.hillsbrad = { name: 'Предгорья Хилсбрада', short: 'Хилсбрад', entry: 'hb_southshore', lv: '28–35', icon: '✦', wm: [34, 29] };
   if (!ZONE_KEYS.includes('hillsbrad')) ZONE_KEYS.push('hillsbrad');
-  /* 2026-12-10: Alterac Mountains; owner's art since 2026-12-11 (before: SVG placeholder src/assets/alterac-placeholder.svg). */
+  /* 2026-12-10: Alterac Mountains; owner's art since 2026-12-11. */
   ZONES.alterac = { name: 'Альтеракские горы', short: 'Альтерак', entry: 'al_gallows', lv: '30–40', icon: '✦', wm: [42, 22] };
   if (!ZONE_KEYS.includes('alterac')) ZONE_KEYS.push('alterac');
   for (let i = WM_ZONES.length - 1; i >= 0; i--) {
