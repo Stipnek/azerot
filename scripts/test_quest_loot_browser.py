@@ -83,7 +83,7 @@ try:
             pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.hogger===3", arg=KEY)
             assert saved(pg)['items'].get('6085') == 1, saved(pg)['items']
             # Morbent Fel: choice plus a fixed torch
-            pg.evaluate("()=>window.__lootMove('duskwood','darkshire')")
+            pg.evaluate("()=>window.__lootMove('duskwood','dw_town')")
             pg.reload(wait_until='load', timeout=90000)
             pg.locator('#sel-enter').click(timeout=30000)
             pg.locator('#bnav [data-tab="map"]').click()
