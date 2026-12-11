@@ -9,7 +9,7 @@ function fixture(status=3){
  const key='dungeon:deadmines',hero={q:{[key]:status},hxp:{me:B.xpAt(20),g1:0,g2:B.xpAt(30)}},events={begins:[],travel:[],saved:[],buttons:[]},nodes={battle:{hidden:true}};
  const q={k:key,d:'entrance',rep:true,daily:true};
  const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,playing:false,tavBusy:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{entrance:{z:'westfall'}},ZONES:{westfall:{entry:'entrance'}},
- document:{getElementById:id=>id==='v571-services'?{append:b=>events.buttons.push(b)}:id==='free-deadmines-entry'?events.buttons[0]:null},
+ document:{getElementById:id=>id==='hero-services'?{append:b=>events.buttons.push(b)}:id==='free-deadmines-entry'?events.buttons[0]:null},
  gearButton:(text,fn)=>({textContent:text,onclick:fn}),$:id=>nodes[id],travel:(place,fn)=>{events.travel.push(place);fn();},clearTimeout(){},setTimeout(){},partyArg:()=>[],
  isDungeon:key=>key.startsWith('dungeon:'),beginBattle:(key,carry)=>events.begins.push({key,carry}),rosterKeys:()=>['g1','g2'],learnedSkillIds:()=>null,bookNew:{},hLevel:key=>B.levelOf(hero.hxp[key]||0),
  syncLevel:()=>{c.S.level=B.levelOf(hero.hxp.me);},save:()=>{events.saved.push(JSON.stringify(hero));return true;},encOf:key=>key==='dungeon:deadmines'?B.DUNGEONS.deadmines:B.ENCOUNTERS.hogger};

@@ -24,7 +24,7 @@ try:
             # PLAN.md Х3: every quest of the quest machine (restore/new) reached the game.
             skipped = page.evaluate('window.__azQuestMachineSkipped')
             assert skipped == [], ('quest machine quests missing from the game', skipped)
-            page.locator('#cr48-races [data-race="human"]').click()
+            page.locator('#screen-races [data-race="human"]').click()
             page.locator('#cr-go').click()
             page.locator('[data-crcls="warrior"]').click()
             page.locator('#cr-go').click()
@@ -37,38 +37,37 @@ try:
             original['chars'][0].setdefault('gear', {})
             hero_id = original['chars'][0]['id']
             for zone, at, x, y in [('wetlands_route', 'wt_inn', 28, 28), ('tirisfal', 'tg_brill', 61, 52), ('westfall', 'lighthouse', 11, 31), ('hillsbrad', 'hb_southshore', 51, 54), ('alterac', 'al_gallows', 50, 57)]:
-                for migrated in [False, True]:
-                    label = zone + '-' + str(migrated).lower()
-                    try:
-                        page.evaluate('''({key, original, zone, at, x, y, migrated})=>{
-                            const data = structuredClone(original), h = data.chars[0];
-                            h.zone = zone; h.at = at; h.pos = {x, y};
-                            h.intro = {[zone]: 1}; h.v57migrated = migrated;
-                            h.v57onboarding = false; data.cur = h.id; data.sound = false;
-                            localStorage.setItem(key, JSON.stringify(data));
-                        }''', {'key': KEY, 'original': original, 'zone': zone, 'at': at, 'x': x, 'y': y, 'migrated': migrated})
-                        page.reload(wait_until='domcontentloaded')
-                        expect(page.locator('#select')).to_be_visible()
-                        page.locator(f'#sel-chars [data-char="{hero_id}"]').click()
-                        page.locator('#sel-enter').click()
-                        page.locator('#bnav [data-tab="map"]').click()
-                        expect(page.locator('#map')).to_be_visible()
-                        expect(page.locator('#map')).to_have_attribute('data-zone', zone)
-                        current = page.evaluate('(key)=>JSON.parse(localStorage.getItem(key)).chars[0]', KEY)
-                        assert current['zone'] == zone, current
-                        assert current['at'] == at, current
-                        for field in ['id', 'money', 'items', 'gear', 'hxp']:
-                            assert current.get(field) == original['chars'][0].get(field), (field, current)
-                        assert not errors, errors
-                        page.screenshot(path=str(OUT / (label + '.png')), full_page=True)
-                        results.append({'case': label, 'status': 'passed', 'zone': current['zone'], 'at': current['at']})
-                    except Exception:
-                        page.screenshot(path=str(OUT / (label + '-failure.png')), full_page=True)
-                        raise
+                label = zone
+                try:
+                    page.evaluate('''({key, original, zone, at, x, y})=>{
+                        const data = structuredClone(original), h = data.chars[0];
+                        h.zone = zone; h.at = at; h.pos = {x, y};
+                        h.intro = {[zone]: 1};
+                        h.onboarding = false; data.cur = h.id; data.sound = false;
+                        localStorage.setItem(key, JSON.stringify(data));
+                    }''', {'key': KEY, 'original': original, 'zone': zone, 'at': at, 'x': x, 'y': y})
+                    page.reload(wait_until='domcontentloaded')
+                    expect(page.locator('#select')).to_be_visible()
+                    page.locator(f'#sel-chars [data-char="{hero_id}"]').click()
+                    page.locator('#sel-enter').click()
+                    page.locator('#bnav [data-tab="map"]').click()
+                    expect(page.locator('#map')).to_be_visible()
+                    expect(page.locator('#map')).to_have_attribute('data-zone', zone)
+                    current = page.evaluate('(key)=>JSON.parse(localStorage.getItem(key)).chars[0]', KEY)
+                    assert current['zone'] == zone, current
+                    assert current['at'] == at, current
+                    for field in ['id', 'money', 'items', 'gear', 'hxp']:
+                        assert current.get(field) == original['chars'][0].get(field), (field, current)
+                    assert not errors, errors
+                    page.screenshot(path=str(OUT / (label + '.png')), full_page=True)
+                    results.append({'case': label, 'status': 'passed', 'zone': current['zone'], 'at': current['at']})
+                except Exception:
+                    page.screenshot(path=str(OUT / (label + '-failure.png')), full_page=True)
+                    raise
         finally:
             browser.close()
 finally:
     server.shutdown()
     server.server_close()
-    (OUT / 'result.json').write_text(json.dumps({'cases': results, 'pageErrors': errors, 'scope': 'Chromium desktop; ordinary production build; UI-created character and injected saved locations; both migration flag states. No physical-device or live acceptance. Does not verify that the lighthouse marker sits on the artwork.'}, ensure_ascii=False, indent=2), encoding='utf-8')
-assert len(results) == 10, results
+    (OUT / 'result.json').write_text(json.dumps({'cases': results, 'pageErrors': errors, 'scope': 'Chromium desktop; ordinary production build; UI-created character and injected saved locations. No physical-device or live acceptance. Does not verify that the lighthouse marker sits on the artwork.'}, ensure_ascii=False, indent=2), encoding='utf-8')
+assert len(results) == 5, results

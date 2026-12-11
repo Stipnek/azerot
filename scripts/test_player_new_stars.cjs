@@ -13,18 +13,18 @@ function section(start, end) {
 }
 const paidName = source.includes('function tavPullResolved()') ? 'tavPullResolved' : 'tavPull';
 const paid = section('  function ' + paidName + '()', '  function tavReveal(');
-const free = section('  function v57Hire()', '  function completeV57Party(');
+const free = section('  function tutorialHire()', '  function completeTutorialParty(');
 const tier = source.match(/function tavTier\(g\) \{[^}]+\}/);
 assert.ok(tier);
 function setup(isFree, existing) {
   const table = {st:100,coll:existing ? {gexisting:existing} : {}};
   const math = Object.create(Math); math.random = () => 0;
   const ctx = {Math:math, tavBusy:null, PULL_COST:50, LIMIT:5,
-    RAR:[{w:100,n:'Ordinary'},{w:0,n:'Uncommon'},{w:0,n:'Rare'},{w:0,n:'Epic'},{w:0,n:'Legendary'}], AZ54_LEG:[],
+    RAR:[{w:100,n:'Ordinary'},{w:0,n:'Uncommon'},{w:0,n:'Rare'},{w:0,n:'Epic'},{w:0,n:'Legendary'}], HERO_NAMES_LEG:[],
     B:{CLASSES:{warrior:{specs:{prot:{}}}}},
-    S:{hero:{cls:'warrior',hxp:{},v57onboarding:false},specs:{},party:[],tab:'map'},
-    tavOf:()=>table, v571CanFree:()=>isFree, renderHead:()=>{},
-    az54HeroName:()=> 'Test', newGid:()=> 'gnew', pickRace:()=> 'human',
+    S:{hero:{cls:'warrior',hxp:{},onboarding:false},specs:{},party:[],tab:'map'},
+    tavOf:()=>table, tavernCanFree:()=>isFree, renderHead:()=>{},
+    heroNameFor:()=> 'Test', newGid:()=> 'gnew', pickRace:()=> 'human',
     save:()=>true, esc:x=>String(x), tavBonus:()=>0,
     tavReveal:(o)=>{ctx.reveal=o;}};
   ctx.S.hero.tav=table;
@@ -38,11 +38,11 @@ assert.equal(env.table.coll.gnew.k,0);
 assert.equal(env.ctx.reveal.k1,0);
 assert.equal(env.table.st,50);
 env=setup(true);
-vm.runInContext('v57Hire()',env.ctx);
+vm.runInContext('tutorialHire()',env.ctx);
 assert.equal(env.table.coll.gnew.k,0);
 assert.equal(env.ctx.reveal.k1,0);
 assert.equal(env.table.st,100);
-assert.equal(env.ctx.S.hero.v57recruit,'gnew');
+assert.equal(env.ctx.S.hero.firstRecruit,'gnew');
 for (const rank of [0,1,3,4]) {
   const hero={cls:'warrior',sp:'prot',br:0,r:0,k:rank,n:'Existing'};
   env=setup(false,hero); vm.runInContext(paidName+'()',env.ctx);

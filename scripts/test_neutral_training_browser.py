@@ -42,7 +42,7 @@ def create(page,cls):
     if not page.locator('#create').is_visible():
         page.locator('#sel-new').click()
     race = 'nelf' if cls=='druid' else 'dwarf' if cls=='hunter' else 'human'
-    page.locator(f'#cr48-races [data-race="{race}"]').click()
+    page.locator(f'#screen-races [data-race="{race}"]').click()
     page.locator('#cr-go').click()
     button=page.locator(f'[data-crcls="{cls}"]')
     expect(button).to_have_attribute('aria-disabled','false')
@@ -71,7 +71,7 @@ def level_fixture(page,level):
     page.evaluate("""({key,level})=>{
      const data=JSON.parse(localStorage.getItem(key)),h=data.chars[0];
      h.level=level;h.hxp={...h.hxp,me:Battle.xpAt(level)};h.party=['me'];
-     h.v57onboarding=false;h.v57migrated=true;data.cur=h.id;
+     h.onboarding=false;data.cur=h.id;
      localStorage.setItem(key,JSON.stringify(data));
     }""",{'key':KEY,'level':level})
     page.reload(wait_until='domcontentloaded')

@@ -19,7 +19,7 @@ coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r
         'g3': {'cls': 'warlock', 'n': 'Нокс', 'sp': 'affliction', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 3}}
 hero = {'id': 'num-1', 'name': 'Числа', 'race': 'dwarf', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3'],
         'specs': {'me': 'prot', 'warrior': 'prot', 'g1': 'holy', 'g2': 'fire', 'g3': 'affliction'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
-        'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
+        'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 WATCH = """()=>{window.__fx={n:[],s:[],pad:new Set(),bar:new Set(),pet:0,l2:[]};new MutationObserver(()=>{const l=document.querySelector('#now .l2');if(l)window.__fx.l2.push(l.textContent)}).observe(document.getElementById('now'),{childList:true,subtree:true});setInterval(()=>{const b=document.getElementById('skillbar');if(!b||!b.offsetHeight)return;
   window.__fx.pad.add(b.parentElement.style.getPropertyValue('--pad'));window.__fx.bar.add(b.offsetHeight);if(/Бес/.test((b.querySelector('.wico')||{}).title||''))window.__fx.pet++;},25);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(e=>{if(!e.classList)return;
   if(e.classList.contains('ffct')&&!e.classList.contains('az-proc'))window.__fx.n.push({c:e.className,t:e.textContent,col:getComputedStyle(e).color});

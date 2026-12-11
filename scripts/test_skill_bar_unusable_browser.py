@@ -16,7 +16,7 @@ KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/skill-bar-unusable'); out.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'unus-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 8, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
         'specs': {'me': 'arms', 'warrior': 'arms'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
-        'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+        'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 CELL = """(sk)=>{const c=document.querySelector('#skillbar .ab[data-sk="'+sk+'"]');if(!c)return null;const t=c.querySelector('.az-tint');
   return {cls:[...c.classList],tint:t?getComputedStyle(t).backgroundColor:null,blend:t?getComputedStyle(t).mixBlendMode:null,title:c.title,op:getComputedStyle(c).opacity,after:getComputedStyle(c,'::after').content}}"""
 try:

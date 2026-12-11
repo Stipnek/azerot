@@ -1,5 +1,5 @@
 
-/* v36: tavern sizing and verified Alliance lion crest image. */
+/* Tavern sizing and verified Alliance lion crest image. */
 #tavsheet { box-sizing: border-box; padding: 12px; overflow: hidden; }
 #tavsheet .tav-in { box-sizing: border-box; width: min(520px, 100%); max-width: 100%; min-width: 0; max-height: calc(100dvh - 24px); margin: auto; padding: 16px; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 #tavsheet .tav-in > * { min-width: 0; box-sizing: border-box; }

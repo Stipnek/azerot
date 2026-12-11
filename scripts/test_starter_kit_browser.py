@@ -23,8 +23,7 @@ try:
         pg.goto(URL, wait_until='domcontentloaded', timeout=120000); pg.wait_for_function('!!window.Battle', timeout=120000)
         # 1. Old save: warrior with quest chest equipped, no flag.
         hero = {'id': 'kit-old', 'name': 'Старый', 'race': 'human', 'cls': 'warrior', 'level': 5, 'xpCurve': 2, 'hxp': {'me': 3000}, 'party': ['me'], 'specs': {'me': 'prot'},
-                'items': {'910001': 1}, 'gear': {'chest': 910001}, 'money': 7, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1},
-                'v57migrated': True, 'v57onboarding': False, 'tav': {'st': 0, 'coll': {}}}
+                'items': {'910001': 1}, 'gear': {'chest': 910001}, 'money': 7, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'tav': {'st': 0, 'coll': {}}}
         pg.evaluate('(d)=>localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false}))', {'k': KEY, 'h': hero})
         pg.reload(wait_until='domcontentloaded'); pg.wait_for_function('!!window.Battle', timeout=120000)
         pg.locator('#sel-enter').click(); pg.wait_for_function('(k)=>JSON.parse(localStorage.getItem(k)).chars[0].starterKit===1', arg=KEY, timeout=20000)

@@ -25,7 +25,7 @@ hook = r'''
 '''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'turnin-browser', 'name': 'Сдающий', 'race': 'human', 'cls': 'warrior', 'level': 12, 'xpCurve': 2, 'hxp': {'me': 30000}, 'party': ['me'], 'specs': {'me': 'prot'},
-        'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial57_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'v57onboarding': False, 'v57migrated': True,
+        'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
 threading.Thread(target=server.serve_forever, daemon=True).start()

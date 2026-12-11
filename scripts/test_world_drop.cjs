@@ -12,7 +12,7 @@ const helper=catalog+source.slice(inventory,inventoryEnd)+source.slice(render,re
 function fixture(level=5){
  const h={level,items:{},gear:{}},env={rolls:[0,0],saved:[]},math=Object.create(Math);math.random=()=>env.rolls.shift()??0.5;
  const c={h,env,Math:math,S:{hero:h},hLevel:()=>h.level,
- B:{ENCOUNTERS:{low:{level:2,enemies:['wolf']},pair:{level:2,enemies:['wolf','wolf']},mid:{level:5,enemies:['bandit']},high:{level:11,enemies:['bandit']},dummy:{level:5,enemies:['v56_dummy']},tutorial57_train:{level:5,enemies:['wolf']}}},
+ B:{ENCOUNTERS:{low:{level:2,enemies:['wolf']},pair:{level:2,enemies:['wolf','wolf']},mid:{level:5,enemies:['bandit']},high:{level:11,enemies:['bandit']},dummy:{level:5,enemies:['trainingDummy']},tutorial_train:{level:5,enemies:['wolf']}}},
  save:()=>{env.saved.push(JSON.stringify(h));return true;},
  esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]))};
  vm.createContext(c);vm.runInContext(helper,c);return c;
@@ -26,7 +26,7 @@ assert.equal(roll(c,battle(),[0.025]),null);
 assert.equal(roll(c,battle('mid',[{key:'bandit',hp:0}]),[0,0.99]).id,1427);
 c=fixture(2);assert.equal(roll(c,battle('mid',[{key:'bandit',hp:0}]),[0,0.99]).id,1433);
 c=fixture(1);assert.equal(roll(c,battle()),null);
-c=fixture();for(const key of ['high','dummy','tutorial57_train','missing'])assert.equal(roll(c,battle(key,[{key:key==='dummy'?'v56_dummy':'wolf',hp:0}])),null);
+c=fixture();for(const key of ['high','dummy','tutorial_train','missing'])assert.equal(roll(c,battle(key,[{key:key==='dummy'?'trainingDummy':'wolf',hp:0}])),null);
 let s=battle();s.test=true;assert.equal(roll(c,s),null);s=battle();s.result='lose';assert.equal(roll(c,s),null);
 assert.equal(roll(c,battle('low',[{key:'wolf',hp:1}])),null);assert.equal(roll(c,battle('low',[{key:'summoned',hp:0}])),null);
 assert.equal(roll(c,battle('low',[{key:'wolf',hp:0},{key:'wolf',hp:0}]),[0.025]),null);

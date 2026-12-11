@@ -1,5 +1,5 @@
 
-/* v23: short landscape viewport; no changes to desktop or portrait rules. */
+/* Short landscape viewport; no changes to desktop or portrait rules. */
 @media (orientation:landscape) and (max-height:599px){
  body.navon #world>.wrap,body.navon #prep>.wrap{box-sizing:border-box;width:100%;max-width:1400px;padding:6px max(12px,env(safe-area-inset-right)) calc(51px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:5px;overflow:hidden}
  body.navon #world:not([hidden]){min-height:0;overflow:hidden}

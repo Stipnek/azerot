@@ -34,8 +34,8 @@
     return 1;
   }
 
-  // v30: faster damage-based rage; bear gains extra rage only when taking damage.
-  // v31: provisional turn-based energy; costs are deliberately not active yet.
+  // Faster damage-based rage; bear gains extra rage only when taking damage.
+  // Provisional turn-based energy; costs are deliberately not active yet.
   const ENERGY_CFG = Object.freeze({ max: 100, start: 100, regen: 35 });
   const RAGE_CFG = Object.freeze({ max: 100, start: 0, autoFactor: 15, takenFactor: 5, bearAutoFactor: 7.5, takenPerTurn: 25 });
   function rageConversion(level) {

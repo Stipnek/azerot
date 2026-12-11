@@ -1,4 +1,4 @@
-  window.AzerotGearV56={render:renderV56Gear};
+  window.AzerotGear={render:renderGearPanel};
 
 
   // Quest machine (owner 2026-12-10, docs/quests/MACHINE.md): quest records (QUESTS, 260), prerequisites, required levels, fights of new
@@ -45,7 +45,7 @@
     // Revision Б5: a kill goal is labelled with the name of the enemy that is actually fought and counted.
     QUESTS.forEach(function (q) { (q.goals || []).forEach(function (g) { const e = g.kind === 'kill' && B.ENEMIES[g.enemy]; if (e && e.name) g.label = e.name; }); });
   })();
-  v571Services();
+  tavernServices();
   /* Владелец, 27 ноября: на широком экране без выбранного задания журнал сжимался до двух строк, а под ним стояла плашка «Приключения в Азероте».
      Теперь журнал занимает всю правую колонку, пока задание не выбрано; плашка не показывается. Телефон не затронут. */
   (function () {
@@ -54,7 +54,7 @@
     st.textContent = '@media (min-width:1000px) and (min-height:600px){body.navon #w-map:has(#qsheet[hidden]) .journal{grid-row:1 / 3}body.navon #w-map .az-desktop-guide{display:none!important}}';
     document.head.append(st);
   })(); mountFreeDeadmines();
-  S.chars.forEach(migrateV57);if(S.enc&&!QUESTS.some(q=>q.k===S.enc))S.enc='kobold_camp';
+  S.chars.forEach(fixHeroPlace);if(S.enc&&!QUESTS.some(q=>q.k===S.enc))S.enc='kobold_camp';
   // AZ_SOFT_UPDATE_BEGIN
   (function () {
     const current = window.__AZEROT_RUNNING_BUILD__;

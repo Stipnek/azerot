@@ -27,7 +27,6 @@ assert.ok(s06.includes('var QUEST_DATA = {"v":1'), 'script-06 inlines the genera
 assert.deepEqual([...data.order].sort(), Object.keys(q).sort(), 'order lists every quest once');
 for (const [k, v] of Object.entries(q)) assert.ok(v.quest && v.quest.t && v.quest.d && !('restore' in v), k + ': full quest record, no restore');
 assert.ok(s06.includes('const QUESTS = QUEST_DATA.order.map('), 'QUESTS comes from the quest machine');
-for (const layer of ['V57_OLD_QUESTS', 'V57_REMOVED', 'V56_FIXES', 'V56_RETIRED', 'v57Expand']) assert.ok(!s06.includes(layer), 'old quest layer ' + layer + ' is gone');
 // New quests carry their record and fight; gather quests their items and nodes; enemy clones name a base the engine has.
 for (const [k, v] of Object.entries(data.enemies)) assert.ok(B.ENEMIES[v.base] && v.set.name, 'enemy ' + k + ' clones ' + v.base);
 const known = new Set(Object.keys(B.ENEMIES).concat(Object.keys(data.enemies)));

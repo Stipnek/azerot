@@ -1,5 +1,5 @@
 
-/* v21: one document, responsive desktop workspace and unchanged touch layout. */
+/* One document, responsive desktop workspace and unchanged touch layout. */
 .az-desktop-guide{display:none}
 @media (min-width:1000px) and (min-height:600px){
  body.navon #world > .wrap,body.navon #prep > .wrap{max-width:1600px;box-sizing:border-box;padding:76px 28px 18px;gap:12px}

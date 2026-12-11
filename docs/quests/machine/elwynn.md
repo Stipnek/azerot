@@ -6,31 +6,31 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `tutorial57_hire` | — | — | — | tutorial57_train | — |
-| `tutorial57_party` | — | — | — | tutorial57_hire | — |
-| `tutorial57_team` | — | — | — | tutorial57_train, tutorial57_party | — |
-| `tutorial57_train` | — | — | — | — | — |
-| `threat` (возвращён) | A Threat Within | 1 | — | — | 40 |
+| `tutorial_hire` | — | — | — | tutorial_train | — |
+| `tutorial_party` | — | — | — | tutorial_hire | — |
+| `tutorial_team` | — | — | — | tutorial_train, tutorial_party | — |
+| `tutorial_train` | — | — | — | — | — |
+| `threat` | A Threat Within | 1 | — | — | 40 |
 | `ef_eagan` | Eagan Peltskinner (quest) | 2 | 1 | threat | 85 |
 | `kobold_camp` | Kobold Camp Cleanup | 2 | — | threat | 170 |
 | `wolves` | Wolves Across the Border | 2 | 1 | ef_eagan | 170 |
 | `echo_scout` | Investigate Echo Ridge | 3 | — | kobold_camp | 250 |
-| `ef_milly1` (возвращён) | Milly Osworth (quest) | 4 | 3 | wolves, thieves | 35 |
-| `ef_milly2` (возвращён) | Milly's Harvest (quest) | 4 | 2 | ef_milly1 | 180 |
-| `ef_milly3` (возвращён) | Grape Manifest (quest) | 4 | 3 | ef_milly2 | 360 |
+| `ef_milly1` | Milly Osworth (quest) | 4 | 3 | wolves, thieves | 35 |
+| `ef_milly2` | Milly's Harvest (quest) | 4 | 2 | ef_milly1 | 180 |
+| `ef_milly3` | Grape Manifest (quest) | 4 | 3 | ef_milly2 | 360 |
 | `thieves` | Brotherhood of Thieves | 4 | — | threat | 360 |
 | `echo_raid` | Skirmish at Echo Ridge | 5 | — | echo_scout | 450 |
 | `garrick` | Bounty on Garrick Padfoot | 5 | — | thieves | 340 |
-| `report_goldshire` (возвращён) | Report to Goldshire | 5 | — | echo_raid | 230 |
-| `ef_lovers1` (возвращён) | Young Lovers | 6 | 1 | report_goldshire | 140 |
-| `ef_lovers2` (возвращён) | Speak with Gramma | 6 | 1 | ef_lovers1 | 140 |
-| `ef_lovers3` (возвращён) | Note to William | 6 | 1 | ef_lovers2 | 140 |
-| `ef_rest` (возвращён) | Rest and Relaxation | 6 | 1 | report_goldshire | 45 |
+| `report_goldshire` | Report to Goldshire | 5 | — | echo_raid | 230 |
+| `ef_lovers1` | Young Lovers | 6 | 1 | report_goldshire | 140 |
+| `ef_lovers2` | Speak with Gramma | 6 | 1 | ef_lovers1 | 140 |
+| `ef_lovers3` | Note to William | 6 | 1 | ef_lovers2 | 140 |
+| `ef_rest` | Rest and Relaxation | 6 | 1 | report_goldshire | 45 |
 | `necklace` | Lost Necklace | 6 | — | report_goldshire | 135 |
 | `pie` | Pie for Billy | 6 | — | necklace | 540 |
-| `back_billy` (возвращён) | Back to Billy | 7 | — | pie | 135 |
+| `back_billy` | Back to Billy | 7 | — | pie | 135 |
 | `ef_candles` | Kobold Candles | 7 | 1 | report_goldshire | 630 |
-| `ef_escape` (возвращён) | The Escape (Alliance) | 7 | 1 | ef_kelp | 800 |
+| `ef_escape` | The Escape (Alliance) | 7 | 1 | ef_kelp | 800 |
 | `ef_kelp` | Collecting Kelp | 7 | 1 | ef_lovers3 | 341 |
 | `fargo` | The Fargodeep Mine | 7 | — | report_goldshire | 630 |
 | `gold_dust` | Gold Dust Exchange | 8 | — | fargo | 625 |
@@ -38,31 +38,31 @@
 | `ef_deed` | Furlbrow's Deed (Classic) | 9 | 8 | — | 600 |
 | `ef_linen` | Red Linen Goods | 9 | 1 | report_goldshire | 775 |
 | `goldtooth` | Goldtooth (quest) | 9 | — | back_billy | 200 |
-| `collector` (возвращён) | The Collector (Classic) | 10 | — | garrison | 210 |
+| `collector` | The Collector (Classic) | 10 | — | garrison | 210 |
 | `ef_bounty` | Bounty on Murlocs | 10 | 1 | thomas_report | 200 |
-| `ef_cloth` (возвращён) | Cloth and Leather Armor | 10 | 1 | thomas_report | 50 |
+| `ef_cloth` | Cloth and Leather Armor | 10 | 1 | thomas_report | 50 |
 | `ef_frontier` | Protect the Frontier | 10 | 1 | further_concerns | 150 |
-| `fishy` (возвращён) | A Fishy Peril | 10 | — | report_goldshire | 91 |
-| `further_concerns` (возвращён) | Further Concerns | 10 | — | fishy | 420 |
-| `garrison` (возвращён) | Westbrook Garrison Needs Help! | 10 | — | report_goldshire | 210 |
+| `fishy` | A Fishy Peril | 10 | — | report_goldshire | 91 |
+| `further_concerns` | Further Concerns | 10 | — | fishy | 420 |
+| `garrison` | Westbrook Garrison Needs Help! | 10 | — | report_goldshire | 210 |
 | `gnolls` | Riverpaw Gnoll Bounty | 10 | — | garrison | 200 |
 | `jasper` | The Jasperlode Mine | 10 | — | fargo | 850 |
-| `lost_guards` (возвращён) | Find the Lost Guards | 10 | — | further_concerns | 210 |
+| `lost_guards` | Find the Lost Guards | 10 | — | further_concerns | 210 |
 | `manhunt` | Manhunt (Classic) | 10 | — | collector | 840 |
 | `princess` | Princess Must Die! | 10 | — | report_goldshire | 200 |
-| `report_thomas` (возвращён) | Report to Thomas | 10 | — | rolf | 210 |
-| `rolf` (возвращён) | Discover Rolf's Fate | 10 | — | lost_guards | 420 |
-| `stoutmantle` (возвращён) | Report to Gryan Stoutmantle | 10 | 9 | — | 625 |
-| `thomas_report` (возвращён) | Deliver Thomas' Report | 10 | — | report_thomas | 1050 |
+| `report_thomas` | Report to Thomas | 10 | — | rolf | 210 |
+| `rolf` | Discover Rolf's Fate | 10 | — | lost_guards | 420 |
+| `stoutmantle` | Report to Gryan Stoutmantle | 10 | 9 | — | 625 |
+| `thomas_report` | Deliver Thomas' Report | 10 | — | report_thomas | 1050 |
 | `hogger` | Wanted: "Hogger" | 11 | — | garrison | 875 |
-| `rr_shoes1` (возвращён) | The Price of Shoes | 18 | 14 | — | 340 |
-| `rr_shoes2` (возвращён) | Return to Verner | 18 | 14 | rr_shoes1 | 675 |
-| `rr_eye2` (возвращён) | A Watchful Eye | 21 | 20 | rr_eye1 | 1250 |
-| `rr_eye1` (возвращён) | Theocritus' Retrieval | 23 | 15 | — | 1400 |
-| `cl_stalvan4` (возвращён) | The Legend of Stalvan (4) | 28 | 22 | cl_stalvan3 | 575 |
-| `cl_stalvan7` (возвращён) | The Legend of Stalvan (7) | 28 | 22 | cl_stalvan4 | 1150 |
-| `cl_stalvan8` (возвращён) | The Legend of Stalvan (8) | 28 | 22 | cl_stalvan7 | 75 |
-| `cl_stalvan9` (возвращён) | The Legend of Stalvan (9) | 28 | 22 | cl_stalvan8 | 575 |
+| `rr_shoes1` | The Price of Shoes | 18 | 14 | — | 340 |
+| `rr_shoes2` | Return to Verner | 18 | 14 | rr_shoes1 | 675 |
+| `rr_eye2` | A Watchful Eye | 21 | 20 | rr_eye1 | 1250 |
+| `rr_eye1` | Theocritus' Retrieval | 23 | 15 | — | 1400 |
+| `cl_stalvan4` | The Legend of Stalvan (4) | 28 | 22 | cl_stalvan3 | 575 |
+| `cl_stalvan7` | The Legend of Stalvan (7) | 28 | 22 | cl_stalvan4 | 1150 |
+| `cl_stalvan8` | The Legend of Stalvan (8) | 28 | 22 | cl_stalvan7 | 75 |
+| `cl_stalvan9` | The Legend of Stalvan (9) | 28 | 22 | cl_stalvan8 | 575 |
 
 ## Квесты Classic зоны и решения
 

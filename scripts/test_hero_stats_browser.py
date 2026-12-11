@@ -19,7 +19,7 @@ coll = {'g1': {'cls': 'paladin', 'n': 'Утер', 'sp': 'prot', 'br': 2, 'r': 2,
 def hero(gear, party):
     return {'id': 'st-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 12, 'xpCurve': 2, 'hxp': {}, 'party': party,
             'specs': {'me': 'arms', 'warrior': 'arms', 'g1': 'prot'}, 'items': {'2954': 1} if gear else {}, 'gear': {'legs': 2954} if gear else {},
-            'money': 0, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
+            'money': 0, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 SHEET = """()=>{const s=document.querySelector('#w-hero .az-stsheet');return {txt:document.getElementById('w-hero').innerText,
   secs:[...s.querySelectorAll('.az-st-sec h4')].map(h=>h.textContent),
   rows:[...s.querySelectorAll('.az-st-row')].map(r=>({l:r.querySelector('.az-st-l').textContent,v:r.querySelector('.az-st-v').textContent,c:r.querySelector('.az-st-v').className,d:(r.querySelector('.az-st-d')||{}).textContent||''}))}}"""

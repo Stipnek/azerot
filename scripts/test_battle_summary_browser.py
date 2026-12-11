@@ -21,7 +21,7 @@ coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r
         'g2': {'cls': 'mage', 'n': 'Джайна', 'sp': 'fire', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 2}}
 hero = {'id': 'sum-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 6, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2'],
         'specs': {'me': 'prot', 'warrior': 'prot', 'g1': 'holy', 'g2': 'fire'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'hogger': 1},
-        'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
+        'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(){const s=o.apply(this,arguments);window.__sumSt=s;return s;};}"
 TAB = """()=>{const r=document.getElementById('result'),st=window.__sumSt,u=id=>st.heroes.concat(st.pets||[]).find(x=>x.id===id);
   const k=r.querySelector('.az-sum-tab[aria-pressed="true"]').dataset.bdtab;

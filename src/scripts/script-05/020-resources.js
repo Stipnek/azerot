@@ -20,7 +20,7 @@
   });
   Object.keys(MANA_COST).forEach(function (k) { SKILLS[k].mana = MANA_COST[k]; });
 
-  // v29: base Classic costs; Execute/Regeneration have explicit project adaptations.
+  // Base Classic costs; Execute/Regeneration have explicit project adaptations.
   const PROT_CFG = Object.freeze({ heroicMultiplier: 1, revengeMultiplier: 1.2, reserve: 20, revengeTurns: 2, blockChance: 0.05, blockReduction: 0.30 });
   const RAGE_COST = Object.freeze({ charge: 0, heroicstrike: 15, revenge: 5, shieldslam: 20, taunt: 0, thunder: 20, wall: 0,
     mortal: 30, slam: 15, rend: 10, cleave: 20, execute: 15, bloodthirst: 30,
@@ -47,7 +47,7 @@
     return (h.proto ? protoRageNeed(h, skill) : h.wt ? talentRageNeed(h, skill) : RAGE_COST[skill]) || 0;
   }
 
-  // v32: Classic energy costs. Deadly Poison is a free weapon coating in Classic; Ferocious Bite does not convert extra energy here.
+  // Classic energy costs. Deadly Poison is a free weapon coating in Classic; Ferocious Bite does not convert extra energy here.
   const ENERGY_COST = Object.freeze({ sinister: 45, backstab: 60, eviscerate: 35, sliceanddice: 25, rupture: 25,
     flurry: 25, ambush: 60, coldblood: 0, vanish: 0, preparation: 0, deadlypoison: 0,
     shred: 60, rake: 40, rip: 30, bite: 35 });

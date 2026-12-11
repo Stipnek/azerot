@@ -1,7 +1,7 @@
-"""ЧИСТКА-1 guard (owner 2026-12-11, docs/PLAN.md): the quests, their fights, places, roads and zones the built game ends up
-with after every data layer (legacy QUESTS literal, V56, V57, quest machine) must equal the committed snapshot.
+"""World content guard (owner 2026-12-11, docs/PLAN.md): the quests, their fights, places, roads and zones the built game
+ends up with must equal the committed snapshot.
 
-Moving quest data between sources (removing the V56/V57 layers) must not change the game: this test proves it. A deliberate
+Moving data between sources (code into the quest machine, renames) must not change the game: this test proves it. A deliberate
 content change regenerates the snapshot and the diff is reviewed in the PR:
 
   python3 scripts/build_game.py && python3 scripts/test_world_content_snapshot.py [--update]

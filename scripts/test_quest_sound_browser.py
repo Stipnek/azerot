@@ -24,7 +24,7 @@ html = html.replace(anchor, hook + anchor, 1)
 AUDIO = """(()=>{window.__snd=[];window.__sndAt=[];const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
   const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer){window.__snd.push(Math.round(this.buffer.duration*10)/10);window.__sndAt.push(Math.round(((arguments[0]||0)>0?arguments[0]-this.context.currentTime:0)*10)/10);}return s.apply(this,arguments);};})()"""
 hero = {'id': 'qsound-browser', 'name': 'Слушатель', 'race': 'human', 'cls': 'warrior', 'level': 5, 'xpCurve': 2, 'hxp': {'me': 6000}, 'party': ['me'], 'specs': {'me': 'prot'},
-        'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial57_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'v57onboarding': False, 'v57migrated': True,
+        'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
 threading.Thread(target=server.serve_forever, daemon=True).start()

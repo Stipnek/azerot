@@ -1,11 +1,11 @@
   const CR = { race: 'human', cls: 'warrior', look: {}, name: '', step: 0 };
-  // v45: appearance editor is intentionally disabled; saved look fields remain compatible.
+  // The appearance editor is intentionally disabled; saved look fields remain compatible.
   const CR_APPEARANCE_ENABLED = false;
   const CR_STEPS = ['Раса', 'Класс', 'Имя'];
   function crAllowed(k) { return RACES[CR.race].classes.indexOf(k) !== -1; }
   // WoW race portrait icons, not official website artwork. Network links are unverified.
   function creationRaceIcon(key, label) {
- const P=window.__az52UIAssets, a=P&&P.races[key];
+ const P=window.__crestUIAssets, a=P&&P.races[key];
  if(!a)return esc(label||'');
  if(typeof AZ_ASSET_REGISTRY!=='undefined'&&AZ_ASSET_REGISTRY.assets&&!P.registryBound){
   Object.keys(P.races).forEach(function(k){const x=P.races[k],old=AZ_ASSET_REGISTRY.assets['raceportrait:'+k]||{};AZ_ASSET_REGISTRY.assets['raceportrait:'+k]=Object.assign({},old,{name:x.label,icon:x.icon,url:x.data,sourceUrl:x.sourceUrl,category:'creation-race-icon',embedded:true,verified:false,verificationStatus:'LOCAL_DECODE_PASSED_VISUAL_REVIEW_REQUIRED'});});
@@ -20,15 +20,15 @@
     clearTimeout(crGalleryTimer); crGalleryTimer = null; crGalleryEpoch++;
   }
   function crAbilityCard(d, type, cooldown) {
-    return '<article class="cr46-ability"><div class="cr46-ability-icon">' + wowIcon(d) + '</div><div><small>' + type + '</small><h3>' + esc(d.name) + '</h3><p>' + esc(d.text) + '</p>' + (cooldown ? '<span class="cr46-cd">Восстановление: ' + cooldown + ' ходов</span>' : '') + '</div></article>';
+    return '<article class="creator-ability"><div class="creator-ability-icon">' + wowIcon(d) + '</div><div><small>' + type + '</small><h3>' + esc(d.name) + '</h3><p>' + esc(d.text) + '</p>' + (cooldown ? '<span class="creator-cd">Восстановление: ' + cooldown + ' ходов</span>' : '') + '</div></article>';
   }
   function startCrGallery(race, cls, hostId) {
     const host = $(hostId || 'cr-stage'), epoch = crGalleryEpoch, keys = cls ? AZ_ASSET_REGISTRY.raceClassGallery[race+':'+cls] || [] : AZ_ASSET_REGISTRY.creationGalleryByRace[race] || [];
     window.AzerotArtDiagnostics = window.AzerotArtDiagnostics || {};
     const diagnostics = window.AzerotArtDiagnostics[(hostId || 'cr-stage') + ':' + (cls || race)] = {events:[]};
-    const layers = Array.from(host.querySelectorAll('.cr46-art')), status = host.querySelector('.cr46-art-status');
-    const pause = host.querySelector('[data-cr46-pause]'), next = host.querySelector('[data-cr46-next]');
-    const source = host.querySelector('.cr46-source'), counter = host.querySelector('.cr46-art-count');
+    const layers = Array.from(host.querySelectorAll('.creator-art')), status = host.querySelector('.creator-art-status');
+    const pause = host.querySelector('[data-creator-pause]'), next = host.querySelector('[data-creator-next]');
+    const source = host.querySelector('.creator-source'), counter = host.querySelector('.creator-art-count');
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let current = -1, active = 0, busy = false, failed = new Set();
     function valid() { return epoch === crGalleryEpoch && host.isConnected && !host.closest('[hidden]'); }
@@ -40,7 +40,7 @@
     }
     function show(index, attempts) {
       if (!valid() || busy || !keys.length) return;
-      if (attempts >= keys.length) { status.textContent = 'Иллюстрации недоступны. Выбор расы работает.'; host.classList.add('cr46-art-error'); return; }
+      if (attempts >= keys.length) { status.textContent = 'Иллюстрации недоступны. Выбор расы работает.'; host.classList.add('creator-art-error'); return; }
       const asset = AZ_ASSET_REGISTRY.assets[keys[index]];
       if (!asset || asset.race !== race || (cls && asset.characterClass !== cls)) { diagnostics.events.push({status:'blocked_identity_mismatch',key:keys[index]}); failed.add(index); show((index + 1) % keys.length, attempts + 1); return; }
       busy = true;
@@ -73,7 +73,7 @@
           layers[target].classList.add('visible');
           if (current >= 0) layers[active].classList.remove('visible');
           active = target; current = index;
-          host.classList.add('cr46-has-art'); host.classList.remove('cr46-art-error');
+          host.classList.add('creator-has-art'); host.classList.remove('creator-art-error');
           status.textContent = asset.name + ' · Hearthstone / Blizzard';
           counter.textContent = (index + 1) + ' / ' + keys.length;
           source.href = asset.source; source.hidden = false;
@@ -93,15 +93,15 @@
     next.addEventListener('click', function () { clearTimeout(crGalleryTimer); show((current + 1) % keys.length, 0); });
     pauseLabel(); show(0, 0);
   }
-  function cr47StageHtml(race, cls) {
+  function creatorStageHtml(race, cls) {
     const rc=RACES[race], cl=cls && B.CLASSES[cls];
-    return '<div class="cr46-art-backdrop">'+(cl ? classBadge(cls,startSpec(cls)) : creationRaceIcon(race,rc.name))+'</div><img class="cr46-art" alt=""><img class="cr46-art" alt=""><div class="cr46-art-shade"></div><div class="cr46-art-heading"><span>'+(cl?'ПУТИ АЗЕРОТА':'НАРОДЫ АЗЕРОТА')+'</span><h2>'+esc(cl ? rc.name+' · '+cl.name : rc.name)+'</h2><p>'+esc(cl ? (AZ_ASSET_REGISTRY.raceClassGallery[race+':'+cls] ? 'Иллюстрация выбранной расы и класса' : 'Значок класса · подходящий арт ещё не добавлен') : CR_RACE_LORE[race].subtitle)+'</p></div><div class="cr46-art-controls"><span class="cr46-art-count">—</span><button type="button" data-cr46-pause>Пауза</button><button type="button" data-cr46-next aria-label="Следующая иллюстрация">Следующая</button></div><div class="cr46-art-footer"><span class="cr46-art-status" role="status">Загрузка иллюстрации…</span><a class="cr46-source" hidden target="_blank" rel="noopener noreferrer">Источник изображений</a></div>';
+    return '<div class="creator-art-backdrop">'+(cl ? classBadge(cls,startSpec(cls)) : creationRaceIcon(race,rc.name))+'</div><img class="creator-art" alt=""><img class="creator-art" alt=""><div class="creator-art-shade"></div><div class="creator-art-heading"><span>'+(cl?'ПУТИ АЗЕРОТА':'НАРОДЫ АЗЕРОТА')+'</span><h2>'+esc(cl ? rc.name+' · '+cl.name : rc.name)+'</h2><p>'+esc(cl ? (AZ_ASSET_REGISTRY.raceClassGallery[race+':'+cls] ? 'Иллюстрация выбранной расы и класса' : 'Значок класса · подходящий арт ещё не добавлен') : CR_RACE_LORE[race].subtitle)+'</p></div><div class="creator-art-controls"><span class="creator-art-count">—</span><button type="button" data-creator-pause>Пауза</button><button type="button" data-creator-next aria-label="Следующая иллюстрация">Следующая</button></div><div class="creator-art-footer"><span class="creator-art-status" role="status">Загрузка иллюстрации…</span><a class="creator-source" hidden target="_blank" rel="noopener noreferrer">Источник изображений</a></div>';
   }
 
   
-window.__az53Describe=function(race,cls,level){const c=B.CLASSES[cls],r=B.RACES[race];return {race:race,cls:cls,level:Number(level)||1,name:c?c.name:'',initial:c?startSpec(cls):'',initialName:c?B.specOf(cls,startSpec(cls)).name:'',specLevel:SPEC_LEVEL,abilities:r?[{type:'Пассивная',name:r.passive.name,text:r.passive.text,cd:0,iconHtml:wowIcon(r.passive)},{type:'Активная',name:B.SKILLS[r.active].name,text:B.SKILLS[r.active].text,cd:B.SKILLS[r.active].cd,iconHtml:wowIcon(B.SKILLS[r.active])}]:[],specs:c?Object.keys(c.specs).map(function(k){const q=c.specs[k];return {key:k,name:q.name,role:q.role,skills:q.skills.map(function(id){const d=B.SKILLS[id];return {name:d.name,text:d.text};}),kit:az53Kit(cls,k,q)};}):[]};};
+window.__skillinfoDescribe=function(race,cls,level){const c=B.CLASSES[cls],r=B.RACES[race];return {race:race,cls:cls,level:Number(level)||1,name:c?c.name:'',initial:c?startSpec(cls):'',initialName:c?B.specOf(cls,startSpec(cls)).name:'',specLevel:SPEC_LEVEL,abilities:r?[{type:'Пассивная',name:r.passive.name,text:r.passive.text,cd:0,iconHtml:wowIcon(r.passive)},{type:'Активная',name:B.SKILLS[r.active].name,text:B.SKILLS[r.active].text,cd:B.SKILLS[r.active].cd,iconHtml:wowIcon(B.SKILLS[r.active])}]:[],specs:c?Object.keys(c.specs).map(function(k){const q=c.specs[k];return {key:k,name:q.name,role:q.role,skills:q.skills.map(function(id){const d=B.SKILLS[id];return {name:d.name,text:d.text};}),kit:skillinfoKit(cls,k,q)};}):[]};};
 /* Владелец 2026-12-06: окно класса при создании — умения иконками с уровнем, отдельно таланты спека; карточка умения как в книге. */
-function az53Kit(cls,spec,q){
+function skillinfoKit(cls,spec,q){
   const one=function(id,level,talent){const d=B.SKILLS[id];if(!d)return null;const e=B.skillBook&&B.skillBook.entry(cls,id)||{};let when='';try{when=B.skillBook.when(cls,spec,id,false)||'';}catch(_){}
     const rule=(typeof fightChargeRule==='function'&&fightChargeRule(id))||cdTxt(d.cd);return {id:id,name:d.name,text:d.text,when:when,classic:e.classic||'',level:level||1,talent:!!talent,meta:[d.mana!==undefined&&d.mana!==null?'мана '+d.mana:'',d.rage!==undefined?'ярость '+d.rage:'',d.energy!==undefined?'энергия '+d.energy:'',e.passive?'пассивно':rule].filter(Boolean).join(' · '),iconHtml:wowIcon(d)};};
   let base=[];try{base=B.abilityProgression.slots(cls,spec,60).filter(function(x){return x.source==='level';}).map(function(x){return one(x.id,x.unlockLevel,false);});}catch(_){}
@@ -109,33 +109,33 @@ function az53Kit(cls,spec,q){
   let tal=[];try{const r=B.specTalents.rules(cls,spec);if(r)tal=r.slots(60,{}).map(function(x){return one(x.id,x.unlockLevel,true);});}catch(_){}
   const seen={};return {base:base.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);}),talents:tal.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);})};
 }
-function az53AbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="az53-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="az53-ability" data-az53-kind="ability" data-az53-race="'+race+'" data-az53-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+a.cd+' ходов':'')+'</small></span></button>';}).join('')+'</div><p class="az53-hint">Наведи, выбери клавиатурой или нажми на способность для пояснения её эффекта в автобатлере.</p>';}
+function skillinfoAbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+a.cd+' ходов':'')+'</small></span></button>';}).join('')+'</div><p class="skillinfo-hint">Наведи, выбери клавиатурой или нажми на способность для пояснения её эффекта в автобатлере.</p>';}
 
 function renderCreate() {
-/*AZ50_CONTEXT*/Promise.resolve().then(function(){try{const c={race:CR.race,cls:CR.cls,step:CR.step};window.__az50InitialContext=c;window.dispatchEvent(new CustomEvent('az50-context',{detail:c}));}catch(e){console.warn('az50 context',e);}});
+/*FACTION_CONTEXT*/Promise.resolve().then(function(){try{const c={race:CR.race,cls:CR.cls,step:CR.step};window.__factionInitialContext=c;window.dispatchEvent(new CustomEvent('faction-context',{detail:c}));}catch(e){console.warn('factionpick context',e);}});
 
     stopCrGallery();
     const st=CR.step, rc=RACES[CR.race], c=B.CLASSES[CR.cls], lore=CR_RACE_LORE[CR.race], er=B.RACES[CR.race];
-    $('create').style.setProperty('--cr46-accent',lore.tone);$('create').dataset.step=st;
-    $('cr-steps').innerHTML=CR_STEPS.map(function(t,i){return '<span class="stp'+(i===st?' on':'')+'"'+(i===st?' aria-current="step"':'')+'><span class="cr46-stepnum">'+(i+1)+'</span>'+esc(t)+'</span>';}).join('');
-    $('cr48-races').innerHTML=Object.keys(RACES).map(function(key){return '<button type="button" class="cr48-race" data-race="'+key+'" aria-pressed="'+(CR.race===key)+'"><span class="cr48-mini">'+creationRaceIcon(key,RACES[key].name)+'</span><span>'+esc(RACES[key].name)+'</span></button>';}).join('');
-    $('cr-stage').innerHTML=cr47StageHtml(CR.race,st===0?null:CR.cls);
+    $('create').style.setProperty('--creator-accent',lore.tone);$('create').dataset.step=st;
+    $('cr-steps').innerHTML=CR_STEPS.map(function(t,i){return '<span class="stp'+(i===st?' on':'')+'"'+(i===st?' aria-current="step"':'')+'><span class="creator-stepnum">'+(i+1)+'</span>'+esc(t)+'</span>';}).join('');
+    $('screen-races').innerHTML=Object.keys(RACES).map(function(key){return '<button type="button" class="screen-race" data-race="'+key+'" aria-pressed="'+(CR.race===key)+'"><span class="screen-mini">'+creationRaceIcon(key,RACES[key].name)+'</span><span>'+esc(RACES[key].name)+'</span></button>';}).join('');
+    $('cr-stage').innerHTML=creatorStageHtml(CR.race,st===0?null:CR.cls);
     $('cr-cap').textContent=st===0?lore.home:rc.name+' · '+c.name;
     $('cr-namebox').hidden=st!==2;
     $('cr-go').textContent=st<2?'Далее':'Создать героя';
     $('cr-back').textContent=st>0?'Назад':'Мои герои';
     let page='';
     if(st===0){
-      page='<h2 class="cr48-title">'+esc(rc.name)+'</h2><div class="az53-actions"><button type="button" class="az53-action" data-az53-kind="race" data-az53-race="'+CR.race+'">История народа</button></div>'+az53AbilityRow(CR.race,er);
+      page='<h2 class="screen-title">'+esc(rc.name)+'</h2><div class="skillinfo-actions"><button type="button" class="skillinfo-action" data-skillinfo-kind="race" data-skillinfo-race="'+CR.race+'">История народа</button></div>'+skillinfoAbilityRow(CR.race,er);
     }else if(st===1){
-      page='<h2 class="cr48-title">Выберите класс</h2><div class="cr48-classes" role="group" aria-label="Класс героя">'+CR_CLASSES.map(function(key){const cl=B.CLASSES[key],ok=crAllowed(key);return '<button type="button" class="cr48-class" data-crcls="'+key+'" aria-pressed="'+(CR.cls===key)+'" aria-disabled="'+!ok+'"><span>'+classBadge(key)+'</span><span>'+esc(cl.name)+(ok?'':'<small>недоступен</small>')+'</span></button>';}).join('')+'</div><div class="az53-actions"><button type="button" class="az53-action" data-az53-kind="class" data-az53-class="'+CR.cls+'">'+esc(c.name)+': класс и специализации</button></div><p class="az53-hint">Сейчас: '+esc(B.specOf(CR.cls,startSpec(CR.cls)).name)+'. Другие специализации открываются с '+SPEC_LEVEL+' уровня.</p>';
+      page='<h2 class="screen-title">Выберите класс</h2><div class="screen-classes" role="group" aria-label="Класс героя">'+CR_CLASSES.map(function(key){const cl=B.CLASSES[key],ok=crAllowed(key);return '<button type="button" class="screen-class" data-crcls="'+key+'" aria-pressed="'+(CR.cls===key)+'" aria-disabled="'+!ok+'"><span>'+classBadge(key)+'</span><span>'+esc(cl.name)+(ok?'':'<small>недоступен</small>')+'</span></button>';}).join('')+'</div><div class="skillinfo-actions"><button type="button" class="skillinfo-action" data-skillinfo-kind="class" data-skillinfo-class="'+CR.cls+'">'+esc(c.name)+': класс и специализации</button></div><p class="skillinfo-hint">Сейчас: '+esc(B.specOf(CR.cls,startSpec(CR.cls)).name)+'. Другие специализации открываются с '+SPEC_LEVEL+' уровня.</p>';
     }else{
-      page='<h2 class="cr48-title">Имя героя</h2><div class="cr48-summary">'+classBadge(CR.cls)+'<span>'+esc(rc.name)+' · '+esc(c.name)+'<small>Уровень 1 · Альянс</small></span></div><label class="cr46-name-label" for="cr-name">Как зовут героя?</label><p class="cr48-note" id="cr46-name-hint">От 2 до 12 букв, без пробелов и цифр.</p>';
+      page='<h2 class="screen-title">Имя героя</h2><div class="screen-summary">'+classBadge(CR.cls)+'<span>'+esc(rc.name)+' · '+esc(c.name)+'<small>Уровень 1 · Альянс</small></span></div><label class="creator-name-label" for="cr-name">Как зовут героя?</label><p class="screen-note" id="creator-name-hint">От 2 до 12 букв, без пробелов и цифр.</p>';
     }
     $('cr-page').innerHTML=page;
-    if(st===2)$('cr-name').setAttribute('aria-describedby','cr46-name-hint');else $('cr-name').removeAttribute('aria-describedby');
+    if(st===2)$('cr-name').setAttribute('aria-describedby','creator-name-hint');else $('cr-name').removeAttribute('aria-describedby');
     startCrGallery(CR.race,st===0?null:CR.cls,'cr-stage');
-    const pane=$('cr-page').parentElement;if(pane&&window.__az54Step!==CR.step)pane.scrollTop=0;window.__az54Step=CR.step;
+    const pane=$('cr-page').parentElement;if(pane&&window.__mobileStep!==CR.step)pane.scrollTop=0;window.__mobileStep=CR.step;
   }
 
 
@@ -163,7 +163,7 @@ function renderCreate() {
   $('sel-all-dialog').addEventListener('click',function(ev){if(ev.target===this)this.close();});
   $('sel-all-list').addEventListener('click',function(ev){const b=ev.target.closest('[data-char]');if(!b)return;closeDel();S.cur=b.dataset.char;save();renderSelect();$('sel-all-dialog').close();$('sel-enter').focus();});
   function renderSelect() {
-/* AZ51 selected hero context */window.__az51GetSelected=function(){const c=curChar();return c?{id:c.id,name:c.name,race:c.race,cls:c.cls,level:c.level}:null;};Promise.resolve().then(function(){window.dispatchEvent(new Event('az51-selected'));});
+/* CHARSEL selected hero context */window.__charselGetSelected=function(){const c=curChar();return c?{id:c.id,name:c.name,race:c.race,cls:c.cls,level:c.level}:null;};Promise.resolve().then(function(){window.dispatchEvent(new Event('charsel-selected'));});
 
     const c = curChar();
     stopCrGallery();
@@ -174,7 +174,7 @@ function renderCreate() {
     $('sel-new').disabled = S.chars.length >= 10;
     $('sel-new').textContent = S.chars.length >= 10 ? 'Достигнут лимит: 10/10' : 'Создать персонажа';
     $('sel-enter').disabled = !c;
-    $('sel-stage').innerHTML = c ? cr47StageHtml(c.race,c.cls) : '<div class="cr47-empty"><h2>Ваша история впереди</h2><p>Создайте первого героя.</p></div>';
+    $('sel-stage').innerHTML = c ? creatorStageHtml(c.race,c.cls) : '<div class="creator-empty"><h2>Ваша история впереди</h2><p>Создайте первого героя.</p></div>';
     $('sel-name').textContent = c ? c.name : '';
     $('sel-name').style.setProperty('--cc', c ? 'var(--c-' + c.cls + ')' : 'var(--ink)');
     $('sel-info').textContent = c ? c.level + ' ур. · ' + RACES[c.race].name + ' · Альянс' : '';
@@ -188,7 +188,7 @@ function renderCreate() {
     window.AzerothAudio.enter(c.zone || 'elwynn', function () { enterWorldReady(c); });
   }
   function enterWorldReady(c) {
-    migrateV57(c);if(c.v57onboarding&&!qDoneFor57(c,'tutorial57_team'))S.compAll=false;
+    fixHeroPlace(c);if(c.onboarding&&!qDoneFor(c,'tutorial_team'))S.compAll=false;
     c.lastEntered = Math.max(Date.now(), ...S.chars.map(function(h) { return (h.lastEntered || 0) + 1; }));
     S.hero = c; S.main = c.cls; S.party = cleanParty(c.party, c.cls); S.specs = cleanSpecs(c.specs); S.level = c.level; syncLevel(); compFilter();
     S.pick = null; S.qsel = null; S.view = null;
@@ -234,7 +234,7 @@ function renderCreate() {
     }
     renderCreate();
   });
-  $('cr48-races').addEventListener('click', function(ev) {
+  $('screen-races').addEventListener('click', function(ev) {
     const button=ev.target.closest('[data-race]');if(!button||!RACES[button.dataset.race])return;
     CR.race=button.dataset.race;
     if(!crAllowed(CR.cls))CR.cls=RACES[CR.race].classes[0];
@@ -254,7 +254,7 @@ function renderCreate() {
     if (!/^[A-Za-zА-Яа-яЁё]{2,12}$/.test(raw)) { $('cr-msg').textContent = raw ? 'Имя: от 2 до 12 букв, без пробелов, цифр и знаков.' : 'Введи имя героя.'; $('cr-name').focus(); return; }
     const name = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
     if (S.chars.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { $('cr-msg').textContent = 'Имя «' + name + '» уже занято другим персонажем.'; $('cr-name').focus(); return; }
-    const c = { ...(ARMS_HERO_MODE ? { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V } : {}), intro:{elwynn:1}, v57onboarding:true, v57migrated:true,zone:'elwynn',at:'goldshire',pos:spot('goldshire'), id: newId(), name: name, race: CR.race, cls: CR.cls, look: Object.assign({}, CR.look), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
+    const c = { ...(ARMS_HERO_MODE ? { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V } : {}), intro:{elwynn:1}, onboarding:true,zone:'elwynn',at:'goldshire',pos:spot('goldshire'), id: newId(), name: name, race: CR.race, cls: CR.cls, look: Object.assign({}, CR.look), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
     const from = curChar();
     if (from) { c.money = from.money || 0; c.res = from.res || 0; from.money = 0; from.res = 0; }
     withStarterKit(c, null); /* PLAY-18 */

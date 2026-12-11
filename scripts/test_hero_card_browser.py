@@ -21,7 +21,7 @@ coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r
         'g3': {'cls': 'warlock', 'n': 'Нокс', 'sp': 'affliction', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 3}}
 hero = {'id': 'card-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3'],
         'specs': {'me': 'prot', 'warrior': 'prot', 'g1': 'holy', 'g2': 'fire', 'g3': 'affliction'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
-        'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
+        'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 LOG = "()=>document.getElementById('log').textContent"
 CARD = """()=>{const c=document.getElementById('card');if(c.hidden)return null;const bar=s=>{const b=c.querySelector('.az-card-bar.'+s);return b?[+b.getAttribute('aria-valuenow'),+b.getAttribute('aria-valuemax')]:null};
   return {hero:c.classList.contains('az-hero-card'),name:(c.querySelector('h3')||{}).textContent,sub:(c.querySelector('.sb')||{}).textContent,badge:!!c.querySelector('.az-card-h .az-badge'),

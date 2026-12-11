@@ -6,16 +6,16 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `rr_hilary` (возвращён) | Nida's Necklace (quest) | 15 | 10 | — | 1450 |
-| `rr_lunch1` (возвращён) | A Free Lunch | 15 | 12 | — | 550 |
-| `rr_lunch2` (возвращён) | Visit the Herbalist | 15 | 12 | rr_lunch1 | 270 |
-| `rr_lunch3` (возвращён) | Delivering Daffodils | 15 | 12 | rr_lunch2 | 270 |
+| `rr_hilary` | Nida's Necklace (quest) | 15 | 10 | — | 1450 |
+| `rr_lunch1` | A Free Lunch | 15 | 12 | — | 550 |
+| `rr_lunch2` | Visit the Herbalist | 15 | 12 | rr_lunch1 | 270 |
+| `rr_lunch3` | Delivering Daffodils | 15 | 12 | rr_lunch2 | 270 |
 | `rr_gnolls` | Encroaching Gnolls | 16 | 10 | — | 290 |
 | `rr_tools` | The Lost Tools | 16 | 10 | — | 875 |
 | `rr_assess` | Assessing the Threat | 17 | — | rr_gnolls | 950 |
 | `rr_goulash` | Redridge Goulash (quest) | 18 | 10 | — | 1350 |
-| `rr_messenger5` (возвращён) | Messenger to Darkshire | 18 | 18 | rr_messenger4 | 1000 |
-| `rr_messenger6` (возвращён) | Messenger to Darkshire (2) | 18 | 18 | rr_messenger5 | 340 |
+| `rr_messenger5` | Messenger to Darkshire | 18 | 18 | rr_messenger4 | 1000 |
+| `rr_messenger6` | Messenger to Darkshire (2) | 18 | 18 | rr_messenger5 | 340 |
 | `rr_whelps` | Underbelly Scales | 18 | 14 | rr_shoes2 | 1700 |
 | `rr_baying` | A Baying of Gnolls | 20 | 15 | rr_shoes2 | 1150 |
 | `rr_bridge` | The Everstill Bridge | 20 | 15 | — | 1550 |
@@ -23,7 +23,7 @@
 | `rr_fish` | Selling Fish | 21 | 16 | — | 1250 |
 | `rr_howler` | Howling in the Hills | 21 | 15 | rr_baying | 2000 |
 | `rr_menace` | Blackrock Menace | 21 | 15 | — | 1650 |
-| `rr_eye3` (возвращён) | Looking Further | 22 | 20 | rr_eye2 | 1750 |
+| `rr_eye3` | Looking Further | 22 | 20 | rr_eye2 | 1750 |
 | `rr_law` | Solomon's Law | 23 | 17 | — | 1850 |
 | `rr_shadow` | Shadow Magic | 23 | 18 | — | 2300 |
 | `rr_bellygrub` | An Unwelcome Guest | 24 | 19 | — | 1950 |

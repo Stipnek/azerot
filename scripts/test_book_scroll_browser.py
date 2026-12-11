@@ -13,7 +13,7 @@ with sync_playwright() as p:
         page.on('pageerror',lambda e:err.append(str(e)))
         page.route('https://**/*',lambda r:r.abort())
         page.goto(url,wait_until='domcontentloaded',timeout=90000); page.wait_for_function('!!(window.Battle&&Battle.armsIntegrated)')
-        page.evaluate("""({key,normal})=>{const level=2,cls='priest';const h={id:'bk',name:'Кулл',cls,race:'dwarf',level,xpCurve:2,hxp:{me:Battle.xpAt(level)},specs:{},party:['me'],armsTalents:{},items:{},gear:{},money:271,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},v57migrated:true,v57onboarding:false,tav:{st:21,coll:{}}};
+        page.evaluate("""({key,normal})=>{const level=2,cls='priest';const h={id:'bk',name:'Кулл',cls,race:'dwarf',level,xpCurve:2,hxp:{me:Battle.xpAt(level)},specs:{},party:['me'],armsTalents:{},items:{},gear:{},money:271,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},onboarding:false,tav:{st:21,coll:{}}};
           localStorage.setItem(normal,'{"chars":[]}');localStorage.setItem(key,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}));}""",dict(key=KEY,normal=NORMAL))
         page.reload(wait_until='domcontentloaded'); expect(page.locator('#pa-entry')).to_have_attribute('data-state','ready')
         page.locator('#pa-enter').click(); page.locator('#sel-enter').click(); page.locator('#bnav [data-tab="book"]').click()

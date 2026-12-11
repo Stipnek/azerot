@@ -19,7 +19,7 @@ URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/spec-pick'); out.mkdir(parents=True, exist_ok=True)
 BASE = {'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'xpCurve': 2, 'party': ['me'], 'items': {}, 'gear': {}, 'money': 0,
-        'q': {'threat': 3, 'wolves': 2}, 'zone': 'elwynn', 'at': 'abbey', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False,
+        'q': {'threat': 3, 'wolves': 2}, 'zone': 'elwynn', 'at': 'abbey', 'intro': {'elwynn': 1}, 'onboarding': False,
         'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 SAVE = """(d)=>{const h=d.h;h.hxp={me:d.short?Battle.xpAt(d.lv+1)-1:Battle.xpAt(d.lv)};h.level=d.lv;
   localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}"""

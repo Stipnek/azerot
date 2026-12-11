@@ -63,7 +63,7 @@
   /* Повторяемые данжи (решено 16 ноября): после первой сдачи квест снова можно взять — опыт и деньги дают, камни призыва нет. */
   function qRepN(k) { return (S.hero && S.hero.rep && S.hero.rep[k]) || 0; }
   function qDone(k) { return qState(k) === 3 || qRepN(k) > 0; }
-  function qNeedMet(q) { if(!q)return false;if(q.v57intro&&!S.hero?.v57onboarding)return false;if(!q.v57intro&&S.hero?.v57onboarding&&!qDone('tutorial57_team'))return false;return (!q.minLevel || hLevel('me') >= q.minLevel) && (q.need || []).every(function(k){return qDone(k);}); }
+  function qNeedMet(q) { if(!q)return false;if(q.tutorial&&!S.hero?.onboarding)return false;if(!q.tutorial&&S.hero?.onboarding&&!qDone('tutorial_team'))return false;return (!q.minLevel || hLevel('me') >= q.minLevel) && (q.need || []).every(function(k){return qDone(k);}); }
   function qOpen(i) { return S.allQ || qNeedMet(QUESTS[i]); }
   function dlyLeft(k) { const t = S.hero && S.hero.dly && S.hero.dly[k]; return t ? Math.max(0, t - Date.now()) : 0; }
   function leftTxt(ms) { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return (h ? h + ' ч ' : '') + (m % 60) + ' мин'; }

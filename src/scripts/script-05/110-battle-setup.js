@@ -144,7 +144,7 @@
       eskills: d.skills || [], phases: d.phases || [], onDeath: d.onDeath || null,
       cd: {}, effects: [], tm: st.rnd() * 150, threat: {}, aggro: null, flags: {},
     };
-    if(key==='v56_morbent' && st.morbentsBane){e.armor=.12;}
+    if(key==='morbentFel' && st.morbentsBane){e.armor=.12;}
     st.enemies.push(e);
     return e;
   }

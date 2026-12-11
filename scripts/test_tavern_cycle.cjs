@@ -9,7 +9,7 @@ function fixture(options={}){
  const card={setAttribute(){},removeAttribute(){},getAnimations:()=>[],animate(frames,timing){let resolve,reject;const finished=new Promise((a,b)=>{resolve=a;reject=b;});const animation={frames,timing,finished,resolve,reject,cancel(){events.cancelled++;reject(Error('cancelled'));}};events.animations.push(animation);return animation;}};
  const stage={isConnected:true,classList:{contains:name=>name==='flip'},querySelector:()=>card};
  const c={S:{hero:{id:'original'}},PULL_COST:50,tavBusy:null,reduced:!!options.reduced,ready:options.ready!==false,
- $:id=>id==='tv-stage'?(options.idle?null:stage):id==='tavsheet'?sheet:button,tavReady:()=>c.ready,v571CanFree:()=>!!options.free,
+ $:id=>id==='tv-stage'?(options.idle?null:stage):id==='tavsheet'?sheet:button,tavReady:()=>c.ready,tavernCanFree:()=>!!options.free,
  tvToast:(text)=>events.toasts.push(text),getComputedStyle:()=>({transform:'matrix3d(open)'}),
  tavPullResolved(){events.draws++;},events};
  vm.createContext(c);vm.runInContext(wrapper,c);

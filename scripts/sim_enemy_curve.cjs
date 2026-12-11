@@ -18,7 +18,7 @@ function mainOf(cls, L) {
 }
 function party(main, enc, L, full) {
   if (enc.size === 1) return [main];
-  // Early game (below 10): only the free onboarding companion (script-06 v57Hire: priest holy for a warrior main, else warrior prot).
+  // Early game (below 10): only the free onboarding companion (script-06 tutorialHire: priest holy for a warrior main, else warrior prot).
   const free = main.cls === 'warrior' ? { cls: 'priest', spec: 'holy', level: L } : { cls: 'warrior', spec: 'prot', level: L };
   if (L < 10 && enc.size < 5 && !full) return [main, free];
   const p = [main, { cls: 'warrior', spec: 'prot', level: L }, { cls: 'priest', spec: 'holy', level: L }];
@@ -50,7 +50,7 @@ function worst(encKey, L, full) {
 const rows = [];
 const fmt = x => (100 * x).toFixed(0) + '%';
 const skip = new Set(['test']);
-const encs = Object.entries(B.ENCOUNTERS).filter(([k, e]) => !skip.has(k) && e.type !== 'talk' && e.enemies.length && e.level <= MAXL && !e.enemies.some(x => /dummy/.test(x)));
+const encs = Object.entries(B.ENCOUNTERS).filter(([k, e]) => !skip.has(k) && e.type !== 'talk' && e.enemies.length && e.level <= MAXL && !e.enemies.some(x => /dummy/i.test(x)));
 encs.sort((a, b) => a[1].level - b[1].level);
 console.log('| encounter | lvl | type | hero lvl | worst class | worst win | worst HP left | avg actions | timeouts | classes <95% |');
 console.log('|---|---|---|---|---|---|---|---|---|---|');

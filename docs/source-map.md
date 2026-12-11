@@ -1,4 +1,27 @@
-# Карта исходника: `script-05` (движок) и `script-06` (интерфейс)
+# Карта исходника
+
+## Где что живёт (2026-12-11, правило 10 в [PLAN.md](PLAN.md))
+
+Правка вносится в источник своей системы, не новым проходом поверх. Имена — по системе, не по версии (`scripts/test_no_version_names.cjs`).
+
+| Система | Источник |
+|---|---|
+| Квесты: записи, бои (`enc`), сбор, сопровождение, порядок | `src/quests/zones/*.json` → `scripts/build_quest_data.py` → `src/generated/quest-data.json`; применение — `script-06/370-late-passes-boot.js` ([MACHINE.md](quests/MACHINE.md)) |
+| Обучающие квесты (4 у инструктора Златоземья) | записи с `"tutorial": true` в `src/quests/zones/elwynn.json`; действия — `tutorialHire`, `completeTutorialParty` в `script-06/260-world-content.js` |
+| Классы, умения, враги, бои движка, опыт, кривые | `src/scripts/script-05/*.js` (участки ниже) |
+| Места, дороги, зоны карты | `script-06/260-world-content.js`, `280-zones-travel.js`, `src/core/world-maps.js` (перенос в данные — ЧИСТКА-1) |
+| Таверна: услуги, каталог героев | `script-06/270-tavern-catalog.js`, стили `src/styles-23.css` |
+| Сохранение героя и его поля | `script-06/060-starter-load-save.js` (`cleanChar`) |
+| Создание героя, выбор фракции, выбор персонажа | `script-06/250-create-select.js`; `script-09` (галерея образов, `looks-`), `script-10` (фракции, `faction-`), `script-11` (выбор/удаление, `charsel-`), `script-12` (гербы, `crest-`); стили `creator-`/`screen-` в `styles-13…15, 19` |
+| Справка о расах, классах и умениях | `script-13` (данные), `script-14` (`skillinfo-`) |
+| Мобильная вёрстка, клавиатура, имена героев | `script-15` (`mobile-`, `heroNameFor`) |
+| Кнопки услуг на карте (таверна, полигон) | `script-17` |
+| Выбор спутника в отряд, его сумка | классы `compbag-` (`script-06/120-candidate-picker.js`, стили) |
+| Иконки | `script-04` (`az-asset-manifest`), `script-06/100-icons-registry.js` |
+
+---
+
+## Нарезка `script-05` (движок) и `script-06` (интерфейс), 2026-12-04
 
 Статус: **предложение границ нарезки, только документ.** Код не менялся. Ревизия: main `096c463` (= `a990238` + промпт PR #61). Разметка и связи получены разбором исходника парсером TypeScript (`ts.createSourceFile`, верхний уровень тела IIFE) 2026-12-04. Скрипт анализа в репозиторий не добавлен; если нужен для шага 2, его можно положить в `scripts/` отдельным коммитом. Решение по границам принимает владелец.
 
@@ -8,7 +31,7 @@
 
 | Файл | Строк | Байт | Предложено участков | Самый крупный |
 |---|---|---|---|---|
-| `src/scripts/script-05.txt` | 2 895 | 402 204 | 26 | `200-zones-duskwood-v56`, 75,8 КБ в 7 строках |
+| `src/scripts/script-05.txt` | 2 895 | 402 204 | 26 | `200-zones-duskwood`, 75,8 КБ в 7 строках |
 | `src/scripts/script-06.txt` | 5 130 | 633 014 | 38 | `260-world-content`, 100 КБ в 199 строках |
 
 - Поправка к промпту: script-06 весит **633 КБ, а не 1 МБ**. 1 052 504 байта он весил до этапа 2, пока в нём было base64 окна талантов и звуков, которое теперь лежит в `src/generated/`.
@@ -50,7 +73,7 @@
 | `170-step` | 2097–2135 | 3.2 | step, checkEnd | 080 090 120 130 150 160 220 | 180 250 |
 | `180-dungeons` | 2136–2230 | 6.3 | DUNGEON_CURVE, DUNGEONS, LOOT, забег по комнатам | 000 030 040 110 120 170 | 110 250 |
 | `190-zones-westfall-redridge` | 2231–2297 | 18.8 | враги и бои Западного края и Красногорья | 030 | — |
-| `200-zones-duskwood-v56` | 2298–2304 | 75.8 | Темнолесье и v56: две пары строк данных 3–52 КБ | 030 | — |
+| `200-zones-duskwood` | 2298–2304 | 75.8 | Темнолесье и v56: две пары строк данных 3–52 КБ | 030 | — |
 | `205-creature-schools` | новый, 2026-12-05 | 5.5 | типы существ Classic (`ENEMY_CREATURE` → `ENEMIES[k].creature`), школы магии (`SKILL_SCHOOL`, `ENEMY_SCHOOL`, `schoolOf`), сопротивления `resist[школа]`, `bleedImmune` (механизмы и элементали) | 010 030 200 | 100 110 120 130 150 220 250 |
 | `210-arms-proto` | 2305–2458 | 12.7 | прототип Оружия: дерево, валидатор, бонусы, сохранение | 010 020 120 240↓ 250↓ | 020 080 090 110 120 220 250 |
 | `220-warrior-classic` | 2459–2620 | 21.9 | тренер воина, стойки, Рывок (`warriorCharge`, шаг 3б), warriorTurn, armsProtoAct, armsLoad/Save | 010 020 030 040 120 130 210 240↓ | 100 110 120 150 250 |
@@ -101,7 +124,7 @@
 | `240-scenes` | 3066–3142 | 11.0 | фоны боёв | — | 130 220 |
 | `250-create-select` | 3143–3399 | 24.3 | создание и выбор персонажа, enterWorld | 000 010 060 070 080 100 130 170 180 260↓ 280↓ 320↓ | 350 370 |
 | `260-world-content` | 3400–3598 | 100.0 | PLACES, ROADS, QUESTS, ZONES, Темнолесье, v56/v57 миграции | 000 010 060 080 110 190 270↓ 280↓ 300↓ 350↓ | 15 участкам |
-| `270-v571-services` | 3599–3624 | 8.9 | v571: услуги, бесплатный призыв, каталог | 000 010 070 080 100 110 120 190 260 300↓ 320↓ 360↓ | 110 190 260 370 |
+| `270-tavern-catalog` | 3599–3624 | 8.9 | v571: услуги, бесплатный призыв, каталог | 000 010 070 080 100 110 120 190 260 300↓ 320↓ 360↓ | 110 190 260 370 |
 | `280-zones-travel` | 3625–3817 | 17.9 | зоны, интро, Рыбья опасность, дороги, walkTo, travel, goTake/goTurn/goDo | 000 010 060 070 080 100 130 220 260 290↓ 300↓ 310↓ 350↓ | 10 участкам |
 | `290-quest-story-gather` | 3818–4001 | 29.2 | пересказ квеста, сбор в Элвинне | 000 010 020 060 080 130 180 190 260 280 300↓ 310↓ 320↓ 350↓ | 280 310 350 |
 | `300-ambush-quest-state-xp` | 4002–4148 | 12.5 | засада, состояние квестов, деньги, giveXp, новый уровень, звуки | 000 010 060 070 080 130 180 260 280 340↓ | 16 участкам |
@@ -121,7 +144,7 @@
    - `370`, строки 5027–5030: последние проходы по `QUESTS` (удаление квестов v57, пилот Игана) — дописывают `260`.
    - `060`/`070`: `save()` и правила спека лежат между панелью героя и помощниками уровней.
    - `200` смешивает карту мира (`wm*`) и отрисовку полигона; открытие полигона лежит в `190` рядом с таверной.
-   - `270-v571-services` — интерфейс услуг внутри блока данных мира.
+   - `270-tavern-catalog` — интерфейс услуг внутри блока данных мира.
 3. **`260-world-content`** (100 КБ) — почти чистые данные и миграции квестов; кандидат в `src/generated/` или данные в отдельном шаге.
 4. **`140`**: после `SLICE1_SKILL_BAR_END` идут `cleanSkillBars` и `renderSkillBar`; они относятся к панели боя, поэтому оставлены в том же участке.
 
@@ -146,13 +169,13 @@
 | 06 `200` | `test_free_travel` (`wmOpen`) |
 | 06 `210` | `test_stone_drop`, `test_world_drop` (`creditBattleCoins`, `…DropReceipts`) |
 | 06 `220` | `test_deadmines_loot` (`deadminesGearDialog`, `runNext`) |
-| 06 `260` | `test_player_new_stars` (`v57Hire`) |
+| 06 `260` | `test_player_new_stars` (`tutorialHire`) |
 | 06 `280` | `test_free_travel` (`zoneSync`, `crossZone`), `test_world_travel_hint` (`worldTravelHint`, `polyBtn`) |
 | 06 `300` | `test_coin_display` (`Q_MARK`, `moneyParts`), `test_free_dungeon` (`giveXp`) |
 | 06 `310` | `test_quest_compact_receipt` (`azItemReceiptHtml`, `turnIn`), `test_world_drop`, `test_quest_receipts` (`questItemReceipt`), `test_free_dungeon` (`questRewardEncounter`) |
 | 06 `320` | `test_quest_receipts` (`navOff`) |
 | 06 `330` | `test_hero_tree_navigation.py` (`HERO_TREE_VIEW_*`) |
-| 06 `360` | `test_inventory_comparison`, `test_inventory_layout` (`azGearStatRows`, `renderV56Gear`, `azGearTypeCount`), `test_vendor` |
+| 06 `360` | `test_inventory_comparison`, `test_inventory_layout` (`azGearStatRows`, `renderGearPanel`, `azGearTypeCount`), `test_vendor` |
 | 06, много участков | `test_spec15_transition` вырезает 35 функций из `010`, `020`, `050`, `060`, `070`, `080`, `180` |
 
 Требование к нарезке: якоря вида `'  function X('` должны остаться **уникальными в склеенном тексте**. Сейчас так и есть, и при нарезке без правок текста так и останется.

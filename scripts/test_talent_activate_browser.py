@@ -12,7 +12,7 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,director
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 URL='http://127.0.0.1:%d/combined.html'%srv.server_port
 h={'id':'a1','name':'Брам','race':'dwarf','cls':'warrior','level':20,'xpCurve':2,'hxp':{},'party':['me'],'specs':{'me':'arms','warrior':'arms'},'armsTalents':{'ihs':3,'impcharge':2},
-   'items':{},'gear':{},'money':0,'q':{},'zone':'elwynn','at':'goldshire','intro':{'elwynn':1},'v57migrated':True,'v57onboarding':False,'starterKit':1,'tav':{'st':0,'coll':{}}}
+   'items':{},'gear':{},'money':0,'q':{},'zone':'elwynn','at':'goldshire','intro':{'elwynn':1},'onboarding':False,'starterKit':1,'tav':{'st':0,'coll':{}}}
 with sync_playwright() as p:
   b=p.chromium.launch()
   for vname,vp in [('phone',dict(width=412,height=915)),('desktop',dict(width=1280,height=800))]:

@@ -16,9 +16,9 @@
     if (tavBusy) return;
     const t = tavOf(); if (!t) return;
     $('tav-stones').textContent = '💎 ' + t.st;
-    $('tav-pull').disabled = !v571CanFree()&&t.st<PULL_COST;
-    $('tav-pull').textContent=v571CanFree()?'Бесплатный призыв':'Призыв героя · '+PULL_COST+' 💎';
-    v571TavControls();
+    $('tav-pull').disabled = !tavernCanFree()&&t.st<PULL_COST;
+    $('tav-pull').textContent=tavernCanFree()?'Бесплатный призыв':'Призыв героя · '+PULL_COST+' 💎';
+    tavernControls();
     if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div><p>Нажми на карту или «Призыв героя». Полученного героя добавляй через «+» во вкладке «Отряд».</p></div>';
     $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length;
   }
@@ -27,7 +27,7 @@
   const TV_BUZZ = [0, 0, 25, [40, 40, 70], [60, 40, 60, 40, 160]];
   const TV_KIND = { new: 'Новый герой!', merge: 'Дубль: +1 ★', ascend: 'Новая редкость!', maxmerge: 'Предел' };
   let tavBusy = null, tvRaf = 0, tvToastTm = 0;
-  function tavReady() { const t = tavOf(); return !!t && (v571CanFree()||t.st>=PULL_COST); }
+  function tavReady() { const t = tavOf(); return !!t && (tavernCanFree()||t.st>=PULL_COST); }
   function tvStars(k, nw) {
     let h = '';
     for (let i = 0; i < 5; i++) h += '<span class="tv-s' + (i < k ? ' on' : '') + (i === nw ? ' nw' : '') + '" style="--i:' + i + '">' + (i < k ? '★' : '☆') + '</span>';
@@ -98,7 +98,7 @@
   function cancelTavReverse() {
     const pending=tavReversePending;if(!pending)return;
     tavReversePending=null;pending.animation?.cancel();pending.card.removeAttribute('aria-busy');
-    const button=$('tav-pull');if(button){button.disabled=!tavReady();button.textContent=v571CanFree()?'Бесплатный призыв':'Призыв героя · '+PULL_COST+' 💎';}
+    const button=$('tav-pull');if(button){button.disabled=!tavReady();button.textContent=tavernCanFree()?'Бесплатный призыв':'Призыв героя · '+PULL_COST+' 💎';}
   }
   function tavPull() {
     if(tavReversePending)return;
@@ -123,15 +123,15 @@
   function tavPullResolved() {
 
     if (tavBusy) { tavBusy.skip(); return; }
-    if(v571CanFree()){v57Hire();return;}
+    if(tavernCanFree()){tutorialHire();return;}
     const t = tavOf(); if (!t || t.st < PULL_COST) return;
     const s0 = t.st;
     t.st -= PULL_COST;
     renderHead();
     let roll = Math.random() * 100, rar = 0, acc = 0;
     for (let i = 0; i < RAR.length; i++) { acc += RAR[i].w; if (roll < acc) { rar = i; break; } }
-    let cls,sp;if(rar===4){const L=AZ54_LEG[Math.floor(Math.random()*AZ54_LEG.length)];cls=L.cls;sp=L.sp;}else{const cs=Object.keys(B.CLASSES);cls=cs[Math.floor(Math.random()*cs.length)];const ss=Object.keys(B.CLASSES[cls].specs);sp=ss[Math.floor(Math.random()*ss.length)];}
-    const c=B.CLASSES[cls],sk=Object.keys(c.specs),nm=az54HeroName(cls,sp,rar);
+    let cls,sp;if(rar===4){const L=HERO_NAMES_LEG[Math.floor(Math.random()*HERO_NAMES_LEG.length)];cls=L.cls;sp=L.sp;}else{const cs=Object.keys(B.CLASSES);cls=cs[Math.floor(Math.random()*cs.length)];const ss=Object.keys(B.CLASSES[cls].specs);sp=ss[Math.floor(Math.random()*ss.length)];}
+    const c=B.CLASSES[cls],sk=Object.keys(c.specs),nm=heroNameFor(cls,sp,rar);
     /* та же линия: класс + спек + редкость выпадения */
     const id0 = Object.keys(t.coll).find(function (k) { const g = t.coll[k]; return g.cls === cls && g.sp === sp && g.br === rar; });
     const cur = id0 ? t.coll[id0] : null;
