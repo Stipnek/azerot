@@ -101,22 +101,11 @@
     $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">В путь: ' + esc(Z.name) + '</div>');
     S.walk = { skip: fin }; tm = setTimeout(fin, 1100);
   }
-  /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв. Бои с мурлоками ушли в дейлик «Запеканка из мурлоков». */
-  const TALK = { scene: 'forest', type: 'talk', size: 1, tip: 'Просто поговори: боя не будет.', enemies: [] };
-  Object.assign(B.ENCOUNTERS.fishy, TALK, { enrage: null, level: 7, text: 'Реми Повторюха шепчет, что мурлоки лезут вверх по ручьям восточного Элвинна. Поговори об этом с маршалом Дугханом' });
-  Object.assign(B.ENCOUNTERS.lost_guards, TALK, { enrage: null, level: 7, tip: '', verb: 'Искать', text: 'Страж Томас потерял двух стражей, Рольфа и Малакая. Иди вдоль реки на север и найди их' });
-  Object.assign(B.ENCOUNTERS.rolf, TALK, { enrage: null, level: 7, tip: '', verb: 'Искать', text: 'У воды нашли следы Рольфа. Загляни в деревню мурлоков и узнай, что с ним' });
-  B.ENCOUNTERS.further_concerns = Object.assign({ name: 'Новые опасения', place: 'Восточная вырубка', level: 7, verb: 'Поехать к Томасу', text: 'Маршал Дугхан не уверен, что мурлоки опасны. Съезди к стражу Томасу на восточный мост и спроси сам' }, TALK);
-  B.ENCOUNTERS.thomas_report = Object.assign({ name: 'Донесение Томаса', place: 'Златоземье', level: 8, text: 'Расскажи маршалу Дугхану о гибели Рольфа и Малакая: мурлоков на востоке не сдержать' }, TALK);
+  /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). Бои с мурлоками — в «Запеканке из мурлоков». */
   const MC = [['mc1', 'Слой 1: мелкая рыбёшка', 'Мрглрглрг! Первая стайка мурлоков вылезла из воды'], ['mc2', 'Слой 2: серединка', 'Мурлоки лезут слоем потолще'], ['mc3', 'Слой 3: подрумяненная корочка', 'Последний слой: мурлоки уже кипят от злости']];
   MC.forEach(function (m) { B.ENCOUNTERS[m[0]] = { room: true, enrage: { after: 200, every: 10, step: 0.15 }, name: m[1], place: 'Озеро Стоун-Кэрн', scene: 'forest', type: 'dungeon', size: 1, level: 5, xpMult: 0.5, text: m[2], tip: 'Между слоями герой немного восстанавливается.', enemies: ['murloc', 'murloc', 'murloc'] }; });
   B.DUNGEONS.murlocs = { name: 'Запеканка из мурлоков', place: 'Озеро Стоун-Кэрн', type: 'dungeon', size: 1, level: 5, elite: false, daily: true, scene: 'forest', rests: 0, rooms: ['mc1', 'mc2', 'mc3'],
     text: 'Три слоя по три мурлока, соло: их тут всегда много. ХП переносятся между слоями', tip: 'Подрумянь каждый слой, но береги ХП: отдыха между слоями нет.' };
-  QUESTS.forEach(function (q) { const e = B.ENCOUNTERS[q.k]; if (e) e.place = PLACES[q.d].name; });
-  if (B.ENCOUNTERS.garrison) B.ENCOUNTERS.garrison.text = 'Маршал Дугхан просит помочь гарнизону';
-  /* «Сборщик» как в Классике: график сбора золота выпадает с гноллов, квест сдают маршалу в Златоземье, боя нет. */
-  Object.assign(B.ENCOUNTERS.collector, { type: 'talk', place: 'Златоземье', enemies: [], enrage: null, tip: '', verb: 'Сдать график', text: 'С гнолла выпал график сбора золота: за ним стоит Братство. Отнеси его маршалу Дугхану' });
-  if (B.ENCOUNTERS.goldtooth) B.ENCOUNTERS.goldtooth.scene = 'mine';
   const AMBUSH_P = 0.05, ME_OFF = { x: -4.6, y: 3.6 };
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   function spot(pl) { const p = PLACES[pl]; return { x: p.x + ME_OFF.x, y: p.y + ME_OFF.y }; }
