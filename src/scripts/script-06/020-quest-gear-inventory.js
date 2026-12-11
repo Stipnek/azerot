@@ -30,8 +30,45 @@
     rogue:['dagger','fist','mace','sword','bow','crossbow','gun','thrown'],druid:['dagger','fist','mace','mace2h','staff'],mage:['dagger','sword','staff','wand'],
     priest:['dagger','mace','staff','wand'],warlock:['dagger','sword','staff','wand']};
   const CLASSIC_CLASS_RU={'Воин':'warrior','Паладин':'paladin','Охотник':'hunter','Разбойник':'rogue','Друид':'druid','Маг':'mage','Жрец':'priest','Чернокнижник':'warlock'};
-  /* Ячейки экипировки, которые уже есть в игре; остальные (шея, плечи, спина, запястья, кисти, пояс, пальцы, аксессуары, дальний бой) — следующий шаг. */
-  function gearSlotReady(item){return !!item&&['head','chest','legs','feet','mainhand','offhand'].includes(item.slot);}
+  /* SLOT-01 (владелец 2026-12-10/11): 17 ячеек Classic без рубашки и гербовой накидки (D16, В47). hero.gear — {ячейка: id}; два кольца и два
+     аксессуара — свои ячейки; одноручное оружие при бое двумя руками (Classic 1.12: разбойник с 10, воин и охотник с 20 — навык у тренера) — и в левую руку. */
+  const GEAR_SLOTS=[['head','Голова'],['neck','Шея'],['shoulder','Плечи'],['back','Спина'],['chest','Грудь'],['wrist','Запястья'],['hands','Кисти рук'],['waist','Пояс'],
+    ['legs','Ноги'],['feet','Ступни'],['finger1','Палец'],['finger2','Палец'],['trinket1','Аксессуар'],['trinket2','Аксессуар'],['mainhand','Правая рука'],['offhand','Левая рука'],['ranged','Дальний бой']];
+  const GEAR_SLOT_KEYS=GEAR_SLOTS.map(pair=>pair[0]);
+  const CLASSIC_DUAL_WIELD={rogue:10,warrior:20,hunter:20};
+  function canDualWield(hero){const from=CLASSIC_DUAL_WIELD[hero?.cls];return !!from&&classicHeroLevel(hero)>=from;}
+  function gearSlotReady(item){return !!item&&['head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket','mainhand','offhand','ranged'].includes(item.slot);}
+  /* Ячейки, куда вещь можно надеть по типу (без проверки класса). */
+  function gearSlotKeysFor(item){
+    if(!gearSlotReady(item))return [];
+    if(item.slot==='finger')return ['finger1','finger2'];
+    if(item.slot==='trinket')return ['trinket1','trinket2'];
+    if(item.slot==='mainhand'&&item.hand==='Одноручное')return ['mainhand','offhand'];
+    return [item.slot];
+  }
+  /* Оружие в левой руке (одноручное или «Левая рука» с типом оружия) требует боя двумя руками; щит и предметы «для левой руки» — нет. */
+  function gearKeyAllowed(hero,item,key){
+    if(!gearSlotKeysFor(item).includes(key))return false;
+    if(key==='offhand'&&item.weaponType&&!item.shield&&!canDualWield(hero))return false;
+    return true;
+  }
+  function gearEquipKeys(hero,item){return gearSlotKeysFor(item).filter(key=>gearKeyAllowed(hero,item,key));}
+  function gearWornKeys(hero,item){return item&&hero?.gear?GEAR_SLOT_KEYS.filter(key=>hero.gear[key]===item.id):[];}
+  function gearItemIn(hero,key){const id=hero?.gear?.[key];return id==null?null:gearItems.find(item=>item.id===id&&inventoryCount(hero.items,item.id)>0)||null;}
+  /* Ячейка, куда вещь ляжет по умолчанию: свободная, иначе первая (как правый клик в Classic). */
+  function gearKeyFree(hero,key){return !gearItemIn(hero,key)&&!(key==='offhand'&&gearItemIn(hero,'mainhand')?.twoHand);}
+  function gearDefaultKey(hero,item){const keys=gearEquipKeys(hero,item);return keys.find(key=>gearKeyFree(hero,key))||keys[0]||null;}
+  /* Надеть вещь в ячейку; false — нельзя. Двуручное оружие снимает левую руку, вещь в левой руке снимает двуручное. */
+  function equipGear(hero,item,key){
+    if(!hero||!item||!gearKeyAllowed(hero,item,key)||!canEquipQuestGear(hero,item)||(item.requiredLevel||0)>classicHeroLevel(hero))return false;
+    if(inventoryCount(hero.items,item.id)<gearWornKeys(hero,item).filter(k=>k!==key).length+1)return false;
+    if(!hero.gear||typeof hero.gear!=='object'||Array.isArray(hero.gear))hero.gear={};
+    hero.gear[key]=item.id;
+    if(key==='mainhand'&&item.twoHand)delete hero.gear.offhand;
+    else if(key==='offhand'&&gearItemIn(hero,'mainhand')?.twoHand)delete hero.gear.mainhand;
+    return true;
+  }
+  function unequipGear(hero,key){if(!hero?.gear||!(key in hero.gear))return false;delete hero.gear[key];return true;}
   function classicHeroLevel(hero){return typeof hLevel==='function'&&typeof S!=='undefined'&&S.hero===hero?hLevel('me'):(+hero?.level||1);}
   function classicCanWear(hero,item){
     const cls=hero?.cls;if(!cls||item.kind!=='gear'||!item.slot)return false;
@@ -76,7 +113,8 @@
     for(const effect of item.effects||[])out.push([(effect.kind==='use'?'Использование: ':effect.kind==='hit'?'При попадании: ':'Если на персонаже: ')+effect.text,'g']);
     if(item.requiredLevel)out.push(['Требуется уровень '+item.requiredLevel,item.requiredLevel>classicHeroLevel(hero)?'r':'']);
     if(item.kind==='gear'&&!canEquipQuestGear(hero,item))out.push(['Ваш класс не может это носить. Можно продать торговцу.','r']);
-    else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Ячейка «'+item.label+'» появится позже; пока вещь лежит в сумке.','n']);
+    else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Эту вещь пока нельзя надеть; она лежит в сумке.','n']);
+    else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Оружие в левой руке — после навыка «Бой двумя оружиями».','n']);
     else if(item.kind&&item.kind!=='gear')out.push(['Пока лежит в сумке; можно продать торговцу.','n']);
     if(item.classic&&(item.spirit||item.dmg||item.resist||item.effects))out.push(['Дух, урон оружия и особые эффекты в бою пока не действуют.','n']);
     return out;
@@ -91,7 +129,7 @@
     if(count>1){const n=document.createElement('small');n.textContent='×'+count;n.style.cssText='position:absolute;right:1px;bottom:0;background:#101215;color:#fff;padding:0 2px';icon.append(n);}
     const text=document.createElement('span');text.style.cssText='min-width:0;overflow-wrap:anywhere';
     const name=document.createElement('strong');name.textContent=item.name+(count>1?' ×'+count:'');name.style.color=item.color;text.append(name);
-    const worn=item.slot&&gearItems.find(other=>hero.gear?.[item.slot]===other.id&&inventoryCount(hero.items,other.id)>0);
+    const worn=item.slot&&gearItemIn(hero,gearDefaultKey(hero,item));
     for(const [line,cls] of questLootLines(hero,item)){const node=document.createElement('small');node.style.cssText='display:block;line-height:1.35;color:'+(cls==='r'?'#b3261e':cls==='g'?'#1d7a2c':'inherit')+(cls==='n'?';opacity:.75':'');node.textContent=line;text.append(node);}
     if(worn&&worn.id!==item.id&&wear){for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const delta=(item[stat]||0)-(worn[stat]||0);if(!delta)continue;const node=document.createElement('small');node.className=delta>0?'az573-up':'az573-down';node.style.cssText='display:block;color:'+(delta>0?'#1d7a2c':'#b3261e');node.textContent=label+' '+(delta>0?'+':'')+delta+' к надетому';text.append(node);}}
     row.append(icon,text);return row;
@@ -122,7 +160,7 @@
     const row=document.createElement('label');row.style.cssText='display:block;padding:10px;margin:6px 0;border:1px solid #b89a5a66;border-radius:6px';
     if(radio)row.append(radio,' ');
     const name=document.createElement('strong');name.textContent=item.name;name.style.color=item.color;row.append(name,document.createElement('br'));
-    const worn=gearItems.find(other=>hero.gear?.[item.slot]===other.id&&inventoryCount(hero.items,other.id)>0);
+    const worn=gearItemIn(hero,gearDefaultKey(hero,item));
     row.append(item.label+' · Надеть с '+(item.requiredLevel||1)+' ур.',document.createElement('br'));
     for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){
       const value=item[stat]||0,delta=value-(worn?.[stat]||0);if(!value&&!delta)continue;
@@ -202,7 +240,7 @@
     return Object.fromEntries(gearItems.concat(worldQuestItems()).map(function (item) { return [item.id, inventoryCount(items, item.id)]; }).filter(function (entry) { return entry[1] > 0; }));
   }
   function bagItemCount(hero, item) {
-    return Math.max(0, inventoryCount(hero.items, item.id) - (hero.gear?.[item.slot] === item.id ? 1 : 0));
+    return Math.max(0, inventoryCount(hero.items, item.id) - gearWornKeys(hero, item).length);
   }
   function addInventoryItem(hero, id, count) {
     if (!hero || !gearItems.some(function (item) { return item.id === id; }) || !Number.isSafeInteger(count) || count <= 0) return false;
@@ -221,8 +259,15 @@
     if (left) hero.items[id] = left; else delete hero.items[id];
     S.money = money; return true;
   }
-  function cleanGear(h){const items=cleanInventory(h.items),out=Object.fromEntries(gearItems.filter(i=>items[i.id]&&gearSlotReady(i)&&h.gear?.[i.slot]===i.id&&canEquipQuestGear(h,i)).map(i=>[i.slot,i.id]));if(out.offhand&&gearItems.find(i=>i.id===out.mainhand)?.twoHand)delete out.offhand;return out;}
-  function equipmentStats(k){const out={};if(k!=='me'||!S.hero)return out;for(const i of gearItems)if(S.hero.items?.[i.id]&&gearSlotReady(i)&&S.hero.gear?.[i.slot]===i.id&&canEquipQuestGear(S.hero,i))for(const key of ['armorFlat','stamina','strength','agility','intellect'])if(i[key])out[key]=(out[key]||0)+i[key];return out;}
+  /* SLOT-01: старые сохранения (6 ячеек) переходят как есть — новые ячейки пусты. Вещь остаётся надетой, только если её тип подходит ячейке,
+     класс её носит и копий хватает на все ячейки с ней. */
+  function cleanGear(h){
+    const items=cleanInventory(h.items),out={},used={},src=h&&h.gear&&typeof h.gear==='object'&&!Array.isArray(h.gear)?h.gear:{};
+    for(const key of GEAR_SLOT_KEYS){const id=src[key],item=gearItems.find(i=>i.id===id);if(!item||!items[item.id]||!gearKeyAllowed(h,item,key)||!canEquipQuestGear(h,item))continue;
+      if((used[item.id]||0)+1>items[item.id])continue;used[item.id]=(used[item.id]||0)+1;out[key]=item.id;}
+    if(out.offhand&&gearItems.find(i=>i.id===out.mainhand)?.twoHand)delete out.offhand;return out;
+  }
+  function equipmentStats(k){const out={};if(k!=='me'||!S.hero)return out;for(const key of GEAR_SLOT_KEYS){const i=gearItemIn(S.hero,key);if(!i||!gearKeyAllowed(S.hero,i,key)||!canEquipQuestGear(S.hero,i))continue;for(const stat of ['armorFlat','stamina','strength','agility','intellect'])if(i[stat])out[stat]=(out[stat]||0)+i[stat];}return out;}
   /* Тип надетого оружия главного героя (шаг: типы оружия, 2026-12-04); у спутников снаряжения нет — движок берёт тип стартового оружия класса. */
   function equippedWeapon(k){if(k!=='me'||!S.hero)return undefined;const i=gearItems.find(x=>x.slot==='mainhand'&&S.hero.gear?.mainhand===x.id&&S.hero.items?.[x.id]&&canEquipQuestGear(S.hero,x));return i&&i.weaponType||null;}
   function hasMorbentsBane(){return !!S.hero&&[1,2].includes(qState('cl_sven15'));}

@@ -61,7 +61,7 @@
       const details=document.createElement('details');details.innerHTML='<summary>'+esc(e.name)+' <small>варианты предметов</small></summary>';
       for(const item of catalogue.filter(i=>i.bossSource===k)){
         const p=document.createElement('p');p.className='az-dm-item';
-        const on=S.hero.items?.[item.id]&&S.hero.gear?.[item.slot]===item.id,owned=S.hero.items?.[item.id],eligible=item.allowedClasses.includes(cls),fits=eligible&&item.lootPrimary===primary;
+        const on=S.hero.items?.[item.id]&&gearWornKeys(S.hero,item).length>0,owned=S.hero.items?.[item.id],eligible=item.allowedClasses.includes(cls),fits=eligible&&item.lootPrimary===primary;
         p.innerHTML='<span class="az-dm-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+slotIcons[item.slot]+'"/></svg></span><span><strong>'+esc(item.name)+'</strong><small>'+esc(item.label)+' · с '+item.requiredLevel+' ур. · '+esc(stats.filter(([key])=>item[key]).map(([key,label])=>label+' +'+item[key]).join(' · '))+'</small><small>'+esc(on?'Уже надето':owned?'Уже есть в сумке':fits?(level>=item.requiredLevel?'Подходит вашему герою':'Подходит, но нужен уровень '+item.requiredLevel):eligible?'Для другой основной характеристики':'Для другого класса')+'</small></span>';details.append(p);
       }
       loot.append(details);

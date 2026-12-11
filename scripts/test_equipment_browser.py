@@ -45,7 +45,7 @@ def run(browser, label, viewport):
         expect(dialog).to_be_visible()
 
     def all_items():
-        expect(dialog.locator('.az-slot-tabs button')).to_have_count(6)
+        expect(dialog.locator('.az-slot-tabs button')).to_have_count(17)  # SLOT-01: 17 Classic slots
         expect(dialog.locator('.az-slot-tabs button[data-slot="all"]')).to_have_count(0)
         expect(dialog.locator('.az-slot-tabs button[aria-pressed="true"]')).to_have_count(0)
         expect(visible).to_have_count(3)
@@ -60,9 +60,12 @@ def run(browser, label, viewport):
         assert dialog.evaluate('(e) => e.scrollWidth <= e.clientWidth + 1')
         scroll = dialog.locator('.az-gear-scroll')
         assert scroll.bounding_box()['height'] >= 64, 'Bag has no usable visible row'
+        # SLOT-01: the doll sits above the bag and the window scrolls; every slot can be scrolled into full view
         for button in dialog.locator('.az-slot-tabs button').all():
+            button.scroll_into_view_if_needed()
             expect(button).to_be_in_viewport(ratio=1)
             assert button.bounding_box()['height'] >= 43.9
+        dialog.evaluate('(e) => { e.scrollTop = 0; }')
 
     try:
         page.goto(URL, wait_until='domcontentloaded', timeout=90000)
@@ -148,12 +151,78 @@ def run(browser, label, viewport):
                 context.close()
 
 
+def run_slots(browser):
+    """SLOT-01: two rings, a third ring asks which to replace; a level-20 warrior puts a one-hand weapon into the free off hand."""
+    out = OUT / 'slots'
+    out.mkdir(parents=True, exist_ok=True)
+    context = browser.new_context(viewport={'width': 390, 'height': 844})
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.route('https://**/*', lambda route: route.abort())
+    dialog = page.locator('dialog.az-full-gear[open]')
+    footer = dialog.locator('.az-gear-footer')
+
+    def gear():
+        return page.evaluate('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear', KEY)
+
+    def pick(slot_key, name):
+        dialog.locator(f'.az-slot-tabs button[data-slot="{slot_key}"]').click()
+        dialog.locator('.az573-bag .az573-cell:visible', has=page.locator(f'xpath=self::*[contains(@aria-label, "{name}")]')).first.click()
+
+    try:
+        page.goto(URL, wait_until='domcontentloaded', timeout=90000)
+        page.wait_for_function('!!window.Battle')
+        page.evaluate("""(key) => {
+            const hero={id:'equipment-slots',name:'Проверка слотов',race:'human',cls:'warrior',level:20,
+                xpCurve:2,hxp:{me:Battle.xpAt(20)},party:['me'],specs:{me:'arms'},items:{1319:1,2043:1,2917:1,2074:1,4840:1},gear:{mainhand:2074},
+                money:0,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},starterKit:1,v57migrated:true,v57onboarding:false,tav:{st:0,coll:{}}};
+            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false,compAll:false}));
+        }""", KEY)
+        page.reload(wait_until='domcontentloaded')
+        page.locator('#sel-enter').click()
+        page.locator('#bnav [data-tab="hero"]').click()
+        page.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
+        expect(dialog).to_be_visible()
+        expect(dialog.locator('.az-slot-tabs button[data-slot="mainhand"] .az-slot-name')).to_have_text('Твердый клинок')
+        for name, key in [('Кольцо Железной воли', 'finger1'), ('Кольцо Неприкаянных духов', 'finger2')]:
+            pick(key, name)
+            footer.get_by_role('button', name='Надеть', exact=True).click()
+            page.wait_for_function('([key, slot, id]) => JSON.parse(localStorage.getItem(key)).chars[0].gear[slot] === id', arg=[KEY, key, 1319 if key == 'finger1' else 2043])
+        pick('finger1', 'Кольцо Спокойствия')
+        choices = footer.locator('.az-equip-action[data-gear-key]')
+        expect(choices).to_have_count(2)
+        expect(choices.nth(1)).to_contain_text('Кольцо Неприкаянных духов')
+        page.screenshot(path=str(out / 'ring-choice.png'), full_page=True)
+        choices.nth(1).click()
+        page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.finger2 === 2917', arg=KEY)
+        assert gear()['finger1'] == 1319
+        pick('offhand', 'Длинный штык')
+        footer.get_by_role('button', name='Надеть', exact=True).click()
+        page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.offhand === 4840', arg=KEY)
+        assert gear()['mainhand'] == 2074
+        expect(dialog.locator('.az-slot-tabs button[data-slot="finger2"] .az-slot-name')).to_have_text('Кольцо Спокойствия')
+        dialog.evaluate('(e) => { e.scrollTop = 0; }')
+        page.screenshot(path=str(out / 'doll.png'), full_page=False)
+        page.reload(wait_until='domcontentloaded')
+        page.wait_for_function('!!window.Battle')
+        assert gear() == {'mainhand': 2074, 'offhand': 4840, 'finger1': 1319, 'finger2': 2917}, gear()
+        assert not errors, errors
+    except Exception:
+        (out / 'failure.txt').write_text(traceback.format_exc(), encoding='utf-8')
+        page.screenshot(path=str(out / 'failure.png'), full_page=True)
+        raise
+    finally:
+        context.close()
+
+
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
             for label, viewport in [('narrow', {'width': 270, 'height': 600}), ('mobile', {'width': 390, 'height': 844}), ('landscape', {'width': 750, 'height': 342}), ('desktop', {'width': 1280, 'height': 900})]:
                 run(browser, label, viewport)
+            run_slots(browser)
         finally:
             browser.close()
 finally:

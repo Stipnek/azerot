@@ -96,7 +96,7 @@ try:
             pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.cl_sven15===3", arg=KEY)
             items = saved(pg)['items']
             assert items.get('2953') == 1 and items.get('7344') == 1 and '2954' not in items, items
-            # gear window: the cloak waits for its slot; a two-hand staff (added to the bag) frees the off hand
+            # gear window (SLOT-01): the cloak goes to the back slot; a two-hand staff (added to the bag) frees the off hand
             pg.evaluate("()=>window.__lootAdd(6215)")
             pg.locator('#bnav [data-tab="hero"]').click()
             pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
@@ -104,19 +104,21 @@ try:
             expect(dialog).to_be_visible()
             dialog.locator('.az573-bag .az573-cell[aria-label*="Плащ начальника караула"]').click()
             action = dialog.locator('.az-gear-footer .az-equip-action')
-            expect(action).to_be_disabled()
-            expect(dialog).to_contain_text('Ячейка «Спина» появится позже')
+            expect(action).to_be_enabled()
             assert dialog.locator('.az573-bag img.az-item-icon').count() >= 3
+            action.click()
+            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.back===2953", arg=KEY)
+            expect(dialog.locator('.az-slot-tabs button[data-slot="back"] .az-slot-name')).to_have_text('Плащ начальника караула')
             pg.screenshot(path=str(OUT / (name + '-gear-cloak.png')), full_page=True)
             dialog.locator('.az573-bag .az573-cell[aria-label*="Сбалансированный боевой посох"]').click()
             expect(action).to_be_enabled()
             action.click()
             pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.mainhand===6215", arg=KEY)
-            assert 'offhand' not in saved(pg)['gear'], saved(pg)['gear']
+            assert 'offhand' not in saved(pg)['gear'] and saved(pg)['gear'].get('back') == 2953, saved(pg)['gear']
             assert not errors, errors
             print('ok', name)
             ctx.close()
         b.close()
 finally:
     server.shutdown()
-print('Quest loot browser check passed: Classic choices with icons and red marks, fixed rewards, future slots, two-hand rule.')
+print('Quest loot browser check passed: Classic choices with icons and red marks, fixed rewards, the back slot (SLOT-01), two-hand rule.')
