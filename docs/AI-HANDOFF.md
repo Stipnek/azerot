@@ -4,7 +4,7 @@ Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](
 
 ## Next action (2026-12-11): LOOT-01 review, then SLOT-01
 
-Branch `claude/elegant-faraday-hkc6fo` (from main `e192112`, not merged, not live): LOOT-01 Classic quest rewards — see the LOOT-01 row of [OPEN-WORK.md](OPEN-WORK.md) and [MACHINE.md](quests/MACHINE.md#награды-loot-01-2026-12-11). Waiting for the owner: the reward list (`docs/quests/machine/loot.md`), then PR. Next: SLOT-01 (all equipment slots), STAT-01 (spirit for healers, hit; design first), LOOT-02 (buffs, auction house).
+Branch `claude/elegant-faraday-hkc6fo` (from main `e192112`, not merged, not live): LOOT-01 Classic quest rewards — see the LOOT-01 row of [OPEN-WORK.md](OPEN-WORK.md) and [MACHINE.md](quests/MACHINE.md#награды-loot-01-2026-12-11). Waiting for the owner: the reward list (`docs/quests/machine/loot.md`), then PR. PR #100. Next (owner 2026-12-11): SLOT-01 (all equipment slots) → LOOT-03 Deadmines loot as in Classic → LOOT-04 vendor → LOOT-05 world loot; also STAT-01 (spirit for healers, hit; design first) and LOOT-02 (buffs, auction house).
 
 ## Next action (2026-12-10, late night): quest revision, then step 5
 
