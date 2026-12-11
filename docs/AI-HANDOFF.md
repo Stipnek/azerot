@@ -2,9 +2,9 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Next action (2026-12-11): SLOT-01 (LOOT-01 released)
+## Next action (2026-12-11): SLOT-01 released (PR #102, live `b1cc3c2`)
 
-SLOT-01 on branch `claude/brave-curie-j21ct5` (from main `f771f11`, not merged, not live): PR 1 (17 slots, Classic dual wield, ring/trinket choice, D4 doll) done with tests, see the SLOT-01 row of [OPEN-WORK.md](OPEN-WORK.md); window remade as the WoW 1.12 CharacterFrame and bag (owner 2026-12-11); PR 2 (solo enemy attack in the reference gear of the level) done, see [evidence/slot-01/enemy-tuning-2026-12-11.md](evidence/slot-01/enemy-tuning-2026-12-11.md) (owner answered its questions 2026-12-11: keep, `rr_menace` one orc at a time, groups after LOOT-03/04/05, shirt/tabard frames removed). Next: owner review of the SLOT-01 pull request (no merge without approval).
+SLOT-01 on branch `claude/brave-curie-j21ct5` (from main `f771f11`; merged as PR #102, live `b1cc3c2` since 2026-12-11): PR 1 (17 slots, Classic dual wield, ring/trinket choice, D4 doll) done with tests, see the SLOT-01 row of [OPEN-WORK.md](OPEN-WORK.md); window remade as the WoW 1.12 CharacterFrame and bag (owner 2026-12-11); PR 2 (solo enemy attack in the reference gear of the level) done, see [evidence/slot-01/enemy-tuning-2026-12-11.md](evidence/slot-01/enemy-tuning-2026-12-11.md) (owner answered its questions 2026-12-11: keep, `rr_menace` one orc at a time, groups after LOOT-03/04/05, shirt/tabard frames removed). Next (owner order): LOOT-03 Deadmines loot as in Classic; then retune enemies and group quests with the new items.
 
 Owner input 2026-12-11 (interface, not yet scheduled): «делай красиво и по классике», use the best mobile interface ideas — references Raid: Shadow Legends and AFK Journey (vertical, closest to our game); WoW UI pieces from the texture/FrameXML repositories may be used; always show before/after screenshots; remember it is a pocket WoW. Visual direction stays with the owner: propose concrete changes with before/after, do not restyle on our own.
 
