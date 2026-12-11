@@ -10,12 +10,14 @@ assert.ok(!source.includes('__AZEROT_CORE_'));
 assert.ok(!source.includes('__AZEROT_WORLD_'));
 new vm.Script('(function(){' + source + '\n})');
 const images = [...source.matchAll(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g)].map(match => Buffer.from(match[1], 'base64'));
-assert.equal(images.length, 6, 'all six maps must be embedded as PNG');
+assert.equal(images.length, 8, 'all eight maps must be embedded as PNG');
 const files = [
-  'file_000000004df081f5a1a4a8110095645f.png',
-  'file_00000000301481f588f0385ce354c857.png',
-  'file_000000006a9081f58eda6c57319bffc7.png',
-  'file_00000000ebf881f5a401dd8c3ad2c6a5.png',
+  'elwynn.png',
+  'redridge.png',
+  'westfall.png',
+  'wetlands.png',
+  'duskwood.png',
+  'tirisfal-glades.png',
   'hillsbrad.png',
   'alterac.png'
 ];
@@ -28,4 +30,4 @@ for (let i = 0; i < files.length; i++) {
 }
 assert.throws(() => load.inlineCore(marker + '\n' + marker), /Duplicate core module marker/);
 assert.throws(() => load.inlineCore('__AZEROT_CORE_UNKNOWN__'), /Unresolved core module marker/);
-console.log('World-map inlining passed: production Python path, six exact PNG payloads, aspect ratios, JavaScript syntax and marker guards. No browser or geography validation.');
+console.log('World-map inlining passed: production Python path, eight exact PNG payloads, aspect ratios, JavaScript syntax and marker guards. No browser or geography validation.');
