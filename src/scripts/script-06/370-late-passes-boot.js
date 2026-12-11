@@ -1,9 +1,6 @@
   window.AzerotGearV56={render:renderV56Gear};
 
 
-  // ELWYNN_GATHER (issue 24): text of the wood bundle gathering fight.
-  B.ENCOUNTERS.ef_bundle.text = 'Собери 4 связки древесины у Восточной лесопилки. Связки отмечены на карте; во время сбора могут напасть.';
-  B.ENCOUNTERS.ef_bundle.verb = 'Собрать';
   // Quest machine (owner 2026-12-10, docs/quests/MACHINE.md): quest records (QUESTS, 260), prerequisites, required levels, fights of new
   // quests (new: encounter from enc) and corrections of the game's fights (enc), gather quests, escorts, places, roads and enemy clones
   // come from the zone files (src/quests/zones/*.json) through scripts/build_quest_data.py. Edit the zone file, not this code.

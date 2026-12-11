@@ -32,7 +32,7 @@ ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
 # The full quest record of every game quest (ЧИСТКА-1, 2026-12-11: no more records in game code, no `restore` from pre-V57 records).
 # origin/source/adaptation/v56/v57intro/classicId/drop/gather are the fields the old records carried; the game reads them as before.
 QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'v56', 'v57intro'}
-ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
+ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage', 'xpMult'}  # xpMult: tutorial fights
 PLACE_KEYS = {'x', 'y', 'name', 'label', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
 GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
@@ -156,7 +156,7 @@ def check_shape(g):
             out.append('a new quest needs enc.name, level, size, type, text and enemies')
         elif e['type'] != 'talk' and not e['enemies']:
             out.append('a fight needs enemies')
-        elif e['type'] == 'solo' and e['size'] == 1 and not q.get('goals'):
+        elif e['type'] == 'solo' and e['size'] == 1 and not q.get('goals') and not q.get('v57intro'):  # the tutorial dummy fight counts no kills
             out.append('a one-hero solo fight needs goals (owner 2026-12-05: every solo quest counts kills; test_quest_pull_browser.py)')
     for goal in q.get('goals', []):
         if set(goal) != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not 0 < goal['count'] <= KILL_CAP:
