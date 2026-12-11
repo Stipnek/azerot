@@ -25,11 +25,13 @@ OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 REPORT = ROOT / 'docs/quests/machine'
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
-GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'restore', 'new', 'quest', 'enc', 'gather', 'escort', 'xp', 'note'}
+GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'xp', 'note'}
 GATHER_OPTIONAL = {'guard', 'guarded'}  # 2026-12-10: guarded nodes (Nek'rosh's Gambit): the first click on a node always fights its guard
 ESCORT_KEYS = {'npc', 'waves', 'msg'}
 ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
-QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName'}  # quest record fields a zone file may set
+# The full quest record of every game quest (ЧИСТКА-1, 2026-12-11: no more records in game code, no `restore` from pre-V57 records).
+# origin/source/adaptation/v56/v57intro/classicId/drop/gather are the fields the old records carried; the game reads them as before.
+QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'v56', 'v57intro'}
 ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
 PLACE_KEYS = {'x', 'y', 'name', 'label', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
@@ -138,20 +140,18 @@ def check(zones, snaps):
 
 
 def check_shape(g):
-    """Fields of restored, new and gather quests."""
+    """Fields of every game quest: the full quest record; `new` also creates the fight from enc, otherwise enc corrects the game's fight."""
     out = []
     q, e = g.get('quest', {}), g.get('enc', {})
     if set(q) - QUEST_KEYS:
         out.append(f'unknown quest fields {sorted(set(q) - QUEST_KEYS)}')
     if set(e) - ENC_KEYS:
         out.append(f'unknown enc fields {sorted(set(e) - ENC_KEYS)}')
-    if (q or e) and not (g.get('restore') or g.get('new')):
-        out.append('quest/enc need restore or new')
-    if g.get('restore') and g.get('new'):
-        out.append('restore and new are exclusive')
+    if not all(isinstance(q.get(f), str) and q[f] for f in ('t', 'd')):
+        out.append('every game quest needs quest.t and quest.d')
     if g.get('new'):
-        if not all(isinstance(q.get(f), str) and q[f] for f in ('t', 'd', 'npc')):
-            out.append('a new quest needs quest.t, quest.d and quest.npc')
+        if not (isinstance(q.get('npc'), str) and q['npc']):
+            out.append('a new quest needs quest.npc')
         if not all(e.get(f) not in (None, '') for f in ('name', 'level', 'size', 'type', 'text')) or not isinstance(e.get('enemies'), list):
             out.append('a new quest needs enc.name, level, size, type, text and enemies')
         elif e['type'] != 'talk' and not e['enemies']:
@@ -163,8 +163,6 @@ def check_shape(g):
             out.append(f'goal {goal}: enemy, count 1..{KILL_CAP}, label, kind kill|collect')
     gt = g.get('gather')
     if gt is not None:
-        if not (g.get('restore') or g.get('new')):
-            out.append('gather needs restore or new')
         if gt.get('guarded') is not None and (not isinstance(gt['guarded'], bool) or not isinstance(gt.get('guard'), list) or not 1 <= len(gt['guard']) <= 3):
             out.append('gather.guarded needs gather.guard: 1..3 enemy keys')
         if set(gt) - GATHER_KEYS - GATHER_OPTIONAL - {'msg'} or GATHER_KEYS - set(gt):
@@ -195,9 +193,8 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         if value is None and g.get('classic') in classic:
             value = classic[g['classic']].get('xp')
         d = {'need': g['need'], 'minLevel': g['minLevel']}
-        for f in ('restore', 'new'):
-            if g.get(f):
-                d[f] = True
+        if g.get('new'):
+            d['new'] = True
         for f in ('quest', 'enc'):
             if g.get(f):
                 d[f] = g[f]
@@ -210,7 +207,8 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         quests[k] = d
         if value:
             xp[k] = value
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'places': places or {}, 'roads': roads or [], 'enemies': enemies, 'quests': quests,
+    # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
+    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'places': places or {}, 'roads': roads or [], 'enemies': enemies, 'quests': quests, 'order': list(game),
                        'items': {str(i): items[i] for i in sorted(items or {})}}, ensure_ascii=False, separators=(',', ':'))
     return data, json.dumps(xp, separators=(',', ':'))
 

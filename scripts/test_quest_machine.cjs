@@ -21,10 +21,13 @@ for (const k of ['wf_pie', 'wf_heirloom', 'wf_militia1', 'wf_stew2']) { assert.o
 assert.deepEqual(q.db3.need, ['db2']); assert.equal(q.db3.minLevel, 14); assert.deepEqual(q.db2.need, ['db1']);
 assert.deepEqual(q.wolves.need, ['ef_eagan']);
 assert.equal(q.rr_morganth.minLevel, 20); assert.equal(q.rr_shadow.minLevel, 18);
-// Every restored quest is a pre-V57 record the game can bring back.
+// ЧИСТКА-1 (2026-12-11): every game quest carries its full record in the zone file; the game builds QUESTS from data.order only.
 const s06 = load.source('src/scripts/script-06.txt');
 assert.ok(s06.includes('var QUEST_DATA = {"v":1'), 'script-06 inlines the generated quest data');
-for (const [k, v] of Object.entries(q)) if (v.restore) assert.ok(new RegExp("\\bk:\\s*'" + k + "'|\"k\":\"" + k + '"|\\[\'' + k + "', '").test(s06), 'restored quest ' + k + ' has an original record in script-06');
+assert.deepEqual([...data.order].sort(), Object.keys(q).sort(), 'order lists every quest once');
+for (const [k, v] of Object.entries(q)) assert.ok(v.quest && v.quest.t && v.quest.d && !('restore' in v), k + ': full quest record, no restore');
+assert.ok(s06.includes('const QUESTS = QUEST_DATA.order.map('), 'QUESTS comes from the quest machine');
+for (const layer of ['V57_OLD_QUESTS', 'V57_REMOVED', 'V56_FIXES', 'V56_RETIRED', 'v57Expand']) assert.ok(!s06.includes(layer), 'old quest layer ' + layer + ' is gone');
 // New quests carry their record and fight; gather quests their items and nodes; enemy clones name a base the engine has.
 for (const [k, v] of Object.entries(data.enemies)) assert.ok(B.ENEMIES[v.base] && v.set.name, 'enemy ' + k + ' clones ' + v.base);
 const known = new Set(Object.keys(B.ENEMIES).concat(Object.keys(data.enemies)));
@@ -39,5 +42,5 @@ for (const [k, v] of Object.entries(q)) {
     assert.ok(fs.existsSync(path.join(ROOT, 'src/assets/icons', v.gather.icon + '.jpg')), k + ': gather icon ' + v.gather.icon + ' is vendored');
   }
 }
-for (const k of ['ef_milly2', 'wf_blanchy']) assert.ok(q[k].gather && q[k].restore, k + ' is a gather quest');
+for (const k of ['ef_milly2', 'wf_blanchy']) assert.ok(q[k].gather && q[k].quest.gather, k + ' is a gather quest');
 console.log('Quest machine: generator checks, generated data in engine and game, revision fixes in zone files:', Object.keys(q).length, 'quests,', Object.keys(xp).length, 'XP values');

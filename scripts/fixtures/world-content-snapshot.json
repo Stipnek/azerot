@@ -193,7 +193,7 @@
    "enemies": [],
    "level": 4,
    "name": "Назад к Билли",
-   "place": "Ферма Стоунфилд",
+   "place": "Виноградники Маклюр",
    "scene": "forest",
    "size": 1,
    "text": "Вернись к Билли с хорошими новостями",
@@ -1199,6 +1199,7 @@
    "enemies": [],
    "level": 14,
    "name": "Братство Справедливости",
+   "place": "Приозерье",
    "scene": "fields",
    "size": 1,
    "text": "Грайан Стаутмантл просит найти Вайли Чёрного в Приозерье: он знает, где прячутся главари Братства",
@@ -1212,6 +1213,7 @@
    "enemies": [],
    "level": 16,
    "name": "Донесение Вайли",
+   "place": "Сторожевой холм",
    "scene": "redridge",
    "size": 1,
    "text": "Вайли Чёрный передал записку: Братство собирается у Луноречья. Отнеси её Грайану Стаутмантлу в Сторожевой холм",
@@ -2052,7 +2054,7 @@
    "enemies": [],
    "level": 8,
    "name": "Доклад Томасу",
-   "place": "Восточная вырубка",
+   "place": "Пост стража Томаса",
    "scene": "forest",
    "size": 1,
    "text": "Расскажи страже Томасу, что стало с Рольфом",
@@ -2683,7 +2685,7 @@
    "enemies": [],
    "level": 9,
    "name": "Доклад Грайану Стаутмантлу",
-   "place": "Западный край",
+   "place": "Сторожевой холм",
    "scene": "forest",
    "size": 1,
    "text": "Дробитель побеждён. Теперь путь ведёт в Западный край",
@@ -3071,6 +3073,7 @@
    "enemies": [],
    "level": 13,
    "name": "Клад капитана Сандера: карта",
+   "place": "Золотое побережье",
    "scene": "coast",
    "size": 1,
    "text": "Капитан Грейсон отдал выцветшую карту сокровищ Сандера. Первая отметка у береговых хижин",
@@ -3084,6 +3087,7 @@
    "enemies": [],
    "level": 13,
    "name": "Клад капитана Сандера: бочка",
+   "place": "Поля Янсена",
    "scene": "fields",
    "size": 1,
    "text": "В сломанной бочке на полях Янсена лежит вторая часть карты",
@@ -3097,6 +3101,7 @@
    "enemies": [],
    "level": 14,
    "name": "Клад капитана Сандера: кувшин",
+   "place": "Ферма Хмуроброва",
    "scene": "fields",
    "size": 1,
    "text": "В старом кувшине у фермы Хмуроброва спрятан ключ от сундука",
@@ -3156,6 +3161,7 @@
    "enemies": [],
    "level": 9,
    "name": "Похлёбка Западного края",
+   "place": "Ферма Сальдена",
    "scene": "fields",
    "size": 1,
    "text": "Верна Хмуробров отдала рецепт фирменной похлёбки. Отнеси его Салме Сальден на соседнюю ферму",
@@ -4843,6 +4849,666 @@
    "t": "westbrook"
   },
   {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "fargo",
+   "e": "goldshire",
+   "englishName": "Kobold Candles",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "kobold",
+     "kind": "collect",
+     "label": "Большая свеча"
+    }
+   ],
+   "k": "ef_candles",
+   "minLevel": 1,
+   "need": [
+    "report_goldshire"
+   ],
+   "npc": "Вильям Пест",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "goldshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "crystal",
+   "e": "goldshire",
+   "englishName": "Collecting Kelp",
+   "goals": [
+    {
+     "count": 4,
+     "enemy": "murloc",
+     "kind": "collect",
+     "label": "Хрустальная водоросль"
+    }
+   ],
+   "k": "ef_kelp",
+   "minLevel": 1,
+   "need": [
+    "ef_lovers3"
+   ],
+   "npc": "Вильям Пест",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "goldshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "bpatch",
+   "e": "eastvale",
+   "englishName": "Red Linen Goods",
+   "goals": [
+    {
+     "count": 6,
+     "enemy": "thief",
+     "kind": "collect",
+     "label": "Красная льняная бандана"
+    }
+   ],
+   "k": "ef_linen",
+   "minLevel": 1,
+   "need": [
+    "report_goldshire"
+   ],
+   "npc": "Сара Тимберлейн",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "eastvale",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "eastvale",
+   "e": "thomas",
+   "englishName": "Protect the Frontier",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "wolf",
+     "kind": "kill",
+     "label": "Лесной волк"
+    },
+    {
+     "count": 5,
+     "enemy": "v56_bear",
+     "kind": "kill",
+     "label": "Молодой лесной медведь"
+    }
+   ],
+   "k": "ef_frontier",
+   "minLevel": 1,
+   "need": [
+    "further_concerns"
+   ],
+   "npc": "страж Томас",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "thomas",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "village",
+   "e": "thomas",
+   "englishName": "Bounty on Murlocs",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "murloc",
+     "kind": "collect",
+     "label": "Рваный плавник мурлока"
+    }
+   ],
+   "k": "ef_bounty",
+   "minLevel": 1,
+   "need": [
+    "thomas_report"
+   ],
+   "npc": "страж Томас",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "thomas",
+   "v56": true
+  },
+  {
+   "adaptation": "",
+   "d": "goldshire",
+   "e": "goldshire",
+   "k": "tutorial57_train",
+   "minLevel": 0,
+   "need": [],
+   "npc": "инструктор Златоземья",
+   "origin": "custom",
+   "t": "goldshire",
+   "v56": true,
+   "v57intro": true
+  },
+  {
+   "adaptation": "",
+   "d": "goldshire",
+   "e": "goldshire",
+   "k": "tutorial57_hire",
+   "minLevel": 0,
+   "need": [
+    "tutorial57_train"
+   ],
+   "npc": "инструктор Златоземья",
+   "origin": "custom",
+   "t": "goldshire",
+   "v56": true,
+   "v57intro": true
+  },
+  {
+   "adaptation": "",
+   "d": "goldshire",
+   "e": "goldshire",
+   "k": "tutorial57_party",
+   "minLevel": 0,
+   "need": [
+    "tutorial57_hire"
+   ],
+   "npc": "инструктор Златоземья",
+   "origin": "custom",
+   "t": "goldshire",
+   "v56": true,
+   "v57intro": true
+  },
+  {
+   "adaptation": "",
+   "d": "goldshire",
+   "e": "goldshire",
+   "k": "tutorial57_team",
+   "minLevel": 0,
+   "need": [
+    "tutorial57_train",
+    "tutorial57_party"
+   ],
+   "npc": "инструктор Златоземья",
+   "origin": "custom",
+   "t": "goldshire",
+   "v56": true,
+   "v57intro": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "classicId": 5261,
+   "d": "valley",
+   "e": "valley",
+   "englishName": "Eagan Peltskinner",
+   "goals": [],
+   "k": "ef_eagan",
+   "minLevel": 1,
+   "need": [
+    "threat"
+   ],
+   "npc": "помощник шерифа Виллем",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "abbey",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "classicId": 5545,
+   "d": "eastvale",
+   "e": "eastvale",
+   "englishName": "A Bundle of Trouble",
+   "gather": {
+    "count": 4,
+    "originalCount": 8
+   },
+   "goals": [],
+   "k": "ef_bundle",
+   "minLevel": 1,
+   "need": [
+    "report_goldshire"
+   ],
+   "npc": "бригадир Раелен",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "eastvale",
+   "v56": true
+  },
+  {
+   "d": "maclure",
+   "k": "back_billy",
+   "minLevel": 0,
+   "need": [
+    "pie"
+   ],
+   "npc": "тётушка Бернис",
+   "t": "stonefield"
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "goldshire",
+   "e": "goldshire",
+   "englishName": "The Legend of Stalvan",
+   "goals": [],
+   "k": "cl_stalvan4",
+   "minLevel": 22,
+   "need": [
+    "cl_stalvan3"
+   ],
+   "npc": "писарь Далтри",
+   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
+   "t": "dw_town",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "eastvale",
+   "e": "eastvale",
+   "englishName": "The Legend of Stalvan",
+   "goals": [],
+   "k": "cl_stalvan7",
+   "minLevel": 22,
+   "need": [
+    "cl_stalvan4"
+   ],
+   "npc": "трактирщик Фарли",
+   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
+   "t": "goldshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "eastvale",
+   "e": "eastvale",
+   "englishName": "The Legend of Stalvan",
+   "goals": [],
+   "k": "cl_stalvan8",
+   "minLevel": 22,
+   "need": [
+    "cl_stalvan7"
+   ],
+   "npc": "маршал Хаггард",
+   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
+   "t": "eastvale",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "dw_town",
+   "e": "dw_town",
+   "englishName": "The Legend of Stalvan",
+   "goals": [],
+   "k": "cl_stalvan9",
+   "minLevel": 22,
+   "need": [
+    "cl_stalvan8"
+   ],
+   "npc": "маршал Хаггард",
+   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
+   "t": "eastvale",
+   "v56": true
+  },
+  {
+   "d": "goldshire",
+   "drop": "gnolls",
+   "e": "goldshire",
+   "goals": [
+    {
+     "count": 4,
+     "enemy": "gnollRunt",
+     "kind": "kill",
+     "label": "Гнолл-мародёр"
+    }
+   ],
+   "k": "collector",
+   "minLevel": 0,
+   "need": [
+    "garrison"
+   ],
+   "npc": "маршал Дугхан",
+   "t": "fedge"
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "eastvale",
+   "e": "eastvale",
+   "englishName": "Cloth and Leather Armor",
+   "goals": [],
+   "k": "ef_cloth",
+   "minLevel": 1,
+   "need": [
+    "thomas_report"
+   ],
+   "npc": "маршал Дугхан",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "goldshire",
+   "v56": true
+  },
+  {
+   "d": "furlbrow",
+   "e": "furlbrow",
+   "englishName": "Furlbrow's Deed",
+   "goals": [],
+   "k": "ef_deed",
+   "minLevel": 8,
+   "need": [],
+   "npc": "купчая Хмуроброва",
+   "t": "fedge"
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "maclure",
+   "e": "maclure",
+   "englishName": "The Escape",
+   "goals": [],
+   "k": "ef_escape",
+   "minLevel": 1,
+   "need": [
+    "ef_kelp"
+   ],
+   "npc": "Вильям Пест",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "goldshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "stonefield",
+   "e": "stonefield",
+   "englishName": "Young Lovers",
+   "goals": [],
+   "k": "ef_lovers1",
+   "minLevel": 1,
+   "need": [
+    "report_goldshire"
+   ],
+   "npc": "Мейбелл Маклюр",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "maclure",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "stonefield",
+   "e": "stonefield",
+   "englishName": "Speak with Gramma",
+   "goals": [],
+   "k": "ef_lovers2",
+   "minLevel": 1,
+   "need": [
+    "ef_lovers1"
+   ],
+   "npc": "Томми Джо Стоунфилд",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "stonefield",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "goldshire",
+   "e": "goldshire",
+   "englishName": "Note to William",
+   "goals": [],
+   "k": "ef_lovers3",
+   "minLevel": 1,
+   "need": [
+    "ef_lovers2"
+   ],
+   "npc": "бабуля Стоунфилд",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "stonefield",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "nvine",
+   "e": "nvine",
+   "englishName": "Milly Osworth",
+   "goals": [],
+   "k": "ef_milly1",
+   "minLevel": 3,
+   "need": [
+    "wolves",
+    "thieves"
+   ],
+   "npc": "помощник шерифа Виллем",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "abbey",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "nvine",
+   "e": "nvine",
+   "englishName": "Milly’s Harvest",
+   "gather": {
+    "count": 4,
+    "originalCount": 8
+   },
+   "goals": [],
+   "k": "ef_milly2",
+   "minLevel": 2,
+   "need": [
+    "ef_milly1"
+   ],
+   "npc": "Милли Осворт",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "nvine",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "abbey",
+   "e": "abbey",
+   "englishName": "Grape Manifest",
+   "goals": [],
+   "k": "ef_milly3",
+   "minLevel": 3,
+   "need": [
+    "ef_milly2"
+   ],
+   "npc": "Милли Осворт",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "nvine",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "goldshire",
+   "e": "goldshire",
+   "englishName": "Rest and Relaxation",
+   "goals": [],
+   "k": "ef_rest",
+   "minLevel": 1,
+   "need": [
+    "report_goldshire"
+   ],
+   "npc": "Фальхан Изенстрайдер",
+   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
+   "t": "valley",
+   "v56": true
+  },
+  {
+   "d": "goldshire",
+   "goals": [
+    {
+     "count": 6,
+     "enemy": "murloc",
+     "kind": "kill",
+     "label": "Мурлок-прибрежник"
+    }
+   ],
+   "k": "fishy",
+   "minLevel": 0,
+   "need": [
+    "report_goldshire"
+   ],
+   "npc": "Реми Повторюха",
+   "t": "goldshire"
+  },
+  {
+   "d": "thomas",
+   "k": "further_concerns",
+   "minLevel": 0,
+   "need": [
+    "fishy"
+   ],
+   "npc": "маршал Дугхан",
+   "t": "goldshire"
+  },
+  {
+   "d": "westbrook",
+   "k": "garrison",
+   "minLevel": 0,
+   "need": [
+    "report_goldshire"
+   ],
+   "npc": "маршал Дугхан",
+   "t": "goldshire"
+  },
+  {
+   "d": "lake",
+   "e": "lake",
+   "goals": [
+    {
+     "count": 6,
+     "enemy": "murloc",
+     "kind": "kill",
+     "label": "Мурлок-прибрежник"
+    },
+    {
+     "count": 3,
+     "enemy": "wolf",
+     "kind": "kill",
+     "label": "Лесной волк"
+    }
+   ],
+   "k": "lost_guards",
+   "minLevel": 0,
+   "need": [
+    "further_concerns"
+   ],
+   "npc": "страж Томас",
+   "t": "thomas"
+  },
+  {
+   "d": "goldshire",
+   "k": "report_goldshire",
+   "minLevel": 0,
+   "need": [
+    "echo_raid"
+   ],
+   "npc": "маршал Макбрайд",
+   "t": "abbey"
+  },
+  {
+   "d": "thomas",
+   "k": "report_thomas",
+   "minLevel": 0,
+   "need": [
+    "rolf"
+   ],
+   "npc": "тело Рольфа",
+   "t": "village"
+  },
+  {
+   "d": "village",
+   "e": "village",
+   "goals": [
+    {
+     "count": 9,
+     "enemy": "murloc",
+     "kind": "kill",
+     "label": "Мурлок-прибрежник"
+    }
+   ],
+   "k": "rolf",
+   "minLevel": 0,
+   "need": [
+    "lost_guards"
+   ],
+   "npc": "объеденное тело стража",
+   "t": "lake"
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "azora",
+   "e": "azora",
+   "englishName": "Theocritus’ Retrieval",
+   "goals": [],
+   "k": "rr_eye1",
+   "minLevel": 15,
+   "need": [],
+   "npc": "светящаяся подвеска",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "rgnolls",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "tower",
+   "e": "tower",
+   "englishName": "A Watchful Eye",
+   "goals": [],
+   "k": "rr_eye2",
+   "minLevel": 20,
+   "need": [
+    "rr_eye1"
+   ],
+   "npc": "Теокрит",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "azora",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "goldshire",
+   "e": "goldshire",
+   "englishName": "The Price of Shoes",
+   "goals": [],
+   "k": "rr_shoes1",
+   "minLevel": 14,
+   "need": [],
+   "npc": "Вернер Осгуд",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "lakeshire",
+   "e": "lakeshire",
+   "englishName": "Return to Verner",
+   "goals": [],
+   "k": "rr_shoes2",
+   "minLevel": 14,
+   "need": [
+    "rr_shoes1"
+   ],
+   "npc": "кузнец Аргус",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "goldshire",
+   "v56": true
+  },
+  {
+   "d": "sentinel",
+   "k": "stoutmantle",
+   "minLevel": 9,
+   "need": [],
+   "npc": "маршал Дугхан",
+   "t": "goldshire"
+  },
+  {
+   "d": "goldshire",
+   "k": "thomas_report",
+   "minLevel": 0,
+   "need": [
+    "report_thomas"
+   ],
+   "npc": "страж Томас",
+   "t": "thomas"
+  },
+  {
+   "d": "abbey",
+   "k": "threat",
+   "minLevel": 0,
+   "need": [],
+   "npc": "помощник шерифа Виллем",
+   "t": "abbey"
+  },
+  {
    "d": "deadm",
    "k": "dungeon:deadmines",
    "minLevel": 0,
@@ -5090,6 +5756,251 @@
    "t": "lighthouse"
   },
   {
+   "d": "moonbrook",
+   "goals": [
+    {
+     "count": 3,
+     "enemy": "courier",
+     "kind": "kill",
+     "label": "Гонец Братства"
+    },
+    {
+     "count": 3,
+     "enemy": "trapper",
+     "kind": "kill",
+     "label": "Охотник Братства"
+    }
+   ],
+   "k": "db3",
+   "minLevel": 14,
+   "need": [
+    "db2"
+   ],
+   "npc": "Грайан Стаутмантл",
+   "t": "sentinel"
+  },
+  {
+   "d": "deadm",
+   "k": "db4",
+   "minLevel": 1,
+   "need": [
+    "db3"
+   ],
+   "npc": "Грайан Стаутмантл",
+   "t": "sentinel"
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "dagger",
+   "e": "sentinel",
+   "englishName": "The People’s Militia",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "looter",
+     "kind": "kill",
+     "label": "Грабитель Братства"
+    },
+    {
+     "count": 10,
+     "enemy": "trapper",
+     "kind": "kill",
+     "label": "Охотник Братства"
+    },
+    {
+     "count": 5,
+     "enemy": "pillager",
+     "kind": "kill",
+     "label": "Мародёр Братства"
+    }
+   ],
+   "k": "wf_militia3",
+   "minLevel": 1,
+   "need": [
+    "wf_militia2"
+   ],
+   "npc": "Грайан Стаутмантл",
+   "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
+   "t": "sentinel",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "deadm",
+   "e": "sentinel",
+   "englishName": "Red Silk Bandanas",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "pillager",
+     "kind": "collect",
+     "label": "Красная шёлковая бандана"
+    }
+   ],
+   "k": "wf_silk",
+   "minLevel": 1,
+   "need": [
+    "db4",
+    "wf_bandanas"
+   ],
+   "npc": "разведчица Риэль",
+   "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
+   "t": "sentinel",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "moonbrook",
+   "e": "moonbrook",
+   "englishName": "The Legend of Stalvan",
+   "goals": [],
+   "k": "cl_stalvan2",
+   "minLevel": 22,
+   "need": [
+    "cl_stalvan1"
+   ],
+   "npc": "писарь Далтри",
+   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
+   "t": "dw_town",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "dw_town",
+   "e": "dw_town",
+   "englishName": "The Legend of Stalvan",
+   "goals": [],
+   "k": "cl_stalvan3",
+   "minLevel": 22,
+   "need": [
+    "cl_stalvan2"
+   ],
+   "npc": "старый сундук",
+   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
+   "t": "moonbrook",
+   "v56": true
+  },
+  {
+   "d": "lakeshire",
+   "k": "db1",
+   "minLevel": 14,
+   "need": [],
+   "npc": "Грайан Стаутмантл",
+   "t": "sentinel"
+  },
+  {
+   "d": "sentinel",
+   "k": "db2",
+   "minLevel": 14,
+   "need": [
+    "db1"
+   ],
+   "npc": "Вайли Чёрный",
+   "t": "lakeshire"
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "sentinel",
+   "e": "sentinel",
+   "englishName": "Messenger to Westfall",
+   "goals": [],
+   "k": "rr_messenger3",
+   "minLevel": 14,
+   "need": [],
+   "npc": "судья Соломон",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "lakeshire",
+   "e": "lakeshire",
+   "englishName": "Messenger to Westfall",
+   "goals": [],
+   "k": "rr_messenger4",
+   "minLevel": 14,
+   "need": [
+    "rr_messenger3"
+   ],
+   "npc": "Грайан Стаутмантл",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "sentinel",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "saldean",
+   "e": "furlbrow",
+   "englishName": "Poor Old Blanchy",
+   "gather": {
+    "count": 4,
+    "originalCount": 8
+   },
+   "goals": [],
+   "k": "wf_blanchy",
+   "minLevel": 9,
+   "need": [],
+   "npc": "Верна Хмуробров",
+   "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
+   "t": "furlbrow",
+   "v56": true
+  },
+  {
+   "d": "beach",
+   "e": "lighthouse",
+   "englishName": "Keeper of the Flame",
+   "goals": [
+    {
+     "count": 5,
+     "enemy": "murloc",
+     "kind": "collect",
+     "label": "Фляга с маслом"
+    }
+   ],
+   "k": "wf_flame",
+   "minLevel": 10,
+   "need": [],
+   "npc": "капитан Грейсон",
+   "t": "lighthouse"
+  },
+  {
+   "d": "beach",
+   "k": "wf_sander1",
+   "minLevel": 10,
+   "need": [],
+   "npc": "капитан Грейсон",
+   "t": "lighthouse"
+  },
+  {
+   "d": "jansen",
+   "k": "wf_sander2",
+   "minLevel": 11,
+   "need": [
+    "wf_sander1"
+   ],
+   "npc": "обломки «Морской девы»",
+   "t": "beach"
+  },
+  {
+   "d": "furlbrow",
+   "k": "wf_sander3",
+   "minLevel": 11,
+   "need": [
+    "wf_sander2"
+   ],
+   "npc": "Верна Хмуробров",
+   "t": "jansen"
+  },
+  {
+   "d": "saldean",
+   "k": "wf_stew1",
+   "minLevel": 9,
+   "need": [],
+   "npc": "Верна Хмуробров",
+   "t": "furlbrow"
+  },
+  {
    "d": "corners",
    "goals": [
     {
@@ -5255,38 +6166,316 @@
    "t": "tower"
   },
   {
-   "d": "moonbrook",
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "rgnolls",
+   "e": "lakeshire",
+   "englishName": "A Baying of Gnolls",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "gnollRunt",
+     "kind": "collect",
+     "label": "Клык гнолла"
+    }
+   ],
+   "k": "rr_baying",
+   "minLevel": 15,
+   "need": [
+    "rr_shoes2"
+   ],
+   "npc": "Вернер Осгуд",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "rgnolls",
+   "e": "lakeshire",
+   "englishName": "Howling in the Hills",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "v56_howler",
+     "kind": "kill",
+     "label": "Кровавый Рык"
+    }
+   ],
+   "k": "rr_howler",
+   "minLevel": 15,
+   "need": [
+    "rr_baying"
+   ],
+   "npc": "Вернер Осгуд",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "rgnolls",
+   "e": "lakeshire",
+   "englishName": "The Everstill Bridge",
+   "goals": [
+    {
+     "count": 5,
+     "enemy": "gnollRunt",
+     "kind": "collect",
+     "label": "Железная заклёпка"
+    },
+    {
+     "count": 5,
+     "enemy": "gnollMiner",
+     "kind": "collect",
+     "label": "Железный шип"
+    }
+   ],
+   "k": "rr_bridge",
+   "minLevel": 15,
+   "need": [],
+   "npc": "бригадир Ослоу",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "rlake",
+   "e": "lakeshire",
+   "englishName": "Selling Fish",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "murlocWarrior",
+     "kind": "collect",
+     "label": "Пятнистая рыба-луна"
+    }
+   ],
+   "k": "rr_fish",
+   "minLevel": 16,
+   "need": [],
+   "npc": "смотритель порта Барен",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "keep",
+   "e": "lakeshire",
+   "englishName": "Shadow Magic",
    "goals": [
     {
      "count": 3,
-     "enemy": "courier",
-     "kind": "kill",
-     "label": "Гонец Братства"
-    },
-    {
-     "count": 3,
-     "enemy": "trapper",
-     "kind": "kill",
-     "label": "Охотник Братства"
+     "enemy": "orcGrunt",
+     "kind": "collect",
+     "label": "Полуночная сфера"
     }
    ],
-   "k": "db3",
-   "minLevel": 14,
-   "need": [
-    "db2"
-   ],
-   "npc": "Грайан Стаутмантл",
-   "t": "sentinel"
+   "k": "rr_shadow",
+   "minLevel": 18,
+   "need": [],
+   "npc": "маршал Маррис",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
   },
   {
-   "d": "deadm",
-   "k": "db4",
-   "minLevel": 1,
-   "need": [
-    "db3"
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "rgnolls",
+   "e": "lakeshire",
+   "englishName": "Solomon’s Law",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "gnollMiner",
+     "kind": "collect",
+     "label": "Подвеска Темношкурых"
+    }
    ],
-   "npc": "Грайан Стаутмантл",
-   "t": "sentinel"
+   "k": "rr_law",
+   "minLevel": 17,
+   "need": [],
+   "npc": "судья Конахер",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "keep",
+   "e": "lakeshire",
+   "englishName": "Wanted: Gath’Ilzogg",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "v56_gath",
+     "kind": "kill",
+     "label": "Гат’Илзогг"
+    }
+   ],
+   "k": "rr_gath",
+   "minLevel": 11,
+   "need": [],
+   "npc": "объявление о розыске",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "d": "herb",
+   "e": "herb",
+   "englishName": "An Unwelcome Guest",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "rr_bellygrub",
+     "kind": "collect",
+     "label": "Клык Грубобрюха"
+    }
+   ],
+   "k": "rr_bellygrub",
+   "minLevel": 19,
+   "need": [],
+   "npc": "Марти Джейнроуз",
+   "t": "herb"
+  },
+  {
+   "d": "orcs",
+   "e": "lakeshire",
+   "englishName": "Blackrock Bounty",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "rr_bchampion",
+     "kind": "kill",
+     "label": "Чемпион Чёрной горы"
+    }
+   ],
+   "k": "rr_bounty",
+   "minLevel": 20,
+   "need": [],
+   "npc": "стражник Хоу",
+   "t": "lakeshire"
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "tower",
+   "e": "tower",
+   "englishName": "Looking Further",
+   "goals": [],
+   "k": "rr_eye3",
+   "minLevel": 20,
+   "need": [
+    "rr_eye2"
+   ],
+   "npc": "старая статуя льва",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "tower",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "rlake",
+   "e": "lakeshire",
+   "englishName": "Hilary’s Necklace",
+   "goals": [],
+   "k": "rr_hilary",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Шон",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "d": "orcs",
+   "e": "lakeshire",
+   "englishName": "Missing In Action",
+   "goals": [],
+   "k": "rr_keeshan",
+   "minLevel": 19,
+   "need": [],
+   "npc": "капрал Кишан",
+   "t": "orcs"
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "corners",
+   "e": "corners",
+   "englishName": "A Free Lunch",
+   "goals": [],
+   "k": "rr_lunch1",
+   "minLevel": 12,
+   "need": [],
+   "npc": "Дарси",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "herb",
+   "e": "herb",
+   "englishName": "Visit the Herbalist",
+   "goals": [],
+   "k": "rr_lunch2",
+   "minLevel": 12,
+   "need": [
+    "rr_lunch1"
+   ],
+   "npc": "стражник Паркер",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "corners",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "lakeshire",
+   "e": "lakeshire",
+   "englishName": "Delivering Daffodils",
+   "goals": [],
+   "k": "rr_lunch3",
+   "minLevel": 12,
+   "need": [
+    "rr_lunch2"
+   ],
+   "npc": "Марти Джанроз",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "herb",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "dw_town",
+   "e": "dw_town",
+   "englishName": "Messenger to Darkshire",
+   "goals": [],
+   "k": "rr_messenger5",
+   "minLevel": 18,
+   "need": [
+    "rr_messenger4"
+   ],
+   "npc": "судья Соломон",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "lakeshire",
+   "v56": true
+  },
+  {
+   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
+   "d": "lakeshire",
+   "e": "lakeshire",
+   "englishName": "Messenger to Darkshire",
+   "goals": [],
+   "k": "rr_messenger6",
+   "minLevel": 18,
+   "need": [
+    "rr_messenger5"
+   ],
+   "npc": "Элло Чернодрев",
+   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
+   "t": "dw_town",
+   "v56": true
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -5826,649 +7015,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "fargo",
-   "e": "goldshire",
-   "englishName": "Kobold Candles",
-   "goals": [
-    {
-     "count": 8,
-     "enemy": "kobold",
-     "kind": "collect",
-     "label": "Большая свеча"
-    }
-   ],
-   "k": "ef_candles",
-   "minLevel": 1,
-   "need": [
-    "report_goldshire"
-   ],
-   "npc": "Вильям Пест",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "goldshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "crystal",
-   "e": "goldshire",
-   "englishName": "Collecting Kelp",
-   "goals": [
-    {
-     "count": 4,
-     "enemy": "murloc",
-     "kind": "collect",
-     "label": "Хрустальная водоросль"
-    }
-   ],
-   "k": "ef_kelp",
-   "minLevel": 1,
-   "need": [
-    "ef_lovers3"
-   ],
-   "npc": "Вильям Пест",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "goldshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "bpatch",
-   "e": "eastvale",
-   "englishName": "Red Linen Goods",
-   "goals": [
-    {
-     "count": 6,
-     "enemy": "thief",
-     "kind": "collect",
-     "label": "Красная льняная бандана"
-    }
-   ],
-   "k": "ef_linen",
-   "minLevel": 1,
-   "need": [
-    "report_goldshire"
-   ],
-   "npc": "Сара Тимберлейн",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "eastvale",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "eastvale",
-   "e": "thomas",
-   "englishName": "Protect the Frontier",
-   "goals": [
-    {
-     "count": 8,
-     "enemy": "wolf",
-     "kind": "kill",
-     "label": "Лесной волк"
-    },
-    {
-     "count": 5,
-     "enemy": "v56_bear",
-     "kind": "kill",
-     "label": "Молодой лесной медведь"
-    }
-   ],
-   "k": "ef_frontier",
-   "minLevel": 1,
-   "need": [
-    "further_concerns"
-   ],
-   "npc": "страж Томас",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "thomas",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "village",
-   "e": "thomas",
-   "englishName": "Bounty on Murlocs",
-   "goals": [
-    {
-     "count": 8,
-     "enemy": "murloc",
-     "kind": "collect",
-     "label": "Рваный плавник мурлока"
-    }
-   ],
-   "k": "ef_bounty",
-   "minLevel": 1,
-   "need": [
-    "thomas_report"
-   ],
-   "npc": "страж Томас",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "thomas",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "dagger",
-   "e": "sentinel",
-   "englishName": "The People’s Militia",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "looter",
-     "kind": "kill",
-     "label": "Грабитель Братства"
-    },
-    {
-     "count": 10,
-     "enemy": "trapper",
-     "kind": "kill",
-     "label": "Охотник Братства"
-    },
-    {
-     "count": 5,
-     "enemy": "pillager",
-     "kind": "kill",
-     "label": "Мародёр Братства"
-    }
-   ],
-   "k": "wf_militia3",
-   "minLevel": 1,
-   "need": [
-    "wf_militia2"
-   ],
-   "npc": "Грайан Стаутмантл",
-   "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
-   "t": "sentinel",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "deadm",
-   "e": "sentinel",
-   "englishName": "Red Silk Bandanas",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "pillager",
-     "kind": "collect",
-     "label": "Красная шёлковая бандана"
-    }
-   ],
-   "k": "wf_silk",
-   "minLevel": 1,
-   "need": [
-    "db4",
-    "wf_bandanas"
-   ],
-   "npc": "разведчица Риэль",
-   "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
-   "t": "sentinel",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "rgnolls",
-   "e": "lakeshire",
-   "englishName": "A Baying of Gnolls",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "gnollRunt",
-     "kind": "collect",
-     "label": "Клык гнолла"
-    }
-   ],
-   "k": "rr_baying",
-   "minLevel": 15,
-   "need": [
-    "rr_shoes2"
-   ],
-   "npc": "Вернер Осгуд",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "rgnolls",
-   "e": "lakeshire",
-   "englishName": "Howling in the Hills",
-   "goals": [
-    {
-     "count": 1,
-     "enemy": "v56_howler",
-     "kind": "kill",
-     "label": "Кровавый Рык"
-    }
-   ],
-   "k": "rr_howler",
-   "minLevel": 15,
-   "need": [
-    "rr_baying"
-   ],
-   "npc": "Вернер Осгуд",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "rgnolls",
-   "e": "lakeshire",
-   "englishName": "The Everstill Bridge",
-   "goals": [
-    {
-     "count": 5,
-     "enemy": "gnollRunt",
-     "kind": "collect",
-     "label": "Железная заклёпка"
-    },
-    {
-     "count": 5,
-     "enemy": "gnollMiner",
-     "kind": "collect",
-     "label": "Железный шип"
-    }
-   ],
-   "k": "rr_bridge",
-   "minLevel": 15,
-   "need": [],
-   "npc": "бригадир Ослоу",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "rlake",
-   "e": "lakeshire",
-   "englishName": "Selling Fish",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "murlocWarrior",
-     "kind": "collect",
-     "label": "Пятнистая рыба-луна"
-    }
-   ],
-   "k": "rr_fish",
-   "minLevel": 16,
-   "need": [],
-   "npc": "смотритель порта Барен",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "keep",
-   "e": "lakeshire",
-   "englishName": "Shadow Magic",
-   "goals": [
-    {
-     "count": 3,
-     "enemy": "orcGrunt",
-     "kind": "collect",
-     "label": "Полуночная сфера"
-    }
-   ],
-   "k": "rr_shadow",
-   "minLevel": 18,
-   "need": [],
-   "npc": "маршал Маррис",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "rgnolls",
-   "e": "lakeshire",
-   "englishName": "Solomon’s Law",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "gnollMiner",
-     "kind": "collect",
-     "label": "Подвеска Темношкурых"
-    }
-   ],
-   "k": "rr_law",
-   "minLevel": 17,
-   "need": [],
-   "npc": "судья Конахер",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "d": "keep",
-   "e": "lakeshire",
-   "englishName": "Wanted: Gath’Ilzogg",
-   "goals": [
-    {
-     "count": 1,
-     "enemy": "v56_gath",
-     "kind": "kill",
-     "label": "Гат’Илзогг"
-    }
-   ],
-   "k": "rr_gath",
-   "minLevel": 11,
-   "need": [],
-   "npc": "объявление о розыске",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "",
-   "d": "goldshire",
-   "e": "goldshire",
-   "k": "tutorial57_train",
-   "minLevel": 0,
-   "need": [],
-   "npc": "инструктор Златоземья",
-   "origin": "custom",
-   "t": "goldshire",
-   "v56": true,
-   "v57intro": true
-  },
-  {
-   "adaptation": "",
-   "d": "goldshire",
-   "e": "goldshire",
-   "k": "tutorial57_hire",
-   "minLevel": 0,
-   "need": [
-    "tutorial57_train"
-   ],
-   "npc": "инструктор Златоземья",
-   "origin": "custom",
-   "t": "goldshire",
-   "v56": true,
-   "v57intro": true
-  },
-  {
-   "adaptation": "",
-   "d": "goldshire",
-   "e": "goldshire",
-   "k": "tutorial57_party",
-   "minLevel": 0,
-   "need": [
-    "tutorial57_hire"
-   ],
-   "npc": "инструктор Златоземья",
-   "origin": "custom",
-   "t": "goldshire",
-   "v56": true,
-   "v57intro": true
-  },
-  {
-   "adaptation": "",
-   "d": "goldshire",
-   "e": "goldshire",
-   "k": "tutorial57_team",
-   "minLevel": 0,
-   "need": [
-    "tutorial57_train",
-    "tutorial57_party"
-   ],
-   "npc": "инструктор Златоземья",
-   "origin": "custom",
-   "t": "goldshire",
-   "v56": true,
-   "v57intro": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicId": 5261,
-   "d": "valley",
-   "e": "valley",
-   "englishName": "Eagan Peltskinner",
-   "goals": [],
-   "k": "ef_eagan",
-   "minLevel": 1,
-   "need": [
-    "threat"
-   ],
-   "npc": "помощник шерифа Виллем",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "abbey",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicId": 5545,
-   "d": "eastvale",
-   "e": "eastvale",
-   "englishName": "A Bundle of Trouble",
-   "gather": {
-    "count": 4,
-    "originalCount": 8
-   },
-   "goals": [],
-   "k": "ef_bundle",
-   "minLevel": 1,
-   "need": [
-    "report_goldshire"
-   ],
-   "npc": "бригадир Раелен",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "eastvale",
-   "v56": true
-  },
-  {
-   "classicImport": true,
-   "d": "al_ruins",
-   "e": "hb_southshore",
-   "englishName": "Baron's Demise",
-   "goals": [
-    {
-     "count": 1,
-     "enemy": "al_vardus",
-     "kind": "collect",
-     "label": "Голова барона Вардуса"
-    }
-   ],
-   "k": "al_baron",
-   "minLevel": 30,
-   "need": [
-    "al_contract"
-   ],
-   "npc": "Мировой судья Генри Малеб",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "al_crushridge",
-   "e": "hb_southshore",
-   "englishName": "Crushridge Bounty",
-   "goals": [
-    {
-     "count": 9,
-     "enemy": "al_ogre",
-     "kind": "collect",
-     "label": "Грязные бабки"
-    }
-   ],
-   "k": "al_bounty",
-   "minLevel": 30,
-   "need": [],
-   "npc": "Маршал Редпат",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "al_gallows",
-   "e": "hb_southshore",
-   "englishName": "Assassin's Contract",
-   "goals": [
-    {
-     "count": 1,
-     "enemy": "al_shadowy",
-     "kind": "collect",
-     "label": "Контракт убийцы"
-    }
-   ],
-   "k": "al_contract",
-   "minLevel": 30,
-   "need": [],
-   "npc": "Мрачный убийца",
-   "t": "al_gallows"
-  },
-  {
-   "classicImport": true,
-   "d": "al_ruins",
-   "e": "hb_southshore",
-   "englishName": "Dark Council",
-   "goals": [
-    {
-     "count": 4,
-     "enemy": "al_argus",
-     "kind": "kill",
-     "label": "Темный маг Недремлющего Аргуса"
-    },
-    {
-     "count": 1,
-     "enemy": "al_nagaz",
-     "kind": "collect",
-     "label": "Голова Нагаза"
-    }
-   ],
-   "k": "al_council",
-   "minLevel": 30,
-   "need": [
-    "al_letter"
-   ],
-   "npc": "Мировой судья Генри Малеб",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "al_strahnbrad",
-   "e": "hb_southshore",
-   "englishName": "Encrypted Letter",
-   "goals": [
-    {
-     "count": 1,
-     "enemy": "al_spy",
-     "kind": "collect",
-     "label": "Хитро зашифрованное письмо"
-    }
-   ],
-   "k": "al_letter",
-   "minLevel": 30,
-   "need": [],
-   "npc": "документы Синдиката",
-   "t": "al_strahnbrad"
-  },
-  {
-   "classicImport": true,
-   "d": "al_dandred",
-   "e": "hb_southshore",
-   "englishName": "The Ensorcelled Parchment",
-   "goals": [],
-   "k": "al_parchment",
-   "minLevel": 31,
-   "need": [],
-   "npc": "старый деревянный сундук",
-   "t": "al_dandred"
-  },
-  {
-   "classicImport": true,
-   "d": "al_strahnbrad",
-   "e": "hb_southshore",
-   "englishName": "Foreboding Plans",
-   "goals": [
-    {
-     "count": 1,
-     "enemy": "al_sentry",
-     "kind": "collect",
-     "label": "Зловещие планы"
-    }
-   ],
-   "k": "al_plans",
-   "minLevel": 27,
-   "need": [],
-   "npc": "документы Синдиката",
-   "t": "al_strahnbrad"
-  },
-  {
-   "classicImport": true,
-   "d": "al_strahnbrad",
-   "e": "hb_southshore",
-   "englishName": "Noble Deaths",
-   "goals": [
-    {
-     "count": 7,
-     "enemy": "al_saboteur",
-     "kind": "collect",
-     "label": "Альтеракский перстень-печатка"
-    }
-   ],
-   "k": "al_rings",
-   "minLevel": 27,
-   "need": [
-    "al_plans"
-   ],
-   "npc": "Мировой судья Генри Малеб",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "al_ruins",
-   "e": "hb_southshore",
-   "englishName": "Preserving Knowledge",
-   "goals": [
-    {
-     "count": 5,
-     "enemy": "al_wizard",
-     "kind": "collect",
-     "label": "Найденный фолиант"
-    }
-   ],
-   "k": "al_tomes",
-   "minLevel": 22,
-   "need": [],
-   "npc": "Хранитель мудрости Диббс",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "al_crushridge",
-   "e": "hb_southshore",
-   "englishName": "Crushridge Warmongers",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "al_warmonger",
-     "kind": "kill",
-     "label": "Солдат-наемник из клана Раздробленного Хребта"
-    }
-   ],
-   "k": "al_warmongers",
-   "minLevel": 30,
-   "need": [
-    "al_bounty"
-   ],
-   "npc": "Маршал Редпат",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "maclure",
-   "k": "back_billy",
-   "minLevel": 0,
-   "need": [
-    "pie"
-   ],
-   "npc": "тётушка Бернис",
-   "t": "stonefield"
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_hermit",
    "e": "dw_hermit",
    "englishName": "The Hermit",
@@ -6483,7 +7029,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Note to the Mayor",
@@ -6500,7 +7045,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Translate Abercrombie’s Note",
@@ -6517,7 +7061,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Wait for Sirra to Finish",
@@ -6534,7 +7077,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Translation to Ello",
@@ -6551,7 +7093,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Supplies from Darkshire",
@@ -6568,7 +7109,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_mary",
    "e": "dw_mary",
    "englishName": "Ghost Hair Thread",
@@ -6585,7 +7125,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Return the Comb",
@@ -6602,7 +7141,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_hermit",
    "e": "dw_hermit",
    "englishName": "Deliver the Thread",
@@ -6619,7 +7157,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Zombie Juice",
@@ -6636,7 +7173,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_hermit",
    "e": "dw_hermit",
    "englishName": "Juice Delivery",
@@ -6653,7 +7189,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Weathered Grave",
@@ -6668,7 +7203,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Morgan Ladimore",
@@ -6685,7 +7219,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Daughter Who Lived",
@@ -6702,7 +7235,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_cemetery",
    "e": "dw_cemetery",
    "englishName": "A Daughter’s Love",
@@ -6719,7 +7251,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Jitters’ Growling Gut",
@@ -6736,7 +7267,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_raven",
    "e": "dw_raven",
    "englishName": "Return to Jitters",
@@ -6753,7 +7283,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_raven",
    "e": "dw_raven",
    "englishName": "Raven Hill",
@@ -6768,7 +7297,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
@@ -6783,7 +7311,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
@@ -6800,7 +7327,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
@@ -6817,7 +7343,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
@@ -6834,110 +7359,7 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "moonbrook",
-   "e": "moonbrook",
-   "englishName": "The Legend of Stalvan",
-   "goals": [],
-   "k": "cl_stalvan2",
-   "minLevel": 22,
-   "need": [
-    "cl_stalvan1"
-   ],
-   "npc": "писарь Далтри",
-   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "dw_town",
-   "e": "dw_town",
-   "englishName": "The Legend of Stalvan",
-   "goals": [],
-   "k": "cl_stalvan3",
-   "minLevel": 22,
-   "need": [
-    "cl_stalvan2"
-   ],
-   "npc": "старый сундук",
-   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "moonbrook",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "goldshire",
-   "e": "goldshire",
-   "englishName": "The Legend of Stalvan",
-   "goals": [],
-   "k": "cl_stalvan4",
-   "minLevel": 22,
-   "need": [
-    "cl_stalvan3"
-   ],
-   "npc": "писарь Далтри",
-   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "eastvale",
-   "e": "eastvale",
-   "englishName": "The Legend of Stalvan",
-   "goals": [],
-   "k": "cl_stalvan7",
-   "minLevel": 22,
-   "need": [
-    "cl_stalvan4"
-   ],
-   "npc": "трактирщик Фарли",
-   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "goldshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "eastvale",
-   "e": "eastvale",
-   "englishName": "The Legend of Stalvan",
-   "goals": [],
-   "k": "cl_stalvan8",
-   "minLevel": 22,
-   "need": [
-    "cl_stalvan7"
-   ],
-   "npc": "маршал Хаггард",
-   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "eastvale",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "dw_town",
-   "e": "dw_town",
-   "englishName": "The Legend of Stalvan",
-   "goals": [],
-   "k": "cl_stalvan9",
-   "minLevel": 22,
-   "need": [
-    "cl_stalvan8"
-   ],
-   "npc": "маршал Хаггард",
-   "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "eastvale",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "classicId": 174,
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Look To The Stars",
@@ -6952,7 +7374,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_mary",
    "e": "dw_mary",
    "englishName": "Look To The Stars",
@@ -6969,7 +7390,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_farm",
    "e": "dw_farm",
    "englishName": "Sven’s Revenge",
@@ -6986,7 +7406,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "wt_wreck",
    "e": "wt_wreck",
    "englishName": "Lightforge Iron",
@@ -7003,7 +7422,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "wt_shore",
    "e": "wt_inn",
    "englishName": "The Lost Ingots",
@@ -7027,7 +7445,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_sven",
    "e": "dw_sven",
    "englishName": "Armed and Ready",
@@ -7044,7 +7461,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_sven",
    "e": "dw_sven",
    "englishName": "Sven’s Camp",
@@ -7061,7 +7477,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Shadowy Figure",
@@ -7078,7 +7493,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Shadowy Search Continues",
@@ -7095,7 +7509,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Inquire at the Inn",
@@ -7112,7 +7525,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_raven",
    "e": "dw_raven",
    "englishName": "Finding the Shadowy Figure",
@@ -7129,7 +7541,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_sven",
    "e": "dw_sven",
    "englishName": "Return to Sven",
@@ -7146,7 +7557,6 @@
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
    "d": "dw_sven",
    "e": "dw_sven",
    "englishName": "Deliveries to Sven",
@@ -7162,7 +7572,6 @@
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "classicId": 223,
-   "classicImport": true,
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Worgen in the Woods",
@@ -7178,877 +7587,6 @@
    "v56": true
   },
   {
-   "classicImport": true,
-   "d": "goldshire",
-   "drop": "gnolls",
-   "e": "goldshire",
-   "goals": [
-    {
-     "count": 4,
-     "enemy": "gnollRunt",
-     "kind": "kill",
-     "label": "Гнолл-мародёр"
-    }
-   ],
-   "k": "collector",
-   "minLevel": 0,
-   "need": [
-    "garrison"
-   ],
-   "npc": "маршал Дугхан",
-   "t": "fedge"
-  },
-  {
-   "classicImport": true,
-   "d": "lakeshire",
-   "k": "db1",
-   "minLevel": 14,
-   "need": [],
-   "npc": "Грайан Стаутмантл",
-   "t": "sentinel"
-  },
-  {
-   "classicImport": true,
-   "d": "sentinel",
-   "k": "db2",
-   "minLevel": 14,
-   "need": [
-    "db1"
-   ],
-   "npc": "Вайли Чёрный",
-   "t": "lakeshire"
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "eastvale",
-   "e": "eastvale",
-   "englishName": "Cloth and Leather Armor",
-   "goals": [],
-   "k": "ef_cloth",
-   "minLevel": 1,
-   "need": [
-    "thomas_report"
-   ],
-   "npc": "маршал Дугхан",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "goldshire",
-   "v56": true
-  },
-  {
-   "classicImport": true,
-   "d": "furlbrow",
-   "e": "furlbrow",
-   "englishName": "Furlbrow's Deed",
-   "goals": [],
-   "k": "ef_deed",
-   "minLevel": 8,
-   "need": [],
-   "npc": "купчая Хмуроброва",
-   "t": "fedge"
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "maclure",
-   "e": "maclure",
-   "englishName": "The Escape",
-   "goals": [],
-   "k": "ef_escape",
-   "minLevel": 1,
-   "need": [
-    "ef_kelp"
-   ],
-   "npc": "Вильям Пест",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "goldshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "stonefield",
-   "e": "stonefield",
-   "englishName": "Young Lovers",
-   "goals": [],
-   "k": "ef_lovers1",
-   "minLevel": 1,
-   "need": [
-    "report_goldshire"
-   ],
-   "npc": "Мейбелл Маклюр",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "maclure",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "stonefield",
-   "e": "stonefield",
-   "englishName": "Speak with Gramma",
-   "goals": [],
-   "k": "ef_lovers2",
-   "minLevel": 1,
-   "need": [
-    "ef_lovers1"
-   ],
-   "npc": "Томми Джо Стоунфилд",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "stonefield",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "goldshire",
-   "e": "goldshire",
-   "englishName": "Note to William",
-   "goals": [],
-   "k": "ef_lovers3",
-   "minLevel": 1,
-   "need": [
-    "ef_lovers2"
-   ],
-   "npc": "бабуля Стоунфилд",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "stonefield",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "nvine",
-   "e": "nvine",
-   "englishName": "Milly Osworth",
-   "goals": [],
-   "k": "ef_milly1",
-   "minLevel": 3,
-   "need": [
-    "wolves",
-    "thieves"
-   ],
-   "npc": "помощник шерифа Виллем",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "abbey",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "nvine",
-   "e": "nvine",
-   "englishName": "Milly’s Harvest",
-   "gather": {
-    "count": 4,
-    "originalCount": 8
-   },
-   "goals": [],
-   "k": "ef_milly2",
-   "minLevel": 2,
-   "need": [
-    "ef_milly1"
-   ],
-   "npc": "Милли Осворт",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "nvine",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "abbey",
-   "e": "abbey",
-   "englishName": "Grape Manifest",
-   "goals": [],
-   "k": "ef_milly3",
-   "minLevel": 3,
-   "need": [
-    "ef_milly2"
-   ],
-   "npc": "Милли Осворт",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "nvine",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "goldshire",
-   "e": "goldshire",
-   "englishName": "Rest and Relaxation",
-   "goals": [],
-   "k": "ef_rest",
-   "minLevel": 1,
-   "need": [
-    "report_goldshire"
-   ],
-   "npc": "Фальхан Изенстрайдер",
-   "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "valley",
-   "v56": true
-  },
-  {
-   "classicImport": true,
-   "d": "goldshire",
-   "goals": [
-    {
-     "count": 6,
-     "enemy": "murloc",
-     "kind": "kill",
-     "label": "Мурлок-прибрежник"
-    }
-   ],
-   "k": "fishy",
-   "minLevel": 0,
-   "need": [
-    "report_goldshire"
-   ],
-   "npc": "Реми Повторюха",
-   "t": "goldshire"
-  },
-  {
-   "classicImport": true,
-   "d": "thomas",
-   "k": "further_concerns",
-   "minLevel": 0,
-   "need": [
-    "fishy"
-   ],
-   "npc": "маршал Дугхан",
-   "t": "goldshire"
-  },
-  {
-   "classicImport": true,
-   "d": "westbrook",
-   "k": "garrison",
-   "minLevel": 0,
-   "need": [
-    "report_goldshire"
-   ],
-   "npc": "маршал Дугхан",
-   "t": "goldshire"
-  },
-  {
-   "classicImport": true,
-   "d": "hb_estrand",
-   "e": "hb_southshore",
-   "englishName": "Down the Coast",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "hb_tidehunter",
-     "kind": "kill",
-     "label": "Волнолов из племени Порванного Плавника"
-    },
-    {
-     "count": 10,
-     "enemy": "hb_oracle",
-     "kind": "kill",
-     "label": "Оракул из племени Рваного Плавника"
-    }
-   ],
-   "k": "hb_coast",
-   "minLevel": 25,
-   "need": [],
-   "npc": "Лейтенант Фаррен Оринель",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "hb_wstrand",
-   "e": "hb_southshore",
-   "englishName": "Stormwind Ho!",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "hb_shorehunter",
-     "kind": "kill",
-     "label": "Береговой охотник из клана Пронзающего Гребня"
-    },
-    {
-     "count": 10,
-     "enemy": "hb_siren",
-     "kind": "kill",
-     "label": "Сирена из клана Пронзающего Гребня"
-    }
-   ],
-   "k": "hb_ho",
-   "minLevel": 26,
-   "need": [
-    "hb_proof3"
-   ],
-   "npc": "Лейтенант Фаррен Оринель",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "al_foothills",
-   "e": "hb_southshore",
-   "englishName": "Costly Menace",
-   "goals": [
-    {
-     "count": 8,
-     "enemy": "hb_lion",
-     "kind": "kill",
-     "label": "Горный лев"
-    },
-    {
-     "count": 10,
-     "enemy": "hb_hlion",
-     "kind": "kill",
-     "label": "Крупный горный лев"
-    }
-   ],
-   "k": "hb_lions",
-   "minLevel": 30,
-   "need": [],
-   "npc": "Даррен Малвей",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "hb_southshore",
-   "e": "hb_southshore",
-   "englishName": "MacKreel's Moonshine",
-   "goals": [],
-   "k": "hb_moonshine",
-   "minLevel": 28,
-   "need": [],
-   "npc": "Туманник Маккрил",
-   "t": "wt_thandol"
-  },
-  {
-   "classicImport": true,
-   "d": "hb_wstrand",
-   "e": "hb_southshore",
-   "englishName": "Farren's Proof",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "hb_muckdweller",
-     "kind": "collect",
-     "label": "Голова мурлока"
-    }
-   ],
-   "k": "hb_proof1",
-   "minLevel": 25,
-   "need": [
-    "hb_coast"
-   ],
-   "npc": "Лейтенант Фаррен Оринель",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "hb_southshore",
-   "e": "hb_southshore",
-   "englishName": "Farren's Proof",
-   "goals": [],
-   "k": "hb_proof2",
-   "minLevel": 28,
-   "need": [
-    "hb_proof1"
-   ],
-   "npc": "Лейтенант Фаррен Оринель",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "hb_southshore",
-   "e": "hb_southshore",
-   "englishName": "Farren's Proof",
-   "goals": [],
-   "k": "hb_proof3",
-   "minLevel": 26,
-   "need": [
-    "hb_proof2"
-   ],
-   "npc": "Маршал Редпат",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "al_sofera",
-   "e": "hb_southshore",
-   "englishName": "Syndicate Assassins",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "hb_footpad",
-     "kind": "kill",
-     "label": "Преступник Синдиката"
-    },
-    {
-     "count": 8,
-     "enemy": "hb_thief",
-     "kind": "kill",
-     "label": "Вор Синдиката"
-    }
-   ],
-   "k": "hb_syndicate",
-   "minLevel": 26,
-   "need": [],
-   "npc": "Мировой судья Генри Малеб",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "hb_river",
-   "e": "hb_southshore",
-   "englishName": "Soothing Turtle Bisque",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "hb_snapjaw",
-     "kind": "collect",
-     "label": "Черепашье мясо"
-    }
-   ],
-   "k": "hb_turtle",
-   "minLevel": 28,
-   "need": [],
-   "npc": "Шеф-повар Джессен",
-   "t": "hb_southshore"
-  },
-  {
-   "classicImport": true,
-   "d": "lake",
-   "e": "lake",
-   "goals": [
-    {
-     "count": 6,
-     "enemy": "murloc",
-     "kind": "kill",
-     "label": "Мурлок-прибрежник"
-    },
-    {
-     "count": 3,
-     "enemy": "wolf",
-     "kind": "kill",
-     "label": "Лесной волк"
-    }
-   ],
-   "k": "lost_guards",
-   "minLevel": 0,
-   "need": [
-    "further_concerns"
-   ],
-   "npc": "страж Томас",
-   "t": "thomas"
-  },
-  {
-   "classicImport": true,
-   "d": "goldshire",
-   "k": "report_goldshire",
-   "minLevel": 0,
-   "need": [
-    "echo_raid"
-   ],
-   "npc": "маршал Макбрайд",
-   "t": "abbey"
-  },
-  {
-   "classicImport": true,
-   "d": "thomas",
-   "k": "report_thomas",
-   "minLevel": 0,
-   "need": [
-    "rolf"
-   ],
-   "npc": "тело Рольфа",
-   "t": "village"
-  },
-  {
-   "classicImport": true,
-   "d": "village",
-   "e": "village",
-   "goals": [
-    {
-     "count": 9,
-     "enemy": "murloc",
-     "kind": "kill",
-     "label": "Мурлок-прибрежник"
-    }
-   ],
-   "k": "rolf",
-   "minLevel": 0,
-   "need": [
-    "lost_guards"
-   ],
-   "npc": "объеденное тело стража",
-   "t": "lake"
-  },
-  {
-   "classicImport": true,
-   "d": "herb",
-   "e": "herb",
-   "englishName": "An Unwelcome Guest",
-   "goals": [
-    {
-     "count": 1,
-     "enemy": "rr_bellygrub",
-     "kind": "collect",
-     "label": "Клык Грубобрюха"
-    }
-   ],
-   "k": "rr_bellygrub",
-   "minLevel": 19,
-   "need": [],
-   "npc": "Марти Джейнроуз",
-   "t": "herb"
-  },
-  {
-   "classicImport": true,
-   "d": "orcs",
-   "e": "lakeshire",
-   "englishName": "Blackrock Bounty",
-   "goals": [
-    {
-     "count": 10,
-     "enemy": "rr_bchampion",
-     "kind": "kill",
-     "label": "Чемпион Чёрной горы"
-    }
-   ],
-   "k": "rr_bounty",
-   "minLevel": 20,
-   "need": [],
-   "npc": "стражник Хоу",
-   "t": "lakeshire"
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "azora",
-   "e": "azora",
-   "englishName": "Theocritus’ Retrieval",
-   "goals": [],
-   "k": "rr_eye1",
-   "minLevel": 15,
-   "need": [],
-   "npc": "светящаяся подвеска",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "rgnolls",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "tower",
-   "e": "tower",
-   "englishName": "A Watchful Eye",
-   "goals": [],
-   "k": "rr_eye2",
-   "minLevel": 20,
-   "need": [
-    "rr_eye1"
-   ],
-   "npc": "Теокрит",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "azora",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "tower",
-   "e": "tower",
-   "englishName": "Looking Further",
-   "goals": [],
-   "k": "rr_eye3",
-   "minLevel": 20,
-   "need": [
-    "rr_eye2"
-   ],
-   "npc": "старая статуя льва",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "tower",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "rlake",
-   "e": "lakeshire",
-   "englishName": "Hilary’s Necklace",
-   "goals": [],
-   "k": "rr_hilary",
-   "minLevel": 10,
-   "need": [],
-   "npc": "Шон",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "classicImport": true,
-   "d": "orcs",
-   "e": "lakeshire",
-   "englishName": "Missing In Action",
-   "goals": [],
-   "k": "rr_keeshan",
-   "minLevel": 19,
-   "need": [],
-   "npc": "капрал Кишан",
-   "t": "orcs"
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "corners",
-   "e": "corners",
-   "englishName": "A Free Lunch",
-   "goals": [],
-   "k": "rr_lunch1",
-   "minLevel": 12,
-   "need": [],
-   "npc": "Дарси",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "herb",
-   "e": "herb",
-   "englishName": "Visit the Herbalist",
-   "goals": [],
-   "k": "rr_lunch2",
-   "minLevel": 12,
-   "need": [
-    "rr_lunch1"
-   ],
-   "npc": "стражник Паркер",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "corners",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "lakeshire",
-   "e": "lakeshire",
-   "englishName": "Delivering Daffodils",
-   "goals": [],
-   "k": "rr_lunch3",
-   "minLevel": 12,
-   "need": [
-    "rr_lunch2"
-   ],
-   "npc": "Марти Джанроз",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "herb",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "sentinel",
-   "e": "sentinel",
-   "englishName": "Messenger to Westfall",
-   "goals": [],
-   "k": "rr_messenger3",
-   "minLevel": 14,
-   "need": [],
-   "npc": "судья Соломон",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "lakeshire",
-   "e": "lakeshire",
-   "englishName": "Messenger to Westfall",
-   "goals": [],
-   "k": "rr_messenger4",
-   "minLevel": 14,
-   "need": [
-    "rr_messenger3"
-   ],
-   "npc": "Грайан Стаутмантл",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "sentinel",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "dw_town",
-   "e": "dw_town",
-   "englishName": "Messenger to Darkshire",
-   "goals": [],
-   "k": "rr_messenger5",
-   "minLevel": 18,
-   "need": [
-    "rr_messenger4"
-   ],
-   "npc": "судья Соломон",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "lakeshire",
-   "e": "lakeshire",
-   "englishName": "Messenger to Darkshire",
-   "goals": [],
-   "k": "rr_messenger6",
-   "minLevel": 18,
-   "need": [
-    "rr_messenger5"
-   ],
-   "npc": "Элло Чернодрев",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "dw_town",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "goldshire",
-   "e": "goldshire",
-   "englishName": "The Price of Shoes",
-   "goals": [],
-   "k": "rr_shoes1",
-   "minLevel": 14,
-   "need": [],
-   "npc": "Вернер Осгуд",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "lakeshire",
-   "e": "lakeshire",
-   "englishName": "Return to Verner",
-   "goals": [],
-   "k": "rr_shoes2",
-   "minLevel": 14,
-   "need": [
-    "rr_shoes1"
-   ],
-   "npc": "кузнец Аргус",
-   "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "goldshire",
-   "v56": true
-  },
-  {
-   "classicImport": true,
-   "d": "sentinel",
-   "k": "stoutmantle",
-   "minLevel": 9,
-   "need": [],
-   "npc": "маршал Дугхан",
-   "t": "goldshire"
-  },
-  {
-   "classicImport": true,
-   "d": "goldshire",
-   "k": "thomas_report",
-   "minLevel": 0,
-   "need": [
-    "report_thomas"
-   ],
-   "npc": "страж Томас",
-   "t": "thomas"
-  },
-  {
-   "classicImport": true,
-   "d": "abbey",
-   "k": "threat",
-   "minLevel": 0,
-   "need": [],
-   "npc": "помощник шерифа Виллем",
-   "t": "abbey"
-  },
-  {
-   "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
-   "classicImport": true,
-   "d": "saldean",
-   "e": "furlbrow",
-   "englishName": "Poor Old Blanchy",
-   "gather": {
-    "count": 4,
-    "originalCount": 8
-   },
-   "goals": [],
-   "k": "wf_blanchy",
-   "minLevel": 9,
-   "need": [],
-   "npc": "Верна Хмуробров",
-   "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
-   "t": "furlbrow",
-   "v56": true
-  },
-  {
-   "classicImport": true,
-   "d": "beach",
-   "e": "lighthouse",
-   "englishName": "Keeper of the Flame",
-   "goals": [
-    {
-     "count": 5,
-     "enemy": "murloc",
-     "kind": "collect",
-     "label": "Фляга с маслом"
-    }
-   ],
-   "k": "wf_flame",
-   "minLevel": 10,
-   "need": [],
-   "npc": "капитан Грейсон",
-   "t": "lighthouse"
-  },
-  {
-   "classicImport": true,
-   "d": "beach",
-   "k": "wf_sander1",
-   "minLevel": 10,
-   "need": [],
-   "npc": "капитан Грейсон",
-   "t": "lighthouse"
-  },
-  {
-   "classicImport": true,
-   "d": "jansen",
-   "k": "wf_sander2",
-   "minLevel": 11,
-   "need": [
-    "wf_sander1"
-   ],
-   "npc": "обломки «Морской девы»",
-   "t": "beach"
-  },
-  {
-   "classicImport": true,
-   "d": "furlbrow",
-   "k": "wf_sander3",
-   "minLevel": 11,
-   "need": [
-    "wf_sander2"
-   ],
-   "npc": "Верна Хмуробров",
-   "t": "jansen"
-  },
-  {
-   "classicImport": true,
-   "d": "saldean",
-   "k": "wf_stew1",
-   "minLevel": 9,
-   "need": [],
-   "npc": "Верна Хмуробров",
-   "t": "furlbrow"
-  },
-  {
-   "classicImport": true,
    "d": "wt_angerfang",
    "e": "wt_dig",
    "englishName": "War Banners",
@@ -8069,7 +7607,6 @@
    "t": "wt_dig"
   },
   {
-   "classicImport": true,
    "d": "wt_green",
    "e": "wt_green",
    "englishName": "Blisters on The Land",
@@ -8090,7 +7627,6 @@
    "t": "wt_green"
   },
   {
-   "classicImport": true,
    "d": "wt_shore",
    "e": "wt_inn",
    "englishName": "Claws from the Deep",
@@ -8115,7 +7651,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_ships",
    "e": "wt_inn",
    "englishName": "The Cursed Crew",
@@ -8146,7 +7681,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_ships",
    "e": "wt_ships",
    "englishName": "Lifting the Curse",
@@ -8167,7 +7701,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_inn",
    "e": "wt_inn",
    "englishName": "Daily Delivery",
@@ -8179,7 +7712,6 @@
    "t": "wt_green"
   },
   {
-   "classicImport": true,
    "d": "wt_dunmodr",
    "e": "wt_dunmodr",
    "englishName": "Fall of Dun Modr",
@@ -8191,7 +7723,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_moss",
    "e": "wt_green",
    "englishName": "Fire Taboo",
@@ -8212,7 +7743,6 @@
    "t": "wt_green"
   },
   {
-   "classicImport": true,
    "d": "wt_nekrosh",
    "e": "wt_dig",
    "englishName": "Nek'rosh's Gambit",
@@ -8230,7 +7760,6 @@
    "t": "wt_dig"
   },
   {
-   "classicImport": true,
    "d": "wt_algaz",
    "e": "wt_algaz",
    "englishName": "The Algaz Gauntlet",
@@ -8255,7 +7784,6 @@
    "t": "wt_algaz"
   },
   {
-   "classicImport": true,
    "d": "wt_croc",
    "e": "wt_inn",
    "englishName": "Apprentice's Duties",
@@ -8274,7 +7802,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_shore",
    "e": "wt_shore",
    "englishName": "Reclaiming Goods",
@@ -8288,7 +7815,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_shore",
    "e": "wt_shore",
    "englishName": "The Search Continues",
@@ -8302,7 +7828,6 @@
    "t": "wt_shore"
   },
   {
-   "classicImport": true,
    "d": "wt_shore",
    "e": "wt_shore",
    "englishName": "Search More Hovels",
@@ -8316,7 +7841,6 @@
    "t": "wt_shore"
   },
   {
-   "classicImport": true,
    "d": "wt_inn",
    "e": "wt_inn",
    "englishName": "Return the Statuette",
@@ -8330,7 +7854,6 @@
    "t": "wt_shore"
   },
   {
-   "classicImport": true,
    "d": "wt_green",
    "e": "wt_green",
    "englishName": "The Greenwarden",
@@ -8342,7 +7865,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_dunmodr",
    "e": "wt_dunmodr",
    "englishName": "A Grim Task",
@@ -8361,7 +7883,6 @@
    "t": "wt_dunmodr"
   },
   {
-   "classicImport": true,
    "d": "wt_dunmodr",
    "e": "wt_dunmodr",
    "englishName": "The Dark Iron War",
@@ -8392,7 +7913,6 @@
    "t": "wt_dunmodr"
   },
   {
-   "classicImport": true,
    "d": "wt_nekrosh",
    "e": "wt_dig",
    "englishName": "Defeat Nek'rosh",
@@ -8413,7 +7933,6 @@
    "t": "wt_nekrosh"
   },
   {
-   "classicImport": true,
    "d": "wt_tomb",
    "e": "wt_inn",
    "englishName": "Digging Through the Ooze",
@@ -8432,7 +7951,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_dig",
    "e": "wt_dig",
    "englishName": "Ormer's Revenge",
@@ -8457,7 +7975,6 @@
    "t": "wt_dig"
   },
   {
-   "classicImport": true,
    "d": "wt_dig",
    "e": "wt_dig",
    "englishName": "Ormer's Revenge",
@@ -8484,7 +8001,6 @@
    "t": "wt_dig"
   },
   {
-   "classicImport": true,
    "d": "wt_dig",
    "e": "wt_dig",
    "englishName": "Ormer's Revenge",
@@ -8505,7 +8021,6 @@
    "t": "wt_dig"
   },
   {
-   "classicImport": true,
    "d": "wt_inn",
    "e": "wt_inn",
    "englishName": "The Eye of Paleth",
@@ -8519,7 +8034,6 @@
    "t": "wt_ships"
   },
   {
-   "classicImport": true,
    "d": "wt_dig",
    "e": "wt_dig",
    "englishName": "Uncovering the Past",
@@ -8535,7 +8049,6 @@
    "t": "wt_dig"
   },
   {
-   "classicImport": true,
    "d": "wt_moss",
    "e": "wt_green",
    "englishName": "Tramping Paws",
@@ -8562,7 +8075,6 @@
    "t": "wt_green"
   },
   {
-   "classicImport": true,
    "d": "wt_dig",
    "e": "wt_dig",
    "englishName": "Report to Captain Stoutfist",
@@ -8574,7 +8086,6 @@
    "t": "wt_algaz"
   },
   {
-   "classicImport": true,
    "d": "wt_dig",
    "e": "wt_dig",
    "englishName": "In Search of The Excavation Team",
@@ -8586,7 +8097,6 @@
    "t": "wt_inn"
   },
   {
-   "classicImport": true,
    "d": "wt_inn",
    "e": "wt_inn",
    "englishName": "In Search of The Excavation Team",
@@ -8600,7 +8110,6 @@
    "t": "wt_dig"
   },
   {
-   "classicImport": true,
    "d": "wt_thandol",
    "e": "wt_thandol",
    "englishName": "The Thandol Span",
@@ -8612,7 +8121,6 @@
    "t": "wt_dunmodr"
   },
   {
-   "classicImport": true,
    "d": "wt_dunmodr",
    "e": "wt_dunmodr",
    "englishName": "The Thandol Span",
@@ -8626,7 +8134,6 @@
    "t": "wt_thandol"
   },
   {
-   "classicImport": true,
    "d": "wt_croc",
    "e": "wt_inn",
    "englishName": "Young Crocolisk Skins",
@@ -8643,6 +8150,366 @@
    "need": [],
    "npc": "Джеймс Халлоран",
    "t": "wt_inn"
+  },
+  {
+   "d": "hb_estrand",
+   "e": "hb_southshore",
+   "englishName": "Down the Coast",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "hb_tidehunter",
+     "kind": "kill",
+     "label": "Волнолов из племени Порванного Плавника"
+    },
+    {
+     "count": 10,
+     "enemy": "hb_oracle",
+     "kind": "kill",
+     "label": "Оракул из племени Рваного Плавника"
+    }
+   ],
+   "k": "hb_coast",
+   "minLevel": 25,
+   "need": [],
+   "npc": "Лейтенант Фаррен Оринель",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "hb_wstrand",
+   "e": "hb_southshore",
+   "englishName": "Stormwind Ho!",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "hb_shorehunter",
+     "kind": "kill",
+     "label": "Береговой охотник из клана Пронзающего Гребня"
+    },
+    {
+     "count": 10,
+     "enemy": "hb_siren",
+     "kind": "kill",
+     "label": "Сирена из клана Пронзающего Гребня"
+    }
+   ],
+   "k": "hb_ho",
+   "minLevel": 26,
+   "need": [
+    "hb_proof3"
+   ],
+   "npc": "Лейтенант Фаррен Оринель",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "al_foothills",
+   "e": "hb_southshore",
+   "englishName": "Costly Menace",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "hb_lion",
+     "kind": "kill",
+     "label": "Горный лев"
+    },
+    {
+     "count": 10,
+     "enemy": "hb_hlion",
+     "kind": "kill",
+     "label": "Крупный горный лев"
+    }
+   ],
+   "k": "hb_lions",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Даррен Малвей",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "hb_southshore",
+   "e": "hb_southshore",
+   "englishName": "MacKreel's Moonshine",
+   "goals": [],
+   "k": "hb_moonshine",
+   "minLevel": 28,
+   "need": [],
+   "npc": "Туманник Маккрил",
+   "t": "wt_thandol"
+  },
+  {
+   "d": "hb_wstrand",
+   "e": "hb_southshore",
+   "englishName": "Farren's Proof",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "hb_muckdweller",
+     "kind": "collect",
+     "label": "Голова мурлока"
+    }
+   ],
+   "k": "hb_proof1",
+   "minLevel": 25,
+   "need": [
+    "hb_coast"
+   ],
+   "npc": "Лейтенант Фаррен Оринель",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "hb_southshore",
+   "e": "hb_southshore",
+   "englishName": "Farren's Proof",
+   "goals": [],
+   "k": "hb_proof2",
+   "minLevel": 28,
+   "need": [
+    "hb_proof1"
+   ],
+   "npc": "Лейтенант Фаррен Оринель",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "hb_southshore",
+   "e": "hb_southshore",
+   "englishName": "Farren's Proof",
+   "goals": [],
+   "k": "hb_proof3",
+   "minLevel": 26,
+   "need": [
+    "hb_proof2"
+   ],
+   "npc": "Маршал Редпат",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "al_sofera",
+   "e": "hb_southshore",
+   "englishName": "Syndicate Assassins",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "hb_footpad",
+     "kind": "kill",
+     "label": "Преступник Синдиката"
+    },
+    {
+     "count": 8,
+     "enemy": "hb_thief",
+     "kind": "kill",
+     "label": "Вор Синдиката"
+    }
+   ],
+   "k": "hb_syndicate",
+   "minLevel": 26,
+   "need": [],
+   "npc": "Мировой судья Генри Малеб",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "hb_river",
+   "e": "hb_southshore",
+   "englishName": "Soothing Turtle Bisque",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "hb_snapjaw",
+     "kind": "collect",
+     "label": "Черепашье мясо"
+    }
+   ],
+   "k": "hb_turtle",
+   "minLevel": 28,
+   "need": [],
+   "npc": "Шеф-повар Джессен",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "al_ruins",
+   "e": "hb_southshore",
+   "englishName": "Baron's Demise",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "al_vardus",
+     "kind": "collect",
+     "label": "Голова барона Вардуса"
+    }
+   ],
+   "k": "al_baron",
+   "minLevel": 30,
+   "need": [
+    "al_contract"
+   ],
+   "npc": "Мировой судья Генри Малеб",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "al_crushridge",
+   "e": "hb_southshore",
+   "englishName": "Crushridge Bounty",
+   "goals": [
+    {
+     "count": 9,
+     "enemy": "al_ogre",
+     "kind": "collect",
+     "label": "Грязные бабки"
+    }
+   ],
+   "k": "al_bounty",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Маршал Редпат",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "al_gallows",
+   "e": "hb_southshore",
+   "englishName": "Assassin's Contract",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "al_shadowy",
+     "kind": "collect",
+     "label": "Контракт убийцы"
+    }
+   ],
+   "k": "al_contract",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Мрачный убийца",
+   "t": "al_gallows"
+  },
+  {
+   "d": "al_ruins",
+   "e": "hb_southshore",
+   "englishName": "Dark Council",
+   "goals": [
+    {
+     "count": 4,
+     "enemy": "al_argus",
+     "kind": "kill",
+     "label": "Темный маг Недремлющего Аргуса"
+    },
+    {
+     "count": 1,
+     "enemy": "al_nagaz",
+     "kind": "collect",
+     "label": "Голова Нагаза"
+    }
+   ],
+   "k": "al_council",
+   "minLevel": 30,
+   "need": [
+    "al_letter"
+   ],
+   "npc": "Мировой судья Генри Малеб",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "al_strahnbrad",
+   "e": "hb_southshore",
+   "englishName": "Encrypted Letter",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "al_spy",
+     "kind": "collect",
+     "label": "Хитро зашифрованное письмо"
+    }
+   ],
+   "k": "al_letter",
+   "minLevel": 30,
+   "need": [],
+   "npc": "документы Синдиката",
+   "t": "al_strahnbrad"
+  },
+  {
+   "d": "al_dandred",
+   "e": "hb_southshore",
+   "englishName": "The Ensorcelled Parchment",
+   "goals": [],
+   "k": "al_parchment",
+   "minLevel": 31,
+   "need": [],
+   "npc": "старый деревянный сундук",
+   "t": "al_dandred"
+  },
+  {
+   "d": "al_strahnbrad",
+   "e": "hb_southshore",
+   "englishName": "Foreboding Plans",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "al_sentry",
+     "kind": "collect",
+     "label": "Зловещие планы"
+    }
+   ],
+   "k": "al_plans",
+   "minLevel": 27,
+   "need": [],
+   "npc": "документы Синдиката",
+   "t": "al_strahnbrad"
+  },
+  {
+   "d": "al_strahnbrad",
+   "e": "hb_southshore",
+   "englishName": "Noble Deaths",
+   "goals": [
+    {
+     "count": 7,
+     "enemy": "al_saboteur",
+     "kind": "collect",
+     "label": "Альтеракский перстень-печатка"
+    }
+   ],
+   "k": "al_rings",
+   "minLevel": 27,
+   "need": [
+    "al_plans"
+   ],
+   "npc": "Мировой судья Генри Малеб",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "al_ruins",
+   "e": "hb_southshore",
+   "englishName": "Preserving Knowledge",
+   "goals": [
+    {
+     "count": 5,
+     "enemy": "al_wizard",
+     "kind": "collect",
+     "label": "Найденный фолиант"
+    }
+   ],
+   "k": "al_tomes",
+   "minLevel": 22,
+   "need": [],
+   "npc": "Хранитель мудрости Диббс",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "al_crushridge",
+   "e": "hb_southshore",
+   "englishName": "Crushridge Warmongers",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "al_warmonger",
+     "kind": "kill",
+     "label": "Солдат-наемник из клана Раздробленного Хребта"
+    }
+   ],
+   "k": "al_warmongers",
+   "minLevel": 30,
+   "need": [
+    "al_bounty"
+   ],
+   "npc": "Маршал Редпат",
+   "t": "hb_southshore"
   }
  ],
  "roads": [
