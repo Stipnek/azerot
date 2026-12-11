@@ -26,6 +26,9 @@ hook = r'''
   };
   window.__lootMove = function (zone, at) { S.hero.zone = zone; S.hero.at = at; save(); };
   window.__lootAdd = function (id) { S.hero.items[id] = 1; save(); };
+  /* No random road ambush here (5% per walk, travel in script-06/280): an ambush battle on the way to the quest giver delayed the hand-in
+     past the 30 s wait (CI equipment-ui, PR #102). The walk itself is kept. */
+  travel = function (pl, done) { const tz = PLACES[pl].z; if (heroZone() !== tz) { crossZone(tz, function () { travel(pl, done); }); return; } S.view = tz; walkTo(pl, function () { done(); }, 0); };
 '''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'loot-browser', 'name': 'Проверка наград', 'race': 'human', 'cls': 'mage', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 0}, 'party': ['me'],
