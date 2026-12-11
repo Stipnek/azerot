@@ -4,7 +4,9 @@ Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](
 
 ## Next action (2026-12-11): SLOT-01 (LOOT-01 released)
 
-SLOT-01 on branch `claude/brave-curie-j21ct5` (from main `f771f11`, not merged, not live): PR 1 (17 slots, Classic dual wield, ring/trinket choice, D4 doll) done with tests, see the SLOT-01 row of [OPEN-WORK.md](OPEN-WORK.md); window remade as the WoW 1.12 CharacterFrame and bag (owner 2026-12-11); next PR 2 enemy tuning against the real items of each level.
+SLOT-01 on branch `claude/brave-curie-j21ct5` (from main `f771f11`, not merged, not live): PR 1 (17 slots, Classic dual wield, ring/trinket choice, D4 doll) done with tests, see the SLOT-01 row of [OPEN-WORK.md](OPEN-WORK.md); window remade as the WoW 1.12 CharacterFrame and bag (owner 2026-12-11); PR 2 (solo enemy attack in the reference gear of the level) done, see [evidence/slot-01/enemy-tuning-2026-12-11.md](evidence/slot-01/enemy-tuning-2026-12-11.md) and its three open questions. Next: owner review of the SLOT-01 pull request (no merge without approval).
+
+Owner input 2026-12-11 (interface, not yet scheduled): «делай красиво и по классике», use the best mobile interface ideas — references Raid: Shadow Legends and AFK Journey (vertical, closest to our game); WoW UI pieces from the texture/FrameXML repositories may be used; always show before/after screenshots; remember it is a pocket WoW. Visual direction stays with the owner: propose concrete changes with before/after, do not restyle on our own.
 
 Branch `claude/elegant-faraday-hkc6fo` (from main `e192112`; merged as PR #100, live `f771f11` since 2026-12-11): LOOT-01 Classic quest rewards — see the LOOT-01 row of [OPEN-WORK.md](OPEN-WORK.md) and [MACHINE.md](quests/MACHINE.md#награды-loot-01-2026-12-11). Owner check in play of the reward list (`docs/quests/machine/loot.md`) is still open. Next (owner 2026-12-11): SLOT-01 (all equipment slots) → LOOT-03 Deadmines loot as in Classic → LOOT-04 vendor → LOOT-05 world loot; also STAT-01 (spirit for healers, hit; design first) and LOOT-02 (buffs, auction house).
 

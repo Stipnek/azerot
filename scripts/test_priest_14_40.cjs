@@ -2,7 +2,7 @@
 // Priest trainer additions (owner 2026-12-10, Classic 1.12): Cure Disease 14, Dispel Magic 18, Shackle Undead 20, Abolish Disease 32, Greater Heal 40.
 // Enemies have no diseases or magic debuffs yet: dispels are checked on synthetic debuffs (class-rules id PRIDISPEL, like the paladin's PAL1).
 const assert = require('node:assert/strict');
-const B = require('./lib_engine_load.cjs')();
+const B = require('./lib_legacy_solo_curve.cjs')(require('./lib_engine_load.cjs')()); // mechanics in the scenarios as designed, see the lib
 let n = 0; const ok = (name, f) => { B.setTestCap(60); try { f(); } finally { B.setTestCap(0); } n++; console.log('ok', name); };
 const enc = (level, enemies) => { B.ENCOUNTERS.__p40 = { name: 'p40', place: 'p40', type: 'solo', size: 1, level, enemies }; return '__p40'; };
 const battle = (party, level, enemies, seed) => B.createBattle({ encounter: enc(level, enemies), level, main: party[0].cls, seed: seed || 17, party });
