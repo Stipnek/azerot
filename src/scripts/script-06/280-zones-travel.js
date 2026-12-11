@@ -99,12 +99,10 @@
       LIGHTHOUSE_ART_ALIGNED.add(c);
     }
     if(heroZone()==='stormwind'&&!SW561_ALIGNED.has(c)){if(!c.at||!PLACES[c.at]||PLACES[c.at].z!=='stormwind')c.at='sw_gate';c.pos=spot(c.at);SW561_ALIGNED.add(c);}
-    /* v13 saves retain logical locations; only their old artwork-space position changes.
-       2026-12-11: every zone map is the original Classic map (scripts/build_classic_maps.py), so a saved position from the
-       old art is moved onto the hero's place once per session in any zone, not only in Elwynn. */
-    if (!ELWYNN_ALIGNED.has(c)) {
+    /* v13 saves retain logical locations; only their old artwork-space position changes. */
+    if (heroZone() === 'elwynn' && !ELWYNN_ALIGNED.has(c)) {
       ELWYNN_ALIGNED.add(c);
-      c.pos = c.at && PLACES[c.at] && PLACES[c.at].z === heroZone() ? spot(c.at) : heroZone() === 'elwynn' ? null : c.pos;
+      c.pos = c.at && PLACES[c.at] && PLACES[c.at].z === 'elwynn' ? spot(c.at) : null;
     }
     if (!c.pos) { c.at = qState('report_goldshire') === 3 ? 'goldshire' : 'abbey'; c.pos = spot(c.at); }
     return c.pos;

@@ -39,18 +39,18 @@
   {"id": 6701, "title": "Syndicate Emblems", "level": 60, "status": "class", "why": "разбойник (Равенхольдт)"}
  ],
  "places": {
-  "hb_southshore": {"x": 51, "y": 54, "name": "Южнобережье", "label": "Южнобережье", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_fields": {"x": 35, "y": 44, "name": "Поля Хилсбрада", "label": "Поля Хилсбрада", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_southpoint": {"x": 20.5, "y": 49, "name": "Южная башня", "label": "Южная башня", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_darrow": {"x": 52, "y": 35, "name": "Холм Дарроу", "label": "Холм Дарроу", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_tarren": {"x": 62, "y": 20, "name": "Мельница Таррен", "label": "Мельница Таррен", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_durnholde": {"x": 76.5, "y": 40, "name": "Крепость Дарнхольд", "label": "Дарнхольд", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_nethander": {"x": 65, "y": 53, "name": "Хутор Нетандера", "label": "Хутор Нетандера", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_mine": {"x": 26, "y": 56, "name": "Лазурный рудник", "label": "Лазурный рудник", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_river": {"x": 56, "y": 40, "name": "Река у Южнобережья", "label": "Река", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_garok": {"x": 72, "y": 75, "name": "Дун Гарок", "label": "Дун Гарок", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_estrand": {"x": 62, "y": 69, "name": "Восточный берег", "label": "Восточный берег", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_wstrand": {"x": 35, "y": 67, "name": "Западный берег", "label": "Западный берег", "lx": 0, "ly": -5, "z": "hillsbrad"}
+  "hb_southshore": {"x": 48, "y": 56, "name": "Южнобережье", "label": "Южнобережье", "lx": 0, "ly": -9, "z": "hillsbrad"},
+  "hb_fields": {"x": 33, "y": 28, "name": "Поля Хилсбрада", "label": "Поля Хилсбрада", "lx": 0, "ly": 8, "z": "hillsbrad"},
+  "hb_southpoint": {"x": 7, "y": 37, "name": "Южная башня", "label": "Южная башня", "lx": 6, "ly": 6, "z": "hillsbrad"},
+  "hb_darrow": {"x": 55, "y": 35, "name": "Холм Дарроу", "label": "Холм Дарроу", "lx": 0, "ly": 7, "z": "hillsbrad"},
+  "hb_tarren": {"x": 73, "y": 12, "name": "Мельница Таррен", "label": "Мельница Таррен", "lx": 0, "ly": 7, "z": "hillsbrad"},
+  "hb_durnholde": {"x": 83, "y": 30, "name": "Крепость Дарнхольд", "label": "Дарнхольд", "lx": 0, "ly": 8, "z": "hillsbrad"},
+  "hb_nethander": {"x": 84, "y": 49, "name": "Хутор Нетандера", "label": "Хутор Нетандера", "lx": 0, "ly": 6, "z": "hillsbrad"},
+  "hb_mine": {"x": 20, "y": 51, "name": "Лазурный рудник", "label": "Лазурный рудник", "lx": 0, "ly": 8, "z": "hillsbrad"},
+  "hb_river": {"x": 63, "y": 51, "name": "Река у Южнобережья", "label": "Река", "lx": 4, "ly": 4, "z": "hillsbrad"},
+  "hb_garok": {"x": 88, "y": 67, "name": "Дун Гарок", "label": "Дун Гарок", "lx": -4, "ly": 8, "z": "hillsbrad"},
+  "hb_estrand": {"x": 70, "y": 80, "name": "Восточный берег", "label": "Восточный берег", "lx": 0, "ly": 7, "z": "hillsbrad"},
+  "hb_wstrand": {"x": 5, "y": 61, "name": "Западный берег", "label": "Западный берег", "lx": 6, "ly": 7, "z": "hillsbrad"}
  },
  "roads": [
   ["hb_southshore", "hb_fields"],
