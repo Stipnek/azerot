@@ -6,12 +6,16 @@ Owner 2026-12-10: «строй машину». Pipeline (docs/quests/MACHINE.md)
   scripts/build_quest_data.py -> src/generated/quest-data.json        (prerequisites, required level, restore list; script-06)
                               -> src/generated/quest-xp.json          (Classic XP per quest key; script-05 engine)
                               -> docs/quests/machine/<zone>.md        (one-table report, with --report)
+  scripts/loot_extract.py    wiki + Wowhead -> src/quests/classic/rewards.json (LOOT-01: Classic reward items, by hand, network)
+  src/quests/loot.json                                               (owner corrections to rewards; rules are LOOT_RULES below)
+  scripts/build_quest_data.py -> quest-data.json «items» and quests[k].loot; docs/quests/machine/loot.md (with --report)
 Checks (the build fails on any): unique keys; every prerequisite is a game quest; no prerequisite cycles; every Classic id
 in a zone file exists in a snapshot; every snapshot quest has exactly one decision; a «game» decision names a game quest
 mapped to that id; a post-Classic quest is «cut»; statuses and fields are known. Level gaps are reported, not failed.
 Run: python3 scripts/build_quest_data.py [--check] [--report]
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -33,6 +37,20 @@ GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'b
               'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
 KILL_CAP = 10  # owner rule В62, 2026-12-10
+# LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); no health or mana potions (4);
+# elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
+# bag as items and can be sold (owner 2026-12-11).
+LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)',
+            'potion': 'зелья здоровья и маны не подходят формату игры (владелец 2026-12-10, решение 4)'}
+LOOT_SLOTS = {'head': 'Голова', 'neck': 'Шея', 'shoulder': 'Плечи', 'back': 'Спина', 'chest': 'Грудь', 'wrist': 'Запястья', 'hands': 'Кисти рук',
+              'waist': 'Пояс', 'legs': 'Ноги', 'feet': 'Ступни', 'finger': 'Палец', 'trinket': 'Аксессуар', 'mainhand': 'Правая рука',
+              'offhand': 'Левая рука', 'ranged': 'Дальний бой'}
+INV_SLOT = {'onehand': 'mainhand', 'twohand': 'mainhand', 'mainhand': 'mainhand', 'offhand': 'offhand', 'holdable': 'offhand', 'shield': 'offhand',
+            'ranged': 'ranged', 'thrown': 'ranged'}
+HAND = {'onehand': 'Одноручное', 'twohand': 'Двуручное', 'mainhand': 'Правая рука', 'offhand': 'Левая рука', 'holdable': 'Для левой руки', 'shield': 'Щит'}
+WEAPON_TYPE = {'axe2h': 'axe', 'mace2h': 'mace', 'sword2h': 'sword'}  # the engine knows the family (script-05/110 WEAPON_TYPES), not the hand
+QUALITY_COLOR = ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee', '#ff8000']
+LOOT_FIELDS = {'quests', 'items', 'note'}
 
 
 def load():
@@ -170,7 +188,7 @@ def check_shape(g):
     return out
 
 
-def build(game, classic, enemies, places=None, roads=None):
+def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None):
     quests, xp = {}, {}
     for k, g in sorted(game.items()):
         value = g.get('xp')
@@ -187,11 +205,132 @@ def build(game, classic, enemies, places=None, roads=None):
             d['gather'] = dict(g['gather'], classicId=g.get('classic'))
         if g.get('escort'):
             d['escort'] = g['escort']
+        if per_quest and k in per_quest:
+            d['loot'] = per_quest[k]
         quests[k] = d
         if value:
             xp[k] = value
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'places': places or {}, 'roads': roads or [], 'enemies': enemies, 'quests': quests}, ensure_ascii=False, separators=(',', ':'))
+    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'places': places or {}, 'roads': roads or [], 'enemies': enemies, 'quests': quests,
+                       'items': {str(i): items[i] for i in sorted(items or {})}}, ensure_ascii=False, separators=(',', ':'))
     return data, json.dumps(xp, separators=(',', ':'))
+
+
+def loot_kind(it):
+    """Kind of a Classic reward item: gear, bag, buff, food, recipe, misc, or a cut reason key."""
+    inv = it.get('invType')
+    use = ' '.join(e['text'] for e in it.get('effects', []) if e['kind'] == 'use')
+    if inv in ('shirt', 'tabard'):
+        return 'shirt'
+    if inv in LOOT_SLOTS or inv in INV_SLOT:
+        return 'gear'
+    if inv in ('bag', 'quiver', 'pouch'):
+        return 'bag'
+    if it['name'].startswith('Рецепт'):
+        return 'recipe'
+    if it.get('icon', '').startswith('inv_potion') and re.search(r'ед\. (здоровья|маны)', use) and 'встать с места' not in use and 'встает с места' not in use:
+        return 'potion'
+    if 'встать с места' in use or 'встает с места' in use:
+        return 'food'
+    if re.match(r'(Повышение|Усиление)', use) or it['name'].startswith(('Свиток', 'Эликсир')):
+        return 'buff'
+    return 'misc'
+
+
+def loot_item(iid, it):
+    """Game record of a Classic reward item (gearItems in script-06/020)."""
+    inv = it.get('invType')
+    kind = loot_kind(it)
+    slot = INV_SLOT.get(inv, inv) if kind == 'gear' else None
+    d = {'id': iid, 'name': it['name'], 'englishName': it['englishName'], 'color': QUALITY_COLOR[it.get('quality', 1)], 'icon': it['icon'],
+         'kind': kind, 'classic': True}
+    if slot:
+        d['slot'] = slot
+        d['label'] = LOOT_SLOTS[slot]
+        if inv in HAND:
+            d['hand'] = HAND[inv]
+    sub = it.get('subtype')
+    if it.get('itemClass') == 'armor' and sub in ('cloth', 'leather', 'mail', 'plate'):
+        d['armorType'] = sub
+    if sub == 'shield':
+        d['shield'] = True
+    if it.get('itemClass') == 'weapon' and sub not in (None, 'misc', 'fishingpole'):
+        d['weaponType'] = WEAPON_TYPE.get(sub, sub)
+    if inv == 'twohand':
+        d['twoHand'] = True
+    for src, dst in (('armor', 'armorFlat'), ('stamina', 'stamina'), ('strength', 'strength'), ('agility', 'agility'), ('intellect', 'intellect'),
+                     ('spirit', 'spirit'), ('resist', 'resist'), ('dmg', 'dmg'), ('speed', 'speed'), ('requiredLevel', 'requiredLevel'),
+                     ('effects', 'effects'), ('flavor', 'flavor'), ('stack', 'stack'), ('bagSlots', 'bagSlots'), ('classes', 'classes')):
+        if it.get(src) not in (None, 0, '', [], {}):
+            d[dst] = it[src]
+    d['price'] = it.get('sellPrice', 0)
+    return d
+
+
+def loot(game, zones_loot, rewards):
+    """quests[k].loot and the item table; cut and dropped entries for the report. Owner corrections (src/quests/loot.json):
+    quests: {"<key>": {"choice": [ids], "fixed": [[id, n]]}} replaces a quest's rewards; items: {"<id>": {field: value}} patches an item."""
+    errors, per_quest, items, cut = [], {}, {}, []
+    if set(zones_loot) - LOOT_FIELDS:
+        errors.append(f'loot.json: unknown fields {sorted(set(zones_loot) - LOOT_FIELDS)}')
+    source = rewards['items']
+    for k, g in sorted(game.items()):
+        r = zones_loot.get('quests', {}).get(k) or rewards['quests'].get(str(g.get('classic')), {})
+        choice, fixed = [], []
+        for iid in r.get('choice', []):
+            choice.append(iid)
+        for iid, n in r.get('fixed', []):
+            fixed.append([iid, n])
+        keep = lambda iid: loot_kind(source[str(iid)]) not in LOOT_CUT
+        for iid in [i for i in choice] + [i for i, _ in fixed]:
+            if str(iid) not in source:
+                errors.append(f'{k}: reward item {iid} is not in src/quests/classic/rewards.json')
+        if any(str(i) not in source for i in choice + [i for i, _ in fixed]):
+            continue
+        for iid in [i for i in choice if not keep(i)] + [i for i, _ in fixed if not keep(i)]:
+            cut.append((k, iid, LOOT_CUT[loot_kind(source[str(iid)])]))
+        choice = [i for i in choice if keep(i)]
+        fixed = [f for f in fixed if keep(f[0])]
+        if len(choice) == 1:
+            fixed.insert(0, [choice.pop(), 1])
+        if choice or fixed:
+            per_quest[k] = {'choice': choice, 'fixed': fixed}
+            for iid in choice + [i for i, _ in fixed]:
+                items[iid] = loot_item(iid, source[str(iid)])
+    for iid, patch in zones_loot.get('items', {}).items():
+        if int(iid) in items:
+            items[int(iid)].update(patch)
+    for iid, d in items.items():
+        if not (ROOT / 'src/assets/icons' / (d['icon'] + '.jpg')).is_file():
+            errors.append(f'item {iid} {d["name"]}: icon {d["icon"]} is not vendored (python3 scripts/icon_assets.py --fetch {d["icon"]})')
+        if d['kind'] == 'gear' and not d.get('slot'):
+            errors.append(f'item {iid} {d["name"]}: gear without a slot')
+    return errors, per_quest, items, cut
+
+
+def loot_report(game, classic, rewards, per_quest, items, cut):
+    lines = ['# Квестовая машина: награды (LOOT-01)', '',
+             'Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.', '',
+             f'Квестов с наградой: {len(per_quest)}; предметов: {len(items)}.', '',
+             '## Награды по квестам', '', '| Ключ | Квест Classic | На выбор | Сразу |', '|---|---|---|---|']
+    name = lambda i: items[i]['name'] if i in items else str(i)
+    for k in sorted(per_quest, key=lambda k: (game[k]['zone'], k)):
+        c = classic.get(game[k].get('classic'), {})
+        r = per_quest[k]
+        lines.append(f'| `{k}` | {c.get("title", "—")} ({game[k].get("classic")}) | {", ".join(name(i) for i in r["choice"]) or "—"} | '
+                     + (', '.join(name(i) + (f' ×{n}' if n > 1 else '') for i, n in r['fixed']) or '—') + ' |')
+    lines += ['', '## Вырезано по решениям владельца', '', '| Ключ | Предмет | Почему |', '|---|---|---|']
+    for k, iid, why in cut:
+        lines.append(f'| `{k}` | {rewards["items"][str(iid)]["name"]} ({iid}) | {why} |')
+    lines += ['', '## Отброшено экстрактором', '', 'Строки страниц вики, которые не стали предметом Classic: награды из других версий игры (Wowhead Classic их не знает), Season of Discovery, ссылки не на предмет.', '',
+              '| Ключ | Строка вики | Почему |', '|---|---|---|']
+    for k in sorted(game):
+        for d in rewards['quests'].get(str(game[k].get('classic')), {}).get('dropped', []):
+            lines.append(f'| `{k}` | {d["title"]} | {d["why"]} |')
+    kinds = {}
+    for d in items.values():
+        kinds[d['kind']] = kinds.get(d['kind'], 0) + 1
+    lines += ['', 'Виды предметов: ' + ', '.join(f'{k} {n}' for k, n in sorted(kinds.items())) + '.', '']
+    (REPORT / 'loot.md').write_text('\n'.join(lines), encoding='utf-8')
 
 
 def report(zones, game, classic):
@@ -231,7 +370,13 @@ def main(argv):
                 raise SystemExit(f'Quest machine checks failed:\n{z}: place {k} defined twice')
             places[k] = p
         roads += zones[z]['roads']
-    data, xp = build(game, classic, enemies, places, roads)
+    rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
+    loot_path = ROOT / 'src/quests/loot.json'
+    zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
+    loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards)
+    if loot_errors:
+        raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
+    data, xp = build(game, classic, enemies, places, roads, per_quest, items)
     if '--check' in argv:
         if not OUT_DATA.exists() or OUT_DATA.read_text(encoding='utf-8') != data or not OUT_XP.exists() or OUT_XP.read_text(encoding='utf-8') != xp:
             raise SystemExit('Quest data is out of date: run python3 scripts/build_quest_data.py')
@@ -241,6 +386,7 @@ def main(argv):
     OUT_XP.write_text(xp, encoding='utf-8')
     if '--report' in argv:
         report(zones, game, classic)
+        loot_report(game, classic, rewards, per_quest, items, cut)
     print('wrote', OUT_DATA.relative_to(ROOT), len(game), 'quests;', OUT_XP.relative_to(ROOT), len(json.loads(xp)), 'XP values')
 
 

@@ -410,9 +410,113 @@
    "bytes": 1890,
    "sha256": "381b0c671135dc229752506d781af08778a2326b66c91d09a4028948e322e7dd"
   },
+  "inv_axe_17": {
+   "bytes": 1558,
+   "sha256": "699a79eb2c0dd810ea078b645a19f4ba09804e9855bda83c8e176702e4f0c110"
+  },
+  "inv_axe_22": {
+   "bytes": 1606,
+   "sha256": "fb07d444e4ec38a2a384a23295d83b29d477d4539f8ada6b214c3d80d682dc99"
+  },
   "inv_banner_02": {
    "bytes": 1736,
    "sha256": "351e65e832acaa7bdb8cd76311a5413921b98b5c3c094d3e10d4e2c87670011a"
+  },
+  "inv_belt_04": {
+   "bytes": 1365,
+   "sha256": "20e193de2562d01a4bda90262fa7aaefa2871d1988bc163a5f514db2fd1c79a9"
+  },
+  "inv_belt_06": {
+   "bytes": 1655,
+   "sha256": "0bfda29dc204b7b15be90fb3f83fdd7f3aa9631ea397a4283e064250a69c1b74"
+  },
+  "inv_belt_17": {
+   "bytes": 2003,
+   "sha256": "2a7d4ef5b7b8274b11e23b3bb28408ec3770fc3bf36a2c1fa741a10097444f27"
+  },
+  "inv_belt_31": {
+   "bytes": 1947,
+   "sha256": "9a72785d9a2c7a6ac3b63e92c5dd0a9dc46c0dda104e2bf59637bcb0a66fb1af"
+  },
+  "inv_boots_01": {
+   "bytes": 1928,
+   "sha256": "2dd25dba1bb731c7f13f51d317d55366c09dcb958fb18b2309b572ada3eaae93"
+  },
+  "inv_boots_03": {
+   "bytes": 1637,
+   "sha256": "c615a1c023c2446d9fa9423dcdfaf5db740ee69fae9af0b43a2b1c14eded1d1f"
+  },
+  "inv_boots_05": {
+   "bytes": 1503,
+   "sha256": "c9d34278cb5d624e7a055eafcb860131716eef03eb26be985fb5a62c1bbfda4e"
+  },
+  "inv_boots_09": {
+   "bytes": 1525,
+   "sha256": "52d05f4024e50e9ba995186951b62a364dc45b3b1184b3ef03992fc70e5e6741"
+  },
+  "inv_bracer_05": {
+   "bytes": 1574,
+   "sha256": "267f9d4f00b99f16adba392c995c2ac52a6dd6b114e5383a145de30cea547584"
+  },
+  "inv_bracer_07": {
+   "bytes": 1286,
+   "sha256": "4728792a6abe7706da9cba1e2c46dca301544eadfb66b1f2bc5775964c66b9d4"
+  },
+  "inv_bracer_10": {
+   "bytes": 1593,
+   "sha256": "b50e7f73f3e52ceb6d531af7d46b7e3e11769ada918e20e1475b83c4a4b9ad15"
+  },
+  "inv_bracer_11": {
+   "bytes": 1600,
+   "sha256": "565b042bad29c3690c7f3412eadffa2850206483eb17ab8077bcaad3d0cbf67f"
+  },
+  "inv_chest_chain": {
+   "bytes": 2116,
+   "sha256": "88852dc033e5d98c962c8c14691c5825e161794daad04c19aab3dec1f765aab9"
+  },
+  "inv_chest_cloth_13": {
+   "bytes": 2002,
+   "sha256": "5c375af37baea6d6951c64cbd82c7c44b67a0fd907d5c52df1f54ac62bb5acb3"
+  },
+  "inv_chest_cloth_14": {
+   "bytes": 2015,
+   "sha256": "a8f45cd363a16cfdd258968bef1cce0f480bc908f6819e008536445b1b2d4054"
+  },
+  "inv_chest_cloth_24": {
+   "bytes": 1885,
+   "sha256": "16020bdb530999cb08a4bffba4600d5fd845c95ae1549ac2a0904d8a83208c1d"
+  },
+  "inv_chest_cloth_40": {
+   "bytes": 1870,
+   "sha256": "d06a189208e839ffb1b2581947c07da6dbe94c2a1c1be06d5cfbba13a40112c8"
+  },
+  "inv_chest_leather_01": {
+   "bytes": 1866,
+   "sha256": "2af57442bb5d10d05aff374184922cba5fb3d2a746654d9dd62d1cfc8bebbbd5"
+  },
+  "inv_chest_leather_02": {
+   "bytes": 1827,
+   "sha256": "721a7d75c100af6e114cdc6ff9ac68920a55be55f0fa8a4a710192be2b85388c"
+  },
+  "inv_chest_leather_07": {
+   "bytes": 1811,
+   "sha256": "09f75ac8b7ba10d5c03257549187ed3d9e1c64f92d76fb1009a396837246d5dd"
+  },
+  "inv_chest_leather_09": {
+   "bytes": 1685,
+   "sha256": "53c809b2d12fd3da396eadf4f42d60226209b3c3138d000ac96a651883f7174e"
+  },
+  "inv_chest_plate07": {
+   "bytes": 2036,
+   "sha256": "1be4af043891d7063e6f07593b54f71467d22cdef223a52257375614395c6099"
+  },
+  "inv_drink_07": {
+   "bytes": 1460,
+   "sha256": "c95d28aad1081410980448a597cc9b849205b082d2611401886d7f576fe36d2e"
+  },
+  "inv_drink_milk_01": {
+   "bytes": 1290,
+   "sha256": "284eb764adab3ae1cd872edd5219ac818909733e8d968d1d37e7f36e5e5d8e9b"
   },
   "inv_enchant_essenceeternallarge": {
    "bytes": 1185,
@@ -426,6 +530,26 @@
    "bytes": 2073,
    "sha256": "2a8c53696ce26e9fbd0014f9c4f5762dc17b85e2a54efcd518b68e499de51488"
   },
+  "inv_gauntlets_05": {
+   "bytes": 1935,
+   "sha256": "a17678ade31e42aef265e746ae0dfddf64f43c47519dd746f06153c5ef23f756"
+  },
+  "inv_gauntlets_06": {
+   "bytes": 1829,
+   "sha256": "14f939acf9f4ff1caea10dd0101f40b4ff8a6cd3ca3b49e095d3c545c715195c"
+  },
+  "inv_gauntlets_17": {
+   "bytes": 1774,
+   "sha256": "682b2cf1ade778c88664d837fc9345b4cfaa0ed23c765601de5a1253031c6512"
+  },
+  "inv_gauntlets_20": {
+   "bytes": 1811,
+   "sha256": "4f221cbdea83742469c38fd81f0bfa96abb845009f9f1b50ca5fa9a64a78e614"
+  },
+  "inv_gauntlets_21": {
+   "bytes": 1741,
+   "sha256": "6d150007eee890f56a74f0b5e13feb0caeff955071e2783afb5859f49e146b03"
+  },
   "inv_gizmo_01": {
    "bytes": 1857,
    "sha256": "d832d96465e84765f926641e82769813b1eac3a37ab1784175553f1d20b91738"
@@ -438,9 +562,37 @@
    "bytes": 1745,
    "sha256": "1b98b7b6467c5108aec5ef66efd18996d64487086a628767f01610d3fb024cd6"
   },
+  "inv_hammer_15": {
+   "bytes": 1761,
+   "sha256": "8cc463b313166accc276573e3a456def188d7a712d10846843037c0ac2dcfa64"
+  },
+  "inv_hammer_20": {
+   "bytes": 1596,
+   "sha256": "8845511e5b384a353acb055ff015f240c2c67a0aaf85fdf45da7d7597206d064"
+  },
+  "inv_helmet_02": {
+   "bytes": 1899,
+   "sha256": "f46584f88eaf2d92d3d42ae001da7cd71a24bee2fb604413ca0928cacb229201"
+  },
   "inv_helmet_03": {
    "bytes": 1677,
    "sha256": "2ed01436fef8c4563e821d964256cd36e7e7510484017389fcca5962488fc4c2"
+  },
+  "inv_ingot_01": {
+   "bytes": 1653,
+   "sha256": "541a6a9a18df8db9cbaa5e6ba6096bde9299cdd32cba7c2d59590ae1382a93f6"
+  },
+  "inv_ingot_04": {
+   "bytes": 1520,
+   "sha256": "acb21cc291536f71c4734166eddc59c0feff6a5f5f890e8b11f5eb1ad0436832"
+  },
+  "inv_jewelry_ring_01": {
+   "bytes": 1744,
+   "sha256": "2418aeb1812983279c8ccbd0c03ba2bce7b53d8d97dacf7b7a97e95f2931fb2a"
+  },
+  "inv_jewelry_ring_07": {
+   "bytes": 1475,
+   "sha256": "88b72771d057c6993a2e5b1767736bf08c17115cfd1a57cbd24eeaff38f9428c"
   },
   "inv_leather_a_03defias": {
    "bytes": 1272,
@@ -450,6 +602,34 @@
    "bytes": 1654,
    "sha256": "913b85406ffd514016112275e38475ea90e0ebc03546ba59324b1994d0b9ad60"
   },
+  "inv_mace_07": {
+   "bytes": 1591,
+   "sha256": "52daf332d232f41c4bc6e3c0b062e7ff9b2d135a54a4d7a1ff44ce7c2983c071"
+  },
+  "inv_misc_ammo_bullet_01": {
+   "bytes": 1645,
+   "sha256": "16405b1e909284c60c92a2fea4ab2518ccdb6ad06bee4f6b5b3a69a432dbd4bc"
+  },
+  "inv_misc_armorkit_15": {
+   "bytes": 1501,
+   "sha256": "5cd86a709ff5b293d292001b5643f4e28ee196a78c51d669aaf9a156e90f8ba8"
+  },
+  "inv_misc_bag_09_blue": {
+   "bytes": 1535,
+   "sha256": "085b9ddcabfae5e7185968c66852e8a7191ece8a16790dffc6f204e1a1b971fe"
+  },
+  "inv_misc_bag_10": {
+   "bytes": 1519,
+   "sha256": "4d913a22ec8d27a5d4c9758aba2d4b7c863a2df81ccac1dbe5b3050b94c938ed"
+  },
+  "inv_misc_bag_10_blue": {
+   "bytes": 1431,
+   "sha256": "d2d9b036d3c091dd4b17d0945672dd6e093cce9799ee91146f10c25caa3e09ae"
+  },
+  "inv_misc_bag_10_green": {
+   "bytes": 1550,
+   "sha256": "3416fb7222a544befe73dceef8d09954a047e646d23f78075dcf8302e5815385"
+  },
   "inv_misc_bandana_01": {
    "bytes": 1324,
    "sha256": "59f4ef02c3994a20374c1e48c04ed77534f22ba127fbb5c5f12a2f477864bbbd"
@@ -458,13 +638,89 @@
    "bytes": 1446,
    "sha256": "6675c2791354c7137f7a315a6007661d6f0495d8c461f2f775135dc2d6fd0bc6"
   },
+  "inv_misc_bone_elfskull_01": {
+   "bytes": 1612,
+   "sha256": "95527ab1c5d797f4583b193e47f12dd20b419fe2fba770b4c57d80841f17f406"
+  },
   "inv_misc_book_09": {
    "bytes": 1807,
    "sha256": "96e78430bca4f44617baecbb548c3d99e2a1e84318e33850212a48e300c5b0ad"
   },
+  "inv_misc_bowl_01": {
+   "bytes": 1546,
+   "sha256": "ef283e34355d8acf86743e6bdbe066898f1e003c3ae46925831119f426bd6a4e"
+  },
   "inv_misc_candle_01": {
    "bytes": 1683,
    "sha256": "126bec9437f278236117176997fe39e27b43ca7a27786cda22bd8222dfb954f3"
+  },
+  "inv_misc_candle_03": {
+   "bytes": 1400,
+   "sha256": "c4b372aab39d4d2d26f7c6e4b78c417dbe832239df0a0fb514a6a960a1b13632"
+  },
+  "inv_misc_cape_01": {
+   "bytes": 1727,
+   "sha256": "6e9490de8dda2ee90b80f1fd355560289f0dbaec9ed397985a6b339303e6546a"
+  },
+  "inv_misc_cape_04": {
+   "bytes": 1701,
+   "sha256": "f2c1b873368b5d0141914277c5b025fac439e31a043b6ab88d5ced2c62797f9f"
+  },
+  "inv_misc_cape_05": {
+   "bytes": 1941,
+   "sha256": "7d19cfa04a532ab8f9742505ac6ea1dfab6464cb677599eadc47e728b3100123"
+  },
+  "inv_misc_cape_06": {
+   "bytes": 1802,
+   "sha256": "bbfcf52a711b1603bdaf708f3d42f0f65790ab09b0032d9b3b2fddf058878ba3"
+  },
+  "inv_misc_cape_10": {
+   "bytes": 1519,
+   "sha256": "43036a3994a48f1822a46ee6e427fd2575cb8b735b0bf40dc023a966ce277f01"
+  },
+  "inv_misc_cape_14": {
+   "bytes": 1614,
+   "sha256": "4f70f0818dccba931eddc987347d66c171a27135b46b2c2c7b00da3a36fe6128"
+  },
+  "inv_misc_cape_18": {
+   "bytes": 1742,
+   "sha256": "27cc8f4034bb1e859c872258ab6150348aa487b1666c8941908421c8467e81aa"
+  },
+  "inv_misc_fish_02": {
+   "bytes": 1769,
+   "sha256": "99eabd43ab202880a034da7c423f83bc8d33659b211966b551082aa964f284c1"
+  },
+  "inv_misc_flower_04": {
+   "bytes": 2036,
+   "sha256": "e0d0b6be4cb44a7ccc359da9050e5ebf888fa6d9b6b70c0b651d1c17a1dcb145"
+  },
+  "inv_misc_food_07": {
+   "bytes": 1609,
+   "sha256": "581f9d705d9ae373cb702dc4ce9e7b89027f9ed918929da90d216ca6182e7ff4"
+  },
+  "inv_misc_food_10": {
+   "bytes": 1741,
+   "sha256": "32110abd324298e659864b0910ddda5a1b608c38f8f79e9ea63f2d2e0ce975c7"
+  },
+  "inv_misc_food_12": {
+   "bytes": 1619,
+   "sha256": "275b11ab506ad646685a3b0af885a45c4f25c330836f3ba3b1d6b28aa581b9c8"
+  },
+  "inv_misc_food_14": {
+   "bytes": 1772,
+   "sha256": "8a4cb027c3bef80dcc2a8e0c66fadc429ba327ee234872282df7b7ab14c78b7e"
+  },
+  "inv_misc_food_16": {
+   "bytes": 1780,
+   "sha256": "c648788e6204a183952fd44a0a93656e075bee1f3eac00ef0854a3435207cb08"
+  },
+  "inv_misc_food_22": {
+   "bytes": 1974,
+   "sha256": "388f00c19533ff6cb2686ba228682206907a76b39ca3cad6f5c28aa7d18d7302"
+  },
+  "inv_misc_food_25": {
+   "bytes": 1732,
+   "sha256": "53d75ee3ef27db1cfd3f35bdc24f8ba200c7207b7b6b8ab0a5de715fea99e461"
   },
   "inv_misc_food_58": {
    "bytes": 1917,
@@ -498,9 +754,65 @@
    "bytes": 1722,
    "sha256": "afbf331c148296dc35ccb46ea670d65d96341682ad116f3c1f0d6a8b8c9724e7"
   },
+  "inv_misc_quiver_04": {
+   "bytes": 1857,
+   "sha256": "7c1905732fb5f1b3e0e33f38e9704e0a5b83a2e6777073e5a285ff9b2d50ee6d"
+  },
   "inv_misc_slime_01": {
    "bytes": 2202,
    "sha256": "775a70a8f384005771d1878acfb8d02f9bdec6cbd4dcd32acc0fb76946b03ffa"
+  },
+  "inv_mushroom_08": {
+   "bytes": 1634,
+   "sha256": "40834b774db6fa1ce085e544a90597c7f426f486e5bdd4b3d78370ac396f6eca"
+  },
+  "inv_pants_02": {
+   "bytes": 1929,
+   "sha256": "af9874adc546955820c4d14096dd89271341ba6b16e5a869f67ba6c8fbccaa95"
+  },
+  "inv_pants_03": {
+   "bytes": 2096,
+   "sha256": "5a0826d2803119e2dfe7c985473d1296a2dafa3db7de9d04640b593e13795cb6"
+  },
+  "inv_pants_05": {
+   "bytes": 1886,
+   "sha256": "ea1d5dcf46b3086a8f5e59448b4e9bbddf996f1e90537fa7b75ee7b0729ba6e0"
+  },
+  "inv_pants_06": {
+   "bytes": 1739,
+   "sha256": "7f71b6f6f45122f1bef52d862b9e1dc0f0d5226c3ae64c0e8ee8d911d0a015f4"
+  },
+  "inv_pants_08": {
+   "bytes": 1748,
+   "sha256": "ff510bfc49642d1df55588aabf7648d2bd0f19fa5f05813f5a9abd48b94a9310"
+  },
+  "inv_pants_11": {
+   "bytes": 1786,
+   "sha256": "4848b6dc471de02dcb5836a3605fba85b1c1ca17982f391345a82cc6c6ddef3c"
+  },
+  "inv_potion_12": {
+   "bytes": 1781,
+   "sha256": "5333e97a808ee0f70c5b16e2b4456d0dea3167bd0ed46e9c47fc81fb5f3a267f"
+  },
+  "inv_scroll_01": {
+   "bytes": 1961,
+   "sha256": "3c6b3285842b3325d1bf7f186cc9898d1c00c197d5fce793a7a9885612e12d7a"
+  },
+  "inv_scroll_03": {
+   "bytes": 1688,
+   "sha256": "39b20e86896671b9266e26e3e894b138bf8b9ddabc1bf1d060fec4a317c15baa"
+  },
+  "inv_scroll_07": {
+   "bytes": 1942,
+   "sha256": "123acbf43dde098a98f9a71b385b573b9415df2879e60169a09032e922f4a17b"
+  },
+  "inv_shield_02": {
+   "bytes": 2156,
+   "sha256": "b8ec594f413e404b21112cb52999cad39a2bb3d39f3de7734169294f03d0580e"
+  },
+  "inv_shield_03": {
+   "bytes": 1263,
+   "sha256": "c0d86c2a52a17084ab395cf94878cd1d96bcfb464cfa22357b25353efc1491fc"
   },
   "inv_shield_05": {
    "bytes": 2037,
@@ -510,13 +822,41 @@
    "bytes": 1899,
    "sha256": "a9afd389e4563781e717bcc022f24cce9c58d0af331c33ad8f4a594ce9fdb47e"
   },
+  "inv_shield_09": {
+   "bytes": 1803,
+   "sha256": "f898599ddf4c80b0c6f1f8e135bb79c3c6e9d50ada84bd261ee2aed77c6e36ff"
+  },
+  "inv_shield_10": {
+   "bytes": 2026,
+   "sha256": "8c95e8ad9670b40c9164767cc37eaf0cfce412c2486142956017ea31da241bf0"
+  },
+  "inv_shoulder_05": {
+   "bytes": 1855,
+   "sha256": "ae64fdb1a8c7a82c9919adc2fcd20a535edf5c4bbcb47de2b282cc463b2f48dd"
+  },
+  "inv_shoulder_09": {
+   "bytes": 1703,
+   "sha256": "26bfc1b8b3caac8f5d7d253f983277db059a9e16469621eda23c52b36a4153a4"
+  },
   "inv_spear_07": {
    "bytes": 1657,
    "sha256": "ff5b91cf239b66424f3d8e5362a38ff1fed12ed5db556c4c14061cb8aefd39d8"
   },
+  "inv_staff_02": {
+   "bytes": 1813,
+   "sha256": "e989ff357752a569348bbea21dd0a3f299e67bb0ad9557c44dffaa45d797bc0d"
+  },
+  "inv_staff_05": {
+   "bytes": 2059,
+   "sha256": "d0f33392fef5a53a0973b2a731a534bac8c7291cb49e5145c8cca1d98f4f2ca7"
+  },
   "inv_staff_08": {
    "bytes": 1984,
    "sha256": "73e50f9df82c747a7ce93d5f79c79027a9903600fffae07d5d03618b349014e1"
+  },
+  "inv_staff_10": {
+   "bytes": 1620,
+   "sha256": "f2975474c36679512472716a9b970ea5d11b3654d3c99077d6abbbe2ce534c50"
   },
   "inv_stone_09": {
    "bytes": 1350,
@@ -530,6 +870,22 @@
    "bytes": 1552,
    "sha256": "286522c6a8607018d2a5198e2e36172a38e62999f58d047be5b48cadc8c4a503"
   },
+  "inv_sword_10": {
+   "bytes": 1588,
+   "sha256": "87aed139dc919093868257712562613a0ce150fdb391aed73b1d427000d99b7f"
+  },
+  "inv_sword_20": {
+   "bytes": 1498,
+   "sha256": "4e559ee6fd407ef1a80931f84202bdd3927143717bbc0b35a3eb52b16eb9000b"
+  },
+  "inv_sword_23": {
+   "bytes": 1619,
+   "sha256": "5db0318e35728e7eef292f904eebceae4c2b31ab5ba2219bf2ab563010127232"
+  },
+  "inv_sword_25": {
+   "bytes": 1749,
+   "sha256": "b83845dce0fa513d98f7e60c8d9e88098157ff559f814dc204c23793a50444b3"
+  },
   "inv_sword_27": {
    "bytes": 1558,
    "sha256": "064dbd04978bb8db37983b9e53610f2f839c0ce69c5db992ff4d8c225a999a79"
@@ -537,6 +893,10 @@
   "inv_sword_48": {
    "bytes": 2223,
    "sha256": "a17e5a162d969fcd2aa89dd195efaa3047adff304a2ea0ee1c74603fec403b93"
+  },
+  "inv_throwingaxe_01": {
+   "bytes": 1471,
+   "sha256": "adfe43bc8b1162d9888c0f8f8be18e22121803272fa31ee2939472e6cd7332a7"
   },
   "inv_torch_lit": {
    "bytes": 1437,
@@ -550,6 +910,18 @@
    "bytes": 1994,
    "sha256": "de4f045a4656c1e010da632e48b3cf3440cad833cb78c7968f926ea8026281cc"
   },
+  "inv_wand_02": {
+   "bytes": 1854,
+   "sha256": "b9cc6e5b608fd38e23dfc6cfe5f089900c65307ae0764dee5e0d44808bbdb0ce"
+  },
+  "inv_wand_11": {
+   "bytes": 1904,
+   "sha256": "d62f5a9567c851ffe7d7cd3dd22f098d639c208e373ac10f4baf03034034b227"
+  },
+  "inv_weapon_bow_03": {
+   "bytes": 1517,
+   "sha256": "78d48e7aaff4ba0f9df0b010ef08252e208b11fa6aa98f43588b43f20ccc9b05"
+  },
   "inv_weapon_bow_07": {
    "bytes": 1617,
    "sha256": "a815904bb9f5c2029b71028aa16a35efdf7c35eda0394d16818fdf283988f272"
@@ -558,9 +930,21 @@
    "bytes": 1665,
    "sha256": "cc0b367aad52a822981d888d0df57aa5ecd4a2e13ba3a03c45dae55779f17feb"
   },
+  "inv_weapon_rifle_01": {
+   "bytes": 1657,
+   "sha256": "a2fea8356254bb5ff5d1144ae03ae07086bb12432c3c5c9537f96b64a1fc73ba"
+  },
+  "inv_weapon_shortblade_01": {
+   "bytes": 1539,
+   "sha256": "085bc052d0e916a18327a11f2b684ab02a1d7ffa30ddb764d6b6b8e95a47068b"
+  },
   "inv_weapon_shortblade_05": {
    "bytes": 1495,
    "sha256": "d8b83cd4d8581a01b02a8601ab352c9e608e8aa3a3f85dd9f27f47b7b0e39f2f"
+  },
+  "inv_weapon_shortblade_14": {
+   "bytes": 1161,
+   "sha256": "683121b84d65da7656c630ead108822a48afb0a8e8e108fbfee07d7552f0f001"
   },
   "race_dwarf_male": {
    "bytes": 2009,

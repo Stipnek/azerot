@@ -1,0 +1,122 @@
+"""LOOT-01 (owner 2026-12-10): Classic quest rewards in the built game (preview/index.html), synthetic isolated save.
+
+Hogger as a mage: the hand-in shows all three Classic choices (no class filter) with Wowhead icons; the leather tunic and the
+mail leggings are marked red; the turn-in button waits for a choice; the chosen item goes to the bag. Morbent Fel: a choice plus
+the fixed Torch of Holy Flame, both granted. The gear window: a cloak (slot «Спина» not in the game yet) cannot be put on and says
+why; the two-hand staff can be put on and frees the off hand. Screenshots in test-results/quest-loot-browser/."""
+import functools
+import http.server
+import json
+import threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+KEY = 'azeroth-ab-setup-v5'
+OUT = Path('test-results/quest-loot-browser')
+OUT.mkdir(parents=True, exist_ok=True)
+html = Path('preview/index.html').read_text(encoding='utf-8')
+anchor = '  if (S.chars.length) showSelect(); else openCreate();'
+assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
+hook = r'''
+  window.__lootReady = function (k) {
+    const done = function (key) { const q = QUEST_DATA.quests[key]; if (!q) return; q.need.forEach(function (n) { if (qState(n) !== 3) { setQ(n, 3); done(n); } }); };
+    done(k); setQ(k, 2);
+    const q = QUESTS[qIdx(k)]; S.hero.qprog = S.hero.qprog || {}; S.hero.qprog[k] = (q.goals || []).map(function (g) { return g.count; });
+    save(); renderMap(); return { visible: qVisible(qIdx(k)), done: questGoalsDone(q) };
+  };
+  window.__lootMove = function (zone, at) { S.hero.zone = zone; S.hero.at = at; save(); };
+  window.__lootAdd = function (id) { S.hero.items[id] = 1; save(); };
+'''
+html = html.replace(anchor, hook + anchor, 1)
+hero = {'id': 'loot-browser', 'name': 'Проверка наград', 'race': 'human', 'cls': 'mage', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 0}, 'party': ['me'],
+        'specs': {'me': 'fire'}, 'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial57_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire',
+        'v57onboarding': False, 'v57migrated': True, 'intro': {'elwynn': 1, 'duskwood': 1}, 'items': {'932011': 1}, 'gear': {'offhand': 932011}, 'money': 0}
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = 'http://127.0.0.1:' + str(server.server_port) + '/'
+
+
+def saved(pg):
+    return json.loads(pg.evaluate('(k)=>localStorage.getItem(k)', KEY))['chars'][0]
+
+
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
+            ctx = b.new_context(viewport=vp)
+            pg = ctx.new_page()
+            pg.set_default_timeout(20000)
+            errors = []
+            pg.on('pageerror', lambda e: errors.append(str(e)))
+            pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
+            pg.route('https://**/*', lambda r: r.abort())
+            pg.goto(url, wait_until='load', timeout=90000)
+            h = dict(hero, hxp={'me': pg.evaluate('()=>Battle.xpAt(20)')})
+            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': h})
+            pg.reload(wait_until='load')
+            pg.locator('#sel-enter').click(timeout=30000)
+            pg.locator('#bnav [data-tab="map"]').click()
+            r = pg.evaluate("()=>window.__lootReady('hogger')")
+            assert r == {'visible': True, 'done': True}, r
+            pg.locator('#bnav [data-tab="map"]').click()
+            pg.locator('#jl [data-q="hogger"]').click()
+            pg.locator('#qsheet:not([hidden])').wait_for()
+            box = pg.locator('.az-quest-loot-box')
+            expect(box).to_contain_text('Выбери одну награду')
+            rows = box.locator('.az-quest-loot')
+            expect(rows).to_have_count(3)
+            assert rows.evaluate_all('(n)=>n.map(x=>x.dataset.itemId)') == ['6085', '6084', '6215']
+            assert rows.evaluate_all('(n)=>n.map(x=>x.classList.contains("az-quest-loot-red"))') == [True, True, False]
+            assert all(rows.evaluate_all('(n)=>n.map(x=>{const i=x.querySelector("img.az-item-icon");return !!i&&i.src.startsWith("data:image/jpeg")&&i.naturalWidth>0;})')), 'vendored item icons'
+            expect(rows.nth(0)).to_contain_text('Ваш класс не может это носить')
+            expect(rows.nth(2)).to_contain_text('Двуручное · Посох')
+            turn = pg.locator('#q-turn')
+            expect(turn).to_be_disabled()
+            pg.screenshot(path=str(OUT / (name + '-hogger-choice.png')), full_page=True)
+            rows.nth(0).locator('input[type=radio]').check()
+            expect(turn).to_be_enabled()
+            turn.click()
+            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.hogger===3", arg=KEY)
+            assert saved(pg)['items'].get('6085') == 1, saved(pg)['items']
+            # Morbent Fel: choice plus a fixed torch
+            pg.evaluate("()=>window.__lootMove('duskwood','darkshire')")
+            pg.reload(wait_until='load')
+            pg.locator('#sel-enter').click(timeout=30000)
+            pg.locator('#bnav [data-tab="map"]').click()
+            r = pg.evaluate("()=>window.__lootReady('cl_sven15')")
+            assert r['done'], r
+            pg.locator('#bnav [data-tab="map"]').click()
+            pg.locator('#jl [data-q="cl_sven15"]').click()
+            pg.locator('#qsheet:not([hidden])').wait_for()
+            expect(pg.locator('.az-quest-loot-box')).to_contain_text('Ты также получишь')
+            expect(pg.locator('.az-quest-loot-box')).to_contain_text('Факел Божественного пламени')
+            pg.locator('.az-quest-loot[data-item-id="2953"] input[type=radio]').check()
+            pg.locator('#q-turn').click()
+            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.cl_sven15===3", arg=KEY)
+            items = saved(pg)['items']
+            assert items.get('2953') == 1 and items.get('7344') == 1 and '2954' not in items, items
+            # gear window: the cloak waits for its slot; a two-hand staff (added to the bag) frees the off hand
+            pg.evaluate("()=>window.__lootAdd(6215)")
+            pg.locator('#bnav [data-tab="hero"]').click()
+            pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
+            dialog = pg.locator('dialog.az-full-gear[open]')
+            expect(dialog).to_be_visible()
+            dialog.locator('.az573-bag .az573-cell[aria-label*="Плащ начальника караула"]').click()
+            action = dialog.locator('.az-gear-footer .az-equip-action')
+            expect(action).to_be_disabled()
+            expect(dialog).to_contain_text('Ячейка «Спина» появится позже')
+            assert dialog.locator('.az573-bag img.az-item-icon').count() >= 3
+            pg.screenshot(path=str(OUT / (name + '-gear-cloak.png')), full_page=True)
+            dialog.locator('.az573-bag .az573-cell[aria-label*="Сбалансированный боевой посох"]').click()
+            expect(action).to_be_enabled()
+            action.click()
+            pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.mainhand===6215", arg=KEY)
+            assert 'offhand' not in saved(pg)['gear'], saved(pg)['gear']
+            assert not errors, errors
+            print('ok', name)
+            ctx.close()
+        b.close()
+finally:
+    server.shutdown()
+print('Quest loot browser check passed: Classic choices with icons and red marks, fixed rewards, future slots, two-hand rule.')

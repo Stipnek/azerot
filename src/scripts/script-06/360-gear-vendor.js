@@ -23,7 +23,7 @@
     root.innerHTML='<div class="az573-inv"><section><h3>Экипировка</h3><div class="az573-equip"></div></section><section><h3>Сумка <small class="az573-count"></small></h3><div class="az573-bag"></div></section><div class="az573-inspect" aria-live="polite"></div></div>';
     const equip=root.querySelector('.az573-equip'),bag=root.querySelector('.az573-bag'),detail=root.querySelector('.az573-inspect');
     const inventory=gearItems.filter(i=>bagItemCount(h,i)>0);root.querySelector('.az573-count').textContent=azGearTypeCount(inventory.length)+' · '+inventory.reduce((sum,i)=>sum+bagItemCount(h,i),0)+' шт.';
-    function tile(parent,i,label){const cell=document.createElement('div');const button=gearButton('',()=>renderV56Gear(root,i,onChange));button.className='az573-cell';button.dataset.gearSlot=i?.slot||'';button.disabled=!i;button.setAttribute('aria-label',i?label+': '+i.name:label+' — пусто');if(i){button.style.setProperty('--item',i.color);button.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+(azGearSlotIcon(i))+'" fill="currentColor" stroke="#c9ab79"/></svg>' ;button.setAttribute('aria-pressed',String(selected===i));}else button.textContent='·';cell.append(button);if(parent===bag&&i){const count=document.createElement('small');count.textContent='×'+bagItemCount(h,i);cell.append(count);button.setAttribute('aria-label',label+': '+i.name+', количество '+bagItemCount(h,i));}if(parent===equip){const cap=document.createElement('small');cap.textContent=label;cell.append(cap);}parent.append(cell);}
+    function tile(parent,i,label){const cell=document.createElement('div');const button=gearButton('',()=>renderV56Gear(root,i,onChange));button.className='az573-cell';button.dataset.gearSlot=i?.slot||'';button.disabled=!i;button.setAttribute('aria-label',i?label+': '+i.name:label+' — пусто');if(i){button.style.setProperty('--item',i.color);button.innerHTML=azItemIconHtml(i);button.setAttribute('aria-pressed',String(selected===i));}else button.textContent='·';cell.append(button);if(parent===bag&&i){const count=document.createElement('small');count.textContent='×'+bagItemCount(h,i);cell.append(count);button.setAttribute('aria-label',label+': '+i.name+', количество '+bagItemCount(h,i));}if(parent===equip){const cap=document.createElement('small');cap.textContent=label;cell.append(cap);}parent.append(cell);}
     for(const label of ['Голова','Грудь','Ноги','Ступни','Правая рука','Левая рука'])tile(equip,gearItems.find(i=>i.label===label&&worn(i)),label);
     for(let n=0;n<Math.max(12,Math.ceil(inventory.length/6)*6);n++)tile(bag,inventory[n],'Ячейка '+(n+1));
     if(!selected){detail.textContent='Выбери предмет, чтобы сравнить характеристики.';return;}
@@ -37,17 +37,20 @@
     }
     const materialKey=selected.armorType||selected.questProfile?.split(':')[0];
     const materialName={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[materialKey];
-    const materialLine=document.createElement('p');materialLine.className='az-item-material';materialLine.textContent=(materialName||'Материал не указан')+' · '+selected.label;detail.append(materialLine);
+    const materialLine=document.createElement('p');materialLine.className='az-item-material';materialLine.textContent=selected.classic?questLootLines(h,selected)[0][0]:(materialName||'Материал не указан')+' · '+selected.label;detail.append(materialLine);
+    if(selected.classic)for(const [line,cls] of questLootLines(h,selected).slice(1)){if(/^(Броня:|Требуется уровень|\+\d+ к (выносливости|силе|ловкости|интеллекту)$)/.test(line))continue;const node=document.createElement('p');node.className='az-item-extra';node.style.cssText='margin:2px 0;color:'+(cls==='r'?'#a32620':cls==='g'?'#1d7a2c':'inherit');node.textContent=line;detail.append(node);}
     const required=selected.requiredLevel||0;
     if(required)detail.append(document.createElement('br'),'Требуется уровень '+required);
-    const action=gearButton(on?'Снять':'Надеть',()=>{if(S.hero!==h||!h.items?.[selected.id]||(!on&&(hLevel('me')<required||!canEquipQuestGear(h,selected))))return;if(on)delete h.gear[selected.slot];else(h.gear||={})[selected.slot]=selected.id;const saved=save()===true;if(onChange)onChange(saved);else renderHero();});
-    action.disabled=!on&&hLevel('me')<required;
-    if(!on&&!canEquipQuestGear(h,selected)){action.disabled=true;detail.append(document.createElement('br'),'Не подходит вашему классу.');}
+    const action=gearButton(on?'Снять':'Надеть',()=>{if(S.hero!==h||!h.items?.[selected.id]||(!on&&(hLevel('me')<required||!canEquipQuestGear(h,selected)||!gearSlotReady(selected))))return;if(on)delete h.gear[selected.slot];else{(h.gear||={})[selected.slot]=selected.id;/* Classic: двуручное оружие занимает обе руки */if(selected.twoHand)delete h.gear.offhand;else if(selected.slot==='offhand'&&gearItems.find(i=>i.id===h.gear.mainhand)?.twoHand)delete h.gear.mainhand;}const saved=save()===true;if(onChange)onChange(saved);else renderHero();});
+    action.disabled=!on&&(hLevel('me')<required||!gearSlotReady(selected));
+    if(!on&&!canEquipQuestGear(h,selected)){action.disabled=true;if(!selected.kind||selected.kind==='gear')detail.append(document.createElement('br'),'Не подходит вашему классу.');}
     action.classList.add('az-equip-action');
     action.style.cssText='min-height:44px;padding:10px 20px;border:2px solid #c7a66b;border-radius:6px;background:#344638;color:#fff4db;font-weight:700;opacity:1;text-shadow:none';
     const equipReasons=[];
     if(!on&&hLevel('me')<required)equipReasons.push('Требуется уровень '+required+'. Ваш уровень: '+hLevel('me')+'.');
-    if(!on&&!canEquipQuestGear(h,selected))equipReasons.push('Ваш класс не может носить этот предмет.');
+    if(!on&&selected.kind&&selected.kind!=='gear')equipReasons.push('Это не снаряжение: предмет лежит в сумке, его можно продать торговцу.');
+    else if(!on&&!canEquipQuestGear(h,selected))equipReasons.push('Ваш класс не может носить этот предмет.');
+    else if(!on&&!gearSlotReady(selected))equipReasons.push('Ячейка «'+selected.label+'» появится позже.');
     if(equipReasons.length){
       action.style.background='#383633';action.style.color='#ddd3c1';action.style.borderColor='#827967';
       const reason=document.createElement('p');reason.className='az-equip-reason';reason.id='az-equip-reason';reason.style.cssText='color:#a32620;background:#fff0d5;padding:8px 10px;border-left:3px solid #a32620;text-align:left';reason.textContent=equipReasons.join(' ');detail.append(reason);
@@ -127,12 +130,15 @@
     const item = row.item, lv = hLevel('me'), out = ['<b style="color:' + esc(row.color) + '">' + esc(row.name) + '</b>'];
     if (!item) { out.push('<span>Призыв героя в таверне.</span>', '<span class="g">Количество: ' + row.stones + '</span>'); return out.join(''); }
     const material = { cloth: 'Ткань', leather: 'Кожа', mail: 'Кольчуга', plate: 'Латы' }[item.armorType || (item.questProfile || '').split(':')[0]], weapon = item.weaponType && B.WEAPON_TYPES ? B.WEAPON_TYPES[item.weaponType] : '';
-    out.push('<span class="row"><span>' + esc(item.label) + '</span><span>' + esc(material || weapon || '') + '</span></span>');
     const worn = gearItems.find(function (entry) { return entry.slot === item.slot && hero.gear?.[entry.slot] === entry.id && inventoryCount(hero.items, entry.id) > 0; });
+    if (item.classic) for (const pair of questLootLines(hero, item)) out.push('<span' + (pair[1] === 'r' ? ' class="r"' : pair[1] === 'g' ? ' class="g"' : '') + '>' + esc(pair[0]) + '</span>'); /* LOOT-01 */
+    else {
+    out.push('<span class="row"><span>' + esc(item.label) + '</span><span>' + esc(material || weapon || '') + '</span></span>');
     if (item.armorFlat) out.push('<span>Броня: ' + item.armorFlat + '</span>');
     for (const pair of [['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]) if (item[pair[0]]) out.push('<span>+' + item[pair[0]] + ' ' + pair[1] + '</span>');
     if (item.requiredLevel) out.push('<span' + (item.requiredLevel > lv ? ' class="r"' : '') + '>Требуется уровень ' + item.requiredLevel + '</span>');
     if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не подходит вашему классу</span>');
+    }
     if (row.act === 'buy' && worn && worn.id !== item.id) {
       const diff = [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(function (pair) { const d = (item[pair[0]] || 0) - (worn[pair[0]] || 0); return d ? '<span class="' + (d > 0 ? 'g' : 'r') + '">' + (d > 0 ? '+' : '') + d + ' ' + pair[1] + '</span>' : ''; }).join('');
       out.push('<span class="cmp">По сравнению с надетым «' + esc(worn.name) + '»:</span>' + (diff || '<span>без разницы</span>'));
@@ -159,7 +165,7 @@
       const cell = document.createElement('div'); cell.className = 'az-mf-item'; cell.style.left = x + 'px'; cell.style.top = y + 'px';
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'az-mf-slot' + (red ? ' red' : ''); btn.setAttribute('aria-pressed', String(vendorTip === row.key));
       btn.setAttribute('aria-label', row.name + ', ' + moneyTxt(row.price) + (red ? ', нельзя надеть' : ''));
-      btn.innerHTML = row.icon ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + row.icon + '" fill="currentColor" stroke="#c9ab79"/></svg>' : '<span class="az-mf-gem" aria-hidden="true">💎</span>';
+      btn.innerHTML = row.item && row.item.icon ? azItemIconHtml(row.item) : row.icon ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + row.icon + '" fill="currentColor" stroke="#c9ab79"/></svg>' : '<span class="az-mf-gem" aria-hidden="true">💎</span>';
       if (row.count > 1) btn.insertAdjacentHTML('beforeend', '<i class="az-mf-cnt">' + row.count + '</i>');
       btn.onclick = function () { vendorTip = vendorTip === row.key ? null : row.key; vendorRender(''); };
       cell.innerHTML = '<span class="az-mf-name" style="color:' + esc(row.color) + '">' + esc(row.name) + '</span><span class="az-mf-price">' + moneyHtml(row.price) + '</span>';
