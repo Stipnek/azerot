@@ -48,7 +48,7 @@
     if(k==='tutorial57_hire'){tavOpen();return;}if(k==='tutorial57_party'){completeV57Party();if(!qDone(k))showWorld('party');return;}
     const q56=QUESTS[qIdx(k)];if(!q56||qState(k)!==2)return;if(q56.v56&&!questGoalsDone(q56))return;
     if(S.hero?.qprog?.['az_test_paid:'+k]?.[0]===1&&!q56.daily&&!q56.rep){const previous=S.hero.q[k];S.hero.q[k]=3;if(save()!==true){S.hero.q[k]=previous;tvToast('Не удалось сохранить сдачу. Повторите позже.',6500);return;}S.qopen=false;renderHead();renderMap();tvToast('Тест: задание сдано повторно без одноразовых наград.',4200);return;} const questGear=resolveQuestGear(S.hero,k);
-    if(questGear===false){renderJournal();return;}
+    if(questGear===false){/* LOOT-01: награду выбирают сами — и при автоматической сдаче (разговор на месте, сопровождение) открываем карточку квеста с выбором */if(S.qsel!==k||!S.qopen){S.qsel=k;S.qopen=true;renderMap();}else renderJournal();return;}
     const questItemsBefore = Object.assign({}, S.hero.items || {});
     /* LOOT-01: выбранная вещь и все постоянные награды Classic попадают в сумку вместе; не вошла хоть одна — ничего не выдано, квест не сдан. */
     const questGrants=(questGear?[{item:questGear,count:1}]:[]).concat(questFixedRewards(k));

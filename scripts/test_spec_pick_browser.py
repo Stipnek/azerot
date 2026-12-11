@@ -51,7 +51,7 @@ try:
             assert pg.locator('#w-book [data-spec-later]').inner_text().strip() == 'Специализация — на 10 уровне' and pg.locator('#w-book [data-spec-pick]').count() == 0, 'before 10 the book header says when the spec opens'
             pg.screenshot(path=str(out / (name + '-A-book-9.png')))
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-q="wolves"]').first.click()
-            pg.locator('#q-turn').wait_for(state='visible', timeout=20000); pg.locator('#q-turn').click()
+            pg.locator('#q-turn').wait_for(state='visible', timeout=20000); pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()  # LOOT-01: Classic reward choice
             pg.locator('#lvup.on').wait_for(state='visible', timeout=120000)
             assert pg.locator('#lvup .lv-n').inner_text().strip() == '10'
             win = pg.locator('#az-specpick .az-ns-in'); win.wait_for(state='visible', timeout=6000); pg.wait_for_timeout(450)

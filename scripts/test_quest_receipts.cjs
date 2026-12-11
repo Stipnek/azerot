@@ -30,7 +30,7 @@ let f=fixture();f.turn();assert.equal(f.events.xp,1,'kobold_camp (Classic 7) has
 f.turn();assert.equal(f.events.xp,1);assert.equal(f.c.S.money,40);assert.equal(f.tv.st,6);assert.equal(f.events.toasts.length,1);
 // LOOT-01: Morbent Fel (Classic 55) — choice of three, plus a fixed Torch of Holy Flame; the old automatic Night Watch Pantaloons are gone.
 f=fixture('cl_sven15',{cls:'priest',spec:'holy'});assert.deepEqual(D.quests.cl_sven15.loot,{choice:[2954,2953,1282],fixed:[[7344,1]]});
-f.turn();assert.equal(f.events.xp,0,'a choice is required');assert.equal(f.events.journal,1);assert.equal(f.hero.q.cl_sven15,2);assert.deepEqual({...f.hero.items},{});
+f.turn();assert.equal(f.events.xp,0,'a choice is required');assert.equal(f.c.S.qsel,'cl_sven15','an automatic hand-in opens the quest card for the choice');assert.equal(f.c.S.qopen,true);f.turn();assert.equal(f.events.journal,1,'with the card open the journal is redrawn');assert.equal(f.hero.q.cl_sven15,2);assert.deepEqual({...f.hero.items},{});
 assert.equal(vm.runInContext('selectQuestGear(S.hero,key,2954)',f.c),true);f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.items[2954],1);assert.equal(f.hero.items[7344],1);assert.equal(f.hero.items[2953],undefined);
 assert.ok(f.events.toasts[0].html.includes('Кюлоты Ночного Дозора'));assert.ok(f.events.toasts[0].html.includes('Факел Божественного пламени'));assert.ok(f.events.toasts[0].html.includes('Выносливость +9'));assert.equal(JSON.parse(f.events.saved).items[7344],1);
 for(const state of [0,1,3]){f=fixture('cl_kabobs',{state});f.turn();assert.equal(f.events.xp,0);assert.equal(f.events.toasts.length,0);assert.deepEqual({...f.hero.items},{});}
