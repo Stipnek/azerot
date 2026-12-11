@@ -8,13 +8,13 @@ const places={},zones={},keys=['elwynn','westfall','redridge','duskwood'];
 for(const [index,key] of keys.entries()){const entry=key+'-entry';places[entry]={z:key,x:10+index,y:20+index};zones[key]={name:key,entry,lv:['1–10','10–20','15–25','20–30'][index],wm:[40,60]};}
 zones.future={name:'Future',entry:'missing',lv:'30–40'};
 const h={zone:'elwynn',q:{story:0},hxp:{me:0}},nodes={};
-for(const id of ['wm-map','qsheet','wmsheet','map'])nodes[id]={innerHTML:'',hidden:true,dataset:{},classList:{add(){},remove(){}},setAttribute(){},insertAdjacentHTML(){}};nodes['wm-vp']={clientWidth:400,clientHeight:600};
+for(const id of ['wm-map','qsheet','wmsheet','map','mapv','mapui'])nodes[id]={innerHTML:'',hidden:true,dataset:{},classList:{add(){},remove(){}},setAttribute(){},insertAdjacentHTML(){}};nodes['wm-vp']={clientWidth:400,clientHeight:600};
 const events={saved:[],rendered:[],next:0},c={S:{hero:h,level:1,view:null,mapZ:'elwynn'},ZONES:zones,PLACES:places,QUESTS:[],WM_ZONES:[],
  $:id=>nodes[id],heroZone:()=>h.zone,viewZone:()=>c.S.view||h.zone,qVisible:()=>false,qZone:()=>'',zoneHas:key=>key==='elwynn',
  esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
  document:{body:{classList:{add(){}}}},wmFocus(){},window:{AzerothAudio:{world(){}}},
  spot:entry=>({x:places[entry].x,y:places[entry].y}),clearTimeout(){},setTimeout:fn=>{fn();return 0;},
- save:()=>{events.saved.push(JSON.stringify(h));return true;},renderMap:()=>events.rendered.push(h.zone),zoneIntro(){}};
+ mapZoomZone(){},save:()=>{events.saved.push(JSON.stringify(h));return true;},renderMap:()=>events.rendered.push(h.zone),zoneIntro(){}};
 vm.createContext(c);vm.runInContext(code,c);vm.runInContext('wmOpen()',c);
 const html=nodes['wm-map'].innerHTML,buttons=Array.from(html.matchAll(/<button\b[^>]*data-wmz="([^"]+)"[^>]*>/g));assert.equal(buttons.length,5);
 for(const key of keys){const button=buttons.find(match=>match[1]===key);assert.ok(button,key);assert.ok(!/\sdisabled(?:\s|>)/.test(button[0]),key);}

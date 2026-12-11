@@ -5,7 +5,8 @@
   function zoneSync() {
     let Z = viewZone();
     S.mapZ = Z;
-    const m = $('map'); m.dataset.zone = Z; m.setAttribute('aria-label', 'Карта: ' + ZONES[Z].name);
+    const m = $('map'); m.dataset.zone = Z; $('mapv').dataset.zone = Z; m.setAttribute('aria-label', 'Карта: ' + ZONES[Z].name);
+    mapZoomZone(Z);
     return Z;
   }
   function worldTravelHint(){
@@ -22,7 +23,50 @@
   function polyBtn() {
     const places=S.mapZ==='elwynn'?'<button class="qn pol" data-tav="1" style="left:20.4%;top:18.1%" aria-label="Таверна: призыв героев"><span class="mk">🍺</span></button><button class="qn pol" data-poly="1" style="left:14.5%;top:27.2%" aria-label="Полигон: тест DPS, лечения и танка"><span class="mk">🎯</span></button>':'';
     const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
-    return dmEntranceHtml()+places+go+worldMapButton();
+    $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton();
+    return dmEntranceHtml()+places;
+  }
+  /* Зум карты зоны (2026-12-11). Оригинальная карта Classic на телефоне слишком мала для маркеров:
+     слой #map растягивается в MAP_ZOOM раз внутри прокручиваемого окна #mapsc, маркеры остаются своего размера.
+     Двигать: пальцем (обычная прокрутка) или мышью; кнопки «+»/«−» в #mapui. Уровень по умолчанию зависит от ширины окна. */
+  const MAP_ZOOMS = [1, 1.5, 2, 3];
+  let mapZoomLv = null, mapZoomZ = null;
+  function mapZoomAuto() { const w = $('mapv').clientWidth || innerWidth; return w < 520 ? 2 : w < 760 ? 1 : 0; }
+  function mapZoomApply(cx, cy) {
+    const sc = $('mapsc'), z = MAP_ZOOMS[mapZoomLv];
+    $('mapv').style.setProperty('--mz', z); $('mapv').classList.toggle('zoomed', z > 1);
+    if (cx == null) return;
+    sc.scrollLeft = cx / 100 * sc.scrollWidth - sc.clientWidth / 2;
+    sc.scrollTop = cy / 100 * sc.scrollHeight - sc.clientHeight / 2;
+  }
+  function mapZoomCenter() { const sc = $('mapsc'); return { x: (sc.scrollLeft + sc.clientWidth / 2) / (sc.scrollWidth || 1) * 100, y: (sc.scrollTop + sc.clientHeight / 2) / (sc.scrollHeight || 1) * 100 }; }
+  function mapZoomZone(Z) {
+    if (mapZoomLv == null) { mapZoomLv = mapZoomAuto(); mapZoomWire(); }
+    if (mapZoomZ === Z) return; mapZoomZ = Z;
+    const p = S.hero && heroZone() === Z ? mePos() : { x: 50, y: 50 };
+    mapZoomApply(p.x, p.y); requestAnimationFrame(function () { mapZoomApply(p.x, p.y); });
+  }
+  /* Показать точки (путь героя): центр между ними. */
+  function mapZoomShow(pts) {
+    if (!pts.length || MAP_ZOOMS[mapZoomLv] <= 1) return;
+    const xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    mapZoomApply((Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2);
+  }
+  function mapZoomButtons() {
+    return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>+</button><button type="button" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>−</button></div>';
+  }
+  function mapZoomStep(dir) {
+    const c = mapZoomCenter();
+    mapZoomLv = Math.max(0, Math.min(MAP_ZOOMS.length - 1, mapZoomLv + dir));
+    mapZoomApply(c.x, c.y);
+    const box = $('mapui').querySelector('.mzb'); if (box) box.outerHTML = mapZoomButtons();
+  }
+  function mapZoomWire() { /* перетаскивание мышью; палец прокручивает окно сам. Кнопки «+»/«−» ловит общий обработчик #world. */
+    const sc = $('mapsc'); let d = null, dragEnd = 0;
+    sc.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; d = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, moved: false }; });
+    addEventListener('pointermove', function (e) { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true; if (d.moved) { sc.scrollLeft = d.l - dx; sc.scrollTop = d.t - dy; } });
+    addEventListener('pointerup', function () { if (d && d.moved) dragEnd = Date.now(); d = null; });
+    sc.addEventListener('click', function (e) { if (Date.now() - dragEnd < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
   function emptyZoneHtml(Z) {
     const other = Object.keys(ZONES).filter(function (z) { return z !== Z && zoneHas(z); });
@@ -47,14 +91,14 @@
     $('pop').hidden = false;
   }
   function crossZone(z, next) {
-    const c = S.hero, Z = ZONES[z], map = $('map'); let fired = false, tm = null;
+    const c = S.hero, Z = ZONES[z], map = $('mapv'); let fired = false, tm = null;
     const fin = function () {
       if (fired) return; fired = true; clearTimeout(tm);
       c.zone = z; window.AzerothAudio.world(z); c.at = Z.entry; c.pos = spot(Z.entry); S.view = z; S.walk = null; map.classList.remove('walking'); save(); renderMap(); next(); zoneIntro(z);
     };
     S.qopen = false; S.hub = null; renderMap();
     map.classList.add('walking');
-    map.insertAdjacentHTML('beforeend', '<div class="wcap" role="status">В путь: ' + esc(Z.name) + '</div>');
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">В путь: ' + esc(Z.name) + '</div>');
     S.walk = { skip: fin }; tm = setTimeout(fin, 1100);
   }
   /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв. Бои с мурлоками ушли в дейлик «Запеканка из мурлоков». */
@@ -141,7 +185,7 @@
     const last = cut[cut.length - 1];
     S.qopen = false; S.hub = null; renderMap();
     const map = $('map'), tp = PLACES[pl];
-    map.classList.add('walking');
+    $('mapv').classList.add('walking'); mapZoomShow([pts[0], last]);
     map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span><div class="wcap" role="status">Идём: ' + esc(tp.label || tp.name) + ' · тап — пропустить</div>');
     const me = $('me'); if (me) me.classList.add('mw');
     window.scrollTo(0, 0);
@@ -152,7 +196,7 @@
       if (!S.walk) return;
       if (an) { an.onfinish = null; an.cancel(); }
       if (me) { me.style.left = last.x + '%'; me.style.top = last.y + '%'; me.classList.remove('mw'); }
-      map.classList.remove('walking');
+      $('mapv').classList.remove('walking');
       end(last, stopFrac ? null : pl); done(!!stopFrac);
     };
     S.walk = { skip: fin };

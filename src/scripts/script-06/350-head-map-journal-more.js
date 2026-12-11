@@ -165,6 +165,8 @@
   $('bnav').addEventListener('click', function (ev) { if (S.walk || S.amb) return; const b = ev.target.closest('[data-tab]'); if (b) showWorld(b.dataset.tab); });
   $('world').addEventListener('click', function (ev) {
     if (S.amb) return;
+    const mz = ev.target.closest('[data-mz]');
+    if (mz) { if (!S.walk) mapZoomStep(Number(mz.dataset.mz)); return; }
     if (S.walk) { S.walk.skip(); return; }
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { crossZone(zg.dataset.zgo, function () { renderMap(); }); return; }

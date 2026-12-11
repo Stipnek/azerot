@@ -23,8 +23,8 @@
     B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, xpMult: 0.25 * list.length, cnt: list.length,
       text: o.text || 'В пути на тебя напали', tip: '', enemies: list };
     S.amb = { resume: resume, fail: o.fail };
-    const wc = $('map').querySelector('.wcap'); if (wc) wc.remove();
-    $('map').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">⚔ Засада!</div>');
+    const wc = $('mapui').querySelector('.wcap'); if (wc) wc.remove();
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">⚔ Засада!</div>');
     setTimeout(function () { run = null; lines = []; beginBattle('ambush', null); }, 900);
   }
   function qPlace(q) { const s = qState(q.k); return s === 1 ? q.d : s === 2 ? (q.e || q.t) : q.t; }
