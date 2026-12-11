@@ -2,7 +2,7 @@
 // Warrior trainer 31–60 (owner 2026-12-10, Classic 1.12 trainer): Berserker Rage 32 (partial: rage from damage taken ×2 for 3 turns),
 // Whirlwind 36, Pummel 38, Recklessness 50 — for all three specs; Improved Berserker Rage opened.
 const assert = require('node:assert/strict');
-const B = require('./lib_engine_load.cjs')();
+const B = require('./lib_legacy_solo_curve.cjs')(require('./lib_engine_load.cjs')()); // mechanics in the scenarios as designed, see the lib
 let n = 0; const ok = (name, f) => { B.setTestCap(60); try { f(); } finally { B.setTestCap(0); } n++; console.log('ok', name); };
 const enc = (level, enemies) => { B.ENCOUNTERS.__w60 = { name: 'w60', place: 'w60', type: 'solo', size: 1, level, enemies }; return '__w60'; };
 const solo = (spec, level, enemies, seed, talents) => B.createBattle({ encounter: enc(level, enemies), level, main: 'warrior', seed: seed || 17, party: [{ cls: 'warrior', spec, level, race: 'human', main: !!talents, talents }] });

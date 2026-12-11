@@ -23,9 +23,11 @@ ok('the controlled enemy hits only its own side, the party never hits it, the pr
     while (!st.over && g++ < 4000) {
       const held = st.enemies.find(e => e.effects.some(f => f.kind === 'mc'));
       const ev = B.step(st);
+      // the priest may release control in its own turn (wounded, time, ...) and then act as usual: only a step that ends still holding counts
+      const stillHeld = !!held && held.effects.some(e => e.kind === 'mc');
       for (const x of ev) {
         if (x.t === 'skill' && x.skill === 'mindcontrol') casts++;
-        if (held && x.t === 'dmg' && x.tgt === held.id && x.amt > 0) assert.equal(st.enemies.some(e => e.id === x.src), true, 'only enemies hit the controlled one');
+        if (held && stillHeld && x.t === 'dmg' && x.tgt === held.id && x.amt > 0) assert.equal(st.enemies.some(e => e.id === x.src), true, 'only enemies hit the controlled one');
         if (held && x.t === 'dmg' && x.src === held.id && x.amt > 0) { mcHits++; assert.ok(st.enemies.some(e => e.id === x.tgt), 'it hits its own side'); }
       }
       if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); assert.ok(run <= 4, 'held ' + run); }

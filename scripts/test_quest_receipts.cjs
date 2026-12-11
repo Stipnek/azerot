@@ -60,13 +60,13 @@ assert.equal(wear('mage',6085),false,'leather on a mage');assert.equal(wear('rog
 assert.equal(wear('mage',6215),true,'two-hand staff');assert.equal(wear('paladin',6215),false,'paladins have no staves');assert.equal(wear('rogue',5579),false,'no two-hand maces for rogues');
 assert.equal(wear('priest',2953),true,'a cloak fits anyone');assert.equal(wear('priest',2916),false,'priests carry no shields');assert.equal(wear('warrior',2916),true);
 const twoHand=D.items['6215'],cloak=D.items['2953'];assert.equal(twoHand.twoHand,true);assert.equal(twoHand.slot,'mainhand');assert.equal(cloak.slot,'back');
-// slots that do not exist yet: in the bag, not worn, no stats; a two-hand weapon frees the off hand
+// SLOT-01: the back slot exists and its stats count; a two-hand weapon frees the off hand
 f=fixture('hogger',{cls:'mage',spec:'fire',items:{2953:1,6215:1,932011:1},gear:{back:2953,mainhand:6215,offhand:932011}});
-assert.deepEqual({...vm.runInContext('cleanGear(S.hero)',f.c)},{mainhand:6215});assert.equal(vm.runInContext("equipmentStats('me').stamina",f.c),2);
+assert.deepEqual({...vm.runInContext('cleanGear(S.hero)',f.c)},{back:2953,mainhand:6215});assert.equal(vm.runInContext("equipmentStats('me').stamina",f.c),2+(cloak.stamina||0));
 // the catalogue: every reward item is in gearItems with a vendored icon name; cut kinds are absent; old items stay for saves
 const ids=Object.keys(D.items).map(Number);assert.ok(ids.length>100);
 for(const id of ids){const item=vm.runInContext('gearItems.find(i=>i.id==='+id+')',f.c);assert.ok(item&&item.classic&&/^[a-z0-9_]+$/.test(item.icon),id);assert.ok(fs.existsSync(require('node:path').join(__dirname,'..','src/assets/icons',item.icon+'.jpg')),item.icon);if(item.kind==='gear')assert.ok(item.slot&&item.label,id);}
 for(const cut of [2575,3342,118,858,929,2455])assert.equal(D.items[cut],undefined,'cut by the owner: '+cut);
 for(const q of Object.values(D.quests))if(q.loot){assert.ok(q.loot.choice.length!==1);for(const id of q.loot.choice.concat(q.loot.fixed.map(x=>x[0])))assert.ok(D.items[id],id);}
-assert.equal(vm.runInContext('gearItems.filter(item=>item.questProfile).length',f.c),20);assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes('!canEquipQuestGear(h,selected)'));
-console.log('Quest receipts (LOOT-01): Classic choice and fixed rewards, all-or-nothing grants, '+classes+' classes with Hogger choices, Classic proficiencies, future slots and two-hand rules, catalogue of '+ids.length+' items. DOM clicks and real saves still need browser checks.');
+assert.equal(vm.runInContext('gearItems.filter(item=>item.questProfile).length',f.c),20);assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes("else if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');"));
+console.log('Quest receipts (LOOT-01): Classic choice and fixed rewards, all-or-nothing grants, '+classes+' classes with Hogger choices, Classic proficiencies, all Classic slots and two-hand rules, catalogue of '+ids.length+' items. DOM clicks and real saves still need browser checks.');

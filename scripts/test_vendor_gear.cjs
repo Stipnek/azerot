@@ -28,7 +28,6 @@ assert.equal(vm.runInContext('vendorItemPrice('+sword.id+')',c),sword.vendorPric
 let r=vm.runInContext('buyVendorItem(h,'+sword.id+')',c);assert.equal(r.ok,true);assert.equal(h.items[sword.id],1);assert.equal(h.money,100000-sword.vendorPrice);
 r=vm.runInContext('buyVendorItem(h,'+staff.id+')',c);assert.equal(r.ok,false,'warrior cannot buy a caster staff');assert.equal(h.items[staff.id],undefined);
 assert.equal(vm.runInContext('vendorItemPrice(2954)',c),0,'quest reward is not for sale');
-/* equipment window: slot buttons hold an icon cell, the worn strip is visually hidden */
-const w=require('./lib_engine_load.cjs').source('src/scripts/script-16.txt');
-assert.ok(w.includes("ico.className='az-slot-ico'")&&w.includes('.az-slot-worn{position:absolute!important;width:1px'),'slot icons');
+/* equipment window (SLOT-01): worn items show their icon in the CharacterFrame slot, empty slots the 1.12 slot picture */
+assert.ok(source.includes("if(worn){b.innerHTML=azItemIconHtml(worn);")&&source.includes("b.style.backgroundImage='url('+F['ps'+s.tex]+')';"),'slot icons');
 console.log('Vendor gear tests passed: '+vend.length+' generated white items, unique ids, all 8 classes × 6 slots × 3 tiers, armor type by class, weapon types and stats, prices, class-checked purchase, slot icon cells. Rendering is covered by the browser screenshots.');

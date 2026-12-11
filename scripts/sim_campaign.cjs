@@ -2,7 +2,7 @@
 // BAL-04/05/06 balance REPORT (not a regression gate). Follows the real early-game path instead of putting the hero at each quest's level.
 // Run: node scripts/sim_campaign.cjs [N=60] [--json out.json] [--only feel,campaign,group]   (SOLO_CURVE / GROUP_CURVE env: see below)
 // Pre-BAL-04 numbers: docs/evidence/bal-04/sim-before-2026-11-26.md (made with the --old-curve mode of commit af18574).
-// Section 1 (feel): hero alone, no gear, own level = enemy level, vs 1/2/3 typical zone enemies, levels 1-35 (zone content) and 40/50/60 (no content yet,
+// Section 1 (feel): hero alone, ' + (REF ? 'reference gear' : 'no gear') + ', own level = enemy level, vs 1/2/3 typical zone enemies, levels 1-35 (zone content) and 40/50/60 (no content yet,
 //   Duskwood enemies scaled by level as stand-ins); owner targets 2026-11-26, extended to every level by BAL-05 (2026-11-27):
 //   1 enemy dies in 3-5 hits; 2 enemies cost about half HP (45-60%) and stay winnable; 3 enemies need gear or level (win <=60%, +2 levels >=75%).
 // Section 2 (campaign): quest graph scripts/fixtures/quest-graph.json (runtime QUESTS dump), greedy lowest-level-first, every fight won,
@@ -44,8 +44,12 @@ const FEEL_MOBS = { 1: ['wolf', 'thief'], 2: ['kobold', 'wolf'], 3: ['kobold', '
 // PLAY-18 (owner 2026-11-27): every main hero starts in the Classic white starter set (chest 3 + legs 3 + feet 2 armour, weapon +1 stamina +1 primary);
 // «without gear» in the targets now means «in the starter set». Companions have no gear in the game.
 const starter = cls => ({ armorFlat: 8, stamina: 1, [B.primaryKey(cls, B.CLASSES[cls].def)]: 1 });
+// SLOT-01 PR 2 (owner 2026-12-11): --ref-gear puts the main hero in the reference «full set of the level» (scripts/lib_reference_gear.cjs:
+// the best LOOT-01 quest rewards + vendor gear + starter set the class can wear at that level) instead of the starter set; the targets above then apply to that set.
+const REF = args.includes('--ref-gear') ? require('./lib_reference_gear.cjs')(B) : null;
+const mainGear = (cls, spec, L) => REF ? REF.bonuses(cls, spec, L) : starter(cls);
 // TALENT-03: from 10 (step 3b) the main fights as in the game: integrated Arms for the warrior, and the companion talent line as its build.
-const hero = (cls, L) => { const S10 = B.specTalents.CONFIG.specLevel, spec = L < S10 ? B.CLASSES[cls].def : DD[cls], u = { cls, spec, level: L, main: true, neutralTraining: L < S10, race: 'human', pet: PET[cls], statBonuses: starter(cls) };
+const hero = (cls, L) => { const S10 = B.specTalents.CONFIG.specLevel, spec = L < S10 ? B.CLASSES[cls].def : DD[cls], u = { cls, spec, level: L, main: true, neutralTraining: L < S10, race: 'human', pet: PET[cls], statBonuses: mainGear(cls, spec, L) };
   if (L >= S10 && cls === 'warrior' && spec === 'arms' && L <= B.levelCap()) Object.assign(u, { proto: 'arms', integratedArms: true, talents: B.armsIntegrated.line(L) });
   const R = L >= S10 && B.specTalents && B.specTalents.rules(cls, spec); if (R) u.talents = R.line(L);
   return u; };
@@ -77,7 +81,9 @@ function rate(encKey, enemies, mkParty) {
 // Section 1: feel
 B.ENCOUNTERS.__sim_feel = { name: 'sim', place: 'sim', type: 'solo', size: 1, level: 1, enemies: [] };
 const feel = [];
-if (only.includes('feel')) for (const L of Object.keys(FEEL_MOBS).map(Number)) for (const mob of FEEL_MOBS[L]) {
+if (process.env.FEEL_MOBS) Object.assign(FEEL_MOBS, JSON.parse(process.env.FEEL_MOBS)); // e.g. '{"21":["orcGrunt"]}' for one check
+const FEEL_LEVELS = process.env.FEEL_LEVELS ? process.env.FEEL_LEVELS.split(',').map(Number) : Object.keys(FEEL_MOBS).map(Number); // one run per level for tuning
+if (only.includes('feel')) for (const L of FEEL_LEVELS) for (const mob of FEEL_MOBS[L]) {
   B.ENCOUNTERS.__sim_feel.level = L;
   const r = n => rate('__sim_feel', Array(n).fill(mob), cls => [hero(cls, L)]);
   const one = r(1), two = r(2), three = r(3), adv = rate('__sim_feel', Array(3).fill(mob), cls => [hero(cls, Math.min(60, L + 2))]);
@@ -87,8 +93,8 @@ if (only.includes('feel')) for (const L of Object.keys(FEEL_MOBS).map(Number)) f
   feel.push(row);
 }
 delete B.ENCOUNTERS.__sim_feel;
-console.log('Solo curve at every level (BAL-05), at most ' + SOLO_CAP + ' enemies per solo fight, group curve ' + JSON.stringify(B.GROUP_ENEMY_CURVE.points) + ', XP curve v' + B.XP_CURVE.version + ' (quests per level ' + B.XP_CURVE.quests.first + ' + ' + B.XP_CURVE.quests.perLevel + '/level); N=' + N + ' per class\n');
-if (only.includes('feel')) console.log('## 1. Fight feel: hero alone, no gear, own level = enemy level (avg over 8 classes; * = outside target)\n');
+console.log((REF ? 'Main hero in the reference gear of the level (--ref-gear). ' : '') + 'Solo curve at every level (BAL-05), at most ' + SOLO_CAP + ' enemies per solo fight, group curve ' + JSON.stringify(B.GROUP_ENEMY_CURVE.points) + ', XP curve v' + B.XP_CURVE.version + ' (quests per level ' + B.XP_CURVE.quests.first + ' + ' + B.XP_CURVE.quests.perLevel + '/level); N=' + N + ' per class\n');
+if (only.includes('feel')) console.log('## 1. Fight feel: hero alone, ' + (REF ? 'reference gear' : 'no gear') + ', own level = enemy level (avg over 8 classes; * = outside target)\n');
 if (only.includes('feel')) console.log('| lvl | enemy | 1: hits to kill | 1: HP lost | 2: HP lost | 2: worst class win | 3: win | 3 at +2 lvl: win |');
 if (only.includes('feel')) console.log('|---|---|---|---|---|---|---|---|');
 const mark = (v, ok) => v + (ok ? '' : ' *');

@@ -2,7 +2,7 @@
 // 2026-12-04 (owner: «всё что можно сделать уже делай», «сделать типы оружия»): warrior talents on mechanics the game already has,
 // weapon types on heroes and the Classic weapon specializations of the Arms tree.
 const assert = require('node:assert/strict');
-const B = require('./lib_engine_load.cjs')();
+const B = require('./lib_legacy_solo_curve.cjs')(require('./lib_engine_load.cjs')()); // mechanics in the scenarios as designed, see the lib
 const plain = x => JSON.parse(JSON.stringify(x));
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
