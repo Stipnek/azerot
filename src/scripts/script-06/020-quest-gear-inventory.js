@@ -131,7 +131,7 @@
     const name=document.createElement('strong');name.textContent=item.name+(count>1?' ×'+count:'');name.style.color=item.color;text.append(name);
     const worn=item.slot&&gearItemIn(hero,gearDefaultKey(hero,item));
     for(const [line,cls] of questLootLines(hero,item)){const node=document.createElement('small');node.style.cssText='display:block;line-height:1.35;color:'+(cls==='r'?'#b3261e':cls==='g'?'#1d7a2c':'inherit')+(cls==='n'?';opacity:.75':'');node.textContent=line;text.append(node);}
-    if(worn&&worn.id!==item.id&&wear){for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const delta=(item[stat]||0)-(worn[stat]||0);if(!delta)continue;const node=document.createElement('small');node.className=delta>0?'az573-up':'az573-down';node.style.cssText='display:block;color:'+(delta>0?'#1d7a2c':'#b3261e');node.textContent=label+' '+(delta>0?'+':'')+delta+' к надетому';text.append(node);}}
+    if(worn&&worn.id!==item.id&&wear){for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const delta=(item[stat]||0)-(worn[stat]||0);if(!delta)continue;const node=document.createElement('small');node.className=delta>0?'compbag-up':'compbag-down';node.style.cssText='display:block;color:'+(delta>0?'#1d7a2c':'#b3261e');node.textContent=label+' '+(delta>0?'+':'')+delta+' к надетому';text.append(node);}}
     row.append(icon,text);return row;
   }
   function renderQuestGear(key) { if(S.hero?.qprog?.['az_test_paid:'+key]?.[0]===1)return;
@@ -164,7 +164,7 @@
     row.append(item.label+' · Надеть с '+(item.requiredLevel||1)+' ур.',document.createElement('br'));
     for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){
       const value=item[stat]||0,delta=value-(worn?.[stat]||0);if(!value&&!delta)continue;
-      const line=document.createElement('span');line.className=delta>0?'az573-up':delta<0?'az573-down':'';line.textContent=label+' '+value+' ('+(delta>0?'+':'')+delta+' к надетому)';row.append(line,document.createElement('br'));
+      const line=document.createElement('span');line.className=delta>0?'compbag-up':delta<0?'compbag-down':'';line.textContent=label+' '+value+' ('+(delta>0?'+':'')+delta+' к надетому)';row.append(line,document.createElement('br'));
     }
     return row;
   }

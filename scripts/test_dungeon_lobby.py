@@ -5,7 +5,7 @@ from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
 
-hero={'id':'lobby-test','name':'Проверка','race':'human','cls':'warrior','level':20,'hxp':{'me':20000,'gpriest':20000,'gmage':20000},'party':['me'],'specs':{'me':'prot','gpriest':'holy','gmage':'frost'},'items':{},'gear':{},'money':0,'q':{},'zone':'westfall','at':'sentinel','intro':{'westfall':1,'elwynn':1},'v57migrated':True,'v57onboarding':False,'tav':{'st':0,'coll':{'gpriest':{'cls':'priest','sp':'holy','br':1,'r':1,'k':1,'n':'Priest','race':'human'},'gmage':{'cls':'mage','sp':'frost','br':1,'r':1,'k':1,'n':'Mage','race':'human'}}}}
+hero={'id':'lobby-test','name':'Проверка','race':'human','cls':'warrior','level':20,'hxp':{'me':20000,'gpriest':20000,'gmage':20000},'party':['me'],'specs':{'me':'prot','gpriest':'holy','gmage':'frost'},'items':{},'gear':{},'money':0,'q':{},'zone':'westfall','at':'sentinel','intro':{'westfall':1,'elwynn':1},'onboarding':False,'tav':{'st':0,'coll':{'gpriest':{'cls':'priest','sp':'holy','br':1,'r':1,'k':1,'n':'Priest','race':'human'},'gmage':{'cls':'mage','sp':'frost','br':1,'r':1,'k':1,'n':'Mage','race':'human'}}}}
 key='azeroth-ab-setup-v5'
 saved={'chars':[hero],'cur':'lobby-test','compAll':False,'sound':False}
 server=http.server.ThreadingHTTPServer(('127.0.0.1',8768),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
@@ -34,7 +34,7 @@ try:
             assert lobby.locator('[data-dm-loot] details').count()==7
             assert lobby.locator('[data-dm-loot] p').count()==21
             lobby.locator('[data-dm-add]').click()
-            picker=page.locator('.az573-pick[open]')
+            picker=page.locator('.compbag-pick[open]')
             picker.locator('[data-candidate="gpriest"]').click()
             page.wait_for_function('key=>JSON.parse(localStorage.getItem(key)).chars[0].party.join()==="me,gpriest"',arg=key)
             lobby.locator('[data-dm-slot="1"]').click()

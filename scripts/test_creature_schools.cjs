@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict'), B = require('./lib_engine_load.cjs')(), C = B.creatureSchools;
 // Every enemy has a Classic creature type.
 for (const [k, e] of Object.entries(B.ENEMIES)) assert.ok(C.TYPES[e.creature], k + ' has a creature type');
-assert.equal(B.ENEMIES.v56_skw.creature, 'undead'); assert.equal(B.ENEMIES.wolf.creature, 'beast'); assert.equal(B.ENEMIES.harvester.creature, 'mechanical'); assert.equal(B.ENEMIES.whelp.creature, 'dragonkin');
+assert.equal(B.ENEMIES.skeletalWarrior.creature, 'undead'); assert.equal(B.ENEMIES.wolf.creature, 'beast'); assert.equal(B.ENEMIES.harvester.creature, 'mechanical'); assert.equal(B.ENEMIES.whelp.creature, 'dragonkin');
 // Spell schools of hero skills (Classic): Moonfire is arcane, Holy Fire is holy, Shadow Bolt is shadow.
 assert.equal(C.SKILL_SCHOOL.moonfire, 'arcane'); assert.equal(C.SKILL_SCHOOL.holyfire, 'holy'); assert.equal(C.SKILL_SCHOOL.shadowbolt, 'shadow'); assert.equal(C.SKILL_SCHOOL.fireball, 'fire');
 for (const s of Object.values(C.SKILL_SCHOOL)) assert.ok(C.SCHOOLS[s]);

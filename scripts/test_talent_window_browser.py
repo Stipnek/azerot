@@ -5,9 +5,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 html = Path('preview/arms-hero.html').read_text(encoding='utf-8')
-q = {k: 3 for k in ['tutorial57_train', 'tutorial57_hire', 'tutorial57_party', 'tutorial57_team']}
+q = {k: 3 for k in ['tutorial_train', 'tutorial_hire', 'tutorial_party', 'tutorial_team']}
 hero = {'id': 'tw-hero', 'talentsV': 2, 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 25, 'hxp': {'me': 400000}, 'party': ['me'], 'specs': {'me': 'arms'},
-        'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'v57onboarding': True, 'v57migrated': True, 'intro': {'elwynn': 1},
+        'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': True, 'intro': {'elwynn': 1},
         'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'armsTalents': {'imprend': 3, 'deflection': 5, 'impthunder': 3, 'deepwounds': 3, 'ihs': 2}}
 other = dict(hero, id='tw-other', name='Второй', armsTalents={'imprend': 1})
 saved = {'chars': [hero, other], 'cur': hero['id'], 'compAll': False, 'allQ': False, 'sound': False}

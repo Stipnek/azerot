@@ -13,7 +13,7 @@
   /* Типы по Classic: Братство, кобольды, гноллы, мурлоки, орки, огры, воргены Ночной Погибели — гуманоиды; Дозорный полей, Жнец-4000 и
      Крошилка — механизмы; скелеты, вурдалаки, тени и Сшиватель — нежить; Чёрный дракончик — дракон. Слуга Ильгалара — нежить (по виду, уточнить). */
   const ENEMY_CREATURE = {
-    dummy_dps: 'none', dummy_tank: 'none', dummy_src: 'none', v56_dummy: 'none',
+    dummy_dps: 'none', dummy_tank: 'none', dummy_src: 'none', trainingDummy: 'none',
     watchman: 'humanoid', rhahkzor: 'humanoid', shredder: 'mechanical', sneed: 'humanoid', gilnid: 'humanoid', smite: 'humanoid', greenskin: 'humanoid', cookie: 'humanoid',
     boar: 'beast', kobold: 'humanoid', gnollBrute: 'humanoid', gnollMystic: 'humanoid', wolf: 'beast', thief: 'humanoid', murloc: 'humanoid', gnollRunt: 'humanoid',
     garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', goretusk: 'beast', vulture: 'beast',
@@ -22,13 +22,13 @@
     brack: 'humanoid', moonChief: 'humanoid', fangore: 'humanoid', tharilzun: 'humanoid', morganth: 'humanoid', defiasCaptain: 'humanoid',
     dw_wolf: 'beast', dw_spider: 'beast', dw_skeleton: 'undead', dw_ghoul: 'undead', dw_shade: 'undead', dw_worgen: 'humanoid', dw_ogre: 'humanoid',
     dw_morladim: 'undead', dw_lupos: 'beast', dw_worgenlord: 'humanoid', dw_stitches: 'undead',
-    v56_skw: 'undead', v56_skm: 'undead', v56_fiend: 'undead', v56_horror: 'undead', v56_plague: 'undead', v56_raider: 'undead', v56_healer: 'undead', v56_warder: 'undead',
-    v56_weaver: 'humanoid', v56_runner: 'humanoid', v56_fang: 'humanoid', v56_tainted: 'humanoid', v56_rabid: 'beast', v56_eliza: 'undead', v56_stalvan: 'undead',
-    v56_morbent: 'undead', v56_zzarc: 'humanoid', v56_insane: 'undead', v56_bluegill: 'humanoid', v56_bear: 'beast', v56_howler: 'beast', v56_gath: 'humanoid' };
+    skeletalWarrior: 'undead', skeletalMage: 'undead', skeletalFiend: 'undead', skeletalHorror: 'undead', plagueSpreader: 'undead', skeletalRaider: 'undead', skeletalHealer: 'undead', skeletalWarder: 'undead',
+    nightbaneWeaver: 'humanoid', nightbaneRunner: 'humanoid', nightbaneVileFang: 'humanoid', nightbaneTainted: 'humanoid', rabidDireWolf: 'beast', eliza: 'undead', stalvan: 'undead',
+    morbentFel: 'undead', zzarcVul: 'humanoid', insaneGhoul: 'undead', bluegillRaider: 'humanoid', youngForestBear: 'beast', bloodhowl: 'beast', gathIlzogg: 'humanoid' };
   /* Школа заклинаний врага (у кого есть магический урон): гнолл-мистик и мурлок-шаман — Молния (природа), Гилнид — расплавленный металл (огонь),
      Кук — варево (огонь), Моргант, тени и Морбент — Тьма, скелет-маг и Элиза — лёд (Ледяная стрела), скелет-лекарь и Нечистый — Тьма. */
-  const ENEMY_SCHOOL = { gnollMystic: 'nature', murlocShaman: 'nature', gilnid: 'fire', cookie: 'fire', morganth: 'shadow', dw_shade: 'shadow', v56_skm: 'frost',
-    v56_healer: 'shadow', v56_tainted: 'shadow', v56_eliza: 'frost', v56_morbent: 'shadow' };
+  const ENEMY_SCHOOL = { gnollMystic: 'nature', murlocShaman: 'nature', gilnid: 'fire', cookie: 'fire', morganth: 'shadow', dw_shade: 'shadow', skeletalMage: 'frost',
+    skeletalHealer: 'shadow', nightbaneTainted: 'shadow', eliza: 'frost', morbentFel: 'shadow' };
   Object.keys(ENEMIES).forEach(function (k) {
     const c = ENEMY_CREATURE[k];
     if (!c || !CREATURE_TYPES[c]) throw new Error('Enemy without a Classic creature type: ' + k);

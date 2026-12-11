@@ -6,34 +6,34 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `wf_stew1` (возвращён) | Westfall Stew (Classic) | 10 | 9 | — | 420 |
+| `wf_stew1` | Westfall Stew (Classic) | 10 | 9 | — | 420 |
 | `wf_heirloom` | The Forgotten Heirloom | 12 | 9 | — | 900 |
 | `wf_militia1` | The People's Militia (quest) | 12 | 9 | — | 910 |
 | `wf_pie` | Goretusk Liver Pie (quest) | 12 | 9 | — | 900 |
 | `wf_stew2` | Westfall Stew (Classic 2) | 13 | 9 | wf_stew1 | 900 |
-| `rr_messenger3` (возвращён) | Messenger to Westfall | 14 | 14 | — | 490 |
-| `rr_messenger4` (возвращён) | Messenger to Westfall (2) | 14 | 14 | rr_messenger3 | 250 |
-| `wf_blanchy` (возвращён) | Poor Old Blanchy | 14 | 9 | — | 1250 |
+| `rr_messenger3` | Messenger to Westfall | 14 | 14 | — | 490 |
+| `rr_messenger4` | Messenger to Westfall (2) | 14 | 14 | rr_messenger3 | 250 |
+| `wf_blanchy` | Poor Old Blanchy | 14 | 9 | — | 1250 |
 | `wf_militia2` | The People's Militia (2) | 14 | — | wf_militia1 | 980 |
 | `wf_patrol` | Patrolling Westfall | 14 | — | wf_militia1 | 975 |
 | `wf_bandanas` | Red Leather Bandanas | 15 | — | wf_militia1 | 1050 |
 | `wf_killing` | The Killing Fields | 15 | — | wf_pie | 1050 |
 | `wf_flame` | Keeper of the Flame (Classic) | 16 | 10 | — | 1150 |
-| `wf_sander1` (возвращён) | Captain Sanders' Hidden Treasure (Classic 1) | 16 | 10 | — | — |
-| `wf_sander2` (возвращён) | Captain Sanders' Hidden Treasure (Classic 2) | 16 | 11 | wf_sander1 | 575 |
-| `wf_sander3` (возвращён) | Captain Sanders' Hidden Treasure (Classic 3) | 16 | 11 | wf_sander2 | 575 |
+| `wf_sander1` | Captain Sanders' Hidden Treasure (Classic 1) | 16 | 10 | — | — |
+| `wf_sander2` | Captain Sanders' Hidden Treasure (Classic 2) | 16 | 11 | wf_sander1 | 575 |
+| `wf_sander3` | Captain Sanders' Hidden Treasure (Classic 3) | 16 | 11 | wf_sander2 | 575 |
 | `wf_sander4` | Captain Sanders' Hidden Treasure (Classic 4) | 16 | — | wf_coast1, wf_sander3 | 1150 |
 | `wf_militia3` | The People's Militia (3) | 17 | 1 | wf_militia2 | 1600 |
 | `wf_silk` | Red Silk Bandanas | 17 | 1 | db4, wf_bandanas | 1250 |
-| `db1` (возвращён) | The Defias Brotherhood (quest) | 18 | 14 | — | 1350 |
-| `db2` (возвращён) | The Defias Brotherhood (2) | 18 | 14 | db1 | 675 |
+| `db1` | The Defias Brotherhood (quest) | 18 | 14 | — | 1350 |
+| `db2` | The Defias Brotherhood (2) | 18 | 14 | db1 | 675 |
 | `db3` | The Defias Brotherhood (5) | 18 | 14 | db2 | 1350 |
 | `db4` | The Defias Brotherhood (6) | 18 | 1 | db3 | 1700 |
 | `wf_coast1` | The Coast Isn't Clear (Classic) | 19 | — | wf_stew2 | 1450 |
 | `wf_coast2` | The Coastal Menace (Classic) | 20 | — | wf_coast1 | 1550 |
 | `dungeon:deadmines` | The Defias Brotherhood (7) | 22 | — | db4 | 2600 |
-| `cl_stalvan2` (возвращён) | The Legend of Stalvan (2) | 28 | 22 | cl_stalvan1 | 1150 |
-| `cl_stalvan3` (возвращён) | The Legend of Stalvan (3) | 28 | 22 | cl_stalvan2 | 1700 |
+| `cl_stalvan2` | The Legend of Stalvan (2) | 28 | 22 | cl_stalvan1 | 1150 |
+| `cl_stalvan3` | The Legend of Stalvan (3) | 28 | 22 | cl_stalvan2 | 1700 |
 
 ## Квесты Classic зоны и решения
 

@@ -13,7 +13,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=str(root/'preview')))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 URL='http://127.0.0.1:%d/combined.html'%srv.server_port; KEY='azeroth-arms-hero-v1'
-hero={'id':'dot-1','name':'Нокс','race':'human','cls':'warlock','level':12,'xpCurve':2,'hxp':{},'party':['me'],'specs':{'me':'aff','warlock':'aff'},'items':{},'gear':{},'money':0,'q':{},'zone':'elwynn','at':'goldshire','intro':{'elwynn':1},'v57migrated':True,'v57onboarding':False,'starterKit':1,'talentsV':2,'tav':{'st':0,'coll':{}}}
+hero={'id':'dot-1','name':'Нокс','race':'human','cls':'warlock','level':12,'xpCurve':2,'hxp':{},'party':['me'],'specs':{'me':'aff','warlock':'aff'},'items':{},'gear':{},'money':0,'q':{},'zone':'elwynn','at':'goldshire','intro':{'elwynn':1},'onboarding':False,'starterKit':1,'talentsV':2,'tav':{'st':0,'coll':{}}}
 HOOK="""()=>{const B=window.Battle,orig=B.createBattle;B.createBattle=function(o){const st=orig.apply(this,arguments);if(!st.test)return st;st.test=undefined;const e=st.enemies[0],h=st.heroes[0];st.encLevel=h.level;e.maxHp=e.hp=30;e.boss=true;e.ai='dummy';e.effects.push({kind:'dot',mult:50,turns:5,src:h.id,name:'Порча',icon:'☠️'});e.tm=Math.max(...st.heroes.concat(st.pets||[],st.enemies).map(u=>u.tm))+5000;return st;};}"""
 try:
   with sync_playwright() as p:

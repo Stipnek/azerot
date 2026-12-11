@@ -15,7 +15,7 @@ URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/skill-bar'); out.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'bar-1', 'name': 'Панель', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 120000}, 'party': ['me'], 'specs': {'me': 'arms'},
-        'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False,
+        'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False,
         'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 try:
     with sync_playwright() as p:

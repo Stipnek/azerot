@@ -9,7 +9,7 @@ Inputs (WoW Classic 1.13.5 textures from the Gethe/wow-ui-textures `classic` bra
   merchant window (owner 2026-12-06, see src/assets/ui/NOTICE.md): MERCHANTFRAME/*, Buttons/UI-EmptySlot, tabs, page and close buttons;
   used by the merchant in src/scripts/script-06/360-gear-vendor.js
   character window and bag (owner 2026-12-11, SLOT-01): PaperDollInfoFrame/UI-Character-CharacterTab-*, PaperDoll/UI-PaperDoll-Slot-*,
-  ContainerFrame/UI-Bag-Components, Buttons/Button-Backpack-Up, Buttons/UI-Quickslot2; used by renderV56Gear in the same file
+  ContainerFrame/UI-Bag-Components, Buttons/Button-Backpack-Up, Buttons/UI-Quickslot2; used by renderGearPanel in the same file
 Output: src/generated/elite-frame.json, the ELITE_FRAME literal {frame, bar, nameBg, skull}; the build inlines it at __AZEROT_DATA_ELITE_FRAME__ in
 script-06 (the game fetches nothing). The boss frame code lives in src/scripts/script-06/130-battle-view.js (updateBoss).
 Run: python3 scripts/build_elite_frame.py [--check]

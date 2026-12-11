@@ -86,7 +86,7 @@ def run(browser, label, viewport, money, stones):
         page.evaluate("""({key, money, stones}) => {
             const hero={id:'vendor-frame',name:'Проверка рамки',race:'human',cls:'warrior',level:20,xpCurve:2,hxp:{me:Battle.xpAt(20)},
                 party:['me'],specs:{me:'arms'},items:{'910001':1,'930201':3,'931021':1},gear:{chest:910001},money,q:{},zone:'elwynn',at:'goldshire',
-                intro:{elwynn:1},starterKit:1,v57migrated:true,v57onboarding:false,tav:{st:stones,coll:{}}};
+                intro:{elwynn:1},starterKit:1,onboarding:false,tav:{st:stones,coll:{}}};
             localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false,compAll:false}));
         }""", {'key': KEY, 'money': money, 'stones': stones})
         page.reload(wait_until='domcontentloaded')

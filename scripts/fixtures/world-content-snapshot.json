@@ -308,7 +308,7 @@
   "cl_emb15": {
    "classicXp": 365,
    "enemies": [
-    "v56_eliza"
+    "eliza"
    ],
    "enrage": {
     "after": 150,
@@ -649,7 +649,7 @@
   "cl_stalvan13": {
    "classicXp": 4100,
    "enemies": [
-    "v56_stalvan"
+    "stalvan"
    ],
    "enrage": {
     "after": 150,
@@ -773,7 +773,7 @@
   "cl_stars3": {
    "classicXp": 1500,
    "enemies": [
-    "v56_insane"
+    "insaneGhoul"
    ],
    "enrage": {
     "after": 150,
@@ -793,7 +793,7 @@
   "cl_stars4": {
    "classicXp": 2450,
    "enemies": [
-    "v56_zzarc"
+    "zzarcVul"
    ],
    "enrage": {
     "after": 150,
@@ -839,7 +839,7 @@
   "cl_sven12": {
    "classicXp": 180,
    "enemies": [
-    "v56_bluegill"
+    "bluegillRaider"
    ],
    "enrage": {
     "after": 150,
@@ -872,7 +872,7 @@
   "cl_sven15": {
    "classicXp": 3850,
    "enemies": [
-    "v56_morbent"
+    "morbentFel"
    ],
    "enrage": {
     "after": 150,
@@ -970,9 +970,9 @@
   "cl_sven8": {
    "classicXp": 230,
    "enemies": [
-    "v56_raider",
-    "v56_healer",
-    "v56_warder"
+    "skeletalRaider",
+    "skeletalHealer",
+    "skeletalWarder"
    ],
    "enrage": {
     "after": 150,
@@ -1027,8 +1027,8 @@
   "cl_watch1": {
    "classicXp": 1450,
    "enemies": [
-    "v56_skw",
-    "v56_skm"
+    "skeletalWarrior",
+    "skeletalMage"
    ],
    "enrage": {
     "after": 150,
@@ -1048,8 +1048,8 @@
   "cl_watch2": {
    "classicXp": 2100,
    "enemies": [
-    "v56_fiend",
-    "v56_horror"
+    "skeletalFiend",
+    "skeletalHorror"
    ],
    "enrage": {
     "after": 150,
@@ -1069,7 +1069,7 @@
   "cl_watch3": {
    "classicXp": 2450,
    "enemies": [
-    "v56_plague"
+    "plagueSpreader"
    ],
    "enrage": {
     "after": 150,
@@ -1109,7 +1109,7 @@
   "cl_worgen1": {
    "classicXp": 1150,
    "enemies": [
-    "v56_weaver"
+    "nightbaneWeaver"
    ],
    "enrage": {
     "after": 150,
@@ -1129,7 +1129,7 @@
   "cl_worgen2": {
    "classicXp": 1750,
    "enemies": [
-    "v56_runner"
+    "nightbaneRunner"
    ],
    "enrage": {
     "after": 150,
@@ -1149,8 +1149,8 @@
   "cl_worgen3": {
    "classicXp": 1900,
    "enemies": [
-    "v56_fang",
-    "v56_tainted"
+    "nightbaneVileFang",
+    "nightbaneTainted"
    ],
    "enrage": {
     "after": 150,
@@ -2269,7 +2269,7 @@
   "rr_gath": {
    "classicXp": 2650,
    "enemies": [
-    "v56_gath"
+    "gathIlzogg"
    ],
    "enrage": {
     "after": 150,
@@ -2354,7 +2354,7 @@
   "rr_howler": {
    "classicXp": 2000,
    "enemies": [
-    "v56_howler"
+    "bloodhowl"
    ],
    "enrage": {
     "after": 150,
@@ -2736,7 +2736,7 @@
    "tip": "Просто поговори: боя не будет.",
    "type": "talk"
   },
-  "tutorial57_hire": {
+  "tutorial_hire": {
    "enemies": [],
    "level": 1,
    "name": "В таверне нужен напарник",
@@ -2748,7 +2748,7 @@
    "verb": "Войти в таверну",
    "xpMult": 0.1
   },
-  "tutorial57_party": {
+  "tutorial_party": {
    "enemies": [],
    "level": 1,
    "name": "Собираем отряд",
@@ -2760,10 +2760,10 @@
    "verb": "Открыть отряд",
    "xpMult": 0.1
   },
-  "tutorial57_team": {
+  "tutorial_team": {
    "enemies": [
-    "v56_dummy",
-    "v56_dummy"
+    "trainingDummy",
+    "trainingDummy"
    ],
    "level": 1,
    "name": "Первая совместная тренировка",
@@ -2774,9 +2774,9 @@
    "type": "group",
    "xpMult": 0.1
   },
-  "tutorial57_train": {
+  "tutorial_train": {
    "enemies": [
-    "v56_dummy"
+    "trainingDummy"
    ],
    "level": 1,
    "name": "Первая тренировка",
@@ -4853,6 +4853,7 @@
    "d": "fargo",
    "e": "goldshire",
    "englishName": "Kobold Candles",
+   "goalGate": true,
    "goals": [
     {
      "count": 8,
@@ -4868,14 +4869,14 @@
    ],
    "npc": "Вильям Пест",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "goldshire",
-   "v56": true
+   "t": "goldshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "crystal",
    "e": "goldshire",
    "englishName": "Collecting Kelp",
+   "goalGate": true,
    "goals": [
     {
      "count": 4,
@@ -4891,14 +4892,14 @@
    ],
    "npc": "Вильям Пест",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "goldshire",
-   "v56": true
+   "t": "goldshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "bpatch",
    "e": "eastvale",
    "englishName": "Red Linen Goods",
+   "goalGate": true,
    "goals": [
     {
      "count": 6,
@@ -4914,14 +4915,14 @@
    ],
    "npc": "Сара Тимберлейн",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "eastvale",
-   "v56": true
+   "t": "eastvale"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "eastvale",
    "e": "thomas",
    "englishName": "Protect the Frontier",
+   "goalGate": true,
    "goals": [
     {
      "count": 8,
@@ -4931,7 +4932,7 @@
     },
     {
      "count": 5,
-     "enemy": "v56_bear",
+     "enemy": "youngForestBear",
      "kind": "kill",
      "label": "Молодой лесной медведь"
     }
@@ -4943,14 +4944,14 @@
    ],
    "npc": "страж Томас",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "thomas",
-   "v56": true
+   "t": "thomas"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "village",
    "e": "thomas",
    "englishName": "Bounty on Murlocs",
+   "goalGate": true,
    "goals": [
     {
      "count": 8,
@@ -4966,67 +4967,66 @@
    ],
    "npc": "страж Томас",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "thomas",
-   "v56": true
+   "t": "thomas"
   },
   {
    "adaptation": "",
    "d": "goldshire",
    "e": "goldshire",
-   "k": "tutorial57_train",
+   "goalGate": true,
+   "k": "tutorial_train",
    "minLevel": 0,
    "need": [],
    "npc": "инструктор Златоземья",
    "origin": "custom",
    "t": "goldshire",
-   "v56": true,
-   "v57intro": true
+   "tutorial": true
   },
   {
    "adaptation": "",
    "d": "goldshire",
    "e": "goldshire",
-   "k": "tutorial57_hire",
+   "goalGate": true,
+   "k": "tutorial_hire",
    "minLevel": 0,
    "need": [
-    "tutorial57_train"
+    "tutorial_train"
    ],
    "npc": "инструктор Златоземья",
    "origin": "custom",
    "t": "goldshire",
-   "v56": true,
-   "v57intro": true
+   "tutorial": true
   },
   {
    "adaptation": "",
    "d": "goldshire",
    "e": "goldshire",
-   "k": "tutorial57_party",
+   "goalGate": true,
+   "k": "tutorial_party",
    "minLevel": 0,
    "need": [
-    "tutorial57_hire"
+    "tutorial_hire"
    ],
    "npc": "инструктор Златоземья",
    "origin": "custom",
    "t": "goldshire",
-   "v56": true,
-   "v57intro": true
+   "tutorial": true
   },
   {
    "adaptation": "",
    "d": "goldshire",
    "e": "goldshire",
-   "k": "tutorial57_team",
+   "goalGate": true,
+   "k": "tutorial_team",
    "minLevel": 0,
    "need": [
-    "tutorial57_train",
-    "tutorial57_party"
+    "tutorial_train",
+    "tutorial_party"
    ],
    "npc": "инструктор Златоземья",
    "origin": "custom",
    "t": "goldshire",
-   "v56": true,
-   "v57intro": true
+   "tutorial": true
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -5034,6 +5034,7 @@
    "d": "valley",
    "e": "valley",
    "englishName": "Eagan Peltskinner",
+   "goalGate": true,
    "goals": [],
    "k": "ef_eagan",
    "minLevel": 1,
@@ -5042,8 +5043,7 @@
    ],
    "npc": "помощник шерифа Виллем",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "abbey",
-   "v56": true
+   "t": "abbey"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -5055,6 +5055,7 @@
     "count": 4,
     "originalCount": 8
    },
+   "goalGate": true,
    "goals": [],
    "k": "ef_bundle",
    "minLevel": 1,
@@ -5063,8 +5064,7 @@
    ],
    "npc": "бригадир Раелен",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "eastvale",
-   "v56": true
+   "t": "eastvale"
   },
   {
    "d": "maclure",
@@ -5081,6 +5081,7 @@
    "d": "goldshire",
    "e": "goldshire",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan4",
    "minLevel": 22,
@@ -5089,14 +5090,14 @@
    ],
    "npc": "писарь Далтри",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "eastvale",
    "e": "eastvale",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan7",
    "minLevel": 22,
@@ -5105,14 +5106,14 @@
    ],
    "npc": "трактирщик Фарли",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "goldshire",
-   "v56": true
+   "t": "goldshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "eastvale",
    "e": "eastvale",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan8",
    "minLevel": 22,
@@ -5121,14 +5122,14 @@
    ],
    "npc": "маршал Хаггард",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "eastvale",
-   "v56": true
+   "t": "eastvale"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan9",
    "minLevel": 22,
@@ -5137,8 +5138,7 @@
    ],
    "npc": "маршал Хаггард",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "eastvale",
-   "v56": true
+   "t": "eastvale"
   },
   {
    "d": "goldshire",
@@ -5165,6 +5165,7 @@
    "d": "eastvale",
    "e": "eastvale",
    "englishName": "Cloth and Leather Armor",
+   "goalGate": true,
    "goals": [],
    "k": "ef_cloth",
    "minLevel": 1,
@@ -5173,8 +5174,7 @@
    ],
    "npc": "маршал Дугхан",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "goldshire",
-   "v56": true
+   "t": "goldshire"
   },
   {
    "d": "furlbrow",
@@ -5192,6 +5192,7 @@
    "d": "maclure",
    "e": "maclure",
    "englishName": "The Escape",
+   "goalGate": true,
    "goals": [],
    "k": "ef_escape",
    "minLevel": 1,
@@ -5200,14 +5201,14 @@
    ],
    "npc": "Вильям Пест",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "goldshire",
-   "v56": true
+   "t": "goldshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "stonefield",
    "e": "stonefield",
    "englishName": "Young Lovers",
+   "goalGate": true,
    "goals": [],
    "k": "ef_lovers1",
    "minLevel": 1,
@@ -5216,14 +5217,14 @@
    ],
    "npc": "Мейбелл Маклюр",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "maclure",
-   "v56": true
+   "t": "maclure"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "stonefield",
    "e": "stonefield",
    "englishName": "Speak with Gramma",
+   "goalGate": true,
    "goals": [],
    "k": "ef_lovers2",
    "minLevel": 1,
@@ -5232,14 +5233,14 @@
    ],
    "npc": "Томми Джо Стоунфилд",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "stonefield",
-   "v56": true
+   "t": "stonefield"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "goldshire",
    "e": "goldshire",
    "englishName": "Note to William",
+   "goalGate": true,
    "goals": [],
    "k": "ef_lovers3",
    "minLevel": 1,
@@ -5248,14 +5249,14 @@
    ],
    "npc": "бабуля Стоунфилд",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "stonefield",
-   "v56": true
+   "t": "stonefield"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "nvine",
    "e": "nvine",
    "englishName": "Milly Osworth",
+   "goalGate": true,
    "goals": [],
    "k": "ef_milly1",
    "minLevel": 3,
@@ -5265,8 +5266,7 @@
    ],
    "npc": "помощник шерифа Виллем",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "abbey",
-   "v56": true
+   "t": "abbey"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -5277,6 +5277,7 @@
     "count": 4,
     "originalCount": 8
    },
+   "goalGate": true,
    "goals": [],
    "k": "ef_milly2",
    "minLevel": 2,
@@ -5285,14 +5286,14 @@
    ],
    "npc": "Милли Осворт",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "nvine",
-   "v56": true
+   "t": "nvine"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "abbey",
    "e": "abbey",
    "englishName": "Grape Manifest",
+   "goalGate": true,
    "goals": [],
    "k": "ef_milly3",
    "minLevel": 3,
@@ -5301,14 +5302,14 @@
    ],
    "npc": "Милли Осворт",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "nvine",
-   "v56": true
+   "t": "nvine"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "goldshire",
    "e": "goldshire",
    "englishName": "Rest and Relaxation",
+   "goalGate": true,
    "goals": [],
    "k": "ef_rest",
    "minLevel": 1,
@@ -5317,8 +5318,7 @@
    ],
    "npc": "Фальхан Изенстрайдер",
    "source": "https://warcraft.wiki.gg/wiki/Elwynn_Forest_(Classic)_quests",
-   "t": "valley",
-   "v56": true
+   "t": "valley"
   },
   {
    "d": "goldshire",
@@ -5427,20 +5427,21 @@
    "d": "azora",
    "e": "azora",
    "englishName": "Theocritus’ Retrieval",
+   "goalGate": true,
    "goals": [],
    "k": "rr_eye1",
    "minLevel": 15,
    "need": [],
    "npc": "светящаяся подвеска",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "rgnolls",
-   "v56": true
+   "t": "rgnolls"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "tower",
    "e": "tower",
    "englishName": "A Watchful Eye",
+   "goalGate": true,
    "goals": [],
    "k": "rr_eye2",
    "minLevel": 20,
@@ -5449,28 +5450,28 @@
    ],
    "npc": "Теокрит",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "azora",
-   "v56": true
+   "t": "azora"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "goldshire",
    "e": "goldshire",
    "englishName": "The Price of Shoes",
+   "goalGate": true,
    "goals": [],
    "k": "rr_shoes1",
    "minLevel": 14,
    "need": [],
    "npc": "Вернер Осгуд",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "lakeshire",
    "e": "lakeshire",
    "englishName": "Return to Verner",
+   "goalGate": true,
    "goals": [],
    "k": "rr_shoes2",
    "minLevel": 14,
@@ -5479,8 +5480,7 @@
    ],
    "npc": "кузнец Аргус",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "goldshire",
-   "v56": true
+   "t": "goldshire"
   },
   {
    "d": "sentinel",
@@ -5794,6 +5794,7 @@
    "d": "dagger",
    "e": "sentinel",
    "englishName": "The People’s Militia",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -5821,14 +5822,14 @@
    ],
    "npc": "Грайан Стаутмантл",
    "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
-   "t": "sentinel",
-   "v56": true
+   "t": "sentinel"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "deadm",
    "e": "sentinel",
    "englishName": "Red Silk Bandanas",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -5845,14 +5846,14 @@
    ],
    "npc": "разведчица Риэль",
    "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
-   "t": "sentinel",
-   "v56": true
+   "t": "sentinel"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "moonbrook",
    "e": "moonbrook",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan2",
    "minLevel": 22,
@@ -5861,14 +5862,14 @@
    ],
    "npc": "писарь Далтри",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan3",
    "minLevel": 22,
@@ -5877,8 +5878,7 @@
    ],
    "npc": "старый сундук",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "moonbrook",
-   "v56": true
+   "t": "moonbrook"
   },
   {
    "d": "lakeshire",
@@ -5903,20 +5903,21 @@
    "d": "sentinel",
    "e": "sentinel",
    "englishName": "Messenger to Westfall",
+   "goalGate": true,
    "goals": [],
    "k": "rr_messenger3",
    "minLevel": 14,
    "need": [],
    "npc": "судья Соломон",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "lakeshire",
    "e": "lakeshire",
    "englishName": "Messenger to Westfall",
+   "goalGate": true,
    "goals": [],
    "k": "rr_messenger4",
    "minLevel": 14,
@@ -5925,8 +5926,7 @@
    ],
    "npc": "Грайан Стаутмантл",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "sentinel",
-   "v56": true
+   "t": "sentinel"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -5937,14 +5937,14 @@
     "count": 4,
     "originalCount": 8
    },
+   "goalGate": true,
    "goals": [],
    "k": "wf_blanchy",
    "minLevel": 9,
    "need": [],
    "npc": "Верна Хмуробров",
    "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
-   "t": "furlbrow",
-   "v56": true
+   "t": "furlbrow"
   },
   {
    "d": "beach",
@@ -6170,6 +6170,7 @@
    "d": "rgnolls",
    "e": "lakeshire",
    "englishName": "A Baying of Gnolls",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -6185,18 +6186,18 @@
    ],
    "npc": "Вернер Осгуд",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "rgnolls",
    "e": "lakeshire",
    "englishName": "Howling in the Hills",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
-     "enemy": "v56_howler",
+     "enemy": "bloodhowl",
      "kind": "kill",
      "label": "Кровавый Рык"
     }
@@ -6208,14 +6209,14 @@
    ],
    "npc": "Вернер Осгуд",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "rgnolls",
    "e": "lakeshire",
    "englishName": "The Everstill Bridge",
+   "goalGate": true,
    "goals": [
     {
      "count": 5,
@@ -6235,14 +6236,14 @@
    "need": [],
    "npc": "бригадир Ослоу",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "rlake",
    "e": "lakeshire",
    "englishName": "Selling Fish",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -6256,14 +6257,14 @@
    "need": [],
    "npc": "смотритель порта Барен",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "keep",
    "e": "lakeshire",
    "englishName": "Shadow Magic",
+   "goalGate": true,
    "goals": [
     {
      "count": 3,
@@ -6277,14 +6278,14 @@
    "need": [],
    "npc": "маршал Маррис",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "rgnolls",
    "e": "lakeshire",
    "englishName": "Solomon’s Law",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -6298,18 +6299,18 @@
    "need": [],
    "npc": "судья Конахер",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "keep",
    "e": "lakeshire",
    "englishName": "Wanted: Gath’Ilzogg",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
-     "enemy": "v56_gath",
+     "enemy": "gathIlzogg",
      "kind": "kill",
      "label": "Гат’Илзогг"
     }
@@ -6319,8 +6320,7 @@
    "need": [],
    "npc": "объявление о розыске",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "d": "herb",
@@ -6363,6 +6363,7 @@
    "d": "tower",
    "e": "tower",
    "englishName": "Looking Further",
+   "goalGate": true,
    "goals": [],
    "k": "rr_eye3",
    "minLevel": 20,
@@ -6371,22 +6372,21 @@
    ],
    "npc": "старая статуя льва",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "tower",
-   "v56": true
+   "t": "tower"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "rlake",
    "e": "lakeshire",
    "englishName": "Hilary’s Necklace",
+   "goalGate": true,
    "goals": [],
    "k": "rr_hilary",
    "minLevel": 10,
    "need": [],
    "npc": "Шон",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "d": "orcs",
@@ -6404,20 +6404,21 @@
    "d": "corners",
    "e": "corners",
    "englishName": "A Free Lunch",
+   "goalGate": true,
    "goals": [],
    "k": "rr_lunch1",
    "minLevel": 12,
    "need": [],
    "npc": "Дарси",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "herb",
    "e": "herb",
    "englishName": "Visit the Herbalist",
+   "goalGate": true,
    "goals": [],
    "k": "rr_lunch2",
    "minLevel": 12,
@@ -6426,14 +6427,14 @@
    ],
    "npc": "стражник Паркер",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "corners",
-   "v56": true
+   "t": "corners"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "lakeshire",
    "e": "lakeshire",
    "englishName": "Delivering Daffodils",
+   "goalGate": true,
    "goals": [],
    "k": "rr_lunch3",
    "minLevel": 12,
@@ -6442,14 +6443,14 @@
    ],
    "npc": "Марти Джанроз",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "herb",
-   "v56": true
+   "t": "herb"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Messenger to Darkshire",
+   "goalGate": true,
    "goals": [],
    "k": "rr_messenger5",
    "minLevel": 18,
@@ -6458,14 +6459,14 @@
    ],
    "npc": "судья Соломон",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "lakeshire",
-   "v56": true
+   "t": "lakeshire"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "lakeshire",
    "e": "lakeshire",
    "englishName": "Messenger to Darkshire",
+   "goalGate": true,
    "goals": [],
    "k": "rr_messenger6",
    "minLevel": 18,
@@ -6474,8 +6475,7 @@
    ],
    "npc": "Элло Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6483,16 +6483,17 @@
    "d": "dw_cemetery",
    "e": "dw_town",
    "englishName": "The Night Watch",
+   "goalGate": true,
    "goals": [
     {
      "count": 8,
-     "enemy": "v56_skw",
+     "enemy": "skeletalWarrior",
      "kind": "kill",
      "label": "Скелет-воин"
     },
     {
      "count": 6,
-     "enemy": "v56_skm",
+     "enemy": "skeletalMage",
      "kind": "kill",
      "label": "Скелет-маг"
     }
@@ -6502,8 +6503,7 @@
    "need": [],
    "npc": "Алтея Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6511,16 +6511,17 @@
    "d": "dw_cemetery",
    "e": "dw_town",
    "englishName": "The Night Watch",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
-     "enemy": "v56_fiend",
+     "enemy": "skeletalFiend",
      "kind": "kill",
      "label": "Скелет-губитель"
     },
     {
      "count": 10,
-     "enemy": "v56_horror",
+     "enemy": "skeletalHorror",
      "kind": "kill",
      "label": "Скелет-ужас"
     }
@@ -6532,8 +6533,7 @@
    ],
    "npc": "Алтея Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6541,10 +6541,11 @@
    "d": "dw_cemetery",
    "e": "dw_town",
    "englishName": "The Night Watch",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
-     "enemy": "v56_plague",
+     "enemy": "plagueSpreader",
      "kind": "kill",
      "label": "Распространитель чумы"
     }
@@ -6556,8 +6557,7 @@
    ],
    "npc": "Алтея Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6565,6 +6565,7 @@
    "d": "dw_river",
    "e": "dw_town",
    "englishName": "Dusky Crab Cakes",
+   "goalGate": true,
    "goals": [
     {
      "count": 6,
@@ -6580,8 +6581,7 @@
    ],
    "npc": "повар Груаль",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6589,6 +6589,7 @@
    "d": "dw_river",
    "e": "dw_farm",
    "englishName": "Eight-Legged Menaces",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -6602,8 +6603,7 @@
    "need": [],
    "npc": "дозорный Додс",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_farm",
-   "v56": true
+   "t": "dw_farm"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6611,6 +6611,7 @@
    "d": "dw_river",
    "e": "dw_sven",
    "englishName": "Wolves at Our Heels",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -6620,7 +6621,7 @@
     },
     {
      "count": 8,
-     "enemy": "v56_rabid",
+     "enemy": "rabidDireWolf",
      "kind": "kill",
      "label": "Бешеный лютый волк"
     }
@@ -6630,8 +6631,7 @@
    "need": [],
    "npc": "Ларс",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_sven",
-   "v56": true
+   "t": "dw_sven"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6639,6 +6639,7 @@
    "d": "dw_cemetery",
    "e": "dw_town",
    "englishName": "The Totem of Infliction",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -6664,8 +6665,7 @@
    "need": [],
    "npc": "мадам Ева",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6673,6 +6673,7 @@
    "d": "dw_river",
    "e": "dw_town",
    "englishName": "Seasoned Wolf Kabobs",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
@@ -6686,14 +6687,14 @@
    "need": [],
    "npc": "повар Груаль",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_tranquil",
    "e": "dw_town",
    "englishName": "Gather Rot Blossoms",
+   "goalGate": true,
    "goals": [
     {
      "count": 8,
@@ -6709,14 +6710,14 @@
    ],
    "npc": "трактирщик Смиттс",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_cemetery",
    "e": "dw_hermit",
    "englishName": "Ghoulish Effigy",
+   "goalGate": true,
    "goals": [
     {
      "count": 7,
@@ -6733,14 +6734,14 @@
    ],
    "npc": "Аберкромби",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_hermit",
-   "v56": true
+   "t": "dw_hermit"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_ogres",
    "e": "dw_hermit",
    "englishName": "Ogre Thieves",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
@@ -6756,8 +6757,7 @@
    ],
    "npc": "Аберкромби",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_hermit",
-   "v56": true
+   "t": "dw_hermit"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6765,10 +6765,11 @@
    "d": "dw_hermit",
    "e": "dw_town",
    "englishName": "Bride of the Embalmer",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
-     "enemy": "v56_eliza",
+     "enemy": "eliza",
      "kind": "collect",
      "label": "Сердце Бальзамировщика"
     }
@@ -6781,18 +6782,18 @@
    ],
    "npc": "Элло Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_manor",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
-     "enemy": "v56_stalvan",
+     "enemy": "stalvan",
      "kind": "collect",
      "label": "Кольцо Мистмантла"
     }
@@ -6804,14 +6805,14 @@
    ],
    "npc": "Алтея Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_cemetery",
    "e": "dw_town",
    "englishName": "Mor’ladim",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
@@ -6827,8 +6828,7 @@
    ],
    "npc": "Алтея Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6836,10 +6836,11 @@
    "d": "dw_hollow",
    "e": "dw_town",
    "englishName": "Worgen in the Woods",
+   "goalGate": true,
    "goals": [
     {
      "count": 6,
-     "enemy": "v56_weaver",
+     "enemy": "nightbaneWeaver",
      "kind": "kill",
      "label": "Ткач Тьмы Ночной Погибели"
     }
@@ -6849,8 +6850,7 @@
    "need": [],
    "npc": "Калор",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6858,10 +6858,11 @@
    "d": "dw_hollow",
    "e": "dw_town",
    "englishName": "Worgen in the Woods",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
-     "enemy": "v56_runner",
+     "enemy": "nightbaneRunner",
      "kind": "kill",
      "label": "Темнопряд Ночной Погибели"
     }
@@ -6873,8 +6874,7 @@
    ],
    "npc": "Калор",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6882,16 +6882,17 @@
    "d": "dw_hollow",
    "e": "dw_town",
    "englishName": "Worgen in the Woods",
+   "goalGate": true,
    "goals": [
     {
      "count": 8,
-     "enemy": "v56_fang",
+     "enemy": "nightbaneVileFang",
      "kind": "kill",
      "label": "Злобный Клык Ночной Погибели"
     },
     {
      "count": 8,
-     "enemy": "v56_tainted",
+     "enemy": "nightbaneTainted",
      "kind": "kill",
      "label": "Нечистый Ночной Погибели"
     }
@@ -6903,30 +6904,30 @@
    ],
    "npc": "Калор",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_cemetery",
    "e": "dw_sven",
    "englishName": "Proving Your Worth",
+   "goalGate": true,
    "goals": [
     {
      "count": 10,
-     "enemy": "v56_raider",
+     "enemy": "skeletalRaider",
      "kind": "kill",
      "label": "Скелет-налётчик"
     },
     {
      "count": 3,
-     "enemy": "v56_healer",
+     "enemy": "skeletalHealer",
      "kind": "kill",
      "label": "Скелет-лекарь"
     },
     {
      "count": 3,
-     "enemy": "v56_warder",
+     "enemy": "skeletalWarder",
      "kind": "kill",
      "label": "Скелет-страж"
     }
@@ -6938,8 +6939,7 @@
    ],
    "npc": "Свен Йорген",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_sven",
-   "v56": true
+   "t": "dw_sven"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6947,10 +6947,11 @@
    "d": "dw_forlorn",
    "e": "dw_sven",
    "englishName": "Morbent Fel",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
-     "enemy": "v56_morbent",
+     "enemy": "morbentFel",
      "kind": "kill",
      "label": "Морбент Фел"
     }
@@ -6963,18 +6964,18 @@
    ],
    "npc": "Свен Йорген",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_sven",
-   "v56": true
+   "t": "dw_sven"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_tranquil",
    "e": "dw_town",
    "englishName": "Look To The Stars",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
-     "enemy": "v56_insane",
+     "enemy": "insaneGhoul",
      "kind": "collect",
      "label": "Зеркало Мэри"
     }
@@ -6986,8 +6987,7 @@
    ],
    "npc": "Слепая Мэри",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_mary",
-   "v56": true
+   "t": "dw_mary"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -6995,10 +6995,11 @@
    "d": "dw_ogres",
    "e": "dw_town",
    "englishName": "Look To The Stars",
+   "goalGate": true,
    "goals": [
     {
      "count": 1,
-     "enemy": "v56_zzarc",
+     "enemy": "zzarcVul",
      "kind": "collect",
      "label": "Монокль огра"
     }
@@ -7010,28 +7011,28 @@
    ],
    "npc": "Виктори Призм’Антрас",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_hermit",
    "e": "dw_hermit",
    "englishName": "The Hermit",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb1",
    "minLevel": 17,
    "need": [],
    "npc": "мадам Ева",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Note to the Mayor",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb11",
    "minLevel": 20,
@@ -7040,14 +7041,14 @@
    ],
    "npc": "Аберкромби",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_hermit",
-   "v56": true
+   "t": "dw_hermit"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Translate Abercrombie’s Note",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb12",
    "minLevel": 20,
@@ -7056,14 +7057,14 @@
    ],
    "npc": "Элло Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Wait for Sirra to Finish",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb13",
    "minLevel": 24,
@@ -7072,14 +7073,14 @@
    ],
    "npc": "Сирра Фон’Инди",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Translation to Ello",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb14",
    "minLevel": 20,
@@ -7088,14 +7089,14 @@
    ],
    "npc": "Сирра Фон’Инди",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Supplies from Darkshire",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb2",
    "minLevel": 20,
@@ -7104,14 +7105,14 @@
    ],
    "npc": "Аберкромби",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_hermit",
-   "v56": true
+   "t": "dw_hermit"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_mary",
    "e": "dw_mary",
    "englishName": "Ghost Hair Thread",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb3",
    "minLevel": 20,
@@ -7120,14 +7121,14 @@
    ],
    "npc": "мадам Ева",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Return the Comb",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb4",
    "minLevel": 20,
@@ -7136,14 +7137,14 @@
    ],
    "npc": "Слепая Мэри",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_mary",
-   "v56": true
+   "t": "dw_mary"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_hermit",
    "e": "dw_hermit",
    "englishName": "Deliver the Thread",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb5",
    "minLevel": 20,
@@ -7152,14 +7153,14 @@
    ],
    "npc": "мадам Ева",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Zombie Juice",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb6",
    "minLevel": 20,
@@ -7168,14 +7169,14 @@
    ],
    "npc": "Аберкромби",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_hermit",
-   "v56": true
+   "t": "dw_hermit"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_hermit",
    "e": "dw_hermit",
    "englishName": "Juice Delivery",
+   "goalGate": true,
    "goals": [],
    "k": "cl_emb8",
    "minLevel": 20,
@@ -7184,28 +7185,28 @@
    ],
    "npc": "трактирщик Смиттс",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Weathered Grave",
+   "goalGate": true,
    "goals": [],
    "k": "cl_grave1",
    "minLevel": 20,
    "need": [],
    "npc": "старая могила",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_cemetery",
-   "v56": true
+   "t": "dw_cemetery"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Morgan Ladimore",
+   "goalGate": true,
    "goals": [],
    "k": "cl_grave2",
    "minLevel": 20,
@@ -7214,14 +7215,14 @@
    ],
    "npc": "Сирра Фон’Инди",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Daughter Who Lived",
+   "goalGate": true,
    "goals": [],
    "k": "cl_grave4",
    "minLevel": 20,
@@ -7230,14 +7231,14 @@
    ],
    "npc": "Алтея Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_cemetery",
    "e": "dw_cemetery",
    "englishName": "A Daughter’s Love",
+   "goalGate": true,
    "goals": [],
    "k": "cl_grave5",
    "minLevel": 20,
@@ -7246,14 +7247,14 @@
    ],
    "npc": "дозорная Ладимор",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Jitters’ Growling Gut",
+   "goalGate": true,
    "goals": [],
    "k": "cl_jitters",
    "minLevel": 17,
@@ -7262,14 +7263,14 @@
    ],
    "npc": "Джиттерс",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_raven",
-   "v56": true
+   "t": "dw_raven"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_raven",
    "e": "dw_raven",
    "englishName": "Return to Jitters",
+   "goalGate": true,
    "goals": [],
    "k": "cl_jitters_return",
    "minLevel": 17,
@@ -7278,42 +7279,42 @@
    ],
    "npc": "повар Груаль",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_raven",
    "e": "dw_raven",
    "englishName": "Raven Hill",
+   "goalGate": true,
    "goals": [],
    "k": "cl_raven",
    "minLevel": 17,
    "need": [],
    "npc": "Элейна Карвин",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan1",
    "minLevel": 22,
    "need": [],
    "npc": "мадам Ева",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan10",
    "minLevel": 22,
@@ -7322,14 +7323,14 @@
    ],
    "npc": "трактирщик Смиттс",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan11",
    "minLevel": 22,
@@ -7338,14 +7339,14 @@
    ],
    "npc": "Алтея Чернодрев",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Legend of Stalvan",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stalvan12",
    "minLevel": 22,
@@ -7354,8 +7355,7 @@
    ],
    "npc": "писарь Далтри",
    "source": "https://warcraft.wiki.gg/wiki/The_Legend_of_Stalvan_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -7363,20 +7363,21 @@
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Look To The Stars",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stars1",
    "minLevel": 20,
    "need": [],
    "npc": "Виктори Призм’Антрас",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_mary",
    "e": "dw_mary",
    "englishName": "Look To The Stars",
+   "goalGate": true,
    "goals": [],
    "k": "cl_stars2",
    "minLevel": 20,
@@ -7385,14 +7386,14 @@
    ],
    "npc": "Виктори Призм’Антрас",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_farm",
    "e": "dw_farm",
    "englishName": "Sven’s Revenge",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven1",
    "minLevel": 20,
@@ -7401,14 +7402,14 @@
    ],
    "npc": "Свен Йорген",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_sven",
-   "v56": true
+   "t": "dw_sven"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "wt_wreck",
    "e": "wt_wreck",
    "englishName": "Lightforge Iron",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven11",
    "minLevel": 22,
@@ -7417,18 +7418,18 @@
    ],
    "npc": "Глорин Стальной Лоб",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "wt_inn",
-   "v56": true
+   "t": "wt_inn"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "wt_shore",
    "e": "wt_inn",
    "englishName": "The Lost Ingots",
+   "goalGate": true,
    "goals": [
     {
      "count": 5,
-     "enemy": "v56_bluegill",
+     "enemy": "bluegillRaider",
      "kind": "collect",
      "label": "Слиток светостали"
     }
@@ -7440,14 +7441,14 @@
    ],
    "npc": "затонувший сундук",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "wt_wreck",
-   "v56": true
+   "t": "wt_wreck"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_sven",
    "e": "dw_sven",
    "englishName": "Armed and Ready",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven14",
    "minLevel": 21,
@@ -7456,14 +7457,14 @@
    ],
    "npc": "Глорин Стальной Лоб",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "wt_inn",
-   "v56": true
+   "t": "wt_inn"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_sven",
    "e": "dw_sven",
    "englishName": "Sven’s Camp",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven2",
    "minLevel": 20,
@@ -7472,14 +7473,14 @@
    ],
    "npc": "куча земли",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_farm",
-   "v56": true
+   "t": "dw_farm"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Shadowy Figure",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven3",
    "minLevel": 20,
@@ -7488,14 +7489,14 @@
    ],
    "npc": "Свен Йорген",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_sven",
-   "v56": true
+   "t": "dw_sven"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "The Shadowy Search Continues",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven4",
    "minLevel": 20,
@@ -7504,14 +7505,14 @@
    ],
    "npc": "мадам Ева",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Inquire at the Inn",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven5",
    "minLevel": 20,
@@ -7520,14 +7521,14 @@
    ],
    "npc": "писарь Далтри",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_raven",
    "e": "dw_raven",
    "englishName": "Finding the Shadowy Figure",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven6",
    "minLevel": 20,
@@ -7536,14 +7537,14 @@
    ],
    "npc": "трактирщик Смиттс",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_sven",
    "e": "dw_sven",
    "englishName": "Return to Sven",
+   "goalGate": true,
    "goals": [],
    "k": "cl_sven7",
    "minLevel": 20,
@@ -7552,22 +7553,21 @@
    ],
    "npc": "Джиттерс",
    "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain",
-   "t": "dw_raven",
-   "v56": true
+   "t": "dw_raven"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "d": "dw_sven",
    "e": "dw_sven",
    "englishName": "Deliveries to Sven",
+   "goalGate": true,
    "goals": [],
    "k": "cl_svendelivery",
    "minLevel": 17,
    "need": [],
    "npc": "Элейна Карвин",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
@@ -7575,6 +7575,7 @@
    "d": "dw_town",
    "e": "dw_town",
    "englishName": "Worgen in the Woods",
+   "goalGate": true,
    "goals": [],
    "k": "cl_worgen4",
    "minLevel": 23,
@@ -7583,8 +7584,7 @@
    ],
    "npc": "Калор",
    "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
-   "t": "dw_town",
-   "v56": true
+   "t": "dw_town"
   },
   {
    "d": "wt_angerfang",

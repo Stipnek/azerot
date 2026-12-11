@@ -5,7 +5,7 @@ function fixture(mode='same',loading=false){
  const nodes=new Map(),requests=[],commit='a'.repeat(40),info={version:'build-aaaaaaa',sourceCommit:commit,sourceDate:'2026-11-20T00:00:00Z'};
  function node(tag){return {tag,style:{},children:[],textContent:'',setAttribute(){},append(...items){this.children.push(...items);for(const item of items)if(item.id)nodes.set(item.id,item);}};}
  const root=node('div');nodes.set('w-more',root);nodes.set('az-build-metadata',{textContent:JSON.stringify(info)});
- let ready;const document={title:'v57.3 · Азерот: сумка и отряд',baseURI:'https://example.test/azerot/',readyState:loading?'loading':'complete',getElementById:id=>nodes.get(id),createElement:node,addEventListener:(name,fn)=>{assert.equal(name,'DOMContentLoaded');ready=fn;}};
+ let ready;const document={title:'Азерот: сумка и отряд',baseURI:'https://example.test/azerot/',readyState:loading?'loading':'complete',getElementById:id=>nodes.get(id),createElement:node,addEventListener:(name,fn)=>{assert.equal(name,'DOMContentLoaded');ready=fn;}};
  const c={document,URL,AbortController,setTimeout,clearTimeout,fetch:async(url,options)=>{requests.push({url:String(url),options});if(mode==='offline')throw Error('offline');return {ok:mode!=='http',status:503,json:async()=>({sourceCommit:mode==='invalid'?'bad':mode==='same'?commit:'b'.repeat(40)})};}};
  vm.createContext(c);vm.runInContext(code,c);if(loading){assert.equal(root.children.length,0);ready();}
  return {c,root,document,requests,box:()=>nodes.get('az-build-info')};

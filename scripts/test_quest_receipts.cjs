@@ -9,14 +9,14 @@ const catalogStart=source.indexOf('  const gearItems='),inventoryEnd=source.inde
 assert.ok(catalogStart>=0&&inventoryEnd>catalogStart&&statsEnd>inventoryEnd&&begin>=0&&end>begin);
 const code=catalogueCode()+source.slice(catalogStart,statsEnd)+source.slice(begin,end);
 function fixture(key='kobold_camp',options={}){
- const q={k:key,v56:options.v56!==false,daily:!!options.daily,rep:!!options.rep};
+ const q={k:key,goalGate:options.goalGate!==false,daily:!!options.daily,rep:!!options.rep};
  const hero={cls:options.cls,level:8,items:Object.assign({},options.items),gear:Object.assign({},options.gear),q:{[key]:options.state??2},dly:{},rep:{}};
  const events={xp:0,sounds:0,toasts:[],saved:null,journal:0};
  const tv={st:0},node={textContent:'',classList:{remove(){}}};
  const c={B,S:{hero,money:0,specs:{me:options.spec}},QUESTS:[q],DAY:86400000,PULL_COST:50,
  esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
  qIdx:k=>k===key?0:-1,qState:k=>hero.q[k]||0,questGoalsDone:()=>options.goals!==false,
- tavOpen(){},completeV57Party(){},qDone(){return false;},showWorld(){},elwynnGatherCfg:()=>({key:'ef_bundle'}),questSound(){events.sounds++;},
+ tavOpen(){},completeTutorialParty(){},qDone(){return false;},showWorld(){},elwynnGatherCfg:()=>({key:'ef_bundle'}),questSound(){events.sounds++;},
  encOf:()=>({res:0}),qMoney:()=>40,giveXp:()=>{events.xp++;return {main:100,mainUp:0};},
  qStones:()=>6,tavOf:()=>tv,setQ:(k,v)=>{hero.q[k]=v;},qRepN:k=>hero.rep[k]||0,
  syncLevel(){},save:()=>{events.saved=JSON.stringify(hero);return options.save!==false;},
@@ -40,7 +40,7 @@ f=fixture('cl_kabobs');f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.
 // overflow of one reward: nothing is granted, the quest is not turned in
 f=fixture('cl_sven15',{cls:'warrior',spec:'prot',items:{7344:Number.MAX_SAFE_INTEGER}});vm.runInContext('selectQuestGear(S.hero,key,2953)',f.c);f.turn();
 assert.equal(f.events.xp,0);assert.equal(f.hero.q.cl_sven15,2);assert.deepEqual({...f.hero.items},{7344:Number.MAX_SAFE_INTEGER});assert.equal(f.c.S.money,0);assert.ok(f.events.toasts[0].html.includes('Квест не сдан'));
-f=fixture('ordinary',{v56:false});f.turn();f.turn();assert.equal(f.events.xp,1);assert.equal(f.events.toasts.length,1);
+f=fixture('ordinary',{goalGate:false});f.turn();f.turn();assert.equal(f.events.xp,1);assert.equal(f.events.toasts.length,1);
 f=fixture('daily',{daily:true});f.turn();f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.q.daily,0);assert.ok(f.hero.dly.daily>Date.now());
 f=fixture('repeatable',{rep:true});f.turn();f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.rep.repeatable,1);
 f=fixture('cl_kabobs',{save:false});f.turn();assert.ok(f.events.toasts[0].html.includes('Не удалось сохранить'));

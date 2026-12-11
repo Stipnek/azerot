@@ -237,7 +237,7 @@
   }
   function legacyElwynnGoDo(k) {
     if (ESCORT[k] && qState(k) === 1) return escortGo(k);
-    if(k==='tutorial57_hire'){tavOpen();return;}if(k==='tutorial57_party'){completeV57Party();showWorld('party');return;}
+    if(k==='tutorial_hire'){tavOpen();return;}if(k==='tutorial_party'){completeTutorialParty();showWorld('party');return;}
     const q = QUESTS[qIdx(k)], e = encOf(k);
-    travel(q.d, function () { if(e.type==='talk'){if(qState(k)===3)return;setQ(k,2);if((q.e||q.t)===q.d)turnIn(k);else renderMap();}else startBattle(); }); /* 2026-12-10: every talk quest (also those brought back by the quest machine) completes on arrival, not only v56 ones */
+    travel(q.d, function () { if(e.type==='talk'){if(qState(k)===3)return;setQ(k,2);if((q.e||q.t)===q.d)turnIn(k);else renderMap();}else startBattle(); }); /* every talk quest completes on arrival */
   }

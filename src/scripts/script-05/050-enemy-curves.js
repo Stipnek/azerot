@@ -51,7 +51,7 @@
      Один враг: ХП × атака; три одинаковых по трети — 2/3 от этого, потому что погибшие уже не бьют. */
   function groupBudget(enc) {
     /* Учебные манекены (обучение «Первая совместная тренировка» с первым спутником) бюджет не получают. */
-    const g = GROUP_ENEMY_CURVE, list = (enc.enemies || []).filter(function (k) { return !/dummy/.test(k); }).map(function (k) { return ENEMIES[k]; }).filter(function (d) { return d && d.hp < 1e8 && !/dummy/.test(d.ai || ''); });
+    const g = GROUP_ENEMY_CURVE, list = (enc.enemies || []).filter(function (k) { return !/dummy/i.test(k); }).map(function (k) { return ENEMIES[k]; }).filter(function (d) { return d && d.hp < 1e8 && !/dummy/.test(d.ai || ''); });
     const target = g.target[enc.size >= 5 ? 5 : 3];
     if (!list.length || !(target > 0)) return null;
     let dmg = 0;

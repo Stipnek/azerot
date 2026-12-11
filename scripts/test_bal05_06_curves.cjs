@@ -33,13 +33,13 @@ assert.equal(B.groupCurve(E.vancleef, 'hp', 'vancleef'), 1, 'dungeon rooms untou
 assert.equal(B.groupCurve(E.dw1, 'hp', 'dw1'), 1, 'size-3 dungeon untouched');
 assert.equal(B.groupCurve(E.kobold_camp, 'hp', 'kobold_camp'), 1, 'solo untouched');
 assert.equal(B.groupCurve(E.test, 'hp', 'test'), 1, 'training ground untouched');
-assert.equal(B.groupCurve({ type: 'group', size: 3, level: 1, enemies: ['v56_dummy', 'v56_dummy'], packSize: 2 }, 'hp', 'tutorial57_team'), 1, 'tutorial fight with the first companion keeps its dummies');
+assert.equal(B.groupCurve({ type: 'group', size: 3, level: 1, enemies: ['trainingDummy', 'trainingDummy'], packSize: 2 }, 'hp', 'tutorial_team'), 1, 'tutorial fight with the first companion keeps its dummies');
 assert.ok(B.groupCurve(E.cl_watch1, 'hp', 'cl_watch1') > 3, 'three weak skeletons as a group quest are scaled up');
 assert.equal(B.encounterCurve(E.cl_watch1, 'atk', 'cl_watch1'), B.groupCurve(E.cl_watch1, 'atk', 'cl_watch1'), 'level 24: general curve is 1');
 // Same budget for the same pack size, whatever the enemy type; the last smaller goal fight is weaker, not scaled up.
 const enc = Object.assign({}, E.cl_watch1, { packSize: 3 });
 const budget = list => { enc.enemies = list; const f = B.groupCurve(enc, 'hp'); let hp = 0, atk = 0; list.forEach(k => { hp += B.ENEMIES[k].hp * f; atk += B.ENEMIES[k].atk * f; }); return { f, hp, atk }; };
-const full = budget(['v56_skw', 'v56_skw', 'v56_skw']), last = budget(['v56_skw']);
+const full = budget(['skeletalWarrior', 'skeletalWarrior', 'skeletalWarrior']), last = budget(['skeletalWarrior']);
 assert.ok(Math.abs(full.f - last.f) < 1e-9, 'goal fights scale by the full fight');
 assert.ok(last.hp < full.hp / 2, 'one remaining skeleton is weaker than three');
 G.enabled = false; assert.equal(B.groupCurve(E.cl_watch1, 'hp', 'cl_watch1'), 1, 'enabled: false restores old group fights'); G.enabled = true;

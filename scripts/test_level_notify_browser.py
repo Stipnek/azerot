@@ -17,7 +17,7 @@ KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/level-notify'); out.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'lvl-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 5, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
         'specs': {'me': 'arms', 'warrior': 'arms'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'threat': 3, 'wolves': 2},
-        'zone': 'elwynn', 'at': 'abbey', 'intro': {'elwynn': 1}, 'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+        'zone': 'elwynn', 'at': 'abbey', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 AUDIO = """(()=>{window.__snd={ok:0,played:0};const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
   const d=A.prototype.decodeAudioData;A.prototype.decodeAudioData=function(buf,ok,fail){return d.call(this,buf,function(b){if(b&&b.duration>4&&b.duration<5)window.__snd.ok++;ok&&ok(b);},fail);};
   const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer&&this.buffer.duration>4&&this.buffer.duration<5)window.__snd.played++;return s.apply(this,arguments);};})()"""

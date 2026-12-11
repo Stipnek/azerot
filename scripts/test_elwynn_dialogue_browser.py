@@ -16,9 +16,9 @@ hook = r'''
     prepare: function(allowed, state) {
       const q=elwynnStoryQuest();
       if (!q) throw Error('Eagan quest missing from built game');
-      S.hero.v57onboarding=true;
+      S.hero.onboarding=true;
       (q.need||[]).forEach(k=>{S.hero.q[k]=3;});
-      S.hero.q.tutorial57_team=allowed?3:0;
+      S.hero.q.tutorial_team=allowed?3:0;
       S.hero.q[q.k]=state;
       S.hero.at=state===2?(q.e||q.d):q.t;
       S.hero.pos=spot(S.hero.at);
@@ -37,7 +37,7 @@ hook = r'''
   };
 '''
 html = html.replace(anchor, hook + anchor, 1)
-hero = {'id':'eagan-browser','name':'Проверка','race':'human','cls':'warrior','level':1,'hxp':{'me':10000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{},'qprog':{},'zone':'elwynn','at':'abbey','v57onboarding':True,'v57migrated':True,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
+hero = {'id':'eagan-browser','name':'Проверка','race':'human','cls':'warrior','level':1,'hxp':{'me':10000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{},'qprog':{},'zone':'elwynn','at':'abbey','onboarding':True,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
 saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':False}
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
 threading.Thread(target=server.serve_forever,daemon=True).start()

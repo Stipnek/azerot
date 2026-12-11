@@ -14,8 +14,8 @@ URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/test-heroes'); out.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'own-1', 'name': 'Свой', 'race': 'dwarf', 'cls': 'priest', 'level': 5, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'talentsV': 2,
-        'specs': {}, 'items': {}, 'gear': {}, 'money': 77, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'v57migrated': True,
-        'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+        'specs': {}, 'items': {}, 'gear': {}, 'money': 77, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1},
+        'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 STATE = "()=>{const s=JSON.parse(localStorage.getItem('%s'));return s.chars.map(c=>({name:c.name,cls:c.cls,level:c.level,me:c.specs&&c.specs.me,party:c.party,arms:c.armsTalents,money:c.money,cur:s.cur===c.id}))}" % KEY
 try:
     with sync_playwright() as p:

@@ -26,9 +26,9 @@
     garrick: 'achievement_character_human_male', defiasCaptain: 'achievement_character_human_male',
     moonChief: 'achievement_character_human_female',
     kobold: 'inv_misc_candle_01', goldtooth: 'inv_misc_candle_01',
-    murloc: 'achievement_reputation_murlocoracle', murlocWarrior: 'achievement_reputation_murlocoracle', murlocNetter: 'achievement_reputation_murlocoracle', murlocShaman: 'achievement_reputation_murlocoracle', brack: 'achievement_reputation_murlocoracle', cookie: 'achievement_reputation_murlocoracle', v56_bluegill: 'achievement_reputation_murlocoracle',
+    murloc: 'achievement_reputation_murlocoracle', murlocWarrior: 'achievement_reputation_murlocoracle', murlocNetter: 'achievement_reputation_murlocoracle', murlocShaman: 'achievement_reputation_murlocoracle', brack: 'achievement_reputation_murlocoracle', cookie: 'achievement_reputation_murlocoracle', bluegillRaider: 'achievement_reputation_murlocoracle',
     watchman: 'achievement_boss_bazil_thredd',
-    rhahkzor: 'achievement_reputation_ogre', dw_ogre: 'achievement_reputation_ogre', v56_zzarc: 'achievement_reputation_ogre', v56_gath: 'achievement_reputation_ogre',
+    rhahkzor: 'achievement_reputation_ogre', dw_ogre: 'achievement_reputation_ogre', zzarcVul: 'achievement_reputation_ogre', gathIlzogg: 'achievement_reputation_ogre',
     shredder: 'inv_gizmo_02', harvester: 'inv_gizmo_02', reaper: 'inv_gizmo_02',
     sneed: 'inv_misc_gear_01',
     gilnid: 'inv_gizmo_01',
@@ -36,20 +36,20 @@
     greenskin: 'inv_misc_bandana_01',
     boar: 'ability_hunter_pet_boar', princess: 'ability_hunter_pet_boar', goretusk: 'ability_hunter_pet_boar',
     gnollBrute: 'ability_hunter_pet_hyena', gnollMystic: 'ability_hunter_pet_hyena', gnollRunt: 'ability_hunter_pet_hyena', gnollMiner: 'ability_hunter_pet_hyena', hogger: 'ability_hunter_pet_hyena', fangore: 'ability_hunter_pet_hyena',
-    wolf: 'ability_hunter_pet_wolf', dw_wolf: 'ability_hunter_pet_wolf', dw_lupos: 'ability_hunter_pet_wolf', v56_rabid: 'ability_hunter_pet_wolf', v56_howler: 'ability_hunter_pet_wolf',
+    wolf: 'ability_hunter_pet_wolf', dw_wolf: 'ability_hunter_pet_wolf', dw_lupos: 'ability_hunter_pet_wolf', rabidDireWolf: 'ability_hunter_pet_wolf', bloodhowl: 'ability_hunter_pet_wolf',
     vulture: 'ability_hunter_pet_vulture',
     tarantula: 'ability_hunter_pet_spider', dw_spider: 'ability_hunter_pet_spider',
-    v56_bear: 'ability_hunter_pet_bear',
+    youngForestBear: 'ability_hunter_pet_bear',
     whelp: 'achievement_boss_onyxia',
     orcGrunt: 'achievement_character_orc_male', tharilzun: 'achievement_character_orc_male',
     shadowServant: 'spell_shadow_summonvoidwalker',
     /* Владелец 2026-12-09: Моргант — человек-чернокнижник, портрет мужчины-человека (не иконка способности). */
-    morganth: 'achievement_character_human_male', v56_morbent: 'spell_shadow_animatedead',
-    dw_skeleton: 'spell_shadow_raisedead', dw_morladim: 'spell_shadow_raisedead', v56_skw: 'spell_shadow_raisedead', v56_skm: 'spell_shadow_raisedead', v56_fiend: 'spell_shadow_raisedead', v56_horror: 'spell_shadow_raisedead', v56_raider: 'spell_shadow_raisedead', v56_healer: 'spell_shadow_raisedead', v56_warder: 'spell_shadow_raisedead',
-    dw_ghoul: 'achievement_character_undead_male', v56_plague: 'achievement_character_undead_male', v56_insane: 'achievement_character_undead_male',
-    v56_eliza: 'achievement_character_undead_female',
-    dw_shade: 'spell_holy_senseundead', v56_stalvan: 'spell_holy_senseundead',
-    dw_worgen: 'ability_mount_blackdirewolf', dw_worgenlord: 'ability_mount_blackdirewolf', v56_weaver: 'ability_mount_blackdirewolf', v56_runner: 'ability_mount_blackdirewolf', v56_fang: 'ability_mount_blackdirewolf', v56_tainted: 'ability_mount_blackdirewolf',
+    morganth: 'achievement_character_human_male', morbentFel: 'spell_shadow_animatedead',
+    dw_skeleton: 'spell_shadow_raisedead', dw_morladim: 'spell_shadow_raisedead', skeletalWarrior: 'spell_shadow_raisedead', skeletalMage: 'spell_shadow_raisedead', skeletalFiend: 'spell_shadow_raisedead', skeletalHorror: 'spell_shadow_raisedead', skeletalRaider: 'spell_shadow_raisedead', skeletalHealer: 'spell_shadow_raisedead', skeletalWarder: 'spell_shadow_raisedead',
+    dw_ghoul: 'achievement_character_undead_male', plagueSpreader: 'achievement_character_undead_male', insaneGhoul: 'achievement_character_undead_male',
+    eliza: 'achievement_character_undead_female',
+    dw_shade: 'spell_holy_senseundead', stalvan: 'spell_holy_senseundead',
+    dw_worgen: 'ability_mount_blackdirewolf', dw_worgenlord: 'ability_mount_blackdirewolf', nightbaneWeaver: 'ability_mount_blackdirewolf', nightbaneRunner: 'ability_mount_blackdirewolf', nightbaneVileFang: 'ability_mount_blackdirewolf', nightbaneTainted: 'ability_mount_blackdirewolf',
     dw_stitches: 'achievement_boss_patchwerk',
     /* 2026-12-10: враги квестовой машины (Красногорье, Болотина, Хилсбрад, Альтерак) — свои иконки по виду существа, не иконка базового врага. */
     rr_bellygrub: 'ability_hunter_pet_boar',
@@ -75,7 +75,7 @@
   function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec) : (enemyWowIcon(u) || (u ? u.icon : '')); }
 
 
-  // v42: image metadata belongs to the presentation layer, never to Battle state.
+  // Image metadata belongs to the presentation layer, never to Battle state.
   const AZ_ASSET_REGISTRY = JSON.parse(document.getElementById('az-asset-manifest').textContent);
   /* Владелец, 27 ноября: умения из поздних дополнений заменены классическими (ключи сохранены): «Удар воина Света» → «Печать праведности», «Верный выстрел» → «Оглушающий выстрел». */
   (function () {

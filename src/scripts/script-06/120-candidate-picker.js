@@ -1,5 +1,5 @@
   let azSlot=-1, azRole='all', azReturn=null;
-  const azPick=document.createElement('dialog');azPick.className='az-sheet az573-pick';azPick.setAttribute('aria-label','Подбор спутника');document.body.append(azPick);
+  const azPick=document.createElement('dialog');azPick.className='az-sheet compbag-pick';azPick.setAttribute('aria-label','Подбор спутника');document.body.append(azPick);
   let azRarity='all',azSort='level';
   function azCandidateMeta(button){const key=button.dataset.candidate,g=tavRec(key);return {button,key,level:hLevel(key),rarity:g.r,stars:g.k,power:azSort==='power'?kPower(key):0};}
   function azCandidateCompare(a,b){
@@ -8,7 +8,7 @@
     return b.level-a.level||b.rarity-a.rarity||b.stars-a.stars||a.key.localeCompare(b.key);
   }
   /* PLAY-17 + PARTY-02 (владелец, 27 ноября): компактные фильтры подбора; CSS здесь, чтобы не трогать styles-24 (проверка CSS по эталону). */
-  function azPickerCompactStyle(){if(document.getElementById('az-picker-compact'))return;const s=document.createElement('style');s.id='az-picker-compact';s.textContent='.az573-pick .az-buttons:has([data-role]){gap:6px;margin-block:6px}.az573-pick .az-buttons:has([data-role]) .btn{min-height:40px;padding-block:6px}.az573-pick .az-buttons:has([data-picker-sort]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin-block:6px 10px}.az573-pick label:has(select){font-size:0;gap:0}.az573-pick label:has(select) select{font-size:.9rem;min-height:40px}.az573-pick [data-candidate]{overflow:hidden}';document.head.appendChild(s);}
+  function azPickerCompactStyle(){if(document.getElementById('az-picker-compact'))return;const s=document.createElement('style');s.id='az-picker-compact';s.textContent='.compbag-pick .az-buttons:has([data-role]){gap:6px;margin-block:6px}.compbag-pick .az-buttons:has([data-role]) .btn{min-height:40px;padding-block:6px}.compbag-pick .az-buttons:has([data-picker-sort]){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin-block:6px 10px}.compbag-pick label:has(select){font-size:0;gap:0}.compbag-pick label:has(select) select{font-size:.9rem;min-height:40px}.compbag-pick [data-candidate]{overflow:hidden}';document.head.appendChild(s);}
   function azCandidates(){
     azPickerCompactStyle();
     azCandidatesBase();
@@ -33,12 +33,12 @@
     azPick.innerHTML='<header><strong>'+ (old?'Заменить: '+esc(heroName(old)):'Добавить спутника') +'</strong><button type="button" class="btn" data-close>Закрыть</button></header><div class="az-buttons">'+PT_ROLES.map(r=>'<button type="button" class="btn" data-role="'+r[0]+'" aria-pressed="'+(azRole===r[0])+'">'+r[1]+'</button>').join('')+'</div><div class="az-candidates"></div>'+(old?'<button type="button" class="btn" data-remove>Убрать из отряда</button>':'');
     const list=azPick.querySelector('.az-candidates');
     const keys=Object.keys(S.hero.tav?.coll||{}).filter(k=>clsOf(k)&&!S.party.includes(k)&&rosterKeys().includes(k)).filter(k=>azRole==='all'||B.specOf(clsOf(k),specKey(k)).role===azRole).sort((a,b)=>hLevel(b)-hLevel(a));
-    for(const k of keys){const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.candidate=k;const cls=B.CLASSES[clsOf(k)],sp=B.specOf(clsOf(k),specKey(k));b.classList.add('az573-comp');b.innerHTML='<span class="az573-portrait">'+classBadge(clsOf(k),specKey(k))+'</span><b class="az573-level" aria-label="Уровень '+hLevel(k)+'">'+hLevel(k)+'</b><strong>'+esc(heroName(k))+'</strong><small>'+esc(cls.name+' · '+sp.name)+'</small><span class="az573-stars">'+esc(starsTxt(tavRec(k).k))+'</span>';list.append(b);}
+    for(const k of keys){const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.candidate=k;const cls=B.CLASSES[clsOf(k)],sp=B.specOf(clsOf(k),specKey(k));b.classList.add('compbag-comp');b.innerHTML='<span class="compbag-portrait">'+classBadge(clsOf(k),specKey(k))+'</span><b class="compbag-level" aria-label="Уровень '+hLevel(k)+'">'+hLevel(k)+'</b><strong>'+esc(heroName(k))+'</strong><small>'+esc(cls.name+' · '+sp.name)+'</small><span class="compbag-stars">'+esc(starsTxt(tavRec(k).k))+'</span>';list.append(b);}
     if(!keys.length)list.textContent=azRole==='all'?'Нет свободных полученных спутников.':'Нет свободных спутников этой роли.';
   }
   function azOpen(i,trigger){if(i<1)return;azSlot=i;azRole='all';azRarity='all';azSort='level';azReturn=trigger;azCandidates();azPick.showModal();}
   azPick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close'))return azPick.close();if(b.dataset.role){azRole=b.dataset.role;azCandidates();azPick.querySelector('[aria-pressed=true]')?.focus();return;}
-    const k=b.dataset.candidate,old=S.party[azSlot];if(b.hasAttribute('data-remove')&&old&&old!=='me'){S.party.splice(azSlot,1);S.ptSel='me';}else if(k&&azSlot<maxSize()&&azSlot<=S.party.length&&tavRec(k)&&rosterKeys().includes(k)&&!S.party.includes(k)){if(old)S.party.splice(azSlot,1,k);else S.party.push(k);S.ptSel=k;}else return;completeV57Party();save();azPick.close();renderPrep();$('slots').children[Math.min(azSlot,$('slots').children.length-1)]?.focus();});
+    const k=b.dataset.candidate,old=S.party[azSlot];if(b.hasAttribute('data-remove')&&old&&old!=='me'){S.party.splice(azSlot,1);S.ptSel='me';}else if(k&&azSlot<maxSize()&&azSlot<=S.party.length&&tavRec(k)&&rosterKeys().includes(k)&&!S.party.includes(k)){if(old)S.party.splice(azSlot,1,k);else S.party.push(k);S.ptSel=k;}else return;completeTutorialParty();save();azPick.close();renderPrep();$('slots').children[Math.min(azSlot,$('slots').children.length-1)]?.focus();});
   azPick.addEventListener('close',()=>{if(azReturn?.isConnected)azReturn.focus();});
   let azCandidateHold=null,azCandidateBlocked=null,azCandidateBlockUntil=0;
   function azCancelCandidateHold(){if(azCandidateHold){clearTimeout(azCandidateHold.timer);azCandidateHold=null;}}
@@ -79,7 +79,7 @@
   $('prep').addEventListener('click', function (ev) {
     const empty=ev.target.closest('[data-empty-slot]'),slot=ev.target.closest('#slots button[data-sel]'),tile=ev.target.closest('#roster .rt');
     if(empty){azOpen(Number(empty.dataset.emptySlot),empty);return;}
-    if(slot&&slot.dataset.sel!=='me'){const i=S.party.indexOf(slot.dataset.sel);if(i>0){S.party.splice(i,1);S.ptSel='me';completeV57Party();save();renderPrep();const n=$('slots').children[Math.min(i,$('slots').children.length-1)];if(n)n.focus();}return;}
+    if(slot&&slot.dataset.sel!=='me'){const i=S.party.indexOf(slot.dataset.sel);if(i>0){S.party.splice(i,1);S.ptSel='me';completeTutorialParty();save();renderPrep();const n=$('slots').children[Math.min(i,$('slots').children.length-1)];if(n)n.focus();}return;}
     if(tile){azInspect(tile.dataset.sel);return;}
     const hero = ev.target.closest('[data-hero]');
     const spB = ev.target.closest('[data-spec]');

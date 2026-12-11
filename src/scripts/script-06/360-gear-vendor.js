@@ -1,5 +1,5 @@
 
-  const V56_ITEM={id:2954,name:'Штаны Ночного Дозора',englishName:'Night Watch Pantaloons',slot:'legs',armor:39,stamina:9,intellect:8,source:'https://classicdb.ch/?item=2954'};
+  const NIGHT_WATCH_PANTS={id:2954,name:'Штаны Ночного Дозора',englishName:'Night Watch Pantaloons',slot:'legs',armor:39,stamina:9,intellect:8,source:'https://classicdb.ch/?item=2954'};
   function azGearSlotIcon(i){return i.iconPath||({feet:'M8 4h11v13l7 4v6H5v-8h3z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z'})[i.slot]||'M5 5h22v22H5z';}
   /* SLOT-01: снятие, если вещь надета и запасной копии нет; иначе — надевание в ячейку по умолчанию (свободную или первую). */
   function azGearRemoving(hero,item){return gearWornKeys(hero,item).length>0&&!bagItemCount(hero,item);}
@@ -61,12 +61,12 @@
     if(!canEquipQuestGear(h,item))out.push(['Не подходит вашему классу.','r']);
     return out;
   }
-  function renderV56Gear(root,selected=null,onChange=null){
+  function renderGearPanel(root,selected=null,onChange=null){
     if(!S.hero)return;const h=S.hero,F=ELITE_FRAME;azGearCss();
     azGearViews=azGearViews||new WeakMap();let views=azGearViews.get(h);if(!views){views={};azGearViews.set(h,views);}
     const view=root.dataset.gearView||'hero',state=views[view]||(views[view]={sel:null});
     if(selected)state.sel={id:selected.id};
-    const rerender=()=>renderV56Gear(root,null,onChange);
+    const rerender=()=>renderGearPanel(root,null,onChange);
     const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;if(onChange)onChange(saved);else{renderHero();rerender();}};
     const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>bagItemCount(h,i)>0);
     let sel=state.sel,item=null;

@@ -1,1 +1,1 @@
-window.__az52UIAssets=JSON.parse(document.getElementById('az52-ui-assets').textContent);
+window.__crestUIAssets=JSON.parse(document.getElementById('crest-ui-assets').textContent);

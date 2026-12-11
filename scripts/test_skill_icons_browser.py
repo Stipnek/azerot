@@ -22,7 +22,7 @@ with sync_playwright() as p:
         for sp in sl:
             for lv in (10,30):
                 pg.evaluate("""(a)=>{const h={id:'ic',name:'Иконка',race:a.race,cls:a.cls,level:a.lv,xpCurve:2,hxp:{me:Battle.xpAt(a.lv)},party:['me'],specs:{me:a.sp},
-                  autoSpec15:{roll:0,chosen:a.lv>=10?a.sp:null},armsTalents:{},items:{},gear:{},money:0,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},v57migrated:true,v57onboarding:false,starterKit:1,tav:{st:0,coll:{}}};
+                  autoSpec15:{roll:0,chosen:a.lv>=10?a.sp:null},armsTalents:{},items:{},gear:{},money:0,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},onboarding:false,starterKit:1,tav:{st:0,coll:{}}};
                   localStorage.clear();localStorage.setItem('azeroth-arms-hero-v1',JSON.stringify({chars:[h],cur:'ic',sound:false,compAll:false}));}""",{'cls':cls,'sp':sp,'lv':lv,'race':RACE[cls]})
                 pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
                 pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(200)

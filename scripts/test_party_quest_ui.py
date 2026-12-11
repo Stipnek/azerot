@@ -18,7 +18,7 @@ def setup_script(owned=True):
         'glowlegend':{'cls':'warrior','sp':'arms','br':1,'r':4,'k':5,'n':'Promoted','race':'human'}
     } if owned else {}
     hxp={'me':10000 if owned else 0,**{k:0 if k=='glowlegend' else 10000 for k in coll}}
-    hero={'id':'party-ui-test','name':'Проверка','race':'human','cls':'warrior','level':1,'hxp':hxp,'party':['me'],'specs':{'me':'prot',**{k:v['sp'] for k,v in coll.items()}},'tav':{'st':200 if owned else 0,'coll':coll},'q':{'ef_candles':1,'garrick':1,'kobold_camp':2,'hogger':2},'qprog':{'ef_candles':[2]},'zone':'elwynn','at':'goldshire','v57onboarding':False,'v57migrated':True,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
+    hero={'id':'party-ui-test','name':'Проверка','race':'human','cls':'warrior','level':1,'hxp':hxp,'party':['me'],'specs':{'me':'prot',**{k:v['sp'] for k,v in coll.items()}},'tav':{'st':200 if owned else 0,'coll':coll},'q':{'ef_candles':1,'garrick':1,'kobold_camp':2,'hogger':2},'qprog':{'ef_candles':[2]},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
     saved={'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':owned,'sound':False}
     return 'localStorage.setItem('+json.dumps(key)+','+json.dumps(json.dumps(saved,ensure_ascii=False))+');'
 def saved_hero(page):
@@ -45,7 +45,7 @@ try:
                 enter(page,setup_script())
                 page.locator('#bnav [data-tab="party"]').click()
                 page.locator('#slots [data-empty-slot="1"]').click()
-                picker=page.locator('.az573-pick[open]')
+                picker=page.locator('.compbag-pick[open]')
                 candidates=picker.locator('[data-candidate]')
                 assert candidates.evaluate_all('(nodes)=>nodes.map(n=>n.dataset.candidate)')==['ghighrare','ghighcommon','glowlegend']
                 assert picker.locator('[data-candidate="ghighrare"]').evaluate('(n)=>getComputedStyle(n).borderTopColor')=='rgb(0, 112, 221)'
@@ -78,7 +78,7 @@ try:
                 page.locator('#slots button[data-sel="me"]').click()
                 assert saved_hero(page)['party']==['me'],'tapping your own hero does not remove it'
                 page.locator('#slots [data-empty-slot="1"]').click()
-                page.locator('.az573-pick[open] [data-candidate="ghighrare"]').click()
+                page.locator('.compbag-pick[open] [data-candidate="ghighrare"]').click()
                 assert saved_hero(page)['party']==['me','ghighrare']
                 checks.append('Real slot picker: current-rarity frame/label, level/rarity ordering, power mode, combined filters and manual selection')
                 page.locator('#bnav [data-tab="map"]').click()
@@ -111,7 +111,7 @@ try:
                 assert page.locator('#jd .az-quest-rewards input[type="radio"]').count()==3  # LOOT-01: the three Classic choices
                 page.locator('#jd .az-quest-rewards input[type="radio"]').last.check()
                 assert page.locator('#q-turn').is_enabled()
-                open_quest(page,'tutorial57_hire')
+                open_quest(page,'tutorial_hire')
                 assert 'гарантированный спутник' in page.locator('#jd .az-quest-rewards').inner_text()
                 checks.append('Actual quest panels: no party strip/enemy-stat block, preserved counters/giver/group action, grouped item rewards, explicit Hogger choice and onboarding reward override')
                 assert not errors,errors

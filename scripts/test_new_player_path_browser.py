@@ -171,11 +171,11 @@ def flow(c, cls, folder):
     check_text(pg, cls, 'map')
     # first training
     STEP['now'] = 'first training quest'
-    quest(pg, 'tutorial57_train'); pg.locator('#q-take').click(); pg.locator('#q-fight').click()
+    quest(pg, 'tutorial_train'); pg.locator('#q-take').click(); pg.locator('#q-fight').click()
     fight(pg, cls, 'first training')
     pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
     STEP['now'] = 'tavern'
-    quest(pg, 'tutorial57_hire'); pg.locator('#q-go').click(); pg.locator('#tav-pull').click()
+    quest(pg, 'tutorial_hire'); pg.locator('#q-go').click(); pg.locator('#tav-pull').click()
     pg.wait_for_timeout(3500); check_text(pg, cls, 'tavern'); pg.locator('#tavclose').click()
     pg.locator('#bnav [data-tab="party"]').click(); pg.wait_for_timeout(400)
     no_spec_badge(pg, cls, 'party tab'); check_text(pg, cls, 'party tab')
@@ -183,7 +183,7 @@ def flow(c, cls, folder):
     pg.screenshot(path=str(folder / 'party.png'))
     STEP['now'] = 'team training quest'
     pg.locator('#bnav [data-tab="map"]').click(); pg.wait_for_timeout(400)
-    quest(pg, 'tutorial57_team')
+    quest(pg, 'tutorial_team')
     for b in ('#q-take', '#q-fight'):
         if pg.locator(b).count() and pg.locator(b).is_visible():
             pg.locator(b).click()

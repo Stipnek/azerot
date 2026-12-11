@@ -42,7 +42,7 @@ try:
                         page.locator('#'+screen+':visible').wait_for(timeout=30000)
                         for step in range(1 if selected else 3):
                             if not selected:page.wait_for_function('step=>document.querySelector("#create").dataset.step===String(step)',arg=step)
-                            inspect(page,'#sel-stage' if selected else '#cr-stage','#sel-stage .az51-slide' if selected else '#cr-stage .az50-slide','cover',f'{screen}-{width}x{height}-step-{step}')
+                            inspect(page,'#sel-stage' if selected else '#cr-stage','#sel-stage .charsel-slide' if selected else '#cr-stage .faction-slide','cover',f'{screen}-{width}x{height}-step-{step}')
                             if not selected:
                                 button=page.locator('#cr-go');bounds=button.bounding_box()
                                 assert button.is_visible() and bounds and bounds['y']>=0 and bounds['y']+bounds['height']<=height+2
@@ -52,7 +52,7 @@ try:
             context=browser.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True)
             try:
                 page=context.new_page();page.goto('http://127.0.0.1:8766/',wait_until='load',timeout=90000)
-                inspect(page,'#cr-stage','#cr-stage .az50-slide','contain','create-landscape')
+                inspect(page,'#cr-stage','#cr-stage .faction-slide','contain','create-landscape')
             finally:context.close()
             context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,record_video_dir=str(output/'video'),record_video_size={'width':390,'height':844})
             try:
@@ -66,7 +66,7 @@ try:
                 assert before!=after,(before,after)
                 page.wait_for_function('src=>document.querySelector("#cr-stage [data-cinema-active=true]")?.src!==src',arg=first,timeout=25000)
                 page.wait_for_timeout(350)
-                assert page.evaluate('Array.from(document.querySelectorAll("#cr-stage .az50-slide")).some(im=>parseFloat(getComputedStyle(im).opacity)>.99)')
+                assert page.evaluate('Array.from(document.querySelectorAll("#cr-stage .faction-slide")).some(im=>parseFloat(getComputedStyle(im).opacity)>.99)')
                 page.locator('#cr-stage [data-cinema-toggle]').click()
                 held=page.locator(active).evaluate('(im)=>getComputedStyle(im).scale')
                 page.wait_for_timeout(500)
@@ -80,7 +80,7 @@ try:
                 page.locator('#cr-stage [data-cinema-active=true]').wait_for(timeout=90000)
                 assert page.evaluate('window.AzerotCinema.isPaused(document.querySelector("#cr-stage"))')
                 assert page.locator('#cr-stage [data-cinema-toggle]').is_disabled()
-                assert page.evaluate('Array.from(document.querySelectorAll("#cr-stage .az50-slide")).every(im=>im.getAnimations().length===0)')
+                assert page.evaluate('Array.from(document.querySelectorAll("#cr-stage .faction-slide")).every(im=>im.getAnimations().length===0)')
                 records.append({'label':'reduced-motion','noAnimation':True})
             finally:context.close()
         finally:browser.close()

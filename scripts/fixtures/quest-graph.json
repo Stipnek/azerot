@@ -504,11 +504,11 @@
    "minLevel": 18,
    "goals": [
     {
-     "enemy": "v56_skw",
+     "enemy": "skeletalWarrior",
      "count": 8
     },
     {
-     "enemy": "v56_skm",
+     "enemy": "skeletalMage",
      "count": 6
     }
    ]
@@ -522,11 +522,11 @@
    "minLevel": 18,
    "goals": [
     {
-     "enemy": "v56_fiend",
+     "enemy": "skeletalFiend",
      "count": 10
     },
     {
-     "enemy": "v56_horror",
+     "enemy": "skeletalHorror",
      "count": 10
     }
    ]
@@ -540,7 +540,7 @@
    "minLevel": 18,
    "goals": [
     {
-     "enemy": "v56_plague",
+     "enemy": "plagueSpreader",
      "count": 10
     }
    ]
@@ -580,7 +580,7 @@
      "count": 12
     },
     {
-     "enemy": "v56_rabid",
+     "enemy": "rabidDireWolf",
      "count": 8
     }
    ]
@@ -666,7 +666,7 @@
    "minLevel": 20,
    "goals": [
     {
-     "enemy": "v56_eliza",
+     "enemy": "eliza",
      "count": 1
     }
    ]
@@ -678,7 +678,7 @@
    "minLevel": 22,
    "goals": [
     {
-     "enemy": "v56_stalvan",
+     "enemy": "stalvan",
      "count": 1
     }
    ]
@@ -702,7 +702,7 @@
    "minLevel": 23,
    "goals": [
     {
-     "enemy": "v56_weaver",
+     "enemy": "nightbaneWeaver",
      "count": 6
     }
    ]
@@ -716,7 +716,7 @@
    "minLevel": 23,
    "goals": [
     {
-     "enemy": "v56_runner",
+     "enemy": "nightbaneRunner",
      "count": 12
     }
    ]
@@ -730,11 +730,11 @@
    "minLevel": 23,
    "goals": [
     {
-     "enemy": "v56_fang",
+     "enemy": "nightbaneVileFang",
      "count": 8
     },
     {
-     "enemy": "v56_tainted",
+     "enemy": "nightbaneTainted",
      "count": 8
     }
    ]
@@ -746,15 +746,15 @@
    "minLevel": 20,
    "goals": [
     {
-     "enemy": "v56_raider",
+     "enemy": "skeletalRaider",
      "count": 15
     },
     {
-     "enemy": "v56_healer",
+     "enemy": "skeletalHealer",
      "count": 3
     },
     {
-     "enemy": "v56_warder",
+     "enemy": "skeletalWarder",
      "count": 3
     }
    ]
@@ -768,7 +768,7 @@
    "minLevel": 20,
    "goals": [
     {
-     "enemy": "v56_morbent",
+     "enemy": "morbentFel",
      "count": 1
     }
    ]
@@ -780,7 +780,7 @@
    "minLevel": 20,
    "goals": [
     {
-     "enemy": "v56_insane",
+     "enemy": "insaneGhoul",
      "count": 1
     }
    ]
@@ -794,7 +794,7 @@
    "minLevel": 20,
    "goals": [
     {
-     "enemy": "v56_zzarc",
+     "enemy": "zzarcVul",
      "count": 1
     }
    ]
@@ -854,7 +854,7 @@
      "count": 8
     },
     {
-     "enemy": "v56_bear",
+     "enemy": "youngForestBear",
      "count": 5
     }
    ]
@@ -931,7 +931,7 @@
    "minLevel": 1,
    "goals": [
     {
-     "enemy": "v56_howler",
+     "enemy": "bloodhowl",
      "count": 1
     }
    ]
@@ -995,39 +995,39 @@
    "minLevel": 1,
    "goals": [
     {
-     "enemy": "v56_gath",
+     "enemy": "gathIlzogg",
      "count": 1
     }
    ]
   },
   {
-   "k": "tutorial57_train",
+   "k": "tutorial_train",
    "z": "elwynn",
    "need": [],
    "intro": true
   },
   {
-   "k": "tutorial57_hire",
+   "k": "tutorial_hire",
    "z": "elwynn",
    "need": [
-    "tutorial57_train"
+    "tutorial_train"
    ],
    "intro": true
   },
   {
-   "k": "tutorial57_party",
+   "k": "tutorial_party",
    "z": "elwynn",
    "need": [
-    "tutorial57_hire"
+    "tutorial_hire"
    ],
    "intro": true
   },
   {
-   "k": "tutorial57_team",
+   "k": "tutorial_team",
    "z": "elwynn",
    "need": [
-    "tutorial57_train",
-    "tutorial57_party"
+    "tutorial_train",
+    "tutorial_party"
    ],
    "intro": true
   },

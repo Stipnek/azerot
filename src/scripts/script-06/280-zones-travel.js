@@ -123,7 +123,7 @@
   }
   function roadLen(path) { let l = 0; for (let i = 1; i < path.length; i++) l += pdist(PLACES[path[i - 1]], PLACES[path[i]]); return l; }
   const ELWYNN_ALIGNED = new WeakSet();
-  const SW561_ALIGNED=new WeakSet();
+  const STORMWIND_ALIGNED=new WeakSet();
   const LIGHTHOUSE_ART_ALIGNED = new WeakSet();
   function mePos() {
     const c = S.hero; if (!c) return { x: 50, y: 50 };
@@ -131,8 +131,8 @@
       c.pos = { x: PLACES.lighthouse.x, y: PLACES.lighthouse.y };
       LIGHTHOUSE_ART_ALIGNED.add(c);
     }
-    if(heroZone()==='stormwind'&&!SW561_ALIGNED.has(c)){if(!c.at||!PLACES[c.at]||PLACES[c.at].z!=='stormwind')c.at='sw_gate';c.pos=spot(c.at);SW561_ALIGNED.add(c);}
-    /* v13 saves retain logical locations; only their old artwork-space position changes.
+    if(heroZone()==='stormwind'&&!STORMWIND_ALIGNED.has(c)){if(!c.at||!PLACES[c.at]||PLACES[c.at].z!=='stormwind')c.at='sw_gate';c.pos=spot(c.at);STORMWIND_ALIGNED.add(c);}
+    /* Old saves retain logical locations; only their old artwork-space position changes.
        2026-12-11: every zone map is the original Classic map (scripts/build_classic_maps.py), so a saved position from the
        old art is moved onto the hero's place once per session in any zone, not only in Elwynn. */
     if (!ELWYNN_ALIGNED.has(c)) {

@@ -17,7 +17,7 @@ assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
 html = html.replace(anchor, '  window.__ss = { play: function (id) { skillSound(id); }, sound: function (on) { S.sound = on; }, speed: function (x) { speed = x; } };\n' + anchor, 1)
 AUDIO = """(()=>{window.__snd=[];const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer)window.__snd.push(Math.round(this.buffer.duration*10)/10);return s.apply(this,arguments);};})()"""
 hero = {'id': 'ssound-browser', 'name': 'Слушатель', 'race': 'human', 'cls': 'paladin', 'level': 12, 'xpCurve': 2, 'hxp': {'me': 20000}, 'party': ['me'], 'specs': {'me': 'ret'},
-        'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial57_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'v57onboarding': False, 'v57migrated': True,
+        'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
 threading.Thread(target=server.serve_forever, daemon=True).start()

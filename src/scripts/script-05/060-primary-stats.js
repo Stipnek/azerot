@@ -1,4 +1,4 @@
-  // v24: project adaptations. Primary stats are derived, never written into saves.
+  // Project adaptations. Primary stats are derived, never written into saves.
   const PRIMARY_NAMES = { strength: 'Сила', agility: 'Ловкость', intellect: 'Интеллект' };
   function primaryKey(cls, spec) {
     if (cls === 'warrior' || (cls === 'paladin' && spec !== 'holy')) return 'strength';

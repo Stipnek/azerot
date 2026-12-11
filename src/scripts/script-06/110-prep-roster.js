@@ -81,9 +81,9 @@
     S.rosPage = Math.max(0, Math.min(pages - 1, S.rosPage || 0));
     const pg = ks.slice(S.rosPage * per, S.rosPage * per + per);
     const total = rosterKeys().length;
-    const az54Scroll=$('roster').scrollLeft,az54Fk=JSON.stringify(F);
-    $('roster').innerHTML = v571CatalogHTML(F);
-    $('roster').scrollLeft=$('roster').dataset.filter===az54Fk?az54Scroll:0;$('roster').dataset.filter=az54Fk;
+    const mobileScroll=$('roster').scrollLeft,mobileFk=JSON.stringify(F);
+    $('roster').innerHTML = catalogHTML(F);
+    $('roster').scrollLeft=$('roster').dataset.filter===mobileFk?mobileScroll:0;$('roster').dataset.filter=mobileFk;
     $('ros-pager').innerHTML = '';
     /* подсказка по составу */
     const roles = { tank: 0, heal: 0, dd: 0 };
@@ -96,7 +96,7 @@
     if (S.party.length > cap) $('msg').textContent = 'На это задание идёт ' + (cap === 1 ? 'только 1 герой' : 'до ' + cap + ' героев') + '. Сейчас в отряде ' + S.party.length + ': убери лишних.';
     $('pick').hidden = !S.pick;
     if (S.pick) $('pick-t').textContent = 'Состав для «' + encOf(S.enc).name + '»: до ' + cap + ' героев.';
-    /* v54: лента не требует расчёта страниц. */
+    /* лента не требует расчёта страниц */
   }
 
   $('prep').addEventListener('change', function (ev) {

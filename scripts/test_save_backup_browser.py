@@ -17,8 +17,7 @@ COPIES = '()=>Object.keys(localStorage).filter(k=>/^azeroth-backup-\\d{4}-/.test
 
 def hero(money):
     return {'id': 'bk-1', 'name': 'Копия', 'race': 'human', 'cls': 'warrior', 'level': 3, 'xpCurve': 2, 'hxp': {'me': 900}, 'party': ['me'], 'specs': {'me': 'arms'},
-            'items': {}, 'gear': {}, 'money': money, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1},
-            'v57migrated': True, 'v57onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+            'items': {}, 'gear': {}, 'money': money, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 
 def save_text(money):
     return json.dumps({'chars': [hero(money)], 'cur': 'bk-1', 'sound': False, 'compAll': False}, ensure_ascii=False)

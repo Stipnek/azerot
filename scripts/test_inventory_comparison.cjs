@@ -6,7 +6,7 @@ new vm.Script(source);
    «При замене» rows (azGearStatRows) left with the list window; the tooltip compares with the item in the target slot. */
 const pick=(name,end)=>{const a=source.indexOf('  function '+name+'('),b=source.indexOf(end,a);assert.ok(a>=0&&b>a,name);return source.slice(a,b);};
 const ctx={B:{WEAPON_TYPES:{sword:'Меч'}},canEquipQuestGear:(h,i)=>!i.allowedClasses||i.allowedClasses.includes(h.cls),classicHeroLevel:h=>h.level,questLootLines:()=>[['classic','']]};
-vm.createContext(ctx);vm.runInContext(pick('azGearShortStats','\n')+pick('azGearTipLines','  function renderV56Gear('),ctx);
+vm.createContext(ctx);vm.runInContext(pick('azGearShortStats','\n')+pick('azGearTipLines','  function renderGearPanel('),ctx);
 const lines=(h,i)=>JSON.parse(JSON.stringify(ctx.azGearTipLines(h,i)));
 assert.equal(ctx.azGearShortStats({armorFlat:23,stamina:7}),'23 брон. · +7 вын.');assert.equal(ctx.azGearShortStats({}),'');
 let l=lines({cls:'mage',level:5},{label:'Грудь',armorType:'cloth',armorFlat:12,stamina:2,requiredLevel:5});
