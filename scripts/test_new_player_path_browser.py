@@ -38,6 +38,13 @@ URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
 failures = []
 
 
+
+def pick_reward(pg):
+    """LOOT-01: quests with a Classic reward choice wait for it; the path takes the first item."""
+    radios = pg.locator('.az-quest-loot-box input[type=radio]')
+    if radios.count():
+        radios.first.check()
+
 def visible_text(pg):
     return pg.evaluate("document.body.innerText")
 
@@ -164,7 +171,7 @@ def flow(c, cls, folder):
     STEP['now'] = 'first training quest'
     quest(pg, 'tutorial57_train'); pg.locator('#q-take').click(); pg.locator('#q-fight').click()
     fight(pg, cls, 'first training')
-    pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
+    pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
     STEP['now'] = 'tavern'
     quest(pg, 'tutorial57_hire'); pg.locator('#q-go').click(); pg.locator('#tav-pull').click()
     pg.wait_for_timeout(3500); check_text(pg, cls, 'tavern'); pg.locator('#tavclose').click()
@@ -180,7 +187,7 @@ def flow(c, cls, folder):
             pg.locator(b).click()
     fight(pg, cls, 'team training')
     if pg.locator('#q-turn').count() and pg.locator('#q-turn').is_visible():
-        pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
+        pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
     # polygon (training dummy, 30 turns): result panel instead of the battle result
     # first world quests at level 1; Classic order since 2026-12-10 (quest machine): A Threat Within and Eagan (talk) open Wolves and Kobolds
     for qid in ('threat', 'ef_eagan', 'wolves', 'kobold_camp'):
@@ -191,7 +198,7 @@ def flow(c, cls, folder):
                 done = True; break  # a talk quest at its own place is turned in on arrival and leaves the journal
             quest(pg, qid, cls)
             if pg.locator('#q-turn').is_visible():
-                pg.locator('#q-turn').click(); pg.wait_for_timeout(800); done = True; break
+                pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800); done = True; break
             if pg.locator('#q-fight').is_visible():
                 pg.locator('#q-fight').click(); pg.wait_for_timeout(300); skip_travel(pg, cls, qid)
             elif pg.locator('#q-go').is_visible():

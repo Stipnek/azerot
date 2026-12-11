@@ -34,7 +34,7 @@ try:
             pg.locator('#bnav [data-tab="book"]').click()
             assert pg.locator('#w-book [data-book-skill="thunder"].az-book-locked').count() == 1, 'Thunder Clap is locked at 5'
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-q="wolves"]').first.click()
-            pg.locator('#q-turn').wait_for(state='visible', timeout=20000); pg.locator('#q-turn').click()
+            pg.locator('#q-turn').wait_for(state='visible', timeout=20000); pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()  # LOOT-01: Classic reward choice
             try:
                 pg.locator('#lvup.on').wait_for(state='visible', timeout=120000)
             except Exception:

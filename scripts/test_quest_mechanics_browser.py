@@ -110,9 +110,17 @@ try:
             assert T(page, 'return t.amb();')['enemies'] == ['orcGrunt', 'rr_bchampion'], 'second wave on the road'
             assert I()['at'] is None, 'second wave stops the walk midway'
             T(page, 't.endBattle(true);')
+            # LOOT-01: Missing In Action has a Classic reward choice: arrival completes the escort and opens the card with the choice
+            page.wait_for_function('(k)=>window.__qg.info(k).state===2&&!window.__qg.info(k).walking', arg=k, timeout=20000)
+            radios = page.locator('#qsheet:not([hidden]) .az-quest-loot-box input[type=radio]')
+            radios.first.wait_for(timeout=20000)
+            if page.locator('#pop:not([hidden])').count():  # first arrival in Redridge shows the zone intro over the card
+                page.locator('#pop-x').click()
+            assert radios.count() == 3, radios.count()
+            radios.first.check(); page.locator('#q-turn').click()
             page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
             assert I()['at'] == 'lakeshire'
-            checks.append({'quest': k, 'passed': ['wave 1 at the camp', 'lost wave keeps the quest taken', 'wave 2 midway to Lakeshire', 'arrival completes and hands in at Lakeshire']})
+            checks.append({'quest': k, 'passed': ['wave 1 at the camp', 'lost wave keeps the quest taken', 'wave 2 midway to Lakeshire', 'arrival completes, the reward choice opens, hand-in at Lakeshire']})
             assert not errors, errors
             context.close()
         finally:

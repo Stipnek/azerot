@@ -2,6 +2,10 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
+## Next action (2026-12-11): LOOT-01 review, then SLOT-01
+
+Branch `claude/elegant-faraday-hkc6fo` (from main `e192112`, not merged, not live): LOOT-01 Classic quest rewards — see the LOOT-01 row of [OPEN-WORK.md](OPEN-WORK.md) and [MACHINE.md](quests/MACHINE.md#награды-loot-01-2026-12-11). Waiting for the owner: the reward list (`docs/quests/machine/loot.md`), then PR. PR #100. Next (owner 2026-12-11): SLOT-01 (all equipment slots) → LOOT-03 Deadmines loot as in Classic → LOOT-04 vendor → LOOT-05 world loot; also STAT-01 (spirit for healers, hit; design first) and LOOT-02 (buffs, auction house).
+
 ## Next action (2026-12-10, late night): quest revision, then step 5
 
 **Step 1 done (read-only), branch `claude/dreamy-fermi-5r8cl2`:** [evidence/quest-revision-2026-12-10](evidence/quest-revision-2026-12-10/README.md) — six confirmed bugs (Б1 Westfall locked behind Hogger, Б2 Defias chain needs Redridge 21, Б3 simulators miss `V56_LEVELS`, Б4 Eagan does not open Wolves, Б5 goal labels ≠ fight enemies, Б6 Redridge 18–26 visible from level 1), doc drift, nine owner questions and a per-quest table vs Classic. No fixes until the owner approves.

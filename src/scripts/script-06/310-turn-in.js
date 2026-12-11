@@ -8,7 +8,7 @@
     const color=/^#[0-9a-f]{6}$/i.test(item.color||'')?item.color:'#ffffff';
     const paths={feet:'M8 4h11v13l7 4v6H5v-8h3z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z'};
     const path=item.iconPath||paths[item.slot];
-    const image=path?`<svg width='38' height='38' viewBox='0 0 32 32' aria-hidden='true'><path d='${esc(path)}' fill='#bba47b' stroke='#f5d79d' stroke-width='1'/></svg>`:`<span aria-hidden='true'>?</span>`;
+    const image=item.icon&&typeof azItemIconSrc==='function'?`<img src='${esc(azItemIconSrc(item.icon))}' width='38' height='38' alt='' aria-hidden='true' decoding='async'>`:path?`<svg width='38' height='38' viewBox='0 0 32 32' aria-hidden='true'><path d='${esc(path)}' fill='#bba47b' stroke='#f5d79d' stroke-width='1'/></svg>`:`<span aria-hidden='true'>?</span>`;
     const material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType||String(item.questProfile||'').split(':')[0]];
     const stats=[['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].filter(pair=>item[pair[0]]).map(pair=>pair[1]+' +'+item[pair[0]]);
     const detail=[material,item.label,item.requiredLevel?'Требуется уровень '+item.requiredLevel:''].filter(Boolean).join(' · ');
@@ -48,9 +48,11 @@
     if(k==='tutorial57_hire'){tavOpen();return;}if(k==='tutorial57_party'){completeV57Party();if(!qDone(k))showWorld('party');return;}
     const q56=QUESTS[qIdx(k)];if(!q56||qState(k)!==2)return;if(q56.v56&&!questGoalsDone(q56))return;
     if(S.hero?.qprog?.['az_test_paid:'+k]?.[0]===1&&!q56.daily&&!q56.rep){const previous=S.hero.q[k];S.hero.q[k]=3;if(save()!==true){S.hero.q[k]=previous;tvToast('Не удалось сохранить сдачу. Повторите позже.',6500);return;}S.qopen=false;renderHead();renderMap();tvToast('Тест: задание сдано повторно без одноразовых наград.',4200);return;} const questGear=resolveQuestGear(S.hero,k);
-    if(questGear===false){renderJournal();return;}
+    if(questGear===false){/* LOOT-01: награду выбирают сами — и при автоматической сдаче (разговор на месте, сопровождение) открываем карточку квеста с выбором */if(S.qsel!==k||!S.qopen){S.qsel=k;S.qopen=true;renderMap();}else renderJournal();return;}
     const questItemsBefore = Object.assign({}, S.hero.items || {});
-    if(questGear&&!addInventoryItem(S.hero,questGear.id,1)){tvToast('Не удалось добавить награду в сумку. Квест не сдан.',6500);return;}
+    /* LOOT-01: выбранная вещь и все постоянные награды Classic попадают в сумку вместе; не вошла хоть одна — ничего не выдано, квест не сдан. */
+    const questGrants=(questGear?[{item:questGear,count:1}]:[]).concat(questFixedRewards(k));
+    if(!questGrants.every(entry=>addInventoryItem(S.hero,entry.item.id,entry.count))){S.hero.items=questItemsBefore;tvToast('Не удалось добавить награду в сумку. Квест не сдан.',6500);return;}
 
     questSound();
     const e = encOf(k), cu = qMoney(k), r = giveXp(questRewardEncounter(k));
@@ -60,7 +62,6 @@
     const stBefore = tv ? tv.st : 0;
     if (tv && stR) tv.st += stR;
     if (dq.daily) { S.hero.dly[k] = Date.now() + DAY; setQ(k, 0); if (e.res) S.hero.res = (S.hero.res || 0) + e.res; } else if (dq.rep) { S.hero.rep = S.hero.rep || {}; S.hero.rep[k] = qRepN(k) + 1; setQ(k, 0); } else setQ(k, 3);
-    if(k==='cl_sven15'){addInventoryItem(S.hero,2954,1);}
     const questItemsReceived = questItemReceipt(questItemsBefore, S.hero.items || {});
     syncLevel(); const questRewardSaved = save() === true;
     S.qsel = null; /* владелец 2026-12-05: после сдачи выбран верхний квест журнала (самый лёгкий, групповые ниже) — выбирает renderMap, а не первый по порядку QUESTS */

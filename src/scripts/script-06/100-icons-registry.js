@@ -4,6 +4,8 @@
 
   const AZ_SPEC_ICONS = {"warrior": {"prot": "ability_warrior_defensivestance", "arms": "ability_warrior_savageblow", "fury": "ability_warrior_innerrage"}, "paladin": {"holy": "spell_holy_holybolt", "prot": "spell_holy_devotionaura", "ret": "spell_holy_auraoflight"}, "druid": {"bear": "ability_racial_bearform", "cat": "ability_druid_catform", "resto": "spell_nature_healingtouch", "balance": "spell_nature_starfall"}, "priest": {"holy": "spell_holy_holybolt", "disc": "spell_holy_wordfortitude", "shadow": "spell_shadow_shadowwordpain"}, "mage": {"fire": "spell_fire_firebolt02", "arcane": "spell_holy_magicalsentry", "frost": "spell_frost_frostbolt02"}, "hunter": {"mm": "ability_marksmanship", "bm": "ability_hunter_beasttaming", "surv": "ability_hunter_swiftstrike"}, "rogue": {"combat": "ability_backstab", "assn": "ability_rogue_eviscerate", "subt": "ability_stealth"}, "warlock": {"aff": "spell_shadow_deathcoil", "demo": "spell_shadow_metamorphosis", "destro": "spell_shadow_rainoffire"}};
   const AZ_ICON_ROOT = 'https://wow.zamimg.com/images/wow/icons/large/';
+  /* LOOT-01: значок предмета Classic (Wowhead, завендорен в src/assets/icons; сборка подставляет data: URI). */
+  function azItemIconSrc(name) { return AZ_ICON_ROOT + name + '.jpg'; }
   function classBadge(cls, spec) {
     const c = B.CLASSES[cls]; if (!c) return '';
     const sp = spec && c.specs[spec] ? c.specs[spec] : null;

@@ -105,10 +105,10 @@ try:
                 assert page.locator('#q-party').is_visible()
                 assert page.locator('#jd .jparty').count()==0
                 open_quest(page,'kobold_camp')
-                assert 'Жилет Североземья' in page.locator('#jd .az-quest-rewards').inner_text()
+                assert page.locator('#jd .az-quest-loot-box').count()==0  # LOOT-01: Kobold Camp Cleanup gives no item in Classic
                 open_quest(page,'hogger')
                 assert page.locator('#q-turn').is_disabled()
-                assert page.locator('#jd .az-quest-rewards input[type="radio"]').count()==2
+                assert page.locator('#jd .az-quest-rewards input[type="radio"]').count()==3  # LOOT-01: the three Classic choices
                 page.locator('#jd .az-quest-rewards input[type="radio"]').last.check()
                 assert page.locator('#q-turn').is_enabled()
                 open_quest(page,'tutorial57_hire')
