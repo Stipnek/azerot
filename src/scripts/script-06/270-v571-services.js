@@ -1,6 +1,6 @@
   /* V571_REGRESSION_FIX: services, animated free summon, full current hero catalogue. */
-  PLACES.tavern={x:30,y:45,name:'Таверна: призыв героев',label:'Таверна',lx:0,ly:-5,z:'elwynn'};
-  PLACES.poly={x:24,y:52,name:'Полигон: тренировочные манекены',label:'Полигон',lx:0,ly:-5,z:'elwynn'};
+  PLACES.tavern={x:20.4,y:18.1,name:'Таверна: призыв героев',label:'Таверна',lx:-5,ly:-5.4,z:'elwynn'};
+  PLACES.poly={x:14.5,y:27.2,name:'Полигон: тренировочные манекены',label:'Полигон',lx:-2,ly:4.3,z:'elwynn'};
   function v571CanFree(){const c=S.hero;return !!c&&!c.v57recruit&&!qDone('tutorial57_hire')&&Object.keys(c.tav?.coll||{}).length===0;}
   function v571OpenCatalog(){showWorld('party');[...document.querySelectorAll('#prep .az-modes button')].find(b=>b.textContent==='Каталог')?.click();}
   function v571Services(){
