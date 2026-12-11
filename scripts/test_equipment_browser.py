@@ -48,7 +48,8 @@ def run(browser, label, viewport):
 
     def frame_ok():
         expect(dialog.locator('.az-cf-slot:not(.off)')).to_have_count(17)
-        expect(dialog.locator('.az-cf-slot.off')).to_have_count(2)  # shirt and tabard frames stay empty (D16)
+        expect(dialog.locator('.az-cf-slot.off')).to_have_count(0)  # shirt and tabard frames removed (owner 2026-12-11, D16)
+        expect(dialog.locator('.az-cf-slot')).to_have_count(17)
         expect(bag).to_have_count(3)
         expect(slot('chest')).to_have_attribute('data-item-id', '910001')
         expect(tip).to_have_count(0)

@@ -65,6 +65,8 @@ const ctx = vm.createContext({ B: { ENCOUNTERS: { q: { size: 1, level: 25, enemi
 const solo = source.indexOf('function questSoloEnc('); assert.ok(solo >= 0);
 const grp = source.indexOf('function questGroupEnc('); assert.ok(grp > solo, 'questGroupEnc after questSoloEnc');
 vm.runInContext(source.slice(solo, source.indexOf('\n', grp)), ctx); /* questSoloEnc, QUEST_GROUP_PACK, questGroupEnc */
+const one = source.indexOf('const QUEST_ONE_AT_A_TIME='); assert.ok(one >= 0 && one < start, 'one-at-a-time quests before prepareQuestEnemies');
+vm.runInContext(source.slice(one, source.indexOf('\n', one)).replace('const ', 'var '), ctx);
 vm.runInContext(fnSrc, ctx);
 // owner 2026-12-05 (pull): a solo goal fight starts with 1–3 random enemies, never more than the kills still needed.
 const seen = {};
@@ -72,6 +74,9 @@ for (let r = 0; r < 60; r++) { vm.runInContext("prepareQuestEnemies({ k: 'q', go
 assert.deepEqual(Object.keys(seen).sort(), ['1', '2', '3'], 'solo goal fight starts with 1, 2 or 3 enemies');
 assert.equal(ctx.B.ENCOUNTERS.q.packSize, 2, 'packSize (group budget only) keeps the old cap');
 for (let r = 0; r < 30; r++) { vm.runInContext("prepareQuestEnemies({ k: 'q', goals: [{ enemy: 'dw_wolf', count: 1 }] });", ctx); assert.equal(ctx.B.ENCOUNTERS.q.enemies.length, 1, 'no more than the kills left'); }
+// owner 2026-12-11 («как в классике»): Blackrock Menace — the orcs come one at a time (Classic pulls), more only with the pull button.
+ctx.B.ENCOUNTERS.rr_menace = { size: 1, level: 21, enemies: [] };
+for (let r = 0; r < 30; r++) { vm.runInContext("prepareQuestEnemies({ k: 'rr_menace', goals: [{ enemy: 'orcGrunt', count: 6 }] });", ctx); assert.equal(ctx.B.ENCOUNTERS.rr_menace.enemies.join(), 'orcGrunt', 'one orc at a time'); }
 vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_ghoul', count: 2 }, { enemy: 'dw_spider', count: 5 }] });", ctx);
 // owner 2026-12-05/09: a group goal fight starts with five enemies (the budget packSize is five, so each is weaker), never more than the kills left.
 assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_ghoul,dw_ghoul,dw_spider,dw_spider,dw_spider', 'group goal fight spawns five');

@@ -174,8 +174,11 @@ With the main hero in the reference gear (`sim_campaign --only group --ref-gear`
 - Browser (Chromium, synthetic saves, `preview/` build): `test_new_player_path_browser.py` all 8 classes to level 10 — no lost tutorial fight; the warlock run twice hit a 30 s click timeout on a map quest button (`wolves`, then `threat`), a third run passed: flaky map click, not a fight. `test_combined_preview.py`, `test_equipment_browser.py`: pass.
 - Not done: real-device play; levels 18+ along the real path (the simulated path stops at 17); group-quest recalibration.
 
-## Open questions for the owner
+## Owner answers (2026-12-11)
 
-1. Players who do not wear new gear: fights at 6+ get noticeably harder (table above, last column). Keep (BAL-05 «reason to buy gear») or soften for a pocket game?
-2. `rr_menace` (two «Воин Чёрной горы» at 21) was already outside the target before (warrior in the starter set 18% wins) and is harder now (druid 3% in the reference gear). Tune this enemy (or the quest to one at a time)?
-3. Group quests: a geared main + one companion wins group quests more often than BAL-06 wants (7/43 on target). Recalibrate the group curve now or after LOOT-03/04/05?
+1. Players who wear nothing new: **keep** (BAL-05: gear is the reason to dress).
+2. `rr_menace`: **as in Classic** — Classic «Blackrock Menace» (quest 20, level 21, required 18): 10 Battleworn Axes from ordinary Blackrock orcs, pulled one at a time. The goal fight now starts with **one** orc (`QUEST_ONE_AT_A_TIME` in `script-06/030-quest-progress.js`), more only with the pull button. One orc in the reference set: 23% HP lost, win 100% (was two at once: 75% HP lost, druid 3%). Other quests keep 1–3 random enemies.
+3. Group quests: recalibrate **after LOOT-03/04/05**.
+4. Window: shirt and tabard frames **removed** (wrist moves up to the sixth place of the left column); weapon names stay in the tooltip.
+
+Later checks: all 64 node tests pass; browser `test_equipment_browser.py`, `test_combined_preview.py` pass; `test_quest_loot_browser.py` timed out once at the Morbent Fel turn-in save (line 96) and passed on the rerun (flaky, not investigated).
