@@ -1,35 +1,12 @@
   window.AzerotGearV56={render:renderV56Gear};
 
 
-  for(const q of QUESTS)if(!q.v57intro&&encOf(q.k)?.type==='talk')V57_REMOVED.add(q.k);
-  for(let i=QUESTS.length-1;i>=0;i--)if(V57_REMOVED.has(QUESTS[i].k))QUESTS.splice(i,1);
-  for(const q of QUESTS){const old=V57_OLD_QUESTS.get(q.k);if(old)q.minLevel=Math.max(q.minLevel||0,...(old.need||[]).map(k=>v57Min(k)));q.need=[...new Set((q.need||[]).flatMap(k=>v57Expand(k)))];}
-  // Local pilot only, after the final removal pass. Keep current onboarding and expanded prerequisites.
-  const eaganOriginal = V57_OLD_QUESTS.get('ef_eagan');
-  if (eaganOriginal && !QUESTS.some(function(q) { return q.k === 'ef_eagan'; })) {
-    const restored = Object.assign({}, eaganOriginal, {
-      classicId: 5261,
-      need: [...new Set((eaganOriginal.need || []).flatMap(function(k) { return v57Expand(k); }))]
-    });
-    if (PLACES[restored.t] && PLACES[restored.d] && encOf(restored.k)) QUESTS.push(restored);
-  }
-  // ELWYNN_GATHER (issue 24): restore only ef_bundle after the final removal pass; same pattern as Eagan.
-  const bundleOriginal = V57_OLD_QUESTS.get('ef_bundle');
-  if (bundleOriginal && !QUESTS.some(function(q) { return q.k === 'ef_bundle'; })) {
-    const restoredBundle = Object.assign({}, bundleOriginal, {
-      classicId: 5545, gather: { originalCount: 8, count: 4 },
-      need: [...new Set((bundleOriginal.need || []).flatMap(function(k) { return v57Expand(k); }))]
-    });
-    if (PLACES[restoredBundle.t] && PLACES[restoredBundle.d] && encOf(restoredBundle.k)) {
-      QUESTS.push(restoredBundle);
-      B.ENCOUNTERS.ef_bundle.text = 'Собери 4 связки древесины у Восточной лесопилки. Связки отмечены на карте; во время сбора могут напасть.';
-      B.ENCOUNTERS.ef_bundle.verb = 'Собрать';
-    }
-  }
-  // Quest machine (owner 2026-12-10, docs/quests/MACHINE.md): prerequisites, required levels and the quests brought back from their
-  // pre-V57 records (restore, with quest/enc overrides), new quests (new: quest record + encounter), gather quests (gather) and enemy clones
-  // (enemies) come from the zone files (src/quests/zones/*.json) through scripts/build_quest_data.py. Edit the zone file, not this code.
-  // Runs after the final V57 removal pass and the Eagan/bundle restores, so nothing here is re-expanded.
+  // ELWYNN_GATHER (issue 24): text of the wood bundle gathering fight.
+  B.ENCOUNTERS.ef_bundle.text = 'Собери 4 связки древесины у Восточной лесопилки. Связки отмечены на карте; во время сбора могут напасть.';
+  B.ENCOUNTERS.ef_bundle.verb = 'Собрать';
+  // Quest machine (owner 2026-12-10, docs/quests/MACHINE.md): quest records (QUESTS, 260), prerequisites, required levels, fights of new
+  // quests (new: encounter from enc) and corrections of the game's fights (enc), gather quests, escorts, places, roads and enemy clones
+  // come from the zone files (src/quests/zones/*.json) through scripts/build_quest_data.py. Edit the zone file, not this code.
   (function () {
     /* QUEST_DATA: 020-quest-gear-inventory.js */
     const present = new Set(QUESTS.map(function (q) { return q.k; }));
@@ -44,24 +21,23 @@
       const e = QUEST_DATA.enemies[k];
       if (!B.ENEMIES[k] && B.ENEMIES[e.base]) B.ENEMIES[k] = Object.assign({}, B.ENEMIES[e.base], e.set);
     });
-    Object.keys(QUEST_DATA.quests).forEach(function (k) {
-      const d = QUEST_DATA.quests[k];
-      if ((!d.restore && !d.new) || present.has(k)) return;
-      const o = d.new ? Object.assign({ k: k, need: [], goals: [] }, d.quest) : V57_OLD_QUESTS.get(k) && Object.assign({}, V57_OLD_QUESTS.get(k), d.quest || {});
-      if (!o || !PLACES[o.t] || !PLACES[o.d] || (o.e && !PLACES[o.e])) return;
+    const valid = function (k) {
+      const d = QUEST_DATA.quests[k], o = QUESTS[qIdx(k)];
+      if (!PLACES[o.t] || !PLACES[o.d] || (o.e && !PLACES[o.e])) return false;
       if (d.new) {
-        if (B.ENCOUNTERS[k] || !d.enc.enemies.every(function (id) { return B.ENEMIES[id]; }) || !(o.goals || []).every(function (g) { return B.ENEMIES[g.enemy]; })) return;
+        if (B.ENCOUNTERS[k] || !d.enc.enemies.every(function (id) { return B.ENEMIES[id]; }) || !(o.goals || []).every(function (g) { return B.ENEMIES[g.enemy]; })) return false;
         B.ENCOUNTERS[k] = Object.assign({}, d.enc);
       } else if (d.enc && B.ENCOUNTERS[k]) Object.assign(B.ENCOUNTERS[k], d.enc);
-      if (!encOf(k)) return;
-      if (d.gather) { gatherRegister(k, d.gather, d.gather.classicId); if (!GATHER[k]) return; o.gather = { originalCount: d.gather.originalCount, count: d.gather.count }; }
-      if (d.gather && d.gather.guard && !d.gather.guard.every(function (id) { return B.ENEMIES[id]; })) return;
-      if (d.escort) { if (!d.escort.waves.every(function (w) { return w.every(function (id) { return B.ENEMIES[id]; }); })) return; ESCORT[k] = Object.freeze(d.escort); }
-      QUESTS.push(Object.assign(o, { classicImport: true })); present.add(k);
-    });
+      if (!encOf(k)) return false;
+      if (d.gather) { gatherRegister(k, d.gather, d.gather.classicId); if (!GATHER[k]) return false; }
+      if (d.gather && d.gather.guard && !d.gather.guard.every(function (id) { return B.ENEMIES[id]; })) return false;
+      if (d.escort) { if (!d.escort.waves.every(function (w) { return w.every(function (id) { return B.ENEMIES[id]; }); })) return false; ESCORT[k] = Object.freeze(d.escort); }
+      return true;
+    };
+    QUEST_DATA.order.forEach(function (k) { if (!valid(k)) { QUESTS.splice(qIdx(k), 1); present.delete(k); } });
     // PLAN.md Х3 (2026-12-11): a machine quest that could not be added (missing place, enemy or fight) must not vanish silently.
     // test_world_map_saves.py asserts that this list is empty.
-    const skipped = Object.keys(QUEST_DATA.quests).filter(function (k) { const d = QUEST_DATA.quests[k]; return (d.restore || d.new) && !present.has(k); });
+    const skipped = QUEST_DATA.order.filter(function (k) { return !present.has(k); });
     window.__azQuestMachineSkipped = Object.freeze(skipped);
     if (skipped.length) console.warn('Quest machine: quests not added to the game:', skipped.join(', '));
     QUESTS.forEach(function (q) { const d = QUEST_DATA.quests[q.k]; if (d) { q.need = d.need.filter(function (k) { return present.has(k); }); q.minLevel = d.minLevel; } });
