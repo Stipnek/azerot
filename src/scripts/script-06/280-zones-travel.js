@@ -75,14 +75,8 @@
   function pnz(pl) { const p = PLACES[pl], z = S.mapZ || viewZone(); return p.name + (p.z !== z ? ' (' + ZONES[p.z].name + ')' : ''); }
   /* Переход в другую зону: короткая подпись, герой оказывается на входе зоны */
   /* Предыстория зоны: показывается один раз при первом входе. */
-  const ZONE_INTRO = {
-    elwynn: ['🌲', 'Армия короля ушла на войну, и лес у стен Штормграда остался почти без защиты. Гноллы грабят фермы, кобольды заняли шахты, а в тенях орудует банда Дефиас. Стража Златоземья просит помощи.'],
-    westfall: ['🌾', 'Житницу Штормграда бросили без защиты. Фермы захватило Братство Справедливости — Дефиас, по полям бродят их механические жнецы. Народное ополчение на Сторожевом холме едва держится. Узнай, кто стоит за Дефиас.'],
-    redridge: ['⛰️', 'Горный край к востоку от Элвинна. Орки Чёрной горы и гноллы Красной Гривы теснят Озёрную Луку, мост через озеро так и не достроен. Стража городка ждёт подмоги.']
-  };
-  ZONE_INTRO.duskwood=['🌫️','Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье.'];
-  ZONE_INTRO.stormwind=['🏰','Учебный двор и городские поручения. На экране используется схема узлов, не финальная художественная карта города.'];
-  ZONE_INTRO.wetlands_route=['⚓','Три узла маршрута за светосталью. Это не полная Болотина и не её окончательная карта.'];
+  const ZONE_INTRO = {}; /* [icon, text] per zone: map.intro in the zone files */
+  QUEST_DATA.zones.forEach(function (z) { ZONE_INTRO[z.key] = z.intro; });
   function zoneIntro(z) {
     const c = S.hero, t = ZONE_INTRO[z]; if (!c || !t) return;
     c.intro = c.intro || {}; if (c.intro[z]) return;
@@ -123,7 +117,6 @@
   }
   function roadLen(path) { let l = 0; for (let i = 1; i < path.length; i++) l += pdist(PLACES[path[i - 1]], PLACES[path[i]]); return l; }
   const ELWYNN_ALIGNED = new WeakSet();
-  const STORMWIND_ALIGNED=new WeakSet();
   const LIGHTHOUSE_ART_ALIGNED = new WeakSet();
   function mePos() {
     const c = S.hero; if (!c) return { x: 50, y: 50 };
@@ -131,7 +124,6 @@
       c.pos = { x: PLACES.lighthouse.x, y: PLACES.lighthouse.y };
       LIGHTHOUSE_ART_ALIGNED.add(c);
     }
-    if(heroZone()==='stormwind'&&!STORMWIND_ALIGNED.has(c)){if(!c.at||!PLACES[c.at]||PLACES[c.at].z!=='stormwind')c.at='sw_gate';c.pos=spot(c.at);STORMWIND_ALIGNED.add(c);}
     /* Old saves retain logical locations; only their old artwork-space position changes.
        2026-12-11: every zone map is the original Classic map (scripts/build_classic_maps.py), so a saved position from the
        old art is moved onto the hero's place once per session in any zone, not only in Elwynn. */

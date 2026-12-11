@@ -1,5 +1,6 @@
 {
  "zone": "westfall",
+ "map": {"key": "westfall", "name": "Западный край", "short": "Зап. край", "entry": "sentinel", "lv": "10–20", "icon": "🌾", "wm": [31, 73], "intro": ["🌾", "Житницу Штормграда бросили без защиты. Фермы захватило Братство Справедливости — Дефиас, по полям бродят их механические жнецы. Народное ополчение на Сторожевом холме едва держится. Узнай, кто стоит за Дефиас."]},
  "game": [
   {"k": "dungeon:deadmines", "classic": 166, "need": ["db4"], "minLevel": 0, "quest": {"t": "deadm", "d": "deadm"}},
   {"k": "wf_pie", "classic": 22, "need": [], "minLevel": 9, "quest": {"t": "furlbrow", "d": "jansen", "npc": "Верна Хмуробров", "goals": [{"count": 9, "enemy": "goretusk", "kind": "kill", "label": "Жутеклык"}]}, "enc": {"place": "Поля Янсена"}},
@@ -79,5 +80,33 @@
   {"id": 50, "title": "Sweet Amber (3)", "level": 44, "status": "later", "why": "то же + горное дело"},
   {"id": 51, "title": "Sweet Amber (4)", "level": 44, "status": "later", "why": "то же"},
   {"id": 53, "title": "Sweet Amber (5)", "level": 44, "status": "later", "why": "то же"}
+ ],
+ "places": {
+  "saldean": {"x": 52, "y": 34, "name": "Ферма Сальдена", "label": "Сальдены", "lx": 0, "ly": -5, "z": "westfall"},
+  "furlbrow": {"x": 50, "y": 21, "name": "Ферма Хмуроброва", "label": "Хмуроброва", "lx": 0, "ly": -5, "z": "westfall"},
+  "jangolode": {"x": 43, "y": 26, "name": "Янголодский рудник", "label": "Янголод", "lx": 0, "ly": -5, "z": "westfall"},
+  "sentinel": {"x": 56, "y": 48, "name": "Сторожевой холм", "label": "Сторожевой холм", "lx": 0, "ly": -5, "z": "westfall"},
+  "lighthouse": {"x": 31, "y": 86, "name": "Маяк Западного края", "label": "Маяк", "lx": 0, "ly": -5, "z": "westfall"},
+  "beach": {"x": 30, "y": 47, "name": "Золотое побережье", "label": "Побережье", "lx": 0, "ly": -5, "z": "westfall"},
+  "moonbrook": {"x": 42, "y": 66, "name": "Луноречье", "label": "Луноречье", "lx": 0, "ly": -5, "z": "westfall"},
+  "deadm": {"x": 42, "y": 72, "name": "Мёртвые копи", "label": "Мёртвые копи", "lx": 0, "ly": -5, "z": "westfall"},
+  "dagger": {"x": 47, "y": 78, "name": "Кинжальные холмы", "label": "Кинжальные холмы", "lx": 0, "ly": -5, "z": "westfall"},
+  "jansen": {"x": 58, "y": 17, "name": "Поля Янсена", "label": "Поля Янсена", "lx": 0, "ly": -5, "z": "westfall"},
+  "gnollcamp": {"x": 67, "y": 72, "name": "Лагерь гноллов", "label": "Лагерь гноллов", "lx": 0, "ly": -5, "z": "westfall"}
+ },
+ "roads": [
+  ["saldean", "furlbrow"],
+  ["saldean", "sentinel"],
+  ["furlbrow", "jangolode"],
+  ["furlbrow", "jansen"],
+  ["jansen", "lighthouse"],
+  ["jansen", "beach"],
+  ["sentinel", "moonbrook"],
+  ["sentinel", "gnollcamp"],
+  ["moonbrook", "beach"],
+  ["moonbrook", "deadm"],
+  ["moonbrook", "dagger"],
+  ["beach", "lighthouse"],
+  ["beach", "deadm"]
  ]
 }

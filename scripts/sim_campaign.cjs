@@ -132,7 +132,7 @@ if (only.includes('campaign')) console.log('\n## 2. Campaign path (own level on 
 if (only.includes('campaign')) console.log('| quest | type | quest lvl | own lvl (main/comp) | enemies per fight | win avg | worst class | HP lost avg |');
 if (only.includes('campaign')) console.log('|---|---|---|---|---|---|---|---|');
 for (const s of route) { if (s.dungeon) { console.log(`| deadmines run | dungeon/5 | 18-19 | ${s.mainLevel}/${s.compLevel} | full run, party of 5 | ${pct(s.dungeon.clear)} cleared | — | +${s.dungeon.xp} XP${s.dungeon.stuck ? ' (stuck: <20% clears)' : s.dungeon.clear < 0.5 ? ' (hard: retries expected)' : ''} |`); continue; } for (const f of s.fights) {
-  if (f.enemies.some(x => /dummy/i.test(x))) continue;
+  if (f.enemies.some(x => B.enemyKind.isDummy(B.ENEMIES[x]))) continue;
   const r = rate(s.k, f.enemies, cls => s.size === 1 ? [hero(cls, f.mainLevel)] : [hero(cls, f.mainLevel), freeComp(cls, s.compLevel)]);
   const w = r.reduce((a, x) => x.win < a.win ? x : a);
   f.result = { win: avg(r, x => x.win), worst: w.cls + ' ' + pct(w.win), lost: avg(r, x => x.lost), byClass: r };

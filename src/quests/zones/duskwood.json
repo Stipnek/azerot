@@ -1,5 +1,6 @@
 {
  "zone": "duskwood",
+ "map": {"key": "duskwood", "name": "Сумеречный лес", "short": "Сумеречный лес", "entry": "dw_town", "lv": "20–30", "icon": "🌫️", "wm": [41, 78], "intro": ["🌫️", "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье."]},
  "game": [
   {"k": "cl_watch1", "classic": 56, "need": [], "minLevel": 18, "quest": {"t": "dw_town", "d": "dw_cemetery", "e": "dw_town", "npc": "Алтея Чернодрев", "goals": [{"count": 8, "enemy": "skeletalWarrior", "kind": "kill", "label": "Скелет-воин"}, {"count": 6, "enemy": "skeletalMage", "kind": "kill", "label": "Скелет-маг"}], "englishName": "The Night Watch", "classicId": 56, "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"place": "Кладбище Вороньего Холма"}},
   {"k": "cl_watch2", "classic": 57, "need": ["cl_watch1"], "minLevel": 18, "quest": {"t": "dw_town", "d": "dw_cemetery", "e": "dw_town", "npc": "Алтея Чернодрев", "goals": [{"count": 10, "enemy": "skeletalFiend", "kind": "kill", "label": "Скелет-губитель"}, {"count": 10, "enemy": "skeletalHorror", "kind": "kill", "label": "Скелет-ужас"}], "englishName": "The Night Watch", "classicId": 57, "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"place": "Кладбище Вороньего Холма"}},
@@ -138,5 +139,44 @@
   {"id": 1477, "title": "Vital Supplies (quest)", "level": 45, "status": "later", "why": "Выжженные земли, ур. 45"},
   {"id": 8446, "title": "Shrouded in Nightmare", "level": 60, "status": "later", "why": "рейд, ур. 60"},
   {"id": 8735, "title": "The Nightmare's Corruption", "level": 60, "status": "later", "why": "рейд, ур. 60"}
+ ],
+ "places": {
+  "dw_town": {"x": 75, "y": 47, "name": "Темнолесье", "label": "Темнолесье", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_cross": {"x": 45, "y": 67, "name": "Перекрёсток Ночного Дозора", "label": "Перекрёсток", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_road": {"x": 60, "y": 67, "name": "Дорога Ночного Дозора", "label": "Дорога Дозора", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_cemetery": {"x": 20, "y": 41, "name": "Кладбище Вороньего Холма", "label": "Вороний Холм", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_raven": {"x": 19, "y": 56, "name": "Развалины Вороньего Холма", "label": "Развалины", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_hermit": {"x": 28, "y": 31, "name": "Лагерь отшельника", "label": "Отшельник", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_mine": {"x": 59, "y": 30, "name": "Заброшенная шахта", "label": "Шахта", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_orchard": {"x": 66, "y": 73, "name": "Гниющий сад", "label": "Гниющий сад", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_farm": {"x": 50, "y": 77, "name": "Ферма Йоргена", "label": "Ферма", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_manor": {"x": 77, "y": 35, "name": "Поместье Мистмантла", "label": "Поместье", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_hollow": {"x": 85, "y": 54, "name": "Лощина Ночной Погибели", "label": "Лощина", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_ogres": {"x": 37, "y": 74, "name": "Курган Вуль’Гол", "label": "Вуль’Гол", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_river": {"x": 55, "y": 18, "name": "Берег Сумеречной реки", "label": "Берег реки", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_sven": {"x": 7.5, "y": 34, "name": "Лагерь Свена", "label": "Свен", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_mary": {"x": 81, "y": 62, "name": "Дом Слепой Мэри", "label": "Мэри", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_tranquil": {"x": 80, "y": 70, "name": "Кладбище Тихих Садов", "label": "Тихие Сады", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_forlorn": {"x": 16.5, "y": 33.5, "name": "Дом Морбента", "label": "Морбент", "lx": 0, "ly": -5, "z": "duskwood"}
+ },
+ "roads": [
+  ["dw_town", "dw_road"],
+  ["dw_road", "dw_cross"],
+  ["dw_cross", "dw_raven"],
+  ["dw_raven", "dw_cemetery"],
+  ["dw_cemetery", "dw_hermit"],
+  ["dw_cross", "dw_mine"],
+  ["dw_cross", "dw_manor"],
+  ["dw_road", "dw_orchard"],
+  ["dw_road", "dw_farm"],
+  ["dw_farm", "dw_hollow"],
+  ["dw_cross", "dw_ogres"],
+  ["dw_mine", "dw_river"],
+  ["dw_sven", "dw_river"],
+  ["dw_sven", "dw_cemetery"],
+  ["dw_cemetery", "dw_forlorn"],
+  ["dw_town", "dw_mary"],
+  ["dw_mary", "dw_tranquil"],
+  ["dw_tranquil", "dw_hollow"]
  ]
 }

@@ -1,5 +1,6 @@
 {
  "zone": "redridge",
+ "map": {"key": "redridge", "name": "Красногорье", "short": "Красногорье", "entry": "corners", "lv": "15–25", "icon": "⛰️", "wm": [60, 67], "intro": ["⛰️", "Горный край к востоку от Элвинна. Орки Чёрной горы и гноллы Красной Гривы теснят Озёрную Луку, мост через озеро так и не достроен. Стража городка ждёт подмоги."]},
  "game": [
   {"k": "rr_gnolls", "classic": 244, "need": [], "minLevel": 10, "quest": {"t": "corners", "d": "corners", "npc": "стражник Паркер", "goals": [{"count": 3, "enemy": "gnollRunt", "kind": "kill", "label": "Гнолл-мародёр"}, {"count": 6, "enemy": "gnollMiner", "kind": "kill", "label": "Гнолл-шахтёр"}]}, "enc": {"place": "Три Угла"}},
   {"k": "rr_tools", "classic": 125, "need": [], "minLevel": 10, "quest": {"t": "lakeshire", "d": "rlake", "npc": "штейгер Ослоу", "goals": [{"count": 6, "enemy": "murlocWarrior", "kind": "kill", "label": "Мурлок-воитель"}, {"count": 3, "enemy": "murloc", "kind": "kill", "label": "Мурлок-прибрежник"}]}, "enc": {"place": "Озеро Безмолвия"}},
@@ -71,6 +72,32 @@
   {"id": 4184, "title": "The True Masters (2)", "level": 54, "status": "later", "why": "то же"},
   {"id": 4186, "title": "The True Masters (4)", "level": 54, "status": "later", "why": "то же"},
   {"id": 4223, "title": "The True Masters (5)", "level": 54, "status": "later", "why": "то же"}
+ ],
+ "places": {
+  "corners": {"x": 16.5, "y": 70, "name": "Три Угла", "label": "Три Угла", "lx": 0, "ly": -5, "z": "redridge"},
+  "lakeshire": {"x": 25, "y": 42, "name": "Приозерье", "label": "Приозерье", "lx": 0, "ly": -5, "z": "redridge"},
+  "rlake": {"x": 42, "y": 55, "name": "Озеро Безмолвия", "label": "Озеро", "lx": 0, "ly": -5, "z": "redridge"},
+  "bridge": {"x": 32.5, "y": 55, "name": "Мост Безмолвия", "label": "Мост", "lx": 0, "ly": -5, "z": "redridge"},
+  "sawmill": {"x": 52, "y": 45, "name": "Лесопилка Альтера", "label": "Лесопилка", "lx": 0, "ly": -5, "z": "redridge"},
+  "keep": {"x": 66, "y": 55, "name": "Каменный дозор", "label": "Каменный дозор", "lx": 0, "ly": -5, "z": "redridge"},
+  "tower": {"x": 79, "y": 48, "name": "Башня Ильгалара", "label": "Башня Ильгалара", "lx": 0, "ly": -5, "z": "redridge"},
+  "rgnolls": {"x": 79, "y": 40, "name": "Долина Галардель", "label": "Галардель", "lx": 0, "ly": -5, "z": "redridge"},
+  "orcs": {"x": 73, "y": 74, "name": "Лагерь Чёрной горы", "label": "Лагерь Чёрной горы", "lx": 0, "ly": -5, "z": "redridge"},
+  "cave": {"x": 20, "y": 26, "name": "Пещеры Ретбана", "label": "Пещеры Ретбана", "lx": 0, "ly": -5, "z": "redridge"},
+  "herb": {"x": 22, "y": 59, "name": "Лес травницы", "label": "Лес травницы", "lx": 0, "ly": -5, "z": "redridge"}
+ },
+ "roads": [
+  ["corners", "lakeshire"],
+  ["lakeshire", "bridge"],
+  ["lakeshire", "rlake"],
+  ["rlake", "sawmill"],
+  ["sawmill", "keep"],
+  ["keep", "tower"],
+  ["keep", "rgnolls"],
+  ["bridge", "rgnolls"],
+  ["bridge", "orcs"],
+  ["bridge", "cave"],
+  ["lakeshire", "herb"]
  ],
  "enemies": {
   "rr_bellygrub": {"base": "goretusk", "set": {"name": "Грубобрюх", "hp": 740}},

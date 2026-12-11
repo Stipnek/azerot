@@ -50,6 +50,7 @@
     pirate: { name: 'Пират Братства', icon: '🏴‍☠️', hp: 950, atk: 150, armor: 0.15, spd: 100, ai: 'brute',
       skills: [{ id: 'smash', name: 'Свирепый удар', icon: '💢', cd: 3, text: '170% урона цели' }] },
   };
+  const ENEMY_KIND = __AZEROT_CORE_ENEMIES__; /* src/core/enemies.js: isDummy, isTrainingTarget */
 
   const ENCOUNTERS = {
     test: { name: 'Полигон', place: 'Штормград', level: 20, size: 1, type: 'solo', elite: false, enemies: [], text: 'Тренировка: манекен не умирает', xp: 0 },

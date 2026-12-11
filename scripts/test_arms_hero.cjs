@@ -122,7 +122,7 @@ levels.me=30;specs.me='prot';assert.deepEqual(plain(call("armsLoadout('me')")),{
 specs.me='arms';context.ARMS_HERO_MODE=false;
 assert.deepEqual(plain(call("armsLoadout('me')")),{});assert.equal(call('armsHeroPanel()'),'');
 const keyBegin=source.indexOf('  const ARMS_HERO_MODE =');
-const keyEnd=source.indexOf('  /* Все зоны игры.',keyBegin);
+const keyEnd=source.indexOf('  const S = {',keyBegin);
 assert.ok(keyBegin>=0&&keyEnd>keyBegin);
 const original=JSON.stringify({chars:[{id:'keep'}]}),values=new Map([['azeroth-ab-setup-v5',original]]),keys=[];
 const keyCode=source.slice(keyBegin,keyEnd);

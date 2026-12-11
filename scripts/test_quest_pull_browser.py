@@ -23,7 +23,7 @@ hook = r'''
     slots: st.enemies.filter(function (e) { return e.hp > 0; }).map(function (e, i) { return e.slot != null ? e.slot : st.enemies.indexOf(e); }) }; };
   window.__pullActions = function (n) { st.actions = n; };
   window.__pullPrep = function () { $('result').hidden = true; toPrep(); };
-  window.__soloNoGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.k !== 'test' && !/dummy/i.test((e.enemies || []).join()) && !(q.goals && q.goals.length); }).map(function (q) { return q.k; }); };
+  window.__soloNoGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.k !== 'test' && !(e.enemies || []).some(function (id) { return B.enemyKind.isDummy(B.ENEMIES[id]); }) && !(q.goals && q.goals.length); }).map(function (q) { return q.k; }); };
   window.__soloGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.goals && q.goals.length; }).length; };
   window.__pullReady = function () { return !!S.hero; };
   window.__pullKill = function () { const e = st.enemies.find(function (x) { return x.hp > 0; }); e.hp = 0; renderPull(); return e.key; };

@@ -1,5 +1,6 @@
 {
  "zone": "wetlands",
+ "map": {"key": "wetlands_route", "name": "Болотина", "short": "Болотина", "entry": "wt_inn", "lv": "20–32", "icon": "⚓", "wm": [50, 40], "intro": ["✦", "Болотина: Менетил, раскопки Вельгара, Дун Модр и лагеря Драконьей Пасти. Задания для 20–32 уровня."]},
  "game": [
   {"k": "wt_banners", "classic": 464, "need": ["wt_report"], "minLevel": 23, "new": true, "quest": {"t": "wt_dig", "d": "wt_angerfang", "e": "wt_dig", "npc": "капитан Крепкий Кулак", "goals": [{"count": 8, "enemy": "wt_dmgrunt", "kind": "collect", "label": "Боевое знамя клана Драконьей Пасти"}], "englishName": "War Banners"}, "enc": {"name": "Боевые знамена", "place": "Лагерь Драконьей Пасти", "scene": "forest", "level": 26, "size": 1, "type": "solo", "enemies": ["wt_dmgrunt", "wt_dmscout"], "text": "Капитан хочет лишить орков их знамён. Принеси боевые знамёна Драконьей Пасти.", "enrage": {"after": 130, "every": 10, "step": 0.15}}},
   {"k": "wt_blisters", "classic": 275, "need": ["wt_flint"], "minLevel": 20, "new": true, "quest": {"t": "wt_green", "d": "wt_green", "e": "wt_green", "npc": "Ретиль Страж Природы", "goals": [{"count": 8, "enemy": "wt_fen", "kind": "kill", "label": "Трясинный ползун"}], "englishName": "Blisters on The Land"}, "enc": {"name": "Нарывы на теле земли", "place": "Луга Стража Природы", "scene": "forest", "level": 26, "size": 1, "type": "solo", "enemies": ["wt_fen", "wt_fen"], "text": "Болотные ползуны отравляют луга Стража. Страж просит уничтожить их.", "enrage": {"after": 130, "every": 10, "step": 0.15}}},
@@ -90,9 +91,9 @@
  ],
  "places": {
   "wt_inn": {"x": 11, "y": 58, "name": "Гавань Менетил", "label": "Менетил", "lx": 0, "ly": -5, "z": "wetlands_route"},
-  "wt_ships": {"x": 14, "y": 25, "name": "Корабли Третьего флота", "label": "Третий флот", "lx": 0, "ly": -5, "z": "wetlands_route"},
-  "wt_shore": {"x": 20, "y": 35, "name": "Берег Синежабрых", "label": "Синежабрые", "lx": 0, "ly": -5, "z": "wetlands_route"},
   "wt_wreck": {"x": 8, "y": 64, "name": "Обломки «Летучей Скопы»", "label": "Кораблекрушение", "lx": 0, "ly": -5, "z": "wetlands_route"},
+  "wt_shore": {"x": 20, "y": 35, "name": "Берег Синежабрых", "label": "Синежабрые", "lx": 0, "ly": -5, "z": "wetlands_route"},
+  "wt_ships": {"x": 14, "y": 25, "name": "Корабли Третьего флота", "label": "Третий флот", "lx": 0, "ly": -5, "z": "wetlands_route"},
   "wt_croc": {"x": 20, "y": 49, "name": "Заболоченный залив", "label": "Залив", "lx": 0, "ly": -5, "z": "wetlands_route"},
   "wt_dig": {"x": 38, "y": 48, "name": "Раскопки Вельгара", "label": "Раскопки", "lx": 0, "ly": -5, "z": "wetlands_route"},
   "wt_dunmodr": {"x": 49, "y": 17, "name": "Дун Модр", "label": "Дун Модр", "lx": 0, "ly": -5, "z": "wetlands_route"},
@@ -105,6 +106,8 @@
   "wt_algaz": {"x": 52, "y": 72, "name": "Дун Алгаз", "label": "Дун Алгаз", "lx": 0, "ly": -5, "z": "wetlands_route"}
  },
  "roads": [
+  ["wt_inn", "wt_wreck"],
+  ["wt_wreck", "wt_shore"],
   ["wt_inn", "wt_shore"],
   ["wt_shore", "wt_ships"],
   ["wt_inn", "wt_dig"],

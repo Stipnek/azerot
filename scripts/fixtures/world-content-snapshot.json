@@ -3719,6 +3719,139 @@
    "type": "solo"
   }
  },
+ "intro": {
+  "alterac": [
+   "✦",
+   "Альтеракские горы. В руинах павшего королевства хозяйничают Синдикат и огры Раздробленного Хребта."
+  ],
+  "duskwood": [
+   "🌫️",
+   "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье."
+  ],
+  "elwynn": [
+   "🌲",
+   "Армия короля ушла на войну, и лес у стен Штормграда остался почти без защиты. Гноллы грабят фермы, кобольды заняли шахты, а в тенях орудует банда Дефиас. Стража Златоземья просит помощи."
+  ],
+  "hillsbrad": [
+   "✦",
+   "Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката."
+  ],
+  "redridge": [
+   "⛰️",
+   "Горный край к востоку от Элвинна. Орки Чёрной горы и гноллы Красной Гривы теснят Озёрную Луку, мост через озеро так и не достроен. Стража городка ждёт подмоги."
+  ],
+  "tirisfal": [
+   "✦",
+   "Тирисфальские леса. Новые задания пока не добавлены."
+  ],
+  "westfall": [
+   "🌾",
+   "Житницу Штормграда бросили без защиты. Фермы захватило Братство Справедливости — Дефиас, по полям бродят их механические жнецы. Народное ополчение на Сторожевом холме едва держится. Узнай, кто стоит за Дефиас."
+  ],
+  "wetlands_route": [
+   "✦",
+   "Болотина: Менетил, раскопки Вельгара, Дун Модр и лагеря Драконьей Пасти. Задания для 20–32 уровня."
+  ]
+ },
+ "placeOrder": [
+  "echo",
+  "valley",
+  "abbey",
+  "nvine",
+  "jasper",
+  "goldshire",
+  "westbrook",
+  "fargo",
+  "stonefield",
+  "maclure",
+  "fedge",
+  "westfall",
+  "thomas",
+  "lake",
+  "village",
+  "bpatch",
+  "azora",
+  "mirror",
+  "crystal",
+  "eastvale",
+  "tavern",
+  "poly",
+  "saldean",
+  "furlbrow",
+  "jangolode",
+  "sentinel",
+  "lighthouse",
+  "beach",
+  "moonbrook",
+  "deadm",
+  "dagger",
+  "jansen",
+  "gnollcamp",
+  "corners",
+  "lakeshire",
+  "rlake",
+  "bridge",
+  "sawmill",
+  "keep",
+  "tower",
+  "rgnolls",
+  "orcs",
+  "cave",
+  "herb",
+  "dw_town",
+  "dw_cross",
+  "dw_road",
+  "dw_cemetery",
+  "dw_raven",
+  "dw_hermit",
+  "dw_mine",
+  "dw_orchard",
+  "dw_farm",
+  "dw_manor",
+  "dw_hollow",
+  "dw_ogres",
+  "dw_river",
+  "dw_sven",
+  "dw_mary",
+  "dw_tranquil",
+  "dw_forlorn",
+  "wt_inn",
+  "wt_wreck",
+  "wt_shore",
+  "wt_ships",
+  "wt_croc",
+  "wt_dig",
+  "wt_dunmodr",
+  "wt_thandol",
+  "wt_tomb",
+  "wt_green",
+  "wt_moss",
+  "wt_angerfang",
+  "wt_nekrosh",
+  "wt_algaz",
+  "tg_brill",
+  "hb_southshore",
+  "hb_fields",
+  "hb_southpoint",
+  "hb_darrow",
+  "hb_tarren",
+  "hb_durnholde",
+  "hb_nethander",
+  "hb_mine",
+  "hb_river",
+  "hb_garok",
+  "hb_estrand",
+  "hb_wstrand",
+  "al_gallows",
+  "al_strahnbrad",
+  "al_ruins",
+  "al_crushridge",
+  "al_dalaran",
+  "al_growless",
+  "al_sofera",
+  "al_foothills",
+  "al_dandred"
+ ],
  "places": {
   "abbey": {
    "lx": 0,
@@ -8766,14 +8899,6 @@
    "dw_river"
   ],
   [
-   "wt_inn",
-   "wt_wreck"
-  ],
-  [
-   "wt_wreck",
-   "wt_shore"
-  ],
-  [
    "dw_sven",
    "dw_river"
   ],
@@ -8796,6 +8921,14 @@
   [
    "dw_tranquil",
    "dw_hollow"
+  ],
+  [
+   "wt_inn",
+   "wt_wreck"
+  ],
+  [
+   "wt_wreck",
+   "wt_shore"
   ],
   [
    "wt_inn",
@@ -8949,6 +9082,26 @@
    "al_ruins",
    "al_crushridge"
   ]
+ ],
+ "zoneKeys": [
+  "elwynn",
+  "westfall",
+  "redridge",
+  "duskwood",
+  "wetlands_route",
+  "tirisfal",
+  "hillsbrad",
+  "alterac"
+ ],
+ "zoneOrder": [
+  "elwynn",
+  "westfall",
+  "redridge",
+  "duskwood",
+  "wetlands_route",
+  "tirisfal",
+  "hillsbrad",
+  "alterac"
  ],
  "zones": {
   "alterac": {

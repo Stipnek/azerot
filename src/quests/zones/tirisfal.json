@@ -1,0 +1,10 @@
+{
+ "zone": "tirisfal",
+ "map": {"key": "tirisfal", "name": "Тирисфальские леса", "short": "Тирисфальские леса", "entry": "tg_brill", "lv": "1–10", "icon": "✦", "wm": [30, 12], "intro": ["✦", "Тирисфальские леса. Новые задания пока не добавлены."]},
+ "game": [],
+ "classic": [],
+ "places": {
+  "tg_brill": {"x": 60, "y": 52, "name": "Брилл", "label": "Брилл", "lx": 0, "ly": -5, "z": "tirisfal"}
+ },
+ "roads": []
+}
