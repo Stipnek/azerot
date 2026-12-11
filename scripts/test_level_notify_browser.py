@@ -26,7 +26,7 @@ try:
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         for name, vp, dpr in (('phone', {'width': 412, 'height': 915}, 2), ('desktop', {'width': 1280, 'height': 800}, 1)):
             opts = {'viewport': vp, 'device_scale_factor': dpr}
-            c = b.new_context(**opts); c.add_init_script(AUDIO); pg = c.new_page(); errors = []
+            c = b.new_context(**opts); c.add_init_script(AUDIO); c.add_init_script('Math.random=()=>0.99;'); pg = c.new_page(); errors = []  # no random road ambush on the turn-in walk (5% per walk, travel in script-06/280), as in test_quest_mechanics_browser.py
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(6)-1;localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:true,compAll:false,allQ:true}))}", {'k': KEY, 'h': hero})

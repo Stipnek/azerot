@@ -39,7 +39,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp, dpr in (('phone', {'width': 412, 'height': 915}, 2), ('desktop', {'width': 1280, 'height': 800}, 1)):
-            c = b.new_context(viewport=vp, device_scale_factor=dpr); pg = c.new_page(); errors = []
+            c = b.new_context(viewport=vp, device_scale_factor=dpr); c.add_init_script('Math.random=()=>0.99;'); pg = c.new_page(); errors = []  # no random road ambush on the turn-in walk (5% per walk, travel in script-06/280), as in test_quest_mechanics_browser.py
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
             # A) level 9 -> 10 through a quest
