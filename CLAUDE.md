@@ -6,13 +6,24 @@ The owner wants a full, evidence-backed revision of this project, followed by bu
 
 Read in order:
 1. README.md
-2. DEVELOPMENT.md, especially the release boundary
-3. docs/INDEX.md
-4. docs/AI-HANDOFF.md
-5. docs/REVIEW-MAP.md
-6. docs/OPEN-WORK.md
-7. docs/reading-source.md
+2. docs/PLAN.md (the single plan and its rules)
+3. DEVELOPMENT.md, especially the release boundary
+4. docs/INDEX.md
+5. docs/AI-HANDOFF.md
+6. docs/REVIEW-MAP.md
+7. docs/OPEN-WORK.md
+8. docs/reading-source.md
 Then read the design documents, corrections, implementation and tests relevant to the task.
+
+## Plan discipline (owner 2026-12-11)
+
+The single plan is [docs/PLAN.md](docs/PLAN.md): read it after README and before the other documents. Its rules bind every session:
+- Compare the owner's request with «Сейчас». If it is neither the current task nor a bug from play, tell the owner plainly that it departs from the plan and what it pushes back; record the change in the plan's journal only after the owner agrees. Never switch silently.
+- One task in progress; no new branch while the previous PR is neither merged nor explicitly deferred.
+- PRs up to ~1500 lines of code and tests; split larger work. No direct pushes to main. A red check stops the merge.
+- No new layer over old code or data (fix-up passes, new style files that override old ones, `<style>` injected from JS); change the owning source, or record the debt in the plan's «Висящие хвосты».
+- At the end of a session update PLAN.md and replace AI-HANDOFF.md (history goes to `docs/archive/ai-handoff-history.md`).
+If you notice the work drifting from the plan, say so to the owner, even if nobody asked.
 
 ## Roles
 
