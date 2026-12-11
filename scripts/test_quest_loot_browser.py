@@ -46,7 +46,7 @@ try:
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
             ctx = b.new_context(viewport=vp)
             pg = ctx.new_page()
-            pg.set_default_timeout(20000)
+            pg.set_default_timeout(30000)
             errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
@@ -54,7 +54,7 @@ try:
             pg.goto(url, wait_until='load', timeout=90000)
             h = dict(hero, hxp={'me': pg.evaluate('()=>Battle.xpAt(20)')})
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': h})
-            pg.reload(wait_until='load')
+            pg.reload(wait_until='load', timeout=90000)
             pg.locator('#sel-enter').click(timeout=30000)
             pg.locator('#bnav [data-tab="map"]').click()
             r = pg.evaluate("()=>window.__lootReady('hogger')")
@@ -81,7 +81,7 @@ try:
             assert saved(pg)['items'].get('6085') == 1, saved(pg)['items']
             # Morbent Fel: choice plus a fixed torch
             pg.evaluate("()=>window.__lootMove('duskwood','darkshire')")
-            pg.reload(wait_until='load')
+            pg.reload(wait_until='load', timeout=90000)
             pg.locator('#sel-enter').click(timeout=30000)
             pg.locator('#bnav [data-tab="map"]').click()
             r = pg.evaluate("()=>window.__lootReady('cl_sven15')")

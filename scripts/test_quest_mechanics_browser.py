@@ -114,6 +114,8 @@ try:
             page.wait_for_function('(k)=>window.__qg.info(k).state===2&&!window.__qg.info(k).walking', arg=k, timeout=20000)
             radios = page.locator('#qsheet:not([hidden]) .az-quest-loot-box input[type=radio]')
             radios.first.wait_for(timeout=20000)
+            if page.locator('#pop:not([hidden])').count():  # first arrival in Redridge shows the zone intro over the card
+                page.locator('#pop-x').click()
             assert radios.count() == 3, radios.count()
             radios.first.check(); page.locator('#q-turn').click()
             page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
