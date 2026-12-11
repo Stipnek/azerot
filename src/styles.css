@@ -398,6 +398,16 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .mapw { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (max-width: 720px) { .mapw { grid-template-columns: 1fr; } }
 .map { position: relative; aspect-ratio: 4 / 5; width: 100%; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; background: #6f9a4e center / cover no-repeat; } /* zone art: src/assets/<zone>.png via src/core/world-maps.js (2026-12-11) */
+.map-sc { position: absolute; inset: 0; overflow: hidden; } /* zoom (2026-12-11): #map is the layer inside, --mz times the frame */
+.map.zoomed .map-sc { overflow: auto; overscroll-behavior: contain; scrollbar-width: none; cursor: grab; }
+.map-sc::-webkit-scrollbar { display: none; }
+.map-ly { position: relative; width: calc(var(--mz, 1) * 100%); height: calc(var(--mz, 1) * 100%); }
+.map-ui { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
+.map-ui > * { pointer-events: auto; }
+.mzb { position: absolute; left: 8px; top: 8px; display: grid; gap: 4px; }
+.mzb button { width: 34px; height: 34px; padding: 0; font: inherit; font-size: 20px; font-weight: 700; line-height: 1; color: #f3e9d0; background: #1c241ae0; border: 1px solid #ffd75e; border-radius: 8px; cursor: pointer; }
+.mzb button:disabled { opacity: .4; cursor: default; }
+.map.walking .mzb { display: none; }
 .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 34px; text-align: center; line-height: 1.1; }
 .qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; color: #ffd75e; text-shadow: none; }

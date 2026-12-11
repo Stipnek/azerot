@@ -5,10 +5,10 @@
     $('w-head').innerHTML = '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>💎 Камни призыва: ' + tv0.st + '</span>' : ''; })() + bar;
   }
   __AZEROT_CORE_WORLD_MAPS__
-  PLACES.lighthouse.x = 13;
-  PLACES.lighthouse.y = 65;
-  PLACES.lighthouse.lx = 5;
-  PLACES.lighthouse.ly = -3;
+  PLACES.lighthouse.x = 31;
+  PLACES.lighthouse.y = 86;
+  PLACES.lighthouse.lx = 0;
+  PLACES.lighthouse.ly = -5;
   ZONE_INTRO.wetlands_route = ['✦', 'Болотина: Менетил, раскопки Вельгара, Дун Модр и лагеря Драконьей Пасти. Задания для 20–32 уровня.'];
   const MAP_SVG = '';
   function renderMap() {
@@ -165,6 +165,8 @@
   $('bnav').addEventListener('click', function (ev) { if (S.walk || S.amb) return; const b = ev.target.closest('[data-tab]'); if (b) showWorld(b.dataset.tab); });
   $('world').addEventListener('click', function (ev) {
     if (S.amb) return;
+    const mz = ev.target.closest('[data-mz]');
+    if (mz) { if (!S.walk) mapZoomStep(Number(mz.dataset.mz)); return; }
     if (S.walk) { S.walk.skip(); return; }
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { crossZone(zg.dataset.zgo, function () { renderMap(); }); return; }

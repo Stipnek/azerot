@@ -196,7 +196,7 @@
       renderMap(); elwynnGatherMsg(C.msg.won);
     }, C.guard ? { enemies: C.guard } : null);
     if (B.ENCOUNTERS.ambush) { B.ENCOUNTERS.ambush.name = C.msg.ambush; B.ENCOUNTERS.ambush.text = C.guarded ? C.msg.ambush : 'На тебя напали во время сбора'; }
-    const ax = $('map').querySelector('.ambx'); if (ax) ax.textContent = '⚔ Нападение!';
+    const ax = $('mapui').querySelector('.ambx'); if (ax) ax.textContent = '⚔ Нападение!';
   }
   function elwynnGatherStyle() {
     if (document.getElementById('az-gather-style')) return;
