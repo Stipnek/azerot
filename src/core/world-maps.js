@@ -14,7 +14,7 @@
   ZONES.wetlands_route.short = 'Болотина';
   ZONES.wetlands_route.lv = '20–32';
   ZONES.tirisfal = { name: 'Тирисфальские леса', short: 'Тирисфальские леса', entry: 'tg_brill', lv: '1–10', icon: '✦', wm: [30, 12] };
-  PLACES.tg_brill = { x: 61, y: 52, name: 'Брилл', label: 'Брилл', lx: 0, ly: 5, z: 'tirisfal' };
+  PLACES.tg_brill = { x: 60, y: 52, name: 'Брилл', label: 'Брилл', lx: 0, ly: -5, z: 'tirisfal' };
   if (!ZONE_KEYS.includes('tirisfal')) ZONE_KEYS.push('tirisfal');
   /* 2026-12-10: Hillsbrad Foothills, owner's art; places, roads and quests come from the quest machine (src/quests/zones/hillsbrad.json). */
   ZONES.hillsbrad = { name: 'Предгорья Хилсбрада', short: 'Хилсбрад', entry: 'hb_southshore', lv: '28–35', icon: '✦', wm: [34, 29] };
