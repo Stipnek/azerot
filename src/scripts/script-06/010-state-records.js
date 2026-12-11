@@ -1,5 +1,7 @@
   /* Все зоны игры. Чтобы добавить локацию: 1) впиши её ключ сюда, 2) добавь запись в ZONES (имя, вход, уровни, пин на карте мира wm:[x,y] и значок icon), 3) добавь места в NEWP и квесты. Пин и счётчик заданий на карте мира подставятся сами. */
-  const ZONE_KEYS = ['elwynn', 'westfall', 'redridge', 'duskwood', 'stormwind', 'wetlands_route', 'tirisfal'];
+  /* Saves are read in 060 before src/core/world-maps.js registers its zones, so every zone a hero can stand in must be listed here,
+     or a hero saved there is moved to Elwynn on reload (Hillsbrad and Alterac until 2026-12-11). */
+  const ZONE_KEYS = ['elwynn', 'westfall', 'redridge', 'duskwood', 'stormwind', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac'];
   const S = { party: ['warrior', 'priest', 'mage'], main: 'warrior', enc: 'hogger', specs: {}, level: 1, auto: false, testClear: false, hero: null, chars: [], cur: null, allQ: false, allSpecs: false, compAll: true, tab: 'map', pick: null, qsel: null, rosPage: 0, selPage: 0 };
   /* Деньги хранятся у персонажа; S.money всегда деньги активного героя. */
   Object.defineProperty(S, 'money', { get: function () { return S.hero ? S.hero.money || 0 : 0; }, set: function (v) { if (S.hero) S.hero.money = Math.max(0, Math.round(v)); } });
