@@ -21,6 +21,9 @@ try:
             page.route('https://**/*', lambda route: route.abort())
             page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
             expect(page.locator('#create')).to_be_visible()
+            # PLAN.md Х3: every quest of the quest machine (restore/new) reached the game.
+            skipped = page.evaluate('window.__azQuestMachineSkipped')
+            assert skipped == [], ('quest machine quests missing from the game', skipped)
             page.locator('#cr48-races [data-race="human"]').click()
             page.locator('#cr-go').click()
             page.locator('[data-crcls="warrior"]').click()
