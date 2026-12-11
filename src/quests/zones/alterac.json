@@ -54,14 +54,14 @@
   {"id": 9860, "title": "The New Directive", "level": 70, "status": "cut", "why": "после Classic 1.12 (Burning Crusade или Season of Discovery)"}
  ],
  "places": {
-  "al_gallows": {"x": 45, "y": 70, "name": "Перекрёсток с виселицей", "label": "Виселица", "lx": 0, "ly": 7, "z": "alterac"},
-  "al_strahnbrad": {"x": 70, "y": 42, "name": "Странбрад", "label": "Странбрад", "lx": 0, "ly": 8, "z": "alterac"},
-  "al_ruins": {"x": 45, "y": 35, "name": "Руины Альтерака", "label": "Руины Альтерака", "lx": 0, "ly": 9, "z": "alterac"},
-  "al_crushridge": {"x": 70, "y": 16, "name": "Крепость Раздробленного Хребта", "label": "Раздробленный Хребет", "lx": 0, "ly": 8, "z": "alterac"},
-  "al_dalaran": {"x": 15, "y": 45, "name": "Даларан", "label": "Даларан", "lx": 0, "ly": 10, "z": "alterac"},
-  "al_growless": {"x": 20, "y": 80, "name": "Пещера йети", "label": "Пещера йети", "lx": 0, "ly": 7, "z": "alterac"},
-  "al_sofera": {"x": 80, "y": 76, "name": "Лагерь Синдиката", "label": "Лагерь Синдиката", "lx": 0, "ly": 7, "z": "alterac"},
-  "al_foothills": {"x": 55, "y": 90, "name": "Альтеракские предгорья", "label": "Предгорья", "lx": 0, "ly": -6, "z": "alterac"},
+  "al_gallows": {"x": 49, "y": 57, "name": "Перекрёсток с виселицей", "label": "Виселица", "lx": 0, "ly": 7, "z": "alterac"},
+  "al_strahnbrad": {"x": 76, "y": 41, "name": "Странбрад", "label": "Странбрад", "lx": 0, "ly": 8, "z": "alterac"},
+  "al_ruins": {"x": 50, "y": 27, "name": "Руины Альтерака", "label": "Руины Альтерака", "lx": 0, "ly": 9, "z": "alterac"},
+  "al_crushridge": {"x": 82, "y": 14, "name": "Крепость Раздробленного Хребта", "label": "Раздробленный Хребет", "lx": 0, "ly": 8, "z": "alterac"},
+  "al_dalaran": {"x": 15, "y": 33, "name": "Даларан", "label": "Даларан", "lx": 0, "ly": 10, "z": "alterac"},
+  "al_growless": {"x": 19, "y": 56, "name": "Пещера йети", "label": "Пещера йети", "lx": 0, "ly": 7, "z": "alterac"},
+  "al_sofera": {"x": 73, "y": 68, "name": "Лагерь Синдиката", "label": "Лагерь Синдиката", "lx": 0, "ly": 7, "z": "alterac"},
+  "al_foothills": {"x": 53, "y": 90, "name": "Альтеракские предгорья", "label": "Предгорья", "lx": 0, "ly": -6, "z": "alterac"},
   "al_dandred": {"x": 30, "y": 12, "name": "Усадьба Перенольдов", "label": "Усадьба", "lx": 0, "ly": 7, "z": "alterac"}
  },
  "roads": [
