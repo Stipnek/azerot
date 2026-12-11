@@ -9,7 +9,8 @@
 | Квесты: записи, бои (`enc`), сбор, сопровождение, порядок | `src/quests/zones/*.json` → `scripts/build_quest_data.py` → `src/generated/quest-data.json`; применение — `script-06/370-late-passes-boot.js` ([MACHINE.md](quests/MACHINE.md)) |
 | Обучающие квесты (4 у инструктора Златоземья) | записи с `"tutorial": true` в `src/quests/zones/elwynn.json`; действия — `tutorialHire`, `completeTutorialParty` в `script-06/260-world-content.js` |
 | Классы, умения, враги, бои движка, опыт, кривые | `src/scripts/script-05/*.js` (участки ниже) |
-| Места, дороги, зоны карты | `script-06/260-world-content.js`, `280-zones-travel.js`, `src/core/world-maps.js` (перенос в данные — ЧИСТКА-1) |
+| Зоны, места, дороги, тексты входа в зону | `map`, `places`, `roads` в `src/quests/zones/*.json` (тот же генератор); строятся в `script-06/260-world-content.js` и `280` (`ZONE_INTRO`); арт карт — `src/core/world-maps.js` |
+| Что такое враг (манекен, учебная цель) | `src/core/enemies.js` → `ENEMY_KIND` в движке, `Battle.enemyKind` снаружи |
 | Таверна: услуги, каталог героев | `script-06/270-tavern-catalog.js`, стили `src/styles-23.css` |
 | Сохранение героя и его поля | `script-06/060-starter-load-save.js` (`cleanChar`) |
 | Создание героя, выбор фракции, выбор персонажа | `script-06/250-create-select.js`; `script-09` (галерея образов, `looks-`), `script-10` (фракции, `faction-`), `script-11` (выбор/удаление, `charsel-`), `script-12` (гербы, `crest-`); стили `creator-`/`screen-` в `styles-13…15, 19` |

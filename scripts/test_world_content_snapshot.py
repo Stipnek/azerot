@@ -23,7 +23,8 @@ ANCHOR = '  if (S.chars.length) showSelect(); else openCreate();'
 HOOK = '''  window.__azWorldContent = function () {
     const keys = new Set(QUESTS.map(function (q) { return q.k; })), enc = {};
     Object.keys(B.ENCOUNTERS).forEach(function (k) { if (keys.has(k)) enc[k] = B.ENCOUNTERS[k]; });
-    return JSON.stringify({ quests: QUESTS, encounters: enc, places: PLACES, roads: ROADS, zones: ZONES });
+    return JSON.stringify({ quests: QUESTS, encounters: enc, places: PLACES, roads: ROADS, zones: ZONES,
+      placeOrder: Object.keys(PLACES), zoneOrder: Object.keys(ZONES), zoneKeys: ZONE_KEYS, intro: ZONE_INTRO });
   };
 '''
 
@@ -51,7 +52,8 @@ def dump():
         finally:
             srv.shutdown()
     assert not errors, errors
-    # Quest order is the journal order; places, encounters and zones are maps.
+    # Quest order is the journal order; places, encounters and zones are maps, their key order is kept in placeOrder,
+    # zoneOrder and zoneKeys (map pins and the zone list are drawn in that order).
     return data
 
 

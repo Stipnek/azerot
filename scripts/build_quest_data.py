@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands', 'hillsbrad', 'alterac']
+# Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
+ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 REPORT = ROOT / 'docs/quests/machine'
@@ -34,7 +35,8 @@ ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
 # origin/source/adaptation: where the quest comes from; classicId, drop, gather: as named.
 QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'goalGate', 'tutorial'}
 ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage', 'xpMult'}  # xpMult: tutorial fights
-PLACE_KEYS = {'x', 'y', 'name', 'label', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key
+PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name) and edge (a CSS class edge-<value> on the label, e.g. 'right') are optional
+MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'icon', 'wm', 'intro']  # a zone: game key, names, entry place, level range, icon, world-map pin, [icon, text] on first entry
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
 GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
               'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
@@ -62,7 +64,10 @@ def load():
         zones[z].setdefault('enemies', {})
         zones[z].setdefault('places', {})
         zones[z].setdefault('roads', [])
-    snaps = {z: json.loads((ROOT / 'src/quests/classic' / (z + '.json')).read_text(encoding='utf-8')) for z in ZONES}
+    snaps = {}
+    for z in ZONES:
+        f = ROOT / 'src/quests/classic' / (z + '.json')
+        snaps[z] = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {'quests': []}  # a zone without Classic quests yet
     return zones, snaps
 
 
@@ -87,9 +92,16 @@ def check(zones, snaps):
                 errors.append(f'{z}: {g["k"]}: need (list) and minLevel (int) are required')
             errors += [f'{z}: {g["k"]}: {e}' for e in check_shape(g)]
             game[g['k']] = dict(g, zone=z)
+        m = zones[z].get('map')
+        if not isinstance(m, dict) or list(m) != MAP_KEYS or not isinstance(m['wm'], list) or len(m['wm']) != 2:
+            errors.append(f'{z}: map needs exactly {MAP_KEYS} in this order, wm [x, y]')
+        elif m['entry'] not in zones[z]['places']:
+            errors.append(f'{z}: map entry {m["entry"]} is not a place of this zone')
         for k, p in zones[z]['places'].items():
-            if set(p) != PLACE_KEYS or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
-                errors.append(f'{z}: place {k}: needs exactly {sorted(PLACE_KEYS)}, x and y in 0..100')
+            if isinstance(m, dict) and p.get('z') != m.get('key'):
+                errors.append(f'{z}: place {k}: z must be the zone key {m.get("key")}')
+            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge'} or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
+                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge), x and y in 0..100')
         for r in zones[z]['roads']:
             if not (isinstance(r, list) and len(r) == 2 and all(isinstance(x, str) for x in r)):
                 errors.append(f'{z}: road {r}: a pair of place keys')
@@ -187,7 +199,7 @@ def check_shape(g):
     return out
 
 
-def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None):
+def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None):
     quests, xp = {}, {}
     for k, g in sorted(game.items()):
         value = g.get('xp')
@@ -209,7 +221,8 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         if value:
             xp[k] = value
     # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'places': places or {}, 'roads': roads or [], 'enemies': enemies, 'quests': quests, 'order': list(game),
+    # zones, places and roads: the whole world map, in zone order (the game has no other source of them).
+    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'enemies': enemies, 'quests': quests, 'order': list(game),
                        'items': {str(i): items[i] for i in sorted(items or {})}}, ensure_ascii=False, separators=(',', ':'))
     return data, json.dumps(xp, separators=(',', ':'))
 
@@ -369,13 +382,20 @@ def main(argv):
                 raise SystemExit(f'Quest machine checks failed:\n{z}: place {k} defined twice')
             places[k] = p
         roads += zones[z]['roads']
+    for r in roads:
+        if r[0] not in places or r[1] not in places:
+            raise SystemExit(f'Quest machine checks failed:\nroad {r}: both ends must be places')
+    world = [zones[z]['map'] for z in ZONES]
+    lost = [f'{k}: place {g["quest"].get(f)} ({f})' for k, g in game.items() for f in ('t', 'd', 'e') if g['quest'].get(f) and g['quest'][f] not in places]
+    if lost:
+        raise SystemExit('Quest machine checks failed: quest places that are no place of any zone:\n' + '\n'.join(lost))
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
     loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards)
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
-    data, xp = build(game, classic, enemies, places, roads, per_quest, items)
+    data, xp = build(game, classic, enemies, places, roads, per_quest, items, world)
     if '--check' in argv:
         if not OUT_DATA.exists() or OUT_DATA.read_text(encoding='utf-8') != data or not OUT_XP.exists() or OUT_XP.read_text(encoding='utf-8') != xp:
             raise SystemExit('Quest data is out of date: run python3 scripts/build_quest_data.py')

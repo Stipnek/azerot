@@ -17,7 +17,7 @@ assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
 hook = r'''
   window.__pets = function () { return Object.keys(B.PETS).map(function (k) { return { k: k, html: unitBadge({ side: 'hero', pet: true, spec: k, icon: B.PETS[k].icon }) }; }); };
   window.__enrage = function () { return cardEffIcon({ kind: 'enrage', name: 'Ярость', icon: '😡' }); };
-  window.__icons = function () { return Object.keys(B.ENEMIES).map(function (k) { const e = B.ENEMIES[k]; return { k: k, dummy: !!e.dummy || /dummy/i.test(k), html: unitBadge({ side: 'enemy', key: k, icon: e.icon }) }; }); };
+  window.__icons = function () { return Object.keys(B.ENEMIES).map(function (k) { const e = B.ENEMIES[k]; return { k: k, dummy: !!e.dummy || B.enemyKind.isDummy(e), html: unitBadge({ side: 'enemy', key: k, icon: e.icon }) }; }); };
 '''
 html = html.replace(anchor, hook + anchor, 1)
 src = Path('src/scripts/script-06/100-icons-registry.js').read_text(encoding='utf-8')

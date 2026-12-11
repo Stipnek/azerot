@@ -1,6 +1,4 @@
   /* Tavern: services, animated free summon, full hero catalogue. */
-  PLACES.tavern={x:30,y:45,name:'Таверна: призыв героев',label:'Таверна',lx:0,ly:-5,z:'elwynn'};
-  PLACES.poly={x:24,y:52,name:'Полигон: тренировочные манекены',label:'Полигон',lx:0,ly:-5,z:'elwynn'};
   function tavernCanFree(){const c=S.hero;return !!c&&!c.firstRecruit&&!qDone('tutorial_hire')&&Object.keys(c.tav?.coll||{}).length===0;}
   function openCatalog(){showWorld('party');[...document.querySelectorAll('#prep .az-modes button')].find(b=>b.textContent==='Каталог')?.click();}
   function tavernServices(){

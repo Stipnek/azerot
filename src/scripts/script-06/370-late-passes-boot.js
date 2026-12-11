@@ -7,13 +7,6 @@
   (function () {
     /* QUEST_DATA: 020-quest-gear-inventory.js */
     const present = new Set(QUESTS.map(function (q) { return q.k; }));
-    Object.keys(QUEST_DATA.places || {}).forEach(function (k) {
-      const p = QUEST_DATA.places[k];
-      if (ZONES[p.z]) PLACES[k] = Object.assign({}, PLACES[k] || {}, p);
-    });
-    (QUEST_DATA.roads || []).forEach(function (r) {
-      if (PLACES[r[0]] && PLACES[r[1]] && !ROADS.some(function (x) { return (x[0] === r[0] && x[1] === r[1]) || (x[0] === r[1] && x[1] === r[0]); })) ROADS.push([r[0], r[1]]);
-    });
     Object.keys(QUEST_DATA.enemies || {}).forEach(function (k) {
       const e = QUEST_DATA.enemies[k];
       if (!B.ENEMIES[k] && B.ENEMIES[e.base]) B.ENEMIES[k] = Object.assign({}, B.ENEMIES[e.base], e.set);

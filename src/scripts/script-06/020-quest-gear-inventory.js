@@ -206,6 +206,9 @@
   /* Квестовая машина (владелец 2026-12-10, docs/quests/MACHINE.md): данные квестов из файлов зон. var, а не const: загрузка сохранения (060)
      чистит инвентарь по worldQuestItems раньше, чем идут поздние проходы (370), и части скрипта проверяются в тестах по отдельности. */
   var QUEST_DATA = __AZEROT_DATA_QUEST_DATA__;
+  /* The zones of the game, in order (src/quests/zones/*.json, map.key). Saves are read in 060: a hero standing in a zone missing here
+     is moved to Elwynn. To add a zone: a zone file with map, places and roads (docs/quests/MACHINE.md), its art in src/core/world-maps.js. */
+  const ZONE_KEYS = QUEST_DATA.zones.map(function (z) { return z.key; });
   /* LOOT-01: предметы наград Classic из квестовой машины (scripts/loot_extract.py → build_quest_data.py), id = id предмета Classic.
      Вещь с тем же id, что уже была в игре (Кюлоты Ночного Дозора 2954), получает данные Classic и остаётся на своём месте. */
   (function questLootItems(){
