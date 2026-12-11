@@ -397,7 +397,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .w-head b { font-family: 'Forum', Georgia, serif; font-weight: 400; font-size: 21px; color: var(--cc, var(--ink)); }
 .mapw { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (max-width: 720px) { .mapw { grid-template-columns: 1fr; } }
-.map { position: relative; aspect-ratio: 4 / 5; width: 100%; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; background: #6f9a4e url(data:image/webp;base64,__AZEROT_CSS_ASSET_f4598d7c902d391d7037d23242a86c7c43029d2212d654bc77be2963545991e0__) center / cover no-repeat; }
+.map { position: relative; aspect-ratio: 4 / 5; width: 100%; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; background: #6f9a4e center / cover no-repeat; } /* zone art: src/assets/<zone>.png via src/core/world-maps.js (2026-12-11) */
 .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 34px; text-align: center; line-height: 1.1; }
 .qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; color: #ffd75e; text-shadow: none; }
@@ -688,8 +688,6 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .zt:disabled { opacity: .5; cursor: default; }
 .map.walking .zgo { display: none; }
 .zgo { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 5; max-width: 92%; padding: 6px 14px; font: inherit; font-size: 13.5px; font-weight: 700; color: #2b2216; background: #ffd75e; border: 2px solid #6a4a1e; border-radius: 12px; box-shadow: 0 3px 10px #000a; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.map[data-zone="westfall"] { background-image: url(data:image/webp;base64,__AZEROT_CSS_ASSET_f70027171237f4f84d76f640bbd8460777bd828c439effd6bce493116937bd24__); }
-.map[data-zone="redridge"] { background-image: url(data:image/webp;base64,__AZEROT_CSS_ASSET_85d75d31016a490c0cab3ffc184ed0ef2d6785b7679d74ef800713c63ba044bb__); }
 .wmb { position: absolute; top: 8px; right: 8px; z-index: 6; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 700; color: #f3e9d0; background: #2b2216; border: 1px solid #8a7a5a; border-radius: 8px; cursor: pointer; }
 .wmb:active { transform: translateY(1px); }
 .map.walking .wmb { display: none; }
@@ -855,7 +853,6 @@ body.navon #prep .roster { flex: 1 1 auto; min-height: 0; display: grid; grid-te
 #az-settings{gap:10px;min-width:0}.az-slider{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;font-size:13px}.az-slider input{width:100%;min-width:0;height:30px;accent-color:var(--gold)}.az-slider output{color:var(--gold)}#az-settings input[type=checkbox],#az-force-night{accent-color:var(--gold)}#az-status{overflow-wrap:anywhere}#az-entry{position:fixed;inset:0;z-index:300;display:grid;place-content:center;text-align:center;padding:25px;color:#efdfad;background:radial-gradient(ellipse at center,#343325,#080d0d)}#az-entry[hidden]{display:none!important}#az-entry h2{color:#efdfad}
 
 /* v55 Duskwood: approved A artwork, embedded offline. */
-.map[data-zone="duskwood"]{background-image:url(data:image/webp;base64,__AZEROT_CSS_ASSET_27837395100e4797c6a395be9c301cf10a76216f88d617fd8722a353a4833d1e__);background-size:100% 100%;background-position:center;}
 .map[data-zone="duskwood"] .town{color:#f1e7c5;text-shadow:0 2px 3px #000,0 0 5px #000;background:#14201f9c;border-radius:4px;padding:1px 3px;}
 .dw-battle-bg{position:absolute;inset:0;background:linear-gradient(#14222b80,#15252138),url(data:image/webp;base64,__AZEROT_CSS_ASSET_27837395100e4797c6a395be9c301cf10a76216f88d617fd8722a353a4833d1e__) center 48%/cover no-repeat;filter:saturate(.78) brightness(.76);}
 
