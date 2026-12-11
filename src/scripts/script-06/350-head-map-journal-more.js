@@ -161,8 +161,8 @@
   $('world').addEventListener('click', function (ev) {
     if (S.amb) return;
     const mz = ev.target.closest('[data-mz]');
-    if (mz) { if (!S.walk) mapZoomStep(Number(mz.dataset.mz)); return; }
-    if (S.walk) { S.walk.skip(); return; }
+    if (mz) { mapZoomStep(Number(mz.dataset.mz)); return; }
+    if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* касание карты в пути — не пропуск */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { crossZone(zg.dataset.zgo, function () { renderMap(); }); return; }
     if (ev.target.closest('[data-wm]')) { wmOpen(); return; }

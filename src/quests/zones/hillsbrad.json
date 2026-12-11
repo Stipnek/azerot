@@ -54,20 +54,20 @@
   "hb_wstrand": {"x": 35, "y": 67, "name": "Западный берег", "label": "Западный берег", "lx": 0, "ly": -5, "z": "hillsbrad"}
  },
  "roads": [
-  ["hb_southshore", "hb_fields"],
-  ["hb_fields", "hb_southpoint"],
-  ["hb_southshore", "hb_mine"],
+  ["hb_southshore", "hb_fields", [[51, 45], [50.5, 40], [45, 41], [40, 42.5]]],
+  ["hb_fields", "hb_southpoint", [[30, 48.5], [24, 49]]],
+  ["hb_southshore", "hb_mine", [[47, 58], [38, 59], [31, 58]]],
   ["hb_mine", "hb_wstrand"],
-  ["hb_southshore", "hb_river"],
+  ["hb_southshore", "hb_river", [[51, 45], [52, 39], [55, 38]]],
   ["hb_river", "hb_darrow"],
-  ["hb_fields", "hb_darrow"],
-  ["hb_darrow", "hb_tarren"],
-  ["hb_darrow", "hb_durnholde"],
+  ["hb_fields", "hb_darrow", [[42, 42], [48, 39]]],
+  ["hb_darrow", "hb_tarren", [[56, 35], [56, 28], [57, 22]]],
+  ["hb_darrow", "hb_durnholde", [[57, 36], [61, 40], [66, 43], [71, 44]]],
   ["hb_durnholde", "hb_nethander"],
-  ["hb_river", "hb_nethander"],
+  ["hb_river", "hb_nethander", [[62, 41], [66, 44], [67, 49]]],
   ["hb_nethander", "hb_garok"],
   ["hb_garok", "hb_estrand"],
-  ["hb_southshore", "hb_estrand"]
+  ["hb_southshore", "hb_estrand", [[51, 45], [52, 39], [57, 37], [62, 41], [66, 44], [65, 55], [63, 62]]]
  ],
  "enemies": {
   "hb_tidehunter": {"base": "murlocWarrior", "set": {"name": "Волнолов из племени Порванного Плавника"}},
