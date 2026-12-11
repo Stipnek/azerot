@@ -17,6 +17,7 @@
   worldMapArtStyle.id = 'az-world-map-art';
   worldMapArtStyle.textContent = Object.keys(WORLD_MAP_ART).map(function (zone) {
     const art = WORLD_MAP_ART[zone];
-    return '#mapv[data-zone="' + zone + '"]{aspect-ratio:' + art.ratio + '!important;height:auto!important;min-height:0!important;}#map[data-zone="' + zone + '"]{background-image:url("' + art.uri + '")!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;aspect-ratio:' + art.ratio + '!important;height:auto!important;min-height:0!important;}';
+    /* Only the zone's data: art and its ratio. How the map is laid out lives in src/styles.css (.map, .map-ly). */
+    return '#mapv[data-zone="' + zone + '"]{--map-ratio:' + art.ratio + '}#map[data-zone="' + zone + '"]{background-image:url("' + art.uri + '")}';
   }).join('');
   document.head.appendChild(worldMapArtStyle);

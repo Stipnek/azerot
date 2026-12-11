@@ -59,6 +59,15 @@ try:
         pg.locator('#sel-enter').click()
         pg.locator('#bnav [data-tab="map"]').click()
         expect(pg.locator('#mapv')).to_have_class(__import__('re').compile(r'\bzoomed\b'))  # phone: zoomed by default
+        # 0. Phone layout (owner 2026-12-11, variant A): the map fills the space down to the navigation, the journal is a sheet
+        #    over the map; collapsed it shows only the selected quest, «Журнал заданий» opens the whole list.
+        box = pg.evaluate('''()=>{const m=document.getElementById('mapv').getBoundingClientRect(),n=document.getElementById('bnav').getBoundingClientRect(),
+          j=document.getElementById('journal').getBoundingClientRect();return {mapH:m.height,gap:n.top-m.bottom,jIn:j.top>m.top&&j.bottom<=m.bottom+1};}''')
+        assert box['mapH'] > 450 and box['gap'] < 30 and box['jIn'], ('map does not fill the phone screen or the journal is not a sheet over it', box)
+        assert pg.locator('#jl .jq:visible').count() == 1
+        pg.locator('#jhandle').click()
+        expect(pg.locator('#journal')).to_have_class(__import__('re').compile(r'\bopen\b'))
+        pg.locator('#jhandle').click()
         # 1. A touch on the map during the walk does not skip it; the camera follows the hero.
         pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('fargo',()=>{window.__arrived=1;});}")
         pg.wait_for_timeout(500)
@@ -88,4 +97,4 @@ try:
 finally:
     srv.shutdown()
     tmp.cleanup()
-print('Map walk: a map touch does not skip the walk, «Пропустить» does; the camera follows the hero; «◎» centres on the hero.')
+print('Map walk: the phone map fills the screen with the journal as a sheet; a map touch does not skip the walk, «Пропустить» does; the camera follows the hero; «◎» centres on the hero.')

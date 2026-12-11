@@ -63,6 +63,8 @@ try:
             r = pg.evaluate("()=>window.__lootReady('hogger')")
             assert r == {'visible': True, 'done': True}, r
             pg.locator('#bnav [data-tab="map"]').click()
+            if not pg.locator('#jl [data-q="hogger"]').is_visible():
+                pg.locator('#jhandle').click()  # phone: the collapsed journal sheet shows only the selected quest
             pg.locator('#jl [data-q="hogger"]').click()
             pg.locator('#qsheet:not([hidden])').wait_for()
             box = pg.locator('.az-quest-loot-box')
@@ -90,6 +92,8 @@ try:
             r = pg.evaluate("()=>window.__lootReady('cl_sven15')")
             assert r['done'], r
             pg.locator('#bnav [data-tab="map"]').click()
+            if not pg.locator('#jl [data-q="cl_sven15"]').is_visible():
+                pg.locator('#jhandle').click()  # phone: the collapsed journal sheet shows only the selected quest
             pg.locator('#jl [data-q="cl_sven15"]').click()
             pg.locator('#qsheet:not([hidden])').wait_for()
             expect(pg.locator('.az-quest-loot-box')).to_contain_text('Ты также получишь')

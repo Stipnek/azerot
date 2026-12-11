@@ -57,6 +57,7 @@
     const jsolo = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort);
     const jgrp = jvis.filter(function (q) { return encOf(q.k).size > 1; }).sort(jsort);
     const jkeep = $('jl').scrollTop;
+    $('jhandle').textContent = 'Журнал заданий · ' + jvis.length;
     $('jl').innerHTML = jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
@@ -162,6 +163,7 @@
     if (S.amb) return;
     const mz = ev.target.closest('[data-mz]');
     if (mz) { mapZoomStep(Number(mz.dataset.mz)); return; }
+    if (ev.target.closest('#jhandle')) { const open = $('journal').classList.toggle('open'); $('jhandle').setAttribute('aria-expanded', open); return; } /* шторка журнала на телефоне */
     if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* касание карты в пути — не пропуск */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { crossZone(zg.dataset.zgo, function () { renderMap(); }); return; }

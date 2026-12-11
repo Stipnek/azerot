@@ -31,7 +31,10 @@ def enter(page,script):
 def open_quest(page,name):
     if page.locator('#qsheet:not([hidden])').count():
         page.locator('#qclose').click()
-    page.locator('#jl [data-q="'+name+'"]').click()
+    row=page.locator('#jl [data-q="'+name+'"]')
+    if not row.is_visible():
+        page.locator('#jhandle').click()  # phone: the collapsed journal sheet shows only the selected quest
+    row.click()
     page.locator('#qsheet:not([hidden])').wait_for()
 try:
     with sync_playwright() as p:
