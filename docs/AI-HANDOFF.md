@@ -12,6 +12,10 @@ Branch `claude/vigilant-heisenberg-v50cz4` (PR #121, not merged; owner's «да�
 - Evidence: world snapshot diff is only the new field on the two quests (`--update` committed); new `scripts/test_quest_actions.cjs` (fails on the old 290); all 77 `test_*.cjs`; `test_new_player_path_browser.py` (8 classes), `test_party_quest_ui.py`, `test_world_map_saves.py` passed locally. The build fingerprint changes (source text changed), by design.
 - Docs: `docs/quests/MACHINE.md` (field), PLAN.md («Сейчас», «Очередь» 2.1, journal).
 
+Owner 2026-12-12: «в лайв не кидать, работать дальше» — cleanup PRs are chained (each from the previous branch), merged only on the owner's word.
+
+Branch `claude/cleanup-late-passes` (from #121, PR open, not merged): cleanup item 2.2. `script-06/370-late-passes-boot.js` split by system on line boundaries: `370-quest-machine` (quest machine applies `QUEST_DATA`), `380-boot-start` (tavern services, desktop journal style, free Deadmines, hero places), `385-soft-update` (version check and «Обновить»), `390-first-screen`; `window.AzerotGear` moved to the end of `360-gear-vendor`. Glued `script-06` sha256 identical, build fingerprint identical (`16947d0a…`, `28f70a95…`, `e3257ccb…`); all `test_*.cjs`, world snapshot, `test_world_map_saves.py` pass. `docs/source-map.md` updated.
+
 ## Next
 
-Owner plays; bugs first (rule 6). After this PR is merged: cleanup item 2.2 (`370-late-passes-boot.js` by systems). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
+Owner plays; bugs first (rule 6). Next cleanup item: 2.3 (engine data in `script-05`: are enemies and fights changed by late passes). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
