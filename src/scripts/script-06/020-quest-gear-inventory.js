@@ -234,13 +234,14 @@
     if (!hero.items || typeof hero.items !== 'object' || Array.isArray(hero.items)) hero.items = {};
     hero.items[id] = total; return true;
   }
-  function sellInventoryItem(hero, id) {
+  /* Продажа count штук из сумки (владелец 2026-12-12: из стака продаётся сразу сколько нужно, не по одной). Надетые копии не продаются. */
+  function sellInventoryItem(hero, id, count) {
     if (typeof vendorSavePending === 'boolean' && vendorSavePending) return false;
-    const item = gearItems.find(function (entry) { return entry.id === id; });
-    if (!hero || S.hero !== hero || !item || !Number.isSafeInteger(item.price) || item.price <= 0 || !bagItemCount(hero, item)) return false;
-    const money = S.money + item.price;
+    const item = gearItems.find(function (entry) { return entry.id === id; }), n = count === undefined ? 1 : count;
+    if (!hero || S.hero !== hero || !item || !Number.isSafeInteger(item.price) || item.price <= 0 || !Number.isSafeInteger(n) || n < 1 || n > bagItemCount(hero, item)) return false;
+    const money = S.money + item.price * n;
     if (!Number.isSafeInteger(money)) return false;
-    const left = inventoryCount(hero.items, id) - 1;
+    const left = inventoryCount(hero.items, id) - n;
     if (left) hero.items[id] = left; else delete hero.items[id];
     S.money = money; return true;
   }

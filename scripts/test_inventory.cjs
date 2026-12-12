@@ -18,6 +18,9 @@ assert.equal(vm.runInContext('sellInventoryItem(h,57001)',c),false);assert.equal
 c=fixture({57001:1});assert.equal(vm.runInContext('sellInventoryItem(h,57001)',c),true);assert.equal(c.h.items[57001],undefined);assert.equal(c.h.money,105);
 /* LOOT-01: Кюлоты Ночного Дозора (2954) — награда Classic с ценой продажи Classic; торговец берёт их, как в Classic. */
 c=fixture({2954:1});const pantsPrice=vm.runInContext('gearItems.find(i=>i.id===2954).price',c);assert.ok(pantsPrice>0);assert.equal(vm.runInContext('sellInventoryItem(h,2954)',c),true);assert.equal(c.h.items[2954],undefined);
+// owner 2026-12-12: a stack sells several at once; worn copies and more than the bag holds are refused.
+c=fixture({57001:6},{chest:57001});assert.equal(vm.runInContext('sellInventoryItem(h,57001,6)',c),false);assert.equal(vm.runInContext('sellInventoryItem(h,57001,0)',c),false);assert.equal(vm.runInContext('sellInventoryItem(h,57001,1.5)',c),false);assert.equal(c.h.items[57001],6);
+assert.equal(vm.runInContext('sellInventoryItem(h,57001,4)',c),true);assert.equal(c.h.items[57001],2);assert.equal(c.h.money,120);assert.equal(vm.runInContext('sellInventoryItem(h,57001,1)',c),true);assert.equal(c.h.items[57001],1);assert.equal(c.h.gear.chest,57001);
 c=fixture({57001:2});c.other={items:{57001:2},gear:{}};assert.equal(vm.runInContext('sellInventoryItem(other,57001)',c),false);
 assert.equal(vm.runInContext('addInventoryItem(h,57001,1)',c),true);assert.equal(c.h.items[57001],3);
 assert.equal(vm.runInContext('addInventoryItem(h,999,1)',c),false);assert.equal(vm.runInContext('addInventoryItem(h,57001,-1)',c),false);
