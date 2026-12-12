@@ -18,7 +18,7 @@ All 79 `scripts/test_*.cjs` pass; `scripts/check_source_edits.py` passes; `build
 
 ## Next
 
-1. Owner: review Э1, answer the two questions in design section 13 (29 unmapped enemies; damage and armor of an enemy fought outside its Classic level).
+1. Owner answered design section 13 (2026-12-12, «А, А»): unmapped enemies with a real Classic creature are split by zone into real creatures (zone quest edits), invented ones stay and are rescaled to the fight level; an enemy outside its Classic level takes damage and armor from the creature class base at the fight level (deliberately unlike the emulator). Owner asked for the PR of Э1.
 2. Э2+Э3 (merge together): inline the module and data (`core_sources.py` + `lib_engine_load.cjs` markers), heroes then enemies on Classic numbers; battle fingerprint `test_arms_proto`, simulators before/after, new-player path.
 
 ## Notes
