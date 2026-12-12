@@ -4,17 +4,15 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 ## State (2026-12-12, STAT-01 design session)
 
-main and live = `09079bd` (#134: plan reorder). This session changed documents only, on branch `claude/sweet-fermi-xxnd2c` (not merged, no PR yet): no source or script change, so nothing to build or release.
+main and live = `09079bd` (#134: plan reorder). This session changed documents only, on branch `claude/sweet-fermi-xxnd2c` (not merged, no PR): no source or script change, nothing to build.
 
-- [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md): STAT-01 design with numbers. Principle: a naked hero (and every companion, who has no gear) stays exactly as now; an item adds the share it would add in Classic 1.12 to the same class and level (amounts as ratios, percentages as Classic points), because the game's base grows ×1.06 per level and raw Classic item numbers fade at high level (+25 stamina = +1% HP at 60 today, +10% in Classic).
-- Covered: weapon damage + attack power against a white weapon of the level, weapon speed, wands (В28), stamina, intellect (stops boosting damage/healing — owner question), spirit (variant A five-second rule vs B soft), agility, the full Classic miss table for heroes and enemies, spell power, the 9 effect items in our data, the stats window lines, tooltip line removal, 4 PRs.
-- PLAN «Сейчас» п. 1, OPEN-WORK STAT-01 and INDEX point to the design.
+- [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md): the owner went through a 20-card decision deck and chose **full Classic 1.12 emulation** (heroes and enemies on Classic numbers, real skill ranks), not the earlier «share of Classic» model; sections 3–5 are superseded as a principle, the Classic formulas in them stay. Decision table at the top, stages Э1–Э9 in section 11.
+- PLAN «Сейчас»: п. 1 STAT-01 Э1–Э9 → п. 2 companion relic → п. 3 LOOT-04+05 vendor with refresh → hunter → class features → balance → skill effects. Journal row added. OPEN-WORK STAT-01, LOOT-02/04/05, PARTY-04 updated.
 
 ## Next
 
-1. Design approved by the owner 2026-12-12 (all questions decided, table at the top of the design). Consumables moved from LOOT-02 into STAT-01 (PLAN journal).
-2. Then PR 1 (data from MaNGOS Zero `player_levelstats.sql` / `player_classlevelstats.sql` via `raw.githubusercontent.com/mangoszero/database/master/World/Setup/FullDB/`, generated into game data; module `src/core/classic-stats.js`; weapon damage, stamina, intellect, agility; Classic starter kits). The API and codeload for mangoszero are refused by the session's GitHub scope; raw file URLs work.
-3. Then PLAN «Сейчас» п. 2 (hunter) and onward.
+1. Э1: generator for MaNGOS Zero data (`player_levelstats`, `player_classlevelstats`, `creature_template` for our enemies; raw files at `raw.githubusercontent.com/mangoszero/database/master/World/Setup/FullDB/`) → `src/generated/classic-*.json`, module `src/core/classic-stats.js` with tests against emulator numbers; build fingerprint unchanged.
+2. Then Э2+Э3 (merge together), Э4–Э9 one PR each.
 
 ## Notes
 
