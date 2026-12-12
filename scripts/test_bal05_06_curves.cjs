@@ -82,6 +82,6 @@ vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_ghoul', coun
 // owner 2026-12-05/09: a group goal fight starts with five enemies (the budget packSize is five, so each is weaker), never more than the kills left.
 assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_ghoul,dw_ghoul,dw_spider,dw_spider,dw_spider', 'group goal fight spawns five');
 assert.equal(ctx.B.ENCOUNTERS.g.packSize, 5);
-vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_stitches', count: 1 }] });", ctx);
-assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_stitches', 'a single target stays single');
+vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_morladim', count: 1 }] });", ctx);
+assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_morladim', 'a single target stays single');
 console.log('bal05/06 curves ok: three heroes ' + three + ', two heroes ' + two);

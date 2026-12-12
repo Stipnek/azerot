@@ -18,6 +18,8 @@ Branch `claude/cleanup-late-passes` (from #121, PR open, not merged): cleanup it
 
 Branch `claude/cleanup-engine-passes` (from #122, PR open, not merged): cleanup 2.3 а+б+в. Dead `xpMult` removed everywhere (pass ×1.15 in `190`, the field in engine fights, ambush, Stonetalon rooms, Elwynn zone file, generator `ENC_KEYS`); BAL-04 cap written into 22 engine fights, pass removed from `230`, generator checks machine solo fights (exception `wt_crew`, owner); `applyClassicQuestXp` (040) called from `250` and `370`. World snapshot equal once `xpMult` and `uncappedEnemies` are stripped from the old one; all `test_*.cjs`, new player path (8 classes), world map saves, quest pull, quest mechanics pass.
 
+Branch `claude/cleanup-dead-engine-data` (from #123, PR open, not merged): cleanup 2.3 д+ж. 56 unreachable engine fights and 4 enemies only they used removed (with their creature-type and icon rows); kept `dw_nightwatch`, `dw_worgen1`, `daily_wf_coast` (arms prototype and battle fingerprint). Version-name test now catches a build number before «_» (`tutorial56_1`). World snapshot unchanged; build −28 KB; all `test_*.cjs`, world map saves, new player path, dungeon lobby, enemy icons pass. Owner question (PLAN 2.3 з): the daily-quest system is dead (no machine quest is daily) — remove or keep.
+
 ## Next
 
-Owner plays; bugs first (rule 6). Next: cleanup 2.3 д+ж (dead engine fights and enemies; version-name test misses `tutorial56_1`), then г (machine corrections of engine fights → whole fights in zone files, a zone per PR). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
+Owner plays; bugs first (rule 6). Next: cleanup 2.3 г (machine corrections of engine fights → whole fights in zone files, a zone per PR); 2.3 з waits for the owner. Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
