@@ -211,7 +211,7 @@
   /* Владелец 2026-12-06: «у нас же есть в UI-репозитории, как окно вендора выглядит». Окно — MerchantFrame WoW 1.12: рамка 384×512 из текстур
      Gethe/wow-ui-textures (ELITE_FRAME.mf*), 10 предметов на страницу в 2 колонки (MerchantItemTemplate 153×44: ячейка UI-EmptySlot, плашка
      UI-Merchant-LabelSlots, название, цена), листание страниц, деньги внизу справа, вкладки под рамкой. Касание предмета — подсказка как в WoW с кнопкой. */
-  let vendorPage = {}, vendorTip = null;
+  let vendorPage = {}, vendorTip = null, vendorQty = 0; /* vendorQty: сколько штук открытого стака продать; 0 — весь стак */
   const MF_PER_PAGE = 10;
   function vendorFit() {
     const f = vendorDialog && vendorDialog.querySelector('.az-mf-wrap'); if (!f) return;
@@ -248,11 +248,12 @@
     if (row.act === 'sell') out.push('<span class="g">В сумке: ' + row.count + '</span>');
     return out.join('');
   }
+  function sellQty(row) { return vendorQty >= 1 && vendorQty <= row.count ? vendorQty : row.count; }
   function vendorAct(hero, row) {
     let result, done;
     if (row.act === 'buy') { result = buyVendorItem(hero, row.item.id); done = 'Куплено: ' + row.name + '. '; }
     else if (row.act === 'stones') { result = buyVendorStones(hero, row.stones); done = 'Куплено камней: ' + row.stones + '. '; }
-    else { if (!sellInventoryItem(hero, row.item.id)) return; const saved = save() === true; vendorSavePending = !saved; renderHead(); vendorTip = null; vendorRender('Продано: ' + row.name + (saved ? '' : ' · Не удалось сохранить. Не закрывайте вкладку.')); return; }
+    else { const n = sellQty(row); if (!sellInventoryItem(hero, row.item.id, n)) return; const saved = save() === true; vendorSavePending = !saved; renderHead(); vendorTip = null; vendorRender('Продано: ' + row.name + (saved ? '' : ' · Не удалось сохранить. Не закрывайте вкладку.')); return; }
     /* Владелец 2026-12-09: после покупки окошко товара закрывается, как после продажи. */
     if (result.ok) vendorTip = null;
     renderHead(); vendorRender((result.ok ? done : '') + result.message);
@@ -269,14 +270,24 @@
       btn.setAttribute('aria-label', row.name + ', ' + moneyTxt(row.price) + (red ? ', нельзя надеть' : ''));
       btn.innerHTML = row.item && row.item.icon ? azItemIconHtml(row.item) : row.icon ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + row.icon + '" fill="currentColor" stroke="#c9ab79"/></svg>' : '<span class="az-mf-gem" aria-hidden="true">💎</span>';
       if (row.count > 1) btn.insertAdjacentHTML('beforeend', '<i class="az-mf-cnt">' + row.count + '</i>');
-      btn.onclick = function () { vendorTip = vendorTip === row.key ? null : row.key; vendorRender(''); };
+      btn.onclick = function () { vendorTip = vendorTip === row.key ? null : row.key; vendorQty = 0; vendorRender(''); };
       cell.innerHTML = '<span class="az-mf-name" style="color:' + esc(row.color) + '">' + esc(row.name) + '</span><span class="az-mf-price">' + moneyHtml(row.price) + '</span>';
       cell.prepend(btn); grid.append(cell);
       if (vendorTip === row.key) {
         const tip = document.createElement('div'); tip.className = 'az-mf-tip'; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-label', row.name);
         tip.innerHTML = vendorTipHtml(hero, row);
         const go = gearButton('', function () { vendorAct(hero, row); }); go.className = 'az-mf-btn';
-        go.innerHTML = (row.act === 'sell' ? 'Продать за ' : 'Купить за ') + moneyHtml(row.price);
+        const qty = row.act === 'sell' ? sellQty(row) : 1;
+        if (row.act === 'sell' && row.count > 1) { /* как окно разделения стака в WoW: стрелки меняют число, по умолчанию весь стак */
+          const q = document.createElement('div'); q.className = 'az-mf-qty';
+          const dec = gearButton('◀', function () { vendorQty = Math.max(1, qty - 1); vendorRender(''); }), inc = gearButton('▶', function () { vendorQty = Math.min(row.count, qty + 1); vendorRender(''); });
+          const all = gearButton('Все', function () { vendorQty = row.count; vendorRender(''); });
+          dec.disabled = qty <= 1; inc.disabled = qty >= row.count; all.disabled = qty === row.count;
+          dec.setAttribute('aria-label', 'Меньше'); inc.setAttribute('aria-label', 'Больше');
+          const num = document.createElement('span'); num.className = 'az-mf-qn'; num.textContent = qty + ' из ' + row.count;
+          q.append(dec, num, inc, all); tip.append(q);
+        }
+        go.innerHTML = (row.act === 'sell' ? 'Продать' + (qty > 1 ? ' ' + qty + ' шт.' : '') + ' за ' : 'Купить за ') + moneyHtml(row.price * qty);
         go.disabled = vendorSavePending || (row.act !== 'sell' && S.money < row.price) || (row.act === 'buy' && !canEquipQuestGear(hero, item));
         tip.append(go);
         tip.style.top = Math.min(y, 250) + 'px'; tip.style.left = (n % 2 ? 22 : 174) + 'px';
@@ -329,7 +340,8 @@
       '.az-mf-hint{position:absolute;left:28px;width:300px;top:382px;margin:0;color:#ccc;font-size:11px;text-align:center}.az-mf-left{position:absolute;left:22px;top:430px;width:152px;height:13px;line-height:13px;display:flex;align-items:center;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden}.az-mf-money{position:absolute;left:191px;top:431px;width:143px;height:13px;line-height:13px;display:flex;align-items:center;justify-content:flex-end;font-size:11px;white-space:nowrap;overflow:hidden}.az-mf-money *{line-height:13px}.az-mf-money>span,.az-mf-price>span{display:inline-flex;align-items:center;gap:2px;margin-right:4px;height:13px}.az-mf-money>span:last-child,.az-mf-price>span:last-child{margin-right:0}.az-mf-money img,.az-mf-price img{vertical-align:0!important}.az-mf-money img{width:11px;height:11px;vertical-align:-1px}'+
       '.az-mf-tabs{position:absolute;left:12px;top:450px;display:flex}.az-mf-tab{min-width:110px;height:32px;margin-right:-14px;padding:6px 18px 0;border:0;background:center top/100% 32px no-repeat;color:#ffd100;font-size:11px;cursor:pointer;white-space:nowrap}.az-mf-tab[aria-selected=true]{color:#fff;padding-top:3px}'+
       '.az-mf-tip{position:absolute;width:190px;z-index:5;padding:8px 10px;display:flex;flex-direction:column;gap:2px;background:rgba(9,9,20,.94);border:1px solid #b8b8b8;border-radius:5px;box-shadow:0 0 0 1px #000,0 6px 14px #000c;font-size:12px}.az-mf-tip b{font-size:13px}.az-mf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-mf-tip .g{color:#1eff00}.az-mf-tip .r{color:#ff2020}.az-mf-tip .cmp{color:#ffd100;margin-top:4px}'+
-      '.az-mf-btn{margin-top:6px;min-height:30px;padding:4px 8px;border:1px solid #d8b55a;border-radius:4px;background:linear-gradient(#8e1a12,#4a0905);color:#ffd100;font-size:12px;cursor:pointer}.az-mf-btn:disabled{filter:grayscale(1);opacity:.6;cursor:default}.az-mf-btn img{width:11px;height:11px}.az-mf-retry{position:absolute;left:110px;top:396px;z-index:6}';
+      '.az-mf-btn{margin-top:6px;min-height:30px;padding:4px 8px;border:1px solid #d8b55a;border-radius:4px;background:linear-gradient(#8e1a12,#4a0905);color:#ffd100;font-size:12px;cursor:pointer}.az-mf-btn:disabled{filter:grayscale(1);opacity:.6;cursor:default}.az-mf-btn img{width:11px;height:11px}.az-mf-retry{position:absolute;left:110px;top:396px;z-index:6}'+
+      '.az-mf-qty{display:flex;align-items:center;gap:6px;margin-top:6px}.az-mf-qty button{min-width:30px;min-height:28px;padding:2px 6px;border:1px solid #d8b55a;border-radius:4px;background:#1b1208;color:#ffd100;cursor:pointer}.az-mf-qty button:disabled{opacity:.45;cursor:default}.az-mf-qn{flex:1;text-align:center;color:#fff}';
       document.head.append(css);}
     frame.style.setProperty('--mf-slot','url('+F.mfSlot+')');frame.style.setProperty('--mf-label','url('+F.mfLabel+')');
   }

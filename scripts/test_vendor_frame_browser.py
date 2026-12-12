@@ -43,6 +43,23 @@ def inside(parts, x0, y0, x1, y1, what, tol=1.25):
         assert l >= x0 - tol and r <= x1 + tol and t >= y0 - tol and b <= y1 + tol, f'{what}: {round(l,1)},{round(t,1)}–{round(r,1)},{round(b,1)} вне {x0},{y0}–{x1},{y1}'
 
 
+def sell_stack(page, out):
+    """Владелец 2026-12-12: из стака продаётся сразу сколько нужно (по умолчанию весь стак), а не по одной штуке."""
+    tip = page.locator('dialog.az-mf-dialog .az-mf-tip')
+    page.locator('#vendor-tab-sale').click()
+    slot = page.locator('.az-mf-item .az-mf-slot', has=page.locator('.az-mf-cnt', has_text='3')).first
+    slot.click(); tip.wait_for(state='visible')
+    assert tip.locator('.az-mf-qn').text_content() == '3 из 3', 'по умолчанию продаётся весь стак'
+    assert 'Продать 3 шт.' in tip.locator('.az-mf-btn').text_content(), tip.locator('.az-mf-btn').text_content()
+    tip.locator('.az-mf-qty button[aria-label="Меньше"]').click()
+    assert tip.locator('.az-mf-qn').text_content() == '2 из 3'
+    page.screenshot(path=str(out / 'sell-stack.png'))
+    tip.locator('.az-mf-btn').click()
+    assert page.locator('.az-mf-status').text_content().startswith('Продано:'), page.locator('.az-mf-status').text_content()
+    left = page.evaluate("() => JSON.parse(localStorage.getItem('%s')).chars[0].items['930201']" % KEY)
+    assert left == 1, 'продано 2 из 3, осталась 1: %s' % left
+
+
 def tip_closes(page, out):
     """Владелец 2026-12-09: окошко товара закрывается после покупки и по тапу вне него (на рамке и на затемнении)."""
     tip = page.locator('dialog.az-mf-dialog .az-mf-tip')
@@ -119,6 +136,7 @@ def run(browser, label, viewport, money, stones):
                 assert t.evaluate('e => e.scrollWidth <= e.clientWidth + 1'), 'текст вкладки не влезает'
             page.screenshot(path=str(out / f'{tab}.png'))
         if label in ('s23fe', 'desktop'):
+            sell_stack(page, out)
             tip_closes(page, out)
         assert not errors, errors
     except Exception:
