@@ -33,7 +33,10 @@ ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
 # The full quest record of every game quest (the only source of quest records).
 # goalGate: turn-in only once the goals are done (310-turn-in.js); tutorial: an onboarding quest at the Goldshire instructor;
 # origin/source/adaptation: where the quest comes from; classicId, drop, gather: as named.
-QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'goalGate', 'tutorial'}
+# action: a talk quest done in a game window instead of on the map (QUEST_ACTIONS in 260-world-content.js): tavern, party.
+QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'goalGate', 'tutorial',
+              'action'}
+QUEST_ACTIONS = {'tavern', 'party'}
 ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage', 'xpMult'}  # xpMult: tutorial fights
 PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: tavern or poly) are optional
 MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'icon', 'wm', 'intro']  # a zone: game key, names, entry place, level range, icon, world-map pin, [icon, text] on first entry
@@ -163,6 +166,8 @@ def check_shape(g):
         out.append(f'unknown quest fields {sorted(set(q) - QUEST_KEYS)}')
     if set(e) - ENC_KEYS:
         out.append(f'unknown enc fields {sorted(set(e) - ENC_KEYS)}')
+    if 'action' in q and (q['action'] not in QUEST_ACTIONS or e.get('type') != 'talk'):
+        out.append(f'quest.action is one of {sorted(QUEST_ACTIONS)} on a talk quest')
     if not all(isinstance(q.get(f), str) and q[f] for f in ('t', 'd')):
         out.append('every game quest needs quest.t and quest.d')
     if g.get('new'):

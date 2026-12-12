@@ -237,7 +237,7 @@
   }
   function legacyElwynnGoDo(k) {
     if (ESCORT[k] && qState(k) === 1) return escortGo(k);
-    if(k==='tutorial_hire'){tavOpen();return;}if(k==='tutorial_party'){completeTutorialParty();showWorld('party');return;}
+    if (runQuestAction(k, false)) return;
     const q = QUESTS[qIdx(k)], e = encOf(k);
     travel(q.d, function () { if(e.type==='talk'){if(qState(k)===3)return;setQ(k,2);if((q.e||q.t)===q.d)turnIn(k);else renderMap();}else startBattle(); }); /* every talk quest completes on arrival */
   }
