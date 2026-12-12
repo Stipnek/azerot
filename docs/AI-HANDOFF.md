@@ -6,7 +6,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 Start: main and live `a97085a` (#120 merged). Between the previous handoff and this one #117–#120 were merged (summary in the archive).
 
-Branch `claude/vigilant-heisenberg-v50cz4` (PR open, not merged; owner's «да» and green CI needed):
+Branch `claude/vigilant-heisenberg-v50cz4` (PR #121, not merged; owner's «да» and green CI needed):
 
 - Tutorial quest actions are data: `quest.action` in `src/quests/zones/elwynn.json` (`tutorial_hire`: `tavern`, `tutorial_party`: `party`); the generator (`scripts/build_quest_data.py`) accepts only `tavern`/`party` on a talk quest. `QUEST_ACTIONS` and `runQuestAction(k, onTurnIn)` in `script-06/260-world-content.js`; «go» (`290`, `legacyElwynnGoDo`) and turn-in (`310`, `legacyGatherTurnIn`) call it instead of key conditions. Behaviour kept: on turn-in the party window opens only while the step is not done.
 - Evidence: world snapshot diff is only the new field on the two quests (`--update` committed); new `scripts/test_quest_actions.cjs` (fails on the old 290); all 77 `test_*.cjs`; `test_new_player_path_browser.py` (8 classes), `test_party_quest_ui.py`, `test_world_map_saves.py` passed locally. The build fingerprint changes (source text changed), by design.
