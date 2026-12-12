@@ -30,6 +30,8 @@ Branch `claude/cleanup-westfall-fights` (from #127, PR open, not merged): cleanu
 
 Branch `claude/cleanup-redridge-fights` (from #128, PR open, not merged): cleanup 2.3 г for Redridge — 24 quests carry the whole fight in `redridge.json`, 10 records removed from `190`, 14 from `200`. World snapshot unchanged, the 24 fights deep-equal in the engine, game enemies equal; all `test_*.cjs` green.
 
+Branch `claude/cleanup-duskwood-fights` (from #129, PR open, not merged): cleanup 2.3 г for Duskwood — 57 quests carry the whole fight in `duskwood.json`, 57 records removed from `200`. World snapshot unchanged, fights deep-equal, game enemies equal; all `test_*.cjs` green.
+
 ## Next
 
-Owner plays; bugs first (rule 6). Next: cleanup 2.3 г for the other zones (Duskwood, Wetlands, Tirisfal, Hillsbrad, Alterac), one zone per PR; 2.3 з done (dailies removed). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
+Owner plays; bugs first (rule 6). Next: cleanup 2.3 г for the other zones (Wetlands, Tirisfal, Hillsbrad, Alterac), one zone per PR; 2.3 з done (dailies removed). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
