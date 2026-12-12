@@ -5118,6 +5118,7 @@
    "tutorial": true
   },
   {
+   "action": "tavern",
    "adaptation": "",
    "d": "goldshire",
    "e": "goldshire",
@@ -5133,6 +5134,7 @@
    "tutorial": true
   },
   {
+   "action": "party",
    "adaptation": "",
    "d": "goldshire",
    "e": "goldshire",
