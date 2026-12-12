@@ -12,8 +12,8 @@ main and live = `09079bd` (#134: plan reorder). This session changed documents o
 
 ## Next
 
-1. Owner answers the 12 questions in section 12 of the design.
-2. Then PR 1 (module `src/core/classic-stats.js`, weapon damage, stamina, intellect → mana, agility). Exact Classic tables (base stats, base HP and mana per class and level) are not verified yet: the design marks them «≈»; question 12.10 asks to attach an emulator data repository (vmangos or cmangos) read-only.
+1. Owner answers the 7 open questions in section 12 of the design (second revision after the owner's answers: hit removed, wand rule, real Classic starter kits).
+2. Then PR 1 (data from MaNGOS Zero `player_levelstats.sql` / `player_classlevelstats.sql` via `raw.githubusercontent.com/mangoszero/database/master/World/Setup/FullDB/`, generated into game data; module `src/core/classic-stats.js`; weapon damage, stamina, intellect, agility; Classic starter kits). The API and codeload for mangoszero are refused by the session's GitHub scope; raw file URLs work.
 3. Then PLAN «Сейчас» п. 2 (hunter) and onward.
 
 ## Notes
