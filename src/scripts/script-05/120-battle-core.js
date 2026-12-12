@@ -55,6 +55,35 @@
     return grant;
   }
 
+  /* STAT-01 Э2а: the attack table of Classic 1.12 (CLASSIC.meleeMissChance, spellHitChance) for every attack between the sides —
+     5% melee miss at equal level, spells 96%, each by the level difference; a talent's hitBonus lowers any miss, the base 5%
+     included (decision 12). Periodic ticks and reflected damage do not roll. */
+  function unitLevel(u) { return Math.max(1, Math.round(Number(u.level) || 1)); }
+  function missChance(src, tgt, type, opt) {
+    const hit = (src.hitBonus || 0) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
+    if (type === 'magic') return 1 - CLASSIC.spellHitChance(sl, tl, { victimIsPlayer: victimIsPlayer, school: schoolOf(src, opt), hitBonus: hit }) / 100;
+    const dual = !!(opt && opt.auto && src.classic && src.classic.off && !src.classic.shoots);
+    return CLASSIC.meleeMissChance(sl, tl, { victimIsPlayer: victimIsPlayer, dualWield: dual, hitBonus: hit }) / 100;
+  }
+  /* Decision 11: a hero's miss at close range shows as the enemy's dodge (Overpower for every warrior); a shot or a spell misses. */
+  function meleeDodge(src, type) { return src.side === 'hero' && !src.pet && type !== 'magic' && !(src.classic && src.classic.shoots); }
+  function classicBlow(src, type) { return src.side === 'hero' && !src.pet && !!src.classic && type !== 'magic'; }
+  /* Share of physical damage the unit's armor removes against an attacker of its own level (the hero tab shows it): Classic armor + shares from effects. */
+  function armorShare(u) { return Math.min(0.75, (u.armorValue ? CLASSIC.armorReduction(u.armorValue, unitLevel(u)) : 0) + (u.armor || 0)); }
+  function spellCritOf(u) { return u.spellCrit !== undefined ? u.spellCrit : (u.crit || 0); }
+  /* A hero's physical blow on Classic numbers (design section 14). Auto-attack: the white swings of one turn (TURN_SECONDS / weapon
+     speed), the off hand at half damage; an ability: one normalized blow. A hunter shoots with the ranged weapon and ranged attack
+     power; cat and bear forms hit by level (CLASSIC.feralHit). The weapon's damage rolls between its minimum and maximum. */
+  function classicHit(st, h, opt) {
+    const c = h.classic, ranged = c.shoots, w = ranged ? c.ranged : c.main, ap = ranged ? c.rap : c.ap, auto = !!opt.auto;
+    const roll = function (r) { return r.min + st.rnd() * (r.max - r.min); };
+    const normal = auto ? 0 : CLASSIC.NORMALIZED_SPEED[w ? w.type : 'unarmed'];
+    if (c.form) { const speed = CLASSIC.FERAL_SPEED[c.form]; return roll(CLASSIC.feralHit(h.level, c.form, ap, normal)) * (auto ? CLASSIC.swingsPerTurn(speed) : 1); }
+    const blow = function (x) { return roll(CLASSIC.weaponHit(x, ap, !auto)) * (auto ? CLASSIC.swingsPerTurn(x ? x.speed : CLASSIC.UNARMED.speed) : 1); };
+    let amt = blow(w);
+    if (auto && !ranged && c.off) amt += blow(c.off) * CLASSIC.OFF_HAND_DAMAGE;
+    return amt;
+  }
   function damage(st, src, tgt, mult, opt) {
     if (src.side === 'hero' && tgt.side === 'enemy' && tgt.effects.some(function (f) { return f.kind === 'mc'; })) return 0; /* Контроль над разумом: подконтрольный враг сейчас на стороне отряда */
     opt = opt || {};
@@ -62,12 +91,12 @@
     const type = opt.type || src.type || 'phys';
     let blocked = false;
     if (tgt.ghost) return 0;
-    if (!st.test && !opt.refl && src.side !== tgt.side) {
-      const ld = src.side === 'hero' ? st.encLevel - src.level : tgt.level - st.encLevel;
-      if (ld > 0 && st.rnd() < lvlMiss(ld) - (src.hitBonus || 0)) { /* hitBonus: талант паладина «Точность» */
-        emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, miss: true });
-        return 0;
-      }
+    if (!st.test && !opt.refl && !opt.dot && src.side !== tgt.side && st.rnd() < missChance(src, tgt, type, opt)) {
+      if (meleeDodge(src, type) && !opt.noDodge) { /* решение 11: промах вплотную показывается как уклонение и открывает Превосходство */
+        emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', '');
+        if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = 2;
+      } else emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, miss: true });
+      return 0;
     }
     if (st.pal && tgt.side === 'hero' && src.side === 'enemy' && paladinImmune(tgt, type)) { /* паладин: Божественная защита/щит, Благословение защиты */
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); log(st, tgt.name + ': невосприимчивость', 'good'); return 0;
@@ -90,17 +119,14 @@
         emit(st,{t:'block',src:src.id,tgt:tgt.id}); log(st,tgt.name+' блокирует удар щитом','good');
       }
     }
-    if (src.side === 'hero' && !src.pet && src.cls === 'warrior' && tgt.side === 'enemy' && !opt.dot && !opt.refl && !opt.noDodge && type !== 'magic' && st.rnd() < WARRIOR_CLASSIC.enemyDodge) {
-      emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', '');
-      if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = 2; return 0;
-    }
-    if (src.trainSkill && !opt.auto && !opt.seal && !opt.refl) mult *= src.trainSkill; /* PLAY-11/12: учебный набор */
-    let amt = src.atk * mult * dmgMult(st, src) * (0.9 + st.rnd() * 0.2);
+    const classicPhys = classicBlow(src, type);
+    if (src.trainSkill && !classicPhys && !opt.auto && !opt.seal && !opt.refl) mult *= src.trainSkill; /* PLAY-11/12: учебный набор (заклинания, до Э2б) */
+    let amt = (classicPhys ? classicHit(st, src, opt) : src.atk * (0.9 + st.rnd() * 0.2)) * mult * dmgMult(st, src);
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
-    const crit = !!cbEff || !opt.noCrit && st.rnd() < (src.crit || 0) + (src.effects && src.effects.some(function (f) { return f.kind === 'combust'; }) ? 0.4 : 0) + (opt.critBonus || 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0) + (src.shatter && tgt.effects.some(function (f) { return f.kind === 'slow' || f.kind === 'stun'; }) ? 0.4 : 0);
-    if (crit) amt *= (src.proto ? protoCritMul(src, opt) : (src.critMul || 1.5));
+    const crit = !!cbEff || !opt.noCrit && st.rnd() < (type === 'magic' ? spellCritOf(src) : (src.crit || 0)) + (src.effects && src.effects.some(function (f) { return f.kind === 'combust'; }) ? 0.4 : 0) + (opt.critBonus || 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0) + (src.shatter && tgt.effects.some(function (f) { return f.kind === 'slow' || f.kind === 'stun'; }) ? 0.4 : 0);
+    if (crit) amt *= (src.proto ? protoCritMul(src, opt) : classicPhys ? Math.max(CLASSIC.CRIT_MULTIPLIER.physical, src.critMul || 0) : (src.critMul || 1.5)); /* решение 9: физический крит ×2 */
     if (src.proto) amt *= protoWeaponMul(src, opt);
     if (src.wt) amt *= talentDmgMul(src, opt, tgt);
     if (crit && src.pet && src.frenzy) addEffect(src, { kind: 'haste', amt: 0.30, turns: 2, src: src.id, name: 'Неистовство', icon: '🐺' });
@@ -137,8 +163,7 @@
     if (st.pal) amt *= paladinDmgMod(st, src, tgt, opt, type, school); /* ауры, благословения, печати и таланты паладина (227) */
     const sres = school && !opt.pure ? resistRoll(st, resistOf(tgt, school), src.level) : 0;
     if (sres) amt *= 1 - sres;
-    if (!opt.pure && type !== 'magic') amt *= 1 - ((tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
-    if (src.side === 'hero' && tgt.side === 'enemy') amt *= heroDmgMod(st.encLevel - src.level);
+    if (!opt.pure && type !== 'magic') amt *= 1 - (((tgt.armorValue ? CLASSIC.armorReduction(tgt.armorValue, unitLevel(src)) : 0) + tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
     if (src.side === 'enemy' && tgt.side === 'hero') amt *= foeDmgMod(st.encLevel - tgt.level);
     tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
     if (blocked) amt *= 1 - PROT_CFG.blockReduction * (tgt.blockMul || 1); /* Блок щитом: −30% урона удара, как в описании пассивки (раньше флаг ставился, но урон не снижался). */
@@ -200,7 +225,7 @@
     if (tgt.hp <= 0) return 0;
     let amt = raw * (0.9 + st.rnd() * 0.2);
     const fav = src.effects && !opt.hot ? src.effects.find(function (f) { return f.kind === 'favor'; }) : null;
-    const crit = fav ? true : (!opt.noCrit && st.rnd() < (src.crit || 0) + (opt.critBonus || 0));
+    const crit = fav ? true : (!opt.noCrit && st.rnd() < spellCritOf(src) + (opt.critBonus || 0));
     if (fav) src.effects = src.effects.filter(function (f) { return f !== fav; });
     if (crit) amt *= 1.5;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;

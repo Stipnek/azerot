@@ -1,4 +1,4 @@
-  const LVL = { growth: 1.06, base: 10, heroPen: 0.10, foePen: 0.14, heroAdv: 0.03, foeWeak: 0.08 };
+  const LVL = { growth: 1.06, base: 10, foePen: 0.14, foeWeak: 0.08 };
   function lvlFactor(l) { return Math.pow(LVL.growth, l - LVL.base); }
   /* Общая кривая силы врагов по уровню врага (23 ноября): на 1 уровне ХП и атака ниже, к уровню full плавно выходят на 1.0.
      Одинакова для всех видов врагов, элиты и боссов; не зависит от класса героя, умений и квеста. */
@@ -86,8 +86,5 @@
     const t = Math.max(0, (level - 1) / (c.full - 1)), s = Math.pow(t, c.pow);
     return start + (1 - start) * s;
   }
-  /* Промах по цели выше уровнем (Классика 1.12, упрощённо): +1 ур. 2%, +2 ур. 4%, +3 ур. 15%, дальше +11% за уровень, +10 и больше — 100% (решение 16 ноября) */
-  const LVL_MISS = [0, 0.02, 0.04, 0.15, 0.26, 0.37, 0.48, 0.59, 0.70, 0.81, 1];
-  function lvlMiss(d) { return d <= 0 ? 0 : d >= 10 ? 1 : LVL_MISS[d]; }
-  function heroDmgMod(d) { return d > 0 ? Math.max(0.45, 1 - LVL.heroPen * d) : Math.min(1.25, 1 + LVL.heroAdv * -d); }
+  /* Промах — таблица Classic (missChance, 120); штраф героя за разницу уровней убран в Э2а (STAT-01: только правила Classic). Штраф врага — до Э3. */
   function foeDmgMod(d) { return d > 0 ? 1 + LVL.foePen * d : Math.max(0.65, 1 - LVL.foeWeak * -d); }

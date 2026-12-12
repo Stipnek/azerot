@@ -61,13 +61,13 @@
 | `030-enemies-encounters` | 277–412 | 22.8 | ENEMIES, ENCOUNTERS (Элвинн), TYPE_NAMES, levelColor | — | 12 участкам |
 | `040-xp` | 413–443 | 3.5 | кривая опыта, уровни, LEVEL_TEST_CAP, xpShares | 030 | 100 180 220 240 250 |
 | `050-enemy-curves` | 444–527 | 10.0 | LVL, ENEMY/SOLO/GROUP_ENEMY_CURVE, промах и урон по разнице уровней | 030 | 060 110 120 250 |
-| `060-primary-stats` | 528–559 | 2.0 | первичные характеристики, heroStats | 050 080↓ 130↓ | 100 110 250 |
+| `060-primary-stats` | 528–559 | 2.0 | первичные характеристики, heroStats; герой Classic: classicRace, classicWeapon, classicHero (STAT-01 Э2а) | 050 080↓ 130↓ | 100 110 250 |
 | `070-ability-progression` | 560–598 | 4.8 | ядро ability-progression, ABILITY_UNLOCKS, KEY_TALENT_LEVEL, CLASS_TOOLS | 010 030 | 100 110 250 |
 | `080-battle-consts-auras` | 599–722 | 14.6 | TM, MAX_ACTIONS, specOf, GROUP_SCALE (ауры лидера удалены в шаге 4а, 2026-12-04; имя части сохранено) | 010 030 100↓ 120↓ 210↓ 240↓ | 060 110 120 170 250 |
 | `090-pets-races` | 723–841 | 11.4 | питомцы, расовые, onCrit, createPet/petAct | 010 120↓ 130↓ 210↓ | 110 120 160 170 250 |
 | `100-neutral-training` | 842–931 | 9.5 | учебный набор 1–9, посохи, обереги, permanentEffects | 010 020 040 060 070 120↓ 130↓ 220↓ 240↓ 250↓ | 080 110 130 150 250 |
-| `110-battle-setup` | 932–1060 | 12.2 | createBattle, setupTest, directHit, spawnEnemy | 000 010 030 050 060 070 080 090 100 120↓ 180↓ 210↓ 220↓ 240↓ | 120 160 180 250 |
-| `120-battle-core` | 1061–1352 | 20.8 | утилиты, угроза, броня, ярость/энергия, damage, heal, kill, эффекты, порядок ходов | 020 050 080 090 110 160↓ 210↓ 220↓ 240↓ | 13 участкам |
+| `110-battle-setup` | 932–1060 | 12.2 | createBattle, applyClassicHero (STAT-01 Э2а), setupTest, directHit, spawnEnemy | 000 010 030 050 060 070 080 090 100 120↓ 180↓ 210↓ 220↓ 240↓ | 120 160 180 250 |
+| `120-battle-core` | 1061–1352 | 20.8 | утилиты, угроза, броня, ярость/энергия, таблица промахов и удар Classic (missChance, classicHit, armorShare), damage, heal, kill, эффекты, порядок ходов | 020 050 080 090 110 160↓ 210↓ 220↓ 240↓ | 13 участкам |
 | `130-auto-use` | 1353–1458 | 7.4 | автоатака, use, выбор целей, taunt/aoe/dot/hot | 010 020 100 120 150↓ | 060 090 100 150 160 170 220 250 |
 | `140-skill-book` | 1459–1607 | 22.1 | SKILL_BOOK_BEGIN…END: данные книги умений | — | 250 |
 | `150-hero-ai` | 1608–1870 | 32.7 | heroAct, heroActCore (ИИ героев всех классов), кайт дальников шага 3в (`kiteTurn`, `frostNova`) | 010 020 100 120 130 160↓ 220↓ 240↓ | 130 170 |

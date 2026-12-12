@@ -256,4 +256,7 @@
   function equipmentStats(k){const out={};if(k!=='me'||!S.hero)return out;for(const key of GEAR_SLOT_KEYS){const i=gearItemIn(S.hero,key);if(!i||!gearKeyAllowed(S.hero,i,key)||!canEquipQuestGear(S.hero,i))continue;for(const stat of ['armorFlat','stamina','strength','agility','intellect'])if(i[stat])out[stat]=(out[stat]||0)+i[stat];}return out;}
   /* Тип надетого оружия главного героя (шаг: типы оружия, 2026-12-04); у спутников снаряжения нет — движок берёт тип стартового оружия класса. */
   function equippedWeapon(k){if(k!=='me'||!S.hero)return undefined;const i=gearItems.find(x=>x.slot==='mainhand'&&S.hero.gear?.mainhand===x.id&&S.hero.items?.[x.id]&&canEquipQuestGear(S.hero,x));return i&&i.weaponType||null;}
+  /* STAT-01 Э2а: числа надетого оружия главного героя (урон, скорость, тип) — движок считает удары Classic (classicWeapon, script-05/060).
+     У спутников вещей нет; у вещи без чисел (стартовый комплект, оружие торговца) — null, движок бьёт без оружия, как в Classic. */
+  function equippedWeapons(k){if(k!=='me'||!S.hero)return undefined;const out={};for(const [key,hand] of [['mainhand','main'],['offhand','off'],['ranged','ranged']]){const i=gearItemIn(S.hero,key);if(i&&i.weaponType&&!i.shield&&gearKeyAllowed(S.hero,i,key)&&canEquipQuestGear(S.hero,i)&&Array.isArray(i.dmg))out[hand]={dmg:i.dmg.slice(),speed:i.speed,weaponType:i.weaponType,twoHand:!!i.twoHand};}return out;}
   function hasMorbentsBane(){return !!S.hero&&[1,2].includes(qState('cl_sven15'));}

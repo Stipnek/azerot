@@ -51,7 +51,7 @@
     emit(st, { t: 'auto', src: h.id, name: a.name, icon: a.icon });
     for (let i = 0; i < n; i++) {
       if (t.hp <= 0) { if (!alive(st.enemies).length) break; t = tank ? tankTarget(st, h) : focusEnemy(st); }
-      damage(st, h, t, AUTO_MULT / n * (h.autoMul || 1), { type: a.type, auto: true, threatBonus: tank ? 1.3 : 1 });
+      damage(st, h, t, (classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары хода (classicHit, 120) */
     }
   }
 

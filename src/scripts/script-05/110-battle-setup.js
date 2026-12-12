@@ -15,12 +15,11 @@
       const specKey = c.specs[p.spec] ? p.spec : c.def;
       const s = c.specs[specKey];
       const hl = p.level || lvl, f = lvlFactor(hl), hs = heroStats(p.cls, specKey, hl, p.statBonuses);
-      /* Ролевой баланс: танк держит удар, но не конкурирует с ДД по урону; хил платит за лечение личным DPS. */
-      const roleHp = s.role === 'tank' ? 1.08 : s.role === 'heal' ? 1.04 : 0.98;
+      /* Ролевой баланс урона заклинаний и лечения (до Э2б); ХП и физический урон — числа Classic (applyClassicHero). */
       const roleAtk = s.role === 'tank' ? 0.90 : s.role === 'heal' ? 0.85 : 1.04;
       const roleHeal = s.role === 'heal' ? 1.08 : 1;
       const rb = p.rb || 0;
-      const maxHp = Math.round((s.hp * f + Math.max(0,Number(p.statBonuses && p.statBonuses.stamina)||0)*10) * roleHp * (1 + rb + protoAcc(opts, p)));
+      const maxHp = hs.hp;
       const soloHealer = opts.party.length === 1 && s.role === 'heal';
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
@@ -30,7 +29,7 @@
         stats: { dmg: 0, heal: 0, taken: 0 },
       });
     });
-    opts.party.forEach(function (p,i) { applyNeutralTraining(st.heroes[i],p); });
+    opts.party.forEach(function (p,i) { applyNeutralTraining(st.heroes[i],p); applyClassicHero(st.heroes[i],p); });
     /* Заряд боями (владелец 2026-12-06): незаряженное умение в этом бою недоступно; pkey — ключ героя для счётчика после боя. */
     opts.party.forEach(function (p, i) { const h = st.heroes[i]; if (p.key !== undefined) h.pkey = p.key; const fc = p.fightCharges; if (!fc || typeof fc !== 'object') return;
       Object.keys(fc).forEach(function (id) { const c = fc[id]; if (!SKILLS[id] || !c || !(c.need > c.have)) return; h.cd[id] = 999; (h.charging = h.charging || {})[id] = { have: c.have, need: c.need }; }); });
@@ -56,7 +55,7 @@
     st.heroes.forEach(function (h) {
       const sp = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (!sp || !sp.passives) return;
       h.pids = sp.passives.map(function (x) { return x.id; });
-      sp.passives.forEach(function (p) { if (p.id === 'dualwield') h.autoMul = 1.25; if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = 0.05; } if (p.id === 'thickhide') h.armor *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'shatter') h.shatter = true; if (p.id === 'ruin') h.critMul = 2.0; if (p.id === 'mortal') h.critMul = 1.65; if (p.id === 'arcconc') h.arcConc = true; if (p.id === 'arcinst') { h.crit += 0.03; h.mdAll = (h.mdAll || 0) + 0.03; } });
+      sp.passives.forEach(function (p) { if (p.id === 'dualwield') h.autoMul = 1.25; if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'shatter') h.shatter = true; if (p.id === 'ruin') h.critMul = 2.0; if (p.id === 'mortal') h.critMul = 1.65; if (p.id === 'arcconc') h.arcConc = true; if (p.id === 'arcinst') { h.spellCrit += 0.03; h.mdAll = (h.mdAll || 0) + 0.03; } });
     });
     /* Классовые инструменты Classic, которых не было в наборах (владелец, 27 ноября; аудит классов): действуют весь бой, по собственному уровню, не в учебном наборе.
        Защита паладина — «Праведное неистовство» (Classic 16: угроза ×1.6) и ответный урон Светом атакующим (как Аура воздаяния);
@@ -83,7 +82,7 @@
       if (pet && ps && !o.neutralTraining) {
         if (ps.some(function (x) { return x.id === 'unholy'; })) pet.atk *= 1.2;
         if (ps.some(function (x) { return x.id === 'frenzy'; })) pet.frenzy = true;
-        if (ps.some(function (x) { return x.id === 'masterdemo'; })) { if (pet.spec === 'imp') o.mdMagic = 0.10; if (pet.spec === 'succubus') o.mdAll = 0.05; if (pet.spec === 'voidwalker') o.mdTaken = 0.10; if (pet.spec === 'felhunter') o.crit += 0.10; }
+        if (ps.some(function (x) { return x.id === 'masterdemo'; })) { if (pet.spec === 'imp') o.mdMagic = 0.10; if (pet.spec === 'succubus') o.mdAll = 0.05; if (pet.spec === 'voidwalker') o.mdTaken = 0.10; if (pet.spec === 'felhunter') o.spellCrit += 0.10; }
       }
     });
     if (opts.carry) st.heroes.forEach(function (h, i) {
@@ -99,6 +98,16 @@
     return st;
   }
 
+  /* STAT-01 Э2а (design section 14): the hero's health, armor, melee crit, dodge and weapon blows are Classic 1.12 (classicHero, 060).
+     armorValue — Classic armor, reduced by the attacker's level in damage(); armor — shares added by wards, auras and buffs
+     (until their ranks); crit — physical crit from agility (talents add to it), spellCrit — the spec's crit for spells and heals
+     until Э2б. weapons: { main, off, ranged } — numbers of the equipped items (party arg); without them the hero fights unarmed. */
+  function applyClassicHero(h, p) {
+    const ch = classicHero(p.cls, h.neutralTraining ? NEUTRAL_BASE_SPEC[p.cls] : h.spec, h.level, p.statBonuses, p.race, p.weapons);
+    const a = autoOf(h.cls, h.neutralTraining ? null : h.spec);
+    h.maxHp = h.hp = ch.hp; h.armorValue = ch.armor; h.armor = 0; h.spellCrit = h.crit; h.crit = ch.crit; h.dodgeBase = ch.dodge;
+    h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race };
+  }
   function setupTest(st, T) {
     st.test = T; st.mainTurns = 0; st.series = []; st.hlog = []; st.dummyDeaths = 0; st.enrage = null;
     const lv = T.level, armor = Math.min(0.75, 0.05 + 0.0075 * lv);

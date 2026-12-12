@@ -2,38 +2,33 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-12, STAT-01 Э1 merged, Э2 started)
+## State (2026-12-12, STAT-01 Э2а step 2 on a branch)
 
-main = `e25a5e8` (#136 Э1 merged on the owner's word after green CI; pages publish follows, the game is unchanged). Э1 was built on branch `claude/great-mccarthy-k78dpy`; the branch was restarted from main for Э2. The game does not change: `scripts/build_fingerprint.py` gave the same three hashes before and after (`a807a95…`, `8fc0c61…`, `554b252…`).
+main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, not merged, no PR yet (Э2 merges together with Э3, design section 14). Commits on it after main: step 1 `ccdcf5b` (Classic module and data inlined, game unchanged), owner decisions and handoff docs, then step 2 (this session).
 
-- `scripts/build_classic_data.py`: MaNGOS Zero database pinned at `325948a` (SHA256 per file; downloads from raw.githubusercontent.com; `--raw DIR` to reuse a download; `--check` added to `scripts/check_source_edits.py`) → `src/generated/classic-stats.json` (40 race+class tables 1–60, class base HP/mana), `src/generated/classic-creatures.json` (creatures of our enemies, creature class base numbers 1–63).
-- `scripts/data/classic-creatures.json`: enemy → Classic creature with basis (quest objective checked against `quest_template`, unique NPC, same ruRU name, English name); one rule: every fight level within ±4 of the creature's Classic range. 94 mapped, 29 `unmapped` with reasons.
-- `src/core/classic-stats.js`: emulator formulas (server `b7fface`): HP/mana, attack power, weapon hit with normalization, crit/dodge/spell crit, armor, spirit mana per tick/turn, armor reduction, melee miss, spell hit, one-roll attack table, creature at level. Not inlined into the build yet.
-- `scripts/test_classic_stats.cjs`: numbers from the emulator tables and code; mapping coverage and level rule; module absent from the build. Three deliberate formula breaks were each caught.
-- Docs: design section 13 (what was done, emulator facts that differ from the game, two owner questions for Э3), PLAN «Сейчас», OPEN-WORK STAT-01, source-map, DEVELOPMENT.
+Step 2 — hero on Classic numbers (design section 15 has the full table):
+- `script-05/060`: `classicRace`, `classicWeapon`, `classicHero` (race/class/level stats + item stats → health, Classic armor, melee/ranged attack power, melee crit, dodge, weapon numbers); `heroStats` returns Classic `hp`, `armor` (share vs own level), `armorValue`, `crit`, `dodge`, `attackPower`; `atk`/`heal`/`mana` still game numbers (Э2б).
+- `script-05/110`: `applyClassicHero` after `applyNeutralTraining` sets `maxHp`, `armorValue`, `armor = 0` (shares from wards/auras add on top), `crit` (physical), `spellCrit` (old spec crit, for spells and heals), `dodgeBase`, `h.classic` (ap, rap, main/off/ranged weapon, form, shoots). `roleHp` removed. Arcane Instability and the felhunter bonus add to `spellCrit`; deflect adds to dodge; Thick Hide multiplies Classic armor.
+- `script-05/120`: `missChance` (Classic attack table for every attack between sides; DoT ticks and reflects do not roll), `meleeDodge` (decision 11), `classicBlow`/`classicHit` (white swings of a turn, off hand ×0.5, hunter ranged, feral by level, normalized ability blow; weapon damage rolls min..max), `armorShare`, `spellCritOf`; physical crit ×2; Classic armor reduction by attacker level; `heroDmgMod`, `LVL_MISS`/`lvlMiss`, `WARRIOR_CLASSIC.enemyDodge` removed. Training ×3/×0.5 (`TRAINING_SHAPE`) no longer applies to Classic physical blows.
+- `script-05/130`: auto-attack passes multiplier 1 for Classic physical heroes.
+- `script-06/020` `equippedWeapons(k)` → party arg `weapons` (`110-prep-roster`, `180-battle-start`); hero tab (`330`) and party popup (`350`) show armor share, Classic attack power, crit of the hero's school; help text on Classic formulas.
+- API (`250`): `classicHero`, `classicWeapon`, `missChance`, `classicHit`, `armorShare`, `spellCritOf`. Module: `CLASSIC.feralHit`, `swingsPerTurn`, `FERAL_SPEED`, `OFF_HAND_DAMAGE`.
 
-## Checks run
+## Checks run (step 2)
 
-All 79 `scripts/test_*.cjs` pass; `scripts/check_source_edits.py` passes; `build_classic_data.py --check` passes from a fresh download; `build_combined_preview.py` + `build_fingerprint.py` — same fingerprint. Browser tests not run (no game change).
+- New `scripts/test_hero_classic.cjs` passes (9 groups). `test_neutral_training_runtime.cjs` updated (training dodge = Classic agility dodge) and passes. Test stubs of `test_arms_hero.cjs`, `test_spec15_transition.cjs` got `equippedWeapons`.
+- 15 node tests red, expected until Э3 (list and triage in design section 15). With old HP/armor/damage scale temporarily restored (not committed) 7 stay red: `test_arms_proto` fingerprint, `test_early_classic` (training auto share), `test_class_rules` (1 new violation), `test_heal_forecast`, `test_warrior_31_60`, `test_warrior_tank`, plus the neutral training test that was then fixed. Re-check those after Э3, do not tune now.
+- `check_source_edits.py`, `test_no_version_names.cjs`, `test_shared_modules.cjs` pass; `build_combined_preview.py` builds.
+- Browser (Python Playwright 1.63.0 with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`): `test_world_map_saves.py`, `test_hero_stats_browser.py`, `test_equipment_browser.py`, `test_hero_card_browser.py` pass. New player path not run (expected to fail before Э3).
 
-## Э2 (started)
+## Next
 
-- Plan and bridges: design section 14 (PRs Э2а hero numbers, Э2б spells/heals via Classic reference spells, Э2в starter outfits and wands; all merge together with Э3).
-- Э2а step 1 done on `claude/great-mccarthy-k78dpy` (`ccdcf5b`): module and data inlined (`core_sources.py`), `const CLASSIC` in `script-05/060`, `Battle.classic`; all 79 node tests pass, battle fingerprint unchanged.
-- Owner decisions after the plan (design sections 14 and after, PLAN journal 2026-12-12):
-  - «не придумывай своего — как в Classic; недостающие факты искать в интернете (Wowhead, warcraft.wiki.gg, код MaNGOS Zero); если что-то не работает — спрашивать, будем адаптировать»;
-  - companions (no gear): as if wearing a full set of their own quality at their level (grey/green/blue…), numbers from real Classic items of that quality and level (Wowhead);
-  - Classic spell ranks for all classes, copied from WoW (Wowhead) by a generator; the hero always uses the highest available rank (AI never picks a rank); a new rank is announced like a new spell («Огненный шар — ранг 3»); no retail-style percentages. Physical skills without rank numbers: percent of the Classic weapon hit;
-  - the owner plays after Э2–Э7 (not after Э3); mana, mana costs and spirit move to Э2б as one system.
-- Next (Э2а): hero HP, armor, crit, miss, auto-attack and physical skills on Classic numbers — only Classic rules (remove role multipliers `roleHp`/`roleAtk`, `heroDmgMod`, warrior-only `enemyDodge`; melee miss shown as dodge, decision 11). Weapon numbers: gear items carry `dmg`, `speed`, `weaponType`, `twoHand` (script-06/020 `equippedWeapon` passes only the type today; party args in 110-prep-roster and 180-battle-start). Armor: hero absolute armor (items + 2×agility) → `CLASSIC.armorReduction` by attacker level in `damage()` (120, line ~140). Miss: 120 line ~66 (`lvlMiss`). Auto-attack: 130 `autoAttack` (`AUTO_MULT` × atk today). Users of the old numbers: `heroStats` (110, 225, 227, 100, 150, 250, script-06/330, 350), `AUTO_MULT` (130, 210, script-06/100, 230, 340), `ATKMUL`, `MANA_CFG`, `lvlMiss` (120), `critMul`, `healPow`.
-
-## Done earlier this session
-
-1. Owner answered design section 13 (2026-12-12, «А, А»): unmapped enemies with a real Classic creature are split by zone into real creatures (zone quest edits), invented ones stay and are rescaled to the fight level; an enemy outside its Classic level takes damage and armor from the creature class base at the fight level (deliberately unlike the emulator). Owner asked for the PR of Э1.
-2. Э2+Э3 (merge together): inline the module and data (`core_sources.py` + `lib_engine_load.cjs` markers), heroes then enemies on Classic numbers; battle fingerprint `test_arms_proto`, simulators before/after, new-player path.
+1. Э2а step 3: companions «in a full set of their own quality and level» from real Classic items — `item_template` of the same pinned MaNGOS Zero database (item level, quality, InventoryType, dmg, delay, armor, stats) by generator; gives companions weapon, armor and stats. Owner question likely: which items count for a slot/quality/level (proposal before code).
+2. Glancing blows: find the exact 1.12 emulator rule before adding.
+3. Э2б (spells, heals, mana, spirit), Э2в (starter outfits, wands), Э3 (enemies) — then one PR chain, merge together.
 
 ## Notes
 
-- MaNGOS Zero has Russian creature names only in `Translations/Translations/Russian/Russian_Creature.sql` (`locales_creature.sql` in FullDB is empty).
-- `git clone --filter=blob:none` of the MaNGOS repos and then `git grep`/`ls-tree -l` fetches blobs one by one and hangs; check out single files or use raw URLs.
-- Х12 (apt 403 on browser install) still happens: re-run the failed job once.
+- MaNGOS Zero has Russian creature names only in `Translations/Translations/Russian/Russian_Creature.sql`.
+- `git clone --filter=blob:none` of the MaNGOS repos hangs on blob fetches; use raw URLs for single files.
+- Х12 (apt 403 on browser install in CI) still happens: re-run the failed job once.

@@ -254,25 +254,27 @@
     const sect = function (title, rows) { rows = rows.filter(Boolean); return rows.length ? '<section class="az-st-sec"><h4>' + title + '</h4>' + rows.join('') + '</section>' : ''; };
     const mainKey = u.primary && u.primary.key;
     return sect('Основные', Object.keys(B.PRIMARY_NAMES).map(function (key) { return row(B.PRIMARY_NAMES[key], prim(u, key), prim(bs, key), '', key === mainKey); })) +
-      sect('Атака', [u.role === 'heal' ? row('Сила лечения', Math.round(u.healPow), Math.round(bs.healPow)) : '', row('Сила атаки', Math.round(u.atk), Math.round(bs.atk)),
-        row('Крит', pct(u.crit), pct(bs.crit), '%'), row('Скорость', Math.round(u.spd), Math.round(bs.spd))]) +
-      sect('Защита', [row('Здоровье', u.maxHp, bs.maxHp), row('Броня', pct(u.armor), pct(bs.armor), '%'), u.parryBase ? row('Парирование', pct(u.parryBase), pct(bs.parryBase), '%') : '']) +
+      sect('Атака', [u.role === 'heal' ? row('Сила лечения', Math.round(u.healPow), Math.round(bs.healPow)) : '', row('Сила атаки', Math.round(physAp(u)), Math.round(physAp(bs))),
+        row('Крит', pct(u.type === 'magic' ? B.spellCritOf(u) : u.crit), pct(bs.type === 'magic' ? B.spellCritOf(bs) : bs.crit), '%'), row('Скорость', Math.round(u.spd), Math.round(bs.spd))]) +
+      sect('Защита', [row('Здоровье', u.maxHp, bs.maxHp), row('Броня', pct(B.armorShare(u)), pct(B.armorShare(bs)), '%'), u.parryBase ? row('Парирование', pct(u.parryBase), pct(bs.parryBase), '%') : '']) +
       (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '</section>' : '') +
       sect('Ресурс', [u.maxMana ? row('Мана', u.maxMana, bs.maxMana || 0) : '', u.maxRage ? row('Ярость', u.maxRage, bs.maxRage || 0) : '', u.maxEnergy ? row('Энергия', u.maxEnergy, bs.maxEnergy || 0) : '']);
   }
   /* Владелец 2026-12-09: «Характеристики» — все расписаны. Строки по движку (060-primary-stats, 120-battle-core): главная характеристика
      даёт силу 0,5 + 0,5 × значение / база; интеллект — +1 маны; выносливость вещей — 10 здоровья; крит ×1,5 (таланты больше); броня режет
      только физический урон; парирование — любой физический удар врага; скорость — частота ходов. Абзацы p.hint уходят в окно «Подробно» (script-16). */
+  /* STAT-01 Э2а: у героя с физическим уроном — сила атаки Classic; у заклинателя — основа заклинаний (до Э2б). */
+  function physAp(u) { return u.classic && u.type !== 'magic' ? (u.classic.shoots ? u.classic.rap : u.classic.ap) : u.atk; }
   function statHelpHtml(u) {
     const main = u.primary && B.PRIMARY_NAMES[u.primary.key], line = function (name, text) { return '<p class="hint az-st-help"><b>' + name + '</b> — ' + text + '</p>'; };
     return '<p class="hint az-st-help">Показатели на начало боя с текущим отрядом и пассивками. Зелёное (+N) — выше, чем у героя без вещей и отряда, красное (−N) — ниже.</p>' +
       line('Сила, Ловкость, Интеллект', 'главная характеристика' + (main ? ' (у героя — ' + esc(main) + ', выделена)' : '') + ' усиливает атаку и лечение: +10% к ней сверх базы дают +5% к силе атаки и лечения. Интеллект у героев с маной добавляет 1 ману за единицу. Остальные характеристики пока ни на что не влияют.') +
       (u.role === 'heal' ? line('Сила лечения', 'основа исцелений: каждое лечит на свой процент от неё.') : '') +
-      line('Сила атаки', 'урон автоатаки и основа урона умений: умение бьёт на свой процент от неё.') +
-      line('Крит', 'шанс, что удар или исцеление сработает в 1,5 раза сильнее (некоторые таланты — больше).') +
+      line('Сила атаки', u.classic && u.type !== 'magic' ? 'как в Classic: удар оружием = урон оружия + сила атаки / 14 × скорость; автоатака — все удары оружием за ход (≈6 с), умение — свой процент от одного удара.' : 'основа урона заклинаний: заклинание бьёт на свой процент от неё.') +
+      line('Крит', u.type === 'magic' ? 'шанс, что заклинание или исцеление сработает в 1,5 раза сильнее (некоторые таланты — больше).' : 'как в Classic: от ловкости и талантов; критический удар оружием — вдвое сильнее.') +
       line('Скорость', 'как часто герой ходит: при скорости 110 — на 10% чаще, чем при 100.') +
-      line('Здоровье', 'запас здоровья на начало боя; выносливость на вещах даёт 10 здоровья за единицу.') +
-      line('Броня', 'на столько процентов меньше физический урон по герою; урон магией броня не уменьшает.') +
+      line('Здоровье', 'как в Classic: базовое здоровье класса на уровне и выносливость — первые 20 единиц по 1, дальше по 10 здоровья.') +
+      line('Броня', 'как в Classic: броня вещей и 2 за каждую единицу ловкости; показано, на сколько процентов меньше физический урон врага своего уровня (враг выше уровнем пробивает больше); урон магией броня не уменьшает.') +
       (u.parryBase ? line('Парирование', 'шанс полностью отбить физический удар врага.') : '') +
       (B.creatureSchools ? line('Сопротивления', 'уменьшают урон магией своей школы; нажмите на значок — подробности.') : '');
   }
