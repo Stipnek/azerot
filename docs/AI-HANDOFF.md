@@ -20,7 +20,12 @@ All 79 `scripts/test_*.cjs` pass; `scripts/check_source_edits.py` passes; `build
 
 - Plan and bridges: design section 14 (PRs Э2а hero numbers, Э2б spells/heals via Classic reference spells, Э2в starter outfits and wands; all merge together with Э3).
 - Э2а step 1 done on `claude/great-mccarthy-k78dpy` (`ccdcf5b`): module and data inlined (`core_sources.py`), `const CLASSIC` in `script-05/060`, `Battle.classic`; all 79 node tests pass, battle fingerprint unchanged.
-- Next: hero HP, mana, armor, crit, miss, auto-attack and physical skills on Classic numbers. Users of the old numbers: `heroStats` (110, 225, 227, 100, 150, 250, script-06/330, 350), `AUTO_MULT` (130, 210, script-06/100, 230, 340), `ATKMUL`, `MANA_CFG`, `lvlMiss` (120), `critMul`, `healPow`.
+- Owner decisions after the plan (design sections 14 and after, PLAN journal 2026-12-12):
+  - «не придумывай своего — как в Classic; недостающие факты искать в интернете (Wowhead, warcraft.wiki.gg, код MaNGOS Zero); если что-то не работает — спрашивать, будем адаптировать»;
+  - companions (no gear): as if wearing a full set of their own quality at their level (grey/green/blue…), numbers from real Classic items of that quality and level (Wowhead);
+  - Classic spell ranks for all classes, copied from WoW (Wowhead) by a generator; the hero always uses the highest available rank (AI never picks a rank); a new rank is announced like a new spell («Огненный шар — ранг 3»); no retail-style percentages. Physical skills without rank numbers: percent of the Classic weapon hit;
+  - the owner plays after Э2–Э7 (not after Э3); mana, mana costs and spirit move to Э2б as one system.
+- Next (Э2а): hero HP, armor, crit, miss, auto-attack and physical skills on Classic numbers — only Classic rules (remove role multipliers `roleHp`/`roleAtk`, `heroDmgMod`, warrior-only `enemyDodge`; melee miss shown as dodge, decision 11). Weapon numbers: gear items carry `dmg`, `speed`, `weaponType`, `twoHand` (script-06/020 `equippedWeapon` passes only the type today; party args in 110-prep-roster and 180-battle-start). Armor: hero absolute armor (items + 2×agility) → `CLASSIC.armorReduction` by attacker level in `damage()` (120, line ~140). Miss: 120 line ~66 (`lvlMiss`). Auto-attack: 130 `autoAttack` (`AUTO_MULT` × atk today). Users of the old numbers: `heroStats` (110, 225, 227, 100, 150, 250, script-06/330, 350), `AUTO_MULT` (130, 210, script-06/100, 230, 340), `ATKMUL`, `MANA_CFG`, `lvlMiss` (120), `critMul`, `healPow`.
 
 ## Done earlier this session
 
