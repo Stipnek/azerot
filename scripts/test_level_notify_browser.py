@@ -6,6 +6,7 @@ tile glows until its card is opened."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from lib_journal import pick_quest
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -33,7 +34,7 @@ try:
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="book"]').click()
             assert pg.locator('#w-book [data-book-skill="thunder"].az-book-locked').count() == 1, 'Thunder Clap is locked at 5'
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-q="wolves"]').first.click()
+            pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'wolves')
             pg.locator('#q-turn').wait_for(state='visible', timeout=20000); pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()  # LOOT-01: Classic reward choice
             try:
                 pg.locator('#lvup.on').wait_for(state='visible', timeout=120000)

@@ -8,6 +8,7 @@ Combat rules are in scripts/test_battle_summary.cjs. SUMMARY_VIDEO=1 also record
 import functools, http.server, os, re, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from lib_journal import pick_quest
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -46,7 +47,7 @@ try:
             pg.goto(URL, wait_until='load', timeout=180000)
             pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.evaluate(OBS); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-q="hogger"]').first.click()
+            pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger')
             pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
             if pg.locator('#q-take').is_visible():
                 pg.locator('#q-take').click()

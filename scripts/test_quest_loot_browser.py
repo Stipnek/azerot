@@ -10,6 +10,7 @@ import json
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from lib_journal import pick_quest
 
 KEY = 'azeroth-ab-setup-v5'
 OUT = Path('test-results/quest-loot-browser')
@@ -63,7 +64,7 @@ try:
             r = pg.evaluate("()=>window.__lootReady('hogger')")
             assert r == {'visible': True, 'done': True}, r
             pg.locator('#bnav [data-tab="map"]').click()
-            pg.locator('#jl [data-q="hogger"]').click()
+            pick_quest(pg, 'hogger')
             pg.locator('#qsheet:not([hidden])').wait_for()
             box = pg.locator('.az-quest-loot-box')
             expect(box).to_contain_text('Выбери одну награду')
@@ -90,7 +91,7 @@ try:
             r = pg.evaluate("()=>window.__lootReady('cl_sven15')")
             assert r['done'], r
             pg.locator('#bnav [data-tab="map"]').click()
-            pg.locator('#jl [data-q="cl_sven15"]').click()
+            pick_quest(pg, 'cl_sven15')
             pg.locator('#qsheet:not([hidden])').wait_for()
             expect(pg.locator('.az-quest-loot-box')).to_contain_text('Ты также получишь')
             expect(pg.locator('.az-quest-loot-box')).to_contain_text('Факел Божественного пламени')

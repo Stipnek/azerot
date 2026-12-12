@@ -32,10 +32,11 @@
      Камера «за героем» (владелец 2026-12-11): в пути окно держит героя в центре; потянул карту — свободный осмотр до следующего пути или «◎». */
   const MAP_ZOOMS = [1, 1.5, 2, 3];
   let mapZoomLv = null, mapZoomZ = null, mapFollow = true;
-  function mapZoomAuto() { const w = $('mapv').clientWidth || innerWidth; return w < 520 ? 2 : w < 760 ? 1 : 0; }
+  const PHONE_MAP = matchMedia('(max-width: 720px), (orientation: landscape) and (max-height: 599px)'); /* = телефонная раскладка в src/styles.css */
+  function mapZoomAuto() { if (PHONE_MAP.matches) return 0; const w = $('mapv').clientWidth || innerWidth; return w < 520 ? 2 : w < 760 ? 1 : 0; } /* телефон: карта уже закрывает весь экран */
   function mapZoomApply(cx, cy) {
     const sc = $('mapsc'), z = MAP_ZOOMS[mapZoomLv];
-    $('mapv').style.setProperty('--mz', z); $('mapv').classList.toggle('zoomed', z > 1);
+    $('mapv').style.setProperty('--mz', z); $('mapv').classList.toggle('zoomed', z > 1 || PHONE_MAP.matches);
     if (cx == null) return;
     sc.scrollLeft = cx / 100 * sc.scrollWidth - sc.clientWidth / 2;
     sc.scrollTop = cy / 100 * sc.scrollHeight - sc.clientHeight / 2;
@@ -50,7 +51,7 @@
   /* Держать героя (#me) в центре окна, пока идёт путь и игрок не тянет карту сам. */
   function mapFollowHero() {
     const sc = $('mapsc'), me = $('me');
-    if (!S.walk || !mapFollow || !sc || !me || MAP_ZOOMS[mapZoomLv] <= 1) return;
+    if (!S.walk || !mapFollow || !sc || !me || (sc.scrollWidth <= sc.clientWidth && sc.scrollHeight <= sc.clientHeight)) return; /* камере есть куда ехать */
     const a = sc.getBoundingClientRect(), b = me.getBoundingClientRect();
     sc.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2);
     sc.scrollTop += (b.top + b.height / 2) - (a.top + a.height / 2);

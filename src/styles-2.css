@@ -10,7 +10,7 @@
  body.navon .w-head{font-size:15px;gap:7px 16px;margin:0;padding:0;flex:0 0 auto}
  body.navon .w-head b{font-size:26px}
  body.navon #w-map:not([hidden]){--az-map-h:min(calc(100dvh - 180px),calc((100vw - 464px)*1.25));flex:0 0 auto;display:grid;grid-template-columns:calc(var(--az-map-h)*.8) minmax(320px,1fr);grid-template-rows:minmax(130px,.36fr) minmax(0,1fr);height:var(--az-map-h);max-height:none;gap:14px 22px;overflow:visible;align-content:stretch;align-items:stretch}
- body.navon #w-map .map{grid-column:1;grid-row:1 / 3;align-self:start;width:100%;height:var(--az-map-h);max-height:none;max-width:none;margin:0;aspect-ratio:4/5;border-radius:10px;box-shadow:0 8px 24px #35250f30}
+ body.navon #w-map .map{grid-column:1;grid-row:1 / 3;align-self:start;width:100%;height:auto;max-height:none;max-width:none;margin:0;border-radius:10px;box-shadow:0 8px 24px #35250f30}
  body.navon #w-map .journal{grid-column:2;grid-row:1;position:static;top:auto;min-height:0;height:auto;max-height:none;padding:14px 16px;gap:10px;border-radius:10px;box-shadow:0 4px 14px #35250f0d}
  body.navon #w-map .journal::before{content:'Журнал заданий';display:block;font:24px/1.1 'Forum',Georgia,serif;color:var(--gold);padding-bottom:8px;border-bottom:1px solid var(--line)}
  body.navon #w-map .jl{display:grid;gap:7px;flex:1 1 auto;overflow:auto;max-height:none;align-content:start;min-height:0}
@@ -37,7 +37,7 @@
 }
 @media (min-width:721px) and (max-width:999px) and (min-height:600px){
  body.navon #w-map:not([hidden]){align-content:start;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto;height:auto;max-height:100%;overflow:auto}
- body.navon #w-map .map{height:auto;width:100%;max-height:none;aspect-ratio:4/5}
+ body.navon #w-map .map{height:auto;width:100%;max-height:none}
  body.navon #w-map .journal{height:auto;max-height:calc(100dvh - 180px);align-self:start}
  body.navon #w-map .jl{max-height:calc(100dvh - 240px)}
 }

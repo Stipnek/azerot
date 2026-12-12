@@ -8,6 +8,7 @@ Usage: python3 scripts/test_new_player_path_browser.py [class ...]; without clas
 import functools, http.server, json, os, re, sys, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from lib_journal import pick_quest
 
 CLASSES = ['warrior', 'paladin', 'druid', 'hunter', 'rogue', 'priest', 'mage', 'warlock']
 RACE = {'druid': 'nelf', 'hunter': 'dwarf'}
@@ -130,7 +131,7 @@ def quest(pg, qid, cls=''):
             pg.locator('#qclose').click(); pg.wait_for_timeout(300)
         if not pg.locator('[data-q="%s"]' % qid).count():
             return  # a talk quest reached after a road ambush is turned in on arrival and leaves the journal (CI PR 98, warrior)
-        pg.locator('[data-q="%s"]' % qid).first.click()
+        pick_quest(pg, qid)
         try:
             pg.locator('#qsheet').locator('#q-take, #q-fight, #q-turn, #q-go').first.wait_for(state='visible', timeout=5000)
             pg.wait_for_timeout(200)

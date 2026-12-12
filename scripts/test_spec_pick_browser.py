@@ -9,6 +9,7 @@ C) An old level-20 hero keeps its spec, gets no window, its old build is reset a
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from lib_journal import pick_quest
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -50,7 +51,7 @@ try:
             pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)
             assert pg.locator('#w-book [data-spec-later]').inner_text().strip() == 'Специализация — на 10 уровне' and pg.locator('#w-book [data-spec-pick]').count() == 0, 'before 10 the book header says when the spec opens'
             pg.screenshot(path=str(out / (name + '-A-book-9.png')))
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-q="wolves"]').first.click()
+            pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'wolves')
             pg.locator('#q-turn').wait_for(state='visible', timeout=20000); pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()  # LOOT-01: Classic reward choice
             pg.locator('#lvup.on').wait_for(state='visible', timeout=120000)
             assert pg.locator('#lvup .lv-n').inner_text().strip() == '10'
