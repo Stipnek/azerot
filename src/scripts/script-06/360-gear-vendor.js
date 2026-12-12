@@ -333,3 +333,6 @@
       document.head.append(css);}
     frame.style.setProperty('--mf-slot','url('+F.mfSlot+')');frame.style.setProperty('--mf-label','url('+F.mfLabel+')');
   }
+  window.AzerotGear={render:renderGearPanel};
+
+

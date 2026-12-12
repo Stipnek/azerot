@@ -10,6 +10,7 @@ const run = spawnSync('python3', [path.join(ROOT, 'scripts/build_quest_data.py')
 assert.equal(run.status, 0, 'generator checks and up-to-date data: ' + run.stdout + run.stderr);
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/generated/quest-data.json'), 'utf8'));
 const xp = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/generated/quest-xp.json'), 'utf8'));
+const fightData = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/generated/quest-fights.json'), 'utf8'));
 const B = load();
 assert.deepEqual(JSON.parse(JSON.stringify(B.CLASSIC_QUEST_XP)), xp, 'engine Classic XP is the generated table');
 for (const [k, v] of Object.entries(xp)) if (B.ENCOUNTERS[k]) assert.equal(B.ENCOUNTERS[k].classicXp, v, 'encounter ' + k + ' carries its Classic XP');
@@ -28,13 +29,16 @@ assert.deepEqual([...data.order].sort(), Object.keys(q).sort(), 'order lists eve
 for (const [k, v] of Object.entries(q)) assert.ok(v.quest && v.quest.t && v.quest.d && !('restore' in v), k + ': full quest record, no restore');
 assert.ok(s06.includes('const QUESTS = QUEST_DATA.order.map('), 'QUESTS comes from the quest machine');
 // New quests carry their record and fight; gather quests their items and nodes; enemy clones name a base the engine has.
-for (const [k, v] of Object.entries(data.enemies)) assert.ok(B.ENEMIES[v.base] && v.set.name, 'enemy ' + k + ' clones ' + v.base);
-const known = new Set(Object.keys(B.ENEMIES).concat(Object.keys(data.enemies)));
+// Fights and enemy clones are built by the engine (script-05/245-quest-fights.js): engine-only loads see the game's fights.
+for (const [k, v] of Object.entries(fightData.enemies)) assert.ok(B.ENEMIES[v.base] && v.set.name && B.ENEMIES[k] && B.ENEMIES[k].name === v.set.name, 'enemy ' + k + ' clones ' + v.base + ' in the engine');
+assert.equal(B.QUEST_FIGHTS_REJECTED.join(), '', 'every new quest fight is built (no engine key taken, every enemy known)');
+const known = new Set(Object.keys(B.ENEMIES));
 for (const [k, v] of Object.entries(q)) {
   if (v.new) {
-    assert.ok(v.quest.t && v.quest.d && v.quest.npc && v.enc.name && v.enc.type, k + ': new quest record and encounter');
-    assert.ok(!B.ENCOUNTERS[k], k + ': a new quest does not overwrite an engine encounter');
-    for (const id of v.enc.enemies.concat((v.quest.goals || []).map(g => g.enemy))) assert.ok(known.has(id), k + ': enemy ' + id + ' exists');
+    const f = fightData.fights[k];
+    assert.ok(v.quest.t && v.quest.d && v.quest.npc && f && f.new && f.enc.name && f.enc.type, k + ': new quest record and fight');
+    assert.equal(B.ENCOUNTERS[k].name, f.enc.name, k + ': the engine builds the new fight');
+    for (const id of f.enc.enemies.concat((v.quest.goals || []).map(g => g.enemy))) assert.ok(known.has(id), k + ': enemy ' + id + ' exists');
   }
   if (v.gather) {
     assert.ok(v.gather.count <= v.gather.originalCount && v.gather.nodes.length >= v.gather.count, k + ': gather counts and nodes');

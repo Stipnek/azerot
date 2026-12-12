@@ -45,9 +45,9 @@
     elwynnGatherSetState(0, -1, k); save();
   }
   function legacyGatherTurnIn(k) {
-    if(k==='tutorial_hire'){tavOpen();return;}if(k==='tutorial_party'){completeTutorialParty();if(!qDone(k))showWorld('party');return;}
+    if (runQuestAction(k, true)) return;
     const turnQ=QUESTS[qIdx(k)];if(!turnQ||qState(k)!==2)return;if(turnQ.goalGate&&!questGoalsDone(turnQ))return;
-    if(S.hero?.qprog?.['az_test_paid:'+k]?.[0]===1&&!turnQ.daily&&!turnQ.rep){const previous=S.hero.q[k];S.hero.q[k]=3;if(save()!==true){S.hero.q[k]=previous;tvToast('Не удалось сохранить сдачу. Повторите позже.',6500);return;}S.qopen=false;renderHead();renderMap();tvToast('Тест: задание сдано повторно без одноразовых наград.',4200);return;} const questGear=resolveQuestGear(S.hero,k);
+    if(S.hero?.qprog?.['az_test_paid:'+k]?.[0]===1&&!turnQ.rep){const previous=S.hero.q[k];S.hero.q[k]=3;if(save()!==true){S.hero.q[k]=previous;tvToast('Не удалось сохранить сдачу. Повторите позже.',6500);return;}S.qopen=false;renderHead();renderMap();tvToast('Тест: задание сдано повторно без одноразовых наград.',4200);return;} const questGear=resolveQuestGear(S.hero,k);
     if(questGear===false){/* LOOT-01: награду выбирают сами — и при автоматической сдаче (разговор на месте, сопровождение) открываем карточку квеста с выбором */if(S.qsel!==k||!S.qopen){S.qsel=k;S.qopen=true;renderMap();}else renderJournal();return;}
     const questItemsBefore = Object.assign({}, S.hero.items || {});
     /* LOOT-01: выбранная вещь и все постоянные награды Classic попадают в сумку вместе; не вошла хоть одна — ничего не выдано, квест не сдан. */
@@ -61,7 +61,7 @@
     const stR = qStones(k), tv = tavOf();
     const stBefore = tv ? tv.st : 0;
     if (tv && stR) tv.st += stR;
-    if (dq.daily) { S.hero.dly[k] = Date.now() + DAY; setQ(k, 0); if (e.res) S.hero.res = (S.hero.res || 0) + e.res; } else if (dq.rep) { S.hero.rep = S.hero.rep || {}; S.hero.rep[k] = qRepN(k) + 1; setQ(k, 0); } else setQ(k, 3);
+    if (dq.rep) { S.hero.rep = S.hero.rep || {}; S.hero.rep[k] = qRepN(k) + 1; setQ(k, 0); } else setQ(k, 3);
     const questItemsReceived = questItemReceipt(questItemsBefore, S.hero.items || {});
     syncLevel(); const questRewardSaved = save() === true;
     S.qsel = null; /* владелец 2026-12-05: после сдачи выбран верхний квест журнала (самый лёгкий, групповые ниже) — выбирает renderMap, а не первый по порядку QUESTS */

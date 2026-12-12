@@ -1,4 +1,4 @@
-  /* Случайная встреча по дороге к заданию: соло-бой мейна с двумя обычными врагами зоны его уровня. */
+  /* Случайная встреча по дороге к заданию: соло-бой мейна с 1–3 обычными врагами зоны его уровня (AMBUSH_MAX). */
   /* 2026-12-10: zones from the quest machine (Wetlands, Hillsbrad, Alterac) had no ambush pool and fell back to Elwynn's wolves and kobolds.
      Their pool is the ordinary enemies of the zone's one-hero quest fights (no bosses). */
   const AMBUSH_ZONE_POOL = {};
@@ -12,15 +12,18 @@
     });
     return (AMBUSH_ZONE_POOL[hz] = Object.keys(seen));
   }
+  /* Засада — 1–3 врага, как начало одиночного задания (владелец 2026-12-12: «в квестах 3 бьёшь… одеваться надо лучше»). Три врага
+     уровня героя часто сильнее героя без снаряжения (симуляция 2026-12-12), но проигрыш засады ничего не стоит (toPrep, 220). */
+  const AMBUSH_MAX = 3;
   /* opts (optional): enemies (exact list), level, name, text, fail (called when the fight is lost) — escort waves and guarded gather nodes. */
   function ambush(resume, opts) {
     const p = mePos(), hz = heroZone(), o = opts || {}, lv = Math.max(1, Math.min(B.XPC.cap, o.level || S.level));
     const own = ['elwynn', 'duskwood', 'westfall', 'redridge'].indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
     const pools = own || (hz === 'duskwood' ? ['dw_wolf', 'dw_spider', 'dw_skeleton'] : hz === 'westfall' ? ['goretusk', 'vulture', 'looter'] : hz === 'redridge' ? ['gnollRunt', 'tarantula', 'murlocWarrior'] : p.y < 56 ? ['wolf', 'kobold', 'thief'] : p.x > 60 ? ['murloc', 'wolf', 'thief'] : p.x < 32 ? ['thief', 'boar', 'gnollRunt'] : ['boar', 'kobold', 'thief']);
-    const sp = pools[Math.floor(Math.random() * pools.length)], cap = { dw_wolf: 2, dw_spider: 2, dw_skeleton: 2, gnollRunt: 2, boar: 2, thief: 2, goretusk: 2, looter: 2, tarantula: 2, murlocWarrior: 2 }[sp] || (own ? 2 : 3);
-    const n = Math.min(cap, B.SOLO_MAX_ENEMIES || 3, 1 + Math.floor(Math.random() * 3)); /* BAL-04: засада — одиночный бой, не больше SOLO_MAX_ENEMIES врагов */
-    const list = o.enemies ? o.enemies.slice(0, B.SOLO_MAX_ENEMIES || 3) : Array(n).fill(sp);
-    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, xpMult: 0.25 * list.length, cnt: list.length,
+    const sp = pools[Math.floor(Math.random() * pools.length)];
+    const n = 1 + Math.floor(Math.random() * AMBUSH_MAX);
+    const list = o.enemies ? o.enemies.slice() : Array(n).fill(sp); /* волны и охрана — до AMBUSH_MAX, проверяет build_quest_data.py */
+    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, cnt: list.length,
       text: o.text || 'В пути на тебя напали', tip: '', enemies: list };
     S.amb = { resume: resume, fail: o.fail };
     const wc = $('mapui').querySelector('.wcap'); if (wc) wc.remove();
@@ -30,16 +33,14 @@
   function qPlace(q) { const s = qState(q.k); return s === 1 ? q.d : s === 2 ? (q.e || q.t) : q.t; }
   function placeQuests(pl) { return QUESTS.filter(function (q, i) { return qVisible(i) && qPlace(q) === pl; }); }
   function qCount(n) { const a = n % 100, b = n % 10; return n + (a > 10 && a < 15 ? ' квестов' : b === 1 ? ' квест' : b > 1 && b < 5 ? ' квеста' : ' квестов'); }
-  /* Камни призыва за квесты (решено 15 ноября): сюжетный квест даёт 5 + уровень, дейлик — 15, дейлик-данж — 20. */
+  /* Камни призыва за квесты (решено 15 ноября): квест даёт 5 + уровень (×1,5 у группового). Ежедневных заданий нет (владелец 2026-12-12: в Classic их не было). */
   function qStones(k) {
     const e0 = encOf(k);
-    if (e0.daily) return e0.type === 'dungeon' ? 20 : 15;
     if (qRepN(k)) return 0;
     return Math.round((5 + e0.level) * (e0.size >= 3 ? 1.5 : 1));
   }
   function qMoney(k) {
     const e0 = encOf(k);
-    if (e0.daily) return Math.round(40 * (1 + 0.05 * (e0.level - 1)) * (k === 'dungeon:waves' || k === 'dungeon:murlocs' ? 2.5 : k === 'daily_boss' ? 3 : 1.5));
     if (isDungeon(k)) return 2500;
     const e = e0;
     return Math.round(40 * (1 + 0.05 * (e.level - 1)) * (e.type === 'talk' ? 0.6 : e.type === 'group' ? 2.5 : 1) * (e.elite ? 6 : 1));
@@ -65,10 +66,7 @@
   function qDone(k) { return qState(k) === 3 || qRepN(k) > 0; }
   function qNeedMet(q) { if(!q)return false;if(q.tutorial&&!S.hero?.onboarding)return false;if(!q.tutorial&&S.hero?.onboarding&&!qDone('tutorial_team'))return false;return (!q.minLevel || hLevel('me') >= q.minLevel) && (q.need || []).every(function(k){return qDone(k);}); }
   function qOpen(i) { return S.allQ || qNeedMet(QUESTS[i]); }
-  function dlyLeft(k) { const t = S.hero && S.hero.dly && S.hero.dly[k]; return t ? Math.max(0, t - Date.now()) : 0; }
-  function leftTxt(ms) { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return (h ? h + ' ч ' : '') + (m % 60) + ' мин'; }
-  function qCool(i) { const q = QUESTS[i]; return !!q.daily && (S.allQ || qNeedMet(q)) && dlyLeft(q.k) > 0; }
-  function qVisible(i) { const q = QUESTS[i]; if (q.drop && !S.allQ) return qState(q.k) === 1 || qState(q.k) === 2; if (q.daily) return (S.allQ || qNeedMet(q)) && dlyLeft(q.k) === 0; return S.allQ || (qNeedMet(q) && qState(q.k) !== 3); }
+  function qVisible(i) { const q = QUESTS[i]; if (q.drop && !S.allQ) return qState(q.k) === 1 || qState(q.k) === 2; return S.allQ || (qNeedMet(q) && qState(q.k) !== 3); }
   function giveXp(e) {
     const fighters = e.size === 1 ? ['me'] : S.party, keys = ['me'].concat(rosterKeys());
     const heroes = keys.map(function (k) { return { cls: k, level: hLevel(k), main: k === 'me', fights: fighters.indexOf(k) !== -1 }; });

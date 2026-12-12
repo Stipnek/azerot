@@ -61,7 +61,7 @@
   }
   function mountFreeDeadmines() {
     const key = 'dungeon:deadmines', quest = QUESTS.find(function (q) { return q.k === key; });
-    if (quest) { delete quest.rep; delete quest.daily; }
+    if (quest) delete quest.rep;
     let changed = false;
     S.chars.forEach(function (hero) {
       if ((hero.rep && hero.rep[key] > 0) || (hero.dly && hero.dly[key] > 0)) {

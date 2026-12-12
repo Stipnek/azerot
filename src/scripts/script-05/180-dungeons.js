@@ -12,8 +12,6 @@
       rooms: ['dm_rhahk', 'dm_sneed', 'dm_gilnid', 'dm_smite', 'dm_green', 'vancleef'], optional: ['dm_cookie'],
       text: 'Шесть боссов подряд, ХП и мана переносятся, отдохнуть можно один раз',
       tip: 'Мана отряда расходуется на весь забег. После каждого босса можно идти дальше, отдохнуть или выйти с лутом.' },
-    waves: { name: 'Волны: зачистка', place: 'Златоземье', type: 'dungeon', size: 3, level: 5, elite: false, daily: true, scene: 'forest', rests: 0, rooms: ['dw1', 'dw2', 'dw3'],
-      text: 'Три волны врагов подряд, ХП переносятся между волнами', tip: 'Между волнами отряд восстанавливает немного здоровья, но не всё.' }
   };
   const LOOT = {
     dm_rhahk: ["Rhahk'Zor's Hammer", 'Rockslicer', 'Ogre Loincloth'],

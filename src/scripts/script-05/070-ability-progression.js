@@ -40,4 +40,3 @@
      у спутников — автоматически. Пока потолок 30 — открытие на 30. */
   const KEY_TALENT_LEVEL = 30;
   const CLASS_TOOLS = {"mage:arcane": {"level": 20, "shield": 0.3}}; /* паладин 2026-12-05: Праведное неистовство, Аура воздаяния и Печать праведности — умения тренера (227) */
-  ['kobold_camp', 'wolves', 'thieves', 'echo_scout', 'echo_raid', 'garrick', 'necklace', 'pie', 'fargo', 'gold_dust', 'goldtooth', 'jasper', 'princess', 'gnolls', 'collector', 'manhunt', 'fishy', 'lost_guards', 'rolf', 'hogger'].forEach(function (k) { if (ENCOUNTERS[k] && ENCOUNTERS[k].level > 1) ENCOUNTERS[k].level -= 1; });

@@ -14,7 +14,7 @@ anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
 hook = r'''
   window.__qs = {
-    pick: function () { const Z = S.hero.zone; const q = QUESTS.find(function (q, i) { return qVisible(i) && qZone(q) === Z && encOf(q.k).size === 1 && !q.daily && !q.rep && !q.gather && qState(q.k) === 0; }); return q && q.k; },
+    pick: function () { const Z = S.hero.zone; const q = QUESTS.find(function (q, i) { return qVisible(i) && qZone(q) === Z && encOf(q.k).size === 1 && !q.rep && !q.gather && qState(q.k) === 0; }); return q && q.k; },
     take: function (k) { goTake(k); }, state: function (k) { return qState(k); },
     turn: function (k) { setQ(k, 2); save(); turnIn(k); }, sound: function (on) { S.sound = on; },
     nearLevel: function () { const L = B.levelOf(S.hero.hxp.me || 0); let lo = S.hero.hxp.me || 0, hi = lo + 1; while (B.levelOf(hi) === L) hi *= 2; while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (B.levelOf(m) > L) hi = m; else lo = m; } S.hero.hxp.me = lo; save(); return L; }, level: function () { return B.levelOf(S.hero.hxp.me || 0); }

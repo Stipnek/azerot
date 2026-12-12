@@ -18,10 +18,10 @@
     boar: 'beast', kobold: 'humanoid', gnollBrute: 'humanoid', gnollMystic: 'humanoid', wolf: 'beast', thief: 'humanoid', murloc: 'humanoid', gnollRunt: 'humanoid',
     garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', goretusk: 'beast', vulture: 'beast',
     harvester: 'mechanical', looter: 'humanoid', pillager: 'humanoid', trapper: 'humanoid', gnollMiner: 'humanoid', murlocWarrior: 'humanoid', murlocNetter: 'humanoid',
-    murlocShaman: 'humanoid', tarantula: 'beast', whelp: 'dragonkin', orcGrunt: 'humanoid', shadowServant: 'undead', courier: 'humanoid', reaper: 'mechanical',
+    murlocShaman: 'humanoid', tarantula: 'beast', whelp: 'dragonkin', orcGrunt: 'humanoid', shadowServant: 'undead', courier: 'humanoid',
     brack: 'humanoid', moonChief: 'humanoid', fangore: 'humanoid', tharilzun: 'humanoid', morganth: 'humanoid', defiasCaptain: 'humanoid',
     dw_wolf: 'beast', dw_spider: 'beast', dw_skeleton: 'undead', dw_ghoul: 'undead', dw_shade: 'undead', dw_worgen: 'humanoid', dw_ogre: 'humanoid',
-    dw_morladim: 'undead', dw_lupos: 'beast', dw_worgenlord: 'humanoid', dw_stitches: 'undead',
+    dw_morladim: 'undead',
     skeletalWarrior: 'undead', skeletalMage: 'undead', skeletalFiend: 'undead', skeletalHorror: 'undead', plagueSpreader: 'undead', skeletalRaider: 'undead', skeletalHealer: 'undead', skeletalWarder: 'undead',
     nightbaneWeaver: 'humanoid', nightbaneRunner: 'humanoid', nightbaneVileFang: 'humanoid', nightbaneTainted: 'humanoid', rabidDireWolf: 'beast', eliza: 'undead', stalvan: 'undead',
     morbentFel: 'undead', zzarcVul: 'humanoid', insaneGhoul: 'undead', bluegillRaider: 'humanoid', youngForestBear: 'beast', bloodhowl: 'beast', gathIlzogg: 'humanoid' };

@@ -15,7 +15,7 @@ import json
 import re
 import subprocess
 import sys
-from core_sources import inline_core
+from core_sources import DATA_FILES, inline_core
 from split_script_sources import read_source
 
 root = Path(__file__).resolve().parents[1]
@@ -50,4 +50,4 @@ for generator in ('build_talent_window.py', 'build_spec_sound.py', 'build_level_
     result = subprocess.run([sys.executable, str(root / 'scripts' / generator), '--check'], capture_output=True, text=True)
     if result.returncode:
         raise SystemExit(f'{generator}: ' + (result.stdout + result.stderr).strip())
-print(f'Checked {checked["js"]} JavaScript and {checked["json"]} JSON script sources and 8 generated data files; no edit manifests.')
+print(f'Checked {checked["js"]} JavaScript and {checked["json"]} JSON script sources and {len(DATA_FILES)} generated data files; no edit manifests.')

@@ -7,8 +7,9 @@ const root = path.resolve(__dirname, '..');
 const roots = ['src/scripts', 'src/core', 'src/quests/zones', 'src/template.html', 'scripts', '.github/workflows'];
 const skip = new Set([path.join('scripts', 'fixtures'), path.join('scripts', 'test_no_version_names.cjs')]);
 // v56, V571_FIX, az53-x, AZ54_POOL, cr46-x; an SVG path command such as "V300 H0Z" is not a name.
-// Also inside a camelCase name (renderV56Gear); base64 data runs (60+ characters without a break) are skipped.
-const re = /(?<![A-Za-z0-9])(?:v[0-9]{2,3}|V[0-9]{2,3}(?=[A-Za-z_])|az[0-9]{2,3}|AZ[0-9]{2,3}|cr[0-9]{2})(?![0-9])|(?<=[a-z])V[0-9]{2,3}(?=[A-Z_]|\b)/g;
+// Also inside a camelCase name (renderV56Gear) and a build number glued to a word before «_» (tutorial56_1, tutorial57_hire: builds 40–59,
+// so spec15_transition, x86_64 and bal05_06 stay); base64 data runs (60+ characters without a break) are skipped.
+const re = /(?<![A-Za-z0-9])(?:v[0-9]{2,3}|V[0-9]{2,3}(?=[A-Za-z_])|az[0-9]{2,3}|AZ[0-9]{2,3}|cr[0-9]{2})(?![0-9])|(?<=[a-z])V[0-9]{2,3}(?=[A-Z_]|\b)|(?<=[a-z])[45][0-9]{1,2}_/g;
 const found = [];
 function walk(rel) {
   if (skip.has(rel)) return;
