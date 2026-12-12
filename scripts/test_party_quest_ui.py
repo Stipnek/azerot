@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
+from lib_journal import pick_quest
 
 out=Path('results/party-quest-ui')
 out.mkdir(parents=True,exist_ok=True)
@@ -31,10 +32,7 @@ def enter(page,script):
 def open_quest(page,name):
     if page.locator('#qsheet:not([hidden])').count():
         page.locator('#qclose').click()
-    row=page.locator('#jl [data-q="'+name+'"]')
-    if not row.is_visible():
-        page.locator('#jhandle').click()  # phone: the collapsed journal sheet shows only the selected quest
-    row.click()
+    pick_quest(page,name)
     page.locator('#qsheet:not([hidden])').wait_for()
 try:
     with sync_playwright() as p:
