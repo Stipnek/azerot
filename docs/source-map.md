@@ -10,7 +10,7 @@
 | Обучающие квесты (4 у инструктора Златоземья) | записи с `"tutorial": true` в `src/quests/zones/elwynn.json`; действия — `tutorialHire`, `completeTutorialParty` в `script-06/260-world-content.js` |
 | Классы, умения, враги, бои движка, опыт, кривые | `src/scripts/script-05/*.js` (участки ниже) |
 | Зоны, места, дороги, тексты входа в зону | `map`, `places`, `roads` в `src/quests/zones/*.json` (тот же генератор); строятся в `script-06/260-world-content.js` и `280` (`ZONE_INTRO`); арт карт — `src/core/world-maps.js`: оригинальные карты Classic `src/assets/<зона>.png` (`scripts/build_classic_maps.py`), в игре — чёткие `src/assets/<зона>.webp` ×3 (`scripts/sharpen_zone_maps.py`: нейросеть 50/50 с оригиналом) |
-| Числа Classic 1.12 (STAT-01): характеристики героев, существа врагов, формулы эмулятора | база MaNGOS Zero → `scripts/build_classic_data.py` (+ связки врагов `scripts/data/classic-creatures.json`) → `src/generated/classic-stats.json`, `classic-creatures.json`; формулы — `src/core/classic-stats.js` (с Э1 в сборку ещё не встроены; тест `scripts/test_classic_stats.cjs`) |
+| Числа Classic 1.12 (STAT-01): характеристики героев, существа врагов, формулы эмулятора | база MaNGOS Zero → `scripts/build_classic_data.py` (+ связки врагов `scripts/data/classic-creatures.json`) → `src/generated/classic-stats.json`, `classic-creatures.json`, `classic-outfits.json` (комплекты спутников из `item_template`; выбранные вещи — `docs/evidence/classic-outfits.md`); формулы — `src/core/classic-stats.js`; в движке с Э2 (`script-05/060`: `CLASSIC`, `CLASSIC_OUTFITS`); тесты `test_classic_stats.cjs`, `test_hero_classic.cjs`, `test_companion_outfit.cjs` |
 | Что такое враг (манекен, учебная цель) | `src/core/enemies.js` → `ENEMY_KIND` в движке, `Battle.enemyKind` снаружи |
 | Таверна: услуги, каталог героев | `script-06/270-tavern-catalog.js`, стили `src/styles-23.css` |
 | Сохранение героя и его поля | `script-06/060-starter-load-save.js` (`cleanChar`) |
@@ -61,7 +61,7 @@
 | `030-enemies-encounters` | 277–412 | 22.8 | ENEMIES, ENCOUNTERS (Элвинн), TYPE_NAMES, levelColor | — | 12 участкам |
 | `040-xp` | 413–443 | 3.5 | кривая опыта, уровни, LEVEL_TEST_CAP, xpShares | 030 | 100 180 220 240 250 |
 | `050-enemy-curves` | 444–527 | 10.0 | LVL, ENEMY/SOLO/GROUP_ENEMY_CURVE, промах и урон по разнице уровней | 030 | 060 110 120 250 |
-| `060-primary-stats` | 528–559 | 2.0 | первичные характеристики, heroStats; герой Classic: classicRace, classicWeapon, classicHero (STAT-01 Э2а) | 050 080↓ 130↓ | 100 110 250 |
+| `060-primary-stats` | 528–559 | 2.0 | первичные характеристики, heroStats; герой Classic: classicRace, classicWeapon, classicHero, комплект спутника companionOutfit на CLASSIC_OUTFITS (STAT-01 Э2а) | 050 080↓ 130↓ | 100 110 250 |
 | `070-ability-progression` | 560–598 | 4.8 | ядро ability-progression, ABILITY_UNLOCKS, KEY_TALENT_LEVEL, CLASS_TOOLS | 010 030 | 100 110 250 |
 | `080-battle-consts-auras` | 599–722 | 14.6 | TM, MAX_ACTIONS, specOf, GROUP_SCALE (ауры лидера удалены в шаге 4а, 2026-12-04; имя части сохранено) | 010 030 100↓ 120↓ 210↓ 240↓ | 060 110 120 170 250 |
 | `090-pets-races` | 723–841 | 11.4 | питомцы, расовые, onCrit, createPet/petAct | 010 120↓ 130↓ 210↓ | 110 120 160 170 250 |

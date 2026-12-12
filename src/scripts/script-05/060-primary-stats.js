@@ -57,6 +57,24 @@
       main: classicWeapon(w.main), off: classicWeapon(w.off), ranged: classicWeapon(w.ranged)
     };
   }
+  /* STAT-01 Э2а шаг 3 (владелец 2026-12-12): спутник вещей не носит и считается одетым в полный комплект своего качества и уровня —
+     настоящие вещи Classic (item_template MaNGOS Zero; какие — docs/evidence/classic-outfits.md, правило выбора — scripts/build_classic_data.py).
+     rarity — редкость спутника из таверны (0 обычный … 4 легендарный). Оружие по спеку: двуручное; Неистовство и разбойник —
+     два одноручных с уровня боя двумя оружиями (CLASSIC_DUAL_WIELD), до него двуручное или одно одноручное; Защита и паладин-лекарь — одноручное и щит; охотник — ещё дальнее. */
+  const CLASSIC_OUTFITS = __AZEROT_DATA_CLASSIC_OUTFITS__;
+  function companionOutfit(cls, spec, level, rarity) {
+    const q = Math.max(0, Math.min(CLASSIC_OUTFITS.rarityQuality.length - 1, Math.trunc(Number(rarity) || 0))), l = Math.max(1, Math.min(60, level));
+    const key = cls + '.' + primaryKey(cls, spec), armor = CLASSIC_OUTFITS.armor[key], hands = CLASSIC_OUTFITS.weapons[cls] || {};
+    if (!armor) throw new Error('No companion outfit for ' + key);
+    const pick = function (hand) { const w = hands[hand] && hands[hand][q][l - 1]; return w ? { dmg: [w[0], w[1]], speed: w[2], weaponType: w[3], twoHand: hand === 'twoHand', entry: w[4] } : null; };
+    const a = armor[q][l - 1], bonuses = { armorFlat: a[0], strength: a[1], agility: a[2], stamina: a[3], intellect: a[4], spirit: a[5] };
+    const dual = CLASSIC_OUTFITS.dualWield[cls] && l >= CLASSIC_OUTFITS.dualWield[cls];
+    const shield = CLASSIC_OUTFITS.shieldClasses.indexOf(cls) !== -1 && (spec === 'prot' || (cls === 'paladin' && spec === 'holy'));
+    const oneHanded = cls === 'rogue' || (cls === 'warrior' && spec === 'fury' && dual);
+    const weapons = { main: oneHanded || shield ? pick('oneHand') : pick('twoHand') || pick('oneHand'), off: oneHanded && dual ? pick('oneHand') : null, ranged: cls === 'hunter' ? pick('ranged') : null };
+    if (shield) { const sh = CLASSIC_OUTFITS.shield[q][l - 1]; if (sh) { bonuses.armorFlat += sh[0]; ['strength', 'agility', 'stamina', 'intellect', 'spirit'].forEach(function (k, i) { bonuses[k] += sh[i + 1]; }); } }
+    return { bonuses: bonuses, weapons: weapons };
+  }
   function heroStats(cls, spec, level, bonuses, race) {
     const s = specOf(cls, spec), f = lvlFactor(level), primary = primaryStats(cls, spec, level, bonuses), ch = classicHero(cls, spec, level, bonuses, race);
     const mana = resourceType(cls, spec) === 'mana' ? Math.round(70 + primary.values.intellect) : 0;

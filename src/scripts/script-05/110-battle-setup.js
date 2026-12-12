@@ -101,9 +101,11 @@
   /* STAT-01 Э2а (design section 14): the hero's health, armor, melee crit, dodge and weapon blows are Classic 1.12 (classicHero, 060).
      armorValue — Classic armor, reduced by the attacker's level in damage(); armor — shares added by wards, auras and buffs
      (until their ranks); crit — physical crit from agility (talents add to it), spellCrit — the spec's crit for spells and heals
-     until Э2б. weapons: { main, off, ranged } — numbers of the equipped items (party arg); without them the hero fights unarmed. */
+     until Э2б. weapons: { main, off, ranged } — numbers of the equipped items (party arg); without them the hero fights unarmed.
+     outfit: a companion's rarity (party arg) — the companion wears its Classic full set (companionOutfit, 060) instead of items. */
   function applyClassicHero(h, p) {
-    const ch = classicHero(p.cls, h.neutralTraining ? NEUTRAL_BASE_SPEC[p.cls] : h.spec, h.level, p.statBonuses, p.race, p.weapons);
+    const spec = h.neutralTraining ? NEUTRAL_BASE_SPEC[p.cls] : h.spec, outfit = p.outfit !== undefined && p.outfit !== null ? companionOutfit(p.cls, spec, h.level, p.outfit) : null;
+    const ch = classicHero(p.cls, spec, h.level, outfit ? outfit.bonuses : p.statBonuses, p.race, outfit ? outfit.weapons : p.weapons);
     const a = autoOf(h.cls, h.neutralTraining ? null : h.spec);
     h.maxHp = h.hp = ch.hp; h.armorValue = ch.armor; h.armor = 0; h.spellCrit = h.crit; h.crit = ch.crit; h.dodgeBase = ch.dodge;
     h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race };

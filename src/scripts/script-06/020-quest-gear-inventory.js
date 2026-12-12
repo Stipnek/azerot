@@ -36,6 +36,7 @@
     ['legs','Ноги'],['feet','Ступни'],['finger1','Палец'],['finger2','Палец'],['trinket1','Аксессуар'],['trinket2','Аксессуар'],['mainhand','Правая рука'],['offhand','Левая рука'],['ranged','Дальний бой']];
   const GEAR_SLOT_KEYS=GEAR_SLOTS.map(pair=>pair[0]);
   const CLASSIC_DUAL_WIELD={rogue:10,warrior:20,hunter:20};
+  const CLASSIC_SHIELD={classes:['warrior','paladin']}; /* щит в Classic 1.12 (у нас нет шамана); генератор комплектов спутников читает и эту таблицу */
   function canDualWield(hero){const from=CLASSIC_DUAL_WIELD[hero?.cls];return !!from&&classicHeroLevel(hero)>=from;}
   function gearSlotReady(item){return !!item&&['head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket','mainhand','offhand','ranged'].includes(item.slot);}
   /* Ячейки, куда вещь можно надеть по типу (без проверки класса). */
@@ -74,7 +75,7 @@
     const cls=hero?.cls;if(!cls||item.kind!=='gear'||!item.slot)return false;
     if(item.classes&&!item.classes.some(name=>CLASSIC_CLASS_RU[name]===cls))return false;
     if(item.armorType){const who=CLASSIC_ARMOR[item.armorType];if(who&&!who.includes(cls))return false;const from=CLASSIC_ARMOR_LEVEL[cls+':'+item.armorType];if(from&&classicHeroLevel(hero)<from)return false;}
-    if(item.shield&&!['warrior','paladin'].includes(cls))return false;
+    if(item.shield&&!CLASSIC_SHIELD.classes.includes(cls))return false;
     if(item.weaponType){const w=item.twoHand&&['axe','mace','sword'].includes(item.weaponType)?item.weaponType+'2h':item.weaponType;if(!(CLASSIC_WEAPON[cls]||[]).includes(w))return false;}
     return true;
   }
@@ -259,4 +260,6 @@
   /* STAT-01 Э2а: числа надетого оружия главного героя (урон, скорость, тип) — движок считает удары Classic (classicWeapon, script-05/060).
      У спутников вещей нет; у вещи без чисел (стартовый комплект, оружие торговца) — null, движок бьёт без оружия, как в Classic. */
   function equippedWeapons(k){if(k!=='me'||!S.hero)return undefined;const out={};for(const [key,hand] of [['mainhand','main'],['offhand','off'],['ranged','ranged']]){const i=gearItemIn(S.hero,key);if(i&&i.weaponType&&!i.shield&&gearKeyAllowed(S.hero,i,key)&&canEquipQuestGear(S.hero,i)&&Array.isArray(i.dmg))out[hand]={dmg:i.dmg.slice(),speed:i.speed,weaponType:i.weaponType,twoHand:!!i.twoHand};}return out;}
+  /* STAT-01 Э2а шаг 3: спутник одет в полный комплект Classic своего качества (редкость таверны, 0 — обычный); у главного героя — свои вещи. */
+  function companionRarity(k){if(!S.hero||k==='me')return undefined;const g=tavRec(k);return g&&Number.isInteger(g.r)?g.r:0;}
   function hasMorbentsBane(){return !!S.hero&&[1,2].includes(qState('cl_sven15'));}

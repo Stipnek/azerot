@@ -28,6 +28,7 @@ DATA_FILES = {
     'QUEST_FIGHTS': 'quest-fights.json',  # scripts/build_quest_data.py (quest machine: fights for the engine)
     'CLASSIC_STATS': 'classic-stats.json',  # scripts/build_classic_data.py (STAT-01: Classic hero numbers)
     'CLASSIC_CREATURES': 'classic-creatures.json',  # scripts/build_classic_data.py (STAT-01: Classic creatures of the enemies)
+    'CLASSIC_OUTFITS': 'classic-outfits.json',  # scripts/build_classic_data.py (STAT-01: companion full sets from Classic items)
 }
 
 def inline_data(data, root):

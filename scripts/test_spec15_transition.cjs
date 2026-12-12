@@ -32,7 +32,7 @@ const sandbox = {B,S,LIMIT,ARMS_HERO_MODE:true,SPEC_LEVEL:10,TALENTS_V:2,setTime
   HERO_NAMES:{},ZONE_KEYS:['elwynn'],RACES:{human:{classes:['warrior','paladin','rogue','priest','mage','warlock']},dwarf:{classes:['warrior','paladin','hunter','rogue','priest']},nelf:{classes:['warrior','hunter','rogue','priest','druid']}},
   gearItems:[{id:57001,slot:'chest',armorFlat:1}],
   heroNameFor:()=>null,raceOk:()=>true,pickRace:()=> 'human',newId:()=> 'generated',
-  applyDailyLevels(){},petFor:()=>null,heroName:k=>k,equipmentStats:()=>({}),equippedWeapon:()=>undefined,equippedWeapons:()=>undefined,hasMorbentsBane:()=>false,tavBonus:()=>0,
+  applyDailyLevels(){},petFor:()=>null,heroName:k=>k,equipmentStats:()=>({}),equippedWeapon:()=>undefined,equippedWeapons:()=>undefined,companionRarity:()=>undefined,hasMorbentsBane:()=>false,tavBonus:()=>0,
   battleParty:()=>S.party,esc:x=>String(x),
   localStorage:{getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,String(v))}
 };

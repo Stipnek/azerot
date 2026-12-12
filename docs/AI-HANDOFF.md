@@ -2,9 +2,9 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-12, STAT-01 Э2а step 2 on a branch)
+## State (2026-12-12, STAT-01 Э2а steps 2–3 on a branch)
 
-main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, not merged, no PR yet (Э2 merges together with Э3, design section 14). Commits on it after main: step 1 `ccdcf5b` (Classic module and data inlined, game unchanged), owner decisions and handoff docs, then step 2 (this session).
+main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, not merged, no PR yet (Э2 merges together with Э3, design section 14). Commits on it after main: step 1 `ccdcf5b` (Classic module and data inlined, game unchanged), owner decisions and handoff docs, then step 2 `1da416b` and step 3 (this session).
 
 Step 2 — hero on Classic numbers (design section 15 has the full table):
 - `script-05/060`: `classicRace`, `classicWeapon`, `classicHero` (race/class/level stats + item stats → health, Classic armor, melee/ranged attack power, melee crit, dodge, weapon numbers); `heroStats` returns Classic `hp`, `armor` (share vs own level), `armorValue`, `crit`, `dodge`, `attackPower`; `atk`/`heal`/`mana` still game numbers (Э2б).
@@ -14,8 +14,14 @@ Step 2 — hero on Classic numbers (design section 15 has the full table):
 - `script-06/020` `equippedWeapons(k)` → party arg `weapons` (`110-prep-roster`, `180-battle-start`); hero tab (`330`) and party popup (`350`) show armor share, Classic attack power, crit of the hero's school; help text on Classic formulas.
 - API (`250`): `classicHero`, `classicWeapon`, `missChance`, `classicHit`, `armorShare`, `spellCritOf`. Module: `CLASSIC.feralHit`, `swingsPerTurn`, `FERAL_SPEED`, `OFF_HAND_DAMAGE`.
 
+Step 3 — companion full set (design section 16):
+- `scripts/build_classic_data.py` also reads `item_template` (pinned SHA256) → `src/generated/classic-outfits.json` (armor + stats by `class.profile`, weapons by class and hand, shields; quality 0/2/3/4/5 per rarity; levels 1–60) and `docs/evidence/classic-outfits.md` (items chosen at 10/30/60). Wear rules are read from `script-06/020` (`CLASSIC_ARMOR`, `CLASSIC_ARMOR_LEVEL`, `CLASSIC_WEAPON`, `CLASSIC_DUAL_WIELD`, new `CLASSIC_SHIELD`). Choice: median of the closest 5 levels (main-stat items first), a higher rarity never weaker, grey falls back to white. Full rebuild takes ~1 min.
+- Engine: `CLASSIC_OUTFITS` and `companionOutfit(cls, spec, level, rarity)` in `060`; `applyClassicHero` uses it when the party arg `outfit` is set. Game: `companionRarity(k)` in `script-06/020` (undefined for the main hero), passed in `110-prep-roster` and `180-battle-start`. `core_sources.py` inlines `CLASSIC_OUTFITS`.
+- Test `scripts/test_companion_outfit.cjs` (5 groups).
+
 ## Checks run (step 2)
 
+- Step 3: `test_companion_outfit.cjs` passes; `build_classic_data.py --check` passes from a fresh download; same 15 red tests; browser tests below re-run after step 3.
 - New `scripts/test_hero_classic.cjs` passes (9 groups). `test_neutral_training_runtime.cjs` updated (training dodge = Classic agility dodge) and passes. Test stubs of `test_arms_hero.cjs`, `test_spec15_transition.cjs` got `equippedWeapons`.
 - 15 node tests red, expected until Э3 (list and triage in design section 15). With old HP/armor/damage scale temporarily restored (not committed) 7 stay red: `test_arms_proto` fingerprint, `test_early_classic` (training auto share), `test_class_rules` (1 new violation), `test_heal_forecast`, `test_warrior_31_60`, `test_warrior_tank`, plus the neutral training test that was then fixed. Re-check those after Э3, do not tune now.
 - `check_source_edits.py`, `test_no_version_names.cjs`, `test_shared_modules.cjs` pass; `build_combined_preview.py` builds.
@@ -23,7 +29,7 @@ Step 2 — hero on Classic numbers (design section 15 has the full table):
 
 ## Next
 
-1. Э2а step 3: companions «in a full set of their own quality and level» from real Classic items — `item_template` of the same pinned MaNGOS Zero database (item level, quality, InventoryType, dmg, delay, armor, stats) by generator; gives companions weapon, armor and stats. Owner question likely: which items count for a slot/quality/level (proposal before code).
+1. Owner to glance at `docs/evidence/classic-outfits.md` / design section 16 (median vs best item is one line of the generator).
 2. Glancing blows: find the exact 1.12 emulator rule before adding.
 3. Э2б (spells, heals, mana, spirit), Э2в (starter outfits, wands), Э3 (enemies) — then one PR chain, merge together.
 

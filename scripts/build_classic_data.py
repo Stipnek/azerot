@@ -3,6 +3,10 @@
 Writes, one line of JSON each (the form scripts/core_sources.py inlines):
   src/generated/classic-stats.json      hero base stats by race, class and level 1-60 (player_levelstats) and base
                                         health and mana by class and level (player_classlevelstats);
+  src/generated/classic-outfits.json    a companion's full set (owner 2026-12-12: «как в полном комплекте своего качества
+                                        и своего уровня»): armor, stats and weapons of real Classic items (item_template)
+                                        by class, stat profile, quality and level; the items chosen are listed in
+                                        docs/evidence/classic-outfits.md;
   src/generated/classic-creatures.json  the Classic creature of every enemy listed in scripts/data/classic-creatures.json
                                         (creature_template, ruRU name from the MaNGOS translation) and base creature
                                         health, mana, armor and attack power by unit class and level
@@ -37,10 +41,14 @@ FILES = {
     'creature_template_classlevelstats': ('World/Setup/FullDB/creature_template_classlevelstats.sql', 'fc4db932f4aa0b1ad5ca52e456ddb66892ad3f0404b527547351e40c684cb24a'),
     'quest_template': ('World/Setup/FullDB/quest_template.sql', '3a738ffd4844b1009d670976ff033a0d2f6acfda6c4fe8a8b08dbdd73bea79f7'),
     'creature_names_ru': ('Translations/Translations/Russian/Russian_Creature.sql', 'e45bd5f739c074bc194133f5e4c08b04f80e363bfd7a14e8166347604323fb97'),
+    'item_template': ('World/Setup/FullDB/item_template.sql', 'cbba79ec53c0bc451d75270d3ea3bc1264a6ae49ae60e7005cd6300a374a766b'),
 }
 MAPPING = ROOT / 'scripts' / 'data' / 'classic-creatures.json'
 OUT_STATS = ROOT / 'src' / 'generated' / 'classic-stats.json'
 OUT_CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
+OUT_OUTFITS = ROOT / 'src' / 'generated' / 'classic-outfits.json'
+OUT_OUTFITS_EVIDENCE = ROOT / 'docs' / 'evidence' / 'classic-outfits.md'
+GEAR_SOURCE = ROOT / 'src' / 'scripts' / 'script-06' / '020-quest-gear-inventory.js'
 
 # MaNGOS ids (SharedDefines.h) -> the game's keys (script-05 RACES and CLASSES; the four Horde races have no game key yet).
 RACES = {1: 'human', 2: 'orc', 3: 'dwarf', 4: 'nelf', 5: 'undead', 6: 'tauren', 7: 'gnome', 8: 'troll'}
@@ -211,6 +219,208 @@ def build_creatures(texts, mapping):
     }
 
 
+# ---- Companion outfits (STAT-01 Э2а step 3, design section 16) ----
+# Companion rarity (script-06/010 RAR: Обычный grey, Необычный green, Редкий blue, Эпический, Легендарный) -> item Quality.
+RARITY_QUALITY = (0, 2, 3, 4, 5)
+QUALITY_NAMES = {0: 'poor', 1: 'common', 2: 'uncommon', 3: 'rare', 4: 'epic', 5: 'legendary'}
+CLASS_IDS = {v: k for k, v in CLASSES.items()}
+# The stat profiles a class needs: the main stat of its specs (script-05/060 primaryKey; scripts/test_companion_outfit.cjs
+# checks every class and spec of the game has its profile here).
+PROFILES = {'warrior': ['strength'], 'paladin': ['strength', 'intellect'], 'hunter': ['agility'], 'rogue': ['agility'],
+            'druid': ['agility', 'intellect'], 'mage': ['intellect'], 'priest': ['intellect'], 'warlock': ['intellect']}
+STAT_TYPES = {3: 'agi', 4: 'str', 5: 'int', 6: 'spi', 7: 'sta'}   # ItemModType (ItemPrototype.h)
+STAT_ORDER = ('str', 'agi', 'sta', 'int', 'spi')
+PROFILE_STATS = {'strength': ('str', 'agi', 'sta'), 'agility': ('agi', 'str', 'sta'), 'intellect': ('int', 'spi', 'sta')}
+# InventoryType (ItemPrototype.h) of each armor slot; two rings are worn. Trinkets and shirts give no armor or stats here (trinket effects: Э8).
+ARMOR_SLOTS = (('head', (1,)), ('neck', (2,)), ('shoulder', (3,)), ('back', (16,)), ('chest', (5, 20)), ('wrist', (9,)), ('hands', (10,)),
+               ('waist', (6,)), ('legs', (7,)), ('feet', (8,)), ('finger', (11,)), ('finger', (11,)))
+ARMOR_SUBCLASS = {'cloth': 1, 'leather': 2, 'mail': 3, 'plate': 4}
+WEAPON_SUBCLASS = {0: 'axe', 1: 'axe2h', 2: 'bow', 3: 'gun', 4: 'mace', 5: 'mace2h', 6: 'polearm', 7: 'sword', 8: 'sword2h',
+                   10: 'staff', 13: 'fist', 15: 'dagger', 18: 'crossbow'}
+WEAPON_KIND = {'axe2h': 'axe', 'mace2h': 'mace', 'sword2h': 'sword'}   # the game's weaponType of an item
+TWO_HAND = {'axe2h', 'mace2h', 'sword2h', 'polearm', 'staff'}
+RANGED = {'bow', 'gun', 'crossbow'}
+EVIDENCE_LEVELS = (10, 30, 60)
+JUNK = re.compile(r'Monster - |Gamemaster|\bGM\b|Deprecated|\bTest\b|\bTEST\b|\[PH\]|\bOLD\b|\bUnused\b', re.I)
+
+
+def js_object(name):
+    """A constant object literal of script-06/020 (the game's own Classic wear rules), read as data: one source for both."""
+    text = GEAR_SOURCE.read_text(encoding='utf-8')
+    match = re.search(r'const %s=(\{.*?\});' % name, text, re.S)
+    if not match:
+        raise SystemExit(f'{GEAR_SOURCE.relative_to(ROOT)}: no const {name}')
+    literal = re.sub(r"([{,])\s*([A-Za-z_][A-Za-z0-9_]*|'[^']*')\s*:", lambda m: m.group(1) + '"' + m.group(2).strip("'") + '":', match.group(1))
+    return json.loads(literal.replace("'", '"'))
+
+
+def item_level(r):
+    """The level an item belongs to: its required level, or its item level when it has none."""
+    return int(r['RequiredLevel']) or int(r['ItemLevel'])
+
+
+def item_stats(r):
+    out = dict.fromkeys(STAT_ORDER, 0)
+    for i in range(1, 11):
+        kind = STAT_TYPES.get(int(r['stat_type%d' % i]))
+        if kind:
+            out[kind] += int(r['stat_value%d' % i])
+    return out
+
+
+def build_outfits(texts):
+    armor_rule, armor_level, weapon_rule = js_object('CLASSIC_ARMOR'), js_object('CLASSIC_ARMOR_LEVEL'), js_object('CLASSIC_WEAPON')
+    shield_classes = js_object('CLASSIC_SHIELD')['classes']
+    items = []
+    for r in sql_rows(texts['item_template'], 'item_template'):
+        if r['class'] not in ('2', '4') or r['RandomProperty'] != '0' or JUNK.search(r['name']) or int(r['ItemLevel']) < 1:
+            continue  # random "of the ..." items have no fixed stats in the template
+        items.append(r)
+
+    def allowed(r, cls):
+        mask = int(r['AllowableClass'])
+        return mask in (-1, 0) or mask & (1 << (CLASS_IDS[cls] - 1)) != 0
+
+    def armor_types(cls, level):
+        """The armor the class wears at the level, heaviest first (script-06/020 CLASSIC_ARMOR, CLASSIC_ARMOR_LEVEL)."""
+        out = ['cloth']
+        for kind in ('leather', 'mail', 'plate'):
+            who = armor_rule[kind]
+            if who is not None and cls in who and level >= armor_level.get(cls + ':' + kind, 1):
+                out.insert(0, kind)
+        return out
+
+    def score(stats, profile):
+        a, b, c = PROFILE_STATS[profile]
+        return 2 * stats[a] + stats[b] + stats[c]
+
+    def fits(stats, profile):
+        """Made for this kind of hero: the profile's stats at least as many as the others."""
+        own = sum(stats[k] for k in PROFILE_STATS[profile])
+        return own >= sum(stats.values()) - own
+
+    def choose(pool, level, quality, key, prefer=None):
+        """One slot of a companion of item quality `quality` at `level`. For each quality: the items the hero can wear at the level,
+        those within 5 levels of the closest one (only those with the class's main stat, when there are such), and of them the
+        median by key (a typical item, not the best). The quality counts when its item is within 10 levels below the hero.
+        The companion takes its own quality's item unless a lower rarity (grey, green, blue, epic) gives a better one — a higher
+        rarity is never weaker; a grey companion without a grey item takes a white one. Returns (item, near): near is False when
+        no quality has an item within 10 levels (then the closest item found, or None)."""
+        def own(q):
+            cands = [r for r in pool if int(r['Quality']) == q and item_level(r) <= level]
+            if not cands:
+                return None, False
+            top = max(item_level(r) for r in cands)
+            near = [r for r in cands if item_level(r) >= top - 5]
+            if prefer and any(prefer(r) for r in near):
+                near = [r for r in near if prefer(r)]
+            near.sort(key=lambda r: (key(r), int(r['entry'])))
+            return near[(len(near) - 1) // 2], top >= level - 10
+        def grey():
+            pick, near = own(0)
+            return (pick, near) if near else own(1) if own(1)[1] else (pick or own(1)[0], False)
+        best, far = None, None
+        for q in (q for q in RARITY_QUALITY if q <= quality):
+            pick, near = grey() if q == 0 else own(q)
+            if pick is not None and near and (best is None or key(pick) >= key(best)):
+                best = pick
+            elif pick is not None and far is None:
+                far = pick
+        return (best, True) if best is not None else (far, False)
+
+    armor_out, weapon_out, evidence = {}, {}, {}
+    for cls in sorted(PROFILES):
+        for profile in PROFILES[cls]:
+            per_quality = []
+            for quality in RARITY_QUALITY:
+                per_level = []
+                for level in range(1, 61):
+                    kinds = armor_types(cls, level)
+                    total = dict.fromkeys(('armor',) + STAT_ORDER, 0)
+                    picked = []
+                    for slot, inv in ARMOR_SLOTS:
+                        # the heaviest armor that has an item of the level (warriors keep mail where white or grey plate is missing)
+                        pick = None
+                        for kind in (['cloth'] if slot == 'back' else ['misc'] if slot in ('neck', 'finger') else kinds):
+                            sub = 0 if kind == 'misc' else ARMOR_SUBCLASS[kind]
+                            pool = [r for r in items if r['class'] == '4' and int(r['subclass']) == sub and int(r['InventoryType']) in inv
+                                    and allowed(r, cls) and fits(item_stats(r), profile)]
+                            got, near = choose(pool, level, quality, lambda r: (score(item_stats(r), profile), int(r['armor'])),
+                                               lambda r: item_stats(r)[PROFILE_STATS[profile][0]] > 0)
+                            pick = pick or got
+                            if near:
+                                pick = got
+                                break
+                        if pick is None:
+                            continue
+                        st = item_stats(pick)
+                        total['armor'] += int(pick['armor'])
+                        for k in STAT_ORDER:
+                            total[k] += st[k]
+                        picked.append((slot, pick))
+                    per_level.append([total['armor']] + [total[k] for k in STAT_ORDER])
+                    if level in EVIDENCE_LEVELS:
+                        evidence[(cls, profile, quality, level)] = picked
+                per_quality.append(per_level)
+            armor_out[cls + '.' + profile] = per_quality
+        uses = set(weapon_rule[cls])
+        hands = {'twoHand': lambda w: w in TWO_HAND, 'oneHand': lambda w: w not in TWO_HAND and w not in RANGED, 'ranged': lambda w: w in RANGED}
+        weapon_out[cls] = {}
+        for hand, test in hands.items():
+            kinds = {w for w in uses if w in WEAPON_SUBCLASS.values() and test(w)}
+            if not kinds:
+                continue
+            per_quality = []
+            for quality in RARITY_QUALITY:
+                per_level = []
+                for level in range(1, 61):
+                    pool = [r for r in items if r['class'] == '2' and WEAPON_SUBCLASS.get(int(r['subclass'])) in kinds and allowed(r, cls)
+                            and int(r['delay']) > 0 and float(r['dmg_max1']) > 0
+                            and (hand != 'oneHand' or int(r['InventoryType']) in (13, 21))
+                            and fits(item_stats(r), PROFILES[cls][0] if cls != 'druid' and cls != 'paladin' else 'strength' if cls == 'paladin' else 'agility')]
+                    dps = lambda r: (float(r['dmg_min1']) + float(r['dmg_max1'])) / 2 / (int(r['delay']) / 1000)
+                    pick = choose(pool, level, quality, dps)[0]
+                    if pick is None:
+                        per_level.append(None)
+                        continue
+                    sub = WEAPON_SUBCLASS[int(pick['subclass'])]
+                    per_level.append([number(pick['dmg_min1']), number(pick['dmg_max1']), int(pick['delay']) / 1000, WEAPON_KIND.get(sub, sub), int(pick['entry'])])
+                    if level in EVIDENCE_LEVELS:
+                        evidence[(cls, hand, quality, level)] = [(hand, pick)]
+                per_quality.append(per_level)
+            weapon_out[cls][hand] = per_quality
+    shields = []
+    if shield_classes:
+        for quality in RARITY_QUALITY:
+            per_level = []
+            for level in range(1, 61):
+                pool = [r for r in items if r['class'] == '4' and r['subclass'] == '6' and int(r['InventoryType']) == 14 and fits(item_stats(r), 'strength')]
+                pick = choose(pool, level, quality, lambda r: int(r['armor']))[0]
+                per_level.append([int(pick['armor'])] + [item_stats(pick)[k] for k in STAT_ORDER] if pick else None)
+                if pick and level in EVIDENCE_LEVELS:
+                    evidence[('shield', 'shield', quality, level)] = [('offhand', pick)]
+            shields.append(per_level)
+    data = {
+        'about': 'Companion full sets (STAT-01 Э2а, owner 2026-12-12) from real Classic 1.12 items of MaNGOS Zero item_template (scripts/build_classic_data.py; items chosen: docs/evidence/classic-outfits.md).',
+        'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES['item_template'][0]]},
+        'rarityQuality': list(RARITY_QUALITY), 'armorOrder': ['armor'] + list(STAT_ORDER), 'weaponOrder': ['min', 'max', 'speed', 'weaponType', 'entry'],
+        'shieldClasses': shield_classes, 'dualWield': js_object('CLASSIC_DUAL_WIELD'), 'armor': armor_out, 'weapons': weapon_out, 'shield': shields,
+    }
+    return data, outfit_evidence(evidence)
+
+
+def outfit_evidence(evidence):
+    lines = ['# Companion full sets: the Classic items chosen', '',
+             'Generated by `scripts/build_classic_data.py` from MaNGOS Zero `item_template` at `' + COMMIT[:7] + '` (STAT-01 Э2а, design section 16). '
+             'Per slot: items of each quality up to the companion\'s (grey, green, blue, epic, legendary) that the hero can wear, within 5 levels of the closest one '
+             'to the hero\'s level; of them the median by the class\'s stats (weapons: by DPS); the companion\'s own quality unless a lower one is better '
+             '(a higher rarity is never weaker), only qualities with an item within 10 levels; grey falls back to white. `#N` — item entry (Wowhead Classic: https://www.wowhead.com/classic/item=N), `qN` — quality, `LN` — the item\'s level. Levels 10, 30, 60.', '']
+    for (who, profile, quality, level), picked in sorted(evidence.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2], kv[0][3])):
+        names = '; '.join(f"{slot} {p['name']} #{p['entry']} q{p['Quality']} L{item_level(p)}" for slot, p in picked)
+        lines.append(f'- {who} {profile}, {QUALITY_NAMES[quality]} companion, L{level}: {names or "—"}')
+    return '\n'.join(lines) + '\n'
+
+
 def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))  # no newline: core_sources.py inlines one line
 
@@ -225,7 +435,8 @@ def main():
         raw = Path(args.raw) if args.raw else Path(tmp)
         raw.mkdir(parents=True, exist_ok=True)
         texts = fetch(raw)
-    outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping))}
+    outfits, evidence = build_outfits(texts)
+    outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping)), OUT_OUTFITS: dump(outfits), OUT_OUTFITS_EVIDENCE: evidence}
     for path, text in outputs.items():
         if args.check:
             if not path.exists() or path.read_text(encoding='utf-8') != text:
