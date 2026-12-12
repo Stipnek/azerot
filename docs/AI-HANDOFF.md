@@ -24,6 +24,8 @@ Branch `claude/cleanup-machine-fights` (from #124, PR open, not merged): cleanup
 
 Branch `claude/cleanup-daily-system` (from #125, PR open, not merged): the daily-quest system removed on the owner's word (no machine quest was daily; none in Classic): 5 `daily_*` fights, the «waves» and murloc dungeons, `DAY`, `applyDailyLevels`, `dlyLeft`, `qCool`, `leftTxt`, daily branches in stones, money, turn-in, journal and the minute timer, `.daily`/`.cool` styles. Kept: `daily_wf_coast` (arms prototype test fight), save field `dly` (save keys need approval; old Deadmines saves migrate from it), repeatable `rep`. World snapshot unchanged; all `test_*.cjs` and 7 browser tests pass.
 
+Branch `claude/cleanup-elwynn-fights` (from #126, PR open, not merged): cleanup 2.3 г for Elwynn. All 50 Elwynn quests that used an engine fight now carry the whole fight in `src/quests/zones/elwynn.json` (`new`, final values: engine record + its corrections + the old `070` level −1); 26 records removed from `030`, 24 from `200`; the `070` level pass removed. World snapshot unchanged (full deep compare), game enemies equal; all `test_*.cjs` and new player path, quest pull, Elwynn gather and dialogue, world map saves, quest mechanics pass.
+
 ## Next
 
-Owner plays; bugs first (rule 6). Next: cleanup 2.3 г per zone (whole quest fights into the zone file, engine records removed, the `070` level pass baked in); 2.3 з done (dailies removed). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
+Owner plays; bugs first (rule 6). Next: cleanup 2.3 г for the other zones (Westfall, Redridge, Duskwood, …), one zone per PR; 2.3 з done (dailies removed). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
