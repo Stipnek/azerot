@@ -77,12 +77,13 @@ def fight(pg, cls, where):
     check_text(pg, cls, where + ' result')
     res = pg.evaluate("""()=>{const s=window.__npBattles[window.__npBattles.length-1];if(!s)return null;
       const h=s.heroes.find(x=>x.isMain);const lines=(s.log||[]).map(l=>l.text||'');
-      return {over:s.over,result:s.result,staff:lines.filter(t=>/Удар посохом/.test(t)&&t.indexOf(h.name)===0).length,oom:!!(h.oomHit||h.oom),
+      return {over:s.over,result:s.result,ambush:s.encounter==='ambush',staff:lines.filter(t=>/Удар посохом/.test(t)&&t.indexOf(h.name)===0).length,oom:!!(h.oomHit||h.oom),
               hasResult:lines.some(t=>/Победа|погиб|отступает/.test(t))};}""")
     if not res or not res['over'] or not res['hasResult']:
         failures.append('%s / %s: battle did not finish with a result: %s' % (cls, where, res))
-    elif res['result'] != 'win':
+    elif res['result'] != 'win' and not res['ambush']:
         failures.append('%s / %s: lost the tutorial fight (%s)' % (cls, where, res['result']))
+    # A road ambush has 1-3 enemies of the hero's level (owner 2026-12-12) and may be lost: it costs nothing, the walk is tried again.
     lines = pg.evaluate("[...document.querySelectorAll('#log p')].map(p=>p.innerText)")
     if 'Победа!' in lines and any('» по ' in l for l in lines[lines.index('Победа!') + 1:]):
         failures.append('%s / %s: a hit is logged after «Победа!»: %s' % (cls, where, lines[-4:]))
