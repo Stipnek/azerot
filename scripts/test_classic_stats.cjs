@@ -2,7 +2,7 @@
 // STAT-01 stage E1 (docs/stat-01-design-2026-12-12.md): Classic 1.12 data (scripts/build_classic_data.py from MaNGOS Zero) and
 // the formulas in src/core/classic-stats.js. Expected numbers are copied from the emulator's database at commit 325948a
 // (player_levelstats, player_classlevelstats, creature_template, creature_template_classlevelstats) and worked out by hand
-// from its code at b7fface; a line cites its source. Stage E1 must not change the game: the module is not in the build.
+// from its code at b7fface; a line cites its source.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -154,8 +154,9 @@ for (const [key, c] of Object.entries(creatures.creatures)) {
 assert.deepEqual(far, [], 'mapped creatures fought far from their Classic levels (move them to unmapped)');
 for (const reason of Object.values(mapping.unmapped)) assert.ok(typeof reason === 'string' && reason.length > 10, 'an unmapped enemy states why');
 
-// 10. Stage E1 leaves the game as it is: neither the module nor its data is in the build yet.
-const inliner = read('scripts/core_sources.py') + read('scripts/lib_engine_load.cjs');
-assert.equal(/classic-stats|classic-creatures|CLASSIC_STATS/.test(inliner), false, 'E1 does not inline the Classic module or data');
-assert.equal(load.source().includes('classicStatsCore'), false);
+// 10. Since stage E2 the engine carries the module and its data (core_sources.py), the same as the standalone module.
+assert.match(read('scripts/core_sources.py'), /'CLASSIC_STATS': 'classic-stats\.json'/);
+assert.ok(load.source().includes(read('src/core/classic-stats.js').trim()), 'engine includes the actual Classic module source');
+assert.deepEqual(JSON.parse(JSON.stringify(B.classic.baseStats('dwarf', 'hunter', 60))), C.baseStats('dwarf', 'hunter', 60));
+assert.equal(B.classic.creatureAt('hogger').health, 730);
 console.log(`Classic stats: ${Object.keys(stats.levelStats).length} race/class tables, ${Object.keys(creatures.creatures).length} creatures mapped, ${Object.keys(mapping.unmapped).length} unmapped; formulas match MaNGOS Zero.`);

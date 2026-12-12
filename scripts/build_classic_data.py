@@ -212,7 +212,7 @@ def build_creatures(texts, mapping):
 
 
 def dump(value):
-    return json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n'
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'))  # no newline: core_sources.py inlines one line
 
 
 def main():

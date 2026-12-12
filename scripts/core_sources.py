@@ -26,6 +26,8 @@ DATA_FILES = {
     'QUEST_DATA': 'quest-data.json',  # scripts/build_quest_data.py (quest machine)
     'QUEST_XP': 'quest-xp.json',  # scripts/build_quest_data.py (quest machine)
     'QUEST_FIGHTS': 'quest-fights.json',  # scripts/build_quest_data.py (quest machine: fights for the engine)
+    'CLASSIC_STATS': 'classic-stats.json',  # scripts/build_classic_data.py (STAT-01: Classic hero numbers)
+    'CLASSIC_CREATURES': 'classic-creatures.json',  # scripts/build_classic_data.py (STAT-01: Classic creatures of the enemies)
 }
 
 def inline_data(data, root):
@@ -45,7 +47,7 @@ def inline_data(data, root):
 
 def inline_core(data, root):
     data = inline_data(data, root)
-    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js'}
+    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js'}
     for marker, filename in modules.items():
         if marker not in data:
             continue
