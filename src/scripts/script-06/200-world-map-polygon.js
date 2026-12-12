@@ -68,63 +68,16 @@
   function polyRender() {
     const c = S.polyCfg;
     const chip = function (attr, val, label, on) { return '<button class="pchip" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; };
-    let h = '<h3>Полигон Златоземья</h3><p class="hint">Тренировочный бой без наград: отряд берётся тот, что сейчас. «Ход» здесь ход вашего героя.</p>';
+    let h = '<h3>Полигон Штормграда</h3><p class="hint">Тренировочный бой без наград: отряд берётся тот, что сейчас. «Ход» здесь ход вашего героя.</p>';
     h += '<p class="sect">Манекен</p><div class="prow">' + Object.keys(POLY_MODE).map(function (k) { return chip('data-pmode', k, POLY_MODE[k][0] + ' ' + POLY_MODE[k][1], c.mode === k); }).join('') + '</div><p class="hint">' + esc(POLY_MODE[c.mode][2]) + '</p>';
     h += '<p class="sect">Уровень манекена</p><div class="prow">' + POLY_LV.map(function (l) { return chip('data-plevel', l, l, c.level === l); }).join('') + '</div>';
     if (c.mode === 'dps') h += '<p class="sect">Цели</p><div class="prow">' + chip('data-pcount', 1, 'Одна цель', c.count === 1) + chip('data-pcount', 3, 'Три цели', c.count === 3) + '</div>';
     if (c.mode === 'heal') h += '<p class="sect">Урон по манекену</p><div class="prow">' + Object.keys(POLY_PAT).map(function (k) { return chip('data-ppat', k, POLY_PAT[k], c.pattern === k); }).join('') + '</div>';
     h += '<p class="sect">Длительность</p><div class="prow">' + chip('data-plimit', 30, '30 ходов', c.limit === 30) + chip('data-plimit', 60, '60 ходов', c.limit === 60) + chip('data-plimit', 0, 'Без ограничения', c.limit === 0) + '</div>';
-    h += '<div class="prow"><button class="btn" id="poly-go">Начать</button><button class="btn" id="poly-auto">Автобаланс всех специализаций</button></div><div id="poly-auto-result"></div>'; 
+    h += '<div class="prow"><button class="btn" id="poly-go">Начать</button></div>'; 
     const hist = ((S.hero && S.hero.tests) || []).slice(-5).reverse();
     if (hist.length) h += '<p class="sect">Последние запуски</p><ul class="phist">' + hist.map(function (r) { return '<li><b>' + esc(POLY_MODE[r.mode][1]) + ', ' + r.level + ' ур., ' + (r.limit ? r.limit + ' ходов' : r.turns + ' ходов') + '</b>' + (r.mode === 'dps' ? ', ' + (r.count === 3 ? '3 цели' : '1 цель') : '') + '<br>' + r.rows.map(function (x) { return esc(x.name) + ' (' + esc(x.specName) + '): ' + (r.mode === 'dps' ? Math.round(x.avg) + '/ход' : r.mode === 'heal' ? Math.round(x.healAvg) + '/ход' : 'урона принято ' + Math.round(x.taken)); }).join('; ') + '</li>'; }).join('') + '</ul>';
     $('polybody').innerHTML = h;
-  }
-  /* Автобаланс: пакетные прогоны боевого движка без анимации и таймеров UI. */
-  function polyAutoBalance() {
-    const host = $('poly-auto-result');
-    host.innerHTML = '<p class="hint">Идут пакетные симуляции. Не закрывайте окно…</p>';
-    const reps = 3, level = 20, limit = 60;
-    const groups = { dd: [], tank: [], heal: [] };
-    Object.keys(B.CLASSES).forEach(function (cls) {
-      const c = B.CLASSES[cls];
-      Object.keys(c.specs).forEach(function (spec) {
-        const sp = c.specs[spec], role = sp.role;
-        if (!groups[role]) return;
-        const vals = [], survival = [], hpLeft = [];
-        for (let n = 0; n < reps; n++) {
-          const mode = role === 'dd' ? 'dps' : role === 'tank' ? 'tank' : 'heal';
-          const test = { mode: mode, level: level, count: 1, pattern: 'steady', limit: limit };
-          const st = B.createBattle({ party: [{ cls: cls, spec: spec, level: level, main: true, race: 'human', pet: cls === 'hunter' ? 'wolf' : cls === 'warlock' ? 'imp' : undefined }], main: cls, encounter: 'test', level: level, test: test, seed: 73129 + n * 997 });
-          let guard = 0;
-          while (!st.over && guard++ < 12000) B.step(st);
-          const h = st.heroes[0], turns = Math.max(1, h.stats.turns || st.mainTurns || 1);
-          if (role === 'dd') vals.push(((h.stats.dmg || 0) + (st.pets || []).filter(function (p) { return p.owner === h.id; }).reduce(function (a, p) { return a + ((p.stats && p.stats.dmg) || 0); }, 0)) / turns);
-          else if (role === 'heal') vals.push((h.stats.heal || 0) / turns);
-          else { vals.push((h.stats.taken || 0) / turns); survival.push(st.mainTurns || turns); hpLeft.push(Math.max(0, h.hp) / h.maxHp); }
-        }
-        const avg = vals.reduce(function(a,b){return a+b;},0) / vals.length;
-        groups[role].push({ cls: cls, spec: spec, name: c.name, specName: sp.name, role: role, value: avg,
-          survival: survival.length ? survival.reduce(function(a,b){return a+b;},0)/survival.length : 0,
-          hp: hpLeft.length ? hpLeft.reduce(function(a,b){return a+b;},0)/hpLeft.length : 0 });
-      });
-    });
-    const med = function(a){ const x=a.slice().sort(function(p,q){return p-q;}); return x.length ? x[Math.floor(x.length/2)] : 0; };
-    const fmt = function(v){return Math.round(v).toLocaleString('ru-RU');};
-    let html = '<h3>Автоматический баланс — уровень 20</h3><p class="hint">Каждая спека прогнана 3 раза по 60 ходов на одинаковых условиях. Это измерения текущей боевой модели, не теоретическая оценка.</p>';
-    [['dd','DPS'],['heal','Лечение'],['tank','Танки: входящий урон']].forEach(function(pair){
-      const arr=groups[pair[0]]; if(!arr.length)return;
-      const base=med(arr.map(function(x){return x.value;}));
-      html += '<p class="sect">'+pair[1]+'</p><div class="pscroll"><table class="ptab"><tr><th>Специализация</th><th>Среднее</th><th>К медиане</th><th>Реком. множитель</th>'+(pair[0]==='tank'?'<th>ХП осталось</th>':'')+'</tr>';
-      arr.sort(function(a,b){return (pair[0]==='tank'?a.value-b.value:b.value-a.value);}).forEach(function(x){
-        const ratio=base>0?x.value/base:1;
-        const raw=pair[0]==='tank' ? (ratio>0?1/ratio:1.15) : (ratio>0?1/ratio:1.15);
-        const factor=Math.max(0.85,Math.min(1.15,raw));
-        html+='<tr><td>'+esc(x.name)+' — '+esc(x.specName)+'</td><td>'+fmt(x.value)+(pair[0]==='tank'?'/ход':'/ход')+'</td><td>'+Math.round(ratio*100)+'%</td><td>'+(factor>=1?'+':'')+Math.round((factor-1)*100)+'%</td>'+(pair[0]==='tank'?'<td>'+Math.round(x.hp*100)+'%</td>':'')+'</tr>';
-      });
-      html+='</table></div>';
-    });
-    html += '<p class="pnote">Множитель — рекомендация относительно медианы своей роли, ограниченная диапазоном ±15%. Для танков это предварительная оценка: меньше входящий урон — лучше; перед применением коэффициент нужно сверить с фактической выживаемостью. Ничего в баланс автоматически не записывается.</p>';
-    host.innerHTML=html;
   }
   $('polysheet').addEventListener('click', function (ev) {
     const c = S.polyCfg;
@@ -134,7 +87,6 @@
     const n = ev.target.closest('[data-pcount]'); if (n) { c.count = Number(n.dataset.pcount); polyRender(); return; }
     const p = ev.target.closest('[data-ppat]'); if (p) { c.pattern = p.dataset.ppat; polyRender(); return; }
     const t = ev.target.closest('[data-plimit]'); if (t) { c.limit = Number(t.dataset.plimit); polyRender(); return; }
-    if (ev.target.closest('#poly-auto')) { polyAutoBalance(); return; }
     if (ev.target.closest('#poly-go') && c.mode === 'heal' && !S.party.some(isHealerKey)) { tvToast('В отряде нет лекаря'); return; }
     if (ev.target.closest('#poly-go')) { const cfg = Object.assign({}, c); polyClose(); lines = []; run = null; S.amb = null; beginBattle('test', null, cfg); }
   });
