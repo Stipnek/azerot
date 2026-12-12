@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 KEY = 'azeroth-ab-setup-v5'
 ANCHOR = '  if (S.chars.length) showSelect(); else openCreate();'
-HOOK = "  window.__walkTest = { travel: travel, S: S, mePos: mePos };\n"
+HOOK = "  window.__walkTest = { travel: travel, S: S, mePos: mePos, PLACES: PLACES };\n"
 OUT = ROOT / 'test-results' / 'map-walk'
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -76,6 +76,10 @@ try:
         assert mid['walking'] and pg.evaluate('window.__arrived') == 0, ('a tap skipped the walk', mid)
         pg.wait_for_function('window.__arrived===1', timeout=8000)
         assert pg.evaluate(CENTER)['at'] == 'fargo'
+        # The hero stands on the place itself, not a map-percent offset away from it (owner 2026-12-12: on the zoomed map the old
+        # offset put him ~100 px off the quest spot, and the whole walk ran beside the road instead of on it).
+        on = pg.evaluate("()=>{const p=window.__walkTest.mePos(),q=window.__walkTest.PLACES.fargo;return [p.x-q.x,p.y-q.y];}")
+        assert abs(on[0]) < 0.01 and abs(on[1]) < 0.01, ('the hero stands off his place', on)
         # 2. Without touching, the camera keeps the hero in the middle during the walk.
         pg.locator('.mzb [data-mz="0"]').click()
         pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('goldshire',()=>{window.__arrived=1;});}")

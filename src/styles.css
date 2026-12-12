@@ -436,8 +436,8 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .qn.taken .mk { border-color: #bbb; color: #ddd; }
 .qn.turned .mk { border-color: #9fd27a; color: #9fd27a; }
 .qn[aria-pressed="true"] .mk { box-shadow: 0 0 0 3px #fff9; transform: scale(1.12); }
-.me { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1; background: #f3e9d0; border: 2px solid var(--cc, #ffd75e); box-shadow: 0 0 0 2px #000a, 0 2px 6px #000a; z-index: 4; pointer-events: none; }
-.me.mw { box-shadow: 0 0 0 2px #000a, 0 0 0 5px #ffe9a6aa, 0 2px 6px #000a; }
+.me { position: absolute; transform: translate(calc(-50% - 20px), calc(-50% + 14px)); transition: transform .2s; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1; background: #f3e9d0; border: 2px solid var(--cc, #ffd75e); box-shadow: 0 0 0 2px #000a, 0 2px 6px #000a; z-index: 4; pointer-events: none; }
+.me.mw { transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #000a, 0 0 0 5px #ffe9a6aa, 0 2px 6px #000a; }
 .route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .route polyline { fill: none; stroke: #ffe9a6; stroke-width: 2.6; stroke-dasharray: 5 6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px #000); }
 .dest { position: absolute; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; border: 2px solid #ffe9a6; pointer-events: none; z-index: 2; animation: destp 1s ease-out infinite; }

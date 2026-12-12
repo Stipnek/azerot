@@ -107,9 +107,11 @@
   MC.forEach(function (m) { B.ENCOUNTERS[m[0]] = { room: true, enrage: { after: 200, every: 10, step: 0.15 }, name: m[1], place: 'Озеро Стоун-Кэрн', scene: 'forest', type: 'dungeon', size: 1, level: 5, xpMult: 0.5, text: m[2], tip: 'Между слоями герой немного восстанавливается.', enemies: ['murloc', 'murloc', 'murloc'] }; });
   B.DUNGEONS.murlocs = { name: 'Запеканка из мурлоков', place: 'Озеро Стоун-Кэрн', type: 'dungeon', size: 1, level: 5, elite: false, daily: true, scene: 'forest', rests: 0, rooms: ['mc1', 'mc2', 'mc3'],
     text: 'Три слоя по три мурлока, соло: их тут всегда много. ХП переносятся между слоями', tip: 'Подрумянь каждый слой, но береги ХП: отдыха между слоями нет.' };
-  const AMBUSH_P = 0.05, ME_OFF = { x: -4.6, y: 3.6 };
+  const AMBUSH_P = 0.05;
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
-  function spot(pl) { const p = PLACES[pl]; return { x: p.x + ME_OFF.x, y: p.y + ME_OFF.y }; }
+  /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
+     на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
+  function spot(pl) { const p = PLACES[pl]; return { x: p.x, y: p.y }; }
   /* Точки дороги от места u к месту v (по настоящей дороге Classic, src/quests/zones/*.json roads), без самих мест. */
   function roadWay(u, v) {
     for (let i = 0; i < ROADS.length; i++) { const r = ROADS[i]; if (r[0] === u && r[1] === v) return r[2]; if (r[0] === v && r[1] === u) return r[2].slice().reverse(); }
@@ -158,7 +160,7 @@
       if (start !== pl) pts.push(spot(start));
     }
     if (start === pl) pts.push(spot(pl));
-    else { const path = roadPath(start, pl); for (let i = 1; i < path.length; i++) { roadWay(path[i - 1], path[i]).forEach(function (w) { pts.push({ x: w[0] + ME_OFF.x, y: w[1] + ME_OFF.y }); }); pts.push(spot(path[i])); } }
+    else { const path = roadPath(start, pl); for (let i = 1; i < path.length; i++) { roadWay(path[i - 1], path[i]).forEach(function (w) { pts.push({ x: w[0], y: w[1] }); }); pts.push(spot(path[i])); } }
     return pts;
   }
   function routeLen(pl) { const pts = routeTo(pl); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
