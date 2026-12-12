@@ -1,7 +1,7 @@
   function heroZone() { return S.hero && S.hero.zone && ZONES[S.hero.zone] ? S.hero.zone : 'elwynn'; }
   function viewZone() { return S.view && ZONES[S.view] ? S.view : heroZone(); }
   function qZone(q) { const p = PLACES[qPlace(q)]; return p ? p.z : 'elwynn'; }
-  function zoneHas(z) { return QUESTS.some(function (q, i) { return (qVisible(i) || qCool(i)) && qZone(q) === z; }); }
+  function zoneHas(z) { return QUESTS.some(function (q, i) { return qVisible(i) && qZone(q) === z; }); }
   function zoneSync() {
     let Z = viewZone();
     S.mapZ = Z;
@@ -105,11 +105,7 @@
     $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">В путь: ' + esc(Z.name) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>');
     S.walk = { skip: fin }; tm = setTimeout(fin, 1100);
   }
-  /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). Бои с мурлоками — в «Запеканке из мурлоков». */
-  const MC = [['mc1', 'Слой 1: мелкая рыбёшка', 'Мрглрглрг! Первая стайка мурлоков вылезла из воды'], ['mc2', 'Слой 2: серединка', 'Мурлоки лезут слоем потолще'], ['mc3', 'Слой 3: подрумяненная корочка', 'Последний слой: мурлоки уже кипят от злости']];
-  MC.forEach(function (m) { B.ENCOUNTERS[m[0]] = { room: true, enrage: { after: 200, every: 10, step: 0.15 }, name: m[1], place: 'Озеро Стоун-Кэрн', scene: 'forest', type: 'dungeon', size: 1, level: 5, text: m[2], tip: 'Между слоями герой немного восстанавливается.', enemies: ['murloc', 'murloc', 'murloc'] }; });
-  B.DUNGEONS.murlocs = { name: 'Запеканка из мурлоков', place: 'Озеро Стоун-Кэрн', type: 'dungeon', size: 1, level: 5, elite: false, daily: true, scene: 'forest', rests: 0, rooms: ['mc1', 'mc2', 'mc3'],
-    text: 'Три слоя по три мурлока, соло: их тут всегда много. ХП переносятся между слоями', tip: 'Подрумянь каждый слой, но береги ХП: отдыха между слоями нет.' };
+  /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). */
   const AMBUSH_P = 0.05;
   /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
      Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. */

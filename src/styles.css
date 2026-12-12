@@ -431,7 +431,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .qn { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; cursor: pointer; padding: 2px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-size: 11.5px; font-weight: 700; width: 34px; text-align: center; line-height: 1.1; }
 .qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; color: #ffd75e; text-shadow: none; }
-.qn .mk { border-color: #ff9a1f; color: #ff9a1f; } .qn.daily .mk { border-color: #5aa8ff; color: #5aa8ff; }
+.qn .mk { border-color: #ff9a1f; color: #ff9a1f; }
 .qn.lock { opacity: .7; } .qn .nmx { pointer-events: none; display: none; position: absolute; top: calc(100% - 1px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 132px; background: #000b; border-radius: 4px; padding: 1px 5px; } .qn.lft .nmx { transform: translateX(-12px); text-align: left; } .qn.rgt .nmx { left: auto; right: 50%; transform: translateX(12px); text-align: right; } .qn[aria-pressed="true"] { z-index: 3; } .qn[aria-pressed="true"] .nmx { display: block; } .qn.lock .mk { border-color: #999; color: #bbb; font-size: 14px; }
 .qn.taken .mk { border-color: #bbb; color: #ddd; }
 .qn.turned .mk { border-color: #9fd27a; color: #9fd27a; }
@@ -667,7 +667,7 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .qs-in .jd h3 { padding-right: 44px; } body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .qn.grp .mk { position: relative; } .qn.grp .mk::after { content: '👥'; position: absolute; right: -8px; bottom: -8px; width: 17px; height: 17px; display: grid; place-items: center; font-size: 10px; background: #2b2216; border: 1px solid #ffd75e; border-radius: 50%; text-shadow: none; }
 .mainspec { margin: 2px 0 6px; } .mainspec .specs { padding: 0; } .mainspec .sect { margin-bottom: 4px; }
-.jq .st { color: #d9780a; } .jq.daily .st { color: #3d83d6; } .jq.cool { opacity: .6; }
+.jq .st { color: #d9780a; }
 .xpbar { flex: 1 1 100%; position: relative; height: 16px; margin-top: 3px; border-radius: 8px; background: rgba(0,0,0,.4); border: 1px solid var(--line); overflow: hidden; }
 .xpbar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#9a6be6, #5b34a8); }
 .xpbar span { position: relative; display: block; text-align: center; font-size: 11.5px; line-height: 14px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; }
