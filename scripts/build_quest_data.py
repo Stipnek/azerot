@@ -47,6 +47,7 @@ GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'b
               'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
 KILL_CAP = 10  # owner rule В62, 2026-12-10
+AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (owner 2026-12-12; 300-ambush-quest-state-xp.js)
 # LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); no health or mana potions (4);
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
 # bag as items and can be sold (owner 2026-12-11).
@@ -186,8 +187,8 @@ def check_shape(g):
             out.append(f'goal {goal}: enemy, count 1..{KILL_CAP}, label, kind kill|collect')
     gt = g.get('gather')
     if gt is not None:
-        if gt.get('guarded') is not None and (not isinstance(gt['guarded'], bool) or not isinstance(gt.get('guard'), list) or not 1 <= len(gt['guard']) <= 3):
-            out.append('gather.guarded needs gather.guard: 1..3 enemy keys')
+        if gt.get('guarded') is not None and (not isinstance(gt['guarded'], bool) or not isinstance(gt.get('guard'), list) or not 1 <= len(gt['guard']) <= AMBUSH_MAX):
+            out.append(f'gather.guarded needs gather.guard: 1..{AMBUSH_MAX} enemy keys (a road-ambush fight, AMBUSH_MAX in 300)')
         if set(gt) - GATHER_KEYS - GATHER_OPTIONAL - {'msg'} or GATHER_KEYS - set(gt):
             out.append(f'gather needs exactly {sorted(GATHER_KEYS | {"msg"})}')
         elif not (0 < gt['count'] <= gt['originalCount']) or not gt['nodes'] or len(gt['nodes']) > 16:
@@ -202,8 +203,8 @@ def check_shape(g):
             out.append('escort is a new talk quest without goals')
         if set(es) != ESCORT_KEYS or set(es.get('msg', {})) != ESCORT_MSG:
             out.append(f'escort needs exactly {sorted(ESCORT_KEYS)} and msg {sorted(ESCORT_MSG)}')
-        elif not 1 <= len(es['waves']) <= 3 or any(not isinstance(w, list) or not 1 <= len(w) <= 3 for w in es['waves']):
-            out.append('escort.waves: 1..3 waves of 1..3 enemy keys')
+        elif not 1 <= len(es['waves']) <= 3 or any(not isinstance(w, list) or not 1 <= len(w) <= AMBUSH_MAX for w in es['waves']):
+            out.append(f'escort.waves: 1..3 waves of 1..{AMBUSH_MAX} enemy keys (each wave is a road-ambush fight, AMBUSH_MAX in 300)')
         elif q.get('d') == q.get('e'):
             out.append('escort leads from quest.d to another quest.e')
     return out

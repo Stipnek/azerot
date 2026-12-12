@@ -32,7 +32,7 @@ Branch `claude/cleanup-redridge-fights` (from #128, PR open, not merged): cleanu
 
 Branch `claude/cleanup-duskwood-fights` (from #129, PR open, not merged): cleanup 2.3 г for Duskwood — 57 quests carry the whole fight in `duskwood.json`, 57 records removed from `200`. World snapshot unchanged, fights deep-equal, game enemies equal; all `test_*.cjs` green.
 
-Branch `claude/ambush-one-to-three` (from #130, PR open, not merged; owner 2026-12-12 «засаду 1–3, мусор убирай»): road ambush has 1–3 enemies (gameplay change, approved); the old two-enemy cap `SOLO_MAX_ENEMIES` removed from engine, API, generator, tests and `sim_campaign.cjs`; solo fights get no `packSize`. New `scripts/test_ambush_size.cjs`. Only the latest owner decisions count (owner 2026-12-12): solo quest fight 1–3 random + Pull, group goal fight 5, boss fight its own list.
+Branch `claude/ambush-one-to-three` (from #130, PR #131 open, not merged): the old two-enemy cap `SOLO_MAX_ENEMIES` removed from engine, API, generator (with the `wt_crew` exception), tests and `sim_campaign.cjs`; solo fights get no `packSize`. Road ambush 1–3 (`AMBUSH_MAX` = 3 in `300`; owner: «в квестах 3 бьёшь… одеваться надо лучше»): gameplay change. Three same-level enemies often beat a hero without gear (simulation 2026-12-12), a lost ambush costs nothing; the new-player path accepts a lost ambush, quest fights must still be won. Escort waves and guards are checked against the same `AMBUSH_MAX` in the generator. `scripts/test_ambush_size.cjs`. Current enemy rules (owner 2026-12-12: only the latest decisions count): solo quest fight 1–3 random + Pull, group goal fight 5, boss fight its own list, road ambush 1–3.
 
 ## Next
 

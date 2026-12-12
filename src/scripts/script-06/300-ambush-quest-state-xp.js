@@ -1,4 +1,4 @@
-  /* Случайная встреча по дороге к заданию: соло-бой мейна с 1–3 обычными врагами зоны его уровня (владелец 2026-12-12). */
+  /* Случайная встреча по дороге к заданию: соло-бой мейна с 1–3 обычными врагами зоны его уровня (AMBUSH_MAX). */
   /* 2026-12-10: zones from the quest machine (Wetlands, Hillsbrad, Alterac) had no ambush pool and fell back to Elwynn's wolves and kobolds.
      Their pool is the ordinary enemies of the zone's one-hero quest fights (no bosses). */
   const AMBUSH_ZONE_POOL = {};
@@ -12,14 +12,17 @@
     });
     return (AMBUSH_ZONE_POOL[hz] = Object.keys(seen));
   }
+  /* Засада — 1–3 врага, как начало одиночного задания (владелец 2026-12-12: «в квестах 3 бьёшь… одеваться надо лучше»). Три врага
+     уровня героя часто сильнее героя без снаряжения (симуляция 2026-12-12), но проигрыш засады ничего не стоит (toPrep, 220). */
+  const AMBUSH_MAX = 3;
   /* opts (optional): enemies (exact list), level, name, text, fail (called when the fight is lost) — escort waves and guarded gather nodes. */
   function ambush(resume, opts) {
     const p = mePos(), hz = heroZone(), o = opts || {}, lv = Math.max(1, Math.min(B.XPC.cap, o.level || S.level));
     const own = ['elwynn', 'duskwood', 'westfall', 'redridge'].indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
     const pools = own || (hz === 'duskwood' ? ['dw_wolf', 'dw_spider', 'dw_skeleton'] : hz === 'westfall' ? ['goretusk', 'vulture', 'looter'] : hz === 'redridge' ? ['gnollRunt', 'tarantula', 'murlocWarrior'] : p.y < 56 ? ['wolf', 'kobold', 'thief'] : p.x > 60 ? ['murloc', 'wolf', 'thief'] : p.x < 32 ? ['thief', 'boar', 'gnollRunt'] : ['boar', 'kobold', 'thief']);
     const sp = pools[Math.floor(Math.random() * pools.length)];
-    const n = 1 + Math.floor(Math.random() * 3); /* владелец 2026-12-12: засада — 1–3 врага, как начало одиночного задания */
-    const list = o.enemies ? o.enemies.slice(0, 3) : Array(n).fill(sp);
+    const n = 1 + Math.floor(Math.random() * AMBUSH_MAX);
+    const list = o.enemies ? o.enemies.slice() : Array(n).fill(sp); /* волны и охрана — до AMBUSH_MAX, проверяет build_quest_data.py */
     B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, cnt: list.length,
       text: o.text || 'В пути на тебя напали', tip: '', enemies: list };
     S.amb = { resume: resume, fail: o.fail };
