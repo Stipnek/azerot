@@ -26,6 +26,8 @@ Branch `claude/cleanup-daily-system` (from #125, PR open, not merged): the daily
 
 Branch `claude/cleanup-elwynn-fights` (from #126, PR open, not merged): cleanup 2.3 г for Elwynn. All 50 Elwynn quests that used an engine fight now carry the whole fight in `src/quests/zones/elwynn.json` (`new`, final values: engine record + its corrections + the old `070` level −1); 26 records removed from `030`, 24 from `200`; the `070` level pass removed. World snapshot unchanged (full deep compare), game enemies equal; all `test_*.cjs` and new player path, quest pull, Elwynn gather and dialogue, world map saves, quest mechanics pass.
 
+Branch `claude/cleanup-westfall-fights` (from #127, PR open, not merged): cleanup 2.3 г for Westfall — 26 quests carry the whole fight in `westfall.json`, 19 records removed from `190`, 7 from `200` (helper: same procedure as Elwynn). World snapshot unchanged, the 26 fights deep-equal in the engine, game enemies equal; all `test_*.cjs` and gather, quest mechanics, quest pull, dungeon lobby, world map saves, new player path pass.
+
 ## Next
 
-Owner plays; bugs first (rule 6). Next: cleanup 2.3 г for the other zones (Westfall, Redridge, Duskwood, …), one zone per PR; 2.3 з done (dailies removed). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
+Owner plays; bugs first (rule 6). Next: cleanup 2.3 г for the other zones (Redridge, Duskwood, Wetlands, Tirisfal, Hillsbrad, Alterac), one zone per PR; 2.3 з done (dailies removed). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
