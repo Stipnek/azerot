@@ -3,7 +3,7 @@
   const POLY_MODE = { dps: ['🎯', 'Урон', 'манекен не бьёт, ХП не кончаются'], heal: ['💚', 'Лечение', 'в бою только лекари отряда и раненый манекен'], tank: ['🛡️', 'Танк', 'манекен бьёт танка, смотрим выживаемость'] };
   const POLY_PAT = { steady: 'ровный', pulse: 'импульсы', burst: 'всплески' };
   function polyOpen() { S.polyCfg = S.polyCfg || { mode: 'dps', level: 20, count: 1, pattern: 'steady', limit: 30 }; $('polysheet').hidden = false; document.body.classList.add('qlock'); polyRender(); }
-  /* ---------- Таверна Златоземья: гача-наём героев (построено 15 ноября) ---------- */
+  /* ---------- Таверна Штормграда: гача-наём героев (построено 15 ноября) ---------- */
   function tavOf() { if (!S.hero) return null; if (!S.hero.tav) S.hero.tav = cleanTav(null); return S.hero.tav; }
   /* Сила героя таверны: +1,25% ко всем характеристикам (ХП, атака, лечение) за каждую ступень: звезда или редкость (4 звезды на редкость). Обычный 1★ = 0%, Легендарный 5★ = +25%. */
   const TAV_STEP = 0.0125;
