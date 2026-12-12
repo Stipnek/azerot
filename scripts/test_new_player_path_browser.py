@@ -130,6 +130,8 @@ def quest(pg, qid, cls=''):
             pg.locator('#qclose').click(); pg.wait_for_timeout(300)
         if not pg.locator('[data-q="%s"]' % qid).count():
             return  # a talk quest reached after a road ambush is turned in on arrival and leaves the journal (CI PR 98, warrior)
+        if not pg.locator('[data-q="%s"]' % qid).first.is_visible() and pg.locator('#jhandle').is_visible():
+            pg.locator('#jhandle').click()  # phone: the collapsed journal sheet shows only the selected quest
         pg.locator('[data-q="%s"]' % qid).first.click()
         try:
             pg.locator('#qsheet').locator('#q-take, #q-fight, #q-turn, #q-go').first.wait_for(state='visible', timeout=5000)
