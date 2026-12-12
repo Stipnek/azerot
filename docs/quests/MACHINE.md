@@ -7,6 +7,7 @@
                               src/quests/zones/<зона>.json     (файл зоны: правят его)
                   генератор ──▶ src/generated/quest-data.json  (игра: script-06, __AZEROT_DATA_QUEST_DATA__)
                              ──▶ src/generated/quest-xp.json    (движок: script-05, __AZEROT_DATA_QUEST_XP__)
+                             ──▶ src/generated/quest-fights.json (движок: script-05/245-quest-fights.js — копии врагов, бои новых квестов, правки боёв движка)
                              ──▶ docs/quests/machine/<зона>.md  (отчёт, с --report)
 ```
 

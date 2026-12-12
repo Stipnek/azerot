@@ -16,7 +16,8 @@ const [a, b] = sc.high; const mid = Math.round((a[0] + b[0]) / 2);
 assert.ok(Math.abs(B.enemyCurve(mid, 'atk', true) - (a[2] + (b[2] - a[2]) * (mid - a[0]) / (b[0] - a[0]))) < 1e-9, 'linear between points');
 assert.equal(B.enemyCurve(25, 'atk', false), 1, 'non-solo fights keep the general curve at 15+');
 assert.equal(B.enemyCurve(14, 'hp', true), sc.hp[13], 'levels 1-14 unchanged');
-for (const [k, e] of Object.entries(E)) if (e.type === 'solo' && e.size === 1) assert.ok(e.enemies.length <= B.SOLO_MAX_ENEMIES, 'solo cap at every level: ' + k);
+for (const [k, e] of Object.entries(E)) if (e.type === 'solo' && e.size === 1 && k !== 'wt_crew') assert.ok(e.enemies.length <= B.SOLO_MAX_ENEMIES, 'solo cap at every level: ' + k);
+assert.equal(E.wt_crew.enemies.length, 3, 'wt_crew keeps three enemies (owner 2026-12-12; the quest generator holds the exception)');
 assert.equal(JSON.stringify(E.rr_assess.enemies), JSON.stringify(['gnollMiner', 'gnollMiner']), 'level-15 solo quest has two enemies in its record');
 assert.ok(Object.values(E).every(e => !('uncappedEnemies' in e)), 'the cap lives in the records, not in a late pass');
 

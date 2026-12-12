@@ -5,6 +5,7 @@ Owner 2026-12-10: «строй машину». Pipeline (docs/quests/MACHINE.md)
   src/quests/zones/<zone>.json                                       (zone file: our quests and a decision per Classic quest)
   scripts/build_quest_data.py -> src/generated/quest-data.json        (prerequisites, required level, restore list; script-06)
                               -> src/generated/quest-xp.json          (Classic XP per quest key; script-05 engine)
+                              -> src/generated/quest-fights.json      (enemy clones, fights of new quests, fight corrections; script-05 engine)
                               -> docs/quests/machine/<zone>.md        (one-table report, with --report)
   scripts/loot_extract.py    wiki + Wowhead -> src/quests/classic/rewards.json (LOOT-01: Classic reward items, by hand, network)
   src/quests/loot.json                                               (owner corrections to rewards; rules are LOOT_RULES below)
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
+OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
 REPORT = ROOT / 'docs/quests/machine'
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
 GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'xp', 'note'}
@@ -214,7 +216,7 @@ def check_shape(g):
 
 
 def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None):
-    quests, xp = {}, {}
+    quests, xp, fights = {}, {}, {}
     for k, g in sorted(game.items()):
         value = g.get('xp')
         if value is None and g.get('classic') in classic:
@@ -222,9 +224,10 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         d = {'need': g['need'], 'minLevel': g['minLevel']}
         if g.get('new'):
             d['new'] = True
-        for f in ('quest', 'enc'):
-            if g.get(f):
-                d[f] = g[f]
+        if g.get('quest'):
+            d['quest'] = g['quest']
+        if g.get('enc'):
+            fights[k] = {'new': True, 'enc': g['enc']} if g.get('new') else {'enc': g['enc']}
         if g.get('gather'):
             d['gather'] = dict(g['gather'], classicId=g.get('classic'))
         if g.get('escort'):
@@ -236,9 +239,11 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             xp[k] = value
     # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
     # zones, places and roads: the whole world map, in zone order (the game has no other source of them).
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'enemies': enemies, 'quests': quests, 'order': list(game),
+    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'quests': quests, 'order': list(game),
                        'items': {str(i): items[i] for i in sorted(items or {})}}, ensure_ascii=False, separators=(',', ':'))
-    return data, json.dumps(xp, separators=(',', ':'))
+    # Fights belong to the engine (script-05/245-quest-fights.js builds them), so engine-only tests and simulators see the game's fights.
+    fight_data = json.dumps({'enemies': enemies, 'fights': fights}, ensure_ascii=False, separators=(',', ':'))
+    return data, json.dumps(xp, separators=(',', ':')), fight_data
 
 
 def loot_kind(it):
@@ -409,14 +414,15 @@ def main(argv):
     loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards)
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
-    data, xp = build(game, classic, enemies, places, roads, per_quest, items, world)
+    data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world)
     if '--check' in argv:
-        if not OUT_DATA.exists() or OUT_DATA.read_text(encoding='utf-8') != data or not OUT_XP.exists() or OUT_XP.read_text(encoding='utf-8') != xp:
+        if any(not out.exists() or out.read_text(encoding='utf-8') != text for out, text in ((OUT_DATA, data), (OUT_XP, xp), (OUT_FIGHTS, fight_data))):
             raise SystemExit('Quest data is out of date: run python3 scripts/build_quest_data.py')
         print('quest data up to date')
         return
     OUT_DATA.write_text(data, encoding='utf-8')
     OUT_XP.write_text(xp, encoding='utf-8')
+    OUT_FIGHTS.write_text(fight_data, encoding='utf-8')
     if '--report' in argv:
         report(zones, game, classic)
         loot_report(game, classic, rewards, per_quest, items, cut)
