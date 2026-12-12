@@ -1,0 +1,213 @@
+(function classicStatsCore(STATS, CREATURES) {
+  /* Classic 1.12 numbers and formulas (STAT-01, docs/stat-01-design-2026-12-12.md, stage E1): the rules of the MaNGOS Zero
+     emulator, one function per rule, on the data scripts/build_classic_data.py extracts from its database
+     (STATS = src/generated/classic-stats.json, CREATURES = src/generated/classic-creatures.json).
+     Formulas follow github.com/mangoszero/server at b7fface (src/game/Object): StatSystem.cpp (health, mana, attack power,
+     weapon damage, armor), PlayerStats.cpp (crit, dodge and spell crit from stats, mana from spirit), Unit.cpp
+     (GetAPMultiplier: normalization), UnitCombat.cpp (melee attack table, spell hit), UnitDamage.cpp (armor), CreatureLevel.cpp
+     (creature health and damage). Skills are taken at the maximum for the level (5 x level), as for a trained hero.
+     Stage E1 changes nothing in the game: this module is not inlined into the build yet; stages E2 and E3 use it. */
+  if (!STATS || !STATS.levelStats || !STATS.classLevel) throw new TypeError('Classic stats data required');
+  if (!CREATURES || !CREATURES.creatures || !CREATURES.classLevel) throw new TypeError('Classic creature data required');
+
+  const MAX_LEVEL = 60;
+  /* Owner decision 1 (2026-12-12): one turn is about 6 seconds of Classic time; a mana tick is 2 seconds. */
+  const TURN_SECONDS = 6, TICK_SECONDS = 2;
+  /* Owner decision 9 and MaNGOS Zero: a physical crit doubles, a spell or heal crit is x1.5. */
+  const CRIT_MULTIPLIER = Object.freeze({ physical: 2, spell: 1.5 });
+  /* Unit::GetAPMultiplier with normalized = true: the weapon speed instant attacks use instead of the real one. */
+  const NORMALIZED_SPEED = Object.freeze({ dagger: 1.7, oneHand: 2.4, twoHand: 3.3, ranged: 2.8, unarmed: 2.4 });
+  /* Unit.h: no weapon hits for 1-2 every 2.0 s. */
+  const UNARMED = Object.freeze({ min: 1, max: 2, speed: 2 });
+  /* Unit::GetUnitDodgeChance / ParryChance / BlockChance / CriticalChance for creatures: 5% each; only humanoids parry. */
+  const CREATURE_AVOIDANCE = Object.freeze({ dodge: 5, parry: 5, block: 5, crit: 5 });
+
+  /* PlayerStats.cpp: agility per 1% of melee crit and of dodge, interpolated from level 1 to level 60. */
+  const AGILITY_RATE = Object.freeze({
+    warrior: { crit: [3.9, 20], dodge: [3.9, 20] }, paladin: { crit: [4.6, 20], dodge: [4.6, 20] },
+    shaman: { crit: [4.6, 20], dodge: [4.6, 20] }, druid: { crit: [4.6, 20], dodge: [4.6, 20] },
+    mage: { crit: [12.9, 20], dodge: [12.9, 20] }, rogue: { crit: [2.2, 29], dodge: [1.1, 14.5] },
+    hunter: { crit: [3.5, 53], dodge: [1.8, 26.5] }, priest: { crit: [11, 20], dodge: [11, 20] },
+    warlock: { crit: [8.4, 20], dodge: [8.4, 20] }
+  });
+  /* PlayerStats.cpp GetSpellCritFromIntellect: base + intellect / (rate0 + rate1 x level). */
+  const SPELL_CRIT = Object.freeze({
+    warrior: [0, 0, 10], paladin: [3.7, 14.77, 0.65], hunter: [0, 0, 10], rogue: [0, 0, 10], priest: [2.97, 10.03, 0.82],
+    shaman: [3.54, 11.51, 0.8], mage: [3.7, 14.77, 0.65], warlock: [3.18, 11.3, 0.82], druid: [3.33, 12.41, 0.79]
+  });
+  /* PlayerStats.cpp OCTRegenMPPerSpirit: mana per 2-second tick from spirit. Warriors and rogues have no mana. */
+  const SPIRIT_MANA = Object.freeze({
+    priest: [4, 12.5], mage: [4, 12.5], paladin: [5, 15], hunter: [5, 15], druid: [5, 15], warlock: [5, 15], shaman: [5, 17]
+  });
+
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function level(l) {
+    if (!Number.isInteger(l) || l < 1) throw new RangeError('Level must be a positive integer: ' + l);
+    return l;
+  }
+  function heroLevel(l) {
+    if (level(l) > MAX_LEVEL) throw new RangeError('Hero level must be 1-' + MAX_LEVEL + ': ' + l);
+    return l;
+  }
+  function classRow(cls, l) {
+    if (!own(STATS.classLevel, cls)) throw new Error('Unknown Classic class: ' + cls);
+    return STATS.classLevel[cls][heroLevel(l) - 1];
+  }
+
+  /* player_levelstats: a naked hero's strength, agility, stamina, intellect and spirit; null for a race and class Classic lacks. */
+  function baseStats(race, cls, l) {
+    const key = race + '.' + cls;
+    if (!own(STATS.levelStats, key)) return null;
+    const s = STATS.levelStats[key][heroLevel(l) - 1];
+    return { str: s[0], agi: s[1], sta: s[2], int: s[3], spi: s[4] };
+  }
+  /* Player::GetHealthBonusFromStamina / GetManaBonusFromIntellect: the first 20 points give 1 each, every further point 10 or 15. */
+  function healthFromStamina(sta) { const base = Math.min(sta, 20); return base + (sta - base) * 10; }
+  function manaFromIntellect(int) { const base = Math.min(int, 20); return base + (int - base) * 15; }
+  /* Player::UpdateMaxHealth / UpdateMaxPower (player_classlevelstats base). A class without base mana gets no mana from intellect. */
+  function health(cls, l, sta) { return Math.trunc(classRow(cls, l)[0] + healthFromStamina(sta)); }
+  function mana(cls, l, int) { const base = classRow(cls, l)[1]; return base > 0 ? Math.trunc(base + manaFromIntellect(int)) : 0; }
+
+  /* Player::UpdateAttackPowerAndDamage. form: 'cat', 'bear' or 'moonkin' for a druid; predatory: Predatory Strikes level
+     multiplier (0, 0.5, 1 or 1.5 for 0-3 talent points). */
+  function meleeAttackPower(cls, l, str, agi, form, predatory) {
+    const lv = heroLevel(l), p = predatory || 0;
+    switch (cls) {
+      case 'warrior': case 'paladin': return lv * 3 + str * 2 - 20;
+      case 'rogue': case 'hunter': return lv * 2 + str + agi - 20;
+      case 'shaman': return lv * 2 + str * 2 - 20;
+      case 'druid':
+        if (form === 'cat') return lv * p + str * 2 + agi - 20;
+        if (form === 'bear') return lv * p + str * 2 - 20;
+        if (form === 'moonkin') return lv * (p + 1.5) + str * 2 - 20;
+        return str * 2 - 20;
+      case 'mage': case 'priest': case 'warlock': return str - 10;
+      default: throw new Error('Unknown Classic class: ' + cls);
+    }
+  }
+  function rangedAttackPower(cls, l, agi, form) {
+    const lv = heroLevel(l);
+    if (cls === 'hunter') return lv * 2 + agi * 2 - 10;
+    if (cls === 'rogue' || cls === 'warrior') return lv + agi - 10;
+    if (cls === 'druid' && (form === 'cat' || form === 'bear')) return 0;
+    if (!own(AGILITY_RATE, cls)) throw new Error('Unknown Classic class: ' + cls);
+    return agi - 10;
+  }
+
+  /* Player::CalculateMinMaxDamage: one hit = weapon damage + attack power / 14 x speed. weapon: { min, max, speed (s), type }
+     (type: dagger, oneHand, twoHand, ranged); no weapon = unarmed. normalized: an instant attack, which uses the normalized
+     speed of the weapon type instead of its real speed (patch 1.8). Feral forms and ammo are left to the caller. */
+  function weaponHit(weapon, attackPower, normalized) {
+    const w = weapon || UNARMED, type = weapon ? weapon.type : 'unarmed';
+    if (normalized && !own(NORMALIZED_SPEED, type)) throw new Error('Unknown weapon type: ' + type);
+    const speed = normalized ? NORMALIZED_SPEED[type] : w.speed;
+    const bonus = attackPower / 14 * speed;
+    return { min: w.min + bonus, max: w.max + bonus };
+  }
+
+  function agilityRate(cls, l, kind) {
+    if (!own(AGILITY_RATE, cls)) throw new Error('Unknown Classic class: ' + cls);
+    const r = AGILITY_RATE[cls][kind], lv = heroLevel(l);
+    return r[0] * (60 - lv) / 59 + r[1] * (lv - 1) / 59;
+  }
+  /* Player::GetMeleeCritFromAgility / GetDodgeFromAgility, in percent (no flat base in MaNGOS Zero). */
+  function meleeCrit(cls, l, agi) { return agi / agilityRate(cls, l, 'crit'); }
+  function dodge(cls, l, agi) { return agi / agilityRate(cls, l, 'dodge'); }
+  /* Player::GetSpellCritFromIntellect, in percent. */
+  function spellCrit(cls, l, int) {
+    if (!own(SPELL_CRIT, cls)) throw new Error('Unknown Classic class: ' + cls);
+    const c = SPELL_CRIT[cls];
+    return Math.max(0, c[0] + int / (c[1] + c[2] * heroLevel(l)));
+  }
+  /* Player::UpdateArmor: 2 armor per point of agility. */
+  function armorFromAgility(agi) { return agi * 2; }
+  /* Player::OCTRegenMPPerSpirit: mana from spirit per 2-second tick, outside the five-second rule. Per turn: TURN_SECONDS / TICK_SECONDS ticks. */
+  function spiritManaPerTick(cls, spi) {
+    if (!own(SPIRIT_MANA, cls)) return 0;
+    const r = SPIRIT_MANA[cls];
+    return spi / r[0] + r[1];
+  }
+  function spiritManaPerTurn(cls, spi) { return spiritManaPerTick(cls, spi) * TURN_SECONDS / TICK_SECONDS; }
+
+  /* Unit::CalcArmorReducedDamage: the share of physical damage armor removes, by the attacker's level, at most 75%. */
+  function armorReduction(armor, attackerLevel) {
+    const x = 0.1 * Math.max(0, armor) / (8.5 * level(attackerLevel) + 40), r = x / (1 + x);
+    return Math.min(0.75, Math.max(0, r));
+  }
+
+  /* Unit::MeleeMissChanceCalc, in percent. o: { victimIsPlayer, dualWield (a white swing with an off-hand weapon: +19),
+     hitBonus (percent from talents) }. */
+  function meleeMissChance(attackerLevel, victimLevel, o) {
+    const opt = o || {}, skillDiff = 5 * level(attackerLevel) - 5 * level(victimLevel);
+    let miss = 5 + (opt.dualWield ? 19 : 0);
+    if (opt.victimIsPlayer) miss -= skillDiff * 0.04;
+    else if (skillDiff < -10) miss -= (skillDiff + 10) * 0.4 - 2;
+    else miss -= skillDiff * 0.1;
+    miss -= opt.hitBonus || 0;
+    return Math.min(60, Math.max(0, miss));
+  }
+  /* Unit::MagicSpellHitResult, in percent: 96 at equal level, -1 per level up to +2, then -11 per level (-7 against a player);
+     always 1-99. Holy spells were never resisted in 1.12. */
+  function spellHitChance(attackerLevel, victimLevel, o) {
+    const opt = o || {};
+    if (opt.school === 'holy') return 100;
+    const dif = level(victimLevel) - level(attackerLevel), per = opt.victimIsPlayer ? 7 : 11;
+    const hit = (dif < 3 ? 96 - dif : 94 - (dif - 2) * per) + (opt.hitBonus || 0);
+    return Math.min(99, Math.max(1, hit));
+  }
+
+  /* Unit::RollMeleeOutcomeAgainst: one roll on the attack table, from the front. Returns the probability of each outcome
+     (they add up to 1). a = { level, isPlayer, crit (percent before level difference; creatures 5), hitBonus, dualWield },
+     v = { level, isPlayer, dodge, parry, block (percent; creatures 5/5/5, only humanoids parry, a hero blocks only with a
+     shield) }, o = { ranged, special (an ability, not a white swing: no glancing or crushing) }. Chances are cut to hundredths
+     of a percent, as the emulator does. */
+  function meleeTable(a, v, o) {
+    const opt = o || {}, al = level(a.level), vl = level(v.level);
+    const skillBonus = 4 * (5 * al - 5 * vl);
+    const hundredths = function (p) { return Math.trunc((p || 0) * 100); };
+    const miss = hundredths(meleeMissChance(al, vl, { victimIsPlayer: v.isPlayer, dualWield: a.dualWield && !opt.ranged && !opt.special, hitBonus: a.hitBonus }));
+    const crit = hundredths(Math.max(0, (a.isPlayer ? (a.crit || 0) : (a.crit === undefined ? CREATURE_AVOIDANCE.crit : a.crit)) + (5 * al - 5 * vl) * 0.04));
+    const rows = [['miss', miss]];
+    const avoid = function (p) { const t = hundredths(p); return t > 0 ? Math.max(0, t - skillBonus) : 0; };
+    rows.push(['dodge', avoid(v.dodge)]);
+    rows.push(['parry', avoid(v.parry)]);
+    if (!opt.ranged && !opt.special && a.isPlayer && !v.isPlayer && al < vl) rows.push(['glancing', Math.min(4000, (10 + 2 * (5 * vl - 5 * al)) * 100)]);
+    rows.push(['block', avoid(v.block)]);
+    rows.push(['crit', crit]);
+    if (!a.isPlayer && !opt.special && 5 * al - 5 * vl >= 15) rows.push(['crushing', (5 * al - 5 * vl) * 200 - 1500]);
+    const out = { miss: 0, dodge: 0, parry: 0, glancing: 0, block: 0, crit: 0, crushing: 0, hit: 0 };
+    let left = 10000;
+    rows.forEach(function (r) { const p = Math.min(left, Math.max(0, r[1])); out[r[0]] = p / 10000; left -= p; });
+    out.hit = left / 10000;
+    return out;
+  }
+
+  /* Creature::SelectLevel at a given level (default: the lowest of its Classic range): health and mana = the base of its unit
+     class at that level x its multipliers, cut to whole numbers; damage = its template damage x DamageMultiplier; armor and
+     attack time from the template. At a level outside its Classic range the emulator keeps template damage and armor. */
+  function creature(key) { return own(CREATURES.creatures, key) ? CREATURES.creatures[key] : null; }
+  function creatureAt(key, lvl) {
+    const c = creature(key);
+    if (!c) return null;
+    const l = lvl === undefined ? c.minLevel : level(lvl), table = CREATURES.classLevel[String(c.unitClass)];
+    if (!table || !table[l - 1]) throw new RangeError('No Classic creature base numbers for class ' + c.unitClass + ' at level ' + l);
+    const base = table[l - 1];
+    return {
+      key: key, entry: c.entry, level: l, rank: c.rank, type: c.type, school: c.school,
+      health: Math.max(1, Math.trunc(base[0] * c.healthMultiplier)), mana: Math.trunc(base[1] * c.powerMultiplier),
+      minDamage: c.minMeleeDmg * c.damageMultiplier, maxDamage: c.maxMeleeDmg * c.damageMultiplier, attackTime: c.attackTime / 1000,
+      armor: c.armor, resist: Object.assign({}, c.resist || {})
+    };
+  }
+
+  return Object.freeze({
+    MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
+    NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
+    baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, mana: mana,
+    meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit,
+    meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
+    spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn,
+    armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
+    creature: creature, creatureAt: creatureAt
+  });
+})
