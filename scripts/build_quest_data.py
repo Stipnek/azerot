@@ -37,7 +37,7 @@ ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
 QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'goalGate', 'tutorial',
               'action'}
 QUEST_ACTIONS = {'tavern', 'party'}
-ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage', 'xpMult'}  # xpMult: tutorial fights
+ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
 PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: tavern or poly) are optional
 MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'icon', 'wm', 'intro']  # a zone: game key, names, entry place, level range, icon, world-map pin, [icon, text] on first entry
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
@@ -45,6 +45,10 @@ GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'b
               'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
 KILL_CAP = 10  # owner rule В62, 2026-12-10
+# BAL-04: a one-hero solo fight has at most two enemies at once (engine SOLO_MAX_ENEMIES, 230-acc-solo-cap.js);
+# wt_crew keeps its three (owner 2026-12-12).
+SOLO_MAX_ENEMIES = 2
+SOLO_THREE = {'wt_crew'}
 # LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); no health or mana potions (4);
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
 # bag as items and can be sold (owner 2026-12-11).
@@ -179,6 +183,8 @@ def check_shape(g):
             out.append('a fight needs enemies')
         elif e['type'] == 'solo' and e['size'] == 1 and not q.get('goals') and not q.get('tutorial'):  # the tutorial dummy fight counts no kills
             out.append('a one-hero solo fight needs goals (owner 2026-12-05: every solo quest counts kills; test_quest_pull_browser.py)')
+    if e.get('type') == 'solo' and e.get('size') == 1 and len(e.get('enemies') or []) > SOLO_MAX_ENEMIES and g.get('k') not in SOLO_THREE:
+        out.append(f'a one-hero solo fight has at most {SOLO_MAX_ENEMIES} enemies (BAL-04)')
     for goal in q.get('goals', []):
         if set(goal) != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not 0 < goal['count'] <= KILL_CAP:
             out.append(f'goal {goal}: enemy, count 1..{KILL_CAP}, label, kind kill|collect')

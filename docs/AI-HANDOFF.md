@@ -16,6 +16,8 @@ Owner 2026-12-12: «в лайв не кидать, работать дальше
 
 Branch `claude/cleanup-late-passes` (from #121, PR open, not merged): cleanup item 2.2. `script-06/370-late-passes-boot.js` split by system on line boundaries: `370-quest-machine` (quest machine applies `QUEST_DATA`), `380-boot-start` (tavern services, desktop journal style, free Deadmines, hero places), `385-soft-update` (version check and «Обновить»), `390-first-screen`; `window.AzerotGear` moved to the end of `360-gear-vendor`. Glued `script-06` sha256 identical, build fingerprint identical (`16947d0a…`, `28f70a95…`, `e3257ccb…`); all `test_*.cjs`, world snapshot, `test_world_map_saves.py` pass. `docs/source-map.md` updated.
 
+Branch `claude/cleanup-engine-passes` (from #122, PR open, not merged): cleanup 2.3 а+б+в. Dead `xpMult` removed everywhere (pass ×1.15 in `190`, the field in engine fights, ambush, Stonetalon rooms, Elwynn zone file, generator `ENC_KEYS`); BAL-04 cap written into 22 engine fights, pass removed from `230`, generator checks machine solo fights (exception `wt_crew`, owner); `applyClassicQuestXp` (040) called from `250` and `370`. World snapshot equal once `xpMult` and `uncappedEnemies` are stripped from the old one; all `test_*.cjs`, new player path (8 classes), world map saves, quest pull, quest mechanics pass.
+
 ## Next
 
-Owner plays; bugs first (rule 6). Next cleanup item: 2.3 (engine data in `script-05`: are enemies and fights changed by late passes). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
+Owner plays; bugs first (rule 6). Next: cleanup 2.3 д+ж (dead engine fights and enemies; version-name test misses `tutorial56_1`), then г (machine corrections of engine fights → whole fights in zone files, a zone per PR). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
