@@ -35,7 +35,7 @@ ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
 # origin/source/adaptation: where the quest comes from; classicId, drop, gather: as named.
 QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'goalGate', 'tutorial'}
 ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage', 'xpMult'}  # xpMult: tutorial fights
-PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name) and edge (a CSS class edge-<value> on the label, e.g. 'right') are optional
+PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: tavern or poly) are optional
 MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'icon', 'wm', 'intro']  # a zone: game key, names, entry place, level range, icon, world-map pin, [icon, text] on first entry
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
 GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
@@ -100,8 +100,8 @@ def check(zones, snaps):
         for k, p in zones[z]['places'].items():
             if isinstance(m, dict) and p.get('z') != m.get('key'):
                 errors.append(f'{z}: place {k}: z must be the zone key {m.get("key")}')
-            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge'} or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
-                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge), x and y in 0..100')
+            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc'} or p.get('svc', 'tavern') not in ('tavern', 'poly') or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
+                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: tavern|poly), x and y in 0..100')
         for r in zones[z]['roads']:
             way = r[2] if isinstance(r, list) and len(r) == 3 else []
             if not (isinstance(r, list) and len(r) in (2, 3) and all(isinstance(x, str) for x in r[:2])) or not (

@@ -21,7 +21,10 @@
   }
   function worldMapButton(){const hint=worldTravelHint();return '<button type="button" class="wmb'+(hint?' az-world-travel-hint':'')+'" data-wm="1" title="'+esc(hint||'Карта мира')+'" aria-label="'+esc('Карта мира'+(hint?'. '+hint:''))+'">Карта мира</button>';}
   function polyBtn() {
-    const places=S.mapZ==='elwynn'?'<button class="qn pol" data-tav="1" style="left:20.4%;top:18.1%" aria-label="Таверна: призыв героев"><span class="mk">🍺</span></button><button class="qn pol" data-poly="1" style="left:14.5%;top:27.2%" aria-label="Полигон: тест DPS, лечения и танка"><span class="mk">🎯</span></button>':'';
+    /* Службы (таверна, полигон) — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
+       владелец 2026-12-12 — точка и значок стояли в разных местах. */
+    const SVC={tavern:['data-tav','🍺'],poly:['data-poly','🎯']};
+    const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k],v=SVC[p.svc];return '<button class="qn pol" '+v[0]+'="1" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+v[1]+'</span></button>';}).join('');
     const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton();
     return dmEntranceHtml()+places;
@@ -108,6 +111,9 @@
   B.DUNGEONS.murlocs = { name: 'Запеканка из мурлоков', place: 'Озеро Стоун-Кэрн', type: 'dungeon', size: 1, level: 5, elite: false, daily: true, scene: 'forest', rests: 0, rooms: ['mc1', 'mc2', 'mc3'],
     text: 'Три слоя по три мурлока, соло: их тут всегда много. ХП переносятся между слоями', tip: 'Подрумянь каждый слой, но береги ХП: отдыха между слоями нет.' };
   const AMBUSH_P = 0.05;
+  /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
+     Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. */
+  const WALK_SPEED = 40;
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
@@ -173,7 +179,7 @@
     const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); };
     if (total < 1) { end(pts[pts.length - 1], pl); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
-    const ms = Math.max(1000, Math.min(4000, goal * 60)); /* время по длине пути (проценты карты): короткий ~1 с, через всю зону до 4 с */
+    const ms = Math.max(300, goal * 1000 / WALK_SPEED);
     const cut = [pts[0]];
     let acc = 0;
     for (let i = 0; i < seg.length; i++) {

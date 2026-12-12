@@ -95,12 +95,12 @@ def fight(pg, cls, where):
 
 
 def skip_travel(pg, cls='', where=''):
-    """Map walks end by themselves within ~2 s. A walk can end in a random ambush (5%); after it the walk goes on and may start
+    """Map walks end by themselves: one walk speed (WALK_SPEED in 280-zones-travel.js), up to ~17 s across a zone. A walk can end in a random ambush (5%); after it the walk goes on and may start
     the quest battle it was heading to. Every battle met on the way is fought like any other."""
     for _ in range(4):
-        # Wait for the walk itself, not a fixed time: a walk lasts up to 2.2 s and may end in an ambush
+        # Wait for the walk itself, not a fixed time: a walk may end in an ambush
         # (banner .ambx, battle 0.9 s later). Clicking a marker meanwhile hit a hidden map (CI #104, paladin).
-        for _ in range(60):
+        for _ in range(150):
             if pg.locator('.map.walking:visible, .wcap:visible, .ambx:visible').count() == 0:
                 break
             pg.wait_for_timeout(200)
