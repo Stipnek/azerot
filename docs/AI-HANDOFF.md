@@ -2,35 +2,22 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-12 end of session)
+## State (2026-12-12, STAT-01 design session)
 
-main and live = `e5c548d`. Everything below is merged and published; no open PRs from this session.
+main and live = `09079bd` (#134: plan reorder). This session changed documents only, on branch `claude/sweet-fermi-xxnd2c` (not merged, no PR yet): no source or script change, so nothing to build or release.
 
-- #121–#132 (cleanup chain, merged as one through #132):
-  - tutorial quest actions as data (`quest.action`);
-  - `370` split into `370/380/385/390`;
-  - dead engine passes and data removed (`xpMult`, 56 unreachable fights, dailies);
-  - every quest fight lives in its zone file (engine keeps only Deadmines, `test` and three arms-prototype fights);
-  - the old two-enemy cap removed.
-- Road ambush: 1–3 enemies (`AMBUSH_MAX` in `300`, same constant in the generator). A lost ambush costs nothing, and the new-player path accepts it.
-- #133: a stack sells several items at once (◀ N ▶, «Все»).
-- PLAN rule 13: consistency.
+- [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md): STAT-01 design with numbers. Principle: a naked hero (and every companion, who has no gear) stays exactly as now; an item adds the share it would add in Classic 1.12 to the same class and level (amounts as ratios, percentages as Classic points), because the game's base grows ×1.06 per level and raw Classic item numbers fade at high level (+25 stamina = +1% HP at 60 today, +10% in Classic).
+- Covered: weapon damage + attack power against a white weapon of the level, weapon speed, wands (В28), stamina, intellect (stops boosting damage/healing — owner question), spirit (variant A five-second rule vs B soft), agility, the full Classic miss table for heroes and enemies, spell power, the 9 effect items in our data, the stats window lines, tooltip line removal, 4 PRs.
+- PLAN «Сейчас» п. 1, OPEN-WORK STAT-01 and INDEX point to the design.
 
-Enemy rules now (owner: only the latest decisions count): solo quest fight 1–3 random + Pull; group goal fight 5; boss fight its own list; road ambush 1–3.
+## Next
 
-## Next (PLAN «Сейчас», owner 2026-12-12)
-
-1. STAT-01 in a new chat: weapon damage, spirit, hit, item effects. Design with Classic numbers for the owner first, then code.
-2. Hunter to 60 with pets (4, no taming) and opening traps.
-3. Class features for warrior, paladin and priest (`slice-1-work-map.md` «Фишки классов»).
-4. Balance in one pass with the simulator.
-5. Skill effects: proposal and demo frames for the owner (existing `150-battle-fx.js`).
-6. Dungeon map icon.
-
-Cleanup 2.5–2.11 waits. 2.6 (screenshot tests) goes before 2.5 (styles).
+1. Owner answers the 12 questions in section 12 of the design.
+2. Then PR 1 (module `src/core/classic-stats.js`, weapon damage, stamina, intellect → mana, agility). Exact Classic tables (base stats, base HP and mana per class and level) are not verified yet: the design marks them «≈»; question 12.10 asks to attach an emulator data repository (vmangos or cmangos) read-only.
+3. Then PLAN «Сейчас» п. 2 (hunter) and onward.
 
 ## Notes
 
-- Simulation 2026-12-12: three same-level enemies beat most classes without gear (0–20% wins at level 2). Use `/tmp`-style scripts like `sim_early.cjs`'s `run()` for quick checks.
+- Classic item numbers for the design came from `nether.wowhead.com/tooltip/item/<id>?dataEnv=4&locale=0` (allowed host); warcraft.wiki.gg pages are mostly retail and have no Classic base stat tables.
+- Scratch calculations (not in the repo) used `B.heroStats` for «now» and hand formulas for «proposed».
 - Х12 (apt 403 on browser install) still happens: re-run the failed job once.
-- File `230-acc-solo-cap.js` now holds only accuracy scales; renaming it needs the owner's «да».
