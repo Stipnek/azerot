@@ -2,6 +2,26 @@
 
 Earlier handoffs moved from [AI-HANDOFF.md](../AI-HANDOFF.md) on 2026-12-05. Historical: branch names, PR states and "next" items describe their own date. Every branch named here is merged (PRs up to #79) or obsolete.
 
+## Previous handoff (2026-12-11/12, КАРТА-1 part 1)
+
+
+Merged into main before this session's map work: plan PLAN.md (#112), original Classic maps with zoom (#105), tests cleanup (#106), quest layers into the quest machine (#107–#109), names by system (#110), world map from zone files and `src/core/enemies.js` (#111).
+
+КАРТА-1 part 1, after the owner played (three stacked PRs; owner approved merging them in order once CI is green):
+
+- **#114 `claude/map-walk`** — a map touch no longer skips the walk (only «Пропустить»); camera follows the hero, «◎» returns; walk time by path length; road waypoints along Classic roads (`roads` third element, 58 roads in 7 zones; nvine–jasper removed), `scripts/draw_zone_roads.py`; test `scripts/test_map_walk_browser.py`.
+- **#115 `claude/map-sheet`** — phone (portrait ≤720 px or landscape ≤599 px high): map fills the screen, journal is a bottom sheet (`#jhandle`); map ratio only from zone data (`--map-ratio`), old phone and 4:5 map rules removed from `styles.css`, `styles-2.css`, `styles-3.css`; desktop/tablet unchanged by screenshot.
+- **#116 `claude/map-sharp`** — `scripts/sharpen_zone_maps.py` (Real-ESRGAN x4plus → ×3, 50/50 with the original, owner's choice) → `src/assets/<zone>.webp`, inlined by `scripts/core_sources.py`; build 46.4 → 40.8 MB. Needs PyTorch locally, not in CI. Also PLAN.md rule 12 (new zone order), this handoff.
+- PR #113 (plan order, docs) is superseded by #116's PLAN.md.
+
+## Next
+
+Owner plays (bugs first, rule 6). Meanwhile the whole cleanup, item 1 first: tutorial quest actions as data (`290`/`310`). See PLAN.md «Очередь».
+
+Known weak spots: Alterac road Dalaran–Gallows still crosses a ridge (no visible path on the Classic map); the tablet layout (721–999 px) is unchanged and poor.
+
+After it (no handoff written): #117 (plan tail Х12), #118 (hero stands on the place, walks on the road), #119 (owner play feedback Ф1–Ф8 in PLAN.md), #120 (one walk speed `WALK_SPEED`, tavern and training ground in Stormwind on their place points via `svc`, gear title axis, autobalance removed from the training ground). Live `a97085a`.
+
 ## Previous handoff (2026-12-04, step 4a: leader auras removed)
 
 Branch `claude/youthful-johnson-x5umku` from main `0df02e0` (PR #70 merged). Owner decision: leader auras (`AURAS`, `leaderAura`, `st.aura`, resonances) are gone from the engine and the interface; no balance compensation. Paladin Classic abilities (Retribution Aura `retaura`) stay. Saves never stored the aura; no migration, keys unchanged. Battle fingerprint regenerated: 300/300 changed, wins 212 → 197; `sim_early` unchanged; `sim_class_audit` party 15 dropped most (Arms 57% → 10%). The part file name `080-battle-consts-auras.js` was kept (no renames). Details, numbers and the Classic comparison: [slice-1-work-map.md](../slice-1-work-map.md) «Шаг 4а». Same PR: short battle log and turn banner, skill book texts as WoW tooltips (tests `test_battle_log_short.cjs`, `test_book_texts.cjs`). Owner said «ок» 2026-12-04; PR #71 open, merge only on the owner's separate command.

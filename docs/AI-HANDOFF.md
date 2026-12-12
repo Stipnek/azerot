@@ -2,19 +2,22 @@
 
 Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–12). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## Last session (2026-12-11/12)
+## Last session (2026-12-12, cleanup item 2.1)
 
-Merged into main before this session's map work: plan PLAN.md (#112), original Classic maps with zoom (#105), tests cleanup (#106), quest layers into the quest machine (#107–#109), names by system (#110), world map from zone files and `src/core/enemies.js` (#111).
+Start: main and live `a97085a` (#120 merged). Between the previous handoff and this one #117–#120 were merged (summary in the archive).
 
-КАРТА-1 part 1, after the owner played (three stacked PRs; owner approved merging them in order once CI is green):
+Branch `claude/vigilant-heisenberg-v50cz4` (PR #121, not merged; owner's «да» and green CI needed):
 
-- **#114 `claude/map-walk`** — a map touch no longer skips the walk (only «Пропустить»); camera follows the hero, «◎» returns; walk time by path length; road waypoints along Classic roads (`roads` third element, 58 roads in 7 zones; nvine–jasper removed), `scripts/draw_zone_roads.py`; test `scripts/test_map_walk_browser.py`.
-- **#115 `claude/map-sheet`** — phone (portrait ≤720 px or landscape ≤599 px high): map fills the screen, journal is a bottom sheet (`#jhandle`); map ratio only from zone data (`--map-ratio`), old phone and 4:5 map rules removed from `styles.css`, `styles-2.css`, `styles-3.css`; desktop/tablet unchanged by screenshot.
-- **#116 `claude/map-sharp`** — `scripts/sharpen_zone_maps.py` (Real-ESRGAN x4plus → ×3, 50/50 with the original, owner's choice) → `src/assets/<zone>.webp`, inlined by `scripts/core_sources.py`; build 46.4 → 40.8 MB. Needs PyTorch locally, not in CI. Also PLAN.md rule 12 (new zone order), this handoff.
-- PR #113 (plan order, docs) is superseded by #116's PLAN.md.
+- Tutorial quest actions are data: `quest.action` in `src/quests/zones/elwynn.json` (`tutorial_hire`: `tavern`, `tutorial_party`: `party`); the generator (`scripts/build_quest_data.py`) accepts only `tavern`/`party` on a talk quest. `QUEST_ACTIONS` and `runQuestAction(k, onTurnIn)` in `script-06/260-world-content.js`; «go» (`290`, `legacyElwynnGoDo`) and turn-in (`310`, `legacyGatherTurnIn`) call it instead of key conditions. Behaviour kept: on turn-in the party window opens only while the step is not done.
+- Evidence: world snapshot diff is only the new field on the two quests (`--update` committed); new `scripts/test_quest_actions.cjs` (fails on the old 290); all 77 `test_*.cjs`; `test_new_player_path_browser.py` (8 classes), `test_party_quest_ui.py`, `test_world_map_saves.py` passed locally. The build fingerprint changes (source text changed), by design.
+- Docs: `docs/quests/MACHINE.md` (field), PLAN.md («Сейчас», «Очередь» 2.1, journal).
+
+Owner 2026-12-12: «в лайв не кидать, работать дальше» — cleanup PRs are chained (each from the previous branch), merged only on the owner's word.
+
+Branch `claude/cleanup-late-passes` (from #121, PR open, not merged): cleanup item 2.2. `script-06/370-late-passes-boot.js` split by system on line boundaries: `370-quest-machine` (quest machine applies `QUEST_DATA`), `380-boot-start` (tavern services, desktop journal style, free Deadmines, hero places), `385-soft-update` (version check and «Обновить»), `390-first-screen`; `window.AzerotGear` moved to the end of `360-gear-vendor`. Glued `script-06` sha256 identical, build fingerprint identical (`16947d0a…`, `28f70a95…`, `e3257ccb…`); all `test_*.cjs`, world snapshot, `test_world_map_saves.py` pass. `docs/source-map.md` updated.
+
+Branch `claude/cleanup-engine-passes` (from #122, PR open, not merged): cleanup 2.3 а+б+в. Dead `xpMult` removed everywhere (pass ×1.15 in `190`, the field in engine fights, ambush, Stonetalon rooms, Elwynn zone file, generator `ENC_KEYS`); BAL-04 cap written into 22 engine fights, pass removed from `230`, generator checks machine solo fights (exception `wt_crew`, owner); `applyClassicQuestXp` (040) called from `250` and `370`. World snapshot equal once `xpMult` and `uncappedEnemies` are stripped from the old one; all `test_*.cjs`, new player path (8 classes), world map saves, quest pull, quest mechanics pass.
 
 ## Next
 
-Owner plays (bugs first, rule 6). Meanwhile the whole cleanup, item 1 first: tutorial quest actions as data (`290`/`310`). See PLAN.md «Очередь».
-
-Known weak spots: Alterac road Dalaran–Gallows still crosses a ridge (no visible path on the Classic map); the tablet layout (721–999 px) is unchanged and poor.
+Owner plays; bugs first (rule 6). Next: cleanup 2.3 д+ж (dead engine fights and enemies; version-name test misses `tutorial56_1`), then г (machine corrections of engine fights → whole fights in zone files, a zone per PR). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).

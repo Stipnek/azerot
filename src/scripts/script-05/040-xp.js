@@ -20,6 +20,9 @@
      Враг: 45 + 5 × уровень, элитный ×2, выше получателя +5% за уровень (до 4), ниже — × (1 − разница / ZD), серый — 0.
      Множители группы (×2), элитного квеста (×2,5), разговора (×0,6), комнаты (×0,6) и xpMult больше не действуют. */
   const CLASSIC_QUEST_XP = __AZEROT_DATA_QUEST_XP__; /* квестовая машина: src/quests/zones -> scripts/build_quest_data.py -> src/generated/quest-xp.json */
+  /* Опыт квеста Classic на бой квеста (classicXp, читает questXpBase). Одна функция на два вызова: движок — после своих боёв (250-api),
+     квестовая машина — после боёв, созданных в script-06 (370-quest-machine). */
+  function applyClassicQuestXp() { Object.keys(CLASSIC_QUEST_XP).forEach(function (k) { if (ENCOUNTERS[k]) ENCOUNTERS[k].classicXp = CLASSIC_QUEST_XP[k]; }); }
   /* Типичный квест уровня L в Classic (опорные точки по карточкам зон 1–30, выше — по немногим карточкам 44 и 54): для квестов без карточки. */
   const QUEST_XP_POINTS = [[1, 100], [2, 170], [4, 360], [5, 450], [7, 630], [9, 775], [10, 840], [12, 910], [15, 1050], [18, 1350], [20, 1550], [23, 1850], [25, 2050], [30, 2450], [40, 3500], [44, 4000], [50, 4800], [54, 5450], [60, 6300]];
   function questXpAt(l) { const P = QUEST_XP_POINTS, L = Math.max(1, Math.min(LEVEL_MAX, l)); for (let i = 1; i < P.length; i++) if (L <= P[i][0]) { const a = P[i - 1], b = P[i]; return Math.round(a[1] + (b[1] - a[1]) * (L - a[0]) / (b[0] - a[0])); } return P[P.length - 1][1]; }
