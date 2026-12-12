@@ -42,12 +42,16 @@ FILES = {
     'quest_template': ('World/Setup/FullDB/quest_template.sql', '3a738ffd4844b1009d670976ff033a0d2f6acfda6c4fe8a8b08dbdd73bea79f7'),
     'creature_names_ru': ('Translations/Translations/Russian/Russian_Creature.sql', 'e45bd5f739c074bc194133f5e4c08b04f80e363bfd7a14e8166347604323fb97'),
     'item_template': ('World/Setup/FullDB/item_template.sql', 'cbba79ec53c0bc451d75270d3ea3bc1264a6ae49ae60e7005cd6300a374a766b'),
+    'spell_chain': ('World/Setup/FullDB/spell_chain.sql', 'f33c9bd7f6d0d9072ffd1d000a0ec583e0d75354b57028d513818deff598b812'),
 }
 MAPPING = ROOT / 'scripts' / 'data' / 'classic-creatures.json'
 OUT_STATS = ROOT / 'src' / 'generated' / 'classic-stats.json'
 OUT_CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
 OUT_OUTFITS = ROOT / 'src' / 'generated' / 'classic-outfits.json'
 OUT_OUTFITS_EVIDENCE = ROOT / 'docs' / 'evidence' / 'classic-outfits.md'
+OUT_SPELLS = ROOT / 'src' / 'generated' / 'classic-spells.json'
+SPELL_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-spell-tooltips.json'
+TOOLTIP_URL = 'https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0'
 GEAR_SOURCE = ROOT / 'src' / 'scripts' / 'script-06' / '020-quest-gear-inventory.js'
 
 # MaNGOS ids (SharedDefines.h) -> the game's keys (script-05 RACES and CLASSES; the four Horde races have no game key yet).
@@ -452,6 +456,118 @@ def outfit_evidence(evidence, ratio, sums):
     return '\n'.join(lines) + '\n'
 
 
+# STAT-01 E2b anchor spells (docs/stat-01-design-2026-12-12.md section 17): the game skill whose number is the Classic rank of
+# this spell chain (spell_chain.first_spell). 'first' reads the first "X to Y" of the tooltip; 'judge' reads the damage of the
+# seal's judgement ("Unleashing this Seal's energy will cause ..."). The game multipliers live in script-05 CLASSIC_SPELL_ANCHORS.
+SPELL_CHAINS = {
+    'fireball': (133, 'first'), 'smiteh': (585, 'first'), 'shadowbolt': (686, 'first'), 'wrath': (5176, 'first'),
+    'jor': (20154, 'judge'), 'lesserheal': (2050, 'first'), 'pheal': (2054, 'first'), 'greatheal': (2060, 'first'),
+    'holylight': (635, 'first'), 'htouch': (5185, 'first'), 'arcshot': (3044, 'first'),
+}
+# A rank taught by a book item (AQ40 and Dire Maul drops such as Tome of Fireball XII) is not a trainer rank: the hero never has it.
+BOOK = re.compile(r'^(?:Tome|Grimoire|Codex|Libram|Book|Manual|Handbook|Guide|Tablet)(?: of|:) (.+) ([IVXL]+)$')
+ROMAN = {'I': 1, 'V': 5, 'X': 10, 'L': 50}
+NUM = r'(?:<!--ppl\d+:(\d+):(\d+):(\d+):(\d+)(:1)?-->)?(\d+)'
+
+
+def roman(text):
+    total = 0
+    for i, ch in enumerate(text):
+        v = ROMAN[ch]
+        total += -v if i + 1 < len(text) and ROMAN[text[i + 1]] > v else v
+    return total
+
+
+def spell_chains(texts):
+    """{first_spell: [(rank, spell_id), ...]} from spell_chain, ranks in order. Some ranks have no row of their own (Seal of
+    Righteousness ranks 1 and 2): they are recovered from the next rank's prev_spell."""
+    rows = sql_rows(texts['spell_chain'], 'spell_chain')
+    out = {}
+    for r in rows:
+        out.setdefault(int(r['first_spell']), {})[int(r['spell_id'])] = int(r['rank'])
+    for r in sorted(rows, key=lambda r: -int(r['rank'])):
+        ranks, prev = out[int(r['first_spell'])], int(r['prev_spell'])
+        if prev and prev not in ranks:
+            ranks[prev] = int(r['rank']) - 1
+    for first, ranks in out.items():
+        ranks.setdefault(first, 1)
+    return {first: sorted((rank, sid) for sid, rank in ranks.items()) for first, ranks in out.items()}
+
+
+def book_ranks(texts):
+    """(spell name, rank) taught by book items (item class 9, Recipe) of item_template."""
+    out = set()
+    for r in sql_rows(texts['item_template'], 'item_template'):
+        m = BOOK.match(r['name']) if r['class'] == '9' else None
+        if m:
+            out.add((m.group(1), roman(m.group(2))))
+    return out
+
+
+def fetch_tooltips(ids):
+    """Wowhead Classic tooltips of these spells, reduced to the fields the build reads (refresh only: not part of a normal build)."""
+    out = {}
+    for sid in sorted(ids):
+        with urllib.request.urlopen(TOOLTIP_URL % sid, timeout=60) as response:
+            data = json.loads(response.read().decode('utf-8'))
+        tip = data['tooltip']
+        text = re.sub(r'<(?!!--)[^>]+>', ' ', tip).replace('&nbsp;', ' ')
+        text = re.sub(r'\s+', ' ', text).strip()
+        out[str(sid)] = {'name': data['name'], 'text': text}
+        time.sleep(0.3)
+    return out
+
+
+def tooltip_number(m):
+    """One tooltip number: base, points per level, the rank's base and top level (Wowhead ppl comment) or a constant."""
+    if m.group(1):  # Wowhead rounds the top of a range up (the comment's ':1'), the bottom down
+        return {'base': int(m.group(3)), 'perLevel': int(m.group(4)) / 100, 'from': int(m.group(1)), 'to': int(m.group(2)), 'up': bool(m.group(5))}
+    return {'base': int(m.group(6)), 'perLevel': 0, 'from': 0, 'to': 0, 'up': False}
+
+
+def spell_rank(tip, mode):
+    text = tip['text']
+    level = re.search(r'Requires level (\d+)', text)
+    mana = re.search(r'(\d+) Mana', text)
+    cast = re.search(r'([\d.]+) sec cast', text)
+    if mode == 'judge' and 'Unleashing' not in text:
+        return None  # Seal of Righteousness rank 1 has no judgement
+    body = text.split('Unleashing', 1)[1] if mode == 'judge' else text.split('Requires level', 1)[-1]
+    rng = re.search(NUM + r' to ' + NUM, body) or re.search(r'causes? ' + NUM, body)
+    if not (level and mana and rng):
+        raise SystemExit(f'tooltip of {tip["name"]}: no level, mana or amount: {text[:200]}')
+    parts = list(re.finditer(NUM, rng.group(0)))
+    lo, hi = tooltip_number(parts[0]), tooltip_number(parts[-1])
+    return {'level': int(level.group(1)), 'mana': int(mana.group(1)), 'cast': float(cast.group(1)) if cast else 0,
+            'min': lo, 'max': hi}
+
+
+def build_spells(texts, refresh=False):
+    chains, books = spell_chains(texts), book_ranks(texts)
+    ids = {sid for first, _ in SPELL_CHAINS.values() for _, sid in chains[first]}
+    if refresh:
+        SPELL_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
+                                              'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    tips = json.loads(SPELL_TOOLTIPS.read_text(encoding='utf-8'))['spells']
+    missing = sorted(i for i in ids if str(i) not in tips)
+    if missing:
+        raise SystemExit(f'{SPELL_TOOLTIPS.relative_to(ROOT)} lacks spells {missing}: run with --refresh-tooltips')
+    out = {}
+    for skill, (first, mode) in SPELL_CHAINS.items():
+        ranks = []
+        for rank, sid in chains[first]:
+            tip = tips[str(sid)]
+            if (tip['name'], rank) in books:
+                continue
+            r = spell_rank(tip, mode)
+            if r:
+                ranks.append(dict(r, rank=rank, spell=sid))
+        if not ranks:
+            raise SystemExit(f'{skill}: no trainer rank')
+        out[skill] = {'name': tips[str(first)]['name'], 'ranks': ranks}
+    return out
+
+
 def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))  # no newline: core_sources.py inlines one line
 
@@ -460,6 +576,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--raw', help='directory for the downloaded MaNGOS Zero SQL files')
     parser.add_argument('--check', action='store_true', help='fail if the committed files differ from a fresh build')
+    parser.add_argument('--refresh-tooltips', action='store_true', help='download the Wowhead Classic spell tooltips again into ' + str(SPELL_TOOLTIPS.relative_to(ROOT)))
     args = parser.parse_args()
     mapping = json.loads(MAPPING.read_text(encoding='utf-8'))
     with tempfile.TemporaryDirectory() as tmp:
@@ -467,7 +584,8 @@ def main():
         raw.mkdir(parents=True, exist_ok=True)
         texts = fetch(raw)
     outfits, evidence = build_outfits(texts)
-    outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping)), OUT_OUTFITS: dump(outfits), OUT_OUTFITS_EVIDENCE: evidence}
+    outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping)), OUT_OUTFITS: dump(outfits), OUT_OUTFITS_EVIDENCE: evidence,
+               OUT_SPELLS: dump(build_spells(texts, args.refresh_tooltips))}
     for path, text in outputs.items():
         if args.check:
             if not path.exists() or path.read_text(encoding='utf-8') != text:

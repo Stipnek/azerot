@@ -1,0 +1,354 @@
+{
+ "source": "https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0",
+ "fetched": "2026-12-12",
+ "spells": {
+  "133": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 30 Mana 35 yd range 1.5 sec cast Requires Mage Requires level 1 Hurls a fiery ball that causes <!--ppl133:1:5:14:60-->16 to <!--ppl133:1:5:22:60:1-->25 Fire damage and an additional 2 Fire damage over 4 sec."
+  },
+  "143": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 45 Mana 35 yd range 2 sec cast Requires Mage Requires level 6 Hurls a fiery ball that causes <!--ppl143:6:10:31:80-->34 to <!--ppl143:6:10:45:80:1-->49 Fire damage and an additional 3 Fire damage over 6 sec."
+  },
+  "145": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 65 Mana 35 yd range 2.5 sec cast Requires Mage Requires level 12 Hurls a fiery ball that causes <!--ppl145:12:16:53:100-->57 to <!--ppl145:12:16:73:100:1-->77 Fire damage and an additional 6 Fire damage over 6 sec."
+  },
+  "585": {
+   "name": "Smite",
+   "text": "Smite Level <!--lvl-->60 20 Mana 30 yd range 1.5 sec cast Requires Priest Requires level 1 Smite an enemy for <!--ppl585:1:6:13:50-->15 to <!--ppl585:1:6:17:50:1-->20 Holy damage."
+  },
+  "591": {
+   "name": "Smite",
+   "text": "Smite Level <!--lvl-->60 30 Mana 30 yd range 2 sec cast Requires Priest Requires level 6 Smite an enemy for <!--ppl591:6:11:25:60-->28 to <!--ppl591:6:11:31:60:1-->34 Holy damage."
+  },
+  "598": {
+   "name": "Smite",
+   "text": "Smite Level <!--lvl-->60 60 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 14 Smite an enemy for <!--ppl598:14:19:54:90-->58 to <!--ppl598:14:19:62:90:1-->67 Holy damage."
+  },
+  "635": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 35 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 1 Heals a friendly target for <!--ppl635:1:5:39:80-->42 to <!--ppl635:1:5:47:80:1-->51."
+  },
+  "639": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 60 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 6 Heals a friendly target for <!--ppl639:6:11:76:110-->81 to <!--ppl639:6:11:90:110:1-->96."
+  },
+  "647": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 110 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 14 Heals a friendly target for <!--ppl647:14:19:159:170-->167 to <!--ppl647:14:19:187:170:1-->196."
+  },
+  "686": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 25 Mana 30 yd range 1.7 sec cast Requires Warlock Requires level 1 Sends a shadowy bolt at the enemy, causing <!--ppl686:1:5:12:40-->13 to <!--ppl686:1:5:16:40:1-->18 Shadow damage."
+  },
+  "695": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 40 Mana 30 yd range 2.2 sec cast Requires Warlock Requires level 6 Sends a shadowy bolt at the enemy, causing <!--ppl695:6:11:23:60-->26 to <!--ppl695:6:11:29:60:1-->32 Shadow damage."
+  },
+  "705": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 70 Mana 30 yd range 2.8 sec cast Requires Warlock Requires level 12 Sends a shadowy bolt at the enemy, causing <!--ppl705:12:17:48:90-->52 to <!--ppl705:12:17:56:90:1-->61 Shadow damage."
+  },
+  "984": {
+   "name": "Smite",
+   "text": "Smite Level <!--lvl-->60 95 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 22 Smite an enemy for <!--ppl984:22:27:91:130-->97 to <!--ppl984:22:27:105:130:1-->112 Holy damage."
+  },
+  "1004": {
+   "name": "Smite",
+   "text": "Smite Level <!--lvl-->60 140 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 30 Smite an enemy for <!--ppl1004:30:35:150:160-->158 to <!--ppl1004:30:35:170:160:1-->178 Holy damage."
+  },
+  "1026": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 190 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 22 Heals a friendly target for <!--ppl1026:22:27:310:240-->322 to <!--ppl1026:22:27:356:240:1-->368."
+  },
+  "1042": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 275 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 30 Heals a friendly target for <!--ppl1042:30:35:491:310-->506 to <!--ppl1042:30:35:553:310:1-->569."
+  },
+  "1088": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 110 Mana 30 yd range 3 sec cast Requires Warlock Requires level 20 Sends a shadowy bolt at the enemy, causing <!--ppl1088:20:25:86:120-->92 to <!--ppl1088:20:25:98:120:1-->104 Shadow damage."
+  },
+  "1106": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 160 Mana 30 yd range 3 sec cast Requires Warlock Requires level 28 Sends a shadowy bolt at the enemy, causing <!--ppl1106:28:33:142:160-->150 to <!--ppl1106:28:33:162:160:1-->170 Shadow damage."
+  },
+  "2050": {
+   "name": "Lesser Heal",
+   "text": "Lesser Heal Level <!--lvl-->60 30 Mana 40 yd range 1.5 sec cast Requires Priest Requires level 1 Heal your target for <!--ppl2050:1:3:46:90-->47 to <!--ppl2050:1:3:56:90:1-->58."
+  },
+  "2052": {
+   "name": "Lesser Heal",
+   "text": "Lesser Heal Level <!--lvl-->60 45 Mana 40 yd range 2 sec cast Requires Priest Requires level 4 Heal your target for <!--ppl2052:4:9:71:110-->76 to <!--ppl2052:4:9:85:110:1-->91."
+  },
+  "2053": {
+   "name": "Lesser Heal",
+   "text": "Lesser Heal Level <!--lvl-->60 75 Mana 40 yd range 2.5 sec cast Requires Priest Requires level 10 Heal your target for <!--ppl2053:10:15:135:160-->143 to <!--ppl2053:10:15:157:160:1-->165."
+  },
+  "2054": {
+   "name": "Heal",
+   "text": "Heal Level <!--lvl-->60 155 Mana 40 yd range 3 sec cast Requires Priest Requires level 16 Heal your target for <!--ppl2054:16:21:295:240-->307 to <!--ppl2054:16:21:341:240:1-->353."
+  },
+  "2055": {
+   "name": "Heal",
+   "text": "Heal Level <!--lvl-->60 205 Mana 40 yd range 3 sec cast Requires Priest Requires level 22 Heal your target for <!--ppl2055:22:27:429:320-->445 to <!--ppl2055:22:27:491:320:1-->507."
+  },
+  "2060": {
+   "name": "Greater Heal",
+   "text": "Greater Heal Level <!--lvl-->60 370 Mana 40 yd range 3 sec cast Requires Priest Requires level 40 A slow casting spell that heals a single target for <!--ppl2060:40:45:899:510-->924 to <!--ppl2060:40:45:1013:510:1-->1039."
+  },
+  "3044": {
+   "name": "Arcane Shot",
+   "text": "Arcane Shot 25 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 6 Requires Ranged Weapon An instant shot that causes 13 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "3140": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 95 Mana 35 yd range 3 sec cast Requires Mage Requires level 18 Hurls a fiery ball that causes <!--ppl3140:18:22:84:130-->89 to <!--ppl3140:18:22:116:130:1-->122 Fire damage and an additional 12 Fire damage over 8 sec."
+  },
+  "3472": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 365 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 38 Heals a friendly target for <!--ppl3472:38:43:698:380-->717 to <!--ppl3472:38:43:780:380:1-->799."
+  },
+  "5176": {
+   "name": "Wrath",
+   "text": "Wrath Level <!--lvl-->60 20 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 1 Causes <!--ppl5176:1:5:12:40-->13 to <!--ppl5176:1:5:14:40:1-->16 Nature damage to the target."
+  },
+  "5177": {
+   "name": "Wrath",
+   "text": "Wrath Level <!--lvl-->60 35 Mana 30 yd range 1.7 sec cast Requires Druid Requires level 6 Causes <!--ppl5177:6:12:25:60-->28 to <!--ppl5177:6:12:29:60:1-->33 Nature damage to the target."
+  },
+  "5178": {
+   "name": "Wrath",
+   "text": "Wrath Level <!--lvl-->60 55 Mana 30 yd range 2 sec cast Requires Druid Requires level 14 Causes <!--ppl5178:14:20:44:80-->48 to <!--ppl5178:14:20:52:80:1-->57 Nature damage to the target."
+  },
+  "5179": {
+   "name": "Wrath",
+   "text": "Wrath Level <!--lvl-->60 70 Mana 30 yd range 2 sec cast Requires Druid Requires level 22 Causes <!--ppl5179:22:28:63:100-->69 to <!--ppl5179:22:28:73:100:1-->79 Nature damage to the target."
+  },
+  "5180": {
+   "name": "Wrath",
+   "text": "Wrath Level <!--lvl-->60 100 Mana 30 yd range 2 sec cast Requires Druid Requires level 30 Causes <!--ppl5180:30:36:101:130-->108 to <!--ppl5180:30:36:115:130:1-->123 Nature damage to the target."
+  },
+  "5185": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 25 Mana 40 yd range 1.5 sec cast Requires Druid Requires level 1 Heals a friendly target for <!--ppl5185:1:5:37:80-->40 to <!--ppl5185:1:5:51:80:1-->55."
+  },
+  "5186": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 55 Mana 40 yd range 2 sec cast Requires Druid Requires level 8 Heals a friendly target for <!--ppl5186:8:13:88:130-->94 to <!--ppl5186:8:13:112:130:1-->119."
+  },
+  "5187": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 110 Mana 40 yd range 2.5 sec cast Requires Druid Requires level 14 Heals a friendly target for <!--ppl5187:14:19:195:190-->204 to <!--ppl5187:14:19:243:190:1-->253."
+  },
+  "5188": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 185 Mana 40 yd range 3 sec cast Requires Druid Requires level 20 Heals a friendly target for <!--ppl5188:20:25:363:270-->376 to <!--ppl5188:20:25:445:270:1-->459."
+  },
+  "5189": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 270 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 26 Heals a friendly target for <!--ppl5189:26:31:572:350-->589 to <!--ppl5189:26:31:694:350:1-->712."
+  },
+  "6060": {
+   "name": "Smite",
+   "text": "Smite Level <!--lvl-->60 185 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 38 Smite an enemy for <!--ppl6060:38:43:212:200-->222 to <!--ppl6060:38:43:240:200:1-->250 Holy damage."
+  },
+  "6063": {
+   "name": "Heal",
+   "text": "Heal Level <!--lvl-->60 255 Mana 40 yd range 3 sec cast Requires Priest Requires level 28 Heal your target for <!--ppl6063:28:33:566:400-->586 to <!--ppl6063:28:33:642:400:1-->662."
+  },
+  "6064": {
+   "name": "Heal",
+   "text": "Heal Level <!--lvl-->60 305 Mana 40 yd range 3 sec cast Requires Priest Requires level 34 Heal your target for <!--ppl6064:34:39:712:450-->734 to <!--ppl6064:34:39:804:450:1-->827."
+  },
+  "6778": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 335 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 32 Heals a friendly target for <!--ppl6778:32:37:742:400-->762 to <!--ppl6778:32:37:894:400:1-->914."
+  },
+  "6780": {
+   "name": "Wrath",
+   "text": "Wrath Level <!--lvl-->60 125 Mana 30 yd range 2 sec cast Requires Druid Requires level 38 Causes <!--ppl6780:38:44:139:160-->148 to <!--ppl6780:38:44:157:160:1-->167 Nature damage to the target."
+  },
+  "7641": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 210 Mana 30 yd range 3 sec cast Requires Warlock Requires level 36 Sends a shadowy bolt at the enemy, causing <!--ppl7641:36:41:204:190-->213 to <!--ppl7641:36:41:230:190:1-->240 Shadow damage."
+  },
+  "8400": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 140 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 24 Hurls a fiery ball that causes <!--ppl8400:24:28:139:180-->146 to <!--ppl8400:24:28:187:180:1-->195 Fire damage and an additional 20 Fire damage over 8 sec."
+  },
+  "8401": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 185 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 30 Hurls a fiery ball that causes <!--ppl8401:30:34:199:210-->207 to <!--ppl8401:30:34:265:210:1-->274 Fire damage and an additional 28 Fire damage over 8 sec."
+  },
+  "8402": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 220 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 36 Hurls a fiery ball that causes <!--ppl8402:36:40:255:240-->264 to <!--ppl8402:36:40:335:240:1-->345 Fire damage and an additional 32 Fire damage over 8 sec."
+  },
+  "8903": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 405 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 38 Heals a friendly target for <!--ppl8903:38:43:936:450-->958 to <!--ppl8903:38:43:1120:450:1-->1143."
+  },
+  "8905": {
+   "name": "Wrath",
+   "text": "Wrath Level <!--lvl-->60 155 Mana 30 yd range 2 sec cast Requires Druid Requires level 46 Causes <!--ppl8905:46:52:188:180-->198 to <!--ppl8905:46:52:210:180:1-->221 Nature damage to the target."
+  },
+  "9758": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 495 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 44 Heals a friendly target for <!--ppl9758:44:49:1199:520-->1225 to <!--ppl9758:44:49:1427:520:1-->1453."
+  },
+  "9888": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 600 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 50 Heals a friendly target for <!--ppl9888:50:55:1516:590-->1545 to <!--ppl9888:50:55:1796:590:1-->1826."
+  },
+  "9889": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 720 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 56 Heals a friendly target for <!--ppl9889:56:61:1890:660-->1916 to <!--ppl9889:56:61:2230:660:1-->2257."
+  },
+  "9912": {
+   "name": "Wrath",
+   "text": "Wrath Level <!--lvl-->60 180 Mana 30 yd range 2 sec cast Requires Druid Requires level 54 Causes <!--ppl9912:54:60:236:210-->248 to <!--ppl9912:54:60:264:210:1-->277 Nature damage to the target."
+  },
+  "10148": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 260 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 42 Hurls a fiery ball that causes <!--ppl10148:42:46:318:270-->328 to <!--ppl10148:42:46:414:270:1-->425 Fire damage and an additional 40 Fire damage over 8 sec."
+  },
+  "10149": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 305 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 48 Hurls a fiery ball that causes <!--ppl10149:48:52:392:300-->404 to <!--ppl10149:48:52:506:300:1-->518 Fire damage and an additional 52 Fire damage over 8 sec."
+  },
+  "10150": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 350 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 54 Hurls a fiery ball that causes <!--ppl10150:54:58:475:340-->488 to <!--ppl10150:54:58:609:340:1-->623 Fire damage and an additional 60 Fire damage over 8 sec."
+  },
+  "10151": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 395 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 60 Hurls a fiery ball that causes <!--ppl10151:60:64:561:370-->561 to <!--ppl10151:60:64:715:370:1-->715 Fire damage and an additional 72 Fire damage over 8 sec."
+  },
+  "10328": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 465 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 46 Heals a friendly target for <!--ppl10328:46:51:945:460-->968 to <!--ppl10328:46:51:1053:460:1-->1076."
+  },
+  "10329": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 580 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 54 Heals a friendly target for <!--ppl10329:54:59:1246:520-->1272 to <!--ppl10329:54:59:1388:520:1-->1414."
+  },
+  "10933": {
+   "name": "Smite",
+   "text": "Smite Level <!--lvl-->60 230 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 46 Smite an enemy for <!--ppl10933:46:51:287:230-->298 to <!--ppl10933:46:51:323:230:1-->335 Holy damage."
+  },
+  "10934": {
+   "name": "Smite",
+   "text": "Smite Level <!--lvl-->60 280 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 54 Smite an enemy for <!--ppl10934:54:59:371:270-->384 to <!--ppl10934:54:59:415:270:1-->429 Holy damage."
+  },
+  "10963": {
+   "name": "Greater Heal",
+   "text": "Greater Heal Level <!--lvl-->60 455 Mana 40 yd range 3 sec cast Requires Priest Requires level 46 A slow casting spell that heals a single target for <!--ppl10963:46:51:1149:580-->1178 to <!--ppl10963:46:51:1289:580:1-->1318."
+  },
+  "10964": {
+   "name": "Greater Heal",
+   "text": "Greater Heal Level <!--lvl-->60 545 Mana 40 yd range 3 sec cast Requires Priest Requires level 52 A slow casting spell that heals a single target for <!--ppl10964:52:57:1437:660-->1470 to <!--ppl10964:52:57:1609:660:1-->1642."
+  },
+  "10965": {
+   "name": "Greater Heal",
+   "text": "Greater Heal Level <!--lvl-->60 655 Mana 40 yd range 3 sec cast Requires Priest Requires level 58 A slow casting spell that heals a single target for <!--ppl10965:58:63:1798:750-->1813 to <!--ppl10965:58:63:2006:750:1-->2021."
+  },
+  "11659": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 265 Mana 30 yd range 3 sec cast Requires Warlock Requires level 44 Sends a shadowy bolt at the enemy, causing <!--ppl11659:44:49:281:230-->292 to <!--ppl11659:44:49:315:230:1-->327 Shadow damage."
+  },
+  "11660": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 315 Mana 30 yd range 3 sec cast Requires Warlock Requires level 52 Sends a shadowy bolt at the enemy, causing <!--ppl11660:52:57:360:260-->373 to <!--ppl11660:52:57:402:260:1-->415 Shadow damage."
+  },
+  "11661": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 370 Mana 30 yd range 3 sec cast Requires Warlock Requires level 60 Sends a shadowy bolt at the enemy, causing <!--ppl11661:60:65:455:300-->455 to <!--ppl11661:60:65:507:300:1-->507 Shadow damage."
+  },
+  "14281": {
+   "name": "Arcane Shot",
+   "text": "Arcane Shot 35 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 12 Requires Ranged Weapon An instant shot that causes 21 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "14282": {
+   "name": "Arcane Shot",
+   "text": "Arcane Shot 50 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 20 Requires Ranged Weapon An instant shot that causes 33 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "14283": {
+   "name": "Arcane Shot",
+   "text": "Arcane Shot 80 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 28 Requires Ranged Weapon An instant shot that causes 59 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "14284": {
+   "name": "Arcane Shot",
+   "text": "Arcane Shot 105 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 36 Requires Ranged Weapon An instant shot that causes 83 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "14285": {
+   "name": "Arcane Shot",
+   "text": "Arcane Shot 135 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 44 Requires Ranged Weapon An instant shot that causes 115 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "14286": {
+   "name": "Arcane Shot",
+   "text": "Arcane Shot 160 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 52 Requires Ranged Weapon An instant shot that causes 145 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "14287": {
+   "name": "Arcane Shot",
+   "text": "Arcane Shot 190 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 60 Requires Ranged Weapon An instant shot that causes 183 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "20154": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 20 Mana Instant Requires Paladin Requires level 1 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20154:1:7:1:20:1-->3 to <!--ppl20154:1:7:4:72:1-->9 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time."
+  },
+  "20287": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 40 Mana Instant Requires Paladin Requires level 10 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20287:10:16:2:19:1-->4 to <!--ppl20287:10:16:8:68:1-->13 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl20287:10:16:25:190-->36 to <!--ppl20287:10:16:27:190:1-->39 Holy damage to an enemy."
+  },
+  "20288": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 60 Mana Instant Requires Paladin Requires level 18 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20288:18:24:4:26:1-->6 to <!--ppl20288:18:24:14:92:1-->20 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl20288:18:24:39:240-->53 to <!--ppl20288:18:24:43:240:1-->58 Holy damage to an enemy."
+  },
+  "20289": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 90 Mana Instant Requires Paladin Requires level 26 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20289:26:32:6:35:1-->9 to <!--ppl20289:26:32:21:124:1-->29 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl20289:26:32:57:280-->73 to <!--ppl20289:26:32:63:280:1-->80 Holy damage to an enemy."
+  },
+  "20290": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 120 Mana Instant Requires Paladin Requires level 34 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20290:34:40:9:42:1-->12 to <!--ppl20290:34:40:31:148:1-->40 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl20290:34:40:78:310-->96 to <!--ppl20290:34:40:86:310:1-->105 Holy damage to an enemy."
+  },
+  "20291": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 140 Mana Instant Requires Paladin Requires level 42 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20291:42:48:12:47:1-->15 to <!--ppl20291:42:48:43:164:1-->53 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl20291:42:48:102:380-->124 to <!--ppl20291:42:48:112:380:1-->135 Holy damage to an enemy."
+  },
+  "20292": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 170 Mana Instant Requires Paladin Requires level 50 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20292:50:56:16:54:1-->20 to <!--ppl20292:50:56:56:188:1-->68 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl20292:50:56:131:410-->155 to <!--ppl20292:50:56:143:410:1-->168 Holy damage to an enemy."
+  },
+  "20293": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 200 Mana Instant Requires Paladin Requires level 58 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20293:58:64:20:54:1-->22 to <!--ppl20293:58:64:71:188:1-->75 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl20293:58:64:162:410-->170 to <!--ppl20293:58:64:178:410:1-->187 Holy damage to an enemy."
+  },
+  "21084": {
+   "name": "Seal of Righteousness",
+   "text": "Seal of Righteousness Level <!--lvl-->60 20 Mana Instant Requires Paladin Requires level 1 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl21084:1:7:1:20:1-->3 to <!--ppl21084:1:7:4:72:1-->9 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl21084:1:7:15:180:1-->26 Holy damage to an enemy."
+  },
+  "25292": {
+   "name": "Holy Light",
+   "text": "Holy Light Level <!--lvl-->60 660 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 60 Heals a friendly target for <!--ppl25292:60:65:1590:580-->1590 to <!--ppl25292:60:65:1770:580:1-->1770."
+  },
+  "25297": {
+   "name": "Healing Touch",
+   "text": "Healing Touch Level <!--lvl-->60 800 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 60 Heals a friendly target for <!--ppl25297:60:65:2267:730-->2267 to <!--ppl25297:60:65:2677:730:1-->2677."
+  },
+  "25306": {
+   "name": "Fireball",
+   "text": "Fireball Level <!--lvl-->60 410 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 60 Hurls a fiery ball that causes <!--ppl25306:60:64:596:380-->596 to <!--ppl25306:60:64:760:380:1-->760 Fire damage and an additional 76 Fire damage over 8 sec."
+  },
+  "25307": {
+   "name": "Shadow Bolt",
+   "text": "Shadow Bolt Level <!--lvl-->60 380 Mana 30 yd range 3 sec cast Requires Warlock Requires level 60 Sends a shadowy bolt at the enemy, causing <!--ppl25307:60:65:482:310-->482 to <!--ppl25307:60:65:538:310:1-->538 Shadow damage."
+  },
+  "25314": {
+   "name": "Greater Heal",
+   "text": "Greater Heal Level <!--lvl-->60 710 Mana 40 yd range 3 sec cast Requires Priest Requires level 60 A slow casting spell that heals a single target for <!--ppl25314:60:65:1966:810-->1966 to <!--ppl25314:60:65:2194:810:1-->2194."
+  }
+ }
+}

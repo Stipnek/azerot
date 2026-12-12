@@ -31,7 +31,7 @@ for(const [cls,c]of Object.entries(B.CLASSES)){
  else if(cls==='paladin')assert.ok(['crusader','judgement','holylight','hoj','bmight','sealcrusader'].every(id=>used.has(id)),'paladin 1.12 uses its trainer core; Divine Protection and Purify are situational (test_class_rules.cjs, PAL1/PAL5)');
  else assert.deepEqual([...used].sort(),expected[cls].filter((id,i)=>9>=LEVELS[cls][i]).sort(),cls+' must actually use every training active open at 9 (Mind Blast/level-10 skills come with the spec, step 3b)');
  assert.ok(!h.effects.some(f=>['veng','hidden','nfb'].includes(f.kind)));assert.ok(!st.enemies.some(e=>e.effects.some(f=>['Глубокие раны','Воспламенение'].includes(f.name))));
- const dry=make(cls,base,2),d=dry.heroes[0];d.mana=0;d.energy=0;d.rage=0;d.atk=0;
+ const dry=make(cls,base,2),d=dry.heroes[0];d.mana=0;d.spiritMana=0;d.energy=0;d.rage=0;d.atk=0; /* Э2б: дух Classic восстановил бы ману перед ходом */
  assert.ok(!turn(dry).some(e=>e.t==='skill'&&e.src===d.id),cls+' must wait for its resource');
  for(const spec of Object.keys(c.specs)){
   const normal=make(cls,spec,10,{neutralTraining:false}),boundary=make(cls,spec,10);

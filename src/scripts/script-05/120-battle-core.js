@@ -121,7 +121,9 @@
     }
     const classicPhys = classicBlow(src, type);
     if (src.trainSkill && !classicPhys && !opt.auto && !opt.seal && !opt.refl) mult *= src.trainSkill; /* PLAY-11/12: учебный набор (заклинания, до Э2б) */
-    let amt = (classicPhys ? classicHit(st, src, opt) : src.atk * (0.9 + st.rnd() * 0.2)) * mult * dmgMult(st, src);
+    /* Э2б: заклинание героя разбросано, как ранг опорного заклинания Classic (spellSpread), периодический тик Classic не разбросан. */
+    const spread = src.spellSpread === undefined ? 0.1 : opt.dot ? 0 : src.spellSpread;
+    let amt = (classicPhys ? classicHit(st, src, opt) : src.atk * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
@@ -223,7 +225,8 @@
   function heal(st, src, tgt, raw, opt) {
     opt = opt || {};
     if (tgt.hp <= 0) return 0;
-    let amt = raw * (0.9 + st.rnd() * 0.2);
+    const spread = src.healSpread === undefined ? 0.1 : opt.hot ? 0 : src.healSpread; /* Э2б: как ранг опорного лечения Classic; тик лечения по времени не разбросан */
+    let amt = raw * (1 + spread * (2 * st.rnd() - 1));
     const fav = src.effects && !opt.hot ? src.effects.find(function (f) { return f.kind === 'favor'; }) : null;
     const crit = fav ? true : (!opt.noCrit && st.rnd() < spellCritOf(src) + (opt.critBonus || 0));
     if (fav) src.effects = src.effects.filter(function (f) { return f !== fav; });
@@ -326,7 +329,7 @@
     if (u.proto && u.sweepTurns > 0 && --u.sweepTurns === 0) u.sweepCharges = 0;
     if (u.proto && u.tal && u.tal.anger > 0) gainRage(u, ARMS_PROTO.angerRage, 'anger');
     if (u.side === 'hero' && u.maxMana) {
-      u.mana = Math.min(u.maxMana, u.mana + manaRegenOf(u));
+      u.mana = Math.min(u.maxMana, u.mana + manaRegenOf(u)); u.manaMark = u.mana; /* manaMark: мана в начале своего хода — потрачена ли в ход (решение 8) */
       if (u.oom && u.mana >= u.maxMana * MANA_CFG.oomBack) u.oom = false;
     }
     const list = u.effects.slice();

@@ -15,15 +15,12 @@
       const specKey = c.specs[p.spec] ? p.spec : c.def;
       const s = c.specs[specKey];
       const hl = p.level || lvl, f = lvlFactor(hl), hs = heroStats(p.cls, specKey, hl, p.statBonuses);
-      /* Ролевой баланс урона заклинаний и лечения (до Э2б); ХП и физический урон — числа Classic (applyClassicHero). */
-      const roleAtk = s.role === 'tank' ? 0.90 : s.role === 'heal' ? 0.85 : 1.04;
-      const roleHeal = s.role === 'heal' ? 1.08 : 1;
+      /* Э2б: сила заклинаний и лечения — опорные заклинания Classic (heroStats); ХП и физический урон — числа Classic (applyClassicHero). */
       const rb = p.rb || 0;
       const maxHp = hs.hp;
-      const soloHealer = opts.party.length === 1 && s.role === 'heal';
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
-        maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (soloHealer ? 2.2 : roleAtk) * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: s.spd, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * roleHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
+        maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: s.spd, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
         skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
         primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
         stats: { dmg: 0, heal: 0, taken: 0 },
@@ -107,7 +104,10 @@
     const spec = h.neutralTraining ? NEUTRAL_BASE_SPEC[p.cls] : h.spec, outfit = p.outfit !== undefined && p.outfit !== null ? companionOutfit(p.cls, spec, h.level, p.outfit) : null;
     const ch = classicHero(p.cls, spec, h.level, outfit ? outfit.bonuses : p.statBonuses, p.race, outfit ? outfit.weapons : p.weapons);
     const a = autoOf(h.cls, h.neutralTraining ? null : h.spec);
-    h.maxHp = h.hp = ch.hp; h.armorValue = ch.armor; h.armor = 0; h.spellCrit = h.crit; h.crit = ch.crit; h.dodgeBase = ch.dodge;
+    h.maxHp = h.hp = ch.hp; h.armorValue = ch.armor; h.armor = 0; h.spellCrit = ch.spellCrit; h.crit = ch.crit; h.dodgeBase = ch.dodge;
+    /* Э2б: запас маны Classic (интеллект с вещами или комплекта) и мана от духа за ход — в единицах цены игры (classicSpells). */
+    const sp = h.maxMana ? classicSpells(p.cls, h.neutralTraining ? CLASSES[p.cls].specs[spec].role : h.role, h.level) : null;
+    if (sp) { h.maxMana = h.mana = Math.round(ch.mana * sp.manaUnit * (h.primaryMultiplier || 1)); h.spiritMana = ch.spiritMana * sp.manaUnit; h.spellSpread = sp.dmg.spread; h.healSpread = sp.heal ? sp.heal.spread : 0; }
     h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race };
   }
   function setupTest(st, T) {

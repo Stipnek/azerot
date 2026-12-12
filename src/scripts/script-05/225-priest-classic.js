@@ -6,7 +6,7 @@
      «Слово силы: Стойкость» — первый ход жреца в бою (В23: баффы на отряд — видимый каст, бафф всем, не складывается);
      «Внутренний огонь» (12) — бафф на себя на весь бой без хода (адаптация: в Classic его вешают до боя). */
   const PRIEST_TRAINER = [["lesserheal", 1], ["smiteh", 1], ["pwf", 1], ["swp", 4], ["pws", 6], ["renew", 8], ["fade", 8], ["mindblast", 10], ["curedisease", 14], ["pscream", 14], ["pheal", 16], ["dispelmagic", 18], ["flashheal", 20], ["holyfire", 20], ["shackle", 20], ["prayer", 30], ["mindcontrol", 30], ["abolishdisease", 32], ["greatheal", 40]];
-  const PRIEST_CLASSIC = { fort: 0.08, innerFire: 0.05, innerFireLevel: 12, fade: 0.4, renew: 0.55, shield: 1.9, ddHeal: 0.7,
+  const PRIEST_CLASSIC = { fort: 0.08, innerFire: 0.05, innerFireLevel: 12, fade: 0.4, renew: 0.55, shield: 1.9, ddHeal: 0.7, spiritTapCast: 0.5,
     /* Расовые заклинания жреца Альянса (Classic, раздел 3а CLASS-01): Отчаянная молитва — человек и дварф, 10; Звёздные осколки — ночной эльф, 10;
        Благодать Элуны — ночной эльф, 20. Ответная реакция (человек 20) и Защита от страха (дварф 20) — нет: у врагов нет маны и страха. */
     racial: { desperate: { races: ['human', 'dwarf'], level: 10 }, starshards: { races: ['nelf'], level: 10 }, elunegrace: { races: ['nelf'], level: 20 } },
@@ -32,13 +32,18 @@
     const f = h.effects.find(function (x) { return x.kind === 'innerfocus'; });
     if (f) { h.effects = h.effects.filter(function (x) { return x !== f; }); h.ifNow = true; }
   }
-  /* Восстановление маны за ход: Медитация, Божественный дух, Захват духа (вдвое на 3 хода). */
+  /* Восстановление маны перед ходом (решение 8 STAT-01, правило пяти секунд Classic в ходах): мана от духа (spiritMana,
+     CLASSIC.spiritManaPerTurn в единицах цены игры) идёт полностью, если в свой прошлый ход герой ману не тратил; иначе — только
+     доля, что продолжается при чтении заклинаний (castRegen: Медитация 5/10/15%; Захват духа Classic — 50%).
+     Захват духа удваивает дух (×2), Божественный дух — ×1,3, Благословение мудрости — palWisdom (мосты до рангов). */
   function manaRegenOf(u) {
-    let m = u.regenMul || 1;
-    if (u.effects && u.effects.some(function (f) { return f.kind === 'spirittap'; })) m *= 2;
+    let m = u.regenMul || 1, cast = u.castRegen || 0;
+    if (u.effects && u.effects.some(function (f) { return f.kind === 'spirittap'; })) { m *= 2; cast = Math.max(cast, PRIEST_CLASSIC.spiritTapCast); }
     if (u.effects && u.effects.some(function (f) { return f.kind === 'dspirit'; })) m *= 1.3;
     if (u.palWisdom) m *= 1 + u.palWisdom; /* Благословение мудрости паладина (227) */
-    return MANA_CFG.regen * m;
+    if (u.spiritMana === undefined) return MANA_CFG.regen * m;
+    const spent = u.manaMark !== undefined && u.mana < u.manaMark;
+    return u.spiritMana * m * (spent ? cast : 1);
   }
   function priestClassicSetup(st, opts) {
     st.heroes.forEach(function (h, i) {

@@ -29,6 +29,7 @@ DATA_FILES = {
     'CLASSIC_STATS': 'classic-stats.json',  # scripts/build_classic_data.py (STAT-01: Classic hero numbers)
     'CLASSIC_CREATURES': 'classic-creatures.json',  # scripts/build_classic_data.py (STAT-01: Classic creatures of the enemies)
     'CLASSIC_OUTFITS': 'classic-outfits.json',  # scripts/build_classic_data.py (STAT-01: companion full sets from Classic items)
+    'CLASSIC_SPELLS': 'classic-spells.json',  # scripts/build_classic_data.py (STAT-01 E2b: Classic ranks of the anchor spells)
 }
 
 def inline_data(data, root):

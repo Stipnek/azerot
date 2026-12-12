@@ -147,6 +147,22 @@
   }
   function spiritManaPerTurn(cls, spi) { return spiritManaPerTick(cls, spi) * TURN_SECONDS / TICK_SECONDS; }
 
+  /* Spell ranks (src/generated/classic-spells.json, scripts/build_classic_data.py): a hero casts the highest trainer rank of
+     its level; below the first rank's level the first rank stands in. A rank's amount grows by perLevel from its level `from`
+     up to `to` (SpellEntry realPointsPerLevel and maxLevel, as Wowhead's tooltip gives them); a constant has from 0. The top of a
+     range rounds up (`up`), the bottom down, as Wowhead shows them. */
+  function spellRank(ranks, l) {
+    const lv = heroLevel(l);
+    let r = ranks[0];
+    ranks.forEach(function (x) { if (x.level <= lv && x.level >= r.level) r = x; });
+    return r;
+  }
+  function rankAmount(n, l) {
+    if (!n.from) return n.base;
+    const v = n.base + n.perLevel * (Math.min(Math.max(heroLevel(l), n.from), n.to) - n.from), r = Math.round(v * 1e6) / 1e6;
+    return n.up ? Math.ceil(r) : Math.floor(r);
+  }
+
   /* Unit::CalcArmorReducedDamage: the share of physical damage armor removes, by the attacker's level, at most 75%. */
   function armorReduction(armor, attackerLevel) {
     const x = 0.1 * Math.max(0, armor) / (8.5 * level(attackerLevel) + 40), r = x / (1 + x);
@@ -224,7 +240,7 @@
     baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, mana: mana,
     meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit, feralHit: feralHit, swingsPerTurn: swingsPerTurn,
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
-    spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn,
+    spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
     armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
     creature: creature, creatureAt: creatureAt
   });

@@ -54,6 +54,7 @@
       meleeAP: Math.max(0, CLASSIC.meleeAttackPower(cls, level, stats.str, stats.agi, form, 0)),
       rangedAP: Math.max(0, CLASSIC.rangedAttackPower(cls, level, stats.agi, form)),
       crit: CLASSIC.meleeCrit(cls, level, stats.agi) / 100, dodge: CLASSIC.dodge(cls, level, stats.agi) / 100,
+      mana: CLASSIC.mana(cls, level, stats.int), spellCrit: CLASSIC.spellCrit(cls, level, stats.int) / 100, spiritMana: CLASSIC.spiritManaPerTurn(cls, stats.spi),
       main: classicWeapon(w.main), off: classicWeapon(w.off), ranged: classicWeapon(w.ranged)
     };
   }
@@ -75,16 +76,47 @@
     if (shield) { const sh = CLASSIC_OUTFITS.shield[q][l - 1]; if (sh) { bonuses.armorFlat += sh[0]; ['strength', 'agility', 'stamina', 'intellect', 'spirit'].forEach(function (k, i) { bonuses[k] += sh[i + 1]; }); } }
     return { bonuses: bonuses, weapons: weapons };
   }
+  /* STAT-01 Э2б (дизайн, раздел 17): заклинания и лечение героя — через опорное заклинание класса. Опорное умение игры с
+     множителем mult бьёт (лечит) ровно на высший ранг Classic своего уровня (CLASSIC_SPELLS: ранги тренера, без книг AQ40);
+     остальные заклинания класса — в прежнем соотношении множителей к опорному: сила = значение ранга / mult. У жреца лечение
+     идёт линией Classic: Малое исцеление (1–10), Исцеление (16–34), Великое исцеление (40–60) — берётся заклинание с самым поздним
+     выученным рангом. Множители — те, с которыми игра применяет опорное умение (225 healCast, 227 PALADIN_CLASSIC.jor и
+     holylight, 150 OFF_HEAL.mul.htouch, 150 охотник arcshot); test_spell_anchors.cjs сверяет их с кодом.
+     Мана — в единицах цены игры: запас Classic × (цена опорного умения в игре / мана его ранга), поэтому цена любого
+     заклинания в доле запаса равна доле Classic опорного ранга × соотношение цен игры (лекарь — по лечению, остальные — по урону). */
+  const CLASSIC_SPELLS = __AZEROT_DATA_CLASSIC_SPELLS__;
+  const CLASSIC_SPELL_ANCHORS = Object.freeze({
+    mage: { dmg: [['fireball', 1.3, 'fireball']] },
+    warlock: { dmg: [['shadowbolt', 1.3, 'shadowbolt']] },
+    priest: { dmg: [['smiteh', 1.2, 'smiteh']], heal: [['lesserheal', 0.7, 'lesserheal'], ['pheal', 1.2, 'pheal'], ['greatheal', 1.6, 'greatheal']] },
+    druid: { dmg: [['wrath', 1.0, 'wrath']], heal: [['htouch', 1.8, 'htouch']] },
+    paladin: { dmg: [['jor', 1.0, 'crusader']], heal: [['holylight', 1.6, 'holylight']] },
+    hunter: { dmg: [['arcshot', 1.2, 'arcshot']] }
+  });
+  function anchorAt(list, level) {
+    let best = null;
+    list.forEach(function (a) { const r = CLASSIC.spellRank(CLASSIC_SPELLS[a[0]].ranks, level); if (!best || (r.level <= level && r.level > best.rank.level)) best = { a: a, rank: r }; });
+    const r = best.rank, lo = CLASSIC.rankAmount(r.min, level), hi = CLASSIC.rankAmount(r.max, level);
+    return { skill: best.a[0], mult: best.a[1], rank: r.rank, spell: r.spell, min: lo, max: hi, ref: (lo + hi) / 2 / best.a[1], spread: hi > lo ? (hi - lo) / (hi + lo) : 0,
+      mana: r.mana, gameMana: MANA_COST[best.a[2]] };
+  }
+  function classicSpells(cls, role, level) {
+    const a = CLASSIC_SPELL_ANCHORS[cls]; if (!a) return null;
+    const dmg = anchorAt(a.dmg, level), heal = a.heal ? anchorAt(a.heal, level) : null, cost = role === 'heal' && heal ? heal : dmg;
+    return { dmg: dmg, heal: heal, manaUnit: cost.gameMana / cost.mana };
+  }
   function heroStats(cls, spec, level, bonuses, race) {
     const s = specOf(cls, spec), f = lvlFactor(level), primary = primaryStats(cls, spec, level, bonuses), ch = classicHero(cls, spec, level, bonuses, race);
-    const mana = resourceType(cls, spec) === 'mana' ? Math.round(70 + primary.values.intellect) : 0;
-    const rawAtk = s.atk * f * ATKMUL * primary.power;
-    const rawHeal = (s.heal || 0) * f * primary.power;
-    /* atk, heal and mana stay on the game's numbers until Э2б moves spells, heals and mana to Classic; armor is the share an
-       attacker of the hero's own level removes (CLASSIC.armorReduction), armorValue the Classic armor itself. */
-    return { mana: mana, hp: ch.hp, atk: Math.round(rawAtk), rawAtk: rawAtk,
+    const sp = resourceType(cls, spec) === 'mana' ? classicSpells(cls, s.role, level) : null;
+    /* Э2б: atk — сила заклинаний (опорное заклинание Classic), heal — сила лечения, mana — запас Classic в единицах цены игры
+       (classicSpells); у классов без опорного заклинания atk остаётся прежним числом игры (умения без маны). armor is the share
+       an attacker of the hero's own level removes (CLASSIC.armorReduction), armorValue the Classic armor itself. */
+    const rawAtk = sp ? sp.dmg.ref : s.atk * f * ATKMUL * primary.power;
+    const rawHeal = sp && sp.heal ? sp.heal.ref : 0;
+    const mana = sp ? Math.round(ch.mana * sp.manaUnit) : 0;
+    return { mana: mana, hp: ch.hp, atk: Math.round(rawAtk), rawAtk: rawAtk, spells: sp,
       heal: Math.round(rawHeal), rawHeal: rawHeal, primary: primary, resource: resourceType(cls, spec),
-      armor: CLASSIC.armorReduction(ch.armor, level), armorValue: ch.armor, crit: ch.crit, dodge: ch.dodge, attackPower: ch.meleeAP, classic: ch,
+      armor: CLASSIC.armorReduction(ch.armor, level), armorValue: ch.armor, crit: ch.crit, spellCrit: ch.spellCrit, dodge: ch.dodge, attackPower: ch.meleeAP, classic: ch,
       spd: s.spd, role: s.role, name: s.name };
   }
 

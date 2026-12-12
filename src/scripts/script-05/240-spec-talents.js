@@ -86,7 +86,7 @@
       { id: 'imppws', tier: 2, max: 3, ru: 'Улучшенное слово силы: Щит', en: 'Improved Power Word: Shield', text: 'Слово силы: Щит поглощает на 5/10/15% больше урона.', note: 'Щит поглощает на 5/10/15% больше (Classic).' },
       { id: 'martyrdom', tier: 2, max: 2, ru: 'Мученичество', en: 'Martyrdom', text: 'После получения критического удара с шансом 50/100% 2 хода заклинания не сбиваются.', note: 'После полученного критического удара с шансом 50/100% на 2 хода каст не сбивается (Classic: «Сосредоточенное заклинание» на 6 с).' },
       { id: 'innerfocus', tier: 3, max: 1, ru: 'Внутреннее сосредоточение', en: 'Inner Focus', active: 'innerfocus', text: 'Следующее заклинание бесплатно, шанс крита +25%. Хода не тратит.', note: 'Открывает умение «Внутреннее сосредоточение»: следующее заклинание бесплатно и с +25% к шансу крита; ход не тратит (Classic: перезарядка 3 мин).' },
-      { id: 'meditation', tier: 3, max: 3, ru: 'Медитация', en: 'Meditation', text: 'Мана восстанавливается на 10/20/30% быстрее.', note: 'Мана восстанавливается на 10/20/30% быстрее (Classic: 5/10/15% восстановления во время чтения заклинаний; адаптация).' },
+      { id: 'meditation', tier: 3, max: 3, ru: 'Медитация', en: 'Meditation', text: '5/10/15% маны от духа восстанавливается и после хода, в котором жрец тратил ману.', note: 'Classic: 5/10/15% восстановления маны продолжается во время чтения заклинаний (правило пяти секунд; ход ≈ 6 с — решение 8 STAT-01).' },
       { id: 'impinnerfire', tier: 4, max: 3, ru: 'Улучшенный внутренний огонь', en: 'Improved Inner Fire', text: 'Внутренний огонь даёт на 10/20/30% больше брони.', note: 'Броня от Внутреннего огня +10/20/30% (Classic).' },
       { id: 'mentalagility', tier: 4, max: 5, ru: 'Ментальная ловкость', en: 'Mental Agility', text: 'Мгновенные заклинания стоят на 2/4/6/8/10% маны меньше.', note: 'Мгновенные заклинания стоят на 2% маны меньше за ранг (Classic).' },
       { id: 'impmanaburn', tier: 4, max: 2, ru: 'Улучшенное сожжение маны', en: 'Improved Mana Burn', unavailable: true },
@@ -102,7 +102,7 @@
     apply: function (h, T) {
       if (T.wandspec) h.autoMul = (h.autoMul || 1) * (1 + 0.05 * T.wandspec);
       if (T.silentresolve) h.threatMult *= 1 - 0.04 * T.silentresolve;
-      if (T.meditation) h.regenMul = (h.regenMul || 1) + 0.10 * T.meditation;
+      if (T.meditation) h.castRegen = (h.castRegen || 0) + 0.05 * T.meditation;
       if (T.mentalstrength && h.maxMana) { h.maxMana = Math.round(h.maxMana * (1 + 0.02 * T.mentalstrength)); h.mana = h.maxMana; }
     } });
   const PRIEST_HOLY = makeTalentRules({ key: 'priest:holy',
