@@ -32,6 +32,8 @@ Branch `claude/cleanup-redridge-fights` (from #128, PR open, not merged): cleanu
 
 Branch `claude/cleanup-duskwood-fights` (from #129, PR open, not merged): cleanup 2.3 г for Duskwood — 57 quests carry the whole fight in `duskwood.json`, 57 records removed from `200`. World snapshot unchanged, fights deep-equal, game enemies equal; all `test_*.cjs` green.
 
+Branch `claude/ambush-one-to-three` (from #130, PR open, not merged; owner 2026-12-12 «засаду 1–3, мусор убирай»): road ambush has 1–3 enemies (gameplay change, approved); the old two-enemy cap `SOLO_MAX_ENEMIES` removed from engine, API, generator, tests and `sim_campaign.cjs`; solo fights get no `packSize`. New `scripts/test_ambush_size.cjs`. Only the latest owner decisions count (owner 2026-12-12): solo quest fight 1–3 random + Pull, group goal fight 5, boss fight its own list.
+
 ## Next
 
 Owner plays; bugs first (rule 6). Next: cleanup 2.3 г for the other zones (Wetlands, Tirisfal, Hillsbrad, Alterac), one zone per PR; 2.3 з done (dailies removed). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).

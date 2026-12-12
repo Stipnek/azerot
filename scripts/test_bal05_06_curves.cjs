@@ -16,10 +16,7 @@ const [a, b] = sc.high; const mid = Math.round((a[0] + b[0]) / 2);
 assert.ok(Math.abs(B.enemyCurve(mid, 'atk', true) - (a[2] + (b[2] - a[2]) * (mid - a[0]) / (b[0] - a[0]))) < 1e-9, 'linear between points');
 assert.equal(B.enemyCurve(25, 'atk', false), 1, 'non-solo fights keep the general curve at 15+');
 assert.equal(B.enemyCurve(14, 'hp', true), sc.hp[13], 'levels 1-14 unchanged');
-for (const [k, e] of Object.entries(E)) if (e.type === 'solo' && e.size === 1 && k !== 'wt_crew') assert.ok(e.enemies.length <= B.SOLO_MAX_ENEMIES, 'solo cap at every level: ' + k);
-assert.equal(E.wt_crew.enemies.length, 3, 'wt_crew keeps three enemies (owner 2026-12-12; the quest generator holds the exception)');
-assert.equal(JSON.stringify(E.rr_assess.enemies), JSON.stringify(['gnollMiner', 'gnollMiner']), 'level-15 solo quest has two enemies in its record');
-assert.ok(Object.values(E).every(e => !('uncappedEnemies' in e)), 'the cap lives in the records, not in a late pass');
+assert.equal(B.SOLO_MAX_ENEMIES, undefined, 'the old two-enemy solo cap (BAL-04) is gone: solo goal fights start with 1-3 (owner 2026-12-05/12)');
 
 // BAL-06: group quests get a power budget; dungeons, solo fights and the training ground do not.
 const G = B.GROUP_ENEMY_CURVE;
@@ -59,11 +56,11 @@ const three = wins([main, tank, heal], 20), two = Math.max(wins([main, tank], 20
 assert.ok(three >= 0.7, 'three heroes win the group quest: ' + three);
 assert.ok(two <= 0.3, 'two heroes practically lose: ' + two);
 
-// Interface: goal fights use the solo cap at every level and record the full goal-fight size.
+// Interface: goal fights pick their enemies from the goals; group goal fights record the full goal-fight size.
 const start = source.indexOf('function prepareQuestEnemies(');
 assert.ok(start >= 0);
 const fnSrc = source.slice(start, source.indexOf('\n', start));
-const ctx = vm.createContext({ B: { ENCOUNTERS: { q: { size: 1, level: 25, enemies: [] }, g: { size: 3, level: 25, enemies: [] } }, SOLO_MAX_ENEMIES: 2 }, questProgress: () => [] });
+const ctx = vm.createContext({ B: { ENCOUNTERS: { q: { size: 1, level: 25, enemies: [] }, g: { size: 3, level: 25, enemies: [] } } }, questProgress: () => [] });
 const solo = source.indexOf('function questSoloEnc('); assert.ok(solo >= 0);
 const grp = source.indexOf('function questGroupEnc('); assert.ok(grp > solo, 'questGroupEnc after questSoloEnc');
 vm.runInContext(source.slice(solo, source.indexOf('\n', grp)), ctx); /* questSoloEnc, QUEST_GROUP_PACK, questGroupEnc */
@@ -74,7 +71,7 @@ vm.runInContext(fnSrc, ctx);
 const seen = {};
 for (let r = 0; r < 60; r++) { vm.runInContext("prepareQuestEnemies({ k: 'q', goals: [{ enemy: 'dw_wolf', count: 10 }] });", ctx); seen[ctx.B.ENCOUNTERS.q.enemies.length] = true; }
 assert.deepEqual(Object.keys(seen).sort(), ['1', '2', '3'], 'solo goal fight starts with 1, 2 or 3 enemies');
-assert.equal(ctx.B.ENCOUNTERS.q.packSize, 2, 'packSize (group budget only) keeps the old cap');
+assert.equal(ctx.B.ENCOUNTERS.q.packSize, undefined, 'packSize is the group budget only');
 for (let r = 0; r < 30; r++) { vm.runInContext("prepareQuestEnemies({ k: 'q', goals: [{ enemy: 'dw_wolf', count: 1 }] });", ctx); assert.equal(ctx.B.ENCOUNTERS.q.enemies.length, 1, 'no more than the kills left'); }
 // owner 2026-12-11 («как в классике»): Blackrock Menace — the orcs come one at a time (Classic pulls), more only with the pull button.
 ctx.B.ENCOUNTERS.rr_menace = { size: 1, level: 21, enemies: [] };

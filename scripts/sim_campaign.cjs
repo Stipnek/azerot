@@ -6,9 +6,9 @@
 //   Duskwood enemies scaled by level as stand-ins); owner targets 2026-11-26, extended to every level by BAL-05 (2026-11-27):
 //   1 enemy dies in 3-5 hits; 2 enemies cost about half HP (45-60%) and stay winnable; 3 enemies need gear or level (win <=60%, +2 levels >=75%).
 // Section 2 (campaign): quest graph scripts/fixtures/quest-graph.json (runtime QUESTS dump), greedy lowest-level-first, every fight won,
-//   own XP via the engine's xpShares, goal quests as repeated fights of the remaining goal enemies, at most SOLO_MAX_ENEMIES at once (prepareQuestEnemies),
+//   own XP via the engine's xpShares, goal quests as repeated fights of the remaining goal enemies, at most 3 at once (solo goal fights start with 1-3, prepareQuestEnemies),
 //   group quests with main + free companion (warrior main: holy priest, otherwise prot warrior) at the companion's own level;
-//   goal fights spawn at most SOLO_MAX_ENEMIES enemies in solo quests and 5 in group quests (prepareQuestEnemies; GROUP_PACK env).
+//   goal fights spawn at most 3 enemies in solo quests and 5 in group quests (prepareQuestEnemies; GROUP_PACK env).
 // Section 4 (Deadmines): full runs with a party of five at levels 18-30, without gear, with the main's best gear, with rare companions.
 // Section 3 (BAL-06 group quests, owner 2026-11-27): every group quest at its own level, no gear unless stated, enemies as the game spawns them.
 //   Size 3: short = main + one companion (better of tank or healer), full = main + tank + healer. Size 5 (owner 2026-11-27: more than three):
@@ -25,14 +25,14 @@ const args = process.argv.slice(2);
 const N = +args.find(a => /^\d+$/.test(a)) || 60;
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
 if (!B.SOLO_ENEMY_CURVE) throw new Error('SOLO_ENEMY_CURVE missing: needs script-05.zzzzzzz-solo-enemy-curve edit');
-const SOLO_CAP = B.SOLO_MAX_ENEMIES;
+const SOLO_CAP = 3; // owner 2026-12-05: a solo goal fight starts with 1-3 random enemies; the report takes the largest
 // Owner 2026-12-05/09: group goal fights start with 5 enemies (prepareQuestEnemies QUEST_GROUP_PACK); GROUP_PACK=3 reproduces the earlier game for before/after reports.
 const GPACK = +process.env.GROUP_PACK || 5;
 // Tuning: SOLO_CURVE='{"hp":[...14],"atk":[...14],"high":[[lvl,hp,atk],...]}' and GROUP_CURVE='{"points":[[lvl,hp,atk],...],"target":{"3":n,"5":n},"single":x}' override the tables for this run only.
 if (process.env.SOLO_CURVE) Object.assign(B.SOLO_ENEMY_CURVE, JSON.parse(process.env.SOLO_CURVE));
 if (process.env.GROUP_CURVE) Object.assign(B.GROUP_ENEMY_CURVE, JSON.parse(process.env.GROUP_CURVE));
 // Goal quests: the game sets packSize (BAL-06 power budget) to the size of a full goal fight (prepareQuestEnemies).
-for (const q of G.quests) { const e = B.ENCOUNTERS[q.k]; if (!e || !q.goals) continue; e.packSize = Math.min(e.size === 1 ? SOLO_CAP : GPACK, q.goals.reduce((s, g) => s + g.count, 0)); }
+for (const q of G.quests) { const e = B.ENCOUNTERS[q.k]; if (!e || !q.goals) continue; if (e.size > 1) e.packSize = Math.min(GPACK, q.goals.reduce((s, g) => s + g.count, 0)); }
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : ['feel', 'campaign', 'group', 'dungeon'];
 const CLS = ['warrior', 'paladin', 'druid', 'priest', 'mage', 'hunter', 'rogue', 'warlock'];
 const PET = { hunter: 'wolf', warlock: 'imp' };

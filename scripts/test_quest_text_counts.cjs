@@ -1,6 +1,6 @@
 'use strict';
 // PLAY-09 (owner play-test 2026-11-27): quest texts and tips must not promise more or other enemies than the fight spawns.
-// Every encounter (solo fights are capped at SOLO_MAX_ENEMIES by BAL-04/05): a count word in the text/tip must not exceed the spawned enemies,
+// Every encounter: a count word in the text/tip must not exceed the spawned enemies,
 // and a named enemy type that is not in the spawned list must not be named in the tip.
 // Scope: encounter text and tip from the engine (script-05). Retellings (script-06) are covered by test_elwynn_dialogue_browser.py only for Eagan.
 const assert = require('node:assert/strict');
