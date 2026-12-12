@@ -1,7 +1,7 @@
   /* ---------- world: map, journal, nav ---------- */
   /* The world map: zones, places (map pins) and roads come only from the zone files (src/quests/zones/*.json → QUEST_DATA, in zone
      order); edit the zone file, not this code. */
-  const ZONES = {}, PLACES = {}, ROADS = QUEST_DATA.roads.map(function (r) { return [r[0], r[1]]; });
+  const ZONES = {}, PLACES = {}, ROADS = QUEST_DATA.roads.map(function (r) { return [r[0], r[1], r[2] || []]; }); /* [place, place, waypoints along the real road, from the first place] */
   QUEST_DATA.zones.forEach(function (z) { const m = Object.assign({}, z); delete m.key; delete m.intro; ZONES[z.key] = m; });
   Object.keys(QUEST_DATA.places).forEach(function (k) { PLACES[k] = Object.assign({}, QUEST_DATA.places[k]); });
   /* t: где квест берут («!»), d: где его выполняют, e: где сдают («?»), по умолчанию там же, где взяли. Источник: Classic WoW. */

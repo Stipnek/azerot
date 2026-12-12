@@ -8648,439 +8648,1561 @@
  "roads": [
   [
    "abbey",
-   "echo"
+   "echo",
+   []
   ],
   [
    "abbey",
-   "valley"
+   "valley",
+   []
   ],
   [
    "valley",
-   "echo"
+   "echo",
+   []
   ],
   [
    "abbey",
-   "nvine"
-  ],
-  [
-   "abbey",
-   "goldshire"
-  ],
-  [
    "nvine",
-   "jasper"
+   []
+  ],
+  [
+   "abbey",
+   "goldshire",
+   [
+    [
+     46,
+     45.5
+    ],
+    [
+     46,
+     49
+    ],
+    [
+     47.3,
+     53
+    ],
+    [
+     47,
+     57
+    ],
+    [
+     45,
+     60.5
+    ],
+    [
+     43.3,
+     63.2
+    ]
+   ]
   ],
   [
    "jasper",
-   "goldshire"
+   "goldshire",
+   [
+    [
+     58,
+     60
+    ],
+    [
+     56,
+     70
+    ],
+    [
+     50,
+     71.5
+    ],
+    [
+     45,
+     68.5
+    ]
+   ]
   ],
   [
    "jasper",
-   "lake"
+   "lake",
+   [
+    [
+     63,
+     58
+    ],
+    [
+     69,
+     60
+    ],
+    [
+     72,
+     58
+    ]
+   ]
   ],
   [
    "goldshire",
-   "westbrook"
+   "westbrook",
+   [
+    [
+     38,
+     67.5
+    ],
+    [
+     37,
+     71
+    ],
+    [
+     36,
+     74.5
+    ],
+    [
+     32,
+     77
+    ],
+    [
+     27,
+     78
+    ],
+    [
+     24.5,
+     77.5
+    ]
+   ]
   ],
   [
    "goldshire",
-   "fargo"
+   "fargo",
+   [
+    [
+     38,
+     67.5
+    ],
+    [
+     37,
+     71
+    ],
+    [
+     36.5,
+     75
+    ],
+    [
+     38,
+     78
+    ]
+   ]
   ],
   [
    "goldshire",
-   "thomas"
+   "thomas",
+   [
+    [
+     45,
+     68.5
+    ],
+    [
+     50,
+     71.5
+    ],
+    [
+     55,
+     71
+    ],
+    [
+     60,
+     72.5
+    ],
+    [
+     66,
+     72
+    ],
+    [
+     69,
+     71
+    ]
+   ]
   ],
   [
    "fargo",
-   "stonefield"
+   "stonefield",
+   []
   ],
   [
    "fargo",
-   "maclure"
+   "maclure",
+   []
   ],
   [
    "stonefield",
-   "maclure"
+   "maclure",
+   []
   ],
   [
    "stonefield",
-   "fedge"
+   "fedge",
+   []
   ],
   [
    "goldshire",
-   "azora"
+   "azora",
+   [
+    [
+     45,
+     68.5
+    ],
+    [
+     50,
+     71.5
+    ],
+    [
+     55,
+     71
+    ],
+    [
+     60,
+     72.5
+    ],
+    [
+     64,
+     71.5
+    ]
+   ]
   ],
   [
    "goldshire",
-   "mirror"
+   "mirror",
+   [
+    [
+     38,
+     59
+    ],
+    [
+     33,
+     56
+    ],
+    [
+     28,
+     57
+    ]
+   ]
   ],
   [
    "westbrook",
-   "fedge"
+   "fedge",
+   []
   ],
   [
    "westbrook",
-   "westfall"
+   "westfall",
+   [
+    [
+     24.5,
+     77.5
+    ],
+    [
+     21.5,
+     79
+    ]
+   ]
   ],
   [
    "fedge",
-   "westfall"
+   "westfall",
+   []
   ],
   [
    "thomas",
-   "lake"
+   "lake",
+   [
+    [
+     76.5,
+     67
+    ],
+    [
+     77,
+     60
+    ],
+    [
+     79,
+     54
+    ],
+    [
+     78,
+     49
+    ]
+   ]
   ],
   [
    "lake",
-   "village"
+   "village",
+   []
   ],
   [
    "thomas",
-   "bpatch"
+   "bpatch",
+   []
   ],
   [
    "maclure",
-   "bpatch"
+   "bpatch",
+   []
   ],
   [
    "thomas",
-   "eastvale"
+   "eastvale",
+   []
   ],
   [
    "eastvale",
-   "village"
+   "village",
+   [
+    [
+     80.5,
+     56
+    ]
+   ]
   ],
   [
    "goldshire",
-   "crystal"
+   "crystal",
+   [
+    [
+     45,
+     68.5
+    ],
+    [
+     49,
+     70
+    ]
+   ]
   ],
   [
    "saldean",
-   "furlbrow"
+   "furlbrow",
+   []
   ],
   [
    "saldean",
-   "sentinel"
+   "sentinel",
+   [
+    [
+     57.5,
+     37
+    ],
+    [
+     58,
+     44
+    ]
+   ]
   ],
   [
    "furlbrow",
-   "jangolode"
+   "jangolode",
+   []
   ],
   [
    "furlbrow",
-   "jansen"
+   "jansen",
+   []
   ],
   [
    "jansen",
-   "lighthouse"
+   "lighthouse",
+   [
+    [
+     57.5,
+     23
+    ],
+    [
+     50,
+     28
+    ],
+    [
+     41,
+     30
+    ],
+    [
+     37,
+     36
+    ],
+    [
+     37,
+     44
+    ],
+    [
+     33,
+     50
+    ],
+    [
+     31,
+     62
+    ],
+    [
+     31,
+     75
+    ]
+   ]
   ],
   [
    "jansen",
-   "beach"
+   "beach",
+   [
+    [
+     57.5,
+     23
+    ],
+    [
+     50,
+     28
+    ],
+    [
+     41,
+     30
+    ],
+    [
+     37,
+     36
+    ],
+    [
+     36,
+     43
+    ]
+   ]
   ],
   [
    "sentinel",
-   "moonbrook"
+   "moonbrook",
+   [
+    [
+     57,
+     52
+    ],
+    [
+     57.5,
+     58
+    ],
+    [
+     57.5,
+     63
+    ],
+    [
+     52,
+     64
+    ],
+    [
+     48,
+     63.5
+    ],
+    [
+     45.5,
+     64.5
+    ]
+   ]
   ],
   [
    "sentinel",
-   "gnollcamp"
+   "gnollcamp",
+   [
+    [
+     57,
+     52
+    ],
+    [
+     57.5,
+     58
+    ],
+    [
+     57.5,
+     63
+    ],
+    [
+     61,
+     65
+    ],
+    [
+     64,
+     64
+    ],
+    [
+     66.5,
+     67
+    ]
+   ]
   ],
   [
    "moonbrook",
-   "beach"
+   "beach",
+   [
+    [
+     44,
+     62
+    ],
+    [
+     43,
+     57
+    ],
+    [
+     41.5,
+     52
+    ],
+    [
+     37.5,
+     46
+    ],
+    [
+     33,
+     46
+    ]
+   ]
   ],
   [
    "moonbrook",
-   "deadm"
+   "deadm",
+   []
   ],
   [
    "moonbrook",
-   "dagger"
+   "dagger",
+   []
   ],
   [
    "beach",
-   "lighthouse"
+   "lighthouse",
+   []
   ],
   [
    "beach",
-   "deadm"
+   "deadm",
+   []
   ],
   [
    "corners",
-   "lakeshire"
+   "lakeshire",
+   [
+    [
+     22,
+     72
+    ],
+    [
+     25,
+     71
+    ],
+    [
+     29,
+     67
+    ],
+    [
+     31.5,
+     62
+    ],
+    [
+     32.5,
+     57
+    ],
+    [
+     32.5,
+     50
+    ],
+    [
+     30,
+     47
+    ]
+   ]
   ],
   [
    "lakeshire",
-   "bridge"
+   "bridge",
+   [
+    [
+     30,
+     47
+    ]
+   ]
   ],
   [
    "lakeshire",
-   "rlake"
+   "rlake",
+   [
+    [
+     30,
+     47
+    ],
+    [
+     34,
+     46.5
+    ]
+   ]
   ],
   [
    "rlake",
-   "sawmill"
+   "sawmill",
+   []
   ],
   [
    "sawmill",
-   "keep"
+   "keep",
+   [
+    [
+     57,
+     41.5
+    ],
+    [
+     62,
+     41
+    ],
+    [
+     66,
+     45
+    ],
+    [
+     66.5,
+     51
+    ]
+   ]
   ],
   [
    "keep",
-   "tower"
+   "tower",
+   []
   ],
   [
    "keep",
-   "rgnolls"
+   "rgnolls",
+   [
+    [
+     67,
+     46
+    ],
+    [
+     70,
+     42
+    ],
+    [
+     75,
+     41.5
+    ]
+   ]
   ],
   [
    "bridge",
-   "rgnolls"
+   "rgnolls",
+   [
+    [
+     32.5,
+     50
+    ],
+    [
+     35,
+     44
+    ],
+    [
+     40,
+     38.5
+    ],
+    [
+     46,
+     40
+    ],
+    [
+     52,
+     41
+    ],
+    [
+     57,
+     41.5
+    ],
+    [
+     62,
+     41
+    ],
+    [
+     70,
+     42
+    ],
+    [
+     75,
+     41.5
+    ]
+   ]
   ],
   [
    "bridge",
-   "orcs"
+   "orcs",
+   [
+    [
+     32.5,
+     60
+    ],
+    [
+     34,
+     70
+    ],
+    [
+     38,
+     76
+    ],
+    [
+     46,
+     74
+    ],
+    [
+     52,
+     72
+    ],
+    [
+     58,
+     72
+    ],
+    [
+     66,
+     73
+    ]
+   ]
   ],
   [
    "bridge",
-   "cave"
+   "cave",
+   [
+    [
+     30,
+     47
+    ],
+    [
+     22,
+     38
+    ],
+    [
+     19,
+     32
+    ]
+   ]
   ],
   [
    "lakeshire",
-   "herb"
+   "herb",
+   [
+    [
+     18,
+     47
+    ],
+    [
+     14.5,
+     52
+    ],
+    [
+     17,
+     57
+    ]
+   ]
   ],
   [
    "dw_town",
-   "dw_road"
+   "dw_road",
+   [
+    [
+     74,
+     52
+    ],
+    [
+     73,
+     55
+    ],
+    [
+     70,
+     57
+    ],
+    [
+     66,
+     58
+    ],
+    [
+     62,
+     60
+    ]
+   ]
   ],
   [
    "dw_road",
-   "dw_cross"
+   "dw_cross",
+   [
+    [
+     58,
+     63
+    ],
+    [
+     54,
+     66
+    ],
+    [
+     50,
+     68
+    ]
+   ]
   ],
   [
    "dw_cross",
-   "dw_raven"
+   "dw_raven",
+   [
+    [
+     38,
+     62
+    ],
+    [
+     30,
+     59
+    ],
+    [
+     24,
+     58.5
+    ],
+    [
+     20,
+     58.5
+    ]
+   ]
   ],
   [
    "dw_raven",
-   "dw_cemetery"
+   "dw_cemetery",
+   []
   ],
   [
    "dw_cemetery",
-   "dw_hermit"
+   "dw_hermit",
+   []
   ],
   [
    "dw_cross",
-   "dw_mine"
+   "dw_mine",
+   [
+    [
+     50,
+     68
+    ],
+    [
+     54,
+     66
+    ],
+    [
+     58,
+     63
+    ],
+    [
+     62,
+     57
+    ],
+    [
+     63,
+     45
+    ],
+    [
+     61,
+     35
+    ]
+   ]
   ],
   [
    "dw_cross",
-   "dw_manor"
+   "dw_manor",
+   [
+    [
+     50,
+     68
+    ],
+    [
+     54,
+     66
+    ],
+    [
+     58,
+     63
+    ],
+    [
+     62,
+     60
+    ],
+    [
+     66,
+     58
+    ],
+    [
+     70,
+     57
+    ],
+    [
+     73,
+     55
+    ],
+    [
+     74,
+     49
+    ],
+    [
+     73,
+     43
+    ],
+    [
+     73.5,
+     38
+    ]
+   ]
   ],
   [
    "dw_road",
-   "dw_orchard"
+   "dw_orchard",
+   [
+    [
+     62,
+     67
+    ]
+   ]
   ],
   [
    "dw_road",
-   "dw_farm"
+   "dw_farm",
+   []
   ],
   [
    "dw_farm",
-   "dw_hollow"
+   "dw_hollow",
+   [
+    [
+     54,
+     66
+    ],
+    [
+     58,
+     63
+    ],
+    [
+     62,
+     60
+    ],
+    [
+     66,
+     58
+    ],
+    [
+     70,
+     57
+    ],
+    [
+     73,
+     55
+    ],
+    [
+     76,
+     58
+    ],
+    [
+     80,
+     56
+    ]
+   ]
   ],
   [
    "dw_cross",
-   "dw_ogres"
+   "dw_ogres",
+   []
   ],
   [
    "dw_mine",
-   "dw_river"
+   "dw_river",
+   []
   ],
   [
    "dw_sven",
-   "dw_river"
+   "dw_river",
+   [
+    [
+     20,
+     29
+    ],
+    [
+     34,
+     27
+    ],
+    [
+     40,
+     24
+    ],
+    [
+     50,
+     21
+    ]
+   ]
   ],
   [
    "dw_sven",
-   "dw_cemetery"
+   "dw_cemetery",
+   []
   ],
   [
    "dw_cemetery",
-   "dw_forlorn"
+   "dw_forlorn",
+   []
   ],
   [
    "dw_town",
-   "dw_mary"
+   "dw_mary",
+   [
+    [
+     74,
+     52
+    ],
+    [
+     75,
+     56
+    ],
+    [
+     77,
+     59
+    ]
+   ]
   ],
   [
    "dw_mary",
-   "dw_tranquil"
+   "dw_tranquil",
+   []
   ],
   [
    "dw_tranquil",
-   "dw_hollow"
+   "dw_hollow",
+   []
   ],
   [
    "wt_inn",
-   "wt_wreck"
+   "wt_wreck",
+   []
   ],
   [
    "wt_wreck",
-   "wt_shore"
+   "wt_shore",
+   []
   ],
   [
    "wt_inn",
-   "wt_shore"
+   "wt_shore",
+   []
   ],
   [
    "wt_shore",
-   "wt_ships"
+   "wt_ships",
+   []
   ],
   [
    "wt_inn",
-   "wt_dig"
+   "wt_dig",
+   [
+    [
+     13,
+     51
+    ],
+    [
+     17,
+     44.5
+    ],
+    [
+     24,
+     42
+    ],
+    [
+     32,
+     41
+    ],
+    [
+     36,
+     43
+    ]
+   ]
   ],
   [
    "wt_dig",
-   "wt_dunmodr"
+   "wt_dunmodr",
+   [
+    [
+     40,
+     41
+    ],
+    [
+     46,
+     41
+    ],
+    [
+     50,
+     38
+    ],
+    [
+     50,
+     28
+    ],
+    [
+     50.5,
+     20
+    ]
+   ]
   ],
   [
    "wt_dunmodr",
-   "wt_thandol"
+   "wt_thandol",
+   []
   ],
   [
    "wt_thandol",
-   "wt_tomb"
+   "wt_tomb",
+   [
+    [
+     50.5,
+     12
+    ],
+    [
+     50,
+     22
+    ]
+   ]
   ],
   [
    "wt_dig",
-   "wt_green"
+   "wt_green",
+   [
+    [
+     40,
+     41
+    ],
+    [
+     46,
+     41
+    ],
+    [
+     50,
+     38
+    ],
+    [
+     54,
+     38
+    ]
+   ]
   ],
   [
    "wt_green",
-   "wt_tomb"
+   "wt_tomb",
+   []
   ],
   [
    "wt_green",
-   "wt_moss"
+   "wt_moss",
+   [
+    [
+     59,
+     46
+    ],
+    [
+     62,
+     52
+    ]
+   ]
   ],
   [
    "wt_moss",
-   "wt_nekrosh"
+   "wt_nekrosh",
+   []
   ],
   [
    "wt_dig",
-   "wt_angerfang"
+   "wt_angerfang",
+   []
   ],
   [
    "wt_angerfang",
-   "wt_nekrosh"
+   "wt_nekrosh",
+   [
+    [
+     52,
+     44
+    ],
+    [
+     55,
+     47
+    ],
+    [
+     56,
+     53
+    ],
+    [
+     60,
+     57
+    ],
+    [
+     66,
+     60
+    ]
+   ]
   ],
   [
    "wt_nekrosh",
-   "wt_algaz"
+   "wt_algaz",
+   [
+    [
+     66,
+     62
+    ],
+    [
+     60,
+     63
+    ],
+    [
+     57,
+     66
+    ],
+    [
+     55,
+     70
+    ]
+   ]
   ],
   [
    "wt_wreck",
-   "wt_croc"
+   "wt_croc",
+   []
   ],
   [
    "wt_croc",
-   "wt_angerfang"
+   "wt_angerfang",
+   [
+    [
+     26,
+     42
+    ],
+    [
+     34,
+     41
+    ],
+    [
+     40,
+     41
+    ]
+   ]
   ],
   [
    "hb_southshore",
-   "hb_fields"
+   "hb_fields",
+   [
+    [
+     51,
+     45
+    ],
+    [
+     50.5,
+     40
+    ],
+    [
+     45,
+     41
+    ],
+    [
+     40,
+     42.5
+    ]
+   ]
   ],
   [
    "hb_fields",
-   "hb_southpoint"
+   "hb_southpoint",
+   [
+    [
+     30,
+     48.5
+    ],
+    [
+     24,
+     49
+    ]
+   ]
   ],
   [
    "hb_southshore",
-   "hb_mine"
+   "hb_mine",
+   [
+    [
+     47,
+     58
+    ],
+    [
+     38,
+     59
+    ],
+    [
+     31,
+     58
+    ]
+   ]
   ],
   [
    "hb_mine",
-   "hb_wstrand"
+   "hb_wstrand",
+   []
   ],
   [
    "hb_southshore",
-   "hb_river"
+   "hb_river",
+   [
+    [
+     51,
+     45
+    ],
+    [
+     52,
+     39
+    ],
+    [
+     55,
+     38
+    ]
+   ]
   ],
   [
    "hb_river",
-   "hb_darrow"
+   "hb_darrow",
+   []
   ],
   [
    "hb_fields",
-   "hb_darrow"
+   "hb_darrow",
+   [
+    [
+     42,
+     42
+    ],
+    [
+     48,
+     39
+    ]
+   ]
   ],
   [
    "hb_darrow",
-   "hb_tarren"
+   "hb_tarren",
+   [
+    [
+     56,
+     35
+    ],
+    [
+     56,
+     28
+    ],
+    [
+     57,
+     22
+    ]
+   ]
   ],
   [
    "hb_darrow",
-   "hb_durnholde"
+   "hb_durnholde",
+   [
+    [
+     57,
+     36
+    ],
+    [
+     61,
+     40
+    ],
+    [
+     66,
+     43
+    ],
+    [
+     71,
+     44
+    ]
+   ]
   ],
   [
    "hb_durnholde",
-   "hb_nethander"
+   "hb_nethander",
+   []
   ],
   [
    "hb_river",
-   "hb_nethander"
+   "hb_nethander",
+   [
+    [
+     62,
+     41
+    ],
+    [
+     66,
+     44
+    ],
+    [
+     67,
+     49
+    ]
+   ]
   ],
   [
    "hb_nethander",
-   "hb_garok"
+   "hb_garok",
+   []
   ],
   [
    "hb_garok",
-   "hb_estrand"
+   "hb_estrand",
+   []
   ],
   [
    "hb_southshore",
-   "hb_estrand"
+   "hb_estrand",
+   [
+    [
+     51,
+     45
+    ],
+    [
+     52,
+     39
+    ],
+    [
+     57,
+     37
+    ],
+    [
+     62,
+     41
+    ],
+    [
+     66,
+     44
+    ],
+    [
+     65,
+     55
+    ],
+    [
+     63,
+     62
+    ]
+   ]
   ],
   [
    "al_gallows",
-   "al_ruins"
+   "al_ruins",
+   []
   ],
   [
    "al_gallows",
-   "al_strahnbrad"
+   "al_strahnbrad",
+   [
+    [
+     54,
+     53
+    ],
+    [
+     58,
+     48
+    ]
+   ]
   ],
   [
    "al_strahnbrad",
-   "al_crushridge"
+   "al_crushridge",
+   [
+    [
+     56,
+     42
+    ],
+    [
+     50,
+     40
+    ]
+   ]
   ],
   [
-   "al_ruins",
-   "al_dandred"
+   "al_dalaran",
+   "al_dandred",
+   [
+    [
+     24,
+     55
+    ],
+    [
+     28,
+     49
+    ],
+    [
+     30.5,
+     42
+    ],
+    [
+     31.5,
+     34
+    ],
+    [
+     35,
+     26
+    ]
+   ]
   ],
   [
    "al_gallows",
-   "al_dalaran"
+   "al_dalaran",
+   [
+    [
+     46,
+     60
+    ],
+    [
+     41,
+     64
+    ],
+    [
+     38,
+     70
+    ],
+    [
+     33,
+     74
+    ],
+    [
+     27,
+     72
+    ],
+    [
+     22,
+     66
+    ]
+   ]
   ],
   [
    "al_gallows",
-   "al_growless"
+   "al_growless",
+   []
   ],
   [
    "al_strahnbrad",
-   "al_sofera"
+   "al_sofera",
+   [
+    [
+     58,
+     48
+    ],
+    [
+     55,
+     55
+    ],
+    [
+     54,
+     62
+    ]
+   ]
   ],
   [
    "al_gallows",
-   "al_foothills"
+   "al_foothills",
+   []
   ],
   [
    "al_ruins",
-   "al_crushridge"
+   "al_crushridge",
+   []
   ]
  ],
  "zoneKeys": [

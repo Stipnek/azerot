@@ -28,9 +28,10 @@
   }
   /* Зум карты зоны (2026-12-11). Оригинальная карта Classic на телефоне слишком мала для маркеров:
      слой #map растягивается в MAP_ZOOM раз внутри прокручиваемого окна #mapsc, маркеры остаются своего размера.
-     Двигать: пальцем (обычная прокрутка) или мышью; кнопки «+»/«−» в #mapui. Уровень по умолчанию зависит от ширины окна. */
+     Двигать: пальцем (обычная прокрутка) или мышью; кнопки «+»/«−»/«◎» (к герою) в #mapui. Уровень по умолчанию зависит от ширины окна.
+     Камера «за героем» (владелец 2026-12-11): в пути окно держит героя в центре; потянул карту — свободный осмотр до следующего пути или «◎». */
   const MAP_ZOOMS = [1, 1.5, 2, 3];
-  let mapZoomLv = null, mapZoomZ = null;
+  let mapZoomLv = null, mapZoomZ = null, mapFollow = true;
   function mapZoomAuto() { const w = $('mapv').clientWidth || innerWidth; return w < 520 ? 2 : w < 760 ? 1 : 0; }
   function mapZoomApply(cx, cy) {
     const sc = $('mapsc'), z = MAP_ZOOMS[mapZoomLv];
@@ -46,16 +47,20 @@
     const p = S.hero && heroZone() === Z ? mePos() : { x: 50, y: 50 };
     mapZoomApply(p.x, p.y); requestAnimationFrame(function () { mapZoomApply(p.x, p.y); });
   }
-  /* Показать точки (путь героя): центр между ними. */
-  function mapZoomShow(pts) {
-    if (!pts.length || MAP_ZOOMS[mapZoomLv] <= 1) return;
-    const xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
-    mapZoomApply((Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2);
+  /* Держать героя (#me) в центре окна, пока идёт путь и игрок не тянет карту сам. */
+  function mapFollowHero() {
+    const sc = $('mapsc'), me = $('me');
+    if (!S.walk || !mapFollow || !sc || !me || MAP_ZOOMS[mapZoomLv] <= 1) return;
+    const a = sc.getBoundingClientRect(), b = me.getBoundingClientRect();
+    sc.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2);
+    sc.scrollTop += (b.top + b.height / 2) - (a.top + a.height / 2);
+    requestAnimationFrame(mapFollowHero);
   }
   function mapZoomButtons() {
-    return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>+</button><button type="button" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>−</button></div>';
+    return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>+</button><button type="button" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>−</button><button type="button" data-mz="0" aria-label="К герою">◎</button></div>';
   }
   function mapZoomStep(dir) {
+    if (!dir) { const p = S.hero && heroZone() === (S.mapZ || heroZone()) ? mePos() : null; mapFollow = true; if (p) mapZoomApply(p.x, p.y); return; } /* «◎» */
     const c = mapZoomCenter();
     mapZoomLv = Math.max(0, Math.min(MAP_ZOOMS.length - 1, mapZoomLv + dir));
     mapZoomApply(c.x, c.y);
@@ -63,6 +68,7 @@
   }
   function mapZoomWire() { /* перетаскивание мышью; палец прокручивает окно сам. Кнопки «+»/«−» ловит общий обработчик #world. */
     const sc = $('mapsc'); let d = null, dragEnd = 0;
+    ['pointerdown', 'wheel'].forEach(function (t) { sc.addEventListener(t, function () { mapFollow = false; }, { passive: true }); }); /* свой осмотр останавливает камеру */
     sc.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; d = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, moved: false }; });
     addEventListener('pointermove', function (e) { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true; if (d.moved) { sc.scrollLeft = d.l - dx; sc.scrollTop = d.t - dy; } });
     addEventListener('pointerup', function () { if (d && d.moved) dragEnd = Date.now(); d = null; });
@@ -92,7 +98,7 @@
     };
     S.qopen = false; S.hub = null; renderMap();
     map.classList.add('walking');
-    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">В путь: ' + esc(Z.name) + '</div>');
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">В путь: ' + esc(Z.name) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>');
     S.walk = { skip: fin }; tm = setTimeout(fin, 1100);
   }
   /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). Бои с мурлоками — в «Запеканке из мурлоков». */
@@ -103,6 +109,12 @@
   const AMBUSH_P = 0.05, ME_OFF = { x: -4.6, y: 3.6 };
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   function spot(pl) { const p = PLACES[pl]; return { x: p.x + ME_OFF.x, y: p.y + ME_OFF.y }; }
+  /* Точки дороги от места u к месту v (по настоящей дороге Classic, src/quests/zones/*.json roads), без самих мест. */
+  function roadWay(u, v) {
+    for (let i = 0; i < ROADS.length; i++) { const r = ROADS[i]; if (r[0] === u && r[1] === v) return r[2]; if (r[0] === v && r[1] === u) return r[2].slice().reverse(); }
+    return [];
+  }
+  function legLen(u, v) { const pts = [PLACES[u]].concat(roadWay(u, v).map(function (w) { return { x: w[0], y: w[1] }; }), [PLACES[v]]); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
   function roadPath(a, b) {
     if (a === b) return [a];
     const dist = {}, prev = {}, todo = Object.keys(PLACES);
@@ -110,12 +122,12 @@
     while (todo.length) {
       todo.sort(function (x, y) { return dist[x] - dist[y]; });
       const u = todo.shift(); if (u === b || dist[u] === Infinity) break;
-      ROADS.forEach(function (r) { const v = r[0] === u ? r[1] : r[1] === u ? r[0] : null; if (!v) return; const nd = dist[u] + pdist(PLACES[u], PLACES[v]); if (nd < dist[v]) { dist[v] = nd; prev[v] = u; } });
+      ROADS.forEach(function (r) { const v = r[0] === u ? r[1] : r[1] === u ? r[0] : null; if (!v) return; const nd = dist[u] + legLen(u, v); if (nd < dist[v]) { dist[v] = nd; prev[v] = u; } });
     }
     const out = [b]; let c = b; while (prev[c]) { c = prev[c]; out.unshift(c); }
     return out[0] === a ? out : [a, b];
   }
-  function roadLen(path) { let l = 0; for (let i = 1; i < path.length; i++) l += pdist(PLACES[path[i - 1]], PLACES[path[i]]); return l; }
+  function roadLen(path) { let l = 0; for (let i = 1; i < path.length; i++) l += legLen(path[i - 1], path[i]); return l; }
   const ELWYNN_ALIGNED = new WeakSet();
   const LIGHTHOUSE_ART_ALIGNED = new WeakSet();
   function mePos() {
@@ -144,11 +156,13 @@
       Object.keys(PLACES).forEach(function (k) { if (PLACES[k].z !== PLACES[pl].z) return; const d = pdist(from, spot(k)) + roadLen(roadPath(k, pl)); if (d < bd) { bd = d; start = k; } });
       if (start !== pl) pts.push(spot(start));
     }
-    if (start === pl) pts.push(spot(pl)); else roadPath(start, pl).slice(1).forEach(function (k) { pts.push(spot(k)); });
+    if (start === pl) pts.push(spot(pl));
+    else { const path = roadPath(start, pl); for (let i = 1; i < path.length; i++) { roadWay(path[i - 1], path[i]).forEach(function (w) { pts.push({ x: w[0] + ME_OFF.x, y: w[1] + ME_OFF.y }); }); pts.push(spot(path[i])); } }
     return pts;
   }
   function routeLen(pl) { const pts = routeTo(pl); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
-  /* Кружок мейна идёт по дорогам к месту pl. stopFrac > 0: остановиться на этой доле пути (засада). Нажатие во время ходьбы пропускает её. */
+  /* Кружок мейна идёт по дорогам к месту pl. stopFrac > 0: остановиться на этой доле пути (засада). Пропустить путь — только кнопкой
+     «Пропустить» (владелец 2026-12-11: касание карты, чтобы её подвинуть, пропускало путь, и квест начинался раньше, чем герой дошёл). */
   function walkTo(pl, done, stopFrac) {
     const c = S.hero, pts = routeTo(pl), seg = [];
     let total = 0;
@@ -156,7 +170,7 @@
     const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); };
     if (total < 1) { end(pts[pts.length - 1], pl); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
-    const ms = Math.max(900, Math.min(2200, goal * 6));
+    const ms = Math.max(1000, Math.min(4000, goal * 60)); /* время по длине пути (проценты карты): короткий ~1 с, через всю зону до 4 с */
     const cut = [pts[0]];
     let acc = 0;
     for (let i = 0; i < seg.length; i++) {
@@ -166,8 +180,8 @@
     const last = cut[cut.length - 1];
     S.qopen = false; S.hub = null; renderMap();
     const map = $('map'), tp = PLACES[pl];
-    $('mapv').classList.add('walking'); mapZoomShow([pts[0], last]);
-    map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span><div class="wcap" role="status">Идём: ' + esc(tp.label || tp.name) + ' · тап — пропустить</div>');
+    $('mapv').classList.add('walking'); mapFollow = true; mapZoomApply(pts[0].x, pts[0].y);
+    map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span><div class="wcap" role="status">Идём: ' + esc(tp.label || tp.name) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>');
     const me = $('me'); if (me) me.classList.add('mw');
     window.scrollTo(0, 0);
     let run2 = 0, an = null;
@@ -181,7 +195,7 @@
       end(last, stopFrac ? null : pl); done(!!stopFrac);
     };
     S.walk = { skip: fin };
-    if (me && me.animate) { an = me.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' }); an.onfinish = fin; }
+    if (me && me.animate) { an = me.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' }); an.onfinish = fin; requestAnimationFrame(mapFollowHero); }
     else setTimeout(fin, 300);
   }
   /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% по пути. */

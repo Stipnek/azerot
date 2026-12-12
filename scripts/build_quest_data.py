@@ -103,8 +103,11 @@ def check(zones, snaps):
             if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge'} or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
                 errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge), x and y in 0..100')
         for r in zones[z]['roads']:
-            if not (isinstance(r, list) and len(r) == 2 and all(isinstance(x, str) for x in r)):
-                errors.append(f'{z}: road {r}: a pair of place keys')
+            way = r[2] if isinstance(r, list) and len(r) == 3 else []
+            if not (isinstance(r, list) and len(r) in (2, 3) and all(isinstance(x, str) for x in r[:2])) or not (
+                    isinstance(way, list) and way and all(isinstance(w, list) and len(w) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in w) for w in way)
+                    or len(r) == 2):
+                errors.append(f'{z}: road {r}: a pair of place keys, then optional waypoints [[x, y], ...] (map %, from the first place to the second)')
         for k, e in zones[z]['enemies'].items():
             if set(e) - {'base', 'set'} or not isinstance(e.get('base'), str) or not isinstance(e.get('set', {}), dict) or not e.get('set', {}).get('name'):
                 errors.append(f'{z}: enemy {k}: needs base (enemy key) and set with a name')

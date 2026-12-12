@@ -1,0 +1,91 @@
+"""Map walk on a phone (owner 2026-12-11): touching the map during a walk must not skip it (the quest started before the hero
+arrived); only the «Пропустить» button skips; the camera keeps the walking hero in the middle of the zoomed map until the player
+drags the map; «◎» brings the camera back to the hero. Synthetic save, Chromium phone viewport, no network.
+
+  python3 scripts/build_game.py && python3 scripts/test_map_walk_browser.py
+"""
+import functools
+import http.server
+import tempfile
+import threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+KEY = 'azeroth-ab-setup-v5'
+ANCHOR = '  if (S.chars.length) showSelect(); else openCreate();'
+HOOK = "  window.__walkTest = { travel: travel, S: S, mePos: mePos };\n"
+OUT = ROOT / 'test-results' / 'map-walk'
+OUT.mkdir(parents=True, exist_ok=True)
+
+html = (ROOT / 'preview' / 'index.html').read_text(encoding='utf-8')
+assert html.count(ANCHOR) == 1, 'boot anchor not found once'
+tmp = tempfile.TemporaryDirectory()
+(Path(tmp.name) / 'index.html').write_text(html.replace(ANCHOR, HOOK + ANCHOR, 1), encoding='utf-8')
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=tmp.name))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+CENTER = '''()=>{const a=document.getElementById('mapsc').getBoundingClientRect(),b=document.getElementById('me').getBoundingClientRect();
+  const s=document.getElementById('mapsc'),ex=s.scrollLeft<=1||s.scrollLeft>=s.scrollWidth-s.clientWidth-1,ey=s.scrollTop<=1||s.scrollTop>=s.scrollHeight-s.clientHeight-1;
+  return {ex:ex,ey:ey,dx:Math.round(b.left+b.width/2-(a.left+a.width/2)),dy:Math.round(b.top+b.height/2-(a.top+a.height/2)),walking:!!window.__walkTest.S.walk,
+  at:window.__walkTest.S.hero.at};}'''
+errors = []
+
+
+def centred(c):
+    """The hero is in the middle, or the camera stands at the map edge on that axis (it never scrolls past the map)."""
+    return (abs(c['dx']) <= 24 or c['ex']) and (abs(c['dy']) <= 24 or c['ey'])
+
+
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={'width': 360, 'height': 740}, has_touch=True, is_mobile=True)
+        pg.set_default_timeout(30000)
+        pg.on('pageerror', lambda e: errors.append(str(e)))
+        pg.route('https://**/*', lambda r: r.abort())
+        pg.add_init_script('Math.random=()=>0.99;')  # no road ambush
+        pg.goto('http://127.0.0.1:%d/' % srv.server_port, wait_until='domcontentloaded')
+        pg.evaluate('''(key)=>{const hero={id:'walk-test',name:'Путник',race:'human',cls:'warrior',level:5,xpCurve:2,hxp:{me:0},party:['me'],
+          specs:{},items:{},gear:{},money:0,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},onboarding:false,tav:{st:0,coll:{}}};
+          localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false}));}''', KEY)
+        pg.reload(wait_until='domcontentloaded')
+        pg.locator('#sel-enter').click()
+        pg.locator('#bnav [data-tab="map"]').click()
+        expect(pg.locator('#mapv')).to_have_class(__import__('re').compile(r'\bzoomed\b'))  # phone: zoomed by default
+        # 1. A touch on the map during the walk does not skip it; the camera follows the hero.
+        pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('fargo',()=>{window.__arrived=1;});}")
+        pg.wait_for_timeout(500)
+        pg.locator('#mapsc').tap(position={'x': 60, 'y': 120})
+        mid = pg.evaluate(CENTER)
+        assert mid['walking'] and pg.evaluate('window.__arrived') == 0, ('a tap skipped the walk', mid)
+        pg.wait_for_function('window.__arrived===1', timeout=8000)
+        assert pg.evaluate(CENTER)['at'] == 'fargo'
+        # 2. Without touching, the camera keeps the hero in the middle during the walk.
+        pg.locator('.mzb [data-mz="0"]').click()
+        pg.evaluate("()=>{window.__arrived=0;window.__walkTest.travel('goldshire',()=>{window.__arrived=1;});}")
+        pg.wait_for_timeout(600)
+        mid = pg.evaluate(CENTER)
+        assert mid['walking'] and centred(mid), ('camera does not follow the hero', mid)
+        pg.screenshot(path=str(OUT / 'follow.png'))
+        # 3. «Пропустить» skips the walk at once.
+        pg.locator('.wcap [data-walkskip]').click()
+        pg.wait_for_function('window.__arrived===1', timeout=2000)
+        assert pg.evaluate(CENTER)['at'] == 'goldshire'
+        # 4. «◎» centres the camera on the hero after the player looked elsewhere.
+        pg.evaluate("()=>{const s=document.getElementById('mapsc');s.scrollLeft=0;s.scrollTop=0;}")
+        pg.locator('.mzb [data-mz="0"]').click()
+        c = pg.evaluate(CENTER)
+        assert centred(c), ('«◎» does not centre on the hero', c)
+        assert not errors, errors
+        b.close()
+finally:
+    srv.shutdown()
+    tmp.cleanup()
+print('Map walk: a map touch does not skip the walk, «Пропустить» does; the camera follows the hero; «◎» centres on the hero.')

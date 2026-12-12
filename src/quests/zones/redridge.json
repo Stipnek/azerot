@@ -87,17 +87,17 @@
   "herb": {"x": 22, "y": 59, "name": "Лес травницы", "label": "Лес травницы", "lx": 0, "ly": -5, "z": "redridge"}
  },
  "roads": [
-  ["corners", "lakeshire"],
-  ["lakeshire", "bridge"],
-  ["lakeshire", "rlake"],
+  ["corners", "lakeshire", [[22, 72], [25, 71], [29, 67], [31.5, 62], [32.5, 57], [32.5, 50], [30, 47]]],
+  ["lakeshire", "bridge", [[30, 47]]],
+  ["lakeshire", "rlake", [[30, 47], [34, 46.5]]],
   ["rlake", "sawmill"],
-  ["sawmill", "keep"],
+  ["sawmill", "keep", [[57, 41.5], [62, 41], [66, 45], [66.5, 51]]],
   ["keep", "tower"],
-  ["keep", "rgnolls"],
-  ["bridge", "rgnolls"],
-  ["bridge", "orcs"],
-  ["bridge", "cave"],
-  ["lakeshire", "herb"]
+  ["keep", "rgnolls", [[67, 46], [70, 42], [75, 41.5]]],
+  ["bridge", "rgnolls", [[32.5, 50], [35, 44], [40, 38.5], [46, 40], [52, 41], [57, 41.5], [62, 41], [70, 42], [75, 41.5]]],
+  ["bridge", "orcs", [[32.5, 60], [34, 70], [38, 76], [46, 74], [52, 72], [58, 72], [66, 73]]],
+  ["bridge", "cave", [[30, 47], [22, 38], [19, 32]]],
+  ["lakeshire", "herb", [[18, 47], [14.5, 52], [17, 57]]]
  ],
  "enemies": {
   "rr_bellygrub": {"base": "goretusk", "set": {"name": "Грубобрюх", "hp": 740}},

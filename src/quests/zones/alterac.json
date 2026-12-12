@@ -67,12 +67,12 @@
  },
  "roads": [
   ["al_gallows", "al_ruins"],
-  ["al_gallows", "al_strahnbrad"],
-  ["al_strahnbrad", "al_crushridge"],
-  ["al_ruins", "al_dandred"],
-  ["al_gallows", "al_dalaran"],
+  ["al_gallows", "al_strahnbrad", [[54, 53], [58, 48]]],
+  ["al_strahnbrad", "al_crushridge", [[56, 42], [50, 40]]],
+  ["al_dalaran", "al_dandred", [[24,55],[28,49],[30.5,42],[31.5,34],[35,26]]],
+  ["al_gallows", "al_dalaran", [[46, 60], [41, 64], [38, 70], [33, 74], [27, 72], [22, 66]]],
   ["al_gallows", "al_growless"],
-  ["al_strahnbrad", "al_sofera"],
+  ["al_strahnbrad", "al_sofera", [[58, 48], [55, 55], [54, 62]]],
   ["al_gallows", "al_foothills"],
   ["al_ruins", "al_crushridge"]
  ],
