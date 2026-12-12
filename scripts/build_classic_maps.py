@@ -11,6 +11,8 @@ Textures: Gethe/wow-ui-textures, branch classic, folder WorldMap/ (not vendored;
     git clone --depth 1 --branch classic --filter=blob:none --sparse https://github.com/Gethe/wow-ui-textures
     git -C wow-ui-textures sparse-checkout set --no-cone /WorldMap/Elwynn/ ...
     python3 scripts/build_classic_maps.py --textures wow-ui-textures [Zone ...]
+
+The game shows the sharp 3x WebP made from this PNG: after rebuilding a map, rerun scripts/sharpen_zone_maps.py for it.
 """
 import argparse
 import json
