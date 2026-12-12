@@ -9,8 +9,8 @@ const source = load.inlineCore(marker);
 assert.ok(!source.includes('__AZEROT_CORE_'));
 assert.ok(!source.includes('__AZEROT_WORLD_'));
 new vm.Script('(function(){' + source + '\n})');
-const images = [...source.matchAll(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g)].map(match => Buffer.from(match[1], 'base64'));
-assert.equal(images.length, 8, 'all eight maps must be embedded as PNG');
+const images = [...source.matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g)].map(match => Buffer.from(match[1], 'base64'));
+assert.equal(images.length, 8, 'all eight maps must be embedded as their sharp WebP (scripts/sharpen_zone_maps.py)');
 const files = [
   'elwynn.png',
   'redridge.png',
@@ -23,11 +23,13 @@ const files = [
 ];
 for (let i = 0; i < files.length; i++) {
   const original = fs.readFileSync(path.join(__dirname, '../src/assets', files[i]));
-  assert.ok(images[i].equals(original), 'image correspondence: ' + files[i]);
-  assert.equal(images[i].subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  const sharp = fs.readFileSync(path.join(__dirname, '../src/assets', files[i].replace(/\.png$/, '.webp')));
+  assert.ok(images[i].equals(sharp), 'image correspondence: ' + files[i]);
+  assert.equal(images[i].subarray(0, 4).toString(), 'RIFF');
+  assert.equal(images[i].readUInt16LE(26) & 0x3fff, original.readUInt32BE(16) * 3, 'sharp map is 3x the original: ' + files[i]);
   const ratio = original.readUInt32BE(16) + ' / ' + original.readUInt32BE(20);
   assert.ok(source.includes("ratio: '" + ratio + "'"), 'retain original image aspect ratio');
 }
 assert.throws(() => load.inlineCore(marker + '\n' + marker), /Duplicate core module marker/);
 assert.throws(() => load.inlineCore('__AZEROT_CORE_UNKNOWN__'), /Unresolved core module marker/);
-console.log('World-map inlining passed: production Python path, eight exact PNG payloads, aspect ratios, JavaScript syntax and marker guards. No browser or geography validation.');
+console.log('World-map inlining passed: production Python path, eight exact sharp WebP payloads (3x their PNG source), aspect ratios, JavaScript syntax and marker guards. No browser or geography validation.');

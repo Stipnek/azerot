@@ -61,8 +61,15 @@ def inline_core(data, root):
                 width, height = struct.unpack('>II', raw[16:24])
                 if not width or not height:
                     raise ValueError('Invalid PNG dimensions: ' + image)
+                # The game shows the sharp map (scripts/sharpen_zone_maps.py: 3x, 50/50 with the original); the PNG is its source and gives the ratio.
+                sharp = (Path(root) / 'src' / 'assets' / (image[:-4] + '.webp')).read_bytes()
+                if sharp[:4] != b'RIFF' or sharp[8:16] != b'WEBPVP8 ' or sharp[23:26] != b'\x9d\x01\x2a':
+                    raise ValueError('Sharp zone map must be a lossy WebP: ' + image[:-4] + '.webp')
+                sw, sh = struct.unpack('<HH', sharp[26:30])
+                if (sw & 0x3fff, sh & 0x3fff) != (width * 3, height * 3):
+                    raise ValueError('Sharp zone map must be 3x its PNG (rerun scripts/sharpen_zone_maps.py): ' + image[:-4] + '.webp')
                 replacements = {
-                    ('__AZEROT_WORLD_MAP_' + key + '__').encode(): b'data:image/png;base64,' + base64.b64encode(raw),
+                    ('__AZEROT_WORLD_MAP_' + key + '__').encode(): b'data:image/webp;base64,' + base64.b64encode(sharp),
                     ('__AZEROT_WORLD_RATIO_' + key + '__').encode(): str(width).encode() + b' / ' + str(height).encode(),
                 }
                 for token, value in replacements.items():
