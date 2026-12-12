@@ -20,7 +20,7 @@
     const sp = pools[Math.floor(Math.random() * pools.length)], cap = { dw_wolf: 2, dw_spider: 2, dw_skeleton: 2, gnollRunt: 2, boar: 2, thief: 2, goretusk: 2, looter: 2, tarantula: 2, murlocWarrior: 2 }[sp] || (own ? 2 : 3);
     const n = Math.min(cap, B.SOLO_MAX_ENEMIES || 3, 1 + Math.floor(Math.random() * 3)); /* BAL-04: засада — одиночный бой, не больше SOLO_MAX_ENEMIES врагов */
     const list = o.enemies ? o.enemies.slice(0, B.SOLO_MAX_ENEMIES || 3) : Array(n).fill(sp);
-    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, xpMult: 0.25 * list.length, cnt: list.length,
+    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, cnt: list.length,
       text: o.text || 'В пути на тебя напали', tip: '', enemies: list };
     S.amb = { resume: resume, fail: o.fail };
     const wc = $('mapui').querySelector('.wcap'); if (wc) wc.remove();

@@ -17,7 +17,8 @@ assert.ok(Math.abs(B.enemyCurve(mid, 'atk', true) - (a[2] + (b[2] - a[2]) * (mid
 assert.equal(B.enemyCurve(25, 'atk', false), 1, 'non-solo fights keep the general curve at 15+');
 assert.equal(B.enemyCurve(14, 'hp', true), sc.hp[13], 'levels 1-14 unchanged');
 for (const [k, e] of Object.entries(E)) if (e.type === 'solo' && e.size === 1) assert.ok(e.enemies.length <= B.SOLO_MAX_ENEMIES, 'solo cap at every level: ' + k);
-assert.equal(JSON.stringify(E.rr_assess.uncappedEnemies), JSON.stringify(['gnollMiner', 'gnollMiner', 'gnollMiner']), 'level-15 three-enemy solo quest is capped, list kept');
+assert.equal(JSON.stringify(E.rr_assess.enemies), JSON.stringify(['gnollMiner', 'gnollMiner']), 'level-15 solo quest has two enemies in its record');
+assert.ok(Object.values(E).every(e => !('uncappedEnemies' in e)), 'the cap lives in the records, not in a late pass');
 
 // BAL-06: group quests get a power budget; dungeons, solo fights and the training ground do not.
 const G = B.GROUP_ENEMY_CURVE;
@@ -81,6 +82,6 @@ vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_ghoul', coun
 // owner 2026-12-05/09: a group goal fight starts with five enemies (the budget packSize is five, so each is weaker), never more than the kills left.
 assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_ghoul,dw_ghoul,dw_spider,dw_spider,dw_spider', 'group goal fight spawns five');
 assert.equal(ctx.B.ENCOUNTERS.g.packSize, 5);
-vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_stitches', count: 1 }] });", ctx);
-assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_stitches', 'a single target stays single');
+vm.runInContext("prepareQuestEnemies({ k: 'g', goals: [{ enemy: 'dw_morladim', count: 1 }] });", ctx);
+assert.equal(ctx.B.ENCOUNTERS.g.enemies.join(), 'dw_morladim', 'a single target stays single');
 console.log('bal05/06 curves ok: three heroes ' + three + ', two heroes ' + two);

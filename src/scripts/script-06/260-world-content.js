@@ -19,5 +19,12 @@
     const o={free:true,rar:br,cls,sp,nm:g.n,kind:'new',msg:'Первый спутник получен бесплатно. Добавь его в отряд через пустой слот.',k0:0,r0:br,k1:0,r1:br,gain:0,id,joined:false};tavReveal(o,s0,tv);if(S.tab==='party')renderPrep();
   }
   function completeTutorialParty(){const c=S.hero;if(c?.onboarding&&c.firstRecruit&&S.party.includes(c.firstRecruit)&&qDone('tutorial_hire')&&!qDone('tutorial_party')){setQ('tutorial_party',3);S.qsel='tutorial_team';}}
+  /* Quest actions (quest.action in the zone file, checked by scripts/build_quest_data.py): a talk quest done in a game window instead
+     of on the map. Called on «go» (290) and on turn-in (310); onTurnIn: the party window opens only while the step is not done. */
+  const QUEST_ACTIONS = {
+    tavern: function () { tavOpen(); },
+    party: function (k, onTurnIn) { completeTutorialParty(); if (!onTurnIn || !qDone(k)) showWorld('party'); }
+  };
+  function runQuestAction(k, onTurnIn) { const q = QUESTS[qIdx(k)], act = q && QUEST_ACTIONS[q.action]; if (!act) return false; act(k, onTurnIn); return true; }
 
 
