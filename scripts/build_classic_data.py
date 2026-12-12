@@ -299,125 +299,156 @@ def build_outfits(texts):
         own = sum(stats[k] for k in PROFILE_STATS[profile])
         return own >= sum(stats.values()) - own
 
-    def choose(pool, level, quality, key, prefer=None):
-        """One slot of a companion of item quality `quality` at `level`. For each quality: the items the hero can wear at the level,
-        those within 5 levels of the closest one (only those with the class's main stat, when there are such), and of them the
-        median by key (a typical item, not the best). The quality counts when its item is within 10 levels below the hero.
-        The companion takes its own quality's item unless a lower rarity (grey, green, blue, epic) gives a better one — a higher
-        rarity is never weaker; a grey companion without a grey item takes a white one. Returns (item, near): near is False when
-        no quality has an item within 10 levels (then the closest item found, or None)."""
-        def own(q):
-            cands = [r for r in pool if int(r['Quality']) == q and item_level(r) <= level]
-            if not cands:
-                return None, False
-            top = max(item_level(r) for r in cands)
-            near = [r for r in cands if item_level(r) >= top - 5]
-            if prefer and any(prefer(r) for r in near):
-                near = [r for r in near if prefer(r)]
-            near.sort(key=lambda r: (key(r), int(r['entry'])))
-            return near[(len(near) - 1) // 2], top >= level - 10
-        def grey():
-            pick, near = own(0)
-            return (pick, near) if near else own(1) if own(1)[1] else (pick or own(1)[0], False)
-        best, far = None, None
-        for q in (q for q in RARITY_QUALITY if q <= quality):
-            pick, near = grey() if q == 0 else own(q)
-            if pick is not None and near and (best is None or key(pick) >= key(best)):
-                best = pick
-            elif pick is not None and far is None:
-                far = pick
-        return (best, True) if best is not None else (far, False)
+    def best(pool, level, quality, key, prefer=None):
+        """The best item of one quality for a slot at the level: items the hero can wear (required level up to its own) within 5
+        levels of the closest one, those with the class's main stat first, the highest by key. None when the quality has none."""
+        cands = [r for r in pool if int(r['Quality']) == quality and item_level(r) <= level]
+        if not cands:
+            return None
+        top = max(item_level(r) for r in cands)
+        near = [r for r in cands if item_level(r) >= top - 5]
+        if prefer and any(prefer(r) for r in near):
+            near = [r for r in near if prefer(r)]
+        return max(near, key=lambda r: (key(r), -int(r['entry'])))
 
-    armor_out, weapon_out, evidence = {}, {}, {}
+    def stats_only(r):
+        """No 'Equip:' effect (crit, hit, attack power, spell damage are spells on the item, not stats)."""
+        return all(int(r['spellid_%d' % i]) == 0 for i in range(1, 6))
+
+    def armor_pick(cls, profile, slot, inv, level, quality, plain=False):
+        key = lambda r: (score(item_stats(r), profile), int(r['armor']))
+        prefer = lambda r: item_stats(r)[PROFILE_STATS[profile][0]] > 0
+        for kind in (['cloth'] if slot == 'back' else ['misc'] if slot in ('neck', 'finger') else armor_types(cls, level)):
+            sub = 0 if kind == 'misc' else ARMOR_SUBCLASS[kind]
+            pool = [r for r in items if r['class'] == '4' and int(r['subclass']) == sub and int(r['InventoryType']) in inv
+                    and allowed(r, cls) and fits(item_stats(r), profile) and (not plain or stats_only(r))]
+            pick = best(pool, level, quality, key, prefer)
+            if pick is not None:
+                return pick  # the heaviest armor that has an item
+        return None
+
+    def weapon_pool(cls, hand):
+        test = {'twoHand': lambda w: w in TWO_HAND, 'oneHand': lambda w: w not in TWO_HAND and w not in RANGED, 'ranged': lambda w: w in RANGED}[hand]
+        kinds = {w for w in weapon_rule[cls] if w in WEAPON_SUBCLASS.values() and test(w)}
+        profile = PROFILES[cls][0]
+        return [r for r in items if r['class'] == '2' and WEAPON_SUBCLASS.get(int(r['subclass'])) in kinds and allowed(r, cls)
+                and int(r['delay']) > 0 and float(r['dmg_max1']) > 0 and (hand != 'oneHand' or int(r['InventoryType']) in (13, 21))
+                and fits(item_stats(r), profile)] if kinds else None
+
+    def dps(r):
+        return (float(r['dmg_min1']) + float(r['dmg_max1'])) / 2 / (int(r['delay']) / 1000)
+
+    shield_pool = [r for r in items if r['class'] == '4' and r['subclass'] == '6' and int(r['InventoryType']) == 14 and fits(item_stats(r), 'strength')]
+
+    # 1. The base: a full set of the best green items of the level for the class (empty where Classic has no green item yet).
+    base_armor, base_weapons, base_shield, evidence = {}, {}, [], {}
     for cls in sorted(PROFILES):
         for profile in PROFILES[cls]:
-            per_quality = []
-            for quality in RARITY_QUALITY:
-                per_level = []
-                for level in range(1, 61):
-                    kinds = armor_types(cls, level)
-                    total = dict.fromkeys(('armor',) + STAT_ORDER, 0)
-                    picked = []
-                    for slot, inv in ARMOR_SLOTS:
-                        # the heaviest armor that has an item of the level (warriors keep mail where white or grey plate is missing)
-                        pick = None
-                        for kind in (['cloth'] if slot == 'back' else ['misc'] if slot in ('neck', 'finger') else kinds):
-                            sub = 0 if kind == 'misc' else ARMOR_SUBCLASS[kind]
-                            pool = [r for r in items if r['class'] == '4' and int(r['subclass']) == sub and int(r['InventoryType']) in inv
-                                    and allowed(r, cls) and fits(item_stats(r), profile)]
-                            got, near = choose(pool, level, quality, lambda r: (score(item_stats(r), profile), int(r['armor'])),
-                                               lambda r: item_stats(r)[PROFILE_STATS[profile][0]] > 0)
-                            pick = pick or got
-                            if near:
-                                pick = got
-                                break
-                        if pick is None:
-                            continue
-                        st = item_stats(pick)
-                        total['armor'] += int(pick['armor'])
-                        for k in STAT_ORDER:
-                            total[k] += st[k]
-                        picked.append((slot, pick))
-                    per_level.append([total['armor']] + [total[k] for k in STAT_ORDER])
-                    if level in EVIDENCE_LEVELS:
-                        evidence[(cls, profile, quality, level)] = picked
-                per_quality.append(per_level)
-            armor_out[cls + '.' + profile] = per_quality
-        uses = set(weapon_rule[cls])
-        hands = {'twoHand': lambda w: w in TWO_HAND, 'oneHand': lambda w: w not in TWO_HAND and w not in RANGED, 'ranged': lambda w: w in RANGED}
-        weapon_out[cls] = {}
-        for hand, test in hands.items():
-            kinds = {w for w in uses if w in WEAPON_SUBCLASS.values() and test(w)}
-            if not kinds:
-                continue
-            per_quality = []
-            for quality in RARITY_QUALITY:
-                per_level = []
-                for level in range(1, 61):
-                    pool = [r for r in items if r['class'] == '2' and WEAPON_SUBCLASS.get(int(r['subclass'])) in kinds and allowed(r, cls)
-                            and int(r['delay']) > 0 and float(r['dmg_max1']) > 0
-                            and (hand != 'oneHand' or int(r['InventoryType']) in (13, 21))
-                            and fits(item_stats(r), PROFILES[cls][0] if cls != 'druid' and cls != 'paladin' else 'strength' if cls == 'paladin' else 'agility')]
-                    dps = lambda r: (float(r['dmg_min1']) + float(r['dmg_max1'])) / 2 / (int(r['delay']) / 1000)
-                    pick = choose(pool, level, quality, dps)[0]
-                    if pick is None:
-                        per_level.append(None)
-                        continue
-                    sub = WEAPON_SUBCLASS[int(pick['subclass'])]
-                    per_level.append([number(pick['dmg_min1']), number(pick['dmg_max1']), int(pick['delay']) / 1000, WEAPON_KIND.get(sub, sub), int(pick['entry'])])
-                    if level in EVIDENCE_LEVELS:
-                        evidence[(cls, hand, quality, level)] = [(hand, pick)]
-                per_quality.append(per_level)
-            weapon_out[cls][hand] = per_quality
-    shields = []
-    if shield_classes:
-        for quality in RARITY_QUALITY:
-            per_level = []
+            rows = []
             for level in range(1, 61):
-                pool = [r for r in items if r['class'] == '4' and r['subclass'] == '6' and int(r['InventoryType']) == 14 and fits(item_stats(r), 'strength')]
-                pick = choose(pool, level, quality, lambda r: int(r['armor']))[0]
-                per_level.append([int(pick['armor'])] + [item_stats(pick)[k] for k in STAT_ORDER] if pick else None)
-                if pick and level in EVIDENCE_LEVELS:
-                    evidence[('shield', 'shield', quality, level)] = [('offhand', pick)]
-            shields.append(per_level)
+                total, picked = dict.fromkeys(('armor',) + STAT_ORDER, 0), []
+                for slot, inv in ARMOR_SLOTS:
+                    pick = armor_pick(cls, profile, slot, inv, level, 2)
+                    if pick is None:
+                        continue
+                    st = item_stats(pick)
+                    total['armor'] += int(pick['armor'])
+                    for k in STAT_ORDER:
+                        total[k] += st[k]
+                    picked.append((slot, pick))
+                rows.append(total)
+                if level in EVIDENCE_LEVELS:
+                    evidence[(cls + ' ' + profile, level)] = picked
+            base_armor[cls + '.' + profile] = rows
+        base_weapons[cls] = {}
+        for hand in ('twoHand', 'oneHand', 'ranged'):
+            pool = weapon_pool(cls, hand)
+            if pool is None:
+                continue
+            rows = []
+            for level in range(1, 61):
+                pick = best(pool, level, 2, dps) or best(pool, level, 1, dps)  # level 1-2: no green weapon in Classic yet
+                rows.append(pick)
+                if level in EVIDENCE_LEVELS and pick is not None:
+                    evidence.setdefault((cls + ' weapons', level), []).append((hand, pick))
+            base_weapons[cls][hand] = rows
+    for level in range(1, 61):
+        base_shield.append(best(shield_pool, level, 2, lambda r: int(r['armor'])) or best(shield_pool, level, 1, lambda r: int(r['armor'])))
+
+    # 2. One step of quality per kind of number (armor, stats, weapon DPS), measured on real items: the best blue item against the
+    #    best green one of the same class, slot and level, wherever both exist within 5 levels of the hero's level (items whose
+    #    power is in stats, without 'Equip:' effects). Blue = green x step, epic = one more step (step^2; real epics hide much of
+    #    their power in Equip effects a companion has no use for), legendary (owner 2026-12-12: «чуть мощнее, чем фиолетовый»,
+    #    «максимум чуть сильнее, чем игрок» — the player at best wears a full epic set) = a quarter step more (step^2.25). Grey: the best grey item against the best green one.
+    against = {0: 2, 3: 2}  # grey and blue against green: both exist at almost every level
+    sums = {q: {'armor': [0, 0], 'stats': [0, 0], 'dps': [0, 0]} for q in against}
+    for cls in sorted(PROFILES):
+        for profile in PROFILES[cls]:
+            for level in range(1, 61):
+                for slot, inv in ARMOR_SLOTS:
+                    for q in sums:
+                        green = armor_pick(cls, profile, slot, inv, level, against[q], True)
+                        if green is None or item_level(green) < level - 5:
+                            continue
+                        other = armor_pick(cls, profile, slot, inv, level, q, True)
+                        if other is None or item_level(other) < level - 5:
+                            continue
+                        sums[q]['armor'][0] += int(other['armor']); sums[q]['armor'][1] += int(green['armor'])
+                        sums[q]['stats'][0] += score(item_stats(other), profile); sums[q]['stats'][1] += score(item_stats(green), profile)
+        for hand in ('twoHand', 'oneHand', 'ranged'):
+            pool = weapon_pool(cls, hand)
+            if pool is None:
+                continue
+            for level in range(1, 61):
+                for q in sums:
+                    green = best(pool, level, against[q], dps)
+                    if green is None or item_level(green) < level - 5:
+                        continue
+                    other = best(pool, level, q, dps)
+                    if other is not None and item_level(other) >= level - 5:
+                        sums[q]['dps'][0] += dps(other); sums[q]['dps'][1] += dps(green)
+    step = {q: {k: v[0] / v[1] for k, v in sums[q].items()} for q in sums}
+    ratio = {'poor': {k: round(step[0][k], 3) for k in step[0]}, 'uncommon': {'armor': 1, 'stats': 1, 'dps': 1},
+             'rare': {k: round(step[3][k], 3) for k in step[3]}, 'epic': {k: round(step[3][k] ** 2, 3) for k in step[3]},
+             'legendary': {k: round(step[3][k] ** 2.25, 3) for k in step[3]}}
+
+    armor_out, weapon_out, shields = {}, {}, []
+    for key, rows in base_armor.items():
+        armor_out[key] = [[[round(t['armor'] * ratio[QUALITY_NAMES[q]]['armor'])] + [round(t[k] * ratio[QUALITY_NAMES[q]]['stats']) for k in STAT_ORDER]
+                           for t in rows] for q in RARITY_QUALITY]
+    for cls, hands in base_weapons.items():
+        weapon_out[cls] = {}
+        for hand, rows in hands.items():
+            weapon_out[cls][hand] = [[None if r is None else [round(float(r['dmg_min1']) * ratio[QUALITY_NAMES[q]]['dps'], 1), round(float(r['dmg_max1']) * ratio[QUALITY_NAMES[q]]['dps'], 1),
+                                      int(r['delay']) / 1000, WEAPON_KIND.get(WEAPON_SUBCLASS[int(r['subclass'])], WEAPON_SUBCLASS[int(r['subclass'])]), int(r['entry'])]
+                                      for r in rows] for q in RARITY_QUALITY]
+    for q in RARITY_QUALITY:
+        rq = ratio[QUALITY_NAMES[q]]
+        shields.append([None if r is None else [round(int(r['armor']) * rq['armor'])] + [round(item_stats(r)[k] * rq['stats']) for k in STAT_ORDER] for r in base_shield])
     data = {
-        'about': 'Companion full sets (STAT-01 Э2а, owner 2026-12-12) from real Classic 1.12 items of MaNGOS Zero item_template (scripts/build_classic_data.py; items chosen: docs/evidence/classic-outfits.md).',
+        'about': 'Companion full sets (STAT-01 Э2а, owner 2026-12-12): the best green Classic items of the level (MaNGOS Zero item_template) times the ratio of each quality (scripts/build_classic_data.py; items and ratios: docs/evidence/classic-outfits.md).',
         'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES['item_template'][0]]},
-        'rarityQuality': list(RARITY_QUALITY), 'armorOrder': ['armor'] + list(STAT_ORDER), 'weaponOrder': ['min', 'max', 'speed', 'weaponType', 'entry'],
+        'rarityQuality': list(RARITY_QUALITY), 'ratio': ratio, 'armorOrder': ['armor'] + list(STAT_ORDER), 'weaponOrder': ['min', 'max', 'speed', 'weaponType', 'entry'],
         'shieldClasses': shield_classes, 'dualWield': js_object('CLASSIC_DUAL_WIELD'), 'armor': armor_out, 'weapons': weapon_out, 'shield': shields,
     }
-    return data, outfit_evidence(evidence)
+    return data, outfit_evidence(evidence, ratio, sums)
 
 
-def outfit_evidence(evidence):
-    lines = ['# Companion full sets: the Classic items chosen', '',
-             'Generated by `scripts/build_classic_data.py` from MaNGOS Zero `item_template` at `' + COMMIT[:7] + '` (STAT-01 Э2а, design section 16). '
-             'Per slot: items of each quality up to the companion\'s (grey, green, blue, epic, legendary) that the hero can wear, within 5 levels of the closest one '
-             'to the hero\'s level; of them the median by the class\'s stats (weapons: by DPS); the companion\'s own quality unless a lower one is better '
-             '(a higher rarity is never weaker), only qualities with an item within 10 levels; grey falls back to white. `#N` — item entry (Wowhead Classic: https://www.wowhead.com/classic/item=N), `qN` — quality, `LN` — the item\'s level. Levels 10, 30, 60.', '']
-    for (who, profile, quality, level), picked in sorted(evidence.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2], kv[0][3])):
-        names = '; '.join(f"{slot} {p['name']} #{p['entry']} q{p['Quality']} L{item_level(p)}" for slot, p in picked)
-        lines.append(f'- {who} {profile}, {QUALITY_NAMES[quality]} companion, L{level}: {names or "—"}')
+def outfit_evidence(evidence, ratio, sums):
+    lines = ['# Companion full sets: the Classic items and quality ratios', '',
+             'Generated by `scripts/build_classic_data.py` from MaNGOS Zero `item_template` at `' + COMMIT[:7] + '` (STAT-01 Э2а, design section 16).', '',
+             'Owner 2026-12-12: a companion is as strong as if fully dressed in its quality — green, blue, epic; legendary a little stronger than epic. '
+             'Base: the best green item of the level for every slot (the class\'s main stat first; weapons by DPS). Other qualities: the base times one ratio '
+             'per kind of number. One quality step = the best blue item against the best green one of the same class, slot and level, wherever both exist '
+             'within 5 levels (items without Equip effects). Blue = one step, epic = two steps, legendary = a quarter step over epic (owner: at most a little stronger than the player in full epic). Grey: the best grey item against the best green one.', '',
+             '| Quality | Armor | Stats | Weapon DPS | How |', '|---|---|---|---|---|']
+    for name in ('poor', 'uncommon', 'rare', 'epic', 'legendary'):
+        r = ratio[name]
+        lines.append(f"| {name} | ×{r['armor']} | ×{r['stats']} | ×{r['dps']} | {'base' if name == 'uncommon' else 'one step' if name == 'rare' else 'two steps' if name == 'epic' else '2.25 steps' if name == 'legendary' else 'measured'} |")
+    lines += ['', 'The best green items (`#N` — item entry, Wowhead Classic https://www.wowhead.com/classic/item=N; `LN` — item level; levels 10, 30, 60):', '']
+    for (who, level), picked in sorted(evidence.items()):
+        names = '; '.join(f"{slot} {p['name']} #{p['entry']} L{item_level(p)}" for slot, p in picked)
+        lines.append(f'- {who}, L{level}: {names or "—"}')
     return '\n'.join(lines) + '\n'
 
 

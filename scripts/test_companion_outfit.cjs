@@ -1,8 +1,8 @@
 'use strict';
 // STAT-01 Э2а step 3 (owner 2026-12-12): a companion wears no items and fights as if in a full set of its own quality and level,
 // made of real Classic items (scripts/build_classic_data.py from MaNGOS Zero item_template; the items: docs/evidence/classic-outfits.md).
-// Checks the generated data against the game's rules and the engine's use of it; the item choice itself is checked by
-// build_classic_data.py --check (same bytes from the pinned database).
+// Base: the best green items of the level; each quality = the base times its measured ratio (owner 2026-12-12: «просто характеристики
+// такие», legendary «максимум чуть сильнее, чем игрок»). Item choice is checked by build_classic_data.py --check (same bytes).
 const assert = require('node:assert/strict');
 const load = require('./lib_engine_load.cjs');
 const B = load();
@@ -36,17 +36,22 @@ ok('every class and spec has a weapon at every level and rarity; the weapon fits
   }
 });
 
-ok('a higher rarity is never weaker: weapon DPS and armor do not fall from grey to legendary; level 60 epic beats level 60 green', () => {
-  for (const [cls, hands] of Object.entries(O.weapons)) for (const [hand, qs] of Object.entries(hands)) for (let l = 1; l <= 60; l++) {
-    const d = qs.map(q => q[l - 1] && (q[l - 1][0] + q[l - 1][1]) / 2 / q[l - 1][2]);
-    for (let q = 2; q < 5; q++) if (d[q] && d[q - 1]) assert.ok(d[q] >= d[q - 1] - 1e-9, cls + ' ' + hand + ' L' + l + ' q' + q + ': ' + d.join(' '));
+ok('every quality is the green set times its ratio at every level: blue > green, epic > blue, legendary only a little over epic', () => {
+  const r = O.ratio;
+  for (const k of ['armor', 'stats', 'dps']) {
+    assert.equal(r.uncommon[k], 1); assert.ok(r.poor[k] < 1, 'grey ' + k); assert.ok(r.rare[k] > 1 && r.epic[k] > r.rare[k] && r.legendary[k] > r.epic[k], k);
+    assert.ok(r.legendary[k] / r.epic[k] <= 1.1, 'owner: legendary at most a little stronger than a player in full epic: ' + k + ' ' + r.legendary[k] / r.epic[k]);
   }
-  for (const cls of Object.keys(B.CLASSES)) {
-    const spec = B.CLASSES[cls].def, green = B.companionOutfit(cls, spec, 60, 1), epic = B.companionOutfit(cls, spec, 60, 3), grey = B.companionOutfit(cls, spec, 60, 0);
-    assert.ok(dps(epic.weapons.main) > dps(green.weapons.main) && dps(green.weapons.main) > dps(grey.weapons.main), cls + ' weapon');
-    assert.ok(stats(epic) > stats(green) && stats(green) > stats(grey), cls + ' stats ' + [stats(grey), stats(green), stats(epic)]);
-    assert.ok(epic.bonuses.armorFlat >= green.bonuses.armorFlat * 0.9, cls + ' armor ' + [green.bonuses.armorFlat, epic.bonuses.armorFlat]);
+  for (const cls of Object.keys(B.CLASSES)) for (const spec of Object.keys(B.CLASSES[cls].specs)) for (const l of [5, 10, 20, 40, 60]) {
+    const o = [0, 1, 2, 3, 4].map(q => B.companionOutfit(cls, spec, l, q)), where = cls + ' ' + spec + ' L' + l;
+    for (let q = 2; q < 5; q++) {
+      assert.ok(dps(o[q].weapons.main) > dps(o[q - 1].weapons.main), where + ' weapon q' + q);
+      assert.ok(o[q].bonuses.armorFlat >= o[q - 1].bonuses.armorFlat && stats(o[q]) >= stats(o[q - 1]), where + ' set q' + q);
+    }
+    assert.ok(dps(o[1].weapons.main) > dps(o[0].weapons.main) && stats(o[0]) === 0, where + ' grey: weaker weapon, no stats');
   }
+  const g = B.companionOutfit('warrior', 'arms', 10, 1), b = B.companionOutfit('warrior', 'arms', 10, 2);
+  assert.ok(stats(b) > stats(g), 'blue is stronger than green even at 10, where Classic has no blue set');
 });
 
 ok('in a fight: a companion (party arg outfit) has the set; the main hero keeps its own items; no outfit = no items', () => {

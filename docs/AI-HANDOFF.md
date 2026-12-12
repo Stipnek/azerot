@@ -15,7 +15,7 @@ Step 2 — hero on Classic numbers (design section 15 has the full table):
 - API (`250`): `classicHero`, `classicWeapon`, `missChance`, `classicHit`, `armorShare`, `spellCritOf`. Module: `CLASSIC.feralHit`, `swingsPerTurn`, `FERAL_SPEED`, `OFF_HAND_DAMAGE`.
 
 Step 3 — companion full set (design section 16):
-- `scripts/build_classic_data.py` also reads `item_template` (pinned SHA256) → `src/generated/classic-outfits.json` (armor + stats by `class.profile`, weapons by class and hand, shields; quality 0/2/3/4/5 per rarity; levels 1–60) and `docs/evidence/classic-outfits.md` (items chosen at 10/30/60). Wear rules are read from `script-06/020` (`CLASSIC_ARMOR`, `CLASSIC_ARMOR_LEVEL`, `CLASSIC_WEAPON`, `CLASSIC_DUAL_WIELD`, new `CLASSIC_SHIELD`). Choice: median of the closest 5 levels (main-stat items first), a higher rarity never weaker, grey falls back to white. Full rebuild takes ~1 min.
+- `scripts/build_classic_data.py` also reads `item_template` (pinned SHA256) → `src/generated/classic-outfits.json` (armor + stats by `class.profile`, weapons by class and hand, shields; quality 0/2/3/4/5 per rarity; levels 1–60) and `docs/evidence/classic-outfits.md` (items chosen at 10/30/60). Wear rules are read from `script-06/020` (`CLASSIC_ARMOR`, `CLASSIC_ARMOR_LEVEL`, `CLASSIC_WEAPON`, `CLASSIC_DUAL_WIELD`, new `CLASSIC_SHIELD`). Rule after the owner's correction («не усложняй», legendary «максимум чуть сильнее, чем игрок»): base = best green item per slot of the level; other qualities = base × measured step (best blue vs best green, items without Equip effects): blue 1 step, epic 2, legendary 2.25; grey measured. Ratios are in the JSON (`ratio`) and the evidence file. Full rebuild takes ~1 min.
 - Engine: `CLASSIC_OUTFITS` and `companionOutfit(cls, spec, level, rarity)` in `060`; `applyClassicHero` uses it when the party arg `outfit` is set. Game: `companionRarity(k)` in `script-06/020` (undefined for the main hero), passed in `110-prep-roster` and `180-battle-start`. `core_sources.py` inlines `CLASSIC_OUTFITS`.
 - Test `scripts/test_companion_outfit.cjs` (5 groups).
 
@@ -29,7 +29,7 @@ Step 3 — companion full set (design section 16):
 
 ## Next
 
-1. Owner to glance at `docs/evidence/classic-outfits.md` / design section 16 (median vs best item is one line of the generator).
+1. Owner to confirm the quality multipliers (design section 16).
 2. Glancing blows: find the exact 1.12 emulator rule before adding.
 3. Э2б (spells, heals, mana, spirit), Э2в (starter outfits, wands), Э3 (enemies) — then one PR chain, merge together.
 
