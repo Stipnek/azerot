@@ -1,0 +1,2114 @@
+{
+ "source": "https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0",
+ "fetched": "2026-12-13",
+ "spells": {
+  "4070": {
+   "name": "Guardian",
+   "text": "Requires level 35 Have a 2% chance when struck in combat of increasing armor by 350 for 15 sec. (Proc chance: 2%)"
+  },
+  "5707": {
+   "name": "Lifestone Regeneration",
+   "text": "Requires level 60 Restores 10 health every 5 sec."
+  },
+  "7219": {
+   "name": "Immune to Disarm",
+   "text": "Immune to Disarm."
+  },
+  "7515": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +3."
+  },
+  "7516": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +3."
+  },
+  "7517": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +4."
+  },
+  "7518": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +5."
+  },
+  "7527": {
+   "name": "Increased 1H Sword",
+   "text": "Increased Swords +7."
+  },
+  "7540": {
+   "name": "Increased 1H Axe",
+   "text": "Increased Axes +2."
+  },
+  "7546": {
+   "name": "Increased 1H Mace",
+   "text": "Increased Maces +2."
+  },
+  "7552": {
+   "name": "Increased 2H Axe",
+   "text": "Increased Two-handed Axes +2."
+  },
+  "7560": {
+   "name": "Increased 2H Mace",
+   "text": "Increased Two-handed Maces +7."
+  },
+  "7569": {
+   "name": "Increased Bow",
+   "text": "Increased Bows +4."
+  },
+  "7570": {
+   "name": "Increased Bow",
+   "text": "Increased Bows +2."
+  },
+  "7574": {
+   "name": "Increased Dagger",
+   "text": "Increased Daggers +3."
+  },
+  "7576": {
+   "name": "Increased Dagger",
+   "text": "Increased Daggers +5."
+  },
+  "7578": {
+   "name": "Increased Dagger",
+   "text": "Increased Daggers +7."
+  },
+  "7581": {
+   "name": "Increased Gun",
+   "text": "Increased Guns +4."
+  },
+  "7582": {
+   "name": "Increased Gun",
+   "text": "Increased Guns +2."
+  },
+  "7597": {
+   "name": "Increased Critical 1",
+   "text": "Improves your chance to get a critical strike by 1%."
+  },
+  "7598": {
+   "name": "Increased Critical 2",
+   "text": "Improves your chance to get a critical strike by 2%."
+  },
+  "7617": {
+   "name": "Shadow Bolt",
+   "text": "When struck in combat has a 1% chance of inflicting 75 to 125 Shadow damage to the attacker. (Proc chance: 1%)"
+  },
+  "7619": {
+   "name": "Shadow Bolt",
+   "text": "When struck in combat has a 1% chance of inflicting 105 to 175 Shadow damage to the attacker. (Proc chance: 1%)"
+  },
+  "7678": {
+   "name": "Increase Healing 9",
+   "text": "Increases healing done by spells and effects by up to 9."
+  },
+  "7679": {
+   "name": "Increase Healing 11",
+   "text": "Increases healing done by spells and effects by up to 11."
+  },
+  "7680": {
+   "name": "Increase Healing 13",
+   "text": "Increases healing done by spells and effects by up to 13."
+  },
+  "7681": {
+   "name": "Increase Healing 15",
+   "text": "Increases healing done by spells and effects by up to 15."
+  },
+  "7685": {
+   "name": "Increase Fire Dam 4",
+   "text": "Increases damage done by Fire spells and effects by up to 4."
+  },
+  "7686": {
+   "name": "Increase Fire Dam 6",
+   "text": "Increases damage done by Fire spells and effects by up to 6."
+  },
+  "7687": {
+   "name": "Increase Fire Dam 7",
+   "text": "Increases damage done by Fire spells and effects by up to 7."
+  },
+  "7688": {
+   "name": "Increase Fire Dam 9",
+   "text": "Increases damage done by Fire spells and effects by up to 9."
+  },
+  "7689": {
+   "name": "Increase Fire Dam 10",
+   "text": "Increases damage done by Fire spells and effects by up to 10."
+  },
+  "7696": {
+   "name": "Increase Nature Dam 10",
+   "text": "Increases damage done by Nature spells and effects by up to 10."
+  },
+  "7700": {
+   "name": "Increase Frost Dam 6",
+   "text": "Increases damage done by Frost spells and effects by up to 6."
+  },
+  "7701": {
+   "name": "Increase Frost Dam 7",
+   "text": "Increases damage done by Frost spells and effects by up to 7."
+  },
+  "7702": {
+   "name": "Increase Frost Dam 9",
+   "text": "Increases damage done by Frost spells and effects by up to 9."
+  },
+  "7703": {
+   "name": "Increase Frost Dam 10",
+   "text": "Increases damage done by Frost spells and effects by up to 10."
+  },
+  "7706": {
+   "name": "Increase Shadow Dam 4",
+   "text": "Increases damage done by Shadow spells and effects by up to 4."
+  },
+  "7707": {
+   "name": "Increase Shadow Dam 6",
+   "text": "Increases damage done by Shadow spells and effects by up to 6."
+  },
+  "7708": {
+   "name": "Increase Shadow Dam 7",
+   "text": "Increases damage done by Shadow spells and effects by up to 7."
+  },
+  "7709": {
+   "name": "Increase Shadow Dam 10",
+   "text": "Increases damage done by Shadow spells and effects by up to 10."
+  },
+  "7710": {
+   "name": "Increase Shadow Dam 9",
+   "text": "Increases damage done by Shadow spells and effects by up to 9."
+  },
+  "7711": {
+   "name": "Add Fire Dam - Weap 02",
+   "text": "Adds 2 fire damage to your melee attacks."
+  },
+  "7721": {
+   "name": "Add Fire Dam - Weap 04",
+   "text": "Adds 4 fire damage to your weapon attack."
+  },
+  "7823": {
+   "name": "Fishing Skill +5",
+   "text": "Increased Fishing +5."
+  },
+  "8082": {
+   "name": "Fishing Skill +25",
+   "text": "Increased Fishing +25."
+  },
+  "8397": {
+   "name": "Uther's Light",
+   "text": "Requires level 35 Has a 2% chance when struck in combat of protecting you with a holy shield. (Proc chance: 2%)"
+  },
+  "8732": {
+   "name": "Thunderclap",
+   "text": "Thunderclap 20 yd range Instant Requires level 20 Damages all nearby enemies for 204 to 276 nature damage"
+  },
+  "8747": {
+   "name": "Swimming Speed",
+   "text": "Requires level 20 Increases swim speed by 15%."
+  },
+  "9132": {
+   "name": "Increased Critical 1",
+   "text": "Improves your chance to get a critical strike with missile weapons by 1%."
+  },
+  "9133": {
+   "name": "Lockpicking 5",
+   "text": "Requires level 1 Increases your lockpicking skill slightly."
+  },
+  "9134": {
+   "name": "Herbalism",
+   "text": "Requires level 1 Herbalism +5."
+  },
+  "9138": {
+   "name": "Attack Power 06",
+   "text": "+6 Attack Power."
+  },
+  "9139": {
+   "name": "Attack Power 08",
+   "text": "+8 Attack Power."
+  },
+  "9140": {
+   "name": "Attack Power 10",
+   "text": "+10 Attack Power."
+  },
+  "9141": {
+   "name": "Attack Power 12",
+   "text": "+12 Attack Power."
+  },
+  "9142": {
+   "name": "Attack Power 14",
+   "text": "+14 Attack Power."
+  },
+  "9160": {
+   "name": "Sleep",
+   "text": "Requires level 35 When struck by a melee attacker, that attacker has a 5% chance of being put to sleep for 10 sec. Only affects enemies level 50 and below. (Proc chance: 5%)"
+  },
+  "9233": {
+   "name": "Firebolt",
+   "text": "Requires level 24 5% chance of dealing 15 to 25 Fire damage on a successful melee attack. (Proc chance: 5%)"
+  },
+  "9294": {
+   "name": "Increase Fire Dam 16",
+   "text": "Increases damage done by Fire spells and effects by up to 16."
+  },
+  "9295": {
+   "name": "Increase Fire Dam 17",
+   "text": "Increases damage done by Fire spells and effects by up to 17."
+  },
+  "9296": {
+   "name": "Increase Fire Dam 19",
+   "text": "Increases damage done by Fire spells and effects by up to 19."
+  },
+  "9298": {
+   "name": "Increase Fire Dam 21",
+   "text": "Increases damage done by Fire spells and effects by up to 21."
+  },
+  "9304": {
+   "name": "Increase Frost Dam 16",
+   "text": "Increases damage done by Frost spells and effects by up to 16."
+  },
+  "9305": {
+   "name": "Increase Frost Dam 17",
+   "text": "Increases damage done by Frost spells and effects by up to 17."
+  },
+  "9306": {
+   "name": "Increase Frost Dam 19",
+   "text": "Increases damage done by Frost spells and effects by up to 19."
+  },
+  "9307": {
+   "name": "Increase Frost Dam 20",
+   "text": "Increases damage done by Frost spells and effects by up to 20."
+  },
+  "9308": {
+   "name": "Increase Frost Dam 21",
+   "text": "Increases damage done by Frost spells and effects by up to 21."
+  },
+  "9314": {
+   "name": "Increase Healing 24",
+   "text": "Increases healing done by spells and effects by up to 24."
+  },
+  "9315": {
+   "name": "Increase Healing 26",
+   "text": "Increases healing done by spells and effects by up to 26."
+  },
+  "9316": {
+   "name": "Increase Healing 29",
+   "text": "Increases healing done by spells and effects by up to 29."
+  },
+  "9317": {
+   "name": "Increase Healing 31",
+   "text": "Increases healing done by spells and effects by up to 31."
+  },
+  "9318": {
+   "name": "Increase Healing 33",
+   "text": "Requires Priest Increases healing done by spells and effects by up to 33."
+  },
+  "9325": {
+   "name": "Increase Shadow Dam 17",
+   "text": "Increases damage done by Shadow spells and effects by up to 17."
+  },
+  "9326": {
+   "name": "Increase Shadow Dam 19",
+   "text": "Increases damage done by Shadow spells and effects by up to 19."
+  },
+  "9327": {
+   "name": "Increase Shadow Dam 20",
+   "text": "Increases damage done by Shadow spells and effects by up to 20."
+  },
+  "9328": {
+   "name": "Increase Shadow Dam 21",
+   "text": "Increases damage done by Shadow spells and effects by up to 21."
+  },
+  "9329": {
+   "name": "Attack Power 16",
+   "text": "+16 Attack Power."
+  },
+  "9330": {
+   "name": "Attack Power 18",
+   "text": "+18 Attack Power."
+  },
+  "9331": {
+   "name": "Attack Power 20",
+   "text": "+20 Attack Power."
+  },
+  "9332": {
+   "name": "Attack Power 22",
+   "text": "+22 Attack Power."
+  },
+  "9333": {
+   "name": "Attack Power 48",
+   "text": "+48 Attack Power."
+  },
+  "9334": {
+   "name": "Attack Power 26",
+   "text": "+26 Attack Power."
+  },
+  "9335": {
+   "name": "Attack Power 28",
+   "text": "+28 Attack Power."
+  },
+  "9336": {
+   "name": "Attack Power 30",
+   "text": "+30 Attack Power."
+  },
+  "9342": {
+   "name": "Increase Spell Dam 13",
+   "text": "Increases damage and healing done by magical spells and effects by up to 13."
+  },
+  "9343": {
+   "name": "Increase Spell Dam 14",
+   "text": "Increases damage and healing done by magical spells and effects by up to 14."
+  },
+  "9344": {
+   "name": "Increase Spell Dam 15",
+   "text": "Increases damage and healing done by magical spells and effects by up to 15."
+  },
+  "9345": {
+   "name": "Increase Spell Dam 16",
+   "text": "Increases damage and healing done by magical spells and effects by up to 16."
+  },
+  "9346": {
+   "name": "Increase Spell Dam 18",
+   "text": "Requires Paladin Increases damage and healing done by magical spells and effects by up to 18."
+  },
+  "9358": {
+   "name": "Increase Nature Dam 17",
+   "text": "Increases damage done by Nature spells and effects by up to 17."
+  },
+  "9359": {
+   "name": "Increase Nature Dam 19",
+   "text": "Increases damage done by Nature spells and effects by up to 19."
+  },
+  "9361": {
+   "name": "Increase Nature Dam 21",
+   "text": "Increases damage done by Nature spells and effects by up to 21."
+  },
+  "9395": {
+   "name": "Increase Spell Dam 5",
+   "text": "Increases damage and healing done by magical spells and effects by up to 5."
+  },
+  "9396": {
+   "name": "Increase Spell Dam 6",
+   "text": "Increases damage and healing done by magical spells and effects by up to 6."
+  },
+  "9397": {
+   "name": "Increase Spell Dam 7",
+   "text": "Increases damage and healing done by magical spells and effects by up to 7."
+  },
+  "9398": {
+   "name": "Increase Spell Dam 8",
+   "text": "Increases damage and healing done by magical spells and effects by up to 8."
+  },
+  "9400": {
+   "name": "Increase Fire Dam 13",
+   "text": "Increases damage done by Fire spells and effects by up to 13."
+  },
+  "9401": {
+   "name": "Increase Fire Dam 14",
+   "text": "Increases damage done by Fire spells and effects by up to 14."
+  },
+  "9402": {
+   "name": "Increase Frost Dam 11",
+   "text": "Increases damage done by Frost spells and effects by up to 11."
+  },
+  "9403": {
+   "name": "Increase Frost Dam 13",
+   "text": "Increases damage done by Frost spells and effects by up to 13."
+  },
+  "9404": {
+   "name": "Increase Frost Dam 14",
+   "text": "Increases damage done by Frost spells and effects by up to 14."
+  },
+  "9406": {
+   "name": "Increase Healing 18",
+   "text": "Increases healing done by spells and effects by up to 18."
+  },
+  "9407": {
+   "name": "Increase Healing 20",
+   "text": "Increases healing done by spells and effects by up to 20."
+  },
+  "9408": {
+   "name": "Increase Healing 22",
+   "text": "Requires Paladin Increases healing done by spells and effects by up to 22."
+  },
+  "9411": {
+   "name": "Increase Nature Dam 14",
+   "text": "Increases damage done by Nature spells and effects by up to 14."
+  },
+  "9412": {
+   "name": "Increase Shadow Dam 11",
+   "text": "Increases damage done by Shadow spells and effects by up to 11."
+  },
+  "9413": {
+   "name": "Increase Shadow Dam 13",
+   "text": "Increases damage done by Shadow spells and effects by up to 13."
+  },
+  "9414": {
+   "name": "Increase Shadow Dam 14",
+   "text": "Increases damage done by Shadow spells and effects by up to 14."
+  },
+  "9415": {
+   "name": "Increase Spell Dam 9",
+   "text": "Increases damage and healing done by magical spells and effects by up to 9."
+  },
+  "9416": {
+   "name": "Increase Spell Dam 11",
+   "text": "Increases damage and healing done by magical spells and effects by up to 11."
+  },
+  "9417": {
+   "name": "Increase Spell Dam 12",
+   "text": "Increases damage and healing done by magical spells and effects by up to 12."
+  },
+  "9778": {
+   "name": "Proc Self Heal 22",
+   "text": "When struck in combat has a 3% chance to heal you for 60 to 100. (Proc chance: 3%)"
+  },
+  "11789": {
+   "name": "Water Breathing",
+   "text": "Requires level 20 Allows underwater breathing."
+  },
+  "12418": {
+   "name": "Stealth Detection",
+   "text": "Requires level 1 Increases your stealth detection."
+  },
+  "12560": {
+   "name": "Mining",
+   "text": "Requires level 1 Mining +5."
+  },
+  "12956": {
+   "name": "Demon Armor",
+   "text": "Requires level 60 Increases Defense by 3, Shadow resistance by 10 and your normal health regeneration by 3."
+  },
+  "13383": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +5."
+  },
+  "13384": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +6."
+  },
+  "13385": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +7."
+  },
+  "13386": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +7."
+  },
+  "13387": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +8."
+  },
+  "13388": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +9."
+  },
+  "13389": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +17."
+  },
+  "13390": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +10."
+  },
+  "13587": {
+   "name": "Mount Speed",
+   "text": "5 sec cooldown Increases mount speed by 3%."
+  },
+  "13595": {
+   "name": "Increase Arcane Dam 9",
+   "text": "Increases damage done by Arcane spells and effects by up to 9."
+  },
+  "13597": {
+   "name": "Increase Arcane Dam 11",
+   "text": "Increases damage done by Arcane spells and effects by up to 11."
+  },
+  "13599": {
+   "name": "Increase Arcane Dam 14",
+   "text": "Increases damage done by Arcane spells and effects by up to 14."
+  },
+  "13601": {
+   "name": "Increase Arcane Dam 16",
+   "text": "Increases damage done by Arcane spells and effects by up to 16."
+  },
+  "13665": {
+   "name": "Increased Parry 1",
+   "text": "Increases your chance to parry an attack by 1%."
+  },
+  "13667": {
+   "name": "Increased Parry 2",
+   "text": "Increases your chance to parry an attack by 2%."
+  },
+  "13669": {
+   "name": "Increased Dodge 1",
+   "text": "Increases your chance to dodge an attack by 1%."
+  },
+  "13670": {
+   "name": "Increased Dodge 2",
+   "text": "Increases your chance to dodge an attack by 2%."
+  },
+  "13674": {
+   "name": "Increased Block 1",
+   "text": "Increases your chance to block attacks with a shield by 1%."
+  },
+  "13675": {
+   "name": "Increased Block 2",
+   "text": "Increases your chance to block attacks with a shield by 2%."
+  },
+  "13676": {
+   "name": "Increased Block 3",
+   "text": "Increases your chance to block attacks with a shield by 3%."
+  },
+  "13830": {
+   "name": "Increase Fire Dam 29",
+   "text": "Increases damage done by Fire spells and effects by up to 29."
+  },
+  "13831": {
+   "name": "Increase Frost Dam 29",
+   "text": "Increases damage done by Frost spells and effects by up to 29."
+  },
+  "13881": {
+   "name": "Increase Spell Dam 29",
+   "text": "Increases damage and healing done by magical spells and effects by up to 29."
+  },
+  "13959": {
+   "name": "Electrostatic Charge",
+   "text": "When struck in combat has a 5% chance of inflicting 35 to 65 Nature damage to the attacker. (Proc chance: 5%)"
+  },
+  "14027": {
+   "name": "Attack Power 24",
+   "text": "+24 Attack Power."
+  },
+  "14047": {
+   "name": "Increase Spell Dam 23",
+   "text": "Increases damage and healing done by magical spells and effects by up to 23."
+  },
+  "14049": {
+   "name": "Attack Power 40",
+   "text": "+40 Attack Power."
+  },
+  "14052": {
+   "name": "Attack Power 60",
+   "text": "+60 Attack Power."
+  },
+  "14054": {
+   "name": "Increase Spell Dam 27",
+   "text": "Increases damage and healing done by magical spells and effects by up to 27."
+  },
+  "14055": {
+   "name": "Increase Spell Dam 35",
+   "text": "Increases damage and healing done by magical spells and effects by up to 35."
+  },
+  "14056": {
+   "name": "Attack Power 50",
+   "text": "+50 Attack Power."
+  },
+  "14089": {
+   "name": "Attack Power 36",
+   "text": "+36 Attack Power."
+  },
+  "14097": {
+   "name": "Demon Slaying 45",
+   "text": "Requires level 1 +45 Attack Power when fighting Demons."
+  },
+  "14098": {
+   "name": "Demon Slaying 117",
+   "text": "Requires level 1 +117 Attack Power when fighting Demons."
+  },
+  "14121": {
+   "name": "Increased 1H Sword",
+   "text": "Increased Swords +4."
+  },
+  "14127": {
+   "name": "Increase Spell Dam 28",
+   "text": "Increases damage and healing done by magical spells and effects by up to 28."
+  },
+  "14248": {
+   "name": "Increase Spell Dam 21",
+   "text": "Increases damage and healing done by magical spells and effects by up to 21."
+  },
+  "14249": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +13."
+  },
+  "14254": {
+   "name": "Increase Spell Dam 19",
+   "text": "Increases damage and healing done by magical spells and effects by up to 19."
+  },
+  "14565": {
+   "name": "Beast Slaying 30",
+   "text": "+30 Attack Power when fighting Beasts."
+  },
+  "14716": {
+   "name": "Increased Arcane Resist 14",
+   "text": "+14 Arcane Resistance."
+  },
+  "14793": {
+   "name": "Increase Shadow Dam 23",
+   "text": "Increases damage done by Shadow spells and effects by up to 23."
+  },
+  "14794": {
+   "name": "Increase Shadow Dam 24",
+   "text": "Increases damage done by Shadow spells and effects by up to 24."
+  },
+  "14798": {
+   "name": "Increase Spell Dam 30",
+   "text": "Increases damage and healing done by magical spells and effects by up to 30."
+  },
+  "14799": {
+   "name": "Increase Spell Dam 20",
+   "text": "Increases damage and healing done by magical spells and effects by up to 20."
+  },
+  "14803": {
+   "name": "Increased Armor 200",
+   "text": "Requires Warrior +200 Armor."
+  },
+  "15438": {
+   "name": "Thorns",
+   "text": "Requires level 55 When struck in combat inflicts 3 Arcane damage to the attacker."
+  },
+  "15464": {
+   "name": "Increased Hit Chance 1",
+   "text": "Improves your chance to hit by 1%."
+  },
+  "15465": {
+   "name": "Increased Hit Chance 2",
+   "text": "Requires Rogue Improves your chance to hit by 2%."
+  },
+  "15466": {
+   "name": "Increased Hit Chance 3",
+   "text": "Improves your chance to hit by 3%."
+  },
+  "15594": {
+   "name": "Force of Will",
+   "text": "Requires level 60 When struck in combat has a 1% chance of reducing all melee damage taken by 25 for 10 sec. (Proc chance: 1%)"
+  },
+  "15600": {
+   "name": "Hand of Justice",
+   "text": "Requires level 60 2% chance on melee hit to gain 1 extra attack. (Proc chance: 2%, 2s cooldown)"
+  },
+  "15693": {
+   "name": "Increased Armor 150",
+   "text": "Requires Paladin +150 Armor."
+  },
+  "15696": {
+   "name": "Increase Healing 53",
+   "text": "Increases healing done by spells and effects by up to 53."
+  },
+  "15714": {
+   "name": "Increase Spell Dam 22",
+   "text": "Increases damage and healing done by magical spells and effects by up to 22."
+  },
+  "15715": {
+   "name": "Increase Spell Dam 25",
+   "text": "Increases damage and healing done by magical spells and effects by up to 25."
+  },
+  "15717": {
+   "name": "Increased Dagger",
+   "text": "Increased Daggers +6."
+  },
+  "15760": {
+   "name": "Increased 1H Mace",
+   "text": "Increased Maces +4."
+  },
+  "15763": {
+   "name": "Increased 1H Sword",
+   "text": "Increased Swords +6."
+  },
+  "15768": {
+   "name": "Increased 2H Axe",
+   "text": "Increased Two-handed Axes +10."
+  },
+  "15771": {
+   "name": "Increased 2H Sword",
+   "text": "Increased Two-handed Swords +8."
+  },
+  "15776": {
+   "name": "Increased Dagger",
+   "text": "Increased Daggers +4."
+  },
+  "15806": {
+   "name": "Attack Power 34",
+   "text": "+34 Attack Power."
+  },
+  "15807": {
+   "name": "Attack Power 32",
+   "text": "+32 Attack Power."
+  },
+  "15808": {
+   "name": "Attack Power 38",
+   "text": "+38 Attack Power."
+  },
+  "15809": {
+   "name": "Attack Power 42",
+   "text": "+42 Attack Power."
+  },
+  "15810": {
+   "name": "Attack Power 44",
+   "text": "+44 Attack Power."
+  },
+  "15811": {
+   "name": "Attack Power 46",
+   "text": "+46 Attack Power."
+  },
+  "15812": {
+   "name": "Attack Power 52",
+   "text": "+52 Attack Power."
+  },
+  "15813": {
+   "name": "Attack Power 54",
+   "text": "+54 Attack Power."
+  },
+  "15814": {
+   "name": "Attack Power 56",
+   "text": "+56 Attack Power."
+  },
+  "15815": {
+   "name": "Attack Power 58",
+   "text": "+58 Attack Power."
+  },
+  "15816": {
+   "name": "Attack Power 62",
+   "text": "+62 Attack Power."
+  },
+  "15817": {
+   "name": "Attack Power 64",
+   "text": "+64 Attack Power."
+  },
+  "15818": {
+   "name": "Attack Power 66",
+   "text": "+66 Attack Power."
+  },
+  "15821": {
+   "name": "Attack Power 72",
+   "text": "+72 Attack Power."
+  },
+  "15824": {
+   "name": "Attack Power 76",
+   "text": "+76 Attack Power."
+  },
+  "15826": {
+   "name": "Attack Power 80",
+   "text": "+80 Attack Power."
+  },
+  "15829": {
+   "name": "Attack Power 86",
+   "text": "+86 Attack Power."
+  },
+  "15874": {
+   "name": "Increased 1H Axe",
+   "text": "Increased Axes +7."
+  },
+  "16550": {
+   "name": "Bonespike",
+   "text": "Requires level 1 Deals 60 to 90 damage when you are the victim of a critical melee strike."
+  },
+  "16611": {
+   "name": "Demon Forged Breastplate",
+   "text": "Instant When struck has a 3% chance of stealing 120 life from the attacker over 4 sec. (Proc chance: 3%)"
+  },
+  "16615": {
+   "name": "Add Lightning Dam - Weap 03",
+   "text": "Adds 3 Lightning damage to your melee attacks."
+  },
+  "16620": {
+   "name": "Proc Self Invulnerability",
+   "text": "When struck in combat has a 5% chance to make you invulnerable to melee damage for 3 sec. This effect can only occur once every 30 sec. (Proc chance: 5%, 30s cooldown)"
+  },
+  "16638": {
+   "name": "Increase Nature Dam 34",
+   "text": "Increases damage done by Nature spells and effects by up to 34."
+  },
+  "16718": {
+   "name": "Pip's Skinner",
+   "text": "Skinning +10."
+  },
+  "17178": {
+   "name": "Alex's Audacity",
+   "text": "Defense +1000. Consider yourself born again hardcore!"
+  },
+  "17280": {
+   "name": "Increase Spell Dam 43",
+   "text": "Increases damage and healing done by magical spells and effects by up to 43."
+  },
+  "17319": {
+   "name": "Undead Slayer 81",
+   "text": "+81 Attack Power when fighting Undead."
+  },
+  "17320": {
+   "name": "Increase Healing 84",
+   "text": "Increases healing done by spells and effects by up to 84."
+  },
+  "17350": {
+   "name": "Argent Dawn",
+   "text": "Requires level 55 Has a 1% chance when struck in combat of increasing chance to block by 50% for 10 sec. (Proc chance: 1%)"
+  },
+  "17367": {
+   "name": "Increase Spell Dam 32",
+   "text": "Increases damage and healing done by magical spells and effects by up to 32."
+  },
+  "17371": {
+   "name": "Increase Healing 44",
+   "text": "Requires Druid Increases healing done by spells and effects by up to 44."
+  },
+  "17482": {
+   "name": "Beast Slaying 48",
+   "text": "+48 Attack Power when fighting Beasts."
+  },
+  "17493": {
+   "name": "Increase Spell Dam 44",
+   "text": "Increases damage and healing done by magical spells and effects by up to 44."
+  },
+  "17495": {
+   "name": "Crest of Retribution",
+   "text": "Requires level 60 Deals 5 to 35 damage every time you block."
+  },
+  "17623": {
+   "name": "Visions of the Past",
+   "text": "Instant"
+  },
+  "17625": {
+   "name": "Unholy Aura",
+   "text": "Requires level 50 Increases movement speed and life regeneration rate."
+  },
+  "17746": {
+   "name": "Stealth 5",
+   "text": "Requires level 1 Increases your effective stealth level by 1."
+  },
+  "17747": {
+   "name": "Increase Fire Dam 23",
+   "text": "Increases damage done by Fire spells and effects by up to 23."
+  },
+  "17768": {
+   "name": "Wolfshead Helm",
+   "text": "Requires Druid When shapeshifting into Cat form the Druid gains 20 energy, when shapeshifting into Bear form the Druid gains 5 rage."
+  },
+  "17818": {
+   "name": "Increased Bow",
+   "text": "Increased Bows +8."
+  },
+  "17819": {
+   "name": "Increase Nature Dam 29",
+   "text": "Increases damage done by Nature spells and effects by up to 29."
+  },
+  "17829": {
+   "name": "Increase Arcane Dam 34",
+   "text": "Increases damage done by Arcane spells and effects by up to 34."
+  },
+  "17830": {
+   "name": "Increase Arcane Dam 36",
+   "text": "Increases damage done by Arcane spells and effects by up to 36."
+  },
+  "17866": {
+   "name": "Increase Fire Dam 24",
+   "text": "Increases damage done by Fire spells and effects by up to 24."
+  },
+  "17867": {
+   "name": "Increase Fire Dam 26",
+   "text": "Increases damage done by Fire spells and effects by up to 26."
+  },
+  "17868": {
+   "name": "Increase Fire Dam 27",
+   "text": "Increases damage done by Fire spells and effects by up to 27."
+  },
+  "17871": {
+   "name": "Increase Fire Dam 33",
+   "text": "Increases damage done by Fire spells and effects by up to 33."
+  },
+  "17872": {
+   "name": "Increase Fire Dam 34",
+   "text": "Increases damage done by Fire spells and effects by up to 34."
+  },
+  "17873": {
+   "name": "Increase Fire Dam 36",
+   "text": "Increases damage done by Fire spells and effects by up to 36."
+  },
+  "17875": {
+   "name": "Increase Fire Dam 40",
+   "text": "Increases damage done by Fire spells and effects by up to 40."
+  },
+  "17878": {
+   "name": "Increase Fire Dam 43",
+   "text": "Increases damage done by Fire spells and effects by up to 43."
+  },
+  "17890": {
+   "name": "Increase Frost Dam 24",
+   "text": "Increases damage done by Frost spells and effects by up to 24."
+  },
+  "17891": {
+   "name": "Increase Frost Dam 26",
+   "text": "Increases damage done by Frost spells and effects by up to 26."
+  },
+  "17896": {
+   "name": "Increase Frost Dam 34",
+   "text": "Increases damage done by Frost spells and effects by up to 34."
+  },
+  "17897": {
+   "name": "Increase Frost Dam 36",
+   "text": "Increases damage done by Frost spells and effects by up to 36."
+  },
+  "17899": {
+   "name": "Increase Frost Dam 39",
+   "text": "Increases damage done by Frost spells and effects by up to 39."
+  },
+  "17900": {
+   "name": "Increase Frost Dam 40",
+   "text": "Increases damage done by Frost spells and effects by up to 40."
+  },
+  "17901": {
+   "name": "Increase Frost Dam 41",
+   "text": "Increases damage done by Frost spells and effects by up to 41."
+  },
+  "17902": {
+   "name": "Increase Frost Dam 43",
+   "text": "Increases damage done by Frost spells and effects by up to 43."
+  },
+  "17988": {
+   "name": "Increase Nature Dam 24",
+   "text": "Increases damage done by Nature spells and effects by up to 24."
+  },
+  "17993": {
+   "name": "Increase Nature Dam 33",
+   "text": "Increases damage done by Nature spells and effects by up to 33."
+  },
+  "17997": {
+   "name": "Increase Nature Dam 40",
+   "text": "Increases damage done by Nature spells and effects by up to 40."
+  },
+  "18008": {
+   "name": "Increase Shadow Dam 26",
+   "text": "Increases damage done by Shadow spells and effects by up to 26."
+  },
+  "18009": {
+   "name": "Increase Shadow Dam 27",
+   "text": "Increases damage done by Shadow spells and effects by up to 27."
+  },
+  "18011": {
+   "name": "Increase Shadow Dam 30",
+   "text": "Increases damage done by Shadow spells and effects by up to 30."
+  },
+  "18013": {
+   "name": "Increase Shadow Dam 33",
+   "text": "Increases damage done by Shadow spells and effects by up to 33."
+  },
+  "18014": {
+   "name": "Increase Shadow Dam 34",
+   "text": "Increases damage done by Shadow spells and effects by up to 34."
+  },
+  "18015": {
+   "name": "Increase Shadow Dam 36",
+   "text": "Increases damage done by Shadow spells and effects by up to 36."
+  },
+  "18018": {
+   "name": "Increase Shadow Dam 40",
+   "text": "Increases damage done by Shadow spells and effects by up to 40."
+  },
+  "18020": {
+   "name": "Increase Shadow Dam 43",
+   "text": "Increases damage done by Shadow spells and effects by up to 43."
+  },
+  "18029": {
+   "name": "Increase Healing 35",
+   "text": "Increases healing done by spells and effects by up to 35."
+  },
+  "18030": {
+   "name": "Increase Healing 37",
+   "text": "Increases healing done by spells and effects by up to 37."
+  },
+  "18031": {
+   "name": "Increase Healing 40",
+   "text": "Increases healing done by spells and effects by up to 40."
+  },
+  "18032": {
+   "name": "Increase Healing 42",
+   "text": "Increases healing done by spells and effects by up to 42."
+  },
+  "18033": {
+   "name": "Increase Healing 46",
+   "text": "Increases healing done by spells and effects by up to 46."
+  },
+  "18034": {
+   "name": "Increase Healing 48",
+   "text": "Increases healing done by spells and effects by up to 48."
+  },
+  "18035": {
+   "name": "Increase Healing 51",
+   "text": "Increases healing done by spells and effects by up to 51."
+  },
+  "18036": {
+   "name": "Increase Healing 55",
+   "text": "Increases healing done by spells and effects by up to 55."
+  },
+  "18037": {
+   "name": "Increase Healing 57",
+   "text": "Increases healing done by spells and effects by up to 57."
+  },
+  "18038": {
+   "name": "Increase Healing 59",
+   "text": "Increases healing done by spells and effects by up to 59."
+  },
+  "18039": {
+   "name": "Increase Healing 62",
+   "text": "Increases healing done by spells and effects by up to 62."
+  },
+  "18040": {
+   "name": "Increase Healing 64",
+   "text": "Increases healing done by spells and effects by up to 64."
+  },
+  "18041": {
+   "name": "Increase Healing 66",
+   "text": "Increases healing done by spells and effects by up to 66."
+  },
+  "18042": {
+   "name": "Increase Healing 68",
+   "text": "Increases healing done by spells and effects by up to 68."
+  },
+  "18043": {
+   "name": "Increase Healing 70",
+   "text": "Requires Priest Increases healing done by spells and effects by up to 70."
+  },
+  "18044": {
+   "name": "Increase Healing 73",
+   "text": "Increases healing done by spells and effects by up to 73."
+  },
+  "18045": {
+   "name": "Increase Healing 75",
+   "text": "Increases healing done by spells and effects by up to 75."
+  },
+  "18046": {
+   "name": "Increase Healing 77",
+   "text": "Increases healing done by spells and effects by up to 77."
+  },
+  "18049": {
+   "name": "Increase Spell Dam 26",
+   "text": "Increases damage and healing done by magical spells and effects by up to 26."
+  },
+  "18050": {
+   "name": "Increase Spell Dam 33",
+   "text": "Increases damage and healing done by magical spells and effects by up to 33."
+  },
+  "18052": {
+   "name": "Increase Spell Dam 34",
+   "text": "Increases damage and healing done by magical spells and effects by up to 34."
+  },
+  "18053": {
+   "name": "Increase Spell Dam 36",
+   "text": "Increases damage and healing done by magical spells and effects by up to 36."
+  },
+  "18054": {
+   "name": "Increase Spell Dam 37",
+   "text": "Increases damage and healing done by magical spells and effects by up to 37."
+  },
+  "18055": {
+   "name": "Increase Spell Dam 39",
+   "text": "Increases damage and healing done by magical spells and effects by up to 39."
+  },
+  "18056": {
+   "name": "Increase Spell Dam 40",
+   "text": "Increases damage and healing done by magical spells and effects by up to 40."
+  },
+  "18057": {
+   "name": "Increase Spell Dam 41",
+   "text": "Increases damage and healing done by magical spells and effects by up to 41."
+  },
+  "18067": {
+   "name": "Beast Slaying 45",
+   "text": "+45 Attack Power when fighting Beasts."
+  },
+  "18074": {
+   "name": "Undead Slayer 30",
+   "text": "+30 Attack Power when fighting Undead."
+  },
+  "18076": {
+   "name": "Beast Slaying 72",
+   "text": "+72 Attack Power when fighting Beasts."
+  },
+  "18079": {
+   "name": "Demon Slaying 33",
+   "text": "Requires level 1 +33 Attack Power when fighting Demons."
+  },
+  "18087": {
+   "name": "Demon Slaying 78",
+   "text": "Requires level 1 +78 Attack Power when fighting Demons."
+  },
+  "18097": {
+   "name": "The Green Tower",
+   "text": "When struck in combat has a 1% chance of raising a thorny shield that inflicts 3 Nature damage to attackers when hit and increases Nature resistance by 50 for 30 sec. (Proc chance: 1%)"
+  },
+  "18098": {
+   "name": "Undead Slayer 45",
+   "text": "+45 Attack Power when fighting Undead."
+  },
+  "18185": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +11."
+  },
+  "18196": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +15."
+  },
+  "18198": {
+   "name": "Undead Slayer 66",
+   "text": "+66 Attack Power when fighting Undead."
+  },
+  "18201": {
+   "name": "Beast Slaying 24",
+   "text": "Attack Power increased by 24 when fighting Beasts."
+  },
+  "18207": {
+   "name": "Beast Slaying 60",
+   "text": "+60 Attack Power when fighting Beasts."
+  },
+  "18212": {
+   "name": "Demon Slaying 99",
+   "text": "Requires level 1 +99 Attack Power when fighting Demons."
+  },
+  "18369": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +9."
+  },
+  "18378": {
+   "name": "Increased Mana Regen",
+   "text": "Requires Mage Restores 8 mana per 5 sec."
+  },
+  "18379": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 6 mana per 5 sec."
+  },
+  "18382": {
+   "name": "Increased Critical Spell",
+   "text": "Improves your chance to get a critical strike with spells by 2%."
+  },
+  "18384": {
+   "name": "Increased Critical Spell",
+   "text": "Improves your chance to get a critical strike with spells by 1%."
+  },
+  "18388": {
+   "name": "Quick Fade",
+   "text": "Requires Priest Reduces the cooldown of your Fade ability by 2 sec."
+  },
+  "18676": {
+   "name": "Increased All Resist 05",
+   "text": "+5 All Resistances."
+  },
+  "18764": {
+   "name": "Fungal Regrowth",
+   "text": "Requires level 25 Restores 3 health every 4 sec."
+  },
+  "18799": {
+   "name": "Freeze",
+   "text": "Requires level 50 When struck in combat has a 1% chance of inflicting 50 Frost damage to the attacker and freezing them for 5 sec. (Proc chance: 1%)"
+  },
+  "18815": {
+   "name": "Drain Life",
+   "text": "Requires level 60 When struck in combat has a 3% chance of stealing 35 life from target enemy. (Proc chance: 3%)"
+  },
+  "18816": {
+   "name": "Flamestrike",
+   "text": "Requires level 60 When struck in combat has a 1% chance of dealing 75 to 125 Fire damage to all targets around you. (Proc chance: 1%)"
+  },
+  "18985": {
+   "name": "Resist Silence",
+   "text": "Requires level 50 Increases your resistance to silence by 5%."
+  },
+  "19380": {
+   "name": "Beast Slaying 33",
+   "text": "+33 Attack Power when fighting Beasts."
+  },
+  "19409": {
+   "name": "Bone Armor",
+   "text": "Requires level 50 When struck in combat has a 3% chance to encase the caster in bone, increasing armor by 150 for 20 sec. (Proc chance: 3%)"
+  },
+  "19691": {
+   "name": "Beast Slaying 18",
+   "text": "Attack Power increased by 18 when fighting Beasts."
+  },
+  "19786": {
+   "name": "Resist Silence",
+   "text": "Increases your resistance to silence effects by 7%."
+  },
+  "20732": {
+   "name": "Attack Power 15",
+   "text": "+15 Attack Power."
+  },
+  "20847": {
+   "name": "The Lion Horn of Stormwind",
+   "text": "Requires level 60 When struck in combat has a 1% chance of increasing all party member's armor by 250 for 30 sec. (Proc chance: 1%)"
+  },
+  "20885": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 8 health per 5 sec."
+  },
+  "20886": {
+   "name": "Thorns Dmg +3",
+   "text": "Requires level 55 When struck in combat inflicts 3 Arcane damage to the attacker."
+  },
+  "20959": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 10 mana per 5 sec."
+  },
+  "20969": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 5 health every 5 sec."
+  },
+  "21142": {
+   "name": "Immolation",
+   "text": "Requires level 50 Deals 5 Fire damage to anyone who strikes you with a melee attack."
+  },
+  "21185": {
+   "name": "Spinal Reaper",
+   "text": "Requires level 60 Restores 150 mana or 20 rage when you kill a target that gives experience; this effect cannot occur more than once every 10 seconds. (10s cooldown)"
+  },
+  "21346": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 2 health per 5 sec."
+  },
+  "21347": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 4 health per 5 sec."
+  },
+  "21348": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 6 health per 5 sec."
+  },
+  "21352": {
+   "name": "Decreased Parry 1",
+   "text": "Decreases your chance to parry an attack by 1%."
+  },
+  "21360": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 2 mana per 5 sec."
+  },
+  "21361": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 3 mana per 5 sec."
+  },
+  "21362": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 4 mana per 5 sec."
+  },
+  "21363": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 5 mana per 5 sec."
+  },
+  "21364": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 7 mana per 5 sec."
+  },
+  "21365": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 9 mana per 5 sec."
+  },
+  "21366": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 11 mana per 5 sec."
+  },
+  "21409": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +13."
+  },
+  "21410": {
+   "name": "Increased Defense",
+   "text": "Increased Defense +14."
+  },
+  "21429": {
+   "name": "Attack Power Ranged 10",
+   "text": "+10 ranged Attack Power."
+  },
+  "21431": {
+   "name": "Attack Power Ranged 14",
+   "text": "+14 ranged Attack Power."
+  },
+  "21432": {
+   "name": "Attack Power Ranged 17",
+   "text": "+17 ranged Attack Power."
+  },
+  "21433": {
+   "name": "Attack Power Ranged 19",
+   "text": "+19 ranged Attack Power."
+  },
+  "21434": {
+   "name": "Attack Power Ranged 22",
+   "text": "+22 ranged Attack Power."
+  },
+  "21438": {
+   "name": "Attack Power Ranged 31",
+   "text": "+31 ranged Attack Power."
+  },
+  "21439": {
+   "name": "Attack Power Ranged 34",
+   "text": "+34 ranged Attack Power."
+  },
+  "21440": {
+   "name": "Attack Power Ranged 36",
+   "text": "+36 ranged Attack Power."
+  },
+  "21442": {
+   "name": "Attack Power Ranged 41",
+   "text": "+41 ranged Attack Power."
+  },
+  "21445": {
+   "name": "Attack Power Ranged 48",
+   "text": "Requires Hunter +48 ranged Attack Power."
+  },
+  "21473": {
+   "name": "Increased Block 2",
+   "text": "Increases your chance to block attacks with a shield by 2%."
+  },
+  "21475": {
+   "name": "Increased Block 3",
+   "text": "Increases your chance to block attacks with a shield by 3%."
+  },
+  "21476": {
+   "name": "Increased Block 3",
+   "text": "Increases your chance to block attacks with a shield by 3%."
+  },
+  "21477": {
+   "name": "Increased Block 3",
+   "text": "Increases your chance to block attacks with a shield by 3%."
+  },
+  "21485": {
+   "name": "Increased Block 5",
+   "text": "Increases your chance to block attacks with a shield by 5%."
+  },
+  "21509": {
+   "name": "Increase Holy Dam 16",
+   "text": "Increases damage done by Holy spells and effects by up to 16."
+  },
+  "21518": {
+   "name": "Increase Holy Dam 29",
+   "text": "Increases damage done by Holy spells and effects by up to 29."
+  },
+  "21593": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 3 health per 5 sec."
+  },
+  "21595": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 4 health per 5 sec."
+  },
+  "21596": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 5 health per 5 sec."
+  },
+  "21598": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 6 health per 5 sec."
+  },
+  "21599": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 6 health per 5 sec."
+  },
+  "21600": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 7 health per 5 sec."
+  },
+  "21601": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 7 health per 5 sec."
+  },
+  "21618": {
+   "name": "Increased Mana Regen",
+   "text": "Requires Priest Restores 4 mana per 5 sec."
+  },
+  "21619": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 4 mana per 5 sec."
+  },
+  "21620": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 5 mana per 5 sec."
+  },
+  "21623": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 2 mana per 5 sec."
+  },
+  "21624": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 2 mana per 5 sec."
+  },
+  "21625": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 3 mana per 5 sec."
+  },
+  "21626": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 6 mana per 5 sec."
+  },
+  "21627": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 6 mana per 5 sec."
+  },
+  "21628": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 7 mana per 5 sec."
+  },
+  "21629": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 8 mana per 5 sec."
+  },
+  "21631": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 9 mana per 5 sec."
+  },
+  "21632": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 10 mana per 5 sec."
+  },
+  "21633": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 10 mana per 5 sec."
+  },
+  "21634": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 11 mana per 5 sec."
+  },
+  "21635": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 12 mana per 5 sec."
+  },
+  "21636": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 12 mana per 5 sec."
+  },
+  "21640": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 14 mana per 5 sec."
+  },
+  "21641": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 14 mana per 5 sec."
+  },
+  "21643": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 15 mana per 5 sec."
+  },
+  "21958": {
+   "name": "Stout Heart",
+   "text": "Requires level 1 Increases your chance to resist Stun and Fear effects by 1%."
+  },
+  "21969": {
+   "name": "Mark of the Chosen",
+   "text": "Requires level 1 Has a 2% chance when struck in combat of increasing all stats by 25 for 1 min. (Proc chance: 2%)"
+  },
+  "21978": {
+   "name": "Engulfing Shadows",
+   "text": "30 yd range Chance on landing a damaging spell to deal 100 Shadow damage and restore 100 mana to you. (Proc chance: 10%)"
+  },
+  "21991": {
+   "name": "Talisman of Binding",
+   "text": "Requires level 55 When struck in combat inflicts 4 Nature damage to the attacker."
+  },
+  "22188": {
+   "name": "Increased Crossbow",
+   "text": "Increased Crossbows +4."
+  },
+  "22618": {
+   "name": "Force Reactive Disk",
+   "text": "10 yd range Instant When the shield blocks it releases an electrical charge that damages all nearby enemies. This also has a chance of damaging the shield. (1s cooldown)"
+  },
+  "22620": {
+   "name": "Force Reactive Disk",
+   "text": "10 yd range Instant (Proc chance: 50%, 1s cooldown)"
+  },
+  "22683": {
+   "name": "Onyxia Scale Cloak",
+   "text": "Protects the wearer from being fully engulfed by Shadow Flame."
+  },
+  "22778": {
+   "name": "Hamstring Rage Reduction",
+   "text": "Requires Warrior Hamstring Rage cost reduced by 3."
+  },
+  "22801": {
+   "name": "Ghost Wolf Speed",
+   "text": "Requires Shaman Increases the speed of your Ghost Wolf ability by 15%."
+  },
+  "22811": {
+   "name": "Increased Crossbow",
+   "text": "Increased Crossbows +2."
+  },
+  "22836": {
+   "name": "Elemental Slaying 36",
+   "text": "Requires level 1 +36 Attack Power when fighting Elementals."
+  },
+  "22849": {
+   "name": "Increase Spell Dam Undead 35",
+   "text": "Increases damage done to Undead by magical spells and effects by up to 35."
+  },
+  "22852": {
+   "name": "Block Value 23",
+   "text": "Increases the block value of your shield by 23."
+  },
+  "22855": {
+   "name": "Increased Imp Firebolt Damage",
+   "text": "Requires Warlock Increases the damage of your Imp's Firebolt spell by 8."
+  },
+  "22912": {
+   "name": "Block Value 18",
+   "text": "Increases the block value of your shield by 18."
+  },
+  "22988": {
+   "name": "Illidan's Fury",
+   "text": "Instant Consumed by the fury of Illidan: 1400 Attack Power bonus versus Demons. 20% bonus chance to hit. 30% melee haste."
+  },
+  "23037": {
+   "name": "Mana Shield Absorb Increase",
+   "text": "Requires Mage Requires level 1 Increases the damage absorbed by your Mana Shield by 285."
+  },
+  "23043": {
+   "name": "Mind Blast Cast Pushback Reduction",
+   "text": "Requires Priest Gives you a 50% chance to avoid interruption caused by damage while casting Mind Blast."
+  },
+  "23046": {
+   "name": "Searing Pain Cast Pushback Reduction",
+   "text": "Requires Warlock Gives you a 50% chance to avoid interruption caused by damage while casting Searing Pain."
+  },
+  "23049": {
+   "name": "Sprint Duration Increase",
+   "text": "Requires Rogue Increases the duration of your Sprint ability by 3 sec."
+  },
+  "23101": {
+   "name": "Eye of Divinity",
+   "text": "Instant Requires Priest"
+  },
+  "23157": {
+   "name": "Arcane Shot Mana Reduction",
+   "text": "Requires Hunter Reduces the mana cost of your Arcane Shot by 15."
+  },
+  "23172": {
+   "name": "Block Value 10",
+   "text": "Increases the block value of your shield by 10."
+  },
+  "23181": {
+   "name": "Block Value 24",
+   "text": "Increases the block value of your shield by 24."
+  },
+  "23203": {
+   "name": "Block Value 15",
+   "text": "Requires Paladin Increases the block value of your shield by 15."
+  },
+  "23210": {
+   "name": "Vitality",
+   "text": "Requires level 25 Restores 16 health per 5 sec."
+  },
+  "23212": {
+   "name": "Increased Mana Regen",
+   "text": "Restores 16 mana per 5 sec."
+  },
+  "23217": {
+   "name": "Stealth Detection",
+   "text": "Requires level 1 Slightly increases your stealth detection."
+  },
+  "23236": {
+   "name": "Benediction",
+   "text": "Requires Priest Increases the critical effect chance of your Holy spells by 2%."
+  },
+  "23264": {
+   "name": "Increase Healing 106",
+   "text": "Increases healing done by spells and effects by up to 106."
+  },
+  "23265": {
+   "name": "Increase Shadow Dam 69",
+   "text": "Increases damage done by Shadow spells and effects by up to 69."
+  },
+  "23266": {
+   "name": "Fiery Aura",
+   "text": "Requires level 55 When struck in combat inflicts 13 Fire damage to the attacker."
+  },
+  "23300": {
+   "name": "Seal of the Crusader Judgement Increase",
+   "text": "Requires Paladin Increases the Holy damage bonus of your Judgement of the Crusader by 20."
+  },
+  "23434": {
+   "name": "Increased Critical Spell",
+   "text": "Improves your chance to get a critical strike with spells by 50%."
+  },
+  "23515": {
+   "name": "Block Value 14",
+   "text": "Increases the block value of your shield by 14."
+  },
+  "23516": {
+   "name": "Block Value 27",
+   "text": "Increases the block value of your shield by 27."
+  },
+  "23562": {
+   "name": "Block Value 30",
+   "text": "Increases the block value of your shield by 30."
+  },
+  "23593": {
+   "name": "Increase Healing 92",
+   "text": "Increases healing done by spells and effects by up to 92."
+  },
+  "23594": {
+   "name": "Increase Shadow Dam 64",
+   "text": "Increases damage done by Shadow spells and effects by up to 64."
+  },
+  "23686": {
+   "name": "Lightning Strike",
+   "text": "Requires level 60 Chance to strike your melee target with lightning for 200 to 300 Nature damage."
+  },
+  "23688": {
+   "name": "Aura of the Blue Dragon",
+   "text": "2% chance on successful spellcast to allow 100% of your Mana regeneration to continue while casting for 15 sec. (Proc chance: 2%)"
+  },
+  "23689": {
+   "name": "Heroism",
+   "text": "Requires level 50 Sometimes heals bearer of 120 to 180 damage when damaging an enemy in melee."
+  },
+  "23701": {
+   "name": "Twisting Nether",
+   "text": "Requires level 60 Gives the wearer a 10% chance of being able to resurrect with 20% health and mana."
+  },
+  "23727": {
+   "name": "Increased Spell Hit Chance 1",
+   "text": "Improves your chance to hit with spells by 1%."
+  },
+  "23728": {
+   "name": "Increase Spell Dam 84",
+   "text": "Increases damage and healing done by magical spells and effects by up to 84."
+  },
+  "23729": {
+   "name": "Increased Spell Hit Chance 2",
+   "text": "Improves your chance to hit with spells by 2%."
+  },
+  "23730": {
+   "name": "Increase Spell Dam 64",
+   "text": "Increases damage and healing done by magical spells and effects by up to 64."
+  },
+  "23731": {
+   "name": "Block Value 19",
+   "text": "Increases the block value of your shield by 19."
+  },
+  "23732": {
+   "name": "Increase Spell Dam 56",
+   "text": "Increases damage and healing done by magical spells and effects by up to 56."
+  },
+  "23929": {
+   "name": "Increase Spell Dam 71",
+   "text": "Increases damage and healing done by magical spells and effects by up to 71."
+  },
+  "23930": {
+   "name": "Seal of the Dawn",
+   "text": "+81 Attack Power when fighting Undead. It also allows the acquisition of Scourgestones on behalf of the Argent Dawn."
+  },
+  "23990": {
+   "name": "Item - Minor Run Speed",
+   "text": "Run speed increased slightly."
+  },
+  "24188": {
+   "name": "Improved Hammer of Justice",
+   "text": "Requires Paladin Increases the duration of Hammer of Justice by 0.5 sec."
+  },
+  "24191": {
+   "name": "Improved Power Word: Shield",
+   "text": "Requires Priest Increases the amount of damage absorbed by Power Word: Shield by 35."
+  },
+  "24196": {
+   "name": "Increase Spell Dam 47",
+   "text": "Increases damage and healing done by magical spells and effects by up to 47."
+  },
+  "24197": {
+   "name": "Increase Spell Dam Undead 48",
+   "text": "Increases damage done to Undead by magical spells and effects by up to 48."
+  },
+  "24198": {
+   "name": "Rune of the Dawn",
+   "text": "Increases damage done to Undead by magical spells and effects by up to 48. It also allows the acquisition of Scourgestones on behalf of the Argent Dawn."
+  },
+  "24243": {
+   "name": "Increase Spell Dam 840",
+   "text": "Increases damage and healing done by magical spells and effects by up to 840."
+  },
+  "24291": {
+   "name": "Dragon Slaying 48",
+   "text": "+48 Attack Power when fighting Dragonkin."
+  },
+  "24292": {
+   "name": "Dragon Slaying 117",
+   "text": "Requires level 1 +117 Attack Power when fighting Dragonkin."
+  },
+  "24301": {
+   "name": "Fishing Skill +35",
+   "text": "Increased Fishing +35."
+  },
+  "24350": {
+   "name": "Safe Fall",
+   "text": "Requires Rogue Requires level 52 Reduces damage from falling."
+  },
+  "24392": {
+   "name": "Frosty Zap",
+   "text": "Requires Mage Your Frostbolt spells have a 6% chance to restore 50 mana when cast."
+  },
+  "24426": {
+   "name": "Increased Critical Holy Spells",
+   "text": "Requires Priest Increases the critical effect chance of your Holy spells by 1%."
+  },
+  "24428": {
+   "name": "Improved Hamstring",
+   "text": "Requires Warrior Reduces the cost of your Hamstring ability by 2 rage points."
+  },
+  "24429": {
+   "name": "Improved Counterspell",
+   "text": "Requires Mage Reduces the cooldown of Counterspell by 2 sec."
+  },
+  "24430": {
+   "name": "Improved Rain of Fire/Hellfire",
+   "text": "Requires Warlock Increases the radius of Rain of Fire and Hellfire by 1 yard."
+  },
+  "24432": {
+   "name": "Improved Feign Death",
+   "text": "Requires Hunter Decreases the cooldown of Feign Death by 2 sec."
+  },
+  "24433": {
+   "name": "Improved Wrath/Starfire",
+   "text": "Requires Druid Increases the critical hit chance of Wrath and Starfire by 2%."
+  },
+  "24434": {
+   "name": "Improved Kick",
+   "text": "Requires Rogue Decreases the cooldown of Kick by 0.5 sec."
+  },
+  "24436": {
+   "name": "Copy of Improved Mana/Health Totems",
+   "text": "Requires Shaman Decreases the mana cost of your Healing Stream and Mana Spring totems by 20."
+  },
+  "24591": {
+   "name": "Improved Skinning",
+   "text": "Skinning +10."
+  },
+  "24595": {
+   "name": "Increase Spell Dam 24",
+   "text": "Increases damage and healing done by magical spells and effects by up to 24."
+  },
+  "24697": {
+   "name": "Attack Power - Feral (+280)",
+   "text": "Requires Cat Form, Bear Form, Dire Bear Form +280 Attack Power in Cat, Bear, and Dire Bear forms only."
+  },
+  "24994": {
+   "name": "Attack Power - Feral (+154)",
+   "text": "Requires Cat Form, Bear Form, Dire Bear Form +154 Attack Power in Cat, Bear, and Dire Bear forms only."
+  },
+  "25036": {
+   "name": "Block Value 12",
+   "text": "Increases the block value of your shield by 12."
+  },
+  "25669": {
+   "name": "Decapitate",
+   "text": "5 sec cooldown Chance to decapitate the target on a melee swing, causing 452 to 676 damage."
+  },
+  "25767": {
+   "name": "Mystical Disjunction",
+   "text": "Gives a chance when your harmful spells land to reduce the magical resistances of your spell targets by 50 for 8 sec. (Proc chance: 15%)"
+  },
+  "25901": {
+   "name": "Weapon Damage 04",
+   "text": "+4 Weapon Damage."
+  },
+  "25906": {
+   "name": "Spell Blasting",
+   "text": "Gives a chance when your harmful spells land to increase the damage of your spells and effects by 132 for 10 sec. (Proc chance: 5%)"
+  },
+  "25975": {
+   "name": "Increased Spell Penetration 10",
+   "text": "Decreases the magical resistances of your spell targets by 10."
+  },
+  "26142": {
+   "name": "Increase Spell Dam 53",
+   "text": "Increases damage and healing done by magical spells and effects by up to 53."
+  },
+  "26153": {
+   "name": "Attack Power - Feral (+140)",
+   "text": "Requires Cat Form, Bear Form, Dire Bear Form +140 Attack Power in Cat, Bear, and Dire Bear forms only."
+  },
+  "26154": {
+   "name": "Increase Healing 90",
+   "text": "Increases healing done by spells and effects by up to 90."
+  },
+  "26155": {
+   "name": "Increase Spell Dam 59",
+   "text": "Increases damage and healing done by magical spells and effects by up to 59."
+  },
+  "26158": {
+   "name": "Increase Spell Dam 60",
+   "text": "Increases damage and healing done by magical spells and effects by up to 60."
+  },
+  "26208": {
+   "name": "Resist Silence",
+   "text": "Increases your resistance to silence effects by 10%."
+  },
+  "26228": {
+   "name": "Increase Healing 121",
+   "text": "Increases healing done by spells and effects by up to 121."
+  },
+  "26283": {
+   "name": "Increased Spell Penetration 20",
+   "text": "Decreases the magical resistances of your spell targets by 20."
+  },
+  "26395": {
+   "name": "Increase Spell Dam 72",
+   "text": "Increases damage and healing done by magical spells and effects by up to 72."
+  },
+  "26405": {
+   "name": "Increase Fire Dam 57",
+   "text": "Increases damage done by Fire spells and effects by up to 57."
+  },
+  "26460": {
+   "name": "Increase Spell Dam 76",
+   "text": "Increases damage and healing done by magical spells and effects by up to 76."
+  },
+  "26461": {
+   "name": "Increase Healing 143",
+   "text": "Increases healing done by spells and effects by up to 143."
+  },
+  "26814": {
+   "name": "Increase Healing 187",
+   "text": "Increases healing done by spells and effects by up to 187."
+  },
+  "27037": {
+   "name": "Stealth +8",
+   "text": "Requires level 1 Increases your effective stealth level."
+  },
+  "27038": {
+   "name": "Increased Pet Health +3%",
+   "text": "Requires Hunter Increases your pet's maximum health by 3%."
+  },
+  "27043": {
+   "name": "Increased Pet Crit +2%",
+   "text": "Requires Hunter Increases your pet's critical strike chance by 2%."
+  },
+  "27206": {
+   "name": "Increased Pet Damage +3%",
+   "text": "Requires Hunter Increases damage dealt by your pet by 3%."
+  },
+  "27225": {
+   "name": "Increased Pet Armor +10%",
+   "text": "Requires Hunter Increases your pet's armor by 10%."
+  },
+  "27518": {
+   "name": "Spell Damage Reduction",
+   "text": "Spell Damage received is reduced by 10."
+  },
+  "27522": {
+   "name": "Mana Drain Trigger",
+   "text": "On successful melee or ranged attack gain 8 mana and if possible drain 8 mana from the target."
+  },
+  "27539": {
+   "name": "Obsidian Armor",
+   "text": "When struck by a non-periodic damage spell you have a 30% chance of getting a 6 sec spell shield that absorbs 300 to 500 of that school of damage. (Proc chance: 30%, 10s cooldown)"
+  },
+  "27561": {
+   "name": "Silence Trigger",
+   "text": "When struck by a harmful spell, the caster of that spell has a 5% chance to be silenced for 3 sec. (Proc chance: 5%, 20s cooldown)"
+  },
+  "27656": {
+   "name": "Flame Lash",
+   "text": "Requires level 60 Chance to bathe your melee target in flames for 120 to 180 Fire damage."
+  },
+  "27743": {
+   "name": "Increased Gun",
+   "text": "Increased Guns +8."
+  },
+  "27744": {
+   "name": "Increased Crossbow",
+   "text": "Increased Crossbows +8."
+  },
+  "27797": {
+   "name": "Reduced Reincarnation Cooldown",
+   "text": "Requires Shaman Reduces the cooldown of Reincarnation by 10 minutes."
+  },
+  "27846": {
+   "name": "Faster Healing Touch Cast",
+   "text": "Requires Druid Reduces the casting time of your Healing Touch spell by 0.15 sec."
+  },
+  "27847": {
+   "name": "Cleanse Cost Reduced",
+   "text": "Requires Paladin Reduces the mana cost of your Cleanse spell by 25."
+  },
+  "27848": {
+   "name": "Seal Cost Reduced",
+   "text": "Requires Paladin Reduces the mana cost of your Seal spells by 20."
+  },
+  "27850": {
+   "name": "Devotion Armor Increased",
+   "text": "Requires Paladin Increases the armor from your Devotion Aura by 55."
+  },
+  "27851": {
+   "name": "Reduced Claw and Rake Cost",
+   "text": "Requires Druid Reduces the energy cost of Claw and Rake by 3."
+  },
+  "27853": {
+   "name": "Increased Rejuvenation Healing",
+   "text": "Requires Druid Increases healing done by Rejuvenation by up to 50."
+  },
+  "27855": {
+   "name": "Increased Lesser Healing Wave",
+   "text": "Requires Shaman Increases healing done by Lesser Healing Wave by up to 80."
+  },
+  "27859": {
+   "name": "Increased Shock Damage",
+   "text": "Requires Shaman Increases damage done by Earth Shock, Flame Shock, and Frost Shock by up to 30."
+  },
+  "28112": {
+   "name": "Block Value 21",
+   "text": "Increases the block value of your shield by 21."
+  },
+  "28141": {
+   "name": "Increase Spell Dam 150",
+   "text": "Increases damage and healing done by magical spells and effects by up to 150."
+  },
+  "28142": {
+   "name": "Power of the Guardian",
+   "text": "Instant Requires level 40 Increases the spell critical chance of all party members within 30 yards by 2%."
+  },
+  "28143": {
+   "name": "Power of the Guardian",
+   "text": "Instant Requires level 40 Increases damage and healing done by magical spells and effects of all party members within 30 yards by up to 33."
+  },
+  "28144": {
+   "name": "Power of the Guardian",
+   "text": "Instant Requires level 40 Increases healing done by magical spells and effects of all party members within 30 yards by up to 62."
+  },
+  "28145": {
+   "name": "Power of the Guardian",
+   "text": "Instant Requires level 40 Restores 11 mana per 5 seconds to all party members within 30 yards."
+  },
+  "28152": {
+   "name": "Increase Healing 300",
+   "text": "Increases healing done by spells and effects by up to 300."
+  },
+  "28154": {
+   "name": "Attack Power - Feral (+420)",
+   "text": "Requires Cat Form, Bear Form, Dire Bear Form +420 Attack Power in Cat, Bear, and Dire Bear forms only."
+  },
+  "28155": {
+   "name": "Atiesh Priest Damage/Healing",
+   "text": "Increases your spell damage by up to 120 and your healing by up to 300."
+  },
+  "28264": {
+   "name": "Increase Spell Dam 46",
+   "text": "Increases damage and healing done by magical spells and effects by up to 46."
+  },
+  "28282": {
+   "name": "Ashbringer",
+   "text": "30 yd range Instant Inflicts the will of the Ashbringer upon the wielder."
+  },
+  "28325": {
+   "name": "Block Value 32",
+   "text": "Increases the block value of your shield by 32."
+  },
+  "28347": {
+   "name": "Dimensional Siphon",
+   "text": "Instant Increases melee and ranged attack power by 600."
+  },
+  "28539": {
+   "name": "Multi-Shot Damage Increase",
+   "text": "Requires Hunter Increases the damage done by your Multi-Shot by 4%."
+  },
+  "28686": {
+   "name": "Increase Healing 161",
+   "text": "Increases healing done by spells and effects by up to 161."
+  },
+  "28687": {
+   "name": "Increase Spell Dam 85",
+   "text": "Increases damage and healing done by magical spells and effects by up to 85."
+  },
+  "28693": {
+   "name": "Increase Spell Dam 95",
+   "text": "Increases damage and healing done by magical spells and effects by up to 95."
+  },
+  "28717": {
+   "name": "Attack Power - Feral (+305)",
+   "text": "Requires Cat Form, Bear Form, Dire Bear Form +305 Attack Power in Cat, Bear, and Dire Bear forms only."
+  },
+  "28736": {
+   "name": "Increase Healing 178",
+   "text": "Increases healing done by spells and effects by up to 178."
+  },
+  "28767": {
+   "name": "Increase Spell Dam 51",
+   "text": "Increases damage and healing done by magical spells and effects by up to 51."
+  },
+  "28792": {
+   "name": "Increase Spell Dam 126",
+   "text": "Increases damage and healing done by magical spells and effects by up to 126."
+  },
+  "28799": {
+   "name": "Increased Spell Penetration 25",
+   "text": "Decreases the magical resistances of your spell targets by 25."
+  },
+  "28805": {
+   "name": "Increase Healing 238",
+   "text": "Increases healing done by spells and effects by up to 238."
+  },
+  "28840": {
+   "name": "Attack Power 98",
+   "text": "+98 Attack Power."
+  },
+  "28841": {
+   "name": "Increase Spell Dam 113",
+   "text": "Increases damage and healing done by magical spells and effects by up to 113."
+  },
+  "28847": {
+   "name": "Healing Touch Refund",
+   "text": "Requires Druid Gain up to 25 mana each time you cast Healing Touch."
+  },
+  "28849": {
+   "name": "Lesser Healing Wave",
+   "text": "Requires Shaman Regain up to 10 mana each time you cast Lesser Healing Wave."
+  },
+  "28851": {
+   "name": "Increased Flash of Light Healing",
+   "text": "Requires Paladin Increases healing done by Flash of Light by up to 83."
+  },
+  "28852": {
+   "name": "Improved Seal of the Crusader",
+   "text": "Requires Paladin Increases the melee attack power bonus of your Seal of the Crusader by 48 and the Holy damage increase of your Judgement of the Crusader by 33."
+  },
+  "28853": {
+   "name": "Increased Flash of Light Healing",
+   "text": "Requires Paladin Increases healing done by Flash of Light by up to 53."
+  },
+  "28854": {
+   "name": "Improved Moonfire",
+   "text": "Requires Druid Increases the damage of your Moonfire spell by up to 33."
+  },
+  "28855": {
+   "name": "Reduced Maul and Swipe Cost",
+   "text": "Requires Druid Reduces the rage cost of Maul and Swipe by 3."
+  },
+  "28856": {
+   "name": "Increased Lesser Healing Wave",
+   "text": "Requires Shaman Increases healing done by Lesser Healing Wave by up to 53."
+  },
+  "28857": {
+   "name": "Increased Lightning Damage",
+   "text": "Requires Shaman Increases damage done by Chain Lightning and Lightning Bolt by up to 33."
+  },
+  "28869": {
+   "name": "Spell Penetration 15",
+   "text": "Decreases the magical resistances of your spell targets by 13."
+  },
+  "28870": {
+   "name": "Undead Slayer 60",
+   "text": "+60 Attack Power when fighting Undead."
+  },
+  "28876": {
+   "name": "Increase Spell Dam Undead 26",
+   "text": "Increases damage done to Undead by magical spells and effects by up to 26."
+  },
+  "29112": {
+   "name": "Champion of the Dawn",
+   "text": "+150 Attack Power when fighting Undead and Demons. It also allows the acquisition of Scourgestones on behalf of the Argent Dawn."
+  },
+  "29113": {
+   "name": "Champion of the Dawn",
+   "text": "Increases damage done to Undead and Demons by magical spells and effects by up to 85. It also allows the acquisition of Scourgestones on behalf of the Argent Dawn."
+  },
+  "29150": {
+   "name": "Electric Discharge",
+   "text": "Requires level 60 Chance to discharge electricity causing 100 to 150 Nature damage to your target."
+  },
+  "29162": {
+   "name": "Stygian Grasp",
+   "text": "Instant When struck has a 15% chance of reducing the attacker's movement speed by 50% for 5 secs. (Proc chance: 15%)"
+  },
+  "29369": {
+   "name": "Increase Healing 134",
+   "text": "Increases healing done by spells and effects by up to 134."
+  },
+  "29501": {
+   "name": "Frost Arrow",
+   "text": "Requires level 1 Chance to strike your target with a Frost Arrow for 31 to 45 Frost damage."
+  }
+ }
+}

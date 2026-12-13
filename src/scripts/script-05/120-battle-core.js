@@ -127,7 +127,6 @@
       }
     }
     const classicPhys = classicBlow(src, type);
-    if (src.trainSkill && !classicPhys && !opt.auto && !opt.seal && !opt.refl) mult *= src.trainSkill; /* PLAY-11/12: учебный набор (заклинания, до Э2б) */
     /* Э2б (раздел 18): заклинание героя с рангом Classic бьёт от числа своего ранга (часть d или тик o), с разбросом ранга; остальное —
        от силы опорного заклинания (atk) с его разбросом. Тик по времени не разбросан. */
     const part = !classicPhys && spellPart(src, opt, opt.dot ? 'o' : 'd');

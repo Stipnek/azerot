@@ -74,7 +74,11 @@
     const oneHanded = cls === 'rogue' || (cls === 'warrior' && spec === 'fury' && dual);
     const weapons = { main: oneHanded || shield ? pick('oneHand') : pick('twoHand') || pick('oneHand'), off: oneHanded && dual ? pick('oneHand') : null, ranged: cls === 'hunter' ? pick('ranged') : null };
     if (shield) { const sh = CLASSIC_OUTFITS.shield[q][l - 1]; if (sh) { bonuses.armorFlat += sh[0]; ['strength', 'agility', 'stamina', 'intellect', 'spirit'].forEach(function (k, i) { bonuses[k] += sh[i + 1]; }); } }
-    return { bonuses: bonuses, weapons: weapons };
+    /* Сила заклинаний комплекта (владелец 2026-12-13): у заклинателя (главная характеристика — интеллект) — синий комплект
+       Classic уровня × шаг качества (classic-outfits.json spellPower); лекарь носит вещи на лечение, у них урона заклинаний меньше. */
+    const SP = CLASSIC_OUTFITS.spellPower, heals = (CLASSES[cls].specs[spec] || {}).role === 'heal';
+    const power = primaryKey(cls, spec) === 'intellect' ? { dmg: SP[heals ? 'healDmg' : 'dmg'][q][l - 1], heal: SP[heals ? 'heal' : 'dmg'][q][l - 1] } : null;
+    return { bonuses: bonuses, weapons: weapons, power: power };
   }
   /* STAT-01 Э2б (дизайн, раздел 18; владелец 2026-12-13: «делаем сразу как должно быть»): у каждого заклинания героя — высший
      ранг Classic его уровня (CLASSIC_SPELLS: ранги тренера, без книг AQ40; ниже уровня первого ранга — первый ранг): свой урон,
@@ -108,43 +112,56 @@
     pconsecrate: { d: 0.45, o: 0.4 },
     arcshot: { d: 1.2 }, serpent: { d: 0.4, o: 1.5 }
   });
+  /* Сила заклинаний (вещи) в числе ранга — правила Classic 1.12: прямое — время чтения / 3,5 (не меньше 1,5 с, не больше 3,5 с);
+     по времени — длительность / 15; поддерживаемое — длительность / 3,5, не больше 1; у заклинания с обеими частями каждая часть
+     — её коэффициент² / сумма коэффициентов; по площади — треть; щит — 0,1; ранг ниже 20 уровня — минус 3,75% за каждый уровень. */
+  const CLASSIC_SPELL_AOE = Object.freeze(['cone', 'arcexplosion', 'frostnova', 'hurricane', 'tranq', 'holynova', 'prayer', 'pconsecrate']);
+  function spellCoef(skill, r) {
+    const pen = r.level < 20 ? 1 - (20 - r.level) * 0.0375 : 1, aoe = CLASSIC_SPELL_AOE.indexOf(skill) !== -1 ? 1 / 3 : 1;
+    let d = (r.direct || r.heal) ? Math.min(Math.max(r.cast || 0, 1.5), 3.5) / 3.5 : 0, o = 0;
+    if (r.over) o = r.over.ticks ? Math.min(r.dur || 0, 3.5) / 3.5 : (r.dur || 0) / 15;
+    if (d && o) { const sum = d + o; d = d * d / sum; o = o * o / sum; }
+    return { d: d * pen * aoe, o: o * pen * aoe, a: 0.1 * pen };
+  }
   function spellAvg(r, level) { const lo = CLASSIC.rankAmount(r.min, level), hi = CLASSIC.rankAmount(r.max, level); return { avg: (lo + hi) / 2, spread: hi > lo ? (hi - lo) / (hi + lo) : 0 }; }
   function overTotal(n, level) { return CLASSIC.rankAmount(n, level) * (n.ticks || 1); }
   function rankCost(cls, r, level) { return r.manaPct ? r.manaPct / 100 * CLASSIC.mana(cls, level, 0) : r.mana; }
-  function anchorAt(cls, list, level) {
+  function anchorAt(cls, list, level, power) {
     let best = null;
     list.forEach(function (a) { const r = CLASSIC.spellRank(CLASSIC_SPELLS[a[0]].ranks, level); if (!best || (r.level <= level && r.level > best.rank.level)) best = { a: a, rank: r }; });
-    const r = best.rank, v = spellAvg(r.direct, level);
+    const r = best.rank, v = spellAvg(r.direct, level); v.avg += (power || 0) * spellCoef(best.a[0], r).d;
     return { skill: best.a[0], mult: best.a[1], rank: r.rank, spell: r.spell, ref: v.avg / best.a[1], spread: v.spread, mana: rankCost(cls, r, level), gameMana: MANA_COST[best.a[2]] };
   }
   /* Значения частей одного заклинания на уровне: ref — число Classic на единицу множителя игры, spread — разброс ранга. */
-  function spellParts(cls, skill, level) {
+  function spellParts(cls, skill, level, power) {
     const data = CLASSIC_SPELLS[skill], g = CLASSIC_SPELL_PARTS[skill]; if (!data) return null;
     const r = CLASSIC.spellRank(data.ranks, level), out = { rank: r.rank, spell: r.spell, level: r.level, mana: rankCost(cls, r, level) };
     if (!g) return out;
-    const healing = !!g.heal || /^heal/.test(data.mode);
-    const direct = r.direct ? spellAvg(r.direct, level) : null, over = r.over ? overTotal(r.over, level) : null;
+    const healing = !!g.heal || /^heal/.test(data.mode), c = spellCoef(skill, r), pd = power ? power.dmg || 0 : 0, ph = power ? power.heal || 0 : 0, pw = healing ? ph : pd;
+    const direct = r.direct ? spellAvg(r.direct, level) : null, over = r.over ? overTotal(r.over, level) + pw * c.o : null;
+    if (direct) direct.avg += (data.mode === 'dmg+heal' ? pd : pw) * c.d;
     const split = function (gd, go) {
       if (gd && go && direct && over) return { d: { ref: direct.avg / gd, spread: direct.spread }, o: { ref: over / go } };
       const total = (direct ? direct.avg : 0) + (over || 0), sum = (gd || 0) + (go || 0);
       return { d: gd ? { ref: total / sum, spread: direct && !over ? direct.spread : 0 } : null, o: go ? { ref: total / sum } : null };
     };
-    if (g.a) out.a = { ref: overTotal(r.absorb, level) / g.a };
-    if (data.mode === 'dmg+heal') { const hv = spellAvg(r.heal, level); out.d = { ref: direct.avg / g.d, spread: direct.spread }; out.h = { ref: hv.avg / g.h, spread: hv.spread }; return out; }
+    if (g.a) out.a = { ref: (overTotal(r.absorb, level) + (skill === 'pws' ? ph : pd) * c.a) / g.a };
+    if (data.mode === 'dmg+heal') { const hv = spellAvg(r.heal, level); hv.avg += ph * c.d; out.d = { ref: direct.avg / g.d, spread: direct.spread }; out.h = { ref: hv.avg / g.h, spread: hv.spread }; return out; }
     if (healing) { const p = split(g.h, g.o); out.h = p.d; out.o = p.o; return out; }
     const p = split(g.d, g.o); out.d = p.d; out.o = p.o; return out;
   }
   /* Книга заклинаний героя на уровне: части и цена каждого умения с рангом Classic (цена — в единицах маны героя). */
-  function classicSpellBook(cls, level, manaUnit) {
+  function classicSpellBook(cls, level, manaUnit, power) {
     const book = {};
-    Object.keys(CLASSIC_SPELLS).forEach(function (k) { if (!SKILLS[k]) return; /* jor — урон правосудия печати, не умение */ const p = spellParts(cls, k, level); p.cost = p.mana * manaUnit; book[k] = p; });
+    Object.keys(CLASSIC_SPELLS).forEach(function (k) { if (!SKILLS[k]) return; /* jor — урон правосудия печати, не умение */ const p = spellParts(cls, k, level, power); p.cost = p.mana * manaUnit; book[k] = p; });
     return book;
   }
-  function classicSpells(cls, role, level) {
+  /* power — сила заклинаний и лечения вещей { dmg, heal } (комплект спутника); без неё — голый ранг. */
+  function classicSpells(cls, role, level, power) {
     const a = CLASSIC_SPELL_ANCHORS[cls]; if (!a) return null;
-    const dmg = anchorAt(cls, a.dmg, level), heal = a.heal ? anchorAt(cls, a.heal, level) : null, cost = role === 'heal' && heal ? heal : dmg;
+    const dmg = anchorAt(cls, a.dmg, level, power && power.dmg), heal = a.heal ? anchorAt(cls, a.heal, level, power && power.heal) : null, cost = role === 'heal' && heal ? heal : dmg;
     const manaUnit = cost.gameMana / cost.mana;
-    return { dmg: dmg, heal: heal, manaUnit: manaUnit, book: classicSpellBook(cls, level, manaUnit) };
+    return { dmg: dmg, heal: heal, manaUnit: manaUnit, book: classicSpellBook(cls, level, manaUnit, power) };
   }
   /* Цена умения для героя: ранг Classic (книга), иначе число игры. */
   function manaCostOf(h, skill) { const b = h && h.spellBook && h.spellBook[skill]; return b ? b.cost : SKILLS[skill] && SKILLS[skill].mana; }

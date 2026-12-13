@@ -25,5 +25,5 @@ for (const cls of ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', '
   assert.ok(melee ? share >= 0.45 && share <= 0.75 : share === 0, `${cls} auto-attack share ${share.toFixed(2)}`);
 }
 delete B.ENCOUNTERS.__early_t;
-for (const cls of ['druid', 'priest', 'mage', 'warlock']) assert.equal(B.neutralTraining.shape[cls].skill, 1.2, cls + ' training spells x1.2');
+for (const cls of ['druid', 'priest', 'mage', 'warlock']) assert.equal(B.neutralTraining.shape[cls].skill, undefined, cls + ': no training spell multiplier (owner 2026-12-13)');
 console.log('early Classic kit: ok');

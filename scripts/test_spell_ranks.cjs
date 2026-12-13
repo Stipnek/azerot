@@ -149,4 +149,15 @@ ok('spirit before a turn (decision 8): full after a turn without spending, the t
   assert.ok(/u\.mana = Math\.min\(u\.maxMana, u\.mana \+ manaRegenOf\(u\)\); u\.manaMark = u\.mana;/.test(core), 'the turn start marks the mana the turn begins with');
 });
 
+ok('spell power coefficients (Classic 1.12): cast/3.5, duration/15, hybrids split, area a third, below 20 a penalty', () => {
+  const P = { dmg: 100, heal: 100 }, gain = (cls, sk, part, l) => (B.spellParts(cls, sk, l || 60, P)[part].ref - B.spellParts(cls, sk, l || 60)[part].ref) * B.CLASSIC_SPELL_PARTS[sk][part];
+  near(gain('mage', 'frostbolt', 'd'), 100 * 3 / 3.5, 'Frostbolt 3 s', 1e-6);
+  near(gain('priest', 'swp', 'o'), 100 * 18 / 15, 'Shadow Word: Pain 18 s', 1e-6);
+  near(gain('warlock', 'immolate', 'd') + gain('warlock', 'immolate', 'o'), 100 * (Math.pow(2 / 3.5, 2) + 1) / (2 / 3.5 + 1), 'Immolate 0.21 + 0.64', 1e-6);
+  near(gain('mage', 'arcexplosion', 'd'), 100 * 1.5 / 3.5 / 3, 'Arcane Explosion: a third', 1e-6);
+  const r8 = C.spellRank(B.CLASSIC_SPELLS.frostbolt.ranks, 8);
+  near(gain('mage', 'frostbolt', 'd', 8), 100 * Math.min(Math.max(r8.cast, 1.5), 3.5) / 3.5 * (1 - (20 - r8.level) * 0.0375), 'rank below 20: 3.75% less per level', 1e-6);
+  near(gain('priest', 'pws', 'a'), 10, 'Power Word: Shield 0.1 of healing power', 1e-6);
+});
+
 console.log('Spell ranks passed: ' + n + ' groups');

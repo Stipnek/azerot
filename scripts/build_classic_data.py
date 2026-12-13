@@ -51,6 +51,7 @@ OUT_OUTFITS = ROOT / 'src' / 'generated' / 'classic-outfits.json'
 OUT_OUTFITS_EVIDENCE = ROOT / 'docs' / 'evidence' / 'classic-outfits.md'
 OUT_SPELLS = ROOT / 'src' / 'generated' / 'classic-spells.json'
 SPELL_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-spell-tooltips.json'
+ITEM_EFFECT_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-item-effect-tooltips.json'
 TOOLTIP_URL = 'https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0'
 GEAR_SOURCE = ROOT / 'src' / 'scripts' / 'script-06' / '020-quest-gear-inventory.js'
 
@@ -272,7 +273,43 @@ def item_stats(r):
     return out
 
 
-def build_outfits(texts):
+# Spell power (owner 2026-12-13): Classic items carry it as an 'Equip:' spell ("Increases damage and healing done by magical
+# spells and effects by up to N", "Increases healing done by spells and effects by up to N"), read from the Wowhead Classic
+# tooltip of that spell (snapshot ITEM_EFFECT_TOOLTIPS, refreshed with --refresh-tooltips). Spells for one school, one class or
+# against Undead only are left out: a companion's set gives power to all its spells.
+SPELL_POWER = re.compile(r'^Increases damage and healing done by magical spells and effects by up to (\d+)\.$')
+HEAL_POWER = re.compile(r'^Increases healing done by spells and effects by up to (\d+)\.$')
+
+
+def equip_spell_ids(texts):
+    ids = set()
+    for r in sql_rows(texts['item_template'], 'item_template'):
+        if r['class'] in ('2', '4') and int(r['Quality']) >= 2:
+            ids |= {int(r['spellid_%d' % i]) for i in range(1, 6) if r['spelltrigger_%d' % i] == '1' and r['spellid_%d' % i] != '0'}
+    return ids
+
+
+def item_effects(texts, refresh=False):
+    """Spell id -> (spell power, healing power) of the 'Equip:' spells of items."""
+    ids = equip_spell_ids(texts)
+    if refresh:
+        tips = fetch_tooltips(ids)
+        ITEM_EFFECT_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'), 'spells': {
+            k: {'name': v['name'], 'text': re.sub(r'<!--.*?-->', '', v['text']).split('Item Effect', 1)[-1].strip()} for k, v in sorted(tips.items(), key=lambda x: int(x[0]))}},
+            ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    tips = json.loads(ITEM_EFFECT_TOOLTIPS.read_text(encoding='utf-8'))['spells']
+    missing = sorted(i for i in ids if str(i) not in tips)
+    if missing:
+        raise SystemExit(f'{ITEM_EFFECT_TOOLTIPS.relative_to(ROOT)} lacks spells {missing[:10]}: run with --refresh-tooltips')
+    out = {}
+    for k, v in tips.items():
+        a, b = SPELL_POWER.match(v['text']), HEAL_POWER.match(v['text'])
+        if a or b:
+            out[k] = (int(a.group(1)), int(a.group(1))) if a else (0, int(b.group(1)))
+    return out
+
+
+def build_outfits(texts, effects):
     armor_rule, armor_level, weapon_rule = js_object('CLASSIC_ARMOR'), js_object('CLASSIC_ARMOR_LEVEL'), js_object('CLASSIC_WEAPON')
     shield_classes = js_object('CLASSIC_SHIELD')['classes']
     items = []
@@ -416,6 +453,38 @@ def build_outfits(texts):
              'rare': {k: round(step[3][k], 3) for k in step[3]}, 'epic': {k: round(step[3][k] ** 2, 3) for k in step[3]},
              'legendary': {k: round(step[3][k] ** 2.25, 3) for k in step[3]}}
 
+    # 3. Spell power of a caster's set (owner 2026-12-13: «сила заклинаний в комплектах»). Green Classic items with fixed spell
+    #    power are rare (greens carry it as random suffixes), so the base is the blue set: for every slot the most spell power
+    #    (damage set) or healing power (healing set) on a blue item of the level, within 8 levels, never less than a level below.
+    #    Other qualities: the blue set times the stats ratio of the quality against blue.
+    def power(r):
+        sp = hp = 0
+        for i in range(1, 6):
+            e = effects.get(r['spellid_%d' % i]) if r['spelltrigger_%d' % i] == '1' else None
+            if e:
+                sp += e[0]; hp += e[1]
+        return sp, hp
+    powered = [(r, power(r)) for r in items if r['class'] in ('2', '4') and int(r['Quality']) == 3]
+    powered = [(r, p) for r, p in powered if p[0] or p[1]]
+    slot_of = lambda r: {20: 5, 15: 17, 26: 17, 21: 13, 22: 13, 23: 13, 14: 13}.get(int(r['InventoryType']), int(r['InventoryType']))
+    power_base = {'dmg': [], 'heal': [], 'healDmg': []}  # healDmg: the spell damage the healing set's items carry
+    for key, idx in (('dmg', 0), ('heal', 1)):
+        last = (0, 0)
+        for level in range(1, 61):
+            slots = {}
+            for r, p in powered:
+                if level - 8 <= item_level(r) <= level and p[idx]:
+                    inv = slot_of(r)
+                    slots.setdefault(13 if inv == 17 else inv, []).append((p[idx], p[0]))  # a two-hander is both hands
+            picks = [max(v) for inv, v in slots.items() if inv != 11] + sorted(slots.get(11, []))[-2:]
+            total = (sum(x[0] for x in picks), sum(x[1] for x in picks))
+            last = max(last, total)
+            power_base[key].append(last[0])
+            if key == 'heal':
+                power_base['healDmg'].append(last[1])
+    blue = ratio['rare']['stats']
+    spell_power = {key: [[round(v * ratio[QUALITY_NAMES[q]]['stats'] / blue) for v in rows] for q in RARITY_QUALITY] for key, rows in power_base.items()}
+
     armor_out, weapon_out, shields = {}, {}, []
     for key, rows in base_armor.items():
         armor_out[key] = [[[round(t['armor'] * ratio[QUALITY_NAMES[q]]['armor'])] + [round(t[k] * ratio[QUALITY_NAMES[q]]['stats']) for k in STAT_ORDER]
@@ -433,9 +502,15 @@ def build_outfits(texts):
         'about': 'Companion full sets (STAT-01 Э2а, owner 2026-12-12): the best green Classic items of the level (MaNGOS Zero item_template) times the ratio of each quality (scripts/build_classic_data.py; items and ratios: docs/evidence/classic-outfits.md).',
         'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES['item_template'][0]]},
         'rarityQuality': list(RARITY_QUALITY), 'ratio': ratio, 'armorOrder': ['armor'] + list(STAT_ORDER), 'weaponOrder': ['min', 'max', 'speed', 'weaponType', 'entry'],
-        'shieldClasses': shield_classes, 'dualWield': js_object('CLASSIC_DUAL_WIELD'), 'armor': armor_out, 'weapons': weapon_out, 'shield': shields,
+        'shieldClasses': shield_classes, 'dualWield': js_object('CLASSIC_DUAL_WIELD'), 'armor': armor_out, 'weapons': weapon_out, 'shield': shields, 'spellPower': spell_power,
     }
-    return data, outfit_evidence(evidence, ratio, sums)
+    sp_lines = ['', '## Spell power of a caster set', '', 'The blue base: per slot the most spell power (damage set) or healing power (healing set) on a blue item within 8 levels '
+                '(Equip spells «Increases damage and healing done by magical spells and effects by up to N» and «Increases healing done by spells and effects by up to N»); '
+                'other qualities: the base times the stats ratio of the quality against blue.', '', '| Set | Quality | L10 | L20 | L30 | L40 | L50 | L60 |', '|---|---|---|---|---|---|---|---|']
+    for key, rows in spell_power.items():
+        for q, row in zip(RARITY_QUALITY, rows):
+            sp_lines.append(f"| {key} | {QUALITY_NAMES[q]} | " + ' | '.join(str(row[l - 1]) for l in (10, 20, 30, 40, 50, 60)) + ' |')
+    return data, outfit_evidence(evidence, ratio, sums) + '\n'.join(sp_lines) + '\n'
 
 
 def outfit_evidence(evidence, ratio, sums):
@@ -615,16 +690,18 @@ def spell_rank(tip, mode):
                 raise SystemExit(f'tooltip of {tip["name"]}: no second range: {text[:240]}')
             out['heal'] = r2[0]
     if mode in ('over', 'dmg+over', 'heal+over'):
-        m = re.search(NUM + r'(?: [A-Za-z]+)*? over [\d.]+ sec', body)
+        m = re.search(NUM + r'(?: [A-Za-z]+)*? over ([\d.]+) sec', body)
         if not m:
             raise SystemExit(f'tooltip of {tip["name"]}: no amount over time: {text[:240]}')
         out['over'] = tooltip_number(m)
+        out['dur'] = float(m.group(7))
     if mode == 'tick':
         m = re.search(NUM + r'(?: [A-Za-z]+)*? (?:each second|every (\d+) sec)', body)
         dur = re.search(r'(?:for|Lasts) (\d+) sec', body[m.end():] if m else body)
         if not (m and dur):
             raise SystemExit(f'tooltip of {tip["name"]}: no tick or duration: {text[:240]}')
         out['over'] = dict(tooltip_number(m), ticks=int(dur.group(1)) // int(m.group(7) or 1))
+        out['dur'] = float(dur.group(1))
     if mode == 'absorb':
         m = re.search(r'absorb\w* ' + NUM, body)
         if not m:
@@ -675,7 +752,7 @@ def main():
         raw = Path(args.raw) if args.raw else Path(tmp)
         raw.mkdir(parents=True, exist_ok=True)
         texts = fetch(raw)
-    outfits, evidence = build_outfits(texts)
+    outfits, evidence = build_outfits(texts, item_effects(texts, args.refresh_tooltips))
     outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping)), OUT_OUTFITS: dump(outfits), OUT_OUTFITS_EVIDENCE: evidence,
                OUT_SPELLS: dump(build_spells(texts, args.refresh_tooltips))}
     for path, text in outputs.items():

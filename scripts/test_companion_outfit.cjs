@@ -4,6 +4,8 @@
 // Base: the best green items of the level; each quality = the base times its measured ratio (owner 2026-12-12: «просто характеристики
 // такие», legendary «максимум чуть сильнее, чем игрок»). Item choice is checked by build_classic_data.py --check (same bytes).
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const load = require('./lib_engine_load.cjs');
 const B = load();
 const O = B.CLASSIC_OUTFITS, C = B.classic;
@@ -65,6 +67,25 @@ ok('in a fight: a companion (party arg outfit) has the set; the main hero keeps 
   assert.equal(mate.armorValue, o.bonuses.armorFlat + 2 * (base.agi + o.bonuses.agility), 'companion: armor of the set');
   assert.equal(mate.classic.main.min, o.weapons.main.dmg[0]); assert.equal(mate.classic.main.type, 'twoHand');
   assert.ok(mate.maxHp > bare.maxHp && bare.classic.main === null, 'no outfit: naked');
+});
+
+ok('spell power of a caster set (owner 2026-12-13): casters only, higher rarity never weaker, healers wear healing; it raises the spell and the tavern bonus is gone', () => {
+  const D = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src/generated/classic-outfits.json'), 'utf8')).spellPower;
+  assert.equal(B.companionOutfit('warrior', 'arms', 60, 3).power, null, 'warrior: no spell power');
+  assert.equal(B.companionOutfit('paladin', 'ret', 60, 3).power, null, 'Retribution: strength set');
+  const mage = B.companionOutfit('mage', 'fire', 60, 3).power, priest = B.companionOutfit('priest', 'holy', 60, 3).power;
+  assert.deepEqual([mage.dmg, mage.heal], [D.dmg[3][59], D.dmg[3][59]]);
+  assert.deepEqual([priest.dmg, priest.heal], [D.healDmg[3][59], D.heal[3][59]]);
+  for (const key of ['dmg', 'heal']) for (let l = 1; l <= 60; l++) for (let q = 1; q < 5; q++) assert.ok(D[key][q][l - 1] >= D[key][q - 1][l - 1], key + ' rarity order at ' + l);
+  assert.ok(D.dmg[3][59] > 300 && D.dmg[3][59] < 700, 'epic set at 60 in Classic raid range: ' + D.dmg[3][59]);
+  const st = B.createBattle({ encounter: '__co', level: 60, main: 'mage', seed: 3, party: [
+    { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true },
+    { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 3, rb: 0.5 },
+    { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 0, rb: 0.5 }] });
+  const [me, mate, grey] = st.heroes, bare = B.spellParts('mage', 'fireball', 60), dressed = B.spellParts('mage', 'fireball', 60, mage);
+  assert.ok(Math.abs(mate.spellBook.fireball.d.ref - dressed.d.ref) < 1e-9 && dressed.d.ref > bare.d.ref, 'set power in the fireball rank');
+  assert.ok(Math.abs(mate.atk / mate.atkBase - 1) < 1e-9 && Math.abs(grey.atk / grey.atkBase - 1) < 1e-9, 'no tavern bonus over the set');
+  assert.ok(Math.abs(me.spellBook.fireball.d.ref - bare.d.ref) < 1e-9, 'the main hero: no set');
 });
 
 ok('game: companions get their rarity, the main hero none (script-06 companionRarity in both party args)', () => {

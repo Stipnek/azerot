@@ -37,6 +37,7 @@ main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, 
 
 ## Next
 
+0. Э2б step 3 (design section 19): caster companions wear spell power (blue Classic set × quality step; `classic-outfits.json spellPower`, `companionOutfit().power`, `spellCoef` in 060); tavern bonus `rb` off for companions with a set; training ×0.5/×1.2 removed. Open: tavern stars (`g.k`) now do nothing.
 1. Done: a new rank shows in «Новое умение» as «Огненный шар — ранг 2», the book card says «ранг N» (script-06/300, 340; test_level_notify_browser.py). Next: owner answers on the questions above, then Э2в, Э3.
 2. Glancing blows: find the exact 1.12 emulator rule before adding.
 3. Э2в (starter outfits, wands), Э3 (enemies) — then one PR chain, merge together.

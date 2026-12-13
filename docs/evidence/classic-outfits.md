@@ -68,3 +68,25 @@ The best green items (`#N` — item entry, Wowhead Classic https://www.wowhead.c
 - warrior weapons, L10: twoHand Staff of Conjuring #1933 L10; oneHand Brutish Riverpaw Axe #826 L10; ranged Heavy Shortbow #3036 L10
 - warrior weapons, L30: twoHand Midnight Axe #12250 L29; oneHand Kovork's Rattle #5256 L30; ranged Long Redwood Bow #15286 L30
 - warrior weapons, L60: twoHand Enchanted Azsharite Felbane Staff #10698 L60; oneHand Well Balanced Axe #18347 L56; ranged Ogre Toothpick Shooter #18482 L55
+
+## Spell power of a caster set
+
+The blue base: per slot the most spell power (damage set) or healing power (healing set) on a blue item within 8 levels (Equip spells «Increases damage and healing done by magical spells and effects by up to N» and «Increases healing done by spells and effects by up to N»); other qualities: the base times the stats ratio of the quality against blue.
+
+| Set | Quality | L10 | L20 | L30 | L40 | L50 | L60 |
+|---|---|---|---|---|---|---|---|
+| dmg | poor | 0 | 0 | 0 | 0 | 0 | 0 |
+| dmg | uncommon | 0 | 18 | 36 | 70 | 130 | 266 |
+| dmg | rare | 0 | 24 | 48 | 93 | 174 | 356 |
+| dmg | epic | 0 | 32 | 64 | 124 | 233 | 476 |
+| dmg | legendary | 0 | 35 | 69 | 134 | 250 | 512 |
+| heal | poor | 0 | 0 | 0 | 0 | 0 | 0 |
+| heal | uncommon | 0 | 43 | 52 | 76 | 155 | 413 |
+| heal | rare | 0 | 57 | 70 | 102 | 207 | 553 |
+| heal | epic | 0 | 76 | 94 | 136 | 277 | 740 |
+| heal | legendary | 0 | 82 | 101 | 147 | 298 | 796 |
+| healDmg | poor | 0 | 0 | 0 | 0 | 0 | 0 |
+| healDmg | uncommon | 0 | 18 | 34 | 63 | 102 | 38 |
+| healDmg | rare | 0 | 24 | 46 | 84 | 136 | 51 |
+| healDmg | epic | 0 | 32 | 62 | 112 | 182 | 68 |
+| healDmg | legendary | 0 | 35 | 66 | 121 | 196 | 73 |
