@@ -23,7 +23,9 @@ coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r
 hero = {'id': 'sum-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 6, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2'],
         'specs': {'me': 'prot', 'warrior': 'prot', 'g1': 'holy', 'g2': 'fire'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'hogger': 1},
         'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
-OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(){const s=o.apply(this,arguments);window.__sumSt=s;return s;};}"
+# 6 s turns (owner 2026-12-13) and no free healer heal: a level-6 party may kill Hogger before anyone needs a heal, leaving the heal tab
+# empty, and a priest who opens the fight draws Hogger and dies to one Crush — the test's Hogger has 3x health and the tank acts first
+OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(){const s=o.apply(this,arguments);s.enemies.forEach(e=>{e.hp=e.maxHp=e.maxHp*3;});s.heroes[0].tm=999;window.__sumSt=s;return s;};}"
 TAB = """()=>{const r=document.getElementById('result'),st=window.__sumSt,u=id=>st.heroes.concat(st.pets||[]).find(x=>x.id===id);
   const k=r.querySelector('.az-sum-tab[aria-pressed="true"]').dataset.bdtab;
   return {k,tabs:[...r.querySelectorAll('.az-sum-tab')].map(t=>[t.dataset.bdtab,!!t.querySelector('img')]),
@@ -65,7 +67,10 @@ try:
                 pg.locator('[data-bdtab="%s"]' % k).click()
                 t = pg.evaluate(TAB)
                 assert t['k'] == k and [x[0] for x in t['tabs']] == ['dmg', 'heal', 'taken'] and all(x[1] for x in t['tabs']), t['tabs']
-                assert t['rows'], ('no rows on tab', k)
+                total = pg.evaluate("(k)=>{const st=window.__sumSt;return st.heroes.concat(st.pets||[]).reduce((a,x)=>a+Math.round(x.stats[k]||0),0)}", k)
+                assert t['rows'] or not total, ('no rows on tab', k, total)  # a fight nobody needed healing in has an empty heal tab
+                if not t['rows']:
+                    continue
                 assert [r['v'] for r in t['rows']] == sorted([r['v'] for r in t['rows']], reverse=True), 'sorted by total'
                 for r in t['rows']:
                     assert r['v'] == r['stat'] and r['badge'], ('row total equals h.stats', k, r)

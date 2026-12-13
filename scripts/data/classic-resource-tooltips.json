@@ -1,0 +1,218 @@
+{
+ "source": "https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0",
+ "fetched": "2026-12-13",
+ "spells": {
+  "53": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 4 Backstab the target, causing 150% weapon damage plus 15 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "72": {
+   "name": "Shield Bash",
+   "text": "Shield Bash 10 Rage Melee Range Instant cast <!--cooldownText-->12 sec cooldown<!--cooldownText--><!--baseCooldown:12 sec cooldown--> Requires Warrior Requires level 12 Requires Battle Stance, Defensive Stance Bashes the target with your shield for 6 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 6 sec."
+  },
+  "78": {
+   "name": "Heroic Strike",
+   "text": "Heroic Strike 15 Rage Melee Range Next Melee Requires Warrior Requires level 1 Requires Melee Weapon A strong attack that increases melee damage by 11 and causes a high amount of threat."
+  },
+  "100": {
+   "name": "Charge",
+   "text": "Charge 8 - 25 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Warrior Requires level 4 Requires Battle Stance Charge an enemy, generate 9 rage, and stun it for 1 sec. Cannot be used in combat."
+  },
+  "355": {
+   "name": "Taunt",
+   "text": "Taunt Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Warrior Requires level 10 Requires Defensive Stance Taunts the target to attack you, but has no effect if the target is already attacking you.<!--cooldown:12302:9 sec cooldown--><!--cooldown:12765:8 sec cooldown-->"
+  },
+  "676": {
+   "name": "Disarm",
+   "text": "Disarm 20 Rage Melee Range Instant cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Warrior Requires level 18 Requires Defensive Stance Disarm the enemy's weapon for 10 sec."
+  },
+  "694": {
+   "name": "Mocking Blow",
+   "text": "Mocking Blow 10 Rage Melee Range Instant cast <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Warrior Requires level 16 Requires Melee Weapon Requires Battle Stance A mocking attack that causes 22 damage, a moderate amount of threat and forces the target to focus attacks on you for 6 sec."
+  },
+  "772": {
+   "name": "Rend",
+   "text": "Rend 10 Rage Melee Range Instant cast Requires Warrior Requires level 4 Requires Melee Weapon Requires Battle Stance, Defensive Stance Wounds the target causing them to bleed for 15 damage over 9 sec."
+  },
+  "779": {
+   "name": "Swipe",
+   "text": "Swipe 20 Rage Melee Range Instant cast Requires Druid Requires level 16 Requires Bear Form, Dire Bear Form Swipe 3 nearby enemies, inflicting 18 damage."
+  },
+  "845": {
+   "name": "Cleave",
+   "text": "Cleave 20 Rage Melee Range Next Melee Requires Warrior Requires level 20 Requires Melee Weapon A sweeping attack that does your weapon damage plus 5 to the target and his nearest ally."
+  },
+  "871": {
+   "name": "Shield Wall",
+   "text": "Shield Wall Instant <!--cooldownText-->30 min cooldown<!--cooldownText--><!--baseCooldown:30 min cooldown--> Requires Warrior Requires level 28 Requires Defensive Stance Reduces the damage taken from melee attacks, ranged attacks and spells by 75% for 10 sec.<!--cooldown:446658:5 min cooldown-->"
+  },
+  "1079": {
+   "name": "Rip",
+   "text": "Rip 30 Energy Melee Range Instant Requires Druid Requires level 20 Requires Cat Form Finishing move that causes damage over time. Damage increases per combo point and by your Attack Power: 1 point : [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (7)] damage over 12 sec. 2 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (11)] damage over 12 sec. 3 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (15)] damage over 12 sec. 4 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (19)] damage over 12 sec. 5 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (23)] damage over 12 sec."
+  },
+  "1160": {
+   "name": "Demoralizing Shout",
+   "text": "Demoralizing Shout Level <!--lvl-->60 10 Rage Instant cast Requires Warrior Requires level 14 Reduces the melee attack power of all enemies within 10 yards by <!--ppl1160:14:24:35:100:1-->45 for 30 sec."
+  },
+  "1161": {
+   "name": "Challenging Shout",
+   "text": "Challenging Shout 5 Rage Instant cast <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Warrior Requires level 26 Forces all nearby enemies to focus attacks on you for 6 sec."
+  },
+  "1464": {
+   "name": "Slam",
+   "text": "Slam 15 Rage Melee Range 1.5 sec cast Requires Warrior Requires level 30 Requires Melee Weapon Slams the opponent, causing weapon damage plus 32."
+  },
+  "1680": {
+   "name": "Whirlwind",
+   "text": "Whirlwind 25 Rage Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Warrior Requires level 36 Requires Melee Weapon Requires Berserker Stance In a whirlwind of steel you attack up to 4 enemies within 8 yards, causing weapon damage to each enemy."
+  },
+  "1715": {
+   "name": "Hamstring",
+   "text": "Hamstring 10 Rage Melee Range Instant cast Requires Warrior Requires level 8 Requires Melee Weapon Requires Battle Stance, Berserker Stance Maims the enemy, causing 5 damage and slowing the enemy's movement by 40% for 15 sec."
+  },
+  "1719": {
+   "name": "Recklessness",
+   "text": "Recklessness Instant <!--cooldownText-->30 min cooldown<!--cooldownText--><!--baseCooldown:30 min cooldown--> Requires Warrior Requires level 50 Requires Berserker Stance [ S03 - Tuning and Overrides Passive - Warrior : The warrior will gain 100% increased critical strike chance / The warrior will cause critical hits with most attacks] and will be immune to Fear effects for the next 15 sec<!--sp1219543:0-->, but all damage taken is increased by 20%<!--sp1219543-->.<!--cooldown:446658:5 min cooldown-->"
+  },
+  "1752": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 1 Requires Melee Weapon An instant strike that causes 3 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "1822": {
+   "name": "Rake",
+   "text": "Rake 40 Energy Melee Range Instant Requires Druid Requires level 24 Requires Cat Form Rake the target for 19 damage and an additional 39 damage over 9 sec. Awards 1 combo point."
+  },
+  "1856": {
+   "name": "Vanish",
+   "text": "Vanish Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 22 Reagents: Flash Powder Allows the rogue to vanish from sight, entering an improved stealth mode for 10 sec. Also breaks movement impairing effects.<!--cooldown:13981:4.25 min cooldown--><!--cooldown:14066:3.5 min cooldown-->"
+  },
+  "1943": {
+   "name": "Rupture",
+   "text": "Rupture 25 Energy Melee Range Instant Requires Rogue Requires level 20 Requires Melee Weapon Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point: 1 point : 40 damage over 8 secs 2 points: 60 damage over 10 secs 3 points: 84 damage over 12 secs 4 points: 112 damage over 14 secs 5 points: 144 damage over 16 secs"
+  },
+  "2098": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 1 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 6-10 damage 2 points: 11-15 damage 3 points: 16-20 damage 4 points: 21-25 damage 5 points: 26-30 damage"
+  },
+  "2565": {
+   "name": "Shield Block",
+   "text": "Shield Block 10 Rage Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warrior Requires level 16 Requires Defensive Stance Increases chance to block by 75% for 5 sec, but will only block 1 attack."
+  },
+  "2687": {
+   "name": "Bloodrage",
+   "text": "Bloodrage 20% of base health Instant cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Warrior Requires level 10 Generates 10 rage at the cost of health, and then generates an additional 10 rage over 10 sec. The warrior is considered in combat for the duration."
+  },
+  "5171": {
+   "name": "Slice and Dice",
+   "text": "Slice and Dice 25 Energy 100 yd range Instant Requires Rogue Requires level 10 Finishing move that increases melee attack speed by 20%. Lasts longer per combo point: 1 point : 9 seconds 2 points: 12 seconds 3 points: 15 seconds 4 points: 18 seconds 5 points: 21 seconds"
+  },
+  "5221": {
+   "name": "Shred",
+   "text": "Shred 60 Energy Melee Range Instant Requires Druid Requires level 22 Requires Cat Form Shred the target, causing 225% damage plus 54 to the target. Must be behind the target. Awards 1 combo point."
+  },
+  "5246": {
+   "name": "Intimidating Shout",
+   "text": "Intimidating Shout 25 Rage 10 yd range Instant cast <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Warrior Requires level 22 The warrior shouts, causing the targeted enemy to cower in fear. Up to 5 total nearby enemies will flee in fear. Lasts 8 sec."
+  },
+  "5277": {
+   "name": "Evasion",
+   "text": "Evasion Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 8 The rogue's dodge chance will increase by 50% for 15 sec.<!--cooldown:13742:4.25 min cooldown--><!--cooldown:13872:3.5 min cooldown-->"
+  },
+  "5308": {
+   "name": "Execute",
+   "text": "Execute 15 Rage Melee Range Instant cast Requires Warrior Requires level 24 Requires Melee Weapon Requires Battle Stance, Berserker Stance Attempt to finish off a wounded foe, causing 125 damage and converting each extra point of rage into 3 additional damage. Only usable on enemies that have 20% or less health."
+  },
+  "6343": {
+   "name": "Thunder Clap",
+   "text": "Thunder Clap 20 Rage Instant cast <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Warrior Requires level 6 Requires Battle Stance Blasts nearby enemies increasing the time between their attacks by 10% for 10 sec and doing 10 damage to them. Will affect up to 4 targets."
+  },
+  "6552": {
+   "name": "Pummel",
+   "text": "Pummel 10 Rage Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Warrior Requires level 38 Requires Berserker Stance Pummel the target for 20 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 4 sec."
+  },
+  "6572": {
+   "name": "Revenge",
+   "text": "Revenge 5 Rage Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warrior Requires level 14 Requires Melee Weapon Requires Defensive Stance Instantly counterattack an enemy for 12 to 14 damage and a high amount of threat. Revenge must follow a block, dodge or parry."
+  },
+  "6795": {
+   "name": "Growl",
+   "text": "Growl Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Druid Requires level 10 Requires Bear Form, Dire Bear Form Taunts the target to attack you, but has no effect if the target is already attacking you."
+  },
+  "6807": {
+   "name": "Maul",
+   "text": "Maul 15 Rage Melee Range Next Melee Requires Druid Requires level 10 Requires Bear Form, Dire Bear Form Increases the druid's next attack by 18 damage."
+  },
+  "7384": {
+   "name": "Overpower",
+   "text": "Overpower 5 Rage Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warrior Requires level 12 Requires Melee Weapon Requires Battle Stance Instantly overpower the enemy, causing weapon damage plus 5. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried."
+  },
+  "7386": {
+   "name": "Sunder Armor",
+   "text": "Sunder Armor 15 Rage Melee Range Instant cast Requires Warrior Requires level 10 Requires Melee Weapon Sunders the target's armor, reducing it by 90 per Sunder Armor and causes a high amount of threat. Can be applied up to 5 times. Lasts 30 sec."
+  },
+  "8676": {
+   "name": "Ambush",
+   "text": "Ambush 60 Energy Melee Range Instant Requires Rogue Requires level 18 Requires Stealth Ambush the target, causing 250% weapon damage plus 70 to the target. Must be stealthed and behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "12294": {
+   "name": "Mortal Strike",
+   "text": "Mortal Strike Talent 30 Rage Melee Range Instant cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Warrior Requires Melee Weapon A vicious strike that deals weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
+  },
+  "12323": {
+   "name": "Piercing Howl",
+   "text": "Piercing Howl Talent 10 Rage Instant cast Requires Warrior Causes all enemies near the warrior to be dazed, reducing movement speed by 50% for 6 sec."
+  },
+  "12328": {
+   "name": "Death Wish",
+   "text": "Death Wish Talent 10 Rage Instant cast <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Warrior When activated, increases your physical damage by 20% and makes you immune to Fear effects, but lowers your armor and all resistances by 20%. Lasts 30 sec."
+  },
+  "12809": {
+   "name": "Concussion Blow",
+   "text": "Concussion Blow Talent 15 Rage Melee Range Instant cast <!--cooldownText-->45 sec cooldown<!--cooldownText--><!--baseCooldown:45 sec cooldown--> Requires Warrior Requires Melee Weapon Stuns the opponent for 5 sec."
+  },
+  "12975": {
+   "name": "Last Stand",
+   "text": "Last Stand Talent Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Warrior When activated, this ability temporarily grants you 30% of your maximum hit points for 20 seconds. After the effect expires, the hit points are lost.<!--cooldown:446658:3 min cooldown-->"
+  },
+  "13877": {
+   "name": "Blade Flurry",
+   "text": "Blade Flurry Talent 25 Energy Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Rogue Increases your attack speed by 20%. In addition, attacks strike an additional nearby opponent. Lasts 15 sec."
+  },
+  "14177": {
+   "name": "Cold Blood",
+   "text": "Cold Blood Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Rogue When activated, increases the critical strike chance of your next Sinister Strike, Backstab, Ambush, or Eviscerate by 100%."
+  },
+  "14185": {
+   "name": "Preparation",
+   "text": "Preparation Talent Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Rogue When activated, this ability immediately finishes the cooldown on your other Rogue abilities."
+  },
+  "18499": {
+   "name": "Berserker Rage",
+   "text": "Berserker Rage Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warrior Requires level 32 Requires Berserker Stance The warrior enters a berserker rage, becoming immune to Fear and Incapacitate effects and generating extra rage when taking damage. Lasts 10 sec."
+  },
+  "20230": {
+   "name": "Retaliation",
+   "text": "Retaliation Instant <!--cooldownText-->30 min cooldown<!--cooldownText--><!--baseCooldown:30 min cooldown--> Requires Warrior Requires level 20 Requires Battle Stance Instantly counterattack any enemy that strikes you in melee for 15 sec. Melee attacks made from behind cannot be counterattacked. A maximum of 30 attacks will cause retaliation.<!--cooldown:446658:5 min cooldown-->"
+  },
+  "20252": {
+   "name": "Intercept",
+   "text": "Intercept 10 Rage 8 - 25 yd range Instant cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warrior Requires level 30 Requires Berserker Stance Charge an enemy, causing 25 damage and stunning it for 3 sec.<!--cooldown:20504:25 sec cooldown--><!--cooldown:20505:20 sec cooldown-->"
+  },
+  "22568": {
+   "name": "Ferocious Bite",
+   "text": "Ferocious Bite 35 Energy Melee Range Instant Requires Druid Requires level 32 Requires Cat Form Finishing move that causes damage per combo point and converts each extra point of energy into 1 additional damage. Damage is increased by your Attack Power. 1 point : 50-66 damage 2 points: 86-102 damage 3 points: 122-138 damage 4 points: 158-174 damage 5 points: 194-210 damage"
+  },
+  "22842": {
+   "name": "Frenzied Regeneration",
+   "text": "Frenzied Regeneration Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Druid Requires level 36 Requires Bear Form, Dire Bear Form Converts up to 10 rage per second into health for 10 sec. Each point of rage is converted into 10 health."
+  },
+  "23881": {
+   "name": "Bloodthirst",
+   "text": "Bloodthirst Talent 30 Rage Melee Range Instant cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Warrior Instantly attack the target causing damage equal to 45% of your attack power. In addition, the next 5 successful melee attacks will restore 10 health. This effect lasts 8 sec."
+  },
+  "23922": {
+   "name": "Shield Slam",
+   "text": "Shield Slam Level <!--lvl-->60 Talent 20 Rage Melee Range Instant cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Warrior Slam the target with your shield, causing 225 to 235 damage, modified by [ S03 - Tuning and Overrides Passive - Warrior : twice ]your shield block value, and has a 50% chance of dispelling 1 magic effect on the target. Also causes a high amount of threat. [ S03 - Tuning and Overrides Passive - Warrior : Hitting a target with Shield Slam also grants you 4 Attack Power for each point of your defense skill beyond (<!--pl23922:40:60-->60 * 5). Lasts 15 sec ]"
+  }
+ }
+}

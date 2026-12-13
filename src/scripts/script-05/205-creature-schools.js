@@ -11,23 +11,23 @@
   const BLEED_IMMUNE_TYPES = Object.freeze({ mechanical: true, elemental: true });
   const MAGIC_SCHOOLS = Object.freeze({ holy: 'Свет', fire: 'Огонь', frost: 'Лёд', nature: 'Природа', shadow: 'Тьма', arcane: 'Тайная магия' });
   /* Типы по Classic: Братство, кобольды, гноллы, мурлоки, орки, огры, воргены Ночной Погибели — гуманоиды; Дозорный полей, Жнец-4000 и
-     Крошилка — механизмы; скелеты, вурдалаки, тени и Сшиватель — нежить; Чёрный дракончик — дракон. Слуга Ильгалара — нежить (по виду, уточнить). */
+     Крошилка — механизмы; скелеты, вурдалаки и Сшиватель — нежить; Чёрный дракончик — дракон. Слуга Ильгалара — нежить (по виду, уточнить). */
   const ENEMY_CREATURE = {
     dummy_dps: 'none', dummy_tank: 'none', dummy_src: 'none', trainingDummy: 'none',
     watchman: 'humanoid', rhahkzor: 'humanoid', shredder: 'mechanical', sneed: 'humanoid', gilnid: 'humanoid', smite: 'humanoid', greenskin: 'humanoid', cookie: 'humanoid',
-    boar: 'beast', kobold: 'humanoid', gnollBrute: 'humanoid', gnollMystic: 'humanoid', wolf: 'beast', thief: 'humanoid', murloc: 'humanoid', gnollRunt: 'humanoid',
-    garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', goretusk: 'beast', vulture: 'beast',
-    harvester: 'mechanical', looter: 'humanoid', pillager: 'humanoid', trapper: 'humanoid', gnollMiner: 'humanoid', murlocWarrior: 'humanoid', murlocNetter: 'humanoid',
-    murlocShaman: 'humanoid', tarantula: 'beast', whelp: 'dragonkin', orcGrunt: 'humanoid', shadowServant: 'undead', courier: 'humanoid',
-    brack: 'humanoid', moonChief: 'humanoid', fangore: 'humanoid', tharilzun: 'humanoid', morganth: 'humanoid', defiasCaptain: 'humanoid',
-    dw_wolf: 'beast', dw_spider: 'beast', dw_skeleton: 'undead', dw_ghoul: 'undead', dw_shade: 'undead', dw_worgen: 'humanoid', dw_ogre: 'humanoid',
+    stonetuskBoar: 'beast', koboldVermin: 'humanoid', timberWolf: 'beast', defiasThug: 'humanoid', murloc: 'humanoid', riverpawRunt: 'humanoid',
+    garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', youngGoretusk: 'beast', fleshripper: 'beast',
+    harvester: 'mechanical', looter: 'humanoid', pillager: 'humanoid', trapper: 'humanoid', riverpawMiner: 'humanoid', murlocWarrior: 'humanoid', murlocNetter: 'humanoid',
+    murlocOracle: 'humanoid', tarantula: 'beast', whelp: 'dragonkin', blackrockGrunt: 'humanoid', shadowServant: 'undead', courier: 'humanoid',
+    oldMurkEye: 'humanoid', defiasHenchman: 'humanoid', fangore: 'humanoid', tharilzun: 'humanoid', morganth: 'humanoid',
+    starvingDireWolf: 'beast', pygmyVenomSpider: 'beast', fleshEater: 'undead', nightbaneWorgen: 'humanoid', splinterFistWarrior: 'humanoid',
     dw_morladim: 'undead',
     skeletalWarrior: 'undead', skeletalMage: 'undead', skeletalFiend: 'undead', skeletalHorror: 'undead', plagueSpreader: 'undead', skeletalRaider: 'undead', skeletalHealer: 'undead', skeletalWarder: 'undead',
     nightbaneWeaver: 'humanoid', nightbaneRunner: 'humanoid', nightbaneVileFang: 'humanoid', nightbaneTainted: 'humanoid', rabidDireWolf: 'beast', eliza: 'undead', stalvan: 'undead',
-    morbentFel: 'undead', zzarcVul: 'humanoid', insaneGhoul: 'undead', bluegillRaider: 'humanoid', youngForestBear: 'beast', bloodhowl: 'beast', gathIlzogg: 'humanoid' };
-  /* Школа заклинаний врага (у кого есть магический урон): гнолл-мистик и мурлок-шаман — Молния (природа), Гилнид — расплавленный металл (огонь),
-     Кук — варево (огонь), Моргант, тени и Морбент — Тьма, скелет-маг и Элиза — лёд (Ледяная стрела), скелет-лекарь и Нечистый — Тьма. */
-  const ENEMY_SCHOOL = { gnollMystic: 'nature', murlocShaman: 'nature', gilnid: 'fire', cookie: 'fire', morganth: 'shadow', dw_shade: 'shadow', skeletalMage: 'frost',
+    morbentFel: 'undead', zzarcVul: 'humanoid', insaneGhoul: 'undead', bluegillRaider: 'humanoid', youngForestBear: 'beast', yowler: 'beast', gathIlzogg: 'humanoid' };
+  /* Школа заклинаний врага (у кого есть магический урон): мурлок-оракул — Молния (природа), Гилнид — расплавленный металл (огонь),
+     Кук — варево (огонь), Моргант и Морбент — Тьма, скелет-маг и Элиза — лёд (Ледяная стрела), скелет-лекарь и Нечистый — Тьма. */
+  const ENEMY_SCHOOL = { murlocOracle: 'nature', gilnid: 'fire', cookie: 'fire', morganth: 'shadow', skeletalMage: 'frost',
     skeletalHealer: 'shadow', nightbaneTainted: 'shadow', eliza: 'frost', morbentFel: 'shadow' };
   Object.keys(ENEMIES).forEach(function (k) {
     const c = ENEMY_CREATURE[k];

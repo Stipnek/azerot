@@ -57,7 +57,7 @@ ok('auras: the spec aura works by itself, like a warrior stance (owner 2026-12-0
 
 ok('resistance auras: one per spec (Holy Shadow 52, Retribution Frost 55, Protection Fire 58), first turn of every fight like a shout, no stacking, gone with the paladin', () => {
   const RA = ['shadowaura', 'frostaura', 'fireaura'];
-  const run = party => { const st = battle(party); let g = 0; const cast = []; const pals = st.heroes.filter(h => h.cls === 'paladin');
+  const run = party => { const st = battle(party); st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); /* the fight outlasts every paladin's first turn */ let g = 0; const cast = []; const pals = st.heroes.filter(h => h.cls === 'paladin');
     while (!st.over && g++ < 40 && !pals.every(h => h.blessDone)) { B.step(st); st.events.forEach(e => { if (e.t === 'skill' && RA.includes(e.skill)) cast.push(e.skill); }); st.events.length = 0; } return { st, cast }; };
   withCap(() => {
     assert.deepEqual(plain(run([{ cls: 'paladin', spec: 'holy', level: 51, main: true }]).cast), [], 'not before 52');
@@ -94,6 +94,7 @@ ok('auras: Devotion adds armor; the aura goes when the paladin dies', () => {
 
 ok('blessings by role on the first paladin turn, no stacking from two paladins', () => {
   const st = battle([{ cls: 'paladin', spec: 'ret', level: 20, main: true }, { cls: 'warrior', spec: 'prot', level: 20 }, { cls: 'mage', spec: 'fire', level: 20 }, { cls: 'priest', spec: 'holy', level: 20 }, { cls: 'hunter', spec: 'mm', level: 20 }]);
+  st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); /* the fight must last until the paladin's first turn (6 s turns, owner 2026-12-13) */
   firstTurns(st, 12);
   const by = Object.fromEntries(st.heroes.filter(h => !h.pet).map(h => [h.cls, blessings(h)]));
   assert.deepEqual(by.warrior, ['bmight'], 'tank without Kings/Sanctuary: Might');
@@ -102,6 +103,7 @@ ok('blessings by role on the first paladin turn, no stacking from two paladins',
   assert.deepEqual(by.mage, ['bwisdom'], 'caster: Wisdom');
   assert.deepEqual(by.priest, ['bwisdom'], 'healer: Wisdom');
   const two = battle([{ cls: 'paladin', spec: 'ret', level: 30, main: true }, { cls: 'paladin', spec: 'holy', level: 30 }, { cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'rogue', spec: 'combat', level: 30 }]);
+  two.enemies.forEach(e => { e.hp = e.maxHp = 1e6; });
   firstTurns(two, 16);
   two.heroes.filter(h => !h.pet).forEach(h => { const b = blessings(h); assert.equal(new Set(b).size, b.length, h.cls + ' no duplicate blessing: ' + b); assert.equal(b.length, h.role === 'tank' ? 1 : 2, h.cls + ' one blessing from each paladin (no Salvation on the tank, Light only from 40): ' + b); });
   assert.ok(blessings(two.heroes[3]).includes('bsalv'), 'second paladin: Salvation for a damage dealer when there is a tank');
@@ -114,8 +116,8 @@ ok('seal: put on before the pull, so the first weapon swing already procs it', (
 });
 
 ok('Exorcism, Turn Undead, Holy Wrath: only against undead and demons', () => {
-  B.ENCOUNTERS.__pal_u = { name: 'u', place: 'u', type: 'group', size: 3, level: 25, enemies: ['dw_skeleton', 'dw_skeleton', 'dw_skeleton'] };
-  B.ENCOUNTERS.__pal_h = { name: 'h', place: 'h', type: 'group', size: 3, level: 25, enemies: ['kobold', 'kobold', 'kobold'] };
+  B.ENCOUNTERS.__pal_u = { name: 'u', place: 'u', type: 'group', size: 3, level: 25, enemies: ['skeletalHorror', 'skeletalHorror', 'skeletalHorror'] };
+  B.ENCOUNTERS.__pal_h = { name: 'h', place: 'h', type: 'group', size: 3, level: 25, enemies: ['koboldVermin', 'koboldVermin', 'koboldVermin'] };
   const count = (enc, ids) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle([{ cls: 'paladin', spec: 'ret', level: 25, main: true }, { cls: 'warrior', spec: 'prot', level: 25 }, { cls: 'priest', spec: 'holy', level: 25 }], enc, s); let g = 0; while (!st.over && g++ < 3000) { B.step(st); st.events.forEach(e => { if (e.t === 'skill' && e.src === st.heroes[0].id && ids.includes(e.skill)) c[e.skill] = (c[e.skill] || 0) + 1; }); st.events.length = 0; } } return c; };
   try {
     const u = count('__pal_u', ['exorcism', 'turnundead']), h = count('__pal_h', ['exorcism', 'turnundead']);

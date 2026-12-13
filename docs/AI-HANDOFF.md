@@ -1,28 +1,20 @@
 # AI handoff
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 (turn budget, review table). Evidence: [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-12, STAT-01 stage Э1)
+## State (2026-12-13, 6 s turn budget: review done, cards А–Г done)
 
-main and live = `bfdfce4` (#135: STAT-01 design). This session: stage Э1 on branch `claude/great-mccarthy-k78dpy` (not merged; PR only on the owner's word). The game does not change: `scripts/build_fingerprint.py` gave the same three hashes before and after (`a807a95…`, `8fc0c61…`, `554b252…`).
+- main = `e25a5e8` (#136, Э1). Chain of drafts: #139 (`claude/stat-01-turn-budget-1797188396`) → #138 Э3 (`claude/stat-01-enemies-1797177483`) → #137 Э2 (`claude/great-mccarthy-k78dpy`) → main. Nothing is live. Merge only on the owner's explicit «yes» to that exact action.
+- #137 head `62e6ed4` has red checks: `build`, `source-and-modules`, «New player path for every class (release gate)», `party-quest-ui (test_quest_pull_browser.py)`, `test (card-summary-spec)`. Not looked into; red stops the merge (PLAN rule). Check whether the same checks are green on #138/#139 heads before deciding where to fix.
+- Card Г and Х18 (а), (в): channels (Hurricane, Arcane Missiles, Mind Flay, Starshards) tick over their Classic time — `channel`, `chanRun`, `chanGap`, `chanHits`, `chanFree`, `chanState` in `script-05/130-auto-use.js`; `chanGap` from `170-step.js` gives off-turn ticks before each other unit's turn (6 s split evenly over the N other turns and the hero's next turn start). Hits during a channel cut it (pushbackDelay steps), stun stops it, a dead target frees the hero's time (clock or debt). Off-turn tick events carry `chan: skill`; the battle summary books them under the channel's name.
+- Cast bar under the hero: the spec-switch bar (`.az-spec-bar`, rules moved from the JS-injected style of `040-spec-switch.js` to `src/styles.css`), `castBarSet`/`castBarSync`/`castFill` in `script-06/130-battle-view.js`, `castFill` called from the turn telegraph in `170-battle-playback.js`. Yellow fills during the cast telegraph; green drains with name and seconds, visible in other units' turns. Owner: «выглядит как надо, ничего лишнего».
 
-- `scripts/build_classic_data.py`: MaNGOS Zero database pinned at `325948a` (SHA256 per file; downloads from raw.githubusercontent.com; `--raw DIR` to reuse a download; `--check` added to `scripts/check_source_edits.py`) → `src/generated/classic-stats.json` (40 race+class tables 1–60, class base HP/mana), `src/generated/classic-creatures.json` (creatures of our enemies, creature class base numbers 1–63).
-- `scripts/data/classic-creatures.json`: enemy → Classic creature with basis (quest objective checked against `quest_template`, unique NPC, same ruRU name, English name); one rule: every fight level within ±4 of the creature's Classic range. 94 mapped, 29 `unmapped` with reasons.
-- `src/core/classic-stats.js`: emulator formulas (server `b7fface`): HP/mana, attack power, weapon hit with normalization, crit/dodge/spell crit, armor, spirit mana per tick/turn, armor reduction, melee miss, spell hit, one-roll attack table, creature at level. Not inlined into the build yet.
-- `scripts/test_classic_stats.cjs`: numbers from the emulator tables and code; mapping coverage and level rule; module absent from the build. Three deliberate formula breaks were each caught.
-- Docs: design section 13 (what was done, emulator facts that differ from the game, two owner questions for Э3), PLAN «Сейчас», OPEN-WORK STAT-01, source-map, DEVELOPMENT.
+## Checks run (last commit)
 
-## Checks run
-
-All 79 `scripts/test_*.cjs` pass; `scripts/check_source_edits.py` passes; `build_classic_data.py --check` passes from a fresh download; `build_combined_preview.py` + `build_fingerprint.py` — same fingerprint. Browser tests not run (no game change).
+- Node `scripts/test_*.cjs`: 83 of 83 (turn budget now 12 groups). `build_classic_data.py --check`, `check_source_edits.py`, `test_no_version_names.cjs` ok. Fingerprint wins 100/4/100, average actions 25.3 (baseline regenerated).
+- Browser (after `build_combined_preview.py`): new `test_cast_bar_browser.py` (phone and desktop), spec_switch, talent_activate, battle_summary pass. Screenshots: `test-results/cast-bar/`.
 
 ## Next
 
-1. Owner answered design section 13 (2026-12-12, «А, А»): unmapped enemies with a real Classic creature are split by zone into real creatures (zone quest edits), invented ones stay and are rescaled to the fight level; an enemy outside its Classic level takes damage and armor from the creature class base at the fight level (deliberately unlike the emulator). Owner asked for the PR of Э1.
-2. Э2+Э3 (merge together): inline the module and data (`core_sources.py` + `lib_engine_load.cjs` markers), heroes then enemies on Classic numbers; battle fingerprint `test_arms_proto`, simulators before/after, new-player path.
-
-## Notes
-
-- MaNGOS Zero has Russian creature names only in `Translations/Translations/Russian/Russian_Creature.sql` (`locales_creature.sql` in FullDB is empty).
-- `git clone --filter=blob:none` of the MaNGOS repos and then `git grep`/`ls-tree -l` fetches blobs one by one and hangs; check out single files or use raw URLs.
-- Х12 (apt 403 on browser install) still happens: re-run the failed job once.
+1. Red checks on #137 (above), then the owner decides on merging the chain.
+2. PLAN Х18 (б), (г); Х17, Х14. Yellow bar shows only the first cast of a multi-cast turn (playback shows one skill per turn).

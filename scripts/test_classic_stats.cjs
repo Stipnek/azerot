@@ -2,7 +2,7 @@
 // STAT-01 stage E1 (docs/stat-01-design-2026-12-12.md): Classic 1.12 data (scripts/build_classic_data.py from MaNGOS Zero) and
 // the formulas in src/core/classic-stats.js. Expected numbers are copied from the emulator's database at commit 325948a
 // (player_levelstats, player_classlevelstats, creature_template, creature_template_classlevelstats) and worked out by hand
-// from its code at b7fface; a line cites its source. Stage E1 must not change the game: the module is not in the build.
+// from its code at b7fface; a line cites its source.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -133,8 +133,8 @@ assert.equal(rhahk.attackTime, 3.5);
 assert.equal(C.creatureAt('wt_bluegill', 21).health, Math.trunc(creatures.classLevel['1'][20][0] * creatures.creatures.wt_bluegill.healthMultiplier));
 assert.equal(C.creatureAt('al_warmonger', 40).health, Math.trunc(1524 * 3.03838)); // (40,1,1524,...)
 assert.equal(C.creatureAt('noSuchEnemy'), null);
-assert.deepEqual(creatures.classLevel['1'][59], [3052, 0, 3750, 252]); // (60,1,3052,0,33.6577,252,26,3750)
-assert.deepEqual(creatures.classLevel['8'][29], [737, 2175, 984, 44]); // (30,8,737,2175,11.9607,44,16,984)
+assert.deepEqual(creatures.classLevel['1'][59], [3052, 0, 3750, 252, 33.6577]); // (60,1,3052,0,33.6577,252,26,3750)
+assert.deepEqual(creatures.classLevel['8'][29], [737, 2175, 984, 44, 11.9607]); // (30,8,737,2175,11.9607,44,16,984)
 
 // 9. Mapping: every enemy of the game is either a Classic creature or listed as unmapped with its reason (scripts/data/classic-creatures.json);
 //    a mapped creature's Classic level range covers every level the enemy is fought at, within levelTolerance (one rule for all).
@@ -154,8 +154,26 @@ for (const [key, c] of Object.entries(creatures.creatures)) {
 assert.deepEqual(far, [], 'mapped creatures fought far from their Classic levels (move them to unmapped)');
 for (const reason of Object.values(mapping.unmapped)) assert.ok(typeof reason === 'string' && reason.length > 10, 'an unmapped enemy states why');
 
-// 10. Stage E1 leaves the game as it is: neither the module nor its data is in the build yet.
-const inliner = read('scripts/core_sources.py') + read('scripts/lib_engine_load.cjs');
-assert.equal(/classic-stats|classic-creatures|CLASSIC_STATS/.test(inliner), false, 'E1 does not inline the Classic module or data');
-assert.equal(load.source().includes('classicStatsCore'), false);
+// 10. Since stage E2 the engine carries the module and its data (core_sources.py), the same as the standalone module.
+assert.match(read('scripts/core_sources.py'), /'CLASSIC_STATS': 'classic-stats\.json'/);
+assert.ok(load.source().includes(read('src/core/classic-stats.js').trim()), 'engine includes the actual Classic module source');
+assert.deepEqual(JSON.parse(JSON.stringify(B.classic.baseStats('dwarf', 'hunter', 60))), C.baseStats('dwarf', 'hunter', 60));
+assert.equal(B.classic.creatureAt('hogger').health, 730);
+// Э3: enemy in a fight — Classic creature numbers; outside its Classic level range damage and armor follow the class base (decision 2).
+{
+  const h = C.creatureInFight('hogger', 11), raw = C.creatureAt('hogger', 11);
+  assert.equal(h.health, raw.health); assert.equal(h.real, true);
+  assert.ok(Math.abs(h.perTurn - (raw.minDamage + raw.maxDamage) / 2 * 6 / raw.attackTime) < 1e-6, 'damage per turn = average hit × 6 s / attack time');
+  const u = C.creatureInFight('trainingDummy', 30), base = creatures.classLevel['1'][29];
+  assert.equal(u.real, false); assert.equal(u.health, base[0]); assert.equal(u.armor, base[2]);
+  assert.ok(Math.abs(u.minDamage - (base[4] + base[3] / 14) * 2) < 1e-6, 'class base damage: (BaseDamage + AP/14) × attack time');
+  assert.ok(C.creatureInFight('hogger', 30).perTurn > h.perTurn * 2, 'Hogger pulled up to 30 hits like a level-30 creature');
+}
+// Placeholder melee in the DB (three caster bosses share 193-249 at 1341 ms): class-level formula x DamageMultiplier, template spread kept.
+{
+  const e = C.creatureInFight('eliza', 31), raw = C.creatureAt('eliza', 31), t = creatures.classLevel[String(creatures.creatures.eliza.unitClass)];
+  assert.equal(creatures.creatures.eliza.meleeFromClassBase, true);
+  assert.ok(Math.abs((e.minDamage + e.maxDamage) / 2 - (t[30][4] + t[30][3] / 14) * raw.attackTime) < 1e-6);
+  assert.ok(Math.abs(e.maxDamage / e.minDamage - 249 / 193) < 1e-9);
+}
 console.log(`Classic stats: ${Object.keys(stats.levelStats).length} race/class tables, ${Object.keys(creatures.creatures).length} creatures mapped, ${Object.keys(mapping.unmapped).length} unmapped; formulas match MaNGOS Zero.`);

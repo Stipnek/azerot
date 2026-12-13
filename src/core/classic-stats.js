@@ -6,7 +6,7 @@
      weapon damage, armor), PlayerStats.cpp (crit, dodge and spell crit from stats, mana from spirit), Unit.cpp
      (GetAPMultiplier: normalization), UnitCombat.cpp (melee attack table, spell hit), UnitDamage.cpp (armor), CreatureLevel.cpp
      (creature health and damage). Skills are taken at the maximum for the level (5 x level), as for a trained hero.
-     Stage E1 changes nothing in the game: this module is not inlined into the build yet; stages E2 and E3 use it. */
+     Inlined into the engine as CLASSIC (script-05/060) since stage E2; heroes use it from stage E2a, enemies from E3. */
   if (!STATS || !STATS.levelStats || !STATS.classLevel) throw new TypeError('Classic stats data required');
   if (!CREATURES || !CREATURES.creatures || !CREATURES.classLevel) throw new TypeError('Classic creature data required');
 
@@ -19,6 +19,10 @@
   const NORMALIZED_SPEED = Object.freeze({ dagger: 1.7, oneHand: 2.4, twoHand: 3.3, ranged: 2.8, unarmed: 2.4 });
   /* Unit.h: no weapon hits for 1-2 every 2.0 s. */
   const UNARMED = Object.freeze({ min: 1, max: 2, speed: 2 });
+  /* Player::InitDataForForm: attack time in cat form 1.0 s, in bear form 2.5 s. */
+  const FERAL_SPEED = Object.freeze({ cat: 1, bear: 2.5 });
+  /* Player init (UNIT_MOD_DAMAGE_OFFHAND, TOTAL_PCT): the off hand deals half damage. */
+  const OFF_HAND_DAMAGE = 0.5;
   /* Unit::GetUnitDodgeChance / ParryChance / BlockChance / CriticalChance for creatures: 5% each; only humanoids parry. */
   const CREATURE_AVOIDANCE = Object.freeze({ dodge: 5, parry: 5, block: 5, crit: 5 });
 
@@ -105,6 +109,20 @@
     return { min: w.min + bonus, max: w.max + bonus };
   }
 
+  /* Player::CalculateMinMaxDamage in cat or bear form: the weapon's own damage is replaced by level x 0.85 ... level x 1.25 per
+     second of the form's attack time (or of the normalized speed for an instant attack); attack power as for any weapon.
+     normalizedSpeed: NORMALIZED_SPEED of the equipped weapon type, for an instant attack. */
+  function feralHit(l, form, attackPower, normalizedSpeed) {
+    if (!own(FERAL_SPEED, form)) throw new Error('Unknown feral form: ' + form);
+    const lv = Math.min(MAX_LEVEL, level(l)), speed = normalizedSpeed || FERAL_SPEED[form], bonus = attackPower / 14 * speed;
+    return { min: lv * 0.85 * speed + bonus, max: lv * 1.25 * speed + bonus };
+  }
+  /* White swings of one weapon in one turn (TURN_SECONDS): a 2.0 s weapon swings three times. */
+  function swingsPerTurn(speed) {
+    if (!(speed > 0)) throw new RangeError('Weapon speed must be positive: ' + speed);
+    return TURN_SECONDS / speed;
+  }
+
   function agilityRate(cls, l, kind) {
     if (!own(AGILITY_RATE, cls)) throw new Error('Unknown Classic class: ' + cls);
     const r = AGILITY_RATE[cls][kind], lv = heroLevel(l);
@@ -128,6 +146,22 @@
     return spi / r[0] + r[1];
   }
   function spiritManaPerTurn(cls, spi) { return spiritManaPerTick(cls, spi) * TURN_SECONDS / TICK_SECONDS; }
+
+  /* Spell ranks (src/generated/classic-spells.json, scripts/build_classic_data.py): a hero casts the highest trainer rank of
+     its level; below the first rank's level the first rank stands in. A rank's amount grows by perLevel from its level `from`
+     up to `to` (SpellEntry realPointsPerLevel and maxLevel, as Wowhead's tooltip gives them); a constant has from 0. The top of a
+     range rounds up (`up`), the bottom down, as Wowhead shows them. */
+  function spellRank(ranks, l) {
+    const lv = heroLevel(l);
+    let r = ranks[0];
+    ranks.forEach(function (x) { if (x.level <= lv && x.level >= r.level) r = x; });
+    return r;
+  }
+  function rankAmount(n, l) {
+    if (!n.from) return n.base;
+    const v = n.base + n.perLevel * (Math.min(Math.max(heroLevel(l), n.from), n.to) - n.from), r = Math.round(v * 1e6) / 1e6;
+    return n.up ? Math.ceil(r) : Math.floor(r);
+  }
 
   /* Unit::CalcArmorReducedDamage: the share of physical damage armor removes, by the attacker's level, at most 75%. */
   function armorReduction(armor, attackerLevel) {
@@ -200,14 +234,38 @@
     };
   }
 
+  /* An enemy of the game at the level of its fight (STAT-01 E3, owner decision 2 to E3): health as the emulator (base of its unit
+     class at the level x multiplier); outside its Classic level range damage and armor follow the base of the class from its
+     nearest Classic level to the fight level (creature_template_classlevelstats: damage = (BaseDamage + BaseMeleeAttackPower / 14)
+     x attack time, armor = BaseArmor) — the emulator keeps template numbers there. A key without a Classic creature gets the plain
+     warrior-class creature of the level (DamageMultiplier 1, 2 s, max = 1.5 x min) until it is replaced by a real one (E3 step 2).
+     perTurn — the average melee damage of one turn (TURN_SECONDS / attack time swings). */
+  function classDamage(table, l, attackTime) { const r = table[l - 1]; return (r[4] + r[3] / 14) * attackTime; }
+  function creatureInFight(key, lvl) {
+    const l = level(lvl), c = creature(key);
+    if (!c) {
+      const t = CREATURES.classLevel['1'], r = t[l - 1], min = classDamage(t, l, 2);
+      return { key: key, entry: null, level: l, rank: 'normal', health: r[0], minDamage: min, maxDamage: min * 1.5, attackTime: 2, armor: r[2],
+        perTurn: min * 1.25 * TURN_SECONDS / 2, real: false };
+    }
+    const a = creatureAt(key, l), table = CREATURES.classLevel[String(c.unitClass)], near = Math.max(c.minLevel, Math.min(c.maxLevel, l));
+    /* meleeFromClassBase: the template melee is a placeholder (scripts/data/classic-creatures.json says which and why) —
+       the average hit is the class-level formula x DamageMultiplier at the fight level, the template min/max spread kept. */
+    const dmg = c.meleeFromClassBase ? classDamage(table, l, a.attackTime) * c.damageMultiplier / ((a.minDamage + a.maxDamage) / 2)
+      : near === l ? 1 : classDamage(table, l, a.attackTime) / classDamage(table, near, a.attackTime);
+    const arm = near === l || !table[near - 1][2] ? 1 : table[l - 1][2] / table[near - 1][2];
+    return Object.assign(a, { minDamage: a.minDamage * dmg, maxDamage: a.maxDamage * dmg, armor: Math.round(a.armor * arm),
+      perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, real: true });
+  }
+
   return Object.freeze({
     MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
-    NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
+    NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, FERAL_SPEED: FERAL_SPEED, OFF_HAND_DAMAGE: OFF_HAND_DAMAGE, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
     baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, mana: mana,
-    meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit,
+    meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit, feralHit: feralHit, swingsPerTurn: swingsPerTurn,
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
-    spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn,
+    spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
     armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
-    creature: creature, creatureAt: creatureAt
+    creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight
   });
 })

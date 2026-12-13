@@ -2,6 +2,258 @@
 
 Earlier handoffs moved from [AI-HANDOFF.md](../AI-HANDOFF.md) on 2026-12-05. Historical: branch names, PR states and "next" items describe their own date. Every branch named here is merged (PRs up to #79) or obsolete.
 
+## Handoff 2026-12-13 (6 s turn budget ready, before the review)
+
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 for the turn budget. Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-13, STAT-01: 6 s turn budget ready on its branch)
+
+- main = `e25a5e8` (#136, Э1). PR #137 (draft) = Э2; PR #138 (draft) = Э3 on branch `claude/stat-01-enemies-1797177483`; they merge together on the owner's word.
+- **Branch `claude/stat-01-turn-budget-1797188396`** (from Э3 `4eaf1ac`) = 6 s turn budget for all classes; draft PR into the Э3 branch. Owner decisions (7 cards) are in the PLAN journal and the table of design section 23.
+- Engine: hero turn clock in `script-05/130-auto-use.js` (`spendTime`, `spendGcd`, `heroClockStart`/`heroClockEnd`, `heroTurnLoop`, `casterTurn`, `wandTail`, `swingSeconds`, `cdTurns`/`cdTick`/`cdCut`, `dotTarget`); `170-step.js` starts and ends the clock; Classic energy and rage in `120-battle-core.js` (`ENERGY_CFG`, `RAGE_CFG`, `gainRage`); spell pushback is the Classic delay (`pushbackDelay`, `pushMul`), `CAST_INSTANT`/`castPushed`/`castNow` are gone; `HEALAUTO` is gone (UI text from `autoAttackText`); all heroes speed 100 (`HERO_SPEED`).
+- Data: `scripts/build_classic_data.py` now keeps `cd` (seconds) and `channel` per rank; `src/generated/classic-spells.json` regenerated (`--check` passes).
+- Class-rule probe: 10 known entries gone, 10 new as `STAT01-TURN` with reasons in [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Fingerprint baseline regenerated (300 of 300 changed, wins 204 → 204). A priest healer holds its damage filler on a live tank's target while its threat is at least half the tank's.
+
+### Checks run (on the last commit)
+
+- Node `scripts/test_*.cjs`: 83 of 83 pass (new: `test_turn_budget.cjs`). `build_game.py`, `test_world_content_snapshot.py` (matches), `check_source_edits.py`, `test_no_version_names.cjs`, `build_classic_data.py --check` ok.
+- Browser (after `python3 scripts/build_combined_preview.py`): 34 of 35 `scripts/test_*browser*.py` pass; `test_quest_pull_browser.py` red already on Э3. Run them one by one or few at a time: six in parallel time out quest tests.
+- Python Playwright 1.63.0 matches the preinstalled Chromium locally (CI pins 1.56.0).
+
+### Next
+
+1. Owner looks at the game (asked by card: built file or merge).
+2. Х16: when `nether.wowhead.com` opens, refresh the tooltip snapshot with rage/energy skills (Classic cooldowns for warrior, rogue, feral druid).
+3. Х17 (effect durations still in game turns), Х14.
+
+### Data
+
+MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). MaNGOS Zero server sources used for the turn budget rules: `PlayerRegen.cpp` (RewardRage, energy), `Spell.h` (pushback), `SpellCooldown.cpp` (GCD), server commit `b7fface`.
+
+## Handoff 2026-12-13 (STAT-01 Э3: all node tests green)
+
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-13, STAT-01 Э3: all node tests green)
+
+- main = `e25a5e8` (#136, Э1). **PR #137** (draft) = Э2, merges together with Э3 on the owner's word.
+- **Branch `claude/stat-01-enemies-1797177483`** = Э3 (steps 1–2, see the archive). No PR yet (owner has not asked).
+- Scenario heroes wear the green Classic set of their level (`scripts/lib_green_outfit.cjs`); details of the first six fixed tests in the archive.
+- Owner answers 2026-12-13 (journal in PLAN), done in the last commit:
+  1. `test_early_classic`: level-2 melee auto-attack share band 0.45–0.95 (Classic numbers give 0.71–0.91).
+  2. Priest heal choice (`script-05/225-priest-classic.js`, `bestHeal`): the cheapest heal that covers the wound (urgent: Flash Heal → Heal → Greater Heal; otherwise Lesser Heal → Heal → Greater Heal), the biggest when none covers it. The separate Greater Heal branch and the low-mana Lesser Heal override are gone.
+  3. One buff rule (owner: «будь последовательным»): long buffs free at the start, as if cast before the fight — Power Word: Fortitude, Divine Spirit (healer, every mana ally), Inner Fire. Exceptions are the short ones: paladin blessings cost mana, last 50 turns (`PALADIN_CLASSIC.blessTurns`, 5 min), expire through `paladinUnbless` (called from `startTurn` in `120-battle-core.js`) and are renewed by the paladin in its turn after healing; Battle Shout (`warriorShout`, `220-warrior-classic.js`) is shouted in combat for 10 rage, lasts 20 turns, a stronger shout (Improved Battle Shout) replaces a weaker one.
+  4. `test_arms_proto` accessory experiment: role output changes, health and mana do not (Classic HP since Э2 has no tavern bonus).
+  5. Class-rule probe (`scripts/lib_class_probe.cjs`): heroes in the green set (old `starter()` removed), hard context enemies ×1.5 attack (`atkMul`). 7 known entries no longer occur (removed), 14 new recorded as `STAT01-GREEN` with reasons one by one in [evidence/stat-01-green-probe-2026-12-13.md](evidence/stat-01-green-probe-2026-12-13.md): group heals need area damage the probe lacks; Fear and Blessing of Protection are panic buttons; warrior Cleave/Hamstring/Thunder Clap and Hurricane wait for the Classic rage formula and the 6 s budget.
+- Other test updates: `test_spell_ranks` accepts the heal multipliers in the `bestHeal` list (`['pheal', 1.2]`); `test_warrior_tank` Sunder-in-party check over 10 fights (tank short of rage until Classic rage); arms-proto flag-off baseline regenerated twice (heal rule: 26 of 300 changed, wins 202 → 204; buff rule: 123 changed, wins 204 → 204). Battle Shout in combat moved a few warrior tests (each commented): Overpower crits over 100 fights, Berserker Rage ≥ 2 of 10, Improved Rend with only Rend in the kit, rage smoke test by peak rage, neutral training accepts the shout as the level-1 ability and free Fortitude without mana.
+
+### Checks run (on the last commit)
+
+- Node `scripts/test_*.cjs`: **82 of 82 pass**. `build_game.py`, `test_world_content_snapshot.py` (matches), `check_source_edits.py`, `test_no_version_names.cjs` ok.
+- Browser suites `scripts/test_*browser*.py` on `4ad26fa` (synthetic saves): **33 of 35 pass**. `test_elite_frame_browser` expected the old db4 leader «Капитан Братства»; fixed (`4eaf1ac`, now Defias Henchman). **`test_quest_pull_browser` red, already before the buff change** (same failure on `88e5fd7`): the test hero is a level-24 Protection warrior in the level-1 starter kit (Worn Shortsword); on Classic numbers it deals ~71 per turn and wins only about half of the fights against five level-7 Kobold Miners (node: 5 of 10), so the pull fight (3 + 2 + 1) is lost. Not tuned: the game has no real level-appropriate warrior items yet (vendor and Deadmines catalogue items are invented, rule 14; real items come with Э8 / LOOT-04). Tail Х15 in PLAN.
+
+### Next
+
+1. PR for Э3 on top of #137 when the owner asks.
+2. 6 s turn budget for all classes (separate PR, owner 2026-12-13): a spell costs its cast time, instant 1.5 s, an unfinished cast carries over, healers may heal several per turn; melee: energy 60 per 6 s (now `ENERGY_CFG` 35), Classic rage formula (now `RAGE_CFG` autoFactor 15 / takenFactor 5), several instants per turn. Then the owner looks at the game (ask how: build file or merge). Re-check the STAT01-GREEN entries after it.
+3. Tail Х14 (PLAN).
+
+**Warlock note (owner 2026-12-13, for Э7):** with the 6 s budget an affliction warlock puts one instant DoT (1.5 s) on up to 4 targets per turn; Corruption is instant only with Improved Corruption 5/5. Decide then whether DoTs on several targets in one turn work like a healer's several heals.
+
+### Data
+
+MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). Python Playwright 1.63.0 matches the preinstalled Chromium locally (CI pins 1.56.0).
+
+## Handoff 2026-12-13 (STAT-01 Э3: red tests, 4 left for the owner)
+
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-13, STAT-01 Э3: red tests, 4 left for the owner)
+
+- main = `e25a5e8` (#136, Э1). **PR #137** (draft) = Э2, merges together with Э3 on the owner's word.
+- **Branch `claude/stat-01-enemies-1797177483`** = Э3 (step 1, step 2 with data, snapshot and renamed tests: see the archive). No PR yet (owner has not asked).
+- Red tests (`c9d0890`, `6a9c109`): scenario heroes wear the green Classic set of their level — `scripts/lib_green_outfit.cjs` (`green(party)` / `dress(p)`: engine `outfit: 1`, the green companion set of real Classic items; a member that brings `statBonuses`, `weapons` or an outfit is kept). Now green: `test_warrior_tank`, `test_warrior_31_60`, `test_warrior_talents_weapons`, `test_heal_forecast`, `test_priest_classic`, `test_priest_mind_control`. Beyond dressing, scenario fixes (each commented in the test):
+  - warrior_tank levelling: green set instead of SLOT-01 reference gear (stats, no weapon); at 14 Defias Looter (13–14) instead of Murloc Warrior (15–16, hits 30% above the level).
+  - warrior_31_60: Pummel caster ×5 health; Recklessness taken damage per landed hit over 6 fights vs an unkillable enemy.
+  - warrior_talents_weapons: Improved Hamstring check leaves out Heroic Strike and Thunder Clap (with 50+ rage they come first).
+  - priest_classic Inner Focus: enemies ×2 attack; the mana check allows the healer free heal in the same step (`HEALAUTO` exported in `script-05/250-api.js`, no game change). The old failure was that 3-mana free heal, not a charged spell.
+  - priest_mind_control: a hit before a re-cast in the same turn lands on a free enemy (wand shot opening a caster's turn, owner decision 5); HoT/DoT ticks are not actions.
+  - arms_proto: flag-off fingerprint scenarios dressed, baseline regenerated (wins 179 → 202 of 300); Improved Rend on one enemy; the `rb`/`acc` checks keep undressed heroes (an outfit replaces `rb`).
+
+### Checks run (on `6a9c109`)
+
+- Node `scripts/test_*.cjs`: **78 pass, 4 red**: `test_arms_proto`, `test_class_rules`, `test_early_classic`, `test_priest_14_40`. `build_game.py`, `test_world_content_snapshot.py` (matches), `check_source_edits.py` ok.
+- Not run this round: browser suites (only a one-line API export changed in the engine), CI.
+
+### Questions for the owner (the 4 red tests; not scenario problems, the AI or the requirement would change)
+
+1. `test_early_classic`: auto-attack share of melee at level 2 must be 45–75% (PLAY-11, 2026-11-27). On Classic numbers it is 0.69–0.91 naked and 0.71–0.91 green (paladin uses no ability at 2; warrior's Heroic Strike is rage-bound). Raise the band (e.g. up to 0.95) or keep it and change the kit?
+2. `test_priest_14_40` Greater Heal at 40: the priest AI picks it only for a non-urgent wound bigger than Heal; with Classic heal sizes such a wound is almost always urgent, so 0 casts in 6 heavy fights (the priest also spends a third of its mana on Power Word: Fortitude in combat). Change the heal choice rule?
+3. `test_class_rules`: priest Heal / Holy Nova / Prayer of Healing never cast at 20–30, paladin Consecration once per long fight (10 new, already naked). With the green set in the probe it gets 16 (also warlock Fear, warrior Hamstring/Cleave, paladin Blessing of Protection): green fights lack pressure. Probe stays on the old starter bonuses until decided: dress the probe and make its hard contexts harder, or accept some as known?
+4. `test_arms_proto` accessory experiment: HP ×(1 + rb + acc) of a companion. Since Э2 the hero's HP is Classic (`applyClassicHero`), the tavern bonus no longer reaches HP. Drop HP from the experiment or apply the bonus to Classic HP?
+
+### Next
+
+1. The owner's answers to the 4 questions, then those tests.
+2. `test_new_player_path_browser.py`, party sims by zone; PR for Э3 on top of #137 when the owner asks.
+3. After Э3: 6 s turn budget (separate PR). Tail Х14 (PLAN).
+
+**Warlock note (owner 2026-12-13, for Э7):** with the 6 s budget an affliction warlock puts one instant DoT (1.5 s) on up to 4 targets per turn; Corruption is instant only with Improved Corruption 5/5. Decide then whether DoTs on several targets in one turn work like a healer's several heals.
+
+### Data
+
+MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). Python Playwright 1.63.0 matches the preinstalled Chromium locally (CI pins 1.56.0).
+
+## Handoff 2026-12-13 (STAT-01 Э3 step 2 done)
+
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-13, STAT-01 Э3 step 2 done)
+
+- main = `e25a5e8` (#136, Э1).
+- **PR #137** (draft, head `claude/great-mccarthy-k78dpy`) = Э2. Not merged alone: it merges together with Э3 on the owner's word.
+- **Branch `claude/stat-01-enemies-1797177483`** (on top of Э2) = Э3, no PR yet (owner has not asked):
+  - step 1 (`0bcd30c`, `7748678`): enemies on Classic creature numbers; curves removed.
+  - step 2 content (`bd77134`): 29 invented and aggregate enemies replaced by real Classic creatures of their zone and level, by the owner's answers in [evidence/stat-01-enemy-replacements-2026-12-13.md](evidence/stat-01-enemy-replacements-2026-12-13.md).
+  - step 2 data (`8554087`): `build_classic_data.py` (152 mapped, only `trainingDummy` unmapped), `build_quest_data.py`, world snapshot. **Bug found and fixed:** clone `wt_mgnoll` still had base `gnollRunt` (removed key), so the game rejected wt_paws and wt_flint; base is now `riverpawRunt`. Snapshot diff checked field by field: only enemy replacements with their labels, texts and tips, wf_coast2 level 14 → 20, rr_howler 21 → 25, rr_assess 9 → 6+3, rr_baying 10 → 6+4; 220 quests, places, roads, zones unchanged.
+  - step 2 tests (`763fd92`): old keys renamed in tests, simulators and `test_quest_mechanics_browser.py`; hunter pet `wolf` kept. Not a plain rename: probe mobs at 4/5 → Kobold Laborer / Tunneler (Vermin 1–2 is grey there); Pummel test uses `murlocOracle` (Riverpaw Outrunner is a brute); `test_distance_charge` has its own caster fight (Elwynn gnolls lost their healer); unmapped case in `test_classic_stats` uses `trainingDummy`; `test_battle_log_short` counts a unit name as at most 16 characters (real names are long); oracle tips counted by name; Keeshan's waves are Blackrock Trackers, catapult guards Dragonmaw Centurions; `fixtures/quest-graph.json` regenerated (was 81 quests; `sim_campaign` crashed).
+
+### Checks run (2026-12-13, on `763fd92`)
+
+- `build_classic_data.py --raw <tmp>` and `--check` (exit 0); `build_quest_data.py`; `build_game.py`; `test_world_content_snapshot.py` matches (220 quests, 219 encounters); `check_source_edits.py` ok.
+- Node `scripts/test_*.cjs`: **72 pass, 10 red** — the same 10 as before step 2: `test_arms_proto`, `test_class_rules`, `test_early_classic`, `test_heal_forecast`, `test_priest_14_40`, `test_priest_classic`, `test_priest_mind_control`, `test_warrior_31_60`, `test_warrior_talents_weapons`, `test_warrior_tank`. Compared with a run at `5cf5a1e` (before step 2): same first failing assertion in each, except `test_warrior_talents_weapons`, which now stops earlier at «demoralizing shout with the talents seen» — at `5cf5a1e` that check passed on 1 of 12 seeds by luck (the near-naked fury warrior loses every fight there too). `test_class_rules`: 10 new violations (was 12; warrior Sunder Armor now cast).
+- Browser: `test_enemy_icons_browser.py` (152 enemies) and `test_quest_mechanics_browser.py` pass. Python Playwright 1.63.0 installed locally to match the preinstalled Chromium (CI pins 1.56.0).
+- Simulators start without errors (`sim_early`, `sim_tank`, `sim_class_audit`, `sim_arms_proto` finish; `sim_campaign`, `sim_enemy_curve` were stopped by a 60–90 s timeout, as at the base).
+- Not run: `test_new_player_path_browser.py`, other browser suites, CI.
+
+### Next
+
+1. Fix the 10 red tests: their scenarios use near-naked heroes (`lib_class_probe` starter bonuses) against Classic creatures, so panic buttons fire every fight. Give heroes the green outfit of their level rather than changing an AI that is right; regenerate the arms flag-off baseline (`test_arms_proto`). Then `test_new_player_path_browser.py` and party sims by zone.
+2. PR for Э3 on top of #137 when the owner asks; both merge together on the owner's word.
+3. Right after Э3 (owner): 6 s turn budget per hero turn, separate PR.
+4. Tail Х14 (PLAN): `build_quest_data.py` should reject a clone whose `base` is missing; `quest-graph.json` has no freshness check.
+
+**Warlock note (owner 2026-12-13, for Э7):** with the 6 s budget an affliction warlock puts one instant DoT (1.5 s) on up to 4 targets per turn; Corruption is instant only with Improved Corruption 5/5. Decide then whether DoTs on several targets in one turn work like a healer's several heals.
+
+### Data
+
+MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). CMaNGOS classic-db was used only to cross-check the boss placeholder. wago.tools is allowed in the environment (starting outfits).
+
+## Handoff 2026-12-13 (STAT-01 Э3 step 1 and step 2 WIP)
+
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-13, STAT-01 Э3 step 1 done)
+
+- main = `e25a5e8` (#136, Э1).
+- **PR #137** (draft, head `claude/great-mccarthy-k78dpy`) = Э2 (heroes, spells by Classic ranks, companion sets with stars and the hero-gear cap, wands, Classic starting outfits). Do not merge alone: red until Э3. The new-player release gate fails there as expected (commented on the PR).
+- **Branch `claude/stat-01-enemies-1797177483`** (on top of Э2) = Э3:
+  - `0bcd30c` step 1: enemies take health, damage per turn and armor from Classic creatures (`CLASSIC.creatureInFight`, `src/core/classic-stats.js`); outside a creature's Classic levels damage and armor follow the class base (decision 2). Curves BAL-04/05/06, group budget, dungeon curve, group scale and `foeDmgMod` removed; `test_bal05_06_curves.cjs` and `lib_legacy_solo_curve.cjs` deleted. Sunder Armor removes Classic armor per stack by rank (90–450). UI enemy preview (`script-06/080`) shows the same numbers.
+  - `7748678`: Eliza, Morbent Fel, Balgaras — placeholder melee in MaNGOS Zero and CMaNGOS (193–249 at 1341 ms) → class-level formula (`meleeFromClassBase` in `scripts/data/classic-creatures.json`, owner).
+  - Plan rule 14 (nothing invented where an original exists) in PLAN and CLAUDE.md.
+
+### Checks run (Э3 step 1)
+
+- Node: 9 red (were 15): `test_arms_proto` (flag-off fingerprint baseline — regenerate once Э3 balance settles), `test_class_rules` (12 new: priest pheal/holynova/prayer not cast at 20–30, warrior sunder at 30, paladin consecrate at 30), `test_early_classic` (warrior auto-attack share 0.83), `test_heal_forecast`, `test_priest_14_40`, `test_priest_classic`, `test_priest_mind_control`, `test_warrior_31_60`, `test_warrior_talents_weapons`, `test_warrior_tank`. Their scenarios use near-naked heroes (`lib_class_probe` starter bonuses) against Classic creatures: panic buttons fire every fight. Fix the scenarios (give heroes the green outfit of their level) rather than the AI where the AI is right.
+- Pass: `test_classic_stats` (new `creatureInFight` and placeholder cases), `build_classic_data --check`, rules checks, browser `test_combined_preview`, `test_world_map_saves`, `test_hero_card_browser`, `test_party_quest_ui`.
+- Sim (hero in the green set of level 30, 20 seeds, generic level-30 creature 955 HP / 175 per turn): one enemy — everyone wins (mage loses ~60% HP); two enemies — hunter, paladin, druid, warlock 20/20, warrior and rogue 11/20, priest 4/20, mage 0/20; three enemies vs hero + tank + healer — 20/20. Scratch scripts are not in the repo.
+
+### Next
+
+**WIP `bd77134` (2026-12-13, not built or tested):** Э3 step 2 applied by the owner's answers (owner: fight at the creature's Classic level — wf_coast2 → 20, rr_howler → 25; goals split rr_assess 6+3, rr_baying 6+4; Elwynn gnoll healer removed; «Койот» from Wowhead ruRU; Defias Henchman as group boss). Done: engine enemies renamed to real creatures (script-05 030, 190, 200), types/schools (205), icons (script-06 100), ambush pools (300), summoner without default add (160), zone files (clones via base/set, fights, goals, labels, texts), mapping `scripts/data/classic-creatures.json` (only `trainingDummy` unmapped). Proposal and evidence: [evidence/stat-01-enemy-replacements-2026-12-13.md](evidence/stat-01-enemy-replacements-2026-12-13.md). Left: `build_classic_data.py`, `build_quest_data.py`, `test_world_content_snapshot.py --update`, build; rename old enemy keys in tests and sims (`lib_class_probe` MOBS etc.; `wolf` is also the hunter pet — keep it); all tests (baseline before step 2: 72 pass, the 10 red listed below).
+
+**Warlock note (owner 2026-12-13, for Э7):** with the 6 s budget an affliction warlock puts one instant DoT (1.5 s) on up to 4 targets per turn; Corruption is instant only with Improved Corruption 5/5. Decide then whether DoTs on several targets in one turn work like a healer's several heals.
+
+
+1. **Э3 step 2 — no invented enemies (owner, rule 14).** Proposal for the owner (2026-12-13, no code yet, waiting for answers to its 5 questions): [evidence/stat-01-enemy-replacements-2026-12-13.md](evidence/stat-01-enemy-replacements-2026-12-13.md). 29 keys in `unmapped` of `scripts/data/classic-creatures.json` (list with candidates there). Each encounter use (about 90, zone quest files) gets the real Classic creature of its zone and level: split aggregate keys (e.g. `kobold` → Kobold Vermin 6 / Worker 257 / Laborer 80; `gnollRunt`, `thief`, `wolf`, `boar` → Stonetusk Boar 113, `pirate`), replace invented ones (`bloodhowl`, `defiasCaptain`, `moonChief`, `vulture`, `dw_shade`, `dw_ghoul`, …) with the creature Classic has there. Names in Russian from the Classic ruRU client where the generator has them. A change of enemy name or count in a quest is content — show the owner the list before coding. `trainingDummy` stays (tutorial target).
+2. Fix the 9 red tests; regenerate the arms flag-off baseline; run `test_new_player_path_browser.py`; party sims by zone.
+3. Merge path: PR for Э3 on top of #137; both merge together on the owner's word.
+4. Right after Э3 (owner 2026-12-13): **6 s turn budget** for every hero — a spell costs its cast time, an instant 1.5 s, an unfinished cast carries into the next turn; healers can heal several targets per turn. Separate PR.
+5. Later: enemy abilities from Classic spells (bosses' spells are invented now), pets on Classic, glancing/crushing blows, hunter shots and seals without Classic numbers, tuning companion caps.
+
+### Data
+
+MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). CMaNGOS classic-db (`Full_DB/ClassicDB_1_12_1_z2815.sql.gz`) was used only to cross-check the boss placeholder. wago.tools is allowed in the environment (starting outfits).
+
+## Handoff 2026-12-12 (STAT-01 Э2а steps 2–3)
+
+### State (2026-12-12, STAT-01 Э2а steps 2–3 on a branch)
+
+main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, not merged, no PR yet (Э2 merges together with Э3, design section 14). Commits on it after main: step 1 `ccdcf5b` (Classic module and data inlined, game unchanged), owner decisions and handoff docs, then step 2 `1da416b` and step 3 (this session).
+
+Step 2 — hero on Classic numbers (design section 15 has the full table):
+- `script-05/060`: `classicRace`, `classicWeapon`, `classicHero` (race/class/level stats + item stats → health, Classic armor, melee/ranged attack power, melee crit, dodge, weapon numbers); `heroStats` returns Classic `hp`, `armor` (share vs own level), `armorValue`, `crit`, `dodge`, `attackPower`; `atk`/`heal`/`mana` still game numbers (Э2б).
+- `script-05/110`: `applyClassicHero` after `applyNeutralTraining` sets `maxHp`, `armorValue`, `armor = 0` (shares from wards/auras add on top), `crit` (physical), `spellCrit` (old spec crit, for spells and heals), `dodgeBase`, `h.classic` (ap, rap, main/off/ranged weapon, form, shoots). `roleHp` removed. Arcane Instability and the felhunter bonus add to `spellCrit`; deflect adds to dodge; Thick Hide multiplies Classic armor.
+- `script-05/120`: `missChance` (Classic attack table for every attack between sides; DoT ticks and reflects do not roll), `meleeDodge` (decision 11), `classicBlow`/`classicHit` (white swings of a turn, off hand ×0.5, hunter ranged, feral by level, normalized ability blow; weapon damage rolls min..max), `armorShare`, `spellCritOf`; physical crit ×2; Classic armor reduction by attacker level; `heroDmgMod`, `LVL_MISS`/`lvlMiss`, `WARRIOR_CLASSIC.enemyDodge` removed. Training ×3/×0.5 (`TRAINING_SHAPE`) no longer applies to Classic physical blows.
+- `script-05/130`: auto-attack passes multiplier 1 for Classic physical heroes.
+- `script-06/020` `equippedWeapons(k)` → party arg `weapons` (`110-prep-roster`, `180-battle-start`); hero tab (`330`) and party popup (`350`) show armor share, Classic attack power, crit of the hero's school; help text on Classic formulas.
+- API (`250`): `classicHero`, `classicWeapon`, `missChance`, `classicHit`, `armorShare`, `spellCritOf`. Module: `CLASSIC.feralHit`, `swingsPerTurn`, `FERAL_SPEED`, `OFF_HAND_DAMAGE`.
+
+Step 3 — companion full set (design section 16):
+- `scripts/build_classic_data.py` also reads `item_template` (pinned SHA256) → `src/generated/classic-outfits.json` (armor + stats by `class.profile`, weapons by class and hand, shields; quality 0/2/3/4/5 per rarity; levels 1–60) and `docs/evidence/classic-outfits.md` (items chosen at 10/30/60). Wear rules are read from `script-06/020` (`CLASSIC_ARMOR`, `CLASSIC_ARMOR_LEVEL`, `CLASSIC_WEAPON`, `CLASSIC_DUAL_WIELD`, new `CLASSIC_SHIELD`). Rule after the owner's correction («не усложняй», legendary «максимум чуть сильнее, чем игрок»): base = best green item per slot of the level; other qualities = base × measured step (best blue vs best green, items without Equip effects): blue 1 step, epic 2, legendary 2.25; grey measured. Ratios are in the JSON (`ratio`) and the evidence file. Full rebuild takes ~1 min.
+- Engine: `CLASSIC_OUTFITS` and `companionOutfit(cls, spec, level, rarity)` in `060`; `applyClassicHero` uses it when the party arg `outfit` is set. Game: `companionRarity(k)` in `script-06/020` (undefined for the main hero), passed in `110-prep-roster` and `180-battle-start`. `core_sources.py` inlines `CLASSIC_OUTFITS`.
+- Test `scripts/test_companion_outfit.cjs` (5 groups).
+
+## Checks run (step 2)
+
+- Step 3: `test_companion_outfit.cjs` passes; `build_classic_data.py --check` passes from a fresh download; same 15 red tests; browser tests below re-run after step 3.
+- New `scripts/test_hero_classic.cjs` passes (9 groups). `test_neutral_training_runtime.cjs` updated (training dodge = Classic agility dodge) and passes. Test stubs of `test_arms_hero.cjs`, `test_spec15_transition.cjs` got `equippedWeapons`.
+- 15 node tests red, expected until Э3 (list and triage in design section 15). With old HP/armor/damage scale temporarily restored (not committed) 7 stay red: `test_arms_proto` fingerprint, `test_early_classic` (training auto share), `test_class_rules` (1 new violation), `test_heal_forecast`, `test_warrior_31_60`, `test_warrior_tank`, plus the neutral training test that was then fixed. Re-check those after Э3, do not tune now.
+- `check_source_edits.py`, `test_no_version_names.cjs`, `test_shared_modules.cjs` pass; `build_combined_preview.py` builds.
+- Browser (Python Playwright 1.63.0 with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`): `test_world_map_saves.py`, `test_hero_stats_browser.py`, `test_equipment_browser.py`, `test_hero_card_browser.py` pass. New player path not run (expected to fail before Э3).
+
+## Next
+
+1. Owner to confirm the quality multipliers (design section 16).
+2. Glancing blows: find the exact 1.12 emulator rule before adding.
+3. Э2б (spells, heals, mana, spirit), Э2в (starter outfits, wands), Э3 (enemies) — then one PR chain, merge together.
+
+## Notes
+
+- MaNGOS Zero has Russian creature names only in `Translations/Translations/Russian/Russian_Creature.sql`.
+- `git clone --filter=blob:none` of the MaNGOS repos hangs on blob fetches; use raw URLs for single files.
+- Х12 (apt 403 on browser install in CI) still happens: re-run the failed job once.
+
+## Handoff 2026-12-12 (STAT-01 Э1 merged, Э2 started)
+
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-12, STAT-01 Э1 merged, Э2 started)
+
+main = `e25a5e8` (#136 Э1 merged on the owner's word after green CI; pages publish follows, the game is unchanged). Э1 was built on branch `claude/great-mccarthy-k78dpy`; the branch was restarted from main for Э2. The game does not change: `scripts/build_fingerprint.py` gave the same three hashes before and after (`a807a95…`, `8fc0c61…`, `554b252…`).
+
+- `scripts/build_classic_data.py`: MaNGOS Zero database pinned at `325948a` (SHA256 per file; downloads from raw.githubusercontent.com; `--raw DIR` to reuse a download; `--check` added to `scripts/check_source_edits.py`) → `src/generated/classic-stats.json` (40 race+class tables 1–60, class base HP/mana), `src/generated/classic-creatures.json` (creatures of our enemies, creature class base numbers 1–63).
+- `scripts/data/classic-creatures.json`: enemy → Classic creature with basis (quest objective checked against `quest_template`, unique NPC, same ruRU name, English name); one rule: every fight level within ±4 of the creature's Classic range. 94 mapped, 29 `unmapped` with reasons.
+- `src/core/classic-stats.js`: emulator formulas (server `b7fface`): HP/mana, attack power, weapon hit with normalization, crit/dodge/spell crit, armor, spirit mana per tick/turn, armor reduction, melee miss, spell hit, one-roll attack table, creature at level. Not inlined into the build yet.
+- `scripts/test_classic_stats.cjs`: numbers from the emulator tables and code; mapping coverage and level rule; module absent from the build. Three deliberate formula breaks were each caught.
+- Docs: design section 13 (what was done, emulator facts that differ from the game, two owner questions for Э3), PLAN «Сейчас», OPEN-WORK STAT-01, source-map, DEVELOPMENT.
+
+### Checks run
+
+All 79 `scripts/test_*.cjs` pass; `scripts/check_source_edits.py` passes; `build_classic_data.py --check` passes from a fresh download; `build_combined_preview.py` + `build_fingerprint.py` — same fingerprint. Browser tests not run (no game change).
+
+### Э2 (started)
+
+- Plan and bridges: design section 14 (PRs Э2а hero numbers, Э2б spells/heals via Classic reference spells, Э2в starter outfits and wands; all merge together with Э3).
+- Э2а step 1 done on `claude/great-mccarthy-k78dpy` (`ccdcf5b`): module and data inlined (`core_sources.py`), `const CLASSIC` in `script-05/060`, `Battle.classic`; all 79 node tests pass, battle fingerprint unchanged.
+- Owner decisions after the plan (design sections 14 and after, PLAN journal 2026-12-12):
+  - «не придумывай своего — как в Classic; недостающие факты искать в интернете (Wowhead, warcraft.wiki.gg, код MaNGOS Zero); если что-то не работает — спрашивать, будем адаптировать»;
+  - companions (no gear): as if wearing a full set of their own quality at their level (grey/green/blue…), numbers from real Classic items of that quality and level (Wowhead);
+  - Classic spell ranks for all classes, copied from WoW (Wowhead) by a generator; the hero always uses the highest available rank (AI never picks a rank); a new rank is announced like a new spell («Огненный шар — ранг 3»); no retail-style percentages. Physical skills without rank numbers: percent of the Classic weapon hit;
+  - the owner plays after Э2–Э7 (not after Э3); mana, mana costs and spirit move to Э2б as one system.
+- Next (Э2а): hero HP, armor, crit, miss, auto-attack and physical skills on Classic numbers — only Classic rules (remove role multipliers `roleHp`/`roleAtk`, `heroDmgMod`, warrior-only `enemyDodge`; melee miss shown as dodge, decision 11). Weapon numbers: gear items carry `dmg`, `speed`, `weaponType`, `twoHand` (script-06/020 `equippedWeapon` passes only the type today; party args in 110-prep-roster and 180-battle-start). Armor: hero absolute armor (items + 2×agility) → `CLASSIC.armorReduction` by attacker level in `damage()` (120, line ~140). Miss: 120 line ~66 (`lvlMiss`). Auto-attack: 130 `autoAttack` (`AUTO_MULT` × atk today). Users of the old numbers: `heroStats` (110, 225, 227, 100, 150, 250, script-06/330, 350), `AUTO_MULT` (130, 210, script-06/100, 230, 340), `ATKMUL`, `MANA_CFG`, `lvlMiss` (120), `critMul`, `healPow`.
+
+### Done earlier this session
+
+1. Owner answered design section 13 (2026-12-12, «А, А»): unmapped enemies with a real Classic creature are split by zone into real creatures (zone quest edits), invented ones stay and are rescaled to the fight level; an enemy outside its Classic level takes damage and armor from the creature class base at the fight level (deliberately unlike the emulator). Owner asked for the PR of Э1.
+2. Э2+Э3 (merge together): inline the module and data (`core_sources.py` + `lib_engine_load.cjs` markers), heroes then enemies on Classic numbers; battle fingerprint `test_arms_proto`, simulators before/after, new-player path.
+
+### Notes
+
+- MaNGOS Zero has Russian creature names only in `Translations/Translations/Russian/Russian_Creature.sql` (`locales_creature.sql` in FullDB is empty).
+- `git clone --filter=blob:none` of the MaNGOS repos and then `git grep`/`ls-tree -l` fetches blobs one by one and hangs; check out single files or use raw URLs.
+- Х12 (apt 403 on browser install) still happens: re-run the failed job once.
+
 ## Handoff 2026-12-12 (STAT-01 design session)
 
 main and live = `09079bd` (#134: plan reorder). This session changed documents only, on branch `claude/sweet-fermi-xxnd2c` (not merged, no PR): no source or script change, nothing to build.
@@ -376,3 +628,84 @@ Branch `claude/ambush-one-to-three` (from #130, PR #131 open, not merged): the o
 ## Next
 
 Owner plays; bugs first (rule 6). Next: cleanup 2.3 г for the other zones (Wetlands, Tirisfal, Hillsbrad, Alterac), one zone per PR; 2.3 з done (dailies removed). Left from 2.1: the tutorial reward line in the journal is still patched by quest key after render (`350-head-map-journal-more.js:119`).
+
+
+---
+
+# AI handoff
+
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md) (Э2а steps 2–3 in detail there).
+
+## State (2026-12-13, STAT-01 Э2б steps 1–2 on a branch)
+
+main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, not merged, no PR (Э2 merges together with Э3, design section 14). On it: Э2а step 1 `ccdcf5b`, step 2 `1da416b`, step 3 `b269d71`/`242e0dc` (owner accepted the quality steps 2026-12-12: «звучит логично… проверить»), then Э2б step 1 `bd959d4` (anchors, mana, spirit) and step 2 (this session: Classic ranks for every spell; owner 2026-12-13 «делаем сразу как должно быть», ranks now instead of after merge).
+
+Э2б step 1 — spells, heals, mana, spirit (design section 17):
+- Data: `scripts/build_classic_data.py` reads `spell_chain` (pinned SHA256) and the tooltip snapshot `scripts/data/classic-spell-tooltips.json` (Wowhead Classic, refreshed only with `--refresh-tooltips`; a normal build is offline) → `src/generated/classic-spells.json` (ranks of the anchor chains: level, mana, cast, min/max with per-level growth). Book ranks (AQ40/Dire Maul books named in `item_template`) are dropped; ranks without their own `spell_chain` row are recovered from `prev_spell`. `core_sources.py` inlines `CLASSIC_SPELLS`.
+- Module `src/core/classic-stats.js`: `spellRank(ranks, level)` (highest trainer rank, first rank below its level), `rankAmount(n, level)` (growth up to the rank top; top of a range rounds up like Wowhead).
+- `script-05/060`: `CLASSIC_SPELL_ANCHORS` (class → damage/heal anchor `[skill, game multiplier, cost skill]`), `classicSpells(cls, role, level)` → `{dmg, heal, manaUnit}`; `classicHero` returns `mana`, `spellCrit`, `spiritMana`; `heroStats` returns spell power `atk` = rank average / multiplier, `heal` likewise, `mana` = Classic pool × `manaUnit` (game cost of the anchor / mana of its rank).
+- `script-05/110`: `roleAtk`, `roleHeal`, solo-healer ×2.2 removed; `applyClassicHero` sets `spellCrit` (Classic from intellect), `maxMana`/`mana` (from outfit intellect for companions), `spiritMana`, `spellSpread`, `healSpread`.
+- `script-05/120`: hero spell damage and heals spread like the rank; DoT/HoT ticks unspread; `startTurn` sets `manaMark` after regen.
+- `script-05/225` `manaRegenOf`: full spirit mana unless mana fell during the last own turn, else `castRegen` share (Meditation 5/10/15% — talent text changed in `240`; Spirit Tap 50% and ×2).
+- Hero tab (`330`): «Сила заклинаний» label for magic heroes, Classic help texts, resource line shows spirit mana and the five-second rule.
+- API: `classicSpells`, `manaRegenOf`, `CLASSIC_SPELLS`, `CLASSIC_SPELL_ANCHORS`.
+
+Э2б step 2 — Classic ranks for every spell (design section 18):
+- Generator `SPELL_CHAINS`: 95 game skills with mana → Classic chain and tooltip mode (dmg, heal, over, dmg+over, heal+over, dmg+heal, tick, absorb, judge, cost); talent expressions read at no talents; foreign spells on a chain dropped by name; `manaPct` for "% of base mana" costs. Full `--refresh-tooltips` takes ~5 min.
+- `script-05/060`: `CLASSIC_SPELL_PARTS` (game multipliers of each part, checked against the AI code by the test), `spellParts`, `classicSpellBook` → `h.spellBook` (per skill: rank, cost in mana units, parts d/o/h/a with `ref` = rank number per game multiplier unit); `manaCostOf(h, skill)` replaces `SKILLS[s].mana` at every cost site (100, 130 via priest/paladin cost, 150, 225, 227).
+- `script-05/120`: `spellPart(src, opt, key)`; `damage()` uses part d (direct) or o (tick, `opt.skill` = `f.skill`), `heal()` part h; base scales by `atk/atkBase` (`healBase`) so tavern bonus, talents and race keep working. `130`: `hot()` scales by part o, `absorbOf()` for Power Word: Shield; dots carry `skill` (150, 100, `dot()`); Ice Barrier absorbs its rank.
+- Test `scripts/test_spell_ranks.cjs` (7 groups) replaces `test_spell_anchors.cjs`.
+
+## Checks run (Э2б steps 1–2)
+
+- `scripts/test_spell_ranks.cjs` passes (7 groups). `test_neutral_training_runtime.cjs`: the «waits for its resource» case now also zeroes `spiritMana`; passes.
+- All node tests: 67 pass, the same 15 red as after Э2а step 2 (enemy scale until Э3); no crashes (TypeError/NaN) in their logs.
+- `build_classic_data.py --check` passes; `check_source_edits.py`, `test_no_version_names.cjs`, `test_shared_modules.cjs` pass; `build_combined_preview.py` builds.
+- Browser (Python Playwright 1.63.0, `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`): `test_world_map_saves.py`, `test_hero_stats_browser.py`, `test_equipment_browser.py`, `test_hero_card_browser.py` pass. New player path not run (fails before Э3).
+
+## Open questions for the owner (design section 17)
+
+1. Tavern bonus `rb` still multiplies a companion's spells, heals and mana — the only way rarity strengthens a caster companion's spells (the section 16 set has no «+N spell damage»). Keep, or give caster sets spell power?
+2. Training ×1.2 on spells in the 1–9 set (PLAY-11/12) stays — Classic has no such thing.
+3. Pets stay on game numbers until Э3.
+
+## Next
+
+0. Э2в: wands (section 21: one shot + spell per turn, caster sets carry Classic wands) and Classic starting outfits by race and class (section 22: `scripts/build_start_outfits.py`, wago.tools CharStartOutfit + Wowhead tooltips, checked against item_template; old ids 920001-920084 replaced on load). Hero items have no spell power yet (no such quest reward exists). Next: Э3.
+0. Э2б step 3 (design section 19): caster companions wear spell power (blue Classic set × quality step; `classic-outfits.json spellPower`, `companionOutfit().power`, `spellCoef` in 060); tavern bonus `rb` off for companions with a set; training ×0.5/×1.2 removed. Step 4 (section 20): stars +1% per star after the first to the whole set; companion set capped by the main hero's items (`gearRatio` × `COMPANION_CAP`, floor 0.5); caps to tune by simulation after Э3.
+1. Done: a new rank shows in «Новое умение» as «Огненный шар — ранг 2», the book card says «ранг N» (script-06/300, 340; test_level_notify_browser.py). Next: owner answers on the questions above, then Э2в, Э3.
+2. Glancing blows: find the exact 1.12 emulator rule before adding.
+3. Э2в (starter outfits, wands), Э3 (enemies) — then one PR chain, merge together.
+
+## Notes
+
+- Wowhead pages (`www.wowhead.com/classic/spell=…`) return an empty 202 to scripts; tooltips at `nether.wowhead.com/classic/tooltip/spell/<id>` work. Tooltip comments `<!--pplID:from:to:base:perLevel×100(:1)-->` carry the per-level growth.
+- MaNGOS Zero `npc_trainer` lists teaching spells, not learned ones (no DBC here): trainer ranks are told apart by excluding book ranks.
+- MaNGOS Zero has Russian creature names only in `Translations/Translations/Russian/Russian_Creature.sql`.
+- `git clone --filter=blob:none` of the MaNGOS repos hangs on blob fetches; use raw URLs for single files.
+- Х12 (apt 403 on browser install in CI) still happens: re-run the failed job once.
+
+---
+
+## Handoff replaced 2026-12-13 (channels and cast bar)
+
+# AI handoff
+
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 (turn budget, review table). Evidence: [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+## State (2026-12-13, 6 s turn budget: review done, cards А–Б–В fixed, Г waits for the owner)
+
+- main = `e25a5e8` (#136, Э1). PR #137 (draft) = Э2; PR #138 (draft) = Э3 on `claude/stat-01-enemies-1797177483`; they merge together on the owner's word.
+- **Branch `claude/stat-01-turn-budget-1797188396`**, draft PR #139 into the Э3 branch. Review of the turn budget found 5 bugs, 4 owner cards (PLAN journal 2026-12-13). Fixed, one commit each with a test in `scripts/test_turn_budget.cjs` (11 groups): interface cooldowns from the fight (`skillCooldown`, `skillCdTxt`); waiting within the turn for a cooldown (`cdWait`, `waitFor`); paladin blessings without turn time at the start; bear tank stays in form with a healer, Mauls when Swipe is short; Х16 rage and energy cooldowns (`src/generated/classic-cooldowns.json`, `RESOURCE_SPELLS` in `build_classic_data.py`).
+- Not fixed: PLAN Х18 (channel effect at the cast, healer wand tail and threat, `pushMul` left on the hero, solo bear after Healing Touch), Х17 (effect durations in game turns).
+
+## Checks run (last commit)
+
+- Node `scripts/test_*.cjs`: 83 of 83. `build_classic_data.py --check`, `build_game.py`, `check_source_edits.py`, `test_no_version_names.cjs` ok. Fingerprint wins 100/4/100, average actions 25.1. Class-rule probe: 112 violations, all known.
+- Browser (after `python3 scripts/build_combined_preview.py`, one to three at a time; Python Playwright 1.63.0 had to be installed with pip): battle_summary, skill_bar, battle_numbers, hero_card, skill_bar_unusable, fight_charges, hero_skill_groups pass. The rest not rerun this session.
+
+## Next
+
+1. Card Г (owner: a channel shows its time «как каст в обратную сторону»): there is no cast bar in the battle view today — ask the owner where and how it looks before building; with it decide Х18 (а), channel damage over ticks.
+2. Owner looks at the game (built file or merge — ask by card).
+3. Х18 (б)–(г), Х17, Х14.

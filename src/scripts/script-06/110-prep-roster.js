@@ -5,7 +5,7 @@
     const party = keys.map(function (key) { const g = tavRec(key); return {
       ...armsLoadout(key), cls: clsOf(key), spec: specKey(key), level: hLevel(key), main: S.hero ? key === 'me' : key === S.main,
       race: key === 'me' ? S.hero && S.hero.race : g && g.race,
-      statBonuses:equipmentStats(key), weapon:equippedWeapon(key), rb: tavBonus(g), pet: petFor(key)
+      statBonuses:equipmentStats(key), weapon:equippedWeapon(key), weapons:equippedWeapons(key), outfit:companionRarity(key), stars:g?g.k:undefined, rb: tavBonus(g), pet: petFor(key)
     }; });
     return B.createBattle({ party: party, main: S.main, encounter: 'test', level: S.level, seed: 1 }).heroes[keys.indexOf(k)];
   }
@@ -34,7 +34,7 @@
     let h = '<button type="button" class="pt-model" data-book="' + esc(k) + '" style="--rc:' + rc + '" aria-haspopup="dialog" aria-label="' + esc('Книга умений: ' + (heroName(k) || c.name)) + '" title="Книга умений">' + classBadge(ck, badgeSpec(k)) + '</button><div class="pt-info">';
     h += '<span class="nm" style="color:' + (g ? RAR[g.r].c : 'inherit') + '">' + esc(heroName(k) || c.name) + (me ? ' <small>(вы)</small>' : '') + '</span>';
     h += '<span class="ln">' + esc((race ? raceName(race) + ' · ' : '') + c.name + ' · ' + (x.unit.neutralTraining ? 'без специализации' : RN[sp.role] + ' · ' + sp.name)) + '</span>';
-    if (g) h += '<span class="ln"><span class="it"><span class="ts">' + starsTxt(g.k) + '</span> ' + RAR[g.r].n + '</span> · <span class="it">+' + Math.round(tavBonus(g) * 100) + '% ко всем характеристикам</span></span>';
+    if (g) h += '<span class="ln"><span class="it"><span class="ts">' + starsTxt(g.k) + '</span> ' + RAR[g.r].n + '</span> · <span class="it">+' + Math.round(tavBonus(g) * 100) + '% к комплекту</span></span>';
     h += '<span class="ln">' + ['Ур. ' + hLevel(k), 'ХП ' + x.hp, x.role === 'heal' ? 'Лечение ' + x.heal : 'Атака ' + x.atk, B.PRIMARY_NAMES[x.primary.key] + ' ' + Math.round(x.primary.values[x.primary.key] * x.primaryMultiplier)].concat(x.mana ? ['Мана ' + x.mana] : [], x.maxEnergy ? ['Энергия ' + x.energy + ' / ' + x.maxEnergy] : []).map(function (t) { return '<span class="it">' + esc(t) + '</span>'; }).join(' · ') + '</span>'; /* владелец 2026-12-05: строки не обрезаются многоточием, переносятся целыми пунктами */
     if (pr && pr.need) h += '<span class="xpb" title="Опыт ' + pr.cur + ' / ' + pr.need + '"><i style="width:' + Math.round(pr.cur / pr.need * 100) + '%"></i></span>';
     h += '<div class="pt-acts">';

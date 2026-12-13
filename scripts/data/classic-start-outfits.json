@@ -1,0 +1,758 @@
+{
+ "source": "https://wago.tools/db2/CharStartOutfit/csv?build=1.15.9.71313",
+ "outfits": {
+  "dwarf.hunter": [
+   148,
+   147,
+   129,
+   37,
+   159,
+   2102,
+   2508,
+   2516,
+   117,
+   6948
+  ],
+  "dwarf.paladin": [
+   6117,
+   6118,
+   43,
+   2361,
+   4540,
+   159,
+   6948
+  ],
+  "dwarf.priest": [
+   6098,
+   53,
+   52,
+   51,
+   36,
+   159,
+   4540,
+   6948
+  ],
+  "dwarf.rogue": [
+   2092,
+   49,
+   48,
+   47,
+   4540,
+   3111,
+   6948
+  ],
+  "dwarf.warrior": [
+   38,
+   39,
+   40,
+   12282,
+   6948,
+   117
+  ],
+  "gnome.mage": [
+   56,
+   1395,
+   6096,
+   55,
+   35,
+   4536,
+   159,
+   6948
+  ],
+  "gnome.rogue": [
+   49,
+   48,
+   47,
+   2092,
+   2947,
+   117,
+   6948
+  ],
+  "gnome.warlock": [
+   57,
+   6097,
+   1396,
+   59,
+   2092,
+   159,
+   4604,
+   6948
+  ],
+  "gnome.warrior": [
+   38,
+   39,
+   40,
+   25,
+   2362,
+   117,
+   6948
+  ],
+  "human.mage": [
+   56,
+   1395,
+   55,
+   35,
+   6096,
+   2070,
+   159,
+   6948
+  ],
+  "human.paladin": [
+   45,
+   43,
+   44,
+   6948,
+   2361,
+   159,
+   2070
+  ],
+  "human.priest": [
+   6098,
+   52,
+   53,
+   51,
+   36,
+   159,
+   2070,
+   6948
+  ],
+  "human.rogue": [
+   49,
+   47,
+   48,
+   2947,
+   2092,
+   2070,
+   6948
+  ],
+  "human.warlock": [
+   57,
+   6097,
+   1396,
+   2092,
+   59,
+   4604,
+   159,
+   6948
+  ],
+  "human.warrior": [
+   38,
+   39,
+   40,
+   25,
+   2362,
+   117,
+   6948
+  ],
+  "nelf.druid": [
+   3661,
+   6123,
+   6124,
+   159,
+   4536,
+   6948
+  ],
+  "nelf.hunter": [
+   2092,
+   148,
+   147,
+   129,
+   159,
+   2504,
+   2101,
+   2512,
+   117,
+   6948
+  ],
+  "nelf.priest": [
+   36,
+   6119,
+   52,
+   51,
+   53,
+   2070,
+   159,
+   6948
+  ],
+  "nelf.rogue": [
+   2092,
+   49,
+   48,
+   47,
+   4540,
+   2947,
+   6948
+  ],
+  "nelf.warrior": [
+   25,
+   6120,
+   6121,
+   6122,
+   2362,
+   117,
+   6948
+  ]
+ },
+ "tooltips": {
+  "25": {
+   "ru": {
+    "name": "Иссеченный короткий меч",
+    "quality": 1,
+    "icon": "inv_sword_04",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Иссеченный короткий меч</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Правая рука</td><th><!--scstart2:7--><span class=\"q1\">Меч</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 1-3</span></td>\n    <th>Скорость <!--spd-->1.90</th>\n</tr></table><!--dps-->(1.05 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 20 / 20</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">7</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Worn Shortsword"
+  },
+  "35": {
+   "ru": {
+    "name": "Гнутый посох",
+    "quality": 1,
+    "icon": "inv_staff_08",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Гнутый посох</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Двуручное</td><th><!--scstart2:10--><span class=\"q1\">Посох</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 3-5</span></td>\n    <th>Скорость <!--spd-->2.90</th>\n</tr></table><!--dps-->(1.38 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">9</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Bent Staff"
+  },
+  "36": {
+   "ru": {
+    "name": "Иссеченная палица",
+    "quality": 1,
+    "icon": "inv_mace_03",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Иссеченная палица</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Правая рука</td><th><!--scstart2:4--><span class=\"q1\">Дробящее</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 1-3</span></td>\n    <th>Скорость <!--spd-->1.90</th>\n</tr></table><!--dps-->(1.05 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 20 / 20</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">7</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Worn Mace"
+  },
+  "37": {
+   "ru": {
+    "name": "Старый топор",
+    "quality": 1,
+    "icon": "inv_axe_11",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Старый топор</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Правая рука</td><th><!--scstart2:0--><span class=\"q1\">Топор</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 1-3</span></td>\n    <th>Скорость <!--spd-->2.00</th>\n</tr></table><!--dps-->(1.00 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 20 / 20</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">7</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Worn Axe"
+  },
+  "38": {
+   "ru": {
+    "name": "Рубашка рекрута",
+    "quality": 1,
+    "icon": "inv_shirt_05",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рубашка рекрута</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Recruit's Shirt"
+  },
+  "39": {
+   "ru": {
+    "name": "Штаны рекрута",
+    "quality": 0,
+    "icon": "inv_pants_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны рекрута</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Recruit's Pants"
+  },
+  "40": {
+   "ru": {
+    "name": "Сапоги рекрута",
+    "quality": 1,
+    "icon": "inv_boots_06",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Сапоги рекрута</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ступни</td></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Recruit's Boots"
+  },
+  "43": {
+   "ru": {
+    "name": "Сапоги оруженосца",
+    "quality": 1,
+    "icon": "inv_boots_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Сапоги оруженосца</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ступни</td></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Squire's Boots"
+  },
+  "44": {
+   "ru": {
+    "name": "Штаны оруженосца",
+    "quality": 0,
+    "icon": "inv_pants_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны оруженосца</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Squire's Pants"
+  },
+  "45": {
+   "ru": {
+    "name": "Рубашка оруженосца",
+    "quality": 1,
+    "icon": "inv_shirt_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рубашка оруженосца</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Squire's Shirt"
+  },
+  "47": {
+   "ru": {
+    "name": "Ботинки пешего разбойника",
+    "quality": 1,
+    "icon": "inv_boots_05",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Ботинки пешего разбойника</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ступни</td></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Footpad's Shoes"
+  },
+  "48": {
+   "ru": {
+    "name": "Штаны пешего разбойника",
+    "quality": 0,
+    "icon": "inv_pants_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны пешего разбойника</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Footpad's Pants"
+  },
+  "49": {
+   "ru": {
+    "name": "Рубашка пешего разбойника",
+    "quality": 1,
+    "icon": "inv_shirt_05",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рубашка пешего разбойника</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Footpad's Shirt"
+  },
+  "51": {
+   "ru": {
+    "name": "Сапоги неофита",
+    "quality": 1,
+    "icon": "inv_boots_04",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Сапоги неофита</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ступни</td></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Neophyte's Boots"
+  },
+  "52": {
+   "ru": {
+    "name": "Штаны неофита",
+    "quality": 0,
+    "icon": "inv_pants_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны неофита</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Neophyte's Pants"
+  },
+  "53": {
+   "ru": {
+    "name": "Рубашка неофита",
+    "quality": 1,
+    "icon": "inv_shirt_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рубашка неофита</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Neophyte's Shirt"
+  },
+  "55": {
+   "ru": {
+    "name": "Сапоги ученика",
+    "quality": 1,
+    "icon": "inv_boots_09",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Сапоги ученика</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ступни</td></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Apprentice's Boots"
+  },
+  "56": {
+   "ru": {
+    "name": "Одеяние ученика",
+    "quality": 0,
+    "icon": "inv_chest_cloth_23",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Одеяние ученика</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Грудь</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 3</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 35 / 35</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Apprentice's Robe"
+  },
+  "57": {
+   "ru": {
+    "name": "Одеяние послушника",
+    "quality": 0,
+    "icon": "inv_chest_cloth_24",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Одеяние послушника</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Грудь</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 3</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 35 / 35</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Acolyte's Robe"
+  },
+  "59": {
+   "ru": {
+    "name": "Ботинки послушника",
+    "quality": 1,
+    "icon": "inv_boots_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Ботинки послушника</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ступни</td></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Acolyte's Shoes"
+  },
+  "117": {
+   "ru": {
+    "name": "Жесткая солонина",
+    "quality": 1,
+    "icon": "inv_misc_food_16",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Жесткая солонина</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Уровень предмета: <!--ilvl-->5</span><!--bo--><!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Использование: <!--useEffect:0:1--><a href=\"/classic/ru/spell=433\" class=\"q2\">Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 20</div><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Tough Jerky"
+  },
+  "129": {
+   "ru": {
+    "name": "Рваные сапоги зверолова",
+    "quality": 1,
+    "icon": "inv_boots_06",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рваные сапоги зверолова</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ступни</td></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Rugged Trapper's Boots"
+  },
+  "147": {
+   "ru": {
+    "name": "Рваные штаны зверолова",
+    "quality": 0,
+    "icon": "inv_pants_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Рваные штаны зверолова</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Rugged Trapper's Pants"
+  },
+  "148": {
+   "ru": {
+    "name": "Рваная рубашка зверолова",
+    "quality": 1,
+    "icon": "inv_shirt_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рваная рубашка зверолова</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Rugged Trapper's Shirt"
+  },
+  "159": {
+   "ru": {
+    "name": "Освежающая ключевая вода",
+    "quality": 1,
+    "icon": "inv_drink_07",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Освежающая ключевая вода</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Уровень предмета: <!--ilvl-->5</span><!--bo--><!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Использование: <!--useEffect:0:1--><a href=\"/classic/ru/spell=430\" class=\"q2\">Восполнение 151.2 ед. маны за 18 сек. Действие эффекта прерывается, если персонаж встает с места.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 20</div><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Refreshing Spring Water"
+  },
+  "1395": {
+   "ru": {
+    "name": "Штаны ученика",
+    "quality": 0,
+    "icon": "inv_pants_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны ученика</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Apprentice's Pants"
+  },
+  "1396": {
+   "ru": {
+    "name": "Штаны послушника",
+    "quality": 0,
+    "icon": "inv_pants_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны послушника</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Acolyte's Pants"
+  },
+  "2070": {
+   "ru": {
+    "name": "Дарнассский блю",
+    "quality": 1,
+    "icon": "inv_misc_food_06",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Дарнассский блю</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Уровень предмета: <!--ilvl-->5</span><!--bo--><!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Использование: <!--useEffect:0:1--><a href=\"/classic/ru/spell=433\" class=\"q2\">Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 20</div><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Darnassian Bleu"
+  },
+  "2092": {
+   "ru": {
+    "name": "Иссеченный кинжал",
+    "quality": 1,
+    "icon": "inv_weapon_shortblade_05",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Иссеченный кинжал</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Одноручное</td><th><!--scstart2:15--><span class=\"q1\">Кинжал</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 1-2</span></td>\n    <th>Скорость <!--spd-->1.60</th>\n</tr></table><!--dps-->(0.94 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 16 / 16</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">7</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Worn Dagger"
+  },
+  "2101": {
+   "ru": {
+    "name": "Легкий колчан",
+    "quality": 1,
+    "icon": "inv_misc_quiver_09",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Легкий колчан</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><br />Колчан (ячеек: 6)<!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Если на персонаже: <!--useEffect:0:1--><a href=\"/classic/ru/spell=29418\" class=\"q2\">Увеличение скорости дальней атаки на 10%.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Light Quiver"
+  },
+  "2102": {
+   "ru": {
+    "name": "Небольшой подсумок",
+    "quality": 1,
+    "icon": "inv_misc_ammo_bullet_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Небольшой подсумок</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><br />Подсумок (ячеек: 6)<!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Если на персонаже: <!--useEffect:0:1--><a href=\"/classic/ru/spell=14824\" class=\"q2\">Увеличение скорости дальней атаки на 10%.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Small Ammo Pouch"
+  },
+  "2361": {
+   "ru": {
+    "name": "Иссеченный в бою молот",
+    "quality": 1,
+    "icon": "inv_hammer_15",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Иссеченный в бою молот</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Двуручное</td><th><!--scstart2:5--><span class=\"q1\">Дробящее</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 3-5</span></td>\n    <th>Скорость <!--spd-->2.90</th>\n</tr></table><!--dps-->(1.38 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">9</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Battleworn Hammer"
+  },
+  "2362": {
+   "ru": {
+    "name": "Старый деревянный щит",
+    "quality": 0,
+    "icon": "inv_shield_09",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Старый деревянный щит</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Левая рука</td><th><!--scstart4:6--><span class=\"q1\">Щит</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 5</span><br>Блокирование: 1<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 20 / 20</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Worn Wooden Shield"
+  },
+  "2504": {
+   "ru": {
+    "name": "Иссеченный короткий лук",
+    "quality": 1,
+    "icon": "inv_weapon_bow_05",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Иссеченный короткий лук</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Дальний бой</td><th><!--scstart2:2--><span class=\"q1\">Лук</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 2-5</span></td>\n    <th>Скорость <!--spd-->2.30</th>\n</tr></table><!--dps-->(1.52 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 20 / 20</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">5</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Worn Shortbow"
+  },
+  "2508": {
+   "ru": {
+    "name": "Старинный мушкетон",
+    "quality": 1,
+    "icon": "inv_weapon_rifle_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Старинный мушкетон</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Дальний бой</td><th><!--scstart2:3--><span class=\"q1\">Огнестрельное</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 2-5</span></td>\n    <th>Скорость <!--spd-->2.30</th>\n</tr></table><!--dps-->(1.52 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 20 / 20</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">5</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Old Blunderbuss"
+  },
+  "2512": {
+   "ru": {
+    "name": "Грубая стрела",
+    "quality": 1,
+    "icon": "inv_ammo_arrow_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Грубая стрела</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->5</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Боеприпасы</td><th><!--scstart6:2--><span class=\"q1\">Стрелы</span><!--scend--></th></tr></table><!--rf--><span>Добавляет 1.5 ед. урона в секунду</span>\n<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 200</div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Rough Arrow"
+  },
+  "2516": {
+   "ru": {
+    "name": "Легкий патрон",
+    "quality": 1,
+    "icon": "inv_ammo_bullet_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Легкий патрон</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->5</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Боеприпасы</td><th><!--scstart6:3--><span class=\"q1\">Пули</span><!--scend--></th></tr></table><!--rf--><span>Добавляет 1.5 ед. урона в секунду</span>\n<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 200</div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Light Shot"
+  },
+  "2947": {
+   "ru": {
+    "name": "Малый метательный нож",
+    "quality": 1,
+    "icon": "inv_throwingknife_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Малый метательный нож</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->3</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Метательное оружие</td><th><!--scstart2:16--><span class=\"q1\">Метательное</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 1-3</span></td>\n    <th>Скорость <!--spd-->2.00</th>\n</tr></table><!--dps-->(1.00 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 200</div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Small Throwing Knife"
+  },
+  "3111": {
+   "ru": {
+    "name": "Грубый метательный топорик",
+    "quality": 1,
+    "icon": "inv_axe_19",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Грубый метательный топорик</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->3</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Метательное оружие</td><th><!--scstart2:16--><span class=\"q1\">Метательное</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 1-3</span></td>\n    <th>Скорость <!--spd-->2.00</th>\n</tr></table><!--dps-->(1.00 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 200</div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Crude Throwing Axe"
+  },
+  "3661": {
+   "ru": {
+    "name": "Посох ручной работы",
+    "quality": 1,
+    "icon": "inv_staff_21",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Посох ручной работы</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Двуручное</td><th><!--scstart2:10--><span class=\"q1\">Посох</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 3-5</span></td>\n    <th>Скорость <!--spd-->2.90</th>\n</tr></table><!--dps-->(1.38 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">9</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Handcrafted Staff"
+  },
+  "4536": {
+   "ru": {
+    "name": "Спелое красное яблоко",
+    "quality": 1,
+    "icon": "inv_misc_food_19",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Спелое красное яблоко</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Уровень предмета: <!--ilvl-->5</span><!--bo--><!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Использование: <!--useEffect:0:1--><a href=\"/classic/ru/spell=433\" class=\"q2\">Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 20</div><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Shiny Red Apple"
+  },
+  "4540": {
+   "ru": {
+    "name": "Черствая краюха хлеба",
+    "quality": 1,
+    "icon": "inv_misc_food_11",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Черствая краюха хлеба</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Уровень предмета: <!--ilvl-->5</span><!--bo--><!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Использование: <!--useEffect:0:1--><a href=\"/classic/ru/spell=433\" class=\"q2\">Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 20</div><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Tough Hunk of Bread"
+  },
+  "4604": {
+   "ru": {
+    "name": "Шляпка лесного гриба",
+    "quality": 1,
+    "icon": "inv_mushroom_13",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Шляпка лесного гриба</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Уровень предмета: <!--ilvl-->5</span><!--bo--><!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Использование: <!--useEffect:0:1--><a href=\"/classic/ru/spell=433\" class=\"q2\">Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-extra whtt-maxstack\">Максимум в стопке: 20</div><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Forest Mushroom Cap"
+  },
+  "6096": {
+   "ru": {
+    "name": "Рубашка ученика",
+    "quality": 1,
+    "icon": "inv_shirt_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рубашка ученика</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Apprentice's Shirt"
+  },
+  "6097": {
+   "ru": {
+    "name": "Рубашка послушника",
+    "quality": 1,
+    "icon": "inv_shirt_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рубашка послушника</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Acolyte's Shirt"
+  },
+  "6098": {
+   "ru": {
+    "name": "Одеяние неофита",
+    "quality": 0,
+    "icon": "inv_chest_cloth_33",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Одеяние неофита</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Грудь</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 3</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 35 / 35</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Neophyte's Robe"
+  },
+  "6117": {
+   "ru": {
+    "name": "Рубашка оруженосца",
+    "quality": 1,
+    "icon": "inv_shirt_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рубашка оруженосца</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Squire's Shirt"
+  },
+  "6118": {
+   "ru": {
+    "name": "Штаны оруженосца",
+    "quality": 0,
+    "icon": "inv_pants_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны оруженосца</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Squire's Pants"
+  },
+  "6119": {
+   "ru": {
+    "name": "Одеяние неофита",
+    "quality": 0,
+    "icon": "inv_chest_cloth_21",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Одеяние неофита</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Грудь</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 3</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 35 / 35</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Neophyte's Robe"
+  },
+  "6120": {
+   "ru": {
+    "name": "Рубашка рекрута",
+    "quality": 1,
+    "icon": "inv_shirt_05",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Рубашка рекрута</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Рубашка</td><th><!--scstart4:-8--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Recruit's Shirt"
+  },
+  "6121": {
+   "ru": {
+    "name": "Штаны рекрута",
+    "quality": 0,
+    "icon": "inv_pants_02",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны рекрута</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Recruit's Pants"
+  },
+  "6122": {
+   "ru": {
+    "name": "Сапоги рекрута",
+    "quality": 1,
+    "icon": "inv_boots_06",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Сапоги рекрута</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ступни</td></tr></table><!--rf--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Recruit's Boots"
+  },
+  "6123": {
+   "ru": {
+    "name": "Одеяние новобранца",
+    "quality": 0,
+    "icon": "inv_chest_cloth_34",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Одеяние новобранца</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Грудь</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 3</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 35 / 35</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Novice's Robe"
+  },
+  "6124": {
+   "ru": {
+    "name": "Штаны новобранца",
+    "quality": 0,
+    "icon": "inv_pants_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q0\">Штаны новобранца</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Ноги</td><th><!--scstart4:1--><span class=\"q1\">Ткань</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Броня: 2</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">1</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Novice's Pants"
+  },
+  "6948": {
+   "ru": {
+    "name": "Камень возвращения",
+    "quality": 1,
+    "icon": "inv_misc_rune_01",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Камень возвращения</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Уровень предмета: <!--ilvl-->1</span><!--bo--><br>Становится персональным при поднятии<br>Уникальный<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--useText:0:1--><span id=\"useText1\" class=\"q2\">Использование: <!--useEffect:0:1--><a href=\"/classic/ru/spell=8690\" class=\"q2\">\"Возвращает вас в зону \"[Hearthstone Location]\". Пункт назначения определяется тем, в какой таверне вы остановились.</a><!--useEffect:1--></span><!--useText:1--><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>",
+    "spells": []
+   },
+   "en": "Hearthstone"
+  },
+  "12282": {
+   "ru": {
+    "name": "Иссеченный боевой топор",
+    "quality": 1,
+    "icon": "inv_axe_09",
+    "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Иссеченный боевой топор</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Уровень предмета: <!--ilvl-->2</span><!--bo--><!--ue--><!--ue--><table width=\"100%\"><tr><td>Двуручное</td><th><!--scstart2:1--><span class=\"q1\">Топор</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Урон: 3-5</span></td>\n    <th>Скорость <!--spd-->2.90</th>\n</tr></table><!--dps-->(1.38 ед. урона в секунду)<!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Прочность: 25 / 25</td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Цена продажи: <span class=\"moneycopper\">8</span></div></td></tr></table>",
+    "spells": []
+   },
+   "en": "Worn Battleaxe"
+  }
+ }
+}

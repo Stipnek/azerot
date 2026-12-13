@@ -31,8 +31,7 @@
       + '.az-spec-go{min-height:48px;border:1px solid var(--gold);border-radius:8px;background:var(--gold);color:var(--panel);font:inherit;font-weight:700;cursor:pointer}'
       + '.az-spec-cast{position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;max-width:460px;margin:0 auto;box-sizing:border-box;padding:8px 10px;border:2px solid #8c7047;border-radius:6px;background:#171c20;color:#fff2dc;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0008}'
       + '.az-spec-cast .az-spec-icon{flex:0 0 auto}.az-spec-cast-main{flex:1;display:grid;gap:4px;min-width:0}'
-      + '.az-spec-bar{position:relative;height:20px;border:1px solid #000;background:#2a2a2a;overflow:hidden}.az-spec-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffb400}'
-      + '.az-spec-bar b{position:absolute;inset:0;text-align:center;font:bold 12px/20px Arial,sans-serif;color:#fff;text-shadow:1px 1px 0 #000;white-space:nowrap;overflow:hidden}'
+      /* полоса каста .az-spec-bar — в styles.css: она же полоса каста и канала в бою (владелец 2026-12-13) */
       + '.az-spec-cast small{font:12px Arial,sans-serif}.az-spec-cast button{min-width:44px;min-height:44px;border:1px solid #8c7047;border-radius:6px;background:#3a1208;color:#f2ca83;font:bold 14px Arial,sans-serif;cursor:pointer}';
     document.head.append(s);
   }

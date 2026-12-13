@@ -19,11 +19,11 @@ function ctx(quest) {
   vm.runInContext(names.map(fn).join('\n'), c);
   return c;
 }
-const quest = { k: 'wf_pie', goals: [{ enemy: 'goretusk', count: 2, label: 'x', kind: 'kill' }] };
+const quest = { k: 'wf_pie', goals: [{ enemy: 'youngGoretusk', count: 2, label: 'x', kind: 'kill' }] };
 const lvl = B.ENCOUNTERS.wf_pie.level, one = B.mobXp(10, lvl, false);
 { // pull path (questK): 2 goal kills + 1 pulled extra, all give XP; goal progress stops at the count
   const c = ctx(quest);
-  const state = { questK: 'wf_pie', enemies: [{ key: 'goretusk', hp: 0 }, { key: 'goretusk', hp: 0 }, { key: 'goretusk', hp: 0, pulled: true }, { key: 'goretusk', hp: 5 }, { key: 'dummy_src', hp: 0, ghost: true }] };
+  const state = { questK: 'wf_pie', enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0, pulled: true }, { key: 'youngGoretusk', hp: 5 }, { key: 'dummy_src', hp: 0, ghost: true }] };
   assert.equal(vm.runInContext('questFinishKills(state)', Object.assign(c, { state })), true);
   assert.deepEqual([...c.given], [3 * one], 'three kills, the ghost and the living enemy give nothing');
   assert.deepEqual([...c.S.hero.qprog.wf_pie], [2]);
@@ -31,13 +31,13 @@ const lvl = B.ENCOUNTERS.wf_pie.level, one = B.mobXp(10, lvl, false);
 }
 { // quest already complete: extra pulled kills still give XP
   const c = ctx(quest); c.S.hero.qprog.wf_pie = [2];
-  c.state = { questK: 'wf_pie', enemies: [{ key: 'goretusk', hp: 0 }] };
+  c.state = { questK: 'wf_pie', enemies: [{ key: 'youngGoretusk', hp: 0 }] };
   vm.runInContext('questFinishKills(state)', c);
   assert.deepEqual([...c.given], [one]);
 }
 { // victory path without questK, quest without goals: every kill gives XP
   const c = ctx({ k: 'wf_pie' });
-  c.state = { enemies: [{ key: 'goretusk', hp: 0 }, { key: 'goretusk', hp: 0 }] };
+  c.state = { enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }] };
   assert.equal(vm.runInContext("recordQuestVictory('wf_pie', state)", c), true);
   assert.deepEqual([...c.given], [2 * one]);
 }

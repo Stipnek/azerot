@@ -1,5 +1,9 @@
   /* Владелец 2026-12-06: cd 99 в движке — «раз за бой» (бой короче 99 ходов), так и пишем. */
   function cdTxt(cd, brief) { return !cd ? (brief ? '' : 'без перезарядки') : cd >= 99 ? 'раз за бой' : 'перезарядка ' + cd + (brief ? '' : ' х.'); }
+  /* Перезарядка умения героя (B.skillCooldown — то же, что считает бой): секунды Classic или ходы игры. */
+  function secTxt(sec) { return sec < 60 ? sec + ' с' : sec % 60 ? Math.floor(sec / 60) + ' мин ' + sec % 60 + ' с' : sec / 60 + ' мин'; }
+  function skillCdTxt(id, brief) { const c = B.skillCooldown(id); return c.sec === undefined ? cdTxt(c.turns, brief) : !c.sec ? (brief ? '' : 'без перезарядки') : 'перезарядка ' + secTxt(c.sec); }
+  function skillHasCd(id) { const c = B.skillCooldown(id); return !!(c.sec || c.turns); }
   function passivesOf(sp) { return sp.passives || (sp.passive ? [sp.passive] : []); }
 
   const AZ_SPEC_ICONS = {"warrior": {"prot": "ability_warrior_defensivestance", "arms": "ability_warrior_savageblow", "fury": "ability_warrior_innerrage"}, "paladin": {"holy": "spell_holy_holybolt", "prot": "spell_holy_devotionaura", "ret": "spell_holy_auraoflight"}, "druid": {"bear": "ability_racial_bearform", "cat": "ability_druid_catform", "resto": "spell_nature_healingtouch", "balance": "spell_nature_starfall"}, "priest": {"holy": "spell_holy_holybolt", "disc": "spell_holy_wordfortitude", "shadow": "spell_shadow_shadowwordpain"}, "mage": {"fire": "spell_fire_firebolt02", "arcane": "spell_holy_magicalsentry", "frost": "spell_frost_frostbolt02"}, "hunter": {"mm": "ability_marksmanship", "bm": "ability_hunter_beasttaming", "surv": "ability_hunter_swiftstrike"}, "rogue": {"combat": "ability_backstab", "assn": "ability_rogue_eviscerate", "subt": "ability_stealth"}, "warlock": {"aff": "spell_shadow_deathcoil", "demo": "spell_shadow_metamorphosis", "destro": "spell_shadow_rainoffire"}};
@@ -22,37 +26,36 @@
   const ENEMY_WOW_ICON = {
     vancleef: 'achievement_boss_edwinvancleef',
     pirate: 'inv_misc_bandana_03',
-    thief: 'inv_leather_a_03defias', looter: 'inv_leather_a_03defias', pillager: 'inv_leather_a_03defias', trapper: 'inv_leather_a_03defias', courier: 'inv_leather_a_03defias',
-    garrick: 'achievement_character_human_male', defiasCaptain: 'achievement_character_human_male',
-    moonChief: 'achievement_character_human_female',
-    kobold: 'inv_misc_candle_01', goldtooth: 'inv_misc_candle_01',
-    murloc: 'achievement_reputation_murlocoracle', murlocWarrior: 'achievement_reputation_murlocoracle', murlocNetter: 'achievement_reputation_murlocoracle', murlocShaman: 'achievement_reputation_murlocoracle', brack: 'achievement_reputation_murlocoracle', cookie: 'achievement_reputation_murlocoracle', bluegillRaider: 'achievement_reputation_murlocoracle',
+    defiasThug: 'inv_leather_a_03defias', defiasBandit: 'inv_leather_a_03defias', defiasSmuggler: 'inv_leather_a_03defias', looter: 'inv_leather_a_03defias', pillager: 'inv_leather_a_03defias', trapper: 'inv_leather_a_03defias', courier: 'inv_leather_a_03defias',
+    garrick: 'achievement_character_human_male', morgan: 'achievement_character_human_male', defiasHenchman: 'achievement_character_human_male',
+    koboldVermin: 'inv_misc_candle_01', koboldWorker: 'inv_misc_candle_01', koboldLaborer: 'inv_misc_candle_01', koboldTunneler: 'inv_misc_candle_01', koboldMiner: 'inv_misc_candle_01', goldtooth: 'inv_misc_candle_01',
+    murloc: 'achievement_reputation_murlocoracle', murlocWarrior: 'achievement_reputation_murlocoracle', murlocNetter: 'achievement_reputation_murlocoracle', murlocOracle: 'achievement_reputation_murlocoracle', oldMurkEye: 'achievement_reputation_murlocoracle', murlocTidehunter: 'achievement_reputation_murlocoracle', murlocShorestriker: 'achievement_reputation_murlocoracle', murlocFlesheater: 'achievement_reputation_murlocoracle', murlocNightcrawler: 'achievement_reputation_murlocoracle', murlocTidecaller: 'achievement_reputation_murlocoracle', cookie: 'achievement_reputation_murlocoracle', bluegillRaider: 'achievement_reputation_murlocoracle',
     watchman: 'achievement_boss_bazil_thredd',
-    rhahkzor: 'achievement_reputation_ogre', dw_ogre: 'achievement_reputation_ogre', zzarcVul: 'achievement_reputation_ogre', gathIlzogg: 'achievement_reputation_ogre',
+    rhahkzor: 'achievement_reputation_ogre', splinterFistWarrior: 'achievement_reputation_ogre', al_mage: 'achievement_reputation_ogre', zzarcVul: 'achievement_reputation_ogre', gathIlzogg: 'achievement_reputation_ogre',
     shredder: 'inv_gizmo_02', harvester: 'inv_gizmo_02',
     sneed: 'inv_misc_gear_01',
     gilnid: 'inv_gizmo_01',
     smite: 'achievement_character_tauren_male',
     greenskin: 'inv_misc_bandana_01',
-    boar: 'ability_hunter_pet_boar', princess: 'ability_hunter_pet_boar', goretusk: 'ability_hunter_pet_boar',
-    gnollBrute: 'ability_hunter_pet_hyena', gnollMystic: 'ability_hunter_pet_hyena', gnollRunt: 'ability_hunter_pet_hyena', gnollMiner: 'ability_hunter_pet_hyena', hogger: 'ability_hunter_pet_hyena', fangore: 'ability_hunter_pet_hyena',
-    wolf: 'ability_hunter_pet_wolf', dw_wolf: 'ability_hunter_pet_wolf', rabidDireWolf: 'ability_hunter_pet_wolf', bloodhowl: 'ability_hunter_pet_wolf',
-    vulture: 'ability_hunter_pet_vulture',
-    tarantula: 'ability_hunter_pet_spider', dw_spider: 'ability_hunter_pet_spider',
+    stonetuskBoar: 'ability_hunter_pet_boar', porcineEntourage: 'ability_hunter_pet_boar', princess: 'ability_hunter_pet_boar', youngGoretusk: 'ability_hunter_pet_boar',
+    riverpawRunt: 'ability_hunter_pet_hyena', riverpawOutrunner: 'ability_hunter_pet_hyena', riverpawGnoll: 'ability_hunter_pet_hyena', riverpawMiner: 'ability_hunter_pet_hyena', redridgeMongrel: 'ability_hunter_pet_hyena', redridgePoacher: 'ability_hunter_pet_hyena', redridgeBrute: 'ability_hunter_pet_hyena', redridgeDrudger: 'ability_hunter_pet_hyena', redridgeMystic: 'ability_hunter_pet_hyena', shadowhideGnoll: 'ability_hunter_pet_hyena', shadowhideWarrior: 'ability_hunter_pet_hyena', shadowhideBrute: 'ability_hunter_pet_hyena', hogger: 'ability_hunter_pet_hyena', fangore: 'ability_hunter_pet_hyena',
+    timberWolf: 'ability_hunter_pet_wolf', prowler: 'ability_hunter_pet_wolf', coyote: 'ability_hunter_pet_wolf', starvingDireWolf: 'ability_hunter_pet_wolf', blackRavager: 'ability_hunter_pet_wolf', rabidDireWolf: 'ability_hunter_pet_wolf', yowler: 'ability_hunter_pet_wolf',
+    fleshripper: 'ability_hunter_pet_vulture',
+    tarantula: 'ability_hunter_pet_spider', pygmyVenomSpider: 'ability_hunter_pet_spider', carrionRecluse: 'ability_hunter_pet_spider',
     youngForestBear: 'ability_hunter_pet_bear',
     whelp: 'achievement_boss_onyxia',
-    orcGrunt: 'achievement_character_orc_male', tharilzun: 'achievement_character_orc_male',
+    blackrockGrunt: 'achievement_character_orc_male', blackrockSentry: 'achievement_character_orc_male', blackrockTracker: 'achievement_character_orc_male', blackrockShadowcaster: 'achievement_character_orc_male', tharilzun: 'achievement_character_orc_male',
     shadowServant: 'spell_shadow_summonvoidwalker',
     /* Владелец 2026-12-09: Моргант — человек-чернокнижник, портрет мужчины-человека (не иконка способности). */
     morganth: 'achievement_character_human_male', morbentFel: 'spell_shadow_animatedead',
-    dw_skeleton: 'spell_shadow_raisedead', dw_morladim: 'spell_shadow_raisedead', skeletalWarrior: 'spell_shadow_raisedead', skeletalMage: 'spell_shadow_raisedead', skeletalFiend: 'spell_shadow_raisedead', skeletalHorror: 'spell_shadow_raisedead', skeletalRaider: 'spell_shadow_raisedead', skeletalHealer: 'spell_shadow_raisedead', skeletalWarder: 'spell_shadow_raisedead',
-    dw_ghoul: 'achievement_character_undead_male', plagueSpreader: 'achievement_character_undead_male', insaneGhoul: 'achievement_character_undead_male',
+    dw_morladim: 'spell_shadow_raisedead', skeletalWarrior: 'spell_shadow_raisedead', skeletalMage: 'spell_shadow_raisedead', skeletalFiend: 'spell_shadow_raisedead', skeletalHorror: 'spell_shadow_raisedead', skeletalRaider: 'spell_shadow_raisedead', skeletalHealer: 'spell_shadow_raisedead', skeletalWarder: 'spell_shadow_raisedead',
+    fleshEater: 'achievement_character_undead_male', fetidCorpse: 'achievement_character_undead_male', plagueSpreader: 'achievement_character_undead_male', insaneGhoul: 'achievement_character_undead_male',
     eliza: 'achievement_character_undead_female',
-    dw_shade: 'spell_holy_senseundead', stalvan: 'spell_holy_senseundead',
-    dw_worgen: 'ability_mount_blackdirewolf', nightbaneWeaver: 'ability_mount_blackdirewolf', nightbaneRunner: 'ability_mount_blackdirewolf', nightbaneVileFang: 'ability_mount_blackdirewolf', nightbaneTainted: 'ability_mount_blackdirewolf',
+    stalvan: 'spell_holy_senseundead',
+    nightbaneWorgen: 'ability_mount_blackdirewolf', nightbaneWeaver: 'ability_mount_blackdirewolf', nightbaneRunner: 'ability_mount_blackdirewolf', nightbaneVileFang: 'ability_mount_blackdirewolf', nightbaneTainted: 'ability_mount_blackdirewolf',
     /* 2026-12-10: враги квестовой машины (Красногорье, Болотина, Хилсбрад, Альтерак) — свои иконки по виду существа, не иконка базового врага. */
     rr_bellygrub: 'ability_hunter_pet_boar',
-    rr_bchampion: 'achievement_character_orc_male', wt_dmscout: 'achievement_character_orc_male', wt_dmgrunt: 'achievement_character_orc_male', wt_nekrosh: 'achievement_character_orc_male',
+    rr_bchampion: 'achievement_character_orc_male', wt_dmscout: 'achievement_character_orc_male', wt_dmgrunt: 'achievement_character_orc_male', wt_dmraider: 'achievement_character_orc_male', wt_dmswamp: 'achievement_character_orc_male', wt_dmcenturion: 'achievement_character_orc_male', wt_dmshadow: 'achievement_character_orc_male', wt_nekrosh: 'achievement_character_orc_male',
     wt_bluegill: 'achievement_reputation_murlocoracle', wt_gobbler: 'achievement_reputation_murlocoracle', hb_tidehunter: 'achievement_reputation_murlocoracle', hb_oracle: 'achievement_reputation_murlocoracle', hb_muckdweller: 'achievement_reputation_murlocoracle', hb_coastrunner: 'achievement_reputation_murlocoracle', hb_shorehunter: 'achievement_reputation_murlocoracle', hb_siren: 'achievement_reputation_murlocoracle',
     wt_sailor: 'spell_shadow_raisedead', wt_marine: 'spell_shadow_raisedead', wt_snellig: 'spell_shadow_raisedead', wt_halyndor: 'spell_shadow_raisedead',
     wt_mgnoll: 'ability_hunter_pet_hyena', wt_mongrel: 'ability_hunter_pet_hyena',
@@ -62,7 +65,6 @@
     wt_screecher: 'ability_hunter_pet_raptor', wt_mraptor: 'ability_hunter_pet_raptor', wt_scythe: 'ability_hunter_pet_raptor', wt_razormaw: 'ability_hunter_pet_raptor', wt_sarltooth: 'ability_hunter_pet_raptor',
     wt_diron: 'achievement_character_dwarf_male', wt_tunneler: 'achievement_character_dwarf_male', wt_saboteur: 'achievement_character_dwarf_male', wt_balgaras: 'achievement_character_dwarf_male',
     hb_footpad: 'achievement_character_human_male', hb_thief: 'achievement_character_human_male', al_spy: 'achievement_character_human_male', al_sentry: 'achievement_character_human_male', al_saboteur: 'achievement_character_human_male', al_assassin: 'achievement_character_human_male', al_shadowy: 'achievement_character_human_male', al_nagaz: 'achievement_character_human_male', al_vardus: 'achievement_character_human_male',
-    al_wizard: 'spell_frost_frostbolt02',
     al_argus: 'spell_shadow_shadowbolt',
     hb_lion: 'ability_hunter_pet_cat', hb_hlion: 'ability_hunter_pet_cat',
     hb_snapjaw: 'ability_hunter_pet_turtle',
@@ -203,11 +205,11 @@
     const A = sp.auto || B.AUTO[k] || B.AUTO_DEFAULT, auKey = Object.keys(c.specs).find(function (x) { return c.specs[x] === sp; }) || c.def;
     /* PLAY-02: учебный набор воина до 15 — только у своего героя; спутник показывает умения выпавшей специализации. */
     if (typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && k === 'warrior' && ((isMain && ownLevel < SPEC_LEVEL) || auKey === 'arms')) return integratedSkillsHtml(ownLevel,isMain);
-    const autoLi = '<li><span class="sic" aria-hidden="true">' + wowIcon(A) + '</span><span><b>' + esc(A.name) + '</b> <span class="scd">автоатака</span><br>' + (sp.role === 'heal' ? 'Каждый ход перед умением лечит раненого (' + Math.round(B.HEALAUTO.frac * 100) + '% силы лечения, мана ' + B.HEALAUTO.mana + '), если все здоровы или не хватает маны на лечение, бесплатно бьёт: ' + esc(A.name).toLowerCase() + '.' : 'Каждый ход перед умением, ' + Math.round(B.AUTO_MULT * 100) + '% атаки' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.') + '</span></li>';
+    const autoLi = '<li><span class="sic" aria-hidden="true">' + wowIcon(A) + '</span><span><b>' + esc(A.name) + '</b> <span class="scd">автоатака</span><br>' + esc(B.autoAttackText(k, auKey, A)) + '</span></li>';
     const items = autoLi + B.abilityProgression.slots(k, auKey, ownLevel).slice().sort(function (a, b) { return (a.unlockLevel || 0) - (b.unlockLevel || 0); }).map(function (slot) { /* шаг 2: по уровню открытия */
       const s = slot.id, d = B.SKILLS[s];
       const unlock = slot.unlockLevel === null ? '' : (slot.available ? ' · с ' + slot.unlockLevel + ' ур.' : ' · Откроется на ' + slot.unlockLevel + ' уровне');
-      const cd = (typeof fightChargeRule === 'function' && fightChargeRule(s)) || cdTxt(d.cd);
+      const cd = (typeof fightChargeRule === 'function' && fightChargeRule(s)) || skillCdTxt(s);
       const mana = d.mana !== undefined && B.resourceType(k, auKey) === 'mana' ? ', мана ' + d.mana : '';
       const rage = d.rage !== undefined && B.resourceType(k, auKey) === 'rage' ? ', ярость ' + B.rageCostText(s) : '';
       const energy = d.energy !== undefined && B.resourceType(k, auKey) === 'energy' ? ', энергия ' + d.energy : '';
@@ -218,7 +220,7 @@
       if (!TR) return '';
       const a = isMain && S.hero ? specTalentData(S.hero, auKey, ownLevel) : TR.line(ownLevel);
       return TR.slots(ownLevel, a).map(function (slot) {
-        const d = B.SKILLS[slot.id], cd = (typeof fightChargeRule === 'function' && fightChargeRule(slot.id)) || cdTxt(d.cd), rage = d.rage !== undefined ? ', ярость ' + B.rageCostText(slot.id) : '';
+        const d = B.SKILLS[slot.id], cd = (typeof fightChargeRule === 'function' && fightChargeRule(slot.id)) || skillCdTxt(slot.id), rage = d.rage !== undefined ? ', ярость ' + B.rageCostText(slot.id) : '';
         const note = slot.available ? ' · талант' : ' · талант, ряд с ' + slot.unlockLevel + ' ур.';
         return '<li class="az-ability-row' + (slot.available ? '' : ' az-ability-locked') + '" data-skill="' + slot.id + '" data-talent-skill="' + esc(slot.talent) + '" data-available="' + slot.available + '" data-own-level="' + ownLevel + '"' + (slot.available ? '' : ' style="opacity:.55;filter:grayscale(1)"') + '><span class="sic" aria-hidden="true">' + wowIcon(d) + '</span><span><b>' + esc(slot.name) + '</b> <span class="scd">' + cd + rage + esc(note) + '</span><br>' + esc(slot.description) + '</span></li>';
       }).join('') + (TR.rank(a, 'flurry') ? '<li class="au" data-talent-passive="flurry"><span class="sic" aria-hidden="true">' + wowIcon({ azIconKey: 'talent:flurry', name: 'Шквал' }) + '</span><span><b>Шквал</b> <span class="scd">талант</span><br>' + esc(TR.effect('flurry')) + '</span></li>' : '');

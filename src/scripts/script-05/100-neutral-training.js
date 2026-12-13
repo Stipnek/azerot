@@ -9,7 +9,7 @@
   function applyNeutralTraining(h, p) {
     if (!isNeutralTraining(p)) return;
     const key = NEUTRAL_BASE_SPEC[p.cls], base = CLASSES[p.cls].specs[key];
-    const hs = heroStats(p.cls,key,h.level,p.statBonuses), rb = p.rb || 0;
+    const hs = heroStats(p.cls,key,h.level,p.statBonuses), rb = p.outfit !== undefined && p.outfit !== null ? 0 : p.rb || 0;
     Object.assign(h, {neutralTraining:true,spec:null,ai:'neutral_training',specName:'без специализации',role:'training',
       maxHp:Math.round(hs.hp*(1+rb)),atk:hs.rawAtk*(1+rb),armor:hs.armor,
       spd:base.spd,crit:base.crit,threatMult:1,type:base.type,healPow:0,
@@ -18,12 +18,12 @@
       energy:hs.resource==='energy'?ENERGY_CFG.start:0,maxRage:hs.resource==='rage'?RAGE_CFG.max:0,
       rage:RAGE_CFG.start,maxMana:Math.round(hs.mana*(1+rb)),mana:Math.round(hs.mana*(1+rb)),maxCp:p.cls==='rogue'?5:0,cp:0});
     h.hp=h.maxHp;
-    const shape=TRAINING_SHAPE[p.cls]||{};h.autoMul=shape.auto||1;h.trainSkill=shape.skill||1;
+    const shape=TRAINING_SHAPE[p.cls]||{};h.autoMul=shape.auto||1;
   }
   /* PLAY-11/12 (владелец, 27 ноября, вариант А): в учебном наборе (1–14) у бойцов ближнего боя основной урон — автоатака (55–65%), умения слабее;
-     у кастеров главный урон — заклинание (75–85%), автоатака — слабый удар посохом вблизи вместо жезла. auto — множитель автоатаки, skill — умений и их периодического урона.
+     у кастеров главный урон — заклинание (75–85%), автоатака — слабый удар посохом вблизи вместо жезла. auto — множитель автоатаки.
      Подобрано scripts/sim_campaign.cjs и scripts/sim_early.cjs. Таблица открыта как Battle.neutralTraining.shape для симуляторов. */
-  const TRAINING_SHAPE = {warrior:{auto:3,skill:0.5},paladin:{auto:3,skill:0.5},rogue:{auto:3,skill:0.5},hunter:{auto:3,skill:0.5},druid:{auto:1,skill:1.2},priest:{auto:1,skill:1.2},mage:{auto:1,skill:1.2},warlock:{auto:1,skill:1.2,pet:0.33}}; /* bug hunt 1.1: casters no longer swing the staff every turn; spells x1.2 keep the PLAY-11 balance */
+  const TRAINING_SHAPE = {warrior:{auto:3},paladin:{auto:3},rogue:{auto:3},hunter:{auto:3},druid:{auto:1},priest:{auto:1},mage:{auto:1},warlock:{auto:1,pet:0.33}}; /* владелец 2026-12-13: учебного набора нет — множители умений ×0,5/×1,2 убраны, заклинания по рангам Classic; auto у героев Classic не действует (белые удары Classic), pet — до Э3 */
   const TRAINING_STAFF = { name: 'Удар посохом', icon: '🪵', type: 'phys' };
   /* Сила подобрана scripts/sim_early.cjs: с умеренными значениями кастеры против двух врагов близки к бойцам ближнего боя (основной вклад — сближение). */
   const TRAINING_WARDS = { mage: { level: 1, armor: 0.05, name: 'Ледяной доспех', icon: '🧊' }, warlock: { level: 1, armor: 0.05, name: 'Демоническая кожа', icon: '😈' },
@@ -49,12 +49,12 @@
   function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.concat(paladinAuraList(spec, training, level)) : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
   function neutralTrainingAct(st,h) {
     const foes=alive(st.enemies),t=focusEnemy(st);if(!t)return;
-    const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=SKILLS[id].mana;if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};
+    const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=manaCostOf(h,id);if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};
     if(offHealAct(st,h,ready))return;
     const cast=(id,fn)=>{if(!ready(id))return false;if(!use(st,h,id))return false;fn();return true;};
     const hit=(id,m,type)=>cast(id,()=>damage(st,h,t,m,{type:type||h.type}));
     const hasDot=name=>t.effects.some(f=>f.kind==='dot'&&f.src===h.id&&f.name===name);
-    const effect=(target,id,kind,extra)=>{addEffect(target,Object.assign({kind,src:h.id,name:SKILLS[id].name,icon:SKILLS[id].icon},extra));emit(st,{t:'debuff',tgt:target.id});};
+    const effect=(target,id,kind,extra)=>{addEffect(target,Object.assign({kind,src:h.id,name:SKILLS[id].name,icon:SKILLS[id].icon,skill:id},extra));emit(st,{t:'debuff',tgt:target.id});};
     const control=foes.filter(e=>!e.boss&&!e.effects.some(f=>f.kind==='stun')).sort((a,b)=>b.atk-a.atk)[0];
     switch(h.cls){
       case 'warrior':
@@ -69,9 +69,11 @@
         if(!hasDot('Слово Тьмы: Боль')&&cast('swp',()=>{dot(st,h,t,'swp',0.5);emit(st,{t:'debuff',tgt:t.id});}))return;
         if(hit('mindblast',1.7,'magic'))return;hit('smiteh',1.2,'magic');return;
       case 'mage':
-        if(cast('missiles',()=>{for(let i=0;i<5&&t.hp>0;i++)damage(st,h,t,0.4,{type:'magic'});}))return;
+        /* бюджет 6 с: у стрел Classic нет перезарядки — порядок держит эффекты: замедление Ледяной стрелы, горение Огненного шара, потом стрелы */
         if(!t.effects.some(f=>f.kind==='slow'&&f.name==='Ледяная стрела'&&f.src===h.id)&&cast('frostbolt',()=>{damage(st,h,t,1.2,{type:'magic'});if(t.hp>0)effect(t,'frostbolt','slow',{amt:0.2,turns:3});}))return;
-        cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,name:'Горение',icon:SKILLS.fireball.icon});});return;
+        if(!hasDot('Горение')&&cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,skill:'fireball',name:'Горение',icon:SKILLS.fireball.icon});}))return;
+        if(cast('missiles',()=>channel(st,h,'missiles',f=>{if(t.hp<=0)return false;damage(st,h,t,2.0*f,{type:'magic'});})))return;
+        cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,skill:'fireball',name:'Горение',icon:SKILLS.fireball.icon});});return;
       case 'hunter':
         if(!hasDot('Укус змеи')&&cast('serpent',()=>{damage(st,h,t,0.4);if(t.hp>0)effect(t,'serpent','dot',{mult:0.3,turns:5});}))return;
         if(hit('arcshot',1.2,'magic'))return;hit('raptor',1.5,'phys');return;

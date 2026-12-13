@@ -4,10 +4,12 @@
   {
    "k": "kobold_camp",
    "z": "elwynn",
-   "need": [],
+   "need": [
+    "threat"
+   ],
    "goals": [
     {
-     "enemy": "kobold",
+     "enemy": "koboldVermin",
      "count": 4
     }
    ]
@@ -15,11 +17,13 @@
   {
    "k": "wolves",
    "z": "elwynn",
-   "need": [],
+   "need": [
+    "ef_eagan"
+   ],
    "minLevel": 1,
    "goals": [
     {
-     "enemy": "wolf",
+     "enemy": "timberWolf",
      "count": 4
     }
    ]
@@ -27,10 +31,12 @@
   {
    "k": "thieves",
    "z": "elwynn",
-   "need": [],
+   "need": [
+    "threat"
+   ],
    "goals": [
     {
-     "enemy": "thief",
+     "enemy": "defiasThug",
      "count": 4
     }
    ]
@@ -43,7 +49,7 @@
    ],
    "goals": [
     {
-     "enemy": "kobold",
+     "enemy": "koboldWorker",
      "count": 6
     }
    ]
@@ -56,11 +62,11 @@
    ],
    "goals": [
     {
-     "enemy": "kobold",
+     "enemy": "koboldLaborer",
      "count": 4
     },
     {
-     "enemy": "thief",
+     "enemy": "defiasThug",
      "count": 2
     }
    ]
@@ -76,11 +82,11 @@
    "k": "necklace",
    "z": "elwynn",
    "need": [
-    "echo_raid"
+    "report_goldshire"
    ],
    "goals": [
     {
-     "enemy": "boar",
+     "enemy": "stonetuskBoar",
      "count": 4
     }
    ]
@@ -93,7 +99,7 @@
    ],
    "goals": [
     {
-     "enemy": "boar",
+     "enemy": "stonetuskBoar",
      "count": 4
     }
    ]
@@ -102,18 +108,18 @@
    "k": "goldtooth",
    "z": "elwynn",
    "need": [
-    "pie"
+    "back_billy"
    ]
   },
   {
    "k": "fargo",
    "z": "elwynn",
    "need": [
-    "echo_raid"
+    "report_goldshire"
    ],
    "goals": [
     {
-     "enemy": "kobold",
+     "enemy": "koboldTunneler",
      "count": 6
     }
    ]
@@ -126,11 +132,11 @@
    ],
    "goals": [
     {
-     "enemy": "kobold",
+     "enemy": "koboldTunneler",
      "count": 4
     },
     {
-     "enemy": "thief",
+     "enemy": "defiasThug",
      "count": 2
     }
    ]
@@ -143,7 +149,7 @@
    ],
    "goals": [
     {
-     "enemy": "kobold",
+     "enemy": "koboldMiner",
      "count": 6
     }
    ]
@@ -152,29 +158,418 @@
    "k": "princess",
    "z": "elwynn",
    "need": [
-    "echo_raid"
+    "report_goldshire"
    ]
   },
   {
    "k": "gnolls",
    "z": "elwynn",
    "need": [
-    "echo_raid"
+    "garrison"
    ]
   },
   {
    "k": "manhunt",
    "z": "elwynn",
    "need": [
-    "echo_raid"
+    "collector"
    ]
   },
   {
    "k": "hogger",
    "z": "elwynn",
    "need": [
+    "garrison"
+   ]
+  },
+  {
+   "k": "ef_candles",
+   "z": "elwynn",
+   "need": [
+    "report_goldshire"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "koboldMiner",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "k": "ef_kelp",
+   "z": "elwynn",
+   "need": [
+    "ef_lovers3"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "murloc",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "k": "ef_linen",
+   "z": "elwynn",
+   "need": [
+    "report_goldshire"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "defiasBandit",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "k": "ef_frontier",
+   "z": "elwynn",
+   "need": [
+    "further_concerns"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "prowler",
+     "count": 8
+    },
+    {
+     "enemy": "youngForestBear",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "k": "ef_bounty",
+   "z": "elwynn",
+   "need": [
+    "thomas_report"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "murloc",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "k": "tutorial_train",
+   "z": "elwynn",
+   "need": [],
+   "intro": true
+  },
+  {
+   "k": "tutorial_hire",
+   "z": "elwynn",
+   "need": [
+    "tutorial_train"
+   ],
+   "intro": true
+  },
+  {
+   "k": "tutorial_party",
+   "z": "elwynn",
+   "need": [
+    "tutorial_hire"
+   ],
+   "intro": true
+  },
+  {
+   "k": "tutorial_team",
+   "z": "elwynn",
+   "need": [
+    "tutorial_train",
+    "tutorial_party"
+   ],
+   "intro": true
+  },
+  {
+   "k": "ef_eagan",
+   "z": "elwynn",
+   "need": [
+    "threat"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "ef_bundle",
+   "z": "elwynn",
+   "need": [
+    "report_goldshire"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "back_billy",
+   "z": "elwynn",
+   "need": [
+    "pie"
+   ]
+  },
+  {
+   "k": "cl_stalvan4",
+   "z": "elwynn",
+   "need": [
+    "cl_stalvan3"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_stalvan7",
+   "z": "elwynn",
+   "need": [
+    "cl_stalvan4"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_stalvan8",
+   "z": "elwynn",
+   "need": [
+    "cl_stalvan7"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_stalvan9",
+   "z": "duskwood",
+   "need": [
+    "cl_stalvan8"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "collector",
+   "z": "elwynn",
+   "need": [
+    "garrison"
+   ],
+   "goals": [
+    {
+     "enemy": "riverpawRunt",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "k": "ef_cloth",
+   "z": "elwynn",
+   "need": [
+    "thomas_report"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "ef_deed",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 8,
+   "goals": []
+  },
+  {
+   "k": "ef_escape",
+   "z": "elwynn",
+   "need": [
+    "ef_kelp"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "ef_lovers1",
+   "z": "elwynn",
+   "need": [
+    "report_goldshire"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "ef_lovers2",
+   "z": "elwynn",
+   "need": [
+    "ef_lovers1"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "ef_lovers3",
+   "z": "elwynn",
+   "need": [
+    "ef_lovers2"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "ef_milly1",
+   "z": "elwynn",
+   "need": [
+    "wolves",
+    "thieves"
+   ],
+   "minLevel": 3,
+   "goals": []
+  },
+  {
+   "k": "ef_milly2",
+   "z": "elwynn",
+   "need": [
+    "ef_milly1"
+   ],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "ef_milly3",
+   "z": "elwynn",
+   "need": [
+    "ef_milly2"
+   ],
+   "minLevel": 3,
+   "goals": []
+  },
+  {
+   "k": "ef_rest",
+   "z": "elwynn",
+   "need": [
+    "report_goldshire"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "fishy",
+   "z": "elwynn",
+   "need": [
+    "report_goldshire"
+   ],
+   "goals": [
+    {
+     "enemy": "murloc",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "k": "further_concerns",
+   "z": "elwynn",
+   "need": [
+    "fishy"
+   ]
+  },
+  {
+   "k": "garrison",
+   "z": "elwynn",
+   "need": [
+    "report_goldshire"
+   ]
+  },
+  {
+   "k": "lost_guards",
+   "z": "elwynn",
+   "need": [
+    "further_concerns"
+   ],
+   "goals": [
+    {
+     "enemy": "murloc",
+     "count": 6
+    },
+    {
+     "enemy": "prowler",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "k": "report_goldshire",
+   "z": "elwynn",
+   "need": [
     "echo_raid"
    ]
+  },
+  {
+   "k": "report_thomas",
+   "z": "elwynn",
+   "need": [
+    "rolf"
+   ]
+  },
+  {
+   "k": "rolf",
+   "z": "elwynn",
+   "need": [
+    "lost_guards"
+   ],
+   "goals": [
+    {
+     "enemy": "murloc",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "k": "rr_eye1",
+   "z": "elwynn",
+   "need": [],
+   "minLevel": 15,
+   "goals": []
+  },
+  {
+   "k": "rr_eye2",
+   "z": "redridge",
+   "need": [
+    "rr_eye1"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "rr_shoes1",
+   "z": "elwynn",
+   "need": [],
+   "minLevel": 14,
+   "goals": []
+  },
+  {
+   "k": "rr_shoes2",
+   "z": "redridge",
+   "need": [
+    "rr_shoes1"
+   ],
+   "minLevel": 14,
+   "goals": []
+  },
+  {
+   "k": "stoutmantle",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 9
+  },
+  {
+   "k": "thomas_report",
+   "z": "elwynn",
+   "need": [
+    "report_thomas"
+   ]
+  },
+  {
+   "k": "threat",
+   "z": "elwynn",
+   "need": []
   },
   {
    "k": "dungeon:deadmines",
@@ -186,12 +581,11 @@
   {
    "k": "wf_pie",
    "z": "westfall",
-   "need": [
-    "hogger"
-   ],
+   "need": [],
+   "minLevel": 9,
    "goals": [
     {
-     "enemy": "goretusk",
+     "enemy": "youngGoretusk",
      "count": 9
     }
    ]
@@ -199,16 +593,15 @@
   {
    "k": "wf_heirloom",
    "z": "westfall",
-   "need": [
-    "hogger"
-   ],
+   "need": [],
+   "minLevel": 9,
    "goals": [
     {
-     "enemy": "gnollRunt",
+     "enemy": "riverpawGnoll",
      "count": 6
     },
     {
-     "enemy": "wolf",
+     "enemy": "coyote",
      "count": 3
     }
    ]
@@ -229,9 +622,8 @@
   {
    "k": "wf_militia1",
    "z": "westfall",
-   "need": [
-    "hogger"
-   ],
+   "need": [],
+   "minLevel": 9,
    "goals": [
     {
      "enemy": "looter",
@@ -247,15 +639,15 @@
    ],
    "goals": [
     {
-     "enemy": "gnollRunt",
+     "enemy": "riverpawGnoll",
      "count": 3
     },
     {
-     "enemy": "gnollMiner",
+     "enemy": "riverpawMiner",
      "count": 3
     },
     {
-     "enemy": "wolf",
+     "enemy": "coyote",
      "count": 3
     }
    ]
@@ -264,15 +656,16 @@
    "k": "wf_stew2",
    "z": "westfall",
    "need": [
-    "hogger"
+    "wf_stew1"
    ],
+   "minLevel": 9,
    "goals": [
     {
-     "enemy": "vulture",
+     "enemy": "fleshripper",
      "count": 3
     },
     {
-     "enemy": "goretusk",
+     "enemy": "youngGoretusk",
      "count": 3
     },
     {
@@ -297,7 +690,7 @@
      "count": 3
     },
     {
-     "enemy": "thief",
+     "enemy": "defiasSmuggler",
      "count": 3
     }
    ]
@@ -325,7 +718,7 @@
      "count": 3
     },
     {
-     "enemy": "murlocShaman",
+     "enemy": "murlocOracle",
      "count": 3
     }
    ]
@@ -334,7 +727,8 @@
    "k": "wf_sander4",
    "z": "westfall",
    "need": [
-    "wf_coast1"
+    "wf_coast1",
+    "wf_sander3"
    ],
    "goals": [
     {
@@ -342,7 +736,7 @@
      "count": 3
     },
     {
-     "enemy": "thief",
+     "enemy": "defiasSmuggler",
      "count": 6
     }
    ]
@@ -355,17 +749,175 @@
    ]
   },
   {
+   "k": "db3",
+   "z": "westfall",
+   "need": [
+    "db2"
+   ],
+   "minLevel": 14,
+   "goals": [
+    {
+     "enemy": "courier",
+     "count": 3
+    },
+    {
+     "enemy": "trapper",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "k": "db4",
+   "z": "westfall",
+   "need": [
+    "db3"
+   ],
+   "minLevel": 1
+  },
+  {
+   "k": "wf_militia3",
+   "z": "westfall",
+   "need": [
+    "wf_militia2"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "looter",
+     "count": 10
+    },
+    {
+     "enemy": "trapper",
+     "count": 10
+    },
+    {
+     "enemy": "pillager",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "k": "wf_silk",
+   "z": "westfall",
+   "need": [
+    "db4",
+    "wf_bandanas"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "pillager",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "cl_stalvan2",
+   "z": "westfall",
+   "need": [
+    "cl_stalvan1"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_stalvan3",
+   "z": "duskwood",
+   "need": [
+    "cl_stalvan2"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "db1",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 14
+  },
+  {
+   "k": "db2",
+   "z": "westfall",
+   "need": [
+    "db1"
+   ],
+   "minLevel": 14
+  },
+  {
+   "k": "rr_messenger3",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 14,
+   "goals": []
+  },
+  {
+   "k": "rr_messenger4",
+   "z": "redridge",
+   "need": [
+    "rr_messenger3"
+   ],
+   "minLevel": 14,
+   "goals": []
+  },
+  {
+   "k": "wf_blanchy",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 9,
+   "goals": []
+  },
+  {
+   "k": "wf_flame",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "murloc",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "k": "wf_sander1",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 10
+  },
+  {
+   "k": "wf_sander2",
+   "z": "westfall",
+   "need": [
+    "wf_sander1"
+   ],
+   "minLevel": 11
+  },
+  {
+   "k": "wf_sander3",
+   "z": "westfall",
+   "need": [
+    "wf_sander2"
+   ],
+   "minLevel": 11
+  },
+  {
+   "k": "wf_stew1",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 9
+  },
+  {
    "k": "rr_gnolls",
    "z": "redridge",
    "need": [],
    "minLevel": 10,
    "goals": [
     {
-     "enemy": "gnollRunt",
+     "enemy": "redridgeMongrel",
      "count": 3
     },
     {
-     "enemy": "gnollMiner",
+     "enemy": "redridgePoacher",
      "count": 6
     }
    ]
@@ -377,7 +929,7 @@
    "minLevel": 10,
    "goals": [
     {
-     "enemy": "murlocWarrior",
+     "enemy": "murlocShorestriker",
      "count": 6
     },
     {
@@ -394,8 +946,12 @@
    ],
    "goals": [
     {
-     "enemy": "gnollMiner",
-     "count": 9
+     "enemy": "redridgeMongrel",
+     "count": 6
+    },
+    {
+     "enemy": "redridgePoacher",
+     "count": 3
     }
    ]
   },
@@ -418,11 +974,11 @@
    "minLevel": 12,
    "goals": [
     {
-     "enemy": "murlocWarrior",
+     "enemy": "murlocFlesheater",
      "count": 6
     },
     {
-     "enemy": "murlocShaman",
+     "enemy": "murlocTidecaller",
      "count": 3
     }
    ]
@@ -434,7 +990,7 @@
    "minLevel": 15,
    "goals": [
     {
-     "enemy": "orcGrunt",
+     "enemy": "blackrockGrunt",
      "count": 6
     }
    ]
@@ -442,8 +998,10 @@
   {
    "k": "rr_whelps",
    "z": "redridge",
-   "need": [],
-   "minLevel": 1,
+   "need": [
+    "rr_shoes2"
+   ],
+   "minLevel": 14,
    "goals": [
     {
      "enemy": "whelp",
@@ -468,34 +1026,196 @@
   {
    "k": "rr_morganth",
    "z": "redridge",
-   "need": [],
-   "minLevel": 1
+   "need": [
+    "rr_eye3"
+   ],
+   "minLevel": 20
   },
   {
-   "k": "db3",
-   "z": "westfall",
+   "k": "rr_baying",
+   "z": "redridge",
    "need": [
-    "rr_assess",
-    "rr_menace"
+    "rr_shoes2"
    ],
+   "minLevel": 15,
    "goals": [
     {
-     "enemy": "courier",
-     "count": 3
+     "enemy": "redridgeBrute",
+     "count": 6
     },
     {
-     "enemy": "trapper",
+     "enemy": "redridgeMystic",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "k": "rr_howler",
+   "z": "redridge",
+   "need": [
+    "rr_baying"
+   ],
+   "minLevel": 15,
+   "goals": [
+    {
+     "enemy": "yowler",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "rr_bridge",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 15,
+   "goals": [
+    {
+     "enemy": "redridgeBrute",
+     "count": 5
+    },
+    {
+     "enemy": "redridgeDrudger",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "k": "rr_fish",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 16,
+   "goals": [
+    {
+     "enemy": "murlocNightcrawler",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "rr_shadow",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 18,
+   "goals": [
+    {
+     "enemy": "blackrockShadowcaster",
      "count": 3
     }
    ]
   },
   {
-   "k": "db4",
-   "z": "westfall",
+   "k": "rr_law",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 17,
+   "goals": [
+    {
+     "enemy": "shadowhideGnoll",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "rr_gath",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 11,
+   "goals": [
+    {
+     "enemy": "gathIlzogg",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "rr_bellygrub",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 19,
+   "goals": [
+    {
+     "enemy": "rr_bellygrub",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "rr_bounty",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 20,
+   "goals": [
+    {
+     "enemy": "rr_bchampion",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "rr_eye3",
+   "z": "redridge",
    "need": [
-    "db3"
+    "rr_eye2"
    ],
-   "minLevel": 1
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "rr_hilary",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "rr_keeshan",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 19,
+   "goals": []
+  },
+  {
+   "k": "rr_lunch1",
+   "z": "redridge",
+   "need": [],
+   "minLevel": 12,
+   "goals": []
+  },
+  {
+   "k": "rr_lunch2",
+   "z": "redridge",
+   "need": [
+    "rr_lunch1"
+   ],
+   "minLevel": 12,
+   "goals": []
+  },
+  {
+   "k": "rr_lunch3",
+   "z": "redridge",
+   "need": [
+    "rr_lunch2"
+   ],
+   "minLevel": 12,
+   "goals": []
+  },
+  {
+   "k": "rr_messenger5",
+   "z": "duskwood",
+   "need": [
+    "rr_messenger4"
+   ],
+   "minLevel": 18,
+   "goals": []
+  },
+  {
+   "k": "rr_messenger6",
+   "z": "redridge",
+   "need": [
+    "rr_messenger5"
+   ],
+   "minLevel": 18,
+   "goals": []
   },
   {
    "k": "cl_watch1",
@@ -548,11 +1268,13 @@
   {
    "k": "cl_cakes",
    "z": "duskwood",
-   "need": [],
+   "need": [
+    "cl_jitters"
+   ],
    "minLevel": 17,
    "goals": [
     {
-     "enemy": "dw_spider",
+     "enemy": "pygmyVenomSpider",
      "count": 6
     }
    ]
@@ -564,8 +1286,8 @@
    "minLevel": 17,
    "goals": [
     {
-     "enemy": "dw_spider",
-     "count": 15
+     "enemy": "pygmyVenomSpider",
+     "count": 10
     }
    ]
   },
@@ -576,8 +1298,8 @@
    "minLevel": 18,
    "goals": [
     {
-     "enemy": "dw_wolf",
-     "count": 12
+     "enemy": "starvingDireWolf",
+     "count": 10
     },
     {
      "enemy": "rabidDireWolf",
@@ -592,15 +1314,15 @@
    "minLevel": 18,
    "goals": [
     {
-     "enemy": "dw_ghoul",
+     "enemy": "fleshEater",
      "count": 10
     },
     {
-     "enemy": "dw_skeleton",
+     "enemy": "skeletalHorror",
      "count": 10
     },
     {
-     "enemy": "dw_spider",
+     "enemy": "carrionRecluse",
      "count": 5
     }
    ]
@@ -612,7 +1334,7 @@
    "minLevel": 18,
    "goals": [
     {
-     "enemy": "dw_wolf",
+     "enemy": "blackRavager",
      "count": 10
     }
    ]
@@ -620,11 +1342,13 @@
   {
    "k": "cl_emb7",
    "z": "duskwood",
-   "need": [],
+   "need": [
+    "cl_emb6"
+   ],
    "minLevel": 20,
    "goals": [
     {
-     "enemy": "dw_skeleton",
+     "enemy": "skeletalHorror",
      "count": 8
     }
    ]
@@ -633,12 +1357,13 @@
    "k": "cl_emb9",
    "z": "duskwood",
    "need": [
-    "cl_emb7"
+    "cl_emb7",
+    "cl_emb8"
    ],
    "minLevel": 20,
    "goals": [
     {
-     "enemy": "dw_ghoul",
+     "enemy": "fleshEater",
      "count": 7
     }
    ]
@@ -652,7 +1377,7 @@
    "minLevel": 20,
    "goals": [
     {
-     "enemy": "dw_ogre",
+     "enemy": "splinterFistWarrior",
      "count": 1
     }
    ]
@@ -661,7 +1386,8 @@
    "k": "cl_emb15",
    "z": "duskwood",
    "need": [
-    "cl_emb10"
+    "cl_emb10",
+    "cl_emb14"
    ],
    "minLevel": 20,
    "goals": [
@@ -674,7 +1400,9 @@
   {
    "k": "cl_stalvan13",
    "z": "duskwood",
-   "need": [],
+   "need": [
+    "cl_stalvan12"
+   ],
    "minLevel": 22,
    "goals": [
     {
@@ -686,7 +1414,9 @@
   {
    "k": "cl_grave3",
    "z": "duskwood",
-   "need": [],
+   "need": [
+    "cl_grave2"
+   ],
    "minLevel": 20,
    "goals": [
     {
@@ -717,7 +1447,7 @@
    "goals": [
     {
      "enemy": "nightbaneRunner",
-     "count": 12
+     "count": 10
     }
    ]
   },
@@ -742,12 +1472,14 @@
   {
    "k": "cl_sven8",
    "z": "duskwood",
-   "need": [],
+   "need": [
+    "cl_sven7"
+   ],
    "minLevel": 20,
    "goals": [
     {
      "enemy": "skeletalRaider",
-     "count": 15
+     "count": 10
     },
     {
      "enemy": "skeletalHealer",
@@ -763,7 +1495,8 @@
    "k": "cl_sven15",
    "z": "duskwood",
    "need": [
-    "cl_sven8"
+    "cl_sven8",
+    "cl_sven14"
    ],
    "minLevel": 20,
    "goals": [
@@ -776,7 +1509,9 @@
   {
    "k": "cl_stars3",
    "z": "duskwood",
-   "need": [],
+   "need": [
+    "cl_stars2"
+   ],
    "minLevel": 20,
    "goals": [
     {
@@ -800,252 +1535,942 @@
    ]
   },
   {
-   "k": "ef_candles",
-   "z": "elwynn",
+   "k": "cl_emb1",
+   "z": "duskwood",
+   "need": [],
+   "minLevel": 17,
+   "goals": []
+  },
+  {
+   "k": "cl_emb11",
+   "z": "duskwood",
    "need": [
-    "echo_raid"
+    "cl_emb10"
    ],
-   "minLevel": 1,
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_emb12",
+   "z": "duskwood",
+   "need": [
+    "cl_emb11"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_emb13",
+   "z": "duskwood",
+   "need": [
+    "cl_emb12"
+   ],
+   "minLevel": 24,
+   "goals": []
+  },
+  {
+   "k": "cl_emb14",
+   "z": "duskwood",
+   "need": [
+    "cl_emb13"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_emb2",
+   "z": "duskwood",
+   "need": [
+    "cl_emb1"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_emb3",
+   "z": "duskwood",
+   "need": [
+    "cl_emb2"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_emb4",
+   "z": "duskwood",
+   "need": [
+    "cl_emb3"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_emb5",
+   "z": "duskwood",
+   "need": [
+    "cl_emb4"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_emb6",
+   "z": "duskwood",
+   "need": [
+    "cl_emb5"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_emb8",
+   "z": "duskwood",
+   "need": [
+    "cl_emb7"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_grave1",
+   "z": "duskwood",
+   "need": [],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_grave2",
+   "z": "duskwood",
+   "need": [
+    "cl_grave1"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_grave4",
+   "z": "duskwood",
+   "need": [
+    "cl_grave3"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_grave5",
+   "z": "duskwood",
+   "need": [
+    "cl_grave4"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_jitters",
+   "z": "duskwood",
+   "need": [
+    "cl_raven"
+   ],
+   "minLevel": 17,
+   "goals": []
+  },
+  {
+   "k": "cl_jitters_return",
+   "z": "duskwood",
+   "need": [
+    "cl_cakes"
+   ],
+   "minLevel": 17,
+   "goals": []
+  },
+  {
+   "k": "cl_raven",
+   "z": "duskwood",
+   "need": [],
+   "minLevel": 17,
+   "goals": []
+  },
+  {
+   "k": "cl_stalvan1",
+   "z": "duskwood",
+   "need": [],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_stalvan10",
+   "z": "duskwood",
+   "need": [
+    "cl_stalvan9"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_stalvan11",
+   "z": "duskwood",
+   "need": [
+    "cl_stalvan10"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_stalvan12",
+   "z": "duskwood",
+   "need": [
+    "cl_stalvan11"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_stars1",
+   "z": "duskwood",
+   "need": [],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_stars2",
+   "z": "duskwood",
+   "need": [
+    "cl_stars1"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_sven1",
+   "z": "duskwood",
+   "need": [
+    "cl_svendelivery"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_sven11",
+   "z": "wetlands_route",
+   "need": [
+    "cl_sven8"
+   ],
+   "minLevel": 22,
+   "goals": []
+  },
+  {
+   "k": "cl_sven12",
+   "z": "wetlands_route",
+   "need": [
+    "cl_sven11"
+   ],
+   "minLevel": 23,
    "goals": [
     {
-     "enemy": "kobold",
+     "enemy": "bluegillRaider",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "k": "cl_sven14",
+   "z": "duskwood",
+   "need": [
+    "cl_sven12"
+   ],
+   "minLevel": 21,
+   "goals": []
+  },
+  {
+   "k": "cl_sven2",
+   "z": "duskwood",
+   "need": [
+    "cl_sven1"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_sven3",
+   "z": "duskwood",
+   "need": [
+    "cl_sven2"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_sven4",
+   "z": "duskwood",
+   "need": [
+    "cl_sven3"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_sven5",
+   "z": "duskwood",
+   "need": [
+    "cl_sven4"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_sven6",
+   "z": "duskwood",
+   "need": [
+    "cl_sven5"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_sven7",
+   "z": "duskwood",
+   "need": [
+    "cl_sven6"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "cl_svendelivery",
+   "z": "duskwood",
+   "need": [],
+   "minLevel": 17,
+   "goals": []
+  },
+  {
+   "k": "cl_worgen4",
+   "z": "duskwood",
+   "need": [
+    "cl_worgen3"
+   ],
+   "minLevel": 23,
+   "goals": []
+  },
+  {
+   "k": "wt_banners",
+   "z": "wetlands_route",
+   "need": [
+    "wt_report"
+   ],
+   "minLevel": 23,
+   "goals": [
+    {
+     "enemy": "wt_dmraider",
      "count": 8
     }
    ]
   },
   {
-   "k": "ef_kelp",
-   "z": "elwynn",
+   "k": "wt_blisters",
+   "z": "wetlands_route",
    "need": [
-    "echo_raid"
+    "wt_flint"
    ],
-   "minLevel": 1,
+   "minLevel": 20,
    "goals": [
     {
-     "enemy": "murloc",
-     "count": 4
+     "enemy": "wt_fen",
+     "count": 8
     }
    ]
   },
   {
-   "k": "ef_linen",
-   "z": "elwynn",
-   "need": [
-    "echo_raid"
-   ],
-   "minLevel": 1,
+   "k": "wt_claws",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 17,
    "goals": [
     {
-     "enemy": "thief",
+     "enemy": "wt_bluegill",
+     "count": 10
+    },
+    {
+     "enemy": "wt_gobbler",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "wt_crew",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "wt_sailor",
+     "count": 10
+    },
+    {
+     "enemy": "wt_marine",
+     "count": 5
+    },
+    {
+     "enemy": "wt_snellig",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "wt_curse",
+   "z": "wetlands_route",
+   "need": [
+    "wt_crew"
+   ],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "wt_halyndor",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "wt_delivery",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 18,
+   "goals": []
+  },
+  {
+   "k": "wt_dunmodr",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 25,
+   "goals": []
+  },
+  {
+   "k": "wt_flint",
+   "z": "wetlands_route",
+   "need": [
+    "wt_paws"
+   ],
+   "minLevel": 20,
+   "goals": [
+    {
+     "enemy": "wt_mgnoll",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "k": "wt_gambit",
+   "z": "wetlands_route",
+   "need": [
+    "wt_banners"
+   ],
+   "minLevel": 23,
+   "goals": []
+  },
+  {
+   "k": "wt_gauntlet",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 19,
+   "goals": [
+    {
+     "enemy": "wt_dmscout",
+     "count": 8
+    },
+    {
+     "enemy": "wt_dmgrunt",
      "count": 6
     }
    ]
   },
   {
-   "k": "ef_frontier",
-   "z": "elwynn",
-   "need": [
-    "echo_raid"
-   ],
-   "minLevel": 1,
-   "goals": [
-    {
-     "enemy": "wolf",
-     "count": 8
-    },
-    {
-     "enemy": "youngForestBear",
-     "count": 5
-    }
-   ]
-  },
-  {
-   "k": "ef_bounty",
-   "z": "elwynn",
-   "need": [
-    "echo_raid"
-   ],
-   "minLevel": 1,
-   "goals": [
-    {
-     "enemy": "murloc",
-     "count": 8
-    }
-   ]
-  },
-  {
-   "k": "wf_militia3",
-   "z": "westfall",
-   "need": [
-    "wf_militia2"
-   ],
-   "minLevel": 1,
-   "goals": [
-    {
-     "enemy": "looter",
-     "count": 15
-    },
-    {
-     "enemy": "trapper",
-     "count": 15
-    },
-    {
-     "enemy": "pillager",
-     "count": 5
-    }
-   ]
-  },
-  {
-   "k": "wf_silk",
-   "z": "westfall",
-   "need": [
-    "db4",
-    "wf_bandanas"
-   ],
-   "minLevel": 1,
-   "goals": [
-    {
-     "enemy": "pillager",
-     "count": 10
-    }
-   ]
-  },
-  {
-   "k": "rr_baying",
-   "z": "redridge",
+   "k": "wt_giant",
+   "z": "wetlands_route",
    "need": [],
-   "minLevel": 1,
+   "minLevel": 18,
    "goals": [
     {
-     "enemy": "gnollRunt",
-     "count": 10
+     "enemy": "wt_gcroc",
+     "count": 6
     }
    ]
   },
   {
-   "k": "rr_howler",
-   "z": "redridge",
+   "k": "wt_goods1",
+   "z": "wetlands_route",
    "need": [
-    "rr_baying"
+    "wt_claws"
    ],
-   "minLevel": 1,
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "wt_goods2",
+   "z": "wetlands_route",
+   "need": [
+    "wt_goods1"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "wt_goods3",
+   "z": "wetlands_route",
+   "need": [
+    "wt_goods2"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "wt_goods4",
+   "z": "wetlands_route",
+   "need": [
+    "wt_goods3"
+   ],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "wt_greenwarden",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 20,
+   "goals": []
+  },
+  {
+   "k": "wt_grim",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 26,
    "goals": [
     {
-     "enemy": "bloodhowl",
+     "enemy": "wt_balgaras",
      "count": 1
     }
    ]
   },
   {
-   "k": "rr_bridge",
-   "z": "redridge",
+   "k": "wt_ironwar",
+   "z": "wetlands_route",
    "need": [],
-   "minLevel": 1,
+   "minLevel": 25,
    "goals": [
     {
-     "enemy": "gnollRunt",
+     "enemy": "wt_diron",
+     "count": 10
+    },
+    {
+     "enemy": "wt_tunneler",
      "count": 5
     },
     {
-     "enemy": "gnollMiner",
+     "enemy": "wt_saboteur",
      "count": 5
     }
    ]
   },
   {
-   "k": "rr_fish",
-   "z": "redridge",
-   "need": [],
-   "minLevel": 1,
+   "k": "wt_nekrosh",
+   "z": "wetlands_route",
+   "need": [
+    "wt_gambit"
+   ],
+   "minLevel": 23,
    "goals": [
     {
-     "enemy": "murlocWarrior",
-     "count": 10
-    }
-   ]
-  },
-  {
-   "k": "rr_shadow",
-   "z": "redridge",
-   "need": [],
-   "minLevel": 1,
-   "goals": [
-    {
-     "enemy": "orcGrunt",
-     "count": 3
-    }
-   ]
-  },
-  {
-   "k": "rr_law",
-   "z": "redridge",
-   "need": [],
-   "minLevel": 1,
-   "goals": [
-    {
-     "enemy": "gnollMiner",
-     "count": 10
-    }
-   ]
-  },
-  {
-   "k": "rr_gath",
-   "z": "redridge",
-   "need": [],
-   "minLevel": 1,
-   "goals": [
-    {
-     "enemy": "gathIlzogg",
+     "enemy": "wt_nekrosh",
      "count": 1
     }
    ]
   },
   {
-   "k": "tutorial_train",
-   "z": "elwynn",
+   "k": "wt_ooze",
+   "z": "wetlands_route",
    "need": [],
-   "intro": true
+   "minLevel": 19,
+   "goals": [
+    {
+     "enemy": "wt_ooze",
+     "count": 1
+    }
+   ]
   },
   {
-   "k": "tutorial_hire",
-   "z": "elwynn",
-   "need": [
-    "tutorial_train"
-   ],
-   "intro": true
-  },
-  {
-   "k": "tutorial_party",
-   "z": "elwynn",
-   "need": [
-    "tutorial_hire"
-   ],
-   "intro": true
-  },
-  {
-   "k": "tutorial_team",
-   "z": "elwynn",
-   "need": [
-    "tutorial_train",
-    "tutorial_party"
-   ],
-   "intro": true
-  },
-  {
-   "k": "ef_eagan",
-   "z": "elwynn",
+   "k": "wt_ormer1",
+   "z": "wetlands_route",
    "need": [],
-   "minLevel": 1,
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "wt_screecher",
+     "count": 10
+    },
+    {
+     "enemy": "wt_mraptor",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "wt_ormer2",
+   "z": "wetlands_route",
+   "need": [
+    "wt_ormer1"
+   ],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "wt_scythe",
+     "count": 10
+    },
+    {
+     "enemy": "wt_razormaw",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "wt_ormer3",
+   "z": "wetlands_route",
+   "need": [
+    "wt_ormer2"
+   ],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "wt_sarltooth",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "wt_paleth",
+   "z": "wetlands_route",
+   "need": [
+    "wt_curse"
+   ],
+   "minLevel": 24,
    "goals": []
   },
   {
-   "k": "ef_bundle",
-   "z": "elwynn",
-   "need": [
-    "echo_raid"
-   ],
-   "minLevel": 1,
+   "k": "wt_past",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 25,
    "goals": []
+  },
+  {
+   "k": "wt_paws",
+   "z": "wetlands_route",
+   "need": [
+    "wt_greenwarden"
+   ],
+   "minLevel": 20,
+   "goals": [
+    {
+     "enemy": "wt_mgnoll",
+     "count": 10
+    },
+    {
+     "enemy": "wt_mongrel",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "wt_report",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 23,
+   "goals": []
+  },
+  {
+   "k": "wt_team1",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 21,
+   "goals": []
+  },
+  {
+   "k": "wt_team2",
+   "z": "wetlands_route",
+   "need": [
+    "wt_team1"
+   ],
+   "minLevel": 21,
+   "goals": []
+  },
+  {
+   "k": "wt_thandol1",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "wt_thandol2",
+   "z": "wetlands_route",
+   "need": [
+    "wt_thandol1"
+   ],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "wt_young",
+   "z": "wetlands_route",
+   "need": [],
+   "minLevel": 18,
+   "goals": [
+    {
+     "enemy": "wt_ycroc",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "k": "hb_coast",
+   "z": "hillsbrad",
+   "need": [],
+   "minLevel": 25,
+   "goals": [
+    {
+     "enemy": "hb_tidehunter",
+     "count": 10
+    },
+    {
+     "enemy": "hb_oracle",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "hb_ho",
+   "z": "hillsbrad",
+   "need": [
+    "hb_proof3"
+   ],
+   "minLevel": 26,
+   "goals": [
+    {
+     "enemy": "hb_shorehunter",
+     "count": 10
+    },
+    {
+     "enemy": "hb_siren",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "hb_lions",
+   "z": "alterac",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "hb_lion",
+     "count": 8
+    },
+    {
+     "enemy": "hb_hlion",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "hb_moonshine",
+   "z": "hillsbrad",
+   "need": [],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "hb_proof1",
+   "z": "hillsbrad",
+   "need": [
+    "hb_coast"
+   ],
+   "minLevel": 25,
+   "goals": [
+    {
+     "enemy": "hb_muckdweller",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "hb_proof2",
+   "z": "hillsbrad",
+   "need": [
+    "hb_proof1"
+   ],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "hb_proof3",
+   "z": "hillsbrad",
+   "need": [
+    "hb_proof2"
+   ],
+   "minLevel": 26,
+   "goals": []
+  },
+  {
+   "k": "hb_syndicate",
+   "z": "alterac",
+   "need": [],
+   "minLevel": 26,
+   "goals": [
+    {
+     "enemy": "hb_footpad",
+     "count": 10
+    },
+    {
+     "enemy": "hb_thief",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "k": "hb_turtle",
+   "z": "hillsbrad",
+   "need": [],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "hb_snapjaw",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "al_baron",
+   "z": "alterac",
+   "need": [
+    "al_contract"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "al_vardus",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "al_bounty",
+   "z": "alterac",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "al_ogre",
+     "count": 9
+    }
+   ]
+  },
+  {
+   "k": "al_contract",
+   "z": "alterac",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "al_shadowy",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "al_council",
+   "z": "alterac",
+   "need": [
+    "al_letter"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "al_argus",
+     "count": 4
+    },
+    {
+     "enemy": "al_nagaz",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "al_letter",
+   "z": "alterac",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "al_spy",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "al_parchment",
+   "z": "alterac",
+   "need": [],
+   "minLevel": 31,
+   "goals": []
+  },
+  {
+   "k": "al_plans",
+   "z": "alterac",
+   "need": [],
+   "minLevel": 27,
+   "goals": [
+    {
+     "enemy": "al_sentry",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "al_rings",
+   "z": "alterac",
+   "need": [
+    "al_plans"
+   ],
+   "minLevel": 27,
+   "goals": [
+    {
+     "enemy": "al_saboteur",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "k": "al_tomes",
+   "z": "alterac",
+   "need": [],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "al_mage",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "k": "al_warmongers",
+   "z": "alterac",
+   "need": [
+    "al_bounty"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "al_warmonger",
+     "count": 10
+    }
+   ]
   }
  ]
 }

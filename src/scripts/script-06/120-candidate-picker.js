@@ -17,8 +17,8 @@
     for(const row of rows){
       const b=row.button,g=tavRec(row.key),rarity=RAR[row.rarity];
       b.style.setProperty('border','2px solid '+rarity.c,'important');b.style.setProperty('--rc',rarity.c);
-      const bonus=rarity.n+' · +'+Math.round(tavBonus(g)*100)+'% к характеристикам';b.title=bonus;b.dataset.rarity=String(row.rarity);
-      b.setAttribute('aria-label',heroName(row.key)+', '+row.level+' уровень, '+rarity.n+', +'+Math.round(tavBonus(g)*100)+'% к характеристикам, '+row.stars+' звёзд');list.append(b);
+      const bonus=rarity.n+' · +'+Math.round(tavBonus(g)*100)+'% к комплекту';b.title=bonus;b.dataset.rarity=String(row.rarity);
+      b.setAttribute('aria-label',heroName(row.key)+', '+row.level+' уровень, '+rarity.n+', +'+Math.round(tavBonus(g)*100)+'% к комплекту, '+row.stars+' звёзд');list.append(b);
     }
     if(!rows.length)list.textContent='Нет свободных полученных спутников под выбранные фильтры.';
     const controls=document.createElement('div');controls.className='az-buttons';

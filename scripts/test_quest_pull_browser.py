@@ -22,6 +22,8 @@ hook = r'''
     hidden: !b, disabled: !b || b.classList.contains('unusable'), cells: document.querySelectorAll('#skillbar .abrow .ab').length, last: (document.querySelector('#skillbar .abrow .ab:last-child') || {}).id || '', prog: ((S.hero.qprog || {})[st.questK || 'x'] || [0])[0] || 0, enrIn: B.enrageIn(st), actions: st.actions, over: st.over, result: st.result, q: qState(S.enc),
     slots: st.enemies.filter(function (e) { return e.hp > 0; }).map(function (e, i) { return e.slot != null ? e.slot : st.enemies.indexOf(e); }) }; };
   window.__pullActions = function (n) { st.actions = n; };
+  /* STAT-01 Э2–Э3: a level-20 warrior in the level-1 starter kit loses to six Classic kobolds; this test checks pull, not balance (the dummy idea) */
+  window.__pullTough = function () { st.heroes.forEach(function (h) { h.maxHp = h.hp = 1e7; }); };
   window.__pullPrep = function () { $('result').hidden = true; toPrep(); };
   window.__soloNoGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.k !== 'test' && !(e.enemies || []).some(function (id) { return B.enemyKind.isDummy(B.ENEMIES[id]); }) && !(q.goals && q.goals.length); }).map(function (q) { return q.k; }); };
   window.__soloGoals = function () { return QUESTS.filter(function (q) { const e = B.ENCOUNTERS[q.k]; return e && e.size === 1 && e.type === 'solo' && q.goals && q.goals.length; }).length; };
@@ -83,6 +85,7 @@ try:
             if name == 'phone': pg.screenshot(path='test-results/quest-pull/pull-phone.png')
             else: pg.screenshot(path='test-results/quest-pull/pull-desktop.png')
             pg.locator('[data-speed="8"]').click()
+            pg.evaluate('()=>window.__pullTough()')
             pg.evaluate('()=>window.__pullPause(false)')
             pg.wait_for_function('()=>{const i=window.__pullInfo();return i.prog>0||i.over}', timeout=120000)
             i = pg.evaluate('()=>window.__pullInfo()')

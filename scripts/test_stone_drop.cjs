@@ -9,19 +9,19 @@ const helper=source.slice(cleanStart,cleanEnd)+source.slice(begin,end);
 function fixture(){
  const h={tav:{st:10,coll:{}}},env={roll:0,saved:[]},math=Object.create(Math);math.random=()=>env.roll;
  const c={h,env,Math:math,S:{hero:h},tavOf:()=>h.tav,
- B:{ENCOUNTERS:{low:{level:2,enemies:['wolf']},pair:{level:2,enemies:['wolf','wolf']},room:{level:20,enemies:['bandit']},first:{level:1,enemies:['wolf']},dummy:{level:2,enemies:['trainingDummy']},tutorial_team:{level:2,enemies:['wolf']}}},
+ B:{ENCOUNTERS:{low:{level:2,enemies:['timberWolf']},pair:{level:2,enemies:['timberWolf','timberWolf']},room:{level:20,enemies:['bandit']},first:{level:1,enemies:['timberWolf']},dummy:{level:2,enemies:['trainingDummy']},tutorial_team:{level:2,enemies:['timberWolf']}}},
  save:()=>{env.saved.push(JSON.stringify(h));return true;}};
  vm.createContext(c);vm.runInContext(helper,c);return c;
 }
-function battle(encounter='low',enemies=[{key:'wolf',hp:0}]){return {result:'win',encounter,enemies};}
+function battle(encounter='low',enemies=[{key:'timberWolf',hp:0}]){return {result:'win',encounter,enemies};}
 function roll(c,state,value=0){c.state=state;c.value=value;return vm.runInContext('rollStoneDrop(state,()=>value)',c);}
 function credit(c,state){c.state=state;return vm.runInContext('creditStoneDrop(state)',c);}
-let c=fixture();assert.equal(roll(c,battle()),1);assert.equal(roll(c,battle(),0.015),0);assert.equal(roll(c,battle('pair',[{key:'wolf',hp:0},{key:'wolf',hp:0}]),0.015),1);
+let c=fixture();assert.equal(roll(c,battle()),1);assert.equal(roll(c,battle(),0.015),0);assert.equal(roll(c,battle('pair',[{key:'timberWolf',hp:0},{key:'timberWolf',hp:0}]),0.015),1);
 assert.equal(roll(c,battle('room',[{key:'bandit',hp:0}])),1);
-for(const key of ['first','dummy','tutorial_team','missing'])assert.equal(roll(c,battle(key,[{key:key==='dummy'?'trainingDummy':'wolf',hp:0}])),0);
+for(const key of ['first','dummy','tutorial_team','missing'])assert.equal(roll(c,battle(key,[{key:key==='dummy'?'trainingDummy':'timberWolf',hp:0}])),0);
 let s=battle();s.result='lose';assert.equal(roll(c,s),0);s=battle();s.test=true;assert.equal(roll(c,s),0);
-assert.equal(roll(c,battle('low',[{key:'wolf',hp:1}])),0);assert.equal(roll(c,battle('low',[{key:'summoned',hp:0}])),0);
-assert.equal(roll(c,battle('low',[{key:'wolf',hp:0},{key:'wolf',hp:0}]),0.015),0);
+assert.equal(roll(c,battle('low',[{key:'timberWolf',hp:1}])),0);assert.equal(roll(c,battle('low',[{key:'summoned',hp:0}])),0);
+assert.equal(roll(c,battle('low',[{key:'timberWolf',hp:0},{key:'timberWolf',hp:0}]),0.015),0);
 for(const value of [-1,1,NaN,Infinity])assert.equal(roll(c,battle(),value),0);
 c=fixture();s=battle();let r=credit(c,s);assert.equal(r.stones,1);assert.equal(c.h.tav.st,11);assert.equal(c.env.saved.length,1);assert.equal(credit(c,s),r);assert.equal(c.h.tav.st,11);assert.equal(c.env.saved.length,1);
 c.savedWallet=JSON.parse(c.env.saved[0]).tav;assert.equal(vm.runInContext('cleanTav(savedWallet).st',c),11);

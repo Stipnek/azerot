@@ -98,7 +98,7 @@
     const face = u.pet || !c ? '<span class="az-card-emo">' + (enemyWowIcon(u) || esc(u.icon || '')) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
     /* враг: его способности — иконка (с ходами до готовности), название, коротко что делает */
     const esk = foe ? (u.eskills || []).map(function (s) {
-      const left = u.cd[s.id] || 0;
+      const left = Math.ceil(u.cd[s.id] || 0); /* перезарядка героя по часам хода — дробная; показ в ходах вверх */
       return '<li' + (left ? ' class="az-card-cd"' : '') + '><span class="az-card-ei">' + cardEffIcon({ name: s.name, icon: s.icon }) + (left ? '<i>' + left + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(s.name) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + '</span></li>';
     }).join('') : '';
     const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
@@ -128,13 +128,14 @@
     const u = (barUid && B.byId(st, barUid)) || (st.current && B.byId(st, st.current)); if (!u || u.side !== 'hero') return;
     if (sid === 'racial') sid = u.racial;
     let d, left;
-    if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: u.role === 'heal' ? 'Автоатака лекаря: каждый ход перед умением лечит раненого союзника (' + Math.round(B.HEALAUTO.frac * 100) + '% силы лечения, мана ' + B.HEALAUTO.mana + '), а если все здоровы или не хватает маны на лечение, бесплатно бьёт: ' + A.name.toLowerCase() + '.' : 'Автоатака: ' + Math.round(B.AUTO_MULT * 100) + '% атаки каждый ход перед умением' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.' }; left = 0; }
+    if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: 'Автоатака. ' + B.autoAttackText(u.cls, u.spec, A) }; left = 0; }
     else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon || '🌑', azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
-    else if (u.side === 'hero') { d = B.SKILLS[sid]; left = u.cd[sid] || 0; }
+    else if (u.side === 'hero') { d = B.SKILLS[sid]; left = Math.ceil(u.cd[sid] || 0); }
     else if (sid === 'atk') { d = { name: 'Атака', icon: '⚔️', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
     else { d = (u.eskills || []).find(function (x) { return x.id === sid; }); left = u.cd[sid] || 0; }
     if (!d) return;
-    const chg = u.charging && u.charging[sid], cdLine = String(sid).indexOf('passive') === 0 ? 'пассивно' : chg ? fightChargeRule(sid) + ', заряжается: ' + chg.have + ' из ' + chg.need + ' боёв' : (d.cd ? (fightChargeRule(sid) || cdTxt(d.cd)) + (left ? (d.cd >= 99 ? ', использовано' : ', ещё ' + left + ' х.') : ', готово') : 'без перезарядки');
+    const heroSk = u.side === 'hero' && B.SKILLS[sid] === d; /* перезарядка умения героя — секунды Classic (skillCdTxt), у врага — ходы */
+    const chg = u.charging && u.charging[sid], cdLine = String(sid).indexOf('passive') === 0 ? 'пассивно' : chg ? fightChargeRule(sid) + ', заряжается: ' + chg.have + ' из ' + chg.need + ' боёв' : ((heroSk ? skillHasCd(sid) : d.cd) ? (fightChargeRule(sid) || (heroSk ? skillCdTxt(sid) : cdTxt(d.cd))) + (left ? (left >= 99 || (!heroSk && d.cd >= 99) ? ', использовано' : ', ещё ' + left + ' х.') : ', готово') : 'без перезарядки');
     $('card').classList.remove('az-hero-card');
     $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button><h3>' + wowIcon(d) + ' ' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ', ' + esc(u.specName) : '') + '</div>' +
       '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdLine + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen + ' за свой ход.</p>' : '');

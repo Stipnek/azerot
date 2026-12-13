@@ -10,7 +10,7 @@
     if (d.rage !== undefined && rt === 'rage') out.push('ярость ' + B.rageCostText(id));
     if (d.energy !== undefined && rt === 'energy') out.push('энергия ' + d.energy);
     if (d.mana !== undefined && rt === 'mana') out.push('мана ' + d.mana);
-    if (fightChargeRule(id)) out.push(fightChargeRule(id)); else if (!brief) out.push(cdTxt(d.cd)); else if (d.cd) out.push(cdTxt(d.cd, true));
+    if (fightChargeRule(id)) out.push(fightChargeRule(id)); else if (!brief) out.push(skillCdTxt(id)); else if (skillHasCd(id)) out.push(skillCdTxt(id, true));
     return out.join(' · ');
   }
   function bookRowText(li) {
@@ -40,8 +40,9 @@
       const e = B.skillBook.entry(cls, id) || {}, available = li.dataset.available === 'true', t = li.textContent;
       const m = t.match(/Откроется на (\d+)|ряд с (\d+)|с (\d+) ур/), at = m ? Number(m[1] || m[2] || m[3]) : null;
       const talent = !!li.dataset.talentSkill || /талант/.test(t);
+      const rk = B.spellParts(cls, id, lv); /* ранг Classic на уровне героя */
       list.push({ id: id, tab: e.passive ? 'passive' : 'main', name: (li.querySelector('b') || {}).textContent || d.name, icon: wowIcon(d), available: available,
-        meta: (available ? '' : 'с ' + at + ' ур.') + (talent ? (available ? 'талант' : ' · талант') : ''), talent: talent, short: available && !e.passive ? bookCost(cls, bookSpec, id, true) : '', unlock: at, cost: e.passive ? '' : bookCost(cls, bookSpec, id),
+        meta: (available ? (rk ? 'ранг ' + rk.rank + (talent ? ' · ' : '') : '') : 'с ' + at + ' ур.') + (talent ? (available ? 'талант' : ' · талант') : ''), talent: talent, short: available && !e.passive ? bookCost(cls, bookSpec, id, true) : '', unlock: at, cost: e.passive ? '' : bookCost(cls, bookSpec, id),
         text: bookRowText(li) || d.text, when: B.skillBook.when(cls, bookSpec, id, neutral), classic: e.classic || '', charge: available ? fightCharge(k, id) : null });
     });
     box.querySelectorAll('li.au, li[data-integrated-passive], li[data-permanent-effect], li[data-talent-passive]').forEach(function (li) {

@@ -3,6 +3,12 @@
 Writes, one line of JSON each (the form scripts/core_sources.py inlines):
   src/generated/classic-stats.json      hero base stats by race, class and level 1-60 (player_levelstats) and base
                                         health and mana by class and level (player_classlevelstats);
+  src/generated/classic-outfits.json    a companion's full set (owner 2026-12-12: «как в полном комплекте своего качества
+                                        и своего уровня»): armor, stats and weapons of real Classic items (item_template)
+                                        by class, stat profile, quality and level; the items chosen are listed in
+                                        docs/evidence/classic-outfits.md;
+  src/generated/classic-cooldowns.json  Classic cooldown and cast time (s) of the rage and energy abilities (Wowhead tooltips,
+                                        snapshot scripts/data/classic-resource-tooltips.json);
   src/generated/classic-creatures.json  the Classic creature of every enemy listed in scripts/data/classic-creatures.json
                                         (creature_template, ruRU name from the MaNGOS translation) and base creature
                                         health, mana, armor and attack power by unit class and level
@@ -37,10 +43,21 @@ FILES = {
     'creature_template_classlevelstats': ('World/Setup/FullDB/creature_template_classlevelstats.sql', 'fc4db932f4aa0b1ad5ca52e456ddb66892ad3f0404b527547351e40c684cb24a'),
     'quest_template': ('World/Setup/FullDB/quest_template.sql', '3a738ffd4844b1009d670976ff033a0d2f6acfda6c4fe8a8b08dbdd73bea79f7'),
     'creature_names_ru': ('Translations/Translations/Russian/Russian_Creature.sql', 'e45bd5f739c074bc194133f5e4c08b04f80e363bfd7a14e8166347604323fb97'),
+    'item_template': ('World/Setup/FullDB/item_template.sql', 'cbba79ec53c0bc451d75270d3ea3bc1264a6ae49ae60e7005cd6300a374a766b'),
+    'spell_chain': ('World/Setup/FullDB/spell_chain.sql', 'f33c9bd7f6d0d9072ffd1d000a0ec583e0d75354b57028d513818deff598b812'),
 }
 MAPPING = ROOT / 'scripts' / 'data' / 'classic-creatures.json'
 OUT_STATS = ROOT / 'src' / 'generated' / 'classic-stats.json'
 OUT_CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
+OUT_OUTFITS = ROOT / 'src' / 'generated' / 'classic-outfits.json'
+OUT_OUTFITS_EVIDENCE = ROOT / 'docs' / 'evidence' / 'classic-outfits.md'
+OUT_SPELLS = ROOT / 'src' / 'generated' / 'classic-spells.json'
+OUT_COOLDOWNS = ROOT / 'src' / 'generated' / 'classic-cooldowns.json'
+SPELL_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-spell-tooltips.json'
+ITEM_EFFECT_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-item-effect-tooltips.json'
+RESOURCE_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-resource-tooltips.json'
+TOOLTIP_URL = 'https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0'
+GEAR_SOURCE = ROOT / 'src' / 'scripts' / 'script-06' / '020-quest-gear-inventory.js'
 
 # MaNGOS ids (SharedDefines.h) -> the game's keys (script-05 RACES and CLASSES; the four Horde races have no game key yet).
 RACES = {1: 'human', 2: 'orc', 3: 'dwarf', 4: 'nelf', 5: 'undead', 6: 'tauren', 7: 'gnome', 8: 'troll'}
@@ -193,39 +210,600 @@ def build_creatures(texts, mapping):
             record['resist'] = resist
         if basis == 'quest':
             record['quest'] = link['quest']
+        if link.get('meleeFromClassBase'):
+            record['meleeFromClassBase'] = True  # placeholder melee in the DB: core takes the class-level formula
         creatures[key] = record
     class_level = {}
     for r in sql_rows(texts['creature_template_classlevelstats'], 'creature_template_classlevelstats'):
         cls = int(r['Class'])
         if cls in unit_classes:
-            class_level.setdefault(str(cls), {})[int(r['Level'])] = [int(r['BaseHealthExp0']), int(r['BaseMana']), int(r['BaseArmor']), int(r['BaseMeleeAttackPower'])]
+            class_level.setdefault(str(cls), {})[int(r['Level'])] = [int(r['BaseHealthExp0']), int(r['BaseMana']), int(r['BaseArmor']), int(r['BaseMeleeAttackPower']), round(float(r['BaseDamageExp0']), 4)]
     for cls, table in class_level.items():
         if sorted(table)[:63] != list(range(1, 64)):
             raise SystemExit(f'creature class {cls}: levels must start at 1-63')
     return {
         'about': 'Classic 1.12 creatures of the game\'s enemies from MaNGOS Zero (scripts/build_classic_data.py from scripts/data/classic-creatures.json; formulas: src/core/classic-stats.js).',
         'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES[k][0] for k in ('creature_template', 'creature_template_classlevelstats', 'quest_template', 'creature_names_ru')]},
-        'classLevelOrder': ['health', 'mana', 'armor', 'meleeAttackPower'],
+        'classLevelOrder': ['health', 'mana', 'armor', 'meleeAttackPower', 'damage'],
         'classLevel': {cls: [table[l] for l in range(1, 64)] for cls, table in sorted(class_level.items())},
         'creatures': creatures,
     }
 
 
+# ---- Companion outfits (STAT-01 Э2а step 3, design section 16) ----
+# Companion rarity (script-06/010 RAR: Обычный grey, Необычный green, Редкий blue, Эпический, Легендарный) -> item Quality.
+RARITY_QUALITY = (0, 2, 3, 4, 5)
+QUALITY_NAMES = {0: 'poor', 1: 'common', 2: 'uncommon', 3: 'rare', 4: 'epic', 5: 'legendary'}
+CLASS_IDS = {v: k for k, v in CLASSES.items()}
+# The stat profiles a class needs: the main stat of its specs (script-05/060 primaryKey; scripts/test_companion_outfit.cjs
+# checks every class and spec of the game has its profile here).
+PROFILES = {'warrior': ['strength'], 'paladin': ['strength', 'intellect'], 'hunter': ['agility'], 'rogue': ['agility'],
+            'druid': ['agility', 'intellect'], 'mage': ['intellect'], 'priest': ['intellect'], 'warlock': ['intellect']}
+STAT_TYPES = {3: 'agi', 4: 'str', 5: 'int', 6: 'spi', 7: 'sta'}   # ItemModType (ItemPrototype.h)
+STAT_ORDER = ('str', 'agi', 'sta', 'int', 'spi')
+PROFILE_STATS = {'strength': ('str', 'agi', 'sta'), 'agility': ('agi', 'str', 'sta'), 'intellect': ('int', 'spi', 'sta')}
+# InventoryType (ItemPrototype.h) of each armor slot; two rings are worn. Trinkets and shirts give no armor or stats here (trinket effects: Э8).
+ARMOR_SLOTS = (('head', (1,)), ('neck', (2,)), ('shoulder', (3,)), ('back', (16,)), ('chest', (5, 20)), ('wrist', (9,)), ('hands', (10,)),
+               ('waist', (6,)), ('legs', (7,)), ('feet', (8,)), ('finger', (11,)), ('finger', (11,)))
+ARMOR_SUBCLASS = {'cloth': 1, 'leather': 2, 'mail': 3, 'plate': 4}
+WEAPON_SUBCLASS = {0: 'axe', 1: 'axe2h', 2: 'bow', 3: 'gun', 4: 'mace', 5: 'mace2h', 6: 'polearm', 7: 'sword', 8: 'sword2h',
+                   10: 'staff', 13: 'fist', 15: 'dagger', 18: 'crossbow', 19: 'wand'}
+WEAPON_KIND = {'axe2h': 'axe', 'mace2h': 'mace', 'sword2h': 'sword'}   # the game's weaponType of an item
+TWO_HAND = {'axe2h', 'mace2h', 'sword2h', 'polearm', 'staff'}
+RANGED = {'bow', 'gun', 'crossbow', 'wand'}
+EVIDENCE_LEVELS = (10, 30, 60)
+JUNK = re.compile(r'Monster - |Gamemaster|\bGM\b|Deprecated|\bTest\b|\bTEST\b|\[PH\]|\bOLD\b|\bUnused\b', re.I)
+
+
+def js_object(name):
+    """A constant object literal of script-06/020 (the game's own Classic wear rules), read as data: one source for both."""
+    text = GEAR_SOURCE.read_text(encoding='utf-8')
+    match = re.search(r'const %s=(\{.*?\});' % name, text, re.S)
+    if not match:
+        raise SystemExit(f'{GEAR_SOURCE.relative_to(ROOT)}: no const {name}')
+    literal = re.sub(r"([{,])\s*([A-Za-z_][A-Za-z0-9_]*|'[^']*')\s*:", lambda m: m.group(1) + '"' + m.group(2).strip("'") + '":', match.group(1))
+    return json.loads(literal.replace("'", '"'))
+
+
+def item_level(r):
+    """The level an item belongs to: its required level, or its item level when it has none."""
+    return int(r['RequiredLevel']) or int(r['ItemLevel'])
+
+
+def item_stats(r):
+    out = dict.fromkeys(STAT_ORDER, 0)
+    for i in range(1, 11):
+        kind = STAT_TYPES.get(int(r['stat_type%d' % i]))
+        if kind:
+            out[kind] += int(r['stat_value%d' % i])
+    return out
+
+
+# Spell power (owner 2026-12-13): Classic items carry it as an 'Equip:' spell ("Increases damage and healing done by magical
+# spells and effects by up to N", "Increases healing done by spells and effects by up to N"), read from the Wowhead Classic
+# tooltip of that spell (snapshot ITEM_EFFECT_TOOLTIPS, refreshed with --refresh-tooltips). Spells for one school, one class or
+# against Undead only are left out: a companion's set gives power to all its spells.
+SPELL_POWER = re.compile(r'^Increases damage and healing done by magical spells and effects by up to (\d+)\.$')
+HEAL_POWER = re.compile(r'^Increases healing done by spells and effects by up to (\d+)\.$')
+
+
+def equip_spell_ids(texts):
+    ids = set()
+    for r in sql_rows(texts['item_template'], 'item_template'):
+        if r['class'] in ('2', '4') and int(r['Quality']) >= 2:
+            ids |= {int(r['spellid_%d' % i]) for i in range(1, 6) if r['spelltrigger_%d' % i] == '1' and r['spellid_%d' % i] != '0'}
+    return ids
+
+
+def item_effects(texts, refresh=False):
+    """Spell id -> (spell power, healing power) of the 'Equip:' spells of items."""
+    ids = equip_spell_ids(texts)
+    if refresh:
+        tips = fetch_tooltips(ids)
+        ITEM_EFFECT_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'), 'spells': {
+            k: {'name': v['name'], 'text': re.sub(r'<!--.*?-->', '', v['text']).split('Item Effect', 1)[-1].strip()} for k, v in sorted(tips.items(), key=lambda x: int(x[0]))}},
+            ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    tips = json.loads(ITEM_EFFECT_TOOLTIPS.read_text(encoding='utf-8'))['spells']
+    missing = sorted(i for i in ids if str(i) not in tips)
+    if missing:
+        raise SystemExit(f'{ITEM_EFFECT_TOOLTIPS.relative_to(ROOT)} lacks spells {missing[:10]}: run with --refresh-tooltips')
+    out = {}
+    for k, v in tips.items():
+        a, b = SPELL_POWER.match(v['text']), HEAL_POWER.match(v['text'])
+        if a or b:
+            out[k] = (int(a.group(1)), int(a.group(1))) if a else (0, int(b.group(1)))
+    return out
+
+
+def build_outfits(texts, effects):
+    armor_rule, armor_level, weapon_rule = js_object('CLASSIC_ARMOR'), js_object('CLASSIC_ARMOR_LEVEL'), js_object('CLASSIC_WEAPON')
+    shield_classes = js_object('CLASSIC_SHIELD')['classes']
+    items = []
+    for r in sql_rows(texts['item_template'], 'item_template'):
+        if r['class'] not in ('2', '4') or r['RandomProperty'] != '0' or JUNK.search(r['name']) or int(r['ItemLevel']) < 1:
+            continue  # random "of the ..." items have no fixed stats in the template
+        items.append(r)
+
+    def allowed(r, cls):
+        mask = int(r['AllowableClass'])
+        return mask in (-1, 0) or mask & (1 << (CLASS_IDS[cls] - 1)) != 0
+
+    def armor_types(cls, level):
+        """The armor the class wears at the level, heaviest first (script-06/020 CLASSIC_ARMOR, CLASSIC_ARMOR_LEVEL)."""
+        out = ['cloth']
+        for kind in ('leather', 'mail', 'plate'):
+            who = armor_rule[kind]
+            if who is not None and cls in who and level >= armor_level.get(cls + ':' + kind, 1):
+                out.insert(0, kind)
+        return out
+
+    def score(stats, profile):
+        a, b, c = PROFILE_STATS[profile]
+        return 2 * stats[a] + stats[b] + stats[c]
+
+    def fits(stats, profile):
+        """Made for this kind of hero: the profile's stats at least as many as the others."""
+        own = sum(stats[k] for k in PROFILE_STATS[profile])
+        return own >= sum(stats.values()) - own
+
+    def best(pool, level, quality, key, prefer=None):
+        """The best item of one quality for a slot at the level: items the hero can wear (required level up to its own) within 5
+        levels of the closest one, those with the class's main stat first, the highest by key. None when the quality has none."""
+        cands = [r for r in pool if int(r['Quality']) == quality and item_level(r) <= level]
+        if not cands:
+            return None
+        top = max(item_level(r) for r in cands)
+        near = [r for r in cands if item_level(r) >= top - 5]
+        if prefer and any(prefer(r) for r in near):
+            near = [r for r in near if prefer(r)]
+        return max(near, key=lambda r: (key(r), -int(r['entry'])))
+
+    def stats_only(r):
+        """No 'Equip:' effect (crit, hit, attack power, spell damage are spells on the item, not stats)."""
+        return all(int(r['spellid_%d' % i]) == 0 for i in range(1, 6))
+
+    def armor_pick(cls, profile, slot, inv, level, quality, plain=False):
+        key = lambda r: (score(item_stats(r), profile), int(r['armor']))
+        prefer = lambda r: item_stats(r)[PROFILE_STATS[profile][0]] > 0
+        for kind in (['cloth'] if slot == 'back' else ['misc'] if slot in ('neck', 'finger') else armor_types(cls, level)):
+            sub = 0 if kind == 'misc' else ARMOR_SUBCLASS[kind]
+            pool = [r for r in items if r['class'] == '4' and int(r['subclass']) == sub and int(r['InventoryType']) in inv
+                    and allowed(r, cls) and fits(item_stats(r), profile) and (not plain or stats_only(r))]
+            pick = best(pool, level, quality, key, prefer)
+            if pick is not None:
+                return pick  # the heaviest armor that has an item
+        return None
+
+    def weapon_pool(cls, hand):
+        test = {'twoHand': lambda w: w in TWO_HAND, 'oneHand': lambda w: w not in TWO_HAND and w not in RANGED, 'ranged': lambda w: w in RANGED}[hand]
+        kinds = {w for w in weapon_rule[cls] if w in WEAPON_SUBCLASS.values() and test(w)}
+        profile = PROFILES[cls][0]
+        return [r for r in items if r['class'] == '2' and WEAPON_SUBCLASS.get(int(r['subclass'])) in kinds and allowed(r, cls)
+                and int(r['delay']) > 0 and float(r['dmg_max1']) > 0 and (hand != 'oneHand' or int(r['InventoryType']) in (13, 21))
+                and fits(item_stats(r), profile)] if kinds else None
+
+    def dps(r):
+        return (float(r['dmg_min1']) + float(r['dmg_max1'])) / 2 / (int(r['delay']) / 1000)
+
+    shield_pool = [r for r in items if r['class'] == '4' and r['subclass'] == '6' and int(r['InventoryType']) == 14 and fits(item_stats(r), 'strength')]
+
+    # 1. The base: a full set of the best green items of the level for the class (empty where Classic has no green item yet).
+    base_armor, base_weapons, base_shield, evidence = {}, {}, [], {}
+    for cls in sorted(PROFILES):
+        for profile in PROFILES[cls]:
+            rows = []
+            for level in range(1, 61):
+                total, picked = dict.fromkeys(('armor',) + STAT_ORDER, 0), []
+                for slot, inv in ARMOR_SLOTS:
+                    pick = armor_pick(cls, profile, slot, inv, level, 2)
+                    if pick is None:
+                        continue
+                    st = item_stats(pick)
+                    total['armor'] += int(pick['armor'])
+                    for k in STAT_ORDER:
+                        total[k] += st[k]
+                    picked.append((slot, pick))
+                rows.append(total)
+                if level in EVIDENCE_LEVELS:
+                    evidence[(cls + ' ' + profile, level)] = picked
+            base_armor[cls + '.' + profile] = rows
+        base_weapons[cls] = {}
+        for hand in ('twoHand', 'oneHand', 'ranged'):
+            pool = weapon_pool(cls, hand)
+            if pool is None:
+                continue
+            rows = []
+            for level in range(1, 61):
+                pick = best(pool, level, 2, dps) or best(pool, level, 1, dps)  # level 1-2: no green weapon in Classic yet
+                rows.append(pick)
+                if level in EVIDENCE_LEVELS and pick is not None:
+                    evidence.setdefault((cls + ' weapons', level), []).append((hand, pick))
+            base_weapons[cls][hand] = rows
+    for level in range(1, 61):
+        base_shield.append(best(shield_pool, level, 2, lambda r: int(r['armor'])) or best(shield_pool, level, 1, lambda r: int(r['armor'])))
+
+    # 2. One step of quality per kind of number (armor, stats, weapon DPS), measured on real items: the best blue item against the
+    #    best green one of the same class, slot and level, wherever both exist within 5 levels of the hero's level (items whose
+    #    power is in stats, without 'Equip:' effects). Blue = green x step, epic = one more step (step^2; real epics hide much of
+    #    their power in Equip effects a companion has no use for), legendary (owner 2026-12-12: «чуть мощнее, чем фиолетовый»,
+    #    «максимум чуть сильнее, чем игрок» — the player at best wears a full epic set) = a quarter step more (step^2.25). Grey: the best grey item against the best green one.
+    against = {0: 2, 3: 2}  # grey and blue against green: both exist at almost every level
+    sums = {q: {'armor': [0, 0], 'stats': [0, 0], 'dps': [0, 0]} for q in against}
+    for cls in sorted(PROFILES):
+        for profile in PROFILES[cls]:
+            for level in range(1, 61):
+                for slot, inv in ARMOR_SLOTS:
+                    for q in sums:
+                        green = armor_pick(cls, profile, slot, inv, level, against[q], True)
+                        if green is None or item_level(green) < level - 5:
+                            continue
+                        other = armor_pick(cls, profile, slot, inv, level, q, True)
+                        if other is None or item_level(other) < level - 5:
+                            continue
+                        sums[q]['armor'][0] += int(other['armor']); sums[q]['armor'][1] += int(green['armor'])
+                        sums[q]['stats'][0] += score(item_stats(other), profile); sums[q]['stats'][1] += score(item_stats(green), profile)
+        for hand in ('twoHand', 'oneHand', 'ranged'):
+            pool = weapon_pool(cls, hand)
+            if pool is None:
+                continue
+            for level in range(1, 61):
+                for q in sums:
+                    green = best(pool, level, against[q], dps)
+                    if green is None or item_level(green) < level - 5:
+                        continue
+                    other = best(pool, level, q, dps)
+                    if other is not None and item_level(other) >= level - 5:
+                        sums[q]['dps'][0] += dps(other); sums[q]['dps'][1] += dps(green)
+    step = {q: {k: v[0] / v[1] for k, v in sums[q].items()} for q in sums}
+    ratio = {'poor': {k: round(step[0][k], 3) for k in step[0]}, 'uncommon': {'armor': 1, 'stats': 1, 'dps': 1},
+             'rare': {k: round(step[3][k], 3) for k in step[3]}, 'epic': {k: round(step[3][k] ** 2, 3) for k in step[3]},
+             'legendary': {k: round(step[3][k] ** 2.25, 3) for k in step[3]}}
+
+    # 3. Spell power of a caster's set (owner 2026-12-13: «сила заклинаний в комплектах»). Green Classic items with fixed spell
+    #    power are rare (greens carry it as random suffixes), so the base is the blue set: for every slot the most spell power
+    #    (damage set) or healing power (healing set) on a blue item of the level, within 8 levels, never less than a level below.
+    #    Other qualities: the blue set times the stats ratio of the quality against blue.
+    def power(r):
+        sp = hp = 0
+        for i in range(1, 6):
+            e = effects.get(r['spellid_%d' % i]) if r['spelltrigger_%d' % i] == '1' else None
+            if e:
+                sp += e[0]; hp += e[1]
+        return sp, hp
+    powered = [(r, power(r)) for r in items if r['class'] in ('2', '4') and int(r['Quality']) == 3]
+    powered = [(r, p) for r, p in powered if p[0] or p[1]]
+    slot_of = lambda r: {20: 5, 15: 17, 26: 17, 21: 13, 22: 13, 23: 13, 14: 13}.get(int(r['InventoryType']), int(r['InventoryType']))
+    power_base = {'dmg': [], 'heal': [], 'healDmg': []}  # healDmg: the spell damage the healing set's items carry
+    for key, idx in (('dmg', 0), ('heal', 1)):
+        last = (0, 0)
+        for level in range(1, 61):
+            slots = {}
+            for r, p in powered:
+                if level - 8 <= item_level(r) <= level and p[idx]:
+                    inv = slot_of(r)
+                    slots.setdefault(13 if inv == 17 else inv, []).append((p[idx], p[0]))  # a two-hander is both hands
+            picks = [max(v) for inv, v in slots.items() if inv != 11] + sorted(slots.get(11, []))[-2:]
+            total = (sum(x[0] for x in picks), sum(x[1] for x in picks))
+            last = max(last, total)
+            power_base[key].append(last[0])
+            if key == 'heal':
+                power_base['healDmg'].append(last[1])
+    blue = ratio['rare']['stats']
+    spell_power = {key: [[round(v * ratio[QUALITY_NAMES[q]]['stats'] / blue) for v in rows] for q in RARITY_QUALITY] for key, rows in power_base.items()}
+
+    armor_out, weapon_out, shields = {}, {}, []
+    for key, rows in base_armor.items():
+        armor_out[key] = [[[round(t['armor'] * ratio[QUALITY_NAMES[q]]['armor'])] + [round(t[k] * ratio[QUALITY_NAMES[q]]['stats']) for k in STAT_ORDER]
+                           for t in rows] for q in RARITY_QUALITY]
+    for cls, hands in base_weapons.items():
+        weapon_out[cls] = {}
+        for hand, rows in hands.items():
+            weapon_out[cls][hand] = [[None if r is None else [round(float(r['dmg_min1']) * ratio[QUALITY_NAMES[q]]['dps'], 1), round(float(r['dmg_max1']) * ratio[QUALITY_NAMES[q]]['dps'], 1),
+                                      int(r['delay']) / 1000, WEAPON_KIND.get(WEAPON_SUBCLASS[int(r['subclass'])], WEAPON_SUBCLASS[int(r['subclass'])]), int(r['entry'])]
+                                      for r in rows] for q in RARITY_QUALITY]
+    for q in RARITY_QUALITY:
+        rq = ratio[QUALITY_NAMES[q]]
+        shields.append([None if r is None else [round(int(r['armor']) * rq['armor'])] + [round(item_stats(r)[k] * rq['stats']) for k in STAT_ORDER] for r in base_shield])
+    data = {
+        'about': 'Companion full sets (STAT-01 Э2а, owner 2026-12-12): the best green Classic items of the level (MaNGOS Zero item_template) times the ratio of each quality (scripts/build_classic_data.py; items and ratios: docs/evidence/classic-outfits.md).',
+        'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES['item_template'][0]]},
+        'rarityQuality': list(RARITY_QUALITY), 'ratio': ratio, 'armorOrder': ['armor'] + list(STAT_ORDER), 'weaponOrder': ['min', 'max', 'speed', 'weaponType', 'entry'],
+        'shieldClasses': shield_classes, 'dualWield': js_object('CLASSIC_DUAL_WIELD'), 'armor': armor_out, 'weapons': weapon_out, 'shield': shields, 'spellPower': spell_power,
+    }
+    sp_lines = ['', '## Spell power of a caster set', '', 'The blue base: per slot the most spell power (damage set) or healing power (healing set) on a blue item within 8 levels '
+                '(Equip spells «Increases damage and healing done by magical spells and effects by up to N» and «Increases healing done by spells and effects by up to N»); '
+                'other qualities: the base times the stats ratio of the quality against blue.', '', '| Set | Quality | L10 | L20 | L30 | L40 | L50 | L60 |', '|---|---|---|---|---|---|---|---|']
+    for key, rows in spell_power.items():
+        for q, row in zip(RARITY_QUALITY, rows):
+            sp_lines.append(f"| {key} | {QUALITY_NAMES[q]} | " + ' | '.join(str(row[l - 1]) for l in (10, 20, 30, 40, 50, 60)) + ' |')
+    return data, outfit_evidence(evidence, ratio, sums) + '\n'.join(sp_lines) + '\n'
+
+
+def outfit_evidence(evidence, ratio, sums):
+    lines = ['# Companion full sets: the Classic items and quality ratios', '',
+             'Generated by `scripts/build_classic_data.py` from MaNGOS Zero `item_template` at `' + COMMIT[:7] + '` (STAT-01 Э2а, design section 16).', '',
+             'Owner 2026-12-12: a companion is as strong as if fully dressed in its quality — green, blue, epic; legendary a little stronger than epic. '
+             'Base: the best green item of the level for every slot (the class\'s main stat first; weapons by DPS). Other qualities: the base times one ratio '
+             'per kind of number. One quality step = the best blue item against the best green one of the same class, slot and level, wherever both exist '
+             'within 5 levels (items without Equip effects). Blue = one step, epic = two steps, legendary = a quarter step over epic (owner: at most a little stronger than the player in full epic). Grey: the best grey item against the best green one.', '',
+             '| Quality | Armor | Stats | Weapon DPS | How |', '|---|---|---|---|---|']
+    for name in ('poor', 'uncommon', 'rare', 'epic', 'legendary'):
+        r = ratio[name]
+        lines.append(f"| {name} | ×{r['armor']} | ×{r['stats']} | ×{r['dps']} | {'base' if name == 'uncommon' else 'one step' if name == 'rare' else 'two steps' if name == 'epic' else '2.25 steps' if name == 'legendary' else 'measured'} |")
+    lines += ['', 'The best green items (`#N` — item entry, Wowhead Classic https://www.wowhead.com/classic/item=N; `LN` — item level; levels 10, 30, 60):', '']
+    for (who, level), picked in sorted(evidence.items()):
+        names = '; '.join(f"{slot} {p['name']} #{p['entry']} L{item_level(p)}" for slot, p in picked)
+        lines.append(f'- {who}, L{level}: {names or "—"}')
+    return '\n'.join(lines) + '\n'
+
+
+# STAT-01 E2b spell ranks (docs/stat-01-design-2026-12-12.md section 18): every game skill with mana and its Classic spell chain
+# (spell_chain.first_spell; a spell without ranks is its own chain) and what the tooltip gives:
+#   dmg / heal       the first "X to Y" (direct damage or healing);   over   the amount before "over N sec" (DoT / HoT total);
+#   dmg+over, heal+over  both;   dmg+heal   the first range is damage, the second healing (Holy Nova, Holy Shock);
+#   tick             an amount "each second" / "every N sec" times the ticks of its duration (a total);
+#   absorb           "absorbing N";   judge   the seal's judgement damage;   cost   mana and level only.
+# The game multipliers each part matches live in script-05 CLASSIC_SPELL_PARTS.
+SPELL_CHAINS = {
+    # mage
+    'fireball': (133, 'dmg+over'), 'frostbolt': (116, 'dmg'), 'scorch': (2948, 'dmg'), 'fireblast': (2136, 'dmg'), 'cone': (120, 'dmg'),
+    'arcexplosion': (1449, 'dmg'), 'missiles': (5143, 'tick'), 'frostnova': (122, 'dmg'), 'icebarrier': (11426, 'absorb'),
+    'combustion': (11129, 'cost'), 'arcpower': (12042, 'cost'), 'pom': (12043, 'cost'), 'blink': (1953, 'cost'),
+    # warlock
+    'shadowbolt': (686, 'dmg'), 'corruption': (172, 'over'), 'agony': (980, 'over'), 'immolate': (348, 'dmg+over'),
+    'searing': (5676, 'dmg'), 'conflag': (17962, 'dmg'), 'shadowburn': (17877, 'dmg'), 'deathcoil': (6789, 'dmg'),
+    'fear': (5782, 'cost'), 'demonarmor': (706, 'cost'), 'feldom': (18708, 'cost'),
+    # druid
+    'wrath': (5176, 'dmg'), 'moonfire': (8921, 'dmg+over'), 'starfire': (2912, 'dmg'), 'hurricane': (16914, 'tick'),
+    'entangle': (339, 'over'), 'rejuv': (774, 'over'), 'regrowth': (8936, 'heal+over'), 'htouch': (5185, 'heal'),
+    'tranq': (740, 'tick'), 'innervate': (29166, 'cost'),
+    # priest
+    'smiteh': (585, 'dmg'), 'mindblast': (8092, 'dmg'), 'swp': (589, 'over'), 'holyfire': (14914, 'dmg+over'),
+    'mindflay': (15407, 'over'), 'holynova': (15237, 'dmg+heal'), 'starshards': (10797, 'over'), 'lesserheal': (2050, 'heal'),
+    'pheal': (2054, 'heal'), 'greatheal': (2060, 'heal'), 'flashheal': (2061, 'heal'), 'renew': (139, 'over'), 'prayer': (596, 'heal'),
+    'pws': (17, 'absorb'), 'lightwell': (724, 'cost'), 'pwf': (1243, 'cost'), 'fade': (586, 'cost'), 'pscream': (8122, 'cost'),
+    'shackle': (9484, 'cost'), 'curedisease': (528, 'cost'), 'abolishdisease': (552, 'cost'), 'mindcontrol': (605, 'cost'),
+    'dispelmagic': (527, 'cost'), 'divinespirit': (14752, 'cost'), 'psilence': (15487, 'cost'), 'powerinf': (10060, 'cost'),
+    'vampembrace': (15286, 'cost'), 'innerfocus': (14751, 'cost'),
+    # paladin
+    'holylight': (635, 'heal'), 'flash': (19750, 'heal'), 'exorcism': (879, 'dmg'), 'hammer': (24275, 'dmg'), 'holywrath': (2812, 'dmg'),
+    'hshock': (20473, 'dmg+heal'), 'pconsecrate': (26573, 'over'), 'jor': (20154, 'judge'), 'crusader': (20154, 'cost'),
+    'judgement': (20271, 'cost'), 'holyshield': (20925, 'cost'), 'seal': (20375, 'cost'), 'hoj': (853, 'cost'),
+    'bmight': (19740, 'cost'), 'bwisdom': (19742, 'cost'), 'bsalv': (1038, 'cost'), 'blight': (19977, 'cost'), 'bkings': (20217, 'cost'),
+    'bsanct': (20911, 'cost'), 'bprot': (1022, 'cost'), 'bfreedom': (1044, 'cost'), 'bsacrifice': (6940, 'cost'),
+    'sealcrusader': (21082, 'cost'), 'sealjustice': (20164, 'cost'), 'seallight': (20165, 'cost'), 'sealwisdom': (20166, 'cost'),
+    'divprot': (498, 'cost'), 'divshield': (642, 'cost'), 'purify': (1152, 'cost'), 'cleanse': (4987, 'cost'),
+    'turnundead': (2878, 'cost'), 'repentance': (20066, 'cost'), 'divinefavor': (20216, 'cost'),
+    # hunter (shots are weapon blows, design section 14: only Arcane Shot and the stings and traps carry Classic amounts)
+    'arcshot': (3044, 'dmg'), 'serpent': (1978, 'over'), 'immotrap': (13795, 'cost'), 'steady': (5116, 'cost'), 'raptor': (2973, 'cost'),
+    'aimed': (19434, 'cost'), 'multishot': (2643, 'cost'), 'wingclip': (2974, 'cost'), 'scorpid': (3043, 'cost'),
+    'intimidation': (19577, 'cost'), 'bwrath': (19574, 'cost'), 'rapidfire': (3045, 'cost'),
+}
+# A rank taught by a book item (AQ40 and Dire Maul drops such as Tome of Fireball XII) is not a trainer rank: the hero never has it.
+BOOK = re.compile(r'^(?:Tome|Grimoire|Codex|Libram|Book|Manual|Handbook|Guide|Tablet)(?: of|:) (.+) ([IVXL]+)$')
+ROMAN = {'I': 1, 'V': 5, 'X': 10, 'L': 50}
+NUM = r'(?:<!--ppl\d+:(\d+):(\d+):(\d+):(\d+)(:1)?-->)?(\d+)'
+
+
+def roman(text):
+    total = 0
+    for i, ch in enumerate(text):
+        v = ROMAN[ch]
+        total += -v if i + 1 < len(text) and ROMAN[text[i + 1]] > v else v
+    return total
+
+
+def spell_chains(texts):
+    """{first_spell: [(rank, spell_id), ...]} from spell_chain, ranks in order. Some ranks have no row of their own (Seal of
+    Righteousness ranks 1 and 2): they are recovered from the next rank's prev_spell."""
+    rows = sql_rows(texts['spell_chain'], 'spell_chain')
+    out = {}
+    for r in rows:
+        out.setdefault(int(r['first_spell']), {})[int(r['spell_id'])] = int(r['rank'])
+    for r in sorted(rows, key=lambda r: -int(r['rank'])):
+        ranks, prev = out[int(r['first_spell'])], int(r['prev_spell'])
+        if prev and prev not in ranks:
+            ranks[prev] = int(r['rank']) - 1
+    for first, ranks in out.items():
+        ranks.setdefault(first, 1)
+    return {first: sorted((rank, sid) for sid, rank in ranks.items()) for first, ranks in out.items()}
+
+
+def book_ranks(texts):
+    """(spell name, rank) taught by book items (item class 9, Recipe) of item_template."""
+    out = set()
+    for r in sql_rows(texts['item_template'], 'item_template'):
+        m = BOOK.match(r['name']) if r['class'] == '9' else None
+        if m:
+            out.add((m.group(1), roman(m.group(2))))
+    return out
+
+
+def fetch_tooltips(ids):
+    """Wowhead Classic tooltips of these spells, reduced to the fields the build reads (refresh only: not part of a normal build)."""
+    out = {}
+    for sid in sorted(ids):
+        with urllib.request.urlopen(TOOLTIP_URL % sid, timeout=60) as response:
+            data = json.loads(response.read().decode('utf-8'))
+        tip = data['tooltip']
+        text = re.sub(r'<(?!!--)[^>]+>', ' ', tip).replace('&nbsp;', ' ')
+        text = re.sub(r'\s+', ' ', text).strip()
+        out[str(sid)] = {'name': data['name'], 'text': text}
+        time.sleep(0.3)
+    return out
+
+
+def tooltip_number(m):
+    """One tooltip number: base, points per level, the rank's base and top level (Wowhead ppl comment) or a constant."""
+    if m.group(1):  # Wowhead rounds the top of a range up (the comment's ':1'), the bottom down
+        return {'base': int(m.group(3)), 'perLevel': int(m.group(4)) / 100, 'from': int(m.group(1)), 'to': int(m.group(2)), 'up': bool(m.group(5))}
+    return {'base': int(m.group(6)), 'perLevel': 0, 'from': 0, 'to': 0, 'up': False}
+
+
+def spell_range(text):
+    """The first "X to Y" of a text as {min, max}, or None."""
+    m = re.search(NUM + r' to ' + NUM, text)
+    if not m:
+        return None
+    parts = list(re.finditer(NUM, m.group(0)))
+    return {'min': tooltip_number(parts[0]), 'max': tooltip_number(parts[-1])}, m.end()
+
+
+def tooltip_text(text):
+    """Wowhead's talent-dependent expressions at no talents: comments other than ppl dropped, "[19 * (1)]" -> 19."""
+    text = re.sub(r'<!--(?!ppl)[^>]*-->', '', text)
+    return re.sub(r'\[\s*((?:<!--ppl[^>]*-->)?\d+)\s*\*\s*[()\s]*1[()\s]*\]', r'\1', text)
+
+
+def spell_rank(tip, mode):
+    text = tooltip_text(tip['text'])
+    level = re.search(r'Requires level (\d+)', text)
+    first_ppl = re.search(r'<!--ppl\d+:(\d+):', text)
+    mana = re.search(r'(\d+) Mana', text)
+    pct = re.search(r'(\d+)% of base mana', text)
+    cast = re.search(r'([\d.]+) sec cast', text)
+    # Cooldown of the rank (owner 2026-12-13, 6 s turn budget: Classic cooldowns run on the hero's turn clock), in seconds.
+    cooldown = re.search(r'([\d.]+) (sec|min) cooldown', text)
+    out = {'level': int(level.group(1)) if level else int(first_ppl.group(1)) if first_ppl else 1,
+           'mana': int(mana.group(1)) if mana else 0, 'cast': float(cast.group(1)) if cast else 0,
+           'cd': float(cooldown.group(1)) * (60 if cooldown.group(2) == 'min' else 1) if cooldown else 0}
+    if 'Channeled' in text:
+        out['channel'] = True
+    if pct:
+        out['manaPct'] = int(pct.group(1))
+    if mode == 'judge':
+        if 'Unleashing' not in text:
+            return None  # Seal of Righteousness rank 1 has no judgement
+        body = text.split('Unleashing', 1)[1]
+        r = spell_range(body)
+        if r:
+            out['direct'] = r[0]
+        else:
+            m = re.search(r'causes? ' + NUM, body)
+            n = tooltip_number(m)
+            out['direct'] = {'min': n, 'max': n}
+        return out
+    body = text.split('Requires level', 1)[-1] if level else text
+    if mode == 'cost':
+        return out
+    if mode in ('dmg', 'heal', 'dmg+over', 'heal+over', 'dmg+heal'):
+        r = spell_range(body)
+        if not r:
+            m = re.search(r'(?:causes?|causing|inflicting) ' + NUM, body) or re.search(r'for ' + NUM + r'(?! sec)', body)
+            if not m:
+                raise SystemExit(f'tooltip of {tip["name"]}: no amount: {text[:240]}')
+            n = tooltip_number(m)
+            r = ({'min': n, 'max': n}, m.end())
+        out['direct'] = r[0]
+        if mode == 'dmg+heal':
+            r2 = spell_range(body[r[1]:])
+            if not r2:
+                raise SystemExit(f'tooltip of {tip["name"]}: no second range: {text[:240]}')
+            out['heal'] = r2[0]
+    if mode in ('over', 'dmg+over', 'heal+over'):
+        m = re.search(NUM + r'(?: [A-Za-z]+)*? over ([\d.]+) sec', body)
+        if not m:
+            raise SystemExit(f'tooltip of {tip["name"]}: no amount over time: {text[:240]}')
+        out['over'] = tooltip_number(m)
+        out['dur'] = float(m.group(7))
+    if mode == 'tick':
+        m = re.search(NUM + r'(?: [A-Za-z]+)*? (?:each second|every (\d+) sec)', body)
+        dur = re.search(r'(?:for|Lasts) (\d+) sec', body[m.end():] if m else body)
+        if not (m and dur):
+            raise SystemExit(f'tooltip of {tip["name"]}: no tick or duration: {text[:240]}')
+        out['over'] = dict(tooltip_number(m), ticks=int(dur.group(1)) // int(m.group(7) or 1))
+        out['dur'] = float(dur.group(1))
+    if mode == 'absorb':
+        m = re.search(r'absorb\w* ' + NUM, body)
+        if not m:
+            raise SystemExit(f'tooltip of {tip["name"]}: no absorb: {text[:240]}')
+        out['absorb'] = tooltip_number(m)
+    return out
+
+
+def build_spells(texts, refresh=False):
+    chains, books = spell_chains(texts), book_ranks(texts)
+    chain = lambda first: chains.get(first) or [(1, first)]  # a spell without ranks is its own chain
+    ids = {sid for first, _ in SPELL_CHAINS.values() for _, sid in chain(first)}
+    if refresh:
+        SPELL_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
+                                              'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    tips = json.loads(SPELL_TOOLTIPS.read_text(encoding='utf-8'))['spells']
+    missing = sorted(i for i in ids if str(i) not in tips)
+    if missing:
+        raise SystemExit(f'{SPELL_TOOLTIPS.relative_to(ROOT)} lacks spells {missing}: run with --refresh-tooltips')
+    out = {}
+    for skill, (first, mode) in SPELL_CHAINS.items():
+        ranks = []
+        for rank, sid in chain(first):
+            tip = tips[str(sid)]
+            if (tip['name'], rank) in books or tip['name'] != tips[str(first)]['name']:
+                continue  # a book rank, or another spell hung on the chain (Prayer of Spirit on Divine Spirit)
+            r = spell_rank(tip, mode)
+            if r:
+                ranks.append(dict(r, rank=rank, spell=sid))
+        if not ranks:
+            raise SystemExit(f'{skill}: no trainer rank')
+        out[skill] = {'name': tips[str(first)]['name'], 'mode': mode, 'ranks': ranks}
+    return out
+
+
+# Rage and energy abilities (owner 2026-12-13, 6 s turn budget, tail Х16): their Classic cooldown and cast time in seconds, from the
+# Wowhead Classic tooltip of rank 1 (cooldowns are the same for every rank). Game skill -> Classic spell id. Deadly Poison is left out:
+# in the game it is a stacking strike, in Classic a 3 s weapon coating applied out of combat.
+RESOURCE_SPELLS = {
+    # warrior
+    'charge': 100, 'heroicstrike': 78, 'revenge': 6572, 'shieldslam': 23922, 'taunt': 355, 'thunder': 6343, 'wall': 871, 'mortal': 12294,
+    'slam': 1464, 'rend': 772, 'cleave': 845, 'execute': 5308, 'bloodthirst': 23881, 'whirlwind': 1680, 'deathwish': 12328,
+    'shieldblock': 2565, 'concussion': 12809, 'laststand': 12975, 'piercinghowl': 12323, 'hamstring': 1715, 'bloodrage': 2687,
+    'sunder': 7386, 'overpower': 7384, 'demoshout': 1160, 'mockingblow': 694, 'disarm': 676, 'retaliation': 20230, 'intimshout': 5246,
+    'challshout': 1161, 'shieldbash': 72, 'intercept': 20252, 'berserkerrage': 18499, 'pummel': 6552, 'recklessness': 1719,
+    # druid in bear and cat form
+    'maul': 6807, 'swipe': 779, 'roar': 6795, 'regen': 22842, 'shred': 5221, 'rake': 1822, 'rip': 1079, 'bite': 22568,
+    # rogue
+    'sinister': 1752, 'backstab': 53, 'eviscerate': 2098, 'sliceanddice': 5171, 'rupture': 1943, 'flurry': 13877, 'ambush': 8676,
+    'coldblood': 14177, 'vanish': 1856, 'preparation': 14185, 'evasion': 5277,
+}
+
+
+def build_cooldowns(refresh=False):
+    """{skill: {name, spell, cd, cast}} in seconds for the rage and energy abilities (snapshot RESOURCE_TOOLTIPS)."""
+    ids = set(RESOURCE_SPELLS.values())
+    if refresh:
+        RESOURCE_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
+                                                 'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    tips = json.loads(RESOURCE_TOOLTIPS.read_text(encoding='utf-8'))['spells']
+    missing = sorted(i for i in ids if str(i) not in tips)
+    if missing:
+        raise SystemExit(f'{RESOURCE_TOOLTIPS.relative_to(ROOT)} lacks spells {missing}: run with --refresh-tooltips')
+    out = {}
+    for skill, sid in RESOURCE_SPELLS.items():
+        text = tooltip_text(tips[str(sid)]['text'])
+        cd = re.search(r'([\d.]+) (sec|min) cooldown', text)
+        cast = re.search(r'([\d.]+) sec cast', text)
+        out[skill] = {'name': tips[str(sid)]['name'], 'spell': sid, 'cd': float(cd.group(1)) * (60 if cd.group(2) == 'min' else 1) if cd else 0,
+                      'cast': float(cast.group(1)) if cast else 0}
+    return out
+
+
 def dump(value):
-    return json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n'
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'))  # no newline: core_sources.py inlines one line
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--raw', help='directory for the downloaded MaNGOS Zero SQL files')
     parser.add_argument('--check', action='store_true', help='fail if the committed files differ from a fresh build')
+    parser.add_argument('--refresh-tooltips', action='store_true', help='download the Wowhead Classic spell tooltips again into ' + str(SPELL_TOOLTIPS.relative_to(ROOT)))
     args = parser.parse_args()
     mapping = json.loads(MAPPING.read_text(encoding='utf-8'))
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(args.raw) if args.raw else Path(tmp)
         raw.mkdir(parents=True, exist_ok=True)
         texts = fetch(raw)
-    outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping))}
+    outfits, evidence = build_outfits(texts, item_effects(texts, args.refresh_tooltips))
+    outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping)), OUT_OUTFITS: dump(outfits), OUT_OUTFITS_EVIDENCE: evidence,
+               OUT_SPELLS: dump(build_spells(texts, args.refresh_tooltips)), OUT_COOLDOWNS: dump(build_cooldowns(args.refresh_tooltips))}
     for path, text in outputs.items():
         if args.check:
             if not path.exists() or path.read_text(encoding='utf-8') != text:

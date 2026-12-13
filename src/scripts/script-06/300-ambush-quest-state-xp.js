@@ -19,7 +19,7 @@
   function ambush(resume, opts) {
     const p = mePos(), hz = heroZone(), o = opts || {}, lv = Math.max(1, Math.min(B.XPC.cap, o.level || S.level));
     const own = ['elwynn', 'duskwood', 'westfall', 'redridge'].indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
-    const pools = own || (hz === 'duskwood' ? ['dw_wolf', 'dw_spider', 'dw_skeleton'] : hz === 'westfall' ? ['goretusk', 'vulture', 'looter'] : hz === 'redridge' ? ['gnollRunt', 'tarantula', 'murlocWarrior'] : p.y < 56 ? ['wolf', 'kobold', 'thief'] : p.x > 60 ? ['murloc', 'wolf', 'thief'] : p.x < 32 ? ['thief', 'boar', 'gnollRunt'] : ['boar', 'kobold', 'thief']);
+    const pools = own || (hz === 'duskwood' ? ['starvingDireWolf', 'pygmyVenomSpider', 'skeletalHorror'] : hz === 'westfall' ? ['youngGoretusk', 'fleshripper', 'looter'] : hz === 'redridge' ? ['redridgeMongrel', 'tarantula', 'murlocShorestriker'] : p.y < 56 ? ['timberWolf', 'koboldVermin', 'defiasThug'] : p.x > 60 ? ['murloc', 'prowler', 'defiasBandit'] : p.x < 32 ? ['defiasThug', 'stonetuskBoar', 'riverpawRunt'] : ['stonetuskBoar', 'koboldTunneler', 'defiasThug']);
     const sp = pools[Math.floor(Math.random() * pools.length)];
     const n = 1 + Math.floor(Math.random() * AMBUSH_MAX);
     const list = o.enemies ? o.enemies.slice() : Array(n).fill(sp); /* волны и охрана — до AMBUSH_MAX, проверяет build_quest_data.py */
@@ -76,8 +76,8 @@
     sh.forEach(function (s) { S.hero.hxp[s.cls] = (S.hero.hxp[s.cls] || 0) + s.xp; });
     let mainUp = 0, others = 0;
     keys.forEach(function (k) { const l = hLevel(k); if (l > before[k]) { if (k === 'me') mainUp = l; else others++; } });
-    if (mainUp) { const after = learnedSkillIds(), fresh = skillsBefore && after ? after.filter(function (id) { return skillsBefore.indexOf(id) === -1; }) : [];
-      fresh.forEach(function (id) { bookNew[id] = 1; }); setTimeout(function () { levelUpFx(mainUp, fresh); }, 250); }
+    if (mainUp) { const after = learnedSkillIds(), fresh = skillsBefore && after ? after.filter(function (a) { return !skillsBefore.some(function (b) { return b.id === a.id && b.rank >= a.rank; }); }) : [];
+      fresh.forEach(function (a) { bookNew[a.id] = 1; a.up = skillsBefore.some(function (b) { return b.id === a.id; }); }); setTimeout(function () { levelUpFx(mainUp, fresh); }, 250); }
     return { main: sh.find(function (s) { return s.cls === 'me'; }).xp, mainUp: mainUp, others: others };
   }
   const LEVEL_SOUND = __AZEROT_DATA_LEVEL_SOUND__;
@@ -100,12 +100,15 @@
   }
   function learnedSkillIds() {
     if (!S.hero) return null;
-    try { return bookEntries('me').filter(function (e) { return e.available && !e.talent && e.tab !== 'race' && B.SKILLS[e.id]; }).map(function (e) { return e.id; }); }
+    /* Ранг Classic умения на уровне героя (решение «ранги»: новый ранг показывается как новое умение). */
+    const cls = clsOf('me'), lv = hLevel('me');
+    try { return bookEntries('me').filter(function (e) { return e.available && !e.talent && e.tab !== 'race' && B.SKILLS[e.id]; })
+      .map(function (e) { const p = B.spellParts(cls, e.id, lv); return { id: e.id, rank: p ? p.rank : 0 }; }); }
     catch (e) { return null; }
   }
-  function newSkillFx(ids) {
+  function newSkillFx(fresh) {
     let all = []; try { all = bookEntries('me'); } catch (e) {}
-    const rows = ids.map(function (id) { return all.find(function (x) { return x.id === id; }); }).filter(Boolean);
+    const rows = fresh.map(function (a) { const e = all.find(function (x) { return x.id === a.id; }); return e && Object.assign({}, e, { name: a.up && a.rank > 1 ? e.name + ' — ранг ' + a.rank : e.name }); }).filter(Boolean);
     if (!rows.length) return;
     let el = $('az-newskill');
     if (!el) {

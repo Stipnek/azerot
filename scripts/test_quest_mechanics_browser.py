@@ -81,7 +81,7 @@ try:
             page.locator('#map').screenshot(path=str(OUT / 'gambit-nodes.png'))
             n0, n1 = i1['nodes'][0], i1['nodes'][1]
             T(page, 't.click(%d,%s);' % (n0, J)); battle(page, k)
-            a = T(page, 'return t.amb();'); assert a['enemies'] == ['wt_dmgrunt', 'wt_dmgrunt'] and a['name'] == 'Охрана катапульты', a
+            a = T(page, 'return t.amb();'); assert a['enemies'] == ['wt_dmcenturion', 'wt_dmcenturion'] and a['name'] == 'Охрана катапульты', a
             assert I()['pending'] == n0 and I()['have'] == 0
             T(page, 't.endBattle(false);')
             assert I()['pending'] == n0 and T(page, 'return t.cleared(%s);' % J) == 0, 'a lost fight keeps the guard'
@@ -97,17 +97,17 @@ try:
             assert I()['have'] == 3 and I()['state'] == 2, I()
             T(page, 't.turn(%s);' % J); page.wait_for_function('(k)=>window.__qg.info(k).state===3', arg=k, timeout=20000)
             assert I()['at'] == 'wt_dig'
-            checks.append({'quest': k, 'passed': ['3 guarded catapults', 'first click fights two Dragonmaw grunts', 'lost fight keeps the guard and blocks other nodes', 'cleared catapult burns without a fight', 'hand-in at Captain Stoutfist (wt_dig)']})
+            checks.append({'quest': k, 'passed': ['3 guarded catapults', 'first click fights two Dragonmaw centurions', 'lost fight keeps the guard and blocks other nodes', 'cleared catapult burns without a fight', 'hand-in at Captain Stoutfist (wt_dig)']})
             # Missing In Action: escort with two waves
             k = 'rr_keeshan'; J = json.dumps(k)
             T(page, 't.prepare(%s,1,"redridge","orcs",330000);' % J)
             T(page, 't.go(%s);' % J); battle(page, k)
-            assert T(page, 'return t.amb();')['enemies'] == ['orcGrunt', 'orcGrunt']
+            assert T(page, 'return t.amb();')['enemies'] == ['blackrockTracker', 'blackrockTracker']
             T(page, 't.endBattle(false);')
             assert I()['state'] == 1 and 'Кишан потерян' in T(page, 'return t.note();'), 'a lost wave loses Keeshan, quest stays taken'
             T(page, 't.go(%s);' % J); battle(page, k); T(page, 't.endBattle(true);')
             battle(page, k)
-            assert T(page, 'return t.amb();')['enemies'] == ['orcGrunt', 'rr_bchampion'], 'second wave on the road'
+            assert T(page, 'return t.amb();')['enemies'] == ['blackrockTracker', 'rr_bchampion'], 'second wave on the road'
             assert I()['at'] is None, 'second wave stops the walk midway'
             T(page, 't.endBattle(true);')
             # LOOT-01: Missing In Action has a Classic reward choice: arrival completes the escort and opens the card with the choice

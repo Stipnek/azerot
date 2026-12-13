@@ -3,9 +3,10 @@
 // A humanoid, not a boss, not above the priest's level, fights its own side while the priest holds control and does not act.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
 let n = 0; const ok = (name, f) => { B.setTestCap(60); try { f(); } finally { B.setTestCap(0); } n++; console.log('ok', name); };
 const enc = (level, enemies) => { B.ENCOUNTERS.__mc = { name: 'mc', place: 'mc', type: 'solo', size: 1, level, enemies }; return '__mc'; };
-const battle = (party, level, enemies, seed) => B.createBattle({ encounter: enc(level, enemies), level, main: party[0].cls, seed: seed || 17, party });
+const battle = (party, level, enemies, seed) => B.createBattle({ encounter: enc(level, enemies), level, main: party[0].cls, seed: seed || 17, party: green(party) });
 const solo = (lv, enemies, seed, spec) => battle([{ cls: 'priest', spec: spec || 'shadow', level: lv, race: 'human' }], lv, enemies, seed);
 const mcCasts = st => { let c = 0, g = 0; while (!st.over && g++ < 4000) for (const x of B.step(st)) if (x.t === 'skill' && x.skill === 'mindcontrol') c++; return c; };
 
@@ -25,12 +26,15 @@ ok('the controlled enemy hits only its own side, the party never hits it, the pr
       const ev = B.step(st);
       // the priest may release control in its own turn (wounded, time, ...) and then act as usual: only a step that ends still holding counts
       const stillHeld = !!held && held.effects.some(e => e.kind === 'mc');
-      for (const x of ev) {
+      // a held enemy released at the priest's turn start (time out) is free until Mind Control is cast again in the same turn: the
+      // wand shot that opens a caster's turn (owner decision 5) may hit it then
+      const recast = ev.findIndex(x => x.t === 'skill' && x.skill === 'mindcontrol');
+      for (const [i, x] of ev.entries()) {
         if (x.t === 'skill' && x.skill === 'mindcontrol') casts++;
-        if (held && stillHeld && x.t === 'dmg' && x.tgt === held.id && x.amt > 0) assert.equal(st.enemies.some(e => e.id === x.src), true, 'only enemies hit the controlled one');
-        if (held && x.t === 'dmg' && x.src === held.id && x.amt > 0) { mcHits++; assert.ok(st.enemies.some(e => e.id === x.tgt), 'it hits its own side'); }
+        if (held && stillHeld && !(recast > i) && x.t === 'dmg' && x.tgt === held.id && x.amt > 0) assert.equal(st.enemies.some(e => e.id === x.src), true, 'only enemies hit the controlled one');
+        if (held && stillHeld && x.t === 'dmg' && x.src === held.id && x.amt > 0) { mcHits++; /* control may wear off at the start of its own turn */ assert.ok(st.enemies.some(e => e.id === x.tgt), 'it hits its own side'); }
       }
-      if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); assert.ok(run <= 4, 'held ' + run); }
+      if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && !x.hot && !x.dot && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); /* a tick of an earlier Renew or DoT is not an action */ assert.ok(run <= 4, 'held ' + run); }
       else if (ev.some(x => x.t === 'turn' && x.id === p.id)) run = 0;
     }
     if (st.result === 'win') wins++;
@@ -38,7 +42,7 @@ ok('the controlled enemy hits only its own side, the party never hits it, the pr
   assert.ok(casts >= 10, 'casts ' + casts); assert.ok(mcHits >= casts, 'hits by the controlled ' + mcHits); assert.equal(wins, 12);
 });
 ok('never on undead, beasts, bosses or an enemy above the priest; never with a single enemy', () => {
-  for (const [lv, en] of [[30, ['dw_skeleton', 'dw_skeleton']], [30, ['dw_wolf', 'dw_wolf']], [30, ['looter']]]) for (let s = 1; s <= 4; s++) assert.equal(mcCasts(solo(lv, en, s)), 0, en.join());
+  for (const [lv, en] of [[30, ['skeletalHorror', 'skeletalHorror']], [30, ['starvingDireWolf', 'starvingDireWolf']], [30, ['looter']]]) for (let s = 1; s <= 4; s++) assert.equal(mcCasts(solo(lv, en, s)), 0, en.join());
   for (let s = 1; s <= 4; s++) { const st = solo(30, ['looter', 'looter'], s); st.enemies.forEach(e => { e.level = 31; }); assert.equal(mcCasts(st), 0, 'above the priest'); }
   for (let s = 1; s <= 4; s++) { const st = solo(30, ['looter', 'looter'], s); st.enemies.forEach(e => { e.boss = true; }); assert.equal(mcCasts(st), 0, 'boss'); }
 });
@@ -66,7 +70,9 @@ ok('three enemies (owner 2026-12-10): alone — not while three are up (the thir
   let solo3 = 0, party3 = 0;
   for (let s = 1; s <= 8; s++) {
     const st = solo(30, ['looter', 'looter', 'looter'], s); let g = 0;
-    while (!st.over && g++ < 4000) { const up = st.enemies.filter(e => e.hp > 0).length; for (const x of B.step(st)) if (x.t === 'skill' && x.skill === 'mindcontrol' && up >= 3) solo3++; }
+    /* 6 s turn (owner 2026-12-13): the priest may kill an enemy earlier in the same turn — count those up at the cast itself */
+    const upAt = (u, ev, i) => u - ev.slice(0, i).filter(x => x.t === 'death' && x.id[0] === 'e').length;
+    while (!st.over && g++ < 4000) { const up = st.enemies.filter(e => e.hp > 0).length, ev = B.step(st); ev.forEach((x, i) => { if (x.t === 'skill' && x.skill === 'mindcontrol' && upAt(up, ev, i) >= 3) solo3++; }); }
     const sp = battle([{ cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'mage', spec: 'fire', level: 30 }, { cls: 'priest', spec: 'shadow', level: 30 }], 30, ['looter', 'looter', 'looter'], s);
     sp.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 3; }); g = 0;
     while (!sp.over && g++ < 4000) { const up = sp.enemies.filter(e => e.hp > 0).length; for (const x of B.step(sp)) if (x.t === 'skill' && x.skill === 'mindcontrol' && up >= 3) party3++; }

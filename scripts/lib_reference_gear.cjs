@@ -14,7 +14,7 @@ module.exports = function referenceGear(B) {
   const cut = (a, b) => { const i = source.indexOf(a), j = source.indexOf(b, i); if (i < 0 || j <= i) throw new Error('reference gear: anchor ' + a); return source.slice(i, j); };
   const c = { B, S: { hero: null }, esc: s => String(s) };
   vm.createContext(c);
-  vm.runInContext(cut('  function dmCatalogue(){', '  function dmGrant(') + cut('  const gearItems=', '  function hasMorbentsBane(') + cut('  const STARTER_ICONS', '  function starterKitItems('), c);
+  vm.runInContext(cut('  function dmCatalogue(){', '  function dmGrant(') + cut('  const gearItems=', '  function hasMorbentsBane(') + cut('  const START_OUTFITS', '  function starterKitItems('), c);
   const items = vm.runInContext('gearItems', c), quests = vm.runInContext('QUEST_DATA', c).quests;
   const byId = new Map(items.map(i => [i.id, i]));
   const STATS = ['armorFlat', 'stamina', 'strength', 'agility', 'intellect'];
@@ -29,7 +29,7 @@ module.exports = function referenceGear(B) {
     for (const [id] of q.loot.fixed) if (isGear(byId.get(id))) sources.push({ id, level: lvl, group: null, quest: k });
   }
   for (const i of items) if (i.vendorGear) sources.push({ id: i.id, level: i.requiredLevel || 1, group: null, quest: 'vendor' });
-  for (const i of items) if (i.starterKit) sources.push({ id: i.id, level: 1, group: null, quest: 'starter' }); // PLAY-18 starter set (allowedClasses = its class)
+  for (const i of items) if (i.starterKit) sources.push({ id: i.id, level: 1, group: null, quest: 'starter' }); // Classic starting outfits (STAT-01 E2v; the game's wear rules pick what the class wears)
   const statsOf = gear => { const o = {}; for (const id of Object.values(gear)) { const i = byId.get(id); for (const s of STATS) if (i[s]) o[s] = (o[s] || 0) + i[s]; } return o; };
   const value = (cls, spec, level, gear) => { const h = B.heroStats(cls, spec, level, statsOf(gear)), out = h.heal > h.atk ? h.heal : h.atk; return out * h.hp / (1 - h.armor); };
   const memo = new Map();

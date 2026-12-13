@@ -61,7 +61,7 @@ for(const [level,alloc] of [[20,I.line(20)],[30,I.line(30)]]){
 {const state=fixture(30,14,{}),h=state.heroes[0];h.crit=1;h.rage=100;for(const e of state.enemies){e.hp=1e9;e.maxHp=1e9;e.atk=0;}
  let proc=false,steps=0;while(!state.over&&steps++<120){B.step(state);proc=proc||state.events.some(e=>e.t==='proc'&&e.proc==='deepwounds');state.events.length=0;}
  assert.equal(proc,false,'no Deep Wounds without the talent');}
-{const st=fixture(30,14,{impcharge:2,imprend:3,deflection:2}),h=st.heroes[0];assert.equal(h.impCharge,2);let g=0;while(!st.over&&g++<50){const was=h.charged;h.rage=was?h.rage:0;B.step(st);if(!was&&h.charged){assert.ok(h.rage>=15,'Charge 9 + Improved Charge 6 rage');break;}}assert.ok(h.charged,'warrior charged on its first turn');}
+{const st=fixture(30,14,{impcharge:2,imprend:3,deflection:2}),h=st.heroes[0];assert.equal(h.impCharge,2);let g=0;while(!st.over&&g++<50){const was=h.charged;h.rage=was?h.rage:0;const spent=h.totalRageSpent||0;B.step(st);if(!was&&h.charged){assert.ok(h.rage+(h.totalRageSpent||0)-spent>=15,'Charge 9 + Improved Charge 6 rage');break;}}assert.ok(h.charged,'warrior charged on its first turn');}
 const h=fixture(30,14,I.line(30)).heroes[0];h.rage=100;
 assert.equal(B.rageCost(h,'mortal'),I.cost('mortal',h.tal));
 assert.equal(I.cost('mortal',{ihs:3}),B.RAGE_COST.mortal,'Improved Heroic Strike no longer changes Mortal Strike');

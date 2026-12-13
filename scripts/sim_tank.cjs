@@ -7,8 +7,8 @@
 const B = require('./lib_engine_load.cjs')();
 const args = process.argv.slice(2), N = +args.find(a => /^\d+$/.test(a)) || 40;
 const LV = args.includes('--levels') ? args[args.indexOf('--levels') + 1].split(',').map(Number) : [10, 12, 14, 16, 18, 20];
-const MOBS = { 10: ['goretusk', 'gnollRunt'], 11: ['looter', 'harvester'], 12: ['looter', 'gnollMiner'], 13: ['murlocWarrior', 'looter'], 14: ['murlocWarrior', 'pillager'],
-  15: ['pillager', 'trapper'], 16: ['trapper', 'looter'], 17: ['trapper', 'pillager'], 18: ['dw_wolf', 'dw_skeleton'], 19: ['dw_skeleton', 'dw_ghoul'], 20: ['dw_ghoul', 'dw_skeleton'] };
+const MOBS = { 10: ['youngGoretusk', 'riverpawRunt'], 11: ['looter', 'harvester'], 12: ['looter', 'riverpawMiner'], 13: ['murlocWarrior', 'looter'], 14: ['murlocWarrior', 'pillager'],
+  15: ['pillager', 'trapper'], 16: ['trapper', 'looter'], 17: ['trapper', 'pillager'], 18: ['starvingDireWolf', 'skeletalHorror'], 19: ['skeletalHorror', 'fleshEater'], 20: ['fleshEater', 'skeletalHorror'] };
 if (process.env.SPEC_STATS) for (const [k, v] of Object.entries(JSON.parse(process.env.SPEC_STATS))) { const [c, sp] = k.split(':'); Object.assign(B.CLASSES[c].specs[sp], v); }
 const REF = args.includes('--ref-gear') ? require('./lib_reference_gear.cjs')(B) : null;
 const SPECS = [['warrior', 'prot'], ['warrior', 'arms'], ['warrior', 'fury'], ['paladin', 'prot'], ['druid', 'bear']];

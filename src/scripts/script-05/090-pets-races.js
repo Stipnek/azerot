@@ -24,7 +24,7 @@
     human: { name: 'Человек', passive: { name: 'Человеческий дух', icon: '🙏', text: '+3% к наносимому урону и лечению' }, active: 'r_emfh' },
     dwarf: { name: 'Дварф', passive: { name: 'Сопротивление льду', icon: '❄️', text: '+10 к сопротивлению льду' }, active: 'r_stoneform' },
     gnome: { name: 'Гном', passive: { name: 'Пытливый ум', icon: '🧠', text: '+2% к главной характеристике класса' }, active: 'r_escape' },
-    nelf: { name: 'Ночной эльф', passive: { name: 'Проворство', icon: '🍃', text: '+2% к скорости' }, active: 'r_meld' },
+    nelf: { name: 'Ночной эльф', passive: { name: 'Проворство', icon: '🍃', text: '+1% к уклонению' }, active: 'r_meld' },
   };
   Object.assign(SKILLS, {
     r_emfh: { name: 'Каждый за себя', icon: '🛡️', cd: 10, text: 'Снимает все эффекты замедления движения и все эффекты, вызывающие потерю контроля над персонажем.' },

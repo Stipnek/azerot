@@ -3,11 +3,12 @@
 // Inner Fire from 12, Alliance racial priest spells, Shadowform only as a tier-7 talent, Inner Focus makes the next spell free, Psychic Scream targets.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
 const plain = x => JSON.parse(JSON.stringify(x));
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const PC = B.priestClassic;
 const run = (st, f) => { let g = 0; while (!st.over && g++ < 4000) { B.step(st); if (f) f(st.events); st.events.length = 0; } };
-const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
+const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party: green(party) });
 
 ok('trainer kit: same Classic schedule for all three specs and the training kit', () => {
   const want = Object.fromEntries(PC.TRAINER);
@@ -56,15 +57,22 @@ ok('Shadowform: tier-7 talent only (not before 40 on the line), it marks the her
 });
 ok('Inner Focus: the spell cast with it costs no mana (a bug before the fix: the effect was taken off before the price)', () => {
   const D = B.specTalents.rules('priest', 'disc'); let seen = 0;
-  B.ENCOUNTERS.__if = { name: 'if', place: 'if', type: 'group', size: 3, level: 24, enemies: ['dw_skeleton', 'dw_skeleton', 'dw_wolf', 'dw_wolf'] };
+  B.ENCOUNTERS.__if = { name: 'if', place: 'if', type: 'group', size: 3, level: 24, enemies: ['skeletalHorror', 'skeletalHorror', 'starvingDireWolf', 'starvingDireWolf'] };
   for (let s = 0; s < 10; s++) {
     const st = battle([{ cls: 'mage', spec: 'fire', level: 22, main: true }, { cls: 'warrior', spec: 'prot', level: 22 }, { cls: 'priest', spec: 'disc', level: 22, talents: plain(D.line(22)) }], '__if', s * 7919 + 13);
     const p = st.heroes.find(h => h.cls === 'priest'); assert.ok(p.skills.includes('innerfocus'));
+    st.enemies.forEach(e => { e.atk *= 2; }); /* in the green set nobody drops below 65% against these enemies: no Inner Focus at all */
     let g = 0;
     while (!st.over && g++ < 3000) {
       const before = p.mana; B.step(st);
       const mine = st.events.filter(e => e.t === 'skill' && e.src === p.id).map(e => e.skill);
-      if (mine[0] === 'innerfocus' && mine.length > 1) { seen++; assert.ok(p.mana >= before, mine.join(',') + ': ' + before + ' -> ' + p.mana); }
+      /* 6 s turn (owner 2026-12-13): several spells in one step; the spell right after Inner Focus costs nothing */
+      const i = mine.indexOf('innerfocus');
+      if (i !== -1 && i + 1 < mine.length) {
+        seen++; const paid = mine.reduce((a, x, j) => a + (j === i + 1 ? 0 : B.manaCostOf(p, x)), 0);
+        assert.ok(before - p.mana <= paid + 1e-9, mine.join(',') + ': ' + before + ' -> ' + p.mana + ', paid without the focused spell ' + paid);
+        assert.ok(!p.effects.some(f => f.kind === 'innerfocus'), 'Inner Focus is spent by the next spell');
+      }
       st.events.length = 0;
     }
   }
@@ -74,7 +82,7 @@ ok('Psychic Scream: 2 targets before 28, 3 from 28', () => {
   for (const [L, max] of [[20, 2], [28, 3]]) {
     let casts = 0;
     for (let s = 0; s < 20; s++) {
-      B.ENCOUNTERS.__ps = { name: 'ps', place: 'ps', type: 'solo', size: 1, level: L, enemies: ['gnollRunt', 'gnollRunt', 'gnollRunt', 'gnollRunt'] };
+      B.ENCOUNTERS.__ps = { name: 'ps', place: 'ps', type: 'solo', size: 1, level: L, enemies: ['riverpawRunt', 'riverpawRunt', 'riverpawRunt', 'riverpawRunt'] };
       const st = battle([{ cls: 'priest', spec: 'shadow', level: L, main: true }], '__ps', s * 7919 + 13); let g = 0;
       while (!st.over && g++ < 3000) {
         const feared = () => st.enemies.filter(e => e.effects.some(f => f.fear && f.name === B.SKILLS.pscream.name)).length;
@@ -90,7 +98,7 @@ ok('Holy and Shadow Reach (owner 2026-12-04): an enemy needs an extra turn to re
   for (const [spec, id, max, want] of [['holy', 'holyreach', 2, 0.2], ['shadow', 'shadowreach', 3, 0.2]]) {
     const Q = B.specTalents.rules('priest', spec), base = plain(Q.line(30 - max)); assert.equal(base[id], undefined);
     const tal = Object.assign({}, base, { [id]: max }); assert.ok(Q.validate(tal, 30).ok, spec + ': ' + Q.validate(tal, 30).errors);
-    const appr = t => { let n = 0; for (let s = 0; s < 40; s++) { B.ENCOUNTERS.__re = { name: 're', place: 're', type: 'solo', size: 1, level: 30, enemies: ['dw_wolf', 'dw_wolf'] };
+    const appr = t => { let n = 0; for (let s = 0; s < 40; s++) { B.ENCOUNTERS.__re = { name: 're', place: 're', type: 'solo', size: 1, level: 30, enemies: ['starvingDireWolf', 'starvingDireWolf'] };
       const st = battle([{ cls: 'priest', spec, level: 30, main: true, talents: t }], '__re', s * 7919 + 13); run(st, ev => { n += ev.filter(e => e.t === 'eskill' && e.id === 'approach').length; }); } return n; };
     const h = battle([{ cls: 'priest', spec, level: 30, main: true, talents: tal }]).heroes[0]; assert.ok(Math.abs(h.reach - want) < 1e-9, spec);
     assert.ok(appr(tal) > appr(base), spec + ': more approach turns');

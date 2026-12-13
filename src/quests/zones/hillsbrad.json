@@ -71,15 +71,15 @@
  ],
  "enemies": {
   "hb_tidehunter": {"base": "murlocWarrior", "set": {"name": "Волнолов из племени Порванного Плавника"}},
-  "hb_oracle": {"base": "murlocShaman", "set": {"name": "Оракул из племени Рваного Плавника"}},
+  "hb_oracle": {"base": "murlocOracle", "set": {"name": "Оракул из племени Рваного Плавника"}},
   "hb_muckdweller": {"base": "murloc", "set": {"name": "Грязекоп из племени Рваного Плавника"}},
   "hb_coastrunner": {"base": "murlocNetter", "set": {"name": "Береговик из племени Рваного Плавника"}},
   "hb_shorehunter": {"base": "murlocWarrior", "set": {"name": "Береговой охотник из клана Пронзающего Гребня", "hp": 460, "icon": "🐍"}},
-  "hb_siren": {"base": "murlocShaman", "set": {"name": "Сирена из клана Пронзающего Гребня", "hp": 400, "icon": "🐍"}},
+  "hb_siren": {"base": "murlocOracle", "set": {"name": "Сирена из клана Пронзающего Гребня", "hp": 400, "icon": "🐍"}},
   "hb_footpad": {"base": "looter", "set": {"name": "Преступник Синдиката"}},
-  "hb_thief": {"base": "thief", "set": {"name": "Вор Синдиката", "hp": 360}},
-  "hb_lion": {"base": "dw_wolf", "set": {"name": "Горный лев", "icon": "🦁"}},
-  "hb_hlion": {"base": "dw_wolf", "set": {"name": "Крупный горный лев", "hp": 380, "icon": "🦁"}},
-  "hb_snapjaw": {"base": "goretusk", "set": {"name": "Хрустогрыз", "icon": "🐢"}}
+  "hb_thief": {"base": "defiasThug", "set": {"name": "Вор Синдиката", "hp": 360}},
+  "hb_lion": {"base": "starvingDireWolf", "set": {"name": "Горный лев", "icon": "🦁"}},
+  "hb_hlion": {"base": "starvingDireWolf", "set": {"name": "Крупный горный лев", "hp": 380, "icon": "🦁"}},
+  "hb_snapjaw": {"base": "youngGoretusk", "set": {"name": "Хрустогрыз", "icon": "🐢"}}
  }
 }

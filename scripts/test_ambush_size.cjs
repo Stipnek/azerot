@@ -34,6 +34,6 @@ for (let r = 0; r < 600; r++) {
   sizes[e.enemies.length]++;
 }
 for (const n of [1, 2, 3]) assert.ok(sizes[n] > 120 && sizes[n] < 280, n + ' enemies in about a third of ambushes: ' + sizes[n] + '/600');
-vm.runInContext("ambush(function () {}, { enemies: ['wolf', 'kobold', 'thief'] })", ctx);
-assert.deepEqual(Array.from(ctx.B.ENCOUNTERS.ambush.enemies), ['wolf', 'kobold', 'thief'], 'an exact list is kept');
+vm.runInContext("ambush(function () {}, { enemies: ['timberWolf', 'koboldVermin', 'defiasThug'] })", ctx);
+assert.deepEqual(Array.from(ctx.B.ENCOUNTERS.ambush.enemies), ['timberWolf', 'koboldVermin', 'defiasThug'], 'an exact list is kept');
 console.log('ambush size: ok', JSON.stringify(sizes));
