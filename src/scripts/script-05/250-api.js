@@ -3,7 +3,7 @@
   api.abilityProgression = abilityProgression;
   api.enemyKind = ENEMY_KIND;
   api.classic = CLASSIC; /* STAT-01: Classic 1.12 numbers and formulas (src/core/classic-stats.js) */
-  Object.assign(api, { classicHero: classicHero, companionOutfit: companionOutfit, classicSpells: classicSpells, spellParts: spellParts, manaCostOf: manaCostOf, CLASSIC_SPELL_PARTS: CLASSIC_SPELL_PARTS, manaRegenOf: manaRegenOf, CLASSIC_SPELLS: CLASSIC_SPELLS, CLASSIC_SPELL_ANCHORS: CLASSIC_SPELL_ANCHORS, CLASSIC_OUTFITS: CLASSIC_OUTFITS, classicWeapon: classicWeapon, missChance: missChance, classicHit: classicHit, armorShare: armorShare, spellCritOf: spellCritOf }); /* STAT-01 Э2а */
+  Object.assign(api, { classicHero: classicHero, companionOutfit: companionOutfit, gearRatio: gearRatio, COMPANION_CAP: COMPANION_CAP, classicSpells: classicSpells, spellParts: spellParts, manaCostOf: manaCostOf, CLASSIC_SPELL_PARTS: CLASSIC_SPELL_PARTS, manaRegenOf: manaRegenOf, CLASSIC_SPELLS: CLASSIC_SPELLS, CLASSIC_SPELL_ANCHORS: CLASSIC_SPELL_ANCHORS, CLASSIC_OUTFITS: CLASSIC_OUTFITS, classicWeapon: classicWeapon, missChance: missChance, classicHit: classicHit, armorShare: armorShare, spellCritOf: spellCritOf }); /* STAT-01 Э2а */
   api.WEAPON_TYPES = WEAPON_TYPES; api.HERO_WEAPON = HERO_WEAPON; api.WEAPON_SPEC = WEAPON_SPEC; api.WARRIOR_TALENT_FX = WARRIOR_TALENT_FX;
   /* Шаг 3б: тестовые уровни 40–60 (0 — выключено). Только тесты и симуляторы. С потолком 60 (2026-12-10) ничего не меняет, оставлен для совместимости тестов. */
   api.setTestCap = function (n) { n = Number(n) || 0; if (n !== 0 && (!Number.isInteger(n) || n < 1 || n > LEVEL_MAX)) throw new RangeError('Test cap must be 0 or 1..' + LEVEL_MAX); LEVEL_TEST_CAP = n; return ownLevelCap(); };

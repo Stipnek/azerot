@@ -26,7 +26,10 @@
         stats: { dmg: 0, heal: 0, taken: 0 },
       });
     });
-    opts.party.forEach(function (p,i) { applyNeutralTraining(st.heroes[i],p); applyClassicHero(st.heroes[i],p); });
+    /* Потолок спутников (владелец 2026-12-13): вещи главного героя против зелёного комплекта его уровня. */
+    const mi = st.heroes.findIndex(function (h) { return h.isMain; }), mp = mi >= 0 ? opts.party[mi] : null, mh = mi >= 0 ? st.heroes[mi] : null;
+    const heroRatio = mp && (mp.outfit === undefined || mp.outfit === null) ? gearRatio(mp.cls, mh.neutralTraining ? NEUTRAL_BASE_SPEC[mp.cls] : mh.spec, mh.level, mp.statBonuses || {}) : null;
+    opts.party.forEach(function (p,i) { applyNeutralTraining(st.heroes[i],p); applyClassicHero(st.heroes[i],p,heroRatio); });
     /* Заряд боями (владелец 2026-12-06): незаряженное умение в этом бою недоступно; pkey — ключ героя для счётчика после боя. */
     opts.party.forEach(function (p, i) { const h = st.heroes[i]; if (p.key !== undefined) h.pkey = p.key; const fc = p.fightCharges; if (!fc || typeof fc !== 'object') return;
       Object.keys(fc).forEach(function (id) { const c = fc[id]; if (!SKILLS[id] || !c || !(c.need > c.have)) return; h.cd[id] = 999; (h.charging = h.charging || {})[id] = { have: c.have, need: c.need }; }); });
@@ -99,9 +102,10 @@
      armorValue — Classic armor, reduced by the attacker's level in damage(); armor — shares added by wards, auras and buffs
      (until their ranks); crit — physical crit from agility (talents add to it), spellCrit — the spec's crit for spells and heals
      until Э2б. weapons: { main, off, ranged } — numbers of the equipped items (party arg); without them the hero fights unarmed.
-     outfit: a companion's rarity (party arg) — the companion wears its Classic full set (companionOutfit, 060) instead of items. */
-  function applyClassicHero(h, p) {
-    const spec = h.neutralTraining ? NEUTRAL_BASE_SPEC[p.cls] : h.spec, outfit = p.outfit !== undefined && p.outfit !== null ? companionOutfit(p.cls, spec, h.level, p.outfit) : null;
+     outfit: a companion's rarity (party arg) — the companion wears its Classic full set (companionOutfit, 060) instead of items;
+     stars — its stars in the rarity; heroRatio — the main hero's items against the green set (the cap of companion sets). */
+  function applyClassicHero(h, p, heroRatio) {
+    const spec = h.neutralTraining ? NEUTRAL_BASE_SPEC[p.cls] : h.spec, outfit = p.outfit !== undefined && p.outfit !== null ? companionOutfit(p.cls, spec, h.level, p.outfit, p.stars, heroRatio) : null;
     const ch = classicHero(p.cls, spec, h.level, outfit ? outfit.bonuses : p.statBonuses, p.race, outfit ? outfit.weapons : p.weapons);
     const a = autoOf(h.cls, h.neutralTraining ? null : h.spec);
     h.maxHp = h.hp = ch.hp; h.armorValue = ch.armor; h.armor = 0; h.spellCrit = ch.spellCrit; h.crit = ch.crit; h.dodgeBase = ch.dodge;

@@ -5,10 +5,10 @@
   function polyOpen() { S.polyCfg = S.polyCfg || { mode: 'dps', level: 20, count: 1, pattern: 'steady', limit: 30 }; $('polysheet').hidden = false; document.body.classList.add('qlock'); polyRender(); }
   /* ---------- Таверна Штормграда: гача-наём героев (построено 15 ноября) ---------- */
   function tavOf() { if (!S.hero) return null; if (!S.hero.tav) S.hero.tav = cleanTav(null); return S.hero.tav; }
-  /* Сила героя таверны: +1,25% ко всем характеристикам (ХП, атака, лечение) за каждую ступень: звезда или редкость (4 звезды на редкость). Обычный 1★ = 0%, Легендарный 5★ = +25%. */
-  const TAV_STEP = 0.0125;
+  /* Сила героя таверны (владелец 2026-12-13): редкость — полный комплект вещей Classic этой редкости (script-05 companionOutfit, не сильнее вещей главного героя × потолок редкости); звёзды — +1% к комплекту за каждую после первой (5★ = +4%); шестой дубль — новая редкость. tavTier — порядок героев в списках. */
+  const TAV_STEP = 0.01; /* владелец 2026-12-13: звезда после первой — +1% к комплекту спутника; редкость — сам комплект (script-05 companionOutfit) */
   function tavTier(g) { return g ? Math.max(0, g.r * 4 + g.k - 1) : 0; }
-  function tavBonus(g) { return g ? TAV_STEP * tavTier(g) : 0; }
+  function tavBonus(g) { return g ? TAV_STEP * Math.max(0, g.k - 1) : 0; }
   function starsTxt(k) { return '★★★★★'.slice(0, k) + '☆☆☆☆☆'.slice(0, 5 - k); }
   function tavOpen() { if (!S.hero) return; $('tavsheet').hidden = false; document.body.classList.add('qlock'); tavRender(); }
   function tavClose() { cancelTavReverse(); if (tavBusy) tavBusy.skip(true); $('tavsheet').hidden = true; document.body.classList.remove('qlock'); renderHead(); }
@@ -139,7 +139,7 @@
     if (cur) {
       if (cur.r >= 4 && cur.k >= 5) { t.st += 25; o.gain = 25; o.kind = 'maxmerge'; o.msg = esc(cur.n) + ' уже Легендарный на пяти звёздах: таверна вернула +25 💎.'; }
       else {
-        if (cur.k >= 5 && cur.r < 4) { cur.r++; cur.k = 1; o.kind = 'ascend'; o.msg = esc(cur.n) + ' получил шестой дубль: теперь ' + RAR[cur.r].n.toLowerCase() + '. Сила +' + Math.round(tavBonus(cur) * 100) + '% ко всем характеристикам.'; }
+        if (cur.k >= 5 && cur.r < 4) { cur.r++; cur.k = 1; o.kind = 'ascend'; o.msg = esc(cur.n) + ' получил шестой дубль: теперь ' + RAR[cur.r].n.toLowerCase() + '. Новый комплект вещей этой редкости, звёзды — с начала.'; }
         else { cur.k++; o.kind = 'merge'; o.msg = 'Такой же герой: ' + esc(cur.n) + ' получает +1 ★. ' + (cur.r >= 4 ? (cur.k >= 5 ? 'Это предел.' : '') : cur.k >= 5 ? 'Следующий дубль повысит редкость.' : 'До новой редкости: ' + (6 - cur.k) + ' дубл.') ; }
       }
       o.k1 = cur.k; o.r1 = cur.r;
@@ -172,7 +172,7 @@
       '<small>' + esc(raceT + cc.name) + ' · ' + esc(B.specOf(o.cls, o.sp).name) + '</small><div class="tv-rar">' + R.n + '</div>' +
       '<div class="tv-stars">' + tvStars(o.kind === 'ascend' ? 5 : o.k1, o.kind === 'merge' ? o.k1 - 1 : o.kind === 'ascend' ? 4 : -1) + '</div></div></div></div>' + parts + '<i class="tv-flash"></i></div>';
     let tag;
-    if (o.kind === 'new') tag = '<span class="tv-tag good">Новый герой' + (tavBonus(g) > 0 ? ': +' + Math.round(tavBonus(g) * 100) + '% ко всем характеристикам' : '') + '</span>';
+    if (o.kind === 'new') tag = '<span class="tv-tag good">Новый герой' + (tavBonus(g) > 0 ? ': +' + Math.round(tavBonus(g) * 100) + '% к комплекту' : '') + '</span>';
     else if (o.kind === 'merge') tag = '<span class="tv-tag gold">★ ' + o.k0 + ' → ' + o.k1 + '</span>';
     else if (o.kind === 'ascend') tag = '<span class="tv-tag good" style="color:' + RAR[o.r1].c + '">' + RAR[o.r0].n + ' → ' + RAR[o.r1].n + '</span>';
     else tag = '<span class="tv-tag gold">+' + o.gain + ' 💎</span>';

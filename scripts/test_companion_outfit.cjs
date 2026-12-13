@@ -61,7 +61,7 @@ ok('in a fight: a companion (party arg outfit) has the set; the main hero keeps 
     { cls: 'warrior', spec: 'arms', level: 30, race: 'human', main: true, statBonuses: { stamina: 5 } },
     { cls: 'warrior', spec: 'arms', level: 30, race: 'human', outfit: 2 },
     { cls: 'warrior', spec: 'arms', level: 30, race: 'human' }] });
-  const [me, mate, bare] = st.heroes, o = B.companionOutfit('warrior', 'arms', 30, 2), base = C.baseStats('human', 'warrior', 30);
+  const [me, mate, bare] = st.heroes, o = B.companionOutfit('warrior', 'arms', 30, 2, 1, B.gearRatio('warrior', 'arms', 30, { stamina: 5 })), base = C.baseStats('human', 'warrior', 30);
   assert.equal(me.maxHp, C.health('warrior', 30, base.sta + 5)); assert.equal(me.classic.main, null, 'main hero: own (no) weapon');
   assert.equal(mate.maxHp, C.health('warrior', 30, base.sta + o.bonuses.stamina), 'companion: stamina of the set');
   assert.equal(mate.armorValue, o.bonuses.armorFlat + 2 * (base.agi + o.bonuses.agility), 'companion: armor of the set');
@@ -79,13 +79,34 @@ ok('spell power of a caster set (owner 2026-12-13): casters only, higher rarity 
   for (const key of ['dmg', 'heal']) for (let l = 1; l <= 60; l++) for (let q = 1; q < 5; q++) assert.ok(D[key][q][l - 1] >= D[key][q - 1][l - 1], key + ' rarity order at ' + l);
   assert.ok(D.dmg[3][59] > 300 && D.dmg[3][59] < 700, 'epic set at 60 in Classic raid range: ' + D.dmg[3][59]);
   const st = B.createBattle({ encounter: '__co', level: 60, main: 'mage', seed: 3, party: [
-    { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true },
+    { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true, statBonuses: B.companionOutfit('mage', 'fire', 60, 4).bonuses },
     { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 3, rb: 0.5 },
     { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 0, rb: 0.5 }] });
   const [me, mate, grey] = st.heroes, bare = B.spellParts('mage', 'fireball', 60), dressed = B.spellParts('mage', 'fireball', 60, mage);
   assert.ok(Math.abs(mate.spellBook.fireball.d.ref - dressed.d.ref) < 1e-9 && dressed.d.ref > bare.d.ref, 'set power in the fireball rank');
   assert.ok(Math.abs(mate.atk / mate.atkBase - 1) < 1e-9 && Math.abs(grey.atk / grey.atkBase - 1) < 1e-9, 'no tavern bonus over the set');
   assert.ok(Math.abs(me.spellBook.fireball.d.ref - bare.d.ref) < 1e-9, 'the main hero: no set');
+});
+
+ok('stars and the cap (owner 2026-12-13): +1% per star after the first; never stronger than the main hero\'s items x the cap of the rarity', () => {
+  const score = b => 2 * b.intellect + b.spirit + b.stamina, green = score(B.companionOutfit('mage', 'fire', 60, 1).bonuses);
+  const one = B.companionOutfit('mage', 'fire', 60, 2, 1), five = B.companionOutfit('mage', 'fire', 60, 2, 5);
+  assert.equal(five.scale, 1.04); assert.equal(five.bonuses.intellect, Math.round(one.bonuses.intellect * 1.04)); assert.equal(five.power.dmg, Math.round(one.power.dmg * 1.04));
+  assert.ok(Math.abs(five.weapons.main.dmg[1] - one.weapons.main.dmg[1] * 1.04) < 1e-9, 'stars on the weapon too');
+  for (let q = 1; q <= 4; q++) {
+    const c = B.companionOutfit('mage', 'fire', 60, q, 5, 1);
+    assert.ok(score(c.bonuses) <= green * B.COMPANION_CAP[q] + 3, 'hero in greens: rarity ' + q + ' at most ' + B.COMPANION_CAP[q] + ' of greens');
+  }
+  const epic = B.companionOutfit('mage', 'fire', 60, 3, 1, 2);
+  assert.equal(epic.scale, 1, 'a hero in better items than the set: no cap');
+  const naked = B.companionOutfit('mage', 'fire', 60, 4, 1, 0);
+  assert.ok(Math.abs(score(naked.bonuses) - green * 1.05 * 0.5) < 3, 'a naked hero counts as half a green set');
+  assert.equal(B.gearRatio('mage', 'fire', 60, B.companionOutfit('mage', 'fire', 60, 1).bonuses), 1);
+  const st = B.createBattle({ encounter: '__co', level: 60, main: 'mage', seed: 3, party: [
+    { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true, statBonuses: B.companionOutfit('mage', 'fire', 60, 1).bonuses },
+    { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 4, stars: 5 }] });
+  const cap = B.companionOutfit('mage', 'fire', 60, 4, 5, 1);
+  assert.equal(st.heroes[1].classic.stats.int, C.baseStats('human', 'mage', 60).int + cap.bonuses.intellect, 'in a fight: the capped set');
 });
 
 ok('game: companions get their rarity, the main hero none (script-06 companionRarity in both party args)', () => {

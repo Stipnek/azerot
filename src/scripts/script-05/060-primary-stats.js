@@ -63,8 +63,8 @@
      rarity — редкость спутника из таверны (0 обычный … 4 легендарный). Оружие по спеку: двуручное; Неистовство и разбойник —
      два одноручных с уровня боя двумя оружиями (CLASSIC_DUAL_WIELD), до него двуручное или одно одноручное; Защита и паладин-лекарь — одноручное и щит; охотник — ещё дальнее. */
   const CLASSIC_OUTFITS = __AZEROT_DATA_CLASSIC_OUTFITS__;
-  function companionOutfit(cls, spec, level, rarity) {
-    const q = Math.max(0, Math.min(CLASSIC_OUTFITS.rarityQuality.length - 1, Math.trunc(Number(rarity) || 0))), l = Math.max(1, Math.min(60, level));
+  function outfitSet(cls, spec, level, q) {
+    const l = Math.max(1, Math.min(60, level));
     const key = cls + '.' + primaryKey(cls, spec), armor = CLASSIC_OUTFITS.armor[key], hands = CLASSIC_OUTFITS.weapons[cls] || {};
     if (!armor) throw new Error('No companion outfit for ' + key);
     const pick = function (hand) { const w = hands[hand] && hands[hand][q][l - 1]; return w ? { dmg: [w[0], w[1]], speed: w[2], weaponType: w[3], twoHand: hand === 'twoHand', entry: w[4] } : null; };
@@ -79,6 +79,29 @@
     const SP = CLASSIC_OUTFITS.spellPower, heals = (CLASSES[cls].specs[spec] || {}).role === 'heal';
     const power = primaryKey(cls, spec) === 'intellect' ? { dmg: SP[heals ? 'healDmg' : 'dmg'][q][l - 1], heal: SP[heals ? 'heal' : 'dmg'][q][l - 1] } : null;
     return { bonuses: bonuses, weapons: weapons, power: power };
+  }
+  /* Сила вещей по профилю класса (главная характеристика ×2 и две другие, как выбор вещей в генераторе). */
+  const OUTFIT_PROFILE = { strength: ['strength', 'agility', 'stamina'], agility: ['agility', 'strength', 'stamina'], intellect: ['intellect', 'spirit', 'stamina'] };
+  function gearScore(cls, spec, b) { const p = OUTFIT_PROFILE[primaryKey(cls, spec)]; return b ? 2 * (b[p[0]] || 0) + (b[p[1]] || 0) + (b[p[2]] || 0) : 0; }
+  /* Вещи героя против зелёного комплекта его класса и уровня (1 — как полный зелёный); null — сравнить не с чем. */
+  function gearRatio(cls, spec, level, bonuses) { const g = gearScore(cls, spec, outfitSet(cls, spec, level, 1).bonuses); return g > 0 ? gearScore(cls, spec, bonuses) / g : null; }
+  /* Владелец 2026-12-13: звёзды и потолок от вещей героя. stars — звёзды спутника в его редкости (1–5): каждая после первой +1%
+     ко всему комплекту (характеристики, броня, урон оружия, сила заклинаний); пять звёзд и дубль — новая редкость, новый комплект.
+     heroRatio — вещи главного героя (gearRatio): комплект спутника не сильнее вещей героя × потолок редкости — легендарный
+     «чуть сильнее игрока». Потолки — до подбора по симуляциям после Э3. */
+  const COMPANION_CAP = Object.freeze([0.7, 0.85, 0.95, 1.0, 1.05]);
+  const COMPANION_FLOOR = 0.5; /* герой без вещей (стартовые без характеристик) считается как полкомплекта зелёных: спутники не раздеваются догола */
+  function companionOutfit(cls, spec, level, rarity, stars, heroRatio) {
+    const q = Math.max(0, Math.min(CLASSIC_OUTFITS.rarityQuality.length - 1, Math.trunc(Number(rarity) || 0)));
+    const o = outfitSet(cls, spec, level, q), green = gearScore(cls, spec, outfitSet(cls, spec, level, 1).bonuses);
+    let f = 1 + 0.01 * Math.max(0, Math.min(5, Math.trunc(Number(stars) || 1)) - 1);
+    if (heroRatio !== null && heroRatio !== undefined && green > 0) { const own = gearScore(cls, spec, o.bonuses) * f / green; if (own > 0) f *= Math.min(1, COMPANION_CAP[q] * Math.max(COMPANION_FLOOR, heroRatio) / own); }
+    o.scale = f;
+    if (f === 1) return o;
+    Object.keys(o.bonuses).forEach(function (k) { o.bonuses[k] = Math.round(o.bonuses[k] * f); });
+    Object.keys(o.weapons).forEach(function (k) { const w = o.weapons[k]; if (w) w.dmg = [w.dmg[0] * f, w.dmg[1] * f]; });
+    if (o.power) o.power = { dmg: Math.round(o.power.dmg * f), heal: Math.round(o.power.heal * f) };
+    return o;
   }
   /* STAT-01 Э2б (дизайн, раздел 18; владелец 2026-12-13: «делаем сразу как должно быть»): у каждого заклинания героя — высший
      ранг Classic его уровня (CLASSIC_SPELLS: ранги тренера, без книг AQ40; ниже уровня первого ранга — первый ранг): свой урон,
