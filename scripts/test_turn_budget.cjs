@@ -1,0 +1,78 @@
+'use strict';
+// STAT-01 turn budget (owner 2026-12-13, docs/stat-01-design-2026-12-12.md section 23): a hero turn is 6 s of Classic time.
+// A spell costs its Classic cast time, an instant the 1.5 s global cooldown (1 s for energy skills); Heroic Strike, Cleave, Maul and
+// Raptor Strike wait for the next swing and spend no time; Classic cooldowns run on the turn clock in seconds; energy +20 per 2 s,
+// rage by the Classic 1.12 formula (MaNGOS Zero Player::RewardRage); all heroes act at speed 100; no free healer heal; DoT classes
+// spread their DoT to enemies that live long enough.
+const assert = require('node:assert/strict');
+const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
+let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
+const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'daily_wf_coast', level: party[0].level, seed: seed || 7, party: green(party) });
+const hero = (cls, spec, level, enc) => { const st = battle([{ cls, spec, level, main: true }], enc); st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); return { st, h: st.heroes[0] }; };
+const near = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-9, m + ': ' + a + ' vs ' + b);
+
+ok('time of an action: Classic cast time, 1.5 s GCD for an instant, 1 s for energy, nothing for next-swing and off-GCD skills', () => {
+  const mage = hero('mage', 'fire', 30).h;
+  assert.equal(B.actionSeconds(mage, 'fireball'), 3.5, 'Fireball rank 6: 3.5 s');
+  assert.equal(B.actionSeconds(mage, 'fireblast'), 1.5, 'Fire Blast: instant, GCD');
+  const rogue = hero('rogue', 'combat', 20).h;
+  assert.equal(B.actionSeconds(rogue, 'sinister'), 1, 'energy skill: 1 s GCD');
+  const war = hero('warrior', 'arms', 20).h;
+  for (const s of ['heroicstrike', 'cleave', 'bloodrage']) assert.equal(B.actionSeconds(war, s), 0, s);
+  assert.equal(B.actionSeconds(hero('priest', 'disc', 30).h, 'innerfocus'), 0, 'Inner Focus is off the GCD');
+});
+
+ok('cooldowns on the turn clock: Fire Blast (8 s) used at 0 s is ready 2 s into the next turn; talent cuts are Classic seconds', () => {
+  const { st, h } = hero('mage', 'fire', 30);
+  h.inTurn = true; h.clock = 0; h.cd = {}; h.mana = h.maxMana;
+  assert.notEqual(B.use(st, h, 'fireblast'), false);
+  near(h.clock, 1.5, 'clock after an instant'); near(h.cd.fireblast * 6, 6.5, 'cooldown left after the GCD');
+  near(B.cdTurns(h, 'fireblast'), 8 / 6, 'Classic 8 s in turns');
+  B.cdCut(h, 'fireblast', 2); near(h.cd.fireblast * 6, 4.5, 'a 2 s cut');
+});
+
+ok('energy 20 per 2 s = 60 a turn; rage by the Classic formula (7.5 x damage / conversion dealt, 2.5 x taken, Berserker Rage x1.3)', () => {
+  assert.equal(B.ENERGY_CFG.regen, 60);
+  assert.equal(B.RAGE_CFG.autoFactor, 7.5); assert.equal(B.RAGE_CFG.takenFactor, 2.5); assert.equal(B.RAGE_CFG.berserkTaken, 1.3);
+  near(B.rageConversion(60), 0.0091107836 * 3600 + 3.225598133 * 60 + 4.2652911, 'conversion at 60');
+});
+
+ok('all heroes act at speed 100 (night elf: Quickness is +1% dodge, not speed)', () => {
+  for (const race of ['human', 'dwarf', 'nelf', 'gnome']) {
+    const st = battle([{ cls: 'rogue', spec: 'combat', level: 20, main: true, race }, { cls: 'mage', spec: 'fire', level: 20, race: race === 'dwarf' ? 'human' : race }]);
+    st.heroes.filter(h => !h.pet).forEach(h => assert.equal(h.spd, 100, race + ' ' + h.cls));
+  }
+});
+
+ok('a caster fits several spells in a turn and carries an overrun into the next one; no free healer heal', () => {
+  assert.equal(B.HEALAUTO, undefined);
+  const { st, h } = hero('mage', 'fire', 30);
+  let most = 0, debt = 0;
+  for (let i = 0; i < 40 && !st.over; i++) {
+    const ev = B.step(st), mine = ev.filter(e => e.t === 'skill' && e.src === h.id).length;
+    most = Math.max(most, mine); if ((h.debt || 0) > 0) { debt++; assert.ok(h.debt < 3.5 + 1e-9, 'debt below one cast: ' + h.debt); }
+  }
+  assert.ok(most >= 2, 'spells in one turn: ' + most); assert.ok(debt >= 1, 'turns ending in debt: ' + debt);
+});
+
+ok('Heroic Strike waits for the next swing: the warrior still has time for an instant in the same turn', () => {
+  const { st, h } = hero('warrior', 'arms', 20);
+  h.inTurn = true; h.clock = 0; h.cd = {}; h.rage = 100;
+  B.use(st, h, 'heroicstrike'); near(h.clock, 0, 'no time spent');
+  assert.ok(h.cd.heroicstrike > 0, 'ready again on the next swing');
+});
+
+ok('multi-DoT: a warlock puts Corruption on a second enemy that lives long enough, a healer only on the party target', () => {
+  const st = battle([{ cls: 'warlock', spec: 'aff', level: 20, main: true }, { cls: 'priest', spec: 'holy', level: 20 }], 'daily_wf_coast');
+  const [w, p] = st.heroes; const foes = st.enemies.filter(e => e.hp > 0);
+  assert.ok(foes.length >= 2, 'two enemies');
+  foes.forEach(e => { e.hp = e.maxHp = 1e5; });
+  const first = B.dotTarget(st, w, 'Порча', 5); assert.ok(first);
+  first.effects.push({ kind: 'dot', src: w.id, name: 'Порча', turns: 5, mult: 0.3 });
+  const second = B.dotTarget(st, w, 'Порча', 5); assert.ok(second && second !== first, 'a second enemy');
+  p.role = 'heal'; first.effects.push({ kind: 'dot', src: p.id, name: 'Слово Тьмы: Боль', turns: 3, mult: 0.5 });
+  assert.equal(B.dotTarget(st, p, 'Слово Тьмы: Боль', 3), null, 'a healer does not spread DoTs');
+});
+
+console.log('turn budget passed:', n);

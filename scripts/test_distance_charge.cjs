@@ -2,6 +2,7 @@
 // Step 3b PR 2 (owner 2026-12-03/04): distance model without coordinates + warrior Charge. Rules only; balance is a later simulator pass.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
+const { GREEN } = require('./lib_green_outfit.cjs');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
 /* A caster fight for the Charge and pushback checks: Elwynn «gnolls» has no healer since STAT-01 Э3 step 2 (owner); murlocOracle is a
@@ -14,17 +15,17 @@ ok('Charge opens at 4 like the Classic trainer', () => {
   for (const spec of ['arms', 'fury', 'prot']) assert.ok(battle([{ cls: 'warrior', spec, level: 4, main: true }]).heroes[0].skills.includes('charge'), spec);
   assert.equal(B.RAGE_COST.charge, 0);
 });
-ok('first warrior turn: Charge to the caster, +9 rage, 1-turn stun, no Charge damage, the swing follows on that target', () => {
+ok('first warrior turn: Charge to the caster, +9 rage, 1-turn stun, no Charge damage, the swing follows on that target (6 s budget: the turn goes on after Charge)', () => {
   for (let seed = 1; seed <= 20; seed++) {
-    const st = battle([{ cls: 'warrior', spec: 'arms', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], '__dc_caster', seed), h = st.heroes[0];
+    const st = battle([{ cls: 'warrior', spec: 'arms', level: 12, main: true, outfit: GREEN }, { cls: 'priest', spec: 'holy', level: 12, outfit: GREEN }], '__dc_caster', seed), h = st.heroes[0]; /* green set: equal hero speed (6 s budget) lets two runts act before a naked warrior */
     const mystic = st.enemies.find(e => e.ai === 'mystic');
     let ev = null, g = 0;
-    while (!st.over && g++ < 50) { const before = h.rage; B.step(st); if (st.events.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge')) { ev = st.events; h.chargeGain = h.rage - before; break; } assert.ok(!st.events.some(e => e.src === h.id && e.t === 'skill'), 'Charge is the first ability'); }
+    while (!st.over && g++ < 50) { const before = h.rage, spent = h.totalRageSpent || 0; B.step(st); if (st.events.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge')) { ev = st.events; h.chargeGain = h.rage - before + (h.totalRageSpent || 0) - spent; break; } /* 6 s budget: the warrior spends rage after Charge in the same turn */ assert.ok(!st.events.some(e => e.src === h.id && e.t === 'skill'), 'Charge is the first ability'); }
     assert.ok(ev, 'charged ' + seed);
     assert.equal(mystic.near, h.id);
     assert.ok(h.chargeGain >= 9, 'rage ' + h.chargeGain);
     assert.ok(!ev.some(e => e.t === 'dmg' && e.src === h.id && !e.auto && ev.indexOf(e) < ev.findIndex(x => x.t === 'auto')), 'Charge itself deals no damage');
-    assert.ok(ev.filter(e => e.t === 'dmg' && e.src === h.id).every(e => e.tgt === mystic.id), 'the auto attack follows on the Charge target');
+    assert.ok(ev.filter(e => e.t === 'dmg' && e.src === h.id && e.auto).every(e => e.tgt === mystic.id), 'the auto attack follows on the Charge target');
     if (mystic.hp > 0) assert.ok(mystic.effects.some(f => f.kind === 'stun' && f.name === 'Рывок'));
     assert.ok(!until(st, evs => evs.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge'), 60), 'once per battle');
   }
@@ -39,7 +40,7 @@ ok('Improved Charge adds +3/+6 rage to Charge, not at battle start', () => {
     const st = B.createBattle({ encounter: 'daily_wf_coast', level: 20, seed: 13, party: [{ cls: 'warrior', spec: 'arms', level: 20, main: true, proto: 'arms', integratedArms: true, talents: r ? { impcharge: r, imprend: 3, deflection: 2 } : {} }] }), h = st.heroes[0];
     assert.equal(h.impCharge || 0, r); assert.equal(h.rage || 0, 0, 'no rage at battle start');
     let g = 0, gain = null;
-    while (!st.over && g++ < 30) { const was = h.charged, before = h.rage; B.step(st); if (!was && h.charged) { gain = h.rage - before; break; } }
+    while (!st.over && g++ < 30) { const was = h.charged, before = h.rage, spent = h.totalRageSpent || 0; B.step(st); if (!was && h.charged) { gain = h.rage - before + (h.totalRageSpent || 0) - spent; break; } }
     assert.ok(gain >= 9 + 3 * r, 'rage ' + gain + ' at rank ' + r);
   }
 });
@@ -60,12 +61,12 @@ ok('party with a melee fighter: the first target is reached at once (as before)'
   const st = battle([{ cls: 'rogue', spec: 'combat', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], 'daily_wf_coast', 3);
   assert.ok(!until(st, evs => evs.some(e => e.t === 'eskill' && e.id === 'approach'), 8));
 });
-ok('pushback: a melee hit on a caster makes its next ability weaker, then it is spent', () => {
+ok('pushback: a melee hit on a caster is counted and is spent on its next turn', () => {
   const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }], 'daily_wf_coast', 7), m = st.heroes[0]; // step 4a: seed 5 -> 7, without the leader aura seed 5 has no melee hit on the mage within 60 steps
   assert.ok(until(st, evs => evs.some(e => e.t === 'dmg' && e.tgt === m.id && e.amt > 0 && st.enemies.some(x => x.id === e.src && x.ai !== 'mystic')), 60));
-  assert.equal(m.pushback, true);
+  assert.ok(m.pushback >= 1, 'hits counted: ' + m.pushback);
   until(st, evs => evs.some(e => e.t === 'turn' && e.id === m.id), 20);
-  if (m.hp > 0) assert.ok(m.pushNow || m.pushback, 'consumed on the caster turn');
+  if (m.hp > 0) assert.ok(!m.pushback || m.pushNow >= 0, 'moved to the caster turn');
 });
 ok('pushback (owner 2026-12-10): a direct magic hit sets it too (was physical only); DoT ticks do not', () => {
   let magic = 0, dots = 0;
@@ -74,23 +75,25 @@ ok('pushback (owner 2026-12-10): a direct magic hit sets it too (was physical on
     const mystic = st.enemies.find(e => e.ai === 'mystic'); if (!mystic) continue;
     let g = 0;
     while (!st.over && g++ < 200) {
-      m.pushback = false; B.step(st);
+      m.pushback = 0; B.step(st);
       const hits = st.events.filter(e => e.t === 'dmg' && e.tgt === m.id && e.amt > 0);
-      if (hits.length === 1 && hits[0].src === mystic.id && !hits[0].dot) { assert.equal(m.pushback, true, 'magic bolt seed ' + seed); magic++; }
-      if (hits.length && hits.every(e => e.dot)) { assert.equal(m.pushback, false, 'DoT seed ' + seed); dots++; }
+      if (hits.length === 1 && hits[0].src === mystic.id && !hits[0].dot) { assert.equal(m.pushback, 1, 'magic bolt seed ' + seed); magic++; }
+      if (hits.length && hits.every(e => e.dot)) { assert.equal(m.pushback, 0, 'DoT seed ' + seed); dots++; }
       if (m.hp <= 0) break;
     }
   }
   assert.ok(magic > 0, 'a mystic bolt hit the mage');
 });
-ok('pushback (owner 2026-12-10, as Classic): instant spells are not pushed back, cast spells are', () => {
-  for (const id of ['swp', 'pws', 'renew', 'fireblast', 'cone', 'moonfire', 'shadowburn', 'deathcoil']) assert.equal(B.castPushed({ pushNow: true, castNow: id }), false, id);
-  for (const id of ['smiteh', 'mindblast', 'flashheal', 'pheal', 'frostbolt', 'fireball', 'shadowbolt', 'wrath', 'htouch', 'mindflay']) assert.equal(B.castPushed({ pushNow: true, castNow: id }), true, id);
-  assert.equal(B.castPushed({ pushNow: false, castNow: 'smiteh' }), false);
-  for (const id of B.CAST_INSTANT) assert.ok(B.SKILLS[id], 'known skill ' + id);
-  /* the spell in use is the last one the hero applied this turn */
-  const st = battle([{ cls: 'priest', spec: 'shadow', level: 20, main: true }], 'daily_wf_coast', 3), p = st.heroes[0];
-  let g = 0; while (!st.over && g++ < 80) { B.step(st); const sk = st.events.filter(e => e.t === 'skill' && e.src === p.id).pop(); if (sk) assert.equal(p.castNow, sk.skill); }
+ok('pushback as Classic (Spell::Delayed, 6 s budget): 1.0 s, then 0.2 s less per hit (not below 0.2), only on the first cast with a cast time; instants are not delayed; a channel is cut', () => {
+  assert.deepEqual([0, 1, 2, 3, 5, 6].map(n => Math.round(B.pushbackDelay(n) * 10) / 10), [0, 1, 1.8, 2.4, 3, 3.2]);
+  const one = (skill, hits, cls, spec) => {
+    const st = battle([{ cls, spec, level: 40, main: true }], 'daily_wf_coast', 3), h = st.heroes[0];
+    h.inTurn = true; h.clock = 0; h.pushNow = hits; B.use(st, h, skill); return h;
+  };
+  for (const id of ['fireblast', 'cone']) { const h = one(id, 2, 'mage', 'fire'); assert.equal(h.clock, 1.5, id + ' instant: GCD only'); assert.equal(h.pushNow, 2, 'not spent by an instant'); }
+  let h = one('frostbolt', 1, 'mage', 'frost'); assert.equal(h.clock, B.castSeconds(h, 'frostbolt') + 1, 'Frostbolt +1 s'); assert.equal(h.pushNow, 0);
+  h = one('frostbolt', 2, 'mage', 'frost'); assert.ok(Math.abs(h.clock - B.castSeconds(h, 'frostbolt') - 1.8) < 1e-9, 'two hits +1.8 s');
+  h = one('missiles', 1, 'mage', 'arcane'); assert.equal(h.clock, B.castSeconds(h, 'missiles'), 'a channel takes no longer'); assert.ok(Math.abs(h.pushMul - (1 - 1 / B.castSeconds(h, 'missiles'))) < 1e-9, 'but loses its pushed-back part');
 });
 ok('dead zone: a non-Survival hunter with an enemy in melee deals less; Survival does not', () => {
   for (const [spec, want] of [['mm', true], ['surv', false]]) {
@@ -109,7 +112,7 @@ ok('kite kits as in the Classic trainer: Frost Nova 10 / Blink 20 for every mage
   for (const spec of ['aff', 'demo', 'destro']) assert.ok(kit('warlock', spec, 10).includes('fear'), spec);
   for (const spec of ['balance', 'resto']) assert.ok(kit('druid', spec, 10).includes('entangle'), spec);
 });
-const solo = (cls, spec, level, seed) => { const st = battle([{ cls, spec, level, main: true }], 'gnolls', seed || 3); return { st, h: st.heroes[0] }; };
+const solo = (cls, spec, level, seed) => { const st = battle([{ cls, spec, level, main: true }], 'gnolls', seed || 3); st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; }); return { st, h: st.heroes[0] }; }; /* 6 s budget: a hero kills a gnoll within one turn; these checks watch the enemy afterwards */
 const heroTurn = (st, h) => until(st, evs => evs.some(e => e.t === 'turn' && e.id === h.id), 40);
 ok('retreat: a held enemy in melee is left at the start of the ranged hero turn; it must approach again', () => {
   const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'brute');
@@ -196,7 +199,7 @@ ok('owner 2026-12-09: a boss walked to the hunter; after the tank takes aggro ba
     const [w, h] = st.heroes, boss = st.enemies.find(e => e.boss);
     /* the hunter pulled aggro and the boss walked to it */
     boss.near = h.id; boss.approach = 0; boss.aggro = h.id; boss.threat[h.id] = 1e9;
-    h.maxHp = h.hp = 1e7;
+    h.maxHp = h.hp = 1e7; w.charged = true; boss.near = null; boss.tm = 1000; w.tm = 0; /* equal hero speed (6 s budget): the boss walks to the hunter first, before the warrior can Charge or taunt (with the old speed 115 the hunter moved first) */
     let ev = until(st, evs => evs.some(x => x.src === boss.id && (x.t === 'dmg' || x.t === 'eskill')), 20);
     assert.ok(ev && !ev.some(x => x.t === 'regroup' && x.id === boss.id), 'still on the hunter: no regroup');
     if (!ev.some(x => x.t === 'eskill' && x.src === boss.id && x.id === 'approach')) { assert.ok(!boss.walked); continue; } /* Charge reached it first: it never walked */

@@ -34,10 +34,11 @@
     return 1;
   }
 
-  // Faster damage-based rage; bear gains extra rage only when taking damage.
-  // Provisional turn-based energy; costs are deliberately not active yet.
-  const ENERGY_CFG = Object.freeze({ max: 100, start: 100, regen: 35 });
-  const RAGE_CFG = Object.freeze({ max: 100, start: 0, autoFactor: 15, takenFactor: 5, bearAutoFactor: 7.5, takenPerTurn: 25 });
+  /* Classic 1.12 (MaNGOS Zero b7fface, Player::Regenerate, PlayerRegen.cpp): энергия +20 за тик 2 с = 60 за ход 6 с, запас 100.
+     Ярость (Player::RewardRage): нанесённый белый урон / rageConversion(уровень) × 7,5, полученный урон × 2,5 (Ярость берсерка ×1,3);
+     ярость только от белых ударов ближнего боя (DIRECT_DAMAGE, не дальний бой). Без потолка за ход; в начале боя 0. */
+  const ENERGY_CFG = Object.freeze({ max: 100, start: 100, regen: 20 * CLASSIC.TURN_SECONDS / CLASSIC.TICK_SECONDS });
+  const RAGE_CFG = Object.freeze({ max: 100, start: 0, autoFactor: 7.5, takenFactor: 2.5, berserkTaken: 1.3 });
   function rageConversion(level) {
     const l = Math.max(1, Math.min(60, Number.isFinite(level) ? level : 1));
     return 0.0091107836 * l * l + 3.225598133 * l + 4.2652911;
@@ -46,12 +47,10 @@
     if (!u || u.resource !== 'rage' || !u.maxRage || u.hp <= 0 || !Number.isFinite(amount) || amount <= 0) return 0;
     const before = Number.isFinite(u.rage) ? Math.max(0, Math.min(u.maxRage, u.rage)) : 0;
     let grant = amount;
-    /* Ярость берсерка (воин 32): ярость от получаемого урона ×2, и потолок за ход ×2 (Classic: дополнительная ярость от урона 10 с). */
-    const berserk = source === 'taken' && u.effects && u.effects.some(function (f) { return f.kind === 'berserkrage'; }) ? 2 : 1;
-    if (source === 'taken') grant = Math.min(grant * berserk, Math.max(0, RAGE_CFG.takenPerTurn * berserk - (u.rageTakenThisTurn || 0)));
+    /* Ярость берсерка (воин 32): ярость от получаемого урона ×1,3 (Player::RewardRage, аура 18499). */
+    if (source === 'taken' && u.effects && u.effects.some(function (f) { return f.kind === 'berserkrage'; })) grant *= RAGE_CFG.berserkTaken;
     grant = Math.max(0, Math.min(grant, u.maxRage - before));
     u.rage = before + grant;
-    if (source === 'taken') u.rageTakenThisTurn = (u.rageTakenThisTurn || 0) + grant;
     return grant;
   }
 
@@ -91,10 +90,10 @@
     if (auto && !ranged && c.off) amt += blow(c.off) * CLASSIC.OFF_HAND_DAMAGE;
     return amt;
   }
-  /* Решение 5 («с жезлом — выстрел и заклинание в ход»): один выстрел жезла за ход — урон жезла Classic, без силы атаки; магия,
-     крит — дальний (ловкость), ×1,5; Специализация на жезлах — autoMul. */
+  /* Жезл (решение 5; бюджет 6 с, владелец 2026-12-13): выстрелы — в свободное от кастов время хода, secs / скорость жезла выстрелов; урон жезла
+     Classic, без силы атаки; магия, крит — дальний (ловкость), ×1,5; Специализация на жезлах — autoMul. */
   function hasWand(h) { return !!(h && !h.pet && h.classic && h.classic.ranged && h.classic.ranged.kind === 'wand'); }
-  function wandShot(st, h) { const w = h.classic.ranged; return (w.min + st.rnd() * (w.max - w.min)) * (h.autoMul || 1); }
+  function wandShot(st, h, secs) { const w = h.classic.ranged; return (w.min + st.rnd() * (w.max - w.min)) * (h.autoMul || 1) * (secs === undefined ? CLASSIC.TURN_SECONDS : secs) / w.speed; }
   function damage(st, src, tgt, mult, opt) {
     if (src.side === 'hero' && tgt.side === 'enemy' && tgt.effects.some(function (f) { return f.kind === 'mc'; })) return 0; /* Контроль над разумом: подконтрольный враг сейчас на стороне отряда */
     opt = opt || {};
@@ -135,7 +134,8 @@
        от силы опорного заклинания (atk) с его разбросом. Тик по времени не разбросан. */
     const part = !classicPhys && !opt.wand && spellPart(src, opt, opt.dot ? 'o' : 'd');
     const spread = part ? (opt.dot ? 0 : part.spread || 0) : src.spellSpread === undefined ? 0.1 : opt.dot ? 0 : src.spellSpread;
-    let amt = (opt.wand ? wandShot(st, src) : classicPhys ? classicHit(st, src, opt) : (part ? part.ref * src.atk / src.atkBase : src.atk) * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
+    let amt = (opt.wand ? wandShot(st, src, opt.secs) : classicPhys ? classicHit(st, src, opt) * (opt.auto && opt.secs !== undefined ? opt.secs / CLASSIC.TURN_SECONDS : 1) : (part ? part.ref * src.atk / src.atkBase : src.atk) * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
+    if (opt.auto && !opt.wand && !classicPhys && opt.secs !== undefined) amt *= opt.secs / CLASSIC.TURN_SECONDS;
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
@@ -148,7 +148,7 @@
     if (src.effects && src.effects.some(function (f) { return f.kind === 'deathwish'; })) amt *= DEATHWISH.dealt;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'arcpow'; })) amt *= 1.3;
     if (src.pomNow && !opt.auto && !opt.dot) amt *= 2;
-    if (!opt.auto && !opt.dot && castPushed(src)) amt *= DISTANCE.pushback;
+    if (!opt.auto && !opt.dot && src.pushMul !== undefined) amt *= src.pushMul; /* канал, укороченный ударами (Spell::DelayedChannel) */
     if (src.deadZone && !opt.dot) amt *= DISTANCE.deadZone;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
     if (src.side === 'enemy') { const wk = src.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) amt *= 1 - (wk.amt || 0.15); } /* amt: Улучшенный деморализующий крик */
@@ -209,11 +209,12 @@
     /* Контроль, который снимает урон (Сковывание нежити, как в Classic): любой урон освобождает цель. */
     if (dealt > 0 && tgt.hp > 0 && tgt.effects.some(function (f) { return f.brk; })) { tgt.effects = tgt.effects.filter(function (f) { return !f.brk; }); log(st, tgt.name + ': урон снимает контроль', 'info'); }
     if (dealt > 0 && !opt.dot && !opt.refl) {
-      if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * (src.cls === 'druid' && src.spec === 'bear' ? RAGE_CFG.bearAutoFactor : RAGE_CFG.autoFactor) / rageConversion(src.level), 'auto');
+      if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * RAGE_CFG.autoFactor / rageConversion(src.level), 'auto');
       if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');
-      if (src.side === 'enemy' && tgt.side === 'hero' && !tgt.pet && tgt.cls !== 'hunter' && (rangedHero(tgt) || tgt.cls === 'paladin') && !(st.pal && paladinKeepCast(st, tgt))) tgt.pushback = true; /* шаг 3б: сбитый каст; владелец 2026-12-10: сбивает любое прямое попадание, и магией тоже (DoT и отражение — нет) */
+      if (src.side === 'enemy' && tgt.side === 'hero' && !tgt.pet && tgt.cls !== 'hunter' && (rangedHero(tgt) || tgt.cls === 'paladin') && !(st.pal && paladinKeepCast(st, tgt))) tgt.pushback = (tgt.pushback | 0) + 1; /* шаг 3б: сбитый каст; владелец 2026-12-10: сбивает любое прямое попадание, и магией тоже (DoT и отражение — нет) */
       if (src.wtRageChance && opt.auto && tgt.side === 'enemy' && st.rnd() < src.wtRageChance) gainRage(src, 1, 'talent');
     }
+    if (src.side === 'hero' && !opt.auto) src.spellOut = (src.spellOut || 0) + dealt; /* урон действий за секунду хода — для выбора жезла (wandTail) */
     if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? (src.rfMul || 1.6) : 1)); }
     if (tgt.side === 'hero') tgt.stats.taken += dealt;
     emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, laststand: lastStand || undefined, fx: opt.fx || undefined, resisted: sres || undefined });
@@ -246,7 +247,7 @@
     if (fav) src.effects = src.effects.filter(function (f) { return f !== fav; });
     if (crit) amt *= 1.5;
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
-    if (!opt.hot && castPushed(src)) amt *= DISTANCE.pushback;
+    if (!opt.hot && src.pushMul !== undefined) amt *= src.pushMul;
     if (src.raceAll) amt *= 1 + src.raceAll;
     if (st.pal) amt *= paladinHealMod(st, src, tgt, opt);
     if (crit && src.pids) { if (src.pids.indexOf('illum') !== -1 && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + 5); } if (crit && opt.insp && src.inspireAmt) addEffect(tgt, { kind: 'armorup', amt: src.inspireAmt, turns: 2, src: src.id, name: 'Вдохновение', icon: '✨' }); /* шаг 4: талант жреца «Вдохновение» */
@@ -259,7 +260,7 @@
     tgt.hp += eff;
     if (st.test && src.side === 'hero' && !src.dummy) st.hlog.push([src.stats.turns || 0, src.id, eff, amt - eff]);
     if (src.side === 'hero' && eff > 0) {
-      src.stats.heal += eff;
+      src.stats.heal += eff; src.spellOut = (src.spellOut || 0) + eff;
       const foes = alive(st.enemies);
       foes.forEach(function (e) { addThreat(e, src, eff * 0.5 / Math.max(1, foes.length)); });
     }
@@ -338,8 +339,7 @@
 
   function startTurn(st, u) {
     if (u.maxEnergy) u.energy = Math.min(u.maxEnergy, Math.max(0, Number.isFinite(u.energy) ? u.energy : 0) + ENERGY_CFG.regen);
-    if (u.maxRage) u.rageTakenThisTurn = 0;
-    Object.keys(u.cd).forEach(function (k) { if (u.cd[k] > 0) u.cd[k]--; });
+    if (!(u.side === 'hero' && !u.pet && !u.dummy)) Object.keys(u.cd).forEach(function (k) { if (u.cd[k] > 0) u.cd[k]--; }); /* у героя перезарядки идут по часам хода (cdTick, 130) */
     if (u.proto && u.sweepTurns > 0 && --u.sweepTurns === 0) u.sweepCharges = 0;
     if (u.proto && u.tal && u.tal.anger > 0) gainRage(u, ARMS_PROTO.angerRage, 'anger');
     if (u.side === 'hero' && u.maxMana) {

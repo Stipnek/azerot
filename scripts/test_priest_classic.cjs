@@ -66,9 +66,13 @@ ok('Inner Focus: the spell cast with it costs no mana (a bug before the fix: the
     while (!st.over && g++ < 3000) {
       const before = p.mana; B.step(st);
       const mine = st.events.filter(e => e.t === 'skill' && e.src === p.id).map(e => e.skill);
-      /* the healer's free heal (HEALAUTO, 130-auto-use.js) may come in the same step and costs its own mana */
-      const autos = st.events.filter(e => e.t === 'auto' && e.src === p.id).length;
-      if (mine[0] === 'innerfocus' && mine.length > 1) { seen++; assert.ok(p.mana >= before - autos * B.HEALAUTO.mana - 1e-9, mine.join(',') + ': ' + before + ' -> ' + p.mana + ', free heals ' + autos); }
+      /* 6 s turn (owner 2026-12-13): several spells in one step; the spell right after Inner Focus costs nothing */
+      const i = mine.indexOf('innerfocus');
+      if (i !== -1 && i + 1 < mine.length) {
+        seen++; const paid = mine.reduce((a, x, j) => a + (j === i + 1 ? 0 : B.manaCostOf(p, x)), 0);
+        assert.ok(before - p.mana <= paid + 1e-9, mine.join(',') + ': ' + before + ' -> ' + p.mana + ', paid without the focused spell ' + paid);
+        assert.ok(!p.effects.some(f => f.kind === 'innerfocus'), 'Inner Focus is spent by the next spell');
+      }
       st.events.length = 0;
     }
   }

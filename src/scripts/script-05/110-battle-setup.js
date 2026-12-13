@@ -2,6 +2,9 @@
      из предмета (party[i].weapon); спутники без снаряжения бьют оружием стартового комплекта своего класса (адаптация). */
   const WEAPON_TYPES = Object.freeze({ sword: 'Меч', axe: 'Топор', mace: 'Дробящее', dagger: 'Кинжал', fist: 'Кистевое', polearm: 'Древковое', staff: 'Посох', bow: 'Лук', gun: 'Огнестрельное', crossbow: 'Арбалет', wand: 'Жезл', thrown: 'Метательное' });
   const HERO_WEAPON = Object.freeze({ warrior: 'sword', paladin: 'mace', druid: 'staff', priest: 'mace', mage: 'staff', hunter: 'bow', rogue: 'dagger', warlock: 'dagger' });
+  /* Бюджет хода 6 с (владелец 2026-12-13, «активность по Classic»): ход любого героя — те же 6 с Classic, поэтому скорость хода у всех героев
+     одна; быстрее героя делают правила Classic (ГКД 1 с у энергии, скорость оружия, таланты) и эффекты ускорения и замедления. */
+  const HERO_SPEED = 100;
   function createBattle(opts) {
     opts.party.forEach(isNeutralTraining);
     if (opts.test) { ENCOUNTERS.test.level = opts.test.level; ENCOUNTERS.test.size = opts.test.mode === 'dps' && opts.test.count >= 3 ? 3 : 1; }
@@ -20,7 +23,7 @@
       const maxHp = hs.hp;
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
-        maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: s.spd, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
+        maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: HERO_SPEED, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
         skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
         primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
         stats: { dmg: 0, heal: 0, taken: 0 },
@@ -49,7 +52,6 @@
       if (p.race === 'human') h.raceAll = 0.03;
       if (RACE_RESIST[p.race]) { h.resist = Object.assign({}, h.resist || {}); Object.keys(RACE_RESIST[p.race]).forEach(function (s) { h.resist[s] = (h.resist[s] || 0) + RACE_RESIST[p.race][s]; }); } /* Classic: расовые сопротивления (205-creature-schools.js); у дворфа вместо «+2% сопротивления магии» */
       if (p.race === 'gnome') { h.primaryMultiplier *= 1.02; if (h.role === 'heal') h.healPow *= 1.02; else h.atk *= 1.02; } /* +2% к главной характеристике: лекарю к лечению, остальным к атаке */
-      if (p.race === 'nelf') h.spd *= 1.02;
     });
     st.heroes.forEach(function (h) { const sq = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (sq && sq.stealth) h.effects.push({ kind: 'hidden', turns: 999, src: h.id, name: 'Скрытность', icon: '🥷' }); });
     st.heroes.forEach(function (h) {
@@ -108,7 +110,7 @@
     const spec = h.neutralTraining ? NEUTRAL_BASE_SPEC[p.cls] : h.spec, outfit = p.outfit !== undefined && p.outfit !== null ? companionOutfit(p.cls, spec, h.level, p.outfit, p.stars, heroRatio) : null;
     const ch = classicHero(p.cls, spec, h.level, outfit ? outfit.bonuses : p.statBonuses, p.race, outfit ? outfit.weapons : p.weapons);
     const a = autoOf(h.cls, h.neutralTraining ? null : h.spec);
-    h.maxHp = h.hp = ch.hp; h.armorValue = ch.armor; h.armor = 0; h.spellCrit = ch.spellCrit; h.crit = ch.crit; h.dodgeBase = ch.dodge;
+    h.maxHp = h.hp = ch.hp; h.armorValue = ch.armor; h.armor = 0; h.spellCrit = ch.spellCrit; h.crit = ch.crit; h.dodgeBase = ch.dodge + (p.race === 'nelf' ? 0.01 : 0); /* Проворство ночного эльфа (Classic): +1% уклонения */
     /* Э2б: запас маны Classic (интеллект с вещами или комплекта) и мана от духа за ход — в единицах цены игры (classicSpells). */
     const role = h.neutralTraining ? CLASSES[p.cls].specs[spec].role : h.role, power = outfit ? outfit.power : null;
     const sp = h.maxMana ? classicSpells(p.cls, role, h.level, power) : null;

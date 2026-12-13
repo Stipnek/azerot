@@ -201,6 +201,7 @@
     const ids = Object.keys(given); if (!ids.length) return;
     const c = ids.reduce(function (a, id) { return a + (manaCostOf(h, id) || 0); }, 0) / ids.length;
     if (h.maxMana) h.mana = Math.max(0, h.mana - Math.round(c));
+    spendGcd(h, Object.keys(given).reduce(function (a, id) { return a + given[id].length; }, 0)); /* одно благословение — один ГКД */
     ids.forEach(function (id) { emit(st, { t: 'skill', src: h.id, skill: id }); });
     emit(st, { t: 'buff', tgt: h.id });
     log(st, h.name + ': благословения на отряд', 'skill');
@@ -321,7 +322,7 @@
 
   /* Один ИИ на всех паладинов: Свет (лекарь), Защита (танк), Воздаяние и учебный набор до 10 (боец, лечит себя и подлечивает отряд). */
   function paladinTurn(st, h) {
-    const foes = alive(st.enemies); if (!foes.length) return; h.paTurn = (h.paTurn || 0) + 1;
+    const foes = alive(st.enemies); if (!foes.length) return; if (!h.turnStep) h.paTurn = (h.paTurn || 0) + 1;
     const T = h.wt || {}, C = PALADIN_CLASSIC, healer = !h.neutralTraining && h.role === 'heal', tank = !h.neutralTraining && h.role === 'tank';
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) {
@@ -363,7 +364,7 @@
     /* Благословение защиты: не танку ниже 30% ХП, которого бьют физически. */
     if (sk('bprot')) {
       const x = others.concat([h]).filter(function (a) { return a.role !== 'tank' && pct(a) < 0.3 && !forbearance(a) && foes.some(function (e) { return e.aggro === a.id && e.type !== 'magic'; }); }).sort(function (a, b) { return pct(a) - pct(b); })[0];
-      if (x) { go('bprot'); if (T.guardiansfavor) h.cd.bprot = Math.max(1, h.cd.bprot - 3 * T.guardiansfavor); addEffect(x, { kind: 'bop', noAttack: true, turns: C.bopTurns + (h.level >= 38 ? 1 : 0), src: h.id, name: SKILLS.bprot.name, icon: SKILLS.bprot.icon }); addEffect(x, { kind: 'forbear', turns: C.forbear, src: h.id, name: 'Воздержанность', icon: '⏳' }); emit(st, { t: 'buff', tgt: x.id }); return done(); }
+      if (x) { go('bprot'); if (T.guardiansfavor) cdCut(h, 'bprot', 60 * T.guardiansfavor); addEffect(x, { kind: 'bop', noAttack: true, turns: C.bopTurns + (h.level >= 38 ? 1 : 0), src: h.id, name: SKILLS.bprot.name, icon: SKILLS.bprot.icon }); addEffect(x, { kind: 'forbear', turns: C.forbear, src: h.id, name: 'Воздержанность', icon: '⏳' }); emit(st, { t: 'buff', tgt: x.id }); return done(); }
     }
     /* Благословение свободы: союзник ближнего боя в корнях или замедлен. */
     if (sk('bfreedom')) {
@@ -381,7 +382,7 @@
       const sl = sealOf(h); if (!sl || !x || x.hp <= 0 || !sk('judgement')) return false;
       if (sl.seal === 'sealjustice') return false; /* Правосудие справедливости в автобое ничего не даёт */
       const saved = h.pushNow; h.pushNow = false; use(st, h, 'judgement'); h.pushNow = saved;
-      if (T.impjudgement && (T.impjudgement === 2 || st.rnd() < 0.5)) h.cd.judgement = Math.max(0, h.cd.judgement - 1);
+      if (T.impjudgement) cdCut(h, 'judgement', T.impjudgement);
       h.effects = h.effects.filter(function (f) { return f !== sl; });
       const mk = function (kind, turns, extra) { addEffect(x, Object.assign({ kind: kind, turns: turns, src: h.id, name: 'Правосудие: ' + SKILLS[sl.seal].name.replace('Печать ', ''), icon: SKILLS.judgement.icon }, extra)); emit(st, { t: 'debuff', tgt: x.id }); };
       if (sl.seal === 'crusader') holyHit('judgement', x, C.jor * (1 + 0.03 * (T.impsor || 0)), { threatBonus: tank ? 1.5 : 1 });
@@ -430,7 +431,7 @@
     const ctl = loose[0] || (healer ? (low && pct(low) < 0.9 ? strongest : null) : strongest);
     if (sk('turnundead')) { const u = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'undead' && e !== t; }); if (u && foes.length >= 2) { go('turnundead'); addEffect(u, { kind: 'stun', fear: true, turns: 3, src: h.id, name: SKILLS.turnundead.name, icon: SKILLS.turnundead.icon }); emit(st, { t: 'debuff', tgt: u.id }); log(st, h.name + ': «Изгнание нежити» — ' + u.name + ' бежит', 'skill'); return done(); } }
     if (sk('repentance')) { const r = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'humanoid' && e !== t; }); if (r && foes.length >= 2) { go('repentance'); addEffect(r, { kind: 'stun', wake: true, turns: 3, src: h.id, name: SKILLS.repentance.name, icon: SKILLS.repentance.icon }); emit(st, { t: 'debuff', tgt: r.id }); return done(); } }
-    if (sk('hoj') && ctl) { go('hoj'); if (T.imphoj) h.cd.hoj = Math.max(1, h.cd.hoj - T.imphoj); addEffect(ctl, { kind: 'stun', turns: 2, src: h.id, name: SKILLS.hoj.name, icon: SKILLS.hoj.icon }); emit(st, { t: 'debuff', tgt: ctl.id }); return done(); }
+    if (sk('hoj') && ctl) { go('hoj'); if (T.imphoj) cdCut(h, 'hoj', 5 * T.imphoj); addEffect(ctl, { kind: 'stun', turns: 2, src: h.id, name: SKILLS.hoj.name, icon: SKILLS.hoj.icon }); emit(st, { t: 'debuff', tgt: ctl.id }); return done(); }
     /* Благословение жертвенности: союзник ниже 50% ХП под ударами, паладин здоров. */
     if (sk('bsacrifice') && pct(h) > 0.7) { const x = others.filter(function (a) { return pct(a) < 0.5 && !hasEff(a, 'bsac') && foes.some(function (e) { return e.aggro === a.id; }); })[0]; if (x) { go('bsacrifice'); addEffect(x, { kind: 'bsac', turns: C.sacrificeTurns, src: h.id, name: SKILLS.bsacrifice.name, icon: SKILLS.bsacrifice.icon }); emit(st, { t: 'buff', tgt: x.id }); return done(); } }
     if (healer && h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return done(); /* владелец 2026-12-10: бьёт, когда лечить не нужно (прогноз выше); маны меньше трети в отряде — бережёт */

@@ -32,7 +32,9 @@ for (const [cls, spec, dmgSkills] of [['priest', 'holy', ['swp', 'holyfire', 'sm
     for (let seed = 1; seed <= 10; seed++) {
       const st = B.createBattle({ encounter: '__hf', level: 20, main: 'warrior', seed, party: green([{ cls: 'warrior', spec: 'prot', level: 20, race: 'human' }, { cls, spec, level: 20 }]) }), [w, h] = st.heroes;
       w.maxHp = w.hp = 1e6; /* the tank can never fall below half: nothing to heal */
-      let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) { if (dmgSkills.includes(x.skill)) attack++; if (['flashheal', 'pheal', 'lesserheal', 'renew', 'pws', 'prayer', 'holylight', 'flash', 'hshock'].includes(x.skill)) heals++; }
+      /* 6 s budget: the healer casts 3-4 attack spells a turn and may pull an enemy onto itself; healing itself then is right.
+         What must not happen is healing the tank that is never in danger (heal events on the tank; a shield is a skill without a heal event). */
+      let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) { if (x.t === 'skill' && x.src === h.id) { if (dmgSkills.includes(x.skill)) attack++; if (x.skill === 'pws' && st.events.some(e => e.t === 'buff' && e.tgt === w.id)) heals++; } if (x.t === 'heal' && x.src === h.id && x.tgt === w.id && !x.hot) heals++; }
     }
     assert.ok(attack >= 10, 'attacks ' + attack); assert.equal(heals, 0, 'heals ' + heals);
   });

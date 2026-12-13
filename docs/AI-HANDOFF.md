@@ -1,33 +1,27 @@
 # AI handoff
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 for the turn budget. Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-13, STAT-01 Э3: all node tests green)
+## State (2026-12-13, STAT-01: 6 s turn budget ready on its branch)
 
-- main = `e25a5e8` (#136, Э1). **PR #137** (draft) = Э2, merges together with Э3 on the owner's word.
-- **Branch `claude/stat-01-enemies-1797177483`** = Э3 (steps 1–2, see the archive). No PR yet (owner has not asked).
-- Scenario heroes wear the green Classic set of their level (`scripts/lib_green_outfit.cjs`); details of the first six fixed tests in the archive.
-- Owner answers 2026-12-13 (journal in PLAN), done in the last commit:
-  1. `test_early_classic`: level-2 melee auto-attack share band 0.45–0.95 (Classic numbers give 0.71–0.91).
-  2. Priest heal choice (`script-05/225-priest-classic.js`, `bestHeal`): the cheapest heal that covers the wound (urgent: Flash Heal → Heal → Greater Heal; otherwise Lesser Heal → Heal → Greater Heal), the biggest when none covers it. The separate Greater Heal branch and the low-mana Lesser Heal override are gone.
-  3. One buff rule (owner: «будь последовательным»): long buffs free at the start, as if cast before the fight — Power Word: Fortitude, Divine Spirit (healer, every mana ally), Inner Fire. Exceptions are the short ones: paladin blessings cost mana, last 50 turns (`PALADIN_CLASSIC.blessTurns`, 5 min), expire through `paladinUnbless` (called from `startTurn` in `120-battle-core.js`) and are renewed by the paladin in its turn after healing; Battle Shout (`warriorShout`, `220-warrior-classic.js`) is shouted in combat for 10 rage, lasts 20 turns, a stronger shout (Improved Battle Shout) replaces a weaker one.
-  4. `test_arms_proto` accessory experiment: role output changes, health and mana do not (Classic HP since Э2 has no tavern bonus).
-  5. Class-rule probe (`scripts/lib_class_probe.cjs`): heroes in the green set (old `starter()` removed), hard context enemies ×1.5 attack (`atkMul`). 7 known entries no longer occur (removed), 14 new recorded as `STAT01-GREEN` with reasons one by one in [evidence/stat-01-green-probe-2026-12-13.md](evidence/stat-01-green-probe-2026-12-13.md): group heals need area damage the probe lacks; Fear and Blessing of Protection are panic buttons; warrior Cleave/Hamstring/Thunder Clap and Hurricane wait for the Classic rage formula and the 6 s budget.
-- Other test updates: `test_spell_ranks` accepts the heal multipliers in the `bestHeal` list (`['pheal', 1.2]`); `test_warrior_tank` Sunder-in-party check over 10 fights (tank short of rage until Classic rage); arms-proto flag-off baseline regenerated twice (heal rule: 26 of 300 changed, wins 202 → 204; buff rule: 123 changed, wins 204 → 204). Battle Shout in combat moved a few warrior tests (each commented): Overpower crits over 100 fights, Berserker Rage ≥ 2 of 10, Improved Rend with only Rend in the kit, rage smoke test by peak rage, neutral training accepts the shout as the level-1 ability and free Fortitude without mana.
+- main = `e25a5e8` (#136, Э1). PR #137 (draft) = Э2; PR #138 (draft) = Э3 on branch `claude/stat-01-enemies-1797177483`; they merge together on the owner's word.
+- **Branch `claude/stat-01-turn-budget-1797188396`** (from Э3 `4eaf1ac`) = 6 s turn budget for all classes; draft PR into the Э3 branch. Owner decisions (7 cards) are in the PLAN journal and the table of design section 23.
+- Engine: hero turn clock in `script-05/130-auto-use.js` (`spendTime`, `spendGcd`, `heroClockStart`/`heroClockEnd`, `heroTurnLoop`, `casterTurn`, `wandTail`, `swingSeconds`, `cdTurns`/`cdTick`/`cdCut`, `dotTarget`); `170-step.js` starts and ends the clock; Classic energy and rage in `120-battle-core.js` (`ENERGY_CFG`, `RAGE_CFG`, `gainRage`); spell pushback is the Classic delay (`pushbackDelay`, `pushMul`), `CAST_INSTANT`/`castPushed`/`castNow` are gone; `HEALAUTO` is gone (UI text from `autoAttackText`); all heroes speed 100 (`HERO_SPEED`).
+- Data: `scripts/build_classic_data.py` now keeps `cd` (seconds) and `channel` per rank; `src/generated/classic-spells.json` regenerated (`--check` passes).
+- Class-rule probe: 10 known entries gone, 10 new as `STAT01-TURN` with reasons in [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Fingerprint baseline regenerated (300 of 300 changed, wins 204 → 203).
 
 ## Checks run (on the last commit)
 
-- Node `scripts/test_*.cjs`: **82 of 82 pass**. `build_game.py`, `test_world_content_snapshot.py` (matches), `check_source_edits.py`, `test_no_version_names.cjs` ok.
-- Browser suites `scripts/test_*browser*.py`: see the commit message / session report for the result.
+- Node `scripts/test_*.cjs`: 83 of 83 pass (new: `test_turn_budget.cjs`). `build_game.py`, `test_world_content_snapshot.py` (matches), `check_source_edits.py`, `test_no_version_names.cjs`, `build_classic_data.py --check` ok.
+- Browser: built game starts without JavaScript errors and in-page fights for all 25 class/spec pairs run without page errors. 20 of 35 `scripts/test_*browser*.py` fail here and on the unchanged base (`preview/combined.html` no longer built; old UI steps) — tail Х16.
+- Python Playwright 1.63.0 matches the preinstalled Chromium locally (CI pins 1.56.0).
 
 ## Next
 
-1. PR for Э3 on top of #137 when the owner asks.
-2. 6 s turn budget for all classes (separate PR, owner 2026-12-13): a spell costs its cast time, instant 1.5 s, an unfinished cast carries over, healers may heal several per turn; melee: energy 60 per 6 s (now `ENERGY_CFG` 35), Classic rage formula (now `RAGE_CFG` autoFactor 15 / takenFactor 5), several instants per turn. Then the owner looks at the game (ask how: build file or merge). Re-check the STAT01-GREEN entries after it.
-3. Tail Х14 (PLAN).
-
-**Warlock note (owner 2026-12-13, for Э7):** with the 6 s budget an affliction warlock puts one instant DoT (1.5 s) on up to 4 targets per turn; Corruption is instant only with Improved Corruption 5/5. Decide then whether DoTs on several targets in one turn work like a healer's several heals.
+1. Owner looks at the game (asked by card: built file or merge).
+2. Х15: when `nether.wowhead.com` opens, refresh the tooltip snapshot with rage/energy skills (Classic cooldowns for warrior, rogue, feral druid).
+3. Х16 (stale browser tests), Х17 (effect durations still in game turns), Х14.
 
 ## Data
 
-MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). Python Playwright 1.63.0 matches the preinstalled Chromium locally (CI pins 1.56.0).
+MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). MaNGOS Zero server sources used for the turn budget rules: `PlayerRegen.cpp` (RewardRage, energy), `Spell.h` (pushback), `SpellCooldown.cpp` (GCD), server commit `b7fface`.

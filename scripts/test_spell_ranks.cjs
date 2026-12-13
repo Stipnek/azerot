@@ -58,7 +58,7 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   const has = (text, re, msg) => assert.ok(re.test(text), msg);
   const num = x => String(x).replace('.', '\\.');
   for (const [k, m] of [['fireball', 1.3], ['frostbolt', 1.2], ['scorch', 0.8], ['fireblast', 1.6], ['shadowburn', 1.8], ['conflag', 2.2], ['searing', 1.1], ['deathcoil', 1.0], ['starfire', 1.8], ['arcshot', 1.2], ['immolate', 0.7], ['serpent', 0.4], ['moonfire', 0.35], ['wrath', 1.0]])
-    has(ai, new RegExp("use\\(st, h, '" + k + "'\\);[^\\n]*?damage\\(st, h, t, " + num(m) + '\\b'), k + ' ' + m), assert.equal(PARTS[k].d, m, k);
+    has(ai, new RegExp("use\\(st, h, '" + k + "'\\);[^\\n]*?damage\\(st, h, (?:t|it|mt|dt), " + num(m) + '\\b'), k + ' ' + m), assert.equal(PARTS[k].d, m, k);
   has(ai, /use\(st, h, 'shadowbolt'\); damage\(st, h, t, 1\.3,/, 'shadow bolt'); assert.equal(PARTS.shadowbolt.d, 1.3);
   has(ai, /'arcexplosion'\); aoe\(st, h, 0\.9,/, 'arcane explosion'); has(ai, /'cone'\); aoe\(st, h, 0\.6,/, 'cone'); has(ai, /'hurricane'\); aoe\(st, h, 0\.65\)/, 'hurricane');
   has(ai, /damage\(st, h, e, 0\.3, \{ type: 'magic' \}\)/, 'frost nova 0.3'); assert.equal(PARTS.frostnova.d, 0.3);
@@ -68,14 +68,14 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   has(ai, /kind: 'dot', mult: 0\.25, turns: 5, src: h\.id, skill: 'immolate'/, 'immolate 5 x 0.25'); assert.equal(PARTS.immolate.o, 1.25);
   has(ai, /kind: 'dot', mult: 0\.3, turns: 5, src: h\.id, skill: 'serpent'/, 'serpent 5 x 0.3'); assert.equal(PARTS.serpent.o, 1.5);
   has(ai, /kind: 'dot', mult: 0\.7, turns: 3, src: h\.id, skill: 'entangle'/, 'roots 3 x 0.7'); near(PARTS.entangle.o, 2.1, 'entangle');
-  has(ai, /dot\(st, h, t, 'moonfire', 0\.4\)/, 'moonfire 3 x 0.4'); near(PARTS.moonfire.o, 1.2, 'moonfire');
+  has(ai, /dot\(st, h, (?:t|mt), 'moonfire', 0\.4\)/, 'moonfire 3 x 0.4'); near(PARTS.moonfire.o, 1.2, 'moonfire');
   has(ai, /hot\(st, h, nx\.x, 'rejuv', h\.healPow \* 0\.5, 3\)/, 'rejuvenation 3 x 0.5'); assert.equal(PARTS.rejuv.o, 1.5);
   has(ai, /heal\(st, h, nx\.x, h\.healPow \* 0\.85\); hot\(st, h, nx\.x, 'regrowth', h\.healPow \* 0\.25, 2\)/, 'regrowth'); assert.equal(PARTS.regrowth.h, 0.85); assert.equal(PARTS.regrowth.o, 0.5);
   has(ai, /for\(let i=0;i<5&&t\.hp>0;i\+\+\)damage\(st,h,t,0\.4/.test(src('100-neutral-training.js')) ? /./ : /^$/, 'missiles 5 x 0.4'); assert.equal(PARTS.missiles.d, 2.0);
   has(ai, /mul: \{ holylight: [\d.]+, htouch: 1\.8 \}/, 'off-heal Healing Touch 1.8'); assert.equal(PARTS.htouch.h, 1.8);
   for (const [k, m] of [['smiteh', '1.2'], ['mindblast', '1.7'], ['holyfire', '2.0']]) { has(pr, new RegExp("hit\\('" + k + "', t, " + num(m) + '\\)'), k); assert.equal(PARTS[k].d, Number(m)); }
   has(pr, /kind: 'dot', mult: 0\.8, turns: 3, src: h\.id, name: SKILLS\.holyfire/, 'holy fire 3 x 0.8'); near(PARTS.holyfire.o, 2.4, 'holy fire');
-  has(pr, /kind: 'dot', mult: 0\.5, turns: 3 \+ \(T\.impswp \|\| 0\)/, 'pain 3 x 0.5'); assert.equal(PARTS.swp.o, 1.5);
+  has(pr, /n = 3 \+ \(T\.impswp \|\| 0\)[^\n]*kind: 'dot', mult: 0\.5, turns: n/, 'pain 3 x 0.5'); assert.equal(PARTS.swp.o, 1.5);
   has(pr, /for \(let i = 0; i < 3 && t\.hp > 0; i\+\+\) hit\('mindflay', t, 0\.4\)/, 'mind flay 3 x 0.4'); near(PARTS.mindflay.d, 1.2, 'mind flay');
   has(pr, /for \(let i = 0; i < 3 && t\.hp > 0; i\+\+\) hit\('starshards', t, 0\.5\)/, 'starshards 3 x 0.5'); assert.equal(PARTS.starshards.d, 1.5);
   has(pr, /healCast\('holynova', a, 0\.4\)[^\n]*hit\('holynova', e, 0\.5/, 'holy nova'); assert.equal(PARTS.holynova.h, 0.4); assert.equal(PARTS.holynova.d, 0.5);

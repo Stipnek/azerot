@@ -86,6 +86,7 @@
     const multi = foes.length >= 2 && !shackleUp(st); /* площадь — не по оковам */
     const low = lowestAlly(st);
     const t = focusEnemy(st);
+    let dt = null; /* цель дота (dotTarget, мультидот) */
     const sk = function (s) {
       if (h.skills.indexOf(s) === -1 || h.cd[s]) return false;
       const c = manaCostOf(h, s);
@@ -190,7 +191,7 @@
         return;
       }
       case 'druid_balance':
-        if (sk('moonfire') && !hasEff(t, 'dot', h.id)) { use(st, h, 'moonfire'); damage(st, h, t, 0.35); if (t.hp > 0) dot(st, h, t, 'moonfire', 0.4); return; }
+        { const mt = dotTarget(st, h, SKILLS.moonfire.name, 3); if (sk('moonfire') && mt) { use(st, h, 'moonfire'); damage(st, h, mt, 0.35); if (mt.hp > 0) dot(st, h, mt, 'moonfire', 0.4); return; } }
         if (sk('hurricane') && multi) { use(st, h, 'hurricane'); aoe(st, h, 0.65); return; }
         if (sk('starfire')) { use(st, h, 'starfire'); damage(st, h, t, 1.8); return; }
         if (sk('wrath')) { use(st, h, 'wrath'); damage(st, h, t, 1.0); return; }
@@ -261,7 +262,7 @@
       case 'hunter_surv': {
         const myDot = function (nm) { return t.effects.some(function (f) { return f.kind === 'dot' && f.name === nm && f.src === h.id; }); };
         if (sk('immotrap') && (multi || pct(t) > 0.5)) { use(st, h, 'immotrap'); foes.forEach(function (e) { addEffect(e, { kind: 'dot', mult: 0.35, turns: 3, src: h.id, skill: 'immotrap', name: 'Огненная ловушка', icon: '🔥' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('serpent') && !myDot('Укус змеи')) { use(st, h, 'serpent'); damage(st, h, t, 0.4); if (t.hp > 0) { addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'serpent', name: 'Укус змеи', icon: '🐍' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
+        if (sk('serpent') && (dt = dotTarget(st, h, 'Укус змеи', 5))) { use(st, h, 'serpent'); damage(st, h, dt, 0.4); if (dt.hp > 0) { addEffect(dt, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'serpent', name: 'Укус змеи', icon: '🐍' }); emit(st, { t: 'debuff', tgt: dt.id }); } return; }
         if (sk('wingclip') && !t.boss && !t.effects.some(function (f) { return f.kind === 'slow' && f.src === h.id; })) { use(st, h, 'wingclip'); damage(st, h, t, 0.8); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.30, turns: 3, src: h.id, name: 'Подрезать крылья', icon: '🪽' }); return; }
         if (sk('raptor')) { use(st, h, 'raptor'); damage(st, h, t, 1.5); return; }
         if (sk('steady')) { use(st, h, 'steady'); damage(st, h, t, 1.0); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 2, src: h.id, name: 'Оглушающий выстрел', icon: '💫' }); return; }
@@ -315,8 +316,8 @@
       case 'warlock_aff': {
         const myDot = function (nm) { return t.effects.some(function (f) { return f.kind === 'dot' && f.name === nm && f.src === h.id; }); };
         if (sk('deathcoil') && ((low && pct(low) < 0.6) || pct(h) < 0.6)) { use(st, h, 'deathcoil'); const dd = damage(st, h, t, 1.0, { type: 'magic' }); if (dd) heal(st, h, h, dd, { noCrit: true }); if (!t.boss && t.hp > 0) { addEffect(t, { kind: 'stun', turns: 2, src: h.id, name: 'Лик смерти', icon: '😱' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
-        if (sk('corruption') && !myDot('Порча')) { use(st, h, 'corruption'); addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'corruption', name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('agony') && !myDot('Проклятие агонии')) { use(st, h, 'agony'); addEffect(t, { kind: 'dot', ramp: [0.2, 0.3, 0.4, 0.5], turns: 4, src: h.id, skill: 'agony', name: 'Проклятие агонии', icon: '🥀' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('corruption') && (dt = dotTarget(st, h, 'Порча', 5))) { use(st, h, 'corruption'); addEffect(dt, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'corruption', name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: dt.id }); return; }
+        if (sk('agony') && (dt = dotTarget(st, h, 'Проклятие агонии', 4))) { use(st, h, 'agony'); addEffect(dt, { kind: 'dot', ramp: [0.2, 0.3, 0.4, 0.5], turns: 4, src: h.id, skill: 'agony', name: 'Проклятие агонии', icon: '🥀' }); emit(st, { t: 'debuff', tgt: dt.id }); return; }
         if (!sk('shadowbolt')) return;
         const nfb = h.effects.find(function (f) { return f.kind === 'nfb'; }); if (nfb) h.effects = h.effects.filter(function (f) { return f !== nfb; });
         use(st, h, 'shadowbolt'); damage(st, h, t, 1.3 * (nfb ? 1.6 : 1), { type: 'magic' }); return;
@@ -327,13 +328,13 @@
         if (sk('feldom') && dead) { use(st, h, 'feldom'); dead.hp = dead.maxHp; dead.dead = false; dead.effects = []; dead.cd = {}; emit(st, { t: 'revive', id: dead.id }); log(st, dead.name + ' возвращается по Господству Скверны', 'good'); return; }
         if (sk('demonarmor') && pct(h) < 0.85 && !h.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; })) { use(st, h, 'demonarmor'); hot(st, h, h, 'demonarmor', h.maxHp * 0.03, 4); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('feldom') && live && !live.effects.some(function (f) { return f.kind === 'feldom'; })) { use(st, h, 'feldom'); addEffect(live, { kind: 'feldom', turns: 3, src: h.id, name: 'Господство Скверны', icon: '👿' }); emit(st, { t: 'buff', tgt: live.id }); return; }
-        if (sk('corruption') && !myDot('Порча')) { use(st, h, 'corruption'); addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'corruption', name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('corruption') && (dt = dotTarget(st, h, 'Порча', 5))) { use(st, h, 'corruption'); addEffect(dt, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'corruption', name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: dt.id }); return; }
         if (!sk('shadowbolt')) return;
         use(st, h, 'shadowbolt'); damage(st, h, t, 1.3, { type: 'magic' }); return;
       }
       case 'warlock_destro': {
         const imo = t.effects.find(function (f) { return f.kind === 'dot' && f.name === 'Жертвенный огонь' && f.src === h.id; });
-        if (sk('immolate') && !imo) { use(st, h, 'immolate'); damage(st, h, t, 0.7, { type: 'magic' }); if (t.hp > 0) { addEffect(t, { kind: 'dot', mult: 0.25, turns: 5, src: h.id, skill: 'immolate', name: 'Жертвенный огонь', icon: '🕯️' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
+        { const it = dotTarget(st, h, 'Жертвенный огонь', 5); if (sk('immolate') && it) { use(st, h, 'immolate'); damage(st, h, it, 0.7, { type: 'magic' }); if (it.hp > 0) { addEffect(it, { kind: 'dot', mult: 0.25, turns: 5, src: h.id, skill: 'immolate', name: 'Жертвенный огонь', icon: '🕯️' }); emit(st, { t: 'debuff', tgt: it.id }); } return; } }
         if (sk('conflag') && imo) { use(st, h, 'conflag'); t.effects = t.effects.filter(function (f) { return f !== imo; }); damage(st, h, t, 2.2, { type: 'magic' }); return; }
         if (sk('shadowburn')) { use(st, h, 'shadowburn'); damage(st, h, t, 1.8, { type: 'magic' }); return; }
         if (!sk('searing')) return;

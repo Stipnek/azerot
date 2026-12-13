@@ -32,7 +32,7 @@ ok('the controlled enemy hits only its own side, the party never hits it, the pr
       for (const [i, x] of ev.entries()) {
         if (x.t === 'skill' && x.skill === 'mindcontrol') casts++;
         if (held && stillHeld && !(recast > i) && x.t === 'dmg' && x.tgt === held.id && x.amt > 0) assert.equal(st.enemies.some(e => e.id === x.src), true, 'only enemies hit the controlled one');
-        if (held && x.t === 'dmg' && x.src === held.id && x.amt > 0) { mcHits++; assert.ok(st.enemies.some(e => e.id === x.tgt), 'it hits its own side'); }
+        if (held && stillHeld && x.t === 'dmg' && x.src === held.id && x.amt > 0) { mcHits++; /* control may wear off at the start of its own turn */ assert.ok(st.enemies.some(e => e.id === x.tgt), 'it hits its own side'); }
       }
       if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && !x.hot && !x.dot && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); /* a tick of an earlier Renew or DoT is not an action */ assert.ok(run <= 4, 'held ' + run); }
       else if (ev.some(x => x.t === 'turn' && x.id === p.id)) run = 0;
@@ -70,7 +70,9 @@ ok('three enemies (owner 2026-12-10): alone — not while three are up (the thir
   let solo3 = 0, party3 = 0;
   for (let s = 1; s <= 8; s++) {
     const st = solo(30, ['looter', 'looter', 'looter'], s); let g = 0;
-    while (!st.over && g++ < 4000) { const up = st.enemies.filter(e => e.hp > 0).length; for (const x of B.step(st)) if (x.t === 'skill' && x.skill === 'mindcontrol' && up >= 3) solo3++; }
+    /* 6 s turn (owner 2026-12-13): the priest may kill an enemy earlier in the same turn — count those up at the cast itself */
+    const upAt = (u, ev, i) => u - ev.slice(0, i).filter(x => x.t === 'death' && x.id[0] === 'e').length;
+    while (!st.over && g++ < 4000) { const up = st.enemies.filter(e => e.hp > 0).length, ev = B.step(st); ev.forEach((x, i) => { if (x.t === 'skill' && x.skill === 'mindcontrol' && upAt(up, ev, i) >= 3) solo3++; }); }
     const sp = battle([{ cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'mage', spec: 'fire', level: 30 }, { cls: 'priest', spec: 'shadow', level: 30 }], 30, ['looter', 'looter', 'looter'], s);
     sp.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 3; }); g = 0;
     while (!sp.over && g++ < 4000) { const up = sp.enemies.filter(e => e.hp > 0).length; for (const x of B.step(sp)) if (x.t === 'skill' && x.skill === 'mindcontrol' && up >= 3) party3++; }

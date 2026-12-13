@@ -98,7 +98,7 @@
     const face = u.pet || !c ? '<span class="az-card-emo">' + (enemyWowIcon(u) || esc(u.icon || '')) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
     /* враг: его способности — иконка (с ходами до готовности), название, коротко что делает */
     const esk = foe ? (u.eskills || []).map(function (s) {
-      const left = u.cd[s.id] || 0;
+      const left = Math.ceil(u.cd[s.id] || 0); /* перезарядка героя по часам хода — дробная; показ в ходах вверх */
       return '<li' + (left ? ' class="az-card-cd"' : '') + '><span class="az-card-ei">' + cardEffIcon({ name: s.name, icon: s.icon }) + (left ? '<i>' + left + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(s.name) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + '</span></li>';
     }).join('') : '';
     const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
@@ -128,9 +128,9 @@
     const u = (barUid && B.byId(st, barUid)) || (st.current && B.byId(st, st.current)); if (!u || u.side !== 'hero') return;
     if (sid === 'racial') sid = u.racial;
     let d, left;
-    if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: u.role === 'heal' ? 'Автоатака лекаря: каждый ход перед умением лечит раненого союзника (' + Math.round(B.HEALAUTO.frac * 100) + '% силы лечения, мана ' + B.HEALAUTO.mana + '), а если все здоровы или не хватает маны на лечение, бесплатно бьёт: ' + A.name.toLowerCase() + '.' : 'Автоатака: ' + Math.round(B.AUTO_MULT * 100) + '% атаки каждый ход перед умением' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.' }; left = 0; }
+    if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: 'Автоатака. ' + B.autoAttackText(u.cls, u.spec, A) }; left = 0; }
     else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon || '🌑', azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
-    else if (u.side === 'hero') { d = B.SKILLS[sid]; left = u.cd[sid] || 0; }
+    else if (u.side === 'hero') { d = B.SKILLS[sid]; left = Math.ceil(u.cd[sid] || 0); }
     else if (sid === 'atk') { d = { name: 'Атака', icon: '⚔️', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
     else { d = (u.eskills || []).find(function (x) { return x.id === sid; }); left = u.cd[sid] || 0; }
     if (!d) return;

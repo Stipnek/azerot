@@ -69,8 +69,10 @@
         if(!hasDot('Слово Тьмы: Боль')&&cast('swp',()=>{dot(st,h,t,'swp',0.5);emit(st,{t:'debuff',tgt:t.id});}))return;
         if(hit('mindblast',1.7,'magic'))return;hit('smiteh',1.2,'magic');return;
       case 'mage':
-        if(cast('missiles',()=>{for(let i=0;i<5&&t.hp>0;i++)damage(st,h,t,0.4,{type:'magic'});}))return;
+        /* бюджет 6 с: у стрел Classic нет перезарядки — порядок держит эффекты: замедление Ледяной стрелы, горение Огненного шара, потом стрелы */
         if(!t.effects.some(f=>f.kind==='slow'&&f.name==='Ледяная стрела'&&f.src===h.id)&&cast('frostbolt',()=>{damage(st,h,t,1.2,{type:'magic'});if(t.hp>0)effect(t,'frostbolt','slow',{amt:0.2,turns:3});}))return;
+        if(!hasDot('Горение')&&cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,skill:'fireball',name:'Горение',icon:SKILLS.fireball.icon});}))return;
+        if(cast('missiles',()=>{for(let i=0;i<5&&t.hp>0;i++)damage(st,h,t,0.4,{type:'magic'});}))return;
         cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,skill:'fireball',name:'Горение',icon:SKILLS.fireball.icon});});return;
       case 'hunter':
         if(!hasDot('Укус змеи')&&cast('serpent',()=>{damage(st,h,t,0.4);if(t.hp>0)effect(t,'serpent','dot',{mult:0.3,turns:5});}))return;

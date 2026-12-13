@@ -658,8 +658,13 @@ def spell_rank(tip, mode):
     mana = re.search(r'(\d+) Mana', text)
     pct = re.search(r'(\d+)% of base mana', text)
     cast = re.search(r'([\d.]+) sec cast', text)
+    # Cooldown of the rank (owner 2026-12-13, 6 s turn budget: Classic cooldowns run on the hero's turn clock), in seconds.
+    cooldown = re.search(r'([\d.]+) (sec|min) cooldown', text)
     out = {'level': int(level.group(1)) if level else int(first_ppl.group(1)) if first_ppl else 1,
-           'mana': int(mana.group(1)) if mana else 0, 'cast': float(cast.group(1)) if cast else 0}
+           'mana': int(mana.group(1)) if mana else 0, 'cast': float(cast.group(1)) if cast else 0,
+           'cd': float(cooldown.group(1)) * (60 if cooldown.group(2) == 'min' else 1) if cooldown else 0}
+    if 'Channeled' in text:
+        out['channel'] = True
     if pct:
         out['manaPct'] = int(pct.group(1))
     if mode == 'judge':

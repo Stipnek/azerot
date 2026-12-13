@@ -94,6 +94,7 @@ ok('auras: Devotion adds armor; the aura goes when the paladin dies', () => {
 
 ok('blessings by role on the first paladin turn, no stacking from two paladins', () => {
   const st = battle([{ cls: 'paladin', spec: 'ret', level: 20, main: true }, { cls: 'warrior', spec: 'prot', level: 20 }, { cls: 'mage', spec: 'fire', level: 20 }, { cls: 'priest', spec: 'holy', level: 20 }, { cls: 'hunter', spec: 'mm', level: 20 }]);
+  st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); /* the fight must last until the paladin's first turn (6 s turns, owner 2026-12-13) */
   firstTurns(st, 12);
   const by = Object.fromEntries(st.heroes.filter(h => !h.pet).map(h => [h.cls, blessings(h)]));
   assert.deepEqual(by.warrior, ['bmight'], 'tank without Kings/Sanctuary: Might');
@@ -102,6 +103,7 @@ ok('blessings by role on the first paladin turn, no stacking from two paladins',
   assert.deepEqual(by.mage, ['bwisdom'], 'caster: Wisdom');
   assert.deepEqual(by.priest, ['bwisdom'], 'healer: Wisdom');
   const two = battle([{ cls: 'paladin', spec: 'ret', level: 30, main: true }, { cls: 'paladin', spec: 'holy', level: 30 }, { cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'rogue', spec: 'combat', level: 30 }]);
+  two.enemies.forEach(e => { e.hp = e.maxHp = 1e6; });
   firstTurns(two, 16);
   two.heroes.filter(h => !h.pet).forEach(h => { const b = blessings(h); assert.equal(new Set(b).size, b.length, h.cls + ' no duplicate blessing: ' + b); assert.equal(b.length, h.role === 'tank' ? 1 : 2, h.cls + ' one blessing from each paladin (no Salvation on the tank, Light only from 40): ' + b); });
   assert.ok(blessings(two.heroes[3]).includes('bsalv'), 'second paladin: Salvation for a damage dealer when there is a tank');

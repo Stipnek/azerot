@@ -17,11 +17,11 @@ ok('trainer levels as Classic: Berserker Rage 32, Whirlwind 36, Pummel 38, Reckl
     assert.ok(solo(spec, lv, ['looter']).heroes[0].skills.includes(id), spec + ' ' + id + ' at ' + lv);
   }
 });
-ok('Berserker Rage: rage from damage taken ×2 (and the per-turn cap ×2) while the effect lasts', () => {
+ok('Berserker Rage: rage from damage taken ×1.3 while the effect lasts (Player::RewardRage, MaNGOS Zero); no per-turn cap (Classic)', () => {
   const h = solo('fury', 40, ['looter']).heroes[0];
-  h.rage = 0; h.rageTakenThisTurn = 0; assert.equal(B.gainRage(h, 10, 'taken'), 10);
-  h.rage = 0; h.rageTakenThisTurn = 0; h.effects.push({ kind: 'berserkrage', turns: 3 }); assert.equal(B.gainRage(h, 10, 'taken'), 20);
-  h.rage = 0; h.rageTakenThisTurn = 0; assert.equal(B.gainRage(h, 40, 'taken'), 50, 'cap 25 → 50');
+  h.rage = 0; assert.equal(B.gainRage(h, 10, 'taken'), 10);
+  h.rage = 0; h.effects.push({ kind: 'berserkrage', turns: 3 }); assert.equal(B.gainRage(h, 10, 'taken'), 13);
+  h.rage = 0; assert.ok(Math.abs(B.gainRage(h, 40, 'taken') - 52) < 1e-9, 'no cap');
   h.rage = 0; assert.equal(B.gainRage(h, 10, 'auto'), 10, 'own hits unchanged');
 });
 ok('Berserker Rage in a fight: used when the warrior is hit, does not take the turn; Improved Berserker Rage +10 rage', () => {
@@ -38,7 +38,7 @@ ok('Whirlwind: weapon damage to at most 4 enemies, the target first; tank only a
   let casts = 0, maxHit = 0;
   for (let s = 1; s <= 8; s++) {
     const st = solo('fury', 40, ['looter', 'looter', 'looter', 'looter', 'looter'], s), id = st.heroes[0].id; st.heroes[0].maxHp = st.heroes[0].hp = 1e6;
-    run(st, ev => { const i = ev.findIndex(e => e.t === 'skill' && e.skill === 'whirlwind' && e.src === id); if (i < 0) return; casts++; const hit = new Set(ev.slice(i + 1).filter(e => e.t === 'dmg' && e.src === id && !e.dot && !e.auto).map(e => e.tgt)); maxHit = Math.max(maxHit, hit.size); });
+    run(st, ev => { const i = ev.findIndex(e => e.t === 'skill' && e.skill === 'whirlwind' && e.src === id); if (i < 0) return; casts++; const rest = ev.slice(i + 1), j = rest.findIndex(e => e.t === 'skill'), hit = new Set((j < 0 ? rest : rest.slice(0, j)).filter(e => e.t === 'dmg' && e.src === id && !e.dot && !e.auto).map(e => e.tgt)); /* 6 s budget: other abilities follow in the same turn */ maxHit = Math.max(maxHit, hit.size); });
   }
   assert.ok(casts >= 8, 'casts ' + casts); assert.ok(maxHit <= 4 && maxHit >= 3, 'targets ' + maxHit);
   let tank2 = 0; for (let s = 1; s <= 8; s++) { const st = solo('prot', 40, ['looter', 'looter'], s), id = st.heroes[0].id; run(st, ev => { tank2 += ev.filter(e => e.t === 'skill' && e.skill === 'whirlwind' && e.src === id).length; }); }
