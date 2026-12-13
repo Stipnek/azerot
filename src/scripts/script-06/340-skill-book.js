@@ -10,7 +10,7 @@
     if (d.rage !== undefined && rt === 'rage') out.push('ярость ' + B.rageCostText(id));
     if (d.energy !== undefined && rt === 'energy') out.push('энергия ' + d.energy);
     if (d.mana !== undefined && rt === 'mana') out.push('мана ' + d.mana);
-    if (fightChargeRule(id)) out.push(fightChargeRule(id)); else if (!brief) out.push(cdTxt(d.cd)); else if (d.cd) out.push(cdTxt(d.cd, true));
+    if (fightChargeRule(id)) out.push(fightChargeRule(id)); else if (!brief) out.push(skillCdTxt(id)); else if (skillHasCd(id)) out.push(skillCdTxt(id, true));
     return out.join(' · ');
   }
   function bookRowText(li) {

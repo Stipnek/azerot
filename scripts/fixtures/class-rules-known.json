@@ -1,8 +1,6 @@
 {
  "_comment": "Known class-rule violations at ae2e70e, keyed by rule; value = finding id in docs/archive/bug-hunt-2026-11-28.md. Remove an entry when its fix makes the rule pass; never add one without a report id. SLOT01-PR2: docs/evidence/slot-01/enemy-tuning-2026-12-11.md (probe fights changed with the solo curve retune). STAT01-GREEN: docs/evidence/stat-01-green-probe-2026-12-13.md (probe heroes wear the green Classic set; situational abilities not needed). STAT01-TURN: docs/evidence/stat-01-turn-budget-2026-12-13.md (6 s hero turn: situational abilities the probe fights no longer need).",
  "known": {
-  "aoe-once:companion:druid:balance:30:hurricane": "STAT01-GREEN",
-  "aoe-once:main:druid:balance:30:hurricane": "STAT01-GREEN",
   "approach-melee:druid:resto": "1.1",
   "cast:companion:mage:frost:30:blink": "STAT01-TURN",
   "cast:companion:paladin:15:purify": "PAL1",

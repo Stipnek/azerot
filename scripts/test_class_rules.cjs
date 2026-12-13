@@ -49,9 +49,10 @@ function checkCasts(tag, cls, spec, L, role, ctx) {
   // An area ability on a short cooldown should repeat in a long three-enemy fight.
   const l3 = ctx.long3, turnsPerFight = l3.turns / l3.fights;
   for (const id of skills) {
-    const sk = B.SKILLS[id]; if (!sk || !/всем врагам/.test(sk.text || '') || !(sk.cd <= 4)) continue;
+    const sk = B.SKILLS[id], c = sk && B.skillCooldown(id), cd = c && (c.sec !== undefined ? c.sec / B.TURN_SEC : c.turns); /* перезарядка, которую считает бой */
+    if (!sk || !/всем врагам/.test(sk.text || '') || !(cd <= 4)) continue;
     const per = (l3.casts[id] || 0) / l3.fights;
-    if (turnsPerFight >= 4 * (sk.cd + 1) && per > 0 && per <= 1) flag(`aoe-once:${tag}:${id}`, `«${nameOf(id)}» (перезарядка ${sk.cd}) применяется ${per.toFixed(1)} раз за длинный бой против трёх врагов (${turnsPerFight.toFixed(0)} ходов героя за бой).`);
+    if (turnsPerFight >= 4 * (cd + 1) && per > 0 && per <= 1) flag(`aoe-once:${tag}:${id}`, `«${nameOf(id)}» (перезарядка ${+cd.toFixed(2)} х.) применяется ${per.toFixed(1)} раз за длинный бой против трёх врагов (${turnsPerFight.toFixed(0)} ходов героя за бой).`);
   }
 }
 

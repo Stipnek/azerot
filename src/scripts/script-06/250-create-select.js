@@ -103,7 +103,7 @@ window.__skillinfoDescribe=function(race,cls,level){const c=B.CLASSES[cls],r=B.R
 /* Владелец 2026-12-06: окно класса при создании — умения иконками с уровнем, отдельно таланты спека; карточка умения как в книге. */
 function skillinfoKit(cls,spec,q){
   const one=function(id,level,talent){const d=B.SKILLS[id];if(!d)return null;const e=B.skillBook&&B.skillBook.entry(cls,id)||{};let when='';try{when=B.skillBook.when(cls,spec,id,false)||'';}catch(_){}
-    const rule=(typeof fightChargeRule==='function'&&fightChargeRule(id))||cdTxt(d.cd);return {id:id,name:d.name,text:d.text,when:when,classic:e.classic||'',level:level||1,talent:!!talent,meta:[d.mana!==undefined&&d.mana!==null?'мана '+d.mana:'',d.rage!==undefined?'ярость '+d.rage:'',d.energy!==undefined?'энергия '+d.energy:'',e.passive?'пассивно':rule].filter(Boolean).join(' · '),iconHtml:wowIcon(d)};};
+    const rule=(typeof fightChargeRule==='function'&&fightChargeRule(id))||skillCdTxt(id);return {id:id,name:d.name,text:d.text,when:when,classic:e.classic||'',level:level||1,talent:!!talent,meta:[d.mana!==undefined&&d.mana!==null?'мана '+d.mana:'',d.rage!==undefined?'ярость '+d.rage:'',d.energy!==undefined?'энергия '+d.energy:'',e.passive?'пассивно':rule].filter(Boolean).join(' · '),iconHtml:wowIcon(d)};};
   let base=[];try{base=B.abilityProgression.slots(cls,spec,60).filter(function(x){return x.source==='level';}).map(function(x){return one(x.id,x.unlockLevel,false);});}catch(_){}
   if(!base.length)base=q.skills.map(function(id){return one(id,(B.ABILITY_UNLOCKS[cls+':'+spec]||{})[id]||1,false);});
   let tal=[];try{const r=B.specTalents.rules(cls,spec);if(r)tal=r.slots(60,{}).map(function(x){return one(x.id,x.unlockLevel,true);});}catch(_){}
