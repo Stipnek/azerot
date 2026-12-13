@@ -3,9 +3,10 @@
 // Whirlwind 36, Pummel 38, Recklessness 50 — for all three specs; Improved Berserker Rage opened.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
 let n = 0; const ok = (name, f) => { B.setTestCap(60); try { f(); } finally { B.setTestCap(0); } n++; console.log('ok', name); };
 const enc = (level, enemies) => { B.ENCOUNTERS.__w60 = { name: 'w60', place: 'w60', type: 'solo', size: 1, level, enemies }; return '__w60'; };
-const solo = (spec, level, enemies, seed, talents) => B.createBattle({ encounter: enc(level, enemies), level, main: 'warrior', seed: seed || 17, party: [{ cls: 'warrior', spec, level, race: 'human', main: !!talents, talents }] });
+const solo = (spec, level, enemies, seed, talents) => B.createBattle({ encounter: enc(level, enemies), level, main: 'warrior', seed: seed || 17, party: green([{ cls: 'warrior', spec, level, race: 'human', main: !!talents, talents }]) });
 const run = (st, f) => { let g = 0; while (!st.over && g++ < 4000) { const ev = B.step(st); if (f) f(ev); } };
 const NEW = { berserkerrage: 32, whirlwind: 36, pummel: 38, recklessness: 50 };
 
@@ -42,13 +43,15 @@ ok('Whirlwind: weapon damage to at most 4 enemies, the target first; tank only a
   let tank2 = 0; for (let s = 1; s <= 8; s++) { const st = solo('prot', 40, ['looter', 'looter'], s), id = st.heroes[0].id; run(st, ev => { tank2 += ev.filter(e => e.t === 'skill' && e.skill === 'whirlwind' && e.src === id).length; }); }
   assert.equal(tank2, 0, 'tank does not Whirlwind two enemies');
 });
+/* A geared warrior kills a plain caster before it has the rage for Pummel: the caster gets 5x health, the check is the AI rule. */
+const tough = st => { const e = st.enemies[0]; e.maxHp = e.hp = e.maxHp * 5; return st; };
 ok('Pummel: silences a caster for 2 turns when there is no Shield Bash (fury, arms), not before 38, never a boss', () => {
   for (const spec of ['fury', 'arms']) {
     let sil = 0, early = 0;
     for (let s = 1; s <= 10; s++) {
-      const st = solo(spec, 38, ['murlocOracle', 'looter'], s), id = st.heroes[0].id;
+      const st = tough(solo(spec, 38, ['murlocOracle', 'looter'], s)), id = st.heroes[0].id;
       run(st, ev => { if (ev.some(e => e.t === 'skill' && e.skill === 'pummel' && e.src === id)) sil += st.enemies.filter(e => e.effects.some(f => f.kind === 'silence' && f.name === B.SKILLS.pummel.name)).length; });
-      const st2 = solo(spec, 37, ['murlocOracle', 'looter'], s), id2 = st2.heroes[0].id;
+      const st2 = tough(solo(spec, 37, ['murlocOracle', 'looter'], s)), id2 = st2.heroes[0].id;
       run(st2, ev => { early += ev.filter(e => e.t === 'skill' && e.skill === 'pummel' && e.src === id2).length; });
     }
     assert.ok(sil >= 5, spec + ' silenced ' + sil); assert.equal(early, 0, spec + ' before 38');
@@ -62,7 +65,7 @@ ok('Recklessness: every hit crits for 3 turns, damage taken +20%; once per fight
   const on = () => h.effects.some(f => f.kind === 'reckless');
   while (g++ < 30 && !st.over && on()) { const ev = B.step(st); if (!on()) break; for (const x of ev) if (x.t === 'dmg' && x.src === h.id && !x.dot && x.amt > 0) { hits++; if (x.crit) crits++; } }
   assert.ok(hits >= 2 && crits === hits, crits + '/' + hits); assert.ok(e.hp < before);
-  const take = (rk) => { const s2 = solo('fury', 50, ['looter'], 9), x = s2.heroes[0]; x.maxHp = x.hp = 1e7; if (rk) x.effects.push({ kind: 'reckless', turns: 999 }); x.skills = x.skills.filter(k => k !== 'recklessness'); let sum = 0, k = 0; while (!s2.over && k++ < 40) for (const v of B.step(s2)) if (v.t === 'dmg' && v.tgt === x.id) sum += v.amt; return sum; };
+  const take = (rk) => { let sum = 0, hits = 0; for (let seed = 9; seed <= 14; seed++) { const s2 = solo('fury', 50, ['looter'], seed), x = s2.heroes[0]; x.maxHp = x.hp = 1e7; s2.enemies[0].maxHp = s2.enemies[0].hp = 1e7; if (rk) x.effects.push({ kind: 'reckless', turns: 999 }); x.skills = x.skills.filter(k => k !== 'recklessness'); let k = 0; while (!s2.over && k++ < 40) for (const v of B.step(s2)) if (v.t === 'dmg' && v.tgt === x.id && v.amt > 0) { sum += v.amt; hits++; } } return sum / hits; }; /* per landed hit over 6 fights: how often the enemy lands depends on the warrior's rage and choices */
   const a = take(false), b = take(true); assert.ok(b > a * 1.1 && b < a * 1.35, a + ' ' + b);
   let per = 0; for (let s = 1; s <= 6; s++) { const s3 = solo('fury', 50, ['looter', 'looter', 'looter'], s), id = s3.heroes[0].id; let c = 0; run(s3, ev => { c += ev.filter(v => v.t === 'skill' && v.skill === 'recklessness' && v.src === id).length; }); assert.ok(c <= 1, 'once ' + c); per += c; }
   assert.ok(per >= 3, 'used vs 3 enemies ' + per);

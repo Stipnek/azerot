@@ -3,9 +3,10 @@
 // weapon types on heroes and the Classic weapon specializations of the Arms tree.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
 const plain = x => JSON.parse(JSON.stringify(x));
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
-const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
+const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party: green(party) });
 const run = (st, f) => { let g = 0; while (!st.over && g++ < 4000) { B.step(st); if (f) f(st.events); st.events.length = 0; } };
 
 ok('no closed warrior node left among the talents with a mechanic in the game', () => {
@@ -75,7 +76,7 @@ ok('Improved Hamstring roots, Improved Disarm lasts longer, Improved Shield Bash
   B.setTestCap(60);
   try {
     let roots = 0;
-    for (let s = 0; s < 400; s++) { const st = arms('sword', { imphamstring: 3, twohand: 4 }, s * 7919 + 13, 37); st.heroes[0].skills = st.heroes[0].skills.filter(x => x !== 'whirlwind'); /* Вихрь (36) против двух врагов вытесняет Подрезать сухожилия; проверяем только талант */ run(st, () => { st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'root' && f.name === B.SKILLS.hamstring.name && f.turns === 2)) roots++; }); }); }
+    for (let s = 0; s < 400; s++) { const st = arms('sword', { imphamstring: 3, twohand: 4 }, s * 7919 + 13, 37); st.heroes[0].skills = st.heroes[0].skills.filter(x => !['whirlwind', 'heroicstrike', 'thunder'].includes(x)); /* Вихрь (36) против двух врагов, а в зелёном комплекте (ярость от 50) Удар героя и Удар грома вытесняют Подрезать сухожилия; проверяем только талант */ run(st, () => { st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'root' && f.name === B.SKILLS.hamstring.name && f.turns === 2)) roots++; }); }); }
     assert.ok(roots > 0, 'root from Improved Hamstring');
   } finally { B.setTestCap(0); }
   const t = { shieldspec: 5, toughness: 5, defiance: 5, impdisarm: 3, imptaunt: 2, concussion: 1, impshieldbash: 2 };

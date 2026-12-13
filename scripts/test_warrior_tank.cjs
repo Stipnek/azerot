@@ -2,9 +2,10 @@
 // Protection warrior as a tank you can level with (owner 2026-12-09/10, as Classic 1.12). Simulator report: scripts/sim_tank.cjs.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 B.ENCOUNTERS.__tank = { name: 'sim', place: 'sim', type: 'solo', size: 1, level: 12, enemies: ['looter', 'looter'] };
-const solo = (spec, level, seed) => { B.ENCOUNTERS.__tank.level = level; return B.createBattle({ encounter: '__tank', level, main: 'warrior', seed: seed || 17, party: [{ cls: 'warrior', spec, level, race: 'human' }] }); };
+const solo = (spec, level, seed) => { B.ENCOUNTERS.__tank.level = level; return B.createBattle({ encounter: '__tank', level, main: 'warrior', seed: seed || 17, party: green([{ cls: 'warrior', spec, level, race: 'human' }]) }); };
 
 ok('Defensive Stance (Protection from 10): damage taken −10%, own damage −10%, threat ×1.3 — as Classic', () => {
   const h = solo('prot', 10).heroes[0];
@@ -25,7 +26,7 @@ ok('tank AI alone (owner 2026-12-09): Rend on its target, no Sunder stacking (no
 });
 ok('tank AI in a party still stacks Sunder Armor for threat', () => {
   let sunder = 0;
-  for (let seed = 1; seed <= 5; seed++) { const st = B.createBattle({ encounter: 'vancleef', level: 19, main: 'warrior', seed, party: [{ cls: 'warrior', spec: 'prot', level: 19, race: 'human' }, { cls: 'mage', spec: 'fire', level: 19 }, { cls: 'priest', spec: 'holy', level: 19 }] }); sunder += skillsOf(st, st.heroes[0], 3000).filter(x => x === 'sunder').length; }
+  for (let seed = 1; seed <= 5; seed++) { const st = B.createBattle({ encounter: 'vancleef', level: 19, main: 'warrior', seed, party: green([{ cls: 'warrior', spec: 'prot', level: 19, race: 'human' }, { cls: 'mage', spec: 'fire', level: 19 }, { cls: 'priest', spec: 'holy', level: 19 }]) }); sunder += skillsOf(st, st.heroes[0], 3000).filter(x => x === 'sunder').length; }
   assert.ok(sunder >= 3, 'sunder ' + sunder);
 });
 ok('tank AI: at 60+ rage alone Heroic Strike is used after the main threat abilities, never Sunder Armor', () => {
@@ -37,11 +38,12 @@ ok('tank AI: at 60+ rage alone Heroic Strike is used after the main threat abili
 ok('Protection attack is about 65% of Arms (Classic: same strength, one-hander and shield instead of a two-hander)', () => {
   const W = B.CLASSES.warrior.specs, r = W.prot.atk / W.arms.atk; assert.ok(r >= 0.6 && r <= 0.7, String(r));
 });
-ok('levelling (sim_tank.cjs pass): Protection alone in the reference gear of its level (SLOT-01 PR 2) beats two enemies of its level at 10, 14 and 20 in at least 70% of fights', () => {
-  const REF = require('./lib_reference_gear.cjs')(B);
-  for (const [L, mob] of [[10, 'youngGoretusk'], [14, 'murlocWarrior'], [20, 'fleshEater']]) {
+/* STAT-01 Э3: the green Classic set of the level (lib_green_outfit.cjs) instead of the SLOT-01 reference gear, which gives stats and no
+   weapon; at 14 Defias Looter (Classic 13–14) — Murloc Warrior is a 15–16 creature and hits 30% above the level. */
+ok('levelling (sim_tank.cjs pass): Protection alone in the green set of its level beats two enemies of its level at 10, 14 and 20 in at least 70% of fights', () => {
+  for (const [L, mob] of [[10, 'youngGoretusk'], [14, 'looter'], [20, 'fleshEater']]) {
     B.ENCOUNTERS.__tank.level = L; B.ENCOUNTERS.__tank.enemies = [mob, mob]; let w = 0;
-    for (let s = 0; s < 30; s++) { const st = B.createBattle({ encounter: '__tank', level: L, main: 'warrior', seed: s * 7919 + 17, party: [{ cls: 'warrior', spec: 'prot', level: L, race: 'human', statBonuses: REF.bonuses('warrior', 'prot', L) }] }); let g = 0; while (!st.over && g++ < 8000) B.step(st); w += st.result === 'win'; }
+    for (let s = 0; s < 30; s++) { const st = B.createBattle({ encounter: '__tank', level: L, main: 'warrior', seed: s * 7919 + 17, party: green([{ cls: 'warrior', spec: 'prot', level: L, race: 'human' }]) }); let g = 0; while (!st.over && g++ < 8000) B.step(st); w += st.result === 'win'; }
     assert.ok(w >= 21, L + ': ' + w + '/30');
   }
   B.ENCOUNTERS.__tank.enemies = ['looter', 'looter'];
