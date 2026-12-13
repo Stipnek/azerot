@@ -22,7 +22,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 ### Checks run (on the last commit)
 
 - Node `scripts/test_*.cjs`: **82 of 82 pass**. `build_game.py`, `test_world_content_snapshot.py` (matches), `check_source_edits.py`, `test_no_version_names.cjs` ok.
-- Browser suites `scripts/test_*browser*.py`: see the commit message / session report for the result.
+- Browser suites `scripts/test_*browser*.py` on `4ad26fa` (synthetic saves): **33 of 35 pass**. `test_elite_frame_browser` expected the old db4 leader «Капитан Братства»; fixed (`4eaf1ac`, now Defias Henchman). **`test_quest_pull_browser` red, already before the buff change** (same failure on `88e5fd7`): the test hero is a level-24 Protection warrior in the level-1 starter kit (Worn Shortsword); on Classic numbers it deals ~71 per turn and wins only about half of the fights against five level-7 Kobold Miners (node: 5 of 10), so the pull fight (3 + 2 + 1) is lost. Not tuned: the game has no real level-appropriate warrior items yet (vendor and Deadmines catalogue items are invented, rule 14; real items come with Э8 / LOOT-04). Tail Х15 in PLAN.
 
 ### Next
 
