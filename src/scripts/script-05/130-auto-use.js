@@ -18,8 +18,15 @@
   /* Bug hunt 2026-11-28, finding 1.1 (PLAY-11, PLAY-19): spell casters whose auto-attack is a melee staff (training mage, priest,
      warlock and druid; Balance and Restoration druids) stay at range. On their turn they cast; the staff swing (melee) happens
      only on a turn with no spell cast, e.g. out of mana. A root then stops only that swing, not the spells; nets target melee heroes. */
+  /* Решение 5 (Classic): у мага, жреца и чернокнижника дальняя автоатака — только с жезлом (выстрел перед заклинанием каждый ход, 170);
+     без жезла — удар посохом вблизи и только в ход без заклинания (casterTurn). */
+  function heroAuto(h) {
+    const a = autoOf(h.cls, h.spec);
+    if (h.pet || !h.classic || ['mage', 'priest', 'warlock'].indexOf(h.cls) === -1) return a;
+    return hasWand(h) ? (a.ranged ? a : AUTO[h.cls]) : TRAINING_STAFF;
+  }
   function casterStaff(h) {
-    if (!h || h.pet || autoOf(h.cls, h.spec).ranged) return false;
+    if (!h || h.pet || heroAuto(h).ranged) return false;
     return h.cls === 'mage' || h.cls === 'priest' || h.cls === 'warlock' || (h.cls === 'druid' && h.spec !== 'bear' && h.spec !== 'cat');
   }
   function casterTurn(st, u) {
@@ -46,12 +53,12 @@
     }
     if (opt && opt.healOnly) return false;
     if (st.pal && paladinNoAttack(h)) return false; /* под Божественной защитой и Благословением защиты оружием не бьют (Classic) */
-    const a = autoOf(h.cls, h.spec), tank = h.role === 'tank', n = a.hits || 1;
+    const a = heroAuto(h), tank = h.role === 'tank', n = a.hits || 1, wand = hasWand(h) && a.ranged;
     let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : focusEnemy(st);
     emit(st, { t: 'auto', src: h.id, name: a.name, icon: a.icon });
     for (let i = 0; i < n; i++) {
       if (t.hp <= 0) { if (!alive(st.enemies).length) break; t = tank ? tankTarget(st, h) : focusEnemy(st); }
-      damage(st, h, t, (classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары хода (classicHit, 120) */
+      damage(st, h, t, (wand || classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, wand: wand, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары хода (classicHit, 120) */
     }
   }
 

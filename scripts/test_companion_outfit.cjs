@@ -29,7 +29,7 @@ ok('every class and spec has a weapon at every level and rarity; the weapon fits
   for (const cls of Object.keys(B.CLASSES)) for (const spec of Object.keys(B.CLASSES[cls].specs)) for (let q = 0; q < 5; q++) for (let l = 1; l <= 60; l++) {
     const o = B.companionOutfit(cls, spec, l, q), w = o.weapons, where = cls + ' ' + spec + ' q' + q + ' L' + l;
     assert.ok(w.main && w.main.speed > 0 && w.main.dmg[1] >= w.main.dmg[0], where + ' main');
-    if (cls === 'hunter') assert.ok(w.ranged, where + ' ranged'); else assert.equal(w.ranged, null, where);
+    if (cls === 'hunter') assert.ok(w.ranged, where + ' ranged'); else if (['mage', 'priest', 'warlock'].includes(cls)) assert.ok(w.ranged === null || w.ranged.weaponType === 'wand', where + ' wand'); else assert.equal(w.ranged, null, where);
     if ((cls === 'warrior' && spec === 'prot') || (cls === 'paladin' && (spec === 'prot' || spec === 'holy'))) assert.equal(w.main.twoHand, false, where + ' one hand and shield');
     if (cls === 'rogue') assert.equal(w.main.twoHand, false, where);
     if (cls === 'rogue' && l >= 10) assert.ok(w.off, where + ' dual wield from 10'); else if (cls === 'rogue') assert.equal(w.off, null, where);

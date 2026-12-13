@@ -91,6 +91,10 @@
     if (auto && !ranged && c.off) amt += blow(c.off) * CLASSIC.OFF_HAND_DAMAGE;
     return amt;
   }
+  /* Решение 5 («с жезлом — выстрел и заклинание в ход»): один выстрел жезла за ход — урон жезла Classic, без силы атаки; магия,
+     крит — дальний (ловкость), ×1,5; Специализация на жезлах — autoMul. */
+  function hasWand(h) { return !!(h && !h.pet && h.classic && h.classic.ranged && h.classic.ranged.kind === 'wand'); }
+  function wandShot(st, h) { const w = h.classic.ranged; return (w.min + st.rnd() * (w.max - w.min)) * (h.autoMul || 1); }
   function damage(st, src, tgt, mult, opt) {
     if (src.side === 'hero' && tgt.side === 'enemy' && tgt.effects.some(function (f) { return f.kind === 'mc'; })) return 0; /* Контроль над разумом: подконтрольный враг сейчас на стороне отряда */
     opt = opt || {};
@@ -129,13 +133,13 @@
     const classicPhys = classicBlow(src, type);
     /* Э2б (раздел 18): заклинание героя с рангом Classic бьёт от числа своего ранга (часть d или тик o), с разбросом ранга; остальное —
        от силы опорного заклинания (atk) с его разбросом. Тик по времени не разбросан. */
-    const part = !classicPhys && spellPart(src, opt, opt.dot ? 'o' : 'd');
+    const part = !classicPhys && !opt.wand && spellPart(src, opt, opt.dot ? 'o' : 'd');
     const spread = part ? (opt.dot ? 0 : part.spread || 0) : src.spellSpread === undefined ? 0.1 : opt.dot ? 0 : src.spellSpread;
-    let amt = (classicPhys ? classicHit(st, src, opt) : (part ? part.ref * src.atk / src.atkBase : src.atk) * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
+    let amt = (opt.wand ? wandShot(st, src) : classicPhys ? classicHit(st, src, opt) : (part ? part.ref * src.atk / src.atkBase : src.atk) * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
-    const crit = !!cbEff || !opt.noCrit && st.rnd() < (type === 'magic' ? spellCritOf(src) : (src.crit || 0)) + (src.effects && src.effects.some(function (f) { return f.kind === 'combust'; }) ? 0.4 : 0) + (opt.critBonus || 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0) + (src.shatter && tgt.effects.some(function (f) { return f.kind === 'slow' || f.kind === 'stun'; }) ? 0.4 : 0);
+    const crit = !!cbEff || !opt.noCrit && st.rnd() < (type === 'magic' && !opt.wand ? spellCritOf(src) : (src.crit || 0)) + (src.effects && src.effects.some(function (f) { return f.kind === 'combust'; }) ? 0.4 : 0) + (opt.critBonus || 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0) + (src.shatter && tgt.effects.some(function (f) { return f.kind === 'slow' || f.kind === 'stun'; }) ? 0.4 : 0);
     if (crit) amt *= (src.proto ? protoCritMul(src, opt) : classicPhys ? Math.max(CLASSIC.CRIT_MULTIPLIER.physical, src.critMul || 0) : (src.critMul || 1.5)); /* решение 9: физический крит ×2 */
     if (src.proto) amt *= protoWeaponMul(src, opt);
     if (src.wt) amt *= talentDmgMul(src, opt, tgt);

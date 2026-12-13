@@ -8,9 +8,9 @@ Owner 2026-12-12: a companion is as strong as if fully dressed in its quality �
 |---|---|---|---|---|
 | poor | ×0.832 | ×0.0 | ×0.588 | measured |
 | uncommon | ×1 | ×1 | ×1 | base |
-| rare | ×1.071 | ×1.338 | ×1.209 | one step |
-| epic | ×1.146 | ×1.79 | ×1.461 | two steps |
-| legendary | ×1.166 | ×1.925 | ×1.532 | 2.25 steps |
+| rare | ×1.071 | ×1.338 | ×1.215 | one step |
+| epic | ×1.146 | ×1.79 | ×1.477 | two steps |
+| legendary | ×1.166 | ×1.925 | ×1.55 | 2.25 steps |
 
 The best green items (`#N` — item entry, Wowhead Classic https://www.wowhead.com/classic/item=N; `LN` — item level; levels 10, 30, 60):
 
@@ -32,9 +32,9 @@ The best green items (`#N` — item entry, Wowhead Classic https://www.wowhead.c
 - mage intellect, L10: back Rat Cloth Cloak #2284 L10; chest Ancestral Tunic #3292 L8; hands Adept's Gloves #4768 L10; waist Rat Cloth Belt #2283 L10; legs Handstitched Linen Britches #4309 L9; feet Barbaric Cloth Boots #3307 L10; finger The 1 Ring #8350 L10; finger The 1 Ring #8350 L10
 - mage intellect, L30: head Nightsky Cowl #4039 L30; neck Crystal Starfire Medallion #5003 L26; shoulder Nightsky Mantle #4718 L30; back Cloak of Rot #4462 L26; chest Green Silk Armor #7065 L28; wrist Nightsky Wristbands #6407 L28; hands Nightsky Gloves #4040 L29; waist Crimson Silk Belt #7055 L30; legs Silver-thread Pants #4037 L25; feet Boots of the Enchanter #4325 L30; finger Skull Ring #3739 L25; finger Skull Ring #3739 L25
 - mage intellect, L60: head Elunarian Diadem #14460 L58; neck Opaline Medallion #16623 L57; shoulder Elunarian Spaulders #14463 L57; back Cerise Drape #15804 L56; chest Arcane Armor #8283 L56; wrist Shizzle's Nozzle Wiper #11917 L55; hands Elunarian Handgrips #14461 L57; waist Elunarian Belt #14465 L55; legs Elunarian Sarong #14462 L57; feet Runecloth Boots #13864 L51; finger Glowing Crystal Ring #18402 L57; finger Glowing Crystal Ring #18402 L57
-- mage weapons, L10: twoHand Staff of Conjuring #1933 L10; oneHand Giant Tarantula Fang #1287 L10
-- mage weapons, L30: twoHand Bloodscalp Channeling Staff #1998 L28; oneHand Broad Bladed Knife #12247 L27
-- mage weapons, L60: twoHand Stoneflower Staff #18353 L56; oneHand Beaststalker Blade #15782 L60
+- mage weapons, L10: twoHand Staff of Conjuring #1933 L10; oneHand Giant Tarantula Fang #1287 L10; ranged Lesser Magic Wand #11287 L5
+- mage weapons, L30: twoHand Bloodscalp Channeling Staff #1998 L28; oneHand Broad Bladed Knife #12247 L27; ranged Greater Mystic Wand #11290 L30
+- mage weapons, L60: twoHand Stoneflower Staff #18353 L56; oneHand Beaststalker Blade #15782 L60; ranged Smokey's Fireshooter #16993 L60
 - paladin intellect, L10: back Rat Cloth Cloak #2284 L10; chest Wax-polished Armor #6195 L10; hands Fine Leather Gloves #2312 L10; waist Silver Defias Belt #832 L10; legs Runed Copper Pants #3473 L8; feet Brackwater Boots #3302 L10; finger The 1 Ring #8350 L10; finger The 1 Ring #8350 L10
 - paladin intellect, L30: head Mail Combat Headguard #4077 L30; neck Crystal Starfire Medallion #5003 L26; shoulder Mail Combat Spaulders #6404 L30; back Cloak of Rot #4462 L26; chest Onyx Shredder Plate #5755 L30; wrist Steel-clasped Bracers #4534 L29; hands Slayer's Gloves #14754 L24; waist Breakwater Girdle #15404 L18; legs Silvered Bronze Leggings #10423 L26; feet Mail Combat Boots #4076 L30; finger Skull Ring #3739 L25; finger Skull Ring #3739 L25
 - paladin intellect, L60: head Scarab Plate Helm #18480 L55; neck Opaline Medallion #16623 L57; shoulder Vanguard Pauldrons #14860 L51; back Cerise Drape #15804 L56; chest Vanguard Breastplate #14854 L54; wrist Gallant's Wristguards #18459 L55; hands Emerald Mist Gauntlets #15795 L58; waist Warleader's Belt #14864 L54; legs Vanguard Legplates #14859 L52; feet Warleader's Greaves #14865 L55; finger Glowing Crystal Ring #18402 L57; finger Glowing Crystal Ring #18402 L57
@@ -47,9 +47,9 @@ The best green items (`#N` — item entry, Wowhead Classic https://www.wowhead.c
 - priest intellect, L10: back Rat Cloth Cloak #2284 L10; chest Ancestral Tunic #3292 L8; hands Adept's Gloves #4768 L10; waist Rat Cloth Belt #2283 L10; legs Handstitched Linen Britches #4309 L9; feet Barbaric Cloth Boots #3307 L10; finger The 1 Ring #8350 L10; finger The 1 Ring #8350 L10
 - priest intellect, L30: head Nightsky Cowl #4039 L30; neck Crystal Starfire Medallion #5003 L26; shoulder Nightsky Mantle #4718 L30; back Cloak of Rot #4462 L26; chest Green Silk Armor #7065 L28; wrist Nightsky Wristbands #6407 L28; hands Nightsky Gloves #4040 L29; waist Crimson Silk Belt #7055 L30; legs Silver-thread Pants #4037 L25; feet Boots of the Enchanter #4325 L30; finger Skull Ring #3739 L25; finger Skull Ring #3739 L25
 - priest intellect, L60: head Elunarian Diadem #14460 L58; neck The Eye of Zuldazar #19591 L60; shoulder Elunarian Spaulders #14463 L57; back Cerise Drape #15804 L56; chest Arcane Armor #8283 L56; wrist Shizzle's Nozzle Wiper #11917 L55; hands Elunarian Handgrips #14461 L57; waist Elunarian Belt #14465 L55; legs Elunarian Sarong #14462 L57; feet Runecloth Boots #13864 L51; finger Glowing Crystal Ring #18402 L57; finger Glowing Crystal Ring #18402 L57
-- priest weapons, L10: twoHand Staff of Conjuring #1933 L10; oneHand Driftwood Club #1394 L10
-- priest weapons, L30: twoHand Bloodscalp Channeling Staff #1998 L28; oneHand Broad Bladed Knife #12247 L27
-- priest weapons, L60: twoHand Stoneflower Staff #18353 L56; oneHand Skilled Fighting Blade #12062 L60
+- priest weapons, L10: twoHand Staff of Conjuring #1933 L10; oneHand Driftwood Club #1394 L10; ranged Lesser Magic Wand #11287 L5
+- priest weapons, L30: twoHand Bloodscalp Channeling Staff #1998 L28; oneHand Broad Bladed Knife #12247 L27; ranged Greater Mystic Wand #11290 L30
+- priest weapons, L60: twoHand Stoneflower Staff #18353 L56; oneHand Skilled Fighting Blade #12062 L60; ranged Smokey's Fireshooter #16993 L60
 - rogue agility, L10: back Buckskin Cape #1355 L10; chest Tribal Vest #3288 L8; hands Ceremonial Leather Gloves #3314 L10; waist Wendigo Collar #2899 L10; legs Tribal Pants #3287 L7; feet Embossed Leather Boots #2309 L10; finger The 1 Ring #8350 L10; finger The 1 Ring #8350 L10
 - rogue agility, L30: head Humbert's Helm #4724 L25; neck Wolfpack Medallion #5754 L26; shoulder Barbaric Shoulders #5964 L30; back Hawkeye's Cloak #14593 L30; chest Dusky Leather Armor #7374 L30; wrist Hawkeye's Bracers #14590 L30; hands Insignia Gloves #6408 L29; waist Windborne Belt #6719 L30; legs Dusky Leather Leggings #7373 L28; feet Insignia Boots #4055 L29; finger Defias Renegade Ring #1076 L20; finger Defias Renegade Ring #1076 L20
 - rogue agility, L60: head Pridelord Halo #14676 L53; neck Zandalarian Shadow Talisman #19614 L60; shoulder Duskwing Mantle #16995 L60; back Deep River Cloak #15789 L56; chest Wicked Leather Armor #15085 L56; wrist Traveler's Bracers #8295 L51; hands Blight Leather Gloves #15708 L58; waist Wicked Leather Belt #15088 L55; legs Pridelord Pants #14677 L53; feet Swiftfoot Treads #15861 L60; finger Ring of Living Stone #18400 L57; finger Ring of Living Stone #18400 L57
@@ -59,9 +59,9 @@ The best green items (`#N` — item entry, Wowhead Classic https://www.wowhead.c
 - warlock intellect, L10: back Rat Cloth Cloak #2284 L10; chest Ancestral Tunic #3292 L8; hands Adept's Gloves #4768 L10; waist Rat Cloth Belt #2283 L10; legs Handstitched Linen Britches #4309 L9; feet Barbaric Cloth Boots #3307 L10; finger The 1 Ring #8350 L10; finger The 1 Ring #8350 L10
 - warlock intellect, L30: head Nightsky Cowl #4039 L30; neck Crystal Starfire Medallion #5003 L26; shoulder Nightsky Mantle #4718 L30; back Cloak of Rot #4462 L26; chest Green Silk Armor #7065 L28; wrist Nightsky Wristbands #6407 L28; hands Nightsky Gloves #4040 L29; waist Crimson Silk Belt #7055 L30; legs Silver-thread Pants #4037 L25; feet Boots of the Enchanter #4325 L30; finger Skull Ring #3739 L25; finger Skull Ring #3739 L25
 - warlock intellect, L60: head Elunarian Diadem #14460 L58; neck Opaline Medallion #16623 L57; shoulder Elunarian Spaulders #14463 L57; back Cerise Drape #15804 L56; chest Arcane Armor #8283 L56; wrist Shizzle's Nozzle Wiper #11917 L55; hands Elunarian Handgrips #14461 L57; waist Elunarian Belt #14465 L55; legs Elunarian Sarong #14462 L57; feet Runecloth Boots #13864 L51; finger Glowing Crystal Ring #18402 L57; finger Glowing Crystal Ring #18402 L57
-- warlock weapons, L10: twoHand Staff of Conjuring #1933 L10; oneHand Giant Tarantula Fang #1287 L10
-- warlock weapons, L30: twoHand Bloodscalp Channeling Staff #1998 L28; oneHand Broad Bladed Knife #12247 L27
-- warlock weapons, L60: twoHand Stoneflower Staff #18353 L56; oneHand Beaststalker Blade #15782 L60
+- warlock weapons, L10: twoHand Staff of Conjuring #1933 L10; oneHand Giant Tarantula Fang #1287 L10; ranged Lesser Magic Wand #11287 L5
+- warlock weapons, L30: twoHand Bloodscalp Channeling Staff #1998 L28; oneHand Broad Bladed Knife #12247 L27; ranged Greater Mystic Wand #11290 L30
+- warlock weapons, L60: twoHand Stoneflower Staff #18353 L56; oneHand Beaststalker Blade #15782 L60; ranged Smokey's Fireshooter #16993 L60
 - warrior strength, L10: back Buckskin Cape #1355 L10; chest Wax-polished Armor #6195 L10; hands Veteran Gloves #2980 L10; waist Silver Defias Belt #832 L10; legs Veteran Leggings #2978 L10; feet Brackwater Boots #3302 L10; finger The 1 Ring #8350 L10; finger The 1 Ring #8350 L10
 - warrior strength, L30: head Slayer's Skullcap #14753 L28; neck Wolfpack Medallion #5754 L26; shoulder Barbaric Iron Shoulders #7913 L27; back Hawkeye's Cloak #14593 L30; chest Slayer's Surcoat #14751 L28; wrist Enduring Bracers #14759 L29; hands Enduring Gauntlets #14764 L30; waist Mail Combat Belt #4717 L29; legs Slayer's Pants #14757 L27; feet Trouncing Boots #4464 L27; finger Band of the Fist #17694 L25; finger Band of the Fist #17694 L25
 - warrior strength, L60: head Imperial Plate Helm #12427 L54; neck Strength of Mugamba #19574 L60; shoulder Warleader's Shoulders #14868 L56; back Weighted Cloak #20693 L55; chest Imperial Plate Chest #12422 L55; wrist Shining Armplates #15797 L59; hands Warleader's Gauntlets #14863 L55; waist Gearforge Girdle #15709 L58; legs Warleader's Leggings #14867 L57; feet Imperial Plate Boots #12426 L54; finger Ring of Living Stone #18400 L57; finger Ring of Living Stone #18400 L57

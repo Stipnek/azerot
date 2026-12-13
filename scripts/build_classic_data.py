@@ -241,10 +241,10 @@ ARMOR_SLOTS = (('head', (1,)), ('neck', (2,)), ('shoulder', (3,)), ('back', (16,
                ('waist', (6,)), ('legs', (7,)), ('feet', (8,)), ('finger', (11,)), ('finger', (11,)))
 ARMOR_SUBCLASS = {'cloth': 1, 'leather': 2, 'mail': 3, 'plate': 4}
 WEAPON_SUBCLASS = {0: 'axe', 1: 'axe2h', 2: 'bow', 3: 'gun', 4: 'mace', 5: 'mace2h', 6: 'polearm', 7: 'sword', 8: 'sword2h',
-                   10: 'staff', 13: 'fist', 15: 'dagger', 18: 'crossbow'}
+                   10: 'staff', 13: 'fist', 15: 'dagger', 18: 'crossbow', 19: 'wand'}
 WEAPON_KIND = {'axe2h': 'axe', 'mace2h': 'mace', 'sword2h': 'sword'}   # the game's weaponType of an item
 TWO_HAND = {'axe2h', 'mace2h', 'sword2h', 'polearm', 'staff'}
-RANGED = {'bow', 'gun', 'crossbow'}
+RANGED = {'bow', 'gun', 'crossbow', 'wand'}
 EVIDENCE_LEVELS = (10, 30, 60)
 JUNK = re.compile(r'Monster - |Gamemaster|\bGM\b|Deprecated|\bTest\b|\bTEST\b|\[PH\]|\bOLD\b|\bUnused\b', re.I)
 

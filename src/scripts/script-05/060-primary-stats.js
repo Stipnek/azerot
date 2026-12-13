@@ -35,6 +35,7 @@
   /* Weapon numbers of an item for CLASSIC.weaponHit: { min, max, speed, type }; type = the normalization class of the item
      (Unit::GetAPMultiplier: dagger 1.7, one hand 2.4, two hand 3.3, ranged 2.8). null when the item carries no Classic numbers. */
   const RANGED_WEAPONS = Object.freeze(['bow', 'gun', 'crossbow', 'thrown', 'wand']);
+  const WAND_CLASSES = Object.freeze(['mage', 'priest', 'warlock']);
   function classicWeapon(item) {
     if (!item || !Array.isArray(item.dmg) || !(item.speed > 0)) return null;
     const min = Number(item.dmg[0]), max = Number(item.dmg[1]);
@@ -72,7 +73,7 @@
     const dual = CLASSIC_OUTFITS.dualWield[cls] && l >= CLASSIC_OUTFITS.dualWield[cls];
     const shield = CLASSIC_OUTFITS.shieldClasses.indexOf(cls) !== -1 && (spec === 'prot' || (cls === 'paladin' && spec === 'holy'));
     const oneHanded = cls === 'rogue' || (cls === 'warrior' && spec === 'fury' && dual);
-    const weapons = { main: oneHanded || shield ? pick('oneHand') : pick('twoHand') || pick('oneHand'), off: oneHanded && dual ? pick('oneHand') : null, ranged: cls === 'hunter' ? pick('ranged') : null };
+    const weapons = { main: oneHanded || shield ? pick('oneHand') : pick('twoHand') || pick('oneHand'), off: oneHanded && dual ? pick('oneHand') : null, ranged: cls === 'hunter' || WAND_CLASSES.indexOf(cls) !== -1 ? pick('ranged') : null }; /* охотник — лук; маг, жрец, чернокнижник — жезл (решение 5) */
     if (shield) { const sh = CLASSIC_OUTFITS.shield[q][l - 1]; if (sh) { bonuses.armorFlat += sh[0]; ['strength', 'agility', 'stamina', 'intellect', 'spirit'].forEach(function (k, i) { bonuses[k] += sh[i + 1]; }); } }
     /* Сила заклинаний комплекта (владелец 2026-12-13): у заклинателя (главная характеристика — интеллект) — синий комплект
        Classic уровня × шаг качества (classic-outfits.json spellPower); лекарь носит вещи на лечение, у них урона заклинаний меньше. */
