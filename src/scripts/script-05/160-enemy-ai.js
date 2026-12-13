@@ -197,7 +197,7 @@
         damage(st, e, t, 1.0); return;
       }
       case 'summoner': {
-        const add = ENEMIES[e.key].add || 'gnollRunt';
+        const add = ENEMIES[e.key].add; /* призыв — подмога своего места в Classic (Фангор — воины Темношкуров, Мор'Ладим — скелеты) */
         [['s1', 0.6], ['s2', 0.3]].forEach(function (x) {
           if (!e.flags[x[0]] && pct(e) <= x[1]) {
             e.flags[x[0]] = true; spawnEnemy(st, add);

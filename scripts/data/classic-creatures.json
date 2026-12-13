@@ -15,6 +15,10 @@
    "entry": 2253,
    "basis": "name"
   },
+  "al_mage": {
+   "entry": 2255,
+   "basis": "name"
+  },
   "al_nagaz": {
    "entry": 2320,
    "basis": "named"
@@ -48,9 +52,33 @@
    "basis": "quest",
    "quest": 504
   },
+  "blackRavager": {
+   "entry": 628,
+   "basis": "name"
+  },
+  "blackrockGrunt": {
+   "entry": 440,
+   "basis": "name"
+  },
+  "blackrockSentry": {
+   "entry": 4065,
+   "basis": "name"
+  },
+  "blackrockShadowcaster": {
+   "entry": 436,
+   "basis": "name"
+  },
+  "blackrockTracker": {
+   "entry": 615,
+   "basis": "name"
+  },
   "bluegillRaider": {
    "entry": 1418,
    "basis": "name-en"
+  },
+  "carrionRecluse": {
+   "entry": 949,
+   "basis": "name"
   },
   "cookie": {
    "entry": 645,
@@ -59,6 +87,27 @@
   "courier": {
    "entry": 550,
    "basis": "name-en"
+  },
+  "coyote": {
+   "entry": 834,
+   "basis": "name-en",
+   "nameRuSource": "Wowhead Classic ruRU npc/834: «Койот» (no ruRU name in MaNGOS Zero)"
+  },
+  "defiasBandit": {
+   "entry": 116,
+   "basis": "name"
+  },
+  "defiasHenchman": {
+   "entry": 594,
+   "basis": "name"
+  },
+  "defiasSmuggler": {
+   "entry": 95,
+   "basis": "name"
+  },
+  "defiasThug": {
+   "entry": 38,
+   "basis": "name"
   },
   "dw_morladim": {
    "entry": 522,
@@ -72,6 +121,18 @@
   "fangore": {
    "entry": 703,
    "basis": "named"
+  },
+  "fetidCorpse": {
+   "entry": 1270,
+   "basis": "name"
+  },
+  "fleshEater": {
+   "entry": 3,
+   "basis": "name"
+  },
+  "fleshripper": {
+   "entry": 1109,
+   "basis": "name"
   },
   "garrick": {
    "entry": 103,
@@ -158,6 +219,29 @@
    "entry": 511,
    "basis": "name-en"
   },
+  "koboldLaborer": {
+   "entry": 80,
+   "basis": "quest",
+   "quest": 21
+  },
+  "koboldMiner": {
+   "entry": 40,
+   "basis": "name"
+  },
+  "koboldTunneler": {
+   "entry": 475,
+   "basis": "name"
+  },
+  "koboldVermin": {
+   "entry": 6,
+   "basis": "quest",
+   "quest": 7
+  },
+  "koboldWorker": {
+   "entry": 257,
+   "basis": "quest",
+   "quest": 15
+  },
   "looter": {
    "entry": 590,
    "basis": "name-en"
@@ -168,6 +252,10 @@
    "quest": 55,
    "meleeFromClassBase": "Melee damage in creature_template (193-249 at 1341 ms) is a placeholder shared by three caster bosses in MaNGOS Zero and CMaNGOS (classic-db z2815); no other source gives it (warcraft.wiki.gg lists only spells). Owner 2026-12-13: use the emulator formula for its level and class."
   },
+  "morgan": {
+   "entry": 473,
+   "basis": "named"
+  },
   "morganth": {
    "entry": 397,
    "basis": "named"
@@ -176,9 +264,40 @@
    "entry": 126,
    "basis": "name-en"
   },
+  "murlocFlesheater": {
+   "entry": 422,
+   "basis": "name"
+  },
   "murlocNetter": {
    "entry": 513,
    "basis": "name-en"
+  },
+  "murlocNightcrawler": {
+   "entry": 544,
+   "basis": "name"
+  },
+  "murlocOracle": {
+   "entry": 517,
+   "basis": "quest",
+   "quest": 152
+  },
+  "murlocShorestriker": {
+   "entry": 1083,
+   "basis": "name"
+  },
+  "murlocTidecaller": {
+   "entry": 545,
+   "basis": "name"
+  },
+  "murlocTidehunter": {
+   "entry": 127,
+   "basis": "quest",
+   "quest": 152
+  },
+  "murlocWarrior": {
+   "entry": 171,
+   "basis": "quest",
+   "quest": 152
   },
   "nightbaneRunner": {
    "entry": 205,
@@ -200,27 +319,93 @@
    "basis": "quest",
    "quest": 173
   },
+  "nightbaneWorgen": {
+   "entry": 898,
+   "basis": "name"
+  },
+  "oldMurkEye": {
+   "entry": 391,
+   "basis": "named"
+  },
   "pillager": {
    "entry": 589,
    "basis": "name-en"
+  },
+  "pirate": {
+   "entry": 657,
+   "basis": "name"
   },
   "plagueSpreader": {
    "entry": 604,
    "basis": "quest",
    "quest": 58
   },
+  "porcineEntourage": {
+   "entry": 390,
+   "basis": "name"
+  },
   "princess": {
    "entry": 330,
    "basis": "named"
+  },
+  "prowler": {
+   "entry": 118,
+   "basis": "quest",
+   "quest": 52
+  },
+  "pygmyVenomSpider": {
+   "entry": 539,
+   "basis": "quest",
+   "quest": 245
   },
   "rabidDireWolf": {
    "entry": 565,
    "basis": "quest",
    "quest": 226
   },
+  "redridgeBrute": {
+   "entry": 426,
+   "basis": "quest",
+   "quest": 124
+  },
+  "redridgeDrudger": {
+   "entry": 580,
+   "basis": "name"
+  },
+  "redridgeMongrel": {
+   "entry": 423,
+   "basis": "quest",
+   "quest": 246
+  },
+  "redridgeMystic": {
+   "entry": 430,
+   "basis": "quest",
+   "quest": 124
+  },
+  "redridgePoacher": {
+   "entry": 424,
+   "basis": "quest",
+   "quest": 246
+  },
   "rhahkzor": {
    "entry": 644,
    "basis": "named"
+  },
+  "riverpawGnoll": {
+   "entry": 117,
+   "basis": "name"
+  },
+  "riverpawMiner": {
+   "entry": 1426,
+   "basis": "name"
+  },
+  "riverpawOutrunner": {
+   "entry": 478,
+   "basis": "name"
+  },
+  "riverpawRunt": {
+   "entry": 97,
+   "basis": "name"
   },
   "rr_bchampion": {
    "entry": 435,
@@ -234,6 +419,18 @@
   "shadowServant": {
    "entry": 819,
    "basis": "name-en"
+  },
+  "shadowhideBrute": {
+   "entry": 432,
+   "basis": "name"
+  },
+  "shadowhideGnoll": {
+   "entry": 433,
+   "basis": "name"
+  },
+  "shadowhideWarrior": {
+   "entry": 568,
+   "basis": "name"
   },
   "shredder": {
    "entry": 642,
@@ -282,9 +479,22 @@
    "entry": 643,
    "basis": "named"
   },
+  "splinterFistWarrior": {
+   "entry": 212,
+   "basis": "name"
+  },
   "stalvan": {
    "entry": 315,
    "basis": "named"
+  },
+  "starvingDireWolf": {
+   "entry": 213,
+   "basis": "quest",
+   "quest": 226
+  },
+  "stonetuskBoar": {
+   "entry": 113,
+   "basis": "name"
   },
   "tarantula": {
    "entry": 442,
@@ -293,6 +503,10 @@
   "tharilzun": {
    "entry": 486,
    "basis": "named"
+  },
+  "timberWolf": {
+   "entry": 69,
+   "basis": "name"
   },
   "trapper": {
    "entry": 504,
@@ -324,6 +538,32 @@
    "entry": 1051,
    "basis": "quest",
    "quest": 303
+  },
+  "wt_dmcenturion": {
+   "entry": 1036,
+   "basis": "name"
+  },
+  "wt_dmgrunt": {
+   "entry": 2102,
+   "basis": "quest",
+   "quest": 455
+  },
+  "wt_dmraider": {
+   "entry": 1034,
+   "basis": "name"
+  },
+  "wt_dmscout": {
+   "entry": 2103,
+   "basis": "quest",
+   "quest": 455
+  },
+  "wt_dmshadow": {
+   "entry": 1038,
+   "basis": "name"
+  },
+  "wt_dmswamp": {
+   "entry": 1035,
+   "basis": "name"
   },
   "wt_fen": {
    "entry": 1040,
@@ -417,40 +657,20 @@
    "basis": "quest",
    "quest": 52
   },
+  "youngGoretusk": {
+   "entry": 454,
+   "basis": "name"
+  },
+  "yowler": {
+   "entry": 518,
+   "basis": "named"
+  },
   "zzarcVul": {
    "entry": 300,
    "basis": "named"
   }
  },
  "unmapped": {
-  "al_wizard": "Syndicate Wizard 2319 (34–35), бьётся на 38–40",
-  "bloodhowl": "«Кровавый Рык» — нет в Classic (Moonrage Bloodhowler 1924 — Сребролесье)",
-  "boar": "«Лесной кабан» — такого существа нет; в Элвинне Stonetusk Boar 113 (5–6)",
-  "brack": "Brack 520 (19), бьётся на 14",
-  "defiasCaptain": "существа «Defias Captain» в Classic нет",
-  "dw_ghoul": "придуманное имя; Rotting Dead / Ravaging Corpse?",
-  "dw_ogre": "Splinter Fist Ogre (Vul’Gol)? имя другое",
-  "dw_shade": "придуманное имя",
-  "dw_skeleton": "придуманное имя; скелеты Сумеречного леса — Skeletal Warrior 48, Skeletal Mage 203",
-  "dw_spider": "цель cl_spiders — Pygmy Venom Web Spider 539 (18–19), бьётся на 20–25",
-  "dw_wolf": "цель cl_wolves — Starving Dire Wolf 213 (19–20), бьётся на 21–25",
-  "dw_worgen": "Nightbane Worgen 898 (26–27)? имя другое",
-  "gnollBrute": "Riverpaw Brute 124 (15–16), бьётся на 6",
-  "gnollMiner": "бьётся на 12–26 (Riverpaw Miner 1426 — 14–15)",
-  "gnollMystic": "Riverpaw Mystic 453 (18–19), бьётся на 6",
-  "gnollRunt": "бьётся на 10–26 (Riverpaw Runt 97 — 8–9)",
-  "goretusk": "Young Goretusk 454 (12–13) или Goretusk 157 (14–15); бьётся на 10–12",
-  "kobold": "одно имя на три существа квестов Элвинна: Kobold Vermin 6 (1–2), Kobold Worker 257 (3), Kobold Laborer 80 (3–4); бьётся на 2–7",
-  "moonChief": "«Главарь Луноречья» — придуманный главарь",
-  "murlocShaman": "в Classic у Западного края нет мурлока-шамана (Murloc Oracle 517?)",
-  "murlocWarrior": "Murloc Warrior 171 (15–16), бьётся на 13–21",
-  "orcGrunt": "«Воин Чёрной горы»: Blackrock Grunt 440 (19–20)? бьётся на 21–25",
-  "pirate": "Defias Pirate 657 (18–20), но бьётся и на 7",
-  "thief": "бьётся на 1–14; Defias Thug 38 (3–4) — только часть",
-  "trainingDummy": "учебный враг обучения (не существо Classic)",
-  "vulture": "в Западном крае Classic стервятников нет (Fleshripper)",
-  "wolf": "Timber Wolf 69 (2), но бьётся и на 10 (ef_frontier: Prowler 118)",
-  "wt_dmgrunt": "цель wt_gauntlet — Dragonmaw Grunt 2102 (20–21), бьётся на 21–32",
-  "wt_dmscout": "цель wt_gauntlet — Dragonmaw Scout 2103 (19–20), бьётся на 21–26"
+  "trainingDummy": "учебный враг обучения (не существо Classic)"
  }
 }
