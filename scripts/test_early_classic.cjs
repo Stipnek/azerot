@@ -11,7 +11,6 @@ for (const cls of ['mage', 'priest', 'warlock']) {
   assert.equal(B.autoOf(cls, null).name, 'Удар посохом'); assert.ok(!B.autoOf(cls, null).ranged, cls + ' staff is melee');
   assert.equal(B.autoOf(cls, B.CLASSES[cls].def).name, 'Удар жезлом', cls + ' from 15 the spec auto-attack is unchanged');
 }
-assert.ok(B.SOLO_ENEMY_CURVE.hp[0] > 1 && B.SOLO_ENEMY_CURVE.atk[0] > 1, 'level-1 solo enemies are set for an ability from level 1');
 // Damage share at level 2 against one enemy, 12 seeds: melee auto-attack about 55-65%; casters with mana never swing the staff (auto share 0).
 B.ENCOUNTERS.__early_t = { name: 't', place: 't', type: 'solo', size: 1, level: 2, enemies: ['kobold'] };
 for (const cls of ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', 'mage', 'warlock']) {

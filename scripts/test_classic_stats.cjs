@@ -133,8 +133,8 @@ assert.equal(rhahk.attackTime, 3.5);
 assert.equal(C.creatureAt('wt_bluegill', 21).health, Math.trunc(creatures.classLevel['1'][20][0] * creatures.creatures.wt_bluegill.healthMultiplier));
 assert.equal(C.creatureAt('al_warmonger', 40).health, Math.trunc(1524 * 3.03838)); // (40,1,1524,...)
 assert.equal(C.creatureAt('noSuchEnemy'), null);
-assert.deepEqual(creatures.classLevel['1'][59], [3052, 0, 3750, 252]); // (60,1,3052,0,33.6577,252,26,3750)
-assert.deepEqual(creatures.classLevel['8'][29], [737, 2175, 984, 44]); // (30,8,737,2175,11.9607,44,16,984)
+assert.deepEqual(creatures.classLevel['1'][59], [3052, 0, 3750, 252, 33.6577]); // (60,1,3052,0,33.6577,252,26,3750)
+assert.deepEqual(creatures.classLevel['8'][29], [737, 2175, 984, 44, 11.9607]); // (30,8,737,2175,11.9607,44,16,984)
 
 // 9. Mapping: every enemy of the game is either a Classic creature or listed as unmapped with its reason (scripts/data/classic-creatures.json);
 //    a mapped creature's Classic level range covers every level the enemy is fought at, within levelTolerance (one rule for all).
@@ -159,4 +159,14 @@ assert.match(read('scripts/core_sources.py'), /'CLASSIC_STATS': 'classic-stats\.
 assert.ok(load.source().includes(read('src/core/classic-stats.js').trim()), 'engine includes the actual Classic module source');
 assert.deepEqual(JSON.parse(JSON.stringify(B.classic.baseStats('dwarf', 'hunter', 60))), C.baseStats('dwarf', 'hunter', 60));
 assert.equal(B.classic.creatureAt('hogger').health, 730);
+// Э3: enemy in a fight — Classic creature numbers; outside its Classic level range damage and armor follow the class base (decision 2).
+{
+  const h = C.creatureInFight('hogger', 11), raw = C.creatureAt('hogger', 11);
+  assert.equal(h.health, raw.health); assert.equal(h.real, true);
+  assert.ok(Math.abs(h.perTurn - (raw.minDamage + raw.maxDamage) / 2 * 6 / raw.attackTime) < 1e-6, 'damage per turn = average hit × 6 s / attack time');
+  const u = C.creatureInFight('dw_skeleton', 30), base = creatures.classLevel['1'][29];
+  assert.equal(u.real, false); assert.equal(u.health, base[0]); assert.equal(u.armor, base[2]);
+  assert.ok(Math.abs(u.minDamage - (base[4] + base[3] / 14) * 2) < 1e-6, 'class base damage: (BaseDamage + AP/14) × attack time');
+  assert.ok(C.creatureInFight('hogger', 30).perTurn > h.perTurn * 2, 'Hogger pulled up to 30 hits like a level-30 creature');
+}
 console.log(`Classic stats: ${Object.keys(stats.levelStats).length} race/class tables, ${Object.keys(creatures.creatures).length} creatures mapped, ${Object.keys(mapping.unmapped).length} unmapped; formulas match MaNGOS Zero.`);

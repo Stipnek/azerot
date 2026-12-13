@@ -1,12 +1,3 @@
-  /* Владелец, 27 ноября: Мёртвые копи должны быть тяжеловаты — отряд из пяти героев уровня подземелья без снаряжения проходит их
-     примерно в половине попыток, с вещами главного героя или на пару уровней выше — уверенно. Множитель ХП и атаки врагов всех комнат подземелья;
-     замерено scripts/sim_campaign.cjs (раздел 4). Подземелья без записи — 1. */
-  const DUNGEON_CURVE = { deadmines: { hp: 1.15, atk: 1.15 } };
-  function dungeonCurve(encKey, kind) {
-    const e = ENCOUNTERS[encKey]; if (!e || e.type !== 'dungeon') return 1;
-    for (const id in DUNGEON_CURVE) { const d = DUNGEONS[id]; if (d && Array.isArray(d.rooms) && d.rooms.concat(d.optional || []).indexOf(encKey) >= 0) { const v = DUNGEON_CURVE[id][kind]; return Number.isFinite(v) && v > 0 ? v : 1; } }
-    return 1;
-  }
   const DUNGEONS = {
     deadmines: { name: 'Мёртвые копи', place: 'Западный край', type: 'dungeon', size: 5, level: 19, elite: true, scene: 'deadmines', rests: 1, xpNote: true, /* владелец, 27 ноября: пока один отдых за заход (отдых обновляет «Ни шагу назад») */
       rooms: ['dm_rhahk', 'dm_sneed', 'dm_gilnid', 'dm_smite', 'dm_green', 'vancleef'], optional: ['dm_cookie'],

@@ -151,14 +151,17 @@
     emit(st, { t: 'pull', id: e.id });
     return e;
   }
+  /* STAT-01 Э3: враг — существо Classic на уровне боя (CLASSIC.creatureInFight: ХП базы класса × множитель, урон и броня шаблона,
+     на чужом уровне — по базе класса; решение 2 к Э3). atk — средний урон ближнего боя за ход (удары за 6 с), от него множители
+     умений врага; armorValue — броня Classic (снижение по уровню атакующего в damage()). Манекены обучения — прежние числа. */
   function spawnEnemy(st, key) {
     const d = ENEMIES[key];
-    const elvl = ENCOUNTERS[st.encounter].level, ef = lvlFactor(elvl), gsc = groupScale(st), dummy = ENEMY_KIND.isTrainingTarget(d) || d.hp >= 1e8;
-    const solo = ENCOUNTERS[st.encounter].size === 1 && ENCOUNTERS[st.encounter].type !== 'dungeon' && !st.test;
-    const chp = dummy ? 1 : enemyCurve(elvl, 'hp', solo) * groupCurve(ENCOUNTERS[st.encounter], 'hp', st.encounter) * dungeonCurve(st.encounter, 'hp'), catk = dummy ? 1 : enemyCurve(elvl, 'atk', solo) * groupCurve(ENCOUNTERS[st.encounter], 'atk', st.encounter) * dungeonCurve(st.encounter, 'atk');
+    const elvl = ENCOUNTERS[st.encounter].level, dummy = ENEMY_KIND.isTrainingTarget(d) || d.hp >= 1e8;
+    const cr = dummy ? null : CLASSIC.creatureInFight(key, elvl), ef = lvlFactor(elvl);
+    const hp = cr ? cr.health : Math.round(d.hp * ef * 1.08);
     const e = {
       id: 'e' + (st.uid++), side: 'enemy', key, name: d.name, icon: d.icon, boss: !!d.boss, creature: d.creature, resist: d.resist ? Object.assign({}, d.resist) : null, immune: d.immune ? Object.assign({}, d.immune) : null,
-      maxHp: Math.round(d.hp * ef * gsc * 1.08 * chp), hp: Math.round(d.hp * ef * gsc * 1.08 * chp), atk: d.atk * ef * gsc * 1.06 * catk, armor: d.armor, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
+      maxHp: hp, hp: hp, atk: cr ? cr.perTurn : d.atk * ef * 1.06, armor: cr ? 0 : d.armor, armorValue: cr ? cr.armor : 0, classicCreature: cr ? cr.real : false, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
       eskills: d.skills || [], phases: d.phases || [], onDeath: d.onDeath || null,
       cd: {}, effects: [], tm: st.rnd() * 150, threat: {}, aggro: null, flags: {},
     };

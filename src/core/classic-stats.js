@@ -234,6 +234,27 @@
     };
   }
 
+  /* An enemy of the game at the level of its fight (STAT-01 E3, owner decision 2 to E3): health as the emulator (base of its unit
+     class at the level x multiplier); outside its Classic level range damage and armor follow the base of the class from its
+     nearest Classic level to the fight level (creature_template_classlevelstats: damage = (BaseDamage + BaseMeleeAttackPower / 14)
+     x attack time, armor = BaseArmor) — the emulator keeps template numbers there. A key without a Classic creature gets the plain
+     warrior-class creature of the level (DamageMultiplier 1, 2 s, max = 1.5 x min) until it is replaced by a real one (E3 step 2).
+     perTurn — the average melee damage of one turn (TURN_SECONDS / attack time swings). */
+  function classDamage(table, l, attackTime) { const r = table[l - 1]; return (r[4] + r[3] / 14) * attackTime; }
+  function creatureInFight(key, lvl) {
+    const l = level(lvl), c = creature(key);
+    if (!c) {
+      const t = CREATURES.classLevel['1'], r = t[l - 1], min = classDamage(t, l, 2);
+      return { key: key, entry: null, level: l, rank: 'normal', health: r[0], minDamage: min, maxDamage: min * 1.5, attackTime: 2, armor: r[2],
+        perTurn: min * 1.25 * TURN_SECONDS / 2, real: false };
+    }
+    const a = creatureAt(key, l), table = CREATURES.classLevel[String(c.unitClass)], near = Math.max(c.minLevel, Math.min(c.maxLevel, l));
+    const dmg = near === l ? 1 : classDamage(table, l, a.attackTime) / classDamage(table, near, a.attackTime);
+    const arm = near === l || !table[near - 1][2] ? 1 : table[l - 1][2] / table[near - 1][2];
+    return Object.assign(a, { minDamage: a.minDamage * dmg, maxDamage: a.maxDamage * dmg, armor: Math.round(a.armor * arm),
+      perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, real: true });
+  }
+
   return Object.freeze({
     MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
     NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, FERAL_SPEED: FERAL_SPEED, OFF_HAND_DAMAGE: OFF_HAND_DAMAGE, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
@@ -242,6 +263,6 @@
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
     spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
     armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
-    creature: creature, creatureAt: creatureAt
+    creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight
   });
 })

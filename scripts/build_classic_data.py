@@ -211,14 +211,14 @@ def build_creatures(texts, mapping):
     for r in sql_rows(texts['creature_template_classlevelstats'], 'creature_template_classlevelstats'):
         cls = int(r['Class'])
         if cls in unit_classes:
-            class_level.setdefault(str(cls), {})[int(r['Level'])] = [int(r['BaseHealthExp0']), int(r['BaseMana']), int(r['BaseArmor']), int(r['BaseMeleeAttackPower'])]
+            class_level.setdefault(str(cls), {})[int(r['Level'])] = [int(r['BaseHealthExp0']), int(r['BaseMana']), int(r['BaseArmor']), int(r['BaseMeleeAttackPower']), round(float(r['BaseDamageExp0']), 4)]
     for cls, table in class_level.items():
         if sorted(table)[:63] != list(range(1, 64)):
             raise SystemExit(f'creature class {cls}: levels must start at 1-63')
     return {
         'about': 'Classic 1.12 creatures of the game\'s enemies from MaNGOS Zero (scripts/build_classic_data.py from scripts/data/classic-creatures.json; formulas: src/core/classic-stats.js).',
         'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES[k][0] for k in ('creature_template', 'creature_template_classlevelstats', 'quest_template', 'creature_names_ru')]},
-        'classLevelOrder': ['health', 'mana', 'armor', 'meleeAttackPower'],
+        'classLevelOrder': ['health', 'mana', 'armor', 'meleeAttackPower', 'damage'],
         'classLevel': {cls: [table[l] for l in range(1, 64)] for cls, table in sorted(class_level.items())},
         'creatures': creatures,
     }

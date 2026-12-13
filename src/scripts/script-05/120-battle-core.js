@@ -177,8 +177,7 @@
     if (st.pal) amt *= paladinDmgMod(st, src, tgt, opt, type, school); /* ауры, благословения, печати и таланты паладина (227) */
     const sres = school && !opt.pure ? resistRoll(st, resistOf(tgt, school), src.level) : 0;
     if (sres) amt *= 1 - sres;
-    if (!opt.pure && type !== 'magic') amt *= 1 - (((tgt.armorValue ? CLASSIC.armorReduction(tgt.armorValue, unitLevel(src)) : 0) + tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0) - sunderOf(tgt)) * armorMod(tgt));
-    if (src.side === 'enemy' && tgt.side === 'hero') amt *= foeDmgMod(st.encLevel - tgt.level);
+    if (!opt.pure && type !== 'magic') amt *= 1 - (((tgt.armorValue ? CLASSIC.armorReduction(armorAfterSunder(tgt), unitLevel(src)) : 0) + tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0)) * armorMod(tgt));
     tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
     if (blocked) amt *= 1 - PROT_CFG.blockReduction * (tgt.blockMul || 1); /* Блок щитом: −30% урона удара, как в описании пассивки (раньше флаг ставился, но урон не снижался). */
     amt = Math.max(1, Math.round(amt));

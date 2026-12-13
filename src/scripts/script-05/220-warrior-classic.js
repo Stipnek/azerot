@@ -25,7 +25,12 @@
     if (next && next !== now) out.push(next);
     return out;
   }
-  function sunderOf(t) { const f = t.effects && t.effects.find(function (x) { return x.kind === 'sunder'; }); return f ? Math.min(t.armor || 0, f.amt * f.stacks) : 0; }
+  /* Раскол брони Classic: броня цели −N за слой, N по рангу на уровне воина (7386/7405/8380/11596/11597: 90/180/270/360/450 с 10/22/34/46/58 ур.). */
+  const SUNDER_RANKS = [[58, 450], [46, 360], [34, 270], [22, 180], [1, 90]];
+  function sunderArmor(level) { const r = SUNDER_RANKS.find(function (x) { return (level || 1) >= x[0]; }); return r[1]; }
+  function sunderOf(t) { const f = t.effects && t.effects.find(function (x) { return x.kind === 'sunder'; }); return f ? f.amt * f.stacks : 0; }
+  /* Броня цели после Раскола — для снижения урона Classic (damage(), прогноз ИИ). */
+  function armorAfterSunder(t) { return Math.max(0, (t.armorValue || 0) - sunderOf(t)); }
   function warriorClassicSetup(st) {
     const ws = st.heroes.filter(function (h) { return h.cls === 'warrior' && !h.pet && !h.dummy; });
     ws.forEach(function (h) {
@@ -139,7 +144,7 @@
       if (!tt.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание'; }) && !bleedImmune(tt) && pct(tt) > 0.5 && spare('rend', group ? 15 : 0)) { use(st, h, 'rend'); const ir = protoRank(h, 'imprend'); addEffect(tt, { kind: 'dot', bleed: true, mult: 0.12 * (1 + (ir ? ARMS_PROTO.impRend[ir - 1] : 0)), turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: tt.id }); return; }
       if (!group && h.rage >= 40 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
       const tsT = tt.effects.find(function (x) { return x.kind === 'sunder'; });
-      if ((!tsT || tsT.stacks < 3) && group && spare('sunder', 5)) { use(st, h, 'sunder'); if (tsT) { tsT.stacks += 1; tsT.turns = 8; } else tt.effects.push({ kind: 'sunder', amt: 0.03, stacks: 1, turns: 8, src: h.id, name: SKILLS.sunder.name, icon: SKILLS.sunder.icon }); addThreat(tt, h, h.atk * 1.2 * (h.threatMult || 1)); emit(st, { t: 'debuff', tgt: tt.id }); return; }
+      if ((!tsT || tsT.stacks < 3) && group && spare('sunder', 5)) { use(st, h, 'sunder'); if (tsT) { tsT.stacks += 1; tsT.turns = 8; } else tt.effects.push({ kind: 'sunder', amt: sunderArmor(h.level), stacks: 1, turns: 8, src: h.id, name: SKILLS.sunder.name, icon: SKILLS.sunder.icon }); addThreat(tt, h, h.atk * 1.2 * (h.threatMult || 1)); emit(st, { t: 'debuff', tgt: tt.id }); return; }
       /* Лишняя ярость (Classic: Удар героя «в очередь» при полной ярости): одному с 60 ярости, в отряде с 80 — Удар героя после главных умений угрозы (Мощный удар щитом, Удар грома, Реванш, в отряде — Раскол брони до 3)
          (в отряде ярость приходит от ударов врагов быстрее, она нужна Раскол брони и Удару грома для угрозы). */
       if (h.rage >= (alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }) ? 80 : 60) && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', tt, PROT_CFG.heroicMultiplier, { threatBonus: 1.5 }); return; }
@@ -172,7 +177,7 @@
     const sT = tank ? tankTarget(st, h) : t;
     if (sunderStacks(sT) < (tank ? 5 : 3) && (tank ? alive(st.heroes).some(function (x) { return x !== h && !x.pet && !x.dummy; }) : pct(sT) > 0.6) && spare('sunder', tank ? 0 : 25)) {
       use(st, h, 'sunder'); const f = sT.effects.find(function (x) { return x.kind === 'sunder'; });
-      if (f) { f.stacks = Math.min(5, f.stacks + 1); f.turns = 8; } else sT.effects.push({ kind: 'sunder', amt: 0.03, stacks: 1, turns: 8, src: h.id, name: SKILLS.sunder.name, icon: SKILLS.sunder.icon });
+      if (f) { f.stacks = Math.min(5, f.stacks + 1); f.turns = 8; } else sT.effects.push({ kind: 'sunder', amt: sunderArmor(h.level), stacks: 1, turns: 8, src: h.id, name: SKILLS.sunder.name, icon: SKILLS.sunder.icon });
       addThreat(sT, h, h.atk * 1.2 * (h.threatMult || 1)); emit(st, { t: 'debuff', tgt: sT.id }); return;
     }
     if (!hasEffOn(t, 'slow', SKILLS.hamstring.name) && pct(t) > 0.3 && spare('hamstring', 15)) { use(st, h, 'hamstring'); w('hamstring', t, 0.25); if (t.hp > 0) ham(t); return; }

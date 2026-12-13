@@ -1,6 +1,6 @@
 'use strict';
 // BAL-04/05/06 balance REPORT (not a regression gate). Follows the real early-game path instead of putting the hero at each quest's level.
-// Run: node scripts/sim_campaign.cjs [N=60] [--json out.json] [--only feel,campaign,group]   (SOLO_CURVE / GROUP_CURVE env: see below)
+// Run: node scripts/sim_campaign.cjs [N=60] [--json out.json] [--only feel,campaign,group]
 // Pre-BAL-04 numbers: docs/evidence/bal-04/sim-before-2026-11-26.md (made with the --old-curve mode of commit af18574).
 // Section 1 (feel): hero alone, ' + (REF ? 'reference gear' : 'no gear') + ', own level = enemy level, vs 1/2/3 typical zone enemies, levels 1-35 (zone content) and 40/50/60 (no content yet,
 //   Duskwood enemies scaled by level as stand-ins); owner targets 2026-11-26, extended to every level by BAL-05 (2026-11-27):
@@ -24,13 +24,9 @@ const G = require(path.join(__dirname, 'fixtures/quest-graph.json'));
 const args = process.argv.slice(2);
 const N = +args.find(a => /^\d+$/.test(a)) || 60;
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
-if (!B.SOLO_ENEMY_CURVE) throw new Error('SOLO_ENEMY_CURVE missing: needs script-05.zzzzzzz-solo-enemy-curve edit');
 const SOLO_CAP = 3; // owner 2026-12-05: a solo goal fight starts with 1-3 random enemies; the report takes the largest
 // Owner 2026-12-05/09: group goal fights start with 5 enemies (prepareQuestEnemies QUEST_GROUP_PACK); GROUP_PACK=3 reproduces the earlier game for before/after reports.
 const GPACK = +process.env.GROUP_PACK || 5;
-// Tuning: SOLO_CURVE='{"hp":[...14],"atk":[...14],"high":[[lvl,hp,atk],...]}' and GROUP_CURVE='{"points":[[lvl,hp,atk],...],"target":{"3":n,"5":n},"single":x}' override the tables for this run only.
-if (process.env.SOLO_CURVE) Object.assign(B.SOLO_ENEMY_CURVE, JSON.parse(process.env.SOLO_CURVE));
-if (process.env.GROUP_CURVE) Object.assign(B.GROUP_ENEMY_CURVE, JSON.parse(process.env.GROUP_CURVE));
 // Goal quests: the game sets packSize (BAL-06 power budget) to the size of a full goal fight (prepareQuestEnemies).
 for (const q of G.quests) { const e = B.ENCOUNTERS[q.k]; if (!e || !q.goals) continue; if (e.size > 1) e.packSize = Math.min(GPACK, q.goals.reduce((s, g) => s + g.count, 0)); }
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : ['feel', 'campaign', 'group', 'dungeon'];
@@ -93,7 +89,7 @@ if (only.includes('feel')) for (const L of FEEL_LEVELS) for (const mob of FEEL_M
   feel.push(row);
 }
 delete B.ENCOUNTERS.__sim_feel;
-console.log((REF ? 'Main hero in the reference gear of the level (--ref-gear). ' : '') + 'Solo curve at every level (BAL-05), at most ' + SOLO_CAP + ' enemies per solo fight, group curve ' + JSON.stringify(B.GROUP_ENEMY_CURVE.points) + ', XP curve v' + B.XP_CURVE.version + ' (quests per level ' + B.XP_CURVE.quests.first + ' + ' + B.XP_CURVE.quests.perLevel + '/level); N=' + N + ' per class\n');
+console.log((REF ? 'Main hero in the reference gear of the level (--ref-gear). ' : '') + 'Enemies on Classic creature numbers (STAT-01 Э3), at most ' + SOLO_CAP + ' enemies per solo fight, XP curve v' + B.XP_CURVE.version + ' (quests per level ' + B.XP_CURVE.quests.first + ' + ' + B.XP_CURVE.quests.perLevel + '/level); N=' + N + ' per class\n');
 if (only.includes('feel')) console.log('## 1. Fight feel: hero alone, ' + (REF ? 'reference gear' : 'no gear') + ', own level = enemy level (avg over 8 classes; * = outside target)\n');
 if (only.includes('feel')) console.log('| lvl | enemy | 1: hits to kill | 1: HP lost | 2: HP lost | 2: worst class win | 3: win | 3 at +2 lvl: win |');
 if (only.includes('feel')) console.log('|---|---|---|---|---|---|---|---|');
@@ -163,16 +159,6 @@ if (only.includes('group')) {
   const shortRate = (k, en, L, size, rb, geared) => {
     if (size >= 5) return rate(k, en, cls => [mainOf(cls, L, geared), tankOf(cls, L, rb), healOf(cls, L, rb)]);
     const t = rate(k, en, cls => [mainOf(cls, L, geared), tankOf(cls, L, rb)]), h = rate(k, en, cls => [mainOf(cls, L, geared), healOf(cls, L, rb)]); return t.map((x, i) => x.win >= h[i].win ? x : h[i]); };
-  if (args.includes('--calibrate')) { // per-quest tune: hardest full fight of the quest, the full party wins ~90% (avg over main classes)
-    const tune = {}, T = B.GROUP_ENEMY_CURVE.tune;
-    for (const q of GQ) { const e = B.ENCOUNTERS[q.k], packs = fightsOf(q).filter(en => !isRemainder(q, en));
-      const winAt = t => { T[q.k] = t; return Math.min(...packs.map(en => avg(fullRate(q.k, en, e.level, e.size), x => x.win))); };
-      let lo = Math.log(0.35), hi = Math.log(4);
-      for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (winAt(Math.exp(mid)) >= 0.9) lo = mid; else hi = mid; }
-      tune[q.k] = Math.round(Math.exp(lo) * 100) / 100; T[q.k] = tune[q.k]; }
-    const out = args[args.indexOf('--calibrate') + 1];
-    require('node:fs').writeFileSync(out, JSON.stringify(tune, null, 1) + '\n'); console.log('calibrated tune written to ' + out);
-  }
   console.log('\n## 3. Group quests at the quest level (BAL-06; avg win over 8 main classes, worst class; main HP lost avg for the full party; * = outside target)\n');
   console.log('Size 3: full = 3 heroes, short = 2. Size 5: full = 5 heroes, short = 3, four = 4. Strong short: main 2 levels above with gear, companions legendary (rb 0.20) or epic (0.15).\n');
   console.log('| quest | size | lvl | enemies per fight | short: win | four: win | full: win (worst) | full: HP lost | strong short, legendary: win | strong short, epic: win |');
@@ -198,10 +184,10 @@ if (only.includes('dungeon')) {
     for (const cls of CLS) for (let s = 0; s < M; s++) { const mk = (c2, sp, main, ex) => Object.assign({ cls: c2, spec: sp, level: L, main, race: 'human', pet: c2 === 'hunter' ? 'wolf' : c2 === 'warlock' ? 'imp' : undefined }, ex || {});
       const r = B.newRun('deadmines', [mk(cls, DD[cls], true, geared ? { statBonuses: gear(cls, L) } : {}), mk('warrior', 'prot', false, { rb }), mk('priest', 'holy', false, { rb }), mk('mage', 'fire', false, { rb }), mk('rogue', 'combat', false, { rb })], cls, L, s * 7919 + 13);
       B.simulateRun(r); n++; if (r.state === 'cleared') c++; } return c / n; };
-  console.log('\n## 4. Deadmines full run (party of 5; cleared share over 8 main classes; DUNGEON_CURVE ' + JSON.stringify(B.DUNGEON_CURVE.deadmines) + ')\n');
+  console.log('\n## 4. Deadmines full run (party of 5; cleared share over 8 main classes; Classic creatures)\n');
   console.log('| party | 18 | 19 | 20 | 21 | 24 | 30 |'); console.log('|---|---|---|---|---|---|---|');
   for (const [name, rb, geared] of [['no gear, common companions', 0, false], ['main in the best Deadmines gear', 0, true], ['main geared, rare companions (rb 0.08)', 0.08, true]]) {
     const row = { name, rates: [18, 19, 20, 21, 24, 30].map(L => run(L, rb, geared)) }; dungeon.push(row);
     console.log(`| ${name} | ${row.rates.map(pct).join(' | ')} |`); }
 }
-if (jsonOut) require('node:fs').writeFileSync(jsonOut, JSON.stringify({ N, soloCurve: B.SOLO_ENEMY_CURVE, groupCurve: B.GROUP_ENEMY_CURVE, feel, route, groups, dungeon }, null, 1));
+if (jsonOut) require('node:fs').writeFileSync(jsonOut, JSON.stringify({ N, feel, route, groups, dungeon }, null, 1));

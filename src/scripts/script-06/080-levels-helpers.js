@@ -43,15 +43,15 @@
   }
 
   function foeLine(e) {
-    const f = B.lvlFactor(e.level), seen = {}, parts = [];
+    const seen = {}, parts = [];
     e.enemies.forEach(function (key) {
       if (seen[key]) { seen[key].n++; return; }
-      seen[key] = { n: 1, d: B.ENEMIES[key] };
+      seen[key] = { n: 1, d: B.ENEMIES[key], c: B.classic.creatureInFight(key, e.level) };
       parts.push(key);
     });
     return 'Враги ' + e.level + ' ур.: ' + parts.map(function (key) {
       const x = seen[key];
-      return esc(x.d.name) + (x.n > 1 ? ' ×' + x.n : '') + ' (' + Math.round(x.d.hp * f * (B.enemyCurve ? B.enemyCurve(e.level, 'hp', e.size === 1 && e.type !== 'dungeon') : 1)) + ' ХП, удар ~' + Math.round(x.d.atk * f * (B.enemyCurve ? B.enemyCurve(e.level, 'atk', e.size === 1 && e.type !== 'dungeon') : 1)) + ')';
+      return esc(x.d.name) + (x.n > 1 ? ' ×' + x.n : '') + ' (' + x.c.health + ' ХП, удар ~' + Math.round(x.c.perTurn) + ')';
     }).join(', ') + '.';
   }
 

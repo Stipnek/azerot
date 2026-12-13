@@ -11,7 +11,6 @@ const LV = args.includes('--levels') ? args[args.indexOf('--levels') + 1].split(
 if (process.env.TRAIN_SHAPE) for (const [k, v] of Object.entries(JSON.parse(process.env.TRAIN_SHAPE))) Object.assign(B.neutralTraining.shape[k], v);
 if (process.env.APPROACH) Object.assign(B.neutralTraining.approach, JSON.parse(process.env.APPROACH));
 if (process.env.WARDS) for (const [k, v] of Object.entries(JSON.parse(process.env.WARDS))) Object.assign(B.neutralTraining.wards[k], v);
-if (process.env.SOLO_CURVE) Object.assign(B.SOLO_ENEMY_CURVE, JSON.parse(process.env.SOLO_CURVE));
 const REF = args.includes('--ref-gear') ? require('./lib_reference_gear.cjs')(B) : null;
 const CLS = ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', 'mage', 'warlock'], MELEE = new Set(['warrior', 'paladin', 'rogue', 'hunter']);
 const PET = { hunter: 'wolf', warlock: 'imp' };
