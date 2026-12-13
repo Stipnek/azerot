@@ -270,7 +270,11 @@
     const holyFire = function () { if (!sk('holyfire') || myDot(t, SKILLS.holyfire.name)) return false; go('holyfire'); hit('holyfire', t, 2.0); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.8, turns: 3, src: h.id, name: SKILLS.holyfire.name, icon: SKILLS.holyfire.icon, skill: 'holyfire' }); return true; };
     const smite = function () { if (!sk('smiteh')) return false; go('smiteh'); hit('smiteh', t, 1.2); return true; };
     /* Лекарь бьёт Светом (Священный огонь, Кара) и вешает Слово Тьмы: Боль; Взрыв разума и Пытка разума — у бойца. */
-    if (healer) { if (swp() || holyFire() || smite()) return finish(); return finish(); }
+    /* Бюджет 6 с: лекарь успевает 2–3 заклинания урона за ход; как в Classic, он не бьёт цель живого танка, пока его угроза не ниже половины
+       угрозы танка (иначе цель уходит на лекаря). */
+    const tankUp = st.heroes.find(function (x) { return x.role === 'tank' && x.hp > 0 && !x.pet; });
+    const th = function (x) { return (t.threat && t.threat[x.id]) || 0; };
+    if (healer) { if (tankUp && (t.aggro !== tankUp.id || th(h) >= 0.5 * th(tankUp))) return finish(); if (swp() || holyFire() || smite()) return finish(); return finish(); }
     if (swp()) return finish();
     if (sk('mindblast')) { go('mindblast'); hit('mindblast', t, 1.7); if (T.impmindblast && h.cd.mindblast > 1 && st.rnd() < 0.15 * T.impmindblast) h.cd.mindblast--; return finish(); }
     if (sk('mindflay')) { go('mindflay'); for (let i = 0; i < 3 && t.hp > 0; i++) hit('mindflay', t, 0.4); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.3, turns: 2, src: h.id, name: SKILLS.mindflay.name, icon: SKILLS.mindflay.icon }); return finish(); }

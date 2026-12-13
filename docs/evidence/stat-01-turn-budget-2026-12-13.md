@@ -22,7 +22,9 @@ New (`STAT01-TURN`), each a situational ability the probe fights no longer need:
 
 ## Battle fingerprint (`scripts/test_arms_proto.cjs`)
 
-300 of 300 battles changed (the turn model changed). Wins 204 → 203: daily_wf_coast 100 → 100, dw_nightwatch 100 → 100, vancleef 4 → 3. Average actions per battle 31.8 → 25.1 (fights are shorter). New hash `d3105106…`.
+300 of 300 battles changed (the turn model changed). Wins 204 → 204: daily_wf_coast 100, dw_nightwatch 100, vancleef 4. Average actions per battle 31.8 → 25.4 (fights are shorter). New hash `aa818361…`.
+
+Healer threat rule (added after the first PR commit): with 2–3 damage spells a turn a holy priest who opened a fight pulled the target off the tank (Hogger, `test_battle_summary_browser.py`: the priest died to one Crush before its second turn). As in Classic, a priest healer now holds its damage filler on a live tank's target while its threat there is at least half the tank's (`225-priest-classic.js`). 9 of 300 fingerprint battles changed by it; VanCleef wins 3 → 4.
 
 ## Smoke simulation: one hero (human, green set) against two mobs, 8 seeds
 
@@ -129,4 +131,4 @@ for (const L of [10,20,30]) for (const cls of Object.keys(B.CLASSES)) for (const
 
 Built `preview/index.html` (Chromium 158, isolated context, empty storage): start screen without JavaScript errors; in the page, `window.Battle` fights for all 25 class/spec pairs (level 20, with a holy priest and a protection warrior, VanCleef) ran to the end without page errors; `autoAttackText` renders for every class.
 
-20 of 35 `scripts/test_*browser*.py` fail on this branch **and on the unchanged base** `4eaf1ac`: they open `preview/combined.html`, which `build_game.py` no longer writes (only `preview/index.html`), and after that UI steps such as `#pa-enter` that no longer exist. Recorded as a tail in PLAN; not caused by this change.
+Browser suites need `python3 scripts/build_combined_preview.py` first (they open `preview/combined.html`; my first run skipped it and every one of them failed). With it: 34 of 35 pass. `test_quest_pull_browser.py` is red already on Э3 (Э3 tail: a level-24 warrior in level-1 gear). Four quest tests (`elwynn_gather`, `elwynn_dialogue`, `quest_gather`, `quest_mechanics`) timed out only when six ran in parallel and pass one at a time. `test_battle_summary_browser.py` was changed: Hogger has 3x health and the tank acts first; an empty heal tab is accepted only when nobody healed.
