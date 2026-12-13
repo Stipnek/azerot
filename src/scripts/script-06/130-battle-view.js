@@ -80,12 +80,38 @@ const SPR = {};
     const spr = false;
     return '<div class="tok' + (foe ? ' foe' : ' hero') + (u.pet ? ' pet' : '') + (spr ? ' hasspr' : '') + (u.boss ? ' boss' : '') + '" id="t-' + u.id + '" data-id="' + u.id + '" style="left: ' + p[0] + '%; top: ' + p[1] + '%;' + (foe ? '' : ' --tc: var(--c-' + (u.pet ? u.ownerCls : u.cls) + ');') + '">' +
       '<div class="bfs"></div><div class="bars"><div class="hp"><i></i><b></b></div>' + (u.maxMana ? '<div class="mp"><i></i></div>' : '') + (u.maxRage ? '<div class="mp rage" role="meter" aria-label="Ярость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Ярость 0 / 100 — накапливается от ударов, расходуется умениями"><i></i></div>' : '') + (u.maxEnergy ? '<div class="mp energy" role="meter" aria-label="Энергия" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Энергия 100 / 100 — тратится на умения"><i></i></div>' : '') + (u.maxCp ? '<div class="cpp"></div>' : '') + '</div>' +
-      '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div></div>';
+      '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div>' + (u.side === 'hero' && !u.pet && !u.dummy ? '<div class="cb" hidden><span class="cb-ic" aria-hidden="true"></span><div class="az-spec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div></div>' : '') + '</div>';
   }
   function bindTok(u) {
     if (u.ghost) return;
     const el = $('t-' + u.id);
-    toks[u.id] = { el: el, tc: el.querySelector('.tc'), hp: el.querySelector('.hp i'), sh: el.querySelector('.hp b'), mp: el.querySelector('.mp:not(.rage):not(.energy) i'), ep: el.querySelector('.energy i'), rp: el.querySelector('.rage i'), cp: el.querySelector('.cpp'), bf: el.querySelector('.bfs') };
+    toks[u.id] = { el: el, cb: el.querySelector('.cb'), tc: el.querySelector('.tc'), hp: el.querySelector('.hp i'), sh: el.querySelector('.hp b'), mp: el.querySelector('.mp:not(.rage):not(.energy) i'), ep: el.querySelector('.energy i'), rp: el.querySelector('.rage i'), cp: el.querySelector('.cpp'), bf: el.querySelector('.bfs') };
+  }
+  /* Полоса каста под героем (владелец 2026-12-13, карточка Г, вид — полоса смены спека): обычный каст — жёлтая, заполняется за показ
+     каста (castFill); канал — зелёная, тает по мере тиков, видна и в ходы врагов (B.chanState, castBarSync из updateTokens). */
+  function castBarSet(t, skill, chan, pct, name, left, ms) {
+    const d = B.SKILLS[skill] || {}, ic = t.cb.querySelector('.cb-ic'), bar = t.cb.querySelector('.az-spec-bar'), fill = bar.querySelector('i');
+    if (t.cbSkill !== skill) { ic.innerHTML = wowIcon(d) || d.icon || ''; t.cbSkill = skill; }
+    t.cb.hidden = false; t.cb.classList.toggle('chan', !!chan);
+    t.cb.style.setProperty('--cb-ms', (ms || 300) + 'ms');
+    const lb = bar.querySelector('b'); lb.innerHTML = '<span>' + esc(name) + '</span>' + (left ? '<span>' + esc(left) + '</span>' : ''); bar.setAttribute('aria-label', name + (left ? ' ' + left : '')); bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    fill.style.width = pct + '%';
+  }
+  function castBarHide(t) { if (t.cb && !t.cb.hidden) { t.cb.hidden = true; t.cbSkill = null; } }
+  function castBarSync(u) {
+    const t = toks[u.id]; if (!t || !t.cb || t.casting) return;
+    const c = u.hp > 0 && B.chanState(u);
+    if (!c) { castBarHide(t); return; }
+    castBarSet(t, c.skill, true, c.left / c.dur * 100, c.name, secTxt(Math.round(c.left * 10) / 10).replace('.', ','), 450);
+  }
+  function castFill(u, skill, ms) {
+    const t = toks[u.id]; if (!t || !t.cb || reduced) return;
+    const chan = B.isChannel(u, skill), sec = B.castSeconds(u, skill), name = (B.SKILLS[skill] || {}).name || '';
+    if (!(sec > 0)) return;
+    t.casting = true;
+    if (chan) castBarSet(t, skill, true, 100, name, secTxt(sec).replace('.', ','), 0);
+    else { castBarSet(t, skill, false, 0, name, '', 0); void t.cb.offsetWidth; castBarSet(t, skill, false, 100, name, '', ms); }
+    clearTimeout(t.castT); t.castT = setTimeout(function () { t.casting = false; }, ms);
   }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
   function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -12 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
@@ -154,6 +180,7 @@ const SPR = {};
       t.el.classList.toggle('dead', u.hp <= 0);
       if (u.hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
       t.el.classList.toggle('act', st.current === u.id && !st.over && u.hp > 0);
+      if (t.cb) castBarSync(u);
       const efs = u.hp > 0 ? u.effects : [];
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
       const shown = efs.slice(0, 3).map(function (f) { const wi = cardEffIcon(f); return '<span class="bf">' + (wi.indexOf('az-skill-icon') !== -1 ? wi : (f.icon || EFF_ICON[f.kind] || '•')) + (f.turns && f.kind !== 'enrage' && !f.permanent ? '<i>' + f.turns + '</i>' : '') + '</span>'; }).join('');

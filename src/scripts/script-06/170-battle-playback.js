@@ -96,6 +96,7 @@
       const names = tg.map(function (id) { return B.byId(st, id).name; });
       $('now').className = 'banner pre' + (actor.side === 'enemy' ? ' foe' : '');
       $('now').innerHTML = '<span class="ic" aria-hidden="true">' + ic + '</span><span><b>' + colorName(actor) + ': «' + esc(nm) + '»</b><br><span class="l2">' + (names.length ? 'Цель: ' + (names.length <= 2 ? esc(names.join(', ')) : names.length + ' цели') : 'Готовится') + '</span></span>';
+      if (actor.side === 'hero' && B.SKILLS[part.sq]) castFill(actor, part.sq, P); /* полоса каста под героем (130) */
       setTimeout(function () {
         if (el) el.classList.remove('pre');
         tg.forEach(function (id) { if (toks[id]) toks[id].tc.classList.remove('tgt', 'ally'); });
