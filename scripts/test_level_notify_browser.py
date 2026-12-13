@@ -2,7 +2,8 @@
 isolated synthetic save, phone and desktop. A level-5 warrior one experience point short of level 6 turns in a finished quest:
 «Новый уровень 6» shows and the owner's WoW «Level Up» sound decodes and plays (through WebAudio, sound on); after the
 level notice a centred «Новое умение» lists Thunder Clap with its WoW icon; «Умения» opens the skill book, where the new
-tile glows until its card is opened."""
+tile glows until its card is opened. STAT-01 ranks (owner 2026-12-12): a level-5 mage reaching 6 sees «Огненный шар — ранг 2»
+in the same notice, and the book card of Fireball says «ранг 2»."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -60,6 +61,25 @@ try:
             assert not errors, errors
             print('ok', name, snd)
             c.close()
+        mage = dict(hero, id='lvl-2', name='Тиара', race='human', cls='mage', specs={'me': 'fire', 'mage': 'fire'})
+        c = b.new_context(viewport={'width': 1280, 'height': 800}); c.add_init_script('Math.random=()=>0.99;'); pg = c.new_page(); errors = []
+        pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+        pg.goto(URL, wait_until='load', timeout=180000)
+        pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(6)-1;localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': mage})
+        pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+        pick_quest(pg, 'wolves'); pg.locator('#q-turn').wait_for(state='visible', timeout=20000)
+        pg.locator('.az-quest-loot-box input[type=radio]').first.check() if pg.locator('.az-quest-loot-box input[type=radio]').count() else None; pg.locator('#q-turn').click()
+        pg.locator('#lvup.on').wait_for(state='visible', timeout=120000)
+        pg.locator('#az-newskill .az-ns-in').wait_for(state='visible', timeout=6000)
+        items = pg.evaluate("()=>[...document.querySelectorAll('#az-newskill .az-ns-list li')].map(li=>li.innerText.trim())")
+        assert 'Огненный шар — ранг 2' in items, items
+        pg.screenshot(path=str(out / 'mage-rank.png'))
+        pg.locator('[data-ns-book]').click(); pg.locator('#az-book-dlg[open]').wait_for(state='visible', timeout=5000)
+        pg.locator('#az-book-dlg [data-book-skill="fireball"]').click(); pg.locator('#az-skill-card[open]').wait_for(state='visible', timeout=5000)
+        assert 'ранг 2' in pg.locator('#az-skill-card[open] .az-book-card-h').inner_text(), 'Fireball card shows its rank'
+        assert not errors, errors
+        print('ok mage rank', items)
+        c.close()
         b.close()
 finally:
     srv.shutdown()
