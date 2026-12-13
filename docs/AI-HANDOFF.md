@@ -1,52 +1,30 @@
 # AI handoff
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md) (Э2а steps 2–3 in detail there).
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-13, STAT-01 Э2б steps 1–2 on a branch)
+## State (2026-12-13, STAT-01 Э3 step 1 done)
 
-main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, not merged, no PR (Э2 merges together with Э3, design section 14). On it: Э2а step 1 `ccdcf5b`, step 2 `1da416b`, step 3 `b269d71`/`242e0dc` (owner accepted the quality steps 2026-12-12: «звучит логично… проверить»), then Э2б step 1 `bd959d4` (anchors, mana, spirit) and step 2 (this session: Classic ranks for every spell; owner 2026-12-13 «делаем сразу как должно быть», ranks now instead of after merge).
+- main = `e25a5e8` (#136, Э1).
+- **PR #137** (draft, head `claude/great-mccarthy-k78dpy`) = Э2 (heroes, spells by Classic ranks, companion sets with stars and the hero-gear cap, wands, Classic starting outfits). Do not merge alone: red until Э3. The new-player release gate fails there as expected (commented on the PR).
+- **Branch `claude/stat-01-enemies-1797177483`** (on top of Э2) = Э3:
+  - `0bcd30c` step 1: enemies take health, damage per turn and armor from Classic creatures (`CLASSIC.creatureInFight`, `src/core/classic-stats.js`); outside a creature's Classic levels damage and armor follow the class base (decision 2). Curves BAL-04/05/06, group budget, dungeon curve, group scale and `foeDmgMod` removed; `test_bal05_06_curves.cjs` and `lib_legacy_solo_curve.cjs` deleted. Sunder Armor removes Classic armor per stack by rank (90–450). UI enemy preview (`script-06/080`) shows the same numbers.
+  - `7748678`: Eliza, Morbent Fel, Balgaras — placeholder melee in MaNGOS Zero and CMaNGOS (193–249 at 1341 ms) → class-level formula (`meleeFromClassBase` in `scripts/data/classic-creatures.json`, owner).
+  - Plan rule 14 (nothing invented where an original exists) in PLAN and CLAUDE.md.
 
-Э2б step 1 — spells, heals, mana, spirit (design section 17):
-- Data: `scripts/build_classic_data.py` reads `spell_chain` (pinned SHA256) and the tooltip snapshot `scripts/data/classic-spell-tooltips.json` (Wowhead Classic, refreshed only with `--refresh-tooltips`; a normal build is offline) → `src/generated/classic-spells.json` (ranks of the anchor chains: level, mana, cast, min/max with per-level growth). Book ranks (AQ40/Dire Maul books named in `item_template`) are dropped; ranks without their own `spell_chain` row are recovered from `prev_spell`. `core_sources.py` inlines `CLASSIC_SPELLS`.
-- Module `src/core/classic-stats.js`: `spellRank(ranks, level)` (highest trainer rank, first rank below its level), `rankAmount(n, level)` (growth up to the rank top; top of a range rounds up like Wowhead).
-- `script-05/060`: `CLASSIC_SPELL_ANCHORS` (class → damage/heal anchor `[skill, game multiplier, cost skill]`), `classicSpells(cls, role, level)` → `{dmg, heal, manaUnit}`; `classicHero` returns `mana`, `spellCrit`, `spiritMana`; `heroStats` returns spell power `atk` = rank average / multiplier, `heal` likewise, `mana` = Classic pool × `manaUnit` (game cost of the anchor / mana of its rank).
-- `script-05/110`: `roleAtk`, `roleHeal`, solo-healer ×2.2 removed; `applyClassicHero` sets `spellCrit` (Classic from intellect), `maxMana`/`mana` (from outfit intellect for companions), `spiritMana`, `spellSpread`, `healSpread`.
-- `script-05/120`: hero spell damage and heals spread like the rank; DoT/HoT ticks unspread; `startTurn` sets `manaMark` after regen.
-- `script-05/225` `manaRegenOf`: full spirit mana unless mana fell during the last own turn, else `castRegen` share (Meditation 5/10/15% — talent text changed in `240`; Spirit Tap 50% and ×2).
-- Hero tab (`330`): «Сила заклинаний» label for magic heroes, Classic help texts, resource line shows spirit mana and the five-second rule.
-- API: `classicSpells`, `manaRegenOf`, `CLASSIC_SPELLS`, `CLASSIC_SPELL_ANCHORS`.
+## Checks run (Э3 step 1)
 
-Э2б step 2 — Classic ranks for every spell (design section 18):
-- Generator `SPELL_CHAINS`: 95 game skills with mana → Classic chain and tooltip mode (dmg, heal, over, dmg+over, heal+over, dmg+heal, tick, absorb, judge, cost); talent expressions read at no talents; foreign spells on a chain dropped by name; `manaPct` for "% of base mana" costs. Full `--refresh-tooltips` takes ~5 min.
-- `script-05/060`: `CLASSIC_SPELL_PARTS` (game multipliers of each part, checked against the AI code by the test), `spellParts`, `classicSpellBook` → `h.spellBook` (per skill: rank, cost in mana units, parts d/o/h/a with `ref` = rank number per game multiplier unit); `manaCostOf(h, skill)` replaces `SKILLS[s].mana` at every cost site (100, 130 via priest/paladin cost, 150, 225, 227).
-- `script-05/120`: `spellPart(src, opt, key)`; `damage()` uses part d (direct) or o (tick, `opt.skill` = `f.skill`), `heal()` part h; base scales by `atk/atkBase` (`healBase`) so tavern bonus, talents and race keep working. `130`: `hot()` scales by part o, `absorbOf()` for Power Word: Shield; dots carry `skill` (150, 100, `dot()`); Ice Barrier absorbs its rank.
-- Test `scripts/test_spell_ranks.cjs` (7 groups) replaces `test_spell_anchors.cjs`.
-
-## Checks run (Э2б steps 1–2)
-
-- `scripts/test_spell_ranks.cjs` passes (7 groups). `test_neutral_training_runtime.cjs`: the «waits for its resource» case now also zeroes `spiritMana`; passes.
-- All node tests: 67 pass, the same 15 red as after Э2а step 2 (enemy scale until Э3); no crashes (TypeError/NaN) in their logs.
-- `build_classic_data.py --check` passes; `check_source_edits.py`, `test_no_version_names.cjs`, `test_shared_modules.cjs` pass; `build_combined_preview.py` builds.
-- Browser (Python Playwright 1.63.0, `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`): `test_world_map_saves.py`, `test_hero_stats_browser.py`, `test_equipment_browser.py`, `test_hero_card_browser.py` pass. New player path not run (fails before Э3).
-
-## Open questions for the owner (design section 17)
-
-1. Tavern bonus `rb` still multiplies a companion's spells, heals and mana — the only way rarity strengthens a caster companion's spells (the section 16 set has no «+N spell damage»). Keep, or give caster sets spell power?
-2. Training ×1.2 on spells in the 1–9 set (PLAY-11/12) stays — Classic has no such thing.
-3. Pets stay on game numbers until Э3.
+- Node: 9 red (were 15): `test_arms_proto` (flag-off fingerprint baseline — regenerate once Э3 balance settles), `test_class_rules` (12 new: priest pheal/holynova/prayer not cast at 20–30, warrior sunder at 30, paladin consecrate at 30), `test_early_classic` (warrior auto-attack share 0.83), `test_heal_forecast`, `test_priest_14_40`, `test_priest_classic`, `test_priest_mind_control`, `test_warrior_31_60`, `test_warrior_talents_weapons`, `test_warrior_tank`. Their scenarios use near-naked heroes (`lib_class_probe` starter bonuses) against Classic creatures: panic buttons fire every fight. Fix the scenarios (give heroes the green outfit of their level) rather than the AI where the AI is right.
+- Pass: `test_classic_stats` (new `creatureInFight` and placeholder cases), `build_classic_data --check`, rules checks, browser `test_combined_preview`, `test_world_map_saves`, `test_hero_card_browser`, `test_party_quest_ui`.
+- Sim (hero in the green set of level 30, 20 seeds, generic level-30 creature 955 HP / 175 per turn): one enemy — everyone wins (mage loses ~60% HP); two enemies — hunter, paladin, druid, warlock 20/20, warrior and rogue 11/20, priest 4/20, mage 0/20; three enemies vs hero + tank + healer — 20/20. Scratch scripts are not in the repo.
 
 ## Next
 
-0. Э2в: wands (section 21: one shot + spell per turn, caster sets carry Classic wands) and Classic starting outfits by race and class (section 22: `scripts/build_start_outfits.py`, wago.tools CharStartOutfit + Wowhead tooltips, checked against item_template; old ids 920001-920084 replaced on load). Hero items have no spell power yet (no such quest reward exists). Next: Э3.
-0. Э2б step 3 (design section 19): caster companions wear spell power (blue Classic set × quality step; `classic-outfits.json spellPower`, `companionOutfit().power`, `spellCoef` in 060); tavern bonus `rb` off for companions with a set; training ×0.5/×1.2 removed. Step 4 (section 20): stars +1% per star after the first to the whole set; companion set capped by the main hero's items (`gearRatio` × `COMPANION_CAP`, floor 0.5); caps to tune by simulation after Э3.
-1. Done: a new rank shows in «Новое умение» as «Огненный шар — ранг 2», the book card says «ранг N» (script-06/300, 340; test_level_notify_browser.py). Next: owner answers on the questions above, then Э2в, Э3.
-2. Glancing blows: find the exact 1.12 emulator rule before adding.
-3. Э2в (starter outfits, wands), Э3 (enemies) — then one PR chain, merge together.
+1. **Э3 step 2 — no invented enemies (owner, rule 14).** 29 keys in `unmapped` of `scripts/data/classic-creatures.json` (list with candidates there). Each encounter use (about 90, zone quest files) gets the real Classic creature of its zone and level: split aggregate keys (e.g. `kobold` → Kobold Vermin 6 / Worker 257 / Laborer 80; `gnollRunt`, `thief`, `wolf`, `boar` → Stonetusk Boar 113, `pirate`), replace invented ones (`bloodhowl`, `defiasCaptain`, `moonChief`, `vulture`, `dw_shade`, `dw_ghoul`, …) with the creature Classic has there. Names in Russian from the Classic ruRU client where the generator has them. A change of enemy name or count in a quest is content — show the owner the list before coding. `trainingDummy` stays (tutorial target).
+2. Fix the 9 red tests; regenerate the arms flag-off baseline; run `test_new_player_path_browser.py`; party sims by zone.
+3. Merge path: PR for Э3 on top of #137; both merge together on the owner's word.
+4. Right after Э3 (owner 2026-12-13): **6 s turn budget** for every hero — a spell costs its cast time, an instant 1.5 s, an unfinished cast carries into the next turn; healers can heal several targets per turn. Separate PR.
+5. Later: enemy abilities from Classic spells (bosses' spells are invented now), pets on Classic, glancing/crushing blows, hunter shots and seals without Classic numbers, tuning companion caps.
 
-## Notes
+## Data
 
-- Wowhead pages (`www.wowhead.com/classic/spell=…`) return an empty 202 to scripts; tooltips at `nether.wowhead.com/classic/tooltip/spell/<id>` work. Tooltip comments `<!--pplID:from:to:base:perLevel×100(:1)-->` carry the per-level growth.
-- MaNGOS Zero `npc_trainer` lists teaching spells, not learned ones (no DBC here): trainer ranks are told apart by excluding book ranks.
-- MaNGOS Zero has Russian creature names only in `Translations/Translations/Russian/Russian_Creature.sql`.
-- `git clone --filter=blob:none` of the MaNGOS repos hangs on blob fetches; use raw URLs for single files.
-- Х12 (apt 403 on browser install in CI) still happens: re-run the failed job once.
+MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). CMaNGOS classic-db (`Full_DB/ClassicDB_1_12_1_z2815.sql.gz`) was used only to cross-check the boss placeholder. wago.tools is allowed in the environment (starting outfits).
