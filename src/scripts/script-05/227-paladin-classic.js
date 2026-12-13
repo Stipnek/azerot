@@ -193,7 +193,8 @@
     else if (id === 'bsanct') x.palSanct -= v;
   }
   /* Первый ход паладина: благословения отряду, ход не тратится; мана — средняя цена одного (владелец 2026-12-13: в отличие от долгих баффов
-     других классов благословения не бесплатны — они короткие, в долгом бою паладин обновляет их, paladinTurn). */
+     других классов благословения не бесплатны — они короткие, в долгом бою паладин обновляет их, paladinTurn). Владелец 2026-12-13, карточка Б:
+     в начале боя благословения времени хода не тратят (бафф отряда — часть игры паладина, белые удары идут); обновление в бою — ГКД (use). */
   function paladinBlessAll(st, h) {
     h.blessDone = true;
     const given = {};
@@ -201,7 +202,6 @@
     const ids = Object.keys(given); if (!ids.length) return;
     const c = ids.reduce(function (a, id) { return a + (manaCostOf(h, id) || 0); }, 0) / ids.length;
     if (h.maxMana) h.mana = Math.max(0, h.mana - Math.round(c));
-    spendGcd(h, Object.keys(given).reduce(function (a, id) { return a + given[id].length; }, 0)); /* одно благословение — один ГКД */
     ids.forEach(function (id) { emit(st, { t: 'skill', src: h.id, skill: id }); });
     emit(st, { t: 'buff', tgt: h.id });
     log(st, h.name + ': благословения на отряд', 'skill');

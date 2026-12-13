@@ -57,7 +57,7 @@ ok('auras: the spec aura works by itself, like a warrior stance (owner 2026-12-0
 
 ok('resistance auras: one per spec (Holy Shadow 52, Retribution Frost 55, Protection Fire 58), first turn of every fight like a shout, no stacking, gone with the paladin', () => {
   const RA = ['shadowaura', 'frostaura', 'fireaura'];
-  const run = party => { const st = battle(party); let g = 0; const cast = []; const pals = st.heroes.filter(h => h.cls === 'paladin');
+  const run = party => { const st = battle(party); st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); /* the fight outlasts every paladin's first turn */ let g = 0; const cast = []; const pals = st.heroes.filter(h => h.cls === 'paladin');
     while (!st.over && g++ < 40 && !pals.every(h => h.blessDone)) { B.step(st); st.events.forEach(e => { if (e.t === 'skill' && RA.includes(e.skill)) cast.push(e.skill); }); st.events.length = 0; } return { st, cast }; };
   withCap(() => {
     assert.deepEqual(plain(run([{ cls: 'paladin', spec: 'holy', level: 51, main: true }]).cast), [], 'not before 52');

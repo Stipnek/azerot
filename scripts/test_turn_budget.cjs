@@ -104,4 +104,15 @@ ok('a hero waits within the turn for a cooldown that comes off before 6 s (owner
   h.clock = 0; h.energy = 10; assert.equal(B.cdWait(h), 0, 'no wait without the energy');
 });
 
+ok('paladin blessings at the start of a fight take no turn time (owner card Б): white swings and the turn stay', () => {
+  B.ENCOUNTERS.__bless = { name: 'bless', place: 'test', type: 'group', size: 5, level: 20, enemies: ['skeletalHorror', 'skeletalHorror'] }; /* melee foes: no root on the paladin */
+  const st = battle([{ cls: 'paladin', spec: 'prot', level: 20, main: true }, { cls: 'warrior', spec: 'arms', level: 20 }, { cls: 'priest', spec: 'holy', level: 20 }, { cls: 'mage', spec: 'fire', level: 20 }, { cls: 'rogue', spec: 'combat', level: 20 }], '__bless');
+  st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; });
+  const p = st.heroes[0]; let ev = [];
+  for (let i = 0; i < 20; i++) { ev = B.step(st); if (ev.some(e => e.t === 'turn' && e.id === p.id)) break; }
+  assert.ok(ev.some(e => e.t === 'skill' && e.src === p.id && /^b(might|wisdom|kings|salv|light|sanct)$/.test(e.skill)), 'blessings on the first turn');
+  assert.ok(ev.some(e => e.t === 'auto' && e.src === p.id), 'white swings in the same turn');
+  assert.ok((p.actSec || 0) < 6 && !(p.debt > 0), 'no debt from blessings: ' + p.actSec + ' s, debt ' + p.debt);
+});
+
 console.log('turn budget passed:', n);
