@@ -48,7 +48,10 @@
   function mainSpeed(h) { const c = h.classic; if (!c) return CLASSIC.UNARMED.speed; if (c.form) return CLASSIC.FERAL_SPEED[c.form]; return c.main ? c.main.speed : CLASSIC.UNARMED.speed; }
   /* Задержка каста при ударе (Spell::Delayed, MaNGOS Zero: 1,0 с, затем на 0,2 с меньше за каждый удар, не меньше 0,2 с). */
   function pushbackDelay(hits) { let d = 0; for (let i = 0; i < hits; i++) d += Math.max(0.2, 1 - 0.2 * i); return d; }
-  function classicRankOf(h, skill) { const d = CLASSIC_SPELLS[skill]; return d ? CLASSIC.spellRank(d.ranks, h.level || 1) : null; }
+  /* Умения ярости и энергии (хвост Х16): перезарядка и время произнесения Classic в секундах (src/generated/classic-cooldowns.json,
+     scripts/build_classic_data.py, подсказки Wowhead Classic) — для часов хода они то же, что ранг заклинания с маной. */
+  const CLASSIC_COOLDOWNS = __AZEROT_DATA_CLASSIC_COOLDOWNS__;
+  function classicRankOf(h, skill) { const d = CLASSIC_SPELLS[skill]; return d ? CLASSIC.spellRank(d.ranks, h.level || 1) : CLASSIC_COOLDOWNS[skill] || null; }
   function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? r.cast || 0 : 0; }
   function actionSeconds(h, skill) {
     if (OFF_GCD.indexOf(skill) !== -1 || NEXT_SWING.indexOf(skill) !== -1) return 0;
@@ -57,7 +60,7 @@
   /* Перезарядка умения в ходах: Classic (секунды ранга / 6), без числа Classic — ходы игры. */
   function cdTurns(h, skill) { const r = classicRankOf(h, skill); return r && r.cd !== undefined ? r.cd / TURN_SEC : SKILLS[skill].cd; }
   /* Перезарядка умения для окна умений и подсказок — тот же источник, что cdTurns: секунды Classic (у всех рангов одна) или ходы игры. */
-  function skillCooldown(skill) { const d = CLASSIC_SPELLS[skill], r = d && d.ranks && d.ranks[0]; return r && r.cd !== undefined ? { sec: r.cd } : { turns: (SKILLS[skill] && SKILLS[skill].cd) || 0 }; }
+  function skillCooldown(skill) { const d = CLASSIC_SPELLS[skill], r = d && d.ranks ? d.ranks[0] : CLASSIC_COOLDOWNS[skill]; return r && r.cd !== undefined ? { sec: r.cd } : { turns: (SKILLS[skill] && SKILLS[skill].cd) || 0 }; }
   /* Талант укорачивает Classic-перезарядку на sec секунд (Улучшенный ментальный крик −2 с за ранг и т. п.). */
   function cdCut(h, skill, sec) { h.cd[skill] = Math.max(0, (h.cd[skill] || 0) - sec / TURN_SEC); }
   function cdTick(h, sec) { if (!(sec > 0)) return; Object.keys(h.cd).forEach(function (k) { if (h.cd[k] > 0 && h.cd[k] < 900) { h.cd[k] -= sec / TURN_SEC; if (h.cd[k] < 1e-6) h.cd[k] = 0; } }); }

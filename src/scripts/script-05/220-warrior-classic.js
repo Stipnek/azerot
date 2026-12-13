@@ -119,11 +119,11 @@
     const rescue = loose.filter(function (e) { const a = on(e); return tank || a.role === 'heal' || pct(a) < 0.5 || !tankAlive; });
     if (sk('challshout') && rescue.length >= (tank ? 3 : 2) && (!tank || h.cd.taunt)) { use(st, h, 'challshout'); alive(st.enemies).forEach(function (e) { tauntOne(e, 'challshout'); }); log(st, h.name + ': «Вызывающий крик», все враги переключаются на него', 'skill'); return; }
     const save = rescue.sort(function (a, b) { return b.atk - a.atk; })[0];
-    if (save && sk('taunt')) { use(st, h, 'taunt'); doTaunt(st, h, 'taunt', save); if (T.imptaunt) h.cd.taunt = Math.max(1, h.cd.taunt - T.imptaunt); return; }
+    if (save && sk('taunt')) { use(st, h, 'taunt'); doTaunt(st, h, 'taunt', save); if (T.imptaunt) cdCut(h, 'taunt', T.imptaunt); /* Classic: −1 с за ранг */ return; }
     /* Перехват (Classic 30, владелец 2026-12-04 «делай А как в классике»): рывок к врагу, который бьёт лекаря, дальнего бойца или раненого
        союзника; оглушение на ход (Classic 3 с), небольшой урон; бьёт и тратит ход. Стойка берсерка не нужна (адаптация, как остальные умения). */
     const icT = loose.filter(function (e) { const a = on(e); return !e.boss && e.near !== h.id && !hasEffOn(e, 'stun') && (a.role === 'heal' || rangedHero(a) || pct(a) < 0.5); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-    if (icT && (!has('taunt') || h.cd.taunt) && spare('intercept', tank ? 0 : 5)) { use(st, h, 'intercept'); if (R('impintercept')) h.cd.intercept = Math.max(1, h.cd.intercept - R('impintercept')); w('intercept', icT, 0.3, { threatBonus: 1.5 }); if (icT.hp > 0) ui(icT, 'stun', { turns: 2 }, 'intercept'); log(st, h.name + ': «Перехват» — ' + icT.name + ' оглушён', 'skill'); return; }
+    if (icT && (!has('taunt') || h.cd.taunt) && spare('intercept', tank ? 0 : 5)) { use(st, h, 'intercept'); if (R('impintercept')) cdCut(h, 'intercept', 5 * R('impintercept')); /* Classic: −5 с за ранг */ w('intercept', icT, 0.3, { threatBonus: 1.5 }); if (icT.hp > 0) ui(icT, 'stun', { turns: 2 }, 'intercept'); log(st, h.name + ': «Перехват» — ' + icT.name + ' оглушён', 'skill'); return; }
     if (!tank && save && !hasEffOn(save, 'slow', SKILLS.hamstring.name) && h.cd.taunt && spare('hamstring')) { use(st, h, 'hamstring'); w('hamstring', save, 0.25); if (save.hp > 0) ham(save); return; }
     if (save && (!tank || on(save).role === 'heal') && spare('mockingblow')) { use(st, h, 'mockingblow'); w('mockingblow', save, 0.5, { threatBonus: 2 }); if (save.hp > 0) tauntOne(save, 'mockingblow'); return; }
     const stunE = foes.filter(function (e) { return !e.boss && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];

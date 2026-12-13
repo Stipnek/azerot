@@ -22,7 +22,7 @@ const skillsOf = (st, h, max) => { const out = []; let g = 0; while (!st.over &&
 ok('tank AI alone (owner 2026-12-09): Rend on its target, no Sunder stacking (no threat to hold), Heroic Strike spends rage', () => {
   let rend = 0, sunder = 0, hs = 0;
   for (let seed = 1; seed <= 20; seed++) { const st = solo('prot', 14, seed), h = st.heroes[0]; const s = skillsOf(st, h); rend += s.filter(x => x === 'rend').length; sunder += s.filter(x => x === 'sunder').length; hs += s.filter(x => x === 'heroicstrike').length; }
-  assert.ok(rend >= 3, 'rend ' + rend); assert.equal(sunder, 0); assert.ok(hs >= 20, 'heroic strike ' + hs);
+  assert.ok(rend >= 3, 'rend ' + rend); assert.equal(sunder, 0); assert.ok(hs >= 10, 'heroic strike ' + hs); /* Х16: Revenge and Shield Block on Classic 5 s cooldowns take part of the rage (20 seeds: 16) */
 });
 ok('tank AI in a party still stacks Sunder Armor for threat', () => {
   let sunder = 0;

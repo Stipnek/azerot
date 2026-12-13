@@ -31,6 +31,7 @@ DATA_FILES = {
     'CLASSIC_OUTFITS': 'classic-outfits.json',  # scripts/build_classic_data.py (STAT-01: companion full sets from Classic items)
     'START_OUTFITS': 'start-outfits.json',  # scripts/build_start_outfits.py (STAT-01 E2v: Classic starting outfits by race and class)
     'CLASSIC_SPELLS': 'classic-spells.json',  # scripts/build_classic_data.py (STAT-01 E2b: Classic ranks of the anchor spells)
+    'CLASSIC_COOLDOWNS': 'classic-cooldowns.json',  # scripts/build_classic_data.py (6 s turn budget: Classic cooldowns of rage and energy abilities)
 }
 
 def inline_data(data, root):

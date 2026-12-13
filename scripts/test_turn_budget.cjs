@@ -80,7 +80,11 @@ ok('the interface reads the cooldown the fight counts (skillCooldown = cdTurns):
   for (const s of ['fireblast', 'combustion', 'fireball', 'frostnova']) near(B.skillCooldown(s).sec / B.TURN_SEC, B.cdTurns(h, s), s);
   const cd = s => JSON.stringify(B.skillCooldown(s)); /* object from the engine's vm realm */
   assert.equal(cd('combustion'), '{"sec":180}'); assert.equal(cd('fireball'), '{"sec":0}');
-  assert.equal(cd('sinister'), JSON.stringify({ turns: B.SKILLS.sinister.cd }), 'energy skill: game turns until Х16');
+  /* Х16: rage and energy abilities on Classic seconds (classic-cooldowns.json from Wowhead Classic tooltips) */
+  assert.equal(cd('sinister'), '{"sec":0}', 'Sinister Strike: no cooldown'); assert.equal(cd('mortal'), '{"sec":6}'); assert.equal(cd('whirlwind'), '{"sec":10}');
+  assert.equal(cd('deathwish'), '{"sec":180}'); assert.equal(cd('roar'), '{"sec":10}', 'Growl');
+  assert.equal(cd('deadlypoison'), JSON.stringify({ turns: B.SKILLS.deadlypoison.cd }), 'Deadly Poison: a game adaptation, game turns');
+  assert.equal(B.actionSeconds(hero('warrior', 'arms', 30).h, 'slam'), 1.5, 'Slam: 1.5 s cast');
   const src = ['100-icons-registry', '180-battle-start', '230-battle-cards', '250-create-select', '340-skill-book'].map(f => require('fs').readFileSync(__dirname + '/../src/scripts/script-06/' + f + '.js', 'utf8')).join('\n');
   assert.equal(src.split('cdTxt(d.cd').length - 1, 1, 'SKILLS-style turns text only for enemy skills (battle card)');
   const ui = require('./lib_engine_load.cjs').readSource(require('path').resolve(__dirname, '../src/scripts/script-06.txt'));

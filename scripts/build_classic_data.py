@@ -7,6 +7,8 @@ Writes, one line of JSON each (the form scripts/core_sources.py inlines):
                                         и своего уровня»): armor, stats and weapons of real Classic items (item_template)
                                         by class, stat profile, quality and level; the items chosen are listed in
                                         docs/evidence/classic-outfits.md;
+  src/generated/classic-cooldowns.json  Classic cooldown and cast time (s) of the rage and energy abilities (Wowhead tooltips,
+                                        snapshot scripts/data/classic-resource-tooltips.json);
   src/generated/classic-creatures.json  the Classic creature of every enemy listed in scripts/data/classic-creatures.json
                                         (creature_template, ruRU name from the MaNGOS translation) and base creature
                                         health, mana, armor and attack power by unit class and level
@@ -50,8 +52,10 @@ OUT_CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
 OUT_OUTFITS = ROOT / 'src' / 'generated' / 'classic-outfits.json'
 OUT_OUTFITS_EVIDENCE = ROOT / 'docs' / 'evidence' / 'classic-outfits.md'
 OUT_SPELLS = ROOT / 'src' / 'generated' / 'classic-spells.json'
+OUT_COOLDOWNS = ROOT / 'src' / 'generated' / 'classic-cooldowns.json'
 SPELL_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-spell-tooltips.json'
 ITEM_EFFECT_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-item-effect-tooltips.json'
+RESOURCE_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-resource-tooltips.json'
 TOOLTIP_URL = 'https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0'
 GEAR_SOURCE = ROOT / 'src' / 'scripts' / 'script-06' / '020-quest-gear-inventory.js'
 
@@ -744,6 +748,44 @@ def build_spells(texts, refresh=False):
     return out
 
 
+# Rage and energy abilities (owner 2026-12-13, 6 s turn budget, tail Х16): their Classic cooldown and cast time in seconds, from the
+# Wowhead Classic tooltip of rank 1 (cooldowns are the same for every rank). Game skill -> Classic spell id. Deadly Poison is left out:
+# in the game it is a stacking strike, in Classic a 3 s weapon coating applied out of combat.
+RESOURCE_SPELLS = {
+    # warrior
+    'charge': 100, 'heroicstrike': 78, 'revenge': 6572, 'shieldslam': 23922, 'taunt': 355, 'thunder': 6343, 'wall': 871, 'mortal': 12294,
+    'slam': 1464, 'rend': 772, 'cleave': 845, 'execute': 5308, 'bloodthirst': 23881, 'whirlwind': 1680, 'deathwish': 12328,
+    'shieldblock': 2565, 'concussion': 12809, 'laststand': 12975, 'piercinghowl': 12323, 'hamstring': 1715, 'bloodrage': 2687,
+    'sunder': 7386, 'overpower': 7384, 'demoshout': 1160, 'mockingblow': 694, 'disarm': 676, 'retaliation': 20230, 'intimshout': 5246,
+    'challshout': 1161, 'shieldbash': 72, 'intercept': 20252, 'berserkerrage': 18499, 'pummel': 6552, 'recklessness': 1719,
+    # druid in bear and cat form
+    'maul': 6807, 'swipe': 779, 'roar': 6795, 'regen': 22842, 'shred': 5221, 'rake': 1822, 'rip': 1079, 'bite': 22568,
+    # rogue
+    'sinister': 1752, 'backstab': 53, 'eviscerate': 2098, 'sliceanddice': 5171, 'rupture': 1943, 'flurry': 13877, 'ambush': 8676,
+    'coldblood': 14177, 'vanish': 1856, 'preparation': 14185, 'evasion': 5277,
+}
+
+
+def build_cooldowns(refresh=False):
+    """{skill: {name, spell, cd, cast}} in seconds for the rage and energy abilities (snapshot RESOURCE_TOOLTIPS)."""
+    ids = set(RESOURCE_SPELLS.values())
+    if refresh:
+        RESOURCE_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
+                                                 'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    tips = json.loads(RESOURCE_TOOLTIPS.read_text(encoding='utf-8'))['spells']
+    missing = sorted(i for i in ids if str(i) not in tips)
+    if missing:
+        raise SystemExit(f'{RESOURCE_TOOLTIPS.relative_to(ROOT)} lacks spells {missing}: run with --refresh-tooltips')
+    out = {}
+    for skill, sid in RESOURCE_SPELLS.items():
+        text = tooltip_text(tips[str(sid)]['text'])
+        cd = re.search(r'([\d.]+) (sec|min) cooldown', text)
+        cast = re.search(r'([\d.]+) sec cast', text)
+        out[skill] = {'name': tips[str(sid)]['name'], 'spell': sid, 'cd': float(cd.group(1)) * (60 if cd.group(2) == 'min' else 1) if cd else 0,
+                      'cast': float(cast.group(1)) if cast else 0}
+    return out
+
+
 def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))  # no newline: core_sources.py inlines one line
 
@@ -761,7 +803,7 @@ def main():
         texts = fetch(raw)
     outfits, evidence = build_outfits(texts, item_effects(texts, args.refresh_tooltips))
     outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping)), OUT_OUTFITS: dump(outfits), OUT_OUTFITS_EVIDENCE: evidence,
-               OUT_SPELLS: dump(build_spells(texts, args.refresh_tooltips))}
+               OUT_SPELLS: dump(build_spells(texts, args.refresh_tooltips)), OUT_COOLDOWNS: dump(build_cooldowns(args.refresh_tooltips))}
     for path, text in outputs.items():
         if args.check:
             if not path.exists() or path.read_text(encoding='utf-8') != text:

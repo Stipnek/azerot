@@ -103,7 +103,7 @@
         const looseE = foes.filter(function(e){return e.aggro && e.aggro !== h.id;}).sort(function(a,b){return b.atk-a.atk;})[0];
         const stunE = foes.filter(function(e){return !e.boss && !e.effects.some(function(f){return f.kind==='stun';});}).sort(function(a,b){return b.atk-a.atk;})[0];
         if (sk('wall') && pct(h)<0.4) { if(!use(st,h,'wall'))return;mitig(h,'wall',0.5,3+(T.impwall||0));return; }
-        if (sk('taunt') && looseE) { if(!use(st,h,'taunt'))return;doTaunt(st,h,'taunt',looseE);if(T.imptaunt)h.cd.taunt=Math.max(1,h.cd.taunt-T.imptaunt);return; }
+        if (sk('taunt') && looseE) { if(!use(st,h,'taunt'))return;doTaunt(st,h,'taunt',looseE);if(T.imptaunt)cdCut(h,'taunt',T.imptaunt);return; }
         if (sk('concussion') && stunE && pct(h)<0.6) { if(!use(st,h,'concussion'))return;addEffect(stunE,{kind:'stun',turns:2,src:h.id,name:'Оглушающий удар',icon:'💫'});emit(st,{t:'debuff',tgt:stunE.id});return; }
         if (multi && h.lastMainRageSkill === 'thunder' && sk('shieldslam')) { if(!use(st,h,'shieldslam'))return;damage(st,h,tankTarget(st,h),1.4,{threatBonus:2,weapon:true,skill:'shieldslam'});return; }
         if (sk('thunder') && multi) { if(!use(st,h,'thunder'))return;aoe(st,h,0.55,{threatBonus:1.5});alive(st.enemies).forEach(function(e){addEffect(e,{kind:'slow',amt:0.10,turns:3,src:h.id,name:'Удар грома',icon:'⚡'});});return; }
