@@ -25,6 +25,8 @@
     /* Ауры сопротивления (владелец 2026-12-06): по одной на спек в паузе тренера 50–60 — Свет: Тьма 52, Воздаяние: лёд 55, Защита: огонь 58;
        бафф перед каждым боем как крик воина; одинаковые от двух паладинов не складываются. Ранги: +45, с 60 +60 (Classic до 60). */
     resAuras: { shadowaura: { school: 'shadow', level: 52, spec: 'holy' }, frostaura: { school: 'frost', level: 55, spec: 'ret' }, fireaura: { school: 'fire', level: 58, spec: 'prot' } }, resRanks: [[52, 45], [60, 60]],
+    /* Благословения Classic держатся 5 мин = 50 ходов по 6 с (владелец 2026-12-13: короткие, в долгом бою их обновляют). */
+    blessTurns: 50,
     might: 0.06, wisdom: 0.30, salv: 0.7, light: 0.10, kings: 0.06, sanctuary: 0.04, sanctBlock: 0.3,
     sealTurns: 5, sor: 0.4, jor: 1.0, sotc: 0.10, jotc: 0.10, jotcTurns: 4, soj: 0.10, sol: 0.3, solHeal: 0.4, jolHeal: 0.12, sow: 0.3, sowMana: 4, jowMana: 2, jlTurns: 3,
     soc: 0.3, socMul: 1.4, joc: 0.9,
@@ -171,20 +173,34 @@
   }
   function paladinBless(st, h, x, id) {
     const v = paladinBlessValue(h, id), sk = SKILLS[id];
-    x.effects.push({ kind: 'bless', bless: id, amt: v, turns: 999, src: h.id, name: sk.name, icon: sk.icon, permanent: true, desc: paladinBlessDesc(id, v) + ' до конца боя' });
+    const f = { kind: 'bless', bless: id, amt: v, turns: PALADIN_CLASSIC.blessTurns, src: h.id, name: sk.name, icon: sk.icon, desc: paladinBlessDesc(id, v) + ' (5 мин)' };
+    x.effects.push(f);
     if (id === 'bmight') x.palMight = (x.palMight || 0) + v;
     else if (id === 'bwisdom') x.palWisdom = (x.palWisdom || 0) + v;
     else if (id === 'bsalv') x.threatMult = (x.threatMult || 1) * v;
     else if (id === 'blight') x.palLight = (x.palLight || 0) + v;
-    else if (id === 'bkings') { const add = Math.round(x.maxHp * v); x.maxHp += add; x.hp += add; x.palKings = (x.palKings || 0) + v; }
+    else if (id === 'bkings') { const add = Math.round(x.maxHp * v); x.maxHp += add; x.hp += add; x.palKings = (x.palKings || 0) + v; f.add = add; }
     else if (id === 'bsanct') x.palSanct = (x.palSanct || 0) + v;
   }
-  /* Первый ход паладина: благословения отряду — ход не тратится и маны не стоят (владелец 2026-12-13: в Classic их вешают до боя). */
+  /* Благословение истекло (120, startTurn): его прибавки снимаются. */
+  function paladinUnbless(x, f) {
+    const id = f.bless, v = f.amt;
+    if (id === 'bmight') x.palMight -= v;
+    else if (id === 'bwisdom') x.palWisdom -= v;
+    else if (id === 'bsalv') x.threatMult /= v;
+    else if (id === 'blight') x.palLight -= v;
+    else if (id === 'bkings') { x.maxHp -= f.add || 0; x.hp = Math.min(x.hp, x.maxHp); x.palKings -= v; }
+    else if (id === 'bsanct') x.palSanct -= v;
+  }
+  /* Первый ход паладина: благословения отряду, ход не тратится; мана — средняя цена одного (владелец 2026-12-13: в отличие от долгих баффов
+     других классов благословения не бесплатны — они короткие, в долгом бою паладин обновляет их, paladinTurn). */
   function paladinBlessAll(st, h) {
     h.blessDone = true;
     const given = {};
     st.heroes.forEach(function (x) { if (x.dummy || x.pet || x.hp <= 0) return; const id = paladinBlessFor(st, h, x); if (id) { paladinBless(st, h, x, id); (given[id] = given[id] || []).push(x); } });
     const ids = Object.keys(given); if (!ids.length) return;
+    const c = ids.reduce(function (a, id) { return a + (manaCostOf(h, id) || 0); }, 0) / ids.length;
+    if (h.maxMana) h.mana = Math.max(0, h.mana - Math.round(c));
     ids.forEach(function (id) { emit(st, { t: 'skill', src: h.id, skill: id }); });
     emit(st, { t: 'buff', tgt: h.id });
     log(st, h.name + ': благословения на отряд', 'skill');
@@ -400,6 +416,9 @@
       if (x && pct(x) < OFF_HEAL.pct && bestHeal(x, true)) { h.offHealAt = h.paTurn; return done(); }
       if (pct(h) < 0.35 && !(h.selfHealAt > h.paTurn - 3) && bestHeal(h, true)) { h.selfHealAt = h.paTurn; h.offHealAt = h.paTurn; return done(); }
     }
+    /* Благословение истекло (50 ходов) — паладин обновляет его за ману в свой ход, одно за ход. */
+    const rebless = people.map(function (x) { return x.effects.some(function (f) { return f.kind === 'bless' && f.src === h.id; }) ? null : [x, paladinBlessFor(st, h, x)]; }).find(function (r) { return r && r[1] && sk(r[1]); });
+    if (rebless) { go(rebless[1]); paladinBless(st, h, rebless[0], rebless[1]); emit(st, { t: 'buff', tgt: rebless[0].id }); return done(); }
     /* Под щитом или защитой паладин не бьёт: только лечение выше. */
     if (paladinNoAttack(h)) return done();
     /* Святой щит у танка, которого бьют. */

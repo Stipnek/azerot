@@ -19,12 +19,17 @@ ok('Improved Sunder Armor: −1/2/3 rage', () => {
   const h = battle([{ cls: 'warrior', spec: 'prot', level: 30, main: true, talents: t }]).heroes[0];
   h.rage = 100; assert.equal(B.rageCost(h, 'sunder'), B.RAGE_COST.sunder - 3);
 });
-ok('Improved Battle Shout: party shout ×(1 + 5% per rank), the best warrior shouts', () => {
+ok('Battle Shout (owner 2026-12-13, Classic 2 min): shouted in combat for 10 rage, lasts 20 turns, Improved Battle Shout ×(1 + 5% per rank) replaces a weaker shout', () => {
   const t = { boomingvoice: 5, impdemo: 5, impbattleshout: 5 };
   const st = battle([{ cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'warrior', spec: 'fury', level: 30, main: true, talents: t }, { cls: 'mage', spec: 'fire', level: 30 }]);
-  st.heroes.forEach(h => { const f = h.effects.filter(x => x.kind === 'bshout'); assert.equal(f.length, 1); assert.ok(Math.abs(f[0].amt - 0.0625) < 1e-9, String(f[0].amt)); assert.equal(f[0].src, st.heroes[1].id); });
-  const plainSt = battle([{ cls: 'warrior', spec: 'fury', level: 30, main: true }]);
-  assert.equal(plainSt.heroes[0].effects.find(x => x.kind === 'bshout').amt, undefined, 'no talent: old effect unchanged');
+  st.heroes.forEach(h => assert.equal(h.effects.filter(x => x.kind === 'bshout').length, 0, 'no free shout before the fight'));
+  const tough = x => { x.enemies.forEach(e => { e.maxHp *= 20; e.hp = e.maxHp; }); return x; }; tough(st);
+  let g = 0; const strong = () => st.heroes.every(h => h.effects.some(x => x.kind === 'bshout' && x.src === st.heroes[1].id));
+  while (!st.over && g++ < 400 && !strong()) B.step(st);
+  assert.ok(strong(), 'the talented warrior shouts for the party');
+  st.heroes.forEach(h => { const f = h.effects.filter(x => x.kind === 'bshout'); assert.equal(f.length, 1); assert.ok(Math.abs(f[0].amt - 0.0625) < 1e-9, String(f[0].amt)); assert.ok(f[0].turns <= 20 && !f[0].permanent); });
+  const plainSt = tough(battle([{ cls: 'warrior', spec: 'fury', level: 30, main: true }]));   g = 0; while (!plainSt.over && g++ < 400 && !plainSt.heroes[0].effects.some(x => x.kind === 'bshout')) { B.step(plainSt); }
+  const f = plainSt.heroes[0].effects.find(x => x.kind === 'bshout'); assert.ok(f, 'a warrior alone shouts too'); assert.equal(f.amt, undefined, 'no talent: base shout');
 });
 ok('Booming Voice + Improved Demoralizing Shout: 6 turns and 21% weaker enemies at 5/5', () => {
   const t = { boomingvoice: 5, impdemo: 5 }; let seen = 0;
@@ -66,7 +71,8 @@ ok('Sword Specialization: extra swings with a sword only; Mace Specialization: s
 ok('Improved Overpower: more Overpower crits', () => {
   B.setTestCap(60);
   try {
-    const crits = tal => { let c = 0, all = 0; for (let s = 0; s < 60; s++) { const st = arms('sword', tal, s * 7919 + 13); const id = st.heroes[0].id; let op = false; run(st, ev => { ev.forEach(e => { if (e.t === 'skill' && e.skill === 'overpower' && e.src === id) op = true; else if (op && e.t === 'dmg' && e.src === id) { all++; c += e.crit ? 1 : 0; op = false; } }); }); } return [c, all]; };
+    const crits = tal => { let c = 0, all = 0; for (let s = 0; s < 100; s++) { const st = arms('sword', tal, s * 7919 + 13); const id = st.heroes[0].id; let op = false; run(st, ev => { ev.forEach(e => { if (e.t === 'skill' && e.skill === 'overpower' && e.src === id) op = true; else if (op && e.t === 'dmg' && e.src === id) { all++; c += e.crit ? 1 : 0; op = false; } }); }); } return [c, all]; };
+    // 100 fights: Battle Shout in combat (owner 2026-12-13) takes one warrior turn, Overpower comes a little less often.
     const [c0, a0] = crits({ impoverpower: 0 }), [c2, a2] = crits({});
     assert.ok(a0 > 20 && a2 > 20, a0 + '/' + a2);
     assert.ok(c2 / a2 > c0 / a0 + 0.2, c0 + '/' + a0 + ' vs ' + c2 + '/' + a2);

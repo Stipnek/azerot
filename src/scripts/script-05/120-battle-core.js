@@ -356,6 +356,6 @@
       if (f.kind === 'hot' && src) heal(st, src, u, f.amt, { hot: true, fx: f.name }); /* owner 2026-12-04: effects cast before death keep ticking until they expire */
     }
     if (u.hp <= 0) return;
-    u.effects = u.effects.filter(function (f) { if (f.kind === 'enrage') return true; f.turns--; return f.turns > 0; });
+    u.effects = u.effects.filter(function (f) { if (f.kind === 'enrage') return true; f.turns--; if (f.turns <= 0 && f.kind === 'bless') paladinUnbless(u, f); return f.turns > 0; });
   }
 

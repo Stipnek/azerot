@@ -17,7 +17,7 @@ for(const [cls,c]of Object.entries(B.CLASSES)){
    assert.equal(h.autoMul,SHAPE[cls].auto);assert.equal(h.trainSkill,undefined);for(const key of [...((cls==='warrior'&&level>=6)||(cls==='paladin'&&level>=8)?[]:['parryBase']),'impwps','shatter','critMul','arcConc','mdAll','mdMagic','mdTaken'])assert.ok(!h[key],cls+' inherited '+key);assert.equal(h.dodgeBase,B.classic.dodge(cls,level,h.classic.stats.agi)/100,cls+': dodge from Classic agility only (STAT-01 Э2а), no spec passive');assert.equal(B.autoOf(cls,h.spec).hits||1,1);assert.equal(h.fury,false);assert.equal(h.shadowform,false);if(cls==='priest'||cls==='paladin'||cls==='druid')assert.ok(h.healPow>0,'step 4 and owner 2026-12-05: priest, paladin and druid can heal before 10');else assert.equal(h.healPow,0);assert.equal(h.threatMult,1);assert.equal(st.aura,undefined,'step 4a: no leader aura');
    if(first)assert.deepEqual(v,first);else first=v;
    assert.equal(h.resource,cls==='warrior'?'rage':cls==='rogue'?'energy':'mana');assert.equal(h.maxCp,cls==='rogue'?5:0);
-   const ev=turn(st);if(level===1)assert.ok(ev.some(e=>(e.t==='skill'&&e.src===h.id&&expected[cls].includes(e.skill))||(e.t==='dmg'&&e.src===h.id&&e.fx&&expected[cls].some(id=>B.SKILLS[id].name===e.fx))), /* paladin: the seal is put on before the pull, its first proc counts */cls+': a Classic level-1 ability from level 1');profiles++;
+   const ev=turn(st);if(level===1)assert.ok(ev.some(e=>(e.t==='skill'&&e.src===h.id&&expected[cls].includes(e.skill))||(e.t==='dmg'&&e.src===h.id&&e.fx&&expected[cls].some(id=>B.SKILLS[id].name===e.fx)))||st.heroes.some(x=>x.effects.some(f=>f.kind==='bshout'&&f.src===h.id)), /* warrior: Battle Shout (Classic 1) in combat, owner 2026-12-13 */ /* paladin: the seal is put on before the pull, its first proc counts */cls+': a Classic level-1 ability from level 1');profiles++;
   }
  }
  const base=Object.keys(c.specs)[0],st=make(cls,base,9),h=st.heroes[0],used=new Set();
@@ -32,7 +32,7 @@ for(const [cls,c]of Object.entries(B.CLASSES)){
  else assert.deepEqual([...used].sort(),expected[cls].filter((id,i)=>9>=LEVELS[cls][i]).sort(),cls+' must actually use every training active open at 9 (Mind Blast/level-10 skills come with the spec, step 3b)');
  assert.ok(!h.effects.some(f=>['veng','hidden','nfb'].includes(f.kind)));assert.ok(!st.enemies.some(e=>e.effects.some(f=>['Глубокие раны','Воспламенение'].includes(f.name))));
  const dry=make(cls,base,2),d=dry.heroes[0];d.mana=0;d.spiritMana=0;d.energy=0;d.rage=0;d.atk=0; /* Э2б: дух Classic восстановил бы ману перед ходом */
- assert.ok(!turn(dry).some(e=>e.t==='skill'&&e.src===d.id),cls+' must wait for its resource');
+ assert.ok(!turn(dry).some(e=>e.t==='skill'&&e.src===d.id&&e.skill!=='pwf'),cls+' must wait for its resource'); /* Fortitude is free, as if cast before the fight (owner 2026-12-13) */
  for(const spec of Object.keys(c.specs)){
   const normal=make(cls,spec,10,{neutralTraining:false}),boundary=make(cls,spec,10);
   assert.deepEqual(plain(boundary),plain(normal));assert.notEqual(boundary.heroes[0].neutralTraining,true);

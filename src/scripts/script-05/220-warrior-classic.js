@@ -3,9 +3,9 @@
      without switching. Shield abilities (Shield Bash, Shield Block, Shield Wall) need a shield, so only Protection has them.
      Levels checked against warcraft.wiki.gg «Warrior abilities (Classic)» (2026-11-28). Charge (step 3b, owner 2026-12-03) is the warrior's first turn (WARRIOR_CHARGE below); Intercept (30, owner 2026-12-04: «делай А как в классике») is an in-combat charge to an enemy on a healer or ranged ally. */
   const WARRIOR_TRAINER = [["heroicstrike", 1], ["rend", 4], ["charge", 4], ["thunder", 6], ["hamstring", 8], ["bloodrage", 10], ["taunt", 10], ["sunder", 10], ["overpower", 12], ["demoshout", 14], ["revenge", 14], ["mockingblow", 16], ["disarm", 18], ["cleave", 20], ["retaliation", 20], ["intimshout", 22], ["execute", 24], ["challshout", 26], ["slam", 30], ["intercept", 30], ["berserkerrage", 32], ["whirlwind", 36], ["pummel", 38], ["recklessness", 50]];
-  const WARRIOR_CLASSIC = { shout: 0.05, parry: 0.05, parryLevel: 6, casters: ['mystic', 'hexer', 'summoner', 'smite'], recklessTaken: 1.2 }; /* Shield Bash interrupts spellcasters */
+  const WARRIOR_CLASSIC = { shout: 0.05, parry: 0.05, parryLevel: 6, casters: ['mystic', 'hexer', 'summoner', 'smite'], recklessTaken: 1.2, shoutRage: 10, shoutTurns: 20 }; /* Shield Bash interrupts spellcasters */
   const WARRIOR_PERMANENT = [
-    { id: 'battleshout', kind: 'bshout', name: 'Боевой крик', icon: '📯', level: 1, desc: '+5% урона всему отряду; воин кричит перед боем' },
+    { id: 'battleshout', kind: 'bshout', name: 'Боевой крик', icon: '📯', level: 1, desc: '+5% урона всему отряду на 2 мин (20 ходов); воин кричит в бою за 10 ярости' },
     { id: 'parry', kind: 'passive', name: 'Парирование', icon: '🤺', level: 6, desc: '5% шанс парировать удар ближнего боя; парирование открывает Реванш' }];
   /* Stances (owner 2026-11-28, option 2): no switching; the spec stands in its Classic stance, which gives only its own effects.
      Every trainer ability stays usable in any stance (adaptation). Defensive Stance is learned at 10, Berserker Stance at 30 (quest). */
@@ -39,12 +39,23 @@
       h.stanceDealt = s.dealt || 1; h.stanceTaken = s.taken || 1; if (s.threat) h.threatMult = (h.threatMult || 1) * s.threat; if (s.crit) h.crit = (h.crit || 0) + s.crit;
       h.effects.push({ kind: 'stance', turns: 999, src: h.id, name: s.name, icon: s.icon, permanent: true, desc: s.desc });
     });
-    if (!ws.length) return;
-    /* Улучшенный боевой крик (Classic: сила атаки крика +5% за ранг): кричит воин с лучшим рангом, бонус крика ×(1 + 0,05 × ранг). */
-    const rk = function (x) { return (x.wt && x.wt.impbattleshout) || 0; };
-    const w = ws.reduce(function (a, x) { return rk(x) > rk(a) ? x : a; }, ws[0]), b = WARRIOR_PERMANENT[0], ibs = rk(w);
-    const amt = ibs ? WARRIOR_CLASSIC.shout * (1 + WARRIOR_TALENT_FX.impbattleshout * ibs) : 0;
-    st.heroes.forEach(function (h) { if (!h.dummy) h.effects.push(Object.assign({ kind: 'bshout', turns: 999, src: w.id, name: b.name, icon: b.icon, permanent: true, desc: b.desc }, amt ? { amt: amt, desc: '+' + Math.round(amt * 1000) / 10 + '% урона всему отряду; воин кричит перед боем' } : {})); });
+  }
+  /* Боевой крик (Classic: 10 ярости, 2 мин = 20 ходов по 6 с; владелец 2026-12-13: короткий бафф, как благословения, обновляется в бою):
+     воин кричит, когда крика на нём нет (или его крик сильнее висящего: Улучшенный боевой крик, +5% за ранг) и есть 10 ярости; тратит ход. */
+  function warriorShout(st, h) {
+    const ibs = (h.wt && h.wt.impbattleshout) || 0, amt = ibs ? WARRIOR_CLASSIC.shout * (1 + WARRIOR_TALENT_FX.impbattleshout * ibs) : 0;
+    const cur = h.effects.find(function (f) { return f.kind === 'bshout'; });
+    if (cur && (cur.amt || WARRIOR_CLASSIC.shout) >= (amt || WARRIOR_CLASSIC.shout)) return false;
+    if ((Number(h.rage) || 0) < WARRIOR_CLASSIC.shoutRage) return false;
+    h.rage -= WARRIOR_CLASSIC.shoutRage;
+    const b = WARRIOR_PERMANENT[0];
+    alive(st.heroes).forEach(function (x) {
+      if (x.dummy) return;
+      x.effects = x.effects.filter(function (f) { return f.kind !== 'bshout'; });
+      x.effects.push(Object.assign({ kind: 'bshout', turns: WARRIOR_CLASSIC.shoutTurns, src: h.id, name: b.name, icon: b.icon, desc: b.desc }, amt ? { amt: amt, desc: '+' + Math.round(amt * 1000) / 10 + '% урона всему отряду (2 мин)' } : {}));
+    });
+    emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + b.name + '»', 'skill');
+    return true;
   }
   /* One priority list for every warrior (main from level 1, companions, all specs): the spec decides tank or damage priorities
      and adds its talent abilities; no ability of the kit is left unused when its situation comes. */
@@ -99,6 +110,7 @@
     /* Emergencies */
     if (tank && sk('wall') && pct(h) < 0.4) { use(st, h, 'wall'); mitig(h, 'wall', 0.5, 3 + (T.impwall || 0)); return; }
     if (sk('retaliation') && pct(h) < 0.5 && attackers.length >= 2) { use(st, h, 'retaliation'); addEffect(h, { kind: 'reflect', amt: 0.5, dtype: 'phys', meleeOnly: true, turns: 4, src: h.id, name: SKILLS.retaliation.name, icon: SKILLS.retaliation.icon }); emit(st, { t: 'buff', tgt: h.id }); return; }
+    if (warriorShout(st, h)) return; /* после спасательных умений: крик держится 20 ходов */
     const scared = attackers.filter(function (e) { return !e.boss; });
     if (((pct(h) < (tank ? 0.25 : 0.5) && scared.length >= 2) || (!tank && scared.length >= 3)) && spare('intimshout')) { use(st, h, 'intimshout'); attackers.filter(function (e) { return !e.boss; }).forEach(function (e) { ui(e, 'stun', { turns: 2 }, 'intimshout'); }); return; }
     if (!tank && sk('overpower')) { use(st, h, 'overpower'); h.overpowerReady = 0; w('overpower', t, 1.2, opX({ noDodge: true })); return; }

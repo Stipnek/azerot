@@ -160,14 +160,22 @@
     if (h.pushNow && hasEff(h, 'focused')) h.pushNow = false; /* талант «Мученичество» */
     /* Слово силы: Стойкость — первый ход боя: видимый каст, бафф всему отряду, у двух жрецов не складывается (В23).
        Адаптация (владелец 2026-12-13): в Classic долгие баффы вешают до боя — здесь бафф с первого хода, без маны и без траты хода. */
-    if (!h.fortDone && sk('pwf')) {
-      h.fortDone = true;
+    const firstTurn = !h.fortDone;
+    if (firstTurn && h.skills.indexOf('pwf') !== -1) {
       if (!allies.some(function (x) { return x.effects.some(function (f) { return f.kind === 'fort'; }); })) {
         emit(st, { t: 'skill', src: h.id, skill: 'pwf' }); /* показ каста; маны не стоит (наложен «до боя») */
         const amt = PRIEST_CLASSIC.fort * (1 + 0.15 * (T.impfort || 0)), b = SKILLS.pwf;
         st.heroes.forEach(function (x) { if (x.dummy || x.hp <= 0) return; const add = Math.round(x.maxHp * amt); x.maxHp += add; x.hp += add; x.effects.push({ kind: 'fort', turns: 999, src: h.id, name: b.name, icon: b.icon, permanent: true, desc: '+' + Math.round(amt * 100) + '% к максимуму ХП до конца боя' }); });
         emit(st, { t: 'buff', tgt: h.id });
         log(st, h.name + ': «Слово силы: Стойкость» на весь отряд', 'skill');
+      }
+    }
+    /* Божественный дух (Classic: талант Послушания, 30 мин) — лекарь, так же «до боя»: всем союзникам с маной, без маны и хода (владелец 2026-12-13). */
+    if (firstTurn && healer && h.skills.indexOf('divinespirit') !== -1) {
+      const ds = allies.filter(function (a) { return a.maxMana && !hasEff(a, 'dspirit'); });
+      if (ds.length) {
+        emit(st, { t: 'skill', src: h.id, skill: 'divinespirit' });
+        ds.forEach(function (a) { a.effects.push({ kind: 'dspirit', turns: 999, src: h.id, name: SKILLS.divinespirit.name, icon: SKILLS.divinespirit.icon, permanent: true, desc: 'мана восстанавливается на 30% быстрее' }); emit(st, { t: 'buff', tgt: a.id }); });
       }
     }
     h.fortDone = true;
@@ -240,7 +248,6 @@
         if (after >= 0.4 && sk('renew') && !hasEff(x, 'hot', h.id)) { go('renew'); hot(st, h, x, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: x.id }); return finish(); }
         if (bestHeal(x, after < 0.35 || need[0].inc >= x.maxHp * 0.25, Math.max(0, (0.8 - after) * x.maxHp))) return finish(); /* срочно: ниже 35% по прогнозу или удары на четверть ХП; заклинание — по ране (bestHeal) */
       }
-      if (sk('divinespirit')) { const ds = allies.filter(function (a) { return a.maxMana && !hasEff(a, 'dspirit'); }).sort(function (a, b) { return (b.role === 'heal') - (a.role === 'heal'); })[0]; if (ds) { go('divinespirit'); ds.effects.push({ kind: 'dspirit', turns: 999, src: h.id, name: SKILLS.divinespirit.name, icon: SKILLS.divinespirit.icon, permanent: true, desc: 'мана восстанавливается на 30% быстрее' }); emit(st, { t: 'buff', tgt: ds.id }); return finish(); } }
       if (sk('powerinf')) { const al = allies.filter(function (a) { return a !== h && a.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0]; if (al && !hasEff(al, 'pi')) { go('powerinf'); addEffect(al, { kind: 'pi', turns: 3, src: h.id, name: SKILLS.powerinf.name, icon: SKILLS.powerinf.icon }); emit(st, { t: 'buff', tgt: al.id }); return finish(); } }
       /* Маны меньше трети в отряде — жрец бережёт её для лечения. */
       if (h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return finish();

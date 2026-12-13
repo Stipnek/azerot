@@ -25,9 +25,10 @@ ok('Berserker Rage: rage from damage taken ×2 (and the per-turn cap ×2) while 
   h.rage = 0; assert.equal(B.gainRage(h, 10, 'auto'), 10, 'own hits unchanged');
 });
 ok('Berserker Rage in a fight: used when the warrior is hit, does not take the turn; Improved Berserker Rage +10 rage', () => {
+  // Berserker Rage comes only below 60 rage; with the old rage formula a fury warrior at 40 sits at 70-100 (Classic rage: 6 s turn budget PR), and Battle Shout in combat (owner 2026-12-13) takes one early chance.
   let used = 0, sameTurn = 0;
   for (let s = 1; s <= 10; s++) { const st = solo('fury', 40, ['looter', 'looter'], s), id = st.heroes[0].id; st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 5; }); run(st, ev => { const mine = ev.filter(e => e.t === 'skill' && e.src === id).map(e => e.skill); if (mine.includes('berserkerrage')) { used++; if (mine.length > 1) sameTurn++; } }); }
-  assert.ok(used >= 3, 'used ' + used); /* only below 60 rage: a fury warrior at 40 is usually above */ assert.ok(sameTurn >= used * 0.5, 'acts in the same turn ' + sameTurn + '/' + used);
+  assert.ok(used >= 2, 'used ' + used); /* only below 60 rage: a fury warrior at 40 is usually above */ assert.ok(sameTurn >= used * 0.5, 'acts in the same turn ' + sameTurn + '/' + used);
   const after = (rank) => { const st = solo('fury', 60, ['looter'], 3), h = st.heroes[0]; assert.equal(h.wt.impberserker, 2, 'companion line takes 2/2 by 60');
     h.wt.impberserker = rank; h.skills = ['berserkerrage']; st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 5; });
     let g = 0; while (!st.over && g++ < 200) { h.rage = 0; const ev = B.step(st); if (ev.some(e => e.t === 'skill' && e.skill === 'berserkerrage')) return h.rage; } return -1; };

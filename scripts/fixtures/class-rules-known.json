@@ -2,8 +2,10 @@
  "_comment": "Known class-rule violations at ae2e70e, keyed by rule; value = finding id in docs/archive/bug-hunt-2026-11-28.md. Remove an entry when its fix makes the rule pass; never add one without a report id. SLOT01-PR2: docs/evidence/slot-01/enemy-tuning-2026-12-11.md (probe fights changed with the solo curve retune). STAT01-GREEN: docs/evidence/stat-01-green-probe-2026-12-13.md (probe heroes wear the green Classic set; situational abilities not needed).",
  "known": {
   "aoe-once:companion:druid:balance:30:hurricane": "STAT01-GREEN",
+  "aoe-once:companion:warrior:arms:30:thunder": "STAT01-GREEN",
   "aoe-once:companion:warrior:fury:30:thunder": "SLOT01-PR2",
   "aoe-once:main:druid:balance:30:hurricane": "STAT01-GREEN",
+  "aoe-once:main:warrior:arms:30:thunder": "STAT01-GREEN",
   "aoe-once:main:warrior:fury:30:thunder": "STAT01-GREEN",
   "approach-melee:druid:resto": "1.1",
   "cast:companion:paladin:15:purify": "PAL1",
@@ -16,9 +18,7 @@
   "cast:companion:priest:30:holynova": "STAT01-GREEN",
   "cast:companion:priest:30:prayer": "STAT01-GREEN",
   "cast:companion:warlock:aff:30:fear": "STAT01-GREEN",
-  "cast:companion:warrior:15:hamstring": "STAT01-GREEN",
   "cast:main:mage:frost:23:blink": "3V2",
-  "cast:main:paladin:10:bprot": "STAT01-GREEN",
   "cast:main:paladin:10:purify": "PAL1",
   "cast:main:paladin:15:purify": "PAL1",
   "cast:main:paladin:20:bfreedom": "PAL2",
@@ -28,6 +28,7 @@
   "cast:main:paladin:23:exorcism": "PAL3",
   "cast:main:paladin:23:purify": "PAL1",
   "cast:main:paladin:25:bfreedom": "PAL2",
+  "cast:main:paladin:25:bprot": "STAT01-GREEN",
   "cast:main:paladin:25:exorcism": "PAL3",
   "cast:main:paladin:25:purify": "PAL1",
   "cast:main:paladin:25:turnundead": "PAL3",
@@ -49,7 +50,6 @@
   "cast:main:priest:30:holynova": "STAT01-GREEN",
   "cast:main:priest:30:prayer": "STAT01-GREEN",
   "cast:main:warlock:aff:30:fear": "STAT01-GREEN",
-  "cast:main:warrior:15:hamstring": "STAT01-GREEN",
   "cast:main:warrior:20:cleave": "STAT01-GREEN",
   "cast:main:warrior:23:cleave": "STAT01-GREEN",
   "cast:training:paladin:8:purify": "PAL1",
@@ -112,6 +112,7 @@
   "permanent:main:rogue:subt:30:Скрытность": "P2",
   "pet-missing:cat": "H1",
   "pet-missing:owl": "H1",
-  "pet-missing:turtle": "H1"
+  "pet-missing:turtle": "H1",
+  "stun:Лик смерти": "SLOT01-PR2"
  }
 }
