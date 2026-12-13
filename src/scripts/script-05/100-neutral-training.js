@@ -49,12 +49,12 @@
   function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.concat(paladinAuraList(spec, training, level)) : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
   function neutralTrainingAct(st,h) {
     const foes=alive(st.enemies),t=focusEnemy(st);if(!t)return;
-    const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=SKILLS[id].mana;if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};
+    const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=manaCostOf(h,id);if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};
     if(offHealAct(st,h,ready))return;
     const cast=(id,fn)=>{if(!ready(id))return false;if(!use(st,h,id))return false;fn();return true;};
     const hit=(id,m,type)=>cast(id,()=>damage(st,h,t,m,{type:type||h.type}));
     const hasDot=name=>t.effects.some(f=>f.kind==='dot'&&f.src===h.id&&f.name===name);
-    const effect=(target,id,kind,extra)=>{addEffect(target,Object.assign({kind,src:h.id,name:SKILLS[id].name,icon:SKILLS[id].icon},extra));emit(st,{t:'debuff',tgt:target.id});};
+    const effect=(target,id,kind,extra)=>{addEffect(target,Object.assign({kind,src:h.id,name:SKILLS[id].name,icon:SKILLS[id].icon,skill:id},extra));emit(st,{t:'debuff',tgt:target.id});};
     const control=foes.filter(e=>!e.boss&&!e.effects.some(f=>f.kind==='stun')).sort((a,b)=>b.atk-a.atk)[0];
     switch(h.cls){
       case 'warrior':
@@ -71,7 +71,7 @@
       case 'mage':
         if(cast('missiles',()=>{for(let i=0;i<5&&t.hp>0;i++)damage(st,h,t,0.4,{type:'magic'});}))return;
         if(!t.effects.some(f=>f.kind==='slow'&&f.name==='Ледяная стрела'&&f.src===h.id)&&cast('frostbolt',()=>{damage(st,h,t,1.2,{type:'magic'});if(t.hp>0)effect(t,'frostbolt','slow',{amt:0.2,turns:3});}))return;
-        cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,name:'Горение',icon:SKILLS.fireball.icon});});return;
+        cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,skill:'fireball',name:'Горение',icon:SKILLS.fireball.icon});});return;
       case 'hunter':
         if(!hasDot('Укус змеи')&&cast('serpent',()=>{damage(st,h,t,0.4);if(t.hp>0)effect(t,'serpent','dot',{mult:0.3,turns:5});}))return;
         if(hit('arcshot',1.2,'magic'))return;hit('raptor',1.5,'phys');return;

@@ -17,7 +17,7 @@
     { id: 'innerfire', kind: 'innerfire', name: 'Внутренний огонь', icon: '🔥', level: PRIEST_CLASSIC.innerFireLevel, desc: '+5% брони жреца на весь бой.' }];
   /* Цена маны с талантами: Внутреннее сосредоточение (следующее заклинание бесплатно), Ментальная ловкость, Улучшенное исцеление, Улучшенная Молитва исцеления. */
   function priestManaCost(h, skill) {
-    const c = SKILLS[skill] && SKILLS[skill].mana; if (!c || !h || h.cls !== 'priest') return c;
+    const c = manaCostOf(h, skill); if (!c || !h || h.cls !== 'priest') return c;
     if (skill !== 'innerfocus' && h.effects && h.effects.some(function (f) { return f.kind === 'innerfocus'; })) return 0;
     const T = h.wt || {};
     let m = 1;
@@ -28,7 +28,7 @@
   }
   /* Внутреннее сосредоточение расходуется следующим платным заклинанием: оно бесплатно и критует на 25% чаще (ifNow до конца хода). */
   function priestSpend(h, skill) {
-    if (h.cls !== 'priest' || skill === 'innerfocus' || !SKILLS[skill].mana) return;
+    if (h.cls !== 'priest' || skill === 'innerfocus' || !manaCostOf(h, skill)) return;
     const f = h.effects.find(function (x) { return x.kind === 'innerfocus'; });
     if (f) { h.effects = h.effects.filter(function (x) { return x !== f; }); h.ifNow = true; }
   }
@@ -193,7 +193,7 @@
       foes.forEach(function (e) { if (e.threat && e.threat[h.id]) e.threat[h.id] *= PRIEST_CLASSIC.fade; });
       emit(st, { t: 'buff', tgt: h.id }); return finish();
     }
-    const shieldOn = function (x) { if (!sk('pws') || !x || hasEff(x, 'shield') || hasEff(x, 'weakened')) return false; go('pws'); addEffect(x, { kind: 'shield', amt: Math.round(h.healPow * PRIEST_CLASSIC.shield * (1 + 0.05 * (T.imppws || 0))), turns: 3, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(x, { kind: 'weakened', turns: 3, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: x.id }); return true; };
+    const shieldOn = function (x) { if (!sk('pws') || !x || hasEff(x, 'shield') || hasEff(x, 'weakened')) return false; go('pws'); addEffect(x, { kind: 'shield', amt: absorbOf(h, 'pws', Math.round(h.healPow * PRIEST_CLASSIC.shield * (1 + 0.05 * (T.imppws || 0)))), turns: 3, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(x, { kind: 'weakened', turns: 3, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: x.id }); return true; };
     const bestHeal = function (x, urgent, deficit) {
       /* Мало маны (меньше 35%) — Малое исцеление дешевле (как понижение ранга в Classic). Владелец 2026-12-10 (прогноз лекаря): если до
          безопасных 80% ХП не хватает меньше, чем даёт Малое исцеление, — оно (как выбор ранга по ране в Classic). */

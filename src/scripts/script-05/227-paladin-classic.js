@@ -185,7 +185,7 @@
     const given = {};
     st.heroes.forEach(function (x) { if (x.dummy || x.pet || x.hp <= 0) return; const id = paladinBlessFor(st, h, x); if (id) { paladinBless(st, h, x, id); (given[id] = given[id] || []).push(x); } });
     const ids = Object.keys(given); if (!ids.length) return;
-    const c = ids.reduce(function (a, id) { return a + (SKILLS[id].mana || 0); }, 0) / ids.length;
+    const c = ids.reduce(function (a, id) { return a + (manaCostOf(h, id) || 0); }, 0) / ids.length;
     if (h.maxMana) h.mana = Math.max(0, h.mana - Math.round(c));
     ids.forEach(function (id) { emit(st, { t: 'skill', src: h.id, skill: id }); });
     emit(st, { t: 'buff', tgt: h.id });
@@ -193,7 +193,7 @@
   }
   /* Цена маны: Благословение (Benediction) удешевляет печати и Правосудие. */
   function paladinManaCost(h, skill) {
-    const c = SKILLS[skill] && SKILLS[skill].mana; if (!c || !h || h.cls !== 'paladin') return c;
+    const c = manaCostOf(h, skill); if (!c || !h || h.cls !== 'paladin') return c;
     const T = h.wt || {};
     if (T.benediction && (skill === 'judgement' || PALADIN_SEAL_IDS.indexOf(skill) !== -1)) return c * (1 - 0.03 * T.benediction);
     return c;
@@ -330,7 +330,7 @@
       const ev = st.events.length;
       heal(st, h, x, h.healPow * mult * healMul(s), { critBonus: holyCrit, palLight: s === 'holylight' || s === 'flash' });
       const e = st.events.slice(ev).find(function (q) { return q.t === 'heal' && q.src === h.id; });
-      if (e && e.crit && T.illumination && h.maxMana && st.rnd() < 0.2 * T.illumination) h.mana = Math.min(h.maxMana, h.mana + (SKILLS[s].mana || 0)); /* Просветление */
+      if (e && e.crit && T.illumination && h.maxMana && st.rnd() < 0.2 * T.illumination) h.mana = Math.min(h.maxMana, h.mana + (manaCostOf(h, s) || 0)); /* Просветление */
     };
     const holyHit = function (s, x, mult, opt) { return damage(st, h, x, mult, Object.assign({ type: 'magic', school: 'holy', skill: s, critBonus: holyCrit }, opt || {})); };
     /* Первый ход: благословения отряду, хода не тратят. */

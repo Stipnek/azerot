@@ -73,7 +73,7 @@
     h.curSkill = skill; /* школа магии удара без явного skill (205-creature-schools.js) */
     if (h.arcConc && st.rnd() < 0.10) { const ks = Object.keys(h.cd).filter(function (k) { return k !== skill && h.cd[k] > 0; }); if (ks.length) { const k = ks[Math.floor(st.rnd() * ks.length)]; h.cd[k] = 0; log(st, h.name + ': «' + SKILLS[k].name + '» снова готово', 'good'); } }
     if (skill !== 'pom') { const pm = h.effects.find(function (f) { return f.kind === 'pom'; }); if (pm) { h.effects = h.effects.filter(function (f) { return f !== pm; }); h.pomNow = true; } }
-    const c = h.cls === 'paladin' ? paladinManaCost(h, skill) : priestManaCost(h, skill); /* шаг 4: таланты жреца и паладина меняют цену; у остальных — SKILLS[skill].mana */
+    const c = h.cls === 'paladin' ? paladinManaCost(h, skill) : priestManaCost(h, skill); /* шаг 4: таланты жреца и паладина меняют цену; у остальных — manaCostOf (ранг Classic) */
     if (c && h.maxMana) h.mana = Math.max(0, h.mana - c);
     priestSpend(h, skill);
     emit(st, { t: 'skill', src: h.id, skill });
@@ -109,7 +109,10 @@
   }
 
   function aoe(st, h, mult, opt) { alive(st.enemies).forEach(function (e) { damage(st, h, e, mult, opt); }); }
-  function dot(st, h, t, skill, mult) { const s = SKILLS[skill]; addEffect(t, { kind: 'dot', mult, turns: 3, src: h.id, name: s.name, icon: s.icon }); }
-  function hot(st, h, t, skill, amt, turns) { const s = SKILLS[skill]; addEffect(t, { kind: 'hot', amt, turns: turns || 3, src: h.id, name: s.name, icon: s.icon }); }
+  function dot(st, h, t, skill, mult) { const s = SKILLS[skill]; addEffect(t, { kind: 'dot', mult, turns: 3, src: h.id, name: s.name, icon: s.icon, skill: skill }); }
+  /* Раздел 18: лечение по времени с рангом Classic — от числа ранга (amt идёт от силы опорного лечения healBase). */
+  function hot(st, h, t, skill, amt, turns) { const s = SKILLS[skill], p = spellPart(h, { skill: skill }, 'o'); if (p && h.healBase) amt = amt * p.ref / h.healBase; addEffect(t, { kind: 'hot', amt, turns: turns || 3, src: h.id, name: s.name, icon: s.icon }); }
+  /* Раздел 18: щит заклинания с рангом Classic — от числа ранга (amt идёт от силы опорного лечения). */
+  function absorbOf(h, skill, amt) { const p = spellPart(h, { skill: skill }, 'a'); return p && h.healBase ? Math.round(amt * p.ref / h.healBase) : amt; }
   function mitig(h, skill, mult, turns) { const s = SKILLS[skill]; addEffect(h, { kind: 'wall', mult, turns, src: h.id, name: s.name, icon: s.icon }); }
 

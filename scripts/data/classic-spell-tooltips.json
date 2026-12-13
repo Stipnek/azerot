@@ -1,10 +1,30 @@
 {
  "source": "https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0",
- "fetched": "2026-12-12",
+ "fetched": "2026-12-13",
  "spells": {
+  "17": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 45 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 6 Draws on the soul of the party member to shield them, absorbing <!--ppl17:6:11:44:80:1-->48 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "116": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 25 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 4 Launches a bolt of frost at the enemy, causing [18 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [20 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 5 sec."
+  },
+  "120": {
+   "name": "Cone of Cold",
+   "text": "Cone of Cold 210 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Mage Requires level 26 Targets in a cone in front of the caster take [98 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [108 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and are slowed by 50% for 8 sec."
+  },
+  "122": {
+   "name": "Frost Nova",
+   "text": "Frost Nova 55 Mana Instant <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Mage Requires level 10 Blasts enemies near the caster for [19 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [21 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and freezes them in place for up to 8 sec. Damage caused may interrupt the effect.<!--cooldown:11165:23 sec cooldown--><!--cooldown:12475:21 sec cooldown-->"
+  },
   "133": {
    "name": "Fireball",
    "text": "Fireball Level <!--lvl-->60 30 Mana 35 yd range 1.5 sec cast Requires Mage Requires level 1 Hurls a fiery ball that causes <!--ppl133:1:5:14:60-->16 to <!--ppl133:1:5:22:60:1-->25 Fire damage and an additional 2 Fire damage over 4 sec."
+  },
+  "139": {
+   "name": "Renew",
+   "text": "Renew 30 Mana 40 yd range Instant Requires Priest Requires level 8 Heals the target of 45 damage over 15 sec."
   },
   "143": {
    "name": "Fireball",
@@ -14,17 +34,77 @@
    "name": "Fireball",
    "text": "Fireball Level <!--lvl-->60 65 Mana 35 yd range 2.5 sec cast Requires Mage Requires level 12 Hurls a fiery ball that causes <!--ppl145:12:16:53:100-->57 to <!--ppl145:12:16:73:100:1-->77 Fire damage and an additional 6 Fire damage over 6 sec."
   },
+  "172": {
+   "name": "Corruption",
+   "text": "Corruption 35 Mana 30 yd range 2 sec cast Requires Warlock Requires level 4 Corrupts the target, causing 40 Shadow damage over 12 sec."
+  },
+  "205": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 35 Mana 30 yd range 1.8 sec cast Requires Mage Requires level 8 Launches a bolt of frost at the enemy, causing [31 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [35 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 6 sec."
+  },
+  "339": {
+   "name": "Entangling Roots",
+   "text": "Entangling Roots 50 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 8 Roots the target in place and causes 20 Nature damage over 12 sec. Damage caused may interrupt the effect. Only useable outdoors."
+  },
+  "348": {
+   "name": "Immolate",
+   "text": "Immolate Level <!--lvl-->60 25 Mana 30 yd range 2 sec cast Requires Warlock Requires level 1 Burns the enemy for [<!--ppl348:1:5:8:60:1-->11 * <!--sp17836:0-->(<!--sp17835:0-->(<!--sp17834:0-->(<!--sp17833:0--><!--sp17815:0-->1<!--sp17815--><!--sp17833-->)<!--sp17834-->)<!--sp17835-->)<!--sp17836-->] Fire damage and then an additional 20 Fire damage over 15 sec."
+  },
+  "498": {
+   "name": "Divine Protection",
+   "text": "Divine Protection 15 Mana Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Paladin Requires level 6 You are protected from all physical attacks and spells for 6 sec, but during that time you cannot attack or use physical abilities yourself. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min."
+  },
+  "527": {
+   "name": "Dispel Magic",
+   "text": "Dispel Magic 18% of base mana 30 yd range Instant Requires Priest Requires level 18 Dispels magic on the target, removing 1 harmful spell from a friend or 1 beneficial spell from an enemy."
+  },
+  "528": {
+   "name": "Cure Disease",
+   "text": "Cure Disease 15% of base mana 30 yd range Instant Requires Priest Requires level 14 Removes 1 disease from the friendly target."
+  },
+  "552": {
+   "name": "Abolish Disease",
+   "text": "Abolish Disease 15% of base mana 30 yd range Instant Requires Priest Requires level 32 Attempts to cure 1 disease effect on the target, and 1 more disease effect every 5 seconds for 20 sec."
+  },
   "585": {
    "name": "Smite",
    "text": "Smite Level <!--lvl-->60 20 Mana 30 yd range 1.5 sec cast Requires Priest Requires level 1 Smite an enemy for <!--ppl585:1:6:13:50-->15 to <!--ppl585:1:6:17:50:1-->20 Holy damage."
+  },
+  "586": {
+   "name": "Fade",
+   "text": "Fade 40 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 8 Fade out, discouraging enemies from attacking you for 10 sec.<!--cooldown:15274:27 sec cooldown--><!--cooldown:15311:24 sec cooldown-->"
+  },
+  "589": {
+   "name": "Shadow Word: Pain",
+   "text": "Shadow Word: Pain 25 Mana 30 yd range Instant Requires Priest Requires level 4 A word of darkness that causes 30 Shadow damage over 18 sec."
   },
   "591": {
    "name": "Smite",
    "text": "Smite Level <!--lvl-->60 30 Mana 30 yd range 2 sec cast Requires Priest Requires level 6 Smite an enemy for <!--ppl591:6:11:25:60-->28 to <!--ppl591:6:11:31:60:1-->34 Holy damage."
   },
+  "592": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 80 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 12 Draws on the soul of the party member to shield them, absorbing <!--ppl592:12:17:88:120:1-->94 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "594": {
+   "name": "Shadow Word: Pain",
+   "text": "Shadow Word: Pain 50 Mana 30 yd range Instant Requires Priest Requires level 10 A word of darkness that causes 66 Shadow damage over 18 sec."
+  },
+  "596": {
+   "name": "Prayer of Healing",
+   "text": "Prayer of Healing Level <!--lvl-->60 410 Mana 3 sec cast Requires Priest Requires level 30 A powerful prayer heals party members within 30 yards for <!--ppl596:30:39:301:130-->312 to <!--ppl596:30:39:321:130:1-->333."
+  },
   "598": {
    "name": "Smite",
    "text": "Smite Level <!--lvl-->60 60 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 14 Smite an enemy for <!--ppl598:14:19:54:90-->58 to <!--ppl598:14:19:62:90:1-->67 Holy damage."
+  },
+  "600": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 130 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 18 Draws on the soul of the party member to shield them, absorbing <!--ppl600:18:23:158:160:1-->166 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "605": {
+   "name": "Mind Control",
+   "text": "Mind Control Level <!--lvl-->60 350 Mana 20 yd range 3 sec cast Requires Priest Requires level 30 Controls a humanoid mind up to level <!--ppl605:30:42:32:100:1-->44, but increases the time between its attacks by 25%. Lasts up to 1 min."
   },
   "635": {
    "name": "Holy Light",
@@ -33,6 +113,10 @@
   "639": {
    "name": "Holy Light",
    "text": "Holy Light Level <!--lvl-->60 60 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 6 Heals a friendly target for <!--ppl639:6:11:76:110-->81 to <!--ppl639:6:11:90:110:1-->96."
+  },
+  "642": {
+   "name": "Divine Shield",
+   "text": "Divine Shield 75 Mana Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Paladin Requires level 34 Protects the paladin from all damage and spells for 10 sec, but [ S03 - Tuning and Overrides Passive - Paladin : reduces all damage you deal by 50% / increases the time between your attacks by 100%]. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min."
   },
   "647": {
    "name": "Holy Light",
@@ -50,29 +134,153 @@
    "name": "Shadow Bolt",
    "text": "Shadow Bolt Level <!--lvl-->60 70 Mana 30 yd range 2.8 sec cast Requires Warlock Requires level 12 Sends a shadowy bolt at the enemy, causing <!--ppl705:12:17:48:90-->52 to <!--ppl705:12:17:56:90:1-->61 Shadow damage."
   },
+  "706": {
+   "name": "Demon Armor",
+   "text": "Demon Armor 275 Mana Instant Requires Warlock Requires level 20 Protects the caster, increasing armor by 210, Shadow resistance by 3 and restores 7 health every 5 sec. for 30 min."
+  },
+  "707": {
+   "name": "Immolate",
+   "text": "Immolate Level <!--lvl-->60 45 Mana 30 yd range 2 sec cast Requires Warlock Requires level 10 Burns the enemy for [<!--ppl707:10:15:19:90:1-->24 * <!--sp17836:0-->(<!--sp17835:0-->(<!--sp17834:0-->(<!--sp17833:0--><!--sp17815:0-->1<!--sp17815--><!--sp17833-->)<!--sp17834-->)<!--sp17835-->)<!--sp17836-->] Fire damage and then an additional 40 Fire damage over 15 sec."
+  },
+  "724": {
+   "name": "Lightwell",
+   "text": "Lightwell Talent 225 Mana 1.5 sec cast <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Creates a holy Lightwell near the priest. Members of your raid or party can click the Lightwell to restore 800 health over 10 sec. Being attacked cancels the effect. Lightwell lasts for 3 min or 5 charges."
+  },
+  "740": {
+   "name": "Tranquility",
+   "text": "Tranquility Level <!--lvl-->60 375 Mana Channeled (10 sec cast) <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Druid Requires level 30 Regenerates all nearby group members for <!--sp456322:0--><!--ppl740:30:36:94:60:1-->98<!--sp456322--> every 2 seconds for 10 sec. Druid must channel to maintain the spell."
+  },
+  "774": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 25 Mana 40 yd range Instant Requires Druid Requires level 4 Heals the target for 32 over 12 sec."
+  },
+  "837": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 50 Mana 30 yd range 2.2 sec cast Requires Mage Requires level 14 Launches a bolt of frost at the enemy, causing [51 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [57 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 6 sec."
+  },
+  "853": {
+   "name": "Hammer of Justice",
+   "text": "Hammer of Justice 30 Mana 10 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Paladin Requires level 8 Stuns the target for 3 sec.<!--cooldown:20487:55 sec cooldown--><!--cooldown:20488:50 sec cooldown--><!--cooldown:20489:45 sec cooldown-->"
+  },
+  "865": {
+   "name": "Frost Nova",
+   "text": "Frost Nova 85 Mana Instant <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Mage Requires level 26 Blasts enemies near the caster for [33 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [37 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and freezes them in place for up to 8 sec. Damage caused may interrupt the effect.<!--cooldown:11165:23 sec cooldown--><!--cooldown:12475:21 sec cooldown-->"
+  },
+  "879": {
+   "name": "Exorcism",
+   "text": "Exorcism Level <!--lvl-->60 85 Mana 30 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Paladin Requires level 20 Causes <!--ppl879:20:25:84:120-->90 to <!--ppl879:20:25:96:120:1-->102 Holy damage to an Undead or Demon target."
+  },
+  "970": {
+   "name": "Shadow Word: Pain",
+   "text": "Shadow Word: Pain 95 Mana 30 yd range Instant Requires Priest Requires level 18 A word of darkness that causes 132 Shadow damage over 18 sec."
+  },
+  "980": {
+   "name": "Curse of Agony",
+   "text": "Curse of Agony 25 Mana 30 yd range Instant Requires Warlock Requires level 8 Curses the target with agony, causing 84 Shadow damage over 24 sec. This damage is dealt slowly at first, and builds up as the Curse reaches its full duration. Only one Curse per Warlock can be active on any one target."
+  },
   "984": {
    "name": "Smite",
    "text": "Smite Level <!--lvl-->60 95 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 22 Smite an enemy for <!--ppl984:22:27:91:130-->97 to <!--ppl984:22:27:105:130:1-->112 Holy damage."
+  },
+  "988": {
+   "name": "Dispel Magic",
+   "text": "Dispel Magic 18% of base mana 30 yd range Instant Requires Priest Requires level 36 Dispels magic on the target, removing 2 harmful spells from a friend or 2 beneficial spells from an enemy."
+  },
+  "992": {
+   "name": "Shadow Word: Pain",
+   "text": "Shadow Word: Pain 155 Mana 30 yd range Instant Requires Priest Requires level 26 A word of darkness that causes 234 Shadow damage over 18 sec."
+  },
+  "996": {
+   "name": "Prayer of Healing",
+   "text": "Prayer of Healing Level <!--lvl-->60 560 Mana 3 sec cast Requires Priest Requires level 40 A powerful prayer heals party members within 30 yards for <!--ppl996:40:49:444:160-->458 to <!--ppl996:40:49:472:160:1-->487."
   },
   "1004": {
    "name": "Smite",
    "text": "Smite Level <!--lvl-->60 140 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 30 Smite an enemy for <!--ppl1004:30:35:150:160-->158 to <!--ppl1004:30:35:170:160:1-->178 Holy damage."
   },
+  "1014": {
+   "name": "Curse of Agony",
+   "text": "Curse of Agony 50 Mana 30 yd range Instant Requires Warlock Requires level 18 Curses the target with agony, causing 180 Shadow damage over 24 sec. This damage is dealt slowly at first, and builds up as the Curse reaches its full duration. Only one Curse per Warlock can be active on any one target."
+  },
+  "1020": {
+   "name": "Divine Shield",
+   "text": "Divine Shield 110 Mana Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Paladin Requires level 50 Protects the paladin from all damage and spells for 12 sec, but [ S03 - Tuning and Overrides Passive - Paladin : reduces all damage you deal by 50% / increases the time between your attacks by 100%]. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min."
+  },
+  "1022": {
+   "name": "Blessing of Protection",
+   "text": "Blessing of Protection 25 Mana 30 yd range Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Paladin Requires level 10 A targeted party member is protected from all physical attacks for 6 sec, but during that time they cannot attack or use physical abilities. Players may only have one Blessing on them per Paladin at any one time. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min.<!--cooldown:20174:4 min cooldown--><!--cooldown:20175:3 min cooldown-->"
+  },
   "1026": {
    "name": "Holy Light",
    "text": "Holy Light Level <!--lvl-->60 190 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 22 Heals a friendly target for <!--ppl1026:22:27:310:240-->322 to <!--ppl1026:22:27:356:240:1-->368."
+  },
+  "1038": {
+   "name": "Blessing of Salvation",
+   "text": "Blessing of Salvation 8% of base mana 30 yd range Instant Requires Paladin Requires level 26 Places a Blessing on the party member, reducing the amount of all threat generated by 30% for 5 min. Players may only have one Blessing on them per Paladin at any one time."
   },
   "1042": {
    "name": "Holy Light",
    "text": "Holy Light Level <!--lvl-->60 275 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 30 Heals a friendly target for <!--ppl1042:30:35:491:310-->506 to <!--ppl1042:30:35:553:310:1-->569."
   },
+  "1044": {
+   "name": "Blessing of Freedom",
+   "text": "Blessing of Freedom 10% of base mana 30 yd range Instant <!--cooldownText-->20 sec cooldown<!--cooldownText--><!--baseCooldown:20 sec cooldown--> Requires Paladin Requires level 18 Places a Blessing on the friendly target, granting immunity to movement impairing effects for 10 sec. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "1058": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 40 Mana 40 yd range Instant Requires Druid Requires level 10 Heals the target for 56 over 12 sec."
+  },
+  "1062": {
+   "name": "Entangling Roots",
+   "text": "Entangling Roots 65 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 18 Roots the target in place and causes 50 Nature damage over 15 sec. Damage caused may interrupt the effect. Only useable outdoors."
+  },
+  "1086": {
+   "name": "Demon Armor",
+   "text": "Demon Armor 520 Mana Instant Requires Warlock Requires level 30 Protects the caster, increasing armor by 300, Shadow resistance by 6 and restores 9 health every 5 sec. for 30 min."
+  },
   "1088": {
    "name": "Shadow Bolt",
    "text": "Shadow Bolt Level <!--lvl-->60 110 Mana 30 yd range 3 sec cast Requires Warlock Requires level 20 Sends a shadowy bolt at the enemy, causing <!--ppl1088:20:25:86:120-->92 to <!--ppl1088:20:25:98:120:1-->104 Shadow damage."
   },
+  "1094": {
+   "name": "Immolate",
+   "text": "Immolate Level <!--lvl-->60 90 Mana 30 yd range 2 sec cast Requires Warlock Requires level 20 Burns the enemy for [<!--ppl1094:20:25:45:150:1-->53 * <!--sp17836:0-->(<!--sp17835:0-->(<!--sp17834:0-->(<!--sp17833:0--><!--sp17815:0-->1<!--sp17815--><!--sp17833-->)<!--sp17834-->)<!--sp17835-->)<!--sp17836-->] Fire damage and then an additional 90 Fire damage over 15 sec."
+  },
   "1106": {
    "name": "Shadow Bolt",
    "text": "Shadow Bolt Level <!--lvl-->60 160 Mana 30 yd range 3 sec cast Requires Warlock Requires level 28 Sends a shadowy bolt at the enemy, causing <!--ppl1106:28:33:142:160-->150 to <!--ppl1106:28:33:162:160:1-->170 Shadow damage."
+  },
+  "1152": {
+   "name": "Purify",
+   "text": "Purify 8% of base mana 30 yd range Instant Requires Paladin Requires level 8 Purifies the friendly target, removing 1 disease effect and 1 poison effect."
+  },
+  "1243": {
+   "name": "Power Word: Fortitude",
+   "text": "Power Word: Fortitude 60 Mana 30 yd range Instant Requires Priest Requires level 1 Power infuses the target, increasing their Stamina by 3 for 30 min."
+  },
+  "1244": {
+   "name": "Power Word: Fortitude",
+   "text": "Power Word: Fortitude 155 Mana 30 yd range Instant Requires Priest Requires level 12 Power infuses the target, increasing their Stamina by 8 for 30 min."
+  },
+  "1245": {
+   "name": "Power Word: Fortitude",
+   "text": "Power Word: Fortitude 400 Mana 30 yd range Instant Requires Priest Requires level 24 Power infuses the target, increasing their Stamina by 20 for 30 min."
+  },
+  "1430": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 75 Mana 40 yd range Instant Requires Druid Requires level 16 Heals the target for 116 over 12 sec."
+  },
+  "1449": {
+   "name": "Arcane Explosion",
+   "text": "Arcane Explosion Level <!--lvl-->60 75 Mana Instant Requires Mage Requires level 14 Causes an explosion of arcane magic around the caster, causing <!--ppl1449:14:19:32:40-->34 to <!--ppl1449:14:19:36:40:1-->38 Arcane damage to all targets within 10 yards."
+  },
+  "1953": {
+   "name": "Blink",
+   "text": "Blink 35% of base mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Mage Requires level 20 Teleports the caster 20 yards forward, unless something is in the way. Also frees the caster from stuns and bonds."
+  },
+  "1978": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 15 Mana 8 - 35 yd range Requires Hunter Requires level 4 Requires Ranged Weapon Stings the target, causing 20 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
   },
   "2050": {
    "name": "Lesser Heal",
@@ -98,9 +306,81 @@
    "name": "Greater Heal",
    "text": "Greater Heal Level <!--lvl-->60 370 Mana 40 yd range 3 sec cast Requires Priest Requires level 40 A slow casting spell that heals a single target for <!--ppl2060:40:45:899:510-->924 to <!--ppl2060:40:45:1013:510:1-->1039."
   },
+  "2061": {
+   "name": "Flash Heal",
+   "text": "Flash Heal Level <!--lvl-->60 125 Mana 40 yd range 1.5 sec cast Requires Priest Requires level 20 Heals a friendly target for <!--ppl2061:20:25:193:190-->202 to <!--ppl2061:20:25:237:190:1-->247."
+  },
+  "2090": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 105 Mana 40 yd range Instant Requires Druid Requires level 22 Heals the target for 180 over 12 sec."
+  },
+  "2091": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 135 Mana 40 yd range Instant Requires Druid Requires level 28 Heals the target for 244 over 12 sec."
+  },
+  "2136": {
+   "name": "Fire Blast",
+   "text": "Fire Blast Level <!--lvl-->60 40 Mana 20 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Mage Requires level 6 Blasts the enemy for <!--ppl2136:6:11:24:60-->27 to <!--ppl2136:6:11:32:60:1-->35 Fire damage.<!--cooldown:11078:7.5 sec cooldown--><!--cooldown:11080:7 sec cooldown--><!--cooldown:12342:6.5 sec cooldown-->"
+  },
+  "2137": {
+   "name": "Fire Blast",
+   "text": "Fire Blast Level <!--lvl-->60 75 Mana 20 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Mage Requires level 14 Blasts the enemy for <!--ppl2137:14:19:57:100-->62 to <!--ppl2137:14:19:71:100:1-->76 Fire damage.<!--cooldown:11078:7.5 sec cooldown--><!--cooldown:11080:7 sec cooldown--><!--cooldown:12342:6.5 sec cooldown-->"
+  },
+  "2138": {
+   "name": "Fire Blast",
+   "text": "Fire Blast Level <!--lvl-->60 115 Mana 20 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Mage Requires level 22 Blasts the enemy for <!--ppl2138:22:27:103:140-->110 to <!--ppl2138:22:27:127:140:1-->134 Fire damage.<!--cooldown:11078:7.5 sec cooldown--><!--cooldown:11080:7 sec cooldown--><!--cooldown:12342:6.5 sec cooldown-->"
+  },
+  "2643": {
+   "name": "Multi-Shot",
+   "text": "Multi-Shot 100 Mana 8 - 35 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 18 Requires Ranged Weapon Fires several missiles, hitting 3 targets."
+  },
+  "2767": {
+   "name": "Shadow Word: Pain",
+   "text": "Shadow Word: Pain 230 Mana 30 yd range Instant Requires Priest Requires level 34 A word of darkness that causes 366 Shadow damage over 18 sec."
+  },
+  "2791": {
+   "name": "Power Word: Fortitude",
+   "text": "Power Word: Fortitude 745 Mana 30 yd range Instant Requires Priest Requires level 36 Power infuses the target, increasing their Stamina by 32 for 30 min."
+  },
+  "2812": {
+   "name": "Holy Wrath",
+   "text": "Holy Wrath Level <!--lvl-->60 645 Mana 2 sec cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Paladin Requires level 50 Sends bolts of holy power in all directions, causing <!--ppl2812:50:54:362:160-->368 to <!--ppl2812:50:54:428:160:1-->435 Holy damage to all Undead and Demon targets within 20 yds."
+  },
+  "2878": {
+   "name": "Turn Undead",
+   "text": "Turn Undead 35 Mana 20 yd range 1.5 sec cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Paladin Requires level 24 The targeted undead enemy will be compelled to flee for up to 10 sec. Damage caused may interrupt the effect. Only one target can be turned at a time."
+  },
+  "2912": {
+   "name": "Starfire",
+   "text": "Starfire Level <!--lvl-->60 95 Mana 30 yd range 3.5 sec cast Requires Druid Requires level 20 Causes <!--ppl2912:20:25:89:120-->95 to <!--ppl2912:20:25:109:120:1-->115 Arcane damage to the target."
+  },
+  "2941": {
+   "name": "Immolate",
+   "text": "Immolate Level <!--lvl-->60 155 Mana 30 yd range 2 sec cast Requires Warlock Requires level 30 Burns the enemy for [<!--ppl2941:30:35:90:210:1-->101 * <!--sp17836:0-->(<!--sp17835:0-->(<!--sp17834:0-->(<!--sp17833:0--><!--sp17815:0-->1<!--sp17815--><!--sp17833-->)<!--sp17834-->)<!--sp17835-->)<!--sp17836-->] Fire damage and then an additional 165 Fire damage over 15 sec."
+  },
+  "2948": {
+   "name": "Scorch",
+   "text": "Scorch Level <!--lvl-->60 50 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 22 Scorch the enemy for <!--ppl2948:22:26:53:90-->56 to <!--ppl2948:22:26:65:90:1-->69 Fire damage."
+  },
+  "2973": {
+   "name": "Raptor Strike",
+   "text": "Raptor Strike 15 Mana Melee Range Next Melee <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 1 Requires Melee Weapon A strong attack that increases melee damage by 5."
+  },
+  "2974": {
+   "name": "Wing Clip",
+   "text": "Wing Clip 40 Mana Melee Range Instant Requires Hunter Requires level 12 Requires Melee Weapon Inflicts 5 damage and reduces the enemy target's movement speed by 50% for 10 sec."
+  },
+  "3043": {
+   "name": "Scorpid Sting",
+   "text": "Scorpid Sting 70 Mana 8 - 35 yd range Requires Hunter Requires level 22 Requires Ranged Weapon Stings the target, reducing Strength and Agility by 20 for 20 sec. Only one Sting per Hunter can be active on any one target."
+  },
   "3044": {
    "name": "Arcane Shot",
    "text": "Arcane Shot 25 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 6 Requires Ranged Weapon An instant shot that causes 13 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
+  },
+  "3045": {
+   "name": "Rapid Fire",
+   "text": "Rapid Fire 100 Mana Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Hunter Requires level 26 Increases ranged attack speed by 40% <!--sp415817:0--><!--sp415817--> for 15 sec."
   },
   "3140": {
    "name": "Fireball",
@@ -109,6 +389,34 @@
   "3472": {
    "name": "Holy Light",
    "text": "Holy Light Level <!--lvl-->60 365 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 38 Heals a friendly target for <!--ppl3472:38:43:698:380-->717 to <!--ppl3472:38:43:780:380:1-->799."
+  },
+  "3627": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 160 Mana 40 yd range Instant Requires Druid Requires level 34 Heals the target for 304 over 12 sec."
+  },
+  "3747": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 175 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 24 Draws on the soul of the party member to shield them, absorbing <!--ppl3747:24:29:234:200:1-->244 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "4987": {
+   "name": "Cleanse",
+   "text": "Cleanse 8% of base mana 30 yd range Instant Requires Paladin Requires level 42 Cleanses a friendly target, removing 1 poison effect, 1 disease effect, and 1 magic effect."
+  },
+  "5116": {
+   "name": "Concussive Shot",
+   "text": "Concussive Shot 8% of base mana 8 - 35 yd range <!--cooldownText-->12 sec cooldown<!--cooldownText--><!--baseCooldown:12 sec cooldown--> Requires Hunter Requires level 8 Requires Ranged Weapon Dazes the target, slowing movement speed by 50% for 4 sec."
+  },
+  "5143": {
+   "name": "Arcane Missiles",
+   "text": "Arcane Missiles Level <!--lvl-->60 85 Mana 30 yd range Channeled (3 sec cast) Requires Mage Requires level 8 Launches Arcane Missiles at the enemy, causing <!--ppl5143:8:12:24:30:1-->26 Arcane damage each second for 3 sec."
+  },
+  "5144": {
+   "name": "Arcane Missiles",
+   "text": "Arcane Missiles Level <!--lvl-->60 140 Mana 30 yd range Channeled (4 sec cast) Requires Mage Requires level 16 Launches Arcane Missiles at the enemy, causing <!--ppl5144:16:20:36:40:1-->38 Arcane damage each second for 4 sec."
+  },
+  "5145": {
+   "name": "Arcane Missiles",
+   "text": "Arcane Missiles Level <!--lvl-->60 235 Mana 30 yd range Channeled (5 sec cast) Requires Mage Requires level 24 Launches Arcane Missiles at the enemy, causing <!--ppl5145:24:28:56:50:1-->58 Arcane damage each second for 5 sec."
   },
   "5176": {
    "name": "Wrath",
@@ -150,6 +458,50 @@
    "name": "Healing Touch",
    "text": "Healing Touch Level <!--lvl-->60 270 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 26 Heals a friendly target for <!--ppl5189:26:31:572:350-->589 to <!--ppl5189:26:31:694:350:1-->712."
   },
+  "5195": {
+   "name": "Entangling Roots",
+   "text": "Entangling Roots 80 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 28 Roots the target in place and causes 90 Nature damage over 18 sec. Damage caused may interrupt the effect. Only useable outdoors."
+  },
+  "5196": {
+   "name": "Entangling Roots",
+   "text": "Entangling Roots 95 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 38 Roots the target in place and causes 140 Nature damage over 21 sec. Damage caused may interrupt the effect. Only useable outdoors."
+  },
+  "5573": {
+   "name": "Divine Protection",
+   "text": "Divine Protection 35 Mana Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Paladin Requires level 18 You are protected from all physical attacks and spells for 8 sec, but during that time you cannot attack or use physical abilities yourself. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min."
+  },
+  "5588": {
+   "name": "Hammer of Justice",
+   "text": "Hammer of Justice 50 Mana 10 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Paladin Requires level 24 Stuns the target for 4 sec.<!--cooldown:20487:55 sec cooldown--><!--cooldown:20488:50 sec cooldown--><!--cooldown:20489:45 sec cooldown-->"
+  },
+  "5589": {
+   "name": "Hammer of Justice",
+   "text": "Hammer of Justice 75 Mana 10 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Paladin Requires level 40 Stuns the target for 5 sec.<!--cooldown:20487:55 sec cooldown--><!--cooldown:20488:50 sec cooldown--><!--cooldown:20489:45 sec cooldown-->"
+  },
+  "5599": {
+   "name": "Blessing of Protection",
+   "text": "Blessing of Protection 45 Mana 30 yd range Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Paladin Requires level 24 A targeted party member is protected from all physical attacks for 8 sec, but during that time they cannot attack or use physical abilities. Players may only have one Blessing on them per Paladin at any one time. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min.<!--cooldown:20174:4 min cooldown--><!--cooldown:20175:3 min cooldown-->"
+  },
+  "5614": {
+   "name": "Exorcism",
+   "text": "Exorcism Level <!--lvl-->60 135 Mana 30 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Paladin Requires level 28 Causes <!--ppl5614:28:33:152:160-->160 to <!--ppl5614:28:33:172:160:1-->180 Holy damage to an Undead or Demon target."
+  },
+  "5615": {
+   "name": "Exorcism",
+   "text": "Exorcism Level <!--lvl-->60 180 Mana 30 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Paladin Requires level 36 Causes <!--ppl5615:36:41:217:200-->227 to <!--ppl5615:36:41:245:200:1-->255 Holy damage to an Undead or Demon target."
+  },
+  "5627": {
+   "name": "Turn Undead",
+   "text": "Turn Undead 50 Mana 20 yd range 1.5 sec cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Paladin Requires level 38 The targeted undead enemy will be compelled to flee for up to 15 sec. Damage caused may interrupt the effect. Only one target can be turned at a time."
+  },
+  "5676": {
+   "name": "Searing Pain",
+   "text": "Searing Pain Level <!--lvl-->60 45 Mana 30 yd range 1.5 sec cast Requires Warlock Requires level 18 Inflict searing pain on the enemy target, causing <!--ppl5676:18:24:34:70-->38 to <!--ppl5676:18:24:42:70:1-->47 Fire damage. Causes a high amount of threat."
+  },
+  "5782": {
+   "name": "Fear",
+   "text": "Fear 15% of base mana 20 yd range 1.5 sec cast Requires Warlock Requires level 8 Strikes fear in the enemy, causing it to run in fear for up to 10 sec. Damage caused may interrupt the effect. Only 1 target can be feared at a time."
+  },
   "6060": {
    "name": "Smite",
    "text": "Smite Level <!--lvl-->60 185 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 38 Smite an enemy for <!--ppl6060:38:43:212:200-->222 to <!--ppl6060:38:43:240:200:1-->250 Holy damage."
@@ -162,6 +514,58 @@
    "name": "Heal",
    "text": "Heal Level <!--lvl-->60 305 Mana 40 yd range 3 sec cast Requires Priest Requires level 34 Heal your target for <!--ppl6064:34:39:712:450-->734 to <!--ppl6064:34:39:804:450:1-->827."
   },
+  "6065": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 210 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 30 Draws on the soul of the party member to shield them, absorbing <!--ppl6065:30:35:301:230:1-->313 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "6066": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 250 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 36 Draws on the soul of the party member to shield them, absorbing <!--ppl6066:36:41:381:260:1-->394 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "6074": {
+   "name": "Renew",
+   "text": "Renew 65 Mana 40 yd range Instant Requires Priest Requires level 14 Heals the target of 100 damage over 15 sec."
+  },
+  "6075": {
+   "name": "Renew",
+   "text": "Renew 105 Mana 40 yd range Instant Requires Priest Requires level 20 Heals the target of 175 damage over 15 sec."
+  },
+  "6076": {
+   "name": "Renew",
+   "text": "Renew 140 Mana 40 yd range Instant Requires Priest Requires level 26 Heals the target of 245 damage over 15 sec."
+  },
+  "6077": {
+   "name": "Renew",
+   "text": "Renew 170 Mana 40 yd range Instant Requires Priest Requires level 32 Heals the target of 315 damage over 15 sec."
+  },
+  "6078": {
+   "name": "Renew",
+   "text": "Renew 205 Mana 40 yd range Instant Requires Priest Requires level 38 Heals the target of 400 damage over 15 sec."
+  },
+  "6131": {
+   "name": "Frost Nova",
+   "text": "Frost Nova 115 Mana Instant <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Mage Requires level 40 Blasts enemies near the caster for [52 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [58 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and freezes them in place for up to 8 sec. Damage caused may interrupt the effect.<!--cooldown:11165:23 sec cooldown--><!--cooldown:12475:21 sec cooldown-->"
+  },
+  "6213": {
+   "name": "Fear",
+   "text": "Fear 15% of base mana 20 yd range 1.5 sec cast Requires Warlock Requires level 32 Strikes fear in the enemy, causing it to run in fear for up to 15 sec. Damage caused may interrupt the effect. Only 1 target can be feared at a time."
+  },
+  "6215": {
+   "name": "Fear",
+   "text": "Fear 15% of base mana 20 yd range 1.5 sec cast Requires Warlock Requires level 56 Strikes fear in the enemy, causing it to run in fear for up to 20 sec. Damage caused may interrupt the effect. Only 1 target can be feared at a time."
+  },
+  "6217": {
+   "name": "Curse of Agony",
+   "text": "Curse of Agony 90 Mana 30 yd range Instant Requires Warlock Requires level 28 Curses the target with agony, causing 324 Shadow damage over 24 sec. This damage is dealt slowly at first, and builds up as the Curse reaches its full duration. Only one Curse per Warlock can be active on any one target."
+  },
+  "6222": {
+   "name": "Corruption",
+   "text": "Corruption 55 Mana 30 yd range 2 sec cast Requires Warlock Requires level 14 Corrupts the target, causing 90 Shadow damage over 15 sec."
+  },
+  "6223": {
+   "name": "Corruption",
+   "text": "Corruption 100 Mana 30 yd range 2 sec cast Requires Warlock Requires level 24 Corrupts the target, causing 222 Shadow damage over 18 sec."
+  },
   "6778": {
    "name": "Healing Touch",
    "text": "Healing Touch Level <!--lvl-->60 335 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 32 Heals a friendly target for <!--ppl6778:32:37:742:400-->762 to <!--ppl6778:32:37:894:400:1-->914."
@@ -170,9 +574,57 @@
    "name": "Wrath",
    "text": "Wrath Level <!--lvl-->60 125 Mana 30 yd range 2 sec cast Requires Druid Requires level 38 Causes <!--ppl6780:38:44:139:160-->148 to <!--ppl6780:38:44:157:160:1-->167 Nature damage to the target."
   },
+  "6789": {
+   "name": "Death Coil",
+   "text": "Death Coil Level <!--lvl-->60 430 Mana 30 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Warlock Requires level 42 Causes the enemy target to run in horror for 3 sec and causes <!--ppl6789:42:48:287:220:1-->301 Shadow damage. The caster gains 100% of the damage caused in health."
+  },
+  "6940": {
+   "name": "Blessing of Sacrifice",
+   "text": "Blessing of Sacrifice 80 Mana 30 yd range Instant Requires Paladin Requires level 46 Places a Blessing on the party member, transfering 45 damage taken per hit to the caster. Lasts 30 sec. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "7322": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 65 Mana 30 yd range 2.6 sec cast Requires Mage Requires level 20 Launches a bolt of frost at the enemy, causing [74 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [82 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 7 sec."
+  },
   "7641": {
    "name": "Shadow Bolt",
    "text": "Shadow Bolt Level <!--lvl-->60 210 Mana 30 yd range 3 sec cast Requires Warlock Requires level 36 Sends a shadowy bolt at the enemy, causing <!--ppl7641:36:41:204:190-->213 to <!--ppl7641:36:41:230:190:1-->240 Shadow damage."
+  },
+  "7648": {
+   "name": "Corruption",
+   "text": "Corruption 160 Mana 30 yd range 2 sec cast Requires Warlock Requires level 34 Corrupts the target, causing 324 Shadow damage over 18 sec."
+  },
+  "8092": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 50 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 10 Blasts the target for <!--ppl8092:10:15:39:60-->42 to <!--ppl8092:10:15:43:60:1-->46 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "8102": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 80 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 16 Blasts the target for <!--ppl8102:16:21:72:90-->76 to <!--ppl8102:16:21:78:90:1-->83 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "8103": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 110 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 22 Blasts the target for <!--ppl8103:22:27:112:110-->117 to <!--ppl8103:22:27:120:110:1-->126 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "8104": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 150 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 28 Blasts the target for <!--ppl8104:28:33:167:140-->174 to <!--ppl8104:28:33:177:140:1-->184 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "8105": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 185 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 34 Blasts the target for <!--ppl8105:34:39:217:160-->225 to <!--ppl8105:34:39:231:160:1-->239 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "8106": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 225 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 40 Blasts the target for <!--ppl8106:40:45:279:190-->288 to <!--ppl8106:40:45:297:190:1-->307 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "8122": {
+   "name": "Psychic Scream",
+   "text": "Psychic Scream 100 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 14 The caster lets out a psychic scream, causing 2 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.<!--cooldown:15392:28 sec cooldown--><!--cooldown:15448:26 sec cooldown-->"
+  },
+  "8124": {
+   "name": "Psychic Scream",
+   "text": "Psychic Scream 140 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 28 The caster lets out a psychic scream, causing 3 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.<!--cooldown:15392:28 sec cooldown--><!--cooldown:15448:26 sec cooldown-->"
   },
   "8400": {
    "name": "Fireball",
@@ -186,6 +638,62 @@
    "name": "Fireball",
    "text": "Fireball Level <!--lvl-->60 220 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 36 Hurls a fiery ball that causes <!--ppl8402:36:40:255:240-->264 to <!--ppl8402:36:40:335:240:1-->345 Fire damage and an additional 32 Fire damage over 8 sec."
   },
+  "8406": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 100 Mana 30 yd range 3 sec cast Requires Mage Requires level 26 Launches a bolt of frost at the enemy, causing [126 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [138 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 7 sec."
+  },
+  "8407": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 130 Mana 30 yd range 3 sec cast Requires Mage Requires level 32 Launches a bolt of frost at the enemy, causing [174 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [190 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 8 sec."
+  },
+  "8408": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 160 Mana 30 yd range 3 sec cast Requires Mage Requires level 38 Launches a bolt of frost at the enemy, causing [227 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [247 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 8 sec."
+  },
+  "8412": {
+   "name": "Fire Blast",
+   "text": "Fire Blast Level <!--lvl-->60 165 Mana 20 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Mage Requires level 30 Blasts the enemy for <!--ppl8412:30:35:168:180-->177 to <!--ppl8412:30:35:202:180:1-->211 Fire damage.<!--cooldown:11078:7.5 sec cooldown--><!--cooldown:11080:7 sec cooldown--><!--cooldown:12342:6.5 sec cooldown-->"
+  },
+  "8413": {
+   "name": "Fire Blast",
+   "text": "Fire Blast Level <!--lvl-->60 220 Mana 20 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Mage Requires level 38 Blasts the enemy for <!--ppl8413:38:43:242:220-->253 to <!--ppl8413:38:43:290:220:1-->301 Fire damage.<!--cooldown:11078:7.5 sec cooldown--><!--cooldown:11080:7 sec cooldown--><!--cooldown:12342:6.5 sec cooldown-->"
+  },
+  "8416": {
+   "name": "Arcane Missiles",
+   "text": "Arcane Missiles Level <!--lvl-->60 320 Mana 30 yd range Channeled (5 sec cast) Requires Mage Requires level 32 Launches Arcane Missiles at the enemy, causing <!--ppl8416:32:36:83:60:1-->86 Arcane damage each second for 5 sec."
+  },
+  "8417": {
+   "name": "Arcane Missiles",
+   "text": "Arcane Missiles Level <!--lvl-->60 410 Mana 30 yd range Channeled (5 sec cast) Requires Mage Requires level 40 Launches Arcane Missiles at the enemy, causing <!--ppl8417:40:44:115:70:1-->118 Arcane damage each second for 5 sec."
+  },
+  "8437": {
+   "name": "Arcane Explosion",
+   "text": "Arcane Explosion Level <!--lvl-->60 120 Mana Instant Requires Mage Requires level 22 Causes an explosion of arcane magic around the caster, causing <!--ppl8437:22:27:57:60-->60 to <!--ppl8437:22:27:63:60:1-->66 Arcane damage to all targets within 10 yards."
+  },
+  "8438": {
+   "name": "Arcane Explosion",
+   "text": "Arcane Explosion Level <!--lvl-->60 185 Mana Instant Requires Mage Requires level 30 Causes an explosion of arcane magic around the caster, causing <!--ppl8438:30:35:97:90-->101 to <!--ppl8438:30:35:105:90:1-->110 Arcane damage to all targets within 10 yards."
+  },
+  "8439": {
+   "name": "Arcane Explosion",
+   "text": "Arcane Explosion Level <!--lvl-->60 250 Mana Instant Requires Mage Requires level 38 Causes an explosion of arcane magic around the caster, causing <!--ppl8439:38:43:139:90-->143 to <!--ppl8439:38:43:151:90:1-->156 Arcane damage to all targets within 10 yards."
+  },
+  "8444": {
+   "name": "Scorch",
+   "text": "Scorch Level <!--lvl-->60 65 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 28 Scorch the enemy for <!--ppl8444:28:32:77:110-->81 to <!--ppl8444:28:32:93:110:1-->98 Fire damage."
+  },
+  "8445": {
+   "name": "Scorch",
+   "text": "Scorch Level <!--lvl-->60 80 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 34 Scorch the enemy for <!--ppl8445:34:38:100:130-->105 to <!--ppl8445:34:38:120:130:1-->126 Fire damage."
+  },
+  "8446": {
+   "name": "Scorch",
+   "text": "Scorch Level <!--lvl-->60 100 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 40 Scorch the enemy for <!--ppl8446:40:44:133:150-->139 to <!--ppl8446:40:44:159:150:1-->165 Fire damage."
+  },
+  "8492": {
+   "name": "Cone of Cold",
+   "text": "Cone of Cold 290 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Mage Requires level 34 Targets in a cone in front of the caster take [146 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [160 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and are slowed by 50% for 8 sec."
+  },
   "8903": {
    "name": "Healing Touch",
    "text": "Healing Touch Level <!--lvl-->60 405 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 38 Heals a friendly target for <!--ppl8903:38:43:936:450-->958 to <!--ppl8903:38:43:1120:450:1-->1143."
@@ -194,9 +702,173 @@
    "name": "Wrath",
    "text": "Wrath Level <!--lvl-->60 155 Mana 30 yd range 2 sec cast Requires Druid Requires level 46 Causes <!--ppl8905:46:52:188:180-->198 to <!--ppl8905:46:52:210:180:1-->221 Nature damage to the target."
   },
+  "8910": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 195 Mana 40 yd range Instant Requires Druid Requires level 40 Heals the target for 388 over 12 sec."
+  },
+  "8918": {
+   "name": "Tranquility",
+   "text": "Tranquility Level <!--lvl-->60 505 Mana Channeled (10 sec cast) <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Druid Requires level 40 Regenerates all nearby group members for <!--sp456322:0--><!--ppl8918:40:46:138:70:1-->143<!--sp456322--> every 2 seconds for 10 sec. Druid must channel to maintain the spell."
+  },
+  "8921": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 25 Mana 30 yd range Instant Requires Druid Requires level 4 Burns the enemy for <!--ppl8921:4:9:7:50-->9 to <!--ppl8921:4:9:9:50:1-->12 Arcane damage and then an additional 12 Arcane damage over 9 sec."
+  },
+  "8924": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 50 Mana 30 yd range Instant Requires Druid Requires level 10 Burns the enemy for <!--ppl8924:10:15:13:80-->17 to <!--ppl8924:10:15:17:80:1-->21 Arcane damage and then an additional 32 Arcane damage over 12 sec."
+  },
+  "8925": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 75 Mana 30 yd range Instant Requires Druid Requires level 16 Burns the enemy for <!--ppl8925:16:21:25:110-->30 to <!--ppl8925:16:21:31:110:1-->37 Arcane damage and then an additional 52 Arcane damage over 12 sec."
+  },
+  "8926": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 105 Mana 30 yd range Instant Requires Druid Requires level 22 Burns the enemy for <!--ppl8926:22:27:40:140-->47 to <!--ppl8926:22:27:48:140:1-->55 Arcane damage and then an additional 80 Arcane damage over 12 sec."
+  },
+  "8927": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 150 Mana 30 yd range Instant Requires Druid Requires level 28 Burns the enemy for <!--ppl8927:28:33:61:180-->70 to <!--ppl8927:28:33:73:180:1-->82 Arcane damage and then an additional 124 Arcane damage over 12 sec."
+  },
+  "8928": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 190 Mana 30 yd range Instant Requires Druid Requires level 34 Burns the enemy for <!--ppl8928:34:39:81:210-->91 to <!--ppl8928:34:39:97:210:1-->108 Arcane damage and then an additional 164 Arcane damage over 12 sec."
+  },
+  "8929": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 235 Mana 30 yd range Instant Requires Druid Requires level 40 Burns the enemy for <!--ppl8929:40:45:105:240-->117 to <!--ppl8929:40:45:125:240:1-->137 Arcane damage and then an additional 212 Arcane damage over 12 sec."
+  },
+  "8936": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 120 Mana 40 yd range 2 sec cast Requires Druid Requires level 12 Heals a friendly target for <!--ppl8936:12:17:84:180-->93 to <!--ppl8936:12:17:98:180:1-->107 and another 98 over 21 sec."
+  },
+  "8938": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 205 Mana 40 yd range 2 sec cast Requires Druid Requires level 18 Heals a friendly target for <!--ppl8938:18:23:164:250-->176 to <!--ppl8938:18:23:188:250:1-->201 and another 175 over 21 sec."
+  },
+  "8939": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 280 Mana 40 yd range 2 sec cast Requires Druid Requires level 24 Heals a friendly target for <!--ppl8939:24:29:240:310-->255 to <!--ppl8939:24:29:274:310:1-->290 and another 259 over 21 sec."
+  },
+  "8940": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 350 Mana 40 yd range 2 sec cast Requires Druid Requires level 30 Heals a friendly target for <!--ppl8940:30:35:318:360-->336 to <!--ppl8940:30:35:360:360:1-->378 and another 343 over 21 sec."
+  },
+  "8941": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 420 Mana 40 yd range 2 sec cast Requires Druid Requires level 36 Heals a friendly target for <!--ppl8941:36:41:405:410-->425 to <!--ppl8941:36:41:457:410:1-->478 and another 427 over 21 sec."
+  },
+  "8949": {
+   "name": "Starfire",
+   "text": "Starfire Level <!--lvl-->60 135 Mana 30 yd range 3.5 sec cast Requires Druid Requires level 26 Causes <!--ppl8949:26:32:137:160-->146 to <!--ppl8949:26:32:167:160:1-->177 Arcane damage to the target."
+  },
+  "8950": {
+   "name": "Starfire",
+   "text": "Starfire Level <!--lvl-->60 180 Mana 30 yd range 3.5 sec cast Requires Druid Requires level 34 Causes <!--ppl8950:34:40:201:190-->212 to <!--ppl8950:34:40:241:190:1-->253 Arcane damage to the target."
+  },
+  "8951": {
+   "name": "Starfire",
+   "text": "Starfire Level <!--lvl-->60 230 Mana 30 yd range 3.5 sec cast Requires Druid Requires level 42 Causes <!--ppl8951:42:48:280:230-->293 to <!--ppl8951:42:48:334:230:1-->348 Arcane damage to the target."
+  },
+  "9472": {
+   "name": "Flash Heal",
+   "text": "Flash Heal Level <!--lvl-->60 155 Mana 40 yd range 1.5 sec cast Requires Priest Requires level 26 Heals a friendly target for <!--ppl9472:26:31:258:220-->269 to <!--ppl9472:26:31:314:220:1-->325."
+  },
+  "9473": {
+   "name": "Flash Heal",
+   "text": "Flash Heal Level <!--lvl-->60 185 Mana 40 yd range 1.5 sec cast Requires Priest Requires level 32 Heals a friendly target for <!--ppl9473:32:37:327:250-->339 to <!--ppl9473:32:37:393:250:1-->406."
+  },
+  "9474": {
+   "name": "Flash Heal",
+   "text": "Flash Heal Level <!--lvl-->60 215 Mana 40 yd range 1.5 sec cast Requires Priest Requires level 38 Heals a friendly target for <!--ppl9474:38:43:400:280-->414 to <!--ppl9474:38:43:478:280:1-->492."
+  },
+  "9484": {
+   "name": "Shackle Undead",
+   "text": "Shackle Undead 90 Mana 30 yd range 1.5 sec cast Requires Priest Requires level 20 Shackles the target undead enemy for up to 30 sec. The shackled unit is unable to move, attack or cast spells. Any damage caused will release the target. Only one target can be shackled at a time."
+  },
+  "9485": {
+   "name": "Shackle Undead",
+   "text": "Shackle Undead 120 Mana 30 yd range 1.5 sec cast Requires Priest Requires level 40 Shackles the target undead enemy for up to 40 sec. The shackled unit is unable to move, attack or cast spells. Any damage caused will release the target. Only one target can be shackled at a time."
+  },
+  "9578": {
+   "name": "Fade",
+   "text": "Fade 75 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 20 Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 1).<!--cooldown:15274:27 sec cooldown--><!--cooldown:15311:24 sec cooldown-->"
+  },
+  "9579": {
+   "name": "Fade",
+   "text": "Fade 125 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 30 Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 2).<!--cooldown:15274:27 sec cooldown--><!--cooldown:15311:24 sec cooldown-->"
+  },
+  "9592": {
+   "name": "Fade",
+   "text": "Fade 175 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 40 Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 3).<!--cooldown:15274:27 sec cooldown--><!--cooldown:15311:24 sec cooldown-->"
+  },
+  "9750": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 510 Mana 40 yd range 2 sec cast Requires Druid Requires level 42 Heals a friendly target for <!--ppl9750:42:47:511:470-->534 to <!--ppl9750:42:47:575:470:1-->599 and another 546 over 21 sec."
+  },
   "9758": {
    "name": "Healing Touch",
    "text": "Healing Touch Level <!--lvl-->60 495 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 44 Heals a friendly target for <!--ppl9758:44:49:1199:520-->1225 to <!--ppl9758:44:49:1427:520:1-->1453."
+  },
+  "9833": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 280 Mana 30 yd range Instant Requires Druid Requires level 46 Burns the enemy for <!--ppl9833:46:51:130:270-->143 to <!--ppl9833:46:51:154:270:1-->168 Arcane damage and then an additional 264 Arcane damage over 12 sec."
+  },
+  "9834": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 325 Mana 30 yd range Instant Requires Druid Requires level 52 Burns the enemy for <!--ppl9834:52:57:157:300-->172 to <!--ppl9834:52:57:185:300:1-->200 Arcane damage and then an additional 320 Arcane damage over 12 sec."
+  },
+  "9835": {
+   "name": "Moonfire",
+   "text": "Moonfire Level <!--lvl-->60 375 Mana 30 yd range Instant Requires Druid Requires level 58 Burns the enemy for <!--ppl9835:58:63:189:330-->195 to <!--ppl9835:58:63:221:330:1-->228 Arcane damage and then an additional 384 Arcane damage over 12 sec."
+  },
+  "9839": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 235 Mana 40 yd range Instant Requires Druid Requires level 46 Heals the target for 488 over 12 sec."
+  },
+  "9840": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 280 Mana 40 yd range Instant Requires Druid Requires level 52 Heals the target for 608 over 12 sec."
+  },
+  "9841": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 335 Mana 40 yd range Instant Requires Druid Requires level 58 Heals the target for 756 over 12 sec."
+  },
+  "9852": {
+   "name": "Entangling Roots",
+   "text": "Entangling Roots 110 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 48 Roots the target in place and causes 200 Nature damage over 24 sec. Damage caused may interrupt the effect. Only useable outdoors."
+  },
+  "9853": {
+   "name": "Entangling Roots",
+   "text": "Entangling Roots 125 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 58 Roots the target in place and causes 270 Nature damage over 27 sec. Damage caused may interrupt the effect. Only useable outdoors."
+  },
+  "9856": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 615 Mana 40 yd range 2 sec cast Requires Druid Requires level 48 Heals a friendly target for <!--ppl9856:48:53:646:530-->672 to <!--ppl9856:48:53:724:530:1-->751 and another 686 over 21 sec."
+  },
+  "9857": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 740 Mana 40 yd range 2 sec cast Requires Druid Requires level 54 Heals a friendly target for <!--ppl9857:54:59:809:600-->839 to <!--ppl9857:54:59:905:600:1-->935 and another 861 over 21 sec."
+  },
+  "9858": {
+   "name": "Regrowth",
+   "text": "Regrowth Level <!--lvl-->60 880 Mana 40 yd range 2 sec cast Requires Druid Requires level 60 Heals a friendly target for <!--ppl9858:60:65:1003:680-->1003 to <!--ppl9858:60:65:1119:680:1-->1119 and another 1064 over 21 sec."
+  },
+  "9862": {
+   "name": "Tranquility",
+   "text": "Tranquility Level <!--lvl-->60 695 Mana Channeled (10 sec cast) <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Druid Requires level 50 Regenerates all nearby group members for <!--sp456322:0--><!--ppl9862:50:56:205:90:1-->211<!--sp456322--> every 2 seconds for 10 sec. Druid must channel to maintain the spell."
+  },
+  "9863": {
+   "name": "Tranquility",
+   "text": "Tranquility Level <!--lvl-->60 925 Mana Channeled (10 sec cast) <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Druid Requires level 60 Regenerates all nearby group members for <!--sp456322:0--><!--ppl9863:60:66:294:100:1-->294<!--sp456322--> every 2 seconds for 10 sec. Druid must channel to maintain the spell."
+  },
+  "9875": {
+   "name": "Starfire",
+   "text": "Starfire Level <!--lvl-->60 275 Mana 30 yd range 3.5 sec cast Requires Druid Requires level 50 Causes <!--ppl9875:50:56:362:270-->378 to <!--ppl9875:50:56:428:270:1-->445 Arcane damage to the target."
+  },
+  "9876": {
+   "name": "Starfire",
+   "text": "Starfire Level <!--lvl-->60 315 Mana 30 yd range 3.5 sec cast Requires Druid Requires level 58 Causes <!--ppl9876:58:64:445:300-->451 to <!--ppl9876:58:64:525:300:1-->531 Arcane damage to the target."
   },
   "9888": {
    "name": "Healing Touch",
@@ -209,6 +881,10 @@
   "9912": {
    "name": "Wrath",
    "text": "Wrath Level <!--lvl-->60 180 Mana 30 yd range 2 sec cast Requires Druid Requires level 54 Causes <!--ppl9912:54:60:236:210-->248 to <!--ppl9912:54:60:264:210:1-->277 Nature damage to the target."
+  },
+  "10060": {
+   "name": "Power Infusion",
+   "text": "Power Infusion Talent 20% of base mana 30 yd range Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Priest Infuses the target with power, increasing their spell damage and healing by 20%. Lasts 15 sec."
   },
   "10148": {
    "name": "Fireball",
@@ -226,6 +902,98 @@
    "name": "Fireball",
    "text": "Fireball Level <!--lvl-->60 395 Mana 35 yd range 3.5 sec cast Requires Mage Requires level 60 Hurls a fiery ball that causes <!--ppl10151:60:64:561:370-->561 to <!--ppl10151:60:64:715:370:1-->715 Fire damage and an additional 72 Fire damage over 8 sec."
   },
+  "10159": {
+   "name": "Cone of Cold",
+   "text": "Cone of Cold 380 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Mage Requires level 42 Targets in a cone in front of the caster take [203 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [223 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and are slowed by 50% for 8 sec."
+  },
+  "10160": {
+   "name": "Cone of Cold",
+   "text": "Cone of Cold 465 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Mage Requires level 50 Targets in a cone in front of the caster take [264 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [290 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and are slowed by 50% for 8 sec."
+  },
+  "10161": {
+   "name": "Cone of Cold",
+   "text": "Cone of Cold 555 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Mage Requires level 58 Targets in a cone in front of the caster take [335 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [365 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and are slowed by 50% for 8 sec."
+  },
+  "10179": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 195 Mana 30 yd range 3 sec cast Requires Mage Requires level 44 Launches a bolt of frost at the enemy, causing [292 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [316 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 9 sec."
+  },
+  "10180": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 225 Mana 30 yd range 3 sec cast Requires Mage Requires level 50 Launches a bolt of frost at the enemy, causing [353 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [383 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 9 sec."
+  },
+  "10181": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 260 Mana 30 yd range 3 sec cast Requires Mage Requires level 56 Launches a bolt of frost at the enemy, causing [429 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [463 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 9 sec."
+  },
+  "10197": {
+   "name": "Fire Blast",
+   "text": "Fire Blast Level <!--lvl-->60 280 Mana 20 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Mage Requires level 46 Blasts the enemy for <!--ppl10197:46:51:332:260-->345 to <!--ppl10197:46:51:394:260:1-->407 Fire damage.<!--cooldown:11078:7.5 sec cooldown--><!--cooldown:11080:7 sec cooldown--><!--cooldown:12342:6.5 sec cooldown-->"
+  },
+  "10199": {
+   "name": "Fire Blast",
+   "text": "Fire Blast Level <!--lvl-->60 340 Mana 20 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Mage Requires level 54 Blasts the enemy for <!--ppl10199:54:59:431:300-->446 to <!--ppl10199:54:59:509:300:1-->524 Fire damage.<!--cooldown:11078:7.5 sec cooldown--><!--cooldown:11080:7 sec cooldown--><!--cooldown:12342:6.5 sec cooldown-->"
+  },
+  "10201": {
+   "name": "Arcane Explosion",
+   "text": "Arcane Explosion Level <!--lvl-->60 315 Mana Instant Requires Mage Requires level 46 Causes an explosion of arcane magic around the caster, causing <!--ppl10201:46:51:186:110-->191 to <!--ppl10201:46:51:202:110:1-->208 Arcane damage to all targets within 10 yards."
+  },
+  "10202": {
+   "name": "Arcane Explosion",
+   "text": "Arcane Explosion Level <!--lvl-->60 390 Mana Instant Requires Mage Requires level 54 Causes an explosion of arcane magic around the caster, causing <!--ppl10202:54:59:243:130-->249 to <!--ppl10202:54:59:263:130:1-->270 Arcane damage to all targets within 10 yards."
+  },
+  "10205": {
+   "name": "Scorch",
+   "text": "Scorch Level <!--lvl-->60 115 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 46 Scorch the enemy for <!--ppl10205:46:50:162:170-->168 to <!--ppl10205:46:50:192:170:1-->199 Fire damage."
+  },
+  "10206": {
+   "name": "Scorch",
+   "text": "Scorch Level <!--lvl-->60 135 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 52 Scorch the enemy for <!--ppl10206:52:56:200:190-->207 to <!--ppl10206:52:56:239:190:1-->247 Fire damage."
+  },
+  "10207": {
+   "name": "Scorch",
+   "text": "Scorch Level <!--lvl-->60 150 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 58 Scorch the enemy for <!--ppl10207:58:62:233:210-->237 to <!--ppl10207:58:62:275:210:1-->280 Fire damage."
+  },
+  "10211": {
+   "name": "Arcane Missiles",
+   "text": "Arcane Missiles Level <!--lvl-->60 500 Mana 30 yd range Channeled (5 sec cast) Requires Mage Requires level 48 Launches Arcane Missiles at the enemy, causing <!--ppl10211:48:52:151:80:1-->155 Arcane damage each second for 5 sec."
+  },
+  "10212": {
+   "name": "Arcane Missiles",
+   "text": "Arcane Missiles Level <!--lvl-->60 595 Mana 30 yd range Channeled (5 sec cast) Requires Mage Requires level 56 Launches Arcane Missiles at the enemy, causing <!--ppl10212:56:60:192:90:1-->196 Arcane damage each second for 5 sec."
+  },
+  "10230": {
+   "name": "Frost Nova",
+   "text": "Frost Nova 145 Mana Instant <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Mage Requires level 54 Blasts enemies near the caster for [71 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [79 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and freezes them in place for up to 8 sec. Damage caused may interrupt the effect.<!--cooldown:11165:23 sec cooldown--><!--cooldown:12475:21 sec cooldown-->"
+  },
+  "10278": {
+   "name": "Blessing of Protection",
+   "text": "Blessing of Protection 7% of base mana 30 yd range Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Paladin Requires level 38 A targeted party member is protected from all physical attacks for 10 sec, but during that time they cannot attack or use physical abilities. Players may only have one Blessing on them per Paladin at any one time. Once protected, the target cannot be made invulnerable by Divine Shield, Divine Protection or Blessing of Protection again for 1 min.<!--cooldown:20174:4 min cooldown--><!--cooldown:20175:3 min cooldown-->"
+  },
+  "10308": {
+   "name": "Hammer of Justice",
+   "text": "Hammer of Justice 100 Mana 10 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Paladin Requires level 54 Stuns the target for 6 sec.<!--cooldown:20487:55 sec cooldown--><!--cooldown:20488:50 sec cooldown--><!--cooldown:20489:45 sec cooldown-->"
+  },
+  "10312": {
+   "name": "Exorcism",
+   "text": "Exorcism Level <!--lvl-->60 235 Mana 30 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Paladin Requires level 44 Causes <!--ppl10312:44:49:304:240-->316 to <!--ppl10312:44:49:342:240:1-->354 Holy damage to an Undead or Demon target."
+  },
+  "10313": {
+   "name": "Exorcism",
+   "text": "Exorcism Level <!--lvl-->60 285 Mana 30 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Paladin Requires level 52 Causes <!--ppl10313:52:57:393:280-->407 to <!--ppl10313:52:57:439:280:1-->453 Holy damage to an Undead or Demon target."
+  },
+  "10314": {
+   "name": "Exorcism",
+   "text": "Exorcism Level <!--lvl-->60 345 Mana 30 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Paladin Requires level 60 Causes <!--ppl10314:60:65:505:320-->505 to <!--ppl10314:60:65:563:320:1-->563 Holy damage to an Undead or Demon target."
+  },
+  "10318": {
+   "name": "Holy Wrath",
+   "text": "Holy Wrath Level <!--lvl-->60 805 Mana 2 sec cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Paladin Requires level 60 Sends bolts of holy power in all directions, causing <!--ppl10318:60:64:490:190-->490 to <!--ppl10318:60:64:576:190:1-->576 Holy damage to all Undead and Demon targets within 20 yds."
+  },
+  "10326": {
+   "name": "Turn Undead",
+   "text": "Turn Undead 75 Mana 20 yd range 1.5 sec cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Paladin Requires level 52 The targeted undead enemy will be compelled to flee for up to 20 sec. Damage caused may interrupt the effect. Only one target can be turned at a time."
+  },
   "10328": {
    "name": "Holy Light",
    "text": "Holy Light Level <!--lvl-->60 465 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 46 Heals a friendly target for <!--ppl10328:46:51:945:460-->968 to <!--ppl10328:46:51:1053:460:1-->1076."
@@ -234,6 +1002,78 @@
    "name": "Holy Light",
    "text": "Holy Light Level <!--lvl-->60 580 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 54 Heals a friendly target for <!--ppl10329:54:59:1246:520-->1272 to <!--ppl10329:54:59:1388:520:1-->1414."
   },
+  "10797": {
+   "name": "Starshards",
+   "text": "Starshards 50 Mana 30 yd range Channeled (6 sec cast) Requires Priest Requires level 10 Rains starshards down on the enemy target's head, causing 84 Arcane damage over 6 sec."
+  },
+  "10888": {
+   "name": "Psychic Scream",
+   "text": "Psychic Scream 180 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 42 The caster lets out a psychic scream, causing 4 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.<!--cooldown:15392:28 sec cooldown--><!--cooldown:15448:26 sec cooldown-->"
+  },
+  "10890": {
+   "name": "Psychic Scream",
+   "text": "Psychic Scream 210 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 56 The caster lets out a psychic scream, causing 5 enemies within 8 yards to flee for 8 sec. Damage caused may interrupt the effect.<!--cooldown:15392:28 sec cooldown--><!--cooldown:15448:26 sec cooldown-->"
+  },
+  "10892": {
+   "name": "Shadow Word: Pain",
+   "text": "Shadow Word: Pain 305 Mana 30 yd range Instant Requires Priest Requires level 42 A word of darkness that causes 510 Shadow damage over 18 sec."
+  },
+  "10893": {
+   "name": "Shadow Word: Pain",
+   "text": "Shadow Word: Pain 385 Mana 30 yd range Instant Requires Priest Requires level 50 A word of darkness that causes 672 Shadow damage over 18 sec."
+  },
+  "10894": {
+   "name": "Shadow Word: Pain",
+   "text": "Shadow Word: Pain 470 Mana 30 yd range Instant Requires Priest Requires level 58 A word of darkness that causes 852 Shadow damage over 18 sec."
+  },
+  "10898": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 300 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 42 Draws on the soul of the party member to shield them, absorbing <!--ppl10898:42:47:484:300:1-->499 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "10899": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 355 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 48 Draws on the soul of the party member to shield them, absorbing <!--ppl10899:48:53:605:340:1-->622 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "10900": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 425 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 54 Draws on the soul of the party member to shield them, absorbing <!--ppl10900:54:59:763:390:1-->783 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "10901": {
+   "name": "Power Word: Shield",
+   "text": "Power Word: Shield Level <!--lvl-->60 500 Mana 40 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Priest Requires level 60 Draws on the soul of the party member to shield them, absorbing <!--ppl10901:60:65:942:430:1-->942 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec."
+  },
+  "10911": {
+   "name": "Mind Control",
+   "text": "Mind Control Level <!--lvl-->60 550 Mana 20 yd range 3 sec cast Requires Priest Requires level 44 Controls a humanoid mind up to level <!--ppl10911:44:56:47:100:1-->59, but increases the time between attacks by 25%. Lasts up to 1 min."
+  },
+  "10912": {
+   "name": "Mind Control",
+   "text": "Mind Control Level <!--lvl-->60 750 Mana 20 yd range 3 sec cast Requires Priest Requires level 58 Controls a humanoid mind up to level <!--ppl10912:58:70:62:100:1-->64, but increases the time between attacks by 25%. Lasts up to 1 min."
+  },
+  "10915": {
+   "name": "Flash Heal",
+   "text": "Flash Heal Level <!--lvl-->60 265 Mana 40 yd range 1.5 sec cast Requires Priest Requires level 44 Heals a friendly target for <!--ppl10915:44:49:518:330-->534 to <!--ppl10915:44:49:616:330:1-->633."
+  },
+  "10916": {
+   "name": "Flash Heal",
+   "text": "Flash Heal Level <!--lvl-->60 315 Mana 40 yd range 1.5 sec cast Requires Priest Requires level 50 Heals a friendly target for <!--ppl10916:50:55:644:370-->662 to <!--ppl10916:50:55:764:370:1-->783."
+  },
+  "10917": {
+   "name": "Flash Heal",
+   "text": "Flash Heal Level <!--lvl-->60 380 Mana 40 yd range 1.5 sec cast Requires Priest Requires level 56 Heals a friendly target for <!--ppl10917:56:61:812:420-->828 to <!--ppl10917:56:61:958:420:1-->975."
+  },
+  "10927": {
+   "name": "Renew",
+   "text": "Renew 250 Mana 40 yd range Instant Requires Priest Requires level 44 Heals the target of 510 damage over 15 sec."
+  },
+  "10928": {
+   "name": "Renew",
+   "text": "Renew 305 Mana 40 yd range Instant Requires Priest Requires level 50 Heals the target of 650 damage over 15 sec."
+  },
+  "10929": {
+   "name": "Renew",
+   "text": "Renew 365 Mana 40 yd range Instant Requires Priest Requires level 56 Heals the target of 810 damage over 15 sec."
+  },
   "10933": {
    "name": "Smite",
    "text": "Smite Level <!--lvl-->60 230 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 46 Smite an enemy for <!--ppl10933:46:51:287:230-->298 to <!--ppl10933:46:51:323:230:1-->335 Holy damage."
@@ -241,6 +1081,46 @@
   "10934": {
    "name": "Smite",
    "text": "Smite Level <!--lvl-->60 280 Mana 30 yd range 2.5 sec cast Requires Priest Requires level 54 Smite an enemy for <!--ppl10934:54:59:371:270-->384 to <!--ppl10934:54:59:415:270:1-->429 Holy damage."
+  },
+  "10937": {
+   "name": "Power Word: Fortitude",
+   "text": "Power Word: Fortitude 1170 Mana 30 yd range Instant Requires Priest Requires level 48 Power infuses the target, increasing their Stamina by 43 for 30 min."
+  },
+  "10938": {
+   "name": "Power Word: Fortitude",
+   "text": "Power Word: Fortitude 1695 Mana 30 yd range Instant Requires Priest Requires level 60 Power infuses the target, increasing their Stamina by 54 for 30 min."
+  },
+  "10941": {
+   "name": "Fade",
+   "text": "Fade 225 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 50 Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 4).<!--cooldown:15274:27 sec cooldown--><!--cooldown:15311:24 sec cooldown-->"
+  },
+  "10942": {
+   "name": "Fade",
+   "text": "Fade 275 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Priest Requires level 60 Fade out, discouraging enemies from attacking you for 10 sec. More effective than Fade (rank 5).<!--cooldown:15274:27 sec cooldown--><!--cooldown:15311:24 sec cooldown-->"
+  },
+  "10945": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 265 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 46 Blasts the target for <!--ppl10945:46:51:346:210-->356 to <!--ppl10945:46:51:366:210:1-->377 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "10946": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 310 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 52 Blasts the target for <!--ppl10946:52:57:425:240-->437 to <!--ppl10946:52:57:449:240:1-->461 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "10947": {
+   "name": "Mind Blast",
+   "text": "Mind Blast Level <!--lvl-->60 350 Mana 30 yd range 1.5 sec cast <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Priest Requires level 58 Blasts the target for <!--ppl10947:58:63:503:260-->508 to <!--ppl10947:58:63:531:260:1-->537 Shadow damage, but causes a high amount of threat.<!--cooldown:15273:7.5 sec cooldown--><!--cooldown:15312:7 sec cooldown--><!--cooldown:15313:6.5 sec cooldown--><!--cooldown:15314:6 sec cooldown--><!--cooldown:15316:5.5 sec cooldown-->"
+  },
+  "10955": {
+   "name": "Shackle Undead",
+   "text": "Shackle Undead 150 Mana 30 yd range 1.5 sec cast Requires Priest Requires level 60 Shackles the target undead enemy for up to 50 sec. The shackled unit is unable to move, attack or cast spells. Any damage caused will release the target. Only one target can be shackled at a time."
+  },
+  "10960": {
+   "name": "Prayer of Healing",
+   "text": "Prayer of Healing Level <!--lvl-->60 770 Mana 3 sec cast Requires Priest Requires level 50 A powerful prayer heals party members within 30 yards for <!--ppl10960:50:59:657:200-->675 to <!--ppl10960:50:59:695:200:1-->713."
+  },
+  "10961": {
+   "name": "Prayer of Healing",
+   "text": "Prayer of Healing Level <!--lvl-->60 1030 Mana 3 sec cast Requires Priest Requires level 60 A powerful prayer heals party members within 30 yards for <!--ppl10961:60:69:939:240-->939 to <!--ppl10961:60:69:991:240:1-->991."
   },
   "10963": {
    "name": "Greater Heal",
@@ -254,6 +1134,14 @@
    "name": "Greater Heal",
    "text": "Greater Heal Level <!--lvl-->60 655 Mana 40 yd range 3 sec cast Requires Priest Requires level 58 A slow casting spell that heals a single target for <!--ppl10965:58:63:1798:750-->1813 to <!--ppl10965:58:63:2006:750:1-->2021."
   },
+  "11129": {
+   "name": "Combustion",
+   "text": "Combustion Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Mage When activated, this spell causes each of your Fire damage spell hits to increase your critical strike chance with Fire damage spells by 10%. This effect lasts until you have caused 3 critical strikes with Fire spells."
+  },
+  "11426": {
+   "name": "Ice Barrier",
+   "text": "Ice Barrier Level <!--lvl-->60 Talent 305 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Instantly shields you, absorbing <!--ppl11426:40:46:438:280:1-->455 damage. Lasts 1 min. While the shield holds, spells will not be interrupted."
+  },
   "11659": {
    "name": "Shadow Bolt",
    "text": "Shadow Bolt Level <!--lvl-->60 265 Mana 30 yd range 3 sec cast Requires Warlock Requires level 44 Sends a shadowy bolt at the enemy, causing <!--ppl11659:44:49:281:230-->292 to <!--ppl11659:44:49:315:230:1-->327 Shadow damage."
@@ -265,6 +1153,138 @@
   "11661": {
    "name": "Shadow Bolt",
    "text": "Shadow Bolt Level <!--lvl-->60 370 Mana 30 yd range 3 sec cast Requires Warlock Requires level 60 Sends a shadowy bolt at the enemy, causing <!--ppl11661:60:65:455:300-->455 to <!--ppl11661:60:65:507:300:1-->507 Shadow damage."
+  },
+  "11665": {
+   "name": "Immolate",
+   "text": "Immolate Level <!--lvl-->60 220 Mana 30 yd range 2 sec cast Requires Warlock Requires level 40 Burns the enemy for [<!--ppl11665:40:45:134:270:1-->148 * <!--sp17836:0-->(<!--sp17835:0-->(<!--sp17834:0-->(<!--sp17833:0--><!--sp17815:0-->1<!--sp17815--><!--sp17833-->)<!--sp17834-->)<!--sp17835-->)<!--sp17836-->] Fire damage and then an additional 255 Fire damage over 15 sec."
+  },
+  "11667": {
+   "name": "Immolate",
+   "text": "Immolate Level <!--lvl-->60 295 Mana 30 yd range 2 sec cast Requires Warlock Requires level 50 Burns the enemy for [<!--ppl11667:50:55:192:320:1-->208 * <!--sp17836:0-->(<!--sp17835:0-->(<!--sp17834:0-->(<!--sp17833:0--><!--sp17815:0-->1<!--sp17815--><!--sp17833-->)<!--sp17834-->)<!--sp17835-->)<!--sp17836-->] Fire damage and then an additional 365 Fire damage over 15 sec."
+  },
+  "11668": {
+   "name": "Immolate",
+   "text": "Immolate Level <!--lvl-->60 370 Mana 30 yd range 2 sec cast Requires Warlock Requires level 60 Burns the enemy for [<!--ppl11668:60:65:258:380:1-->258 * <!--sp17836:0-->(<!--sp17835:0-->(<!--sp17834:0-->(<!--sp17833:0--><!--sp17815:0-->1<!--sp17815--><!--sp17833-->)<!--sp17834-->)<!--sp17835-->)<!--sp17836-->] Fire damage and then an additional 485 Fire damage over 15 sec."
+  },
+  "11671": {
+   "name": "Corruption",
+   "text": "Corruption 225 Mana 30 yd range 2 sec cast Requires Warlock Requires level 44 Corrupts the target, causing 486 Shadow damage over 18 sec."
+  },
+  "11672": {
+   "name": "Corruption",
+   "text": "Corruption 290 Mana 30 yd range 2 sec cast Requires Warlock Requires level 54 Corrupts the target, causing 666 Shadow damage over 18 sec."
+  },
+  "11711": {
+   "name": "Curse of Agony",
+   "text": "Curse of Agony 130 Mana 30 yd range Instant Requires Warlock Requires level 38 Curses the target with agony, causing 504 Shadow damage over 24 sec. This damage is dealt slowly at first, and builds up as the Curse reaches its full duration. Only one Curse per Warlock can be active on any one target."
+  },
+  "11712": {
+   "name": "Curse of Agony",
+   "text": "Curse of Agony 170 Mana 30 yd range Instant Requires Warlock Requires level 48 Curses the target with agony, causing 780 Shadow damage over 24 sec. This damage is dealt slowly at first, and builds up as the Curse reaches its full duration. Only one Curse per Warlock can be active on any one target."
+  },
+  "11713": {
+   "name": "Curse of Agony",
+   "text": "Curse of Agony 215 Mana 30 yd range Instant Requires Warlock Requires level 58 Curses the target with agony, causing 1044 Shadow damage over 24 sec. This damage is dealt slowly at first, and builds up as the Curse reaches its full duration. Only one Curse per Warlock can be active on any one target."
+  },
+  "11733": {
+   "name": "Demon Armor",
+   "text": "Demon Armor 800 Mana Instant Requires Warlock Requires level 40 Protects the caster, increasing armor by 390, Shadow resistance by 9 and restores 11 health every 5 sec. for 30 min."
+  },
+  "11734": {
+   "name": "Demon Armor",
+   "text": "Demon Armor 1150 Mana Instant Requires Warlock Requires level 50 Protects the caster, increasing armor by 480, Shadow resistance by 12 and restores 13 health every 5 sec. for 30 min."
+  },
+  "11735": {
+   "name": "Demon Armor",
+   "text": "Demon Armor 1580 Mana Instant Requires Warlock Requires level 60 Protects the caster, increasing armor by 570, Shadow resistance by 15 and restores 15 health every 5 sec. for 30 min."
+  },
+  "12042": {
+   "name": "Arcane Power",
+   "text": "Arcane Power Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Mage When activated, your spells deal 30% more damage while costing 30% more mana to cast. This effect lasts 15 sec."
+  },
+  "12043": {
+   "name": "Presence of Mind",
+   "text": "Presence of Mind Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Mage When activated, your next Mage spell with a casting time less than 10 sec becomes an instant cast spell."
+  },
+  "13031": {
+   "name": "Ice Barrier",
+   "text": "Ice Barrier Level <!--lvl-->60 Talent 360 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 46 Instantly shields you, absorbing <!--ppl13031:46:52:549:320:1-->569 damage. Lasts 1 min. While the shield holds, spells will not be interrupted."
+  },
+  "13032": {
+   "name": "Ice Barrier",
+   "text": "Ice Barrier Level <!--lvl-->60 Talent 420 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 52 Instantly shields you, absorbing <!--ppl13032:52:58:678:360:1-->700 damage. Lasts 1 min. While the shield holds, spells will not be interrupted."
+  },
+  "13033": {
+   "name": "Ice Barrier",
+   "text": "Ice Barrier Level <!--lvl-->60 Talent 480 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 58 Instantly shields you, absorbing <!--ppl13033:58:64:818:400:1-->826 damage. Lasts 1 min. While the shield holds, spells will not be interrupted."
+  },
+  "13549": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 30 Mana 8 - 35 yd range Requires Hunter Requires level 10 Requires Ranged Weapon Stings the target, causing 40 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "13550": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 50 Mana 8 - 35 yd range Requires Hunter Requires level 18 Requires Ranged Weapon Stings the target, causing 80 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "13551": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 80 Mana 8 - 35 yd range Requires Hunter Requires level 26 Requires Ranged Weapon Stings the target, causing 140 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "13552": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 115 Mana 8 - 35 yd range Requires Hunter Requires level 34 Requires Ranged Weapon Stings the target, causing 210 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "13553": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 150 Mana 8 - 35 yd range Requires Hunter Requires level 42 Requires Ranged Weapon Stings the target, causing 290 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "13554": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 190 Mana 8 - 35 yd range Requires Hunter Requires level 50 Requires Ranged Weapon Stings the target, causing 385 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "13555": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 230 Mana 8 - 35 yd range Requires Hunter Requires level 58 Requires Ranged Weapon Stings the target, causing 490 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "13795": {
+   "name": "Immolation Trap",
+   "text": "Immolation Trap 50 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 16 Place a fire trap that will burn the first enemy to approach for 105 Fire damage over 15 sec. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14260": {
+   "name": "Raptor Strike",
+   "text": "Raptor Strike 25 Mana Melee Range Next Melee <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 8 Requires Melee Weapon A strong attack that increases melee damage by 11."
+  },
+  "14261": {
+   "name": "Raptor Strike",
+   "text": "Raptor Strike 35 Mana Melee Range Next Melee <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 16 Requires Melee Weapon A strong attack that increases melee damage by 21."
+  },
+  "14262": {
+   "name": "Raptor Strike",
+   "text": "Raptor Strike 45 Mana Melee Range Next Melee <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 24 Requires Melee Weapon A strong attack that increases melee damage by 34."
+  },
+  "14263": {
+   "name": "Raptor Strike",
+   "text": "Raptor Strike 55 Mana Melee Range Next Melee <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 32 Requires Melee Weapon A strong attack that increases melee damage by 50."
+  },
+  "14264": {
+   "name": "Raptor Strike",
+   "text": "Raptor Strike 70 Mana Melee Range Next Melee <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 40 Requires Melee Weapon A strong attack that increases melee damage by 80."
+  },
+  "14265": {
+   "name": "Raptor Strike",
+   "text": "Raptor Strike 85 Mana Melee Range Next Melee <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 48 Requires Melee Weapon A strong attack that increases melee damage by 110."
+  },
+  "14266": {
+   "name": "Raptor Strike",
+   "text": "Raptor Strike 100 Mana Melee Range Next Melee <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 56 Requires Melee Weapon A strong attack that increases melee damage by 140."
+  },
+  "14267": {
+   "name": "Wing Clip",
+   "text": "Wing Clip 60 Mana Melee Range Instant Requires Hunter Requires level 38 Requires Melee Weapon Inflicts 25 damage and reduces the enemy target's movement speed by 55% for 10 sec."
+  },
+  "14268": {
+   "name": "Wing Clip",
+   "text": "Wing Clip 80 Mana Melee Range Instant Requires Hunter Requires level 60 Requires Melee Weapon Inflicts 50 damage and reduces the enemy target's movement speed by 60% for 10 sec."
   },
   "14281": {
    "name": "Arcane Shot",
@@ -294,9 +1314,365 @@
    "name": "Arcane Shot",
    "text": "Arcane Shot 190 Mana 8 - 35 yd range <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 60 Requires Ranged Weapon An instant shot that causes 183 Arcane damage.<!--cooldown:19454:5.8 sec cooldown--><!--cooldown:19455:5.6 sec cooldown--><!--cooldown:19456:5.4 sec cooldown--><!--cooldown:19457:5.2 sec cooldown--><!--cooldown:19458:5 sec cooldown-->"
   },
+  "14288": {
+   "name": "Multi-Shot",
+   "text": "Multi-Shot 140 Mana 8 - 35 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 30 Requires Ranged Weapon Fires several missiles, hitting 3 targets for an additional 40 damage."
+  },
+  "14289": {
+   "name": "Multi-Shot",
+   "text": "Multi-Shot 175 Mana 8 - 35 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 42 Requires Ranged Weapon Fires several missiles, hitting 3 targets for an additional 80 damage."
+  },
+  "14290": {
+   "name": "Multi-Shot",
+   "text": "Multi-Shot 210 Mana 8 - 35 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 54 Requires Ranged Weapon Fires several missiles, hitting 3 targets for an additional 120 damage."
+  },
+  "14302": {
+   "name": "Immolation Trap",
+   "text": "Immolation Trap 90 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 26 Place a fire trap that will burn the first enemy to approach for 215 Fire damage over 15 sec. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14303": {
+   "name": "Immolation Trap",
+   "text": "Immolation Trap 135 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 36 Place a fire trap that will burn the first enemy to approach for 340 Fire damage over 15 sec. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14304": {
+   "name": "Immolation Trap",
+   "text": "Immolation Trap 190 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 46 Place a fire trap that will burn the first enemy to approach for 510 Fire damage over 15 sec. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14305": {
+   "name": "Immolation Trap",
+   "text": "Immolation Trap 245 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 56 Place a fire trap that will burn the first enemy to approach for 690 Fire damage over 15 sec. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14751": {
+   "name": "Inner Focus",
+   "text": "Inner Focus Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Priest When activated, reduces the Mana cost of your next spell by 100% and increases its critical effect chance by 25% if it is capable of a critical effect."
+  },
+  "14752": {
+   "name": "Divine Spirit",
+   "text": "Divine Spirit Talent 285 Mana 30 yd range Instant Requires Priest Holy power infuses the target, increasing their Spirit by 17 for 30 min."
+  },
+  "14818": {
+   "name": "Divine Spirit",
+   "text": "Divine Spirit Talent 420 Mana 30 yd range Instant Requires Priest Requires level 40 Holy power infuses the target, increasing their Spirit by 23 for 30 min."
+  },
+  "14819": {
+   "name": "Divine Spirit",
+   "text": "Divine Spirit Talent 785 Mana 30 yd range Instant Requires Priest Requires level 50 Holy power infuses the target, increasing their Spirit by 33 for 30 min."
+  },
+  "14914": {
+   "name": "Holy Fire",
+   "text": "Holy Fire Level <!--lvl-->60 85 Mana 30 yd range 3.5 sec cast Requires Priest Requires level 20 Consumes the enemy in holy flames that cause <!--ppl14914:20:24:78:150-->84 to <!--ppl14914:20:24:98:150:1-->104 Holy damage and an additional 30 Holy damage over 10 sec."
+  },
+  "15237": {
+   "name": "Holy Nova",
+   "text": "Holy Nova Level <!--lvl-->60 Talent 185 Mana Instant Requires Priest Causes an explosion of holy light around the caster, causing <!--ppl15237:20:26:28:20-->29 to <!--ppl15237:20:26:32:20:1-->34 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for <!--ppl15237:20:26:52:40-->54 to <!--ppl15237:20:26:60:40:1-->63. These effects cause no threat."
+  },
+  "15261": {
+   "name": "Holy Fire",
+   "text": "Holy Fire Level <!--lvl-->60 255 Mana 30 yd range 3.5 sec cast Requires Priest Requires level 60 Consumes the enemy in holy flames that cause <!--ppl15261:60:66:355:340-->355 to <!--ppl15261:60:66:449:340:1-->449 Holy damage and an additional 145 Holy damage over 10 sec."
+  },
+  "15262": {
+   "name": "Holy Fire",
+   "text": "Holy Fire Level <!--lvl-->60 95 Mana 30 yd range 3.5 sec cast Requires Priest Requires level 24 Consumes the enemy in holy flames that cause <!--ppl15262:24:30:96:170-->106 to <!--ppl15262:24:30:120:170:1-->131 Holy damage and an additional 40 Holy damage over 10 sec."
+  },
+  "15263": {
+   "name": "Holy Fire",
+   "text": "Holy Fire Level <!--lvl-->60 125 Mana 30 yd range 3.5 sec cast Requires Priest Requires level 30 Consumes the enemy in holy flames that cause <!--ppl15263:30:36:132:200-->144 to <!--ppl15263:30:36:166:200:1-->178 Holy damage and an additional 55 Holy damage over 10 sec."
+  },
+  "15264": {
+   "name": "Holy Fire",
+   "text": "Holy Fire Level <!--lvl-->60 145 Mana 30 yd range 3.5 sec cast Requires Priest Requires level 36 Consumes the enemy in holy flames that cause <!--ppl15264:36:42:165:220-->178 to <!--ppl15264:36:42:209:220:1-->223 Holy damage and an additional 65 Holy damage over 10 sec."
+  },
+  "15265": {
+   "name": "Holy Fire",
+   "text": "Holy Fire Level <!--lvl-->60 170 Mana 30 yd range 3.5 sec cast Requires Priest Requires level 42 Consumes the enemy in holy flames that cause <!--ppl15265:42:48:204:250-->219 to <!--ppl15265:42:48:258:250:1-->273 Holy damage and an additional 85 Holy damage over 10 sec."
+  },
+  "15266": {
+   "name": "Holy Fire",
+   "text": "Holy Fire Level <!--lvl-->60 200 Mana 30 yd range 3.5 sec cast Requires Priest Requires level 48 Consumes the enemy in holy flames that cause <!--ppl15266:48:54:254:290-->271 to <!--ppl15266:48:54:322:290:1-->340 Holy damage and an additional 100 Holy damage over 10 sec."
+  },
+  "15267": {
+   "name": "Holy Fire",
+   "text": "Holy Fire Level <!--lvl-->60 230 Mana 30 yd range 3.5 sec cast Requires Priest Requires level 54 Consumes the enemy in holy flames that cause <!--ppl15267:54:60:304:320-->323 to <!--ppl15267:54:60:386:320:1-->406 Holy damage and an additional 125 Holy damage over 10 sec."
+  },
+  "15286": {
+   "name": "Vampiric Embrace",
+   "text": "Vampiric Embrace Talent 40 Mana 30 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Priest Afflicts your target with Shadow energy that causes all party members to be healed for 20% of any Shadow spell damage you deal for 1 min<!--sp440247:0--><!--sp440247-->."
+  },
+  "15407": {
+   "name": "Mind Flay",
+   "text": "Mind Flay Talent 45 Mana 20 yd range Channeled (3 sec cast) Requires Priest Assault the target's mind with Shadow energy, causing 75 Shadow damage over 3 sec and slowing their movement speed by 50%."
+  },
+  "15430": {
+   "name": "Holy Nova",
+   "text": "Holy Nova Level <!--lvl-->60 Talent 290 Mana Instant Requires Priest Requires level 28 Causes an explosion of holy light around the caster, causing <!--ppl15430:28:34:50:40-->52 to <!--ppl15430:28:34:58:40:1-->61 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for <!--ppl15430:28:34:86:50-->89 to <!--ppl15430:28:34:98:50:1-->101. These effects cause no threat."
+  },
+  "15431": {
+   "name": "Holy Nova",
+   "text": "Holy Nova Level <!--lvl-->60 Talent 400 Mana Instant Requires Priest Requires level 36 Causes an explosion of holy light around the caster, causing <!--ppl15431:36:42:76:60-->79 to <!--ppl15431:36:42:88:60:1-->92 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for <!--ppl15431:36:42:121:60-->124 to <!--ppl15431:36:42:139:60:1-->143. These effects cause no threat."
+  },
+  "15487": {
+   "name": "Silence",
+   "text": "Silence Talent 225 Mana 20 yd range Instant <!--cooldownText-->45 sec cooldown<!--cooldownText--><!--baseCooldown:45 sec cooldown--> Requires Priest Silences the target, preventing them from casting spells for 5 sec."
+  },
+  "16914": {
+   "name": "Hurricane",
+   "text": "Hurricane Level <!--lvl-->60 880 Mana 30 yd range Channeled (10 sec cast) <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 40 Creates a violent storm in the target area causing <!--ppl16914:40:46:70:20:1-->72 Nature damage to enemies every 1 sec, and increasing the time between attacks of enemies by 25%. Lasts 10 sec. Druid must channel to maintain the spell."
+  },
+  "17311": {
+   "name": "Mind Flay",
+   "text": "Mind Flay Talent 70 Mana 20 yd range Channeled (3 sec cast) Requires Priest Requires level 28 Assault the target's mind with Shadow energy, causing 126 Shadow damage over 3 sec and slowing their movement speed by 50%."
+  },
+  "17312": {
+   "name": "Mind Flay",
+   "text": "Mind Flay Talent 100 Mana 20 yd range Channeled (3 sec cast) Requires Priest Requires level 36 Assault the target's mind with Shadow energy, causing 186 Shadow damage over 3 sec and slowing their movement speed by 50%."
+  },
+  "17313": {
+   "name": "Mind Flay",
+   "text": "Mind Flay Talent 135 Mana 20 yd range Channeled (3 sec cast) Requires Priest Requires level 44 Assault the target's mind with Shadow energy, causing 261 Shadow damage over 3 sec and slowing their movement speed by 50%."
+  },
+  "17314": {
+   "name": "Mind Flay",
+   "text": "Mind Flay Talent 165 Mana 20 yd range Channeled (3 sec cast) Requires Priest Requires level 52 Assault the target's mind with Shadow energy, causing 330 Shadow damage over 3 sec and slowing their movement speed by 50%."
+  },
+  "17401": {
+   "name": "Hurricane",
+   "text": "Hurricane Level <!--lvl-->60 1180 Mana 30 yd range Channeled (10 sec cast) <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 50 Creates a violent storm in the target area causing <!--ppl17401:50:56:100:20:1-->102 Nature damage to enemies every 1 sec, and increasing the time between attacks by 25%. Lasts 10 sec. Druid must channel to maintain the spell."
+  },
+  "17402": {
+   "name": "Hurricane",
+   "text": "Hurricane Level <!--lvl-->60 1495 Mana 30 yd range Channeled (10 sec cast) <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 60 Creates a violent storm in the target area causing <!--ppl17402:60:66:134:30:1-->134 Nature damage to enemies every 1 sec, and increasing the time between attacks by 25%. Lasts 10 sec. Druid must channel to maintain the spell."
+  },
+  "17877": {
+   "name": "Shadowburn",
+   "text": "Shadowburn Level <!--lvl-->60 Talent 105 Mana 20 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Warlock Reagents: Soul Shard Instantly blasts the target for <!--ppl17877:20:24:87:120-->91 to <!--ppl17877:20:24:99:120:1-->104 Shadow damage. If the target dies within 5 sec of Shadowburn, and yields experience or honor, the caster gains a Soul Shard."
+  },
+  "17919": {
+   "name": "Searing Pain",
+   "text": "Searing Pain Level <!--lvl-->60 68 Mana 30 yd range 1.5 sec cast Requires Warlock Requires level 26 Inflict searing pain on the enemy target, causing <!--ppl17919:26:32:59:100-->65 to <!--ppl17919:26:32:71:100:1-->77 Fire damage. Causes a high amount of threat."
+  },
+  "17920": {
+   "name": "Searing Pain",
+   "text": "Searing Pain Level <!--lvl-->60 91 Mana 30 yd range 1.5 sec cast Requires Warlock Requires level 34 Inflict searing pain on the enemy target, causing <!--ppl17920:34:40:86:120-->93 to <!--ppl17920:34:40:104:120:1-->112 Fire damage. Causes a high amount of threat."
+  },
+  "17921": {
+   "name": "Searing Pain",
+   "text": "Searing Pain Level <!--lvl-->60 118 Mana 30 yd range 1.5 sec cast Requires Warlock Requires level 42 Inflict searing pain on the enemy target, causing <!--ppl17921:42:48:122:150-->131 to <!--ppl17921:42:48:146:150:1-->155 Fire damage. Causes a high amount of threat."
+  },
+  "17922": {
+   "name": "Searing Pain",
+   "text": "Searing Pain Level <!--lvl-->60 141 Mana 30 yd range 1.5 sec cast Requires Warlock Requires level 50 Inflict searing pain on the enemy target, causing <!--ppl17922:50:56:158:170-->168 to <!--ppl17922:50:56:188:170:1-->199 Fire damage. Causes a high amount of threat."
+  },
+  "17923": {
+   "name": "Searing Pain",
+   "text": "Searing Pain Level <!--lvl-->60 168 Mana 30 yd range 1.5 sec cast Requires Warlock Requires level 58 Inflict searing pain on the enemy target, causing <!--ppl17923:58:64:204:200-->208 to <!--ppl17923:58:64:240:200:1-->244 Fire damage. Causes a high amount of threat."
+  },
+  "17925": {
+   "name": "Death Coil",
+   "text": "Death Coil Level <!--lvl-->60 495 Mana 30 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Warlock Requires level 50 Causes the enemy target to run in horror for 3 sec and causes <!--ppl17925:50:56:375:260:1-->391 Shadow damage. The caster gains 100% of the damage caused in health."
+  },
+  "17926": {
+   "name": "Death Coil",
+   "text": "Death Coil Level <!--lvl-->60 565 Mana 30 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Warlock Requires level 58 Causes the enemy target to run in horror for 3 sec and causes <!--ppl17926:58:64:470:300:1-->476 Shadow damage. The caster gains 100% of the damage caused in health."
+  },
+  "17962": {
+   "name": "Conflagrate",
+   "text": "Conflagrate Level <!--lvl-->60 Talent 165 Mana 30 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Warlock Ignites a target that is already afflicted by Immolate, dealing <!--ppl17962:40:46:240:160-->249 to <!--ppl17962:40:46:306:160:1-->316 Fire damage and consuming the Immolate spell."
+  },
+  "18708": {
+   "name": "Fel Domination",
+   "text": "Fel Domination Talent Instant <!--cooldownText-->15 min cooldown<!--cooldownText--><!--baseCooldown:15 min cooldown--> Requires Warlock Your next Imp, Voidwalker, Succubus, Incubus, or Felhunter Summon spell has its casting time reduced by 5.5 sec and its Mana cost reduced by 50%."
+  },
+  "18807": {
+   "name": "Mind Flay",
+   "text": "Mind Flay Talent 205 Mana 20 yd range Channeled (3 sec cast) Requires Priest Requires level 60 Assault the target's mind with Shadow energy, causing 426 Shadow damage over 3 sec and slowing their movement speed by 50%."
+  },
+  "18867": {
+   "name": "Shadowburn",
+   "text": "Shadowburn Level <!--lvl-->60 Talent 130 Mana 20 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Warlock Requires level 24 Reagents: Soul Shard Instantly blasts the target for <!--ppl18867:24:30:115:140-->123 to <!--ppl18867:24:30:131:140:1-->140 Shadow damage. If the target dies within 5 sec of Shadowburn, and yields experience or honor, the caster gains a Soul Shard."
+  },
+  "18868": {
+   "name": "Shadowburn",
+   "text": "Shadowburn Level <!--lvl-->60 Talent 190 Mana 20 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Warlock Requires level 32 Reagents: Soul Shard Instantly blasts the target for <!--ppl18868:32:38:186:180-->196 to <!--ppl18868:32:38:210:180:1-->221 Shadow damage. If the target dies within 5 sec of Shadowburn, and yields experience or honor, the caster gains a Soul Shard."
+  },
+  "18869": {
+   "name": "Shadowburn",
+   "text": "Shadowburn Level <!--lvl-->60 Talent 245 Mana 20 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Warlock Requires level 40 Reagents: Soul Shard Instantly blasts the target for <!--ppl18869:40:46:261:220-->274 to <!--ppl18869:40:46:293:220:1-->307 Shadow damage. If the target dies within 5 sec of Shadowburn, and yields experience or honor, the caster gains a Soul Shard."
+  },
+  "18870": {
+   "name": "Shadowburn",
+   "text": "Shadowburn Level <!--lvl-->60 Talent 305 Mana 20 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Warlock Requires level 48 Reagents: Soul Shard Instantly blasts the target for <!--ppl18870:48:54:350:260-->365 to <!--ppl18870:48:54:392:260:1-->408 Shadow damage. If the target dies within 5 sec of Shadowburn, and yields experience or honor, the caster gains a Soul Shard."
+  },
+  "18871": {
+   "name": "Shadowburn",
+   "text": "Shadowburn Level <!--lvl-->60 Talent 365 Mana 20 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Warlock Requires level 56 Reagents: Soul Shard Instantly blasts the target for <!--ppl18871:56:62:450:300-->462 to <!--ppl18871:56:62:502:300:1-->514 Shadow damage. If the target dies within 5 sec of Shadowburn, and yields experience or honor, the caster gains a Soul Shard."
+  },
+  "18930": {
+   "name": "Conflagrate",
+   "text": "Conflagrate Level <!--lvl-->60 Talent 200 Mana 30 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Warlock Requires level 48 Ignites a target that is already afflicted by Immolate, dealing <!--ppl18930:48:54:316:180-->326 to <!--ppl18930:48:54:396:180:1-->407 Fire damage and consuming the Immolate spell."
+  },
+  "18931": {
+   "name": "Conflagrate",
+   "text": "Conflagrate Level <!--lvl-->60 Talent 230 Mana 30 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Warlock Requires level 54 Ignites a target that is already afflicted by Immolate, dealing <!--ppl18931:54:60:383:200-->395 to <!--ppl18931:54:60:479:200:1-->491 Fire damage and consuming the Immolate spell."
+  },
+  "18932": {
+   "name": "Conflagrate",
+   "text": "Conflagrate Level <!--lvl-->60 Talent 255 Mana 30 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Warlock Requires level 60 Ignites a target that is already afflicted by Immolate, dealing <!--ppl18932:60:66:447:220-->447 to <!--ppl18932:60:66:557:220:1-->557 Fire damage and consuming the Immolate spell."
+  },
+  "19296": {
+   "name": "Starshards",
+   "text": "Starshards 85 Mana 30 yd range Channeled (6 sec cast) Requires Priest Requires level 18 Rains starshards down on the enemy target's head, causing 162 Arcane damage over 6 sec."
+  },
+  "19299": {
+   "name": "Starshards",
+   "text": "Starshards 140 Mana 30 yd range Channeled (6 sec cast) Requires Priest Requires level 26 Rains starshards down on the enemy target's head, causing 288 Arcane damage over 6 sec."
+  },
+  "19302": {
+   "name": "Starshards",
+   "text": "Starshards 190 Mana 30 yd range Channeled (6 sec cast) Requires Priest Requires level 34 Rains starshards down on the enemy target's head, causing 414 Arcane damage over 6 sec."
+  },
+  "19303": {
+   "name": "Starshards",
+   "text": "Starshards 245 Mana 30 yd range Channeled (6 sec cast) Requires Priest Requires level 42 Rains starshards down on the enemy target's head, causing 570 Arcane damage over 6 sec."
+  },
+  "19304": {
+   "name": "Starshards",
+   "text": "Starshards 300 Mana 30 yd range Channeled (6 sec cast) Requires Priest Requires level 50 Rains starshards down on the enemy target's head, causing 756 Arcane damage over 6 sec."
+  },
+  "19305": {
+   "name": "Starshards",
+   "text": "Starshards 350 Mana 30 yd range Channeled (6 sec cast) Requires Priest Requires level 58 Rains starshards down on the enemy target's head, causing 936 Arcane damage over 6 sec."
+  },
+  "19434": {
+   "name": "Aimed Shot",
+   "text": "Aimed Shot Talent 75 Mana 8 - 35 yd range 3 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires Ranged Weapon An aimed shot that increases ranged damage by 70."
+  },
+  "19574": {
+   "name": "Bestial Wrath",
+   "text": "Bestial Wrath Talent 12% of base mana 100 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Hunter Send your pet into a rage causing 50% additional damage for 18 sec. While enraged, the beast does not feel pity or remorse or fear and it cannot be stopped unless killed."
+  },
+  "19577": {
+   "name": "Intimidation",
+   "text": "Intimidation Talent 8% of base mana 100 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Command your pet to intimidate the target on the next successful melee attack, causing a high amount of threat and stunning the target for 3 sec."
+  },
+  "19740": {
+   "name": "Blessing of Might",
+   "text": "Blessing of Might 20 Mana 30 yd range Instant Requires Paladin Requires level 4 Places a Blessing on the friendly target, increasing melee attack power by 20 for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19742": {
+   "name": "Blessing of Wisdom",
+   "text": "Blessing of Wisdom 30 Mana 30 yd range Instant Requires Paladin Requires level 14 Places a Blessing on the friendly target, restoring 10 mana every 5 seconds for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19750": {
+   "name": "Flash of Light",
+   "text": "Flash of Light Level <!--lvl-->60 35 Mana 40 yd range 1.5 sec cast Requires Paladin Requires level 20 Heals a friendly target for <!--ppl19750:20:25:62:100-->67 to <!--ppl19750:20:25:72:100:1-->77."
+  },
+  "19834": {
+   "name": "Blessing of Might",
+   "text": "Blessing of Might 30 Mana 30 yd range Instant Requires Paladin Requires level 12 Places a Blessing on the friendly target, increasing melee attack power by 35 for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19835": {
+   "name": "Blessing of Might",
+   "text": "Blessing of Might 45 Mana 30 yd range Instant Requires Paladin Requires level 22 Places a Blessing on the friendly target, increasing melee attack power by 55 for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19836": {
+   "name": "Blessing of Might",
+   "text": "Blessing of Might 60 Mana 30 yd range Instant Requires Paladin Requires level 32 Places a Blessing on the friendly target, increasing melee attack power by 85 for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19837": {
+   "name": "Blessing of Might",
+   "text": "Blessing of Might 85 Mana 30 yd range Instant Requires Paladin Requires level 42 Places a Blessing on the friendly target, increasing melee attack power by 115 for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19838": {
+   "name": "Blessing of Might",
+   "text": "Blessing of Might 110 Mana 30 yd range Instant Requires Paladin Requires level 52 Places a Blessing on the friendly target, increasing melee attack power by 155 for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19850": {
+   "name": "Blessing of Wisdom",
+   "text": "Blessing of Wisdom 45 Mana 30 yd range Instant Requires Paladin Requires level 24 Places a Blessing on the friendly target, restoring 15 mana every 5 seconds for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19852": {
+   "name": "Blessing of Wisdom",
+   "text": "Blessing of Wisdom 65 Mana 30 yd range Instant Requires Paladin Requires level 34 Places a Blessing on the friendly target, restoring 20 mana every 5 seconds for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19853": {
+   "name": "Blessing of Wisdom",
+   "text": "Blessing of Wisdom 90 Mana 30 yd range Instant Requires Paladin Requires level 44 Places a Blessing on the friendly target, restoring 25 mana every 5 seconds for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19854": {
+   "name": "Blessing of Wisdom",
+   "text": "Blessing of Wisdom 115 Mana 30 yd range Instant Requires Paladin Requires level 54 Places a Blessing on the friendly target, restoring 30 mana every 5 seconds for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19939": {
+   "name": "Flash of Light",
+   "text": "Flash of Light Level <!--lvl-->60 50 Mana 40 yd range 1.5 sec cast Requires Paladin Requires level 26 Heals a friendly target for <!--ppl19939:26:31:96:130-->102 to <!--ppl19939:26:31:110:130:1-->117."
+  },
+  "19940": {
+   "name": "Flash of Light",
+   "text": "Flash of Light Level <!--lvl-->60 70 Mana 40 yd range 1.5 sec cast Requires Paladin Requires level 34 Heals a friendly target for <!--ppl19940:34:39:145:160-->153 to <!--ppl19940:34:39:163:160:1-->171."
+  },
+  "19941": {
+   "name": "Flash of Light",
+   "text": "Flash of Light Level <!--lvl-->60 90 Mana 40 yd range 1.5 sec cast Requires Paladin Requires level 42 Heals a friendly target for <!--ppl19941:42:47:197:190-->206 to <!--ppl19941:42:47:221:190:1-->231."
+  },
+  "19942": {
+   "name": "Flash of Light",
+   "text": "Flash of Light Level <!--lvl-->60 115 Mana 40 yd range 1.5 sec cast Requires Paladin Requires level 50 Heals a friendly target for <!--ppl19942:50:55:267:220-->278 to <!--ppl19942:50:55:299:220:1-->310."
+  },
+  "19943": {
+   "name": "Flash of Light",
+   "text": "Flash of Light Level <!--lvl-->60 140 Mana 40 yd range 1.5 sec cast Requires Paladin Requires level 58 Heals a friendly target for <!--ppl19943:58:63:343:260-->348 to <!--ppl19943:58:63:383:260:1-->389."
+  },
+  "19977": {
+   "name": "Blessing of Light",
+   "text": "Blessing of Light 85 Mana 30 yd range Instant Requires Paladin Requires level 40 Places a Blessing on the friendly target, increasing the effects of Holy Light spells used on the target by up to 210 and the effect Flash of Light spells used on the target by up to 60. Lasts 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19978": {
+   "name": "Blessing of Light",
+   "text": "Blessing of Light 110 Mana 30 yd range Instant Requires Paladin Requires level 50 Places a Blessing on the friendly target, increasing the effects of Holy Light spells used on the target by up to 300 and the effect Flash of Light spells used on the target by up to 85. Lasts 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "19979": {
+   "name": "Blessing of Light",
+   "text": "Blessing of Light 135 Mana 30 yd range Instant Requires Paladin Requires level 60 Places a Blessing on the friendly target, increasing the effects of Holy Light spells used on the target by up to 400 and the effect Flash of Light spells used on the target by up to 115. Lasts 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "20066": {
+   "name": "Repentance",
+   "text": "Repentance Talent 60 Mana 20 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Paladin Puts the enemy target in a state of meditation, incapacitating them for up to 6 sec. Any damage caused will awaken the target. Only works against Humanoids."
+  },
+  "20116": {
+   "name": "Consecration",
+   "text": "Consecration Talent 235 Mana Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Paladin Requires level 30 Consecrates the land beneath Paladin, doing 120 Holy damage over 8 sec to enemies who enter the area."
+  },
   "20154": {
    "name": "Seal of Righteousness",
    "text": "Seal of Righteousness Level <!--lvl-->60 20 Mana Instant Requires Paladin Requires level 1 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20154:1:7:1:20:1-->3 to <!--ppl20154:1:7:4:72:1-->9 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time."
+  },
+  "20162": {
+   "name": "Seal of the Crusader",
+   "text": "Seal of the Crusader Level <!--lvl-->60 40 Mana Instant Requires Paladin Requires level 12 Fills the Paladin with the spirit of a crusader for 30 sec, granting <!--ppl20162:12:20:51:110:1-->60 melee attack power. The Paladin also attacks 40% faster, but deals less damage with each attack. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, increasing Holy damage taken by up to 30. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20164": {
+   "name": "Seal of Justice",
+   "text": "Seal of Justice 13% of base mana Instant Requires Paladin Requires level 22 Fills the Paladin with the spirit of justice for 30 sec, giving each melee attack a chance to stun for 2 sec. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, preventing them from fleeing. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20165": {
+   "name": "Seal of Light",
+   "text": "Seal of Light 110 Mana Instant Requires Paladin Requires level 30 Fills the Paladin with divine light for 30 sec, giving each melee attack a chance to heal the Paladin for 39. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, granting melee attacks made against the judged enemy a chance of healing the attacker for 25. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20166": {
+   "name": "Seal of Wisdom",
+   "text": "Seal of Wisdom 135 Mana Instant Requires Paladin Requires level 38 Fills the Paladin with divine wisdom for 30 sec, giving each melee attack a chance to restore 50 of the Paladin's mana. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, granting attacks and spells used against the judged enemy a chance to restore 33 mana to the attacker. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20216": {
+   "name": "Divine Favor",
+   "text": "Divine Favor Talent 4% of base mana Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Paladin When activated, gives your next Flash of Light, Holy Light, or Holy Shock spell a 100% critical effect chance."
+  },
+  "20217": {
+   "name": "Blessing of Kings",
+   "text": "Blessing of Kings Talent 8% of base mana 30 yd range Instant Requires Paladin Places a Blessing on the friendly target, increasing total stats by 10% for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "20271": {
+   "name": "Judgement",
+   "text": "Judgement 6% of base mana 10 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Paladin Requires level 4 Unleashes the energy of a Seal spell upon an enemy. Refer to individual Seals for Judgement effect.<!--cooldown:25956:9 sec cooldown--><!--cooldown:25957:8 sec cooldown-->"
   },
   "20287": {
    "name": "Seal of Righteousness",
@@ -326,17 +1702,193 @@
    "name": "Seal of Righteousness",
    "text": "Seal of Righteousness Level <!--lvl-->60 200 Mana Instant Requires Paladin Requires level 58 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl20293:58:64:20:54:1-->22 to <!--ppl20293:58:64:71:188:1-->75 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl20293:58:64:162:410-->170 to <!--ppl20293:58:64:178:410:1-->187 Holy damage to an enemy."
   },
+  "20305": {
+   "name": "Seal of the Crusader",
+   "text": "Seal of the Crusader Level <!--lvl-->60 65 Mana Instant Requires Paladin Requires level 22 Fills the Paladin with the spirit of a crusader for 30 sec, granting <!--ppl20305:22:30:94:170:1-->108 melee attack power. The Paladin also attacks 40% faster, but deals less damage with each attack. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, increasing Holy damage taken by up to 50. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20306": {
+   "name": "Seal of the Crusader",
+   "text": "Seal of the Crusader Level <!--lvl-->60 90 Mana Instant Requires Paladin Requires level 32 Fills the Paladin with the spirit of a crusader for 30 sec, granting <!--ppl20306:32:40:145:200:1-->161 melee attack power. The Paladin also attacks 40% faster, but deals less damage with each attack. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, increasing Holy damage taken by up to 80. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20307": {
+   "name": "Seal of the Crusader",
+   "text": "Seal of the Crusader Level <!--lvl-->60 125 Mana Instant Requires Paladin Requires level 42 Fills the Paladin with the spirit of a crusader for 30 sec, granting <!--ppl20307:42:50:221:220:1-->239 melee attack power. The Paladin also attacks 40% faster, but deals less damage with each attack. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, increasing Holy damage taken by up to 110. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20308": {
+   "name": "Seal of the Crusader",
+   "text": "Seal of the Crusader Level <!--lvl-->60 160 Mana Instant Requires Paladin Requires level 52 Fills the Paladin with the spirit of a crusader for 30 sec, granting <!--ppl20308:52:60:306:240:1-->326 melee attack power. The Paladin also attacks 40% faster, but deals less damage with each attack. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, increasing Holy damage taken by up to 140. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20347": {
+   "name": "Seal of Light",
+   "text": "Seal of Light 140 Mana Instant Requires Paladin Requires level 40 Fills the Paladin with divine light for 30 sec, giving each melee attack a chance to heal the Paladin for 53. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, granting melee attacks made against the judged enemy a chance of healing the attacker for 34. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20348": {
+   "name": "Seal of Light",
+   "text": "Seal of Light 180 Mana Instant Requires Paladin Requires level 50 Fills the Paladin with divine light for 30 sec, giving each melee attack a chance to heal the Paladin for 76. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, granting melee attacks made against the judged enemy a chance of healing the attacker for 49. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20349": {
+   "name": "Seal of Light",
+   "text": "Seal of Light 210 Mana Instant Requires Paladin Requires level 60 Fills the Paladin with divine light for 30 sec, giving each melee attack a chance to heal the Paladin for 94. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, granting melee attacks made against the judged enemy a chance of healing the attacker for 61. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20356": {
+   "name": "Seal of Wisdom",
+   "text": "Seal of Wisdom 170 Mana Instant Requires Paladin Requires level 48 Fills the Paladin with divine wisdom for 30 sec, giving each melee attack a chance to restore 71 of the Paladin's mana. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, granting attacks and spells used against the judged enemy a chance to restore 46 mana to the attacker. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20357": {
+   "name": "Seal of Wisdom",
+   "text": "Seal of Wisdom 200 Mana Instant Requires Paladin Requires level 58 Fills the Paladin with divine wisdom for 30 sec, giving each melee attack a chance to restore 90 of the Paladin's mana. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, granting attacks and spells used against the judged enemy a chance to restore 59 mana to the attacker. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
+  "20375": {
+   "name": "Seal of Command",
+   "text": "Seal of Command Level <!--lvl-->60 Talent 65 Mana Instant Requires Paladin Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec. Unleashing this Seal's energy will judge an enemy, instantly causing <!--ppl20375:20:28:46:280-->68 to <!--ppl20375:20:28:50:280:1-->73 Holy damage, <!--ppl20375:20:28:93:560-->137 to <!--ppl20375:20:28:101:560:1-->146 if the target is stunned or incapacitated. (1s cooldown)"
+  },
+  "20473": {
+   "name": "Holy Shock",
+   "text": "Holy Shock Talent 225 Mana 20 yd range Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Paladin Blasts the target with Holy energy, causing 204 to 220 Holy damage to an enemy, or 204 to 220 healing to an ally."
+  },
+  "20729": {
+   "name": "Blessing of Sacrifice",
+   "text": "Blessing of Sacrifice 100 Mana 30 yd range Instant Requires Paladin Requires level 54 Places a Blessing on the party member, transfering 55 damage taken per hit to the caster. Lasts 30 sec. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "20900": {
+   "name": "Aimed Shot",
+   "text": "Aimed Shot Talent 115 Mana 8 - 35 yd range 3 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 28 Requires Ranged Weapon An aimed shot that increases ranged damage by 125."
+  },
+  "20901": {
+   "name": "Aimed Shot",
+   "text": "Aimed Shot Talent 160 Mana 8 - 35 yd range 3 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 36 Requires Ranged Weapon An aimed shot that increases ranged damage by 200."
+  },
+  "20902": {
+   "name": "Aimed Shot",
+   "text": "Aimed Shot Talent 210 Mana 8 - 35 yd range 3 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 44 Requires Ranged Weapon An aimed shot that increases ranged damage by 330."
+  },
+  "20903": {
+   "name": "Aimed Shot",
+   "text": "Aimed Shot Talent 260 Mana 8 - 35 yd range 3 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 52 Requires Ranged Weapon An aimed shot that increases ranged damage by 460."
+  },
+  "20904": {
+   "name": "Aimed Shot",
+   "text": "Aimed Shot Talent 310 Mana 8 - 35 yd range 3 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires level 60 Requires Ranged Weapon An aimed shot that increases ranged damage by 600."
+  },
+  "20911": {
+   "name": "Blessing of Sanctuary",
+   "text": "Blessing of Sanctuary Talent 60 Mana 30 yd range Instant Requires Paladin Places a Blessing on the friendly target, reducing damage dealt from all sources by up to 10 for 5 min. In addition, when the target blocks a melee attack the attacker will take 14 Holy damage. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "20912": {
+   "name": "Blessing of Sanctuary",
+   "text": "Blessing of Sanctuary Talent 85 Mana 30 yd range Instant Requires Paladin Requires level 40 Places a Blessing on the friendly target, reducing damage dealt from all sources by up to 14 for 5 min. In addition, when the target blocks a melee attack the attacker will take 21 Holy damage. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "20913": {
+   "name": "Blessing of Sanctuary",
+   "text": "Blessing of Sanctuary Talent 110 Mana 30 yd range Instant Requires Paladin Requires level 50 Places a Blessing on the friendly target, reducing damage dealt from all sources by up to 19 for 5 min. In addition, when the target blocks a melee attack the attacker will take 28 Holy damage. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "20914": {
+   "name": "Blessing of Sanctuary",
+   "text": "Blessing of Sanctuary Talent 135 Mana 30 yd range Instant Requires Paladin Requires level 60 Places a Blessing on the friendly target, reducing damage dealt from all sources by up to 24 for 5 min. In addition, when the target blocks a melee attack the attacker will take 35 Holy damage. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "20915": {
+   "name": "Seal of Command",
+   "text": "Seal of Command Level <!--lvl-->60 Talent 110 Mana Instant Requires Paladin Requires level 30 Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec. Unleashing this Seal's energy will judge an enemy, instantly causing <!--ppl20915:30:38:73:305-->97 to <!--ppl20915:30:38:80:305:1-->105 Holy damage, <!--ppl20915:30:38:146:610-->194 to <!--ppl20915:30:38:160:610:1-->209 if the target is stunned or incapacitated. (1s cooldown)"
+  },
+  "20918": {
+   "name": "Seal of Command",
+   "text": "Seal of Command Level <!--lvl-->60 Talent 140 Mana Instant Requires Paladin Requires level 40 Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec. Unleashing this Seal's energy will judge an enemy, instantly causing <!--ppl20918:40:48:102:280-->124 to <!--ppl20918:40:48:112:280:1-->135 Holy damage, <!--ppl20918:40:48:204:560-->248 to <!--ppl20918:40:48:224:560:1-->269 if the target is stunned or incapacitated. (1s cooldown)"
+  },
+  "20919": {
+   "name": "Seal of Command",
+   "text": "Seal of Command Level <!--lvl-->60 Talent 180 Mana Instant Requires Paladin Requires level 50 Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec. Unleashing this Seal's energy will judge an enemy, instantly causing <!--ppl20919:50:58:130:305-->154 to <!--ppl20919:50:58:143:305:1-->168 Holy damage, <!--ppl20919:50:58:261:610-->309 to <!--ppl20919:50:58:287:610:1-->336 if the target is stunned or incapacitated. (1s cooldown)"
+  },
+  "20920": {
+   "name": "Seal of Command",
+   "text": "Seal of Command Level <!--lvl-->60 Talent 210 Mana Instant Requires Paladin Requires level 60 Gives the Paladin a chance to deal additional Holy damage equal to 70% of normal weapon damage. Only one Seal can be active on the Paladin at any one time. Lasts 30 sec. Unleashing this Seal's energy will judge an enemy, instantly causing <!--ppl20920:60:68:169:305-->169 to <!--ppl20920:60:68:186:305:1-->186 Holy damage, <!--ppl20920:60:68:339:610-->339 to <!--ppl20920:60:68:373:610:1-->373 if the target is stunned or incapacitated. (1s cooldown)"
+  },
+  "20922": {
+   "name": "Consecration",
+   "text": "Consecration Talent 320 Mana Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Paladin Requires level 40 Consecrates the land beneath Paladin, doing 192 Holy damage over 8 sec to enemies who enter the area."
+  },
+  "20923": {
+   "name": "Consecration",
+   "text": "Consecration Talent 435 Mana Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Paladin Requires level 50 Consecrates the land beneath Paladin, doing 280 Holy damage over 8 sec to enemies who enter the area."
+  },
+  "20924": {
+   "name": "Consecration",
+   "text": "Consecration Talent 565 Mana Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Paladin Requires level 60 Consecrates the land beneath Paladin, doing 384 Holy damage over 8 sec to enemies who enter the area."
+  },
+  "20925": {
+   "name": "Holy Shield",
+   "text": "Holy Shield Level <!--lvl-->60 Talent 150 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Paladin Increases chance to block by 30% for 10 sec, and deals 65 Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat.<!--sp456541:0--> Each block expends a charge. 4 charges.<!--sp456541--> [ S03 - Tuning and Overrides Passive - All Classes : Activating Holy Shield also grants you 2 Spell Power for each point of your defense skill beyond (<!--pl20925:40:60-->60 * 5). Lasts 15 sec <!--sp446847:0--><!--sp446847-->]"
+  },
+  "20927": {
+   "name": "Holy Shield",
+   "text": "Holy Shield Level <!--lvl-->60 Talent 195 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Paladin Requires level 50 Increases chance to block by 30% for 10 sec, and deals 95 Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat.<!--sp456541:0--> Each block expends a charge. 4 charges.<!--sp456541--> [ S03 - Tuning and Overrides Passive - All Classes : Activating Holy Shield also grants you 2 Spell Power for each point of your defense skill beyond (<!--pl20927:50:60-->60 * 5). Lasts 15 sec <!--sp446847:0--><!--sp446847-->]"
+  },
+  "20928": {
+   "name": "Holy Shield",
+   "text": "Holy Shield Level <!--lvl-->60 Talent 240 Mana Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Paladin Requires level 60 Increases chance to block by 30% for 10 sec, and deals 130 Holy damage for each attack blocked while active. Damage caused by Holy Shield causes 20% additional threat.<!--sp456541:0--> Each block expends a charge. 4 charges.<!--sp456541--> [ S03 - Tuning and Overrides Passive - All Classes : Activating Holy Shield also grants you 2 Spell Power for each point of your defense skill beyond (<!--pl20928:60:60-->60 * 5). Lasts 15 sec <!--sp446847:0--><!--sp446847-->]"
+  },
+  "20929": {
+   "name": "Holy Shock",
+   "text": "Holy Shock Talent 275 Mana 20 yd range Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Paladin Requires level 48 Blasts the target with Holy energy, causing 279 to 301 Holy damage to an enemy, or 279 to 301 healing to an ally."
+  },
+  "20930": {
+   "name": "Holy Shock",
+   "text": "Holy Shock Talent 325 Mana 20 yd range Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Paladin Requires level 56 Blasts the target with Holy energy, causing 365 to 395 Holy damage to an enemy, or 365 to 395 healing to an ally."
+  },
+  "21082": {
+   "name": "Seal of the Crusader",
+   "text": "Seal of the Crusader Level <!--lvl-->60 25 Mana Instant Requires Paladin Requires level 6 Fills the Paladin with the spirit of a crusader for 30 sec, granting <!--ppl21082:6:12:31:70:1-->36 melee attack power. The Paladin also attacks 40% faster, but deals less damage with each attack. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will judge an enemy for 10 sec, increasing Holy damage taken by up to 20. Your melee strikes will refresh the spell's duration. Only one Judgement per Paladin can be active at any one time."
+  },
   "21084": {
    "name": "Seal of Righteousness",
    "text": "Seal of Righteousness Level <!--lvl-->60 20 Mana Instant Requires Paladin Requires level 1 Fills the Paladin with holy spirit for 30 sec, granting each melee attack an additional <!--ppl21084:1:7:1:20:1-->3 to <!--ppl21084:1:7:4:72:1-->9 Holy damage. Slower weapons cause more Holy damage per swing. Only one Seal can be active on the Paladin at any one time. Unleashing this Seal's energy will cause <!--ppl21084:1:7:15:180:1-->26 Holy damage to an enemy."
+  },
+  "24239": {
+   "name": "Hammer of Wrath",
+   "text": "Hammer of Wrath Level <!--lvl-->60 425 Mana 30 yd range 1 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Paladin Requires level 60 Hurls a hammer that strikes an enemy for <!--ppl24239:60:65:504:310-->504 to <!--ppl24239:60:65:556:310:1-->556 Holy damage. Only usable on enemies that have 20% or less health."
+  },
+  "24274": {
+   "name": "Hammer of Wrath",
+   "text": "Hammer of Wrath Level <!--lvl-->60 360 Mana 30 yd range 1 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Paladin Requires level 52 Hurls a hammer that strikes an enemy for <!--ppl24274:52:57:399:270-->412 to <!--ppl24274:52:57:441:270:1-->455 Holy damage. Only usable on enemies that have 20% or less health."
+  },
+  "24275": {
+   "name": "Hammer of Wrath",
+   "text": "Hammer of Wrath Level <!--lvl-->60 295 Mana 30 yd range 1 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Paladin Requires level 44 Hurls a hammer that strikes an enemy for <!--ppl24275:44:49:304:240-->316 to <!--ppl24275:44:49:336:240:1-->348 Holy damage. Only usable on enemies that have 20% or less health."
+  },
+  "25290": {
+   "name": "Blessing of Wisdom",
+   "text": "Blessing of Wisdom 125 Mana 30 yd range Instant Requires Paladin Requires level 60 Places a Blessing on the friendly target, restoring 33 mana every 5 seconds for 5 min. Players may only have one Blessing on them per Paladin at any one time."
+  },
+  "25291": {
+   "name": "Blessing of Might",
+   "text": "Blessing of Might 130 Mana 30 yd range Instant Requires Paladin Requires level 60 Places a Blessing on the friendly target, increasing melee attack power by 185 for 5 min. Players may only have one Blessing on them per Paladin at any one time."
   },
   "25292": {
    "name": "Holy Light",
    "text": "Holy Light Level <!--lvl-->60 660 Mana 40 yd range 2.5 sec cast Requires Paladin Requires level 60 Heals a friendly target for <!--ppl25292:60:65:1590:580-->1590 to <!--ppl25292:60:65:1770:580:1-->1770."
   },
+  "25294": {
+   "name": "Multi-Shot",
+   "text": "Multi-Shot 230 Mana 8 - 35 yd range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 60 Requires Ranged Weapon Fires several missiles, hitting 3 targets for an additional 150 damage."
+  },
+  "25295": {
+   "name": "Serpent Sting",
+   "text": "Serpent Sting 250 Mana 8 - 35 yd range Requires Hunter Requires level 60 Requires Ranged Weapon Stings the target, causing 555 Nature damage over 15 sec. Only one Sting per Hunter can be active on any one target."
+  },
   "25297": {
    "name": "Healing Touch",
    "text": "Healing Touch Level <!--lvl-->60 800 Mana 40 yd range 3.5 sec cast Requires Druid Requires level 60 Heals a friendly target for <!--ppl25297:60:65:2267:730-->2267 to <!--ppl25297:60:65:2677:730:1-->2677."
+  },
+  "25298": {
+   "name": "Starfire",
+   "text": "Starfire Level <!--lvl-->60 340 Mana 30 yd range 3.5 sec cast Requires Druid Requires level 60 Causes <!--ppl25298:60:66:496:310-->496 to <!--ppl25298:60:66:584:310:1-->584 Arcane damage to the target."
+  },
+  "25299": {
+   "name": "Rejuvenation",
+   "text": "Rejuvenation 360 Mana 40 yd range Instant Requires Druid Requires level 60 Heals the target for 888 over 12 sec."
+  },
+  "25304": {
+   "name": "Frostbolt",
+   "text": "Frostbolt 290 Mana 30 yd range 3 sec cast Requires Mage Requires level 60 Launches a bolt of frost at the enemy, causing [515 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] to [555 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage and slowing movement speed by 40% for 9 sec."
   },
   "25306": {
    "name": "Fireball",
@@ -346,9 +1898,65 @@
    "name": "Shadow Bolt",
    "text": "Shadow Bolt Level <!--lvl-->60 380 Mana 30 yd range 3 sec cast Requires Warlock Requires level 60 Sends a shadowy bolt at the enemy, causing <!--ppl25307:60:65:482:310-->482 to <!--ppl25307:60:65:538:310:1-->538 Shadow damage."
   },
+  "25309": {
+   "name": "Immolate",
+   "text": "Immolate Level <!--lvl-->60 380 Mana 30 yd range 2 sec cast Requires Warlock Requires level 60 Burns the enemy for [<!--ppl25309:60:65:279:390:1-->279 * <!--sp17836:0-->(<!--sp17835:0-->(<!--sp17834:0-->(<!--sp17833:0--><!--sp17815:0-->1<!--sp17815--><!--sp17833-->)<!--sp17834-->)<!--sp17835-->)<!--sp17836-->] Fire damage and then an additional 510 Fire damage over 15 sec."
+  },
+  "25311": {
+   "name": "Corruption",
+   "text": "Corruption 340 Mana 30 yd range 2 sec cast Requires Warlock Requires level 60 Corrupts the target, causing 822 Shadow damage over 18 sec."
+  },
   "25314": {
    "name": "Greater Heal",
    "text": "Greater Heal Level <!--lvl-->60 710 Mana 40 yd range 3 sec cast Requires Priest Requires level 60 A slow casting spell that heals a single target for <!--ppl25314:60:65:1966:810-->1966 to <!--ppl25314:60:65:2194:810:1-->2194."
+  },
+  "25315": {
+   "name": "Renew",
+   "text": "Renew 410 Mana 40 yd range Instant Requires Priest Requires level 60 Heals the target of 970 damage over 15 sec."
+  },
+  "25316": {
+   "name": "Prayer of Healing",
+   "text": "Prayer of Healing Level <!--lvl-->60 1070 Mana 3 sec cast Requires Priest Requires level 60 A powerful prayer heals party members within 30 yards for <!--ppl25316:60:69:1041:250-->1041 to <!--ppl25316:60:69:1099:250:1-->1099."
+  },
+  "25345": {
+   "name": "Arcane Missiles",
+   "text": "Arcane Missiles Level <!--lvl-->60 655 Mana 30 yd range Channeled (5 sec cast) Requires Mage Requires level 56 Launches Arcane Missiles at the enemy, causing <!--ppl25345:60:64:230:100:1-->230 Arcane damage each second for 5 sec."
+  },
+  "26573": {
+   "name": "Consecration",
+   "text": "Consecration Talent 135 Mana Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Paladin Consecrates the land beneath Paladin, doing 64 Holy damage over 8 sec to enemies who enter the area."
+  },
+  "27681": {
+   "name": "Prayer of Spirit",
+   "text": "Prayer of Spirit 1940 Mana 40 yd range Instant Requires Priest Requires level 60 Reagents: Sacred Candle Power infuses the target's party, increasing their Spirit by 40 for 1 hour."
+  },
+  "27799": {
+   "name": "Holy Nova",
+   "text": "Holy Nova Level <!--lvl-->60 Talent 520 Mana Instant Requires Priest Requires level 44 Causes an explosion of holy light around the caster, causing <!--ppl27799:44:50:106:80-->110 to <!--ppl27799:44:50:122:80:1-->127 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for <!--ppl27799:44:50:161:70-->165 to <!--ppl27799:44:50:187:70:1-->192. These effects cause no threat."
+  },
+  "27800": {
+   "name": "Holy Nova",
+   "text": "Holy Nova Level <!--lvl-->60 Talent 635 Mana Instant Requires Priest Requires level 52 Causes an explosion of holy light around the caster, causing <!--ppl27800:52:58:140:100-->146 to <!--ppl27800:52:58:162:100:1-->168 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for <!--ppl27800:52:58:235:80-->239 to <!--ppl27800:52:58:271:80:1-->276. These effects cause no threat."
+  },
+  "27801": {
+   "name": "Holy Nova",
+   "text": "Holy Nova Level <!--lvl-->60 Talent 750 Mana Instant Requires Priest Requires level 60 Causes an explosion of holy light around the caster, causing <!--ppl27801:60:66:181:120-->181 to <!--ppl27801:60:66:209:120:1-->209 Holy damage to all enemy targets within 10 yards and healing all party members within 10 yards for <!--ppl27801:60:66:302:90-->302 to <!--ppl27801:60:66:350:90:1-->350. These effects cause no threat."
+  },
+  "27841": {
+   "name": "Divine Spirit",
+   "text": "Divine Spirit Talent 970 Mana 30 yd range Instant Requires Priest Requires level 60 Holy power infuses the target, increasing their Spirit by 40 for 30 min."
+  },
+  "27870": {
+   "name": "Lightwell",
+   "text": "Lightwell Talent 295 Mana 1.5 sec cast <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 50 Creates a holy Lightwell near the priest. Members of your raid or party can click the Lightwell to restore 1165 health over 10 sec. Being attacked cancels the effect. Lightwell lasts for 3 min or 5 charges."
+  },
+  "27871": {
+   "name": "Lightwell",
+   "text": "Lightwell Talent 365 Mana 1.5 sec cast <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 60 Creates a holy Lightwell near the priest. Members of your raid or party can click the Lightwell to restore 1600 health over 10 sec. Being attacked cancels the effect. Lightwell lasts for 3 min or 5 charges."
+  },
+  "29166": {
+   "name": "Innervate",
+   "text": "Innervate 5% of base mana 30 yd range Instant <!--cooldownText-->6 min cooldown<!--cooldownText--><!--baseCooldown:6 min cooldown--> Requires Druid Requires level 40 Increases the target's Mana regeneration by 400% and allows 100% of the target's Mana regeneration to continue while casting. Lasts 20 sec."
   }
  }
 }

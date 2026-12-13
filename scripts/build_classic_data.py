@@ -456,13 +456,47 @@ def outfit_evidence(evidence, ratio, sums):
     return '\n'.join(lines) + '\n'
 
 
-# STAT-01 E2b anchor spells (docs/stat-01-design-2026-12-12.md section 17): the game skill whose number is the Classic rank of
-# this spell chain (spell_chain.first_spell). 'first' reads the first "X to Y" of the tooltip; 'judge' reads the damage of the
-# seal's judgement ("Unleashing this Seal's energy will cause ..."). The game multipliers live in script-05 CLASSIC_SPELL_ANCHORS.
+# STAT-01 E2b spell ranks (docs/stat-01-design-2026-12-12.md section 18): every game skill with mana and its Classic spell chain
+# (spell_chain.first_spell; a spell without ranks is its own chain) and what the tooltip gives:
+#   dmg / heal       the first "X to Y" (direct damage or healing);   over   the amount before "over N sec" (DoT / HoT total);
+#   dmg+over, heal+over  both;   dmg+heal   the first range is damage, the second healing (Holy Nova, Holy Shock);
+#   tick             an amount "each second" / "every N sec" times the ticks of its duration (a total);
+#   absorb           "absorbing N";   judge   the seal's judgement damage;   cost   mana and level only.
+# The game multipliers each part matches live in script-05 CLASSIC_SPELL_PARTS.
 SPELL_CHAINS = {
-    'fireball': (133, 'first'), 'smiteh': (585, 'first'), 'shadowbolt': (686, 'first'), 'wrath': (5176, 'first'),
-    'jor': (20154, 'judge'), 'lesserheal': (2050, 'first'), 'pheal': (2054, 'first'), 'greatheal': (2060, 'first'),
-    'holylight': (635, 'first'), 'htouch': (5185, 'first'), 'arcshot': (3044, 'first'),
+    # mage
+    'fireball': (133, 'dmg+over'), 'frostbolt': (116, 'dmg'), 'scorch': (2948, 'dmg'), 'fireblast': (2136, 'dmg'), 'cone': (120, 'dmg'),
+    'arcexplosion': (1449, 'dmg'), 'missiles': (5143, 'tick'), 'frostnova': (122, 'dmg'), 'icebarrier': (11426, 'absorb'),
+    'combustion': (11129, 'cost'), 'arcpower': (12042, 'cost'), 'pom': (12043, 'cost'), 'blink': (1953, 'cost'),
+    # warlock
+    'shadowbolt': (686, 'dmg'), 'corruption': (172, 'over'), 'agony': (980, 'over'), 'immolate': (348, 'dmg+over'),
+    'searing': (5676, 'dmg'), 'conflag': (17962, 'dmg'), 'shadowburn': (17877, 'dmg'), 'deathcoil': (6789, 'dmg'),
+    'fear': (5782, 'cost'), 'demonarmor': (706, 'cost'), 'feldom': (18708, 'cost'),
+    # druid
+    'wrath': (5176, 'dmg'), 'moonfire': (8921, 'dmg+over'), 'starfire': (2912, 'dmg'), 'hurricane': (16914, 'tick'),
+    'entangle': (339, 'over'), 'rejuv': (774, 'over'), 'regrowth': (8936, 'heal+over'), 'htouch': (5185, 'heal'),
+    'tranq': (740, 'tick'), 'innervate': (29166, 'cost'),
+    # priest
+    'smiteh': (585, 'dmg'), 'mindblast': (8092, 'dmg'), 'swp': (589, 'over'), 'holyfire': (14914, 'dmg+over'),
+    'mindflay': (15407, 'over'), 'holynova': (15237, 'dmg+heal'), 'starshards': (10797, 'over'), 'lesserheal': (2050, 'heal'),
+    'pheal': (2054, 'heal'), 'greatheal': (2060, 'heal'), 'flashheal': (2061, 'heal'), 'renew': (139, 'over'), 'prayer': (596, 'heal'),
+    'pws': (17, 'absorb'), 'lightwell': (724, 'cost'), 'pwf': (1243, 'cost'), 'fade': (586, 'cost'), 'pscream': (8122, 'cost'),
+    'shackle': (9484, 'cost'), 'curedisease': (528, 'cost'), 'abolishdisease': (552, 'cost'), 'mindcontrol': (605, 'cost'),
+    'dispelmagic': (527, 'cost'), 'divinespirit': (14752, 'cost'), 'psilence': (15487, 'cost'), 'powerinf': (10060, 'cost'),
+    'vampembrace': (15286, 'cost'), 'innerfocus': (14751, 'cost'),
+    # paladin
+    'holylight': (635, 'heal'), 'flash': (19750, 'heal'), 'exorcism': (879, 'dmg'), 'hammer': (24275, 'dmg'), 'holywrath': (2812, 'dmg'),
+    'hshock': (20473, 'dmg+heal'), 'pconsecrate': (26573, 'over'), 'jor': (20154, 'judge'), 'crusader': (20154, 'cost'),
+    'judgement': (20271, 'cost'), 'holyshield': (20925, 'cost'), 'seal': (20375, 'cost'), 'hoj': (853, 'cost'),
+    'bmight': (19740, 'cost'), 'bwisdom': (19742, 'cost'), 'bsalv': (1038, 'cost'), 'blight': (19977, 'cost'), 'bkings': (20217, 'cost'),
+    'bsanct': (20911, 'cost'), 'bprot': (1022, 'cost'), 'bfreedom': (1044, 'cost'), 'bsacrifice': (6940, 'cost'),
+    'sealcrusader': (21082, 'cost'), 'sealjustice': (20164, 'cost'), 'seallight': (20165, 'cost'), 'sealwisdom': (20166, 'cost'),
+    'divprot': (498, 'cost'), 'divshield': (642, 'cost'), 'purify': (1152, 'cost'), 'cleanse': (4987, 'cost'),
+    'turnundead': (2878, 'cost'), 'repentance': (20066, 'cost'), 'divinefavor': (20216, 'cost'),
+    # hunter (shots are weapon blows, design section 14: only Arcane Shot and the stings and traps carry Classic amounts)
+    'arcshot': (3044, 'dmg'), 'serpent': (1978, 'over'), 'immotrap': (13795, 'cost'), 'steady': (5116, 'cost'), 'raptor': (2973, 'cost'),
+    'aimed': (19434, 'cost'), 'multishot': (2643, 'cost'), 'wingclip': (2974, 'cost'), 'scorpid': (3043, 'cost'),
+    'intimidation': (19577, 'cost'), 'bwrath': (19574, 'cost'), 'rapidfire': (3045, 'cost'),
 }
 # A rank taught by a book item (AQ40 and Dire Maul drops such as Tome of Fireball XII) is not a trainer rank: the hero never has it.
 BOOK = re.compile(r'^(?:Tome|Grimoire|Codex|Libram|Book|Manual|Handbook|Guide|Tablet)(?: of|:) (.+) ([IVXL]+)$')
@@ -525,26 +559,84 @@ def tooltip_number(m):
     return {'base': int(m.group(6)), 'perLevel': 0, 'from': 0, 'to': 0, 'up': False}
 
 
+def spell_range(text):
+    """The first "X to Y" of a text as {min, max}, or None."""
+    m = re.search(NUM + r' to ' + NUM, text)
+    if not m:
+        return None
+    parts = list(re.finditer(NUM, m.group(0)))
+    return {'min': tooltip_number(parts[0]), 'max': tooltip_number(parts[-1])}, m.end()
+
+
+def tooltip_text(text):
+    """Wowhead's talent-dependent expressions at no talents: comments other than ppl dropped, "[19 * (1)]" -> 19."""
+    text = re.sub(r'<!--(?!ppl)[^>]*-->', '', text)
+    return re.sub(r'\[\s*((?:<!--ppl[^>]*-->)?\d+)\s*\*\s*[()\s]*1[()\s]*\]', r'\1', text)
+
+
 def spell_rank(tip, mode):
-    text = tip['text']
+    text = tooltip_text(tip['text'])
     level = re.search(r'Requires level (\d+)', text)
+    first_ppl = re.search(r'<!--ppl\d+:(\d+):', text)
     mana = re.search(r'(\d+) Mana', text)
+    pct = re.search(r'(\d+)% of base mana', text)
     cast = re.search(r'([\d.]+) sec cast', text)
-    if mode == 'judge' and 'Unleashing' not in text:
-        return None  # Seal of Righteousness rank 1 has no judgement
-    body = text.split('Unleashing', 1)[1] if mode == 'judge' else text.split('Requires level', 1)[-1]
-    rng = re.search(NUM + r' to ' + NUM, body) or re.search(r'causes? ' + NUM, body)
-    if not (level and mana and rng):
-        raise SystemExit(f'tooltip of {tip["name"]}: no level, mana or amount: {text[:200]}')
-    parts = list(re.finditer(NUM, rng.group(0)))
-    lo, hi = tooltip_number(parts[0]), tooltip_number(parts[-1])
-    return {'level': int(level.group(1)), 'mana': int(mana.group(1)), 'cast': float(cast.group(1)) if cast else 0,
-            'min': lo, 'max': hi}
+    out = {'level': int(level.group(1)) if level else int(first_ppl.group(1)) if first_ppl else 1,
+           'mana': int(mana.group(1)) if mana else 0, 'cast': float(cast.group(1)) if cast else 0}
+    if pct:
+        out['manaPct'] = int(pct.group(1))
+    if mode == 'judge':
+        if 'Unleashing' not in text:
+            return None  # Seal of Righteousness rank 1 has no judgement
+        body = text.split('Unleashing', 1)[1]
+        r = spell_range(body)
+        if r:
+            out['direct'] = r[0]
+        else:
+            m = re.search(r'causes? ' + NUM, body)
+            n = tooltip_number(m)
+            out['direct'] = {'min': n, 'max': n}
+        return out
+    body = text.split('Requires level', 1)[-1] if level else text
+    if mode == 'cost':
+        return out
+    if mode in ('dmg', 'heal', 'dmg+over', 'heal+over', 'dmg+heal'):
+        r = spell_range(body)
+        if not r:
+            m = re.search(r'(?:causes?|causing|inflicting) ' + NUM, body) or re.search(r'for ' + NUM + r'(?! sec)', body)
+            if not m:
+                raise SystemExit(f'tooltip of {tip["name"]}: no amount: {text[:240]}')
+            n = tooltip_number(m)
+            r = ({'min': n, 'max': n}, m.end())
+        out['direct'] = r[0]
+        if mode == 'dmg+heal':
+            r2 = spell_range(body[r[1]:])
+            if not r2:
+                raise SystemExit(f'tooltip of {tip["name"]}: no second range: {text[:240]}')
+            out['heal'] = r2[0]
+    if mode in ('over', 'dmg+over', 'heal+over'):
+        m = re.search(NUM + r'(?: [A-Za-z]+)*? over [\d.]+ sec', body)
+        if not m:
+            raise SystemExit(f'tooltip of {tip["name"]}: no amount over time: {text[:240]}')
+        out['over'] = tooltip_number(m)
+    if mode == 'tick':
+        m = re.search(NUM + r'(?: [A-Za-z]+)*? (?:each second|every (\d+) sec)', body)
+        dur = re.search(r'(?:for|Lasts) (\d+) sec', body[m.end():] if m else body)
+        if not (m and dur):
+            raise SystemExit(f'tooltip of {tip["name"]}: no tick or duration: {text[:240]}')
+        out['over'] = dict(tooltip_number(m), ticks=int(dur.group(1)) // int(m.group(7) or 1))
+    if mode == 'absorb':
+        m = re.search(r'absorb\w* ' + NUM, body)
+        if not m:
+            raise SystemExit(f'tooltip of {tip["name"]}: no absorb: {text[:240]}')
+        out['absorb'] = tooltip_number(m)
+    return out
 
 
 def build_spells(texts, refresh=False):
     chains, books = spell_chains(texts), book_ranks(texts)
-    ids = {sid for first, _ in SPELL_CHAINS.values() for _, sid in chains[first]}
+    chain = lambda first: chains.get(first) or [(1, first)]  # a spell without ranks is its own chain
+    ids = {sid for first, _ in SPELL_CHAINS.values() for _, sid in chain(first)}
     if refresh:
         SPELL_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
                                               'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
@@ -555,16 +647,16 @@ def build_spells(texts, refresh=False):
     out = {}
     for skill, (first, mode) in SPELL_CHAINS.items():
         ranks = []
-        for rank, sid in chains[first]:
+        for rank, sid in chain(first):
             tip = tips[str(sid)]
-            if (tip['name'], rank) in books:
-                continue
+            if (tip['name'], rank) in books or tip['name'] != tips[str(first)]['name']:
+                continue  # a book rank, or another spell hung on the chain (Prayer of Spirit on Divine Spirit)
             r = spell_rank(tip, mode)
             if r:
                 ranks.append(dict(r, rank=rank, spell=sid))
         if not ranks:
             raise SystemExit(f'{skill}: no trainer rank')
-        out[skill] = {'name': tips[str(first)]['name'], 'ranks': ranks}
+        out[skill] = {'name': tips[str(first)]['name'], 'mode': mode, 'ranks': ranks}
     return out
 
 

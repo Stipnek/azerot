@@ -70,6 +70,13 @@
   function classicBlow(src, type) { return src.side === 'hero' && !src.pet && !!src.classic && type !== 'magic'; }
   /* Share of physical damage the unit's armor removes against an attacker of its own level (the hero tab shows it): Classic armor + shares from effects. */
   function armorShare(u) { return Math.min(0.75, (u.armorValue ? CLASSIC.armorReduction(u.armorValue, unitLevel(u)) : 0) + (u.armor || 0)); }
+  /* Часть заклинания с рангом Classic (60 spellParts), которой бьёт или лечит герой: умение — opt.skill, иначе только что применённое
+     (curSkill); автоатака, печати и отражение — без ранга. */
+  function spellPart(src, opt, key) {
+    if (!src.spellBook || opt.auto || opt.seal || opt.refl) return null;
+    const b = src.spellBook[opt.skill || (opt.dot || opt.hot ? null : src.curSkill)], p = b && b[key];
+    return p && (key !== 'h' || src.healBase) && (key === 'h' || src.atkBase) ? p : null;
+  }
   function spellCritOf(u) { return u.spellCrit !== undefined ? u.spellCrit : (u.crit || 0); }
   /* A hero's physical blow on Classic numbers (design section 14). Auto-attack: the white swings of one turn (TURN_SECONDS / weapon
      speed), the off hand at half damage; an ability: one normalized blow. A hunter shoots with the ranged weapon and ranged attack
@@ -121,9 +128,11 @@
     }
     const classicPhys = classicBlow(src, type);
     if (src.trainSkill && !classicPhys && !opt.auto && !opt.seal && !opt.refl) mult *= src.trainSkill; /* PLAY-11/12: учебный набор (заклинания, до Э2б) */
-    /* Э2б: заклинание героя разбросано, как ранг опорного заклинания Classic (spellSpread), периодический тик Classic не разбросан. */
-    const spread = src.spellSpread === undefined ? 0.1 : opt.dot ? 0 : src.spellSpread;
-    let amt = (classicPhys ? classicHit(st, src, opt) : src.atk * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
+    /* Э2б (раздел 18): заклинание героя с рангом Classic бьёт от числа своего ранга (часть d или тик o), с разбросом ранга; остальное —
+       от силы опорного заклинания (atk) с его разбросом. Тик по времени не разбросан. */
+    const part = !classicPhys && spellPart(src, opt, opt.dot ? 'o' : 'd');
+    const spread = part ? (opt.dot ? 0 : part.spread || 0) : src.spellSpread === undefined ? 0.1 : opt.dot ? 0 : src.spellSpread;
+    let amt = (classicPhys ? classicHit(st, src, opt) : (part ? part.ref * src.atk / src.atkBase : src.atk) * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
@@ -225,7 +234,10 @@
   function heal(st, src, tgt, raw, opt) {
     opt = opt || {};
     if (tgt.hp <= 0) return 0;
-    const spread = src.healSpread === undefined ? 0.1 : opt.hot ? 0 : src.healSpread; /* Э2б: как ранг опорного лечения Classic; тик лечения по времени не разбросан */
+    /* Э2б (раздел 18): прямое лечение с рангом Classic — от числа своего ранга (raw идёт от силы опорного лечения healBase); тик не разбросан. */
+    const part = !opt.hot && spellPart(src, opt, 'h');
+    if (part) raw = raw * part.ref / src.healBase;
+    const spread = part ? part.spread || 0 : src.healSpread === undefined ? 0.1 : opt.hot ? 0 : src.healSpread;
     let amt = raw * (1 + spread * (2 * st.rnd() - 1));
     const fav = src.effects && !opt.hot ? src.effects.find(function (f) { return f.kind === 'favor'; }) : null;
     const crit = fav ? true : (!opt.noCrit && st.rnd() < spellCritOf(src) + (opt.critBonus || 0));

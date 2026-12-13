@@ -76,14 +76,15 @@
     if (shield) { const sh = CLASSIC_OUTFITS.shield[q][l - 1]; if (sh) { bonuses.armorFlat += sh[0]; ['strength', 'agility', 'stamina', 'intellect', 'spirit'].forEach(function (k, i) { bonuses[k] += sh[i + 1]; }); } }
     return { bonuses: bonuses, weapons: weapons };
   }
-  /* STAT-01 Э2б (дизайн, раздел 17): заклинания и лечение героя — через опорное заклинание класса. Опорное умение игры с
-     множителем mult бьёт (лечит) ровно на высший ранг Classic своего уровня (CLASSIC_SPELLS: ранги тренера, без книг AQ40);
-     остальные заклинания класса — в прежнем соотношении множителей к опорному: сила = значение ранга / mult. У жреца лечение
-     идёт линией Classic: Малое исцеление (1–10), Исцеление (16–34), Великое исцеление (40–60) — берётся заклинание с самым поздним
-     выученным рангом. Множители — те, с которыми игра применяет опорное умение (225 healCast, 227 PALADIN_CLASSIC.jor и
-     holylight, 150 OFF_HEAL.mul.htouch, 150 охотник arcshot); test_spell_anchors.cjs сверяет их с кодом.
-     Мана — в единицах цены игры: запас Classic × (цена опорного умения в игре / мана его ранга), поэтому цена любого
-     заклинания в доле запаса равна доле Classic опорного ранга × соотношение цен игры (лекарь — по лечению, остальные — по урону). */
+  /* STAT-01 Э2б (дизайн, раздел 18; владелец 2026-12-13: «делаем сразу как должно быть»): у каждого заклинания героя — высший
+     ранг Classic его уровня (CLASSIC_SPELLS: ранги тренера, без книг AQ40; ниже уровня первого ранга — первый ранг): свой урон,
+     лечение, урон и лечение по времени, щит и цена маны. CLASSIC_SPELL_PARTS — с какими множителями игра применяет каждую часть
+     умения (ИИ 150, 225, 227): d — прямой урон, o — по времени (сумма тиков), h — прямое лечение, a — щит; значение части = число
+     ранга / множитель игры, поэтому множители и таланты игры работают от числа ранга. Если у части игры нет своей части в Classic
+     (Укус змеи бьёт сразу, в Classic только яд), все части урона (лечения) делят число Classic в доле своих множителей;
+     heal — урон по времени этого умения на деле лечение (Обновление, Омоложение).
+     Опорное заклинание класса (CLASSIC_SPELL_ANCHORS) — сила для умений без чисел Classic (печати, проки, таланты) и единица маны:
+     запас Classic × (цена опорного умения в игре / мана его ранга), так все прежние числа маны игры остаются в тех же единицах. */
   const CLASSIC_SPELLS = __AZEROT_DATA_CLASSIC_SPELLS__;
   const CLASSIC_SPELL_ANCHORS = Object.freeze({
     mage: { dmg: [['fireball', 1.3, 'fireball']] },
@@ -93,18 +94,60 @@
     paladin: { dmg: [['jor', 1.0, 'crusader']], heal: [['holylight', 1.6, 'holylight']] },
     hunter: { dmg: [['arcshot', 1.2, 'arcshot']] }
   });
-  function anchorAt(list, level) {
+  const CLASSIC_SPELL_PARTS = Object.freeze({
+    fireball: { d: 1.3, o: 0.9 }, frostbolt: { d: 1.2 }, scorch: { d: 0.8 }, fireblast: { d: 1.6 }, cone: { d: 0.6 }, arcexplosion: { d: 0.9 },
+    missiles: { d: 2.0 }, frostnova: { d: 0.3 }, icebarrier: { a: 1 },
+    shadowbolt: { d: 1.3 }, corruption: { o: 1.5 }, agony: { o: 1.4 }, immolate: { d: 0.7, o: 1.25 }, searing: { d: 1.1 }, conflag: { d: 2.2 },
+    shadowburn: { d: 1.8 }, deathcoil: { d: 1.0 },
+    wrath: { d: 1.0 }, moonfire: { d: 0.35, o: 1.2 }, starfire: { d: 1.8 }, hurricane: { d: 0.65 }, entangle: { o: 2.1 }, rejuv: { o: 1.5, heal: true },
+    regrowth: { h: 0.85, o: 0.5 }, htouch: { h: 1.8 },
+    smiteh: { d: 1.2 }, mindblast: { d: 1.7 }, swp: { o: 1.5 }, holyfire: { d: 2.0, o: 2.4 }, mindflay: { d: 1.2 }, holynova: { d: 0.5, h: 0.4 },
+    starshards: { d: 1.5 }, lesserheal: { h: 0.7 }, pheal: { h: 1.2 }, greatheal: { h: 1.6 }, flashheal: { h: 0.9 }, renew: { o: 1.65, heal: true },
+    prayer: { h: 0.65 }, pws: { a: 1.9 },
+    holylight: { h: 1.6 }, flash: { h: 0.85 }, exorcism: { d: 2.2 }, hammer: { d: 2.0 }, holywrath: { d: 1.2 }, hshock: { d: 1.4, h: 1.3 },
+    pconsecrate: { d: 0.45, o: 0.4 },
+    arcshot: { d: 1.2 }, serpent: { d: 0.4, o: 1.5 }
+  });
+  function spellAvg(r, level) { const lo = CLASSIC.rankAmount(r.min, level), hi = CLASSIC.rankAmount(r.max, level); return { avg: (lo + hi) / 2, spread: hi > lo ? (hi - lo) / (hi + lo) : 0 }; }
+  function overTotal(n, level) { return CLASSIC.rankAmount(n, level) * (n.ticks || 1); }
+  function rankCost(cls, r, level) { return r.manaPct ? r.manaPct / 100 * CLASSIC.mana(cls, level, 0) : r.mana; }
+  function anchorAt(cls, list, level) {
     let best = null;
     list.forEach(function (a) { const r = CLASSIC.spellRank(CLASSIC_SPELLS[a[0]].ranks, level); if (!best || (r.level <= level && r.level > best.rank.level)) best = { a: a, rank: r }; });
-    const r = best.rank, lo = CLASSIC.rankAmount(r.min, level), hi = CLASSIC.rankAmount(r.max, level);
-    return { skill: best.a[0], mult: best.a[1], rank: r.rank, spell: r.spell, min: lo, max: hi, ref: (lo + hi) / 2 / best.a[1], spread: hi > lo ? (hi - lo) / (hi + lo) : 0,
-      mana: r.mana, gameMana: MANA_COST[best.a[2]] };
+    const r = best.rank, v = spellAvg(r.direct, level);
+    return { skill: best.a[0], mult: best.a[1], rank: r.rank, spell: r.spell, ref: v.avg / best.a[1], spread: v.spread, mana: rankCost(cls, r, level), gameMana: MANA_COST[best.a[2]] };
+  }
+  /* Значения частей одного заклинания на уровне: ref — число Classic на единицу множителя игры, spread — разброс ранга. */
+  function spellParts(cls, skill, level) {
+    const data = CLASSIC_SPELLS[skill], g = CLASSIC_SPELL_PARTS[skill]; if (!data) return null;
+    const r = CLASSIC.spellRank(data.ranks, level), out = { rank: r.rank, spell: r.spell, level: r.level, mana: rankCost(cls, r, level) };
+    if (!g) return out;
+    const healing = !!g.heal || /^heal/.test(data.mode);
+    const direct = r.direct ? spellAvg(r.direct, level) : null, over = r.over ? overTotal(r.over, level) : null;
+    const split = function (gd, go) {
+      if (gd && go && direct && over) return { d: { ref: direct.avg / gd, spread: direct.spread }, o: { ref: over / go } };
+      const total = (direct ? direct.avg : 0) + (over || 0), sum = (gd || 0) + (go || 0);
+      return { d: gd ? { ref: total / sum, spread: direct && !over ? direct.spread : 0 } : null, o: go ? { ref: total / sum } : null };
+    };
+    if (g.a) out.a = { ref: overTotal(r.absorb, level) / g.a };
+    if (data.mode === 'dmg+heal') { const hv = spellAvg(r.heal, level); out.d = { ref: direct.avg / g.d, spread: direct.spread }; out.h = { ref: hv.avg / g.h, spread: hv.spread }; return out; }
+    if (healing) { const p = split(g.h, g.o); out.h = p.d; out.o = p.o; return out; }
+    const p = split(g.d, g.o); out.d = p.d; out.o = p.o; return out;
+  }
+  /* Книга заклинаний героя на уровне: части и цена каждого умения с рангом Classic (цена — в единицах маны героя). */
+  function classicSpellBook(cls, level, manaUnit) {
+    const book = {};
+    Object.keys(CLASSIC_SPELLS).forEach(function (k) { if (!SKILLS[k]) return; /* jor — урон правосудия печати, не умение */ const p = spellParts(cls, k, level); p.cost = p.mana * manaUnit; book[k] = p; });
+    return book;
   }
   function classicSpells(cls, role, level) {
     const a = CLASSIC_SPELL_ANCHORS[cls]; if (!a) return null;
-    const dmg = anchorAt(a.dmg, level), heal = a.heal ? anchorAt(a.heal, level) : null, cost = role === 'heal' && heal ? heal : dmg;
-    return { dmg: dmg, heal: heal, manaUnit: cost.gameMana / cost.mana };
+    const dmg = anchorAt(cls, a.dmg, level), heal = a.heal ? anchorAt(cls, a.heal, level) : null, cost = role === 'heal' && heal ? heal : dmg;
+    const manaUnit = cost.gameMana / cost.mana;
+    return { dmg: dmg, heal: heal, manaUnit: manaUnit, book: classicSpellBook(cls, level, manaUnit) };
   }
+  /* Цена умения для героя: ранг Classic (книга), иначе число игры. */
+  function manaCostOf(h, skill) { const b = h && h.spellBook && h.spellBook[skill]; return b ? b.cost : SKILLS[skill] && SKILLS[skill].mana; }
   function heroStats(cls, spec, level, bonuses, race) {
     const s = specOf(cls, spec), f = lvlFactor(level), primary = primaryStats(cls, spec, level, bonuses), ch = classicHero(cls, spec, level, bonuses, race);
     const sp = resourceType(cls, spec) === 'mana' ? classicSpells(cls, s.role, level) : null;

@@ -26,7 +26,7 @@
     }
     if (h.cls === 'hunter' && sk('wingclip')) { use(st, h, 'wingclip'); damage(st, h, e, 0.8); if (e.hp > 0) addEffect(e, { kind: 'slow', amt: 0.30, turns: 3, src: h.id, name: SKILLS.wingclip.name, icon: SKILLS.wingclip.icon }); return true; }
     if (h.cls === 'warlock' && sk('fear') && !e.boss && pct(e) > 0.3) { use(st, h, 'fear'); addEffect(e, { kind: 'stun', fear: true, turns: 2, src: h.id, name: SKILLS.fear.name, icon: SKILLS.fear.icon }); emit(st, { t: 'debuff', tgt: e.id }); log(st, e.name + ' в страхе убегает', 'skill'); return true; }
-    if (h.cls === 'druid' && sk('entangle') && !e.boss && pct(e) > 0.3) { use(st, h, 'entangle'); addEffect(e, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, name: 'Опутывающие корни', icon: '🌿' }); addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: e.id }); return true; }
+    if (h.cls === 'druid' && sk('entangle') && !e.boss && pct(e) > 0.3) { use(st, h, 'entangle'); addEffect(e, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, skill: 'entangle', name: 'Опутывающие корни', icon: '🌿' }); addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: e.id }); return true; }
     return false;
   }
   /* Подлечивание не-лекарем (владелец 2026-12-05: «если он не хил, но может хилить … видит, что кто-то проседает, накидывает на него хил,
@@ -89,7 +89,7 @@
     const t = focusEnemy(st);
     const sk = function (s) {
       if (h.skills.indexOf(s) === -1 || h.cd[s]) return false;
-      const c = SKILLS[s].mana;
+      const c = manaCostOf(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return canPayRage(h, s) && canPayEnergy(h, s);
     };
@@ -184,7 +184,7 @@
         if (nx && sk('rejuv') && nx.after >= 0.4 && !hasEff(nx.x, 'hot', h.id)) { use(st, h, 'rejuv'); hot(st, h, nx.x, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: nx.x.id }); return; }
         if (nx && sk('regrowth')) { use(st, h, 'regrowth'); heal(st, h, nx.x, h.healPow * 0.85); hot(st, h, nx.x, 'regrowth', h.healPow * 0.25, 2); return; }
         if (nx && sk('rejuv') && !hasEff(nx.x, 'hot', h.id)) { use(st, h, 'rejuv'); hot(st, h, nx.x, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: nx.x.id }); return; }
-        if (sk('entangle') && stunD && !nx) { use(st, h, 'entangle'); addEffect(stunD, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, name: 'Опутывающие корни', icon: '🌿' }); addEffect(stunD, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: stunD.id }); return; }
+        if (sk('entangle') && stunD && !nx) { use(st, h, 'entangle'); addEffect(stunD, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, skill: 'entangle', name: 'Опутывающие корни', icon: '🌿' }); addEffect(stunD, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: stunD.id }); return; }
         /* Атакующих заклинаний у друида-лекаря нет (бьёт он только автоатакой, она идёт и так): свободный ход — подпитка, как раньше. */
         if (sk('regrowth') && low && pct(low) < 0.8) { use(st, h, 'regrowth'); heal(st, h, low, h.healPow * 0.85); hot(st, h, low, 'regrowth', h.healPow * 0.25, 2); return; }
         if (sk('rejuv')) { const tank = mostTargeted(st), tg = [low, tank].find(function (x) { return x && pct(x) < 0.9 && !hasEff(x, 'hot', h.id); }); if (tg) { use(st, h, 'rejuv'); hot(st, h, tg, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: tg.id }); return; } }
@@ -201,14 +201,14 @@
         if (sk('prayer') && hurt85 >= 2) { use(st, h, 'prayer'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.65); }); return; }
         if (sk('holynova') && !shackleUp(st) && (hurt85 >= 2 || (multi && hurt85 >= 1))) { use(st, h, 'holynova'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.4); }); alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.5, { type: 'magic' }); }); return; }
         if (sk('renew') && low && pct(low) < 0.85 && !hasEff(low, 'hot', h.id)) { use(st, h, 'renew'); hot(st, h, low, 'renew', h.healPow * 0.45, 3); heal(st, h, low, h.healPow * 0.45, { hot: true }); return; }
-        if (sk('holyfire') && (!low || pct(low) >= 0.7) && !t.effects.some(function (f) { return f.kind === 'dot' && f.name === 'Священный огонь'; })) { use(st, h, 'holyfire'); damage(st, h, t, 2.0, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.8, turns: 3, src: h.id, name: 'Священный огонь', icon: '🔥' }); return; }
+        if (sk('holyfire') && (!low || pct(low) >= 0.7) && !t.effects.some(function (f) { return f.kind === 'dot' && f.name === 'Священный огонь'; })) { use(st, h, 'holyfire'); damage(st, h, t, 2.0, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.8, turns: 3, src: h.id, skill: 'holyfire', name: 'Священный огонь', icon: '🔥' }); return; }
         return;
       }
       case 'priest_disc': {
         const tank = mostTargeted(st) || low;
         const fearN = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); });
         if (sk('pscream') && fearN.length && low && pct(low) < 0.6) { use(st, h, 'pscream'); fearN.forEach(function (e) { addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Ментальный крик', icon: '😱' }); }); emit(st, { t: 'debuff', tgt: fearN[0].id }); return; }
-        if (sk('pws') && tank && !hasEff(tank, 'shield') && !hasEff(tank, 'weakened')) { use(st, h, 'pws'); addEffect(tank, { kind: 'shield', amt: Math.round(h.healPow * 1.9 * (h.impwps ? 1.15 : 1)), turns: 3, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(tank, { kind: 'weakened', turns: 3, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: tank.id }); return; }
+        if (sk('pws') && tank && !hasEff(tank, 'shield') && !hasEff(tank, 'weakened')) { use(st, h, 'pws'); addEffect(tank, { kind: 'shield', amt: absorbOf(h, 'pws', Math.round(h.healPow * 1.9 * (h.impwps ? 1.15 : 1))), turns: 3, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(tank, { kind: 'weakened', turns: 3, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: tank.id }); return; }
         if (sk('powerinf')) { const al = alive(st.heroes).filter(function (x) { return x !== h && x.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0] || alive(st.heroes).filter(function (x) { return x !== h; })[0]; if (al && !hasEff(al, 'pi')) { use(st, h, 'powerinf'); addEffect(al, { kind: 'pi', turns: 3, src: h.id, name: 'Придание сил', icon: '🌠' }); emit(st, { t: 'buff', tgt: al.id }); return; } }
         if (sk('smiteh')) { use(st, h, 'smiteh'); damage(st, h, t, 1.2); return; }
         return;
@@ -224,7 +224,7 @@
         if (sk('combustion') && !hasEff(h, 'combust') && pct(t) > 0.3) { use(st, h, 'combustion'); addEffect(h, { kind: 'combust', turns: 3, src: h.id, name: 'Возгорание', icon: '🌋' }); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('fireblast')) { use(st, h, 'fireblast'); damage(st, h, t, 1.6, { type: 'magic' }); return; }
         if (sk('scorch') && (!vf || vf.stacks < 3 || vf.turns <= 1)) { use(st, h, 'scorch'); damage(st, h, t, 0.8, { type: 'magic' }); if (t.hp > 0) { const v = t.effects.find(function (f) { return f.kind === 'vuln'; }); if (v) { v.stacks = Math.min(5, v.stacks + 1); v.turns = 4; } else addEffect(t, { kind: 'vuln', amt: 0.05, stacks: 1, turns: 4, src: h.id, name: 'Уязвимость к магии', icon: '☄️' }); } return; }
-        if (sk('fireball')) { use(st, h, 'fireball'); damage(st, h, t, 1.3, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.3, turns: 3, src: h.id, name: 'Горение', icon: '🔥' }); return; }
+        if (sk('fireball')) { use(st, h, 'fireball'); damage(st, h, t, 1.3, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.3, turns: 3, src: h.id, skill: 'fireball', name: 'Горение', icon: '🔥' }); return; }
         return;
       }
       case 'mage_arcane': {
@@ -236,7 +236,7 @@
         return;
       }
       case 'mage_frost': {
-        if (sk('icebarrier') && pct(h) < 0.9 && !hasEff(h, 'shield')) { use(st, h, 'icebarrier'); addEffect(h, { kind: 'shield', amt: Math.round(h.maxHp * 0.35), turns: 3, src: h.id, name: 'Ледяная преграда', icon: '🛡️' }); emit(st, { t: 'buff', tgt: h.id }); return; }
+        if (sk('icebarrier') && pct(h) < 0.9 && !hasEff(h, 'shield')) { use(st, h, 'icebarrier'); addEffect(h, { kind: 'shield', amt: h.spellBook && h.spellBook.icebarrier && h.spellBook.icebarrier.a ? Math.round(h.spellBook.icebarrier.a.ref * h.atk / h.atkBase) : Math.round(h.maxHp * 0.35), turns: 3, src: h.id, name: 'Ледяная преграда', icon: '🛡️' }); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('frostnova') && multi) { frostNova(st, h); return; }
         if (sk('cone') && multi) { use(st, h, 'cone'); aoe(st, h, 0.6, { type: 'magic' }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.3, turns: 3, src: h.id, name: 'Конус холода', icon: '❄️' }); }); return; }
         if (sk('frostbolt')) { use(st, h, 'frostbolt'); damage(st, h, t, 1.2, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 3, src: h.id, name: 'Ледяная стрела', icon: '🧊' }); return; }
@@ -261,8 +261,8 @@
       }
       case 'hunter_surv': {
         const myDot = function (nm) { return t.effects.some(function (f) { return f.kind === 'dot' && f.name === nm && f.src === h.id; }); };
-        if (sk('immotrap') && (multi || pct(t) > 0.5)) { use(st, h, 'immotrap'); foes.forEach(function (e) { addEffect(e, { kind: 'dot', mult: 0.35, turns: 3, src: h.id, name: 'Огненная ловушка', icon: '🔥' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('serpent') && !myDot('Укус змеи')) { use(st, h, 'serpent'); damage(st, h, t, 0.4); if (t.hp > 0) { addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, name: 'Укус змеи', icon: '🐍' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
+        if (sk('immotrap') && (multi || pct(t) > 0.5)) { use(st, h, 'immotrap'); foes.forEach(function (e) { addEffect(e, { kind: 'dot', mult: 0.35, turns: 3, src: h.id, skill: 'immotrap', name: 'Огненная ловушка', icon: '🔥' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('serpent') && !myDot('Укус змеи')) { use(st, h, 'serpent'); damage(st, h, t, 0.4); if (t.hp > 0) { addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'serpent', name: 'Укус змеи', icon: '🐍' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
         if (sk('wingclip') && !t.boss && !t.effects.some(function (f) { return f.kind === 'slow' && f.src === h.id; })) { use(st, h, 'wingclip'); damage(st, h, t, 0.8); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.30, turns: 3, src: h.id, name: 'Подрезать крылья', icon: '🪽' }); return; }
         if (sk('raptor')) { use(st, h, 'raptor'); damage(st, h, t, 1.5); return; }
         if (sk('steady')) { use(st, h, 'steady'); damage(st, h, t, 1.0); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 2, src: h.id, name: 'Оглушающий выстрел', icon: '💫' }); return; }
@@ -316,8 +316,8 @@
       case 'warlock_aff': {
         const myDot = function (nm) { return t.effects.some(function (f) { return f.kind === 'dot' && f.name === nm && f.src === h.id; }); };
         if (sk('deathcoil') && ((low && pct(low) < 0.6) || pct(h) < 0.6)) { use(st, h, 'deathcoil'); const dd = damage(st, h, t, 1.0, { type: 'magic' }); if (dd) heal(st, h, h, dd, { noCrit: true }); if (!t.boss && t.hp > 0) { addEffect(t, { kind: 'stun', turns: 2, src: h.id, name: 'Лик смерти', icon: '😱' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
-        if (sk('corruption') && !myDot('Порча')) { use(st, h, 'corruption'); addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('agony') && !myDot('Проклятие агонии')) { use(st, h, 'agony'); addEffect(t, { kind: 'dot', ramp: [0.2, 0.3, 0.4, 0.5], turns: 4, src: h.id, name: 'Проклятие агонии', icon: '🥀' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('corruption') && !myDot('Порча')) { use(st, h, 'corruption'); addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'corruption', name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('agony') && !myDot('Проклятие агонии')) { use(st, h, 'agony'); addEffect(t, { kind: 'dot', ramp: [0.2, 0.3, 0.4, 0.5], turns: 4, src: h.id, skill: 'agony', name: 'Проклятие агонии', icon: '🥀' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
         if (!sk('shadowbolt')) return;
         const nfb = h.effects.find(function (f) { return f.kind === 'nfb'; }); if (nfb) h.effects = h.effects.filter(function (f) { return f !== nfb; });
         use(st, h, 'shadowbolt'); damage(st, h, t, 1.3 * (nfb ? 1.6 : 1), { type: 'magic' }); return;
@@ -328,13 +328,13 @@
         if (sk('feldom') && dead) { use(st, h, 'feldom'); dead.hp = dead.maxHp; dead.dead = false; dead.effects = []; dead.cd = {}; emit(st, { t: 'revive', id: dead.id }); log(st, dead.name + ' возвращается по Господству Скверны', 'good'); return; }
         if (sk('demonarmor') && pct(h) < 0.85 && !h.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; })) { use(st, h, 'demonarmor'); hot(st, h, h, 'demonarmor', h.maxHp * 0.03, 4); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('feldom') && live && !live.effects.some(function (f) { return f.kind === 'feldom'; })) { use(st, h, 'feldom'); addEffect(live, { kind: 'feldom', turns: 3, src: h.id, name: 'Господство Скверны', icon: '👿' }); emit(st, { t: 'buff', tgt: live.id }); return; }
-        if (sk('corruption') && !myDot('Порча')) { use(st, h, 'corruption'); addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        if (sk('corruption') && !myDot('Порча')) { use(st, h, 'corruption'); addEffect(t, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'corruption', name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
         if (!sk('shadowbolt')) return;
         use(st, h, 'shadowbolt'); damage(st, h, t, 1.3, { type: 'magic' }); return;
       }
       case 'warlock_destro': {
         const imo = t.effects.find(function (f) { return f.kind === 'dot' && f.name === 'Жертвенный огонь' && f.src === h.id; });
-        if (sk('immolate') && !imo) { use(st, h, 'immolate'); damage(st, h, t, 0.7, { type: 'magic' }); if (t.hp > 0) { addEffect(t, { kind: 'dot', mult: 0.25, turns: 5, src: h.id, name: 'Жертвенный огонь', icon: '🕯️' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
+        if (sk('immolate') && !imo) { use(st, h, 'immolate'); damage(st, h, t, 0.7, { type: 'magic' }); if (t.hp > 0) { addEffect(t, { kind: 'dot', mult: 0.25, turns: 5, src: h.id, skill: 'immolate', name: 'Жертвенный огонь', icon: '🕯️' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
         if (sk('conflag') && imo) { use(st, h, 'conflag'); t.effects = t.effects.filter(function (f) { return f !== imo; }); damage(st, h, t, 2.2, { type: 'magic' }); return; }
         if (sk('shadowburn')) { use(st, h, 'shadowburn'); damage(st, h, t, 1.8, { type: 'magic' }); return; }
         if (!sk('searing')) return;
