@@ -73,6 +73,7 @@
   }
   function offHealAct(st, h, ready) {
     if (h.role === 'heal' || !h.healPow || h.pet || h.dummy || h.cls === 'paladin') return false; /* паладин подлечивает в paladinTurn */
+    if (h.cls === 'druid' && h.spec === 'bear' && alive(st.heroes).some(function (a) { return a.role === 'heal' && !a.pet && !a.dummy; })) return false; /* Classic: лечение — вне облика медведя; при лекаре в отряде танк не выходит из облика (владелец 2026-12-13: танк держит врагов своими умениями) */
     const x = alive(st.heroes).filter(function (a) { return !a.dummy && !a.pet; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
     if (!x || pct(x) >= OFF_HEAL.pct) return false;
     const id = Object.keys(OFF_HEAL.mul).find(function (s) { return ready(s); }); if (!id) return false;
@@ -169,7 +170,7 @@
         const looseB = foes.filter(function (e) { return e.aggro && e.aggro !== h.id; }).sort(function (a, b) { return b.atk - a.atk; })[0];
         if (sk('regen') && pct(h) < 0.45) { if (!use(st, h, 'regen')) return; heal(st, h, h, h.maxHp * 0.01 * h.lastRageSpent, { noCrit: true }); return; }
         if (sk('roar') && looseB) { if (!use(st, h, 'roar')) return; doTaunt(st, h, 'roar', looseB); return; }
-        if (multi && h.lastMainRageSkill !== 'swipe' && !h.cd.swipe) { if (sk('swipe')) { if (!use(st, h, 'swipe')) return; aoe(st, h, 0.5, { threatBonus: 1.5 }); } return; }
+        if (multi && h.lastMainRageSkill !== 'swipe' && sk('swipe')) { if (!use(st, h, 'swipe')) return; aoe(st, h, 0.5, { threatBonus: 1.5 }); return; } /* не хватает ярости на Размах — Трёпка, а не ожидание */
         if (sk('maul')) { if (!use(st, h, 'maul')) return; damage(st, h, tankTarget(st, h), 1.4, { threatBonus: 1.3 }); return; }
         return;
       }
