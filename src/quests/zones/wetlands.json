@@ -131,7 +131,7 @@
   "wt_marine": {"base": "skeletalWarder", "set": {"name": "Проклятый страж бухты", "hp": 520}},
   "wt_snellig": {"base": "skeletalWarrior", "set": {"name": "Первый помощник Снеллиг", "hp": 860}},
   "wt_halyndor": {"base": "skeletalWarrior", "set": {"name": "Капитан Халиндор", "hp": 1100}},
-  "wt_mgnoll": {"base": "gnollRunt", "set": {"name": "Гнолл из стаи Мохошкуров"}},
+  "wt_mgnoll": {"base": "riverpawRunt", "set": {"name": "Гнолл из стаи Мохошкуров"}},
   "wt_mongrel": {"base": "riverpawMiner", "set": {"name": "Полукровка из стаи Мохошкуров"}},
   "wt_fen": {"base": "shadowServant", "set": {"name": "Трясинный ползун", "creature": "elemental", "icon": "🌿"}},
   "wt_ycroc": {"base": "youngGoretusk", "set": {"name": "Молодой болотный кроколиск", "icon": "🐊"}},

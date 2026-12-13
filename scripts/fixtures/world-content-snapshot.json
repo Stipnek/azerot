@@ -4,7 +4,7 @@
    "classicXp": 3900,
    "enemies": [
     "al_vardus",
-    "al_wizard"
+    "al_sentry"
    ],
    "enrage": {
     "after": 130,
@@ -16,8 +16,8 @@
    "place": "Руины Альтерака",
    "scene": "forest",
    "size": 1,
-   "text": "Контракт подписал барон Вардус. Он прячется в руинах Альтерака под защитой волшебников Синдиката. Принеси судье его голову.",
-   "tip": "Сначала волшебники, потом барон.",
+   "text": "Контракт подписал барон Вардус. Он прячется в руинах Альтерака под охраной караульных Синдиката. Принеси судье его голову.",
+   "tip": "Сначала караульный, потом барон.",
    "type": "solo"
   },
   "al_bounty": {
@@ -150,8 +150,8 @@
   "al_tomes": {
    "classicXp": 3550,
    "enemies": [
-    "al_wizard",
-    "al_wizard"
+    "al_mage",
+    "al_mage"
    ],
    "enrage": {
     "after": 130,
@@ -163,7 +163,7 @@
    "place": "Руины Альтерака",
    "scene": "forest",
    "size": 1,
-   "text": "Библиотека Альтерака растащена Синдикатом. Хранитель мудрости Диббс просит вернуть 5 фолиантов и потертую кожаную книгу из руин.",
+   "text": "Огры Раздробленного Хребта растащили библиотеку Альтерака. Хранитель мудрости Диббс просит вернуть 5 фолиантов и потертую кожаную книгу из руин.",
    "type": "solo"
   },
   "al_warmongers": {
@@ -203,7 +203,7 @@
   "cl_cakes": {
    "classicXp": 775,
    "enemies": [
-    "dw_spider"
+    "pygmyVenomSpider"
    ],
    "enrage": {
     "after": 150,
@@ -234,7 +234,7 @@
   "cl_emb10": {
    "classicXp": 1200,
    "enemies": [
-    "dw_ogre"
+    "splinterFistWarrior"
    ],
    "enrage": {
     "after": 150,
@@ -380,7 +380,7 @@
   "cl_emb7": {
    "classicXp": 1750,
    "enemies": [
-    "dw_skeleton"
+    "skeletalHorror"
    ],
    "enrage": {
     "after": 150,
@@ -411,7 +411,7 @@
   "cl_emb9": {
    "classicXp": 1650,
    "enemies": [
-    "dw_ghoul"
+    "fleshEater"
    ],
    "enrage": {
     "after": 150,
@@ -521,7 +521,7 @@
   "cl_kabobs": {
    "classicXp": 2000,
    "enemies": [
-    "dw_wolf"
+    "blackRavager"
    ],
    "enrage": {
     "after": 150,
@@ -552,7 +552,7 @@
   "cl_spiders": {
    "classicXp": 1250,
    "enemies": [
-    "dw_spider"
+    "pygmyVenomSpider"
    ],
    "enrage": {
     "after": 150,
@@ -951,9 +951,9 @@
   "cl_totem": {
    "classicXp": 2550,
    "enemies": [
-    "dw_ghoul",
-    "dw_skeleton",
-    "dw_spider"
+    "fleshEater",
+    "skeletalHorror",
+    "carrionRecluse"
    ],
    "enrage": {
     "after": 150,
@@ -1031,7 +1031,7 @@
   "cl_wolves": {
    "classicXp": 1250,
    "enemies": [
-    "dw_wolf"
+    "starvingDireWolf"
    ],
    "enrage": {
     "after": 150,
@@ -1180,7 +1180,7 @@
   "db4": {
    "classicXp": 1700,
    "enemies": [
-    "defiasCaptain",
+    "defiasHenchman",
     "pillager",
     "trapper"
    ],
@@ -1195,14 +1195,14 @@
    "scene": "coast",
    "size": 3,
    "text": "Сопроводи предателя к входу в Мёртвые копи.",
-   "tip": "Капитан сильно бьёт танка, охотник из тыла: следи за ХП.",
+   "tip": "Подручный сильно бьёт танка, охотник из тыла: следи за ХП.",
    "type": "group"
   },
   "echo_raid": {
    "classicXp": 450,
    "enemies": [
-    "kobold",
-    "kobold"
+    "koboldLaborer",
+    "koboldLaborer"
    ],
    "enrage": {
     "after": 120,
@@ -1221,8 +1221,8 @@
   "echo_scout": {
    "classicXp": 250,
    "enemies": [
-    "kobold",
-    "kobold"
+    "koboldWorker",
+    "koboldWorker"
    ],
    "enrage": {
     "after": 110,
@@ -1273,7 +1273,7 @@
   "ef_candles": {
    "classicXp": 630,
    "enemies": [
-    "kobold"
+    "koboldMiner"
    ],
    "enrage": {
     "after": 150,
@@ -1339,7 +1339,7 @@
   "ef_frontier": {
    "classicXp": 150,
    "enemies": [
-    "wolf"
+    "prowler"
    ],
    "enrage": {
     "after": 150,
@@ -1377,7 +1377,7 @@
   "ef_linen": {
    "classicXp": 775,
    "enemies": [
-    "thief"
+    "defiasBandit"
    ],
    "enrage": {
     "after": 150,
@@ -1481,8 +1481,8 @@
   "fargo": {
    "classicXp": 630,
    "enemies": [
-    "kobold",
-    "kobold"
+    "koboldTunneler",
+    "koboldTunneler"
    ],
    "enrage": {
     "after": 140,
@@ -1528,8 +1528,8 @@
    "classicXp": 340,
    "enemies": [
     "garrick",
-    "thief",
-    "thief"
+    "defiasThug",
+    "defiasThug"
    ],
    "enrage": {
     "after": 100,
@@ -1560,9 +1560,9 @@
   "gnolls": {
    "classicXp": 200,
    "enemies": [
-    "gnollBrute",
-    "gnollBrute",
-    "gnollMystic"
+    "riverpawRunt",
+    "riverpawRunt",
+    "riverpawOutrunner"
    ],
    "enrage": {
     "after": 110,
@@ -1574,15 +1574,15 @@
    "place": "Лесная окраина",
    "scene": "forest",
    "size": 3,
-   "text": "Два громилы и мистик, который лечит своих",
-   "tip": "Мистика стоит убить первым. Урон по всем сильно ускоряет бой.",
+   "text": "Два недоростка и гонец из стаи Речной Лапы",
+   "tip": "Трое на одного: урон по всем сильно ускоряет бой.",
    "type": "group"
   },
   "gold_dust": {
    "classicXp": 625,
    "enemies": [
-    "kobold",
-    "kobold"
+    "koboldTunneler",
+    "koboldTunneler"
    ],
    "enrage": {
     "after": 140,
@@ -1602,8 +1602,8 @@
    "classicXp": 200,
    "enemies": [
     "goldtooth",
-    "kobold",
-    "kobold"
+    "koboldTunneler",
+    "koboldTunneler"
    ],
    "enrage": {
     "after": 110,
@@ -1791,8 +1791,8 @@
   "jasper": {
    "classicXp": 850,
    "enemies": [
-    "kobold",
-    "kobold"
+    "koboldMiner",
+    "koboldMiner"
    ],
    "enrage": {
     "after": 150,
@@ -1811,8 +1811,8 @@
   "kobold_camp": {
    "classicXp": 170,
    "enemies": [
-    "kobold",
-    "kobold"
+    "koboldVermin",
+    "koboldVermin"
    ],
    "enrage": {
     "after": 70,
@@ -1845,9 +1845,9 @@
   "manhunt": {
    "classicXp": 840,
    "enemies": [
-    "pirate",
-    "pirate",
-    "pirate"
+    "morgan",
+    "defiasBandit",
+    "defiasBandit"
    ],
    "enrage": {
     "after": 130,
@@ -1859,15 +1859,15 @@
    "place": "Тыквенная грядка Браквелл",
    "scene": "forest",
    "size": 3,
-   "text": "Пираты Братства прикрывают сборщика",
-   "tip": "Три стража: нужен танк и урон по всем.",
+   "text": "Морган Вымогатель и двое бандитов Братства у тыквенной грядки",
+   "tip": "Морган бьёт тяжело: нужен танк, бандитов — уроном по всем.",
    "type": "group"
   },
   "necklace": {
    "classicXp": 135,
    "enemies": [
-    "boar",
-    "boar"
+    "stonetuskBoar",
+    "stonetuskBoar"
    ],
    "enrage": {
     "after": 100,
@@ -1886,8 +1886,8 @@
   "pie": {
    "classicXp": 540,
    "enemies": [
-    "boar",
-    "boar"
+    "stonetuskBoar",
+    "stonetuskBoar"
    ],
    "enrage": {
     "after": 100,
@@ -1907,8 +1907,8 @@
    "classicXp": 200,
    "enemies": [
     "princess",
-    "boar",
-    "boar"
+    "porcineEntourage",
+    "porcineEntourage"
    ],
    "enrage": {
     "after": 110,
@@ -1965,8 +1965,8 @@
   "rr_assess": {
    "classicXp": 950,
    "enemies": [
-    "gnollMiner",
-    "gnollMiner"
+    "redridgeMongrel",
+    "redridgePoacher"
    ],
    "enrage": {
     "after": 130,
@@ -1979,13 +1979,14 @@
    "scene": "redridge",
    "size": 1,
    "text": "Помощник Фелдон просит пересчитать гноллов в долине Галардель, а заодно проредить их",
-   "tip": "Два шахтёра подряд: нужен урон по всем.",
+   "tip": "Полукровка и браконьер: нужен урон по всем.",
    "type": "solo"
   },
   "rr_baying": {
    "classicXp": 1150,
    "enemies": [
-    "gnollRunt"
+    "redridgeBrute",
+    "redridgeMystic"
    ],
    "enrage": {
     "after": 150,
@@ -2043,7 +2044,7 @@
   "rr_bridge": {
    "classicXp": 1550,
    "enemies": [
-    "gnollRunt"
+    "redridgeBrute"
    ],
    "enrage": {
     "after": 150,
@@ -2099,8 +2100,8 @@
    "classicXp": 2650,
    "enemies": [
     "fangore",
-    "gnollRunt",
-    "gnollMiner"
+    "shadowhideWarrior",
+    "shadowhideBrute"
    ],
    "enrage": {
     "after": 110,
@@ -2113,13 +2114,13 @@
    "scene": "redridge",
    "size": 3,
    "text": "Лейтенант Фангор ведёт стаю гноллов в долине Галардель. Он зовёт подмогу, когда ему плохо",
-   "tip": "Бей быстрее: на 60% и 30% ХП Фангор зовёт гнолла.",
+   "tip": "Бей быстрее: на 60% и 30% ХП Фангор зовёт воина Темношкуров.",
    "type": "group"
   },
   "rr_fish": {
    "classicXp": 1250,
    "enemies": [
-    "murlocWarrior"
+    "murlocNightcrawler"
    ],
    "enrage": {
     "after": 150,
@@ -2157,8 +2158,8 @@
   "rr_gnolls": {
    "classicXp": 290,
    "enemies": [
-    "gnollRunt",
-    "gnollMiner"
+    "redridgeMongrel",
+    "redridgePoacher"
    ],
    "enrage": {
     "after": 130,
@@ -2209,14 +2210,14 @@
   "rr_howler": {
    "classicXp": 2000,
    "enemies": [
-    "bloodhowl"
+    "yowler"
    ],
    "enrage": {
     "after": 150,
     "every": 10,
     "step": 0.15
    },
-   "level": 21,
+   "level": 25,
    "name": "Вой в холмах",
    "place": "Долина Галардель",
    "scene": "forest",
@@ -2240,7 +2241,7 @@
   "rr_law": {
    "classicXp": 1850,
    "enemies": [
-    "gnollMiner"
+    "shadowhideGnoll"
    ],
    "enrage": {
     "after": 150,
@@ -2295,8 +2296,8 @@
   "rr_menace": {
    "classicXp": 1650,
    "enemies": [
-    "orcGrunt",
-    "orcGrunt"
+    "blackrockGrunt",
+    "blackrockGrunt"
    ],
    "enrage": {
     "after": 120,
@@ -2385,8 +2386,8 @@
   "rr_poach": {
    "classicXp": 1550,
    "enemies": [
-    "murlocWarrior",
-    "murlocWarrior"
+    "murlocFlesheater",
+    "murlocFlesheater"
    ],
    "enrage": {
     "after": 130,
@@ -2405,7 +2406,7 @@
   "rr_shadow": {
    "classicXp": 2300,
    "enemies": [
-    "orcGrunt"
+    "blackrockShadowcaster"
    ],
    "enrage": {
     "after": 150,
@@ -2450,8 +2451,8 @@
    "elite": true,
    "enemies": [
     "tharilzun",
-    "orcGrunt",
-    "orcGrunt"
+    "blackrockSentry",
+    "blackrockShadowcaster"
    ],
    "enrage": {
     "after": 110,
@@ -2463,15 +2464,15 @@
    "place": "Каменный дозор",
    "scene": "redridge",
    "size": 3,
-   "text": "Орк Тарил'зун занял старую крепость и ведёт за собой двух воинов Чёрной горы",
+   "text": "Орк Тарил'зун занял старую крепость; с ним караульный и тёмный чародей Чёрной горы",
    "tip": "Размашистый удар бьёт по троим: нужен лекарь и танк с бронёй.",
    "type": "group"
   },
   "rr_tools": {
    "classicXp": 875,
    "enemies": [
-    "murlocWarrior",
-    "murlocWarrior"
+    "murlocShorestriker",
+    "murlocShorestriker"
    ],
    "enrage": {
     "after": 130,
@@ -2522,8 +2523,8 @@
   "thieves": {
    "classicXp": 360,
    "enemies": [
-    "thief",
-    "thief"
+    "defiasThug",
+    "defiasThug"
    ],
    "enrage": {
     "after": 80,
@@ -2666,22 +2667,22 @@
   "wf_coast2": {
    "classicXp": 1550,
    "enemies": [
-    "brack",
-    "murlocWarrior",
-    "murlocShaman"
+    "oldMurkEye",
+    "murlocTidehunter",
+    "murlocOracle"
    ],
    "enrage": {
     "after": 110,
     "every": 10,
     "step": 0.15
    },
-   "level": 14,
+   "level": 20,
    "name": "Опасность на побережье",
    "place": "Золотое побережье",
    "scene": "coast",
    "size": 3,
-   "text": "Вожак мурлоков Брак собрал стаю у берега. С ним воитель и шаман",
-   "tip": "На 30% ХП Брак впадает в ярость. Шамана лучше убить первым.",
+   "text": "Старый Мрачноглаз собрал мурлоков у берега. С ним волнолов и оракул",
+   "tip": "На 30% ХП Мрачноглаз впадает в ярость. Оракула лучше убить первым.",
    "type": "group"
   },
   "wf_flame": {
@@ -2707,8 +2708,8 @@
   "wf_heirloom": {
    "classicXp": 900,
    "enemies": [
-    "gnollRunt",
-    "gnollRunt"
+    "riverpawGnoll",
+    "riverpawGnoll"
    ],
    "enrage": {
     "after": 120,
@@ -2721,7 +2722,7 @@
    "scene": "fields",
    "size": 1,
    "text": "Гноллы Риверпо утащили карманные часы покойной жены фермера Хмуроброва. Верни их",
-   "tip": "Два мародёра: береги ХП.",
+   "tip": "Два гнолла: береги ХП.",
    "type": "solo"
   },
   "wf_killing": {
@@ -2767,7 +2768,7 @@
   "wf_militia2": {
    "classicXp": 980,
    "enemies": [
-    "moonChief",
+    "defiasHenchman",
     "looter",
     "trapper"
    ],
@@ -2781,8 +2782,8 @@
    "place": "Луноречье",
    "scene": "ruins",
    "size": 3,
-   "text": "Братство держит Луноречье. Главарь, грабитель и охотник с луком",
-   "tip": "Охотник бьёт сильно, но хрупкий. Танк держит главаря.",
+   "text": "Братство держит Луноречье. Подручный Братства, грабитель и охотник с луком",
+   "tip": "Охотник бьёт сильно, но хрупкий. Танк держит подручного.",
    "type": "group"
   },
   "wf_militia3": {
@@ -2809,8 +2810,8 @@
   "wf_patrol": {
    "classicXp": 975,
    "enemies": [
-    "gnollRunt",
-    "gnollMiner"
+    "riverpawGnoll",
+    "riverpawMiner"
    ],
    "enrage": {
     "after": 130,
@@ -2829,8 +2830,8 @@
   "wf_pie": {
    "classicXp": 900,
    "enemies": [
-    "goretusk",
-    "goretusk"
+    "youngGoretusk",
+    "youngGoretusk"
    ],
    "enrage": {
     "after": 120,
@@ -2888,7 +2889,7 @@
    "classicXp": 1150,
    "enemies": [
     "pillager",
-    "thief"
+    "defiasSmuggler"
    ],
    "enrage": {
     "after": 130,
@@ -2938,8 +2939,8 @@
   "wf_stew2": {
    "classicXp": 900,
    "enemies": [
-    "vulture",
-    "goretusk"
+    "fleshripper",
+    "youngGoretusk"
    ],
    "enrage": {
     "after": 130,
@@ -2951,15 +2952,15 @@
    "place": "Золотое побережье",
    "scene": "coast",
    "size": 1,
-   "text": "Салме для похлёбки нужны мясо стервятника и рыло жутеклыка",
-   "tip": "Два разных зверя: стервятник быстрее.",
+   "text": "Салме для похлёбки нужны мясо стервятника и рыло кровоклыка",
+   "tip": "Два разных зверя: потрошитель быстрее.",
    "type": "solo"
   },
   "wolves": {
    "classicXp": 170,
    "enemies": [
-    "wolf",
-    "wolf"
+    "timberWolf",
+    "timberWolf"
    ],
    "enrage": {
     "after": 70,
@@ -2978,8 +2979,8 @@
   "wt_banners": {
    "classicXp": 2300,
    "enemies": [
-    "wt_dmgrunt",
-    "wt_dmscout"
+    "wt_dmraider",
+    "wt_dmswamp"
    ],
    "enrage": {
     "after": 130,
@@ -3269,8 +3270,8 @@
    "elite": true,
    "enemies": [
     "wt_nekrosh",
-    "wt_dmgrunt",
-    "wt_dmgrunt"
+    "wt_dmcenturion",
+    "wt_dmshadow"
    ],
    "enrage": {
     "after": 150,
@@ -4491,9 +4492,9 @@
    "goals": [
     {
      "count": 4,
-     "enemy": "kobold",
+     "enemy": "koboldVermin",
      "kind": "kill",
-     "label": "Кобольд-землекоп"
+     "label": "Кобольд-вредитель"
     }
    ],
    "k": "kobold_camp",
@@ -4509,7 +4510,7 @@
    "goals": [
     {
      "count": 4,
-     "enemy": "wolf",
+     "enemy": "timberWolf",
      "kind": "kill",
      "label": "Лесной волк"
     }
@@ -4527,9 +4528,9 @@
    "goals": [
     {
      "count": 4,
-     "enemy": "thief",
+     "enemy": "defiasThug",
      "kind": "kill",
-     "label": "Вор Братства"
+     "label": "Лиходей из Братства Справедливости"
     }
    ],
    "k": "thieves",
@@ -4545,9 +4546,9 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "kobold",
+     "enemy": "koboldWorker",
      "kind": "kill",
-     "label": "Кобольд-землекоп"
+     "label": "Кобольд-рабочий"
     }
    ],
    "k": "echo_scout",
@@ -4563,15 +4564,15 @@
    "goals": [
     {
      "count": 4,
-     "enemy": "kobold",
+     "enemy": "koboldLaborer",
      "kind": "kill",
-     "label": "Кобольд-землекоп"
+     "label": "Кобольд-рудокоп"
     },
     {
      "count": 2,
-     "enemy": "thief",
+     "enemy": "defiasThug",
      "kind": "kill",
-     "label": "Вор Братства"
+     "label": "Лиходей из Братства Справедливости"
     }
    ],
    "k": "echo_raid",
@@ -4598,9 +4599,9 @@
    "goals": [
     {
      "count": 4,
-     "enemy": "boar",
+     "enemy": "stonetuskBoar",
      "kind": "kill",
-     "label": "Лесной кабан"
+     "label": "Вепрь-камнеклык"
     }
    ],
    "k": "necklace",
@@ -4617,9 +4618,9 @@
    "goals": [
     {
      "count": 4,
-     "enemy": "boar",
+     "enemy": "stonetuskBoar",
      "kind": "kill",
-     "label": "Лесной кабан"
+     "label": "Вепрь-камнеклык"
     }
    ],
    "k": "pie",
@@ -4646,9 +4647,9 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "kobold",
+     "enemy": "koboldTunneler",
      "kind": "kill",
-     "label": "Кобольд-землекоп"
+     "label": "Кобольд-проходчик"
     }
    ],
    "k": "fargo",
@@ -4664,15 +4665,15 @@
    "goals": [
     {
      "count": 4,
-     "enemy": "kobold",
+     "enemy": "koboldTunneler",
      "kind": "kill",
-     "label": "Кобольд-землекоп"
+     "label": "Кобольд-проходчик"
     },
     {
      "count": 2,
-     "enemy": "thief",
+     "enemy": "defiasThug",
      "kind": "kill",
-     "label": "Вор Братства"
+     "label": "Лиходей из Братства Справедливости"
     }
    ],
    "k": "gold_dust",
@@ -4688,9 +4689,9 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "kobold",
+     "enemy": "koboldMiner",
      "kind": "kill",
-     "label": "Кобольд-землекоп"
+     "label": "Кобольд-шахтер"
     }
    ],
    "k": "jasper",
@@ -4752,7 +4753,7 @@
    "goals": [
     {
      "count": 8,
-     "enemy": "kobold",
+     "enemy": "koboldMiner",
      "kind": "collect",
      "label": "Большая свеча"
     }
@@ -4798,7 +4799,7 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "thief",
+     "enemy": "defiasBandit",
      "kind": "collect",
      "label": "Красная льняная бандана"
     }
@@ -4821,9 +4822,9 @@
    "goals": [
     {
      "count": 8,
-     "enemy": "wolf",
+     "enemy": "prowler",
      "kind": "kill",
-     "label": "Лесной волк"
+     "label": "Лесной хищник"
     },
     {
      "count": 5,
@@ -5044,9 +5045,9 @@
    "goals": [
     {
      "count": 4,
-     "enemy": "gnollRunt",
+     "enemy": "riverpawRunt",
      "kind": "kill",
-     "label": "Гнолл-мародёр"
+     "label": "Недоросток из стаи Речной Лапы"
     }
    ],
    "k": "collector",
@@ -5267,9 +5268,9 @@
     },
     {
      "count": 3,
-     "enemy": "wolf",
+     "enemy": "prowler",
      "kind": "kill",
-     "label": "Лесной волк"
+     "label": "Лесной хищник"
     }
    ],
    "k": "lost_guards",
@@ -5419,9 +5420,9 @@
    "goals": [
     {
      "count": 9,
-     "enemy": "goretusk",
+     "enemy": "youngGoretusk",
      "kind": "kill",
-     "label": "Жутеклык"
+     "label": "Молодой кровоклык"
     }
    ],
    "k": "wf_pie",
@@ -5436,15 +5437,15 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "gnollRunt",
+     "enemy": "riverpawGnoll",
      "kind": "kill",
-     "label": "Гнолл-мародёр"
+     "label": "Гнолл из стаи Речной Лапы"
     },
     {
      "count": 3,
-     "enemy": "wolf",
+     "enemy": "coyote",
      "kind": "kill",
-     "label": "Лесной волк"
+     "label": "Койот"
     }
    ],
    "k": "wf_heirloom",
@@ -5492,21 +5493,21 @@
    "goals": [
     {
      "count": 3,
-     "enemy": "gnollRunt",
+     "enemy": "riverpawGnoll",
      "kind": "kill",
-     "label": "Гнолл-мародёр"
+     "label": "Гнолл из стаи Речной Лапы"
     },
     {
      "count": 3,
-     "enemy": "gnollMiner",
+     "enemy": "riverpawMiner",
      "kind": "kill",
-     "label": "Гнолл-шахтёр"
+     "label": "Шахтер из стаи Речной Лапы"
     },
     {
      "count": 3,
-     "enemy": "wolf",
+     "enemy": "coyote",
      "kind": "kill",
-     "label": "Лесной волк"
+     "label": "Койот"
     }
    ],
    "k": "wf_patrol",
@@ -5522,15 +5523,15 @@
    "goals": [
     {
      "count": 3,
-     "enemy": "vulture",
+     "enemy": "fleshripper",
      "kind": "kill",
-     "label": "Стервятник"
+     "label": "Потрошитель плоти"
     },
     {
      "count": 3,
-     "enemy": "goretusk",
+     "enemy": "youngGoretusk",
      "kind": "kill",
-     "label": "Жутеклык"
+     "label": "Молодой кровоклык"
     },
     {
      "count": 3,
@@ -5564,9 +5565,9 @@
     },
     {
      "count": 3,
-     "enemy": "thief",
+     "enemy": "defiasSmuggler",
      "kind": "kill",
-     "label": "Вор Братства"
+     "label": "Контрабандист из Братства Справедливости"
     }
    ],
    "k": "wf_bandanas",
@@ -5594,7 +5595,7 @@
      "count": 3,
      "enemy": "murlocWarrior",
      "kind": "kill",
-     "label": "Мурлок-воитель"
+     "label": "Мурлок-воин"
     },
     {
      "count": 3,
@@ -5604,9 +5605,9 @@
     },
     {
      "count": 3,
-     "enemy": "murlocShaman",
+     "enemy": "murlocOracle",
      "kind": "kill",
-     "label": "Мурлок-шаман"
+     "label": "Мурлок-оракул"
     }
    ],
    "k": "wf_coast1",
@@ -5628,9 +5629,9 @@
     },
     {
      "count": 6,
-     "enemy": "thief",
+     "enemy": "defiasSmuggler",
      "kind": "kill",
-     "label": "Вор Братства"
+     "label": "Контрабандист из Братства Справедливости"
     }
    ],
    "k": "wf_sander4",
@@ -5902,15 +5903,15 @@
    "goals": [
     {
      "count": 3,
-     "enemy": "gnollRunt",
+     "enemy": "redridgeMongrel",
      "kind": "kill",
-     "label": "Гнолл-мародёр"
+     "label": "Полукровка из стаи Красногорья"
     },
     {
      "count": 6,
-     "enemy": "gnollMiner",
+     "enemy": "redridgePoacher",
      "kind": "kill",
-     "label": "Гнолл-шахтёр"
+     "label": "Браконьер из стаи Красногорья"
     }
    ],
    "k": "rr_gnolls",
@@ -5924,9 +5925,9 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "murlocWarrior",
+     "enemy": "murlocShorestriker",
      "kind": "kill",
-     "label": "Мурлок-воитель"
+     "label": "Мурлок-гарпунер"
     },
     {
      "count": 3,
@@ -5945,10 +5946,16 @@
    "d": "rgnolls",
    "goals": [
     {
-     "count": 9,
-     "enemy": "gnollMiner",
+     "count": 6,
+     "enemy": "redridgeMongrel",
      "kind": "kill",
-     "label": "Гнолл-шахтёр"
+     "label": "Полукровка из стаи Красногорья"
+    },
+    {
+     "count": 3,
+     "enemy": "redridgePoacher",
+     "kind": "kill",
+     "label": "Браконьер из стаи Красногорья"
     }
    ],
    "k": "rr_assess",
@@ -5980,15 +5987,15 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "murlocWarrior",
+     "enemy": "murlocFlesheater",
      "kind": "kill",
-     "label": "Мурлок-воитель"
+     "label": "Мурлок-трупоед"
     },
     {
      "count": 3,
-     "enemy": "murlocShaman",
+     "enemy": "murlocTidecaller",
      "kind": "kill",
-     "label": "Мурлок-шаман"
+     "label": "Мурлок-волномут"
     }
    ],
    "k": "rr_poach",
@@ -6002,9 +6009,9 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "orcGrunt",
+     "enemy": "blackrockGrunt",
      "kind": "kill",
-     "label": "Воин Чёрной горы"
+     "label": "Рубака из клана Черной горы"
     }
    ],
    "k": "rr_menace",
@@ -6070,8 +6077,14 @@
    "goalGate": true,
    "goals": [
     {
-     "count": 10,
-     "enemy": "gnollRunt",
+     "count": 6,
+     "enemy": "redridgeBrute",
+     "kind": "collect",
+     "label": "Клык гнолла"
+    },
+    {
+     "count": 4,
+     "enemy": "redridgeMystic",
      "kind": "collect",
      "label": "Клык гнолла"
     }
@@ -6094,9 +6107,9 @@
    "goals": [
     {
      "count": 1,
-     "enemy": "bloodhowl",
+     "enemy": "yowler",
      "kind": "kill",
-     "label": "Кровавый Рык"
+     "label": "Изувой"
     }
    ],
    "k": "rr_howler",
@@ -6117,13 +6130,13 @@
    "goals": [
     {
      "count": 5,
-     "enemy": "gnollRunt",
+     "enemy": "redridgeBrute",
      "kind": "collect",
      "label": "Железная заклёпка"
     },
     {
      "count": 5,
-     "enemy": "gnollMiner",
+     "enemy": "redridgeDrudger",
      "kind": "collect",
      "label": "Железный шип"
     }
@@ -6144,7 +6157,7 @@
    "goals": [
     {
      "count": 10,
-     "enemy": "murlocWarrior",
+     "enemy": "murlocNightcrawler",
      "kind": "collect",
      "label": "Пятнистая рыба-луна"
     }
@@ -6165,7 +6178,7 @@
    "goals": [
     {
      "count": 3,
-     "enemy": "orcGrunt",
+     "enemy": "blackrockShadowcaster",
      "kind": "collect",
      "label": "Полуночная сфера"
     }
@@ -6186,7 +6199,7 @@
    "goals": [
     {
      "count": 10,
-     "enemy": "gnollMiner",
+     "enemy": "shadowhideGnoll",
      "kind": "collect",
      "label": "Подвеска Темношкурых"
     }
@@ -6466,7 +6479,7 @@
    "goals": [
     {
      "count": 6,
-     "enemy": "dw_spider",
+     "enemy": "pygmyVenomSpider",
      "kind": "collect",
      "label": "Липкая паучья лапка"
     }
@@ -6490,9 +6503,9 @@
    "goals": [
     {
      "count": 10,
-     "enemy": "dw_spider",
+     "enemy": "pygmyVenomSpider",
      "kind": "kill",
-     "label": "Ядовитый ткач"
+     "label": "Карликовый ядовитый кругопряд"
     }
    ],
    "k": "cl_spiders",
@@ -6512,9 +6525,9 @@
    "goals": [
     {
      "count": 10,
-     "enemy": "dw_wolf",
+     "enemy": "starvingDireWolf",
      "kind": "kill",
-     "label": "Сумеречный волк"
+     "label": "Голодный лютый волк"
     },
     {
      "count": 8,
@@ -6540,19 +6553,19 @@
    "goals": [
     {
      "count": 10,
-     "enemy": "dw_ghoul",
+     "enemy": "fleshEater",
      "kind": "collect",
      "label": "Клык вурдалака"
     },
     {
      "count": 10,
-     "enemy": "dw_skeleton",
+     "enemy": "skeletalHorror",
      "kind": "collect",
      "label": "Палец скелета"
     },
     {
      "count": 5,
-     "enemy": "dw_spider",
+     "enemy": "carrionRecluse",
      "kind": "collect",
      "label": "Паучий яд"
     }
@@ -6574,7 +6587,7 @@
    "goals": [
     {
      "count": 10,
-     "enemy": "dw_wolf",
+     "enemy": "blackRavager",
      "kind": "collect",
      "label": "Постное волчье мясо"
     }
@@ -6595,7 +6608,7 @@
    "goals": [
     {
      "count": 8,
-     "enemy": "dw_skeleton",
+     "enemy": "skeletalHorror",
      "kind": "collect",
      "label": "Цветок гнили"
     }
@@ -6618,7 +6631,7 @@
    "goals": [
     {
      "count": 7,
-     "enemy": "dw_ghoul",
+     "enemy": "fleshEater",
      "kind": "collect",
      "label": "Ребро вурдалака"
     }
@@ -6642,7 +6655,7 @@
    "goals": [
     {
      "count": 1,
-     "enemy": "dw_ogre",
+     "enemy": "splinterFistWarrior",
      "kind": "collect",
      "label": "Ящик Аберкромби"
     }
@@ -7490,7 +7503,7 @@
    "goals": [
     {
      "count": 8,
-     "enemy": "wt_dmgrunt",
+     "enemy": "wt_dmraider",
      "kind": "collect",
      "label": "Боевое знамя клана Драконьей Пасти"
     }
@@ -8377,7 +8390,7 @@
    "goals": [
     {
      "count": 5,
-     "enemy": "al_wizard",
+     "enemy": "al_mage",
      "kind": "collect",
      "label": "Найденный фолиант"
     }
