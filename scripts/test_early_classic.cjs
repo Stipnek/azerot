@@ -12,7 +12,7 @@ for (const cls of ['mage', 'priest', 'warlock']) {
   assert.equal(B.autoOf(cls, B.CLASSES[cls].def).name, 'Удар жезлом', cls + ' from 15 the spec auto-attack is unchanged');
 }
 // Damage share at level 2 against one enemy, 12 seeds: melee auto-attack about 55-65%; casters with mana never swing the staff (auto share 0).
-B.ENCOUNTERS.__early_t = { name: 't', place: 't', type: 'solo', size: 1, level: 2, enemies: ['kobold'] };
+B.ENCOUNTERS.__early_t = { name: 't', place: 't', type: 'solo', size: 1, level: 2, enemies: ['koboldVermin'] };
 for (const cls of ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', 'mage', 'warlock']) {
   let auto = 0, all = 0;
   for (let s = 0; s < 12; s++) {

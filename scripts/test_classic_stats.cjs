@@ -164,7 +164,7 @@ assert.equal(B.classic.creatureAt('hogger').health, 730);
   const h = C.creatureInFight('hogger', 11), raw = C.creatureAt('hogger', 11);
   assert.equal(h.health, raw.health); assert.equal(h.real, true);
   assert.ok(Math.abs(h.perTurn - (raw.minDamage + raw.maxDamage) / 2 * 6 / raw.attackTime) < 1e-6, 'damage per turn = average hit × 6 s / attack time');
-  const u = C.creatureInFight('dw_skeleton', 30), base = creatures.classLevel['1'][29];
+  const u = C.creatureInFight('trainingDummy', 30), base = creatures.classLevel['1'][29];
   assert.equal(u.real, false); assert.equal(u.health, base[0]); assert.equal(u.armor, base[2]);
   assert.ok(Math.abs(u.minDamage - (base[4] + base[3] / 14) * 2) < 1e-6, 'class base damage: (BaseDamage + AP/14) × attack time');
   assert.ok(C.creatureInFight('hogger', 30).perTurn > h.perTurn * 2, 'Hogger pulled up to 30 hits like a level-30 creature');

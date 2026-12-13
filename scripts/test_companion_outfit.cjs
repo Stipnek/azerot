@@ -13,7 +13,7 @@ let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const plain = x => JSON.parse(JSON.stringify(x));
 const dps = w => (w.dmg[0] + w.dmg[1]) / 2 / w.speed;
 const stats = (o) => o.bonuses.strength + o.bonuses.agility + o.bonuses.stamina + o.bonuses.intellect + o.bonuses.spirit;
-B.ENCOUNTERS.__co = { name: 'co', place: 'co', type: 'solo', size: 1, level: 30, enemies: ['gnollRunt'] };
+B.ENCOUNTERS.__co = { name: 'co', place: 'co', type: 'solo', size: 1, level: 30, enemies: ['riverpawRunt'] };
 
 ok('data: five rarities (grey, green, blue, epic, legendary -> item quality 0, 2, 3, 4, 5), 60 levels, the stat profile of every class and spec', () => {
   assert.deepEqual(plain(O.rarityQuality), [0, 2, 3, 4, 5]);

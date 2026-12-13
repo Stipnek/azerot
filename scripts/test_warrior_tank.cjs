@@ -39,7 +39,7 @@ ok('Protection attack is about 65% of Arms (Classic: same strength, one-hander a
 });
 ok('levelling (sim_tank.cjs pass): Protection alone in the reference gear of its level (SLOT-01 PR 2) beats two enemies of its level at 10, 14 and 20 in at least 70% of fights', () => {
   const REF = require('./lib_reference_gear.cjs')(B);
-  for (const [L, mob] of [[10, 'goretusk'], [14, 'murlocWarrior'], [20, 'dw_ghoul']]) {
+  for (const [L, mob] of [[10, 'youngGoretusk'], [14, 'murlocWarrior'], [20, 'fleshEater']]) {
     B.ENCOUNTERS.__tank.level = L; B.ENCOUNTERS.__tank.enemies = [mob, mob]; let w = 0;
     for (let s = 0; s < 30; s++) { const st = B.createBattle({ encounter: '__tank', level: L, main: 'warrior', seed: s * 7919 + 17, party: [{ cls: 'warrior', spec: 'prot', level: L, race: 'human', statBonuses: REF.bonuses('warrior', 'prot', L) }] }); let g = 0; while (!st.over && g++ < 8000) B.step(st); w += st.result === 'win'; }
     assert.ok(w >= 21, L + ': ' + w + '/30');

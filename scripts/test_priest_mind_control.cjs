@@ -38,7 +38,7 @@ ok('the controlled enemy hits only its own side, the party never hits it, the pr
   assert.ok(casts >= 10, 'casts ' + casts); assert.ok(mcHits >= casts, 'hits by the controlled ' + mcHits); assert.equal(wins, 12);
 });
 ok('never on undead, beasts, bosses or an enemy above the priest; never with a single enemy', () => {
-  for (const [lv, en] of [[30, ['dw_skeleton', 'dw_skeleton']], [30, ['dw_wolf', 'dw_wolf']], [30, ['looter']]]) for (let s = 1; s <= 4; s++) assert.equal(mcCasts(solo(lv, en, s)), 0, en.join());
+  for (const [lv, en] of [[30, ['skeletalHorror', 'skeletalHorror']], [30, ['starvingDireWolf', 'starvingDireWolf']], [30, ['looter']]]) for (let s = 1; s <= 4; s++) assert.equal(mcCasts(solo(lv, en, s)), 0, en.join());
   for (let s = 1; s <= 4; s++) { const st = solo(30, ['looter', 'looter'], s); st.enemies.forEach(e => { e.level = 31; }); assert.equal(mcCasts(st), 0, 'above the priest'); }
   for (let s = 1; s <= 4; s++) { const st = solo(30, ['looter', 'looter'], s); st.enemies.forEach(e => { e.boss = true; }); assert.equal(mcCasts(st), 0, 'boss'); }
 });

@@ -33,10 +33,10 @@ const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',
 const CLS = ['warrior', 'paladin', 'druid', 'priest', 'mage', 'hunter', 'rogue', 'warlock'];
 const PET = { hunter: 'wolf', warlock: 'imp' };
 const DD = { warrior: 'arms', paladin: 'ret', druid: 'cat', priest: 'shadow', mage: 'fire', hunter: 'mm', rogue: 'combat', warlock: 'aff' };
-const FEEL_MOBS = { 1: ['wolf', 'thief'], 2: ['kobold', 'wolf'], 3: ['kobold', 'boar'], 4: ['kobold', 'thief'], 5: ['kobold', 'gnollRunt'], 6: ['murloc', 'boar'], 7: ['murloc', 'kobold'],
-  8: ['murloc', 'wolf'], 9: ['thief', 'murloc'], 10: ['goretusk', 'gnollRunt'], 11: ['looter', 'harvester'], 12: ['looter', 'gnollMiner'], 13: ['murlocWarrior', 'looter'], 14: ['murlocWarrior', 'pillager'],
-  15: ['gnollMiner', 'tarantula'], 16: ['orcGrunt', 'murlocWarrior'], 17: ['gnollRunt', 'tarantula'], 18: ['orcGrunt', 'gnollMiner'], 20: ['dw_spider', 'gnollRunt'], 21: ['dw_wolf', 'murlocWarrior'],
-  23: ['gnollMiner', 'dw_spider'], 25: ['dw_wolf', 'dw_skeleton'], 28: ['dw_spider', 'dw_skeleton'], 30: ['dw_wolf', 'dw_skeleton'], 35: ['dw_spider', 'dw_wolf'], 40: ['dw_wolf'], 50: ['dw_skeleton'], 60: ['dw_spider'] };
+const FEEL_MOBS = { 1: ['timberWolf', 'defiasThug'], 2: ['koboldVermin', 'timberWolf'], 3: ['koboldVermin', 'stonetuskBoar'], 4: ['koboldVermin', 'defiasThug'], 5: ['koboldVermin', 'riverpawRunt'], 6: ['murloc', 'stonetuskBoar'], 7: ['murloc', 'koboldVermin'],
+  8: ['murloc', 'timberWolf'], 9: ['defiasThug', 'murloc'], 10: ['youngGoretusk', 'riverpawRunt'], 11: ['looter', 'harvester'], 12: ['looter', 'riverpawMiner'], 13: ['murlocWarrior', 'looter'], 14: ['murlocWarrior', 'pillager'],
+  15: ['riverpawMiner', 'tarantula'], 16: ['blackrockGrunt', 'murlocWarrior'], 17: ['riverpawRunt', 'tarantula'], 18: ['blackrockGrunt', 'riverpawMiner'], 20: ['pygmyVenomSpider', 'riverpawRunt'], 21: ['starvingDireWolf', 'murlocWarrior'],
+  23: ['riverpawMiner', 'pygmyVenomSpider'], 25: ['starvingDireWolf', 'skeletalHorror'], 28: ['pygmyVenomSpider', 'skeletalHorror'], 30: ['starvingDireWolf', 'skeletalHorror'], 35: ['pygmyVenomSpider', 'starvingDireWolf'], 40: ['starvingDireWolf'], 50: ['skeletalHorror'], 60: ['pygmyVenomSpider'] };
 // PLAY-18 (owner 2026-11-27): every main hero starts in the Classic white starter set (chest 3 + legs 3 + feet 2 armour, weapon +1 stamina +1 primary);
 // «without gear» in the targets now means «in the starter set». Companions have no gear in the game.
 const starter = cls => ({ armorFlat: 8, stamina: 1, [B.primaryKey(cls, B.CLASSES[cls].def)]: 1 });
@@ -77,7 +77,7 @@ function rate(encKey, enemies, mkParty) {
 // Section 1: feel
 B.ENCOUNTERS.__sim_feel = { name: 'sim', place: 'sim', type: 'solo', size: 1, level: 1, enemies: [] };
 const feel = [];
-if (process.env.FEEL_MOBS) Object.assign(FEEL_MOBS, JSON.parse(process.env.FEEL_MOBS)); // e.g. '{"21":["orcGrunt"]}' for one check
+if (process.env.FEEL_MOBS) Object.assign(FEEL_MOBS, JSON.parse(process.env.FEEL_MOBS)); // e.g. '{"21":["blackrockGrunt"]}' for one check
 const FEEL_LEVELS = process.env.FEEL_LEVELS ? process.env.FEEL_LEVELS.split(',').map(Number) : Object.keys(FEEL_MOBS).map(Number); // one run per level for tuning
 if (only.includes('feel')) for (const L of FEEL_LEVELS) for (const mob of FEEL_MOBS[L]) {
   B.ENCOUNTERS.__sim_feel.level = L;

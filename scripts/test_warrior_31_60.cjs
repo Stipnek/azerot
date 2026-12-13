@@ -46,9 +46,9 @@ ok('Pummel: silences a caster for 2 turns when there is no Shield Bash (fury, ar
   for (const spec of ['fury', 'arms']) {
     let sil = 0, early = 0;
     for (let s = 1; s <= 10; s++) {
-      const st = solo(spec, 38, ['gnollMystic', 'looter'], s), id = st.heroes[0].id;
+      const st = solo(spec, 38, ['murlocOracle', 'looter'], s), id = st.heroes[0].id;
       run(st, ev => { if (ev.some(e => e.t === 'skill' && e.skill === 'pummel' && e.src === id)) sil += st.enemies.filter(e => e.effects.some(f => f.kind === 'silence' && f.name === B.SKILLS.pummel.name)).length; });
-      const st2 = solo(spec, 37, ['gnollMystic', 'looter'], s), id2 = st2.heroes[0].id;
+      const st2 = solo(spec, 37, ['murlocOracle', 'looter'], s), id2 = st2.heroes[0].id;
       run(st2, ev => { early += ev.filter(e => e.t === 'skill' && e.skill === 'pummel' && e.src === id2).length; });
     }
     assert.ok(sil >= 5, spec + ' silenced ' + sil); assert.equal(early, 0, spec + ' before 38');

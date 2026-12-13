@@ -67,8 +67,8 @@ for (const [k, e] of encs) {
   }
 }
 // Ambush: the game's road encounter (script-06 ambush()): solo, enemies at hero level, 1..3 of one pool type.
-const POOLS = { elwynn: ['wolf', 'kobold', 'thief', 'boar', 'murloc', 'gnollRunt'], westfall: ['goretusk', 'vulture', 'looter'] };
-const CAP = { gnollRunt: 2, boar: 2, thief: 2, goretusk: 2, looter: 2 };
+const POOLS = { elwynn: ['timberWolf', 'koboldVermin', 'defiasThug', 'stonetuskBoar', 'murloc', 'riverpawRunt'], westfall: ['youngGoretusk', 'fleshripper', 'looter'] };
+const CAP = { riverpawRunt: 2, stonetuskBoar: 2, defiasThug: 2, youngGoretusk: 2, looter: 2 };
 console.log('\n| ambush | hero lvl | enemy | count | worst class | worst win | worst HP left | classes <95% |\n|---|---|---|---|---|---|---|---|');
 for (const L of [1, 2, 3, 5, 7, 9, 10, 12, 14]) {
   const pool = L < 10 ? POOLS.elwynn : POOLS.westfall;

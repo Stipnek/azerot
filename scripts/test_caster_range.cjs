@@ -3,9 +3,9 @@
 // Classic protective spells in the training kit.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
-B.ENCOUNTERS.__range_t = { name: 't', place: 't', type: 'solo', size: 1, level: 5, enemies: ['kobold'] };
+B.ENCOUNTERS.__range_t = { name: 't', place: 't', type: 'solo', size: 1, level: 5, enemies: ['koboldVermin'] };
 function firstEnemyActs(cls, extra, enemies) {
-  B.ENCOUNTERS.__range_t.enemies = enemies || ['kobold'];
+  B.ENCOUNTERS.__range_t.enemies = enemies || ['koboldVermin'];
   const st = B.createBattle({ encounter: '__range_t', level: 5, main: cls, seed: 4242, party: [Object.assign({ cls, spec: B.CLASSES[cls].def, level: 5, main: true, neutralTraining: true, race: 'human' }, extra || {})] });
   const e = st.enemies[0], acts = []; let g = 0, cur = false;
   while (!st.over && acts.length < 3 && g++ < 4000) for (const x of B.step(st)) {
@@ -21,12 +21,12 @@ const warrior = firstEnemyActs('warrior');
 assert.notEqual(warrior.acts[0], 'approach', 'no approach against a melee hero');
 const hunter = firstEnemyActs('hunter', { level: 12, pet: 'wolf' });
 assert.ok(!hunter.acts.includes('approach'), 'a pet holds the enemy: no approach');
-const shaman = firstEnemyActs('mage', {}, ['murlocShaman']);
+const shaman = firstEnemyActs('mage', {}, ['murlocOracle']);
 assert.ok(!shaman.acts.includes('approach'), 'enemy casters do not approach');
 // Wards: training kit only.
 const W = B.neutralTraining.wards;
 for (const cls of ['mage', 'warlock', 'druid']) {
-  B.ENCOUNTERS.__range_t.enemies = ['kobold'];
+  B.ENCOUNTERS.__range_t.enemies = ['koboldVermin'];
   const st = B.createBattle({ encounter: '__range_t', level: 5, main: cls, seed: 1, party: [{ cls, spec: B.CLASSES[cls].def, level: 5, main: true, neutralTraining: true, race: 'human' }] });
   assert.ok(st.heroes[0].effects.some(f => f.name === W[cls].name), cls + ' ward');
 }

@@ -14,8 +14,8 @@ if (process.env.WARDS) for (const [k, v] of Object.entries(JSON.parse(process.en
 const REF = args.includes('--ref-gear') ? require('./lib_reference_gear.cjs')(B) : null;
 const CLS = ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', 'mage', 'warlock'], MELEE = new Set(['warrior', 'paladin', 'rogue', 'hunter']);
 const PET = { hunter: 'wolf', warlock: 'imp' };
-const MOBS = { 1: ['wolf', 'thief'], 2: ['kobold', 'wolf'], 3: ['kobold', 'boar'], 4: ['kobold', 'thief'], 5: ['kobold', 'gnollRunt'], 6: ['murloc', 'boar'], 7: ['murloc', 'kobold'],
-  8: ['murloc', 'wolf'], 9: ['thief', 'murloc'], 10: ['goretusk', 'gnollRunt'], 11: ['looter', 'harvester'], 12: ['looter', 'gnollMiner'], 13: ['murlocWarrior', 'looter'], 14: ['murlocWarrior', 'pillager'] };
+const MOBS = { 1: ['timberWolf', 'defiasThug'], 2: ['koboldVermin', 'timberWolf'], 3: ['koboldVermin', 'stonetuskBoar'], 4: ['koboldVermin', 'defiasThug'], 5: ['koboldVermin', 'riverpawRunt'], 6: ['murloc', 'stonetuskBoar'], 7: ['murloc', 'koboldVermin'],
+  8: ['murloc', 'timberWolf'], 9: ['defiasThug', 'murloc'], 10: ['youngGoretusk', 'riverpawRunt'], 11: ['looter', 'harvester'], 12: ['looter', 'riverpawMiner'], 13: ['murlocWarrior', 'looter'], 14: ['murlocWarrior', 'pillager'] };
 B.ENCOUNTERS.__early = { name: 'sim', place: 'sim', type: 'solo', size: 1, level: 1, enemies: [] };
 function run(cls, L, enemies, seed) {
   const e = B.ENCOUNTERS.__early; e.level = L; e.enemies = enemies;

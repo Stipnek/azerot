@@ -15,7 +15,7 @@ let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const near = (a, b, msg, eps) => assert.ok(Math.abs(a - b) < (eps || 1e-9), msg + ': ' + a + ' vs ' + b);
 const SPELLS = B.CLASSIC_SPELLS, ANCHORS = B.CLASSIC_SPELL_ANCHORS, PARTS = B.CLASSIC_SPELL_PARTS;
 const TIPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-spell-tooltips.json'), 'utf8')).spells;
-B.ENCOUNTERS.__sr = { name: 'sr', place: 'sr', type: 'solo', size: 1, level: 10, enemies: ['gnollRunt'] };
+B.ENCOUNTERS.__sr = { name: 'sr', place: 'sr', type: 'solo', size: 1, level: 10, enemies: ['riverpawRunt'] };
 const battle = (hero, seed) => (B.ENCOUNTERS.__sr.level = hero.level, B.createBattle({ encounter: '__sr', level: hero.level, main: hero.cls, seed: seed || 7, party: [hero] }));
 const amount = (x, l) => { if (!x.from) return x.base; const v = Math.round((x.base + x.perLevel * (Math.min(Math.max(l, x.from), x.to) - x.from)) * 1e6) / 1e6; return x.up ? Math.ceil(v) : Math.floor(v); };
 const avg = (r, l) => (amount(r.min, l) + amount(r.max, l)) / 2;

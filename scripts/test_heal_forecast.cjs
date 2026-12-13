@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
-B.ENCOUNTERS.__hf = { name: 'hf', place: 'hf', type: 'solo', size: 1, level: 20, enemies: ['gnollRunt', 'gnollRunt'] };
+B.ENCOUNTERS.__hf = { name: 'hf', place: 'hf', type: 'solo', size: 1, level: 20, enemies: ['riverpawRunt', 'riverpawRunt'] };
 const party = (healer) => B.createBattle({ encounter: '__hf', level: 20, main: 'warrior', seed: 11, party: [{ cls: 'warrior', spec: 'prot', level: 20, race: 'human' }, healer] });
 /* Advance until it is the healer's decision point: the step before its turn, then look at the forecast the AI will use. */
 const toTurnOf = (st, h) => { let g = 0; while (!st.over && g++ < 200) { const next = B.turnOrder(st, 1)[0]; if (next === h.id) return true; B.step(st); } return false; };

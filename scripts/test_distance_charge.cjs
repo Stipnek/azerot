@@ -4,6 +4,9 @@ const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
+/* A caster fight for the Charge and pushback checks: Elwynn «gnolls» has no healer since STAT-01 Э3 step 2 (owner); murlocOracle is a
+   real Classic caster (ai mystic, magic bolt and heal). */
+B.ENCOUNTERS.__dc_caster = { name: 'dc', place: 'dc', type: 'solo', size: 1, level: 12, enemies: ['riverpawRunt', 'riverpawRunt', 'murlocOracle'] };
 const until = (st, f, max) => { let g = 0; while (!st.over && g++ < (max || 200)) { B.step(st); if (f(st.events)) return st.events; } return null; };
 
 ok('Charge opens at 4 like the Classic trainer', () => {
@@ -13,7 +16,7 @@ ok('Charge opens at 4 like the Classic trainer', () => {
 });
 ok('first warrior turn: Charge to the caster, +9 rage, 1-turn stun, no Charge damage, the swing follows on that target', () => {
   for (let seed = 1; seed <= 20; seed++) {
-    const st = battle([{ cls: 'warrior', spec: 'arms', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], 'gnolls', seed), h = st.heroes[0];
+    const st = battle([{ cls: 'warrior', spec: 'arms', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], '__dc_caster', seed), h = st.heroes[0];
     const mystic = st.enemies.find(e => e.ai === 'mystic');
     let ev = null, g = 0;
     while (!st.over && g++ < 50) { const before = h.rage; B.step(st); if (st.events.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge')) { ev = st.events; h.chargeGain = h.rage - before; break; } assert.ok(!st.events.some(e => e.src === h.id && e.t === 'skill'), 'Charge is the first ability'); }
@@ -67,7 +70,7 @@ ok('pushback: a melee hit on a caster makes its next ability weaker, then it is 
 ok('pushback (owner 2026-12-10): a direct magic hit sets it too (was physical only); DoT ticks do not', () => {
   let magic = 0, dots = 0;
   for (let seed = 1; seed <= 30 && (!magic || !dots); seed++) {
-    const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }], 'gnolls', seed), m = st.heroes[0];
+    const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }], '__dc_caster', seed), m = st.heroes[0];
     const mystic = st.enemies.find(e => e.ai === 'mystic'); if (!mystic) continue;
     let g = 0;
     while (!st.over && g++ < 200) {

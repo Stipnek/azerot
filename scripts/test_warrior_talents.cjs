@@ -23,7 +23,7 @@ assert.equal(P.validate({ shieldspec: 5, toughness: 1 }, 15).ok, true);
 assert.equal(P.validate({ ironwill: 1, shieldspec: 3 }, 20).ok, false, 'closed node');
 assert.equal(P.validate(P.line(30), 29).ok, false, 'budget');
 // Last Stand
-B.ENCOUNTERS.__lst = { name: 'lst', place: 'lst', type: 'solo', size: 1, level: 28, enemies: ['dw_spider', 'dw_skeleton', 'dw_wolf'] };
+B.ENCOUNTERS.__lst = { name: 'lst', place: 'lst', type: 'solo', size: 1, level: 28, enemies: ['pygmyVenomSpider', 'skeletalHorror', 'starvingDireWolf'] };
 let triggered = 0;
 for (let s = 0; s < 30; s++) {
   const st = B.createBattle({ encounter: '__lst', level: 28, main: 'warrior', seed: s * 7919 + 13, party: [{ cls: 'warrior', spec: 'prot', level: 28, main: true, talents: plain(P.line(28)) }] });

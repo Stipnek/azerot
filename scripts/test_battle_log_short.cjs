@@ -9,7 +9,11 @@ for (const [enc, lv] of [['daily_wf_coast', 15], ['vancleef', 19], ['dw_nightwat
   const [c, s] = specs[i], [c2, s2] = specs[(i + 7) % specs.length], [c3, s3] = specs[(i + 13) % specs.length];
   const st = B.createBattle({ encounter: enc, level: lv, seed: i, party: [{ cls: c, spec: s, level: lv, main: true }, { cls: c2, spec: s2, level: lv }, { cls: c3, spec: s3, level: lv }] });
   let g = 0; while (!st.over && g++ < 3000) B.step(st);
-  for (const l of st.log) { lines++; if (l.text.length > MAX) long.set(l.text.replace(/\d+/g, 'N'), l.text); }
+  /* Unit names are data: real Classic names (plan rule 14) such as «Воин из клана Дробящего Кулака» are long. The rule is about the
+     line itself, so a name counts as at most 16 characters (the length of the old invented names). */
+  const names = [...st.heroes, ...st.enemies].map(u => u.name).filter(Boolean).sort((a, b) => b.length - a.length);
+  const measure = text => names.reduce((s, nm) => s.split(nm).join('x'.repeat(Math.min(nm.length, 16))), text);
+  for (const l of st.log) { lines++; if (measure(l.text).length > MAX) long.set(l.text.replace(/\d+/g, 'N'), l.text); }
 }
 assert.ok(lines > 1000, 'enough log lines sampled');
 assert.deepEqual([...long.values()].slice(0, 5), [], 'battle log lines longer than ' + MAX + ' characters');

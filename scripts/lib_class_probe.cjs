@@ -9,8 +9,8 @@ const B = require('./lib_engine_load.cjs')();
 const CLASSES = Object.keys(B.CLASSES);
 const PET = { hunter: 'wolf', warlock: 'imp' };
 // Two same-level enemies of the zone, as in sim_early.cjs / sim_class_audit.cjs.
-const MOBS = { 1: 'wolf', 4: 'kobold', 5: 'kobold', 6: 'murloc', 8: 'murloc', 10: 'goretusk', 12: 'looter', 14: 'murlocWarrior',
-  15: 'gnollMiner', 18: 'gnollMiner', 20: 'gnollRunt', 23: 'murlocWarrior', 25: 'dw_wolf', 28: 'dw_skeleton', 30: 'dw_skeleton' };
+const MOBS = { 1: 'timberWolf', 4: 'koboldLaborer', 5: 'koboldTunneler', 6: 'murloc', 8: 'murloc', 10: 'youngGoretusk', 12: 'looter', 14: 'murlocWarrior',
+  15: 'riverpawMiner', 18: 'riverpawMiner', 20: 'riverpawRunt', 23: 'murlocWarrior', 25: 'starvingDireWolf', 28: 'skeletalHorror', 30: 'skeletalHorror' };
 const mobFor = L => { const ks = Object.keys(MOBS).map(Number).filter(k => k <= L); return MOBS[ks[ks.length - 1]]; };
 const CASTERS = new Set(['mage', 'priest', 'warlock']);
 // Spell casters: mage, priest, warlock, and a druid out of animal form (training kit, Balance, Restoration).

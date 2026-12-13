@@ -9,7 +9,7 @@ const args = process.argv.slice(2), N = +args.find(a => /^\d+$/.test(a)) || 30;
 const LEVELS = args.includes('--levels') ? args[args.indexOf('--levels') + 1].split(',').map(Number) : [15, 20, 25, 30];
 if (LEVELS.some(L => L > B.XPC.cap)) B.setTestCap(60);
 const near = (tab, L) => { const ks = Object.keys(tab).map(Number).sort((a, b) => a - b); return tab[ks.filter(k => k <= L).pop() || ks[0]]; };
-const MOBS = { 15: ['gnollMiner', 'tarantula', 'orcGrunt'], 20: ['gnollRunt', 'dw_spider', 'murlocWarrior'], 25: ['dw_wolf', 'dw_skeleton', 'gnollMiner'], 30: ['dw_wolf', 'dw_skeleton', 'dw_spider'] };
+const MOBS = { 15: ['riverpawMiner', 'tarantula', 'blackrockGrunt'], 20: ['riverpawRunt', 'pygmyVenomSpider', 'murlocWarrior'], 25: ['starvingDireWolf', 'skeletalHorror', 'riverpawMiner'], 30: ['starvingDireWolf', 'skeletalHorror', 'pygmyVenomSpider'] };
 const PACK = { 15: 'rr_fangore', 20: 'rr_howler', 25: 'cl_watch1', 30: 'cl_watch3' };
 const PET = { hunter: 'wolf', warlock: 'imp' };
 const unit = (cls, spec, L, main) => { const u = { cls, spec, level: L, main: !!main, race: 'human', pet: PET[cls] };

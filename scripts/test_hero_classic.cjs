@@ -11,7 +11,7 @@ const B = load();
 const C = B.classic;
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, msg + ': ' + a + ' vs ' + b);
-B.ENCOUNTERS.__hc = { name: 'hc', place: 'hc', type: 'solo', size: 1, level: 10, enemies: ['gnollRunt'] };
+B.ENCOUNTERS.__hc = { name: 'hc', place: 'hc', type: 'solo', size: 1, level: 10, enemies: ['riverpawRunt'] };
 const battle = (hero, level, seed) => (B.ENCOUNTERS.__hc.level = level || hero.level, B.createBattle({ encounter: '__hc', level: level || hero.level, main: hero.cls, seed: seed || 7, party: [hero] }));
 const mace = { dmg: [8, 16], speed: 2.7, weaponType: 'mace', twoHand: false };   // Solid Metal Club (Wowhead 1158)
 const dagger = { dmg: [3, 7], speed: 1.8, weaponType: 'dagger', twoHand: false };

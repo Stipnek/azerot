@@ -28,7 +28,7 @@ ok('Improved Battle Shout: party shout ×(1 + 5% per rank), the best warrior sho
 ok('Booming Voice + Improved Demoralizing Shout: 6 turns and 21% weaker enemies at 5/5', () => {
   const t = { boomingvoice: 5, impdemo: 5 }; let seen = 0;
   for (let s = 0; s < 12 && !seen; s++) {
-    B.ENCOUNTERS.__ds = { name: 'ds', place: 'ds', type: 'solo', size: 1, level: 20, enemies: ['gnollRunt', 'gnollRunt', 'gnollRunt'] };
+    B.ENCOUNTERS.__ds = { name: 'ds', place: 'ds', type: 'solo', size: 1, level: 20, enemies: ['riverpawRunt', 'riverpawRunt', 'riverpawRunt'] };
     const st = battle([{ cls: 'warrior', spec: 'fury', level: 20, main: true, talents: t }], '__ds', s * 7919 + 13);
     run(st, ev => { if (ev.some(e => e.t === 'skill' && e.skill === 'demoshout')) st.enemies.forEach(e => { const w = e.effects.find(f => f.kind === 'weak'); if (w && w.turns >= 5) { seen++; assert.ok(Math.abs(w.amt - 0.21) < 1e-9); } }); });
   }
@@ -42,7 +42,7 @@ ok('weapon types: class starter weapon by default, the main hero\'s equipped typ
 });
 const arms = (weapon, extra, seed, L) => {
   const t = Object.assign({ ihs: 3, deflection: 5, imprend: 3, tactical: 5, deepwounds: 3, impoverpower: 2 }, extra);
-  B.ENCOUNTERS.__wp = { name: 'wp', place: 'wp', type: 'solo', size: 1, level: L || 35, enemies: ['gnollRunt', 'gnollRunt'] };
+  B.ENCOUNTERS.__wp = { name: 'wp', place: 'wp', type: 'solo', size: 1, level: L || 35, enemies: ['riverpawRunt', 'riverpawRunt'] };
   const st = battle([{ cls: 'warrior', spec: 'arms', level: L || 35, main: true, proto: 'arms', integratedArms: true, talents: t, weapon }], '__wp', seed);
   assert.equal(st.protoErrors, undefined); return st;
 };
@@ -81,7 +81,7 @@ ok('Improved Hamstring roots, Improved Disarm lasts longer, Improved Shield Bash
   const t = { shieldspec: 5, toughness: 5, defiance: 5, impdisarm: 3, imptaunt: 2, concussion: 1, impshieldbash: 2 };
   let disarm4 = 0, sil3 = 0;
   for (let s = 0; s < 40; s++) {
-    B.ENCOUNTERS.__pb = { name: 'pb', place: 'pb', type: 'solo', size: 1, level: 32, enemies: ['dw_skeleton', 'dw_skeleton', 'dw_wolf'] };
+    B.ENCOUNTERS.__pb = { name: 'pb', place: 'pb', type: 'solo', size: 1, level: 32, enemies: ['skeletalHorror', 'skeletalHorror', 'starvingDireWolf'] };
     const st = battle([{ cls: 'warrior', spec: 'prot', level: 32, main: true, talents: t }], '__pb', s * 7919 + 13);
     st.enemies[0].ai = 'mystic';
     run(st, ev => { if (ev.some(e => e.t === 'skill' && e.skill === 'disarm')) st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'disarm' && f.turns >= 4)) disarm4++; });
@@ -94,7 +94,7 @@ ok('Intercept (Classic 30): charge an enemy on a healer or ranged ally, stun it 
   for (const spec of ['arms', 'fury', 'prot']) assert.ok(battle([{ cls: 'warrior', spec, level: 30, main: true }]).heroes[0].skills.includes('intercept'), spec);
   let casts = 0;
   for (let s = 0; s < 30; s++) {
-    B.ENCOUNTERS.__ic = { name: 'ic', place: 'ic', type: 'group', size: 3, level: 30, enemies: ['dw_skeleton', 'dw_skeleton', 'dw_wolf', 'dw_wolf'] };
+    B.ENCOUNTERS.__ic = { name: 'ic', place: 'ic', type: 'group', size: 3, level: 30, enemies: ['skeletalHorror', 'skeletalHorror', 'starvingDireWolf', 'starvingDireWolf'] };
     const st = battle([{ cls: 'warrior', spec: 'fury', level: 30, main: true }, { cls: 'priest', spec: 'holy', level: 30 }, { cls: 'mage', spec: 'fire', level: 30 }], '__ic', s * 7919 + 13);
     const w = st.heroes[0];
     run(st, ev => { ev.filter(e => e.t === 'skill' && e.skill === 'intercept' && e.src === w.id).forEach(() => { casts++;
