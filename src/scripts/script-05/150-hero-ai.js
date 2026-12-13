@@ -193,7 +193,7 @@
       }
       case 'druid_balance':
         { const mt = dotTarget(st, h, SKILLS.moonfire.name, 3); if (sk('moonfire') && mt) { use(st, h, 'moonfire'); damage(st, h, mt, 0.35); if (mt.hp > 0) dot(st, h, mt, 'moonfire', 0.4); return; } }
-        if (sk('hurricane') && multi) { use(st, h, 'hurricane'); aoe(st, h, 0.65); return; }
+        if (sk('hurricane') && multi) { use(st, h, 'hurricane'); channel(st, h, 'hurricane', function (f) { aoe(st, h, 0.65 * f); }); return; } /* канал по тикам (130) */
         if (sk('starfire')) { use(st, h, 'starfire'); damage(st, h, t, 1.8); return; }
         if (sk('wrath')) { use(st, h, 'wrath'); damage(st, h, t, 1.0); return; }
         return;
@@ -218,7 +218,7 @@
         if (sk('swp') && !t.effects.some(function (f) { return f.kind === 'dot' && f.src === h.id && f.name === 'Слово Тьмы: Боль'; })) { use(st, h, 'swp'); dot(st, h, t, 'swp', 0.5); emit(st, { t: 'debuff', tgt: t.id }); return; }
         if (sk('vampembrace') && !hasEff(h, 'vemb')) { use(st, h, 'vampembrace'); addEffect(h, { kind: 'vemb', turns: 4, src: h.id, name: 'Объятия вампира', icon: '🧛' }); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('mindblast')) { use(st, h, 'mindblast'); damage(st, h, t, 1.7); return; }
-        if (sk('mindflay')) { use(st, h, 'mindflay'); for (let i = 0; i < 3; i++) if (t.hp > 0) damage(st, h, t, 0.4); return; }
+        if (sk('mindflay')) { use(st, h, 'mindflay'); channel(st, h, 'mindflay', function (f) { if (t.hp <= 0) return false; damage(st, h, t, 1.2 * f); }); return; }
         return;
       case 'mage_fire': {
         const vf = t.effects.find(function (f) { return f.kind === 'vuln'; });
@@ -232,7 +232,7 @@
         if (sk('arcpower') && !hasEff(h, 'arcpow') && pct(t) > 0.3) { use(st, h, 'arcpower'); addEffect(h, { kind: 'arcpow', turns: 3, src: h.id, name: 'Чародейская мощь', icon: '⚡' }); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('pom') && !h.effects.some(function (f) { return f.kind === 'pom'; }) && (sk('missiles') || (sk('arcexplosion') && multi))) { use(st, h, 'pom'); addEffect(h, { kind: 'pom', turns: 4, src: h.id, name: 'Присутствие разума', icon: '🧠' }); emit(st, { t: 'buff', tgt: h.id }); return; }
         if (sk('arcexplosion') && multi) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
-        if (sk('missiles')) { use(st, h, 'missiles'); for (let i = 0; i < 5; i++) if (t.hp > 0) damage(st, h, t, 0.4, { type: 'magic' }); return; }
+        if (sk('missiles')) { use(st, h, 'missiles'); channel(st, h, 'missiles', function (f) { if (t.hp <= 0) return false; damage(st, h, t, 2.0 * f, { type: 'magic' }); }); return; }
         if (sk('arcexplosion') && !shackleUp(st)) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
         return;
       }

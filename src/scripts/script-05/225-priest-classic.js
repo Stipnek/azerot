@@ -277,9 +277,9 @@
     if (healer) { if (tankUp && (t.aggro !== tankUp.id || th(h) >= 0.5 * th(tankUp))) return finish(); if (swp() || holyFire() || smite()) return finish(); return finish(); }
     if (swp()) return finish();
     if (sk('mindblast')) { go('mindblast'); hit('mindblast', t, 1.7); if (T.impmindblast) cdCut(h, 'mindblast', 0.5 * T.impmindblast); /* Classic: −0,5 с за ранг (из 8 с) */ return finish(); }
-    if (sk('mindflay')) { go('mindflay'); for (let i = 0; i < 3 && t.hp > 0; i++) hit('mindflay', t, 0.4); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.3, turns: 2, src: h.id, name: SKILLS.mindflay.name, icon: SKILLS.mindflay.icon }); return finish(); }
+    if (sk('mindflay')) { go('mindflay'); addEffect(t, { kind: 'slow', amt: 0.3, turns: 2, src: h.id, name: SKILLS.mindflay.name, icon: SKILLS.mindflay.icon }); channel(st, h, 'mindflay', function (f) { if (t.hp <= 0) return false; hit('mindflay', t, 1.2 * f); }); return finish(); } /* канал по тикам (130); замедление — с начала канала, как в Classic */
     if (holyFire()) return finish();
-    if (sk('starshards')) { go('starshards'); for (let i = 0; i < 3 && t.hp > 0; i++) hit('starshards', t, 0.5); return finish(); }
+    if (sk('starshards')) { go('starshards'); channel(st, h, 'starshards', function (f) { if (t.hp <= 0) return false; hit('starshards', t, 1.5 * f); }); return finish(); }
     if (smite()) return finish();
     return finish();
   }

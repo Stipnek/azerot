@@ -138,4 +138,36 @@ ok('bear tank: no Healing Touch with a healer in the party (stays in bear form),
   assert.ok(ev2.some(e => e.t === 'skill' && e.src === s1.id && e.skill === 'htouch'), 'solo bear heals itself');
 });
 
+ok('channels tick over their time (owner cards Г and Х18 а): Hurricane from 4.5 s ticks in the enemy turns and the next turn; hits cut it; a dead target frees the hero', () => {
+  B.ENCOUNTERS.__chan = { name: 'chan', place: 'test', type: 'group', size: 5, level: 40, enemies: ['skeletalHorror', 'skeletalHorror', 'skeletalHorror'] };
+  const start = (cls, spec, skill, at) => {
+    const { st, h } = hero(cls, spec, 40, '__chan'); st.events = [];
+    h.inTurn = true; h.clock = at; h.cd = {}; h.mana = h.maxMana; h.pushNow = 0;
+    const ticks = []; assert.notEqual(B.use(st, h, skill), false, skill);
+    B.channel(st, h, skill, f => { ticks.push(f); }); return { st, h, ticks };
+  };
+  const { st, h, ticks } = start('druid', 'balance', 'hurricane', 4.5);
+  assert.equal(B.castSeconds(h, 'hurricane'), 10);
+  assert.ok(st.events.some(e => e.t === 'chan' && e.skill === 'hurricane' && e.dur === 10), 'chan event with the channel time');
+  assert.equal(ticks.length, 1, 'one tick (5.5 s) inside the turn'); near(ticks[0], 0.1, 'a tick is a tenth');
+  B.heroClockEnd(h); near(h.debt, 8.5, 'the rest of the channel is the next turn debt');
+  const seen = [];
+  for (const e of st.enemies) { B.chanGap(st, e); seen.push(ticks.length); }
+  assert.deepEqual(seen, [3, 4, 6], 'ticks arrive in each enemy turn (6 s shared by 3 enemy turns and the hero turn)');
+  B.heroClockStart(st, h); assert.equal(ticks.length, 7, 'the hero turn start: the ticks up to 6 s'); assert.ok(h.clock > 6, 'the whole turn is channelled');
+  B.heroClockEnd(h); near(h.debt, 2.5, 'debt left');
+  st.events = []; for (const e of st.enemies) B.chanGap(st, e); B.heroClockStart(st, h);
+  assert.equal(ticks.length, 10, 'all ten ticks'); assert.ok(st.events.some(e => e.t === 'chanEnd' && !e.cut), 'chanEnd'); assert.equal(h.chan, null);
+  near(h.clock, 2.5, 'the hero acts after the channel ends');
+
+  const p = start('druid', 'balance', 'hurricane', 0);
+  assert.equal(p.ticks.length, 6, 'six ticks in the turn'); B.heroClockEnd(p.h); near(p.h.debt, 4, 'debt 4 s');
+  p.h.pushback = 2; p.st.events = []; B.chanGap(p.st, p.st.enemies[0]);
+  near(p.h.debt, 4 - 1.8, 'two hits cut 1.0 + 0.8 s'); for (const e of p.st.enemies.slice(1)) B.chanGap(p.st, e); B.heroClockStart(p.st, p.h);
+  assert.equal(p.ticks.length, 8, 'the cut channel loses its last ticks'); assert.ok(p.st.events.some(e => e.t === 'chanEnd' && e.cut), 'cut chanEnd'); assert.equal(p.h.pushNow, 0, 'the hits do not also delay the next cast');
+
+  const m = (() => { const { st, h } = hero('priest', 'shadow', 40, '__chan'); h.inTurn = true; h.clock = 0; h.cd = {}; h.mana = h.maxMana; B.use(st, h, 'mindflay'); let k = 0; B.channel(st, h, 'mindflay', () => (++k === 1 ? undefined : false)); return { h, k }; })();
+  assert.equal(m.k, 2, 'Mind Flay stops when its target is gone'); near(m.h.clock, 2, 'the hero gets the rest of the channel back');
+});
+
 console.log('turn budget passed:', n);

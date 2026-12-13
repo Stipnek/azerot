@@ -10,7 +10,8 @@
     enrageTick(st);
     startTurn(st, u);
     const clockHero = u.side === 'hero' && !u.pet && !u.dummy;
-    if (clockHero) heroClockStart(u); /* бюджет хода 6 с (130) */
+    chanGap(st, u); /* каналы героев идут в чужие ходы (130) */
+    if (clockHero) heroClockStart(st, u); /* бюджет хода 6 с (130) */
     if (u.side === 'hero' && !u.pet) petsTick(st, u);
     if (u.side === 'hero' && !u.pet && !u.dummy) distanceTurn(st, u);
     if (u.hp > 0 && !checkEnd(st)) { emit(st, { t: 'act', id: u.id }); if (st.test && u.side === 'hero' && !u.pet && !u.dummy) { u.stats.turns = (u.stats.turns || 0) + 1; if (u.isMain || (u === st.heroes[0] && !st.heroes.some(function (x) { return x.isMain; }))) st.mainTurns++; }

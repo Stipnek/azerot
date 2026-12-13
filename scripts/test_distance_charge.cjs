@@ -93,7 +93,7 @@ ok('pushback as Classic (Spell::Delayed, 6 s budget): 1.0 s, then 0.2 s less per
   for (const id of ['fireblast', 'cone']) { const h = one(id, 2, 'mage', 'fire'); assert.equal(h.clock, 1.5, id + ' instant: GCD only'); assert.equal(h.pushNow, 2, 'not spent by an instant'); }
   let h = one('frostbolt', 1, 'mage', 'frost'); assert.equal(h.clock, B.castSeconds(h, 'frostbolt') + 1, 'Frostbolt +1 s'); assert.equal(h.pushNow, 0);
   h = one('frostbolt', 2, 'mage', 'frost'); assert.ok(Math.abs(h.clock - B.castSeconds(h, 'frostbolt') - 1.8) < 1e-9, 'two hits +1.8 s');
-  h = one('missiles', 1, 'mage', 'arcane'); assert.equal(h.clock, B.castSeconds(h, 'missiles'), 'a channel takes no longer'); assert.ok(Math.abs(h.pushMul - (1 - 1 / B.castSeconds(h, 'missiles'))) < 1e-9, 'but loses its pushed-back part');
+  h = one('missiles', 1, 'mage', 'arcane'); assert.equal(h.clock, B.castSeconds(h, 'missiles') - 1, 'a pushed channel ends sooner (its time returns to the hero)'); assert.ok(Math.abs(h.pushMul - (1 - 1 / B.castSeconds(h, 'missiles'))) < 1e-9, 'but loses its pushed-back part');
 });
 ok('dead zone: a non-Survival hunter with an enemy in melee deals less; Survival does not', () => {
   for (const [spec, want] of [['mm', true], ['surv', false]]) {
