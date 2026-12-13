@@ -3,9 +3,10 @@
 // Enemies have no diseases or magic debuffs yet: dispels are checked on synthetic debuffs (class-rules id PRIDISPEL, like the paladin's PAL1).
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
 let n = 0; const ok = (name, f) => { B.setTestCap(60); try { f(); } finally { B.setTestCap(0); } n++; console.log('ok', name); };
 const enc = (level, enemies) => { B.ENCOUNTERS.__p40 = { name: 'p40', place: 'p40', type: 'solo', size: 1, level, enemies }; return '__p40'; };
-const battle = (party, level, enemies, seed) => B.createBattle({ encounter: enc(level, enemies), level, main: party[0].cls, seed: seed || 17, party });
+const battle = (party, level, enemies, seed) => B.createBattle({ encounter: enc(level, enemies), level, main: party[0].cls, seed: seed || 17, party: green(party) });
 const skillsOf = (st, id, max) => { const out = []; let g = 0; while (!st.over && g++ < (max || 400)) for (const x of B.step(st)) if (x.t === 'skill' && x.src === id) out.push(x.skill); return out; };
 const NEW = { curedisease: 14, dispelmagic: 18, shackle: 20, abolishdisease: 32, greatheal: 40 };
 

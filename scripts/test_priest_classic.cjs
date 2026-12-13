@@ -3,11 +3,12 @@
 // Inner Fire from 12, Alliance racial priest spells, Shadowform only as a tier-7 talent, Inner Focus makes the next spell free, Psychic Scream targets.
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
 const plain = x => JSON.parse(JSON.stringify(x));
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const PC = B.priestClassic;
 const run = (st, f) => { let g = 0; while (!st.over && g++ < 4000) { B.step(st); if (f) f(st.events); st.events.length = 0; } };
-const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
+const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party: green(party) });
 
 ok('trainer kit: same Classic schedule for all three specs and the training kit', () => {
   const want = Object.fromEntries(PC.TRAINER);
@@ -60,11 +61,14 @@ ok('Inner Focus: the spell cast with it costs no mana (a bug before the fix: the
   for (let s = 0; s < 10; s++) {
     const st = battle([{ cls: 'mage', spec: 'fire', level: 22, main: true }, { cls: 'warrior', spec: 'prot', level: 22 }, { cls: 'priest', spec: 'disc', level: 22, talents: plain(D.line(22)) }], '__if', s * 7919 + 13);
     const p = st.heroes.find(h => h.cls === 'priest'); assert.ok(p.skills.includes('innerfocus'));
+    st.enemies.forEach(e => { e.atk *= 2; }); /* in the green set nobody drops below 65% against these enemies: no Inner Focus at all */
     let g = 0;
     while (!st.over && g++ < 3000) {
       const before = p.mana; B.step(st);
       const mine = st.events.filter(e => e.t === 'skill' && e.src === p.id).map(e => e.skill);
-      if (mine[0] === 'innerfocus' && mine.length > 1) { seen++; assert.ok(p.mana >= before, mine.join(',') + ': ' + before + ' -> ' + p.mana); }
+      /* the healer's free heal (HEALAUTO, 130-auto-use.js) may come in the same step and costs its own mana */
+      const autos = st.events.filter(e => e.t === 'auto' && e.src === p.id).length;
+      if (mine[0] === 'innerfocus' && mine.length > 1) { seen++; assert.ok(p.mana >= before - autos * B.HEALAUTO.mana - 1e-9, mine.join(',') + ': ' + before + ' -> ' + p.mana + ', free heals ' + autos); }
       st.events.length = 0;
     }
   }
