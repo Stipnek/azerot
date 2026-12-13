@@ -256,3 +256,4 @@ Workflows менять не нужно: фильтры путей `src/scripts/*
 - Все `scripts/test_*.cjs` — 54 из 54 зелёные.
 - `python3 scripts/build_arms_proto.py` на `096c463` и `36dd2e2` + открытие в Chromium (Playwright) — находка 1.
 - Браузерные тесты не запускались: код не менялся.
+- Classic starting outfits: `scripts/build_start_outfits.py` → `src/generated/start-outfits.json` (`START_OUTFITS`, `script-06/060` `starterKitItems`, `withStarterKit`); wands: `hasWand`, `wandShot` (`script-05/120`), `heroAuto` (`130`); test `scripts/test_wand_classic.cjs`.

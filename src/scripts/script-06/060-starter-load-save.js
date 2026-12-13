@@ -1,38 +1,30 @@
 
-  /* PLAY-18 (владелец, 27 ноября, вариант 1): стартовый белый комплект класса, как в WoW Classic, разложенный по нашим ячейкам
-     (рубашка или роба — грудь, штаны — ноги, обувь — ступни, оружие класса — правая рука; в Classic ячеек больше).
-     Названия — свой перевод по мотивам Classic (англ. в englishName), с базой предметов не сверены. Характеристики минимальные:
-     немного брони, оружие даёт +1 к выносливости и главной характеристике. Цели баланса BAL-04/05 считаются «в стартовом комплекте».
-     Новый герой получает комплект при создании, старый — один раз при загрузке (флаг starterKit: 1): предметы в сумку, надеваются только в пустые ячейки. */
-  const STARTER_ICONS = { sword: 'M24 3h5v5L14 23l3 3-2 2-3-3-5 5-2-2 5-5-3-3 2-2 3 3z', staff: 'M23 3l6 6-3 1-17 19-3-3L25 7z', bow: 'M10 3c12 4 18 13 17 26l-3-1C25 17 20 10 8 6zM9 5l16 23', mace: 'M20 4l8 8-4 4-3-1-12 14-3-3L20 14l-1-3z', dagger: 'M25 4h3v3L16 19l2 2-2 2-2-2-6 6-2-2 6-6-2-2 2-2 2 2z' };
-  const STARTER_KIT = {
-    warrior: ['Новобранца', 'Recruit\'s', 'Рубаха', 'sword', 'Потёртый короткий меч', 'Worn Shortsword'],
-    paladin: ['оруженосца', 'Squire\'s', 'Рубаха', 'mace', 'Потрёпанный молот', 'Battleworn Hammer'],
-    druid: ['новичка', 'Novice\'s', 'Роба', 'staff', 'Потрёпанный посох', 'Battleworn Staff'],
-    priest: ['послушника', 'Neophyte\'s', 'Роба', 'mace', 'Потёртая булава', 'Worn Mace'],
-    mage: ['ученика', 'Apprentice\'s', 'Роба', 'staff', 'Кривой посох', 'Bent Staff'],
-    hunter: ['зверолова', 'Rugged Trapper\'s', 'Рубаха', 'bow', 'Потёртый короткий лук', 'Worn Shortbow'],
-    rogue: ['бродяги', 'Footpad\'s', 'Рубаха', 'dagger', 'Потёртый кинжал', 'Worn Dagger'],
-    warlock: ['прислужника', 'Acolyte\'s', 'Роба', 'dagger', 'Потёртый кинжал', 'Worn Dagger']
-  };
-  Object.keys(STARTER_KIT).forEach(function (cls, ci) {
-    const [who, en, top, weapon, wname, wen] = STARTER_KIT[cls], primary = B.primaryKey(cls, B.CLASSES[cls].def);
-    const rows = [[1, 'chest', 'Грудь', top + ' ' + who.toLowerCase(), en + (top === 'Роба' ? ' Robe' : ' Shirt'), { armorFlat: 3 }, 'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z'],
-      [2, 'legs', 'Ноги', 'Штаны ' + who.toLowerCase(), en + ' Pants', { armorFlat: 3 }, 'M7 5h18v22h-7l-2-13-2 13H7z'],
-      [3, 'feet', 'Ступни', 'Обувь ' + who.toLowerCase(), en + ' Boots', { armorFlat: 2 }, 'M8 4h11v13l7 4v6H5v-8h3z'],
-      [4, 'mainhand', 'Правая рука', wname, wen, { stamina: 1, [primary]: 1 }, STARTER_ICONS[weapon]]];
-    rows.forEach(function (r) {
-      gearItems.push(Object.assign({ id: 920000 + ci * 10 + r[0], slot: r[1], label: r[2], name: r[3], englishName: r[4], requiredLevel: 1, price: 1, color: '#ffffff',
-        origin: 'azerot', starterKit: cls, allowedClasses: [cls], iconPath: r[6] }, r[1] === 'mainhand' ? { weaponType: weapon } : {}, r[5]));
+  /* Стартовые вещи (STAT-01 Э2в, решение 13; владелец 2026-12-13: «по расе и классу»): настоящий комплект Classic расы и класса —
+     таблица клиента CharStartOutfit (wago.tools) и подсказки Wowhead Classic, числа сверены с item_template MaNGOS Zero
+     (scripts/build_start_outfits.py → src/generated/start-outfits.json). Только надеваемые вещи: рубашек нет (LOOT-01, решение 3),
+     еда, вода, боеприпасы и камень возвращения — с расходниками. id — id предмета Classic. Новый герой получает комплект при
+     создании, старый — один раз при загрузке (флаг starterKit: 1): вещи в сумку, надеваются только в пустые ячейки.
+     До 2026-12-13 у классов был один придуманный комплект на все расы (id 920001–920084): у героя они заменяются комплектом его расы. */
+  const START_OUTFITS = __AZEROT_DATA_START_OUTFITS__;
+  const OLD_STARTER = function (id) { return Number(id) >= 920001 && Number(id) <= 920084; };
+  Object.keys(START_OUTFITS).forEach(function (race) {
+    Object.keys(START_OUTFITS[race]).forEach(function (cls) {
+      START_OUTFITS[race][cls].forEach(function (item) { if (!gearItems.some(function (x) { return x.id === item.id; })) gearItems.push(Object.assign({ starterKit: true }, item)); });
     });
   });
-  function starterKitItems(cls) { return gearItems.filter(function (i) { return i.starterKit === cls; }); }
+  function starterKitItems(hero) {
+    const kit = hero && START_OUTFITS[hero.race] && START_OUTFITS[hero.race][hero.cls] || [];
+    return kit.map(function (k) { return gearItems.find(function (x) { return x.id === k.id; }); }).filter(Boolean);
+  }
   function withStarterKit(hero, raw) {
     if (!hero || !B.CLASSES[hero.cls]) return hero;
-    if (raw && raw.starterKit === 1) { hero.starterKit = 1; return hero; }
+    const old = raw && raw.items && typeof raw.items === 'object' ? Object.keys(raw.items).filter(OLD_STARTER) : [];
+    if (raw && raw.starterKit === 1 && !old.length) { hero.starterKit = 1; return hero; }
     if (!hero.items || typeof hero.items !== 'object' || Array.isArray(hero.items)) hero.items = {};
     if (!hero.gear || typeof hero.gear !== 'object' || Array.isArray(hero.gear)) hero.gear = {};
-    starterKitItems(hero.cls).forEach(function (i) {
+    Object.keys(hero.gear).forEach(function (slot) { if (OLD_STARTER(hero.gear[slot])) delete hero.gear[slot]; }); /* старый придуманный комплект */
+    old.forEach(function (id) { delete hero.items[id]; });
+    starterKitItems(hero).forEach(function (i) {
       if (!(inventoryCount(hero.items, i.id) > 0)) hero.items[i.id] = 1;
       if (!hero.gear[i.slot]) hero.gear[i.slot] = i.id;
     });

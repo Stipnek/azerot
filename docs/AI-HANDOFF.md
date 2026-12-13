@@ -37,6 +37,7 @@ main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, 
 
 ## Next
 
+0. Э2в: wands (section 21: one shot + spell per turn, caster sets carry Classic wands) and Classic starting outfits by race and class (section 22: `scripts/build_start_outfits.py`, wago.tools CharStartOutfit + Wowhead tooltips, checked against item_template; old ids 920001-920084 replaced on load). Hero items have no spell power yet (no such quest reward exists). Next: Э3.
 0. Э2б step 3 (design section 19): caster companions wear spell power (blue Classic set × quality step; `classic-outfits.json spellPower`, `companionOutfit().power`, `spellCoef` in 060); tavern bonus `rb` off for companions with a set; training ×0.5/×1.2 removed. Step 4 (section 20): stars +1% per star after the first to the whole set; companion set capped by the main hero's items (`gearRatio` × `COMPANION_CAP`, floor 0.5); caps to tune by simulation after Э3.
 1. Done: a new rank shows in «Новое умение» as «Огненный шар — ранг 2», the book card says «ранг N» (script-06/300, 340; test_level_notify_browser.py). Next: owner answers on the questions above, then Э2в, Э3.
 2. Glancing blows: find the exact 1.12 emulator rule before adding.

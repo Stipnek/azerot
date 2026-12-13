@@ -232,7 +232,8 @@ def flow(c, cls, folder):
         # SLOT-01: the 1.12 CharacterFrame shows worn items in their slots with names in quality colour (no «Надето» label any more)
         worn = pg.evaluate("[...document.querySelectorAll('.az-cf-slot[data-item-id]')].filter(b=>b.offsetParent).map(b=>b.dataset.slot)")
         names = pg.evaluate("[...document.querySelectorAll('.az-cf-name')].filter(n=>n.offsetParent&&n.textContent.trim()).length")
-        if not {'chest', 'legs', 'feet', 'mainhand'} <= set(worn) or names < 3:
+        # STAT-01 E2v: the Classic outfit of the race and class — every one has pants and a weapon; shirts are left out, so fighters have no chest
+        if not {'legs', 'mainhand'} <= set(worn) or names < 2:
             failures.append('%s / equipment: worn starter items not shown (slots %s, names %d)' % (cls, worn, names))
         check_text(pg, cls, 'equipment'); pg.screenshot(path=str(folder / 'equipment.png'))
     else:
