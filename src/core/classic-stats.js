@@ -249,7 +249,10 @@
         perTurn: min * 1.25 * TURN_SECONDS / 2, real: false };
     }
     const a = creatureAt(key, l), table = CREATURES.classLevel[String(c.unitClass)], near = Math.max(c.minLevel, Math.min(c.maxLevel, l));
-    const dmg = near === l ? 1 : classDamage(table, l, a.attackTime) / classDamage(table, near, a.attackTime);
+    /* meleeFromClassBase: the template melee is a placeholder (scripts/data/classic-creatures.json says which and why) —
+       the average hit is the class-level formula x DamageMultiplier at the fight level, the template min/max spread kept. */
+    const dmg = c.meleeFromClassBase ? classDamage(table, l, a.attackTime) * c.damageMultiplier / ((a.minDamage + a.maxDamage) / 2)
+      : near === l ? 1 : classDamage(table, l, a.attackTime) / classDamage(table, near, a.attackTime);
     const arm = near === l || !table[near - 1][2] ? 1 : table[l - 1][2] / table[near - 1][2];
     return Object.assign(a, { minDamage: a.minDamage * dmg, maxDamage: a.maxDamage * dmg, armor: Math.round(a.armor * arm),
       perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, real: true });

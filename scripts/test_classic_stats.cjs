@@ -169,4 +169,11 @@ assert.equal(B.classic.creatureAt('hogger').health, 730);
   assert.ok(Math.abs(u.minDamage - (base[4] + base[3] / 14) * 2) < 1e-6, 'class base damage: (BaseDamage + AP/14) × attack time');
   assert.ok(C.creatureInFight('hogger', 30).perTurn > h.perTurn * 2, 'Hogger pulled up to 30 hits like a level-30 creature');
 }
+// Placeholder melee in the DB (three caster bosses share 193-249 at 1341 ms): class-level formula x DamageMultiplier, template spread kept.
+{
+  const e = C.creatureInFight('eliza', 31), raw = C.creatureAt('eliza', 31), t = creatures.classLevel[String(creatures.creatures.eliza.unitClass)];
+  assert.equal(creatures.creatures.eliza.meleeFromClassBase, true);
+  assert.ok(Math.abs((e.minDamage + e.maxDamage) / 2 - (t[30][4] + t[30][3] / 14) * raw.attackTime) < 1e-6);
+  assert.ok(Math.abs(e.maxDamage / e.minDamage - 249 / 193) < 1e-9);
+}
 console.log(`Classic stats: ${Object.keys(stats.levelStats).length} race/class tables, ${Object.keys(creatures.creatures).length} creatures mapped, ${Object.keys(mapping.unmapped).length} unmapped; formulas match MaNGOS Zero.`);

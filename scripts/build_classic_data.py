@@ -206,6 +206,8 @@ def build_creatures(texts, mapping):
             record['resist'] = resist
         if basis == 'quest':
             record['quest'] = link['quest']
+        if link.get('meleeFromClassBase'):
+            record['meleeFromClassBase'] = True  # placeholder melee in the DB: core takes the class-level formula
         creatures[key] = record
     class_level = {}
     for r in sql_rows(texts['creature_template_classlevelstats'], 'creature_template_classlevelstats'):
