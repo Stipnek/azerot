@@ -86,16 +86,37 @@
   }
   /* Глобальная перезарядка действия, которое идёт мимо use() (Боевой крик, благословения на отряд, Размашистые удары): n раз по 1,5 с. */
   function spendGcd(h, n) { if (!clocked(h)) return; const sec = GCD.base * (n || 1); cdTick(h, sec); h.clock += sec; h.actSec = (h.actSec || 0) + sec; h.actCount = (h.actCount || 0) + 1; }
-  /* Ход героя: действия, пока есть время (не больше 12, чтобы ИИ не зациклился); ход кончается, когда ИИ ничего не применил. */
+  /* Ход героя: действия, пока есть время (не больше 12 шагов, чтобы ИИ не зациклился). Владелец 2026-12-13 (карточка А, «держать в голове,
+     сколько времени осталось»): если сейчас ИИ ничего не применил, а умение спадёт с перезарядки в этом же ходу и на него хватает ресурса,
+     герой ждёт его (cdWait) и выбирает снова; заклинатель в ожидании стреляет жезлом или бьёт посохом. Иначе ход кончается. */
   const TURN_ACTIONS = 12;
   function heroTurnLoop(st, u) {
     for (let i = 0; i < TURN_ACTIONS && u.clock < TURN_SEC - 1e-9 && u.hp > 0 && alive(st.enemies).length; i++) {
       if (i > 0 && wandTail(st, u)) break;
       u.turnStep = i;
       const a = u.actCount || 0, n = st.events.length; heroAct(st, u);
-      if (u.actCount === a && u.stats && st.events.slice(n).some(function (x) { return x.t === 'skill' && x.src === u.id; })) u.stats.freeActs = (u.stats.freeActs || 0) + 1; /* действие мимо use() и spendGcd — проверка тестом */
-      if (u.actCount === a || st.over) break;
+      const did = (u.actCount || 0) !== a; /* actCount не задан до первого действия боя */
+      if (!did && u.stats && st.events.slice(n).some(function (x) { return x.t === 'skill' && x.src === u.id; })) u.stats.freeActs = (u.stats.freeActs || 0) + 1; /* действие мимо use() и spendGcd */
+      if (st.over) break;
+      if (!did) { const w = cdWait(u); if (!(w > 0)) break; waitFor(st, u, w); }
     }
+  }
+  /* Секунды до ближайшего умения героя, которое спадёт с перезарядки в остаток хода и на которое хватает маны, ярости и энергии; нет — 0. */
+  function cdWait(h) {
+    const left = turnLeft(h); let best = 0;
+    (h.skills || []).forEach(function (s) {
+      const c = h.cd[s], sec = c > 0 ? c * TURN_SEC : 0;
+      if (!(sec > 1e-9) || sec >= left - 1e-9 || (best && sec >= best)) return;
+      const m = manaCostOf(h, s); if (m && h.maxMana && h.mana < m) return;
+      if (!canPayRage(h, s) || !canPayEnergy(h, s)) return;
+      best = sec;
+    });
+    return best;
+  }
+  function waitFor(st, h, sec) {
+    if (spellCaster(h) && !h.effects.some(function (f) { return f.kind === 'hidden'; }) && (heroAuto(h).ranged || !h.effects.some(function (f) { return f.kind === 'root'; }))) autoAttack(st, h, { secs: sec });
+    cdTick(h, sec); h.clock += sec;
+    if (h.stats) h.stats.waitSec = (h.stats.waitSec || 0) + sec;
   }
   /* Решение владельца 2026-12-13 («выгоднее по урону»): в остаток хода не влезает такое же действие, как прошлое, — жезл добивает ход ровно до 6 с,
      если выстрелы жезла за этот остаток дают не меньше, чем доля заклинаний за то же время (средний урон и лечение героя за секунду действий). */

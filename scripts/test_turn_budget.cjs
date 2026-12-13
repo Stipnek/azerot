@@ -87,4 +87,21 @@ ok('the interface reads the cooldown the fight counts (skillCooldown = cdTurns):
   new (require('vm').Script)(ui, { filename: 'script-06' }); /* the interface script still parses */
 });
 
+ok('a hero waits within the turn for a cooldown that comes off before 6 s (owner card А) and then uses it', () => {
+  B.ENCOUNTERS.__wait = { name: 'wait', place: 'test', type: 'solo', size: 1, level: 20, enemies: ['skeletalHorror'] }; /* a melee foe: no root */
+  const { st, h } = hero('rogue', 'combat', 20, '__wait');
+  let seen = false;
+  for (let i = 0; i < 12 && !seen; i++) {
+    h.cd = { sinister: 0.5 }; h.energy = 100; h.cp = 0; const w = h.stats.waitSec || 0;
+    const ev = B.step(st); if (!ev.some(e => e.t === 'turn' && e.id === h.id)) continue;
+    seen = true;
+    assert.ok(ev.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'sinister'), 'Sinister Strike used in the same turn');
+    near(h.stats.waitSec - w, 3, 'waited 3 s');
+  }
+  assert.ok(seen, 'the rogue had a turn');
+  h.inTurn = true; h.clock = 5; h.cd = { sinister: 0.5 };
+  assert.equal(B.cdWait(h), 0, 'no wait past the end of the turn');
+  h.clock = 0; h.energy = 10; assert.equal(B.cdWait(h), 0, 'no wait without the energy');
+});
+
 console.log('turn budget passed:', n);
