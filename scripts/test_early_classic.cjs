@@ -11,7 +11,8 @@ for (const cls of ['mage', 'priest', 'warlock']) {
   assert.equal(B.autoOf(cls, null).name, 'Удар посохом'); assert.ok(!B.autoOf(cls, null).ranged, cls + ' staff is melee');
   assert.equal(B.autoOf(cls, B.CLASSES[cls].def).name, 'Удар жезлом', cls + ' from 15 the spec auto-attack is unchanged');
 }
-// Damage share at level 2 against one enemy, 12 seeds: melee auto-attack about 55-65%; casters with mana never swing the staff (auto share 0).
+// Damage share at level 2 against one enemy, 12 seeds: melee auto-attack is the main damage — 45-95%: on Classic numbers it is 0.7-0.9 at
+// level 2 (owner 2026-12-13: as in WoW; the paladin has no attack spell yet, Heroic Strike is rage-bound); casters with mana never swing the staff (auto share 0).
 B.ENCOUNTERS.__early_t = { name: 't', place: 't', type: 'solo', size: 1, level: 2, enemies: ['koboldVermin'] };
 for (const cls of ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', 'mage', 'warlock']) {
   let auto = 0, all = 0;
@@ -21,7 +22,7 @@ for (const cls of ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', '
     while (!st.over && g++ < 5000) for (const x of B.step(st)) if (x.t === 'dmg' && x.src === m.id && x.amt) { all += x.amt; if (x.auto) auto += x.amt; }
   }
   const share = auto / all, melee = ['warrior', 'paladin', 'rogue', 'hunter'].includes(cls);
-  assert.ok(melee ? share >= 0.45 && share <= 0.75 : share === 0, `${cls} auto-attack share ${share.toFixed(2)}`);
+  assert.ok(melee ? share >= 0.45 && share <= 0.95 : share === 0, `${cls} auto-attack share ${share.toFixed(2)}`);
 }
 delete B.ENCOUNTERS.__early_t;
 for (const cls of ['druid', 'priest', 'mage', 'warlock']) assert.equal(B.neutralTraining.shape[cls].skill, undefined, cls + ': no training spell multiplier (owner 2026-12-13)');

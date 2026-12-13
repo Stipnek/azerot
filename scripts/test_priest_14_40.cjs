@@ -54,11 +54,13 @@ ok('Shackle Undead (20): a second undead (not a boss, not the focus) skips turns
   B.creatureSchools.damage(st, st.heroes[0], e, 0.1, { weapon: true });
   assert.ok(!e.effects.some(f => f.shackle), 'damage breaks the shackle');
 });
-ok('Greater Heal (40, owner 2026-12-10): the tank sinks hard under heavy hits — the big heal is the main one; not before 40', () => {
+/* Owner 2026-12-13 («как в WoW»): the priest casts the cheapest heal that covers the wound, so small top-ups (Lesser Heal) are the most
+   frequent; Greater Heal takes the big wounds, urgent or not. */
+ok('Greater Heal (40): under heavy hits it takes the big wounds — more often than Flash Heal; not before 40', () => {
   const count = (lv) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle(party(lv), lv, ['starvingDireWolf', 'starvingDireWolf'], s), p = st.heroes[1];
     st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 4; }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
   const a = count(40), b = count(39);
-  assert.ok((a.greatheal || 0) >= 10 && a.greatheal > (a.flashheal || 0) && a.greatheal > (a.renew || 0), JSON.stringify(a)); assert.equal(b.greatheal || 0, 0);
+  assert.ok((a.greatheal || 0) >= 5 && a.greatheal > (a.flashheal || 0), JSON.stringify(a)); assert.equal(b.greatheal || 0, 0);
 });
 ok('while a Shackle holds, no hero hits an area (Classic): mage, paladin, druid, hunter', () => {
   for (const [cls, spec, skills] of [['mage', 'arcane', ['arcexplosion']], ['mage', 'frost', ['cone', 'frostnova']], ['paladin', 'prot', ['pconsecrate']], ['druid', 'balance', ['hurricane']], ['hunter', 'mm', ['multishot']]]) {

@@ -159,11 +159,11 @@
     const finish = function () { h.ifNow = false; };
     if (h.pushNow && hasEff(h, 'focused')) h.pushNow = false; /* талант «Мученичество» */
     /* Слово силы: Стойкость — первый ход боя: видимый каст, бафф всему отряду, у двух жрецов не складывается (В23).
-       Адаптация: каст хода не тратит — как Боевой крик воина сейчас (В7–В8); в Classic баффы вешают до боя. */
+       Адаптация (владелец 2026-12-13): в Classic долгие баффы вешают до боя — здесь бафф с первого хода, без маны и без траты хода. */
     if (!h.fortDone && sk('pwf')) {
       h.fortDone = true;
       if (!allies.some(function (x) { return x.effects.some(function (f) { return f.kind === 'fort'; }); })) {
-        go('pwf');
+        emit(st, { t: 'skill', src: h.id, skill: 'pwf' }); /* показ каста; маны не стоит (наложен «до боя») */
         const amt = PRIEST_CLASSIC.fort * (1 + 0.15 * (T.impfort || 0)), b = SKILLS.pwf;
         st.heroes.forEach(function (x) { if (x.dummy || x.hp <= 0) return; const add = Math.round(x.maxHp * amt); x.maxHp += add; x.hp += add; x.effects.push({ kind: 'fort', turns: 999, src: h.id, name: b.name, icon: b.icon, permanent: true, desc: '+' + Math.round(amt * 100) + '% к максимуму ХП до конца боя' }); });
         emit(st, { t: 'buff', tgt: h.id });
@@ -195,16 +195,15 @@
     }
     const shieldOn = function (x) { if (!sk('pws') || !x || hasEff(x, 'shield') || hasEff(x, 'weakened')) return false; go('pws'); addEffect(x, { kind: 'shield', amt: absorbOf(h, 'pws', Math.round(h.healPow * PRIEST_CLASSIC.shield * (1 + 0.05 * (T.imppws || 0)))), turns: 3, src: h.id, name: 'Щит', icon: '🔵' }); addEffect(x, { kind: 'weakened', turns: 3, src: h.id, name: 'Ослабленная душа', icon: '💤' }); emit(st, { t: 'buff', tgt: x.id }); return true; };
     const bestHeal = function (x, urgent, deficit) {
-      /* Мало маны (меньше 35%) — Малое исцеление дешевле (как понижение ранга в Classic). Владелец 2026-12-10 (прогноз лекаря): если до
-         безопасных 80% ХП не хватает меньше, чем даёт Малое исцеление, — оно (как выбор ранга по ране в Classic). */
-      if (h.maxMana && h.mana < h.maxMana * 0.35 && sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', x, 0.7); return true; }
-      if (!urgent && deficit != null && deficit <= h.healPow * 0.7 * healMul('lesserheal') && sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', x, 0.7); return true; }
-      /* Великое исцеление (40): большая рана без спешки — когда до 80% не хватает больше, чем даёт Исцеление. */
-      if (!urgent && deficit != null && deficit > h.healPow * 1.2 * healMul('pheal') && sk('greatheal')) { go('greatheal'); healCast('greatheal', x, 1.6); return true; }
-      if (urgent && sk('flashheal')) { go('flashheal'); healCast('flashheal', x, 0.9); return true; }
-      if (sk('pheal')) { go('pheal'); healCast('pheal', x, 1.2); return true; }
-      if (sk('lesserheal')) { go('lesserheal'); healCast('lesserheal', x, 0.7); return true; }
-      return false;
+      /* Владелец 2026-12-13 («как в WoW»): самое экономное лечение, которое закрывает рану до безопасных 80% ХП: срочно — Быстрое
+         исцеление, Исцеление, Великое исцеление; без спешки — Малое исцеление, Исцеление, Великое (Быстрое дороже за единицу лечения).
+         Рана больше любого — самое большое, даже срочно; на что не хватает маны, того нет в выборе (sk). */
+      const need = deficit != null ? deficit : Math.max(0, (0.8 - pct(x)) * x.maxHp);
+      const list = (urgent ? [['flashheal', 0.9], ['pheal', 1.2], ['greatheal', 1.6]] : [['lesserheal', 0.7], ['pheal', 1.2], ['greatheal', 1.6]]).filter(function (s) { return sk(s[0]); });
+      if (!list.length && sk('lesserheal')) list.push(['lesserheal', 0.7]);
+      if (!list.length) return false;
+      const pick = list.find(function (s) { return h.healPow * s[1] * healMul(s[0]) >= need; }) || list[list.length - 1];
+      go(pick[0]); healCast(pick[0], x, pick[1]); return true;
     };
     if (attackers.length && pct(h) < 0.6 && shieldOn(h)) return finish();
     /* Снятие недугов (владелец 2026-12-10): болезнь — Излечение (14), с 32 — Устранение (ещё 3 хода болезни не ложатся); магия — Рассеивание (18). */
@@ -237,12 +236,9 @@
         if (sk('prayer') && n >= 2 && allies.filter(function (a) { return pct(a) < 0.75; }).length >= 3) { go('prayer'); allies.forEach(function (a) { healCast('prayer', a, 0.65); }); return finish(); }
         if (sk('holynova') && n >= 2 && !shackleUp(st)) { go('holynova'); allies.forEach(function (a) { healCast('holynova', a, 0.4); }); alive(st.enemies).forEach(function (e) { hit('holynova', e, 0.5, { threatBonus: 0.5 }); }); return finish(); }
         if (sk('lightwell') && n >= 2) { go('lightwell'); need.slice(0, 3).forEach(function (o) { hot(st, h, o.x, 'lightwell', h.healPow * 0.35 * healMul('lightwell'), 3); }); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
-        /* Великое исцеление (владелец 2026-12-10): дорогое, когда цель резко проседает — по ней бьют на 15% ХП за круг или по прогнозу
-           ниже 40%, но время на долгий каст есть (не ниже 35%) и маны от 35%. */
-        if (sk('greatheal') && after >= 0.35 && (need[0].inc >= x.maxHp * 0.15 || after < 0.4) && (0.8 - after) * x.maxHp > h.healPow * 1.2 * healMul('pheal') && (!h.maxMana || h.mana >= h.maxMana * 0.35)) { go('greatheal'); healCast('greatheal', x, 1.6); return finish(); }
         if (need[0].inc > 0 && shieldOn(x)) return finish();
         if (after >= 0.4 && sk('renew') && !hasEff(x, 'hot', h.id)) { go('renew'); hot(st, h, x, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3); emit(st, { t: 'buff', tgt: x.id }); return finish(); }
-        if (bestHeal(x, after < 0.35 || need[0].inc >= x.maxHp * 0.25, Math.max(0, (0.8 - after) * x.maxHp))) return finish(); /* срочно: ниже 35% по прогнозу или удары на четверть ХП — Быстрое исцеление */
+        if (bestHeal(x, after < 0.35 || need[0].inc >= x.maxHp * 0.25, Math.max(0, (0.8 - after) * x.maxHp))) return finish(); /* срочно: ниже 35% по прогнозу или удары на четверть ХП; заклинание — по ране (bestHeal) */
       }
       if (sk('divinespirit')) { const ds = allies.filter(function (a) { return a.maxMana && !hasEff(a, 'dspirit'); }).sort(function (a, b) { return (b.role === 'heal') - (a.role === 'heal'); })[0]; if (ds) { go('divinespirit'); ds.effects.push({ kind: 'dspirit', turns: 999, src: h.id, name: SKILLS.divinespirit.name, icon: SKILLS.divinespirit.icon, permanent: true, desc: 'мана восстанавливается на 30% быстрее' }); emit(st, { t: 'buff', tgt: ds.id }); return finish(); } }
       if (sk('powerinf')) { const al = allies.filter(function (a) { return a !== h && a.role === 'dd'; }).sort(function (a, b) { return b.atk - a.atk; })[0]; if (al && !hasEff(al, 'pi')) { go('powerinf'); addEffect(al, { kind: 'pi', turns: 3, src: h.id, name: SKILLS.powerinf.name, icon: SKILLS.powerinf.icon }); emit(st, { t: 'buff', tgt: al.id }); return finish(); } }

@@ -179,14 +179,12 @@
     else if (id === 'bkings') { const add = Math.round(x.maxHp * v); x.maxHp += add; x.hp += add; x.palKings = (x.palKings || 0) + v; }
     else if (id === 'bsanct') x.palSanct = (x.palSanct || 0) + v;
   }
-  /* Первый ход паладина: благословения отряду (ход не тратится). */
+  /* Первый ход паладина: благословения отряду — ход не тратится и маны не стоят (владелец 2026-12-13: в Classic их вешают до боя). */
   function paladinBlessAll(st, h) {
     h.blessDone = true;
     const given = {};
     st.heroes.forEach(function (x) { if (x.dummy || x.pet || x.hp <= 0) return; const id = paladinBlessFor(st, h, x); if (id) { paladinBless(st, h, x, id); (given[id] = given[id] || []).push(x); } });
     const ids = Object.keys(given); if (!ids.length) return;
-    const c = ids.reduce(function (a, id) { return a + (manaCostOf(h, id) || 0); }, 0) / ids.length;
-    if (h.maxMana) h.mana = Math.max(0, h.mana - Math.round(c));
     ids.forEach(function (id) { emit(st, { t: 'skill', src: h.id, skill: id }); });
     emit(st, { t: 'buff', tgt: h.id });
     log(st, h.name + ': благословения на отряд', 'skill');

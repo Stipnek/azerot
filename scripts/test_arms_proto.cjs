@@ -93,14 +93,15 @@ ok('Deep Wounds, Sweeping Strikes and parry use only eligible events (300 seeds)
   }
   assert.ok(dw > 0 && sweepAct > 0 && sweepProc > 0 && parries > 0, JSON.stringify({ dw, sweepAct, sweepProc, parries }));
 });
-ok('accessory experiment changes only HP and role output; mana unchanged; pet gets it once; ignored without flag', () => {
+/* Owner 2026-12-13: health is Classic (STAT-01 Э2), the tavern bonus and the accessory no longer add to it — only to role output. */
+ok('accessory experiment changes only role output; health and mana unchanged; pet gets it once; ignored without flag', () => {
   const party = acc => [ /* rb and acc are the tavern bonus, which an outfit replaces: no green set here */{ cls: 'warrior', spec: 'arms', level: 30, main: true }, { cls: 'priest', spec: 'holy', level: 30, rb: 0.1, acc }, { cls: 'hunter', spec: 'bm', level: 30, rb: 0.1, acc, pet: 'wolf' }];
   const mk = (acc, experiment) => B.createBattle({ encounter: 'dw_nightwatch', level: 30, main: 'warrior', seed: 3, party: party(acc), experiment });
   const off = mk(0.15), base = mk(0, { acc: true }), on = mk(0.15, { acc: true });
   const rnd = x => Math.round(x * 1e6) / 1e6;
   assert.equal(off.heroes[1].maxHp, mk(0).heroes[1].maxHp); assert.equal(off.pets[0].maxHp, mk(0).pets[0].maxHp);
   const [p0, p1, h0, h1] = [base.heroes[1], on.heroes[1], base.heroes[2], on.heroes[2]];
-  assert.ok(Math.abs(p1.maxHp / p0.maxHp - 1.25 / 1.1) < 0.002);
+  assert.equal(p1.maxHp, p0.maxHp); assert.equal(on.heroes[2].maxHp, base.heroes[2].maxHp);
   assert.equal(rnd(p1.healPow / p0.healPow), rnd(1.25 / 1.1)); assert.equal(rnd(p1.atk), rnd(p0.atk));
   assert.equal(rnd(h1.atk / h0.atk), rnd(1.25 / 1.1)); assert.equal(rnd(h1.healPow || 0), rnd(h0.healPow || 0));
   assert.equal(p1.maxMana, p0.maxMana); assert.equal(p1.spd, p0.spd); assert.equal(p1.crit, p0.crit);

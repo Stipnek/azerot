@@ -79,7 +79,7 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   has(pr, /for \(let i = 0; i < 3 && t\.hp > 0; i\+\+\) hit\('mindflay', t, 0\.4\)/, 'mind flay 3 x 0.4'); near(PARTS.mindflay.d, 1.2, 'mind flay');
   has(pr, /for \(let i = 0; i < 3 && t\.hp > 0; i\+\+\) hit\('starshards', t, 0\.5\)/, 'starshards 3 x 0.5'); assert.equal(PARTS.starshards.d, 1.5);
   has(pr, /healCast\('holynova', a, 0\.4\)[^\n]*hit\('holynova', e, 0\.5/, 'holy nova'); assert.equal(PARTS.holynova.h, 0.4); assert.equal(PARTS.holynova.d, 0.5);
-  for (const [k, m] of [['lesserheal', 0.7], ['pheal', 1.2], ['greatheal', 1.6], ['flashheal', 0.9], ['prayer', 0.65]]) { has(pr, new RegExp("healCast\\('" + k + "', [ax], " + num(m) + '\\)'), k); assert.equal(PARTS[k].h, m); }
+  for (const [k, m] of [['lesserheal', 0.7], ['pheal', 1.2], ['greatheal', 1.6], ['flashheal', 0.9], ['prayer', 0.65]]) { has(pr, new RegExp("healCast\\('" + k + "', [ax], " + num(m) + "\\)|\\['" + k + "', " + num(m) + '\\]'), k); assert.equal(PARTS[k].h, m); }
   has(pr, /renew: 0\.55,/, 'renew 3 x 0.55'); near(PARTS.renew.o, 1.65, 'renew'); has(pr, /shield: 1\.9,/, 'shield 1.9'); assert.equal(PARTS.pws.a, 1.9);
   for (const [k, m, h] of [['holylight', '1.6', 1], ['flash', '0.85', 1], ['exorcism', '2.2'], ['hammer', '2.0'], ['holywrath', '1.2']]) { has(pal, new RegExp(k + ': ' + num(m) + ','), k); assert.equal(PARTS[k][h ? 'h' : 'd'], Number(m)); }
   has(pal, /hshockHeal: 1\.3, hshockDmg: 1\.4, consec: 0\.45, consecDot: 0\.2,/, 'holy shock and consecration'); assert.equal(PARTS.hshock.h, 1.3); assert.equal(PARTS.hshock.d, 1.4); near(PARTS.pconsecrate.o, 0.4, 'consecration 2 x 0.2');

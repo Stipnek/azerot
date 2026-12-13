@@ -1,6 +1,6 @@
 'use strict';
 // Shared class probe for test_class_rules.cjs and report_class_cards.cjs (not a balance gate).
-// Builds heroes the way the hero-mode UI does (src/scripts/script-06 armsLoadout): the main uses the neutral training kit
+// Builds heroes the way the hero-mode UI does (src/scripts/script-06 armsLoadout), in the green Classic set of their level: the main uses the neutral training kit
 // at own levels 1-9 and its specialization from 10 (step 3b; Arms through integratedArms, other specs with talent rules through
 // B.specTalents with the companion line as a reasonable build); companions fight with their spec from level 1 (PLAY-02),
 // Arms companions through integratedArms. Runs seeded battles and aggregates per-hero events.
@@ -17,11 +17,13 @@ const CASTERS = new Set(['mage', 'priest', 'warlock']);
 const isCaster = h => CASTERS.has(h.cls) || (h.cls === 'druid' && h.spec !== 'bear' && h.spec !== 'cat');
 const PERMANENT = 900; // effects pushed with turns: 999 (whole fight); the battle token shows the countdown
 
-function starter(cls) { return { armorFlat: 8, stamina: 1, [B.primaryKey(cls, B.CLASSES[cls].def)]: 1 }; }
+/* STAT-01 Э3: every member wears the green Classic set of its level (lib_green_outfit.cjs). The old starter bonuses (armor 8, +1
+   stamina and main stat, no weapon) left heroes naked against Classic creatures: panic buttons fired every fight. */
+const { GREEN } = require('./lib_green_outfit.cjs');
 
 // One party member as the game builds it. role: 'main' | 'companion'.
 function member(cls, spec, L, role) {
-  const u = { cls, spec, level: L, main: role === 'main', race: 'human', pet: PET[cls], statBonuses: role === 'main' ? starter(cls) : undefined };
+  const u = { cls, spec, level: L, main: role === 'main', race: 'human', pet: PET[cls], outfit: GREEN };
   if (role === 'main' && L < 10) return Object.assign(u, { spec: B.CLASSES[cls].def, neutralTraining: true });
   if (cls === 'warrior' && spec === 'arms') return Object.assign(u, { proto: 'arms', integratedArms: true }, role === 'main' ? { talents: B.armsIntegrated.line(L) } : {});
   const R = B.specTalents && B.specTalents.rules(cls, spec);
@@ -37,7 +39,7 @@ function encounter(L, enemies, hpMul) {
 }
 
 // Run N battles; `subject` is the party index whose events are aggregated.
-function probe({ party, L, enemies, n = 20, hpMul = 1, subject = 0, seed0 = 13 }) {
+function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, seed0 = 13 }) {
   const enc = encounter(L, enemies, hpMul);
   const agg = { fights: 0, wins: 0, hpLost: 0, turns: 0, casts: {}, autos: 0, autoMeleeWithMana: 0, autoName: null, autoRanged: null,
     startEffects: {}, longEffects: {}, pids: null, skills: null, approach: 0, stunApplied: {}, stunSkips: 0, stunSkipBy: {}, dmgBySkill: {}, atk: 0 };
@@ -45,6 +47,7 @@ function probe({ party, L, enemies, n = 20, hpMul = 1, subject = 0, seed0 = 13 }
     for (let s = 0; s < n; s++) {
       const st = B.createBattle({ encounter: enc.key, level: L, main: party[0].cls, seed: s * 7919 + seed0, party: JSON.parse(JSON.stringify(party)) });
       if (hpMul !== 1) st.enemies.forEach(e => { e.maxHp = Math.round(e.maxHp * hpMul); e.hp = e.maxHp; });
+      if (atkMul !== 1) st.enemies.forEach(e => { e.atk *= atkMul; });
       const h = st.heroes[subject];
       if (agg.skills === null) { agg.skills = h.skills.slice(); agg.pids = (h.pids || []).slice(); agg.atk = h.atk;
         const a = B.autoOf(h.cls, h.spec); agg.autoName = a && a.name; agg.autoRanged = !!(a && a.ranged); }
@@ -85,7 +88,7 @@ function contexts(cls, spec, L, role, n) {
   if (L >= 10 || role === 'companion') {
     out.party = probe({ party, L, enemies: [mob, mob, mob], n: Math.max(4, n >> 1), hpMul: 2, subject: at });
     // A hard fight (four tougher enemies three levels up) for situational spells: big heals, mana and panic buttons.
-    out.hard = probe({ party, L: L + 3, enemies: [mob, mob, mob, mob], n: Math.max(4, n >> 1), hpMul: 2.5, subject: at });
+    out.hard = probe({ party, L: L + 3, enemies: [mob, mob, mob, mob], n: Math.max(4, n >> 1), hpMul: 2.5, atkMul: 1.5, subject: at });
   }
   return out;
 }
@@ -96,4 +99,4 @@ function declaredUnlocks(cls, spec, L, role) {
   return Object.assign({}, B.ABILITY_UNLOCKS[cls + ':' + spec] || {});
 }
 
-module.exports = { isCaster, PERMANENT, B, CLASSES, PET, MOBS, mobFor, CASTERS, member, probe, contexts, declaredUnlocks, starter };
+module.exports = { isCaster, PERMANENT, B, CLASSES, PET, MOBS, mobFor, CASTERS, member, probe, contexts, declaredUnlocks };
