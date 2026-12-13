@@ -132,3 +132,19 @@ for (const L of [10,20,30]) for (const cls of Object.keys(B.CLASSES)) for (const
 Built `preview/index.html` (Chromium 158, isolated context, empty storage): start screen without JavaScript errors; in the page, `window.Battle` fights for all 25 class/spec pairs (level 20, with a holy priest and a protection warrior, VanCleef) ran to the end without page errors; `autoAttackText` renders for every class.
 
 Browser suites need `python3 scripts/build_combined_preview.py` first (they open `preview/combined.html`; my first run skipped it and every one of them failed). With it: 34 of 35 pass. `test_quest_pull_browser.py` is red already on Э3 (Э3 tail: a level-24 warrior in level-1 gear). Four quest tests (`elwynn_gather`, `elwynn_dialogue`, `quest_gather`, `quest_mechanics`) timed out only when six ran in parallel and pass one at a time. `test_battle_summary_browser.py` was changed: Hogger has 3x health and the tank acts first; an empty heal tab is accepted only when nobody healed.
+
+## Review and fixes (2026-12-13, after the owner's cards А–Г)
+
+Probe (scripts in the session scratchpad, not committed): 25 specs x levels 10/20/30/40 x solo, group and caster enemy, 6 seeds; 192 group fights for aggro. No hangs, NaN, negative cooldowns, 12-action cap or timeouts before or after.
+
+| Commit | Fix | Measured |
+|---|---|---|
+| `4c7b978` | Interface reads the cooldown the fight counts (`skillCooldown`) | 82 of 107 Classic spells showed old turns (Combustion «8 х.», fight 3 min) |
+| `059ef0e` | Wait within the turn for a cooldown (card А); unset `actCount` on the first action | 6–24% of warrior, paladin, hunter, cat, rogue turns lost a skill that came off cooldown mid-turn; after: only energy-limited cases |
+| `c496a1a` | Paladin blessings at the start take no turn time (card Б) | A party of five cost 7.5 s: a prot paladin lost its opening turn and 3 s of the next; fingerprint VanCleef wins 4 → 5 |
+| `edaa77f` | Bear tank: no Healing Touch with a healer; Maul when Swipe is short | Solo bear without self-heal lost 6/6 → 0/6 at 20–40, so solo keeps it; empty bear turns in solo 12% → 9% (the rest is Healing Touch, Х18 г) |
+| `58530ed` | Х16: rage and energy cooldowns and cast times from Wowhead Classic | Rogue energy lost at the cap 13–28% → 9–14% (the rest is the first turn, 100 + 60) |
+
+Class-rule probe after all: 112 violations, all known (Hurricane aoe-once gone; Blessing of Protection 20/25 and Shield Bash 20/30 recorded as STAT01-TURN). Fingerprint: wins 100/4/100, average actions 25.1. Node 83 of 83; browser (one to three at a time, after `build_combined_preview.py`): battle_summary, skill_bar, battle_numbers, hero_card, skill_bar_unusable, fight_charges, hero_skill_groups pass; the other browser suites were not rerun.
+
+Not fixed (PLAN Х18): a channel's effect lands at the cast (Hurricane 10 s: 745 damage on each of three enemies at once, the main aggro pull off a bear or paladin tank); a healer's wand tail ignores the healer threat rule; a pushed channel's `pushMul` stays until the next action; solo bear after Healing Touch has a turn without white swings.

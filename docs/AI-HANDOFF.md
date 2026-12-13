@@ -1,27 +1,20 @@
 # AI handoff
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 for the turn budget. Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 (turn budget, review table). Evidence: [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-13, STAT-01: 6 s turn budget ready on its branch)
+## State (2026-12-13, 6 s turn budget: review done, cards А–Б–В fixed, Г waits for the owner)
 
-- main = `e25a5e8` (#136, Э1). PR #137 (draft) = Э2; PR #138 (draft) = Э3 on branch `claude/stat-01-enemies-1797177483`; they merge together on the owner's word.
-- **Branch `claude/stat-01-turn-budget-1797188396`** (from Э3 `4eaf1ac`) = 6 s turn budget for all classes; draft PR into the Э3 branch. Owner decisions (7 cards) are in the PLAN journal and the table of design section 23.
-- Engine: hero turn clock in `script-05/130-auto-use.js` (`spendTime`, `spendGcd`, `heroClockStart`/`heroClockEnd`, `heroTurnLoop`, `casterTurn`, `wandTail`, `swingSeconds`, `cdTurns`/`cdTick`/`cdCut`, `dotTarget`); `170-step.js` starts and ends the clock; Classic energy and rage in `120-battle-core.js` (`ENERGY_CFG`, `RAGE_CFG`, `gainRage`); spell pushback is the Classic delay (`pushbackDelay`, `pushMul`), `CAST_INSTANT`/`castPushed`/`castNow` are gone; `HEALAUTO` is gone (UI text from `autoAttackText`); all heroes speed 100 (`HERO_SPEED`).
-- Data: `scripts/build_classic_data.py` now keeps `cd` (seconds) and `channel` per rank; `src/generated/classic-spells.json` regenerated (`--check` passes).
-- Class-rule probe: 10 known entries gone, 10 new as `STAT01-TURN` with reasons in [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Fingerprint baseline regenerated (300 of 300 changed, wins 204 → 204). A priest healer holds its damage filler on a live tank's target while its threat is at least half the tank's.
+- main = `e25a5e8` (#136, Э1). PR #137 (draft) = Э2; PR #138 (draft) = Э3 on `claude/stat-01-enemies-1797177483`; they merge together on the owner's word.
+- **Branch `claude/stat-01-turn-budget-1797188396`**, draft PR #139 into the Э3 branch. Review of the turn budget found 5 bugs, 4 owner cards (PLAN journal 2026-12-13). Fixed, one commit each with a test in `scripts/test_turn_budget.cjs` (11 groups): interface cooldowns from the fight (`skillCooldown`, `skillCdTxt`); waiting within the turn for a cooldown (`cdWait`, `waitFor`); paladin blessings without turn time at the start; bear tank stays in form with a healer, Mauls when Swipe is short; Х16 rage and energy cooldowns (`src/generated/classic-cooldowns.json`, `RESOURCE_SPELLS` in `build_classic_data.py`).
+- Not fixed: PLAN Х18 (channel effect at the cast, healer wand tail and threat, `pushMul` left on the hero, solo bear after Healing Touch), Х17 (effect durations in game turns).
 
-## Checks run (on the last commit)
+## Checks run (last commit)
 
-- Node `scripts/test_*.cjs`: 83 of 83 pass (new: `test_turn_budget.cjs`). `build_game.py`, `test_world_content_snapshot.py` (matches), `check_source_edits.py`, `test_no_version_names.cjs`, `build_classic_data.py --check` ok.
-- Browser (after `python3 scripts/build_combined_preview.py`): 34 of 35 `scripts/test_*browser*.py` pass; `test_quest_pull_browser.py` red already on Э3. Run them one by one or few at a time: six in parallel time out quest tests.
-- Python Playwright 1.63.0 matches the preinstalled Chromium locally (CI pins 1.56.0).
+- Node `scripts/test_*.cjs`: 83 of 83. `build_classic_data.py --check`, `build_game.py`, `check_source_edits.py`, `test_no_version_names.cjs` ok. Fingerprint wins 100/4/100, average actions 25.1. Class-rule probe: 112 violations, all known.
+- Browser (after `python3 scripts/build_combined_preview.py`, one to three at a time; Python Playwright 1.63.0 had to be installed with pip): battle_summary, skill_bar, battle_numbers, hero_card, skill_bar_unusable, fight_charges, hero_skill_groups pass. The rest not rerun this session.
 
 ## Next
 
-1. Owner looks at the game (asked by card: built file or merge).
-2. Х16: when `nether.wowhead.com` opens, refresh the tooltip snapshot with rage/energy skills (Classic cooldowns for warrior, rogue, feral druid).
-3. Х17 (effect durations still in game turns), Х14.
-
-## Data
-
-MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators and checked by SHA256). MaNGOS Zero server sources used for the turn budget rules: `PlayerRegen.cpp` (RewardRage, energy), `Spell.h` (pushback), `SpellCooldown.cpp` (GCD), server commit `b7fface`.
+1. Card Г (owner: a channel shows its time «как каст в обратную сторону»): there is no cast bar in the battle view today — ask the owner where and how it looks before building; with it decide Х18 (а), channel damage over ticks.
+2. Owner looks at the game (built file or merge — ask by card).
+3. Х18 (б)–(г), Х17, Х14.
