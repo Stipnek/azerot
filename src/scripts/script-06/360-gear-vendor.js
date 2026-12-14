@@ -173,7 +173,7 @@
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
   const VENDOR_PRICES = { stone: 100, items: { 57001: 40, 1433: 120, 1427: 100 } };
-  function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; const item = gearItems.find(function (entry) { return entry.id === id && entry.vendorGear; }); return item && Number.isSafeInteger(item.vendorPrice) ? item.vendorPrice : 0; }
+  function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; const item = gearItems.find(function (entry) { return entry.id === id && entry.vendorGear && !entry.noDamage; }); return item && Number.isSafeInteger(item.vendorPrice) ? item.vendorPrice : 0; }
   function vendorFailure(message) { return { ok: false, message: message }; }
   function finishVendorPurchase() {
     let persisted = false;
