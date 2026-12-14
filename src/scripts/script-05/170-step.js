@@ -28,6 +28,7 @@
     st.enemies.forEach(function (e) { if (e.hp > 0) refreshAggro(st, e); });
     checkEnd(st);
     if (!st.over && st.actions >= MAX_ACTIONS) { st.over = true; st.result = 'lose'; log(st, 'Бой затянулся. Отряд отступает', 'bad'); }
+    if (st.over) chanEndAll(st); /* канал, начатый до конца боя, не остаётся открытым (130) */
     return st.events;
   }
 
