@@ -6,13 +6,13 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 - main = `4d61a3f`: PR #141 (Э4) merged on the owner's «да». Warrior rage abilities deal Classic rank damage and cost Classic rage; data `src/generated/classic-resource-ranks.json`, engine `resourceRank` (`script-05/060`), `rankHit` (`120`). Evidence: [evidence/stat-01-warrior-ranks-2026-12-14.md](evidence/stat-01-warrior-ranks-2026-12-14.md).
 - Also in #141: `scripts/test_hero_card_browser.py` was flaky on main too (an open card holds the fight, so the enemy-card retries never let an effect land); the retry now closes the card and lets a turn play (8/8 local runs green).
-- Branch `claude/dreamy-hopper-os1xvy` on top of `4d61a3f`: data and docs (no engine change) — [warrior-classic-spec.md](warrior-classic-spec.md) and the talent snapshot `scripts/data/classic-warrior-talents.json`. No PR yet.
+- Branch `claude/dreamy-hopper-os1xvy` on top of `4d61a3f`: data and docs for Э4б, no engine change (the `test_arms_proto.cjs` fight fingerprint is unchanged) — [warrior-classic-spec.md](warrior-classic-spec.md), generator fields `secs`/`ap`/`heals` in `classic-resource-ranks.json`, snapshots `classic-warrior-spell-misc.json`, `classic-shield-block.json`, `classic-warrior-talents.json`. No PR yet: Э4б's PR is opened from this branch.
 
 ## Next: Э4б — the warrior's effects as in Classic
 
-The owner (2026-12-14): «вар уже должен быть на рельсах Classic» — Э4 moved only damage and rage; buffs, debuffs and durations are still the old ones. Everything needed is in [warrior-classic-spec.md](warrior-classic-spec.md): every mismatch with file:line, the Classic number and spell id, the sources inside the repository (no network needed), the MaNGOS creature-damage formula for Demoralizing Shout, weapon normalization per ability, and **five questions for the owner** (§6) to ask before coding. Owner decision already taken: Battle Shout fires at the start of the fight without rage.
+The owner (2026-12-14): «вар уже должен быть на рельсах Classic» — Э4 moved only damage and rage; buffs, debuffs and durations are still the old ones. Everything needed is in [warrior-classic-spec.md](warrior-classic-spec.md): every mismatch with file:line, the Classic number and spell id, the sources inside the repository (no network needed), the MaNGOS creature-damage formula for Demoralizing Shout, weapon normalization per ability, diminishing returns of stuns, and the owner's answers (§6). Only §6 item 1 (durations in seconds on the fight clock) waits for a one-line confirmation.
 
-Data done in this session (spec §5): durations `secs`, shout `ap`, Bloodthirst `heals` in `classic-resource-ranks.json`; spell-misc, shield-block and talent snapshots. The engine does not read the new fields yet — the game is unchanged. Owner's answers: spec §6.
+Also recorded this session: tails Х20 (fleeing mobs, Hamstring/Piercing Howl) and Х21 (Disarm after К4) in PLAN; world PvP stays the idea IDEA-01 in OPEN-WORK (figures walk in from the map edge, tap to fight, Classic PvP rules).
 
 ## Prompt for the next session (works without external databases)
 
