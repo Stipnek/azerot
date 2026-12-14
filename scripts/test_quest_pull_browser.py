@@ -17,7 +17,9 @@ html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
 assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
 hook = r'''
-  window.__pullStart = function (k) { S.amb = null; S.enc = k; setQ(k, 1); save(); startBattle(); return true; };
+  /* Review 2026-12-14 (Б3): the fight is held before its first turn. Pausing after «Пулл» showed up came too late — a turn already computed
+     kept playing and could kill an enemy (or the hero) before the checks; the bar and «Пулл» are there from the start since Б2. */
+  window.__pullStart = function (k) { S.amb = null; S.enc = k; setQ(k, 1); save(); startBattle(); paused = true; clearTimeout(timer); return true; };
   window.__pullInfo = function () { const b = document.getElementById('pull'); return { alive: st.enemies.filter(function (e) { return e.hp > 0; }).length, n: st.enemies.length, pulled: st.enemies.filter(function (e) { return e.pulled; }).length,
     hidden: !b, disabled: !b || b.classList.contains('unusable'), cells: document.querySelectorAll('#skillbar .abrow .ab').length, last: (document.querySelector('#skillbar .abrow .ab:last-child') || {}).id || '', prog: ((S.hero.qprog || {})[st.questK || 'x'] || [0])[0] || 0, enrIn: B.enrageIn(st), actions: st.actions, over: st.over, result: st.result, q: qState(S.enc),
     slots: st.enemies.filter(function (e) { return e.hp > 0; }).map(function (e, i) { return e.slot != null ? e.slot : st.enemies.indexOf(e); }) }; };
