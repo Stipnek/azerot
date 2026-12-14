@@ -6,7 +6,7 @@
 // Items are worn with the game's own rules (script-06: canEquipQuestGear, gearKeyAllowed, dual wield, two-hand vs off hand) via equipGear.
 // The set is chosen by local search on the engine's own numbers: maximise atk × hp / (1 − armor) of heroStats (or heal for a healer spec).
 // Usage: const R = require('./lib_reference_gear.cjs')(B); R.bonuses(cls, spec, level) -> { armorFlat, stamina, strength, agility, intellect };
-//        R.set(cls, spec, level) -> [{ key, id, name, quest }]
+//        R.weapons(cls, spec, level) -> { main, off, ranged } as the engine takes them; R.set(cls, spec, level) -> [{ key, id, name, quest }]
 const vm = require('node:vm');
 const L = require('./lib_engine_load.cjs');
 module.exports = function referenceGear(B) {
@@ -31,7 +31,22 @@ module.exports = function referenceGear(B) {
   for (const i of items) if (i.vendorGear && !i.noDamage) sources.push({ id: i.id, level: i.requiredLevel || 1, group: null, quest: 'vendor' }); // the vendor does not sell its weapons without damage (review 2026-12-14, K5)
   for (const i of items) if (i.starterKit) sources.push({ id: i.id, level: 1, group: null, quest: 'starter' }); // Classic starting outfits (STAT-01 E2v; the game's wear rules pick what the class wears)
   const statsOf = gear => { const o = {}; for (const id of Object.values(gear)) { const i = byId.get(id); for (const s of STATS) if (i[s]) o[s] = (o[s] || 0) + i[s]; } return o; };
-  const value = (cls, spec, level, gear) => { const h = B.heroStats(cls, spec, level, statsOf(gear)), out = h.heal > h.atk ? h.heal : h.atk; return out * h.hp / (1 - h.armor); };
+  // Weapons as the game passes them to the engine (script-06 equippedWeapons): only items with Classic damage numbers.
+  const weaponsOf = gear => { const o = {}; for (const [key, hand] of [['mainhand', 'main'], ['offhand', 'off'], ['ranged', 'ranged']]) { const i = byId.get(gear[key]); if (i && i.weaponType && !i.shield && Array.isArray(i.dmg)) o[hand] = { dmg: i.dmg.slice(), speed: i.speed, weaponType: i.weaponType, twoHand: !!i.twoHand }; } return o; };
+  // STAT-01 (review 2026-12-14): a fighter without spells is valued by its Classic white damage per second (weapon + attack power / 14 x speed;
+  // the off hand at half damage; a hunter by the ranged weapon), not by the old game attack number, which ignored weapon damage and picked
+  // the vendor's weaponless stat sticks. Casters, healers (Holy paladin included) and feral druids (weapon damage does not count in a form) keep heroStats.
+  const whiteDps = (cls, spec, level, gear) => {
+    const ch = B.classicHero(cls, spec, level, statsOf(gear), undefined, weaponsOf(gear)), C = B.classic;
+    const dps = (w, ap, mul) => { const x = C.weaponHit(w, ap); return (x.min + x.max) / 2 / (w ? w.speed : C.UNARMED.speed) * mul; };
+    return cls === 'hunter' ? dps(ch.ranged, ch.rangedAP, 1) : dps(ch.main, ch.meleeAP, 1) + (ch.off ? dps(ch.off, ch.meleeAP, C.OFF_HAND_DAMAGE) : 0);
+  };
+  const value = (cls, spec, level, gear) => {
+    const h = B.heroStats(cls, spec, level, statsOf(gear)), feral = cls === 'druid' && (spec === 'cat' || spec === 'bear');
+    const melee = h.resource !== 'mana' && !feral || cls === 'hunter' || (cls === 'paladin' && h.role !== 'heal'); // Retribution and Protection paladins hit with the weapon
+    const out = melee ? whiteDps(cls, spec, level, gear) : h.heal > h.atk ? h.heal : h.atk;
+    return out * h.hp / (1 - h.armor);
+  };
   const memo = new Map();
   function set(cls, spec, level) {
     const mk = cls + '/' + spec + '/' + level; if (memo.has(mk)) return memo.get(mk);
@@ -54,6 +69,8 @@ module.exports = function referenceGear(B) {
     const out = Object.entries(hero.gear).map(([key, id]) => ({ key, id, name: byId.get(id).name, quest: (avail.find(s => s.id === id) || {}).group || (avail.find(s => s.id === id) || {}).quest }));
     memo.set(mk, out); return out;
   }
-  function bonuses(cls, spec, level) { const g = {}; for (const r of set(cls, spec, level)) g[r.key] = r.id; return statsOf(g); }
-  return { set, bonuses, sources, items: byId };
+  const gearOf = (cls, spec, level) => { const g = {}; for (const r of set(cls, spec, level)) g[r.key] = r.id; return g; };
+  function bonuses(cls, spec, level) { return statsOf(gearOf(cls, spec, level)); }
+  function weapons(cls, spec, level) { return weaponsOf(gearOf(cls, spec, level)); }
+  return { set, bonuses, weapons, sources, items: byId };
 };

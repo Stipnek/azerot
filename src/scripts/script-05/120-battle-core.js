@@ -90,6 +90,20 @@
     if (auto && !ranged && c.off) amt += blow(c.off) * CLASSIC.OFF_HAND_DAMAGE;
     return amt;
   }
+  /* STAT-01 Э4: удар умения воина с рангом Classic (CLASSIC_RESOURCE_RANKS, 060): «урон оружием плюс N» — удар оружием (как у всех умений
+     игры, нормализованный) + N; «N урона» или «X–Y» — без оружия; Кровожадность — доля силы атаки; Казнь — N + M за каждую ярость сверх
+     цены (opt.extraRage); кровотечение — весь урон ранга (тик берёт свою долю множителем эффекта). Умение без числа ранга — null. */
+  function rankHit(st, h, opt) {
+    if (opt.auto || !opt.skill || h.cls !== 'warrior') return null;
+    const r = resourceRank(opt.skill, h.level), lv = h.level, n = function (x) { return CLASSIC.rankAmount(x, lv); };
+    if (!r) return null;
+    if (r.bonus) return opt.dot ? null : classicHit(st, h, opt) + n(r.bonus);
+    if (r.hit) { const lo = n(r.hit.min), hi = n(r.hit.max); return opt.dot ? null : lo + st.rnd() * (hi - lo); }
+    if (r.apPct) return opt.dot ? null : h.classic.ap * n(r.apPct) / 100;
+    if (r.base) return opt.dot ? null : n(r.base) + n(r.perRage) * (opt.extraRage || 0);
+    if (r.over) return opt.dot ? n(r.over) : null;
+    return null;
+  }
   /* Жезл (решение 5; бюджет 6 с, владелец 2026-12-13): выстрелы — в свободное от кастов время хода, secs / скорость жезла выстрелов; урон жезла
      Classic, без силы атаки; магия, крит — дальний (ловкость), ×1,5; Специализация на жезлах — autoMul. */
   function hasWand(h) { return !!(h && !h.pet && h.classic && h.classic.ranged && h.classic.ranged.kind === 'wand'); }
@@ -134,7 +148,8 @@
        от силы опорного заклинания (atk) с его разбросом. Тик по времени не разбросан. */
     const part = !classicPhys && !opt.wand && spellPart(src, opt, opt.dot ? 'o' : 'd');
     const spread = part ? (opt.dot ? 0 : part.spread || 0) : src.spellSpread === undefined ? 0.1 : opt.dot ? 0 : src.spellSpread;
-    let amt = (opt.wand ? wandShot(st, src, opt.secs) : classicPhys ? classicHit(st, src, opt) * (opt.auto && opt.secs !== undefined ? opt.secs / CLASSIC.TURN_SECONDS : 1) : (part ? part.ref * src.atk / src.atkBase : src.atk) * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
+    const rank = classicPhys && !opt.wand ? rankHit(st, src, opt) : null; /* Э4: число ранга умения воина */
+    let amt = (opt.wand ? wandShot(st, src, opt.secs) : classicPhys ? (rank !== null ? rank : classicHit(st, src, opt) * (opt.auto && opt.secs !== undefined ? opt.secs / CLASSIC.TURN_SECONDS : 1)) : (part ? part.ref * src.atk / src.atkBase : src.atk) * (1 + spread * (2 * st.rnd() - 1))) * mult * dmgMult(st, src);
     if (opt.auto && !opt.wand && !classicPhys && opt.secs !== undefined) amt *= opt.secs / CLASSIC.TURN_SECONDS;
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });

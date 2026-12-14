@@ -27,7 +27,6 @@
     whirlwind: 25, deathwish: 10, maul: 15, swipe: 20, roar: 0, regen: 1, shieldblock: 10, concussion: 15, laststand: 0, piercinghowl: 10,
     hamstring: 10, bloodrage: 0, sunder: 15, overpower: 5, demoshout: 10, mockingblow: 10, disarm: 20, retaliation: 0, intimshout: 25, challshout: 5, shieldbash: 10, intercept: 10, berserkerrage: 0, pummel: 10, recklessness: 0 });
   Object.keys(RAGE_COST).forEach(function (k) { SKILLS[k].rage = RAGE_COST[k]; });
-  SKILLS.execute.text = 'Цель ниже 20% ХП. От 15 ярости, тратит всю: 300–600% атаки по остатку ярости.';
   SKILLS.regen.text = 'При ХП ниже 45%: до 30 ярости в здоровье, 1% максимума ХП за единицу.';
   function rageCostText(skill) {
     if (skill === 'execute') return 'от 15, весь запас';
