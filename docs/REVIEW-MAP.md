@@ -39,4 +39,4 @@ All under `scripts/`. Node tests (`test_*.cjs`, 74 on 2026-12-11) run in CI as a
 | Book and hero | `test_book_scroll_browser.py`, `test_book_texts.cjs`, `test_skill_icons_browser.py`, `test_hero_*.py`, `test_spec_pick_browser.py` |
 | Saves | `test_save_backup_browser.py`, `test_arms_save_missing.cjs`, `test_world_map_saves.py` |
 | Gear, dungeon, loot | `test_quest_receipts.cjs`, `test_quest_loot_browser.py` (LOOT-01), `test_equipment_browser.py`, `test_inventory*`, `test_deadmines_loot.cjs`, `test_dungeon_lobby.py` |
-| Balance simulators | `sim_early.cjs` (1–14), `sim_class_audit.cjs` (15–30), `sim_campaign.cjs` (`--calibrate` for groups), `sim_enemy_curve.cjs` |
+| Balance simulators | `sim_early.cjs` (1–14), `sim_class_audit.cjs` (15–30), `sim_campaign.cjs` (`--calibrate` for groups), `sim_enemy_curve.cjs`, `sim_player_path.cjs` (Elwynn + Westfall path 1–20, acceptance of Э4/Э7) |
