@@ -11,10 +11,11 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 ## Open: Э4 acceptance failed
 
+- Owner 2026-12-14 («да, придётся»): Э4 accepted on Classic numbers; repeat the warrior acceptance after LOOT-04/05, the auction with crafted Classic items (LOOT-02: listed «as if by a player», bought for gold; gold easier to farm than Classic — the goal is the gacha, levelling to 60, a raid later) and Э9 consumables. Main gap is the weapon: the best quest reward from 8 to 16 is staff 6215 (≈8.9 DPS); with a green Classic 2H at 15, Fury 55 → 84%, Arms 15 → 43%.
 - Worst warrior spec alone vs two enemies of its level: 4–50% at 9–20 (before Э4: 9–57%). The cause is the Classic numbers themselves (Thunder Clap rank 1 = 10 damage, Revenge 12–14; ~80% of warrior damage is white swings), not a calculation error (per-skill breakdown in the evidence). Owner decides: keep Classic and change the acceptance target / enemy counts, or what else; do not tune numbers without the owner (rule 14).
 - Х19 in PLAN: Classic warrior mechanics not ported (shield block value, MS −50% healing, shouts in attack power, Improved Cleave, normalization) and dead warrior code in `150`/`220`.
 
 ## Next
 
-1. Owner's decision on the Э4 acceptance; then merge on «да».
+1. Merge PR #141 only on the owner's explicit «да» to merging.
 2. Э5/Э6 per PLAN, Э7 (pets first; rogue and druid energy ranks can reuse `RAGE_CHAINS`/`CLASS_TRAINERS` in the generator: add the rogue trainer entry and its teaching spells).
