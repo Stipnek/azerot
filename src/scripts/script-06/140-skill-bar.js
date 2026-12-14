@@ -113,11 +113,17 @@
     return out;
   }
   function renderSkillBar() {
-    const u = st.current ? B.byId(st, st.current) : null;
+    const cur = st.current ? B.byId(st, st.current) : null;
     const el = $('skillbar');
-    if (!u || st.over) { el.innerHTML = ''; return; }
-    if (u.side === 'enemy' || u.dummy) { el.classList.add('idle'); return; }
-    el.classList.remove('idle');
+    if (st.over) { el.innerHTML = ''; return; }
+    /* Ход врага (или бой ещё не начался): панель остаётся та, что была, и гаснет. Пустая — до первого хода героя (враги ходят первыми) —
+       рисуется панель главного героя, погашенная: его умения и «Пулл» видны с начала боя (разбор 2026-12-14, Б2; владелец 2026-12-05:
+       «кнопка пула должна работать всегда»). */
+    const idle = !cur || cur.side === 'enemy' || cur.dummy;
+    if (idle && el.querySelector('.abrow')) { el.classList.add('idle'); return; }
+    const u = idle ? st.heroes.find(function (h) { return h.isMain && !h.dummy; }) || st.heroes.find(function (h) { return !h.dummy && !h.pet; }) : cur;
+    if (!u) { el.innerHTML = ''; return; }
+    el.classList.toggle('idle', idle);
     barUid = u.id;
     let pr = '';
     let h = '<div class="wico" title="' + esc(u.name) + '" style="--tc: var(--c-' + (u.pet ? u.ownerCls : u.cls) + ')"><span aria-hidden="true">' + unitBadge(u) + '</span>' + (u.maxCp ? '<i>' + '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp) + '</i>' : '') + '</div>';

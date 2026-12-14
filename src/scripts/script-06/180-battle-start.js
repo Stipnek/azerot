@@ -108,7 +108,7 @@
     renderLog();
     $('now').className = 'banner';
     $('now').innerHTML = '<span class="ic" aria-hidden="true">⏳</span><span><b>Бой начинается</b><br><span class="l2">' + esc(enc.text) + '</span></span>';
-    $('skillbar').innerHTML = '';
+    $('skillbar').innerHTML = ''; renderSkillBar(); /* Б2: панель героя с начала боя, погашенная до его хода (140) */
     renderRoom();
     updateTokens(); renderOrder(); renderEnrage();
     window.scrollTo(0, 0);
