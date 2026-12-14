@@ -86,6 +86,9 @@ def live_battle(page,cls,folder):
     page.locator('#poly-go').click()
     stage(page,'battle: wait for observed native state')
     page.wait_for_function('!!window.__neutralLiveBattle')
+    # The skill bar is drawn from the start of the fight (review fix Б2) and an open card pauses the fight,
+    # so wait for the first action before opening cards; earlier the bar itself appeared only on the hero's turn.
+    page.wait_for_function('window.__neutralLiveBattle.actions>0')
     stage(page,'battle: verify actor and skills')
     actor=page.evaluate("""()=>{const s=window.__neutralLiveBattle,h=s.heroes.find(h=>h.isMain);
      return {id:h.id,skills:h.skills,pids:h.pids,neutral:h.neutralTraining,role:h.role};}""")
