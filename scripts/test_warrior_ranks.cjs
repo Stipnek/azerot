@@ -21,7 +21,7 @@ const plain = t => t.replace(/\[\s*S03 - [^\]]*\]/g, '').replace(/<!--[^>]*-->/g
 ok('rank data: chains in level order, rank 1 is the ability of the cooldown table, higher ranks are taught by the trainer', () => {
   const taught = new Set(Object.values(TEACH));
   for (const [skill, d] of Object.entries(RANKS)) {
-    assert.ok(B.SKILLS[skill], skill + ' is a game skill');
+    assert.ok(B.SKILLS[skill] || skill === 'battleshout', skill + ' is a game skill'); /* Battle Shout: a permanent warrior ability (220 WARRIOR_PERMANENT), not a book skill */
     assert.equal(d.ranks[0].spell, COOLDOWNS[skill].spell, skill + ' rank 1');
     d.ranks.forEach((r, i) => {
       assert.equal(r.rank, i + 1, skill + ' rank numbers');
@@ -34,6 +34,13 @@ ok('rank data: chains in level order, rank 1 is the ability of the cooldown tabl
   assert.deepEqual(j(RANKS.execute.ranks.map(r => [r.level, num(r.base), num(r.perRage)])), [[24, 125, 3], [32, 200, 6], [40, 325, 9], [48, 450, 12], [56, 600, 15]]);
   assert.deepEqual(j(RANKS.sunder.ranks.map(r => [r.level, num(r.armor)])), [[10, 90], [22, 180], [34, 270], [46, 360], [58, 450]]);
   assert.deepEqual(j(RANKS.charge.ranks.map(r => num(r.gain))), [9, 12, 15]);
+  /* E4b data: shouts in attack power (ppl: base at the rank's level, +perLevel up to its top), durations from the client tables */
+  assert.deepEqual(j(RANKS.battleshout.ranks.map(r => [r.level, r.ap.base, r.ap.perLevel, r.ap.to, r.secs])), [[1, 15, 0.5, 11, 120], [12, 35, 0.5, 21, 120], [22, 55, 0.5, 31, 120], [32, 85, 1, 41, 120], [42, 130, 1, 51, 120], [52, 185, 1, 61, 120]]);
+  assert.deepEqual(j(RANKS.demoshout.ranks.map(r => [r.level, r.ap.base, r.secs])), [[14, 35, 30], [24, 55, 30], [34, 70, 30], [44, 105, 30], [54, 140, 30]]);
+  assert.deepEqual(j(RANKS.rend.ranks.map(r => r.secs)), [9, 12, 15, 18, 21, 21, 21]);
+  assert.deepEqual(j(RANKS.thunder.ranks.map(r => r.secs)), [10, 14, 18, 22, 26, 30]);
+  assert.deepEqual(j([RANKS.charge.ranks[0].secs, RANKS.taunt.ranks[0].secs, RANKS.mortal.ranks[0].secs, RANKS.wall.ranks[0].secs, RANKS.laststand.ranks[0].secs, RANKS.bloodrage.ranks[0].secs]), [1, 3, 10, 10, 20, 10]);
+  assert.deepEqual(j(RANKS.bloodthirst.ranks.map(r => [r.heals.hits, r.heals.amount.base, r.secs])), [[5, 10, 8], [5, 13, 8], [5, 17, 8], [5, 20, 8]]);
 });
 
 ok('every rank number is the one its tooltip shows', () => {

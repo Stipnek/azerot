@@ -6,35 +6,37 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 - main = `4d61a3f`: PR #141 (Э4) merged on the owner's «да». Warrior rage abilities deal Classic rank damage and cost Classic rage; data `src/generated/classic-resource-ranks.json`, engine `resourceRank` (`script-05/060`), `rankHit` (`120`). Evidence: [evidence/stat-01-warrior-ranks-2026-12-14.md](evidence/stat-01-warrior-ranks-2026-12-14.md).
 - Also in #141: `scripts/test_hero_card_browser.py` was flaky on main too (an open card holds the fight, so the enemy-card retries never let an effect land); the retry now closes the card and lets a turn play (8/8 local runs green).
-- Branch `claude/dreamy-hopper-os1xvy` on top of `4d61a3f`: docs only — [warrior-classic-spec.md](warrior-classic-spec.md) and the talent snapshot `scripts/data/classic-warrior-talents.json`. No PR yet.
+- Branch `claude/dreamy-hopper-os1xvy` on top of `4d61a3f`: data and docs (no engine change) — [warrior-classic-spec.md](warrior-classic-spec.md) and the talent snapshot `scripts/data/classic-warrior-talents.json`. No PR yet.
 
 ## Next: Э4б — the warrior's effects as in Classic
 
 The owner (2026-12-14): «вар уже должен быть на рельсах Classic» — Э4 moved only damage and rage; buffs, debuffs and durations are still the old ones. Everything needed is in [warrior-classic-spec.md](warrior-classic-spec.md): every mismatch with file:line, the Classic number and spell id, the sources inside the repository (no network needed), the MaNGOS creature-damage formula for Demoralizing Shout, weapon normalization per ability, and **five questions for the owner** (§6) to ask before coding. Owner decision already taken: Battle Shout fires at the start of the fight without rage.
 
-Not available offline: shield block value (`item_template.block`) — Shield Block and Shield Slam wait for a session with network (spec §5).
+Data done in this session (spec §5): durations `secs`, shout `ap`, Bloodthirst `heals` in `classic-resource-ranks.json`; spell-misc, shield-block and talent snapshots. The engine does not read the new fields yet — the game is unchanged. Owner's answers: spec §6.
 
 ## Prompt for the next session (works without external databases)
 
 ```
 Прочитай CLAUDE.md, docs/PLAN.md, docs/AI-HANDOFF.md и docs/warrior-classic-spec.md.
-Задача — Э4б: эффекты и длительности воина по Classic 1.12 (spec §3–4). Внешние базы не нужны и недоступны:
-все числа — в scripts/data/classic-resource-tooltips.json, scripts/data/classic-warrior-talents.json,
-scripts/data/classic-trainer-teach.json, src/generated/classic-resource-ranks.json. Ничего не выдумывай (правило 14):
-каждое число — с номером заклинания из снимка.
-0. Задай владельцу 5 вопросов из spec §6 одним сообщением и дождись ответов.
-1. Работай поверх ветки claude/dreamy-hopper-os1xvy (на ней спецификация и снимок талантов; в main их ещё нет), PR из неё. Генератор (scripts/build_classic_data.py, без --refresh): цепочка battleshout и
-   длительности рангов из снимка подсказок; починка SEASON (оставлять текст Classic после « / »). Перегенерируй.
-2. Движок script-05 (220-warrior-classic.js, 120-battle-core.js): Боевой крик → сила атаки (в начале боя, без ярости),
-   Деморализующий → сила атаки врага по формуле MaNGOS из spec, Смертельный удар −50%, Кровожадность 5 зарядов по N,
-   Жажда смерти −20% брони, Возмездие ответным ударом, Глухая оборона −75%, Кровавая ярость 20% базового здоровья,
-   длительности по ответу владельца, нормализация только у Смертельного удара/Превосходства/Вихря.
-   Блок щитом и Мощный удар щитом не трогать (нет значения блока, spec §5).
+Задача — Э4б: эффекты и длительности воина по Classic 1.12 в движке (spec §3–6). Данные уже готовы и перегенерированы
+(src/generated/classic-resource-ranks.json: secs, ap, heals; scripts/data/classic-warrior-spell-misc.json,
+classic-shield-block.json, classic-warrior-talents.json) — генератор и сеть не нужны. Ничего не выдумывай (правило 14).
+Ответы владельца — spec §6. Перед кодом одной фразой подтверди у владельца §6 п. 1 (длительности секундами по часам
+боя, эффект короче хода съедает секунды хода цели) и п. 2 (сухожилия и вой больше не замедляют атаки).
+1. Работай поверх ветки claude/dreamy-hopper-os1xvy (на ней спецификация и данные; в main их ещё нет), PR из неё.
+2. Движок script-05 (220-warrior-classic.js, 120-battle-core.js, 130-auto-use.js):
+   Боевой крик → сила атаки ранга (в начале боя, без ярости, у спутника тоже; не складывается — сильнейший),
+   Деморализующий → −min(X, сила атаки существа)×6/14 урона за ход, Смертельный удар −50%, Кровожадность 5 ударов по N,
+   Жажда смерти −20% брони, Возмездие ответным ударом, Глухая оборона −75%, Кровавая ярость 20% базового здоровья
+   (+10 сразу, +10 за 10 с), Разоружение без снижения урона (только запрет ударов оружием), длительности из secs,
+   нормализация только у Смертельного удара/Превосходства/Вихря (spec §4). Значение блока щита (spec §5) —
+   поле block в данных вещей из scripts/data/classic-shield-block.json через их генераторы, Блок щитом и Мощный удар щитом.
+   Если PR выходит больше ~1500 строк — раздели (например, щит отдельно).
 3. Тесты: расширь scripts/test_warrior_ranks.cjs; все scripts/test_*.cjs; браузерные test_hero_card_browser.py,
    test_level_notify_browser.py, test_new_player_path_browser.py (pip install playwright==1.63.0).
    Если сменится отпечаток test_arms_proto.cjs — обнови фикстуру с записью, почему.
 4. Приёмка: node scripts/sim_player_path.cjs 20 --only accept — таблица до/после для воина в docs/evidence/.
-5. PR до ~1500 строк (больше — раздели), жди зелёных проверок, вливать только по прямому «да» владельца.
+5. Жди зелёных проверок, вливать только по прямому «да» владельца.
 В конце обнови PLAN.md (Э4б, хвосты Х17/Х19 для воина) и замени AI-HANDOFF.md.
 ```
 

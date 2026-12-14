@@ -1,0 +1,2468 @@
+{
+"source": {
+"repo": "https://github.com/mangoszero/database",
+"commit": "325948a78015794e6cc626212bc19fee70c805b2",
+"file": "World/Setup/FullDB/item_template.sql",
+"sha256": "cbba79ec53c0bc451d75270d3ea3bc1264a6ae49ae60e7005cd6300a374a766b"
+},
+"about": "Every shield of MaNGOS Zero item_template (class 4, subclass 6): block = the shield block value. In Classic 1.12 a block takes off the block value (shield + Strength / 20 - 1, Player::UpdateShieldBlockValue), not a share of the hit; Shield Slam adds it to its damage. Extracted by hand for STAT-01 E4b (docs/warrior-classic-spec.md); the generators may read it offline.",
+"fetched": "2026-12-14",
+"shields": {
+"1166": {
+"name": "Dented Buckler",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 1,
+"quality": 1
+},
+"1167": {
+"name": "Small Targe",
+"block": 3,
+"armor": 161,
+"itemLevel": 10,
+"requiredLevel": 5,
+"quality": 1
+},
+"1168": {
+"name": "Skullflame Shield",
+"block": 40,
+"armor": 2256,
+"itemLevel": 59,
+"requiredLevel": 54,
+"quality": 4
+},
+"1169": {
+"name": "Blackskull Shield",
+"block": 30,
+"armor": 1895,
+"itemLevel": 46,
+"requiredLevel": 41,
+"quality": 4
+},
+"1193": {
+"name": "Banded Buckler",
+"block": 5,
+"armor": 336,
+"itemLevel": 17,
+"requiredLevel": 12,
+"quality": 1
+},
+"1200": {
+"name": "Large Wooden Shield",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 1,
+"quality": 1
+},
+"1201": {
+"name": "Dull Heater Shield",
+"block": 3,
+"armor": 161,
+"itemLevel": 10,
+"requiredLevel": 5,
+"quality": 1
+},
+"1202": {
+"name": "Wall Shield",
+"block": 5,
+"armor": 336,
+"itemLevel": 17,
+"requiredLevel": 12,
+"quality": 1
+},
+"1203": {
+"name": "Aegis of Stormwind",
+"block": 33,
+"armor": 1867,
+"itemLevel": 54,
+"requiredLevel": 49,
+"quality": 3
+},
+"1204": {
+"name": "The Green Tower",
+"block": 25,
+"armor": 1308,
+"itemLevel": 41,
+"requiredLevel": 36,
+"quality": 4
+},
+"1276": {
+"name": "Fire Hardened Buckler",
+"block": 10,
+"armor": 528,
+"itemLevel": 27,
+"requiredLevel": 0,
+"quality": 2
+},
+"1438": {
+"name": "Warrior's Shield",
+"block": 3,
+"armor": 135,
+"itemLevel": 9,
+"requiredLevel": 4,
+"quality": 1
+},
+"1547": {
+"name": "Shield of the Faith",
+"block": 11,
+"armor": 578,
+"itemLevel": 30,
+"requiredLevel": 0,
+"quality": 2
+},
+"1557": {
+"name": "Buckler of the Seas",
+"block": 7,
+"armor": 411,
+"itemLevel": 20,
+"requiredLevel": 0,
+"quality": 2
+},
+"1979": {
+"name": "Wall of the Dead",
+"block": 34,
+"armor": 1937,
+"itemLevel": 50,
+"requiredLevel": 45,
+"quality": 4
+},
+"2021": {
+"name": "Green Carapace Shield",
+"block": 7,
+"armor": 428,
+"itemLevel": 21,
+"requiredLevel": 16,
+"quality": 2
+},
+"2040": {
+"name": "Troll Protector",
+"block": 27,
+"armor": 1676,
+"itemLevel": 48,
+"requiredLevel": 43,
+"quality": 3
+},
+"2129": {
+"name": "Large Round Shield",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 1,
+"quality": 1
+},
+"2133": {
+"name": "Small Shield",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 1,
+"quality": 1
+},
+"2210": {
+"name": "Battered Buckler",
+"block": 1,
+"armor": 12,
+"itemLevel": 2,
+"requiredLevel": 1,
+"quality": 0
+},
+"2211": {
+"name": "Bent Large Shield",
+"block": 1,
+"armor": 32,
+"itemLevel": 4,
+"requiredLevel": 1,
+"quality": 0
+},
+"2212": {
+"name": "Cracked Buckler",
+"block": 1,
+"armor": 61,
+"itemLevel": 6,
+"requiredLevel": 1,
+"quality": 0
+},
+"2213": {
+"name": "Worn Large Shield",
+"block": 1,
+"armor": 79,
+"itemLevel": 7,
+"requiredLevel": 2,
+"quality": 0
+},
+"2214": {
+"name": "Wooden Buckler",
+"block": 3,
+"armor": 282,
+"itemLevel": 15,
+"requiredLevel": 10,
+"quality": 0
+},
+"2215": {
+"name": "Wooden Shield",
+"block": 2,
+"armor": 172,
+"itemLevel": 11,
+"requiredLevel": 6,
+"quality": 0
+},
+"2216": {
+"name": "Simple Buckler",
+"block": 3,
+"armor": 297,
+"itemLevel": 16,
+"requiredLevel": 11,
+"quality": 0
+},
+"2217": {
+"name": "Rectangular Shield",
+"block": 4,
+"armor": 311,
+"itemLevel": 17,
+"requiredLevel": 12,
+"quality": 0
+},
+"2219": {
+"name": "Small Round Shield",
+"block": 5,
+"armor": 383,
+"itemLevel": 22,
+"requiredLevel": 17,
+"quality": 0
+},
+"2220": {
+"name": "Box Shield",
+"block": 6,
+"armor": 397,
+"itemLevel": 23,
+"requiredLevel": 18,
+"quality": 0
+},
+"2221": {
+"name": "Targe Shield",
+"block": 7,
+"armor": 469,
+"itemLevel": 28,
+"requiredLevel": 23,
+"quality": 0
+},
+"2222": {
+"name": "Tower Shield",
+"block": 8,
+"armor": 483,
+"itemLevel": 29,
+"requiredLevel": 24,
+"quality": 0
+},
+"2249": {
+"name": "Militia Buckler",
+"block": 3,
+"armor": 161,
+"itemLevel": 10,
+"requiredLevel": 0,
+"quality": 1
+},
+"2362": {
+"name": "Worn Wooden Shield",
+"block": 1,
+"armor": 5,
+"itemLevel": 1,
+"requiredLevel": 1,
+"quality": 0
+},
+"2376": {
+"name": "Worn Heater Shield",
+"block": 3,
+"armor": 161,
+"itemLevel": 10,
+"requiredLevel": 5,
+"quality": 1
+},
+"2377": {
+"name": "Round Buckler",
+"block": 3,
+"armor": 161,
+"itemLevel": 10,
+"requiredLevel": 5,
+"quality": 1
+},
+"2441": {
+"name": "Ringed Buckler",
+"block": 7,
+"armor": 413,
+"itemLevel": 22,
+"requiredLevel": 17,
+"quality": 1
+},
+"2442": {
+"name": "Reinforced Targe",
+"block": 0,
+"armor": 491,
+"itemLevel": 27,
+"requiredLevel": 22,
+"quality": 1
+},
+"2443": {
+"name": "Metal Buckler",
+"block": 14,
+"armor": 646,
+"itemLevel": 37,
+"requiredLevel": 32,
+"quality": 1
+},
+"2444": {
+"name": "Ornate Buckler",
+"block": 23,
+"armor": 1457,
+"itemLevel": 50,
+"requiredLevel": 45,
+"quality": 1
+},
+"2445": {
+"name": "Large Metal Shield",
+"block": 7,
+"armor": 413,
+"itemLevel": 22,
+"requiredLevel": 17,
+"quality": 1
+},
+"2446": {
+"name": "Kite Shield",
+"block": 9,
+"armor": 491,
+"itemLevel": 27,
+"requiredLevel": 22,
+"quality": 1
+},
+"2448": {
+"name": "Heavy Pavise",
+"block": 14,
+"armor": 646,
+"itemLevel": 37,
+"requiredLevel": 32,
+"quality": 1
+},
+"2451": {
+"name": "Crested Heater Shield",
+"block": 23,
+"armor": 1457,
+"itemLevel": 50,
+"requiredLevel": 45,
+"quality": 1
+},
+"2900": {
+"name": "Stone Buckler",
+"block": 3,
+"armor": 161,
+"itemLevel": 10,
+"requiredLevel": 0,
+"quality": 1
+},
+"2916": {
+"name": "Gold Lion Shield",
+"block": 13,
+"armor": 645,
+"itemLevel": 34,
+"requiredLevel": 0,
+"quality": 2
+},
+"3160": {
+"name": "Ironplate Buckler",
+"block": 5,
+"armor": 328,
+"itemLevel": 15,
+"requiredLevel": 0,
+"quality": 2
+},
+"3276": {
+"name": "Deathguard Buckler",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 0,
+"quality": 1
+},
+"3450": {
+"name": "Faerleia's Shield",
+"block": 5,
+"armor": 328,
+"itemLevel": 15,
+"requiredLevel": 0,
+"quality": 2
+},
+"3649": {
+"name": "Tribal Buckler",
+"block": 3,
+"armor": 189,
+"itemLevel": 11,
+"requiredLevel": 6,
+"quality": 1
+},
+"3650": {
+"name": "Battle Shield",
+"block": 3,
+"armor": 135,
+"itemLevel": 9,
+"requiredLevel": 4,
+"quality": 1
+},
+"3651": {
+"name": "Veteran Shield",
+"block": 5,
+"armor": 328,
+"itemLevel": 15,
+"requiredLevel": 10,
+"quality": 2
+},
+"3652": {
+"name": "Hunting Buckler",
+"block": 5,
+"armor": 311,
+"itemLevel": 14,
+"requiredLevel": 9,
+"quality": 2
+},
+"3653": {
+"name": "Ceremonial Buckler",
+"block": 5,
+"armor": 328,
+"itemLevel": 15,
+"requiredLevel": 10,
+"quality": 2
+},
+"3654": {
+"name": "Brackwater Shield",
+"block": 5,
+"armor": 311,
+"itemLevel": 14,
+"requiredLevel": 9,
+"quality": 2
+},
+"3655": {
+"name": "Burnished Shield",
+"block": 7,
+"armor": 428,
+"itemLevel": 21,
+"requiredLevel": 16,
+"quality": 2
+},
+"3656": {
+"name": "Lambent Scale Shield",
+"block": 10,
+"armor": 528,
+"itemLevel": 27,
+"requiredLevel": 22,
+"quality": 2
+},
+"3743": {
+"name": "Sentry Buckler",
+"block": 10,
+"armor": 545,
+"itemLevel": 28,
+"requiredLevel": 0,
+"quality": 2
+},
+"3761": {
+"name": "Deadskull Shield",
+"block": 12,
+"armor": 611,
+"itemLevel": 32,
+"requiredLevel": 0,
+"quality": 2
+},
+"3763": {
+"name": "Lunar Buckler",
+"block": 17,
+"armor": 963,
+"itemLevel": 40,
+"requiredLevel": 0,
+"quality": 2
+},
+"3816": {
+"name": "Reflective Heater",
+"block": 11,
+"armor": 583,
+"itemLevel": 36,
+"requiredLevel": 31,
+"quality": 0
+},
+"3817": {
+"name": "Reinforced Buckler",
+"block": 9,
+"armor": 540,
+"itemLevel": 33,
+"requiredLevel": 28,
+"quality": 0
+},
+"3986": {
+"name": "Protective Pavise",
+"block": 17,
+"armor": 1317,
+"itemLevel": 48,
+"requiredLevel": 43,
+"quality": 0
+},
+"3987": {
+"name": "Deflecting Tower",
+"block": 21,
+"armor": 1442,
+"itemLevel": 53,
+"requiredLevel": 48,
+"quality": 0
+},
+"3989": {
+"name": "Blocking Targe",
+"block": 14,
+"armor": 1015,
+"itemLevel": 42,
+"requiredLevel": 37,
+"quality": 0
+},
+"3990": {
+"name": "Crested Buckler",
+"block": 23,
+"armor": 1517,
+"itemLevel": 56,
+"requiredLevel": 51,
+"quality": 0
+},
+"4064": {
+"name": "Emblazoned Buckler",
+"block": 11,
+"armor": 578,
+"itemLevel": 30,
+"requiredLevel": 25,
+"quality": 2
+},
+"4065": {
+"name": "Combat Shield",
+"block": 14,
+"armor": 678,
+"itemLevel": 36,
+"requiredLevel": 31,
+"quality": 2
+},
+"4066": {
+"name": "Insignia Buckler",
+"block": 14,
+"armor": 661,
+"itemLevel": 35,
+"requiredLevel": 30,
+"quality": 2
+},
+"4067": {
+"name": "Glyphed Buckler",
+"block": 16,
+"armor": 728,
+"itemLevel": 39,
+"requiredLevel": 34,
+"quality": 2
+},
+"4068": {
+"name": "Chief Brigadier Shield",
+"block": 17,
+"armor": 963,
+"itemLevel": 40,
+"requiredLevel": 35,
+"quality": 2
+},
+"4069": {
+"name": "Blackforge Buckler",
+"block": 22,
+"armor": 1465,
+"itemLevel": 47,
+"requiredLevel": 42,
+"quality": 2
+},
+"4070": {
+"name": "Jouster's Crest",
+"block": 17,
+"armor": 1101,
+"itemLevel": 41,
+"requiredLevel": 36,
+"quality": 2
+},
+"4115": {
+"name": "Grom'gol Buckler",
+"block": 15,
+"armor": 695,
+"itemLevel": 37,
+"requiredLevel": 0,
+"quality": 2
+},
+"4129": {
+"name": "Collection Plate",
+"block": 20,
+"armor": 1380,
+"itemLevel": 44,
+"requiredLevel": 0,
+"quality": 2
+},
+"4263": {
+"name": "Standard Issue Shield",
+"block": 3,
+"armor": 161,
+"itemLevel": 10,
+"requiredLevel": 5,
+"quality": 1
+},
+"4290": {
+"name": "Dust Bowl",
+"block": 6,
+"armor": 378,
+"itemLevel": 18,
+"requiredLevel": 13,
+"quality": 2
+},
+"4444": {
+"name": "Black Husk Shield",
+"block": 9,
+"armor": 478,
+"itemLevel": 24,
+"requiredLevel": 19,
+"quality": 2
+},
+"4477": {
+"name": "Nefarious Buckler",
+"block": 13,
+"armor": 645,
+"itemLevel": 34,
+"requiredLevel": 29,
+"quality": 2
+},
+"4507": {
+"name": "Pit Fighter's Shield",
+"block": 18,
+"armor": 1148,
+"itemLevel": 42,
+"requiredLevel": 0,
+"quality": 2
+},
+"4652": {
+"name": "Salbac Shield",
+"block": 20,
+"armor": 1408,
+"itemLevel": 45,
+"requiredLevel": 0,
+"quality": 2
+},
+"4820": {
+"name": "Guardian Buckler",
+"block": 9,
+"armor": 495,
+"itemLevel": 25,
+"requiredLevel": 20,
+"quality": 2
+},
+"4821": {
+"name": "Bear Buckler",
+"block": 8,
+"armor": 461,
+"itemLevel": 23,
+"requiredLevel": 18,
+"quality": 2
+},
+"4822": {
+"name": "Owl's Disk",
+"block": 8,
+"armor": 461,
+"itemLevel": 23,
+"requiredLevel": 18,
+"quality": 2
+},
+"4911": {
+"name": "Thick Bark Buckler",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 0,
+"quality": 1
+},
+"4937": {
+"name": "Charging Buckler",
+"block": 3,
+"armor": 135,
+"itemLevel": 9,
+"requiredLevel": 0,
+"quality": 1
+},
+"4967": {
+"name": "Tribal Warrior's Shield",
+"block": 3,
+"armor": 189,
+"itemLevel": 11,
+"requiredLevel": 0,
+"quality": 1
+},
+"4975": {
+"name": "Vigilant Buckler",
+"block": 16,
+"armor": 728,
+"itemLevel": 39,
+"requiredLevel": 0,
+"quality": 2
+},
+"5094": {
+"name": "Razormane War Shield",
+"block": 8,
+"armor": 444,
+"itemLevel": 24,
+"requiredLevel": 19,
+"quality": 1
+},
+"5302": {
+"name": "Cobalt Buckler",
+"block": 7,
+"armor": 411,
+"itemLevel": 20,
+"requiredLevel": 0,
+"quality": 2
+},
+"5325": {
+"name": "Welding Shield",
+"block": 6,
+"armor": 345,
+"itemLevel": 16,
+"requiredLevel": 0,
+"quality": 2
+},
+"5357": {
+"name": "Ward of the Vale",
+"block": 10,
+"armor": 528,
+"itemLevel": 27,
+"requiredLevel": 0,
+"quality": 2
+},
+"5395": {
+"name": "Woodland Shield",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 0,
+"quality": 1
+},
+"5443": {
+"name": "Gold-plated Buckler",
+"block": 9,
+"armor": 471,
+"itemLevel": 20,
+"requiredLevel": 15,
+"quality": 3
+},
+"5593": {
+"name": "Crag Buckler",
+"block": 3,
+"armor": 189,
+"itemLevel": 11,
+"requiredLevel": 0,
+"quality": 1
+},
+"5940": {
+"name": "Bone Buckler",
+"block": 4,
+"armor": 220,
+"itemLevel": 12,
+"requiredLevel": 0,
+"quality": 1
+},
+"6078": {
+"name": "Pikeman Shield",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 0,
+"quality": 1
+},
+"6176": {
+"name": "Dwarven Kite Shield",
+"block": 1,
+"armor": 55,
+"itemLevel": 5,
+"requiredLevel": 0,
+"quality": 1
+},
+"6187": {
+"name": "Dwarven Defender",
+"block": 6,
+"armor": 361,
+"itemLevel": 17,
+"requiredLevel": 0,
+"quality": 2
+},
+"6203": {
+"name": "Thuggish Shield",
+"block": 3,
+"armor": 189,
+"itemLevel": 11,
+"requiredLevel": 6,
+"quality": 1
+},
+"6223": {
+"name": "Crest of Darkshire",
+"block": 14,
+"armor": 661,
+"itemLevel": 35,
+"requiredLevel": 0,
+"quality": 2
+},
+"6320": {
+"name": "Commander's Crest",
+"block": 13,
+"armor": 623,
+"itemLevel": 28,
+"requiredLevel": 23,
+"quality": 3
+},
+"6380": {
+"name": "Inscribed Buckler",
+"block": 6,
+"armor": 378,
+"itemLevel": 18,
+"requiredLevel": 13,
+"quality": 2
+},
+"6383": {
+"name": "Forest Buckler",
+"block": 9,
+"armor": 478,
+"itemLevel": 24,
+"requiredLevel": 19,
+"quality": 2
+},
+"6400": {
+"name": "Glimmering Shield",
+"block": 12,
+"armor": 595,
+"itemLevel": 31,
+"requiredLevel": 26,
+"quality": 2
+},
+"6447": {
+"name": "Worn Turtle Shell Shield",
+"block": 6,
+"armor": 412,
+"itemLevel": 20,
+"requiredLevel": 15,
+"quality": 1
+},
+"6559": {
+"name": "Bard's Buckler",
+"block": 6,
+"armor": 345,
+"itemLevel": 16,
+"requiredLevel": 11,
+"quality": 2
+},
+"6560": {
+"name": "Soldier's Shield",
+"block": 6,
+"armor": 361,
+"itemLevel": 17,
+"requiredLevel": 12,
+"quality": 2
+},
+"6571": {
+"name": "Scouting Buckler",
+"block": 8,
+"armor": 445,
+"itemLevel": 22,
+"requiredLevel": 17,
+"quality": 2
+},
+"6572": {
+"name": "Defender Shield",
+"block": 8,
+"armor": 461,
+"itemLevel": 23,
+"requiredLevel": 18,
+"quality": 2
+},
+"6598": {
+"name": "Dervish Buckler",
+"block": 10,
+"armor": 545,
+"itemLevel": 28,
+"requiredLevel": 23,
+"quality": 2
+},
+"6599": {
+"name": "Battleforge Shield",
+"block": 11,
+"armor": 561,
+"itemLevel": 29,
+"requiredLevel": 24,
+"quality": 2
+},
+"6630": {
+"name": "Seedcloud Buckler",
+"block": 11,
+"armor": 566,
+"itemLevel": 25,
+"requiredLevel": 20,
+"quality": 3
+},
+"6676": {
+"name": "Constable Buckler",
+"block": 10,
+"armor": 528,
+"itemLevel": 27,
+"requiredLevel": 0,
+"quality": 2
+},
+"6694": {
+"name": "Heart of Agamaggan",
+"block": 17,
+"armor": 776,
+"itemLevel": 36,
+"requiredLevel": 31,
+"quality": 3
+},
+"6725": {
+"name": "Marbled Buckler",
+"block": 17,
+"armor": 775,
+"itemLevel": 36,
+"requiredLevel": 0,
+"quality": 3
+},
+"6746": {
+"name": "Basalt Buckler",
+"block": 17,
+"armor": 963,
+"itemLevel": 40,
+"requiredLevel": 0,
+"quality": 2
+},
+"6828": {
+"name": "Visionary Buckler",
+"block": 15,
+"armor": 711,
+"itemLevel": 38,
+"requiredLevel": 0,
+"quality": 2
+},
+"6970": {
+"name": "Furen's Favor",
+"block": 7,
+"armor": 411,
+"itemLevel": 20,
+"requiredLevel": 0,
+"quality": 2
+},
+"7002": {
+"name": "Arctic Buckler",
+"block": 13,
+"armor": 642,
+"itemLevel": 29,
+"requiredLevel": 0,
+"quality": 3
+},
+"7108": {
+"name": "Infantry Shield",
+"block": 4,
+"armor": 207,
+"itemLevel": 11,
+"requiredLevel": 6,
+"quality": 2
+},
+"7109": {
+"name": "Pioneer Buckler",
+"block": 3,
+"armor": 135,
+"itemLevel": 9,
+"requiredLevel": 4,
+"quality": 1
+},
+"7120": {
+"name": "Ruga's Bulwark",
+"block": 7,
+"armor": 411,
+"itemLevel": 20,
+"requiredLevel": 0,
+"quality": 2
+},
+"7330": {
+"name": "Infiltrator Buckler",
+"block": 13,
+"armor": 628,
+"itemLevel": 33,
+"requiredLevel": 28,
+"quality": 2
+},
+"7331": {
+"name": "Phalanx Shield",
+"block": 13,
+"armor": 645,
+"itemLevel": 34,
+"requiredLevel": 29,
+"quality": 2
+},
+"7463": {
+"name": "Sentinel Buckler",
+"block": 15,
+"armor": 711,
+"itemLevel": 38,
+"requiredLevel": 33,
+"quality": 2
+},
+"7465": {
+"name": "Knight's Crest",
+"block": 16,
+"armor": 728,
+"itemLevel": 39,
+"requiredLevel": 34,
+"quality": 2
+},
+"7495": {
+"name": "Captain's Buckler",
+"block": 20,
+"armor": 1380,
+"itemLevel": 44,
+"requiredLevel": 39,
+"quality": 2
+},
+"7496": {
+"name": "Field Plate Shield",
+"block": 19,
+"armor": 1257,
+"itemLevel": 43,
+"requiredLevel": 38,
+"quality": 2
+},
+"7536": {
+"name": "Champion's Wall Shield",
+"block": 23,
+"armor": 1493,
+"itemLevel": 48,
+"requiredLevel": 43,
+"quality": 2
+},
+"7537": {
+"name": "Gothic Shield",
+"block": 23,
+"armor": 1521,
+"itemLevel": 49,
+"requiredLevel": 44,
+"quality": 2
+},
+"7726": {
+"name": "Aegis of the Scarlet Commander",
+"block": 23,
+"armor": 1548,
+"itemLevel": 44,
+"requiredLevel": 39,
+"quality": 3
+},
+"7747": {
+"name": "Vile Protector",
+"block": 17,
+"armor": 1051,
+"itemLevel": 41,
+"requiredLevel": 0,
+"quality": 2
+},
+"7748": {
+"name": "Forcestone Buckler",
+"block": 20,
+"armor": 1408,
+"itemLevel": 45,
+"requiredLevel": 0,
+"quality": 2
+},
+"7787": {
+"name": "Resplendent Guardian",
+"block": 14,
+"armor": 680,
+"itemLevel": 31,
+"requiredLevel": 26,
+"quality": 3
+},
+"8134": {
+"name": "Myrmidon's Defender",
+"block": 25,
+"armor": 1578,
+"itemLevel": 51,
+"requiredLevel": 46,
+"quality": 2
+},
+"8135": {
+"name": "Chromite Shield",
+"block": 21,
+"armor": 1436,
+"itemLevel": 46,
+"requiredLevel": 41,
+"quality": 2
+},
+"8275": {
+"name": "Ebonhold Buckler",
+"block": 30,
+"armor": 1720,
+"itemLevel": 56,
+"requiredLevel": 51,
+"quality": 2
+},
+"8282": {
+"name": "Valorous Shield",
+"block": 25,
+"armor": 1578,
+"itemLevel": 51,
+"requiredLevel": 46,
+"quality": 2
+},
+"8313": {
+"name": "Hero's Buckler",
+"block": 36,
+"armor": 1890,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 2
+},
+"8320": {
+"name": "Alabaster Shield",
+"block": 31,
+"armor": 1748,
+"itemLevel": 57,
+"requiredLevel": 52,
+"quality": 2
+},
+"9403": {
+"name": "Battered Viking Shield",
+"block": 15,
+"armor": 907,
+"itemLevel": 40,
+"requiredLevel": 35,
+"quality": 1
+},
+"9404": {
+"name": "Olaf's All Purpose Shield",
+"block": 22,
+"armor": 1287,
+"itemLevel": 42,
+"requiredLevel": 37,
+"quality": 3
+},
+"9444": {
+"name": "Techbot CPU Shell",
+"block": 9,
+"armor": 475,
+"itemLevel": 26,
+"requiredLevel": 21,
+"quality": 1
+},
+"9458": {
+"name": "Thermaplugg's Central Core",
+"block": 18,
+"armor": 795,
+"itemLevel": 37,
+"requiredLevel": 32,
+"quality": 3
+},
+"9522": {
+"name": "Energized Stone Circle",
+"block": 14,
+"armor": 678,
+"itemLevel": 36,
+"requiredLevel": 0,
+"quality": 2
+},
+"9607": {
+"name": "Bastion of Stormwind",
+"block": 9,
+"armor": 495,
+"itemLevel": 25,
+"requiredLevel": 0,
+"quality": 2
+},
+"9643": {
+"name": "Optomatic Deflector",
+"block": 25,
+"armor": 1578,
+"itemLevel": 51,
+"requiredLevel": 0,
+"quality": 2
+},
+"9661": {
+"name": "Earthclasp Barrier",
+"block": 19,
+"armor": 1257,
+"itemLevel": 43,
+"requiredLevel": 0,
+"quality": 2
+},
+"9706": {
+"name": "Tharg's Disk",
+"block": 19,
+"armor": 1257,
+"itemLevel": 43,
+"requiredLevel": 0,
+"quality": 2
+},
+"9753": {
+"name": "Gypsy Buckler",
+"block": 4,
+"armor": 239,
+"itemLevel": 12,
+"requiredLevel": 7,
+"quality": 2
+},
+"9764": {
+"name": "Cadet Shield",
+"block": 5,
+"armor": 274,
+"itemLevel": 13,
+"requiredLevel": 8,
+"quality": 2
+},
+"9778": {
+"name": "Bandit Buckler",
+"block": 7,
+"armor": 411,
+"itemLevel": 20,
+"requiredLevel": 15,
+"quality": 2
+},
+"9790": {
+"name": "Raider's Shield",
+"block": 7,
+"armor": 395,
+"itemLevel": 19,
+"requiredLevel": 14,
+"quality": 2
+},
+"9804": {
+"name": "Superior Buckler",
+"block": 9,
+"armor": 511,
+"itemLevel": 26,
+"requiredLevel": 21,
+"quality": 2
+},
+"9816": {
+"name": "Fortified Shield",
+"block": 9,
+"armor": 495,
+"itemLevel": 25,
+"requiredLevel": 20,
+"quality": 2
+},
+"9830": {
+"name": "Scaled Shield",
+"block": 12,
+"armor": 611,
+"itemLevel": 32,
+"requiredLevel": 27,
+"quality": 2
+},
+"9843": {
+"name": "Banded Shield",
+"block": 13,
+"armor": 628,
+"itemLevel": 33,
+"requiredLevel": 28,
+"quality": 2
+},
+"9858": {
+"name": "Archer's Buckler",
+"block": 14,
+"armor": 678,
+"itemLevel": 36,
+"requiredLevel": 31,
+"quality": 2
+},
+"9873": {
+"name": "Renegade Shield",
+"block": 15,
+"armor": 695,
+"itemLevel": 37,
+"requiredLevel": 32,
+"quality": 2
+},
+"9899": {
+"name": "Jazeraint Shield",
+"block": 18,
+"armor": 1148,
+"itemLevel": 42,
+"requiredLevel": 37,
+"quality": 2
+},
+"9918": {
+"name": "Brigade Defender",
+"block": 20,
+"armor": 1408,
+"itemLevel": 45,
+"requiredLevel": 40,
+"quality": 2
+},
+"9935": {
+"name": "Embossed Plate Shield",
+"block": 20,
+"armor": 1408,
+"itemLevel": 45,
+"requiredLevel": 40,
+"quality": 2
+},
+"9958": {
+"name": "Warmonger's Buckler",
+"block": 24,
+"armor": 1550,
+"itemLevel": 50,
+"requiredLevel": 45,
+"quality": 2
+},
+"9974": {
+"name": "Overlord's Shield",
+"block": 26,
+"armor": 1606,
+"itemLevel": 52,
+"requiredLevel": 47,
+"quality": 2
+},
+"10078": {
+"name": "Lord's Crest",
+"block": 27,
+"armor": 1635,
+"itemLevel": 53,
+"requiredLevel": 48,
+"quality": 2
+},
+"10093": {
+"name": "Revenant Deflector",
+"block": 28,
+"armor": 1663,
+"itemLevel": 54,
+"requiredLevel": 49,
+"quality": 2
+},
+"10158": {
+"name": "Mercurial Guard",
+"block": 37,
+"armor": 1946,
+"itemLevel": 64,
+"requiredLevel": 59,
+"quality": 2
+},
+"10195": {
+"name": "Crusader's Shield",
+"block": 29,
+"armor": 1691,
+"itemLevel": 55,
+"requiredLevel": 50,
+"quality": 2
+},
+"10204": {
+"name": "Heavy Lamellar Shield",
+"block": 29,
+"armor": 1691,
+"itemLevel": 55,
+"requiredLevel": 50,
+"quality": 2
+},
+"10271": {
+"name": "Masterwork Shield",
+"block": 38,
+"armor": 1975,
+"itemLevel": 65,
+"requiredLevel": 60,
+"quality": 2
+},
+"10362": {
+"name": "Ornate Shield",
+"block": 32,
+"armor": 1776,
+"itemLevel": 58,
+"requiredLevel": 53,
+"quality": 2
+},
+"10363": {
+"name": "Engraved Wall",
+"block": 34,
+"armor": 1833,
+"itemLevel": 60,
+"requiredLevel": 55,
+"quality": 2
+},
+"10364": {
+"name": "Templar Shield",
+"block": 32,
+"armor": 1776,
+"itemLevel": 58,
+"requiredLevel": 53,
+"quality": 2
+},
+"10365": {
+"name": "Emerald Shield",
+"block": 33,
+"armor": 1805,
+"itemLevel": 59,
+"requiredLevel": 54,
+"quality": 2
+},
+"10366": {
+"name": "Demon Guard",
+"block": 36,
+"armor": 1918,
+"itemLevel": 63,
+"requiredLevel": 58,
+"quality": 2
+},
+"10367": {
+"name": "Hyperion Shield",
+"block": 38,
+"armor": 1975,
+"itemLevel": 65,
+"requiredLevel": 60,
+"quality": 2
+},
+"10686": {
+"name": "Aegis of Battle",
+"block": 29,
+"armor": 1691,
+"itemLevel": 55,
+"requiredLevel": 0,
+"quality": 2
+},
+"10767": {
+"name": "Savage Boar's Guard",
+"block": 22,
+"armor": 1287,
+"itemLevel": 42,
+"requiredLevel": 37,
+"quality": 3
+},
+"10835": {
+"name": "Crest of Supremacy",
+"block": 35,
+"armor": 1930,
+"itemLevel": 56,
+"requiredLevel": 51,
+"quality": 3
+},
+"11631": {
+"name": "Stoneshell Guard",
+"block": 31,
+"armor": 1903,
+"itemLevel": 52,
+"requiredLevel": 47,
+"quality": 3
+},
+"11785": {
+"name": "Rock Golem Bulwark",
+"block": 36,
+"armor": 1994,
+"itemLevel": 58,
+"requiredLevel": 53,
+"quality": 3
+},
+"11915": {
+"name": "Shizzle's Drizzle Blocker",
+"block": 29,
+"armor": 1691,
+"itemLevel": 55,
+"requiredLevel": 0,
+"quality": 2
+},
+"12602": {
+"name": "Draconian Deflector",
+"block": 40,
+"armor": 2153,
+"itemLevel": 63,
+"requiredLevel": 58,
+"quality": 3
+},
+"12997": {
+"name": "Redbeard Crest",
+"block": 11,
+"armor": 547,
+"itemLevel": 24,
+"requiredLevel": 19,
+"quality": 3
+},
+"13079": {
+"name": "Shield of Thorsen",
+"block": 14,
+"armor": 711,
+"itemLevel": 30,
+"requiredLevel": 25,
+"quality": 3
+},
+"13081": {
+"name": "Skullance Shield",
+"block": 19,
+"armor": 814,
+"itemLevel": 38,
+"requiredLevel": 33,
+"quality": 3
+},
+"13082": {
+"name": "Mountainside Buckler",
+"block": 25,
+"armor": 1612,
+"itemLevel": 46,
+"requiredLevel": 41,
+"quality": 3
+},
+"13083": {
+"name": "Garrett Family Crest",
+"block": 39,
+"armor": 2121,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 3
+},
+"13205": {
+"name": "Rhombeard Protector",
+"block": 38,
+"armor": 2089,
+"itemLevel": 61,
+"requiredLevel": 56,
+"quality": 3
+},
+"13243": {
+"name": "Argent Defender",
+"block": 39,
+"armor": 2121,
+"itemLevel": 62,
+"requiredLevel": 0,
+"quality": 3
+},
+"13245": {
+"name": "Kresh's Back",
+"block": 9,
+"armor": 471,
+"itemLevel": 20,
+"requiredLevel": 15,
+"quality": 3
+},
+"13254": {
+"name": "Astral Guard",
+"block": 35,
+"armor": 1930,
+"itemLevel": 56,
+"requiredLevel": 51,
+"quality": 3
+},
+"13375": {
+"name": "Crest of Retribution",
+"block": 38,
+"armor": 2057,
+"itemLevel": 60,
+"requiredLevel": 55,
+"quality": 3
+},
+"13529": {
+"name": "Husk of Nerub'enkan",
+"block": 38,
+"armor": 2089,
+"itemLevel": 61,
+"requiredLevel": 56,
+"quality": 3
+},
+"14002": {
+"name": "Darrowshire Strongguard",
+"block": 40,
+"armor": 2153,
+"itemLevel": 63,
+"requiredLevel": 0,
+"quality": 3
+},
+"14528": {
+"name": "Rattlecage Buckler",
+"block": 39,
+"armor": 2121,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 3
+},
+"14607": {
+"name": "Hawkeye's Buckler",
+"block": 15,
+"armor": 695,
+"itemLevel": 37,
+"requiredLevel": 32,
+"quality": 2
+},
+"14608": {
+"name": "Dokebi Buckler",
+"block": 12,
+"armor": 595,
+"itemLevel": 31,
+"requiredLevel": 26,
+"quality": 2
+},
+"14729": {
+"name": "War Paint Shield",
+"block": 7,
+"armor": 411,
+"itemLevel": 20,
+"requiredLevel": 15,
+"quality": 2
+},
+"14777": {
+"name": "Ravager's Shield",
+"block": 20,
+"armor": 1380,
+"itemLevel": 44,
+"requiredLevel": 39,
+"quality": 2
+},
+"14780": {
+"name": "Khan's Buckler",
+"block": 23,
+"armor": 1521,
+"itemLevel": 49,
+"requiredLevel": 44,
+"quality": 2
+},
+"14790": {
+"name": "Protector Buckler",
+"block": 28,
+"armor": 1663,
+"itemLevel": 54,
+"requiredLevel": 49,
+"quality": 2
+},
+"14800": {
+"name": "Bloodlust Buckler",
+"block": 33,
+"armor": 1805,
+"itemLevel": 59,
+"requiredLevel": 54,
+"quality": 2
+},
+"14812": {
+"name": "Warstrike Buckler",
+"block": 37,
+"armor": 1946,
+"itemLevel": 64,
+"requiredLevel": 59,
+"quality": 2
+},
+"14825": {
+"name": "Symbolic Crest",
+"block": 19,
+"armor": 1257,
+"itemLevel": 43,
+"requiredLevel": 38,
+"quality": 2
+},
+"14842": {
+"name": "Tyrant's Shield",
+"block": 23,
+"armor": 1493,
+"itemLevel": 48,
+"requiredLevel": 43,
+"quality": 2
+},
+"14852": {
+"name": "Sunscale Shield",
+"block": 28,
+"armor": 1663,
+"itemLevel": 54,
+"requiredLevel": 49,
+"quality": 2
+},
+"14902": {
+"name": "Saltstone Shield",
+"block": 17,
+"armor": 1051,
+"itemLevel": 41,
+"requiredLevel": 36,
+"quality": 2
+},
+"14912": {
+"name": "Brutish Shield",
+"block": 24,
+"armor": 1550,
+"itemLevel": 50,
+"requiredLevel": 45,
+"quality": 2
+},
+"14916": {
+"name": "Jade Deflector",
+"block": 27,
+"armor": 1635,
+"itemLevel": 53,
+"requiredLevel": 48,
+"quality": 2
+},
+"14930": {
+"name": "Lofty Shield",
+"block": 31,
+"armor": 1748,
+"itemLevel": 57,
+"requiredLevel": 52,
+"quality": 2
+},
+"14947": {
+"name": "Warbringer's Shield",
+"block": 21,
+"armor": 1436,
+"itemLevel": 46,
+"requiredLevel": 41,
+"quality": 2
+},
+"14954": {
+"name": "Bloodforged Shield",
+"block": 25,
+"armor": 1578,
+"itemLevel": 51,
+"requiredLevel": 46,
+"quality": 2
+},
+"14964": {
+"name": "High Chief's Shield",
+"block": 30,
+"armor": 1720,
+"itemLevel": 56,
+"requiredLevel": 51,
+"quality": 2
+},
+"14973": {
+"name": "Glorious Shield",
+"block": 34,
+"armor": 1833,
+"itemLevel": 60,
+"requiredLevel": 55,
+"quality": 2
+},
+"14982": {
+"name": "Exalted Shield",
+"block": 38,
+"armor": 1975,
+"itemLevel": 65,
+"requiredLevel": 60,
+"quality": 2
+},
+"15006": {
+"name": "Primal Buckler",
+"block": 3,
+"armor": 135,
+"itemLevel": 9,
+"requiredLevel": 4,
+"quality": 1
+},
+"15014": {
+"name": "Lupine Buckler",
+"block": 6,
+"armor": 361,
+"itemLevel": 17,
+"requiredLevel": 12,
+"quality": 2
+},
+"15113": {
+"name": "Rigid Buckler",
+"block": 8,
+"armor": 461,
+"itemLevel": 23,
+"requiredLevel": 18,
+"quality": 2
+},
+"15123": {
+"name": "Robust Buckler",
+"block": 10,
+"armor": 545,
+"itemLevel": 28,
+"requiredLevel": 23,
+"quality": 2
+},
+"15133": {
+"name": "Cutthroat's Buckler",
+"block": 13,
+"armor": 628,
+"itemLevel": 33,
+"requiredLevel": 28,
+"quality": 2
+},
+"15145": {
+"name": "Ghostwalker Buckler",
+"block": 14,
+"armor": 678,
+"itemLevel": 36,
+"requiredLevel": 31,
+"quality": 2
+},
+"15207": {
+"name": "Steelcap Shield",
+"block": 7,
+"armor": 411,
+"itemLevel": 20,
+"requiredLevel": 0,
+"quality": 2
+},
+"15298": {
+"name": "Grizzly Buckler",
+"block": 5,
+"armor": 274,
+"itemLevel": 13,
+"requiredLevel": 8,
+"quality": 2
+},
+"15307": {
+"name": "Feral Buckler",
+"block": 7,
+"armor": 395,
+"itemLevel": 19,
+"requiredLevel": 14,
+"quality": 2
+},
+"15332": {
+"name": "Wrangler's Buckler",
+"block": 10,
+"armor": 528,
+"itemLevel": 27,
+"requiredLevel": 22,
+"quality": 2
+},
+"15342": {
+"name": "Pathfinder Guard",
+"block": 11,
+"armor": 578,
+"itemLevel": 30,
+"requiredLevel": 25,
+"quality": 2
+},
+"15352": {
+"name": "Headhunter's Buckler",
+"block": 13,
+"armor": 645,
+"itemLevel": 34,
+"requiredLevel": 29,
+"quality": 2
+},
+"15367": {
+"name": "Trickster's Protector",
+"block": 16,
+"armor": 728,
+"itemLevel": 39,
+"requiredLevel": 34,
+"quality": 2
+},
+"15466": {
+"name": "Clink Shield",
+"block": 10,
+"armor": 545,
+"itemLevel": 28,
+"requiredLevel": 0,
+"quality": 2
+},
+"15478": {
+"name": "Charger's Shield",
+"block": 2,
+"armor": 112,
+"itemLevel": 8,
+"requiredLevel": 3,
+"quality": 1
+},
+"15486": {
+"name": "War Torn Shield",
+"block": 4,
+"armor": 239,
+"itemLevel": 12,
+"requiredLevel": 7,
+"quality": 2
+},
+"15494": {
+"name": "Bloodspattered Shield",
+"block": 6,
+"armor": 378,
+"itemLevel": 18,
+"requiredLevel": 13,
+"quality": 2
+},
+"15504": {
+"name": "Outrunner's Shield",
+"block": 8,
+"armor": 445,
+"itemLevel": 22,
+"requiredLevel": 17,
+"quality": 2
+},
+"15512": {
+"name": "Grunt's Shield",
+"block": 9,
+"armor": 478,
+"itemLevel": 24,
+"requiredLevel": 19,
+"quality": 2
+},
+"15522": {
+"name": "Spiked Chain Shield",
+"block": 11,
+"armor": 561,
+"itemLevel": 29,
+"requiredLevel": 24,
+"quality": 2
+},
+"15530": {
+"name": "Sentry's Shield",
+"block": 12,
+"armor": 595,
+"itemLevel": 31,
+"requiredLevel": 26,
+"quality": 2
+},
+"15543": {
+"name": "Wicked Chain Shield",
+"block": 13,
+"armor": 645,
+"itemLevel": 34,
+"requiredLevel": 29,
+"quality": 2
+},
+"15552": {
+"name": "Thick Scale Shield",
+"block": 14,
+"armor": 678,
+"itemLevel": 36,
+"requiredLevel": 31,
+"quality": 2
+},
+"15563": {
+"name": "Pillager's Shield",
+"block": 15,
+"armor": 695,
+"itemLevel": 37,
+"requiredLevel": 32,
+"quality": 2
+},
+"15569": {
+"name": "Marauder's Crest",
+"block": 17,
+"armor": 963,
+"itemLevel": 40,
+"requiredLevel": 35,
+"quality": 2
+},
+"15584": {
+"name": "Sparkleshell Shield",
+"block": 17,
+"armor": 1051,
+"itemLevel": 41,
+"requiredLevel": 36,
+"quality": 2
+},
+"15592": {
+"name": "Steadfast Buckler",
+"block": 19,
+"armor": 1257,
+"itemLevel": 43,
+"requiredLevel": 38,
+"quality": 2
+},
+"15604": {
+"name": "Ancient Defender",
+"block": 21,
+"armor": 1436,
+"itemLevel": 46,
+"requiredLevel": 41,
+"quality": 2
+},
+"15618": {
+"name": "Bonelink Wall Shield",
+"block": 22,
+"armor": 1465,
+"itemLevel": 47,
+"requiredLevel": 42,
+"quality": 2
+},
+"15621": {
+"name": "Gryphon Mail Buckler",
+"block": 25,
+"armor": 1578,
+"itemLevel": 51,
+"requiredLevel": 46,
+"quality": 2
+},
+"15633": {
+"name": "Formidable Crest",
+"block": 26,
+"armor": 1606,
+"itemLevel": 52,
+"requiredLevel": 47,
+"quality": 2
+},
+"15648": {
+"name": "Ironhide Shield",
+"block": 30,
+"armor": 1720,
+"itemLevel": 56,
+"requiredLevel": 51,
+"quality": 2
+},
+"15657": {
+"name": "Merciless Shield",
+"block": 31,
+"armor": 1748,
+"itemLevel": 57,
+"requiredLevel": 52,
+"quality": 2
+},
+"15667": {
+"name": "Impenetrable Wall",
+"block": 35,
+"armor": 1861,
+"itemLevel": 61,
+"requiredLevel": 56,
+"quality": 2
+},
+"15675": {
+"name": "Magnificent Guard",
+"block": 36,
+"armor": 1890,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 2
+},
+"15687": {
+"name": "Triumphant Shield",
+"block": 38,
+"armor": 1975,
+"itemLevel": 65,
+"requiredLevel": 60,
+"quality": 2
+},
+"15695": {
+"name": "Studded Ring Shield",
+"block": 15,
+"armor": 711,
+"itemLevel": 38,
+"requiredLevel": 0,
+"quality": 2
+},
+"15865": {
+"name": "Anchorhold Buckler",
+"block": 16,
+"armor": 728,
+"itemLevel": 39,
+"requiredLevel": 0,
+"quality": 2
+},
+"15887": {
+"name": "Heroic Guard",
+"block": 36,
+"armor": 1890,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 2
+},
+"15890": {
+"name": "Vanguard Shield",
+"block": 33,
+"armor": 1805,
+"itemLevel": 59,
+"requiredLevel": 54,
+"quality": 2
+},
+"15891": {
+"name": "Hulking Shield",
+"block": 9,
+"armor": 511,
+"itemLevel": 26,
+"requiredLevel": 21,
+"quality": 2
+},
+"15892": {
+"name": "Slayer's Shield",
+"block": 12,
+"armor": 611,
+"itemLevel": 32,
+"requiredLevel": 27,
+"quality": 2
+},
+"15893": {
+"name": "Prospector's Buckler",
+"block": 7,
+"armor": 428,
+"itemLevel": 21,
+"requiredLevel": 16,
+"quality": 2
+},
+"15894": {
+"name": "Bristlebark Buckler",
+"block": 9,
+"armor": 495,
+"itemLevel": 25,
+"requiredLevel": 20,
+"quality": 2
+},
+"15895": {
+"name": "Burnt Buckler",
+"block": 2,
+"armor": 112,
+"itemLevel": 8,
+"requiredLevel": 3,
+"quality": 1
+},
+"15943": {
+"name": "Imbued Shield",
+"block": 35,
+"armor": 1861,
+"itemLevel": 61,
+"requiredLevel": 56,
+"quality": 2
+},
+"15990": {
+"name": "Enduring Shield",
+"block": 16,
+"armor": 728,
+"itemLevel": 39,
+"requiredLevel": 34,
+"quality": 2
+},
+"15991": {
+"name": "Warleader's Shield",
+"block": 36,
+"armor": 1918,
+"itemLevel": 63,
+"requiredLevel": 58,
+"quality": 2
+},
+"16660": {
+"name": "Driftmire Shield",
+"block": 10,
+"armor": 528,
+"itemLevel": 27,
+"requiredLevel": 0,
+"quality": 2
+},
+"16788": {
+"name": "Captain Rackmore's Wheel",
+"block": 14,
+"armor": 678,
+"itemLevel": 36,
+"requiredLevel": 0,
+"quality": 2
+},
+"16998": {
+"name": "Sacred Protector",
+"block": 39,
+"armor": 2121,
+"itemLevel": 62,
+"requiredLevel": 0,
+"quality": 3
+},
+"17066": {
+"name": "Drillborer Disk",
+"block": 46,
+"armor": 2539,
+"itemLevel": 67,
+"requiredLevel": 60,
+"quality": 4
+},
+"17106": {
+"name": "Malistar's Defender",
+"block": 52,
+"armor": 2822,
+"itemLevel": 75,
+"requiredLevel": 60,
+"quality": 4
+},
+"17183": {
+"name": "Dented Buckler",
+"block": 1,
+"armor": 29,
+"itemLevel": 3,
+"requiredLevel": 1,
+"quality": 1
+},
+"17184": {
+"name": "Small Shield",
+"block": 1,
+"armor": 29,
+"itemLevel": 3,
+"requiredLevel": 1,
+"quality": 1
+},
+"17185": {
+"name": "Round Buckler",
+"block": 2,
+"armor": 112,
+"itemLevel": 8,
+"requiredLevel": 3,
+"quality": 1
+},
+"17186": {
+"name": "Small Targe",
+"block": 2,
+"armor": 112,
+"itemLevel": 8,
+"requiredLevel": 3,
+"quality": 1
+},
+"17187": {
+"name": "Banded Buckler",
+"block": 4,
+"armor": 289,
+"itemLevel": 14,
+"requiredLevel": 9,
+"quality": 1
+},
+"17188": {
+"name": "Ringed Buckler",
+"block": 6,
+"armor": 367,
+"itemLevel": 19,
+"requiredLevel": 14,
+"quality": 1
+},
+"17189": {
+"name": "Metal Buckler",
+"block": 12,
+"armor": 599,
+"itemLevel": 34,
+"requiredLevel": 29,
+"quality": 1
+},
+"17190": {
+"name": "Ornate Buckler",
+"block": 20,
+"armor": 1377,
+"itemLevel": 47,
+"requiredLevel": 42,
+"quality": 1
+},
+"17192": {
+"name": "Reinforced Targe",
+"block": 8,
+"armor": 444,
+"itemLevel": 24,
+"requiredLevel": 19,
+"quality": 1
+},
+"17508": {
+"name": "Forcestone Buckler",
+"block": 17,
+"armor": 1051,
+"itemLevel": 41,
+"requiredLevel": 0,
+"quality": 2
+},
+"17718": {
+"name": "Gizlock's Hypertech Buckler",
+"block": 32,
+"armor": 1835,
+"itemLevel": 53,
+"requiredLevel": 48,
+"quality": 3
+},
+"18168": {
+"name": "Force Reactive Disk",
+"block": 44,
+"armor": 2548,
+"itemLevel": 65,
+"requiredLevel": 60,
+"quality": 4
+},
+"18352": {
+"name": "Petrified Bark Shield",
+"block": 35,
+"armor": 1861,
+"itemLevel": 61,
+"requiredLevel": 56,
+"quality": 2
+},
+"18485": {
+"name": "Observer's Shield",
+"block": 38,
+"armor": 2089,
+"itemLevel": 61,
+"requiredLevel": 56,
+"quality": 3
+},
+"18499": {
+"name": "Barrier Shield",
+"block": 39,
+"armor": 2121,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 3
+},
+"18535": {
+"name": "Milli's Shield",
+"block": 37,
+"armor": 2106,
+"itemLevel": 59,
+"requiredLevel": 0,
+"quality": 3
+},
+"18673": {
+"name": "Avalanchion's Stony Hide",
+"block": 37,
+"armor": 2026,
+"itemLevel": 59,
+"requiredLevel": 54,
+"quality": 3
+},
+"18696": {
+"name": "Intricately Runed Shield",
+"block": 39,
+"armor": 2121,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 3
+},
+"18756": {
+"name": "Dreadguard's Protector",
+"block": 39,
+"armor": 2121,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 3
+},
+"18825": {
+"name": "Grand Marshal's Aegis",
+"block": 55,
+"armor": 2929,
+"itemLevel": 78,
+"requiredLevel": 60,
+"quality": 4
+},
+"18826": {
+"name": "High Warlord's Shield Wall",
+"block": 55,
+"armor": 2929,
+"itemLevel": 78,
+"requiredLevel": 60,
+"quality": 4
+},
+"19321": {
+"name": "The Immovable Object",
+"block": 44,
+"armor": 2468,
+"itemLevel": 65,
+"requiredLevel": 60,
+"quality": 4
+},
+"19348": {
+"name": "Red Dragonscale Protector",
+"block": 51,
+"armor": 2787,
+"itemLevel": 74,
+"requiredLevel": 60,
+"quality": 4
+},
+"19349": {
+"name": "Elementium Reinforced Bulwark",
+"block": 54,
+"armor": 2893,
+"itemLevel": 77,
+"requiredLevel": 60,
+"quality": 4
+},
+"19862": {
+"name": "Aegis of the Blood God",
+"block": 47,
+"armor": 2575,
+"itemLevel": 68,
+"requiredLevel": 60,
+"quality": 4
+},
+"19915": {
+"name": "Zulian Defender",
+"block": 43,
+"armor": 2312,
+"itemLevel": 68,
+"requiredLevel": 60,
+"quality": 3
+},
+"20688": {
+"name": "Earthen Guard",
+"block": 44,
+"armor": 2468,
+"itemLevel": 65,
+"requiredLevel": 60,
+"quality": 4
+},
+"21269": {
+"name": "Blessed Qiraji Bulwark",
+"block": 55,
+"armor": 2964,
+"itemLevel": 79,
+"requiredLevel": 60,
+"quality": 4
+},
+"21485": {
+"name": "Buru's Skull Fragment",
+"block": 47,
+"armor": 2575,
+"itemLevel": 68,
+"requiredLevel": 60,
+"quality": 4
+},
+"21610": {
+"name": "Wormscale Blocker",
+"block": 57,
+"armor": 3035,
+"itemLevel": 81,
+"requiredLevel": 60,
+"quality": 4
+},
+"22198": {
+"name": "Jagged Obsidian Shield",
+"block": 48,
+"armor": 2645,
+"itemLevel": 70,
+"requiredLevel": 60,
+"quality": 4
+},
+"22336": {
+"name": "Draconian Aegis of the Legion",
+"block": 40,
+"armor": 2153,
+"itemLevel": 63,
+"requiredLevel": 58,
+"quality": 3
+},
+"22818": {
+"name": "The Plague Bearer",
+"block": 59,
+"armor": 3106,
+"itemLevel": 83,
+"requiredLevel": 60,
+"quality": 4
+},
+"22819": {
+"name": "Shield of Condemnation",
+"block": 90,
+"armor": 3936,
+"itemLevel": 92,
+"requiredLevel": 60,
+"quality": 4
+},
+"23043": {
+"name": "The Face of Death",
+"block": 66,
+"armor": 3494,
+"itemLevel": 90,
+"requiredLevel": 60,
+"quality": 4
+},
+"23075": {
+"name": "Death's Bargain",
+"block": 59,
+"armor": 3106,
+"itemLevel": 83,
+"requiredLevel": 60,
+"quality": 4
+},
+"23139": {
+"name": "Lord Blackwood's Buckler",
+"block": 39,
+"armor": 2121,
+"itemLevel": 62,
+"requiredLevel": 57,
+"quality": 3
+},
+"23238": {
+"name": "Stygian Buckler",
+"block": 59,
+"armor": 3106,
+"itemLevel": 83,
+"requiredLevel": 60,
+"quality": 4
+}
+}
+}
