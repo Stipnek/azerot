@@ -114,6 +114,11 @@
      Опорное заклинание класса (CLASSIC_SPELL_ANCHORS) — сила для умений без чисел Classic (печати, проки, таланты) и единица маны:
      запас Classic × (цена опорного умения в игре / мана его ранга), так все прежние числа маны игры остаются в тех же единицах. */
   const CLASSIC_SPELLS = __AZEROT_DATA_CLASSIC_SPELLS__;
+  /* STAT-01 Э4: ранги тренера Classic умений воина на ярости (scripts/build_classic_data.py: npc_trainer MaNGOS Zero, подсказки Wowhead
+     Classic): уровень, ярость и число ранга — bonus (оружие + N), hit (N или «X–Y» без оружия), over (кровотечение за всё время),
+     base + perRage (Казнь), apPct (% силы атаки), armor (Раскол брони), gain (ярость Рывка). Герой берёт высший ранг своего уровня. */
+  const CLASSIC_RESOURCE_RANKS = __AZEROT_DATA_CLASSIC_RESOURCE_RANKS__;
+  function resourceRank(skill, level) { const d = CLASSIC_RESOURCE_RANKS[skill]; return d ? CLASSIC.spellRank(d.ranks, level) : null; }
   const CLASSIC_SPELL_ANCHORS = Object.freeze({
     mage: { dmg: [['fireball', 1.3, 'fireball']] },
     warlock: { dmg: [['shadowbolt', 1.3, 'shadowbolt']] },
@@ -158,7 +163,8 @@
   }
   /* Значения частей одного заклинания на уровне: ref — число Classic на единицу множителя игры, spread — разброс ранга. */
   function spellParts(cls, skill, level, power) {
-    const data = CLASSIC_SPELLS[skill], g = CLASSIC_SPELL_PARTS[skill]; if (!data) return null;
+    const data = CLASSIC_SPELLS[skill], g = CLASSIC_SPELL_PARTS[skill];
+    if (!data) { const rr = resourceRank(skill, level); return rr ? { rank: rr.rank, spell: rr.spell, level: rr.level } : null; } /* Э4: ранг умения на ярости */
     const r = CLASSIC.spellRank(data.ranks, level), out = { rank: r.rank, spell: r.spell, level: r.level, mana: rankCost(cls, r, level) };
     if (!g) return out;
     const healing = !!g.heal || /^heal/.test(data.mode), c = spellCoef(skill, r), pd = power ? power.dmg || 0 : 0, ph = power ? power.heal || 0 : 0, pw = healing ? ph : pd;

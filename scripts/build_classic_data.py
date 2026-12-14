@@ -9,6 +9,9 @@ Writes, one line of JSON each (the form scripts/core_sources.py inlines):
                                         docs/evidence/classic-outfits.md;
   src/generated/classic-cooldowns.json  Classic cooldown and cast time (s) of the rage and energy abilities (Wowhead tooltips,
                                         snapshot scripts/data/classic-resource-tooltips.json);
+  src/generated/classic-resource-ranks.json  every trainer rank of the warrior's rage abilities (STAT-01 E4): level, rage and
+                                        the rank's numbers (npc_trainer, scripts/data/classic-trainer-teach.json and the
+                                        Wowhead tooltips of scripts/data/classic-resource-tooltips.json);
   src/generated/classic-creatures.json  the Classic creature of every enemy listed in scripts/data/classic-creatures.json
                                         (creature_template, ruRU name from the MaNGOS translation) and base creature
                                         health, mana, armor and attack power by unit class and level
@@ -18,7 +21,7 @@ The formulas that use these numbers live in src/core/classic-stats.js; scripts/t
 The raw SQL is read from one pinned commit of github.com/mangoszero/database and checked against its SHA256, so a
 rerun gives the same bytes. Files are downloaded into --raw DIR (default: a temporary directory) unless already there.
 
-  python3 scripts/build_classic_data.py [--raw DIR] [--check]
+  python3 scripts/build_classic_data.py [--raw DIR] [--check] [--refresh-tooltips] [--teach-csv SpellEffect.csv]
 
 --check regenerates in memory and fails if the committed files differ.
 """
@@ -45,6 +48,7 @@ FILES = {
     'creature_names_ru': ('Translations/Translations/Russian/Russian_Creature.sql', 'e45bd5f739c074bc194133f5e4c08b04f80e363bfd7a14e8166347604323fb97'),
     'item_template': ('World/Setup/FullDB/item_template.sql', 'cbba79ec53c0bc451d75270d3ea3bc1264a6ae49ae60e7005cd6300a374a766b'),
     'spell_chain': ('World/Setup/FullDB/spell_chain.sql', 'f33c9bd7f6d0d9072ffd1d000a0ec583e0d75354b57028d513818deff598b812'),
+    'npc_trainer': ('World/Setup/FullDB/npc_trainer.sql', '49bc3dcaa09e0b38de376cc117a816bcca79a90111412b9fa820c29a91f3f2cf'),
 }
 MAPPING = ROOT / 'scripts' / 'data' / 'classic-creatures.json'
 OUT_STATS = ROOT / 'src' / 'generated' / 'classic-stats.json'
@@ -53,6 +57,10 @@ OUT_OUTFITS = ROOT / 'src' / 'generated' / 'classic-outfits.json'
 OUT_OUTFITS_EVIDENCE = ROOT / 'docs' / 'evidence' / 'classic-outfits.md'
 OUT_SPELLS = ROOT / 'src' / 'generated' / 'classic-spells.json'
 OUT_COOLDOWNS = ROOT / 'src' / 'generated' / 'classic-cooldowns.json'
+OUT_RESOURCE_RANKS = ROOT / 'src' / 'generated' / 'classic-resource-ranks.json'
+TRAINER_TEACH = ROOT / 'scripts' / 'data' / 'classic-trainer-teach.json'
+TEACH_BUILD = '1.15.9.71313'
+TEACH_URL = 'https://wago.tools/db2/SpellEffect/csv?build=' + TEACH_BUILD
 SPELL_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-spell-tooltips.json'
 ITEM_EFFECT_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-item-effect-tooltips.json'
 RESOURCE_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-resource-tooltips.json'
@@ -766,9 +774,106 @@ RESOURCE_SPELLS = {
 }
 
 
-def build_cooldowns(refresh=False):
-    """{skill: {name, spell, cd, cast}} in seconds for the rage and energy abilities (snapshot RESOURCE_TOOLTIPS)."""
-    ids = set(RESOURCE_SPELLS.values())
+# STAT-01 E4 (warrior ranks): a rage ability's ranks are its rank 1 (RESOURCE_SPELLS) and the spells of the same name the class
+# trainer teaches (MaNGOS Zero npc_trainer; the trainer's row holds the teaching spell, which learns the rank through its
+# SPELL_EFFECT_LEARN_SPELL: scripts/data/classic-trainer-teach.json from the Classic Era client's SpellEffect table on wago.tools).
+# Ander Germaine of Stormwind (914) teaches the same 99 spells as every full warrior trainer of the pinned database.
+CLASS_TRAINERS = {'warrior': 914}
+# What the rank's tooltip gives (the game applies it in script-05, 120 rankHit):
+#   bonus    weapon damage plus N ("increases melee damage by N", "weapon damage plus N");   hit   N or "X to Y" damage without the weapon;
+#   over     N damage over T sec (a bleed);   execute   N damage plus M per extra point of rage;   apct   N% of the attack power;
+#   armor    armor removed per application (Sunder Armor);   charge   rage generated;   cost   level and rage only.
+RAGE_CHAINS = {
+    'heroicstrike': 'bonus', 'cleave': 'bonus', 'slam': 'bonus', 'mortal': 'bonus', 'overpower': 'bonus',
+    'revenge': 'hit', 'shieldslam': 'hit', 'thunder': 'hit', 'hamstring': 'hit', 'intercept': 'hit', 'shieldbash': 'hit', 'pummel': 'hit',
+    'mockingblow': 'hit', 'rend': 'over', 'execute': 'execute', 'bloodthirst': 'apct', 'sunder': 'armor', 'charge': 'charge',
+    'taunt': 'cost', 'wall': 'cost', 'whirlwind': 'cost', 'deathwish': 'cost', 'shieldblock': 'cost', 'concussion': 'cost', 'laststand': 'cost',
+    'piercinghowl': 'cost', 'bloodrage': 'cost', 'demoshout': 'cost', 'disarm': 'cost', 'retaliation': 'cost', 'intimshout': 'cost',
+    'challshout': 'cost', 'berserkerrage': 'cost', 'recklessness': 'cost',
+}
+SEASON = re.compile(r'\[\s*S03 - [^\]]*\]')  # Season of Discovery overrides Wowhead's Classic tooltip shows in brackets
+
+
+def trainer_spells(texts, entry):
+    """{teaching spell: trainer level} of one trainer (npc_trainer)."""
+    return {int(r['spell']): int(r['reqlevel']) for r in sql_rows(texts['npc_trainer'], 'npc_trainer') if int(r['entry']) == entry}
+
+
+def read_teach(path, ids):
+    """{teaching spell: learned spell} from SPELL_EFFECT_LEARN_SPELL (36) rows of SpellEffect (refresh only). The table is
+    downloaded first with curl: curl -o SpellEffect.csv '<TEACH_URL>' (wago.tools refuses Python's own downloader)."""
+    import csv
+    with open(path, encoding='utf-8', newline='') as f:
+        out = {int(r['SpellID']): int(r['EffectTriggerSpell']) for r in csv.DictReader(f) if r['Effect'] == '36' and int(r['SpellID']) in ids}
+    return {str(k): out[k] for k in sorted(out)}
+
+
+def resource_chains(texts, teach_csv=None):
+    """{class: {learned spell: trainer level}} of the class trainers; teach_csv: a downloaded SpellEffect table to refresh the snapshot."""
+    taught = {cls: trainer_spells(texts, entry) for cls, entry in CLASS_TRAINERS.items()}
+    ids = {sid for spells in taught.values() for sid in spells}
+    if teach_csv:
+        TRAINER_TEACH.write_text(json.dumps({'source': TEACH_URL, 'about': 'SpellEffect rows with Effect 36 (SPELL_EFFECT_LEARN_SPELL): teaching spell of npc_trainer -> the spell it teaches',
+                                             'fetched': time.strftime('%Y-%m-%d'), 'teach': read_teach(teach_csv, ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    teach = json.loads(TRAINER_TEACH.read_text(encoding='utf-8'))['teach']
+    missing = sorted(i for i in ids if str(i) not in teach)
+    if missing:
+        raise SystemExit(f'{TRAINER_TEACH.relative_to(ROOT)} lacks teaching spells {missing}: run with --teach-csv')
+    return {cls: {teach[str(sid)]: level for sid, level in spells.items()} for cls, spells in taught.items()}
+
+
+def resource_ids(learned):
+    return set(RESOURCE_SPELLS.values()) | {sid for spells in learned.values() for sid in spells}
+
+
+def rage_rank(tip, mode):
+    text = SEASON.sub('', tooltip_text(tip['text']))
+    level, rage = re.search(r'Requires level (\d+)', text), re.search(r'(\d+) Rage', text)
+    out = {'level': int(level.group(1)) if level else 1, 'rage': int(rage.group(1)) if rage else 0}
+    body = text.split('Requires level', 1)[-1] if level else text
+    if mode == 'cost':
+        return out
+    if mode == 'bonus':
+        m = re.search(r'(?:increases melee damage by|weapon damage plus) ' + NUM, body)
+        key = 'bonus'
+    elif mode == 'hit':
+        r = spell_range(body)
+        if r:
+            out['hit'] = r[0]
+            return out
+        m = re.search(r'(?:causing|causes|doing|for) ' + NUM + r' damage', body)
+        key = 'hit'
+    elif mode == 'over':
+        m = re.search(r'bleed for ' + NUM + r' damage over (\d+) sec', body)
+        if m:
+            out['dur'] = int(m.group(7))
+        key = 'over'
+    elif mode == 'execute':
+        m = re.search(r'causing ' + NUM + r' damage and converting each extra point of rage into ' + NUM, body)
+        if m:
+            out['perRage'] = tooltip_number(re.match(NUM, m.group(0).split('into ', 1)[1]))
+        key = 'base'
+    elif mode == 'apct':
+        m = re.search(r'equal to ' + NUM + r'% of your attack power', body)
+        key = 'apPct'
+    elif mode == 'armor':
+        m = re.search(r'reducing it by ' + NUM + r' per', body)
+        key = 'armor'
+    elif mode == 'charge':
+        m = re.search(r'generate ' + NUM + r' rage', body)
+        key = 'gain'
+    if not m:
+        raise SystemExit(f'tooltip of {tip["name"]} ({mode}): no amount: {text[:240]}')
+    n = tooltip_number(m)
+    out[key] = {'min': n, 'max': n} if key == 'hit' else n
+    return out
+
+
+def build_cooldowns(texts, refresh=False, teach_csv=None):
+    """{skill: {name, spell, cd, cast}} in seconds for the rage and energy abilities (snapshot RESOURCE_TOOLTIPS), and
+    {skill: {name, mode, ranks}} of the warrior's rage abilities (RAGE_CHAINS)."""
+    learned = resource_chains(texts, teach_csv)
+    ids = resource_ids(learned)
     if refresh:
         RESOURCE_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
                                                  'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
@@ -783,7 +888,22 @@ def build_cooldowns(refresh=False):
         cast = re.search(r'([\d.]+) sec cast', text)
         out[skill] = {'name': tips[str(sid)]['name'], 'spell': sid, 'cd': float(cd.group(1)) * (60 if cd.group(2) == 'min' else 1) if cd else 0,
                       'cast': float(cast.group(1)) if cast else 0}
-    return out
+    trainer = learned['warrior']
+    ranks = {}
+    for skill, mode in RAGE_CHAINS.items():
+        first = RESOURCE_SPELLS[skill]
+        name = tips[str(first)]['name']
+        chain = [first] + sorted((sid for sid in trainer if sid != first and tips[str(sid)]['name'] == name), key=lambda sid: (trainer[sid], sid))
+        rows = []
+        for rank, sid in enumerate(chain, 1):
+            r = rage_rank(tips[str(sid)], mode)
+            if sid in trainer:
+                r['level'] = trainer[sid]  # the trainer's level (MaNGOS Zero), not Wowhead's (Intimidating Shout: 20 and 22)
+            rows.append(dict(r, rank=rank, spell=sid))
+        if any(a['level'] >= b['level'] for a, b in zip(rows, rows[1:])):
+            raise SystemExit(f'{skill}: ranks not in level order: {[(r["spell"], r["level"]) for r in rows]}')
+        ranks[skill] = {'name': name, 'mode': mode, 'ranks': rows}
+    return out, ranks
 
 
 def dump(value):
@@ -795,6 +915,7 @@ def main():
     parser.add_argument('--raw', help='directory for the downloaded MaNGOS Zero SQL files')
     parser.add_argument('--check', action='store_true', help='fail if the committed files differ from a fresh build')
     parser.add_argument('--refresh-tooltips', action='store_true', help='download the Wowhead Classic spell tooltips again into ' + str(SPELL_TOOLTIPS.relative_to(ROOT)))
+    parser.add_argument('--teach-csv', help='SpellEffect table downloaded from ' + TEACH_URL + ' to refresh ' + str(TRAINER_TEACH.relative_to(ROOT)))
     args = parser.parse_args()
     mapping = json.loads(MAPPING.read_text(encoding='utf-8'))
     with tempfile.TemporaryDirectory() as tmp:
@@ -802,8 +923,9 @@ def main():
         raw.mkdir(parents=True, exist_ok=True)
         texts = fetch(raw)
     outfits, evidence = build_outfits(texts, item_effects(texts, args.refresh_tooltips))
+    cooldowns, resource_ranks = build_cooldowns(texts, args.refresh_tooltips, args.teach_csv)
     outputs = {OUT_STATS: dump(build_stats(texts)), OUT_CREATURES: dump(build_creatures(texts, mapping)), OUT_OUTFITS: dump(outfits), OUT_OUTFITS_EVIDENCE: evidence,
-               OUT_SPELLS: dump(build_spells(texts, args.refresh_tooltips)), OUT_COOLDOWNS: dump(build_cooldowns(args.refresh_tooltips))}
+               OUT_SPELLS: dump(build_spells(texts, args.refresh_tooltips)), OUT_COOLDOWNS: dump(cooldowns), OUT_RESOURCE_RANKS: dump(resource_ranks)}
     for path, text in outputs.items():
         if args.check:
             if not path.exists() or path.read_text(encoding='utf-8') != text:

@@ -69,7 +69,7 @@ ok('node effects: costs, Rend, Deflection, Impale formula', () => {
   assert.equal(P.critMul({ proto: 'arms', tal: { impale: 2 } }, { dot: true }), 1.5);
 });
 ok('Improved Rend multiplies the Rend bleed by rank', () => {
-  for (const [r, mult] of [[0, 0.12], [3, 0.12 * 1.35]]) {
+  for (const [r, mult] of [[0, 1 / 6], [3, 1.35 / 6]]) { /* Э4: each of the 6 ticks takes 1/6 of the Classic rank (rankHit) */
     const talents = r ? { imprend: 3 } : {};
     B.ENCOUNTERS.__rend = { name: 'rend', place: 'rend', type: 'solo', size: 1, level: 15, enemies: ['riverpawMiner'] }; /* one enemy: against three the AI opens with Thunder Clap */
     const st = B.createBattle({ encounter: '__rend', level: 15, main: 'warrior', seed: 2, party: green([{ cls: 'warrior', spec: 'arms', level: 15, main: true, proto: 'arms', talents }]) });
