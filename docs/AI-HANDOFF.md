@@ -10,7 +10,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 ## Next: Э4б — the warrior's effects as in Classic
 
-The owner (2026-12-14): «вар уже должен быть на рельсах Classic» — Э4 moved only damage and rage; buffs, debuffs and durations are still the old ones. Everything needed is in [warrior-classic-spec.md](warrior-classic-spec.md): every mismatch with file:line, the Classic number and spell id, the sources inside the repository (no network needed), the MaNGOS creature-damage formula for Demoralizing Shout, weapon normalization per ability, diminishing returns of stuns, and the owner's answers (§6). Only §6 item 1 (durations in seconds on the fight clock) waits for a one-line confirmation.
+The owner (2026-12-14): «вар уже должен быть на рельсах Classic» — Э4 moved only damage and rage; buffs, debuffs and durations are still the old ones. Everything needed is in [warrior-classic-spec.md](warrior-classic-spec.md): every mismatch with file:line, the Classic number and spell id, the sources inside the repository (no network needed), the MaNGOS creature-damage formula for Demoralizing Shout, weapon normalization per ability, diminishing returns of stuns, and the owner's answers (§6). All of §6 is decided (item 1, durations in seconds on the fight clock — owner «да» 2026-12-14). Buffs carried between fights and rebuffing are tail Х22, not Э4б.
 
 Also recorded this session: tails Х20 (fleeing mobs, Hamstring/Piercing Howl) and Х21 (Disarm after К4) in PLAN; world PvP stays the idea IDEA-01 in OPEN-WORK (figures walk in from the map edge, tap to fight, Classic PvP rules).
 
@@ -21,8 +21,8 @@ Also recorded this session: tails Х20 (fleeing mobs, Hamstring/Piercing Howl) a
 Задача — Э4б: эффекты и длительности воина по Classic 1.12 в движке (spec §3–6). Данные уже готовы и перегенерированы
 (src/generated/classic-resource-ranks.json: secs, ap, heals; scripts/data/classic-warrior-spell-misc.json,
 classic-shield-block.json, classic-warrior-talents.json) — генератор и сеть не нужны. Ничего не выдумывай (правило 14).
-Ответы владельца — spec §6. Перед кодом одной фразой подтверди у владельца §6 п. 1 (длительности секундами по часам
-боя, эффект короче хода съедает секунды хода цели). Пп. 2 и 4 решены владельцем (вариант «в», два шага) — делай как в spec.
+Ответы владельца — spec §6, все решены (длительности — секундами по часам боя; сухожилия/вой — Х20; разоружение — Х21);
+перенос баффов между боями — Х22, не в этой задаче.
 1. Работай поверх ветки claude/dreamy-hopper-os1xvy (на ней спецификация и данные; в main их ещё нет), PR из неё.
 2. Движок script-05 (220-warrior-classic.js, 120-battle-core.js, 130-auto-use.js):
    Боевой крик → сила атаки ранга (в начале боя, без ярости, у спутника тоже; не складывается — сильнейший),
