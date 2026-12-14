@@ -170,4 +170,21 @@ ok('channels tick over their time (owner cards Г and Х18 а): Hurricane from 4
   assert.equal(m.k, 2, 'Mind Flay stops when its target is gone'); near(m.h.clock, 2, 'the hero gets the rest of the channel back');
 });
 
+ok('a fight that ends in another unit turn closes the hero channel (review 2026-12-14: the green bar stayed on the «Победа» screen)', () => {
+  // Mage 8 (Arcane Missiles, neutral kit) with a Protection warrior companion against two murlocs: the companion kills the last enemy
+  // while the missiles still tick into the other turns. The engine must close the channel when the fight ends.
+  B.ENCOUNTERS.__chanEnd = { name: 'chan end', place: 'test', type: 'group', size: 3, level: 8, enemies: ['murloc', 'murloc'] };
+  let covered = 0;
+  for (let s = 0; s < 120; s++) {
+    const st = B.createBattle({ encounter: '__chanEnd', level: 8, seed: s * 7919 + 13, party: green([{ cls: 'mage', spec: 'fire', level: 8, main: true, neutralTraining: true }, { cls: 'warrior', spec: 'prot', level: 8 }]) });
+    const mage = st.heroes[0]; let g = 0, last = [];
+    while (!st.over && g++ < 20000) last = B.step(st);
+    assert.equal(mage.chan, null, 'seed ' + s + ': no channel after the end'); assert.equal(B.chanState(mage), null, 'seed ' + s + ': no channel bar');
+    const turn = last.find(e => e.t === 'turn');
+    if (st.result === 'win' && turn && turn.id !== mage.id && last.some(e => e.t === 'chanEnd' && e.id === mage.id && e.cut)) covered++; /* ended in the companion's or an enemy's turn mid-channel */
+  }
+  assert.ok(covered > 0, 'the seeds include a fight that ends during the channel');
+  delete B.ENCOUNTERS.__chanEnd;
+});
+
 console.log('turn budget passed:', n);

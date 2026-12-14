@@ -132,6 +132,9 @@
     if (freeAt !== undefined) chanFree(h, freeAt);
     emit(st, { t: 'chanEnd', id: h.id, skill: c.skill, cut: !!cut }); h.chan = null;
   }
+  /* Бой кончился в чужой ход (спутник добил последнего врага), а канал героя ещё шёл: оставшиеся тики пропадают, канал закрывается —
+     иначе полоса канала под героем висит на экране «Победа» (B.chanState, castBarSync). */
+  function chanEndAll(st) { st.heroes.forEach(function (h) { if (h.chan) chanStop(st, h, true); }); }
   /* Для полосы канала под героем (script-06): умение, сколько секунд осталось и всего; нет канала — null. */
   function isChannel(h, skill) { const r = classicRankOf(h, skill); return !!(r && r.channel); }
   function chanState(h) { const c = h && h.chan; if (!c) return null; return { skill: c.skill, name: c.name, dur: c.dur, left: Math.max(0, c.end - (c.start + c.k * c.dur / c.n)) }; }

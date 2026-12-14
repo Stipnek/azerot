@@ -28,7 +28,7 @@ module.exports = function referenceGear(B) {
     for (const id of q.loot.choice) if (isGear(byId.get(id))) sources.push({ id, level: lvl, group: k });
     for (const [id] of q.loot.fixed) if (isGear(byId.get(id))) sources.push({ id, level: lvl, group: null, quest: k });
   }
-  for (const i of items) if (i.vendorGear) sources.push({ id: i.id, level: i.requiredLevel || 1, group: null, quest: 'vendor' });
+  for (const i of items) if (i.vendorGear && !i.noDamage) sources.push({ id: i.id, level: i.requiredLevel || 1, group: null, quest: 'vendor' }); // the vendor does not sell its weapons without damage (review 2026-12-14, K5)
   for (const i of items) if (i.starterKit) sources.push({ id: i.id, level: 1, group: null, quest: 'starter' }); // Classic starting outfits (STAT-01 E2v; the game's wear rules pick what the class wears)
   const statsOf = gear => { const o = {}; for (const id of Object.values(gear)) { const i = byId.get(id); for (const s of STATS) if (i[s]) o[s] = (o[s] || 0) + i[s]; } return o; };
   const value = (cls, spec, level, gear) => { const h = B.heroStats(cls, spec, level, statsOf(gear)), out = h.heal > h.atk ? h.heal : h.atk; return out * h.hp / (1 - h.armor); };
