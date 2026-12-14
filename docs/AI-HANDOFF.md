@@ -23,7 +23,7 @@ Not available offline: shield block value (`item_template.block`) — Shield Blo
 scripts/data/classic-trainer-teach.json, src/generated/classic-resource-ranks.json. Ничего не выдумывай (правило 14):
 каждое число — с номером заклинания из снимка.
 0. Задай владельцу 5 вопросов из spec §6 одним сообщением и дождись ответов.
-1. Ветка claude/<тема> от main. Генератор (scripts/build_classic_data.py, без --refresh): цепочка battleshout и
+1. Работай поверх ветки claude/dreamy-hopper-os1xvy (на ней спецификация и снимок талантов; в main их ещё нет), PR из неё. Генератор (scripts/build_classic_data.py, без --refresh): цепочка battleshout и
    длительности рангов из снимка подсказок; починка SEASON (оставлять текст Classic после « / »). Перегенерируй.
 2. Движок script-05 (220-warrior-classic.js, 120-battle-core.js): Боевой крик → сила атаки (в начале боя, без ярости),
    Деморализующий → сила атаки врага по формуле MaNGOS из spec, Смертельный удар −50%, Кровожадность 5 зарядов по N,
