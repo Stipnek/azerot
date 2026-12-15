@@ -5,9 +5,9 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 ## State (2026-12-15)
 
 - main = `eefd616` (#142, Э4б part 1: warrior effects and durations as in Classic; deployed).
-- Branch `claude/confident-carson-yjleey` = **Э4б part 2, shield block value** — PR to main, waits for green checks and the owner's «да»; do not merge without it.
+- Branch `claude/confident-carson-yjleey` = **Э4б part 2** — PR #143 to main: shield block value, Last Stand and Sweeping Strikes as in Classic, dead warrior AI removed, block value on the hero card, a shield in the simulator's Protection set. Waits for green checks and the owner's «да»; do not merge without it.
 - Evidence: [evidence/stat-01-warrior-shield-2026-12-15.md](evidence/stat-01-warrior-shield-2026-12-15.md) — table, commands run, acceptance before/after, not done.
-- Owner 2026-12-15: «да делай все по войну» — paladin block stays −30% until Э6 (option «б»); Last Stand and Sweeping Strikes go to Classic; dead warrior code is cleaned; one PR per step (plan rule 2).
+- Owner 2026-12-15: «да делай все по войну» — paladin block stays −30% until Э6 (option «б»); «Доделывай все здесь» — all of it in PR #143; «по вопросам да и да» — a shield in the simulator's Protection set from 10, the block value on the hero card.
 
 ## What part 2 did (code)
 
@@ -17,12 +17,19 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 - Fight: a warrior with a shield blocks (5% + talents, +75% under Shield Block); the block takes the block value off the hit after armor and Shield Wall, a full block deals 0 (event `blocked`, «Блок» over the figure). No shield → no block, and `has()` in `warriorTurn` hides Shield Bash/Block/Slam. Shield Block: 5 s from the rank's `secs`, 1 attack, Improved +1 attack and +0.5/1/2 s (`SHIELD_BLOCK`). Shield Slam: rank + block value (`rankHit`).
 - Paladin block untouched (`paladinBlockChance`, −30% × `blockMul`).
 
+## Also in PR #143
+
+- Last Stand: `lastStandOn`/`lastStandOff` (220) — +30% max and current health for 20 s; at the end health − bonus, never below 1, nothing for the dead (cmangos `Aura::HandleAuraModIncreaseHealth`, 12976); `effectsEnd` (120) calls `lastStandOff`, a dungeon room end too (180). The AI presses it under 40% health; `lastStandUsed` keeps once per fight / dungeon run. The old auto-immortality (`undying`) is gone.
+- Sweeping Strikes: `ARMS_PROTO.sweeping` {rage 30, cd 5 turns = 30 s, charges 5, secs 20}; `h.sweepSec` runs down in `effectsEnd`.
+- Removed: `warrior_*` cases of `heroActCore` (150), `armsProtoAct` (220), `SHIELD_BLOCK.turns` — unreachable (`heroAct` sends every warrior to `warriorTurn`); fingerprint unchanged.
+- Hero card (script-06 230): «Значение блока: N» for a warrior with a shield, in the «Цель» line style.
+- `lib_reference_gear.cjs`: from level 10 Protection wears a one-hander and a shield.
+
 ## Next
 
-1. Owner: review the PR, «да» to merge (checks must be green).
-2. After the merge — **Last Stand as in Classic** (12975: +30% max health for 20 s, lost after; today «Ни шагу назад», immortal on a lethal hit, `120` `damage()` and `240` talent text) and **Sweeping Strikes as in Classic** (12292: 30 rage, 30 s cooldown, the next 5 melee hits strike one more target, 20 s; today `ARMS_PROTO.sweeping` in `210-arms-proto.js`, 6 turns cd, 4 turns). One PR, new branch from main.
-3. Then — the dead warrior code cleanup (`150-hero-ai.js` `warrior_prot`/`warrior_armsproto`, `armsProtoAct` in `220`, `SHIELD_BLOCK.turns`), proving with the `test_arms_proto.cjs` fingerprint that the game does not change.
-4. Owner questions: should the simulator's reference set of Protection take a shield (today it picks a two-hander at 10–20, so Protection there never blocks)? Show the block value on the hero card (design)?
+1. Owner: review PR #143, «да» to merge (checks must be green).
+2. Owner question: Protection with a shield wins 0–47% vs two enemies at 10–20 in the report (weak quest one-handers, small shield block) — raise it through loot (LOOT-04/05), a solo rule for the Protection AI, or wait?
+3. Then the plan: Э7 (five old classes, pets К2), X17 for the other classes with Э5–Э7.
 
 ## Open from earlier sessions
 

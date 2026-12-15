@@ -53,12 +53,14 @@ module.exports = function referenceGear(B) {
     const avail = sources.filter(s => s.level <= level && (byId.get(s.id).requiredLevel || 0) <= level);
     const hero = { cls, level, spec, items: {}, gear: {} };
     for (const s of avail) hero.items[s.id] = s.quest === 'vendor' ? 2 : 1; // quest rewards come once; a vendor item can be bought twice (dual wield)
+    const shieldOnly = cls === 'warrior' && spec === 'prot' && level >= B.specTalents.CONFIG.specLevel && avail.some(x => byId.get(x.id).shield && vm.runInContext('canEquipQuestGear', c)(hero, byId.get(x.id)));
     const groupOf = id => { const s = avail.find(x => x.id === id && x.group); return s ? s.group : null; };
     let best = value(cls, spec, level, hero.gear), changed = true, guard = 0;
     while (changed && guard++ < 20) {
       changed = false;
       for (const key of vm.runInContext('GEAR_SLOT_KEYS', c)) for (const s of avail) {
         const item = byId.get(s.id); if (!vm.runInContext('gearSlotKeysFor', c)(item).includes(key)) continue;
+        if (shieldOnly && (item.twoHand || (key === 'offhand' && !item.shield))) continue; // owner 2026-12-15 («да»): Protection wears a one-hander and a shield, as in Classic
         const save = JSON.stringify(hero.gear);
         const g = s.group; if (g) for (const [k, id] of Object.entries(hero.gear)) if (k !== key && groupOf(id) === g) delete hero.gear[k];
         if (!c.equipGear(hero, item, key)) { hero.gear = JSON.parse(save); continue; }
