@@ -41,7 +41,7 @@
     const phys = (e.type || 'phys') !== 'magic';
     let a = e.atk * HEAL_AI.margin;
     const wk = e.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) a *= 1 - (wk.amt || 0.15);
-    if (phys && e.effects.some(function (f) { return f.kind === 'disarm'; })) a *= 0.6;
+    if (phys) a *= demoShare(e); /* Деморализующий крик (220) */
     if (phys) a *= 1 - Math.min(0.75, Math.max(0, (t.armorValue ? CLASSIC.armorReduction(armorAfterSunder(t), unitLevel(e)) : 0) + (t.armor || 0))); /* броня Classic, как в damage() */
     if (t.stanceTaken) a *= t.stanceTaken;
     return a;

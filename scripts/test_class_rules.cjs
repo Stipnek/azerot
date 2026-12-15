@@ -82,14 +82,14 @@ function checkPassives(tag, cls, spec, L, role, ctx) {
 }
 
 function checkStuns(tag, ctx) {
-  const applied = {}, skipped = {};
-  for (const c of Object.values(ctx)) { for (const [k, v] of Object.entries(c.stunApplied)) applied[k] = (applied[k] || 0) + v; for (const [k, v] of Object.entries(c.stunSkipBy)) skipped[k] = (skipped[k] || 0) + v; }
+  const applied = {}, skipped = {}, secs = {};
+  for (const c of Object.values(ctx)) { for (const [k, v] of Object.entries(c.stunApplied)) applied[k] = (applied[k] || 0) + v; for (const [k, v] of Object.entries(c.stunSkipBy)) skipped[k] = (skipped[k] || 0) + v; for (const [k, v] of Object.entries(c.stunExpect || {})) secs[k] = (secs[k] || 0) + v; }
   for (const [name, n] of Object.entries(applied)) {
     if (n < 15) continue; // fewer stuns are too noisy: stunned enemies often die before their turn
     const id = skillByName[name], text = (id && B.SKILLS[id].text) || '', m = /на (\d+) ход/.exec(text);
-    const expected = /следующий ход/.test(text) ? 1 : m ? +m[1] : 1, got = (skipped[name] || 0) / n;
+    const expected = secs[name] !== undefined ? secs[name] / n : /следующий ход/.test(text) ? 1 : m ? +m[1] : 1, got = (skipped[name] || 0) / n; /* E4b: warrior stuns in seconds — whole turns of floor(sec / 6) */
     if (Math.abs(got - expected) > 0.4 && // enemies that die while controlled lower the ratio a little
-       !(expected === 1 && !m && got >= 1)) flag(`stun:${name}`, `«${name}»: ожидается пропуск ${expected} ход(а) врага за оглушение${m ? ' (по тексту)' : ''}, в бою ${got.toFixed(2)} (${n} оглушений).`);
+       !(expected === 1 && !m && secs[name] === undefined && got >= 1)) flag(`stun:${name}`, `«${name}»: ожидается пропуск ${expected} ход(а) врага за оглушение${m ? ' (по тексту)' : ''}, в бою ${got.toFixed(2)} (${n} оглушений).`);
   }
 }
 

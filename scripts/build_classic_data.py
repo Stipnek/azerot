@@ -787,6 +787,9 @@ CLASS_TRAINERS = {'warrior': 914}
 #   cost     level and rage only.
 # Every rank also gets secs: its duration in seconds from the client's SpellMisc/SpellDuration (snapshot WARRIOR_SPELL_MISC), or of the
 # spell it triggers (Charge Stun, Bloodrage); none when the spell has no duration of its own.
+# A rank that strikes with the weapon gets weapon: 'real' for SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL (17, the weapon's own speed: Heroic Strike,
+# Cleave, Slam) or 'normalized' for SPELL_EFFECT_NORMALIZED_WEAPON_DMG (121: Mortal Strike, Overpower, Whirlwind), from the same snapshot.
+WEAPON_EFFECTS = {17: 'real', 121: 'normalized'}  # SpellEffect.Effect of a weapon blow
 RAGE_CHAINS = {
     'heroicstrike': 'bonus', 'cleave': 'bonus', 'slam': 'bonus', 'mortal': 'bonus', 'overpower': 'bonus',
     'revenge': 'hit', 'shieldslam': 'hit', 'thunder': 'hit', 'hamstring': 'hit', 'intercept': 'hit', 'shieldbash': 'hit', 'pummel': 'hit',
@@ -929,6 +932,11 @@ def build_cooldowns(texts, refresh=False, teach_csv=None):
             tip_secs = r.pop('tipSecs', None)
             if secs(sid) or tip_secs:
                 r['secs'] = secs(sid) or tip_secs
+            kinds = {e[0] for e in misc[str(sid)]['effects']} & set(WEAPON_EFFECTS)
+            if len(kinds) > 1:
+                raise SystemExit(f'{skill} rank {rank} ({sid}): both weapon effects {sorted(kinds)}')
+            if kinds:
+                r['weapon'] = WEAPON_EFFECTS[kinds.pop()]
             if sid in trainer:
                 r['level'] = trainer[sid]  # the trainer's level (MaNGOS Zero), not Wowhead's (Intimidating Shout: 20 and 22)
             rows.append(dict(r, rank=rank, spell=sid))

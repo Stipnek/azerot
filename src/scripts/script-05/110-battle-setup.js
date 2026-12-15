@@ -163,7 +163,7 @@
     const hp = cr ? cr.health : Math.round(d.hp * ef * 1.08);
     const e = {
       id: 'e' + (st.uid++), side: 'enemy', key, name: d.name, icon: d.icon, boss: !!d.boss, creature: d.creature, resist: d.resist ? Object.assign({}, d.resist) : null, immune: d.immune ? Object.assign({}, d.immune) : null,
-      maxHp: hp, hp: hp, atk: cr ? cr.perTurn : d.atk * ef * 1.06, armor: cr ? 0 : d.armor, armorValue: cr ? cr.armor : 0, classicCreature: cr ? cr.real : false, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
+      maxHp: hp, hp: hp, atk: cr ? cr.perTurn : d.atk * ef * 1.06, armor: cr ? 0 : d.armor, armorValue: cr ? cr.armor : 0, classicCreature: cr ? cr.real : false, meleeAP: cr ? cr.meleeAP : 0, attackTime: cr ? cr.attackTime : 2, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
       eskills: d.skills || [], phases: d.phases || [], onDeath: d.onDeath || null,
       cd: {}, effects: [], tm: st.rnd() * 150, threat: {}, aggro: null, flags: {},
     };

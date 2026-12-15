@@ -69,14 +69,14 @@ ok('node effects: costs, Rend, Deflection, Impale formula', () => {
   assert.equal(P.critMul({ proto: 'arms', tal: { impale: 2 } }, { dot: true }), 1.5);
 });
 ok('Improved Rend multiplies the Rend bleed by rank', () => {
-  for (const [r, mult] of [[0, 1 / 6], [3, 1.35 / 6]]) { /* Э4: each of the 6 ticks takes 1/6 of the Classic rank (rankHit) */
+  for (const [r, mult] of [[0, 1], [3, 1.35]]) { /* Э4б: the whole Classic rank over its seconds (rankHit); each tick takes its covered seconds / duration (120 startTurn) */
     const talents = r ? { imprend: 3 } : {};
     B.ENCOUNTERS.__rend = { name: 'rend', place: 'rend', type: 'solo', size: 1, level: 15, enemies: ['riverpawMiner'] }; /* one enemy: against three the AI opens with Thunder Clap */
     const st = B.createBattle({ encounter: '__rend', level: 15, main: 'warrior', seed: 2, party: green([{ cls: 'warrior', spec: 'arms', level: 15, main: true, proto: 'arms', talents }]) });
     st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 5; }); st.heroes[0].skills = ['rend']; /* the multiplier only: after Battle Shout (in combat since owner 2026-12-13) the old rage formula keeps rage above 50 and the Heroic Strike dump comes first (Classic rage: 6 s budget PR) */
     let f = null, g = 0;
     while (!st.over && g++ < 3000 && !f) { B.step(st); st.events.length = 0; for (const e of st.enemies) { const x = e.effects.find(q => q.name === 'Кровопускание' && q.src === st.heroes[0].id); if (x) f = x; } }
-    assert.ok(f, 'rend applied'); assert.ok(Math.abs(f.mult - mult) < 1e-9, 'mult ' + f.mult);
+    assert.ok(f, 'rend applied'); assert.ok(Math.abs(f.mult - mult) < 1e-9, 'mult ' + f.mult); assert.equal(f.dur, B.rankSecs('rend', 15), 'Rend rank 2 at 10: 12 s');
   }
 });
 ok('Deep Wounds, Sweeping Strikes and parry use only eligible events (300 seeds)', () => {

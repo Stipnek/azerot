@@ -42,7 +42,7 @@ function encounter(L, enemies, hpMul) {
 function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, seed0 = 13 }) {
   const enc = encounter(L, enemies, hpMul);
   const agg = { fights: 0, wins: 0, hpLost: 0, turns: 0, casts: {}, autos: 0, autoMeleeWithMana: 0, autoName: null, autoRanged: null,
-    startEffects: {}, longEffects: {}, pids: null, skills: null, approach: 0, stunApplied: {}, stunSkips: 0, stunSkipBy: {}, dmgBySkill: {}, atk: 0 };
+    startEffects: {}, longEffects: {}, pids: null, skills: null, approach: 0, stunApplied: {}, stunSkips: 0, stunSkipBy: {}, stunExpect: {}, dmgBySkill: {}, atk: 0 };
   try {
     for (let s = 0; s < n; s++) {
       const st = B.createBattle({ encounter: enc.key, level: L, main: party[0].cls, seed: s * 7919 + seed0, party: JSON.parse(JSON.stringify(party)) });
@@ -66,7 +66,7 @@ function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, 
           if (x.t === 'eskill' && x.id === 'stun') { const e = st.enemies.find(v => v.id === x.src); if (e) { agg.stunSkips++; const f = e.effects.find(v => v.kind === 'stun'); if (f && f.src === h.id) agg.stunSkipBy[f.name || 'stun'] = (agg.stunSkipBy[f.name || 'stun'] || 0) + 1; } }
         }
         for (const f of h.effects) if ((f.turns || 0) >= PERMANENT && !(f.permanent && f.desc)) agg.longEffects[f.name || f.kind] = true; // a whole-fight effect must be marked permanent and described
-        for (const e of st.enemies) for (const f of e.effects) if (f.kind === 'stun' && f.src === h.id && !f.__seen) { f.__seen = 1; agg.stunApplied[f.name || 'stun'] = (agg.stunApplied[f.name || 'stun'] || 0) + 1; }
+        for (const e of st.enemies) for (const f of e.effects) if (f.kind === 'stun' && f.src === h.id && !f.__seen) { f.__seen = 1; agg.stunApplied[f.name || 'stun'] = (agg.stunApplied[f.name || 'stun'] || 0) + 1; if (f.sec !== undefined) agg.stunExpect[f.name || 'stun'] = (agg.stunExpect[f.name || 'stun'] || 0) + Math.floor(f.sec / 6 + 1e-9); } /* E4b: a stun in seconds skips whole enemy turns only (shorter ones take seconds from the turn) */
       }
       agg.fights++;
       if (st.result === 'win') { agg.wins++; agg.hpLost += 1 - Math.max(0, h.hp) / h.maxHp; } else agg.hpLost += 1;

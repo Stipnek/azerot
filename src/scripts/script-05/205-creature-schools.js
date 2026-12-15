@@ -60,7 +60,7 @@
   /* Расовые сопротивления Classic 1.12: дворф — лёд +10, ночной эльф — природа +10, гном — тайная магия +10 (у человека нет). */
   const RACE_RESIST = { dwarf: { frost: 10 }, nelf: { nature: 10 }, gnome: { arcane: 10 } };
   const RESIST_SCHOOLS = ['arcane', 'fire', 'nature', 'frost', 'shadow']; /* порядок окна персонажа 1.12; сопротивления Свету в окне нет */
-  function resistOf(u, school) { return (u.resist && u.resist[school]) || 0; }
+  function resistOf(u, school) { return ((u.resist && u.resist[school]) || 0) * (u.effects && u.effects.some(function (f) { return f.kind === 'deathwish'; }) ? DEATHWISH.armor : 1); }
   function immuneTo(u, school) { return !!(u.immune && u.immune[school]); }
   function resistAvg(rating, level) { return rating > 0 ? Math.min(0.75, 0.75 * rating / (5 * Math.max(1, level || 1))) : 0; }
   /* Ступень отражения 0/25/50/75% со средним resistAvg (без броска при нулевом сопротивлении — ход случайных чисел не меняется). */

@@ -272,14 +272,15 @@
     return best;
   }
 
-  function doTaunt(st, h, skill, one) {
+  /* sec — длительность в секундах Classic (воин, Э4б); без неё — 3 хода игры (остальные классы, хвост Х17). */
+  function doTaunt(st, h, skill, one, sec) {
     const s = SKILLS[skill];
     (one ? [one] : alive(st.enemies)).forEach(function (e) {
       let max = 0;
       Object.keys(e.threat).forEach(function (k) { max = Math.max(max, e.threat[k]); });
       e.threat[h.id] = max * 1.1 + 50;
       e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; });
-      e.effects.push({ kind: 'taunt', target: h.id, turns: 3, name: s.name + ': ' + h.name, icon: s.icon });
+      e.effects.push(Object.assign({ kind: 'taunt', target: h.id, name: s.name + ': ' + h.name, icon: s.icon }, sec ? { sec: sec } : { turns: 3 }));
     });
     log(st, h.name + ': «' + s.name + '», все враги переключаются на него', 'skill');
   }

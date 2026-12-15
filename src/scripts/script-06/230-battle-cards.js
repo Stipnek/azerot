@@ -10,14 +10,16 @@
       case 'shield': return 'поглощает урон';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
-      case 'stun': return 'пропускает ход';
+      case 'stun': return f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': секунды эффекта отнимаются от его хода' : 'пропускает ход';
       case 'silence': return 'не использует умения, бьёт только обычным ударом';
       case 'weak': return 'наносит на 15% меньше урона';
       case 'weakened': return 'на эту цель нельзя наложить «Слово силы: Щит»';
       case 'vuln': return 'получает на ' + pc((f.amt || 0.05) * (f.stacks || 1)) + ' больше магического урона';
       case 'healred': return 'получаемое лечение ниже на ' + pc(Math.min(0.9, (f.amt || 0.25) * (f.stacks || 1)));
-      case 'deathwish': return 'наносит на 20% больше урона, получает на 5% больше';
-      case 'btheal': return 'следующие удары лечат владельца';
+      case 'deathwish': return 'наносит на 20% больше урона, броня и сопротивления ниже на 20%';
+      case 'btheal': return 'следующие ' + (f.charges || 0) + ' ударов лечат по ' + (f.amt || 0) + ' здоровья';
+      case 'retaliation': return 'отвечает ударом оружия на удары ближнего боя (ещё ' + (f.charges || 0) + ')';
+      case 'ragegen': return '+' + (f.per || 1) + ' ярости в секунду';
       case 'favor': return 'следующее лечение гарантированно критует';
       case 'feldom': return 'наносит на 25% больше урона';
       case 'howl': return 'наносит на 8% больше урона';
@@ -104,7 +106,7 @@
     const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
     const efs = u.hp > 0 ? u.effects : [];
     const eff = efs.map(function (f) {
-      const turns = f.kind !== 'enrage' && f.kind !== 'shield' && !f.permanent && f.turns ? f.turns : '';
+      const turns = B.effTimeText(f); /* секунды Classic (воин, Э4б) или ходы */
       const note = f.kind === 'shield' ? (f.desc ? f.desc + ' · ' : '') + 'поглотит ещё ' + f.amt : effNote(f);
       return '<li><span class="az-card-ei">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
     }).join('');

@@ -1,5 +1,5 @@
 {
- "_comment": "Known class-rule violations at ae2e70e, keyed by rule; value = finding id in docs/archive/bug-hunt-2026-11-28.md. Remove an entry when its fix makes the rule pass; never add one without a report id. SLOT01-PR2: docs/evidence/slot-01/enemy-tuning-2026-12-11.md (probe fights changed with the solo curve retune). STAT01-GREEN: docs/evidence/stat-01-green-probe-2026-12-13.md (probe heroes wear the green Classic set; situational abilities not needed). STAT01-TURN: docs/evidence/stat-01-turn-budget-2026-12-13.md (6 s hero turn: situational abilities the probe fights no longer need). STAT01-E4: docs/evidence/stat-01-warrior-ranks-2026-12-14.md (warrior abilities on Classic ranks: the charged target dies before its turn more often).",
+ "_comment": "Known class-rule violations at ae2e70e, keyed by rule; value = finding id in docs/archive/bug-hunt-2026-11-28.md. Remove an entry when its fix makes the rule pass; never add one without a report id. SLOT01-PR2: docs/evidence/slot-01/enemy-tuning-2026-12-11.md (probe fights changed with the solo curve retune). STAT01-GREEN: docs/evidence/stat-01-green-probe-2026-12-13.md (probe heroes wear the green Classic set; situational abilities not needed). STAT01-TURN: docs/evidence/stat-01-turn-budget-2026-12-13.md (6 s hero turn: situational abilities the probe fights no longer need). STAT01-E4: docs/evidence/stat-01-warrior-ranks-2026-12-14.md (warrior abilities on Classic ranks: the charged target dies before its turn more often). STAT01-E4B: docs/evidence/stat-01-warrior-effects-2026-12-15.md (warrior effects on Classic: Disarm and Piercing Howl are not used by the AI — owner X21/X20; Hamstring is only a cheap strike after Slam and Heroic Strike; Battle Shout and Demoralizing Shout in attack power shift the probe fights, so situational Blessing of Protection at 10 and Holy Nova at 25 are not needed).",
  "known": {
   "approach-melee:druid:resto": "1.1",
   "cast:companion:mage:frost:30:blink": "STAT01-TURN",
@@ -10,11 +10,14 @@
   "cast:companion:priest:15:curedisease": "PRIDISPEL",
   "cast:companion:priest:30:curedisease": "PRIDISPEL",
   "cast:companion:priest:30:dispelmagic": "PRIDISPEL",
-  "cast:companion:priest:30:holynova": "STAT01-GREEN",
   "cast:companion:priest:30:prayer": "STAT01-GREEN",
+  "cast:companion:warrior:30:disarm": "STAT01-E4B",
+  "cast:companion:warrior:30:hamstring": "STAT01-E4B",
+  "cast:companion:warrior:30:piercinghowl": "STAT01-E4B",
   "cast:main:mage:frost:23:blink": "3V2",
   "cast:main:mage:frost:25:blink": "STAT01-TURN",
   "cast:main:mage:frost:30:blink": "STAT01-TURN",
+  "cast:main:paladin:10:bprot": "STAT01-E4B",
   "cast:main:paladin:10:purify": "PAL1",
   "cast:main:paladin:15:purify": "PAL1",
   "cast:main:paladin:20:bfreedom": "PAL2",
@@ -42,11 +45,20 @@
   "cast:main:priest:23:shackle": "PRISHACKLE",
   "cast:main:priest:25:curedisease": "PRIDISPEL",
   "cast:main:priest:25:dispelmagic": "PRIDISPEL",
+  "cast:main:priest:25:holynova": "STAT01-E4B",
   "cast:main:priest:25:shackle": "PRISHACKLE",
   "cast:main:priest:30:curedisease": "PRIDISPEL",
   "cast:main:priest:30:dispelmagic": "PRIDISPEL",
-  "cast:main:priest:30:holynova": "STAT01-GREEN",
   "cast:main:priest:30:prayer": "STAT01-GREEN",
+  "cast:main:warrior:20:disarm": "STAT01-E4B",
+  "cast:main:warrior:20:piercinghowl": "STAT01-E4B",
+  "cast:main:warrior:23:disarm": "STAT01-E4B",
+  "cast:main:warrior:23:piercinghowl": "STAT01-E4B",
+  "cast:main:warrior:25:disarm": "STAT01-E4B",
+  "cast:main:warrior:25:piercinghowl": "STAT01-E4B",
+  "cast:main:warrior:30:disarm": "STAT01-E4B",
+  "cast:main:warrior:30:hamstring": "STAT01-E4B",
+  "cast:main:warrior:30:piercinghowl": "STAT01-E4B",
   "cast:training:paladin:8:purify": "PAL1",
   "cast:training:paladin:9:purify": "PAL1",
   "label:hunter:surv:deflect": "H3",
@@ -107,7 +119,6 @@
   "permanent:main:rogue:subt:30:Скрытность": "P2",
   "pet-missing:cat": "H1",
   "pet-missing:owl": "H1",
-  "pet-missing:turtle": "H1",
-  "stun:Рывок": "STAT01-E4"
+  "pet-missing:turtle": "H1"
  }
 }

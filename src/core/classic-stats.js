@@ -70,6 +70,8 @@
   function manaFromIntellect(int) { const base = Math.min(int, 20); return base + (int - base) * 15; }
   /* Player::UpdateMaxHealth / UpdateMaxPower (player_classlevelstats base). A class without base mana gets no mana from intellect. */
   function health(cls, l, sta) { return Math.trunc(classRow(cls, l)[0] + healthFromStamina(sta)); }
+  /* Player::GetCreateHealth: the class base health of the level without stamina (Bloodrage costs 20% of it). */
+  function baseHealth(cls, l) { return classRow(cls, l)[0]; }
   function mana(cls, l, int) { const base = classRow(cls, l)[1]; return base > 0 ? Math.trunc(base + manaFromIntellect(int)) : 0; }
 
   /* Player::UpdateAttackPowerAndDamage. form: 'cat', 'bear' or 'moonkin' for a druid; predatory: Predatory Strikes level
@@ -239,14 +241,16 @@
      nearest Classic level to the fight level (creature_template_classlevelstats: damage = (BaseDamage + BaseMeleeAttackPower / 14)
      x attack time, armor = BaseArmor) — the emulator keeps template numbers there. A key without a Classic creature gets the plain
      warrior-class creature of the level (DamageMultiplier 1, 2 s, max = 1.5 x min) until it is replaced by a real one (E3 step 2).
-     perTurn — the average melee damage of one turn (TURN_SECONDS / attack time swings). */
+     perTurn — the average melee damage of one turn (TURN_SECONDS / attack time swings); meleeAP — the attack power that damage holds
+     (template MeleeAttackPower, or BaseMeleeAttackPower of the class level where the damage comes from the class base): lowering the
+     attack power by X lowers each swing by min(X, meleeAP) / 14 x attack time (Creature::UpdateDamagePhysical, attack power not below 0). */
   function classDamage(table, l, attackTime) { const r = table[l - 1]; return (r[4] + r[3] / 14) * attackTime; }
   function creatureInFight(key, lvl) {
     const l = level(lvl), c = creature(key);
     if (!c) {
       const t = CREATURES.classLevel['1'], r = t[l - 1], min = classDamage(t, l, 2);
       return { key: key, entry: null, level: l, rank: 'normal', health: r[0], minDamage: min, maxDamage: min * 1.5, attackTime: 2, armor: r[2],
-        perTurn: min * 1.25 * TURN_SECONDS / 2, real: false };
+        perTurn: min * 1.25 * TURN_SECONDS / 2, meleeAP: r[3], real: false };
     }
     const a = creatureAt(key, l), table = CREATURES.classLevel[String(c.unitClass)], near = Math.max(c.minLevel, Math.min(c.maxLevel, l));
     /* meleeFromClassBase: the template melee is a placeholder (scripts/data/classic-creatures.json says which and why) —
@@ -255,13 +259,13 @@
       : near === l ? 1 : classDamage(table, l, a.attackTime) / classDamage(table, near, a.attackTime);
     const arm = near === l || !table[near - 1][2] ? 1 : table[l - 1][2] / table[near - 1][2];
     return Object.assign(a, { minDamage: a.minDamage * dmg, maxDamage: a.maxDamage * dmg, armor: Math.round(a.armor * arm),
-      perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, real: true });
+      perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, meleeAP: c.meleeFromClassBase || near !== l ? table[l - 1][3] : c.meleeAttackPower, real: true });
   }
 
   return Object.freeze({
     MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
     NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, FERAL_SPEED: FERAL_SPEED, OFF_HAND_DAMAGE: OFF_HAND_DAMAGE, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
-    baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, mana: mana,
+    baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, baseHealth: baseHealth, mana: mana,
     meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit, feralHit: feralHit, swingsPerTurn: swingsPerTurn,
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
     spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
