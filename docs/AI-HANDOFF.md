@@ -4,8 +4,8 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 ## State (2026-12-15)
 
-- main = `4d61a3f` (#141, Э4). Nothing merged this session.
-- Branch `claude/dreamy-hopper-os1xvy` = the Э4б spec and data (`7df5518`) + **Э4б part 1** (warrior effects and durations as in Classic). PR from this branch to main — waits for green checks and the owner's «да»; do not merge without it. The same commits are on `claude/confident-carson-yjleey`.
+- **Э4б part 1 merged into main** (PR #142, owner 2026-12-15: «записать, что сделано, что не сделано, и влить в лайв»), on top of `4d61a3f` (#141, Э4). Branch `claude/dreamy-hopper-os1xvy` = the Э4б spec and data + part 1.
+- Before the merge CI `test (layout-battle)` was red: `test_battle_numbers_browser.py` met «Иммунитет» (diminishing stuns, approved style `.ffct.immune` #f2f2f2) and knew only four colours — the test now accepts it.
 - Evidence: [evidence/stat-01-warrior-effects-2026-12-15.md](evidence/stat-01-warrior-effects-2026-12-15.md) — what changed (table), commands run, acceptance before/after.
 
 ## What part 1 did (code)
@@ -17,9 +17,8 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 ## Next
 
-1. Owner: review the PR, «да» to merge (checks must be green).
-2. After the merge — **Э4б part 2, shield block value** (spec §5), a new branch from main: `block` field of shields from `scripts/data/classic-shield-block.json` through `build_quest_data.py` (`loot_item`: quest items are Classic entries), `build_start_outfits.py`, companion shields in `build_classic_data.py` (`item_template.block`); `equipmentStats` (script-06 020) → `classicHero` bonuses → hero block value = shield block + Str/20 − 1 (cmangos); `damage()` block removes the block value, not 30% (`PROT_CFG.blockReduction`); Shield Block 75% for 5 s, +1 attack and +0.5/1/2 s from Improved Shield Block (the spec's «+2 s a rank» is wrong — talent snapshot); Shield Slam + block value; reference gear of the simulator. Ask the owner first whether the paladin's block follows (plan rule 13).
-3. Owner questions from part 1: Last Stand as in Classic (+30% max HP for 20 s)? Sweeping Strikes of the Arms prototype (6 turns cd, 4 turns) vs Classic (30 s cd, 20 s)?
+1. **Э4б part 2, shield block value** (spec §5), a new branch from main: `block` field of shields from `scripts/data/classic-shield-block.json` through `build_quest_data.py` (`loot_item`: quest items are Classic entries), `build_start_outfits.py`, companion shields in `build_classic_data.py` (`item_template.block`); `equipmentStats` (script-06 020) → `classicHero` bonuses → hero block value = shield block + Str/20 − 1 (cmangos); `damage()` block removes the block value, not 30% (`PROT_CFG.blockReduction`); Shield Block 75% for 5 s, +1 attack and +0.5/1/2 s from Improved Shield Block (the spec's «+2 s a rank» is wrong — talent snapshot); Shield Slam + block value; reference gear of the simulator. Ask the owner first whether the paladin's block follows (plan rule 13).
+2. Owner questions from part 1: Last Stand as in Classic (+30% max HP for 20 s)? Sweeping Strikes of the Arms prototype (6 turns cd, 4 turns) vs Classic (30 s cd, 20 s)?
 
 ## Open from earlier sessions
 
