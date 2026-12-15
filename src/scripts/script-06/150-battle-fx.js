@@ -55,7 +55,6 @@
       float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : ''));
       if (!e.dot && e.amt) setPose(e.tgt, 'hit', 340);
       if (!e.dot && !e.miss && !e.dodge && !e.parry && (e.amt || e.absorbed)) schoolFx(e);
-      if (e.laststand) { float(e.tgt, 'Ни шагу назад!', 'crit'); glow(e.tgt, '#ffd100', 1200); } /* TALENT-03: бессмертие сработало */
       if (!reduced && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
     } else if (e.t === 'heal' && e.amt > 0) {
       float(e.tgt, '+' + Math.round(e.amt), 'heal' + (e.crit ? ' crit' : '') + (e.hot ? ' tick' : ''));

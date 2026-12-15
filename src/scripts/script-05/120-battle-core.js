@@ -218,13 +218,6 @@
       absorbed = Math.min(sh.amt, amt); sh.amt -= absorbed; amt -= absorbed;
       if (sh.amt <= 0) tgt.effects = tgt.effects.filter(function (f) { return f !== sh; });
     }
-    let lastStand = false;
-    if (tgt.side === 'hero' && tgt.hp > 0 && amt >= tgt.hp && tgt.skills && tgt.skills.indexOf('laststand') !== -1 && !tgt.lastStandUsed) { /* «Ни шагу назад»: срабатывает само, раз за бой */
-      tgt.lastStandUsed = true; lastStand = true; tgt.cd.laststand = 99;
-      addEffect(tgt, { kind: 'undying', turns: 1, src: tgt.id, name: 'Ни шагу назад', icon: '🗿' });
-      log(st, tgt.name + ': «Ни шагу назад!» — бессмертен до своего хода', 'skill');
-    }
-    if (amt >= tgt.hp && tgt.effects.some(function (f) { return f.kind === 'undying'; })) amt = Math.max(0, tgt.hp - 1);
     const dealt = Math.min(tgt.hp, amt);
     tgt.hp -= dealt;
     /* Контроль, который снимает урон (Сковывание нежити, как в Classic): любой урон освобождает цель. */
@@ -238,7 +231,7 @@
     if (src.side === 'hero' && !opt.auto) src.spellOut = (src.spellOut || 0) + dealt; /* урон действий за секунду хода — для выбора жезла (wandTail) */
     if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? (src.rfMul || 1.6) : 1)); }
     if (tgt.side === 'hero') tgt.stats.taken += dealt;
-    emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, blocked: blockedAmt ? Math.round(blockedAmt) : undefined, laststand: lastStand || undefined, fx: opt.fx || undefined, resisted: sres || undefined });
+    emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, blocked: blockedAmt ? Math.round(blockedAmt) : undefined, fx: opt.fx || undefined, resisted: sres || undefined });
     if (st.test && src.side === 'hero' && !src.dummy) { const so = src.pet ? byId(st, src.owner) : src; st.series.push([so ? (so.stats.turns || 0) : 0, so ? so.id : src.id, dealt, crit ? 1 : 0]); }
     if (crit && !opt.dot && !opt.refl) { if (src.side === 'hero' && !src.pet && src.pids) onCrit(st, src, tgt, type); if (src.side === 'enemy' && tgt.side === 'hero' && tgt.pids && tgt.pids.indexOf('reckon') !== -1) tgt.extraAuto = true; }
     if (crit && !opt.dot && !opt.refl && tgt.side === 'hero' && tgt.wt && tgt.hp > 0) { if (tgt.cls === 'paladin') paladinCritTaken(st, tgt); else talentCritTaken(st, tgt, dealt); }
@@ -335,7 +328,8 @@
   /* Конец хода носителя (170 step): секундные эффекты теряют 6 с, счётчики убывания идут, доля хода сбрасывается. */
   function effectsEnd(st, u) {
     const T = CLASSIC.TURN_SECONDS;
-    u.effects = u.effects.filter(function (f) { if (!effectSecs(f)) return true; f.sec -= T; delete f.cover; return f.sec > 1e-9; });
+    u.effects = u.effects.filter(function (f) { if (!effectSecs(f)) return true; f.sec -= T; delete f.cover; if (f.sec > 1e-9) return true; if (f.kind === 'laststand') lastStandOff(u, f); return false; });
+    if (u.sweepSec > 0 && (u.sweepSec -= T) <= 1e-9) { u.sweepSec = 0; u.sweepCharges = 0; } /* Размашистые удары: 20 с на часах боя */
     if (u.dr) Object.keys(u.dr).forEach(function (g) { u.dr[g].sec -= T; });
     delete u.turnFrac;
   }
@@ -388,7 +382,6 @@
   function startTurn(st, u) {
     if (u.maxEnergy) u.energy = Math.min(u.maxEnergy, Math.max(0, Number.isFinite(u.energy) ? u.energy : 0) + ENERGY_CFG.regen);
     if (!(u.side === 'hero' && !u.pet && !u.dummy)) Object.keys(u.cd).forEach(function (k) { if (u.cd[k] > 0) u.cd[k]--; }); /* у героя перезарядки идут по часам хода (cdTick, 130) */
-    if (u.proto && u.sweepTurns > 0 && --u.sweepTurns === 0) u.sweepCharges = 0;
     if (u.proto && u.tal && u.tal.anger > 0) gainRage(u, ARMS_PROTO.angerRage, 'anger');
     if (u.side === 'hero' && u.maxMana) {
       u.mana = Math.min(u.maxMana, u.mana + manaRegenOf(u)); u.manaMark = u.mana; /* manaMark: мана в начале своего хода — потрачена ли в ход (решение 8) */

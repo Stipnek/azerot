@@ -58,7 +58,7 @@ ok('Shackle Undead (20): a second undead (not a boss, not the focus) skips turns
    frequent; Greater Heal takes the big wounds, urgent or not. */
 ok('Greater Heal (40): under heavy hits it takes the big wounds — more often than Flash Heal; not before 40', () => {
   const count = (lv) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle(party(lv), lv, ['starvingDireWolf', 'starvingDireWolf'], s), p = st.heroes[1];
-    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 6; /* E4b: the warrior tank on Classic effects (Shield Wall −75%, Demoralizing Shout) blunts ×4 hits — ×6 keeps the hits heavy */ }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
+    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 5; /* E4b: the warrior tank on Classic effects (Shield Wall −75%, Demoralizing Shout) blunts ×4 hits; since Last Stand is Classic (+30% health, no saving 1 HP) ×6 kills the tank before the priest heals much — ×5 keeps the hits heavy */ }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
   const a = count(40), b = count(39);
   assert.ok((a.greatheal || 0) >= 5 && a.greatheal > (a.flashheal || 0), JSON.stringify(a)); assert.equal(b.greatheal || 0, 0);
 });

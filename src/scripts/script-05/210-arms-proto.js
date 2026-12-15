@@ -15,14 +15,14 @@
     deflectionPerRank: 0.01, impalePerRank: 0.10,
     deepWounds: Object.freeze({ totalOfAtk: Object.freeze([0.20, 0.40, 0.60]), ticks: 4 }), // предложение
     twoHandPerRank: 0.01, // предложение: автоатака и удары оружием
-    sweeping: Object.freeze({ rage: 30, cd: 6, charges: 5, turns: 4, consumeWithoutSecondTarget: false }), // предложение; промах до хука не доходит и заряд не тратит
+    sweeping: Object.freeze({ rage: 30, cd: 5, charges: 5, secs: 20, consumeWithoutSecondTarget: false }), // Classic 12292 (Э4б): 30 ярости, перезарядка 30 с = 5 ходов по 6 с, 5 атак, 20 с (SpellDuration клиента); промах до хука не доходит и заряд не тратит
     saveKey: 'azerot.proto.arms.v1'
   });
   if (Object.prototype.hasOwnProperty.call(SKILLS, 'sweeping')) throw new Error('Inspect existing Sweeping Strikes metadata before applying prototype metadata');
   SKILLS.sweeping = {
     name: 'Размашистые удары', icon: '\u{1F300}',
     cd: ARMS_PROTO.sweeping.cd, rage: ARMS_PROTO.sweeping.rage,
-    text: 'Если рядом есть вторая цель, удары оружием задевают и её: до ' + ARMS_PROTO.sweeping.charges + ' ударов за ' + ARMS_PROTO.sweeping.turns + ' своих хода.'
+    text: 'Если рядом есть вторая цель, удары оружием задевают и её: следующие ' + ARMS_PROTO.sweeping.charges + ' ударов за ' + ARMS_PROTO.sweeping.secs + ' с.'
   };
   const ARMS_TREE = Object.freeze([
     { id: 'ihs', tier: 1, max: 3, en: 'Improved Heroic Strike', ru: 'Улучшенный удар героя', wdb: 12664 },
@@ -147,7 +147,7 @@
     const v = p.integratedArms === true ? api.armsIntegrated.validate(alloc, lvl) : armsValidate(alloc, lvl);
     if (!v.ok) { st.protoErrors = (st.protoErrors || []).concat(v.errors); alloc = {}; }
     h.proto = 'arms'; h.tal = Object.assign({}, alloc); h.ai = 'warrior_armsproto'; h.pids = []; h.skills = armsKit(lvl, alloc);
-    h.parryBase = ARMS_PROTO.deflectionPerRank * (alloc.deflection || 0); h.sweepCharges = 0; h.sweepTurns = 0;
+    h.parryBase = ARMS_PROTO.deflectionPerRank * (alloc.deflection || 0); h.sweepCharges = 0; h.sweepSec = 0;
     if (alloc.tactical > 0 && h.maxRage) h.rage = Math.min(h.maxRage, (Number(h.rage) || 0) + ARMS_PROTO.tacticalRage * alloc.tactical);
     h.specName = lvl < ARMS_PROTO.specLevel ? 'без специализации (прототип)' : 'Оружие (прототип)';
     if (p.integratedArms === true) {

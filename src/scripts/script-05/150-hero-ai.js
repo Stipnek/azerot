@@ -98,44 +98,6 @@
     if (offHealAct(st, h, sk)) return;
 
     switch (h.ai) {
-      case 'warrior_prot': {
-        const T = h.wt || {};
-        const looseE = foes.filter(function(e){return e.aggro && e.aggro !== h.id;}).sort(function(a,b){return b.atk-a.atk;})[0];
-        const stunE = foes.filter(function(e){return !e.boss && !e.effects.some(function(f){return f.kind==='stun';});}).sort(function(a,b){return b.atk-a.atk;})[0];
-        if (sk('wall') && pct(h)<0.4) { if(!use(st,h,'wall'))return;mitig(h,'wall',0.5,3+(T.impwall||0));return; }
-        if (sk('taunt') && looseE) { if(!use(st,h,'taunt'))return;doTaunt(st,h,'taunt',looseE);if(T.imptaunt)cdCut(h,'taunt',T.imptaunt);return; }
-        if (sk('concussion') && stunE && pct(h)<0.6) { if(!use(st,h,'concussion'))return;addEffect(stunE,{kind:'stun',turns:2,src:h.id,name:'Оглушающий удар',icon:'💫'});emit(st,{t:'debuff',tgt:stunE.id});return; }
-        if (multi && h.lastMainRageSkill === 'thunder' && sk('shieldslam')) { if(!use(st,h,'shieldslam'))return;damage(st,h,tankTarget(st,h),1.4,{threatBonus:2,weapon:true,skill:'shieldslam'});return; }
-        if (sk('thunder') && multi) { if(!use(st,h,'thunder'))return;aoe(st,h,0.55,{threatBonus:1.5});alive(st.enemies).forEach(function(e){addEffect(e,{kind:'slow',amt:0.10,turns:3,src:h.id,name:'Удар грома',icon:'⚡'});});return; }
-        if (sk('shieldslam')) { if(!use(st,h,'shieldslam'))return;damage(st,h,tankTarget(st,h),1.4,{threatBonus:2,weapon:true,skill:'shieldslam'});return; }
-        if (h.revengeReady>0 && sk('revenge')) { if(!use(st,h,'revenge'))return;const rt=tankTarget(st,h);damage(st,h,rt,PROT_CFG.revengeMultiplier,{threatBonus:2,weapon:true,skill:'revenge'});if(T.imprevenge&&rt.hp>0&&!rt.boss&&st.rnd()<0.15*T.imprevenge){addEffect(rt,{kind:'stun',turns:2,src:h.id,name:'Улучшенный реванш',icon:'💫'});emit(st,{t:'debuff',tgt:rt.id});}return; }
-        if (sk('shieldblock') && !hasEff(h,'sblock') && foes.some(function(e){return e.aggro===h.id;}) && h.rage >= RAGE_COST.shieldblock + (h.skills.indexOf('shieldslam') !== -1 ? RAGE_COST.shieldslam : 0)) { if(!use(st,h,'shieldblock'))return;addEffect(h,{kind:'sblock',charges:1+(T.impshieldblock||0),turns:SHIELD_BLOCK.turns,src:h.id,name:'Блок щитом',icon:'🛡️'});emit(st,{t:'buff',tgt:h.id});return; }
-        if (sk('heroicstrike') && h.rage >= RAGE_COST.heroicstrike+PROT_CFG.reserve) { if(!use(st,h,'heroicstrike'))return;damage(st,h,tankTarget(st,h),PROT_CFG.heroicMultiplier,{threatBonus:1.5,weapon:true,skill:'heroicstrike'});return; }
-        return;
-      }
-      case 'warrior_armsproto': armsProtoAct(st, h, t, foes, multi, sk); return;
-      case 'warrior_arms': {
-        const rendOn = t.effects.some(function (f) { return f.bleed && f.name === 'Кровопускание'; });
-        if (sk('execute') && pct(t) < 0.2) { if (!use(st, h, 'execute')) return; damage(st, h, t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85)); return; }
-        if (sk('mortal')) { if (!use(st, h, 'mortal')) return; damage(st, h, t, 1.8); if (t.hp > 0) addEffect(t, { kind: 'healred', amt: 0.25, stacks: 1, turns: 3, src: h.id, name: 'Смертельный удар', icon: '💀' }); return; }
-        if (sk('cleave') && multi && h.rage >= RAGE_COST.cleave + RAGE_COST.mortal) { if (!use(st, h, 'cleave')) return; damage(st, h, t, 0.8); const o = alive(st.enemies).find(function (e) { return e !== t; }); if (o) damage(st, h, o, 0.8); return; }
-        if (sk('rend') && !rendOn && !bleedImmune(t)) { if (!use(st, h, 'rend')) return; addEffect(t, { kind: 'dot', bleed: true, mult: 0.12, turns: 6, src: h.id, name: 'Кровопускание', icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('slam') && h.rage >= RAGE_COST.slam + 30) { if (!use(st, h, 'slam')) return; damage(st, h, t, 1.0); return; }
-        if (sk('heroicstrike') && h.rage >= RAGE_COST.heroicstrike + (h.skills.indexOf('mortal') !== -1 ? RAGE_COST.mortal : 15)) { if (!use(st, h, 'heroicstrike')) return; damage(st, h, t, PROT_CFG.heroicMultiplier); return; }
-        return;
-      }
-      case 'warrior_fury': {
-        const howlOn = function (e) { return e.effects.some(function (f) { return f.kind === 'slow' && f.name === 'Пронзительный вой'; }); };
-        if (sk('execute') && pct(t) < 0.2) { if (!use(st, h, 'execute')) return; damage(st, h, t, 3 * (1 + Math.max(0, h.lastRageSpent - 15) / 85), { weapon: true, skill: 'execute' }); return; }
-        if (sk('deathwish') && h.rage >= RAGE_COST.deathwish + (h.skills.indexOf('bloodthirst') !== -1 ? RAGE_COST.bloodthirst : 0) && !hasEff(h, 'deathwish') && pct(h) >= 0.4) { if (!use(st, h, 'deathwish')) return; addEffect(h, { kind: 'deathwish', turns: 3, src: h.id, name: 'Жажда смерти', icon: '🔥' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('piercinghowl') && foes.filter(function (e) { return !e.boss && !howlOn(e); }).length >= 2) { if (!use(st, h, 'piercinghowl')) return; foes.forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.20, turns: 3, src: h.id, name: 'Пронзительный вой', icon: '📣' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (multi && sk('whirlwind')) { if (!use(st, h, 'whirlwind')) return; aoe(st, h, 0.6, { weapon: true, skill: 'whirlwind' }); return; }
-        if (sk('bloodthirst')) { if (!use(st, h, 'bloodthirst')) return; damage(st, h, t, 1.6, { weapon: true, skill: 'bloodthirst' }); addEffect(h, { kind: 'btheal', charges: 3, turns: 4, src: h.id, name: 'Кровожадность', icon: '🩸' }); return; }
-        if (sk('cleave') && multi && h.rage >= RAGE_COST.cleave + 20) { if (!use(st, h, 'cleave')) return; damage(st, h, t, 0.8, { weapon: true, skill: 'cleave' }); const o = alive(st.enemies).find(function (e) { return e !== t; }); if (o) damage(st, h, o, 0.8, { weapon: true, skill: 'cleave' }); return; }
-        if (sk('slam') && h.rage >= RAGE_COST.slam + 30) { if (!use(st, h, 'slam')) return; damage(st, h, t, 1.0, { weapon: true, skill: 'slam' }); return; }
-        if (sk('heroicstrike') && h.rage >= RAGE_COST.heroicstrike + (h.skills.indexOf('bloodthirst') !== -1 ? RAGE_COST.bloodthirst : 15)) { if (!use(st, h, 'heroicstrike')) return; damage(st, h, t, PROT_CFG.heroicMultiplier, { weapon: true, skill: 'heroicstrike' }); return; }
-        return;
-      }
       case 'paladin_holy':
         if (sk('holylight') && low && pct(low) < 0.4) { use(st, h, 'holylight'); heal(st, h, low, h.healPow * 2.2); return; }
         if (sk('divinefavor') && low && pct(low) < 0.6 && !hasEff(h, 'favor')) { use(st, h, 'divinefavor'); addEffect(h, { kind: 'favor', turns: 4, src: h.id, name: 'Божественное одобрение', icon: '🙌' }); emit(st, { t: 'buff', tgt: h.id }); return; }

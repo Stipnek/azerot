@@ -282,4 +282,17 @@ ok('Shield Slam adds the block value; without a shield the AI uses no shield abi
   }
 });
 
+ok('Sweeping Strikes as in Classic (12292): 30 rage, 30 s cooldown, the next 5 melee attacks, 20 s on the fight clock; no dead warrior AI', () => {
+  const S = B.armsProto.CONFIG.sweeping, tal = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-warrior-talents.json'), 'utf8'));
+  const text = JSON.stringify(tal).match(/Sweeping Strikes Talent (\d+) Rage Instant cast (\d+) sec cooldown[^"]*next (\d+) melee attacks/);
+  assert.ok(text, 'Sweeping Strikes tooltip');
+  assert.deepEqual([S.rage, S.cd * 6, S.charges, S.secs], [+text[1], +text[2], +text[3], MISC['12292'].durationMs / 1000]);
+  const st = arena(40, ['riverpawRunt', 'riverpawRunt'], [W('arms', 40)]), h = st.heroes[0];
+  h.sweepCharges = 5; h.sweepSec = S.secs;
+  for (let i = 0; i < 3; i++) { B.effectsEnd(st, h); assert.equal(h.sweepCharges, 5, 'still on after ' + 6 * (i + 1) + ' s'); }
+  B.effectsEnd(st, h); assert.equal(h.sweepCharges, 0, 'gone after 20 s');
+  const ai = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/150-hero-ai.js'), 'utf8'), w = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/220-warrior-classic.js'), 'utf8');
+  assert.ok(!/case 'warrior_/.test(ai) && !/armsProtoAct/.test(w), 'every warrior goes through warriorTurn (spec §7)');
+});
+
 console.log(`warrior ranks: ${n} groups passed`);
