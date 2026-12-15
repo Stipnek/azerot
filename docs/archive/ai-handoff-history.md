@@ -2,7 +2,6 @@
 
 ## Handoff 2026-12-14 (after #141, Э4б data and spec ready)
 
-
 ### State (2026-12-14, after #141)
 
 - main = `4d61a3f`: PR #141 (Э4) merged on the owner's «да». Warrior rage abilities deal Classic rank damage and cost Classic rage; data `src/generated/classic-resource-ranks.json`, engine `resourceRank` (`script-05/060`), `rankHit` (`120`). Evidence: [evidence/stat-01-warrior-ranks-2026-12-14.md](evidence/stat-01-warrior-ranks-2026-12-14.md).
