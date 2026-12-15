@@ -31,6 +31,10 @@
   /* Броня цели после Раскола и Жажды смерти (−20% брони носителя, Э4б) — для снижения урона Classic (damage(), прогноз ИИ). */
   function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) - sunderOf(t)); }
   /* Э4б: длительность ранга умения воина в секундах Classic (поле secs ранга, клиент 1.15.9: SpellMisc/SpellDuration). */
+  /* Э4б ч. 2: щит воина (Classic). Без щита нет ни блока, ни умений щита (Удар щитом, Блок щитом, Мощный удар щитом — «Requires Shields»). */
+  const SHIELD_SKILLS = Object.freeze(['shieldbash', 'shieldblock', 'shieldslam']);
+  function hasShield(h) { return !!(h && h.classic && h.classic.shield); }
+  function blockValue(h) { return hasShield(h) ? h.classic.blockValue || 0 : 0; }
   function rankSecs(skill, level) { const r = resourceRank(skill, level || 1); return r && r.secs ? r.secs : 0; }
   /* Э4б, Деморализующий крик (1160…11556): сила атаки ближнего боя врага −X (ранг, Улучшенный деморализующий +8% за ранг); урон существа
      от силы атаки — min(X, сила атаки шаблона) / 14 за секунду атаки (Creature::UpdateDamagePhysical, сила атаки не ниже 0), то есть
@@ -141,7 +145,7 @@
     const demoAp = Math.floor(CLASSIC.rankAmount((resourceRank('demoshout', h.level) || resourceRank('demoshout', 14)).ap, h.level) * (1 + FX.impdemo * R('impdemo')));
     const demo = function (e) { if (shoutOn(e, 'demo', { kind: 'demo', ap: demoAp, sec: secs('demoshout') * (1 + FX.boomingvoice * R('boomingvoice')), src: h.id, name: SKILLS.demoshout.name, icon: SKILLS.demoshout.icon, desc: '−' + demoAp + ' к силе атаки ближнего боя' })) emit(st, { t: 'debuff', tgt: e.id }); };
     const demoOff = function (e) { const f = e.effects.find(function (x) { return x.kind === 'demo'; }); return !f || f.ap < demoAp; };
-    const has = function (s) { return h.skills.indexOf(s) !== -1; };
+    const has = function (s) { return h.skills.indexOf(s) !== -1 && (SHIELD_SKILLS.indexOf(s) === -1 || hasShield(h)); };
     const sk = function (s) { return has(s) && !h.cd[s] && canPayRage(h, s) && (s !== 'revenge' || h.revengeReady > 0) && (s !== 'overpower' || h.overpowerReady > 0); };
     const spare = function (s, keep) { return sk(s) && h.rage >= rageCost(h, s) + (keep || 0); };
     const w = function (s, tgt, m, extra) { return damage(st, h, tgt, m, Object.assign({ weapon: true, skill: s }, extra || {})); };
@@ -205,7 +209,7 @@
       if (sk('thunder') && multi) { thunder(tt, 1.5); return; }
       if (sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }
       if (sk('revenge')) { use(st, h, 'revenge'); w('revenge', tt, 1, { threatBonus: 2 }); if (T.imprevenge && tt.hp > 0 && !tt.boss && st.rnd() < 0.15 * T.imprevenge) warriorStun(st, h, tt, 'revenge', WARRIOR_REVENGE_STUN, 'trigger'); return; }
-      if (sk('shieldblock') && !hasEff(h, 'sblock') && attackers.length && h.rage >= RAGE_COST.shieldblock + (has('shieldslam') ? RAGE_COST.shieldslam : 0)) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: 1 + (T.impshieldblock || 0), turns: SHIELD_BLOCK.turns, src: h.id, name: 'Блок щитом', icon: '🛡️' }); emit(st, { t: 'buff', tgt: h.id }); return; }
+      if (sk('shieldblock') && !hasEff(h, 'sblock') && attackers.length && h.rage >= RAGE_COST.shieldblock + (has('shieldslam') ? RAGE_COST.shieldslam : 0)) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: SHIELD_BLOCK.charges + (T.impshieldblock ? SHIELD_BLOCK.impCharges : 0), sec: secs('shieldblock') + SHIELD_BLOCK.impSecs[T.impshieldblock || 0], src: h.id, name: 'Блок щитом', icon: '🛡️' }); /* 5 с (2565); Улучшенный: +1 удар и +0,5/1/2 с (12945/12307/12944) */ emit(st, { t: 'buff', tgt: h.id }); return; }
       const nw = foes.filter(demoOff);
       if (nw.length >= 2 && spare('demoshout')) { use(st, h, 'demoshout'); nw.forEach(demo); return; }
       /* Владелец 2026-12-09 («танк, которым можно качаться», как в Classic): Кровопускание на цель танка; без союзников (угроза не нужна)

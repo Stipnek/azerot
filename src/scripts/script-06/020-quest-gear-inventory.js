@@ -257,7 +257,7 @@
       if((used[item.id]||0)+1>items[item.id])continue;used[item.id]=(used[item.id]||0)+1;out[key]=item.id;}
     if(out.offhand&&gearItems.find(i=>i.id===out.mainhand)?.twoHand)delete out.offhand;return out;
   }
-  function equipmentStats(k){const out={};if(k!=='me'||!S.hero)return out;for(const key of GEAR_SLOT_KEYS){const i=gearItemIn(S.hero,key);if(!i||!gearKeyAllowed(S.hero,i,key)||!canEquipQuestGear(S.hero,i))continue;for(const stat of ['armorFlat','stamina','strength','agility','intellect'])if(i[stat])out[stat]=(out[stat]||0)+i[stat];}return out;}
+  function equipmentStats(k){const out={};if(k!=='me'||!S.hero)return out;for(const key of GEAR_SLOT_KEYS){const i=gearItemIn(S.hero,key);if(!i||!gearKeyAllowed(S.hero,i,key)||!canEquipQuestGear(S.hero,i))continue;for(const stat of ['armorFlat','stamina','strength','agility','intellect','block'])if(i[stat])out[stat]=(out[stat]||0)+i[stat];if(i.shield)out.shield=1;}return out;}
   /* Тип надетого оружия главного героя (шаг: типы оружия, 2026-12-04); у спутников снаряжения нет — движок берёт тип стартового оружия класса. */
   function equippedWeapon(k){if(k!=='me'||!S.hero)return undefined;const i=gearItems.find(x=>x.slot==='mainhand'&&S.hero.gear?.mainhand===x.id&&S.hero.items?.[x.id]&&canEquipQuestGear(S.hero,x));return i&&i.weaponType||null;}
   /* STAT-01 Э2а: числа надетого оружия главного героя (урон, скорость, тип) — движок считает удары Classic (classicWeapon, script-05/060).

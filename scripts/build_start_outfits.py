@@ -79,7 +79,7 @@ def build(raw=None):
             item = build_quest_data.loot_item(iid, it)
             if item['kind'] == 'gear':
                 r = known[iid]  # the tooltip's numbers are the 1.12 numbers
-                same = item.get('armorFlat', 0) == int(r['armor']) and (not item.get('dmg') or (item['dmg'] == [int(float(r['dmg_min1'])), int(float(r['dmg_max1']))]
+                same = item.get('block', 0) == (int(r['block']) if item.get('shield') else 0) and item.get('armorFlat', 0) == int(r['armor']) and (not item.get('dmg') or (item['dmg'] == [int(float(r['dmg_min1'])), int(float(r['dmg_max1']))]
                                                                                               and abs(item['speed'] - int(r['delay']) / 1000) < 1e-9))
                 if not same:
                     raise SystemExit(f'{key}: item {iid} differs from MaNGOS Zero item_template')

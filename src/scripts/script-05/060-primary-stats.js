@@ -56,7 +56,8 @@
       rangedAP: Math.max(0, CLASSIC.rangedAttackPower(cls, level, stats.agi, form)),
       crit: CLASSIC.meleeCrit(cls, level, stats.agi) / 100, dodge: CLASSIC.dodge(cls, level, stats.agi) / 100,
       mana: CLASSIC.mana(cls, level, stats.int), spellCrit: CLASSIC.spellCrit(cls, level, stats.int) / 100, spiritMana: CLASSIC.spiritManaPerTurn(cls, stats.spi),
-      main: classicWeapon(w.main), off: classicWeapon(w.off), ranged: classicWeapon(w.ranged)
+      main: classicWeapon(w.main), off: classicWeapon(w.off), ranged: classicWeapon(w.ranged),
+      shield: !!(bonuses && bonuses.shield), blockValue: bonuses && bonuses.shield ? CLASSIC.shieldBlockValue(add('block'), stats.str) : 0 /* Э4б: щит и значение блока */
     };
   }
   /* STAT-01 Э2а шаг 3 (владелец 2026-12-12): спутник вещей не носит и считается одетым в полный комплект своего качества и уровня —
@@ -74,7 +75,7 @@
     const shield = CLASSIC_OUTFITS.shieldClasses.indexOf(cls) !== -1 && (spec === 'prot' || (cls === 'paladin' && spec === 'holy'));
     const oneHanded = cls === 'rogue' || (cls === 'warrior' && spec === 'fury' && dual);
     const weapons = { main: oneHanded || shield ? pick('oneHand') : pick('twoHand') || pick('oneHand'), off: oneHanded && dual ? pick('oneHand') : null, ranged: cls === 'hunter' || WAND_CLASSES.indexOf(cls) !== -1 ? pick('ranged') : null }; /* охотник — лук; маг, жрец, чернокнижник — жезл (решение 5) */
-    if (shield) { const sh = CLASSIC_OUTFITS.shield[q][l - 1]; if (sh) { bonuses.armorFlat += sh[0]; ['strength', 'agility', 'stamina', 'intellect', 'spirit'].forEach(function (k, i) { bonuses[k] += sh[i + 1]; }); } }
+    if (shield) { const sh = CLASSIC_OUTFITS.shield[q][l - 1]; if (sh) { bonuses.armorFlat += sh[0]; ['strength', 'agility', 'stamina', 'intellect', 'spirit'].forEach(function (k, i) { bonuses[k] += sh[i + 1]; }); bonuses.block = sh[6]; bonuses.shield = 1; } } /* sh[6] — блок щита Classic (Э4б) */
     /* Сила заклинаний комплекта (владелец 2026-12-13): у заклинателя (главная характеристика — интеллект) — синий комплект
        Classic уровня × шаг качества (classic-outfits.json spellPower); лекарь носит вещи на лечение, у них урона заклинаний меньше. */
     const SP = CLASSIC_OUTFITS.spellPower, heals = (CLASSES[cls].specs[spec] || {}).role === 'heal';

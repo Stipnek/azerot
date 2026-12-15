@@ -437,7 +437,7 @@ def build_outfits(texts, effects):
     #    their power in Equip effects a companion has no use for), legendary (owner 2026-12-12: «чуть мощнее, чем фиолетовый»,
     #    «максимум чуть сильнее, чем игрок» — the player at best wears a full epic set) = a quarter step more (step^2.25). Grey: the best grey item against the best green one.
     against = {0: 2, 3: 2}  # grey and blue against green: both exist at almost every level
-    sums = {q: {'armor': [0, 0], 'stats': [0, 0], 'dps': [0, 0]} for q in against}
+    sums = {q: {'armor': [0, 0], 'stats': [0, 0], 'dps': [0, 0], 'block': [0, 0]} for q in against}
     for cls in sorted(PROFILES):
         for profile in PROFILES[cls]:
             for level in range(1, 61):
@@ -463,8 +463,15 @@ def build_outfits(texts, effects):
                     other = best(pool, level, q, dps)
                     if other is not None and item_level(other) >= level - 5:
                         sums[q]['dps'][0] += dps(other); sums[q]['dps'][1] += dps(green)
+    # Shield block value (E4b part 2): the same step measured on shields — the best-armored shield of the quality against the green one.
+    for level in range(1, 61):
+        for q in sums:
+            green = best(shield_pool, level, against[q], lambda r: int(r['armor']))
+            other = best(shield_pool, level, q, lambda r: int(r['armor']))
+            if green is not None and other is not None and item_level(green) >= level - 5 and item_level(other) >= level - 5 and int(green['block']) > 0:
+                sums[q]['block'][0] += int(other['block']); sums[q]['block'][1] += int(green['block'])
     step = {q: {k: v[0] / v[1] for k, v in sums[q].items()} for q in sums}
-    ratio = {'poor': {k: round(step[0][k], 3) for k in step[0]}, 'uncommon': {'armor': 1, 'stats': 1, 'dps': 1},
+    ratio = {'poor': {k: round(step[0][k], 3) for k in step[0]}, 'uncommon': {'armor': 1, 'stats': 1, 'dps': 1, 'block': 1},
              'rare': {k: round(step[3][k], 3) for k in step[3]}, 'epic': {k: round(step[3][k] ** 2, 3) for k in step[3]},
              'legendary': {k: round(step[3][k] ** 2.25, 3) for k in step[3]}}
 
@@ -512,11 +519,12 @@ def build_outfits(texts, effects):
                                       for r in rows] for q in RARITY_QUALITY]
     for q in RARITY_QUALITY:
         rq = ratio[QUALITY_NAMES[q]]
-        shields.append([None if r is None else [round(int(r['armor']) * rq['armor'])] + [round(item_stats(r)[k] * rq['stats']) for k in STAT_ORDER] for r in base_shield])
+        shields.append([None if r is None else [round(int(r['armor']) * rq['armor'])] + [round(item_stats(r)[k] * rq['stats']) for k in STAT_ORDER] + [round(int(r['block']) * rq['block'])]
+                        for r in base_shield])
     data = {
         'about': 'Companion full sets (STAT-01 Э2а, owner 2026-12-12): the best green Classic items of the level (MaNGOS Zero item_template) times the ratio of each quality (scripts/build_classic_data.py; items and ratios: docs/evidence/classic-outfits.md).',
         'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES['item_template'][0]]},
-        'rarityQuality': list(RARITY_QUALITY), 'ratio': ratio, 'armorOrder': ['armor'] + list(STAT_ORDER), 'weaponOrder': ['min', 'max', 'speed', 'weaponType', 'entry'],
+        'rarityQuality': list(RARITY_QUALITY), 'ratio': ratio, 'armorOrder': ['armor'] + list(STAT_ORDER), 'shieldOrder': ['armor'] + list(STAT_ORDER) + ['block'], 'weaponOrder': ['min', 'max', 'speed', 'weaponType', 'entry'],
         'shieldClasses': shield_classes, 'dualWield': js_object('CLASSIC_DUAL_WIELD'), 'armor': armor_out, 'weapons': weapon_out, 'shield': shields, 'spellPower': spell_power,
     }
     sp_lines = ['', '## Spell power of a caster set', '', 'The blue base: per slot the most spell power (damage set) or healing power (healing set) on a blue item within 8 levels '
@@ -535,10 +543,11 @@ def outfit_evidence(evidence, ratio, sums):
              'Base: the best green item of the level for every slot (the class\'s main stat first; weapons by DPS). Other qualities: the base times one ratio '
              'per kind of number. One quality step = the best blue item against the best green one of the same class, slot and level, wherever both exist '
              'within 5 levels (items without Equip effects). Blue = one step, epic = two steps, legendary = a quarter step over epic (owner: at most a little stronger than the player in full epic). Grey: the best grey item against the best green one.', '',
-             '| Quality | Armor | Stats | Weapon DPS | How |', '|---|---|---|---|---|']
+             'Shield block value (STAT-01 E4b): the same step measured on shields (the best-armored shield of the quality against the green one).', '',
+             '| Quality | Armor | Stats | Weapon DPS | Shield block | How |', '|---|---|---|---|---|---|']
     for name in ('poor', 'uncommon', 'rare', 'epic', 'legendary'):
         r = ratio[name]
-        lines.append(f"| {name} | ×{r['armor']} | ×{r['stats']} | ×{r['dps']} | {'base' if name == 'uncommon' else 'one step' if name == 'rare' else 'two steps' if name == 'epic' else '2.25 steps' if name == 'legendary' else 'measured'} |")
+        lines.append(f"| {name} | ×{r['armor']} | ×{r['stats']} | ×{r['dps']} | ×{r['block']} | {'base' if name == 'uncommon' else 'one step' if name == 'rare' else 'two steps' if name == 'epic' else '2.25 steps' if name == 'legendary' else 'measured'} |")
     lines += ['', 'The best green items (`#N` — item entry, Wowhead Classic https://www.wowhead.com/classic/item=N; `LN` — item level; levels 10, 30, 60):', '']
     for (who, level), picked in sorted(evidence.items()):
         names = '; '.join(f"{slot} {p['name']} #{p['entry']} L{item_level(p)}" for slot, p in picked)

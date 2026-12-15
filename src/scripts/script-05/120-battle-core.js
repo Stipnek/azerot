@@ -102,7 +102,7 @@
     const r = resourceRank(opt.skill, h.level), lv = h.level, n = function (x) { return CLASSIC.rankAmount(x, lv); };
     if (!r) return null;
     if (r.bonus) return opt.dot ? null : classicHit(st, h, r.weapon === 'real' ? Object.assign({}, opt, { real: true }) : opt) + n(r.bonus);
-    if (r.hit) { const lo = n(r.hit.min), hi = n(r.hit.max); return opt.dot ? null : lo + st.rnd() * (hi - lo); }
+    if (r.hit) { const lo = n(r.hit.min), hi = n(r.hit.max); return opt.dot ? null : lo + st.rnd() * (hi - lo) + (opt.skill === 'shieldslam' ? blockValue(h) : 0); } /* Мощный удар щитом + значение блока (23922) */
     if (r.apPct) return opt.dot ? null : meleeAP(h) * n(r.apPct) / 100;
     if (r.base) return opt.dot ? null : n(r.base) + n(r.perRage) * (opt.extraRage || 0);
     if (r.over) return opt.dot ? n(r.over) : null;
@@ -138,9 +138,9 @@
         if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns;
         emit(st, {t:'dmg',src:src.id,tgt:tgt.id,amt:0,absorbed:0,crit:false,dot:false,auto:!!opt.auto,parry:true}); log(st,tgt.name+' парирует удар','good'); return 0;
       }
-      const sblk = tgt.ai === 'warrior_prot' ? tgt.effects.find(function (f) { return f.kind === 'sblock'; }) : null;
+      const sblk = tgt.cls === 'warrior' ? tgt.effects.find(function (f) { return f.kind === 'sblock'; }) : null;
       if (tgt.shieldBlock && st.rnd() < paladinBlockChance(tgt)) { blocked = true; emit(st, { t: 'block', src: src.id, tgt: tgt.id }); log(st, tgt.name + ' блокирует удар щитом', 'good'); paladinBlocked(st, tgt, src); } /* паладин-танк со щитом (Classic) */
-      else if (tgt.ai === 'warrior_prot' && st.rnd() < PROT_CFG.blockChance + (tgt.blockBonus || 0) + (sblk ? SHIELD_BLOCK.chance : 0)) {
+      else if (tgt.cls === 'warrior' && hasShield(tgt) && st.rnd() < PROT_CFG.blockChance + (tgt.blockBonus || 0) + (sblk ? SHIELD_BLOCK.chance : 0)) {
         blocked = true; tgt.revengeReady = PROT_CFG.revengeTurns;
         if (sblk && --sblk.charges <= 0) tgt.effects = tgt.effects.filter(function (f) { return f !== sblk; });
         if (tgt.blockRage && st.rnd() < tgt.blockRage) gainRage(tgt, 1, 'block');
@@ -197,8 +197,11 @@
     if (sres) amt *= 1 - sres;
     if (!opt.pure && type !== 'magic') amt *= 1 - (((tgt.armorValue ? CLASSIC.armorReduction(armorAfterSunder(tgt), unitLevel(src)) : 0) + tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0)) * armorMod(tgt));
     tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
-    if (blocked) amt *= 1 - PROT_CFG.blockReduction * (tgt.blockMul || 1); /* Блок щитом: −30% урона удара, как в описании пассивки (раньше флаг ставился, но урон не снижался). */
-    amt = Math.max(1, Math.round(amt));
+    let blockedAmt = 0;
+    if (blocked && tgt.cls === 'warrior') { blockedAmt = Math.min(amt, blockValue(tgt)); amt -= blockedAmt; } /* Э4б: блок воина снимает значение блока щита (Classic), весь удар — если оно больше */
+    else if (blocked) amt *= 1 - PROT_CFG.blockReduction * (tgt.blockMul || 1); /* паладин: −30% урона удара (его блок — в Э6) */
+    const fullBlock = blockedAmt > 0 && amt <= 0;
+    amt = fullBlock ? 0 : Math.max(1, Math.round(amt));
     if (st.pal && tgt.side === 'hero' && src.side === 'enemy') amt = paladinSacrifice(st, src, tgt, amt); /* Благословение жертвенности */
     let absorbed = 0;
     const gs = tgt.side === 'hero' ? tgt.effects.find(function (f) { return f.kind === 'healup' && f.cheat; }) : null;
@@ -235,7 +238,7 @@
     if (src.side === 'hero' && !opt.auto) src.spellOut = (src.spellOut || 0) + dealt; /* урон действий за секунду хода — для выбора жезла (wandTail) */
     if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? (src.rfMul || 1.6) : 1)); }
     if (tgt.side === 'hero') tgt.stats.taken += dealt;
-    emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, laststand: lastStand || undefined, fx: opt.fx || undefined, resisted: sres || undefined });
+    emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, blocked: blockedAmt ? Math.round(blockedAmt) : undefined, laststand: lastStand || undefined, fx: opt.fx || undefined, resisted: sres || undefined });
     if (st.test && src.side === 'hero' && !src.dummy) { const so = src.pet ? byId(st, src.owner) : src; st.series.push([so ? (so.stats.turns || 0) : 0, so ? so.id : src.id, dealt, crit ? 1 : 0]); }
     if (crit && !opt.dot && !opt.refl) { if (src.side === 'hero' && !src.pet && src.pids) onCrit(st, src, tgt, type); if (src.side === 'enemy' && tgt.side === 'hero' && tgt.pids && tgt.pids.indexOf('reckon') !== -1) tgt.extraAuto = true; }
     if (crit && !opt.dot && !opt.refl && tgt.side === 'hero' && tgt.wt && tgt.hp > 0) { if (tgt.cls === 'paladin') paladinCritTaken(st, tgt); else talentCritTaken(st, tgt, dealt); }
