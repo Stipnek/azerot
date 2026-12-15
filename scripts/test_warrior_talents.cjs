@@ -22,32 +22,33 @@ assert.equal(P.validate({ shieldspec: 4, toughness: 1 }, 15).ok, false, 'tier 2 
 assert.equal(P.validate({ shieldspec: 5, toughness: 1 }, 15).ok, true);
 assert.equal(P.validate({ ironwill: 1, shieldspec: 3 }, 20).ok, false, 'closed node');
 assert.equal(P.validate(P.line(30), 29).ok, false, 'budget');
-// Last Stand
+// Last Stand as in Classic (12975 -> 12976, STAT-01 E4b): health and its maximum +30% for 20 s, then the same lost (never below 1); the AI presses it under 40% health, once per fight
 B.ENCOUNTERS.__lst = { name: 'lst', place: 'lst', type: 'solo', size: 1, level: 28, enemies: ['pygmyVenomSpider', 'skeletalHorror', 'starvingDireWolf'] };
 let triggered = 0;
 for (let s = 0; s < 30; s++) {
   const st = B.createBattle({ encounter: '__lst', level: 28, main: 'warrior', seed: s * 7919 + 13, party: [{ cls: 'warrior', spec: 'prot', level: 28, main: true, talents: plain(P.line(28)) }] });
   const h = st.heroes[0]; assert.ok(h.skills.includes('laststand'));
-  let n = 0, g = 0;
+  const base = h.maxHp; let n = 0, g = 0;
   while (!st.over && g++ < 8000) {
-    B.step(st);
-    for (const e of st.events) {
-      if (e.laststand) { n++; assert.equal(e.tgt, h.id); assert.equal(h.hp, 1, 'lethal hit leaves 1 HP'); assert.ok(h.effects.some(f => f.kind === 'undying')); }
-      if (e.t === 'skill' && e.skill === 'laststand') assert.fail('Last Stand is not pressed');
+    const hp0 = h.hp, ev = B.step(st);
+    if (ev.some(e => e.t === 'skill' && e.skill === 'laststand' && e.src === h.id)) {
+      n++; const f = h.effects.find(x => x.kind === 'laststand');
+      assert.ok(hp0 < base * 0.4, 'pressed under 40% health'); assert.equal(f.amt, Math.round(base * 0.3)); assert.equal(h.maxHp, base + f.amt);
     }
-    st.events.length = 0;
   }
   assert.ok(n <= 1, 'once per fight'); if (n) triggered++;
+  assert.ok(!h.effects.some(x => x.kind === 'laststand') || h.maxHp > base, 'the bonus lives with the effect');
 }
-assert.ok(triggered >= 10, 'Last Stand triggers in hard fights: ' + triggered);
-{ // without the talent the same hit kills
-  const st = B.createBattle({ encounter: '__lst', level: 28, main: 'warrior', seed: 13, party: [{ cls: 'warrior', spec: 'prot', level: 28, main: true, talents: {} }] });
-  const h = st.heroes[0], e = st.enemies[0]; h.hp = 5;
-  B.SKILLS && e && (e.atk *= 3);
-  let g = 0; while (!st.over && h.hp > 0 && g++ < 400) B.step(st);
-  assert.ok(!h.lastStandUsed);
+assert.ok(triggered >= 10, 'Last Stand is pressed in hard fights: ' + triggered);
+{ // the end of the effect: health loses the bonus, never below 1; a dead warrior loses nothing more
+  const st = B.createBattle({ encounter: '__lst', level: 28, main: 'warrior', seed: 13, party: [{ cls: 'warrior', spec: 'prot', level: 28, main: true, talents: plain(P.line(28)) }] });
+  const h = st.heroes[0], base = h.maxHp, bonus = Math.round(base * 0.3);
+  const end = hp => { h.maxHp = base + bonus; h.hp = hp; h.effects = [{ kind: 'laststand', amt: bonus, sec: 6 }]; B.effectsEnd(st, h); return [h.hp, h.maxHp, h.effects.length]; };
+  assert.deepEqual(end(bonus + 50), [50, base, 0]);
+  assert.deepEqual(end(bonus - 5), [1, base, 0]);
+  assert.deepEqual(end(0), [0, base, 0]);
 }
-console.log('warrior talents ok; Last Stand triggered in', triggered, 'of 30 hard fights');
+console.log('warrior talents ok; Last Stand pressed in', triggered, 'of 30 hard fights');
 { // owner 2026-11-27: in a dungeon Last Stand is carried between rooms; a rest refreshes it, and the Deadmines run has one rest
   const run = B.newRun('deadmines', [{ cls: 'warrior', spec: 'prot', level: 28, main: true, talents: plain(P.line(28)) }], 'warrior', 28, 7);
   const st = B.createBattle({ party: run.party, main: run.main, encounter: B.roomKey(run), level: 28, seed: 1, carry: [{ hp: 100, maxHp: 1e9, mana: 0, maxMana: 0, lastStandUsed: true }] });

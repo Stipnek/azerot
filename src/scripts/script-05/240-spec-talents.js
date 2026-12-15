@@ -8,7 +8,7 @@
   const TALENT_CFG = TALENTS_CORE.TALENT_CFG, talentPoints = TALENTS_CORE.talentPoints, talentTierLevel = TALENTS_CORE.talentTierLevel,
     talentValidate = TALENTS_CORE.talentValidate, makeTalentRules = TALENTS_CORE.makeTalentRules;
   /* Новые умения из талантов и набора тренера (Classic). */
-  const SHIELD_BLOCK = Object.freeze({ chance: 0.75, turns: 2 });
+  const SHIELD_BLOCK = Object.freeze({ chance: 0.75, charges: 1, impCharges: 1, impSecs: [0, 0.5, 1, 2] });
   const pctTxt = function (a) { return a.map(function (x) { return Math.round(x * 1000) / 10; }).join('/') + '%'; };
   const WARRIOR_FURY = makeTalentRules({ key: 'warrior:fury',
     tree: [
@@ -48,8 +48,8 @@
       { id: 'impbloodrage', tier: 2, max: 2, ru: 'Улучшенная кровавая ярость', en: 'Improved Bloodrage', text: 'Кровавая ярость сразу даёт на 2/5 ярости больше.', note: 'Кровавая ярость сразу даёт +2/+5 ярости (Classic 12301/12818).' },
       { id: 'toughness', tier: 2, max: 5, ru: 'Крепость', en: 'Toughness', text: 'Броня +2/4/6/8/10%.', note: 'Броня +2% за ранг (Classic: броня от предметов).' },
       { id: 'ironwill', tier: 2, max: 5, ru: 'Железная воля', en: 'Iron Will', unavailable: true },
-      { id: 'laststand', tier: 3, max: 1, ru: 'Ни шагу назад', en: 'Last Stand', active: 'laststand', req: 'impbloodrage', text: 'Смертельный удар оставляет 1 ХП, и до следующего хода воин бессмертен. Раз за бой, в подземелье — раз за заход.', note: 'Открывает «Ни шагу назад» (срабатывает само): смертельный удар оставляет воину 1 ХП, и до своего следующего хода он бессмертен; раз за бой, в подземелье — раз за заход (переработка; в Classic: +30% к максимуму ХП на 20 с).' },
-      { id: 'impshieldblock', tier: 3, max: 3, ru: 'Улучшенный блок щитом', en: 'Improved Shield Block', req: 'shieldspec', text: 'Блок щитом блокирует на 1/2/3 удара больше.', note: 'Блок щитом блокирует ещё 1 удар за ранг (Classic: ещё один удар и дольше действует).' },
+      { id: 'laststand', tier: 3, max: 1, ru: 'Ни шагу назад', en: 'Last Stand', active: 'laststand', req: 'impbloodrage', text: 'Здоровье и его максимум +30% на 20 с. Раз за бой, в подземелье — раз за заход.', note: 'Открывает «Ни шагу назад» (Classic 12975): здоровье и максимум +30% на 20 с, потом столько же теряется (не ниже 1). Перезарядка 10 мин — раз за бой, в подземелье — раз за заход (отдых обновляет).' },
+      { id: 'impshieldblock', tier: 3, max: 3, ru: 'Улучшенный блок щитом', en: 'Improved Shield Block', req: 'shieldspec', text: 'Блок щитом блокирует ещё 1 удар и действует на 0,5/1/2 с дольше.', note: 'Блок щитом: ещё 1 удар и +0,5/1/2 с к 5 с (Classic 12945/12307/12944).' },
       { id: 'imprevenge', tier: 3, max: 3, ru: 'Улучшенный реванш', en: 'Improved Revenge', text: 'Реванш с шансом 15/30/45% оглушает цель на 3 с. Не действует на боссов.', note: 'Реванш с шансом 15% за ранг оглушает цель (не босса) на 3 с (Classic 12798): секунды отнимаются от её хода; оглушения подряд убывают.' },
       { id: 'defiance', tier: 3, max: 5, ru: 'Непокорность', en: 'Defiance', text: 'Угроза +3/6/9/12/15%.', note: 'Угроза +3% за ранг (Classic: в оборонительной стойке; стоек в игре нет).' },
       { id: 'impsunder', tier: 4, max: 3, ru: 'Улучшенный раскол брони', en: 'Improved Sunder Armor', text: 'Раскол брони стоит на 1/2/3 ярости меньше.', note: 'Раскол брони требует на 1/2/3 ярости меньше (Classic).' },
@@ -59,7 +59,7 @@
       { id: 'concussion', tier: 5, max: 1, ru: 'Оглушающий удар', en: 'Concussion Blow', active: 'concussion', text: 'Оглушает цель на 5 с. Не действует на боссов.', note: 'Открывает умение «Оглушающий удар» (Classic 12809): оглушение на 5 с — секунды отнимаются от хода врага (не босса); оглушения подряд убывают.' },
       { id: 'impshieldbash', tier: 5, max: 2, ru: 'Улучшенный удар щитом', en: 'Improved Shield Bash', text: 'Удар щитом с шансом 50/100% накладывает немоту на 3 с.', note: 'Classic: 50/100% шанс немоты на 3 с. Сам Удар щитом запрещает школу на 6 с — у врагов игры одна школа, немота внутри этих 6 с ничего не добавляет.' },
       { id: 'onehand', tier: 6, max: 5, ru: 'Специализация на одноручном оружии', en: 'One-Handed Weapon Specialization', text: 'Урон оружием +2/4/6/8/10%.', note: 'Физический урон оружием +2% за ранг (Classic: с одноручным оружием).' },
-      { id: 'shieldslam', tier: 7, max: 1, ru: 'Мощный удар щитом', en: 'Shield Slam', active: 'shieldslam', req: 'concussion', text: 'Удар щитом на 140% урона, очень много угрозы.', note: 'Открывает умение «Мощный удар щитом»: 140% урона цели, очень много угрозы.' }
+      { id: 'shieldslam', tier: 7, max: 1, ru: 'Мощный удар щитом', en: 'Shield Slam', active: 'shieldslam', req: 'concussion', text: 'Удар щитом: урон ранга + значение блока щита, очень много угрозы.', note: 'Открывает умение «Мощный удар щитом» (Classic 23922): 225–235 урона и значение блока щита, очень много угрозы. Нужен щит.' }
     ],
     /* Шаг 3б: линия спутника под 5 очков на ряд — Оглушающий удар на 30, Мощный удар щитом на 40 (как в Classic). */
     line: ['shieldspec', 'shieldspec', 'shieldspec', 'shieldspec', 'shieldspec', 'impbloodrage', 'impbloodrage', 'toughness', 'toughness', 'toughness',

@@ -117,7 +117,7 @@
     if (sp && power) { const bare = classicSpells(p.cls, role, h.level); h.atk *= sp.dmg.ref / bare.dmg.ref; if (sp.heal) h.healPow *= sp.heal.ref / bare.heal.ref; } /* сила заклинаний комплекта */
     if (sp) { h.maxMana = h.mana = Math.round(ch.mana * sp.manaUnit * (h.primaryMultiplier || 1)); h.spiritMana = ch.spiritMana * sp.manaUnit; h.spellSpread = sp.dmg.spread; h.healSpread = sp.heal ? sp.heal.spread : 0;
       h.spellBook = sp.book; h.manaUnit = sp.manaUnit; h.atkBase = sp.dmg.ref; h.healBase = sp.heal ? sp.heal.ref : 0; } /* раздел 18: ранг каждого заклинания */
-    h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race };
+    h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race, shield: ch.shield, blockValue: ch.blockValue };
   }
   function setupTest(st, T) {
     st.test = T; st.mainTurns = 0; st.series = []; st.hlog = []; st.dummyDeaths = 0; st.enrage = null;

@@ -72,6 +72,9 @@
   function health(cls, l, sta) { return Math.trunc(classRow(cls, l)[0] + healthFromStamina(sta)); }
   /* Player::GetCreateHealth: the class base health of the level without stamina (Bloodrage costs 20% of it). */
   function baseHealth(cls, l) { return classRow(cls, l)[0]; }
+  /* Shield block value of a player (cmangos-classic Player::GetShieldBlockValue): the shield's block + Strength / 20 - 1, never below 0;
+     a block takes this much off the hit, Shield Slam adds it to its damage. (MaNGOS Zero has Strength / 0.5 - 10 there — taken as a slip.) */
+  function shieldBlockValue(block, str) { return Math.max(0, Math.floor((Number(block) || 0) + (Number(str) || 0) / 20 - 1)); }
   function mana(cls, l, int) { const base = classRow(cls, l)[1]; return base > 0 ? Math.trunc(base + manaFromIntellect(int)) : 0; }
 
   /* Player::UpdateAttackPowerAndDamage. form: 'cat', 'bear' or 'moonkin' for a druid; predatory: Predatory Strikes level
@@ -265,7 +268,7 @@
   return Object.freeze({
     MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
     NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, FERAL_SPEED: FERAL_SPEED, OFF_HAND_DAMAGE: OFF_HAND_DAMAGE, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
-    baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, baseHealth: baseHealth, mana: mana,
+    baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, baseHealth: baseHealth, shieldBlockValue: shieldBlockValue, mana: mana,
     meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit, feralHit: feralHit, swingsPerTurn: swingsPerTurn,
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
     spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,

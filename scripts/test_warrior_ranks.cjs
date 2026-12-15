@@ -198,7 +198,7 @@ ok('the AI applies the Classic effects and durations (spec §3)', () => {
   const seen = {};
   const look = st => [...st.heroes, ...st.enemies].forEach(u => u.effects.forEach(f => { if (f.sec !== undefined && (!seen[f.kind] || f.sec > seen[f.kind].sec)) seen[f.kind] = JSON.parse(JSON.stringify(f)); }));
   try {
-    const kit = { arms: { proto: 'arms', integratedArms: true, talents: B.armsIntegrated.line(50) }, fury: { talents: B.specTalents.rules('warrior', 'fury').line(50) }, prot: { talents: B.specTalents.rules('warrior', 'prot').line(50) } };
+    const kit = { arms: { proto: 'arms', integratedArms: true, talents: B.armsIntegrated.line(50) }, fury: { talents: B.specTalents.rules('warrior', 'fury').line(50) }, prot: { talents: B.specTalents.rules('warrior', 'prot').line(50), statBonuses: { shield: 1, block: 20 } } }; /* the tank wears a shield: Shield Block, Shield Slam */
     for (const spec of ['arms', 'fury', 'prot']) for (let s = 0; s < 6; s++) {
       const st = arena(50, s < 3 ? ['riverpawRunt', 'riverpawRunt', 'riverpawRunt'] : ['riverpawRunt'], [W(spec, 50, kit[spec])].concat(spec === 'prot' ? [{ cls: 'priest', spec: 'holy', level: 50 }] : []), s * 7919 + 13); /* the tank sunders in a group */
       st.enemies.forEach(u => { u.maxHp *= 40; u.hp = u.maxHp; }); const w = st.heroes[0]; w.maxHp *= 50; w.hp = Math.round(w.maxHp * (s < 3 ? 0.35 : 1)); /* hurt: Shield Wall, Retaliation (Bloodrage needs 40%+); long fight: every effect; blows taken give rage */
@@ -220,6 +220,7 @@ ok('the AI applies the Classic effects and durations (spec §3)', () => {
   assert.ok(seen.retaliation && seen.retaliation.charges <= 30 && self(seen.retaliation, 15), 'Retaliation 15 s');
   assert.ok(seen.demo, 'Demoralizing Shout');
   assert.ok(!seen.disarm, 'no Disarm (X21)');
+  assert.ok(seen.sblock && seen.sblock.charges <= 2 && self(seen.sblock, 5 + 2), 'Shield Block 5 s, Improved Shield Block 3/3: +1 attack and +2 s');
 });
 
 ok('Bloodrage costs 20% of the base health (no stamina), Hamstring and Piercing Howl slow no attacks', () => {
@@ -231,6 +232,67 @@ ok('Bloodrage costs 20% of the base health (no stamina), Hamstring and Piercing 
   assert.equal(cost, Math.round(base * 0.2));
   const src = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/220-warrior-classic.js'), 'utf8');
   assert.ok(!/kind: 'slow', amt: 0\.2/.test(src), 'no attack slow from Hamstring or Piercing Howl');
+});
+
+const SHIELDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-shield-block.json'), 'utf8')).shields;
+ok('shield block value (spec §5): items carry the Classic block; hero value = block + Str / 20 − 1; companions\' shields too', () => {
+  assert.equal(B.classic.shieldBlockValue(10, 100), 14); assert.equal(B.classic.shieldBlockValue(0, 10), 0); assert.equal(B.classic.shieldBlockValue(1, 19), 0); assert.equal(B.classic.shieldBlockValue(1, 40), 2);
+  const QD = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/generated/quest-data.json'), 'utf8')), SO = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/generated/start-outfits.json'), 'utf8'));
+  const shields = Object.values(QD.items).filter(i => i.shield).concat(Object.values(SO).flatMap(r => Object.values(r).flat()).filter(i => i.shield));
+  assert.ok(shields.length >= 8, 'quest and starting shields');
+  for (const i of shields) assert.equal(i.block, SHIELDS[i.id].block, i.name + ' block from item_template');
+  const o = B.companionOutfit('warrior', 'prot', 20, 1);
+  assert.equal(o.bonuses.shield, 1); assert.equal(o.bonuses.block, B.CLASSIC_OUTFITS.shield[1][19][6]); assert.ok(o.bonuses.block > 0);
+  assert.ok(!B.companionOutfit('warrior', 'arms', 20, 1).bonuses.shield, 'Arms wears a two-hander');
+  const st = arena(30, ['riverpawRunt'], [W('prot', 30, { statBonuses: { shield: 1, block: 14, strength: 40 } })]), h = st.heroes[0];
+  assert.equal(h.classic.blockValue, B.classic.shieldBlockValue(14, h.classic.stats.str));
+});
+
+ok('a block takes the block value off the hit (all of it when the value is larger); no shield — no block', () => {
+  const L = 30, st = arena(L, ['riverpawRunt'], [W('prot', L, { statBonuses: { shield: 1, block: 14 } }), W('prot', L, { main: false })]);
+  st.test = true; st.series = []; st.hlog = []; st.rnd = () => 0.5; /* 0.5: no plain block (5%), a block under Shield Block (+75%) */
+  const [h, bare] = st.heroes, e = st.enemies[0]; e.atk *= 10;
+  for (const u of st.heroes) { u.hp = u.maxHp = 1e9; u.parryBase = 0; u.dodgeBase = 0; u.effects = []; }
+  const a = B.creatureSchools.damage(st, e, h, 1, {});
+  h.effects = [{ kind: 'sblock', charges: 1, sec: 5 }];
+  const b = B.creatureSchools.damage(st, e, h, 1, {});
+  near(b, a - h.classic.blockValue, 'block value ' + h.classic.blockValue); assert.equal(h.effects.length, 0, 'the charge is spent');
+  h.effects = [{ kind: 'sblock', charges: 1, sec: 5 }]; h.classic.blockValue = 1e6;
+  const n0 = st.events.length, c = B.creatureSchools.damage(st, e, h, 1, {}), ev = st.events.slice(n0).find(x => x.t === 'dmg');
+  assert.equal(c, 0); assert.ok(ev.blocked > 0 && ev.amt === 0, 'a full block: no damage, shown as a block');
+  bare.effects = [{ kind: 'sblock', charges: 1, sec: 5 }];
+  assert.equal(B.creatureSchools.damage(st, e, bare, 1, {}), a, 'no shield: no block'); assert.ok(!B.hasShield(bare));
+});
+
+ok('Shield Slam adds the block value; without a shield the AI uses no shield ability', () => {
+  const L = 50, kit = { talents: B.specTalents.rules('warrior', 'prot').line(50) };
+  const st = arena(L, ['riverpawRunt'], [W('prot', L, Object.assign({ statBonuses: { shield: 1, block: 30 } }, kit))]);
+  st.test = true; st.series = []; st.hlog = []; st.rnd = () => 0.999;
+  const h = st.heroes[0], e = st.enemies[0]; e.hp = e.maxHp = 1e9;
+  const r = B.resourceRank('shieldslam', L), hit = num(r.hit.min) + 0.999 * (num(r.hit.max) - num(r.hit.min));
+  const withV = B.creatureSchools.damage(st, h, e, 1, { weapon: true, skill: 'shieldslam' }); const bv = h.classic.blockValue; h.classic.blockValue = 0;
+  const without = B.creatureSchools.damage(st, h, e, 1, { weapon: true, skill: 'shieldslam' });
+  near(withV, without * (hit + bv) / hit, 'Shield Slam ' + hit.toFixed(1) + ' + ' + bv);
+  for (const shield of [true, false]) {
+    const f = arena(L, ['riverpawRunt', 'riverpawRunt'], [W('prot', L, Object.assign(shield ? { statBonuses: { shield: 1, block: 30 } } : {}, kit)), { cls: 'priest', spec: 'holy', level: L }], 11);
+    f.enemies.forEach(u => { u.maxHp *= 40; u.hp = u.maxHp; }); f.heroes[0].maxHp *= 50; f.heroes[0].hp = f.heroes[0].maxHp;
+    const used = new Set(); for (let g = 0; g < 400 && !f.over; g++) B.step(f).forEach(x => { if (x.t === 'skill' && x.src === f.heroes[0].id) used.add(x.skill); });
+    if (shield) assert.ok(used.has('shieldslam'), 'Shield Slam with a shield'); /* Shield Block: the AI scan above */
+    else for (const s of ['shieldblock', 'shieldslam', 'shieldbash']) assert.ok(!used.has(s), s + ' without a shield');
+  }
+});
+
+ok('Sweeping Strikes as in Classic (12292): 30 rage, 30 s cooldown, the next 5 melee attacks, 20 s on the fight clock; no dead warrior AI', () => {
+  const S = B.armsProto.CONFIG.sweeping, tal = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-warrior-talents.json'), 'utf8'));
+  const text = JSON.stringify(tal).match(/Sweeping Strikes Talent (\d+) Rage Instant cast (\d+) sec cooldown[^"]*next (\d+) melee attacks/);
+  assert.ok(text, 'Sweeping Strikes tooltip');
+  assert.deepEqual([S.rage, S.cd * 6, S.charges, S.secs], [+text[1], +text[2], +text[3], MISC['12292'].durationMs / 1000]);
+  const st = arena(40, ['riverpawRunt', 'riverpawRunt'], [W('arms', 40)]), h = st.heroes[0];
+  h.sweepCharges = 5; h.sweepSec = S.secs;
+  for (let i = 0; i < 3; i++) { B.effectsEnd(st, h); assert.equal(h.sweepCharges, 5, 'still on after ' + 6 * (i + 1) + ' s'); }
+  B.effectsEnd(st, h); assert.equal(h.sweepCharges, 0, 'gone after 20 s');
+  const ai = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/150-hero-ai.js'), 'utf8'), w = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/220-warrior-classic.js'), 'utf8');
+  assert.ok(!/case 'warrior_/.test(ai) && !/armsProtoAct/.test(w), 'every warrior goes through warriorTurn (spec §7)');
 });
 
 console.log(`warrior ranks: ${n} groups passed`);

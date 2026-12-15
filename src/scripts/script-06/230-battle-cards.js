@@ -19,6 +19,7 @@
       case 'deathwish': return 'наносит на 20% больше урона, броня и сопротивления ниже на 20%';
       case 'btheal': return 'следующие ' + (f.charges || 0) + ' ударов лечат по ' + (f.amt || 0) + ' здоровья';
       case 'retaliation': return 'отвечает ударом оружия на удары ближнего боя (ещё ' + (f.charges || 0) + ')';
+      case 'laststand': return 'здоровье и максимум +' + (f.amt || 0) + ', потом теряются';
       case 'ragegen': return '+' + (f.per || 1) + ' ярости в секунду';
       case 'favor': return 'следующее лечение гарантированно критует';
       case 'feldom': return 'наносит на 25% больше урона';
@@ -117,6 +118,7 @@
       (u.maxMana ? cardBar('mana', u.mana, u.maxMana, 'Мана') : '') + (u.maxRage ? cardBar('rage', u.rage, u.maxRage, 'Ярость') : '') + (u.maxEnergy ? cardBar('energy', u.energy, u.maxEnergy, 'Энергия') : '') +
       (u.maxCp ? '<div class="az-card-cp" role="meter" aria-label="Очки комбо" aria-valuemin="0" aria-valuemax="' + u.maxCp + '" aria-valuenow="' + u.cp + '">' + '<i class="on"></i>'.repeat(u.cp) + '<i></i>'.repeat(Math.max(0, u.maxCp - u.cp)) + '</div>' : '') + '</div>' +
       (tgt ? '<div class="az-card-tgt">Цель: <b>' + esc(tgt.name) + '</b></div>' : '') +
+      (!foe && u.cls === 'warrior' && B.hasShield(u) ? '<div class="az-card-tgt">Значение блока: <b>' + B.blockValue(u) + '</b></div>' : '') + /* Э4б: владелец 2026-12-15 «да» — блок щита + Сила / 20 − 1, строкой в стиле «Цель» */
       (eff ? '<ul class="az-card-eff">' + eff + '</ul>' : '') + (esk ? '<ul class="az-card-eff az-card-esk">' + esk + '</ul>' : '') +
       (k && B.CLASSES[clsOf(k)] ? '<button type="button" class="btn az-card-book" data-book="' + esc(k) + '"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" width="28" height="28">Умения</button>' : '');
     $('card').classList.add('az-hero-card'); $('card').hidden = false;

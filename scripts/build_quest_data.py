@@ -27,6 +27,19 @@ OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
 REPORT = ROOT / 'docs/quests/machine'
+# Shield block values of MaNGOS Zero item_template (STAT-01 E4b part 2, docs/warrior-classic-spec.md §5): the tooltip snapshot has no block line.
+SHIELD_BLOCK = ROOT / 'scripts/data/classic-shield-block.json'
+_shield_block = None
+
+
+def shield_block(iid):
+    """Block value of a Classic shield (item_template.block); a shield missing from the snapshot is an error."""
+    global _shield_block
+    if _shield_block is None:
+        _shield_block = json.loads(SHIELD_BLOCK.read_text(encoding='utf-8'))['shields']
+    if str(iid) not in _shield_block:
+        raise SystemExit(f'shield {iid} is not in {SHIELD_BLOCK.relative_to(ROOT)}')
+    return _shield_block[str(iid)]['block']
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
 GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'xp', 'note'}
 GATHER_OPTIONAL = {'guard', 'guarded'}  # 2026-12-10: guarded nodes (Nek'rosh's Gambit): the first click on a node always fights its guard
@@ -279,6 +292,7 @@ def loot_item(iid, it):
         d['armorType'] = sub
     if sub == 'shield':
         d['shield'] = True
+        d['block'] = shield_block(iid)
     if it.get('itemClass') == 'weapon' and sub not in (None, 'misc', 'fishingpole'):
         d['weaponType'] = WEAPON_TYPE.get(sub, sub)
     if inv == 'twohand':
