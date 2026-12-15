@@ -41,16 +41,17 @@ ok('race: a companion without one, or a race Classic lacks for the class, takes 
 /* rnd stubbed to 0 (weapon minimum) and to 1 (maximum) */
 const hit = (h, opt, r) => B.classicHit({ rnd: () => r }, h, opt);
 ok('white swings of a turn: weapon damage + AP/14 x speed, times 6 s / speed; ability: one blow at the normalized speed', () => {
-  const h = battle({ cls: 'warrior', spec: 'arms', level: 10, race: 'human', weapons: { main: mace } }).heroes[0], ap = h.classic.ap;
+  const h = battle({ cls: 'warrior', spec: 'arms', level: 10, race: 'human', weapons: { main: mace } }).heroes[0], ap = B.meleeAP(h); /* E4b: + Battle Shout from the fight's start */
+  assert.equal(ap, h.classic.ap + B.battleShoutAp(h));
   assert.deepEqual(JSON.parse(JSON.stringify(h.classic.main)), { min: 8, max: 16, speed: 2.7, type: 'oneHand', kind: 'mace' });
   near(hit(h, { auto: true }, 0), (8 + ap / 14 * 2.7) * 6 / 2.7, 'auto at the minimum');
   near(hit(h, { auto: true }, 1), (16 + ap / 14 * 2.7) * 6 / 2.7, 'auto at the maximum');
   near(hit(h, {}, 0), 8 + ap / 14 * 2.4, 'ability: one-hand normalized 2.4');
   const t = battle({ cls: 'warrior', spec: 'arms', level: 10, race: 'human', weapons: { main: staff } }).heroes[0];
-  near(hit(t, {}, 1), 9 + t.classic.ap / 14 * 3.3, 'ability: two-hand normalized 3.3');
+  near(hit(t, {}, 1), 9 + B.meleeAP(t) / 14 * 3.3, 'ability: two-hand normalized 3.3');
   const u = battle({ cls: 'warrior', spec: 'arms', level: 10, race: 'human' }).heroes[0];
-  near(hit(u, { auto: true }, 0), (1 + u.classic.ap / 14 * 2) * 3, 'no weapon: 1-2 every 2.0 s');
-  near(hit(u, {}, 0), 1 + u.classic.ap / 14 * 2.4, 'no weapon ability: 2.4');
+  near(hit(u, { auto: true }, 0), (1 + B.meleeAP(u) / 14 * 2) * 3, 'no weapon: 1-2 every 2.0 s');
+  near(hit(u, {}, 0), 1 + B.meleeAP(u) / 14 * 2.4, 'no weapon ability: 2.4');
 });
 
 ok('dual wield: the off hand swings at half damage; a white swing misses 19% more (24% at equal level)', () => {

@@ -45,7 +45,8 @@ try:
             assert len(fx['pad']) == 1 and len(fx['bar']) == 1, ('battle layout jumps', fx['pad'], fx['bar']); pg.screenshot(path=str(out / (name + '.png')))
             for n in fx['n']:
                 c = n['c'].split()
-                want = 'rgb(255, 107, 90)' if 'hurt' in c else 'rgb(109, 255, 122)' if 'heal' in c else 'rgb(255, 210, 0)' if 'crit' in c else 'rgb(255, 255, 255)'
+                # Э4б: оглушения подряд убывают (MaNGOS DRTYPE_ALL); не легло — «Иммунитет» в его стиле .ffct.immune (#f2f2f2)
+                want = 'rgb(242, 242, 242)' if 'immune' in c else 'rgb(255, 107, 90)' if 'hurt' in c else 'rgb(109, 255, 122)' if 'heal' in c else 'rgb(255, 210, 0)' if 'crit' in c else 'rgb(255, 255, 255)'
                 assert n['col'] == want, ('number colour', n, want)
                 assert n['t'] != 'щит 0', ('parry floats «щит 0»', n)
             # owner 2026-12-04: the turn banner never repeats the long skill description (it lives in the book); Charge used to show it

@@ -64,6 +64,7 @@ TEACH_URL = 'https://wago.tools/db2/SpellEffect/csv?build=' + TEACH_BUILD
 SPELL_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-spell-tooltips.json'
 ITEM_EFFECT_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-item-effect-tooltips.json'
 RESOURCE_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-resource-tooltips.json'
+WARRIOR_SPELL_MISC = ROOT / 'scripts' / 'data' / 'classic-warrior-spell-misc.json'  # durations and effects (client tables, snapshot)
 TOOLTIP_URL = 'https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0'
 GEAR_SOURCE = ROOT / 'src' / 'scripts' / 'script-06' / '020-quest-gear-inventory.js'
 
@@ -765,7 +766,7 @@ RESOURCE_SPELLS = {
     'slam': 1464, 'rend': 772, 'cleave': 845, 'execute': 5308, 'bloodthirst': 23881, 'whirlwind': 1680, 'deathwish': 12328,
     'shieldblock': 2565, 'concussion': 12809, 'laststand': 12975, 'piercinghowl': 12323, 'hamstring': 1715, 'bloodrage': 2687,
     'sunder': 7386, 'overpower': 7384, 'demoshout': 1160, 'mockingblow': 694, 'disarm': 676, 'retaliation': 20230, 'intimshout': 5246,
-    'challshout': 1161, 'shieldbash': 72, 'intercept': 20252, 'berserkerrage': 18499, 'pummel': 6552, 'recklessness': 1719,
+    'challshout': 1161, 'shieldbash': 72, 'intercept': 20252, 'berserkerrage': 18499, 'pummel': 6552, 'recklessness': 1719, 'battleshout': 6673,
     # druid in bear and cat form
     'maul': 6807, 'swipe': 779, 'roar': 6795, 'regen': 22842, 'shred': 5221, 'rake': 1822, 'rip': 1079, 'bite': 22568,
     # rogue
@@ -782,16 +783,28 @@ CLASS_TRAINERS = {'warrior': 914}
 # What the rank's tooltip gives (the game applies it in script-05, 120 rankHit):
 #   bonus    weapon damage plus N ("increases melee damage by N", "weapon damage plus N");   hit   N or "X to Y" damage without the weapon;
 #   over     N damage over T sec (a bleed);   execute   N damage plus M per extra point of rage;   apct   N% of the attack power;
-#   armor    armor removed per application (Sunder Armor);   charge   rage generated;   cost   level and rage only.
+#   armor    armor removed per application (Sunder Armor);   charge   rage generated;   ap   melee attack power given or taken (shouts);
+#   cost     level and rage only.
+# Every rank also gets secs: its duration in seconds from the client's SpellMisc/SpellDuration (snapshot WARRIOR_SPELL_MISC), or of the
+# spell it triggers (Charge Stun, Bloodrage); none when the spell has no duration of its own.
+# A rank that strikes with the weapon gets weapon: 'real' for SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL (17, the weapon's own speed: Heroic Strike,
+# Cleave, Slam) or 'normalized' for SPELL_EFFECT_NORMALIZED_WEAPON_DMG (121: Mortal Strike, Overpower, Whirlwind), from the same snapshot.
+WEAPON_EFFECTS = {17: 'real', 121: 'normalized'}  # SpellEffect.Effect of a weapon blow
 RAGE_CHAINS = {
     'heroicstrike': 'bonus', 'cleave': 'bonus', 'slam': 'bonus', 'mortal': 'bonus', 'overpower': 'bonus',
     'revenge': 'hit', 'shieldslam': 'hit', 'thunder': 'hit', 'hamstring': 'hit', 'intercept': 'hit', 'shieldbash': 'hit', 'pummel': 'hit',
     'mockingblow': 'hit', 'rend': 'over', 'execute': 'execute', 'bloodthirst': 'apct', 'sunder': 'armor', 'charge': 'charge',
     'taunt': 'cost', 'wall': 'cost', 'whirlwind': 'cost', 'deathwish': 'cost', 'shieldblock': 'cost', 'concussion': 'cost', 'laststand': 'cost',
-    'piercinghowl': 'cost', 'bloodrage': 'cost', 'demoshout': 'cost', 'disarm': 'cost', 'retaliation': 'cost', 'intimshout': 'cost',
+    'piercinghowl': 'cost', 'bloodrage': 'cost', 'demoshout': 'ap', 'battleshout': 'ap', 'disarm': 'cost', 'retaliation': 'cost', 'intimshout': 'cost',
     'challshout': 'cost', 'berserkerrage': 'cost', 'recklessness': 'cost',
 }
 SEASON = re.compile(r'\[\s*S03 - [^\]]*\]')  # Season of Discovery overrides Wowhead's Classic tooltip shows in brackets
+SEASON_SPLIT = re.compile(r'\[\s*S03 - [^\]]*? / ([^\]]*)\]')  # "[ S03 … : SoD text / Classic text]": the Classic text stays
+
+
+def classic_text(text):
+    """A tooltip text without the Season of Discovery notes; where a note replaces the Classic words, they stay."""
+    return SEASON.sub('', SEASON_SPLIT.sub(r'\1', text))
 
 
 def trainer_spells(texts, entry):
@@ -827,10 +840,13 @@ def resource_ids(learned):
 
 
 def rage_rank(tip, mode):
-    text = SEASON.sub('', tooltip_text(tip['text']))
+    text = classic_text(tooltip_text(tip['text']))
     level, rage = re.search(r'Requires level (\d+)', text), re.search(r'(\d+) Rage', text)
     out = {'level': int(level.group(1)) if level else 1, 'rage': int(rage.group(1)) if rage else 0}
     body = text.split('Requires level', 1)[-1] if level else text
+    lasts = re.search(r'(?:[Ll]asts|for) (\d+) sec(?:onds)?', body)
+    if lasts:
+        out['tipSecs'] = int(lasts.group(1))  # used when the client tables give the spell no duration (server-scripted effects)
     if mode == 'cost':
         return out
     if mode == 'bonus':
@@ -856,12 +872,18 @@ def rage_rank(tip, mode):
     elif mode == 'apct':
         m = re.search(r'equal to ' + NUM + r'% of your attack power', body)
         key = 'apPct'
+        h, amount = re.search(r'next (\d+) successful melee attacks', body), re.search(r'will restore ' + NUM + r' health', body)
+        if h and amount:  # Bloodthirst: the next N melee hits heal M
+            out['heals'] = {'hits': int(h.group(1)), 'amount': tooltip_number(amount)}
     elif mode == 'armor':
         m = re.search(r'reducing it by ' + NUM + r' per', body)
         key = 'armor'
     elif mode == 'charge':
         m = re.search(r'generate ' + NUM + r' rage', body)
         key = 'gain'
+    elif mode == 'ap':
+        m = re.search(r'melee attack power[^.]*? by ' + NUM, body)
+        key = 'ap'
     if not m:
         raise SystemExit(f'tooltip of {tip["name"]} ({mode}): no amount: {text[:240]}')
     n = tooltip_number(m)
@@ -889,6 +911,16 @@ def build_cooldowns(texts, refresh=False, teach_csv=None):
         out[skill] = {'name': tips[str(sid)]['name'], 'spell': sid, 'cd': float(cd.group(1)) * (60 if cd.group(2) == 'min' else 1) if cd else 0,
                       'cast': float(cast.group(1)) if cast else 0}
     trainer = learned['warrior']
+    misc = json.loads(WARRIOR_SPELL_MISC.read_text(encoding='utf-8'))['spells']
+
+    def secs(sid):
+        """Duration in seconds of a spell, or of the first spell it triggers; None without one."""
+        m = misc.get(str(sid))
+        if m is None:
+            raise SystemExit(f'{WARRIOR_SPELL_MISC.relative_to(ROOT)} lacks spell {sid}')
+        if m['durationMs'] is None:
+            m = next((misc.get(str(e[3])) for e in m['effects'] if e[3] and misc.get(str(e[3]), {}).get('durationMs')), m)
+        return m['durationMs'] / 1000 if m['durationMs'] else None
     ranks = {}
     for skill, mode in RAGE_CHAINS.items():
         first = RESOURCE_SPELLS[skill]
@@ -897,6 +929,14 @@ def build_cooldowns(texts, refresh=False, teach_csv=None):
         rows = []
         for rank, sid in enumerate(chain, 1):
             r = rage_rank(tips[str(sid)], mode)
+            tip_secs = r.pop('tipSecs', None)
+            if secs(sid) or tip_secs:
+                r['secs'] = secs(sid) or tip_secs
+            kinds = {e[0] for e in misc[str(sid)]['effects']} & set(WEAPON_EFFECTS)
+            if len(kinds) > 1:
+                raise SystemExit(f'{skill} rank {rank} ({sid}): both weapon effects {sorted(kinds)}')
+            if kinds:
+                r['weapon'] = WEAPON_EFFECTS[kinds.pop()]
             if sid in trainer:
                 r['level'] = trainer[sid]  # the trainer's level (MaNGOS Zero), not Wowhead's (Intimidating Shout: 20 and 22)
             rows.append(dict(r, rank=rank, spell=sid))

@@ -1,5 +1,72 @@
 # AI handoff history (2026-11-25 … 2026-12-04)
 
+## Handoff 2026-12-14 (after #141, Э4б data and spec ready)
+
+### State (2026-12-14, after #141)
+
+- main = `4d61a3f`: PR #141 (Э4) merged on the owner's «да». Warrior rage abilities deal Classic rank damage and cost Classic rage; data `src/generated/classic-resource-ranks.json`, engine `resourceRank` (`script-05/060`), `rankHit` (`120`). Evidence: [evidence/stat-01-warrior-ranks-2026-12-14.md](evidence/stat-01-warrior-ranks-2026-12-14.md).
+- Also in #141: `scripts/test_hero_card_browser.py` was flaky on main too (an open card holds the fight, so the enemy-card retries never let an effect land); the retry now closes the card and lets a turn play (8/8 local runs green).
+- Branch `claude/dreamy-hopper-os1xvy` on top of `4d61a3f`: data and docs for Э4б, no engine change (the `test_arms_proto.cjs` fight fingerprint is unchanged) — [warrior-classic-spec.md](warrior-classic-spec.md), generator fields `secs`/`ap`/`heals` in `classic-resource-ranks.json`, snapshots `classic-warrior-spell-misc.json`, `classic-shield-block.json`, `classic-warrior-talents.json`. No PR yet: Э4б's PR is opened from this branch.
+
+### Next: Э4б — the warrior's effects as in Classic
+
+The owner (2026-12-14): «вар уже должен быть на рельсах Classic» — Э4 moved only damage and rage; buffs, debuffs and durations are still the old ones. Everything needed is in [warrior-classic-spec.md](warrior-classic-spec.md): every mismatch with file:line, the Classic number and spell id, the sources inside the repository (no network needed), the MaNGOS creature-damage formula for Demoralizing Shout, weapon normalization per ability, diminishing returns of stuns, and the owner's answers (§6). All of §6 is decided (item 1, durations in seconds on the fight clock — owner «да» 2026-12-14). Buffs carried between fights and rebuffing are tail Х22, not Э4б.
+
+Also recorded this session: tails Х20 (fleeing mobs, Hamstring/Piercing Howl) and Х21 (Disarm after К4) in PLAN; world PvP stays the idea IDEA-01 in OPEN-WORK (figures walk in from the map edge, tap to fight, Classic PvP rules).
+
+### Prompt for the next session (works without external databases)
+
+```
+Прочитай CLAUDE.md, docs/PLAN.md, docs/AI-HANDOFF.md и docs/warrior-classic-spec.md.
+Задача — Э4б: эффекты и длительности воина по Classic 1.12 в движке (spec §3–6). Данные уже готовы и перегенерированы
+(src/generated/classic-resource-ranks.json: secs, ap, heals; scripts/data/classic-warrior-spell-misc.json,
+classic-shield-block.json, classic-warrior-talents.json) — генератор и сеть не нужны. Ничего не выдумывай (правило 14).
+Ответы владельца — spec §6, все решены (длительности — секундами по часам боя; сухожилия/вой — Х20; разоружение — Х21);
+перенос баффов между боями — Х22, не в этой задаче.
+1. Работай поверх ветки claude/dreamy-hopper-os1xvy (на ней спецификация и данные; в main их ещё нет), PR из неё.
+2. Движок script-05 (220-warrior-classic.js, 120-battle-core.js, 130-auto-use.js):
+   Боевой крик → сила атаки ранга (в начале боя, без ярости, у спутника тоже; не складывается — сильнейший),
+   Деморализующий → −min(X, сила атаки существа)×6/14 урона за ход, Смертельный удар −50%, Кровожадность 5 ударов по N,
+   Жажда смерти −20% брони, Возмездие ответным ударом, Глухая оборона −75%, Кровавая ярость 20% базового здоровья
+   (+10 сразу, +10 за 10 с), Разоружение без снижения урона и без применения ИИ (Х21), сухожилия и вой без
+   замедления атак (Х20), длительности из secs,
+   нормализация только у Смертельного удара/Превосходства/Вихря (spec §4). Значение блока щита (spec §5) —
+   поле block в данных вещей из scripts/data/classic-shield-block.json через их генераторы, Блок щитом и Мощный удар щитом.
+   Если PR выходит больше ~1500 строк — раздели (например, щит отдельно).
+3. Тесты: расширь scripts/test_warrior_ranks.cjs; все scripts/test_*.cjs; браузерные test_hero_card_browser.py,
+   test_level_notify_browser.py, test_new_player_path_browser.py (pip install playwright==1.63.0).
+   Если сменится отпечаток test_arms_proto.cjs — обнови фикстуру с записью, почему.
+4. Приёмка: node scripts/sim_player_path.cjs 20 --only accept — таблица до/после для воина в docs/evidence/.
+5. Жди зелёных проверок, вливать только по прямому «да» владельца.
+В конце обнови PLAN.md (Э4б, хвосты Х17/Х19 для воина) и замени AI-HANDOFF.md.
+```
+
+### Open from earlier sessions
+
+- Acceptance «worst spec ≥70% vs two enemies of its level» — repeat for the warrior after LOOT-04/05, LOOT-02 (auction with crafted items) and Э9 (owner 2026-12-14).
+- Э7 (five old classes, pets К2), К3/К4/К7, Б3 remainder — as in PLAN «Сейчас» and «Висящие хвосты».
+- Dead warrior code (`150-hero-ai.js` `warrior_prot`/`warrior_armsproto`, `armsProtoAct` in `220`) — separate cleanup PR (spec §7).
+
+## Handoff 2026-12-14 (Э4 done, PR #141)
+
+### State (2026-12-14, Э4)
+
+- main = `cea132f` (#140 merged).
+- Branch `claude/dreamy-hopper-os1xvy` = the Э4 branch `claude/stat-01-warrior-ranks-1797210506` (simulator `sim_player_path.cjs`, `lib_reference_gear.cjs` fix) + Э4 itself. PR opened for the owner; merge only on the owner's explicit «да».
+- Э4 done in code: warrior rage abilities on Classic trainer ranks. Data: `scripts/build_classic_data.py` reads MaNGOS `npc_trainer` (pinned, SHA256), teaching spell → rank from `scripts/data/classic-trainer-teach.json` (Classic Era SpellEffect on wago.tools; the generator reads a curl-downloaded CSV via `--teach-csv`, wago refuses Python's downloader), numbers from Wowhead Classic tooltips (`nether.wowhead.com` is now reachable; snapshot `classic-resource-tooltips.json`) → `src/generated/classic-resource-ranks.json`. Engine: `resourceRank` (`script-05/060`), `rankHit` (`120`), callers in `220` use multiplier 1. Details and the before/after table: [evidence/stat-01-warrior-ranks-2026-12-14.md](evidence/stat-01-warrior-ranks-2026-12-14.md).
+- Tests: all 84 node tests green; `test_level_notify_browser.py` (with a warrior 7→8 «Удар героя — ранг 2» case) green; `sim_player_path.cjs 5 --only path` 0 errors, 0 hangs. Python Playwright locally: `pip install playwright==1.63.0` matches the preinstalled Chromium.
+
+### Open: Э4 acceptance failed
+
+- Owner 2026-12-14 («да, придётся»): Э4 accepted on Classic numbers; repeat the warrior acceptance after LOOT-04/05, the auction with crafted Classic items (LOOT-02: listed «as if by a player», bought for gold; gold easier to farm than Classic — the goal is the gacha, levelling to 60, a raid later) and Э9 consumables. Main gap is the weapon: the best quest reward from 8 to 16 is staff 6215 (≈8.9 DPS); with a green Classic 2H at 15, Fury 55 → 84%, Arms 15 → 43%.
+- Worst warrior spec alone vs two enemies of its level: 4–50% at 9–20 (before Э4: 9–57%). The cause is the Classic numbers themselves (Thunder Clap rank 1 = 10 damage, Revenge 12–14; ~80% of warrior damage is white swings), not a calculation error (per-skill breakdown in the evidence). Owner decides: keep Classic and change the acceptance target / enemy counts, or what else; do not tune numbers without the owner (rule 14).
+- Х19 in PLAN: Classic warrior mechanics not ported (shield block value, MS −50% healing, shouts in attack power, Improved Cleave, normalization) and dead warrior code in `150`/`220`.
+
+### Next
+
+1. Merge PR #141 only on the owner's explicit «да» to merging.
+2. Э5/Э6 per PLAN, Э7 (pets first; rogue and druid energy ranks can reuse `RAGE_CHAINS`/`CLASS_TRAINERS` in the generator: add the rogue trainer entry and its teaching spells).
+
 ## Handoff 2026-12-14 (after merging #140; Э4 blocked on data)
 
 ### State (2026-12-14)

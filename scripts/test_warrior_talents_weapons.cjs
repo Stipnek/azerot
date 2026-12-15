@@ -19,24 +19,23 @@ ok('Improved Sunder Armor: −1/2/3 rage', () => {
   const h = battle([{ cls: 'warrior', spec: 'prot', level: 30, main: true, talents: t }]).heroes[0];
   h.rage = 100; assert.equal(B.rageCost(h, 'sunder'), B.RAGE_COST.sunder - 3);
 });
-ok('Battle Shout (owner 2026-12-13, Classic 2 min): shouted in combat for 10 rage, lasts 20 turns, Improved Battle Shout ×(1 + 5% per rank) replaces a weaker shout', () => {
+ok('Battle Shout (E4b, owner 2026-12-14): every warrior shouts at the start of the fight for no rage; the party keeps the strongest shout, melee attack power of the rank x (1 + 5% per Improved Battle Shout rank)', () => {
   const t = { boomingvoice: 5, impdemo: 5, impbattleshout: 5 };
   const st = battle([{ cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'warrior', spec: 'fury', level: 30, main: true, talents: t }, { cls: 'mage', spec: 'fire', level: 30 }]);
-  st.heroes.forEach(h => assert.equal(h.effects.filter(x => x.kind === 'bshout').length, 0, 'no free shout before the fight'));
-  const tough = x => { x.enemies.forEach(e => { e.maxHp *= 20; e.hp = e.maxHp; }); return x; }; tough(st);
-  let g = 0; const strong = () => st.heroes.every(h => h.effects.some(x => x.kind === 'bshout' && x.src === st.heroes[1].id));
-  while (!st.over && g++ < 400 && !strong()) B.step(st);
-  assert.ok(strong(), 'the talented warrior shouts for the party');
-  st.heroes.forEach(h => { const f = h.effects.filter(x => x.kind === 'bshout'); assert.equal(f.length, 1); assert.ok(Math.abs(f[0].amt - 0.0625) < 1e-9, String(f[0].amt)); assert.ok(f[0].turns <= 20 && !f[0].permanent); });
-  const plainSt = tough(battle([{ cls: 'warrior', spec: 'fury', level: 30, main: true }]));   g = 0; while (!plainSt.over && g++ < 400 && !plainSt.heroes[0].effects.some(x => x.kind === 'bshout')) { B.step(plainSt); }
-  const f = plainSt.heroes[0].effects.find(x => x.kind === 'bshout'); assert.ok(f, 'a warrior alone shouts too'); assert.equal(f.amt, undefined, 'no talent: base shout');
+  const r = B.resourceRank('battleshout', 30), base = Math.ceil(r.ap.base + r.ap.perLevel * (Math.min(30, r.ap.to) - r.ap.from)); /* rank 3: 55 at 22, +0.5 a level */
+  assert.equal(base, 59); const ap = Math.floor(base * 1.25);
+  st.heroes.forEach(h => { const f = h.effects.filter(x => x.kind === 'bshout'); assert.equal(f.length, 1, h.cls); assert.equal(f[0].ap, ap); assert.equal(f[0].src, st.heroes[1].id, 'the talented warrior\'s shout'); assert.equal(f[0].sec, 120 * 1.5, 'Booming Voice: +50%'); assert.equal(h.rage || 0, 0, 'no rage spent'); });
+  const w = st.heroes[0]; assert.equal(B.meleeAP(w), w.classic.ap + ap, 'shout attack power goes into the blow');
+  const solo = battle([{ cls: 'warrior', spec: 'fury', level: 30, main: true }]).heroes[0].effects.find(x => x.kind === 'bshout');
+  assert.ok(solo && solo.ap === base && solo.sec === 120, 'a warrior alone shouts too');
 });
-ok('Booming Voice + Improved Demoralizing Shout: 6 turns and 21% weaker enemies at 5/5', () => {
+ok('Booming Voice + Improved Demoralizing Shout: attack power reduction x1.4 and 30 s x1.5 at 5/5', () => {
   const t = { boomingvoice: 5, impdemo: 5 }; let seen = 0;
+  const r = B.resourceRank('demoshout', 20), x = Math.floor(Math.ceil(r.ap.base + r.ap.perLevel * (20 - r.ap.from)) * 1.4);
   for (let s = 0; s < 12 && !seen; s++) {
     B.ENCOUNTERS.__ds = { name: 'ds', place: 'ds', type: 'solo', size: 1, level: 20, enemies: ['riverpawRunt', 'riverpawRunt', 'riverpawRunt'] };
     const st = battle([{ cls: 'warrior', spec: 'fury', level: 20, main: true, talents: t }], '__ds', s * 7919 + 13);
-    run(st, ev => { if (ev.some(e => e.t === 'skill' && e.skill === 'demoshout')) st.enemies.forEach(e => { const w = e.effects.find(f => f.kind === 'weak'); if (w && w.turns >= 5) { seen++; assert.ok(Math.abs(w.amt - 0.21) < 1e-9); } }); });
+    run(st, ev => { if (ev.some(e => e.t === 'skill' && e.skill === 'demoshout')) st.enemies.forEach(e => { const w = e.effects.find(f => f.kind === 'demo'); if (w && w.sec === 45) { seen++; assert.equal(w.ap, x); assert.ok(!e.effects.some(f => f.kind === 'weak'), 'not the paladin weakness'); } }); });
   }
   assert.ok(seen > 0, 'demoralizing shout with the talents seen');
 });
@@ -78,25 +77,25 @@ ok('Improved Overpower: more Overpower crits', () => {
     assert.ok(c2 / a2 > c0 / a0 + 0.2, c0 + '/' + a0 + ' vs ' + c2 + '/' + a2);
   } finally { B.setTestCap(0); }
 });
-ok('Improved Hamstring roots, Improved Disarm lasts longer, Improved Shield Bash silences longer', () => {
+ok('Improved Hamstring roots; Disarm is not used by the AI (X21); Shield Bash locks the school for 6 s', () => {
   B.setTestCap(60);
   try {
     let roots = 0;
-    for (let s = 0; s < 400; s++) { const st = arms('sword', { imphamstring: 3, twohand: 4 }, s * 7919 + 13, 37); st.heroes[0].skills = st.heroes[0].skills.filter(x => !['whirlwind', 'heroicstrike', 'thunder'].includes(x)); /* Вихрь (36) против двух врагов, а в зелёном комплекте (ярость от 50) Удар героя и Удар грома вытесняют Подрезать сухожилия; проверяем только талант */ run(st, () => { st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'root' && f.name === B.SKILLS.hamstring.name && f.turns === 2)) roots++; }); }); }
+    for (let s = 0; s < 400; s++) { const st = arms('sword', { imphamstring: 3, twohand: 4 }, s * 7919 + 13, 37); st.heroes[0].skills = st.heroes[0].skills.filter(x => !['whirlwind', 'heroicstrike', 'thunder', 'slam'].includes(x)); /* Э4б: сухожилия — дешёвый удар после Мощного удара; Вихрь (36) против двух врагов, а в зелёном комплекте (ярость от 50) Удар героя и Удар грома вытесняют Подрезать сухожилия; проверяем только талант */ run(st, () => { st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'root' && f.name === B.SKILLS.hamstring.name && f.sec === 5)) roots++; }); }); }
     assert.ok(roots > 0, 'root from Improved Hamstring');
   } finally { B.setTestCap(0); }
   const t = { shieldspec: 5, toughness: 5, defiance: 5, impdisarm: 3, imptaunt: 2, concussion: 1, impshieldbash: 2 };
-  let disarm4 = 0, sil3 = 0;
+  let disarms = 0, sil6 = 0; /* E4b: Disarm is not used by the AI (X21), Shield Bash locks the school for 6 s */
   for (let s = 0; s < 40; s++) {
     B.ENCOUNTERS.__pb = { name: 'pb', place: 'pb', type: 'solo', size: 1, level: 32, enemies: ['skeletalHorror', 'skeletalHorror', 'starvingDireWolf'] };
     const st = battle([{ cls: 'warrior', spec: 'prot', level: 32, main: true, talents: t }], '__pb', s * 7919 + 13);
     st.enemies[0].ai = 'mystic';
-    run(st, ev => { if (ev.some(e => e.t === 'skill' && e.skill === 'disarm')) st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'disarm' && f.turns >= 4)) disarm4++; });
-      if (ev.some(e => e.t === 'skill' && e.skill === 'shieldbash')) st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'silence' && f.turns === 3)) sil3++; }); });
+    run(st, ev => { if (ev.some(e => e.t === 'skill' && e.skill === 'disarm')) disarms++;
+      if (ev.some(e => e.t === 'skill' && e.skill === 'shieldbash')) st.enemies.forEach(e => { if (e.effects.some(f => f.kind === 'silence' && f.sec === 6)) sil6++; }); });
   }
-  assert.ok(disarm4 > 0, 'disarm 4 turns'); assert.ok(sil3 > 0, 'silence 3 turns');
+  assert.equal(disarms, 0, 'no Disarm'); assert.ok(sil6 > 0, 'silence 6 s');
 });
-ok('Intercept (Classic 30): charge an enemy on a healer or ranged ally, stun it for a turn, not before 30, never a boss', () => {
+ok('Intercept (Classic 30): charge an enemy on a healer or ranged ally, stun it for 3 s, not before 30, never a boss', () => {
   assert.ok(!battle([{ cls: 'warrior', spec: 'fury', level: 29, main: true }]).heroes[0].skills.includes('intercept'));
   for (const spec of ['arms', 'fury', 'prot']) assert.ok(battle([{ cls: 'warrior', spec, level: 30, main: true }]).heroes[0].skills.includes('intercept'), spec);
   let casts = 0;

@@ -58,7 +58,7 @@ ok('Shackle Undead (20): a second undead (not a boss, not the focus) skips turns
    frequent; Greater Heal takes the big wounds, urgent or not. */
 ok('Greater Heal (40): under heavy hits it takes the big wounds — more often than Flash Heal; not before 40', () => {
   const count = (lv) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle(party(lv), lv, ['starvingDireWolf', 'starvingDireWolf'], s), p = st.heroes[1];
-    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 4; }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
+    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 6; /* E4b: the warrior tank on Classic effects (Shield Wall −75%, Demoralizing Shout) blunts ×4 hits — ×6 keeps the hits heavy */ }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
   const a = count(40), b = count(39);
   assert.ok((a.greatheal || 0) >= 5 && a.greatheal > (a.flashheal || 0), JSON.stringify(a)); assert.equal(b.greatheal || 0, 0);
 });
@@ -79,7 +79,7 @@ ok('owner 2026-12-10: control only with 2-3 enemies; with 4+ no Shackle or Mind 
     for (const mob of ['skeletalHorror', 'looter']) {
       const st = battle([{ cls: 'mage', spec: 'arcane', level: 30 }, { cls: 'warrior', spec: 'prot', level: 30 }, { cls: 'priest', spec: 'holy', level: 30 }], 30, [mob, mob, mob, mob], s);
       st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 2; }); let g = 0;
-      while (!st.over && g++ < 4000) { const up = st.enemies.filter(e => e.hp > 0).length; for (const x of B.step(st)) { if (up >= 4 && x.t === 'skill' && (x.skill === 'shackle' || x.skill === 'mindcontrol')) cc++; if (up >= 4 && x.t === 'skill' && x.skill === 'arcexplosion') aoe++; } }
+      while (!st.over && g++ < 4000) { const up = st.enemies.filter(e => e.hp > 0).length; let now = up; for (const x of B.step(st)) { if (x.t === 'death' && st.enemies.some(e => e.id === x.id)) now--; /* a kill earlier in the same turn leaves three up */ if (now >= 4 && x.t === 'skill' && (x.skill === 'shackle' || x.skill === 'mindcontrol')) cc++; if (now >= 4 && x.t === 'skill' && x.skill === 'arcexplosion') aoe++; } }
     }
   }
   assert.equal(cc, 0); assert.ok(aoe >= 6, 'area ' + aoe);

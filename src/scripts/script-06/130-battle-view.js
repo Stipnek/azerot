@@ -183,7 +183,7 @@ const SPR = {};
       if (t.cb) castBarSync(u);
       const efs = u.hp > 0 ? u.effects : [];
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
-      const shown = efs.slice(0, 3).map(function (f) { const wi = cardEffIcon(f); return '<span class="bf">' + (wi.indexOf('az-skill-icon') !== -1 ? wi : (f.icon || EFF_ICON[f.kind] || '•')) + (f.turns && f.kind !== 'enrage' && !f.permanent ? '<i>' + f.turns + '</i>' : '') + '</span>'; }).join('');
+      const shown = efs.slice(0, 3).map(function (f) { const wi = cardEffIcon(f); return '<span class="bf">' + (wi.indexOf('az-skill-icon') !== -1 ? wi : (f.icon || EFF_ICON[f.kind] || '•')) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f) + '</i>' : '') + '</span>'; }).join('');
       const bfHtml = shown + (efs.length > 3 ? '<span class="bf">+' + (efs.length - 3) + '</span>' : '');
       if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; } /* не пересоздавать картинки иконок без изменений */
       if (u.side === 'enemy') t.el.classList.toggle('warn', u.hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
