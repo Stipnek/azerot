@@ -1,11 +1,11 @@
 # AI handoff
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э4б). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э4б). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
 ## State (2026-12-15)
 
-- main = `eefd616` (#142, Э4б part 1: warrior effects and durations as in Classic; deployed).
-- Branch `claude/confident-carson-yjleey` = **Э4б part 2** — PR #143 to main: shield block value, Last Stand and Sweeping Strikes as in Classic, dead warrior AI removed, block value on the hero card, a shield in the simulator's Protection set. Waits for green checks and the owner's «да»; do not merge without it.
+- main = `8bcfeac` (#143 merged and deployed 2026-12-15 on the owner's «да»: Э4б part 2 — shield block value, Last Stand, Sweeping Strikes, dead warrior AI removed; plan rule 15). Before it `eefd616` (#142, Э4б part 1).
+- Branch `claude/confident-carson-yjleey` = **Э4б part 2** — merged as PR #143: shield block value, Last Stand and Sweeping Strikes as in Classic, dead warrior AI removed, block value on the hero card, a shield in the simulator's Protection set.
 - Evidence: [evidence/stat-01-warrior-shield-2026-12-15.md](evidence/stat-01-warrior-shield-2026-12-15.md) — table, commands run, acceptance before/after, not done.
 - Owner 2026-12-15: «да делай все по войну» — paladin block stays −30% until Э6 (option «б»); «Доделывай все здесь» — all of it in PR #143; «по вопросам да и да» — a shield in the simulator's Protection set from 10, the block value on the hero card.
 
@@ -27,7 +27,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 ## Next
 
-1. Owner: review PR #143, «да» to merge (checks must be green).
+1. The warrior is done until items (owner 2026-12-15): next by the plan — Э7, pets first (К2), one class per PR. Data needs `nether.wowhead.com` and `wago.tools`, closed in the current environment's network — ask the owner to open them.
 2. Owner question: Protection with a shield wins 0–47% vs two enemies at 10–20 in the report (weak quest one-handers, small shield block) — raise it through loot (LOOT-04/05), a solo rule for the Protection AI, or wait?
 3. Then the plan: Э7 (five old classes, pets К2), X17 for the other classes with Э5–Э7.
 

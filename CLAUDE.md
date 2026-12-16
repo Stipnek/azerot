@@ -5,19 +5,14 @@
 The owner wants a full, evidence-backed revision of this project, followed by bug fixes. Before anything else record `git branch --show-current`, `git rev-parse HEAD` and `git status --short`, and compare with main. Do not discard existing work.
 
 Read in order:
-1. README.md
-2. docs/PLAN.md (the single plan and its rules)
-3. DEVELOPMENT.md, especially the release boundary
-4. docs/INDEX.md
-5. docs/AI-HANDOFF.md
-6. docs/REVIEW-MAP.md
-7. docs/OPEN-WORK.md
-8. docs/reading-source.md
-Then read the design documents, corrections, implementation and tests relevant to the task.
+0. `python3 scripts/doc_toc.py` — the table of contents of the start documents with line ranges (like a book: find the chapter, read only its lines with offset/limit; `python3 scripts/doc_toc.py <file or folder>` for any other document, and for code: the functions and constants of an engine part with line numbers, e.g. `python3 scripts/doc_toc.py src/scripts/script-05`). Never read a long document whole when its chapter is enough.
+1. docs/AI-HANDOFF.md (state and the next step)
+2. docs/PLAN.md: the rules and «Сейчас» (the journal and the other sections when the task needs them)
+Then only what the task touches: the design documents, corrections, implementation and tests relevant to it. Read on demand, not every session (owner 2026-12-15, to spend less on rereading): README.md, DEVELOPMENT.md (always before anything that may reach main or release), docs/INDEX.md, docs/REVIEW-MAP.md, docs/OPEN-WORK.md, docs/reading-source.md, docs/source-map.md.
 
 ## Plan discipline (owner 2026-12-11)
 
-The single plan is [docs/PLAN.md](docs/PLAN.md): read it after README and before the other documents. Its rules bind every session:
+The single plan is [docs/PLAN.md](docs/PLAN.md): read its rules and «Сейчас» right after the handoff. Its rules bind every session:
 - Compare the owner's request with «Сейчас». If it is neither the current task nor a bug from play, tell the owner plainly that it departs from the plan and what it pushes back; record the change in the plan's journal only after the owner agrees. Never switch silently.
 - One task in progress; no new branch while the previous PR is neither merged nor explicitly deferred.
 - PRs up to ~1500 lines of code and tests; split larger work. No direct pushes to main. A red check stops the merge.
