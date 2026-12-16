@@ -1,0 +1,1850 @@
+{
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo. SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).",
+ "retrieved": "2026-12-16",
+ "spells": {
+  "10": {
+   "name": "Blizzard",
+   "text": "Blizzard Level <!--lvl-->60 320 Mana 30 yd range Channeled (8 sec cast) Requires Mage Requires level 20 Ice shards pelt the target area doing [<!--ppl10:20:25:25:10:1-->26 * 8 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage over 8 sec."
+  },
+  "99": {
+   "name": "Demoralizing Roar",
+   "text": "Demoralizing Roar Level <!--lvl-->60 10 Rage Instant cast Requires Druid Requires level 10 Requires Bear Form, Dire Bear Form The druid roars, decreasing nearby enemies' melee attack power by <!--ppl99:10:20:30:100:1-->40. Lasts 30 sec."
+  },
+  "118": {
+   "name": "Polymorph",
+   "text": "Polymorph 60 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 8 Transforms the enemy into a sheep, forcing it to wander around for up to 20 sec. While wandering, the sheep cannot attack or cast spells but will regenerate very quickly. Any damage will transform the target back into its normal form. Only one target can be polymorphed at a time. Only works on Beasts, Humanoids and Critters."
+  },
+  "126": {
+   "name": "Eye of Kilrogg",
+   "text": "Eye of Kilrogg 100 Mana Unlimited range 5 sec cast Requires Warlock Requires level 22 Summons an Eye of Kilrogg and binds your vision to it. The eye moves quickly but is very fragile."
+  },
+  "130": {
+   "name": "Slow Fall",
+   "text": "Slow Fall 40 Mana Instant Requires Mage Requires level 12 Reagents: Light Feather Slows falling speed for 30 sec."
+  },
+  "132": {
+   "name": "Detect Lesser Invisibility",
+   "text": "Detect Lesser Invisibility 50 Mana 30 yd range Instant Requires Warlock Requires level 26 Allows the friendly target to detect lesser invisibility for 10 min."
+  },
+  "136": {
+   "name": "Mend Pet",
+   "text": "Mend Pet 50 Mana 20 yd range Channeled (5 sec cast) Requires Hunter Requires level 12 Heals your pet 20 health every second while you focus. Lasts 5 sec."
+  },
+  "408": {
+   "name": "Kidney Shot",
+   "text": "Kidney Shot 25 Energy Melee Range Instant <!--cooldownText-->20 sec cooldown<!--cooldownText--><!--baseCooldown:20 sec cooldown--> Requires Rogue Requires level 30 Requires Melee Weapon Finishing move that stuns the target. Lasts longer per combo point: 1 point : 1 second 2 points: 2 seconds 3 points: 3 seconds 4 points: 4 seconds 5 points: 5 seconds"
+  },
+  "467": {
+   "name": "Thorns",
+   "text": "Thorns 35 Mana 30 yd range Instant Requires Druid Requires level 6 Thorns sprout from the friendly target causing 3 Nature damage to attackers when hit. Lasts 10 min."
+  },
+  "475": {
+   "name": "Remove Lesser Curse",
+   "text": "Remove Lesser Curse 10% of base mana 30 yd range Instant Requires Mage Requires level 18 Removes 1 Curse from a friendly target."
+  },
+  "543": {
+   "name": "Fire Ward",
+   "text": "Fire Ward 85 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 20 Absorbs 165 Fire damage. Lasts 30 sec."
+  },
+  "587": {
+   "name": "Conjure Food",
+   "text": "Conjure Food Level <!--lvl-->60 60 Mana 3 sec cast Requires Mage Requires level 6 Conjures <!--ppl587:6:15:2:200:1-->20 muffins, providing the mage and his allies with something to eat. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "597": {
+   "name": "Conjure Food",
+   "text": "Conjure Food Level <!--lvl-->60 105 Mana 3 sec cast Requires Mage Requires level 12 Conjures <!--ppl597:12:21:2:200:1-->20 loaves of bread, providing the mage and his allies with something to eat. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "603": {
+   "name": "Curse of Doom",
+   "text": "Curse of Doom 300 Mana 30 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Warlock Requires level 60 Curses the target with impending doom, causing 3200 Shadow damage after 1 min. If the target dies from this damage, there is a chance that a Doomguard will be summoned. Cannot be cast on players."
+  },
+  "604": {
+   "name": "Dampen Magic",
+   "text": "Dampen Magic 100 Mana 30 yd range Instant Requires Mage Requires level 12 Dampens magic used against the targeted party member, decreasing damage taken from spells by up to 10 and healing spells by up to 20. Lasts 10 min."
+  },
+  "689": {
+   "name": "Drain Life",
+   "text": "Drain Life 55 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 14 Transfers 10 health every second from the target to the caster. Lasts 5 sec."
+  },
+  "693": {
+   "name": "Create Soulstone (Minor)",
+   "text": "Create Soulstone (Minor) 85% of base mana 3 sec cast Requires Warlock Requires level 18 Reagents: Soul Shard Creates a Minor Soulstone. The Soulstone can be used to store one target's soul. If the target dies while their soul is stored, they will be able to resurrect with 400 health and 700 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "696": {
+   "name": "Demon Skin",
+   "text": "Demon Skin 120 Mana Instant Requires Warlock Requires level 10 Protects the caster, increasing armor by 120 and restores 5 Health per 5 sec. for 30 min."
+  },
+  "698": {
+   "name": "Ritual of Summoning",
+   "text": "Ritual of Summoning 300 Mana 30 yd range 5 sec cast Requires Warlock Requires level 20 Reagents: Soul Shard Begins a ritual that summons the targeted group member. Requires the caster and 2 additional party members to complete the ritual. In order to participate, all players must be out of combat and right-click the portal and not move until the ritual is complete."
+  },
+  "699": {
+   "name": "Drain Life",
+   "text": "Drain Life 85 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 22 Transfers 17 health every second from the target to the caster. Lasts 5 sec."
+  },
+  "702": {
+   "name": "Curse of Weakness",
+   "text": "Curse of Weakness 20 Mana 30 yd range Instant Requires Warlock Requires level 4 Damage caused by the target is reduced by 3 for 2 min. Only one Curse per Warlock can be active on any one target."
+  },
+  "703": {
+   "name": "Garrote",
+   "text": "Garrote 50 Energy Melee Range Instant Requires Rogue Requires level 14 Requires Stealth Garrote the enemy, causing 144 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
+  },
+  "704": {
+   "name": "Curse of Recklessness",
+   "text": "Curse of Recklessness 35 Mana 30 yd range Instant Requires Warlock Requires level 14 Curses the target with recklessness, increasing melee attack power by 20 but reducing armor by 140 for 2 min. Cursed enemies will not flee and will ignore Fear and Horror effects. Only one Curse per Warlock can be active on any one target."
+  },
+  "709": {
+   "name": "Drain Life",
+   "text": "Drain Life 135 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 30 Transfers 29 health every second from the target to the caster. Lasts 5 sec."
+  },
+  "710": {
+   "name": "Banish",
+   "text": "Banish 100 Mana 30 yd range 1.5 sec cast Requires Warlock Requires level 28 Banishes the enemy target, preventing all action but making it invulnerable for up to 20 sec. Only one target can be banished at a time. Only works on Demons and Elementals."
+  },
+  "755": {
+   "name": "Health Funnel",
+   "text": "Health Funnel 11 Health, plus 5 per sec 20 yd range Channeled (10 sec cast) Requires Warlock Requires level 12 Gives 12 health to the caster's pet every second for 10 sec as long as the caster channels."
+  },
+  "759": {
+   "name": "Conjure Mana Agate",
+   "text": "Conjure Mana Agate 530 Mana 3 sec cast Requires Mage Requires level 28 Conjures a mana agate that can be used to instantly restore 375 to 425 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "768": {
+   "name": "Cat Form",
+   "text": "Cat Form 55% of base mana Instant Requires Druid Requires level 20 Shapeshift into cat form, increasing melee attack power by 40 plus Agility. Also protects the caster from Polymorph effects and allows the use of various cat abilities. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
+  },
+  "769": {
+   "name": "Swipe",
+   "text": "Swipe 20 Rage Melee Range Instant cast Requires Druid Requires level 34 Requires Bear Form, Dire Bear Form Swipe 3 nearby enemies, inflicting 36 damage."
+  },
+  "770": {
+   "name": "Faerie Fire",
+   "text": "Faerie Fire 55 Mana 30 yd range Instant Requires Druid Requires level 18 Decrease the armor of the target by 175 for 40 sec. While affected, the target cannot stealth or turn invisible."
+  },
+  "778": {
+   "name": "Faerie Fire",
+   "text": "Faerie Fire 75 Mana 30 yd range Instant Requires Druid Requires level 30 Decrease the armor of the target by 285 for 40 sec. While affected, the target cannot stealth or turn invisible."
+  },
+  "780": {
+   "name": "Swipe",
+   "text": "Swipe 20 Rage Melee Range Instant cast Requires Druid Requires level 24 Requires Bear Form, Dire Bear Form Swipe 3 nearby enemies, inflicting 25 damage."
+  },
+  "781": {
+   "name": "Disengage",
+   "text": "Disengage 50 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 20 Requires Melee Weapon Attempts to disengage from the target, reducing threat. Character exits combat mode."
+  },
+  "782": {
+   "name": "Thorns",
+   "text": "Thorns 60 Mana 30 yd range Instant Requires Druid Requires level 14 Thorns sprout from the friendly target causing 6 Nature damage to attackers when hit. Lasts 10 min."
+  },
+  "783": {
+   "name": "Travel Form",
+   "text": "Travel Form 20% of base mana Instant Requires Druid Requires level 30 Transforms the druid into a travel form, increasing movement speed by 40%. Also protects the caster from Polymorph effects. Only useable outdoors. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
+  },
+  "921": {
+   "name": "Pick Pocket",
+   "text": "Pick Pocket Melee Range Instant Requires Rogue Requires level 4 Requires Stealth Pick the target's pocket."
+  },
+  "990": {
+   "name": "Conjure Food",
+   "text": "Conjure Food Level <!--lvl-->60 180 Mana 3 sec cast Requires Mage Requires level 22 Conjures <!--ppl990:22:31:2:200:1-->20 loaves of rye, providing the mage and his allies with something to eat. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "1002": {
+   "name": "Eyes of the Beast",
+   "text": "Eyes of the Beast 20 Mana Unlimited range 2 sec cast Requires Hunter Requires level 14 Take direct control of your pet and see through its eyes for 1 min."
+  },
+  "1008": {
+   "name": "Amplify Magic",
+   "text": "Amplify Magic 150 Mana 30 yd range Instant Requires Mage Requires level 18 Amplifies magic used against the targeted party member, increasing damage taken from spells by up to 15 and healing spells by up to 30. Lasts 10 min."
+  },
+  "1075": {
+   "name": "Thorns",
+   "text": "Thorns 105 Mana 30 yd range Instant Requires Druid Requires level 24 Thorns sprout from the friendly target causing 9 Nature damage to attackers when hit. Lasts 10 min."
+  },
+  "1082": {
+   "name": "Claw",
+   "text": "Claw 45 Energy Melee Range Instant Requires Druid Requires level 20 Requires Cat Form Claw the enemy, causing 27 additional damage. Awards 1 combo point."
+  },
+  "1098": {
+   "name": "Subjugate Demon",
+   "text": "Subjugate Demon Level <!--lvl-->60 300 Mana 30 yd range 3 sec cast Requires Warlock Requires level 30 Reagents: Soul Shard Subjugates the target demon, up to level <!--ppl1098:30:43:32:100:1-->45, forcing it to do your bidding. While subjugated, the time between the demon's attacks is increased by 40% and its casting speed is slowed by 30%. Lasts up to 5 min. If you repeatedly subjugate the same demon, it will become more difficult to control with each attempt."
+  },
+  "1108": {
+   "name": "Curse of Weakness",
+   "text": "Curse of Weakness 35 Mana 30 yd range Instant Requires Warlock Requires level 12 Damage caused by the target is reduced by 6 for 2 min. Only one Curse per Warlock can be active on any one target."
+  },
+  "1120": {
+   "name": "Drain Soul",
+   "text": "Drain Soul 55 Mana 30 yd range Channeled (15 sec cast) Requires Warlock Requires level 10 Drains the soul of the target, causing 55 Shadow damage over 15 sec. If the target dies while being drained, and yields experience or honor, the caster gains a Soul Shard. Soul Shards are required for other spells."
+  },
+  "1126": {
+   "name": "Mark of the Wild",
+   "text": "Mark of the Wild 20 Mana 30 yd range Instant Requires Druid Requires level 1 Increases the friendly target's armor by 25 for 30 min."
+  },
+  "1130": {
+   "name": "Hunter's Mark",
+   "text": "Hunter's Mark 15 Mana 100 yd range Instant Requires Hunter Requires level 6 Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 20. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min."
+  },
+  "1454": {
+   "name": "Life Tap",
+   "text": "Life Tap Level <!--lvl-->60 Instant Requires Warlock Requires level 6 Converts <!--ppl1454:6:16:20:100:1-->30 health into <!--ppl1454:6:16:20:100:1-->30 mana."
+  },
+  "1455": {
+   "name": "Life Tap",
+   "text": "Life Tap Level <!--lvl-->60 Instant Requires Warlock Requires level 16 Converts <!--ppl1455:16:26:65:100:1-->75 health into <!--ppl1455:16:26:65:100:1-->75 mana"
+  },
+  "1456": {
+   "name": "Life Tap",
+   "text": "Life Tap Level <!--lvl-->60 Instant Requires Warlock Requires level 26 Converts <!--ppl1456:26:36:130:100:1-->140 health into <!--ppl1456:26:36:130:100:1-->140 mana"
+  },
+  "1459": {
+   "name": "Arcane Intellect",
+   "text": "Arcane Intellect 60 Mana 30 yd range Instant Requires Mage Requires level 1 Increases the target's Intellect by 2 for 30 min."
+  },
+  "1460": {
+   "name": "Arcane Intellect",
+   "text": "Arcane Intellect 185 Mana 30 yd range Instant Requires Mage Requires level 14 Increases the target's Intellect by 7 for 30 min."
+  },
+  "1461": {
+   "name": "Arcane Intellect",
+   "text": "Arcane Intellect 520 Mana 30 yd range Instant Requires Mage Requires level 28 Increases the target's Intellect by 15 for 30 min."
+  },
+  "1462": {
+   "name": "Beast Lore",
+   "text": "Beast Lore 40 Mana 40 yd range Instant Requires Hunter Requires level 24 Gather information about the target beast. The tooltip will display damage, health, armor, any special resistances, and diet."
+  },
+  "1463": {
+   "name": "Mana Shield",
+   "text": "Mana Shield 40 Mana Instant Requires Mage Requires level 20 Absorbs 120 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
+  },
+  "1490": {
+   "name": "Curse of the Elements",
+   "text": "Curse of the Elements 100 Mana 30 yd range Instant Requires Warlock Requires level 32 Curses the target for 5 min, reducing Fire and Frost resistances by 45 and increasing Fire and Frost damage taken by 6%. Only one Curse per Warlock can be active on any one target."
+  },
+  "1494": {
+   "name": "Track Beasts",
+   "text": "Track Beasts Instant Requires Hunter Requires level 1 Shows the location of all nearby beasts on the minimap. Only one form of tracking can be active at a time."
+  },
+  "1495": {
+   "name": "Mongoose Bite",
+   "text": "Mongoose Bite 30 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 16 Counterattack the enemy for 25 damage. Can only be performed after you dodge."
+  },
+  "1499": {
+   "name": "Freezing Trap",
+   "text": "Freezing Trap 50 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 20 Place a frost trap that freezes the first enemy that approaches, preventing all action for up to 10 sec. Any damage caused will break the ice. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "1510": {
+   "name": "Volley",
+   "text": "Volley 350 Mana 8 - 35 yd range Channeled (6 sec cast) <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Requires level 40 Requires Ranged Weapon Continuously fires a volley of ammo at the target area, causing 50 Arcane damage to enemy targets within 8 yards every second for 6 sec."
+  },
+  "1513": {
+   "name": "Scare Beast",
+   "text": "Scare Beast 35 Mana 10 yd range 1.5 sec cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 14 Scares a beast, causing it to run in fear for up to 10 sec. Damage caused may interrupt the effect. Only one beast can be feared at a time."
+  },
+  "1543": {
+   "name": "Flare",
+   "text": "Flare 50 Mana 30 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 32 Exposes all hidden and invisible enemies within 10 yards of the targeted area for 30 sec."
+  },
+  "1714": {
+   "name": "Curse of Tongues",
+   "text": "Curse of Tongues 80 Mana 30 yd range Instant Requires Warlock Requires level 26 Forces the target to speak in Demonic, slowing the casting time of all spells by 50%. Only one Curse per Warlock can be active on any one target. Lasts 30 sec."
+  },
+  "1725": {
+   "name": "Distract",
+   "text": "Distract 30 Energy 30 yd range Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Rogue Requires level 22 Throws a distraction, attracting the attention of all nearby monsters for 10 seconds. Does not break stealth."
+  },
+  "1735": {
+   "name": "Demoralizing Roar",
+   "text": "Demoralizing Roar Level <!--lvl-->60 10 Rage Instant cast Requires Druid Requires level 20 Requires Bear Form, Dire Bear Form The druid roars, decreasing nearby enemies' melee attack power by <!--ppl1735:20:30:50:100:1-->60. Lasts 30 sec."
+  },
+  "1757": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 6 Requires Melee Weapon An instant strike that causes 6 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "1758": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 14 Requires Melee Weapon An instant strike that causes 10 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "1759": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 22 Requires Melee Weapon An instant strike that causes 15 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "1760": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 30 Requires Melee Weapon An instant strike that causes 22 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "1766": {
+   "name": "Kick",
+   "text": "Kick 25 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 12 A quick kick that injures a single foe for 15 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 5 sec."
+  },
+  "1767": {
+   "name": "Kick",
+   "text": "Kick 25 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 26 A quick kick that injures a single foe for 30 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 5 sec."
+  },
+  "1768": {
+   "name": "Kick",
+   "text": "Kick 25 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 42 A quick kick that injures a single foe for 45 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 5 sec."
+  },
+  "1769": {
+   "name": "Kick",
+   "text": "Kick 25 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 58 A quick kick that injures a single foe for 80 damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 5 sec."
+  },
+  "1776": {
+   "name": "Gouge",
+   "text": "Gouge 45 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 6 Requires Melee Weapon Causes 10 damage, incapacitating the opponent for 4 sec, and turns off your attack. Target must be facing you. Any damage caused will revive the target. Awards 1 combo point."
+  },
+  "1777": {
+   "name": "Gouge",
+   "text": "Gouge 45 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 18 Requires Melee Weapon Causes 20 damage, incapacitating the opponent for 4 sec, and turns off your attack. Target must be facing you. Any damage caused will revive the target. Awards 1 combo point."
+  },
+  "1784": {
+   "name": "Stealth",
+   "text": "Stealth Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 1 Allows the rogue to sneak around, but reduces your speed by 50%. Lasts until cancelled.<!--cooldown:13975:9 sec cooldown--><!--cooldown:14062:8 sec cooldown--><!--cooldown:14063:7 sec cooldown--><!--cooldown:14064:6 sec cooldown--><!--cooldown:14065:5 sec cooldown-->"
+  },
+  "1785": {
+   "name": "Stealth",
+   "text": "Stealth Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 20 Allows the rogue to sneak around, but reduces your speed by 40%. Lasts until cancelled.<!--cooldown:13975:9 sec cooldown--><!--cooldown:14062:8 sec cooldown--><!--cooldown:14063:7 sec cooldown--><!--cooldown:14064:6 sec cooldown--><!--cooldown:14065:5 sec cooldown-->"
+  },
+  "1786": {
+   "name": "Stealth",
+   "text": "Stealth Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 40 Allows the rogue to sneak around, but reduces your speed by 35%. Lasts until cancelled.<!--cooldown:13975:9 sec cooldown--><!--cooldown:14062:8 sec cooldown--><!--cooldown:14063:7 sec cooldown--><!--cooldown:14064:6 sec cooldown--><!--cooldown:14065:5 sec cooldown-->"
+  },
+  "1787": {
+   "name": "Stealth",
+   "text": "Stealth Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 60 Allows the rogue to sneak around, but reduces your speed by 30%. Lasts until cancelled.<!--cooldown:13975:9 sec cooldown--><!--cooldown:14062:8 sec cooldown--><!--cooldown:14063:7 sec cooldown--><!--cooldown:14064:6 sec cooldown--><!--cooldown:14065:5 sec cooldown-->"
+  },
+  "1804": {
+   "name": "Pick Lock",
+   "text": "Pick Lock 5 yd range 5 sec cast Requires Rogue Requires level 1 Tools: Thieves' Tools Allows opening of locked chests and doors."
+  },
+  "1823": {
+   "name": "Rake",
+   "text": "Rake 40 Energy Melee Range Instant Requires Druid Requires level 34 Requires Cat Form Rake the target for 28 damage and an additional 57 damage over 9 sec. Awards 1 combo point."
+  },
+  "1824": {
+   "name": "Rake",
+   "text": "Rake 40 Energy Melee Range Instant Requires Druid Requires level 44 Requires Cat Form Rake the target for 43 damage and an additional 75 damage over 9 sec. Awards 1 combo point."
+  },
+  "1833": {
+   "name": "Cheap Shot",
+   "text": "Cheap Shot 60 Energy Melee Range Instant Requires Rogue Requires level 26 Requires Melee Weapon Requires Stealth Stuns the target for 4 sec. Must be stealthed. Awards 2 combo points."
+  },
+  "1842": {
+   "name": "Disarm Trap",
+   "text": "Disarm Trap 5 yd range 2 sec cast Requires Rogue Requires level 30 Tools: Thieves' Tools Sneak up on the trap in order to disarm it. Don't get too close or the trap will go off."
+  },
+  "1850": {
+   "name": "Dash",
+   "text": "Dash Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Druid Requires level 26 Requires Cat Form Increases movement speed by 50% for 15 sec. Does not break prowling."
+  },
+  "1857": {
+   "name": "Vanish",
+   "text": "Vanish Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 42 Reagents: Flash Powder Allows the rogue to vanish from sight, entering an improved stealth mode for 10 sec. Also breaks movement impairing effects. More effective than Vanish (Rank 1).<!--cooldown:13981:4.25 min cooldown--><!--cooldown:14066:3.5 min cooldown-->"
+  },
+  "1860": {
+   "name": "Safe Fall",
+   "text": "Safe Fall Requires Rogue Requires level 40 Reduces damage from falling."
+  },
+  "1949": {
+   "name": "Hellfire",
+   "text": "Hellfire Level <!--lvl-->60 645 Mana Channeled (15 sec cast) Requires Warlock Requires level 30 Ignites the area surrounding the caster, causing <!--ppl1949:30:40:83:40:1-->87 Fire damage to himself and <!--ppl1949:30:40:83:40:1-->87 Fire damage to all nearby enemies every 1 sec. Lasts 15 sec."
+  },
+  "1966": {
+   "name": "Feint",
+   "text": "Feint 20 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 16 Performs a feint, causing no damage but lowering your threat by a small amount, making the enemy less likely to attack you."
+  },
+  "2070": {
+   "name": "Sap",
+   "text": "Sap 65 Energy Melee Range Instant Requires Rogue Requires level 28 Requires Melee Weapon Requires Stealth Incapacitates the target for up to 35 sec. Must be stealthed. Only works on Humanoids that are not in combat. Any damage caused will revive the target. Only 1 target may be sapped at a time."
+  },
+  "2094": {
+   "name": "Blind",
+   "text": "Blind 30 Energy 10 yd range Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 34 Reagents: Blinding Powder Blinds the target, causing it to wander disoriented for up to 10 sec. Any damage caused will remove the effect.<!--cooldown:13981:4.25 min cooldown--><!--cooldown:14066:3.5 min cooldown-->"
+  },
+  "2120": {
+   "name": "Flamestrike",
+   "text": "Flamestrike Level <!--lvl-->60 195 Mana 30 yd range 3 sec cast Requires Mage Requires level 16 Calls down a pillar of fire, burning all enemies within the area for <!--ppl2120:16:21:52:60-->55 to <!--ppl2120:16:21:68:60:1-->71 Fire damage and an additional 48 Fire damage over 8 sec."
+  },
+  "2121": {
+   "name": "Flamestrike",
+   "text": "Flamestrike Level <!--lvl-->60 330 Mana 30 yd range 3 sec cast Requires Mage Requires level 24 Calls down a pillar of fire, burning all enemies within the area for <!--ppl2121:24:29:96:80-->100 to <!--ppl2121:24:29:122:80:1-->126 Fire damage and an additional 88 Fire damage over 8 sec."
+  },
+  "2139": {
+   "name": "Counterspell",
+   "text": "Counterspell 100 Mana 30 yd range Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 24 Counters the enemy's spellcast, preventing any spell from that school of magic from being cast for 10 sec. Generates a high amount of threat."
+  },
+  "2362": {
+   "name": "Create Spellstone",
+   "text": "Create Spellstone 500 Mana 5 sec cast Requires Warlock Requires level 36 Reagents: Soul Shard Creates a Spellstone for the caster. When equipped and used, the Spellstone removes all magic effects from the caster and will absorb 400 magic damage for 1 min. In addition, equipping the Spellstone improves your chance to get a critical strike with spells by 1%. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "2589": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 12 Backstab the target, causing 150% weapon damage plus 30 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "2590": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 20 Backstab the target, causing 150% weapon damage plus 48 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "2591": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 28 Backstab the target, causing 150% weapon damage plus 69 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "2637": {
+   "name": "Hibernate",
+   "text": "Hibernate 90 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 18 Forces the enemy target to sleep for up to 20 sec. Any damage will awaken the target. Only one target can be forced to hibernate at a time. Only works on Beasts and Dragonkin."
+  },
+  "2782": {
+   "name": "Remove Curse",
+   "text": "Remove Curse 10% of base mana 30 yd range Instant Requires Druid Requires level 24 Dispels 1 Curse from a friendly target."
+  },
+  "2835": {
+   "name": "Deadly Poison",
+   "text": "Deadly Poison 3 sec cast Requires Rogue Requires level 30 Reagents: Deathweed , Leaded Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy for 36 Nature damage over 12 sec. Stacks up to 5 times on a single target. 60 charges."
+  },
+  "2836": {
+   "name": "Detect Traps",
+   "text": "Detect Traps Requires Rogue Requires level 24 Greatly increased chance to detect traps."
+  },
+  "2837": {
+   "name": "Deadly Poison II",
+   "text": "Deadly Poison II 3 sec cast Requires Rogue Requires level 38 Reagents: Deathweed (2), Leaded Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy for 52 Nature damage over 12 sec. Stacks up to 5 times on a single target. 75 charges."
+  },
+  "2855": {
+   "name": "Detect Magic",
+   "text": "Detect Magic 35 Mana 40 yd range Instant Requires Mage Requires level 16 Detects beneficial magic effects on the target for 2 min."
+  },
+  "2893": {
+   "name": "Abolish Poison",
+   "text": "Abolish Poison 16% of base mana 30 yd range Instant Requires Druid Requires level 26 Attempts to cure 1 poison effect on the target, and 1 more poison effect every 2 seconds for 8 sec."
+  },
+  "2908": {
+   "name": "Soothe Animal",
+   "text": "Soothe Animal 50 Mana 40 yd range 1.5 sec cast Requires Druid Requires level 22 Soothes the target beast, reducing the range at which it will attack you by 10 yards. Only affects Beast targets level 40 or lower. Lasts 15 sec."
+  },
+  "2970": {
+   "name": "Detect Invisibility",
+   "text": "Detect Invisibility 90 Mana 30 yd range Instant Requires Warlock Requires level 38 Allows the friendly target to detect invisibility for 10 min."
+  },
+  "2983": {
+   "name": "Sprint",
+   "text": "Sprint Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 10 Increases the rogue's movement speed by 50% for 15 sec. Does not break stealth.<!--cooldown:13742:4.25 min cooldown--><!--cooldown:13872:3.5 min cooldown-->"
+  },
+  "3029": {
+   "name": "Claw",
+   "text": "Claw 45 Energy Melee Range Instant Requires Druid Requires level 28 Requires Cat Form Claw the enemy, causing 39 additional damage. Awards 1 combo point. (Proc chance: 40%)"
+  },
+  "3034": {
+   "name": "Viper Sting",
+   "text": "Viper Sting 135 Mana 8 - 35 yd range Requires Hunter Requires level 36 Requires Ranged Weapon Stings the target, draining 616 mana over 8 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "3111": {
+   "name": "Mend Pet",
+   "text": "Mend Pet 90 Mana 20 yd range Channeled (5 sec cast) Requires Hunter Requires level 20 Heals your pet 38 health every second while you focus. Lasts 5 sec."
+  },
+  "3420": {
+   "name": "Crippling Poison",
+   "text": "Crippling Poison 3 sec cast Requires Rogue Requires level 20 Reagents: Essence of Pain , Empty Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy, slowing their movement speed by 50% for 12 sec."
+  },
+  "3421": {
+   "name": "Crippling Poison II",
+   "text": "Crippling Poison II 3 sec cast Requires Rogue Requires level 50 Reagents: Essence of Agony (3), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy, slowing their movement speed by 70% for 12 sec."
+  },
+  "3552": {
+   "name": "Conjure Mana Jade",
+   "text": "Conjure Mana Jade 800 Mana 3 sec cast Requires Mage Requires level 38 Conjures a mana jade that can be used to instantly restore 550 to 650 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "3661": {
+   "name": "Mend Pet",
+   "text": "Mend Pet 155 Mana 20 yd range Channeled (5 sec cast) Requires Hunter Requires level 28 Heals your pet 68 health every second while you focus. Lasts 5 sec."
+  },
+  "3662": {
+   "name": "Mend Pet",
+   "text": "Mend Pet 225 Mana 20 yd range Channeled (5 sec cast) Requires Hunter Requires level 36 Heals your pet 103 health every second while you focus. Lasts 5 sec."
+  },
+  "3698": {
+   "name": "Health Funnel",
+   "text": "Health Funnel 15 Health, plus 10 per sec 20 yd range Channeled (10 sec cast) Requires Warlock Requires level 20 Gives 24 health to the caster's pet every second for 10 sec as long as the caster channels."
+  },
+  "3699": {
+   "name": "Health Funnel",
+   "text": "Health Funnel 24 Health, plus 17 per sec 20 yd range Channeled (10 sec cast) Requires Warlock Requires level 28 Gives 43 health to the caster's pet every second for 10 sec as long as the caster channels."
+  },
+  "3700": {
+   "name": "Health Funnel",
+   "text": "Health Funnel 39 Health, plus 24 per sec 20 yd range Channeled (10 sec cast) Requires Warlock Requires level 36 Gives 64 health to the caster's pet every second for 10 sec as long as the caster channels."
+  },
+  "5118": {
+   "name": "Aspect of the Cheetah",
+   "text": "Aspect of the Cheetah 40 Mana Instant Requires Hunter Requires level 20 The hunter takes on the aspects of a cheetah, increasing movement speed by 30%. If the hunter takes damage, he will be dazed for 4 sec. Only one Aspect can be active at a time."
+  },
+  "5138": {
+   "name": "Drain Mana",
+   "text": "Drain Mana Level <!--lvl-->60 95 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 24 Transfers <!--ppl5138:24:29:42:40:1-->44 Mana every 1 sec from the target to the caster. Lasts 5 sec."
+  },
+  "5201": {
+   "name": "Claw",
+   "text": "Claw 45 Energy Melee Range Instant Requires Druid Requires level 38 Requires Cat Form Claw the enemy, causing 57 additional damage. Awards 1 combo point. (Proc chance: 40%)"
+  },
+  "5209": {
+   "name": "Challenging Roar",
+   "text": "Challenging Roar 15 Rage Instant cast <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Druid Requires level 28 Requires Bear Form, Dire Bear Form Forces all nearby enemies to focus attacks on you for 6 sec."
+  },
+  "5211": {
+   "name": "Bash",
+   "text": "Bash 10 Rage Melee Range Instant cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 14 Requires Bear Form, Dire Bear Form Stuns the target for 2 sec."
+  },
+  "5215": {
+   "name": "Prowl",
+   "text": "Prowl Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Druid Requires level 20 Requires Cat Form Allows the Druid to prowl around, but reduces your movement speed by 40%. Lasts until cancelled."
+  },
+  "5217": {
+   "name": "Tiger's Fury",
+   "text": "Tiger's Fury 30 Energy Instant <!--cooldownText-->1 sec cooldown<!--cooldownText--><!--baseCooldown:1 sec cooldown--> Requires Druid Requires level 24 Requires Cat Form Increases damage done by 10 for 6 sec."
+  },
+  "5225": {
+   "name": "Track Humanoids",
+   "text": "Track Humanoids Instant Requires Druid Requires level 32 Requires Cat Form Shows the location of all nearby humanoids on the minimap. Only one type of thing can be tracked at a time."
+  },
+  "5229": {
+   "name": "Enrage",
+   "text": "Enrage Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 12 Requires Bear Form, Dire Bear Form <!--sp436895:0-->Generates <!--sp436895-->20 rage over 10 sec<!--sp456328:0-->, but reduces base armor by 27% in Bear Form and 16% in Dire Bear Form<!--sp456328-->. The druid is considered in combat for the duration."
+  },
+  "5232": {
+   "name": "Mark of the Wild",
+   "text": "Mark of the Wild 50 Mana 30 yd range Instant Requires Druid Requires level 10 Increases the friendly target's armor by 65 and all attributes by 2 for 30 min."
+  },
+  "5234": {
+   "name": "Mark of the Wild",
+   "text": "Mark of the Wild 160 Mana 30 yd range Instant Requires Druid Requires level 30 Increases the friendly target's armor by 150, all attributes by 6 and all resistances by 5 for 30 min."
+  },
+  "5384": {
+   "name": "Feign Death",
+   "text": "Feign Death 80 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 30 Feign death which may trick enemies into ignoring you. Lasts up to 6 min."
+  },
+  "5484": {
+   "name": "Howl of Terror",
+   "text": "Howl of Terror 150 Mana 2 sec cast <!--cooldownText-->40 sec cooldown<!--cooldownText--><!--baseCooldown:40 sec cooldown--> Requires Warlock Requires level 40 Howl, causing 5 enemies within 10 yds to flee in terror for 10 sec. Damage caused may interrupt the effect."
+  },
+  "5500": {
+   "name": "Sense Demons",
+   "text": "Sense Demons Instant Requires Warlock Requires level 24 Shows the location of all nearby demons on the minimap until cancelled. Only one type of tracking can be used at a time."
+  },
+  "5504": {
+   "name": "Conjure Water",
+   "text": "Conjure Water Level <!--lvl-->60 60 Mana 3 sec cast Requires Mage Requires level 4 Conjures <!--ppl5504:4:13:2:200:1-->20 bottles of water, providing the mage and his allies with something to drink. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "5505": {
+   "name": "Conjure Water",
+   "text": "Conjure Water Level <!--lvl-->60 105 Mana 3 sec cast Requires Mage Requires level 10 Conjures <!--ppl5505:10:19:2:200:1-->20 bottles of fresh water, providing the mage and his allies with something to drink. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "5506": {
+   "name": "Conjure Water",
+   "text": "Conjure Water Level <!--lvl-->60 180 Mana 3 sec cast Requires Mage Requires level 20 Conjures <!--ppl5506:20:29:2:200:1-->20 bottles of purified water, providing the mage and his allies with something to drink. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "5697": {
+   "name": "Unending Breath",
+   "text": "Unending Breath 50 Mana 30 yd range Instant Requires Warlock Requires level 16 Allows the target to breathe underwater for 10 min."
+  },
+  "5699": {
+   "name": "Create Healthstone",
+   "text": "Create Healthstone 475 Mana 3 sec cast Requires Warlock Requires level 34 Reagents: Soul Shard Creates a Healthstone that can be used to instantly restore 500 health. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "5740": {
+   "name": "Rain of Fire",
+   "text": "Rain of Fire Level <!--lvl-->60 295 Mana 30 yd range Channeled (8 sec cast) Requires Warlock Requires level 20 Calls down a fiery rain to burn enemies in the area of effect for 168 Fire damage over 8 sec."
+  },
+  "5763": {
+   "name": "Mind-numbing Poison",
+   "text": "Mind-numbing Poison 3 sec cast Requires Rogue Requires level 24 Reagents: Dust of Decay , Essence of Pain , Empty Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy, increasing their casting time by 40% for 10 sec. 50 charges."
+  },
+  "6117": {
+   "name": "Mage Armor",
+   "text": "Mage Armor 270 Mana Instant Requires Mage Requires level 34 Increases your resistance to all magic by 5 and allows 30% of your mana regeneration to continue while casting. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "6127": {
+   "name": "Conjure Water",
+   "text": "Conjure Water Level <!--lvl-->60 285 Mana 3 sec cast Requires Mage Requires level 30 Conjures <!--ppl6127:30:39:2:200:1-->20 bottles of spring water, providing the mage and his allies with something to drink. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "6129": {
+   "name": "Conjure Food",
+   "text": "Conjure Food Level <!--lvl-->60 285 Mana 3 sec cast Requires Mage Requires level 32 Conjures <!--ppl6129:32:41:2:200:1-->20 loaves of pumpernickel, providing the mage and his allies with something to eat. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "6141": {
+   "name": "Blizzard",
+   "text": "Blizzard Level <!--lvl-->60 520 Mana 30 yd range Channeled (8 sec cast) Requires Mage Requires level 28 Ice shards pelt the target area doing [<!--ppl6141:28:33:44:20:1-->45 * 8 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage over 8 sec."
+  },
+  "6143": {
+   "name": "Frost Ward",
+   "text": "Frost Ward 85 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 22 Absorbs 165 Frost damage. Lasts 30 sec."
+  },
+  "6197": {
+   "name": "Eagle Eye",
+   "text": "Eagle Eye 25 Mana Unlimited range Channeled (1 min cast) Requires Hunter Requires level 14 Zooms in the hunter's vision. Only usable outdoors. Lasts 1 min."
+  },
+  "6201": {
+   "name": "Create Healthstone (Minor)",
+   "text": "Create Healthstone (Minor) 95 Mana 3 sec cast Requires Warlock Requires level 10 Reagents: Soul Shard Creates a Minor Healthstone that can be used to instantly restore 100 health. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "6202": {
+   "name": "Create Healthstone (Lesser)",
+   "text": "Create Healthstone (Lesser) 240 Mana 3 sec cast Requires Warlock Requires level 22 Reagents: Soul Shard Creates a Lesser Healthstone that can be used to instantly restore 250 health. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "6205": {
+   "name": "Curse of Weakness",
+   "text": "Curse of Weakness 70 Mana 30 yd range Instant Requires Warlock Requires level 22 Damage caused by the target is reduced by 10 for 2 min. Only one Curse per Warlock can be active on any one target."
+  },
+  "6219": {
+   "name": "Rain of Fire",
+   "text": "Rain of Fire Level <!--lvl-->60 605 Mana 30 yd range Channeled (8 sec cast) Requires Warlock Requires level 34 Calls down a fiery rain to burn enemies in the area of effect for 384 Fire damage over 8 sec."
+  },
+  "6226": {
+   "name": "Drain Mana",
+   "text": "Drain Mana Level <!--lvl-->60 155 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 34 Transfers <!--ppl6226:34:39:68:50:1-->71 Mana every 1 sec from the target to the caster. Lasts 5 sec."
+  },
+  "6229": {
+   "name": "Shadow Ward",
+   "text": "Shadow Ward 135 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warlock Requires level 32 Absorbs 290 shadow damage. Lasts 30 sec."
+  },
+  "6353": {
+   "name": "Soul Fire",
+   "text": "Soul Fire Level <!--lvl-->60 305 Mana 30 yd range 6 sec cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Warlock Requires level 48 Reagents: Soul Shard Burn the enemy's soul, causing <!--ppl6353:48:54:623:290-->640 to <!--ppl6353:48:54:783:290:1-->801 Fire damage."
+  },
+  "6366": {
+   "name": "Create Firestone (Lesser)",
+   "text": "Create Firestone (Lesser) 500 Mana 3 sec cast Requires Warlock Requires level 28 Reagents: Soul Shard Creates a Lesser Firestone which can be equipped in the off hand. When equipped, enchants the main hand weapon with fire, granting each attack a chance to deal 25 to 35 additional Fire damage. In addition, equipping the Lesser Firestone increases the damage done by fire spells by 10. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "6510": {
+   "name": "Blinding Powder",
+   "text": "Blinding Powder 3 sec cast Requires Rogue Requires level 34 Reagents: Fadeleaf Create the reagent for the Blind ability."
+  },
+  "6756": {
+   "name": "Mark of the Wild",
+   "text": "Mark of the Wild 100 Mana 30 yd range Instant Requires Druid Requires level 20 Increases the friendly target's armor by 105 and all attributes by 4 for 30 min."
+  },
+  "6760": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 8 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 14-22 damage 2 points: 25-33 damage 3 points: 36-44 damage 4 points: 47-55 damage 5 points: 58-66 damage"
+  },
+  "6761": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 16 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 25-39 damage 2 points: 44-58 damage 3 points: 63-77 damage 4 points: 82-96 damage 5 points: 101-115 damage"
+  },
+  "6762": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 24 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 41-61 damage 2 points: 72-92 damage 3 points: 103-123 damage 4 points: 134-154 damage 5 points: 165-185 damage"
+  },
+  "6768": {
+   "name": "Feint",
+   "text": "Feint 20 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 28 Performs a feint, causing no damage but lowering your threat by a medium amount, making the enemy less likely to attack you."
+  },
+  "6770": {
+   "name": "Sap",
+   "text": "Sap 65 Energy Melee Range Instant Requires Rogue Requires level 10 Requires Melee Weapon Requires Stealth Incapacitates the target for up to 25 sec. Must be stealthed. Only works on Humanoids that are not in combat. Any damage caused will revive the target. Only 1 target may be sapped at a time."
+  },
+  "6774": {
+   "name": "Slice and Dice",
+   "text": "Slice and Dice 25 Energy 100 yd range Instant Requires Rogue Requires level 42 Finishing move that increases melee attack speed by 30%. Lasts longer per combo point: 1 point : 9 seconds 2 points: 12 seconds 3 points: 15 seconds 4 points: 18 seconds 5 points: 21 seconds"
+  },
+  "6783": {
+   "name": "Prowl",
+   "text": "Prowl Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Druid Requires level 40 Requires Cat Form Allows the Druid to prowl around, but reduces your movement speed by 35%. Lasts until cancelled."
+  },
+  "6785": {
+   "name": "Ravage",
+   "text": "Ravage 60 Energy Melee Range Instant Requires Druid Requires level 32 Requires Cat Form Ravage the target, causing 350% damage plus 147 to the target. Must be prowling and behind the target. Awards 1 combo point."
+  },
+  "6787": {
+   "name": "Ravage",
+   "text": "Ravage 60 Energy Melee Range Instant Requires Druid Requires level 42 Requires Cat Form Ravage the target, causing 350% damage plus 217 to the target. Must be prowling and behind the target. Awards 1 combo point."
+  },
+  "6793": {
+   "name": "Tiger's Fury",
+   "text": "Tiger's Fury 30 Energy Instant <!--cooldownText-->1 sec cooldown<!--cooldownText--><!--baseCooldown:1 sec cooldown--> Requires Druid Requires level 36 Requires Cat Form Increases damage done by 20 for 6 sec."
+  },
+  "6798": {
+   "name": "Bash",
+   "text": "Bash 10 Rage Melee Range Instant cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 30 Requires Bear Form, Dire Bear Form Stuns the target for 3 sec."
+  },
+  "6800": {
+   "name": "Shred",
+   "text": "Shred 60 Energy Melee Range Instant Requires Druid Requires level 30 Requires Cat Form Shred the target, causing 225% damage plus 72 to the target. Must be behind the target. Awards 1 combo point."
+  },
+  "6808": {
+   "name": "Maul",
+   "text": "Maul 15 Rage Melee Range Next Melee Requires Druid Requires level 18 Requires Bear Form, Dire Bear Form Increases the druid's next attack by 27 damage."
+  },
+  "6809": {
+   "name": "Maul",
+   "text": "Maul 15 Rage Melee Range Next Melee Requires Druid Requires level 26 Requires Bear Form, Dire Bear Form Increases the druid's next attack by 37 damage."
+  },
+  "7300": {
+   "name": "Frost Armor",
+   "text": "Frost Armor 110 Mana Instant Requires Mage Requires level 10 Increases Armor by 110. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "7301": {
+   "name": "Frost Armor",
+   "text": "Frost Armor 170 Mana Instant Requires Mage Requires level 20 Increases Armor by 200. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "7302": {
+   "name": "Ice Armor",
+   "text": "Ice Armor 240 Mana Instant Requires Mage Requires level 30 Increases Armor by 290 and frost resistance by 6. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "7320": {
+   "name": "Ice Armor",
+   "text": "Ice Armor 320 Mana Instant Requires Mage Requires level 40 Increases Armor by 380 and frost resistance by 9. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "7646": {
+   "name": "Curse of Weakness",
+   "text": "Curse of Weakness 95 Mana 30 yd range Instant Requires Warlock Requires level 32 Damage caused by the target is reduced by 15 for 2 min. Only one Curse per Warlock can be active on any one target."
+  },
+  "7651": {
+   "name": "Drain Life",
+   "text": "Drain Life 185 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 38 Transfers 41 health every second from the target to the caster. Lasts 5 sec."
+  },
+  "7658": {
+   "name": "Curse of Recklessness",
+   "text": "Curse of Recklessness 60 Mana 30 yd range Instant Requires Warlock Requires level 28 Curses the target with recklessness, increasing melee attack power by 45 but reducing armor by 290 for 2 min. Cursed enemies will not flee and will ignore Fear and Horror effects. Only one Curse per Warlock can be active on any one target."
+  },
+  "7659": {
+   "name": "Curse of Recklessness",
+   "text": "Curse of Recklessness 90 Mana 30 yd range Instant Requires Warlock Requires level 42 Curses the target with recklessness, increasing melee attack power by 65 but reducing armor by 465 for 2 min. Cursed enemies will not flee and will ignore Fear and Horror effects. Only one Curse per Warlock can be active on any one target."
+  },
+  "8288": {
+   "name": "Drain Soul",
+   "text": "Drain Soul 125 Mana 30 yd range Channeled (15 sec cast) Requires Warlock Requires level 24 Drains the soul of the target, causing 155 Shadow damage over 15 sec. If the target dies while being drained, and yields experience or honor, the caster gains a Soul Shard. Soul Shards are required for other spells."
+  },
+  "8289": {
+   "name": "Drain Soul",
+   "text": "Drain Soul 210 Mana 30 yd range Channeled (15 sec cast) Requires Warlock Requires level 38 Drains the soul of the target, causing 295 Shadow damage over 15 sec. If the target dies while being drained, and yields experience or honor, the caster gains a Soul Shard. Soul Shards are required for other spells."
+  },
+  "8422": {
+   "name": "Flamestrike",
+   "text": "Flamestrike Level <!--lvl-->60 490 Mana 30 yd range 3 sec cast Requires Mage Requires level 32 Calls down a pillar of fire, burning all enemies within the area for <!--ppl8422:32:37:154:100-->159 to <!--ppl8422:32:37:192:100:1-->197 Fire damage and an additional 140 Fire damage over 8 sec."
+  },
+  "8423": {
+   "name": "Flamestrike",
+   "text": "Flamestrike Level <!--lvl-->60 650 Mana 30 yd range 3 sec cast Requires Mage Requires level 40 Calls down a pillar of fire, burning all enemies within the area for <!--ppl8423:40:45:220:130-->226 to <!--ppl8423:40:45:272:130:1-->279 Fire damage and an additional 196 Fire damage over 8 sec."
+  },
+  "8427": {
+   "name": "Blizzard",
+   "text": "Blizzard Level <!--lvl-->60 720 Mana 30 yd range Channeled (8 sec cast) Requires Mage Requires level 36 Ice shards pelt the target area doing [<!--ppl8427:36:41:65:20:1-->66 * 8 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage over 8 sec."
+  },
+  "8450": {
+   "name": "Dampen Magic",
+   "text": "Dampen Magic 200 Mana 30 yd range Instant Requires Mage Requires level 24 Dampens magic used against the targeted party member, decreasing damage taken from spells by up to 20 and healing spells by up to 40. Lasts 10 min."
+  },
+  "8451": {
+   "name": "Dampen Magic",
+   "text": "Dampen Magic 300 Mana 30 yd range Instant Requires Mage Requires level 36 Dampens magic used against the targeted party member, decreasing damage taken from spells by up to 40 and healing spells by up to 80. Lasts 10 min."
+  },
+  "8455": {
+   "name": "Amplify Magic",
+   "text": "Amplify Magic 250 Mana 30 yd range Instant Requires Mage Requires level 30 Amplifies magic used against the targeted party member, increasing damage taken from spells by up to 30 and healing spells by up to 60. Lasts 10 min."
+  },
+  "8457": {
+   "name": "Fire Ward",
+   "text": "Fire Ward 135 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 30 Absorbs 290 Fire damage. Lasts 30 sec."
+  },
+  "8458": {
+   "name": "Fire Ward",
+   "text": "Fire Ward 195 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 40 Absorbs 470 Fire damage. Lasts 30 sec."
+  },
+  "8461": {
+   "name": "Frost Ward",
+   "text": "Frost Ward 135 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 32 Absorbs 290 Frost damage. Lasts 30 sec."
+  },
+  "8462": {
+   "name": "Frost Ward",
+   "text": "Frost Ward 195 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 42 Absorbs 470 Frost damage. Lasts 30 sec."
+  },
+  "8494": {
+   "name": "Mana Shield",
+   "text": "Mana Shield 60 Mana Instant Requires Mage Requires level 28 Absorbs 210 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
+  },
+  "8495": {
+   "name": "Mana Shield",
+   "text": "Mana Shield 80 Mana Instant Requires Mage Requires level 36 Absorbs 300 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
+  },
+  "8621": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 38 Requires Melee Weapon An instant strike that causes 33 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "8623": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 32 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 60-90 damage 2 points: 105-135 damage 3 points: 150-180 damage 4 points: 195-225 damage 5 points: 240-270 damage"
+  },
+  "8624": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 40 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 99-143 damage 2 points: 176-220 damage 3 points: 253-297 damage 4 points: 330-374 damage 5 points: 407-451 damage"
+  },
+  "8629": {
+   "name": "Gouge",
+   "text": "Gouge 45 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 32 Requires Melee Weapon Causes 32 damage, incapacitating the opponent for 4 sec, and turns off your attack. Target must be facing you. Any damage caused will revive the target. Awards 1 combo point."
+  },
+  "8631": {
+   "name": "Garrote",
+   "text": "Garrote 50 Energy Melee Range Instant Requires Rogue Requires level 22 Requires Stealth Garrote the enemy, causing 204 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
+  },
+  "8632": {
+   "name": "Garrote",
+   "text": "Garrote 50 Energy Melee Range Instant Requires Rogue Requires level 30 Requires Stealth Garrote the enemy, causing 282 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
+  },
+  "8633": {
+   "name": "Garrote",
+   "text": "Garrote 50 Energy Melee Range Instant Requires Rogue Requires level 38 Requires Stealth Garrote the enemy, causing 354 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
+  },
+  "8637": {
+   "name": "Feint",
+   "text": "Feint 20 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 40 Performs a feint, causing no damage but lowering your threat by a large amount, making the enemy less likely to attack you."
+  },
+  "8639": {
+   "name": "Rupture",
+   "text": "Rupture 25 Energy Melee Range Instant Requires Rogue Requires level 28 Requires Melee Weapon Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point: 1 point : 60 damage over 8 secs 2 points: 90 damage over 10 secs 3 points: 126 damage over 12 secs 4 points: 168 damage over 14 secs 5 points: 216 damage over 16 secs"
+  },
+  "8640": {
+   "name": "Rupture",
+   "text": "Rupture 25 Energy Melee Range Instant Requires Rogue Requires level 36 Requires Melee Weapon Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point: 1 point : 88 damage over 8 secs 2 points: 130 damage over 10 secs 3 points: 180 damage over 12 secs 4 points: 238 damage over 14 secs 5 points: 304 damage over 16 secs"
+  },
+  "8643": {
+   "name": "Kidney Shot",
+   "text": "Kidney Shot 25 Energy Melee Range Instant <!--cooldownText-->20 sec cooldown<!--cooldownText--><!--baseCooldown:20 sec cooldown--> Requires Rogue Requires level 50 Requires Melee Weapon Finishing move that stuns the target. Lasts longer per combo point: 1 point : 2 seconds 2 points: 3 seconds 3 points: 4 seconds 4 points: 5 seconds 5 points: 6 seconds"
+  },
+  "8647": {
+   "name": "Expose Armor",
+   "text": "Expose Armor 25 Energy Melee Range Instant Requires Rogue Requires level 14 Requires Melee Weapon Finishing move that exposes the target for 30 sec, reducing armor per combo point: 1 point : 80 armor 2 points: 160 armor 3 points: 240 armor 4 points: 320 armor 5 points: 400 armor"
+  },
+  "8649": {
+   "name": "Expose Armor",
+   "text": "Expose Armor 25 Energy Melee Range Instant Requires Rogue Requires level 26 Requires Melee Weapon Finishing move that exposes the target for 30 sec, reducing armor per combo point: 1 point : 145 armor 2 points: 290 armor 3 points: 435 armor 4 points: 580 armor 5 points: 725 armor"
+  },
+  "8650": {
+   "name": "Expose Armor",
+   "text": "Expose Armor 25 Energy Melee Range Instant Requires Rogue Requires level 36 Requires Melee Weapon Finishing move that exposes the target for 30 sec, reducing armor per combo point: 1 point : 210 armor 2 points: 420 armor 3 points: 630 armor 4 points: 840 armor 5 points: 1050 armor"
+  },
+  "8687": {
+   "name": "Instant Poison II",
+   "text": "Instant Poison II 3 sec cast Requires Rogue Requires level 28 Reagents: Dust of Decay (3), Leaded Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy which instantly inflicts 30 to 38 Nature damage. 55 charges."
+  },
+  "8691": {
+   "name": "Instant Poison III",
+   "text": "Instant Poison III 3 sec cast Requires Rogue Requires level 36 Reagents: Dust of Deterioration , Leaded Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy which instantly inflicts 44 to 56 Nature damage. 70 charges."
+  },
+  "8694": {
+   "name": "Mind-numbing Poison II",
+   "text": "Mind-numbing Poison II 3 sec cast Requires Rogue Requires level 38 Reagents: Dust of Decay (4), Essence of Pain (4), Leaded Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy, increasing their casting time by 50% for 12 sec. 75 charges."
+  },
+  "8696": {
+   "name": "Sprint",
+   "text": "Sprint Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 34 Increases the rogue's movement speed by 60% for 15 sec. Does not break stealth.<!--cooldown:13742:4.25 min cooldown--><!--cooldown:13872:3.5 min cooldown-->"
+  },
+  "8721": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 36 Backstab the target, causing 150% weapon damage plus 90 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "8724": {
+   "name": "Ambush",
+   "text": "Ambush 60 Energy Melee Range Instant Requires Rogue Requires level 26 Requires Stealth Ambush the target, causing 250% weapon damage plus 100 to the target. Must be stealthed and behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "8725": {
+   "name": "Ambush",
+   "text": "Ambush 60 Energy Melee Range Instant Requires Rogue Requires level 34 Requires Stealth Ambush the target, causing 250% weapon damage plus 125 to the target. Must be stealthed and behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "8737": {
+   "name": "Mail",
+   "text": "Mail"
+  },
+  "8907": {
+   "name": "Mark of the Wild",
+   "text": "Mark of the Wild 240 Mana 30 yd range Instant Requires Druid Requires level 40 Increases the friendly target's armor by 195, all attributes by 8 and all resistances by 10 for 30 min."
+  },
+  "8914": {
+   "name": "Thorns",
+   "text": "Thorns 170 Mana 30 yd range Instant Requires Druid Requires level 34 Thorns sprout from the friendly target causing 12 Nature damage to attackers when hit. Lasts 10 min."
+  },
+  "8955": {
+   "name": "Soothe Animal",
+   "text": "Soothe Animal 75 Mana 40 yd range 1.5 sec cast Requires Druid Requires level 38 Soothes the target beast, reducing the range at which it will attack you by 10 yards. Only affects Beast targets level 55 or lower. Lasts 15 sec."
+  },
+  "8972": {
+   "name": "Maul",
+   "text": "Maul 15 Rage Melee Range Next Melee Requires Druid Requires level 34 Requires Bear Form, Dire Bear Form Increases the druid's next attack by 49 damage."
+  },
+  "8983": {
+   "name": "Bash",
+   "text": "Bash 10 Rage Melee Range Instant cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 46 Requires Bear Form, Dire Bear Form Stuns the target for 4 sec."
+  },
+  "8992": {
+   "name": "Shred",
+   "text": "Shred 60 Energy Melee Range Instant Requires Druid Requires level 38 Requires Cat Form Shred the target, causing 225% damage plus 99 to the target. Must be behind the target. Awards 1 combo point."
+  },
+  "8998": {
+   "name": "Cower",
+   "text": "Cower 20 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Druid Requires level 28 Requires Cat Form Cower, causing no damage but lowering your threat a small amount, making the enemy less likely to attack you."
+  },
+  "9000": {
+   "name": "Cower",
+   "text": "Cower 20 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Druid Requires level 40 Requires Cat Form Cower, causing no damage but lowering your threat a medium amount, making the enemy less likely to attack you."
+  },
+  "9005": {
+   "name": "Pounce",
+   "text": "Pounce 50 Energy Melee Range Instant Requires Druid Requires level 36 Requires Cat Form Pounce, stunning the target for 2 sec and causing 90 damage over 18 sec. Must be prowling and behind the target. Awards 1 combo point."
+  },
+  "9490": {
+   "name": "Demoralizing Roar",
+   "text": "Demoralizing Roar Level <!--lvl-->60 10 Rage Instant cast Requires Druid Requires level 32 Requires Bear Form, Dire Bear Form The druid roars, decreasing nearby enemies' melee attack power by <!--ppl9490:32:42:65:100:1-->75. Lasts 30 sec."
+  },
+  "9492": {
+   "name": "Rip",
+   "text": "Rip 30 Energy Melee Range Instant Requires Druid Requires level 28 Requires Cat Form Finishing move that causes damage over time. Damage increases per combo point and by your Attack Power: 1 point : [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (11)] damage over 12 sec. 2 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (18)] damage over 12 sec. 3 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (25)] damage over 12 sec. 4 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (32)] damage over 12 sec. 5 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (39)] damage over 12 sec."
+  },
+  "9493": {
+   "name": "Rip",
+   "text": "Rip 30 Energy Melee Range Instant Requires Druid Requires level 36 Requires Cat Form Finishing move that causes damage over time. Damage increases per combo point and by your Attack Power: 1 point : [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (15)] damage over 12 sec. 2 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (24)] damage over 12 sec. 3 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (33)] damage over 12 sec. 4 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (42)] damage over 12 sec. 5 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (51)] damage over 12 sec."
+  },
+  "9634": {
+   "name": "Dire Bear Form",
+   "text": "Dire Bear Form Level <!--lvl-->60 55% of base mana Instant Requires Druid Requires level 40 Shapeshift into a dire bear, increasing melee attack power by <!--ppl9634:40:70:120:300:1-->180, armor contribution from items by 360%, and health by <!--ppl9634:40:70:600:3200:1-->1240. Also protects the caster from Polymorph effects and allows the use of various bear abilities. The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
+  },
+  "9745": {
+   "name": "Maul",
+   "text": "Maul 15 Rage Melee Range Next Melee Requires Druid Requires level 42 Requires Bear Form, Dire Bear Form Increases the druid's next attack by 71 damage."
+  },
+  "9747": {
+   "name": "Demoralizing Roar",
+   "text": "Demoralizing Roar Level <!--lvl-->60 10 Rage Instant cast Requires Druid Requires level 42 Requires Bear Form, Dire Bear Form The druid roars, decreasing nearby enemies' melee attack power by <!--ppl9747:42:52:100:100:1-->110. Lasts 30 sec."
+  },
+  "9749": {
+   "name": "Faerie Fire",
+   "text": "Faerie Fire 95 Mana 30 yd range Instant Requires Druid Requires level 42 Decrease the armor of the target by 395 for 40 sec. While affected, the target cannot stealth or turn invisible."
+  },
+  "9752": {
+   "name": "Rip",
+   "text": "Rip 30 Energy Melee Range Instant Requires Druid Requires level 44 Requires Cat Form Finishing move that causes damage over time. Damage increases per combo point and by your Attack Power: 1 point : [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (23)] damage over 12 sec. 2 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (37)] damage over 12 sec. 3 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (51)] damage over 12 sec. 4 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (65)] damage over 12 sec. 5 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (79)] damage over 12 sec."
+  },
+  "9754": {
+   "name": "Swipe",
+   "text": "Swipe 20 Rage Melee Range Instant cast Requires Druid Requires level 44 Requires Bear Form, Dire Bear Form Swipe 3 nearby enemies, inflicting 60 damage."
+  },
+  "9756": {
+   "name": "Thorns",
+   "text": "Thorns 240 Mana 30 yd range Instant Requires Druid Requires level 44 Thorns sprout from the friendly target causing 15 Nature damage to attackers when hit. Lasts 10 min."
+  },
+  "9821": {
+   "name": "Dash",
+   "text": "Dash Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Druid Requires level 46 Requires Cat Form Increases movement speed by 60% for 15 sec. Does not break prowling."
+  },
+  "9823": {
+   "name": "Pounce",
+   "text": "Pounce 50 Energy Melee Range Instant Requires Druid Requires level 46 Requires Cat Form Pounce, stunning the target for 2 sec and causing 120 damage over 18 sec. Must be prowling and behind the target. Awards 1 combo point."
+  },
+  "9827": {
+   "name": "Pounce",
+   "text": "Pounce 50 Energy Melee Range Instant Requires Druid Requires level 56 Requires Cat Form Pounce, stunning the target for 2 sec and causing 150 damage over 18 sec. Must be prowling and behind the target. Awards 1 combo point."
+  },
+  "9829": {
+   "name": "Shred",
+   "text": "Shred 60 Energy Melee Range Instant Requires Druid Requires level 46 Requires Cat Form Shred the target, causing 225% damage plus 144 to the target. Must be behind the target. Awards 1 combo point."
+  },
+  "9830": {
+   "name": "Shred",
+   "text": "Shred 60 Energy Melee Range Instant Requires Druid Requires level 54 Requires Cat Form Shred the target, causing 225% damage plus 180 to the target. Must be behind the target. Awards 1 combo point."
+  },
+  "9845": {
+   "name": "Tiger's Fury",
+   "text": "Tiger's Fury 30 Energy Instant <!--cooldownText-->1 sec cooldown<!--cooldownText--><!--baseCooldown:1 sec cooldown--> Requires Druid Requires level 48 Requires Cat Form Increases damage done by 30 for 6 sec."
+  },
+  "9846": {
+   "name": "Tiger's Fury",
+   "text": "Tiger's Fury 30 Energy Instant <!--cooldownText-->1 sec cooldown<!--cooldownText--><!--baseCooldown:1 sec cooldown--> Requires Druid Requires level 60 Requires Cat Form Increases damage done by 40 for 6 sec."
+  },
+  "9849": {
+   "name": "Claw",
+   "text": "Claw 45 Energy Melee Range Instant Requires Druid Requires level 48 Requires Cat Form Claw the enemy, causing 88 additional damage. Awards 1 combo point. (Proc chance: 40%)"
+  },
+  "9850": {
+   "name": "Claw",
+   "text": "Claw 45 Energy Melee Range Instant Requires Druid Requires level 58 Requires Cat Form Claw the enemy, causing 115 additional damage. Awards 1 combo point. (Proc chance: 40%)"
+  },
+  "9866": {
+   "name": "Ravage",
+   "text": "Ravage 60 Energy Melee Range Instant Requires Druid Requires level 50 Requires Cat Form Ravage the target, causing 350% damage plus 273 to the target. Must be prowling and behind the target. Awards 1 combo point."
+  },
+  "9867": {
+   "name": "Ravage",
+   "text": "Ravage 60 Energy Melee Range Instant Requires Druid Requires level 58 Requires Cat Form Ravage the target, causing 350% damage plus 343 to the target. Must be prowling and behind the target. Awards 1 combo point."
+  },
+  "9880": {
+   "name": "Maul",
+   "text": "Maul 15 Rage Melee Range Next Melee Requires Druid Requires level 50 Requires Bear Form, Dire Bear Form Increases the druid's next attack by 101 damage."
+  },
+  "9881": {
+   "name": "Maul",
+   "text": "Maul 15 Rage Melee Range Next Melee Requires Druid Requires level 58 Requires Bear Form, Dire Bear Form Increases the druid's next attack by 128 damage."
+  },
+  "9884": {
+   "name": "Mark of the Wild",
+   "text": "Mark of the Wild 340 Mana 30 yd range Instant Requires Druid Requires level 50 Increases the friendly target's armor by 240, all attributes by 10 and all resistances by 15 for 30 min."
+  },
+  "9885": {
+   "name": "Mark of the Wild",
+   "text": "Mark of the Wild 445 Mana 30 yd range Instant Requires Druid Requires level 60 Increases the friendly target's armor by 285, all attributes by 12 and all resistances by 20 for 30 min."
+  },
+  "9892": {
+   "name": "Cower",
+   "text": "Cower 20 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Druid Requires level 52 Requires Cat Form Cower, causing no damage but lowering your threat a large amount, making the enemy less likely to attack you."
+  },
+  "9894": {
+   "name": "Rip",
+   "text": "Rip 30 Energy Melee Range Instant Requires Druid Requires level 52 Requires Cat Form Finishing move that causes damage over time. Damage increases per combo point and by your Attack Power: 1 point : [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (32)] damage over 12 sec. 2 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (52)] damage over 12 sec. 3 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (72)] damage over 12 sec. 4 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (92)] damage over 12 sec. 5 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (112)] damage over 12 sec."
+  },
+  "9896": {
+   "name": "Rip",
+   "text": "Rip 30 Energy Melee Range Instant Requires Druid Requires level 60 Requires Cat Form Finishing move that causes damage over time. Damage increases per combo point and by your Attack Power: 1 point : [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (45)] damage over 12 sec. 2 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (73)] damage over 12 sec. 3 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (101)] damage over 12 sec. 4 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (129)] damage over 12 sec. 5 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (157)] damage over 12 sec."
+  },
+  "9898": {
+   "name": "Demoralizing Roar",
+   "text": "Demoralizing Roar Level <!--lvl-->60 10 Rage Instant cast Requires Druid Requires level 52 Requires Bear Form, Dire Bear Form The druid roars, decreasing nearby enemies' melee attack power by <!--ppl9898:52:62:130:100:1-->138. Lasts 30 sec."
+  },
+  "9901": {
+   "name": "Soothe Animal",
+   "text": "Soothe Animal 100 Mana 40 yd range 1.5 sec cast Requires Druid Requires level 54 Soothes the target beast, reducing the range at which it will attack you by 10 yards. Only affects Beast targets level 70 or lower. Lasts 15 sec."
+  },
+  "9904": {
+   "name": "Rake",
+   "text": "Rake 40 Energy Melee Range Instant Requires Druid Requires level 54 Requires Cat Form Rake the target for 58 damage and an additional 96 damage over 9 sec. Awards 1 combo point."
+  },
+  "9907": {
+   "name": "Faerie Fire",
+   "text": "Faerie Fire 115 Mana 30 yd range Instant Requires Druid Requires level 54 Decrease the armor of the target by 505 for 40 sec. While affected, the target cannot stealth or turn invisible."
+  },
+  "9908": {
+   "name": "Swipe",
+   "text": "Swipe 20 Rage Melee Range Instant cast Requires Druid Requires level 54 Requires Bear Form, Dire Bear Form Swipe 3 nearby enemies, inflicting 83 damage."
+  },
+  "9910": {
+   "name": "Thorns",
+   "text": "Thorns 320 Mana 30 yd range Instant Requires Druid Requires level 54 Thorns sprout from the friendly target causing 18 Nature damage to attackers when hit. Lasts 10 min."
+  },
+  "9913": {
+   "name": "Prowl",
+   "text": "Prowl Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Druid Requires level 60 Requires Cat Form Allows the Druid to prowl around, but reduces your movement speed by 30%. Lasts until cancelled."
+  },
+  "10053": {
+   "name": "Conjure Mana Citrine",
+   "text": "Conjure Mana Citrine 1130 Mana 3 sec cast Requires Mage Requires level 48 Conjures a mana citrine that can be used to instantly restore 775 to 925 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "10054": {
+   "name": "Conjure Mana Ruby",
+   "text": "Conjure Mana Ruby 1470 Mana 3 sec cast Requires Mage Requires level 58 Conjures a mana ruby that can be used to instantly restore 1000 to 1200 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "10138": {
+   "name": "Conjure Water",
+   "text": "Conjure Water Level <!--lvl-->60 420 Mana 3 sec cast Requires Mage Requires level 40 Conjures [ S03 - Tuning and Overrides Passive - Mage : [Max(20, <!--ppl10138:40:49:2:200:1-->20)] / <!--ppl10138:40:49:2:200:1-->20] bottles of mineral water, providing the mage and his allies with something to drink. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "10139": {
+   "name": "Conjure Water",
+   "text": "Conjure Water Level <!--lvl-->60 585 Mana 3 sec cast Requires Mage Requires level 50 Conjures [ S03 - Tuning and Overrides Passive - Mage : [Max(20, <!--ppl10139:50:59:2:200:1-->20)] / <!--ppl10139:50:59:2:200:1-->20] bottles of sparkling water, providing the mage and his allies with something to drink. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "10144": {
+   "name": "Conjure Food",
+   "text": "Conjure Food Level <!--lvl-->60 420 Mana 3 sec cast Requires Mage Requires level 42 Conjures <!--ppl10144:42:51:2:200:1-->20 loaves of sourdough, providing the mage and his allies with something to eat. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "10145": {
+   "name": "Conjure Food",
+   "text": "Conjure Food Level <!--lvl-->60 585 Mana 3 sec cast Requires Mage Requires level 52 Conjures <!--ppl10145:52:61:2:200:1-->18 sweet rolls, providing the mage and his allies with something to eat. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "10156": {
+   "name": "Arcane Intellect",
+   "text": "Arcane Intellect 945 Mana 30 yd range Instant Requires Mage Requires level 42 Increases the target's Intellect by 22 for 30 min."
+  },
+  "10157": {
+   "name": "Arcane Intellect",
+   "text": "Arcane Intellect 1510 Mana 30 yd range Instant Requires Mage Requires level 56 Increases the target's Intellect by 31 for 30 min."
+  },
+  "10169": {
+   "name": "Amplify Magic",
+   "text": "Amplify Magic 350 Mana 30 yd range Instant Requires Mage Requires level 42 Amplifies magic used against the targeted party member, increasing damage taken from spells by up to 50 and healing spells by up to 100. Lasts 10 min."
+  },
+  "10170": {
+   "name": "Amplify Magic",
+   "text": "Amplify Magic 450 Mana 30 yd range Instant Requires Mage Requires level 54 Amplifies magic used against the targeted party member, increasing damage taken from spells by up to 75 and healing spells by up to 150. Lasts 10 min."
+  },
+  "10173": {
+   "name": "Dampen Magic",
+   "text": "Dampen Magic 400 Mana 30 yd range Instant Requires Mage Requires level 48 Dampens magic used against the targeted party member, decreasing damage taken from spells by up to 60 and healing spells by up to 120. Lasts 10 min."
+  },
+  "10174": {
+   "name": "Dampen Magic",
+   "text": "Dampen Magic 500 Mana 30 yd range Instant Requires Mage Requires level 60 Dampens magic used against the targeted party member, decreasing damage taken from spells by up to 90 and healing spells by up to 180. Lasts 10 min."
+  },
+  "10177": {
+   "name": "Frost Ward",
+   "text": "Frost Ward 255 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 52 Absorbs 675 Frost damage. Lasts 30 sec."
+  },
+  "10185": {
+   "name": "Blizzard",
+   "text": "Blizzard Level <!--lvl-->60 935 Mana 30 yd range Channeled (8 sec cast) Requires Mage Requires level 44 Ice shards pelt the target area doing [<!--ppl10185:44:49:90:30:1-->92 * 8 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage over 8 sec."
+  },
+  "10186": {
+   "name": "Blizzard",
+   "text": "Blizzard Level <!--lvl-->60 1160 Mana 30 yd range Channeled (8 sec cast) Requires Mage Requires level 52 Ice shards pelt the target area doing [<!--ppl10186:52:57:117:30:1-->119 * 8 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage over 8 sec."
+  },
+  "10187": {
+   "name": "Blizzard",
+   "text": "Blizzard Level <!--lvl-->60 1400 Mana 30 yd range Channeled (8 sec cast) Requires Mage Requires level 60 Ice shards pelt the target area doing [<!--ppl10187:60:65:149:40:1-->149 * 8 * <!--sp12953:0-->(<!--sp12952:0--><!--sp11151:0-->1<!--sp11151--><!--sp12952-->)<!--sp12953-->] Frost damage over 8 sec."
+  },
+  "10191": {
+   "name": "Mana Shield",
+   "text": "Mana Shield 100 Mana Instant Requires Mage Requires level 44 Absorbs 390 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
+  },
+  "10192": {
+   "name": "Mana Shield",
+   "text": "Mana Shield 120 Mana Instant Requires Mage Requires level 52 Absorbs 480 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
+  },
+  "10193": {
+   "name": "Mana Shield",
+   "text": "Mana Shield 140 Mana Instant Requires Mage Requires level 60 Absorbs 570 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
+  },
+  "10215": {
+   "name": "Flamestrike",
+   "text": "Flamestrike Level <!--lvl-->60 815 Mana 30 yd range 3 sec cast Requires Mage Requires level 48 Calls down a pillar of fire, burning all enemies within the area for <!--ppl10215:48:53:291:150-->298 to <!--ppl10215:48:53:359:150:1-->367 Fire damage and an additional 264 Fire damage over 8 sec."
+  },
+  "10216": {
+   "name": "Flamestrike",
+   "text": "Flamestrike Level <!--lvl-->60 990 Mana 30 yd range 3 sec cast Requires Mage Requires level 56 Calls down a pillar of fire, burning all enemies within the area for <!--ppl10216:56:61:375:170-->381 to <!--ppl10216:56:61:459:170:1-->466 Fire damage and an additional 340 Fire damage over 8 sec."
+  },
+  "10219": {
+   "name": "Ice Armor",
+   "text": "Ice Armor 410 Mana Instant Requires Mage Requires level 50 Increases Armor by 470 and frost resistance by 12. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "10220": {
+   "name": "Ice Armor",
+   "text": "Ice Armor 500 Mana Instant Requires Mage Requires level 60 Increases Armor by 560 and frost resistance by 15. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "10223": {
+   "name": "Fire Ward",
+   "text": "Fire Ward 255 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 50 Absorbs 675 Fire damage. Lasts 30 sec."
+  },
+  "10225": {
+   "name": "Fire Ward",
+   "text": "Fire Ward 320 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 60 Absorbs 920 Fire damage. Lasts 30 sec."
+  },
+  "11197": {
+   "name": "Expose Armor",
+   "text": "Expose Armor 25 Energy Melee Range Instant Requires Rogue Requires level 46 Requires Melee Weapon Finishing move that exposes the target for 30 sec, reducing armor per combo point: 1 point : 275 armor 2 points: 550 armor 3 points: 825 armor 4 points: 1100 armor 5 points: 1375 armor"
+  },
+  "11198": {
+   "name": "Expose Armor",
+   "text": "Expose Armor 25 Energy Melee Range Instant Requires Rogue Requires level 56 Requires Melee Weapon Finishing move that exposes the target for 30 sec, reducing armor per combo point: 1 point : 340 armor 2 points: 680 armor 3 points: 1020 armor 4 points: 1360 armor 5 points: 1700 armor"
+  },
+  "11267": {
+   "name": "Ambush",
+   "text": "Ambush 60 Energy Melee Range Instant Requires Rogue Requires level 42 Requires Stealth Ambush the target, causing 250% weapon damage plus 185 to the target. Must be stealthed and behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "11268": {
+   "name": "Ambush",
+   "text": "Ambush 60 Energy Melee Range Instant Requires Rogue Requires level 50 Requires Stealth Ambush the target, causing 250% weapon damage plus 230 to the target. Must be stealthed and behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "11269": {
+   "name": "Ambush",
+   "text": "Ambush 60 Energy Melee Range Instant Requires Rogue Requires level 58 Requires Stealth Ambush the target, causing 250% weapon damage plus 290 to the target. Must be stealthed and behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "11273": {
+   "name": "Rupture",
+   "text": "Rupture 25 Energy Melee Range Instant Requires Rogue Requires level 44 Requires Melee Weapon Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point: 1 point : 128 damage over 8 secs 2 points: 185 damage over 10 secs 3 points: 252 damage over 12 secs 4 points: 329 damage over 14 secs 5 points: 416 damage over 16 secs"
+  },
+  "11274": {
+   "name": "Rupture",
+   "text": "Rupture 25 Energy Melee Range Instant Requires Rogue Requires level 52 Requires Melee Weapon Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point: 1 point : 176 damage over 8 secs 2 points: 255 damage over 10 secs 3 points: 348 damage over 12 secs 4 points: 455 damage over 14 secs 5 points: 576 damage over 16 secs"
+  },
+  "11275": {
+   "name": "Rupture",
+   "text": "Rupture 25 Energy Melee Range Instant Requires Rogue Requires level 60 Requires Melee Weapon Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point: 1 point : 272 damage over 8 secs 2 points: 380 damage over 10 secs 3 points: 504 damage over 12 secs 4 points: 644 damage over 14 secs 5 points: 800 damage over 16 secs"
+  },
+  "11279": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 44 Backstab the target, causing 150% weapon damage plus 135 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "11280": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 52 Backstab the target, causing 150% weapon damage plus 165 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "11281": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 60 Backstab the target, causing 150% weapon damage plus 210 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "11285": {
+   "name": "Gouge",
+   "text": "Gouge 45 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 46 Requires Melee Weapon Causes 55 damage, incapacitating the opponent for 4 sec, and turns off your attack. Target must be facing you. Any damage caused will revive the target. Awards 1 combo point."
+  },
+  "11286": {
+   "name": "Gouge",
+   "text": "Gouge 45 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 60 Requires Melee Weapon Causes 75 damage, incapacitating the opponent for 4 sec, and turns off your attack. Target must be facing you. Any damage caused will revive the target. Awards 1 combo point."
+  },
+  "11289": {
+   "name": "Garrote",
+   "text": "Garrote 50 Energy Melee Range Instant Requires Rogue Requires level 46 Requires Stealth Garrote the enemy, causing 444 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
+  },
+  "11290": {
+   "name": "Garrote",
+   "text": "Garrote 50 Energy Melee Range Instant Requires Rogue Requires level 54 Requires Stealth Garrote the enemy, causing 552 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
+  },
+  "11293": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 46 Requires Melee Weapon An instant strike that causes 52 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "11294": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 54 Requires Melee Weapon An instant strike that causes 68 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "11297": {
+   "name": "Sap",
+   "text": "Sap 65 Energy Melee Range Instant Requires Rogue Requires level 48 Requires Melee Weapon Requires Stealth Incapacitates the target for up to 45 sec. Must be stealthed. Only works on Humanoids that are not in combat. Any damage caused will revive the target. Only 1 target may be sapped at a time."
+  },
+  "11299": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 48 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 144-212 damage 2 points: 254-322 damage 3 points: 364-432 damage 4 points: 474-542 damage 5 points: 584-652 damage"
+  },
+  "11300": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 56 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 199-295 damage 2 points: 350-446 damage 3 points: 501-597 damage 4 points: 652-748 damage 5 points: 803-899 damage"
+  },
+  "11303": {
+   "name": "Feint",
+   "text": "Feint 20 Energy Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Rogue Requires level 52 Performs a feint, causing no damage but lowering your threat by a large amount, making the enemy less likely to attack you."
+  },
+  "11305": {
+   "name": "Sprint",
+   "text": "Sprint Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 58 Increases the rogue's movement speed by 70% for 15 sec. Does not break stealth.<!--cooldown:13742:4.25 min cooldown--><!--cooldown:13872:3.5 min cooldown-->"
+  },
+  "11341": {
+   "name": "Instant Poison IV",
+   "text": "Instant Poison IV 3 sec cast Requires Rogue Requires level 44 Reagents: Dust of Deterioration (2), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy which instantly inflicts 67 to 85 Nature damage. 85 charges."
+  },
+  "11342": {
+   "name": "Instant Poison V",
+   "text": "Instant Poison V 3 sec cast Requires Rogue Requires level 52 Reagents: Dust of Deterioration (3), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy which instantly inflicts 92 to 118 Nature damage. 100 charges."
+  },
+  "11343": {
+   "name": "Instant Poison VI",
+   "text": "Instant Poison VI 3 sec cast Requires Rogue Requires level 60 Reagents: Dust of Deterioration (4), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy which instantly inflicts 112 to 148 Nature damage. 115 charges."
+  },
+  "11357": {
+   "name": "Deadly Poison III",
+   "text": "Deadly Poison III 3 sec cast Requires Rogue Requires level 46 Reagents: Deathweed (3), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy for 80 Nature damage over 12 sec. Stacks up to 5 times on a single target. 90 charges."
+  },
+  "11358": {
+   "name": "Deadly Poison IV",
+   "text": "Deadly Poison IV 3 sec cast Requires Rogue Requires level 54 Reagents: Deathweed (5), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy for 108 Nature damage over 12 sec. Stacks up to 5 times on a single target. 105 charges."
+  },
+  "11400": {
+   "name": "Mind-numbing Poison III",
+   "text": "Mind-numbing Poison III 3 sec cast Requires Rogue Requires level 52 Reagents: Dust of Deterioration (2), Essence of Agony (2), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy, increasing their casting time by 60% for 14 sec. 100 charges."
+  },
+  "11675": {
+   "name": "Drain Soul",
+   "text": "Drain Soul 290 Mana 30 yd range Channeled (15 sec cast) Requires Warlock Requires level 52 Drains the soul of the target, causing 455 Shadow damage over 15 sec. If the target dies while being drained, and yields experience or honor, the caster gains a Soul Shard. Soul Shards are required for other spells."
+  },
+  "11677": {
+   "name": "Rain of Fire",
+   "text": "Rain of Fire Level <!--lvl-->60 885 Mana 30 yd range Channeled (8 sec cast) Requires Warlock Requires level 46 Calls down a fiery rain to burn enemies in the area of effect for 620 Fire damage over 8 sec."
+  },
+  "11678": {
+   "name": "Rain of Fire",
+   "text": "Rain of Fire Level <!--lvl-->60 1185 Mana 30 yd range Channeled (8 sec cast) Requires Warlock Requires level 58 Calls down a fiery rain to burn enemies in the area of effect for 904 Fire damage over 8 sec."
+  },
+  "11683": {
+   "name": "Hellfire",
+   "text": "Hellfire Level <!--lvl-->60 975 Mana Channeled (15 sec cast) Requires Warlock Requires level 42 Ignites the area surrounding the caster, causing <!--ppl11683:42:52:139:50:1-->144 Fire damage to himself and <!--ppl11683:42:52:139:50:1-->144 Fire damage to all nearby enemies every 1 sec. Lasts 15 sec."
+  },
+  "11684": {
+   "name": "Hellfire",
+   "text": "Hellfire Level <!--lvl-->60 1300 Mana Channeled (15 sec cast) Requires Warlock Requires level 54 Ignites the area surrounding the caster, causing <!--ppl11684:54:64:208:70:1-->213 Fire damage to himself and <!--ppl11684:54:64:208:70:1-->213 Fire damage to all nearby enemies every 1 sec. Lasts 15 sec."
+  },
+  "11687": {
+   "name": "Life Tap",
+   "text": "Life Tap Level <!--lvl-->60 Instant Requires Warlock Requires level 36 Converts <!--ppl11687:36:46:210:100:1-->220 health into <!--ppl11687:36:46:210:100:1-->220 mana"
+  },
+  "11688": {
+   "name": "Life Tap",
+   "text": "Life Tap Level <!--lvl-->60 Instant Requires Warlock Requires level 46 Converts <!--ppl11688:46:56:300:100:1-->310 health into <!--ppl11688:46:56:300:100:1-->310 mana"
+  },
+  "11689": {
+   "name": "Life Tap",
+   "text": "Life Tap Level <!--lvl-->60 Instant Requires Warlock Requires level 56 Converts <!--ppl11689:56:66:420:100:1-->424 health into <!--ppl11689:56:66:420:100:1-->424 mana"
+  },
+  "11693": {
+   "name": "Health Funnel",
+   "text": "Health Funnel 45 Health, plus 33 per sec 20 yd range Channeled (10 sec cast) Requires Warlock Requires level 44 Gives 89 health to the caster's pet every second for 10 sec as long as the caster channels."
+  },
+  "11694": {
+   "name": "Health Funnel",
+   "text": "Health Funnel 62 Health, plus 42 per sec 20 yd range Channeled (10 sec cast) Requires Warlock Requires level 52 Gives 119 health to the caster's pet every second for 10 sec as long as the caster channels."
+  },
+  "11695": {
+   "name": "Health Funnel",
+   "text": "Health Funnel 79 Health, plus 52 per sec 20 yd range Channeled (10 sec cast) Requires Warlock Requires level 60 Gives 153 health to the caster's pet every second for 10 sec as long as the caster channels."
+  },
+  "11699": {
+   "name": "Drain Life",
+   "text": "Drain Life 240 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 46 Transfers 55 health every second from the target to the caster. Lasts 5 sec."
+  },
+  "11700": {
+   "name": "Drain Life",
+   "text": "Drain Life 300 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 54 Transfers 71 health every second from the target to the caster. Lasts 5 sec."
+  },
+  "11703": {
+   "name": "Drain Mana",
+   "text": "Drain Mana Level <!--lvl-->60 225 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 44 Transfers <!--ppl11703:44:49:99:60:1-->102 Mana every 1 sec from the target to the caster. Lasts 5 sec."
+  },
+  "11707": {
+   "name": "Curse of Weakness",
+   "text": "Curse of Weakness 130 Mana 30 yd range Instant Requires Warlock Requires level 42 Damage caused by the target is reduced by 22 for 2 min. Only one Curse per Warlock can be active on any one target."
+  },
+  "11708": {
+   "name": "Curse of Weakness",
+   "text": "Curse of Weakness 175 Mana 30 yd range Instant Requires Warlock Requires level 52 Damage caused by the target is reduced by 31 for 2 min. Only one Curse per Warlock can be active on any one target."
+  },
+  "11717": {
+   "name": "Curse of Recklessness",
+   "text": "Curse of Recklessness 115 Mana 30 yd range Instant Requires Warlock Requires level 56 Curses the target with recklessness, increasing melee attack power by 90 but reducing armor by 640 for 2 min. Cursed enemies will not flee and will ignore Fear and Horror effects. Only one Curse per Warlock can be active on any one target."
+  },
+  "11719": {
+   "name": "Curse of Tongues",
+   "text": "Curse of Tongues 110 Mana 30 yd range Instant Requires Warlock Requires level 50 Forces the target to speak in Demonic, slowing the casting time of all spells by 60%. Only one Curse per Warlock can be active on any one target. Lasts 30 sec."
+  },
+  "11721": {
+   "name": "Curse of the Elements",
+   "text": "Curse of the Elements 150 Mana 30 yd range Instant Requires Warlock Requires level 46 Curses the target for 5 min, reducing Fire and Frost resistances by 60 and increasing Fire and Frost damage taken by 8%. Only one Curse per Warlock can be active on any one target."
+  },
+  "11722": {
+   "name": "Curse of the Elements",
+   "text": "Curse of the Elements 200 Mana 30 yd range Instant Requires Warlock Requires level 60 Curses the target for 5 min, reducing Fire and Frost resistances by 75 and increasing Fire and Frost damage taken by 10%. Only one Curse per Warlock can be active on any one target."
+  },
+  "11725": {
+   "name": "Subjugate Demon",
+   "text": "Subjugate Demon Level <!--lvl-->60 500 Mana 30 yd range 3 sec cast Requires Warlock Requires level 44 Reagents: Soul Shard Subjugates the target demon, up to level <!--ppl11725:44:56:47:100:1-->59, forcing it to do your bidding. While subjugated, the time between the demon's attacks is increased by 40% and its casting speed is slowed by 30%. Lasts up to 5 min. If you repeatedly subjugate the same demon, it will become more difficult to control with each attempt."
+  },
+  "11726": {
+   "name": "Subjugate Demon",
+   "text": "Subjugate Demon Level <!--lvl-->60 700 Mana 30 yd range 3 sec cast Requires Warlock Requires level 58 Reagents: Soul Shard Subjugates the target demon, up to level <!--ppl11726:58:70:62:100:1-->64, forcing it to do your bidding. While subjugated, the time between the demon's attacks is increased by 40% and its casting speed is slowed by 30%. Lasts up to 5 min. If you repeatedly subjugate the same demon, it will become more difficult to control with each attempt."
+  },
+  "11729": {
+   "name": "Create Healthstone (Greater)",
+   "text": "Create Healthstone (Greater) 750 Mana 3 sec cast Requires Warlock Requires level 46 Reagents: Soul Shard Creates a Greater Healthstone that can be used to instantly restore 800 health. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "11730": {
+   "name": "Create Healthstone (Major)",
+   "text": "Create Healthstone (Major) 1120 Mana 3 sec cast Requires Warlock Requires level 58 Reagents: Soul Shard Creates a Major Healthstone that can be used to instantly restore 1200 health. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "11739": {
+   "name": "Shadow Ward",
+   "text": "Shadow Ward 195 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warlock Requires level 42 Absorbs 470 shadow damage. Lasts 30 sec."
+  },
+  "11740": {
+   "name": "Shadow Ward",
+   "text": "Shadow Ward 255 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warlock Requires level 52 Absorbs 675 shadow damage. Lasts 30 sec."
+  },
+  "11743": {
+   "name": "Detect Greater Invisibility",
+   "text": "Detect Greater Invisibility 140 Mana 30 yd range Instant Requires Warlock Requires level 50 Allows the friendly target to detect greater invisibility for 10 min."
+  },
+  "12051": {
+   "name": "Evocation",
+   "text": "Evocation Channeled (8 sec cast) <!--cooldownText-->8 min cooldown<!--cooldownText--><!--baseCooldown:8 min cooldown--> Requires Mage Requires level 20 While channeling this spell, your mana regeneration is active and increased by 1500%. Lasts 8 sec."
+  },
+  "12505": {
+   "name": "Pyroblast",
+   "text": "Pyroblast Level <!--lvl-->60 Talent 150 Mana 35 yd range 6 sec cast Requires Mage Requires level 24 Hurls an immense fiery boulder that causes <!--ppl12505:24:30:180:220-->193 to <!--ppl12505:24:30:236:220:1-->250 Fire damage and an additional 72 Fire damage over 12 sec."
+  },
+  "12522": {
+   "name": "Pyroblast",
+   "text": "Pyroblast Level <!--lvl-->60 Talent 195 Mana 35 yd range 6 sec cast Requires Mage Requires level 30 Hurls an immense fiery boulder that causes <!--ppl12522:30:36:255:260-->270 to <!--ppl12522:30:36:327:260:1-->343 Fire damage and an additional 96 Fire damage over 12 sec."
+  },
+  "12523": {
+   "name": "Pyroblast",
+   "text": "Pyroblast Level <!--lvl-->60 Talent 240 Mana 35 yd range 6 sec cast Requires Mage Requires level 36 Hurls an immense fiery boulder that causes <!--ppl12523:36:42:329:300-->347 to <!--ppl12523:36:42:419:300:1-->437 Fire damage and an additional 124 Fire damage over 12 sec."
+  },
+  "12524": {
+   "name": "Pyroblast",
+   "text": "Pyroblast Level <!--lvl-->60 Talent 285 Mana 35 yd range 6 sec cast Requires Mage Requires level 42 Hurls an immense fiery boulder that causes <!--ppl12524:42:48:407:340-->427 to <!--ppl12524:42:48:515:340:1-->536 Fire damage and an additional 156 Fire damage over 12 sec."
+  },
+  "12525": {
+   "name": "Pyroblast",
+   "text": "Pyroblast Level <!--lvl-->60 Talent 335 Mana 35 yd range 6 sec cast Requires Mage Requires level 48 Hurls an immense fiery boulder that causes <!--ppl12525:48:54:503:380-->525 to <!--ppl12525:48:54:631:380:1-->654 Fire damage and an additional 188 Fire damage over 12 sec."
+  },
+  "12526": {
+   "name": "Pyroblast",
+   "text": "Pyroblast Level <!--lvl-->60 Talent 385 Mana 35 yd range 6 sec cast Requires Mage Requires level 54 Hurls an immense fiery boulder that causes <!--ppl12526:54:60:600:420-->625 to <!--ppl12526:54:60:750:420:1-->776 Fire damage and an additional 228 Fire damage over 12 sec."
+  },
+  "12824": {
+   "name": "Polymorph",
+   "text": "Polymorph 90 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 20 Transforms the enemy into a sheep, forcing it to wander around for up to 30 sec. While wandering, the sheep cannot attack or cast spells but will regenerate very quickly. Any damage will transform the target back into its normal form. Only one target can be polymorphed at a time. Only works on Beasts, Humanoids and Critters."
+  },
+  "12825": {
+   "name": "Polymorph",
+   "text": "Polymorph 120 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 40 Transforms the enemy into a sheep, forcing it to wander around for up to 40 sec. While wandering, the sheep cannot attack or cast spells but will regenerate very quickly. Any damage will transform the target back into its normal form. Only one target can be polymorphed at a time. Only works on Beasts, Humanoids and Critters."
+  },
+  "12826": {
+   "name": "Polymorph",
+   "text": "Polymorph 150 Mana 30 yd range 1.5 sec cast Requires Mage Requires level 60 Transforms the enemy into a sheep, forcing it to wander around for up to 50 sec. While wandering, the sheep cannot attack or cast spells but will regenerate very quickly. Any damage will transform the target back into its normal form. Only one target can be polymorphed at a time. Only works on Beasts, Humanoids and Critters."
+  },
+  "13018": {
+   "name": "Blast Wave",
+   "text": "Blast Wave Level <!--lvl-->60 Talent 270 Mana Instant <!--cooldownText-->45 sec cooldown<!--cooldownText--><!--baseCooldown:45 sec cooldown--> Requires Mage Requires level 36 A wave of flame radiates outward from the caster, damaging all enemies caught within the blast for <!--ppl13018:36:42:201:120-->208 to <!--ppl13018:36:42:241:120:1-->249 Fire damage, and dazing them for 6 sec."
+  },
+  "13019": {
+   "name": "Blast Wave",
+   "text": "Blast Wave Level <!--lvl-->60 Talent 355 Mana Instant <!--cooldownText-->45 sec cooldown<!--cooldownText--><!--baseCooldown:45 sec cooldown--> Requires Mage Requires level 44 A wave of flame radiates outward from the caster, damaging all enemies caught within the blast for <!--ppl13019:44:50:277:140-->285 to <!--ppl13019:44:50:329:140:1-->338 Fire damage, and dazing them for 6 sec."
+  },
+  "13020": {
+   "name": "Blast Wave",
+   "text": "Blast Wave Level <!--lvl-->60 Talent 450 Mana Instant <!--cooldownText-->45 sec cooldown<!--cooldownText--><!--baseCooldown:45 sec cooldown--> Requires Mage Requires level 52 A wave of flame radiates outward from the caster, damaging all enemies caught within the blast for <!--ppl13020:52:58:365:160-->374 to <!--ppl13020:52:58:433:160:1-->443 Fire damage, and dazing them for 6 sec."
+  },
+  "13021": {
+   "name": "Blast Wave",
+   "text": "Blast Wave Level <!--lvl-->60 Talent 545 Mana Instant <!--cooldownText-->45 sec cooldown<!--cooldownText--><!--baseCooldown:45 sec cooldown--> Requires Mage Requires level 60 A wave of flame radiates outward from the caster, damaging all enemies caught within the blast for <!--ppl13021:60:66:462:190-->462 to <!--ppl13021:60:66:544:190:1-->544 Fire damage, and dazing them for 6 sec."
+  },
+  "13159": {
+   "name": "Aspect of the Pack",
+   "text": "Aspect of the Pack 100 Mana Instant Requires Hunter Requires level 40 The hunter and group members within 30 yards take on the aspects of a pack of cheetahs, increasing movement speed by 30%. If a pack member takes damage, they will be dazed for 4 sec. Only one Aspect can be active at a time."
+  },
+  "13161": {
+   "name": "Aspect of the Beast",
+   "text": "Aspect of the Beast 50 Mana Instant Requires Hunter Requires level 30 The hunter takes on the aspects of a beast, becoming untrackable. Only one Aspect can be active at a time."
+  },
+  "13163": {
+   "name": "Aspect of the Monkey",
+   "text": "Aspect of the Monkey 20 Mana Instant Requires Hunter Requires level 4 The hunter takes on the aspects of a monkey, increasing chance to dodge by 8%. Only one Aspect can be active at a time."
+  },
+  "13165": {
+   "name": "Aspect of the Hawk",
+   "text": "Aspect of the Hawk 20 Mana Instant Requires Hunter Requires level 10 The hunter takes on the aspects of a hawk, increasing Ranged Attack Power by 20. Only one Aspect can be active at a time."
+  },
+  "13220": {
+   "name": "Wound Poison",
+   "text": "Wound Poison 3 sec cast Requires Rogue Requires level 32 Reagents: Essence of Pain , Deathweed , Leaded Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy, reducing all healing effects used on them by 55 for 15 sec."
+  },
+  "13228": {
+   "name": "Wound Poison II",
+   "text": "Wound Poison II 3 sec cast Requires Rogue Requires level 40 Reagents: Essence of Pain , Deathweed (2), Leaded Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy, reducing all healing effects used on them by 75 for 15 sec."
+  },
+  "13229": {
+   "name": "Wound Poison III",
+   "text": "Wound Poison III 3 sec cast Requires Rogue Requires level 48 Reagents: Essence of Agony , Deathweed (2), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy, reducing all healing effects used on them by 105 for 15 sec."
+  },
+  "13230": {
+   "name": "Wound Poison IV",
+   "text": "Wound Poison IV 3 sec cast Requires Rogue Requires level 56 Reagents: Essence of Agony (2), Deathweed (2), Crystal Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 30% chance of poisoning the enemy, reducing all healing effects used on them by 135 for 15 sec."
+  },
+  "13542": {
+   "name": "Mend Pet",
+   "text": "Mend Pet 300 Mana 20 yd range Channeled (5 sec cast) Requires Hunter Requires level 44 Heals your pet 142 health every second while you focus. Lasts 5 sec."
+  },
+  "13543": {
+   "name": "Mend Pet",
+   "text": "Mend Pet 385 Mana 20 yd range Channeled (5 sec cast) Requires Hunter Requires level 52 Heals your pet 189 health every second while you focus. Lasts 5 sec."
+  },
+  "13544": {
+   "name": "Mend Pet",
+   "text": "Mend Pet 480 Mana 20 yd range Channeled (5 sec cast) Requires Hunter Requires level 60 Heals your pet 245 health every second while you focus. Lasts 5 sec."
+  },
+  "13809": {
+   "name": "Frost Trap",
+   "text": "Frost Trap 60 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 28 Place a frost trap that creates an ice slick around itself for 30 sec when the first enemy approaches it. All enemies within 10 yards will be slowed by 60% while in the area of effect. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "13813": {
+   "name": "Explosive Trap",
+   "text": "Explosive Trap Level <!--lvl-->60 275 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 34 Place a fire trap that explodes when an enemy approaches, causing <!--ppl13813:34:40:100:80-->104 to <!--ppl13813:34:40:130:80:1-->135 Fire damage and 150 additional Fire damage over 20 sec to all within 10 yards. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14269": {
+   "name": "Mongoose Bite",
+   "text": "Mongoose Bite 40 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 30 Counterattack the enemy for 45 damage. Can only be performed after you dodge."
+  },
+  "14270": {
+   "name": "Mongoose Bite",
+   "text": "Mongoose Bite 50 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 44 Counterattack the enemy for 75 damage. Can only be performed after you dodge."
+  },
+  "14271": {
+   "name": "Mongoose Bite",
+   "text": "Mongoose Bite 65 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 58 Counterattack the enemy for 115 damage. Can only be performed after you dodge."
+  },
+  "14272": {
+   "name": "Disengage",
+   "text": "Disengage 100 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 34 Requires Melee Weapon Attempts to disengage from the target, reducing threat. More effective than Disengage (Rank 1). Character exits combat mode."
+  },
+  "14273": {
+   "name": "Disengage",
+   "text": "Disengage 150 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 48 Requires Melee Weapon Attempts to disengage from the target, reducing threat. More effective than Disengage (Rank 2). Character exits combat mode."
+  },
+  "14274": {
+   "name": "Distracting Shot",
+   "text": "Distracting Shot 30 Mana 8 - 35 yd range <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Hunter Requires level 20 Requires Ranged Weapon Distract the target, causing threat. More effective than Distracting Shot (Rank 1)."
+  },
+  "14275": {
+   "name": "Scorpid Sting",
+   "text": "Scorpid Sting 90 Mana 8 - 35 yd range Requires Hunter Requires level 32 Requires Ranged Weapon Stings the target, reducing Strength and Agility by 29 for 20 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "14276": {
+   "name": "Scorpid Sting",
+   "text": "Scorpid Sting 125 Mana 8 - 35 yd range Requires Hunter Requires level 42 Requires Ranged Weapon Stings the target, reducing Strength and Agility by 45 for 20 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "14277": {
+   "name": "Scorpid Sting",
+   "text": "Scorpid Sting 165 Mana 8 - 35 yd range Requires Hunter Requires level 52 Requires Ranged Weapon Stings the target, reducing Strength and Agility by 68 for 20 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "14279": {
+   "name": "Viper Sting",
+   "text": "Viper Sting 175 Mana 8 - 35 yd range Requires Hunter Requires level 46 Requires Ranged Weapon Stings the target, draining 848 mana over 8 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "14280": {
+   "name": "Viper Sting",
+   "text": "Viper Sting 215 Mana 8 - 35 yd range Requires Hunter Requires level 56 Requires Ranged Weapon Stings the target, draining 1108 mana over 8 sec. Only one Sting per Hunter can be active on any one target."
+  },
+  "14294": {
+   "name": "Volley",
+   "text": "Volley 420 Mana 8 - 35 yd range Channeled (6 sec cast) <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Requires level 50 Requires Ranged Weapon Continuously fires a volley of ammo at the target area, causing 65 Arcane damage to enemy targets within 8 yards every second for 6 sec."
+  },
+  "14295": {
+   "name": "Volley",
+   "text": "Volley 490 Mana 8 - 35 yd range Channeled (6 sec cast) <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Requires level 58 Requires Ranged Weapon Continuously fires a volley of ammo at the target area, causing 80 Arcane damage to enemy targets within 8 yards every second for 6 sec."
+  },
+  "14310": {
+   "name": "Freezing Trap",
+   "text": "Freezing Trap 75 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 40 Place a frost trap that freezes the first enemy that approaches, preventing all action for up to 15 sec. Any damage caused will break the ice. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14311": {
+   "name": "Freezing Trap",
+   "text": "Freezing Trap 100 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 60 Place a frost trap that freezes the first enemy that approaches, preventing all action for up to 20 sec. Any damage caused will break the ice. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14316": {
+   "name": "Explosive Trap",
+   "text": "Explosive Trap Level <!--lvl-->60 395 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 44 Place a fire trap that explodes when an enemy approaches, causing <!--ppl14316:44:50:139:100-->145 to <!--ppl14316:44:50:187:100:1-->193 Fire damage and 240 additional Fire damage over 20 sec to all within 10 yards. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14317": {
+   "name": "Explosive Trap",
+   "text": "Explosive Trap Level <!--lvl-->60 520 Mana Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Hunter Requires level 54 Place a fire trap that explodes when an enemy approaches, causing <!--ppl14317:54:60:201:120-->208 to <!--ppl14317:54:60:257:120:1-->265 Fire damage and 330 additional Fire damage over 20 sec to all within 10 yards. Trap will exist for 1 min. Traps can only be placed when out of combat. Only one trap can be active at a time."
+  },
+  "14318": {
+   "name": "Aspect of the Hawk",
+   "text": "Aspect of the Hawk 35 Mana Instant Requires Hunter Requires level 18 The hunter takes on the aspects of a hawk, increasing Ranged Attack Power by 35. Only one Aspect can be active at a time."
+  },
+  "14319": {
+   "name": "Aspect of the Hawk",
+   "text": "Aspect of the Hawk 50 Mana Instant Requires Hunter Requires level 28 The hunter takes on the aspects of a hawk, increasing Ranged Attack Power by 50. Only one Aspect can be active at a time."
+  },
+  "14320": {
+   "name": "Aspect of the Hawk",
+   "text": "Aspect of the Hawk 70 Mana Instant Requires Hunter Requires level 38 The hunter takes on the aspects of a hawk, increasing Ranged Attack Power by 70. Only one Aspect can be active at a time."
+  },
+  "14321": {
+   "name": "Aspect of the Hawk",
+   "text": "Aspect of the Hawk 90 Mana Instant Requires Hunter Requires level 48 The hunter takes on the aspects of a hawk, increasing Ranged Attack Power by 90. Only one Aspect can be active at a time."
+  },
+  "14322": {
+   "name": "Aspect of the Hawk",
+   "text": "Aspect of the Hawk 110 Mana Instant Requires Hunter Requires level 58 The hunter takes on the aspects of a hawk, increasing Ranged Attack Power by 110. Only one Aspect can be active at a time."
+  },
+  "14323": {
+   "name": "Hunter's Mark",
+   "text": "Hunter's Mark 30 Mana 100 yd range Instant Requires Hunter Requires level 22 Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 45. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min."
+  },
+  "14324": {
+   "name": "Hunter's Mark",
+   "text": "Hunter's Mark 45 Mana 100 yd range Instant Requires Hunter Requires level 40 Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 75. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min."
+  },
+  "14325": {
+   "name": "Hunter's Mark",
+   "text": "Hunter's Mark 60 Mana 100 yd range Instant Requires Hunter Requires level 58 Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 110. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min."
+  },
+  "14326": {
+   "name": "Scare Beast",
+   "text": "Scare Beast 50 Mana 10 yd range 1.5 sec cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 30 Scares a beast, causing it to run in fear for up to 15 sec. Damage caused may interrupt the effect. Only one beast can be feared at a time."
+  },
+  "14327": {
+   "name": "Scare Beast",
+   "text": "Scare Beast 75 Mana 10 yd range 1.5 sec cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 46 Scares a beast, causing it to run in fear for up to 20 sec. Damage caused may interrupt the effect. Only one beast can be feared at a time."
+  },
+  "15629": {
+   "name": "Distracting Shot",
+   "text": "Distracting Shot 50 Mana 8 - 35 yd range <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Hunter Requires level 30 Requires Ranged Weapon Distract the target, causing threat. More effective than Distracting Shot (Rank 2)."
+  },
+  "15630": {
+   "name": "Distracting Shot",
+   "text": "Distracting Shot 70 Mana 8 - 35 yd range <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Hunter Requires level 40 Requires Ranged Weapon Distract the target, causing threat. More effective than Distracting Shot (Rank 3)."
+  },
+  "15631": {
+   "name": "Distracting Shot",
+   "text": "Distracting Shot 90 Mana 8 - 35 yd range <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Hunter Requires level 50 Requires Ranged Weapon Distract the target, causing threat. More effective than Distracting Shot (Rank 4)."
+  },
+  "15632": {
+   "name": "Distracting Shot",
+   "text": "Distracting Shot 110 Mana 8 - 35 yd range <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Hunter Requires level 60 Requires Ranged Weapon Distract the target, causing threat. More effective than Distracting Shot (Rank 5)."
+  },
+  "16810": {
+   "name": "Nature's Grasp",
+   "text": "Nature's Grasp Talent 65 Mana Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 18 While active, any time an enemy strikes the caster they have a 35% chance to become afflicted by Entangling Roots (Rank 2). Only useable outdoors. 1 charge. Lasts 45 sec. (Proc chance: 35%)"
+  },
+  "16811": {
+   "name": "Nature's Grasp",
+   "text": "Nature's Grasp Talent 80 Mana Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 28 While active, any time an enemy strikes the caster they have a 35% chance to become afflicted by Entangling Roots (Rank 3). Only useable outdoors. 1 charge. Lasts 45 sec. (Proc chance: 35%)"
+  },
+  "16812": {
+   "name": "Nature's Grasp",
+   "text": "Nature's Grasp Talent 95 Mana Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 38 While active, any time an enemy strikes the caster they have a 35% chance to become afflicted by Entangling Roots (Rank 4). Only useable outdoors. 1 charge. Lasts 45 sec. (Proc chance: 35%)"
+  },
+  "16813": {
+   "name": "Nature's Grasp",
+   "text": "Nature's Grasp Talent 110 Mana Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 48 While active, any time an enemy strikes the caster they have a 35% chance to become afflicted by Entangling Roots (Rank 5). Only useable outdoors. 1 charge. Lasts 45 sec. (Proc chance: 35%)"
+  },
+  "17329": {
+   "name": "Nature's Grasp",
+   "text": "Nature's Grasp Talent 125 Mana Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 58 While active, any time an enemy strikes the caster they have a 35% chance to become afflicted by Entangling Roots (Rank 6). Only useable outdoors. 1 charge. Lasts 45 sec. (Proc chance: 35%)"
+  },
+  "17347": {
+   "name": "Hemorrhage",
+   "text": "Hemorrhage Talent 35 Energy Melee Range Instant Requires Rogue Requires level 46 Requires Melee Weapon An instant strike that damages the opponent and causes the target to hemorrhage, increasing any Physical damage dealt to the target by up to 5. Lasts 30 charges or 15 sec. Awards 1 combo point."
+  },
+  "17348": {
+   "name": "Hemorrhage",
+   "text": "Hemorrhage Talent 35 Energy Melee Range Instant Requires Rogue Requires level 58 Requires Melee Weapon An instant strike that damages the opponent and causes the target to hemorrhage, increasing any Physical damage dealt to the target by up to 7. Lasts 30 charges or 15 sec. Awards 1 combo point."
+  },
+  "17390": {
+   "name": "Faerie Fire (Feral)",
+   "text": "Faerie Fire (Feral) Talent 30 yd range Instant <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Druid Requires level 30 Requires Cat Form, Bear Form, Dire Bear Form Decrease the armor of the target by 285 for 40 sec. While affected, the target cannot stealth or turn invisible."
+  },
+  "17391": {
+   "name": "Faerie Fire (Feral)",
+   "text": "Faerie Fire (Feral) Talent 30 yd range Instant <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Druid Requires level 42 Requires Cat Form, Bear Form, Dire Bear Form Decrease the armor of the target by 395 for 40 sec. While affected, the target cannot stealth or turn invisible."
+  },
+  "17392": {
+   "name": "Faerie Fire (Feral)",
+   "text": "Faerie Fire (Feral) Talent 30 yd range Instant <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Druid Requires level 54 Requires Cat Form, Bear Form, Dire Bear Form Decrease the armor of the target by 505 for 40 sec. While affected, the target cannot stealth or turn invisible."
+  },
+  "17727": {
+   "name": "Create Spellstone (Greater)",
+   "text": "Create Spellstone (Greater) 750 Mana 5 sec cast Requires Warlock Requires level 48 Reagents: Soul Shard Creates a Greater Spellstone for the caster. When equipped and used, the Greater Spellstone removes all magic effects from the caster and will absorb 650 magic damage for 1 min. In addition, equipping the Greater Spellstone improves your chance to get a critical strike with spells by 1%. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "17728": {
+   "name": "Create Spellstone (Major)",
+   "text": "Create Spellstone (Major) 1000 Mana 5 sec cast Requires Warlock Requires level 60 Reagents: Soul Shard Creates a Major Spellstone for the caster. When equipped and used, the Major Spellstone removes all magic effects from the caster and will absorb 900 magic damage for 1 min. In addition, equipping the Major Spellstone improves your chance to get a critical strike with spells by 1%. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "17862": {
+   "name": "Curse of Shadow",
+   "text": "Curse of Shadow 150 Mana 30 yd range Instant Requires Warlock Requires level 44 Curses the target for 5 min, reducing Shadow and Arcane resistances by 60 and increasing Shadow and Arcane damage taken by 8%. Only one Curse per Warlock can be active on any one target."
+  },
+  "17924": {
+   "name": "Soul Fire",
+   "text": "Soul Fire Level <!--lvl-->60 335 Mana 30 yd range 6 sec cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Warlock Requires level 56 Reagents: Soul Shard Burn the enemy's soul, causing <!--ppl17924:56:62:703:310-->715 to <!--ppl17924:56:62:881:310:1-->894 Fire damage."
+  },
+  "17928": {
+   "name": "Howl of Terror",
+   "text": "Howl of Terror 200 Mana 2 sec cast <!--cooldownText-->40 sec cooldown<!--cooldownText--><!--baseCooldown:40 sec cooldown--> Requires Warlock Requires level 54 Howl, causing 5 enemies within 10 yds to flee in terror for 15 sec. Damage caused may interrupt the effect."
+  },
+  "17937": {
+   "name": "Curse of Shadow",
+   "text": "Curse of Shadow 200 Mana 30 yd range Instant Requires Warlock Requires level 56 Curses the target for 5 min, reducing Shadow and Arcane resistances by 75 and increasing Shadow and Arcane damage taken by 10%. Only one Curse per Warlock can be active on any one target."
+  },
+  "17951": {
+   "name": "Create Firestone",
+   "text": "Create Firestone 700 Mana 3 sec cast Requires Warlock Requires level 36 Reagents: Soul Shard Creates a Firestone which can be equipped in the off hand. When equipped, enchants the main hand weapon with fire, granting each attack a chance to deal 40 to 60 additional Fire damage. In addition, equipping the Firestone increases the damage done by fire spells by 14. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "17952": {
+   "name": "Create Firestone (Greater)",
+   "text": "Create Firestone (Greater) 900 Mana 3 sec cast Requires Warlock Requires level 46 Reagents: Soul Shard Creates a Greater Firestone which can be equipped in the off hand. When equipped, enchants the main hand weapon with fire, granting each attack a chance to deal 60 to 90 additional Fire damage. In addition, equipping the Greater Firestone increases the damage done by fire spells by 17. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "17953": {
+   "name": "Create Firestone (Major)",
+   "text": "Create Firestone (Major) 1100 Mana 3 sec cast Requires Warlock Requires level 56 Reagents: Soul Shard Creates a Major Firestone which can be equipped in the off hand. When equipped, enchants the main hand weapon with fire, granting each attack a chance to deal 80 to 120 additional Fire damage. In addition, equipping the Major Firestone increases the damage done by fire spells by 21. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "18647": {
+   "name": "Banish",
+   "text": "Banish 200 Mana 30 yd range 1.5 sec cast Requires Warlock Requires level 48 Banishes the enemy target, preventing all action but making it invulnerable for up to 30 sec. Only one target can be banished at a time. Only works on Demons and Elementals."
+  },
+  "18657": {
+   "name": "Hibernate",
+   "text": "Hibernate 120 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 38 Forces the enemy target to sleep for up to 30 sec. Any damage will awaken the target. Only one target can be forced to hibernate at a time. Only works on Beasts and Dragonkin."
+  },
+  "18658": {
+   "name": "Hibernate",
+   "text": "Hibernate 150 Mana 30 yd range 1.5 sec cast Requires Druid Requires level 58 Forces the enemy target to sleep for up to 40 sec. Any damage will awaken the target. Only one target can be forced to hibernate at a time. Only works on Beasts and Dragonkin."
+  },
+  "18809": {
+   "name": "Pyroblast",
+   "text": "Pyroblast Level <!--lvl-->60 Talent 440 Mana 35 yd range 6 sec cast Requires Mage Requires level 60 Hurls an immense fiery boulder that causes <!--ppl18809:60:66:716:460-->716 to <!--ppl18809:60:66:890:460:1-->890 Fire damage and an additional 268 Fire damage over 12 sec."
+  },
+  "18879": {
+   "name": "Siphon Life",
+   "text": "Siphon Life Talent 205 Mana 30 yd range Instant Requires Warlock Requires level 38 Transfers 22 health from the target to the caster every 3 sec. Lasts 30 sec."
+  },
+  "18880": {
+   "name": "Siphon Life",
+   "text": "Siphon Life Talent 285 Mana 30 yd range Instant Requires Warlock Requires level 48 Transfers 33 health from the target to the caster every 3 sec. Lasts 30 sec."
+  },
+  "18881": {
+   "name": "Siphon Life",
+   "text": "Siphon Life Talent 365 Mana 30 yd range Instant Requires Warlock Requires level 58 Transfers 45 health from the target to the caster every 3 sec. Lasts 30 sec."
+  },
+  "18937": {
+   "name": "Dark Pact",
+   "text": "Dark Pact Talent 20 yd range Instant Requires Warlock Requires level 50 Drains 200 of your pet's Mana, returning 100% to you."
+  },
+  "18938": {
+   "name": "Dark Pact",
+   "text": "Dark Pact Talent 20 yd range Instant Requires Warlock Requires level 60 Drains 250 of your pet's Mana, returning 100% to you."
+  },
+  "19878": {
+   "name": "Track Demons",
+   "text": "Track Demons Instant Requires Hunter Requires level 32 Shows the location of all nearby demons on the minimap. Only one form of tracking can be active at a time."
+  },
+  "19879": {
+   "name": "Track Dragonkin",
+   "text": "Track Dragonkin Instant Requires Hunter Requires level 50 Shows the location of all nearby dragonkin on the minimap. Only one form of tracking can be active at a time."
+  },
+  "19880": {
+   "name": "Track Elementals",
+   "text": "Track Elementals Instant Requires Hunter Requires level 26 Shows the location of all nearby elementals on the minimap. Only one form of tracking can be active at a time."
+  },
+  "19882": {
+   "name": "Track Giants",
+   "text": "Track Giants Instant Requires Hunter Requires level 40 Shows the location of all nearby giants on the minimap. Only one form of tracking can be active at a time."
+  },
+  "19883": {
+   "name": "Track Humanoids",
+   "text": "Track Humanoids Instant Requires Hunter Requires level 10 Shows the location of all nearby humanoids on the minimap. Only one form of tracking can be active at a time."
+  },
+  "19884": {
+   "name": "Track Undead",
+   "text": "Track Undead Instant Requires Hunter Requires level 18 Shows the location of all nearby undead on the minimap. Only one form of tracking can be active at a time."
+  },
+  "19885": {
+   "name": "Track Hidden",
+   "text": "Track Hidden Instant Requires Hunter Requires level 24 Increases stealth detection and shows hidden units within detection range on the minimap. Only one form of tracking can be active at a time."
+  },
+  "20043": {
+   "name": "Aspect of the Wild",
+   "text": "Aspect of the Wild 90 Mana Instant Requires Hunter Requires level 46 The hunter and group members within 30 yards take on the aspect of the wild, increasing Nature resistance by 45. Only one Aspect can be active at a time."
+  },
+  "20190": {
+   "name": "Aspect of the Wild",
+   "text": "Aspect of the Wild 115 Mana Instant Requires Hunter Requires level 56 The hunter and group members within 30 yards take on the aspect of the wild, increasing Nature resistance by 60. Only one Aspect can be active at a time."
+  },
+  "20484": {
+   "name": "Rebirth",
+   "text": "Rebirth 85% of base mana 30 yd range 2 sec cast <!--cooldownText-->30 min cooldown<!--cooldownText--><!--baseCooldown:30 min cooldown--> Requires Druid Requires level 20 Reagents: Maple Seed Returns the spirit to the body, restoring a dead target to life with 400 health and 700 mana."
+  },
+  "20719": {
+   "name": "Feline Grace",
+   "text": "Feline Grace Requires Druid Requires level 40 Requires Cat Form Reduces damage from falling."
+  },
+  "20736": {
+   "name": "Distracting Shot",
+   "text": "Distracting Shot 20 Mana 8 - 35 yd range <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Hunter Requires level 12 Requires Ranged Weapon Distract the target, causing threat."
+  },
+  "20739": {
+   "name": "Rebirth",
+   "text": "Rebirth 85% of base mana 30 yd range 2 sec cast <!--cooldownText-->30 min cooldown<!--cooldownText--><!--baseCooldown:30 min cooldown--> Requires Druid Requires level 30 Reagents: Stranglethorn Seed Returns the spirit to the body, restoring a dead target to life with 750 health and 1200 mana."
+  },
+  "20742": {
+   "name": "Rebirth",
+   "text": "Rebirth 85% of base mana 30 yd range 2 sec cast <!--cooldownText-->30 min cooldown<!--cooldownText--><!--baseCooldown:30 min cooldown--> Requires Druid Requires level 40 Reagents: Ashwood Seed Returns the spirit to the body, restoring a dead target to life with 1100 health and 1700 mana."
+  },
+  "20747": {
+   "name": "Rebirth",
+   "text": "Rebirth 85% of base mana 30 yd range 2 sec cast <!--cooldownText-->30 min cooldown<!--cooldownText--><!--baseCooldown:30 min cooldown--> Requires Druid Requires level 50 Reagents: Hornbeam Seed Returns the spirit to the body, restoring a dead target to life with 1600 health and 2200 mana."
+  },
+  "20748": {
+   "name": "Rebirth",
+   "text": "Rebirth 85% of base mana 30 yd range 2 sec cast <!--cooldownText-->30 min cooldown<!--cooldownText--><!--baseCooldown:30 min cooldown--> Requires Druid Requires level 60 Reagents: Ironwood Seed Returns the spirit to the body, restoring a dead target to life with 2200 health and 2800 mana."
+  },
+  "20752": {
+   "name": "Create Soulstone (Lesser)",
+   "text": "Create Soulstone (Lesser) 85% of base mana 3 sec cast Requires Warlock Requires level 30 Reagents: Soul Shard Creates a Lesser Soulstone. The Soulstone can be used to store one target's soul. If the target dies while their soul is stored, they will be able to resurrect with 750 health and 1200 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "20755": {
+   "name": "Create Soulstone",
+   "text": "Create Soulstone 85% of base mana 3 sec cast Requires Warlock Requires level 40 Reagents: Soul Shard Creates a Soulstone. The Soulstone can be used to store one target's soul. If the target dies while their soul is stored, they will be able to resurrect with 1100 health and 1700 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "20756": {
+   "name": "Create Soulstone (Greater)",
+   "text": "Create Soulstone (Greater) 85% of base mana 3 sec cast Requires Warlock Requires level 50 Reagents: Soul Shard Creates a Greater Soulstone. The Soulstone can be used to store one target's soul. If the target dies while their soul is stored, they will be able to resurrect with 1600 health and 2200 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "20757": {
+   "name": "Create Soulstone (Major)",
+   "text": "Create Soulstone (Major) 85% of base mana 3 sec cast Requires Warlock Requires level 60 Reagents: Soul Shard Creates a Major Soulstone. The Soulstone can be used to store one target's soul. If the target dies while their soul is stored, they will be able to resurrect with 2200 health and 2800 mana. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "20905": {
+   "name": "Trueshot Aura",
+   "text": "Trueshot Aura Talent 425 Mana Instant Requires Hunter Requires level 50 Increases the [ S03 - Tuning and Overrides Passive - Hunter : ranged ]attack power of party members within 45 yards by 75 [ S03 - Tuning and Overrides Passive - Hunter : and the Hunter's ranged attack power by an additional 150 ]. Lasts 30 min."
+  },
+  "20906": {
+   "name": "Trueshot Aura",
+   "text": "Trueshot Aura Talent 525 Mana Instant Requires Hunter Requires level 60 Increases the [ S03 - Tuning and Overrides Passive - Hunter : ranged ]attack power of party members within 45 yards by 100 [ S03 - Tuning and Overrides Passive - Hunter : and the Hunter's ranged attack power by an additional 200 ]. Lasts 30 min."
+  },
+  "20909": {
+   "name": "Counterattack",
+   "text": "Counterattack Talent 65 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 42 A strike that becomes active after parrying an opponent's attack. This attack deals 70 damage and immobilizes the target for 5 sec. Counterattack cannot be blocked, dodged, or parried."
+  },
+  "20910": {
+   "name": "Counterattack",
+   "text": "Counterattack Talent 85 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 54 A strike that becomes active after parrying an opponent's attack. This attack deals 110 damage and immobilizes the target for 5 sec. Counterattack cannot be blocked, dodged, or parried."
+  },
+  "22782": {
+   "name": "Mage Armor",
+   "text": "Mage Armor 380 Mana Instant Requires Mage Requires level 46 Increases your resistance to all magic by 10 and allows 30% of your mana regeneration to continue while casting. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "22783": {
+   "name": "Mage Armor",
+   "text": "Mage Armor 490 Mana Instant Requires Mage Requires level 58 Increases your resistance to all magic by 15 and allows 30% of your mana regeneration to continue while casting. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "22812": {
+   "name": "Barkskin",
+   "text": "Barkskin 15% of base mana Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid Requires level 44 The druid's skin becomes as tough as bark. Physical damage taken is reduced by 20%. While protected, damaging attacks will not cause spellcasting delays but non-instant spells take 1 sec longer to cast and melee combat is slowed by 25%. Lasts 15 sec."
+  },
+  "22827": {
+   "name": "Ferocious Bite",
+   "text": "Ferocious Bite 35 Energy Melee Range Instant Requires Druid Requires level 40 Requires Cat Form Finishing move that causes damage per combo point and converts each extra point of energy into 1.5 additional damage. Damage is increased by your Attack Power. 1 point : 79-103 damage 2 points: 138-162 damage 3 points: 197-221 damage 4 points: 256-280 damage 5 points: 315-339 damage"
+  },
+  "22828": {
+   "name": "Ferocious Bite",
+   "text": "Ferocious Bite 35 Energy Melee Range Instant Requires Druid Requires level 48 Requires Cat Form Finishing move that causes damage per combo point and converts each extra point of energy into 2 additional damage. Damage is increased by your Attack Power. 1 point : 122-162 damage 2 points: 214-254 damage 3 points: 306-346 damage 4 points: 398-438 damage 5 points: 490-530 damage"
+  },
+  "22829": {
+   "name": "Ferocious Bite",
+   "text": "Ferocious Bite 35 Energy Melee Range Instant Requires Druid Requires level 56 Requires Cat Form Finishing move that causes damage per combo point and converts each extra point of energy into 2.5 additional damage. Damage is increased by your Attack Power. 1 point : 173-223 damage 2 points: 301-351 damage 3 points: 429-479 damage 4 points: 557-607 damage 5 points: 685-735 damage"
+  },
+  "22895": {
+   "name": "Frenzied Regeneration",
+   "text": "Frenzied Regeneration Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Druid Requires level 46 Requires Bear Form, Dire Bear Form Converts up to 10 rage per second into health for 10 sec. Each point of rage is converted into 15 health."
+  },
+  "22896": {
+   "name": "Frenzied Regeneration",
+   "text": "Frenzied Regeneration Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Druid Requires level 56 Requires Bear Form, Dire Bear Form Converts up to 10 rage per second into health for 10 sec. Each point of rage is converted into 20 health."
+  },
+  "24132": {
+   "name": "Wyvern Sting",
+   "text": "Wyvern Sting Talent 155 Mana 8 - 35 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Hunter Requires level 50 Requires Ranged Weapon A stinging shot that puts the target to sleep for 12 sec. Any damage will cancel the effect. When the target wakes up, the Sting causes 420 Nature damage over 12 sec. Only usable out of combat. Only one Sting per Hunter can be active on the target at a time."
+  },
+  "24133": {
+   "name": "Wyvern Sting",
+   "text": "Wyvern Sting Talent 205 Mana 8 - 35 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Hunter Requires level 60 Requires Ranged Weapon A stinging shot that puts the target to sleep for 12 sec. Any damage will cancel the effect. When the target wakes up, the Sting causes 600 Nature damage over 12 sec. Only usable out of combat. Only one Sting per Hunter can be active on the target at a time."
+  },
+  "24974": {
+   "name": "Insect Swarm",
+   "text": "Insect Swarm Talent 85 Mana 30 yd range Instant Requires Druid Requires level 30 The enemy target is swarmed by insects, decreasing their chance to hit by 2% and causing 138 Nature damage over 12 sec."
+  },
+  "24975": {
+   "name": "Insect Swarm",
+   "text": "Insect Swarm Talent 100 Mana 30 yd range Instant Requires Druid Requires level 40 The enemy target is swarmed by insects, decreasing their chance to hit by 2% and causing 174 Nature damage over 12 sec."
+  },
+  "24976": {
+   "name": "Insect Swarm",
+   "text": "Insect Swarm Talent 140 Mana 30 yd range Instant Requires Druid Requires level 50 The enemy target is swarmed by insects, decreasing their chance to hit by 2% and causing 264 Nature damage over 12 sec."
+  },
+  "24977": {
+   "name": "Insect Swarm",
+   "text": "Insect Swarm Talent 160 Mana 30 yd range Instant Requires Druid Requires level 60 The enemy target is swarmed by insects, decreasing their chance to hit by 2% and causing 324 Nature damage over 12 sec."
+  }
+ }
+}

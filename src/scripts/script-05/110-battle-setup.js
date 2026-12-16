@@ -80,7 +80,7 @@
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;
       const c = CLASSES[p.cls], sk = c.specs[p.spec] ? p.spec : c.def;
-      const pet = createPet(st, st.heroes[i], p.pet, st.heroes[i].neutralTraining ? c.specs[NEUTRAL_BASE_SPEC[p.cls]] : c.specs[sk], lvlFactor(p.level || lvl)), ps = c.specs[sk].passives, o = st.heroes[i]; if (pet && o.neutralTraining && (TRAINING_SHAPE[p.cls] || {}).pet) pet.atk *= TRAINING_SHAPE[p.cls].pet; /* owner 2026-11-28 (BAL-04/05): warlock 1-14 lost only 8-20% HP against two enemies */
+      const pet = createPet(st, st.heroes[i], p.pet), ps = c.specs[sk].passives, o = st.heroes[i]; /* Э7 К2: тело Classic уровня хозяина (090); прежний множитель беса ×0,33 в учебном наборе снят */
       if (pet && ps && !o.neutralTraining) {
         if (ps.some(function (x) { return x.id === 'unholy'; })) pet.atk *= 1.2;
         if (ps.some(function (x) { return x.id === 'frenzy'; })) pet.frenzy = true;

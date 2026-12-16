@@ -28,7 +28,7 @@
     put('arcane', 'moonfire starfire arcexplosion counterspell arcpower pom missiles arcshot');
     put('fire', 'fireball scorch fireblast combustion immotrap searing immolate conflag rainfire pfireball pfireshield');
     put('frost', 'frostbolt icebarrier cone blizzard frostnova');
-    put('shadow', 'mindflay swp mindblast vampembrace pscream shadowbolt agony deathcoil shadowburn corruption drainlife demonarmor feldom ptorment pconsume plash pseduction pspelllock');
+    put('shadow', 'mindflay swp mindblast vampembrace pscream shadowbolt agony deathcoil shadowburn corruption drainlife demonarmor feldom ptorment pconsume plash pseduction pspelllock ptainted');
     return m;
   })();
   const FX_ENEMY_SCHOOL = { bolt: 'nature', curse: 'shadow', molten: 'fire', heal: 'nature' }, FX_ENEMY_AI = { hexer: 'shadow', mystic: 'nature' };

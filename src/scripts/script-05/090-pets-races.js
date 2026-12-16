@@ -1,23 +1,33 @@
-  /* ===== Питомцы (чернокнижник и охотник): отдельное тело в бою, слот отряда не занимает ===== */
+  /* ===== Питомцы (чернокнижник и охотник): отдельное тело в бою, слот отряда не занимает =====
+     Э7, шаг К2: тело питомца — Classic 1.12 на уровне хозяина (CLASSIC.pet, src/core/classic-stats.js: pet_levelstats MaNGOS Zero —
+     бес 416, демон Бездны 1860, суккуб 1863, охотник Скверны 417, питомец охотника — запись 1): здоровье, мана, броня (+2 × ловкость),
+     сила атаки и удары за ход (6 с / время атаки 2,0 с), крит и уклонение 5% как у существа. Заклинания — ранги Classic уровня питомца
+     (CLASSIC.petSpellRank, src/generated/classic-pets.json); ниже уровня первого ранга заклинания у питомца нет. Ход питомца — те же 6 с:
+     мгновенное заклинание занимает 1,5 с общей перезарядки и не прерывает ударов, каст забирает свои секунды у ударов; перезарядка Classic
+     в ходах — вверх (12 с = 2 хода). Тип: imp — заклинатель (Огненная стрела, ближнего боя нет: держится на расстоянии), остальные — ближний бой. */
   const PETS = {
-    imp: { name: 'Бес', icon: '👿', hp: 0.45, atk: 0.9, armor: 0.05, spd: 104, crit: 0.08, type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненный залп', icon: '🔥' } },
-    voidwalker: { name: 'Демон Бездны', icon: '👹', hp: 1.2, atk: 0.45, armor: 0.30, spd: 100, crit: 0.05, type: 'phys', skills: ['ptorment', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
-    felhunter: { name: 'Охотник Скверны', icon: '🐕', hp: 0.8, atk: 0.75, armor: 0.10, spd: 106, crit: 0.08, type: 'phys', skills: ['pspelllock', 'pfelbite'], auto: { name: 'Укус', icon: '🦷' } },
-    succubus: { name: 'Суккуб', icon: '😈', hp: 0.75, atk: 0.85, armor: 0.08, spd: 107, crit: 0.10, type: 'magic', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
-    wolf: { name: 'Волк', icon: '🐺', hp: 0.9, atk: 0.8, armor: 0.12, spd: 108, crit: 0.10, type: 'phys', skills: ['pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
+    imp: { name: 'Бес', icon: '👿', type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненная стрела', icon: '🔥' } },
+    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
+    felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: 'Укус', icon: '🦷' } },
+    succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
+    wolf: { name: 'Волк', icon: '🐺', type: 'phys', skills: ['pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
   };
-  const PET_AUTO = 0.3, PET_REVIVE = { turns: 3, hp: 0.5 };
+  const PET_GCD = 1.5, PET_REVIVE = { turns: 3, hp: 0.5 };
+  /* Уровень, с которого питомец есть: классовый квест Classic, дающий призыв (quest_template; бес 1, демон Бездны 10, суккуб 20,
+     охотник Скверны 30, приручение охотника 10). Выбор демона ограничен им (владелец 2026-12-16), квесты на демонов — потом (PLAN). */
+  Object.keys(PETS).forEach(function (k) { PETS[k].level = CLASSIC.petSummonLevel(k); });
+  function petCd(skill) { const r = CLASSIC.petSpellRank(skill, CLASSIC.MAX_LEVEL); return Math.ceil(r.cd / CLASSIC.TURN_SECONDS); } /* перезарядка у всех рангов одна */
   Object.assign(SKILLS, {
-    pfireball: { name: 'Огненный шар', icon: '🔥', cd: 2, text: '130% урона цели' },
-    pfireshield: { name: 'Огненный щит', icon: '🛡️', cd: 5, text: 'Хозяин отражает огнём 30% своей атаки по каждому ударившему, 3 хода' },
-    ptorment: { name: 'Мучение', icon: '😡', cd: 2, text: '100% урона и много угрозы' },
-    pconsume: { name: 'Пожирание теней', icon: '🌑', cd: 5, text: 'Лечит питомца на 30% ХП' },
-    pspelllock: { name: 'Блокировка заклинаний', icon: '🚫', cd: 5, text: 'Обычный враг не использует умения 2 хода' },
-    pfelbite: { name: 'Укус', icon: '🦷', cd: 2, text: '130% урона цели' },
-    pseduction: { name: 'Соблазнение', icon: '💋', cd: 6, text: 'Обычный враг пропускает 2 хода' },
-    plash: { name: 'Бич боли', icon: '〰️', cd: 2, text: '140% урона цели' },
-    pbite: { name: 'Укус', icon: '🦷', cd: 2, text: '130% урона цели' },
-    phowl: { name: 'Яростный вой', icon: '📢', cd: 6, text: '+8% урона всей группе на 3 хода' },
+    pfireball: { name: 'Огненная стрела', icon: '🔥', cd: petCd('pfireball'), text: 'Огонь: урон ранга Classic, каст 2 с — до 3 за ход, пока есть мана' },
+    pfireshield: { name: 'Огненный щит', icon: '🛡️', cd: petCd('pfireshield'), text: 'На хозяине 3 мин: каждый удар ближнего боя по нему наносит ударившему урон огнём ранга (с 14 ур.)' },
+    ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по цели, без урона (с 10 ур.)' },
+    pconsume: { name: 'Поглощение теней', icon: '🌑', cd: petCd('pconsume'), text: 'Восстанавливает здоровье за 10 с; как в Classic, только вне боя (с 18 ур.)' },
+    pspelllock: { name: 'Запрет чар', icon: '🚫', cd: petCd('pspelllock'), text: 'Немота на 3 с (с 36 ур.)' },
+    ptainted: { name: 'Порченая кровь', icon: '🩸', cd: petCd('ptainted'), text: 'На себя на 1 мин: ударивший вплотную теряет силу атаки ранга на 10 с, до 5 раз (с 32 ур.)' },
+    pseduction: { name: 'Соблазн', icon: '💋', cd: petCd('pseduction'), text: 'Гуманоид не действует 15 с, урон снимает (с 26 ур.)' },
+    plash: { name: 'Плеть боли', icon: '〰️', cd: petCd('plash'), text: 'Урон тьмой ранга Classic (с 20 ур.)' },
+    pbite: { name: 'Укус', icon: '🦷', cd: petCd('pbite'), text: 'Урон ранга Classic, 35 ед. концентрации' },
+    phowl: { name: 'Яростный вой', icon: '📢', cd: petCd('phowl'), text: 'Отряд: следующий физический удар +урон ранга, 10 с (с 10 ур.)' },
   });
   /* ===== Расовые способности: у мейна, одна пассивка и (у трёх рас) одна активная с перезарядкой ===== */
   const RACES = {
@@ -60,13 +70,16 @@
     if (has('ignite') && type === 'magic' && tgt.hp > 0) addEffect(tgt, { kind: 'dot', mult: 0.2, turns: 3, src: src.id, name: 'Воспламенение', icon: '🔥' });
   }
   function targetsOf(st) { let hs = alive(st.heroes); const vis = hs.filter(function (h) { return !h.effects.some(function (f) { return f.kind === 'hidden'; }); }); if (vis.length) hs = vis; return hs.concat(st.petTargets ? alive(st.pets || []) : []); }
-  function createPet(st, owner, key, spec, f) {
+  /* Тело питомца на уровне хозяина (CLASSIC.pet). atk — средний урон ближнего боя за ход, как у врага; разброс — от мин. до макс. удара. */
+  function createPet(st, owner, key) {
     const d = PETS[key]; if (!d) return null;
-    const pb = protoPetBonus(st, owner);
-    const maxHp = Math.round(spec.hp * d.hp * f * (1 + pb));
+    const pb = protoPetBonus(st, owner), b = CLASSIC.pet(key, owner.level), focus = key === 'wolf';
+    const maxHp = Math.round(b.health * (1 + pb));
     const p = { id: 'p' + (st.uid++), side: 'hero', pet: true, owner: owner.id, ownerCls: owner.cls, level: owner.level, cls: 'pet', spec: key, ai: 'pet_' + key, name: d.name, specName: 'питомец', icon: d.icon, role: 'dd',
-      maxHp, hp: maxHp, atk: spec.atk * d.atk * f * ATKMUL * (1 + pb), armor: d.armor, spd: d.spd, crit: d.crit, threatMult: 1, type: d.type, healPow: 0,
-      skills: d.skills.slice(), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
+      maxHp, hp: maxHp, atk: b.perTurn * (1 + pb), spellSpread: (b.maxDamage - b.minDamage) / (b.maxDamage + b.minDamage), armor: 0, armorValue: b.armor, dodgeBase: CLASSIC.CREATURE_AVOIDANCE.dodge / 100,
+      spd: HERO_SPEED, crit: CLASSIC.CREATURE_AVOIDANCE.crit / 100, threatMult: 1, type: d.type, healPow: 0, attackTime: b.attackTime, body: b,
+      pwType: focus ? 'focus' : 'mana', maxPw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, pw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, baseMana: b.mana,
+      skills: d.skills.filter(function (s) { return CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
     st.pets.push(p);
     return p;
   }
@@ -82,38 +95,63 @@
       }
     });
   }
+  function petRoll(st, r, lv) { const lo = CLASSIC.rankAmount(r.min, lv), hi = CLASSIC.rankAmount(r.max, lv); return lo + st.rnd() * (hi - lo); }
+  function petCost(p, r) { return r.costPct ? Math.round(p.baseMana * r.costPct / 100) : r.cost; }
+  /* Ход питомца: 6 с. Сначала запас маны или концентрации за ход (CLASSIC.petManaPerTurn / petFocusPerTurn), затем заклинания по приоритету,
+     пока хватает секунд хода (каст или 1,5 с общей перезарядки), затем удары ближнего боя за секунды, не занятые кастом. */
   function petAct(st, p) {
     const foes = alive(st.enemies); if (!foes.length) return;
-    const owner = byId(st, p.owner), t = focusEnemy(st);
-    const sk = function (s) { return p.skills.indexOf(s) !== -1 && !p.cd[s]; };
-    const usep = function (s) { p.cd[s] = SKILLS[s].cd; emit(st, { t: 'skill', src: p.id, skill: s }); };
-    const weakest = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun' || f.kind === 'silence'; }); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-    const d = PETS[p.spec];
-    emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon });
-    damage(st, p, t, PET_AUTO, { type: d.type, auto: true, threatBonus: p.spec === 'voidwalker' ? 2 : 1 });
-    if (!alive(st.enemies).length) return;
-    const tt = focusEnemy(st);
+    const owner = byId(st, p.owner), lv = p.level, d = PETS[p.spec];
+    p.pw = Math.min(p.maxPw, p.pw + (p.pwType === 'focus' ? CLASSIC.petFocusPerTurn() : CLASSIC.petManaPerTurn(p.body.stats.spi)));
+    let left = CLASSIC.TURN_SECONDS, casting = 0;
+    const rankOf = function (s) { return p.skills.indexOf(s) !== -1 && !p.cd[s] ? CLASSIC.petSpellRank(s, lv) : null; };
+    const usep = function (s, r) {
+      const t = Math.max(PET_GCD, r ? r.cast : 0); if (left < t - 1e-9) return false;
+      if (r) { const c = petCost(p, r); if (p.pw < c) return false; p.pw -= c; }
+      left -= t; if (r && r.cast) casting += r.cast;
+      p.cd[s] = SKILLS[s].cd; emit(st, { t: 'skill', src: p.id, skill: s }); return true;
+    };
+    const target = function () { return focusEnemy(st) || alive(st.enemies)[0]; };
+    const spell = function (s, r, t, type) { if (t && t.hp > 0) damage(st, p, t, 1, { type: type, skill: s, flat: petRoll(st, r, lv) }); };
+    const free = function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun' || f.kind === 'silence'; }); };
     switch (p.spec) {
-      case 'imp':
-        if (sk('pfireshield') && owner && owner.hp > 0 && pct(owner) < 0.85 && !owner.effects.some(function (f) { return f.kind === 'reflect'; })) { usep('pfireshield'); addEffect(owner, { kind: 'reflect', amt: 0.3, turns: 3, src: p.id, name: 'Огненный щит', icon: '🔥' }); emit(st, { t: 'buff', tgt: owner.id }); return; }
-        if (sk('pfireball')) { usep('pfireball'); damage(st, p, tt, 1.3, { type: 'magic' }); }
-        return;
-      case 'voidwalker':
-        if (sk('pconsume') && pct(p) < 0.5) { usep('pconsume'); heal(st, p, p, p.maxHp * 0.3, { noCrit: true }); return; }
-        if (sk('ptorment')) { usep('ptorment'); damage(st, p, tt, 1.0, { threatBonus: 3 }); }
-        return;
-      case 'felhunter':
-        if (sk('pspelllock') && weakest) { usep('pspelllock'); addEffect(weakest, { kind: 'silence', turns: 2, src: p.id, name: 'Блокировка заклинаний', icon: '🚫' }); emit(st, { t: 'debuff', tgt: weakest.id }); return; }
-        if (sk('pfelbite')) { usep('pfelbite'); damage(st, p, tt, 1.3); }
-        return;
-      case 'succubus':
-        if (sk('pseduction') && weakest) { usep('pseduction'); addEffect(weakest, { kind: 'stun', turns: 2, src: p.id, name: 'Соблазнение', icon: '💋' }); emit(st, { t: 'debuff', tgt: weakest.id }); return; }
-        if (sk('plash')) { usep('plash'); damage(st, p, tt, 1.4, { type: 'magic' }); }
-        return;
-      case 'wolf':
-        if (sk('phowl') && owner && owner.hp > 0 && !owner.effects.some(function (f) { return f.kind === 'howl'; })) { usep('phowl'); alive(st.heroes).forEach(function (h) { addEffect(h, { kind: 'howl', turns: 3, src: p.id, name: 'Яростный вой', icon: '📢' }); }); return; }
-        if (sk('pbite')) { usep('pbite'); damage(st, p, tt, 1.3); }
-        return;
+      case 'imp': {
+        let r = rankOf('pfireshield');
+        if (r && owner && owner.hp > 0 && !owner.effects.some(function (f) { return f.kind === 'reflect' && f.src === p.id; }) && usep('pfireshield', r)) {
+          addEffect(owner, { kind: 'reflect', flat: CLASSIC.rankAmount(r.min, lv), dtype: 'magic', school: 'fire', meleeOnly: true, sec: r.secs, src: p.id, name: SKILLS.pfireshield.name, icon: SKILLS.pfireshield.icon }); emit(st, { t: 'buff', tgt: owner.id });
+        }
+        r = rankOf('pfireball');
+        while (r && alive(st.enemies).length && usep('pfireball', r)) spell('pfireball', r, target(), 'magic');
+        return; /* бес не бьёт вплотную: держится на расстоянии и кастует (Classic) */
+      }
+      case 'voidwalker': { /* Поглощение теней в Classic — только вне боя: в бою не применяется (вопрос владельцу) */
+        const r = rankOf('ptorment'), t = target();
+        if (r && t && t.aggro !== p.id && usep('ptorment', r)) { addThreat(t, p, r.threat); refreshAggro(st, t); emit(st, { t: 'debuff', tgt: t.id }); }
+        break;
+      }
+      case 'felhunter': {
+        const r = rankOf('pspelllock'), w = foes.filter(free).sort(function (a, b) { return b.atk - a.atk; })[0];
+        if (r && w && usep('pspelllock', r)) { addEffect(w, { kind: 'silence', sec: r.silence, src: p.id, name: SKILLS.pspelllock.name, icon: SKILLS.pspelllock.icon }); emit(st, { t: 'debuff', tgt: w.id }); }
+        const tb = rankOf('ptainted');
+        if (tb && !p.effects.some(function (f) { return f.kind === 'tainted'; }) && usep('ptainted', tb)) { addEffect(p, { kind: 'tainted', ap: CLASSIC.rankAmount(tb.ap, lv), apSecs: tb.apSecs, stacks: tb.stacks, sec: tb.secs, src: p.id, name: SKILLS.ptainted.name, icon: SKILLS.ptainted.icon }); emit(st, { t: 'buff', tgt: p.id }); }
+        break;
+      }
+      case 'succubus': {
+        const t = target(), r = rankOf('pseduction');
+        const w = r && foes.length > 1 ? foes.filter(function (e) { return e !== t && free(e) && creatureOf(e) === 'humanoid'; }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* только гуманоиды; не цель отряда — урон снимает */
+        if (w && usep('pseduction', r)) { addEffect(w, { kind: 'stun', sec: r.secs, brk: true, src: p.id, name: SKILLS.pseduction.name, icon: SKILLS.pseduction.icon }); emit(st, { t: 'debuff', tgt: w.id }); }
+        const l = rankOf('plash');
+        if (l && usep('plash', l)) spell('plash', l, target(), 'magic');
+        break;
+      }
+      case 'wolf': {
+        const h = rankOf('phowl');
+        if (h && owner && owner.hp > 0 && !owner.effects.some(function (f) { return f.kind === 'howl'; }) && usep('phowl', h)) alive(st.heroes).forEach(function (x) { if (!x.dummy) addEffect(x, { kind: 'howl', amt: Math.round(petRoll(st, h, lv)), sec: h.secs, src: p.id, name: SKILLS.phowl.name, icon: SKILLS.phowl.icon }); });
+        const b = rankOf('pbite');
+        if (b && usep('pbite', b)) spell('pbite', b, target(), 'phys');
+        break;
+      }
     }
+    const secs = CLASSIC.TURN_SECONDS - casting, t = target();
+    if (secs > 0 && t && t.hp > 0) { emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon }); damage(st, p, t, 1, { type: 'phys', auto: true, secs: secs }); }
   }
-
