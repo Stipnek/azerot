@@ -22,3 +22,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 - Acceptance «worst spec ≥70% vs two enemies of its level» — the warrior is still below; repeat after LOOT-04/05, LOOT-02 and Э9 (owner 2026-12-14).
 - Vendor shields (`vendorGear`) carry no block and no shield flag — LOOT-04 replaces them.
 - Э7 (five old classes), К3/К4/К7, Б3 remainder, X17 for other classes — as in PLAN «Сейчас» and «Висящие хвосты».
+
+## Offline data for Э7 (2026-12-16, network session)
+- PR #145 is merged (main 38e5256); the "open" note above is stale.
+- `scripts/data/classic-class-trainers.json`: trainers of the five classes (mage 5497, rogue 917, hunter 5516, warlock 906, druid 5504; MaNGOS Zero), teach spell → learned spell (792), learned spells per class, pet skill lines (warlock demons and hunter families → spell ids).
+- `scripts/data/classic-class-spell-misc.json`: 1137 spells, durations, cast/range indexes, effects (base points, aura, period, trigger) from client tables.
+- Not saved (limit ran out): Wowhead tooltips for 461 spells (texts). Numbers come from effects (EffectBasePoints+1 … +DieSides); texts in the next network session.
