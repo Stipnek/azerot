@@ -37,7 +37,7 @@ ok('data: pet_levelstats rows as the database gives them (dips kept)', () => {
 ok('formulas: armor + 2 x agility, attack power, swing = level +- level/4 + AP / 14 x 2.0', () => {
   const w = C.pet('wolf', 60);
   assert.equal(w.health, 3052); assert.equal(w.armor, 3814 + 200); assert.equal(w.attackPower, 2 * 136 - 20);
-  near(w.minDamage, 60 - 15 + 252 / 14 * 2, 'wolf 60 min'); near(w.maxDamage, 60 + 15 + 252 / 14 * 2, 'wolf 60 max');
+  near(w.minDamage, (60 - 15 + 252 / 14 * 2) * 1.25, 'wolf 60 min, happy x1.25'); near(w.maxDamage, (60 + 15 + 252 / 14 * 2) * 1.25, 'wolf 60 max, happy x1.25');
   near(w.perTurn, (w.minDamage + w.maxDamage) / 2 * 3, 'three 2.0 s swings a turn');
   const i = C.pet('imp', 13), r = data.pets.imp.levels[12];
   assert.equal(i.attackPower, r[3] - 10, 'imp: strength - 10');
@@ -75,7 +75,9 @@ ok('engine: the pet body is the Classic one at the owner level, no old multiplie
   assert.equal(p.crit, 0.05); assert.equal(p.dodgeBase, 0.05); assert.equal(p.pwType, 'focus'); assert.equal(p.pw, 100);
   const imp = battle('warlock', 'imp', 5).pets[0];
   assert.equal(imp.maxHp, C.pet('imp', 5).health, 'no x0.33 of the training kit'); assert.deepEqual([...imp.skills], ['pfireball']);
-  assert.deepEqual([...battle('warlock', 'felhunter', 20).pets[0].skills], ['pfelbite'], 'Spell Lock from 36');
+  assert.deepEqual([...battle('warlock', 'felhunter', 31).pets[0].skills], [], 'Tainted Blood from 32, Spell Lock from 36');
+  assert.deepEqual([...battle('warlock', 'felhunter', 36).pets[0].skills], ['ptainted', 'pspelllock']);
+  assert.deepEqual(Object.fromEntries(Object.entries(B.PETS).map(([k, d]) => [k, d.level])), { imp: 1, voidwalker: 10, felhunter: 30, succubus: 20, wolf: 10 }, 'pets from their class quests');
 });
 
 ok('engine: imp casts Firebolt for the turn (2 s casts), pays mana, buffs the owner with Fire Shield', () => {
@@ -116,6 +118,17 @@ ok('engine: Seduction only on a humanoid that is not the focus, broken by damage
   assert.equal(!!sed(st.enemies[1]), false, 'damage breaks it');
   const st2 = battle('warlock', 'succubus', 30, ['timberWolf', 'timberWolf']); B.petAct(st2, st2.pets[0]);
   assert.equal(st2.enemies.some(e => e.effects.some(f => f.name === B.SKILLS.pseduction.name)), false, 'beasts are not seduced');
+});
+
+ok('engine: Tainted Blood takes attack power from each strike of the attacker, up to 5 stacks', () => {
+  const st = battle('warlock', 'felhunter', 40), p = st.pets[0], e = st.enemies[0];
+  B.petAct(st, p);
+  const tb = p.effects.find(f => f.kind === 'tainted'); assert.equal(tb.ap, 23); assert.equal(tb.sec, 60);
+  st.rnd = () => 0.5; p.hp = p.maxHp; const share0 = B.demoShare(e);
+  B.creatureSchools.damage(st, e, p, 1, { noCrit: true });
+  const f = e.effects.find(x => x.kind === 'taint'); assert.equal(f.stacks, 3, 'three 2.0 s strikes a turn'); assert.equal(f.sec, 10);
+  B.creatureSchools.damage(st, e, p, 1, { noCrit: true }); assert.equal(f.stacks, 5, 'at most 5');
+  near(B.demoShare(e), Math.max(0, 1 - Math.min(e.meleeAP, 23 * 5) * 6 / 14 / e.atk), 'minus attack power / 14 per second'); assert.equal(share0, 1);
 });
 
 ok('engine: whole fights end for every pet at 1-60', () => {

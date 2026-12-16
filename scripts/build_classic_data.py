@@ -978,11 +978,15 @@ PET_STAT_COLS = ('hp', 'mana', 'armor', 'str', 'agi', 'sta', 'inte', 'spi')
 #   strike "causes N Fire damage to the attacker" per strike (Fire Shield);    over "recovering N health over T sec" (Consume Shadows);
 #   threat the threat of SPELL_EFFECT_THREAT (63) from the client effect (Torment: the tooltip gives no number);
 #   silence "Silences the enemy for N sec" (Spell Lock);   cost  level, cost and duration only (Seduction).
-# The felhunter's 'pfelbite' has no Classic spell (the Classic felhunter has no bite): it stays as it is, an owner question (rule 14).
+#   taint  "the attacker will lose N melee attack power for T sec. Stacks up to S" (Tainted Blood; owner 2026-12-16: instead of the
+#          felhunter's invented bite).
+# The level a pet is first had: the class quest of quest_template that rewards its summon spell (RewSpell; the lowest MinLevel):
+# Summon Imp 688, Voidwalker 697, Succubus 712, Felhunter 691 (warlock quests «The Binding»), Taming the Beast 23356 (hunter).
+PET_SUMMON = {'imp': 688, 'voidwalker': 697, 'succubus': 712, 'felhunter': 691, 'wolf': 23356}
 PET_SPELLS = {
     'pfireball': ('Pet - Imp', 'Firebolt', 'range'), 'pfireshield': ('Pet - Imp', 'Fire Shield', 'strike'),
     'ptorment': ('Pet - Voidwalker', 'Torment', 'threat'), 'pconsume': ('Pet - Voidwalker', 'Consume Shadows', 'over'),
-    'pspelllock': ('Pet - Felhunter', 'Spell Lock', 'silence'), 'pseduction': ('Pet - Succubus', 'Seduction', 'cost'),
+    'pspelllock': ('Pet - Felhunter', 'Spell Lock', 'silence'), 'ptainted': ('Pet - Felhunter', 'Tainted Blood', 'taint'), 'pseduction': ('Pet - Succubus', 'Seduction', 'cost'),
     'plash': ('Pet - Succubus', 'Lash of Pain', 'hit'), 'pbite': ('Pet - Wolf', 'Bite', 'range'), 'phowl': ('Pet - Wolf', 'Furious Howl', 'range'),
 }
 
@@ -1035,6 +1039,9 @@ def pet_rank(sid, tip, misc, mode):
     elif mode == 'threat':
         e = next(e for e in effects if e['Effect'] == '63')  # SPELL_EFFECT_THREAT
         out['threat'] = effect_amount(e)[1]
+    elif mode == 'taint':
+        m = re.search(r'lose ' + NUM + r' melee attack power for (\d+) sec\. Stacks up to (\d+) times', body)
+        out['ap'], out['apSecs'], out['stacks'] = tooltip_number(m), int(m.group(7)), int(m.group(8))
     elif mode == 'silence':
         m = re.search(r'Silences the enemy for (\d+) sec', body)
         out['silence'] = int(m.group(1))
@@ -1046,14 +1053,18 @@ def build_pets(texts):
     spells: {skill: {name, mode, ranks}}} (STAT-01 E7 step K2)."""
     rows = sql_rows(texts['pet_levelstats'], 'pet_levelstats')
     creatures = {int(r['Entry']): r for r in sql_rows(texts['creature_template'], 'creature_template')}
+    quests = sql_rows(texts['quest_template'], 'quest_template')
     pets = {}
     for key, (entry, creature) in PET_ENTRIES.items():
+        got = [int(q['MinLevel']) for q in quests if int(q['RewSpell']) == PET_SUMMON[key]]
+        if not got:
+            raise SystemExit(f'{key}: no quest rewards spell {PET_SUMMON[key]}')
         mine = sorted((r for r in rows if int(r['creature_entry']) == entry), key=lambda r: int(r['level']))
         if [int(r['level']) for r in mine] != list(range(1, 61)):
             raise SystemExit(f'pet_levelstats {entry}: levels are not 1-60')
         c = creatures[creature]
         pets[key] = {'entry': entry, 'creature': creature, 'name': c['Name'], 'attackTime': int(c['MeleeBaseAttackTime']) / 1000,
-                     'school': SCHOOLS[int(c['DamageSchool'])], 'levels': [[int(r[k]) for k in PET_STAT_COLS] for r in mine]}
+                     'school': SCHOOLS[int(c['DamageSchool'])], 'level': min(got), 'levels': [[int(r[k]) for k in PET_STAT_COLS] for r in mine]}
     lines = json.loads(CLASS_TRAINERS_DATA.read_text(encoding='utf-8'))['petSkillLines']
     misc = json.loads(PET_SPELL_MISC.read_text(encoding='utf-8'))['spells']
     tips = json.loads(PET_TOOLTIPS.read_text(encoding='utf-8'))['spells']
@@ -1066,7 +1077,7 @@ def build_pets(texts):
         spells[skill] = {'name': name, 'mode': mode, 'ranks': [dict(r, rank=i) for i, r in enumerate(ranks, 1)]}
     return {'about': 'Classic 1.12 pets from MaNGOS Zero pet_levelstats and creature_template, pet spells from the client tables and Wowhead '
                      '(scripts/build_classic_data.py; formulas: src/core/classic-stats.js). levels: [hp, mana, armor, str, agi, sta, int, spi].',
-            'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES[k][0] for k in ('pet_levelstats', 'creature_template')],
+            'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES[k][0] for k in ('pet_levelstats', 'creature_template', 'quest_template')],
                        'spells': [str(p.relative_to(ROOT)) for p in (CLASS_TRAINERS_DATA, PET_SPELL_MISC, PET_TOOLTIPS)]},
             'pets': pets, 'spells': spells}
 

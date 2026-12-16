@@ -240,6 +240,11 @@
     if (src.proto) protoAfterHit(st, src, tgt, mult, opt, crit, dealt);
     if (src.side === 'hero' && !opt.dot && !opt.refl && dealt > 0 && src.effects.some(function (f) { return f.kind === 'vemb'; })) alive(st.heroes).forEach(function (x) { heal(st, src, x, dealt * (src.vembPct || 0.10), { noCrit: true }); });
     if (tgt.side === 'hero' && src.side === 'enemy' && !opt.dot && !opt.refl && src.hp > 0 && type !== 'magic') retaliate(st, tgt, src);
+    if (tgt.pet && src.side === 'enemy' && !opt.dot && !opt.refl && src.hp > 0 && type !== 'magic') { /* Порченая кровь (Э7 К2): каждый удар врага за ход — слой −силы атаки ранга, до 5, 10 с */
+      const tb = tgt.effects.find(function (f) { return f.kind === 'tainted'; });
+      if (tb) { const n = Math.round(CLASSIC.swingsPerTurn(src.attackTime || 2)), f = src.effects.find(function (x) { return x.kind === 'taint' && x.src === tgt.id; });
+        if (f) { f.stacks = Math.min(tb.stacks, f.stacks + n); f.sec = tb.apSecs; } else addEffect(src, { kind: 'taint', ap: tb.ap, stacks: Math.min(tb.stacks, n), sec: tb.apSecs, src: tgt.id, name: tb.name, icon: tb.icon }); }
+    }
     if (tgt.side === 'hero' && src.side === 'enemy' && !opt.dot && !opt.refl && src.hp > 0) { tgt.effects.filter(function (f) { return f.kind === 'reflect' && (!f.meleeOnly || type !== 'magic'); }).forEach(function (rfl) { if (tgt.hp > 0 && src.hp > 0) damage(st, tgt, src, rfl.flat !== undefined ? CLASSIC.swingsPerTurn(src.attackTime || 2) : rfl.amt, { type: rfl.dtype || 'magic', refl: true, noCrit: true, flat: rfl.flat, school: rfl.school }); /* flat: Огненный щит беса — урон ранга за каждый удар; удар врага в движке — весь его ход (6 с / время атаки) */ }); }
     if (st.pal) paladinAfterHit(st, src, tgt, opt, type, crit, dealt); /* печати, Правосудия, Аура воздаяния, таланты паладина (227) */
     if (src.side === 'hero' && !opt.dot && dealt > 0 && type !== 'magic' && src.hp > 0) bloodthirstHeal(st, src, opt);

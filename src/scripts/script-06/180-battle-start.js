@@ -1,20 +1,23 @@
   let run = null, autoTimer = null;
   const PET_CHOICE = ['imp', 'voidwalker', 'felhunter', 'succubus'];
   function petFree(k) { return hLevel(k) >= PET_SELECTION_LEVEL || S.allSpecs; }
+  /* Демон — с уровня классового квеста Classic, который его даёт (B.PETS[..].level: демон Бездны 10, суккуб 20, охотник Скверны 30; владелец 2026-12-16). */
+  function petOpen(k, pet) { return S.allSpecs || hLevel(k) >= B.PETS[pet].level; }
   function petFor(k) {
     const cls = clsOf(k), ch = S.hero && S.hero.pets && S.hero.pets[k];
     if (cls === 'hunter') return petFree(k) && ch === 'none' ? null : 'wolf';
     if (cls !== 'warlock') return null;
-    return petFree(k) && PET_CHOICE.indexOf(ch) !== -1 ? ch : 'imp';
+    return petFree(k) && PET_CHOICE.indexOf(ch) !== -1 && petOpen(k, ch) ? ch : 'imp';
   }
   /* Блок «Питомец»: кнопки выбора у охотника и чернокнижника, как в WoW переключаются свободно с 10 уровня. */
   function petPanel(k, wide) {
     const cls = clsOf(k); if (cls !== 'hunter' && cls !== 'warlock') return '';
-    const pk = petFor(k), pd = pk && B.PETS[pk], opts = cls === 'hunter' ? ['wolf', 'none'] : PET_CHOICE;
+    const pk = petFor(k), pd = pk && B.PETS[pk], opts = cls === 'hunter' ? ['wolf', 'none'] : PET_CHOICE.filter(function (o) { return petOpen(k, o); }), shut = cls === 'warlock' ? PET_CHOICE.filter(function (o) { return !petOpen(k, o); }).sort(function (a, b) { return B.PETS[a].level - B.PETS[b].level; }) : [];
     let h = '<p class="sect">Питомец: ' + esc(pd ? pd.name : 'без питомца') + '</p>';
     h += petFree(k)
       ? '<div class="specs" role="group" aria-label="Питомец">' + opts.map(function (o) { return '<button class="sp" data-cpet="' + o + '" data-pk="' + k + '" aria-pressed="' + (o === 'none' ? !pk : pk === o) + '">' + (o === 'none' ? 'Без питомца' : esc(B.PETS[o].name)) + '</button>'; }).join('') + '</div>'
       : '<p class="hint">До ' + PET_SELECTION_LEVEL + ' уровня ' + (cls === 'hunter' ? 'волк' : 'только бес') + '. Выбор питомца откроется на ' + PET_SELECTION_LEVEL + ' уровне.</p>';
+    if (petFree(k) && shut.length) h += '<p class="hint">' + shut.map(function (o) { return esc(B.PETS[o].name) + ' — с ' + B.PETS[o].level + ' ур.'; }).join(', ') + '</p>';
     if (pd) h += '<ul class="sklist">' + pd.skills.map(function (x) { const d = B.SKILLS[x]; return '<li>' + wowIcon(d) + ' <b>' + esc(d.name) + '</b> <small>' + skillCdTxt(x) + '</small><br><span class="hint">' + esc(d.text) + '</span></li>'; }).join('') + '</ul>';
     return wide ? '<div class="box">' + h + '</div>' : '<div class="pbox">' + h + '</div>';
   }

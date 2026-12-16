@@ -8,13 +8,14 @@
   const PETS = {
     imp: { name: 'Бес', icon: '👿', type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненная стрела', icon: '🔥' } },
     voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
-    felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['pspelllock', 'pfelbite'], auto: { name: 'Укус', icon: '🦷' } },
+    felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: 'Укус', icon: '🦷' } },
     succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
     wolf: { name: 'Волк', icon: '🐺', type: 'phys', skills: ['pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
   };
   const PET_GCD = 1.5, PET_REVIVE = { turns: 3, hp: 0.5 };
-  /* 'pfelbite' — не Classic (у охотника Скверны 1.12 укуса нет): один удар ×1,3, вопрос владельцу (правило 14). */
-  const PET_FELBITE = { mult: 1.3, cd: 2 };
+  /* Уровень, с которого питомец есть: классовый квест Classic, дающий призыв (quest_template; бес 1, демон Бездны 10, суккуб 20,
+     охотник Скверны 30, приручение охотника 10). Выбор демона ограничен им (владелец 2026-12-16), квесты на демонов — потом (PLAN). */
+  Object.keys(PETS).forEach(function (k) { PETS[k].level = CLASSIC.petSummonLevel(k); });
   function petCd(skill) { const r = CLASSIC.petSpellRank(skill, CLASSIC.MAX_LEVEL); return Math.ceil(r.cd / CLASSIC.TURN_SECONDS); } /* перезарядка у всех рангов одна */
   Object.assign(SKILLS, {
     pfireball: { name: 'Огненная стрела', icon: '🔥', cd: petCd('pfireball'), text: 'Огонь: урон ранга Classic, каст 2 с — до 3 за ход, пока есть мана' },
@@ -22,7 +23,7 @@
     ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по цели, без урона (с 10 ур.)' },
     pconsume: { name: 'Поглощение теней', icon: '🌑', cd: petCd('pconsume'), text: 'Восстанавливает здоровье за 10 с; как в Classic, только вне боя (с 18 ур.)' },
     pspelllock: { name: 'Запрет чар', icon: '🚫', cd: petCd('pspelllock'), text: 'Немота на 3 с (с 36 ур.)' },
-    pfelbite: { name: 'Укус', icon: '🦷', cd: PET_FELBITE.cd, text: '130% урона одного удара (не Classic: вопрос владельцу)' },
+    ptainted: { name: 'Порченая кровь', icon: '🩸', cd: petCd('ptainted'), text: 'На себя на 1 мин: ударивший вплотную теряет силу атаки ранга на 10 с, до 5 раз (с 32 ур.)' },
     pseduction: { name: 'Соблазн', icon: '💋', cd: petCd('pseduction'), text: 'Гуманоид не действует 15 с, урон снимает (с 26 ур.)' },
     plash: { name: 'Плеть боли', icon: '〰️', cd: petCd('plash'), text: 'Урон тьмой ранга Classic (с 20 ур.)' },
     pbite: { name: 'Укус', icon: '🦷', cd: petCd('pbite'), text: 'Урон ранга Classic, 35 ед. концентрации' },
@@ -78,7 +79,7 @@
       maxHp, hp: maxHp, atk: b.perTurn * (1 + pb), spellSpread: (b.maxDamage - b.minDamage) / (b.maxDamage + b.minDamage), armor: 0, armorValue: b.armor, dodgeBase: CLASSIC.CREATURE_AVOIDANCE.dodge / 100,
       spd: HERO_SPEED, crit: CLASSIC.CREATURE_AVOIDANCE.crit / 100, threatMult: 1, type: d.type, healPow: 0, attackTime: b.attackTime, body: b,
       pwType: focus ? 'focus' : 'mana', maxPw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, pw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, baseMana: b.mana,
-      skills: d.skills.filter(function (s) { return s === 'pfelbite' || CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
+      skills: d.skills.filter(function (s) { return CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
     st.pets.push(p);
     return p;
   }
@@ -131,7 +132,8 @@
       case 'felhunter': {
         const r = rankOf('pspelllock'), w = foes.filter(free).sort(function (a, b) { return b.atk - a.atk; })[0];
         if (r && w && usep('pspelllock', r)) { addEffect(w, { kind: 'silence', sec: r.silence, src: p.id, name: SKILLS.pspelllock.name, icon: SKILLS.pspelllock.icon }); emit(st, { t: 'debuff', tgt: w.id }); }
-        if (p.skills.indexOf('pfelbite') !== -1 && !p.cd.pfelbite && usep('pfelbite', null)) damage(st, p, target(), PET_FELBITE.mult * p.attackTime / CLASSIC.TURN_SECONDS);
+        const tb = rankOf('ptainted');
+        if (tb && !p.effects.some(function (f) { return f.kind === 'tainted'; }) && usep('ptainted', tb)) { addEffect(p, { kind: 'tainted', ap: CLASSIC.rankAmount(tb.ap, lv), apSecs: tb.apSecs, stacks: tb.stacks, sec: tb.secs, src: p.id, name: SKILLS.ptainted.name, icon: SKILLS.ptainted.icon }); emit(st, { t: 'buff', tgt: p.id }); }
         break;
       }
       case 'succubus': {

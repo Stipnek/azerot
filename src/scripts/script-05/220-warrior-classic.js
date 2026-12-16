@@ -49,10 +49,11 @@
      от силы атаки — min(X, сила атаки шаблона) / 14 за секунду атаки (Creature::UpdateDamagePhysical, сила атаки не ниже 0), то есть
      −min(X, AP) × 6 / 14 за ход 6 с. Доля урона, которая остаётся: 1 − снижение / урон за ход (особые удары — в той же доле). */
   function demoShare(e) {
-    const f = e.effects.find(function (x) { return x.kind === 'demo'; });
-    if (!f || !(e.atk > 0)) return 1;
-    const cut = Math.min(f.ap, e.meleeAP || 0) * CLASSIC.TURN_SECONDS / 14 * (f.cover === undefined ? 1 : f.cover);
-    return Math.max(0, 1 - cut / e.atk);
+    const f = e.effects.find(function (x) { return x.kind === 'demo'; }), cov = function (x) { return x.cover === undefined ? 1 : x.cover; };
+    const taint = e.effects.reduce(function (a, x) { return a + (x.kind === 'taint' ? x.ap * x.stacks * cov(x) : 0); }, 0); /* Порченая кровь охотника Скверны (Э7 К2) */
+    if ((!f && !taint) || !(e.atk > 0)) return 1;
+    const ap = Math.min(e.meleeAP || 0, (f ? Math.min(f.ap, e.meleeAP || 0) * cov(f) : 0) + taint);
+    return Math.max(0, 1 - ap * CLASSIC.TURN_SECONDS / 14 / e.atk);
   }
   /* Сильнейший крик одного вида на носителе (Classic: та же аура заменяется более сильной, слабая не ложится). */
   function shoutOn(u, kind, eff) {

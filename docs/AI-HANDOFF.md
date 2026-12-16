@@ -11,7 +11,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. Owner questions from the evidence (1–6): hunter pet happiness, the felhunter «Укус» (not Classic), acceptance 70%, demons by level, Consume Shadows in combat, warlock spell power to the demon.
+1. Owner answers 2026-12-16 done in the same PR: hunter pet always happy ×1.25, Tainted Blood instead of the felhunter bite, demons from their class quest level (UI choice). Open (evidence section «Решения владельца»): acceptance 70% (owner asked what it gives), Consume Shadows, demon spell power (MaNGOS has it, original 1.12 likely not), hunter pet from 10.
 2. After the owner's «да» on the K2 PR: Э7 by class, one PR each, in the order hunter, warlock, mage, druid, rogue — trainer kit and ranks to 60, talents, AI, durations in seconds (Х17), as for the warrior; data are offline in `scripts/data/` (tooltips: reduce `[ S03 …]` notes with `classic_text`). PLAN Х23 (pet revive, demon spell power, pet talents) goes into the hunter and warlock PRs.
 
 ## Open from earlier sessions
