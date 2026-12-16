@@ -295,4 +295,14 @@ ok('Sweeping Strikes as in Classic (12292): 30 rage, 30 s cooldown, the next 5 m
   assert.ok(!/case 'warrior_/.test(ai) && !/armsProtoAct/.test(w), 'every warrior goes through warriorTurn (spec §7)');
 });
 
+ok('Improved Cleave raises only the bonus of Cleave, 40/80/120% (12329/12950/20496), not the weapon blow', () => {
+  const L = 60, st = arena(L, ['riverpawRunt', 'riverpawRunt'], [W('fury', L, { talents: {} })]); st.test = true; st.series = []; st.hlog = []; st.rnd = () => 0.999;
+  const h = st.heroes[0], e = st.enemies[0]; e.hp = e.maxHp = 1e9;
+  const hit = r => { h.wt = Object.assign({}, h.wt, { impcleave: r }); return B.creatureSchools.damage(st, h, e, 1, { weapon: true, skill: 'cleave' }); };
+  const d0 = hit(0), d1 = hit(1), d3 = hit(3), bonus = num(B.resourceRank('cleave', L).bonus);
+  assert.equal(bonus, 50);
+  assert.ok(Math.abs((d3 - d0) - 3 * (d1 - d0)) <= 3, 'linear in ranks: ' + [d0, d1, d3]);
+  assert.ok(d1 > d0 && d3 / d0 < 1.3, 'only the bonus grows (the old rule gave the whole blow +30%): ' + d3 / d0);
+});
+
 console.log(`warrior ranks: ${n} groups passed`);
