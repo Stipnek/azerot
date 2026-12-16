@@ -10,15 +10,20 @@
     return petFree(k) && PET_CHOICE.indexOf(ch) !== -1 && petOpen(k, ch) ? ch : 'imp';
   }
   /* Блок «Питомец»: кнопки выбора у охотника и чернокнижника, как в WoW переключаются свободно с 10 уровня. */
+  /* Владелец 2026-12-16: все питомцы и их навыки видны списком, как навыки, с иконками WoW; недоступные — серые с уровнем, с которого откроются. */
+  const LOCKED_ROW = ' style="opacity:.55;filter:grayscale(1)"';
+  function petSkillLevel(x) { for (let l = 1; l <= B.classic.MAX_LEVEL; l++) if (B.classic.petSpellRank(x, l)) return l; return 0; }
   function petPanel(k, wide) {
     const cls = clsOf(k); if (cls !== 'hunter' && cls !== 'warlock') return '';
-    const pk = petFor(k), pd = pk && B.PETS[pk], opts = cls === 'hunter' ? ['wolf', 'none'] : PET_CHOICE.filter(function (o) { return petOpen(k, o); }), shut = cls === 'warlock' ? PET_CHOICE.filter(function (o) { return !petOpen(k, o); }).sort(function (a, b) { return B.PETS[a].level - B.PETS[b].level; }) : [];
+    const pk = petFor(k), pd = pk && B.PETS[pk], lv = hLevel(k), opts = cls === 'hunter' ? ['wolf'] : PET_CHOICE.slice().sort(function (a, b) { return B.PETS[a].level - B.PETS[b].level; });
     let h = '<p class="sect">Питомец: ' + esc(pd ? pd.name : 'без питомца') + '</p>';
-    h += petFree(k)
-      ? '<div class="specs" role="group" aria-label="Питомец">' + opts.map(function (o) { return '<button class="sp" data-cpet="' + o + '" data-pk="' + k + '" aria-pressed="' + (o === 'none' ? !pk : pk === o) + '">' + (o === 'none' ? 'Без питомца' : esc(B.PETS[o].name)) + '</button>'; }).join('') + '</div>'
-      : '<p class="hint">До ' + PET_SELECTION_LEVEL + ' уровня ' + (cls === 'hunter' ? 'волк' : 'только бес') + '. Выбор питомца откроется на ' + PET_SELECTION_LEVEL + ' уровне.</p>';
-    if (petFree(k) && shut.length) h += '<p class="hint">' + shut.map(function (o) { return esc(B.PETS[o].name) + ' — с ' + B.PETS[o].level + ' ур.'; }).join(', ') + '</p>';
-    if (pd) h += '<ul class="sklist">' + pd.skills.map(function (x) { const d = B.SKILLS[x]; return '<li>' + wowIcon(d) + ' <b>' + esc(d.name) + '</b> <small>' + skillCdTxt(x) + '</small><br><span class="hint">' + esc(d.text) + '</span></li>'; }).join('') + '</ul>';
+    if (!petFree(k)) h += '<p class="hint">До ' + PET_SELECTION_LEVEL + ' уровня ' + (cls === 'hunter' ? 'волк' : 'только бес') + '. Выбор питомца откроется на ' + PET_SELECTION_LEVEL + ' уровне.</p>';
+    h += '<ul class="sklist" role="group" aria-label="Питомец">' + opts.map(function (o) {
+      const on = pk === o, from = Math.max(B.PETS[o].level, PET_SELECTION_LEVEL), open = on || (petFree(k) && petOpen(k, o));
+      return '<li data-pet-option="' + o + '" data-available="' + open + '"' + (open ? '' : LOCKED_ROW) + '>' + petWowIcon(o) + ' <button class="sp" data-cpet="' + o + '" data-pk="' + k + '" aria-pressed="' + on + '"' + (open ? '' : ' disabled') + '>' + esc(B.PETS[o].name) + '</button> <small>' + (on ? 'выбран' : open ? '' : 'с ' + from + ' ур.') + '</small></li>';
+    }).join('') + '</ul>';
+    if (cls === 'hunter') h += '<p><button class="sp" data-cpet="none" data-pk="' + k + '" aria-pressed="' + !pk + '"' + (petFree(k) ? '' : ' disabled') + '>Без питомца</button>' + (petFree(k) ? '' : ' <small>с ' + PET_SELECTION_LEVEL + ' ур.</small>') + '</p>';
+    if (pd) h += '<ul class="sklist">' + pd.skills.map(function (x) { const d = B.SKILLS[x], from = petSkillLevel(x), open = !from || lv >= from; return '<li data-pet-skill="' + x + '" data-available="' + open + '"' + (open ? '' : LOCKED_ROW) + '>' + wowIcon(d) + ' <b>' + esc(d.name) + '</b> <small>' + (open ? skillCdTxt(x) : 'с ' + from + ' ур.') + '</small><br><span class="hint">' + esc(d.text) + '</span></li>'; }).join('') + '</ul>';
     return wide ? '<div class="box">' + h + '</div>' : '<div class="pbox">' + h + '</div>';
   }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
