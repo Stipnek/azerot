@@ -107,6 +107,19 @@ ok('engine: Furious Howl adds its rank to the next physical blow only', () => {
   assert.equal(h.effects.some(x => x.kind === 'howl'), false, 'the next physical blow spends it');
 });
 
+ok('engine: Consume Shadows in a fight below half health: 10 s channel over two turns, Classic rank (owner 2026-12-16)', () => {
+  const st = battle('warlock', 'voidwalker', 26), p = st.pets[0], r = C.petSpellRank('pconsume', 26), e = st.enemies[0];
+  p.hp = Math.round(p.maxHp * 0.6); B.petAct(st, p);
+  assert.equal(p.channel, undefined, 'not above half health');
+  p.hp = Math.round(p.maxHp * 0.3); p.pw = p.maxPw; const pw0 = p.pw, low = p.hp, ehp = e.hp;
+  st.events = []; B.petAct(st, p);
+  assert.equal(p.pw, pw0 - r.cost, 'mana once at the start'); assert.equal(p.hp, Math.min(p.maxHp, low + 3 * r.tick), 'three 2 s ticks in the first 6 s');
+  assert.equal(p.channel.ticks, 2); assert.equal(e.hp, ehp, 'no blow while channelling');
+  const mid = p.hp; B.petAct(st, p);
+  assert.equal(p.channel, undefined); assert.ok(p.pw >= pw0 - r.cost, 'no second cost');
+  assert.equal(p.hp, Math.min(p.maxHp, mid + 2 * r.tick), 'the last two ticks, then the rest of the turn as usual');
+});
+
 ok('engine: Seduction only on a humanoid that is not the focus, broken by damage', () => {
   const st = battle('warlock', 'succubus', 30, ['defiasThug', 'defiasThug']), p = st.pets[0];
   st.enemies[0].hp -= 1; // the focus: the lowest health
