@@ -27,4 +27,4 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 - PR #145 is merged (main 38e5256); the "open" note above is stale.
 - `scripts/data/classic-class-trainers.json`: trainers of the five classes (mage 5497, rogue 917, hunter 5516, warlock 906, druid 5504; MaNGOS Zero), teach spell → learned spell (792), learned spells per class, pet skill lines (warlock demons and hunter families → spell ids).
 - `scripts/data/classic-class-spell-misc.json`: 1137 spells, durations, cast/range indexes, effects (base points, aura, period, trigger) from client tables.
-- Not saved (limit ran out): Wowhead tooltips for 461 spells (texts). Numbers come from effects (EffectBasePoints+1 … +DieSides); texts in the next network session.
+- `scripts/data/classic-pet-spell-tooltips.json`: Wowhead tooltips of all 345 pet spells (K2 needs no network). Not saved: tooltips of the 461 class spells. Numbers come from effects (EffectBasePoints+1 … +DieSides); texts in the next network session.

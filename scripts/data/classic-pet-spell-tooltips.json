@@ -1,0 +1,1386 @@
+{
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); spell ids from petSkillLines in classic-class-trainers.json",
+ "retrieved": "2026-12-16",
+ "spells": {
+  "1742": {
+   "name": "Cower",
+   "text": "Cower 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 5 Cower, causing no damage but lowering your threat, making the enemy less likely to attack you."
+  },
+  "1747": {
+   "name": "Cower",
+   "text": "Cower 100 yd range Instant Requires Hunter Requires level 5"
+  },
+  "1748": {
+   "name": "Cower",
+   "text": "Cower 100 yd range Instant Requires Hunter Requires level 15"
+  },
+  "1749": {
+   "name": "Cower",
+   "text": "Cower 100 yd range Instant Requires Hunter Requires level 25"
+  },
+  "1750": {
+   "name": "Cower",
+   "text": "Cower 100 yd range Instant Requires Hunter Requires level 35"
+  },
+  "1751": {
+   "name": "Cower",
+   "text": "Cower 100 yd range Instant Requires Hunter Requires level 45"
+  },
+  "1753": {
+   "name": "Cower",
+   "text": "Cower 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 15 Cower, causing no damage but lowering your threat, making the enemy less likely to attack you."
+  },
+  "1754": {
+   "name": "Cower",
+   "text": "Cower 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 25 Cower, causing no damage but lowering your threat, making the enemy less likely to attack you."
+  },
+  "1755": {
+   "name": "Cower",
+   "text": "Cower 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 35 Cower, causing no damage but lowering your threat, making the enemy less likely to attack you."
+  },
+  "1756": {
+   "name": "Cower",
+   "text": "Cower 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 45 Cower, causing no damage but lowering your threat, making the enemy less likely to attack you."
+  },
+  "1853": {
+   "name": "Growl",
+   "text": "Growl 100 yd range Instant Requires Hunter Requires level 1 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "2649": {
+   "name": "Growl",
+   "text": "Growl 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 1 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "2947": {
+   "name": "Fire Shield",
+   "text": "Fire Shield 60 Mana 30 yd range Instant Requires Warlock Requires level 14 Surrounds the target in a shield of fire. Every strike against the target causes 5 Fire damage to the attacker. Lasts 3 min. The caster cannot cast Fire Shield on himself."
+  },
+  "2975": {
+   "name": "Claw",
+   "text": "Claw 100 yd range Instant Requires Hunter Requires level 32"
+  },
+  "2976": {
+   "name": "Claw",
+   "text": "Claw 100 yd range Instant Requires Hunter Requires level 40"
+  },
+  "2977": {
+   "name": "Claw",
+   "text": "Claw 100 yd range Instant Requires Hunter Requires level 48"
+  },
+  "2980": {
+   "name": "Claw",
+   "text": "Claw 100 yd range Instant Requires Hunter Requires level 1"
+  },
+  "2981": {
+   "name": "Claw",
+   "text": "Claw 100 yd range Instant Requires Hunter Requires level 8"
+  },
+  "2982": {
+   "name": "Claw",
+   "text": "Claw 100 yd range Instant Requires Hunter Requires level 16"
+  },
+  "3009": {
+   "name": "Claw",
+   "text": "Claw 25 Focus Melee Range Instant cast Requires Hunter Requires level 56 Claw the enemy, causing 43 to 59 damage."
+  },
+  "3010": {
+   "name": "Claw",
+   "text": "Claw 25 Focus Melee Range Instant cast Requires Hunter Requires level 48 Claw the enemy, causing 35 to 49 damage."
+  },
+  "3110": {
+   "name": "Firebolt",
+   "text": "Firebolt Level <!--lvl-->60 10 Mana 30 yd range 2 sec cast Requires Warlock Requires level 1 Deals <!--ppl3110:1:5:6:30-->7 to <!--ppl3110:1:5:8:30:1-->10 damage to a target."
+  },
+  "3666": {
+   "name": "Claw",
+   "text": "Claw 100 yd range Instant Requires Hunter Requires level 56"
+  },
+  "3667": {
+   "name": "Claw",
+   "text": "Claw 100 yd range Instant Requires Hunter Requires level 24"
+  },
+  "3716": {
+   "name": "Torment",
+   "text": "Torment 20 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warlock Requires level 10 Taunts the creature, increasing the chance that it will attack the Voidwalker."
+  },
+  "4187": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 1 Stamina increased by 3."
+  },
+  "4188": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 12 Stamina increased by 5."
+  },
+  "4189": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 18 Stamina increased by 7."
+  },
+  "4190": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 24 Stamina increased by 10."
+  },
+  "4191": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 30 Stamina increased by 13."
+  },
+  "4192": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 36 Stamina increased by 17."
+  },
+  "4193": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 42 Stamina increased by 21."
+  },
+  "4194": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 48 Stamina increased by 26."
+  },
+  "4195": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 10 Stamina increased by 3."
+  },
+  "4196": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 12 Stamina increased by 5."
+  },
+  "4197": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 18 Stamina increased by 7."
+  },
+  "4198": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 24 Stamina increased by 10."
+  },
+  "4199": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 30 Stamina increased by 13."
+  },
+  "4200": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 36 Stamina increased by 17."
+  },
+  "4201": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 42 Stamina increased by 21."
+  },
+  "4202": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 48 Stamina increased by 26."
+  },
+  "4511": {
+   "name": "Phase Shift",
+   "text": "Phase Shift Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires level 12 Shifts the imp out of phase with the world, making it unattackable unless it attacks."
+  },
+  "5041": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 54 Stamina increased by 32."
+  },
+  "5042": {
+   "name": "Great Stamina",
+   "text": "Great Stamina Requires Hunter Requires level 60 Stamina increased by 40."
+  },
+  "5048": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 54 Stamina increased by 32."
+  },
+  "5049": {
+   "name": "Great Stamina",
+   "text": "Great Stamina 100 yd range Instant Requires Hunter Requires level 60 Stamina increased by 40."
+  },
+  "5149": {
+   "name": "Beast Training",
+   "text": "Beast Training Instant Requires Hunter Requires level 10 Lets the Hunter train his pet with various abilities that he has learned."
+  },
+  "6280": {
+   "name": "Pet Hardiness",
+   "text": "Pet Hardiness Requires Hunter Increases the health of the pet by 20."
+  },
+  "6281": {
+   "name": "Pet Hardiness",
+   "text": "Pet Hardiness Melee Range Requires Hunter Requires level 1 Increases the health of the pet by 40."
+  },
+  "6282": {
+   "name": "Pet Hardiness",
+   "text": "Pet Hardiness Melee Range Requires Hunter Requires level 1 Increases the health of the pet by 80."
+  },
+  "6283": {
+   "name": "Pet Hardiness",
+   "text": "Pet Hardiness Melee Range Requires Hunter Requires level 1 Increases the health of the pet by 120."
+  },
+  "6286": {
+   "name": "Pet Hardiness",
+   "text": "Pet Hardiness Melee Range Requires Hunter Requires level 1 Increases the health of the pet by 180."
+  },
+  "6307": {
+   "name": "Blood Pact",
+   "text": "Blood Pact Level <!--lvl-->60 Instant Requires Warlock Requires level 4 Increases party members' Stamina by <!--ppl6307:4:14:2:10:1-->3."
+  },
+  "6311": {
+   "name": "Pet Aggression",
+   "text": "Pet Aggression Requires Hunter Increases the damage done by the pet by 1."
+  },
+  "6314": {
+   "name": "Pet Aggression",
+   "text": "Pet Aggression Requires Hunter Increases the damage done by the pet by 2."
+  },
+  "6315": {
+   "name": "Pet Aggression",
+   "text": "Pet Aggression Requires Hunter Increases the damage done by the pet by 4."
+  },
+  "6316": {
+   "name": "Pet Aggression",
+   "text": "Pet Aggression Requires Hunter Increases the damage done by the pet by 6."
+  },
+  "6317": {
+   "name": "Pet Aggression",
+   "text": "Pet Aggression Requires Hunter Increases the damage done by the pet by 8."
+  },
+  "6328": {
+   "name": "Pet Recovery",
+   "text": "Pet Recovery Requires Hunter Increases the pet's Spirit by 1. Must be trained using beast training."
+  },
+  "6331": {
+   "name": "Pet Recovery",
+   "text": "Pet Recovery Requires Hunter Increases the pet's Spirit by 2. Must be trained using beast training."
+  },
+  "6332": {
+   "name": "Pet Recovery",
+   "text": "Pet Recovery Requires Hunter Increases the pet's Spirit by 4. Must be trained using beast training."
+  },
+  "6333": {
+   "name": "Pet Recovery",
+   "text": "Pet Recovery Requires Hunter Increases the pet's Spirit by 6. Must be trained using beast training."
+  },
+  "6334": {
+   "name": "Pet Recovery",
+   "text": "Pet Recovery Requires Hunter Increases the pet's Spirit by 9. Must be trained using beast training."
+  },
+  "6358": {
+   "name": "Seduction",
+   "text": "Seduction 24% of base mana 30 yd range 1.5 sec cast Requires Warlock Requires level 26 Seduces the target, preventing all actions for up to 15 sec. Any damage caused will remove the effect. Only works against Humanoids."
+  },
+  "6360": {
+   "name": "Soothing Kiss",
+   "text": "Soothing Kiss 30 Mana Melee Range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Warlock Requires level 22 Soothes the target, increasing the chance that it will attack something else."
+  },
+  "6443": {
+   "name": "Pet Resistance",
+   "text": "Pet Resistance Requires Hunter Increases the pets Resistance to all Magic Schools by 3."
+  },
+  "6444": {
+   "name": "Pet Resistance",
+   "text": "Pet Resistance Requires Hunter Increases the pets Resistance to all Magic Schools by 6."
+  },
+  "6445": {
+   "name": "Pet Resistance",
+   "text": "Pet Resistance Requires Hunter Increases the pets Resistance to all Magic Schools by 9."
+  },
+  "6446": {
+   "name": "Pet Resistance",
+   "text": "Pet Resistance Requires Hunter Increases the pets Resistance to all Magic Schools by 12."
+  },
+  "6447": {
+   "name": "Pet Resistance",
+   "text": "Pet Resistance Requires Hunter Increases the pets Resistance to all Magic Schools by 15."
+  },
+  "7000": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "7370": {
+   "name": "Charge",
+   "text": "Charge 100 yd range Instant Requires Hunter Requires level 1"
+  },
+  "7371": {
+   "name": "Charge",
+   "text": "Charge Level <!--lvl-->60 35 Focus 8 - 25 yd range Instant cast <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Hunter Requires level 1 Charges an enemy, immobilizes it for 1 sec, and adds <!--ppl7371:1:6:50:200:1-->60 melee attack power to the boar's next attack."
+  },
+  "7799": {
+   "name": "Firebolt",
+   "text": "Firebolt Level <!--lvl-->60 20 Mana 30 yd range 2 sec cast Requires Warlock Requires level 8 Deals <!--ppl7799:8:13:12:40-->14 to <!--ppl7799:8:13:14:40:1-->16 damage to a target."
+  },
+  "7800": {
+   "name": "Firebolt",
+   "text": "Firebolt Level <!--lvl-->60 35 Mana 30 yd range 2 sec cast Requires Warlock Requires level 18 Deals <!--ppl7800:18:23:22:60-->25 to <!--ppl7800:18:23:26:60:1-->29 damage to a target."
+  },
+  "7801": {
+   "name": "Firebolt",
+   "text": "Firebolt Level <!--lvl-->60 50 Mana 30 yd range 2 sec cast Requires Warlock Requires level 28 Deals <!--ppl7801:28:33:33:70-->36 to <!--ppl7801:28:33:37:70:1-->41 damage to a target."
+  },
+  "7802": {
+   "name": "Firebolt",
+   "text": "Firebolt Level <!--lvl-->60 70 Mana 30 yd range 2 sec cast Requires Warlock Requires level 38 Deals <!--ppl7802:38:43:48:90-->52 to <!--ppl7802:38:43:54:90:1-->59 damage to a target."
+  },
+  "7804": {
+   "name": "Blood Pact",
+   "text": "Blood Pact Level <!--lvl-->60 20 yd range Instant Requires Warlock Requires level 14 Increases party members' Stamina by <!--ppl7804:14:24:7:20:1-->9."
+  },
+  "7805": {
+   "name": "Blood Pact",
+   "text": "Blood Pact Level <!--lvl-->60 20 yd range Instant Requires Warlock Requires level 26 Increases party members' Stamina by <!--ppl7805:26:36:16:30:1-->19."
+  },
+  "7809": {
+   "name": "Torment",
+   "text": "Torment 40 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warlock Requires level 20 Taunts the creature, increasing the chance that it will attack the Voidwalker. More effective than Torment (Rank 1)."
+  },
+  "7810": {
+   "name": "Torment",
+   "text": "Torment 65 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warlock Requires level 30 Taunts the creature, increasing the chance that it will attack the Voidwalker. More effective than Torment (Rank 2)."
+  },
+  "7811": {
+   "name": "Torment",
+   "text": "Torment 90 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warlock Requires level 40 Taunts the creature, increasing the chance that it will attack the Voidwalker. More effective than Torment (Rank 3)."
+  },
+  "7812": {
+   "name": "Sacrifice",
+   "text": "Sacrifice Level <!--lvl-->60 Unlimited range Instant Requires Warlock Requires level 16 Sacrifices the Voidwalker, giving its owner a shield that will absorb <!--ppl7812:16:22:305:230:1-->319 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage."
+  },
+  "7813": {
+   "name": "Soothing Kiss",
+   "text": "Soothing Kiss 50 Mana 10 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Warlock Requires level 34 Soothes the target, increasing the chance that it will attack something else. More effective than Soothing Kiss (Rank 1)."
+  },
+  "7814": {
+   "name": "Lash of Pain",
+   "text": "Lash of Pain 65 Mana Melee Range Instant <!--cooldownText-->12 sec cooldown<!--cooldownText--><!--baseCooldown:12 sec cooldown--> Requires Warlock Requires level 20 An instant attack that lashes the target, causing 33 Shadow damage."
+  },
+  "7815": {
+   "name": "Lash of Pain",
+   "text": "Lash of Pain 80 Mana Melee Range Instant <!--cooldownText-->12 sec cooldown<!--cooldownText--><!--baseCooldown:12 sec cooldown--> Requires Warlock Requires level 28 An instant attack that lashes the target, causing 44 Shadow damage."
+  },
+  "7816": {
+   "name": "Lash of Pain",
+   "text": "Lash of Pain 105 Mana Melee Range Instant <!--cooldownText-->12 sec cooldown<!--cooldownText--><!--baseCooldown:12 sec cooldown--> Requires Warlock Requires level 36 An instant attack that lashes the target, causing 60 Shadow damage."
+  },
+  "7870": {
+   "name": "Lesser Invisibility",
+   "text": "Lesser Invisibility 100 Mana Instant Requires Warlock Requires level 32 Gives your summoned demon Lesser Invisibility for up to 5 min. This spell can only be used out of combat."
+  },
+  "8316": {
+   "name": "Fire Shield",
+   "text": "Fire Shield 90 Mana 30 yd range Instant Requires Warlock Requires level 24 Surrounds the target in a shield of fire. Every strike against the target causes 7 Fire damage to the attacker. Lasts 3 min. The caster cannot cast Fire Shield on himself."
+  },
+  "8317": {
+   "name": "Fire Shield",
+   "text": "Fire Shield 115 Mana 30 yd range Instant Requires Warlock Requires level 34 Surrounds the target in a shield of fire. Every strike against the target causes 9 Fire damage to the attacker. Lasts 3 min. The caster cannot cast Fire Shield on himself."
+  },
+  "8875": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "11762": {
+   "name": "Firebolt",
+   "text": "Firebolt Level <!--lvl-->60 95 Mana 30 yd range 2 sec cast Requires Warlock Requires level 48 Deals <!--ppl11762:48:53:67:100-->72 to <!--ppl11762:48:53:75:100:1-->80 damage to a target."
+  },
+  "11763": {
+   "name": "Firebolt",
+   "text": "Firebolt Level <!--lvl-->60 115 Mana 30 yd range 2 sec cast Requires Warlock Requires level 58 Deals <!--ppl11763:58:63:83:120-->85 to <!--ppl11763:58:63:93:120:1-->96 damage to a target."
+  },
+  "11766": {
+   "name": "Blood Pact",
+   "text": "Blood Pact Level <!--lvl-->60 20 yd range Instant Requires Warlock Requires level 38 Increases party members' Stamina by <!--ppl11766:38:48:27:30:1-->30."
+  },
+  "11767": {
+   "name": "Blood Pact",
+   "text": "Blood Pact Level <!--lvl-->60 20 yd range Instant Requires Warlock Requires level 50 Increases party members' Stamina by <!--ppl11767:50:60:38:40:1-->42."
+  },
+  "11770": {
+   "name": "Fire Shield",
+   "text": "Fire Shield 140 Mana 30 yd range Instant Requires Warlock Requires level 44 Surrounds the target in a shield of fire. Every strike against the target causes 11 Fire damage to the attacker. Lasts 3 min. The caster cannot cast Fire Shield on himself."
+  },
+  "11771": {
+   "name": "Fire Shield",
+   "text": "Fire Shield 165 Mana 30 yd range Instant Requires Warlock Requires level 54 Surrounds the target in a shield of fire. Every strike against the target causes 13 Fire damage to the attacker. Lasts 3 min. The caster cannot cast Fire Shield on himself."
+  },
+  "11774": {
+   "name": "Torment",
+   "text": "Torment 115 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warlock Requires level 50 Taunts the creature, increasing the chance that it will attack the Voidwalker. More effective than Torment (Rank 4)."
+  },
+  "11775": {
+   "name": "Torment",
+   "text": "Torment 145 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Warlock Requires level 60 Taunts the creature, increasing the chance that it will attack the Voidwalker. More effective than Torment (Rank 5)."
+  },
+  "11778": {
+   "name": "Lash of Pain",
+   "text": "Lash of Pain 125 Mana Melee Range Instant <!--cooldownText-->12 sec cooldown<!--cooldownText--><!--baseCooldown:12 sec cooldown--> Requires Warlock Requires level 44 An instant attack that lashes the target, causing 73 Shadow damage."
+  },
+  "11779": {
+   "name": "Lash of Pain",
+   "text": "Lash of Pain 145 Mana Melee Range Instant <!--cooldownText-->12 sec cooldown<!--cooldownText--><!--baseCooldown:12 sec cooldown--> Requires Warlock Requires level 52 An instant attack that lashes the target, causing 87 Shadow damage."
+  },
+  "11780": {
+   "name": "Lash of Pain",
+   "text": "Lash of Pain 160 Mana Melee Range Instant <!--cooldownText-->12 sec cooldown<!--cooldownText--><!--baseCooldown:12 sec cooldown--> Requires Warlock Requires level 60 An instant attack that lashes the target, causing 99 Shadow damage."
+  },
+  "11784": {
+   "name": "Soothing Kiss",
+   "text": "Soothing Kiss 75 Mana 10 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Warlock Requires level 46 Soothes the target, increasing the chance that it will attack something else. More effective than Soothing Kiss (Rank 2)."
+  },
+  "11785": {
+   "name": "Soothing Kiss",
+   "text": "Soothing Kiss 100 Mana 10 yd range Instant <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Warlock Requires level 58 Soothes the target, increasing the chance that it will attack something else. More effective than Soothing Kiss (Rank 3)."
+  },
+  "14916": {
+   "name": "Growl",
+   "text": "Growl 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 10 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14917": {
+   "name": "Growl",
+   "text": "Growl 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 20 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14918": {
+   "name": "Growl",
+   "text": "Growl 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 30 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14919": {
+   "name": "Growl",
+   "text": "Growl 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 40 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14920": {
+   "name": "Growl",
+   "text": "Growl 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 50 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14921": {
+   "name": "Growl",
+   "text": "Growl 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 60 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14922": {
+   "name": "Growl",
+   "text": "Growl 100 yd range Instant Requires Hunter Requires level 10 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14923": {
+   "name": "Growl",
+   "text": "Growl 100 yd range Instant Requires Hunter Requires level 20 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14924": {
+   "name": "Growl",
+   "text": "Growl 100 yd range Instant Requires Hunter Requires level 30 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14925": {
+   "name": "Growl",
+   "text": "Growl 100 yd range Instant Requires Hunter Requires level 40 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14926": {
+   "name": "Growl",
+   "text": "Growl 100 yd range Instant Requires Hunter Requires level 50 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "14927": {
+   "name": "Growl",
+   "text": "Growl 100 yd range Instant Requires Hunter Requires level 60 Taunt the target, increasing the likelihood the creature will focus attacks on you."
+  },
+  "16697": {
+   "name": "Cower",
+   "text": "Cower 15 Focus Melee Range Instant cast <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter Requires level 55 Cower, causing no damage but lowering your threat, making the enemy less likely to attack you."
+  },
+  "16698": {
+   "name": "Cower",
+   "text": "Cower 100 yd range Instant Requires Hunter Requires level 55"
+  },
+  "16827": {
+   "name": "Claw",
+   "text": "Claw 25 Focus Melee Range Instant cast Requires Hunter Requires level 1 Claw the enemy, causing 4 to 6 damage."
+  },
+  "16828": {
+   "name": "Claw",
+   "text": "Claw 25 Focus Melee Range Instant cast Requires Hunter Requires level 8 Claw the enemy, causing 8 to 12 damage."
+  },
+  "16829": {
+   "name": "Claw",
+   "text": "Claw 25 Focus Melee Range Instant cast Requires Hunter Requires level 16 Claw the enemy, causing 12 to 16 damage."
+  },
+  "16830": {
+   "name": "Claw",
+   "text": "Claw 25 Focus Melee Range Instant cast Requires Hunter Requires level 24 Claw the enemy, causing 16 to 22 damage."
+  },
+  "16831": {
+   "name": "Claw",
+   "text": "Claw 25 Focus Melee Range Instant cast Requires Hunter Requires level 32 Claw the enemy, causing 21 to 29 damage."
+  },
+  "16832": {
+   "name": "Claw",
+   "text": "Claw 25 Focus Melee Range Instant cast Requires Hunter Requires level 40 Claw the enemy, causing 26 to 36 damage."
+  },
+  "17206": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17208": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17209": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17210": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17211": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17212": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17214": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17215": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17216": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17217": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17218": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17219": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17220": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17221": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17222": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17223": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "17253": {
+   "name": "Bite",
+   "text": "Bite 35 Focus Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 1 Bite the enemy, causing 7 to 9 damage."
+  },
+  "17254": {
+   "name": "Bite",
+   "text": "Bite 100 yd range Instant Requires Hunter Requires level 1"
+  },
+  "17255": {
+   "name": "Bite",
+   "text": "Bite 35 Focus Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 8 Bite the enemy, causing 16 to 18 damage."
+  },
+  "17256": {
+   "name": "Bite",
+   "text": "Bite 35 Focus Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 16 Bite the enemy, causing 24 to 28 damage."
+  },
+  "17257": {
+   "name": "Bite",
+   "text": "Bite 35 Focus Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 24 Bite the enemy, causing 31 to 37 damage."
+  },
+  "17258": {
+   "name": "Bite",
+   "text": "Bite 35 Focus Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 32 Bite the enemy, causing 40 to 48 damage."
+  },
+  "17259": {
+   "name": "Bite",
+   "text": "Bite 35 Focus Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 40 Bite the enemy, causing 49 to 59 damage."
+  },
+  "17260": {
+   "name": "Bite",
+   "text": "Bite 35 Focus Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 48 Bite the enemy, causing 66 to 80 damage."
+  },
+  "17261": {
+   "name": "Bite",
+   "text": "Bite 35 Focus Melee Range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 56 Bite the enemy, causing 81 to 99 damage."
+  },
+  "17262": {
+   "name": "Bite",
+   "text": "Bite 100 yd range Instant Requires Hunter Requires level 8"
+  },
+  "17263": {
+   "name": "Bite",
+   "text": "Bite 100 yd range Instant Requires Hunter Requires level 16"
+  },
+  "17264": {
+   "name": "Bite",
+   "text": "Bite 100 yd range Instant Requires Hunter Requires level 24"
+  },
+  "17265": {
+   "name": "Bite",
+   "text": "Bite 100 yd range Instant Requires Hunter Requires level 32"
+  },
+  "17266": {
+   "name": "Bite",
+   "text": "Bite 100 yd range Instant Requires Hunter Requires level 40"
+  },
+  "17267": {
+   "name": "Bite",
+   "text": "Bite 100 yd range Instant Requires Hunter Requires level 48"
+  },
+  "17268": {
+   "name": "Bite",
+   "text": "Bite 100 yd range Instant Requires Hunter Requires level 56"
+  },
+  "17735": {
+   "name": "Suffering",
+   "text": "Suffering 150 Mana Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Warlock Requires level 24 Taunts all enemies within 10 yards, increasing the chance that they will attack the Voidwalker."
+  },
+  "17750": {
+   "name": "Suffering",
+   "text": "Suffering 300 Mana Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Warlock Requires level 36 Taunts all enemies within 10 yards, increasing the chance that they will attack the Voidwalker. More effective than Suffering (Rank 1)."
+  },
+  "17751": {
+   "name": "Suffering",
+   "text": "Suffering 450 Mana Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Warlock Requires level 48 Taunts all enemies within 10 yards, increasing the chance that they will attack the Voidwalker. More effective than Suffering (Rank 2)."
+  },
+  "17752": {
+   "name": "Suffering",
+   "text": "Suffering 600 Mana Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Warlock Requires level 60 Taunts all enemies within 10 yards, increasing the chance that they will attack the Voidwalker. More effective than Suffering (Rank 3)."
+  },
+  "17767": {
+   "name": "Consume Shadows",
+   "text": "Consume Shadows Level <!--lvl-->60 85 Mana Melee Range Channeled (10 sec cast) Requires Warlock Requires level 18 The Voidwalker consumes nearby shadows to bolster its form, recovering 310 health over 10 sec. Cannot be used while in combat."
+  },
+  "17850": {
+   "name": "Consume Shadows",
+   "text": "Consume Shadows Level <!--lvl-->60 150 Mana Melee Range Channeled (10 sec cast) Requires Warlock Requires level 26 The Voidwalker consumes nearby shadows to bolster its form, recovering 555 health over 10 sec. Cannot be used while in combat."
+  },
+  "17851": {
+   "name": "Consume Shadows",
+   "text": "Consume Shadows Level <!--lvl-->60 215 Mana Melee Range Channeled (10 sec cast) Requires Warlock Requires level 34 The Voidwalker consumes nearby shadows to bolster its form, recovering 815 health over 10 sec. Cannot be used while in combat."
+  },
+  "17852": {
+   "name": "Consume Shadows",
+   "text": "Consume Shadows Level <!--lvl-->60 285 Mana Melee Range Channeled (10 sec cast) Requires Warlock Requires level 42 The Voidwalker consumes nearby shadows to bolster its form, recovering 1100 health over 10 sec. Cannot be used while in combat."
+  },
+  "17853": {
+   "name": "Consume Shadows",
+   "text": "Consume Shadows Level <!--lvl-->60 380 Mana Melee Range Channeled (10 sec cast) Requires Warlock Requires level 50 The Voidwalker consumes nearby shadows to bolster its form, recovering 1495 health over 10 sec. Cannot be used while in combat."
+  },
+  "17854": {
+   "name": "Consume Shadows",
+   "text": "Consume Shadows Level <!--lvl-->60 480 Mana Channeled (10 sec cast) Requires Warlock Requires level 58 The Voidwalker consumes nearby shadows to bolster its form, recovering 1930 health over 10 sec. Cannot be used while in combat."
+  },
+  "18727": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18728": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18729": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18730": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18735": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18736": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18737": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18738": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18739": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18740": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18741": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "18742": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock"
+  },
+  "19007": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Warlock Requires level 30"
+  },
+  "19244": {
+   "name": "Spell Lock",
+   "text": "Spell Lock 120 Mana 30 yd range Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warlock Requires level 36 Silences the enemy for 3 sec. If used on a casting target, it will counter the enemy's spellcast, preventing any spell from that school of magic from being cast for 6 sec."
+  },
+  "19438": {
+   "name": "Sacrifice",
+   "text": "Sacrifice Level <!--lvl-->60 Unlimited range Instant Requires Warlock Requires level 24 Sacrifices the Voidwalker, giving its owner a shield that will absorb <!--ppl19438:24:30:510:310:1-->529 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage."
+  },
+  "19440": {
+   "name": "Sacrifice",
+   "text": "Sacrifice Level <!--lvl-->60 Unlimited range Instant Requires Warlock Requires level 32 Sacrifices the Voidwalker, giving its owner a shield that will absorb <!--ppl19440:32:38:770:390:1-->794 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage."
+  },
+  "19441": {
+   "name": "Sacrifice",
+   "text": "Sacrifice Level <!--lvl-->60 Unlimited range Instant Requires Warlock Requires level 40 Sacrifices the Voidwalker, giving its owner a shield that will absorb <!--ppl19441:40:46:1095:470:1-->1124 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage."
+  },
+  "19442": {
+   "name": "Sacrifice",
+   "text": "Sacrifice Level <!--lvl-->60 Unlimited range Instant Requires Warlock Requires level 48 Sacrifices the Voidwalker, giving its owner a shield that will absorb <!--ppl19442:48:54:1470:550:1-->1503 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage."
+  },
+  "19443": {
+   "name": "Sacrifice",
+   "text": "Sacrifice Level <!--lvl-->60 Unlimited range Instant Requires Warlock Requires level 56 Sacrifices the Voidwalker, giving its owner a shield that will absorb <!--ppl19443:56:62:1905:640:1-->1931 damage for 30 sec. While the shield holds, spellcasting will not be interrupted by damage."
+  },
+  "19478": {
+   "name": "Tainted Blood",
+   "text": "Tainted Blood 75 Mana Instant Requires level 32 Taints the Felhunter's blood for 1 min. When the Felhunter is hit with a melee attack, the attacker will lose 17 melee attack power for 10 sec. Stacks up to 5 times on a single target."
+  },
+  "19480": {
+   "name": "Paranoia",
+   "text": "Paranoia Instant Requires Warlock Requires level 42 Increases the stealth detection of all party members within 30 yds of the Felhunter."
+  },
+  "19505": {
+   "name": "Devour Magic",
+   "text": "Devour Magic Level <!--lvl-->60 100 Mana 30 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Warlock Requires level 30 Purges 1 harmful magic effect from a friend or 1 beneficial magic effect from an enemy. If an effect is devoured, the Felhunter will be healed for <!--ppl19505:30:36:234:400:1-->258."
+  },
+  "19577": {
+   "name": "Intimidation",
+   "text": "Intimidation Talent 8% of base mana 100 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Command your pet to intimidate the target on the next successful melee attack, causing a high amount of threat and stunning the target for 3 sec."
+  },
+  "19580": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "19581": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "19582": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "19589": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "19591": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "19647": {
+   "name": "Spell Lock",
+   "text": "Spell Lock 200 Mana 30 yd range Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warlock Requires level 52 Silences the enemy for 3 sec. If used on a casting target, it will counter the enemy's spellcast, preventing any spell from that school of magic from being cast for 8 sec."
+  },
+  "19655": {
+   "name": "Tainted Blood",
+   "text": "Tainted Blood 105 Mana Instant Requires level 40 Taints the Felhunter's blood for 1 min. When the Felhunter is hit with a melee attack, the attacker will lose 23 melee attack power for 10 sec. Stacks up to 5 times on a single target."
+  },
+  "19656": {
+   "name": "Tainted Blood",
+   "text": "Tainted Blood 135 Mana Instant Requires level 48 Taints the Felhunter's blood for 1 min. When the Felhunter is hit with a melee attack, the attacker will lose 32 melee attack power for 10 sec. Stacks up to 5 times on a single target."
+  },
+  "19658": {
+   "name": "Devour Magic Effect",
+   "text": "Devour Magic Effect Instant Requires level 30"
+  },
+  "19660": {
+   "name": "Tainted Blood",
+   "text": "Tainted Blood 170 Mana Instant Requires level 56 Taints the Felhunter's blood for 1 min. When the Felhunter is hit with a melee attack, the attacker will lose 40 melee attack power for 10 sec. Stacks up to 5 times on a single target."
+  },
+  "19731": {
+   "name": "Devour Magic",
+   "text": "Devour Magic Level <!--lvl-->60 130 Mana 30 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Warlock Requires level 38 Purges 1 harmful magic effect from a friend or 1 beneficial magic effect from an enemy. If an effect is devoured, the Felhunter will be healed for <!--ppl19731:38:44:319:480:1-->348."
+  },
+  "19732": {
+   "name": "Devour Magic Effect",
+   "text": "Devour Magic Effect Instant Requires level 38"
+  },
+  "19733": {
+   "name": "Devour Magic Effect",
+   "text": "Devour Magic Effect Instant Requires level 46"
+  },
+  "19734": {
+   "name": "Devour Magic",
+   "text": "Devour Magic Level <!--lvl-->60 170 Mana 30 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Warlock Requires level 46 Purges 1 harmful magic effect from a friend or 1 beneficial magic effect from an enemy. If an effect is devoured, the Felhunter will be healed for <!--ppl19734:46:52:438:570:1-->473."
+  },
+  "19735": {
+   "name": "Devour Magic Effect",
+   "text": "Devour Magic Effect Instant Requires level 54"
+  },
+  "19736": {
+   "name": "Devour Magic",
+   "text": "Devour Magic Level <!--lvl-->60 215 Mana 30 yd range Instant <!--cooldownText-->8 sec cooldown<!--cooldownText--><!--baseCooldown:8 sec cooldown--> Requires Warlock Requires level 54 Purges 1 harmful magic effect from a friend or 1 beneficial magic effect from an enemy. If an effect is devoured, the Felhunter will be healed for <!--ppl19736:54:60:579:660:1-->619."
+  },
+  "20782": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter Tom - Do NOT use this spell for talents. Use Passive 1 instead."
+  },
+  "20784": {
+   "name": "Tamed Pet Passive (DND)",
+   "text": "Tamed Pet Passive (DND) Requires Hunter"
+  },
+  "23099": {
+   "name": "Dash",
+   "text": "Dash 20 Focus Instant cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 30 Increases movement speed by 40% for 15 sec."
+  },
+  "23100": {
+   "name": "Dash",
+   "text": "Dash 100 yd range Instant Requires Hunter Requires level 30"
+  },
+  "23109": {
+   "name": "Dash",
+   "text": "Dash 20 Focus Instant cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 40 Increases movement speed by 60% for 15 sec."
+  },
+  "23110": {
+   "name": "Dash",
+   "text": "Dash 20 Focus Instant cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 50 Increases movement speed by 80% for 15 sec."
+  },
+  "23111": {
+   "name": "Dash",
+   "text": "Dash 100 yd range Instant Requires Hunter Requires level 40"
+  },
+  "23112": {
+   "name": "Dash",
+   "text": "Dash 100 yd range Instant Requires Hunter Requires level 50"
+  },
+  "23145": {
+   "name": "Dive",
+   "text": "Dive 20 Focus Instant cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 30 Increases movement speed by 40% for 15 sec."
+  },
+  "23146": {
+   "name": "Dive",
+   "text": "Dive 100 yd range Instant Requires Hunter Requires level 30"
+  },
+  "23147": {
+   "name": "Dive",
+   "text": "Dive 20 Focus Instant cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 40 Increases movement speed by 60% for 15 sec."
+  },
+  "23148": {
+   "name": "Dive",
+   "text": "Dive 20 Focus Instant cast <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires level 50 Increases movement speed by 80% for 15 sec."
+  },
+  "23149": {
+   "name": "Dive",
+   "text": "Dive 100 yd range Instant Requires Hunter Requires level 40"
+  },
+  "23150": {
+   "name": "Dive",
+   "text": "Dive 100 yd range Instant Requires Hunter Requires level 50"
+  },
+  "23163": {
+   "name": "Harass",
+   "text": "Harass 100 yd range Instant Requires Hunter"
+  },
+  "23166": {
+   "name": "Harass",
+   "text": "Harass 100 yd range Instant Requires Hunter"
+  },
+  "23167": {
+   "name": "Harass",
+   "text": "Harass 100 yd range Instant Requires Hunter"
+  },
+  "23992": {
+   "name": "Fire Resistance",
+   "text": "Fire Resistance Requires Hunter Requires level 20 Increases Fire resistance by 30."
+  },
+  "24394": {
+   "name": "Intimidation",
+   "text": "Intimidation Melee Range Instant Requires Hunter Requires level 40"
+  },
+  "24423": {
+   "name": "Screech",
+   "text": "Screech 20 Focus Melee Range Instant cast Requires Hunter Requires level 8 Blasts a single enemy for 7 to 9 damage and lowers the melee attack power of all enemies in melee range by 25. Effect lasts 4 sec."
+  },
+  "24424": {
+   "name": "Screech",
+   "text": "Screech 100 yd range Instant Requires Hunter Requires level 8 Blasts a single enemy for 7 to 9 damage and lowers the attack power of all enemies in melee range by 25. Effect lasts 4 sec."
+  },
+  "24439": {
+   "name": "Fire Resistance",
+   "text": "Fire Resistance Requires Hunter Requires level 30 Increases Fire resistance by 60."
+  },
+  "24440": {
+   "name": "Fire Resistance",
+   "text": "Fire Resistance 100 yd range Instant Requires Hunter Requires level 20 Increases Fire resistance by 30."
+  },
+  "24441": {
+   "name": "Fire Resistance",
+   "text": "Fire Resistance 100 yd range Instant Requires Hunter Requires level 30 Increases Fire resistance by 60."
+  },
+  "24444": {
+   "name": "Fire Resistance",
+   "text": "Fire Resistance Requires Hunter Requires level 40 Increases Fire resistance by 90."
+  },
+  "24445": {
+   "name": "Fire Resistance",
+   "text": "Fire Resistance Requires Hunter Requires level 50 Increases Fire resistance by 120."
+  },
+  "24446": {
+   "name": "Frost Resistance",
+   "text": "Frost Resistance Requires Hunter Requires level 20 Increases Frost resistance by 30."
+  },
+  "24447": {
+   "name": "Frost Resistance",
+   "text": "Frost Resistance Requires Hunter Requires level 30 Increases Frost resistance by 60."
+  },
+  "24448": {
+   "name": "Frost Resistance",
+   "text": "Frost Resistance Requires Hunter Requires level 40 Increases Frost resistance by 90."
+  },
+  "24449": {
+   "name": "Frost Resistance",
+   "text": "Frost Resistance Requires Hunter Requires level 50 Increases Frost resistance by 120."
+  },
+  "24450": {
+   "name": "Prowl",
+   "text": "Prowl 40 Focus Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 30 Puts your pet in stealth mode, but slows its movement speed by 50%. The first attack from stealth receives a 20% bonus to damage. Lasts until cancelled."
+  },
+  "24451": {
+   "name": "Prowl",
+   "text": "Prowl 100 yd range Instant Requires Hunter Requires level 30 Puts your pet in stealth mode, but slows its movement to 50% of normal. The first attack from stealth receives a 20% bonus to damage. Lasts until cancelled."
+  },
+  "24452": {
+   "name": "Prowl",
+   "text": "Prowl 40 Focus Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 40 Puts your pet in stealth mode, but slows its movement speed by 45%. The first attack from stealth receives a 35% bonus to damage. Lasts until cancelled."
+  },
+  "24453": {
+   "name": "Prowl",
+   "text": "Prowl 40 Focus Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 50 Puts your pet in stealth mode, but slows its movement speed by 40%. The first attack from stealth receives a 50% bonus to damage. Lasts until cancelled."
+  },
+  "24454": {
+   "name": "Prowl",
+   "text": "Prowl 100 yd range Instant Requires Hunter Requires level 40 Puts your pet in stealth mode, but slows its movement to 45% of normal. The first attack from stealth receives a 35% bonus to damage. Lasts until cancelled."
+  },
+  "24455": {
+   "name": "Prowl",
+   "text": "Prowl 100 yd range Instant Requires Hunter Requires level 50 Puts your pet in stealth mode, but slows its movement to 40% of normal. The first attack from stealth receives a 50% bonus to damage. Lasts until cancelled."
+  },
+  "24463": {
+   "name": "Fire Resistance",
+   "text": "Fire Resistance 100 yd range Instant Requires Hunter Requires level 40 Increases Fire resistance by 90."
+  },
+  "24464": {
+   "name": "Fire Resistance",
+   "text": "Fire Resistance 100 yd range Instant Requires Hunter Requires level 50 Increases Fire resistance by 120."
+  },
+  "24475": {
+   "name": "Frost Resistance",
+   "text": "Frost Resistance 100 yd range Instant Requires Hunter Requires level 20 Increases Frost resistance by 30."
+  },
+  "24476": {
+   "name": "Frost Resistance",
+   "text": "Frost Resistance 100 yd range Instant Requires Hunter Requires level 30 Increases Frost resistance by 60."
+  },
+  "24477": {
+   "name": "Frost Resistance",
+   "text": "Frost Resistance 100 yd range Instant Requires Hunter Requires level 40 Increases Frost resistance by 90."
+  },
+  "24478": {
+   "name": "Frost Resistance",
+   "text": "Frost Resistance 100 yd range Instant Requires Hunter Requires level 50 Increases Frost resistance by 120."
+  },
+  "24488": {
+   "name": "Shadow Resistance",
+   "text": "Shadow Resistance Requires Hunter Requires level 20 Increases Shadow resistance by 30."
+  },
+  "24490": {
+   "name": "Shadow Resistance",
+   "text": "Shadow Resistance 100 yd range Instant Requires Hunter Requires level 20 Increases Shadow resistance by 30."
+  },
+  "24492": {
+   "name": "Nature Resistance",
+   "text": "Nature Resistance Requires Hunter Requires level 20 Increases Nature resistance by 30."
+  },
+  "24493": {
+   "name": "Arcane Resistance",
+   "text": "Arcane Resistance Requires Hunter Requires level 20 Increases Arcane resistance by 30."
+  },
+  "24494": {
+   "name": "Nature Resistance",
+   "text": "Nature Resistance 100 yd range Instant Requires Hunter Requires level 20 Increases Nature resistance by 30."
+  },
+  "24495": {
+   "name": "Arcane Resistance",
+   "text": "Arcane Resistance 100 yd range Instant Requires Hunter Requires level 20 Increases Arcane resistance by 30."
+  },
+  "24497": {
+   "name": "Arcane Resistance",
+   "text": "Arcane Resistance Requires Hunter Requires level 30 Increases Arcane resistance by 60."
+  },
+  "24500": {
+   "name": "Arcane Resistance",
+   "text": "Arcane Resistance Requires Hunter Requires level 40 Increases Arcane resistance by 90."
+  },
+  "24501": {
+   "name": "Arcane Resistance",
+   "text": "Arcane Resistance Requires Hunter Requires level 50 Increases Arcane resistance by 120."
+  },
+  "24502": {
+   "name": "Nature Resistance",
+   "text": "Nature Resistance Requires Hunter Requires level 30 Increases Nature resistance by 60."
+  },
+  "24503": {
+   "name": "Nature Resistance",
+   "text": "Nature Resistance Requires Hunter Requires level 40 Increases Nature resistance by 90."
+  },
+  "24504": {
+   "name": "Nature Resistance",
+   "text": "Nature Resistance Requires Hunter Requires level 50 Increases Nature resistance by 120."
+  },
+  "24505": {
+   "name": "Shadow Resistance",
+   "text": "Shadow Resistance Requires Hunter Requires level 30 Increases Shadow resistance by 60."
+  },
+  "24506": {
+   "name": "Shadow Resistance",
+   "text": "Shadow Resistance Requires Hunter Requires level 40 Increases Shadow resistance by 90."
+  },
+  "24507": {
+   "name": "Shadow Resistance",
+   "text": "Shadow Resistance Requires Hunter Requires level 40 Increases Shadow resistance by 120."
+  },
+  "24508": {
+   "name": "Arcane Resistance",
+   "text": "Arcane Resistance 100 yd range Instant Requires Hunter Requires level 30 Increases Arcane resistance by 60."
+  },
+  "24509": {
+   "name": "Arcane Resistance",
+   "text": "Arcane Resistance 100 yd range Instant Requires Hunter Requires level 40 Increases Arcane resistance by 90."
+  },
+  "24510": {
+   "name": "Arcane Resistance",
+   "text": "Arcane Resistance 100 yd range Instant Requires Hunter Requires level 50 Increases Arcane resistance by 120."
+  },
+  "24511": {
+   "name": "Nature Resistance",
+   "text": "Nature Resistance 100 yd range Instant Requires Hunter Requires level 30 Increases Nature resistance by 60."
+  },
+  "24512": {
+   "name": "Nature Resistance",
+   "text": "Nature Resistance 100 yd range Instant Requires Hunter Requires level 40 Increases Nature resistance by 90."
+  },
+  "24513": {
+   "name": "Nature Resistance",
+   "text": "Nature Resistance 100 yd range Instant Requires Hunter Requires level 50 Increases Nature resistance by 120."
+  },
+  "24514": {
+   "name": "Shadow Resistance",
+   "text": "Shadow Resistance 100 yd range Instant Requires Hunter Requires level 30 Increases Shadow resistance by 60."
+  },
+  "24515": {
+   "name": "Shadow Resistance",
+   "text": "Shadow Resistance 100 yd range Instant Requires Hunter Requires level 40 Increases Shadow resistance by 90."
+  },
+  "24516": {
+   "name": "Shadow Resistance",
+   "text": "Shadow Resistance 100 yd range Instant Requires Hunter Requires level 50 Increases Shadow resistance by 120."
+  },
+  "24545": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 1 Armor increased by 50."
+  },
+  "24547": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 10 Armor increased by 50."
+  },
+  "24549": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 12 Armor increased by 100."
+  },
+  "24550": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 18 Armor increased by 160."
+  },
+  "24551": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 24 Armor increased by 240."
+  },
+  "24552": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 30 Armor increased by 330."
+  },
+  "24553": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 36 Armor increased by 430."
+  },
+  "24554": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 42 Armor increased by 550."
+  },
+  "24555": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 48 Armor increased by 675."
+  },
+  "24556": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 12 Armor increased by 100."
+  },
+  "24557": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 18 Armor increased by 160."
+  },
+  "24558": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 24 Armor increased by 240."
+  },
+  "24559": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 30 Armor increased by 330."
+  },
+  "24560": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 36 Armor increased by 430."
+  },
+  "24561": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 42 Armor increased by 550."
+  },
+  "24562": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 48 Armor increased by 675."
+  },
+  "24577": {
+   "name": "Screech",
+   "text": "Screech 20 Focus Melee Range Instant cast Requires Hunter Requires level 24 Blasts a single enemy for 12 to 16 damage and lowers the attack power of all enemies in melee range by 50. Effect lasts 4 sec."
+  },
+  "24578": {
+   "name": "Screech",
+   "text": "Screech 20 Focus Melee Range Instant cast Requires Hunter Requires level 48 Blasts a single enemy for 19 to 25 damage and lowers the melee attack power of all enemies in melee range by 75. Effect lasts 4 sec."
+  },
+  "24579": {
+   "name": "Screech",
+   "text": "Screech 20 Focus Melee Range Instant cast Requires Hunter Requires level 56 Blasts a single enemy for 26 to 46 damage and lowers the melee attack power of all enemies in melee range by 100. Effect lasts 4 sec."
+  },
+  "24580": {
+   "name": "Screech",
+   "text": "Screech 100 yd range Instant Requires Hunter Requires level 24 Blasts a single enemy for 12 to 16 damage and lowers the attack power of all enemies in melee range by 50. Effect lasts 4 sec."
+  },
+  "24581": {
+   "name": "Screech",
+   "text": "Screech 100 yd range Instant Requires Hunter Requires level 40 Blasts a single enemy for 19 to 25 damage and lowers the attack power of all enemies in melee range by 75. Effect lasts 4 sec."
+  },
+  "24582": {
+   "name": "Screech",
+   "text": "Screech 100 yd range Instant Requires Hunter Requires level 56 Blasts a single enemy for 26 to 46 damage and lowers the attack power of all enemies in melee range by 100. Effect lasts 4 sec."
+  },
+  "24583": {
+   "name": "Scorpid Poison",
+   "text": "Scorpid Poison 30 Focus Melee Range Instant cast <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Hunter Requires level 24 Inflicts 15 Nature damage over 10 sec. Effect can stack up to 5 times on a single target."
+  },
+  "24584": {
+   "name": "Scorpid Poison",
+   "text": "Scorpid Poison 100 yd range Instant Requires Hunter Requires level 24 Inflicts 15 Nature damage over 10 sec. Effect can stack up to 5 times on a single target."
+  },
+  "24586": {
+   "name": "Scorpid Poison",
+   "text": "Scorpid Poison 30 Focus Melee Range Instant cast <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Hunter Requires level 40 Inflicts 30 Nature damage over 10 sec. Effect can stack up to 5 times on a single target."
+  },
+  "24587": {
+   "name": "Scorpid Poison",
+   "text": "Scorpid Poison 30 Focus Melee Range Instant cast <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Hunter Requires level 56 Inflicts 40 Nature damage over 10 sec. Effect can stack up to 5 times on a single target."
+  },
+  "24588": {
+   "name": "Scorpid Poison",
+   "text": "Scorpid Poison 100 yd range Instant Requires Hunter Requires level 40 Inflicts 30 Nature damage over 10 sec. Effect can stack up to 5 times on a single target."
+  },
+  "24589": {
+   "name": "Scorpid Poison",
+   "text": "Scorpid Poison 100 yd range Instant Requires Hunter Requires level 56 Inflicts 40 Nature damage over 10 sec. Effect can stack up to 5 times on a single target."
+  },
+  "24597": {
+   "name": "Furious Howl",
+   "text": "Furious Howl 60 Focus 30 yd range Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 56 Party members within 15 yards receive an extra 45 to 57 damage to their next Physical attack. Lasts 10 sec."
+  },
+  "24599": {
+   "name": "Furious Howl",
+   "text": "Furious Howl 100 yd range Instant Requires Hunter Requires level 56 Party members within 15 yards receive an extra 45 to 57 damage to their next Physical attack. Lasts 10 sec."
+  },
+  "24603": {
+   "name": "Furious Howl",
+   "text": "Furious Howl 60 Focus Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 40 Party members within 15 yards receive an extra 28 to 34 damage to their next Physical attack. Lasts 10 sec."
+  },
+  "24604": {
+   "name": "Furious Howl",
+   "text": "Furious Howl 60 Focus Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 10 Party members within 15 yards receive an extra 9 to 11 damage to their next Physical attack. Lasts 10 sec."
+  },
+  "24605": {
+   "name": "Furious Howl",
+   "text": "Furious Howl 60 Focus Instant cast <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Hunter Requires level 24 Party members within 15 yards receive an extra 18 to 22 damage to their next Physical attack. Lasts 10 sec."
+  },
+  "24607": {
+   "name": "Furious Howl",
+   "text": "Furious Howl 100 yd range Instant Requires level 40 Party members within 15 yards receive an extra 28 to 34 damage to their next Physical attack. Lasts 10 sec."
+  },
+  "24608": {
+   "name": "Furious Howl",
+   "text": "Furious Howl 100 yd range Instant Requires level 24 Party members within 15 yards receive an extra 18 to 22 damage to their next Physical attack. Lasts 10 sec."
+  },
+  "24609": {
+   "name": "Furious Howl",
+   "text": "Furious Howl 100 yd range Instant Requires level 10 Party members within 15 yards receive an extra 9 to 11 damage to their next Physical attack. Lasts 10 sec."
+  },
+  "24629": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 54 Armor increased by 810."
+  },
+  "24630": {
+   "name": "Natural Armor",
+   "text": "Natural Armor Requires Hunter Requires level 60 Armor increased by 1000."
+  },
+  "24631": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 54 Armor increased by 810."
+  },
+  "24632": {
+   "name": "Natural Armor",
+   "text": "Natural Armor 100 yd range Instant Requires Hunter Requires level 60 Armor increased by 1000."
+  },
+  "24640": {
+   "name": "Scorpid Poison",
+   "text": "Scorpid Poison 30 Focus Melee Range Instant cast <!--cooldownText-->4 sec cooldown<!--cooldownText--><!--baseCooldown:4 sec cooldown--> Requires Hunter Requires level 8 Inflicts 10 Nature damage over 10 sec. Effect can stack up to 5 times on a single target."
+  },
+  "24641": {
+   "name": "Scorpid Poison",
+   "text": "Scorpid Poison 100 yd range Instant Requires Hunter Requires level 8 Inflicts 10 Nature damage over 10 sec. Effect can stack up to 5 times on a single target."
+  },
+  "24844": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 50 Focus 20 yd range Instant cast Requires Hunter Requires level 1 Breathes lightning, instantly dealing <!--ppl24844:1:7:11:5-->11 to <!--ppl24844:1:7:13:5:1-->14 Nature damage to a single target."
+  },
+  "24845": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 100 yd range Instant Requires Hunter Requires level 1 Breathes lightning, instantly dealing <!--ppl24845:1:7:11:5-->11 to <!--ppl24845:1:7:13:5:1-->14 Nature damage to a single target."
+  },
+  "25008": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 50 Focus 20 yd range Instant cast Requires Hunter Requires level 12 Breathes lightning, instantly dealing <!--ppl25008:12:18:21:9-->21 to <!--ppl25008:12:18:23:9:1-->24 Nature damage to a single target."
+  },
+  "25009": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 50 Focus 20 yd range Instant cast Requires Hunter Requires level 24 Breathes lightning, instantly dealing <!--ppl25009:24:30:36:16-->36 to <!--ppl25009:24:30:40:16:1-->41 Nature damage to a single target."
+  },
+  "25010": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 50 Focus 20 yd range Instant cast Requires Hunter Requires level 36 Breathes lightning, instantly dealing <!--ppl25010:36:42:51:23-->52 to <!--ppl25010:36:42:59:23:1-->61 Nature damage to a single target."
+  },
+  "25011": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 50 Focus 20 yd range Instant cast Requires Hunter Requires level 48 Breathes lightning, instantly dealing <!--ppl25011:48:54:78:35-->80 to <!--ppl25011:48:54:90:35:1-->93 Nature damage to a single target."
+  },
+  "25012": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 50 Focus 20 yd range Instant cast Requires Hunter Requires level 60 Breathes lightning, instantly dealing <!--ppl25012:60:66:99:44-->99 to <!--ppl25012:60:66:113:44:1-->113 Nature damage to a single target."
+  },
+  "25013": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 100 yd range Instant Requires Hunter Requires level 12 Breathes lightning, instantly dealing <!--ppl25013:12:18:21:9-->21 to <!--ppl25013:12:18:23:9:1-->24 Nature damage to a single target."
+  },
+  "25014": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 100 yd range Instant Requires Hunter Requires level 24 Breathes lightning, instantly dealing <!--ppl25014:24:30:36:16-->36 to <!--ppl25014:24:30:40:16:1-->41 Nature damage to a single target."
+  },
+  "25015": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 100 yd range Instant Requires Hunter Requires level 36 Breathes lightning, instantly dealing <!--ppl25015:36:42:51:23-->52 to <!--ppl25015:36:42:59:23:1-->61 Nature damage to a single target."
+  },
+  "25016": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 100 yd range Instant Requires Hunter Requires level 48 Breathes lightning, instantly dealing <!--ppl25016:48:54:78:35-->80 to <!--ppl25016:48:54:90:35:1-->93 Nature damage to a single target."
+  },
+  "25017": {
+   "name": "Lightning Breath",
+   "text": "Lightning Breath Level <!--lvl-->60 100 yd range Instant Requires Hunter Requires level 60 Breathes lightning, instantly dealing <!--ppl25017:60:66:99:44-->99 to <!--ppl25017:60:66:113:44:1-->113 Nature damage to a single target."
+  },
+  "25076": {
+   "name": "Cobra Reflexes",
+   "text": "Cobra Reflexes Requires Hunter Requires level 10 Attack speed increased by 30%, but reduces damage."
+  },
+  "25077": {
+   "name": "Cobra Reflexes",
+   "text": "Cobra Reflexes 100 yd range Instant Requires Hunter Requires level 1 Increases attack speed by 30%, but decreases damage."
+  },
+  "26064": {
+   "name": "Shell Shield",
+   "text": "Shell Shield 10 Focus Instant cast <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Hunter Requires level 20 Reduces all damage your pet takes by 50%, but increases the time between your pet's attacks by 43%. Lasts 12 sec."
+  },
+  "26065": {
+   "name": "Shell Shield",
+   "text": "Shell Shield 100 yd range Instant Requires Hunter Requires level 20"
+  },
+  "26090": {
+   "name": "Thunderstomp",
+   "text": "Thunderstomp Level <!--lvl-->60 60 Focus Instant cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Requires level 30 Shakes the ground with thundering force, doing <!--ppl26090:30:34:67:75-->70 to <!--ppl26090:30:34:77:75:1-->80 Nature damage to all enemies within 8 yards."
+  },
+  "26094": {
+   "name": "Thunderstomp",
+   "text": "Thunderstomp 100 yd range Instant Requires Hunter Requires level 30"
+  },
+  "26177": {
+   "name": "Charge",
+   "text": "Charge Level <!--lvl-->60 35 Focus 8 - 25 yd range Instant cast <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Hunter Requires level 12 Charges an enemy, immobilizes it for 1 sec, and adds <!--ppl26177:12:18:100:200:1-->112 melee attack power to the boar's next attack."
+  },
+  "26178": {
+   "name": "Charge",
+   "text": "Charge Level <!--lvl-->60 35 Focus 8 - 25 yd range Instant cast <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Hunter Requires level 24 Charges an enemy, immobilizes it for 1 sec, and adds <!--ppl26178:24:28:180:300:1-->192 melee attack power to the boar's next attack."
+  },
+  "26179": {
+   "name": "Charge",
+   "text": "Charge Level <!--lvl-->60 35 Focus 8 - 25 yd range Instant cast <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Hunter Requires level 36 Charges an enemy, immobilizes it for 1 sec, and adds <!--ppl26179:36:40:250:1500:1-->310 melee attack power to the boar's next attack."
+  },
+  "26184": {
+   "name": "Charge",
+   "text": "Charge 100 yd range Instant Requires Hunter Requires level 12"
+  },
+  "26185": {
+   "name": "Charge",
+   "text": "Charge 100 yd range Instant Requires Hunter Requires level 24"
+  },
+  "26186": {
+   "name": "Charge",
+   "text": "Charge 100 yd range Instant Requires Hunter Requires level 36"
+  },
+  "26187": {
+   "name": "Thunderstomp",
+   "text": "Thunderstomp Level <!--lvl-->60 60 Focus Instant cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Requires level 40 Shakes the ground with thundering force, doing <!--ppl26187:40:44:87:100-->91 to <!--ppl26187:40:44:99:100:1-->103 Nature damage to all enemies within 8 yards."
+  },
+  "26188": {
+   "name": "Thunderstomp",
+   "text": "Thunderstomp Level <!--lvl-->60 60 Focus Instant cast <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Requires level 50 Shakes the ground with thundering force, doing <!--ppl26188:50:54:115:200-->123 to <!--ppl26188:50:54:133:200:1-->141 Nature damage to all enemies within 8 yards."
+  },
+  "26189": {
+   "name": "Thunderstomp",
+   "text": "Thunderstomp 100 yd range Instant Requires Hunter Requires level 40"
+  },
+  "26190": {
+   "name": "Thunderstomp",
+   "text": "Thunderstomp 100 yd range Instant Requires Hunter Requires level 50"
+  },
+  "26201": {
+   "name": "Charge",
+   "text": "Charge Level <!--lvl-->60 35 Focus 8 - 25 yd range Instant cast <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Hunter Requires level 48 Charges an enemy, immobilizes it for 1 sec, and adds <!--ppl26201:48:54:390:500:1-->420 melee attack power to the boar's next attack."
+  },
+  "26202": {
+   "name": "Charge",
+   "text": "Charge 100 yd range Instant Requires Hunter Requires level 48"
+  },
+  "27685": {
+   "name": "Charge",
+   "text": "Charge Level <!--lvl-->60 35 Focus 8 - 25 yd range Instant cast <!--cooldownText-->25 sec cooldown<!--cooldownText--><!--baseCooldown:25 sec cooldown--> Requires Hunter Requires level 60 Charges an enemy, immobilizes it for 1 sec, and adds <!--ppl27685:60:66:550:500:1-->550 melee attack power to the boar's next attack."
+  },
+  "28343": {
+   "name": "Charge",
+   "text": "Charge 100 yd range Instant Requires Hunter Requires level 60"
+  }
+ }
+}
