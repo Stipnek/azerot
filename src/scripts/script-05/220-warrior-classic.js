@@ -32,6 +32,7 @@
   function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) - sunderOf(t)); }
   /* Э4б: длительность ранга умения воина в секундах Classic (поле secs ранга, клиент 1.15.9: SpellMisc/SpellDuration). */
   /* Э4б ч. 2: щит воина (Classic). Без щита нет ни блока, ни умений щита (Удар щитом, Блок щитом, Мощный удар щитом — «Requires Shields»). */
+  const WARRIOR_IMP_CLEAVE = 0.4; /* Улучшенный рассекающий удар: бонус Рассекающего +40/80/120% (12329/12950/20496) */
   const SHIELD_SKILLS = Object.freeze(['shieldbash', 'shieldblock', 'shieldslam']);
   function hasShield(h) { return !!(h && h.classic && h.classic.shield); }
   function blockValue(h) { return hasShield(h) ? h.classic.blockValue || 0 : 0; }

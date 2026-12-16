@@ -101,7 +101,7 @@
     if (opt.auto || !opt.skill || h.cls !== 'warrior') return null;
     const r = resourceRank(opt.skill, h.level), lv = h.level, n = function (x) { return CLASSIC.rankAmount(x, lv); };
     if (!r) return null;
-    if (r.bonus) return opt.dot ? null : classicHit(st, h, r.weapon === 'real' ? Object.assign({}, opt, { real: true }) : opt) + n(r.bonus);
+    if (r.bonus) return opt.dot ? null : classicHit(st, h, r.weapon === 'real' ? Object.assign({}, opt, { real: true }) : opt) + n(r.bonus) * (opt.skill === 'cleave' && h.wt && h.wt.impcleave ? 1 + WARRIOR_IMP_CLEAVE * h.wt.impcleave : 1); /* Улучшенный рассекающий: +40% бонуса за ранг (Classic) */
     if (r.hit) { const lo = n(r.hit.min), hi = n(r.hit.max); return opt.dot ? null : lo + st.rnd() * (hi - lo) + (opt.skill === 'shieldslam' ? blockValue(h) : 0); } /* Мощный удар щитом + значение блока (23922) */
     if (r.apPct) return opt.dot ? null : meleeAP(h) * n(r.apPct) / 100;
     if (r.base) return opt.dot ? null : n(r.base) + n(r.perRage) * (opt.extraRage || 0);
