@@ -88,6 +88,9 @@ ok('engine: imp casts Firebolt for the turn (2 s casts), pays mana, buffs the ow
   const shield = o.effects.find(f => f.kind === 'reflect' && f.src === p.id);
   assert.equal(shield.flat, C.rankAmount(C.petSpellRank('pfireshield', 20).min, 20)); assert.equal(shield.school, 'fire'); assert.equal(shield.sec, 180);
   near(p.pw, Math.min(p.maxPw, mana + C.petManaPerTurn(p.body.stats.spi)) - C.petSpellRank('pfireshield', 20).cost - 2 * r.cost, 'mana');
+  const e = st.enemies[0], before = e.hp; st.rnd = () => 0.5; e.resist = null; o.hp = o.maxHp;
+  B.creatureSchools.damage(st, e, o, 1, { noCrit: true });
+  assert.equal(before - e.hp, shield.flat * 6 / e.attackTime, 'Fire Shield: its rank for each strike of the enemy turn');
 });
 
 ok('engine: Furious Howl adds its rank to the next physical blow only', () => {

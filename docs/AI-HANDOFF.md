@@ -7,7 +7,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 - main = `38e5256` (#145 merged: Improved Cleave as in Classic). Э4б (warrior) is done until items.
 - Branch `claude/e7-offline-data-1797392268` = Э7 step К2, **PR open, not merged** (merge only on the owner's direct «да»): three data commits (offline snapshots in `scripts/data/`: class trainers and pet skill lines, 1137 spell effects and durations, Wowhead tooltips of pet and class spells) and the K2 commit.
 - K2 done in code: pets on Classic 1.12 — `pet_levelstats` of MaNGOS Zero (imp 416, voidwalker 1860, succubus 1863, felhunter 417, hunter pet entry 1) in `src/generated/classic-pets.json` (`scripts/build_classic_data.py`, `build_pets`); formulas Pet.cpp/StatSystem.cpp in `src/core/classic-stats.js` (`pet`, `petSpellRank`, mana/focus per turn); engine `script-05/090` (pet turn of 6 s, spells on Classic ranks), `120` (`opt.flat`, Furious Howl, pet crit ×2, Fire Shield per strike); the ×0.33 imp multiplier gone. Evidence and before/after table: [evidence/stat-01-pets-2026-12-16.md](evidence/stat-01-pets-2026-12-16.md). Test: `scripts/test_classic_pets.cjs`; all 85 node tests green; flag-off fingerprint regenerated (wins 205 → 201); `stun:Лик смерти` added to known class-rule violations (STAT01-K2, explained in the evidence).
-- Acceptance after K2 is below 70%: hunter at 13 and 16, warlock with the imp at 13 and 15–20 (old invented pet bodies were 3–7× larger).
+- Acceptance after K2 is below 70%: hunter at 13 and 16, warlock with the imp at 13 and 16–20 (old invented pet bodies were 3–7× larger).
 
 ## Next
 
