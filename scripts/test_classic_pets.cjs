@@ -1,0 +1,127 @@
+'use strict';
+// STAT-01 Э7 step K2: pets on Classic 1.12 bodies and spell ranks (docs/evidence/stat-01-pets-2026-12-16.md).
+// Expected numbers are copied from MaNGOS Zero pet_levelstats at commit 325948a and worked out by hand from Pet.cpp
+// InitStatsForLevel and StatSystem.cpp Pet::Update* at b7fface; spell numbers from the snapshots in scripts/data/.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const load = require('./lib_engine_load.cjs');
+const B = load();
+
+const root = path.resolve(__dirname, '..');
+const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+const data = JSON.parse(read('src/generated/classic-pets.json'));
+const C = vm.runInThisContext(read('src/core/classic-stats.js'), { filename: 'src/core/classic-stats.js' })(
+  JSON.parse(read('src/generated/classic-stats.json')), JSON.parse(read('src/generated/classic-creatures.json')), data);
+const near = (a, e, m, eps = 1e-6) => assert.ok(Math.abs(a - e) < eps, `${m}: ${a} != ${e}`);
+let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
+
+ok('data: one line, pinned source, five pets with 60 levels', () => {
+  assert.equal(read('src/generated/classic-pets.json').includes('\n'), false);
+  assert.match(data.source.commit, /^325948a7/);
+  assert.deepEqual(Object.fromEntries(Object.entries(data.pets).map(([k, p]) => [k, [p.entry, p.creature, p.levels.length, p.attackTime]])),
+    { imp: [416, 416, 60, 2], voidwalker: [1860, 1860, 60, 2], succubus: [1863, 1863, 60, 2], felhunter: [417, 417, 60, 2], wolf: [1, 69, 60, 2] });
+});
+
+ok('data: pet_levelstats rows as the database gives them (dips kept)', () => {
+  // (creature_entry, level, hp, mana, armor, str, agi, sta, inte, spi)
+  assert.deepEqual(data.pets.imp.levels[0], [140, 48, 20, 20, 5, 20, 24, 23]);          // (416,1,...)
+  assert.deepEqual(data.pets.imp.levels[1], [149, 59, 20, 21, 5, 2, 25, 24]);           // (416,2,...): stamina 20 -> 2 in the source
+  assert.deepEqual(data.pets.voidwalker.levels[9], [260, 147, 694, 29, 25, 29, 22, 26]); // (1860,10,...)
+  assert.deepEqual(data.pets.succubus.levels[32].slice(0, 1), [728]);                   // (1863,33): 728, then 661 at 34
+  assert.deepEqual(data.pets.succubus.levels[33].slice(0, 1), [661]);
+  assert.deepEqual(data.pets.wolf.levels[59], [3052, 1, 3814, 136, 100, 256, 50, 80]);   // (1,60,...)
+});
+
+ok('formulas: armor + 2 x agility, attack power, swing = level +- level/4 + AP / 14 x 2.0', () => {
+  const w = C.pet('wolf', 60);
+  assert.equal(w.health, 3052); assert.equal(w.armor, 3814 + 200); assert.equal(w.attackPower, 2 * 136 - 20);
+  near(w.minDamage, 60 - 15 + 252 / 14 * 2, 'wolf 60 min'); near(w.maxDamage, 60 + 15 + 252 / 14 * 2, 'wolf 60 max');
+  near(w.perTurn, (w.minDamage + w.maxDamage) / 2 * 3, 'three 2.0 s swings a turn');
+  const i = C.pet('imp', 13), r = data.pets.imp.levels[12];
+  assert.equal(i.attackPower, r[3] - 10, 'imp: strength - 10');
+  assert.equal(i.armor, r[2] + 2 * r[4]); assert.equal(i.mana, r[1]);
+  near(C.pet('voidwalker', 7).minDamage, 7 - 1 + Math.max(0, 2 * data.pets.voidwalker.levels[6][3] - 20) / 14 * 2, 'integer level / 4');
+  near(C.petManaPerTurn(40), (40 / 5 + 17) * 1.5, 'mana every 4 s'); near(C.petFocusPerTurn(), 36, 'focus 24 every 4 s');
+});
+
+ok('spells: ranks by level, none below the first rank, numbers from the effect', () => {
+  assert.equal(C.petSpellRank('pfireball', 7).spell, 3110); assert.equal(C.petSpellRank('pfireball', 8).spell, 7799);
+  assert.equal(C.petSpellRank('pfireshield', 13), null); assert.equal(C.petSpellRank('pfireshield', 14).min.base, 5);
+  assert.equal(C.petSpellRank('ptorment', 60).threat, 395); assert.equal(C.petSpellRank('ptorment', 9), null);
+  assert.equal(C.petSpellRank('pspelllock', 35), null); assert.equal(C.petSpellRank('pspelllock', 36).silence, 3);
+  assert.equal(C.petSpellRank('pseduction', 26).costPct, 24); assert.equal(C.petSpellRank('pseduction', 26).secs, 15);
+  const bite = C.petSpellRank('pbite', 1);
+  assert.deepEqual([bite.min.base, bite.max.base, bite.cost, bite.power, bite.cd], [7, 9, 35, 'focus', 10]);
+  assert.equal(C.petSpellRank('plash', 60).min.base, 99); assert.equal(C.petSpellRank('pconsume', 18).total.base, 310);
+  assert.equal(C.rankAmount(C.petSpellRank('pfireball', 60).max, 60), 96, 'Firebolt rank 7 at 60: 85-96 as Wowhead shows');
+});
+
+ok('engine carries the module and the data', () => {
+  assert.match(read('scripts/core_sources.py'), /'CLASSIC_PETS': 'classic-pets\.json'/);
+  assert.ok(load.source().includes(read('src/core/classic-stats.js').trim()));
+  assert.equal(B.classic.pet('wolf', 60).health, 3052);
+});
+
+const battle = (cls, pet, L, enemies) => {
+  B.ENCOUNTERS.__pets = { name: 'pets', place: 'pets', type: 'solo', size: 1, level: L, enemies: enemies || ['defiasThug'] };
+  return B.createBattle({ encounter: '__pets', level: L, main: cls, seed: 11, party: [{ cls, spec: B.CLASSES[cls].def, level: L, main: true, pet, neutralTraining: L < 10 }] });
+};
+
+ok('engine: the pet body is the Classic one at the owner level, no old multipliers', () => {
+  const st = battle('hunter', 'wolf', 10), p = st.pets[0], b = C.pet('wolf', 10);
+  assert.equal(p.maxHp, b.health); assert.equal(p.armorValue, b.armor); assert.equal(p.armor, 0); near(p.atk, b.perTurn, 'atk');
+  assert.equal(p.crit, 0.05); assert.equal(p.dodgeBase, 0.05); assert.equal(p.pwType, 'focus'); assert.equal(p.pw, 100);
+  const imp = battle('warlock', 'imp', 5).pets[0];
+  assert.equal(imp.maxHp, C.pet('imp', 5).health, 'no x0.33 of the training kit'); assert.deepEqual([...imp.skills], ['pfireball']);
+  assert.deepEqual([...battle('warlock', 'felhunter', 20).pets[0].skills], ['pfelbite'], 'Spell Lock from 36');
+});
+
+ok('engine: imp casts Firebolt for the turn (2 s casts), pays mana, buffs the owner with Fire Shield', () => {
+  const st = battle('warlock', 'imp', 20, ['defiasThug', 'defiasThug']), p = st.pets[0], o = st.heroes[0];
+  const r = C.petSpellRank('pfireball', 20), mana = p.pw;
+  st.events = []; B.petAct(st, p);
+  const casts = st.events.filter(e => e.t === 'skill' && e.skill === 'pfireball').length;
+  assert.equal(casts, 2, 'Fire Shield takes 1.5 s, two 2 s Firebolts fit in the rest of 6 s');
+  assert.equal(st.events.some(e => e.t === 'auto'), false, 'the imp does not melee');
+  const shield = o.effects.find(f => f.kind === 'reflect' && f.src === p.id);
+  assert.equal(shield.flat, C.rankAmount(C.petSpellRank('pfireshield', 20).min, 20)); assert.equal(shield.school, 'fire'); assert.equal(shield.sec, 180);
+  near(p.pw, Math.min(p.maxPw, mana + C.petManaPerTurn(p.body.stats.spi)) - C.petSpellRank('pfireshield', 20).cost - 2 * r.cost, 'mana');
+});
+
+ok('engine: Furious Howl adds its rank to the next physical blow only', () => {
+  const st = battle('hunter', 'wolf', 24), p = st.pets[0], h = st.heroes[0];
+  B.petAct(st, p);
+  const f = h.effects.find(x => x.kind === 'howl'), r = C.petSpellRank('phowl', 24);
+  assert.ok(f && f.amt >= C.rankAmount(r.min, 24) && f.amt <= C.rankAmount(r.max, 24) && f.sec === 10);
+  const e = st.enemies[0]; e.hp = e.maxHp = 1e6; st.rnd = () => 0.5;
+  B.creatureSchools.damage(st, h, e, 1, { type: 'magic', noCrit: true, flat: 100 });
+  assert.ok(h.effects.some(x => x.kind === 'howl'), 'a spell does not spend it');
+  B.creatureSchools.damage(st, h, e, 1, { type: 'phys', noCrit: true, flat: 100 });
+  assert.equal(h.effects.some(x => x.kind === 'howl'), false, 'the next physical blow spends it');
+});
+
+ok('engine: Seduction only on a humanoid that is not the focus, broken by damage', () => {
+  const st = battle('warlock', 'succubus', 30, ['defiasThug', 'defiasThug']), p = st.pets[0];
+  st.enemies[0].hp -= 1; // the focus: the lowest health
+  B.petAct(st, p);
+  const sed = e => e.effects.find(f => f.name === B.SKILLS.pseduction.name);
+  assert.deepEqual(JSON.stringify(st.enemies.map(e => !!sed(e))), '[false,true]', 'the other humanoid, not the focus');
+  const s = sed(st.enemies[1]); assert.equal(s.kind, 'stun'); assert.equal(s.brk, true); assert.equal(s.sec, 15);
+  st.rnd = () => 0.5; B.creatureSchools.damage(st, st.heroes[0], st.enemies[1], 1, { type: 'magic', noCrit: true, flat: 10 });
+  assert.equal(!!sed(st.enemies[1]), false, 'damage breaks it');
+  const st2 = battle('warlock', 'succubus', 30, ['timberWolf', 'timberWolf']); B.petAct(st2, st2.pets[0]);
+  assert.equal(st2.enemies.some(e => e.effects.some(f => f.name === B.SKILLS.pseduction.name)), false, 'beasts are not seduced');
+});
+
+ok('engine: whole fights end for every pet at 1-60', () => {
+  for (const [cls, pet] of [['hunter', 'wolf'], ['warlock', 'imp'], ['warlock', 'voidwalker'], ['warlock', 'succubus'], ['warlock', 'felhunter']])
+    for (const L of [1, 10, 26, 36, 60]) {
+      const st = battle(cls, pet, L, ['defiasThug', 'defiasThug']); let g = 0;
+      while (!st.over && g++ < 20000) B.step(st);
+      assert.ok(st.over, `${pet} ${L}: fight ends`); assert.ok(Number.isFinite(st.pets[0].stats.dmg));
+    }
+});
+
+console.log(`Classic pets: ${n} checks passed.`);

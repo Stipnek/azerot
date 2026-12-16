@@ -33,6 +33,7 @@ DATA_FILES = {
     'CLASSIC_SPELLS': 'classic-spells.json',  # scripts/build_classic_data.py (STAT-01 E2b: Classic ranks of the anchor spells)
     'CLASSIC_COOLDOWNS': 'classic-cooldowns.json',  # scripts/build_classic_data.py (6 s turn budget: Classic cooldowns of rage and energy abilities)
     'CLASSIC_RESOURCE_RANKS': 'classic-resource-ranks.json',  # scripts/build_classic_data.py (STAT-01 E4: Classic trainer ranks of the warrior's rage abilities)
+    'CLASSIC_PETS': 'classic-pets.json',  # scripts/build_classic_data.py (STAT-01 E7 K2: Classic pet bodies and pet spell ranks)
 }
 
 def inline_data(data, root):

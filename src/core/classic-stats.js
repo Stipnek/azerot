@@ -1,4 +1,4 @@
-(function classicStatsCore(STATS, CREATURES) {
+(function classicStatsCore(STATS, CREATURES, PETS) {
   /* Classic 1.12 numbers and formulas (STAT-01, docs/stat-01-design-2026-12-12.md, stage E1): the rules of the MaNGOS Zero
      emulator, one function per rule, on the data scripts/build_classic_data.py extracts from its database
      (STATS = src/generated/classic-stats.json, CREATURES = src/generated/classic-creatures.json).
@@ -9,6 +9,7 @@
      Inlined into the engine as CLASSIC (script-05/060) since stage E2; heroes use it from stage E2a, enemies from E3. */
   if (!STATS || !STATS.levelStats || !STATS.classLevel) throw new TypeError('Classic stats data required');
   if (!CREATURES || !CREATURES.creatures || !CREATURES.classLevel) throw new TypeError('Classic creature data required');
+  if (PETS !== undefined && (!PETS || !PETS.pets || !PETS.spells)) throw new TypeError('Classic pet data must hold pets and spells');
 
   const MAX_LEVEL = 60;
   /* Owner decision 1 (2026-12-12): one turn is about 6 seconds of Classic time; a mana tick is 2 seconds. */
@@ -265,6 +266,47 @@
       perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, meleeAP: c.meleeFromClassBase || near !== l ? table[l - 1][3] : c.meleeAttackPower, real: true });
   }
 
+  /* Pets (STAT-01 E7 step K2; PETS = src/generated/classic-pets.json): a warlock demon or the hunter pet at its owner's level.
+     Pet::InitStatsForLevel (Pet.cpp): health, mana, armor and stats are the pet_levelstats row of the level; base weapon damage
+     level - level/4 ... level + level/4 (integer division). StatSystem.cpp: Pet::UpdateArmor adds 2 x agility; Pet::UpdateMaxHealth
+     and UpdateMaxPower add nothing without buffs (stamina and intellect above the row's own); Pet::UpdateAttackPowerAndDamage:
+     attack power 2 x strength - 20, the imp (entry 416) strength - 10 (Unit::GetTotalAttackPowerValue: not below 0);
+     Pet::UpdateDamagePhysical: a swing = weapon damage + attack power / 14 x attack time. A hunter pet's happiness (x1.25 happy,
+     x0.75 unhappy) is not applied: the pet is content (x1), an owner question. Pet crit and dodge: 5% as any creature
+     (CREATURE_AVOIDANCE). perTurn: the average white damage of one turn (TURN_SECONDS / attack time swings), as an enemy's. */
+  const PET_STATS = Object.freeze(['hp', 'mana', 'armor', 'str', 'agi', 'sta', 'int', 'spi']);
+  const IMP_ENTRY = 416;
+  /* Creature::RegeneratePower (Creature.cpp) every 4 s (Pet::RegenerateAll): mana spirit / 5 + 17 for a pet in combat (no
+     five-second rule for creatures), focus 24; a hunter pet's focus is at most 100. */
+  const PET_REGEN = Object.freeze({ seconds: 4, focus: 24, focusMax: 100 });
+  function petData(key) {
+    if (!PETS) throw new Error('Classic pet data not loaded');
+    if (!own(PETS.pets, key)) throw new Error('Unknown Classic pet: ' + key);
+    return PETS.pets[key];
+  }
+  function pet(key, lvl) {
+    const d = petData(key), l = heroLevel(lvl), r = d.levels[l - 1], s = {};
+    PET_STATS.forEach(function (k, i) { s[k] = r[i]; });
+    const ap = Math.max(0, d.entry === IMP_ENTRY ? s.str - 10 : 2 * s.str - 20), bonus = ap / 14 * d.attackTime, q = Math.floor(l / 4);
+    const min = l - q + bonus, max = l + q + bonus;
+    return { key: key, entry: d.entry, creature: d.creature, level: l, health: s.hp, mana: s.mana, armor: s.armor + armorFromAgility(s.agi),
+      stats: { str: s.str, agi: s.agi, sta: s.sta, int: s['int'], spi: s.spi }, attackPower: ap, minDamage: min, maxDamage: max,
+      attackTime: d.attackTime, school: d.school, perTurn: (min + max) / 2 * TURN_SECONDS / d.attackTime };
+  }
+  /* Mana a demon gets back in one turn, focus a hunter pet gets back in one turn. */
+  function petManaPerTurn(spi) { return (spi / 5 + 17) * TURN_SECONDS / PET_REGEN.seconds; }
+  function petFocusPerTurn() { return PET_REGEN.focus * TURN_SECONDS / PET_REGEN.seconds; }
+  /* The rank of a pet spell the pet knows at this level: the highest rank whose level it has reached; below the first rank's
+     level the pet does not have the spell (null), as in Classic. */
+  function petSpellRank(skill, lvl) {
+    if (!PETS) throw new Error('Classic pet data not loaded');
+    const d = own(PETS.spells, skill) ? PETS.spells[skill] : null, l = heroLevel(lvl);
+    if (!d) return null;
+    let r = null;
+    d.ranks.forEach(function (x) { if (x.level <= l) r = x; });
+    return r;
+  }
+
   return Object.freeze({
     MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
     NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, FERAL_SPEED: FERAL_SPEED, OFF_HAND_DAMAGE: OFF_HAND_DAMAGE, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
@@ -273,6 +315,7 @@
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
     spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
     armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
-    creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight
+    creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight,
+    PET_REGEN: PET_REGEN, pet: pet, petManaPerTurn: petManaPerTurn, petFocusPerTurn: petFocusPerTurn, petSpellRank: petSpellRank
   });
 })

@@ -23,7 +23,7 @@
   /* PLAY-11/12 (владелец, 27 ноября, вариант А): в учебном наборе (1–14) у бойцов ближнего боя основной урон — автоатака (55–65%), умения слабее;
      у кастеров главный урон — заклинание (75–85%), автоатака — слабый удар посохом вблизи вместо жезла. auto — множитель автоатаки.
      Подобрано scripts/sim_campaign.cjs и scripts/sim_early.cjs. Таблица открыта как Battle.neutralTraining.shape для симуляторов. */
-  const TRAINING_SHAPE = {warrior:{auto:3},paladin:{auto:3},rogue:{auto:3},hunter:{auto:3},druid:{auto:1},priest:{auto:1},mage:{auto:1},warlock:{auto:1,pet:0.33}}; /* владелец 2026-12-13: учебного набора нет — множители умений ×0,5/×1,2 убраны, заклинания по рангам Classic; auto у героев Classic не действует (белые удары Classic), pet — до Э3 */
+  const TRAINING_SHAPE = {warrior:{auto:3},paladin:{auto:3},rogue:{auto:3},hunter:{auto:3},druid:{auto:1},priest:{auto:1},mage:{auto:1},warlock:{auto:1}}; /* владелец 2026-12-13: учебного набора нет — множители умений ×0,5/×1,2 убраны, заклинания по рангам Classic; auto у героев Classic не действует (белые удары Classic); множитель питомца снят в Э7 К2 (тело Classic, 090) */
   const TRAINING_STAFF = { name: 'Удар посохом', icon: '🪵', type: 'phys' };
   /* Сила подобрана scripts/sim_early.cjs: с умеренными значениями кастеры против двух врагов близки к бойцам ближнего боя (основной вклад — сближение). */
   const TRAINING_WARDS = { mage: { level: 1, armor: 0.05, name: 'Ледяной доспех', icon: '🧊' }, warlock: { level: 1, armor: 0.05, name: 'Демоническая кожа', icon: '😈' },
