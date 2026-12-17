@@ -129,7 +129,7 @@
     };
     const target = function () { return focusEnemy(st) || alive(st.enemies)[0]; };
     /* Модификатор урона семейства (1.12) — на любой урон питомца; Крадущийся зверь — +% к первой атаке боя. */
-    const fam = 1 + (p.body.mods ? p.body.mods.dmg : 0) / 100;
+    const fam = (1 + (p.body.mods ? p.body.mods.dmg : 0) / 100) * (d.hunter ? CLASSIC.HUNTER_PET_HAPPY : 1); /* счастливый питомец охотника — ×1,25 ко всему урону (warcraft.wiki.gg «Happiness»), белые удары — в теле (classic-stats.js) */
     const prowl = function () { const m = p.prowl ? 1 + p.prowl / 100 : 1; delete p.prowl; return m; };
     const spell = function (s, r, t, type) { if (t && t.hp > 0) damage(st, p, t, 1, { type: type, skill: s, flat: petRoll(st, r, lv) * fam * prowl() * M(s) }); };
     const free = function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun' || f.kind === 'silence'; }); };

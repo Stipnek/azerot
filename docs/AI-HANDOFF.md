@@ -12,6 +12,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - demon talents act on the demon (`090`: `skillMul`, `castCut`, `cdCut`).
 - Owner decisions 2026-12-17: no soul shards; a healthstone for every party hero; the soulstone on the healer, once a fight; Firestone/Spellstone in Э8; a dead demon is resummoned in combat.
 - Evidence: [evidence/stat-01-warlock-2026-12-17.md](evidence/stat-01-warlock-2026-12-17.md). Acceptance: the warlock is below 70% only at 13 (Destruction 69%; before 45–65% at 13 and 16–20). The other classes are line-for-line unchanged.
+- After the owner's answers: 1.12 icons for Improved Succubus and Tainted Blood; hunter pet happiness ×1.25 on its spells too (hunter acceptance ±1–3%, all ≥ 70%).
 - Checks run: all `scripts/test_*.cjs` green (new `test_warlock_classic.cjs`); `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py` and `icon_assets.py` clean; 16 browser tests passed locally (python-playwright 1.63 on the preinstalled Chromium; CI uses 1.56). Screenshots: `test-results/warlock-shots/` (412×915 ×2; not committed).
 
 ## Next
@@ -22,12 +23,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Open owner questions
 
-- Warlock at 13, Destruction 69% (threshold 70%): numbers were not tuned.
-- Searing Pain «high threat»: no number in MaNGOS `spell_threat` or the client SpellEffect, so its threat is ordinary. Is a number needed?
-- Improved Succubus: the 1.15 client renamed it Improved Sayaad and changed the icon. The game uses the 1.12 name; the icon is still the client's — the owner picks.
-- Demon spell power +15% of the warlock's (MaNGOS has it, original 1.12 likely not).
-- Felhunter Tainted Blood icon: placeholder, the owner picks.
-- Hunter pet happiness ×1.25 applies to white damage only — check against Classic.
 - PLAN Х24 (rename «учебный набор» / `neutralTraining`) and Х25 (Mind Flay and Arcane Missiles still roll a miss every tick).
+- Answered 2026-12-17 (see the evidence file): 13 ur. 69% stays; Searing Pain threat unchanged; Improved Succubus and Tainted Blood icons as in 1.12; no +15% spell power for demons (pets scale only from 2.0.1); hunter pet happiness ×1.25 on all its damage.
 
 Future (PLAN «Записано на будущее», not now): one place for all pre-fight choices; companions' pre-fight choice easier to reach; warlock demon quests (10/20/30).

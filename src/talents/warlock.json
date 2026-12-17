@@ -1,6 +1,6 @@
 {
  "class": "warlock",
- "note": "Classic talent window data (warlock 1.12, Э7, owner 2026-12-17). All three warlock trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). Layout and icons: scripts/data/classic-warlock-talents.json (Talent and TalentTab tables of the Classic Era client via wago.tools, icons from Wowhead Classic tooltips); backgrounds 302/303/301 and 36x36 icons from wow.zamimg.com like the other classes. Range talents, Aftermath, Improved Subjugate Demon, Improved Drain Mana, Firestone and Spellstone talents and the second-PR talents (Healthstone, Drain Soul, Curse of Exhaustion, Fel Domination, Master Summoner, Demonic Sacrifice, Soul Link) are shown but not available. Only the current spec's tree can be changed; each spec keeps its own allocation.",
+ "note": "Classic talent window data (warlock 1.12, Э7, owner 2026-12-17). All three warlock trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). Layout and icons: scripts/data/classic-warlock-talents.json (Improved Succubus: the 1.12 icon spell_shadow_summonsuccubus per warcraft.wiki.gg; the 1.14.2+ client renamed it Improved Sayaad and changed the icon) (Talent and TalentTab tables of the Classic Era client via wago.tools, icons from Wowhead Classic tooltips); backgrounds 302/303/301 and 36x36 icons from wow.zamimg.com like the other classes. Range talents, Aftermath, Improved Subjugate Demon, Improved Drain Mana, Firestone and Spellstone talents and the second-PR talents (Healthstone, Drain Soul, Curse of Exhaustion, Fel Domination, Master Summoner, Demonic Sacrifice, Soul Link) are shown but not available. Only the current spec's tree can be changed; each spec keeps its own allocation.",
  "trees": [
   {
    "id": "aff",
@@ -158,7 +158,7 @@
      "id": "impsuccubus",
      "row": 3,
      "col": 1,
-     "icon": "ability_warlock_randomizesuccubusincubus"
+     "icon": "spell_shadow_summonsuccubus"
     },
     {
      "id": "feldom",
