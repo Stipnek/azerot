@@ -74,9 +74,6 @@
         if(!hasDot('Горение')&&cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,skill:'fireball',name:'Горение',icon:SKILLS.fireball.icon});}))return;
         if(cast('missiles',()=>channel(st,h,'missiles',f=>{if(t.hp<=0)return false;damage(st,h,t,2.0*f,{type:'magic'});})))return;
         cast('fireball',()=>{damage(st,h,t,1.3,{type:'magic'});if(t.hp>0)addEffect(t,{kind:'dot',mult:0.3,turns:3,src:h.id,skill:'fireball',name:'Горение',icon:SKILLS.fireball.icon});});return;
-      case 'hunter':
-        if(!hasDot('Укус змеи')&&cast('serpent',()=>{damage(st,h,t,0.4);if(t.hp>0)effect(t,'serpent','dot',{mult:0.3,turns:5});}))return;
-        if(hit('arcshot',1.2,'magic'))return;hit('raptor',1.5,'phys');return;
       case 'rogue':
         if(h.cp>=5){if(ready('eviscerate')){const n=h.cp;cast('eviscerate',()=>{h.cp=0;damage(st,h,t,0.5+0.4*n);});return;}if(h.skills.includes('eviscerate'))return;}
         if(h.cp>=4&&!h.effects.some(f=>f.kind==='haste'&&f.name==='Мясорубка')&&h.skills.includes('sliceanddice')){if(ready('sliceanddice')){const n=h.cp;cast('sliceanddice',()=>{h.cp=0;addEffect(h,{kind:'haste',amt:0.30,turns:2+n,src:h.id,name:'Мясорубка',icon:SKILLS.sliceanddice.icon});emit(st,{t:'buff',tgt:h.id});});}return;}

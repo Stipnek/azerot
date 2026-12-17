@@ -16,8 +16,9 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
     assert.ok(plan, 'schedule for ' + cls + ':' + spec);
     assert.deepEqual(Object.keys(plan).sort(), [...def.skills].sort(), 'schedule covers the kit: ' + cls + ':' + spec);
     // CLASS-01 (owner 2026-11-28): the warrior learns the Classic trainer list, which has one ability at level 1 (Heroic Strike).
-    if (cls !== 'warrior') assert.ok(Object.values(plan).filter(l => l === 1).length >= 2, 'two core abilities from 1: ' + cls + ':' + spec);
-    assert.ok(Math.max(...Object.values(plan)) === (cls === 'paladin' ? ({ holy: 52, ret: 55, prot: 58 }[spec]) : cls === 'warrior' ? 50 : cls === 'priest' ? 40 : 30), 'last ability at 30 (paladin: resistance aura of the spec 52/55/58): ' + cls + ':' + spec);
+    // Э7 (owner 2026-12-17): the hunter too — one trainer ability at 1 (Raptor Strike), the last at 40 (Volley).
+    if (cls !== 'warrior' && cls !== 'hunter') assert.ok(Object.values(plan).filter(l => l === 1).length >= 2, 'two core abilities from 1: ' + cls + ':' + spec);
+    assert.ok(Math.max(...Object.values(plan)) === (cls === 'paladin' ? ({ holy: 52, ret: 55, prot: 58 }[spec]) : cls === 'warrior' ? 50 : cls === 'priest' || cls === 'hunter' ? 40 : 30), 'last ability at 30 (paladin: resistance aura of the spec 52/55/58): ' + cls + ':' + spec);
     for (const level of [1, 9, 14, 15, 20, 29, 30, 60]) {
       assert.deepEqual(plain(P.active(cls, spec, level)), plain(def.skills.filter(id => plan[id] <= level)));
       for (const slot of P.slots(cls, spec, level)) {
@@ -28,7 +29,7 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
         assert.ok(Object.isFrozen(slot));
       }
     }
-    assert.deepEqual(plain(P.active(cls, spec, cls === 'paladin' || cls === 'warrior' || cls === 'priest' ? 60 : 30)), plain(def.skills), 'whole kit at 30 (paladin: 60): ' + cls + ':' + spec);
+    assert.deepEqual(plain(P.active(cls, spec, cls === 'paladin' || cls === 'warrior' || cls === 'priest' || cls === 'hunter' ? 60 : 30)), plain(def.skills), 'whole kit at 30 (paladin: 60): ' + cls + ':' + spec);
   }
 }
 // The mechanism is tested on a fixture covering the current Protection kit (CLASS-01 made it the whole Classic trainer list).

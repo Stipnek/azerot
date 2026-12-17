@@ -1,0 +1,306 @@
+{
+ "class": "hunter",
+ "note": "Classic talent window data (hunter 1.12, Э7, owner 2026-12-17). All three hunter trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). Layout and icons: scripts/data/classic-hunter-talents.json (Talent and TalentTab tables of the Classic Era client via wago.tools, icons from Wowhead Classic tooltips); backgrounds 361/363/362 and 36x36 icons from wow.zamimg.com like the warrior, priest and paladin. Improved Eyes of the Beast, Pathfinding, Bestial Swiftness, Hawk Eye, Improved Scorpid Sting, Trap Mastery and Improved Feign Death are shown but not available (no such mechanic in auto-battle). Only the current spec's tree can be changed; each spec keeps its own allocation.",
+ "trees": [
+  {
+   "id": "bm",
+   "name": "Повелитель зверей",
+   "background": 361,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "imphawk",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_nature_ravenform"
+    },
+    {
+     "id": "endurance",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_nature_reincarnation"
+    },
+    {
+     "id": "impeyes",
+     "row": 2,
+     "col": 1,
+     "icon": "ability_eyeoftheowl"
+    },
+    {
+     "id": "impmonkey",
+     "row": 2,
+     "col": 2,
+     "icon": "ability_hunter_aspectofthemonkey"
+    },
+    {
+     "id": "thickhide",
+     "row": 2,
+     "col": 3,
+     "icon": "inv_misc_pelt_bear_03"
+    },
+    {
+     "id": "imprevive",
+     "row": 2,
+     "col": 4,
+     "icon": "ability_hunter_beastsoothe"
+    },
+    {
+     "id": "pathfinding",
+     "row": 3,
+     "col": 1,
+     "icon": "ability_mount_jungletiger"
+    },
+    {
+     "id": "bestialswift",
+     "row": 3,
+     "col": 2,
+     "icon": "ability_druid_dash"
+    },
+    {
+     "id": "unleashedfury",
+     "row": 3,
+     "col": 3,
+     "icon": "ability_bullrush"
+    },
+    {
+     "id": "impmendpet",
+     "row": 4,
+     "col": 2,
+     "icon": "ability_hunter_mendpet"
+    },
+    {
+     "id": "ferocity",
+     "row": 4,
+     "col": 3,
+     "icon": "inv_misc_monsterclaw_04"
+    },
+    {
+     "id": "spiritbond",
+     "row": 5,
+     "col": 1,
+     "icon": "classic_ability_druid_demoralizingroar"
+    },
+    {
+     "id": "intimidation",
+     "row": 5,
+     "col": 2,
+     "icon": "ability_devour"
+    },
+    {
+     "id": "bestialdisc",
+     "row": 5,
+     "col": 4,
+     "icon": "spell_nature_abolishmagic"
+    },
+    {
+     "id": "frenzy",
+     "row": 6,
+     "col": 3,
+     "icon": "inv_misc_monsterclaw_03"
+    },
+    {
+     "id": "bwrath",
+     "row": 7,
+     "col": 2,
+     "icon": "ability_druid_ferociousbite"
+    }
+   ]
+  },
+  {
+   "id": "mm",
+   "name": "Стрельба",
+   "background": 363,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "impconcussive",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_frost_stun"
+    },
+    {
+     "id": "efficiency",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_frost_wizardmark"
+    },
+    {
+     "id": "impmark",
+     "row": 2,
+     "col": 2,
+     "icon": "ability_hunter_snipershot"
+    },
+    {
+     "id": "lethalshots",
+     "row": 2,
+     "col": 3,
+     "icon": "ability_searingarrow"
+    },
+    {
+     "id": "aimed",
+     "row": 3,
+     "col": 1,
+     "icon": "inv_spear_07"
+    },
+    {
+     "id": "imparcane",
+     "row": 3,
+     "col": 2,
+     "icon": "ability_impalingbolt"
+    },
+    {
+     "id": "hawkeye",
+     "row": 3,
+     "col": 4,
+     "icon": "ability_townwatch"
+    },
+    {
+     "id": "impserpent",
+     "row": 4,
+     "col": 2,
+     "icon": "ability_hunter_quickshot"
+    },
+    {
+     "id": "mortalshots",
+     "row": 4,
+     "col": 3,
+     "icon": "ability_piercedamage"
+    },
+    {
+     "id": "scatter",
+     "row": 5,
+     "col": 1,
+     "icon": "ability_golemstormbolt"
+    },
+    {
+     "id": "barrage",
+     "row": 5,
+     "col": 2,
+     "icon": "ability_upgrademoonglaive"
+    },
+    {
+     "id": "impscorpid",
+     "row": 5,
+     "col": 3,
+     "icon": "ability_hunter_criticalshot"
+    },
+    {
+     "id": "rangedspec",
+     "row": 6,
+     "col": 3,
+     "icon": "inv_weapon_rifle_06"
+    },
+    {
+     "id": "trueshot",
+     "row": 7,
+     "col": 2,
+     "icon": "ability_trueshot"
+    }
+   ]
+  },
+  {
+   "id": "surv",
+   "name": "Выживание",
+   "background": 362,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "monsterslaying",
+     "row": 1,
+     "col": 1,
+     "icon": "inv_misc_head_dragon_black"
+    },
+    {
+     "id": "humanoidslaying",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_holy_prayerofhealing"
+    },
+    {
+     "id": "deflection",
+     "row": 1,
+     "col": 3,
+     "icon": "ability_parry"
+    },
+    {
+     "id": "entrapment",
+     "row": 2,
+     "col": 1,
+     "icon": "spell_nature_stranglevines"
+    },
+    {
+     "id": "savagestrikes",
+     "row": 2,
+     "col": 2,
+     "icon": "ability_racial_bloodrage"
+    },
+    {
+     "id": "impwingclip",
+     "row": 2,
+     "col": 3,
+     "icon": "ability_rogue_trip"
+    },
+    {
+     "id": "clevertraps",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_nature_timestop"
+    },
+    {
+     "id": "survivalist",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_shadow_twilight"
+    },
+    {
+     "id": "deterrence",
+     "row": 3,
+     "col": 3,
+     "icon": "ability_whirlwind"
+    },
+    {
+     "id": "trapmastery",
+     "row": 4,
+     "col": 1,
+     "icon": "ability_ensnare"
+    },
+    {
+     "id": "surefooted",
+     "row": 4,
+     "col": 2,
+     "icon": "ability_kick"
+    },
+    {
+     "id": "impfeign",
+     "row": 4,
+     "col": 4,
+     "icon": "ability_rogue_feigndeath"
+    },
+    {
+     "id": "killerinstinct",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_holy_blessingofstamina"
+    },
+    {
+     "id": "counterattack",
+     "row": 5,
+     "col": 3,
+     "icon": "ability_warrior_challange"
+    },
+    {
+     "id": "lightningreflexes",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_nature_invisibilty"
+    },
+    {
+     "id": "wyvern",
+     "row": 7,
+     "col": 2,
+     "icon": "inv_spear_02"
+    }
+   ]
+  }
+ ]
+}

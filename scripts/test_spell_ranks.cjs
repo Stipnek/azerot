@@ -15,6 +15,11 @@ let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const near = (a, b, msg, eps) => assert.ok(Math.abs(a - b) < (eps || 1e-9), msg + ': ' + a + ' vs ' + b);
 const SPELLS = B.CLASSIC_SPELLS, ANCHORS = B.CLASSIC_SPELL_ANCHORS, PARTS = B.CLASSIC_SPELL_PARTS;
 const TIPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-spell-tooltips.json'), 'utf8')).spells;
+/* Э7: the hunter's ranks also come from the class tooltips, the quest spells (Revive Pet) and the talent snapshot (build_hunter_spells). */
+const readTips = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data', f), 'utf8')).spells;
+const MORE_TIPS = Object.assign({}, readTips('classic-class-spell-tooltips.json'), readTips('classic-quest-spell-tooltips.json'));
+JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-hunter-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; }));
+const tipOf = id => (TIPS[String(id)] || MORE_TIPS[String(id)]).text;
 B.ENCOUNTERS.__sr = { name: 'sr', place: 'sr', type: 'solo', size: 1, level: 10, enemies: ['riverpawRunt'] };
 const battle = (hero, seed) => (B.ENCOUNTERS.__sr.level = hero.level, B.createBattle({ encounter: '__sr', level: hero.level, main: hero.cls, seed: seed || 7, party: [hero] }));
 const amount = (x, l) => { if (!x.from) return x.base; const v = Math.round((x.base + x.perLevel * (Math.min(Math.max(l, x.from), x.to) - x.from)) * 1e6) / 1e6; return x.up ? Math.ceil(v) : Math.floor(v); };
@@ -27,7 +32,7 @@ ok('rank data: every game skill with mana has its Classic chain; trainer ranks i
     assert.ok(d.ranks.length > 0, skill);
     d.ranks.forEach((r, i) => {
       if (i) assert.ok(r.level >= d.ranks[i - 1].level && r.rank > d.ranks[i - 1].rank, skill + ' ranks in order'); /* Печать праведности: ранги 1 и 2 — оба с 1 уровня */
-      const text = plain(TIPS[String(r.spell)].text);
+      const text = plain(tipOf(r.spell));
       assert.ok(r.mana > 0 || r.manaPct > 0 || !/\d+ Mana|% of base mana/.test(text), skill + ' rank ' + r.rank + ' cost');
       const top = r.direct && (r.direct.min.to || r.level);
       if (r.direct && d.mode !== 'judge') {
@@ -57,7 +62,7 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   const ai = src('150-hero-ai.js'), pr = src('225-priest-classic.js'), pal = src('227-paladin-classic.js');
   const has = (text, re, msg) => assert.ok(re.test(text), msg);
   const num = x => String(x).replace('.', '\\.');
-  for (const [k, m] of [['fireball', 1.3], ['frostbolt', 1.2], ['scorch', 0.8], ['fireblast', 1.6], ['shadowburn', 1.8], ['conflag', 2.2], ['searing', 1.1], ['deathcoil', 1.0], ['starfire', 1.8], ['arcshot', 1.2], ['immolate', 0.7], ['serpent', 0.4], ['moonfire', 0.35], ['wrath', 1.0]])
+  for (const [k, m] of [['fireball', 1.3], ['frostbolt', 1.2], ['scorch', 0.8], ['fireblast', 1.6], ['shadowburn', 1.8], ['conflag', 2.2], ['searing', 1.1], ['deathcoil', 1.0], ['starfire', 1.8], ['immolate', 0.7], ['moonfire', 0.35], ['wrath', 1.0]])
     has(ai, new RegExp("use\\(st, h, '" + k + "'\\);[^\\n]*?damage\\(st, h, (?:t|it|mt|dt), " + num(m) + '\\b'), k + ' ' + m), assert.equal(PARTS[k].d, m, k);
   has(ai, /use\(st, h, 'shadowbolt'\); damage\(st, h, t, 1\.3,/, 'shadow bolt'); assert.equal(PARTS.shadowbolt.d, 1.3);
   has(ai, /'arcexplosion'\); aoe\(st, h, 0\.9,/, 'arcane explosion'); has(ai, /'cone'\); aoe\(st, h, 0\.6,/, 'cone'); has(ai, /'hurricane'\); channel\(st, h, 'hurricane', function \(f\) \{ aoe\(st, h, 0\.65 \* f\)/, 'hurricane: 0.65 over the channel ticks');
@@ -66,7 +71,10 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   has(ai, /kind: 'dot', mult: 0\.3, turns: 5, src: h\.id, skill: 'corruption'/, 'corruption 5 x 0.3'); assert.equal(PARTS.corruption.o, 1.5);
   has(ai, /ramp: \[0\.2, 0\.3, 0\.4, 0\.5\], turns: 4, src: h\.id, skill: 'agony'/, 'agony ramp'); near(PARTS.agony.o, 1.4, 'agony');
   has(ai, /kind: 'dot', mult: 0\.25, turns: 5, src: h\.id, skill: 'immolate'/, 'immolate 5 x 0.25'); assert.equal(PARTS.immolate.o, 1.25);
-  has(ai, /kind: 'dot', mult: 0\.3, turns: 5, src: h\.id, skill: 'serpent'/, 'serpent 5 x 0.3'); assert.equal(PARTS.serpent.o, 1.5);
+  /* Э7: the hunter casts in 228-hunter-classic.js — Arcane Shot ×1.2 of its anchor part, Serpent Sting the whole rank over its 15 s (mult 1). */
+  const hu = src('228-hunter-classic.js');
+  has(hu, /use\(st, h, 'arcshot'\); shot\('arcshot', t, 1\.2,/, 'arcane shot 1.2'); assert.equal(PARTS.arcshot.d, 1.2);
+  has(hu, /kind: 'dot', mult: 1, sec: r\.dur, dur: r\.dur, src: h\.id, skill: 'serpent'/, 'serpent: whole rank'); assert.equal(PARTS.serpent.o, 1); assert.equal(PARTS.serpent.d, undefined);
   has(ai, /kind: 'dot', mult: 0\.7, turns: 3, src: h\.id, skill: 'entangle'/, 'roots 3 x 0.7'); near(PARTS.entangle.o, 2.1, 'entangle');
   has(ai, /dot\(st, h, (?:t|mt), 'moonfire', 0\.4\)/, 'moonfire 3 x 0.4'); near(PARTS.moonfire.o, 1.2, 'moonfire');
   has(ai, /hot\(st, h, nx\.x, 'rejuv', h\.healPow \* 0\.5, 3\)/, 'rejuvenation 3 x 0.5'); assert.equal(PARTS.rejuv.o, 1.5);
@@ -96,7 +104,7 @@ ok('each spell does its own rank: direct, over time, heal, shield; a part withou
   const am = C.spellRank(SPELLS.missiles.ranks, 40); near(unit(mage, 'missiles').d.ref * 2.0, amount(am.over, 40) * am.over.ticks, 'Arcane Missiles: five game hits share the channel total');
   const ib = C.spellRank(SPELLS.icebarrier.ranks, 40); near(unit(mage, 'icebarrier').a.ref, amount(ib.absorb, 40), 'Ice Barrier absorbs its rank');
   const hunter = battle({ cls: 'hunter', spec: 'surv', level: 30, race: 'dwarf' }).heroes[0], ss = C.spellRank(SPELLS.serpent.ranks, 30);
-  near(unit(hunter, 'serpent').d.ref * 0.4 + unit(hunter, 'serpent').o.ref * 1.5, amount(ss.over, 30), 'Serpent Sting: game hit and poison share the Classic poison');
+  near(unit(hunter, 'serpent').o.ref, amount(ss.over, 30), 'Serpent Sting: the whole Classic poison over 15 s (Э7: no game hit)');
   const pri = battle({ cls: 'priest', spec: 'holy', level: 30, race: 'human' }).heroes[0];
   for (const [k, part, m] of [['renew', 'o', 1.65], ['flashheal', 'h', 0.9], ['pheal', 'h', 1.2], ['pws', 'a', 1.9], ['swp', 'o', 1.5]]) {
     const r = C.spellRank(SPELLS[k].ranks, 30), want = part === 'h' ? avg(r.direct, 30) : part === 'a' ? amount(r.absorb, 30) : amount(r.over, 30);

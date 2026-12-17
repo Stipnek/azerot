@@ -1,0 +1,1333 @@
+{
+ "source": "Talent and TalentTab tables of the WoW Classic Era client, build 1.15.9.71313 (wago.tools db2 CSV); texts: Wowhead Classic tooltips (nether.wowhead.com/classic/tooltip/spell/<id>, locale 0), Season of Discovery notes \"[ S03 … : SoD text / Classic text]\" reduced to the Classic text",
+ "fetched": "2026-12-17",
+ "trees": {
+  "bm": 361,
+  "surv": 362,
+  "mm": 363
+ },
+ "talents": [
+  {
+   "id": 1382,
+   "tree": "bm",
+   "tier": 1,
+   "column": 2,
+   "name": "Improved Aspect of the Hawk",
+   "ru": "Улучшенный дух ястреба",
+   "icon": "spell_nature_ravenform",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19552,
+     "text": "Improved Aspect of the Hawk Talent Requires Hunter While Aspect of the Hawk is active, all normal ranged attacks have a 1% chance of increasing ranged attack speed by 30% for 12 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 19553,
+     "text": "Improved Aspect of the Hawk Talent Requires Hunter While Aspect of the Hawk is active, all normal ranged attacks have a 2% chance of increasing ranged attack speed by 30% for 12 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 19554,
+     "text": "Improved Aspect of the Hawk Talent Requires Hunter While Aspect of the Hawk is active, all normal ranged attacks have a 3% chance of increasing ranged attack speed by 30% for 12 sec."
+    },
+    {
+     "rank": 4,
+     "spell": 19555,
+     "text": "Improved Aspect of the Hawk Talent Requires Hunter While Aspect of the Hawk is active, all normal ranged attacks have a 4% chance of increasing ranged attack speed by 30% for 12 sec."
+    },
+    {
+     "rank": 5,
+     "spell": 19556,
+     "text": "Improved Aspect of the Hawk Talent Requires Hunter While Aspect of the Hawk is active, all normal ranged attacks have a 5% chance of increasing ranged attack speed by 30% for 12 sec."
+    }
+   ]
+  },
+  {
+   "id": 1389,
+   "tree": "bm",
+   "tier": 1,
+   "column": 3,
+   "name": "Endurance Training",
+   "ru": "Тренировка стойкости",
+   "icon": "spell_nature_reincarnation",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19583,
+     "text": "Endurance Training Talent Requires Hunter Increases the Health of your pets by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 19584,
+     "text": "Endurance Training Talent Requires Hunter Increases the Health of your pets by 6%."
+    },
+    {
+     "rank": 3,
+     "spell": 19585,
+     "text": "Endurance Training Talent Requires Hunter Increases the Health of your pets by 9%."
+    },
+    {
+     "rank": 4,
+     "spell": 19586,
+     "text": "Endurance Training Talent Requires Hunter Increases the Health of your pets by 12%."
+    },
+    {
+     "rank": 5,
+     "spell": 19587,
+     "text": "Endurance Training Talent Requires Hunter Increases the Health of your pets by 15%."
+    }
+   ]
+  },
+  {
+   "id": 1624,
+   "tree": "bm",
+   "tier": 2,
+   "column": 1,
+   "name": "Improved Eyes of the Beast",
+   "ru": "Улучшенный звериный глаз",
+   "icon": "ability_eyeoftheowl",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19557,
+     "text": "Improved Eyes of the Beast Talent Requires Hunter Increases the duration of your Eyes of the Beast by 30 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 19558,
+     "text": "Improved Eyes of the Beast Talent Requires Hunter Increases the duration of your Eyes of the Beast by 60 sec."
+    }
+   ]
+  },
+  {
+   "id": 1381,
+   "tree": "bm",
+   "tier": 2,
+   "column": 2,
+   "name": "Improved Aspect of the Monkey",
+   "ru": "Улучшенный дух обезьяны",
+   "icon": "ability_hunter_aspectofthemonkey",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19549,
+     "text": "Improved Aspect of the Monkey Talent Requires Hunter Increases the Dodge bonus of your Aspect of the Monkey by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 19550,
+     "text": "Improved Aspect of the Monkey Talent Requires Hunter Increases the Dodge bonus of your Aspect of the Monkey by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 19551,
+     "text": "Improved Aspect of the Monkey Talent Requires Hunter Increases the Dodge bonus of your Aspect of the Monkey by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 24386,
+     "text": "Improved Aspect of the Monkey Talent Requires Hunter Increases the Dodge bonus of your Aspect of the Monkey by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 24387,
+     "text": "Improved Aspect of the Monkey Talent Requires Hunter Increases the Dodge bonus of your Aspect of the Monkey by 5%."
+    }
+   ]
+  },
+  {
+   "id": 1395,
+   "tree": "bm",
+   "tier": 2,
+   "column": 3,
+   "name": "Thick Hide",
+   "ru": "Плотная шкура",
+   "icon": "inv_misc_pelt_bear_03",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19609,
+     "text": "Thick Hide Talent Requires Hunter Increases the Armor rating of your pets by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 19610,
+     "text": "Thick Hide Talent Requires Hunter Increases the Armor rating of your pets by 20%."
+    },
+    {
+     "rank": 3,
+     "spell": 19612,
+     "text": "Thick Hide Talent Requires Hunter Increases the Armor rating of your pets by 30%."
+    }
+   ]
+  },
+  {
+   "id": 1625,
+   "tree": "bm",
+   "tier": 2,
+   "column": 4,
+   "name": "Improved Revive Pet",
+   "ru": "Улучшенное воскрешение питомца",
+   "icon": "ability_hunter_beastsoothe",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 24443,
+     "text": "Improved Revive Pet Talent Requires Hunter Revive Pet's casting time is reduced by 3 sec, mana cost is reduced by 20%, and increases the health your pet returns with by an additional 15%."
+    },
+    {
+     "rank": 2,
+     "spell": 19575,
+     "text": "Improved Revive Pet Talent Requires Hunter Revive Pet's casting time is reduced by 6 sec, mana cost is reduced by 40%, and increases the health your pet returns with by an additional 30%."
+    }
+   ]
+  },
+  {
+   "id": 1384,
+   "tree": "bm",
+   "tier": 3,
+   "column": 1,
+   "name": "Pathfinding",
+   "ru": "Знание троп",
+   "icon": "ability_mount_jungletiger",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19559,
+     "text": "Pathfinding Talent Requires Hunter Increases the speed bonus of your Aspect of the Cheetah and Aspect of the Pack by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 19560,
+     "text": "Pathfinding Talent Requires Hunter Increases the speed bonus of your Aspect of the Cheetah and Aspect of the Pack by 6%."
+    }
+   ]
+  },
+  {
+   "id": 1391,
+   "tree": "bm",
+   "tier": 3,
+   "column": 2,
+   "name": "Bestial Swiftness",
+   "ru": "Звериная стремительность",
+   "icon": "ability_druid_dash",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19596,
+     "text": "Bestial Swiftness Talent Requires Hunter Increases the outdoor movement speed of your pets by 30%."
+    }
+   ]
+  },
+  {
+   "id": 1396,
+   "tree": "bm",
+   "tier": 3,
+   "column": 3,
+   "name": "Unleashed Fury",
+   "ru": "Неудержимое неистовство",
+   "icon": "ability_bullrush",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19616,
+     "text": "Unleashed Fury Talent Requires Hunter Increases the damage done by your pets by 4%."
+    },
+    {
+     "rank": 2,
+     "spell": 19617,
+     "text": "Unleashed Fury Talent Requires Hunter Increases the damage done by your pets by 8%."
+    },
+    {
+     "rank": 3,
+     "spell": 19618,
+     "text": "Unleashed Fury Talent Requires Hunter Increases the damage done by your pets by 12%."
+    },
+    {
+     "rank": 4,
+     "spell": 19619,
+     "text": "Unleashed Fury Talent Requires Hunter Increases the damage done by your pets by 16%."
+    },
+    {
+     "rank": 5,
+     "spell": 19620,
+     "text": "Unleashed Fury Talent Requires Hunter Increases the damage done by your pets by 20%."
+    }
+   ]
+  },
+  {
+   "id": 1385,
+   "tree": "bm",
+   "tier": 4,
+   "column": 2,
+   "name": "Improved Mend Pet",
+   "ru": "Улучшенное лечение питомца",
+   "icon": "ability_hunter_mendpet",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19572,
+     "text": "Improved Mend Pet Talent Requires Hunter Gives the Mend Pet spell a 15% chance of cleansing 1 Curse, Disease, Magic or Poison effect from the pet each tick."
+    },
+    {
+     "rank": 2,
+     "spell": 19573,
+     "text": "Improved Mend Pet Talent Requires Hunter Gives the Mend Pet spell a 50% chance of cleansing 1 Curse, Disease, Magic or Poison effect from the pet each tick."
+    }
+   ]
+  },
+  {
+   "id": 1393,
+   "tree": "bm",
+   "tier": 4,
+   "column": 3,
+   "name": "Ferocity",
+   "ru": "Свирепость",
+   "icon": "inv_misc_monsterclaw_04",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19598,
+     "text": "Ferocity Talent Requires Hunter Increases the critical strike chance of your pets by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 19599,
+     "text": "Ferocity Talent Requires Hunter Increases the critical strike chance of your pets by 6%."
+    },
+    {
+     "rank": 3,
+     "spell": 19600,
+     "text": "Ferocity Talent Requires Hunter Increases the critical strike chance of your pets by 9%."
+    },
+    {
+     "rank": 4,
+     "spell": 19601,
+     "text": "Ferocity Talent Requires Hunter Increases the critical strike chance of your pets by 12%."
+    },
+    {
+     "rank": 5,
+     "spell": 19602,
+     "text": "Ferocity Talent Requires Hunter Increases the critical strike chance of your pets by 15%."
+    }
+   ]
+  },
+  {
+   "id": 1388,
+   "tree": "bm",
+   "tier": 5,
+   "column": 1,
+   "name": "Spirit Bond",
+   "ru": "Узы духа",
+   "icon": "classic_ability_druid_demoralizingroar",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19578,
+     "text": "Spirit Bond Talent Requires Hunter While your pet is active, you and your pet will regenerate 1% of total health every 10 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 20895,
+     "text": "Spirit Bond Talent Requires Hunter While your pet is active, you and your pet will regenerate 2% of total health every 10 sec."
+    }
+   ]
+  },
+  {
+   "id": 1387,
+   "tree": "bm",
+   "tier": 5,
+   "column": 2,
+   "name": "Intimidation",
+   "ru": "Устрашение",
+   "icon": "ability_devour",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19577,
+     "text": "Intimidation Talent 8% of base mana 100 yd range Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Hunter Command your pet to intimidate the target on the next successful melee attack, causing a high amount of threat and stunning the target for 3 sec."
+    }
+   ]
+  },
+  {
+   "id": 1390,
+   "tree": "bm",
+   "tier": 5,
+   "column": 4,
+   "name": "Bestial Discipline",
+   "ru": "Беспрекословное послушание",
+   "icon": "spell_nature_abolishmagic",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19590,
+     "text": "Bestial Discipline Talent Requires Hunter Increases the Focus regeneration of your pets by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 19592,
+     "text": "Bestial Discipline Talent Requires Hunter Increases the Focus regeneration of your pets by 20%."
+    }
+   ]
+  },
+  {
+   "id": 1397,
+   "tree": "bm",
+   "tier": 6,
+   "column": 3,
+   "name": "Frenzy",
+   "ru": "Бешенство",
+   "icon": "inv_misc_monsterclaw_03",
+   "prereq": [
+    {
+     "talent": 1393,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19621,
+     "text": "Frenzy Talent Requires Hunter Gives your pet a 20% chance to gain a 30% attack speed increase for 8 sec after dealing a critical strike."
+    },
+    {
+     "rank": 2,
+     "spell": 19622,
+     "text": "Frenzy Talent Requires Hunter Gives your pet a 40% chance to gain a 30% attack speed increase for 8 sec after dealing a critical strike."
+    },
+    {
+     "rank": 3,
+     "spell": 19623,
+     "text": "Frenzy Talent Requires Hunter Gives your pet a 60% chance to gain a 30% attack speed increase for 8 sec after dealing a critical strike."
+    },
+    {
+     "rank": 4,
+     "spell": 19624,
+     "text": "Frenzy Talent Requires Hunter Gives your pet a 80% chance to gain a 30% attack speed increase for 8 sec after dealing a critical strike."
+    },
+    {
+     "rank": 5,
+     "spell": 19625,
+     "text": "Frenzy Talent Requires Hunter Gives your pet a 100% chance to gain a 30% attack speed increase for 8 sec after dealing a critical strike."
+    }
+   ]
+  },
+  {
+   "id": 1386,
+   "tree": "bm",
+   "tier": 7,
+   "column": 2,
+   "name": "Bestial Wrath",
+   "ru": "Звериный гнев",
+   "icon": "ability_druid_ferociousbite",
+   "prereq": [
+    {
+     "talent": 1387,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19574,
+     "text": "Bestial Wrath Talent 12% of base mana 100 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Hunter Send your pet into a rage causing 50% additional damage for 18 sec. While enraged, the beast does not feel pity or remorse or fear and it cannot be stopped unless killed."
+    }
+   ]
+  },
+  {
+   "id": 1623,
+   "tree": "surv",
+   "tier": 1,
+   "column": 1,
+   "name": "Monster Slaying",
+   "ru": "Убийство монстров",
+   "icon": "inv_misc_head_dragon_black",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 24293,
+     "text": "Monster Slaying Talent Requires Hunter Increases all damage caused against Beasts, Giants and Dragonkin targets by 1% and increases critical damage caused against Beasts, Giants and Dragonkin targets by an additional 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 24294,
+     "text": "Monster Slaying Talent Requires Hunter Increases all damage caused against Beasts, Giants and Dragonkin targets by 2% and increases critical damage caused against Beasts, Giants and Dragonkin targets by an additional 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 24295,
+     "text": "Monster Slaying Talent Requires Hunter Increases all damage caused against Beasts, Giants and Dragonkin targets by 3% and increases critical damage caused against Beasts, Giants and Dragonkin targets by an additional 3%."
+    }
+   ]
+  },
+  {
+   "id": 1301,
+   "tree": "surv",
+   "tier": 1,
+   "column": 2,
+   "name": "Humanoid Slaying",
+   "ru": "Убийство гуманоидов",
+   "icon": "spell_holy_prayerofhealing",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19151,
+     "text": "Humanoid Slaying Talent Requires Hunter Increases all damage caused against Humanoid targets by 1% and increases critical damage caused against Humanoid targets by an additional 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 19152,
+     "text": "Humanoid Slaying Talent Requires Hunter Increases all damage caused against Humanoid targets by 2% and increases critical damage caused against Humanoid targets by an additional 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 19153,
+     "text": "Humanoid Slaying Talent Requires Hunter Increases all damage caused against Humanoid targets by 3% and increases critical damage caused against Humanoid targets by an additional 3%."
+    }
+   ]
+  },
+  {
+   "id": 1311,
+   "tree": "surv",
+   "tier": 1,
+   "column": 3,
+   "name": "Deflection",
+   "ru": "Отражение",
+   "icon": "ability_parry",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19295,
+     "text": "Deflection Talent Requires Hunter Increases your Parry chance by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 19297,
+     "text": "Deflection Talent Requires Hunter Increases your Parry chance by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 19298,
+     "text": "Deflection Talent Requires Hunter Increases your Parry chance by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 19301,
+     "text": "Deflection Talent Requires Hunter Increases your Parry chance by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 19300,
+     "text": "Deflection Talent Requires Hunter Increases your Parry chance by 5%."
+    }
+   ]
+  },
+  {
+   "id": 1304,
+   "tree": "surv",
+   "tier": 2,
+   "column": 1,
+   "name": "Entrapment",
+   "ru": "Удержание",
+   "icon": "spell_nature_stranglevines",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19184,
+     "text": "Entrapment Talent Requires Hunter Gives your Immolation Trap, Frost Trap, and Explosive Trap a 5% chance to entrap the target, preventing them from moving for 5 sec. (Proc chance: 5%)"
+    },
+    {
+     "rank": 2,
+     "spell": 19387,
+     "text": "Entrapment Talent Requires Hunter Gives your Immolation Trap, Frost Trap, and Explosive Trap a 10% chance to entrap the target, preventing them from moving for 5 sec. (Proc chance: 10%)"
+    },
+    {
+     "rank": 3,
+     "spell": 19388,
+     "text": "Entrapment Talent Requires Hunter Gives your Immolation Trap, Frost Trap, and Explosive Trap a 15% chance to entrap the target, preventing them from moving for 5 sec. (Proc chance: 15%)"
+    },
+    {
+     "rank": 4,
+     "spell": 19389,
+     "text": "Entrapment Talent Requires Hunter Gives your Immolation Trap, Frost Trap, and Explosive Trap a 20% chance to entrap the target, preventing them from moving for 5 sec. (Proc chance: 20%)"
+    },
+    {
+     "rank": 5,
+     "spell": 19390,
+     "text": "Entrapment Talent Requires Hunter Gives your Immolation Trap, Frost Trap, and Explosive Trap a 25% chance to entrap the target, preventing them from moving for 5 sec. (Proc chance: 25%)"
+    }
+   ]
+  },
+  {
+   "id": 1621,
+   "tree": "surv",
+   "tier": 2,
+   "column": 2,
+   "name": "Savage Strikes",
+   "ru": "Беспощадные удары",
+   "icon": "ability_racial_bloodrage",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19159,
+     "text": "Savage Strikes Talent Requires Hunter Increases the critical strike chance of Raptor Strike and Mongoose Bite by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 19160,
+     "text": "Savage Strikes Talent Requires Hunter Increases the critical strike chance of Raptor Strike and Mongoose Bite by 20%."
+    }
+   ]
+  },
+  {
+   "id": 1305,
+   "tree": "surv",
+   "tier": 2,
+   "column": 3,
+   "name": "Improved Wing Clip",
+   "ru": "Улучшенная подрезка крыльев",
+   "icon": "ability_rogue_trip",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19228,
+     "text": "Improved Wing Clip Talent Requires Hunter Gives your Wing Clip ability a 4% chance to immobilize the target for 5 sec. (Proc chance: 4%)"
+    },
+    {
+     "rank": 2,
+     "spell": 19232,
+     "text": "Improved Wing Clip Talent Requires Hunter Gives your Wing Clip ability a 8% chance to immobilize the target for 5 sec. (Proc chance: 8%)"
+    },
+    {
+     "rank": 3,
+     "spell": 19233,
+     "text": "Improved Wing Clip Talent Requires Hunter Gives your Wing Clip ability a 12% chance to immobilize the target for 5 sec. (Proc chance: 12%)"
+    },
+    {
+     "rank": 4,
+     "spell": 19234,
+     "text": "Improved Wing Clip Talent Requires Hunter Gives your Wing Clip ability a 16% chance to immobilize the target for 5 sec. (Proc chance: 16%)"
+    },
+    {
+     "rank": 5,
+     "spell": 19235,
+     "text": "Improved Wing Clip Talent Requires Hunter Gives your Wing Clip ability a 20% chance to immobilize the target for 5 sec. (Proc chance: 20%)"
+    }
+   ]
+  },
+  {
+   "id": 1306,
+   "tree": "surv",
+   "tier": 3,
+   "column": 1,
+   "name": "Clever Traps",
+   "ru": "Хитрые ловушки",
+   "icon": "spell_nature_timestop",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19239,
+     "text": "Clever Traps Talent Requires Hunter Increases the duration of Freezing and Frost trap effects by 15% and the damage of Immolation and Explosive trap effects by 15%."
+    },
+    {
+     "rank": 2,
+     "spell": 19245,
+     "text": "Clever Traps Talent Requires Hunter Increases the duration of Freezing and Frost trap effects by 30% and the damage of Immolation and Explosive trap effects by 30%."
+    }
+   ]
+  },
+  {
+   "id": 1622,
+   "tree": "surv",
+   "tier": 3,
+   "column": 2,
+   "name": "Survivalist",
+   "ru": "Остаться в живых",
+   "icon": "spell_shadow_twilight",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19255,
+     "text": "Survivalist Talent Requires Hunter Increases total health by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 19256,
+     "text": "Survivalist Talent Requires Hunter Increases total health by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 19257,
+     "text": "Survivalist Talent Requires Hunter Increases total health by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 19258,
+     "text": "Survivalist Talent Requires Hunter Increases total health by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 19259,
+     "text": "Survivalist Talent Requires Hunter Increases total health by 10%."
+    }
+   ]
+  },
+  {
+   "id": 1308,
+   "tree": "surv",
+   "tier": 3,
+   "column": 3,
+   "name": "Deterrence",
+   "ru": "Сдерживание",
+   "icon": "ability_whirlwind",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19263,
+     "text": "Deterrence Talent Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Hunter When activated, increases your Dodge and Parry chance by 25% for 10 sec."
+    }
+   ]
+  },
+  {
+   "id": 1322,
+   "tree": "surv",
+   "tier": 4,
+   "column": 1,
+   "name": "Trap Mastery",
+   "ru": "Мастерство в установке ловушек",
+   "icon": "ability_ensnare",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19376,
+     "text": "Trap Mastery Talent Requires Hunter Decreases the chance enemies will resist trap effects by 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 19377,
+     "text": "Trap Mastery Talent Requires Hunter Decreases the chance enemies will resist trap effects by 10%."
+    }
+   ]
+  },
+  {
+   "id": 1310,
+   "tree": "surv",
+   "tier": 4,
+   "column": 2,
+   "name": "Surefooted",
+   "ru": "Верный шаг",
+   "icon": "ability_kick",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19290,
+     "text": "Surefooted Talent Requires Hunter Increases hit chance by 1% and increases the chance movement impairing effects will be resisted by an additional 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 19294,
+     "text": "Surefooted Talent Requires Hunter Increases hit chance by 2% and increases the chance movement impairing effects will be resisted by an additional 10%."
+    },
+    {
+     "rank": 3,
+     "spell": 24283,
+     "text": "Surefooted Talent Requires Hunter Increases hit chance by 3% and increases the chance movement impairing effects will be resisted by an additional 15%."
+    }
+   ]
+  },
+  {
+   "id": 1309,
+   "tree": "surv",
+   "tier": 4,
+   "column": 4,
+   "name": "Improved Feign Death",
+   "ru": "Улучшенная симуляция смерти",
+   "icon": "ability_rogue_feigndeath",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19286,
+     "text": "Improved Feign Death Talent Requires Hunter Reduces the chance your Feign Death ability will be resisted by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 19287,
+     "text": "Improved Feign Death Talent Requires Hunter Reduces the chance your Feign Death ability will be resisted by 4%."
+    }
+   ]
+  },
+  {
+   "id": 1321,
+   "tree": "surv",
+   "tier": 5,
+   "column": 2,
+   "name": "Killer Instinct",
+   "ru": "Инстинкт убийцы",
+   "icon": "spell_holy_blessingofstamina",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19370,
+     "text": "Killer Instinct Talent Requires Hunter Increases your critical strike chance with all attacks by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 19371,
+     "text": "Killer Instinct Talent Requires Hunter Increases your critical strike chance with all attacks by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 19373,
+     "text": "Killer Instinct Talent Requires Hunter Increases your critical strike chance with all attacks by 3%."
+    }
+   ]
+  },
+  {
+   "id": 1312,
+   "tree": "surv",
+   "tier": 5,
+   "column": 3,
+   "name": "Counterattack",
+   "ru": "Контратака",
+   "icon": "ability_warrior_challange",
+   "prereq": [
+    {
+     "talent": 1308,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19306,
+     "text": "Counterattack Talent 45 Mana Melee Range Instant <!--cooldownText-->5 sec cooldown<!--cooldownText--><!--baseCooldown:5 sec cooldown--> Requires Hunter A strike that becomes active after parrying an opponent's attack. This attack deals 40 damage and immobilizes the target for 5 sec. Counterattack cannot be blocked, dodged, or parried."
+    }
+   ]
+  },
+  {
+   "id": 1303,
+   "tree": "surv",
+   "tier": 6,
+   "column": 3,
+   "name": "Lightning Reflexes",
+   "ru": "Молниеносные рефлексы",
+   "icon": "spell_nature_invisibilty",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19168,
+     "text": "Lightning Reflexes Talent Requires Hunter Increases your Agility by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 19180,
+     "text": "Lightning Reflexes Talent Requires Hunter Increases your Agility by 6%."
+    },
+    {
+     "rank": 3,
+     "spell": 19181,
+     "text": "Lightning Reflexes Talent Requires Hunter Increases your Agility by 9%."
+    },
+    {
+     "rank": 4,
+     "spell": 24296,
+     "text": "Lightning Reflexes Talent Requires Hunter Increases your Agility by 12%."
+    },
+    {
+     "rank": 5,
+     "spell": 24297,
+     "text": "Lightning Reflexes Talent Requires Hunter Increases your Agility by 15%."
+    }
+   ]
+  },
+  {
+   "id": 1325,
+   "tree": "surv",
+   "tier": 7,
+   "column": 2,
+   "name": "Wyvern Sting",
+   "ru": "Жало виверны",
+   "icon": "inv_spear_02",
+   "prereq": [
+    {
+     "talent": 1321,
+     "rank": 3
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19386,
+     "text": "Wyvern Sting Talent 115 Mana 8 - 35 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Hunter Requires Ranged Weapon A stinging shot that puts the target to sleep for 12 sec. Any damage will cancel the effect. When the target wakes up, the Sting causes 300 Nature damage over 6 sec. Only usable out of combat. Only one Sting per Hunter can be active on the target at a time."
+    }
+   ]
+  },
+  {
+   "id": 1341,
+   "tree": "mm",
+   "tier": 1,
+   "column": 2,
+   "name": "Improved Concussive Shot",
+   "ru": "Улучшенный контузящий выстрел",
+   "icon": "spell_frost_stun",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19407,
+     "text": "Improved Concussive Shot Talent Requires Hunter Gives your Concussive Shot a 4% chance to stun the target for 3 sec. (Proc chance: 4%)"
+    },
+    {
+     "rank": 2,
+     "spell": 19412,
+     "text": "Improved Concussive Shot Talent Requires Hunter Gives your Concussive Shot a 8% chance to stun the target for 3 sec. (Proc chance: 8%)"
+    },
+    {
+     "rank": 3,
+     "spell": 19413,
+     "text": "Improved Concussive Shot Talent Requires Hunter Gives your Concussive Shot a 12% chance to stun the target for 3 sec. (Proc chance: 12%)"
+    },
+    {
+     "rank": 4,
+     "spell": 19414,
+     "text": "Improved Concussive Shot Talent Requires Hunter Gives your Concussive Shot a 16% chance to stun the target for 3 sec. (Proc chance: 16%)"
+    },
+    {
+     "rank": 5,
+     "spell": 19415,
+     "text": "Improved Concussive Shot Talent Requires Hunter Gives your Concussive Shot a 20% chance to stun the target for 3 sec. (Proc chance: 20%)"
+    }
+   ]
+  },
+  {
+   "id": 1342,
+   "tree": "mm",
+   "tier": 1,
+   "column": 3,
+   "name": "Efficiency",
+   "ru": "Эффективность",
+   "icon": "spell_frost_wizardmark",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19416,
+     "text": "Efficiency Talent Requires Hunter Reduces the Mana cost of your Shots  and Stings by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 19417,
+     "text": "Efficiency Talent Requires Hunter Reduces the Mana cost of your Shots  and Stings by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 19418,
+     "text": "Efficiency Talent Requires Hunter Reduces the Mana cost of your Shots  and Stings by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 19419,
+     "text": "Efficiency Talent Requires Hunter Reduces the Mana cost of your Shots  and Stings by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 19420,
+     "text": "Efficiency Talent Requires Hunter Reduces the Mana cost of your Shots  and Stings by 10%."
+    }
+   ]
+  },
+  {
+   "id": 1343,
+   "tree": "mm",
+   "tier": 2,
+   "column": 2,
+   "name": "Improved Hunter's Mark",
+   "ru": "Улучшенная метка охотника",
+   "icon": "ability_hunter_snipershot",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19421,
+     "text": "Improved Hunter's Mark Talent Requires Hunter Increases the Ranged Attack Power bonus of your Hunter's Mark spell by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 19422,
+     "text": "Improved Hunter's Mark Talent Requires Hunter Increases the Ranged Attack Power bonus of your Hunter's Mark spell by 6%."
+    },
+    {
+     "rank": 3,
+     "spell": 19423,
+     "text": "Improved Hunter's Mark Talent Requires Hunter Increases the Ranged Attack Power bonus of your Hunter's Mark spell by 9%."
+    },
+    {
+     "rank": 4,
+     "spell": 19424,
+     "text": "Improved Hunter's Mark Talent Requires Hunter Increases the Ranged Attack Power bonus of your Hunter's Mark spell by 12%."
+    },
+    {
+     "rank": 5,
+     "spell": 19425,
+     "text": "Improved Hunter's Mark Talent Requires Hunter Increases the Ranged Attack Power bonus of your Hunter's Mark spell by 15%."
+    }
+   ]
+  },
+  {
+   "id": 1344,
+   "tree": "mm",
+   "tier": 2,
+   "column": 3,
+   "name": "Lethal Shots",
+   "ru": "Стрельба на поражение",
+   "icon": "ability_searingarrow",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19426,
+     "text": "Lethal Shots Talent Requires Hunter Increases your critical strike chance with ranged weapons by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 19427,
+     "text": "Lethal Shots Talent Requires Hunter Increases your critical strike chance with ranged weapons by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 19429,
+     "text": "Lethal Shots Talent Requires Hunter Increases your critical strike chance with ranged weapons by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 19430,
+     "text": "Lethal Shots Talent Requires Hunter Increases your critical strike chance with ranged weapons by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 19431,
+     "text": "Lethal Shots Talent Requires Hunter Increases your critical strike chance with ranged weapons by 5%."
+    }
+   ]
+  },
+  {
+   "id": 1345,
+   "tree": "mm",
+   "tier": 3,
+   "column": 1,
+   "name": "Aimed Shot",
+   "ru": "Прицельный выстрел",
+   "icon": "inv_spear_07",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19434,
+     "text": "Aimed Shot Talent 75 Mana 8 - 35 yd range 3 sec cast <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Hunter Requires Ranged Weapon An aimed shot that increases ranged damage by 70."
+    }
+   ]
+  },
+  {
+   "id": 1346,
+   "tree": "mm",
+   "tier": 3,
+   "column": 2,
+   "name": "Improved Arcane Shot",
+   "ru": "Улучшенный чародейский выстрел",
+   "icon": "ability_impalingbolt",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19454,
+     "text": "Improved Arcane Shot Talent Requires Hunter Reduces the cooldown of your Arcane Shot by 0.2 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 19455,
+     "text": "Improved Arcane Shot Talent Requires Hunter Reduces the cooldown of your Arcane Shot by 0.4 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 19456,
+     "text": "Improved Arcane Shot Talent Requires Hunter Reduces the cooldown of your Arcane Shot by 0.6 sec."
+    },
+    {
+     "rank": 4,
+     "spell": 19457,
+     "text": "Improved Arcane Shot Talent Requires Hunter Reduces the cooldown of your Arcane Shot by 0.8 sec."
+    },
+    {
+     "rank": 5,
+     "spell": 19458,
+     "text": "Improved Arcane Shot Talent Requires Hunter Reduces the cooldown of your Arcane Shot by 1 sec."
+    }
+   ]
+  },
+  {
+   "id": 1352,
+   "tree": "mm",
+   "tier": 3,
+   "column": 4,
+   "name": "Hawk Eye",
+   "ru": "Глаз ястреба",
+   "icon": "ability_townwatch",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19498,
+     "text": "Hawk Eye Talent Requires Hunter Increases the range of your ranged weapons by 2 yards."
+    },
+    {
+     "rank": 2,
+     "spell": 19499,
+     "text": "Hawk Eye Talent Requires Hunter Increases the range of your ranged weapons by 4 yards."
+    },
+    {
+     "rank": 3,
+     "spell": 19500,
+     "text": "Hawk Eye Talent Requires Hunter Increases the range of your ranged weapons by 6 yards."
+    }
+   ]
+  },
+  {
+   "id": 1348,
+   "tree": "mm",
+   "tier": 4,
+   "column": 2,
+   "name": "Improved Serpent Sting",
+   "ru": "Смертельный укус змеи",
+   "icon": "ability_hunter_quickshot",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19464,
+     "text": "Improved Serpent Sting Talent Requires Hunter Increases the damage done by your Serpent Sting by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 19465,
+     "text": "Improved Serpent Sting Talent Requires Hunter Increases the damage done by your Serpent Sting by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 19466,
+     "text": "Improved Serpent Sting Talent Requires Hunter Increases the damage done by your Serpent Sting by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 19467,
+     "text": "Improved Serpent Sting Talent Requires Hunter Increases the damage done by your Serpent Sting by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 19468,
+     "text": "Improved Serpent Sting Talent Requires Hunter Increases the damage done by your Serpent Sting by 10%."
+    }
+   ]
+  },
+  {
+   "id": 1349,
+   "tree": "mm",
+   "tier": 4,
+   "column": 3,
+   "name": "Mortal Shots",
+   "ru": "Смертоносные выстрелы",
+   "icon": "ability_piercedamage",
+   "prereq": [
+    {
+     "talent": 1344,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19485,
+     "text": "Mortal Shots Talent Requires Hunter Increases your ranged weapon critical strike damage bonus by 6%."
+    },
+    {
+     "rank": 2,
+     "spell": 19487,
+     "text": "Mortal Shots Talent Requires Hunter Increases your ranged weapon critical strike damage bonus by 12%."
+    },
+    {
+     "rank": 3,
+     "spell": 19488,
+     "text": "Mortal Shots Talent Requires Hunter Increases your ranged weapon critical strike damage bonus by 18%."
+    },
+    {
+     "rank": 4,
+     "spell": 19489,
+     "text": "Mortal Shots Talent Requires Hunter Increases your ranged weapon critical strike damage bonus by 24%."
+    },
+    {
+     "rank": 5,
+     "spell": 19490,
+     "text": "Mortal Shots Talent Requires Hunter Increases your ranged weapon critical strike damage bonus by 30%."
+    }
+   ]
+  },
+  {
+   "id": 1353,
+   "tree": "mm",
+   "tier": 5,
+   "column": 1,
+   "name": "Scatter Shot",
+   "ru": "Дезориентирующий выстрел",
+   "icon": "ability_golemstormbolt",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19503,
+     "text": "Scatter Shot Talent 8% of base mana 15 yd range <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Hunter Requires Ranged Weapon A short-range shot that deals 50% weapon damage and disorients the target for 4 sec. Any damage caused will remove the effect. Turns off your attack when used."
+    }
+   ]
+  },
+  {
+   "id": 1347,
+   "tree": "mm",
+   "tier": 5,
+   "column": 2,
+   "name": "Barrage",
+   "ru": "Заградительный огонь",
+   "icon": "ability_upgrademoonglaive",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19461,
+     "text": "Barrage Talent Requires Hunter Increases the damage done by your Multi-Shot and Volley spells by 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 19462,
+     "text": "Barrage Talent Requires Hunter Increases the damage done by your Multi-Shot and Volley spells by 10%."
+    },
+    {
+     "rank": 3,
+     "spell": 24691,
+     "text": "Barrage Talent Requires Hunter Increases the damage done by your Multi-Shot and Volley spells by 15%."
+    }
+   ]
+  },
+  {
+   "id": 1351,
+   "tree": "mm",
+   "tier": 5,
+   "column": 3,
+   "name": "Improved Scorpid Sting",
+   "ru": "Улучшенное жало скорпида",
+   "icon": "ability_hunter_criticalshot",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19491,
+     "text": "Improved Scorpid Sting Talent Requires Hunter Reduces the Stamina of targets affected by your Scorpid Sting by 10% of the amount of Strength reduced."
+    },
+    {
+     "rank": 2,
+     "spell": 19493,
+     "text": "Improved Scorpid Sting Talent Requires Hunter Reduces the Stamina of targets affected by your Scorpid Sting by 20% of the amount of Strength reduced."
+    },
+    {
+     "rank": 3,
+     "spell": 19494,
+     "text": "Improved Scorpid Sting Talent Requires Hunter Reduces the Stamina of targets affected by your Scorpid Sting by 30% of the amount of Strength reduced."
+    }
+   ]
+  },
+  {
+   "id": 1362,
+   "tree": "mm",
+   "tier": 6,
+   "column": 3,
+   "name": "Ranged Weapon Specialization",
+   "ru": "Специализация на оружии дальнего боя",
+   "icon": "inv_weapon_rifle_06",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19507,
+     "text": "Ranged Weapon Specialization Talent Requires Hunter Requires Ranged Weapon Increases the damage you deal with ranged weapons by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 19508,
+     "text": "Ranged Weapon Specialization Talent Requires Hunter Requires Ranged Weapon Increases the damage you deal with ranged weapons by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 19509,
+     "text": "Ranged Weapon Specialization Talent Requires Hunter Requires Ranged Weapon Increases the damage you deal with ranged weapons by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 19510,
+     "text": "Ranged Weapon Specialization Talent Requires Hunter Requires Ranged Weapon Increases the damage you deal with ranged weapons by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 19511,
+     "text": "Ranged Weapon Specialization Talent Requires Hunter Requires Ranged Weapon Increases the damage you deal with ranged weapons by 5%."
+    }
+   ]
+  },
+  {
+   "id": 1361,
+   "tree": "mm",
+   "tier": 7,
+   "column": 2,
+   "name": "Trueshot Aura",
+   "ru": "Аура меткого выстрела",
+   "icon": "ability_trueshot",
+   "prereq": [
+    {
+     "talent": 1347,
+     "rank": 3
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 19506,
+     "text": "Trueshot Aura Talent 325 Mana Instant Requires Hunter Increases the attack power of party members within 45 yards by 50 . Lasts 30 min."
+    }
+   ]
+  }
+ ]
+}

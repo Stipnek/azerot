@@ -67,8 +67,10 @@ ok('hunter: shoots with the ranged weapon and ranged attack power (2 x level + 2
   const h = battle({ cls: 'hunter', spec: 'bm', level: 20, race: 'dwarf', weapons: { main: dagger, ranged: bow } }).heroes[0];
   const agi = C.baseStats('dwarf', 'hunter', 20).agi, rap = 2 * 20 + 2 * agi - 10;
   assert.equal(h.classic.rap, rap); assert.equal(h.classic.shoots, true);
-  near(hit(h, { auto: true }, 0), (6 + rap / 14 * 2.8) * 6 / 2.8, 'shots of a turn');
-  near(hit(h, {}, 1), 12 + rap / 14 * 2.8, 'aimed blow');
+  /* Э7: Aspect of the Hawk is on the whole fight from 10 (rank 2, level 18: +35 ranged attack power, spell 14318) */
+  const hawk = h.effects.find(f => f.kind === 'aspect'); assert.equal(hawk.rap, 35); const shot = rap + 35;
+  near(hit(h, { auto: true }, 0), (6 + shot / 14 * 2.8) * 6 / 2.8, 'shots of a turn');
+  near(hit(h, {}, 1), 12 + shot / 14 * 2.8, 'aimed blow');
 });
 
 ok('cat and bear: weapon damage replaced by level x 0.85-1.25 per second of the form speed (CalculateMinMaxDamage)', () => {

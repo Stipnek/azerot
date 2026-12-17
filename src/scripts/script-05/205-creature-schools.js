@@ -38,10 +38,10 @@
   /* Школы умений героев и питомцев (Classic 1.12): Лунный огонь, Звёздный огонь и Звёздные осколки — тайная магия; Священный огонь — Свет; яды — природа. */
   const SKILL_SCHOOL = {};
   [['holy', 'flash hshock holylight consecrate layhands righteous pconsecrate holyshield seal holyfire crusader judgement hammer pjudgement smiteh holynova lightwell desperate lesserheal renew prayer pheal flashheal exorcism holywrath turnundead sealcrusader sealjustice seallight sealwisdom'],
-   ['fire', 'fireball scorch fireblast combustion immotrap searing immolate conflag rainfire pfireball pfireshield'],
+   ['fire', 'fireball scorch fireblast combustion immotrap explotrap searing immolate conflag rainfire pfireball pfireshield'],
    ['frost', 'frostbolt icebarrier cone blizzard frostnova'],
-   ['arcane', 'arcexplosion missiles arcpower arcshot moonfire starfire starshards counterspell'],
-   ['nature', 'wrath entangle hurricane serpent scorpid deadlypoison tranq'],
+   ['arcane', 'arcexplosion missiles arcpower arcshot volley moonfire starfire starshards counterspell'],
+   ['nature', 'wrath entangle hurricane serpent wyvern deadlypoison tranq'],
    ['shadow', 'mindflay swp mindblast vampembrace shadowbolt agony deathcoil corruption shadowburn drainlife ptorment psuffering pconsume plash fear']
   ].forEach(function (r) { r[1].split(' ').forEach(function (id) { if (!SKILLS[id]) throw new Error('School for unknown skill: ' + id); SKILL_SCHOOL[id] = r[0]; }); });
   const SCHOOL_BY_NAME = {}; Object.keys(SKILL_SCHOOL).forEach(function (id) { SCHOOL_BY_NAME[SKILLS[id].name] = SKILL_SCHOOL[id]; });

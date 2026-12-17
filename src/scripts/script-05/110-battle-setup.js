@@ -83,10 +83,10 @@
       const pet = createPet(st, st.heroes[i], p.pet), ps = c.specs[sk].passives, o = st.heroes[i]; /* Э7 К2: тело Classic уровня хозяина (090); прежний множитель беса ×0,33 в учебном наборе снят */
       if (pet && ps && !o.neutralTraining) {
         if (ps.some(function (x) { return x.id === 'unholy'; })) pet.atk *= 1.2;
-        if (ps.some(function (x) { return x.id === 'frenzy'; })) pet.frenzy = true;
         if (ps.some(function (x) { return x.id === 'masterdemo'; })) { if (pet.spec === 'imp') o.mdMagic = 0.10; if (pet.spec === 'succubus') o.mdAll = 0.05; if (pet.spec === 'voidwalker') o.mdTaken = 0.10; if (pet.spec === 'felhunter') o.spellCrit += 0.10; }
       }
     });
+    hunterClassicSetup(st); /* охотник 1.12 (Э7, 228): Дух, Аура меткого выстрела, Парирование, таланты на питомца */
     if (opts.carry) st.heroes.forEach(function (h, i) {
       const c = opts.carry[i]; if (!c) return;
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));

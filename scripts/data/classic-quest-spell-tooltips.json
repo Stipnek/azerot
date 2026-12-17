@@ -1,0 +1,10 @@
+{
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); spells a class quest teaches, not a trainer (Revive Pet: the hunter quest at 10)",
+ "fetched": "2026-12-17",
+ "spells": {
+  "982": {
+   "name": "Revive Pet",
+   "text": "Revive Pet 100% of base mana 10 sec cast Requires Hunter Requires level 10 Revive your pet, returning it to life with 15% of its health."
+  }
+ }
+}
