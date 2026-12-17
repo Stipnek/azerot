@@ -273,7 +273,8 @@
      attack power 2 x strength - 20, the imp (entry 416) strength - 10 (Unit::GetTotalAttackPowerValue: not below 0);
      Pet::UpdateDamagePhysical: a swing = weapon damage + attack power / 14 x attack time; a hunter pet's swing x1.25 happy
      (x1 content, x0.75 unhappy) — the game has no feeding, the hunter pet is always happy (owner 2026-12-16). summonLevel: the level
-     of the class quest that gives the pet (quest_template). Pet crit and dodge: 5% as any creature
+     of the class quest that gives the pet (quest_template; a hunter family: not below its tameable creature's level). mods: a hunter
+     family's health, armor and damage percent of 1.12 (scripts/data/classic-pet-families.json, warcraft.wiki.gg). Pet crit and dodge: 5% as any creature
      (CREATURE_AVOIDANCE). perTurn: the average white damage of one turn (TURN_SECONDS / attack time swings), as an enemy's. */
   const PET_STATS = Object.freeze(['hp', 'mana', 'armor', 'str', 'agi', 'sta', 'int', 'spi']);
   const IMP_ENTRY = 416, HUNTER_PET_ENTRY = 1, HUNTER_PET_HAPPY = 1.25;
@@ -290,8 +291,10 @@
     const d = petData(key), l = heroLevel(lvl), r = d.levels[l - 1], s = {};
     PET_STATS.forEach(function (k, i) { s[k] = r[i]; });
     const ap = Math.max(0, d.entry === IMP_ENTRY ? s.str - 10 : 2 * s.str - 20), bonus = ap / 14 * d.attackTime, q = Math.floor(l / 4);
-    const happy = d.entry === HUNTER_PET_ENTRY ? HUNTER_PET_HAPPY : 1, min = (l - q + bonus) * happy, max = (l + q + bonus) * happy;
-    return { key: key, entry: d.entry, creature: d.creature, level: l, summonLevel: d.level, health: s.hp, mana: s.mana, armor: s.armor + armorFromAgility(s.agi),
+    const m = d.mods || { hp: 0, armor: 0, dmg: 0 }, happy = (d.entry === HUNTER_PET_ENTRY ? HUNTER_PET_HAPPY : 1) * (1 + m.dmg / 100);
+    const min = (l - q + bonus) * happy, max = (l + q + bonus) * happy;
+    return { key: key, entry: d.entry, creature: d.creature, level: l, summonLevel: d.level, health: Math.round(s.hp * (1 + m.hp / 100)), mana: s.mana,
+      armor: Math.round((s.armor + armorFromAgility(s.agi)) * (1 + m.armor / 100)), mods: m,
       stats: { str: s.str, agi: s.agi, sta: s.sta, int: s['int'], spi: s.spi }, attackPower: ap, minDamage: min, maxDamage: max,
       attackTime: d.attackTime, school: d.school, perTurn: (min + max) / 2 * TURN_SECONDS / d.attackTime };
   }

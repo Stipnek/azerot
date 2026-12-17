@@ -105,6 +105,7 @@
     if (aura) st.heroes.forEach(function (x) { if (x.pet || x.dummy || !x.classic) return; x.effects.push({ kind: 'trueshot', ap: aura.r.ap, rap: aura.r.rap, turns: 999, permanent: true, src: aura.h.id, name: SKILLS.trueshot.name, icon: SKILLS.trueshot.icon, desc: '+' + aura.r.ap + ' к силе атаки' }); });
   }
   /* Ловушка и Жало виверны «до боя» (адаптация): первый ход охотника, без маны и времени. */
+  const HUNTER_TRAPS = Object.freeze(['immotrap', 'freezetrap', 'frosttrap', 'explotrap']); /* ловушки тренера по уровню: 16, 20, 28, 34 */
   function hunterOpener(st, h) {
     h.openerDone = true;
     const T = h.wt || {}, foes = alive(st.enemies), t = focusEnemy(st), has = function (s) { return h.skills.indexOf(s) !== -1; };
@@ -120,20 +121,30 @@
       addEffect(other, { kind: 'stun', sleep: true, brk: true, sec: r.secs, src: h.id, name: SKILLS.wyvern.name, icon: SKILLS.wyvern.icon, wake: { flat: hunterNum(h, r.over), secs: r.overSecs } });
       mark('wyvern', other);
     }
-    /* Ловушка: Замораживающая — если есть кого заморозить кроме цели; иначе Взрывная при двух врагах, Обжигающая. */
+    /* Ловушка до боя (владелец 2026-12-17: выбирает игрок, блок «Ловушка» в «Отряде»; HUNTER_TRAPS). trapPick — выбор игрока ('none' — без
+       ловушки); без выбора (симуляторы) — прежний автовыбор: Замораживающая, если есть кого заморозить кроме цели, иначе Взрывная при
+       двух врагах, Обжигающая. Ловушка недоступна до своего уровня тренера. */
     const ice = other && !other.effects.some(function (f) { return f.brk; }) ? other : null;
-    if (has('freezetrap') && ice && foes.length >= 2) {
-      const r = hunterRank(h, 'freezetrap');
-      addEffect(ice, { kind: 'stun', freeze: true, brk: true, sec: dur(r.secs), src: h.id, name: SKILLS.freezetrap.name, icon: SKILLS.freezetrap.icon });
-      return mark('freezetrap', ice);
+    const pick = h.trapPick === undefined ? (has('freezetrap') && ice && foes.length >= 2 ? 'freezetrap' : has('explotrap') && foes.length >= 2 ? 'explotrap' : has('immotrap') && t ? 'immotrap' : null)
+      : HUNTER_TRAPS.indexOf(h.trapPick) !== -1 && has(h.trapPick) ? h.trapPick : null;
+    if (pick === 'freezetrap') { /* Замораживающая (1499…): первый подошедший враг — лучше не цель отряда: урон снимает */
+      const e = ice || t, r = hunterRank(h, 'freezetrap'); if (!e) return;
+      addEffect(e, { kind: 'stun', freeze: true, brk: true, sec: dur(r.secs), src: h.id, name: SKILLS.freezetrap.name, icon: SKILLS.freezetrap.icon });
+      return mark('freezetrap', e);
     }
-    if (has('explotrap') && foes.length >= 2) {
+    if (pick === 'frosttrap') { /* Ледяная (13809): ледяная корка на 30 с, все враги в ней на 60% медленнее — в автобое подходят на ход позже */
+      const r = hunterRank(h, 'frosttrap');
+      foes.filter(function (e) { return !e.boss && !heldOff(e); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: r.slow / 100, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
+      emit(st, { t: 'skill', src: h.id, skill: 'frosttrap' });
+      return log(st, h.name + ': «' + SKILLS.frosttrap.name + '»', 'skill');
+    }
+    if (pick === 'explotrap') {
       const r = hunterRank(h, 'explotrap'), lo = hunterNum(h, r.min), hi = hunterNum(h, r.max);
       emit(st, { t: 'skill', src: h.id, skill: 'explotrap' });
       foes.filter(function (e) { return !heldOff(e); }).forEach(function (e) { damage(st, h, e, 1, { type: 'magic', skill: 'explotrap', flat: lo + st.rnd() * (hi - lo) }); if (e.hp > 0) addEffect(e, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'explotrap', name: SKILLS.explotrap.name, icon: SKILLS.explotrap.icon }); entrap(e); }); /* спящего Жалом виверны не задевает */
       return log(st, h.name + ': «' + SKILLS.explotrap.name + '»', 'skill');
     }
-    if (has('immotrap') && t) {
+    if (pick === 'immotrap' && t) {
       const r = hunterRank(h, 'immotrap');
       addEffect(t, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'immotrap', name: SKILLS.immotrap.name, icon: SKILLS.immotrap.icon });
       entrap(t); mark('immotrap', t);

@@ -17,7 +17,7 @@ const rank = (k, l) => C.spellRank(SP[k].ranks, l);
 
 ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
   const want = { raptor: 1, serpent: 4, monkey: 4, arcshot: 6, huntersmark: 6, steady: 8, hawk: 10, revivepet: 10, mendpet: 12, wingclip: 12, scarebeast: 14,
-    mongoose: 16, immotrap: 16, multishot: 18, disengage: 20, freezetrap: 20, rapidfire: 26, feign: 30, explotrap: 34, volley: 40 };
+    mongoose: 16, immotrap: 16, multishot: 18, disengage: 20, freezetrap: 20, rapidfire: 26, frosttrap: 28, feign: 30, explotrap: 34, volley: 40 };
   assert.deepEqual(Object.fromEntries(H.TRAINER), want);
   for (const spec of ['mm', 'bm', 'surv']) assert.deepEqual([...B.CLASSES.hunter.specs[spec].skills], Object.keys(want), spec);
   for (const id of ['aimed', 'scatter', 'trueshot', 'intimidation', 'bwrath', 'deterrence', 'counterattack', 'wyvern']) assert.ok(!(id in want), id);
@@ -76,8 +76,7 @@ ok('Revive Pet: no coming back by itself; the hunter casts it (10 s, all base ma
     assert.ok(H.revive(again, h2, p2)); assert.equal(p2.hp, Math.round(p2.maxHp * pct / 100), 'returns with ' + pct + '%');
     assert.ok(Math.abs(m0 - h2.mana - B.manaCostOf(h2, 'revivepet') * (1 - 0.2 * imp)) < 1e-6, 'mana: all base mana, −20% a rank');
   }
-  const low = battle([hunter(9)], 5); low.pets[0].hp = 0; let g = 0;
-  while (!low.over && g++ < 20) { B.step(low); assert.ok(!low.events.some(x => x.skill === 'revivepet')); }
+  assert.equal(battle([hunter(9)], 5).pets.length, 0, 'no pet before 10: Tame Beast is the level-10 class quest (owner 2026-12-17)');
 });
 
 ok('Beast Mastery talents on the pet: Endurance Training +3% health, Thick Hide +10% armor, Unleashed Fury +4% damage, Ferocity +3% crit, Bestial Discipline +10% focus a rank', () => {
@@ -126,6 +125,39 @@ ok('talent trees: the three Classic tabs, companion lines valid at every level, 
   }
   const closed = ['impeyes', 'pathfinding', 'bestialswift', 'hawkeye', 'impscorpid', 'trapmastery', 'impfeign'];
   for (const spec of ['bm', 'mm', 'surv']) for (const node of B.specTalents.rules('hunter', spec).TREE) assert.equal(!!node.unavailable, closed.includes(node.id), node.id);
+});
+
+ok('pet families (owner 2026-12-17, PET-01): Turtle, Cat, Wolf, Owl on one body with the 1.12 family modifiers and their own Classic skills', () => {
+  const fam = { turtle: [0, 13, -10], cat: [-2, 0, 10], wolf: [0, 5, 0], owl: [0, 0, 7] }; /* scripts/data/classic-pet-families.json (warcraft.wiki.gg) */
+  for (const [k, [hp, ar, dm]] of Object.entries(fam)) {
+    const p = C.pet(k, 40);
+    assert.deepEqual([p.mods.hp, p.mods.armor, p.mods.dmg], [hp, ar, dm], k);
+    assert.equal(p.entry, 1, k + ': pet_levelstats entry 1');
+  }
+  assert.ok(C.pet('turtle', 40).armor > C.pet('cat', 40).armor && C.pet('cat', 40).maxDamage > C.pet('turtle', 40).maxDamage, 'turtle armor, cat damage');
+  assert.deepEqual(Object.fromEntries(['turtle', 'cat', 'wolf', 'owl'].map(k => [k, [...B.PETS[k].skills]])),
+    { turtle: ['pgrowl', 'pbite', 'pshell'], cat: ['pgrowl', 'pbite', 'pclaw', 'pprowl'], wolf: ['pgrowl', 'pbite', 'phowl'], owl: ['pgrowl', 'pclaw', 'pscreech'] });
+  assert.equal(battle([hunter(14, { pet: 'turtle' })], 5).pets.length, 0, 'a turtle from 15 (Oasis Snapjaw)');
+  const sh = C.petSpellRank('pshell', 20), pr = C.petSpellRank('pprowl', 50), sc = C.petSpellRank('pscreech', 24);
+  assert.deepEqual([sh.taken, sh.slower, sh.secs, sh.cd, pr.pct, sc.ap, sc.secs], [50, 43, 12, 180, 50, 50, 4], 'Shell Shield 26064, Prowl 24453, Screech 24577');
+  /* Shell Shield below half health: damage taken x0.5; Prowl: the first attack +%; Screech: −attack power of the enemies near the owl */
+  const t = battle([hunter(20, { pet: 'turtle' })], 5), tp = t.pets[0]; tp.hp = Math.round(tp.maxHp * 0.4); B.petAct(t, tp);
+  assert.ok(tp.effects.some(f => f.kind === 'wall' && f.mult === 0.5 && f.shell === 1.43 && f.sec === 12), 'Shell Shield');
+  const c = battle([hunter(50, { pet: 'cat' })], 5); assert.equal(c.pets[0].prowl, 50, 'Prowl on before the fight');
+  B.petAct(c, c.pets[0]); assert.equal(c.pets[0].prowl, undefined, 'spent on the first attack');
+  const o = battle([hunter(24, { pet: 'owl' })], 5), op = o.pets[0]; o.enemies.forEach(e => { e.aggro = op.id; }); B.petAct(o, op);
+  assert.ok(o.enemies.every(e => e.effects.some(f => f.kind === 'taint' && f.screech && f.ap === 50)), 'Screech on the enemies the owl holds');
+});
+
+ok('traps before the fight: the player\'s choice (Отряд), Frost Trap 28 slows every enemy but a boss; no choice — the automatic pick', () => {
+  assert.deepEqual([...H.TRAPS], ['immotrap', 'freezetrap', 'frosttrap', 'explotrap']);
+  const fr = rank('frosttrap', 28); assert.deepEqual([fr.spell, fr.secs, fr.slow, fr.mana], [13809, 30, 60, 60]);
+  const run = (trap, lv) => { const st = battle([hunter(lv || 34, { trap })], 5); let g = 0; while (!st.heroes[0].openerDone && g++ < 50) B.step(st); return st; };
+  const f = run('frosttrap'); assert.ok(f.enemies.every(e => e.effects.some(x => x.kind === 'slow' && x.amt === 0.6 && x.name === B.SKILLS.frosttrap.name)), 'Frost Trap');
+  const z = run('freezetrap'); assert.equal(z.enemies.filter(e => e.effects.some(x => x.freeze)).length, 1, 'Freezing Trap: one enemy');
+  const i = run('immotrap'); assert.ok(i.enemies.some(e => e.effects.some(x => x.skill === 'immotrap')), 'Immolation Trap');
+  const traps = H.TRAPS.map(t => B.SKILLS[t].name), none = run('none'); assert.ok(none.enemies.every(e => !e.effects.some(x => traps.includes(x.name))), 'no trap');
+  const early = run('explotrap', 20); assert.ok(early.enemies.every(e => !e.effects.some(x => x.skill === 'explotrap')), 'not before 34');
 });
 
 console.log('Hunter Classic passed:', n, 'groups');

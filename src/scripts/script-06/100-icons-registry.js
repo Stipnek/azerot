@@ -71,7 +71,8 @@
     al_ogre: 'achievement_reputation_ogre', al_brute: 'achievement_reputation_ogre', al_warmonger: 'achievement_reputation_ogre'
   };
   /* Владелец 2026-12-09: питомцы — иконки призыва WoW вместо смайликов (ключ — вид питомца, u.spec). */
-  const PET_WOW_ICON = { imp: 'spell_shadow_summonimp', voidwalker: 'spell_shadow_summonvoidwalker', succubus: 'spell_shadow_summonsuccubus', felhunter: 'spell_shadow_summonfelhunter', wolf: 'ability_hunter_pet_wolf' };
+  const PET_WOW_ICON = { imp: 'spell_shadow_summonimp', voidwalker: 'spell_shadow_summonvoidwalker', succubus: 'spell_shadow_summonsuccubus', felhunter: 'spell_shadow_summonfelhunter',
+    turtle: 'ability_hunter_pet_turtle', cat: 'ability_hunter_pet_cat', wolf: 'ability_hunter_pet_wolf', owl: 'ability_hunter_pet_owl' };
   /* Значок питомца в блоке «Питомец» — та же иконка призыва Classic, что у питомца в бою (владелец 2026-12-16: демоны показаны как навыки). */
   function petWowIcon(k) { const n = PET_WOW_ICON[k]; return n ? '<span class="az-skill-icon" aria-hidden="true"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
   function enemyWowIcon(u) { const n = u && (u.side === 'enemy' ? ENEMY_WOW_ICON[u.key] : u.pet && PET_WOW_ICON[u.spec]); return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }

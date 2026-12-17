@@ -5,6 +5,7 @@
   "cast:companion:hunter:15:revivepet": "STAT01-E7H",
   "cast:companion:hunter:15:scarebeast": "STAT01-E7H",
   "cast:companion:hunter:30:deterrence": "STAT01-E7H",
+  "cast:companion:hunter:30:frosttrap": "STAT01-E7H",
   "cast:companion:hunter:30:revivepet": "STAT01-E7H",
   "cast:companion:hunter:30:scarebeast": "STAT01-E7H",
   "cast:companion:mage:frost:30:blink": "STAT01-TURN",
@@ -29,6 +30,7 @@
   "cast:main:hunter:25:deterrence": "STAT01-E7H",
   "cast:main:hunter:25:revivepet": "STAT01-E7H",
   "cast:main:hunter:30:deterrence": "STAT01-E7H",
+  "cast:main:hunter:30:frosttrap": "STAT01-E7H",
   "cast:main:hunter:30:revivepet": "STAT01-E7H",
   "cast:main:hunter:30:scarebeast": "STAT01-E7H",
   "cast:main:mage:frost:23:blink": "3V2",
@@ -76,8 +78,6 @@
   "cast:main:warrior:30:disarm": "STAT01-E4B",
   "cast:main:warrior:30:hamstring": "STAT01-E4B",
   "cast:main:warrior:30:piercinghowl": "STAT01-E4B",
-  "cast:training:hunter:1:raptor": "STAT01-E7H",
-  "cast:training:hunter:4:raptor": "STAT01-E7H",
   "cast:training:paladin:8:purify": "PAL1",
   "cast:training:paladin:9:purify": "PAL1",
   "passive-early:companion:druid:balance:5": "3.2",
@@ -132,9 +132,6 @@
   "permanent:main:rogue:subt:23:Скрытность": "P2",
   "permanent:main:rogue:subt:25:Скрытность": "P2",
   "permanent:main:rogue:subt:30:Скрытность": "P2",
-  "pet-missing:cat": "H1",
-  "pet-missing:owl": "H1",
-  "pet-missing:turtle": "H1",
   "stun:Лик смерти": "STAT01-K2"
  }
 }

@@ -10,7 +10,12 @@
     voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'psuffering', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
     felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: 'Укус', icon: '🦷' } },
     succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
-    wolf: { name: 'Волк', icon: '🐺', type: 'phys', skills: ['pgrowl', 'pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
+    /* Питомцы охотника (владелец 2026-12-17, PET-01): четыре семейства 1.12 с умениями своей линии навыков Classic (Рывок и Пикирование —
+       только скорость бега, в автобое без дела). Тело одно (pet_levelstats 1), модификаторы семейства — classic-pets.json, mods. */
+    turtle: { name: 'Черепаха', icon: '🐢', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'pshell'], auto: { name: 'Удар', icon: '🦷' } },
+    cat: { name: 'Кошка', icon: '🐈', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'pclaw', 'pprowl'], auto: { name: 'Удар', icon: '🦷' } },
+    wolf: { name: 'Волк', icon: '🐺', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
+    owl: { name: 'Сова', icon: '🦉', type: 'phys', hunter: true, skills: ['pgrowl', 'pclaw', 'pscreech'], auto: { name: 'Удар', icon: '🦷' } },
   };
   const PET_GCD = 1.5, PET_REVIVE = { turns: 3, hp: 0.5 };
   /* Уровень, с которого питомец есть: классовый квест Classic, дающий призыв (quest_template; бес 1, демон Бездны 10, суккуб 20,
@@ -30,6 +35,10 @@
     pbite: { name: 'Укус', icon: '🦷', cd: petCd('pbite'), text: 'Урон ранга Classic, 35 ед. концентрации' },
     pgrowl: { name: 'Рык', icon: '🐾', cd: petCd('pgrowl'), text: 'Угроза ранга Classic по врагу, что бьёт не танка; без урона, 15 ед. концентрации' },
     phowl: { name: 'Неистовый вой', icon: '📢', cd: petCd('phowl'), text: 'Отряд: следующий физический удар +урон ранга, 10 с (с 10 ур.)' },
+    pclaw: { name: 'Когти', icon: '🐾', cd: petCd('pclaw'), text: 'Урон ранга Classic, 25 ед. концентрации, без перезарядки' },
+    pprowl: { name: 'Крадущийся зверь', icon: '🐈', cd: petCd('pprowl'), text: 'До боя: первая атака из незаметности +20/35/50% урона по рангу (с 30 ур.)' },
+    pshell: { name: 'Панцирный щит', icon: '🐢', cd: petCd('pshell'), text: 'Получаемый урон −50%, атаки на 43% реже, 12 с; когда меньше половины ХП (с 20 ур.)' },
+    pscreech: { name: 'Визг', icon: '🦉', cd: petCd('pscreech'), text: 'Урон ранга цели и −сила атаки ранга врагам вплотную к сове на 4 с (с 8 ур.)' },
   });
   /* ===== Расовые способности: у мейна, одна пассивка и (у трёх рас) одна активная с перезарядкой ===== */
   const RACES = {
@@ -75,13 +84,14 @@
   /* Тело питомца на уровне хозяина (CLASSIC.pet). atk — средний урон ближнего боя за ход, как у врага; разброс — от мин. до макс. удара. */
   function createPet(st, owner, key) {
     const d = PETS[key]; if (!d) return null;
-    const pb = protoPetBonus(st, owner), b = CLASSIC.pet(key, owner.level), focus = key === 'wolf';
+    const pb = protoPetBonus(st, owner), b = CLASSIC.pet(key, owner.level), focus = !!d.hunter;
     const maxHp = Math.round(b.health * (1 + pb));
     const p = { id: 'p' + (st.uid++), side: 'hero', pet: true, owner: owner.id, ownerCls: owner.cls, level: owner.level, cls: 'pet', spec: key, ai: 'pet_' + key, name: d.name, specName: 'питомец', icon: d.icon, role: 'dd',
       maxHp, hp: maxHp, atk: b.perTurn * (1 + pb), spellSpread: (b.maxDamage - b.minDamage) / (b.maxDamage + b.minDamage), armor: 0, armorValue: b.armor, healSpread: 0 /* тики Поглощения теней ровные, как в Classic */, dodgeBase: CLASSIC.CREATURE_AVOIDANCE.dodge / 100,
       spd: HERO_SPEED, crit: CLASSIC.CREATURE_AVOIDANCE.crit / 100, threatMult: 1, type: d.type, healPow: 0, attackTime: b.attackTime, body: b,
       pwType: focus ? 'focus' : 'mana', maxPw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, pw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, baseMana: b.mana,
       skills: d.skills.filter(function (s) { return CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
+    const pr = d.skills.indexOf('pprowl') !== -1 && CLASSIC.petSpellRank('pprowl', owner.level); if (pr) p.prowl = pr.pct; /* Крадущийся зверь включён до боя (24450…) */
     st.pets.push(p);
     return p;
   }
@@ -116,7 +126,10 @@
       p.cd[s] = SKILLS[s].cd; emit(st, { t: 'skill', src: p.id, skill: s }); return true;
     };
     const target = function () { return focusEnemy(st) || alive(st.enemies)[0]; };
-    const spell = function (s, r, t, type) { if (t && t.hp > 0) damage(st, p, t, 1, { type: type, skill: s, flat: petRoll(st, r, lv) }); };
+    /* Модификатор урона семейства (1.12) — на любой урон питомца; Крадущийся зверь — +% к первой атаке боя. */
+    const fam = 1 + (p.body.mods ? p.body.mods.dmg : 0) / 100;
+    const prowl = function () { const m = p.prowl ? 1 + p.prowl / 100 : 1; delete p.prowl; return m; };
+    const spell = function (s, r, t, type) { if (t && t.hp > 0) damage(st, p, t, 1, { type: type, skill: s, flat: petRoll(st, r, lv) * fam * prowl() }); };
     const free = function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun' || f.kind === 'silence'; }); };
     /* Угроза питомца (Мучение, Страдание демона Бездны; Рык питомца охотника) — число ранга Classic, не принудительный таунт. Владелец 2026-12-17:
        в отряде с танком питомец не срывает агро с танка (как в Classic, где в группе их выключают) — берёт только врагов, что бьют не танка;
@@ -170,16 +183,23 @@
         if (l && usep('plash', l)) spell('plash', l, target(), 'magic');
         break;
       }
-      case 'wolf': {
+      default: { /* питомец охотника: порядок — Рык, защита/поддержка семейства, Укус (перезарядка), Когти/Визг, пока есть концентрация */
+        if (!d.hunter) break;
         const g = rankOf('pgrowl'), gt = g ? pick(loose) : null; /* Рык (2649…): то же правило, что у Мучения */
         if (gt) taunt('pgrowl', g, [gt]);
+        const sh = rankOf('pshell'); /* Панцирный щит (26064): −50% получаемого урона, атаки на 43% реже, 12 с */
+        if (sh && p.hp < p.maxHp * 0.5 && !p.effects.some(function (f) { return f.shell; }) && usep('pshell', sh)) { addEffect(p, { kind: 'wall', mult: 1 - sh.taken / 100, shell: 1 + sh.slower / 100, sec: sh.secs, src: p.id, name: SKILLS.pshell.name, icon: SKILLS.pshell.icon }); emit(st, { t: 'buff', tgt: p.id }); }
         const h = rankOf('phowl');
         if (h && owner && owner.hp > 0 && !owner.effects.some(function (f) { return f.kind === 'howl'; }) && usep('phowl', h)) alive(st.heroes).forEach(function (x) { if (!x.dummy) addEffect(x, { kind: 'howl', amt: Math.round(petRoll(st, h, lv)), sec: h.secs, src: p.id, name: SKILLS.phowl.name, icon: SKILLS.phowl.icon }); });
         const b = rankOf('pbite');
         if (b && usep('pbite', b)) spell('pbite', b, target(), 'phys');
+        const sc = rankOf('pscreech'); /* Визг (24423…): урон цели и −сила атаки всем врагам вплотную к сове, 4 с; не складывается */
+        if (sc && usep('pscreech', sc)) { const t = target(); spell('pscreech', sc, t, 'phys'); foes.filter(function (e) { return e.hp > 0 && (e === t || e.aggro === p.id || e.near === p.id); }).forEach(function (e) { e.effects = e.effects.filter(function (f) { return !(f.kind === 'taint' && f.screech); }); addEffect(e, { kind: 'taint', screech: true, ap: sc.ap, stacks: 1, sec: sc.secs, src: p.id, name: SKILLS.pscreech.name, icon: SKILLS.pscreech.icon }); }); }
+        const c = rankOf('pclaw'); /* Когти (16827…): без перезарядки — пока есть концентрация и секунды хода */
+        while (c && alive(st.enemies).length && usep('pclaw', c)) spell('pclaw', c, target(), 'phys');
         break;
       }
     }
-    const secs = CLASSIC.TURN_SECONDS - casting, t = target();
-    if (secs > 0 && t && t.hp > 0) { emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon }); damage(st, p, t, 1, { type: 'phys', auto: true, secs: secs }); }
+    const sh = p.effects.find(function (f) { return f.shell; }), secs = (CLASSIC.TURN_SECONDS - casting) / (sh ? sh.shell : 1), t = target(); /* Панцирный щит: удары реже */
+    if (secs > 0 && t && t.hp > 0) { emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon }); damage(st, p, t, prowl(), { type: 'phys', auto: true, secs: secs }); }
   }

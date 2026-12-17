@@ -27,7 +27,7 @@
     put('nature', 'rejuv regrowth htouch tranq wrath entangle hurricane innervate regen serpent wyvern deadlypoison');
     put('arcane', 'moonfire starfire arcexplosion counterspell arcpower pom missiles arcshot volley');
     put('fire', 'fireball scorch fireblast combustion immotrap explotrap searing immolate conflag rainfire pfireball pfireshield');
-    put('frost', 'frostbolt icebarrier cone blizzard frostnova freezetrap');
+    put('frost', 'frostbolt icebarrier cone blizzard frostnova freezetrap frosttrap');
     put('shadow', 'mindflay swp mindblast vampembrace pscream shadowbolt agony deathcoil shadowburn corruption drainlife demonarmor feldom ptorment psuffering pconsume plash pseduction pspelllock ptainted');
     return m;
   })();
