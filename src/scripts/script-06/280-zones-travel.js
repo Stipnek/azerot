@@ -110,6 +110,8 @@
   /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
      Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. */
   const WALK_SPEED = 40;
+  /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
+  function walkMul() { const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
@@ -175,7 +177,7 @@
     const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); };
     if (total < 1) { end(pts[pts.length - 1], pl); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
-    const ms = Math.max(300, goal * 1000 / WALK_SPEED);
+    const ms = Math.max(300, goal * 1000 / (WALK_SPEED * walkMul()));
     const cut = [pts[0]];
     let acc = 0;
     for (let i = 0; i < seg.length; i++) {

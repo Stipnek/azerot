@@ -2,24 +2,24 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-17)
+## State (2026-12-17, evening)
 
-- main = `9dadbba`: #146 (pets on Classic 1.12) and #147 (voidwalker Consume Shadows in combat, Torment and Suffering without pulling an enemy off the tank) both merged and deployed; pages.yml runs on `9dadbba` green.
-- Branch `claude/wizardly-newton-jqqcw4` = **Э7 hunter**, waiting for the owner's phone-screenshot approval and a direct «да»; no PR yet unless the owner asked for one (check). Trainer list Classic 1.12 (`HUNTER_TRAINER` in `010`, 20 abilities, ranks to 60 from `src/generated/classic-spells.json`), three talent trees 1.12 (`240`, snapshot `scripts/data/classic-hunter-talents.json`, window `src/talents/hunter.json`), AI and mechanics in `script-05/228-hunter-classic.js`, durations in seconds, ranged weapon required for shots. Pet: Growl (Classic threat ranks) only on an enemy that does not hit the tank — shared helpers with Torment in `090`; a dead hunter pet stays dead until Revive Pet; BM talents act on the pet (1.12 has no pet talents). The invented free pet taunt on hunter retreat (`160`) is gone.
-- Evidence and acceptance before/after: [evidence/stat-01-hunter-2026-12-17.md](evidence/stat-01-hunter-2026-12-17.md). Hunter worst spec now ≥ 70% at 1–20 (13: 63 → 74%, 16: 67 → 75%); every other class unchanged line for line. All 86 node tests and the browser tests listed in the evidence green; flag-off fingerprint wins 202 → 202.
+- main = `95363df`: **#148 merged** by the owner's «да» (Э7 hunter part 1: Classic 1.12 trainer list and ranks to 60, three talent trees, AI `228-hunter-classic.js`, seconds, pet Growl on Classic threat ranks only on an enemy that does not hit the tank, Revive Pet). Pages publish started on `95363df` — check it went green.
+- **#149 open** (branch `claude/wizardly-newton-jqqcw4`, now based on main): hunter part 2 and 3 — four pet families (turtle, cat, wolf, owl; Classic skills, 1.12 family modifiers per Wowpedia), no hunter pet before 10, pet and trap chosen before the fight in «Отряд» (companions in their catalog card), Frost Trap, Distracting Shot with AI, Aspect of the Wild vs nature bosses, Scorpid Sting for future PvP, Aspect of the Cheetah ×1.3 on the map; new save field `traps`; docs tidy (PLAN facts as of 2026-12-17, INDEX, next-session prompt). Merge only on the owner's direct «да»; the session watching it may be gone — check CI yourself.
+- Evidence: [evidence/stat-01-hunter-2026-12-17.md](evidence/stat-01-hunter-2026-12-17.md) (parts 1–3, acceptance before/after). Hunter below 70% at 5, 8, 9 (no pet before 10): owner — keep, «так игралось в Classic».
 
 ## Next
 
-1. Owner: screenshots → «да» → merge (only then). If something is off, fix on the same branch.
-2. Questions for the owner from this PR (evidence «Адаптации»): Scorpid Sting, Aspect of the Wild, Distracting Shot not used (Classic creature hit model / pre-fight choice).
-3. Э7 warlock next (one PR): trainer and ranks to 60, talents, AI, seconds; open owner questions below apply.
+1. #149: CI green → owner «да» → merge.
+2. **Э7 warlock** (new chat, one PR ≤ ~1500 lines): Classic 1.12 trainer and ranks to 60 from the offline snapshots (`scripts/data/`, generator `scripts/build_classic_data.py`), three talent trees (`scripts/fetch_class_talents.py warlock --ru`), AI in its own part like `228-hunter-classic.js`, durations in seconds (Х17); the pattern is [warrior-classic-spec.md](warrior-classic-spec.md) and the hunter evidence. Demons already on Classic bodies (К2, #146/#147).
+3. Then mage, druid, rogue (owner 2026-12-17: all classes this week); Э8 items and Э9 consumables after.
 
 ## Open owner questions
 
-- Acceptance 70%: warlock below 70% at 13 and 16–20 with the imp and with the voidwalker; hunter now passes.
+- Warlock acceptance below 70% at 13 and 16–20 (with the imp and the voidwalker).
 - Demon spell power +15% of the warlock's (MaNGOS has it, original 1.12 likely not).
-- Hunter pet from level 10 as in Classic (now from the start).
 - Felhunter Tainted Blood icon: placeholder, the owner picks.
+- Hunter pet happiness ×1.25 applies to white damage only, the family modifier to all pet damage — check against Classic.
 - Protection with a shield 0–47% vs two enemies at 10–20; warrior acceptance repeat after LOOT-04/05, LOOT-02 and Э9.
 
-Future (PLAN «Записано на будущее», not now): one place and style for all pre-fight choices (like the «Питомец» block); hunter pet training and Feed Pet after Э7 hunter and food loot; warlock demon quests (10/20/30).
+Future (PLAN «Записано на будущее», not now): one place and style for all pre-fight choices; companions' pre-fight choice easier to reach; hunter pet training and Feed Pet; warlock demon quests (10/20/30); at most two enemies before 10 (idea).

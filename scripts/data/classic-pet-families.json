@@ -1,0 +1,19 @@
+{
+"source": {
+"site": "https://warcraft.wiki.gg",
+"retrieved": "2026-12-17",
+"pages": {
+"cat": "Cat (pet family): Patch 3.0.2 «Health now has a +5% bonus (was a -2% penalty)», Patch 3.1.0 «Damage bonus reduced to +5% (was 10%)»; armor bonus first appears in 3.1.0",
+"turtle": "Turtle (pet family) and Turtle, revision 4717838: Patch 3.0.2 «Armor had a +13% bonus … Health had no bonus … Damage had a -10% penalty»",
+"wolf": "Wolf (pet family) and Wolf, revision 4253659: Patch 3.0.2 «Armor had a +5% bonus … Health had no bonus … Damage had no bonus»",
+"owl": "Bird of prey and Owl, revision 4504153: Patch 3.0.2 «Armor and Health had no bonus … Damage had a +7% bonus»"
+}
+},
+"about": "Hunter pet family modifiers of Classic 1.12 (before patch 3.0.2), percent of the pet's health, armor and damage. MaNGOS Zero has no such modifiers; the owner chose the wiki numbers on 2026-12-17. creature: a tameable creature of the family in MaNGOS Zero creature_template (CreatureTypeFlags & 1) — the wolf keeps the Timber Wolf of Elwynn, the others are the lowest-level one; the pet takes its name and attack time, and the hunter can tame it from the Tame Beast quest level (10) but not below the creature's level (Tame Beast: a beast of the hunter's level or lower).",
+"families": {
+"wolf": { "family": 1, "creature": 69, "hp": 0, "armor": 5, "dmg": 0 },
+"cat": { "family": 2, "creature": 2031, "hp": -2, "armor": 0, "dmg": 10 },
+"turtle": { "family": 21, "creature": 3461, "hp": 0, "armor": 13, "dmg": -10 },
+"owl": { "family": 26, "creature": 1995, "hp": 0, "armor": 0, "dmg": 7 }
+}
+}

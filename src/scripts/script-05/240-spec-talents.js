@@ -307,7 +307,7 @@
       { id: 'monsterslaying', tier: 1, max: 3, ru: 'Убийство монстров', en: 'Monster Slaying', text: 'Урон по зверям, великанам и драконам +1/2/3%, их критический урон ещё +1/2/3%.', note: 'Classic 24293…' },
       { id: 'humanoidslaying', tier: 1, max: 3, ru: 'Убийство гуманоидов', en: 'Humanoid Slaying', text: 'Урон по гуманоидам +1/2/3%, их критический урон ещё +1/2/3%.', note: 'Classic 19151…' },
       { id: 'deflection', tier: 1, max: 5, ru: 'Отражение', en: 'Deflection', text: 'Шанс парировать +1/2/3/4/5%.', note: 'Classic 19295…' },
-      { id: 'entrapment', tier: 2, max: 5, ru: 'Удержание', en: 'Entrapment', text: 'Обжигающая и Взрывная ловушки с шансом 5/10/15/20/25% обездвиживают цель на 5 с.', note: 'Classic 19184… (Ледяной ловушки в наборе нет).' },
+      { id: 'entrapment', tier: 2, max: 5, ru: 'Удержание', en: 'Entrapment', text: 'Обжигающая и Взрывная ловушки с шансом 5/10/15/20/25% обездвиживают цель на 5 с.', note: 'Classic 19184… (Ледяная ловушка в автобое — только замедление сближения).' },
       { id: 'savagestrikes', tier: 2, max: 2, ru: 'Беспощадные удары', en: 'Savage Strikes', text: 'Шанс крита Удара ящера и Укуса мангуста +10/20%.', note: 'Classic 19159…' },
       { id: 'impwingclip', tier: 2, max: 5, ru: 'Улучшенная подрезка крыльев', en: 'Improved Wing Clip', text: 'Подрезать крылья с шансом 4/8/12/16/20% обездвиживает цель на 5 с.', note: 'Classic 19228…' },
       { id: 'clevertraps', tier: 3, max: 2, ru: 'Хитрые ловушки', en: 'Clever Traps', text: 'Замораживающая ловушка держит на 15/30% дольше, урон Обжигающей и Взрывной +15/30%.', note: 'Classic 19239…' },

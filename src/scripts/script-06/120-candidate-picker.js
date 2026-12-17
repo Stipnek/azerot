@@ -75,7 +75,9 @@
   },true);
   const azDetail=document.createElement('dialog');azDetail.className='az-sheet';azDetail.setAttribute('aria-label','Герой коллекции');document.body.append(azDetail);
   let azInspectReturn=null;azDetail.addEventListener('close',()=>{if(azInspectReturn?.isConnected&&azPick.open)azInspectReturn.focus({preventScroll:true});azInspectReturn=null;});
-  function azInspect(k,trigger){azInspectReturn=trigger||document.activeElement;const box=document.createElement('div');box.className='pt-card';box.innerHTML=heroCard(k);box.querySelectorAll('[data-hero],[data-gohero],[data-spec]').forEach(n=>n.remove());azDetail.replaceChildren();const b=document.createElement('button');b.className='btn';b.textContent='Закрыть';b.onclick=()=>azDetail.close();azDetail.append(b,box);azDetail.showModal();}
+  /* Карточка спутника в окне просмотра: без кнопок героя и выбора специализации (спек спутника задан выпадением). */
+  function azInspectFill(box,k){box.innerHTML=heroCard(k);box.querySelectorAll('[data-hero],[data-gohero],[data-spec]').forEach(n=>n.remove());}
+  function azInspect(k,trigger){azInspectReturn=trigger||document.activeElement;const box=document.createElement('div');box.className='pt-card';azInspectFill(box,k);azDetail.replaceChildren();const b=document.createElement('button');b.className='btn';b.textContent='Закрыть';b.onclick=()=>azDetail.close();azDetail.append(b,box);azDetail.showModal();}
   $('prep').addEventListener('click', function (ev) {
     const empty=ev.target.closest('[data-empty-slot]'),slot=ev.target.closest('#slots button[data-sel]'),tile=ev.target.closest('#roster .rt');
     if(empty){azOpen(Number(empty.dataset.emptySlot),empty);return;}

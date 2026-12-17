@@ -41,7 +41,8 @@ try:
         assert data('achievement_character_human_male') in next(r['html'] for r in rows if r['k'] == 'morganth'), 'Morganth: human male portrait'
         pets = {r['k']: r['html'] for r in pg.evaluate('()=>window.__pets()')}
         want = {'imp': 'spell_shadow_summonimp', 'voidwalker': 'spell_shadow_summonvoidwalker', 'succubus': 'spell_shadow_summonsuccubus',
-                'felhunter': 'spell_shadow_summonfelhunter', 'wolf': 'ability_hunter_pet_wolf'}
+                'felhunter': 'spell_shadow_summonfelhunter', 'wolf': 'ability_hunter_pet_wolf',
+                'turtle': 'ability_hunter_pet_turtle', 'cat': 'ability_hunter_pet_cat', 'owl': 'ability_hunter_pet_owl'}
         assert set(pets) == set(want), pets.keys()
         for k, n in want.items():
             assert data(n) in pets[k], ('pet icon', k)

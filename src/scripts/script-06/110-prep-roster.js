@@ -44,6 +44,7 @@
     const canSpec = me ? (canSpecialize(k) && ks.length > 1) : (!g && S.allSpecs && canSpecialize(k) && ks.length > 1);
     if (me && specSwitchAllowed()) h += specSelectorHtml('party');
     else if (canSpec) h += '<div class="pt-acts" role="group" aria-label="Специализация">' + ks.map(function (s2) { return '<button class="sp" data-cls="' + k + '" data-spec="' + s2 + '" aria-pressed="' + (sk === s2) + '">' + classBadge(ck,s2) + esc(c.specs[s2].name) + '</button>'; }).join('') + '</div>';
+    if (S.hero) { specSelectorStyle(); h += prepPanels(k); } /* питомец и ловушка — подготовка к бою (180) */
     return h + '</div>';
   }
   function renderPrep() {

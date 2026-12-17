@@ -21,7 +21,8 @@ ok('data: one line, pinned source, five pets with 60 levels', () => {
   assert.equal(read('src/generated/classic-pets.json').includes('\n'), false);
   assert.match(data.source.commit, /^325948a7/);
   assert.deepEqual(Object.fromEntries(Object.entries(data.pets).map(([k, p]) => [k, [p.entry, p.creature, p.levels.length, p.attackTime]])),
-    { imp: [416, 416, 60, 2], voidwalker: [1860, 1860, 60, 2], succubus: [1863, 1863, 60, 2], felhunter: [417, 417, 60, 2], wolf: [1, 69, 60, 2] });
+    { imp: [416, 416, 60, 2], voidwalker: [1860, 1860, 60, 2], succubus: [1863, 1863, 60, 2], felhunter: [417, 417, 60, 2],
+      turtle: [1, 3461, 60, 2], cat: [1, 2031, 60, 2], wolf: [1, 69, 60, 2], owl: [1, 1995, 60, 2] }); // hunter families: one body, own creature (2026-12-17)
 });
 
 ok('data: pet_levelstats rows as the database gives them (dips kept)', () => {
@@ -36,7 +37,7 @@ ok('data: pet_levelstats rows as the database gives them (dips kept)', () => {
 
 ok('formulas: armor + 2 x agility, attack power, swing = level +- level/4 + AP / 14 x 2.0', () => {
   const w = C.pet('wolf', 60);
-  assert.equal(w.health, 3052); assert.equal(w.armor, 3814 + 200); assert.equal(w.attackPower, 2 * 136 - 20);
+  assert.equal(w.health, 3052); assert.equal(w.armor, Math.round((3814 + 200) * 1.05)); /* wolf family +5% armor (1.12, classic-pet-families.json) */ assert.equal(w.attackPower, 2 * 136 - 20);
   near(w.minDamage, (60 - 15 + 252 / 14 * 2) * 1.25, 'wolf 60 min, happy x1.25'); near(w.maxDamage, (60 + 15 + 252 / 14 * 2) * 1.25, 'wolf 60 max, happy x1.25');
   near(w.perTurn, (w.minDamage + w.maxDamage) / 2 * 3, 'three 2.0 s swings a turn');
   const i = C.pet('imp', 13), r = data.pets.imp.levels[12];
@@ -77,7 +78,7 @@ ok('engine: the pet body is the Classic one at the owner level, no old multiplie
   assert.equal(imp.maxHp, C.pet('imp', 5).health, 'no x0.33 of the training kit'); assert.deepEqual([...imp.skills], ['pfireball']);
   assert.deepEqual([...battle('warlock', 'felhunter', 31).pets[0].skills], [], 'Tainted Blood from 32, Spell Lock from 36');
   assert.deepEqual([...battle('warlock', 'felhunter', 36).pets[0].skills], ['ptainted', 'pspelllock']);
-  assert.deepEqual(Object.fromEntries(Object.entries(B.PETS).map(([k, d]) => [k, d.level])), { imp: 1, voidwalker: 10, felhunter: 30, succubus: 20, wolf: 10 }, 'pets from their class quests');
+  assert.deepEqual(Object.fromEntries(Object.entries(B.PETS).map(([k, d]) => [k, d.level])), { imp: 1, voidwalker: 10, felhunter: 30, succubus: 20, turtle: 15, cat: 10, wolf: 10, owl: 10 }, 'pets from their class quests; a turtle from 15 (Oasis Snapjaw, the lowest tameable turtle)');
 });
 
 ok('engine: imp casts Firebolt for the turn (2 s casts), pays mana, buffs the owner with Fire Shield', () => {
@@ -162,11 +163,12 @@ ok('engine: Tainted Blood takes attack power from each strike of the attacker, u
 });
 
 ok('engine: whole fights end for every pet at 1-60', () => {
-  for (const [cls, pet] of [['hunter', 'wolf'], ['warlock', 'imp'], ['warlock', 'voidwalker'], ['warlock', 'succubus'], ['warlock', 'felhunter']])
+  for (const [cls, pet] of [['hunter', 'turtle'], ['hunter', 'cat'], ['hunter', 'wolf'], ['hunter', 'owl'], ['warlock', 'imp'], ['warlock', 'voidwalker'], ['warlock', 'succubus'], ['warlock', 'felhunter']])
     for (const L of [1, 10, 26, 36, 60]) {
       const st = battle(cls, pet, L, ['defiasThug', 'defiasThug']); let g = 0;
       while (!st.over && g++ < 20000) B.step(st);
-      assert.ok(st.over, `${pet} ${L}: fight ends`); assert.ok(Number.isFinite(st.pets[0].stats.dmg));
+      const own = L >= B.PETS[pet].level || cls === 'warlock'; /* the hunter's pet only from its taming level */
+      assert.ok(st.over, `${pet} ${L}: fight ends`); assert.equal(st.pets.length, own ? 1 : 0, `${pet} ${L}`); if (own) assert.ok(Number.isFinite(st.pets[0].stats.dmg));
     }
 });
 

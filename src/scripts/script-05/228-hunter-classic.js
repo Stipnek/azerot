@@ -15,7 +15,7 @@
     mendLow: 0.5, reviveFoePct: 0.3, feignPct: 0.5, deterPct: 0.5, markHits: 3,
     melee: ['raptor', 'mongoose', 'wingclip', 'counterattack', 'disengage'],
     shots: ['arcshot', 'aimed', 'multishot', 'steady', 'scatter', 'serpent', 'wyvern'], /* «Shots and Stings» Эффективности */
-    needRanged: ['arcshot', 'aimed', 'multishot', 'steady', 'scatter', 'serpent', 'wyvern', 'volley'] }; /* Classic: «Requires Ranged Weapon» */
+    needRanged: ['arcshot', 'aimed', 'multishot', 'steady', 'scatter', 'serpent', 'wyvern', 'volley', 'distract', 'scorpid'] }; /* Classic: «Requires Ranged Weapon» */
   /* Ранг умения охотника на его уровне (null — ещё нет или не умение охотника). */
   function hunterRank(h, skill) { const d = CLASSIC_SPELLS[skill]; return d && d.mode === 'hunter' ? CLASSIC.spellRank(d.ranks, h.level) : null; }
   function hunterNum(h, x) { return CLASSIC.rankAmount(x, h.level); }
@@ -88,7 +88,10 @@
       const T = h.wt || {}, has = function (s) { return h.skills.indexOf(s) !== -1; };
       if (h.level >= HUNTER_CLASSIC.parryLevel) h.parryBase = (h.parryBase || 0) + HUNTER_CLASSIC.parry;
       /* Дух: стреляющий охотник — Дух ястреба (с 10), Выживание вплотную и до 10 — Дух обезьяны. */
-      const hawk = has('hawk') && h.classic.shoots ? hunterRank(h, 'hawk') : null, monkey = !hawk && has('monkey') ? hunterRank(h, 'monkey') : null;
+      /* Дух дикой природы (владелец 2026-12-17): вместо ястреба, если в бою босс, бьющий природой (по составу боя: враги ещё не созданы); один дух за раз (Classic). */
+      const wild = has('wild') && ENCOUNTERS[st.encounter].enemies.some(function (k) { return ENEMIES[k] && ENEMIES[k].boss && ENEMIES[k].school === 'nature'; }) ? hunterRank(h, 'wild') : null;
+      if (wild) st.heroes.forEach(function (x) { if (x.pet || x.dummy) return; x.resist = Object.assign({}, x.resist); x.resist.nature = (x.resist.nature || 0) + wild.resist; x.effects.push({ kind: 'aspect', turns: 999, permanent: true, src: h.id, name: SKILLS.wild.name, icon: SKILLS.wild.icon, desc: '+' + wild.resist + ' к сопротивлению силам природы' }); });
+      const hawk = !wild && has('hawk') && h.classic.shoots ? hunterRank(h, 'hawk') : null, monkey = !wild && !hawk && has('monkey') ? hunterRank(h, 'monkey') : null;
       if (hawk) h.effects.push({ kind: 'aspect', rap: hawk.rap, turns: 999, permanent: true, src: h.id, name: SKILLS.hawk.name, icon: SKILLS.hawk.icon, desc: '+' + hawk.rap + ' к силе атаки дальнего боя' });
       if (monkey) { const d = (monkey.dodge + (T.impmonkey || 0)) / 100; h.dodgeBase = (h.dodgeBase || 0) + d; h.effects.push({ kind: 'aspect', turns: 999, permanent: true, src: h.id, name: SKILLS.monkey.name, icon: SKILLS.monkey.icon, desc: '+' + Math.round(d * 100) + '% к уклонению' }); }
       const pet = hunterPet(st, h); if (!pet) return;
@@ -105,6 +108,7 @@
     if (aura) st.heroes.forEach(function (x) { if (x.pet || x.dummy || !x.classic) return; x.effects.push({ kind: 'trueshot', ap: aura.r.ap, rap: aura.r.rap, turns: 999, permanent: true, src: aura.h.id, name: SKILLS.trueshot.name, icon: SKILLS.trueshot.icon, desc: '+' + aura.r.ap + ' к силе атаки' }); });
   }
   /* Ловушка и Жало виверны «до боя» (адаптация): первый ход охотника, без маны и времени. */
+  const HUNTER_TRAPS = Object.freeze(['immotrap', 'freezetrap', 'frosttrap', 'explotrap']); /* ловушки тренера по уровню: 16, 20, 28, 34 */
   function hunterOpener(st, h) {
     h.openerDone = true;
     const T = h.wt || {}, foes = alive(st.enemies), t = focusEnemy(st), has = function (s) { return h.skills.indexOf(s) !== -1; };
@@ -120,20 +124,30 @@
       addEffect(other, { kind: 'stun', sleep: true, brk: true, sec: r.secs, src: h.id, name: SKILLS.wyvern.name, icon: SKILLS.wyvern.icon, wake: { flat: hunterNum(h, r.over), secs: r.overSecs } });
       mark('wyvern', other);
     }
-    /* Ловушка: Замораживающая — если есть кого заморозить кроме цели; иначе Взрывная при двух врагах, Обжигающая. */
+    /* Ловушка до боя (владелец 2026-12-17: выбирает игрок, блок «Ловушка» в «Отряде»; HUNTER_TRAPS). trapPick — выбор игрока ('none' — без
+       ловушки); без выбора (симуляторы) — прежний автовыбор: Замораживающая, если есть кого заморозить кроме цели, иначе Взрывная при
+       двух врагах, Обжигающая. Ловушка недоступна до своего уровня тренера. */
     const ice = other && !other.effects.some(function (f) { return f.brk; }) ? other : null;
-    if (has('freezetrap') && ice && foes.length >= 2) {
-      const r = hunterRank(h, 'freezetrap');
-      addEffect(ice, { kind: 'stun', freeze: true, brk: true, sec: dur(r.secs), src: h.id, name: SKILLS.freezetrap.name, icon: SKILLS.freezetrap.icon });
-      return mark('freezetrap', ice);
+    const pick = h.trapPick === undefined ? (has('freezetrap') && ice && foes.length >= 2 ? 'freezetrap' : has('explotrap') && foes.length >= 2 ? 'explotrap' : has('immotrap') && t ? 'immotrap' : null)
+      : HUNTER_TRAPS.indexOf(h.trapPick) !== -1 && has(h.trapPick) ? h.trapPick : null;
+    if (pick === 'freezetrap') { /* Замораживающая (1499…): первый подошедший враг — лучше не цель отряда: урон снимает */
+      const e = ice || t, r = hunterRank(h, 'freezetrap'); if (!e) return;
+      addEffect(e, { kind: 'stun', freeze: true, brk: true, sec: dur(r.secs), src: h.id, name: SKILLS.freezetrap.name, icon: SKILLS.freezetrap.icon });
+      return mark('freezetrap', e);
     }
-    if (has('explotrap') && foes.length >= 2) {
+    if (pick === 'frosttrap') { /* Ледяная (13809): ледяная корка на 30 с, все враги в ней на 60% медленнее — в автобое подходят на ход позже */
+      const r = hunterRank(h, 'frosttrap');
+      foes.filter(function (e) { return !e.boss && !heldOff(e); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: r.slow / 100, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
+      emit(st, { t: 'skill', src: h.id, skill: 'frosttrap' });
+      return log(st, h.name + ': «' + SKILLS.frosttrap.name + '»', 'skill');
+    }
+    if (pick === 'explotrap') {
       const r = hunterRank(h, 'explotrap'), lo = hunterNum(h, r.min), hi = hunterNum(h, r.max);
       emit(st, { t: 'skill', src: h.id, skill: 'explotrap' });
       foes.filter(function (e) { return !heldOff(e); }).forEach(function (e) { damage(st, h, e, 1, { type: 'magic', skill: 'explotrap', flat: lo + st.rnd() * (hi - lo) }); if (e.hp > 0) addEffect(e, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'explotrap', name: SKILLS.explotrap.name, icon: SKILLS.explotrap.icon }); entrap(e); }); /* спящего Жалом виверны не задевает */
       return log(st, h.name + ': «' + SKILLS.explotrap.name + '»', 'skill');
     }
-    if (has('immotrap') && t) {
+    if (pick === 'immotrap' && t) {
       const r = hunterRank(h, 'immotrap');
       addEffect(t, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'immotrap', name: SKILLS.immotrap.name, icon: SKILLS.immotrap.icon });
       entrap(t); mark('immotrap', t);
@@ -235,6 +249,13 @@
       if (sk('wingclip')) { const r = R('wingclip'); use(st, h, 'wingclip'); strike('wingclip', kite); if (kite.hp > 0) { move(kite, 'wingclip', r.secs); if (T.impwingclip && st.rnd() < 0.04 * T.impwingclip) addEffect(kite, { kind: 'root', sec: 5, src: h.id, name: 'Улучшенная подрезка крыльев', icon: SKILLS.wingclip.icon }); } return; }
       if (sk('scatter')) { const r = R('scatter'); use(st, h, 'scatter'); shot('scatter', kite, r.pct / 100); if (kite.hp > 0) { addEffect(kite, { kind: 'stun', brk: true, sec: r.secs, src: h.id, name: SKILLS.scatter.name, icon: SKILLS.scatter.icon }); emit(st, { t: 'debuff', tgt: kite.id }); } return; }
       if (sk('steady')) { const r = R('steady'); use(st, h, 'steady'); move(kite, 'steady', r.secs); if (T.impconcussive && st.rnd() < 0.04 * T.impconcussive) addEffect(kite, { kind: 'stun', sec: stunSecs(kite, 3, 'trigger'), src: h.id, name: 'Улучшенный контузящий выстрел', icon: SKILLS.steady.icon }); return; }
+    }
+    /* Отвлекающий выстрел (владелец 2026-12-17): враг бьёт лекаря или другого не-танка (не охотника, не питомца) — угроза ранга на охотника;
+       врага, которого держит танк, не трогает (правило Рыка). Дальше врага забирает Рык питомца. */
+    const pulled = h.classic.shoots ? foes.filter(function (e) { const a = e.aggro && byId(st, e.aggro); return a && a !== h && !a.pet && a.role !== 'tank' && a.hp > 0; }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    if (pulled && sk('distract')) {
+      const r = R('distract'), was = byId(st, pulled.aggro); use(st, h, 'distract'); addThreat(pulled, h, r.threat); refreshAggro(st, pulled);
+      emit(st, { t: 'debuff', tgt: pulled.id }); log(st, h.name + ': «' + SKILLS.distract.name + '» — ' + pulled.name + ' отвлекается от ' + was.name, 'skill'); return;
     }
     /* Отпугивание зверя: второй зверь (не цель отряда, не босс) убегает; урон снимает. */
     const beast = foes.length >= 2 ? foes.filter(function (e) { return e !== t && !e.boss && creatureOf(e) === 'beast' && !heldOff(e) && !hasEff(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;

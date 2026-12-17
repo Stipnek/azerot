@@ -1,6 +1,6 @@
 """Owner 2026-12-02: every skill, passive and auto-attack has a Classic WoW icon, always and for everyone.
 Combined build, Chromium, isolated synthetic saves: for every class and spec at levels 10 and 30 open the skill book (all sections)
-and the hero tab and fail on any tile or row without an image (emoji or ✦ placeholders). Not a check of which icon is right."""
+the hero tab and the pet and trap choice in «Отряд», and fail on any tile or row without an image (emoji or ✦ placeholders). Not a check of which icon is right."""
 import functools, http.server, json, threading
 from playwright.sync_api import sync_playwright
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -27,6 +27,8 @@ with sync_playwright() as p:
                 pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
                 pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(200)
                 hero=pg.evaluate("()=>[...document.querySelectorAll('#w-hero li')].filter(li=>!li.querySelector('img')).map(li=>'HERO: '+li.textContent.trim().slice(0,50))")
+                pg.locator('#bnav [data-tab="party"]').click(); pg.wait_for_timeout(200)  # pet and trap choice live in «Отряд» (owner 2026-12-17)
+                hero+=pg.evaluate("()=>[...document.querySelectorAll('[data-prep] li, [data-prep] [role=radio]')].filter(n=>!n.querySelector('img')).map(n=>'PREP: '+n.textContent.trim().slice(0,50))")
                 pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(200)
                 miss=pg.evaluate(SCAN.replace("document.querySelectorAll('#w-hero .sklist li, #w-hero [data-cpet] ~ * li, #w-hero li').forEach(li=>{if(!li.querySelector('img'))out.push('HERO: '+li.textContent.trim().slice(0,40))});",""))+hero
                 for m in miss: found.setdefault(m,[]).append('%s:%s:%d'%(cls,sp,lv))

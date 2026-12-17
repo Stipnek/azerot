@@ -50,6 +50,10 @@
    "bytes": 1901,
    "sha256": "933cf40954197554d65b74f1410b5016936f531639323cd912e5f6eb5a88b42a"
   },
+  "ability_druid_supriseattack": {
+   "bytes": 1960,
+   "sha256": "c84e8f96caa54738d8e114900a37470c3bdca73008354f6a742668548a0d2d0d"
+  },
   "ability_dualwield": {
    "bytes": 1744,
    "sha256": "82ec05ee887ca3f419d70252d6c38329813c9fa4593a01e1ce0e5f0d8fb6d208"
@@ -94,6 +98,10 @@
    "bytes": 1945,
    "sha256": "f4d1708a04d5d8444e45b800c480d728800684a462d9ab249c99997190f067b8"
   },
+  "ability_hunter_pet_bat": {
+   "bytes": 1710,
+   "sha256": "efe32757810ab9e979baf21e1a8e1a45ee725a3946327d05a05253551664b37f"
+  },
   "ability_hunter_pet_bear": {
    "bytes": 1900,
    "sha256": "6ebc67b2b5616f4e13fb01c2b9bdc505c9b7b45c5e54b834424362110be1a814"
@@ -113,6 +121,10 @@
   "ability_hunter_pet_hyena": {
    "bytes": 1849,
    "sha256": "4993239090a21a79c82b4c7d0749cc250add220c543ef372045a520b48285e8d"
+  },
+  "ability_hunter_pet_owl": {
+   "bytes": 1914,
+   "sha256": "635e5761ecfcc9dd1881210529ae2db447b91539c17dea69f9bc154fbcb5f082"
   },
   "ability_hunter_pet_raptor": {
    "bytes": 1622,
@@ -169,6 +181,10 @@
   "ability_mount_blackdirewolf": {
    "bytes": 1745,
    "sha256": "ce98c2719da28094e27e7a82f126bd062f94794eac4367b49da509bbf262b172"
+  },
+  "ability_mount_jungletiger": {
+   "bytes": 2138,
+   "sha256": "e1f2643fe991d7c405ece42030667ffb02f1f304d06a6d6e961fa6f47a786669"
   },
   "ability_parry": {
    "bytes": 1886,
@@ -1077,6 +1093,10 @@
   "spell_frost_chainsofice": {
    "bytes": 1790,
    "sha256": "d66145044832cdb433b8a853532f0b0d508e24bd1180aee1cf4a5357f32ab0cf"
+  },
+  "spell_frost_freezingbreath": {
+   "bytes": 2248,
+   "sha256": "cea80785dbbc179ed90d7416d04af7886282276b2706bfed13c4cf6effef1765"
   },
   "spell_frost_frostarmor02": {
    "bytes": 1946,

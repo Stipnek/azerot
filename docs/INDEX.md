@@ -1,6 +1,6 @@
 # Documentation index
 
-The single catalogue of project documentation. Updated 2026-12-11 against main `b48b69c` (live); the plan itself is [PLAN.md](PLAN.md). Documents that only describe past work were moved to [archive/](archive/) on 2026-12-05; git history keeps everything.
+The single catalogue of project documentation. Updated 2026-12-17 against main `9dadbba` (live); contents with line ranges: `python3 scripts/doc_toc.py <file>`; the plan itself is [PLAN.md](PLAN.md). Documents that only describe past work were moved to [archive/](archive/) on 2026-12-05; git history keeps everything.
 
 ## Start here
 
@@ -43,11 +43,12 @@ Release fact: the Pages workflow publishes `preview/combined.html` (entry screen
 | Combat addenda | [training](combat-training-2026-11-21.md), [passives](combat-passives-2026-11-21.md), [interrupts](combat-interrupts-2026-11-21.md), [Beast Mastery](combat-bm-2026-11-21.md), [pets](combat-pets-2026-11-21.md) | Approved addenda | Spec choice moved from 15 to 10 on 2026-12-03 (step 3b); statements about 15 in these files describe their date. |
 | Classes | [class-trainer-abilities-2026-11-28.md](class-trainer-abilities-2026-11-28.md) | Approved (CLASS-01) | Classic trainer abilities per class. |
 | Warrior and priest | [warrior-priest-to-60-2026-12-04.md](warrior-priest-to-60-2026-12-04.md) | Design to 60 | Warrior and priest released (steps 4, 4b); Mana Burn and Unbreakable Will wait for step 5. |
-| Paladin | [paladin-classic-2026-12-05.md](paladin-classic-2026-12-05.md) | Plan + Classic 1.12 data | Trainer and talents from warcraft.wiki.gg; owner decisions 2026-12-05; not implemented yet. |
-| Items and stats | [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md) | Proposal (STAT-01) | Owner decisions open (section 12); code after them. |
+| Paladin | [paladin-classic-2026-12-05.md](paladin-classic-2026-12-05.md) | Plan + Classic 1.12 data, implemented (Э6) | Trainer and talents from warcraft.wiki.gg; owner decisions 2026-12-05. |
+| Warrior on Classic | [warrior-classic-spec.md](warrior-classic-spec.md) | Implemented (Э4, Э4б) | The pattern for every class in Э7: trainer, talents, AI, seconds. |
+| Classic numbers (STAT-01) | [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md) | Approved, Э1–Э6 and К2 implemented; Э7 (classes) in progress, Э8 items and Э9 consumables next | Decision table and stages: section 11. |
 | Balance | [enemy-curve-2026-11-23.md](enemy-curve-2026-11-23.md) | Implemented report | Owner decisions BAL-01…03 open. |
 | Quests | [quests/README.md](quests/README.md) first, then [ZONE-TEMPLATE](quests/ZONE-TEMPLATE.md), [audit](quests/quest-audit-2026-11-24.md), zones: [Elwynn](quests/elwynn.md), [Redridge](quests/redridge.md), [Wetlands](quests/wetlands.md) + [cards](quests/wetlands-cards.md), [Hillsbrad](quests/hillsbrad.md), [Tirisfal](quests/tirisfal.md), [Alterac](quests/alterac.md), [Silverpine](quests/silverpine.md); art prompts: [Hillsbrad](quests/hillsbrad-map-prompt.md), [Tirisfal](quests/tirisfal-map-prompt.md) | Research and templates | Westfall quests are step 6 of the work map. The audit corrects tirisfal.md (quests 367, 358). |
-| Evidence | [evidence/](evidence/) | Simulation records for BAL-04, BAL-05/06, TALENT-03 | Numbers describe their revision. |
+| Evidence | [evidence/](evidence/) | STAT-01 records per stage (`stat-01-<system>-<date>.md`: sources, before/after acceptance, owner decisions), Classic outfits | Numbers describe their revision. |
 
 ## Archive
 

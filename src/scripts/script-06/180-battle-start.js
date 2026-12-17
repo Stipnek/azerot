@@ -1,38 +1,75 @@
   let run = null, autoTimer = null;
-  const PET_CHOICE = ['imp', 'voidwalker', 'felhunter', 'succubus'];
+  const PET_CHOICE = ['imp', 'voidwalker', 'felhunter', 'succubus'], HUNTER_PETS = ['turtle', 'cat', 'wolf', 'owl']; /* PET-01, владелец 2026-12-17 */
   function petFree(k) { return hLevel(k) >= PET_SELECTION_LEVEL || S.allSpecs; }
-  /* Демон — с уровня классового квеста Classic, который его даёт (B.PETS[..].level: демон Бездны 10, суккуб 20, охотник Скверны 30; владелец 2026-12-16). */
+  /* Демон — с уровня классового квеста Classic, который его даёт (B.PETS[..].level: демон Бездны 10, суккуб 20, охотник Скверны 30; владелец 2026-12-16).
+     Питомец охотника — с 10 (Урок приручения), семейство — не ниже уровня зверя (черепаха 15); до 10 у охотника питомца нет (владелец 2026-12-17). */
   function petOpen(k, pet) { return S.allSpecs || hLevel(k) >= B.PETS[pet].level; }
   function petFor(k) {
     const cls = clsOf(k), ch = S.hero && S.hero.pets && S.hero.pets[k];
-    if (cls === 'hunter') return petFree(k) && ch === 'none' ? null : 'wolf';
+    if (cls === 'hunter') return !petFree(k) || ch === 'none' ? null : HUNTER_PETS.indexOf(ch) !== -1 && petOpen(k, ch) ? ch : 'wolf';
     if (cls !== 'warlock') return null;
     return petFree(k) && PET_CHOICE.indexOf(ch) !== -1 && petOpen(k, ch) ? ch : 'imp';
   }
-  /* Блок «Питомец»: кнопки выбора у охотника и чернокнижника, как в WoW переключаются свободно с 10 уровня. */
-  /* Владелец 2026-12-16: все питомцы и их навыки видны списком, как навыки, с иконками WoW; недоступные — серые с уровнем, с которого откроются. */
-  const LOCKED_ROW = ' style="opacity:.55;filter:grayscale(1)"';
-  function petSkillLevel(x) { for (let l = 1; l <= B.classic.MAX_LEVEL; l++) if (B.classic.petSpellRank(x, l)) return l; return 0; }
-  function petPanel(k, wide) {
-    const cls = clsOf(k); if (cls !== 'hunter' && cls !== 'warlock') return '';
-    const pk = petFor(k), pd = pk && B.PETS[pk], lv = hLevel(k), opts = cls === 'hunter' ? ['wolf'] : PET_CHOICE.slice().sort(function (a, b) { return B.PETS[a].level - B.PETS[b].level; });
-    let h = '<p class="sect">Питомец: ' + esc(pd ? pd.name : 'без питомца') + '</p>';
-    if (!petFree(k)) h += '<p class="hint">До ' + PET_SELECTION_LEVEL + ' уровня ' + (cls === 'hunter' ? 'волк' : 'только бес') + '. Выбор питомца откроется на ' + PET_SELECTION_LEVEL + ' уровне.</p>';
-    h += '<ul class="sklist" role="group" aria-label="Питомец">' + opts.map(function (o) {
-      const on = pk === o, from = Math.max(B.PETS[o].level, PET_SELECTION_LEVEL), open = on || (petFree(k) && petOpen(k, o));
-      return '<li data-pet-option="' + o + '" data-available="' + open + '"' + (open ? '' : LOCKED_ROW) + '>' + petWowIcon(o) + ' <button class="sp" data-cpet="' + o + '" data-pk="' + k + '" aria-pressed="' + on + '"' + (open ? '' : ' disabled') + '>' + esc(B.PETS[o].name) + '</button> <small>' + (on ? 'выбран' : open ? '' : 'с ' + from + ' ур.') + '</small></li>';
-    }).join('') + '</ul>';
-    if (cls === 'hunter') h += '<p><button class="sp" data-cpet="none" data-pk="' + k + '" aria-pressed="' + !pk + '"' + (petFree(k) ? '' : ' disabled') + '>Без питомца</button>' + (petFree(k) ? '' : ' <small>с ' + PET_SELECTION_LEVEL + ' ур.</small>') + '</p>';
-    if (pd) h += '<ul class="sklist">' + pd.skills.map(function (x) { const d = B.SKILLS[x], from = petSkillLevel(x), open = !from || lv >= from; return '<li data-pet-skill="' + x + '" data-available="' + open + '"' + (open ? '' : LOCKED_ROW) + '>' + wowIcon(d) + ' <b>' + esc(d.name) + '</b> <small>' + (open ? skillCdTxt(x) : 'с ' + from + ' ур.') + '</small><br><span class="hint">' + esc(d.text) + '</span></li>'; }).join('') + '</ul>';
-    return wide ? '<div class="box">' + h + '</div>' : '<div class="pbox">' + h + '</div>';
+  /* Ловушка охотника до боя (владелец 2026-12-17: «выбираем ловушки, которые срабатывают перед боем»): по уровню тренера; без выбора — первая доступная. */
+  function trapLevel(t) { const r = B.hunterClassic.TRAINER.find(function (x) { return x[0] === t; }); return r ? r[1] : 0; }
+  function trapFor(k) {
+    if (clsOf(k) !== 'hunter') return undefined;
+    const ch = S.hero && S.hero.traps && S.hero.traps[k], open = B.hunterClassic.TRAPS.filter(function (t) { return hLevel(k) >= trapLevel(t); });
+    return ch === 'none' ? 'none' : open.indexOf(ch) !== -1 ? ch : open[0] || 'none';
   }
+  /* Подготовка к бою в карточке бойца во «Отряде» (владелец 2026-12-17: питомцы — не в характеристиках, а в отряде): разделы того же вида, что выбор
+     специализации, — плитки с иконкой WoW, недоступные серые «с N ур.»; под выбранным — его навыки. Сюда же потом — прочие выборы перед боем (PLAN). */
+  function prepCards(label, attr, k, opts, on) {
+    return '<div class="az-spec-cards" role="radiogroup" aria-label="' + esc(label) + '" style="--az-spec-n:2">' + opts.map(function (o) {
+      return '<button type="button" role="radio" class="az-spec-card" ' + attr + '="' + esc(o.id) + '" data-pk="' + esc(k) + '" aria-checked="' + (o.id === on) + '"' + (o.open ? '' : ' disabled') + '>'
+        + o.icon + '<span>' + esc(o.name) + '</span><small>' + (o.open ? '' : 'с ' + o.from + ' ур.') + '</small></button>';
+    }).join('') + '</div>';
+  }
+  function prepIcon(html) { const m = /src="([^"]+)"/.exec(html); return m ? '<img class="az-spec-icon" src="' + m[1] + '" width="32" height="32" alt="" aria-hidden="true" decoding="async">' : ''; } /* как иконка спека */
+  function petSkillLevel(x) { for (let l = 1; l <= B.classic.MAX_LEVEL; l++) if (B.classic.petSpellRank(x, l)) return l; return 0; }
+  /* Навык питомца или ловушка — плиткой книги умений (иконка, название, коротко); описание — по нажатию в окне карточки умения книги (340),
+     владелец 2026-12-17: «на экране только нужная инфа». */
+  function prepSkill(id, open, from, note) {
+    const d = B.SKILLS[id];
+    return '<li><button type="button" class="az-book-tile' + (open ? '' : ' az-book-locked') + '" data-prep-skill="' + esc(id) + '" data-meta="' + esc(open ? note : 'с ' + from + ' ур.') + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + wowIcon(d)
+      + '</span><span class="az-book-nm"><b>' + esc(d.name) + '</b><small>' + esc(open ? note : 'с ' + from + ' ур.') + '</small></span></button></li>';
+  }
+  function openPrepSkill(b) {
+    const d = B.SKILLS[b.dataset.prepSkill], dlg = bookDialog('az-skill-card');
+    dlg.querySelector('.az-book-body').innerHTML = '<header class="az-book-card-h"><span class="az-book-ic" aria-hidden="true">' + wowIcon(d) + '</span><div><h2>' + esc(d.name) + '</h2><p class="hint">' + esc(b.dataset.meta || '') + '</p></div></header><p>' + esc(d.text) + '</p>';
+    dlg.ret = b; if (!dlg.open) dlg.showModal(); dlg.querySelector('[data-book-close]').focus({ preventScroll: true });
+  }
+  function petPanel(k) {
+    const cls = clsOf(k); if (cls !== 'hunter' && cls !== 'warlock') return '';
+    const pk = petFor(k), pd = pk && B.PETS[pk], lv = hLevel(k), list = cls === 'hunter' ? HUNTER_PETS : PET_CHOICE.slice().sort(function (a, b) { return B.PETS[a].level - B.PETS[b].level; });
+    const opts = list.map(function (o) { return { id: o, name: B.PETS[o].name, icon: prepIcon(petWowIcon(o)), open: o === pk || (petFree(k) && petOpen(k, o)), from: Math.max(B.PETS[o].level, PET_SELECTION_LEVEL) }; });
+    let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Питомец</p>' + (cls === 'hunter' && petFree(k) ? '<button type="button" class="sp" data-cpet="none" data-pk="' + esc(k) + '" aria-pressed="' + !pk + '">Без питомца</button>' : '') + '</div>';
+    if (!petFree(k)) h += '<p class="hint">' + (cls === 'hunter' ? 'Питомца охотник приручает на ' + PET_SELECTION_LEVEL + ' уровне.' : 'До ' + PET_SELECTION_LEVEL + ' уровня — только бес.') + '</p>';
+    h += prepCards('Питомец', 'data-cpet', k, opts, pk);
+    if (pd) h += '<ul class="az-book-grid">' + pd.skills.map(function (x) { const from = petSkillLevel(x); const r = B.classic.petSpellRank(x, Math.max(lv, from || 1)); return prepSkill(x, !from || lv >= from, from, r && r.cd ? 'перезарядка ' + (r.cd >= 60 ? r.cd / 60 + ' мин' : r.cd + ' с') : 'без перезарядки'); }).join('') + '</ul>';
+    return '<div class="az-spec az-spec-party" data-prep="pet">' + h + '</div>';
+  }
+  function trapPanel(k) {
+    if (clsOf(k) !== 'hunter') return '';
+    const on = trapFor(k), lv = hLevel(k), T = B.hunterClassic.TRAPS;
+    const opts = T.map(function (t) { return { id: t, name: B.SKILLS[t].name.replace(' ловушка', ''), icon: prepIcon(wowIcon(B.SKILLS[t])), open: S.allSpecs || lv >= trapLevel(t), from: trapLevel(t) }; });
+    let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Ловушка до боя</p>' + (opts.some(function (o) { return o.open; }) ? '<button type="button" class="sp" data-ctrap="none" data-pk="' + esc(k) + '" aria-pressed="' + (on === 'none') + '">Без ловушки</button>' : '') + '</div>';
+    h += prepCards('Ловушка', 'data-ctrap', k, opts, on);
+    if (on && on !== 'none') h += '<ul class="az-book-grid">' + prepSkill(on, true, 0, 'до боя') + '</ul>';
+    return '<div class="az-spec az-spec-party" data-prep="trap">' + h + '</div>';
+  }
+  function prepPanels(k) { return petPanel(k) + trapPanel(k); }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
-  $('pop-c').addEventListener('click', function (ev) {
-    const pb = ev.target.closest('[data-cpet]'); if (!pb) return;
-    ev.stopPropagation(); setPet(pb.dataset.pk, pb.dataset.cpet);
-    const inf = document.querySelector('#prep [data-info="' + pb.dataset.pk + '"]'); if (inf) inf.click();
+  function setTrap(k, v) { if (!S.hero) return; if (!S.hero.traps) S.hero.traps = {}; S.hero.traps[k] = v; save(); }
+  document.addEventListener('click', function (ev) {
+    const sk = ev.target.closest('[data-prep-skill]'); if (sk) { openPrepSkill(sk); return; }
+    const pb = ev.target.closest('[data-cpet], [data-ctrap]'); if (!pb || pb.disabled) return;
+    if (pb.dataset.cpet) setPet(pb.dataset.pk, pb.dataset.cpet); else setTrap(pb.dataset.pk, pb.dataset.ctrap);
+    /* Выбор в окне просмотра спутника (каталог) перерисовывает и это окно, не только «Состав». */
+    const card = pb.closest('.pt-card'); if (card && card.id !== 'pt-card') azInspectFill(card, pb.dataset.pk);
+    renderPrep();
   });
-  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
+  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
   /* Рабочий спек героя: у героя таверны спек выпадения; галочка «Все спеки с любого уровня» в тестах открывает любой. */
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;

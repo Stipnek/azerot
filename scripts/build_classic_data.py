@@ -790,10 +790,12 @@ HUNTER_SPELLS = {  # game skill: (Classic name, rank 1 when it is not taught by 
     'raptor': ('Raptor Strike', 2973), 'steady': ('Concussive Shot', None), 'aimed': ('Aimed Shot', 19434), 'multishot': ('Multi-Shot', None),
     'wingclip': ('Wing Clip', None), 'mongoose': ('Mongoose Bite', None), 'huntersmark': ("Hunter's Mark", None), 'hawk': ('Aspect of the Hawk', None),
     'monkey': ('Aspect of the Monkey', None), 'mendpet': ('Mend Pet', None), 'scarebeast': ('Scare Beast', None), 'immotrap': ('Immolation Trap', None),
-    'freezetrap': ('Freezing Trap', None), 'explotrap': ('Explosive Trap', None), 'disengage': ('Disengage', None), 'rapidfire': ('Rapid Fire', None),
+    'freezetrap': ('Freezing Trap', None), 'frosttrap': ('Frost Trap', None), 'explotrap': ('Explosive Trap', None), 'disengage': ('Disengage', None), 'rapidfire': ('Rapid Fire', None),
     'feign': ('Feign Death', None), 'volley': ('Volley', None), 'counterattack': ('Counterattack', 19306), 'wyvern': ('Wyvern Sting', 19386),
     'trueshot': ('Trueshot Aura', 19506), 'intimidation': ('Intimidation', 19577), 'bwrath': ('Bestial Wrath', 19574), 'scatter': ('Scatter Shot', 19503),
     'deterrence': ('Deterrence', 19263), 'revivepet': ('Revive Pet', 982),
+    # owner 2026-12-17: Scorpid Sting (for PvP later), Distracting Shot, Aspect of the Wild, Aspect of the Cheetah (map walking)
+    'scorpid': ('Scorpid Sting', None), 'distract': ('Distracting Shot', None), 'wild': ('Aspect of the Wild', None), 'cheetah': ('Aspect of the Cheetah', None),
 }
 TRIGGERED_STUN = {19577: 24394}  # Intimidation: the pet's next hit stuns (24394: threat and a 3 s stun)
 
@@ -835,6 +837,10 @@ def hunter_numbers(skill, sid, misc, text):
                 out['haste'] = lo
             elif aura == 61:
                 out['pct'] = lo
+            elif aura == 29 and kind == 6:
+                out['stat'] = -lo  # Scorpid Sting: Strength and Agility minus N
+            elif aura == 31:
+                out['speed'] = lo  # Aspect of the Cheetah: +N% movement speed
             elif aura in (3, 8) and int(e['EffectAuraPeriod']):
                 out['tick'], out['period'] = lo, int(e['EffectAuraPeriod']) / 1000
     if sid in TRIGGERED_STUN:
@@ -853,6 +859,11 @@ def hunter_numbers(skill, sid, misc, text):
         out['secs'] = int(f.group(1))
     if skill == 'wyvern':
         out['secs'] = int(re.search(r'to sleep for (\d+) sec', body).group(1))
+    if skill == 'wild':  # area aura: Nature resistance of the hunter and party members within 30 yd
+        out['resist'] = int(re.search(r'Nature resistance by (\d+)', body).group(1))
+    if skill == 'frosttrap':  # an ice slick for N sec: every enemy in it is slowed by P% (movement only)
+        f = re.search(r'ice slick around itself for (\d+) sec.*slowed by (\d+)%', body)
+        out['secs'], out['slow'] = int(f.group(1)), int(f.group(2))
     return out
 
 
@@ -1092,7 +1103,11 @@ PET_SPELL_MISC = ROOT / 'scripts' / 'data' / 'classic-class-spell-misc.json'   #
 PET_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-pet-spell-tooltips.json'   # Wowhead Classic, snapshot 2026-12-16
 CLASS_TRAINERS_DATA = ROOT / 'scripts' / 'data' / 'classic-class-trainers.json'
 OUT_PETS = ROOT / 'src' / 'generated' / 'classic-pets.json'
-PET_ENTRIES = {'imp': (416, 416), 'voidwalker': (1860, 1860), 'succubus': (1863, 1863), 'felhunter': (417, 417), 'wolf': (1, 69)}  # game key: (pet_levelstats entry, creature)
+PET_FAMILIES = ROOT / 'scripts' / 'data' / 'classic-pet-families.json'   # hunter pet families: modifiers and creatures (warcraft.wiki.gg, 2026-12-17)
+_FAMILIES = json.loads(PET_FAMILIES.read_text(encoding='utf-8'))['families']
+# game key: (pet_levelstats entry, creature); every hunter family is pet_levelstats entry 1 with its own creature (owner 2026-12-17: Turtle, Cat, Wolf, Owl)
+PET_ENTRIES = {'imp': (416, 416), 'voidwalker': (1860, 1860), 'succubus': (1863, 1863), 'felhunter': (417, 417),
+               **{k: (1, f['creature']) for k, f in _FAMILIES.items()}}
 PET_STAT_COLS = ('hp', 'mana', 'armor', 'str', 'agi', 'sta', 'inte', 'spi')
 # The game's pet skills and their Classic spells (the pet's skill line in the client's SkillLineAbility, snapshot petSkillLines):
 #   range  "X to Y" damage (Firebolt, Bite) or bonus damage (Furious Howl);   hit  "causing N damage" (Lash of Pain);
@@ -1101,14 +1116,19 @@ PET_STAT_COLS = ('hp', 'mana', 'armor', 'str', 'agi', 'sta', 'inte', 'spi')
 #   silence "Silences the enemy for N sec" (Spell Lock);   cost  level, cost and duration only (Seduction).
 #   taint  "the attacker will lose N melee attack power for T sec. Stacks up to S" (Tainted Blood; owner 2026-12-16: instead of the
 #          felhunter's invented bite).
+#   screech "X to Y" damage and the melee attack power the enemies lose (SPELL_AURA_MOD_ATTACK_POWER 99) for the duration (Screech);
+#   prowl  the damage bonus of the first attack from stealth (SPELL_AURA_MOD_DAMAGE_PERCENT_DONE 79) (Prowl);
+#   shell  damage taken and attack time (SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN 87, SPELL_AURA_MOD_MELEE_HASTE 138) for the duration (Shell Shield).
 # The level a pet is first had: the class quest of quest_template that rewards its summon spell (RewSpell; the lowest MinLevel):
 # Summon Imp 688, Voidwalker 697, Succubus 712, Felhunter 691 (warlock quests «The Binding»), Taming the Beast 23356 (hunter).
-PET_SUMMON = {'imp': 688, 'voidwalker': 697, 'succubus': 712, 'felhunter': 691, 'wolf': 23356}
+PET_SUMMON = {'imp': 688, 'voidwalker': 697, 'succubus': 712, 'felhunter': 691, **{k: 23356 for k in _FAMILIES}}
 PET_SPELLS = {
     'pfireball': ('Pet - Imp', 'Firebolt', 'range'), 'pfireshield': ('Pet - Imp', 'Fire Shield', 'strike'),
     'ptorment': ('Pet - Voidwalker', 'Torment', 'threat'), 'psuffering': ('Pet - Voidwalker', 'Suffering', 'threat'), 'pconsume': ('Pet - Voidwalker', 'Consume Shadows', 'over'),
     'pspelllock': ('Pet - Felhunter', 'Spell Lock', 'silence'), 'ptainted': ('Pet - Felhunter', 'Tainted Blood', 'taint'), 'pseduction': ('Pet - Succubus', 'Seduction', 'cost'),
     'plash': ('Pet - Succubus', 'Lash of Pain', 'hit'), 'pbite': ('Pet - Wolf', 'Bite', 'range'), 'phowl': ('Pet - Wolf', 'Furious Howl', 'range'),
+    'pclaw': ('Pet - Cat', 'Claw', 'range'), 'pprowl': ('Pet - Cat', 'Prowl', 'prowl'), 'pshell': ('Pet - Turtle', 'Shell Shield', 'shell'),
+    'pscreech': ('Pet - Owl', 'Screech', 'screech'),
     'pgrowl': ('Pet - Generic', 'Growl', 'threat'),
 }
 
@@ -1131,7 +1151,7 @@ def pet_rank(sid, tip, misc, mode):
            'cd': float(cd.group(1)) * (60 if cd.group(2) == 'min' else 1) if cd else 0, 'cast': float(cast.group(1)) if cast else 0}
     if share:
         out['costPct'] = int(share.group(1))
-    if misc['durationMs']:
+    if misc['durationMs'] > 0:  # -1: until cancelled (Prowl)
         out['secs'] = misc['durationMs'] / 1000
     body = text.split('Requires level', 1)[1]
     effects = [e for e in misc['effects'] if e['Effect'] != '0']
@@ -1164,6 +1184,23 @@ def pet_rank(sid, tip, misc, mode):
     elif mode == 'taint':
         m = re.search(r'lose ' + NUM + r' melee attack power for (\d+) sec\. Stacks up to (\d+) times', body)
         out['ap'], out['apSecs'], out['stacks'] = tooltip_number(m), int(m.group(7)), int(m.group(8))
+    elif mode == 'screech':
+        r, ap = spell_range(body), next(e for e in effects if e.get('EffectAura') == '99')
+        if not r or (r[0]['min']['base'], r[0]['max']['base']) != first:
+            raise SystemExit(f'pet spell {sid}: tooltip damage differs from the effect {first}')
+        out['min'], out['max'], out['ap'] = r[0]['min'], r[0]['max'], -effect_amount(ap)[0]
+        if not re.search(r'by %d\.' % out['ap'], body):
+            raise SystemExit(f'pet spell {sid}: tooltip attack power differs from the effect {out["ap"]}')
+    elif mode == 'prowl':
+        e = next(e for e in effects if e.get('EffectAura') == '79')
+        out['pct'] = effect_amount(e)[0]
+        if f'receives a {out["pct"]}% bonus' not in body:
+            raise SystemExit(f'pet spell {sid}: tooltip bonus differs from the effect {out["pct"]}')
+    elif mode == 'shell':
+        t, h = (next(e for e in effects if e.get('EffectAura') == a) for a in ('87', '138'))
+        out['taken'], out['slower'] = -effect_amount(t)[0], -effect_amount(h)[0]
+        if f'by {out["taken"]}%' not in body or f'by {out["slower"]}%' not in body:
+            raise SystemExit(f'pet spell {sid}: tooltip differs from the effects {out["taken"]}%, {out["slower"]}%')
     elif mode == 'silence':
         m = re.search(r'Silences the enemy for (\d+) sec', body)
         out['silence'] = int(m.group(1))
@@ -1187,6 +1224,12 @@ def build_pets(texts):
         c = creatures[creature]
         pets[key] = {'entry': entry, 'creature': creature, 'name': c['Name'], 'attackTime': int(c['MeleeBaseAttackTime']) / 1000,
                      'school': SCHOOLS[int(c['DamageSchool'])], 'level': min(got), 'levels': [[int(r[k]) for k in PET_STAT_COLS] for r in mine]}
+        if key in _FAMILIES:  # hunter: Tame Beast takes a beast of the hunter's level or lower; family modifiers of 1.12
+            f = _FAMILIES[key]
+            if int(c['Family']) != f['family'] or not int(c['CreatureTypeFlags']) & 1:
+                raise SystemExit(f'{key}: creature {creature} is not a tameable beast of family {f["family"]}')
+            pets[key]['level'] = max(min(got), int(c['MinLevel']))
+            pets[key]['mods'] = {k: f[k] for k in ('hp', 'armor', 'dmg')}
     lines = json.loads(CLASS_TRAINERS_DATA.read_text(encoding='utf-8'))['petSkillLines']
     misc = json.loads(PET_SPELL_MISC.read_text(encoding='utf-8'))['spells']
     tips = json.loads(PET_TOOLTIPS.read_text(encoding='utf-8'))['spells']
@@ -1200,7 +1243,7 @@ def build_pets(texts):
     return {'about': 'Classic 1.12 pets from MaNGOS Zero pet_levelstats and creature_template, pet spells from the client tables and Wowhead '
                      '(scripts/build_classic_data.py; formulas: src/core/classic-stats.js). levels: [hp, mana, armor, str, agi, sta, int, spi].',
             'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES[k][0] for k in ('pet_levelstats', 'creature_template', 'quest_template')],
-                       'spells': [str(p.relative_to(ROOT)) for p in (CLASS_TRAINERS_DATA, PET_SPELL_MISC, PET_TOOLTIPS)]},
+                       'spells': [str(p.relative_to(ROOT)) for p in (CLASS_TRAINERS_DATA, PET_SPELL_MISC, PET_TOOLTIPS)], 'families': str(PET_FAMILIES.relative_to(ROOT))},
             'pets': pets, 'spells': spells}
 
 
