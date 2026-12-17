@@ -42,7 +42,7 @@
    ['frost', 'frostbolt icebarrier cone blizzard frostnova'],
    ['arcane', 'arcexplosion missiles arcpower arcshot moonfire starfire starshards counterspell'],
    ['nature', 'wrath entangle hurricane serpent scorpid deadlypoison tranq'],
-   ['shadow', 'mindflay swp mindblast vampembrace shadowbolt agony deathcoil corruption shadowburn drainlife ptorment pconsume plash fear']
+   ['shadow', 'mindflay swp mindblast vampembrace shadowbolt agony deathcoil corruption shadowburn drainlife ptorment psuffering pconsume plash fear']
   ].forEach(function (r) { r[1].split(' ').forEach(function (id) { if (!SKILLS[id]) throw new Error('School for unknown skill: ' + id); SKILL_SCHOOL[id] = r[0]; }); });
   const SCHOOL_BY_NAME = {}; Object.keys(SKILL_SCHOOL).forEach(function (id) { SCHOOL_BY_NAME[SKILLS[id].name] = SKILL_SCHOOL[id]; });
   SCHOOL_BY_NAME['Проклятие тени'] = 'shadow'; SCHOOL_BY_NAME['Горение'] = 'fire';

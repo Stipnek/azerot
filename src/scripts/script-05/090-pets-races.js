@@ -7,7 +7,7 @@
      в ходах — вверх (12 с = 2 хода). Тип: imp — заклинатель (Огненная стрела, ближнего боя нет: держится на расстоянии), остальные — ближний бой. */
   const PETS = {
     imp: { name: 'Бес', icon: '👿', type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненная стрела', icon: '🔥' } },
-    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
+    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'psuffering', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
     felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: 'Укус', icon: '🦷' } },
     succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
     wolf: { name: 'Волк', icon: '🐺', type: 'phys', skills: ['pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
@@ -20,7 +20,8 @@
   Object.assign(SKILLS, {
     pfireball: { name: 'Огненная стрела', icon: '🔥', cd: petCd('pfireball'), text: 'Огонь: урон ранга Classic, каст 2 с — до 3 за ход, пока есть мана' },
     pfireshield: { name: 'Огненный щит', icon: '🛡️', cd: petCd('pfireshield'), text: 'На хозяине 3 мин: каждый удар ближнего боя по нему наносит ударившему урон огнём ранга (с 14 ур.)' },
-    ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по цели, без урона (с 10 ур.)' },
+    ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по врагу, что бьёт не танка; без урона (с 10 ур.)' },
+    psuffering: { name: 'Страдание', icon: '😖', cd: petCd('psuffering'), text: 'Угроза ранга Classic по всем врагам, что бьют не танка; без урона (с 24 ур.)' },
     pconsume: { name: 'Поглощение теней', icon: '🌑', cd: petCd('pconsume'), text: 'Канал 10 с: лечит себя на ранг Classic; в бою — когда меньше половины ХП (с 18 ур.)' },
     pspelllock: { name: 'Запрет чар', icon: '🚫', cd: petCd('pspelllock'), text: 'Немота на 3 с (с 36 ур.)' },
     ptainted: { name: 'Порченая кровь', icon: '🩸', cd: petCd('ptainted'), text: 'На себя на 1 мин: ударивший вплотную теряет силу атаки ранга на 10 с, до 5 раз (с 32 ур.)' },
@@ -136,8 +137,16 @@
           if (p.channel.ticks > 0) return; /* весь ход в канале */
           delete p.channel;
         }
-        const r = rankOf('ptorment'), t = target();
-        if (r && t && t.aggro !== p.id && usep('ptorment', r)) { addThreat(t, p, r.threat); refreshAggro(st, t); emit(st, { t: 'debuff', tgt: t.id }); }
+        /* Мучение и Страдание — угроза ранга Classic, не принудительный таунт. Владелец 2026-12-17: в отряде с танком демон не срывает агро
+           с танка (как в Classic, где в группе Мучение выключают) — берёт только врагов, что бьют не танка; без танка демон и есть танк. */
+        const onTank = function (e) { const a = e.aggro && byId(st, e.aggro); return !!(a && a.role === 'tank' && !a.pet && a.hp > 0); };
+        const loose = foes.filter(function (e) { return e.aggro !== p.id && !onTank(e); });
+        const taunt = function (s, r, list) { if (usep(s, r)) list.forEach(function (e) { addThreat(e, p, r.threat); refreshAggro(st, e); emit(st, { t: 'debuff', tgt: e.id }); }); };
+        const su = rankOf('psuffering');
+        if (su && loose.length >= 2) taunt('psuffering', su, loose);
+        const r = rankOf('ptorment'), left2 = loose.filter(function (e) { return e.aggro !== p.id; });
+        const t = left2.filter(function (e) { return owner && e.aggro === owner.id; })[0] || left2.sort(function (a, b) { return b.atk - a.atk; })[0];
+        if (r && t) taunt('ptorment', r, [t]);
         break;
       }
       case 'felhunter': {

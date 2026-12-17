@@ -107,6 +107,23 @@ ok('engine: Furious Howl adds its rank to the next physical blow only', () => {
   assert.equal(h.effects.some(x => x.kind === 'howl'), false, 'the next physical blow spends it');
 });
 
+ok('engine: Torment and Suffering take enemies off the warlock, never off a tank (owner 2026-12-17)', () => {
+  const st = battle('warlock', 'voidwalker', 24, ['defiasThug', 'defiasThug', 'defiasThug']), p = st.pets[0], h = st.heroes[0], su = C.petSpellRank('psuffering', 24), tr = C.petSpellRank('ptorment', 24);
+  st.enemies.forEach(e => { e.threat = { [h.id]: 10 }; e.aggro = h.id; }); p.pw = p.maxPw;
+  B.petAct(st, p);
+  assert.ok(st.enemies.every(e => e.threat[p.id] >= su.threat), 'every enemy got the Suffering rank');
+  assert.ok(st.enemies.every(e => e.aggro === p.id), 'all three now on the voidwalker');
+  assert.equal(st.enemies.some(e => e.threat[p.id] >= su.threat + tr.threat), false, 'no Torment left to use: all are on the pet');
+  B.ENCOUNTERS.__pets2 = { name: 'pets', place: 'pets', type: 'group', size: 2, level: 24, enemies: ['defiasThug', 'defiasThug'] };
+  const g = B.createBattle({ encounter: '__pets2', level: 24, main: 'warlock', seed: 11, party: [{ cls: 'warlock', spec: B.CLASSES.warlock.def, level: 24, main: true, pet: 'voidwalker' }, { cls: 'warrior', spec: 'prot', level: 24 }] });
+  const gp = g.pets[0], tank = g.heroes.find(x => x.role === 'tank'), wl = g.heroes.find(x => x.cls === 'warlock');
+  g.enemies[0].threat = { [tank.id]: 100 }; g.enemies[0].aggro = tank.id; g.enemies[1].threat = { [wl.id]: 10 }; g.enemies[1].aggro = wl.id; gp.pw = gp.maxPw; g.events = [];
+  B.petAct(g, gp);
+  assert.equal(g.events.filter(e => e.t === 'debuff' && e.tgt === g.enemies[0].id).length, 0, 'no Torment or Suffering on the enemy the tank holds');
+  assert.equal(g.enemies[0].aggro, tank.id, 'the tank keeps it (the pet only strikes it)');
+  assert.ok(g.enemies[1].threat[gp.id] >= tr.threat && g.enemies[1].threat[gp.id] < su.threat, 'one loose enemy: Torment, not Suffering');
+});
+
 ok('engine: Consume Shadows in a fight below half health: 10 s channel over two turns, Classic rank (owner 2026-12-16)', () => {
   const st = battle('warlock', 'voidwalker', 26), p = st.pets[0], r = C.petSpellRank('pconsume', 26), e = st.enemies[0];
   p.hp = Math.round(p.maxHp * 0.6); B.petAct(st, p);
