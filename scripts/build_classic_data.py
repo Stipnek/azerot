@@ -794,6 +794,8 @@ HUNTER_SPELLS = {  # game skill: (Classic name, rank 1 when it is not taught by 
     'feign': ('Feign Death', None), 'volley': ('Volley', None), 'counterattack': ('Counterattack', 19306), 'wyvern': ('Wyvern Sting', 19386),
     'trueshot': ('Trueshot Aura', 19506), 'intimidation': ('Intimidation', 19577), 'bwrath': ('Bestial Wrath', 19574), 'scatter': ('Scatter Shot', 19503),
     'deterrence': ('Deterrence', 19263), 'revivepet': ('Revive Pet', 982),
+    # owner 2026-12-17: Scorpid Sting (for PvP later), Distracting Shot, Aspect of the Wild, Aspect of the Cheetah (map walking)
+    'scorpid': ('Scorpid Sting', None), 'distract': ('Distracting Shot', None), 'wild': ('Aspect of the Wild', None), 'cheetah': ('Aspect of the Cheetah', None),
 }
 TRIGGERED_STUN = {19577: 24394}  # Intimidation: the pet's next hit stuns (24394: threat and a 3 s stun)
 
@@ -835,6 +837,10 @@ def hunter_numbers(skill, sid, misc, text):
                 out['haste'] = lo
             elif aura == 61:
                 out['pct'] = lo
+            elif aura == 29 and kind == 6:
+                out['stat'] = -lo  # Scorpid Sting: Strength and Agility minus N
+            elif aura == 31:
+                out['speed'] = lo  # Aspect of the Cheetah: +N% movement speed
             elif aura in (3, 8) and int(e['EffectAuraPeriod']):
                 out['tick'], out['period'] = lo, int(e['EffectAuraPeriod']) / 1000
     if sid in TRIGGERED_STUN:
@@ -853,6 +859,8 @@ def hunter_numbers(skill, sid, misc, text):
         out['secs'] = int(f.group(1))
     if skill == 'wyvern':
         out['secs'] = int(re.search(r'to sleep for (\d+) sec', body).group(1))
+    if skill == 'wild':  # area aura: Nature resistance of the hunter and party members within 30 yd
+        out['resist'] = int(re.search(r'Nature resistance by (\d+)', body).group(1))
     if skill == 'frosttrap':  # an ice slick for N sec: every enemy in it is slowed by P% (movement only)
         f = re.search(r'ice slick around itself for (\d+) sec.*slowed by (\d+)%', body)
         out['secs'], out['slow'] = int(f.group(1)), int(f.group(2))

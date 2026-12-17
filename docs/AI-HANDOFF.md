@@ -12,8 +12,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Owner: screenshots → «да» → merge (only then). Diff of both parts is over ~1500 lines: propose two PRs (part 1 = `562af61`, part 2 on top). If something is off, fix on the same branch.
-2. Questions for the owner from this PR (evidence «Адаптации»): Scorpid Sting, Aspect of the Wild, Distracting Shot not used; happiness ×1.25 applies to white damage only while the family damage modifier applies to all pet damage (check against Classic).
-3. Э7 warlock next (one PR): trainer and ranks to 60, talents, AI, seconds; open owner questions below apply.
+2. Done on owner's answer (part 3, evidence): Distracting Shot with AI (Growl rule), Aspect of the Wild vs nature bosses, Scorpid Sting in the kit for future PvP, Aspect of the Cheetah on the map (×1.3 walking); Aspect of the Pack not needed. Still open: happiness ×1.25 applies to white damage only while the family damage modifier applies to all pet damage (check against Classic).
+3. Owner 2026-12-17: all classes as in Classic this week, items and consumables (Э8, Э9) after. Э7 warlock next (one PR): trainer and ranks to 60, talents, AI, seconds; open owner questions below apply.
 
 ## Open owner questions
 

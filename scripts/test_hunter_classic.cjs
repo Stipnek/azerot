@@ -14,10 +14,12 @@ B.ENCOUNTERS.__hu = { name: 'hu', place: 'hu', type: 'solo', size: 1, level: 20,
 const battle = (party, seed, enemies) => { B.ENCOUNTERS.__hu.level = party[0].level; if (enemies) B.ENCOUNTERS.__hu.enemies = enemies; return B.createBattle({ encounter: '__hu', level: party[0].level, main: party[0].cls, seed: seed || 7, party }); };
 const hunter = (level, extra) => Object.assign({ cls: 'hunter', spec: 'mm', level, main: true, race: 'dwarf', pet: 'wolf', weapons: { ranged: bow } }, extra || {});
 const rank = (k, l) => C.spellRank(SP[k].ranks, l);
+const plainOf = x => JSON.parse(JSON.stringify(x)); /* arrays from the engine's context: compare as plain data */
 
 ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
-  const want = { raptor: 1, serpent: 4, monkey: 4, arcshot: 6, huntersmark: 6, steady: 8, hawk: 10, revivepet: 10, mendpet: 12, wingclip: 12, scarebeast: 14,
-    mongoose: 16, immotrap: 16, multishot: 18, disengage: 20, freezetrap: 20, rapidfire: 26, frosttrap: 28, feign: 30, explotrap: 34, volley: 40 };
+  const want = { raptor: 1, serpent: 4, monkey: 4, arcshot: 6, huntersmark: 6, steady: 8, hawk: 10, revivepet: 10, mendpet: 12, wingclip: 12, distract: 12,
+    scarebeast: 14, mongoose: 16, immotrap: 16, multishot: 18, disengage: 20, freezetrap: 20, cheetah: 20, scorpid: 22, rapidfire: 26, frosttrap: 28, feign: 30,
+    explotrap: 34, volley: 40, wild: 46 };
   assert.deepEqual(Object.fromEntries(H.TRAINER), want);
   for (const spec of ['mm', 'bm', 'surv']) assert.deepEqual([...B.CLASSES.hunter.specs[spec].skills], Object.keys(want), spec);
   for (const id of ['aimed', 'scatter', 'trueshot', 'intimidation', 'bwrath', 'deterrence', 'counterattack', 'wyvern']) assert.ok(!(id in want), id);
@@ -158,6 +160,28 @@ ok('traps before the fight: the player\'s choice (Отряд), Frost Trap 28 slo
   const i = run('immotrap'); assert.ok(i.enemies.some(e => e.effects.some(x => x.skill === 'immotrap')), 'Immolation Trap');
   const traps = H.TRAPS.map(t => B.SKILLS[t].name), none = run('none'); assert.ok(none.enemies.every(e => !e.effects.some(x => traps.includes(x.name))), 'no trap');
   const early = run('explotrap', 20); assert.ok(early.enemies.every(e => !e.effects.some(x => x.skill === 'explotrap')), 'not before 34');
+});
+
+ok('owner 2026-12-17: Distracting Shot pulls an enemy off a healer, never off the tank; Aspect of the Wild against a nature boss; Scorpid Sting and Cheetah ranks', () => {
+  assert.deepEqual(plainOf(SP.distract.ranks).map(r => [r.level, r.threat, r.cd]), [[12, 110, 8], [20, 160, 8], [30, 250, 8], [40, 350, 8], [50, 465, 8], [60, 600, 8]]);
+  assert.deepEqual(plainOf(SP.scorpid.ranks).map(r => [r.level, r.stat, r.secs]), [[22, 20, 20], [32, 29, 20], [42, 45, 20], [52, 68, 20]]);
+  assert.deepEqual(plainOf(SP.wild.ranks).map(r => [r.level, r.resist]), [[46, 45], [56, 60]]);
+  assert.deepEqual(plainOf(SP.cheetah.ranks).map(r => [r.level, r.speed]), [[20, 30]]);
+  const pull = (holder) => {
+    const st = battle([{ cls: holder.cls, spec: holder.spec, level: 20, main: true }, hunter(20, { main: false, pet: null })], 3), x = st.heroes[0], h = st.heroes.find(u => u.cls === 'hunter');
+    h.openerDone = true; const e = st.enemies[0]; st.enemies.slice(1).forEach(f => { f.hp = 0; });
+    e.threat = { [x.id]: 50 }; e.aggro = x.id; e.near = x.id; H.turn(st, h);
+    return { used: !!h.cd.distract, threat: e.threat[h.id] || 0 };
+  };
+  const healer = pull({ cls: 'priest', spec: 'holy' }); assert.ok(healer.used, 'shot at the enemy hitting the priest'); assert.equal(healer.threat, 160);
+  const tank = pull({ cls: 'warrior', spec: 'prot' }); assert.ok(!tank.used, 'the tank\'s enemy is left alone');
+  B.ENEMIES.__natureBoss = Object.assign({}, B.ENEMIES.murlocOracle, { boss: true, school: 'nature' });
+  const w = battle([hunter(46), { cls: 'priest', spec: 'holy', level: 46, main: false }], 1, ['__natureBoss']);
+  const hu = w.heroes[0], pr = w.heroes[1];
+  assert.ok(hu.effects.some(f => f.name === B.SKILLS.wild.name) && !hu.effects.some(f => f.name === B.SKILLS.hawk.name), 'Wild instead of Hawk');
+  assert.equal(pr.resist.nature, 45, 'party nature resistance + rank');
+  const plain = battle([hunter(46)], 1, ['riverpawRunt']); assert.ok(plain.heroes[0].effects.some(f => f.name === B.SKILLS.hawk.name), 'Hawk otherwise');
+  delete B.ENEMIES.__natureBoss; B.ENCOUNTERS.__hu.enemies = ['riverpawRunt', 'riverpawRunt'];
 });
 
 console.log('Hunter Classic passed:', n, 'groups');
