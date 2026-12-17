@@ -59,7 +59,7 @@
      included (decision 12). Periodic ticks and reflected damage do not roll. */
   function unitLevel(u) { return Math.max(1, Math.round(Number(u.level) || 1)); }
   function missChance(src, tgt, type, opt) {
-    const hit = (src.hitBonus || 0) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
+    const hit = ((src.hitBonus || 0) + ((opt && opt.hitBonus) || 0)) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
     if (type === 'magic') return 1 - CLASSIC.spellHitChance(sl, tl, { victimIsPlayer: victimIsPlayer, school: schoolOf(src, opt), hitBonus: hit }) / 100;
     const dual = !!(opt && opt.auto && src.classic && src.classic.off && !src.classic.shoots);
     return CLASSIC.meleeMissChance(sl, tl, { victimIsPlayer: victimIsPlayer, dualWield: dual, hitBonus: hit }) / 100;
@@ -123,7 +123,7 @@
     const type = opt.type || src.type || 'phys';
     let blocked = false;
     if (tgt.ghost) return 0;
-    if (!st.test && !opt.refl && !opt.dot && src.side !== tgt.side && st.rnd() < missChance(src, tgt, type, opt)) {
+    if (!st.test && !opt.refl && !opt.dot && !opt.noMiss && src.side !== tgt.side && st.rnd() < missChance(src, tgt, type, opt)) { /* noMiss: тик канала-ауры (Похищение жизни и души, 229) — попадание проверено при наложении */
       if (meleeDodge(src, type) && !opt.noDodge) { /* решение 11: промах вплотную показывается как уклонение и открывает Превосходство */
         emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', '');
         if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = 2;
@@ -172,6 +172,7 @@
     const crit = !!cbEff || !opt.noCrit && st.rnd() < (type === 'magic' && !opt.wand ? spellCritOf(src) : (src.crit || 0)) + (src.effects && src.effects.some(function (f) { return f.kind === 'combust'; }) ? 0.4 : 0) + (opt.critBonus || 0) + (classicPhys && src.cls === 'hunter' ? hunterCritBonus(src, opt) : 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0) + (src.shatter && tgt.effects.some(function (f) { return f.kind === 'slow' || f.kind === 'stun'; }) ? 0.4 : 0);
     if (crit) amt *= (src.proto ? protoCritMul(src, opt) : classicPhys || (src.pet && type !== 'magic') ? Math.max(CLASSIC.CRIT_MULTIPLIER.physical, src.critMul || 0) : (src.critMul || 1.5)); /* решение 9: физический крит ×2 (и у питомца) */
     if (crit && classicPhys && src.cls === 'hunter') amt *= hunterCritMul(src, opt, tgt, CLASSIC.CRIT_MULTIPLIER.physical) / CLASSIC.CRIT_MULTIPLIER.physical; /* Смертельные выстрелы, Убийство (228) */
+    if (crit && src.cls === 'warlock') amt *= warlockCritMul(src, opt); /* Разгром (229) */
     if (src.proto) amt *= protoWeaponMul(src, opt);
     if (src.wt) amt *= talentDmgMul(src, opt, tgt);
     if (crit && src.pet && src.frenzy && st.rnd() < src.frenzy) addEffect(src, { kind: 'haste', amt: HUNTER_CLASSIC.frenzy.pct, sec: HUNTER_CLASSIC.frenzy.secs, src: src.id, name: 'Эффект бешенства', icon: '🐺' }); /* талант охотника (19621…): шанс 20% за ранг */
@@ -185,17 +186,18 @@
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
     if (src.side === 'enemy') { const wk = src.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) amt *= 1 - (wk.amt || 0.15); } /* amt: Улучшенный деморализующий крик */
     if (src.side === 'enemy' && type !== 'magic') amt *= demoShare(src);
+    if (src.side === 'enemy') amt = warlockWeakened(src, amt, opt); /* Проклятие слабости (229) */
+    amt *= warlockTakenMul(src, tgt, opt, type); /* Проклятия стихий и Тьмы, Улучшенная стрела Тьмы (229) */
+    if (src.meleeMul && opt.auto && type !== 'magic') amt *= src.meleeMul; /* Нечестивая сила: удары демона ближнего боя (229) */
     if (src.stanceDealt) amt *= src.stanceDealt;
     if (tgt.stanceTaken) amt *= tgt.stanceTaken;
     if (type === 'magic') { const vl = tgt.effects.find(function (f) { return f.kind === 'vuln'; }); if (vl) amt *= 1 + vl.amt * vl.stacks; }
     if (tgt.effects.some(function (f) { return f.kind === 'reckless'; })) amt *= WARRIOR_CLASSIC.recklessTaken; /* Безрассудство: получаемый урон +20% (Classic) */
     if (src.shadowform) amt *= 1.15;
-    if (src.mdMagic && type === 'magic') amt *= 1 + src.mdMagic;
     if (src.raceAll) amt *= 1 + src.raceAll;
     if (src.mdAll) amt *= 1 + src.mdAll;
     const vgn = src.effects && src.effects.find(function (f) { return f.kind === 'veng'; }); if (vgn) amt *= 1 + 0.05 * vgn.stacks;
-    if (tgt.mdTaken) amt *= 1 - tgt.mdTaken;
-    if (src.effects && src.effects.some(function (f) { return f.kind === 'feldom'; })) amt *= 1.25;
+    if (tgt.mdTaken && type !== 'magic') amt *= 1 - tgt.mdTaken; /* Мастер-демонолог с демоном Бездны: физический урон (229) */
     if (tgt.shadowform && type !== 'magic') amt *= 0.85; /* Облик Тьмы: −15% физического урона (Classic; шаг 4) */
     if (tgt.spellWard && type === 'magic') amt *= 1 - tgt.spellWard; /* шаг 4: талант «Защита от заклинаний» */
     const school = type === 'magic' ? schoolOf(src, opt) : null;
@@ -412,7 +414,7 @@
       if (u.effects.indexOf(f) === -1) continue;
       const src = f.src ? byId(st, f.src) : null;
       if (effectSecs(f)) f.cover = Math.min(1, Math.max(0, f.sec) / CLASSIC.TURN_SECONDS);
-      if (f.kind === 'dot' && src) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : effectSecs(f) ? f.mult * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.mult; f.tick = (f.tick || 0) + 1; if (src.pids && src.pids.indexOf('nightfall') !== -1 && f.name === 'Порча' && st.rnd() < 0.10) addEffect(src, { kind: 'nfb', turns: 4, src: src.id, name: 'Сумерки', icon: '🌌' }); const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, noCrit: !!src.proto, fx: f.name, skill: f.skill, flat: f.flat }); /* flat — весь урон ранга (ловушки и Укус виверны охотника, 228); тик берёт свою долю множителем */ if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); }
+      if (f.kind === 'dot' && src && !(src.cls === 'warlock' && warlockTick(st, src, u, f))) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.agony ? f.mult * warlockAgonyShare(f) : effectSecs(f) ? f.mult * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.mult; f.tick = (f.tick || 0) + 1; const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, noCrit: !!src.proto, fx: f.name, skill: f.skill, flat: f.flat }); /* flat — весь урон ранга (ловушки и Укус виверны охотника, 228); тик берёт свою долю множителем */ if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); if (f.drain && dd > 0 && src.hp > 0) heal(st, src, src, dd, { hot: true, noCrit: true, fx: f.name }); /* Вытягивание жизни (229) */ }
       if (f.kind === 'ragegen') gainRage(u, f.per * f.cover * CLASSIC.TURN_SECONDS, 'regen'); /* Кровавая ярость: ярость за покрытые секунды хода (Э4б) */
       if (f.kind === 'hot' && src) heal(st, src, u, f.amt, { hot: true, fx: f.name }); /* owner 2026-12-04: effects cast before death keep ticking until they expire */
     }

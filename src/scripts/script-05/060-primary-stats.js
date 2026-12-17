@@ -133,6 +133,8 @@
     missiles: { d: 2.0 }, frostnova: { d: 0.3 }, icebarrier: { a: 1 },
     shadowbolt: { d: 1.3 }, corruption: { o: 1.5 }, agony: { o: 1.4 }, immolate: { d: 0.7, o: 1.25 }, searing: { d: 1.1 }, conflag: { d: 2.2 },
     shadowburn: { d: 1.8 }, deathcoil: { d: 1.0 },
+    /* чернокнижник 1.12 (Э7, 229): каналы бьют частью d по тикам, ДоТы — частью o; множитель игры 1 — весь урон ранга */
+    drainsoul: { d: 1 }, drainlife: { d: 1 }, rainfire: { d: 1 }, hellfire: { d: 1 }, siphon: { o: 1 }, soulfire: { d: 1 }, doom: { d: 1 },
     wrath: { d: 1.0 }, moonfire: { d: 0.35, o: 1.2 }, starfire: { d: 1.8 }, hurricane: { d: 0.65 }, entangle: { o: 2.1 }, rejuv: { o: 1.5, heal: true },
     regrowth: { h: 0.85, o: 0.5 }, htouch: { h: 1.8 },
     smiteh: { d: 1.2 }, mindblast: { d: 1.7 }, swp: { o: 1.5 }, holyfire: { d: 2.0, o: 2.4 }, mindflay: { d: 1.2 }, holynova: { d: 0.5, h: 0.4 },
@@ -145,7 +147,7 @@
   /* Сила заклинаний (вещи) в числе ранга — правила Classic 1.12: прямое — время чтения / 3,5 (не меньше 1,5 с, не больше 3,5 с);
      по времени — длительность / 15; поддерживаемое — длительность / 3,5, не больше 1; у заклинания с обеими частями каждая часть
      — её коэффициент² / сумма коэффициентов; по площади — треть; щит — 0,1; ранг ниже 20 уровня — минус 3,75% за каждый уровень. */
-  const CLASSIC_SPELL_AOE = Object.freeze(['cone', 'arcexplosion', 'frostnova', 'hurricane', 'tranq', 'holynova', 'prayer', 'pconsecrate']);
+  const CLASSIC_SPELL_AOE = Object.freeze(['cone', 'arcexplosion', 'frostnova', 'hurricane', 'tranq', 'holynova', 'prayer', 'pconsecrate', 'rainfire', 'hellfire']);
   function spellCoef(skill, r) {
     const pen = r.level < 20 ? 1 - (20 - r.level) * 0.0375 : 1, aoe = CLASSIC_SPELL_AOE.indexOf(skill) !== -1 ? 1 / 3 : 1;
     let d = (r.direct || r.heal) ? Math.min(Math.max(r.cast || 0, 1.5), 3.5) / 3.5 : 0, o = 0;

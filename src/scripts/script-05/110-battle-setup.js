@@ -37,7 +37,7 @@
     opts.party.forEach(function (p, i) { const h = st.heroes[i]; if (p.key !== undefined) h.pkey = p.key; const fc = p.fightCharges; if (!fc || typeof fc !== 'object') return;
       Object.keys(fc).forEach(function (id) { const c = fc[id]; if (!SKILLS[id] || !c || !(c.need > c.have)) return; h.cd[id] = 999; (h.charging = h.charging || {})[id] = { have: c.have, need: c.need }; }); });
     /* PLAY-19: защитные заклинания Classic 1–6 уровня в учебном наборе (1–14) — действуют с начала боя, без кнопки:
-       маг «Ледяной доспех» (1), чернокнижник «Демоническая кожа» (1), друид «Знак дикой природы» (1) — броня; жрец «Слово силы: Щит» (6) — поглощение. */
+       маг «Ледяной доспех» (1), друид «Знак дикой природы» (1) — броня; жрец «Слово силы: Щит» (6) — поглощение; чернокнижник — Шкура демона Classic (229). */
     st.heroes.forEach(function (h) {
       if (!h.neutralTraining) return;
       const w = TRAINING_WARDS[h.cls]; if (!w || h.level < w.level) return;
@@ -57,7 +57,7 @@
     st.heroes.forEach(function (h) {
       const sp = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (!sp || !sp.passives) return;
       h.pids = sp.passives.map(function (x) { return x.id; });
-      sp.passives.forEach(function (p) { if (p.id === 'dualwield') h.autoMul = 1.25; if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'shatter') h.shatter = true; if (p.id === 'ruin') h.critMul = 2.0; if (p.id === 'mortal') h.critMul = 1.65; if (p.id === 'arcconc') h.arcConc = true; if (p.id === 'arcinst') { h.spellCrit += 0.03; h.mdAll = (h.mdAll || 0) + 0.03; } });
+      sp.passives.forEach(function (p) { if (p.id === 'dualwield') h.autoMul = 1.25; if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'shatter') h.shatter = true; if (p.id === 'mortal') h.critMul = 1.65; if (p.id === 'arcconc') h.arcConc = true; if (p.id === 'arcinst') { h.spellCrit += 0.03; h.mdAll = (h.mdAll || 0) + 0.03; } });
     });
     /* Классовые инструменты Classic, которых не было в наборах (владелец, 27 ноября; аудит классов): действуют весь бой, по собственному уровню, не в учебном наборе.
        Защита паладина — «Праведное неистовство» (Classic 16: угроза ×1.6) и ответный урон Светом атакующим (как Аура воздаяния);
@@ -80,13 +80,9 @@
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;
       if (PETS[p.pet] && PETS[p.pet].hunter && st.heroes[i].level < CLASSIC.petSummonLevel(p.pet)) return; /* охотник приручает с 10, семейство — не ниже уровня зверя (владелец 2026-12-17) */
-      const c = CLASSES[p.cls], sk = c.specs[p.spec] ? p.spec : c.def;
-      const pet = createPet(st, st.heroes[i], p.pet), ps = c.specs[sk].passives, o = st.heroes[i]; /* Э7 К2: тело Classic уровня хозяина (090); прежний множитель беса ×0,33 в учебном наборе снят */
-      if (pet && ps && !o.neutralTraining) {
-        if (ps.some(function (x) { return x.id === 'unholy'; })) pet.atk *= 1.2;
-        if (ps.some(function (x) { return x.id === 'masterdemo'; })) { if (pet.spec === 'imp') o.mdMagic = 0.10; if (pet.spec === 'succubus') o.mdAll = 0.05; if (pet.spec === 'voidwalker') o.mdTaken = 0.10; if (pet.spec === 'felhunter') o.spellCrit += 0.10; }
-      }
+      createPet(st, st.heroes[i], p.pet); /* Э7 К2: тело Classic уровня хозяина (090); таланты на демона — warlockClassicSetup (229) */
     });
+    warlockClassicSetup(st); /* чернокнижник 1.12 (Э7, 229): Шкура демона / Демонический доспех, таланты на демона */
     hunterClassicSetup(st); /* охотник 1.12 (Э7, 228): Дух, Аура меткого выстрела, Парирование, таланты на питомца */
     if (opts.carry) st.heroes.forEach(function (h, i) {
       const c = opts.carry[i]; if (!c) return;

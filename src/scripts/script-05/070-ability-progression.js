@@ -3,6 +3,7 @@
      Порядок — по архивной таблице открытия (docs/archive, табл. C, 20 ноября), у Защиты паладина, Медведя и Тьмы — как в Classic (аудит классов 27 ноября): первые два умения — ядро спека с 1 уровня
      (главный герой до 15 всё равно учится нейтральным набором, спутники воюют своим спеком с 1 — PLAY-02), остальные — равномерно
      на 15–30, последнее на 30. Оружие — как в утверждённых правилах интегрированного воина (Размах 20, Казнь 24, Мощный удар 30). */
+  function warlockUnlocks() { const o = {}; WARLOCK_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   function hunterUnlocks() { const o = {}; HUNTER_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   const ABILITY_UNLOCKS = {
     /* TALENT-03: умения-таланты (Мощный удар щитом, Кровожадность, Жажда смерти, Смертельный удар) — только через таланты; на их место — умения тренера Classic. */
@@ -30,9 +31,8 @@
     'rogue:combat': { sinister: 1, eviscerate: 1, sliceanddice: 23, flurry: 30 },
     'rogue:assn': { backstab: 1, rupture: 1, eviscerate: 1, deadlypoison: 23, coldblood: 30 },
     'rogue:subt': { ambush: 1, sinister: 1, eviscerate: 20, vanish: 25, preparation: 30 },
-    'warlock:aff': { shadowbolt: 1, corruption: 1, fear: 8, agony: 23, deathcoil: 30 },
-    'warlock:demo': { shadowbolt: 1, corruption: 1, fear: 8, demonarmor: 23, feldom: 30 },
-    'warlock:destro': { searing: 1, immolate: 1, fear: 8, shadowburn: 23, conflag: 30 },
+    /* Чернокнижник 1.12 (Э7): умения тренера Classic по уровню, одинаково у всех спеков (WARLOCK_TRAINER в 010). */
+    'warlock:aff': warlockUnlocks(), 'warlock:demo': warlockUnlocks(), 'warlock:destro': warlockUnlocks(),
     'warrior:arms': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, demoshout: 14, revenge: 14, mockingblow: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, slam: 30, intercept: 30, berserkerrage: 32, whirlwind: 36, pummel: 38, recklessness: 50 }
   };
   const abilityProgression = makeAbilityProgression(ABILITY_UNLOCKS);

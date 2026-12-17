@@ -26,9 +26,9 @@
     put('holy', 'flash hshock holylight consecrate pconsecrate layhands righteous crusader seal holyshield rf hoj judgement pjudgement hammer divinefavor smiteh holyfire renew prayer holynova lesserheal pws powerinf');
     put('nature', 'rejuv regrowth htouch tranq wrath entangle hurricane innervate regen serpent wyvern deadlypoison');
     put('arcane', 'moonfire starfire arcexplosion counterspell arcpower pom missiles arcshot volley');
-    put('fire', 'fireball scorch fireblast combustion immotrap explotrap searing immolate conflag rainfire pfireball pfireshield');
+    put('fire', 'fireball scorch fireblast combustion immotrap explotrap searing immolate conflag rainfire hellfire soulfire pfireball pfireshield');
     put('frost', 'frostbolt icebarrier cone blizzard frostnova freezetrap frosttrap');
-    put('shadow', 'mindflay swp mindblast vampembrace pscream shadowbolt agony deathcoil shadowburn corruption drainlife demonarmor feldom ptorment psuffering pconsume plash pseduction pspelllock ptainted');
+    put('shadow', 'mindflay swp mindblast vampembrace pscream shadowbolt agony deathcoil shadowburn corruption drainlife drainsoul siphon doom weakness elements cshadow howl fear lifetap darkpact amplify healthfunnel demonskin demonarmor feldom ptorment psuffering pconsume plash pseduction pspelllock ptainted');
     return m;
   })();
   const FX_ENEMY_SCHOOL = { bolt: 'nature', curse: 'shadow', molten: 'fire', heal: 'nature' }, FX_ENEMY_AI = { hexer: 'shadow', mystic: 'nature' };

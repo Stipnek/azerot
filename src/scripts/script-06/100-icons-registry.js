@@ -136,7 +136,9 @@
   registerAz(B.autoOf('mage', null), 'auto:training-staff');
   /* Bug hunt 2026-11-28, finding 1.2: Classic icons for whole-fight effects shown in the hero tab. */
   AZ_ASSET_REGISTRY.assets['effect:frostarmor'] = { name: 'Ледяной доспех', icon: 'spell_frost_frostarmor02', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_frost_frostarmor02.jpg', category: 'passive', verified: false };
-  AZ_ASSET_REGISTRY.assets['effect:demonskin'] = { name: 'Демоническая кожа', icon: 'spell_shadow_ragingscream', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_ragingscream.jpg', category: 'passive', verified: false };
+  /* Э7: Шкура демона и Демонический доспех чернокнижника 1.12 — весь бой (warlockPermanent, 229); в Classic у обоих одна иконка. */
+  AZ_ASSET_REGISTRY.assets['effect:demonskin'] = { name: 'Шкура демона', icon: 'spell_shadow_ragingscream', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_ragingscream.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:demonarmor'] = { name: 'Демонический доспех', icon: 'spell_shadow_ragingscream', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_ragingscream.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:motw'] = { name: 'Знак дикой природы', icon: 'spell_nature_regeneration', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_nature_regeneration.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:pwsward'] = { name: 'Слово силы: Щит', icon: 'spell_holy_powerwordshield', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_powerwordshield.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:rf'] = { name: 'Праведное неистовство', icon: 'spell_holy_sealoffury', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_sealoffury.jpg', category: 'passive', verified: false };

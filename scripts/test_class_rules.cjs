@@ -26,7 +26,7 @@ const SECONDARY_30 = { 'warrior:prot': ['deflect'], 'mage:arcane': ['arcinst'], 
 // References to Classic are intentional owner wording and are not flagged.
 const DEV_WORDS = [/ИИ /, /Адаптация автобоя/, /Временная схема/, /не подключен/, /\(ход ≈/, /из поздних дополнений/, /баланс тестовый/, /решение владельца/, /Classic: умение тренера с/];
 // Kit entries that trigger by themselves instead of being cast (Last Stand, owner 2026-11-27).
-const AUTOMATIC = new Set(['rf', 'hawk', 'monkey', 'trueshot']); /* Э7: Дух ястреба или обезьяны и Аура меткого выстрела — весь бой с начала (228) */ // Last Stand is pressed again (E4b, Classic), not automatic; paladin 1.12: Righteous Fury is a whole-fight state; auras are spec states like warrior stances (not in the kit)
+const AUTOMATIC = new Set(['rf', 'hawk', 'monkey', 'trueshot', 'demonskin', 'demonarmor']); /* Э7: Дух ястреба или обезьяны и Аура меткого выстрела — весь бой с начала (228); Шкура демона и Демонический доспех чернокнижника — тоже (229) */ // Last Stand is pressed again (E4b, Classic), not automatic; paladin 1.12: Righteous Fury is a whole-fight state; auras are spec states like warrior stances (not in the kit)
 const skillByName = Object.fromEntries(Object.entries(B.SKILLS).map(([id, s]) => [s.name, id]));
 const nameOf = id => (B.SKILLS[id] && B.SKILLS[id].name) || id;
 

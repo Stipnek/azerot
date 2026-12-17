@@ -22,7 +22,6 @@
       case 'laststand': return 'здоровье и максимум +' + (f.amt || 0) + ', потом теряются';
       case 'ragegen': return '+' + (f.per || 1) + ' ярости в секунду';
       case 'favor': return 'следующее лечение гарантированно критует';
-      case 'feldom': return 'наносит на 25% больше урона';
       case 'howl': return 'наносит на 8% больше урона';
       case 'pi': return 'наносит и лечит на 20% больше';
       case 'pom': return 'следующее умение наносит урон дважды';
@@ -33,7 +32,10 @@
       case 'reflect': return 'бьёт по ударившему врагу (' + pc(f.amt || 0.3) + ' атаки)';
       case 'armorup': return 'броня выше на ' + pc(f.amt || 0.1);
       case 'veng': return 'урон выше на ' + pc(0.05 * (f.stacks || 1));
-      case 'nfb': return 'следующая «Стрела Тьмы» на 60% сильнее';
+      case 'trance': return 'следующая «Стрела Тьмы» читается мгновенно';
+      case 'isb': return 'получает на ' + pc(f.amt || 0.04) + ' больше урона Тьмой (ещё ' + (f.charges || 0) + ' ударов)';
+      case 'cweak': return 'каждый удар слабее на ' + Math.round(f.flat || 0);
+      case 'cschool': return 'сопротивления ниже на ' + Math.round(f.resist || 0) + ', урон от этих школ выше на ' + (f.pct || 0) + '%';
       case 'miss': return 'промахивается по ' + pc(f.amt || 0.3) + ' ударов';
       case 'bwrath': return 'наносит на 50% больше урона';
       case 'dodge': return 'шанс уклониться от удара врага +' + pc(f.amt || 0.35);

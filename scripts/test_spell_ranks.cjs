@@ -15,10 +15,10 @@ let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const near = (a, b, msg, eps) => assert.ok(Math.abs(a - b) < (eps || 1e-9), msg + ': ' + a + ' vs ' + b);
 const SPELLS = B.CLASSIC_SPELLS, ANCHORS = B.CLASSIC_SPELL_ANCHORS, PARTS = B.CLASSIC_SPELL_PARTS;
 const TIPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-spell-tooltips.json'), 'utf8')).spells;
-/* Э7: the hunter's ranks also come from the class tooltips, the quest spells (Revive Pet) and the talent snapshot (build_hunter_spells). */
+/* Э7: the hunter's and the warlock's ranks also come from the class tooltips, the quest spells (Revive Pet) and the talent snapshot (build_hunter_spells). */
 const readTips = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data', f), 'utf8')).spells;
 const MORE_TIPS = Object.assign({}, readTips('classic-class-spell-tooltips.json'), readTips('classic-quest-spell-tooltips.json'));
-JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-hunter-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; }));
+['hunter', 'warlock'].forEach(c => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-' + c + '-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; })));
 const tipOf = id => (TIPS[String(id)] || MORE_TIPS[String(id)]).text;
 B.ENCOUNTERS.__sr = { name: 'sr', place: 'sr', type: 'solo', size: 1, level: 10, enemies: ['riverpawRunt'] };
 const battle = (hero, seed) => (B.ENCOUNTERS.__sr.level = hero.level, B.createBattle({ encounter: '__sr', level: hero.level, main: hero.cls, seed: seed || 7, party: [hero] }));
@@ -62,15 +62,18 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   const ai = src('150-hero-ai.js'), pr = src('225-priest-classic.js'), pal = src('227-paladin-classic.js');
   const has = (text, re, msg) => assert.ok(re.test(text), msg);
   const num = x => String(x).replace('.', '\\.');
-  for (const [k, m] of [['fireball', 1.3], ['frostbolt', 1.2], ['scorch', 0.8], ['fireblast', 1.6], ['shadowburn', 1.8], ['conflag', 2.2], ['searing', 1.1], ['deathcoil', 1.0], ['starfire', 1.8], ['immolate', 0.7], ['moonfire', 0.35], ['wrath', 1.0]])
+  for (const [k, m] of [['fireball', 1.3], ['frostbolt', 1.2], ['scorch', 0.8], ['fireblast', 1.6], ['starfire', 1.8], ['moonfire', 0.35], ['wrath', 1.0]])
     has(ai, new RegExp("use\\(st, h, '" + k + "'\\);[^\\n]*?damage\\(st, h, (?:t|it|mt|dt), " + num(m) + '\\b'), k + ' ' + m), assert.equal(PARTS[k].d, m, k);
-  has(ai, /use\(st, h, 'shadowbolt'\); damage\(st, h, t, 1\.3,/, 'shadow bolt'); assert.equal(PARTS.shadowbolt.d, 1.3);
   has(ai, /'arcexplosion'\); aoe\(st, h, 0\.9,/, 'arcane explosion'); has(ai, /'cone'\); aoe\(st, h, 0\.6,/, 'cone'); has(ai, /'hurricane'\); channel\(st, h, 'hurricane', function \(f\) \{ aoe\(st, h, 0\.65 \* f\)/, 'hurricane: 0.65 over the channel ticks');
   has(ai, /damage\(st, h, e, 0\.3, \{ type: 'magic' \}\)/, 'frost nova 0.3'); assert.equal(PARTS.frostnova.d, 0.3);
   has(ai, /kind: 'dot', mult: 0\.3, turns: 3, src: h\.id, skill: 'fireball'/, 'fireball burn 3 x 0.3'); assert.equal(PARTS.fireball.o, 0.9);
-  has(ai, /kind: 'dot', mult: 0\.3, turns: 5, src: h\.id, skill: 'corruption'/, 'corruption 5 x 0.3'); assert.equal(PARTS.corruption.o, 1.5);
-  has(ai, /ramp: \[0\.2, 0\.3, 0\.4, 0\.5\], turns: 4, src: h\.id, skill: 'agony'/, 'agony ramp'); near(PARTS.agony.o, 1.4, 'agony');
-  has(ai, /kind: 'dot', mult: 0\.25, turns: 5, src: h\.id, skill: 'immolate'/, 'immolate 5 x 0.25'); assert.equal(PARTS.immolate.o, 1.25);
+  /* Э7: the warlock casts in 229-warlock-classic.js with the part of its skill (CLASSIC_SPELL_PARTS), DoTs over their Classic seconds. */
+  const wl = src('229-warlock-classic.js');
+  for (const [k, m] of [['shadowbolt', 1.3], ['shadowburn', 1.8], ['conflag', 2.2], ['searing', 1.1], ['deathcoil', 1.0], ['immolate', 0.7], ['soulfire', 1]]) {
+    has(wl, new RegExp("hit\\('" + k + "', \\w+, P\\." + k + "\\.d\\)"), k + ' cast with its part'); assert.equal(PARTS[k].d, m, k);
+  }
+  has(wl, /kind: 'dot', mult: \(P\[s\] && P\[s\]\.o\) \|\| 1, sec: r\.dur/, 'DoTs: the whole over part across the rank duration');
+  assert.equal(PARTS.corruption.o, 1.5); near(PARTS.agony.o, 1.4, 'agony'); assert.equal(PARTS.immolate.o, 1.25);
   /* Э7: the hunter casts in 228-hunter-classic.js — Arcane Shot ×1.2 of its anchor part, Serpent Sting the whole rank over its 15 s (mult 1). */
   const hu = src('228-hunter-classic.js');
   has(hu, /use\(st, h, 'arcshot'\); shot\('arcshot', t, 1\.2,/, 'arcane shot 1.2'); assert.equal(PARTS.arcshot.d, 1.2);

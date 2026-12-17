@@ -1,0 +1,330 @@
+{
+ "class": "warlock",
+ "note": "Classic talent window data (warlock 1.12, Э7, owner 2026-12-17). All three warlock trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). Layout and icons: scripts/data/classic-warlock-talents.json (Talent and TalentTab tables of the Classic Era client via wago.tools, icons from Wowhead Classic tooltips); backgrounds 302/303/301 and 36x36 icons from wow.zamimg.com like the other classes. Range talents, Aftermath, Improved Subjugate Demon, Improved Drain Mana, Firestone and Spellstone talents and the second-PR talents (Healthstone, Drain Soul, Curse of Exhaustion, Fel Domination, Master Summoner, Demonic Sacrifice, Soul Link) are shown but not available. Only the current spec's tree can be changed; each spec keeps its own allocation.",
+ "trees": [
+  {
+   "id": "aff",
+   "name": "Колдовство",
+   "background": 302,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "suppression",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_shadow_unsummonbuilding"
+    },
+    {
+     "id": "impcorruption",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_shadow_abominationexplosion"
+    },
+    {
+     "id": "impweakness",
+     "row": 2,
+     "col": 1,
+     "icon": "spell_shadow_curseofmannoroth"
+    },
+    {
+     "id": "impdrainsoul",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_shadow_haunting"
+    },
+    {
+     "id": "implifetap",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_shadow_burningspirit"
+    },
+    {
+     "id": "impdrainlife",
+     "row": 2,
+     "col": 4,
+     "icon": "spell_shadow_lifedrain02"
+    },
+    {
+     "id": "impagony",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_shadow_curseofsargeras"
+    },
+    {
+     "id": "felconc",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_shadow_fingerofdeath"
+    },
+    {
+     "id": "amplify",
+     "row": 3,
+     "col": 3,
+     "icon": "spell_shadow_contagion"
+    },
+    {
+     "id": "grimreach",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_shadow_callofbone"
+    },
+    {
+     "id": "nightfall",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_shadow_twilight"
+    },
+    {
+     "id": "impdrainmana",
+     "row": 4,
+     "col": 4,
+     "icon": "spell_shadow_siphonmana"
+    },
+    {
+     "id": "siphon",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_shadow_requiem"
+    },
+    {
+     "id": "exhaustion",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_shadow_grimward"
+    },
+    {
+     "id": "impexhaustion",
+     "row": 5,
+     "col": 4,
+     "icon": "spell_shadow_grimward"
+    },
+    {
+     "id": "shadowmastery",
+     "row": 6,
+     "col": 2,
+     "icon": "spell_shadow_shadetruesight"
+    },
+    {
+     "id": "darkpact",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_shadow_darkritual"
+    }
+   ]
+  },
+  {
+   "id": "demo",
+   "name": "Демонология",
+   "background": 303,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "imphealthstone",
+     "row": 1,
+     "col": 1,
+     "icon": "inv_stone_04"
+    },
+    {
+     "id": "impimp",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_shadow_summonimp"
+    },
+    {
+     "id": "demonicembrace",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_shadow_metamorphosis"
+    },
+    {
+     "id": "imphealthfunnel",
+     "row": 2,
+     "col": 1,
+     "icon": "spell_shadow_lifedrain"
+    },
+    {
+     "id": "impvoidwalker",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_shadow_summonvoidwalker"
+    },
+    {
+     "id": "felintellect",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_holy_magicalsentry"
+    },
+    {
+     "id": "impsuccubus",
+     "row": 3,
+     "col": 1,
+     "icon": "ability_warlock_randomizesuccubusincubus"
+    },
+    {
+     "id": "feldom",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_nature_removecurse"
+    },
+    {
+     "id": "felstamina",
+     "row": 3,
+     "col": 3,
+     "icon": "spell_shadow_antishadow"
+    },
+    {
+     "id": "mastersummoner",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_shadow_impphaseshift"
+    },
+    {
+     "id": "unholypower",
+     "row": 4,
+     "col": 3,
+     "icon": "spell_shadow_shadowworddominate"
+    },
+    {
+     "id": "impsubjugate",
+     "row": 5,
+     "col": 1,
+     "icon": "spell_shadow_enslavedemon"
+    },
+    {
+     "id": "sacrifice",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_shadow_psychicscream"
+    },
+    {
+     "id": "impfirestone",
+     "row": 5,
+     "col": 4,
+     "icon": "inv_ammo_firetar"
+    },
+    {
+     "id": "masterdemo",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_shadow_shadowpact"
+    },
+    {
+     "id": "soullink",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_shadow_gathershadows"
+    },
+    {
+     "id": "impspellstone",
+     "row": 7,
+     "col": 3,
+     "icon": "inv_misc_gem_sapphire_01"
+    }
+   ]
+  },
+  {
+   "id": "destro",
+   "name": "Разрушение",
+   "background": 301,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "impshadowbolt",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_shadow_shadowbolt"
+    },
+    {
+     "id": "cataclysm",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_fire_windsofwoe"
+    },
+    {
+     "id": "bane",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_shadow_deathpact"
+    },
+    {
+     "id": "aftermath",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_fire_fire"
+    },
+    {
+     "id": "impfirebolt",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_fire_firebolt"
+    },
+    {
+     "id": "implash",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_shadow_curse"
+    },
+    {
+     "id": "devastation",
+     "row": 3,
+     "col": 3,
+     "icon": "spell_fire_flameshock"
+    },
+    {
+     "id": "shadowburn",
+     "row": 3,
+     "col": 4,
+     "icon": "spell_shadow_scourgebuild"
+    },
+    {
+     "id": "intensity",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_fire_lavaspawn"
+    },
+    {
+     "id": "destreach",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_shadow_corpseexplode"
+    },
+    {
+     "id": "impsearing",
+     "row": 4,
+     "col": 4,
+     "icon": "spell_fire_soulburn"
+    },
+    {
+     "id": "pyroclasm",
+     "row": 5,
+     "col": 1,
+     "icon": "spell_fire_volcano"
+    },
+    {
+     "id": "impimmolate",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_fire_immolation"
+    },
+    {
+     "id": "ruin",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_shadow_shadowwordpain"
+    },
+    {
+     "id": "emberstorm",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_fire_selfdestruct"
+    },
+    {
+     "id": "conflag",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_fire_fireball"
+    }
+   ]
+  }
+ ]
+}
