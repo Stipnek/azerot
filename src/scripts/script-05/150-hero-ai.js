@@ -2,12 +2,13 @@
     if (h.cls === 'warrior' && !h.pet && !h.dummy) return warriorTurn(st, h);
     if (h.cls === 'priest' && !h.pet && !h.dummy) return priestTurn(st, h); /* шаг 4: один ИИ жреца (225-priest-classic.js) */
     if (h.cls === 'paladin' && !h.pet && !h.dummy) return paladinTurn(st, h); /* паладин 1.12: один ИИ на все спеки (227-paladin-classic.js) */
+    if (h.cls === 'warlock' && !h.pet && !h.dummy) return warlockTurn(st, h); /* чернокнижник 1.12 (Э7): один ИИ на все спеки и учебный набор (229-warlock-classic.js) */
     if (h.cls === 'hunter' && !h.pet && !h.dummy) return hunterTurn(st, h); /* охотник 1.12 (Э7): один ИИ на все спеки и учебный набор (228-hunter-classic.js) */
     return heroActCore(st, h);
   }
   /* Шаг 3в (владелец 2026-12-03/04, «как в WoW»): кайт дальников на модели дистанции (DISTANCE, 160-enemy-ai.js). Если враг вплотную к дальнику
      и ничем не удержан, дальник своим ходом его удерживает или отходит: маг — Кольцо льда (корни 2 хода всем) или Скачок (отход сразу),
-     охотник — в hunterTurn (228: Подрезать крылья, Шокирующий выстрел), чернокнижник — Страх (обычный враг убегает на 2 хода), друид — Опутывающие корни (обычный враг
+     охотник — в hunterTurn (228: Подрезать крылья, Шокирующий выстрел), чернокнижник — в warlockTurn (229: Страх, Вой ужаса), друид — Опутывающие корни (обычный враг
      на 2 хода). Удержанного врага дальник покидает бесплатно в начале своего хода (distanceTurn); подойти снова враг может только освободившись. */
   function frostNova(st, h) {
     use(st, h, 'frostnova');
@@ -25,7 +26,6 @@
       if (sk('blink')) { use(st, h, 'blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «Скачок» — прочь от врагов', 'skill'); return true; }
       return false;
     }
-    if (h.cls === 'warlock' && sk('fear') && !e.boss && pct(e) > 0.3) { use(st, h, 'fear'); addEffect(e, { kind: 'stun', fear: true, turns: 2, src: h.id, name: SKILLS.fear.name, icon: SKILLS.fear.icon }); emit(st, { t: 'debuff', tgt: e.id }); log(st, e.name + ' в страхе убегает', 'skill'); return true; }
     if (h.cls === 'druid' && sk('entangle') && !e.boss && pct(e) > 0.3) { use(st, h, 'entangle'); addEffect(e, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, skill: 'entangle', name: 'Опутывающие корни', icon: '🌿' }); addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: e.id }); return true; }
     return false;
   }
@@ -249,33 +249,6 @@
         if (sk('rake') && !rakeOn && !bleedImmune(t)) { if (!use(st, h, 'rake')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 0.4); if (t.hp > 0) { addEffect(t, { kind: 'dot', bleed: true, mult: 0.35, turns: 4, src: h.id, name: 'Глубокая рана', icon: '🥀' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
         if (sk('shred')) { if (!use(st, h, 'shred')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 1.5); return; }
         return;
-      }
-      case 'warlock_aff': {
-        const myDot = function (nm) { return t.effects.some(function (f) { return f.kind === 'dot' && f.name === nm && f.src === h.id; }); };
-        if (sk('deathcoil') && ((low && pct(low) < 0.6) || pct(h) < 0.6)) { use(st, h, 'deathcoil'); const dd = damage(st, h, t, 1.0, { type: 'magic' }); if (dd) heal(st, h, h, dd, { noCrit: true }); if (!t.boss && t.hp > 0) { addEffect(t, { kind: 'stun', turns: 2, src: h.id, name: 'Лик смерти', icon: '😱' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
-        if (sk('corruption') && (dt = dotTarget(st, h, 'Порча', 5))) { use(st, h, 'corruption'); addEffect(dt, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'corruption', name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: dt.id }); return; }
-        if (sk('agony') && (dt = dotTarget(st, h, 'Проклятие агонии', 4))) { use(st, h, 'agony'); addEffect(dt, { kind: 'dot', ramp: [0.2, 0.3, 0.4, 0.5], turns: 4, src: h.id, skill: 'agony', name: 'Проклятие агонии', icon: '🥀' }); emit(st, { t: 'debuff', tgt: dt.id }); return; }
-        if (!sk('shadowbolt')) return;
-        const nfb = h.effects.find(function (f) { return f.kind === 'nfb'; }); if (nfb) h.effects = h.effects.filter(function (f) { return f !== nfb; });
-        use(st, h, 'shadowbolt'); damage(st, h, t, 1.3 * (nfb ? 1.6 : 1), { type: 'magic' }); return;
-      }
-      case 'warlock_demo': {
-        const myDot = function (nm) { return t.effects.some(function (f) { return f.kind === 'dot' && f.name === nm && f.src === h.id; }); };
-        const mine = (st.pets || []).filter(function (p) { return p.owner === h.id && !p.gone; }), dead = mine.find(function (p) { return p.hp <= 0; }), live = mine.find(function (p) { return p.hp > 0; });
-        if (sk('feldom') && dead) { use(st, h, 'feldom'); dead.hp = dead.maxHp; dead.dead = false; dead.effects = []; dead.cd = {}; emit(st, { t: 'revive', id: dead.id }); log(st, dead.name + ' возвращается по Господству Скверны', 'good'); return; }
-        if (sk('demonarmor') && pct(h) < 0.85 && !h.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; })) { use(st, h, 'demonarmor'); hot(st, h, h, 'demonarmor', h.maxHp * 0.03, 4); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('feldom') && live && !live.effects.some(function (f) { return f.kind === 'feldom'; })) { use(st, h, 'feldom'); addEffect(live, { kind: 'feldom', turns: 3, src: h.id, name: 'Господство Скверны', icon: '👿' }); emit(st, { t: 'buff', tgt: live.id }); return; }
-        if (sk('corruption') && (dt = dotTarget(st, h, 'Порча', 5))) { use(st, h, 'corruption'); addEffect(dt, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'corruption', name: 'Порча', icon: '☠️' }); emit(st, { t: 'debuff', tgt: dt.id }); return; }
-        if (!sk('shadowbolt')) return;
-        use(st, h, 'shadowbolt'); damage(st, h, t, 1.3, { type: 'magic' }); return;
-      }
-      case 'warlock_destro': {
-        const imo = t.effects.find(function (f) { return f.kind === 'dot' && f.name === 'Жертвенный огонь' && f.src === h.id; });
-        { const it = dotTarget(st, h, 'Жертвенный огонь', 5); if (sk('immolate') && it) { use(st, h, 'immolate'); damage(st, h, it, 0.7, { type: 'magic' }); if (it.hp > 0) { addEffect(it, { kind: 'dot', mult: 0.25, turns: 5, src: h.id, skill: 'immolate', name: 'Жертвенный огонь', icon: '🕯️' }); emit(st, { t: 'debuff', tgt: it.id }); } return; } }
-        if (sk('conflag') && imo) { use(st, h, 'conflag'); t.effects = t.effects.filter(function (f) { return f !== imo; }); damage(st, h, t, 2.2, { type: 'magic' }); return; }
-        if (sk('shadowburn')) { use(st, h, 'shadowburn'); damage(st, h, t, 1.8, { type: 'magic' }); return; }
-        if (!sk('searing')) return;
-        use(st, h, 'searing'); damage(st, h, t, 1.1, { type: 'magic', critBonus: 0.10 }); return;
       }
     }
   }

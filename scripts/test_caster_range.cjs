@@ -25,11 +25,15 @@ const shaman = firstEnemyActs('mage', {}, ['murlocOracle']);
 assert.ok(!shaman.acts.includes('approach'), 'enemy casters do not approach');
 // Wards: training kit only.
 const W = B.neutralTraining.wards;
-for (const cls of ['mage', 'warlock', 'druid']) {
+// Э7 (owner 2026-12-17): the warlock has no ward — Demon Skin (a Classic trainer spell at 1) the whole fight instead.
+for (const cls of ['mage', 'druid']) {
   B.ENCOUNTERS.__range_t.enemies = ['koboldVermin'];
   const st = B.createBattle({ encounter: '__range_t', level: 5, main: cls, seed: 1, party: [{ cls, spec: B.CLASSES[cls].def, level: 5, main: true, neutralTraining: true, race: 'human' }] });
   assert.ok(st.heroes[0].effects.some(f => f.name === W[cls].name), cls + ' ward');
 }
+{ B.ENCOUNTERS.__range_t.enemies = ['koboldVermin'];
+  const w = B.createBattle({ encounter: '__range_t', level: 5, main: 'warlock', seed: 1, party: [{ cls: 'warlock', spec: 'aff', level: 5, main: true, neutralTraining: true, race: 'human' }] }).heroes[0];
+  assert.ok(!W.warlock && w.effects.some(f => f.name === B.SKILLS.demonskin.name), 'warlock: Demon Skin, no ward'); }
 const pr = l => B.createBattle({ encounter: '__range_t', level: l, main: 'priest', seed: 1, party: [{ cls: 'priest', spec: 'shadow', level: l, main: true, neutralTraining: true, race: 'human' }] }).heroes[0];
 // Step 4 (CLASS-01): the priest has no ward; Power Word: Shield is a trainer spell from 6 (cast by the priest AI, not a battle-start shield).
 assert.ok(!pr(6).effects.some(f => f.kind === 'shield'), 'no priest ward at battle start');

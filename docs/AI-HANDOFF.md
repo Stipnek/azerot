@@ -2,24 +2,28 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-17, evening)
+## State (2026-12-17, night)
 
-- main = `95363df`: **#148 merged** by the owner's «да» (Э7 hunter part 1: Classic 1.12 trainer list and ranks to 60, three talent trees, AI `228-hunter-classic.js`, seconds, pet Growl on Classic threat ranks only on an enemy that does not hit the tank, Revive Pet). Pages publish started on `95363df` — check it went green.
-- **#149 open** (branch `claude/wizardly-newton-jqqcw4`, now based on main): hunter part 2 and 3 — four pet families (turtle, cat, wolf, owl; Classic skills, 1.12 family modifiers per Wowpedia), no hunter pet before 10, pet and trap chosen before the fight in «Отряд» (companions in their catalog card), Frost Trap, Distracting Shot with AI, Aspect of the Wild vs nature bosses, Scorpid Sting for future PvP, Aspect of the Cheetah ×1.3 on the map; new save field `traps`; docs tidy (PLAN facts as of 2026-12-17, INDEX, next-session prompt). Merge only on the owner's direct «да»; the session watching it may be gone — check CI yourself.
-- Evidence: [evidence/stat-01-hunter-2026-12-17.md](evidence/stat-01-hunter-2026-12-17.md) (parts 1–3, acceptance before/after). Hunter below 70% at 5, 8, 9 (no pet before 10): owner — keep, «так игралось в Classic».
+- main = `4a1a3ec`: #149 merged (hunter parts 2–3).
+- Branch `claude/wizardly-pasteur-6d6bvd`: **Э7 warlock part 1**, not merged, no PR yet (the owner merges only on a direct «да» after approving the phone screenshots). Contents:
+  - Classic 1.12 trainer list to 60 (`WARLOCK_TRAINER`, `010`; 21 skills, the same for every spec) and ranks from `src/generated/classic-spells.json` (`SPELL_CHAINS` and `warlock_numbers` in `scripts/build_classic_data.py`);
+  - three talent trees (50 nodes, `scripts/data/classic-warlock-talents.json`, `WARLOCK_AFF/DEMO/DESTRO` in `240`, window `src/talents/warlock.json`, backgrounds 301–303);
+  - one AI with durations in seconds in `229-warlock-classic.js`: Demon Skin/Armor the whole fight, curses (one per enemy), DoTs, Fear and Howl holding their seconds, Death Coil, Drain Life/Soul (one hit roll at application), Life Tap, Dark Pact, Health Funnel, Hellfire, Rain of Fire, finishers;
+  - demon talents act on the demon (`090`: `skillMul`, `castCut`, `cdCut`).
+- Owner decisions 2026-12-17: no soul shards; a healthstone for every party hero; the soulstone on the healer, once a fight; Firestone/Spellstone in Э8; a dead demon is resummoned in combat.
+- Evidence: [evidence/stat-01-warlock-2026-12-17.md](evidence/stat-01-warlock-2026-12-17.md). Acceptance: the warlock is below 70% only at 13 (Destruction 69%; before 45–65% at 13 and 16–20). The other classes are line-for-line unchanged.
+- After the owner's answers: 1.12 icons for Improved Succubus and Tainted Blood; hunter pet happiness ×1.25 on its spells too (hunter acceptance ±1–3%, all ≥ 70%).
+- Checks run: all `scripts/test_*.cjs` green (new `test_warlock_classic.cjs`); `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py` and `icon_assets.py` clean; 16 browser tests passed locally (python-playwright 1.63 on the preinstalled Chromium; CI uses 1.56). Screenshots: `test-results/warlock-shots/` (412×915 ×2; not committed).
 
 ## Next
 
-1. #149: CI green → owner «да» → merge.
-2. **Э7 warlock** (new chat, one PR ≤ ~1500 lines): Classic 1.12 trainer and ranks to 60 from the offline snapshots (`scripts/data/`, generator `scripts/build_classic_data.py`), three talent trees (`scripts/fetch_class_talents.py warlock --ru`), AI in its own part like `228-hunter-classic.js`, durations in seconds (Х17); the pattern is [warrior-classic-spec.md](warrior-classic-spec.md) and the hunter evidence. Demons already on Classic bodies (К2, #146/#147).
-3. Then mage, druid, rogue (owner 2026-12-17: all classes this week); Э8 items and Э9 consumables after.
+1. The owner approves the screenshots, then «да» → PR, CI green → merge.
+2. Warlock part 2 (second PR): healthstone and soulstone, demon resummon in combat (instead of the invented 3-turn return in `090` PET_REVIVE) with Fel Domination and Master Summoner, Demonic Sacrifice, Soul Link, Curse of Exhaustion, Improved Healthstone/Drain Soul, Banish, Drain Mana, Curse of Recklessness, Shadow Ward.
+3. Then mage, druid, rogue; Э8 items and Э9 consumables after.
 
 ## Open owner questions
 
-- Warlock acceptance below 70% at 13 and 16–20 (with the imp and the voidwalker).
-- Demon spell power +15% of the warlock's (MaNGOS has it, original 1.12 likely not).
-- Felhunter Tainted Blood icon: placeholder, the owner picks.
-- Hunter pet happiness ×1.25 applies to white damage only, the family modifier to all pet damage — check against Classic.
-- Protection with a shield 0–47% vs two enemies at 10–20; warrior acceptance repeat after LOOT-04/05, LOOT-02 and Э9.
+- PLAN Х24 (rename «учебный набор» / `neutralTraining`) and Х25 (Mind Flay and Arcane Missiles still roll a miss every tick).
+- Answered 2026-12-17 (see the evidence file): 13 ur. 69% stays; Searing Pain threat unchanged; Improved Succubus and Tainted Blood icons as in 1.12; no +15% spell power for demons (pets scale only from 2.0.1); hunter pet happiness ×1.25 on all its damage.
 
-Future (PLAN «Записано на будущее», not now): one place and style for all pre-fight choices; companions' pre-fight choice easier to reach; hunter pet training and Feed Pet; warlock demon quests (10/20/30); at most two enemies before 10 (idea).
+Future (PLAN «Записано на будущее», not now): one place for all pre-fight choices; companions' pre-fight choice easier to reach; warlock demon quests (10/20/30).

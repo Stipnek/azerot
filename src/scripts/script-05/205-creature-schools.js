@@ -38,11 +38,11 @@
   /* Школы умений героев и питомцев (Classic 1.12): Лунный огонь, Звёздный огонь и Звёздные осколки — тайная магия; Священный огонь — Свет; яды — природа. */
   const SKILL_SCHOOL = {};
   [['holy', 'flash hshock holylight consecrate layhands righteous pconsecrate holyshield seal holyfire crusader judgement hammer pjudgement smiteh holynova lightwell desperate lesserheal renew prayer pheal flashheal exorcism holywrath turnundead sealcrusader sealjustice seallight sealwisdom'],
-   ['fire', 'fireball scorch fireblast combustion immotrap explotrap searing immolate conflag rainfire pfireball pfireshield'],
+   ['fire', 'fireball scorch fireblast combustion immotrap explotrap searing immolate conflag rainfire hellfire soulfire pfireball pfireshield'],
    ['frost', 'frostbolt icebarrier cone blizzard frostnova'],
    ['arcane', 'arcexplosion missiles arcpower arcshot volley moonfire starfire starshards counterspell'],
    ['nature', 'wrath entangle hurricane serpent wyvern deadlypoison tranq'],
-   ['shadow', 'mindflay swp mindblast vampembrace shadowbolt agony deathcoil corruption shadowburn drainlife ptorment psuffering pconsume plash fear']
+   ['shadow', 'mindflay swp mindblast vampembrace shadowbolt agony deathcoil corruption shadowburn drainlife drainsoul siphon doom ptorment psuffering pconsume plash fear']
   ].forEach(function (r) { r[1].split(' ').forEach(function (id) { if (!SKILLS[id]) throw new Error('School for unknown skill: ' + id); SKILL_SCHOOL[id] = r[0]; }); });
   const SCHOOL_BY_NAME = {}; Object.keys(SKILL_SCHOOL).forEach(function (id) { SCHOOL_BY_NAME[SKILLS[id].name] = SKILL_SCHOOL[id]; });
   SCHOOL_BY_NAME['Проклятие тени'] = 'shadow'; SCHOOL_BY_NAME['Горение'] = 'fire';
@@ -60,7 +60,7 @@
   /* Расовые сопротивления Classic 1.12: дворф — лёд +10, ночной эльф — природа +10, гном — тайная магия +10 (у человека нет). */
   const RACE_RESIST = { dwarf: { frost: 10 }, nelf: { nature: 10 }, gnome: { arcane: 10 } };
   const RESIST_SCHOOLS = ['arcane', 'fire', 'nature', 'frost', 'shadow']; /* порядок окна персонажа 1.12; сопротивления Свету в окне нет */
-  function resistOf(u, school) { return ((u.resist && u.resist[school]) || 0) * (u.effects && u.effects.some(function (f) { return f.kind === 'deathwish'; }) ? DEATHWISH.armor : 1); }
+  function resistOf(u, school) { return Math.max(0, ((u.resist && u.resist[school]) || 0) * (u.effects && u.effects.some(function (f) { return f.kind === 'deathwish'; }) ? DEATHWISH.armor : 1) - warlockResistCut(u, school)); } /* проклятия стихий и Тьмы снижают сопротивление (229) */
   function immuneTo(u, school) { return !!(u.immune && u.immune[school]); }
   function resistAvg(rating, level) { return rating > 0 ? Math.min(0.75, 0.75 * rating / (5 * Math.max(1, level || 1))) : 0; }
   /* Ступень отражения 0/25/50/75% со средним resistAvg (без броска при нулевом сопротивлении — ход случайных чисел не меняется). */

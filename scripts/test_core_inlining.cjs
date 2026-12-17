@@ -12,7 +12,7 @@ assert.equal(load.inlineCore(marker), core);
 assert.equal(load.inlineCore('unchanged'), 'unchanged');
 assert.throws(() => load.inlineCore(marker + marker), /Duplicate/);
 assert.throws(() => load.inlineCore('__AZEROT_CORE_UNKNOWN__'), /Unresolved/);
-const python = input => spawnSync('python3', ['-c', "import sys; from pathlib import Path; sys.path.insert(0, 'scripts'); from core_sources import inline_core; sys.stdout.buffer.write(inline_core(sys.stdin.buffer.read(), Path.cwd()))"], {cwd: root, input, encoding: 'utf8'});
+const python = input => spawnSync('python3', ['-c', "import sys; from pathlib import Path; sys.path.insert(0, 'scripts'); from core_sources import inline_core; sys.stdout.buffer.write(inline_core(sys.stdin.buffer.read(), Path.cwd()))"], {cwd: root, input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024}); /* talent-window.json is over the 1 MiB default since the warlock trees (Э7) */
 const expanded = python(marker);
 assert.equal(expanded.status, 0, expanded.stderr);
 assert.equal(expanded.stdout, core, 'Python and Node embed identical bytes');

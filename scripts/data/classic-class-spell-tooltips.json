@@ -62,6 +62,10 @@
    "name": "Dampen Magic",
    "text": "Dampen Magic 100 Mana 30 yd range Instant Requires Mage Requires level 12 Dampens magic used against the targeted party member, decreasing damage taken from spells by up to 10 and healing spells by up to 20. Lasts 10 min."
   },
+  "687": {
+   "name": "Demon Skin",
+   "text": "Demon Skin 50 Mana Instant Requires Warlock Requires level 1 Protects the caster, increasing armor by 40 and restores 3 Health per 5 sec. for 30 min."
+  },
   "689": {
    "name": "Drain Life",
    "text": "Drain Life 55 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 14 Transfers 10 health every second from the target to the caster. Lasts 5 sec."

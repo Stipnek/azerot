@@ -119,30 +119,32 @@
     p.pw = Math.min(p.maxPw, p.pw + (p.pwType === 'focus' ? CLASSIC.petFocusPerTurn() * (p.focusMul || 1) : CLASSIC.petManaPerTurn(p.body.stats.spi))); /* focusMul — Звериная дисциплина охотника (228) */
     let left = CLASSIC.TURN_SECONDS, casting = 0;
     const rankOf = function (s) { return p.skills.indexOf(s) !== -1 && !p.cd[s] ? CLASSIC.petSpellRank(s, lv) : null; };
+    /* Таланты чернокнижника на демона (229, warlockClassicSetup): skillMul — сила умения, castCut и cdCut — секунды каста и перезарядки. */
+    const M = function (s) { return (p.skillMul && p.skillMul[s]) || 1; };
     const usep = function (s, r) {
-      const t = Math.max(PET_GCD, r ? r.cast : 0); if (left < t - 1e-9) return false;
+      const cast = r ? Math.max(0, r.cast - ((p.castCut && p.castCut[s]) || 0)) : 0, t = Math.max(PET_GCD, cast); if (left < t - 1e-9) return false;
       if (r) { const c = petCost(p, r); if (p.pw < c) return false; p.pw -= c; }
-      left -= t; if (r && r.cast) casting += r.cast;
-      p.cd[s] = SKILLS[s].cd; emit(st, { t: 'skill', src: p.id, skill: s }); return true;
+      left -= t; if (cast) casting += cast;
+      const cut = p.cdCut && p.cdCut[s]; p.cd[s] = cut && r && r.cd ? Math.ceil(Math.max(0, r.cd - cut) / CLASSIC.TURN_SECONDS) : SKILLS[s].cd; emit(st, { t: 'skill', src: p.id, skill: s }); return true;
     };
     const target = function () { return focusEnemy(st) || alive(st.enemies)[0]; };
     /* Модификатор урона семейства (1.12) — на любой урон питомца; Крадущийся зверь — +% к первой атаке боя. */
-    const fam = 1 + (p.body.mods ? p.body.mods.dmg : 0) / 100;
+    const fam = (1 + (p.body.mods ? p.body.mods.dmg : 0) / 100) * (d.hunter ? CLASSIC.HUNTER_PET_HAPPY : 1); /* счастливый питомец охотника — ×1,25 ко всему урону (warcraft.wiki.gg «Happiness»), белые удары — в теле (classic-stats.js) */
     const prowl = function () { const m = p.prowl ? 1 + p.prowl / 100 : 1; delete p.prowl; return m; };
-    const spell = function (s, r, t, type) { if (t && t.hp > 0) damage(st, p, t, 1, { type: type, skill: s, flat: petRoll(st, r, lv) * fam * prowl() }); };
+    const spell = function (s, r, t, type) { if (t && t.hp > 0) damage(st, p, t, 1, { type: type, skill: s, flat: petRoll(st, r, lv) * fam * prowl() * M(s) }); };
     const free = function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun' || f.kind === 'silence'; }); };
     /* Угроза питомца (Мучение, Страдание демона Бездны; Рык питомца охотника) — число ранга Classic, не принудительный таунт. Владелец 2026-12-17:
        в отряде с танком питомец не срывает агро с танка (как в Classic, где в группе их выключают) — берёт только врагов, что бьют не танка;
        без танка питомец и есть танк. Первым — враг, что бьёт хозяина, затем сильнейший. */
     const onTank = function (e) { const a = e.aggro && byId(st, e.aggro); return !!(a && a.role === 'tank' && !a.pet && a.hp > 0); };
     const loose = foes.filter(function (e) { return e.aggro !== p.id && !onTank(e); });
-    const taunt = function (s, r, list) { if (usep(s, r)) list.forEach(function (e) { addThreat(e, p, r.threat); refreshAggro(st, e); emit(st, { t: 'debuff', tgt: e.id }); }); };
+    const taunt = function (s, r, list) { if (usep(s, r)) list.forEach(function (e) { addThreat(e, p, r.threat * M(s)); refreshAggro(st, e); emit(st, { t: 'debuff', tgt: e.id }); }); };
     const pick = function (list) { return list.filter(function (e) { return owner && e.aggro === owner.id; })[0] || list.slice().sort(function (a, b) { return b.atk - a.atk; })[0]; };
     switch (p.spec) {
       case 'imp': {
         let r = rankOf('pfireshield');
         if (r && owner && owner.hp > 0 && !owner.effects.some(function (f) { return f.kind === 'reflect' && f.src === p.id; }) && usep('pfireshield', r)) {
-          addEffect(owner, { kind: 'reflect', flat: CLASSIC.rankAmount(r.min, lv), dtype: 'magic', school: 'fire', meleeOnly: true, sec: r.secs, src: p.id, name: SKILLS.pfireshield.name, icon: SKILLS.pfireshield.icon }); emit(st, { t: 'buff', tgt: owner.id });
+          addEffect(owner, { kind: 'reflect', flat: CLASSIC.rankAmount(r.min, lv) * M('pfireshield'), dtype: 'magic', school: 'fire', meleeOnly: true, sec: r.secs, src: p.id, name: SKILLS.pfireshield.name, icon: SKILLS.pfireshield.icon }); emit(st, { t: 'buff', tgt: owner.id });
         }
         r = rankOf('pfireball');
         while (r && alive(st.enemies).length && usep('pfireball', r)) spell('pfireball', r, target(), 'magic');
@@ -155,7 +157,7 @@
         if (!p.channel && cs && p.hp < p.maxHp * 0.5 && p.pw >= petCost(p, cs)) { p.pw -= petCost(p, cs); p.cd.pconsume = SKILLS.pconsume.cd; p.channel = { ticks: Math.round(cs.secs / cs.period), tick: cs.tick, period: cs.period }; emit(st, { t: 'skill', src: p.id, skill: 'pconsume' }); }
         if (p.channel) {
           const n = Math.min(p.channel.ticks, Math.floor(left / p.channel.period + 1e-9));
-          for (let i = 0; i < n; i++) heal(st, p, p, p.channel.tick, { hot: true, noCrit: true, fx: SKILLS.pconsume.name });
+          for (let i = 0; i < n; i++) heal(st, p, p, p.channel.tick * M('pconsume'), { hot: true, noCrit: true, fx: SKILLS.pconsume.name });
           p.channel.ticks -= n; left -= n * p.channel.period; casting += n * p.channel.period;
           if (p.channel.ticks > 0) return; /* весь ход в канале */
           delete p.channel;
@@ -178,7 +180,7 @@
       case 'succubus': {
         const t = target(), r = rankOf('pseduction');
         const w = r && foes.length > 1 ? foes.filter(function (e) { return e !== t && free(e) && creatureOf(e) === 'humanoid'; }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* только гуманоиды; не цель отряда — урон снимает */
-        if (w && usep('pseduction', r)) { addEffect(w, { kind: 'stun', sec: r.secs, brk: true, src: p.id, name: SKILLS.pseduction.name, icon: SKILLS.pseduction.icon }); emit(st, { t: 'debuff', tgt: w.id }); }
+        if (w && usep('pseduction', r)) { addEffect(w, { kind: 'stun', sec: r.secs * M('pseduction'), brk: true, src: p.id, name: SKILLS.pseduction.name, icon: SKILLS.pseduction.icon }); emit(st, { t: 'debuff', tgt: w.id }); }
         const l = rankOf('plash');
         if (l && usep('plash', l)) spell('plash', l, target(), 'magic');
         break;

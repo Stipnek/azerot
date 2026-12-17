@@ -1054,6 +1054,10 @@
    "bytes": 1768,
    "sha256": "ba891040e6850bd629f47df17059d82e3799a1e660d2b3aba6673716e1a4aee7"
   },
+  "spell_fire_fireball02": {
+   "bytes": 1910,
+   "sha256": "1854ec43c633497379af96bd340b3f6ceafb55ae75c0e879d463b3026743d5a0"
+  },
   "spell_fire_firebolt": {
    "bytes": 1945,
    "sha256": "2bef552637accc22397cbc81ee6d3f061b248716f07269c7f69c23d84a2e1860"
@@ -1478,21 +1482,49 @@
    "bytes": 2288,
    "sha256": "e2f416e4974d05af3d7f46f45bdba7ec3d6865271cce93612ca374735a2416df"
   },
+  "spell_shadow_auraofdarkness": {
+   "bytes": 1375,
+   "sha256": "3030b65a701b05d1681d85ad1526c4e134676eebbc9d8d8b55cbf9375c7c47b9"
+  },
   "spell_shadow_blackplague": {
    "bytes": 1937,
    "sha256": "2544a3d42eb7ce4293f17fba9c81aa951a0523dafd240177e7193351f1e70a88"
+  },
+  "spell_shadow_burningspirit": {
+   "bytes": 1815,
+   "sha256": "88484a23867329b221f9768ce5fa23d53436464a3005d59325f3562a791d471f"
   },
   "spell_shadow_charm": {
    "bytes": 1465,
    "sha256": "c424e5b28f48d0acb90036bcf1987f4709227e53f648f3b6f674c10160d308db"
   },
+  "spell_shadow_chilltouch": {
+   "bytes": 1479,
+   "sha256": "0600c9221fd3a7e4d1241841928f6a235590ef1fa11ef063ad06a39069d834e4"
+  },
+  "spell_shadow_contagion": {
+   "bytes": 1958,
+   "sha256": "31863ff470f3ec76def78b2b2ddf7ae9b0d8e6b97a779cc905beaf68f7d43e6c"
+  },
   "spell_shadow_curse": {
    "bytes": 1887,
    "sha256": "3e6015bd798fcad5c7961a8ef9ddbd2ef6f9e02c05a1ac1653d9960f944a5391"
   },
+  "spell_shadow_curseofachimonde": {
+   "bytes": 2042,
+   "sha256": "56a88e3f0fd1ff4142e319d4cfb27a63edba28feac721fde8e596c68aca499c5"
+  },
+  "spell_shadow_curseofmannoroth": {
+   "bytes": 2239,
+   "sha256": "a01b58ea572b8dd6da285a7ff6b5492c13e1418f266da86d49e5d2ae9e26053d"
+  },
   "spell_shadow_curseofsargeras": {
    "bytes": 2245,
    "sha256": "6771ea74d170b1c4d57f2ea73e76010edc3c1fb9b13f5dcf4c4221082f1bab33"
+  },
+  "spell_shadow_darkritual": {
+   "bytes": 2262,
+   "sha256": "52f0717372d14a59de4b0ac0982fdc4204d955a620711a2c48e72db52f4c7a54"
   },
   "spell_shadow_deathcoil": {
    "bytes": 2103,
@@ -1518,9 +1550,17 @@
    "bytes": 1820,
    "sha256": "68a97ca7fa994fbfdf53115714c8b105ad0f56d186421fb9bf8dba62791b9d7a"
   },
+  "spell_shadow_haunting": {
+   "bytes": 1633,
+   "sha256": "cca7ceac5d5bea1208956ddfe01d434ee53a7aadb0f9d663616541ab24cbd8a3"
+  },
   "spell_shadow_impphaseshift": {
    "bytes": 2319,
    "sha256": "517e87c020b585e17bdc278708bb1249b96130ec90a5b73affb47063acd6cde1"
+  },
+  "spell_shadow_lifedrain": {
+   "bytes": 1272,
+   "sha256": "2b43024ccfe8fc3a25506256994e53972608fcb834a3a7628a5a3bba1b3baa34"
   },
   "spell_shadow_lifedrain02": {
    "bytes": 2108,

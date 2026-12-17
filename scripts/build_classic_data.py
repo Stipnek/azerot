@@ -575,6 +575,12 @@ SPELL_CHAINS = {
     'shadowbolt': (686, 'dmg'), 'corruption': (172, 'over'), 'agony': (980, 'over'), 'immolate': (348, 'dmg+over'),
     'searing': (5676, 'dmg'), 'conflag': (17962, 'dmg'), 'shadowburn': (17877, 'dmg'), 'deathcoil': (6789, 'dmg'),
     'fear': (5782, 'cost'), 'demonarmor': (706, 'cost'), 'feldom': (18708, 'cost'),
+    # warlock 1.12 (E7): the rest of the trainer's combat spells to 60 and the talents' spells (rank 1 of a talent: its tooltip from
+    # scripts/data/classic-warlock-talents.json); the numbers a tooltip mode does not give: WARLOCK_NUMBERS below
+    'demonskin': (687, 'cost'), 'weakness': (702, 'cost'), 'lifetap': (1454, 'cost'), 'drainsoul': (1120, 'over'),
+    'healthfunnel': (755, 'cost'), 'drainlife': (689, 'tick'), 'rainfire': (5740, 'over'), 'hellfire': (1949, 'tick'),
+    'siphon': (18265, 'tick'), 'howl': (5484, 'cost'), 'elements': (1490, 'cost'), 'cshadow': (17862, 'cost'),
+    'soulfire': (6353, 'dmg'), 'darkpact': (18220, 'cost'), 'doom': (603, 'dmg'), 'amplify': (18288, 'cost'),
     # druid
     'wrath': (5176, 'dmg'), 'moonfire': (8921, 'dmg+over'), 'starfire': (2912, 'dmg'), 'hurricane': (16914, 'tick'),
     'entangle': (339, 'over'), 'rejuv': (774, 'over'), 'regrowth': (8936, 'heal+over'), 'htouch': (5185, 'heal'),
@@ -727,7 +733,7 @@ def spell_rank(tip, mode):
         out['over'] = tooltip_number(m)
         out['dur'] = float(m.group(7))
     if mode == 'tick':
-        m = re.search(NUM + r'(?: [A-Za-z]+)*? (?:each second|every (\d+) sec)', body)
+        m = re.search(NUM + r'(?: [A-Za-z]+)*? (?:each second|every second|every (\d+) sec)', body)
         dur = re.search(r'(?:for|Lasts) (\d+) sec', body[m.end():] if m else body)
         if not (m and dur):
             raise SystemExit(f'tooltip of {tip["name"]}: no tick or duration: {text[:240]}')
@@ -749,6 +755,12 @@ def build_spells(texts, refresh=False):
         SPELL_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
                                               'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     tips = json.loads(SPELL_TOOLTIPS.read_text(encoding='utf-8'))['spells']
+    for path in (CLASS_TOOLTIPS,):  # trainer ranks that had no tooltip in SPELL_TOOLTIPS (warlock E7 ranks among them)
+        for k, v in json.loads(path.read_text(encoding='utf-8'))['spells'].items():
+            tips.setdefault(k, v)
+    for t in json.loads(WARLOCK_TALENTS.read_text(encoding='utf-8'))['talents']:  # a talent's spell: rank 1 of its chain
+        for r in t['ranks']:
+            tips.setdefault(str(r['spell']), {'name': t['name'], 'text': r['text']})
     missing = sorted(i for i in ids if str(i) not in tips)
     if missing:
         raise SystemExit(f'{SPELL_TOOLTIPS.relative_to(ROOT)} lacks spells {missing}: run with --refresh-tooltips')
@@ -759,13 +771,70 @@ def build_spells(texts, refresh=False):
             tip = tips[str(sid)]
             if (tip['name'], rank) in books or tip['name'] != tips[str(first)]['name']:
                 continue  # a book rank, or another spell hung on the chain (Prayer of Spirit on Divine Spirit)
-            r = spell_rank(tip, mode)
+            r = spell_rank(dict(tip, text=classic_text(tip['text'])), mode)
             if r:
+                if skill in WARLOCK_NUMBERS:
+                    r.update(warlock_numbers(skill, classic_text(tooltip_text(tip['text']))))
                 ranks.append(dict(r, rank=rank, spell=sid))
         if not ranks:
             raise SystemExit(f'{skill}: no trainer rank')
         out[skill] = {'name': tips[str(first)]['name'], 'mode': mode, 'ranks': ranks}
     out.update(build_hunter_spells())
+    return out
+
+
+# ---- Warlock (STAT-01 E7, warlock PR) ----
+# What a warlock rank's tooltip says beyond its tooltip mode (the game applies it in script-05/229-warlock-classic.js):
+#   secs     the effect's seconds (Fear, Howl of Terror, Death Coil's horror, curses, Health Funnel);   count  enemies a Howl feareds;
+#   armor / regen   armor and health per 5 sec (Demon Skin, Demon Armor);   reduce  damage the target's blows lose (Curse of Weakness);
+#   tap      health turned into mana (Life Tap);   heal  health the pet gets per second (Health Funnel), its cost in health: cost + costPer;
+#   resist / pct  resistances lowered and % more damage of two schools (Curse of the Elements: fire, frost; Curse of Shadow: shadow, arcane);
+#   mana     mana drained from the pet (Dark Pact);   pct  % more effect of the next curse (Amplify Curse);   delay  seconds before Doom hits;
+#   self     Hellfire's fire damage to the warlock per second.
+WARLOCK_TALENTS = ROOT / 'scripts' / 'data' / 'classic-warlock-talents.json'
+WARLOCK_NUMBERS = {'fear', 'howl', 'deathcoil', 'demonskin', 'demonarmor', 'weakness', 'lifetap', 'healthfunnel', 'elements', 'cshadow',
+                   'darkpact', 'amplify', 'doom', 'hellfire'}
+
+
+def warlock_numbers(skill, text):
+    body = text.split('Requires level', 1)[-1] if 'Requires level' in text else text
+    out = {}
+    num = lambda pattern: tooltip_number(re.search(pattern, body))
+    if skill == 'fear':
+        out['secs'] = int(re.search(r'for up to (\d+) sec', body).group(1))
+    elif skill == 'howl':
+        m = re.search(r'causing (\d+) enemies .* for (\d+) sec', body)
+        out['count'], out['secs'] = int(m.group(1)), int(m.group(2))
+    elif skill == 'deathcoil':
+        out['secs'] = int(re.search(r'run in horror for (\d+) sec', body).group(1))
+    elif skill in ('demonskin', 'demonarmor'):
+        out['armor'] = num(r'armor by ' + NUM)
+        out['regen'] = num(r'restores ' + NUM + r' [Hh]ealth')
+        if 'Shadow resistance' in body:
+            out['shadowRes'] = num(r'Shadow resistance by ' + NUM)
+    elif skill == 'weakness':
+        out['reduce'] = num(r'reduced by ' + NUM)
+        out['secs'] = 120 if 'for 2 min' in body else int(re.search(r'for (\d+) sec', body).group(1))
+    elif skill == 'lifetap':
+        out['tap'] = num(r'Converts ' + NUM)
+    elif skill == 'healthfunnel':
+        out['heal'] = num(r'Gives ' + NUM)
+        out['secs'] = int(re.search(r'every second for (\d+) sec', body).group(1))
+        out['cost'] = int(re.search(r'(\d+) Health, plus', text).group(1))
+        out['costPer'] = int(re.search(r'plus (\d+) per sec', text).group(1))
+    elif skill in ('elements', 'cshadow'):
+        out['resist'] = num(r'resistances by ' + NUM)
+        out['pct'] = int(re.search(r'damage taken by (\d+)%', body).group(1))
+        out['secs'] = int(re.search(r'for (\d+) min', body).group(1)) * 60
+    elif skill == 'darkpact':
+        out['drain'] = num(r'Drains ' + NUM)
+    elif skill == 'amplify':
+        out['pct'] = int(re.search(r'Agony by (\d+)%', body).group(1))
+        out['secs'] = int(re.search(r'Lasts (\d+) sec', body).group(1))
+    elif skill == 'doom':
+        out['delay'] = int(re.search(r'after (\d+) min', body).group(1)) * 60
+    elif skill == 'hellfire':
+        out['self'] = num(r'causing ' + NUM + r' Fire damage to himself')
     return out
 
 

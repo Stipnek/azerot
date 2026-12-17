@@ -271,8 +271,8 @@
      level - level/4 ... level + level/4 (integer division). StatSystem.cpp: Pet::UpdateArmor adds 2 x agility; Pet::UpdateMaxHealth
      and UpdateMaxPower add nothing without buffs (stamina and intellect above the row's own); Pet::UpdateAttackPowerAndDamage:
      attack power 2 x strength - 20, the imp (entry 416) strength - 10 (Unit::GetTotalAttackPowerValue: not below 0);
-     Pet::UpdateDamagePhysical: a swing = weapon damage + attack power / 14 x attack time; a hunter pet's swing x1.25 happy
-     (x1 content, x0.75 unhappy) — the game has no feeding, the hunter pet is always happy (owner 2026-12-16). summonLevel: the level
+     Pet::UpdateDamagePhysical: a swing = weapon damage + attack power / 14 x attack time; a hunter pet's damage x1.25 happy
+     (x1 content, x0.75 unhappy; warcraft.wiki.gg «Happiness»: all its damage — swings here, its spells in 090; demons have no happiness) — the game has no feeding, the hunter pet is always happy (owner 2026-12-16). summonLevel: the level
      of the class quest that gives the pet (quest_template; a hunter family: not below its tameable creature's level). mods: a hunter
      family's health, armor and damage percent of 1.12 (scripts/data/classic-pet-families.json, warcraft.wiki.gg). Pet crit and dodge: 5% as any creature
      (CREATURE_AVOIDANCE). perTurn: the average white damage of one turn (TURN_SECONDS / attack time swings), as an enemy's. */
@@ -321,6 +321,6 @@
     spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
     armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
     creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight,
-    PET_REGEN: PET_REGEN, pet: pet, petSummonLevel: petSummonLevel, petManaPerTurn: petManaPerTurn, petFocusPerTurn: petFocusPerTurn, petSpellRank: petSpellRank
+    PET_REGEN: PET_REGEN, HUNTER_PET_HAPPY: HUNTER_PET_HAPPY, pet: pet, petSummonLevel: petSummonLevel, petManaPerTurn: petManaPerTurn, petFocusPerTurn: petFocusPerTurn, petSpellRank: petSpellRank
   });
 })

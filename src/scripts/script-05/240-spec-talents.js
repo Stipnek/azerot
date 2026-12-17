@@ -338,6 +338,90 @@
         h.classic.rap += d * 2; h.classic.ap += d; h.armorValue += CLASSIC.armorFromAgility(d);
       }
     } });
+  /* Чернокнижник 1.12 (Э7, владелец 2026-12-17): три дерева Classic (scripts/data/classic-warlock-talents.json: Talent/TalentTab клиента 1.15.9,
+     имена ruRU — Wowhead Classic; «Улучшенный сайаад» клиента — в 1.12 «Улучшенный суккуб», инкуба в 1.12 нет). Действуют в 229-warlock-classic.js
+     (warlockDmgMul, warlockCritBonus, warlockCast, warlockClassicSetup, warlockTurn) и на демоне (090: skillMul, castCut, cdCut).
+     Закрыты: дальность (Предел мрака, Предел разрушения), Последствия (головокружение — замедление передвижения), Порабощение демона,
+     Похищение маны, камни огня и чар (Э8); второй PR Э7 — камень здоровья, Похищение души, Проклятие изнеможения, Господство Скверны,
+     Мастер призыва, Демоническое жертвоприношение, Связка души. */
+  const WARLOCK_AFF = makeTalentRules({ key: 'warlock:aff',
+    tree: [
+      { id: 'suppression', tier: 1, max: 5, ru: 'Подавление', en: 'Suppression', text: 'Шанс промаха заклинаний Колдовства −2/4/6/8/10%.', note: 'Classic 18174…' },
+      { id: 'impcorruption', tier: 1, max: 5, ru: 'Улучшенная порча', en: 'Improved Corruption', text: 'Каст Порчи −0,4/0,8/1,2/1,6/2 с.', note: 'Classic 17810…' },
+      { id: 'impweakness', tier: 2, max: 3, ru: 'Улучшенное проклятие слабости', en: 'Improved Curse of Weakness', text: 'Проклятие слабости сильнее на 6/13/20%.', note: 'Classic 18179…' },
+      { id: 'impdrainsoul', tier: 2, max: 2, ru: 'Улучшенное похищение души', en: 'Improved Drain Soul', unavailable: true, note: 'Classic 18213…: реген маны после убийства — во втором PR' },
+      { id: 'implifetap', tier: 2, max: 2, ru: 'Улучшенный жизнеотвод', en: 'Improved Life Tap', text: 'Жизнеотвод даёт на 10/20% больше маны.', note: 'Classic 18182…' },
+      { id: 'impdrainlife', tier: 2, max: 5, ru: 'Улучшенное похищение жизни', en: 'Improved Drain Life', text: 'Похищение жизни забирает на 2/4/6/8/10% больше здоровья.', note: 'Classic 17804…' },
+      { id: 'impagony', tier: 3, max: 3, ru: 'Улучшенное проклятие агонии', en: 'Improved Curse of Agony', text: 'Урон Проклятия агонии +2/4/6%.', note: 'Classic 18827…' },
+      { id: 'felconc', tier: 3, max: 5, ru: 'Сосредоточение Скверны', en: 'Fel Concentration', text: 'Похищения с шансом 14/28/42/56/70% не сбиваются уроном.', note: 'Classic 17783…' },
+      { id: 'amplify', tier: 3, max: 1, ru: 'Усиление проклятия', en: 'Amplify Curse', active: 'amplify', text: 'Следующее Проклятие слабости или агонии сильнее на 50%; перезарядка 3 мин.', note: 'Открывает «Усиление проклятия» (Classic 18288).' },
+      { id: 'grimreach', tier: 4, max: 2, ru: 'Предел мрака', en: 'Grim Reach', unavailable: true, note: 'Дальность — механики нет' },
+      { id: 'nightfall', tier: 4, max: 2, ru: 'Сумерки', en: 'Nightfall', text: 'Порча и Похищение жизни с шансом 2/4% дают Транс Тьмы: следующая Стрела Тьмы мгновенно.', note: 'Classic 18094… (транс 17941, 10 с).' },
+      { id: 'impdrainmana', tier: 4, max: 2, ru: 'Улучшенное похищение маны', en: 'Improved Drain Mana', unavailable: true, note: 'Похищения маны в первом PR нет' },
+      { id: 'siphon', tier: 5, max: 1, ru: 'Вытягивание жизни', en: 'Siphon Life', active: 'siphon', text: 'Тьма: урон раз в 3 с 30 с, лечит чернокнижника на весь урон.', note: 'Открывает «Вытягивание жизни» (Classic 18265…).' },
+      { id: 'exhaustion', tier: 5, max: 1, ru: 'Проклятие изнеможения', en: 'Curse of Exhaustion', req: 'amplify', unavailable: true, note: 'Замедление — во втором PR' },
+      { id: 'impexhaustion', tier: 5, max: 4, ru: 'Улучшенное проклятие изнеможения', en: 'Improved Curse of Exhaustion', req: 'exhaustion', unavailable: true, note: 'Во втором PR' },
+      { id: 'shadowmastery', tier: 6, max: 5, ru: 'Власть над Тенями', en: 'Shadow Mastery', req: 'siphon', text: 'Урон и похищение здоровья заклинаниями Тьмы +2/4/6/8/10%.', note: 'Classic 18271…' },
+      { id: 'darkpact', tier: 7, max: 1, ru: 'Темный союз', en: 'Dark Pact', active: 'darkpact', text: 'Забирает ману демона (число ранга) и отдаёт чернокнижнику.', note: 'Открывает «Темный союз» (Classic 18220…).' }
+    ],
+    /* Линия спутника: Порча быстрее, Похищение жизни сильнее; Усиление проклятия на 20, Вытягивание жизни на 30, Темный союз на 40. */
+    line: ['impcorruption', 'impcorruption', 'impcorruption', 'impcorruption', 'impcorruption', 'impdrainlife', 'impdrainlife', 'impdrainlife', 'impdrainlife', 'impdrainlife',
+      'amplify', 'impagony', 'impagony', 'impagony', 'felconc', 'nightfall', 'nightfall', 'implifetap', 'implifetap', 'suppression', 'siphon',
+      'suppression', 'suppression', 'suppression', 'suppression', 'shadowmastery', 'shadowmastery', 'shadowmastery', 'shadowmastery', 'shadowmastery', 'darkpact',
+      'impweakness', 'impweakness', 'impweakness', 'felconc', 'felconc', 'felconc', 'felconc'],
+    apply: function () {} });
+  const WARLOCK_DEMO = makeTalentRules({ key: 'warlock:demo',
+    tree: [
+      { id: 'imphealthstone', tier: 1, max: 2, ru: 'Улучшенный камень здоровья', en: 'Improved Healthstone', unavailable: true, note: 'Камень здоровья — во втором PR' },
+      { id: 'impimp', tier: 1, max: 3, ru: 'Улучшенный бес', en: 'Improved Imp', text: 'Огненная стрела и Огненный щит беса сильнее на 10/20/30%.', note: 'Classic 18694… (Кровавого договора у беса нет).' },
+      { id: 'demonicembrace', tier: 1, max: 5, ru: 'Демоническое облачение', en: 'Demonic Embrace', text: 'Выносливость +3/6/9/12/15%, дух −1/2/3/4/5%.', note: 'Classic 18697…' },
+      { id: 'imphealthfunnel', tier: 2, max: 2, ru: 'Улучшенный канал здоровья', en: 'Improved Health Funnel', text: 'Канал здоровья передаёт на 10/20% больше.', note: 'Classic 18703…' },
+      { id: 'impvoidwalker', tier: 2, max: 3, ru: 'Улучшенный демон Бездны', en: 'Improved Voidwalker', text: 'Мучение, Страдание и Поглощение теней демона Бездны сильнее на 10/20/30%.', note: 'Classic 18705…' },
+      { id: 'felintellect', tier: 2, max: 5, ru: 'Интеллект скверны', en: 'Fel Intellect', text: 'Мана демона +3/6/9/12/15%.', note: 'Classic 18731…' },
+      { id: 'impsuccubus', tier: 3, max: 3, ru: 'Улучшенный суккуб', en: 'Improved Succubus', text: 'Плеть боли суккуба сильнее на 10/20/30%, Соблазн дольше на 10/20/30%.', note: 'Classic 18754… (1.12: Улучшенный суккуб).' },
+      { id: 'feldom', tier: 3, max: 1, ru: 'Господство Скверны', en: 'Fel Domination', unavailable: true, note: 'Призыв в бою — во втором PR' },
+      { id: 'felstamina', tier: 3, max: 5, ru: 'Выносливость скверны', en: 'Fel Stamina', text: 'Здоровье демона +3/6/9/12/15%.', note: 'Classic 18748…' },
+      { id: 'mastersummoner', tier: 4, max: 2, ru: 'Мастер призыва', en: 'Master Summoner', req: 'feldom', unavailable: true, note: 'Призыв в бою — во втором PR' },
+      { id: 'unholypower', tier: 4, max: 5, ru: 'Нечестивая сила', en: 'Unholy Power', text: 'Урон ближнего боя демона Бездны, суккуба и охотника Скверны +4/8/12/16/20%.', note: 'Classic 18769…' },
+      { id: 'impsubjugate', tier: 5, max: 5, ru: 'Улучшенное порабощение демона', en: 'Improved Subjugate Demon', unavailable: true, note: 'Порабощения демона нет' },
+      { id: 'sacrifice', tier: 5, max: 1, ru: 'Демоническое жертвоприношение', en: 'Demonic Sacrifice', unavailable: true, note: 'Во втором PR' },
+      { id: 'impfirestone', tier: 5, max: 2, ru: 'Улучшенный камень огня', en: 'Improved Firestone', unavailable: true, note: 'Камень огня — Э8' },
+      { id: 'masterdemo', tier: 6, max: 5, ru: 'Мастер-демонолог', en: 'Master Demonologist', req: 'unholypower', text: 'Пока демон жив, ему и чернокнижнику: бес — угроза −4/8/12/16/20%, демон Бездны — физический урон −2/4/6/8/10%, суккуб — урон +2/4/6/8/10%, охотник Скверны — сопротивления +0,2/0,4/0,6/0,8/1 за уровень.', note: 'Classic 23785…' },
+      { id: 'soullink', tier: 7, max: 1, ru: 'Связка души', en: 'Soul Link', req: 'sacrifice', unavailable: true, note: 'Во втором PR' },
+      { id: 'impspellstone', tier: 7, max: 2, ru: 'Улучшенный камень чар', en: 'Improved Spellstone', unavailable: true, note: 'Камень чар — Э8' }
+    ],
+    /* Линия спутника: демон крепче и сильнее (Улучшенный бес, Интеллект и Выносливость скверны, Нечестивая сила), Мастер-демонолог с 35. */
+    line: ['impimp', 'impimp', 'impimp', 'demonicembrace', 'demonicembrace', 'felintellect', 'felintellect', 'felintellect', 'felintellect', 'felintellect',
+      'felstamina', 'felstamina', 'felstamina', 'felstamina', 'felstamina', 'unholypower', 'unholypower', 'unholypower', 'unholypower', 'unholypower',
+      'impsuccubus', 'impsuccubus', 'impsuccubus', 'demonicembrace', 'demonicembrace', 'masterdemo', 'masterdemo', 'masterdemo', 'masterdemo', 'masterdemo',
+      'imphealthfunnel', 'imphealthfunnel', 'impvoidwalker', 'impvoidwalker', 'impvoidwalker', 'demonicembrace'],
+    apply: function () {} });
+  const WARLOCK_DESTRO = makeTalentRules({ key: 'warlock:destro',
+    tree: [
+      { id: 'impshadowbolt', tier: 1, max: 5, ru: 'Улучшенная стрела Тьмы', en: 'Improved Shadow Bolt', text: 'Крит Стрелы Тьмы: цель получает +4/8/12/16/20% урона Тьмой от 4 следующих прямых ударов, 12 с.', note: 'Classic 17793…' },
+      { id: 'cataclysm', tier: 1, max: 5, ru: 'Катаклизм', en: 'Cataclysm', text: 'Заклинания Разрушения стоят на 1/2/3/4/5% маны меньше.', note: 'Classic 17778…' },
+      { id: 'bane', tier: 2, max: 5, ru: 'Погибель', en: 'Bane', text: 'Каст Стрелы Тьмы и Жертвенного огня −0,1/0,2/0,3/0,4/0,5 с, Огня души −0,4/0,8/1,2/1,6/2 с.', note: 'Classic 17788…' },
+      { id: 'aftermath', tier: 2, max: 5, ru: 'Последствия', en: 'Aftermath', unavailable: true, note: 'Головокружение — замедление передвижения, механики нет' },
+      { id: 'impfirebolt', tier: 3, max: 2, ru: 'Улучшенная огненная стрела', en: 'Improved Firebolt', text: 'Каст Огненной стрелы беса −0,5/1 с.', note: 'Classic 18126…' },
+      { id: 'implash', tier: 3, max: 2, ru: 'Улучшенный всплеск боли', en: 'Improved Lash of Pain', text: 'Перезарядка Плети боли суккуба −3/6 с.', note: 'Classic 18128…' },
+      { id: 'devastation', tier: 3, max: 5, ru: 'Разоритель', en: 'Devastation', text: 'Шанс крита заклинаний Разрушения +1/2/3/4/5%.', note: 'Classic 18130…' },
+      { id: 'shadowburn', tier: 3, max: 1, ru: 'Ожог Тьмы', en: 'Shadowburn', active: 'shadowburn', text: 'Мгновенный урон Тьмой ранга; перезарядка 15 с.', note: 'Открывает «Ожог Тьмы» (Classic 17877…; без осколка души — решение владельца 2026-12-17).' },
+      { id: 'intensity', tier: 4, max: 2, ru: 'Напряжение', en: 'Intensity', text: 'Огненный ливень, Адское пламя и Огонь души с шансом 35/70% не сбиваются уроном.', note: 'Classic 18135…' },
+      { id: 'destreach', tier: 4, max: 2, ru: 'Предел разрушения', en: 'Destructive Reach', unavailable: true, note: 'Дальность — механики нет' },
+      { id: 'impsearing', tier: 4, max: 5, ru: 'Улучшенная жгучая боль', en: 'Improved Searing Pain', text: 'Шанс крита Жгучей боли +2/4/6/8/10%.', note: 'Classic 17927…' },
+      { id: 'pyroclasm', tier: 5, max: 2, ru: 'Огнесдвиг', en: 'Pyroclasm', req: 'intensity', text: 'Огненный ливень, Адское пламя и Огонь души с шансом 13/26% оглушают на 3 с.', note: 'Classic 18096…' },
+      { id: 'impimmolate', tier: 5, max: 5, ru: 'Улучшенный Жертвенный огонь', en: 'Improved Immolate', text: 'Прямой урон Жертвенного огня +5/10/15/20/25%.', note: 'Classic 17815…' },
+      { id: 'ruin', tier: 5, max: 1, ru: 'Разгром', en: 'Ruin', req: 'devastation', text: 'Бонус крита заклинаний Разрушения +100%.', note: 'Classic 17959…' },
+      { id: 'emberstorm', tier: 6, max: 5, ru: 'Бушующее пламя', en: 'Emberstorm', text: 'Урон заклинаний огня +2/4/6/8/10%.', note: 'Classic 17954…' },
+      { id: 'conflag', tier: 7, max: 1, ru: 'Поджигание', en: 'Conflagrate', req: 'impimmolate', active: 'conflag', text: 'Сжигает Жертвенный огонь на цели: урон огнём ранга; перезарядка 10 с.', note: 'Открывает «Поджигание» (Classic 17962…).' }
+    ],
+    /* Линия спутника: Стрела Тьмы сильнее и быстрее, Разоритель; Ожог Тьмы на 27, Разгром на 30, Поджигание на 41. */
+    line: ['impshadowbolt', 'impshadowbolt', 'impshadowbolt', 'impshadowbolt', 'impshadowbolt', 'bane', 'bane', 'bane', 'bane', 'bane',
+      'devastation', 'devastation', 'devastation', 'devastation', 'devastation', 'intensity', 'intensity', 'shadowburn', 'impfirebolt', 'impfirebolt',
+      'ruin', 'impimmolate', 'impimmolate', 'impimmolate', 'impimmolate', 'impimmolate', 'emberstorm', 'emberstorm', 'emberstorm', 'emberstorm', 'emberstorm',
+      'conflag', 'cataclysm', 'cataclysm', 'cataclysm', 'cataclysm', 'cataclysm', 'pyroclasm', 'pyroclasm',
+      'impsearing', 'impsearing', 'impsearing', 'impsearing', 'impsearing', 'implash', 'implash'],
+    apply: function () {} });
   /* Урон жреца от талантов (заклинания, в т.ч. периодический урон): Сила воли, Опаляющий свет, Божественная ярость, Духовное наставление,
      Средоточие тьмы, Тьма, Плетение теней (слои на цели). */
   function priestTalentDmgMul(src, opt, tgt) {
@@ -350,7 +434,7 @@
     }
     return m;
   }
-  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
+  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
   function specTalentRank(h, id) { return h && h.wt ? (h.wt[id] || 0) : 0; }
   function specTalentSetup(st, h, p) {
     if (!h || !p || h.neutralTraining || h.dummy || p.proto) return;
@@ -374,6 +458,7 @@
     if (src.cls === 'priest') return priestTalentDmgMul(src, opt, tgt);
     if (src.cls === 'paladin') return 1; /* таланты паладина — в paladinDmgMod (227) */
     if (src.cls === 'hunter') return src.pet ? 1 : hunterDmgMul(src, opt, tgt); /* охотник 1.12 (228) */
+    if (src.cls === 'warlock') return src.pet ? 1 : warlockDmgMul(src, opt); /* чернокнижник 1.12 (229) */
     let m = 1;
     if (opt.dot || opt.refl) return m;
     const T = src.wt;
