@@ -17,11 +17,12 @@ const snap = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-warlo
 const run = (st, turns) => { const ev = []; for (let i = 0; i < turns && !st.over; i++) { B.step(st); ev.push(...st.events); st.events.length = 0; } return ev; };
 
 ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
-  const want = { shadowbolt: 1, demonskin: 1, immolate: 1, corruption: 4, weakness: 4, lifetap: 6, agony: 8, fear: 8, drainsoul: 10, healthfunnel: 12,
-    drainlife: 14, searing: 18, demonarmor: 20, rainfire: 20, hellfire: 30, elements: 32, howl: 40, deathcoil: 42, cshadow: 44, soulfire: 48, doom: 60 };
+  const want = { shadowbolt: 1, demonskin: 1, immolate: 1, corruption: 4, weakness: 4, lifetap: 6, agony: 8, fear: 8, drainsoul: 10, healthstone: 10, healthfunnel: 12,
+    creckless: 14, drainlife: 14, searing: 18, soulstone: 18, demonarmor: 20, rainfire: 20, drainmana: 24, banish: 28, hellfire: 30, elements: 32, shadowward: 32,
+    howl: 40, deathcoil: 42, cshadow: 44, soulfire: 48, doom: 60 };
   assert.deepEqual(Object.fromEntries(plainOf(W.TRAINER)), want);
   for (const spec of ['aff', 'demo', 'destro']) assert.deepEqual([...B.CLASSES.warlock.specs[spec].skills], Object.keys(want), spec);
-  for (const id of ['amplify', 'siphon', 'darkpact', 'shadowburn', 'conflag']) assert.ok(!(id in want), id);
+  for (const id of ['amplify', 'siphon', 'darkpact', 'shadowburn', 'conflag', 'exhaustion', 'feldom', 'sacrifice', 'soullink']) assert.ok(!(id in want), id);
   const aff = battle([warlock(40, { main: false })]).heroes[0], destro = battle([warlock(41, { main: false, spec: 'destro' })]).heroes[0];
   assert.ok(['amplify', 'siphon', 'darkpact'].every(id => aff.skills.includes(id)), 'Affliction companion line at 40');
   assert.ok(['shadowburn', 'conflag'].every(id => destro.skills.includes(id)), 'Destruction companion line at 41');
@@ -112,6 +113,131 @@ ok('demon talents act on the demon: Fel Stamina health, Improved Imp Firebolt, I
   assert.equal(p1.maxHp, Math.round(p0.maxHp * 1.15)); assert.equal(p1.maxPw, Math.round(p0.maxPw * 1.15));
   const lash = battle([warlock(30, { spec: 'destro', pet: 'succubus', talents: { impshadowbolt: 5, bane: 5, impfirebolt: 2, implash: 2 } })]); assert.deepEqual(lash.talentErrors, undefined); assert.equal(lash.pets[0].cdCut.plash, 6);
   const imp = battle([warlock(30, { spec: 'demo', talents: { impimp: 3 } })]).pets[0]; assert.ok(Math.abs(imp.skillMul.pfireball - 1.3) < 1e-9);
+});
+
+// ---- Part 2 (owner 2026-12-17): stones, demon summoned in combat, Demonology talents, Banish, Drain Mana, Curses of Recklessness and Exhaustion, Shadow Ward ----
+const quiet = st => st.enemies.forEach(e => { e.atk = 0; });
+ok('ranks of part 2 from the snapshots: stones, Banish, Curse of Recklessness, Shadow Ward, Drain Mana, summons; Shadow Ward 4 is a Grimoire rank', () => {
+  assert.deepEqual([10, 22, 34, 46, 58].map(l => rank('healthstone', l).heal), [100, 250, 500, 800, 1200]);
+  assert.deepEqual([18, 30, 40, 50, 60].map(l => [rank('soulstone', l).hp, rank('soulstone', l).resMana]), [[400, 700], [750, 1200], [1100, 1700], [1600, 2200], [2200, 2800]]);
+  assert.deepEqual([28, 48].map(l => rank('banish', l).secs), [20, 30]);
+  assert.deepEqual([14, 28, 42, 56].map(l => [rank('creckless', l).ap, rank('creckless', l).armor]), [[20, 140], [45, 290], [65, 465], [90, 640]]);
+  assert.deepEqual(plainOf(SP.shadowward.ranks.map(r => [r.level, r.ward])), [[32, 290], [42, 470], [52, 675]]);
+  assert.equal(rank('drainmana', 24).over.ticks, 5); assert.equal(C.rankAmount(rank('drainmana', 60).over, 60), 140);
+  assert.deepEqual(['summonimp', 'summonvoid', 'summonsuccubus', 'summonfelhunter'].map(k => [rank(k, 60).level, rank(k, 60).manaPct, rank(k, 60).cast]), [[1, 80, 10], [10, 100, 10], [20, 100, 10], [30, 100, 10]]);
+  const sl = rank('soullink', 60), ds = rank('sacrifice', 60);
+  assert.deepEqual([sl.share, sl.dmg, sl.manaPct], [30, 3, 20]); assert.deepEqual([ds.fire, ds.shadow, ds.hpRegen, ds.manaRegen, ds.period], [15, 15, 3, 2, 4]);
+});
+
+ok('healthstone: every hero of the party gets one (Improved Healthstone +10% a rank), used once below 35% health without a turn', () => {
+  const st = battle([warlock(34, { spec: 'demo', talents: { imphealthstone: 2 } }), { cls: 'warrior', spec: 'prot', level: 34, race: 'human' }], 4);
+  st.heroes.forEach(x => assert.equal(x.healthstone, 600, x.cls));
+  assert.ok(!st.pets.some(p => p.healthstone), 'not on the demon');
+  const w = st.heroes[1]; quiet(st); w.hp = Math.round(w.maxHp * 0.3); const hp0 = w.hp;
+  let ev = []; for (let i = 0; i < 12 && !ev.some(e => e.fx === 'Камень здоровья'); i++) ev = ev.concat(run(st, 1));
+  const use = ev.find(e => e.fx === 'Камень здоровья' && e.tgt === w.id); assert.ok(use, 'used'); assert.equal(use.amt, Math.min(600, w.maxHp - hp0));
+  assert.equal(w.healthstone, 0, 'once a fight');
+  assert.equal(battle([warlock(9)]).heroes[0].healthstone, undefined, 'none before 10');
+});
+
+ok('soulstone: on the healer (alone: on the warlock); the dead hero rises at the end of the step with the rank health and mana; once', () => {
+  const st = battle([warlock(30), { cls: 'priest', spec: 'holy', level: 30, race: 'human' }], 5), pr = st.heroes[1];
+  assert.ok(pr.soulstone && !st.heroes[0].soulstone); assert.ok(pr.effects.some(f => f.kind === 'soulstone'));
+  quiet(st); pr.hp = 1; st.enemies[0].effects.push({ kind: 'dot', flat: 50, mult: 1, sec: 30, dur: 30, src: st.enemies[0].id, name: 'test' });
+  pr.effects.push({ kind: 'dot', flat: 9999, mult: 1, turns: 1, src: st.enemies[0].id, name: 'Тест' });
+  let ev = []; for (let i = 0; i < 10 && !ev.some(e => e.t === 'revive' && e.id === pr.id); i++) ev = ev.concat(run(st, 1));
+  assert.ok(ev.some(e => e.t === 'death' && e.id === pr.id) && ev.some(e => e.t === 'revive' && e.id === pr.id));
+  assert.equal(pr.hp, Math.min(pr.maxHp, rank('soulstone', 30).hp)); assert.ok(Math.abs(pr.mana - Math.min(pr.maxMana, 1200 * pr.manaUnit)) < 1e-6);
+  assert.equal(pr.soulstone, null); assert.equal(st.heroes[0].soulstoneUsed, true);
+  const solo = battle([warlock(18)]); assert.ok(solo.heroes[0].soulstone, 'alone: on himself');
+  assert.equal(battle([warlock(17)]).heroes[0].soulstone, undefined, 'none before 18');
+});
+
+ok('soulstone in a dungeon: once a run, carried between rooms; a rest renews it (as Last Stand)', () => {
+  const party = [warlock(30, { main: true }), { cls: 'priest', spec: 'holy', level: 30, race: 'human' }];
+  const run0 = B.newRun('deadmines', party, 'warlock', 30, 11), st = B.startRoom(run0);
+  assert.ok(st.heroes[1].soulstone); st.heroes[0].soulstoneUsed = true; st.result = 'win'; st.enemies.forEach(e => { e.hp = 0; });
+  B.endRoom(run0, st); assert.equal(run0.carry[0].soulstoneUsed, true);
+  const st2 = B.startRoom(run0); assert.ok(!st2.heroes[1].soulstone, 'used this run');
+  run0.rests = 1; B.restRun(run0); assert.ok(B.startRoom(run0).heroes[1].soulstone, 'a rest renews it');
+});
+
+ok('dead demon: summoned again in combat at full health (10 s cast into the turn debt); Fel Domination −5.5 s and half the mana once a fight; Master Summoner', () => {
+  const st = battle([warlock(40, { spec: 'demo', pet: 'voidwalker' })], 2), h = st.heroes[0], p = st.pets[0];
+  h.mana = h.maxMana; run(st, 1); p.hp = 0;
+  let ev = []; for (let i = 0; i < 12 && !ev.some(e => e.t === 'revive' && e.id === p.id); i++) ev = ev.concat(run(st, 1));
+  assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'summonvoid' && e.src === h.id)); assert.equal(p.hp, p.maxHp); assert.equal(p.pw, p.maxPw);
+  assert.ok(!st.log.some(l => /вернётся через/.test(l.text)), 'no invented 3-turn return');
+  const t = battle([warlock(40, { spec: 'demo', pet: 'voidwalker', talents: { impimp: 3, demonicembrace: 5, felintellect: 5, felstamina: 5, unholypower: 5, impsuccubus: 3, feldom: 1, mastersummoner: 2, imphealthstone: 2 } })], 2).heroes[0];
+  assert.ok(t.skills.includes('feldom'));
+  const full = B.manaCostOf(t, 'summonvoid');
+  assert.ok(Math.abs(B.castSeconds(t, 'summonvoid') - 6) < 1e-9 && Math.abs(W.manaCost(t, 'summonvoid') - full * 0.6) < 1e-9, 'Master Summoner 2: −4 s, −40%');
+  t.felDomNow = true; assert.ok(Math.abs(B.castSeconds(t, 'summonvoid') - 0.5) < 1e-9 && Math.abs(W.manaCost(t, 'summonvoid') - full * 0.3) < 1e-9, 'with Fel Domination');
+  assert.equal(rank('feldom', 60).cd, 900, 'Fel Domination: 15 min — once a fight');
+});
+
+const demoDS = { impimp: 3, demonicembrace: 5, felintellect: 5, felstamina: 5, unholypower: 5, impsuccubus: 3, feldom: 1, mastersummoner: 2, masterdemo: 3, sacrifice: 1, soullink: 1 };
+ok('Soul Link: from the start of the fight 30% of an enemy blow on the warlock goes to the demon; both deal 3% more; cast again after a summon', () => {
+  const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: demoDS })], 3), h = st.heroes[0], p = st.pets[0];
+  assert.deepEqual(st.talentErrors, undefined); assert.ok(h.soulLink && h.effects.some(f => f.kind === 'soullink')); assert.ok(Math.abs(p.petDmg - 1.03) < 1e-9);
+  const e = st.enemies[0], h0 = h.hp, p0 = p.hp; h.effects = h.effects.filter(f => f.kind !== 'shield');
+  B.creatureSchools.damage(st, e, h, 1, { type: 'magic', flat: 1000, noCrit: true, noMiss: true, pure: true });
+  assert.equal(p0 - p.hp, 300); assert.equal(h0 - h.hp, 700);
+  p.hp = 0; B.creatureSchools.damage(st, e, h, 1, { type: 'magic', flat: 100, noCrit: true, noMiss: true, pure: true }); assert.equal(p.hp, 0, 'a dead demon takes no share');
+  const ev = []; for (let i = 0; i < 6 && !ev.some(x => x.t === 'skill' && x.skill === 'soullink'); i++) { B.step(st); ev.push(...st.events); }
+  assert.ok(st.log.some(l => l.text === p.name + ' погиб'), 'the demon died');
+  const sk = ev.filter(x => x.t === 'skill' && x.src === h.id).map(x => x.skill); assert.ok(sk.indexOf('summonvoid') < sk.indexOf('soullink'), 'summoned, then linked again at the Classic price');
+  assert.ok(h.soulLink && p.hp === p.maxHp);
+});
+
+ok('Demonic Sacrifice: a demon below 20% is sacrificed; the warlock keeps its effect to the end of the fight and summons no new demon', () => {
+  for (const [pet, check] of [['imp', h => h.sacrifice.school === 'fire' && h.sacrifice.pct === 15], ['voidwalker', h => h.effects.some(f => f.kind === 'hot' && f.name === 'Выносливость скверны')], ['felhunter', h => h.sacrifice.mana > 0]]) {
+    const st = battle([warlock(50, { spec: 'demo', pet, talents: demoDS })], 3), h = st.heroes[0], p = st.pets[0];
+    p.hp = Math.round(p.maxHp * 0.1); const ev = run(st, 6);
+    assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'sacrifice'), pet); assert.ok(p.gone && check(h), pet);
+    assert.ok(!ev.some(e => e.t === 'revive' && e.id === p.id), pet + ' not summoned');
+  }
+});
+
+ok('Banish: a demon or elemental (not the party target) acts no more and takes no damage; one at a time', () => {
+  const st = battle([warlock(40, { pet: 'imp' })], 1, ['riverpawRunt', 'wt_fen']), h = st.heroes[0];
+  st.enemies[0].hp = 500; /* the runt is the party target (lowest health) */
+  let ev = []; for (let i = 0; i < 6 && !ev.some(e => e.t === 'skill' && e.skill === 'banish'); i++) ev = ev.concat(run(st, 1));
+  const fen = st.enemies.find(e => e.key === 'wt_fen'); assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'banish'));
+  assert.ok(fen.effects.some(f => f.banish && f.kind === 'stun' && f.sec > 0));
+  const hp = fen.hp; assert.equal(B.creatureSchools.damage(st, h, fen, 1, { type: 'magic', skill: 'shadowbolt' }), 0); assert.equal(fen.hp, hp);
+});
+
+ok('Drain Mana: from an enemy with Classic creature mana, the warlock not under blows; mana to the warlock in its units', () => {
+  const st = battle([warlock(30, { pet: 'voidwalker' })], 2, ['pillager', 'pillager']), h = st.heroes[0];
+  assert.ok(st.enemies.every(e => e.mana > 0), 'creature mana');
+  quiet(st); st.enemies.forEach(e => { e.near = null; e.approach = 9; }); h.mana = h.maxMana * 0.1; h.hp = Math.round(h.maxHp * 0.45);
+  const m0 = st.enemies.reduce((a, e) => a + e.mana, 0); let ev = []; for (let i = 0; i < 4 && !ev.some(e => e.t === 'skill' && e.skill === 'drainmana'); i++) ev = ev.concat(run(st, 1));
+  assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'drainmana')); assert.ok(st.enemies.reduce((a, e) => a + e.mana, 0) < m0);
+});
+
+ok('Curse of Recklessness on a boss with two physical fighters: armor lower by the rank, fear does not take; Curse of Exhaustion slows an enemy coming at the warlock', () => {
+  B.ENEMIES.__boss = Object.assign({}, B.ENEMIES.hogger, { boss: true });
+  const party = [warlock(42, { main: false }), { cls: 'warrior', spec: 'prot', level: 42, race: 'human', main: true }, { cls: 'paladin', spec: 'ret', level: 42, race: 'human' }];
+  const st = battle(party, 3, ['hogger']), boss = st.enemies[0]; boss.boss = true; run(st, 6);
+  const ck = boss.effects.find(f => f.kind === 'creckless'); assert.ok(ck && ck.armor === 465, 'Curse of Recklessness 3');
+  B.addEffect(boss, { kind: 'stun', fear: true, sec: 5, src: 'x', name: 'Страх' }); assert.ok(!boss.effects.some(f => f.fear));
+  const x = battle([warlock(40, { talents: { suppression: 5, impcorruption: 5, impdrainlife: 5, amplify: 1, impagony: 3, nightfall: 2, exhaustion: 1, impexhaustion: 4 } })], 1), w = x.heroes[0];
+  assert.deepEqual(x.talentErrors, undefined); assert.ok(w.skills.includes('exhaustion'));
+  const ev = []; for (let i = 0; i < 6 && !ev.some(e => e.t === 'skill' && e.src === w.id); i++) { x.enemies.forEach(e => { e.aggro = w.id; e.approach = 2; e.near = null; e.approachSlowed = false; }); B.step(x); ev.push(...x.events); } assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'exhaustion')); assert.ok(x.enemies.some(e => e.effects.some(f => f.kind === 'slow' && f.curse && Math.abs(f.amt - 0.3) < 1e-9)));
+});
+
+ok('Shadow Ward against an enemy dealing Shadow: absorbs only Shadow damage', () => {
+  const st = battle([warlock(32)], 2, ['morganth']), h = st.heroes[0], e = st.enemies[0]; e.aggro = h.id; e.near = h.id; e.approach = 0;
+  let ev = []; for (let i = 0; i < 6 && !ev.some(x => x.t === 'skill' && x.skill === 'shadowward'); i++) ev = ev.concat(run(st, 1));
+  const w = h.effects.find(f => f.kind === 'shield' && f.school === 'shadow'); assert.ok(w && w.amt <= 290);
+  const amt = w.amt, hp = h.hp; B.creatureSchools.damage(st, e, h, 1, { type: 'phys', flat: 10, noCrit: true, noMiss: true, pure: true }); assert.equal(w.amt, amt, 'physical passes'); assert.ok(h.hp < hp);
+});
+
+ok('Demon Armor: only the Classic armor of its rank (no extra flat reduction)', () => {
+  const hit = drop => { const st = battle([warlock(20)]), h = st.heroes[0], e = st.enemies[0]; h.hp = h.maxHp = 1e6; if (drop) h.effects = h.effects.filter(f => f.name !== B.SKILLS.demonarmor.name);
+    st.rnd = () => 0.5; return B.creatureSchools.damage(st, e, h, 1, { type: 'phys', flat: 1000, noCrit: true, noMiss: true }); };
+  assert.equal(hit(false), hit(true), 'the Demon Armor effect itself adds no reduction (its armor is in armorValue)');
 });
 
 console.log('warlock Classic passed:', n);

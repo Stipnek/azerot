@@ -248,7 +248,7 @@
   /* Не бить без нужды скованного (урон снимет оковы) и подконтрольного жрецу врага (Контроль над разумом), пока есть другие. */
   /* Оковы жреца (урон их снимает, Classic): пока они на враге, герои не бьют по площади — как игроки в Classic (владелец 2026-12-10 «как было в классике»). */
   function shackleUp(st) { return alive(st.enemies).some(function (e) { return e.effects.some(function (f) { return f.brk; }); }); }
-  function heldOff(e) { return e.effects.some(function (f) { return f.brk || f.kind === 'mc'; }); }
+  function heldOff(e) { return e.effects.some(function (f) { return f.brk || f.kind === 'mc' || f.banish; }); } /* banish — Изгнание чернокнижника (229) */
   function freeFoes(st) { const f = alive(st.enemies), free = f.filter(function (e) { return !heldOff(e); }); return free.length ? free : f; }
   /* Мультидот (владелец 2026-12-13, «как лекарь, всем дотерам»): дотер вешает свой дот на цель отряда, а если на ней дот уже есть — на
      другого врага без этого дота, который проживёт дольше половины дота: ХП врага / урон отряда за ход (по бою) ≥ ходов дота / 2.

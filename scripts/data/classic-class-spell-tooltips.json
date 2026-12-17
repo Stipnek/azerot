@@ -1,5 +1,5 @@
 {
- "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo. SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).",
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo, and the spell_chain ranks the MaNGOS trainer list lacks (Drain Mana 11704; Shadow Ward 28610, a Grimoire rank the generator drops; fetched 2026-12-17). SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).",
  "retrieved": "2026-12-16",
  "spells": {
   "10": {
@@ -1849,6 +1849,14 @@
   "24977": {
    "name": "Insect Swarm",
    "text": "Insect Swarm Talent 160 Mana 30 yd range Instant Requires Druid Requires level 60 The enemy target is swarmed by insects, decreasing their chance to hit by 2% and causing 324 Nature damage over 12 sec."
+  },
+  "11704": {
+   "name": "Drain Mana",
+   "text": "Drain Mana Level <!--lvl-->60 310 Mana 20 yd range Channeled (5 sec cast) Requires Warlock Requires level 54 Transfers <!--ppl11704:54:59:136:70:1-->140 Mana every 1 sec from the target to the caster. Lasts 5 sec."
+  },
+  "28610": {
+   "name": "Shadow Ward",
+   "text": "Shadow Ward 320 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Warlock Requires level 60 Absorbs 920 shadow damage. Lasts 30 sec."
   }
  }
 }

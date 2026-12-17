@@ -6,13 +6,23 @@
      — осколков души нет (рутина «а»): Ожог Тьмы и Огонь души стоят только ману и перезарядку Classic; Похищение души — добивание;
      — Шкура демона / Демонический доспех — весь бой с начала, без маны и хода (перебаф «а»);
      — Страх и Вой ужаса держат свои секунды, урон их не снимает — как Устрашающий крик воина (одно правило для страхов, правило 13);
-     — проклятие одно на врага от одного чернокнижника (Classic). */
+     — проклятие одно на врага от одного чернокнижника (Classic).
+     Часть 2 (решения владельца 2026-12-17):
+     — камень здоровья — каждому герою отряда до боя, раз за бой, без хода (предмет), когда здоровья меньше 35% (рутина «а», таймер «в»);
+     — камень души — до боя на лекаря отряда (без лекаря — на самого чернокнижника, как в Classic в одиночку): погибнув, герой встаёт
+       со здоровьем и маной ранга в конце того же хода; раз за бой, в подземелье — раз за заход (таймер «в»);
+     — погибший демон призывается заново в бою: каст 10 с (эффект сразу, время — в долг хода, как Воскрешение питомца охотника, правило 13),
+       Господство Скверны (перезарядка 15 мин — раз за бой) и Мастер призыва укорачивают каст и цену;
+     — Связка души — с начала боя без маны и хода, как Шкура демона (перебаф «а»); после призыва — заново, по цене Classic;
+     — Демоническое жертвоприношение — когда демон почти погиб (меньше 20% здоровья): бафф на 30 мин — до конца боя (таймер «в»). */
   const WARLOCK_CLASSIC = {
     tapMana: 0.35, tapHp: 0.5, drainHp: 0.5, funnelPet: 0.4, funnelHp: 0.5, coilHp: 0.6, hellfireHp: 0.7, aoe: 3, curseHits: 4,
     /* Ветки школ Classic: таланты «Колдовства» и «Разрушения» действуют на заклинания своей ветки. */
     affliction: ['corruption', 'agony', 'weakness', 'elements', 'cshadow', 'doom', 'drainlife', 'drainsoul', 'siphon', 'deathcoil', 'fear', 'howl', 'lifetap', 'darkpact', 'amplify'],
     destruction: ['shadowbolt', 'immolate', 'searing', 'rainfire', 'hellfire', 'soulfire', 'shadowburn', 'conflag'],
-    curses: ['agony', 'weakness', 'elements', 'cshadow', 'doom'],
+    curses: ['agony', 'weakness', 'elements', 'cshadow', 'doom', 'creckless', 'exhaustion'],
+    stoneHp: 0.35, sacrificeHp: 0.2, recklessPhys: 2, drainMana: 0.35,
+    summon: { imp: 'summonimp', voidwalker: 'summonvoid', succubus: 'summonsuccubus', felhunter: 'summonfelhunter' },
     curseSchools: { elements: ['fire', 'frost'], cshadow: ['shadow', 'arcane'] } };
   function warlockRank(h, s) { const d = CLASSIC_SPELLS[s]; return d ? CLASSIC.spellRank(d.ranks, h.level) : null; }
   function warlockNum(h, x) { return CLASSIC.rankAmount(x, h.level); }
@@ -21,8 +31,10 @@
   function warlockManaCost(h, skill) {
     const c = manaCostOf(h, skill); if (!c || !h || h.cls !== 'warlock') return c;
     const T = h.wt || {};
+    if (warlockSummonSkill(skill)) return c * (1 - 0.20 * (T.mastersummoner || 0)) * (h.felDomNow ? 0.5 : 1); /* Мастер призыва −20% за ранг, Господство Скверны −50% */
     return T.cataclysm && warlockSchool(skill) === 'destro' ? c * (1 - 0.01 * T.cataclysm) : c;
   }
+  function warlockSummonSkill(s) { return s === 'summonimp' || s === 'summonvoid' || s === 'summonsuccubus' || s === 'summonfelhunter'; }
   /* Время чтения с талантами (castSeconds, 130): Улучшенная порча −0,4 с за ранг, Погибель — Стрела Тьмы и Жертвенный огонь −0,1 с, Огонь души
      −0,4 с за ранг; Транс Тьмы (Сумерки) — следующая Стрела Тьмы мгновенно. */
   function warlockCast(h, skill, c) {
@@ -31,15 +43,18 @@
     if (skill === 'corruption' && T.impcorruption) c -= 0.4 * T.impcorruption;
     if ((skill === 'shadowbolt' || skill === 'immolate') && T.bane) c -= 0.1 * T.bane;
     if (skill === 'soulfire' && T.bane) c -= 0.4 * T.bane;
+    if (warlockSummonSkill(skill)) c -= 2 * (T.mastersummoner || 0) + (h.felDomNow ? 5.5 : 0); /* Мастер призыва −2 с за ранг, Господство Скверны −5,5 с */
     if (skill === 'shadowbolt' && h.effects && h.effects.some(function (f) { return f.kind === 'trance'; })) c = 0;
     return Math.max(0, c);
   }
   /* Урон от талантов (talentDmgMul, 240): Власть над Тенями (Тьма и похищения), Бушующее пламя (огонь), Улучшенное проклятие агонии,
      Улучшенное похищение жизни, Улучшенный жертвенный огонь (только прямой урон). Связка души — во втором PR. */
   function warlockDmgMul(src, opt) {
-    const T = src.wt || {}, s = opt.skill; if (!s || opt.auto || opt.refl) return 1;
+    const T = src.wt || {}, s = opt.skill, link = src.soulLink ? 1 + src.soulLink.dmg / 100 : 1; /* Связка души: +3% ко всему урону, пока демон жив */
+    if (!s || opt.auto || opt.refl) return link;
     const school = SKILL_SCHOOL[s];
-    let m = 1;
+    let m = link;
+    if (src.sacrifice && src.sacrifice.school === school) m *= 1 + src.sacrifice.pct / 100; /* Демоническое жертвоприношение: бес — огонь, суккуб — Тьма */
     if (T.shadowmastery && school === 'shadow') m *= 1 + 0.02 * T.shadowmastery;
     if (T.emberstorm && school === 'fire') m *= 1 + 0.02 * T.emberstorm;
     if (T.impagony && s === 'agony') m *= 1 + 0.02 * T.impagony;
@@ -68,8 +83,11 @@
     return m;
   }
   /* Проклятие слабости на враге: каждый удар врага слабее на число ранга (удар за ход — 6 с / время атаки существа). */
-  function warlockWeakened(src, amt, opt) {
+  function warlockWeakened(src, amt, opt, type) {
     if (opt.dot || opt.refl || !src.effects) return amt;
+    /* Проклятие безрассудства: сила атаки ближнего боя +N — удар сильнее на N / 14 за секунду атаки (Creature::UpdateDamagePhysical), за ход 6 с. */
+    const rk = src.effects.find(function (f) { return f.kind === 'creckless'; });
+    if (rk && type !== 'magic' && src.atk > 0) amt *= 1 + rk.ap * CLASSIC.TURN_SECONDS / 14 / src.atk;
     const w = src.effects.find(function (f) { return f.kind === 'cweak'; }); if (!w) return amt;
     const blows = CLASSIC.TURN_SECONDS / (src.attackTime || 2) * (src.turnFrac !== undefined ? src.turnFrac : 1);
     return Math.max(0, amt - w.flat * blows);
@@ -101,6 +119,61 @@
     });
   }
   function warlockPet(st, h) { return (st.pets || []).find(function (p) { return p.owner === h.id && !p.gone; }) || null; }
+  /* Камни до боя (часть 2). Камень здоровья (Create Healthstone, ранг уровня): каждому герою отряда, число ранга × Улучшенный камень
+     здоровья (+10% за ранг, 18692…); у нескольких чернокнижников — лучший. Камень души (Create Soulstone): на лекаря, без лекаря — на себя;
+     в подземелье — раз за заход (soulstoneUsed в carry, 180; отдых обновляет, как «Ни шагу назад»). */
+  function warlockStones(st) {
+    const party = st.heroes.filter(function (x) { return !x.pet && !x.dummy && x.hp > 0; });
+    party.forEach(function (h) {
+      if (h.cls !== 'warlock' || h.neutralTraining) return;
+      const T = h.wt || {}, hs = h.skills.indexOf('healthstone') !== -1 && warlockRank(h, 'healthstone');
+      if (hs) { const amt = Math.round(hs.heal * (1 + 0.10 * (T.imphealthstone || 0))); party.forEach(function (x) { if (!(x.healthstone >= amt)) x.healthstone = amt; }); }
+      const ss = h.skills.indexOf('soulstone') !== -1 && !h.soulstoneUsed && warlockRank(h, 'soulstone');
+      if (ss) {
+        const x = party.find(function (u) { return u.role === 'heal' && !u.soulstone; }) || (h.soulstone ? null : h); if (!x) return;
+        x.soulstone = { hp: ss.hp, mana: ss.resMana, src: h.id };
+        x.effects.push({ kind: 'soulstone', permanent: true, turns: 999, src: h.id, name: 'Воскрешение камнем души', icon: SKILLS.soulstone.icon, desc: 'Погибнув, встаёт с ' + ss.hp + ' здоровья и ' + ss.resMana + ' маны' });
+      }
+    });
+  }
+  /* Камень здоровья в ход героя (step, 170): здоровья меньше 35% — восстанавливает число ранга; раз за бой, хода не тратит (предмет). */
+  function warlockStoneUse(st, u) {
+    if (!(u.healthstone > 0) || u.hp <= 0 || stunned(u) || pct(u) >= WARLOCK_CLASSIC.stoneHp || !alive(st.enemies).length) return;
+    const eff = Math.min(Math.round(u.healthstone), u.maxHp - u.hp); u.healthstone = 0; u.hp += eff;
+    if (u.stats) u.stats.heal += eff;
+    emit(st, { t: 'heal', src: u.id, tgt: u.id, amt: eff, crit: false, hot: false, fx: 'Камень здоровья' }); log(st, u.name + ': «Камень здоровья» — +' + eff + ' здоровья', 'good');
+  }
+  /* Камень души: погибший герой встаёт в конце хода, в котором погиб (step, 170) — здоровье и мана ранга (мана — в единицах игры героя). */
+  function warlockSoulstones(st) {
+    st.heroes.forEach(function (u) {
+      const ss = u.soulstone; if (!ss || u.hp > 0 || u.pet || u.dummy) return;
+      u.soulstone = null; u.hp = Math.min(u.maxHp, ss.hp); u.effects = []; u.cd = u.cd || {};
+      if (u.maxMana) u.mana = Math.min(u.maxMana, ss.mana * (u.manaUnit || 1));
+      const w = byId(st, ss.src); if (w) w.soulstoneUsed = true;
+      st.enemies.forEach(function (e) { if (e.threat) delete e.threat[u.id]; });
+      emit(st, { t: 'revive', id: u.id }); log(st, u.name + ': «Камень души» — снова в бою', 'good');
+    });
+  }
+  /* Связка души (19028): доля урона врага по чернокнижнику уходит демону, пока демон жив; демон не умирает от неё раньше, чем мог бы
+     (весь остаток — ему, если доля больше его здоровья, демон гибнет). Возвращает урон, оставшийся чернокнижнику. */
+  function warlockSoulLink(st, src, tgt, amt) {
+    const l = tgt.soulLink, p = l && warlockPet(st, tgt); if (!p || p.hp <= 0 || !(amt > 0)) return amt;
+    const take = Math.min(p.hp, Math.round(amt * l.share / 100)); if (!take) return amt;
+    p.hp -= take; if (p.stats) p.stats.taken += take;
+    emit(st, { t: 'dmg', src: src.id, tgt: p.id, amt: take, absorbed: 0, crit: false, dot: false, auto: false, fx: SKILLS.soullink.name });
+    if (p.hp <= 0) { kill(st, p); warlockUnlink(tgt, p); }
+    return amt - take;
+  }
+  function warlockUnlink(h, p) { h.soulLink = null; if (p) p.petDmg = undefined; h.effects = h.effects.filter(function (f) { return f.kind !== 'soullink'; }); }
+  function warlockLink(h, p) {
+    const r = warlockRank(h, 'soullink'); h.soulLink = { share: r.share, dmg: r.dmg }; p.petDmg = 1 + r.dmg / 100;
+    h.effects = h.effects.filter(function (f) { return f.kind !== 'soullink'; });
+    h.effects.push({ kind: 'soullink', permanent: true, turns: 999, src: h.id, name: SKILLS.soullink.name, icon: SKILLS.soullink.icon, desc: r.share + '% урона по чернокнижнику берёт демон, оба наносят на ' + r.dmg + '% больше' });
+  }
+  /* Снижение брони цели Проклятием безрассудства (armorAfterSunder, 220). */
+  function warlockArmorCut(t) { const f = t.effects && t.effects.find(function (x) { return x.kind === 'creckless'; }); return f ? f.armor : 0; }
+  /* Изгнание: цель неуязвима (damage, 120). */
+  function banished(u) { return !!(u.effects && u.effects.some(function (f) { return f.banish; })); }
   /* Начало боя (после питомцев, 110): Шкура демона / Демонический доспех, Демоническое облачение, таланты на демона, Мастер-демонолог. */
   function warlockClassicSetup(st) {
     st.heroes.forEach(function (h) {
@@ -124,6 +197,7 @@
       if (T.impsuccubus) { mul.plash = 1 + 0.10 * T.impsuccubus; mul.pseduction = 1 + 0.10 * T.impsuccubus; } /* Улучшенный суккуб: Плеть боли +10% за ранг, Соблазн дольше на 10% за ранг (090: длительность) */
       if (T.implash) cd.plash = 3 * T.implash;
       p.skillMul = mul; p.castCut = cast; p.cdCut = cd;
+      if (T.soullink && h.skills.indexOf('soullink') !== -1) warlockLink(h, p); /* Связка души — с начала боя (перебаф «а») */
       /* Мастер-демонолог (Classic 23785…): и чернокнижнику, и демону, пока демон жив. */
       if (T.masterdemo) [h, p].forEach(function (u) {
         if (p.spec === 'imp') u.threatMult = (u.threatMult || 1) * (1 - 0.04 * T.masterdemo);
@@ -132,6 +206,27 @@
         if (p.spec === 'felhunter') { u.resist = Object.assign({}, u.resist); RESIST_SCHOOLS.forEach(function (s) { u.resist[s] = (u.resist[s] || 0) + Math.round(0.2 * T.masterdemo * h.level); }); }
       });
     });
+  }
+  /* Демоническое жертвоприношение (18788): демон уходит, чернокнижнику — бафф демона до конца боя (30 мин Classic; новый призыв его снимает —
+     ИИ после жертвы не призывает). Бес — огонь +15%, суккуб — Тьма +15%, демон Бездны — 3% здоровья, охотник Скверны — 2% маны за 4 с. */
+  function warlockSacrifice(st, h, p) {
+    const r = warlockRank(h, 'sacrifice'), per = CLASSIC.TURN_SECONDS / r.period, names = { imp: 'Горящее желание', voidwalker: 'Выносливость скверны', succubus: 'Прикосновение Тени', felhunter: 'Энергия Скверны' };
+    if (h.soulLink) warlockUnlink(h, p);
+    p.hp = 0; p.gone = true; p.dead = true; delete p.channel; emit(st, { t: 'death', id: p.id });
+    const nm = names[p.spec] || SKILLS.sacrifice.name, eff = { permanent: true, turns: 999, src: h.id, name: nm, icon: SKILLS.sacrifice.icon };
+    if (p.spec === 'imp') h.sacrifice = { school: 'fire', pct: r.fire };
+    else if (p.spec === 'succubus') h.sacrifice = { school: 'shadow', pct: r.shadow };
+    else if (p.spec === 'felhunter') h.sacrifice = { mana: r.manaRegen / 100 * per };
+    else h.sacrifice = { hp: true };
+    if (h.sacrifice.hp) h.effects.push(Object.assign(eff, { kind: 'hot', amt: h.maxHp * r.hpRegen / 100 * per, desc: r.hpRegen + '% здоровья раз в ' + r.period + ' с' }));
+    else h.effects.push(Object.assign(eff, { kind: 'sacrifice', desc: h.sacrifice.mana ? r.manaRegen + '% маны раз в ' + r.period + ' с' : (h.sacrifice.school === 'fire' ? 'Урон огнём' : 'Урон Тьмой') + ' +' + h.sacrifice.pct + '%' }));
+    emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + SKILLS.sacrifice.name + '» — ' + p.name + ' отдан в жертву', 'skill');
+  }
+  /* Призыв в бою: демон возвращается с полным здоровьем и маной (новый демон Classic), угроза к нему — с нуля. */
+  function warlockSummoned(st, h, p) {
+    p.hp = p.maxHp; p.pw = p.maxPw; p.dead = false; p.effects = []; p.cd = {}; delete p.channel;
+    st.enemies.forEach(function (e) { if (e.threat) delete e.threat[p.id]; });
+    emit(st, { t: 'revive', id: p.id }); log(st, h.name + ': «' + SKILLS[WARLOCK_CLASSIC.summon[p.spec]].name + '» — ' + p.name + ' снова в бою', 'good');
   }
   /* Один ИИ чернокнижника. Порядок: свои беды (Лик смерти, Похищение жизни, Вой ужаса, Страх по врагу вплотную) → мана (Жизнеотвод, Тёмный союз)
      → демон (Канал здоровья) → по площади (Огненный ливень, Адское пламя) → добивание (Ожог Тьмы, Похищение души) → проклятие → ДоТы
@@ -176,6 +271,10 @@
     const scareable = function (e) { return !e.boss && !hasEff(e, 'stun') && !heldOff(e); };
     const myCurse = function (x) { return x.effects.find(function (f) { return f.src === h.id && f.curse; }); };
     const tap = function () { const r = R('lifetap'); return warlockNum(h, r.tap) * (1 + 0.10 * (T.implifetap || 0)) * (h.manaUnit || 1); };
+    const lifeTap = function () {
+      if (!sk('lifetap') || pct(h) <= WARLOCK_CLASSIC.tapHp) return false;
+      const r = R('lifetap'), n = warlockNum(h, r.tap); go('lifetap'); h.hp = Math.max(1, h.hp - n); h.mana = Math.min(h.maxMana, h.mana + tap()); emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + SKILLS.lifetap.name + '» — ' + n + ' здоровья в ману', 'skill'); return true;
+    };
     /* Свои беды. Лик смерти: здоровья мало — урон, лечение на весь урон, враг (не босс) в ужасе 3 с. */
     if (sk('deathcoil') && pct(h) < WARLOCK_CLASSIC.coilHp && attackers.length) {
       const x = close[0] || attackers[0], r = R('deathcoil'); go('deathcoil');
@@ -194,6 +293,13 @@
       const e = near[0], r = R('fear'); go('fear');
       addEffect(e, { kind: 'stun', fear: true, warlockFear: true, sec: r.secs, src: h.id, name: SKILLS.fear.name, icon: SKILLS.fear.icon }); emit(st, { t: 'debuff', tgt: e.id }); log(st, e.name + ' в страхе убегает', 'skill'); return;
     }
+    /* Защита от темной магии: чернокнижника бьёт враг с уроном Тьмой (школа врага, 205), щита ещё нет. */
+    if (sk('shadowward') && !h.effects.some(function (f) { return f.kind === 'shield' && f.school === 'shadow'; }) && attackers.some(function (e) { return ENEMIES[e.key] && ENEMIES[e.key].school === 'shadow'; })) {
+      const r = R('shadowward'); go('shadowward'); addEffect(h, { kind: 'shield', school: 'shadow', amt: r.ward, sec: r.secs, src: h.id, name: SKILLS.shadowward.name, icon: SKILLS.shadowward.icon }); emit(st, { t: 'buff', tgt: h.id }); return;
+    }
+    /* Изгнание: второй враг — демон или элементаль (не босс, не цель отряда); одно изгнание за раз (Classic). */
+    const ban = sk('banish') && foes.length >= 2 && !foes.some(banished) ? foes.filter(function (e) { return !e.boss && e !== t && (creatureOf(e) === 'demon' || creatureOf(e) === 'elemental') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    if (ban) { const r = R('banish'); go('banish'); addEffect(ban, { kind: 'stun', banish: true, sec: r.secs, src: h.id, name: SKILLS.banish.name, icon: SKILLS.banish.icon }); emit(st, { t: 'debuff', tgt: ban.id }); log(st, h.name + ': «' + SKILLS.banish.name + '» — ' + ban.name + ' изгнан', 'skill'); return; }
     /* Похищение жизни: чернокнижника бьют, здоровья меньше половины. */
     if (attackers.length && pct(h) < WARLOCK_CLASSIC.drainHp && sk('drainlife') && !h.chan) {
       const x = close[0] || attackers[0]; go('drainlife'); if (!landed('drainlife', x)) return;
@@ -203,8 +309,31 @@
     /* Мана: Тёмный союз (мана демона), Жизнеотвод (здоровье в ману, пока здоровья больше половины). */
     if (h.maxMana && h.mana < h.maxMana * WARLOCK_CLASSIC.tapMana) {
       if (petUp && sk('darkpact') && pet.pw >= warlockNum(h, R('darkpact').drain)) { const n = warlockNum(h, R('darkpact').drain); go('darkpact'); pet.pw -= n; h.mana = Math.min(h.maxMana, h.mana + n * (h.manaUnit || 1)); emit(st, { t: 'buff', tgt: h.id }); return; }
-      if (sk('lifetap') && pct(h) > WARLOCK_CLASSIC.tapHp) { const r = R('lifetap'), n = warlockNum(h, r.tap); go('lifetap'); h.hp = Math.max(1, h.hp - n); h.mana = Math.min(h.maxMana, h.mana + tap()); emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + SKILLS.lifetap.name + '» — ' + n + ' здоровья в ману', 'skill'); return; }
+      /* Похищение маны: враг с маной Classic (creature mana, 110) и чернокнижника не бьют вплотную — мана без здоровья; иначе Жизнеотвод. */
+      const dm = R('drainmana'), mt = dm && sk('drainmana') && !h.chan && !close.length ? foes.filter(function (e) { return e.mana >= warlockNum(h, dm.over) * dm.over.ticks && !heldOff(e); }).sort(function (a, b) { return b.mana - a.mana; })[0] : null;
+      if (mt) {
+        go('drainmana'); if (!landed('drainmana', mt)) return;
+        channel(st, h, 'drainmana', function () {
+          if (mt.hp <= 0 || !(mt.mana > 0)) return false;
+          const n = Math.min(mt.mana, warlockNum(h, dm.over)); mt.mana -= n; h.mana = Math.min(h.maxMana, h.mana + n * (h.manaUnit || 1));
+          if (T.impdrainmana) damage(st, h, mt, 1, { type: 'magic', skill: 'drainmana', flat: n * 0.15 * T.impdrainmana, noCrit: true, noMiss: true }); /* Улучшенное похищение маны: 15% за ранг */
+        });
+        return;
+      }
+      if (lifeTap()) return;
     }
+    /* Демоническое жертвоприношение: демон почти погиб — отдать его в жертву (бафф до конца боя), а не потерять. */
+    if (petUp && pct(pet) < WARLOCK_CLASSIC.sacrificeHp && sk('sacrifice')) { go('sacrifice'); warlockSacrifice(st, h, pet); return; }
+    /* Погибший демон: призыв в бою (каст 10 с — эффект сразу, время в долг хода); Господство Скверны — раз за бой. */
+    const sum = pet && !petUp && !h.sacrifice ? WARLOCK_CLASSIC.summon[pet.spec] : null;
+    if (sum) {
+      if (has('feldom') && !h.cd.feldom && !h.felDomNow) { use(st, h, 'feldom'); h.felDomNow = true; }
+      const c = warlockManaCost(h, sum);
+      if (!(c && h.maxMana && h.mana < c)) { go(sum); h.felDomNow = false; warlockSummoned(st, h, pet); return; }
+      if (lifeTap()) return; /* маны на призыв мало — Жизнеотвод, пока здоровья больше половины */
+      h.oomHit = true;
+    }
+    if (petUp && !h.soulLink && T.soullink && sk('soullink')) { go('soullink'); warlockLink(h, pet); emit(st, { t: 'buff', tgt: h.id }); return; }
     /* Канал здоровья: демон ниже 40%, у чернокнижника больше половины; здоровье — цена Classic (сразу и за секунду). */
     if (petUp && pct(pet) < WARLOCK_CLASSIC.funnelPet && pct(h) > WARLOCK_CLASSIC.funnelHp && sk('healthfunnel') && !h.chan) {
       const r = R('healthfunnel'), per = warlockNum(h, r.heal) * (1 + 0.10 * (T.imphealthfunnel || 0)); go('healthfunnel'); h.hp = Math.max(1, h.hp - r.cost);
@@ -229,21 +358,31 @@
     if (sk('shadowburn') && burn && (pct(t) < 0.2 || t.hp < warlockNum(h, burn.direct.max) * 1.1)) { go('shadowburn'); hit('shadowburn', t, P.shadowburn.d); return; }
     const soul = R('drainsoul');
     if (sk('drainsoul') && !t.boss && !h.chan && t.hp < warlockNum(h, soul.over) * 0.5 && pct(t) < 0.25) {
-      go('drainsoul'); if (!landed('drainsoul', t)) return; channel(st, h, 'drainsoul', function (f) { if (t.hp <= 0) return false; hit('drainsoul', t, P.drainsoul.d * f, { noCrit: true, noMiss: true }); });
+      go('drainsoul'); if (!landed('drainsoul', t)) return;
+      channel(st, h, 'drainsoul', function (f) {
+        if (t.hp <= 0) return false; hit('drainsoul', t, P.drainsoul.d * f, { noCrit: true, noMiss: true });
+        if (t.hp <= 0 && T.impdrainsoul && st.rnd() < 0.5 * T.impdrainsoul) addEffect(h, { kind: 'soulregen', sec: 10, src: h.id, name: SKILLS.drainsoul.name, icon: SKILLS.drainsoul.icon }); /* Улучшенное похищение души: 18371, 10 с */
+      });
       return;
     }
     /* Проклятие — одно на врага от чернокнижника. Босс: Проклятие рока (60 ур.), Тьмы или стихий — по школе чернокнижника (Разрушение — огонь);
        иначе Проклятие агонии (Слабость — пока агонии нет), если враг проживёт ещё несколько ударов; Усиление проклятия — перед агонией или слабостью. */
+    /* Проклятие изнеможения: обычный враг идёт к чернокнижнику — подойдёт на ход позже (замедление, 160); проклятие на нём одно. */
+    const slowMe = sk('exhaustion') ? foes.find(function (e) { return e.aggro === h.id && e.approach > 0 && !e.approachSlowed && !e.boss && !myCurse(e) && !heldOff(e); }) : null;
+    if (slowMe) { const r = R('exhaustion'); go('exhaustion'); addEffect(slowMe, { kind: 'slow', curse: true, amt: (r.slow + 5 * (T.impexhaustion || 0)) / 100, sec: r.secs, src: h.id, name: SKILLS.exhaustion.name, icon: SKILLS.exhaustion.icon }); emit(st, { t: 'debuff', tgt: slowMe.id }); return; }
     const lives = t.boss || foes.length >= 2 || t.hp > h.atkBase * WARLOCK_CLASSIC.curseHits;
     if (lives && !myCurse(t)) {
       const fire = h.spec === 'destro';
-      const doomR = R('doom'), bossCurse = t.boss ? (sk('doom') && t.hp > warlockNum(h, doomR.direct.max) * 2 ? 'doom' : fire && sk('elements') ? 'elements' : !fire && sk('cshadow') ? 'cshadow' : null) : null;
+      /* Проклятие безрассудства на босса — когда в отряде два и больше физических бойца (броня ниже, Classic: проклятие для группы с оружием). */
+      const phys = others.filter(function (x) { return x.type === 'phys' && x.role !== 'heal'; }).length >= WARLOCK_CLASSIC.recklessPhys;
+      const doomR = R('doom'), bossCurse = t.boss ? (sk('doom') && t.hp > warlockNum(h, doomR.direct.max) * 2 ? 'doom' : phys && sk('creckless') ? 'creckless' : fire && sk('elements') ? 'elements' : !fire && sk('cshadow') ? 'cshadow' : null) : null;
       const c = bossCurse || (sk('agony') ? 'agony' : has('agony') ? null : sk('weakness') ? 'weakness' : null);
       if (c) {
         if ((c === 'agony' || c === 'weakness') && sk('amplify')) { go('amplify'); h.amplNow = true; return; } /* Усиление проклятия хода не тратит в Classic — здесь 1,5 с общей перезарядки */
         const r = R(c), amp = h.amplNow ? 1 + R('amplify').pct / 100 : 1; h.amplNow = false; go(c);
         if (c === 'agony') { dotOn('agony', t); const f = t.effects[t.effects.length - 1]; f.curse = true; f.mult *= amp; }
         else if (c === 'weakness') { addEffect(t, { kind: 'cweak', curse: true, flat: warlockNum(h, r.reduce) * amp * (1 + [0, 0.06, 0.13, 0.20][T.impweakness || 0]), sec: r.secs, src: h.id, name: SKILLS.weakness.name, icon: SKILLS.weakness.icon }); emit(st, { t: 'debuff', tgt: t.id }); }
+        else if (c === 'creckless') { addEffect(t, { kind: 'creckless', curse: true, ap: r.ap, armor: r.armor, sec: r.secs, src: h.id, name: SKILLS.creckless.name, icon: SKILLS.creckless.icon }); t.effects = t.effects.filter(function (f) { return !(f.kind === 'stun' && f.fear); }); emit(st, { t: 'debuff', tgt: t.id }); }
         else if (c === 'doom') { addEffect(t, { kind: 'dot', doom: true, curse: true, mult: 0, sec: r.delay, dur: r.delay, src: h.id, skill: 'doom', name: SKILLS.doom.name, icon: SKILLS.doom.icon }); emit(st, { t: 'debuff', tgt: t.id }); }
         else { addEffect(t, { kind: 'cschool', curse: true, schools: WARLOCK_CLASSIC.curseSchools[c], pct: r.pct, resist: warlockNum(h, r.resist), sec: r.secs, src: h.id, name: SKILLS[c].name, icon: SKILLS[c].icon }); emit(st, { t: 'debuff', tgt: t.id }); }
         return;

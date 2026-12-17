@@ -17,7 +17,7 @@
     wolf: { name: 'Волк', icon: '🐺', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
     owl: { name: 'Сова', icon: '🦉', type: 'phys', hunter: true, skills: ['pgrowl', 'pclaw', 'pscreech'], auto: { name: 'Удар', icon: '🦷' } },
   };
-  const PET_GCD = 1.5, PET_REVIVE = { turns: 3, hp: 0.5 };
+  const PET_GCD = 1.5;
   /* Уровень, с которого питомец есть: классовый квест Classic, дающий призыв (quest_template; бес 1, демон Бездны 10, суккуб 20,
      охотник Скверны 30, приручение охотника 10). Выбор демона ограничен им (владелец 2026-12-16), квесты на демонов — потом (PLAN). */
   Object.keys(PETS).forEach(function (k) { PETS[k].level = CLASSIC.petSummonLevel(k); });
@@ -90,7 +90,7 @@
       maxHp, hp: maxHp, atk: b.perTurn * (1 + pb), spellSpread: (b.maxDamage - b.minDamage) / (b.maxDamage + b.minDamage), armor: 0, armorValue: b.armor, healSpread: 0 /* тики Поглощения теней ровные, как в Classic */, dodgeBase: CLASSIC.CREATURE_AVOIDANCE.dodge / 100,
       spd: HERO_SPEED, crit: CLASSIC.CREATURE_AVOIDANCE.crit / 100, threatMult: 1, type: d.type, healPow: 0, attackTime: b.attackTime, body: b,
       pwType: focus ? 'focus' : 'mana', maxPw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, pw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, baseMana: b.mana,
-      skills: d.skills.filter(function (s) { return CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
+      skills: d.skills.filter(function (s) { return CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false };
     const pr = d.skills.indexOf('pprowl') !== -1 && CLASSIC.petSpellRank('pprowl', owner.level); if (pr) p.prowl = pr.pct; /* Крадущийся зверь включён до боя (24450…) */
     st.pets.push(p);
     return p;
@@ -99,14 +99,9 @@
     (st.pets || []).forEach(function (p) {
       if (p.owner !== owner.id || p.gone) return;
       if (p.hp > 0) { p.dead = false; return; }
-      if (!p.dead && owner.cls === 'hunter') { p.dead = true; delete p.channel; log(st, p.name + ' погиб', 'info'); return; } /* охотник 1.12: питомца возвращает только Воскрешение питомца (982, 228) */
-      if (p.dead && owner.cls === 'hunter') return;
-      if (!p.dead) { p.dead = true; delete p.channel; p.reviveIn = PET_REVIVE.turns; log(st, p.name + ' погиб и вернётся через ' + PET_REVIVE.turns + ' хода', 'info'); return; }
-      p.reviveIn--;
-      if (p.reviveIn <= 0) {
-        p.hp = Math.round(p.maxHp * PET_REVIVE.hp); p.dead = false; p.effects = []; p.cd = {};
-        emit(st, { t: 'revive', id: p.id }); log(st, p.name + ' возвращается в бой', 'good');
-      }
+      if (p.dead) return;
+      /* Classic 1.12: погибшего питомца охотника возвращает Воскрешение питомца (982, 228), демона — призыв чернокнижника в бою (229). */
+      p.dead = true; delete p.channel; if (owner.soulLink) warlockUnlink(owner, p); log(st, p.name + ' погиб', 'info');
     });
   }
   function petRoll(st, r, lv) { const lo = CLASSIC.rankAmount(r.min, lv), hi = CLASSIC.rankAmount(r.max, lv); return lo + st.rnd() * (hi - lo); }

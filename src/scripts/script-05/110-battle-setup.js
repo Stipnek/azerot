@@ -88,8 +88,10 @@
       const c = opts.carry[i]; if (!c) return;
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
       if (c.lastStandUsed) { h.lastStandUsed = true; h.cd.laststand = 99; } /* «Ни шагу назад» — раз за подземелье */
+      if (c.soulstoneUsed) h.soulstoneUsed = true; /* камень души — раз за заход (229) */
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
     });
+    warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
     ENCOUNTERS[opts.encounter].enemies.forEach(function (key) { spawnEnemy(st, key); });
     if (opts.test) setupTest(st, opts.test);
     st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) st.enemies.forEach(function (e) { e.threat[h.id] = 40; }); });
@@ -160,7 +162,7 @@
     const hp = cr ? cr.health : Math.round(d.hp * ef * 1.08);
     const e = {
       id: 'e' + (st.uid++), side: 'enemy', key, name: d.name, icon: d.icon, boss: !!d.boss, creature: d.creature, resist: d.resist ? Object.assign({}, d.resist) : null, immune: d.immune ? Object.assign({}, d.immune) : null,
-      maxHp: hp, hp: hp, atk: cr ? cr.perTurn : d.atk * ef * 1.06, armor: cr ? 0 : d.armor, armorValue: cr ? cr.armor : 0, classicCreature: cr ? cr.real : false, meleeAP: cr ? cr.meleeAP : 0, attackTime: cr ? cr.attackTime : 2, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
+      maxHp: hp, hp: hp, atk: cr ? cr.perTurn : d.atk * ef * 1.06, armor: cr ? 0 : d.armor, armorValue: cr ? cr.armor : 0, classicCreature: cr ? cr.real : false, meleeAP: cr ? cr.meleeAP : 0, mana: cr ? cr.mana : 0 /* мана существа Classic: её забирает Похищение маны (229); враги заклинаний пока не читают */, attackTime: cr ? cr.attackTime : 2, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
       eskills: d.skills || [], phases: d.phases || [], onDeath: d.onDeath || null,
       cd: {}, effects: [], tm: st.rnd() * 150, threat: {}, aggro: null, flags: {},
     };
