@@ -7,7 +7,7 @@
      в ходах — вверх (12 с = 2 хода). Тип: imp — заклинатель (Огненная стрела, ближнего боя нет: держится на расстоянии), остальные — ближний бой. */
   const PETS = {
     imp: { name: 'Бес', icon: '👿', type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненная стрела', icon: '🔥' } },
-    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
+    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'psuffering', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
     felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: 'Укус', icon: '🦷' } },
     succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
     wolf: { name: 'Волк', icon: '🐺', type: 'phys', skills: ['pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
@@ -20,8 +20,9 @@
   Object.assign(SKILLS, {
     pfireball: { name: 'Огненная стрела', icon: '🔥', cd: petCd('pfireball'), text: 'Огонь: урон ранга Classic, каст 2 с — до 3 за ход, пока есть мана' },
     pfireshield: { name: 'Огненный щит', icon: '🛡️', cd: petCd('pfireshield'), text: 'На хозяине 3 мин: каждый удар ближнего боя по нему наносит ударившему урон огнём ранга (с 14 ур.)' },
-    ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по цели, без урона (с 10 ур.)' },
-    pconsume: { name: 'Поглощение теней', icon: '🌑', cd: petCd('pconsume'), text: 'Восстанавливает здоровье за 10 с; как в Classic, только вне боя (с 18 ур.)' },
+    ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по врагу, что бьёт не танка; без урона (с 10 ур.)' },
+    psuffering: { name: 'Страдание', icon: '😖', cd: petCd('psuffering'), text: 'Угроза ранга Classic по всем врагам, что бьют не танка; без урона (с 24 ур.)' },
+    pconsume: { name: 'Поглощение теней', icon: '🌑', cd: petCd('pconsume'), text: 'Канал 10 с: лечит себя на ранг Classic; в бою — когда меньше половины ХП (с 18 ур.)' },
     pspelllock: { name: 'Запрет чар', icon: '🚫', cd: petCd('pspelllock'), text: 'Немота на 3 с (с 36 ур.)' },
     ptainted: { name: 'Порченая кровь', icon: '🩸', cd: petCd('ptainted'), text: 'На себя на 1 мин: ударивший вплотную теряет силу атаки ранга на 10 с, до 5 раз (с 32 ур.)' },
     pseduction: { name: 'Соблазн', icon: '💋', cd: petCd('pseduction'), text: 'Гуманоид не действует 15 с, урон снимает (с 26 ур.)' },
@@ -76,7 +77,7 @@
     const pb = protoPetBonus(st, owner), b = CLASSIC.pet(key, owner.level), focus = key === 'wolf';
     const maxHp = Math.round(b.health * (1 + pb));
     const p = { id: 'p' + (st.uid++), side: 'hero', pet: true, owner: owner.id, ownerCls: owner.cls, level: owner.level, cls: 'pet', spec: key, ai: 'pet_' + key, name: d.name, specName: 'питомец', icon: d.icon, role: 'dd',
-      maxHp, hp: maxHp, atk: b.perTurn * (1 + pb), spellSpread: (b.maxDamage - b.minDamage) / (b.maxDamage + b.minDamage), armor: 0, armorValue: b.armor, dodgeBase: CLASSIC.CREATURE_AVOIDANCE.dodge / 100,
+      maxHp, hp: maxHp, atk: b.perTurn * (1 + pb), spellSpread: (b.maxDamage - b.minDamage) / (b.maxDamage + b.minDamage), armor: 0, armorValue: b.armor, healSpread: 0 /* тики Поглощения теней ровные, как в Classic */, dodgeBase: CLASSIC.CREATURE_AVOIDANCE.dodge / 100,
       spd: HERO_SPEED, crit: CLASSIC.CREATURE_AVOIDANCE.crit / 100, threatMult: 1, type: d.type, healPow: 0, attackTime: b.attackTime, body: b,
       pwType: focus ? 'focus' : 'mana', maxPw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, pw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, baseMana: b.mana,
       skills: d.skills.filter(function (s) { return CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false, reviveIn: 0 };
@@ -87,7 +88,7 @@
     (st.pets || []).forEach(function (p) {
       if (p.owner !== owner.id || p.gone) return;
       if (p.hp > 0) { p.dead = false; return; }
-      if (!p.dead) { p.dead = true; p.reviveIn = PET_REVIVE.turns; log(st, p.name + ' погиб и вернётся через ' + PET_REVIVE.turns + ' хода', 'info'); return; }
+      if (!p.dead) { p.dead = true; delete p.channel; p.reviveIn = PET_REVIVE.turns; log(st, p.name + ' погиб и вернётся через ' + PET_REVIVE.turns + ' хода', 'info'); return; }
       p.reviveIn--;
       if (p.reviveIn <= 0) {
         p.hp = Math.round(p.maxHp * PET_REVIVE.hp); p.dead = false; p.effects = []; p.cd = {};
@@ -124,9 +125,28 @@
         while (r && alive(st.enemies).length && usep('pfireball', r)) spell('pfireball', r, target(), 'magic');
         return; /* бес не бьёт вплотную: держится на расстоянии и кастует (Classic) */
       }
-      case 'voidwalker': { /* Поглощение теней в Classic — только вне боя: в бою не применяется (вопрос владельцу) */
-        const r = rankOf('ptorment'), t = target();
-        if (r && t && t.aggro !== p.id && usep('ptorment', r)) { addThreat(t, p, r.threat); refreshAggro(st, t); emit(st, { t: 'debuff', tgt: t.id }); }
+      case 'voidwalker': {
+        /* Поглощение теней (владелец 2026-12-16, вариант 2): в Classic — только вне боя; у нас и в бою, когда здоровья меньше половины.
+           Числа ранга Classic: канал 10 с, тик раз в 2 с, мана один раз в начале; канал идёт через ход (6 с + 4 с), урон его не сбивает. */
+        const cs = rankOf('pconsume');
+        if (!p.channel && cs && p.hp < p.maxHp * 0.5 && p.pw >= petCost(p, cs)) { p.pw -= petCost(p, cs); p.cd.pconsume = SKILLS.pconsume.cd; p.channel = { ticks: Math.round(cs.secs / cs.period), tick: cs.tick, period: cs.period }; emit(st, { t: 'skill', src: p.id, skill: 'pconsume' }); }
+        if (p.channel) {
+          const n = Math.min(p.channel.ticks, Math.floor(left / p.channel.period + 1e-9));
+          for (let i = 0; i < n; i++) heal(st, p, p, p.channel.tick, { hot: true, noCrit: true, fx: SKILLS.pconsume.name });
+          p.channel.ticks -= n; left -= n * p.channel.period; casting += n * p.channel.period;
+          if (p.channel.ticks > 0) return; /* весь ход в канале */
+          delete p.channel;
+        }
+        /* Мучение и Страдание — угроза ранга Classic, не принудительный таунт. Владелец 2026-12-17: в отряде с танком демон не срывает агро
+           с танка (как в Classic, где в группе Мучение выключают) — берёт только врагов, что бьют не танка; без танка демон и есть танк. */
+        const onTank = function (e) { const a = e.aggro && byId(st, e.aggro); return !!(a && a.role === 'tank' && !a.pet && a.hp > 0); };
+        const loose = foes.filter(function (e) { return e.aggro !== p.id && !onTank(e); });
+        const taunt = function (s, r, list) { if (usep(s, r)) list.forEach(function (e) { addThreat(e, p, r.threat); refreshAggro(st, e); emit(st, { t: 'debuff', tgt: e.id }); }); };
+        const su = rankOf('psuffering');
+        if (su && loose.length >= 2) taunt('psuffering', su, loose);
+        const r = rankOf('ptorment'), left2 = loose.filter(function (e) { return e.aggro !== p.id; });
+        const t = left2.filter(function (e) { return owner && e.aggro === owner.id; })[0] || left2.sort(function (a, b) { return b.atk - a.atk; })[0];
+        if (r && t) taunt('ptorment', r, [t]);
         break;
       }
       case 'felhunter': {

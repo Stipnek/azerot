@@ -985,7 +985,7 @@ PET_STAT_COLS = ('hp', 'mana', 'armor', 'str', 'agi', 'sta', 'inte', 'spi')
 PET_SUMMON = {'imp': 688, 'voidwalker': 697, 'succubus': 712, 'felhunter': 691, 'wolf': 23356}
 PET_SPELLS = {
     'pfireball': ('Pet - Imp', 'Firebolt', 'range'), 'pfireshield': ('Pet - Imp', 'Fire Shield', 'strike'),
-    'ptorment': ('Pet - Voidwalker', 'Torment', 'threat'), 'pconsume': ('Pet - Voidwalker', 'Consume Shadows', 'over'),
+    'ptorment': ('Pet - Voidwalker', 'Torment', 'threat'), 'psuffering': ('Pet - Voidwalker', 'Suffering', 'threat'), 'pconsume': ('Pet - Voidwalker', 'Consume Shadows', 'over'),
     'pspelllock': ('Pet - Felhunter', 'Spell Lock', 'silence'), 'ptainted': ('Pet - Felhunter', 'Tainted Blood', 'taint'), 'pseduction': ('Pet - Succubus', 'Seduction', 'cost'),
     'plash': ('Pet - Succubus', 'Lash of Pain', 'hit'), 'pbite': ('Pet - Wolf', 'Bite', 'range'), 'phowl': ('Pet - Wolf', 'Furious Howl', 'range'),
 }
