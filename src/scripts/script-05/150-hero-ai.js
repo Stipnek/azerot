@@ -2,11 +2,12 @@
     if (h.cls === 'warrior' && !h.pet && !h.dummy) return warriorTurn(st, h);
     if (h.cls === 'priest' && !h.pet && !h.dummy) return priestTurn(st, h); /* шаг 4: один ИИ жреца (225-priest-classic.js) */
     if (h.cls === 'paladin' && !h.pet && !h.dummy) return paladinTurn(st, h); /* паладин 1.12: один ИИ на все спеки (227-paladin-classic.js) */
+    if (h.cls === 'hunter' && !h.pet && !h.dummy) return hunterTurn(st, h); /* охотник 1.12 (Э7): один ИИ на все спеки и учебный набор (228-hunter-classic.js) */
     return heroActCore(st, h);
   }
   /* Шаг 3в (владелец 2026-12-03/04, «как в WoW»): кайт дальников на модели дистанции (DISTANCE, 160-enemy-ai.js). Если враг вплотную к дальнику
      и ничем не удержан, дальник своим ходом его удерживает или отходит: маг — Кольцо льда (корни 2 хода всем) или Скачок (отход сразу),
-     охотник — Подрезать крылья (замедление), чернокнижник — Страх (обычный враг убегает на 2 хода), друид — Опутывающие корни (обычный враг
+     охотник — в hunterTurn (228: Подрезать крылья, Шокирующий выстрел), чернокнижник — Страх (обычный враг убегает на 2 хода), друид — Опутывающие корни (обычный враг
      на 2 хода). Удержанного врага дальник покидает бесплатно в начале своего хода (distanceTurn); подойти снова враг может только освободившись. */
   function frostNova(st, h) {
     use(st, h, 'frostnova');
@@ -24,7 +25,6 @@
       if (sk('blink')) { use(st, h, 'blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «Скачок» — прочь от врагов', 'skill'); return true; }
       return false;
     }
-    if (h.cls === 'hunter' && sk('wingclip')) { use(st, h, 'wingclip'); damage(st, h, e, 0.8); if (e.hp > 0) addEffect(e, { kind: 'slow', amt: 0.30, turns: 3, src: h.id, name: SKILLS.wingclip.name, icon: SKILLS.wingclip.icon }); return true; }
     if (h.cls === 'warlock' && sk('fear') && !e.boss && pct(e) > 0.3) { use(st, h, 'fear'); addEffect(e, { kind: 'stun', fear: true, turns: 2, src: h.id, name: SKILLS.fear.name, icon: SKILLS.fear.icon }); emit(st, { t: 'debuff', tgt: e.id }); log(st, e.name + ' в страхе убегает', 'skill'); return true; }
     if (h.cls === 'druid' && sk('entangle') && !e.boss && pct(e) > 0.3) { use(st, h, 'entangle'); addEffect(e, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, skill: 'entangle', name: 'Опутывающие корни', icon: '🌿' }); addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: e.id }); return true; }
     return false;
@@ -203,32 +203,6 @@
         if (sk('frostnova') && multi) { frostNova(st, h); return; }
         if (sk('cone') && multi) { use(st, h, 'cone'); aoe(st, h, 0.6, { type: 'magic' }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.3, turns: 3, src: h.id, name: 'Конус холода', icon: '❄️' }); }); return; }
         if (sk('frostbolt')) { use(st, h, 'frostbolt'); damage(st, h, t, 1.2, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 3, src: h.id, name: 'Ледяная стрела', icon: '🧊' }); return; }
-        return;
-      }
-      case 'hunter_mm': {
-        if (sk('rapidfire') && !hasEff(h, 'haste', h.id) && pct(t) > 0.3) { use(st, h, 'rapidfire'); addEffect(h, { kind: 'haste', amt: 0.40, turns: 3, src: h.id, name: 'Быстрая стрельба', icon: '⏩' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('multishot') && multi) { use(st, h, 'multishot'); foes.slice().sort(function (a, b) { return a === t ? -1 : b === t ? 1 : 0; }).slice(0, 3).forEach(function (e) { damage(st, h, e, 0.8); }); return; }
-        if (sk('aimed')) { use(st, h, 'aimed'); damage(st, h, t, 2.2); return; }
-        if (sk('arcshot')) { use(st, h, 'arcshot'); damage(st, h, t, 1.2, { type: 'magic' }); return; }
-        if (sk('steady')) { use(st, h, 'steady'); damage(st, h, t, 1.0); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 2, src: h.id, name: 'Оглушающий выстрел', icon: '💫' }); return; }
-        return;
-      }
-      case 'hunter_bm': {
-        const pet = (st.pets || []).find(function (p) { return p.owner === h.id && p.hp > 0; });
-        if (sk('bwrath') && pet && !pet.effects.some(function (f) { return f.kind === 'bwrath'; })) { use(st, h, 'bwrath'); addEffect(pet, { kind: 'bwrath', turns: 3, src: h.id, name: 'Звериный гнев', icon: '😤' }); emit(st, { t: 'buff', tgt: pet.id }); return; }
-        if (sk('intimidation') && pet && !t.boss && !t.effects.some(function (f) { return f.kind === 'stun'; })) { use(st, h, 'intimidation'); addEffect(t, { kind: 'stun', turns: 2, src: pet.id, name: 'Устрашение', icon: '💢' }); emit(st, { t: 'debuff', tgt: t.id }); log(st, pet.name + ' оглушает ' + t.name, 'skill'); return; }
-        if (sk('scorpid') && !t.effects.some(function (f) { return f.kind === 'miss'; })) { use(st, h, 'scorpid'); damage(st, h, t, 0.5); if (t.hp > 0) { addEffect(t, { kind: 'miss', amt: 0.30, turns: 3, src: h.id, name: 'Укус скорпида', icon: '🦂' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
-        if (sk('arcshot')) { use(st, h, 'arcshot'); damage(st, h, t, 1.2, { type: 'magic' }); return; }
-        if (sk('steady')) { use(st, h, 'steady'); damage(st, h, t, 1.0); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 2, src: h.id, name: 'Оглушающий выстрел', icon: '💫' }); return; }
-        return;
-      }
-      case 'hunter_surv': {
-        const myDot = function (nm) { return t.effects.some(function (f) { return f.kind === 'dot' && f.name === nm && f.src === h.id; }); };
-        if (sk('immotrap') && (multi || pct(t) > 0.5)) { use(st, h, 'immotrap'); foes.forEach(function (e) { addEffect(e, { kind: 'dot', mult: 0.35, turns: 3, src: h.id, skill: 'immotrap', name: 'Огненная ловушка', icon: '🔥' }); }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('serpent') && (dt = dotTarget(st, h, 'Укус змеи', 5))) { use(st, h, 'serpent'); damage(st, h, dt, 0.4); if (dt.hp > 0) { addEffect(dt, { kind: 'dot', mult: 0.3, turns: 5, src: h.id, skill: 'serpent', name: 'Укус змеи', icon: '🐍' }); emit(st, { t: 'debuff', tgt: dt.id }); } return; }
-        if (sk('wingclip') && !t.boss && !t.effects.some(function (f) { return f.kind === 'slow' && f.src === h.id; })) { use(st, h, 'wingclip'); damage(st, h, t, 0.8); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.30, turns: 3, src: h.id, name: 'Подрезать крылья', icon: '🪽' }); return; }
-        if (sk('raptor')) { use(st, h, 'raptor'); damage(st, h, t, 1.5); return; }
-        if (sk('steady')) { use(st, h, 'steady'); damage(st, h, t, 1.0); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 2, src: h.id, name: 'Оглушающий выстрел', icon: '💫' }); return; }
         return;
       }
       case 'rogue_combat': {

@@ -165,9 +165,10 @@ ok('owner 2026-12-05 (Goldtooth): no retreat from a slowed enemy that is still a
   e.approach = 0;
   assert.ok(heroTurn(st, h).some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'retreat once it is in melee');
 });
-ok('owner 2026-12-05: Оглушающий выстрел has a 3-turn cooldown (Concussive Shot in Classic: 12 s)', () => {
-  assert.equal(B.SKILLS.steady.cd, 3);
-  const { st, h } = solo('hunter', 'bm', 1); let casts = 0, last = -9, g = 0;
+ok('Э7: Шокирующий выстрел (Concussive Shot 5116, trainer 8) — Classic cooldown 12 s, on an enemy walking up to the hunter', () => {
+  assert.equal(B.skillCooldown('steady').sec, 12);
+  const st = battle([{ cls: 'hunter', spec: 'bm', level: 8, main: true, weapons: { ranged: { dmg: [6, 12], speed: 2.8, weaponType: 'bow', twoHand: false } } }], 'gnolls', 3), h = st.heroes[0]; let casts = 0, last = -9, g = 0; /* Classic: a shot needs a ranged weapon */
+  st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; });
   while (!st.over && g++ < 200) { const before = h.cd.steady || 0; B.step(st); if ((h.cd.steady || 0) > before) { assert.ok(st.actions - last > 1, 'not on consecutive turns'); last = st.actions; casts++; } }
   assert.ok(casts >= 1, 'used');
 });

@@ -596,10 +596,8 @@ SPELL_CHAINS = {
     'sealcrusader': (21082, 'cost'), 'sealjustice': (20164, 'cost'), 'seallight': (20165, 'cost'), 'sealwisdom': (20166, 'cost'),
     'divprot': (498, 'cost'), 'divshield': (642, 'cost'), 'purify': (1152, 'cost'), 'cleanse': (4987, 'cost'),
     'turnundead': (2878, 'cost'), 'repentance': (20066, 'cost'), 'divinefavor': (20216, 'cost'),
-    # hunter (shots are weapon blows, design section 14: only Arcane Shot and the stings and traps carry Classic amounts)
-    'arcshot': (3044, 'dmg'), 'serpent': (1978, 'over'), 'immotrap': (13795, 'cost'), 'steady': (5116, 'cost'), 'raptor': (2973, 'cost'),
-    'aimed': (19434, 'cost'), 'multishot': (2643, 'cost'), 'wingclip': (2974, 'cost'), 'scorpid': (3043, 'cost'),
-    'intimidation': (19577, 'cost'), 'bwrath': (19574, 'cost'), 'rapidfire': (3045, 'cost'),
+    # hunter: Arcane Shot and Serpent Sting are spells with an amount; the other hunter skills: HUNTER_SPELLS (build_hunter_spells)
+    'arcshot': (3044, 'dmg'), 'serpent': (1978, 'over'),
 }
 # A rank taught by a book item (AQ40 and Dire Maul drops such as Tome of Fireball XII) is not a trainer rank: the hero never has it.
 BOOK = re.compile(r'^(?:Tome|Grimoire|Codex|Libram|Book|Manual|Handbook|Guide|Tablet)(?: of|:) (.+) ([IVXL]+)$')
@@ -767,6 +765,129 @@ def build_spells(texts, refresh=False):
         if not ranks:
             raise SystemExit(f'{skill}: no trainer rank')
         out[skill] = {'name': tips[str(first)]['name'], 'mode': mode, 'ranks': ranks}
+    out.update(build_hunter_spells())
+    return out
+
+
+# ---- Hunter (STAT-01 E7, hunter PR) ----
+# Ranks of the hunter's skills: rank 1 of a talent (Talent table, scripts/data/classic-hunter-talents.json) or the trainer ranks of
+# MaNGOS Zero npc_trainer (scripts/data/classic-class-trainers.json: teaching spell -> learned spell, reqlevel), Revive Pet from the
+# hunter's class quest (scripts/data/classic-quest-spell-tooltips.json). Level is the trainer's (a talent rank 1: level 1, like every
+# talent skill); mana, cooldown and cast time from the rank's Wowhead Classic tooltip; the numbers from the rank's client effects
+# (SpellEffect amount = EffectBasePoints + 1, scripts/data/classic-class-spell-misc.json) or, for traps and Wyvern Sting whose damage
+# lives in a game object's spell, from the tooltip text. Every rank has secs: its SpellDuration (an aura's own duration) when it has one.
+#   bonus  weapon damage plus N (121 normalized: Aimed Shot, Multi-Shot; 58 the weapon's own speed: Raptor Strike) and weapon;
+#   hit    N damage without the weapon (2: Mongoose Bite, Wing Clip, Counterattack);   threat  SPELL_EFFECT_THREAT (63) N;
+#   rap    ranged attack power given (124: Aspect of the Hawk) or against the target (127: Hunter's Mark);   ap  melee attack power (99);
+#   dodge / parry  % (49 / 47);   haste  ranged attack speed % (140: Rapid Fire);   pct  % (Bestial Wrath damage 61, Scatter Shot weapon 31);
+#   tick + period  amount per tick (Volley 27/3, Mend Pet 8);   health  % a revived pet comes back with (109);
+#   over   total over secs (Immolation Trap, Explosive Trap, Wyvern Sting from the tooltip);  min/max  Explosive Trap's blast;
+#   stun   seconds of the stun a talent's triggered spell gives (Intimidation 24394).
+HUNTER_TALENTS = ROOT / 'scripts' / 'data' / 'classic-hunter-talents.json'
+QUEST_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-quest-spell-tooltips.json'
+CLASS_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-class-spell-tooltips.json'
+HUNTER_SPELLS = {  # game skill: (Classic name, rank 1 when it is not taught by the trainer)
+    'raptor': ('Raptor Strike', 2973), 'steady': ('Concussive Shot', None), 'aimed': ('Aimed Shot', 19434), 'multishot': ('Multi-Shot', None),
+    'wingclip': ('Wing Clip', None), 'mongoose': ('Mongoose Bite', None), 'huntersmark': ("Hunter's Mark", None), 'hawk': ('Aspect of the Hawk', None),
+    'monkey': ('Aspect of the Monkey', None), 'mendpet': ('Mend Pet', None), 'scarebeast': ('Scare Beast', None), 'immotrap': ('Immolation Trap', None),
+    'freezetrap': ('Freezing Trap', None), 'explotrap': ('Explosive Trap', None), 'disengage': ('Disengage', None), 'rapidfire': ('Rapid Fire', None),
+    'feign': ('Feign Death', None), 'volley': ('Volley', None), 'counterattack': ('Counterattack', 19306), 'wyvern': ('Wyvern Sting', 19386),
+    'trueshot': ('Trueshot Aura', 19506), 'intimidation': ('Intimidation', 19577), 'bwrath': ('Bestial Wrath', 19574), 'scatter': ('Scatter Shot', 19503),
+    'deterrence': ('Deterrence', 19263), 'revivepet': ('Revive Pet', 982),
+}
+TRIGGERED_STUN = {19577: 24394}  # Intimidation: the pet's next hit stuns (24394: threat and a 3 s stun)
+
+
+def flat(n):
+    """A constant amount in the tooltip-number shape CLASSIC.rankAmount reads."""
+    return {'base': n, 'perLevel': 0, 'from': 0, 'to': 0, 'up': False}
+
+
+def hunter_numbers(skill, sid, misc, text):
+    """The numbers of one hunter rank (see HUNTER_SPELLS above)."""
+    out, m = {}, misc[str(sid)]
+    if m['durationMs'] > 0:
+        out['secs'] = m['durationMs'] / 1000
+    for e in m['effects']:
+        kind, aura, lo = int(e['Effect']), int(e['EffectAura']), int(e['EffectBasePoints']) + 1
+        if kind in (121, 58):
+            out['bonus'], out['weapon'] = flat(lo), 'normalized' if kind == 121 else 'real'
+        elif kind == 2:
+            out['hit'] = {'min': flat(lo), 'max': flat(int(e['EffectBasePoints']) + max(1, int(e['EffectDieSides'])))}
+        elif kind == 63:
+            out['threat'] = lo
+        elif kind == 109:
+            out['health'] = lo
+        elif kind == 31:
+            out['pct'] = lo
+        elif kind in (6, 35, 27):
+            if aura == 124 and kind == 6 and int(e['EffectDieSides']) == 0:
+                continue  # Trueshot Aura's third effect: no amount of its own (the party's 50 is in the two area auras, 35)
+            if aura in (124, 127):
+                out['rap'] = lo
+            elif aura == 99:
+                out['ap'] = lo
+            elif aura == 49:
+                out['dodge'] = lo
+            elif aura == 47:
+                out['parry'] = lo
+            elif aura == 140:
+                out['haste'] = lo
+            elif aura == 61:
+                out['pct'] = lo
+            elif aura in (3, 8) and int(e['EffectAuraPeriod']):
+                out['tick'], out['period'] = lo, int(e['EffectAuraPeriod']) / 1000
+    if sid in TRIGGERED_STUN:
+        t = misc[str(TRIGGERED_STUN[sid])]
+        out['stun'] = t['durationMs'] / 1000
+        out['threat'] = next(int(e['EffectBasePoints']) + 1 for e in t['effects'] if e['Effect'] == '63')
+    body = text.split('Requires level', 1)[-1]
+    if skill in ('immotrap', 'explotrap', 'wyvern'):
+        o = re.search(NUM + r' (?:additional )?(?:Fire|Nature) damage over (\d+) sec', body)
+        out['over'], out['overSecs'] = tooltip_number(o), int(o.group(7))
+    if skill == 'explotrap':
+        r = spell_range(body)
+        out['min'], out['max'] = r[0]['min'], r[0]['max']
+    if skill in ('freezetrap', 'scarebeast'):
+        f = re.search(r'for up to (\d+) sec', body)
+        out['secs'] = int(f.group(1))
+    if skill == 'wyvern':
+        out['secs'] = int(re.search(r'to sleep for (\d+) sec', body).group(1))
+    return out
+
+
+def build_hunter_spells():
+    """{skill: {name, mode: 'hunter', ranks: [{level, mana | manaPct, cd, cast, rank, spell, ...numbers}]}}."""
+    trainers = json.loads(CLASS_TRAINERS_DATA.read_text(encoding='utf-8'))
+    misc = json.loads(PET_SPELL_MISC.read_text(encoding='utf-8'))['spells']
+    tips = {}
+    for path in (SPELL_TOOLTIPS, CLASS_TOOLTIPS, QUEST_TOOLTIPS):
+        tips.update(json.loads(path.read_text(encoding='utf-8'))['spells'])
+    for t in json.loads(HUNTER_TALENTS.read_text(encoding='utf-8'))['talents']:
+        tips.setdefault(str(t['ranks'][0]['spell']), {'name': t['name'], 'text': t['ranks'][0]['text']})
+    quest = json.loads(QUEST_TOOLTIPS.read_text(encoding='utf-8'))['spells']
+    taught = {}
+    for teach, level in trainers['trainers']['hunter'].items():
+        sid = trainers['teach'][teach]
+        if str(sid) not in tips:
+            continue  # Dual Wield, Mail: a skill, not a spell of the game
+        taught.setdefault(tips[str(sid)]['name'], []).append((level, sid))
+    out = {}
+    for skill, (name, first) in HUNTER_SPELLS.items():
+        chain = ([(1, first)] if first else []) + sorted(taught.get(name, []))
+        ranks = []
+        for i, (level, sid) in enumerate(chain, 1):
+            tip = tips[str(sid)]
+            if tip['name'] != name:
+                raise SystemExit(f'{skill}: spell {sid} is {tip["name"]}, not {name}')
+            text = classic_text(tooltip_text(tip['text']))
+            r = spell_rank({'text': text}, 'cost')
+            r = dict(r, level=r['level'] if str(sid) in quest else level, rank=i, spell=sid)  # a quest spell: its tooltip's level
+            r.update(hunter_numbers(skill, sid, misc, text))
+            ranks.append(r)
+        if not ranks or any(a['level'] >= b['level'] for a, b in zip(ranks, ranks[1:])):
+            raise SystemExit(f'{skill}: ranks not in level order: {chain}')
+        out[skill] = {'name': name, 'mode': 'hunter', 'ranks': ranks}
     return out
 
 
@@ -976,7 +1097,7 @@ PET_STAT_COLS = ('hp', 'mana', 'armor', 'str', 'agi', 'sta', 'inte', 'spi')
 # The game's pet skills and their Classic spells (the pet's skill line in the client's SkillLineAbility, snapshot petSkillLines):
 #   range  "X to Y" damage (Firebolt, Bite) or bonus damage (Furious Howl);   hit  "causing N damage" (Lash of Pain);
 #   strike "causes N Fire damage to the attacker" per strike (Fire Shield);    over "recovering N health over T sec" (Consume Shadows);
-#   threat the threat of SPELL_EFFECT_THREAT (63) from the client effect (Torment: the tooltip gives no number);
+#   threat the threat of SPELL_EFFECT_THREAT (63) from the client effect (Torment, Growl: the tooltip gives no number);
 #   silence "Silences the enemy for N sec" (Spell Lock);   cost  level, cost and duration only (Seduction).
 #   taint  "the attacker will lose N melee attack power for T sec. Stacks up to S" (Tainted Blood; owner 2026-12-16: instead of the
 #          felhunter's invented bite).
@@ -988,6 +1109,7 @@ PET_SPELLS = {
     'ptorment': ('Pet - Voidwalker', 'Torment', 'threat'), 'psuffering': ('Pet - Voidwalker', 'Suffering', 'threat'), 'pconsume': ('Pet - Voidwalker', 'Consume Shadows', 'over'),
     'pspelllock': ('Pet - Felhunter', 'Spell Lock', 'silence'), 'ptainted': ('Pet - Felhunter', 'Tainted Blood', 'taint'), 'pseduction': ('Pet - Succubus', 'Seduction', 'cost'),
     'plash': ('Pet - Succubus', 'Lash of Pain', 'hit'), 'pbite': ('Pet - Wolf', 'Bite', 'range'), 'phowl': ('Pet - Wolf', 'Furious Howl', 'range'),
+    'pgrowl': ('Pet - Generic', 'Growl', 'threat'),
 }
 
 

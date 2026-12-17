@@ -10,7 +10,7 @@
     voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'psuffering', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
     felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: 'Укус', icon: '🦷' } },
     succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
-    wolf: { name: 'Волк', icon: '🐺', type: 'phys', skills: ['pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
+    wolf: { name: 'Волк', icon: '🐺', type: 'phys', skills: ['pgrowl', 'pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
   };
   const PET_GCD = 1.5, PET_REVIVE = { turns: 3, hp: 0.5 };
   /* Уровень, с которого питомец есть: классовый квест Classic, дающий призыв (quest_template; бес 1, демон Бездны 10, суккуб 20,
@@ -28,7 +28,8 @@
     pseduction: { name: 'Соблазн', icon: '💋', cd: petCd('pseduction'), text: 'Гуманоид не действует 15 с, урон снимает (с 26 ур.)' },
     plash: { name: 'Плеть боли', icon: '〰️', cd: petCd('plash'), text: 'Урон тьмой ранга Classic (с 20 ур.)' },
     pbite: { name: 'Укус', icon: '🦷', cd: petCd('pbite'), text: 'Урон ранга Classic, 35 ед. концентрации' },
-    phowl: { name: 'Яростный вой', icon: '📢', cd: petCd('phowl'), text: 'Отряд: следующий физический удар +урон ранга, 10 с (с 10 ур.)' },
+    pgrowl: { name: 'Рык', icon: '🐾', cd: petCd('pgrowl'), text: 'Угроза ранга Classic по врагу, что бьёт не танка; без урона, 15 ед. концентрации' },
+    phowl: { name: 'Неистовый вой', icon: '📢', cd: petCd('phowl'), text: 'Отряд: следующий физический удар +урон ранга, 10 с (с 10 ур.)' },
   });
   /* ===== Расовые способности: у мейна, одна пассивка и (у трёх рас) одна активная с перезарядкой ===== */
   const RACES = {
@@ -88,6 +89,8 @@
     (st.pets || []).forEach(function (p) {
       if (p.owner !== owner.id || p.gone) return;
       if (p.hp > 0) { p.dead = false; return; }
+      if (!p.dead && owner.cls === 'hunter') { p.dead = true; delete p.channel; log(st, p.name + ' погиб', 'info'); return; } /* охотник 1.12: питомца возвращает только Воскрешение питомца (982, 228) */
+      if (p.dead && owner.cls === 'hunter') return;
       if (!p.dead) { p.dead = true; delete p.channel; p.reviveIn = PET_REVIVE.turns; log(st, p.name + ' погиб и вернётся через ' + PET_REVIVE.turns + ' хода', 'info'); return; }
       p.reviveIn--;
       if (p.reviveIn <= 0) {
@@ -103,7 +106,7 @@
   function petAct(st, p) {
     const foes = alive(st.enemies); if (!foes.length) return;
     const owner = byId(st, p.owner), lv = p.level, d = PETS[p.spec];
-    p.pw = Math.min(p.maxPw, p.pw + (p.pwType === 'focus' ? CLASSIC.petFocusPerTurn() : CLASSIC.petManaPerTurn(p.body.stats.spi)));
+    p.pw = Math.min(p.maxPw, p.pw + (p.pwType === 'focus' ? CLASSIC.petFocusPerTurn() * (p.focusMul || 1) : CLASSIC.petManaPerTurn(p.body.stats.spi))); /* focusMul — Звериная дисциплина охотника (228) */
     let left = CLASSIC.TURN_SECONDS, casting = 0;
     const rankOf = function (s) { return p.skills.indexOf(s) !== -1 && !p.cd[s] ? CLASSIC.petSpellRank(s, lv) : null; };
     const usep = function (s, r) {
@@ -115,6 +118,13 @@
     const target = function () { return focusEnemy(st) || alive(st.enemies)[0]; };
     const spell = function (s, r, t, type) { if (t && t.hp > 0) damage(st, p, t, 1, { type: type, skill: s, flat: petRoll(st, r, lv) }); };
     const free = function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun' || f.kind === 'silence'; }); };
+    /* Угроза питомца (Мучение, Страдание демона Бездны; Рык питомца охотника) — число ранга Classic, не принудительный таунт. Владелец 2026-12-17:
+       в отряде с танком питомец не срывает агро с танка (как в Classic, где в группе их выключают) — берёт только врагов, что бьют не танка;
+       без танка питомец и есть танк. Первым — враг, что бьёт хозяина, затем сильнейший. */
+    const onTank = function (e) { const a = e.aggro && byId(st, e.aggro); return !!(a && a.role === 'tank' && !a.pet && a.hp > 0); };
+    const loose = foes.filter(function (e) { return e.aggro !== p.id && !onTank(e); });
+    const taunt = function (s, r, list) { if (usep(s, r)) list.forEach(function (e) { addThreat(e, p, r.threat); refreshAggro(st, e); emit(st, { t: 'debuff', tgt: e.id }); }); };
+    const pick = function (list) { return list.filter(function (e) { return owner && e.aggro === owner.id; })[0] || list.slice().sort(function (a, b) { return b.atk - a.atk; })[0]; };
     switch (p.spec) {
       case 'imp': {
         let r = rankOf('pfireshield');
@@ -137,15 +147,11 @@
           if (p.channel.ticks > 0) return; /* весь ход в канале */
           delete p.channel;
         }
-        /* Мучение и Страдание — угроза ранга Classic, не принудительный таунт. Владелец 2026-12-17: в отряде с танком демон не срывает агро
-           с танка (как в Classic, где в группе Мучение выключают) — берёт только врагов, что бьют не танка; без танка демон и есть танк. */
-        const onTank = function (e) { const a = e.aggro && byId(st, e.aggro); return !!(a && a.role === 'tank' && !a.pet && a.hp > 0); };
-        const loose = foes.filter(function (e) { return e.aggro !== p.id && !onTank(e); });
-        const taunt = function (s, r, list) { if (usep(s, r)) list.forEach(function (e) { addThreat(e, p, r.threat); refreshAggro(st, e); emit(st, { t: 'debuff', tgt: e.id }); }); };
+        /* Мучение и Страдание — по правилу угрозы питомца (onTank, loose выше). */
         const su = rankOf('psuffering');
         if (su && loose.length >= 2) taunt('psuffering', su, loose);
         const r = rankOf('ptorment'), left2 = loose.filter(function (e) { return e.aggro !== p.id; });
-        const t = left2.filter(function (e) { return owner && e.aggro === owner.id; })[0] || left2.sort(function (a, b) { return b.atk - a.atk; })[0];
+        const t = pick(left2);
         if (r && t) taunt('ptorment', r, [t]);
         break;
       }
@@ -165,6 +171,8 @@
         break;
       }
       case 'wolf': {
+        const g = rankOf('pgrowl'), gt = g ? pick(loose) : null; /* Рык (2649…): то же правило, что у Мучения */
+        if (gt) taunt('pgrowl', g, [gt]);
         const h = rankOf('phowl');
         if (h && owner && owner.hp > 0 && !owner.effects.some(function (f) { return f.kind === 'howl'; }) && usep('phowl', h)) alive(st.heroes).forEach(function (x) { if (!x.dummy) addEffect(x, { kind: 'howl', amt: Math.round(petRoll(st, h, lv)), sec: h.secs, src: p.id, name: SKILLS.phowl.name, icon: SKILLS.phowl.icon }); });
         const b = rankOf('pbite');

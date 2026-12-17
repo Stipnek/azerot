@@ -30,6 +30,10 @@
    "bytes": 1861,
    "sha256": "6b291740003679b302325d281ee70807b9430890fb6a5201a39fb081b5dadbcc"
   },
+  "ability_druid_cower": {
+   "bytes": 1931,
+   "sha256": "a818112181c97e1ecf3ce55757dbc41b04a22b135bc81f950404301035de59ba"
+  },
   "ability_druid_disembowel": {
    "bytes": 1465,
    "sha256": "eeda967dc12a77345c1ac9ccca7b57ba4670ee08fcf682b31f200b45c74d00bb"
@@ -54,6 +58,10 @@
    "bytes": 1664,
    "sha256": "c2bebe7dd18205bf978c102e5cc22b2163d398f9c52e7795b04523975f072b14"
   },
+  "ability_golemstormbolt": {
+   "bytes": 1635,
+   "sha256": "d61d261f3244d31ab125637608819b5d6d65f0b4a20b10916d10060cad9fe880"
+  },
   "ability_golemthunderclap": {
    "bytes": 1935,
    "sha256": "63dcd7afe668f076a21d414ba3aef604c547319638155208665760675ddd0d4b"
@@ -61,6 +69,14 @@
   "ability_gouge": {
    "bytes": 2072,
    "sha256": "4367492a52c77d7bc636687e1726b10c831cbdeaf7fc5e204c5f1437f2e37c61"
+  },
+  "ability_hunter_aspectofthemonkey": {
+   "bytes": 1824,
+   "sha256": "7d37f5e8d3d056f136e10bf212455f2776549cf219221f7f05cdb91f8d21e6b4"
+  },
+  "ability_hunter_beastsoothe": {
+   "bytes": 1771,
+   "sha256": "fa2e77be2b76f43c6f96865575b04489d0b9e37d767e560311eae202f3e20931"
   },
   "ability_hunter_beasttaming": {
    "bytes": 1762,
@@ -73,6 +89,10 @@
   "ability_hunter_criticalshot": {
    "bytes": 1964,
    "sha256": "c6005272bcad68f332b09d41b8a3c064f4d6f493466cdfbc08c99b4bd72edda5"
+  },
+  "ability_hunter_mendpet": {
+   "bytes": 1945,
+   "sha256": "f4d1708a04d5d8444e45b800c480d728800684a462d9ab249c99997190f067b8"
   },
   "ability_hunter_pet_bear": {
    "bytes": 1900,
@@ -121,6 +141,10 @@
   "ability_hunter_runningshot": {
    "bytes": 1830,
    "sha256": "a74701f41149a5df04d5b0f0253b5fca1103ecaf141605f98d9766f776168f09"
+  },
+  "ability_hunter_snipershot": {
+   "bytes": 1905,
+   "sha256": "79f460917e19074ec3ba35915fb346da60171602ad686cc5dc52ec37d749da1a"
   },
   "ability_hunter_steadyshot": {
    "bytes": 2124,
@@ -193,6 +217,14 @@
   "ability_rogue_eviscerate": {
    "bytes": 2004,
    "sha256": "5685b3d8d1f90b9a5fcae8d1fde1d3125ad0c8e08755306cc51d41d65dd3ee31"
+  },
+  "ability_rogue_feigndeath": {
+   "bytes": 2035,
+   "sha256": "9466ca200ab9334bf9866d41a1b8e6cc9cf390193bac7e17f5d22e31731ae25f"
+  },
+  "ability_rogue_feint": {
+   "bytes": 1512,
+   "sha256": "1a17ce482c0583df2d3c94e0acb07de2cb6d58b34e300cd8c8ecdb1cee520cae"
   },
   "ability_rogue_rupture": {
    "bytes": 2078,
@@ -838,6 +870,10 @@
    "bytes": 1703,
    "sha256": "26bfc1b8b3caac8f5d7d253f983277db059a9e16469621eda23c52b36a4153a4"
   },
+  "inv_spear_02": {
+   "bytes": 1849,
+   "sha256": "9b7a04618280df1f28372c81ea45e931ca4727402bcb974c2c77c18fe9b1fab6"
+  },
   "inv_spear_07": {
    "bytes": 1657,
    "sha256": "ff5b91cf239b66424f3d8e5362a38ff1fed12ed5db556c4c14061cb8aefd39d8"
@@ -1030,9 +1066,17 @@
    "bytes": 2184,
    "sha256": "0bb8c88296da186d13ab10965bebcfc8503e4f3362ae684288690619c44f16f7"
   },
+  "spell_fire_selfdestruct": {
+   "bytes": 2247,
+   "sha256": "c7be55969567ec0571d83e20658e26e39b21acaf2474c447a04444c22d2bdf2b"
+  },
   "spell_fire_soulburn": {
    "bytes": 2013,
    "sha256": "7ffa4a38a7c2f5d9fe538ff110b16f6217a79b68ad68892e944502795bd27650"
+  },
+  "spell_frost_chainsofice": {
+   "bytes": 1790,
+   "sha256": "d66145044832cdb433b8a853532f0b0d508e24bd1180aee1cf4a5357f32ab0cf"
   },
   "spell_frost_frostarmor02": {
    "bytes": 1946,
@@ -1345,6 +1389,10 @@
   "spell_nature_protectionformnature": {
    "bytes": 2345,
    "sha256": "328524b986f02b851b19dff97f224d267cdfc42e97dbddef3284fd1696274c09"
+  },
+  "spell_nature_ravenform": {
+   "bytes": 1637,
+   "sha256": "0ce0820738312f9ebe01ddb702ab62d7c9a924e048b937170bab2880dfdeb2ad"
   },
   "spell_nature_regeneration": {
    "bytes": 1809,

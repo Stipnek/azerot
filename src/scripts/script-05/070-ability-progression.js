@@ -3,6 +3,7 @@
      Порядок — по архивной таблице открытия (docs/archive, табл. C, 20 ноября), у Защиты паладина, Медведя и Тьмы — как в Classic (аудит классов 27 ноября): первые два умения — ядро спека с 1 уровня
      (главный герой до 15 всё равно учится нейтральным набором, спутники воюют своим спеком с 1 — PLAY-02), остальные — равномерно
      на 15–30, последнее на 30. Оружие — как в утверждённых правилах интегрированного воина (Размах 20, Казнь 24, Мощный удар 30). */
+  function hunterUnlocks() { const o = {}; HUNTER_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   const ABILITY_UNLOCKS = {
     /* TALENT-03: умения-таланты (Мощный удар щитом, Кровожадность, Жажда смерти, Смертельный удар) — только через таланты; на их место — умения тренера Classic. */
     'warrior:prot': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, shieldbash: 12, demoshout: 14, revenge: 14, mockingblow: 16, shieldblock: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, wall: 28, slam: 30, intercept: 30, berserkerrage: 32, whirlwind: 36, pummel: 38, recklessness: 50 },
@@ -24,9 +25,8 @@
     'mage:fire': { fireball: 1, fireblast: 1, frostnova: 10, blink: 20, scorch: 23, combustion: 30 },
     'mage:arcane': { missiles: 1, arcexplosion: 1, frostnova: 10, blink: 20, pom: 23, arcpower: 30 },
     'mage:frost': { frostbolt: 1, frostnova: 1, blink: 20, cone: 23, icebarrier: 30 },
-    'hunter:mm': { steady: 1, arcshot: 1, wingclip: 12, multishot: 20, aimed: 25, rapidfire: 30 },
-    'hunter:bm': { steady: 1, arcshot: 1, wingclip: 12, scorpid: 20, intimidation: 25, bwrath: 30 },
-    'hunter:surv': { steady: 1, raptor: 1, wingclip: 12, serpent: 20, immotrap: 30 },
+    /* Охотник 1.12 (Э7): умения тренера Classic по уровню, одинаково у всех спеков (HUNTER_TRAINER в 010). */
+    'hunter:mm': hunterUnlocks(), 'hunter:bm': hunterUnlocks(), 'hunter:surv': hunterUnlocks(),
     'rogue:combat': { sinister: 1, eviscerate: 1, sliceanddice: 23, flurry: 30 },
     'rogue:assn': { backstab: 1, rupture: 1, eviscerate: 1, deadlypoison: 23, coldblood: 30 },
     'rogue:subt': { ambush: 1, sinister: 1, eviscerate: 20, vanish: 25, preparation: 30 },

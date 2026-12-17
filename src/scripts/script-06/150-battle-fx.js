@@ -24,10 +24,10 @@
   const FX_SCHOOL = (function () {
     const m = {}, put = function (school, ids) { ids.split(' ').forEach(function (id) { m[id] = school; }); };
     put('holy', 'flash hshock holylight consecrate pconsecrate layhands righteous crusader seal holyshield rf hoj judgement pjudgement hammer divinefavor smiteh holyfire renew prayer holynova lesserheal pws powerinf');
-    put('nature', 'rejuv regrowth htouch tranq wrath entangle hurricane innervate regen serpent scorpid deadlypoison');
-    put('arcane', 'moonfire starfire arcexplosion counterspell arcpower pom missiles arcshot');
-    put('fire', 'fireball scorch fireblast combustion immotrap searing immolate conflag rainfire pfireball pfireshield');
-    put('frost', 'frostbolt icebarrier cone blizzard frostnova');
+    put('nature', 'rejuv regrowth htouch tranq wrath entangle hurricane innervate regen serpent wyvern deadlypoison');
+    put('arcane', 'moonfire starfire arcexplosion counterspell arcpower pom missiles arcshot volley');
+    put('fire', 'fireball scorch fireblast combustion immotrap explotrap searing immolate conflag rainfire pfireball pfireshield');
+    put('frost', 'frostbolt icebarrier cone blizzard frostnova freezetrap');
     put('shadow', 'mindflay swp mindblast vampembrace pscream shadowbolt agony deathcoil shadowburn corruption drainlife demonarmor feldom ptorment psuffering pconsume plash pseduction pspelllock ptainted');
     return m;
   })();

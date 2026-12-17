@@ -1,0 +1,131 @@
+'use strict';
+// Э7 (owner 2026-12-17): the hunter on Classic 1.12 — trainer list and ranks to 60, three talent trees, one AI, durations in seconds, and the
+// hunter pet: Growl (Classic threat ranks) only on an enemy that does not hit the tank, Revive Pet instead of the pet coming back by itself,
+// the Beast Mastery talents on the pet (1.12 has no pet talents). Expected numbers come from src/generated/classic-spells.json and the
+// talent snapshot (scripts/data/classic-hunter-talents.json), not from the AI.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const B = require('./lib_engine_load.cjs')();
+const H = B.hunterClassic, C = B.classic, SP = B.CLASSIC_SPELLS;
+let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
+const bow = { dmg: [6, 12], speed: 2.8, weaponType: 'bow', twoHand: false };
+B.ENCOUNTERS.__hu = { name: 'hu', place: 'hu', type: 'solo', size: 1, level: 20, enemies: ['riverpawRunt', 'riverpawRunt'] };
+const battle = (party, seed, enemies) => { B.ENCOUNTERS.__hu.level = party[0].level; if (enemies) B.ENCOUNTERS.__hu.enemies = enemies; return B.createBattle({ encounter: '__hu', level: party[0].level, main: party[0].cls, seed: seed || 7, party }); };
+const hunter = (level, extra) => Object.assign({ cls: 'hunter', spec: 'mm', level, main: true, race: 'dwarf', pet: 'wolf', weapons: { ranged: bow } }, extra || {});
+const rank = (k, l) => C.spellRank(SP[k].ranks, l);
+
+ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
+  const want = { raptor: 1, serpent: 4, monkey: 4, arcshot: 6, huntersmark: 6, steady: 8, hawk: 10, revivepet: 10, mendpet: 12, wingclip: 12, scarebeast: 14,
+    mongoose: 16, immotrap: 16, multishot: 18, disengage: 20, freezetrap: 20, rapidfire: 26, feign: 30, explotrap: 34, volley: 40 };
+  assert.deepEqual(Object.fromEntries(H.TRAINER), want);
+  for (const spec of ['mm', 'bm', 'surv']) assert.deepEqual([...B.CLASSES.hunter.specs[spec].skills], Object.keys(want), spec);
+  for (const id of ['aimed', 'scatter', 'trueshot', 'intimidation', 'bwrath', 'deterrence', 'counterattack', 'wyvern']) assert.ok(!(id in want), id);
+  const st = battle([hunter(40, { main: false })]), h = st.heroes[0];
+  assert.ok(['aimed', 'scatter', 'trueshot'].every(id => h.skills.includes(id)), 'Marksmanship companion line at 40');
+  for (const id of Object.keys(want)) assert.equal(B.SKILLS[id].name.length > 0, true);
+  assert.equal(B.SKILLS.steady.name, 'Шокирующий выстрел'); assert.equal(B.SKILLS.wyvern.name, 'Жало виверны'); /* ruRU Classic (Wowhead locale 7) */
+});
+
+ok('ranks: shots are the weapon blow + the rank number (Raptor 8 ranks, Aimed 6); Aspect of the Hawk and Hunter\'s Mark add ranged attack power', () => {
+  assert.equal(SP.raptor.ranks.length, 8); assert.equal(SP.aimed.ranks.length, 6); assert.equal(rank('raptor', 60).bonus.base, SP.raptor.ranks[7].bonus.base);
+  assert.equal(rank('hawk', 20).rap, 35); assert.equal(rank('huntersmark', 6).rap, 20); assert.equal(rank('revivepet', 10).health, 15);
+  const st = battle([hunter(20)]), h = st.heroes[0], e = st.enemies[0];
+  const hawk = h.effects.find(f => f.kind === 'aspect'); assert.equal(hawk.rap, 35);
+  assert.equal(H.rank(h, 'serpent'), null, 'Serpent Sting is a spell rank (spellBook), not a hunter rank');
+  const blow = tgt => B.classicHit({ rnd: () => 0 }, h, {}, tgt);
+  const ap = h.classic.rap + 35, plainT = { effects: [] }, marked = { effects: [{ kind: 'hmark', rap: 20, sec: 120, src: h.id }] };
+  assert.ok(Math.abs(blow(plainT) - (6 + ap / 14 * 2.8)) < 1e-9, 'normalized bow 2.8 with Aspect of the Hawk');
+  assert.ok(Math.abs(blow(marked) - blow(plainT) - 20 / 14 * 2.8) < 1e-9, 'Hunter\'s Mark: +20 ranged attack power against the marked target');
+});
+
+ok('mana: Efficiency −2% a rank on shots and stings, Improved Revive Pet −20% a rank (talent snapshot)', () => {
+  const st = battle([hunter(30, { spec: 'mm', talents: { efficiency: 5 } })]), h = st.heroes[0];
+  const base = B.manaCostOf(h, 'arcshot'); assert.ok(base > 0);
+  assert.ok(Math.abs(H.manaCost(h, 'arcshot') - base * 0.9) < 1e-9);
+  assert.equal(H.manaCost(h, 'mendpet'), B.manaCostOf(h, 'mendpet'), 'Mend Pet is not a shot');
+});
+
+ok('Growl: Classic threat ranks 50/65/110/170/240/320/415, never on an enemy the tank holds; without a tank the pet is the tank', () => {
+  const pets = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src/generated/classic-pets.json'), 'utf8')).spells;
+  assert.deepEqual(pets.pgrowl.ranks.map(r => r.threat), [50, 65, 110, 170, 240, 320, 415]);
+  assert.deepEqual(pets.pgrowl.ranks.map(r => r.level), [1, 10, 20, 30, 40, 50, 60]);
+  for (let seed = 1; seed <= 12; seed++) {
+    const st = battle([{ cls: 'warrior', spec: 'prot', level: 20, main: true }, hunter(20, { main: false })], seed), tank = st.heroes[0], pet = st.pets[0];
+    let g = 0;
+    while (!st.over && g++ < 60) {
+      const before = Object.fromEntries(st.enemies.map(e => [e.id, e.aggro]));
+      B.step(st);
+      for (const ev of st.events) if (ev.t === 'debuff' && st.current === pet.id && st.events.some(x => x.t === 'skill' && x.skill === 'pgrowl')) assert.notEqual(before[ev.tgt], tank.id, 'growled an enemy held by the tank');
+    }
+  }
+  const solo = battle([hunter(20)], 3); let growls = 0, g = 0;
+  while (!solo.over && g++ < 60) { B.step(solo); growls += solo.events.filter(x => x.t === 'skill' && x.skill === 'pgrowl').length; }
+  assert.ok(growls > 0, 'solo: the pet growls');
+});
+
+ok('Revive Pet: no coming back by itself; the hunter casts it (10 s, all base mana), the pet returns with 15% (+15% a rank of Improved Revive Pet)', () => {
+  for (const [imp, pct] of [[0, 15], [2, 45]]) {
+    const st = battle([hunter(30, { spec: 'bm', talents: imp ? { endurance: 5, imprevive: 2 } : {} })], 5), h = st.heroes[0], pet = st.pets[0];
+    st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; });
+    pet.hp = 0; let g = 0, revived = false;
+    while (!st.over && g++ < 40 && !revived) { B.step(st); if (st.events.some(x => x.t === 'skill' && x.src === h.id && x.skill === 'revivepet')) revived = true; else if (st.current !== h.id) assert.ok(pet.hp <= 0 || revived, 'no auto-revive'); }
+    assert.ok(revived, 'cast'); assert.equal(pet.hp > 0, true);
+    const again = battle([hunter(30, { spec: 'bm', talents: imp ? { endurance: 5, imprevive: 2 } : {} })], 5), h2 = again.heroes[0], p2 = again.pets[0];
+    p2.hp = 0; p2.dead = true; h2.mana = h2.maxMana; const m0 = h2.mana;
+    assert.ok(H.revive(again, h2, p2)); assert.equal(p2.hp, Math.round(p2.maxHp * pct / 100), 'returns with ' + pct + '%');
+    assert.ok(Math.abs(m0 - h2.mana - B.manaCostOf(h2, 'revivepet') * (1 - 0.2 * imp)) < 1e-6, 'mana: all base mana, −20% a rank');
+  }
+  const low = battle([hunter(9)], 5); low.pets[0].hp = 0; let g = 0;
+  while (!low.over && g++ < 20) { B.step(low); assert.ok(!low.events.some(x => x.skill === 'revivepet')); }
+});
+
+ok('Beast Mastery talents on the pet: Endurance Training +3% health, Thick Hide +10% armor, Unleashed Fury +4% damage, Ferocity +3% crit, Bestial Discipline +10% focus a rank', () => {
+  const plain = battle([hunter(40, { spec: 'bm' })]).pets[0];
+  const t = battle([hunter(40, { spec: 'bm', talents: { endurance: 5, thickhide: 3, imprevive: 2, unleashedfury: 5, ferocity: 5, bestialdisc: 2 } })]).pets[0];
+  assert.equal(t.maxHp, Math.round(plain.maxHp * 1.15)); assert.equal(t.armorValue, Math.round(plain.armorValue * 1.3));
+  assert.ok(Math.abs(t.petDmg - 1.2) < 1e-9); assert.ok(Math.abs(t.crit - plain.crit - 0.15) < 1e-9); assert.ok(Math.abs(t.focusMul - 1.2) < 1e-9);
+});
+
+ok('before the fight (first turn, free): Wyvern Sting puts a second enemy to sleep, damage wakes it, the wake poison is the rank number over its seconds', () => {
+  const st = battle([hunter(40, { spec: 'surv', main: false })], 9), h = st.heroes[0];
+  assert.ok(h.skills.includes('wyvern'));
+  let g = 0;
+  while (!st.over && g++ < 10 && !h.openerDone) B.step(st);
+  const slept = st.enemies.find(e => e.effects.some(f => f.sleep));
+  assert.ok(slept, 'a second enemy sleeps'); {
+    const r = rank('wyvern', 40); const f = slept.effects.find(x => x.sleep);
+    assert.equal(f.sec, r.secs); assert.equal(f.wake.flat, r.over.base);
+    B.creatureSchools.damage(st, h, slept, 1, { flat: 1, type: 'magic', skill: 'arcshot' });
+    assert.ok(!slept.effects.some(x => x.sleep), 'damage wakes'); assert.ok(slept.hp <= 0 || slept.effects.some(x => x.kind === 'dot' && x.skill === 'wyvern' && x.flat === r.over.base));
+  }
+  assert.ok(st.enemies.some(e => e.effects.some(f => f.src === h.id)) || st.over, 'a trap or a sting landed');
+});
+
+ok('Deterrence: +25% dodge and parry (19263) for 10 s; Counterattack opens after a parry, Mongoose Bite after a dodge', () => {
+  const r = rank('deterrence', 30); assert.equal(r.dodge, 25); assert.equal(r.parry, 25); assert.equal(r.secs, 10);
+  const st = battle([hunter(30, { spec: 'surv', talents: { humanoidslaying: 3, monsterslaying: 2, savagestrikes: 2, impwingclip: 3, survivalist: 5, deterrence: 1, clevertraps: 2, surefooted: 2, counterattack: 1 } })]), h = st.heroes[0];
+  assert.ok(h.skills.includes('deterrence') && h.skills.includes('counterattack') && h.skills.includes('mongoose'));
+  const e = st.enemies[0]; h.dodgeBase = 0; h.parryBase = 1;
+  st.test = true; B.creatureSchools.damage(st, e, h, 1, {}); assert.equal(h.counterAt, 5);
+  h.parryBase = 0; h.dodgeBase = 1; B.creatureSchools.damage(st, e, h, 1, {}); assert.equal(h.mongooseAt, 5);
+});
+
+ok('shots and stings need a ranged weapon (Classic «Requires Ranged Weapon»): without one the hunter never casts them', () => {
+  const st = battle([hunter(20, { weapons: {} })], 4), h = st.heroes[0]; let g = 0;
+  while (!st.over && g++ < 60) { B.step(st); for (const ev of st.events) if (ev.t === 'skill' && ev.src === h.id) assert.ok(!H.CONFIG.needRanged.includes(ev.skill), ev.skill); }
+});
+
+ok('talent trees: the three Classic tabs, companion lines valid at every level, closed nodes have no mechanic', () => {
+  const snap = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'classic-hunter-talents.json'), 'utf8'));
+  for (const spec of ['bm', 'mm', 'surv']) {
+    const R = B.specTalents.rules('hunter', spec), mine = snap.talents.filter(t => t.tree === spec);
+    assert.equal(R.TREE.length, mine.length, spec);
+    for (const t of mine) { const node = R.TREE.find(x => x.en === t.name); assert.ok(node, t.name); assert.equal(node.tier, t.tier); assert.equal(node.max, t.ranks.length, t.name); assert.equal(node.ru, t.ru, t.name); }
+    assert.ok(R.validate(R.line(60), 60).ok);
+  }
+  const closed = ['impeyes', 'pathfinding', 'bestialswift', 'hawkeye', 'impscorpid', 'trapmastery', 'impfeign'];
+  for (const spec of ['bm', 'mm', 'surv']) for (const node of B.specTalents.rules('hunter', spec).TREE) assert.equal(!!node.unavailable, closed.includes(node.id), node.id);
+});
+
+console.log('Hunter Classic passed:', n, 'groups');

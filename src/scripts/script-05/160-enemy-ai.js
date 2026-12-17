@@ -43,10 +43,8 @@
       const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && !e.boss && e.aggro === u.id && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего; кайт — только когда агро врага на этом дальнике и только обычного врага: босса не закайтить */
       if (held.length) {
         held.forEach(function (e) { e.near = null; e.walked = false; });
-        const pet = st.petTargets && u.cls === 'hunter' ? (st.pets || []).find(function (p) { return p.owner === u.id && p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }) : null;
-        if (pet) held.forEach(function (e) { e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; }); e.effects.push({ kind: 'taunt', target: pet.id, turns: 2, src: pet.id, name: 'Рык: ' + pet.name, icon: '🐾' }); refreshAggro(st, e); });
         emit(st, { t: 'eskill', src: u.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: held.map(function (e) { return e.id; }) });
-        log(st, u.name + ' отходит' + (pet ? ', ' + pet.name + ' держит врага' : ''), 'info');
+        log(st, u.name + ' отходит', 'info'); /* Э7: бесплатный «Рык» питомца при отходе убран — Рык теперь умение питомца с угрозой ранга Classic (090) */
       }
     }
     u.deadZone = u.cls === 'hunter' && u.spec !== 'surv' && alive(st.enemies).some(function (e) { return e.near === u.id && e.aggro === u.id && !(e.approach > 0); });
