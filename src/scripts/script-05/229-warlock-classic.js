@@ -232,13 +232,18 @@
   function warlockPreSacrifice(st, h, spec) {
     if (!h || h.cls !== 'warlock' || !h.sacrificePick || h.neutralTraining || !(h.wt && h.wt.sacrifice) || h.skills.indexOf('sacrifice') === -1) return false;
     if (!PETS[spec] || PETS[spec].hunter || h.level < CLASSIC.petSummonLevel(spec)) return false;
-    const r = warlockRank(h, 'sacrifice'), per = CLASSIC.TURN_SECONDS / r.period, names = { imp: 'Горящее желание', voidwalker: 'Выносливость скверны', succubus: 'Прикосновение Тени', felhunter: 'Энергия Скверны' };
-    const s = spec === 'imp' ? { school: 'fire', pct: r.fire } : spec === 'succubus' ? { school: 'shadow', pct: r.shadow } : spec === 'felhunter' ? { mana: r.manaRegen / 100 * per } : { hp: r.hpRegen / 100 * per };
-    const eff = { sec: r.secs, src: h.id, name: names[spec] || SKILLS.sacrifice.name, icon: SKILLS.sacrifice.icon, sacrifice: s };
-    if (s.hp) h.effects.push(Object.assign(eff, { kind: 'hot', amt: h.maxHp * s.hp, /* от здоровья после Демонического облачения — warlockClassicSetup */ desc: r.hpRegen + '% здоровья раз в ' + r.period + ' с' }));
-    else h.effects.push(Object.assign(eff, { kind: 'sacrifice', desc: s.mana ? r.manaRegen + '% маны раз в ' + r.period + ' с' : (s.school === 'fire' ? 'Урон огнём' : 'Урон Тьмой') + ' +' + s.pct + '%' }));
+    const eff = Object.assign(warlockSacrificeBuff(spec, h.level), { src: h.id });
+    if (eff.sacrifice.hp) eff.amt = h.maxHp * eff.sacrifice.hp; /* от здоровья после Демонического облачения — warlockClassicSetup */
+    h.effects.push(eff);
     log(st, h.name + ': «' + SKILLS.sacrifice.name + '» до боя — ' + PETS[spec].name + ' отдан в жертву', 'skill');
     return true;
+  }
+  /* Бафф жертвы демона (18788; имена 1.12 — 18789…18792, ruRU): эффект боя и подпись в «Отряде» (script-06, api.warlockClassic.sacrificeBuff). */
+  function warlockSacrificeBuff(spec, level) {
+    const r = warlockRank({ level: level }, 'sacrifice'), per = CLASSIC.TURN_SECONDS / r.period, names = { imp: 'Горящее желание', voidwalker: 'Выносливость скверны', succubus: 'Прикосновение Тени', felhunter: 'Энергия Скверны' };
+    const s = spec === 'imp' ? { school: 'fire', pct: r.fire } : spec === 'succubus' ? { school: 'shadow', pct: r.shadow } : spec === 'felhunter' ? { mana: r.manaRegen / 100 * per } : { hp: r.hpRegen / 100 * per };
+    const desc = s.hp ? r.hpRegen + '% здоровья раз в ' + r.period + ' с' : s.mana ? r.manaRegen + '% маны раз в ' + r.period + ' с' : (s.school === 'fire' ? 'Урон огнём' : 'Урон Тьмой') + ' +' + s.pct + '%';
+    return { kind: s.hp ? 'hot' : 'sacrifice', amt: 0, sec: r.secs, name: names[spec] || SKILLS.sacrifice.name, icon: SKILLS.sacrifice.icon, sacrifice: s, desc: desc };
   }
   /* Призыв в бою: демон возвращается с полным здоровьем и маной (новый демон Classic), угроза к нему — с нуля. */
   function warlockSummoned(st, h, p) {

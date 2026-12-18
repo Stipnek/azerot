@@ -65,11 +65,12 @@
   function sacPanel(k) {
     if (!sacOpen(k)) return '';
     const on = sacFor(k), pk = petFor(k), pd = pk && B.PETS[pk], t = armsLoadout(k).talents || {};
-    const opts = [{ id: 'keep', name: pd ? pd.name + ' в бою' : 'Демон в бою', icon: pk ? prepIcon(petWowIcon(pk)) : '', open: true },
+    const opts = [{ id: 'keep', name: 'Демон в бою', /* владелец 2026-12-18: коротко — «Охотник Скверны в бою» не влезал; какой демон — видно по иконке */ icon: pk ? prepIcon(petWowIcon(pk)) : '', open: true },
       { id: 'sacrifice', name: 'В жертву', icon: prepIcon(wowIcon(B.SKILLS.sacrifice)), open: !!pk }];
     let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Жертвоприношение до боя</p></div>';
     h += prepCards('Жертвоприношение', 'data-csac', k, opts, on ? 'sacrifice' : 'keep');
-    if (on) h += '<ul class="az-book-grid">' + prepSkill('sacrifice', true, 0, 'до боя') + '</ul>' + (t.soullink ? '<p class="hint">Без демона Связка души не действует.</p>' : '');
+    /* Подпись — бафф Classic выбранного демона одной строкой: плитка книги переносила длинное название по слогам (владелец 2026-12-18). */
+    if (on && pk) { const bf = B.warlockClassic.sacrificeBuff(pk, hLevel(k)); h += '<p class="hint">' + esc(pd.name + ' не выходит в бой. «' + bf.name + '»: ' + bf.desc.charAt(0).toLowerCase() + bf.desc.slice(1) + ', ' + bf.secs / 60 + ' мин.') + (t.soullink ? ' Без демона Связка души не действует.' : '') + '</p>'; }
     return '<div class="az-spec az-spec-party" data-prep="sacrifice">' + h + '</div>';
   }
   function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k); }
