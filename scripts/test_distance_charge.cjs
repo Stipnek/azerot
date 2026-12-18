@@ -48,8 +48,10 @@ ok('approach: all-ranged party — one approach turn; aggro moving to another ra
   const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], 'daily_wf_coast', 3);
   const brute = st.enemies.find(e => e.ai === 'brute');
   assert.ok(until(st, evs => evs.some(e => e.t === 'eskill' && e.src === brute.id && e.id === 'approach'), 40), 'first approach');
-  until(st, evs => evs.some(e => e.t === 'dmg' && e.src === brute.id), 40);
+  /* near '*' (just arrived at the party) lets the next target be hit without approach — switch only once the brute stands at a hero (Э7 mage: the RNG path moved) */
+  until(st, evs => evs.some(e => e.t === 'dmg' && e.src === brute.id) && brute.near !== '*', 60);
   const other = st.heroes.find(h => h.hp > 0 && h.id !== brute.near);
+  assert.ok(other && brute.hp > 0, "the switch check runs");
   if (other && brute.hp > 0) {
     brute.threat[other.id] = 1e9; brute.aggro = other.id;
     other.maxHp = other.hp = 1e7; /* step 4: another enemy's bolt could kill the new target before the brute's turn and hide the check */
@@ -129,11 +131,13 @@ ok('a rooted enemy cannot approach', () => {
   const ev = until(st, evs => evs.some(x => x.src === e.id && x.t === 'eskill'), 20);
   assert.ok(ev.some(x => x.src === e.id && x.id === 'root'), 'rooted'); assert.ok(e.approach > 0);
 });
-ok('mage: Frost Nova roots everyone when an enemy is in melee; Blink when it is on cooldown', () => {
+ok('mage: Frost Nova roots the enemies in melee with the mage (Classic: a 10-yard nova around the caster); Blink when it is on cooldown', () => {
   const { st, h } = solo('mage', 'arcane', 20), e = st.enemies.find(x => x.ai === 'brute');
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
+  const far = st.enemies.filter(x => x !== e); far.forEach(x => { x.near = null; x.approach = 2; x.effects = []; });
   heroTurn(st, h);
-  assert.ok(st.enemies.filter(x => x.hp > 0).every(x => x.effects.some(f => f.kind === 'root' && f.src === h.id)), 'nova roots');
+  assert.ok(e.effects.some(f => f.kind === 'root' && f.src === h.id && f.name === B.SKILLS.frostnova.name), 'nova roots');
+  assert.ok(far.every(x => !x.effects.some(f => f.kind === 'root')), 'enemies still walking up are out of the nova');
   const { st: s2, h: m2 } = solo('mage', 'arcane', 20), e2 = s2.enemies.find(x => x.ai === 'brute');
   e2.near = m2.id; e2.approach = 0; e2.aggro = m2.id; e2.threat[m2.id] = 1e9; e2.effects = []; m2.cd.frostnova = 5;
   const ev = heroTurn(s2, m2);

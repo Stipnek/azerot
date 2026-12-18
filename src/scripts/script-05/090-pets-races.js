@@ -78,7 +78,6 @@
     if (has('natgrace')) addEffect(src, { kind: 'haste', amt: 0.30, turns: 1, src: src.id, name: 'Благодать природы', icon: '🍃' });
     if (has('vengeance')) { const v = src.effects.find(function (f) { return f.kind === 'veng'; }); if (v) { v.stacks = Math.min(3, v.stacks + 1); v.turns = 3; } else addEffect(src, { kind: 'veng', stacks: 1, turns: 3, src: src.id, name: 'Месть', icon: '😠' }); }
     if (has('primalfury') && src.maxCp) src.cp = Math.min(src.maxCp, src.cp + 1);
-    if (has('ignite') && type === 'magic' && tgt.hp > 0) addEffect(tgt, { kind: 'dot', mult: 0.2, turns: 3, src: src.id, name: 'Воспламенение', icon: '🔥' });
   }
   function targetsOf(st) { let hs = alive(st.heroes); const vis = hs.filter(function (h) { return !h.effects.some(function (f) { return f.kind === 'hidden'; }); }); if (vis.length) hs = vis; return hs.concat(st.petTargets ? alive(st.pets || []) : []); }
   /* Тело питомца на уровне хозяина (CLASSIC.pet). atk — средний урон ближнего боя за ход, как у врага; разброс — от мин. до макс. удара. */

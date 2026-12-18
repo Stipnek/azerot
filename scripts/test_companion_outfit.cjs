@@ -106,7 +106,10 @@ ok('stars and the cap (owner 2026-12-13): +1% per star after the first; never st
     { cls: 'mage', spec: 'fire', level: 60, race: 'human', main: true, statBonuses: B.companionOutfit('mage', 'fire', 60, 1).bonuses },
     { cls: 'mage', spec: 'fire', level: 60, race: 'human', outfit: 4, stars: 5 }] });
   const cap = B.companionOutfit('mage', 'fire', 60, 4, 5, 1);
-  assert.equal(st.heroes[1].classic.stats.int, C.baseStats('human', 'mage', 60).int + cap.bonuses.intellect, 'in a fight: the capped set');
+  /* Э7 mage 1.12: Arcane Intellect of the party's mage adds its Classic rank to everyone's Intellect (31 at 60, spell 10157). */
+  const ai = st.heroes[1].effects.find(e => e.kind === 'arcint');
+  assert.equal(ai && ai.amt, 31, 'Arcane Intellect rank 5');
+  assert.equal(st.heroes[1].classic.stats.int, C.baseStats('human', 'mage', 60).int + cap.bonuses.intellect + ai.amt, 'in a fight: the capped set');
 });
 
 ok('game: companions get their rarity, the main hero none (script-06 companionRarity in both party args)', () => {

@@ -1090,6 +1090,10 @@
    "bytes": 2213,
    "sha256": "f73521fe506c401bbe2db5b96b95715bc65b5efc9fa885b7684024fc408a89e4"
   },
+  "spell_fire_meteorstorm": {
+   "bytes": 1630,
+   "sha256": "59575f671e94c0b16689a23ea832609daefd1feea64d3157275801cfe4ecf951"
+  },
   "spell_fire_sealoffire": {
    "bytes": 2184,
    "sha256": "0bb8c88296da186d13ab10965bebcfc8503e4f3362ae684288690619c44f16f7"
@@ -1106,9 +1110,21 @@
    "bytes": 1790,
    "sha256": "d66145044832cdb433b8a853532f0b0d508e24bd1180aee1cf4a5357f32ab0cf"
   },
+  "spell_frost_chillingblast": {
+   "bytes": 1875,
+   "sha256": "4a7b991659af0400815794cb8b8cf7eb6d566ab05922e7057b648302d40aca8c"
+  },
   "spell_frost_freezingbreath": {
    "bytes": 2248,
    "sha256": "cea80785dbbc179ed90d7416d04af7886282276b2706bfed13c4cf6effef1765"
+  },
+  "spell_frost_frost": {
+   "bytes": 1446,
+   "sha256": "11dc63e8f210f76d53fd96815e9ce596d5041f853d2e00871dc2222f495a4491"
+  },
+  "spell_frost_frostarmor": {
+   "bytes": 2157,
+   "sha256": "7c1e45794050b512032ea42b45471124bb9a4cc88d8f3ccb4dd2dae5b60b531c"
   },
   "spell_frost_frostarmor02": {
    "bytes": 1946,
@@ -1362,6 +1378,10 @@
    "bytes": 2126,
    "sha256": "8a86773b261f0baa1289bc4842fade4cfdeb7a9483cc32e0ca29deb1c4d704f8"
   },
+  "spell_magearmor": {
+   "bytes": 1921,
+   "sha256": "422e8682dc2f843619a46890222857255572b3ae044e18a7d4b9efc448b21c50"
+  },
   "spell_magic_lesserinvisibilty": {
    "bytes": 1625,
    "sha256": "5cee8a51afc8b50522a146468890a104bf3319321f958e78cc8859cbd4100a11"
@@ -1421,6 +1441,10 @@
   "spell_nature_protectionformnature": {
    "bytes": 2345,
    "sha256": "328524b986f02b851b19dff97f224d267cdfc42e97dbddef3284fd1696274c09"
+  },
+  "spell_nature_purge": {
+   "bytes": 1633,
+   "sha256": "3fb0ad8bb09a675632bedef379e7d15995e2b4f074a7cbf5693140d95f954894"
   },
   "spell_nature_ravenform": {
    "bytes": 1637,

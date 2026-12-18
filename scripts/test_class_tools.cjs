@@ -7,9 +7,14 @@ const kinds = (cls, spec, level, extra) => B.createBattle({ encounter: 'cl_watch
 assert.equal(kinds('paladin', 'prot', 16).split(',').sort().join(','), 'aura,pseal,rf', 'Protection paladin: Righteous Fury from 16 and an aura');
 assert.equal(kinds('paladin', 'prot', 15).split(',').sort().join(','), 'aura,pseal', 'Righteous Fury not before 16');
 assert.equal(kinds('paladin', 'holy', 1).split(',').sort().join(','), 'aura,pseal', 'Holy paladin: Devotion Aura and Seal of Righteousness from 1');
-assert.equal(kinds('mage', 'arcane', 19), '', 'Mana Shield not before 20');
-const st = B.createBattle({ encounter: 'cl_watch1', level: 24, main: 'mage', seed: 3, party: [{ cls: 'mage', spec: 'arcane', level: 20, main: true }] });
-const sh = st.heroes[0].effects.find(e => e.kind === 'shield');
-assert.ok(sh && sh.amt === Math.round(st.heroes[0].maxHp * B.CLASS_TOOLS['mage:arcane'].shield), 'Arcane: Mana Shield absorbs a share of max HP');
+// Э7 mage 1.12 (owner 2026-12-18): the invented battle-start Mana Shield is gone; Arcane Intellect and the armor of the spec and level
+// (Frost Armor 1, Ice Armor 30, Mage Armor 34 for Fire and Arcane) are the whole fight; Mana Shield is a trainer spell (part 2).
+assert.equal(JSON.stringify(B.CLASS_TOOLS), '{}', 'no invented class tools left');
+assert.equal(kinds('mage', 'arcane', 19).split(',').sort().join(','), 'arcint,armor', 'Arcane mage 19: Arcane Intellect and Frost Armor');
+const armor = (spec, level) => B.createBattle({ encounter: 'cl_watch1', level: 24, main: 'mage', seed: 3, party: [{ cls: 'mage', spec, level, main: true }] }).heroes[0].effects.find(e => e.kind === 'armor').name;
+assert.equal(armor('arcane', 29), B.SKILLS.frostarmor.name);
+assert.equal(armor('frost', 30), B.SKILLS.icearmor.name);
+assert.equal(armor('fire', 34), B.SKILLS.magearmor.name);
+assert.equal(armor('frost', 40), B.SKILLS.icearmor.name, 'Frost keeps Ice Armor');
 assert.equal(kinds('paladin', 'ret', 20).split(',').sort().join(','), 'aura,pseal', 'Retribution: only the aura, no Righteous Fury');
 console.log('class tools ok');

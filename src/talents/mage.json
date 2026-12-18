@@ -1,0 +1,324 @@
+{
+ "class": "mage",
+ "note": "Classic talent window data (mage 1.12, Э7, owner 2026-12-18). All three mage trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). Layout and icons: scripts/data/classic-mage-talents.json (Talent and TalentTab tables of the Classic Era client via wago.tools, icons from Wowhead Classic tooltips); backgrounds 81/41/61 and 36x36 icons from wow.zamimg.com like the other classes. Range talents (Flame Throwing, Arctic Reach) and the second-PR talents (Magic Attunement, Improved Mana Shield, Improved Counterspell, Improved Fire Ward) are shown but not available. Only the current spec's tree can be changed; each spec keeps its own allocation.",
+ "trees": [
+  {
+   "id": "arcane",
+   "name": "Тайная магия",
+   "background": 81,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "arcsubtlety",
+     "row": 1,
+     "col": 1,
+     "icon": "spell_holy_dispelmagic"
+    },
+    {
+     "id": "arcfocus",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_holy_devotion"
+    },
+    {
+     "id": "impmissiles",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_nature_starfall"
+    },
+    {
+     "id": "wandspec",
+     "row": 2,
+     "col": 1,
+     "icon": "inv_wand_01"
+    },
+    {
+     "id": "magicabsorb",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_nature_astralrecalgroup"
+    },
+    {
+     "id": "arcconc",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_shadow_manaburn"
+    },
+    {
+     "id": "magicattune",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_nature_abolishmagic"
+    },
+    {
+     "id": "impae",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_nature_wispsplode"
+    },
+    {
+     "id": "arcresil",
+     "row": 3,
+     "col": 3,
+     "icon": "spell_arcane_arcaneresilience"
+    },
+    {
+     "id": "impmanashield",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_shadow_detectlesserinvisibility"
+    },
+    {
+     "id": "impcounter",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_frost_iceshock"
+    },
+    {
+     "id": "arcmed",
+     "row": 4,
+     "col": 4,
+     "icon": "spell_shadow_siphonmana"
+    },
+    {
+     "id": "pom",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_nature_enchantarmor"
+    },
+    {
+     "id": "arcmind",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_shadow_charm"
+    },
+    {
+     "id": "arcinstab",
+     "row": 6,
+     "col": 2,
+     "icon": "spell_shadow_teleport"
+    },
+    {
+     "id": "arcpower",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_nature_lightning"
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "name": "Огонь",
+   "background": 41,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "impfireball",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_fire_flamebolt"
+    },
+    {
+     "id": "impact",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_fire_meteorstorm"
+    },
+    {
+     "id": "ignite",
+     "row": 2,
+     "col": 1,
+     "icon": "spell_fire_incinerate"
+    },
+    {
+     "id": "flamethrowing",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_fire_flare"
+    },
+    {
+     "id": "impfireblast",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_fire_fireball"
+    },
+    {
+     "id": "incinerate",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_fire_flameshock"
+    },
+    {
+     "id": "impflamestrike",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_fire_selfdestruct"
+    },
+    {
+     "id": "pyroblast",
+     "row": 3,
+     "col": 3,
+     "icon": "spell_fire_fireball02"
+    },
+    {
+     "id": "burningsoul",
+     "row": 3,
+     "col": 4,
+     "icon": "spell_fire_fire"
+    },
+    {
+     "id": "impscorch",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_fire_soulburn"
+    },
+    {
+     "id": "impfireward",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_fire_firearmor"
+    },
+    {
+     "id": "masterelements",
+     "row": 4,
+     "col": 4,
+     "icon": "spell_fire_masterofelements"
+    },
+    {
+     "id": "critmass",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_nature_wispheal"
+    },
+    {
+     "id": "blastwave",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_holy_excorcism_02"
+    },
+    {
+     "id": "firepower",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_fire_immolation"
+    },
+    {
+     "id": "combustion",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_fire_sealoffire"
+    }
+   ]
+  },
+  {
+   "id": "frost",
+   "name": "Лёд",
+   "background": 61,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "frostwarding",
+     "row": 1,
+     "col": 1,
+     "icon": "spell_frost_frostward"
+    },
+    {
+     "id": "impfrostbolt",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_frost_frostbolt02"
+    },
+    {
+     "id": "elemprecision",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_ice_magicdamage"
+    },
+    {
+     "id": "iceshards",
+     "row": 2,
+     "col": 1,
+     "icon": "spell_frost_iceshard"
+    },
+    {
+     "id": "frostbite",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_frost_frostarmor"
+    },
+    {
+     "id": "impfrostnova",
+     "row": 2,
+     "col": 3,
+     "icon": "spell_frost_freezingbreath"
+    },
+    {
+     "id": "permafrost",
+     "row": 2,
+     "col": 4,
+     "icon": "spell_frost_wisp"
+    },
+    {
+     "id": "piercingice",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_frost_frostbolt"
+    },
+    {
+     "id": "coldsnap",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_frost_wizardmark"
+    },
+    {
+     "id": "impblizzard",
+     "row": 3,
+     "col": 4,
+     "icon": "spell_frost_icestorm"
+    },
+    {
+     "id": "arcticreach",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_shadow_darkritual"
+    },
+    {
+     "id": "frostchanneling",
+     "row": 4,
+     "col": 2,
+     "icon": "spell_frost_stun"
+    },
+    {
+     "id": "shatter",
+     "row": 4,
+     "col": 3,
+     "icon": "spell_frost_frostshock"
+    },
+    {
+     "id": "iceblock",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_frost_frost"
+    },
+    {
+     "id": "impcone",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_frost_glacier"
+    },
+    {
+     "id": "winterschill",
+     "row": 6,
+     "col": 3,
+     "icon": "spell_frost_chillingblast"
+    },
+    {
+     "id": "icebarrier",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_ice_lament"
+    }
+   ]
+  }
+ ]
+}

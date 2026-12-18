@@ -20,6 +20,14 @@
     ['drainsoul', 10], ['healthstone', 10], ['healthfunnel', 12], ['creckless', 14], ['drainlife', 14], ['searing', 18], ['soulstone', 18], ['demonarmor', 20],
     ['rainfire', 20], ['drainmana', 24], ['banish', 28], ['hellfire', 30], ['elements', 32], ['shadowward', 32], ['howl', 40], ['deathcoil', 42], ['cshadow', 44],
     ['soulfire', 48], ['doom', 60]];
+  /* Маг 1.12 (Э7, владелец 2026-12-18): умения тренера Classic с уровнями MaNGOS Zero npc_trainer (scripts/data/classic-class-trainers.json);
+     Огненный шар, Морозный доспех и Чародейский интеллект — с 1 уровня (начальные заклинания класса). Ранги и числа — src/generated/classic-spells.json
+     (SPELL_CHAINS и mage_numbers в scripts/build_classic_data.py). Часть 2 Э7 (как у чернокнижника): Превращение, Антимагия, самоцветы маны,
+     Щит маны, Защита от огня и от магии льда, Ослабление и Усиление магии, Сотворение воды и пищи, Замедленное падение, Распознавание магии,
+     Снятие малого проклятия. Телепортов и порталов нет (владелец 2026-12-18). Огненная глыба, Взрывная волна, Возгорание, Мощь тайной магии,
+     Присутствие разума, Холодная хватка, Ледяная глыба, Ледяная преграда — только талантами. */
+  const MAGE_TRAINER = [['fireball', 1], ['frostarmor', 1], ['arcint', 1], ['frostbolt', 4], ['fireblast', 6], ['missiles', 8], ['frostnova', 10],
+    ['arcexplosion', 14], ['flamestrike', 16], ['blizzard', 20], ['blink', 20], ['evocation', 20], ['scorch', 22], ['cone', 26], ['icearmor', 30], ['magearmor', 34]];
   const CLASSES = {
     warrior: { name: 'Воин', icon: '⚔️', def: 'prot',
       specs: {
@@ -50,12 +58,13 @@
         disc: { name: 'Послушание', role: 'heal', hp: 800, atk: 40, armor: 0.08, spd: 104, crit: 0.08, threat: 1, type: 'magic', heal: 196, skills: ['lesserheal', 'smiteh', 'pwf', 'swp', 'pws', 'renew', 'fade', 'mindblast', 'pscream', 'pheal', 'flashheal', 'holyfire', 'prayer', 'curedisease', 'dispelmagic', 'shackle', 'mindcontrol', 'abolishdisease', 'greatheal'] },
         shadow: { name: 'Тьма', role: 'dd', hp: 860, atk: 149, armor: 0.08, spd: 103, crit: 0.10, threat: 1, type: 'magic', skills: ['lesserheal', 'smiteh', 'pwf', 'swp', 'pws', 'renew', 'fade', 'mindblast', 'pscream', 'pheal', 'flashheal', 'holyfire', 'prayer', 'curedisease', 'dispelmagic', 'shackle', 'mindcontrol', 'abolishdisease', 'greatheal'] },
       } },
+    /* Маг 1.12 (Э7): умения тренера Classic одинаковы у всех спеков и до 10 ур. без спека — MAGE_TRAINER (выше); пассивки спеков
+       (Воспламенение, Чародейская концентрация, Нестабильность чар, Раскол) заменены талантами Classic (240), ИИ и числа рангов — 226-mage-classic.js. */
     mage: { name: 'Маг', icon: '🔥', def: 'fire',
       specs: {
-        fire: { name: 'Огонь', role: 'dd', hp: 760, atk: 104, armor: 0.05, spd: 108, crit: 0.12, threat: 1, type: 'magic', passives: [{ id: 'ignite', name: 'Воспламенение', icon: '🔥', text: 'Критический урон магии поджигает цель на 3 хода' }], skills: ['fireball', 'scorch', 'fireblast', 'combustion', 'frostnova', 'blink'] },
-        arcane: { name: 'Тайная магия', role: 'dd', hp: 760, atk: 92, armor: 0.05, spd: 108, crit: 0.12, threat: 1, type: 'magic', passives: [{ id: 'arcconc', name: 'Чародейская концентрация', icon: '🔮', text: 'При применении умения с шансом 10% сбрасывается перезарядка случайного другого умения' }, { id: 'arcinst', name: 'Нестабильность чар', icon: '🌀', text: '+3% урона и +3% шанса крита' }],
-          skills: ['missiles', 'arcexplosion', 'arcpower', 'pom', 'frostnova', 'blink'] },
-        frost: { name: 'Лёд', role: 'dd', hp: 800, atk: 115, armor: 0.06, spd: 106, crit: 0.12, threat: 1, type: 'magic', passives: [{ id: 'shatter', name: 'Раскол', icon: '🧊', text: '+40% к шансу крита по замедленным и оглушённым врагам' }], skills: ['frostbolt', 'frostnova', 'icebarrier', 'cone', 'blink'] },
+        fire: { name: 'Огонь', role: 'dd', hp: 760, atk: 104, armor: 0.05, spd: 108, crit: 0.12, threat: 1, type: 'magic', skills: MAGE_TRAINER.map(function (r) { return r[0]; }) },
+        arcane: { name: 'Тайная магия', role: 'dd', hp: 760, atk: 92, armor: 0.05, spd: 108, crit: 0.12, threat: 1, type: 'magic', skills: MAGE_TRAINER.map(function (r) { return r[0]; }) },
+        frost: { name: 'Лёд', role: 'dd', hp: 800, atk: 115, armor: 0.06, spd: 106, crit: 0.12, threat: 1, type: 'magic', skills: MAGE_TRAINER.map(function (r) { return r[0]; }) },
       } },
     /* Охотник 1.12 (Э7): умения тренера Classic одинаковы у всех спеков и в учебном наборе — HUNTER_TRAINER (ниже, до SKILLS); пассивки спеков
        заменены талантами Classic (240-spec-talents.js), ИИ и числа рангов — 228-hunter-classic.js. Выживание дерётся вплотную (решение прежних сессий). */
@@ -220,21 +229,32 @@
     starshards: { name: 'Звёздные осколки', icon: '🌠', cd: 4, text: 'Три удара тайной магией по 50% урона цели' },
     elunegrace: { name: 'Благодать Элуны', icon: '🌙', cd: 99, text: '+10% к уклонению от ударов на 3 хода; раз за бой' },
     pjudgement: { name: 'Правосудие', icon: '⚖️', cd: 3, text: '100% урона цели и −15% урона врага на 3 хода' },
-    arcexplosion: { name: 'Волшебный взрыв', icon: '🎇', cd: 2, text: '90% урона всем врагам' },
+    /* Маг 1.12 (Э7, 226): имена ruRU Classic (Wowhead), числа — ранги Classic (classic-spells.json), перезарядки и касты — секунды ранга. */
+    arcexplosion: { name: 'Чародейский взрыв', icon: '🎇', cd: 0, text: 'Урон тайной магией ранга всем врагам рядом с магом (с 14 ур.; от трёх врагов).' },
     counterspell: { name: 'Контрзаклинание', icon: '🚫', cd: 5, text: 'Обычный враг не использует умения 2 хода, бьёт только обычным ударом' },
-    fireball: { name: 'Огненный шар', icon: '🔥', cd: 1, text: '130% урона цели и горение на 3 хода' },
-    scorch: { name: 'Ожог', icon: '☄️', cd: 1, text: '80% урона и стак «Уязвимость к магии»: +5% получаемого целью магического урона за стак, до 5, 4 хода' },
-    fireblast: { name: 'Огненный взрыв', icon: '💥', cd: 3, text: '160% урона цели' },
-    combustion: { name: 'Возгорание', icon: '🌋', cd: 8, text: '+40% шанса крита на 3 хода' },
-    arcpower: { name: 'Чародейская мощь', icon: '⚡', cd: 6, text: '+30% наносимого урона на 3 хода' },
-    pom: { name: 'Присутствие разума', icon: '🧠', cd: 5, text: 'Следующее умение наносит урон дважды' },
-    frostbolt: { name: 'Ледяная стрела', icon: '🧊', cd: 1, text: '120% урона цели и замедление цели на 20% на 3 хода' },
-    icebarrier: { name: 'Ледяная преграда', icon: '🛡️', cd: 6, text: 'Щит на мага на 35% его ХП, 3 хода' },
-    cone: { name: 'Конус холода', icon: '❄️', cd: 4, text: '60% урона всем врагам и замедление на 30% на 3 хода' },
-    missiles: { name: 'Чародейские стрелы', icon: '✴️', cd: 2, text: 'Пять ударов по 40% урона цели' },
-    blizzard: { name: 'Снежная буря', icon: '❄️', cd: 3, text: '70% урона всем врагам' },
-    frostnova: { name: 'Кольцо льда', icon: '🧊', cd: 5, text: 'Урон и задержка хода всех врагов; враги скованы на 2 хода — скованный враг не подойдёт к магу' },
-    blink: { name: 'Скачок', icon: '✨', cd: 4, text: 'Маг отходит от врагов вплотную: им снова нужен ход, чтобы подойти' },
+    fireball: { name: 'Огненный шар', icon: '🔥', cd: 0, text: 'Урон огнём ранга и горение 4–8 с, каст 1,5–3,5 с.' },
+    scorch: { name: 'Ожог', icon: '☄️', cd: 0, text: 'Урон огнём ранга, каст 1,5 с (с 22 ур.).' },
+    fireblast: { name: 'Огненный взрыв', icon: '💥', cd: 0, text: 'Мгновенный урон огнём ранга, перезарядка 8 с (с 6 ур.).' },
+    combustion: { name: 'Возгорание', icon: '🌋', cd: 0, text: 'Каждое попадание огнём +10% к шансу крита огня, до 3 критов; перезарядка 3 мин (талант).' },
+    arcpower: { name: 'Мощь тайной магии', icon: '⚡', cd: 0, text: 'Урон заклинаний +30%, цена +30% на 15 с; перезарядка 3 мин (талант).' },
+    pom: { name: 'Присутствие разума', icon: '🧠', cd: 0, text: 'Следующее заклинание с чтением — мгновенно; перезарядка 3 мин (талант).' },
+    frostbolt: { name: 'Ледяная стрела', icon: '🧊', cd: 0, text: 'Урон льдом ранга, бег цели −40% на 5–9 с, каст 1,5–3 с (с 4 ур.).' },
+    icebarrier: { name: 'Ледяная преграда', icon: '🛡️', cd: 0, text: 'Щит на число ранга, 1 мин; каст под щитом не сбивается. Перезарядка 30 с (талант).' },
+    cone: { name: 'Конус холода', icon: '❄️', cd: 0, text: 'Урон льдом ранга врагам вплотную, бег −50% на 8 с; перезарядка 10 с (с 26 ур.).' },
+    missiles: { name: 'Чародейские снаряды', icon: '✴️', cd: 0, text: 'Канал 3–5 с: снаряд тайной магии ранга каждую секунду (с 8 ур.).' },
+    blizzard: { name: 'Снежная буря', icon: '🌨️', cd: 0, text: 'Канал 8 с: урон льдом ранга всем врагам (с 20 ур.; от трёх врагов).' },
+    frostnova: { name: 'Кольцо льда', icon: '🧊', cd: 0, text: 'Урон льдом ранга, враги вплотную скованы 8 с; перезарядка 25 с (с 10 ур.).' },
+    blink: { name: 'Скачок', icon: '✨', cd: 0, text: 'Маг отходит от врагов вплотную: им снова нужен ход, чтобы подойти (с 20 ур.).' },
+    frostarmor: { name: 'Морозный доспех', icon: '🧊', cd: 0, text: 'Весь бой: броня по рангу (до 30 ур.).' },
+    icearmor: { name: 'Ледяной доспех', icon: '❄️', cd: 0, text: 'Весь бой: броня и сопротивление льду по рангу (с 30 ур., вместо Морозного).' },
+    magearmor: { name: 'Магический доспех', icon: '🔮', cd: 0, text: 'Весь бой: сопротивления, 30% восполнения маны при чтении (с 34 ур.; Огонь и Тайная магия).' },
+    arcint: { name: 'Чародейский интеллект', icon: '📘', cd: 0, text: 'Весь бой: интеллект отряда + ранг — больше маны и крит заклинаний.' },
+    flamestrike: { name: 'Огненный столб', icon: '🔥', cd: 0, text: 'Каст 3 с: урон огнём ранга всем врагам и горение 8 с (с 16 ур.; от трёх врагов).' },
+    evocation: { name: 'Прилив сил', icon: '🌀', cd: 0, text: 'Канал 8 с: мана в 15 раз быстрее. Маны меньше 20%; раз за бой, в подземелье — за заход (с 20 ур.).' },
+    pyroblast: { name: 'Огненная глыба', icon: '☄️', cd: 0, text: 'Каст 6 с: большой урон огнём ранга и горение 12 с (талант).' },
+    blastwave: { name: 'Взрывная волна', icon: '💥', cd: 0, text: 'Урон огнём ранга врагам рядом, бег −50% на 6 с; перезарядка 45 с (талант).' },
+    coldsnap: { name: 'Холодная хватка', icon: '🥶', cd: 0, text: 'Завершает перезарядку заклинаний льда; раз за бой (талант).' },
+    iceblock: { name: 'Ледяная глыба', icon: '🧊', cd: 0, text: '10 с неуязвимости, маг не действует. Раз за бой, в подземелье — за заход (талант).' },
     fear: { name: 'Страх', icon: '😱', cd: 0, text: 'Обычный враг убегает на 10/15/20 с по рангу, урон страх не снимает; один страх за раз (с 8 ур.).' },
     /* Охотник 1.12 (Э7): числа — ранги Classic (classic-spells.json), перезарядки и касты — секунды ранга. */
     aimed: { name: 'Прицельный выстрел', icon: '🎯', cd: 1, text: 'Каст 3 с: выстрел оружием дальнего боя + урон ранга (талант Стрельбы)' },

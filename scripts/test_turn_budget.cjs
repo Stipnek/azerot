@@ -48,10 +48,10 @@ ok('all heroes act at speed 100 (night elf: Quickness is +1% dodge, not speed)',
 ok('a caster fits several spells in a turn and carries an overrun into the next one; no free healer heal', () => {
   assert.equal(B.HEALAUTO, undefined);
   const { st, h } = hero('mage', 'fire', 30);
-  let most = 0, debt = 0;
+  let most = 0, debt = 0, chan = null;
   for (let i = 0; i < 40 && !st.over; i++) {
     const ev = B.step(st), mine = ev.filter(e => e.t === 'skill' && e.src === h.id).length;
-    most = Math.max(most, mine); if ((h.debt || 0) > 0) { debt++; assert.ok(h.debt < 3.5 + 1e-9, 'debt below one cast: ' + h.debt); }
+    most = Math.max(most, mine); if ((h.debt || 0) > 0) { debt++; assert.ok(h.debt < 3.5 + 1e-9 || h.chan || chan, 'debt below one cast: ' + h.debt); } chan = h.chan; /* Э7 mage: a channel (Blizzard, Evocation 8 s) runs on into the next turn, cut there by blows its time up to the cut stays spent (130 channel, chanStop) */
   }
   assert.ok(most >= 2, 'spells in one turn: ' + most); assert.ok(debt >= 1, 'turns ending in debt: ' + debt);
 });
@@ -171,13 +171,15 @@ ok('channels tick over their time (owner cards Г and Х18 а): Hurricane from 4
 });
 
 ok('a fight that ends in another unit turn closes the hero channel (review 2026-12-14: the green bar stayed on the «Победа» screen)', () => {
-  // Mage 8 (Arcane Missiles, neutral kit) with a Protection warrior companion against two murlocs: the companion kills the last enemy
-  // while the missiles still tick into the other turns. The engine must close the channel when the fight ends.
-  B.ENCOUNTERS.__chanEnd = { name: 'chan end', place: 'test', type: 'group', size: 3, level: 8, enemies: ['murloc', 'murloc'] };
+  // Mage 20 Frost (Blizzard, an 8 s channel: Э7 mage 1.12) with a Protection warrior companion against three murlocs: the companion kills
+  // the last enemy while the blizzard still ticks into the other turns. The engine must close the channel when the fight ends.
+  // (The old Mage 8 case no longer spans turns: two 3 s Arcane Missiles fill the 6 s turn exactly.)
+  B.ENCOUNTERS.__chanEnd = { name: 'chan end', place: 'test', type: 'group', size: 3, level: 20, enemies: ['murloc', 'murloc', 'murloc'] };
   let covered = 0;
   for (let s = 0; s < 120; s++) {
-    const st = B.createBattle({ encounter: '__chanEnd', level: 8, seed: s * 7919 + 13, party: green([{ cls: 'mage', spec: 'fire', level: 8, main: true, neutralTraining: true }, { cls: 'warrior', spec: 'prot', level: 8 }]) });
+    const st = B.createBattle({ encounter: '__chanEnd', level: 20, seed: s * 7919 + 13, party: green([{ cls: 'mage', spec: 'frost', level: 20, main: true }, { cls: 'warrior', spec: 'prot', level: 20 }]) });
     const mage = st.heroes[0]; let g = 0, last = [];
+    mage.maxMana = mage.mana = 1e5; /* keep it casting */
     while (!st.over && g++ < 20000) last = B.step(st);
     assert.equal(mage.chan, null, 'seed ' + s + ': no channel after the end'); assert.equal(B.chanState(mage), null, 'seed ' + s + ': no channel bar');
     const turn = last.find(e => e.t === 'turn');

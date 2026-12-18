@@ -37,7 +37,8 @@
     opts.party.forEach(function (p, i) { const h = st.heroes[i]; if (p.key !== undefined) h.pkey = p.key; const fc = p.fightCharges; if (!fc || typeof fc !== 'object') return;
       Object.keys(fc).forEach(function (id) { const c = fc[id]; if (!SKILLS[id] || !c || !(c.need > c.have)) return; h.cd[id] = 999; (h.charging = h.charging || {})[id] = { have: c.have, need: c.need }; }); });
     /* PLAY-19: защитные заклинания Classic 1–6 уровня в учебном наборе (1–14) — действуют с начала боя, без кнопки:
-       маг «Ледяной доспех» (1), друид «Знак дикой природы» (1) — броня; жрец «Слово силы: Щит» (6) — поглощение; чернокнижник — Шкура демона Classic (229). */
+       друид «Знак дикой природы» (1) — броня; жрец «Слово силы: Щит» (6) — поглощение; чернокнижник — Шкура демона Classic (229); маг — Морозный доспех и
+       Чародейский интеллект Classic (226). */
     st.heroes.forEach(function (h) {
       if (!h.neutralTraining) return;
       const w = TRAINING_WARDS[h.cls]; if (!w || h.level < w.level) return;
@@ -57,11 +58,11 @@
     st.heroes.forEach(function (h) {
       const sp = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (!sp || !sp.passives) return;
       h.pids = sp.passives.map(function (x) { return x.id; });
-      sp.passives.forEach(function (p) { if (p.id === 'dualwield') h.autoMul = 1.25; if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'shatter') h.shatter = true; if (p.id === 'mortal') h.critMul = 1.65; if (p.id === 'arcconc') h.arcConc = true; if (p.id === 'arcinst') { h.spellCrit += 0.03; h.mdAll = (h.mdAll || 0) + 0.03; } });
+      sp.passives.forEach(function (p) { if (p.id === 'dualwield') h.autoMul = 1.25; if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'mortal') h.critMul = 1.65; });
     });
     /* Классовые инструменты Classic, которых не было в наборах (владелец, 27 ноября; аудит классов): действуют весь бой, по собственному уровню, не в учебном наборе.
        Защита паладина — «Праведное неистовство» (Classic 16: угроза ×1.6) и ответный урон Светом атакующим (как Аура воздаяния);
-       Свет паладина — «Печать праведности» (Classic 1: удары с шансом добавляют урон Светом); Тайная магия — «Мана-щит» (Classic 20: щит в начале боя). */
+       Свет паладина — «Печать праведности» (Classic 1: удары с шансом добавляют урон Светом). Придуманный «Мана-щит» мага в начале боя убран (Э7, 226). */
     st.heroes.forEach(function (h) {
       if (h.neutralTraining || h.dummy) return;
       const t = CLASS_TOOLS[h.cls + ':' + h.spec]; if (!t || h.level < t.level) return;
@@ -85,12 +86,15 @@
     });
     warlockClassicSetup(st); /* чернокнижник 1.12 (Э7, 229): Шкура демона / Демонический доспех, таланты на демона */
     hunterClassicSetup(st); /* охотник 1.12 (Э7, 228): Дух, Аура меткого выстрела, Парирование, таланты на питомца */
+    mageClassicSetup(st); /* маг 1.12 (Э7, 226): Чародейский интеллект на отряд, доспех, таланты */
     if (opts.carry) st.heroes.forEach(function (h, i) {
       const c = opts.carry[i]; if (!c) return;
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
       if (c.lastStandUsed) { h.lastStandUsed = true; h.cd.laststand = 99; } /* «Ни шагу назад» — раз за подземелье */
       if (c.soulstoneUsed) h.soulstoneUsed = true; /* камень души — раз за заход (229) */
       if (c.felDomUsed) h.felDomUsed = true; /* Господство Скверны — раз за заход (229) */
+      if (c.iceBlockUsed) h.iceBlockUsed = true; /* Ледяная глыба — раз за заход (226) */
+      if (c.evocUsed) h.evocUsed = true; /* Прилив сил — раз за заход (226) */
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */

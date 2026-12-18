@@ -18,8 +18,9 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
     // CLASS-01 (owner 2026-11-28): the warrior learns the Classic trainer list, which has one ability at level 1 (Heroic Strike).
     // Э7 (owner 2026-12-17): the hunter too — one trainer ability at 1 (Raptor Strike), the last at 46 (Aspect of the Wild, owner 2026-12-17).
     // Э7: the warlock — Shadow Bolt, Demon Skin and Immolate at 1, the last at 60 (Curse of Doom).
+    // Э7: the mage (part 1) — Fireball, Frost Armor and Arcane Intellect at 1, the last at 34 (Mage Armor); part 2 adds the rest of the trainer.
     if (cls !== 'warrior' && cls !== 'hunter') assert.ok(Object.values(plan).filter(l => l === 1).length >= 2, 'two core abilities from 1: ' + cls + ':' + spec);
-    assert.ok(Math.max(...Object.values(plan)) === (cls === 'paladin' ? ({ holy: 52, ret: 55, prot: 58 }[spec]) : cls === 'warrior' ? 50 : cls === 'hunter' ? 46 : cls === 'warlock' ? 60 : cls === 'priest' ? 40 : 30), 'last ability at 30 (paladin: resistance aura of the spec 52/55/58): ' + cls + ':' + spec);
+    assert.ok(Math.max(...Object.values(plan)) === (cls === 'paladin' ? ({ holy: 52, ret: 55, prot: 58 }[spec]) : cls === 'warrior' ? 50 : cls === 'hunter' ? 46 : cls === 'warlock' ? 60 : cls === 'mage' ? 34 : cls === 'priest' ? 40 : 30), 'last ability at 30 (paladin: resistance aura of the spec 52/55/58): ' + cls + ':' + spec);
     for (const level of [1, 9, 14, 15, 20, 29, 30, 60]) {
       assert.deepEqual(plain(P.active(cls, spec, level)), plain(def.skills.filter(id => plan[id] <= level)));
       for (const slot of P.slots(cls, spec, level)) {
@@ -30,7 +31,7 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
         assert.ok(Object.isFrozen(slot));
       }
     }
-    assert.deepEqual(plain(P.active(cls, spec, cls === 'paladin' || cls === 'warrior' || cls === 'priest' || cls === 'hunter' || cls === 'warlock' ? 60 : 30)), plain(def.skills), 'whole kit at 30 (paladin: 60): ' + cls + ':' + spec);
+    assert.deepEqual(plain(P.active(cls, spec, cls === 'paladin' || cls === 'warrior' || cls === 'priest' || cls === 'hunter' || cls === 'warlock' || cls === 'mage' ? 60 : 30)), plain(def.skills), 'whole kit at 30 (paladin: 60): ' + cls + ':' + spec);
   }
 }
 // The mechanism is tested on a fixture covering the current Protection kit (CLASS-01 made it the whole Classic trainer list).

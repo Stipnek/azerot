@@ -4,6 +4,7 @@
      (главный герой до 15 всё равно учится нейтральным набором, спутники воюют своим спеком с 1 — PLAY-02), остальные — равномерно
      на 15–30, последнее на 30. Оружие — как в утверждённых правилах интегрированного воина (Размах 20, Казнь 24, Мощный удар 30). */
   function warlockUnlocks() { const o = {}; WARLOCK_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
+  function mageUnlocks() { const o = {}; MAGE_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   function hunterUnlocks() { const o = {}; HUNTER_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   const ABILITY_UNLOCKS = {
     /* TALENT-03: умения-таланты (Мощный удар щитом, Кровожадность, Жажда смерти, Смертельный удар) — только через таланты; на их место — умения тренера Classic. */
@@ -23,9 +24,8 @@
     'priest:holy': { lesserheal: 1, smiteh: 1, pwf: 1, swp: 4, pws: 6, renew: 8, fade: 8, mindblast: 10, pscream: 14, pheal: 16, flashheal: 20, holyfire: 20, prayer: 30, curedisease: 14, dispelmagic: 18, shackle: 20, mindcontrol: 30, abolishdisease: 32, greatheal: 40 },
     'priest:disc': { lesserheal: 1, smiteh: 1, pwf: 1, swp: 4, pws: 6, renew: 8, fade: 8, mindblast: 10, pscream: 14, pheal: 16, flashheal: 20, holyfire: 20, prayer: 30, curedisease: 14, dispelmagic: 18, shackle: 20, mindcontrol: 30, abolishdisease: 32, greatheal: 40 },
     'priest:shadow': { lesserheal: 1, smiteh: 1, pwf: 1, swp: 4, pws: 6, renew: 8, fade: 8, mindblast: 10, pscream: 14, pheal: 16, flashheal: 20, holyfire: 20, prayer: 30, curedisease: 14, dispelmagic: 18, shackle: 20, mindcontrol: 30, abolishdisease: 32, greatheal: 40 },
-    'mage:fire': { fireball: 1, fireblast: 1, frostnova: 10, blink: 20, scorch: 23, combustion: 30 },
-    'mage:arcane': { missiles: 1, arcexplosion: 1, frostnova: 10, blink: 20, pom: 23, arcpower: 30 },
-    'mage:frost': { frostbolt: 1, frostnova: 1, blink: 20, cone: 23, icebarrier: 30 },
+    /* Маг 1.12 (Э7): умения тренера Classic по уровню, одинаково у всех спеков (MAGE_TRAINER в 010). */
+    'mage:fire': mageUnlocks(), 'mage:arcane': mageUnlocks(), 'mage:frost': mageUnlocks(),
     /* Охотник 1.12 (Э7): умения тренера Classic по уровню, одинаково у всех спеков (HUNTER_TRAINER в 010). */
     'hunter:mm': hunterUnlocks(), 'hunter:bm': hunterUnlocks(), 'hunter:surv': hunterUnlocks(),
     'rogue:combat': { sinister: 1, eviscerate: 1, sliceanddice: 23, flurry: 30 },
@@ -39,4 +39,4 @@
   /* Владелец, 27 ноября: ключевые таланты-состояния открываются как последний талант ветки (в Classic Облик Тьмы — 31-очковый талант, 40 уровень),
      у спутников — автоматически. Пока потолок 30 — открытие на 30. */
   const KEY_TALENT_LEVEL = 30;
-  const CLASS_TOOLS = {"mage:arcane": {"level": 20, "shield": 0.3}}; /* паладин 2026-12-05: Праведное неистовство, Аура воздаяния и Печать праведности — умения тренера (227) */
+  const CLASS_TOOLS = {}; /* маг 1.12 (Э7): придуманный «Мана-щит» Тайной магии убран — Щит маны тренера в части 2 Э7 */ /* паладин 2026-12-05: Праведное неистовство, Аура воздаяния и Печать праведности — умения тренера (227) */

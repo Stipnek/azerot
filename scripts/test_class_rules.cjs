@@ -20,13 +20,13 @@ const flag = (key, msg) => { if (!found.has(key)) found.set(key, msg); };
 const MAIN_TRAINING_LEVELS = [1, 4, 8, 9];
 const SPEC_LEVELS = [10, 15, 20, 23, 25, 30];
 const COMPANION_LEVELS = [5, 15, 30];
-// combat-passives-2026-11-21.md: primary mechanic with the spec (own level 10 since step 3b), listed secondary passives at 30.
-const SECONDARY_30 = { 'warrior:prot': ['deflect'], 'mage:arcane': ['arcinst'], 'rogue:subt': ['initiative'], 'warlock:demo': ['masterdemo'] };
+// combat-passives-2026-11-21.md: primary mechanic with the spec (own level 10 since step 3b), listed secondary passives at 30 (Э7: the mage has no spec passives — Classic talents instead).
+const SECONDARY_30 = { 'warrior:prot': ['deflect'], 'rogue:subt': ['initiative'], 'warlock:demo': ['masterdemo'] };
 // Wording that belongs to developers, not players (ARMS-02 and the bug hunt, section 3.6).
 // References to Classic are intentional owner wording and are not flagged.
 const DEV_WORDS = [/ИИ /, /Адаптация автобоя/, /Временная схема/, /не подключен/, /\(ход ≈/, /из поздних дополнений/, /баланс тестовый/, /решение владельца/, /Classic: умение тренера с/];
 // Kit entries that trigger by themselves instead of being cast (Last Stand, owner 2026-11-27).
-const AUTOMATIC = new Set(['rf', 'hawk', 'monkey', 'trueshot', 'demonskin', 'demonarmor', 'healthstone', 'soulstone']); /* Э7: Дух ястреба или обезьяны и Аура меткого выстрела — весь бой с начала (228); Шкура демона и Демонический доспех чернокнижника — тоже (229); камни здоровья и души — до боя сами (229, ч. 2) */ // Last Stand is pressed again (E4b, Classic), not automatic; paladin 1.12: Righteous Fury is a whole-fight state; auras are spec states like warrior stances (not in the kit)
+const AUTOMATIC = new Set(['rf', 'hawk', 'monkey', 'trueshot', 'demonskin', 'demonarmor', 'healthstone', 'soulstone', 'frostarmor', 'icearmor', 'magearmor', 'arcint']); /* Э7 маг: доспех и Чародейский интеллект — весь бой с начала (226) */ /* Э7: Дух ястреба или обезьяны и Аура меткого выстрела — весь бой с начала (228); Шкура демона и Демонический доспех чернокнижника — тоже (229); камни здоровья и души — до боя сами (229, ч. 2) */ // Last Stand is pressed again (E4b, Classic), not automatic; paladin 1.12: Righteous Fury is a whole-fight state; auras are spec states like warrior stances (not in the kit)
 const skillByName = Object.fromEntries(Object.entries(B.SKILLS).map(([id, s]) => [s.name, id]));
 const nameOf = id => (B.SKILLS[id] && B.SKILLS[id].name) || id;
 

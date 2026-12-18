@@ -422,6 +422,87 @@
       'conflag', 'cataclysm', 'cataclysm', 'cataclysm', 'cataclysm', 'cataclysm', 'pyroclasm', 'pyroclasm',
       'impsearing', 'impsearing', 'impsearing', 'impsearing', 'impsearing', 'implash', 'implash'],
     apply: function () {} });
+  /* Маг 1.12 (Э7, владелец 2026-12-18): три дерева Classic (scripts/data/classic-mage-talents.json: Talent/TalentTab клиента 1.15.9, имена
+     ruRU — Wowhead Classic). Действуют в 226-mage-classic.js (mageDmgMul, mageCritBonus, mageCritMul, mageCast, mageManaCost,
+     mageClassicSetup, mageTurn). Закрыты: дальность (Метание пламени, Предел льда); часть 2 Э7 — Магическое созвучие (Усиление и Ослабление
+     магии), Улучшенный щит маны, Улучшенная Антимагия, Улучшенная защита от огня. */
+  const MAGE_ARCANE = makeTalentRules({ key: 'mage:arcane',
+    tree: [
+      { id: 'arcsubtlety', tier: 1, max: 2, ru: 'Искусные чары', en: 'Arcane Subtlety', text: 'Сопротивление цели всем заклинаниям мага −5/10, угроза тайной магии −20/40%.', note: 'Classic 11210…' },
+      { id: 'arcfocus', tier: 1, max: 5, ru: 'Средоточие чар', en: 'Arcane Focus', text: 'Шанс промаха заклинаний тайной магии −2/4/6/8/10%.', note: 'Classic 11222…' },
+      { id: 'impmissiles', tier: 1, max: 5, ru: 'Улучшенный чародейский снаряд', en: 'Improved Arcane Missiles', text: 'Чародейские снаряды с шансом 20/40/60/80/100% не сбиваются уроном.', note: 'Classic 11237…' },
+      { id: 'wandspec', tier: 2, max: 2, ru: 'Специализация на жезлах', en: 'Wand Specialization', text: 'Урон жезлом +13/25%.', note: 'Classic 6057…' },
+      { id: 'magicabsorb', tier: 2, max: 5, ru: 'Магическое поглощение', en: 'Magic Absorption', text: 'Все сопротивления +2/4/6/8/10; полностью отражённое заклинание возвращает 1/2/3/4/5% маны.', note: 'Classic 29441…' },
+      { id: 'arcconc', tier: 2, max: 5, ru: 'Чародейская сосредоточенность', en: 'Arcane Concentration', text: 'Попадание заклинанием с шансом 2/4/6/8/10% даёт Ясность мысли: следующее заклинание бесплатно.', note: 'Classic 11213… (Ясность мысли 12536).' },
+      { id: 'magicattune', tier: 3, max: 2, ru: 'Магическое созвучие', en: 'Magic Attunement', unavailable: true, note: 'Усиление и Ослабление магии — часть 2 Э7' },
+      { id: 'impae', tier: 3, max: 3, ru: 'Улучшенный чародейский взрыв', en: 'Improved Arcane Explosion', text: 'Шанс крита Чародейского взрыва +2/4/6%.', note: 'Classic 11242…' },
+      { id: 'arcresil', tier: 3, max: 1, ru: 'Чародейская стойкость', en: 'Arcane Resilience', text: 'Броня +50% интеллекта.', note: 'Classic 28574' },
+      { id: 'impmanashield', tier: 4, max: 2, ru: 'Улучшенный щит маны', en: 'Improved Mana Shield', unavailable: true, note: 'Щит маны — часть 2 Э7' },
+      { id: 'impcounter', tier: 4, max: 2, ru: 'Улучшенная Антимагия', en: 'Improved Counterspell', unavailable: true, note: 'Антимагия — часть 2 Э7' },
+      { id: 'arcmed', tier: 4, max: 3, ru: 'Чародейская медитация', en: 'Arcane Meditation', text: '5/10/15% восполнения маны продолжается при чтении заклинаний.', note: 'Classic 18462…' },
+      { id: 'pom', tier: 5, max: 1, ru: 'Присутствие разума', en: 'Presence of Mind', active: 'pom', text: 'Следующее заклинание с чтением меньше 10 с — мгновенно; перезарядка 3 мин.', note: 'Открывает «Присутствие разума» (Classic 12043).' },
+      { id: 'arcmind', tier: 5, max: 5, ru: 'Чародейский ум', en: 'Arcane Mind', req: 'arcresil', text: 'Запас маны +2/4/6/8/10%.', note: 'Classic 11232…' },
+      { id: 'arcinstab', tier: 6, max: 3, ru: 'Магическая нестабильность', en: 'Arcane Instability', req: 'pom', text: 'Урон и шанс крита заклинаний +1/2/3%.', note: 'Classic 15058…' },
+      { id: 'arcpower', tier: 7, max: 1, ru: 'Мощь тайной магии', en: 'Arcane Power', req: 'arcinstab', active: 'arcpower', text: 'Заклинания 15 с наносят на 30% больше урона и стоят на 30% больше маны; перезарядка 3 мин.', note: 'Открывает «Мощь тайной магии» (Classic 12042).' }
+    ],
+    /* Линия спутника: Средоточие чар и Улучшенный чародейский снаряд, Ясность мысли; Присутствие разума на 30, Мощь тайной магии на 41. */
+    line: ['arcfocus', 'arcfocus', 'arcfocus', 'arcfocus', 'arcfocus', 'impmissiles', 'impmissiles', 'impmissiles', 'impmissiles', 'impmissiles',
+      'arcconc', 'arcconc', 'arcconc', 'arcconc', 'arcconc', 'arcresil', 'impae', 'impae', 'impae', 'arcmed', 'pom',
+      'arcmind', 'arcmind', 'arcmind', 'arcmind', 'arcinstab', 'arcinstab', 'arcinstab', 'arcmind', 'arcmed', 'arcmed', 'arcpower',
+      'arcsubtlety', 'arcsubtlety', 'magicabsorb', 'magicabsorb', 'magicabsorb', 'magicabsorb', 'magicabsorb', 'wandspec', 'wandspec'],
+    apply: function () {} });
+  const MAGE_FIRE = makeTalentRules({ key: 'mage:fire',
+    tree: [
+      { id: 'impfireball', tier: 1, max: 5, ru: 'Улучшенный огненный шар', en: 'Improved Fireball', text: 'Чтение Огненного шара −0,1/0,2/0,3/0,4/0,5 с.', note: 'Classic 11069…' },
+      { id: 'impact', tier: 1, max: 5, ru: 'Сотрясение', en: 'Impact', text: 'Заклинания огня с шансом 2/4/6/8/10% оглушают цель на 2 с.', note: 'Classic 11103… (оглушение 12355).' },
+      { id: 'ignite', tier: 2, max: 5, ru: 'Воспламенение', en: 'Ignite', text: 'Крит заклинанием огня поджигает цель: ещё 8/16/24/32/40% урона за 4 с.', note: 'Classic 11119… (горение 12654).' },
+      { id: 'flamethrowing', tier: 2, max: 2, ru: 'Метание пламени', en: 'Flame Throwing', unavailable: true, note: 'Дальность — механики нет' },
+      { id: 'impfireblast', tier: 2, max: 3, ru: 'Улучшенный огненный взрыв', en: 'Improved Fire Blast', text: 'Перезарядка Огненного взрыва −0,5/1/1,5 с.', note: 'Classic 11078…' },
+      { id: 'incinerate', tier: 3, max: 2, ru: 'Испепеление', en: 'Incinerate', text: 'Шанс крита Огненного взрыва и Ожога +2/4%.', note: 'Classic 18459…' },
+      { id: 'impflamestrike', tier: 3, max: 3, ru: 'Улучшенный огненный столб', en: 'Improved Flamestrike', text: 'Шанс крита Огненного столба +5/10/15%.', note: 'Classic 11108…' },
+      { id: 'pyroblast', tier: 3, max: 1, ru: 'Огненная глыба', en: 'Pyroblast', active: 'pyroblast', text: 'Чтение 6 с: большой урон огнём ранга и горение 12 с.', note: 'Открывает «Огненную глыбу» (Classic 11366…).' },
+      { id: 'burningsoul', tier: 3, max: 2, ru: 'Пылающая душа', en: 'Burning Soul', text: 'Заклинания огня с шансом 35/70% не сбиваются уроном; угроза огня −15/30%.', note: 'Classic 11083…' },
+      { id: 'impscorch', tier: 4, max: 3, ru: 'Улучшенный ожог', en: 'Improved Scorch', text: 'Ожог с шансом 33/66/100% даёт Уязвимость к огню: +3% урона огнём за слой, до 5, 30 с.', note: 'Classic 11095… (Уязвимость к огню 22959).' },
+      { id: 'impfireward', tier: 4, max: 2, ru: 'Улучшенная защита от огня', en: 'Improved Fire Ward', unavailable: true, note: 'Защита от огня — часть 2 Э7' },
+      { id: 'masterelements', tier: 4, max: 3, ru: 'Повелитель Стихий', en: 'Master of Elements', text: 'Крит заклинанием огня или льда возвращает 10/20/30% его цены.', note: 'Classic 29074…' },
+      { id: 'critmass', tier: 5, max: 3, ru: 'Критическая масса', en: 'Critical Mass', text: 'Шанс крита заклинаний огня +2/4/6%.', note: 'Classic 11115…' },
+      { id: 'blastwave', tier: 5, max: 1, ru: 'Взрывная волна', en: 'Blast Wave', req: 'pyroblast', active: 'blastwave', text: 'Урон огнём ранга врагам рядом, бег −50% на 6 с; перезарядка 45 с.', note: 'Открывает «Взрывную волну» (Classic 11113…).' },
+      { id: 'firepower', tier: 6, max: 5, ru: 'Сила огня', en: 'Fire Power', text: 'Урон заклинаний огня +2/4/6/8/10%.', note: 'Classic 11124…' },
+      { id: 'combustion', tier: 7, max: 1, ru: 'Возгорание', en: 'Combustion', req: 'critmass', active: 'combustion', text: 'Каждое попадание огнём +10% к шансу крита огня, до 3 критов; перезарядка 3 мин.', note: 'Открывает «Возгорание» (Classic 11129).' }
+    ],
+    /* Линия спутника: Огненный шар быстрее, Воспламенение; Огненная глыба на 33, Возгорание на 40, Взрывная волна на 41. */
+    line: ['impfireball', 'impfireball', 'impfireball', 'impfireball', 'impfireball', 'ignite', 'ignite', 'ignite', 'ignite', 'ignite',
+      'impfireblast', 'impfireblast', 'impfireblast', 'incinerate', 'incinerate', 'impscorch', 'impscorch', 'impscorch', 'masterelements', 'masterelements',
+      'critmass', 'critmass', 'critmass', 'pyroblast', 'impflamestrike', 'firepower', 'firepower', 'firepower', 'firepower', 'firepower', 'combustion', 'blastwave',
+      'impact', 'impact', 'impact', 'impact', 'impact', 'masterelements', 'burningsoul', 'burningsoul', 'impflamestrike', 'impflamestrike'],
+    apply: function () {} });
+  const MAGE_FROST = makeTalentRules({ key: 'mage:frost',
+    tree: [
+      { id: 'frostwarding', tier: 1, max: 2, ru: 'Защита от льда', en: 'Frost Warding', text: 'Броня и сопротивления Морозного и Ледяного доспеха +15/30%.', note: 'Classic 11189… (отражение Защитой от льда — часть 2 Э7).' },
+      { id: 'impfrostbolt', tier: 1, max: 5, ru: 'Улучшенная ледяная стрела', en: 'Improved Frostbolt', text: 'Чтение Ледяной стрелы −0,1/0,2/0,3/0,4/0,5 с.', note: 'Classic 11070…' },
+      { id: 'elemprecision', tier: 1, max: 3, ru: 'Точность стихии', en: 'Elemental Precision', text: 'Шанс промаха заклинаний огня и льда −2/4/6%.', note: 'Classic 29438…' },
+      { id: 'iceshards', tier: 2, max: 5, ru: 'Ледяные осколки', en: 'Ice Shards', text: 'Бонус крита заклинаний льда +20/40/60/80/100%.', note: 'Classic 11207…' },
+      { id: 'frostbite', tier: 2, max: 3, ru: 'Обморожение', en: 'Frostbite', text: 'Замедление заклинанием льда с шансом 5/10/15% замораживает цель на 5 с.', note: 'Classic 11071… (Обморожение 12494).' },
+      { id: 'impfrostnova', tier: 2, max: 2, ru: 'Улучшенное кольцо льда', en: 'Improved Frost Nova', text: 'Перезарядка Кольца льда −2/4 с.', note: 'Classic 11165…' },
+      { id: 'permafrost', tier: 2, max: 3, ru: 'Вечная мерзлота', en: 'Permafrost', text: 'Замедления льдом дольше на 1/2/3 с и сильнее на 4/7/10%.', note: 'Classic 11175…' },
+      { id: 'piercingice', tier: 3, max: 3, ru: 'Пронзающий лед', en: 'Piercing Ice', text: 'Урон заклинаний льда +2/4/6%.', note: 'Classic 11151…' },
+      { id: 'coldsnap', tier: 3, max: 1, ru: 'Холодная хватка', en: 'Cold Snap', active: 'coldsnap', text: 'Завершает перезарядку заклинаний льда; перезарядка 10 мин.', note: 'Открывает «Холодную хватку» (Classic 12472; 10 мин — раз за бой).' },
+      { id: 'impblizzard', tier: 3, max: 3, ru: 'Улучшенная снежная буря', en: 'Improved Blizzard', text: 'Снежная буря замедляет бег целей на 30/50/65%.', note: 'Classic 11185… (замедление 12484…).' },
+      { id: 'arcticreach', tier: 4, max: 2, ru: 'Предел льда', en: 'Arctic Reach', unavailable: true, note: 'Дальность — механики нет' },
+      { id: 'frostchanneling', tier: 4, max: 3, ru: 'Направленная сила льда', en: 'Frost Channeling', text: 'Заклинания льда дешевле на 5/10/15%, угроза −10/20/30%.', note: 'Classic 11160…' },
+      { id: 'shatter', tier: 4, max: 5, ru: 'Обледенение', en: 'Shatter', req: 'impfrostnova', text: 'Шанс крита заклинаний по замороженной цели +10/20/30/40/50%.', note: 'Classic 11170…' },
+      { id: 'iceblock', tier: 5, max: 1, ru: 'Ледяная глыба', en: 'Ice Block', active: 'iceblock', text: '10 с неуязвимости, маг не действует; ниже 20% здоровья под ударами, раз за бой.', note: 'Открывает «Ледяную глыбу» (Classic 11958; 5 мин — раз за бой, в подземелье — за заход).' },
+      { id: 'impcone', tier: 5, max: 3, ru: 'Улучшенный конус холода', en: 'Improved Cone of Cold', text: 'Урон Конуса холода +15/25/35%.', note: 'Classic 11190…' },
+      { id: 'winterschill', tier: 6, max: 5, ru: 'Зимняя стужа', en: "Winter's Chill", text: 'Заклинание льда с шансом 20/40/60/80/100%: +2% к шансу крита льдом по цели за слой, до 5, 15 с.', note: 'Classic 11180… (Зимняя стужа 12579).' },
+      { id: 'icebarrier', tier: 7, max: 1, ru: 'Ледяная преграда', en: 'Ice Barrier', req: 'iceblock', active: 'icebarrier', text: 'Щит на число ранга, 1 мин; пока он держится, чтение не сбивается. Перезарядка 30 с.', note: 'Открывает «Ледяную преграду» (Classic 11426…).' }
+    ],
+    /* Линия спутника: Ледяная стрела быстрее, Ледяные осколки, Пронзающий лед; Обледенение с 28, Ледяная глыба на 34, Ледяная преграда на 43. */
+    line: ['impfrostbolt', 'impfrostbolt', 'impfrostbolt', 'impfrostbolt', 'impfrostbolt', 'elemprecision', 'elemprecision', 'elemprecision', 'iceshards', 'iceshards',
+      'iceshards', 'iceshards', 'iceshards', 'piercingice', 'piercingice', 'piercingice', 'impfrostnova', 'impfrostnova', 'shatter', 'shatter',
+      'shatter', 'shatter', 'shatter', 'coldsnap', 'iceblock', 'impcone', 'impcone', 'impcone', 'winterschill', 'winterschill',
+      'winterschill', 'winterschill', 'winterschill', 'icebarrier', 'frostbite', 'frostbite', 'frostbite', 'permafrost', 'permafrost', 'permafrost',
+      'frostchanneling', 'frostchanneling', 'frostchanneling', 'impblizzard', 'impblizzard', 'impblizzard', 'frostwarding', 'frostwarding'],
+    apply: function () {} });
   /* Урон жреца от талантов (заклинания, в т.ч. периодический урон): Сила воли, Опаляющий свет, Божественная ярость, Духовное наставление,
      Средоточие тьмы, Тьма, Плетение теней (слои на цели). */
   function priestTalentDmgMul(src, opt, tgt) {
@@ -434,7 +515,7 @@
     }
     return m;
   }
-  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
+  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'mage:arcane': MAGE_ARCANE, 'mage:fire': MAGE_FIRE, 'mage:frost': MAGE_FROST, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
   function specTalentRank(h, id) { return h && h.wt ? (h.wt[id] || 0) : 0; }
   function specTalentSetup(st, h, p) {
     if (!h || !p || h.neutralTraining || h.dummy || p.proto) return;
@@ -459,6 +540,7 @@
     if (src.cls === 'paladin') return 1; /* таланты паладина — в paladinDmgMod (227) */
     if (src.cls === 'hunter') return src.pet ? 1 : hunterDmgMul(src, opt, tgt); /* охотник 1.12 (228) */
     if (src.cls === 'warlock') return src.pet ? 1 : warlockDmgMul(src, opt); /* чернокнижник 1.12 (229) */
+    if (src.cls === 'mage') return mageDmgMul(src, opt, tgt); /* маг 1.12 (226) */
     let m = 1;
     if (opt.dot || opt.refl) return m;
     const T = src.wt;
