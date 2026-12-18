@@ -50,7 +50,7 @@ def run(browser,url,label,size,profile,identity):
   tabs=book.locator('[data-book-tab]').evaluate_all('ns=>ns.map(n=>n.dataset.bookTab)')
   # Owner 2026-12-02: «Таланты» only when the talent window can be opened (warrior 15+ here; mage has no tree yet).
   # Owner 2026-12-05: «Все» first (active, then passive, then racial), «Основные» → «Активные», no «По ситуации» (WoW had no such section).
-  assert tabs==['all','main','passive','race']+(['talents'] if cls=='warrior' else []),tabs
+  assert tabs==['all','main','passive','race']+(['talents'] if Path('src/talents/%s.json'%cls).exists() else []),tabs  # классы с деревьями талантов 1.12 (src/talents)
   assert book.locator('[data-book-tab="main"]').inner_text().startswith('Активные')
   expect(book.locator('[data-book-tab="all"]')).to_have_attribute('aria-pressed','true')
   all_ids=book.locator('[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)')
