@@ -353,7 +353,7 @@
       { id: 'implifetap', tier: 2, max: 2, ru: 'Улучшенный жизнеотвод', en: 'Improved Life Tap', text: 'Жизнеотвод даёт на 10/20% больше маны.', note: 'Classic 18182…' },
       { id: 'impdrainlife', tier: 2, max: 5, ru: 'Улучшенное похищение жизни', en: 'Improved Drain Life', text: 'Похищение жизни забирает на 2/4/6/8/10% больше здоровья.', note: 'Classic 17804…' },
       { id: 'impagony', tier: 3, max: 3, ru: 'Улучшенное проклятие агонии', en: 'Improved Curse of Agony', text: 'Урон Проклятия агонии +2/4/6%.', note: 'Classic 18827…' },
-      { id: 'felconc', tier: 3, max: 5, ru: 'Сосредоточение Скверны', en: 'Fel Concentration', text: 'Похищения с шансом 14/28/42/56/70% не сбиваются уроном.', note: 'Classic 17783…' },
+      { id: 'felconc', tier: 3, max: 5, ru: 'Сосредоточение Скверны', en: 'Fel Concentration', text: 'Похищения жизни, маны и души с шансом 14/28/42/56/70% не сбиваются уроном.', note: 'Classic 17783…' },
       { id: 'amplify', tier: 3, max: 1, ru: 'Усиление проклятия', en: 'Amplify Curse', active: 'amplify', text: 'Следующее Проклятие слабости или агонии сильнее на 50%; перезарядка 3 мин.', note: 'Открывает «Усиление проклятия» (Classic 18288).' },
       { id: 'grimreach', tier: 4, max: 2, ru: 'Предел мрака', en: 'Grim Reach', unavailable: true, note: 'Дальность — механики нет' },
       { id: 'nightfall', tier: 4, max: 2, ru: 'Сумерки', en: 'Nightfall', text: 'Порча и Похищение жизни с шансом 2/4% дают Транс Тьмы: следующая Стрела Тьмы мгновенно.', note: 'Classic 18094… (транс 17941, 10 с).' },

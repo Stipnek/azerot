@@ -97,6 +97,26 @@ ok('Drain Life rolls to hit once at application; its ticks never miss', () => {
   assert.ok(drained > 0, 'Drain Life cast');
 });
 
+ok('Fel Concentration: Drain Life, Mana and Soul keep 14% a rank against blows, also blows during the channel (17783…17787); Intensity 35% a rank', () => {
+  const K = W.keepChance;
+  for (const d of ['drainlife', 'drainmana', 'drainsoul']) { assert.equal(K({ wt: { felconc: 5 } }, d), 0.7, d); assert.equal(K({ wt: {} }, d), 0, d); }
+  assert.equal(K({ wt: { felconc: 5 } }, 'healthfunnel'), 0, 'Health Funnel is not a drain');
+  for (const d of ['rainfire', 'hellfire', 'soulfire']) assert.equal(K({ wt: { intensity: 2 } }, d), 0.7, d);
+  /* hits shorten a channel (c.hits counts them); with a sure keep chance no blow shortens Drain Life */
+  const cut = keep => { let shortened = 0, chans = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const st = battle([warlock(20)], seed), h = st.heroes[0];
+      if (keep) h.wt = Object.assign({}, h.wt, { felconc: 8 }); /* 8 × 14% > 1: every blow kept */
+      st.enemies.forEach(e => { e.near = h.id; e.aggro = h.id; e.approach = 0; }); h.hp = Math.round(h.maxHp * 0.4); h.cd.fear = 9; h.cd.deathcoil = 9;
+      /* a channel ends inside a step (each step starts a new st.events): look at it when its chanEnd is emitted */
+      let evs = st.events; Object.defineProperty(st, 'events', { get: () => evs, set: a => { evs = a; const push = a.push;
+        a.push = function (e) { if (e.t === 'chanEnd' && e.id === h.id && h.chan && h.chan.skill === 'drainlife') { chans++; if (h.chan.hits) shortened++; } return push.apply(this, arguments); }; } });
+      for (let i = 0; i < 4 && !st.over; i++) { if (!h.chan) h.debt = 3; B.step(st); } /* a late start: Drain Life runs into the enemies' turns */
+    }
+    return [chans, shortened]; };
+  const [c0, s0] = cut(false), [c1, s1] = cut(true);
+  assert.ok(c0 > 0 && c1 > 0, 'Drain Life channels seen'); assert.ok(s0 > 0, 'without the talent blows shorten the channel'); assert.equal(s1, 0, 'with a sure keep chance nothing shortens it');
+});
 ok('curses: one per enemy from the warlock; Curse of Weakness until Curse of Agony is learned; agony ramps (MaNGOS: shares sum to the whole)', () => {
   const st = battle([warlock(20)], 3), h = st.heroes[0];
   run(st, 6);

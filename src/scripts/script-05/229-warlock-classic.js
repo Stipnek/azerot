@@ -231,6 +231,14 @@
   /* Один ИИ чернокнижника. Порядок: свои беды (Лик смерти, Похищение жизни, Вой ужаса, Страх по врагу вплотную) → мана (Жизнеотвод, Тёмный союз)
      → демон (Канал здоровья) → по площади (Огненный ливень, Адское пламя) → добивание (Ожог Тьмы, Похищение души) → проклятие → ДоТы
      (Жертвенный огонь, Порча, Вытягивание жизни) → Поджигание, Огонь души → Стрела Тьмы или Жгучая боль. */
+  /* Шанс, что урон не собьёт каст или канал: Сосредоточение Скверны — Похищение жизни, маны и души, 14% за ранг (17783…17787);
+     Напряжение — Огненный ливень, Адское пламя, Ожог души, 35% за ранг (18135, 18136). Тексты 1.12: «while channeling» у обоих. */
+  function warlockKeepChance(h, s) {
+    const T = h.wt || {};
+    if (T.felconc && (s === 'drainlife' || s === 'drainmana' || s === 'drainsoul')) return 14 * T.felconc / 100;
+    if (T.intensity && (s === 'rainfire' || s === 'hellfire' || s === 'soulfire')) return 35 * T.intensity / 100;
+    return 0;
+  }
   function warlockTurn(st, h) {
     const foes = alive(st.enemies); if (!foes.length) return;
     const T = h.wt || {}, t = focusEnemy(st), pet = warlockPet(st, h), petUp = pet && pet.hp > 0, P = CLASSIC_SPELL_PARTS;
@@ -242,11 +250,10 @@
       return true;
     };
     const R = function (s) { return warlockRank(h, s); };
-    /* Сосредоточение Скверны (похищения) и Напряжение (Огненный ливень, Адское пламя, Огонь души): шанс, что удары не собьют каст. */
+    /* Удары до каста: шанс не сбиться (warlockKeepChance); удары во время канала — chanHits (130). */
     const go = function (s) {
-      if (h.pushNow && ((T.felconc && (s === 'drainlife' || s === 'drainsoul')) || (T.intensity && (s === 'rainfire' || s === 'hellfire' || s === 'soulfire')))) {
-        if (st.rnd() < (s === 'drainlife' || s === 'drainsoul' ? 0.14 * T.felconc : 0.35 * T.intensity)) h.pushNow = 0;
-      }
+      const keep = h.pushNow ? warlockKeepChance(h, s) : 0;
+      if (keep && st.rnd() < keep) h.pushNow = 0;
       if (s === 'shadowbolt') { const tr = h.effects.find(function (f) { return f.kind === 'trance'; }); if (!use(st, h, s)) return false; if (tr) h.effects = h.effects.filter(function (f) { return f !== tr; }); return true; }
       return !!use(st, h, s);
     };
