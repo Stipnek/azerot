@@ -188,7 +188,7 @@
       emit(st, { t: 'debuff', tgt: x.id });
       if (T.frostbite && st.rnd() < 0.05 * T.frostbite) freeze(x, 5, 'Обморожение', SKILLS.frostnova.icon); /* Обморожение 12494: 5 с */
     };
-    const freeze = function (x, sec, name, icon) { if (x.hp > 0) { addEffect(x, { kind: 'root', frozen: true, sec: sec, src: h.id, name: name, icon: icon }); emit(st, { t: 'debuff', tgt: x.id }); } };
+    const freeze = function (x, sec, name, icon, brkHit) { if (x.hp > 0) { addEffect(x, Object.assign({ kind: 'root', frozen: true, sec: sec, src: h.id, name: name, icon: icon }, brkHit ? { brkHit: true } : {})); emit(st, { t: 'debuff', tgt: x.id }); } };
     /* Попадание заклинанием: урон, затем срабатывания талантов по результату (крит, школа); hitOk — последнее попадание прошло (горение,
        замедление — только при попадании, Classic). */
     let hitOk = false;
@@ -249,8 +249,13 @@
     if (close.length) {
       if (sk('frostnova') && !shackleUp(st)) {
         const r = R('frostnova'); go('frostnova');
-        nearMe.forEach(function (e) { hit('frostnova', e, P.frostnova.d); if (!e.boss && hitOk) { freeze(e, r.secs, SKILLS.frostnova.name, SKILLS.frostnova.icon); e.near = h.id; } }); /* скованный у мага — маг отходит в начале своего хода (distanceTurn, 160) */
-        log(st, h.name + ': «' + SKILLS.frostnova.name + '» сковывает врагов', 'skill'); return;
+        nearMe.forEach(function (e) { hit('frostnova', e, P.frostnova.d); if (!e.boss && hitOk) { freeze(e, r.secs, SKILLS.frostnova.name, SKILLS.frostnova.icon, true); e.near = h.id; } }); /* «Damage caused may interrupt the effect» (Classic 122): прямой урон снимает, тики — нет (владелец 2026-12-18) */ /* скованный у мага — маг отходит в начале своего хода (distanceTurn, 160) */
+        log(st, h.name + ': «' + SKILLS.frostnova.name + '» сковывает врагов', 'skill');
+        /* Маг выходит из ближнего боя сразу, во время ГКД Кольца (в Classic двигаться в ГКД можно; владелец 2026-12-18): скованные — не вплотную,
+           своя стрела снимет корни (brkHit, 120), и враг снова пойдёт к магу (160). */
+        const held = nearMe.filter(function (e) { return e.hp > 0 && e.effects.some(function (f) { return f.kind === 'root' && f.brkHit; }); });
+        if (held.length) { held.forEach(function (e) { e.near = null; e.walked = false; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: held.map(function (e) { return e.id; }) }); log(st, h.name + ' отходит', 'info'); }
+        return;
       }
       if (has('frostnova') && h.cd.frostnova && T.coldsnap && sk('coldsnap')) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
       const sl = !shackleUp(st) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
@@ -284,7 +289,7 @@
       if (h.spec === 'fire' && sk('flamestrike') && burning < foes.length / 2) { go('flamestrike'); alive(st.enemies).forEach(function (e) { if (heldOff(e)) return; hit('flamestrike', e, P.flamestrike.d); dotOn('flamestrike', e); }); return; }
       if (sk('blizzard')) {
         go('blizzard'); const ch = [0, 30, 50, 65][T.impblizzard || 0];
-        channel(st, h, 'blizzard', function (f) { const l = alive(st.enemies).filter(function (e) { return !heldOff(e); }); if (!l.length) return false; l.forEach(function (e) { hit('blizzard', e, P.blizzard.d * f, { noCrit: true }); if (ch && hitOk) chill(e, 'blizzard', ch, 1.5, 'Окоченение'); }); });
+        channel(st, h, 'blizzard', function (f) { const l = alive(st.enemies).filter(function (e) { return !heldOff(e); }); if (!l.length) return false; l.forEach(function (e) { hit('blizzard', e, P.blizzard.d * f, { noCrit: true, periodic: true }); if (ch && hitOk) chill(e, 'blizzard', ch, 1.5, 'Окоченение'); }); });
         return;
       }
     }

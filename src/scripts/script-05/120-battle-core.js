@@ -237,8 +237,11 @@
     }
     const dealt = Math.min(tgt.hp, amt);
     tgt.hp -= dealt;
-    /* Контроль, который снимает урон (Сковывание нежити, как в Classic): любой урон освобождает цель. */
-    if (dealt > 0 && tgt.hp > 0 && tgt.effects.some(function (f) { return f.brk; })) { const br = tgt.effects.filter(function (f) { return f.brk; }); tgt.effects = tgt.effects.filter(function (f) { return !f.brk; }); log(st, tgt.name + ': урон снимает контроль', 'info'); br.forEach(function (f) { hunterWake(st, tgt, f); }); }
+    /* Контроль, который снимает урон (Сковывание нежити, как в Classic): любой урон освобождает цель. brkHit (корни Кольца льда, «Damage
+       caused may interrupt the effect») — только прямой урон: тики DoT и периодическая Снежная буря (opt.periodic) не снимают; это не
+       контроль, который отряд обходит (heldOff/shackleUp, 130, смотрят только brk). */
+    const brkNow = function (f) { return f.brk || (f.brkHit && !opt.dot && !opt.periodic); };
+    if (dealt > 0 && tgt.hp > 0 && tgt.effects.some(brkNow)) { const br = tgt.effects.filter(brkNow); tgt.effects = tgt.effects.filter(function (f) { return !brkNow(f); }); log(st, tgt.name + ': урон снимает контроль', 'info'); br.forEach(function (f) { hunterWake(st, tgt, f); }); }
     if (dealt > 0 && !opt.dot && !opt.refl) {
       if (src.side === 'hero' && tgt.side === 'enemy' && opt.auto && !opt.seal && type === 'phys') gainRage(src, dealt * RAGE_CFG.autoFactor / rageConversion(src.level), 'auto');
       if (src.side === 'enemy' && tgt.side === 'hero') gainRage(tgt, dealt * RAGE_CFG.takenFactor / rageConversion(tgt.level), 'taken');

@@ -87,16 +87,34 @@ ok('slows touch only running: Frostbolt on an enemy walking up — amt 0, move, 
   assert.equal(f.amt, 0); assert.equal(f.move, true); assert.equal(f.slowPct, rank('frostbolt', 12).slow); assert.ok(f.sec > 0);
 });
 
-ok('Frost Nova roots the enemies in melee with the mage for the rank seconds; Blink only once the nova is on cooldown', () => {
+ok('Frost Nova roots the enemies in melee with the mage for the rank seconds, the mage steps out at once; Blink only once the nova is on cooldown', () => {
   const st = battle([mage(20, { spec: 'frost' })], 4), h = st.heroes[0], [e1, e2] = st.enemies;
   for (const e of [e1, e2]) { e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = []; }
   let ev = turn(st, h);
   assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'frostnova'));
-  for (const e of [e1, e2]) { const r = e.effects.find(f => f.kind === 'root'); assert.ok(r && r.frozen, 'rooted'); }
+  assert.ok(ev.some(x => x.t === 'eskill' && x.id === 'retreat' && x.src === h.id), 'the mage walks out of melee right after the nova (during its GCD)');
+  const ni = ev.findIndex(x => x.t === 'skill' && x.skill === 'frostnova');
+  for (const e of [e1, e2]) assert.ok(ev.slice(ni).some(x => x.t === 'debuff' && x.tgt === e.id), 'rooted');
   assert.ok(!ev.some(x => x.t === 'skill' && x.skill === 'blink'), 'no Blink while the nova helped');
   const s2 = battle([mage(20, { spec: 'frost' })], 4), m = s2.heroes[0], x = s2.enemies[0];
   x.near = m.id; x.approach = 0; x.aggro = m.id; x.threat[m.id] = 1e9; x.effects = []; m.cd.frostnova = 10;
   ev = turn(s2, m); assert.ok(ev.some(y => y.t === 'skill' && y.skill === 'blink')); assert.equal(x.near, null, 'the enemy must walk up again');
+});
+
+ok('Frost Nova roots break on direct damage only (Classic 122: «Damage caused may interrupt the effect»); DoT ticks, Blizzard and Frostbite do not; not a control the party avoids', () => {
+  const st = battle([mage(20, { spec: 'frost' })], 4), h = st.heroes[0], [e1, e2] = st.enemies;
+  for (const e of [e1, e2]) { e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = []; e.hp = e.maxHp = 1e6; }
+  turn(st, h);
+  const rooted = e => e.effects.some(f => f.kind === 'root' && f.brkHit);
+  assert.ok(st.enemies.some(rooted), 'the nova roots with brkHit');
+  for (const e of [e1, e2]) e.effects = [{ kind: 'root', frozen: true, brkHit: true, sec: 8, src: h.id, name: 'Кольцо льда' }];
+  assert.ok(!st.enemies.some(e => e.effects.some(f => f.brk)), 'no brk: heldOff/shackleUp (130) keep the party hitting and area spells allowed');
+  B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: 10, dot: true, noMiss: true, pure: true }); assert.ok(rooted(e1), 'a DoT tick keeps the root');
+  B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: 10, periodic: true, noMiss: true, pure: true }); assert.ok(rooted(e1), 'a Blizzard tick keeps the root');
+  B.creatureSchools.damage(st, h, e1, 1, { type: 'magic', flat: 10, noMiss: true, pure: true }); assert.ok(!rooted(e1), 'a direct hit breaks the root');
+  assert.ok(rooted(e2), 'the other enemy stays rooted');
+  e2.effects = [{ kind: 'root', frozen: true, sec: 5, src: h.id, name: 'Обморожение' }];
+  B.creatureSchools.damage(st, h, e2, 1, { type: 'magic', flat: 10, noMiss: true, pure: true }); assert.ok(e2.effects.some(f => f.kind === 'root'), 'Frostbite has no damage clause in Classic');
 });
 
 ok('Ice Block: below 20% health under blows — 10 s invulnerable, once a fight; carried through a dungeon run, a rest refreshes it', () => {
