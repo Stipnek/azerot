@@ -41,7 +41,7 @@
   const GCD = Object.freeze({ base: 1.5, energy: 1 });
   /* Без глобальной перезарядки (Classic): Кровавая ярость; «следующее заклинание» Внутреннего сосредоточения и Божественного
      одобрения (в Classic их ставят в один макрос с заклинанием); Ярость берсерка — как раньше «не тратит ход». */
-  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor']);
+  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap']); /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
   /* «На следующий замах» (Classic: Удар героя, Рассекающий удар, Трёпка, Удар ящера): без глобальной перезарядки, заменяют ближайший белый
      удар — за ход не больше одного на замах (перезарядка = скорость оружия), замененный замах не идёт в белые удары (swingDebt) и не даёт ярости. */
   const NEXT_SWING = Object.freeze(['heroicstrike', 'cleave', 'maul', 'raptor']);
@@ -52,7 +52,7 @@
      scripts/build_classic_data.py, подсказки Wowhead Classic) — для часов хода они то же, что ранг заклинания с маной. */
   const CLASSIC_COOLDOWNS = __AZEROT_DATA_CLASSIC_COOLDOWNS__;
   function classicRankOf(h, skill) { const d = CLASSIC_SPELLS[skill]; return d ? CLASSIC.spellRank(d.ranks, h.level || 1) : CLASSIC_COOLDOWNS[skill] || null; }
-  function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? warlockCast(h, skill, r.cast || 0) : 0; } /* таланты и Транс Тьмы чернокнижника (229) */
+  function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? mageCast(h, skill, warlockCast(h, skill, r.cast || 0), r) : 0; } /* таланты и Транс Тьмы чернокнижника (229), таланты и Присутствие разума мага (226) */
   function actionSeconds(h, skill) {
     if (OFF_GCD.indexOf(skill) !== -1 || NEXT_SWING.indexOf(skill) !== -1) return 0;
     return Math.max(Object.prototype.hasOwnProperty.call(ENERGY_COST, skill) ? GCD.energy : GCD.base, castSeconds(h, skill));
@@ -98,7 +98,7 @@
     h.pushMul = 1; /* укороченный канал теряет последние тики, а не силу каждого */
     if (!clocked(h) || !(dur > 0)) { for (let i = 0; i < n; i++) if (tick(1 / n) === false) break; return; }
     const s = SKILLS[skill] || {}, start = h.chanAt || 0;
-    h.chan = { skill: skill, name: s.name, icon: s.icon, n: n, k: 0, start: start, dur: dur, end: start + dur * keep, hits: 0, tick: tick, pom: !!h.pomNow };
+    h.chan = { skill: skill, name: s.name, icon: s.icon, n: n, k: 0, start: start, dur: dur, end: start + dur * keep, hits: 0, tick: tick };
     emit(st, { t: 'chan', id: h.id, skill: skill, name: s.name, icon: s.icon, dur: dur, left: dur * keep });
     chanRun(st, h, Math.min(TURN_SEC, h.chan.end));
   }
@@ -107,21 +107,22 @@
     const c = h.chan; if (!c) return;
     const at = function (k) { return c.start + k * c.dur / c.n; };
     if (h.hp <= 0 || h.effects.some(function (f) { return f.kind === 'stun'; })) return chanStop(st, h, true, at(c.k));
-    const cur = h.curSkill, pom = h.pomNow; let stop = null;
+    const cur = h.curSkill; let stop = null;
     while (c.k < c.n && !st.over) {
       if (at(c.k + 1) > c.end + 1e-9) { stop = { cut: true }; break; } /* укорочен ударами: время уже вернулось (chanHits, spendTime) */
       if (at(c.k + 1) > upTo + 1e-9) break;
-      c.k++; h.curSkill = c.skill; h.pomNow = c.pom;
+      c.k++; h.curSkill = c.skill;
       const e0 = st.events.length, r = alive(st.enemies).length ? c.tick(1 / c.n) : false;
       for (let i = e0; i < st.events.length; i++) { const e = st.events[i]; if ((e.t === 'dmg' || e.t === 'heal') && e.src === h.id) e.chan = c.skill; } /* итоги боя: тик в чужой ход — под именем канала */
       if (r === false) { stop = { cut: false, at: at(c.k) }; break; }
       checkEnd(st);
     }
-    h.curSkill = cur; h.pomNow = pom;
+    h.curSkill = cur;
     if (stop) chanStop(st, h, stop.cut, stop.at); else if (c.k >= c.n || st.over) chanStop(st, h, false);
   }
-  /* Удар по каналу: шанс не сбиться — таланты чернокнижника (Сосредоточение Скверны, Напряжение; warlockKeepChance, 229). */
-  function chanHits(st, h) { const c = h.chan, keep = h.cls === 'warlock' ? warlockKeepChance(h, c.skill) : 0; for (; (h.pushback | 0) > 0; h.pushback--) { if (keep && st.rnd() < keep) continue; c.end -= Math.max(0.2, 1 - 0.2 * c.hits); c.hits++; } chanFree(h, c.end); }
+  /* Удар по каналу: шанс не сбиться — таланты чернокнижника (Сосредоточение Скверны, Напряжение; warlockKeepChance, 229) и мага (Улучшенный
+     чародейский снаряд, Ледяная преграда; mageKeepChance, 226). */
+  function chanHits(st, h) { const c = h.chan, keep = h.cls === 'warlock' ? warlockKeepChance(h, c.skill) : h.cls === 'mage' ? mageKeepChance(h, c.skill) : 0; for (; (h.pushback | 0) > 0; h.pushback--) { if (keep && st.rnd() < keep) continue; c.end -= Math.max(0.2, 1 - 0.2 * c.hits); c.hits++; } chanFree(h, c.end); }
   /* Канал кончился раньше (удары, смерть цели, оглушение): время после него снова у героя — в этом ходу или в долге следующего. */
   function chanFree(h, at) {
     const c = h.chan, t = Math.max(at, c.start + GCD.base);
@@ -237,9 +238,7 @@
     if (skill === 'revenge') h.revengeReady = 0;
     if (clocked(h)) spendTime(h, skill); else h.cd[skill] = cdTurns(h, skill);
     h.curSkill = skill; /* школа магии удара без явного skill (205-creature-schools.js) */
-    if (h.arcConc && st.rnd() < 0.10) { const ks = Object.keys(h.cd).filter(function (k) { return k !== skill && h.cd[k] > 0; }); if (ks.length) { const k = ks[Math.floor(st.rnd() * ks.length)]; h.cd[k] = 0; log(st, h.name + ': «' + SKILLS[k].name + '» снова готово', 'good'); } }
-    if (skill !== 'pom') { const pm = h.effects.find(function (f) { return f.kind === 'pom'; }); if (pm) { h.effects = h.effects.filter(function (f) { return f !== pm; }); h.pomNow = true; } }
-    const c = h.cls === 'paladin' ? paladinManaCost(h, skill) : h.cls === 'hunter' ? hunterManaCost(h, skill) : h.cls === 'warlock' ? warlockManaCost(h, skill) : priestManaCost(h, skill); /* шаг 4: таланты жреца и паладина меняют цену; у остальных — manaCostOf (ранг Classic) */
+    const c = h.cls === 'paladin' ? paladinManaCost(h, skill) : h.cls === 'hunter' ? hunterManaCost(h, skill) : h.cls === 'warlock' ? warlockManaCost(h, skill) : h.cls === 'mage' ? mageManaCost(h, skill) : priestManaCost(h, skill); /* шаг 4: таланты жреца и паладина меняют цену; у остальных — manaCostOf (ранг Classic) */
     if (c && h.maxMana) h.mana = Math.max(0, h.mana - c);
     priestSpend(h, skill);
     emit(st, { t: 'skill', src: h.id, skill });

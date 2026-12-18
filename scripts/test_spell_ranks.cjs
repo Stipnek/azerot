@@ -15,10 +15,10 @@ let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const near = (a, b, msg, eps) => assert.ok(Math.abs(a - b) < (eps || 1e-9), msg + ': ' + a + ' vs ' + b);
 const SPELLS = B.CLASSIC_SPELLS, ANCHORS = B.CLASSIC_SPELL_ANCHORS, PARTS = B.CLASSIC_SPELL_PARTS;
 const TIPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-spell-tooltips.json'), 'utf8')).spells;
-/* Э7: the hunter's and the warlock's ranks also come from the class tooltips, the quest spells (Revive Pet) and the talent snapshot (build_hunter_spells). */
+/* Э7: the hunter's, the warlock's and the mage's ranks also come from the class tooltips, the quest spells (Revive Pet) and the talent snapshot (build_hunter_spells). */
 const readTips = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data', f), 'utf8')).spells;
 const MORE_TIPS = Object.assign({}, readTips('classic-class-spell-tooltips.json'), readTips('classic-quest-spell-tooltips.json'));
-['hunter', 'warlock'].forEach(c => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-' + c + '-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; })));
+['hunter', 'warlock', 'mage'].forEach(c => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-' + c + '-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; })));
 const tipOf = id => (TIPS[String(id)] || MORE_TIPS[String(id)]).text;
 B.ENCOUNTERS.__sr = { name: 'sr', place: 'sr', type: 'solo', size: 1, level: 10, enemies: ['riverpawRunt'] };
 const battle = (hero, seed) => (B.ENCOUNTERS.__sr.level = hero.level, B.createBattle({ encounter: '__sr', level: hero.level, main: hero.cls, seed: seed || 7, party: [hero] }));
@@ -62,11 +62,17 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   const ai = src('150-hero-ai.js'), pr = src('225-priest-classic.js'), pal = src('227-paladin-classic.js');
   const has = (text, re, msg) => assert.ok(re.test(text), msg);
   const num = x => String(x).replace('.', '\\.');
-  for (const [k, m] of [['fireball', 1.3], ['frostbolt', 1.2], ['scorch', 0.8], ['fireblast', 1.6], ['starfire', 1.8], ['moonfire', 0.35], ['wrath', 1.0]])
+  for (const [k, m] of [['starfire', 1.8], ['moonfire', 0.35], ['wrath', 1.0]])
     has(ai, new RegExp("use\\(st, h, '" + k + "'\\);[^\\n]*?damage\\(st, h, (?:t|it|mt|dt), " + num(m) + '\\b'), k + ' ' + m), assert.equal(PARTS[k].d, m, k);
-  has(ai, /'arcexplosion'\); aoe\(st, h, 0\.9,/, 'arcane explosion'); has(ai, /'cone'\); aoe\(st, h, 0\.6,/, 'cone'); has(ai, /'hurricane'\); channel\(st, h, 'hurricane', function \(f\) \{ aoe\(st, h, 0\.65 \* f\)/, 'hurricane: 0.65 over the channel ticks');
-  has(ai, /damage\(st, h, e, 0\.3, \{ type: 'magic' \}\)/, 'frost nova 0.3'); assert.equal(PARTS.frostnova.d, 0.3);
-  has(ai, /kind: 'dot', mult: 0\.3, turns: 3, src: h\.id, skill: 'fireball'/, 'fireball burn 3 x 0.3'); assert.equal(PARTS.fireball.o, 0.9);
+  has(ai, /'hurricane'\); channel\(st, h, 'hurricane', function \(f\) \{ aoe\(st, h, 0\.65 \* f\)/, 'hurricane: 0.65 over the channel ticks');
+  /* Э7: the mage casts in 226-mage-classic.js with the part of its skill (CLASSIC_SPELL_PARTS); burns over their Classic seconds. */
+  const mg = src('226-mage-classic.js');
+  for (const [k, m] of [['fireball', 1.3], ['frostbolt', 1.2], ['scorch', 0.8], ['fireblast', 1.6], ['frostnova', 0.3], ['arcexplosion', 0.9], ['pyroblast', 1], ['blastwave', 1]]) {
+    has(mg, new RegExp("hit\\('" + k + "', \\w+, P\\." + k + "\\.d\\)"), k + ' cast with its part'); assert.equal(PARTS[k].d, m, k);
+  }
+  has(mg, /hit\(sl, e, P\[sl\]\.d\)/, 'cone of cold / blast wave in melee with their part'); assert.equal(PARTS.cone.d, 0.6);
+  has(mg, /hit\('missiles', t, P\.missiles\.d \* f/, 'arcane missiles: the part over the channel ticks');
+  has(mg, /kind: 'dot', mult: \(P\[s\] && P\[s\]\.o\) \|\| 1, sec: r\.dur/, 'mage burns: the whole over part across the rank duration'); assert.equal(PARTS.fireball.o, 0.9);
   /* Э7: the warlock casts in 229-warlock-classic.js with the part of its skill (CLASSIC_SPELL_PARTS), DoTs over their Classic seconds. */
   const wl = src('229-warlock-classic.js');
   for (const [k, m] of [['shadowbolt', 1.3], ['shadowburn', 1.8], ['conflag', 2.2], ['searing', 1.1], ['deathcoil', 1.0], ['immolate', 0.7], ['soulfire', 1]]) {
@@ -82,7 +88,7 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   has(ai, /dot\(st, h, (?:t|mt), 'moonfire', 0\.4\)/, 'moonfire 3 x 0.4'); near(PARTS.moonfire.o, 1.2, 'moonfire');
   has(ai, /hot\(st, h, nx\.x, 'rejuv', h\.healPow \* 0\.5, 3\)/, 'rejuvenation 3 x 0.5'); assert.equal(PARTS.rejuv.o, 1.5);
   has(ai, /heal\(st, h, nx\.x, h\.healPow \* 0\.85\); hot\(st, h, nx\.x, 'regrowth', h\.healPow \* 0\.25, 2\)/, 'regrowth'); assert.equal(PARTS.regrowth.h, 0.85); assert.equal(PARTS.regrowth.o, 0.5);
-  has(src('100-neutral-training.js'), /channel\(st,h,'missiles',f=>\{if\(t\.hp<=0\)return false;damage\(st,h,t,2\.0\*f/, 'training missiles 2.0 over the ticks'); has(ai, /channel\(st, h, 'missiles', function \(f\) \{ if \(t\.hp <= 0\) return false; damage\(st, h, t, 2\.0 \* f/, 'missiles 2.0 over the ticks'); assert.equal(PARTS.missiles.d, 2.0);
+  assert.equal(PARTS.missiles.d, 2.0); /* Э7: the training mage casts with the mage AI too (226); missiles 2.0 over the ticks checked above */
   has(ai, /mul: \{ holylight: [\d.]+, htouch: 1\.8 \}/, 'off-heal Healing Touch 1.8'); assert.equal(PARTS.htouch.h, 1.8);
   for (const [k, m] of [['smiteh', '1.2'], ['mindblast', '1.7'], ['holyfire', '2.0']]) { has(pr, new RegExp("hit\\('" + k + "', t, " + num(m) + '\\)'), k); assert.equal(PARTS[k].d, Number(m)); }
   has(pr, /kind: 'dot', mult: 0\.8, turns: 3, src: h\.id, name: SKILLS\.holyfire/, 'holy fire 3 x 0.8'); near(PARTS.holyfire.o, 2.4, 'holy fire');
@@ -137,14 +143,16 @@ ok('in a fight: a spell hits within its own rank, a dot ticks its rank, the cost
 ok('mana: the Classic pool in units of game costs — the anchor skill costs its Classic share; spell crit from intellect', () => {
   for (const [cls, spec, role, l] of [['mage', 'fire', 'dmg', 1], ['mage', 'arcane', 'dmg', 44], ['priest', 'holy', 'heal', 20], ['priest', 'shadow', 'dmg', 20], ['paladin', 'holy', 'heal', 38], ['druid', 'resto', 'heal', 12]]) {
     const st = battle({ cls, spec, level: l, race: 'human', statBonuses: { intellect: 7, spirit: 5 } }), h = st.heroes[0];
-    const b = C.baseStats(h.classic.race, cls, l), int = b.int + 7, spi = b.spi + 5, sp = B.classicSpells(cls, role === 'heal' ? 'heal' : 'dd', l);
+    const ai = h.effects.find(f => f.kind === 'arcint'); /* Э7: Arcane Intellect of the mage (Classic rank) adds to Intellect: pool and crit */
+    const b = C.baseStats(h.classic.race, cls, l), int = b.int + 7 + (ai ? ai.amt : 0), spi = b.spi + 5, sp = B.classicSpells(cls, role === 'heal' ? 'heal' : 'dd', l);
     const anchor = role === 'heal' ? sp.heal : sp.dmg;
-    const T = h.wt || {}, talent = 1 + 0.02 * (T.divintellect || 0) + 0.02 * (T.mentalstrength || 0); /* Божественный интеллект, Сила разума: +2% маны за очко, как в Classic */
-    assert.equal(h.maxMana, Math.round(Math.round(C.mana(cls, l, int) * anchor.gameMana / anchor.mana) * talent), cls + ' ' + spec + ' pool');
+    const T = h.wt || {}, talent = 1 + 0.02 * (T.divintellect || 0) + 0.02 * (T.mentalstrength || 0) + 0.02 * (T.arcmind || 0); /* Божественный интеллект, Сила разума: +2% маны за очко, как в Classic */
+    const pool = Math.round(Math.round(C.mana(cls, l, int) * anchor.gameMana / anchor.mana) * talent);
+    assert.ok(Math.abs(h.maxMana - pool) <= (ai ? 1 : 0), cls + ' ' + spec + ' pool ' + h.maxMana + ' vs ' + pool); /* Arcane Intellect adds its own rounded share */
     const share = anchor.gameMana * talent / h.maxMana, classicShare = anchor.mana / C.mana(cls, l, int);
     assert.ok(Math.abs(share - classicShare) < 0.02, cls + ' anchor costs its Classic share: ' + share + ' vs ' + classicShare);
     near(h.spiritMana, C.spiritManaPerTurn(cls, spi) * anchor.gameMana / anchor.mana, cls + ' spirit mana per turn');
-    near(h.spellCrit, C.spellCrit(cls, l, int) / 100 + (cls === 'mage' && spec === 'arcane' ? 0.03 : 0), cls + ' spell crit from intellect');
+    near(h.spellCrit, C.spellCrit(cls, l, int) / 100, cls + ' spell crit from intellect', 1e-6); /* Э7: Arcane Instability adds its crit on the cast (mageCritBonus), the old invented arcane +3% is gone */
   }
 });
 

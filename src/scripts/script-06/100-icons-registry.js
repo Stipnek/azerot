@@ -135,7 +135,11 @@
   AZ_ASSET_REGISTRY.assets['auto:training-staff'] = { name: 'Удар посохом', icon: 'inv_staff_08', url: 'https://wow.zamimg.com/images/wow/icons/large/inv_staff_08.jpg', category: 'auto', verified: false };
   registerAz(B.autoOf('mage', null), 'auto:training-staff');
   /* Bug hunt 2026-11-28, finding 1.2: Classic icons for whole-fight effects shown in the hero tab. */
-  AZ_ASSET_REGISTRY.assets['effect:frostarmor'] = { name: 'Ледяной доспех', icon: 'spell_frost_frostarmor02', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_frost_frostarmor02.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:frostarmor'] = { name: 'Морозный доспех', icon: 'spell_frost_frostarmor02', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_frost_frostarmor02.jpg', category: 'passive', verified: false };
+  /* Э7: маг 1.12 — доспех по спеку и уровню и Чародейский интеллект весь бой (magePermanent, 226); иконки Classic. */
+  AZ_ASSET_REGISTRY.assets['effect:icearmor'] = { name: 'Ледяной доспех', icon: 'spell_frost_frostarmor02', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_frost_frostarmor02.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:magearmor'] = { name: 'Магический доспех', icon: 'spell_magearmor', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_magearmor.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:arcint'] = { name: 'Чародейский интеллект', icon: 'spell_holy_magicalsentry', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_magicalsentry.jpg', category: 'passive', verified: false };
   /* Э7: Шкура демона и Демонический доспех чернокнижника 1.12 — весь бой (warlockPermanent, 229); в Classic у обоих одна иконка. */
   AZ_ASSET_REGISTRY.assets['effect:demonskin'] = { name: 'Шкура демона', icon: 'spell_shadow_ragingscream', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_ragingscream.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:demonarmor'] = { name: 'Демонический доспех', icon: 'spell_shadow_ragingscream', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_ragingscream.jpg', category: 'passive', verified: false };

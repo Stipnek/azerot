@@ -2,33 +2,34 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-17, late night)
+## State (2026-12-18)
 
-- main = `21a83ea`: #150 merged (warlock part 1).
-- Branch `claude/compassionate-ritchie-2e7gqv`: **Э7 warlock part 2**, not merged, no PR yet (the owner merges only on a direct «да» after approving the phone screenshots). Contents:
-  - generator: 13 new chains in `SPELL_CHAINS` (healthstone, soulstone, banish, drainmana, creckless, shadowward, exhaustion, sacrifice, soullink, four summons) and their numbers in `warlock_numbers`; old skills unchanged;
-  - trainer list 27 skills (+ Create Healthstone 10, Curse of Recklessness 14, Create Soulstone 18, Drain Mana 24, Banish 28, Shadow Ward 32);
-  - `229-warlock-classic.js`: healthstone for every party hero (used by itself below 35% health, once a fight), soulstone on the healer (no healer → the warlock; once a fight, in a dungeon once a run, carried by `soulstoneUsed`), dead demon resummoned (10 s cast as turn debt; Fel Domination, Master Summoner), Demonic Sacrifice below 20% demon health, Soul Link, Curses of Exhaustion and Recklessness, Banish, Drain Mana (creatures' Classic mana now on the enemy, `110`), Shadow Ward, Improved Healthstone and Drain Soul/Mana;
-  - `090`: the invented 3-turn PET_REVIVE removed (a dead hunter pet waits for Revive Pet as before);
-  - `120`: Demon Armor no longer adds an invented 15% damage reduction on top of its armor (bug: 1000 hit → 738 instead of 888);
-  - Fel Concentration (with Drain Mana) and Intensity also keep a channel against blows during it (owner 2026-12-18), `warlockKeepChance` in `229`, used by `chanHits` in `130`;
-  - effect names as in Classic: «Воскрешение камнем души» (20707) and the four Demonic Sacrifice buffs, with `effect:` entries in the icon registry (`script-04`), icon `spell_shadow_soulgem` vendored.
-- Review fixes 2026-12-18 (branch `claude/cool-darwin-ra9y04`, on top of `f260bb9`): Curse of Exhaustion slows only running and is actually cast (`approachComing` in `160`); death ends a channel before the soulstone; the raised warlock gets Demon Skin/Armor back and loses Soul Link and Sacrifice; Soul Link breaks in `kill`. Owner 2026-12-18: no sacrifice with Soul Link; summons unlimited, Fel Domination once (a dungeon: once a run); the Sacrifice buff lasts its Classic 30 min (times from a minute shown in minutes). See the evidence file, section «Независимая проверка».
-- Evidence: [evidence/stat-01-warlock-2-2026-12-17.md](evidence/stat-01-warlock-2-2026-12-17.md) (sources, adaptations, acceptance). Acceptance: the warlock's worst spec ≥ 90% at every level 2–20 (13: 69 → 90); all of the gain comes from the stones (with them switched off the output equals main line for line). Other classes line-for-line unchanged.
-- Checks run: all 87 `scripts/test_*.cjs` green; `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py`, `icon_assets.py`, `test_coin_assets.py` clean; browser tests (python-playwright 1.56 linked to the preinstalled Chromium 1243) — see the evidence file. Screenshots: `test-results/warlock2-shots/` (412×915 ×2; not committed).
+- main = `4fb3a7e`: #151 merged (warlock part 2, live).
+- PR [Stipnek/azerot#152](https://github.com/Stipnek/azerot/pull/152) (branch `claude/trusting-pascal-qp84fr`): small cleanup — PLAN journal wording (Curse of Exhaustion), «Записано на будущее» (no mage teleports/portals; walking between zones later), Э9 water note, browser test of the «Жертвоприношение до боя» block. Waits for the owner's «да» after the phone screenshot.
+- Branch `claude/mage-classic-qp84fr` (from `4fb3a7e`): **Э7 mage part 1**, no PR yet (the owner merges only on a direct «да» after approving the phone screenshots). Contents:
+  - generator: mage chains in `SPELL_CHAINS`, `MAGE_TALENTS`, `MAGE_NUMBERS`, `mage_numbers` (`scripts/build_classic_data.py`); `--check` clean, other classes unchanged; Frost Armor 168 tooltip added;
+  - trainer list 16 skills to 34 (`MAGE_TRAINER`, `010`), the same for every spec; talent-only: Pyroblast, Blast Wave, Combustion, Presence of Mind, Arcane Power, Ice Barrier, Cold Snap, Ice Block;
+  - three talent trees (49, `scripts/data/classic-mage-talents.json`, `MAGE_ARCANE/FIRE/FROST` in `240`, window `src/talents/mage.json`, backgrounds `bg-41/61/81`);
+  - one AI `226-mage-classic.js` (old mage branches in `150` removed, `frostNova()` and the kite branch too); channels by `130`, Arcane Missiles roll to hit once (X25 closed for the mage); slows only on running; Frost Nova roots only enemies in melee with the mage; Blink only after the nova; Ice Block and Evocation once a fight / once a dungeon run (`iceBlockUsed`, `evocUsed` in carry, `180`, rest refreshes); armor by spec and level and Arcane Intellect (whole party, highest rank) the whole fight;
+  - removed: invented spec passives (shatter, arcconc, arcinst), battle-start «Мана-щит» (`CLASS_TOOLS` now empty), mage training ward, old Presence of Mind (double damage), combust +40%, Arcane Power ×1.3 in `120`;
+  - names ruRU (Чародейские снаряды, Чародейский взрыв, Мощь тайной магии; effect names from Wowhead locale 7), icons in `script-04` (`skill:`), `100`/`230` (`effect:`), 6 icons vendored.
+- Evidence: [evidence/stat-01-mage-2026-12-18.md](evidence/stat-01-mage-2026-12-18.md). Acceptance: the mage's worst spec below 70% on 4 levels instead of 10 (55–67% instead of 21–68%); Fire below 70% on 2 levels instead of 10; Frost at 18–20 weaker than on main (55–68% vs 68–78%: the old frost lived on invented passives). Other classes line for line unchanged. Fingerprint: 105 of 300 rows changed, every one with a mage.
+- Checks run: all `scripts/test_*.cjs` green (new `test_mage_classic.cjs`, 11 groups; 13 old tests updated for the 1.12 mage — see the evidence file); `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py`, `icon_assets.py`, `test_coin_assets.py` clean; `build_game.py`, `build_combined_preview.py` built; browser tests — see «Browser» below.
+- Size: about 820 added / 170 removed lines of code and tests (without generated data and assets) — part 1 only; part 2 is a separate PR.
 
 ## Next
 
-1. Warlock part 2 — PR #151 (owner 2026-12-18: «в лайв»: sacrifice buff holds the whole dungeon run, carried as `sacrificed`; Banish ending inside a turn works like a stun — the enemy acts the rest of the turn and takes damage in the same share, `banishCover` in `229`).
-2. Then mage, druid, rogue (Э7); Э8 items (Firestone, Spellstone) and Э9 consumables after.
+1. Owner: screenshots of PR #152 (sacrifice block) and of the mage (book, three trees, a fight with a channel and the summary) → «да» → open the mage PR.
+2. Mage part 2: Polymorph (as Shackle: `brk`/`shackleUp`), Counterspell (as Shield Bash / Pummel), Mana Gem (as the healthstone: below 35% mana, once a fight, only the mage — Wowhead: BoP, Unique), Conjure Water/Food (book only; water is Э9), Mana Shield, Fire/Frost Ward, Amplify/Dampen Magic, Remove Lesser Curse, Slow Fall, Detect Magic (book, out of combat); PLAN Х26 (control on a burning target) with Polymorph.
+3. Then druid, rogue (Э7); Э8, Э9 after.
 
 ## Open owner questions
 
-- (resolved 2026-12-18) The sacrifice buff holds the whole dungeon run; Banish partial turn symmetric.
-- (resolved 2026-12-18) Demonic Sacrifice is the player's choice before the fight: block «Жертвоприношение до боя» in «Отряд» (save key `hero.sacrifices`, like `traps`); the chosen demon stays out, the buff runs 30 min; the AI never sacrifices in combat. Owner to approve the block's look (phone screenshot).
+1. Frost Nova roots are not broken by damage — the existing rule for every root in the game (`160`). In Classic damage can break the nova. Keep the one rule or make all roots Classic?
+2. Retreat from a rooted enemy happens at the start of the mage's next turn (`distanceTurn`, `160`), so a rooted enemy in melee hits once more. In Classic the mage walks away right after the nova.
+3. Frost at 18–20 is weaker than before (no invented passives); balance is for the single balance pass (rule 14) — fine?
+4. PLAN Х24 (rename «учебный набор» / `neutralTraining`), Х25 (Mind Flay still rolls a miss every tick), Х26 (Shackle broken by Flamestrike's burn).
 
-- Solo warlock (no healer in the party) puts the soulstone on himself. It is worth only 0–3% in acceptance (18–20). Keep, or soulstone only on another hero?
-- Curse of Recklessness only on a boss with two physical fighters — fine as the rule?
-- PLAN Х24 (rename «учебный набор» / `neutralTraining`) and Х25 (Mind Flay and Arcane Missiles still roll a miss every tick).
+## Browser
 
-Future (PLAN «Записано на будущее», not now): one place for all pre-fight choices; companions' pre-fight choice easier to reach; warlock demon quests (10/20/30).
+Python-playwright 1.56 with the preinstalled Chromium 1243 linked as 1194 (`PLAYWRIGHT_BROWSERS_PATH` to a folder of symlinks). Results of `scripts/test_*browser*.py` and the other python checks from CI: filled in below when the run ends.

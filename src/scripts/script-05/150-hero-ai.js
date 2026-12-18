@@ -4,28 +4,18 @@
     if (h.cls === 'paladin' && !h.pet && !h.dummy) return paladinTurn(st, h); /* паладин 1.12: один ИИ на все спеки (227-paladin-classic.js) */
     if (h.cls === 'warlock' && !h.pet && !h.dummy) return warlockTurn(st, h); /* чернокнижник 1.12 (Э7): один ИИ на все спеки и учебный набор (229-warlock-classic.js) */
     if (h.cls === 'hunter' && !h.pet && !h.dummy) return hunterTurn(st, h); /* охотник 1.12 (Э7): один ИИ на все спеки и учебный набор (228-hunter-classic.js) */
+    if (h.cls === 'mage' && !h.pet && !h.dummy) return mageTurn(st, h); /* маг 1.12 (Э7): один ИИ на все спеки и учебный набор (226-mage-classic.js) */
     return heroActCore(st, h);
   }
   /* Шаг 3в (владелец 2026-12-03/04, «как в WoW»): кайт дальников на модели дистанции (DISTANCE, 160-enemy-ai.js). Если враг вплотную к дальнику
-     и ничем не удержан, дальник своим ходом его удерживает или отходит: маг — Кольцо льда (корни 2 хода всем) или Скачок (отход сразу),
+     и ничем не удержан, дальник своим ходом его удерживает или отходит: маг — в mageTurn (226: Кольцо льда, Конус холода, Скачок),
      охотник — в hunterTurn (228: Подрезать крылья, Шокирующий выстрел), чернокнижник — в warlockTurn (229: Страх, Вой ужаса), друид — Опутывающие корни (обычный враг
      на 2 хода). Удержанного врага дальник покидает бесплатно в начале своего хода (distanceTurn); подойти снова враг может только освободившись. */
-  function frostNova(st, h) {
-    use(st, h, 'frostnova');
-    alive(st.enemies).forEach(function (e) { damage(st, h, e, 0.3, { type: 'magic' }); if (e.hp > 0) { e.tm = Math.max(0, e.tm - 400); addEffect(e, { kind: 'root', turns: 2, src: h.id, name: SKILLS.frostnova.name, icon: SKILLS.frostnova.icon }); } });
-    emit(st, { t: 'debuff', tgt: alive(st.enemies).map(function (e) { return e.id; })[0] });
-    log(st, h.name + ': «Кольцо льда» сковывает врагов', 'skill');
-  }
   function kiteTurn(st, h, sk) {
     if (h.pet || h.dummy || !rangedHero(h)) return false;
     const close = alive(st.enemies).filter(function (e) { return !e.boss && e.near === h.id && e.aggro === h.id && !(e.approach > 0) && !heldByHeroes(e); }) /* владелец 2026-12-05: босса не кайтят — не тратить на него то, что не работает */.sort(function (a, b) { return b.atk - a.atk; });
     if (!close.length) return false;
     const e = close[0];
-    if (h.cls === 'mage') {
-      if (sk('frostnova') && !shackleUp(st)) { frostNova(st, h); return true; }
-      if (sk('blink')) { use(st, h, 'blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «Скачок» — прочь от врагов', 'skill'); return true; }
-      return false;
-    }
     if (h.cls === 'druid' && sk('entangle') && !e.boss && pct(e) > 0.3) { use(st, h, 'entangle'); addEffect(e, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, skill: 'entangle', name: 'Опутывающие корни', icon: '🌿' }); addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: e.id }); return true; }
     return false;
   }
@@ -182,29 +172,6 @@
         if (sk('mindblast')) { use(st, h, 'mindblast'); damage(st, h, t, 1.7); return; }
         if (sk('mindflay')) { use(st, h, 'mindflay'); channel(st, h, 'mindflay', function (f) { if (t.hp <= 0) return false; damage(st, h, t, 1.2 * f); }); return; }
         return;
-      case 'mage_fire': {
-        const vf = t.effects.find(function (f) { return f.kind === 'vuln'; });
-        if (sk('combustion') && !hasEff(h, 'combust') && pct(t) > 0.3) { use(st, h, 'combustion'); addEffect(h, { kind: 'combust', turns: 3, src: h.id, name: 'Возгорание', icon: '🌋' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('fireblast')) { use(st, h, 'fireblast'); damage(st, h, t, 1.6, { type: 'magic' }); return; }
-        if (sk('scorch') && (!vf || vf.stacks < 3 || vf.turns <= 1)) { use(st, h, 'scorch'); damage(st, h, t, 0.8, { type: 'magic' }); if (t.hp > 0) { const v = t.effects.find(function (f) { return f.kind === 'vuln'; }); if (v) { v.stacks = Math.min(5, v.stacks + 1); v.turns = 4; } else addEffect(t, { kind: 'vuln', amt: 0.05, stacks: 1, turns: 4, src: h.id, name: 'Уязвимость к магии', icon: '☄️' }); } return; }
-        if (sk('fireball')) { use(st, h, 'fireball'); damage(st, h, t, 1.3, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'dot', mult: 0.3, turns: 3, src: h.id, skill: 'fireball', name: 'Горение', icon: '🔥' }); return; }
-        return;
-      }
-      case 'mage_arcane': {
-        if (sk('arcpower') && !hasEff(h, 'arcpow') && pct(t) > 0.3) { use(st, h, 'arcpower'); addEffect(h, { kind: 'arcpow', turns: 3, src: h.id, name: 'Чародейская мощь', icon: '⚡' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('pom') && !h.effects.some(function (f) { return f.kind === 'pom'; }) && (sk('missiles') || (sk('arcexplosion') && multi))) { use(st, h, 'pom'); addEffect(h, { kind: 'pom', turns: 4, src: h.id, name: 'Присутствие разума', icon: '🧠' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('arcexplosion') && multi) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
-        if (sk('missiles')) { use(st, h, 'missiles'); channel(st, h, 'missiles', function (f) { if (t.hp <= 0) return false; damage(st, h, t, 2.0 * f, { type: 'magic' }); }); return; }
-        if (sk('arcexplosion') && !shackleUp(st)) { use(st, h, 'arcexplosion'); aoe(st, h, 0.9, { type: 'magic' }); return; }
-        return;
-      }
-      case 'mage_frost': {
-        if (sk('icebarrier') && pct(h) < 0.9 && !hasEff(h, 'shield')) { use(st, h, 'icebarrier'); addEffect(h, { kind: 'shield', amt: h.spellBook && h.spellBook.icebarrier && h.spellBook.icebarrier.a ? Math.round(h.spellBook.icebarrier.a.ref * h.atk / h.atkBase) : Math.round(h.maxHp * 0.35), turns: 3, src: h.id, name: 'Ледяная преграда', icon: '🛡️' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('frostnova') && multi) { frostNova(st, h); return; }
-        if (sk('cone') && multi) { use(st, h, 'cone'); aoe(st, h, 0.6, { type: 'magic' }); alive(st.enemies).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0.3, turns: 3, src: h.id, name: 'Конус холода', icon: '❄️' }); }); return; }
-        if (sk('frostbolt')) { use(st, h, 'frostbolt'); damage(st, h, t, 1.2, { type: 'magic' }); if (t.hp > 0) addEffect(t, { kind: 'slow', amt: 0.2, turns: 3, src: h.id, name: 'Ледяная стрела', icon: '🧊' }); return; }
-        return;
-      }
       case 'rogue_combat': {
         const rk = function () { if (h.pids && h.pids.indexOf('ruthless') !== -1 && st.rnd() < 0.6) h.cp = 1; };
         if (h.cp >= 4 && energyBlocked(h, 'sliceanddice') && !h.effects.some(function (f) { return f.kind === 'haste' && f.name === 'Мясорубка'; })) return;

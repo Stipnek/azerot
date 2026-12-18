@@ -5,25 +5,26 @@
     if (actIdx !== -1) {
       const actEv = evs[actIdx], u = B.byId(st, actEv.id), after = evs.slice(actIdx + 1);
       if (u && u.ghost) { while (logIdx < st.log.length) { const l = st.log[logIdx++]; addLine(l.text, l.cls); } renderLog(); animateStep(evs); return; }
-      const sk = after.find(function (e) { return e.t === 'skill'; });
+      const sk = after.find(function (e) { return e.t === 'skill' && B.OFF_GCD.indexOf(e.skill) === -1; }) || after.find(function (e) { return e.t === 'skill'; }); /* мгновенное вне ГКД (Присутствие разума, Внутреннее сосредоточение) не называет урон хода: имя — у основного умения */
       const es = after.find(function (e) { return e.t === 'eskill'; });
       const au = after.find(function (e) { return e.t === 'auto'; }), adm = after.find(function (e) { return e.t === 'dmg' && e.auto; }), admSum = after.filter(function (e) { return e.t === 'dmg' && e.auto; }).reduce(function (a, e) { return a + e.amt + e.absorbed; }, 0);
       const nm = sk ? B.SKILLS[sk.skill].name : (es ? es.name : (au ? au.name : 'Атака'));
       const icon = sk ? wowIcon(B.SKILLS[sk.skill]) : (es && es.icon ? es.icon : (au ? autoEventIcon(au,st) : (u.side === 'hero' ? u.icon : '⚔️')));
       const dm = after.filter(function (e) { return e.t === 'dmg' && e.src === u.id && !e.dot && !e.auto; });
+      const dmT = dm.filter(function (e, i) { return dm.findIndex(function (d) { return d.tgt === e.tgt; }) === i; }).length; /* тики канала по одной цели — одна цель, не «по 5 целям» */
       const hlv = after.filter(function (e) { return e.t === 'heal' && e.src === u.id && !e.hot && e.amt > 0; });
       const bf = after.find(function (e) { return e.t === 'buff' || e.t === 'debuff'; });
       const side = u.side === 'hero' ? 'h' : 'e';
       let l2 = '', logTxt = '';
-      if (dm.length === 1) {
-        const t = B.byId(st, dm[0].tgt), v = Math.round(dm[0].amt + dm[0].absorbed);
-        l2 = 'по ' + colorName(t) + (dm[0].immune ? ': иммунитет' : ': <b>' + v + '</b>') + (dm[0].crit ? ' крит' : '') + (dm[0].blocked ? ' (блок ' + dm[0].blocked + ')' : '') + (dm[0].resisted ? ' (сопр. ' + Math.round(dm[0].resisted * 100) + '%)' : '') + (dm[0].absorbed ? (dm[0].amt ? ' (щит забрал ' + Math.round(dm[0].absorbed) + ')' : ', всё забрал щит') : '');
-        logTxt = u.name + ': «' + nm + '» по ' + t.name + ', ' + v + (dm[0].crit ? ', крит' : '');
-        if (dm[0].crit && u.side === 'hero' && Math.random() < 0.35) setTimeout(function () { say(u, 'crit'); renderLog(); }, 0);
+      if (dmT === 1) {
+        const t = B.byId(st, dm[0].tgt), v = Math.round(dm.reduce(function (a, e) { return a + e.amt + e.absorbed; }, 0));
+        l2 = 'по ' + colorName(t) + (dm[0].immune ? ': иммунитет' : ': <b>' + v + '</b>') + (dm.some(function (e) { return e.crit; }) ? ' крит' : '') + (dm[0].blocked ? ' (блок ' + dm[0].blocked + ')' : '') + (dm[0].resisted ? ' (сопр. ' + Math.round(dm[0].resisted * 100) + '%)' : '') + (dm[0].absorbed ? (dm[0].amt ? ' (щит забрал ' + Math.round(dm[0].absorbed) + ')' : ', всё забрал щит') : '');
+        logTxt = u.name + ': «' + nm + '» по ' + t.name + ', ' + v + (dm.some(function (e) { return e.crit; }) ? ', крит' : '');
+        if (dm.some(function (e) { return e.crit; }) && u.side === 'hero' && Math.random() < 0.35) setTimeout(function () { say(u, 'crit'); renderLog(); }, 0);
       } else if (dm.length > 1) {
         const sum = Math.round(dm.reduce(function (a, e) { return a + e.amt + e.absorbed; }, 0));
-        l2 = 'по ' + dm.length + ' целям: <b>' + sum + '</b>';
-        logTxt = u.name + ': «' + nm + '» по ' + dm.length + ' целям, ' + sum;
+        l2 = 'по ' + dmT + ' целям: <b>' + sum + '</b>';
+        logTxt = u.name + ': «' + nm + '» по ' + dmT + ' целям, ' + sum;
       }
       if (hlv.length) {
         const sum = Math.round(hlv.reduce(function (a, e) { return a + e.amt; }, 0));

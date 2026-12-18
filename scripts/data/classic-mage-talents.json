@@ -1,0 +1,1349 @@
+{
+ "source": "Talent and TalentTab tables of the WoW Classic Era client, build 1.15.9.71313 (wago.tools db2 CSV); texts: Wowhead Classic tooltips (nether.wowhead.com/classic/tooltip/spell/<id>, locale 0), Season of Discovery notes \"[ S03 … : SoD text / Classic text]\" reduced to the Classic text",
+ "fetched": "2026-12-18",
+ "trees": {
+  "arcane": 81,
+  "fire": 41,
+  "frost": 61
+ },
+ "talents": [
+  {
+   "id": 74,
+   "tree": "arcane",
+   "tier": 1,
+   "column": 1,
+   "name": "Arcane Subtlety",
+   "ru": "Искусные чары",
+   "icon": "spell_holy_dispelmagic",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11210,
+     "text": "Arcane Subtlety Talent Requires Mage Reduces your target's resistance to all your spells by 5 and reduces the threat caused by your Arcane spells by 20%."
+    },
+    {
+     "rank": 2,
+     "spell": 12592,
+     "text": "Arcane Subtlety Talent Requires Mage Reduces your target's resistance to all your spells by 10 and reduces the threat caused by your Arcane spells by 40%."
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "tree": "arcane",
+   "tier": 1,
+   "column": 2,
+   "name": "Arcane Focus",
+   "ru": "Средоточие чар",
+   "icon": "spell_holy_devotion",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11222,
+     "text": "Arcane Focus Talent Requires Mage Reduces the chance that the opponent can resist your Arcane spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 12839,
+     "text": "Arcane Focus Talent Requires Mage Reduces the chance that the opponent can resist your Arcane spells by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 12840,
+     "text": "Arcane Focus Talent Requires Mage Reduces the chance that the opponent can resist your Arcane spells by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 12841,
+     "text": "Arcane Focus Talent Requires Mage Reduces the chance that the opponent can resist your Arcane spells by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 12842,
+     "text": "Arcane Focus Talent Requires Mage Reduces the chance that the opponent can resist your Arcane spells by 10%."
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "tree": "arcane",
+   "tier": 1,
+   "column": 3,
+   "name": "Improved Arcane Missiles",
+   "ru": "Улучшенный чародейский снаряд",
+   "icon": "spell_nature_starfall",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11237,
+     "text": "Improved Arcane Missiles Talent Requires Mage Gives you a 20% chance to avoid interruption caused by damage while channeling Arcane Missiles ."
+    },
+    {
+     "rank": 2,
+     "spell": 12463,
+     "text": "Improved Arcane Missiles Talent Requires Mage Gives you a 40% chance to avoid interruption caused by damage while channeling Arcane Missiles ."
+    },
+    {
+     "rank": 3,
+     "spell": 12464,
+     "text": "Improved Arcane Missiles Talent Requires Mage Gives you a 60% chance to avoid interruption caused by damage while channeling Arcane Missiles ."
+    },
+    {
+     "rank": 4,
+     "spell": 16769,
+     "text": "Improved Arcane Missiles Talent Requires Mage Gives you a 80% chance to avoid interruption caused by damage while channeling Arcane Missiles ."
+    },
+    {
+     "rank": 5,
+     "spell": 16770,
+     "text": "Improved Arcane Missiles Talent Requires Mage Gives you a 100% chance to avoid interruption caused by damage while channeling Arcane Missiles ."
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "tree": "arcane",
+   "tier": 2,
+   "column": 1,
+   "name": "Wand Specialization",
+   "ru": "Специализация на жезлах",
+   "icon": "inv_wand_01",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 6057,
+     "text": "Wand Specialization Talent Requires Mage Increases your damage with Wands by 13%."
+    },
+    {
+     "rank": 2,
+     "spell": 6085,
+     "text": "Wand Specialization Talent Requires Mage Increases your damage with Wands by 25%."
+    }
+   ]
+  },
+  {
+   "id": 1650,
+   "tree": "arcane",
+   "tier": 2,
+   "column": 2,
+   "name": "Magic Absorption",
+   "ru": "Магическое поглощение",
+   "icon": "spell_nature_astralrecalgroup",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 29441,
+     "text": "Magic Absorption Talent Requires Mage Increases all resistances by 2 and causes all spells you fully resist to restore 1% of your total mana. 1 sec. cooldown. (1s cooldown)"
+    },
+    {
+     "rank": 2,
+     "spell": 29444,
+     "text": "Magic Absorption Talent Requires Mage Increases all resistances by 4 and causes all spells you fully resist to restore 2% of your total mana. 1 sec. cooldown. (1s cooldown)"
+    },
+    {
+     "rank": 3,
+     "spell": 29445,
+     "text": "Magic Absorption Talent Requires Mage Increases all resistances by 6 and causes all spells you fully resist to restore 3% of your total mana. 1 sec. cooldown. (1s cooldown)"
+    },
+    {
+     "rank": 4,
+     "spell": 29446,
+     "text": "Magic Absorption Talent Requires Mage Increases all resistances by 8 and causes all spells you fully resist to restore 4% of your total mana. 1 sec. cooldown. (1s cooldown)"
+    },
+    {
+     "rank": 5,
+     "spell": 29447,
+     "text": "Magic Absorption Talent Requires Mage Increases all resistances by 10 and causes all spells you fully resist to restore 5% of your total mana. 1 sec. cooldown. (1s cooldown)"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "tree": "arcane",
+   "tier": 2,
+   "column": 3,
+   "name": "Arcane Concentration",
+   "ru": "Чародейская сосредоточенность",
+   "icon": "spell_shadow_manaburn",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11213,
+     "text": "Arcane Concentration Talent Requires Mage Gives you a 2% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%. (Proc chance: 2%, 1s cooldown)"
+    },
+    {
+     "rank": 2,
+     "spell": 12574,
+     "text": "Arcane Concentration Talent Requires Mage Gives you a 4% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%. (Proc chance: 4%, 1s cooldown)"
+    },
+    {
+     "rank": 3,
+     "spell": 12575,
+     "text": "Arcane Concentration Talent Requires Mage Gives you a 6% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%. (Proc chance: 6%, 1s cooldown)"
+    },
+    {
+     "rank": 4,
+     "spell": 12576,
+     "text": "Arcane Concentration Talent Requires Mage Gives you a 8% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%. (Proc chance: 8%, 1s cooldown)"
+    },
+    {
+     "rank": 5,
+     "spell": 12577,
+     "text": "Arcane Concentration Talent Requires Mage Gives you a 10% chance of entering a Clearcasting state after any damage spell hits a target. The Clearcasting state reduces the mana cost of your next damage spell by 100%. (Proc chance: 10%, 1s cooldown)"
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "tree": "arcane",
+   "tier": 3,
+   "column": 1,
+   "name": "Magic Attunement",
+   "ru": "Магическое созвучие",
+   "icon": "spell_nature_abolishmagic",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11247,
+     "text": "Magic Attunement Talent Requires Mage Increases the effect of your Amplify Magic and Dampen Magic spells by 25%."
+    },
+    {
+     "rank": 2,
+     "spell": 12606,
+     "text": "Magic Attunement Talent Requires Mage Increases the effect of your Amplify Magic and Dampen Magic spells by 50%."
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "tree": "arcane",
+   "tier": 3,
+   "column": 2,
+   "name": "Improved Arcane Explosion",
+   "ru": "Улучшенный чародейский взрыв",
+   "icon": "spell_nature_wispsplode",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11242,
+     "text": "Improved Arcane Explosion Talent Requires Mage Increases the critical strike chance of your Arcane Explosion spell by an additional 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 12467,
+     "text": "Improved Arcane Explosion Talent Requires Mage Increases the critical strike chance of your Arcane Explosion spell by an additional 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 12469,
+     "text": "Improved Arcane Explosion Talent Requires Mage Increases the critical strike chance of your Arcane Explosion spell by an additional 6%."
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "tree": "arcane",
+   "tier": 3,
+   "column": 3,
+   "name": "Arcane Resilience",
+   "ru": "Чародейская стойкость",
+   "icon": "spell_arcane_arcaneresilience",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 28574,
+     "text": "Arcane Resilience Talent Requires Mage Increases your armor by an amount equal to 50% of your Intellect."
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "tree": "arcane",
+   "tier": 4,
+   "column": 1,
+   "name": "Improved Mana Shield",
+   "ru": "Улучшенный щит маны",
+   "icon": "spell_shadow_detectlesserinvisibility",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11252,
+     "text": "Improved Mana Shield Talent Requires Mage Decreases the mana lost per point of damage taken when Mana Shield is active by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 12605,
+     "text": "Improved Mana Shield Talent Requires Mage Decreases the mana lost per point of damage taken when Mana Shield is active by 20%."
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "tree": "arcane",
+   "tier": 4,
+   "column": 2,
+   "name": "Improved Counterspell",
+   "ru": "Улучшенная Антимагия",
+   "icon": "spell_frost_iceshock",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11255,
+     "text": "Improved Counterspell Talent Requires Mage Gives your Counterspell a 50% chance to silence the target for 4 sec. (Proc chance: 50%)"
+    },
+    {
+     "rank": 2,
+     "spell": 12598,
+     "text": "Improved Counterspell Talent Requires Mage Gives your Counterspell a 100% chance to silence the target for 4 sec."
+    }
+   ]
+  },
+  {
+   "id": 1142,
+   "tree": "arcane",
+   "tier": 4,
+   "column": 4,
+   "name": "Arcane Meditation",
+   "ru": "Чародейская медитация",
+   "icon": "spell_shadow_siphonmana",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 18462,
+     "text": "Arcane Meditation Talent Requires Mage Allows 5% of your Mana regeneration to continue while casting."
+    },
+    {
+     "rank": 2,
+     "spell": 18463,
+     "text": "Arcane Meditation Talent Requires Mage Allows 10% of your Mana regeneration to continue while casting."
+    },
+    {
+     "rank": 3,
+     "spell": 18464,
+     "text": "Arcane Meditation Talent Requires Mage Allows 15% of your Mana regeneration to continue while casting."
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "tree": "arcane",
+   "tier": 5,
+   "column": 2,
+   "name": "Presence of Mind",
+   "ru": "Присутствие разума",
+   "icon": "spell_nature_enchantarmor",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 12043,
+     "text": "Presence of Mind Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Mage When activated, your next Mage spell with a casting time less than 10 sec becomes an instant cast spell."
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "tree": "arcane",
+   "tier": 5,
+   "column": 3,
+   "name": "Arcane Mind",
+   "ru": "Чародейский ум",
+   "icon": "spell_shadow_charm",
+   "prereq": [
+    {
+     "talent": 85,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11232,
+     "text": "Arcane Mind Talent Requires Mage Increases your maximum Mana by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 12500,
+     "text": "Arcane Mind Talent Requires Mage Increases your maximum Mana by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 12501,
+     "text": "Arcane Mind Talent Requires Mage Increases your maximum Mana by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 12502,
+     "text": "Arcane Mind Talent Requires Mage Increases your maximum Mana by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 12503,
+     "text": "Arcane Mind Talent Requires Mage Increases your maximum Mana by 10%."
+    }
+   ]
+  },
+  {
+   "id": 421,
+   "tree": "arcane",
+   "tier": 6,
+   "column": 2,
+   "name": "Arcane Instability",
+   "ru": "Магическая нестабильность",
+   "icon": "spell_shadow_teleport",
+   "prereq": [
+    {
+     "talent": 86,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 15058,
+     "text": "Arcane Instability Talent Requires Mage Increases your spell damage and critical strike chance by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 15059,
+     "text": "Arcane Instability Talent Requires Mage Increases your spell damage and critical strike chance by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 15060,
+     "text": "Arcane Instability Talent Requires Mage Increases your spell damage and critical strike chance by 3%."
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "tree": "arcane",
+   "tier": 7,
+   "column": 2,
+   "name": "Arcane Power",
+   "ru": "Мощь тайной магии",
+   "icon": "spell_nature_lightning",
+   "prereq": [
+    {
+     "talent": 421,
+     "rank": 3
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 12042,
+     "text": "Arcane Power Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Mage When activated, your spells deal 30% more damage while costing 30% more mana to cast. This effect lasts 15 sec."
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "tree": "fire",
+   "tier": 1,
+   "column": 2,
+   "name": "Improved Fireball",
+   "ru": "Улучшенный огненный шар",
+   "icon": "spell_fire_flamebolt",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11069,
+     "text": "Improved Fireball Talent Requires Mage Reduces the casting time of your Fireball spell by 0.1 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 12338,
+     "text": "Improved Fireball Talent Requires Mage Reduces the casting time of your Fireball spell by 0.2 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 12339,
+     "text": "Improved Fireball Talent Requires Mage Reduces the casting time of your Fireball spell by 0.3 sec."
+    },
+    {
+     "rank": 4,
+     "spell": 12340,
+     "text": "Improved Fireball Talent Requires Mage Reduces the casting time of your Fireball spell by 0.4 sec."
+    },
+    {
+     "rank": 5,
+     "spell": 12341,
+     "text": "Improved Fireball Talent Requires Mage Reduces the casting time of your Fireball spell by 0.5 sec."
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "tree": "fire",
+   "tier": 1,
+   "column": 3,
+   "name": "Impact",
+   "ru": "Сотрясение",
+   "icon": "spell_fire_meteorstorm",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11103,
+     "text": "Impact Talent Requires Mage Gives your Fire spells a 2% chance to stun the target for 2 sec. (Proc chance: 2%)"
+    },
+    {
+     "rank": 2,
+     "spell": 12357,
+     "text": "Impact Talent Requires Mage Gives your Fire spells a 4% chance to stun the target for 2 sec. (Proc chance: 4%)"
+    },
+    {
+     "rank": 3,
+     "spell": 12358,
+     "text": "Impact Talent Requires Mage Gives your Fire spells a 6% chance to stun the target for 2 sec. (Proc chance: 6%)"
+    },
+    {
+     "rank": 4,
+     "spell": 12359,
+     "text": "Impact Talent Requires Mage Gives your Fire spells a 8% chance to stun the target for 2 sec. (Proc chance: 8%)"
+    },
+    {
+     "rank": 5,
+     "spell": 12360,
+     "text": "Impact Talent Requires Mage Gives your Fire spells a 10% chance to stun the target for 2 sec. (Proc chance: 10%)"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "tree": "fire",
+   "tier": 2,
+   "column": 1,
+   "name": "Ignite",
+   "ru": "Воспламенение",
+   "icon": "spell_fire_incinerate",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11119,
+     "text": "Ignite Talent Requires Mage Your critical strikes from Fire damage spells cause the target to burn for an additional 8% of your spell's damage over 4 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 11120,
+     "text": "Ignite Talent Requires Mage Your critical strikes from Fire damage spells cause the target to burn for an additional 16% of your spell's damage over 4 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 12846,
+     "text": "Ignite Talent Requires Mage Your critical strikes from Fire damage spells cause the target to burn for an additional 24% of your spell's damage over 4 sec."
+    },
+    {
+     "rank": 4,
+     "spell": 12847,
+     "text": "Ignite Talent Requires Mage Your critical strikes from Fire damage spells cause the target to burn for an additional 32% of your spell's damage over 4 sec."
+    },
+    {
+     "rank": 5,
+     "spell": 12848,
+     "text": "Ignite Talent Requires Mage Your critical strikes from Fire damage spells cause the target to burn for an additional 40% of your spell's damage over 4 sec."
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "tree": "fire",
+   "tier": 2,
+   "column": 2,
+   "name": "Flame Throwing",
+   "ru": "Метание пламени",
+   "icon": "spell_fire_flare",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11100,
+     "text": "Flame Throwing Talent Requires Mage Increases the range of your Fire spells by 3 yards."
+    },
+    {
+     "rank": 2,
+     "spell": 12353,
+     "text": "Flame Throwing Talent Requires Mage Increases the range of your Fire spells by 6 yards."
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "tree": "fire",
+   "tier": 2,
+   "column": 3,
+   "name": "Improved Fire Blast",
+   "ru": "Улучшенный огненный взрыв",
+   "icon": "spell_fire_fireball",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11078,
+     "text": "Improved Fire Blast Talent Requires Mage Reduces the cooldown of your Fire Blast spell by 0.5 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 11080,
+     "text": "Improved Fire Blast Talent Requires Mage Reduces the cooldown of your Fire Blast spell by 1 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 12342,
+     "text": "Improved Fire Blast Talent Requires Mage Reduces the cooldown of your Fire Blast spell by 1.5 sec."
+    }
+   ]
+  },
+  {
+   "id": 1141,
+   "tree": "fire",
+   "tier": 3,
+   "column": 1,
+   "name": "Incinerate",
+   "ru": "Испепеление",
+   "icon": "spell_fire_flameshock",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 18459,
+     "text": "Incinerate Talent Requires Mage Increases the critical strike chance of your Fire Blast and Scorch spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 18460,
+     "text": "Incinerate Talent Requires Mage Increases the critical strike chance of your Fire Blast and Scorch spells by 4%."
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "tree": "fire",
+   "tier": 3,
+   "column": 2,
+   "name": "Improved Flamestrike",
+   "ru": "Улучшенный огненный столб",
+   "icon": "spell_fire_selfdestruct",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11108,
+     "text": "Improved Flamestrike Talent Requires Mage Increases the critical strike chance of your Flamestrike spell by 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 12349,
+     "text": "Improved Flamestrike Talent Requires Mage Increases the critical strike chance of your Flamestrike spell by 10%."
+    },
+    {
+     "rank": 3,
+     "spell": 12350,
+     "text": "Improved Flamestrike Talent Requires Mage Increases the critical strike chance of your Flamestrike spell by 15%."
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "tree": "fire",
+   "tier": 3,
+   "column": 3,
+   "name": "Pyroblast",
+   "ru": "Огненная глыба",
+   "icon": "spell_fire_fireball02",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11366,
+     "text": "Pyroblast Level <!--lvl-->60 Talent 125 Mana 35 yd range 6 sec cast Requires Mage Hurls an immense fiery boulder that causes <!--ppl11366:20:24:141:190-->148 to <!--ppl11366:20:24:187:190:1-->195 Fire damage and an additional 56 Fire damage over 12 sec."
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "tree": "fire",
+   "tier": 3,
+   "column": 4,
+   "name": "Burning Soul",
+   "ru": "Пылающая душа",
+   "icon": "spell_fire_fire",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11083,
+     "text": "Burning Soul Talent Requires Mage Gives your Fire spells a 35% chance to not lose casting time when you take damage and reduces the threat caused by your Fire spells by 15%."
+    },
+    {
+     "rank": 2,
+     "spell": 12351,
+     "text": "Burning Soul Talent Requires Mage Gives your Fire spells a 70% chance to not lose casting time when you take damage and reduces the threat caused by your Fire spells by 30%."
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "tree": "fire",
+   "tier": 4,
+   "column": 1,
+   "name": "Improved Scorch",
+   "ru": "Улучшенный ожог",
+   "icon": "spell_fire_soulburn",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11095,
+     "text": "Improved Scorch Talent Requires Mage Your Scorch spells have a 33% chance to cause your target to be vulnerable to Fire damage. This vulnerability increases the Fire damage dealt to your target by 3% and lasts 30 sec. Stacks up to 5 times."
+    },
+    {
+     "rank": 2,
+     "spell": 12872,
+     "text": "Improved Scorch Talent Requires Mage Your Scorch spells have a 66% chance to cause your target to be vulnerable to Fire damage. This vulnerability increases the Fire damage dealt to your target by 3% and lasts 30 sec. Stacks up to 5 times."
+    },
+    {
+     "rank": 3,
+     "spell": 12873,
+     "text": "Improved Scorch Talent Requires Mage Your Scorch spells have a 100% chance to cause your target to be vulnerable to Fire damage. This vulnerability increases the Fire damage dealt to your target by 3% and lasts 30 sec. Stacks up to 5 times."
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "tree": "fire",
+   "tier": 4,
+   "column": 2,
+   "name": "Improved Fire Ward",
+   "ru": "Улучшенная защита от огня",
+   "icon": "spell_fire_firearmor",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11094,
+     "text": "Improved Fire Ward Talent Requires Mage Causes your Fire Ward to have a 10% chance to reflect Fire spells while active."
+    },
+    {
+     "rank": 2,
+     "spell": 13043,
+     "text": "Improved Fire Ward Talent Requires Mage Causes your Fire Ward to have a 20% chance to reflect Fire spells while active."
+    }
+   ]
+  },
+  {
+   "id": 1639,
+   "tree": "fire",
+   "tier": 4,
+   "column": 4,
+   "name": "Master of Elements",
+   "ru": "Повелитель Стихий",
+   "icon": "spell_fire_masterofelements",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 29074,
+     "text": "Master of Elements Talent Requires Mage Your Fire and Frost spell criticals will refund 10% of their base mana cost. (9ms cooldown)"
+    },
+    {
+     "rank": 2,
+     "spell": 29075,
+     "text": "Master of Elements Talent Requires Mage Your Fire and Frost spell criticals will refund 20% of their base mana cost. (9ms cooldown)"
+    },
+    {
+     "rank": 3,
+     "spell": 29076,
+     "text": "Master of Elements Talent Requires Mage Your Fire and Frost spell criticals will refund 30% of their base mana cost. (9ms cooldown)"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "tree": "fire",
+   "tier": 5,
+   "column": 2,
+   "name": "Critical Mass",
+   "ru": "Критическая масса",
+   "icon": "spell_nature_wispheal",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11115,
+     "text": "Critical Mass Talent Requires Mage Increases the critical strike chance of your Fire spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 11367,
+     "text": "Critical Mass Talent Requires Mage Increases the critical strike chance of your Fire spells by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 11368,
+     "text": "Critical Mass Talent Requires Mage Increases the critical strike chance of your Fire spells by 6%."
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "tree": "fire",
+   "tier": 5,
+   "column": 3,
+   "name": "Blast Wave",
+   "ru": "Взрывная волна",
+   "icon": "spell_holy_excorcism_02",
+   "prereq": [
+    {
+     "talent": 29,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11113,
+     "text": "Blast Wave Level <!--lvl-->60 Talent 215 Mana Instant <!--cooldownText-->45 sec cooldown<!--cooldownText--><!--baseCooldown:45 sec cooldown--> Requires Mage A wave of flame radiates outward from the caster, damaging all enemies caught within the blast for <!--ppl11113:30:36:154:100-->160 to <!--ppl11113:30:36:186:100:1-->192 Fire damage, and dazing them for 6 sec."
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "tree": "fire",
+   "tier": 6,
+   "column": 3,
+   "name": "Fire Power",
+   "ru": "Сила огня",
+   "icon": "spell_fire_immolation",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11124,
+     "text": "Fire Power Talent Requires Mage Increases the damage done by your Fire spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 12378,
+     "text": "Fire Power Talent Requires Mage Increases the damage done by your Fire spells by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 12398,
+     "text": "Fire Power Talent Requires Mage Increases the damage done by your Fire spells by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 12399,
+     "text": "Fire Power Talent Requires Mage Increases the damage done by your Fire spells by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 12400,
+     "text": "Fire Power Talent Requires Mage Increases the damage done by your Fire spells by 10%."
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "tree": "fire",
+   "tier": 7,
+   "column": 2,
+   "name": "Combustion",
+   "ru": "Возгорание",
+   "icon": "spell_fire_sealoffire",
+   "prereq": [
+    {
+     "talent": 33,
+     "rank": 3
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11129,
+     "text": "Combustion Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Mage When activated, this spell causes each of your Fire damage spell hits to increase your critical strike chance with Fire damage spells by 10%. This effect lasts until you have caused 3 critical strikes with Fire spells."
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "tree": "frost",
+   "tier": 1,
+   "column": 1,
+   "name": "Frost Warding",
+   "ru": "Защита от льда",
+   "icon": "spell_frost_frostward",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11189,
+     "text": "Frost Warding Talent Requires Mage Increases the armor and resistances given by your Frost Armor and Ice Armor spells by 15%. In addition, gives your Frost Ward a 10% chance to reflect Frost spells and effects while active."
+    },
+    {
+     "rank": 2,
+     "spell": 28332,
+     "text": "Frost Warding Talent Requires Mage Increases the armor and resistances given by your Frost Armor and Ice Armor spells by 30%. In addition, gives your Frost Ward a 20% chance to reflect Frost spells and effects while active."
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "tree": "frost",
+   "tier": 1,
+   "column": 2,
+   "name": "Improved Frostbolt",
+   "ru": "Улучшенная ледяная стрела",
+   "icon": "spell_frost_frostbolt02",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11070,
+     "text": "Improved Frostbolt Talent Requires Mage Reduces the casting time of your Frostbolt spell by 0.1 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 12473,
+     "text": "Improved Frostbolt Talent Requires Mage Reduces the casting time of your Frostbolt spell by 0.2 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 16763,
+     "text": "Improved Frostbolt Talent Requires Mage Reduces the casting time of your Frostbolt spell by 0.3 sec."
+    },
+    {
+     "rank": 4,
+     "spell": 16765,
+     "text": "Improved Frostbolt Talent Requires Mage Reduces the casting time of your Frostbolt spell by 0.4 sec."
+    },
+    {
+     "rank": 5,
+     "spell": 16766,
+     "text": "Improved Frostbolt Talent Requires Mage Reduces the casting time of your Frostbolt spell by 0.5 sec."
+    }
+   ]
+  },
+  {
+   "id": 1649,
+   "tree": "frost",
+   "tier": 1,
+   "column": 3,
+   "name": "Elemental Precision",
+   "ru": "Точность стихии",
+   "icon": "spell_ice_magicdamage",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 29438,
+     "text": "Elemental Precision Talent Requires Mage Reduces the chance that the opponent can resist your Frost and Fire spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 29439,
+     "text": "Elemental Precision Talent Requires Mage Reduces the chance that the opponent can resist your Frost and Fire spells by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 29440,
+     "text": "Elemental Precision Talent Requires Mage Reduces the chance that the opponent can resist your Frost and Fire spells by 6%."
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "tree": "frost",
+   "tier": 2,
+   "column": 1,
+   "name": "Ice Shards",
+   "ru": "Ледяные осколки",
+   "icon": "spell_frost_iceshard",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11207,
+     "text": "Ice Shards Talent Requires Mage Increases the critical strike damage bonus of your Frost spells by 20%."
+    },
+    {
+     "rank": 2,
+     "spell": 12672,
+     "text": "Ice Shards Talent Requires Mage Increases the critical strike damage bonus of your Frost spells by 40%."
+    },
+    {
+     "rank": 3,
+     "spell": 15047,
+     "text": "Ice Shards Talent Requires Mage Increases the critical strike damage bonus of your Frost spells by 60%."
+    },
+    {
+     "rank": 4,
+     "spell": 15052,
+     "text": "Ice Shards Talent Requires Mage Increases the critical strike damage bonus of your Frost spells by 80%."
+    },
+    {
+     "rank": 5,
+     "spell": 15053,
+     "text": "Ice Shards Talent Requires Mage Increases the critical strike damage bonus of your Frost spells by 100%."
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "tree": "frost",
+   "tier": 2,
+   "column": 2,
+   "name": "Frostbite",
+   "ru": "Обморожение",
+   "icon": "spell_frost_frostarmor",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11071,
+     "text": "Frostbite Talent Requires Mage Gives your Chill effects a 5% chance to freeze the target for 5 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 12496,
+     "text": "Frostbite Talent Requires Mage Gives your Chill effects a 10% chance to freeze the target for 5 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 12497,
+     "text": "Frostbite Talent Requires Mage Gives your Chill effects a 15% chance to freeze the target for 5 sec."
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "tree": "frost",
+   "tier": 2,
+   "column": 3,
+   "name": "Improved Frost Nova",
+   "ru": "Улучшенное кольцо льда",
+   "icon": "spell_frost_freezingbreath",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11165,
+     "text": "Improved Frost Nova Talent Requires Mage Reduces the cooldown of your Frost Nova spell by 2 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 12475,
+     "text": "Improved Frost Nova Talent Requires Mage Reduces the cooldown of your Frost Nova spell by 4 sec."
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "tree": "frost",
+   "tier": 2,
+   "column": 4,
+   "name": "Permafrost",
+   "ru": "Вечная мерзлота",
+   "icon": "spell_frost_wisp",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11175,
+     "text": "Permafrost Talent Requires Mage Increases the duration of your Chill effects by 1 sec and reduces the target's speed by an additional 4%."
+    },
+    {
+     "rank": 2,
+     "spell": 12569,
+     "text": "Permafrost Talent Requires Mage Increases the duration of your Chill effects by 2 secs and reduces the target's speed by an additional 7%."
+    },
+    {
+     "rank": 3,
+     "spell": 12571,
+     "text": "Permafrost Talent Requires Mage Increases the duration of your Chill effects by 3 secs and reduces the target's speed by an additional 10%."
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "tree": "frost",
+   "tier": 3,
+   "column": 1,
+   "name": "Piercing Ice",
+   "ru": "Пронзающий лед",
+   "icon": "spell_frost_frostbolt",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11151,
+     "text": "Piercing Ice Talent Requires Mage Increases the damage done by your Frost spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 12952,
+     "text": "Piercing Ice Talent Requires Mage Increases the damage done by your Frost spells by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 12953,
+     "text": "Piercing Ice Talent Requires Mage Increases the damage done by your Frost spells by 6%."
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "tree": "frost",
+   "tier": 3,
+   "column": 2,
+   "name": "Cold Snap",
+   "ru": "Холодная хватка",
+   "icon": "spell_frost_wizardmark",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 12472,
+     "text": "Cold Snap Talent Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Mage When activated, this spell finishes the cooldown on all of your Frost spells.<!--cooldown:442543:5 min cooldown-->"
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "tree": "frost",
+   "tier": 3,
+   "column": 4,
+   "name": "Improved Blizzard",
+   "ru": "Улучшенная снежная буря",
+   "icon": "spell_frost_icestorm",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11185,
+     "text": "Improved Blizzard Talent Requires Mage Adds a chill effect to your Blizzard spell. This effect lowers the target's movement speed by 30%. Lasts 1.50 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 12487,
+     "text": "Improved Blizzard Talent Requires Mage Adds a chill effect to your Blizzard spell. This effect lowers the target's movement speed by 50%. Lasts 1.50 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 12488,
+     "text": "Improved Blizzard Talent Requires Mage Adds a chill effect to your Blizzard spell. This effect lowers the target's movement speed by 65%. Lasts 1.50 sec."
+    }
+   ]
+  },
+  {
+   "id": 741,
+   "tree": "frost",
+   "tier": 4,
+   "column": 1,
+   "name": "Arctic Reach",
+   "ru": "Предел льда",
+   "icon": "spell_shadow_darkritual",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16757,
+     "text": "Arctic Reach Talent Requires Mage Increases the range of your Frostbolt and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 16758,
+     "text": "Arctic Reach Talent Requires Mage Increases the range of your Frostbolt and Blizzard spells and the radius of your Frost Nova and Cone of Cold spells by 20%."
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "tree": "frost",
+   "tier": 4,
+   "column": 2,
+   "name": "Frost Channeling",
+   "ru": "Направленная сила льда",
+   "icon": "spell_frost_stun",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11160,
+     "text": "Frost Channeling Talent Requires Mage Reduces the mana cost of your Frost spells by 5% and reduces the threat caused by your Frost spells by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 12518,
+     "text": "Frost Channeling Talent Requires Mage Reduces the mana cost of your Frost spells by 10% and reduces the threat caused by your Frost spells by 20%."
+    },
+    {
+     "rank": 3,
+     "spell": 12519,
+     "text": "Frost Channeling Talent Requires Mage Reduces the mana cost of your Frost spells by 15% and reduces the threat caused by your Frost spells by 30%."
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "tree": "frost",
+   "tier": 4,
+   "column": 3,
+   "name": "Shatter",
+   "ru": "Обледенение",
+   "icon": "spell_frost_frostshock",
+   "prereq": [
+    {
+     "talent": 62,
+     "rank": 2
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11170,
+     "text": "Shatter Talent Requires Mage Increases the critical strike chance of all your spells against frozen targets by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 12982,
+     "text": "Shatter Talent Requires Mage Increases the critical strike chance of all your spells against frozen targets by 20%."
+    },
+    {
+     "rank": 3,
+     "spell": 12983,
+     "text": "Shatter Talent Requires Mage Increases the critical strike chance of all your spells against frozen targets by 30%."
+    },
+    {
+     "rank": 4,
+     "spell": 12984,
+     "text": "Shatter Talent Requires Mage Increases the critical strike chance of all your spells against frozen targets by 40%."
+    },
+    {
+     "rank": 5,
+     "spell": 12985,
+     "text": "Shatter Talent Requires Mage Increases the critical strike chance of all your spells against frozen targets by 50%."
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "tree": "frost",
+   "tier": 5,
+   "column": 2,
+   "name": "Ice Block",
+   "ru": "Ледяная глыба",
+   "icon": "spell_frost_frost",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11958,
+     "text": "Ice Block Talent 15 Mana Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Mage You become encased in a block of ice, protecting you from all physical attacks and spells for 10 sec, but during that time you cannot attack, move or cast spells."
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "tree": "frost",
+   "tier": 5,
+   "column": 3,
+   "name": "Improved Cone of Cold",
+   "ru": "Улучшенный конус холода",
+   "icon": "spell_frost_glacier",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11190,
+     "text": "Improved Cone of Cold Talent Requires Mage Increases the damage dealt by your Cone of Cold spell by 15%."
+    },
+    {
+     "rank": 2,
+     "spell": 12489,
+     "text": "Improved Cone of Cold Talent Requires Mage Increases the damage dealt by your Cone of Cold spell by 25%."
+    },
+    {
+     "rank": 3,
+     "spell": 12490,
+     "text": "Improved Cone of Cold Talent Requires Mage Increases the damage dealt by your Cone of Cold spell by 35%."
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "tree": "frost",
+   "tier": 6,
+   "column": 3,
+   "name": "Winter's Chill",
+   "ru": "Зимняя стужа",
+   "icon": "spell_frost_chillingblast",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11180,
+     "text": "Winter's Chill Talent Requires Mage Gives your Frost damage spells a 20% chance to apply the Winter's Chill effect, which increases the chance a Frost spell will critically hit the target by 2% for 15 sec. Stacks up to 5 times. (Proc chance: 20%)"
+    },
+    {
+     "rank": 2,
+     "spell": 28592,
+     "text": "Winter's Chill Talent Requires Mage Gives your Frost damage spells a 40% chance to apply the Winter's Chill effect, which increases the chance a Frost spell will critically hit the target by 2% for 15 sec. Stacks up to 5 times. (Proc chance: 40%)"
+    },
+    {
+     "rank": 3,
+     "spell": 28593,
+     "text": "Winter's Chill Talent Requires Mage Gives your Frost damage spells a 60% chance to apply the Winter's Chill effect, which increases the chance a Frost spell will critically hit the target by 2% for 15 sec. Stacks up to 5 times. (Proc chance: 60%)"
+    },
+    {
+     "rank": 4,
+     "spell": 28594,
+     "text": "Winter's Chill Talent Requires Mage Gives your Frost damage spells a 80% chance to apply the Winter's Chill effect, which increases the chance a Frost spell will critically hit the target by 2% for 15 sec. Stacks up to 5 times. (Proc chance: 80%)"
+    },
+    {
+     "rank": 5,
+     "spell": 28595,
+     "text": "Winter's Chill Talent Requires Mage Gives your Frost damage spells a 100% chance to apply the Winter's Chill effect, which increases the chance a Frost spell will critically hit the target by 2% for 15 sec. Stacks up to 5 times."
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "tree": "frost",
+   "tier": 7,
+   "column": 2,
+   "name": "Ice Barrier",
+   "ru": "Ледяная преграда",
+   "icon": "spell_ice_lament",
+   "prereq": [
+    {
+     "talent": 72,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 11426,
+     "text": "Ice Barrier Level <!--lvl-->60 Talent 305 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Instantly shields you, absorbing <!--ppl11426:40:46:438:280:1-->455 damage. Lasts 1 min. While the shield holds, spells will not be interrupted."
+    }
+   ]
+  }
+ ]
+}

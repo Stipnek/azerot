@@ -18,6 +18,7 @@
   api.PRIEST_TRAINER = PRIEST_TRAINER;
   api.priestClassic = Object.freeze({ TRAINER: PRIEST_TRAINER, CONFIG: PRIEST_CLASSIC, PERMANENT: PRIEST_PERMANENT, racials: function (race, level) { return Object.keys(PRIEST_CLASSIC.racial).filter(function (id) { const r = PRIEST_CLASSIC.racial[id]; return r.races.indexOf(race) !== -1 && level >= r.level; }); } });
   /* Паладин 1.12: тренер, ауры, благословения, печати — для интерфейса и тестов. */
+  api.mageClassic = Object.freeze({ TRAINER: MAGE_TRAINER, CONFIG: MAGE_CLASSIC, rank: mageRank, manaCost: mageManaCost, cast: mageCast, turn: mageTurn, permanent: magePermanent, keepChance: mageKeepChance, critBonus: mageCritBonus, critMul: mageCritMul, armorOf: mageArmorOf, setup: mageClassicSetup });
   api.warlockClassic = Object.freeze({ TRAINER: WARLOCK_TRAINER, CONFIG: WARLOCK_CLASSIC, rank: warlockRank, manaCost: warlockManaCost, turn: warlockTurn, permanent: warlockPermanent, agonyShare: warlockAgonyShare, keepChance: warlockKeepChance, sacrificeBuff: function (spec, level) { const b = warlockSacrificeBuff(spec, level); return { name: b.name, desc: b.desc, secs: b.sec }; } });
   api.hunterClassic = Object.freeze({ TRAINER: HUNTER_TRAINER, CONFIG: HUNTER_CLASSIC, rank: hunterRank, manaCost: hunterManaCost, turn: hunterTurn, revive: hunterRevive, TRAPS: HUNTER_TRAPS }); /* Э7 (228) */
   api.paladinClassic = Object.freeze({ FIGHT_CHARGE: PALADIN_FIGHT_CHARGE, TRAINER: PALADIN_TRAINER, CONFIG: PALADIN_CLASSIC, PERMANENT: PALADIN_PERMANENT, AURA_IDS: PALADIN_AURA_IDS, SEALS: PALADIN_SEAL_IDS, BLESSINGS: PALADIN_BLESS_IDS, AURA_LEVEL: PALADIN_AURA_LEVEL, AURA_PREF: PALADIN_AURA_PREF, auraValue: paladinAuraValue, auraList: paladinAuraList });
@@ -95,13 +96,13 @@
       paladin: PALADIN_TRAINER.map(function (r) { return r[0]; }),
       druid: ['wrath', 'moonfire', 'htouch', 'entangle'],
       priest: PRIEST_TRAINER.map(function (r) { return r[0]; }),
-      mage: ['fireball', 'frostbolt', 'missiles'],
+      mage: MAGE_TRAINER.map(function (r) { return r[0]; }),
       hunter: HUNTER_TRAINER.map(function (r) { return r[0]; }),
       rogue: ['sinister', 'eviscerate', 'sliceanddice'],
       warlock: WARLOCK_TRAINER.map(function (r) { return r[0]; })
     };
     /* PLAY-11 (владелец, 27 ноября, вариант А): умение 1 уровня из Classic с 1 уровня, остальные — на уровнях тренера Classic. */
-    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: PALADIN_TRAINER.map(function (r) { return r[1]; }), druid: [1, 4, 1, 8], priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: [1, 4, 8], hunter: HUNTER_TRAINER.map(function (r) { return r[1]; }), rogue: [1, 1, 10], warlock: WARLOCK_TRAINER.map(function (r) { return r[1]; })}, catalog = Object.create(null);
+    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: PALADIN_TRAINER.map(function (r) { return r[1]; }), druid: [1, 4, 1, 8], priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: MAGE_TRAINER.map(function (r) { return r[1]; }), hunter: HUNTER_TRAINER.map(function (r) { return r[1]; }), rogue: [1, 1, 10], warlock: WARLOCK_TRAINER.map(function (r) { return r[1]; })}, catalog = Object.create(null);
     Object.keys(ids).forEach(function (cls) {
       if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('Unknown training class: ' + cls);
       catalog[cls] = Object.freeze(ids[cls].map(function (id, i) {

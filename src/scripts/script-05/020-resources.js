@@ -10,9 +10,7 @@
     innervate: 0, wrath: 6, moonfire: 8, starfire: 10, hurricane: 16,
     mindblast: 9, swp: 8, mindflay: 7, vampembrace: 6,
     pwf: 5, fade: 3, pheal: 11, flashheal: 9, greatheal: 14, shackle: 5, mindcontrol: 15, curedisease: 4, abolishdisease: 5, dispelmagic: 4, innerfocus: 0, divinespirit: 6, psilence: 5, lightwell: 15, desperate: 0, starshards: 8, elunegrace: 0,
-    fireball: 8, scorch: 5, fireblast: 7, combustion: 10,
-    missiles: 9, arcexplosion: 12, arcpower: 10, pom: 6,
-    frostbolt: 7, frostnova: 9, blink: 7, icebarrier: 10, cone: 11,
+    fireball: 8, /* маг (Э7): цены — ранги Classic (226); число игры у опорного Огненного шара задаёт единицу маны */
     arcshot: 7, /* охотник (Э7): цены — ранги Classic (книга заклинаний); число игры у опорного Чародейского выстрела задаёт единицу маны */
     shadowbolt: 8 /* чернокнижник (Э7): цены — ранги Classic (229); число игры у опорной Стрелы Тьмы задаёт единицу маны */
   });

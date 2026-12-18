@@ -24,9 +24,12 @@
       case 'favor': return 'следующее лечение гарантированно критует';
       case 'howl': return 'наносит на 8% больше урона';
       case 'pi': return 'наносит и лечит на 20% больше';
-      case 'pom': return 'следующее умение наносит урон дважды';
-      case 'arcpow': return 'наносит на 30% больше урона';
-      case 'combust': return 'шанс крита выше на 40%';
+      case 'arcpow': return 'урон заклинаний выше на ' + (f.pct || 30) + '%, цена маны выше на ' + (f.pct || 30) + '%';
+      case 'clearcast': return 'следующее заклинание не тратит ману';
+      case 'firevuln': return 'получает на ' + 3 * (f.stacks || 1) + '% больше урона от огня';
+      case 'wchill': return 'шанс крита льдом по цели выше на ' + 2 * (f.stacks || 1) + '%';
+      case 'iceblock': return 'неуязвим, не действует';
+      case 'arcint': return '+' + (f.amt || 0) + ' к интеллекту';
       case 'seal': return 'удары с шансом 30% добавляют урон Святым светом';
       case 'vemb': return 'союзники лечатся на 10% от урона жреца';
       case 'reflect': return 'бьёт по ударившему врагу (' + pc(f.amt || 0.3) + ' атаки)';
@@ -54,7 +57,10 @@
      книга открывается поверх карточки, пауза держится, пока открыта карточка. Только показ, движок не менялся. */
   [['retaura', 'Аура воздаяния', 'spell_holy_auraoflight'], ['weakened', 'Ослабленная душа', 'spell_holy_ashestoashes'], ['wtenrage', 'Исступление', 'spell_shadow_unholyfrenzy'],
    ['bloodcraze', 'Кровавое бешенство', 'spell_shadow_summonimp'], ['manashield', 'Мана-щит', 'spell_shadow_detectlesserinvisibility'], ['stealth', 'Скрытность', 'ability_stealth'],
-   ['exposearmor', 'Снятая броня', 'ability_warrior_riposte'], ['firevuln', 'Уязвимость к магии', 'spell_fire_soulburn'],
+   ['exposearmor', 'Снятая броня', 'ability_warrior_riposte'], ['firevuln', 'Уязвимость к огню', 'spell_fire_soulburn'],
+   /* Э7: эффекты мага 1.12 — имена ruRU и иконки Classic (Wowhead, spell 12579, 12654, 12355, 12494, 12536, 12484) */
+   ['wchill', 'Зимняя стужа', 'spell_frost_chillingblast'], ['ignite', 'Воспламенение', 'spell_fire_incinerate'], ['impact', 'Сотрясение', 'spell_fire_meteorstorm'],
+   ['frostbite', 'Обморожение', 'spell_frost_frostarmor'], ['clearcast', 'Ясность мысли', 'spell_shadow_manaburn'], ['chilled', 'Окоченение', 'spell_frost_icestorm'],
    ['forbear', 'Воздержанность', 'spell_holy_removecurse'],
    /* владелец 2026-12-09, вариант №1: «Ярость» Брака и Хоггера (эффект enrage, 160-enemy-ai.js) */
    ['enrage', 'Ярость', 'ability_racial_bloodrage']].forEach(function (a) {

@@ -571,6 +571,11 @@ SPELL_CHAINS = {
     'fireball': (133, 'dmg+over'), 'frostbolt': (116, 'dmg'), 'scorch': (2948, 'dmg'), 'fireblast': (2136, 'dmg'), 'cone': (120, 'dmg'),
     'arcexplosion': (1449, 'dmg'), 'missiles': (5143, 'tick'), 'frostnova': (122, 'dmg'), 'icebarrier': (11426, 'absorb'),
     'combustion': (11129, 'cost'), 'arcpower': (12042, 'cost'), 'pom': (12043, 'cost'), 'blink': (1953, 'cost'),
+    # mage 1.12 (E7): the rest of the trainer's combat spells to 60 and the talents' spells (rank 1 of a talent: its tooltip from
+    # scripts/data/classic-mage-talents.json); the numbers a tooltip mode does not give: MAGE_NUMBERS below
+    'frostarmor': (168, 'cost'), 'icearmor': (7302, 'cost'), 'magearmor': (6117, 'cost'), 'arcint': (1459, 'cost'),
+    'flamestrike': (2120, 'dmg+over'), 'blizzard': (10, 'cost'), 'evocation': (12051, 'cost'), 'pyroblast': (11366, 'dmg+over'),
+    'blastwave': (11113, 'dmg'), 'coldsnap': (12472, 'cost'), 'iceblock': (11958, 'cost'),
     # warlock
     'shadowbolt': (686, 'dmg'), 'corruption': (172, 'over'), 'agony': (980, 'over'), 'immolate': (348, 'dmg+over'),
     'searing': (5676, 'dmg'), 'conflag': (17962, 'dmg'), 'shadowburn': (17877, 'dmg'), 'deathcoil': (6789, 'dmg'),
@@ -769,9 +774,10 @@ def build_spells(texts, refresh=False):
     for path in (CLASS_TOOLTIPS, QUEST_TOOLTIPS):  # trainer ranks that had no tooltip in SPELL_TOOLTIPS (warlock E7 ranks among them), quest spells
         for k, v in json.loads(path.read_text(encoding='utf-8'))['spells'].items():
             tips.setdefault(k, v)
-    for t in json.loads(WARLOCK_TALENTS.read_text(encoding='utf-8'))['talents']:  # a talent's spell: rank 1 of its chain
-        for r in t['ranks']:
-            tips.setdefault(str(r['spell']), {'name': t['name'], 'text': r['text']})
+    for path in (WARLOCK_TALENTS, MAGE_TALENTS):  # a talent's spell: rank 1 of its chain
+        for t in json.loads(path.read_text(encoding='utf-8'))['talents']:
+            for r in t['ranks']:
+                tips.setdefault(str(r['spell']), {'name': t['name'], 'text': r['text']})
     missing = sorted(i for i in ids if str(i) not in tips)
     if missing:
         raise SystemExit(f'{SPELL_TOOLTIPS.relative_to(ROOT)} lacks spells {missing}: run with --refresh-tooltips')
@@ -786,6 +792,8 @@ def build_spells(texts, refresh=False):
             if r:
                 if skill in WARLOCK_NUMBERS:
                     r.update(warlock_numbers(skill, classic_text(tooltip_text(tip['text']))))
+                if skill in MAGE_NUMBERS:
+                    r.update(mage_numbers(skill, classic_text(tooltip_text(tip['text']))))
                 ranks.append(dict(r, rank=rank, spell=sid))
         if not ranks:
             raise SystemExit(f'{skill}: no trainer rank')
@@ -878,6 +886,56 @@ def warlock_numbers(skill, text):
     elif skill == 'soullink':
         out['share'] = int(re.search(r'(\d+)% of all damage taken by the caster', body).group(1))
         out['dmg'] = int(re.search(r'inflict (\d+)% more damage', body).group(1))
+    return out
+
+
+# ---- Mage (STAT-01 E7, mage PR) ----
+# What a mage rank's tooltip says beyond its tooltip mode (the game applies it in script-05/226-mage-classic.js):
+#   slow / secs   % movement speed and seconds of a chill or daze (Frostbolt, Cone of Cold, Blast Wave);   secs  Frost Nova's freeze,
+#   Arcane Power, Ice Block, Evocation;   armor / frostRes  Frost and Ice Armor;   resist  Mage Armor's resistance to all magic and
+#   castRegen its % of mana regeneration while casting;   int  Arcane Intellect;   pct  Arcane Power's % more damage and mana,
+#   Combustion's % crit per Fire hit and Evocation's % more mana regeneration;   crits  Combustion's critical strikes;
+#   over / dur   Blizzard: damage a second ("[N * 8 * (1)] Frost damage over 8 sec") and its seconds.
+MAGE_TALENTS = ROOT / 'scripts' / 'data' / 'classic-mage-talents.json'
+MAGE_NUMBERS = {'frostbolt', 'cone', 'blastwave', 'frostnova', 'frostarmor', 'icearmor', 'magearmor', 'arcint', 'arcpower', 'combustion',
+                'iceblock', 'evocation', 'blizzard'}
+
+
+def mage_numbers(skill, text):
+    body = text.split('Requires level', 1)[-1] if 'Requires level' in text else text
+    out = {}
+    num = lambda pattern: tooltip_number(re.search(pattern, body))
+    if skill in ('frostbolt', 'cone'):
+        m = re.search(r'(?:slowing movement speed|are slowed) by (\d+)% for (\d+) sec', body)
+        out['slow'], out['secs'] = int(m.group(1)), int(m.group(2))
+    elif skill == 'blastwave':
+        out['slow'], out['secs'] = 50, int(re.search(r'dazing them for (\d+) sec', body).group(1))  # Dazed: movement speed -50% (Classic)
+    elif skill == 'frostnova':
+        out['secs'] = int(re.search(r'for up to (\d+) sec', body).group(1))
+    elif skill in ('frostarmor', 'icearmor'):
+        out['armor'] = num(r'Armor by ' + NUM)
+        if 'frost resistance' in body:
+            out['frostRes'] = num(r'frost resistance by ' + NUM)
+    elif skill == 'magearmor':
+        out['resist'] = num(r'resistance to all magic by ' + NUM)
+        out['castRegen'] = int(re.search(r'allows (\d+)% of your mana regeneration', body).group(1))
+    elif skill == 'arcint':
+        out['int'] = num(r'Intellect by ' + NUM)
+    elif skill == 'arcpower':
+        out['pct'] = int(re.search(r'deal (\d+)% more damage', body).group(1))
+        out['secs'] = int(re.search(r'lasts (\d+) sec', body).group(1))
+    elif skill == 'combustion':
+        out['pct'] = int(re.search(r'Fire damage spells by (\d+)%', body).group(1))
+        out['crits'] = int(re.search(r'caused (\d+) critical strikes', body).group(1))
+    elif skill == 'iceblock':
+        out['secs'] = int(re.search(r'for (\d+) sec', body).group(1))
+    elif skill == 'evocation':
+        out['pct'] = int(re.search(r'increased by (\d+)%', body).group(1))
+        out['secs'] = int(re.search(r'Lasts (\d+) sec', body).group(1))
+    elif skill == 'blizzard':
+        m = re.search(r'\[' + NUM + r' \* (\d+) \* \(1\)\] Frost damage over (\d+) sec', body)
+        out['over'] = dict(tooltip_number(m), ticks=int(m.group(7)))
+        out['dur'] = float(m.group(8))
     return out
 
 
