@@ -805,7 +805,7 @@ def build_spells(texts, refresh=False):
 # Part 2: heal  health a Healthstone restores;   hp / resMana  what a Soulstone resurrects with;   secs  Banish, Curse of Recklessness,
 #   Shadow Ward, Curse of Exhaustion;   ap / armor  Curse of Recklessness;   ward  shadow damage Shadow Ward absorbs;   slow  % movement
 #   speed (Curse of Exhaustion);   fire / shadow / hpRegen / manaRegen / period  Demonic Sacrifice (% fire or shadow damage; % of
-#   health or mana every period sec);   share / dmg  Soul Link (% of the warlock's damage taken by the demon; % more damage of both).
+#   health or mana every period sec; secs  its duration);   share / dmg  Soul Link (% of the warlock's damage taken by the demon; % more damage of both).
 WARLOCK_TALENTS = ROOT / 'scripts' / 'data' / 'classic-warlock-talents.json'
 WARLOCK_NUMBERS = {'fear', 'howl', 'deathcoil', 'demonskin', 'demonarmor', 'weakness', 'lifetap', 'healthfunnel', 'elements', 'cshadow',
                    'darkpact', 'amplify', 'doom', 'hellfire', 'healthstone', 'soulstone', 'banish', 'creckless', 'shadowward',
@@ -874,6 +874,7 @@ def warlock_numbers(skill, text):
         out['hpRegen'] = int(re.search(r'Voidwalker: Restores (\d+)% of total Health', body).group(1))
         out['manaRegen'] = int(re.search(r'Felhunter: Restores (\d+)% of total Mana', body).group(1))
         out['period'] = int(re.search(r'Health every (\d+) sec', body).group(1))
+        out['secs'] = int(re.search(r'lasts (\d+) min', body).group(1)) * 60  # the effect's own duration, 30 min
     elif skill == 'soullink':
         out['share'] = int(re.search(r'(\d+)% of all damage taken by the caster', body).group(1))
         out['dmg'] = int(re.search(r'inflict (\d+)% more damage', body).group(1))

@@ -13,7 +13,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - `120`: Demon Armor no longer adds an invented 15% damage reduction on top of its armor (bug: 1000 hit → 738 instead of 888);
   - Fel Concentration (with Drain Mana) and Intensity also keep a channel against blows during it (owner 2026-12-18), `warlockKeepChance` in `229`, used by `chanHits` in `130`;
   - effect names as in Classic: «Воскрешение камнем души» (20707) and the four Demonic Sacrifice buffs, with `effect:` entries in the icon registry (`script-04`), icon `spell_shadow_soulgem` vendored.
-- Review fixes 2026-12-18 (branch `claude/cool-darwin-ra9y04`, on top of `f260bb9`): Curse of Exhaustion slows only running and is actually cast (`approachComing` in `160`); death ends a channel before the soulstone; the raised warlock gets Demon Skin/Armor back and loses Soul Link and Sacrifice; Soul Link breaks in `kill`. See the evidence file, section «Независимая проверка».
+- Review fixes 2026-12-18 (branch `claude/cool-darwin-ra9y04`, on top of `f260bb9`): Curse of Exhaustion slows only running and is actually cast (`approachComing` in `160`); death ends a channel before the soulstone; the raised warlock gets Demon Skin/Armor back and loses Soul Link and Sacrifice; Soul Link breaks in `kill`. Owner 2026-12-18: no sacrifice with Soul Link; summons unlimited, Fel Domination once (a dungeon: once a run); the Sacrifice buff lasts its Classic 30 min (times from a minute shown in minutes). See the evidence file, section «Независимая проверка».
 - Evidence: [evidence/stat-01-warlock-2-2026-12-17.md](evidence/stat-01-warlock-2-2026-12-17.md) (sources, adaptations, acceptance). Acceptance: the warlock's worst spec ≥ 90% at every level 2–20 (13: 69 → 90); all of the gain comes from the stones (with them switched off the output equals main line for line). Other classes line-for-line unchanged.
 - Checks run: all 87 `scripts/test_*.cjs` green; `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py`, `icon_assets.py`, `test_coin_assets.py` clean; browser tests (python-playwright 1.56 linked to the preinstalled Chromium 1243) — see the evidence file. Screenshots: `test-results/warlock2-shots/` (412×915 ×2; not committed).
 
@@ -23,6 +23,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 2. Then mage, druid, rogue (Э7); Э8 items (Firestone, Spellstone) and Э9 consumables after.
 
 ## Open owner questions
+
+- Demonic Sacrifice: when to sacrifice. Now the AI sacrifices a demon below 20% health (rarely happens: it usually dies from a blow above that); in Classic it was done before the pull (DS/Ruin: Succubus for +15% Shadow, Imp for Fire, Voidwalker for regeneration). Options: before the fight when the build has Sacrifice and no Soul Link; keep; or a pre-fight choice.
 
 - Solo warlock (no healer in the party) puts the soulstone on himself. It is worth only 0–3% in acceptance (18–20). Keep, or soulstone only on another hero?
 - Curse of Recklessness only on a boss with two physical fighters — fine as the rule?

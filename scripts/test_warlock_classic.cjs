@@ -210,13 +210,30 @@ ok('Soul Link: from the start of the fight 30% of an enemy blow on the warlock g
   assert.ok(h.soulLink && p.hp === p.maxHp);
 });
 
-ok('Demonic Sacrifice: a demon below 20% is sacrificed; the warlock keeps its effect to the end of the fight and summons no new demon', () => {
-  for (const [pet, check] of [['imp', h => h.sacrifice.school === 'fire' && h.sacrifice.pct === 15], ['voidwalker', h => h.effects.some(f => f.kind === 'hot' && f.name === 'Выносливость скверны')], ['felhunter', h => h.sacrifice.mana > 0]]) {
-    const st = battle([warlock(50, { spec: 'demo', pet, talents: demoDS })], 3), h = st.heroes[0], p = st.pets[0];
+ok('Demonic Sacrifice: a demon below 20% is sacrificed; the warlock keeps its effect for its Classic 30 min and summons no new demon', () => {
+  const sac = h => (h.effects.find(f => f.sacrifice) || {}).sacrifice || {}, noLink = Object.assign({}, demoDS); delete noLink.soullink;
+  for (const [pet, check] of [['imp', h => sac(h).school === 'fire' && sac(h).pct === 15], ['voidwalker', h => h.effects.some(f => f.kind === 'hot' && f.name === 'Выносливость скверны')], ['felhunter', h => sac(h).mana > 0]]) {
+    const st = battle([warlock(50, { spec: 'demo', pet, talents: noLink })], 3), h = st.heroes[0], p = st.pets[0];
     p.hp = Math.round(p.maxHp * 0.1); const ev = run(st, 6);
     assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'sacrifice'), pet); assert.ok(p.gone && check(h), pet);
     assert.ok(!ev.some(e => e.t === 'revive' && e.id === p.id), pet + ' not summoned');
+    const f = h.effects.find(x => x.sacrifice); assert.ok(f && !f.permanent && f.sec > 1800 - 60 && f.sec <= 1800, pet + ': 30 min buff');
   }
+  assert.equal(B.effTimeText({ sec: 1800 }), '30\u00a0мин', 'shown in minutes, as in WoW');
+  /* Связка души (владелец 2026-12-18): со Связкой демона в жертву не отдают */
+  const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: demoDS })], 3), p = st.pets[0];
+  p.hp = Math.round(p.maxHp * 0.1); const ev = run(st, 6); assert.ok(!ev.some(e => e.t === 'skill' && e.skill === 'sacrifice'), 'Soul Link keeps the demon');
+});
+
+ok('Fel Domination: one fast summon — the next summons in the fight take the full cast; in a dungeon once a run (carry), rest renews it', () => {
+  const tal = { impimp: 3, demonicembrace: 5, felintellect: 5, felstamina: 5, unholypower: 5, impsuccubus: 3, feldom: 1, mastersummoner: 2, imphealthstone: 2 };
+  const st = battle([warlock(40, { spec: 'demo', pet: 'voidwalker', talents: tal })], 2), h = st.heroes[0], p = st.pets[0];
+  const sk = []; for (let k = 0; k < 2; k++) { p.hp = 0; p.dead = true; h.mana = h.maxMana; for (let i = 0; i < 8 && p.hp <= 0; i++) sk.push(...run(st, 1).filter(e => e.t === 'skill' && e.src === h.id).map(e => e.skill)); assert.ok(p.hp > 0, 'summoned ' + k); }
+  assert.equal(sk.filter(x => x === 'feldom').length, 1); assert.equal(sk.filter(x => x === 'summonvoid').length, 2); assert.ok(h.felDomUsed);
+  const run2 = B.newRun('deadmines', [warlock(40, { spec: 'demo', pet: 'voidwalker', talents: tal })], 'warlock', 40, 1);
+  run2.carry = [{ hp: 1e6, maxHp: 1e6, mana: 1e6, maxMana: 1e6, felDomUsed: true }];
+  assert.ok(B.startRoom(run2).heroes[0].felDomUsed, 'carried to the next room');
+  B.restRun(run2); assert.equal(run2.carry[0].felDomUsed, false, 'rest renews it');
 });
 
 ok('Banish: a demon or elemental (not the party target) acts no more and takes no damage; one at a time', () => {
@@ -285,11 +302,11 @@ ok('soulstone: death ends the channel — the warlock raised by the stone does n
 
 ok('soulstone on the warlock: Demon Armor is back for the rest of the fight; Soul Link and Demonic Sacrifice, lost with death, are not', () => {
   const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: demoDS })], 3), h = st.heroes[0];
-  assert.ok(h.soulLink); h.sacrifice = { school: 'shadow', pct: 15 };
+  assert.ok(h.soulLink); h.effects.push({ kind: 'sacrifice', sec: 1800, sacrifice: { school: 'shadow', pct: 15 }, name: 'Прикосновение Тени' });
   B.creatureSchools.damage(st, st.enemies[0], h, 1, { type: 'phys', flat: 1e6, noCrit: true, noMiss: true, pure: true }); assert.ok(h.hp <= 0);
   run(st, 1);
   assert.ok(h.hp > 0, 'raised'); assert.ok(h.effects.some(f => f.name === B.SKILLS.demonarmor.name && f.kind === 'hot'), 'Demon Armor regeneration');
-  assert.equal(h.soulLink, null); assert.equal(h.sacrifice, null); assert.ok(!h.effects.some(f => f.kind === 'soullink'));
+  assert.equal(h.soulLink, null); assert.ok(!h.effects.some(f => f.sacrifice || f.kind === 'soullink'));
 });
 
 ok('Soul Link breaks the moment the demon dies (kill), not at the warlock\'s next turn', () => {

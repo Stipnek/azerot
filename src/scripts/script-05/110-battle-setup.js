@@ -89,6 +89,7 @@
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
       if (c.lastStandUsed) { h.lastStandUsed = true; h.cd.laststand = 99; } /* «Ни шагу назад» — раз за подземелье */
       if (c.soulstoneUsed) h.soulstoneUsed = true; /* камень души — раз за заход (229) */
+      if (c.felDomUsed) h.felDomUsed = true; /* Господство Скверны — раз за заход (229) */
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
