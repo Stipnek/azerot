@@ -80,7 +80,7 @@
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;
       if (PETS[p.pet] && PETS[p.pet].hunter && st.heroes[i].level < CLASSIC.petSummonLevel(p.pet)) return; /* охотник приручает с 10, семейство — не ниже уровня зверя (владелец 2026-12-17) */
-      if (warlockPreSacrifice(st, st.heroes[i], p.pet)) return; /* демон отдан в жертву до боя — в бой не выходит (229) */
+      if (warlockPreSacrifice(st, st.heroes[i], p.pet, !!(opts.carry && opts.carry[i] && opts.carry[i].sacrificed))) return; /* демон отдан в жертву до боя — в бой не выходит (229) */
       createPet(st, st.heroes[i], p.pet); /* Э7 К2: тело Classic уровня хозяина (090); таланты на демона — warlockClassicSetup (229) */
     });
     warlockClassicSetup(st); /* чернокнижник 1.12 (Э7, 229): Шкура демона / Демонический доспех, таланты на демона */

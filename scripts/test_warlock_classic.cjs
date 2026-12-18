@@ -225,6 +225,16 @@ ok('Demonic Sacrifice is the player\'s choice before the fight (owner 2026-12-18
   p.hp = Math.round(p.maxHp * 0.1); const ev = run(st, 6); assert.ok(!ev.some(e => e.t === 'skill' && e.skill === 'sacrifice'), 'no sacrifice in the fight');
 });
 
+ok('Demonic Sacrifice in a dungeon: the buff holds the whole run (owner 2026-12-18) — next rooms keep it, rest does not take it', () => {
+  const noLink = Object.assign({}, demoDS); delete noLink.soullink;
+  const r = B.newRun('deadmines', [warlock(50, { spec: 'demo', pet: 'succubus', talents: noLink, sacrifice: true })], 'warlock', 50, 4);
+  const st = B.startRoom(r); assert.ok(st.heroes[0].effects.some(f => f.sacrifice)); st.result = 'win'; B.endRoom(r, st);
+  assert.equal(r.carry[0].sacrificed, true, 'carried');
+  const st2 = B.startRoom(r); assert.equal(st2.pets.length, 0); assert.ok(st2.heroes[0].effects.some(f => f.sacrifice && f.sec === 1800));
+  assert.ok(st2.log.some(l => /держится с начала захода/.test(l.text || l)), 'no new sacrifice in the log');
+  r.rests = 1; B.restRun(r); assert.equal(r.carry[0].sacrificed, true, 'rest keeps it');
+});
+
 ok('Fel Domination: one fast summon — the next summons in the fight take the full cast; in a dungeon once a run (carry), rest renews it', () => {
   const tal = { impimp: 3, demonicembrace: 5, felintellect: 5, felstamina: 5, unholypower: 5, impsuccubus: 3, feldom: 1, mastersummoner: 2, imphealthstone: 2 };
   const st = battle([warlock(40, { spec: 'demo', pet: 'voidwalker', talents: tal })], 2), h = st.heroes[0], p = st.pets[0];
@@ -243,6 +253,15 @@ ok('Banish: a demon or elemental (not the party target) acts no more and takes n
   const fen = st.enemies.find(e => e.key === 'wt_fen'); assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'banish'));
   assert.ok(fen.effects.some(f => f.banish && f.kind === 'stun' && f.sec > 0));
   const hp = fen.hp; assert.equal(B.creatureSchools.damage(st, h, fen, 1, { type: 'magic', skill: 'shadowbolt' }), 0); assert.equal(fen.hp, hp);
+});
+
+ok('Banish ending inside a turn: the enemy acts that part of the turn and damage gets through in the same part (owner 2026-12-18)', () => {
+  const st = battle([warlock(40, { pet: 'imp' })], 1, ['riverpawRunt', 'wt_fen']), h = st.heroes[0], fen = st.enemies.find(e => e.key === 'wt_fen');
+  const hit = () => { st.rng = () => 0.5; return B.creatureSchools.damage(st, h, fen, 1, { type: 'phys', noCrit: true }); };
+  B.addEffect(fen, { kind: 'stun', banish: true, sec: 3, src: h.id, name: 'Изгнание' }); const d = hit();
+  fen.effects = fen.effects.filter(f => !f.banish); const d1 = hit();
+  assert.ok(d > 0 && d1 > 0 && Math.abs(d / d1 - 0.5) < 0.05, 'half the turn banished, half the damage: ' + d + ' / ' + d1);
+  B.addEffect(fen, { kind: 'stun', banish: true, sec: 20, src: h.id, name: 'Изгнание' }); assert.equal(B.creatureSchools.damage(st, h, fen, 1, { type: 'phys' }), 0, 'whole turn: immune');
 });
 
 ok('Drain Mana: from an enemy with Classic creature mana, the warlock not under blows; mana to the warlock in its units', () => {

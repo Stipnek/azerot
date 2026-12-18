@@ -201,7 +201,9 @@
     if (tgt.shadowform && type !== 'magic') amt *= 0.85; /* Облик Тьмы: −15% физического урона (Classic; шаг 4) */
     if (tgt.spellWard && type === 'magic') amt *= 1 - tgt.spellWard; /* шаг 4: талант «Защита от заклинаний» */
     const school = type === 'magic' ? schoolOf(src, opt) : null;
-    if (banished(tgt)) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); return 0; } /* Изгнание: неуязвим (229) */
+    const bnc = banishCover(tgt);
+    if (bnc >= 1) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); return 0; } /* Изгнание: неуязвим (229) */
+    if (bnc > 0) amt *= 1 - bnc; /* Изгнание кончается в этом ходу: урон проходит в той доле хода, что враг действует (turnFrac) */
     if (school && !opt.pure && immuneTo(tgt, school)) { /* иммунитет к школе (элементаль к своей стихии, Classic) */
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true, school: school });
       log(st, tgt.name + ': невосприимчивость (' + MAGIC_SCHOOLS[school] + ')', ''); return 0;

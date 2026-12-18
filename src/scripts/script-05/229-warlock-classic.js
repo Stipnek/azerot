@@ -188,6 +188,9 @@
   function warlockArmorCut(t) { const f = t.effects && t.effects.find(function (x) { return x.kind === 'creckless'; }); return f ? f.armor : 0; }
   /* Изгнание: цель неуязвима (damage, 120). */
   function banished(u) { return !!(u.effects && u.effects.some(function (f) { return f.banish; })); }
+  /* Доля хода под Изгнанием — как у оглушения (stunCover, 120): враг действует 1 − доля хода, и урон по нему проходит в той же доле
+     (владелец 2026-12-18: «изгнание подгони»). До хода цели — по оставшимся секундам. */
+  function banishCover(u) { return (u.effects || []).reduce(function (a, f) { return f.banish ? Math.max(a, f.cover !== undefined ? f.cover : Math.min(1, Math.max(0, f.sec) / CLASSIC.TURN_SECONDS)) : a; }, 0); }
   /* Начало боя (после питомцев, 110): Шкура демона / Демонический доспех, Демоническое облачение, таланты на демона, Мастер-демонолог. */
   function warlockClassicSetup(st) {
     st.heroes.forEach(function (h) {
@@ -229,13 +232,13 @@
      (sacrifice в party, 110). Как в Classic перед пуллом: выбранный демон не выходит в бой, чернокнижник начинает с его баффом. ИИ в бою
      демона не отдаёт. Без таланта или демона, который чернокнижнику ещё не доступен, выбор не действует. */
   function warlockSacrificeOf(u) { const f = u.effects && u.effects.find(function (x) { return x.sacrifice; }); return f ? f.sacrifice : null; }
-  function warlockPreSacrifice(st, h, spec) {
+  function warlockPreSacrifice(st, h, spec, carried) {
     if (!h || h.cls !== 'warlock' || !h.sacrificePick || h.neutralTraining || !(h.wt && h.wt.sacrifice) || h.skills.indexOf('sacrifice') === -1) return false;
     if (!PETS[spec] || PETS[spec].hunter || h.level < CLASSIC.petSummonLevel(spec)) return false;
     const eff = Object.assign(warlockSacrificeBuff(spec, h.level), { src: h.id });
     if (eff.sacrifice.hp) eff.amt = h.maxHp * eff.sacrifice.hp; /* от здоровья после Демонического облачения — warlockClassicSetup */
     h.effects.push(eff);
-    log(st, h.name + ': «' + SKILLS.sacrifice.name + '» до боя — ' + PETS[spec].name + ' отдан в жертву', 'skill');
+    log(st, carried ? h.name + ': «' + eff.name + '» держится с начала захода' : h.name + ': «' + SKILLS.sacrifice.name + '» до боя — ' + PETS[spec].name + ' отдан в жертву', 'skill'); /* в подземелье — один раз за заход, бафф на весь заход (владелец 2026-12-18; sacrificed в carry, 180) */
     return true;
   }
   /* Бафф жертвы демона (18788; имена 1.12 — 18789…18792, ruRU): эффект боя и подпись в «Отряде» (script-06, api.warlockClassic.sacrificeBuff). */

@@ -19,11 +19,12 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. The owner approves the screenshots, then «да» → PR, CI green → merge.
+1. Warlock part 2 — PR #151 (owner 2026-12-18: «в лайв»: sacrifice buff holds the whole dungeon run, carried as `sacrificed`; Banish ending inside a turn works like a stun — the enemy acts the rest of the turn and takes damage in the same share, `banishCover` in `229`).
 2. Then mage, druid, rogue (Э7); Э8 items (Firestone, Spellstone) and Э9 consumables after.
 
 ## Open owner questions
 
+- (resolved 2026-12-18) The sacrifice buff holds the whole dungeon run; Banish partial turn symmetric.
 - (resolved 2026-12-18) Demonic Sacrifice is the player's choice before the fight: block «Жертвоприношение до боя» in «Отряд» (save key `hero.sacrifices`, like `traps`); the chosen demon stays out, the buff runs 30 min; the AI never sacrifices in combat. Owner to approve the block's look (phone screenshot).
 
 - Solo warlock (no healer in the party) puts the soulstone on himself. It is worth only 0–3% in acceptance (18–20). Keep, or soulstone only on another hero?
