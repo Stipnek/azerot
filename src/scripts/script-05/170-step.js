@@ -3,6 +3,7 @@
     if (st.over) return st.events;
     const u = nextActor(st);
     if (!u) return st.events;
+    battleTurnAt(st, u); /* секунда боя: начало хода (125) */
     u.tm -= TM;
     st.actions++;
     st.current = u.id;
