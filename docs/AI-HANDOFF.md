@@ -21,7 +21,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 1. Owner: screenshots of PR #152 (sacrifice block) and of the mage (book, three trees, a fight with a channel and the summary) → «да» → open the mage PR.
 2. Mage part 2: Polymorph (as Shackle: `brk`/`shackleUp`), Counterspell (as Shield Bash / Pummel), Mana Gem (as the healthstone: below 35% mana, once a fight, only the mage — Wowhead: BoP, Unique), Conjure Water/Food (book only; water is Э9), Mana Shield, Fire/Frost Ward, Amplify/Dampen Magic, Remove Lesser Curse, Slow Fall, Detect Magic (book, out of combat); PLAN Х26 (control on a burning target) with Polymorph.
-3. Then druid, rogue (Э7); Э8, Э9 after.
+3. Owner 2026-12-18: right after the mage — real-time battle (one timeline in seconds, everyone acts at once), two PRs (PLAN «Записано на будущее»). Then druid, rogue (Э7); Э8, Э9 after.
 
 ## Open owner questions
 
@@ -32,4 +32,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Browser
 
-Python-playwright 1.56 with the preinstalled Chromium 1243 linked as 1194 (`PLAYWRIGHT_BROWSERS_PATH` to a folder of symlinks). Results of `scripts/test_*browser*.py` and the other python checks from CI: filled in below when the run ends.
+Python-playwright 1.56 with the preinstalled Chromium 1243 linked as 1194 (`PLAYWRIGHT_BROWSERS_PATH` to a folder of symlinks). Run on 2026-12-18: all 37 `scripts/test_*browser*.py` and the other python checks from CI (`test_combined_preview`, `test_dungeon_lobby`, `test_entry_preview`, `test_hero_layout`, `test_hero_skill_groups`, `test_hero_tree_navigation`, `test_mobile_art`, `test_neutral_training_combined`, `test_party_quest_ui`, `test_world_content_snapshot`, `test_world_map_saves`, `test_coin_assets`) — green.
+- `test_entry_preview` needs `build_entry_preview.py` first; `test_hero_layout` needs the build made at the committed HEAD (build identity check).
+- `test_hero_layout` updated for the mage: the «Таланты» tab is expected for every class with a 1.12 tree (`src/talents/<cls>.json`), and the book's expected list includes talent skills (Pyroblast, Blast Wave, Combustion), as for the other classes.
+- Battle log fix found by the screenshots (`script-06/170-battle-playback.js`): the turn's damage is named after the main skill, not an instant off-GCD one (it read «Присутствие разума по 5 целям»; the same happened before with Inner Focus / Divine Favor); hits on one target (channel ticks) count as one target, not «по 5 целям». Battle browser tests re-run green after it.
+- Phone screenshots (412×915 ×2, not committed): `test-results/mage-shots/` — book, three trees, Polygon fight with Arcane Missiles channelling, summary.
