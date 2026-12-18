@@ -84,7 +84,7 @@ def run(browser,url,label,size,profile,identity):
    book.locator(f'[data-book-tab="{tab}"]').click()
    actual+=book.locator('[data-book-skill]').evaluate_all("ns=>ns.filter(n=>!/^(auto|p\\d+)$/.test(n.dataset.bookSkill)).map(n=>({id:n.dataset.bookSkill,available:String(!n.classList.contains('az-book-locked'))}))")
   book.locator('[data-book-tab="main"]').click()
-  expected=page.evaluate("""({cls,spec,level})=>(cls==='warrior'?Battle.armsIntegrated.slots(level,{},true):Battle.abilityProgression.slots(cls,spec,level).slice().sort((x,y)=>(x.unlockLevel||0)-(y.unlockLevel||0))).map(s=>({id:s.id,available:String(s.available)}))""",dict(cls=cls,spec=spec,level=level))
+  expected=page.evaluate("""({cls,spec,level})=>(cls==='warrior'?Battle.armsIntegrated.slots(level,{},true):Battle.abilityProgression.slots(cls,spec,level).slice().sort((x,y)=>(x.unlockLevel||0)-(y.unlockLevel||0)).concat((t=>t?t.slots(level,t.line(level)):[])(Battle.specTalents.rules(cls,spec)))).map(s=>({id:s.id,available:String(s.available)}))""",dict(cls=cls,spec=spec,level=level))
   key=lambda x:x['id'];assert sorted(actual,key=key)==sorted(expected,key=key),(actual,expected)
   page.locator('#bnav [data-tab="hero"]').click();expect(overview).to_have_count(1)
   trigger=overview.get_by_role('button',name='Подробно',exact=True)
