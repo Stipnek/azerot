@@ -244,7 +244,8 @@ ok('Curse of Recklessness on a boss with two physical fighters: armor lower by t
   B.addEffect(boss, { kind: 'stun', fear: true, sec: 5, src: 'x', name: 'Страх' }); assert.ok(!boss.effects.some(f => f.fear));
   const x = battle([warlock(40, { talents: { suppression: 5, impcorruption: 5, impdrainlife: 5, amplify: 1, impagony: 3, nightfall: 2, exhaustion: 1, impexhaustion: 4 } })], 1), w = x.heroes[0];
   assert.deepEqual(x.talentErrors, undefined); assert.ok(w.skills.includes('exhaustion'));
-  const ev = []; for (let i = 0; i < 6 && !ev.some(e => e.t === 'skill' && e.src === w.id); i++) { x.enemies.forEach(e => { e.aggro = w.id; e.approach = 2; e.near = null; e.approachSlowed = false; }); B.step(x); ev.push(...x.events); } assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'exhaustion')); assert.ok(x.enemies.some(e => e.effects.some(f => f.kind === 'slow' && f.curse && Math.abs(f.amt - 0.3) < 1e-9)));
+  const ev = []; for (let i = 0; i < 6 && !ev.some(e => e.t === 'skill' && e.src === w.id); i++) { x.enemies.forEach(e => { e.aggro = w.id; e.approach = 2; e.near = null; e.approachSlowed = false; }); B.step(x); ev.push(...x.events); } assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'exhaustion')); const slowed = x.enemies.find(e => e.effects.some(f => f.kind === 'slow' && f.curse)); assert.ok(slowed); const cf = slowed.effects.find(f => f.curse && f.kind === 'slow');
+  assert.ok(cf.move && cf.amt === 0 && cf.slowPct === 30, 'Curse of Exhaustion slows only running: 10% + 20% Improved, attack speed unchanged'); assert.equal(B.effSpd(slowed), slowed.spd, 'no slower turns');
 });
 
 ok('Shadow Ward against an enemy dealing Shadow: absorbs only Shadow damage', () => {
@@ -258,6 +259,44 @@ ok('Demon Armor: only the Classic armor of its rank (no extra flat reduction)', 
   const hit = drop => { const st = battle([warlock(20)]), h = st.heroes[0], e = st.enemies[0]; h.hp = h.maxHp = 1e6; if (drop) h.effects = h.effects.filter(f => f.name !== B.SKILLS.demonarmor.name);
     st.rnd = () => 0.5; return B.creatureSchools.damage(st, e, h, 1, { type: 'phys', flat: 1000, noCrit: true, noMiss: true }); };
   assert.equal(hit(false), hit(true), 'the Demon Armor effect itself adds no reduction (its armor is in armorValue)');
+});
+
+// ---- Review fixes (2026-12-18): Curse of Exhaustion in a real fight, death ends a channel, Soul Link breaks when the demon dies ----
+ok('Curse of Exhaustion in a real fight: an enemy coming at a solo warlock with an imp is cursed (no test-set approach)', () => {
+  const tal = { suppression: 5, impcorruption: 5, impdrainlife: 5, amplify: 1, impagony: 3, nightfall: 2, exhaustion: 1, impexhaustion: 4 };
+  let casts = 0;
+  for (let seed = 1; seed <= 10; seed++) { const st = battle([warlock(40, { talents: tal })], seed); casts += run(st, 8).filter(e => e.t === 'skill' && e.skill === 'exhaustion').length; }
+  assert.ok(casts > 0, 'cast at least once in 10 fights');
+});
+
+ok('soulstone: death ends the channel — the warlock raised by the stone does not go on draining', () => {
+  const st = battle([warlock(44)], 5, ['riverpawRunt', 'riverpawRunt', 'riverpawRunt']), h = st.heroes[0], e = st.enemies[0];
+  assert.ok(h.soulstone, 'solo: the stone is on the warlock');
+  for (let i = 0; i < 12 && !h.chan; i++) run(st, 1); /* Огненный ливень 8 с — канал длиннее хода */
+  assert.ok(h.chan, 'channelling'); const sk = h.chan.skill;
+  /* смерть в ход врага, после того как канал отработал свою часть хода (chanGap) — как в бою */
+  st.enemies.forEach(x => { x.atk = 1e7; x.aggro = h.id; x.near = h.id; x.approach = 0; x.effects = []; });
+  const ev = []; for (let i = 0; i < 6 && !ev.some(x => x.t === 'revive' && x.id === h.id); i++) ev.push(...run(st, 1));
+  assert.ok(ev.some(x => x.t === 'revive' && x.id === h.id), 'raised'); assert.ok(!h.chan, 'the channel ended with death, before the stone');
+  st.enemies.forEach(x => { x.atk = 1; }); ev.push(...run(st, 3));
+  const after = ev.slice(ev.findIndex(x => x.t === 'revive' && x.id === h.id)), again = after.findIndex(x => x.t === 'chan' && x.id === h.id);
+  assert.ok(!(again === -1 ? after : after.slice(0, again)).some(x => x.src === h.id && x.chan === sk), 'no tick of the old channel');
+});
+
+ok('soulstone on the warlock: Demon Armor is back for the rest of the fight; Soul Link and Demonic Sacrifice, lost with death, are not', () => {
+  const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: demoDS })], 3), h = st.heroes[0];
+  assert.ok(h.soulLink); h.sacrifice = { school: 'shadow', pct: 15 };
+  B.creatureSchools.damage(st, st.enemies[0], h, 1, { type: 'phys', flat: 1e6, noCrit: true, noMiss: true, pure: true }); assert.ok(h.hp <= 0);
+  run(st, 1);
+  assert.ok(h.hp > 0, 'raised'); assert.ok(h.effects.some(f => f.name === B.SKILLS.demonarmor.name && f.kind === 'hot'), 'Demon Armor regeneration');
+  assert.equal(h.soulLink, null); assert.equal(h.sacrifice, null); assert.ok(!h.effects.some(f => f.kind === 'soullink'));
+});
+
+ok('Soul Link breaks the moment the demon dies (kill), not at the warlock\'s next turn', () => {
+  const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: demoDS })], 3), h = st.heroes[0], p = st.pets[0];
+  assert.ok(h.soulLink);
+  B.creatureSchools.damage(st, st.enemies[0], p, 1, { type: 'phys', flat: 1e6, noCrit: true, noMiss: true, pure: true });
+  assert.ok(p.hp <= 0); assert.equal(h.soulLink, null); assert.equal(p.petDmg, undefined);
 });
 
 console.log('warlock Classic passed:', n);

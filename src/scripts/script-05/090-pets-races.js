@@ -101,7 +101,7 @@
       if (p.hp > 0) { p.dead = false; return; }
       if (p.dead) return;
       /* Classic 1.12: погибшего питомца охотника возвращает Воскрешение питомца (982, 228), демона — призыв чернокнижника в бою (229). */
-      p.dead = true; delete p.channel; if (owner.soulLink) warlockUnlink(owner, p); log(st, p.name + ' погиб', 'info');
+      p.dead = true; delete p.channel; if (owner.soulLink) warlockUnlink(owner, p); log(st, p.name + ' погиб', 'info'); /* Связку души рвёт и kill (120) — сразу; здесь — для смерти мимо kill */
     });
   }
   function petRoll(st, r, lv) { const lo = CLASSIC.rankAmount(r.min, lv), hi = CLASSIC.rankAmount(r.max, lv); return lo + st.rnd() * (hi - lo); }

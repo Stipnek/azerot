@@ -21,7 +21,7 @@
     affliction: ['corruption', 'agony', 'weakness', 'elements', 'cshadow', 'doom', 'drainlife', 'drainsoul', 'siphon', 'deathcoil', 'fear', 'howl', 'lifetap', 'darkpact', 'amplify'],
     destruction: ['shadowbolt', 'immolate', 'searing', 'rainfire', 'hellfire', 'soulfire', 'shadowburn', 'conflag'],
     curses: ['agony', 'weakness', 'elements', 'cshadow', 'doom', 'creckless', 'exhaustion'],
-    stoneHp: 0.35, sacrificeHp: 0.2, recklessPhys: 2, drainMana: 0.35,
+    stoneHp: 0.35, sacrificeHp: 0.2, recklessPhys: 2,
     summon: { imp: 'summonimp', voidwalker: 'summonvoid', succubus: 'summonsuccubus', felhunter: 'summonfelhunter' },
     curseSchools: { elements: ['fire', 'frost'], cshadow: ['shadow', 'arcane'] } };
   function warlockRank(h, s) { const d = CLASSIC_SPELLS[s]; return d ? CLASSIC.spellRank(d.ranks, h.level) : null; }
@@ -147,12 +147,27 @@
   function warlockSoulstones(st) {
     st.heroes.forEach(function (u) {
       const ss = u.soulstone; if (!ss || u.hp > 0 || u.pet || u.dummy) return;
+      if (u.chan) chanStop(st, u, true); /* смерть обрывает канал (Classic): поднятый герой его не продолжает */
       u.soulstone = null; u.hp = Math.min(u.maxHp, ss.hp); u.effects = []; u.cd = u.cd || {};
+      if (u.cls === 'warlock') warlockRevived(st, u);
       if (u.maxMana) u.mana = Math.min(u.maxMana, ss.mana * (u.manaUnit || 1));
       const w = byId(st, ss.src); if (w) w.soulstoneUsed = true;
       st.enemies.forEach(function (e) { if (e.threat) delete e.threat[u.id]; });
       emit(st, { t: 'revive', id: u.id }); log(st, u.name + ': «Камень души» — снова в бою', 'good');
     });
+  }
+  /* Чернокнижник встал после камня души. Баффы Classic смерть снимает: Связка души и Демоническое жертвоприношение — заново обычным
+     порядком (связь ИИ ставит действием, жертвенный демон не возвращается); Шкура демона / Демонический доспех — снова на весь бой
+     (перебаф «а», как в начале боя: броня и сопротивление уже в герое, возвращается восстановление здоровья). */
+  function warlockRevived(st, h) {
+    const p = warlockPet(st, h); if (h.soulLink) warlockUnlink(h, p);
+    h.sacrifice = null;
+    const id = h.skills.indexOf('demonarmor') !== -1 ? 'demonarmor' : h.skills.indexOf('demonskin') !== -1 ? 'demonskin' : null;
+    if (id) h.effects.push(warlockArmorEffect(h, id));
+  }
+  function warlockArmorEffect(h, id) {
+    const r = warlockRank(h, id), armor = warlockNum(h, r.armor), regen = warlockNum(h, r.regen);
+    return { kind: 'hot', amt: regen * CLASSIC.TURN_SECONDS / 5, turns: 999, permanent: true, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon, desc: '+' + armor + ' к броне, ' + regen + ' здоровья раз в 5 с' };
   }
   /* Связка души (19028): доля урона врага по чернокнижнику уходит демону, пока демон жив; демон не умирает от неё раньше, чем мог бы
      (весь остаток — ему, если доля больше его здоровья, демон гибнет). Возвращает урон, оставшийся чернокнижнику. */
@@ -161,7 +176,7 @@
     const take = Math.min(p.hp, Math.round(amt * l.share / 100)); if (!take) return amt;
     p.hp -= take; if (p.stats) p.stats.taken += take;
     emit(st, { t: 'dmg', src: src.id, tgt: p.id, amt: take, absorbed: 0, crit: false, dot: false, auto: false, fx: SKILLS.soullink.name });
-    if (p.hp <= 0) { kill(st, p); warlockUnlink(tgt, p); }
+    if (p.hp <= 0) kill(st, p); /* kill (120) рвёт связь */
     return amt - take;
   }
   function warlockUnlink(h, p) { h.soulLink = null; if (p) p.petDmg = undefined; h.effects = h.effects.filter(function (f) { return f.kind !== 'soullink'; }); }
@@ -181,10 +196,10 @@
       const T = h.wt || {}, id = h.skills.indexOf('demonarmor') !== -1 ? 'demonarmor' : h.skills.indexOf('demonskin') !== -1 ? 'demonskin' : null;
       if (T.demonicembrace && h.classic) { const add = Math.round(h.classic.stats.sta * 0.03 * T.demonicembrace) * 10; h.maxHp += add; h.hp += add; if (h.spiritMana) h.spiritMana *= 1 - 0.01 * T.demonicembrace; } /* выносливость ×10 здоровья (Classic) */
       if (id) {
-        const r = warlockRank(h, id), armor = warlockNum(h, r.armor), regen = warlockNum(h, r.regen);
+        const r = warlockRank(h, id), armor = warlockNum(h, r.armor);
         h.armorValue = (h.armorValue || 0) + armor;
         if (r.shadowRes) { h.resist = Object.assign({}, h.resist); h.resist.shadow = (h.resist.shadow || 0) + warlockNum(h, r.shadowRes); }
-        h.effects.push({ kind: 'hot', amt: regen * CLASSIC.TURN_SECONDS / 5, turns: 999, permanent: true, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon, desc: '+' + armor + ' к броне, ' + regen + ' здоровья раз в 5 с' });
+        h.effects.push(warlockArmorEffect(h, id));
       }
       const p = warlockPet(st, h); if (!p || h.neutralTraining) return;
       if (T.felstamina) p.maxHp = p.hp = Math.round(p.maxHp * (1 + 0.03 * T.felstamina));
@@ -375,8 +390,12 @@
     /* Проклятие — одно на врага от чернокнижника. Босс: Проклятие рока (60 ур.), Тьмы или стихий — по школе чернокнижника (Разрушение — огонь);
        иначе Проклятие агонии (Слабость — пока агонии нет), если враг проживёт ещё несколько ударов; Усиление проклятия — перед агонией или слабостью. */
     /* Проклятие изнеможения: обычный враг идёт к чернокнижнику — подойдёт на ход позже (замедление, 160); проклятие на нём одно. */
-    const slowMe = sk('exhaustion') ? foes.find(function (e) { return e.aggro === h.id && e.approach > 0 && !e.approachSlowed && !e.boss && !myCurse(e) && !heldOff(e); }) : null;
-    if (slowMe) { const r = R('exhaustion'); go('exhaustion'); addEffect(slowMe, { kind: 'slow', curse: true, amt: (r.slow + 5 * (T.impexhaustion || 0)) / 100, sec: r.secs, src: h.id, name: SKILLS.exhaustion.name, icon: SKILLS.exhaustion.icon }); emit(st, { t: 'debuff', tgt: slowMe.id }); return; }
+    const slowMe = sk('exhaustion') ? foes.find(function (e) { return approachComing(st, e, h) && !myCurse(e) && !heldOff(e) && !heldByHeroes(e); }) : null;
+    if (slowMe) {
+      /* Замедляет только бег (amt 0, move — как Подрезать крылья охотника, 228): скорость действий врага не меняется. */
+      const r = R('exhaustion'), pc = r.slow + 5 * (T.impexhaustion || 0); go('exhaustion');
+      addEffect(slowMe, { kind: 'slow', amt: 0, move: true, slowPct: pc, curse: true, sec: r.secs, src: h.id, name: SKILLS.exhaustion.name, icon: SKILLS.exhaustion.icon, desc: 'Бег медленнее на ' + pc + '%' }); emit(st, { t: 'debuff', tgt: slowMe.id }); return;
+    }
     const lives = t.boss || foes.length >= 2 || t.hp > h.atkBase * WARLOCK_CLASSIC.curseHits;
     if (lives && !myCurse(t)) {
       const fire = h.spec === 'destro';

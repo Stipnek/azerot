@@ -305,6 +305,7 @@
 
   function kill(st, u) {
     u.hp = 0; u.effects = [];
+    if (u.pet) { const o = byId(st, u.owner); if (o && o.soulLink) warlockUnlink(o, u); } /* Связка души рвётся, когда демон погиб (229) */
     emit(st, { t: 'death', id: u.id });
     log(st, u.name + ' погибает', u.side === 'hero' ? 'bad' : 'good');
     if (u.side === 'enemy' && u.onDeath && !u.flags.spawned) {
