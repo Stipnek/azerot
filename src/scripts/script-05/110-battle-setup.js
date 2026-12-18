@@ -24,7 +24,7 @@
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
         maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: HERO_SPEED, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
-        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ trapPick: p.trap, /* ловушка, выбранная игроком до боя (охотник, 228) */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
+        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ trapPick: p.trap, sacrificePick: p.sacrifice === true, /* Демоническое жертвоприношение до боя — выбор игрока (229) */ /* ловушка, выбранная игроком до боя (охотник, 228) */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
         primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
         stats: { dmg: 0, heal: 0, taken: 0 },
       });
@@ -80,6 +80,7 @@
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;
       if (PETS[p.pet] && PETS[p.pet].hunter && st.heroes[i].level < CLASSIC.petSummonLevel(p.pet)) return; /* охотник приручает с 10, семейство — не ниже уровня зверя (владелец 2026-12-17) */
+      if (warlockPreSacrifice(st, st.heroes[i], p.pet)) return; /* демон отдан в жертву до боя — в бой не выходит (229) */
       createPet(st, st.heroes[i], p.pet); /* Э7 К2: тело Classic уровня хозяина (090); таланты на демона — warlockClassicSetup (229) */
     });
     warlockClassicSetup(st); /* чернокнижник 1.12 (Э7, 229): Шкура демона / Демонический доспех, таланты на демона */

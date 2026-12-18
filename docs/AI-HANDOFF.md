@@ -24,7 +24,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Open owner questions
 
-- Demonic Sacrifice: when to sacrifice. Now the AI sacrifices a demon below 20% health (rarely happens: it usually dies from a blow above that); in Classic it was done before the pull (DS/Ruin: Succubus for +15% Shadow, Imp for Fire, Voidwalker for regeneration). Options: before the fight when the build has Sacrifice and no Soul Link; keep; or a pre-fight choice.
+- (resolved 2026-12-18) Demonic Sacrifice is the player's choice before the fight: block «Жертвоприношение до боя» in «Отряд» (save key `hero.sacrifices`, like `traps`); the chosen demon stays out, the buff runs 30 min; the AI never sacrifices in combat. Owner to approve the block's look (phone screenshot).
 
 - Solo warlock (no healer in the party) puts the soulstone on himself. It is worth only 0–3% in acceptance (18–20). Keep, or soulstone only on another hero?
 - Curse of Recklessness only on a boss with two physical fighters — fine as the rule?

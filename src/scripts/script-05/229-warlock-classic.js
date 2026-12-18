@@ -21,7 +21,7 @@
     affliction: ['corruption', 'agony', 'weakness', 'elements', 'cshadow', 'doom', 'drainlife', 'drainsoul', 'siphon', 'deathcoil', 'fear', 'howl', 'lifetap', 'darkpact', 'amplify'],
     destruction: ['shadowbolt', 'immolate', 'searing', 'rainfire', 'hellfire', 'soulfire', 'shadowburn', 'conflag'],
     curses: ['agony', 'weakness', 'elements', 'cshadow', 'doom', 'creckless', 'exhaustion'],
-    stoneHp: 0.35, sacrificeHp: 0.2, recklessPhys: 2,
+    stoneHp: 0.35, recklessPhys: 2,
     summon: { imp: 'summonimp', voidwalker: 'summonvoid', succubus: 'summonsuccubus', felhunter: 'summonfelhunter' },
     curseSchools: { elements: ['fire', 'frost'], cshadow: ['shadow', 'arcane'] } };
   function warlockRank(h, s) { const d = CLASSIC_SPELLS[s]; return d ? CLASSIC.spellRank(d.ranks, h.level) : null; }
@@ -194,6 +194,7 @@
       if (h.cls !== 'warlock' || h.pet || h.dummy) return;
       const T = h.wt || {}, id = h.skills.indexOf('demonarmor') !== -1 ? 'demonarmor' : h.skills.indexOf('demonskin') !== -1 ? 'demonskin' : null;
       if (T.demonicembrace && h.classic) { const add = Math.round(h.classic.stats.sta * 0.03 * T.demonicembrace) * 10; h.maxHp += add; h.hp += add; if (h.spiritMana) h.spiritMana *= 1 - 0.01 * T.demonicembrace; } /* выносливость ×10 здоровья (Classic) */
+      h.effects.forEach(function (f) { if (f.sacrifice && f.sacrifice.hp) f.amt = h.maxHp * f.sacrifice.hp; }); /* жертва демона Бездны до боя: % здоровья с облачением */
       if (id) {
         const r = warlockRank(h, id), armor = warlockNum(h, r.armor);
         h.armorValue = (h.armorValue || 0) + armor;
@@ -222,18 +223,22 @@
     });
   }
   /* Демоническое жертвоприношение (18788): демон уходит, чернокнижнику — бафф демона на время Classic (30 мин, secs ранга; новый призыв
-     его снимает — ИИ после жертвы не призывает). Бес — огонь +15%, суккуб — Тьма +15%, демон Бездны — 3% здоровья, охотник Скверны —
-     2% маны за 4 с. Бафф — эффект с полем sacrifice: смерть (kill) и конец срока снимают его вместе с действием. */
+     его снимает). Бес — огонь +15%, суккуб — Тьма +15%, демон Бездны — 3% здоровья, охотник Скверны — 2% маны за 4 с. Бафф — эффект
+     с полем sacrifice: смерть (kill) и конец срока снимают его вместе с действием.
+     Когда — решает игрок (владелец 2026-12-18: «как ловушки у охотника, зависит от геймплея»): блок «Жертвоприношение» в «Отряде»
+     (sacrifice в party, 110). Как в Classic перед пуллом: выбранный демон не выходит в бой, чернокнижник начинает с его баффом. ИИ в бою
+     демона не отдаёт. Без таланта или демона, который чернокнижнику ещё не доступен, выбор не действует. */
   function warlockSacrificeOf(u) { const f = u.effects && u.effects.find(function (x) { return x.sacrifice; }); return f ? f.sacrifice : null; }
-  function warlockSacrifice(st, h, p) {
+  function warlockPreSacrifice(st, h, spec) {
+    if (!h || h.cls !== 'warlock' || !h.sacrificePick || h.neutralTraining || !(h.wt && h.wt.sacrifice) || h.skills.indexOf('sacrifice') === -1) return false;
+    if (!PETS[spec] || PETS[spec].hunter || h.level < CLASSIC.petSummonLevel(spec)) return false;
     const r = warlockRank(h, 'sacrifice'), per = CLASSIC.TURN_SECONDS / r.period, names = { imp: 'Горящее желание', voidwalker: 'Выносливость скверны', succubus: 'Прикосновение Тени', felhunter: 'Энергия Скверны' };
-    if (h.soulLink) warlockUnlink(h, p);
-    p.hp = 0; p.gone = true; p.dead = true; delete p.channel; emit(st, { t: 'death', id: p.id });
-    const s = p.spec === 'imp' ? { school: 'fire', pct: r.fire } : p.spec === 'succubus' ? { school: 'shadow', pct: r.shadow } : p.spec === 'felhunter' ? { mana: r.manaRegen / 100 * per } : { hp: true };
-    const eff = { sec: r.secs, src: h.id, name: names[p.spec] || SKILLS.sacrifice.name, icon: SKILLS.sacrifice.icon, sacrifice: s };
-    if (s.hp) h.effects.push(Object.assign(eff, { kind: 'hot', amt: h.maxHp * r.hpRegen / 100 * per, desc: r.hpRegen + '% здоровья раз в ' + r.period + ' с' }));
+    const s = spec === 'imp' ? { school: 'fire', pct: r.fire } : spec === 'succubus' ? { school: 'shadow', pct: r.shadow } : spec === 'felhunter' ? { mana: r.manaRegen / 100 * per } : { hp: r.hpRegen / 100 * per };
+    const eff = { sec: r.secs, src: h.id, name: names[spec] || SKILLS.sacrifice.name, icon: SKILLS.sacrifice.icon, sacrifice: s };
+    if (s.hp) h.effects.push(Object.assign(eff, { kind: 'hot', amt: h.maxHp * s.hp, /* от здоровья после Демонического облачения — warlockClassicSetup */ desc: r.hpRegen + '% здоровья раз в ' + r.period + ' с' }));
     else h.effects.push(Object.assign(eff, { kind: 'sacrifice', desc: s.mana ? r.manaRegen + '% маны раз в ' + r.period + ' с' : (s.school === 'fire' ? 'Урон огнём' : 'Урон Тьмой') + ' +' + s.pct + '%' }));
-    emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + SKILLS.sacrifice.name + '» — ' + p.name + ' отдан в жертву', 'skill');
+    log(st, h.name + ': «' + SKILLS.sacrifice.name + '» до боя — ' + PETS[spec].name + ' отдан в жертву', 'skill');
+    return true;
   }
   /* Призыв в бою: демон возвращается с полным здоровьем и маной (новый демон Classic), угроза к нему — с нуля. */
   function warlockSummoned(st, h, p) {
@@ -342,11 +347,9 @@
       }
       if (lifeTap()) return;
     }
-    /* Демоническое жертвоприношение: демон почти погиб — отдать его в жертву (бафф до конца боя), а не потерять. */
-    /* Со Связкой души демона не отдают (владелец 2026-12-18): связь держит его рядом весь бой. */
-    if (petUp && !T.soullink && pct(pet) < WARLOCK_CLASSIC.sacrificeHp && sk('sacrifice')) { go('sacrifice'); warlockSacrifice(st, h, pet); return; }
+    /* Демоническое жертвоприношение — выбор игрока до боя (warlockPreSacrifice); в бою ИИ демона не отдаёт. */
     /* Погибший демон: призыв в бою (каст 10 с — эффект сразу, время в долг хода); Господство Скверны — раз за бой. */
-    const sum = pet && !petUp ? WARLOCK_CLASSIC.summon[pet.spec] : null; /* после жертвы демона нет (warlockPet: gone) — не призывает */
+    const sum = pet && !petUp ? WARLOCK_CLASSIC.summon[pet.spec] : null; /* после жертвы до боя демона нет — не призывает */
     /* Господство Скверны — один быстрый призыв (владелец 2026-12-18): раз за бой, в подземелье — раз за заход (felDomUsed в carry, 180;
        отдых обновляет, как «Ни шагу назад»); остальные призывы — полный каст. */
     if (sum) {

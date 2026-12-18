@@ -58,18 +58,33 @@
     if (on && on !== 'none') h += '<ul class="az-book-grid">' + prepSkill(on, true, 0, 'до боя') + '</ul>';
     return '<div class="az-spec az-spec-party" data-prep="trap">' + h + '</div>';
   }
-  function prepPanels(k) { return petPanel(k) + trapPanel(k); }
+  /* Демоническое жертвоприношение до боя (владелец 2026-12-18: «игрок сам выбирает, как ловушки у охотника — зависит от геймплея»): у
+     чернокнижника с талантом. «В жертву» — выбранный выше демон в бой не выходит, бафф на 30 мин (B: warlockPreSacrifice, 229). */
+  function sacOpen(k) { if (clsOf(k) !== 'warlock') return false; const t = armsLoadout(k).talents; return !!(t && t.sacrifice); }
+  function sacFor(k) { return sacOpen(k) && !!(S.hero && S.hero.sacrifices && S.hero.sacrifices[k] === true); }
+  function sacPanel(k) {
+    if (!sacOpen(k)) return '';
+    const on = sacFor(k), pk = petFor(k), pd = pk && B.PETS[pk], t = armsLoadout(k).talents || {};
+    const opts = [{ id: 'keep', name: pd ? pd.name + ' в бою' : 'Демон в бою', icon: pk ? prepIcon(petWowIcon(pk)) : '', open: true },
+      { id: 'sacrifice', name: 'В жертву', icon: prepIcon(wowIcon(B.SKILLS.sacrifice)), open: !!pk }];
+    let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Жертвоприношение до боя</p></div>';
+    h += prepCards('Жертвоприношение', 'data-csac', k, opts, on ? 'sacrifice' : 'keep');
+    if (on) h += '<ul class="az-book-grid">' + prepSkill('sacrifice', true, 0, 'до боя') + '</ul>' + (t.soullink ? '<p class="hint">Без демона Связка души не действует.</p>' : '');
+    return '<div class="az-spec az-spec-party" data-prep="sacrifice">' + h + '</div>';
+  }
+  function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k); }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
+  function setSac(k, v) { if (!S.hero) return; if (!S.hero.sacrifices) S.hero.sacrifices = {}; if (v) S.hero.sacrifices[k] = true; else delete S.hero.sacrifices[k]; save(); }
   function setTrap(k, v) { if (!S.hero) return; if (!S.hero.traps) S.hero.traps = {}; S.hero.traps[k] = v; save(); }
   document.addEventListener('click', function (ev) {
     const sk = ev.target.closest('[data-prep-skill]'); if (sk) { openPrepSkill(sk); return; }
-    const pb = ev.target.closest('[data-cpet], [data-ctrap]'); if (!pb || pb.disabled) return;
-    if (pb.dataset.cpet) setPet(pb.dataset.pk, pb.dataset.cpet); else setTrap(pb.dataset.pk, pb.dataset.ctrap);
+    const pb = ev.target.closest('[data-cpet], [data-ctrap], [data-csac]'); if (!pb || pb.disabled) return;
+    if (pb.dataset.cpet) setPet(pb.dataset.pk, pb.dataset.cpet); else if (pb.dataset.csac) setSac(pb.dataset.pk, pb.dataset.csac === 'sacrifice'); else setTrap(pb.dataset.pk, pb.dataset.ctrap);
     /* Выбор в окне просмотра спутника (каталог) перерисовывает и это окно, не только «Состав». */
     const card = pb.closest('.pt-card'); if (card && card.id !== 'pt-card') azInspectFill(card, pb.dataset.pk);
     renderPrep();
   });
-  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
+  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), sacrifice: sacFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
   /* Рабочий спек героя: у героя таверны спек выпадения; галочка «Все спеки с любого уровня» в тестах открывает любой. */
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;

@@ -210,19 +210,19 @@ ok('Soul Link: from the start of the fight 30% of an enemy blow on the warlock g
   assert.ok(h.soulLink && p.hp === p.maxHp);
 });
 
-ok('Demonic Sacrifice: a demon below 20% is sacrificed; the warlock keeps its effect for its Classic 30 min and summons no new demon', () => {
+ok('Demonic Sacrifice is the player\'s choice before the fight (owner 2026-12-18): the chosen demon stays out, the warlock starts with its 30 min buff; the AI never sacrifices', () => {
   const sac = h => (h.effects.find(f => f.sacrifice) || {}).sacrifice || {}, noLink = Object.assign({}, demoDS); delete noLink.soullink;
-  for (const [pet, check] of [['imp', h => sac(h).school === 'fire' && sac(h).pct === 15], ['voidwalker', h => h.effects.some(f => f.kind === 'hot' && f.name === 'Выносливость скверны')], ['felhunter', h => sac(h).mana > 0]]) {
-    const st = battle([warlock(50, { spec: 'demo', pet, talents: noLink })], 3), h = st.heroes[0], p = st.pets[0];
-    p.hp = Math.round(p.maxHp * 0.1); const ev = run(st, 6);
-    assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'sacrifice'), pet); assert.ok(p.gone && check(h), pet);
-    assert.ok(!ev.some(e => e.t === 'revive' && e.id === p.id), pet + ' not summoned');
-    const f = h.effects.find(x => x.sacrifice); assert.ok(f && !f.permanent && f.sec > 1800 - 60 && f.sec <= 1800, pet + ': 30 min buff');
+  for (const [pet, check] of [['imp', h => sac(h).school === 'fire' && sac(h).pct === 15], ['succubus', h => sac(h).school === 'shadow' && sac(h).pct === 15],
+    ['voidwalker', h => h.effects.some(f => f.kind === 'hot' && f.name === 'Выносливость скверны' && Math.abs(f.amt - h.maxHp * 0.03 * 1.5) < 1e-6)], ['felhunter', h => sac(h).mana > 0]]) {
+    const st = battle([warlock(50, { spec: 'demo', pet, talents: noLink, sacrifice: true })], 3), h = st.heroes[0];
+    assert.equal(st.pets.length, 0, pet + ': the demon does not come into the fight'); assert.ok(check(h), pet);
+    const f = h.effects.find(x => x.sacrifice); assert.ok(f && !f.permanent && f.sec === 1800, pet + ': 30 min buff');
+    const ev = run(st, 6); assert.ok(!ev.some(e => e.t === 'skill' && /^summon/.test(e.skill)), pet + ': no summon');
   }
   assert.equal(B.effTimeText({ sec: 1800 }), '30\u00a0мин', 'shown in minutes, as in WoW');
-  /* Связка души (владелец 2026-12-18): со Связкой демона в жертву не отдают */
-  const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: demoDS })], 3), p = st.pets[0];
-  p.hp = Math.round(p.maxHp * 0.1); const ev = run(st, 6); assert.ok(!ev.some(e => e.t === 'skill' && e.skill === 'sacrifice'), 'Soul Link keeps the demon');
+  const noTal = battle([warlock(50, { spec: 'demo', pet: 'imp', sacrifice: true })], 3); assert.equal(noTal.pets.length, 1, 'without the talent the choice does nothing');
+  const st = battle([warlock(50, { spec: 'demo', pet: 'voidwalker', talents: noLink })], 3), p = st.pets[0];
+  p.hp = Math.round(p.maxHp * 0.1); const ev = run(st, 6); assert.ok(!ev.some(e => e.t === 'skill' && e.skill === 'sacrifice'), 'no sacrifice in the fight');
 });
 
 ok('Fel Domination: one fast summon — the next summons in the fight take the full cast; in a dungeon once a run (carry), rest renews it', () => {
