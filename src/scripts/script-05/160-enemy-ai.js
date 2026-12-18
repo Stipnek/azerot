@@ -49,13 +49,33 @@
     }
     u.deadZone = u.cls === 'hunter' && u.spec !== 'surv' && alive(st.enemies).some(function (e) { return e.near === u.id && e.aggro === u.id && !(e.approach > 0); });
   }
+  /* Первый ход врага — сближение: отряд из одних дальников и без питомца ближнего боя (с питомцем сближения нет: в Classic враг шёл на
+     питомца, у чернокнижника с 10 — Демон Бездны). */
+  function approachAtStart(st, e) {
+    const party = alive(st.heroes).filter(function (h) { return !h.pet && !h.dummy; });
+    const meleePet = (st.pets || []).some(function (p) { return p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; });
+    return APPROACH.turns > 0 && APPROACH.skipAi.indexOf(e.ai) === -1 && party.length > 0 && !meleePet && party.every(rangedHero);
+  }
+  /* Враг идёт или пойдёт к дальнику h (агро на нём, ещё не вплотную) и замедление продлит его подход на ход (enemyApproach): по правилам
+     этого файла — сейчас подходит и ещё не замедлен, первый ход с подходом (approachAtStart) или смена цели на дальника не вплотную. */
+  function approachComing(st, e, h) {
+    if (e.boss || !rangedHero(h) || !(APPROACH.turns > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
+    if (e.approach === undefined) return firstTarget(st, e) === h && approachAtStart(st, e);
+    if (e.aggro !== h.id) return false;
+    if (e.approach > 0) return !e.approachSlowed;
+    return e.near !== h.id && e.near !== '*';
+  }
+  /* Цель первого подхода: агро, а до первого удара в одиночном бою — единственный герой (2026-12-10). */
+  function firstTarget(st, e) {
+    if (e.aggro) return byId(st, e.aggro);
+    const party = alive(st.heroes).filter(function (h) { return !h.pet && !h.dummy; });
+    return party.length === 1 ? party[0] : null;
+  }
   function enemyApproach(st, e) {
     if (e.approach === undefined) {
       e.near = '*';
-      const party = alive(st.heroes).filter(function (h) { return !h.pet && !h.dummy; });
-      const meleePet = (st.pets || []).some(function (p) { return p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; }); /* с питомцем сближения нет: в Classic враг шёл на питомца (у чернокнижника с 10 — Демон Бездны) */
-      e.approach = APPROACH.turns > 0 && APPROACH.skipAi.indexOf(e.ai) === -1 && party.length && !meleePet && party.every(rangedHero) ? APPROACH.turns : 0;
-      const rt = e.approach > 0 ? (e.aggro ? byId(st, e.aggro) : party.length === 1 ? party[0] : null) : null; /* 2026-12-10: в первый ход у врага ещё нет цели — в одиночном бою цель одна (Досягаемость работала только при смене цели) */
+      e.approach = approachAtStart(st, e) ? APPROACH.turns : 0;
+      const rt = e.approach > 0 ? firstTarget(st, e) : null; /* 2026-12-10: в первый ход у врага ещё нет цели — в одиночном бою цель одна (Досягаемость работала только при смене цели) */
       if (rt && rt.reach && st.rnd() < rt.reach) e.approach++;
     }
     if (!(e.approach > 0)) {

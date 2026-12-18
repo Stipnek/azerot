@@ -186,7 +186,7 @@
     if (src.effects && src.effects.some(function (f) { return f.kind === 'pi'; })) amt *= 1.2;
     if (src.side === 'enemy') { const wk = src.effects.find(function (f) { return f.kind === 'weak'; }); if (wk) amt *= 1 - (wk.amt || 0.15); } /* amt: Улучшенный деморализующий крик */
     if (src.side === 'enemy' && type !== 'magic') amt *= demoShare(src);
-    if (src.side === 'enemy') amt = warlockWeakened(src, amt, opt); /* Проклятие слабости (229) */
+    if (src.side === 'enemy') amt = warlockWeakened(src, amt, opt, type); /* Проклятия слабости и безрассудства (229) */
     amt *= warlockTakenMul(src, tgt, opt, type); /* Проклятия стихий и Тьмы, Улучшенная стрела Тьмы (229) */
     if (src.meleeMul && opt.auto && type !== 'magic') amt *= src.meleeMul; /* Нечестивая сила: удары демона ближнего боя (229) */
     if (src.stanceDealt) amt *= src.stanceDealt;
@@ -201,6 +201,9 @@
     if (tgt.shadowform && type !== 'magic') amt *= 0.85; /* Облик Тьмы: −15% физического урона (Classic; шаг 4) */
     if (tgt.spellWard && type === 'magic') amt *= 1 - tgt.spellWard; /* шаг 4: талант «Защита от заклинаний» */
     const school = type === 'magic' ? schoolOf(src, opt) : null;
+    const bnc = banishCover(tgt);
+    if (bnc >= 1) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); return 0; } /* Изгнание: неуязвим (229) */
+    if (bnc > 0) amt *= 1 - bnc; /* Изгнание кончается в этом ходу: урон проходит в той доле хода, что враг действует (turnFrac) */
     if (school && !opt.pure && immuneTo(tgt, school)) { /* иммунитет к школе (элементаль к своей стихии, Classic) */
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true, school: school });
       log(st, tgt.name + ': невосприимчивость (' + MAGIC_SCHOOLS[school] + ')', ''); return 0;
@@ -208,7 +211,7 @@
     if (st.pal) amt *= paladinDmgMod(st, src, tgt, opt, type, school); /* ауры, благословения, печати и таланты паладина (227) */
     const sres = school && !opt.pure ? resistRoll(st, resistOf(tgt, school), src.level) : 0;
     if (sres) amt *= 1 - sres;
-    if (!opt.pure && type !== 'magic') amt *= 1 - (((tgt.armorValue ? CLASSIC.armorReduction(armorAfterSunder(tgt), unitLevel(src)) : 0) + tgt.armor + (tgt.effects.some(function (f) { return f.kind === 'hot' && f.name === 'Демонический доспех'; }) ? 0.15 : 0) + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0)) * armorMod(tgt));
+    if (!opt.pure && type !== 'magic') amt *= 1 - (((tgt.armorValue ? CLASSIC.armorReduction(armorAfterSunder(tgt), unitLevel(src)) : 0) + tgt.armor + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0)) * armorMod(tgt));
     tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
     let blockedAmt = 0;
     if (blocked && tgt.cls === 'warrior') { blockedAmt = Math.min(amt, blockValue(tgt)); amt -= blockedAmt; } /* Э4б: блок воина снимает значение блока щита (Classic), весь удар — если оно больше */
@@ -216,6 +219,7 @@
     const fullBlock = blockedAmt > 0 && amt <= 0;
     amt = fullBlock ? 0 : Math.max(1, Math.round(amt));
     if (st.pal && tgt.side === 'hero' && src.side === 'enemy') amt = paladinSacrifice(st, src, tgt, amt); /* Благословение жертвенности */
+    if (tgt.soulLink && src.side === 'enemy') amt = warlockSoulLink(st, src, tgt, amt); /* Связка души (229) */
     let absorbed = 0;
     const gs = tgt.side === 'hero' ? tgt.effects.find(function (f) { return f.kind === 'healup' && f.cheat; }) : null;
     if (gs && tgt.hp - amt <= 0) {
@@ -226,7 +230,7 @@
       emit(st, { t: 'heal', src: gs.src, tgt: tgt.id, amt: back, crit: false, hot: false });
       log(st, tgt.name + ' спасён Духом-хранителем', 'skill');
     }
-    const sh = tgt.effects.find(function (f) { return f.kind === 'shield'; });
+    const sh = tgt.effects.find(function (f) { return f.kind === 'shield' && (!f.school || f.school === school); }); /* school: Защита от темной магии — только урон Тьмой (229) */
     if (sh) {
       absorbed = Math.min(sh.amt, amt); sh.amt -= absorbed; amt -= absorbed;
       if (sh.amt <= 0) tgt.effects = tgt.effects.filter(function (f) { return f !== sh; });
@@ -303,6 +307,7 @@
 
   function kill(st, u) {
     u.hp = 0; u.effects = [];
+    if (u.pet) { const o = byId(st, u.owner); if (o && o.soulLink) warlockUnlink(o, u); } /* Связка души рвётся, когда демон погиб (229) */
     emit(st, { t: 'death', id: u.id });
     log(st, u.name + ' погибает', u.side === 'hero' ? 'bad' : 'good');
     if (u.side === 'enemy' && u.onDeath && !u.flags.spawned) {
@@ -318,6 +323,7 @@
   const BOSS_IMMUNE = { stun: true, root: true, slow: true };
   function addEffect(u, eff) {
     if (u.boss && u.side === 'enemy' && BOSS_IMMUNE[eff.kind]) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; }
+    if (eff.fear && u.effects.some(function (f) { return f.kind === 'creckless'; })) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* Проклятие безрассудства: страх и ужас не действуют (Classic, 229) */
     if (eff.bleed && bleedImmune(u)) { (u.immuneQ || (u.immuneQ = [])).push(eff.name); return; } /* Classic: механизмы и элементали не кровоточат */ /* показ: «Иммунитет» (событие immune в конце хода, step) */
     /* Устранение болезни (жрец 32): пока действует, новые болезни врагов не ложатся. */
     if (eff.disease && String(eff.src || '').charAt(0) !== 'h' && u.effects.some(function (f) { return f.kind === 'abolish'; })) return;
@@ -332,7 +338,7 @@
   function stunCover(u) { return u.effects.reduce(function (a, f) { return f.kind === 'stun' && effectSecs(f) ? Math.max(a, f.cover === undefined ? Math.min(1, f.sec / CLASSIC.TURN_SECONDS) : f.cover) : a; }, 0); }
   function stunned(u) { return u.effects.some(function (f) { return f.kind === 'stun' && !effectSecs(f); }) || stunCover(u) >= 1 - 1e-9; }
   /* Оставшееся время эффекта для иконки и карточки (script-06): секунды («8 с») или ходы; без срока — пусто. */
-  function effTimeText(f) { if (!f || f.permanent || f.kind === 'enrage' || f.kind === 'shield') return ''; if (effectSecs(f)) return f.sec > 0 ? Math.ceil(f.sec - 1e-9) + '\u00a0с' : ''; /* неразрывный пробел: на значке над фигуркой — одной строкой */ return f.turns ? String(f.turns) : ''; }
+  function effTimeText(f) { if (!f || f.permanent || f.kind === 'enrage' || f.kind === 'shield') return ''; if (effectSecs(f)) return f.sec >= 60 ? Math.ceil(f.sec / 60 - 1e-9) + '\u00a0мин' : f.sec > 0 ? Math.ceil(f.sec - 1e-9) + '\u00a0с' : ''; /* минуты — как в WoW (бафф жертвы 30 мин, проклятия 2 мин) */ /* неразрывный пробел: на значке над фигуркой — одной строкой */ return f.turns ? String(f.turns) : ''; }
   /* Убывание оглушений против существ (MaNGOS Zero SpellMgr GetDiminishingReturnsGroupType, DRTYPE_ALL): в одной группе по одной цели
      подряд — полностью, 50%, 25%, затем невосприимчивость; счёт сбрасывается через 15 с после конца последнего. Группы воина: вызванные
      (оглушение Рывка, Улучшенного реванша — DIMINISHING_TRIGGER_STUN) и прямые (Перехват, Оглушающий удар — DIMINISHING_CONTROL_STUN). */

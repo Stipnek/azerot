@@ -19,7 +19,7 @@ const specs = {me:'arms',low:'arms',healer:'holy'}, levels = {me:30,low:14,heale
 const context = vm.createContext({B,S,ARMS_HERO_MODE:true,SPEC_LEVEL:10,st:null,esc,
   document:{addEventListener(){}}, window:{alert(){alerts++;}},
   clsOf:k=>k==='me'?S.main:k==='healer'?'priest':'warrior',specKey:k=>specs[k],hLevel:k=>levels[k],
-  battleParty:()=>S.party,tavRec:()=>null,petFor:()=>null,trapFor:()=>undefined,heroName:k=>k,equipmentStats:()=>({}),equippedWeapon:()=>undefined,equippedWeapons:()=>undefined,companionRarity:()=>undefined,hasMorbentsBane:()=>false,tavBonus:()=>0,
+  battleParty:()=>S.party,tavRec:()=>null,petFor:()=>null,trapFor:()=>undefined,sacFor:()=>false,heroName:k=>k,equipmentStats:()=>({}),equippedWeapon:()=>undefined,equippedWeapons:()=>undefined,companionRarity:()=>undefined,hasMorbentsBane:()=>false,tavBonus:()=>0,
   save(){writes++;if(allowSave)stored=JSON.stringify(S.hero);return allowSave;},showWorld(tab){assert.equal(tab,'hero');refreshes++;}
 });
 vm.runInContext(funcs+'\n'+partySource[0],context);

@@ -67,7 +67,7 @@
   function clocked(h) { return !!h && h.inTurn && h.side === 'hero' && !h.pet && !h.dummy; }
   function turnLeft(h) { return TURN_SEC - (h.clock || 0); }
   /* Начало хода героя: часы — с долга прошлого хода. */
-  function heroClockStart(st, h) { if (h.chan) chanHits(h); h.clock = h.debt || 0; h.debt = 0; h.inTurn = true; h.turnStep = 0; if (h.chan) chanRun(st, h, Math.min(TURN_SEC, h.clock)); }
+  function heroClockStart(st, h) { if (h.chan) chanHits(st, h); h.clock = h.debt || 0; h.debt = 0; h.inTurn = true; h.turnStep = 0; if (h.chan) chanRun(st, h, Math.min(TURN_SEC, h.clock)); }
   /* Конец хода: свободное время уходит на перезарядки, лишнее — в долг. */
   function heroClockEnd(h) { if (!h.inTurn) return; if (h.chan) { h.chan.start -= TURN_SEC; h.chan.end -= TURN_SEC; h.chan.gapI = 0; h.chan.gapN = null; } /* канал идёт дальше: время — от начала следующего хода */ const left = turnLeft(h); if (h.stats) { h.stats.turnSec = (h.stats.turnSec || 0) + TURN_SEC; h.stats.idleSec = (h.stats.idleSec || 0) + Math.max(0, left); } if (left > 0) cdTick(h, left); else h.debt = -left; h.clock = TURN_SEC; h.inTurn = false; }
   /* Действие героя занимает время хода (из use()). Каст со временем у бойца ближнего боя занимает и время замаха (swingDebt). */
@@ -120,7 +120,8 @@
     h.curSkill = cur; h.pomNow = pom;
     if (stop) chanStop(st, h, stop.cut, stop.at); else if (c.k >= c.n || st.over) chanStop(st, h, false);
   }
-  function chanHits(h) { const c = h.chan; for (; (h.pushback | 0) > 0; h.pushback--) { c.end -= Math.max(0.2, 1 - 0.2 * c.hits); c.hits++; } chanFree(h, c.end); }
+  /* Удар по каналу: шанс не сбиться — таланты чернокнижника (Сосредоточение Скверны, Напряжение; warlockKeepChance, 229). */
+  function chanHits(st, h) { const c = h.chan, keep = h.cls === 'warlock' ? warlockKeepChance(h, c.skill) : 0; for (; (h.pushback | 0) > 0; h.pushback--) { if (keep && st.rnd() < keep) continue; c.end -= Math.max(0.2, 1 - 0.2 * c.hits); c.hits++; } chanFree(h, c.end); }
   /* Канал кончился раньше (удары, смерть цели, оглушение): время после него снова у героя — в этом ходу или в долге следующего. */
   function chanFree(h, at) {
     const c = h.chan, t = Math.max(at, c.start + GCD.base);
@@ -144,7 +145,7 @@
       const c = h.chan; if (!c || h === u) return;
       if (c.gapN === null) c.gapN = all(st).filter(function (x) { return x.hp > 0 && x !== h; }).length;
       c.gapI = Math.min(c.gapN, (c.gapI || 0) + 1);
-      chanHits(h);
+      chanHits(st, h);
       chanRun(st, h, TURN_SEC * c.gapI / (c.gapN + 1));
     });
   }
@@ -248,7 +249,7 @@
   /* Не бить без нужды скованного (урон снимет оковы) и подконтрольного жрецу врага (Контроль над разумом), пока есть другие. */
   /* Оковы жреца (урон их снимает, Classic): пока они на враге, герои не бьют по площади — как игроки в Classic (владелец 2026-12-10 «как было в классике»). */
   function shackleUp(st) { return alive(st.enemies).some(function (e) { return e.effects.some(function (f) { return f.brk; }); }); }
-  function heldOff(e) { return e.effects.some(function (f) { return f.brk || f.kind === 'mc'; }); }
+  function heldOff(e) { return e.effects.some(function (f) { return f.brk || f.kind === 'mc' || f.banish; }); } /* banish — Изгнание чернокнижника (229) */
   function freeFoes(st) { const f = alive(st.enemies), free = f.filter(function (e) { return !heldOff(e); }); return free.length ? free : f; }
   /* Мультидот (владелец 2026-12-13, «как лекарь, всем дотерам»): дотер вешает свой дот на цель отряда, а если на ней дот уже есть — на
      другого врага без этого дота, который проживёт дольше половины дота: ХП врага / урон отряда за ход (по бою) ≥ ходов дота / 2.

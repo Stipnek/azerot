@@ -41,9 +41,11 @@
     if (u.effects && u.effects.some(function (f) { return f.kind === 'spirittap'; })) { m *= 2; cast = Math.max(cast, PRIEST_CLASSIC.spiritTapCast); }
     if (u.effects && u.effects.some(function (f) { return f.kind === 'dspirit'; })) m *= 1.3;
     if (u.palWisdom) m *= 1 + u.palWisdom; /* Благословение мудрости паладина (227) */
-    if (u.spiritMana === undefined) return MANA_CFG.regen * m;
+    if (u.effects && u.effects.some(function (f) { return f.kind === 'soulregen'; })) { m *= 2; cast = Math.max(cast, 0.5); } /* Улучшенное похищение души (18371: +100%, при чтении — 50%; 229) */
+    const sac = u.cls === 'warlock' ? warlockSacrificeOf(u) : null, flat = sac && sac.mana ? u.maxMana * sac.mana : 0; /* Демоническое жертвоприношение охотника Скверны: % маны за ход (229) */
+    if (u.spiritMana === undefined) return MANA_CFG.regen * m + flat;
     const spent = u.manaMark !== undefined && u.mana < u.manaMark;
-    return u.spiritMana * m * (spent ? cast : 1);
+    return u.spiritMana * m * (spent ? cast : 1) + flat;
   }
   function priestClassicSetup(st, opts) {
     st.heroes.forEach(function (h, i) {

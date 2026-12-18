@@ -798,6 +798,10 @@
    "bytes": 2089,
    "sha256": "687ce3f955fb4faf01eb731abde7cc062e9fb47060194c23f9eb50126649e6b5"
   },
+  "inv_misc_orb_04": {
+   "bytes": 1542,
+   "sha256": "d2080afec0310e280e89e03046f5d0b37279d770d9b7c1d7d2a30f0c83ea5fc3"
+  },
   "inv_misc_pelt_bear_03": {
    "bytes": 1722,
    "sha256": "afbf331c148296dc35ccb46ea670d65d96341682ad116f3c1f0d6a8b8c9724e7"
@@ -909,6 +913,10 @@
   "inv_staff_10": {
    "bytes": 1620,
    "sha256": "f2975474c36679512472716a9b970ea5d11b3654d3c99077d6abbbe2ce534c50"
+  },
+  "inv_stone_04": {
+   "bytes": 1986,
+   "sha256": "e2509db7f190d7cf2bc5ebdc8c06eaae05481ad709d4a79ddae59da6c8aaf3de"
   },
   "inv_stone_09": {
    "bytes": 1350,
@@ -1506,6 +1514,10 @@
    "bytes": 1958,
    "sha256": "31863ff470f3ec76def78b2b2ddf7ae9b0d8e6b97a779cc905beaf68f7d43e6c"
   },
+  "spell_shadow_cripple": {
+   "bytes": 2141,
+   "sha256": "18c33ffb00b967b742fb926c3375328ab3b07ae09a6a897f25da90e335e803b7"
+  },
   "spell_shadow_curse": {
    "bytes": 1887,
    "sha256": "3e6015bd798fcad5c7961a8ef9ddbd2ef6f9e02c05a1ac1653d9960f944a5391"
@@ -1549,6 +1561,10 @@
   "spell_shadow_gathershadows": {
    "bytes": 1820,
    "sha256": "68a97ca7fa994fbfdf53115714c8b105ad0f56d186421fb9bf8dba62791b9d7a"
+  },
+  "spell_shadow_grimward": {
+   "bytes": 1866,
+   "sha256": "cb3e5ab74d6031aeebc5639a906b8b56035f7009b53c3248faea7841ee8bf626"
   },
   "spell_shadow_haunting": {
    "bytes": 1633,
@@ -1649,6 +1665,10 @@
   "spell_shadow_siphonmana": {
    "bytes": 2114,
    "sha256": "ee7c27c7c0a8aa0e85f7e7906384f17b54bd565677c2b941532747c37224de0c"
+  },
+  "spell_shadow_soulgem": {
+   "bytes": 1473,
+   "sha256": "e10cf59d0e42fa1ed65c3985cea6183df6b70ed83c3e182aaeefa67fd7cb4a4d"
   },
   "spell_shadow_summonfelhunter": {
    "bytes": 1884,

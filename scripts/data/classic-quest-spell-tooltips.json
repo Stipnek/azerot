@@ -1,10 +1,26 @@
 {
- "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); spells a class quest teaches, not a trainer (Revive Pet: the hunter quest at 10)",
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); spells a class quest teaches, not a trainer (Revive Pet: the hunter quest at 10; Summon Imp, Voidwalker, Succubus, Felhunter: the warlock quests at 1, 10, 20, 30)",
  "fetched": "2026-12-17",
  "spells": {
   "982": {
    "name": "Revive Pet",
    "text": "Revive Pet 100% of base mana 10 sec cast Requires Hunter Requires level 10 Revive your pet, returning it to life with 15% of its health."
+  },
+  "688": {
+   "name": "Summon Imp",
+   "text": "Summon Imp 80% of base mana 10 sec cast Requires Warlock Requires level 1 Summons an Imp under the command of the Warlock."
+  },
+  "697": {
+   "name": "Summon Voidwalker",
+   "text": "Summon Voidwalker 100% of base mana 10 sec cast Requires Warlock Requires level 10 Reagents: Soul Shard Summons a Voidwalker under the command of the Warlock."
+  },
+  "712": {
+   "name": "Summon Succubus",
+   "text": "Summon Succubus 100% of base mana 10 sec cast Requires Warlock Requires level 20 Reagents: Soul Shard Summons a Succubus under the command of the Warlock."
+  },
+  "691": {
+   "name": "Summon Felhunter",
+   "text": "Summon Felhunter 100% of base mana 10 sec cast Requires Warlock Requires level 30 Reagents: Soul Shard Summons a Felhunter under the command of the Warlock."
   }
  }
 }

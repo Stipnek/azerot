@@ -342,25 +342,25 @@
      имена ruRU — Wowhead Classic; «Улучшенный сайаад» клиента — в 1.12 «Улучшенный суккуб», инкуба в 1.12 нет). Действуют в 229-warlock-classic.js
      (warlockDmgMul, warlockCritBonus, warlockCast, warlockClassicSetup, warlockTurn) и на демоне (090: skillMul, castCut, cdCut).
      Закрыты: дальность (Предел мрака, Предел разрушения), Последствия (головокружение — замедление передвижения), Порабощение демона,
-     Похищение маны, камни огня и чар (Э8); второй PR Э7 — камень здоровья, Похищение души, Проклятие изнеможения, Господство Скверны,
-     Мастер призыва, Демоническое жертвоприношение, Связка души. */
+     камни огня и чар (Э8). Часть 2 Э7: камень здоровья, Похищение души и маны, Проклятие изнеможения, Господство Скверны, Мастер призыва,
+     Демоническое жертвоприношение, Связка души. */
   const WARLOCK_AFF = makeTalentRules({ key: 'warlock:aff',
     tree: [
       { id: 'suppression', tier: 1, max: 5, ru: 'Подавление', en: 'Suppression', text: 'Шанс промаха заклинаний Колдовства −2/4/6/8/10%.', note: 'Classic 18174…' },
       { id: 'impcorruption', tier: 1, max: 5, ru: 'Улучшенная порча', en: 'Improved Corruption', text: 'Каст Порчи −0,4/0,8/1,2/1,6/2 с.', note: 'Classic 17810…' },
       { id: 'impweakness', tier: 2, max: 3, ru: 'Улучшенное проклятие слабости', en: 'Improved Curse of Weakness', text: 'Проклятие слабости сильнее на 6/13/20%.', note: 'Classic 18179…' },
-      { id: 'impdrainsoul', tier: 2, max: 2, ru: 'Улучшенное похищение души', en: 'Improved Drain Soul', unavailable: true, note: 'Classic 18213…: реген маны после убийства — во втором PR' },
+      { id: 'impdrainsoul', tier: 2, max: 2, ru: 'Улучшенное похищение души', en: 'Improved Drain Soul', text: 'Враг погиб от Похищения души — с шансом 50/100% восстановление маны +100% на 10 с, и при чтении заклинаний — 50%.', note: 'Classic 18213… (эффект 18371).' },
       { id: 'implifetap', tier: 2, max: 2, ru: 'Улучшенный жизнеотвод', en: 'Improved Life Tap', text: 'Жизнеотвод даёт на 10/20% больше маны.', note: 'Classic 18182…' },
       { id: 'impdrainlife', tier: 2, max: 5, ru: 'Улучшенное похищение жизни', en: 'Improved Drain Life', text: 'Похищение жизни забирает на 2/4/6/8/10% больше здоровья.', note: 'Classic 17804…' },
       { id: 'impagony', tier: 3, max: 3, ru: 'Улучшенное проклятие агонии', en: 'Improved Curse of Agony', text: 'Урон Проклятия агонии +2/4/6%.', note: 'Classic 18827…' },
-      { id: 'felconc', tier: 3, max: 5, ru: 'Сосредоточение Скверны', en: 'Fel Concentration', text: 'Похищения с шансом 14/28/42/56/70% не сбиваются уроном.', note: 'Classic 17783…' },
+      { id: 'felconc', tier: 3, max: 5, ru: 'Сосредоточение Скверны', en: 'Fel Concentration', text: 'Похищения жизни, маны и души с шансом 14/28/42/56/70% не сбиваются уроном.', note: 'Classic 17783…' },
       { id: 'amplify', tier: 3, max: 1, ru: 'Усиление проклятия', en: 'Amplify Curse', active: 'amplify', text: 'Следующее Проклятие слабости или агонии сильнее на 50%; перезарядка 3 мин.', note: 'Открывает «Усиление проклятия» (Classic 18288).' },
       { id: 'grimreach', tier: 4, max: 2, ru: 'Предел мрака', en: 'Grim Reach', unavailable: true, note: 'Дальность — механики нет' },
       { id: 'nightfall', tier: 4, max: 2, ru: 'Сумерки', en: 'Nightfall', text: 'Порча и Похищение жизни с шансом 2/4% дают Транс Тьмы: следующая Стрела Тьмы мгновенно.', note: 'Classic 18094… (транс 17941, 10 с).' },
-      { id: 'impdrainmana', tier: 4, max: 2, ru: 'Улучшенное похищение маны', en: 'Improved Drain Mana', unavailable: true, note: 'Похищения маны в первом PR нет' },
+      { id: 'impdrainmana', tier: 4, max: 2, ru: 'Улучшенное похищение маны', en: 'Improved Drain Mana', text: '15/30% похищенной маны — урон Тьмой цели.', note: 'Classic 17864…' },
       { id: 'siphon', tier: 5, max: 1, ru: 'Вытягивание жизни', en: 'Siphon Life', active: 'siphon', text: 'Тьма: урон раз в 3 с 30 с, лечит чернокнижника на весь урон.', note: 'Открывает «Вытягивание жизни» (Classic 18265…).' },
-      { id: 'exhaustion', tier: 5, max: 1, ru: 'Проклятие изнеможения', en: 'Curse of Exhaustion', req: 'amplify', unavailable: true, note: 'Замедление — во втором PR' },
-      { id: 'impexhaustion', tier: 5, max: 4, ru: 'Улучшенное проклятие изнеможения', en: 'Improved Curse of Exhaustion', req: 'exhaustion', unavailable: true, note: 'Во втором PR' },
+      { id: 'exhaustion', tier: 5, max: 1, ru: 'Проклятие изнеможения', en: 'Curse of Exhaustion', req: 'amplify', active: 'exhaustion', text: 'Бег врага −10%, 12 с: идущий к чернокнижнику подходит на ход позже; скорость ударов не меняется.', note: 'Открывает «Проклятие изнеможения» (Classic 18223).' },
+      { id: 'impexhaustion', tier: 5, max: 4, ru: 'Улучшенное проклятие изнеможения', en: 'Improved Curse of Exhaustion', req: 'exhaustion', text: 'Замедление Проклятия изнеможения ещё на 5/10/15/20%.', note: 'Classic 18310… (в нашем бою любое замедление — ход сближения).' },
       { id: 'shadowmastery', tier: 6, max: 5, ru: 'Власть над Тенями', en: 'Shadow Mastery', req: 'siphon', text: 'Урон и похищение здоровья заклинаниями Тьмы +2/4/6/8/10%.', note: 'Classic 18271…' },
       { id: 'darkpact', tier: 7, max: 1, ru: 'Темный союз', en: 'Dark Pact', active: 'darkpact', text: 'Забирает ману демона (число ранга) и отдаёт чернокнижнику.', note: 'Открывает «Темный союз» (Classic 18220…).' }
     ],
@@ -372,22 +372,22 @@
     apply: function () {} });
   const WARLOCK_DEMO = makeTalentRules({ key: 'warlock:demo',
     tree: [
-      { id: 'imphealthstone', tier: 1, max: 2, ru: 'Улучшенный камень здоровья', en: 'Improved Healthstone', unavailable: true, note: 'Камень здоровья — во втором PR' },
+      { id: 'imphealthstone', tier: 1, max: 2, ru: 'Улучшенный камень здоровья', en: 'Improved Healthstone', text: 'Камень здоровья восстанавливает на 10/20% больше.', note: 'Classic 18692…' },
       { id: 'impimp', tier: 1, max: 3, ru: 'Улучшенный бес', en: 'Improved Imp', text: 'Огненная стрела и Огненный щит беса сильнее на 10/20/30%.', note: 'Classic 18694… (Кровавого договора у беса нет).' },
       { id: 'demonicembrace', tier: 1, max: 5, ru: 'Демоническое облачение', en: 'Demonic Embrace', text: 'Выносливость +3/6/9/12/15%, дух −1/2/3/4/5%.', note: 'Classic 18697…' },
       { id: 'imphealthfunnel', tier: 2, max: 2, ru: 'Улучшенный канал здоровья', en: 'Improved Health Funnel', text: 'Канал здоровья передаёт на 10/20% больше.', note: 'Classic 18703…' },
       { id: 'impvoidwalker', tier: 2, max: 3, ru: 'Улучшенный демон Бездны', en: 'Improved Voidwalker', text: 'Мучение, Страдание и Поглощение теней демона Бездны сильнее на 10/20/30%.', note: 'Classic 18705…' },
       { id: 'felintellect', tier: 2, max: 5, ru: 'Интеллект скверны', en: 'Fel Intellect', text: 'Мана демона +3/6/9/12/15%.', note: 'Classic 18731…' },
       { id: 'impsuccubus', tier: 3, max: 3, ru: 'Улучшенный суккуб', en: 'Improved Succubus', text: 'Плеть боли суккуба сильнее на 10/20/30%, Соблазн дольше на 10/20/30%.', note: 'Classic 18754… (1.12: Улучшенный суккуб).' },
-      { id: 'feldom', tier: 3, max: 1, ru: 'Господство Скверны', en: 'Fel Domination', unavailable: true, note: 'Призыв в бою — во втором PR' },
+      { id: 'feldom', tier: 3, max: 1, ru: 'Господство Скверны', en: 'Fel Domination', active: 'feldom', text: 'Один призыв погибшего демона на 5,5 с быстрее и вдвое дешевле; раз за бой, в подземелье — за заход.', note: 'Открывает «Господство Скверны» (Classic 18708; перезарядка 15 мин — раз за бой, в подземелье — за заход).' },
       { id: 'felstamina', tier: 3, max: 5, ru: 'Выносливость скверны', en: 'Fel Stamina', text: 'Здоровье демона +3/6/9/12/15%.', note: 'Classic 18748…' },
-      { id: 'mastersummoner', tier: 4, max: 2, ru: 'Мастер призыва', en: 'Master Summoner', req: 'feldom', unavailable: true, note: 'Призыв в бою — во втором PR' },
+      { id: 'mastersummoner', tier: 4, max: 2, ru: 'Мастер призыва', en: 'Master Summoner', req: 'feldom', text: 'Призыв демона на 2/4 с быстрее и на 20/40% дешевле.', note: 'Classic 18709…' },
       { id: 'unholypower', tier: 4, max: 5, ru: 'Нечестивая сила', en: 'Unholy Power', text: 'Урон ближнего боя демона Бездны, суккуба и охотника Скверны +4/8/12/16/20%.', note: 'Classic 18769…' },
       { id: 'impsubjugate', tier: 5, max: 5, ru: 'Улучшенное порабощение демона', en: 'Improved Subjugate Demon', unavailable: true, note: 'Порабощения демона нет' },
-      { id: 'sacrifice', tier: 5, max: 1, ru: 'Демоническое жертвоприношение', en: 'Demonic Sacrifice', unavailable: true, note: 'Во втором PR' },
+      { id: 'sacrifice', tier: 5, max: 1, ru: 'Демоническое жертвоприношение', en: 'Demonic Sacrifice', active: 'sacrifice', text: 'По выбору в «Отряде» демон до боя отдан в жертву, бафф на 30 мин: бес — огонь +15%, суккуб — Тьма +15%, демон Бездны — 3% здоровья, охотник Скверны — 2% маны раз в 4 с.', note: 'Открывает «Демоническое жертвоприношение» (Classic 18788; бафф 30 мин; со Связкой души демона не отдают).' },
       { id: 'impfirestone', tier: 5, max: 2, ru: 'Улучшенный камень огня', en: 'Improved Firestone', unavailable: true, note: 'Камень огня — Э8' },
       { id: 'masterdemo', tier: 6, max: 5, ru: 'Мастер-демонолог', en: 'Master Demonologist', req: 'unholypower', text: 'Пока демон жив, ему и чернокнижнику: бес — угроза −4/8/12/16/20%, демон Бездны — физический урон −2/4/6/8/10%, суккуб — урон +2/4/6/8/10%, охотник Скверны — сопротивления +0,2/0,4/0,6/0,8/1 за уровень.', note: 'Classic 23785…' },
-      { id: 'soullink', tier: 7, max: 1, ru: 'Связка души', en: 'Soul Link', req: 'sacrifice', unavailable: true, note: 'Во втором PR' },
+      { id: 'soullink', tier: 7, max: 1, ru: 'Связка души', en: 'Soul Link', req: 'sacrifice', active: 'soullink', text: '30% урона по чернокнижнику берёт демон, оба наносят на 3% больше.', note: 'Открывает «Связку души» (Classic 19028): с начала боя, после призыва — заново.' },
       { id: 'impspellstone', tier: 7, max: 2, ru: 'Улучшенный камень чар', en: 'Improved Spellstone', unavailable: true, note: 'Камень чар — Э8' }
     ],
     /* Линия спутника: демон крепче и сильнее (Улучшенный бес, Интеллект и Выносливость скверны, Нечестивая сила), Мастер-демонолог с 35. */

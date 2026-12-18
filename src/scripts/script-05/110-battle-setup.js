@@ -24,7 +24,7 @@
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
         maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: HERO_SPEED, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
-        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ trapPick: p.trap, /* ловушка, выбранная игроком до боя (охотник, 228) */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
+        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ trapPick: p.trap, sacrificePick: p.sacrifice === true, /* Демоническое жертвоприношение до боя — выбор игрока (229) */ /* ловушка, выбранная игроком до боя (охотник, 228) */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
         primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
         stats: { dmg: 0, heal: 0, taken: 0 },
       });
@@ -80,6 +80,7 @@
     opts.party.forEach(function (p, i) {
       if (!p.pet) return;
       if (PETS[p.pet] && PETS[p.pet].hunter && st.heroes[i].level < CLASSIC.petSummonLevel(p.pet)) return; /* охотник приручает с 10, семейство — не ниже уровня зверя (владелец 2026-12-17) */
+      if (warlockPreSacrifice(st, st.heroes[i], p.pet, !!(opts.carry && opts.carry[i] && opts.carry[i].sacrificed))) return; /* демон отдан в жертву до боя — в бой не выходит (229) */
       createPet(st, st.heroes[i], p.pet); /* Э7 К2: тело Classic уровня хозяина (090); таланты на демона — warlockClassicSetup (229) */
     });
     warlockClassicSetup(st); /* чернокнижник 1.12 (Э7, 229): Шкура демона / Демонический доспех, таланты на демона */
@@ -88,8 +89,11 @@
       const c = opts.carry[i]; if (!c) return;
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
       if (c.lastStandUsed) { h.lastStandUsed = true; h.cd.laststand = 99; } /* «Ни шагу назад» — раз за подземелье */
+      if (c.soulstoneUsed) h.soulstoneUsed = true; /* камень души — раз за заход (229) */
+      if (c.felDomUsed) h.felDomUsed = true; /* Господство Скверны — раз за заход (229) */
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
     });
+    warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
     ENCOUNTERS[opts.encounter].enemies.forEach(function (key) { spawnEnemy(st, key); });
     if (opts.test) setupTest(st, opts.test);
     st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) st.enemies.forEach(function (e) { e.threat[h.id] = 40; }); });
@@ -160,7 +164,7 @@
     const hp = cr ? cr.health : Math.round(d.hp * ef * 1.08);
     const e = {
       id: 'e' + (st.uid++), side: 'enemy', key, name: d.name, icon: d.icon, boss: !!d.boss, creature: d.creature, resist: d.resist ? Object.assign({}, d.resist) : null, immune: d.immune ? Object.assign({}, d.immune) : null,
-      maxHp: hp, hp: hp, atk: cr ? cr.perTurn : d.atk * ef * 1.06, armor: cr ? 0 : d.armor, armorValue: cr ? cr.armor : 0, classicCreature: cr ? cr.real : false, meleeAP: cr ? cr.meleeAP : 0, attackTime: cr ? cr.attackTime : 2, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
+      maxHp: hp, hp: hp, atk: cr ? cr.perTurn : d.atk * ef * 1.06, armor: cr ? 0 : d.armor, armorValue: cr ? cr.armor : 0, classicCreature: cr ? cr.real : false, meleeAP: cr ? cr.meleeAP : 0, mana: cr ? cr.mana : 0 /* мана существа Classic: её забирает Похищение маны (229); враги заклинаний пока не читают */, attackTime: cr ? cr.attackTime : 2, spd: d.spd, crit: 0.05, ai: d.ai, level: elvl,
       eskills: d.skills || [], phases: d.phases || [], onDeath: d.onDeath || null,
       cd: {}, effects: [], tm: st.rnd() * 150, threat: {}, aggro: null, flags: {},
     };

@@ -581,6 +581,12 @@ SPELL_CHAINS = {
     'healthfunnel': (755, 'cost'), 'drainlife': (689, 'tick'), 'rainfire': (5740, 'over'), 'hellfire': (1949, 'tick'),
     'siphon': (18265, 'tick'), 'howl': (5484, 'cost'), 'elements': (1490, 'cost'), 'cshadow': (17862, 'cost'),
     'soulfire': (6353, 'dmg'), 'darkpact': (18220, 'cost'), 'doom': (603, 'dmg'), 'amplify': (18288, 'cost'),
+    # warlock 1.12 part 2 (E7): stones, Banish, Drain Mana, Curse of Recklessness, Shadow Ward, the talents' spells and the four summons
+    # (class quests: scripts/data/classic-quest-spell-tooltips.json)
+    'healthstone': (6201, 'cost'), 'soulstone': (693, 'cost'), 'banish': (710, 'cost'), 'drainmana': (5138, 'tick'),
+    'creckless': (704, 'cost'), 'shadowward': (6229, 'cost'), 'exhaustion': (18223, 'cost'), 'sacrifice': (18788, 'cost'),
+    'soullink': (19028, 'cost'), 'summonimp': (688, 'cost'), 'summonvoid': (697, 'cost'), 'summonsuccubus': (712, 'cost'),
+    'summonfelhunter': (691, 'cost'),
     # druid
     'wrath': (5176, 'dmg'), 'moonfire': (8921, 'dmg+over'), 'starfire': (2912, 'dmg'), 'hurricane': (16914, 'tick'),
     'entangle': (339, 'over'), 'rejuv': (774, 'over'), 'regrowth': (8936, 'heal+over'), 'htouch': (5185, 'heal'),
@@ -747,6 +753,11 @@ def spell_rank(tip, mode):
     return out
 
 
+def chain_name(name):
+    """A rank's spell name without its size word: Create Healthstone (Minor) ... (Major) are one chain (warlock stones)."""
+    return re.sub(r' \((?:Minor|Lesser|Greater|Major)\)$', '', name)
+
+
 def build_spells(texts, refresh=False):
     chains, books = spell_chains(texts), book_ranks(texts)
     chain = lambda first: chains.get(first) or [(1, first)]  # a spell without ranks is its own chain
@@ -755,7 +766,7 @@ def build_spells(texts, refresh=False):
         SPELL_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
                                               'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     tips = json.loads(SPELL_TOOLTIPS.read_text(encoding='utf-8'))['spells']
-    for path in (CLASS_TOOLTIPS,):  # trainer ranks that had no tooltip in SPELL_TOOLTIPS (warlock E7 ranks among them)
+    for path in (CLASS_TOOLTIPS, QUEST_TOOLTIPS):  # trainer ranks that had no tooltip in SPELL_TOOLTIPS (warlock E7 ranks among them), quest spells
         for k, v in json.loads(path.read_text(encoding='utf-8'))['spells'].items():
             tips.setdefault(k, v)
     for t in json.loads(WARLOCK_TALENTS.read_text(encoding='utf-8'))['talents']:  # a talent's spell: rank 1 of its chain
@@ -769,7 +780,7 @@ def build_spells(texts, refresh=False):
         ranks = []
         for rank, sid in chain(first):
             tip = tips[str(sid)]
-            if (tip['name'], rank) in books or tip['name'] != tips[str(first)]['name']:
+            if (tip['name'], rank) in books or chain_name(tip['name']) != chain_name(tips[str(first)]['name']):
                 continue  # a book rank, or another spell hung on the chain (Prayer of Spirit on Divine Spirit)
             r = spell_rank(dict(tip, text=classic_text(tip['text'])), mode)
             if r:
@@ -778,7 +789,7 @@ def build_spells(texts, refresh=False):
                 ranks.append(dict(r, rank=rank, spell=sid))
         if not ranks:
             raise SystemExit(f'{skill}: no trainer rank')
-        out[skill] = {'name': tips[str(first)]['name'], 'mode': mode, 'ranks': ranks}
+        out[skill] = {'name': chain_name(tips[str(first)]['name']), 'mode': mode, 'ranks': ranks}
     out.update(build_hunter_spells())
     return out
 
@@ -791,9 +802,14 @@ def build_spells(texts, refresh=False):
 #   resist / pct  resistances lowered and % more damage of two schools (Curse of the Elements: fire, frost; Curse of Shadow: shadow, arcane);
 #   mana     mana drained from the pet (Dark Pact);   pct  % more effect of the next curse (Amplify Curse);   delay  seconds before Doom hits;
 #   self     Hellfire's fire damage to the warlock per second.
+# Part 2: heal  health a Healthstone restores;   hp / resMana  what a Soulstone resurrects with;   secs  Banish, Curse of Recklessness,
+#   Shadow Ward, Curse of Exhaustion;   ap / armor  Curse of Recklessness;   ward  shadow damage Shadow Ward absorbs;   slow  % movement
+#   speed (Curse of Exhaustion);   fire / shadow / hpRegen / manaRegen / period  Demonic Sacrifice (% fire or shadow damage; % of
+#   health or mana every period sec; secs  its duration);   share / dmg  Soul Link (% of the warlock's damage taken by the demon; % more damage of both).
 WARLOCK_TALENTS = ROOT / 'scripts' / 'data' / 'classic-warlock-talents.json'
 WARLOCK_NUMBERS = {'fear', 'howl', 'deathcoil', 'demonskin', 'demonarmor', 'weakness', 'lifetap', 'healthfunnel', 'elements', 'cshadow',
-                   'darkpact', 'amplify', 'doom', 'hellfire'}
+                   'darkpact', 'amplify', 'doom', 'hellfire', 'healthstone', 'soulstone', 'banish', 'creckless', 'shadowward',
+                   'exhaustion', 'sacrifice', 'soullink'}
 
 
 def warlock_numbers(skill, text):
@@ -835,6 +851,33 @@ def warlock_numbers(skill, text):
         out['delay'] = int(re.search(r'after (\d+) min', body).group(1)) * 60
     elif skill == 'hellfire':
         out['self'] = num(r'causing ' + NUM + r' Fire damage to himself')
+    elif skill == 'healthstone':
+        out['heal'] = int(re.search(r'instantly restore (\d+) health', body).group(1))
+    elif skill == 'soulstone':
+        m = re.search(r'resurrect with (\d+) health and (\d+) mana', body)
+        out['hp'], out['resMana'] = int(m.group(1)), int(m.group(2))
+    elif skill == 'banish':
+        out['secs'] = int(re.search(r'for up to (\d+) sec', body).group(1))
+    elif skill == 'creckless':
+        out['ap'] = int(re.search(r'attack power by (\d+)', body).group(1))
+        out['armor'] = int(re.search(r'reducing armor by (\d+)', body).group(1))
+        out['secs'] = int(re.search(r'for (\d+) min', body).group(1)) * 60
+    elif skill == 'shadowward':
+        out['ward'] = int(re.search(r'Absorbs (\d+) shadow damage', body).group(1))
+        out['secs'] = int(re.search(r'Lasts (\d+) sec', body).group(1))
+    elif skill == 'exhaustion':
+        m = re.search(r'movement speed by (\d+)% for (\d+) sec', body)
+        out['slow'], out['secs'] = int(m.group(1)), int(m.group(2))
+    elif skill == 'sacrifice':
+        out['fire'] = int(re.search(r'Imp: Increases your Fire damage by (\d+)%', body).group(1))
+        out['shadow'] = int(re.search(r'Increases your Shadow damage by (\d+)%', body).group(1))
+        out['hpRegen'] = int(re.search(r'Voidwalker: Restores (\d+)% of total Health', body).group(1))
+        out['manaRegen'] = int(re.search(r'Felhunter: Restores (\d+)% of total Mana', body).group(1))
+        out['period'] = int(re.search(r'Health every (\d+) sec', body).group(1))
+        out['secs'] = int(re.search(r'lasts (\d+) min', body).group(1)) * 60  # the effect's own duration, 30 min
+    elif skill == 'soullink':
+        out['share'] = int(re.search(r'(\d+)% of all damage taken by the caster', body).group(1))
+        out['dmg'] = int(re.search(r'inflict (\d+)% more damage', body).group(1))
     return out
 
 

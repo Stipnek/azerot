@@ -18,7 +18,7 @@
   api.PRIEST_TRAINER = PRIEST_TRAINER;
   api.priestClassic = Object.freeze({ TRAINER: PRIEST_TRAINER, CONFIG: PRIEST_CLASSIC, PERMANENT: PRIEST_PERMANENT, racials: function (race, level) { return Object.keys(PRIEST_CLASSIC.racial).filter(function (id) { const r = PRIEST_CLASSIC.racial[id]; return r.races.indexOf(race) !== -1 && level >= r.level; }); } });
   /* Паладин 1.12: тренер, ауры, благословения, печати — для интерфейса и тестов. */
-  api.warlockClassic = Object.freeze({ TRAINER: WARLOCK_TRAINER, CONFIG: WARLOCK_CLASSIC, rank: warlockRank, manaCost: warlockManaCost, turn: warlockTurn, permanent: warlockPermanent, agonyShare: warlockAgonyShare });
+  api.warlockClassic = Object.freeze({ TRAINER: WARLOCK_TRAINER, CONFIG: WARLOCK_CLASSIC, rank: warlockRank, manaCost: warlockManaCost, turn: warlockTurn, permanent: warlockPermanent, agonyShare: warlockAgonyShare, keepChance: warlockKeepChance, sacrificeBuff: function (spec, level) { const b = warlockSacrificeBuff(spec, level); return { name: b.name, desc: b.desc, secs: b.sec }; } });
   api.hunterClassic = Object.freeze({ TRAINER: HUNTER_TRAINER, CONFIG: HUNTER_CLASSIC, rank: hunterRank, manaCost: hunterManaCost, turn: hunterTurn, revive: hunterRevive, TRAPS: HUNTER_TRAPS }); /* Э7 (228) */
   api.paladinClassic = Object.freeze({ FIGHT_CHARGE: PALADIN_FIGHT_CHARGE, TRAINER: PALADIN_TRAINER, CONFIG: PALADIN_CLASSIC, PERMANENT: PALADIN_PERMANENT, AURA_IDS: PALADIN_AURA_IDS, SEALS: PALADIN_SEAL_IDS, BLESSINGS: PALADIN_BLESS_IDS, AURA_LEVEL: PALADIN_AURA_LEVEL, AURA_PREF: PALADIN_AURA_PREF, auraValue: paladinAuraValue, auraList: paladinAuraList });
   api.skillBook = Object.freeze({ DATA: SKILL_BOOK, entry: skillBookEntry, when: skillWhen });
