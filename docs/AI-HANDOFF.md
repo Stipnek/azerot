@@ -4,14 +4,16 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-19)
 
-- main = `421f68f`: #163 merged and published (owner: «открывай PR вливай»; 34 checks green, «Publish Azerot» succeeded). Enemy and pet turns in seconds: one display `turnPlay` (`script-06/170`) for hero, enemy and pet; a turn lasts the fighter's 6 s × `secRate`; the turn damage of an enemy (`perTurn`) and a pet's white hits are split into round(6 / attack time) equal hits one Classic attack time apart (`swingMark`, `script-05/130`); one pause `actionGap` between actions and turns; white hits named as in Classic (`AUTO_NAME`, `010`: «Атака», «Автоматическая стрельба», «Выстрел»). Engine unchanged (proof: [evidence/battle-enemy-seconds-2026-12-19.md](evidence/battle-enemy-seconds-2026-12-19.md)).
-- Owner decisions: no x16; no cast bars for pets («никогда такого не было»).
+- main = `af7b67c` (#163 enemy seconds, #164 plan). Nothing new merged.
+- Branch `claude/confident-bell-j49xxh`: review only, **no code**: [enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md) — every enemy of Elwynn and Westfall fights, ours vs Classic with sources (MaNGOS Zero `325948a` `creature_spells` + `creature_ai_scripts`, server `b7fface`, client 1.15.9 spell tables), what changes in the engine, mechanics needed, 14 owner questions.
+- Key findings: MaNGOS Zero has no `spell1–4`; mob spells are `SpellListId` → `creature_spells` (delays in seconds, checked every 1.2 s) plus EventAI (every 0.5 s); Spell.dbc cooldowns do not apply to wild mobs; mob mana regen in combat is 17 per 2 s after 5 s; flee without help nearby = 7 s panic. 9 of 19 Elwynn enemies and 4 of 16 Westfall enemies have no skills in Classic. Enemy `spd` (88–125) is invented and changes how often an enemy turn comes (question В2). Hogger's and Old Murk-Eye's enrage are not in Classic.
 
 ## Next
 
-1. Enemy skills from Classic data (Slice 1 step 5; another chat): mob spells, cast times, cooldowns, health thresholds from MaNGOS Zero `creature_ai_scripts`; per-zone PRs, Elwynn and Westfall first. An enemy skill event with `end` already plays as a cast on its own seconds in `foeTurnParts` (`170`); a cast bar over an enemy still needs `castFill` (`script-06/130`) to accept non-hero units. Tail Х29 (a mind-controlled enemy hits 25% less often in the engine, the display splits by its normal attack time).
+1. Wait for the owner's answers В1–В14 in the review; then code from fresh main (PR 1: generator data, enemy clock, single swings, casts with a cast bar over the enemy, mob mana, Elwynn; PR 2: Westfall), with before/after acceptance, tests, videos x1/x4 and screenshots (412×915) before any merge.
 2. Druid, rogue (Э7); Э8, Э9 after.
 
 ## Open owner questions
 
-1. Still open: PLAN Х24, Х25.
+1. Enemy skills review В1–В14 ([enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md), section 8).
+2. Still open: PLAN Х24, Х25.
