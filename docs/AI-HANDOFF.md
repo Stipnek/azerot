@@ -5,15 +5,21 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## State (2026-12-19)
 
 - main = `af7b67c` (#163 enemy seconds, #164 plan). Nothing new merged.
-- Branch `claude/confident-bell-j49xxh`: review only, **no code**: [enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md) — every enemy of Elwynn and Westfall fights, ours vs Classic with sources (MaNGOS Zero `325948a` `creature_spells` + `creature_ai_scripts`, server `b7fface`, client 1.15.9 spell tables), what changes in the engine, mechanics needed, 14 owner questions.
-- Key findings: MaNGOS Zero has no `spell1–4`; mob spells are `SpellListId` → `creature_spells` (delays in seconds, checked every 1.2 s) plus EventAI (every 0.5 s); Spell.dbc cooldowns do not apply to wild mobs; mob mana regen in combat is 17 per 2 s after 5 s; flee without help nearby = 7 s panic. 9 of 19 Elwynn enemies and 4 of 16 Westfall enemies have no skills in Classic. Enemy `spd` (88–125) is invented and changes how often an enemy turn comes (question В2). Hogger's and Old Murk-Eye's enrage are not in Classic.
+- Branch `claude/confident-bell-j49xxh`: enemy skills from Classic data, **PR 1 — engine base + Elwynn**, waiting for the owner's «да» after videos and screenshots. Review and owner decisions В1–В14: [enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md) (section 8а). Evidence: [evidence/enemy-skills-elwynn-2026-12-19.md](evidence/enemy-skills-elwynn-2026-12-19.md).
+- Data: `scripts/build_creature_spells.py` (MaNGOS Zero database `325948a`, files pinned by SHA256; client 1.15.9 tables snapshot `scripts/data/classic-creature-spell-misc.json`) → `src/generated/classic-creature-spells.json`, embedded as `__AZEROT_DATA_CLASSIC_CREATURE_SPELLS__`. `ZONES = ['elwynn']` — PR 2 adds `westfall`.
+- Engine: `src/scripts/script-05/165-enemy-skills.js`. A creature listed in the data (`classicFoe`) gets `ai: 'classic'`, hero speed (6 s turn), no invented `skills`; `foeTurnBegin`/`foeTurn` (step 0.1 s, list every 1.2 s, events every 0.5 s, `CreatureAI::DoSpellsListCasts` failure rules), swings one by one (`foeSwing`, damage from `e.atk` × attackTime / 6 with `swingSpread`), next-swing skills, casts with `end` (path covered only by a synthetic node test: Elwynn has no cast-time spells), power cost and regen, hero stuns by Classic seconds with DR (`heroClockStart` partial stun), flee with copy-help (`foeFlee`/`foeReturn`, held by hero slows/roots/stuns).
+- Enemies not in the data (Westfall except the shared murloc, dungeons) keep the old invented skills until their PR.
 
 ## Next
 
-1. Wait for the owner's answers В1–В14 in the review; then code from fresh main (PR 1: generator data, enemy clock, single swings, casts with a cast bar over the enemy, mob mana, Elwynn; PR 2: Westfall), with before/after acceptance, tests, videos x1/x4 and screenshots (412×915) before any merge.
+1. Owner review of PR 1 (videos x1/x4, screenshots). Then PR 2 — Westfall: Pillager casts (Fireball, Frost Armor with melee slow), mob mana (server values, e.g. Pillager 779), cast bar over the enemy (`castFill`, `script-06/130`), interrupt = school lock icon with seconds (В6), disarm 6 s (В4), browser test of the enemy cast bar at x1 and x4.
 2. Druid, rogue (Э7); Э8, Э9 after.
 
 ## Open owner questions
 
-1. Enemy skills review В1–В14 ([enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md), section 8).
-2. Still open: PLAN Х24, Х25.
+1. Morgan: server energy 0 → Gouge never used (done as the server). Keep, or give him a rogue's 100 energy?
+2. Goldtooth (boss) flees at 20% without help — fine?
+3. Enemy crit ×1.5 (Classic ×2) — not touched; fix in its own task?
+4. The copy brought by a fleeing mob counts as a quest kill — fine?
+5. Holy paladin 8 and 14 drop (murloc poison, help) — accept as Classic or look in the balance pass?
+6. Still open: PLAN Х24, Х25.
