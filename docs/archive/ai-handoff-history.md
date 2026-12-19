@@ -1,5 +1,98 @@
 # AI handoff history (2026-11-25 … 2026-12-04)
 
+## Handoff 2026-12-19 (turn display PR 2, later merged as #155)
+
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-19)
+
+- main = `ed9995f`: #154 merged (battle second `at`/`end` on every event; the deploy «Publish Azerot» succeeded).
+- Branch `claude/beautiful-davinci-2vn4vq` (from `ed9995f`): **PR 2 — a hero's turn shown whole, x1 = real time 1:1**. Owner 2026-12-19: «да на PR» (open the PR; merging needs a separate «да»). Details and numbers: [evidence/battle-turn-display-2026-12-19.md](evidence/battle-turn-display-2026-12-19.md).
+  - `script-06/170` `heroTurnPlay`: a hero's turn plays by the stamps on a display clock (speed x1–x8, pause stops it): telegraph before instants, cast bar for the cast's seconds, damage at `end`, channel ticks at their seconds, 0.5 s damage banner hold, carry of a cast past 6 s into the next turn. White hits (one number in the engine) split into equal swings at weapon speed in the seconds free of casts (`B.autoSwingSec`, `script-05/130`); the summary counts the original events once. Instants of the same second come at least 0.3 s apart.
+  - `130` `hpView`: HP bars at the moment of the shown event. `150`: channel tick with its channel icon. `230`: `?testspeed=N` — test-only battle speed.
+  - Engine unchanged: 450 battles, 65 448 events, hash `b227a7dd…` as on main.
+  - New `scripts/test_battle_turn_seconds_browser.py` (real x1/x4); four battle tests run at `?testspeed=64`.
+- Owner decisions 2026-12-19: А (white hits at weapon speed) and Г (same-second actions one after another); animations and effects come last, in CSS — until then the display must be clear without them; tests x32+; Х27 paladin seal — not fixed.
+
+### Next
+
+1. PR 2: open after the full browser run, CI green; merge only on the owner's «да».
+2. Then mage part 2, druid, rogue (Э7); Э8, Э9 after.
+
+### Open owner questions
+
+1. Claude's proposal, not in the plan: enemy turns in seconds too (in Classic mobs swing at weapon speed; now an enemy turn is one blow at its start, ~1.4 s against a hero's 6 s). Would need a plan entry and owner agreement.
+2. Still open: PLAN Х24, Х25, Х26.
+
+## Handoff 2026-12-18 (real-time battle PR 1, later merged as #154)
+
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, real-time battle). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-18)
+
+- main = `e0d3b25`: #153 merged (Э7 mage part 1). The live deploy of #153 was not checked in this session.
+- Branch `claude/beautiful-davinci-2vn4vq` (from `e0d3b25`): **real-time battle, PR 1 — battle seconds in the engine**. Not pushed as a PR yet: the owner opens/merges only on a direct «да». Contents:
+  - new part `src/scripts/script-05/125-battle-clock.js`, the one source of the battle second: one readiness tick = 6 s × `HERO_SPEED` / `TM` = 0.6 s; a turn starts at (ticks − overshoot / effSpd) × 0.6; inside a hero turn — `h.clock` × `secRate` (100 / effSpd at the turn start); channel ticks at their own second; time never goes back for one participant;
+  - `emit` (`120`) stamps every event with `at` (seconds from the start, 1 ms); `skill` with a cast and `chan` also carry `end`; hooks in `nextActor`, `step`, `spendTime`, `spendGcd`, `autoAttack`, `use`, `channel`, `chanRun`, `heroClockStart/End` (`130`); API: `BATTLE_TICK_SEC`, `chanTicks`;
+  - new test `scripts/test_battle_timeline.cjs` (7 checks); `docs/source-map.md` row for `125`.
+- Proof that the battle did not change: [evidence/battle-realtime-2026-12-18.md](evidence/battle-realtime-2026-12-18.md) — 450 battles, 65 448 events and the battle log byte for byte without `at`/`end`; `test_arms_proto` sha the same; `sim_player_path.cjs 20 --only accept` line for line; the HTML fingerprint differs only by this PR's code.
+- Checks run: all 89 `scripts/test_*.cjs`, `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py`, `icon_assets.py` — green. Browser tests not run (the UI does not read `at` yet; they are part of PR 2).
+- Size: about 60 lines of engine code and 130 lines of test.
+
+### Next
+
+1. PR 1 = #154 (CI green: 33 success, 1 skipped): merge on the owner's direct «да».
+2. PR 2 — show each turn whole, in order, x1 = real time 1:1 (owner 2026-12-18 after the length estimate; not a shared live timeline, not team vs team). Units act one after another as the engine computes them; a hero turn plays its 6 s by the stamps (`at` − turn start): cast bar for the cast's seconds and damage at `skill.end`, channel ticks at their seconds, white swings and wand, off-GCD skills — every skill visible. A cast that runs past 6 s finishes in that turn's display; the next turn starts from its first event (debt). Enemy and pet turns: their blows at the turn start. x2/x4/x8 divide the same time; pause, «Стоп», «Полигон», summary as before; test mode stays fast. Files `script-06/170-battle-playback.js`, `180-battle-start.js`, if needed `150-battle-fx.js`; visual style is the owner's. All `scripts/test_*browser*.py` and the CI python checks (Playwright 1.56 linked to `/opt/pw-browsers`, see the archive handoff); phone video or screenshots 412×915 ×2 (mage Fireball and Arcane Missiles, hunter, warrior at x1 and x4).
+   Estimate (150 battles, median, enemy turn 0.8 s): one hero ~44 s at x1, 11 s at x4, 6 s at x8; party of three ~52 s / 13 s / 7 s.
+3. Then mage part 2, druid, rogue (Э7); Э8, Э9 after.
+
+### Open owner questions
+
+1. PLAN Х27: the paladin's seal right after Judgement starts up to 1 s past the turn (46 of 1134 paladin actions). Not needed for the display (Claude's recommendation); the owner decides whether to forbid starting actions after 6 s — now or with the balance pass.
+2. Still open: PLAN Х24, Х25, Х26.
+
+Answered 2026-12-18: death on a shared timeline — moot, the battle is shown turn by turn (a unit never acts after its death in the display order).
+
+## Handoff 2026-12-18 (mage part 1, later merged as #153)
+
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+
+### State (2026-12-18)
+
+- main = `36d7349`: #152 merged (cleanup: PLAN wording, mage teleports note, Э9 water, browser test of the sacrifice block).
+- Branch `claude/mage-classic-qp84fr` (from `4fb3a7e`, main `36d7349` merged in): **Э7 mage part 1**; owner 2026-12-18 «Фикс и в лайв» after the screenshots and answers below. Contents:
+  - generator: mage chains in `SPELL_CHAINS`, `MAGE_TALENTS`, `MAGE_NUMBERS`, `mage_numbers` (`scripts/build_classic_data.py`); `--check` clean, other classes unchanged; Frost Armor 168 tooltip added;
+  - trainer list 16 skills to 34 (`MAGE_TRAINER`, `010`), the same for every spec; talent-only: Pyroblast, Blast Wave, Combustion, Presence of Mind, Arcane Power, Ice Barrier, Cold Snap, Ice Block;
+  - three talent trees (49, `scripts/data/classic-mage-talents.json`, `MAGE_ARCANE/FIRE/FROST` in `240`, window `src/talents/mage.json`, backgrounds `bg-41/61/81`);
+  - one AI `226-mage-classic.js` (old mage branches in `150` removed, `frostNova()` and the kite branch too); channels by `130`, Arcane Missiles roll to hit once (X25 closed for the mage); slows only on running; Frost Nova roots only enemies in melee with the mage; Blink only after the nova; Ice Block and Evocation once a fight / once a dungeon run (`iceBlockUsed`, `evocUsed` in carry, `180`, rest refreshes); armor by spec and level and Arcane Intellect (whole party, highest rank) the whole fight;
+  - removed: invented spec passives (shatter, arcconc, arcinst), battle-start «Мана-щит» (`CLASS_TOOLS` now empty), mage training ward, old Presence of Mind (double damage), combust +40%, Arcane Power ×1.3 in `120`;
+  - Frost Nova roots: direct damage breaks them (`brkHit`, `120`; Classic 122 «Damage caused may interrupt the effect»; DB2 has no flag or threshold, so «direct damage always» is the adaptation), DoT ticks and Blizzard (`periodic`) do not; the mage steps out of melee right after the nova (during its GCD); other roots unchanged (no damage clause in Classic);
+  - names ruRU (Чародейские снаряды, Чародейский взрыв, Мощь тайной магии; effect names from Wowhead locale 7), icons in `script-04` (`skill:`), `100`/`230` (`effect:`), 6 icons vendored.
+- Evidence: [evidence/stat-01-mage-2026-12-18.md](evidence/stat-01-mage-2026-12-18.md). Acceptance: the mage's worst spec below 70% on 3 levels instead of 10 (18–20: 62–68% instead of 21–68%); Fire below 70% only at 20 (67%); Frost at 18–20 weaker than on main (62–70% vs 72–78%: the old frost lived on invented passives; owner: keep until the balance pass). Other classes line for line unchanged. Fingerprint: 105 of 300 rows changed, every one with a mage.
+- Checks run: all `scripts/test_*.cjs` green (new `test_mage_classic.cjs`, 11 groups; 13 old tests updated for the 1.12 mage — see the evidence file); `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py`, `icon_assets.py`, `test_coin_assets.py` clean; `build_game.py`, `build_combined_preview.py` built; browser tests — see «Browser» below.
+- Size: about 820 added / 170 removed lines of code and tests (without generated data and assets) — part 1 only; part 2 is a separate PR.
+
+### Next
+
+1. Mage part 1 PR: open, green CI, merge (owner «Фикс и в лайв» 2026-12-18), check the live deploy.
+2. Mage part 2: Polymorph (as Shackle: `brk`/`shackleUp`), Counterspell (as Shield Bash / Pummel), Mana Gem (as the healthstone: below 35% mana, once a fight, only the mage — Wowhead: BoP, Unique), Conjure Water/Food (book only; water is Э9), Mana Shield, Fire/Frost Ward, Amplify/Dampen Magic, Remove Lesser Curse, Slow Fall, Detect Magic (book, out of combat); PLAN Х26 (control on a burning target) with Polymorph.
+3. Owner 2026-12-18: right after the mage — real-time battle (one timeline in seconds, everyone acts at once), two PRs (PLAN «Записано на будущее»). Then druid, rogue (Э7); Э8, Э9 after.
+
+### Open owner questions
+
+1. PLAN Х24 (rename «учебный набор» / `neutralTraining`), Х25 (Mind Flay still rolls a miss every tick), Х26 (Shackle broken by Flamestrike's burn — decide with Polymorph in part 2).
+
+Answered 2026-12-18: Frost Nova roots as in Classic (direct damage breaks), the mage steps out right after the nova, Frost at 18–20 weaker is fine until the balance pass.
+
+### Browser
+
+Python-playwright 1.56 with the preinstalled Chromium 1243 linked as 1194 (`PLAYWRIGHT_BROWSERS_PATH` to a folder of symlinks). Run on 2026-12-18: all 37 `scripts/test_*browser*.py` and the other python checks from CI (`test_combined_preview`, `test_dungeon_lobby`, `test_entry_preview`, `test_hero_layout`, `test_hero_skill_groups`, `test_hero_tree_navigation`, `test_mobile_art`, `test_neutral_training_combined`, `test_party_quest_ui`, `test_world_content_snapshot`, `test_world_map_saves`, `test_coin_assets`) — green.
+- `test_entry_preview` needs `build_entry_preview.py` first; `test_hero_layout` needs the build made at the committed HEAD (build identity check).
+- `test_hero_layout` updated for the mage: the «Таланты» tab is expected for every class with a 1.12 tree (`src/talents/<cls>.json`), and the book's expected list includes talent skills (Pyroblast, Blast Wave, Combustion), as for the other classes.
+- Battle log fix found by the screenshots (`script-06/170-battle-playback.js`): the turn's damage is named after the main skill, not an instant off-GCD one (it read «Присутствие разума по 5 целям»; the same happened before with Inner Focus / Divine Favor); hits on one target (channel ticks) count as one target, not «по 5 целям». Battle browser tests re-run green after it.
+- Phone screenshots (412×915 ×2, not committed): `test-results/mage-shots/` — book, three trees, Polygon fight with Arcane Missiles channelling, summary.
+
+
 ## Handoff 2026-12-17 late night (warlock part 2, later merged as #151)
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).

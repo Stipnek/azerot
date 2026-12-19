@@ -3,7 +3,7 @@
   function all(st) { return st.heroes.concat(st.pets || [], st.enemies); }
   function byId(st, id) { return all(st).find(function (u) { return u.id === id; }); }
   function hasEff(u, kind, src) { return u.effects.some(function (f) { return f.kind === kind && (!src || f.src === src); }); }
-  function emit(st, ev) { st.events.push(ev); }
+  function emit(st, ev) { ev.at = battleStamp(st); st.events.push(ev); } /* секунда боя (125) */
   function log(st, text, cls) { st.log.push({ text, cls: cls || '' }); if (st.log.length > 80) st.log.shift(); }
 
   function refreshAggro(st, e) {
@@ -384,6 +384,7 @@
       let ticks = Infinity;
       units.forEach(function (u) { ticks = Math.min(ticks, Math.ceil((TM - u.tm) / effSpd(u))); });
       units.forEach(function (u) { u.tm += effSpd(u) * ticks; });
+      battleTicks(st, ticks); /* секунда боя (125) */
       ready = units.filter(function (u) { return u.tm >= TM; });
     }
     ready.sort(function (a, b) { return b.tm - a.tm; });

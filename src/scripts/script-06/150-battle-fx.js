@@ -96,7 +96,8 @@
     const actor = B.byId(st, evs[actIdx].id);
     if (!actor || !toks[actor.id]) return;
     if (actor.ghost) { after.forEach(function (e) { if (e.t === 'dmg' || e.t === 'heal') hitFx(e); }); return; }
-    const sk = after.find(function (e) { return e.t === 'skill'; });
+    const chanTick = after.find(function (e) { return e.chan && B.SKILLS[e.chan]; });
+    const sk = after.find(function (e) { return e.t === 'skill'; }) || (chanTick ? { t: 'skill', skill: chanTick.chan } : null); /* тик канала в ходе героя по секундам (170) — с иконкой канала */
     const es = after.find(function (e) { return e.t === 'eskill'; });
     if (es && es.id === 'approach' && actor.side === 'enemy') approachStep(actor);
     after.filter(function (e) { return e.t === 'eskill' && e.id === 'retreat' && e.ids; }).forEach(function (e) { e.ids.forEach(retreatStep); });
