@@ -208,6 +208,12 @@
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true, school: school });
       log(st, tgt.name + ': невосприимчивость (' + MAGIC_SCHOOLS[school] + ')', ''); return 0;
     }
+    /* Защита от огня или от магии льда мага с Улучшенной защитой от огня или Защитой от льда (226): шанс отразить заклинание этой школы. */
+    const wrd = school && !opt.dot && !opt.refl && src.side === 'enemy' && tgt.effects.find(function (f) { return f.kind === 'shield' && f.reflect > 0 && f.school === school; });
+    if (wrd && src.hp > 0 && st.rnd() < wrd.reflect) {
+      emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, immune: true, school: school }); log(st, tgt.name + ': «' + wrd.name + '» отражает заклинание', 'good');
+      damage(st, tgt, src, 1, { type: 'magic', refl: true, noCrit: true, flat: amt, school: school }); return 0;
+    }
     if (st.pal) amt *= paladinDmgMod(st, src, tgt, opt, type, school); /* ауры, благословения, печати и таланты паладина (227) */
     const sres = school && !opt.pure ? resistRoll(st, resistOf(tgt, school), src.level) : 0;
     if (sres) amt *= 1 - sres;
@@ -230,10 +236,13 @@
       emit(st, { t: 'heal', src: gs.src, tgt: tgt.id, amt: back, crit: false, hot: false });
       log(st, tgt.name + ' спасён Духом-хранителем', 'skill');
     }
-    const sh = tgt.effects.find(function (f) { return f.kind === 'shield' && (!f.school || f.school === school); }); /* school: Защита от темной магии — только урон Тьмой (229) */
+    /* school: Защита от темной магии — только урон Тьмой (229); Защита от огня и от магии льда — своя школа, Щит маны — физический урон (226). */
+    const sh = tgt.effects.find(function (f) { return f.kind === 'shield' && (!f.school || f.school === school || (f.school === 'phys' && !school)); });
     if (sh) {
-      absorbed = Math.min(sh.amt, amt); sh.amt -= absorbed; amt -= absorbed;
-      if (sh.amt <= 0) tgt.effects = tgt.effects.filter(function (f) { return f !== sh; });
+      absorbed = Math.min(sh.amt, amt);
+      if (sh.drain) { absorbed = Math.min(absorbed, Math.floor((tgt.mana || 0) / sh.drain)); tgt.mana = Math.max(0, (tgt.mana || 0) - absorbed * sh.drain); } /* Щит маны: мана за каждую единицу (226) */
+      sh.amt -= absorbed; amt -= absorbed;
+      if (sh.amt <= 0 || (sh.drain && tgt.mana < sh.drain)) tgt.effects = tgt.effects.filter(function (f) { return f !== sh; });
     }
     const dealt = Math.min(tgt.hp, amt);
     tgt.hp -= dealt;

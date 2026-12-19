@@ -1,5 +1,5 @@
 {
- "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo, and the spell_chain ranks the MaNGOS trainer list lacks (Drain Mana 11704; Shadow Ward 28610, a Grimoire rank the generator drops; fetched 2026-12-17; Frost Armor 168, the mage's starting rank, fetched 2026-12-18). SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).",
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo, and the spell_chain ranks the MaNGOS trainer list lacks (Drain Mana 11704; Shadow Ward 28610, a Grimoire rank the generator drops; fetched 2026-12-17; Frost Armor 168, the mage's starting rank, fetched 2026-12-18; Conjure Water 10140, Conjure Food 28612, Frost Ward 28609 — book ranks the generator drops, fetched 2026-12-19). SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).",
  "retrieved": "2026-12-16",
  "spells": {
   "10": {
@@ -1861,6 +1861,18 @@
   "168": {
    "name": "Frost Armor",
    "text": "Frost Armor 60 Mana Instant Requires Mage Requires level 1 Increases Armor by 30. If an enemy strikes the caster, they may have their movement slowed by 30% and the time between their attacks increased by 25% for 5 sec. Only one type of Armor spell can be active on the Mage at any time. Lasts 30 min."
+  },
+  "10140": {
+   "name": "Conjure Water",
+   "text": "Conjure Water Level <!--lvl-->60 780 Mana 3 sec cast Requires Mage Requires level 60 Conjures [ S03 - Tuning and Overrides Passive - Mage : [Max(20, <!--ppl10140:60:65:10:200:1-->10)] / <!--ppl10140:60:65:10:200:1-->10] bottles of crystal water, providing the mage and his allies with something to drink. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "28609": {
+   "name": "Frost Ward",
+   "text": "Frost Ward 320 Mana Instant <!--cooldownText-->30 sec cooldown<!--cooldownText--><!--baseCooldown:30 sec cooldown--> Requires Mage Requires level 60 Absorbs 920 Frost damage. Lasts 30 sec."
+  },
+  "28612": {
+   "name": "Conjure Food",
+   "text": "Conjure Food Level <!--lvl-->60 705 Mana 3 sec cast Requires Mage Requires level 60 Conjures <!--ppl28612:60:65:10:200:1-->10 cinnamon rolls, providing the mage and his allies with something to eat. Conjured items disappear if logged out for more than 15 minutes."
   }
  }
 }

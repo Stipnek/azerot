@@ -133,6 +133,7 @@ ok('a rooted enemy cannot approach', () => {
 });
 ok('mage: Frost Nova roots the enemies in melee with the mage (Classic: a 10-yard nova around the caster); Blink when it is on cooldown', () => {
   const { st, h } = solo('mage', 'arcane', 20), e = st.enemies.find(x => x.ai === 'brute');
+  h.skills = h.skills.filter(s => s !== 'polymorph'); /* без Превращения (Э7 маг ч. 2): после Кольца маг превратил бы дальнего врага и ударил скованного — корни сняты уроном (brkHit); здесь проверяется Кольцо */
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
   const far = st.enemies.filter(x => x !== e); far.forEach(x => { x.near = null; x.approach = 2; x.effects = []; });
   heroTurn(st, h);

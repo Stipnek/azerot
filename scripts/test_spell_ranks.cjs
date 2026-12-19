@@ -40,7 +40,7 @@ ok('rank data: every game skill with mana has its Classic chain; trainer ranks i
         assert.ok(text.includes(lo === hi ? String(lo) : lo + ' to ' + hi), skill + ' rank ' + r.rank + ' direct ' + lo + '-' + hi + ' in ' + text.slice(0, 160));
       }
       if (r.over && !r.over.ticks) assert.ok(new RegExp('\\b' + amount(r.over, 60) + '(?: [A-Za-z]+)*? over').test(text), skill + ' over in tooltip');
-      if (r.absorb) assert.ok(text.includes('absorbing ' + amount(r.absorb, 60)), skill + ' absorb in tooltip');
+      if (r.absorb) assert.ok(new RegExp('[Aa]bsorb(?:ing|s) ' + amount(r.absorb, 60) + '\\b').test(text), skill + ' absorb in tooltip'); /* «absorbing N» (Слово силы: Щит), «Absorbs N» (Щит маны, защиты мага) */
       assert.ok(top === undefined || top >= 1);
     });
   }

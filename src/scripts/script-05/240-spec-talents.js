@@ -424,8 +424,8 @@
     apply: function () {} });
   /* Маг 1.12 (Э7, владелец 2026-12-18): три дерева Classic (scripts/data/classic-mage-talents.json: Talent/TalentTab клиента 1.15.9, имена
      ruRU — Wowhead Classic). Действуют в 226-mage-classic.js (mageDmgMul, mageCritBonus, mageCritMul, mageCast, mageManaCost,
-     mageClassicSetup, mageTurn). Закрыты: дальность (Метание пламени, Предел льда); часть 2 Э7 — Магическое созвучие (Усиление и Ослабление
-     магии), Улучшенный щит маны, Улучшенная Антимагия, Улучшенная защита от огня. */
+     mageClassicSetup, mageTurn). Закрыты: дальность (Метание пламени, Предел льда); Магическое созвучие — Усиление и Ослабление магии в бою
+     не применяются (Э7 маг ч. 2, ждут решения владельца). */
   const MAGE_ARCANE = makeTalentRules({ key: 'mage:arcane',
     tree: [
       { id: 'arcsubtlety', tier: 1, max: 2, ru: 'Искусные чары', en: 'Arcane Subtlety', text: 'Сопротивление цели всем заклинаниям мага −5/10, угроза тайной магии −20/40%.', note: 'Classic 11210…' },
@@ -434,11 +434,11 @@
       { id: 'wandspec', tier: 2, max: 2, ru: 'Специализация на жезлах', en: 'Wand Specialization', text: 'Урон жезлом +13/25%.', note: 'Classic 6057…' },
       { id: 'magicabsorb', tier: 2, max: 5, ru: 'Магическое поглощение', en: 'Magic Absorption', text: 'Все сопротивления +2/4/6/8/10; полностью отражённое заклинание возвращает 1/2/3/4/5% маны.', note: 'Classic 29441…' },
       { id: 'arcconc', tier: 2, max: 5, ru: 'Чародейская сосредоточенность', en: 'Arcane Concentration', text: 'Попадание заклинанием с шансом 2/4/6/8/10% даёт Ясность мысли: следующее заклинание бесплатно.', note: 'Classic 11213… (Ясность мысли 12536).' },
-      { id: 'magicattune', tier: 3, max: 2, ru: 'Магическое созвучие', en: 'Magic Attunement', unavailable: true, note: 'Усиление и Ослабление магии — часть 2 Э7' },
+      { id: 'magicattune', tier: 3, max: 2, ru: 'Магическое созвучие', en: 'Magic Attunement', unavailable: true, note: 'Усиление и Ослабление магии в бою не применяются (ждут решения владельца)' },
       { id: 'impae', tier: 3, max: 3, ru: 'Улучшенный чародейский взрыв', en: 'Improved Arcane Explosion', text: 'Шанс крита Чародейского взрыва +2/4/6%.', note: 'Classic 11242…' },
       { id: 'arcresil', tier: 3, max: 1, ru: 'Чародейская стойкость', en: 'Arcane Resilience', text: 'Броня +50% интеллекта.', note: 'Classic 28574' },
-      { id: 'impmanashield', tier: 4, max: 2, ru: 'Улучшенный щит маны', en: 'Improved Mana Shield', unavailable: true, note: 'Щит маны — часть 2 Э7' },
-      { id: 'impcounter', tier: 4, max: 2, ru: 'Улучшенная Антимагия', en: 'Improved Counterspell', unavailable: true, note: 'Антимагия — часть 2 Э7' },
+      { id: 'impmanashield', tier: 4, max: 2, ru: 'Улучшенный щит маны', en: 'Improved Mana Shield', text: 'Щит маны тратит на 10/20% меньше маны за единицу урона.', note: 'Classic 11252…' },
+      { id: 'impcounter', tier: 4, max: 2, ru: 'Улучшенная Антимагия', en: 'Improved Counterspell', text: 'Антимагия с шансом 50/100% накладывает немоту на 4 с.', note: 'Classic 11255…: немота 4 с. Сама Антимагия запрещает школу на 10 с — у врагов игры одна школа, немота внутри этих 10 с ничего не добавляет.' },
       { id: 'arcmed', tier: 4, max: 3, ru: 'Чародейская медитация', en: 'Arcane Meditation', text: '5/10/15% восполнения маны продолжается при чтении заклинаний.', note: 'Classic 18462…' },
       { id: 'pom', tier: 5, max: 1, ru: 'Присутствие разума', en: 'Presence of Mind', active: 'pom', text: 'Следующее заклинание с чтением меньше 10 с — мгновенно; перезарядка 3 мин.', note: 'Открывает «Присутствие разума» (Classic 12043).' },
       { id: 'arcmind', tier: 5, max: 5, ru: 'Чародейский ум', en: 'Arcane Mind', req: 'arcresil', text: 'Запас маны +2/4/6/8/10%.', note: 'Classic 11232…' },
@@ -463,7 +463,7 @@
       { id: 'pyroblast', tier: 3, max: 1, ru: 'Огненная глыба', en: 'Pyroblast', active: 'pyroblast', text: 'Чтение 6 с: большой урон огнём ранга и горение 12 с.', note: 'Открывает «Огненную глыбу» (Classic 11366…).' },
       { id: 'burningsoul', tier: 3, max: 2, ru: 'Пылающая душа', en: 'Burning Soul', text: 'Заклинания огня с шансом 35/70% не сбиваются уроном; угроза огня −15/30%.', note: 'Classic 11083…' },
       { id: 'impscorch', tier: 4, max: 3, ru: 'Улучшенный ожог', en: 'Improved Scorch', text: 'Ожог с шансом 33/66/100% даёт Уязвимость к огню: +3% урона огнём за слой, до 5, 30 с.', note: 'Classic 11095… (Уязвимость к огню 22959).' },
-      { id: 'impfireward', tier: 4, max: 2, ru: 'Улучшенная защита от огня', en: 'Improved Fire Ward', unavailable: true, note: 'Защита от огня — часть 2 Э7' },
+      { id: 'impfireward', tier: 4, max: 2, ru: 'Улучшенная защита от огня', en: 'Improved Fire Ward', text: 'Пока действует Защита от огня, заклинания огня с шансом 10/20% отражаются.', note: 'Classic 11094…' },
       { id: 'masterelements', tier: 4, max: 3, ru: 'Повелитель Стихий', en: 'Master of Elements', text: 'Крит заклинанием огня или льда возвращает 10/20/30% его цены.', note: 'Classic 29074…' },
       { id: 'critmass', tier: 5, max: 3, ru: 'Критическая масса', en: 'Critical Mass', text: 'Шанс крита заклинаний огня +2/4/6%.', note: 'Classic 11115…' },
       { id: 'blastwave', tier: 5, max: 1, ru: 'Взрывная волна', en: 'Blast Wave', req: 'pyroblast', active: 'blastwave', text: 'Урон огнём ранга врагам рядом, бег −50% на 6 с; перезарядка 45 с.', note: 'Открывает «Взрывную волну» (Classic 11113…).' },
@@ -478,7 +478,7 @@
     apply: function () {} });
   const MAGE_FROST = makeTalentRules({ key: 'mage:frost',
     tree: [
-      { id: 'frostwarding', tier: 1, max: 2, ru: 'Защита от льда', en: 'Frost Warding', text: 'Броня и сопротивления Морозного и Ледяного доспеха +15/30%.', note: 'Classic 11189… (отражение Защитой от льда — часть 2 Э7).' },
+      { id: 'frostwarding', tier: 1, max: 2, ru: 'Защита от льда', en: 'Frost Warding', text: 'Броня Морозного и Ледяного доспеха +15/30%; Защита от магии льда с шансом 10/20% отражает лёд.', note: 'Classic 11189…' },
       { id: 'impfrostbolt', tier: 1, max: 5, ru: 'Улучшенная ледяная стрела', en: 'Improved Frostbolt', text: 'Чтение Ледяной стрелы −0,1/0,2/0,3/0,4/0,5 с.', note: 'Classic 11070…' },
       { id: 'elemprecision', tier: 1, max: 3, ru: 'Точность стихии', en: 'Elemental Precision', text: 'Шанс промаха заклинаний огня и льда −2/4/6%.', note: 'Classic 29438…' },
       { id: 'iceshards', tier: 2, max: 5, ru: 'Ледяные осколки', en: 'Ice Shards', text: 'Бонус крита заклинаний льда +20/40/60/80/100%.', note: 'Classic 11207…' },

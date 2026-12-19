@@ -38,9 +38,9 @@
   /* Школы умений героев и питомцев (Classic 1.12): Лунный огонь, Звёздный огонь и Звёздные осколки — тайная магия; Священный огонь — Свет; яды — природа. */
   const SKILL_SCHOOL = {};
   [['holy', 'flash hshock holylight consecrate layhands righteous pconsecrate holyshield seal holyfire crusader judgement hammer pjudgement smiteh holynova lightwell desperate lesserheal renew prayer pheal flashheal exorcism holywrath turnundead sealcrusader sealjustice seallight sealwisdom'],
-   ['fire', 'fireball scorch fireblast combustion flamestrike pyroblast blastwave immotrap explotrap searing immolate conflag rainfire hellfire soulfire pfireball pfireshield'],
-   ['frost', 'frostbolt icebarrier cone blizzard frostnova iceblock coldsnap frostarmor icearmor'],
-   ['arcane', 'arcexplosion missiles arcpower pom blink evocation magearmor arcint arcshot volley moonfire starfire starshards counterspell'],
+   ['fire', 'fireball scorch fireblast combustion flamestrike pyroblast blastwave fireward immotrap explotrap searing immolate conflag rainfire hellfire soulfire pfireball pfireshield'],
+   ['frost', 'frostbolt icebarrier cone blizzard frostnova iceblock coldsnap frostarmor icearmor frostward'],
+   ['arcane', 'arcexplosion missiles arcpower pom blink evocation magearmor arcint arcshot volley moonfire starfire starshards counterspell polymorph manashield amplifymagic dampenmagic removecurse slowfall detectmagic conjurewater conjurefood manaagate manajade manacitrine manaruby'],
    ['nature', 'wrath entangle hurricane serpent wyvern deadlypoison tranq'],
    ['shadow', 'mindflay swp mindblast vampembrace shadowbolt agony deathcoil corruption shadowburn drainlife drainsoul siphon doom ptorment psuffering pconsume plash fear']
   ].forEach(function (r) { r[1].split(' ').forEach(function (id) { if (!SKILLS[id]) throw new Error('School for unknown skill: ' + id); SKILL_SCHOOL[id] = r[0]; }); });

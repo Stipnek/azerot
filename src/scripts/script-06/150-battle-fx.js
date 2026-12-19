@@ -25,9 +25,9 @@
     const m = {}, put = function (school, ids) { ids.split(' ').forEach(function (id) { m[id] = school; }); };
     put('holy', 'flash hshock holylight consecrate pconsecrate layhands righteous crusader seal holyshield rf hoj judgement pjudgement hammer divinefavor smiteh holyfire renew prayer holynova lesserheal pws powerinf');
     put('nature', 'rejuv regrowth htouch tranq wrath entangle hurricane innervate regen serpent wyvern deadlypoison');
-    put('arcane', 'moonfire starfire arcexplosion counterspell arcpower pom missiles blink evocation arcint magearmor arcshot volley');
-    put('fire', 'fireball scorch fireblast combustion flamestrike pyroblast blastwave immotrap explotrap searing immolate conflag rainfire hellfire soulfire pfireball pfireshield');
-    put('frost', 'frostbolt icebarrier cone blizzard frostnova iceblock coldsnap frostarmor icearmor freezetrap frosttrap');
+    put('arcane', 'moonfire starfire arcexplosion counterspell arcpower pom missiles blink evocation arcint magearmor arcshot volley polymorph manashield amplifymagic dampenmagic removecurse slowfall detectmagic conjurewater conjurefood manaagate manajade manacitrine manaruby');
+    put('fire', 'fireball scorch fireblast combustion flamestrike pyroblast blastwave fireward immotrap explotrap searing immolate conflag rainfire hellfire soulfire pfireball pfireshield');
+    put('frost', 'frostbolt icebarrier cone blizzard frostnova iceblock coldsnap frostarmor icearmor frostward freezetrap frosttrap');
     put('shadow', 'mindflay swp mindblast vampembrace pscream shadowbolt agony deathcoil shadowburn corruption drainlife drainsoul siphon doom weakness elements cshadow howl fear lifetap darkpact amplify healthfunnel demonskin demonarmor feldom ptorment psuffering pconsume plash pseduction pspelllock ptainted');
     return m;
   })();

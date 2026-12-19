@@ -4,17 +4,21 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-19)
 
-- main = `fe18fcd`: #155 merged and published («Publish Azerot» success; the live site itself not opened). A hero's turn plays in its own seconds, x1 = real time 1:1, x2–x8 speed up; white hits at weapon speed; same-second actions one after another; `?testspeed=N` for tests. Records: [evidence/battle-realtime-2026-12-18.md](evidence/battle-realtime-2026-12-18.md) (#154, battle seconds in the engine), [evidence/battle-turn-display-2026-12-19.md](evidence/battle-turn-display-2026-12-19.md) (#155).
-- Owner 2026-12-19: enemy and pet turns in their own seconds, like the hero turn — **mandatory, later**: [battle-enemy-seconds-2026-12-19.md](battle-enemy-seconds-2026-12-19.md) (plan, length estimate: about twice as long). Х27 (paladin seal) — not fixed, owner decision.
-- Battle browser tests that do not measure real seconds run with `combined.html?testspeed=64` (`script-06/230`). A new battle browser test should do the same unless it checks x1–x8 timing.
+- main = `96d334f` (#155 merged and published).
+- Branch `claude/brave-planck-mzy6hn` (from `96d334f`): **Э7 mage part 2** — the rest of the Classic 1.12 trainer list. PR open, **waiting for the owner's «да» after phone screenshots; do not merge without it**. Record: [evidence/stat-01-mage-2-2026-12-19.md](evidence/stat-01-mage-2-2026-12-19.md).
+  - Generator: 16 chains in `SPELL_CHAINS`, numbers in `mage_numbers` (`secs`, `restore`, `school`, `drain`, `taken`/`heal`); `--check` clean, only `classic-spells.json` changed.
+  - `010` `MAGE_TRAINER` 32 skills (no teleports/portals). `226`: Counterspell (off GCD, non-boss caster, silence 10 s), Polymorph after Frost Nova (`stun` + `brk` + `poly`, 2–3 foes, beast/humanoid, not boss/target, no hero DoTs), Mana Shield (`drain`), Fire/Frost Ward (shared cd, reflect from talents, `120`), Remove Lesser Curse, mana gem (`mageGemUse`, called from `170` like the healthstone).
+  - Х26 resolved: `heroDotted` (`130`) — Polymorph and priest Shackle never pick a target with the party's own DoTs.
+  - Acceptance: mage worst spec below 70% on no level (was 3); other classes row for row. Fingerprint: 83 of 300 rows changed, all with a mage. `class-rules-known.json`: 195 entries `STAT01-E7M2`.
 
 ## Next
 
-1. Э7 mage part 2 (owner: next task). Scope from the previous handoff: Polymorph (like Shackle: `brk`/`shackleUp`), Counterspell (like Shield Bash / Pummel), Mana Gem (like the healthstone: below 35% mana, once a fight, only the mage — BoP, Unique), Conjure Water/Food (book only; water is Э9), Mana Shield, Fire/Frost Ward, Amplify/Dampen Magic, Remove Lesser Curse, Slow Fall, Detect Magic (book, out of combat); PLAN Х26 (control on a burning target) together with Polymorph.
-2. Enemy and pet turns in seconds (after mage part 2 unless the owner reorders).
+1. Owner review of mage part 2 (screenshots sent); answer the open questions below; merge only on «да».
+2. Enemy and pet turns in seconds ([battle-enemy-seconds-2026-12-19.md](battle-enemy-seconds-2026-12-19.md)) — after mage part 2 unless the owner reorders.
 3. Druid, rogue (Э7); Э8, Э9 after.
 
 ## Open owner questions
 
-1. Place of «enemy turns in seconds» in the queue (proposed: right after mage part 2).
-2. Still open: PLAN Х24, Х25, Х26 (Х26 — with Polymorph in mage part 2).
+1. Amplify Magic / Dampen Magic: Classic gives no autobattle answer. Proposed: Dampen Magic on the mage the whole fight when an enemy caster is present; Amplify — not used. Or keep both book-only (current). Magic Attunement stays unavailable until then.
+2. Х28: hunter Scare Beast does not use `heroDotted` (rule 13) — fix in a small PR?
+3. Place of «enemy turns in seconds» in the queue (proposed: right after mage part 2). Still open: PLAN Х24, Х25.
