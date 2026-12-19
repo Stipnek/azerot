@@ -184,4 +184,14 @@ ok('owner 2026-12-17: Distracting Shot pulls an enemy off a healer, never off th
   delete B.ENEMIES.__natureBoss; B.ENCOUNTERS.__hu.enemies = ['riverpawRunt', 'riverpawRunt'];
 });
 
+ok('X28: Scare Beast — like Polymorph and Shackle (X26), never on a beast with a hero DoT (damage would break it at once)', () => {
+  const run = dot => { const st = battle([hunter(20)], 7, ['timberWolf', 'timberWolf']), h = st.heroes[0], [a, b] = st.enemies;
+    for (const e of [a, b]) { e.near = null; e.approach = 2; e.hp = e.maxHp = 5000; } a.hp = 4000;
+    if (dot) b.effects.push({ kind: 'dot', mult: 1, sec: 15, dur: 15, src: h.id, skill: 'serpent', name: 'Укус змеи' });
+    h.openerDone = true; st.heroes.forEach(x => { x.tm = x === h ? 2000 : 0; }); (st.pets || []).forEach(x => { x.tm = 0; }); st.enemies.forEach(e => { e.tm = 0; });
+    return B.step(st).filter(x => x.t === 'skill' && x.src === h.id).map(x => x.skill); };
+  assert.ok(run(false).includes('scarebeast'), 'without a DoT the hunter scares the second beast as before');
+  assert.ok(!run(true).includes('scarebeast'), 'no Scare Beast on a beast with a hero DoT');
+});
+
 console.log('Hunter Classic passed:', n, 'groups');

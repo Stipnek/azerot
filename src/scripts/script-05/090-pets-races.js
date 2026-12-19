@@ -173,7 +173,7 @@
       }
       case 'succubus': {
         const t = target(), r = rankOf('pseduction');
-        const w = r && foes.length > 1 ? foes.filter(function (e) { return e !== t && free(e) && creatureOf(e) === 'humanoid'; }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* только гуманоиды; не цель отряда — урон снимает */
+        const w = r && foes.length > 1 ? foes.filter(function (e) { return e !== t && free(e) && creatureOf(e) === 'humanoid' && !heroDotted(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* только гуманоиды; не цель отряда и без ДоТов героев (Х28) — урон снимает */
         if (w && usep('pseduction', r)) { addEffect(w, { kind: 'stun', sec: r.secs * M('pseduction'), brk: true, src: p.id, name: SKILLS.pseduction.name, icon: SKILLS.pseduction.icon }); emit(st, { t: 'debuff', tgt: w.id }); }
         const l = rankOf('plash');
         if (l && usep('plash', l)) spell('plash', l, target(), 'magic');
