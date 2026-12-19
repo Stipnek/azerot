@@ -92,7 +92,10 @@
       tg.forEach(function (id) { if (toks[id]) toks[id].tc.classList.remove('tgt', 'ally'); });
     };
   }
-  function delay() { return 600 / speed; }
+  /* Пауза между действиями — одна для всех (владелец 2026-12-19, «везде консистент»): между действиями хода и между ходами разных бойцов —
+     0,3 с хода, на x2–x8 — не меньше 0,15 с на экране. */
+  function actionGap() { return Math.max(0.3, 0.15 * Math.min(speed, 8)); }
+  function delay() { return actionGap() / speed * 1000; }
   function schedule(ms) { clearTimeout(timer); if (paused || playing || !st || st.over) return; timer = setTimeout(tick, ms === undefined ? delay() : ms); }
   /* Ход показывается по частям: сначала мигает квадратик того, что сейчас будет (и подсвечивается цель),
      короткая пауза, потом анимация и удар. У героя сначала автоатака, потом умение; у врага его действие. */
@@ -198,7 +201,7 @@
     const hp = {}; st.heroes.concat(st.pets, st.enemies).forEach(function (u) { hp[u.id] = hpSeen[u.id] !== undefined ? hpSeen[u.id] : u.hp; });
     hpView = hp;
     const chan = {}, items = [], HOLD = 500; /* баннер с уроном виден не меньше 0,5 с на x1 (на x2–x8 — быстрее, как всё время хода) */
-    const GAP = Math.max(0.3, 0.15 * Math.min(speed, 8)); /* действия одной секунды — друг за другом, не меньше 0,3 с хода (на x8 — 0,15 с на экране), владелец 2026-12-19 */
+    const GAP = actionGap(); /* действия одной секунды — друг за другом (владелец 2026-12-19) */
     let first = true, shownAt = -Infinity;
     const apply = function (p, x) {
       const evsP = x.view ? x.view.evs : p.evs, head = first ? pre : [actEv]; first = false;

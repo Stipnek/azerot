@@ -125,14 +125,14 @@
   AZ_ASSET_REGISTRY.assets["skill:piercinghowl"] = { name: "Пронзительный вой", icon: "spell_shadow_deathscream", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_deathscream.jpg', category: "active", verified: false };
   AZ_ASSET_REGISTRY.assets["talent:flurry"] = { name: "Шквал", icon: "ability_ghoulfrenzy", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_ghoulfrenzy.jpg', category: "passive", verified: false };
   AZ_ASSET_REGISTRY.assets["skill:sweeping"] = { name: "Размашистые удары", icon: "ability_rogue_slicedice", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_slicedice.jpg', category: "active", verified: false };
-  AZ_ASSET_REGISTRY.assets["auto:druid:bear"] = { name: "Удар лапой", icon: "ability_racial_bearform", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_racial_bearform.jpg', category: "auto", verified: false };
+  AZ_ASSET_REGISTRY.assets["auto:druid:bear"] = { name: B.AUTO_NAME.melee, icon: "ability_racial_bearform", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_racial_bearform.jpg', category: "auto", verified: false };
   const AZ_REFS = new WeakMap();
   function registerAz(obj,key) { if(obj && AZ_ASSET_REGISTRY.assets[key]) AZ_REFS.set(obj,key); }
   Object.keys(B.SKILLS).forEach(function(id) { registerAz(B.SKILLS[id],'skill:'+id); });
   Object.keys(B.AUTO).forEach(function(cls) { registerAz(B.AUTO[cls],'auto:'+cls); });
   registerAz(B.AUTO_DEFAULT,'auto:default');
   /* Bug hunt 2026-11-28: the training mage, priest and warlock staff swing uses the Classic staff icon (the druid staff), not an emoji. */
-  AZ_ASSET_REGISTRY.assets['auto:training-staff'] = { name: 'Удар посохом', icon: 'inv_staff_08', url: 'https://wow.zamimg.com/images/wow/icons/large/inv_staff_08.jpg', category: 'auto', verified: false };
+  AZ_ASSET_REGISTRY.assets['auto:training-staff'] = { name: B.AUTO_NAME.melee, icon: 'inv_staff_08', url: 'https://wow.zamimg.com/images/wow/icons/large/inv_staff_08.jpg', category: 'auto', verified: false };
   registerAz(B.autoOf('mage', null), 'auto:training-staff');
   /* Bug hunt 2026-11-28, finding 1.2: Classic icons for whole-fight effects shown in the hero tab. */
   AZ_ASSET_REGISTRY.assets['effect:frostarmor'] = { name: 'Морозный доспех', icon: 'spell_frost_frostarmor02', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_frost_frostarmor02.jpg', category: 'passive', verified: false };

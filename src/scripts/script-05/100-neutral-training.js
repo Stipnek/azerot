@@ -24,7 +24,7 @@
      у кастеров главный урон — заклинание (75–85%), автоатака — слабый удар посохом вблизи вместо жезла. auto — множитель автоатаки.
      Подобрано scripts/sim_campaign.cjs и scripts/sim_early.cjs. Таблица открыта как Battle.neutralTraining.shape для симуляторов. */
   const TRAINING_SHAPE = {warrior:{auto:3},paladin:{auto:3},rogue:{auto:3},hunter:{auto:3},druid:{auto:1},priest:{auto:1},mage:{auto:1},warlock:{auto:1}}; /* владелец 2026-12-13: учебного набора нет — множители умений ×0,5/×1,2 убраны, заклинания по рангам Classic; auto у героев Classic не действует (белые удары Classic); множитель питомца снят в Э7 К2 (тело Classic, 090) */
-  const TRAINING_STAFF = { name: 'Удар посохом', icon: '🪵', type: 'phys' };
+  const TRAINING_STAFF = { name: AUTO_NAME.melee, icon: '🪵', type: 'phys' };
   /* Сила подобрана scripts/sim_early.cjs: с умеренными значениями кастеры против двух врагов близки к бойцам ближнего боя (основной вклад — сближение). */
   const TRAINING_WARDS = {
     druid: { level: 1, armor: 0.04, name: 'Знак дикой природы', icon: '🍃' } }; /* шаг 4: у жреца оберега нет — «Слово силы: Щит» с 6 у тренера (CLASS-01); чернокнижник (Э7): Шкура демона Classic — 229, WARLOCK_PERMANENT; маг (Э7): Морозный доспех Classic — 226, magePermanent */

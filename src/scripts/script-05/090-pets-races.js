@@ -7,15 +7,15 @@
      в ходах — вверх (12 с = 2 хода). Тип: imp — заклинатель (Огненная стрела, ближнего боя нет: держится на расстоянии), остальные — ближний бой. */
   const PETS = {
     imp: { name: 'Бес', icon: '👿', type: 'magic', skills: ['pfireball', 'pfireshield'], auto: { name: 'Огненная стрела', icon: '🔥' } },
-    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'psuffering', 'pconsume'], auto: { name: 'Удар', icon: '🖐️' } },
-    felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: 'Укус', icon: '🦷' } },
-    succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: 'Хлыст', icon: '〰️' } },
+    voidwalker: { name: 'Демон Бездны', icon: '👹', type: 'phys', skills: ['ptorment', 'psuffering', 'pconsume'], auto: { name: AUTO_NAME.melee, icon: '🖐️' } },
+    felhunter: { name: 'Охотник Скверны', icon: '🐕', type: 'phys', skills: ['ptainted', 'pspelllock'], auto: { name: AUTO_NAME.melee, icon: '🦷' } },
+    succubus: { name: 'Суккуб', icon: '😈', type: 'phys', skills: ['pseduction', 'plash'], auto: { name: AUTO_NAME.melee, icon: '〰️' } },
     /* Питомцы охотника (владелец 2026-12-17, PET-01): четыре семейства 1.12 с умениями своей линии навыков Classic (Рывок и Пикирование —
        только скорость бега, в автобое без дела). Тело одно (pet_levelstats 1), модификаторы семейства — classic-pets.json, mods. */
-    turtle: { name: 'Черепаха', icon: '🐢', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'pshell'], auto: { name: 'Удар', icon: '🦷' } },
-    cat: { name: 'Кошка', icon: '🐈', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'pclaw', 'pprowl'], auto: { name: 'Удар', icon: '🦷' } },
-    wolf: { name: 'Волк', icon: '🐺', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'phowl'], auto: { name: 'Укус', icon: '🦷' } },
-    owl: { name: 'Сова', icon: '🦉', type: 'phys', hunter: true, skills: ['pgrowl', 'pclaw', 'pscreech'], auto: { name: 'Удар', icon: '🦷' } },
+    turtle: { name: 'Черепаха', icon: '🐢', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'pshell'], auto: { name: AUTO_NAME.melee, icon: '🦷' } },
+    cat: { name: 'Кошка', icon: '🐈', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'pclaw', 'pprowl'], auto: { name: AUTO_NAME.melee, icon: '🦷' } },
+    wolf: { name: 'Волк', icon: '🐺', type: 'phys', hunter: true, skills: ['pgrowl', 'pbite', 'phowl'], auto: { name: AUTO_NAME.melee, icon: '🦷' } },
+    owl: { name: 'Сова', icon: '🦉', type: 'phys', hunter: true, skills: ['pgrowl', 'pclaw', 'pscreech'], auto: { name: AUTO_NAME.melee, icon: '🦷' } },
   };
   const PET_GCD = 1.5;
   /* Уровень, с которого питомец есть: классовый квест Classic, дающий призыв (quest_template; бес 1, демон Бездны 10, суккуб 20,

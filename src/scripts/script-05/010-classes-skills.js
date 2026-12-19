@@ -1,4 +1,8 @@
   const ROLE_NAMES = { tank: 'Танк', heal: 'Лекарь', dd: 'Боец' };
+  /* Белые удары называются, как в Classic 1.12 (владелец 2026-12-19: одинаково у всех): ближний бой — «Атака» (6603 Attack), лук, ружьё,
+     арбалет — «Автоматическая стрельба» (75 Auto Shot), жезл — «Выстрел» (5019 Shoot). Значки остаются по оружию. Один источник: AUTO (130),
+     автоатаки специализаций (здесь), учебный посох (100), питомцы (090). */
+  const AUTO_NAME = Object.freeze({ melee: 'Атака', shot: 'Автоматическая стрельба', wand: 'Выстрел' });
 
   /* Охотник 1.12 (Э7, владелец 2026-12-17): умения тренера Classic с уровнями MaNGOS Zero npc_trainer (scripts/data/classic-class-trainers.json),
      Воскрешение питомца — классовый квест на 10. Ранги и числа — src/generated/classic-spells.json (build_hunter_spells). Не переносятся (нет механики
@@ -37,7 +41,7 @@
         prot: { name: 'Защита', role: 'tank', hp: 1456, atk: 75, armor: 0.35, spd: 100, crit: 0.08, threat: 3, type: 'phys', passives: [{ id: 'deflect', name: 'Отражение', icon: '🤺', text: '+5% к шансу парировать физический удар (с Парированием тренера — 10%); парирование открывает Реванш.' }, { id: 'protblock', name: 'Блок', icon: '🛡️', text: 'Со щитом 5% шанс блока физического удара: −(блок щита + Сила / 20 − 1) урона, открывает Реванш.' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'shieldbash', 'demoshout', 'revenge', 'mockingblow', 'shieldblock', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'wall', 'slam', 'intercept', 'berserkerrage', 'whirlwind', 'pummel', 'recklessness'] },
         arms: { name: 'Оружие', role: 'dd', hp: 1150, atk: 116, armor: 0.30, spd: 105, crit: 0.12, threat: 1, type: 'phys', passives: [{ id: 'deepwounds', name: 'Глубокие раны', icon: '🩸', text: 'Критический удар вешает на врага кровотечение на 3 хода' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam', 'intercept', 'berserkerrage', 'whirlwind', 'pummel', 'recklessness'] },
         fury: { name: 'Неистовство', role: 'dd', hp: 1080, atk: 168, armor: 0.24, spd: 100, crit: 0.14, threat: 1, type: 'phys', fury: true,
-          auto: { name: 'Удар двумя мечами', icon: '⚔️', type: 'phys', hits: 2 },
+          auto: { name: AUTO_NAME.melee, icon: '⚔️', type: 'phys', hits: 2 },
           passives: [{ id: 'furyladder', name: 'Неистовство', icon: '😡', text: 'Скорость растёт ступенями с потерянным ХП, до +60%' }], skills: ['heroicstrike', 'rend', 'charge', 'thunder', 'hamstring', 'bloodrage', 'taunt', 'sunder', 'overpower', 'demoshout', 'revenge', 'mockingblow', 'disarm', 'cleave', 'retaliation', 'intimshout', 'execute', 'challshout', 'slam', 'intercept', 'berserkerrage', 'whirlwind', 'pummel', 'recklessness'] },
       } },
     paladin: { name: 'Паладин', icon: '🔨', def: 'holy',
@@ -48,12 +52,12 @@
       } },
     druid: { name: 'Друид', icon: '🐻', def: 'bear',
       specs: {
-        bear: { name: 'Медведь', role: 'tank', hp: 1650, atk: 70, armor: 0.33, spd: 95, crit: 0.08, threat: 3, type: 'phys', auto: { name: 'Удар лапой', icon: '🐾', type: 'phys' }, passives: [{ id: 'thickhide', name: 'Толстая шкура', icon: '🐻', text: '+10% к броне' }], skills: ['maul', 'swipe', 'roar', 'regen', 'htouch'] },
+        bear: { name: 'Медведь', role: 'tank', hp: 1650, atk: 70, armor: 0.33, spd: 95, crit: 0.08, threat: 3, type: 'phys', auto: { name: AUTO_NAME.melee, icon: '🐾', type: 'phys' }, passives: [{ id: 'thickhide', name: 'Толстая шкура', icon: '🐻', text: '+10% к броне' }], skills: ['maul', 'swipe', 'roar', 'regen', 'htouch'] },
         resto: { name: 'Исцеление', role: 'heal', hp: 900, atk: 40, armor: 0.15, spd: 103, crit: 0.08, threat: 1, type: 'magic', heal: 156, passives: [{ id: 'giftnature', name: 'Дар природы', icon: '🌿', text: '+10% к лечению' }], skills: ['rejuv', 'regrowth', 'entangle', 'innervate'] },
         cat: { name: 'Сила зверя', role: 'dd', hp: 1000, atk: 105, armor: 0.22, spd: 108, crit: 0.12, threat: 1, type: 'phys', combo: 5,
-          auto: { name: 'Удар лапой', icon: '🐾', type: 'phys' },
+          auto: { name: AUTO_NAME.melee, icon: '🐾', type: 'phys' },
           passives: [{ id: 'primalfury', name: 'Первобытная ярость', icon: '🐾', text: 'Критический удар даёт лишнее очко комбо' }], skills: ['shred', 'rake', 'rip', 'bite', 'htouch'] },
-        balance: { name: 'Баланс', role: 'dd', hp: 880, atk: 124, armor: 0.15, spd: 104, crit: 0.11, threat: 1, type: 'magic', auto: { name: 'Удар посохом', icon: '🪵', type: 'phys', ranged: true }, passives: [{ id: 'natgrace', name: 'Благодать природы', icon: '🍃', text: 'После критического удара +30% к скорости на 1 ход' }], skills: ['wrath', 'moonfire', 'starfire', 'hurricane', 'entangle', 'htouch'] },
+        balance: { name: 'Баланс', role: 'dd', hp: 880, atk: 124, armor: 0.15, spd: 104, crit: 0.11, threat: 1, type: 'magic', auto: { name: AUTO_NAME.melee, icon: '🪵', type: 'phys', ranged: true }, passives: [{ id: 'natgrace', name: 'Благодать природы', icon: '🍃', text: 'После критического удара +30% к скорости на 1 ход' }], skills: ['wrath', 'moonfire', 'starfire', 'hurricane', 'entangle', 'htouch'] },
       } },
     priest: { name: 'Жрец', icon: '✨', def: 'holy',
       specs: {
@@ -75,12 +79,12 @@
       specs: {
         mm: { name: 'Стрельба', role: 'dd', hp: 920, atk: 95, armor: 0.15, spd: 115, crit: 0.12, threat: 1, type: 'phys', skills: HUNTER_TRAINER.map(function (r) { return r[0]; }) },
         bm: { name: 'Повелитель зверей', role: 'dd', hp: 940, atk: 118, armor: 0.15, spd: 112, crit: 0.12, threat: 1, type: 'phys', skills: HUNTER_TRAINER.map(function (r) { return r[0]; }) },
-        surv: { name: 'Выживание', role: 'dd', hp: 980, atk: 95, armor: 0.18, spd: 110, crit: 0.12, threat: 1, type: 'phys', auto: { name: 'Удар', icon: '🗡️', type: 'phys' }, skills: HUNTER_TRAINER.map(function (r) { return r[0]; }) },
+        surv: { name: 'Выживание', role: 'dd', hp: 980, atk: 95, armor: 0.18, spd: 110, crit: 0.12, threat: 1, type: 'phys', auto: { name: AUTO_NAME.melee, icon: '🗡️', type: 'phys' }, skills: HUNTER_TRAINER.map(function (r) { return r[0]; }) },
       } },
     rogue: { name: 'Разбойник', icon: '🗡️', def: 'combat',
       specs: {
         combat: { name: 'Бой', role: 'dd', hp: 950, atk: 147, armor: 0.18, spd: 110, crit: 0.15, threat: 1, type: 'phys', combo: 5,
-          auto: { name: 'Удар кинжалами', icon: '🔪', type: 'phys', hits: 2 },
+          auto: { name: AUTO_NAME.melee, icon: '🔪', type: 'phys', hits: 2 },
           passives: [{ id: 'dualwield', name: 'Владение двумя руками', icon: '⚔️', text: 'Автоатака бьёт дважды, общий урон автоатаки на 25% больше' }],
           skills: ['sinister', 'eviscerate', 'sliceanddice', 'flurry'] },
         assn: { name: 'Ликвидация', role: 'dd', hp: 940, atk: 150, armor: 0.16, spd: 110, crit: 0.15, threat: 1, type: 'phys', combo: 5,
