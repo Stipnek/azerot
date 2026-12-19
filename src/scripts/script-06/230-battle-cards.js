@@ -184,9 +184,13 @@
     $('pause').textContent = paused ? 'Продолжить' : 'Пауза';
     if (!paused) schedule(200); else clearTimeout(timer);
   });
+  /* Скорость для тестов (владелец 2026-12-19: «тесты x32 или выше, главное быстро»): адрес с ?testspeed=N — бой всегда на скорости N (до 256),
+     кнопки x1–x8 её не меняют. Игроку этот адрес не показывается. */
+  const TEST_SPEED = Math.min(256, Math.max(0, Number(new URLSearchParams(location.search).get('testspeed')) || 0));
+  if (TEST_SPEED) speed = TEST_SPEED;
   document.querySelectorAll('[data-speed]').forEach(function (b) {
     b.addEventListener('click', function () {
-      speed = Number(b.dataset.speed);
+      speed = TEST_SPEED || Number(b.dataset.speed);
       document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       if (st && !st.over && !paused) schedule();
     });

@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port  # battle at test speed (script-06/230)
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-numbers'); out.mkdir(parents=True, exist_ok=True)
 coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1},

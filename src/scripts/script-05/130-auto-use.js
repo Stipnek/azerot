@@ -211,6 +211,16 @@
     autoAttack(st, u, { secs: left }); if (u.extraAuto) { u.extraAuto = false; autoAttack(st, u, { secs: left }); }
     u.clock = TURN_SEC;
   }
+  /* Секунды одного белого удара или выстрела — как их считает classicHit (120) и wandShot: оружие дальнего боя у стреляющего (у охотника — с
+     ускорением выстрелов), облик друида, основная рука. Расчёт боя этим не пользуется: показ разносит белые удары хода по этим секундам (script-06/170). */
+  function autoSwingSec(h) {
+    const c = h && h.classic; if (!c || h.pet) return CLASSIC.UNARMED.speed;
+    const a = heroAuto(h);
+    if (hasWand(h) && a.ranged) return c.ranged.speed;
+    if (c.form) return CLASSIC.FERAL_SPEED[c.form];
+    if (c.shoots && c.ranged) return c.ranged.speed / (h.cls === 'hunter' ? hunterHaste(h) : 1);
+    return mainSpeed(h);
+  }
   function autoAttack(st, h, opt) {
     if (h.hp <= 0 || !alive(st.enemies).length) return false;
     if (st.pal && paladinNoAttack(h)) return false; /* под Божественной защитой и Благословением защиты оружием не бьют (Classic) */
