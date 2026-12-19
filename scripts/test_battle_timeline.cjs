@@ -1,0 +1,127 @@
+'use strict';
+// Battle seconds (owner 2026-12-18, real-time battle, PR 1): every battle event carries `at`, seconds from the start of the battle on one
+// timeline (src/scripts/script-05/125-battle-clock.js). The stamps are data only: the fight itself is pinned by test_arms_proto.cjs
+// (flag-off fingerprint) and by sim_player_path.cjs. Here: the stamps are plausible — a hero without haste turns every 6 s, an enemy every
+// 6 s × 100 / speed; a cast of X seconds deals its effect X seconds after it starts; channel ticks come every duration / ticks; every
+// action of a hero's turn starts inside its 6 s; time never goes back for one participant.
+const assert = require('node:assert/strict');
+const B = require('./lib_engine_load.cjs')();
+const { green } = require('./lib_green_outfit.cjs');
+let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
+const EPS = 1e-6, near = (a, b, m) => assert.ok(Math.abs(a - b) < 2e-3, m + ': ' + a + ' vs ' + b);
+
+/* One battle: events with the actor of their step and whether they come after its 'act' (startTurn ticks come before). */
+function run(opts, max) {
+  const st = B.createBattle(opts), rows = []; let g = 0, cur = null, acted = false;
+  while (!st.over && g++ < (max || 6000)) for (const e of B.step(st)) {
+    if (e.t === 'turn') { cur = e.id; acted = false; } if (e.t === 'act') acted = true;
+    rows.push({ e, cur, acted, rate: e.t === 'turn' ? st.clockUnit.secRate : undefined }); /* secRate: 100 / скорость в начале хода */
+  }
+  return { st, rows };
+}
+const dummy = (cls, spec, level, extra) => run({ party: green([Object.assign({ cls, spec, level, main: true, race: 'human' }, extra || {})]), main: cls, level, encounter: 'test', seed: 77, test: { mode: 'dps', level, count: 1, limit: 30 } });
+const specs = []; for (const c of Object.keys(B.CLASSES)) for (const s of Object.keys(B.CLASSES[c].specs)) specs.push([c, s]);
+const pet = c => c === 'hunter' ? 'wolf' : c === 'warlock' ? 'voidwalker' : null;
+const party = (i, lv) => green([specs[i], specs[(i + 5) % specs.length], specs[(i + 11) % specs.length]].map(([c, s], k) => ({ cls: c, spec: s, level: lv, main: !k, pet: pet(c) })));
+const battles = [];
+for (const [enc, lv] of [['daily_wf_coast', 15], ['vancleef', 19], ['dw_nightwatch', 30], ['dw_nightwatch', 60]]) for (let i = 0; i < specs.length; i++) battles.push(run({ encounter: enc, level: lv, main: specs[i][0], seed: i * 131 + lv, party: party(i, lv) }));
+
+ok('every event has a battle second, a number from 0 up', () => {
+  for (const { rows } of battles) for (const { e } of rows) assert.ok(typeof e.at === 'number' && Number.isFinite(e.at) && e.at >= 0, JSON.stringify(e));
+});
+
+ok('one tick of readiness is 0.6 s: a hero without haste turns every 6 s, an enemy every 6 s × 100 / speed', () => {
+  assert.equal(B.BATTLE_TICK_SEC, 0.6);
+  let heroGaps = 0, foeGaps = 0;
+  for (const { st, rows } of battles) {
+    /* Gaps between two turns that both start at the unit's own speed (no haste, slow, Flurry or Enrage around them). */
+    const turns = {}; rows.forEach(r => { if (r.e.t === 'turn') (turns[r.e.id] = turns[r.e.id] || []).push(r); });
+    const gaps = (u, sec) => { const t = turns[u.id] || []; let c = 0; for (let k = 1; k < t.length; k++) { if (Math.abs(t[k].rate - 100 / u.spd) > 1e-9 || Math.abs(t[k - 1].rate - 100 / u.spd) > 1e-9) continue; near(t[k].e.at - t[k - 1].e.at, sec, u.name + ' turn gap'); c++; } return c; };
+    for (const h of st.heroes) if (!h.pet && !h.dummy && ['priest', 'mage', 'warlock', 'paladin', 'hunter'].includes(h.cls)) heroGaps += gaps(h, 6); /* warrior, rogue, druid: Flurry and haste between turns */
+    for (const e of st.enemies) if (!e.flags.enraged) foeGaps += gaps(e, 6 * 100 / e.spd);
+  }
+  assert.ok(heroGaps > 500 && foeGaps > 200, heroGaps + ' / ' + foeGaps);
+});
+
+ok('time never goes back for one participant: its own turn and its channel ticks', () => {
+  let checked = 0;
+  for (const { rows } of battles) {
+    const last = {};
+    for (const { e, cur, acted } of rows) {
+      const who = e.chan ? e.src : acted && (e.src === cur || e.id === cur) ? cur : null;
+      if (!who) continue;
+      assert.ok(e.at >= (last[who] || 0) - EPS, who + ' ' + e.t + ' at ' + e.at + ' after ' + last[who]);
+      last[who] = e.at; checked++;
+    }
+  }
+  assert.ok(checked > 8000, String(checked));
+});
+
+/* A cast ends at most its own length later than it would (pushback, Spell::Delayed, is capped at the cast time: spendTime, 130).
+   The one known exception (engine, not the stamps): the paladin AI judges and puts the seal back up in one decision (227 judge + sealUp),
+   and the 6 s budget is checked before a decision, so a seal right after Judgement can start up to 1.5 s past the turn. */
+const SEALS = ['crusader', 'sealcrusader', 'seallight', 'sealwisdom', 'sealjustice', 'seal'];
+ok('a hero turn: every action starts inside its 6 s (but a paladin seal right after Judgement); a cast that does not fit ends in the next turn', () => {
+  let casts = 0, acts = 0, seals = 0;
+  for (const { st, rows } of battles) {
+    const start = {}, rate = {}, prev = {};
+    for (const { e, cur, acted, rate: r } of rows) {
+      if (e.t === 'turn') { start[e.id] = e.at; rate[e.id] = r; prev[e.id] = null; }
+      if (e.t !== 'skill' || !acted || e.src !== cur) continue;
+      const h = st.heroes.find(x => x.id === cur); if (!h || h.pet) continue;
+      const off = (e.at - start[cur]) / rate[cur]; acts++;
+      if (off >= 6 - EPS && h.cls === 'paladin' && SEALS.includes(e.skill) && prev[cur] && prev[cur].skill === 'judgement' && off < 6 + 1.5 + EPS) seals++;
+      else assert.ok(off < 6 - EPS, h.cls + ' ' + e.skill + ' starts at ' + off);
+      if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * B.castSeconds(h, e.skill) + EPS, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + B.castSeconds(h, e.skill) + ' rate ' + rate[cur]); }
+      prev[cur] = e;
+    }
+  }
+  assert.ok(acts > 2000 && casts > 300 && seals < acts / 100, acts + ' / ' + casts + ' / ' + seals);
+});
+
+ok('a cast of X seconds: the effect comes X seconds after the start (Fireball, Frostbolt, Shadow Bolt on a dummy)', () => {
+  for (const [cls, spec, skill] of [['mage', 'fire', 'fireball'], ['mage', 'frost', 'frostbolt'], ['warlock', 'destro', 'shadowbolt']]) {
+    const { st, rows } = dummy(cls, spec, 30), h = st.heroes[0], X = B.castSeconds(h, skill);
+    assert.ok(X >= 2, skill + ' ' + X);
+    const at = rows.findIndex(r => r.e.t === 'skill' && r.e.skill === skill), s = rows[at].e;
+    near(s.end - s.at, X, skill + ' cast');
+    const hit = rows.slice(at + 1).find(r => r.e.t === 'dmg' && r.e.src === h.id);
+    near(hit.e.at, s.end, skill + ' damage at the end of the cast');
+  }
+});
+
+ok('channel ticks: each at its own second of the channel, every duration / ticks (Arcane Missiles, Blizzard, Mind Flay, Drain Life…)', () => {
+  const seen = {};
+  for (const { st, rows } of battles) {
+    const rate = {};
+    rows.forEach((r, i) => {
+      if (r.e.t === 'turn') rate[r.e.id] = r.rate;
+      const c = r.e; if (c.t !== 'chan') return;
+      const h = st.heroes.find(x => x.id === c.id), endRow = rows.slice(i + 1).find(x => x.e.t === 'chanEnd' && x.e.id === c.id);
+      if (!h || !endRow || endRow.e.cut || c.left < c.dur - EPS || Math.abs(rate[c.id] - 1) > 1e-9) return; /* whole channels of a hero at its own speed */
+      const n = B.chanTicks(h, c.skill);
+      near(c.end - c.at, c.dur, c.skill + ' channel end');
+      const ticks = [...new Set(rows.slice(i + 1, rows.indexOf(endRow)).filter(x => x.e.chan === c.skill && x.e.src === c.id).map(x => x.e.at))];
+      if (ticks.length !== n) return; /* the target died: the rest of the ticks is gone */
+      ticks.forEach((t, k) => near(t - c.at, (k + 1) * c.dur / n, c.skill + ' tick ' + (k + 1)));
+      seen[c.skill] = (seen[c.skill] || 0) + 1;
+    });
+  }
+  for (const k of ['missiles', 'blizzard', 'mindflay', 'drainlife']) assert.ok(seen[k] > 0, k + ' ' + JSON.stringify(seen));
+});
+
+ok('enemy blows and pet actions are stamped at the start of their own turn', () => {
+  let n2 = 0;
+  for (const { st, rows } of battles) {
+    const start = {};
+    for (const { e, cur, acted } of rows) {
+      if (e.t === 'turn') start[e.id] = e.at;
+      const u = cur && (st.enemies.find(x => x.id === cur) || (st.pets || []).find(x => x.id === cur));
+      if (!u || !acted || e.chan || e.src !== cur) continue;
+      near(e.at, start[cur], u.name + ' ' + e.t); n2++;
+    }
+  }
+  assert.ok(n2 > 1500, String(n2));
+});
+
+console.log(n + ' checks passed');
