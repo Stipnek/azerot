@@ -67,7 +67,13 @@
   function clocked(h) { return !!h && h.inTurn && h.side === 'hero' && !h.pet && !h.dummy; }
   function turnLeft(h) { return TURN_SEC - (h.clock || 0); }
   /* Начало хода героя: часы — с долга прошлого хода. */
-  function heroClockStart(st, h) { if (h.chan) chanHits(st, h); h.clock = h.debt || 0; h.debt = 0; h.inTurn = true; h.turnStep = 0; h.effAt = h.clock; if (h.chan) chanRun(st, h, Math.min(TURN_SEC, h.clock)); }
+  /* Оглушение короче хода (умения врагов Classic, 165) отнимает у героя начало хода: часы — с конца оглушения, белые удары — тоже. */
+  function heroClockStart(st, h) {
+    if (h.chan) chanHits(st, h); h.clock = h.debt || 0; h.debt = 0; h.inTurn = true; h.turnStep = 0;
+    const sc = stunCover(h) * TURN_SEC;
+    if (sc > 1e-9 && sc < TURN_SEC - 1e-9) { h.clock = Math.max(h.clock, sc); if (!spellCaster(h)) h.swingDebt = Math.max(h.swingDebt || 0, sc); log(st, h.name + ': оглушение отнимает ' + Math.round(sc * 10) / 10 + ' с хода', 'info'); }
+    h.effAt = h.clock; if (h.chan) chanRun(st, h, Math.min(TURN_SEC, h.clock));
+  }
   /* Конец хода: свободное время уходит на перезарядки, лишнее — в долг. */
   function heroClockEnd(h) { if (!h.inTurn) return; if (h.chan) { h.chan.start -= TURN_SEC; h.chan.end -= TURN_SEC; h.chan.gapI = 0; h.chan.gapN = null; } /* канал идёт дальше: время — от начала следующего хода */ if (h.secBase !== undefined) h.secBase += TURN_SEC * h.secRate; /* и секунда боя (125) */ const left = turnLeft(h); if (h.stats) { h.stats.turnSec = (h.stats.turnSec || 0) + TURN_SEC; h.stats.idleSec = (h.stats.idleSec || 0) + Math.max(0, left); } if (left > 0) cdTick(h, left); else h.debt = -left; h.clock = TURN_SEC; h.inTurn = false; }
   /* Действие героя занимает время хода (из use()). Каст со временем у бойца ближнего боя занимает и время замаха (swingDebt). */
@@ -217,9 +223,9 @@
     const c = h && h.classic; if (!c || h.pet) return CLASSIC.UNARMED.speed;
     const a = heroAuto(h);
     if (hasWand(h) && a.ranged) return c.ranged.speed;
-    if (c.form) return CLASSIC.FERAL_SPEED[c.form];
+    if (c.form) return CLASSIC.FERAL_SPEED[c.form] * swingSlowOf(h);
     if (c.shoots && c.ranged) return c.ranged.speed / (h.cls === 'hunter' ? hunterHaste(h) : 1);
-    return mainSpeed(h);
+    return mainSpeed(h) * swingSlowOf(h); /* замедление атаки врагом Classic (165) */
   }
   /* Белые удары врага и питомца в его ходу — для показа (script-06/170, владелец 2026-12-19): расчёт даёт их урон за ход одним событием,
      показ делит его на round(секунды ударов / every) ударов равными долями. from — с какой секунды своего хода боец бьёт (оглушение
@@ -273,7 +279,11 @@
   /* Х26 (владелец 2026-12-18): игрок Classic не вешает контроль, который снимает урон (Превращение, Сковывание нежити), на цель, где тикает ДоТ
      героев: ДоТ тут же снял бы контроль. */
   function heroDotted(e) { return e.effects.some(function (f) { return f.kind === 'dot' && f.src && String(f.src).charAt(0) === 'h'; }); }
-  function freeFoes(st) { const f = alive(st.enemies), free = f.filter(function (e) { return !heldOff(e); }); return free.length ? free : f; }
+  /* Враг Classic в бегстве (165) недосягаем для ближнего боя действующего героя: пока есть другие, герой берёт их. */
+  function freeFoes(st) {
+    const a = alive(st.enemies), cur = st.current ? byId(st, st.current) : null, near = cur ? a.filter(function (e) { return !foeOutOfReach(cur, e, {}, 'phys'); }) : a, f = near.length ? near : a;
+    const free = f.filter(function (e) { return !heldOff(e); }); return free.length ? free : f;
+  }
   /* Мультидот (владелец 2026-12-13, «как лекарь, всем дотерам»): дотер вешает свой дот на цель отряда, а если на ней дот уже есть — на
      другого врага без этого дота, который проживёт дольше половины дота: ХП врага / урон отряда за ход (по бою) ≥ ходов дота / 2.
      Скованных и подконтрольных не трогает (freeFoes); лекарь — только цель отряда. Нет такой цели — null. */
