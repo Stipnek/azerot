@@ -10,11 +10,11 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. Owner answers (evidence «Вопросы владельцу»): pause between turns (keep/remove), x16, pet casts as cast bars. Apply on the same branch, then open ONE PR and merge only after the owner's explicit «да» (merge publishes via `pages.yml`).
-2. Enemy skills from Classic data (Slice 1 step 5) — another chat, after this PR is merged. An enemy skill event with `end` already plays as a cast on its own seconds in `foeTurnParts`; a cast bar for enemies still needs `castFill` (`script-06/130`) to accept non-hero units. Tail Х29 (mind-controlled enemy swing rate, pet casts).
+1. Owner answers (evidence «Вопросы владельцу»): pause between turns (keep/remove), x16. Pet casts as cast bars — owner: no («never was such a thing for demons»). Apply on the same branch, then open ONE PR and merge only after the owner's explicit «да» (merge publishes via `pages.yml`).
+2. Enemy skills from Classic data (Slice 1 step 5) — another chat, after this PR is merged. An enemy skill event with `end` already plays as a cast on its own seconds in `foeTurnParts`; a cast bar for enemies still needs `castFill` (`script-06/130`) to accept non-hero units. Tail Х29 (mind-controlled enemy swing rate).
 3. Druid, rogue (Э7); Э8, Э9 after.
 
 ## Open owner questions
 
-1. The three questions above.
+1. The two questions above, plus the consistency proposals sent 2026-12-19 (one pause rule, one name for white hits).
 2. Still open: PLAN Х24, Х25.
