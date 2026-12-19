@@ -8,8 +8,8 @@ const T = B.neutralTraining;
 const L1 = { warrior: ['heroicstrike'], paladin: ['holylight', 'crusader'], druid: ['wrath', 'htouch'], priest: ['lesserheal', 'smiteh', 'pwf'], mage: ['fireball', 'frostarmor', 'arcint'], hunter: ['raptor'], rogue: ['sinister', 'eviscerate'], warlock: ['shadowbolt', 'demonskin', 'immolate'] };
 for (const [cls, ids] of Object.entries(L1)) assert.deepEqual(JSON.parse(JSON.stringify(T.active(cls, 1))), ids, cls + ' level-1 Classic abilities');
 for (const cls of ['mage', 'priest', 'warlock']) {
-  assert.equal(B.autoOf(cls, null).name, 'Удар посохом'); assert.ok(!B.autoOf(cls, null).ranged, cls + ' staff is melee');
-  assert.equal(B.autoOf(cls, B.CLASSES[cls].def).name, 'Удар жезлом', cls + ' from 15 the spec auto-attack is unchanged');
+  assert.equal(B.autoOf(cls, null).name, B.AUTO_NAME.melee); /* учебный посох — «Атака», как в Classic */ assert.ok(!B.autoOf(cls, null).ranged, cls + ' staff is melee');
+  assert.equal(B.autoOf(cls, B.CLASSES[cls].def).name, B.AUTO_NAME.wand, cls + ' from 15 the spec auto-attack is unchanged');
 }
 // Damage share at level 2 against one enemy, 12 seeds: melee auto-attack is the main damage — 45-95%: on Classic numbers it is 0.7-0.9 at
 // level 2 (owner 2026-12-13: as in WoW; the paladin has no attack spell yet, Heroic Strike is rage-bound); casters with mana never swing the staff (auto share 0).

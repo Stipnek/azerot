@@ -29,10 +29,11 @@ try:
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000); pg.locator('#poly-go').click()
             seen = set()
             for i in range(4):
-                pg.wait_for_function("()=>{const p=document.querySelector('#skillbar .abrow .ab.pre');return p&&!document.querySelector('#skillbar').classList.contains('idle')&&p.dataset.sk!=='atk'}", timeout=30000, polling=20)
-                info = pg.evaluate("""()=>{const row=document.querySelector('#skillbar .abrow'),cells=[...row.querySelectorAll('.ab')],pre=row.querySelector('.ab.pre');
+                # one call: the square of the next skill is lit only ~0.4 s at x1 — read it in the same poll that sees it (Х9, 2026-12-19)
+                info = pg.wait_for_function("""()=>{const row=document.querySelector('#skillbar .abrow'),pre=row&&row.querySelector('.ab.pre');
+                  if(!pre||document.querySelector('#skillbar').classList.contains('idle')||pre.dataset.sk==='atk')return null;const cells=[...row.querySelectorAll('.ab')];
                   return {cells:cells.length,skills:cells.filter(c=>c.dataset.sk).map(c=>c.dataset.sk),auto:!!row.querySelector('[data-sk="auto"]'),pas:!!document.querySelector('#skillbar .pasrow'),
-                    sit:cells.filter(c=>c.classList.contains('sit')).length,last:cells[cells.length-1].classList.contains('sit'),pre:pre.dataset.sk,outline:getComputedStyle(pre).outlineColor}}""")
+                    sit:cells.filter(c=>c.classList.contains('sit')).length,last:cells[cells.length-1].classList.contains('sit'),pre:pre.dataset.sk,outline:getComputedStyle(pre).outlineColor}}""", timeout=30000, polling=20).json_value()
                 assert info['cells'] <= 8 and info['sit'] == 2 and info['last'], info  # owner 2026-12-05: 6 rotation cells + 2 floating cells
                 assert not info['auto'] and not info['pas'], 'no auto-attack cell and no passive row: %s' % info
                 assert info['outline'] == 'rgb(255, 215, 94)', 'gold frame on the next skill: %s' % info

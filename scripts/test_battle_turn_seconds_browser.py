@@ -5,11 +5,15 @@ every skill is seen. Combined build, Chromium, isolated synthetic save. Polygon 
 - three dummies, Frost: every Blizzard tick is its own banner, one second of the channel apart at x1, and ticks that the engine gives out in a
   dummy's turn are shown as the mage's, not as the dummy's attack;
 - one dummy, an Arms warrior (owner 2026-12-19): the white hits of a turn, one number in the engine, come one by one, equal shares one weapon
-  speed apart (Battle.autoSwingSec), and actions of one second come one after another — the skill squares light up at least 0.6 s apart at x1.
+  speed apart (Battle.autoSwingSec), and actions of one second come one after another — the skill squares light up at least 0.6 s apart at x1;
+- a quest fight «Зачистка побережья» (a Murloc Warrior, Classic attack time 3.0 s, and a Murloc Coastrunner, 2.0 s), a level 13 hunter
+  with a wolf (owner 2026-12-19): an enemy turn lasts its 6 s (× secRate), and its damage of the turn, one number in the engine, comes as
+  round(6 / attack time) hits on its target, equal shares one attack time apart (the attack time the engine marks, u.swing) — at x1 and x4.
 The seconds come from the engine stamps (`at`, `end`; scripts/test_battle_timeline.cjs); here only the display time is checked."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from lib_journal import pick_quest
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -29,6 +33,31 @@ WATCH = """()=>{window.__bn=[];window.__fl=[];const n=document.getElementById('n
 # The battle state (for the hero's weapon speed) and the moments a skill square of the hero lights up (class pre, script-06/170 telegraphOn).
 SPY = """()=>{const o=Battle.step;Battle.step=function(s){window.__st=s;return o.apply(this,arguments);};window.__sq=[];
   new MutationObserver(r=>{r.forEach(m=>{const e=m.target;if(e.classList.contains('pre')&&!/\\bpre\\b/.test(m.oldValue||''))window.__sq.push(performance.now());});}).observe(document.getElementById('skillbar'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class']});}"""
+# Every engine turn with the page clock at the moment the display gets it (the display starts the turn right away, the next one after its
+# end and the pause between turns), and the red numbers over the party (damage taken), for the enemy turns.
+FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r=o.apply(this,arguments),u=Battle.byId(s,s.current);
+  window.__tr.push({t:performance.now(),id:s.current,side:u?u.side:'',pet:!!(u&&u.pet),rate:u?u.secRate:1,sw:u&&u.swing?u.swing:null,
+    hits:r.filter(e=>e.t==='dmg'&&e.src===s.current&&!e.dot&&!e.chan).map(e=>({tgt:e.tgt,amt:e.amt})),cc:r.some(e=>e.t==='eskill'&&(e.id==='stun'||e.id==='root'))});return r;};
+  window.__hu=[];new MutationObserver(r=>{r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&x.classList.contains('hurt'))window.__hu.push({t:performance.now(),v:(x.textContent.match(/[0-9]+/)||[null])[0]*1});}));}).observe(document.getElementById('fx'),{childList:true});}"""
+foe_hero = {'id': 'foe-1', 'name': 'Ловчий', 'race': 'dwarf', 'cls': 'hunter', 'level': 13, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
+            'specs': {'me': 'bm', 'hunter': 'bm'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'wf_coast1': 1}, 'pets': {'me': 'wolf'},
+            'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+
+GAP_S = lambda speed: max(0.3, 0.15 * min(speed, 8)) / speed  # pause between turns on screen = pause between actions (170 actionGap, owner 2026-12-19)
+
+def foe_turns(w, speed, delay):
+    """Enemy turns shown whole at `speed`: (turn length on screen, expected, hits [(s from the turn start, value)], attack time on screen,
+    expected count) for every
+    enemy turn with one target, hits that landed (no dodge, parry, miss) and no stun, root or fear; the pause between turns is `delay` s."""
+    res, tr = [], w['tr']
+    for a, b in zip(tr, tr[1:]):
+        if a['side'] != 'enemy' or not a['sw'] or a['cc'] or a['sw']['from'] > 0 or len(a['hits']) != 1 or not a['hits'][0]['amt']:
+            continue
+        hu = [(x['t'], x['v']) for x in w['hu'] if a['t'] <= x['t'] < b['t']]
+        n = max(1, round(6 / a['sw']['every']))
+        res.append(((b['t'] - a['t']) / 1000 - delay, 6 * a['rate'] / speed, [((t - a['t']) / 1000, v) for t, v in hu], a['sw']['every'] * a['rate'] / speed, n))
+    return res
+
 CAST = "()=>{const st=Battle.createBattle({party:[{cls:'mage',spec:'fire',level:30,main:true,race:'human',outfit:1}],main:'mage',level:30,encounter:'test',seed:1,test:{mode:'dps',level:30,count:1,limit:30}});return Battle.castSeconds(st.heroes[0],'fireball');}"
 
 def casts(w, name):
@@ -105,9 +134,44 @@ try:
         assert len(white) >= 2, ('x1: white hits of a turn one weapon speed apart', w['sp'], [(round(x['t'] / 1000, 2), x['v']) for x in nums])
         sq = [(b2 - a2) / 1000 for a2, b2 in zip(w['sq'], w['sq'][1:])]
         assert len(sq) >= 4 and min(sq) >= 0.6, ('x1: skill squares light up one after another', [round(g, 2) for g in sq])
+        # Quest fight: enemy turns in their own seconds, hits one attack time apart in equal shares, at x1 and at x4.
+        pg.goto(URL, wait_until='load', timeout=180000)
+        pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': foe_hero})
+        pg.reload(wait_until='load'); pg.evaluate(FOE); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+        pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'wf_coast1')
+        pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+        if pg.locator('#q-take').is_visible():
+            pg.locator('#q-take').click()
+        pg.locator('#q-fight').click(); pg.locator('[data-speed="1"]').wait_for(state='visible', timeout=60000)
+        foes = {}
+        for speed in (1, 4):
+            if speed == 4:
+                pg.locator('[data-speed="4"]').click()
+            t_from = pg.evaluate('()=>performance.now()')
+            fw = None
+            for _ in range(240):
+                fw = pg.evaluate('(t)=>({tr:__tr.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t)})', t_from)
+                if any(x[4] >= 2 for x in foe_turns(fw, speed, GAP_S(speed))):
+                    break
+                pg.wait_for_timeout(250)
+            got = [x for x in foe_turns(fw, speed, GAP_S(speed)) if x[4] >= 2][:1]
+            assert got, ('x%d: an enemy turn with its hits' % speed, fw)
+            span, want, hu, every, n = got[0]
+            if speed == 1:
+                pg.screenshot(path=str(out / 'x1-enemy-turn.png'))
+            assert abs(span - want) < 0.25 / max(1, speed / 2), ('x%d: an enemy turn lasts its 6 s' % speed, round(span, 2), round(want, 2))
+            assert len(hu) == n, ('x%d: round(6 / attack time) hits of the turn' % speed, n, hu)
+            assert max(v for _, v in hu) - min(v for _, v in hu) <= 1, ('x%d: equal shares' % speed, hu)
+            # hit k lands k attack times after the turn start; the first one, after the skill square (and the enemy skill, if any)
+            at = [round(t, 2) for t, _ in hu]
+            first = (2 * max(90, 380 / speed) + max(300, 150 * min(speed, 8))) / speed / 1000  # skill square, enemy skill, pause, hit square (170); the number floats up to ~0.2 s later (150 animateStep)
+            assert at[0] < min(every, first + 0.3), ('x%d: the first hit at the start of the turn' % speed, at, first)
+            assert all(abs(t - k * every) < 0.25 for k, t in enumerate(at) if k), ('x%d: hits one attack time apart' % speed, every, at)
+            foes[speed] = (round(span, 2), round(want, 2), n, at, round(every, 2))
         assert not errors, errors
+        print('ok enemy turns x1 %s, x4 %s (on screen: turn s, expected s, hits, hit s from the turn start, attack time s)' % (foes[1], foes[4]))
         print('ok x1 Fireball %.2f s (cast %.2f), x4 %.2f s; Blizzard tick gaps %s; warrior white hits %.2f s apart x%d, squares >= %.2f s apart' % (d1, cast, d4, [round(g, 2) for g in gaps], w['sp'], len(white), min(sq)))
         b.close()
 finally:
     srv.shutdown()
-print('Turn seconds passed: casts land after their cast time, x4 four times faster, channel ticks one second apart, white hits one by one, actions one after another.')
+print('Turn seconds passed: casts land after their cast time, x4 four times faster, channel ticks one second apart, white hits one by one, actions one after another, enemy turns in their 6 s with hits one attack time apart.')

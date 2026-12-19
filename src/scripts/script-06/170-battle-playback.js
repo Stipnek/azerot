@@ -9,7 +9,7 @@
       const actEv = evs[actIdx], u = B.byId(st, actEv.id), after = evs.slice(actIdx + 1);
       if (u && u.ghost) { while (logIdx < st.log.length) { const l = st.log[logIdx++]; addLine(l.text, l.cls); } renderLog(); animateStep(evs); return; }
       const chanTick = after.find(function (e) { return e.chan && B.SKILLS[e.chan]; });
-      const sk = after.find(function (e) { return e.t === 'skill' && B.OFF_GCD.indexOf(e.skill) === -1; }) || after.find(function (e) { return e.t === 'skill'; }) || (chanTick ? { t: 'skill', skill: chanTick.chan } : null); /* мгновенное вне ГКД (Присутствие разума, Внутреннее сосредоточение) не называет урон хода: имя — у основного умения; тик канала в ходе героя по секундам (heroTurnPlay) — по имени канала */
+      const sk = after.find(function (e) { return e.t === 'skill' && B.OFF_GCD.indexOf(e.skill) === -1; }) || after.find(function (e) { return e.t === 'skill'; }) || (chanTick ? { t: 'skill', skill: chanTick.chan } : null); /* мгновенное вне ГКД (Присутствие разума, Внутреннее сосредоточение) не называет урон хода: имя — у основного умения; тик канала в ходе героя по секундам (turnPlay) — по имени канала */
       const es = after.find(function (e) { return e.t === 'eskill'; });
       const au = after.find(function (e) { return e.t === 'auto'; }), adm = after.find(function (e) { return e.t === 'dmg' && e.auto; }), admSum = after.filter(function (e) { return e.t === 'dmg' && e.auto; }).reduce(function (a, e) { return a + e.amt + e.absorbed; }, 0);
       const nm = sk ? B.SKILLS[sk.skill].name : (es ? es.name : (au ? au.name : 'Атака'));
@@ -92,7 +92,10 @@
       tg.forEach(function (id) { if (toks[id]) toks[id].tc.classList.remove('tgt', 'ally'); });
     };
   }
-  function delay() { return 600 / speed; }
+  /* Пауза между действиями — одна для всех (владелец 2026-12-19, «везде консистент»): между действиями хода и между ходами разных бойцов —
+     0,3 с хода, на x2–x8 — не меньше 0,15 с на экране. */
+  function actionGap() { return Math.max(0.3, 0.15 * Math.min(speed, 8)); }
+  function delay() { return actionGap() / speed * 1000; }
   function schedule(ms) { clearTimeout(timer); if (paused || playing || !st || st.over) return; timer = setTimeout(tick, ms === undefined ? delay() : ms); }
   /* Ход показывается по частям: сначала мигает квадратик того, что сейчас будет (и подсвечивается цель),
      короткая пауза, потом анимация и удар. У героя сначала автоатака, потом умение; у врага его действие. */
@@ -110,7 +113,7 @@
     }
     const pre = evs.slice(0, actIdx + 1), rest = evs.slice(actIdx + 1), parts = [];
     if (rest.some(function (e) { return e.t === 'eskill' && (e.id === 'stun' || e.id === 'root'); })) { applyEvents(evs); done(); return; }
-    if (actor.side === 'hero' && !actor.pet && !actor.dummy && st.clockUnit === actor) { heroTurnPlay(evs, actIdx, actor, done); return; }
+    if (st.clockUnit === actor && !actor.dummy && (actor.side === 'hero' && !actor.pet || foeSeconds(actor, rest))) { turnPlay(evs, actIdx, actor, done); return; } /* ход по своим секундам: герой, враг, питомец */
     const autoI = rest.findIndex(function (e) { return e.t === 'auto'; });
     if (actor.side === 'hero' && autoI !== -1) {
       const skI = rest.findIndex(function (e, i) { return i > autoI && e.t === 'skill'; });
@@ -140,16 +143,17 @@
     };
     playing = true; next();
   }
-  /* Ход героя по своим секундам (владелец 2026-12-18: бой по очереди, ход виден целиком, x1 = время 1 к 1, x2–x8 — ускорение; видно каждое
-     умение). Секунды — отметки расчёта (at, end; script-05/125-battle-clock.js): действие — в свою секунду хода, полоса каста — на секунды каста,
-     урон — в конце каста, тики канала — каждый в свою секунду, ХП на полосках — на момент показанного события (hpView, 130). Ход длится
-     6 с хода героя; каст, не уместившийся в 6 с, доигрывается, и следующий ход героя начинается с того, что после него (heroCarry). */
+  /* Ход по своим секундам (владелец 2026-12-18: бой по очереди, ход виден целиком, x1 = время 1 к 1, x2–x8 — ускорение; видно каждое
+     умение; 2026-12-19: ход врага и питомца — тоже его 6 с, удары по времени атаки Classic). Секунды — отметки расчёта (at, end;
+     script-05/125-battle-clock.js): действие — в свою секунду хода, полоса каста — на секунды каста, урон — в конце каста, тики канала —
+     каждый в свою секунду, ХП на полосках — на момент показанного события (hpView, 130). Ход длится 6 с бойца × secRate; каст героя,
+     не уместившийся в 6 с, доигрывается, и следующий ход героя начинается с того, что после него (heroCarry). */
   let heroCarry = {}, carrySt = null;
   function heroTurnParts(rest) {
     const parts = []; let cur = null;
     rest.forEach(function (e) {
       if (e.t === 'skill' || e.t === 'auto') {
-        cur = { at: e.at, applyAt: e.t === 'skill' && e.end !== undefined ? e.end : e.at, evs: [e], sq: e.skill || 'auto', cast: e.t === 'skill' && e.end !== undefined };
+        cur = { at: e.at, applyAt: e.t === 'skill' && e.end !== undefined ? e.end : e.at, evs: [e], sq: e.skill || 'auto', cast: e.t === 'skill' && e.end !== undefined, act: true };
         parts.push(cur); return;
       }
       if (cur && Math.abs(e.at - cur.applyAt) < 1e-6) { cur.evs.push(e); return; }
@@ -158,18 +162,46 @@
     });
     return parts;
   }
-  function heroTurnPlay(evs, actIdx, actor, done) {
-    const mySt = st, actEv = evs[actIdx], pre = evs.slice(0, actIdx + 1), parts = heroTurnParts(evs.slice(actIdx + 1));
+  /* Удар хода врага или питомца: у врага — любой прямой урон бойца в его ход (расчёт даёт урон хода, perTurn, одним событием на цель),
+     у питомца — белые удары (auto); умения питомца бьют своими событиями. */
+  function foeHit(actor, e) { return e.t === 'dmg' && e.src === actor.id && !e.dot && !e.chan && (!actor.pet || e.auto); }
+  /* Части хода врага и питомца: умение (eskill, у питомца skill) начинает часть, к ней — события до следующего; удары хода собираются в
+     одну часть ударов, к ней — события после удара (блок, отражение, смерть). Каст с отметкой end — полосой на свои секунды. */
+  function foeTurnParts(rest, actor) {
+    const parts = []; let cur = null, sw = null;
+    rest.forEach(function (e) {
+      if (e.t === 'eskill' || e.t === 'skill') {
+        cur = { at: e.at, applyAt: e.end !== undefined ? e.end : e.at, evs: [e], sq: e.skill || e.id, cast: e.end !== undefined, act: true };
+        parts.push(cur); return;
+      }
+      if (e.t === 'auto' || foeHit(actor, e)) {
+        if (!sw) { sw = { at: e.at, applyAt: e.at, evs: [], sq: actor.pet ? 'auto' : 'atk', act: true, swing: true }; parts.push(sw); }
+        sw.evs.push(e); cur = sw; return;
+      }
+      if (!cur) { cur = { at: e.at, applyAt: e.at, evs: [], sq: 'atk' }; parts.push(cur); }
+      cur.evs.push(e);
+    });
+    return parts;
+  }
+  /* Враг и питомец идут по своим секундам, если у них есть время атаки Classic (манекены — как раньше) и они что-то делают в этот ход. */
+  function foeSeconds(actor, rest) { return (actor.pet || actor.classicCreature) && rest.length > 0; }
+  function turnPlay(evs, actIdx, actor, done) {
+    const mySt = st, actEv = evs[actIdx], pre = evs.slice(0, actIdx + 1), hero = actor.side === 'hero' && !actor.pet;
+    const parts = hero ? heroTurnParts(evs.slice(actIdx + 1)) : foeTurnParts(evs.slice(actIdx + 1), actor);
     if (carrySt !== st) { heroCarry = {}; carrySt = st; }
-    const t0 = (evs.find(function (e) { return e.t === 'turn'; }) || actEv).at, span = B.TURN_SEC * (st.clockUnit.secRate || 1), from = t0 + Math.min(heroCarry[actor.id] || 0, span);
+    const rate = actor.secRate || 1, t0 = (evs.find(function (e) { return e.t === 'turn'; }) || actEv).at, span = B.TURN_SEC * rate;
+    const from = t0 + (hero ? Math.min(heroCarry[actor.id] || 0, span) : 0);
+    const swing = hero ? null : actor.swing, swingFrom = t0 + (swing ? Math.min(swing.from, B.TURN_SEC) * rate : 0); /* враг после оглушения короче хода, питомец после каста (script-05/130 swingMark) */
     const last = parts.reduce(function (a, p) { return Math.max(a, p.applyAt); }, t0);
-    const busy = evs.reduce(function (a, e) { return e.t === 'chan' && e.id === actor.id ? Math.max(a, e.end) : a; }, last); /* канал дальше 6 с идёт тиками в чужие ходы */
-    heroCarry[actor.id] = Math.max(0, busy - (t0 + span));
+    if (hero) {
+      const busy = evs.reduce(function (a, e) { return e.t === 'chan' && e.id === actor.id ? Math.max(a, e.end) : a; }, last); /* канал дальше 6 с идёт тиками в чужие ходы */
+      heroCarry[actor.id] = Math.max(0, busy - (t0 + span));
+    }
     const P = Math.max(90, 380 / speed) * speed / 1000; /* квадратик «что сейчас будет» перед мгновенным действием — как в обычном ходе */
     const hp = {}; st.heroes.concat(st.pets, st.enemies).forEach(function (u) { hp[u.id] = hpSeen[u.id] !== undefined ? hpSeen[u.id] : u.hp; });
     hpView = hp;
     const chan = {}, items = [], HOLD = 500; /* баннер с уроном виден не меньше 0,5 с на x1 (на x2–x8 — быстрее, как всё время хода) */
-    const GAP = Math.max(0.3, 0.15 * Math.min(speed, 8)); /* действия одной секунды — друг за другом, не меньше 0,3 с хода (на x8 — 0,15 с на экране), владелец 2026-12-19 */
+    const GAP = actionGap(); /* действия одной секунды — друг за другом (владелец 2026-12-19) */
     let first = true, shownAt = -Infinity;
     const apply = function (p, x) {
       const evsP = x.view ? x.view.evs : p.evs, head = first ? pre : [actEv]; first = false;
@@ -180,8 +212,8 @@
         if (e.t === 'heal') hp[u.id] = Math.min(u.maxHp, hp[u.id] + (e.amt || 0));
         if (e.t === 'chan') chan[e.id] = e;
       });
-      const used = evsP.find(function (e) { return e.t === 'skill'; });
-      if (used) cdHide = { id: actor.id, sk: used.skill };
+      const used = evsP.find(function (e) { return e.t === 'skill' || e.t === 'eskill'; });
+      if (used) cdHide = { id: actor.id, sk: used.skill || used.id };
       const quiet = !!x.view && x.view.k > 0 && performance.now() < shownAt + HOLD / speed;
       applyEvents(list, !x.last, x.view ? { track: x.view.k === 0 ? head.concat(p.evs) : [], quiet: quiet } : null);
       if (!quiet) { bannerSeq++; shownAt = performance.now(); }
@@ -193,20 +225,23 @@
         if (left > 1e-6) castBarSet(tk, c.skill, true, left / all * 100, c.name || '', secTxt(Math.round(left * 10) / 10).replace('.', ','), 300); else castBarHide(tk);
       }
     };
-    /* Белые удары: расчёт даёт их за ход одним числом (autoAttack, script-05/130); показ делит его на удары по скорости оружия (B.autoSwingSec)
-       в свободные от кастов секунды хода — как в Classic: мгновенные умения замах не останавливают, каст останавливает. В итог боя — исходное число. */
+    /* Удары хода: расчёт даёт их за ход одним числом (у героя autoAttack, script-05/130; у врага — perTurn, у питомца — белые удары тела,
+       classic-stats.js); показ делит его поровну на round(свободное время / секунды удара) ударов. У героя — в свободные от кастов секунды
+       хода (как в Classic: мгновенные умения замах не останавливают, каст останавливает), секунды удара — B.autoSwingSec; у врага и
+       питомца — с секунды, когда он бьёт, раз в его время атаки Classic (swingMark). В итог боя — исходное число. */
     const swings = function (p) {
-      const a = p.evs.find(function (e) { return e.t === 'auto'; }), hits = p.evs.filter(function (e) { return e.t === 'dmg' && e.auto; });
-      if (!a || !hits.length || !hits.some(function (e) { return (e.amt || 0) + (e.absorbed || 0) > 0; })) return null;
-      const end = t0 + span;
-      let segs = [[p.at, end]];
-      parts.forEach(function (q) {
+      const a = p.evs.find(function (e) { return e.t === 'auto'; }), hits = p.evs.filter(function (e) { return hero ? e.t === 'dmg' && e.auto : foeHit(actor, e); });
+      if ((hero && !a) || !hits.length || !hits.some(function (e) { return (e.amt || 0) + (e.absorbed || 0) > 0; })) return null;
+      const end = t0 + span, every = (hero ? B.autoSwingSec(actor) : swing ? swing.every : 0) * rate;
+      if (!(every > 0)) return null;
+      let segs = [[hero ? p.at : Math.max(p.at, swingFrom), end]];
+      if (hero) parts.forEach(function (q) {
         if (!q.cast || q.applyAt <= p.at) return;
         const c0 = q.at, c1 = q.applyAt, out = [];
         segs.forEach(function (s) { if (c1 <= s[0] || c0 >= s[1]) out.push(s); else { if (c0 - s[0] > 1e-6) out.push([s[0], c0]); if (s[1] - c1 > 1e-6) out.push([c1, s[1]]); } });
         segs = out;
       });
-      const free = segs.reduce(function (t, s) { return t + s[1] - s[0]; }, 0), n = Math.max(1, Math.round(free / B.autoSwingSec(actor)));
+      const free = segs.reduce(function (t, s) { return t + s[1] - s[0]; }, 0), n = Math.max(1, Math.round(free / every));
       if (n < 2) return null;
       const step = free / n, views = [];
       for (let k = 0; k < n; k++) {
@@ -214,17 +249,18 @@
         for (let j = 0; j < segs.length; j++) { const len = segs[j][1] - segs[j][0]; if (pos < len - 1e-9 || j === segs.length - 1) { at = segs[j][0] + Math.min(pos, len); break; } pos -= len; }
         const cut = function (v) { const one = Math.round((v || 0) / n); return k < n - 1 ? one : (v || 0) - one * (n - 1); };
         const copies = hits.map(function (e) { return Object.assign({}, e, { amt: cut(e.amt), absorbed: cut(e.absorbed), crit: k === 0 && e.crit }); });
-        const own = k === 0 ? p.evs.filter(function (e) { return e.t !== 'death'; }).map(function (e) { const i = hits.indexOf(e); return i === -1 ? e : copies[i]; }) : [a].concat(copies);
+        const own = k === 0 ? p.evs.filter(function (e) { return e.t !== 'death'; }).map(function (e) { const i = hits.indexOf(e); return i === -1 ? e : copies[i]; }) : (a ? [a] : []).concat(copies);
         views.push({ k: k, at: at, evs: k === n - 1 ? own.concat(p.evs.filter(function (e) { return e.t === 'death'; })) : own }); /* смерть — с последним ударом */
       }
       return views;
     };
     const acts = [];
     parts.forEach(function (p) {
-      if (!p.evs.some(function (e) { return e.t === 'skill' || e.t === 'auto'; })) { /* тик канала и эффекты без нового действия — сразу в свою секунду */ const x = { t: p.applyAt }; items.push({ t: p.applyAt, fn: function () { apply(p, x); }, x: x }); return; }
+      if (!p.act) { /* тик канала и эффекты без нового действия — сразу в свою секунду */ const x = { t: p.applyAt }; items.push({ t: p.applyAt, fn: function () { apply(p, x); }, x: x }); return; }
+      const at = hero || actor.pet ? p.at : Math.max(p.at, swingFrom); /* враг, оглушённый на часть хода, действует после оглушения; питомец бьёт после каста, умения — с начала хода */
       const sw = p.cast ? null : swings(p);
       if (sw) sw.forEach(function (v) { acts.push({ p: p, at: v.at, lead: v.k === 0 ? P : 0, cast: false, view: v }); });
-      else acts.push({ p: p, at: p.at, lead: p.cast ? p.applyAt - p.at : P, cast: p.cast });
+      else acts.push({ p: p, at: at, lead: p.cast ? p.applyAt - p.at : P, cast: p.cast });
     });
     acts.sort(function (a, b) { return a.at - b.at; }); /* sort устойчивая: в одну секунду — в порядке расчёта */
     let prevApply = -Infinity, prevCast = false;

@@ -77,7 +77,7 @@ def fight(pg, cls, where):
     check_text(pg, cls, where + ' result')
     res = pg.evaluate("""()=>{const s=window.__npBattles[window.__npBattles.length-1];if(!s)return null;
       const h=s.heroes.find(x=>x.isMain);const lines=(s.log||[]).map(l=>l.text||'');
-      return {over:s.over,result:s.result,ambush:s.encounter==='ambush',staff:lines.filter(t=>/Удар посохом/.test(t)&&t.indexOf(h.name)===0).length,oom:!!(h.oomHit||h.oom),
+      return {over:s.over,result:s.result,ambush:s.encounter==='ambush',staff:lines.filter(t=>/«Атака»/.test(t)&&t.indexOf(h.name)===0).length,oom:!!(h.oomHit||h.oom),
               hasResult:lines.some(t=>/Победа|погиб|отступает/.test(t))};}""")
     if not res or not res['over'] or not res['hasResult']:
         failures.append('%s / %s: battle did not finish with a result: %s' % (cls, where, res))

@@ -3,16 +3,16 @@
   const AUTO_MULT = 0.2;
   /* Временная компенсация общего урона после урезания автоатак: атака всех героев ×1,35 (снимется при общем проходе баланса). */
   const ATKMUL = 1.35;
-  const AUTO_DEFAULT = { name: 'Удар оружием', icon: '🗡️', type: 'phys' };
+  const AUTO_DEFAULT = { name: AUTO_NAME.melee, icon: '🗡️', type: 'phys' };
   const AUTO = {
-    warrior: { name: 'Удар оружием', icon: '🗡️', type: 'phys' },
-    paladin: { name: 'Удар оружием', icon: '🔨', type: 'phys' },
-    rogue: { name: 'Удар кинжалом', icon: '🔪', type: 'phys' },
-    druid: { name: 'Удар посохом', icon: '🪵', type: 'phys' },
-    hunter: { name: 'Выстрел из лука', icon: '🏹', type: 'phys', ranged: true },
-    mage: { name: 'Удар жезлом', icon: '🪄', type: 'magic', ranged: true },
-    priest: { name: 'Удар жезлом', icon: '🪄', type: 'magic', ranged: true },
-    warlock: { name: 'Удар жезлом', icon: '🪄', type: 'magic', ranged: true },
+    warrior: { name: AUTO_NAME.melee, icon: '🗡️', type: 'phys' },
+    paladin: { name: AUTO_NAME.melee, icon: '🔨', type: 'phys' },
+    rogue: { name: AUTO_NAME.melee, icon: '🔪', type: 'phys' },
+    druid: { name: AUTO_NAME.melee, icon: '🪵', type: 'phys' },
+    hunter: { name: AUTO_NAME.shot, icon: '🏹', type: 'phys', ranged: true },
+    mage: { name: AUTO_NAME.wand, icon: '🪄', type: 'magic', ranged: true },
+    priest: { name: AUTO_NAME.wand, icon: '🪄', type: 'magic', ranged: true },
+    warlock: { name: AUTO_NAME.wand, icon: '🪄', type: 'magic', ranged: true },
   };
   function autoOf(cls, spec) { if (!spec && (cls === 'mage' || cls === 'priest' || cls === 'warlock')) return TRAINING_STAFF; /* PLAY-11: учебный набор (spec null) */ const c = CLASSES[cls], sp = c && c.specs[spec]; return (sp && sp.auto) || AUTO[cls] || AUTO_DEFAULT; }
   /* Bug hunt 2026-11-28, finding 1.1 (PLAY-11, PLAY-19): spell casters whose auto-attack is a melee staff (training mage, priest,
@@ -221,6 +221,12 @@
     if (c.shoots && c.ranged) return c.ranged.speed / (h.cls === 'hunter' ? hunterHaste(h) : 1);
     return mainSpeed(h);
   }
+  /* Белые удары врага и питомца в его ходу — для показа (script-06/170, владелец 2026-12-19): расчёт даёт их урон за ход одним событием,
+     показ делит его на round(секунды ударов / every) ударов равными долями. from — с какой секунды своего хода боец бьёт (оглушение
+     короче хода у врага — turnFrac, каст и канал питомца), every — секунды одного удара: время атаки Classic (classic-creatures.json; у
+     питомца — тело pet_levelstats, под Панцирным щитом — реже); 0 — у врага нет времени атаки Classic (манекены), показ не делит.
+     Расчёт этим не пользуется и случайных чисел не тратит. */
+  function swingMark(u, from, every) { u.swing = { from: from, every: every }; }
   function autoAttack(st, h, opt) {
     if (h.hp <= 0 || !alive(st.enemies).length) return false;
     if (st.pal && paladinNoAttack(h)) return false; /* под Божественной защитой и Благословением защиты оружием не бьют (Classic) */
