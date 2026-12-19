@@ -10,7 +10,8 @@ assert.equal(kinds('paladin', 'holy', 1).split(',').sort().join(','), 'aura,psea
 // Э7 mage 1.12 (owner 2026-12-18): the invented battle-start Mana Shield is gone; Arcane Intellect and the armor of the spec and level
 // (Frost Armor 1, Ice Armor 30, Mage Armor 34 for Fire and Arcane) are the whole fight; Mana Shield is a trainer spell (part 2).
 assert.equal(JSON.stringify(B.CLASS_TOOLS), '{}', 'no invented class tools left');
-assert.equal(kinds('mage', 'arcane', 19).split(',').sort().join(','), 'arcint,armor', 'Arcane mage 19: Arcane Intellect and Frost Armor');
+// Dampen Magic (owner 2026-12-19): cl_watch1 has a Skeletal Mage (frost) and no healer — the mage puts Dampen Magic on before the fight.
+assert.equal(kinds('mage', 'arcane', 19).split(',').sort().join(','), 'arcint,armor,magicmod', 'Arcane mage 19: Arcane Intellect, Frost Armor, Dampen Magic');
 const armor = (spec, level) => B.createBattle({ encounter: 'cl_watch1', level: 24, main: 'mage', seed: 3, party: [{ cls: 'mage', spec, level, main: true }] }).heroes[0].effects.find(e => e.kind === 'armor').name;
 assert.equal(armor('arcane', 29), B.SKILLS.frostarmor.name);
 assert.equal(armor('frost', 30), B.SKILLS.icearmor.name);

@@ -424,8 +424,7 @@
     apply: function () {} });
   /* Маг 1.12 (Э7, владелец 2026-12-18): три дерева Classic (scripts/data/classic-mage-talents.json: Talent/TalentTab клиента 1.15.9, имена
      ruRU — Wowhead Classic). Действуют в 226-mage-classic.js (mageDmgMul, mageCritBonus, mageCritMul, mageCast, mageManaCost,
-     mageClassicSetup, mageTurn). Закрыты: дальность (Метание пламени, Предел льда); Магическое созвучие — Усиление и Ослабление магии в бою
-     не применяются (Э7 маг ч. 2, ждут решения владельца). */
+     mageClassicSetup, mageMagicSetup, mageTurn). Закрыты: дальность (Метание пламени, Предел льда). */
   const MAGE_ARCANE = makeTalentRules({ key: 'mage:arcane',
     tree: [
       { id: 'arcsubtlety', tier: 1, max: 2, ru: 'Искусные чары', en: 'Arcane Subtlety', text: 'Сопротивление цели всем заклинаниям мага −5/10, угроза тайной магии −20/40%.', note: 'Classic 11210…' },
@@ -434,7 +433,7 @@
       { id: 'wandspec', tier: 2, max: 2, ru: 'Специализация на жезлах', en: 'Wand Specialization', text: 'Урон жезлом +13/25%.', note: 'Classic 6057…' },
       { id: 'magicabsorb', tier: 2, max: 5, ru: 'Магическое поглощение', en: 'Magic Absorption', text: 'Все сопротивления +2/4/6/8/10; полностью отражённое заклинание возвращает 1/2/3/4/5% маны.', note: 'Classic 29441…' },
       { id: 'arcconc', tier: 2, max: 5, ru: 'Чародейская сосредоточенность', en: 'Arcane Concentration', text: 'Попадание заклинанием с шансом 2/4/6/8/10% даёт Ясность мысли: следующее заклинание бесплатно.', note: 'Classic 11213… (Ясность мысли 12536).' },
-      { id: 'magicattune', tier: 3, max: 2, ru: 'Магическое созвучие', en: 'Magic Attunement', unavailable: true, note: 'Усиление и Ослабление магии в бою не применяются (ждут решения владельца)' },
+      { id: 'magicattune', tier: 3, max: 2, ru: 'Магическое созвучие', en: 'Magic Attunement', text: 'Действие Усиления и Ослабления магии +25/50%.', note: 'Classic 11247…' },
       { id: 'impae', tier: 3, max: 3, ru: 'Улучшенный чародейский взрыв', en: 'Improved Arcane Explosion', text: 'Шанс крита Чародейского взрыва +2/4/6%.', note: 'Classic 11242…' },
       { id: 'arcresil', tier: 3, max: 1, ru: 'Чародейская стойкость', en: 'Arcane Resilience', text: 'Броня +50% интеллекта.', note: 'Classic 28574' },
       { id: 'impmanashield', tier: 4, max: 2, ru: 'Улучшенный щит маны', en: 'Improved Mana Shield', text: 'Щит маны тратит на 10/20% меньше маны за единицу урона.', note: 'Classic 11252…' },
