@@ -37,6 +37,8 @@ DEATHS = """()=>{const st=window.__sumSt;return {dead:st.heroes.filter(h=>h.hp<=
   rows:[...document.querySelectorAll('#result .az-sum-deaths li')].map(li=>({first:li.classList.contains('first'),badge:!!li.querySelector('.az-sum-dead .az-badge'),
   ic:!!li.querySelector('.az-sum-ic img, .az-sum-ic .az-card-emo'),txt:li.innerText}))}}"""
 video = bool(os.environ.get('SUMMARY_VIDEO'))
+if not video:
+    URL += '?testspeed=64'  # battle at test speed (script-06/230); the video keeps the real x2
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()

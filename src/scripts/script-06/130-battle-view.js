@@ -64,9 +64,9 @@ const SPR = {};
     const t = toks[id]; if (!t || !t.tc.classList.contains('spr')) return;
     clearTimeout(t.poseT);
     const u = B.byId(st, id);
-    if (u && u.hp <= 0) pose = 'dead';
+    if (u && hpOf(u) <= 0) pose = 'dead';
     t.tc.dataset.pose = pose;
-    if (ms && pose !== 'idle' && pose !== 'dead') t.poseT = setTimeout(function () { if (!st) return; const w = B.byId(st, id); t.tc.dataset.pose = (w && w.hp <= 0) ? 'dead' : 'idle'; }, ms);
+    if (ms && pose !== 'idle' && pose !== 'dead') t.poseT = setTimeout(function () { if (!st) return; const w = B.byId(st, id); t.tc.dataset.pose = (w && hpOf(w) <= 0) ? 'dead' : 'idle'; }, ms);
   }
   /* владелец 2026-12-05: «хп бар как в вов» — полоса босса наверху = рамка цели элиты WoW Classic (золотой дракон): имя, здоровье, мана, портрет в кольце, уровень в кружке цветом сложности. */
   const ELITE_FRAME = __AZEROT_DATA_ELITE_FRAME__;
@@ -165,11 +165,16 @@ const SPR = {};
     shownFoes = st.enemies.length;
   }
 
+  /* ХП на экране: в ходе героя, который идёт по своим секундам (170, heroTurnPlay), — ХП на момент показанного события (hpView);
+     иначе — ХП расчёта. hpSeen — последнее показанное ХП расчёта, с него начинается hpView следующего хода. */
+  let hpView = null, hpSeen = {};
+  function hpOf(u) { return hpView && hpView[u.id] !== undefined ? hpView[u.id] : u.hp; }
   function updateTokens() {
     syncFoes();
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
       const t = toks[u.id]; if (!t) return;
-      const p = Math.max(0, u.hp / u.maxHp * 100);
+      const hp = hpOf(u); if (!hpView) hpSeen[u.id] = u.hp;
+      const p = Math.max(0, hp / u.maxHp * 100);
       t.hp.style.width = p + '%';
       const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
       t.sh.style.left = p + '%'; t.sh.style.width = (sh ? Math.min(100 - p, sh.amt / u.maxHp * 100) : 0) + '%';
@@ -177,17 +182,17 @@ const SPR = {};
       if (t.rp) { const value = Math.max(0, Math.min(u.maxRage, Number.isFinite(u.rage) ? u.rage : 0)); t.rp.style.width = (value / u.maxRage * 100) + '%'; t.rp.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.rp.parentElement.title = 'Ярость ' + Math.floor(value) + ' / ' + u.maxRage + ' — накапливается от ударов, расходуется умениями'; }
       if (t.ep) { const value = Math.max(0, Math.min(u.maxEnergy, Number.isFinite(u.energy) ? u.energy : 0)); t.ep.style.width = (value / u.maxEnergy * 100) + '%'; t.ep.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.ep.parentElement.title = 'Энергия ' + Math.floor(value) + ' / ' + u.maxEnergy + ' — тратится на умения'; }
       if (t.cp) t.cp.textContent = '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp);
-      t.el.classList.toggle('dead', u.hp <= 0);
-      if (u.hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
-      t.el.classList.toggle('act', st.current === u.id && !st.over && u.hp > 0);
+      t.el.classList.toggle('dead', hp <= 0);
+      if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
+      t.el.classList.toggle('act', st.current === u.id && !st.over && hp > 0);
       if (t.cb) castBarSync(u);
-      const efs = u.hp > 0 ? u.effects : [];
+      const efs = hp > 0 ? u.effects : [];
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
       const shown = efs.slice(0, 3).map(function (f) { const wi = cardEffIcon(f); return '<span class="bf">' + (wi.indexOf('az-skill-icon') !== -1 ? wi : (f.icon || EFF_ICON[f.kind] || '•')) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f) + '</i>' : '') + '</span>'; }).join('');
       const bfHtml = shown + (efs.length > 3 ? '<span class="bf">+' + (efs.length - 3) + '</span>' : '');
       if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; } /* не пересоздавать картинки иконок без изменений */
-      if (u.side === 'enemy') t.el.classList.toggle('warn', u.hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
-      if (u.side === 'hero' && !u.pet && !u.dummy && u.hp > 0 && u.hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
+      if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
+      if (u.side === 'hero' && !u.pet && !u.dummy && hp > 0 && hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
     });
     updateBoss();
     drawAggro();
