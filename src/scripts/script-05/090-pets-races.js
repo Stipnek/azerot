@@ -197,5 +197,5 @@
       }
     }
     const sh = p.effects.find(function (f) { return f.shell; }), secs = (CLASSIC.TURN_SECONDS - casting) / (sh ? sh.shell : 1), t = target(); /* Панцирный щит: удары реже */
-    if (secs > 0 && t && t.hp > 0) { emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon }); damage(st, p, t, prowl(), { type: 'phys', auto: true, secs: secs }); }
+    if (secs > 0 && t && t.hp > 0) { swingMark(p, casting, p.attackTime * (sh ? sh.shell : 1)); /* удары хода для показа (130) */ emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon }); damage(st, p, t, prowl(), { type: 'phys', auto: true, secs: secs }); }
   }

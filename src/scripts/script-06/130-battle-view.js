@@ -165,7 +165,7 @@ const SPR = {};
     shownFoes = st.enemies.length;
   }
 
-  /* ХП на экране: в ходе героя, который идёт по своим секундам (170, heroTurnPlay), — ХП на момент показанного события (hpView);
+  /* ХП на экране: в ходе, который идёт по своим секундам (170, turnPlay), — ХП на момент показанного события (hpView);
      иначе — ХП расчёта. hpSeen — последнее показанное ХП расчёта, с него начинается hpView следующего хода. */
   let hpView = null, hpSeen = {};
   function hpOf(u) { return hpView && hpView[u.id] !== undefined ? hpView[u.id] : u.hp; }
