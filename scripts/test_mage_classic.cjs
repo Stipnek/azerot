@@ -292,5 +292,29 @@ ok('Remove Lesser Curse: an enemy curse on an ally comes off; the book-only spel
   }
 });
 
+ok('Dampen and Amplify Magic (owner 2026-12-19): before the fight by its make-up, as Classic advised; rank numbers, Magic Attunement, direct spells and heals only', () => {
+  const party = (lv, extra) => [mage(lv, extra), { cls: 'priest', spec: 'holy', level: lv, race: 'human' }, { cls: 'warrior', spec: 'prot', level: lv, race: 'human' }];
+  const mods = st => plainOf(st.heroes.filter(x => !x.pet && !x.dummy).map(x => { const f = x.effects.find(e => e.kind === "magicmod"); return f ? [f.name, f.taken, f.heal] : null; }));
+  const amp30 = ['Усиление магии', 30, 60], damp30 = ['Ослабление магии', -20, -40];
+  assert.deepEqual(mods(battle(party(30), 3)), [amp30, amp30, amp30], 'physical enemies and a healer: Amplify on everyone');
+  assert.deepEqual(mods(battle(party(30), 3, ['murlocOracle', 'riverpawRunt'])), [damp30, damp30, amp30], 'a caster: Dampen, the tank with a healer — Amplify');
+  const duo = lv => [mage(lv), { cls: 'warrior', spec: 'prot', level: lv, race: 'human' }];
+  assert.deepEqual(mods(battle(duo(30), 3)), [null, null], 'no healer, physical enemies: nothing');
+  assert.deepEqual(mods(battle(duo(30), 3, ['murlocOracle', 'riverpawRunt'])), [damp30, damp30], 'no healer: Dampen on the tank too');
+  assert.deepEqual(mods(battle(party(15), 3)), [null, null, null], 'Amplify from 18');
+  assert.deepEqual(mods(battle(party(15), 3, ['murlocOracle', 'riverpawRunt'])), [['Ослабление магии', -10, -20], ['Ослабление магии', -10, -20], null]);
+  const att = battle(party(30, { spec: 'arcane', talents: { arcfocus: 5, arcconc: 5, magicattune: 2 } }), 3, ['murlocOracle', 'riverpawRunt']);
+  assert.deepEqual(att.talentErrors, undefined); assert.deepEqual(mods(att)[0], ['Ослабление магии', -30, -60], 'Magic Attunement +50%');
+  const st = battle(party(30), 3, ['murlocOracle', 'riverpawRunt']), [h, p, w] = st.heroes, o = st.enemies[0];
+  st.rnd = () => 0.99; for (const x of [h, w]) { x.resist = {}; x.hp = x.maxHp = 1e5; x.effects = x.effects.filter(f => f.kind !== 'shield'); }
+  const hit = (x, opt) => { const hp = x.hp; B.creatureSchools.damage(st, o, x, 1, Object.assign({ type: 'magic', noCrit: true, flat: 100, school: 'nature' }, opt)); return hp - x.hp; };
+  assert.equal(hit(h), 80, 'Dampen: a direct spell −20'); assert.equal(hit(w), Math.round(130 * (w.stanceTaken || 1)), 'Amplify: +30 (before the stance)');
+  assert.equal(hit(h, { dot: true }), 100, 'DoT ticks unchanged');
+  assert.equal(M.magicHeal(p, h, {}), -40); assert.equal(M.magicHeal(p, w, {}), 60);
+  assert.equal(M.magicHeal(p, w, { hot: true }), 0, 'HoT ticks unchanged'); assert.equal(M.magicHeal(p, w, { noCrit: true }), 0, 'leech and self-heals unchanged');
+  assert.equal(M.magicHeal(o, w, {}), 0, 'enemy heals unchanged');
+  assert.ok(B.SKILLS.amplifymagic.text.length <= 100 && B.SKILLS.dampenmagic.text.length <= 100);
+});
+
 delete B.ENCOUNTERS.__mg;
 console.log('mage classic passed: ' + n);

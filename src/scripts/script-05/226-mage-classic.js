@@ -23,7 +23,8 @@
        8008: «Персональный при получении», «Уникальный»); маны меньше 35% — съедает сам в начале хода, хода не тратит, раз за бой;
      — Щит маны — мага бьют вплотную, щита нет, маны больше половины; Защита от огня и от магии льда — враг этой школы бьёт мага (как Защита
        от темной магии чернокнижника, 229), перезарядка общая (SpellCategories: Category 56); Снятие малого проклятия — проклятие врага на
-       союзнике; Сотворение воды и пищи, Замедленное падение, Распознавание магии, Усиление и Ослабление магии — в книге, в бою не действуют. */
+       союзнике; Ослабление и Усиление магии — до боя по составу боя (mageMagicSetup); Сотворение воды и пищи, Замедленное падение,
+       Распознавание магии — в книге, в бою не действуют. */
   const MAGE_CLASSIC = {
     aoe: 3, nearAoe: 3, evocMana: 0.20, blockHp: 0.20, snapHp: 0.5, missilesMana: 0.5, pyroHp: 0.9, gemMana: 0.35, shieldMana: 0.5,
     /* Превращение (118): звери и гуманоиды (зверьков Classic — critter — в боях игры нет) */
@@ -165,6 +166,35 @@
       const g = MAGE_CLASSIC.gems.find(function (x) { return h.skills.indexOf(x[0]) !== -1; });
       if (g) { const r = mageRank(h, g[0]); h.manaGem = { id: g[0], name: g[1], min: mageNum(h, r.restore.min), max: mageNum(h, r.restore.max) }; }
     });
+  }
+  /* Ослабление и Усиление магии (604, 1008; владелец 2026-12-19): баффы Classic на союзника на 10 мин, один из двух на герое — перебаф до
+     боя (адаптация «а»), весь бой, бесплатно, как Чародейский интеллект. Выбор — по советам Classic (warcraft.wiki.gg, «Tips and tactics»):
+     в бою есть враг со школой заклинаний (ENEMIES[k].school, 205) — Ослабление всем, кроме танка; танку — Усиление, если в отряде есть лекарь;
+     все враги физические и есть лекарь — Усиление всем; иначе ничего. Ставит маг с умением, высший по уровню; Магическое созвучие +25% за
+     ранг. Решение — по врагам начала боя (после spawnEnemy, 110), как перебаф до пулла. Числа ранга — «до N»: у заклинаний врагов игры нет времени каста, поэтому N целиком (mageMagicTaken, mageMagicHeal; 120). */
+  function mageMagicSetup(st) {
+    const mages = st.heroes.filter(function (h) { return h.cls === 'mage' && !h.pet && !h.dummy; }); if (!mages.length) return;
+    const caster = function (id) { return mages.filter(function (h) { return h.skills.indexOf(id) !== -1; }).sort(function (a, b) { return b.level - a.level; })[0]; };
+    const magic = st.enemies.some(function (e) { return ENEMIES[e.key] && ENEMIES[e.key].school; });
+    const party = st.heroes.filter(function (x) { return !x.pet && !x.dummy; }), healer = party.some(function (x) { return x.role === 'heal'; });
+    party.forEach(function (x) {
+      const id = magic ? (x.role === 'tank' && healer ? 'amplifymagic' : 'dampenmagic') : healer ? 'amplifymagic' : null, m = id && caster(id);
+      if (!m) return;
+      const r = mageRank(m, id), k = (id === 'dampenmagic' ? -1 : 1) * (1 + 0.25 * ((m.wt && m.wt.magicattune) || 0));
+      const taken = Math.round(mageNum(m, r.taken) * k), heal = Math.round(mageNum(m, r.heal) * k);
+      x.effects.push({ kind: 'magicmod', turns: 999, permanent: true, src: m.id, name: SKILLS[id].name, icon: SKILLS[id].icon, taken: taken, heal: heal,
+        desc: 'урон от заклинаний ' + (taken > 0 ? '+' : '') + taken + ', лечение ' + (heal > 0 ? '+' : '') + heal });
+    });
+  }
+  /* Прибавка к удару заклинанием врага по герою (damage, 120): тики ДоТов и отражённое — без неё. */
+  function mageMagicTaken(src, tgt, opt, type) {
+    if (type !== 'magic' || src.side !== 'enemy' || tgt.side !== 'hero' || opt.dot || opt.refl || !tgt.effects) return 0;
+    const f = tgt.effects.find(function (x) { return x.kind === 'magicmod'; }); return f ? f.taken : 0;
+  }
+  /* Прибавка к прямому лечению заклинанием героя (heal, 120): тики HoT и лечение без крита (вампиризм, самолечение талантов) — без неё. */
+  function mageMagicHeal(src, tgt, opt) {
+    if (src.side !== 'hero' || opt.hot || opt.noCrit || !tgt.effects) return 0;
+    const f = tgt.effects.find(function (x) { return x.kind === 'magicmod'; }); return f ? f.heal : 0;
   }
   /* Самоцвет маны в ход мага (step, 170): маны меньше 35% — мана ранга (в единицах игры); раз за бой, хода не тратит (предмет, как камень
      здоровья 229). В Ледяной глыбе предметы не применяются (Classic). */

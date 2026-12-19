@@ -167,6 +167,7 @@
     if (src.turnFrac !== undefined && !opt.dot && !opt.refl) amt *= src.turnFrac; /* оглушение короче хода отняло часть хода врага (Э4б) */
     const howl = type !== 'magic' && !opt.dot && !opt.refl && src.effects ? src.effects.find(function (f) { return f.kind === 'howl'; }) : null;
     if (howl) { amt += howl.amt; src.effects = src.effects.filter(function (f) { return f !== howl; }); } /* Неистовый вой (Classic 24604…): +N к следующему физическому удару */
+    amt = Math.max(0, amt + mageMagicTaken(src, tgt, opt, type)); /* Ослабление и Усиление магии (226): до крита, как сила заклинаний Classic */
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
@@ -291,6 +292,7 @@
     if (part) raw = raw * part.ref / src.healBase;
     const spread = part ? part.spread || 0 : src.healSpread === undefined ? 0.1 : opt.hot ? 0 : src.healSpread;
     let amt = raw * (1 + spread * (2 * st.rnd() - 1));
+    amt = Math.max(0, amt + mageMagicHeal(src, tgt, opt)); /* Ослабление и Усиление магии (226): до крита, как сила лечения Classic */
     const fav = src.effects && !opt.hot ? src.effects.find(function (f) { return f.kind === 'favor'; }) : null;
     const crit = fav ? true : (!opt.noCrit && st.rnd() < spellCritOf(src) + (opt.critBonus || 0));
     if (fav) src.effects = src.effects.filter(function (f) { return f !== fav; });

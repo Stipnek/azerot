@@ -19,6 +19,6 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Open owner questions
 
-1. Amplify Magic / Dampen Magic: Classic gives no autobattle answer. Proposed: Dampen Magic on the mage the whole fight when an enemy caster is present; Amplify — not used. Or keep both book-only (current). Magic Attunement stays unavailable until then.
+1. Dampen/Amplify Magic — owner 2026-12-19: «да, делай по этой схеме». Done on branch `claude/mage-dampen-amplify-1797691196` (stacked on #159): before-fight buff by the fight make-up (`mageMagicSetup`, `226`, called after enemy spawn in `110`), Magic Attunement available. Merge order: #158 → #159 → this PR, each only on the owner's «да».
 2. Х28 fixed on branch `claude/hunter-scare-dots-1797690375` (stacked on the mage part 2 branch): Scare Beast and the succubus Seduction skip a target with hero DoTs. Its PR waits for #158.
 3. Place of «enemy turns in seconds» in the queue (proposed: right after mage part 2). Still open: PLAN Х24, Х25.

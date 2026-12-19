@@ -99,6 +99,7 @@
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
     ENCOUNTERS[opts.encounter].enemies.forEach(function (key) { spawnEnemy(st, key); });
+    mageMagicSetup(st); /* Ослабление и Усиление магии — по врагам начала боя (226) */
     if (opts.test) setupTest(st, opts.test);
     st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) st.enemies.forEach(function (e) { e.threat[h.id] = 40; }); });
     st.enemies.forEach(function (e) { refreshAggro(st, e); });
