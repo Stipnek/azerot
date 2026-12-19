@@ -9,8 +9,9 @@ every skill is seen. Combined build, Chromium, isolated synthetic save. Polygon 
 - a quest fight «Зачистка побережья» (a Murloc Warrior, Classic attack time 3.0 s, and a Murloc Coastrunner, 2.0 s), a level 13 hunter
   with a wolf (owner 2026-12-19): an enemy turn lasts its 6 s (× secRate), and its damage of the turn, one number in the engine, comes as
   round(6 / attack time) hits on its target, equal shares one attack time apart (the attack time the engine marks, u.swing) — at x1 and x4;
-  the Murloc Coastrunner is a Classic enemy (enemy skills, script-05/165, 2026-12-19): every swing is its own engine event, shown at its
-  own second (e.at), the skill square only before the first swing of the turn — at x1 and x4.
+- a quest fight «manhunt» (Defias Bandits, Classic enemies: enemy skills, script-05/165, 2026-12-19), a level 9 Protection warrior:
+  every swing of a Classic enemy is its own engine event, shown at its own second (e.at), the skill square only before the first swing of
+  the turn — at x1 and x4.
 The seconds come from the engine stamps (`at`, `end`; scripts/test_battle_timeline.cjs); here only the display time is checked."""
 import functools, http.server, threading
 from pathlib import Path
@@ -42,6 +43,9 @@ FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r
   window.__tr.push({t:performance.now(),id:s.current,side:u?u.side:'',pet:!!(u&&u.pet),rate:u?u.secRate:1,sw:u&&u.swing?u.swing:null,classic:!!(u&&u.foe),
     hits:r.filter(e=>e.t==='dmg'&&e.src===s.current&&!e.dot&&!e.chan).map(e=>({tgt:e.tgt,amt:e.amt,s:e.at-t0,fx:e.fx||''})),sk:r.some(e=>e.t==='eskill'&&e.src===s.current),cc:r.some(e=>e.t==='eskill'&&(e.id==='stun'||e.id==='root'))});return r;};
   window.__hu=[];new MutationObserver(r=>{r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&x.classList.contains('hurt'))window.__hu.push({t:performance.now(),v:(x.textContent.match(/[0-9]+/)||[null])[0]*1});}));}).observe(document.getElementById('fx'),{childList:true});}"""
+classic_hero = {'id': 'foe-2', 'name': 'Страж', 'race': 'human', 'cls': 'warrior', 'level': 9, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
+                'specs': {'me': 'prot', 'warrior': 'prot'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'manhunt': 1},
+                'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 foe_hero = {'id': 'foe-1', 'name': 'Ловчий', 'race': 'dwarf', 'cls': 'hunter', 'level': 13, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
             'specs': {'me': 'bm', 'hunter': 'bm'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'wf_coast1': 1}, 'pets': {'me': 'wolf'},
             'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
@@ -147,16 +151,23 @@ try:
         sq = [(b2 - a2) / 1000 for a2, b2 in zip(w['sq'], w['sq'][1:])]
         assert len(sq) >= 4 and min(sq) >= 0.6, ('x1: skill squares light up one after another', [round(g, 2) for g in sq])
         # Quest fight: enemy turns in their own seconds, hits one attack time apart in equal shares, at x1 and at x4.
-        pg.goto(URL, wait_until='load', timeout=180000)
-        pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': foe_hero})
-        pg.reload(wait_until='load'); pg.evaluate(FOE); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-        pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'wf_coast1')
-        pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
-        if pg.locator('#q-take').is_visible():
-            pg.locator('#q-take').click()
-        pg.locator('#q-fight').click(); pg.locator('[data-speed="1"]').wait_for(state='visible', timeout=60000)
+        def quest_fight(hero, quest):
+            pg.goto(URL, wait_until='load', timeout=180000)
+            pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': hero})
+            pg.reload(wait_until='load'); pg.evaluate(FOE); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+            pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, quest)
+            pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+            if pg.locator('#q-take').is_visible():
+                pg.locator('#q-take').click()
+            pg.locator('#q-fight').click(); pg.locator('[data-speed="1"]').wait_for(state='visible', timeout=60000)
         foes = {}
         for speed, classic in ((1, False), (4, False), (1, True), (4, True)):
+            # old enemies: the coast fight, x1 then x4; Classic enemies (script-05/165): Defias Bandits of «manhunt», Elwynn, a fresh fight
+            # for each speed (the bandits die within one x1 window)
+            if classic:
+                quest_fight(classic_hero, 'manhunt')
+            elif speed == 1:
+                quest_fight(foe_hero, 'wf_coast1')
             pg.locator('[data-speed="%d"]' % speed).click()
             t_from = pg.evaluate('()=>performance.now()')
             fw = None
