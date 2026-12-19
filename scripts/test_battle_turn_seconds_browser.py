@@ -43,6 +43,8 @@ foe_hero = {'id': 'foe-1', 'name': 'Ловчий', 'race': 'dwarf', 'cls': 'hunt
             'specs': {'me': 'bm', 'hunter': 'bm'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'wf_coast1': 1}, 'pets': {'me': 'wolf'},
             'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 
+GAP_S = lambda speed: max(0.3, 0.15 * min(speed, 8)) / speed  # pause between turns on screen = pause between actions (170 actionGap, owner 2026-12-19)
+
 def foe_turns(w, speed, delay):
     """Enemy turns shown whole at `speed`: (turn length on screen, expected, hits [(s from the turn start, value)], attack time on screen,
     expected count) for every
@@ -149,15 +151,15 @@ try:
             fw = None
             for _ in range(240):
                 fw = pg.evaluate('(t)=>({tr:__tr.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t)})', t_from)
-                if any(x[4] >= 2 for x in foe_turns(fw, speed, 0.6 / speed)):
+                if any(x[4] >= 2 for x in foe_turns(fw, speed, GAP_S(speed))):
                     break
                 pg.wait_for_timeout(250)
-            got = [x for x in foe_turns(fw, speed, 0.6 / speed) if x[4] >= 2][:1]
+            got = [x for x in foe_turns(fw, speed, GAP_S(speed)) if x[4] >= 2][:1]
             assert got, ('x%d: an enemy turn with its hits' % speed, fw)
             span, want, hu, every, n = got[0]
             if speed == 1:
                 pg.screenshot(path=str(out / 'x1-enemy-turn.png'))
-            assert abs(span - want) < 0.35 / max(1, speed / 2), ('x%d: an enemy turn lasts its 6 s' % speed, round(span, 2), round(want, 2))
+            assert abs(span - want) < 0.25 / max(1, speed / 2), ('x%d: an enemy turn lasts its 6 s' % speed, round(span, 2), round(want, 2))
             assert len(hu) == n, ('x%d: round(6 / attack time) hits of the turn' % speed, n, hu)
             assert max(v for _, v in hu) - min(v for _, v in hu) <= 1, ('x%d: equal shares' % speed, hu)
             # hit k lands k attack times after the turn start; the first one, after the skill square (and the enemy skill, if any)
