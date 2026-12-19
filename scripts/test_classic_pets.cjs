@@ -149,6 +149,9 @@ ok('engine: Seduction only on a humanoid that is not the focus, broken by damage
   assert.equal(!!sed(st.enemies[1]), false, 'damage breaks it');
   const st2 = battle('warlock', 'succubus', 30, ['timberWolf', 'timberWolf']); B.petAct(st2, st2.pets[0]);
   assert.equal(st2.enemies.some(e => e.effects.some(f => f.name === B.SKILLS.pseduction.name)), false, 'beasts are not seduced');
+  const st3 = battle('warlock', 'succubus', 30, ['defiasThug', 'defiasThug']); st3.enemies[0].hp -= 1;
+  st3.enemies[1].effects.push({ kind: 'dot', mult: 1, sec: 18, dur: 18, src: st3.heroes[0].id, skill: 'corruption', name: 'Порча' });
+  B.petAct(st3, st3.pets[0]); assert.equal(st3.enemies[1].effects.some(f => f.name === B.SKILLS.pseduction.name), false, 'X28: not on a humanoid with a hero DoT (as Polymorph, X26)');
 });
 
 ok('engine: Tainted Blood takes attack power from each strike of the attacker, up to 5 stacks', () => {

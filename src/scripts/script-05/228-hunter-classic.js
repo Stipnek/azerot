@@ -257,8 +257,8 @@
       const r = R('distract'), was = byId(st, pulled.aggro); use(st, h, 'distract'); addThreat(pulled, h, r.threat); refreshAggro(st, pulled);
       emit(st, { t: 'debuff', tgt: pulled.id }); log(st, h.name + ': «' + SKILLS.distract.name + '» — ' + pulled.name + ' отвлекается от ' + was.name, 'skill'); return;
     }
-    /* Отпугивание зверя: второй зверь (не цель отряда, не босс) убегает; урон снимает. */
-    const beast = foes.length >= 2 ? foes.filter(function (e) { return e !== t && !e.boss && creatureOf(e) === 'beast' && !heldOff(e) && !hasEff(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    /* Отпугивание зверя: второй зверь (не цель отряда, не босс, без ДоТов героев — Х28, как Превращение и Сковывание) убегает; урон снимает. */
+    const beast = foes.length >= 2 ? foes.filter(function (e) { return e !== t && !e.boss && creatureOf(e) === 'beast' && !heldOff(e) && !hasEff(e, 'stun') && !heroDotted(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (beast && sk('scarebeast') && !foes.some(function (e) { return e.effects.some(function (f) { return f.src === h.id && f.scare; }); })) {
       const r = R('scarebeast'); use(st, h, 'scarebeast');
       addEffect(beast, { kind: 'stun', fear: true, scare: true, brk: true, sec: r.secs, src: h.id, name: SKILLS.scarebeast.name, icon: SKILLS.scarebeast.icon }); emit(st, { t: 'debuff', tgt: beast.id }); return;

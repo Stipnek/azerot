@@ -20,5 +20,5 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Open owner questions
 
 1. Amplify Magic / Dampen Magic: Classic gives no autobattle answer. Proposed: Dampen Magic on the mage the whole fight when an enemy caster is present; Amplify — not used. Or keep both book-only (current). Magic Attunement stays unavailable until then.
-2. Х28: hunter Scare Beast does not use `heroDotted` (rule 13) — fix in a small PR?
+2. Х28 fixed on branch `claude/hunter-scare-dots-1797690375` (stacked on the mage part 2 branch): Scare Beast and the succubus Seduction skip a target with hero DoTs. Its PR waits for #158.
 3. Place of «enemy turns in seconds» in the queue (proposed: right after mage part 2). Still open: PLAN Х24, Х25.
