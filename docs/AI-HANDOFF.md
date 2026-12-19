@@ -10,8 +10,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. Enemy and pet turns in seconds ([battle-enemy-seconds-2026-12-19.md](battle-enemy-seconds-2026-12-19.md)), unless the owner reorders.
-2. Druid, rogue (Э7); Э8, Э9 after.
+1. Enemy and pet turns in seconds ([battle-enemy-seconds-2026-12-19.md](battle-enemy-seconds-2026-12-19.md)) — done in a separate chat (prompt given 2026-12-19).
+2. Enemy skills from Classic data (Slice 1 step 5; owner 2026-12-19: before the druid): mob spells, cast times, cooldowns, health thresholds from MaNGOS Zero `creature_ai_scripts`; per-zone PRs, Elwynn and Westfall first; enemy casts as a cast bar in the enemy turn. Start only after the enemy-seconds PR is merged (same battle files). Now 151 of 156 enemies have one skill.
+3. Druid, rogue (Э7); Э8, Э9 after.
 
 ## Open owner questions
 
