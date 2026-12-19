@@ -576,6 +576,12 @@ SPELL_CHAINS = {
     'frostarmor': (168, 'cost'), 'icearmor': (7302, 'cost'), 'magearmor': (6117, 'cost'), 'arcint': (1459, 'cost'),
     'flamestrike': (2120, 'dmg+over'), 'blizzard': (10, 'cost'), 'evocation': (12051, 'cost'), 'pyroblast': (11366, 'dmg+over'),
     'blastwave': (11113, 'dmg'), 'coldsnap': (12472, 'cost'), 'iceblock': (11958, 'cost'),
+    # mage 1.12 part 2 (E7): the rest of the trainer list (no teleports or portals, owner 2026-12-18); the four mana gems are four
+    # spells of their own (a new rank shows as a new spell, owner 2026-12-12): spell_chain hangs Jade, Citrine and Ruby on Agate
+    'polymorph': (118, 'cost'), 'counterspell': (2139, 'cost'), 'manaagate': (759, 'cost'), 'manajade': (3552, 'cost'),
+    'manacitrine': (10053, 'cost'), 'manaruby': (10054, 'cost'), 'conjurewater': (5504, 'cost'), 'conjurefood': (587, 'cost'),
+    'manashield': (1463, 'absorb'), 'fireward': (543, 'absorb'), 'frostward': (6143, 'absorb'), 'amplifymagic': (1008, 'cost'),
+    'dampenmagic': (604, 'cost'), 'removecurse': (475, 'cost'), 'slowfall': (130, 'cost'), 'detectmagic': (2855, 'cost'),
     # warlock
     'shadowbolt': (686, 'dmg'), 'corruption': (172, 'over'), 'agony': (980, 'over'), 'immolate': (348, 'dmg+over'),
     'searing': (5676, 'dmg'), 'conflag': (17962, 'dmg'), 'shadowburn': (17877, 'dmg'), 'deathcoil': (6789, 'dmg'),
@@ -751,7 +757,7 @@ def spell_rank(tip, mode):
         out['over'] = dict(tooltip_number(m), ticks=int(dur.group(1)) // int(m.group(7) or 1))
         out['dur'] = float(dur.group(1))
     if mode == 'absorb':
-        m = re.search(r'absorb\w* ' + NUM, body)
+        m = re.search(r'[Aa]bsorb\w* ' + NUM, body)  # «absorbing N» (Power Word: Shield), «Absorbs N» (Mana Shield, wards)
         if not m:
             raise SystemExit(f'tooltip of {tip["name"]}: no absorb: {text[:240]}')
         out['absorb'] = tooltip_number(m)
@@ -896,9 +902,14 @@ def warlock_numbers(skill, text):
 #   castRegen its % of mana regeneration while casting;   int  Arcane Intellect;   pct  Arcane Power's % more damage and mana,
 #   Combustion's % crit per Fire hit and Evocation's % more mana regeneration;   crits  Combustion's critical strikes;
 #   over / dur   Blizzard: damage a second ("[N * 8 * (1)] Frost damage over 8 sec") and its seconds.
+# Part 2: secs  Polymorph's seconds, Counterspell's school lockout, Mana Shield's and the wards' duration;   restore  a mana gem's
+#   mana ("restore X to Y mana");   drain  Mana Shield's mana per point of damage absorbed;   school  what a shield absorbs
+#   (Mana Shield: physical, the wards: fire / frost);   taken / heal  Amplify and Dampen Magic: spell damage and healing taken
+#   (Amplify: more, Dampen: less).
 MAGE_TALENTS = ROOT / 'scripts' / 'data' / 'classic-mage-talents.json'
 MAGE_NUMBERS = {'frostbolt', 'cone', 'blastwave', 'frostnova', 'frostarmor', 'icearmor', 'magearmor', 'arcint', 'arcpower', 'combustion',
-                'iceblock', 'evocation', 'blizzard'}
+                'iceblock', 'evocation', 'blizzard', 'polymorph', 'counterspell', 'manaagate', 'manajade', 'manacitrine', 'manaruby',
+                'manashield', 'fireward', 'frostward', 'amplifymagic', 'dampenmagic'}
 
 
 def mage_numbers(skill, text):
@@ -936,6 +947,20 @@ def mage_numbers(skill, text):
         m = re.search(r'\[' + NUM + r' \* (\d+) \* \(1\)\] Frost damage over (\d+) sec', body)
         out['over'] = dict(tooltip_number(m), ticks=int(m.group(7)))
         out['dur'] = float(m.group(8))
+    elif skill in ('polymorph', 'counterspell'):
+        out['secs'] = int(re.search(r'for (?:up to )?(\d+) sec', body).group(1))
+    elif skill in ('manaagate', 'manajade', 'manacitrine', 'manaruby'):
+        out['restore'] = spell_range(re.search(r'restore (.*?) mana', body).group(1))[0]
+    elif skill in ('manashield', 'fireward', 'frostward'):
+        m = re.search(r'Absorbs ' + NUM + r' (Physical|Fire|Frost) damage', body, re.I)
+        out['school'] = {'physical': 'phys', 'fire': 'fire', 'frost': 'frost'}[m.group(7).lower()]
+        lasts = re.search(r'Lasts (\d+) (sec|min)', body)
+        out['secs'] = int(lasts.group(1)) * (60 if lasts.group(2) == 'min' else 1)
+        if skill == 'manashield':
+            out['drain'] = int(re.search(r'Drains (\d+) mana per damage', body).group(1))
+    elif skill in ('amplifymagic', 'dampenmagic'):
+        out['taken'] = tooltip_number(re.search(r'damage taken from spells by up to ' + NUM, body))
+        out['heal'] = tooltip_number(re.search(r'healing spells by up to ' + NUM, body))
     return out
 
 

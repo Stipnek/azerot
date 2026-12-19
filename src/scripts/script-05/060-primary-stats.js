@@ -133,6 +133,8 @@
     missiles: { d: 2.0 }, frostnova: { d: 0.3 }, icebarrier: { a: 1 },
     /* маг 1.12 (Э7, 226): новые заклинания тренера и талантов бьют всем уроном ранга (множитель игры 1) */
     blizzard: { d: 1 }, flamestrike: { d: 1, o: 1 }, pyroblast: { d: 1, o: 1 }, blastwave: { d: 1 },
+    /* маг 1.12, часть 2: щиты — всё число ранга с силой заклинаний, как Ледяная преграда */
+    manashield: { a: 1 }, fireward: { a: 1 }, frostward: { a: 1 },
     shadowbolt: { d: 1.3 }, corruption: { o: 1.5 }, agony: { o: 1.4 }, immolate: { d: 0.7, o: 1.25 }, searing: { d: 1.1 }, conflag: { d: 2.2 },
     shadowburn: { d: 1.8 }, deathcoil: { d: 1.0 },
     /* чернокнижник 1.12 (Э7, 229): каналы бьют частью d по тикам, ДоТы — частью o; множитель игры 1 — весь урон ранга */

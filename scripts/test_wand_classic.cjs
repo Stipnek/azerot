@@ -25,7 +25,7 @@ ok('caster sets carry a Classic wand; fighters and level 1 none', () => {
 ok('with a wand (6 s budget, owner 2026-12-13): shots fill the free time of the turn — the whole turn without mana, the tail when the wand pays more per second', () => {
   const wand = { weaponType: 'wand', dmg: [40, 76], speed: 2 };
   /* no mana: the whole turn is wand time — 6 s / 2.0 s = 3 shots of Classic wand damage (no attack power) */
-  let { st, h } = fight({ weapons: { ranged: wand } }, 0); h.mana = 0; h.spiritMana = 0;
+  let { st, h } = fight({ weapons: { ranged: wand } }, 0); h.mana = 0; h.spiritMana = 0; h.manaGem = null; /* без самоцвета маны (Э7 маг ч. 2: Агат маны с 28) */
   let shots = [];
   for (let i = 0; i < 60 && !st.over; i++) { const ev = B.step(st); h.mana = 0; shots.push(...ev.filter(e => e.t === 'dmg' && e.src === h.id && e.auto && e.amt > 0 && !e.crit)); }
   assert.ok(shots.length > 5, 'wand shots');

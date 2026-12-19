@@ -180,6 +180,7 @@ ok('a fight that ends in another unit turn closes the hero channel (review 2026-
     const st = B.createBattle({ encounter: '__chanEnd', level: 20, seed: s * 7919 + 13, party: green([{ cls: 'mage', spec: 'frost', level: 20, main: true }, { cls: 'warrior', spec: 'prot', level: 20 }]) });
     const mage = st.heroes[0]; let g = 0, last = [];
     mage.maxMana = mage.mana = 1e5; /* keep it casting */
+    mage.skills = mage.skills.filter(x => x !== 'polymorph'); /* Превращение (Э7 маг ч. 2) закрыло бы площадь — здесь проверяется канал Снежной бури */
     while (!st.over && g++ < 20000) last = B.step(st);
     assert.equal(mage.chan, null, 'seed ' + s + ': no channel after the end'); assert.equal(B.chanState(mage), null, 'seed ' + s + ': no channel bar');
     const turn = last.find(e => e.t === 'turn');

@@ -7,16 +7,32 @@
        (перебаф «а», как Шкура демона и Слово силы: Стойкость); бафф двух магов не складывается (Classic);
      — замедления (Ледяная стрела, Конус холода, Окоченение Снежной бури, Взрывная волна) — только бег (move, amt 0, как Подрезать крылья
        и Проклятие изнеможения); замедление ударов от Морозного доспеха не переносится — скорость ударов врага не трогаем;
-     — Кольцо льда держит по правилу корней игры (160): враг не подходит, босса не держит, урон корни не снимает (в Classic урон может
-       снять заморозку — вопрос владельцу); Скачок — только если Кольцо не помогло (на перезарядке или нет маны);
+     — Кольцо льда держит по правилу корней игры (160): враг не подходит, босса не держит; прямой урон снимает корни, тики — нет (brkHit,
+       120; владелец 2026-12-18); Скачок — только если Кольцо не помогло (на перезарядке или нет маны);
      — Ледяная глыба — здоровья меньше 20% и мага бьют: 10 с неуязвимости, маг не действует; Прилив сил — маны меньше 20%, канал 8 с;
        оба раз за бой, в подземелье — раз за заход (iceBlockUsed, evocUsed в carry, 180; отдых обновляет), перезарядки Classic 5 и 8 мин;
      — Холодная хватка (10 мин) — раз за бой: когда враг снова вплотную, а Кольцо льда на перезарядке, или Ледяная преграда на перезарядке
-       и здоровья меньше половины. */
+       и здоровья меньше половины.
+     Часть 2 (владелец 2026-12-18):
+     — Превращение — как Сковывание нежити жреца (225): врагов 2–3, второй враг (зверь или гуманоид — Classic 118: «Only works on Beasts,
+       Humanoids and Critters»; не босс, не цель отряда, без ДоТов героев — Х26) выключен на секунды ранга, одно за раз; контроль brk: отряд
+       его не бьёт, пока есть другие, площадь не применяется, урон снимает (shackleUp/heldOff, 130; 120);
+     — Антимагия — как Удар щитом и Зуботычина воина (220): заклинатель врага (не босс) — школа заблокирована на секунды ранга; без
+       глобальной перезарядки (SpellCategories Classic Era: StartRecoveryCategory 0);
+     — самоцвет маны — как камень здоровья (229): лучший из четырёх с начала боя, только у самого мага (Wowhead Classic 5514, 5513, 8007,
+       8008: «Персональный при получении», «Уникальный»); маны меньше 35% — съедает сам в начале хода, хода не тратит, раз за бой;
+     — Щит маны — мага бьют вплотную, щита нет, маны больше половины; Защита от огня и от магии льда — враг этой школы бьёт мага (как Защита
+       от темной магии чернокнижника, 229), перезарядка общая (SpellCategories: Category 56); Снятие малого проклятия — проклятие врага на
+       союзнике; Сотворение воды и пищи, Замедленное падение, Распознавание магии, Усиление и Ослабление магии — в книге, в бою не действуют. */
   const MAGE_CLASSIC = {
-    aoe: 3, nearAoe: 3, evocMana: 0.20, blockHp: 0.20, snapHp: 0.5, missilesMana: 0.5, pyroHp: 0.9,
+    aoe: 3, nearAoe: 3, evocMana: 0.20, blockHp: 0.20, snapHp: 0.5, missilesMana: 0.5, pyroHp: 0.9, gemMana: 0.35, shieldMana: 0.5,
+    /* Превращение (118): звери и гуманоиды (зверьков Classic — critter — в боях игры нет) */
+    poly: ['humanoid', 'beast'],
+    /* Самоцветы маны — от лучшего; имя эффекта — предмет Classic (ruRU Wowhead) */
+    gems: [['manaruby', 'Рубин маны'], ['manacitrine', 'Цитрин маны'], ['manajade', 'Нефрит маны'], ['manaagate', 'Агат маны']],
+    wards: ['fireward', 'frostward'],
     /* Заклинания льда — для Холодной хватки и талантов ветки Лёд (Classic: SpellFamily мага, школа льда). */
-    frost: ['frostbolt', 'cone', 'frostnova', 'blizzard', 'icebarrier', 'iceblock'],
+    frost: ['frostbolt', 'cone', 'frostnova', 'blizzard', 'icebarrier', 'iceblock', 'frostward'],
     /* Ветка «Огонь» и Пылающая душа, Сотрясение, Повелитель стихий — заклинания огня. */
     fire: ['fireball', 'fireblast', 'scorch', 'flamestrike', 'pyroblast', 'blastwave'],
     armors: ['frostarmor', 'icearmor', 'magearmor'] };
@@ -145,7 +161,19 @@
       if (T.arcmind && h.maxMana) { const m = Math.round(h.maxMana * 0.02 * T.arcmind); h.maxMana += m; h.mana += m; } /* Чародейский ум: запас маны +2% за ранг */
       if (T.arcmed) h.castRegen = (h.castRegen || 0) + 0.05 * T.arcmed; /* Чародейская медитация: 5% за ранг */
       if (T.magicabsorb) all(2 * T.magicabsorb); /* Магическое поглощение: все сопротивления +2 за ранг */
+      /* Самоцвет маны: лучший из сотворённых до боя (ранг уровня — число Classic «restore X to Y mana»), раз за бой (mageGemUse). */
+      const g = MAGE_CLASSIC.gems.find(function (x) { return h.skills.indexOf(x[0]) !== -1; });
+      if (g) { const r = mageRank(h, g[0]); h.manaGem = { id: g[0], name: g[1], min: mageNum(h, r.restore.min), max: mageNum(h, r.restore.max) }; }
     });
+  }
+  /* Самоцвет маны в ход мага (step, 170): маны меньше 35% — мана ранга (в единицах игры); раз за бой, хода не тратит (предмет, как камень
+     здоровья 229). В Ледяной глыбе предметы не применяются (Classic). */
+  function mageGemUse(st, u) {
+    const g = u.manaGem;
+    if (!g || u.hp <= 0 || !u.maxMana || stunned(u) || mageEff(u, 'iceblock') || u.mana >= u.maxMana * MAGE_CLASSIC.gemMana || !alive(st.enemies).length) return;
+    const amt = Math.min(u.maxMana - u.mana, Math.round((g.min + st.rnd() * (g.max - g.min)) * (u.manaUnit || 1)));
+    u.manaGem = null; u.mana += amt;
+    emit(st, { t: 'buff', tgt: u.id, fx: g.name }); log(st, u.name + ': «' + g.name + '» — +' + amt + ' маны', 'good');
   }
   /* Один ИИ мага. Порядок: Ледяная глыба (почти погиб) → Ледяная преграда (мага бьют) → враг вплотную (Кольцо льда, Конус холода или Взрывная
      волна, Скачок; Холодная хватка) → Прилив сил (маны мало) → враг идёт к магу (Ледяная стрела замедляет) → Присутствие разума, Мощь тайной
@@ -244,6 +272,15 @@
       const r = R('icebarrier'), a = h.spellBook && h.spellBook.icebarrier && h.spellBook.icebarrier.a; go('icebarrier');
       addEffect(h, { kind: 'shield', barrier: true, amt: Math.round(a ? a.ref : mageNum(h, r.absorb)), sec: 60, src: h.id, name: SKILLS.icebarrier.name, icon: SKILLS.icebarrier.icon }); emit(st, { t: 'buff', tgt: h.id }); return;
     }
+    /* Антимагия (как Удар щитом и Зуботычина, 220): заклинатель врага (не босс, не молчит, не оглушён) — школа заблокирована на секунды
+       ранга; без глобальной перезарядки. */
+    const caster = sk('counterspell') ? foes.filter(function (e) { return !e.boss && WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 && !hasEff(e, 'silence') && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    if (caster) {
+      const r = R('counterspell'); go('counterspell');
+      addEffect(caster, { kind: 'silence', sec: r.secs, src: h.id, name: SKILLS.counterspell.name, icon: SKILLS.counterspell.icon }); emit(st, { t: 'debuff', tgt: caster.id });
+      log(st, h.name + ': «' + SKILLS.counterspell.name + '» — ' + caster.name + ' не колдует', 'skill');
+      return; /* Улучшенная Антимагия: немота 4 с внутри блокировки школы 10 с ничего не добавляет — у врагов игры одна школа (как Улучшенный удар щитом) */
+    }
     /* Враг вплотную (не босс, ничем не удержан): Кольцо льда — все враги рядом скованы (корни 160); Кольцо не помогло — Конус холода или
        Взрывная волна (замедление: маг отходит, как от Подрезать крылья); иначе Скачок (враги снова подходят). Холодная хватка — Кольцо снова. */
     if (close.length) {
@@ -261,6 +298,37 @@
       const sl = !shackleUp(st) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
       if (sl) { const r = R(sl); go(sl); nearMe.forEach(function (e) { hit(sl, e, P[sl].d); if (hitOk && !e.boss) { chill(e, sl, r.slow, r.secs); e.near = h.id; } }); return; }
       if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
+    }
+    /* Превращение (как Сковывание нежити, 225): врагов 2–3 — второй зверь или гуманоид (не босс, не цель отряда, без ДоТов героев — Х26)
+       выключен на секунды ранга; одно за раз (Classic: «Only one target can be polymorphed at a time»). После Кольца льда: урон Кольца
+       снял бы превращение, поэтому сначала Кольцо (враги вплотную скованы, маг отходит), потом овца. */
+    const polyOn = foes.some(function (e) { return e.effects.some(function (f) { return f.poly && f.src === h.id; }); });
+    const poly = sk('polymorph') && foes.length >= 2 && foes.length <= 3 && !polyOn ? foes.filter(function (e) { return !e.boss && e !== t && MAGE_CLASSIC.poly.indexOf(creatureOf(e)) !== -1 && !hasEff(e, 'stun') && !heldOff(e) && !heroDotted(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    if (poly) {
+      const r = R('polymorph'); go('polymorph');
+      if (poly.hp > 0) { addEffect(poly, { kind: 'stun', brk: true, poly: true, sec: r.secs, src: h.id, name: SKILLS.polymorph.name, icon: SKILLS.polymorph.icon }); emit(st, { t: 'debuff', tgt: poly.id }); log(st, h.name + ': «' + SKILLS.polymorph.name + '» — ' + poly.name + ' превращён', 'skill'); }
+      return;
+    }
+    /* Щит маны: мага бьют вплотную, щита нет, маны больше половины — поглощает физический урон ранга ценой маны (Улучшенный щит маны −10%
+       за ранг), 1 мин. */
+    const hitMe = attackers.filter(atMe);
+    if (hitMe.length && h.maxMana && h.mana > h.maxMana * MAGE_CLASSIC.shieldMana && sk('manashield') && !h.effects.some(function (f) { return f.kind === 'shield' && (f.barrier || f.drain); })) {
+      const r = R('manashield'), a = h.spellBook && h.spellBook.manashield && h.spellBook.manashield.a; go('manashield');
+      addEffect(h, { kind: 'shield', school: 'phys', drain: r.drain * (1 - 0.1 * (T.impmanashield || 0)) * (h.manaUnit || 1), amt: Math.round(a ? a.ref : mageNum(h, r.absorb)), sec: r.secs, src: h.id, name: SKILLS.manashield.name, icon: SKILLS.manashield.icon }); emit(st, { t: 'buff', tgt: h.id }); return;
+    }
+    /* Защита от огня и от магии льда: враг этой школы бьёт мага (как Защита от темной магии, 229); перезарядка общая (Classic: одна категория).
+       Улучшенная защита от огня и Защита от льда: 10% за ранг — заклинание этой школы отражается (120). */
+    const ward = MAGE_CLASSIC.wards.find(function (s) { return sk(s) && !h.effects.some(function (f) { return f.kind === 'shield' && f.school === mageSchool(s); }) && attackers.some(function (e) { return ENEMIES[e.key] && ENEMIES[e.key].school === mageSchool(s); }); });
+    if (ward) {
+      const r = R(ward), a = h.spellBook && h.spellBook[ward] && h.spellBook[ward].a; go(ward);
+      MAGE_CLASSIC.wards.forEach(function (s) { if (s !== ward && has(s)) h.cd[s] = h.cd[ward]; });
+      addEffect(h, { kind: 'shield', school: mageSchool(ward), reflect: 0.1 * ((ward === 'fireward' ? T.impfireward : T.frostwarding) || 0), amt: Math.round(a ? a.ref : mageNum(h, r.absorb)), sec: r.secs, src: h.id, name: SKILLS[ward].name, icon: SKILLS[ward].icon }); emit(st, { t: 'buff', tgt: h.id }); return;
+    }
+    /* Снятие малого проклятия: проклятие врага на союзнике — снять одно. */
+    const cursed = sk('removecurse') ? alive(st.heroes).find(function (x) { return !x.dummy && x.effects.some(function (f) { return f.curse && String(f.src || '').charAt(0) !== 'h'; }); }) : null;
+    if (cursed) {
+      go('removecurse'); const c = cursed.effects.find(function (f) { return f.curse && String(f.src || '').charAt(0) !== 'h'; });
+      cursed.effects = cursed.effects.filter(function (f) { return f !== c; }); emit(st, { t: 'buff', tgt: cursed.id }); log(st, h.name + ': «' + SKILLS.removecurse.name + '» — ' + cursed.name, 'skill'); return;
     }
     /* Холодная хватка: Ледяная преграда на перезарядке, здоровья меньше половины, мага бьют. */
     if (T.coldsnap && sk('coldsnap') && has('icebarrier') && h.cd.icebarrier && attackers.length && pct(h) < MAGE_CLASSIC.snapHp && !h.effects.some(function (f) { return f.kind === 'shield' && f.barrier; })) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
