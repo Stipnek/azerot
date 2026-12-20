@@ -86,12 +86,17 @@ def casts(w, name):
                 res.append((x['t'], land['t']))
     return res
 
+def seeded(pg, save):
+    """Open the game with a synthetic save: the save is put on a small page of the same server (a 404 page), so the 42 MB game loads once."""
+    pg.goto(URL.rsplit('/', 1)[0] + '/seed-save', wait_until='load')
+    pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify(d.s))}", {'k': KEY, 's': save})
+    pg.goto(URL, wait_until='load', timeout=180000)
+
 def polygon(pg, count, spec, cls='mage'):
     """A fresh page on the Polygon «Урон» with `count` dummies, the banner watch on, the fight started at x1."""
-    pg.goto(URL, wait_until='load', timeout=180000)
     hero['cls'] = cls; hero['specs'] = {'me': spec, cls: spec}
-    pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
-    pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+    seeded(pg, {'chars': [dict(hero, hxp={'me': XP_AT[str(hero['level'])]})], 'cur': hero['id'], 'sound': False, 'compAll': False})
+    pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
     pg.locator('[data-pmode="dps"]').click(); pg.locator('[data-pcount="%d"]' % count).click()
     pg.evaluate(WATCH); pg.locator('#poly-go').click()
@@ -104,6 +109,7 @@ def until(pg, pick, tries):
         pg.wait_for_timeout(250)
     return None
 
+XP_AT = {}
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -111,6 +117,7 @@ try:
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
         pg.goto(URL, wait_until='load', timeout=180000)
         cast = pg.evaluate(CAST); ball, bliz = pg.evaluate("()=>[Battle.SKILLS.fireball.name,Battle.SKILLS.blizzard.name]")
+        XP_AT = pg.evaluate("()=>{const r={};for(let l=1;l<=60;l++)r[l]=Battle.xpAt(l);return r}")
         assert cast >= 3, ('Fireball cast at 30', cast)
         # One dummy, Fire: Fireball at x1, then at x4.
         polygon(pg, 1, 'fire')
@@ -152,9 +159,8 @@ try:
         assert len(sq) >= 4 and min(sq) >= 0.6, ('x1: skill squares light up one after another', [round(g, 2) for g in sq])
         # Quest fight: enemy turns in their own seconds, hits one attack time apart in equal shares, at x1 and at x4.
         def quest_fight(hero, quest):
-            pg.goto(URL, wait_until='load', timeout=180000)
-            pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}", {'k': KEY, 'h': hero})
-            pg.reload(wait_until='load'); pg.evaluate(FOE); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+            seeded(pg, {'chars': [dict(hero, hxp={'me': XP_AT[str(hero['level'])]})], 'cur': hero['id'], 'sound': False, 'compAll': False, 'allQ': True})
+            pg.evaluate(FOE); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, quest)
             pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
             if pg.locator('#q-take').is_visible():
