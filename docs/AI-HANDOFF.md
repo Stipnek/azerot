@@ -2,23 +2,20 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-19)
+## State (2026-12-20)
 
-- main = `af7b67c` (#163 enemy seconds, #164 plan). Nothing new merged.
-- Branch `claude/confident-bell-j49xxh`: enemy skills from Classic data, **PR 1 — engine base + Elwynn** (#165), waiting for the owner's «да» after videos and screenshots. Review and owner decisions В1–В14: [enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md) (section 8а). Evidence: [evidence/enemy-skills-elwynn-2026-12-19.md](evidence/enemy-skills-elwynn-2026-12-19.md).
-- Data: `scripts/build_creature_spells.py` (MaNGOS Zero database `325948a`, files pinned by SHA256; client 1.15.9 tables snapshot `scripts/data/classic-creature-spell-misc.json`) → `src/generated/classic-creature-spells.json`, embedded as `__AZEROT_DATA_CLASSIC_CREATURE_SPELLS__`. `ZONES = ['elwynn']` — PR 2 adds `westfall`.
-- Engine: `src/scripts/script-05/165-enemy-skills.js`. A creature listed in the data (`classicFoe`) gets `ai: 'classic'`, hero speed (6 s turn), no invented `skills`; `foeTurnBegin`/`foeTurn` (step 0.1 s, list every 1.2 s, events every 0.5 s, `CreatureAI::DoSpellsListCasts` failure rules), swings one by one (`foeSwing`, damage from `e.atk` × attackTime / 6 with `swingSpread`), next-swing skills, casts with `end` (path covered only by a synthetic node test: Elwynn has no cast-time spells), power cost and regen, hero stuns by Classic seconds with DR (`heroClockStart` partial stun), flee with copy-help (`foeFlee`/`foeReturn`, held by hero slows/roots/stuns).
-- Enemies not in the data (Westfall except the shared murloc, dungeons) keep the old invented skills until their PR.
+- main = `a265c99` (#165 enemy skills PR 1 — base + Elwynn, merged and published).
+- Branch `claude/confident-bell-j49xxh`: **PR 2 — Westfall** (enemy skills from Classic data, reference **VMaNGOS**), PR open, waits for the owner's «да» after videos. Evidence: [evidence/enemy-skills-westfall-2026-12-20.md](evidence/enemy-skills-westfall-2026-12-20.md); review and decisions В1–В14: [enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md).
+- Data: `scripts/build_creature_spells.py` reads the VMaNGOS snapshot `scripts/data/vmangos-creature-ai.json` (rebuild with `--db SOCKET` from a MariaDB of `brotalnia/database` `fc4af48` + `vmangos/core` `6ac8a74` world migrations — docs/source-map.md, «Умения врагов»); spell numbers — `spell_template` snapshot `classic-creature-spell-misc.json`. `ZONES = ['elwynn', 'westfall']`.
+- Engine `script-05/165-enemy-skills.js`: casts finish inside the enemy turn (seconds past 6 s are the next turn's `debt`, `e.secLast` keeps its clock monotonic), mob mana, scale-by-creature-level spells, ranged casters keep range (CF_MAIN_RANGED_SPELL), EventAI phases, roots/net, disarm, Frost Armor (+Chilled proc), Backstab only from behind (target hitting another), creature shield block, enemy crit ×2, flee help 50% (`FOE_FLEE_HELP`). School lock on a Classic enemy → «Прервано» (`lockQ` in `addEffect`, event `locked`, float in `150`). Enemy cast bar: `castFillFoe` (`script-06/130`), CSS `.tok.foe .cb`.
+- Balance: Westfall 11–20 worst spec 60.8% → 50.5% (paladin 77% → 49%) — tail ESK2, not tuned (Classic numbers).
 
 ## Next
 
-1. Owner review of PR 1 (videos x1/x4, screenshots). Then PR 2 — Westfall: Pillager casts (Fireball, Frost Armor with melee slow), mob mana (server values, e.g. Pillager 779), cast bar over the enemy (`castFill`, `script-06/130`), interrupt = school lock icon with seconds (В6), disarm 6 s (В4), browser test of the enemy cast bar at x1 and x4.
-2. Druid, rogue (Э7); Э8, Э9 after.
-
-## Owner decisions on PR 1 (2026-12-20)
-
-«Всё как в Classic»; reference for enemy rules is **VMaNGOS** (owner «да»: same creature_spells as MaNGOS Zero; its `Spell::CheckPower` lets creatures cast energy/rage spells without that power, so Morgan gouges every 11–13 s — fixed in #165; only creatures with mana pay mana). CMaNGOS classic-db is a cross-check only. Goldtooth flees without help, the help copy counts as a quest kill, Holy paladin 8/14 accepted. Enemy crit ×2 instead of ×1.5 — do in PR 2. PR #165 is watched (CI, comments); merge only after the owner's «да».
+1. Owner review of PR 2 (videos in `review-enemy-skills/`), then merge only on «да» (merge publishes).
+2. Then PLAN «Сейчас»: druid, rogue (Э7); other zones' enemy skills and dungeon bosses — later PRs; ESK2 (b): remove dead `ai/spd/skills` of Classic enemies in zone files.
 
 ## Open owner questions
 
-1. Still open: PLAN Х24, Х25.
+1. Westfall harder after PR 2 (ESK2 a) — accept as Classic or look at it in balance (item 6).
+2. Still open: PLAN Х24, Х25.

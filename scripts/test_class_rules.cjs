@@ -98,7 +98,7 @@ function checkClassCasts() {
     flag(`cast:${key}:${id}`, `«${nameOf(id)}» есть в наборе класса, но ни один спек ни разу не применил его (${key}).`);
 }
 const withCaster = (cls, spec, L, role, ctx) => {
-  if (CLASS01.has(cls)) ctx.caster = P.probe({ party: [P.member(cls, spec, L, role)], L, enemies: [P.mobFor(L), 'murlocOracle'], n: Math.max(4, N >> 2) });
+  if (CLASS01.has(cls)) ctx.caster = P.probe({ party: [P.member(cls, spec, L, role)], L, enemies: [P.mobFor(L), 'murlocTidecaller'], n: Math.max(4, N >> 2) });
   return ctx;
 };
 

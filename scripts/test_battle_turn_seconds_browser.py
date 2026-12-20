@@ -6,12 +6,15 @@ every skill is seen. Combined build, Chromium, isolated synthetic save. Polygon 
   dummy's turn are shown as the mage's, not as the dummy's attack;
 - one dummy, an Arms warrior (owner 2026-12-19): the white hits of a turn, one number in the engine, come one by one, equal shares one weapon
   speed apart (Battle.autoSwingSec), and actions of one second come one after another — the skill squares light up at least 0.6 s apart at x1;
-- a quest fight «Зачистка побережья» (a Murloc Warrior, Classic attack time 3.0 s, and a Murloc Coastrunner, 2.0 s), a level 13 hunter
-  with a wolf (owner 2026-12-19): an enemy turn lasts its 6 s (× secRate), and its damage of the turn, one number in the engine, comes as
+- a quest fight «Гуляш по-красногорски» (two Tarantulas, Redridge, not yet Classic enemies: their attack time is the Classic one), a level 18
+  hunter with a wolf (owner 2026-12-19; the Westfall coast fight it used before has Classic enemies since 2026-12-20): an enemy turn lasts its 6 s (× secRate), and its damage of the turn, one number in the engine, comes as
   round(6 / attack time) hits on its target, equal shares one attack time apart (the attack time the engine marks, u.swing) — at x1 and x4;
 - a quest fight «manhunt» (Defias Bandits, Classic enemies: enemy skills, script-05/165, 2026-12-19), a level 9 Protection warrior:
   every swing of a Classic enemy is its own engine event, shown at its own second (e.at), the skill square only before the first swing of
-  the turn — at x1 and x4.
+  the turn — at x1 and x4;
+- a quest fight «wf_sander4» (a Defias Pillager, Fireball of the VMaNGOS spell list, cast 3 s), a level 15 Retribution paladin (no interrupts: a warrior's Shield Bash locks the Pillager's fire): the cast bar
+  of the enemy stands over its figure (script-06/130 castFillFoe), starts at the start of the cast and the damage number over the hero comes
+  one cast time later (the engine event: eskill with `end`) — at x1 and x4.
 The seconds come from the engine stamps (`at`, `end`; scripts/test_battle_timeline.cjs); here only the display time is checked."""
 import functools, http.server, threading
 from pathlib import Path
@@ -38,7 +41,7 @@ SPY = """()=>{const o=Battle.step;Battle.step=function(s){window.__st=s;return o
   new MutationObserver(r=>{r.forEach(m=>{const e=m.target;if(e.classList.contains('pre')&&!/\\bpre\\b/.test(m.oldValue||''))window.__sq.push(performance.now());});}).observe(document.getElementById('skillbar'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class']});}"""
 # Every engine turn with the page clock at the moment the display gets it (the display starts the turn right away, the next one after its
 # end and the pause between turns), and the red numbers over the party (damage taken), for the enemy turns.
-FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r=o.apply(this,arguments),u=Battle.byId(s,s.current);
+FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r=o.apply(this,arguments),u=Battle.byId(s,s.current);window.__fs=s;
   const t0=(r.find(e=>e.t==='turn')||{at:0}).at;
   window.__tr.push({t:performance.now(),id:s.current,side:u?u.side:'',pet:!!(u&&u.pet),rate:u?u.secRate:1,sw:u&&u.swing?u.swing:null,classic:!!(u&&u.foe),
     hits:r.filter(e=>e.t==='dmg'&&e.src===s.current&&!e.dot&&!e.chan).map(e=>({tgt:e.tgt,amt:e.amt,s:e.at-t0,fx:e.fx||''})),sk:r.some(e=>e.t==='eskill'&&e.src===s.current),cc:r.some(e=>e.t==='eskill'&&(e.id==='stun'||e.id==='root'))});return r;};
@@ -46,15 +49,23 @@ FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r
 classic_hero = {'id': 'foe-2', 'name': 'Страж', 'race': 'human', 'cls': 'warrior', 'level': 9, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
                 'specs': {'me': 'prot', 'warrior': 'prot'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'manhunt': 1},
                 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
-foe_hero = {'id': 'foe-1', 'name': 'Ловчий', 'race': 'dwarf', 'cls': 'hunter', 'level': 13, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
-            'specs': {'me': 'bm', 'hunter': 'bm'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'wf_coast1': 1}, 'pets': {'me': 'wolf'},
-            'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+caster_hero = {'id': 'foe-3', 'name': 'Щит', 'race': 'human', 'cls': 'paladin', 'level': 15, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
+               'specs': {'me': 'ret', 'paladin': 'ret'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
+               'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+# Enemy casts: the engine event (eskill with `end`, script-05/165) with the page clock, and the moments a cast bar over an enemy starts
+# (its fill goes from 0 %), with the bar and figure boxes (the bar stands over the figure).
+FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){const r=o.apply(this,arguments);r.forEach(e=>{if(e.t==='eskill'&&e.end!==undefined)window.__ec.push({t:performance.now(),secs:e.end-e.at,name:e.name});});return r;};
+  window.__fc=[];new MutationObserver(r=>{r.forEach(m=>{const i=m.target;if(i.tagName!=='I'||!i.parentElement||!i.parentElement.classList.contains('az-spec-bar'))return;const cb=i.closest('.cb'),tok=cb&&cb.closest('.tok.foe');
+    if(tok&&/width: 0%/.test(m.oldValue||'')){const a=cb.getBoundingClientRect(),b=tok.querySelector('.tc').getBoundingClientRect();window.__fc.push({t:performance.now(),label:i.parentElement.getAttribute('aria-label')||'',cbBottom:a.bottom,tcTop:b.top,shown:!cb.hidden});}});}).observe(document.getElementById('tokens'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['style']});}"""
+foe_hero = {'id': 'foe-1', 'name': 'Ловчий', 'race': 'dwarf', 'cls': 'hunter', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
+            'specs': {'me': 'bm', 'hunter': 'bm'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'pets': {'me': 'wolf'},
+            'zone': 'redridge', 'at': 'lakeshire', 'intro': {'elwynn': 1, 'westfall': 1, 'redridge': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 
 GAP_S = lambda speed: max(0.3, 0.15 * min(speed, 8)) / speed  # pause between turns on screen = pause between actions (170 actionGap, owner 2026-12-19)
 
 def foe_turns(w, speed, delay, classic=False):
     """Enemy turns shown whole at `speed`: (turn length on screen, expected, hits [(s from the turn start, value)], expected second of every
-    hit on screen, expected count) for every enemy turn with one target, hits that landed (no dodge, parry, miss) and no stun, root or fear;
+    hit on screen, expected count) for every enemy turn with one target, hits that landed (an old enemy: no dodge, parry, miss; a Classic enemy: its first swing landed, the misses after it are not waited for) and no stun, root or fear;
     the pause between turns is `delay` s. An old enemy: its damage of the turn (one number) in round(6 / attack time) equal shares, one
     attack time apart; a Classic enemy (script-05/165, `classic`): every swing its own event at its engine second (e.at)."""
     res, tr = [], w['tr']
@@ -63,9 +74,11 @@ def foe_turns(w, speed, delay, classic=False):
             continue
         hu = [(x['t'], x['v']) for x in w['hu'] if a['t'] <= x['t'] < b['t']]
         if classic:
-            if a['sk'] or len({x['tgt'] for x in a['hits']}) != 1 or not all(x['amt'] for x in a['hits']):
+            if a['sk'] or len({x['tgt'] for x in a['hits']}) != 1:
                 continue
-            exp = [x['s'] / speed for x in a['hits']]
+            exp = [x['s'] / speed for x in a['hits'] if x['amt']]  # a miss, dodge or parry shows a word, not a number
+            if not exp or not a['hits'][0]['amt']:
+                continue
         else:
             if len(a['hits']) != 1 or not a['hits'][0]['amt']:
                 continue
@@ -150,10 +163,13 @@ try:
         # One dummy, Arms warrior: white hits one weapon speed apart, actions of one second one after another.
         polygon(pg, 1, 'arms', 'warrior')
         pg.evaluate(SPY)
-        pg.wait_for_timeout(24000)
-        w = pg.evaluate('()=>({fl:__fl,sq:__sq,sp:Battle.autoSwingSec(__st.heroes[0])})')
-        nums = [x for x in w['fl'] if not x['hurt'] and x['v'] is not None]
-        white = [(a2, b2) for a2, b2 in zip(nums, nums[1:]) if abs((b2['t'] - a2['t']) / 1000 - w['sp']) < 0.3 and abs(b2['v'] - a2['v']) <= 1]
+        for _ in range(48):  # up to 24 s: until two white pairs and five squares are on screen
+            pg.wait_for_timeout(500)
+            w = pg.evaluate('()=>({fl:__fl,sq:__sq,sp:window.__st?Battle.autoSwingSec(__st.heroes[0]):0})')
+            nums = [x for x in w['fl'] if not x['hurt'] and x['v'] is not None]
+            white = [(a2, b2) for a2, b2 in zip(nums, nums[1:]) if abs((b2['t'] - a2['t']) / 1000 - w['sp']) < 0.3 and abs(b2['v'] - a2['v']) <= 1]
+            if len(white) >= 2 and len(w['sq']) >= 5:
+                break
         assert len(white) >= 2, ('x1: white hits of a turn one weapon speed apart', w['sp'], [(round(x['t'] / 1000, 2), x['v']) for x in nums])
         sq = [(b2 - a2) / 1000 for a2, b2 in zip(w['sq'], w['sq'][1:])]
         assert len(sq) >= 4 and min(sq) >= 0.6, ('x1: skill squares light up one after another', [round(g, 2) for g in sq])
@@ -168,12 +184,12 @@ try:
             pg.locator('#q-fight').click(); pg.locator('[data-speed="1"]').wait_for(state='visible', timeout=60000)
         foes = {}
         for speed, classic in ((1, False), (4, False), (1, True), (4, True)):
-            # old enemies: the coast fight, x1 then x4; Classic enemies (script-05/165): Defias Bandits of «manhunt», Elwynn, a fresh fight
-            # for each speed (the bandits die within one x1 window)
-            if classic:
+            # old enemies: the Redridge fight, x1 then x4; Classic enemies (script-05/165): Defias Bandits of «manhunt», Elwynn — x4 in the
+            # same fight while two bandits are up, else a fresh one (the bandits often die within one x1 window)
+            if classic and (speed == 1 or not pg.evaluate('()=>!!window.__fs&&!__fs.over&&__fs.enemies.filter(e=>e.hp>0).length>=2')):
                 quest_fight(classic_hero, 'manhunt')
             elif speed == 1:
-                quest_fight(foe_hero, 'wf_coast1')
+                quest_fight(foe_hero, 'rr_goulash')
             pg.locator('[data-speed="%d"]' % speed).click()
             t_from = pg.evaluate('()=>performance.now()')
             fw = None
@@ -198,7 +214,32 @@ try:
             assert at[0] < max(exp[0], 0) + first + 0.3, (tag + ': the first hit at its second', at, first, exp)
             assert all(abs(t - exp[k]) < 0.25 for k, t in enumerate(at) if k), (tag + ': every hit at its second', [round(x, 2) for x in exp], at)
             foes[tag] = (round(span, 2), round(want, 2), n, at, [round(x, 2) for x in exp])
+        # Enemy cast: the Pillager's Fireball bar over it, the damage over the hero one cast time later, at x1 and x4.
+        quest_fight(caster_hero, 'wf_sander4'); pg.evaluate(FOE_CAST)
+        foe_cast = {}
+        for speed in (1, 4):
+            pg.locator('[data-speed="%d"]' % speed).click()
+            t_from = pg.evaluate('()=>performance.now()'); got = None
+            for _ in range(240):
+                wc = pg.evaluate('(t)=>({fc:__fc.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t),ec:__ec})', t_from)
+                secs = wc['ec'][-1]['secs'] if wc['ec'] else 0
+                for c in wc['fc']:
+                    land = next((h for h in wc['hu'] if h['t'] > c['t']), None)
+                    if secs and land:
+                        got = (c, (land['t'] - c['t']) / 1000, secs); break
+                if got:
+                    break
+                pg.wait_for_timeout(250)
+            assert got, ('x%d: an enemy cast bar and its damage' % speed, wc)
+            c, d, secs = got
+            if speed == 1:
+                pg.screenshot(path=str(out / 'x1-enemy-cast.png'))
+            assert c['shown'] and c['cbBottom'] <= c['tcTop'] + 1, ('x%d: the enemy cast bar stands over its figure' % speed, c)
+            fly = min(760, 600 / speed * 0.72) / 1000  # the missile flies after the cast ends, then the number (150 animateStep: D)
+            assert secs / speed - 0.1 < d < secs / speed + fly + 0.25, ('x%d: the enemy cast lands one cast time after its bar starts (and the missile flight)' % speed, round(d, 2), secs / speed, round(fly, 2), c['label'])
+            foe_cast['x%d' % speed] = (c['label'], round(d, 2), round(secs / speed, 2))
         assert not errors, errors
+        print('ok enemy cast bar %s (label, on screen s, expected s)' % foe_cast)
         print('ok enemy turns %s (on screen: turn s, expected s, hits, hit s from the turn start, expected hit s)' % foes)
         print('ok x1 Fireball %.2f s (cast %.2f), x4 %.2f s; Blizzard tick gaps %s; warrior white hits %.2f s apart x%d, squares >= %.2f s apart' % (d1, cast, d4, [round(g, 2) for g in gaps], w['sp'], len(white), min(sq)))
         b.close()

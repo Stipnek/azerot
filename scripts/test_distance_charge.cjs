@@ -5,9 +5,9 @@ const B = require('./lib_engine_load.cjs')();
 const { GREEN } = require('./lib_green_outfit.cjs');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
-/* A caster fight for the Charge and pushback checks: Elwynn «gnolls» has no healer since STAT-01 Э3 step 2 (owner); murlocOracle is a
-   real Classic caster (ai mystic, magic bolt and heal). */
-B.ENCOUNTERS.__dc_caster = { name: 'dc', place: 'dc', type: 'solo', size: 1, level: 12, enemies: ['riverpawRunt', 'riverpawRunt', 'murlocOracle'] };
+/* A caster fight for the Charge and pushback checks: Elwynn «gnolls» has no healer since STAT-01 Э3 step 2 (owner); murlocTidecaller is a
+   caster on the old skills (ai mystic, magic bolt and heal; murlocOracle runs on its Classic skills since Westfall). */
+B.ENCOUNTERS.__dc_caster = { name: 'dc', place: 'dc', type: 'solo', size: 1, level: 12, enemies: ['riverpawRunt', 'riverpawRunt', 'murlocTidecaller'] };
 const until = (st, f, max) => { let g = 0; while (!st.over && g++ < (max || 200)) { B.step(st); if (f(st.events)) return st.events; } return null; };
 
 ok('Charge opens at 4 like the Classic trainer', () => {
@@ -46,7 +46,7 @@ ok('Improved Charge adds +3/+6 rage to Charge, not at battle start', () => {
 });
 ok('approach: all-ranged party — one approach turn; aggro moving to another ranged hero costs another turn', () => {
   const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], 'daily_wf_coast', 3);
-  const brute = st.enemies.find(e => e.ai === 'brute');
+  const brute = st.enemies.find(e => e.ai === 'brute' || e.ai === 'classic'); /* a melee enemy: Westfall murlocs run on their Classic skills (165) */
   assert.ok(until(st, evs => evs.some(e => e.t === 'eskill' && e.src === brute.id && e.id === 'approach'), 40), 'first approach');
   /* near '*' (just arrived at the party) lets the next target be hit without approach — switch only once the brute stands at a hero (Э7 mage: the RNG path moved) */
   until(st, evs => evs.some(e => e.t === 'dmg' && e.src === brute.id) && brute.near !== '*', 60);

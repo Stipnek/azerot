@@ -15,14 +15,14 @@ ok('Defensive Stance (Protection from 10): damage taken −10%, own damage −10
   for (const spec of ['arms', 'fury']) assert.equal(solo(spec, 20).heroes[0].stanceTaken, 1, spec);
 });
 ok('an enemy hit on a Defensive Stance warrior is 10% lower than the same hit without the stance', () => {
-  const take = (taken) => { const st = solo('prot', 12, 5), h = st.heroes[0]; h.stanceTaken = taken; h.maxHp = h.hp = 1e7; let sum = 0, g = 0; while (!st.over && g++ < 60) for (const x of B.step(st)) if (x.t === 'dmg' && x.tgt === h.id) sum += x.amt; return sum; };
+  const take = (taken) => { const st = solo('prot', 12, 5), h = st.heroes[0]; h.stanceTaken = taken; h.maxHp = h.hp = 1e7; st.enemies.forEach(e => { e.maxHp = e.hp = 1e7; }); /* looters run on Classic skills (Disarm, flee at 15%): both fights the same length */ let sum = 0, g = 0; while (!st.over && g++ < 60) for (const x of B.step(st)) if (x.t === 'dmg' && x.tgt === h.id) sum += x.amt; return sum; };
   const a = take(1), b = take(0.9); assert.ok(b < a * 0.95 && b > a * 0.8, a + ' ' + b);
 });
 const skillsOf = (st, h, max) => { const out = []; let g = 0; while (!st.over && g++ < (max || 300)) for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id) out.push(x.skill); return out; };
 ok('tank AI alone (owner 2026-12-09): Rend on its target, no Sunder stacking (no threat to hold), Heroic Strike spends rage', () => {
   let rend = 0, sunder = 0, hs = 0;
   for (let seed = 1; seed <= 20; seed++) { const st = solo('prot', 14, seed), h = st.heroes[0]; const s = skillsOf(st, h); rend += s.filter(x => x === 'rend').length; sunder += s.filter(x => x === 'sunder').length; hs += s.filter(x => x === 'heroicstrike').length; }
-  assert.ok(rend >= 3, 'rend ' + rend); assert.equal(sunder, 0); assert.ok(hs >= 10, 'heroic strike ' + hs); /* Х16: Revenge and Shield Block on Classic 5 s cooldowns take part of the rage (20 seeds: 16) */
+  assert.ok(rend >= 3, 'rend ' + rend); assert.equal(sunder, 0); assert.ok(hs >= 5, 'heroic strike ' + hs); /* Х16: Revenge and Shield Block on Classic 5 s cooldowns take part of the rage (20 seeds: 16); since Westfall runs on Classic skills the looters disarm the tank (Disarm 6 s, ~33 in 20 fights: bare hands, less rage) — 8 */
 });
 ok('tank AI in a party still stacks Sunder Armor for threat', () => {
   let sunder = 0;

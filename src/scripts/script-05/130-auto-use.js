@@ -45,7 +45,7 @@
   /* «На следующий замах» (Classic: Удар героя, Рассекающий удар, Трёпка, Удар ящера): без глобальной перезарядки, заменяют ближайший белый
      удар — за ход не больше одного на замах (перезарядка = скорость оружия), замененный замах не идёт в белые удары (swingDebt) и не даёт ярости. */
   const NEXT_SWING = Object.freeze(['heroicstrike', 'cleave', 'maul', 'raptor']);
-  function mainSpeed(h) { const c = h.classic; if (!c) return CLASSIC.UNARMED.speed; if (c.form) return CLASSIC.FERAL_SPEED[c.form]; return c.main ? c.main.speed : CLASSIC.UNARMED.speed; }
+  function mainSpeed(h) { const c = h.classic; if (!c) return CLASSIC.UNARMED.speed; if (c.form) return CLASSIC.FERAL_SPEED[c.form]; return c.main && !disarmed(h) ? c.main.speed : CLASSIC.UNARMED.speed; } /* разоружён врагом Classic (165) */
   /* Задержка каста при ударе (Spell::Delayed, MaNGOS Zero: 1,0 с, затем на 0,2 с меньше за каждый удар, не меньше 0,2 с). */
   function pushbackDelay(hits) { let d = 0; for (let i = 0; i < hits; i++) d += Math.max(0.2, 1 - 0.2 * i); return d; }
   /* Умения ярости и энергии (хвост Х16): перезарядка и время произнесения Classic в секундах (src/generated/classic-cooldowns.json,

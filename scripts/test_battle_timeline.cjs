@@ -40,7 +40,7 @@ ok('one tick of readiness is 0.6 s: a hero without haste turns every 6 s, an ene
     for (const h of st.heroes) if (!h.pet && !h.dummy && ['priest', 'mage', 'warlock', 'paladin', 'hunter'].includes(h.cls)) heroGaps += gaps(h, 6); /* warrior, rogue, druid: Flurry and haste between turns */
     for (const e of st.enemies) if (!e.flags.enraged) foeGaps += gaps(e, 6 * 100 / e.spd);
   }
-  assert.ok(heroGaps > 500 && foeGaps > 200, heroGaps + ' / ' + foeGaps);
+  assert.ok(heroGaps > 450 && foeGaps > 200, heroGaps + ' / ' + foeGaps); /* sample size; the coast fights act by Classic enemy skills since 2026-12-20 (498 hero gaps) */
 });
 
 ok('time never goes back for one participant: its own turn and its channel ticks', () => {
@@ -110,14 +110,14 @@ ok('channel ticks: each at its own second of the channel, every duration / ticks
   for (const k of ['missiles', 'blizzard', 'mindflay', 'drainlife']) assert.ok(seen[k] > 0, k + ' ' + JSON.stringify(seen));
 });
 
-ok('enemy blows and pet actions are stamped at the start of their own turn', () => {
+ok('blows of enemies on the old skills and pet actions are stamped at the start of their own turn', () => {
   let n2 = 0;
   for (const { st, rows } of battles) {
     const start = {};
     for (const { e, cur, acted } of rows) {
       if (e.t === 'turn') start[e.id] = e.at;
       const u = cur && (st.enemies.find(x => x.id === cur) || (st.pets || []).find(x => x.id === cur));
-      if (!u || !acted || e.chan || e.src !== cur) continue;
+      if (!u || u.foe || !acted || e.chan || e.src !== cur) continue; /* a Classic enemy acts second by second in its turn (165; test_enemy_skills_classic) */
       near(e.at, start[cur], u.name + ' ' + e.t); n2++;
     }
   }

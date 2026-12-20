@@ -39,7 +39,7 @@
   function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
   function distanceTurn(st, u) {
     u.pushNow = u.pushback || 0; u.pushback = 0;
-    if (!u.pet && rangedHero(u)) {
+    if (!u.pet && rangedHero(u) && !u.effects.some(function (f) { return f.kind === 'root'; })) { /* в корнях (Сеть, Кольцо льда врага Classic) не отойти */
       const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && !e.boss && e.aggro === u.id && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего; кайт — только когда агро врага на этом дальнике и только обычного врага: босса не закайтить */
       if (held.length) {
         held.forEach(function (e) { e.near = null; e.walked = false; });
@@ -72,6 +72,10 @@
     return party.length === 1 ? party[0] : null;
   }
   function enemyApproach(st, e) {
+    if (e.foe && foeKeepsRange(st, e)) { /* враг Classic с дальним заклинанием не подходит, пока может его применить (165, решение В13) */
+      if (e.approach === undefined) { e.approach = 0; e.near = approachAtStart(st, e) ? null : '*'; }
+      return false;
+    }
     if (e.approach === undefined) {
       e.near = '*';
       e.approach = approachAtStart(st, e) ? APPROACH.turns : 0;

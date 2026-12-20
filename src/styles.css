@@ -201,6 +201,7 @@ h1, h2 { font-family: 'Forum', 'Palatino Linotype', Georgia, serif; font-weight:
 .tok .cb .az-spec-bar b span + span { flex: 0 0 auto; }
 .tok .cb .az-spec-bar i { transition: width var(--cb-ms, .3s) linear; }
 .tok .cb.chan .az-spec-bar i { background: #00b400; }
+.tok.foe .cb { top: auto; bottom: 100%; margin: 0 0 .3cqw; }
 .tok.dead .cb { display: none; }
 .tc.spr { width: 9cqw; height: calc(15cqw * var(--ry, 1)); border: 0; border-radius: 0; background: none; box-shadow: none; display: block; overflow: visible; }
 .tc.spr .spi { position: absolute; left: 50%; bottom: 0; width: auto; transform: translateX(-50%) scale(var(--rx, 1), var(--ry, 1)); transform-origin: 50% 100%; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
@@ -314,6 +315,7 @@ h1, h2 { font-family: 'Forum', 'Palatino Linotype', Georgia, serif; font-weight:
   .tok .warnb { position: absolute; top: -2.52cqw; right: -2.52cqw; width: 5.88cqw; height: 5.88cqw; border-radius: 50%; background: #ff9a1f; color: #1a0e00; font-weight: 700; font-size: 4.2cqw; display: none; place-items: center; box-shadow: 0 0 0 0.63cqw #1a0e00; }
   .tok.act .tc { box-shadow: 0 0 0 0.95cqw #ffd75e, 0 0 5.04cqw 0.84cqw #ffd75e; }
   .tok .cb { width: 23cqw; margin-top: .63cqw; gap: .63cqw; }
+  .tok.foe .cb { margin: 0 0 .63cqw; }
   .tok .cb-ic { width: 3.8cqw; height: 3.8cqw; font-size: 2.9cqw; }
   .tok .cb .az-spec-bar { height: 3.8cqw; }
   .tok .cb .az-spec-bar b { font-size: 2.4cqw; line-height: 3.8cqw; }

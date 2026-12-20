@@ -87,6 +87,7 @@
     };
     if (hold > 0) { const seq = bannerSeq, mySt = st; setTimeout(function () { if (st === mySt && seq === bannerSeq) banner(); }, hold); } else banner();
     if (actor.side === 'hero' && B.SKILLS[part.sq]) castFill(actor, part.sq, ms); /* полоса каста под героем (130) */
+    if (actor.foe && part.cast) castFillFoe(actor, part.evs[0], ms); /* полоса каста над врагом Classic (130) */
     return function () {
       if (el) el.classList.remove('pre');
       tg.forEach(function (id) { if (toks[id]) toks[id].tc.classList.remove('tgt', 'ally'); });
