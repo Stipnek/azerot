@@ -41,7 +41,7 @@ SPY = """()=>{const o=Battle.step;Battle.step=function(s){window.__st=s;return o
   new MutationObserver(r=>{r.forEach(m=>{const e=m.target;if(e.classList.contains('pre')&&!/\\bpre\\b/.test(m.oldValue||''))window.__sq.push(performance.now());});}).observe(document.getElementById('skillbar'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class']});}"""
 # Every engine turn with the page clock at the moment the display gets it (the display starts the turn right away, the next one after its
 # end and the pause between turns), and the red numbers over the party (damage taken), for the enemy turns.
-FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r=o.apply(this,arguments),u=Battle.byId(s,s.current);
+FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r=o.apply(this,arguments),u=Battle.byId(s,s.current);window.__fs=s;
   const t0=(r.find(e=>e.t==='turn')||{at:0}).at;
   window.__tr.push({t:performance.now(),id:s.current,side:u?u.side:'',pet:!!(u&&u.pet),rate:u?u.secRate:1,sw:u&&u.swing?u.swing:null,classic:!!(u&&u.foe),
     hits:r.filter(e=>e.t==='dmg'&&e.src===s.current&&!e.dot&&!e.chan).map(e=>({tgt:e.tgt,amt:e.amt,s:e.at-t0,fx:e.fx||''})),sk:r.some(e=>e.t==='eskill'&&e.src===s.current),cc:r.some(e=>e.t==='eskill'&&(e.id==='stun'||e.id==='root'))});return r;};
@@ -163,10 +163,13 @@ try:
         # One dummy, Arms warrior: white hits one weapon speed apart, actions of one second one after another.
         polygon(pg, 1, 'arms', 'warrior')
         pg.evaluate(SPY)
-        pg.wait_for_timeout(24000)
-        w = pg.evaluate('()=>({fl:__fl,sq:__sq,sp:Battle.autoSwingSec(__st.heroes[0])})')
-        nums = [x for x in w['fl'] if not x['hurt'] and x['v'] is not None]
-        white = [(a2, b2) for a2, b2 in zip(nums, nums[1:]) if abs((b2['t'] - a2['t']) / 1000 - w['sp']) < 0.3 and abs(b2['v'] - a2['v']) <= 1]
+        for _ in range(48):  # up to 24 s: until two white pairs and five squares are on screen
+            pg.wait_for_timeout(500)
+            w = pg.evaluate('()=>({fl:__fl,sq:__sq,sp:window.__st?Battle.autoSwingSec(__st.heroes[0]):0})')
+            nums = [x for x in w['fl'] if not x['hurt'] and x['v'] is not None]
+            white = [(a2, b2) for a2, b2 in zip(nums, nums[1:]) if abs((b2['t'] - a2['t']) / 1000 - w['sp']) < 0.3 and abs(b2['v'] - a2['v']) <= 1]
+            if len(white) >= 2 and len(w['sq']) >= 5:
+                break
         assert len(white) >= 2, ('x1: white hits of a turn one weapon speed apart', w['sp'], [(round(x['t'] / 1000, 2), x['v']) for x in nums])
         sq = [(b2 - a2) / 1000 for a2, b2 in zip(w['sq'], w['sq'][1:])]
         assert len(sq) >= 4 and min(sq) >= 0.6, ('x1: skill squares light up one after another', [round(g, 2) for g in sq])
@@ -181,9 +184,9 @@ try:
             pg.locator('#q-fight').click(); pg.locator('[data-speed="1"]').wait_for(state='visible', timeout=60000)
         foes = {}
         for speed, classic in ((1, False), (4, False), (1, True), (4, True)):
-            # old enemies: the Redridge fight, x1 then x4; Classic enemies (script-05/165): Defias Bandits of «manhunt», Elwynn, a fresh fight
-            # for each speed (the bandits die within one x1 window)
-            if classic:
+            # old enemies: the Redridge fight, x1 then x4; Classic enemies (script-05/165): Defias Bandits of «manhunt», Elwynn — x4 in the
+            # same fight while two bandits are up, else a fresh one (the bandits often die within one x1 window)
+            if classic and (speed == 1 or not pg.evaluate('()=>!!window.__fs&&!__fs.over&&__fs.enemies.filter(e=>e.hp>0).length>=2')):
                 quest_fight(classic_hero, 'manhunt')
             elif speed == 1:
                 quest_fight(foe_hero, 'rr_goulash')
