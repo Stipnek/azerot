@@ -14,7 +14,8 @@ every skill is seen. Combined build, Chromium, isolated synthetic save. Polygon 
   the turn — at x1 and x4;
 - a quest fight «wf_sander4» (a Defias Pillager, Fireball of the VMaNGOS spell list, cast 3 s), a level 15 Retribution paladin (no interrupts: a warrior's Shield Bash locks the Pillager's fire): the cast bar
   of the enemy stands over its figure (script-06/130 castFillFoe), starts at the start of the cast and the damage number over the hero comes
-  one cast time later (the engine event: eskill with `end`) — at x1 and x4.
+  one cast time later (the engine event: eskill with `end`) — at x1 and x4; a cast that missed (a word, no number) is skipped, a fight
+  without a hit cast (the Pillager killed or fled first) is fought again, up to 3 times.
 The seconds come from the engine stamps (`at`, `end`; scripts/test_battle_timeline.cjs); here only the display time is checked."""
 import functools, http.server, threading
 from pathlib import Path
@@ -54,7 +55,7 @@ caster_hero = {'id': 'foe-3', 'name': 'Щит', 'race': 'human', 'cls': 'paladin
                'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 # Enemy casts: the engine event (eskill with `end`, script-05/165) with the page clock, and the moments a cast bar over an enemy starts
 # (its fill goes from 0 %), with the bar and figure boxes (the bar stands over the figure).
-FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){const r=o.apply(this,arguments);r.forEach(e=>{if(e.t==='eskill'&&e.end!==undefined)window.__ec.push({t:performance.now(),secs:e.end-e.at,name:e.name});});return r;};
+FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){const r=o.apply(this,arguments);r.forEach(e=>{if(e.t==='eskill'&&e.end!==undefined)window.__ec.push({t:performance.now(),secs:e.end-e.at,name:e.name,hit:r.some(x=>x.t==='dmg'&&x.src===e.src&&x.fx===e.name&&x.amt>0)});});return r;};
   window.__fc=[];new MutationObserver(r=>{r.forEach(m=>{const i=m.target;if(i.tagName!=='I'||!i.parentElement||!i.parentElement.classList.contains('az-spec-bar'))return;const cb=i.closest('.cb'),tok=cb&&cb.closest('.tok.foe');
     if(tok&&/width: 0%/.test(m.oldValue||'')){const a=cb.getBoundingClientRect(),b=tok.querySelector('.tc').getBoundingClientRect();window.__fc.push({t:performance.now(),label:i.parentElement.getAttribute('aria-label')||'',cbBottom:a.bottom,tcTop:b.top,shown:!cb.hidden});}});}).observe(document.getElementById('tokens'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['style']});}"""
 foe_hero = {'id': 'foe-1', 'name': 'Ловчий', 'race': 'dwarf', 'cls': 'hunter', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
@@ -215,21 +216,29 @@ try:
             assert all(abs(t - exp[k]) < 0.25 for k, t in enumerate(at) if k), (tag + ': every hit at its second', [round(x, 2) for x in exp], at)
             foes[tag] = (round(span, 2), round(want, 2), n, at, [round(x, 2) for x in exp])
         # Enemy cast: the Pillager's Fireball bar over it, the damage over the hero one cast time later, at x1 and x4.
-        quest_fight(caster_hero, 'wf_sander4'); pg.evaluate(FOE_CAST)
-        foe_cast = {}
+        # A bar is paired with its cast (the last engine cast before the bar starts); only a cast that hit gives a number (a miss shows a
+        # word); no hit cast in the window or the result screen up (the Pillager killed or fled first) — a fresh fight, up to 3.
+        foe_cast = {}; fresh = True
         for speed in (1, 4):
-            pg.locator('[data-speed="%d"]' % speed).click()
-            t_from = pg.evaluate('()=>performance.now()'); got = None
-            for _ in range(240):
-                wc = pg.evaluate('(t)=>({fc:__fc.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t),ec:__ec})', t_from)
-                secs = wc['ec'][-1]['secs'] if wc['ec'] else 0
-                for c in wc['fc']:
-                    land = next((h for h in wc['hu'] if h['t'] > c['t']), None)
-                    if secs and land:
-                        got = (c, (land['t'] - c['t']) / 1000, secs); break
+            got = None
+            for _try in range(3):
+                if fresh:
+                    quest_fight(caster_hero, 'wf_sander4'); pg.evaluate(FOE_CAST)
+                pg.locator('[data-speed="%d"]' % speed).click()
+                t_from = pg.evaluate('()=>performance.now()')
+                for _ in range(240):
+                    wc = pg.evaluate('(t)=>({fc:__fc.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t),ec:__ec,over:(()=>{const x=document.getElementById("result");return !!x&&x.offsetParent!==null;})()})', t_from)
+                    for c in wc['fc']:
+                        ec = [x for x in wc['ec'] if x['t'] <= c['t'] + 50]
+                        land = next((h for h in wc['hu'] if h['t'] > c['t']), None)
+                        if ec and ec[-1]['hit'] and land:
+                            got = (c, (land['t'] - c['t']) / 1000, ec[-1]['secs']); break
+                    if got or wc['over']:
+                        break
+                    pg.wait_for_timeout(250)
+                fresh = not got or wc['over']
                 if got:
                     break
-                pg.wait_for_timeout(250)
             assert got, ('x%d: an enemy cast bar and its damage' % speed, wc)
             c, d, secs = got
             if speed == 1:

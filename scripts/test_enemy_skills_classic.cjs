@@ -392,6 +392,9 @@ ok('Servant of Ilgalar: Mana Burn takes mana and deals half of it as damage; a w
   const ev = turnsUntil(st, e, x => x.some(y => y.t === 'dmg' && y.fx === 'Сожжение маны'), 8); assert.ok(ev, 'Mana Burn lands (3 s cast)');
   const sp = DATA.spells[8129], p = C.creatureSpellPoints(sp.effects[0], sp.levels, 24), gone = 2000 - h.mana;
   assert.ok(gone >= p.min && gone <= p.max, 'burned ' + gone + ' in ' + p.min + '-' + p.max);
+  const f = arena(['shadowServant'], 24, PALADIN(24)); sturdy(f); const h3 = f.heroes[0]; f.rnd = () => 0.3; h3.maxMana = 2000; h3.mana = 30.6; h3.manaRegen = 0;
+  assert.ok(turnsUntil(f, f.enemies[0], x => x.some(y => y.t === 'dmg' && y.fx === 'Сожжение маны'), 8)); const ln = f.log.filter(x => /теряет/.test(x.text)).map(x => x.text);
+  assert.ok(ln.length && ln.every(x => /теряет \d+ маны$/.test(x)), 'whole mana in the log (it said 60.6585… маны): ' + ln);
   const w = arena(['shadowServant'], 24); sturdy(w); const e2 = w.enemies[0]; w.rnd = () => 0.3;
   const ev2 = turnsUntil(w, e2, x => !!ev0(x, 'cs8129'), 8); assert.ok(ev2); assert.ok(!ev2.some(x => x.t === 'dmg' && x.fx === 'Сожжение маны' && x.amt > 0), 'no mana: no damage');
 });

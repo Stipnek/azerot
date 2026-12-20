@@ -258,7 +258,7 @@
     } else if (burn && hostile) {
       /* Сожжение маны: снимает ману (не больше, чем есть) и бьёт на сожжённое × EffectMultipleValue; у цели без маны — ничего (Spell::EffectPowerBurn) */
       if (foeAvoided(st, e, t, sp)) return;
-      const has = t.maxMana > 0 && t.resource !== 'rage' && t.resource !== 'energy' ? t.mana || 0 : 0, gone = Math.min(has, foeAmount(st, e, sp, burn));
+      const has = t.maxMana > 0 && t.resource !== 'rage' && t.resource !== 'energy' ? Math.floor(t.mana || 0) : 0, gone = Math.min(has, foeAmount(st, e, sp, burn));
       if (gone > 0) { t.mana -= gone; log(st, e.name + ': «' + name + '» — ' + t.name + ' теряет ' + gone + ' маны', 'bad'); damage(st, e, t, 1, { flat: gone * burn.mult, type: 'magic', school: sp.school, blow: true, noCrit: true, fx: name }); }
       return;
     } else if (hostile && foeAvoided(st, e, t, sp)) return;
