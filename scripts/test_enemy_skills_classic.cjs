@@ -37,6 +37,18 @@ ok('every enemy of Elwynn and Westfall has its Classic entry; the data names its
   assert.equal(ES.classicFoe('blackrockGrunt'), null, 'Redridge stays on the old skills until its PR');
 });
 
+ok('no dead invented fields: a Classic enemy whose every clone is Classic has no old ai, spd, skills or phases in its zone file (ESK2)', () => {
+  const clones = require('../src/generated/quest-fights.json').enemies, own = {};
+  for (const [k, v] of Object.entries(clones)) if (v.base) (own[v.base] = own[v.base] || []).push(k);
+  let n = 0;
+  for (const k of Object.keys(DATA.enemies)) {
+    const d = B.ENEMIES[k]; if (!d || (clones[k] && clones[k].base) || !(own[k] || []).every(c => DATA.enemies[c])) continue; /* a base of old enemies elsewhere keeps them */
+    for (const f of ['ai', 'spd', 'skills', 'phases']) assert.equal(d[f], undefined, k + '.' + f);
+    n++;
+  }
+  assert.ok(n >= 11, String(n));
+});
+
 ok('a Classic enemy: turn of 6 s, no invented skill, its bar lists only Classic skills', () => {
   const st = arena(['hogger', 'defiasThug', 'riverpawRunt'], 7);
   for (const e of st.enemies) {
