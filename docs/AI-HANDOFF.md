@@ -17,7 +17,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Owner decisions on PR 1 (2026-12-20)
 
-«Всё как в Classic»: Morgan without Gouge (server energy 0), Goldtooth flees without help, the help copy counts as a quest kill, Holy paladin 8/14 accepted. Enemy crit ×2 instead of ×1.5 — do in PR 2. PR #165 is watched (CI, comments); merge only after the owner's «да».
+«Всё как в Classic»; reference for enemy rules is **VMaNGOS** (owner «да»: same creature_spells as MaNGOS Zero; its `Spell::CheckPower` lets creatures cast energy/rage spells without that power, so Morgan gouges every 11–13 s — fixed in #165; only creatures with mana pay mana). CMaNGOS classic-db is a cross-check only. Goldtooth flees without help, the help copy counts as a quest kill, Holy paladin 8/14 accepted. Enemy crit ×2 instead of ×1.5 — do in PR 2. PR #165 is watched (CI, comments); merge only after the owner's «да».
 
 ## Open owner questions
 

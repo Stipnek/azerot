@@ -217,6 +217,8 @@
 
 **Запас маны мобов (В5).** Сервер MaNGOS Zero (`CreatureLevel.cpp`, `Creature::SelectLevel`) при `ArmorMultiplier` > 0 берёт ману из `creature_template_classlevelstats` (база класса и уровня) × `PowerMultiplier`; колонки `MinLevelMana/MaxLevelMana` шаблона тогда не читаются. Так уже считает наш движок (`CLASSIC.creatureInFight`, Э3): Мародёр 14 ур. — 779 маны (в неиспользуемой колонке шаблона — 324), Оракул 16 ур. — 390, Волнолов 18 ур. — 408. 779 маны — 8 Огненных шаров, а не 3.
 
+**Эталон — VMaNGOS (владелец 2026-12-20).** База VMaNGOS (`brotalnia/database`, world_full_14_june_2021) для врагов Элвинна совпадает с `creature_spells` MaNGOS Zero; правила сервера берутся из `vmangos/core` (`6ac8a74`). Первое отличие — `Spell::CheckPower`: существа применяют умения на энергии и ярости без этой силы (Морган бьёт Парализующим ударом), ману платит только существо с маной. Для PR 2 (Западный край): мана мобов — сверить с `mana_min`/`mana_max` VMaNGOS (у него мана задана в `creature_template` прямо), касты и EventAI Западного края — по базе VMaNGOS; CMaNGOS classic-db — только сверка.
+
 ## 9. Проверки, когда будет код
 
 До и после: `node scripts/sim_player_path.cjs 20 --only accept` по всем классам (худший спек, длительность боя, смерти), `scripts/fixtures/arms-proto-flagoff-baseline.json` — меняется (удары по одному), с объяснением; все `scripts/test_*.cjs`, `test_battle_timeline.cjs`, `check_source_edits.py`; новый node-тест (каст, перезарядка, порог здоровья, мана по данным); браузерный — полоса каста врага на x1 и x4 (`test_battle_turn_seconds_browser.py`); сборки и все браузерные тесты CI с замером времени до и после. Видео x1/x4 и скриншоты на 412×915.

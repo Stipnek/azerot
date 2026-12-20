@@ -43,6 +43,10 @@ FILES = {
     'creature_spells': ('World/Setup/FullDB/creature_spells.sql', 'd4dd671d7bbc467243e9dfa7c0e411e368e941a22ec8c5af98c2765ad0fbd810'),
 }
 SERVER = 'https://github.com/mangoszero/server b7fface (src/game/Object/CreatureAI.cpp, CreatureEventAI.cpp, Creature.cpp, Unit.cpp)'
+# Reference for the rules (owner 2026-12-20): VMaNGOS, the project aimed at patch 1.12. Its world database (brotalnia/database
+# world_full_14_june_2021) has the same creature_spells lists, chances and delays for these creatures; where the server code differs, the
+# engine follows VMaNGOS. CMaNGOS classic-db is only a cross-check.
+RULES = 'https://github.com/vmangos/core 6ac8a74 (src/game/Spells/Spell.cpp Spell::CheckPower: creature power costs)'
 SPELL_BUILD = '1.15.9.71313'
 SPELL_TABLES = 'https://wago.tools/db2/<table>/csv?build=' + SPELL_BUILD
 SNAPSHOT = ROOT / 'scripts' / 'data' / 'classic-creature-spell-misc.json'
@@ -68,10 +72,9 @@ ACTION_CAST, ACTION_FLEE = 11, 25
 SKIP_ACTIONS = {0: 'none', 1: 'say', 4: 'sound', 5: 'emote', 22: 'set phase', 23: 'increment phase'}
 SCHOOLS = {1: 'phys', 2: 'holy', 4: 'fire', 8: 'nature', 16: 'frost', 32: 'shadow', 64: 'arcane'}
 DISPEL = {0: None, 1: 'magic', 2: 'curse', 3: 'disease', 4: 'poison'}
-POWERS = {0: 'mana', 1: 'rage', 3: 'energy'}  # SpellPower.PowerType; a cost the creature cannot pay fails the cast (SpellChecks.cpp Spell::CheckPower)
-# CreatureLevel.cpp Creature::SelectLevel: every creature has POWER_ENERGY_DEFAULT (100) x PowerMultiplier energy (Gouge costs 45, so a
-# creature with PowerMultiplier 0, as Morgan the Collector, never gouges), its mana from classlevelstats (src/core/classic-stats.js), no rage.
-ENERGY_DEFAULT = 100
+POWERS = {0: 'mana', 1: 'rage', 3: 'energy'}  # SpellPower.PowerType. The rule is VMaNGOS (reference, owner 2026-12-20; RULES below):
+# a creature casts energy and rage spells without that power, and mana spells without mana when it has none (warrior class); only a
+# creature with mana (classlevelstats, src/core/classic-stats.js) pays mana. MaNGOS Zero checks every cost (Morgan would never gouge).
 MECHANIC_KNOCKOUT = 14  # Gouge: «incapacitated», broken by damage (SpellCategories.Mechanic)
 NEXT_SWING = 0x4 | 0x400  # SpellMisc Attributes_0 SPELL_ATTR_ON_NEXT_SWING_1 / _2: the spell replaces the next white swing (UnitCombat.cpp)
 DEFENSE_MELEE = 2  # SpellCategories.DefenseType: melee, so it can miss, be dodged or parried
@@ -286,7 +289,7 @@ def build(texts, snap):
         skills = list_skills(lists[int(t['SpellListId'])]) if int(t['SpellListId']) else []
         ev_skills, flee = event_skills(eai.get(entry, []), entry) if t['AIName'] == 'EventAI' else ([], None)
         skills += ev_skills
-        enemies[key] = {'entry': entry, 'energy': round(ENERGY_DEFAULT * float(t['PowerMultiplier'])), 'skills': skills, 'flee': flee}
+        enemies[key] = {'entry': entry, 'skills': skills, 'flee': flee}
         used += [s['spell'] for s in skills]
     ids = spell_ids_of([{'spell': s} for s in used], snap)
     missing = [s for s in ids if str(s) not in snap]
@@ -302,7 +305,7 @@ def build(texts, snap):
         'about': 'Classic 1.12 skills of the enemies of ' + ', '.join(ZONES) + ' (scripts/build_creature_spells.py; review docs/enemy-skills-2026-12-19.md). '
                  'skills: via list = creature_spells (seconds; checked every 1.2 s), via event = EventAI (checked every 0.5 s); flee = EventAI flee for '
                  'assistance at hp %. Effect amounts: points for creatureSpellPoints (src/core/classic-stats.js).',
-        'source': {'repo': REPO, 'commit': COMMIT, 'files': [v[0] for v in FILES.values()], 'server': SERVER,
+        'source': {'repo': REPO, 'commit': COMMIT, 'files': [v[0] for v in FILES.values()], 'server': SERVER, 'rules': RULES,
                    'spells': str(SNAPSHOT.relative_to(ROOT)) + ' (Classic Era client ' + SPELL_BUILD + ', ' + SPELL_TABLES + ')'},
         'zones': ZONES, 'enemies': enemies, 'spells': spells,
     }

@@ -116,10 +116,15 @@ ok('Poisonous Stab: a nature poison over 15 s and the hero swings 25% slower', (
   near(B.autoSwingSec(h), base * 1.25, 'attack time x1.25');
 });
 
-ok('Morgan the Collector: Gouge costs 45 energy and Morgan has none (PowerMultiplier 0) — never gouges', () => {
-  const st = arena(['morgan'], 10); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.1;
-  for (let i = 0; i < 5; i++) assert.ok(!enemyTurn(st, e).some(x => x.t === 'eskill'));
-  assert.deepEqual(j(e.eskills), []);
+ok('Morgan the Collector: a warrior without energy still gouges (VMaNGOS Spell::CheckPower) — 1 s into the fight, then every 11-13 s', () => {
+  const st = arena(['morgan'], 10); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; st.rnd = () => 0.1;
+  assert.deepEqual(j(e.eskills.map(x => x.id)), ['cs1776'], 'Gouge on the panel, no energy or mana cost shown');
+  assert.ok(!/энерги|маны/.test(e.eskills[0].text), e.eskills[0].text);
+  const ev = enemyTurn(st, e);
+  assert.ok(ev.some(x => x.t === 'eskill' && x.id === 'cs1776'), 'Gouge in the first turn');
+  const at = ev.find(x => x.t === 'eskill' && x.id === 'cs1776').at;
+  assert.ok(ev.some(x => x.t === 'debuff' && x.tgt === h.id && x.at === at), 'the hero is gouged');
+  assert.ok(!h.effects.some(x => x.kind === 'stun' && x.spell === 1776), 'damage breaks Gouge: Morgan\'s next swing ends it, as on the server');
 });
 
 ok('flee at 15%: the turn is spent running; melee cannot reach; it comes back with the same enemy', () => {

@@ -56,18 +56,20 @@
 
 Числа заклинаний — таблицы клиента Classic Era 1.15.9.71313 (Spell, SpellEffect, SpellMisc, SpellCastTimes, SpellDuration, SpellRange, SpellPower), сверены с Wowhead Classic. Оригинальный Spell.dbc 1.12 не открыт; это то же ограничение, что во всех этапах STAT-01.
 
-Морган: у сервера энергия Моргана 0 (PowerMultiplier 0), Парализующий удар стоит 45 энергии и не применяется никогда. Сделано как на сервере, умение не показывается. Вопрос владельцу — в PR.
+Эталон правил — VMaNGOS (владелец 2026-12-20): проект, нацеленный на патч 1.12. Его база (`brotalnia/database`, world_full_14_june_2021) для 19 врагов Элвинна даёт те же списки `creature_spells`, шансы и задержки, что MaNGOS Zero. Код его сервера (`vmangos/core` `6ac8a74`, `Spell.cpp` `Spell::CheckPower`): существо применяет умения на энергии и ярости без этой силы, умения на мане без маны (класс воина) — бесплатно; ману платит только тот, у кого она есть. Поэтому Морган (воин, без маны и энергии во всех трёх базах) бьёт Парализующим ударом каждые 11–13 с; урон снимает паралич, его следующий удар тоже. В первой версии PR правило было из MaNGOS Zero (энергия = 100 × PowerMultiplier, у Моргана 0) — Морган удар не применял никогда; исправлено.
+
+Сверка с CMaNGOS classic-db (`cmangos/classic-db` `9f8848e`, 2026-12-15; не эталон): Стремительный напор — при цели в 10–60 м, раз в 7–9 с (у нас и в VMaNGOS — в начале боя с шансом 15–20%); у Моргана ещё Удар в спину; Взмах гнолла — раз в 5–20 с; первый Пинок бандита — 4–7 с. Не взято.
 
 ## Приёмка до и после: `node scripts/sim_player_path.cjs 20 --only accept`
 
-Худший спек на каждом уровне, все классы, N = 20. До — main `af7b67c`, после — ветка.
+Худший спек на каждом уровне, все классы, N = 20. До — main `af7b67c`, после — ветка (с правкой Моргана; Моргана в боях приёмки нет, числа совпадают с HEAD до неё).
 
 | Уровни | Победы худшего спека, среднее | Длительность боя, с | Классов ниже 70% |
 |---|---|---|---|
-| 2–10 (Элвинн) | 82,7% → 88,2% | 29,8 → 31,2 | 15 → 11 |
-| 11–20 (Западный край) | 61,4% → 60,9% | 37,3 → 37,9 | 35 → 36 |
+| 2–10 (Элвинн) | 82,7% → 88,1% | 29,8 → 31,1 | 15 → 11 |
+| 11–20 (Западный край) | 61,4% → 60,8% | 37,3 → 37,9 | 35 → 36 |
 
-В Западном крае меняются бои, где стоит Мурлок-прибрежник: его запись общая с Элвинном и теперь из Classic. Хуже всего: паладин Свет 8 ур. — 72% → 55% (яд мурлока), 14 ур. — 75% → 58%. Лучше всего: охотник 5 ур. — 50% → 90%, воин Защита 5 ур. — 65% → 95%, жрец 9 ур. — 53% → 95%: у кобольдов и кабанов больше нет придуманных ударов 170%.
+В Западном крае меняются бои, где стоит Мурлок-прибрежник: его запись общая с Элвинном и теперь из Classic. Хуже всего: паладин Свет 8 ур. — 72% → 52% (яд мурлока), 14 ур. — 75% → 55%. Лучше всего: охотник 5 ур. — 50% → 90%, воин Защита 5 ур. — 65% → 95%, жрец 9 ур. — 53% → 95%: у кобольдов и кабанов больше нет придуманных ударов 170%.
 
 Полная таблица по уровням и классам:
 
@@ -116,7 +118,7 @@
 | 7 | druid | bear 95% → bear 86% | 5% → 14% | 46 → 45 | koboldMiner, koboldTunneler, riverpawRunt, riverpawOutrunner, porcineEntourage |
 | 7 | hunter | mm 73% → mm 85% | 27% → 15% | 38 → 39 | koboldMiner, koboldTunneler, riverpawRunt, riverpawOutrunner, porcineEntourage |
 | 7 | mage | fire 100% → fire 100% | 0% → 0% | 20 → 20 | koboldMiner, koboldTunneler, riverpawRunt, riverpawOutrunner, porcineEntourage |
-| 7 | paladin | holy 83% → holy 78% | 17% → 22% | 45 → 43 | koboldMiner, koboldTunneler, riverpawRunt, riverpawOutrunner, porcineEntourage |
+| 7 | paladin | holy 83% → holy 77% | 17% → 23% | 45 → 43 | koboldMiner, koboldTunneler, riverpawRunt, riverpawOutrunner, porcineEntourage |
 | 7 | priest | holy 100% → holy 96% | 0% → 4% | 28 → 30 | koboldMiner, koboldTunneler, riverpawRunt, riverpawOutrunner, porcineEntourage |
 | 7 | rogue | combat 16% → combat 31% | 84% → 69% | 24 → 30 | koboldMiner, koboldTunneler, riverpawRunt, riverpawOutrunner, porcineEntourage |
 | 7 | warlock | aff 100% → aff 99% | 0% → 1% | 24 → 23 | koboldMiner, koboldTunneler, riverpawRunt, riverpawOutrunner, porcineEntourage |
@@ -124,7 +126,7 @@
 | 8 | druid | bear 88% → bear 98% | 12% → 3% | 76 → 76 | koboldMiner, murloc |
 | 8 | hunter | mm 57% → mm 65% | 43% → 35% | 41 → 49 | koboldMiner, murloc |
 | 8 | mage | fire 100% → fire 100% | 0% → 0% | 22 → 22 | koboldMiner, murloc |
-| 8 | paladin | holy 72% → holy 55% | 28% → 45% | 50 → 48 | koboldMiner, murloc |
+| 8 | paladin | holy 72% → holy 52% | 28% → 48% | 50 → 46 | koboldMiner, murloc |
 | 8 | priest | holy 88% → holy 100% | 12% → 0% | 33 → 37 | koboldMiner, murloc |
 | 8 | rogue | combat 8% → combat 30% | 92% → 70% | 23 → 29 | koboldMiner, murloc |
 | 8 | warlock | aff 100% → aff 100% | 0% → 0% | 24 → 25 | koboldMiner, murloc |
@@ -132,15 +134,15 @@
 | 9 | druid | bear 77% → bear 98% | 23% → 2% | 70 → 69 | murloc, prowler, defiasBandit |
 | 9 | hunter | mm 33% → mm 72% | 67% → 28% | 35 → 46 | murloc, prowler, defiasBandit |
 | 9 | mage | fire 93% → fire 100% | 7% → 0% | 22 → 22 | murloc, prowler, defiasBandit |
-| 9 | paladin | holy 40% → holy 70% | 60% → 30% | 41 → 53 | murloc, prowler, defiasBandit |
+| 9 | paladin | holy 40% → holy 70% | 60% → 30% | 41 → 52 | murloc, prowler, defiasBandit |
 | 9 | priest | holy 53% → holy 95% | 47% → 5% | 32 → 38 | murloc, prowler, defiasBandit |
 | 9 | rogue | combat 3% → combat 8% | 97% → 92% | 20 → 26 | murloc, prowler, defiasBandit |
 | 9 | warlock | aff 97% → aff 100% | 3% → 0% | 22 → 24 | murloc, prowler, defiasBandit |
 | 9 | warrior | prot 62% → prot 63% | 38% → 37% | 24 → 29 | murloc, prowler, defiasBandit |
-| 10 | druid | resto 14% → resto 27% | 86% → 73% | 53 → 64 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
+| 10 | druid | resto 14% → resto 27% | 86% → 73% | 53 → 63 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
 | 10 | hunter | mm 99% → surv 98% | 1% → 2% | 25 → 25 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
 | 10 | mage | arcane 98% → fire 98% | 3% → 2% | 28 → 30 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
-| 10 | paladin | holy 96% → holy 88% | 4% → 12% | 53 → 57 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
+| 10 | paladin | holy 96% → holy 87% | 4% → 13% | 53 → 58 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
 | 10 | priest | disc 93% → holy 95% | 7% → 5% | 41 → 42 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
 | 10 | rogue | subt 1% → subt 2% | 99% → 98% | 21 → 24 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
 | 10 | warlock | aff 100% → aff 100% | 0% → 0% | 24 → 25 | defiasBandit, murloc, prowler, youngForestBear, riverpawGnoll, coyote |
@@ -156,23 +158,23 @@
 | 12 | druid | resto 4% → resto 4% | 96% → 96% | 54 → 58 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
 | 12 | hunter | mm 95% → mm 96% | 5% → 4% | 28 → 28 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
 | 12 | mage | fire 94% → fire 94% | 6% → 6% | 30 → 30 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
-| 12 | paladin | ret 82% → ret 76% | 18% → 24% | 59 → 60 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
+| 12 | paladin | ret 82% → ret 72% | 18% → 28% | 59 → 59 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
 | 12 | priest | disc 81% → disc 79% | 19% → 21% | 48 → 48 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
 | 12 | rogue | subt 0% → subt 0% | 100% → 100% | 18 → 18 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
 | 12 | warlock | demo 99% → demo 99% | 1% → 1% | 26 → 26 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
 | 12 | warrior | prot 4% → prot 4% | 96% → 96% | 25 → 25 | looter, riverpawGnoll, riverpawMiner, coyote, fleshripper, youngGoretusk, murloc |
-| 13 | druid | resto 0% → resto 1% | 100% → 99% | 50 → 61 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
-| 13 | hunter | mm 76% → mm 77% | 24% → 23% | 29 → 29 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
+| 13 | druid | resto 0% → resto 1% | 100% → 99% | 50 → 60 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
+| 13 | hunter | mm 76% → surv 75% | 24% → 25% | 29 → 29 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
 | 13 | mage | fire 78% → fire 75% | 22% → 25% | 31 → 32 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
-| 13 | paladin | holy 64% → holy 49% | 36% → 51% | 60 → 64 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
+| 13 | paladin | holy 64% → holy 49% | 36% → 51% | 60 → 62 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
 | 13 | priest | disc 35% → disc 35% | 65% → 65% | 50 → 50 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
 | 13 | rogue | assn 0% → assn 0% | 100% → 100% | 18 → 18 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
 | 13 | warlock | destro 90% → destro 90% | 10% → 10% | 28 → 28 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
 | 13 | warrior | prot 3% → prot 2% | 97% → 98% | 26 → 27 | looter, trapper, defiasSmuggler, murlocWarrior, murloc, murlocOracle |
-| 14 | druid | resto 27% → resto 25% | 73% → 75% | 62 → 75 | pillager, defiasSmuggler, murloc |
+| 14 | druid | resto 27% → resto 25% | 73% → 75% | 62 → 76 | pillager, defiasSmuggler, murloc |
 | 14 | hunter | mm 93% → mm 95% | 7% → 5% | 30 → 31 | pillager, defiasSmuggler, murloc |
 | 14 | mage | arcane 87% → arcane 90% | 13% → 10% | 29 → 30 | pillager, defiasSmuggler, murloc |
-| 14 | paladin | holy 75% → holy 58% | 25% → 42% | 56 → 60 | pillager, defiasSmuggler, murloc |
+| 14 | paladin | holy 75% → holy 55% | 25% → 45% | 56 → 59 | pillager, defiasSmuggler, murloc |
 | 14 | priest | holy 98% → holy 98% | 2% → 2% | 47 → 51 | pillager, defiasSmuggler, murloc |
 | 14 | rogue | subt 0% → subt 0% | 100% → 100% | 21 → 22 | pillager, defiasSmuggler, murloc |
 | 14 | warlock | aff 98% → aff 98% | 2% → 2% | 27 → 26 | pillager, defiasSmuggler, murloc |

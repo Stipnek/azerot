@@ -15,14 +15,14 @@
   const CREATURE_SPELLS = __AZEROT_DATA_CLASSIC_CREATURE_SPELLS__;
   const FOE_CHECK = Object.freeze({ step: 0.1, list: 1.2, event: 0.5 });
   /* Creature::RegeneratePower (Creature.cpp) каждые 2 с: энергия +20; мана в бою — Дух / 5 + 17 (у существ Дух 0) через 5 с после траты. */
-  const FOE_REGEN = Object.freeze({ every: 2, energy: 20, mana: 17, manaWait: 5 });
+  const FOE_REGEN = Object.freeze({ every: 2, mana: 17, manaWait: 5 });
   /* Иконки умений врагов для показа: по главному эффекту заклинания (данные Classic иконок не несут). */
   const FOE_ICONS = Object.freeze({ stun: '💫', armorPct: '🛡️', dmgDone: '🐗', stance: '🛡️', dot: '🗡️', extraAttack: '⚔️', damage: '🦶' });
   function classicFoe(key) { return CREATURE_SPELLS.enemies[key] || null; }
   function foeSpell(id) { return CREATURE_SPELLS.spells[String(id)]; }
   /* Новое состояние врага Classic (spawnEnemy, 110). */
   function foeState(st, e, cf) {
-    const f = { cf: cf, t: -CLASSIC.TURN_SECONDS, turns: 0, swing: 0, queued: null, procs: [], energy: cf.energy, maxEnergy: cf.energy, spent: -Infinity, flee: null, timers: [] };
+    const f = { cf: cf, t: -CLASSIC.TURN_SECONDS, turns: 0, swing: 0, queued: null, procs: [], spent: -Infinity, flee: null, timers: [] };
     f.timers = cf.skills.map(function (s) { return { s: s, next: null, done: false }; });
     e.foe = f;
     f.timers.forEach(function (x) { if (x.s.event === 'spawn' && foeChance(st, x.s.chance)) foeCast(st, e, x.s, 0); });
@@ -55,18 +55,17 @@
     }
   }
   function foeRegen(f, e, now) {
-    if (f.maxEnergy > 0) f.energy = Math.min(f.maxEnergy, f.energy + FOE_REGEN.energy);
     if (e.maxMana > 0 && now - f.spent >= FOE_REGEN.manaWait) e.mana = Math.min(e.maxMana, e.mana + FOE_REGEN.mana);
   }
-  /* Может ли враг применить заклинание сейчас: школа под Безмолвием, цена в мане или энергии (SpellChecks.cpp Spell::CheckPower). */
+  /* Может ли враг применить заклинание сейчас: школа под Безмолвием, цена в мане. Эталон — VMaNGOS (Spell.cpp Spell::CheckPower): существо
+     применяет умения на энергии и ярости без этой силы, умения на мане без маны (класс воина) — бесплатно; ману платит только тот, у кого она есть. */
+  function foeManaCost(e, sp) { const c = sp.cost; return c && c.power === 'mana' && e.maxMana > 0 ? c.amount || 0 : 0; }
   function foeCanPay(e, sp) {
-    const c = sp.cost || { power: 'mana', amount: 0 };
-    if (c.amount > 0 && (c.power === 'energy' ? e.foe.energy : c.power === 'mana' ? e.mana : 0) < c.amount) return false;
+    if (e.mana < foeManaCost(e, sp)) return false;
     return !(sp.school !== 'phys' && e.effects.some(function (x) { return x.kind === 'silence'; }));
   }
   function foePay(e, sp, now) {
-    const c = sp.cost; if (!c || !(c.amount > 0)) return;
-    if (c.power === 'energy') e.foe.energy -= c.amount; else if (c.power === 'mana') { e.mana -= c.amount; e.foe.spent = now; }
+    const m = foeManaCost(e, sp); if (m > 0) { e.mana -= m; e.foe.spent = now; }
   }
   function foeEvents(st, e, now, s) {
     const f = e.foe;
@@ -244,11 +243,11 @@
   }
   function foeSkillList(e) {
     const cf = classicFoe(e.key); if (!cf) return [];
-    const out = cf.skills.filter(function (k) { const c = foeSpell(k.spell).cost || {}; return !(c.power === 'energy' && c.amount > cf.energy); }).map(function (k) { /* умение дороже всей энергии врага он не применит (Морган: 0 энергии, Парализующий удар 45) */
-      const sp = foeSpell(k.spell), c = sp.cost || {};
+    const out = cf.skills.map(function (k) {
+      const sp = foeSpell(k.spell), mana = foeManaCost(e, sp);
       const what = sp.effects.map(function (x) { return foeEffectText(e, sp, x); }).filter(Boolean).join(', ');
       return { id: 'cs' + k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), cond: true, cd: 0,
-        text: (sp.nextSwing ? 'Вместо удара: ' : '') + what + (sp.cast > 0 ? '; произнесение ' + foeSecs(sp.cast) + ' с' : '') + '. ' + foeWhenText(k).replace(/^./, function (ch) { return ch.toUpperCase(); }) + (c.amount > 0 ? '; ' + c.amount + (c.power === 'energy' ? ' энергии' : ' маны') : '') + '.' };
+        text: (sp.nextSwing ? 'Вместо удара: ' : '') + what + (sp.cast > 0 ? '; произнесение ' + foeSecs(sp.cast) + ' с' : '') + '. ' + foeWhenText(k).replace(/^./, function (ch) { return ch.toUpperCase(); }) + (mana > 0 ? '; ' + mana + ' маны' : '') + '.' };
     });
     if (cf.flee) out.push({ id: 'flee', name: 'Бегство', icon: '🏃', cond: true, cd: 0, text: 'При здоровье не выше ' + cf.flee.hp + '% один раз убегает за подмогой: ход бежит и не бьёт, ' + (e.boss ? 'помощи рядом нет, через ход возвращается.' : 'затем возвращается с таким же врагом.') + ' Замедление, корни или оглушение не дают ему уйти.' });
     return out;
