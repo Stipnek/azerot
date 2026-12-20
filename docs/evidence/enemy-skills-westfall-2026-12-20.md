@@ -174,8 +174,15 @@
 
 ## Проверки
 
-BROWSER_PLACEHOLDER
+- `node scripts/test_*.cjs` — все 90 зелёные (параллельно по 3); `test_enemy_skills_classic.cjs` — 28, `test_battle_timeline.cjs` — 7, `test_arms_proto.cjs` — 15 (новый sha).
+- `python3 scripts/check_source_edits.py`, `python3 scripts/build_creature_spells.py --check`, `test_no_version_names.cjs`, `test_shared_modules.cjs` — OK.
+- Сборка `build_game.py`, `build_combined_preview.py`, `build_entry_preview.py` — OK.
+- Браузерные: все 39 `scripts/test_*browser*.py` зелёные. Время — попеременно main (`81b1dfa` = main `a265c99` + план) и ветка, тест за тестом, в одних условиях машины: **main 2236,6 с, ветка 2205,6 с**. `test_battle_turn_seconds`: 132,4 → 121,5 с (новая часть — полоса каста Мародёра на x1 и x4; пауза 24 с у воина заменена ожиданием, x4 бандитов — в том же бою). Прежний замер main 2032,6 с (`af7b67c`) был до PR 1 и на другой нагрузке машины; первый последовательный прогон ветки дал 2276 с — поэтому замер повторён попеременно.
+- Упавшие по ходу работы: `test_battle_turn_seconds` (старая часть стояла на мурлоках побережья — теперь враги Classic; перенесена на Красногорье), часть бандитов на x4 ждала ход без промахов (везение; теперь промахи не ждутся), каст Мародёра у воина Защиты не случался (Удар щитом держит огонь под блоком — верно; герой теста — паладин). Без изменения кода ничего не падало, в Х9 нечего записать.
 
 ## Видео и скриншоты владельцу (телефон 412×915)
 
-VIDEO_PLACEHOLDER
+Видео записаны в размере окна и растянуты ×2 (ffmpeg), скриншоты — `device_scale_factor` 2; синтетические сохранения. Папка `review-enemy-skills/` (не в репозитории):
+- `westfall-pillager-x1.mp4`, `westfall-pillager-x4.mp4` — паладин Воздаяние 15 ур. против Мародёра и Контрабандиста («wf_sander4»): Огненный шар с полосой каста над Мародёром, Удар в спину;
+- `westfall-looter-x1.mp4`, `westfall-looter-x4.mp4` — воин Оружие 13 ур. против Грабителя и Охотника («wf_bandanas»): Разоружение (бьёт без оружия 6 с), Удар в спину;
+- `westfall-pillager-cast-x1.png`, `westfall-pillager-cast-x4.png` — полоса каста над врагом; `westfall-looter-disarm-x1.png` — разоружение.
