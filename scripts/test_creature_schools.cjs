@@ -10,7 +10,7 @@ for (const s of Object.values(C.SKILL_SCHOOL)) assert.ok(C.SCHOOLS[s]);
 B.ENCOUNTERS.__cs = { name: 'cs', place: 'cs', type: 'solo', size: 1, level: 10, enemies: ['koboldVermin'] };
 function battle(cls, spec, enemies, seed) { B.ENCOUNTERS.__cs.enemies = enemies; return B.createBattle({ encounter: '__cs', level: 10, main: cls, seed: seed || 7, party: [{ cls, spec, level: 10, main: true, race: 'human' }] }); }
 // Units carry the type; an enemy's spell school comes from its data, a hero's from the skill or spec.
-{ const st = battle('mage', 'fire', ['murlocOracle']), e = st.enemies[0], h = st.heroes[0];
+{ const st = battle('mage', 'fire', ['murlocTidecaller']), e = st.enemies[0], h = st.heroes[0];
   assert.equal(e.creature, 'humanoid'); assert.equal(C.schoolOf(e, {}), 'nature');
   assert.equal(C.schoolOf(h, { skill: 'frostbolt' }), 'frost'); assert.equal(C.schoolOf(h, {}), 'fire');
   assert.equal(C.schoolOf(h, { dot: true, fx: 'Слово Тьмы: Боль' }), 'shadow'); }

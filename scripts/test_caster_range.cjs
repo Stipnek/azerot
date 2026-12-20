@@ -21,7 +21,7 @@ const warrior = firstEnemyActs('warrior');
 assert.notEqual(warrior.acts[0], 'approach', 'no approach against a melee hero');
 const hunter = firstEnemyActs('hunter', { level: 12, pet: 'wolf' });
 assert.ok(!hunter.acts.includes('approach'), 'a pet holds the enemy: no approach');
-const shaman = firstEnemyActs('mage', {}, ['murlocOracle']);
+const shaman = firstEnemyActs('mage', {}, ['murlocTidecaller']);
 assert.ok(!shaman.acts.includes('approach'), 'enemy casters do not approach');
 // Wards: training kit only.
 const W = B.neutralTraining.wards;

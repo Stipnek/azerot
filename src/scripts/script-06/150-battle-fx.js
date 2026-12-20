@@ -88,6 +88,7 @@
 
   function animateStep(evs) {
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
+    evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
     const pre = actIdx === -1 ? evs : evs.slice(0, actIdx);
     pre.forEach(function (e) { if (e.t === 'dmg' || e.t === 'heal') hitFx(e); });

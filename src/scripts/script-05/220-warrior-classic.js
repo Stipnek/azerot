@@ -29,7 +29,7 @@
   function sunderArmor(level) { return CLASSIC.rankAmount(resourceRank('sunder', level || 1).armor, level || 1); }
   function sunderOf(t) { const f = t.effects && t.effects.find(function (x) { return x.kind === 'sunder'; }); return f ? f.amt * f.stacks : 0; }
   /* Броня цели после Раскола и Жажды смерти (−20% брони носителя, Э4б) — для снижения урона Classic (damage(), прогноз ИИ). */
-  function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) * armorPctOf(t) - sunderOf(t) - warlockArmorCut(t)); } /* armorPctOf — Пронзённая броня врага (165) */ /* и Проклятие безрассудства (229) */
+  function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) * armorPctOf(t) + armorFlatOf(t) - sunderOf(t) - warlockArmorCut(t)); } /* armorPctOf, armorFlatOf — Пронзённая броня, Раскол брони и Морозный доспех врагов Classic (165) */ /* и Проклятие безрассудства (229) */
   /* Э4б: длительность ранга умения воина в секундах Classic (поле secs ранга, клиент 1.15.9: SpellMisc/SpellDuration). */
   /* Э4б ч. 2: щит воина (Classic). Без щита нет ни блока, ни умений щита (Удар щитом, Блок щитом, Мощный удар щитом — «Requires Shields»). */
   const WARRIOR_IMP_CLEAVE = 0.4; /* Улучшенный рассекающий удар: бонус Рассекающего +40/80/120% (12329/12950/20496) */
@@ -115,7 +115,7 @@
     if (h.cls !== 'warrior' || h.charged || !h.skills || h.skills.indexOf('charge') === -1) return false;
     h.charged = true;
     const foes = alive(st.enemies); if (!foes.length) return false;
-    const caster = foes.filter(function (e) { return WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1; }).sort(function (a, b) { return b.atk - a.atk; })[0];
+    const caster = foes.filter(function (e) { return enemyCaster(e); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     const tgt = caster || (h.role === 'tank' ? tankTarget(st, h) : focusEnemy(st));
     use(st, h, 'charge');
     h.rage = Math.min(h.maxRage || 100, (Number(h.rage) || 0) + CLASSIC.rankAmount(resourceRank('charge', h.level).gain, h.level) + (h.impCharge ? WARRIOR_CHARGE.impRage[h.impCharge - 1] : 0));
@@ -203,7 +203,7 @@
     if (stunE && sk('concussion') && pct(h) < 0.6) { use(st, h, 'concussion'); warriorStun(st, h, stunE, 'concussion', secs('concussion'), 'control'); return; }
     /* Разоружение (676): урон существа в Classic не падает (Creature::UpdateDamagePhysical), запрещаются только умения с оружием, которых у
        врагов игры пока нет — ИИ его не применяет (владелец 2026-12-14, хвост Х21); умение остаётся в книге. */
-    const caster = foes.filter(function (e) { return !e.boss && WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 && !hasEffOn(e, 'silence') && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
+    const caster = foes.filter(function (e) { return !e.boss && enemyCaster(e) && !hasEffOn(e, 'silence') && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (caster && spare('shieldbash', 10)) { use(st, h, 'shieldbash'); w('shieldbash', caster, 1, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { sec: secs('shieldbash') }, 'shieldbash'); return; } /* запрет школы 6 с (72); немота Улучшенного удара щитом 3 с короче его */
     /* Зуботычина (Classic 38): прерывание, когда Удар щитом недоступен или его нет (Оружие, Неистовство). */
     if (caster && spare('pummel', tank ? 0 : 10)) { use(st, h, 'pummel'); w('pummel', caster, 1, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { sec: secs('pummel') }, 'pummel'); return; }

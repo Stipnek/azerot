@@ -304,7 +304,7 @@
     }
     /* Антимагия (как Удар щитом и Зуботычина, 220): заклинатель врага (не босс, не молчит, не оглушён) — школа заблокирована на секунды
        ранга; без глобальной перезарядки. */
-    const caster = sk('counterspell') ? foes.filter(function (e) { return !e.boss && WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 && !hasEff(e, 'silence') && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    const caster = sk('counterspell') ? foes.filter(function (e) { return !e.boss && enemyCaster(e) && !hasEff(e, 'silence') && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (caster) {
       const r = R('counterspell'); go('counterspell');
       addEffect(caster, { kind: 'silence', sec: r.secs, src: h.id, name: SKILLS.counterspell.name, icon: SKILLS.counterspell.icon }); emit(st, { t: 'debuff', tgt: caster.id });

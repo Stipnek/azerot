@@ -1,7 +1,7 @@
 'use strict';
 // Enemy skills from Classic data (PLAN «Сейчас» п. 1, Slice 1 step 5; review docs/enemy-skills-2026-12-19.md; engine
 // src/scripts/script-05/165-enemy-skills.js; data src/generated/classic-creature-spells.json from scripts/build_creature_spells.py).
-// Checks: every enemy of Elwynn runs on its MaNGOS Zero skills (no invented skill, a turn of 6 s), white swings come one by one on the
+// Checks: every enemy of Elwynn and Westfall runs on its VMaNGOS skills (no invented skill, a turn of 6 s), white swings come one by one on the
 // attack time, a skill fires on its creature_spells delays (first delay, repeat, chance; a failed chance resets the repeat), on-next-swing
 // spells replace a swing, a stun takes its Classic seconds from the hero's next turn, Pierce Armor halves armor, Poisonous Stab slows
 // the hero's swings, flee at the health threshold brings the same enemy back unless the enemy is caught, a melee hero cannot reach it.
@@ -27,12 +27,14 @@ const heroTurn = (st, h) => { [...st.heroes, ...st.enemies].forEach(u => { u.tm 
 const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.enemies.forEach(e => { e.hp = e.maxHp = 1e9; }); };
 const t0 = ev => ev.find(x => x.t === 'turn').at;
 
-ok('every enemy of Elwynn has its Classic entry; the data names its MaNGOS Zero source', () => {
-  assert.deepEqual(j(DATA.zones), ['elwynn']);
-  assert.match(DATA.source.repo, /mangoszero\/database/); assert.match(DATA.source.commit, /^[0-9a-f]{40}$/);
+ok('every enemy of Elwynn and Westfall has its Classic entry; the data names its VMaNGOS source', () => {
+  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall']);
+  assert.match(DATA.source.world.repo, /brotalnia\/database/); assert.match(DATA.source.core.repo, /vmangos\/core/); assert.match(DATA.source.core.commit, /^[0-9a-f]{7,40}$/);
   for (const k of ['defiasBandit', 'defiasThug', 'garrick', 'goldtooth', 'hogger', 'koboldMiner', 'morgan', 'murloc', 'princess', 'riverpawOutrunner', 'riverpawRunt', 'stonetuskBoar', 'timberWolf'])
     assert.ok(ES.classicFoe(k), k);
-  assert.equal(ES.classicFoe('pillager'), null, 'Westfall stays on the old skills until its PR');
+  for (const k of ['pillager', 'murlocNetter', 'murlocOracle', 'murlocTidehunter', 'trapper', 'looter', 'defiasSmuggler', 'defiasHenchman', 'fleshripper', 'oldMurkEye', 'courier', 'youngGoretusk'])
+    assert.ok(ES.classicFoe(k), k);
+  assert.equal(ES.classicFoe('blackrockGrunt'), null, 'Redridge stays on the old skills until its PR');
 });
 
 ok('a Classic enemy: turn of 6 s, no invented skill, its bar lists only Classic skills', () => {
@@ -43,7 +45,7 @@ ok('a Classic enemy: turn of 6 s, no invented skill, its bar lists only Classic 
   }
   assert.deepEqual(j(st.enemies.find(e => e.key === 'hogger').eskills.map(s => s.name)), ['Пронзенная броня', 'Удар головой', 'Стремительный напор']);
   assert.deepEqual(j(st.enemies.find(e => e.key === 'defiasThug').eskills), [], 'no skills in Classic: only white swings');
-  const old = arena(['pillager'], 14).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'a Westfall enemy keeps its skills');
+  const old = arena(['blackrockGrunt'], 18).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'a Redridge enemy keeps its skills');
 });
 
 ok('Unit::CalculateSpellDamage: points at the caster level, clamped to the spell levels', () => {
@@ -127,7 +129,7 @@ ok('Morgan the Collector: a warrior without energy still gouges (VMaNGOS Spell::
   assert.ok(!h.effects.some(x => x.kind === 'stun' && x.spell === 1776), 'damage breaks Gouge: Morgan\'s next swing ends it, as on the server');
 });
 
-ok('flee at 15%: the turn is spent running; melee cannot reach; it comes back with the same enemy', () => {
+ok('flee at 15%: the turn is spent running; melee cannot reach; it comes back with the same enemy half the time (owner 2026-12-20)', () => {
   const st = arena(['riverpawRunt'], 8); const e = st.enemies[0], h = st.heroes[0]; h.hp = h.maxHp = 1e9;
   e.hp = Math.floor(e.maxHp * 0.15);
   const ev = enemyTurn(st, e);
@@ -135,25 +137,28 @@ ok('flee at 15%: the turn is spent running; melee cannot reach; it comes back wi
   assert.ok(ES.outOfReach(h, e, {}, 'phys'), 'the warrior cannot reach it'); assert.equal(B.creatureSchools.damage(st, h, e, 1, {}), 0);
   const mage = arena(['riverpawRunt'], 8, [{ cls: 'mage', spec: 'frost', level: 8, main: true }]).heroes[0];
   assert.ok(!ES.outOfReach(mage, e, {}, 'magic'), 'spells reach it');
-  const ev2 = enemyTurn(st, e);
-  assert.equal(st.enemies.length, 2, 'a second Riverpaw Runt'); assert.equal(st.enemies[1].key, 'riverpawRunt'); assert.equal(st.enemies[1].hp, st.enemies[1].maxHp);
+  st.rnd = () => 0.3; const ev2 = enemyTurn(st, e);
+  assert.equal(st.enemies.length, 2, 'a second Riverpaw Runt (roll 0.3 < 0.5)'); assert.equal(st.enemies[1].key, 'riverpawRunt'); assert.equal(st.enemies[1].hp, st.enemies[1].maxHp);
   assert.ok(ev2.some(x => x.t === 'pull'), 'the help comes as a pull');
   assert.ok(!ES.outOfReach(h, e, {}, 'phys'), 'back in reach');
   e.hp = 1; assert.ok(!enemyTurn(st, e).some(x => x.id === 'flee'), 'flees once');
+  const s2 = arena(['riverpawRunt'], 8); const e2 = s2.enemies[0]; s2.heroes[0].hp = s2.heroes[0].maxHp = 1e9;
+  e2.hp = Math.floor(e2.maxHp * 0.15); enemyTurn(s2, e2); s2.rnd = () => 0.7; enemyTurn(s2, e2);
+  assert.equal(s2.enemies.length, 1, 'roll 0.7: it comes back alone (VMaNGOS: panic without help)');
 });
 
-ok('flee: caught by a hero slow, root or stun — no help; a boss finds no help (MaNGOS: panic and return)', () => {
+ok('flee: caught by a hero slow, root or stun — no help; a boss finds no help', () => {
   const st = arena(['riverpawRunt'], 8); const e = st.enemies[0], h = st.heroes[0]; h.hp = h.maxHp = 1e9;
   e.hp = Math.floor(e.maxHp * 0.1); enemyTurn(st, e);
   e.effects.push({ kind: 'slow', amt: 0.5, turns: 2, src: h.id, name: 'Подрезать сухожилия' });
   assert.ok(!ES.outOfReach(h, e, {}, 'phys'), 'caught: melee hits it again');
   enemyTurn(st, e); assert.equal(st.enemies.length, 1, 'no help');
-  const sb = arena(['goldtooth'], 6); const g = sb.enemies[0]; sb.heroes[0].hp = sb.heroes[0].maxHp = 1e9;
+  const sb = arena(['goldtooth'], 6); const g = sb.enemies[0]; sb.heroes[0].hp = sb.heroes[0].maxHp = 1e9; sb.rnd = () => 0.1;
   g.hp = Math.floor(g.maxHp * 0.2); assert.ok(enemyTurn(sb, g).some(x => x.id === 'flee'), 'Goldtooth flees at 20%');
   enemyTurn(sb, g); assert.equal(sb.enemies.length, 1, 'no second Goldtooth');
 });
 
-ok('Thrash of the Riverpaw Outrunner: two extra swings on its own delay; Defensive Stance of Garrick: -10% dealt and taken', () => {
+ok('Thrash of the Riverpaw Outrunner (VMaNGOS: no Thrash proc on spawn): one extra swing on its own delay; Defensive Stance of Garrick: -10% dealt and taken', () => {
   const st = arena(['riverpawOutrunner'], 8); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.99;
   let seen = null; for (let i = 0; i < 4 && !seen; i++) { const ev = enemyTurn(st, e); if (ev.some(x => x.t === 'eskill' && x.id === 'cs3391')) seen = ev; }
   assert.ok(seen, 'Thrash within 8-12 s');
@@ -174,6 +179,142 @@ ok('a cast with a cast time (none in Elwynn; the path Westfall casters take): es
     const hit = ev.find(x => x.t === 'dmg' && x.src === e.id && x.fx === 'Проба'); assert.ok(hit, 'the bolt lands'); near(hit.at, c.end, 'at the end of the cast');
     assert.ok(!ev.some(x => x.t === 'dmg' && x.src === e.id && !x.fx && x.at > c.at + 1e-6 && x.at < c.end - 1e-6), 'no white swing while casting');
   } finally { delete DATA.spells.__test; }
+});
+
+
+/* Westfall (VMaNGOS creature_spells, EventAI, spell_template). */
+const ev0 = (ev, id) => ev.find(x => x.t === 'eskill' && x.id === id);
+const turnsUntil = (st, e, pred, max) => { for (let i = 0; i < (max || 8); i++) { const ev = enemyTurn(st, e); if (pred(ev)) return ev; } return null; };
+const MAGE = [{ cls: 'mage', spec: 'frost', level: 14, main: true, race: 'human' }];
+
+ok('Defias Pillager: Frost Armor already on, Fireball every 2 s with its 3 s cast and 90 mana, scaled to its level; no swings while it casts from range', () => {
+  const st = arena(['pillager'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.5;
+  const fa = e.effects.find(f => f.kind === 'armorflat' && f.spell === 12544); assert.ok(fa && fa.amt === 11 + 1 + 12 * 13, 'Frost Armor at 14: +168 armor (timerOoc: on before the pull)');
+  assert.ok(e.foe.procs.some(p => p.spell === 6136 && p.on === 'struck'), 'Chilled on whoever hits it in melee');
+  const mana = e.mana, ev = enemyTurn(st, e), fb = ev.filter(x => x.t === 'eskill' && x.id === 'cs19816');
+  assert.ok(fb.length >= 1, 'a Fireball'); near(fb[0].end - fb[0].at, 3, '3 s cast');
+  const sp = DATA.spells[19816], m = DATA.warriorMeleeDamage, k = m[13] / m[19];
+  const hit = ev.find(x => x.t === 'dmg' && x.fx === 'Огненный шар'); assert.ok(hit, 'it lands');
+  const lo = Math.trunc((sp.effects[0].bp + 1) * k), hi = Math.trunc((sp.effects[0].bp + sp.effects[0].die) * k);
+  assert.ok(hit.amt <= Math.round(hi * 1.5) && hit.amt > 0, 'damage x melee(14) / melee(20): ' + lo + '-' + hi + ', got ' + hit.amt);
+  assert.ok(hi < sp.effects[0].bp + 1, 'scaled below the level-20 table');
+  assert.equal(mana - e.mana, 90 * fb.length + 0, '90 mana a Fireball');
+  assert.ok(!ev.some(x => x.t === 'dmg' && x.src === e.id && !x.fx), 'no white swing: its main spell is ranged (CF_MAIN_RANGED_SPELL)');
+  e.mana = 0; const ev2 = turnsUntil(st, e, x => x.some(y => y.t === 'dmg' && y.src === e.id && !y.fx), 2);
+  assert.ok(ev2, 'out of mana: it swings in melee');
+});
+
+ok('A cast begun before the end of the enemy turn lands in that turn, like a hero cast; its seconds past 6 s are the next turn\'s debt', () => {
+  const st = arena(['pillager'], 14); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.5;
+  const ev = enemyTurn(st, e), t0 = ev.find(x => x.t === 'turn').at, fb = ev.filter(x => x.t === 'eskill' && x.id === 'cs19816');
+  const lands = ev.filter(x => x.t === 'dmg' && x.fx === 'Огненный шар');
+  assert.equal(lands.length, fb.length, 'every Fireball begun in the turn lands in it');
+  const last = fb[fb.length - 1]; assert.ok(last.end - t0 > 6, 'the last one runs past the 6 s of the turn: ' + (last.end - t0));
+  near(lands[lands.length - 1].at, last.end, 'and lands at its end');
+  assert.ok(!e.foe.cast, 'no cast carried into the next turn'); near(e.foe.debt, last.end - t0 - 6, 'debt of the next turn');
+  const ev2 = enemyTurn(st, e), t1 = ev2.find(x => x.t === 'turn').at, first = ev2.find(x => x.t === 'eskill' && x.id === 'cs19816');
+  assert.ok(first && first.at - t1 >= last.end - t0 - 6 - 1e-6, 'the next turn acts after its debt');
+});
+
+ok('Pillager against a ranged party: it does not walk in while it can cast; out of mana it walks in', () => {
+  const st = arena(['pillager'], 14, MAGE); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.5;
+  const ev = enemyTurn(st, e); assert.ok(!ev0(ev, 'approach') && ev0(ev, 'cs19816'), 'casts from range'); assert.equal(e.near, null);
+  e.mana = 0; e.foe.ranged = false; const ev2 = enemyTurn(st, e); assert.ok(ev0(ev2, 'approach'), 'walks in');
+});
+
+ok('Frost Armor: a melee hit on the Pillager chills the hero (attack 25% slower); Counterspell blocks its fire school and breaks a cast', () => {
+  const st = arena(['pillager'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; st.rnd = () => 0.5;
+  const base = B.autoSwingSec(h); B.creatureSchools.damage(st, h, e, 1, { flat: 10 });
+  assert.ok(h.effects.some(f => f.kind === 'atkslow' && f.spell === 6136), 'Chilled'); near(B.autoSwingSec(h), base * 1.25, 'swings x1.25');
+  assert.ok(ES.enemyCaster(e), 'a caster for Shield Bash, Pummel, Counterspell');
+  B.addEffect(e, { kind: 'silence', sec: 10, src: h.id, name: 'Антимагия' }); assert.ok(e.lockQ, '«Прервано» over it (shown at the end of the turn, 170)');
+  const ev = enemyTurn(st, e); assert.ok(ev.some(x => x.t === 'locked' && x.tgt === e.id), '«Прервано» event'); assert.ok(!ev0(ev, 'cs19816'), 'fire is locked');
+  assert.ok(ev.some(x => x.t === 'dmg' && x.src === e.id && !x.fx), 'locked out of its main spell: it fights in melee');
+});
+
+ok('Murloc Netter: Sunder Armor every 5-9 s while in melee up to 5 stacks, then waits (EventAI phases); Net roots the hero, who still fights', () => {
+  const st = arena(['murlocNetter'], 12); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.2;
+  enemyTurn(st, e); assert.equal(e.foe.phase, 1, 'aggro: phase 1');
+  for (let i = 0; i < 12; i++) enemyTurn(st, e);
+  const s = h.effects.find(f => f.kind === 'armorflat' && f.spell === 11971); assert.ok(s && s.stacks === 5, '5 stacks');
+  assert.equal(s.amt, -1 + 1 - 8 * 11, 'armor -88 a stack at 12'); assert.equal(e.foe.phase, 2, 'phase 2: no more sunders');
+  h.effects = h.effects.filter(f => f.kind !== 'root'); const net = turnsUntil(st, e, ev => !!ev0(ev, 'cs12024'), 8); assert.ok(net, 'Net every 20.5-33 s');
+  const root = h.effects.find(f => f.kind === 'root'); assert.ok(root && root.inMelee && root.sec === 5);
+  const hv = heroTurn(st, h); assert.ok(!hv.some(x => x.t === 'eskill' && x.id === 'root'), 'rooted next to it: no «Обездвижен», it swings');
+});
+
+ok('Defias Trapper: Backstab only when its target hits someone else (decision B10): (swing + 20) x 150%', () => {
+  const st = arena(['trapper'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; h.armorValue = 0; st.rnd = () => 0.5; e.crit = 0;
+  h.hitting = e.id; for (let i = 0; i < 4; i++) { const ev = enemyTurn(st, e); assert.ok(!ev.some(x => x.fx === 'Удар в спину'), 'face to face: no backstab'); }
+  h.hitting = 'e999'; const ev = turnsUntil(st, e, x => x.some(y => y.fx === 'Удар в спину'), 4); assert.ok(ev, 'backstab when it hits another');
+  const cr = C.creatureInFight('trapper', 14), b = ev.find(x => x.fx === 'Удар в спину');
+  assert.equal(b.amt, Math.round(((cr.minDamage + cr.maxDamage) / 2 + 20) * 1.5));
+});
+
+ok('Defias Looter: Disarm 6 s — the hero swings bare-handed (2.0 s, 1-2 damage)', () => {
+  const st = arena(['looter'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.3;
+  const ev = turnsUntil(st, e, x => !!ev0(x, 'cs6713'), 6); assert.ok(ev, 'Disarm in 2-6 s at 80%');
+  const d = h.effects.find(f => f.kind === 'disarm'); assert.ok(d && d.sec === 6);
+  assert.equal(B.autoSwingSec(h), C.UNARMED.speed);
+});
+
+ok('Defias Henchman: Shield Slam only at a casting hero; Improved Blocking blocks melee by level / 2', () => {
+  const st = arena(['defiasHenchman'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.3;
+  for (let i = 0; i < 4; i++) assert.ok(!ev0(enemyTurn(st, e), 'cs8242'), 'a warrior does not cast: no Shield Slam');
+  const sm = arena(['defiasHenchman'], 14, MAGE); sturdy(sm); const e2 = sm.enemies[0]; sm.rnd = () => 0.3;
+  assert.ok(turnsUntil(sm, e2, x => !!ev0(x, 'cs8242'), 4), 'Shield Slam at the mage');
+  e.effects.push({ kind: 'fblock', amt: 100, sec: 6, src: e.id, name: 'Улучшенное блокирование' }); h.hitBonus = 1;
+  const before = st.events.length; const dealt = B.creatureSchools.damage(st, h, e, 1, { flat: 100, auto: true });
+  assert.ok(st.events.slice(before).some(x => x.t === 'block'), 'blocked'); assert.ok(dealt < 100);
+});
+
+ok('Murloc Oracle: Renew only on an ally missing over 20% health, healing over 15 s', () => {
+  const st = arena(['murlocOracle', 'murloc'], 14); sturdy(st); const o = st.enemies[0], m = st.enemies[1]; st.rnd = () => 0.95; /* Holy Smite repeats 2-3 s after its 2.5 s cast starts: a late repeat leaves a list check free */
+  enemyTurn(st, o); assert.ok(!m.effects.some(f => f.kind === 'hot'), 'nobody hurt: no Renew');
+  m.hp = m.maxHp * 0.5; o.foe.timers.find(x => x.s.spell === 6074).next = 0;
+  const ev = turnsUntil(st, o, x => !!ev0(x, 'cs6074'), 6); assert.ok(ev, 'Renew (when Holy Smite leaves a list check free)'); const r = m.effects.find(f => f.kind === 'hot'); assert.ok(r && r.sec === 15);
+  const hp = m.hp; [...st.heroes, ...st.enemies].forEach(u => { u.tm = 0; }); m.tm = 1e9; B.step(st); assert.ok(m.hp > hp, 'ticks heal');
+});
+
+ok('Murloc Tidehunter: Frost Nova roots every hero in melee; poison 15% on its swings (Poison Proc on spawn)', () => {
+  const st = arena(['murlocTidehunter'], 14, [{ cls: 'warrior', spec: 'arms', level: 14, main: true, race: 'human' }, { cls: 'rogue', spec: 'combat', level: 14, race: 'human' }]); sturdy(st);
+  const e = st.enemies[0]; st.heroes.forEach(h => { h.parryBase = h.dodgeBase = 0; }); st.rnd = () => 0.1;
+  assert.ok(e.foe.procs.some(p => p.spell === 744 && p.chance === 15 && p.on === 'hit'));
+  const ev = turnsUntil(st, e, x => !!ev0(x, 'cs11831'), 6); assert.ok(ev, 'Frost Nova in 2-7 s');
+  for (const h of st.heroes.filter(x => !x.pet)) assert.ok(h.effects.some(f => f.kind === 'root' && f.magic), h.cls + ' rooted (magic)');
+  assert.ok(st.heroes.some(h => h.effects.some(f => f.kind === 'dot' && f.poison && f.spell === 744)), 'poisoned by a swing (rnd 0.1 < 15%)');
+});
+
+ok('Old Murk-Eye: Volatile Infection (2 s cast) — a disease of 120 s every 15 s; not cast again while it is on the target', () => {
+  const st = arena(['oldMurkEye'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; st.rnd = () => 0.3;
+  const ev = turnsUntil(st, e, x => !!ev0(x, 'cs3584'), 2); assert.ok(ev); near(ev0(ev, 'cs3584').end - ev0(ev, 'cs3584').at, 2, '2 s cast');
+  const d = h.effects.find(f => f.kind === 'dot' && f.spell === 3584); assert.ok(d && d.disease && d.dur === 120);
+  for (let i = 0; i < 3; i++) assert.ok(!ev0(enemyTurn(st, e), 'cs3584'), 'aura not present only');
+});
+
+ok('Fleshripper: Muscle Tear — strength -N for 5 s: a warrior loses 2 attack power a point', () => {
+  const st = arena(['fleshripper'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.1;
+  const ap = B.meleeAP(h); const ev = turnsUntil(st, e, x => !!ev0(x, 'cs12166'), 4); assert.ok(ev);
+  const f = h.effects.find(x => x.kind === 'strloss'); assert.ok(f && f.amt === 14, 'strength -14 at 14 (-7 + 1 - 1 x (14 - 6))'); assert.equal(ap - B.meleeAP(h), 2 * f.amt);
+});
+
+ok('Defias Smuggler: Throw at a ranged party from range; not at a target in melee (5 yd minimum)', () => {
+  const st = arena(['defiasSmuggler'], 14, MAGE); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.5;
+  assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs10277'), 2), 'throws at the mage'); assert.ok(e.foe.ranged);
+  const sm = arena(['defiasSmuggler'], 14); sturdy(sm); const e2 = sm.enemies[0]; sm.rnd = () => 0.5;
+  for (let i = 0; i < 3; i++) assert.ok(!ev0(enemyTurn(sm, e2), 'cs10277'), 'the warrior is in melee: no Throw');
+});
+
+ok('Young Goretusk: Rushing Charge at range 6-15 — one 50% roll at the start of the fight', () => {
+  const st = arena(['youngGoretusk'], 12); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.3;
+  assert.ok(ev0(enemyTurn(st, e), 'cs6268'), 'charged'); assert.ok(!ev0(enemyTurn(st, e), 'cs6268'), 'once');
+  const s2 = arena(['youngGoretusk'], 12); sturdy(s2); s2.rnd = () => 0.7; assert.ok(!ev0(enemyTurn(s2, s2.enemies[0]), 'cs6268'), 'roll failed');
+});
+
+ok('a Classic enemy crits for x2 in melee', () => {
+  const st = arena(['defiasThug'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; h.armorValue = 0; h.armor = 0;
+  e.crit = 1; st.rnd = () => 0.5; const ev = enemyTurn(st, e), x = ev.find(y => y.t === 'dmg' && y.src === e.id && y.crit);
+  const cr = C.creatureInFight('defiasThug', 14); assert.equal(x.amt, Math.round((cr.minDamage + cr.maxDamage) / 2 * 2));
 });
 
 console.log('enemy skills (Classic) passed: ' + n);
