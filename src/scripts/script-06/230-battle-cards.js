@@ -10,7 +10,7 @@
       case 'shield': return 'поглощает урон';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
-      case 'stun': return f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': секунды эффекта отнимаются от его хода' : 'пропускает ход';
+      case 'stun': return f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': секунды эффекта отнимаются от его хода' : 'пропускает ход';
       case 'silence': return 'не использует умения, бьёт только обычным ударом';
       case 'weak': return 'наносит на 15% меньше урона';
       case 'weakened': return 'на эту цель нельзя наложить «Слово силы: Щит»';
@@ -45,6 +45,10 @@
       case 'coldblood': return 'следующий удар точно критует';
       case 'hidden': return 'враги не выбирают его целью, пока есть другие цели';
       case 'power': return 'урон выше на ' + pc((f.mult || 1.25) - 1);
+      case 'dmgup': return 'каждый удар сильнее на ' + Math.round(f.amt || 0); /* умения врагов Classic (script-05/165) */
+      case 'takenflat': return 'каждый физический удар по цели сильнее на ' + Math.round(f.amt || 0);
+      case 'apflat': return 'сила атаки ' + Math.round(f.amt || 0);
+      case 'fresist': return 'сопротивление +' + Math.round(f.amt || 0);
       default: return '';
     }
   }

@@ -19,7 +19,7 @@
     garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', youngGoretusk: 'beast', fleshripper: 'beast',
     harvester: 'mechanical', looter: 'humanoid', pillager: 'humanoid', trapper: 'humanoid', riverpawMiner: 'humanoid', murlocWarrior: 'humanoid', murlocNetter: 'humanoid',
     murlocOracle: 'humanoid', tarantula: 'beast', whelp: 'dragonkin', blackrockGrunt: 'humanoid', shadowServant: 'undead', courier: 'humanoid',
-    oldMurkEye: 'humanoid', defiasHenchman: 'humanoid', fangore: 'humanoid', tharilzun: 'humanoid', morganth: 'humanoid',
+    oldMurkEye: 'humanoid', defiasHenchman: 'humanoid', fangore: 'humanoid', tharilzun: 'humanoid', morganth: 'humanoid', morganthMinion: 'undead', morganthSuccubus: 'demon',
     starvingDireWolf: 'beast', pygmyVenomSpider: 'beast', fleshEater: 'undead', nightbaneWorgen: 'humanoid', splinterFistWarrior: 'humanoid',
     dw_morladim: 'undead',
     skeletalWarrior: 'undead', skeletalMage: 'undead', skeletalFiend: 'undead', skeletalHorror: 'undead', plagueSpreader: 'undead', skeletalRaider: 'undead', skeletalHealer: 'undead', skeletalWarder: 'undead',
@@ -60,7 +60,7 @@
   /* Расовые сопротивления Classic 1.12: дворф — лёд +10, ночной эльф — природа +10, гном — тайная магия +10 (у человека нет). */
   const RACE_RESIST = { dwarf: { frost: 10 }, nelf: { nature: 10 }, gnome: { arcane: 10 } };
   const RESIST_SCHOOLS = ['arcane', 'fire', 'nature', 'frost', 'shadow']; /* порядок окна персонажа 1.12; сопротивления Свету в окне нет */
-  function resistOf(u, school) { return Math.max(0, ((u.resist && u.resist[school]) || 0) * (u.effects && u.effects.some(function (f) { return f.kind === 'deathwish'; }) ? DEATHWISH.armor : 1) - warlockResistCut(u, school)); } /* проклятия стихий и Тьмы снижают сопротивление (229) */
+  function resistOf(u, school) { return Math.max(0, (((u.resist && u.resist[school]) || 0) + foeResistOf(u, school)) * (u.effects && u.effects.some(function (f) { return f.kind === 'deathwish'; }) ? DEATHWISH.armor : 1) - warlockResistCut(u, school)); } /* проклятия стихий и Тьмы снижают сопротивление (229) */
   function immuneTo(u, school) { return !!(u.immune && u.immune[school]); }
   function resistAvg(rating, level) { return rating > 0 ? Math.min(0.75, 0.75 * rating / (5 * Math.max(1, level || 1))) : 0; }
   /* Ступень отражения 0/25/50/75% со средним resistAvg (без броска при нулевом сопротивлении — ход случайных чисел не меняется). */

@@ -1,7 +1,7 @@
 'use strict';
 // Enemy skills from Classic data (PLAN «Сейчас» п. 1, Slice 1 step 5; review docs/enemy-skills-2026-12-19.md; engine
 // src/scripts/script-05/165-enemy-skills.js; data src/generated/classic-creature-spells.json from scripts/build_creature_spells.py).
-// Checks: every enemy of Elwynn and Westfall runs on its VMaNGOS skills (no invented skill, a turn of 6 s), white swings come one by one on the
+// Checks: every enemy of Elwynn, Westfall and Redridge runs on its VMaNGOS skills (no invented skill, a turn of 6 s), white swings come one by one on the
 // attack time, a skill fires on its creature_spells delays (first delay, repeat, chance; a failed chance resets the repeat), on-next-swing
 // spells replace a swing, a stun takes its Classic seconds from the hero's next turn, Pierce Armor halves armor, Poisonous Stab slows
 // the hero's swings, flee at the health threshold brings the same enemy back unless the enemy is caught, a melee hero cannot reach it.
@@ -27,14 +27,18 @@ const heroTurn = (st, h) => { [...st.heroes, ...st.enemies].forEach(u => { u.tm 
 const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.enemies.forEach(e => { e.hp = e.maxHp = 1e9; }); };
 const t0 = ev => ev.find(x => x.t === 'turn').at;
 
-ok('every enemy of Elwynn and Westfall has its Classic entry; the data names its VMaNGOS source', () => {
-  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall']);
+ok('every enemy of Elwynn, Westfall and Redridge has its Classic entry; the data names its VMaNGOS source', () => {
+  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge']);
   assert.match(DATA.source.world.repo, /brotalnia\/database/); assert.match(DATA.source.core.repo, /vmangos\/core/); assert.match(DATA.source.core.commit, /^[0-9a-f]{7,40}$/);
   for (const k of ['defiasBandit', 'defiasThug', 'garrick', 'goldtooth', 'hogger', 'koboldMiner', 'morgan', 'murloc', 'princess', 'riverpawOutrunner', 'riverpawRunt', 'stonetuskBoar', 'timberWolf'])
     assert.ok(ES.classicFoe(k), k);
   for (const k of ['pillager', 'murlocNetter', 'murlocOracle', 'murlocTidehunter', 'trapper', 'looter', 'defiasSmuggler', 'defiasHenchman', 'fleshripper', 'oldMurkEye', 'courier', 'youngGoretusk'])
     assert.ok(ES.classicFoe(k), k);
-  assert.equal(ES.classicFoe('blackrockGrunt'), null, 'Redridge stays on the old skills until its PR');
+  for (const k of ['blackrockGrunt', 'blackrockSentry', 'blackrockShadowcaster', 'fangore', 'gathIlzogg', 'morganth', 'murlocFlesheater', 'murlocNightcrawler',
+    'murlocShorestriker', 'redridgeBrute', 'redridgeMongrel', 'redridgeMystic', 'redridgePoacher', 'rr_bchampion', 'rr_bellygrub', 'shadowServant', 'shadowhideBrute',
+    'shadowhideGnoll', 'shadowhideWarrior', 'tarantula', 'tharilzun', 'whelp', 'yowler', 'morganthMinion', 'morganthSuccubus'])
+    assert.ok(ES.classicFoe(k), k);
+  assert.equal(ES.classicFoe('pygmyVenomSpider'), null, 'Duskwood stays on the old skills until its PR');
 });
 
 ok('no dead invented fields: a Classic enemy whose every clone is Classic has no old ai, spd, skills or phases in its zone file (ESK2)', () => {
@@ -57,7 +61,7 @@ ok('a Classic enemy: turn of 6 s, no invented skill, its bar lists only Classic 
   }
   assert.deepEqual(j(st.enemies.find(e => e.key === 'hogger').eskills.map(s => s.name)), ['Пронзенная броня', 'Удар головой', 'Стремительный напор']);
   assert.deepEqual(j(st.enemies.find(e => e.key === 'defiasThug').eskills), [], 'no skills in Classic: only white swings');
-  const old = arena(['blackrockGrunt'], 18).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'a Redridge enemy keeps its skills');
+  const old = arena(['pygmyVenomSpider'], 20).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'a Duskwood enemy keeps its skills');
 });
 
 ok('Unit::CalculateSpellDamage: points at the caster level, clamped to the spell levels', () => {
@@ -327,6 +331,117 @@ ok('a Classic enemy crits for x2 in melee', () => {
   const st = arena(['defiasThug'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; h.armorValue = 0; h.armor = 0;
   e.crit = 1; st.rnd = () => 0.5; const ev = enemyTurn(st, e), x = ev.find(y => y.t === 'dmg' && y.src === e.id && y.crit);
   const cr = C.creatureInFight('defiasThug', 14); assert.equal(x.amt, Math.round((cr.minDamage + cr.maxDamage) / 2 * 2));
+});
+
+/* Redridge (VMaNGOS creature_spells, EventAI, spell_template; owner 2026-12-20: Opening Cage left out, Morganth's summons as in Classic). */
+const PARTY = L => [{ cls: 'warrior', spec: 'prot', level: L, main: true, race: 'human' }, { cls: 'priest', spec: 'holy', level: L, race: 'human' }];
+const PALADIN = L => [{ cls: 'paladin', spec: 'holy', level: L, main: true, race: 'human' }];
+
+ok("Gath'Ilzogg: the VMaNGOS data error is out (Opening Cage 11792 in his melee event), Defensive Stance and Infected Wound stay", () => {
+  const cf = ES.classicFoe('gathIlzogg'), spells = cf.skills.map(k => k.spell);
+  assert.ok(!spells.includes(11792), 'no Opening Cage'); assert.deepEqual(j(spells).sort(), [3427, 7164]);
+  assert.ok(cf.flee && cf.flee.hp === 15);
+});
+
+ok('Infected Wound: every physical hit on the hero deals +N (Unit::MeleeDamageBonusTaken), spells do not', () => {
+  const st = arena(['gathIlzogg'], 26); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.3;
+  const ev = turnsUntil(st, e, x => !!ev0(x, 'cs3427'), 4); assert.ok(ev, 'Infected Wound within 2-12 s');
+  const f = h.effects.find(x => x.kind === 'takenflat' && x.spell === 3427); assert.ok(f, 'on the hero');
+  assert.equal(f.amt, 2 + 1 + Math.trunc(0.25 * (26 - DATA.spells[3427].levels[1])), 'amount at 26'); assert.equal(f.sec, 300);
+  assert.equal(ES.takenFlat(h), f.amt);
+  const a = B.creatureSchools.damage(st, e, h, 1, { flat: 100, blow: true, noCrit: true }), m = B.creatureSchools.damage(st, e, h, 1, { flat: 100, type: 'magic', school: 'fire', blow: true, noCrit: true });
+  assert.ok(a > 0 && m > 0);
+  h.armorValue = 0; h.armor = 0; h.effects = h.effects.filter(x => x.kind !== 'fstance'); e.effects = e.effects.filter(x => x.kind !== 'fstance');
+  assert.equal(B.creatureSchools.damage(st, e, h, 1, { flat: 100, blow: true, noCrit: true }), 100 + f.amt, 'physical: +N');
+});
+
+ok('Blackrock Shadowcaster: Demon Armor before the pull (+armor, +shadow resistance), Shadow Word: Pain on a random hero, Shadow Bolt from range', () => {
+  const st = arena(['blackrockShadowcaster'], 23, PARTY(23)); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.3;
+  const da = DATA.spells[13787], lv = (x) => Math.trunc(x.perLevel * (23 - da.levels[1]));
+  const ar = e.effects.find(f => f.kind === 'armorflat' && f.spell === 13787); assert.ok(ar && ar.amt === 209 + 1 + lv(da.effects[0]), 'armor');
+  assert.equal(ES.resistOf(e, 'shadow'), 2 + 1 + lv(da.effects[1]), 'shadow resistance'); assert.equal(ES.resistOf(e, 'fire'), 0);
+  const ev = turnsUntil(st, e, x => !!ev0(x, 'cs11639'), 4); assert.ok(ev, 'Shadow Word: Pain');
+  assert.ok(st.heroes.some(h => h.effects.some(f => f.kind === 'dot' && f.spell === 11639)), 'on a hero');
+  assert.ok(turnsUntil(st, e, x => x.some(y => y.t === 'dmg' && y.fx === 'Стрела Тьмы'), 3), 'Shadow Bolt (3 s cast)');
+});
+
+ok('Banish from the Shadowcaster: a random hero but its target, stunned 15 s and immune to all damage; a lone hero is never banished', () => {
+  const st = arena(['blackrockShadowcaster'], 23, PARTY(23)); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.3;
+  const ev = turnsUntil(st, e, x => !!ev0(x, 'cs8994'), 8); assert.ok(ev, 'Banish within 20-25 s (75%)');
+  const tgt = e.aggro, ban = st.heroes.find(h => h.effects.some(f => f.banish && f.spell === 8994)); assert.ok(ban, 'a hero is banished');
+  assert.notEqual(ban.id, tgt, 'not the enemy\'s own target (randomNotTop)');
+  const f = ban.effects.find(x => x.banish); assert.equal(f.kind, 'stun'); near(f.sec, 15, '15 s (first of its diminishing group)');
+  const hp = ban.hp; B.creatureSchools.damage(st, e, ban, 1, { flat: 500, type: 'magic', school: 'shadow', blow: true }); assert.equal(ban.hp, hp, 'immune while banished');
+  const solo = arena(['blackrockShadowcaster'], 23); sturdy(solo); const e2 = solo.enemies[0]; solo.rnd = () => 0.3;
+  for (let i = 0; i < 8; i++) assert.ok(!ev0(enemyTurn(solo, e2), 'cs8994'), 'no second hero: no Banish');
+});
+
+ok('Morganth: his Succubus is in the fight from the pull (summoned out of combat), the Minion joins at 50% health — both at the fight level', () => {
+  const st = arena(['morganth'], 26, PARTY(26)); const e = st.enemies[0]; st.rnd = () => 0.5;
+  const sc = st.enemies.find(x => x.key === 'morganthSuccubus'); assert.ok(sc && sc.foe && sc.level === 26, 'Succubus Minion at 26');
+  assert.equal(st.enemies.length, 2);
+  e.hp = Math.floor(e.maxHp * 0.6); enemyTurn(st, e); assert.ok(!st.enemies.some(x => x.key === 'morganthMinion'), 'not above 50%');
+  e.hp = Math.floor(e.maxHp * 0.5); const ev = turnsUntil(st, e, x => !!ev0(x, 'cs3611'), 2); assert.ok(ev, 'Minion of Morganth: 2.5 s cast');
+  const mn = st.enemies.filter(x => x.key === 'morganthMinion'); assert.equal(mn.length, 1, 'once'); assert.ok(mn[0].foe && mn[0].level === 26);
+  assert.ok(ev.some(x => x.t === 'pull' && x.id === mn[0].id), 'joins the fight');
+  for (let i = 0; i < 3; i++) enemyTurn(st, e); assert.equal(st.enemies.filter(x => x.key === 'morganthMinion').length, 1, 'not again');
+});
+
+ok('Servant of Ilgalar: Mana Burn takes mana and deals half of it as damage; a warrior (rage) loses nothing', () => {
+  const st = arena(['shadowServant'], 24, PALADIN(24)); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; st.rnd = () => 0.3; h.mana = h.maxMana = 2000;
+  const ev = turnsUntil(st, e, x => x.some(y => y.t === 'dmg' && y.fx === 'Сожжение маны'), 8); assert.ok(ev, 'Mana Burn lands (3 s cast)');
+  const sp = DATA.spells[8129], p = C.creatureSpellPoints(sp.effects[0], sp.levels, 24), gone = 2000 - h.mana;
+  assert.ok(gone >= p.min && gone <= p.max, 'burned ' + gone + ' in ' + p.min + '-' + p.max);
+  const w = arena(['shadowServant'], 24); sturdy(w); const e2 = w.enemies[0]; w.rnd = () => 0.3;
+  const ev2 = turnsUntil(w, e2, x => !!ev0(x, 'cs8129'), 8); assert.ok(ev2); assert.ok(!ev2.some(x => x.t === 'dmg' && x.fx === 'Сожжение маны' && x.amt > 0), 'no mana: no damage');
+});
+
+ok('Redridge Mystic: Healing Wave on an ally missing more than 50% health; Lightning Bolt otherwise', () => {
+  const st = arena(['redridgeMystic', 'redridgeBrute'], 20); sturdy(st); const [m, b] = st.enemies; st.rnd = () => 0.5;
+  b.maxHp = 1000; b.hp = 400; const ev = turnsUntil(st, m, x => !!ev0(x, 'cs547'), 2); assert.ok(ev, 'heals the Brute');
+  const hl = ev.find(x => x.t === 'heal' && x.tgt === b.id), p = C.creatureSpellPoints(DATA.spells[547].effects[0], DATA.spells[547].levels, 20);
+  assert.ok(hl && (hl.amt >= p.min && hl.amt <= p.max || hl.amt >= p.min * 1.5), 'Healing Wave at 20: ' + p.min + '-' + p.max + ', got ' + (hl && hl.amt));
+});
+
+ok('Murloc Flesheater: Consume Flesh heals it for 150% of the damage dealt (Spell::EffectHealthLeech)', () => {
+  const st = arena(['murlocFlesheater'], 20); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.3;
+  e.maxHp = 1e6; e.hp = 1000; const ev = turnsUntil(st, e, x => x.some(y => y.t === 'dmg' && y.fx === 'Пожирание плоти' && y.amt > 0), 4); assert.ok(ev);
+  const d = ev.find(y => y.t === 'dmg' && y.fx === 'Пожирание плоти'), hl = ev.find(y => y.t === 'heal' && y.tgt === e.id && y.src === e.id);
+  assert.ok(hl, 'heals itself'); assert.equal(hl.amt, Math.round(d.amt * 1.5));
+});
+
+ok('Blackrock Champion: Devotion Aura on itself, Demoralizing Shout lowers the attack power of heroes in melee, Enrage adds to every swing for 15 s', () => {
+  const st = arena(['rr_bchampion'], 25); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.05;
+  const ap = B.meleeAP(h); let shout = null, aura = null, rage = null;
+  for (let i = 0; i < 6 && !(shout && aura && rage); i++) { const ev = enemyTurn(st, e); shout = shout || ev0(ev, 'cs13730'); aura = aura || ev0(ev, 'cs8258'); rage = rage || ev0(ev, 'cs3019'); }
+  assert.ok(aura && shout && rage, 'all three within 36 s');
+  assert.ok(e.effects.some(f => f.kind === 'armorflat' && f.spell === 8258 && f.amt > 0), 'Devotion Aura: armor on itself (a party aura of a wild creature)');
+  const sp = DATA.spells[13730], p = C.creatureSpellPoints(sp.effects[0], sp.levels, 25);
+  assert.ok(h.effects.some(f => f.kind === 'apflat' && f.spell === 13730), 'the shout on the warrior in melee'); assert.equal(ap - B.meleeAP(h), -p.min, 'attack power ' + p.min);
+  e.effects = e.effects.filter(f => f.kind !== 'dmgup'); B.addEffect(e, { kind: 'dmgup', amt: 7, sec: 15, spell: 3019 }); assert.equal(ES.dmgUp(e), 7);
+  h.armorValue = 0; h.armor = 0; h.effects = h.effects.filter(f => f.kind !== 'takenflat'); e.effects = e.effects.filter(f => f.kind !== 'fstance');
+  assert.equal(B.creatureSchools.damage(st, e, h, 1, { flat: 100, blow: true, noCrit: true }), 107, 'Enrage: +N to the swing'); assert.ok(e.effects.some(f => f.kind === 'dmgup'), 'kept for its 15 s (charges 0)');
+});
+
+ok("Tharil'zun: Battle Fury — attack time / 1.24; Murloc Nightcrawler: Slowing Poison — the hero's attack time x 1.26", () => {
+  const st = arena(['tharilzun'], 25); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.5;
+  const ev = turnsUntil(st, e, x => !!ev0(x, 'cs3631'), 4); assert.ok(ev, 'Battle Fury within 1-16 s'); near(ES.swingSlowOf(e), 1 / 1.25, 'bp 24 + 1 = 25%');
+  const sn = arena(['murlocNightcrawler'], 21); sturdy(sn); const n2 = sn.enemies[0], h = sn.heroes[0]; h.parryBase = h.dodgeBase = 0; sn.rnd = () => 0.3;
+  const base = B.autoSwingSec(h); assert.ok(turnsUntil(sn, n2, x => !!ev0(x, 'cs7992'), 4), 'Slowing Poison at 8 s');
+  near(B.autoSwingSec(h), base * 1.25, 'swings x1.25 (bp -26 + 1)');
+});
+
+ok('Bellygrub: Trample hits every hero in melee with weapon damage +N', () => {
+  const st = arena(['rr_bellygrub'], 24, [{ cls: 'warrior', spec: 'prot', level: 24, main: true, race: 'human' }, { cls: 'warrior', spec: 'arms', level: 24, race: 'human' }]);
+  sturdy(st); const e = st.enemies[0]; st.heroes.forEach(h => { h.parryBase = h.dodgeBase = 0; }); st.rnd = () => 0.5;
+  const ev = turnsUntil(st, e, x => !!ev0(x, 'cs5568'), 4); assert.ok(ev, 'Trample within 3-11 s');
+  const hits = ev.filter(x => x.t === 'dmg' && x.fx === 'Топот'); assert.equal(new Set(hits.map(x => x.tgt)).size, 2, 'both warriors');
+});
+
+ok('Shadowhide Brute: Enrage at 30% health — swings 30% faster, once', () => {
+  const st = arena(['shadowhideBrute'], 26); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.5;
+  e.hp = e.maxHp * 0.3; const ev = enemyTurn(st, e); assert.ok(ev0(ev, 'cs8599')); near(ES.swingSlowOf(e), 1 / 1.3, 'bp 29 + 1 = 30%');
+  assert.ok(!ev0(enemyTurn(st, e), 'cs8599'), 'once');
 });
 
 console.log('enemy skills (Classic) passed: ' + n);

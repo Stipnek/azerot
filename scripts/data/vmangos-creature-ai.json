@@ -10293,6 +10293,14 @@
     }
    ]
   },
+  "2531": {
+   "name": "Minion of Morganth",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
   "4065": {
    "name": "Blackrock Sentry",
    "unitClass": 1,
@@ -10408,6 +10416,14 @@
      ]
     }
    ]
+  },
+  "10928": {
+   "name": "Succubus Minion",
+   "unitClass": 2,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
   }
  }
 }

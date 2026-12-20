@@ -260,6 +260,14 @@
    "entry": 397,
    "basis": "named"
   },
+  "morganthMinion": {
+   "entry": 2531,
+   "basis": "named"
+  },
+  "morganthSuccubus": {
+   "entry": 10928,
+   "basis": "named"
+  },
   "murloc": {
    "entry": 126,
    "basis": "name-en"

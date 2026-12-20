@@ -6,8 +6,8 @@ every skill is seen. Combined build, Chromium, isolated synthetic save. Polygon 
   dummy's turn are shown as the mage's, not as the dummy's attack;
 - one dummy, an Arms warrior (owner 2026-12-19): the white hits of a turn, one number in the engine, come one by one, equal shares one weapon
   speed apart (Battle.autoSwingSec), and actions of one second come one after another — the skill squares light up at least 0.6 s apart at x1;
-- a quest fight «Гуляш по-красногорски» (two Tarantulas, Redridge, not yet Classic enemies: their attack time is the Classic one), a level 18
-  hunter with a wolf (owner 2026-12-19; the Westfall coast fight it used before has Classic enemies since 2026-12-20): an enemy turn lasts its 6 s (× secRate), and its damage of the turn, one number in the engine, comes as
+- a quest fight «Eight-Legged Menaces» (a Pygmy Venom Web Spider, Duskwood, not yet a Classic enemy: its attack time is the Classic one), a level 18
+  hunter with a wolf (owner 2026-12-19; the Westfall coast fight it used before has Classic enemies since 2026-12-20, Redridge «Гуляш» since 2026-12-20 too): an enemy turn lasts its 6 s (× secRate), and its damage of the turn, one number in the engine, comes as
   round(6 / attack time) hits on its target, equal shares one attack time apart (the attack time the engine marks, u.swing) — at x1 and x4;
 - a quest fight «manhunt» (Defias Bandits, Classic enemies: enemy skills, script-05/165, 2026-12-19), a level 9 Protection warrior:
   every swing of a Classic enemy is its own engine event, shown at its own second (e.at), the skill square only before the first swing of
@@ -59,7 +59,7 @@ FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){co
     if(tok&&/width: 0%/.test(m.oldValue||'')){const a=cb.getBoundingClientRect(),b=tok.querySelector('.tc').getBoundingClientRect();window.__fc.push({t:performance.now(),label:i.parentElement.getAttribute('aria-label')||'',cbBottom:a.bottom,tcTop:b.top,shown:!cb.hidden});}});}).observe(document.getElementById('tokens'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['style']});}"""
 foe_hero = {'id': 'foe-1', 'name': 'Ловчий', 'race': 'dwarf', 'cls': 'hunter', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
             'specs': {'me': 'bm', 'hunter': 'bm'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'pets': {'me': 'wolf'},
-            'zone': 'redridge', 'at': 'lakeshire', 'intro': {'elwynn': 1, 'westfall': 1, 'redridge': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+            'zone': 'duskwood', 'at': 'dw_farm', 'intro': {'elwynn': 1, 'westfall': 1, 'redridge': 1, 'duskwood': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 
 GAP_S = lambda speed: max(0.3, 0.15 * min(speed, 8)) / speed  # pause between turns on screen = pause between actions (170 actionGap, owner 2026-12-19)
 
@@ -184,12 +184,12 @@ try:
             pg.locator('#q-fight').click(); pg.locator('[data-speed="1"]').wait_for(state='visible', timeout=60000)
         foes = {}
         for speed, classic in ((1, False), (4, False), (1, True), (4, True)):
-            # old enemies: the Redridge fight, x1 then x4; Classic enemies (script-05/165): Defias Bandits of «manhunt», Elwynn — x4 in the
+            # old enemies: the Duskwood fight, x1 then x4; Classic enemies (script-05/165): Defias Bandits of «manhunt», Elwynn — x4 in the
             # same fight while two bandits are up, else a fresh one (the bandits often die within one x1 window)
             if classic and (speed == 1 or not pg.evaluate('()=>!!window.__fs&&!__fs.over&&__fs.enemies.filter(e=>e.hp>0).length>=2')):
                 quest_fight(classic_hero, 'manhunt')
             elif speed == 1:
-                quest_fight(foe_hero, 'rr_goulash')
+                quest_fight(foe_hero, 'cl_spiders')
             pg.locator('[data-speed="%d"]' % speed).click()
             t_from = pg.evaluate('()=>performance.now()')
             fw = None

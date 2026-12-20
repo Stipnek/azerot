@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "617b3d6aa88d51013492019ecda25a8b0ed71020333d33cc4c120b9fcb573395",
-  "note": "Regenerated 2026-12-20 (enemy skills from Classic data, Westfall: creatures of the Westfall coast act by VMaNGOS spell lists and EventAI, white swings one by one by Classic attack time, creature crits x2, flee help 50%; docs/evidence/enemy-skills-westfall-2026-12-20.md). 86 of 300 rows changed, all in daily_wf_coast (wins 100 -> 100); VanCleef and dw_nightwatch rows unchanged"
+  "sha256": "858ff7937664ce84c4986f070f5b7a3c3f12b8ab257861ff44c72253c06a925b",
+  "note": "Regenerated 2026-12-20 (enemy skills from Classic data, Redridge; docs/evidence/enemy-skills-redridge-2026-12-20.md). None of the three fights has a Redridge enemy; 1 of 300 rows changed: daily_wf_coast hunter:surv seed 1, hero damage 274 -> 275 (wins and actions unchanged). Cause: a Classic enemy heals by the exact number of its spell (healSpread 0), so the ticks of the Murloc Oracle's Renew lost the old +-10% spread every enemy heal had; VanCleef and dw_nightwatch rows unchanged"
 }
