@@ -225,3 +225,26 @@
 | 20 | rogue | subt 5% → subt 5% | 95% → 95% | 25 → 25 | pillager, murlocTidehunter, murlocOracle |
 | 20 | warlock | aff 100% → aff 100% | 0% → 0% | 26 → 26 | pillager, murlocTidehunter, murlocOracle |
 | 20 | warrior | prot 47% → prot 47% | 53% → 53% | 34 → 34 | pillager, murlocTidehunter, murlocOracle |
+
+## Проверки
+
+- Все 90 `scripts/test_*.cjs` зелёные (в том числе `test_battle_timeline.cjs`, `test_arms_proto.cjs`, `test_class_rules.cjs`, `test_no_version_names.cjs`, `test_shared_modules.cjs`, новый `test_enemy_skills_classic.cjs`); `python3 scripts/check_source_edits.py` и `python3 scripts/build_creature_spells.py --check` — OK.
+- Браузерные: все 39 `scripts/test_*browser*.py` подряд на сборках `build_game.py`, `build_combined_preview.py`, `build_entry_preview.py`, Chromium, синтетические сохранения — все зелёные.
+
+| | main `af7b67c` | ветка `028e9a2` |
+|---|---|---|
+| Сумма времени 39 тестов | 2032,6 с | 2066,9 с (+34,3 с, +1,7%) |
+| `test_battle_turn_seconds_browser.py` | 81,3 с | 114,2 с (новая часть: бой с бандитами Братства, враги Classic на x1 и x4) |
+| остальные 38 тестов | 1951,3 с | 1952,7 с |
+
+Время больше, чем на main, только за счёт новой проверки показа ударов врага Classic. Хвост Х30 — ускорить браузерные тесты (владелец 2026-12-20).
+
+`test_battle_turn_seconds_browser.py` в первом прогоне упал из-за изменения в этом PR, а не случайно: бой «Зачистка побережья» приводит мурлока Classic только после мурлоков-воинов. Починка — отдельный бой с врагами Classic («manhunt»). В Х9 не записан.
+
+## Видео и скриншоты владельцу (телефон 412×915)
+
+Сняты на сборке ветки, синтетическое сохранение, видео растянуты ×2, скриншоты — `device_scale_factor` 2; в репозиторий не кладутся:
+- воин Оружие 9 ур. против бандитов Братства и Моргана («manhunt»), x1 и x4: Пинок, оглушение героя 2 с;
+- паладин Защита 10 ур. против Дробителя («hogger»), x1 и x4: Стремительный напор, Удар головой, Пронзённая броня.
+
+Мародёр Братства (заклинатель) и полоса каста врага — в PR 2: в Элвинне нет заклинаний врагов со временем каста.
