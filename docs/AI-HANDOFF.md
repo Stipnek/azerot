@@ -12,7 +12,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. PLAN «Сейчас»: druid, rogue (Э7); other zones' enemy skills and dungeon bosses — later PRs; ESK2 (b): remove dead `ai/spd/skills` of Classic enemies in zone files.
+1. PLAN «Сейчас»: druid, rogue (Э7); other zones' enemy skills and dungeon bosses — later PRs; ESK2 (b) done for 11 enemies (guard test); the 12 bases still used by old-zone clones lose their old fields with those zones' PRs.
 
 ## Open owner questions
 
