@@ -10,7 +10,7 @@
       case 'shield': return 'поглощает урон';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
-      case 'stun': return f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': секунды эффекта отнимаются от его хода' : 'пропускает ход';
+      case 'stun': return f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': секунды эффекта отнимаются от его хода' : 'пропускает ход';
       case 'silence': return 'не использует умения, бьёт только обычным ударом';
       case 'weak': return 'наносит на 15% меньше урона';
       case 'weakened': return 'на эту цель нельзя наложить «Слово силы: Щит»';
@@ -45,6 +45,10 @@
       case 'coldblood': return 'следующий удар точно критует';
       case 'hidden': return 'враги не выбирают его целью, пока есть другие цели';
       case 'power': return 'урон выше на ' + pc((f.mult || 1.25) - 1);
+      case 'dmgup': return 'каждый удар сильнее на ' + Math.round(f.amt || 0); /* умения врагов Classic (script-05/165) */
+      case 'takenflat': return 'каждый физический удар по цели сильнее на ' + Math.round(f.amt || 0);
+      case 'apflat': return 'сила атаки ' + Math.round(f.amt || 0);
+      case 'fresist': return 'сопротивление +' + Math.round(f.amt || 0);
       default: return '';
     }
   }
@@ -67,6 +71,13 @@
     if (!AZ_ASSET_REGISTRY.assets['effect:' + a[0]]) AZ_ASSET_REGISTRY.assets['effect:' + a[0]] = { name: a[1], icon: a[2], url: 'https://wow.zamimg.com/images/wow/icons/large/' + a[2] + '.jpg', category: 'passive', verified: false };
   });
   let cardEffIcons = null;
+  /* Эффекты одного заклинания одного заклинателя — одна аура, как в WoW (Демонический доспех: броня и сопротивление Тьме — один значок
+     и одна строка, владелец 2026-12-20). Порядок — по первому эффекту ауры. */
+  function effAuras(efs) {
+    const out = [], at = {};
+    efs.forEach(function (f) { const k = f.spell && f.src ? f.src + ':' + f.spell : null; if (k && at[k]) at[k].push(f); else { const g = [f]; if (k) at[k] = g; out.push(g); } });
+    return out;
+  }
   function cardEffIcon(f) {
     if (!cardEffIcons) {
       cardEffIcons = {};
@@ -114,9 +125,9 @@
     }).join('') : '';
     const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
     const efs = u.hp > 0 ? u.effects : [];
-    const eff = efs.map(function (f) {
-      const turns = B.effTimeText(f); /* секунды Classic (воин, Э4б) или ходы */
-      const note = f.kind === 'shield' ? (f.desc ? f.desc + ' · ' : '') + 'поглотит ещё ' + f.amt : effNote(f);
+    const eff = effAuras(efs).map(function (g) {
+      const f = g[0], turns = B.effTimeText(f); /* секунды Classic (воин, Э4б) или ходы */
+      const note = g.map(function (x) { return x.kind === 'shield' ? (x.desc ? x.desc + ' · ' : '') + 'поглотит ещё ' + x.amt : effNote(x); }).filter(Boolean).join(' · ');
       return '<li><span class="az-card-ei">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
     }).join('');
     $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button>' +

@@ -81,7 +81,7 @@
      speed), the off hand at half damage; an ability: one normalized blow. A hunter shoots with the ranged weapon and ranged attack
      power; cat and bear forms hit by level (CLASSIC.feralHit). The weapon's damage rolls between its minimum and maximum. */
   /* Сила атаки ближнего боя героя: своя (Classic) + Боевой крик на нём (Э4б: сила атаки ранга, сильнейший крик отряда). */
-  function meleeAP(h) { const bs = h.effects && h.effects.find(function (f) { return f.kind === 'bshout'; }); return h.classic.ap + (bs && bs.ap ? bs.ap : 0) - foeStrengthAP(h); } /* сила, снятая врагом Classic (165) */
+  function meleeAP(h) { const bs = h.effects && h.effects.find(function (f) { return f.kind === 'bshout'; }); return h.classic.ap + (bs && bs.ap ? bs.ap : 0) - foeStrengthAP(h) + foeApFlat(h); } /* сила, снятая врагом Classic, Деморализующий крик (165) */
   /* opt.real — удар умения со скоростью самого оружия (Э4б, spec §4: эффект 17 — Удар героя, Рассекающий, Мощный удар, ответный удар
      Возмездия); без него удар умения нормализован (эффект 121 — Смертельный удар, Превосходство, Вихрь; умения других классов). */
   /* Охотник (Э7, 228): opt.ranged выбирает оружие умения (выстрел или удар вплотную), сила атаки дальнего боя — с Духом, Аурой и Меткой на цели tgt,
@@ -170,6 +170,7 @@
     if (src.turnFrac !== undefined && !opt.dot && !opt.refl && !opt.blow) amt *= src.turnFrac; /* blow — один удар врага Classic (165): его время уже без оглушения */ /* оглушение короче хода отняло часть хода врага (Э4б) */
     const howl = type !== 'magic' && !opt.dot && !opt.refl && src.effects ? src.effects.find(function (f) { return f.kind === 'howl'; }) : null;
     if (howl) { amt += howl.amt; src.effects = src.effects.filter(function (f) { return f !== howl; }); } /* Неистовый вой (Classic 24604…): +N к следующему физическому удару */
+    if (type !== 'magic' && !opt.dot && !opt.refl) amt += foeDmgUp(src) + foeTakenFlat(tgt); /* Исступление врага Classic, Зараженная рана на цели (165) */
     amt = Math.max(0, amt + mageMagicTaken(src, tgt, opt, type)); /* Ослабление и Усиление магии (226): до крита, как сила заклинаний Classic */
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });

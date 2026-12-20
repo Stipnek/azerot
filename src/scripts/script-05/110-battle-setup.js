@@ -177,7 +177,7 @@
     };
     if(key==='morbentFel' && st.morbentsBane){e.armor=.12;}
     st.enemies.push(e);
-    if (cf) { foeState(st, e, cf); e.eskills = foeSkillList(e); }
+    if (cf) { e.healSpread = 0; foeState(st, e, cf); e.eskills = foeSkillList(e); } /* лечение врага Classic — число его заклинания, без разброса: Волна исцеления, тики Обновления (165) */
     return e;
   }
 

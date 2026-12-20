@@ -50,7 +50,7 @@ QUEST_FIGHTS = ROOT / 'src' / 'generated' / 'quest-fights.json'
 QUEST_DATA = ROOT / 'src' / 'generated' / 'quest-data.json'
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19); the enemies of other zones keep the old skills.
-ZONES = ['elwynn', 'westfall']
+ZONES = ['elwynn', 'westfall', 'redridge']
 NOT_CREATURES = {'trainingDummy'}  # the training enemy of the tutorial (scripts/data/classic-creatures.json unmapped)
 
 # creature_spells castTarget and script target_type (ScriptCommands.h ScriptTarget).
@@ -71,6 +71,8 @@ POWERS = {0: 'mana', 1: 'rage', 3: 'energy'}  # spell_template.powerType. The ru
 # a creature casts energy and rage spells without that power, and mana spells without mana when it has none (warrior class); only a
 # creature with mana (classlevelstats, src/core/classic-stats.js) pays mana. MaNGOS Zero checks every cost (Morgan would never gouge).
 MECHANIC_KNOCKOUT = 14  # Gouge: «incapacitated», broken by damage (SpellCategories.Mechanic)
+MECHANIC_BANISH = 18  # Banish: its own diminishing group (SpellEntry.cpp GetDiminishingReturnsGroupForSpell DIMINISHING_BANISH, DRTYPE_PLAYER)
+ALL_SCHOOLS = 127  # school mask of every school (SPELL_SCHOOL_MASK_ALL)
 # spell_template.attributes SPELL_ATTR_SCALES_WITH_CREATURE_LEVEL (SpellCaster.cpp CalculateSpellEffectValue): the amount x melee damage
 # of a warrior creature of the caster's level / of the spell's level (creature_classlevelstats class 1), except weapon % damage.
 SCALES_WITH_LEVEL = 0x80000
@@ -83,12 +85,23 @@ DEFENSE_MELEE = 2  # SpellCategories.DefenseType: melee, so it can miss, be dodg
 # Shapeshift forms -> the passive spell the server casts on the bearer (SpellAuraMisc.cpp HandleShapeshiftBoosts), creatures too.
 FORM_PASSIVE = {17: 7381, 18: 7376}  # Battle Stance, Defensive Stance
 # Effects (SpellEffect.Effect) and auras (EffectAura) the game knows, with the field the amount goes into.
-EFFECT_TYPES = {2: 'damage', 19: 'extraAttack', 31: 'weaponPct', 58: 'weapon', 64: 'trigger', 121: 'weapon'}
-AURA_TYPES = {3: 'dot', 8: 'hot', 12: 'stun', 13: 'dmgDone', 22: 'armorFlat', 23: 'dot', 26: 'root', 29: 'stat', 36: 'stance', 42: 'proc', 51: 'blockPct',
-              67: 'disarm', 79: 'dealtPct', 87: 'takenPct', 101: 'armorPct', 138: 'atkSpeed'}
+EFFECT_TYPES = {2: 'damage', 9: 'leech', 10: 'heal', 19: 'extraAttack', 31: 'weaponPct', 42: 'summon', 56: 'summon', 58: 'weapon', 62: 'manaBurn', 64: 'trigger',
+                121: 'weapon'}
+# SPELL_EFFECT_APPLY_AREA_AURA_PARTY: a creature that is no player's pet has no group, so the aura lands on itself (and its owner and pet,
+# which wild creatures have not): SpellAuras.cpp AreaAura::Update, AREA_AURA_PARTY without a group.
+AREA_AURA_PARTY = 35
+# Effects whose amount scales by EffectMultipleValue: health leech heals the caster by damage x it (Spell::EffectHealthLeech), power burn
+# deals mana burned x it (Spell::EffectPowerBurn).
+MULTIPLE_VALUE = {9, 62}
+AURA_TYPES = {3: 'dot', 8: 'hot', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 29: 'stat', 36: 'stance', 39: 'immune',
+              42: 'proc', 51: 'blockPct', 67: 'disarm', 79: 'dealtPct', 87: 'takenPct', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 IGNORED_AURAS = {4: 'dummy (a server script; Net Guard keeps the net on the target: no movement in the game)', 31: 'run speed (no movement in the game)', 33: 'run speed (no movement in the game)', 10: 'threat the creature causes (it holds no threat list of its own in the game)',
-                 108: 'modifiers of player spells'}
+                 108: 'modifiers of player spells', 61: 'model scale (looks only)',
+                 84: 'health regeneration: only players regenerate by it (Player::RegenerateHealth; Creature::RegenerateHealth does not read it)'}
 IGNORED_EFFECTS = {80: 'combo points (only players have them)', 328: 'added after 1.12 (Classic Era client)'}
+# Errors of the VMaNGOS data, left out with the owner's decision (event of creature entry -> spell it casts by mistake).
+DATA_ERRORS = {(334, 11792): "Gath'Ilzogg casts Opening Cage (11792: open lock, activate object, send event; nothing in a fight) on his "
+                             "victim in melee; the same row in CMaNGOS reads 'Cast Shield Bash' (owner 2026-12-20: leave the event out)"}
 
 
 def sql(socket, query):
@@ -181,7 +194,7 @@ def event_skills(events, entry):
         for c in cmds:
             if c['command'] == 39 and any(g['command'] not in (0, 1) for s in c.get('generic', []) for g in s):
                 raise SystemExit(f'creature {entry}: event {ev["id"]} starts a generic script that does more than speak')
-        real = [c for c in cmds if c['command'] not in SKIP_COMMANDS]
+        real = [c for c in cmds if c['command'] not in SKIP_COMMANDS and not (c['command'] == CMD_CAST and (int(entry), c['datalong']) in DATA_ERRORS)]
         if not real or typ in SKIP_EVENTS:
             continue
         if typ not in EVENTS:
@@ -230,14 +243,14 @@ SPELL_BUILD_MAX = 5875  # 1.12.1: the spell_template row of the highest build no
 
 def snapshot_spell(t, socket, sid):
     eff = [f'{c}{n}' for n in (1, 2, 3) for c in ('effect', 'effectApplyAuraName', 'effectBasePoints', 'effectBaseDice', 'effectDieSides', 'effectDicePerLevel', 'effectRealPointsPerLevel',
-                                                    'effectAmplitude', 'effectTriggerSpell', 'effectMiscValue', 'effectImplicitTargetA', 'effectImplicitTargetB')]
+                                                    'effectAmplitude', 'effectTriggerSpell', 'effectMiscValue', 'effectImplicitTargetA', 'effectImplicitTargetB', 'effectMultipleValue')]
     cols = ['name', 'school', 'dispel', 'mechanic', 'dmgClass', 'attributes', 'attributesEx', 'attributesEx2', 'customFlags', 'castingTimeIndex', 'durationIndex',
             'rangeIndex', 'powerType', 'manaCost', 'baseLevel', 'spellLevel', 'maxLevel', 'procFlags', 'procChance', 'procCharges', 'stackAmount'] + eff
     rows = sql(socket, f'select {", ".join(cols)} from spell_template where entry = {sid} and build <= {SPELL_BUILD_MAX} order by build desc limit 1')
     if not rows:
         raise SystemExit(f'spell {sid} is not in the VMaNGOS spell_template')
     r = dict(zip(cols, rows[0]))
-    n = {k: (v if k == 'name' else float(v) if 'PerLevel' in k else int(v)) for k, v in r.items()}
+    n = {k: (v if k == 'name' else float(v) if 'PerLevel' in k or 'MultipleValue' in k else int(v)) for k, v in r.items()}
     dur = t['duration'].get(str(n['durationIndex']), {})
     rng = t['range'].get(str(n['rangeIndex']), {})
     effects = []
@@ -248,7 +261,8 @@ def snapshot_spell(t, socket, sid):
             raise SystemExit(f'spell {sid}: base dice {n[f"effectBaseDice{k}"]} or dice per level (the amount formula expects 1 and none)')
         effects.append({'effect': n[f'effect{k}'], 'aura': n[f'effectApplyAuraName{k}'], 'bp': n[f'effectBasePoints{k}'], 'die': n[f'effectDieSides{k}'],
                         'perLevel': n[f'effectRealPointsPerLevel{k}'], 'period': n[f'effectAmplitude{k}'], 'trigger': n[f'effectTriggerSpell{k}'],
-                        'misc': n[f'effectMiscValue{k}'], 'targets': [n[f'effectImplicitTargetA{k}'], n[f'effectImplicitTargetB{k}']]})
+                        'misc': n[f'effectMiscValue{k}'], 'targets': [n[f'effectImplicitTargetA{k}'], n[f'effectImplicitTargetB{k}']],
+                        **({'mult': n[f'effectMultipleValue{k}']} if n[f'effect{k}'] in MULTIPLE_VALUE else {})})
     return {
         'name': n['name'], 'nameRu': t['ru'].get(str(sid), {}).get('Name_lang', ''),
         'castMs': int(t['cast'].get(str(n['castingTimeIndex']), {}).get('Base') or 0), 'durationMs': int(dur.get('Duration') or 0),
@@ -286,7 +300,9 @@ def typed_effects(sid, d, snap):
         pts = {'bp': e['bp'], 'die': e['die'], 'perLevel': e['perLevel']}
         if e['effect'] in IGNORED_EFFECTS:
             continue
-        if e['effect'] == 6:  # SPELL_EFFECT_APPLY_AURA
+        if e['effect'] in (6, AREA_AURA_PARTY):  # SPELL_EFFECT_APPLY_AURA; the party aura of a wild creature lands on itself (AREA_AURA_PARTY)
+            if e['effect'] == AREA_AURA_PARTY and e['targets'][0] != TARGET_SELF:
+                raise SystemExit(f'spell {sid}: party aura not cast on the caster')
             if e['aura'] in IGNORED_AURAS:
                 continue
             kind = AURA_TYPES.get(e['aura'])
@@ -304,6 +320,15 @@ def typed_effects(sid, d, snap):
                 x.update(pts, period=e['period'] / 1000)
             elif kind == 'stun':
                 x['breakOnDamage'] = d['mechanic'] == MECHANIC_KNOCKOUT
+                if d['mechanic'] == MECHANIC_BANISH:
+                    x['group'] = 'banish'
+            elif kind == 'immune':  # SPELL_AURA_SCHOOL_IMMUNITY: only with a stun of the same spell (Banish: out of the fight, no damage)
+                if e['misc'] != ALL_SCHOOLS or not any(y['effect'] == 6 and y['aura'] == 12 for y in d['effects']):
+                    raise SystemExit(f'spell {sid}: immunity to school mask {e["misc"]} without a stun (only Banish is handled)')
+            elif kind == 'armorFlat' and e['misc'] != 1:  # SPELL_AURA_MOD_RESISTANCE of magic schools (Demon Armor: shadow)
+                if e['misc'] & 1:
+                    raise SystemExit(f'spell {sid}: resistance of school mask {e["misc"]} with armor in it')
+                x.update(pts, type='resist', schools=[SCHOOLS[b] for b in SCHOOLS if e['misc'] & b])
             elif kind in ('armorPct', 'armorFlat'):
                 if e['misc'] != 1:
                     raise SystemExit(f'spell {sid}: resistance of school mask {e["misc"]} (only armor is handled)')
@@ -314,6 +339,12 @@ def typed_effects(sid, d, snap):
                 if e['misc'] != 0:
                     raise SystemExit(f'spell {sid}: stat {e["misc"]} (only strength is handled)')
                 x.update(pts, stat='str')
+            elif kind in ('takenFlat', 'apFlat'):
+                if kind == 'takenFlat' and e['misc'] != 1:
+                    raise SystemExit(f'spell {sid}: damage taken of school mask {e["misc"]} (only physical is handled)')
+                x.update(pts)
+                if d['stack'] > 1:
+                    x['stacks'] = d['stack']
             elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct'):
                 x.update(pts)
                 if kind == 'dmgDone':
@@ -332,8 +363,21 @@ def typed_effects(sid, d, snap):
         kind = EFFECT_TYPES.get(e['effect'])
         if not kind:
             raise SystemExit(f'spell {sid} ({d["name"]}): effect {e["effect"]} is not handled by the game yet')
-        out.append({'type': kind, 'spell': e['trigger']} if kind == 'trigger' else dict(pts, type=kind))
+        if kind == 'trigger':
+            out.append({'type': kind, 'spell': e['trigger']})
+        elif kind == 'summon':  # the creature joins its summoner's fight (owner 2026-12-20: Morganth's Succubus and Minion)
+            out.append({'type': kind, 'enemy': summoned_enemy(sid, e['misc']), 'pet': e['effect'] == 56})
+        else:
+            out.append(dict(pts, type=kind, **({'mult': e['mult']} if e['effect'] in MULTIPLE_VALUE else {})))
     return out
+
+
+def summoned_enemy(sid, entry):
+    """The game's enemy that is the summoned creature (scripts/data/classic-creatures.json)."""
+    keys = [k for k, c in json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'].items() if c['entry'] == entry]
+    if len(keys) != 1:
+        raise SystemExit(f'spell {sid}: summoned creature {entry} is {len(keys)} enemies of the game (map it in scripts/data/classic-creatures.json)')
+    return keys[0]
 
 
 def spell_target(sid, d):
@@ -346,10 +390,10 @@ def spell_target(sid, d):
     return 'target'
 
 
-def zone_skills(db, creatures):
-    """key -> (entry, skills, flee) for every enemy of ZONES."""
+def zone_skills(db, creatures, extra=()):
+    """key -> (entry, skills, flee) for every enemy of ZONES and the creatures they summon (extra)."""
     out = {}
-    for key in zone_enemies():
+    for key in sorted(set(zone_enemies()) | set(extra)):
         if key not in creatures:
             raise SystemExit(f'{key}: no Classic creature in scripts/data/classic-creatures.json')
         entry = creatures[key]['entry']
@@ -362,13 +406,27 @@ def zone_skills(db, creatures):
     return out
 
 
+def summons_of(ids, snap):
+    """Enemies of the game the spells summon (a summoned creature fights as a Classic enemy too)."""
+    return {summoned_enemy(sid, e['misc']) for sid in ids if str(sid) in snap for e in snap[str(sid)]['effects'] if EFFECT_TYPES.get(e['effect']) == 'summon'}
+
+
+def all_skills(db, creatures, snap):
+    """zone_skills with the summoned creatures added until none is new; the spell ids they use."""
+    extra = set()
+    while True:
+        zs = zone_skills(db, creatures, extra)
+        ids = spell_ids_of([{'spell': s['spell']} for _, skills, _ in zs.values() for s in skills if 'spell' in s], snap)
+        more = summons_of(ids, snap) - set(zs)
+        if not more:
+            return zs, ids
+        extra |= more
+
+
 def build(db, snap, db_melee):
     creatures = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
-    enemies, used = {}, []
-    for key, (entry, skills, flee) in zone_skills(db, creatures).items():
-        enemies[key] = {'entry': entry, 'skills': skills, 'flee': flee}
-        used += [s['spell'] for s in skills if 'spell' in s]
-    ids = spell_ids_of([{'spell': s} for s in used], snap)
+    zs, ids = all_skills(db, creatures, snap)
+    enemies = {key: {'entry': entry, 'skills': skills, 'flee': flee} for key, (entry, skills, flee) in zs.items()}
     missing = [s for s in ids if str(s) not in snap]
     if missing:
         raise SystemExit(f'{SNAPSHOT.relative_to(ROOT)} lacks spells {missing}: refresh it with --spell-csv')
@@ -402,6 +460,8 @@ def refresh_snapshot(folder, socket, db):
             if str(sid) not in snap:
                 snap[str(sid)] = snapshot_spell(tables, socket, sid)
         more = [s for s in spell_ids_of([{'spell': s} for s in probe], snap) if str(s) not in snap]
+        more += [s['spell'] for _, skills, _ in zone_skills(db, creatures, summons_of(list(map(int, snap)), snap)).values() for s in skills
+                 if 'spell' in s and str(s['spell']) not in snap and s['spell'] not in more]  # the skills of the summoned creatures
         if not more:
             break
         probe = probe + more
