@@ -360,6 +360,10 @@ ok('Blackrock Shadowcaster: Demon Armor before the pull (+armor, +shadow resista
   const da = DATA.spells[13787], lv = (x) => Math.trunc(x.perLevel * (23 - da.levels[1]));
   const ar = e.effects.find(f => f.kind === 'armorflat' && f.spell === 13787); assert.ok(ar && ar.amt === 209 + 1 + lv(da.effects[0]), 'armor');
   assert.equal(ES.resistOf(e, 'shadow'), 2 + 1 + lv(da.effects[1]), 'shadow resistance'); assert.equal(ES.resistOf(e, 'fire'), 0);
+  /* one aura on screen (owner 2026-12-20: «2 шкуры 2 бафа на морганте?»): the badges over the figure and the card group effects by caster and spell (script-06/230 effAuras) */
+  const v6 = require('./lib_engine_load.cjs').source('src/scripts/script-06/230-battle-cards.js'), fa = v6.indexOf('  function effAuras('), fz = v6.indexOf('\n  }\n', fa);
+  const effAuras = new Function(v6.slice(fa, fz + 4) + '\nreturn effAuras;')();
+  const g = effAuras(e.effects).filter(x => x[0].spell === 13787); assert.equal(g.length, 1, 'Demon Armor: one badge'); assert.equal(g[0].length, 2, 'armor and resistance in it');
   const ev = turnsUntil(st, e, x => !!ev0(x, 'cs11639'), 4); assert.ok(ev, 'Shadow Word: Pain');
   assert.ok(st.heroes.some(h => h.effects.some(f => f.kind === 'dot' && f.spell === 11639)), 'on a hero');
   assert.ok(turnsUntil(st, e, x => x.some(y => y.t === 'dmg' && y.fx === 'Стрела Тьмы'), 3), 'Shadow Bolt (3 s cast)');
