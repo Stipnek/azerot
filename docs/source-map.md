@@ -73,6 +73,7 @@
 | `140-skill-book` | 1459–1607 | 22.1 | SKILL_BOOK_BEGIN…END: данные книги умений | — | 250 |
 | `150-hero-ai` | 1608–1870 | 32.7 | heroAct, heroActCore (ИИ героев всех классов), кайт дальников шага 3в (`kiteTurn`, `frostNova`) | 010 020 100 120 130 160↓ 220↓ 240↓ | 130 170 |
 | `160-enemy-ai` | 1871–2096 | 12.1 | цели врагов, сближение PLAY-19, модель дистанции шага 3б (`DISTANCE`, `distanceTurn`, `e.near`), отход шага 3в (`heldByHeroes`), enemyAct, enrage | 030 090 110 120 130 | 170 250 |
+| `165-enemy-skills` | новый, 2026-12-19 | 21.5 | умения врагов из Classic (`CREATURE_SPELLS` ← `src/generated/classic-creature-spells.json`, `scripts/build_creature_spells.py`): враг Classic (`e.foe`, `foeState`), его часы и ход 6 с (`foeTurnBegin`, `foeTurn`), проверки списка 1,2 с и EventAI 0,5 с (`foeList`, `foeEvents`), удар за ударом по времени атаки (`foeSwing`, `foeBlow`), «на следующий замах», каст с `at`/`end`, эффекты на героях (`foeApply`: оглушение, броня −%, яд, замедление атаки, стойка, Взмах), бегство за подмогой (`foeFlee`, `foeReturn`, `foeOutOfReach`), умения для панели и карточки (`foeSkillList`) | 060 110 120 125 160 | 110 120 130 160 170 220 229 250 |
 | `170-step` | 2097–2135 | 3.2 | step, checkEnd | 080 090 120 130 150 160 220 | 180 250 |
 | `180-dungeons` | 2136–2230 | 6.3 | DUNGEON_CURVE, DUNGEONS, LOOT, забег по комнатам | 000 030 040 110 120 170 | 110 250 |
 | `190-zones-westfall-redridge` | 2231–2297 | 18.8 | враги и бои Западного края и Красногорья | 030 | — |

@@ -166,7 +166,8 @@
      у питомца — белые удары (auto); умения питомца бьют своими событиями. */
   function foeHit(actor, e) { return e.t === 'dmg' && e.src === actor.id && !e.dot && !e.chan && (!actor.pet || e.auto); }
   /* Части хода врага и питомца: умение (eskill, у питомца skill) начинает часть, к ней — события до следующего; удары хода собираются в
-     одну часть ударов, к ней — события после удара (блок, отражение, смерть). Каст с отметкой end — полосой на свои секунды. */
+     одну часть ударов (у врага Classic — по части на удар), к ней — события после удара (блок, отражение, смерть). Каст с отметкой end —
+     полосой на свои секунды. */
   function foeTurnParts(rest, actor) {
     const parts = []; let cur = null, sw = null;
     rest.forEach(function (e) {
@@ -174,8 +175,8 @@
         cur = { at: e.at, applyAt: e.end !== undefined ? e.end : e.at, evs: [e], sq: e.skill || e.id, cast: e.end !== undefined, act: true };
         parts.push(cur); return;
       }
-      if (e.t === 'auto' || foeHit(actor, e)) {
-        if (!sw) { sw = { at: e.at, applyAt: e.at, evs: [], sq: actor.pet ? 'auto' : 'atk', act: true, swing: true }; parts.push(sw); }
+      if (e.t === 'auto' || foeHit(actor, e)) { /* враг Classic (script-05/165) бьёт удар за ударом: каждый удар — своя часть в свою секунду */
+        if (!sw || (actor.foe && Math.abs(e.at - sw.at) > 1e-6)) { sw = { at: e.at, applyAt: e.at, evs: [], sq: actor.pet ? 'auto' : 'atk', act: true, swing: true }; parts.push(sw); }
         sw.evs.push(e); cur = sw; return;
       }
       if (!cur) { cur = { at: e.at, applyAt: e.at, evs: [], sq: 'atk' }; parts.push(cur); }
@@ -254,13 +255,14 @@
       }
       return views;
     };
-    const acts = [];
+    const acts = []; let swingLed = false; /* враг Classic: квадратик — перед первым ударом хода, следующие удары — в свои секунды без него */
     parts.forEach(function (p) {
       if (!p.act) { /* тик канала и эффекты без нового действия — сразу в свою секунду */ const x = { t: p.applyAt }; items.push({ t: p.applyAt, fn: function () { apply(p, x); }, x: x }); return; }
       const at = hero || actor.pet ? p.at : Math.max(p.at, swingFrom); /* враг, оглушённый на часть хода, действует после оглушения; питомец бьёт после каста, умения — с начала хода */
       const sw = p.cast ? null : swings(p);
       if (sw) sw.forEach(function (v) { acts.push({ p: p, at: v.at, lead: v.k === 0 ? P : 0, cast: false, view: v }); });
-      else acts.push({ p: p, at: at, lead: p.cast ? p.applyAt - p.at : P, cast: p.cast });
+      else acts.push({ p: p, at: at, lead: p.cast ? p.applyAt - p.at : p.swing && actor.foe && swingLed ? 0 : P, cast: p.cast });
+      if (p.swing && actor.foe) swingLed = true;
     });
     acts.sort(function (a, b) { return a.at - b.at; }); /* sort устойчивая: в одну секунду — в порядке расчёта */
     let prevApply = -Infinity, prevCast = false;

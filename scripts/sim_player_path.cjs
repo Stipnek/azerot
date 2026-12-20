@@ -11,7 +11,7 @@
 //   (the non-boss enemies the route fights at that level, or at the nearest level below). Target: the worst spec of the class wins >= 70%.
 // Section path: every quest fight on the route for every class (damage spec; --allspecs: every spec from 10).
 //   Flags: ERROR (exception), HANG (no end in 20000 steps), ODD (other result), HARD (win < 50%), EASY (always won, < 15% HP lost).
-// Seeds: s*7919+13 for s in 0..N-1.
+// Seeds: s*7919+13 for s in 0..N-1. --json rows carry secs: the average battle second of the last turn (fight length).
 const fs = require('node:fs');
 const B = require('./lib_engine_load.cjs')();
 const R = require('./lib_reference_gear.cjs')(B);
@@ -42,14 +42,14 @@ function fight(encKey, enemies, party, seed) {
     const st = B.createBattle({ encounter: encKey, level: party[0].level, main: party[0].cls, seed, party: JSON.parse(JSON.stringify(party)) });
     let g = 0; while (!st.over && g++ < GUARD) B.step(st);
     const m = st.heroes[0];
-    return { res: st.result || 'hang', lost: st.result === 'win' ? 1 - Math.max(0, m.hp) / m.maxHp : 1 };
+    return { res: st.result || 'hang', lost: st.result === 'win' ? 1 - Math.max(0, m.hp) / m.maxHp : 1, secs: st.sec || 0 }; /* secs: секунда боя последнего хода (125) */
   } catch (err) { return { res: 'error', err: String(err && err.stack || err).split('\n').slice(0, 3).join(' | '), lost: 1 }; }
   finally { e.enemies = saved; }
 }
 function rate(encKey, enemies, mk) {
   const rs = []; for (let s = 0; s < N; s++) rs.push(fight(encKey, enemies, mk(), s * 7919 + 13));
   const n = rs.length, err = rs.find(r => r.res === 'error');
-  return { win: rs.filter(r => r.res === 'win').length / n, lost: rs.reduce((a, r) => a + r.lost, 0) / n, hang: rs.filter(r => r.res === 'hang').length,
+  return { win: rs.filter(r => r.res === 'win').length / n, lost: rs.reduce((a, r) => a + r.lost, 0) / n, secs: rs.reduce((a, r) => a + (r.secs || 0), 0) / n, hang: rs.filter(r => r.res === 'hang').length,
     other: rs.filter(r => !['win', 'lose', 'hang', 'error'].includes(r.res)).map(r => r.res), err: err ? err.err : '' };
 }
 
@@ -96,7 +96,7 @@ if (ONLY.has('accept')) {
     for (const cls of CLS) {
       const rows = specsOf(cls, L, true).map(spec => {
         const rs = mobs.map(m => rate('__path', [m, m], () => [hero(cls, L, spec)]));
-        return { spec, win: rs.reduce((a, r) => a + r.win, 0) / rs.length, lost: rs.reduce((a, r) => a + r.lost, 0) / rs.length, err: (rs.find(r => r.err) || {}).err || '' };
+        return { spec, win: rs.reduce((a, r) => a + r.win, 0) / rs.length, lost: rs.reduce((a, r) => a + r.lost, 0) / rs.length, secs: Math.round(rs.reduce((a, r) => a + r.secs, 0) / rs.length * 10) / 10, err: (rs.find(r => r.err) || {}).err || '' };
       });
       const worst = rows.reduce((a, r) => r.win < a.win ? r : a);
       report.accept.push({ L, cls, mobs, rows });

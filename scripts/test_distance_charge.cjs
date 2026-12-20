@@ -117,7 +117,7 @@ ok('kite kits as in the Classic trainer: Frost Nova 10 / Blink 20 for every mage
 const solo = (cls, spec, level, seed) => { const st = battle([{ cls, spec, level, main: true }], 'gnolls', seed || 3); st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; }); return { st, h: st.heroes[0] }; }; /* 6 s budget: a hero kills a gnoll within one turn; these checks watch the enemy afterwards */
 const heroTurn = (st, h) => until(st, evs => evs.some(e => e.t === 'turn' && e.id === h.id), 40);
 ok('retreat: a held enemy in melee is left at the start of the ranged hero turn; it must approach again', () => {
-  const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'brute');
+  const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'classic');
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects.push({ kind: 'root', turns: 3, src: h.id, name: 'Кольцо льда' });
   const ev = heroTurn(st, h);
   assert.ok(ev.some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'retreat event');
@@ -126,26 +126,26 @@ ok('retreat: a held enemy in melee is left at the start of the ranged hero turn;
   assert.ok(until(st, evs => evs.some(x => x.src === e.id && (x.t === 'eskill' || x.t === 'dmg')), 20).some(x => x.src === e.id && x.id === 'approach'), 'approach again');
 });
 ok('a rooted enemy cannot approach', () => {
-  const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'brute');
+  const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'classic');
   e.near = null; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects.push({ kind: 'root', turns: 9, src: h.id, name: 'Кольцо льда' });
   const ev = until(st, evs => evs.some(x => x.src === e.id && x.t === 'eskill'), 20);
   assert.ok(ev.some(x => x.src === e.id && x.id === 'root'), 'rooted'); assert.ok(e.approach > 0);
 });
 ok('mage: Frost Nova roots the enemies in melee with the mage (Classic: a 10-yard nova around the caster); Blink when it is on cooldown', () => {
-  const { st, h } = solo('mage', 'arcane', 20), e = st.enemies.find(x => x.ai === 'brute');
+  const { st, h } = solo('mage', 'arcane', 20), e = st.enemies.find(x => x.ai === 'classic');
   h.skills = h.skills.filter(s => s !== 'polymorph'); /* без Превращения (Э7 маг ч. 2): после Кольца маг превратил бы дальнего врага и ударил скованного — корни сняты уроном (brkHit); здесь проверяется Кольцо */
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
   const far = st.enemies.filter(x => x !== e); far.forEach(x => { x.near = null; x.approach = 2; x.effects = []; });
   heroTurn(st, h);
   assert.ok(e.effects.some(f => f.kind === 'root' && f.src === h.id && f.name === B.SKILLS.frostnova.name), 'nova roots');
   assert.ok(far.every(x => !x.effects.some(f => f.kind === 'root')), 'enemies still walking up are out of the nova');
-  const { st: s2, h: m2 } = solo('mage', 'arcane', 20), e2 = s2.enemies.find(x => x.ai === 'brute');
+  const { st: s2, h: m2 } = solo('mage', 'arcane', 20), e2 = s2.enemies.find(x => x.ai === 'classic');
   e2.near = m2.id; e2.approach = 0; e2.aggro = m2.id; e2.threat[m2.id] = 1e9; e2.effects = []; m2.cd.frostnova = 5;
   const ev = heroTurn(s2, m2);
   assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'blink')); assert.equal(e2.near, null);
 });
 ok('warlock: Fear on an ordinary enemy in melee — it skips 2 turns «В страхе»; never on a boss', () => {
-  const { st, h } = solo('warlock', 'destro', 20), e = st.enemies.find(x => x.ai === 'brute');
+  const { st, h } = solo('warlock', 'destro', 20), e = st.enemies.find(x => x.ai === 'classic');
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
   heroTurn(st, h);
   assert.ok(e.effects.some(f => f.kind === 'stun' && f.fear), 'feared');
@@ -155,14 +155,14 @@ ok('warlock: Fear on an ordinary enemy in melee — it skips 2 turns «В стр
   heroTurn(b, w); assert.ok(!boss.effects.some(f => f.fear));
 });
 ok('hunter: Wing Clip slows an enemy in melee, then the hunter steps back', () => {
-  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'brute');
+  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'classic');
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
   heroTurn(st, h);
   assert.ok(e.effects.some(f => f.kind === 'slow' && f.name === 'Подрезать крылья'));
   const ev = heroTurn(st, h); assert.ok(ev.some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'));
 });
 ok('owner 2026-12-05 (Goldtooth): no retreat from a slowed enemy that is still approaching; it arrives and is left only then', () => {
-  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'brute');
+  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'classic');
   e.near = h.id; e.approach = 1; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [{ kind: 'slow', amt: 0.2, turns: 9, src: h.id, name: 'Оглушающий выстрел' }];
   const ev = heroTurn(st, h);
   assert.ok(!ev.some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'no retreat while it approaches');
@@ -178,7 +178,7 @@ ok('Э7: Шокирующий выстрел (Concussive Shot 5116, trainer 8) �
   assert.ok(casts >= 1, 'used');
 });
 ok('owner 2026-12-05: kiting only when the enemy\'s aggro is on that ranged hero, and never a boss (bosses are immune)', () => {
-  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'brute'), other = st.enemies.find(x => x !== e);
+  const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'classic'), other = st.enemies.find(x => x !== e);
   e.near = h.id; e.approach = 0; e.aggro = other ? other.id : 'nobody'; e.effects = [{ kind: 'slow', amt: 0.2, turns: 9, src: h.id, name: 'Оглушающий выстрел' }];
   assert.ok(!heroTurn(st, h).some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'aggro elsewhere: no retreat');
   const b = battle([{ cls: 'hunter', spec: 'mm', level: 10, main: true }], 'hogger'), m = b.heroes[0], boss = b.enemies.find(x => x.boss);

@@ -146,13 +146,20 @@ ok('durations on the fight clock: a stun shorter than a turn takes its seconds f
   st.test = true; st.series = []; st.hlog = []; st.rnd = () => 0.5;
   const h = st.heroes[0], e = st.enemies[0]; h.hp = h.maxHp = 1e9; h.effects = []; h.parryBase = 0; h.dodgeBase = 0; e.hp = e.maxHp = 1e9;
   const dealt = ev => ev.filter(x => x.t === 'dmg' && x.src === e.id).reduce((a, x) => a + x.amt, 0);
-  const full = dealt(enemyTurn(st, e));
+  /* A Classic enemy (165) swings blow by blow on its attack time: the stun takes the first seconds of its turn, the swings start after it. */
+  const first = ev => { const t0 = ev.find(x => x.t === 'turn').at, d = ev.find(x => x.t === 'dmg' && x.src === e.id); return d ? d.at - t0 : null; };
+  const swings = from => Math.ceil((6 - from) / e.attackTime - 1e-9), one = ev => dealt(ev) / ev.filter(x => x.t === 'dmg' && x.src === e.id).length;
+  assert.ok(e.foe, 'riverpawRunt is a Classic enemy of Elwynn');
+  const ev0 = enemyTurn(st, e), full = dealt(ev0), blow = one(ev0);
+  near(full, blow * swings(0), 'a whole turn: 6 s / attack time swings');
   e.effects.push({ kind: 'stun', sec: 1, src: h.id, name: 'Рывок' });
-  near(dealt(enemyTurn(st, e)), full * 5 / 6, 'Charge stun 1 s: 5 of 6 seconds');
+  const ev1 = enemyTurn(st, e);
+  near(first(ev1), 1, 'Charge stun 1 s: the first swing at second 1'); near(dealt(ev1), blow * swings(1), 'the swings of the 5 s left');
   assert.ok(!e.effects.some(f => f.kind === 'stun'), 'gone after the turn');
   e.effects.push({ kind: 'stun', sec: 8, fear: true, src: h.id, name: 'Устрашающий крик' });
   assert.equal(dealt(enemyTurn(st, e)), 0, 'fear 8 s: the whole first turn');
-  near(dealt(enemyTurn(st, e)), full * 4 / 6, 'and 2 s of the next');
+  const ev2 = enemyTurn(st, e);
+  near(first(ev2), 2, 'and 2 s of the next: the first swing at second 2'); near(dealt(ev2), blow * swings(2), 'the swings of the 4 s left');
   assert.equal(B.effTimeText({ kind: 'stun', sec: 7.2 }), '8\u00a0с'); assert.equal(B.effTimeText({ kind: 'stun', turns: 2 }), '2', 'other classes still in turns (X17)');
   e.effects.push({ kind: 'stun', turns: 2, src: 'h9', name: 'old' });
   assert.equal(dealt(enemyTurn(st, e)), 0, 'a stun in turns still skips the turn');
@@ -202,6 +209,7 @@ ok('the AI applies the Classic effects and durations (spec §3)', () => {
     for (const spec of ['arms', 'fury', 'prot']) for (let s = 0; s < 6; s++) {
       const st = arena(50, s < 3 ? ['riverpawRunt', 'riverpawRunt', 'riverpawRunt'] : ['riverpawRunt'], [W(spec, 50, kit[spec])].concat(spec === 'prot' ? [{ cls: 'priest', spec: 'holy', level: 50 }] : []), s * 7919 + 13); /* the tank sunders in a group */
       st.enemies.forEach(u => { u.maxHp *= 40; u.hp = u.maxHp; }); const w = st.heroes[0]; w.maxHp *= 50; w.hp = Math.round(w.maxHp * (s < 3 ? 0.35 : 1)); /* hurt: Shield Wall, Retaliation (Bloodrage needs 40%+); long fight: every effect; blows taken give rage */
+      if (spec === 'fury' && s >= 3) w.rage = 100; /* Death Wish needs 10 + Bloodthirst 30 rage: with blows taken one by one (Classic enemies, 165) the fury warrior spends on Revenge and rarely pools 40 */
       for (let g = 0; g < 600 && !st.over; g++) { B.step(st); look(st); }
     }
   } finally { B.setTestCap(0); }

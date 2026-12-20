@@ -1,0 +1,466 @@
+{
+ "source": "Classic Era client 1.15.9.71313 tables from wago.tools (https://wago.tools/db2/<table>/csv?build=1.15.9.71313): SpellName (enUS, ruRU), SpellMisc, SpellEffect, SpellCastTimes, SpellDuration, SpellCategories, SpellRange, SpellPower, SpellLevels, SpellAuraOptions",
+ "retrieved": "2026-12-19",
+ "spells": {
+  "1776": {
+   "name": "Gouge",
+   "nameRu": "Парализующий удар",
+   "castMs": 0,
+   "durationMs": 4000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 1376272,
+   "dispel": 0,
+   "mechanic": 14,
+   "defense": 2,
+   "mana": 45,
+   "powerType": 3,
+   "levels": [
+    6,
+    6,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 9,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    },
+    {
+     "effect": 328,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    },
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    }
+   ]
+  },
+  "3391": {
+   "name": "Thrash",
+   "nameRu": "Взмах",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 262160,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    14,
+    14,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 19,
+     "aura": 0,
+     "bp": 1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    }
+   ]
+  },
+  "6016": {
+   "name": "Pierce Armor",
+   "nameRu": "Пронзенная броня",
+   "castMs": 0,
+   "durationMs": 20000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 263184,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 101,
+     "bp": -51,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1
+    }
+   ]
+  },
+  "6268": {
+   "name": "Rushing Charge",
+   "nameRu": "Стремительный напор",
+   "castMs": 0,
+   "durationMs": 3000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 262160,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 1,
+   "levels": [
+    1,
+    1,
+    60
+   ],
+   "procChance": 100,
+   "procCharges": 1,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 31,
+     "bp": 59,
+     "die": 1,
+     "perLevel": 1.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    },
+    {
+     "effect": 6,
+     "aura": 13,
+     "bp": 9,
+     "die": 1,
+     "perLevel": 3.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1
+    }
+   ]
+  },
+  "6730": {
+   "name": "Head Butt",
+   "nameRu": "Удар головой",
+   "castMs": 0,
+   "durationMs": 2000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 16,
+   "dispel": 0,
+   "mechanic": 12,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    10,
+    10,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    }
+   ]
+  },
+  "7164": {
+   "name": "Defensive Stance",
+   "nameRu": "Оборонительная стойка",
+   "castMs": 0,
+   "durationMs": 180000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327696,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    10,
+    10,
+    0
+   ],
+   "procChance": 100,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 36,
+     "bp": -1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 18
+    }
+   ]
+  },
+  "7357": {
+   "name": "Poisonous Stab",
+   "nameRu": "Ядовитый тычок",
+   "castMs": 0,
+   "durationMs": 15000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 327696,
+   "dispel": 4,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 3,
+   "levels": [
+    7,
+    7,
+    60
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 138,
+     "bp": -26,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    },
+    {
+     "effect": 6,
+     "aura": 33,
+     "bp": -11,
+     "die": 1,
+     "perLevel": -1.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    },
+    {
+     "effect": 6,
+     "aura": 3,
+     "bp": 4,
+     "die": 1,
+     "perLevel": 0.20000000298,
+     "period": 3000,
+     "trigger": 0,
+     "misc": 0
+    }
+   ]
+  },
+  "7376": {
+   "name": "Defensive Stance Passive",
+   "nameRu": "Оборонительная стойка - пассивная",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327888,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    10,
+    10,
+    0
+   ],
+   "procChance": 0,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 87,
+     "bp": -11,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 127
+    },
+    {
+     "effect": 6,
+     "aura": 79,
+     "bp": -11,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 127
+    },
+    {
+     "effect": 6,
+     "aura": 10,
+     "bp": 29,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 127
+    },
+    {
+     "effect": 6,
+     "aura": 108,
+     "bp": 50,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 2
+    }
+   ]
+  },
+  "8646": {
+   "name": "Snap Kick",
+   "nameRu": "Пинок",
+   "castMs": 0,
+   "durationMs": 2000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 262164,
+   "dispel": 0,
+   "mechanic": 12,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 3,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    },
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 1,
+     "die": 1,
+     "perLevel": 2.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0
+    }
+   ]
+  },
+  "8876": {
+   "name": "Thrash",
+   "nameRu": "Взмах",
+   "castMs": 0,
+   "durationMs": -1,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 262224,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    14,
+    14,
+    0
+   ],
+   "procChance": 15,
+   "procCharges": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 42,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 3391,
+     "misc": 0
+    }
+   ]
+  }
+ }
+}

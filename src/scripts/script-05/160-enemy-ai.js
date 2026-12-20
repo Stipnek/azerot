@@ -106,6 +106,7 @@
   function enemyAct(st, e) {
     const heroes = alive(st.heroes);
     if (!heroes.length) return;
+    if (e.foe) { foeTurn(st, e); return; } /* враг Classic (165) */
     const ready = function (s) { return !e.cd[s]; };
     if (e.effects.some(function (f) { return f.kind === 'silence'; })) { damage(st, e, enemyTarget(st, e), 1.0); return; }
     switch (e.ai) {

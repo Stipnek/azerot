@@ -29,7 +29,7 @@
   function sunderArmor(level) { return CLASSIC.rankAmount(resourceRank('sunder', level || 1).armor, level || 1); }
   function sunderOf(t) { const f = t.effects && t.effects.find(function (x) { return x.kind === 'sunder'; }); return f ? f.amt * f.stacks : 0; }
   /* Броня цели после Раскола и Жажды смерти (−20% брони носителя, Э4б) — для снижения урона Classic (damage(), прогноз ИИ). */
-  function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) - sunderOf(t) - warlockArmorCut(t)); } /* и Проклятие безрассудства (229) */
+  function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) * armorPctOf(t) - sunderOf(t) - warlockArmorCut(t)); } /* armorPctOf — Пронзённая броня врага (165) */ /* и Проклятие безрассудства (229) */
   /* Э4б: длительность ранга умения воина в секундах Classic (поле secs ранга, клиент 1.15.9: SpellMisc/SpellDuration). */
   /* Э4б ч. 2: щит воина (Classic). Без щита нет ни блока, ни умений щита (Удар щитом, Блок щитом, Мощный удар щитом — «Requires Shields»). */
   const WARRIOR_IMP_CLEAVE = 0.4; /* Улучшенный рассекающий удар: бонус Рассекающего +40/80/120% (12329/12950/20496) */
@@ -76,10 +76,10 @@
   }
   /* Возмездие (20230): 15 с каждый удар ближнего боя по воину получает ответный удар оружием (со скоростью оружия), не больше 30.
      Ход врага — его удары за 6 с: ответов столько, сколько ударов за ход (6 / скорость атаки существа, Э4б). */
-  function retaliate(st, h, e) {
+  function retaliate(st, h, e, opt) {
     const f = h.effects.find(function (x) { return x.kind === 'retaliation'; });
     if (!f || !h.classic) return;
-    const n = Math.min(f.charges, Math.max(1, Math.round(CLASSIC.TURN_SECONDS / (e.attackTime || 2))));
+    const n = Math.min(f.charges, opt && opt.blow ? 1 : Math.max(1, Math.round(CLASSIC.TURN_SECONDS / (e.attackTime || 2)))); /* blow — один удар врага Classic (165) */
     for (let i = 0; i < n && e.hp > 0 && h.hp > 0; i++) { f.charges--; damage(st, h, e, 1, { weapon: true, real: true, fx: f.name }); } /* ответ — удар умения: может промахнуться, ярости не даёт */
     if (f.charges <= 0) h.effects = h.effects.filter(function (x) { return x !== f; });
   }

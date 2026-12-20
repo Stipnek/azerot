@@ -266,6 +266,17 @@
       perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, meleeAP: c.meleeFromClassBase || near !== l ? table[l - 1][3] : c.meleeAttackPower, real: true });
   }
 
+  /* Unit::CalculateSpellDamage (Unit.cpp): the amount of a creature's spell effect at the caster's level — the level clamped to the
+     spell's BaseLevel..MaxLevel (MaxLevel 0: no cap), minus its SpellLevel, times RealPointsPerLevel (truncated, as the server's
+     int cast), added to BasePoints; then 1 (DieSides 0 or 1) or 1..DieSides on top. e = { bp, die, perLevel }, levels =
+     [BaseLevel, SpellLevel, MaxLevel] (src/generated/classic-creature-spells.json, scripts/build_creature_spells.py). */
+  function creatureSpellPoints(e, levels, lvl) {
+    let l = level(lvl);
+    if (levels[2] > 0 && l > levels[2]) l = levels[2]; else if (l < levels[0]) l = levels[0];
+    const bp = e.bp + Math.trunc((l - levels[1]) * e.perLevel);
+    return e.die > 1 ? { min: bp + 1, max: bp + e.die } : { min: bp + 1, max: bp + 1 };
+  }
+
   /* Pets (STAT-01 E7 step K2; PETS = src/generated/classic-pets.json): a warlock demon or the hunter pet at its owner's level.
      Pet::InitStatsForLevel (Pet.cpp): health, mana, armor and stats are the pet_levelstats row of the level; base weapon damage
      level - level/4 ... level + level/4 (integer division). StatSystem.cpp: Pet::UpdateArmor adds 2 x agility; Pet::UpdateMaxHealth
@@ -320,7 +331,7 @@
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
     spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
     armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
-    creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight,
+    creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight, creatureSpellPoints: creatureSpellPoints,
     PET_REGEN: PET_REGEN, HUNTER_PET_HAPPY: HUNTER_PET_HAPPY, pet: pet, petSummonLevel: petSummonLevel, petManaPerTurn: petManaPerTurn, petFocusPerTurn: petFocusPerTurn, petSpellRank: petSpellRank
   });
 })
