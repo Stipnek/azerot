@@ -15,11 +15,10 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 1. Owner review of PR 1 (videos x1/x4, screenshots). Then PR 2 — Westfall: Pillager casts (Fireball, Frost Armor with melee slow), mob mana (server values, e.g. Pillager 779), cast bar over the enemy (`castFill`, `script-06/130`), interrupt = school lock icon with seconds (В6), disarm 6 s (В4), browser test of the enemy cast bar at x1 and x4.
 2. Druid, rogue (Э7); Э8, Э9 after.
 
+## Owner decisions on PR 1 (2026-12-20)
+
+«Всё как в Classic»: Morgan without Gouge (server energy 0), Goldtooth flees without help, the help copy counts as a quest kill, Holy paladin 8/14 accepted. Enemy crit ×2 instead of ×1.5 — do in PR 2. PR #165 is watched (CI, comments); merge only after the owner's «да».
+
 ## Open owner questions
 
-1. Morgan: server energy 0 → Gouge never used (done as the server). Keep, or give him a rogue's 100 energy?
-2. Goldtooth (boss) flees at 20% without help — fine?
-3. Enemy crit ×1.5 (Classic ×2) — not touched; fix in its own task?
-4. The copy brought by a fleeing mob counts as a quest kill — fine?
-5. Holy paladin 8 and 14 drop (murloc poison, help) — accept as Classic or look in the balance pass?
-6. Still open: PLAN Х24, Х25.
+1. Still open: PLAN Х24, Х25.
