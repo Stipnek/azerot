@@ -12,7 +12,7 @@
    "migrations": "sql/migrations/*_world.sql",
    "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"
   },
-  "retrieved": "2026-12-20"
+  "retrieved": "2026-12-21"
  },
  "warriorMeleeDamage": [
   1.57945,
@@ -4981,6 +4981,60 @@
    ],
    "events": []
   },
+  "636": {
+   "name": "Defias Blackguard",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 63602,
+     "type": 27,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1785,
+      1,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6408,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1327,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
   "639": {
    "name": "Edwin VanCleef",
    "unitClass": 1,
@@ -8366,6 +8420,14 @@
     }
    ]
   },
+  "1871": {
+   "name": "Eliza's Guard",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
   "2089": {
    "name": "Giant Wetlands Crocolisk",
    "unitClass": 1,
@@ -10301,6 +10363,14 @@
    "list": [],
    "events": []
   },
+  "3450": {
+   "name": "Defias Companion",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
   "4065": {
    "name": "Blackrock Sentry",
    "unitClass": 1,
@@ -10416,6 +10486,14 @@
      ]
     }
    ]
+  },
+  "8996": {
+   "name": "Voidwalker Minion",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
   },
   "10928": {
    "name": "Succubus Minion",
