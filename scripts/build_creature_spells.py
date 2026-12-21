@@ -20,7 +20,7 @@ not know stops the build, so the next zone cannot slip in an unhandled skill.
 
   python3 scripts/build_creature_spells.py [--check] [--db SOCKET [--spell-csv DIR]]
 
---db SOCKET with --spell-csv DIR also refreshes the spell snapshot: spell_template from the database, the index tables downloaded from
+--db SOCKET with --spell-csv DIR also refreshes the spell snapshot (every creature of the VMaNGOS snapshot, all zones): spell_template from the database, the index tables downloaded from
 wago.tools (SPELL_TABLES, build SPELL_BUILD) with curl into DIR (wago.tools refuses Python's own downloader):
   for t in SpellCastTimes SpellDuration SpellRange; do curl -o DIR/$t.csv "https://wago.tools/db2/$t/csv?build=1.15.9.71313"; done
   curl -o DIR/SpellName_ruRU.csv "https://wago.tools/db2/SpellName/csv?build=1.15.9.71313&locale=ruRU"
@@ -110,10 +110,11 @@ def sql(socket, query):
     return [[None if v == 'NULL' else v for v in line.split('\t')] for line in out.splitlines()]
 
 
-def export_db(socket):
-    """Snapshot the VMaNGOS world database for every creature of src/generated/classic-creatures.json: template fields the fight uses,
-    its creature_spells list and its EventAI events with their script commands (generic scripts they start, followed one level)."""
-    entries = sorted({c['entry'] for c in json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'].values()})
+def export_db(socket, extra=()):
+    """Snapshot the VMaNGOS world database for every creature of src/generated/classic-creatures.json and the creatures their spells
+    summon (extra): template fields the fight uses, its creature_spells list and its EventAI events with their script commands (generic
+    scripts they start, followed one level)."""
+    entries = sorted({c['entry'] for c in json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'].values()} | set(extra))
     ids = ','.join(map(str, entries))
     creatures = {}
     for e, patch, name, cls, list_id, ai in sql(socket, f'select entry, patch, name, unit_class, spell_list_id, ai_name from creature_template '
@@ -449,19 +450,31 @@ def build(db, snap, db_melee):
     }
 
 
+def creature_spell_ids(c):
+    """Every spell a snapshotted creature casts: its creature_spells list and the cast commands of its EventAI (whatever zone it is in)."""
+    ids = [r['spellId'] for r in c['list']]
+    ids += [cmd['datalong'] for ev in c['events'] for act in ev['actions'] for cmd in act if cmd['command'] == CMD_CAST]
+    return ids
+
+
+def summoned_entries(snap):
+    """Creatures the snapshotted spells summon (SUMMON_GUARDIAN, SUMMON_PET)."""
+    return {e['misc'] for d in snap.values() for e in d['effects'] if EFFECT_TYPES.get(e['effect']) == 'summon'}
+
+
 def refresh_snapshot(folder, socket, db):
-    """Snapshot every spell the creature lists and EventAI of the zones' enemies use, with the spells they trigger."""
+    """Snapshot every spell of every creature in the VMaNGOS snapshot (all zones and dungeons, not only ZONES: owner 2026-12-21, the
+    next zones need no database while their creatures are in it), with the spells they trigger and the spells of the creatures they
+    summon. Returns the summoned creatures that are not in the VMaNGOS snapshot yet."""
     tables = read_tables(folder)
-    snap = {}  # every spell is read again, so the snapshot holds only what the zones use
-    creatures = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
-    probe = [s['spell'] for _, skills, _ in zone_skills(db, creatures).values() for s in skills if 'spell' in s]
+    snap = {}  # every spell is read again
+    probe = [sid for c in db.values() for sid in creature_spell_ids(c)]
     while True:
         for sid in probe:
             if str(sid) not in snap:
                 snap[str(sid)] = snapshot_spell(tables, socket, sid)
-        more = [s for s in spell_ids_of([{'spell': s} for s in probe], snap) if str(s) not in snap]
-        more += [s['spell'] for _, skills, _ in zone_skills(db, creatures, summons_of(list(map(int, snap)), snap)).values() for s in skills
-                 if 'spell' in s and str(s['spell']) not in snap and s['spell'] not in more]  # the skills of the summoned creatures
+        more = [x for x in spell_ids_of([{'spell': x} for x in probe], snap) if str(x) not in snap]
+        more += [x for e in summoned_entries(snap) if str(e) in db for x in creature_spell_ids(db[str(e)]) if str(x) not in snap and x not in more]
         if not more:
             break
         probe = probe + more
@@ -471,6 +484,7 @@ def refresh_snapshot(folder, socket, db):
                                     'SpellDuration, SpellRange, SpellName ruRU)',
                                     'retrieved': time.strftime('%Y-%m-%d'), 'spells': dict(sorted(snap.items(), key=lambda kv: int(kv[0])))},
                                    ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return sorted(e for e in summoned_entries(snap) if str(e) not in db)
 
 
 def main():
@@ -479,14 +493,20 @@ def main():
     parser.add_argument('--spell-csv', help='directory with the client tables from wago.tools to refresh ' + str(SNAPSHOT.relative_to(ROOT)))
     parser.add_argument('--db', help='socket of a MariaDB with the VMaNGOS world database (database vm) to refresh ' + str(DB_SNAPSHOT.relative_to(ROOT)))
     args = parser.parse_args()
-    if args.db:
-        export_db(args.db)
-    dbs = json.loads(DB_SNAPSHOT.read_text(encoding='utf-8'))
-    db = dbs['creatures']
-    if args.spell_csv:
-        if not args.db:
-            raise SystemExit('--spell-csv needs --db: the spell numbers come from the VMaNGOS spell_template')
-        refresh_snapshot(args.spell_csv, args.db, db)
+    if args.spell_csv and not args.db:
+        raise SystemExit('--spell-csv needs --db: the spell numbers come from the VMaNGOS spell_template')
+    extra = set()
+    while True:
+        if args.db:
+            export_db(args.db, extra)
+        dbs = json.loads(DB_SNAPSHOT.read_text(encoding='utf-8'))
+        db = dbs['creatures']
+        if not args.spell_csv:
+            break
+        new = set(refresh_snapshot(args.spell_csv, args.db, db)) - extra
+        if not new:
+            break
+        extra |= new  # a summoned creature is snapshotted too, then its spells
     snap = json.loads(SNAPSHOT.read_text(encoding='utf-8'))['spells']
     text = json.dumps(build(db, snap, dbs['warriorMeleeDamage']), ensure_ascii=False, separators=(',', ':'))
     if args.check:

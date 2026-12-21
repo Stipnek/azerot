@@ -10,7 +10,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 - Engine 165: Banish (stun + immunity, DR on players), summons into the fight (`foeSummon`, at the fight level), Enrage `dmgup` (+N every physical hit while up), attack speed up/down multiply (`swingSlowOf`), Classic enemy heals without the ±10% spread (110).
 - Owner decisions 2026-12-20: Gath'Ilzogg's 11792 «Opening Cage» event dropped; Morganth's succubus is in the fight from the pull and the Minion joins at 50% (fight up to 5 enemies).
 - Balance: Redridge casters harder (17: mage 78 → 34%, `rr_whelps` 68 → 0%) — tail ESK2 (д), Classic numbers, not tuned. The official simulator does not yet list Redridge as a Classic zone (the scratch copy does).
-- The MariaDB of VMaNGOS and the wago CSVs are rebuilt per session (docs/source-map.md «Умения врагов», commands in the generator docstring); the snapshots reproduce byte for byte.
+- **No database needed for the next zones** (owner 2026-12-21: the other chat has no access to it): since branch `claude/vmangos-snapshot-all-zones` the snapshots hold every spell of every creature in `scripts/data/vmangos-creature-ai.json` (all 154 enemies of all zones and dungeons + 4 creatures their spells summon: 636 Defias Blackguard, 1871 Eliza's Guard, 3450 Defias Companion, 8996 Voidwalker Minion; 136 spells). A zone only needs `ZONES` + its new effects in the generator and 165. A summoned creature still needs its game enemy in `scripts/data/classic-creatures.json` (`build_classic_data.py --raw DIR`, MaNGOS Zero from github). The MariaDB is needed again only for a creature outside the snapshot (docs/source-map.md «Умения врагов»).
 
 ## Next
 
