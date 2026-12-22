@@ -172,18 +172,22 @@ try:
             pg.locator('#q-fight').click(); pg.locator('[data-speed="1"]').wait_for(state='visible', timeout=60000)
         foes = {}
         for speed in (1, 4):
-            # Defias Bandits of «manhunt», Elwynn — x4 in the same fight while two bandits are up, else a fresh one (the bandits often die within one x1 window)
-            if speed == 1 or not pg.evaluate('()=>!!window.__fs&&!__fs.over&&__fs.enemies.filter(e=>e.hp>0).length>=2'):
-                quest_fight(classic_hero, 'manhunt')
-            pg.locator('[data-speed="%d"]' % speed).click()
-            t_from = pg.evaluate('()=>performance.now()')
-            fw = None
-            for _ in range(240):
-                fw = pg.evaluate('(t)=>({tr:__tr.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t)})', t_from)
-                if any(x[4] >= 2 for x in foe_turns(fw, speed, GAP_S(speed))):
+            # Defias Bandits of «manhunt», Elwynn — x4 in the same fight while two bandits are up, else a fresh one (the bandits often die within one x1 window);
+            # a fight that ended without a clean turn (a skill in every turn, a missed first swing) is fought again, up to 3 times
+            got = None
+            for _try in range(3):
+                if speed == 1 or _try or not pg.evaluate('()=>!!window.__fs&&!__fs.over&&__fs.enemies.filter(e=>e.hp>0).length>=2'):
+                    quest_fight(classic_hero, 'manhunt')
+                pg.locator('[data-speed="%d"]' % speed).click()
+                t_from = pg.evaluate('()=>performance.now()')
+                for _ in range(240):
+                    fw = pg.evaluate('(t)=>({tr:__tr.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t),over:!!(window.__fs&&__fs.over)})', t_from)
+                    got = [x for x in foe_turns(fw, speed, GAP_S(speed)) if x[4] >= 2][:1]
+                    if got or (fw['over'] and fw['tr']):  # before the first turn __fs may still be another, finished battle state
+                        break
+                    pg.wait_for_timeout(250)
+                if got:
                     break
-                pg.wait_for_timeout(250)
-            got = [x for x in foe_turns(fw, speed, GAP_S(speed)) if x[4] >= 2][:1]
             assert got, ('x%d: an enemy turn with its hits' % speed, fw)
             span, want, hu, exp, n = got[0]
             tag = 'x%d' % speed
