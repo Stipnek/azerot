@@ -43,19 +43,19 @@
 
   const ENCOUNTERS = {
     test: { name: 'Полигон', place: 'Штормград', level: 20, size: 1, type: 'solo', elite: false, enemies: [], text: 'Тренировка: манекен не умирает', xp: 0 },
-    dm_rhahk: { room: true, enrage: { after: 170, every: 10, step: 0.15 }, name: "Рахк'Зор", place: 'Мёртвые копи', scene: 'deadmines', type: 'dungeon', size: 5, level: 18, elite: true, xp: 700,
+    dm_rhahk: { room: true, enrage: { after: 170, every: 10, step: 0.15 }, name: "Рахк'Зор", place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 18, elite: true, xp: 700,
       text: 'Огр-прораб с двумя стражами', tip: 'Стражей убрать первыми, танк держит тяжёлые удары.', enemies: ['rhahkzor', 'watchman', 'watchman'] },
-    dm_sneed: { room: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Снид и Крошилка', place: 'Мёртвые копи', scene: 'deadmines', type: 'dungeon', size: 5, level: 19, elite: true, xp: 800,
+    dm_sneed: { room: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Снид и Крошилка', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 800,
       text: 'Две фазы подряд: Крошилка, затем Снид', tip: 'После гибели Крошилки выходит Снид и бьёт сильнее.', enemies: ['shredder'] },
-    dm_gilnid: { room: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Гилнид', place: 'Мёртвые копи', scene: 'deadmines', type: 'dungeon', size: 5, level: 19, elite: true, xp: 800,
+    dm_gilnid: { room: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Гилнид', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 800,
       text: 'Гоблин из литейной', tip: 'Бьёт магией по всему отряду: нужен лекарь.', enemies: ['gilnid'] },
-    dm_smite: { room: true, enrage: { after: 180, every: 10, step: 0.15 }, name: 'Мистер Смайт', place: 'Мёртвые копи', scene: 'deadmines', type: 'dungeon', size: 5, level: 19, elite: true, xp: 900,
+    dm_smite: { room: true, enrage: { after: 180, every: 10, step: 0.15 }, name: 'Мистер Смайт', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 900,
       text: 'Первый помощник, меняет оружие', tip: 'После смены оружия бьёт опаснее.', enemies: ['smite'] },
-    dm_green: { room: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Капитан Гринскин', place: 'Мёртвые копи', scene: 'deadmines', type: 'dungeon', size: 5, level: 19, elite: true, xp: 900,
+    dm_green: { room: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Капитан Гринскин', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 900,
       text: 'Капитан с двумя пиратами', tip: 'Рассечение бьёт сразу троих.', enemies: ['greenskin', 'pirate', 'pirate'] },
-    dm_cookie: { room: true, enrage: { after: 140, every: 10, step: 0.15 }, name: 'Кук', place: 'Мёртвые копи', scene: 'deadmines', type: 'dungeon', size: 5, level: 17, elite: true, xp: 500,
+    dm_cookie: { room: true, enrage: { after: 140, every: 10, step: 0.15 }, name: 'Кук', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 17, elite: true, xp: 500,
       text: 'Необязательный: мурлок-повар', tip: 'Лечит себя, бейте быстро.', enemies: ['cookie'] },
-    vancleef: { room: true, enrage: { after: 180, every: 10, step: 0.15 }, name: 'Эдвин ван Клиф', place: 'Мёртвые копи', scene: 'deadmines', type: 'dungeon', size: 5, level: 19, elite: true, xp: 2600, text: 'Бьёт в спину кого угодно, на 50% ХП зовёт пиратов',
+    vancleef: { room: true, enrage: { after: 180, every: 10, step: 0.15 }, name: 'Эдвин ван Клиф', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 2600, text: 'Бьёт в спину кого угодно, на 50% ХП зовёт пиратов',
       tip: 'Главное — лекарь: «Удар в спину» прилетает не танку. Когда появятся пираты, пригодится урон по всем.', enemies: ['vancleef'] },
   };
   const TYPE_NAMES = { solo: 'Соло-квест', group: 'Групповой квест', dungeon: 'Данж', talk: 'Разговор' };

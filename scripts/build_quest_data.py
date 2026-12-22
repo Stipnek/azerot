@@ -52,7 +52,7 @@ ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
 QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'goalGate', 'tutorial',
               'action'}
 QUEST_ACTIONS = {'tavern', 'party'}
-ENC_KEYS = {'name', 'place', 'scene', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
+ENC_KEYS = {'name', 'place', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
 PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: tavern or poly) are optional
 MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'icon', 'wm', 'intro']  # a zone: game key, names, entry place, level range, icon, world-map pin, [icon, text] on first entry
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}

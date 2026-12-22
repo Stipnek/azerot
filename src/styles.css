@@ -156,8 +156,10 @@ h1, h2 { font-family: 'Forum', 'Palatino Linotype', Georgia, serif; font-weight:
 /* battle */
 #battle { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #0b0907; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); }
 #stage { position: relative; width: min(100vw, calc(100vh * 16 / 9)); width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; background: #20301f; color: #f3e9d0; font-size: clamp(10px, 1.7cqw, 15px); user-select: none; -webkit-user-select: none; }
-.scene, .scene svg, .aggro { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene, .aggro { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene { overflow: hidden; }
+  .scene-map { position: absolute; background-size: 100% 100%; filter: saturate(.7) brightness(.5); }
+  .scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#14222b80, #15252138); pointer-events: none; }
 .aggro { z-index: 2; pointer-events: none; }
 .tokens { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
@@ -896,7 +898,6 @@ body.navon #prep .roster { flex: 1 1 auto; min-height: 0; display: grid; grid-te
 
 /* Duskwood: approved artwork, embedded offline. */
 .map[data-zone="duskwood"] .town{color:#f1e7c5;text-shadow:0 2px 3px #000,0 0 5px #000;background:#14201f9c;border-radius:4px;padding:1px 3px;}
-.dw-battle-bg{position:absolute;inset:0;background:linear-gradient(#14222b80,#15252138),url(data:image/webp;base64,__AZEROT_CSS_ASSET_27837395100e4797c6a395be9c301cf10a76216f88d617fd8722a353a4833d1e__) center 48%/cover no-repeat;filter:saturate(.78) brightness(.76);}
 
 .map[data-zone="wetlands_route"] .town{color:#f1e7c5;text-shadow:0 2px 4px #000;background:#152225c9;padding:2px;border-radius:4px;}
 .reward-item{padding:8px;}.reward-item p{margin:8px 0}.reward-item .btn{min-height:44px}

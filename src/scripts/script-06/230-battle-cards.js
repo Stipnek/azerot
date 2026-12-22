@@ -219,6 +219,6 @@
   $('skillbar').addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('#pull') && st && !st.over) { ev.preventDefault(); doPull(); } });
   $('quit').addEventListener('click', function () { if (st && st.test && !st.over) { st.over = true; st.result = 'test'; log0Stop(); finish(); } else toPrep(); });
   function log0Stop() { try { addLine('Проба остановлена', 'good'); } catch (e) {} }
-  window.addEventListener('resize', function () { if (st) drawAggro(); });
+  window.addEventListener('resize', function () { if (st) { drawAggro(); sceneMapFit(); } }); /* фон боя по размеру сцены (240) */
 
   /* Рисованные задники боёв (сгенерированы 14 ноября), векторные сцены — фолбэк */
