@@ -6,6 +6,7 @@ import http.server
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
+from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-ab-setup-v5'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -27,16 +28,15 @@ html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'turnin-browser', 'name': 'Сдающий', 'race': 'human', 'cls': 'warrior', 'level': 12, 'xpCurve': 2, 'hxp': {'me': 30000}, 'party': ['me'], 'specs': {'me': 'prot'},
         'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:' + str(server.server_port) + '/'
+url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
             ctx = b.new_context(viewport=vp); pg = ctx.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
-            pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
             pg.route('https://**/*', lambda r: r.abort())
             pg.add_init_script('Math.random=()=>0.99;')
             pg.goto(url, wait_until='load', timeout=90000)

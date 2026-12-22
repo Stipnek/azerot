@@ -12,7 +12,7 @@ KEY = 'azeroth-ab-setup-v5'
 ITEMS = {'910001': 2, '910002': 1, '2954': 1}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{server.server_port}/index.html'
+URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 
 
 def run(browser, label, viewport):

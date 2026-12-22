@@ -5,6 +5,7 @@ Synthetic isolated save; Chromium only, not physical-device acceptance. Screensh
 import functools, http.server, json, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/arms-hero.html').read_text(encoding='utf-8')
 out = Path('test-results/spec-switch'); out.mkdir(parents=True, exist_ok=True)
@@ -13,9 +14,9 @@ hero = {'id': 'ss-hero', 'talentsV': 2, 'name': 'Торвин', 'race': 'human',
         'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': True, 'intro': {'elwynn': 1},
         'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'armsTalents': {'imprend': 3}, 'specTalents': {'prot': {'shieldspec': 5, 'impbloodrage': 2, 'toughness': 1}}}
 KEY = 'azeroth-ab-setup-v5'
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:%d/' % srv.server_port
+url = 'http://127.0.0.1:%d/?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 def stored(pg):
     vals = pg.evaluate("Object.keys(localStorage).map(k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}).filter(v=>v&&Array.isArray(v.chars))")
     return [c for v in vals for c in v['chars'] if c['id'] == 'ss-hero']
@@ -28,7 +29,6 @@ try:
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if name == 'phone' else 1); pg = c.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
             pg.add_init_script("window.__plays=[];window.__fx=0;HTMLMediaElement.prototype.play=function(){window.__plays.push(this.src.slice(0,14));return Promise.resolve();};const st0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){window.__fx++;return st0.apply(this,arguments);};")
-            pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
             pg.goto(url, wait_until='load', timeout=90000)
             pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': KEY, 'v': json.dumps({'chars': [hero], 'cur': 'ss-hero', 'compAll': False, 'sound': True}, ensure_ascii=False)})
             pg.reload(wait_until='load')

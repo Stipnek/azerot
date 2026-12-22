@@ -22,9 +22,9 @@ class ReleaseTarget(ast.NodeTransformer):
         self.navigations = 0
 
     def visit_Constant(self, node):
-        if node.value == '/arms-hero.html':
+        if isinstance(node.value, str) and node.value.split('?')[0] == '/arms-hero.html':  # the address keeps its query (?testspeed=N)
             self.targets += 1
-            return ast.copy_location(ast.Constant('/combined.html'), node)
+            return ast.copy_location(ast.Constant('/combined.html' + node.value[len('/arms-hero.html'):]), node)
         if node.value == 'test-results/neutral-training-browser':
             return ast.copy_location(ast.Constant('test-results/neutral-training-combined'), node)
         return node

@@ -35,7 +35,7 @@ OBSERVER = """(() => { let value; window.__npBattles=[];
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port  # battle at test speed (script-06/230)
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port  # battle at test speed (script-06/230)
 failures = []
 
 
