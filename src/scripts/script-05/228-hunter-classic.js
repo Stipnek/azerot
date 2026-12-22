@@ -41,7 +41,7 @@
   }
   /* Сила атаки дальнего боя против цели: своя (Classic, Дух ястреба, Аура) + Метка охотника на цели (Улучшенная метка +3% за ранг). */
   function hunterRap(h, tgt) {
-    let ap = h.classic.rap;
+    let ap = h.classic.rap - foeStatRAP(h); /* ловкость −N (Проклятие Сталвана, 165) */
     (h.effects || []).forEach(function (f) { if (f.rap && (f.kind === 'aspect' || f.kind === 'trueshot')) ap += f.rap; });
     const mk = tgt && tgt.effects && tgt.effects.find(function (f) { return f.kind === 'hmark'; });
     return ap + (mk ? mk.rap : 0);

@@ -49,7 +49,7 @@
     /* Владелец 2026-12-09: Моргант — человек-чернокнижник, портрет мужчины-человека (не иконка способности). */
     morganth: 'achievement_character_human_male',
     /* Призывы Морганта (2026-12-20): суккуб — значок призыва суккуба, как Слуга Ильгалара — призыва демона Бездны; Прислужник (нежить) — портрет нежити, как у других мертвецов. */
-    morganthSuccubus: 'spell_shadow_summonsuccubus', morganthMinion: 'achievement_character_undead_male', morbentFel: 'spell_shadow_animatedead',
+    morganthSuccubus: 'spell_shadow_summonsuccubus', morganthMinion: 'achievement_character_undead_male', elizaGuard: 'achievement_character_undead_male', morbentFel: 'spell_shadow_animatedead',
     dw_morladim: 'spell_shadow_raisedead', skeletalWarrior: 'spell_shadow_raisedead', skeletalMage: 'spell_shadow_raisedead', skeletalFiend: 'spell_shadow_raisedead', skeletalHorror: 'spell_shadow_raisedead', skeletalRaider: 'spell_shadow_raisedead', skeletalHealer: 'spell_shadow_raisedead', skeletalWarder: 'spell_shadow_raisedead',
     fleshEater: 'achievement_character_undead_male', fetidCorpse: 'achievement_character_undead_male', plagueSpreader: 'achievement_character_undead_male', insaneGhoul: 'achievement_character_undead_male',
     eliza: 'achievement_character_undead_female',

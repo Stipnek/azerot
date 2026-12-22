@@ -21,7 +21,7 @@
     murlocOracle: 'humanoid', tarantula: 'beast', whelp: 'dragonkin', blackrockGrunt: 'humanoid', shadowServant: 'undead', courier: 'humanoid',
     oldMurkEye: 'humanoid', defiasHenchman: 'humanoid', fangore: 'humanoid', tharilzun: 'humanoid', morganth: 'humanoid', morganthMinion: 'undead', morganthSuccubus: 'demon',
     starvingDireWolf: 'beast', pygmyVenomSpider: 'beast', fleshEater: 'undead', nightbaneWorgen: 'humanoid', splinterFistWarrior: 'humanoid',
-    dw_morladim: 'undead',
+    dw_morladim: 'undead', elizaGuard: 'undead',
     skeletalWarrior: 'undead', skeletalMage: 'undead', skeletalFiend: 'undead', skeletalHorror: 'undead', plagueSpreader: 'undead', skeletalRaider: 'undead', skeletalHealer: 'undead', skeletalWarder: 'undead',
     nightbaneWeaver: 'humanoid', nightbaneRunner: 'humanoid', nightbaneVileFang: 'humanoid', nightbaneTainted: 'humanoid', rabidDireWolf: 'beast', eliza: 'undead', stalvan: 'undead',
     morbentFel: 'undead', zzarcVul: 'humanoid', insaneGhoul: 'undead', bluegillRaider: 'humanoid', youngForestBear: 'beast', yowler: 'beast', gathIlzogg: 'humanoid' };

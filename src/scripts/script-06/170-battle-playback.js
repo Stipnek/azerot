@@ -249,7 +249,7 @@
       for (let k = 0; k < n; k++) {
         let pos = k * step, at = p.at;
         for (let j = 0; j < segs.length; j++) { const len = segs[j][1] - segs[j][0]; if (pos < len - 1e-9 || j === segs.length - 1) { at = segs[j][0] + Math.min(pos, len); break; } pos -= len; }
-        const cut = function (v) { const one = Math.round((v || 0) / n); return k < n - 1 ? one : (v || 0) - one * (n - 1); };
+        const cut = function (v) { const x = v || 0, f = function (i) { return Math.floor(x * i / n); }; return k < n - 1 ? f(k + 1) - f(k) : x - f(k); }; /* поровну: доли отличаются не больше чем на 1, сумма — весь урон */
         const copies = hits.map(function (e) { return Object.assign({}, e, { amt: cut(e.amt), absorbed: cut(e.absorbed), crit: k === 0 && e.crit }); });
         const own = k === 0 ? p.evs.filter(function (e) { return e.t !== 'death'; }).map(function (e) { const i = hits.indexOf(e); return i === -1 ? e : copies[i]; }) : (a ? [a] : []).concat(copies);
         views.push({ k: k, at: at, evs: k === n - 1 ? own.concat(p.evs.filter(function (e) { return e.t === 'death'; })) : own }); /* смерть — с последним ударом */
