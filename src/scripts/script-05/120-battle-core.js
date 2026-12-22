@@ -81,14 +81,14 @@
      speed), the off hand at half damage; an ability: one normalized blow. A hunter shoots with the ranged weapon and ranged attack
      power; cat and bear forms hit by level (CLASSIC.feralHit). The weapon's damage rolls between its minimum and maximum. */
   /* Сила атаки ближнего боя героя: своя (Classic) + Боевой крик на нём (Э4б: сила атаки ранга, сильнейший крик отряда). */
-  function meleeAP(h) { const bs = h.effects && h.effects.find(function (f) { return f.kind === 'bshout'; }); return h.classic.ap + (bs && bs.ap ? bs.ap : 0) - foeStrengthAP(h) + foeApFlat(h); } /* сила, снятая врагом Classic, Деморализующий крик (165) */
+  function meleeAP(h) { const bs = h.effects && h.effects.find(function (f) { return f.kind === 'bshout'; }); return h.classic.ap + (bs && bs.ap ? bs.ap : 0) - foeStatAP(h) + foeApFlat(h); } /* сила, снятая врагом Classic, Деморализующий крик (165) */
   /* opt.real — удар умения со скоростью самого оружия (Э4б, spec §4: эффект 17 — Удар героя, Рассекающий, Мощный удар, ответный удар
      Возмездия); без него удар умения нормализован (эффект 121 — Смертельный удар, Превосходство, Вихрь; умения других классов). */
   /* Охотник (Э7, 228): opt.ranged выбирает оружие умения (выстрел или удар вплотную), сила атаки дальнего боя — с Духом, Аурой и Меткой на цели tgt,
      автоматическая стрельба — быстрее на Быструю стрельбу (hunterHaste). */
   function classicHit(st, h, opt, tgt) {
     const c = h.classic, hunter = h.cls === 'hunter', ranged = hunter ? hunterShoots(h, opt) && !!c.ranged : c.shoots, w = ranged ? c.ranged : disarmed(h) ? null : c.main; /* разоружён врагом Classic (165): правая рука — без оружия */
-    const ap = ranged ? (hunter ? hunterRap(h, tgt) : c.rap) : meleeAP(h), auto = !!opt.auto, norm = !auto && !opt.real, haste = auto && ranged && hunter ? hunterHaste(h) : auto && !ranged ? 1 / swingSlowOf(h) : 1; /* swingSlowOf — замедление атаки врагом Classic (165) */
+    const ap = ranged ? (hunter ? hunterRap(h, tgt) : c.rap - foeStatRAP(h)) : meleeAP(h), auto = !!opt.auto, norm = !auto && !opt.real, haste = auto && ranged && hunter ? hunterHaste(h) : auto && !ranged ? 1 / swingSlowOf(h) : 1; /* swingSlowOf — замедление атаки врагом Classic (165) */
     const roll = function (r) { return r.min + st.rnd() * (r.max - r.min); };
     const normal = norm ? CLASSIC.NORMALIZED_SPEED[w ? w.type : 'unarmed'] : 0;
     if (c.form) { const speed = CLASSIC.FERAL_SPEED[c.form]; return roll(CLASSIC.feralHit(h.level, c.form, ap, normal)) * (auto ? CLASSIC.swingsPerTurn(speed) * haste : 1); }
@@ -135,6 +135,7 @@
     if (st.pal && tgt.side === 'hero' && src.side === 'enemy' && paladinImmune(tgt, type)) { /* паладин: Божественная защита/щит, Благословение защиты */
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); log(st, tgt.name + ': невосприимчивость', 'good'); return 0;
     }
+    if (type === 'magic' && tgt.foe && foeSchoolImmune(tgt, schoolOf(src, opt))) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); return 0; } /* оберег врага от школы (165) */
     if (tgt.side === 'hero' && src.side === 'enemy' && mageBlocked(tgt)) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); return 0; } /* Ледяная глыба (226) */
     if (tgt.side === 'hero' && src.side === 'enemy' && !opt.dot && !opt.refl && type !== 'magic') {
       const ms = src.effects.reduce(function (a, f) { return a + (f.kind === 'miss' ? f.amt : 0); }, 0);
@@ -175,7 +176,7 @@
     const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
-    const crit = !!cbEff || !opt.noCrit && st.rnd() < (type === 'magic' && !opt.wand ? spellCritOf(src) : (src.crit || 0)) + (opt.critBonus || 0) + (classicPhys && src.cls === 'hunter' ? hunterCritBonus(src, opt) : 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0);
+    const crit = !!cbEff || !opt.noCrit && st.rnd() < (type === 'magic' && !opt.wand ? spellCritOf(src) : (src.crit || 0) + (type !== 'magic' ? foeCritUp(src) : 0)) + (opt.critBonus || 0) + (classicPhys && src.cls === 'hunter' ? hunterCritBonus(src, opt) : 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0);
     if (crit) amt *= (src.proto ? protoCritMul(src, opt) : classicPhys || (src.pet && type !== 'magic') || (src.foe && type !== 'magic') ? Math.max(CLASSIC.CRIT_MULTIPLIER.physical, src.critMul || 0) : (src.critMul || 1.5)); /* решение 9: физический крит ×2 (и у питомца) */
     if (crit && classicPhys && src.cls === 'hunter') amt *= hunterCritMul(src, opt, tgt, CLASSIC.CRIT_MULTIPLIER.physical) / CLASSIC.CRIT_MULTIPLIER.physical; /* Смертельные выстрелы, Убийство (228) */
     if (crit && src.cls === 'warlock') amt *= warlockCritMul(src, opt); /* Разгром (229) */

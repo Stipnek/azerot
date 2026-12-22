@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "858ff7937664ce84c4986f070f5b7a3c3f12b8ab257861ff44c72253c06a925b",
-  "note": "Regenerated 2026-12-20 (enemy skills from Classic data, Redridge; docs/evidence/enemy-skills-redridge-2026-12-20.md). None of the three fights has a Redridge enemy; 1 of 300 rows changed: daily_wf_coast hunter:surv seed 1, hero damage 274 -> 275 (wins and actions unchanged). Cause: a Classic enemy heals by the exact number of its spell (healSpread 0), so the ticks of the Murloc Oracle's Renew lost the old +-10% spread every enemy heal had; VanCleef and dw_nightwatch rows unchanged"
+  "sha256": "c9ffe275ec0b6eef59979c1cc9bb4c5991c35ffb02de80d273b518bd751da6a5",
+  "note": "Regenerated 2026-12-22 (enemy skills from Classic data, Duskwood; docs/evidence/enemy-skills-duskwood-2026-12-22.md). dw_nightwatch is a Duskwood fight: its enemies now act by Classic, 99 of its 100 rows changed, all 100 still wins (main 100), hero actions per fight 16.5 -> 16.9; the coast and VanCleef rows unchanged."
 }

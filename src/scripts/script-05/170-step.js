@@ -4,6 +4,7 @@
     const u = nextActor(st);
     if (!u) return st.events;
     battleTurnAt(st, u); /* секунда боя: начало хода (125) */
+    st.heroes.forEach(foeStatSync); /* характеристики −N от умений врагов: здоровье, мана, крит, уклонение, броня (165) */
     u.tm -= TM;
     st.actions++;
     st.current = u.id;

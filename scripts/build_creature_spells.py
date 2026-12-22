@@ -50,7 +50,7 @@ QUEST_FIGHTS = ROOT / 'src' / 'generated' / 'quest-fights.json'
 QUEST_DATA = ROOT / 'src' / 'generated' / 'quest-data.json'
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19); the enemies of other zones keep the old skills.
-ZONES = ['elwynn', 'westfall', 'redridge']
+ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood']
 NOT_CREATURES = {'trainingDummy'}  # the training enemy of the tutorial (scripts/data/classic-creatures.json unmapped)
 
 # creature_spells castTarget and script target_type (ScriptCommands.h ScriptTarget).
@@ -64,6 +64,7 @@ SKIP_EVENTS = {7: 'evade (back home)', 33: 'victim rooted: movement only (no pos
 EVENT_FLAGS = {0x01: 'repeatable', 0x02: 'randomAction', 0x04: 'notCasting', 0x08: 'checkResult'}
 # Script commands (ScriptCommands.h): 15 cast, 47 flee, 44 set phase; the rest speak, emote or move and do not touch the fight.
 CMD_CAST, CMD_FLEE, CMD_PHASE = 15, 47, 44
+CMD_REMOVE_AURA = 14  # only with a spell of ADAPTED (its aura is never on the creature)
 SKIP_COMMANDS = {0: 'talk', 1: 'emote', 20: 'movement', 39: 'start a generic script (their words: talk only, checked at export)'}
 SCHOOLS = {1: 'phys', 2: 'holy', 4: 'fire', 8: 'nature', 16: 'frost', 32: 'shadow', 64: 'arcane'}
 DISPEL = {0: None, 1: 'magic', 2: 'curse', 3: 'disease', 4: 'poison'}
@@ -86,20 +87,28 @@ DEFENSE_MELEE = 2  # SpellCategories.DefenseType: melee, so it can miss, be dodg
 FORM_PASSIVE = {17: 7381, 18: 7376}  # Battle Stance, Defensive Stance
 # Effects (SpellEffect.Effect) and auras (EffectAura) the game knows, with the field the amount goes into.
 EFFECT_TYPES = {2: 'damage', 9: 'leech', 10: 'heal', 19: 'extraAttack', 31: 'weaponPct', 42: 'summon', 56: 'summon', 58: 'weapon', 62: 'manaBurn', 64: 'trigger',
-                121: 'weapon'}
+                121: 'weapon', 17: 'weapon'}  # 17 WEAPON_DAMAGE_NOSCHOOL: weapon damage, physical, like 58 (Hamstring)
 # SPELL_EFFECT_APPLY_AREA_AURA_PARTY: a creature that is no player's pet has no group, so the aura lands on itself (and its owner and pet,
 # which wild creatures have not): SpellAuras.cpp AreaAura::Update, AREA_AURA_PARTY without a group.
 AREA_AURA_PARTY = 35
 # Effects whose amount scales by EffectMultipleValue: health leech heals the caster by damage x it (Spell::EffectHealthLeech), power burn
 # deals mana burned x it (Spell::EffectPowerBurn).
 MULTIPLE_VALUE = {9, 62}
-AURA_TYPES = {3: 'dot', 8: 'hot', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 29: 'stat', 36: 'stance', 39: 'immune',
-              42: 'proc', 51: 'blockPct', 67: 'disarm', 79: 'dealtPct', 87: 'takenPct', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
+AURA_TYPES = {3: 'dot', 7: 'fear', 8: 'hot', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 29: 'stat', 36: 'stance', 39: 'immune',
+              42: 'proc', 51: 'blockPct', 52: 'critPct', 67: 'disarm', 79: 'dealtPct', 87: 'takenPct', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 IGNORED_AURAS = {4: 'dummy (a server script; Net Guard keeps the net on the target: no movement in the game)', 31: 'run speed (no movement in the game)', 33: 'run speed (no movement in the game)', 10: 'threat the creature causes (it holds no threat list of its own in the game)',
-                 108: 'modifiers of player spells', 61: 'model scale (looks only)',
+                 108: 'modifiers of player spells', 61: 'model scale (looks only)', 56: 'transform into another model (looks only: Fiend Fury)',
                  84: 'health regeneration: only players regenerate by it (Player::RegenerateHealth; Creature::RegenerateHealth does not read it)'}
+# SPELL_AURA_MOD_STAT misc: the stat (-1: all of them, Curse of Stalvan).
+STATS = {-1: 'all', 0: 'str', 1: 'agi', 2: 'sta', 3: 'int', 4: 'spi'}
 IGNORED_EFFECTS = {80: 'combo points (only players have them)', 328: 'added after 1.12 (Classic Era client)'}
 # Errors of the VMaNGOS data, left out with the owner's decision (event of creature entry -> spell it casts by mistake).
+# How a spell of the data plays in our fight, the owner's decision (creature entry, spell -> why it is left out of the creature's skills;
+# a command removing that spell's aura goes with it).
+ADAPTED = {(1200, 8909): "Morbent Fel's Unholy Shield (resistance 10000 to every school) is taken off by Morbent's Bane, the quest item; "
+                         "in the fight the bane does it at the pull (owner 2026-12-22): the shield is never on him",
+           }
+BANES = {1200: {'spell': 8909, 'item': 'Погибель Морбента'}}  # the shield taken off at the pull, for the fight log (165)
 DATA_ERRORS = {(334, 11792): "Gath'Ilzogg casts Opening Cage (11792: open lock, activate object, send event; nothing in a fight) on his "
                              "victim in melee; the same row in CMaNGOS reads 'Cast Shield Bash' (owner 2026-12-20: leave the event out)"}
 
@@ -195,7 +204,8 @@ def event_skills(events, entry):
         for c in cmds:
             if c['command'] == 39 and any(g['command'] not in (0, 1) for s in c.get('generic', []) for g in s):
                 raise SystemExit(f'creature {entry}: event {ev["id"]} starts a generic script that does more than speak')
-        real = [c for c in cmds if c['command'] not in SKIP_COMMANDS and not (c['command'] == CMD_CAST and (int(entry), c['datalong']) in DATA_ERRORS)]
+        real = [c for c in cmds if c['command'] not in SKIP_COMMANDS and not (c['command'] in (CMD_CAST, CMD_REMOVE_AURA)
+                                                                              and ((int(entry), c['datalong']) in DATA_ERRORS or (int(entry), c['datalong']) in ADAPTED))]
         if not real or typ in SKIP_EVENTS:
             continue
         if typ not in EVENTS:
@@ -323,9 +333,11 @@ def typed_effects(sid, d, snap):
                 x['breakOnDamage'] = d['mechanic'] == MECHANIC_KNOCKOUT
                 if d['mechanic'] == MECHANIC_BANISH:
                     x['group'] = 'banish'
-            elif kind == 'immune':  # SPELL_AURA_SCHOOL_IMMUNITY: only with a stun of the same spell (Banish: out of the fight, no damage)
+            elif kind == 'immune':  # SPELL_AURA_SCHOOL_IMMUNITY: with a stun of the same spell, Banish (out of the fight, no damage)
                 if e['misc'] != ALL_SCHOOLS or not any(y['effect'] == 6 and y['aura'] == 12 for y in d['effects']):
-                    raise SystemExit(f'spell {sid}: immunity to school mask {e["misc"]} without a stun (only Banish is handled)')
+                    x.update(type='schoolImmune', schools=[SCHOOLS.get(b, 'phys') for b in SCHOOLS if e['misc'] & b])  # Quick Flame Ward: fire
+                    if e['misc'] & 1:
+                        raise SystemExit(f'spell {sid}: immunity to physical damage')
             elif kind == 'armorFlat' and e['misc'] != 1:  # SPELL_AURA_MOD_RESISTANCE of magic schools (Demon Armor: shadow)
                 if e['misc'] & 1:
                     raise SystemExit(f'spell {sid}: resistance of school mask {e["misc"]} with armor in it')
@@ -337,20 +349,23 @@ def typed_effects(sid, d, snap):
                 if kind == 'armorFlat' and d['stack'] > 1:
                     x['stacks'] = d['stack']
             elif kind == 'stat':
-                if e['misc'] != 0:
-                    raise SystemExit(f'spell {sid}: stat {e["misc"]} (only strength is handled)')
-                x.update(pts, stat='str')
+                if e['misc'] not in STATS:
+                    raise SystemExit(f'spell {sid}: stat {e["misc"]}')
+                x.update(pts, stat=STATS[e['misc']])
             elif kind in ('takenFlat', 'apFlat'):
                 if kind == 'takenFlat' and e['misc'] != 1:
                     raise SystemExit(f'spell {sid}: damage taken of school mask {e["misc"]} (only physical is handled)')
                 x.update(pts)
                 if d['stack'] > 1:
                     x['stacks'] = d['stack']
-            elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct'):
+            elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct', 'critPct'):
                 x.update(pts)
                 if kind == 'dmgDone':
                     x['charges'] = d['procCharges']
             elif kind == 'proc':
+                tr = snap.get(str(e['trigger']))
+                if tr and tr['name'] == d['name'] and e['targets'][0] != TARGET_SELF:
+                    continue  # it jumps to a friend of its bearer (Wandering Plague): only on the infected, like Volatile Infection (owner 2026-12-22)
                 on = 'hit' if d['procMask'] & PROC_HIT else 'struck' if d['procMask'] & PROC_STRUCK else None
                 if not on:
                     raise SystemExit(f'spell {sid}: proc on {d["procMask"]} (only melee hits done or taken are handled)')
@@ -367,7 +382,7 @@ def typed_effects(sid, d, snap):
         if kind == 'trigger':
             out.append({'type': kind, 'spell': e['trigger']})
         elif kind == 'summon':  # the creature joins its summoner's fight (owner 2026-12-20: Morganth's Succubus and Minion)
-            out.append({'type': kind, 'enemy': summoned_enemy(sid, e['misc']), 'pet': e['effect'] == 56})
+            out.append({'type': kind, 'enemy': summoned_enemy(sid, e['misc']), 'pet': e['effect'] == 56, 'count': e['bp'] + e['die']})  # amount = creatures
         else:
             out.append(dict(pts, type=kind, **({'mult': e['mult']} if e['effect'] in MULTIPLE_VALUE else {})))
     return out
@@ -427,7 +442,7 @@ def all_skills(db, creatures, snap):
 def build(db, snap, db_melee):
     creatures = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     zs, ids = all_skills(db, creatures, snap)
-    enemies = {key: {'entry': entry, 'skills': skills, 'flee': flee} for key, (entry, skills, flee) in zs.items()}
+    enemies = {key: dict({'entry': entry, 'skills': skills, 'flee': flee}, **({'bane': dict(BANES[entry], name=snap[str(BANES[entry]['spell'])]['nameRu'])} if entry in BANES else {})) for key, (entry, skills, flee) in zs.items()}
     missing = [s for s in ids if str(s) not in snap]
     if missing:
         raise SystemExit(f'{SNAPSHOT.relative_to(ROOT)} lacks spells {missing}: refresh it with --spell-csv')

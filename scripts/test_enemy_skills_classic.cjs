@@ -27,8 +27,8 @@ const heroTurn = (st, h) => { [...st.heroes, ...st.enemies].forEach(u => { u.tm 
 const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.enemies.forEach(e => { e.hp = e.maxHp = 1e9; }); };
 const t0 = ev => ev.find(x => x.t === 'turn').at;
 
-ok('every enemy of Elwynn, Westfall and Redridge has its Classic entry; the data names its VMaNGOS source', () => {
-  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge']);
+ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry; the data names its VMaNGOS source', () => {
+  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge', 'duskwood']);
   assert.match(DATA.source.world.repo, /brotalnia\/database/); assert.match(DATA.source.core.repo, /vmangos\/core/); assert.match(DATA.source.core.commit, /^[0-9a-f]{7,40}$/);
   for (const k of ['defiasBandit', 'defiasThug', 'garrick', 'goldtooth', 'hogger', 'koboldMiner', 'morgan', 'murloc', 'princess', 'riverpawOutrunner', 'riverpawRunt', 'stonetuskBoar', 'timberWolf'])
     assert.ok(ES.classicFoe(k), k);
@@ -38,7 +38,11 @@ ok('every enemy of Elwynn, Westfall and Redridge has its Classic entry; the data
     'murlocShorestriker', 'redridgeBrute', 'redridgeMongrel', 'redridgeMystic', 'redridgePoacher', 'rr_bchampion', 'rr_bellygrub', 'shadowServant', 'shadowhideBrute',
     'shadowhideGnoll', 'shadowhideWarrior', 'tarantula', 'tharilzun', 'whelp', 'yowler', 'morganthMinion', 'morganthSuccubus'])
     assert.ok(ES.classicFoe(k), k);
-  assert.equal(ES.classicFoe('pygmyVenomSpider'), null, 'Duskwood stays on the old skills until its PR');
+  for (const k of ['blackRavager', 'carrionRecluse', 'dw_morladim', 'eliza', 'fleshEater', 'insaneGhoul', 'morbentFel', 'nightbaneRunner', 'nightbaneTainted',
+    'nightbaneVileFang', 'nightbaneWeaver', 'plagueSpreader', 'pygmyVenomSpider', 'skeletalFiend', 'skeletalHealer', 'skeletalHorror', 'skeletalMage', 'skeletalRaider',
+    'skeletalWarder', 'skeletalWarrior', 'splinterFistWarrior', 'stalvan', 'starvingDireWolf', 'zzarcVul', 'elizaGuard'])
+    assert.ok(ES.classicFoe(k), k);
+  assert.equal(ES.classicFoe('hb_snapjaw'), null, 'Hillsbrad stays on the old skills until its PR');
 });
 
 ok('no dead invented fields: a Classic enemy whose every clone is Classic has no old ai, spd, skills or phases in its zone file (ESK2)', () => {
@@ -61,7 +65,7 @@ ok('a Classic enemy: turn of 6 s, no invented skill, its bar lists only Classic 
   }
   assert.deepEqual(j(st.enemies.find(e => e.key === 'hogger').eskills.map(s => s.name)), ['Пронзенная броня', 'Удар головой', 'Стремительный напор']);
   assert.deepEqual(j(st.enemies.find(e => e.key === 'defiasThug').eskills), [], 'no skills in Classic: only white swings');
-  const old = arena(['pygmyVenomSpider'], 20).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'a Duskwood enemy keeps its skills');
+  const old = arena(['hb_snapjaw'], 20).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'a Hillsbrad enemy keeps its skills');
 });
 
 ok('Unit::CalculateSpellDamage: points at the caster level, clamped to the spell levels', () => {
@@ -311,7 +315,7 @@ ok('Old Murk-Eye: Volatile Infection (2 s cast) — a disease of 120 s every 15 
 ok('Fleshripper: Muscle Tear — strength -N for 5 s: a warrior loses 2 attack power a point', () => {
   const st = arena(['fleshripper'], 14); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; h.parryBase = h.dodgeBase = 0; st.rnd = () => 0.1;
   const ap = B.meleeAP(h); const ev = turnsUntil(st, e, x => !!ev0(x, 'cs12166'), 4); assert.ok(ev);
-  const f = h.effects.find(x => x.kind === 'strloss'); assert.ok(f && f.amt === 14, 'strength -14 at 14 (-7 + 1 - 1 x (14 - 6))'); assert.equal(ap - B.meleeAP(h), 2 * f.amt);
+  const f = h.effects.find(x => x.kind === 'statloss' && x.stat === 'str'); assert.ok(f && f.amt === 14, 'strength -14 at 14 (-7 + 1 - 1 x (14 - 6))'); assert.equal(ap - B.meleeAP(h), 2 * f.amt);
 });
 
 ok('Defias Smuggler: Throw at a ranged party from range; not at a target in melee (5 yd minimum)', () => {
@@ -449,6 +453,80 @@ ok('Shadowhide Brute: Enrage at 30% health — swings 30% faster, once', () => {
   const st = arena(['shadowhideBrute'], 26); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.5;
   e.hp = e.maxHp * 0.3; const ev = enemyTurn(st, e); assert.ok(ev0(ev, 'cs8599')); near(ES.swingSlowOf(e), 1 / 1.3, 'bp 29 + 1 = 30%');
   assert.ok(!ev0(enemyTurn(st, e), 'cs8599'), 'once');
+});
+
+/* Duskwood (2026-12-22) */
+const foesOnly = st => st.enemies.forEach(e => { e.hp = e.maxHp = 1e9; });
+ok("Morbent Fel: Morbent's Bane takes the Unholy Shield off at the pull (owner 2026-12-22); no shield, no removal event in his skills", () => {
+  const st = arena(['morbentFel'], 32, PARTY(32)), e = st.enemies[0];
+  assert.ok(st.log.some(x => /Погибель Морбента снимает с .*«Щит нечестивости»/.test(x.text)), 'the bane in the log');
+  assert.equal(ES.resistOf(e, 'fire'), 0); assert.ok(!e.effects.some(f => f.spell === 8909), 'no shield');
+  assert.deepEqual(j(e.eskills.map(k => k.name)), ['Касание смерти', 'Явление смерти']);
+});
+
+ok("Eliza: Summon Eliza's Guard brings 3 guards (points 2 + 1) at the fight level, again only after 121 s", () => {
+  const st = arena(['eliza'], 30, PARTY(30)); foesOnly(st); st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); const e = st.enemies[0]; st.rnd = () => 0.3;
+  assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs3107'), 4), 'summons within 13 s');
+  const g = st.enemies.filter(x => x.key === 'elizaGuard'); assert.equal(g.length, 3); assert.ok(g.every(x => x.foe && x.level === 30 && x.hp > 0));
+  for (let i = 0; i < 8; i++) assert.ok(!ev0(enemyTurn(st, e), 'cs3107'), 'not again before 121 s');
+});
+
+ok('Wandering Plague: stamina -3 (bp -4 + 1; health -30 at stamina > 20), +5 damage from every physical hit; no jump to a friend; cured — health back', () => {
+  const st = arena(['plagueSpreader'], 24, PARTY(24)); foesOnly(st); const e = st.enemies[0]; st.rnd = () => 0.3;
+  const hp0 = st.heroes.map(h => h.maxHp);
+  assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs3436'), 4), 'cast');
+  const ill = st.heroes.filter(h => h.effects.some(f => f.kind === 'statloss' && f.spell === 3436)); assert.equal(ill.length, 1, 'one hero, no jump');
+  const h = ill[0], i = st.heroes.indexOf(h), f = h.effects.find(x => x.kind === 'statloss');
+  assert.equal(f.stat, 'sta'); assert.equal(f.amt, 3); assert.equal(f.disease, true); assert.equal(h.maxHp, hp0[i] - 30);
+  assert.equal(ES.takenFlat(h), 5);
+  h.effects = h.effects.filter(x => x.spell !== 3436); ES.statSync(h); assert.equal(h.maxHp, hp0[i], 'health back');
+  assert.ok(!(DATA.spells[3436].effects.some(x => x.type === 'proc')), 'the jump (proc of 3439) is left out');
+});
+
+ok('Curse of Stalvan: every stat -5 (bp -6 + 1) — attack power, health, mana, crit, dodge, armor by the Classic formulas; removed — all back', () => {
+  const st = arena(['stalvan'], 30, PALADIN(30)); foesOnly(st); const e = st.enemies[0], h = st.heroes[0]; st.rnd = () => 0.3;
+  const was = { hp: h.maxHp, mana: h.maxMana, crit: h.crit, dodge: h.dodgeBase, armor: h.armorValue, ap: B.meleeAP ? B.meleeAP(h) : null };
+  assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs3105'), 6), 'cast');
+  const f = h.effects.find(x => x.kind === 'statloss'); assert.equal(f.stat, 'all'); assert.equal(f.amt, 5); assert.equal(f.curse, true);
+  const s = h.classic.stats;
+  assert.equal(was.hp - h.maxHp, C.health('paladin', 30, s.sta) - C.health('paladin', 30, s.sta - 5));
+  assert.equal(was.mana - h.maxMana, Math.round((C.mana('paladin', 30, s.int) - C.mana('paladin', 30, s.int - 5)) * h.manaUnit * (h.primaryMultiplier || 1)));
+  near(was.crit - h.crit, (C.meleeCrit('paladin', 30, s.agi) - C.meleeCrit('paladin', 30, s.agi - 5)) / 100, 'crit');
+  assert.equal(was.armor - h.armorValue, 10, 'armor 2 per agility');
+  assert.equal(ES.statAP(h), 10, 'paladin: strength x 2');
+  h.effects = h.effects.filter(x => x !== f); ES.statSync(h);
+  assert.equal(h.maxHp, was.hp); assert.equal(h.maxMana, was.mana); near(h.crit, was.crit, 'crit back'); assert.equal(h.armorValue, was.armor); assert.equal(ES.statAP(h), 0);
+});
+
+ok('Skeletal Horror: Terrify — the hero is feared 4 s (no action, damage does not break it); repeats diminish on a player', () => {
+  const st = arena(['skeletalHorror'], 24, PARTY(24)); foesOnly(st); const e = st.enemies[0]; st.rnd = () => 0.3;
+  assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs7399'), 6), 'cast');
+  const h = st.heroes.find(x => x.effects.some(f => f.fear && f.spell === 7399)), f = h.effects.find(x => x.fear);
+  assert.equal(f.kind, 'stun'); near(f.sec - (h.clock || 0), 4, 'secs', 0.01);
+  assert.ok(st.log.some(x => /страх 4 с/.test(x.text)));
+});
+
+ok('Skeletal Warder: Quick Flame Ward — immune to fire 10 s (the hero mage\'s Fireball does nothing), frost still hits', () => {
+  const st = arena(['skeletalWarder'], 24, [{ cls: 'mage', spec: 'fire', level: 24, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0], h = st.heroes[0]; st.rnd = () => 0;
+  e.foe.timers.forEach(x => { if (x.s.spell === 4979) { x.next = 0; } }); let ev = null;
+  for (let i = 0; i < 12 && !e.effects.some(f => f.kind === 'fimmune'); i++) ev = enemyTurn(st, e);
+  const w = e.effects.find(f => f.kind === 'fimmune'); assert.ok(w, 'warded'); assert.deepEqual(j(w.schools), ['fire']);
+  st.rnd = () => 0.5; const hp = e.hp; assert.equal(B.creatureSchools.damage(st, h, e, 1, { flat: 100, type: 'magic', school: 'fire' }), 0, 'fire: immune'); assert.equal(e.hp, hp);
+  assert.ok(B.creatureSchools.damage(st, h, e, 1, { flat: 100, type: 'magic', school: 'frost' }) > 0, 'frost hits');
+});
+
+ok('Skeletal Warrior: Hamstring — weapon damage + level (WEAPON_DAMAGE_NOSCHOOL), physical', () => {
+  const sp = DATA.spells[9080]; assert.equal(sp.effects[0].type, 'weapon'); assert.equal(sp.school, 'phys');
+  const st = arena(['skeletalWarrior'], 24); foesOnly(st); st.heroes[0].hp = st.heroes[0].maxHp = 1e9; const e = st.enemies[0]; st.rnd = () => 0.5;
+  const ev = turnsUntil(st, e, x => x.some(y => y.t === 'dmg' && y.fx === 'Подрезать сухожилия' && y.amt > 0), 8); assert.ok(ev, 'Hamstring lands');
+});
+
+ok('Skeletal Fiend: Fiend Fury at low health — +45 damage per hit and attacks 50% slower (SPELL_AURA_MOD_HASTE bp -51 + 1), the model change left out', () => {
+  const sp = DATA.spells[3416]; assert.deepEqual(j(sp.effects.map(x => x.type)), ['dmgDone', 'atkSpeed']);
+  const st = arena(['skeletalFiend'], 24); foesOnly(st); st.heroes[0].hp = st.heroes[0].maxHp = 1e9; const e = st.enemies[0]; st.rnd = () => 0.3;
+  const k = e.foe.cf.skills.find(x => x.spell === 3416); e.hp = e.maxHp * (k.params ? k.params[1] / 100 : 0.3) - 1;
+  for (let i = 0; i < 4 && !e.effects.some(f => f.spell === 3416); i++) enemyTurn(st, e);
+  assert.ok(e.effects.some(f => f.kind === 'dmgup' && f.amt === 45), '+45'); near(ES.swingSlowOf(e), 1.5, 'slower');
 });
 
 console.log('enemy skills (Classic) passed: ' + n);

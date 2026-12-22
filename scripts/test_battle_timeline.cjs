@@ -64,14 +64,17 @@ const SEALS = ['crusader', 'sealcrusader', 'seallight', 'sealwisdom', 'sealjusti
 ok('a hero turn: every action starts inside its 6 s (but a paladin seal right after Judgement); a cast that does not fit ends in the next turn', () => {
   let casts = 0, acts = 0, seals = 0;
   for (const { st, rows } of battles) {
-    const start = {}, rate = {}, prev = {};
+    const start = {}, rate = {}, prev = {}, last = {}, over = {};
     for (const { e, cur, acted, rate: r } of rows) {
-      if (e.t === 'turn') { start[e.id] = e.at; rate[e.id] = r; prev[e.id] = null; }
+      if (e.t === 'turn') { start[e.id] = e.at; rate[e.id] = r; prev[e.id] = null; over[e.id] = Math.max(0, (last[e.id] || 0) - e.at); }
+      const who = e.chan ? e.src : acted && (e.src === cur || e.id === cur) ? cur : null; if (who) last[who] = Math.max(last[who] || 0, e.end !== undefined ? e.end : e.at);
       if (e.t !== 'skill' || !acted || e.src !== cur) continue;
       const h = st.heroes.find(x => x.id === cur); if (!h || h.pet) continue;
-      const off = (e.at - start[cur]) / rate[cur]; acts++;
+      /* haste gained between turns can start a turn before the last cast or channel of the previous one ended: the stamps of this turn
+         are then pushed by that overlap, time never goes back for one participant (heroSec, 125; stamps only, the fight is the same) */
+      const off = (e.at - start[cur]) / rate[cur], push = over[cur] / rate[cur]; acts++;
       if (off >= 6 - EPS && h.cls === 'paladin' && SEALS.includes(e.skill) && prev[cur] && prev[cur].skill === 'judgement' && off < 6 + 1.5 + EPS) seals++;
-      else assert.ok(off < 6 - EPS, h.cls + ' ' + e.skill + ' starts at ' + off);
+      else assert.ok(off - push < 6 - EPS, h.cls + ' ' + e.skill + ' starts at ' + off + ' (pushed by ' + push + ')');
       if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * B.castSeconds(h, e.skill) + EPS, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + B.castSeconds(h, e.skill) + ' rate ' + rate[cur]); }
       prev[cur] = e;
     }

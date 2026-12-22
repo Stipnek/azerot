@@ -49,6 +49,9 @@
       case 'takenflat': return 'каждый физический удар по цели сильнее на ' + Math.round(f.amt || 0);
       case 'apflat': return 'сила атаки ' + Math.round(f.amt || 0);
       case 'fresist': return 'сопротивление +' + Math.round(f.amt || 0);
+      case 'statloss': return ({ str: 'сила', agi: 'ловкость', sta: 'выносливость', int: 'интеллект', spi: 'дух', all: 'все характеристики' })[f.stat] + ' −' + Math.round(f.amt || 0);
+      case 'fcrit': return 'шанс крита +' + Math.round((f.amt || 0) * 100) + '%';
+      case 'fimmune': return 'невосприимчивость: ' + (f.schools || []).map(function (x) { return ({ fire: 'огонь', frost: 'лёд', nature: 'природа', shadow: 'Тьма', arcane: 'тайная магия', holy: 'свет' })[x] || x; }).join(', ');
       default: return '';
     }
   }

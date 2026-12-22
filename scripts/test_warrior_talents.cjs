@@ -33,7 +33,9 @@ for (let s = 0; s < 30; s++) {
     const hp0 = h.hp, ev = B.step(st);
     if (ev.some(e => e.t === 'skill' && e.skill === 'laststand' && e.src === h.id)) {
       n++; const f = h.effects.find(x => x.kind === 'laststand');
-      assert.ok(hp0 < base * 0.4, 'pressed under 40% health'); assert.equal(f.amt, Math.round(base * 0.3)); assert.equal(h.maxHp, base + f.amt);
+      /* health at the press, not at the start of the turn: Bloodrage costs health in the same turn before it (220) */
+      const k = ev.findIndex(e => e.t === 'skill' && e.skill === 'laststand' && e.src === h.id), after = ev.slice(k + 1).reduce((a, e) => a + (e.tgt === h.id ? (e.t === 'dmg' ? e.amt || 0 : e.t === 'heal' ? -(e.amt || 0) : 0) : 0), 0);
+      const atPress = h.hp - f.amt + after; assert.ok(atPress < base * 0.4 && atPress <= hp0, 'pressed under 40% health: ' + atPress + ' of ' + base); assert.equal(f.amt, Math.round(base * 0.3)); assert.equal(h.maxHp, base + f.amt);
     }
   }
   assert.ok(n <= 1, 'once per fight'); if (n) triggered++;

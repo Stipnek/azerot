@@ -21,7 +21,7 @@
   /* Creature::RegeneratePower (Creature.cpp) каждые 2 с: энергия +20; мана в бою — Дух / 5 + 17 (у существ Дух 0) через 5 с после траты. */
   const FOE_REGEN = Object.freeze({ every: 2, mana: 17, manaWait: 5 });
   /* Иконки умений врагов для показа: по главному эффекту заклинания (данные Classic иконок не несут). */
-  const FOE_ICONS = Object.freeze({ stun: '💫', armorPct: '🛡️', armorFlat: '🛡️', dmgDone: '🐗', stance: '🛡️', dot: '🗡️', extraAttack: '⚔️', root: '🕸️', disarm: '🤚',
+  const FOE_ICONS = Object.freeze({ stun: '💫', fear: '😱', schoolImmune: '🔥', critPct: '🎯', armorPct: '🛡️', armorFlat: '🛡️', dmgDone: '🐗', stance: '🛡️', dot: '🗡️', extraAttack: '⚔️', root: '🕸️', disarm: '🤚',
     hot: '💚', heal: '💚', leech: '🩸', manaBurn: '🔮', summon: '👥', resist: '🛡️', takenFlat: '🩸', apFlat: '📯', blockPct: '🛡️', proc: '🧪', weapon: '🗡️', damage: '🦶' });
   const FOE_SCHOOL_ICONS = Object.freeze({ fire: '🔥', frost: '❄️', holy: '✨', nature: '🧪', shadow: '🌑', arcane: '🔮' });
   /* Бегство: VMaNGOS — паника без подмоги; владелец 2026-12-20: подмога приходит с вероятностью 50% («Адаптации Classic»). */
@@ -35,6 +35,7 @@
     const f = { cf: cf, t: -CLASSIC.TURN_SECONDS, turns: 0, swing: 0, queued: null, procs: [], spent: -Infinity, flee: null, timers: [], phase: 0, ranged: false };
     f.timers = cf.skills.map(function (s) { return { s: s, next: null, done: false }; });
     e.foe = f;
+    if (cf.bane) log(st, cf.bane.item + ' снимает с ' + e.name + ' «' + cf.bane.name + '»', 'good'); /* предмет задания (Морбент Фел, владелец 2026-12-22) */
     f.timers.forEach(function (x) { if ((x.s.event === 'spawn' || x.s.event === 'timerOoc') && foeChance(st, x.s.chance)) { x.done = true; foeCast(st, e, x.s, 0); } });
     return f;
   }
@@ -274,12 +275,21 @@
           addEffect(t, { kind: 'stun', sec: sec, brk: x.breakOnDamage || undefined, banish: ban || undefined, src: e.id, spell: spell, magic: magic, name: name, icon: ban ? '🌀' : '💫' });
           emit(st, { t: 'debuff', tgt: t.id }); log(st, t.name + ': «' + name + '» — ' + (ban ? 'изгнание ' : 'оглушение ') + Math.round(sec * 10) / 10 + ' с', 'bad'); return;
         }
+        case 'fear': { /* страх врага (Запугивание): герой не действует свои секунды, урон его не снимает (правило 13, как страхи героев);
+                          убывание — у игроков (DIMINISHING_FEAR, DRTYPE_PLAYER) */
+          const sec = t.pet ? x.secs : stunSecs(t, x.secs, 'fear');
+          if (!(sec > 0)) { emit(st, { t: 'immune', tgt: t.id, name: name }); return; }
+          addEffect(t, { kind: 'stun', sec: sec, fear: true, src: e.id, spell: spell, magic: magic, name: name, icon: '😱' });
+          emit(st, { t: 'debuff', tgt: t.id }); log(st, t.name + ': «' + name + '» — страх ' + Math.round(sec * 10) / 10 + ' с', 'bad'); return;
+        }
         case 'immune': return; /* вместе с оглушением того же заклинания (Изгнание), см. stun */
+        case 'schoolImmune': addEffect(t, { kind: 'fimmune', schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return;
+        case 'critPct': addEffect(t, { kind: 'fcrit', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🎯' }); return;
         case 'heal': heal(st, e, t, pts(), { fx: name }); log(st, e.name + ': «' + name + '» на ' + t.name, 'bad'); return;
         case 'resist': addEffect(t, { kind: 'fresist', amt: pts(), schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); return;
         case 'takenFlat': addEffect(t, { kind: 'takenflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, poison: sp.dispel === 'poison' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'apFlat': addEffect(t, { kind: 'apflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '📯' }); emit(st, { t: 'debuff', tgt: t.id }); return;
-        case 'summon': foeSummon(st, e, x.enemy, name); return;
+        case 'summon': for (let i = 0; i < (x.count || 1); i++) foeSummon(st, e, x.enemy, name); return; /* число существ — сумма очков эффекта (Стражи Элизы: 3) */
         case 'armorPct': addEffect(t, { kind: 'armorpct', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'armorFlat': { /* броня ±N (Раскол брони — до stacks слоёв, каждый слой обновляет время; Морозный доспех врага) */
           const old = t.effects.find(function (y) { return y.kind === 'armorflat' && y.spell === spell; }), n = old ? Math.min(x.stacks || 1, (old.stacks || 1) + 1) : 1;
@@ -294,7 +304,8 @@
         case 'root': /* корни на герое вплотную к врагу: бить его можно, отойти нельзя (distanceTurn, 160) */
           addEffect(t, { kind: 'root', inMelee: true, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🕸️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'disarm': if (t.side === 'hero' && !t.pet) { addEffect(t, { kind: 'disarm', sec: x.secs, src: e.id, spell: spell, name: name, icon: '🤚' }); emit(st, { t: 'debuff', tgt: t.id }); log(st, t.name + ': «' + name + '» — бьёт без оружия ' + foeSecs(x.secs) + ' с', 'bad'); } return;
-        case 'stat': addEffect(t, { kind: 'strloss', amt: -pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '💢' }); return;
+        case 'stat': addEffect(t, { kind: 'statloss', stat: x.stat, amt: -pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '💢' });
+          foeStatSync(t); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'blockPct': addEffect(t, { kind: 'fblock', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return;
         case 'dmgDone': /* charges 1 — следующий удар (Стремительный напор); 0 — каждый физический удар, пока висит (Исступление) */
           if (x.charges) addEffect(t, { kind: 'howl', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🐗' });
@@ -351,11 +362,47 @@
   function enemyCaster(e) { return WARRIOR_CLASSIC.casters.indexOf(e.ai) !== -1 || !!(e.foe && e.foe.cf.skills.some(function (k) { const sp = foeSpell(k.spell); return sp && sp.cast > 0 && sp.school !== 'phys'; })); }
   /* Эффекты врагов на героях: разоружение, сила −N (Разрыв мышц: сила атаки по формуле класса), броня ±N за слой. */
   function disarmed(h) { return !!(h.effects && h.effects.some(function (f) { return f.kind === 'disarm'; })); }
-  function foeStrengthAP(h) {
-    const f = h.effects && h.effects.find(function (y) { return y.kind === 'strloss'; }); if (!f || !h.classic) return 0;
-    const c = h.classic, per = CLASSIC.meleeAttackPower(h.cls, h.level, 1, 0, c.form) - CLASSIC.meleeAttackPower(h.cls, h.level, 0, 0, c.form);
-    return f.amt * per;
+  /* Характеристики −N от умений врагов (SPELL_AURA_MOD_STAT: Разрыв мышц — сила, Бродячая чума — выносливость, Проклятие Сталвана — все):
+     сумма по характеристике; сила и ловкость — сила атаки по формуле класса (на лету), остальное — foeStatSync. */
+  function foeStatLoss(h, stat) { return (h.effects || []).reduce(function (a, f) { return f.kind === 'statloss' && (f.stat === stat || f.stat === 'all') ? a + f.amt : a; }, 0); }
+  function foeStatAP(h) {
+    if (!h.classic || !h.classic.stats) return 0;
+    const c = h.classic, s = c.stats, ds = foeStatLoss(h, 'str'), da = foeStatLoss(h, 'agi');
+    return ds || da ? CLASSIC.meleeAttackPower(h.cls, h.level, s.str, s.agi, c.form) - CLASSIC.meleeAttackPower(h.cls, h.level, s.str - ds, s.agi - da, c.form) : 0;
   }
+  function foeStatRAP(h) {
+    if (!h.classic || !h.classic.stats || !h.classic.rap) return 0;
+    const c = h.classic, s = c.stats, da = foeStatLoss(h, 'agi');
+    return da ? CLASSIC.rangedAttackPower(h.cls, h.level, s.agi, c.form) - CLASSIC.rangedAttackPower(h.cls, h.level, s.agi - da, c.form) : 0;
+  }
+  /* Здоровье (выносливость), мана (интеллект), крит и уклонение (ловкость), броня (2 за ловкость), мана от духа за ход и крит заклинаний —
+     по формулам Classic (classic-stats.js) с характеристиками героя; разница со снятыми ставится, пока эффект висит, и возвращается, когда
+     он кончился или снят (сверка в начале каждого хода, 170, и при наложении). Текущее здоровье не выше нового максимума (Unit::SetMaxHealth). */
+  function foeStatSync(h) {
+    if (!h || !h.classic || !h.classic.stats) return;
+    const c = h.classic, s = c.stats, C = CLASSIC, l = h.level, unit = (h.manaUnit || 0) * (h.primaryMultiplier || 1);
+    const d = { sta: foeStatLoss(h, 'sta'), int: foeStatLoss(h, 'int'), agi: foeStatLoss(h, 'agi'), spi: foeStatLoss(h, 'spi') };
+    const want = {
+      hp: d.sta ? C.health(h.cls, l, s.sta) - C.health(h.cls, l, s.sta - d.sta) : 0,
+      mana: d.int && h.maxMana && unit ? Math.round((C.mana(h.cls, l, s.int) - C.mana(h.cls, l, s.int - d.int)) * unit) : 0,
+      scrit: d.int ? (C.spellCrit(h.cls, l, s.int) - C.spellCrit(h.cls, l, s.int - d.int)) / 100 : 0,
+      crit: d.agi ? (C.meleeCrit(h.cls, l, s.agi) - C.meleeCrit(h.cls, l, s.agi - d.agi)) / 100 : 0,
+      dodge: d.agi ? (C.dodge(h.cls, l, s.agi) - C.dodge(h.cls, l, s.agi - d.agi)) / 100 : 0,
+      armor: d.agi ? C.armorFromAgility(d.agi) : 0,
+      spi: d.spi && h.spiritMana !== undefined && unit ? (C.spiritManaPerTurn(h.cls, s.spi) - C.spiritManaPerTurn(h.cls, s.spi - d.spi)) * unit : 0
+    };
+    const had = h.statDown || { hp: 0, mana: 0, scrit: 0, crit: 0, dodge: 0, armor: 0, spi: 0 };
+    if (Object.keys(want).every(function (k) { return want[k] === had[k]; })) return;
+    h.maxHp -= want.hp - had.hp; if (h.hp > h.maxHp) h.hp = h.maxHp;
+    if (h.maxMana) { h.maxMana -= want.mana - had.mana; if (h.mana > h.maxMana) h.mana = h.maxMana; }
+    h.spellCrit -= want.scrit - had.scrit; h.crit -= want.crit - had.crit; h.dodgeBase -= want.dodge - had.dodge; h.armorValue -= want.armor - had.armor;
+    if (h.spiritMana !== undefined) h.spiritMana -= want.spi - had.spi;
+    h.statDown = want;
+  }
+  /* Крит врага +% (Стойка берсерка — пассивная, SPELL_AURA_MOD_CRIT_PERCENT): к физическим ударам. */
+  function foeCritUp(u) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'fcrit' ? a + x.amt : a; }, 0); }
+  /* Невосприимчивость к школам (Быстрый оберег от пламени: огонь, 10 с): урон этих школ не проходит (damage, 120). */
+  function foeSchoolImmune(u, school) { return !!school && (u.effects || []).some(function (x) { return x.kind === 'fimmune' && x.schools.indexOf(school) !== -1; }); }
   function armorFlatOf(u) { return (u.effects || []).reduce(function (a, x) { return a + (x.kind === 'armorflat' ? x.amt * (x.stacks || 1) : 0); }, 0); }
   /* Эффекты врагов на героях: броня −% (Пронзённая броня), скорость белых ударов (Ядовитый тычок), стойка врага. */
   function armorPctOf(u) { return Math.max(0, 1 + (u.effects || []).reduce(function (a, x) { return a + (x.kind === 'armorpct' ? x.amt : 0); }, 0)); }
@@ -393,13 +440,16 @@
       case 'armorFlat': return 'броня ' + (p.min > 0 ? '+' : '') + n + (x.stacks > 1 ? ' за слой, до ' + x.stacks + ' слоёв' : '') + ' на ' + foeSecs(x.secs) + ' с';
       case 'root': return 'корни на ' + foeSecs(x.secs) + ' с';
       case 'disarm': return 'разоружение на ' + foeSecs(x.secs) + ' с';
-      case 'stat': return 'сила ' + n + ' на ' + foeSecs(x.secs) + ' с';
+      case 'stat': return ({ str: 'сила', agi: 'ловкость', sta: 'выносливость', int: 'интеллект', spi: 'дух', all: 'все характеристики' })[x.stat] + ' ' + n + ' на ' + foeSecs(x.secs) + ' с';
+      case 'fear': return 'страх ' + foeSecs(x.secs) + ' с';
+      case 'schoolImmune': return 'невосприимчивость к ' + x.schools.map(function (s) { return FOE_RESIST_RU[s] || s; }).join(', ') + ' на ' + foeSecs(x.secs) + ' с';
+      case 'critPct': return 'шанс крита +' + n + '%';
       case 'blockPct': return 'блок +' + n + '% на ' + foeSecs(x.secs) + ' с';
       case 'hot': return n + ' здоровья каждые ' + foeSecs(x.period) + ' с, ' + foeSecs(x.secs) + ' с';
       case 'heal': return 'лечит ' + n + ' здоровья';
       case 'leech': return n + ' урона, лечится на ' + Math.round(x.mult * 100) + '% нанесённого';
       case 'manaBurn': return 'сжигает до ' + n + ' маны и наносит ' + Math.round(x.mult * 100) + '% сожжённого урона' + FOE_SCHOOL_RU[sp.school];
-      case 'summon': { const d = ENEMIES[x.enemy]; return 'призывает: ' + (d ? d.name : x.enemy); }
+      case 'summon': { const d = ENEMIES[x.enemy]; return 'призывает: ' + (d ? d.name : x.enemy) + (x.count > 1 ? ' ×' + x.count : ''); }
       case 'resist': return 'сопротивление ' + x.schools.map(function (s) { return FOE_RESIST_RU[s]; }).join(', ') + ' +' + n + ' на ' + foeSecs(x.secs) + ' с';
       case 'takenFlat': return 'цель получает +' + n + ' урона от каждого физического удара, ' + foeSecs(x.secs) + ' с';
       case 'apFlat': return 'сила атаки ' + n + ' на ' + foeSecs(x.secs) + ' с';
