@@ -318,10 +318,15 @@
         case 'absorb': addEffect(t, { kind: 'shield', school: 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
         case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
-        case 'interrupt': /* Classic: прерывает заклинание, которое цель читает, и запирает его школу. Каст героя приходит в его же ход, между ходами читается
-           только канал («Адаптации Classic»): удар по герою с каналом его срывает; запрет школы для ИИ классов — хвост плана */
-          if (hostile && t.chan) { log(st, e.name + ': «' + name + '» прерывает «' + t.chan.name + '» (' + t.name + ')', 'bad'); chanStop(st, t, true); }
+        case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Каст героя приходит в его же ход, между ходами
+           читается только канал («Адаптации Classic»): удар по герою с каналом его срывает. Запрет школы — откат всех умений этой школы (SKILL_SCHOOL, 205):
+           ИИ классов откат соблюдают, полоса умений его показывает. */
+          if (!hostile || !t.chan) return;
+          const sch = SKILL_SCHOOL[t.chan.skill];
+          log(st, e.name + ': «' + name + '» прерывает «' + t.chan.name + '» (' + t.name + ')' + (sch ? ', школа заперта на ' + foeSecs(x.secs) + ' с' : ''), 'bad'); chanStop(st, t, true);
+          if (sch && t.cd) Object.keys(SKILL_SCHOOL).forEach(function (k) { if (SKILL_SCHOOL[k] === sch) t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
           return;
+        }
         case 'suicide': return; /* после урона по всем целям — foeLand */
         case 'trigger': { const tr = foeSpell(x.spell); if (tr && tr.effects.length) foeApply(st, e, tr, tr.lands === 'self' ? e : t, x.spell); return; }
         case 'extraAttack': { const n = pts(); for (let i = 0; i < n && e.hp > 0; i++) { const v = enemyTarget(st, e); if (v) foeBlow(st, e, v, false); } return; }

@@ -6,7 +6,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 - main = `f7a185f`: #170 Duskwood, #171 battle backgrounds (darkened zone map, quest place in the centre, `script-06/240`; old backgrounds and the `scene` field removed), #172 browser tests faster (instrumented page served from disk — `scripts/browser_test_page.py`; `?testspeed` also shortens the world-entry splash; sum of the 39 browser tests by 4 in parallel 2749 → ~1780 s).
 - Branch `claude/zealous-johnson-2tccrg`: **enemy skills PR 5 — Wetlands route** (VMaNGOS), pushed; waits for the owner's «да» (screenshots in `review-enemy-skills/wetlands/`, not in the repo). Evidence: [evidence/enemy-skills-wetlands-2026-12-22.md](evidence/enemy-skills-wetlands-2026-12-22.md).
-- New generator/engine effects: remove own aura (event), absorb (aura 69 → `shield`), reflect spells (aura 28 → `spellreflect`, checked in `damage` 120), dummy with a server script (`DUMMY_CASTS`: Curse of the Eye → 10651) or none (`DUMMY_NONE`), casting speed (aura 65 → `castslow`, `castSeconds` 130), self instakill (Sapper Explode: area blast, caster dies), interrupt (68: only a hero's channel — tail Х32). Skipped commands: 19 set equipment, 50 call for help.
+- New generator/engine effects: remove own aura (event), absorb (aura 69 → `shield`), reflect spells (aura 28 → `spellreflect`, checked in `damage` 120), dummy with a server script (`DUMMY_CASTS`: Curse of the Eye → 10651) or none (`DUMMY_NONE`), casting speed (aura 65 → `castslow`, `castSeconds` 130), self instakill (Sapper Explode: area blast, caster dies), interrupt (68: only a hero's channel, its school locked 6 s by cooldowns). Enemy icons: every creature spell has its Wowhead Classic icon (`scripts/data/creature-spell-icons.json`, `--icons`), enemy actions without a spell use `FOE_ACT_ICON` (script-06/100) — no emoji left for enemies. Skipped commands: 19 set equipment, 50 call for help.
 - Browser tests: **rebuild `preview/combined.html`** after any script-06 change. Run them by 4 in parallel (scratch runner idea: `xargs -P4`); `test_battle_turn_seconds` measures real time — run it alone.
 - Database: the MariaDB VMaNGOS of this session lived in the scratchpad; a new spell that no snapshot holds (like 10651, cast by a server script) needs it rebuilt by docs/source-map.md («Умения врагов»).
 
@@ -19,5 +19,4 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Open owner questions
 
 1. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
-2. Enemy spell icons are emoji (PLAN Х32) — vendor Classic spell icons for creature spells?
-3. Still open: PLAN Х24, Х25.
+2. Still open: PLAN Х24, Х25.

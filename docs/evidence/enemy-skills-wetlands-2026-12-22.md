@@ -18,9 +18,15 @@
 | Эффект 3 DUMMY со скриптом | Проклятие ока 3360: скрипт кастует 10651/10653 по полу цели (SpellEffects.cpp) | `DUMMY_CASTS`: 10651 — физический урон −8 (bp −9 + 1), каст +20% (аура 65, bp −21 + 1), 2 мин, проклятие |
 | Аура 65 MOD_CASTING_SPEED | 10651 | `castslow`: `castSeconds` × (1 + 0,2), канал не меняется |
 | Эффект 1 INSTAKILL (на себя) | Подрыв 3204 (5 с каста, огонь по области) | урон по героям вплотную, затем заклинатель погибает; dummy 3204 без скрипта — пропуск (`DUMMY_NONE`) |
-| Эффект 68 INTERRUPT_CAST | Удар щитом 1672 (Центурион Драконьей пасти) | срывает канал героя; запрет школы — хвост Х32 («Адаптации Classic») |
+| Эффект 68 INTERRUPT_CAST | Удар щитом 1672 (Центурион Драконьей пасти) | срывает канал героя и запирает его школу на 6 с — откат всех умений этой школы (`SKILL_SCHOOL`); каст героя приходит в его ход, поэтому прерывается только канал («Адаптации Classic») |
 
 Снимок заклинаний пересобран из MariaDB VMaNGOS (`--db --spell-csv`, CSV wago 1.15.9.71313): добавлены 10651 и 10653. Старые `ai/spd/skills` убраны у 6 основ, все производные которых теперь Classic (bluegillRaider, pygmyVenomSpider, riverpawMiner, shadowServant, skeletalWarder, skeletalWarrior; тест-сторож ESK2).
+
+## Иконки врагов вместо эмодзи (владелец 2026-12-22: «эмодзи надо убрать в срочном порядке»)
+
+- Каждое заклинание существ из снимка (138) получило иконку Wowhead Classic: `scripts/data/creature-spell-icons.json` (тултип `nether.wowhead.com/classic/tooltip/spell/<id>`, поле icon; `build_creature_spells.py --icons` дописывает новые), генератор кладёт `icon` в `src/generated/classic-creature-spells.json`. 21 новая картинка вшита `icon_assets.py --fetch` (всего 465). У двух заклинаний на Wowhead заглушка `classic_temp` (5200 «Союзники ван Клифа», 11792 «Открытие клетки» — второе не используется): там прежний значок.
+- Показ (script-06): реестр `cspell:<id>` (100), `creatureSpellKey`/`foeActIcon` — эффекты над фигурой и в карточке (`cardEffIcon`, 230), плашка хода врага (170), полоса умений врага (140), итог боя (160).
+- Действия врагов без заклинания Classic — иконки WoW тех же действий (`FOE_ACT_ICON`, 100): атака `inv_sword_04`, бегство и сближение `ability_rogue_sprint`, отход `ability_rogue_feint`, оглушён `spell_frost_stun`, обездвижен `spell_nature_stranglevines`, молния `spell_nature_lightning`, под контролем `spell_shadow_shadowworddominate`.
 
 ## Проверки
 

@@ -565,10 +565,16 @@ ok('Ward of the Eye: reflects every spell cast at Captain Halyndor 6 s (100%), t
   assert.ok(h.hp < h.maxHp, 'back at the mage'); assert.ok(st.log.some(x => /отражает заклинание/.test(x.text)));
 });
 
-ok('Dragonmaw Centurion: Shield Bash interrupts only a spell being channeled (a hero cast lands in the hero\'s own turn); no channel — damage only', () => {
-  assert.ok(DATA.spells[1672].effects.some(x => x.type === 'interrupt'));
-  const st = arena(['wt_dmcenturion'], 26, PARTY(26)); const e = st.enemies[0]; st.rnd = () => 0.3;
-  assert.doesNotThrow(() => turnsUntil(st, e, x => !!ev0(x, 'cs1672'), 10));
+ok('Dragonmaw Centurion: Shield Bash interrupts a channel and locks its school 6 s (cooldown of every skill of the school); no channel — damage only', () => {
+  const bash = DATA.spells[1672]; assert.ok(bash.effects.some(x => x.type === 'interrupt' && x.secs === 6));
+  const st = arena(['wt_dmcenturion'], 40, [{ cls: 'priest', spec: 'shadow', level: 40, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0], h = st.heroes[0];
+  h.inTurn = true; h.clock = 5; h.cd = {}; h.mana = h.maxMana; h.pushNow = 0; assert.notEqual(B.use(st, h, 'mindflay'), false); B.channel(st, h, 'mindflay', () => {}); h.cd = {};
+  assert.ok(h.chan, 'channeling'); st.rnd = () => 0.5;
+  ES.apply(st, e, bash, h, 1672);
+  assert.equal(h.chan, null, 'channel cut'); assert.ok(st.log.some(x => /прерывает «[^»]+» \(.+\), школа заперта на 6 с/.test(x.text)));
+  near(h.cd.mindblast, 1, 'shadow locked one turn (6 s)'); near(h.cd.swp, 1, 'shadow word: pain too'); assert.ok(!(h.cd.lesserheal > 0), 'holy free');
+  const st2 = arena(['wt_dmcenturion'], 40, PARTY(40)); foesOnly(st2); const h2 = st2.heroes[0]; h2.cd = {};
+  ES.apply(st2, st2.enemies[0], bash, h2, 1672); assert.ok(!Object.values(h2.cd).some(v => v > 0), 'no channel: no lock');
 });
 
 ok('Balgaras the Foul: his Voidwalker Minion (summoned out of the fight) is in the fight from the start', () => {

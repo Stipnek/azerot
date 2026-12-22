@@ -173,6 +173,26 @@
   });
   Object.keys(B.RACES).forEach(function(race) { registerAz(B.RACES[race].passive,'racepassive:'+race); });
   Object.keys(B.PETS).forEach(function(pet) { registerAz(B.PETS[pet].auto,'auto:pet:'+pet); });
+  /* Заклинания существ Classic (165): иконка Wowhead Classic каждого (scripts/data/creature-spell-icons.json, вшиты icon_assets.py) — ключ cspell:<id>.
+     Владелец 2026-12-22: «эмодзи надо убрать» — эффекты, умения и касты врагов показывают иконку заклинания. */
+  Object.keys(B.enemySkills.DATA.spells).forEach(function (id) {
+    const sp = B.enemySkills.DATA.spells[id], ic = sp.icon;
+    if (ic) AZ_ASSET_REGISTRY.assets['cspell:' + id] = { name: sp.nameRu || sp.name, icon: ic, url: 'https://wow.zamimg.com/images/wow/icons/large/' + ic + '.jpg', category: 'enemy', verified: true };
+  });
+  /* Ключ иконки заклинания существа: эффект с номером заклинания (f.spell) или умение/событие врага с id cs<номер>. */
+  /* Действия врагов без заклинания Classic (атака, бегство, отход, оглушение — события eskill с этими id): иконки WoW тех же действий. */
+  const FOE_ACT_ICON = { atk: ['Атака', 'inv_sword_04'], flee: ['Бегство', 'ability_rogue_sprint'], approach: ['Сближение', 'ability_rogue_sprint'], retreat: ['Отход', 'ability_rogue_feint'],
+    stun: ['Оглушён', 'spell_frost_stun'], root: ['Обездвижен', 'spell_nature_stranglevines'], bolt: ['Молния', 'spell_nature_lightning'], mcact: ['Под контролем', 'spell_shadow_shadowworddominate'] };
+  Object.keys(FOE_ACT_ICON).forEach(function (id) { const r = FOE_ACT_ICON[id]; AZ_ASSET_REGISTRY.assets['foeact:' + id] = { name: r[0], icon: r[1], url: 'https://wow.zamimg.com/images/wow/icons/large/' + r[1] + '.jpg', category: 'enemy', verified: true }; });
+  /* Ключ иконки действия врага: эффект с номером заклинания (f.spell), умение/событие с id cs<номер> или действие из FOE_ACT_ICON. */
+  function creatureSpellKey(x) {
+    if (!x) return null;
+    const id = typeof x.spell === 'number' ? x.spell : (/^cs(\d+)$/.exec(x.id || '') || [])[1];
+    if (id && AZ_ASSET_REGISTRY.assets['cspell:' + id]) return 'cspell:' + id;
+    return x.id && FOE_ACT_ICON[x.id] ? 'foeact:' + x.id : null;
+  }
+  /* Иконка действия врага (плашка хода, полоса, карточка): WoW, если есть, иначе прежний значок. */
+  function foeActIcon(x) { const k = creatureSpellKey(x); return k ? wowIcon({ name: x.name, icon: x.icon, azIconKey: k }) : (x && x.icon) || ''; }
   function azKey(d) { return d && (d.azIconKey || AZ_REFS.get(d)); }
   function wowIcon(d) {
     if(!d) return '';

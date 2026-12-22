@@ -45,6 +45,7 @@ DB_SNAPSHOT = ROOT / 'scripts' / 'data' / 'vmangos-creature-ai.json'
 SPELL_BUILD = '1.15.9.71313'
 SPELL_TABLES = 'https://wago.tools/db2/<table>/csv?build=' + SPELL_BUILD
 SNAPSHOT = ROOT / 'scripts' / 'data' / 'classic-creature-spell-misc.json'
+ICONS = ROOT / 'scripts' / 'data' / 'creature-spell-icons.json'  # Wowhead Classic icon of every snapshotted spell (--icons fetches the missing ones)
 CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
 QUEST_FIGHTS = ROOT / 'src' / 'generated' / 'quest-fights.json'
 QUEST_DATA = ROOT / 'src' / 'generated' / 'quest-data.json'
@@ -470,6 +471,28 @@ def all_skills(db, creatures, snap):
         extra |= more
 
 
+def spell_icon(sid, icons={}):
+    if not icons:
+        icons.update(json.loads(ICONS.read_text(encoding='utf-8'))['icons'])
+    if str(sid) not in icons:
+        raise SystemExit(f'spell {sid} has no icon in {ICONS.relative_to(ROOT)}: run python3 scripts/build_creature_spells.py --icons')
+    return icons[str(sid)]
+
+
+def fetch_icons():
+    """Icon names of the snapshotted spells that the icon file lacks, from the Wowhead Classic tooltip (curl: the proxy refuses Python's downloader)."""
+    import subprocess
+    data = json.loads(ICONS.read_text(encoding='utf-8'))
+    for sid in json.loads(SNAPSHOT.read_text(encoding='utf-8'))['spells']:
+        if sid not in data['icons']:
+            out = subprocess.run(['curl', '-s', '--max-time', '20', f'https://nether.wowhead.com/classic/tooltip/spell/{sid}?locale=0'], capture_output=True, text=True, check=True).stdout
+            icon = json.loads(out)['icon']
+            data['icons'][sid] = None if icon == 'classic_temp' else icon
+            print(f'spell {sid}: {icon} (vendor it: python3 scripts/icon_assets.py --fetch {icon})')
+    data['icons'] = dict(sorted(data['icons'].items(), key=lambda kv: int(kv[0])))
+    ICONS.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
 def build(db, snap, db_melee):
     creatures = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     zs, ids = all_skills(db, creatures, snap)
@@ -480,7 +503,7 @@ def build(db, snap, db_melee):
     spells = {}
     for sid in ids:
         d = snap[str(sid)]
-        spells[str(sid)] = {'name': d['name'], 'nameRu': d['nameRu'], 'cast': d['castMs'] / 1000, 'school': SCHOOLS.get(d['schoolMask'], 'phys'),
+        spells[str(sid)] = {'name': d['name'], 'nameRu': d['nameRu'], 'icon': spell_icon(sid), 'cast': d['castMs'] / 1000, 'school': SCHOOLS.get(d['schoolMask'], 'phys'),
                             'cost': {'power': POWERS[d['powerType']], 'amount': d['mana']}, 'range': d['range'], 'levels': d['levels'], 'dispel': DISPEL.get(d['dispel']),
                             'melee': d['defense'] == DEFENSE_MELEE, 'nextSwing': bool(d['attributes0'] & NEXT_SWING), 'lands': spell_target(sid, d),
                             'behind': d['behind'] or None, 'scales': bool(d['attributes0'] & SCALES_WITH_LEVEL) or None,
@@ -538,7 +561,10 @@ def main():
     parser.add_argument('--check', action='store_true', help='fail if the committed file differs from a fresh build')
     parser.add_argument('--spell-csv', help='directory with the client tables from wago.tools to refresh ' + str(SNAPSHOT.relative_to(ROOT)))
     parser.add_argument('--db', help='socket of a MariaDB with the VMaNGOS world database (database vm) to refresh ' + str(DB_SNAPSHOT.relative_to(ROOT)))
+    parser.add_argument('--icons', action='store_true', help='fetch the Wowhead Classic icon names the icon file lacks into ' + str(ICONS.relative_to(ROOT)))
     args = parser.parse_args()
+    if args.icons:
+        fetch_icons()
     if args.spell_csv and not args.db:
         raise SystemExit('--spell-csv needs --db: the spell numbers come from the VMaNGOS spell_template')
     extra = set()

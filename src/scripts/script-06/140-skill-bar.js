@@ -140,10 +140,10 @@
       const pss = u.pet ? [] : integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : []);
       if (barMap[u.id] || u.pet) pr = ''; else if (!pss.length && !u.racial) pr = '<div class="pasrow" aria-hidden="true" style="visibility:hidden"><div class="pasbox"><div class="ab pass"><span>•</span></div></div></div>'; else pr = '<div class="pasrow"><div class="pasbox">' + pss.map(function (ps, i) { return '<div class="ab pass" data-sk="passive:' + i + '" title="' + esc(ps.name) + '"><span aria-hidden="true">' + wowIcon(ps) + '</span></div>'; }).join('') + (u.racial ? '<div class="ab pass racial' + ((u.cd[u.racial] || 0) ? ' oncd' : '') + '" data-sk="racial" title="' + esc(B.SKILLS[u.racial].name) + '"><span aria-hidden="true">' + wowIcon(B.SKILLS[u.racial]) + '</span></div>' : '') + '</div></div>';
     } else {
-      h += '<div class="ab auto foe" data-sk="atk" title="Атака"><span aria-hidden="true">⚔️</span></div>';
+      h += '<div class="ab auto foe" data-sk="atk" title="Атака"><span aria-hidden="true">' + foeActIcon({ id: 'atk', name: 'Атака', icon: '⚔️' }) + '</span></div>';
       h += u.eskills.map(function (s) {
         const left = cdHide && cdHide.id === u.id && cdHide.sk === s.id ? 0 : Math.ceil(u.cd[s.id] || 0);
-        return '<div class="ab" data-sk="' + s.id + '"><span aria-hidden="true">' + s.icon + '</span><span class="sw" style="--p: ' + (left ? left / (s.cd || 1) * 100 : 0) + '%"></span><span class="cdn">' + (left || '') + '</span></div>';
+        return '<div class="ab" data-sk="' + s.id + '"><span aria-hidden="true">' + foeActIcon(s) + '</span><span class="sw" style="--p: ' + (left ? left / (s.cd || 1) * 100 : 0) + '%"></span><span class="cdn">' + (left || '') + '</span></div>';
       }).join('');
     }
     el.innerHTML = pr + '<div class="abrow">' + h + '</div>';
