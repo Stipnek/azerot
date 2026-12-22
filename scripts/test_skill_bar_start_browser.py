@@ -7,6 +7,7 @@ import http.server
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
+from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
 KEY = 'azeroth-ab-setup-v5'
 html = Path('preview/index.html').read_text(encoding='utf-8')
@@ -34,7 +35,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory='preview'))
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=page_dir(html)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/'
 Path('test-results/skill-bar-start').mkdir(parents=True, exist_ok=True)
@@ -44,7 +45,6 @@ try:
         for name, vp in (('phone', {'width': 412, 'height': 915}), ('desktop', {'width': 1280, 'height': 800})):
             ctx = b.new_context(viewport=vp); pg = ctx.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
-            pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
             pg.route('https://**/*', lambda r: r.abort())
             pg.goto(url, wait_until='load', timeout=90000)
             pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})

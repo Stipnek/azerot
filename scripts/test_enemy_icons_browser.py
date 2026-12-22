@@ -10,6 +10,7 @@ import re
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
 html = Path('preview/index.html').read_text(encoding='utf-8')
 anchor = '  if (S.chars.length) showSelect(); else openCreate();'
@@ -24,14 +25,13 @@ src = Path('src/scripts/script-06/100-icons-registry.js').read_text(encoding='ut
 table = src[src.index('const ENEMY_WOW_ICON = {'):]
 table = table[:table.index('};')]
 assert 'inv_misc_head_' not in table, 'no severed heads as enemy icons (owner 2026-12-05)'
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/'
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
-        pg.route(url, lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
         pg.route('https://**/*', lambda r: r.abort())
         pg.goto(url, wait_until='load', timeout=90000)
         rows = pg.evaluate('()=>window.__icons()')

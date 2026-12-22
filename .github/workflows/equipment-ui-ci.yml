@@ -2,7 +2,7 @@ name: Equipment UI browser checks
 on:
   pull_request:
     branches: ['main']
-    paths: ['src/**', 'scripts/test_equipment_browser.py', 'scripts/test_vendor_frame_browser.py', 'scripts/test_quest_loot_browser.py', 'scripts/build_game.py', 'scripts/coin_assets.py', '.github/workflows/equipment-ui-ci.yml']
+    paths: ['src/**', 'scripts/test_equipment_browser.py', 'scripts/test_vendor_frame_browser.py', 'scripts/test_quest_loot_browser.py', 'scripts/browser_test_page.py', 'scripts/build_game.py', 'scripts/coin_assets.py', '.github/workflows/equipment-ui-ci.yml']
 permissions:
   contents: read
 jobs:

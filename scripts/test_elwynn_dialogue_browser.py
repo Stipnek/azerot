@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
+from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
 OUT = Path('results/elwynn-dialogue')
 OUT.mkdir(parents=True, exist_ok=True)
@@ -39,7 +40,7 @@ hook = r'''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id':'eagan-browser','name':'Проверка','race':'human','cls':'warrior','level':1,'hxp':{'me':10000},'party':['me'],'specs':{'me':'prot'},'tav':{'st':0,'coll':{}},'q':{},'qprog':{},'zone':'elwynn','at':'abbey','onboarding':True,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
 saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':False}
-server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
+server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 checks = []
@@ -60,7 +61,6 @@ try:
                     page=context.new_page()
                     errors=[]
                     page.on('pageerror',lambda error:errors.append(str(error)))
-                    page.route(url,lambda route:route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html))
                     page.add_init_script('Math.random=()=>0.99;')
                     page.goto(url,wait_until='load',timeout=90000)
                     page.evaluate('(data)=>localStorage.setItem(data.key,data.value)',{'key':KEY,'value':json.dumps(saved,ensure_ascii=False)})

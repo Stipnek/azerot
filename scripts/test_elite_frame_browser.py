@@ -6,6 +6,7 @@ enemy portraits are WoW icons, and the portrait follows the boss from one battle
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 KEY='azeroth-ab-setup-v5'
 html=Path('preview/index.html').read_text(encoding='utf-8')
 anchor='  if (S.chars.length) showSelect(); else openCreate();'
@@ -15,7 +16,7 @@ hook=r'''
 '''
 html=html.replace(anchor,hook+anchor,1)
 hero={'id':'boss-shot','name':'Тест','race':'human','cls':'warrior','level':6,'xpCurve':2,'hxp':{'me':3000},'party':['me'],'specs':{'me':'arms'},'tav':{'st':0,'coll':{}},'q':{'tutorial_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html)))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 url='http://127.0.0.1:'+str(srv.server_port)+'/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 with sync_playwright() as p:
@@ -23,7 +24,6 @@ with sync_playwright() as p:
     for name,vp in (('phone',{'width':412,'height':915}),('desktop',{'width':1280,'height':800})):
         ctx=b.new_context(viewport=vp,device_scale_factor=2);pg=ctx.new_page();err=[]
         pg.on('pageerror',lambda e:err.append(str(e)))
-        pg.route(url,lambda r:r.fulfill(status=200,content_type='text/html; charset=utf-8',body=html))
         pg.route('https://**/*',lambda r:r.abort())
         pg.goto(url,wait_until='load',timeout=90000)
         pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}",{'k':KEY,'h':hero})
