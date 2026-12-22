@@ -27,9 +27,7 @@
   }
   function dmgMult(st, src) {
     if (src.side !== 'hero') {
-      let pm = 1;
-      src.effects.forEach(function (f) { if (f.kind === 'power') pm *= f.mult; });
-      return (hasEff(src, 'enrage') ? 1.5 : 1) * pm * (1 + (st.enrage ? st.enrageStacks * st.enrage.step : 0));
+      return (hasEff(src, 'enrage') ? 1.5 : 1) * (1 + (st.enrage ? st.enrageStacks * st.enrage.step : 0));
     }
     return 1;
   }
@@ -61,7 +59,7 @@
   function missChance(src, tgt, type, opt) {
     const hit = ((src.hitBonus || 0) + ((opt && opt.hitBonus) || 0)) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
     if (type === 'magic') return 1 - CLASSIC.spellHitChance(sl, tl, { victimIsPlayer: victimIsPlayer, school: schoolOf(src, opt), hitBonus: hit }) / 100;
-    const dual = !!(opt && opt.auto && src.classic && src.classic.off && !src.classic.shoots);
+    const dual = !!(opt && opt.auto && (src.foe ? src.foe.offhand : src.classic && src.classic.off && !src.classic.shoots)); /* foe.offhand: Смайт с двумя топорами (165) */
     return CLASSIC.meleeMissChance(sl, tl, { victimIsPlayer: victimIsPlayer, dualWield: dual, hitBonus: hit }) / 100;
   }
   /* Decision 11: a hero's miss at close range shows as the enemy's dodge (Overpower for every warrior); a shot or a spell misses. */
@@ -337,12 +335,7 @@
     if (u.pet) { const o = byId(st, u.owner); if (o && o.soulLink) warlockUnlink(o, u); } /* Связка души рвётся, когда демон погиб (229) */
     emit(st, { t: 'death', id: u.id });
     log(st, u.name + ' погибает', u.side === 'hero' ? 'bad' : 'good');
-    if (u.side === 'enemy' && u.onDeath && !u.flags.spawned) {
-      u.flags.spawned = true;
-      const ne = spawnEnemy(st, u.onDeath);
-      log(st, 'Из Крошилки выбирается ' + ne.name, 'yell');
-      emit(st, { t: 'yell', src: ne.id });
-    }
+    if (u.foe) foeDeath(st, u); /* события EventAI «смерть»: Снид из Крошилки, исступление Вожака Дробящего Хребта (165) */
     if (u.side === 'hero') st.enemies.forEach(function (e) { delete e.threat[u.id]; });
   }
 
@@ -355,6 +348,7 @@
     /* Устранение болезни (жрец 32): пока действует, новые болезни врагов не ложатся. */
     if (eff.disease && String(eff.src || '').charAt(0) !== 'h' && u.effects.some(function (f) { return f.kind === 'abolish'; })) return;
     u.effects = u.effects.filter(function (f) { return !(f.kind === eff.kind && f.src === eff.src && f.name === eff.name); });
+    if (eff.sec === null) { eff.sec = Infinity; eff.permanent = true; } /* без срока (длительность −1 в данных Classic): стойки, оружие Смайта (165) */
     if (eff.sec !== undefined && u.inTurn) eff.sec += u.clock || 0; /* наложен в свой ход: секунды идут с этого места хода (конец хода спишет 6 с) */
     u.effects.push(eff);
     if (eff.kind === 'silence' && u.foe) u.lockQ = true; /* враг Classic: блок школы (Удар щитом, Зуботычина, Антимагия) — над ним «Прервано» (170, владелец 2026-12-19 В6) */

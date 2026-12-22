@@ -5491,6 +5491,7 @@
    "unitClass": 1,
    "spellListId": 0,
    "aiName": "",
+   "scriptName": "boss_mr_smite",
    "list": [],
    "events": [
     {

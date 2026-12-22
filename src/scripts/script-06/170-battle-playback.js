@@ -163,11 +163,11 @@
     });
     return parts;
   }
-  /* Удар хода врага или питомца: у врага — любой прямой урон бойца в его ход (расчёт даёт урон хода, perTurn, одним событием на цель),
+  /* Удар хода врага или питомца: у врага — любой прямой урон бойца в его ход (каждый удар — своё событие, script-05/165),
      у питомца — белые удары (auto); умения питомца бьют своими событиями. */
   function foeHit(actor, e) { return e.t === 'dmg' && e.src === actor.id && !e.dot && !e.chan && (!actor.pet || e.auto); }
   /* Части хода врага и питомца: умение (eskill, у питомца skill) начинает часть, к ней — события до следующего; удары хода собираются в
-     одну часть ударов (у врага Classic — по части на удар), к ней — события после удара (блок, отражение, смерть). Каст с отметкой end —
+     одну часть ударов (у врага — по части на удар), к ней — события после удара (блок, отражение, смерть). Каст с отметкой end —
      полосой на свои секунды. */
   function foeTurnParts(rest, actor) {
     const parts = []; let cur = null, sw = null;
@@ -176,8 +176,8 @@
         cur = { at: e.at, applyAt: e.end !== undefined ? e.end : e.at, evs: [e], sq: e.skill || e.id, cast: e.end !== undefined, act: true };
         parts.push(cur); return;
       }
-      if (e.t === 'auto' || foeHit(actor, e)) { /* враг Classic (script-05/165) бьёт удар за ударом: каждый удар — своя часть в свою секунду */
-        if (!sw || (actor.foe && Math.abs(e.at - sw.at) > 1e-6)) { sw = { at: e.at, applyAt: e.at, evs: [], sq: actor.pet ? 'auto' : 'atk', act: true, swing: true }; parts.push(sw); }
+      if (e.t === 'auto' || foeHit(actor, e)) {
+        if (!sw || (!actor.pet && Math.abs(e.at - sw.at) > 1e-6)) { sw = { at: e.at, applyAt: e.at, evs: [], sq: actor.pet ? 'auto' : 'atk', act: true, swing: true }; parts.push(sw); }
         sw.evs.push(e); cur = sw; return;
       }
       if (!cur) { cur = { at: e.at, applyAt: e.at, evs: [], sq: 'atk' }; parts.push(cur); }
@@ -185,8 +185,8 @@
     });
     return parts;
   }
-  /* Враг и питомец идут по своим секундам, если у них есть время атаки Classic (манекены — как раньше) и они что-то делают в этот ход. */
-  function foeSeconds(actor, rest) { return (actor.pet || actor.classicCreature) && rest.length > 0; }
+  /* Враг Classic (foe, script-05/165) и питомец идут по своим секундам, если что-то делают в этот ход; манекены — одним действием. */
+  function foeSeconds(actor, rest) { return !!(actor.pet || actor.foe) && rest.length > 0; }
   function turnPlay(evs, actIdx, actor, done) {
     const mySt = st, actEv = evs[actIdx], pre = evs.slice(0, actIdx + 1), hero = actor.side === 'hero' && !actor.pet;
     const parts = hero ? heroTurnParts(evs.slice(actIdx + 1)) : foeTurnParts(evs.slice(actIdx + 1), actor);
@@ -227,11 +227,12 @@
         if (left > 1e-6) castBarSet(tk, c.skill, true, left / all * 100, c.name || '', secTxt(Math.round(left * 10) / 10).replace('.', ','), 300); else castBarHide(tk);
       }
     };
-    /* Удары хода: расчёт даёт их за ход одним числом (у героя autoAttack, script-05/130; у врага — perTurn, у питомца — белые удары тела,
-       classic-stats.js); показ делит его поровну на round(свободное время / секунды удара) ударов. У героя — в свободные от кастов секунды
-       хода (как в Classic: мгновенные умения замах не останавливают, каст останавливает), секунды удара — B.autoSwingSec; у врага и
+    /* Удары хода: у героя (autoAttack, script-05/130) и питомца (белые удары тела, classic-stats.js) расчёт даёт их за ход одним числом;
+       показ делит его поровну на round(свободное время / секунды удара) ударов (враг бьёт удар за ударом своими событиями). У героя — в свободные от кастов секунды
+       хода (как в Classic: мгновенные умения замах не останавливают, каст останавливает), секунды удара — B.autoSwingSec; у
        питомца — с секунды, когда он бьёт, раз в его время атаки Classic (swingMark). В итог боя — исходное число. */
     const swings = function (p) {
+      if (actor.foe) return null;
       const a = p.evs.find(function (e) { return e.t === 'auto'; }), hits = p.evs.filter(function (e) { return hero ? e.t === 'dmg' && e.auto : foeHit(actor, e); });
       if ((hero && !a) || !hits.length || !hits.some(function (e) { return (e.amt || 0) + (e.absorbed || 0) > 0; })) return null;
       const end = t0 + span, every = (hero ? B.autoSwingSec(actor) : swing ? swing.every : 0) * rate;
@@ -256,7 +257,7 @@
       }
       return views;
     };
-    const acts = []; let swingLed = false; /* враг Classic: квадратик — перед первым ударом хода, следующие удары — в свои секунды без него */
+    const acts = []; let swingLed = false; /* враг: квадратик — перед первым ударом хода, следующие удары — в свои секунды без него */
     parts.forEach(function (p) {
       if (!p.act) { /* тик канала и эффекты без нового действия — сразу в свою секунду */ const x = { t: p.applyAt }; items.push({ t: p.applyAt, fn: function () { apply(p, x); }, x: x }); return; }
       const at = hero || actor.pet ? p.at : Math.max(p.at, swingFrom); /* враг, оглушённый на часть хода, действует после оглушения; питомец бьёт после каста, умения — с начала хода */

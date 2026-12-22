@@ -1,5 +1,5 @@
 {
- "source": "VMaNGOS spell_template (https://github.com/vmangos/core 6ac8a74, world dump and migrations as in scripts/data/vmangos-creature-ai.json), the row of the highest build up to 5875; cast time, duration and range by their index and Russian names from the Classic Era client 1.15.9.71313 tables (https://wago.tools/db2/<table>/csv?build=1.15.9.71313: SpellCastTimes, SpellDuration, SpellRange, SpellName ruRU)",
+ "source": "VMaNGOS spell_template (https://github.com/vmangos/core 6ac8a74, world dump and migrations as in scripts/data/vmangos-creature-ai.json), the row of the highest build up to 5875; cast time, duration and range by their index and Russian names from the Classic Era client 1.15.9.71313 tables (https://wago.tools/db2/<table>/csv?build=1.15.9.71313: SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)",
  "retrieved": "2026-12-22",
  "spells": {
   "122": {
@@ -41,7 +41,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 10.0
     },
     {
      "effect": 6,
@@ -55,7 +56,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -97,49 +99,6 @@
      "misc": 0,
      "targets": [
       45,
-      0
-     ]
-    }
-   ]
-  },
-  "674": {
-   "name": "Dual Wield",
-   "nameRu": "Бой двумя оружиями",
-   "castMs": 0,
-   "durationMs": 0,
-   "range": [
-    0.0,
-    0.0
-   ],
-   "schoolMask": 1,
-   "attributes0": 80,
-   "behind": false,
-   "dispel": 0,
-   "mechanic": 0,
-   "defense": 1,
-   "mana": 0,
-   "powerType": 0,
-   "levels": [
-    0,
-    0,
-    0
-   ],
-   "procChance": 101,
-   "procCharges": 0,
-   "procMask": 0,
-   "stack": 0,
-   "effects": [
-    {
-     "effect": 40,
-     "aura": 0,
-     "bp": 0,
-     "die": 0,
-     "perLevel": 0.0,
-     "period": 0,
-     "trigger": 0,
-     "misc": 0,
-     "targets": [
-      1,
       0
      ]
     }
@@ -227,7 +186,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 10.0
     },
     {
      "effect": 6,
@@ -241,7 +201,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -842,7 +803,8 @@
      "targets": [
       16,
       0
-     ]
+     ],
+     "radius": 5.0
     }
    ]
   },
@@ -999,7 +961,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 5.0
     },
     {
      "effect": 1,
@@ -1156,7 +1119,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 5.0
     }
    ]
   },
@@ -1443,7 +1407,8 @@
      "targets": [
       20,
       0
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -1785,7 +1750,8 @@
      "targets": [
       22,
       33
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -1871,7 +1837,8 @@
      "targets": [
       22,
       33
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -2129,7 +2096,8 @@
      "targets": [
       1,
       0
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -2629,7 +2597,8 @@
      "targets": [
       20,
       0
-     ]
+     ],
+     "radius": 20.0
     }
    ]
   },
@@ -2672,7 +2641,8 @@
      "targets": [
       6,
       0
-     ]
+     ],
+     "chain": 2
     }
    ]
   },
@@ -2715,7 +2685,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -2901,7 +2872,8 @@
      "targets": [
       20,
       0
-     ]
+     ],
+     "radius": 20.0
     }
    ]
   },
@@ -2986,49 +2958,6 @@
      "misc": 0,
      "targets": [
       6,
-      0
-     ]
-    }
-   ]
-  },
-  "6264": {
-   "name": "Nimble Reflexes",
-   "nameRu": "Непревзойденная ловкость",
-   "castMs": 0,
-   "durationMs": 8000,
-   "range": [
-    0.0,
-    0.0
-   ],
-   "schoolMask": 1,
-   "attributes0": 0,
-   "behind": false,
-   "dispel": 0,
-   "mechanic": 0,
-   "defense": 0,
-   "mana": 0,
-   "powerType": 0,
-   "levels": [
-    26,
-    26,
-    0
-   ],
-   "procChance": 101,
-   "procCharges": 0,
-   "procMask": 0,
-   "stack": 0,
-   "effects": [
-    {
-     "effect": 6,
-     "aura": 47,
-     "bp": 74,
-     "die": 1,
-     "perLevel": 0.0,
-     "period": 0,
-     "trigger": 0,
-     "misc": 0,
-     "targets": [
-      1,
       0
      ]
     }
@@ -3187,7 +3116,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 5.0
     }
    ]
   },
@@ -3287,7 +3217,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 45.0
     }
    ]
   },
@@ -3343,6 +3274,106 @@
      "misc": 0,
      "targets": [
       6,
+      0
+     ]
+    }
+   ]
+  },
+  "6436": {
+   "name": "Smite's Hammer",
+   "nameRu": "Молот Ударра",
+   "castMs": 0,
+   "durationMs": -1,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 80,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 13,
+     "bp": 49,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1,
+     "targets": [
+      1,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 138,
+     "bp": -51,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "6440": {
+   "name": "Smite's Dual Wield Passive",
+   "nameRu": "Владение двумя клинками Ударра - постоянное действие",
+   "castMs": 0,
+   "durationMs": -1,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 208,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 13,
+     "bp": 9,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1,
+     "targets": [
+      1,
       0
      ]
     }
@@ -4602,7 +4633,8 @@
      "targets": [
       1,
       0
-     ]
+     ],
+     "radius": 30.0
     }
    ]
   },
@@ -5229,7 +5261,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 30.0
     }
    ]
   },
@@ -5272,7 +5305,8 @@
      "targets": [
       22,
       7
-     ]
+     ],
+     "radius": 20.0
     }
    ]
   },
@@ -5800,7 +5834,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 10.0
     },
     {
      "effect": 6,
@@ -5814,7 +5849,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },
@@ -6300,7 +6336,8 @@
      "targets": [
       22,
       15
-     ]
+     ],
+     "radius": 10.0
     }
    ]
   },

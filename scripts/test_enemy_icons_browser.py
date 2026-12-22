@@ -48,7 +48,7 @@ try:
             assert data(n) in pets[k], ('pet icon', k)
         assert data('ability_racial_bloodrage') in pg.evaluate('()=>window.__enrage()'), 'enrage effect icon'
         eng = Path('src/scripts/script-05/160-enemy-ai.js').read_text(encoding='utf-8')
-        assert eng.count("kind: 'enrage', name: 'Ярость'") == 2, 'Hogger and the alpha (Brack) push the enrage effect'
+        assert eng.count("kind: 'enrage', name: 'Ярость'") == 1, 'only the old alpha AI pushes the enrage effect (Hogger is a Classic enemy)'
         assert not errors, errors
         b.close()
 finally:

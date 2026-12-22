@@ -5,9 +5,9 @@ const B = require('./lib_engine_load.cjs')();
 const { GREEN } = require('./lib_green_outfit.cjs');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
 const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls', level: party[0].level, seed: seed || 7, party });
-/* A caster fight for the Charge and pushback checks: Elwynn «gnolls» has no healer since STAT-01 Э3 step 2 (owner); murlocTidecaller is a
-   caster on the old skills (ai mystic, magic bolt and heal; murlocOracle runs on its Classic skills since Westfall). */
-B.ENCOUNTERS.__dc_caster = { name: 'dc', place: 'dc', type: 'solo', size: 1, level: 12, enemies: ['riverpawRunt', 'riverpawRunt', 'murlocTidecaller'] };
+/* A caster fight for the Charge and pushback checks: Elwynn «gnolls» has no healer since STAT-01 Э3 step 2 (owner); redridgeMystic casts
+   Lightning Bolt and Healing Wave (Classic skills, 165). */
+B.ENCOUNTERS.__dc_caster = { name: 'dc', place: 'dc', type: 'solo', size: 1, level: 12, enemies: ['riverpawRunt', 'riverpawRunt', 'redridgeMystic'] };
 const until = (st, f, max) => { let g = 0; while (!st.over && g++ < (max || 200)) { B.step(st); if (f(st.events)) return st.events; } return null; };
 
 ok('Charge opens at 4 like the Classic trainer', () => {
@@ -18,7 +18,7 @@ ok('Charge opens at 4 like the Classic trainer', () => {
 ok('first warrior turn: Charge to the caster, +9 rage, 1-turn stun, no Charge damage, the swing follows on that target (6 s budget: the turn goes on after Charge)', () => {
   for (let seed = 1; seed <= 20; seed++) {
     const st = battle([{ cls: 'warrior', spec: 'arms', level: 12, main: true, outfit: GREEN }, { cls: 'priest', spec: 'holy', level: 12, outfit: GREEN }], '__dc_caster', seed), h = st.heroes[0]; /* green set: equal hero speed (6 s budget) lets two runts act before a naked warrior */
-    const mystic = st.enemies.find(e => e.ai === 'mystic');
+    const mystic = st.enemies.find(e => e.key === 'redridgeMystic');
     let ev = null, g = 0;
     while (!st.over && g++ < 50) { const before = h.rage, spent = h.totalRageSpent || 0; B.step(st); if (st.events.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge')) { ev = st.events; h.chargeGain = h.rage - before + (h.totalRageSpent || 0) - spent; break; } /* 6 s budget: the warrior spends rage after Charge in the same turn */ assert.ok(!st.events.some(e => e.src === h.id && e.t === 'skill'), 'Charge is the first ability'); }
     assert.ok(ev, 'charged ' + seed);
@@ -65,7 +65,7 @@ ok('party with a melee fighter: the first target is reached at once (as before)'
 });
 ok('pushback: a melee hit on a caster is counted and is spent on its next turn', () => {
   const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }], 'daily_wf_coast', 7), m = st.heroes[0]; // step 4a: seed 5 -> 7, without the leader aura seed 5 has no melee hit on the mage within 60 steps
-  assert.ok(until(st, evs => evs.some(e => e.t === 'dmg' && e.tgt === m.id && e.amt > 0 && st.enemies.some(x => x.id === e.src && x.ai !== 'mystic')), 60));
+  assert.ok(until(st, evs => evs.some(e => e.t === 'dmg' && e.tgt === m.id && e.amt > 0 && st.enemies.some(x => x.id === e.src)), 60));
   assert.ok(m.pushback >= 1, 'hits counted: ' + m.pushback);
   until(st, evs => evs.some(e => e.t === 'turn' && e.id === m.id), 20);
   if (m.hp > 0) assert.ok(!m.pushback || m.pushNow >= 0, 'moved to the caster turn');
@@ -74,12 +74,12 @@ ok('pushback (owner 2026-12-10): a direct magic hit sets it too (was physical on
   let magic = 0, dots = 0;
   for (let seed = 1; seed <= 30 && (!magic || !dots); seed++) {
     const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }], '__dc_caster', seed), m = st.heroes[0];
-    const mystic = st.enemies.find(e => e.ai === 'mystic'); if (!mystic) continue;
+    const mystic = st.enemies.find(e => e.key === 'redridgeMystic');
     let g = 0;
     while (!st.over && g++ < 200) {
       m.pushback = 0; B.step(st);
       const hits = st.events.filter(e => e.t === 'dmg' && e.tgt === m.id && e.amt > 0);
-      if (hits.length === 1 && hits[0].src === mystic.id && !hits[0].dot) { assert.equal(m.pushback, 1, 'magic bolt seed ' + seed); magic++; }
+      if (hits.length === 1 && hits[0].src === mystic.id && !hits[0].dot && hits[0].fx) { assert.equal(m.pushback, 1, 'magic bolt seed ' + seed); magic++; }
       if (hits.length && hits.every(e => e.dot)) { assert.equal(m.pushback, 0, 'DoT seed ' + seed); dots++; }
       if (m.hp <= 0) break;
     }

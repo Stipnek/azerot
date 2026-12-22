@@ -21,7 +21,7 @@ const warrior = firstEnemyActs('warrior');
 assert.notEqual(warrior.acts[0], 'approach', 'no approach against a melee hero');
 const hunter = firstEnemyActs('hunter', { level: 12, pet: 'wolf' });
 assert.ok(!hunter.acts.includes('approach'), 'a pet holds the enemy: no approach');
-const shaman = firstEnemyActs('mage', {}, ['murlocTidecaller']);
+const shaman = firstEnemyActs('mage', {}, ['skeletalMage']); /* Frostbolt of the Classic list from range (165 foeKeepsRange) */
 assert.ok(!shaman.acts.includes('approach'), 'enemy casters do not approach');
 // Wards: training kit only.
 const W = B.neutralTraining.wards;
