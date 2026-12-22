@@ -28,7 +28,7 @@ const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.ene
 const t0 = ev => ev.find(x => x.t === 'turn').at;
 
 ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry; the data names its VMaNGOS source', () => {
-  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge', 'duskwood']);
+  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route']);
   assert.match(DATA.source.world.repo, /brotalnia\/database/); assert.match(DATA.source.core.repo, /vmangos\/core/); assert.match(DATA.source.core.commit, /^[0-9a-f]{7,40}$/);
   for (const k of ['defiasBandit', 'defiasThug', 'garrick', 'goldtooth', 'hogger', 'koboldMiner', 'morgan', 'murloc', 'princess', 'riverpawOutrunner', 'riverpawRunt', 'stonetuskBoar', 'timberWolf'])
     assert.ok(ES.classicFoe(k), k);
@@ -527,6 +527,59 @@ ok('Skeletal Fiend: Fiend Fury at low health — +45 damage per hit and attacks 
   const k = e.foe.cf.skills.find(x => x.spell === 3416); e.hp = e.maxHp * (k.params ? k.params[1] / 100 : 0.3) - 1;
   for (let i = 0; i < 4 && !e.effects.some(f => f.spell === 3416); i++) enemyTurn(st, e);
   assert.ok(e.effects.some(f => f.kind === 'dmgup' && f.amt === 45), '+45'); near(ES.swingSlowOf(e), 1.5, 'slower');
+});
+
+/* Wetlands route (2026-12-22) */
+ok('Mosshide Gnoll: Moss Hide at 30% health absorbs 20 physical damage 10 s; at 15% it is removed before the flee', () => {
+  const st = arena(['wt_mgnoll'], 24, PARTY(24)); const e = st.enemies[0]; st.rnd = () => 0.3;
+  e.hp = Math.floor(e.maxHp * 0.29); enemyTurn(st, e);
+  const sh = e.effects.find(f => f.kind === 'shield' && f.spell === 3288); assert.ok(sh, 'moss hide'); assert.equal(sh.amt, 20); assert.equal(sh.school, 'phys');
+  e.hp = Math.floor(e.maxHp * 0.14); enemyTurn(st, e);
+  assert.ok(!e.effects.some(f => f.spell === 3288), 'removed at 15%');
+});
+
+ok('Dark Iron Saboteur: Sapper Explode at 15% — 5 s cast, fire damage to every hero in melee, the saboteur dies', () => {
+  const sp = DATA.spells[3204]; assert.equal(sp.lands, 'area'); assert.equal(sp.school, 'fire'); assert.ok(sp.effects.some(x => x.type === 'suicide'));
+  const st = arena(['wt_saboteur'], 26, PARTY(26)); st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); const e = st.enemies[0]; st.rnd = () => 0.3;
+  e.hp = Math.floor(e.maxHp * 0.14);
+  assert.ok(turnsUntil(st, e, () => e.hp <= 0, 4), 'dies');
+  assert.ok(st.log.some(x => /Подрыв.*погибает сам/.test(x.text)), 'log');
+  assert.ok(st.heroes.some(h => h.hp < h.maxHp), 'the blast hit a hero');
+});
+
+ok('Curse of the Eye: its server script casts 10651 — physical damage -8 (bp -9 + 1) and casts 20% longer (bp -21 + 1), 2 min (curse)', () => {
+  const sp = DATA.spells[3360]; assert.deepEqual(j(sp.effects), [{ type: 'trigger', spell: 10651 }]);
+  const st = arena(['wt_sailor'], 24, [{ cls: 'mage', spec: 'frost', level: 24, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0], h = st.heroes[0]; st.rnd = () => 0.3;
+  const cast0 = B.castSeconds(h, 'frostbolt');
+  assert.ok(turnsUntil(st, e, () => h.effects.some(f => f.spell === 10651), 8), 'cursed');
+  assert.ok(h.effects.some(f => f.kind === 'dmgup' && f.amt === -8 && f.spell === 10651), '-8 damage');
+  const c = h.effects.find(f => f.kind === 'castslow'); assert.equal(c.curse, true); near(c.amt, 0.2, 'slow');
+  near(B.castSeconds(h, 'frostbolt'), cast0 * 1.2, 'frostbolt longer');
+});
+
+ok('Ward of the Eye: reflects every spell cast at Captain Halyndor 6 s (100%), the caster takes it', () => {
+  assert.deepEqual(j(DATA.spells[3389].effects.map(x => x.type)), ['spellReflect']);
+  const st = arena(['wt_halyndor'], 26, [{ cls: 'mage', spec: 'fire', level: 26, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0], h = st.heroes[0]; h.hp = h.maxHp = 1e6;
+  B.addEffect(e, { kind: 'spellreflect', chance: 1, sec: 6, spell: 3389, name: 'Оберег от сглаза' }); st.rnd = () => 0.5;
+  const hp = e.hp; assert.equal(B.creatureSchools.damage(st, h, e, 1, { flat: 100, type: 'magic', school: 'fire' }), 0); assert.equal(e.hp, hp);
+  assert.ok(h.hp < h.maxHp, 'back at the mage'); assert.ok(st.log.some(x => /отражает заклинание/.test(x.text)));
+});
+
+ok('Dragonmaw Centurion: Shield Bash interrupts a channel and locks its school 6 s (cooldown of every skill of the school); no channel — damage only', () => {
+  const bash = DATA.spells[1672]; assert.ok(bash.effects.some(x => x.type === 'interrupt' && x.secs === 6));
+  const st = arena(['wt_dmcenturion'], 40, [{ cls: 'priest', spec: 'shadow', level: 40, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0], h = st.heroes[0];
+  h.inTurn = true; h.clock = 5; h.cd = {}; h.mana = h.maxMana; h.pushNow = 0; assert.notEqual(B.use(st, h, 'mindflay'), false); B.channel(st, h, 'mindflay', () => {}); h.cd = {};
+  assert.ok(h.chan, 'channeling'); st.rnd = () => 0.5;
+  ES.apply(st, e, bash, h, 1672);
+  assert.equal(h.chan, null, 'channel cut'); assert.ok(st.log.some(x => /прерывает «[^»]+» \(.+\), школа заперта на 6 с/.test(x.text)));
+  near(h.cd.mindblast, 1, 'shadow locked one turn (6 s)'); near(h.cd.swp, 1, 'shadow word: pain too'); assert.ok(!(h.cd.lesserheal > 0), 'holy free');
+  const st2 = arena(['wt_dmcenturion'], 40, PARTY(40)); foesOnly(st2); const h2 = st2.heroes[0]; h2.cd = {};
+  ES.apply(st2, st2.enemies[0], bash, h2, 1672); assert.ok(!Object.values(h2.cd).some(v => v > 0), 'no channel: no lock');
+});
+
+ok('Balgaras the Foul: his Voidwalker Minion (summoned out of the fight) is in the fight from the start', () => {
+  const st = arena(['wt_balgaras'], 30, PARTY(30));
+  assert.ok(st.enemies.some(x => x.key === 'wt_balgarasVoid' && x.foe && x.level === 30), 'voidwalker');
 });
 
 console.log('enemy skills (Classic) passed: ' + n);

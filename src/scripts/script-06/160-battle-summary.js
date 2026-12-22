@@ -26,7 +26,7 @@
         skd = { name: d.name, icon: wowIcon(d) || bdIcon('bd-other', d.name) };
         if (e.src) { const r = bdUnit(e.src).uses[d.name] = bdUnit(e.src).uses[d.name] || { n: 0, icon: skd.icon }; r.n++; }
       }
-      else if (e.t === 'eskill') { if (e.src === cur) skd = { name: e.name, icon: cardEffIcon({ name: e.name, icon: e.icon }) }; } /* как на карточке врага (сектор 5): WoW-иконка, если есть, иначе значок способности */
+      else if (e.t === 'eskill') { if (e.src === cur) skd = { name: e.name, icon: cardEffIcon({ name: e.name, icon: e.icon, id: e.id }) }; } /* как на карточке врага (сектор 5): WoW-иконка, если есть, иначе значок способности */
       else if ((e.t === 'dmg' || e.t === 'heal') && e.amt > 0) {
         const src = B.byId(st, e.src), tgt = B.byId(st, e.tgt), kind = e.t, per = e.dot || e.hot;
         let name, icon;

@@ -8,6 +8,8 @@
       case 'armorbreak': return 'броня снижена, физический урон по цели выше';
       case 'taunt': return 'бьёт того, кто спровоцировал';
       case 'shield': return 'поглощает урон';
+      case 'spellreflect': return 'отражает заклинания (' + pc(f.chance || 1) + ')';
+      case 'castslow': return 'заклинания читаются на ' + pc(-(f.amt || 0)) + ' дольше';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
       case 'stun': return f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': секунды эффекта отнимаются от его хода' : 'пропускает ход';
@@ -82,6 +84,7 @@
     return out;
   }
   function cardEffIcon(f) {
+    const ck = creatureSpellKey(f); if (ck) return wowIcon({ name: f.name, icon: f.icon, azIconKey: ck });
     if (!cardEffIcons) {
       cardEffIcons = {};
       const add = function (d) { if (d && d.name && azKey(d) && !cardEffIcons[d.name]) cardEffIcons[d.name] = d; };
@@ -124,7 +127,7 @@
     /* враг: его способности — иконка (с ходами до готовности), название, коротко что делает */
     const esk = foe ? (u.eskills || []).map(function (s) {
       const left = Math.ceil(u.cd[s.id] || 0); /* перезарядка героя по часам хода — дробная; показ в ходах вверх */
-      return '<li' + (left ? ' class="az-card-cd"' : '') + '><span class="az-card-ei">' + cardEffIcon({ name: s.name, icon: s.icon }) + (left ? '<i>' + left + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(s.name) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + '</span></li>';
+      return '<li' + (left ? ' class="az-card-cd"' : '') + '><span class="az-card-ei">' + cardEffIcon({ name: s.name, icon: s.icon, id: s.id }) + (left ? '<i>' + left + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(s.name) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + '</span></li>';
     }).join('') : '';
     const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
     const efs = u.hp > 0 ? u.effects : [];
@@ -157,13 +160,13 @@
     if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: 'Автоатака. ' + B.autoAttackText(u.cls, u.spec, A) }; left = 0; }
     else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon || '🌑', azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
     else if (u.side === 'hero') { d = B.SKILLS[sid]; left = Math.ceil(u.cd[sid] || 0); }
-    else if (sid === 'atk') { d = { name: 'Атака', icon: '⚔️', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
+    else if (sid === 'atk') { d = { name: 'Атака', icon: '⚔️', id: 'atk', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
     else { d = (u.eskills || []).find(function (x) { return x.id === sid; }); left = u.cd[sid] || 0; }
     if (!d) return;
     const heroSk = u.side === 'hero' && B.SKILLS[sid] === d; /* перезарядка умения героя — секунды Classic (skillCdTxt), у врага — ходы */
     const chg = u.charging && u.charging[sid], cdLine = String(sid).indexOf('passive') === 0 ? 'пассивно' : chg ? fightChargeRule(sid) + ', заряжается: ' + chg.have + ' из ' + chg.need + ' боёв' : ((heroSk ? skillHasCd(sid) : d.cd) ? (fightChargeRule(sid) || (heroSk ? skillCdTxt(sid) : cdTxt(d.cd))) + (left ? (left >= 99 || (!heroSk && d.cd >= 99) ? ', использовано' : ', ещё ' + left + ' х.') : ', готово') : 'без перезарядки');
     $('card').classList.remove('az-hero-card');
-    $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button><h3>' + wowIcon(d) + ' ' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ', ' + esc(u.specName) : '') + '</div>' +
+    $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button><h3>' + (u.side === 'enemy' ? foeActIcon(d) : wowIcon(d)) + ' ' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ', ' + esc(u.specName) : '') + '</div>' +
       '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdLine + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen + ' за свой ход.</p>' : '');
     $('card').hidden = false;
     if (cardPause === null) { cardPause = paused; paused = true; clearTimeout(timer); $('pause').textContent = 'Продолжить'; }

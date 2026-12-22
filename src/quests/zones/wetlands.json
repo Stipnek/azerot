@@ -145,7 +145,7 @@
   "wt_diron": {"base": "watchman", "set": {"name": "Дворф из клана Черного Железа", "icon": "⛏️"}},
   "wt_tunneler": {"base": "riverpawMiner", "set": {"name": "Проходчик из клана Черного Железа", "icon": "⛏️"}},
   "wt_saboteur": {"base": "trapper", "set": {"name": "Саботажник из клана Черного Железа", "icon": "💣"}},
-  "wt_balgaras": {"base": "watchman", "set": {"name": "Балгорас Нечистый", "hp": 1600}},
+  "wt_balgaras": {"base": "watchman", "set": {"name": "Балгорас Нечистый", "hp": 1600}}, "wt_balgarasVoid": {"base": "watchman", "set": {"name": "Прислужник-демон Бездны"}},
   "wt_dmscout": {"base": "trapper", "set": {"name": "Разведчик из клана Драконьей Пасти", "icon": "👹"}},
   "wt_dmgrunt": {"base": "blackrockGrunt", "set": {"name": "Рубака из клана Драконьей Пасти"}},
   "wt_nekrosh": {"base": "blackrockGrunt", "set": {"name": "Вождь Нек'рош", "hp": 1800}},

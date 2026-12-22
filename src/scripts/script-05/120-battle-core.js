@@ -221,6 +221,12 @@
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, immune: true, school: school }); log(st, tgt.name + ': «' + wrd.name + '» отражает заклинание', 'good');
       damage(st, tgt, src, 1, { type: 'magic', refl: true, noCrit: true, flat: amt, school: school }); return 0;
     }
+    /* Отражение заклинаний врагом Classic (Оберег от сглаза, 165): шанс вернуть заклинание героя в него самого. */
+    const srf = school && !opt.dot && !opt.refl && src.side === 'hero' && tgt.foe && tgt.effects.find(function (f) { return f.kind === 'spellreflect'; });
+    if (srf && src.hp > 0 && st.rnd() < srf.chance) {
+      emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, immune: true, school: school }); log(st, tgt.name + ': «' + srf.name + '» отражает заклинание', 'bad');
+      damage(st, tgt, src, 1, { type: 'magic', refl: true, noCrit: true, flat: amt, school: school }); return 0;
+    }
     if (st.pal) amt *= paladinDmgMod(st, src, tgt, opt, type, school); /* ауры, благословения, печати и таланты паладина (227) */
     const sres = school && !opt.pure ? resistRoll(st, resistOf(tgt, school), src.level) : 0;
     if (sres) amt *= 1 - sres;

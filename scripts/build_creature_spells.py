@@ -45,12 +45,13 @@ DB_SNAPSHOT = ROOT / 'scripts' / 'data' / 'vmangos-creature-ai.json'
 SPELL_BUILD = '1.15.9.71313'
 SPELL_TABLES = 'https://wago.tools/db2/<table>/csv?build=' + SPELL_BUILD
 SNAPSHOT = ROOT / 'scripts' / 'data' / 'classic-creature-spell-misc.json'
+ICONS = ROOT / 'scripts' / 'data' / 'creature-spell-icons.json'  # Wowhead Classic icon of every snapshotted spell (--icons fetches the missing ones)
 CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
 QUEST_FIGHTS = ROOT / 'src' / 'generated' / 'quest-fights.json'
 QUEST_DATA = ROOT / 'src' / 'generated' / 'quest-data.json'
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19); the enemies of other zones keep the old skills.
-ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood']
+ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route']
 NOT_CREATURES = {'trainingDummy'}  # the training enemy of the tutorial (scripts/data/classic-creatures.json unmapped)
 
 # creature_spells castTarget and script target_type (ScriptCommands.h ScriptTarget).
@@ -64,8 +65,9 @@ SKIP_EVENTS = {7: 'evade (back home)', 33: 'victim rooted: movement only (no pos
 EVENT_FLAGS = {0x01: 'repeatable', 0x02: 'randomAction', 0x04: 'notCasting', 0x08: 'checkResult'}
 # Script commands (ScriptCommands.h): 15 cast, 47 flee, 44 set phase; the rest speak, emote or move and do not touch the fight.
 CMD_CAST, CMD_FLEE, CMD_PHASE = 15, 47, 44
-CMD_REMOVE_AURA = 14  # only with a spell of ADAPTED (its aura is never on the creature)
-SKIP_COMMANDS = {0: 'talk', 1: 'emote', 20: 'movement', 39: 'start a generic script (their words: talk only, checked at export)'}
+CMD_REMOVE_AURA = 14  # removes the aura of a spell from the creature (with a spell of ADAPTED: skipped, its aura is never on the creature)
+SKIP_COMMANDS = {0: 'talk', 1: 'emote', 19: 'set equipment (looks only)', 20: 'movement', 39: 'start a generic script (their words: talk only, checked at export)',
+                 50: 'call for help (allies in range join the fight: in the game every enemy of the fight already fights)'}
 SCHOOLS = {1: 'phys', 2: 'holy', 4: 'fire', 8: 'nature', 16: 'frost', 32: 'shadow', 64: 'arcane'}
 DISPEL = {0: None, 1: 'magic', 2: 'curse', 3: 'disease', 4: 'poison'}
 POWERS = {0: 'mana', 1: 'rage', 3: 'energy'}  # spell_template.powerType. The rule is VMaNGOS (reference, owner 2026-12-20; RULES below):
@@ -94,13 +96,19 @@ AREA_AURA_PARTY = 35
 # Effects whose amount scales by EffectMultipleValue: health leech heals the caster by damage x it (Spell::EffectHealthLeech), power burn
 # deals mana burned x it (Spell::EffectPowerBurn).
 MULTIPLE_VALUE = {9, 62}
-AURA_TYPES = {3: 'dot', 7: 'fear', 8: 'hot', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 29: 'stat', 36: 'stance', 39: 'immune',
-              42: 'proc', 51: 'blockPct', 52: 'critPct', 67: 'disarm', 79: 'dealtPct', 87: 'takenPct', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
+AURA_TYPES = {3: 'dot', 7: 'fear', 8: 'hot', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
+              36: 'stance', 39: 'immune', 42: 'proc', 51: 'blockPct', 52: 'critPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
+              99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 IGNORED_AURAS = {4: 'dummy (a server script; Net Guard keeps the net on the target: no movement in the game)', 31: 'run speed (no movement in the game)', 33: 'run speed (no movement in the game)', 10: 'threat the creature causes (it holds no threat list of its own in the game)',
                  108: 'modifiers of player spells', 61: 'model scale (looks only)', 56: 'transform into another model (looks only: Fiend Fury)',
                  84: 'health regeneration: only players regenerate by it (Player::RegenerateHealth; Creature::RegenerateHealth does not read it)'}
 # SPELL_AURA_MOD_STAT misc: the stat (-1: all of them, Curse of Stalvan).
 STATS = {-1: 'all', 0: 'str', 1: 'agi', 2: 'sta', 3: 'int', 4: 'spi'}
+# SPELL_EFFECT_DUMMY (3) does what the server script of the spell does (VMaNGOS SpellEffects.cpp Spell::EffectDummy): spells it casts on the
+# target (by the target's gender: the game picks male), and spells whose dummy has no script there (nothing happens).
+EFFECT_INSTAKILL, EFFECT_DUMMY, EFFECT_INTERRUPT = 1, 3, 68
+DUMMY_CASTS = {3360: (10651, 10653)}  # Curse of the Eye: Curse of the Eye of the male or female model
+DUMMY_NONE = {3204: 'Sapper Explode: no dummy script in VMaNGOS SpellEffects.cpp'}
 IGNORED_EFFECTS = {80: 'combo points (only players have them)', 328: 'added after 1.12 (Classic Era client)'}
 # Errors of the VMaNGOS data, left out with the owner's decision (event of creature entry -> spell it casts by mistake).
 # How a spell of the data plays in our fight, the owner's decision (creature entry, spell -> why it is left out of the creature's skills;
@@ -233,6 +241,10 @@ def event_skills(events, entry):
                 if typ != 2:
                     raise SystemExit(f'creature {entry}: flee outside a health event ({ev["id"]})')
                 flee = {'hp': p[0], 'seekHelp': bool(c['datalong'])}
+            elif c['command'] == CMD_REMOVE_AURA:
+                if c['data_flags'] & 0x02 or c['target_type']:  # SF_GENERAL_SWAP_INITIAL_TARGETS / another target: only the creature itself
+                    raise SystemExit(f'creature {entry}: event {ev["id"]} removes an aura from another unit')
+                out.append(dict(base, via='event', flags=[], removeAura=c['datalong']))
             elif c['command'] == CMD_PHASE:
                 out.append(dict(base, via='event', flags=[], phase=c['datalong'], phaseMode=['set', 'add', 'sub'][c['datalong2']]))
             else:
@@ -300,6 +312,7 @@ def spell_ids_of(skills, snap=None):
                 todo.append(e['trigger'])
             if e['aura'] == 36 and e['misc'] in FORM_PASSIVE:
                 todo.append(FORM_PASSIVE[e['misc']])
+        todo += [x for x in DUMMY_CASTS.get(sid, ())]
     return seen
 
 
@@ -309,7 +322,18 @@ def typed_effects(sid, d, snap):
     out = []
     for e in d['effects']:
         pts = {'bp': e['bp'], 'die': e['die'], 'perLevel': e['perLevel']}
-        if e['effect'] in IGNORED_EFFECTS:
+        if e['effect'] in IGNORED_EFFECTS or (e['effect'] == EFFECT_DUMMY and sid in DUMMY_NONE):
+            continue
+        if e['effect'] == EFFECT_DUMMY and sid in DUMMY_CASTS:  # the spell its server script casts on the target (male model)
+            out.append({'type': 'trigger', 'spell': DUMMY_CASTS[sid][0]})
+            continue
+        if e['effect'] == EFFECT_INSTAKILL:
+            if e['targets'][0] != TARGET_SELF:
+                raise SystemExit(f'spell {sid}: instant kill of another unit')
+            out.append({'type': 'suicide'})  # Sapper Explode: the caster dies
+            continue
+        if e['effect'] == EFFECT_INTERRUPT:  # SPELL_EFFECT_INTERRUPT_CAST: the target's spell is interrupted, its school locked for the duration
+            out.append({'type': 'interrupt', 'secs': secs})
             continue
         if e['effect'] in (6, AREA_AURA_PARTY):  # SPELL_EFFECT_APPLY_AURA; the party aura of a wild creature lands on itself (AREA_AURA_PARTY)
             if e['effect'] == AREA_AURA_PARTY and e['targets'][0] != TARGET_SELF:
@@ -358,7 +382,13 @@ def typed_effects(sid, d, snap):
                 x.update(pts)
                 if d['stack'] > 1:
                     x['stacks'] = d['stack']
-            elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct', 'critPct'):
+            elif kind == 'absorb':  # SPELL_AURA_SCHOOL_ABSORB: absorbs damage of the school mask up to the amount (Moss Hide: physical)
+                if e['misc'] != 1:
+                    raise SystemExit(f'spell {sid}: absorb of school mask {e["misc"]} (only physical is handled)')
+                x.update(pts)
+            elif kind == 'spellReflect':  # SPELL_AURA_REFLECT_SPELLS: chance (amount %) to reflect a spell cast at the bearer (Ward of the Eye)
+                x.update(pts)
+            elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct', 'critPct', 'castSpeed'):
                 x.update(pts)
                 if kind == 'dmgDone':
                     x['charges'] = d['procCharges']
@@ -398,10 +428,12 @@ def summoned_enemy(sid, entry):
 
 def spell_target(sid, d):
     """Who the spell lands on (SpellEffect.ImplicitTarget): self, enemies around the caster (area), or the target it was cast at."""
-    t0 = {e['targets'][0] for e in d['effects'] if e['effect'] not in IGNORED_EFFECTS}
+    effs = [e for e in d['effects'] if e['effect'] not in IGNORED_EFFECTS and not (e['effect'] == EFFECT_DUMMY and sid in DUMMY_NONE)]
+    t0 = {e['targets'][0] for e in effs}
     if t0 <= {TARGET_SELF}:
         return 'self'
-    if all(e['targets'] == AREA_AROUND_CASTER for e in d['effects'] if e['effect'] not in IGNORED_EFFECTS):
+    effs = [e for e in effs if e['effect'] != EFFECT_INSTAKILL]  # the caster's own death goes with the area blast (Sapper Explode)
+    if all(e['targets'] == AREA_AROUND_CASTER for e in effs):
         return 'area'
     return 'target'
 
@@ -439,6 +471,28 @@ def all_skills(db, creatures, snap):
         extra |= more
 
 
+def spell_icon(sid, icons={}):
+    if not icons:
+        icons.update(json.loads(ICONS.read_text(encoding='utf-8'))['icons'])
+    if str(sid) not in icons:
+        raise SystemExit(f'spell {sid} has no icon in {ICONS.relative_to(ROOT)}: run python3 scripts/build_creature_spells.py --icons')
+    return icons[str(sid)]
+
+
+def fetch_icons():
+    """Icon names of the snapshotted spells that the icon file lacks, from the Wowhead Classic tooltip (curl: the proxy refuses Python's downloader)."""
+    import subprocess
+    data = json.loads(ICONS.read_text(encoding='utf-8'))
+    for sid in json.loads(SNAPSHOT.read_text(encoding='utf-8'))['spells']:
+        if sid not in data['icons']:
+            out = subprocess.run(['curl', '-s', '--max-time', '20', f'https://nether.wowhead.com/classic/tooltip/spell/{sid}?locale=0'], capture_output=True, text=True, check=True).stdout
+            icon = json.loads(out)['icon']
+            data['icons'][sid] = None if icon == 'classic_temp' else icon
+            print(f'spell {sid}: {icon} (vendor it: python3 scripts/icon_assets.py --fetch {icon})')
+    data['icons'] = dict(sorted(data['icons'].items(), key=lambda kv: int(kv[0])))
+    ICONS.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
 def build(db, snap, db_melee):
     creatures = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     zs, ids = all_skills(db, creatures, snap)
@@ -449,7 +503,7 @@ def build(db, snap, db_melee):
     spells = {}
     for sid in ids:
         d = snap[str(sid)]
-        spells[str(sid)] = {'name': d['name'], 'nameRu': d['nameRu'], 'cast': d['castMs'] / 1000, 'school': SCHOOLS.get(d['schoolMask'], 'phys'),
+        spells[str(sid)] = {'name': d['name'], 'nameRu': d['nameRu'], 'icon': spell_icon(sid), 'cast': d['castMs'] / 1000, 'school': SCHOOLS.get(d['schoolMask'], 'phys'),
                             'cost': {'power': POWERS[d['powerType']], 'amount': d['mana']}, 'range': d['range'], 'levels': d['levels'], 'dispel': DISPEL.get(d['dispel']),
                             'melee': d['defense'] == DEFENSE_MELEE, 'nextSwing': bool(d['attributes0'] & NEXT_SWING), 'lands': spell_target(sid, d),
                             'behind': d['behind'] or None, 'scales': bool(d['attributes0'] & SCALES_WITH_LEVEL) or None,
@@ -507,7 +561,10 @@ def main():
     parser.add_argument('--check', action='store_true', help='fail if the committed file differs from a fresh build')
     parser.add_argument('--spell-csv', help='directory with the client tables from wago.tools to refresh ' + str(SNAPSHOT.relative_to(ROOT)))
     parser.add_argument('--db', help='socket of a MariaDB with the VMaNGOS world database (database vm) to refresh ' + str(DB_SNAPSHOT.relative_to(ROOT)))
+    parser.add_argument('--icons', action='store_true', help='fetch the Wowhead Classic icon names the icon file lacks into ' + str(ICONS.relative_to(ROOT)))
     args = parser.parse_args()
+    if args.icons:
+        fetch_icons()
     if args.spell_csv and not args.db:
         raise SystemExit('--spell-csv needs --db: the spell numbers come from the VMaNGOS spell_template')
     extra = set()

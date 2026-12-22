@@ -12,7 +12,7 @@
    "migrations": "sql/migrations/*_world.sql",
    "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"
   },
-  "retrieved": "2026-12-21"
+  "retrieved": "2026-12-22"
  },
  "warriorMeleeDamage": [
   1.57945,

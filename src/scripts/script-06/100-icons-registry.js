@@ -49,7 +49,7 @@
     /* Владелец 2026-12-09: Моргант — человек-чернокнижник, портрет мужчины-человека (не иконка способности). */
     morganth: 'achievement_character_human_male',
     /* Призывы Морганта (2026-12-20): суккуб — значок призыва суккуба, как Слуга Ильгалара — призыва демона Бездны; Прислужник (нежить) — портрет нежити, как у других мертвецов. */
-    morganthSuccubus: 'spell_shadow_summonsuccubus', morganthMinion: 'achievement_character_undead_male', elizaGuard: 'achievement_character_undead_male', morbentFel: 'spell_shadow_animatedead',
+    morganthSuccubus: 'spell_shadow_summonsuccubus', wt_balgarasVoid: 'spell_shadow_summonvoidwalker', morganthMinion: 'achievement_character_undead_male', elizaGuard: 'achievement_character_undead_male', morbentFel: 'spell_shadow_animatedead',
     dw_morladim: 'spell_shadow_raisedead', skeletalWarrior: 'spell_shadow_raisedead', skeletalMage: 'spell_shadow_raisedead', skeletalFiend: 'spell_shadow_raisedead', skeletalHorror: 'spell_shadow_raisedead', skeletalRaider: 'spell_shadow_raisedead', skeletalHealer: 'spell_shadow_raisedead', skeletalWarder: 'spell_shadow_raisedead',
     fleshEater: 'achievement_character_undead_male', fetidCorpse: 'achievement_character_undead_male', plagueSpreader: 'achievement_character_undead_male', insaneGhoul: 'achievement_character_undead_male',
     eliza: 'achievement_character_undead_female',
@@ -173,6 +173,26 @@
   });
   Object.keys(B.RACES).forEach(function(race) { registerAz(B.RACES[race].passive,'racepassive:'+race); });
   Object.keys(B.PETS).forEach(function(pet) { registerAz(B.PETS[pet].auto,'auto:pet:'+pet); });
+  /* Заклинания существ Classic (165): иконка Wowhead Classic каждого (scripts/data/creature-spell-icons.json, вшиты icon_assets.py) — ключ cspell:<id>.
+     Владелец 2026-12-22: «эмодзи надо убрать» — эффекты, умения и касты врагов показывают иконку заклинания. */
+  Object.keys(B.enemySkills.DATA.spells).forEach(function (id) {
+    const sp = B.enemySkills.DATA.spells[id], ic = sp.icon;
+    if (ic) AZ_ASSET_REGISTRY.assets['cspell:' + id] = { name: sp.nameRu || sp.name, icon: ic, url: 'https://wow.zamimg.com/images/wow/icons/large/' + ic + '.jpg', category: 'enemy', verified: true };
+  });
+  /* Ключ иконки заклинания существа: эффект с номером заклинания (f.spell) или умение/событие врага с id cs<номер>. */
+  /* Действия врагов без заклинания Classic (атака, бегство, отход, оглушение — события eskill с этими id): иконки WoW тех же действий. */
+  const FOE_ACT_ICON = { atk: ['Атака', 'inv_sword_04'], flee: ['Бегство', 'ability_rogue_sprint'], approach: ['Сближение', 'ability_rogue_sprint'], retreat: ['Отход', 'ability_rogue_feint'],
+    stun: ['Оглушён', 'spell_frost_stun'], root: ['Обездвижен', 'spell_nature_stranglevines'], bolt: ['Молния', 'spell_nature_lightning'], mcact: ['Под контролем', 'spell_shadow_shadowworddominate'] };
+  Object.keys(FOE_ACT_ICON).forEach(function (id) { const r = FOE_ACT_ICON[id]; AZ_ASSET_REGISTRY.assets['foeact:' + id] = { name: r[0], icon: r[1], url: 'https://wow.zamimg.com/images/wow/icons/large/' + r[1] + '.jpg', category: 'enemy', verified: true }; });
+  /* Ключ иконки действия врага: эффект с номером заклинания (f.spell), умение/событие с id cs<номер> или действие из FOE_ACT_ICON. */
+  function creatureSpellKey(x) {
+    if (!x) return null;
+    const id = typeof x.spell === 'number' ? x.spell : (/^cs(\d+)$/.exec(x.id || '') || [])[1];
+    if (id && AZ_ASSET_REGISTRY.assets['cspell:' + id]) return 'cspell:' + id;
+    return x.id && FOE_ACT_ICON[x.id] ? 'foeact:' + x.id : null;
+  }
+  /* Иконка действия врага (плашка хода, полоса, карточка): WoW, если есть, иначе прежний значок. */
+  function foeActIcon(x) { const k = creatureSpellKey(x); return k ? wowIcon({ name: x.name, icon: x.icon, azIconKey: k }) : (x && x.icon) || ''; }
   function azKey(d) { return d && (d.azIconKey || AZ_REFS.get(d)); }
   function wowIcon(d) {
     if(!d) return '';
