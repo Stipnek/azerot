@@ -16,10 +16,10 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 1. Owner «да» on the PR → green CI, squash merge (it publishes).
 2. Then druid and rogue (Э7) — owner 2026-12-22: classes go to other chats; the full check of everything goes to the work chat.
+3. Owner 2026-12-22: dungeon loot and drop rates «обязательно» as in WoW — PLAN LOOT-03 (its place in the queue is the owner's call); an optional difficulty modifier later (PLAN «Записано на будущее»), the easier Classic VanCleef stays.
 
 ## Open owner questions
 
 1. Off-hand weapons of eight more enemies (PLAN Х34): turn them on as in Classic?
-2. VanCleef is much easier now (two Blackguards once, no Backstab): accept as Classic or look in balance (item 6).
-3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
-4. Still open: PLAN Х24, Х25.
+2. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
+3. Still open: PLAN Х24, Х25.
