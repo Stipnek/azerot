@@ -260,7 +260,10 @@
    "entry": 397,
    "basis": "named"
   },
-  "elizaGuard": {"entry": 1871, "basis": "named"},
+  "elizaGuard": {
+   "entry": 1871,
+   "basis": "named"
+  },
   "morganthMinion": {
    "entry": 2531,
    "basis": "named"
@@ -676,6 +679,10 @@
   },
   "zzarcVul": {
    "entry": 300,
+   "basis": "named"
+  },
+  "wt_balgarasVoid": {
+   "entry": 8996,
    "basis": "named"
   }
  },

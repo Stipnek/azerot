@@ -8,6 +8,8 @@
       case 'armorbreak': return 'броня снижена, физический урон по цели выше';
       case 'taunt': return 'бьёт того, кто спровоцировал';
       case 'shield': return 'поглощает урон';
+      case 'spellreflect': return 'отражает заклинания (' + pc(f.chance || 1) + ')';
+      case 'castslow': return 'заклинания читаются на ' + pc(-(f.amt || 0)) + ' дольше';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
       case 'stun': return f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': секунды эффекта отнимаются от его хода' : 'пропускает ход';

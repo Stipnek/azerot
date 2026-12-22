@@ -135,8 +135,9 @@
       if (rep && k.repeat) x.next = now + foeRoll(st, k.repeat); else x.done = true;
     });
   }
-  /* Действие события: заклинание или смена фазы (CreatureEventAI SET_PHASE: 0 — поставить, 1 — прибавить, 2 — убавить). */
+  /* Действие события: заклинание, снятие своей ауры (REMOVE_AURA) или смена фазы (CreatureEventAI SET_PHASE: 0 — поставить, 1 — прибавить, 2 — убавить). */
   function foeAct(st, e, k, now, s) {
+    if (k.removeAura) { e.effects = (e.effects || []).filter(function (x) { return x.spell !== k.removeAura; }); return true; }
     if (k.phase === undefined) return foeTry(st, e, k, now, s);
     const f = e.foe; f.phase = k.phaseMode === 'set' ? k.phase : Math.max(0, f.phase + (k.phaseMode === 'add' ? k.phase : -k.phase));
     return true;
@@ -198,8 +199,9 @@
   }
   /* Заклинание по площади вокруг врага (Кольцо льда) — все герои и питомцы вплотную; остальное — по цели. */
   function foeLand(st, e, sp, t, spell) {
-    if (sp.lands === 'area') { alive(st.heroes).filter(function (h) { return foeMelee(e, h); }).forEach(function (h) { foeApply(st, e, sp, h, spell); }); return; }
-    foeApply(st, e, sp, t, spell);
+    if (sp.lands === 'area') alive(st.heroes).filter(function (h) { return foeMelee(e, h); }).forEach(function (h) { foeApply(st, e, sp, h, spell); });
+    else foeApply(st, e, sp, t, spell);
+    if (e.hp > 0 && sp.effects.some(function (x) { return x.type === 'suicide'; })) { log(st, e.name + ': «' + (sp.nameRu || sp.name) + '» — погибает сам', ''); kill(st, e); } /* Подрыв: заклинатель погибает */
   }
   /* Белый удар врага Classic (или умение «на следующий замах» вместо него); false — цель не вплотную (удара нет). */
   function foeSwing(st, e, now) {
@@ -313,6 +315,14 @@
           return;
         case 'stance': { const ps = foeSpell(x.passive); const m = {}; (ps ? ps.effects : []).forEach(function (y) { m[y.type] = 1 + foeAmount(st, e, ps, y) / 100; }); addEffect(t, { kind: 'fstance', dealt: m.dealtPct || 1, taken: m.takenPct || 1, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); return; }
         case 'proc': if (!e.foe.procs.some(function (p) { return p.spell === x.spell; })) e.foe.procs.push({ chance: x.chance, spell: x.spell, on: x.on }); return;
+        case 'absorb': addEffect(t, { kind: 'shield', school: 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон */
+        case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
+        case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
+        case 'interrupt': /* Classic: прерывает заклинание, которое цель читает, и запирает его школу. Каст героя приходит в его же ход, между ходами читается
+           только канал («Адаптации Classic»): удар по герою с каналом его срывает; запрет школы для ИИ классов — хвост плана */
+          if (hostile && t.chan) { log(st, e.name + ': «' + name + '» прерывает «' + t.chan.name + '» (' + t.name + ')', 'bad'); chanStop(st, t, true); }
+          return;
+        case 'suicide': return; /* после урона по всем целям — foeLand */
         case 'trigger': { const tr = foeSpell(x.spell); if (tr && tr.effects.length) foeApply(st, e, tr, tr.lands === 'self' ? e : t, x.spell); return; }
         case 'extraAttack': { const n = pts(); for (let i = 0; i < n && e.hp > 0; i++) { const v = enemyTarget(st, e); if (v) foeBlow(st, e, v, false); } return; }
         default: return;
@@ -431,7 +441,12 @@
       case 'armorPct': return 'броня цели ' + n + '% на ' + foeSecs(x.secs) + ' с';
       case 'atkSpeed': return p.min > 0 ? 'атакует быстрее на ' + p.min + '% на ' + foeSecs(x.secs) + ' с' : 'атака цели медленнее на ' + (-p.min) + '% на ' + foeSecs(x.secs) + ' с';
       case 'dot': return n + ' урона' + FOE_SCHOOL_RU[sp.school] + ' каждые ' + foeSecs(x.period) + ' с, ' + foeSecs(x.secs) + ' с' + (sp.dispel === 'poison' ? ' (яд)' : sp.dispel === 'disease' ? ' (болезнь)' : sp.dispel === 'magic' ? ' (магия)' : '');
-      case 'dmgDone': return x.charges ? 'следующий удар +' + n + ' урона' : 'каждый удар +' + n + ' урона, ' + foeSecs(x.secs) + ' с';
+      case 'dmgDone': return p.min < 0 ? 'физический урон цели ' + n + ', ' + foeSecs(x.secs) + ' с' : x.charges ? 'следующий удар +' + n + ' урона' : 'каждый удар +' + n + ' урона, ' + foeSecs(x.secs) + ' с';
+      case 'absorb': return 'поглощает ' + n + ' физического урона, ' + foeSecs(x.secs) + ' с';
+      case 'spellReflect': return 'отражает заклинания (' + n + '%), ' + foeSecs(x.secs) + ' с';
+      case 'castSpeed': return 'заклинания цели читаются на ' + (-p.min) + '% дольше, ' + foeSecs(x.secs) + ' с';
+      case 'interrupt': return 'прерывает поддерживаемое заклинание цели';
+      case 'suicide': return 'заклинатель погибает';
       case 'stance': { const ps = foeSpell(x.passive), y = ps && ps.effects[0]; return y ? 'наносит и получает на ' + (-CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min) + '% меньше урона' : ''; }
       case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную: ' : '% за удар: ') + (t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }
       case 'extraAttack': return n + ' дополнительных удара';
@@ -454,7 +469,7 @@
       case 'takenFlat': return 'цель получает +' + n + ' урона от каждого физического удара, ' + foeSecs(x.secs) + ' с';
       case 'apFlat': return 'сила атаки ' + n + ' на ' + foeSecs(x.secs) + ' с';
       case 'immune': return '';
-      case 'trigger': return '';
+      case 'trigger': { const t = sp.effects.length === 1 && foeSpell(x.spell); return t ? t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') : ''; } /* скрипт заклинания (Проклятие ока) */
       default: return '';
     }
   }

@@ -52,7 +52,9 @@
      scripts/build_classic_data.py, подсказки Wowhead Classic) — для часов хода они то же, что ранг заклинания с маной. */
   const CLASSIC_COOLDOWNS = __AZEROT_DATA_CLASSIC_COOLDOWNS__;
   function classicRankOf(h, skill) { const d = CLASSIC_SPELLS[skill]; return d ? CLASSIC.spellRank(d.ranks, h.level || 1) : CLASSIC_COOLDOWNS[skill] || null; }
-  function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? mageCast(h, skill, warlockCast(h, skill, r.cast || 0), r) : 0; } /* таланты и Транс Тьмы чернокнижника (229), таланты и Присутствие разума мага (226) */
+  function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? mageCast(h, skill, warlockCast(h, skill, r.cast || 0), r) * (r.channel ? 1 : 1 + castSlow(h)) : 0; } /* таланты и Транс Тьмы чернокнижника (229), таланты и Присутствие разума мага (226) */
+  /* Каст дольше от проклятий врагов Classic (Проклятие ока: +20%, SPELL_AURA_MOD_CASTING_SPEED; канал не меняется). */
+  function castSlow(h) { return (h.effects || []).reduce(function (a, x) { return x.kind === 'castslow' ? a + x.amt : a; }, 0); }
   function actionSeconds(h, skill) {
     if (OFF_GCD.indexOf(skill) !== -1 || NEXT_SWING.indexOf(skill) !== -1) return 0;
     return Math.max(Object.prototype.hasOwnProperty.call(ENERGY_COST, skill) ? GCD.energy : GCD.base, castSeconds(h, skill));
