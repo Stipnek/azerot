@@ -12,9 +12,10 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. Owner «да» on the Wetlands PR → open PR, green CI, merge squash (merge publishes).
-2. Then Hillsbrad (7 enemies), Alterac (16), dungeon bosses. `test_battle_turn_seconds_browser.py` «old enemy» is Alterac `al_contract` (move it when Alterac goes Classic).
-3. Owner 2026-12-22: after the enemies, the classes go to other chats (druid, rogue — Э7); the full check of everything goes to the work chat.
+1. Wetlands PR #173 (owner «да»): merge after green CI. Hillsbrad PR (7 enemies, no new effects; evidence enemy-skills-hillsbrad-2026-12-22.md) next.
+2. **Alterac** (16) is done but not pushed (patch in the scratchpad of the 2026-12-22 session, `alterac.patch`; redo from it or anew): generator — START_SCRIPT with melee/chase on (42/43), CREATURE_SPELLS 0 (`clearList`: Argus Shadow Mage stops casting at 30 %), events DEATH (6) and SPELLHIT (8: a Crushridge dying casts the dummy 9144, the Crushridge Warmonger enrages with 8269), SET_FACTION (22) skipped, stealth aura 16 ignored, focus power; engine 165 `foeDeath` (called from `kill`, 120), `clearList`; ESK2 old fields off 6 more bases (defiasThug, looter, pillager, trapper, starvingDireWolf, splinterFistWarrior); 2 node tests. **Blocker**: `test_battle_turn_seconds_browser.py` checks an «old enemy» turn on `al_contract`; after Alterac no quest fight has old enemies (only the Deadmines and 8 enemies of no quest fight) — move that check to a Deadmines fight (lobby: `#dm-map-entry`, `[data-dm-start]`, see `test_dungeon_lobby.py`) or do Alterac together with the dungeon bosses and drop the old-enemy display with them (owner's call).
+3. Then dungeon bosses (Deadmines: Rhahk'Zor, Sneed's Shredder, Sneed, Gilnid, Mr. Smite, Captain Greenskin, Cookie, VanCleef; `pirate`, `watchman`). `test_battle_turn_seconds_browser.py` «old enemy» is Alterac `al_contract` (move it when Alterac goes Classic).
+4. Owner 2026-12-22: after the enemies, the classes go to other chats (druid, rogue — Э7); the full check of everything goes to the work chat.
 
 ## Open owner questions
 

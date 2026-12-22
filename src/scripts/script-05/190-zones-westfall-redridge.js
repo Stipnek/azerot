@@ -1,15 +1,15 @@
   /* ---------- Западный край и Красногорье: враги и квесты уровней 9–17 ---------- */
   const SM = function (id, name, icon, text) { return { id: id, name: name, icon: icon, cd: 3, text: text || '170% урона цели' }; };
   Object.assign(ENEMIES, {
-    youngGoretusk: { name: 'Молодой кровоклык', icon: '🐗', hp: 370, atk: 50, armor: 0.12, spd: 95, ai: 'brute', skills: [SM('smash', 'Таран', '💨')] },
+    youngGoretusk: { name: 'Молодой кровоклык', icon: '🐗', hp: 370, atk: 50, armor: 0.12 },
     fleshripper: { name: 'Потрошитель плоти', icon: '🦅', hp: 290, atk: 56, armor: 0.0 },
     harvester: { name: 'Дозорный полей', icon: '🤖', hp: 480, atk: 46, armor: 0.30 },
     looter: { name: 'Грабитель Братства', icon: '🥷', hp: 350, atk: 56, armor: 0.12, spd: 104, ai: 'brute', skills: [SM('smash', 'Удар в бок', '🗡️')] },
     pillager: { name: 'Мародёр Братства', icon: '🗡️', hp: 480, atk: 66, armor: 0.18, spd: 100, ai: 'brute', skills: [SM('smash', 'Свирепый удар', '💢')] },
     trapper: { name: 'Охотник Братства', icon: '🏹', hp: 320, atk: 78, armor: 0.08, spd: 110, ai: 'brute', skills: [SM('smash', 'Меткий выстрел', '🏹')] },
     riverpawMiner: { name: 'Шахтер из стаи Речной Лапы', icon: '⛏️', hp: 360, atk: 54, armor: 0.12 },
-    murlocWarrior: { name: 'Мурлок-воин', icon: '🐸', hp: 410, atk: 58, armor: 0.08, spd: 102, ai: 'brute', skills: [SM('smash', 'Удар трезубцем', '🔱')] },
-    murlocNetter: { name: 'Мурлок-сетеметатель', icon: '🕸️', hp: 380, atk: 54, armor: 0.05, spd: 100, ai: 'netter', skills: [{ id: 'net', name: 'Сеть', icon: '🕸️', cd: 4, text: 'обездвиживает героя ближнего боя на 2 хода: он не может подойти и ударить' }] },
+    murlocWarrior: { name: 'Мурлок-воин', icon: '🐸', hp: 410, atk: 58, armor: 0.08 },
+    murlocNetter: { name: 'Мурлок-сетеметатель', icon: '🕸️', hp: 380, atk: 54, armor: 0.05 },
     murlocOracle: { name: 'Мурлок-оракул', icon: '🔮', hp: 330, atk: 70, armor: 0.05, spd: 104, ai: 'mystic', skills: [{ id: 'heal', name: 'Лечение', icon: '💚', cd: 3, text: 'Лечит раненого мурлока', cond: true }] },
     tarantula: { name: 'Тарантул', icon: '🕷️', hp: 340, atk: 52, armor: 0.05 },
     whelp: { name: 'Чёрный дракончик', icon: '🐲', hp: 460, atk: 66, armor: 0.15 },
