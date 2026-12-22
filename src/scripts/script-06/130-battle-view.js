@@ -128,11 +128,12 @@ const SPR = {};
     $('tokens').innerHTML = hs.map(function (h, i) { return tokHtml(h, heroPos(i)); }).join('') + st.pets.map(function (p) { return tokHtml(p, petPos(hs, p)); }).join('') + st.enemies.map(function (e, i) { return e.ghost ? '<div id="t-' + e.id + '" hidden><i class="tc"></i></div>' : tokHtml(e, foePos(i)); }).join('');
     st.heroes.concat(st.pets, st.enemies).forEach(bindTok);
     setTimeout(function () { if (st) relayout(); }, 80);
-    $('scene').innerHTML = sceneSvg(B.ENCOUNTERS[st.encounter].scene || 'forest');
+    sceneShow(); /* фон: карта зоны с местом боя в центре (240) */
     shownFoes = st.enemies.length;
   }
   function relayout() {
     if (!st || $('battle').hidden) return;
+    sceneMapFit(); /* фон по новому размеру сцены (240) */
     const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
     hs.forEach(function (h, i) { const t = toks[h.id]; if (t) { const p = heroPos(i); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     st.pets.forEach(function (pt) { const t = toks[pt.id]; if (t) { const p = petPos(hs, pt); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });

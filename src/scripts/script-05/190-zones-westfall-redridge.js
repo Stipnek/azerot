@@ -26,6 +26,6 @@
   });
   const EN = function (after) { return { after: after, every: 10, step: 0.15 }; };
   Object.assign(ENCOUNTERS, {
-    daily_wf_coast: { enrage: EN(120), name: 'Сети на Долгом береге', place: 'Долгий берег', scene: 'coast', type: 'group', size: 3, level: 15, daily: true, text: 'Мурлоки-сетеметатели снова ловят рыбаков у маяка', tip: 'Сеть держит бойцов ближнего боя на месте: стрелки и маги работают дальше.', enemies: ['murlocNetter', 'murlocWarrior', 'murlocOracle'] },
+    daily_wf_coast: { enrage: EN(120), name: 'Сети на Долгом береге', place: 'Долгий берег', type: 'group', size: 3, level: 15, daily: true, text: 'Мурлоки-сетеметатели снова ловят рыбаков у маяка', tip: 'Сеть держит бойцов ближнего боя на месте: стрелки и маги работают дальше.', enemies: ['murlocNetter', 'murlocWarrior', 'murlocOracle'] },
   });
 
