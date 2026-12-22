@@ -13,7 +13,7 @@ other = dict(hero, id='tw-other', name='Второй', armsTalents={'imprend': 1
 saved = {'chars': [hero, other], 'cur': hero['id'], 'compAll': False, 'allQ': False, 'sound': False}
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:%d/' % srv.server_port
+url = 'http://127.0.0.1:%d/?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 def enter(pg):
     pg.locator('#sel-enter').click(timeout=30000)
     pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)

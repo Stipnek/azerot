@@ -202,6 +202,7 @@
      кнопки x1–x8 её не меняют. Игроку этот адрес не показывается. */
   const TEST_SPEED = Math.min(256, Math.max(0, Number(new URLSearchParams(location.search).get('testspeed')) || 0));
   if (TEST_SPEED) speed = TEST_SPEED;
+  window.AZEROT_TEST_SPEED = TEST_SPEED; /* заставка входа в мир (script-03 enter) на тестовой скорости короче в N раз */
   document.querySelectorAll('[data-speed]').forEach(function (b) {
     b.addEventListener('click', function () {
       speed = TEST_SPEED || Number(b.dataset.speed);

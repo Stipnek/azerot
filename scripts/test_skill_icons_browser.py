@@ -7,7 +7,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory='preview'))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
-URL='http://127.0.0.1:%d/combined.html'%srv.server_port
+URL='http://127.0.0.1:%d/combined.html?testspeed=256'%srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 RACE={'warrior':'human','paladin':'dwarf','druid':'nelf','hunter':'dwarf','rogue':'gnome','priest':'human','mage':'gnome','warlock':'human'}
 SCAN="""()=>{const out=[];for(const t of ['main','passive','race']){const b=document.querySelector('#w-book [data-book-tab="'+t+'"]');if(!b)continue;b.click();
  document.querySelectorAll('#w-book .az-book-tile').forEach(n=>{if(!n.querySelector('.az-book-ic img'))out.push(n.querySelector('b').textContent+' ['+n.dataset.bookSkill+'] '+n.querySelector('.az-book-ic').textContent.trim())});}

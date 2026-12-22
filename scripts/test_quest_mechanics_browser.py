@@ -47,7 +47,7 @@ hero = {'id':'qm-browser','name':'Проводник','race':'human','cls':'warr
 saved = {'chars':[hero],'cur':hero['id'],'compAll':False,'allQ':False,'sound':False}
 server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
 threading.Thread(target=server.serve_forever,daemon=True).start()
-url = 'http://127.0.0.1:' + str(server.server_port) + '/'
+url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 checks = []
 def T(page, expr):
     return page.evaluate('()=>{const t=window.__qg;'+expr+'}')

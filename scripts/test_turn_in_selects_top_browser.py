@@ -29,7 +29,7 @@ hero = {'id': 'turnin-browser', 'name': 'Сдающий', 'race': 'human', 'cls'
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:' + str(server.server_port) + '/'
+url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
