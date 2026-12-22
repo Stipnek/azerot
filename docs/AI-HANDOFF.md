@@ -12,8 +12,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. Owner «да» on the Wetlands PR → open PR, green CI, merge squash (merge publishes).
-2. Then Hillsbrad (7 enemies), Alterac (16), dungeon bosses. `test_battle_turn_seconds_browser.py` «old enemy» is Alterac `al_contract` (move it when Alterac goes Classic).
+1. Wetlands PR #173 (owner «да»): merge after green CI. Hillsbrad PR (7 enemies, no new effects; evidence enemy-skills-hillsbrad-2026-12-22.md) next.
+2. Then Alterac (16), dungeon bosses. `test_battle_turn_seconds_browser.py` «old enemy» is Alterac `al_contract` (move it when Alterac goes Classic).
 3. Owner 2026-12-22: after the enemies, the classes go to other chats (druid, rogue — Э7); the full check of everything goes to the work chat.
 
 ## Open owner questions

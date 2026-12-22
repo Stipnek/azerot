@@ -28,7 +28,7 @@ const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.ene
 const t0 = ev => ev.find(x => x.t === 'turn').at;
 
 ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry; the data names its VMaNGOS source', () => {
-  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route']);
+  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad']);
   assert.match(DATA.source.world.repo, /brotalnia\/database/); assert.match(DATA.source.core.repo, /vmangos\/core/); assert.match(DATA.source.core.commit, /^[0-9a-f]{7,40}$/);
   for (const k of ['defiasBandit', 'defiasThug', 'garrick', 'goldtooth', 'hogger', 'koboldMiner', 'morgan', 'murloc', 'princess', 'riverpawOutrunner', 'riverpawRunt', 'stonetuskBoar', 'timberWolf'])
     assert.ok(ES.classicFoe(k), k);
@@ -42,7 +42,8 @@ ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry
     'nightbaneVileFang', 'nightbaneWeaver', 'plagueSpreader', 'pygmyVenomSpider', 'skeletalFiend', 'skeletalHealer', 'skeletalHorror', 'skeletalMage', 'skeletalRaider',
     'skeletalWarder', 'skeletalWarrior', 'splinterFistWarrior', 'stalvan', 'starvingDireWolf', 'zzarcVul', 'elizaGuard'])
     assert.ok(ES.classicFoe(k), k);
-  assert.equal(ES.classicFoe('hb_snapjaw'), null, 'Hillsbrad stays on the old skills until its PR');
+  for (const k of ['hb_coastrunner', 'hb_muckdweller', 'hb_oracle', 'hb_shorehunter', 'hb_siren', 'hb_snapjaw', 'hb_tidehunter'])
+    assert.ok(ES.classicFoe(k), k);
 });
 
 ok('no dead invented fields: a Classic enemy whose every clone is Classic has no old ai, spd, skills or phases in its zone file (ESK2)', () => {
@@ -65,7 +66,7 @@ ok('a Classic enemy: turn of 6 s, no invented skill, its bar lists only Classic 
   }
   assert.deepEqual(j(st.enemies.find(e => e.key === 'hogger').eskills.map(s => s.name)), ['Пронзенная броня', 'Удар головой', 'Стремительный напор']);
   assert.deepEqual(j(st.enemies.find(e => e.key === 'defiasThug').eskills), [], 'no skills in Classic: only white swings');
-  const old = arena(['hb_snapjaw'], 20).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'a Hillsbrad enemy keeps its skills');
+  const old = arena(['al_spy'], 36).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'an Alterac enemy keeps its skills');
 });
 
 ok('Unit::CalculateSpellDamage: points at the caster level, clamped to the spell levels', () => {
