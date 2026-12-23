@@ -23,7 +23,7 @@
   /* PLAY-11/12 (владелец, 27 ноября, вариант А): в учебном наборе (1–14) у бойцов ближнего боя основной урон — автоатака (55–65%), умения слабее;
      у кастеров главный урон — заклинание (75–85%), автоатака — слабый удар посохом вблизи вместо жезла. auto — множитель автоатаки.
      Подобрано scripts/sim_campaign.cjs и scripts/sim_early.cjs. Таблица открыта как Battle.neutralTraining.shape для симуляторов. */
-  const TRAINING_SHAPE = {warrior:{auto:3},paladin:{auto:3},rogue:{auto:3},hunter:{auto:3},druid:{auto:1},priest:{auto:1},mage:{auto:1},warlock:{auto:1}}; /* владелец 2026-12-13: учебного набора нет — множители умений ×0,5/×1,2 убраны, заклинания по рангам Classic; auto у героев Classic не действует (белые удары Classic); множитель питомца снят в Э7 К2 (тело Classic, 090) */
+  const TRAINING_SHAPE = {warrior:{auto:3},paladin:{auto:3},rogue:{auto:1},hunter:{auto:3},druid:{auto:1},priest:{auto:1},mage:{auto:1},warlock:{auto:1}}; /* владелец 2026-12-13: учебного набора нет — множители умений ×0,5/×1,2 убраны, заклинания по рангам Classic; auto у героев Classic не действует (белые удары Classic); множитель питомца снят в Э7 К2 (тело Classic, 090) */
   const TRAINING_STAFF = { name: AUTO_NAME.melee, icon: '🪵', type: 'phys' };
   /* Сила подобрана scripts/sim_early.cjs: с умеренными значениями кастеры против двух врагов близки к бойцам ближнего боя (основной вклад — сближение). */
   const TRAINING_WARDS = {
@@ -46,7 +46,7 @@
     if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'В начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
     return out;
   }
-  function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.concat(paladinAuraList(spec, training, level)) : cls === 'warlock' ? warlockPermanent(level) : cls === 'mage' ? magePermanent(training ? null : spec, level) : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
+  function permanentEffects(cls, spec, training, level) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.concat(paladinAuraList(spec, training, level)) : cls === 'warlock' ? warlockPermanent(level) : cls === 'mage' ? magePermanent(training ? null : spec, level) : cls === 'rogue' ? roguePermanent(level) : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
   function neutralTrainingAct(st,h) {
     const foes=alive(st.enemies),t=focusEnemy(st);if(!t)return;
     const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=manaCostOf(h,id);if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};
@@ -68,10 +68,6 @@
       case 'priest':
         if(!hasDot('Слово Тьмы: Боль')&&cast('swp',()=>{dot(st,h,t,'swp',0.5);emit(st,{t:'debuff',tgt:t.id});}))return;
         if(hit('mindblast',1.7,'magic'))return;hit('smiteh',1.2,'magic');return;
-      case 'rogue':
-        if(h.cp>=5){if(ready('eviscerate')){const n=h.cp;cast('eviscerate',()=>{h.cp=0;damage(st,h,t,0.5+0.4*n);});return;}if(h.skills.includes('eviscerate'))return;}
-        if(h.cp>=4&&!h.effects.some(f=>f.kind==='haste'&&f.name==='Мясорубка')&&h.skills.includes('sliceanddice')){if(ready('sliceanddice')){const n=h.cp;cast('sliceanddice',()=>{h.cp=0;addEffect(h,{kind:'haste',amt:0.30,turns:2+n,src:h.id,name:'Мясорубка',icon:SKILLS.sliceanddice.icon});emit(st,{t:'buff',tgt:h.id});});}return;}
-        cast('sinister',()=>{h.cp=Math.min(h.maxCp,h.cp+1);damage(st,h,t,1.3);});return;
     }
   }
 

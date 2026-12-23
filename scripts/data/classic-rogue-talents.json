@@ -1,0 +1,1433 @@
+{
+ "source": "Talent and TalentTab tables of the WoW Classic Era client, build 1.15.9.71313 (wago.tools db2 CSV); texts: Wowhead Classic tooltips (nether.wowhead.com/classic/tooltip/spell/<id>, locale 0), Season of Discovery notes \"[ S03 … : SoD text / Classic text]\" reduced to the Classic text",
+ "fetched": "2026-12-23",
+ "trees": {
+  "assn": 182,
+  "combat": 181,
+  "subt": 183
+ },
+ "talents": [
+  {
+   "id": 276,
+   "tree": "assn",
+   "tier": 1,
+   "column": 1,
+   "name": "Improved Eviscerate",
+   "ru": "Улучшенное потрошение",
+   "icon": "ability_rogue_eviscerate",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14162,
+     "text": "Improved Eviscerate Talent Requires Rogue Increases the damage done by your Eviscerate ability by 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 14163,
+     "text": "Improved Eviscerate Talent Requires Rogue Increases the damage done by your Eviscerate ability by 10%."
+    },
+    {
+     "rank": 3,
+     "spell": 14164,
+     "text": "Improved Eviscerate Talent Requires Rogue Increases the damage done by your Eviscerate ability by 15%."
+    }
+   ]
+  },
+  {
+   "id": 272,
+   "tree": "assn",
+   "tier": 1,
+   "column": 2,
+   "name": "Remorseless Attacks",
+   "ru": "Беспощадные атаки",
+   "icon": "ability_fiegndead",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14144,
+     "text": "Remorseless Attacks Talent Requires Rogue After killing an opponent that yields experience or honor, gives you a 20% increased critical strike chance on your next Sinister Strike, Backstab, Ambush, or Ghostly Strike. Lasts 20 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 14148,
+     "text": "Remorseless Attacks Talent Requires Rogue After killing an opponent that yields experience or honor, gives you a 40% increased critical strike chance on your next Sinister Strike, Backstab, Ambush, or Ghostly Strike. Lasts 20 sec."
+    }
+   ]
+  },
+  {
+   "id": 270,
+   "tree": "assn",
+   "tier": 1,
+   "column": 3,
+   "name": "Malice",
+   "ru": "Злоба",
+   "icon": "ability_racial_bloodrage",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14138,
+     "text": "Malice Talent Requires Rogue Increases your critical strike chance by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 14139,
+     "text": "Malice Talent Requires Rogue Increases your critical strike chance by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 14140,
+     "text": "Malice Talent Requires Rogue Increases your critical strike chance by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 14141,
+     "text": "Malice Talent Requires Rogue Increases your critical strike chance by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 14142,
+     "text": "Malice Talent Requires Rogue Increases your critical strike chance by 5%."
+    }
+   ]
+  },
+  {
+   "id": 273,
+   "tree": "assn",
+   "tier": 2,
+   "column": 1,
+   "name": "Ruthlessness",
+   "ru": "Жестокость",
+   "icon": "ability_druid_disembowel",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14156,
+     "text": "Ruthlessness Talent Requires Rogue Gives your finishing moves a 20% chance to add a combo point to your target. (Proc chance: 20%)"
+    },
+    {
+     "rank": 2,
+     "spell": 14160,
+     "text": "Ruthlessness Talent Requires Rogue Gives your finishing moves a 40% chance to add a combo point to your target. (Proc chance: 40%)"
+    },
+    {
+     "rank": 3,
+     "spell": 14161,
+     "text": "Ruthlessness Talent Requires Rogue Gives your finishing moves a 60% chance to add a combo point to your target. (Proc chance: 60%)"
+    }
+   ]
+  },
+  {
+   "id": 274,
+   "tree": "assn",
+   "tier": 2,
+   "column": 2,
+   "name": "Murder",
+   "ru": "Убийство",
+   "icon": "spell_shadow_deathscream",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14158,
+     "text": "Murder Talent Requires Rogue Increases all damage caused against Humanoid, Giant, Beast and Dragonkin targets by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 14159,
+     "text": "Murder Talent Requires Rogue Increases all damage caused against Humanoid, Giant, Beast and Dragonkin targets by 2%."
+    }
+   ]
+  },
+  {
+   "id": 277,
+   "tree": "assn",
+   "tier": 2,
+   "column": 4,
+   "name": "Improved Slice and Dice",
+   "ru": "Улучшенная мясорубка",
+   "icon": "ability_rogue_slicedice",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14165,
+     "text": "Improved Slice and Dice Talent Requires Rogue Increases the duration of your Slice and Dice ability by 15%."
+    },
+    {
+     "rank": 2,
+     "spell": 14166,
+     "text": "Improved Slice and Dice Talent Requires Rogue Increases the duration of your Slice and Dice ability by 30%."
+    },
+    {
+     "rank": 3,
+     "spell": 14167,
+     "text": "Improved Slice and Dice Talent Requires Rogue Increases the duration of your Slice and Dice ability by 45%."
+    }
+   ]
+  },
+  {
+   "id": 281,
+   "tree": "assn",
+   "tier": 3,
+   "column": 1,
+   "name": "Relentless Strikes",
+   "ru": "Неослабевающие удары",
+   "icon": "ability_warrior_decisivestrike",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14179,
+     "text": "Relentless Strikes Talent Requires Rogue Your finishing moves have a 20% chance per combo point to restore 25 energy."
+    }
+   ]
+  },
+  {
+   "id": 278,
+   "tree": "assn",
+   "tier": 3,
+   "column": 2,
+   "name": "Improved Expose Armor",
+   "ru": "Улучшенное ослабление доспеха",
+   "icon": "ability_warrior_riposte",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14168,
+     "text": "Improved Expose Armor Talent Requires Rogue Increases the armor reduced by your Expose Armor ability by 25%."
+    },
+    {
+     "rank": 2,
+     "spell": 14169,
+     "text": "Improved Expose Armor Talent Requires Rogue Increases the armor reduced by your Expose Armor ability by 50%."
+    }
+   ]
+  },
+  {
+   "id": 269,
+   "tree": "assn",
+   "tier": 3,
+   "column": 3,
+   "name": "Lethality",
+   "ru": "Смертоносность",
+   "icon": "ability_criticalstrike",
+   "prereq": [
+    {
+     "talent": 270,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14128,
+     "text": "Lethality Talent Requires Rogue Increases the critical strike damage bonus of your Sinister Strike, Gouge, Backstab, Ghostly Strike, and Hemorrhage abilities by 6%."
+    },
+    {
+     "rank": 2,
+     "spell": 14132,
+     "text": "Lethality Talent Requires Rogue Increases the critical strike damage bonus of your Sinister Strike, Gouge, Backstab, Ghostly Strike, and Hemorrhage abilities by 12%."
+    },
+    {
+     "rank": 3,
+     "spell": 14135,
+     "text": "Lethality Talent Requires Rogue Increases the critical strike damage bonus of your Sinister Strike, Gouge, Backstab, Ghostly Strike, and Hemorrhage abilities by 18%."
+    },
+    {
+     "rank": 4,
+     "spell": 14136,
+     "text": "Lethality Talent Requires Rogue Increases the critical strike damage bonus of your Sinister Strike, Gouge, Backstab, Ghostly Strike, and Hemorrhage abilities by 24%."
+    },
+    {
+     "rank": 5,
+     "spell": 14137,
+     "text": "Lethality Talent Requires Rogue Increases the critical strike damage bonus of your Sinister Strike, Gouge, Backstab, Ghostly Strike, and Hemorrhage abilities by 30%."
+    }
+   ]
+  },
+  {
+   "id": 682,
+   "tree": "assn",
+   "tier": 4,
+   "column": 2,
+   "name": "Vile Poisons",
+   "ru": "Тлетворные яды",
+   "icon": "ability_rogue_feigndeath",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16513,
+     "text": "Vile Poisons Talent Requires Rogue Increases the damage dealt by your poisons by 4% and gives your poisons an additional 8% chance to resist dispel effects."
+    },
+    {
+     "rank": 2,
+     "spell": 16514,
+     "text": "Vile Poisons Talent Requires Rogue Increases the damage dealt by your poisons by 8% and gives your poisons an additional 16% chance to resist dispel effects."
+    },
+    {
+     "rank": 3,
+     "spell": 16515,
+     "text": "Vile Poisons Talent Requires Rogue Increases the damage dealt by your poisons by 12% and gives your poisons an additional 24% chance to resist dispel effects."
+    },
+    {
+     "rank": 4,
+     "spell": 16719,
+     "text": "Vile Poisons Talent Requires Rogue Increases the damage dealt by your poisons by 16% and gives your poisons an additional 32% chance to resist dispel effects."
+    },
+    {
+     "rank": 5,
+     "spell": 16720,
+     "text": "Vile Poisons Talent Requires Rogue Increases the damage dealt by your poisons by 20% and gives your poisons an additional 40% chance to resist dispel effects."
+    }
+   ]
+  },
+  {
+   "id": 268,
+   "tree": "assn",
+   "tier": 4,
+   "column": 3,
+   "name": "Improved Poisons",
+   "ru": "Улучшенные яды",
+   "icon": "ability_poisons",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14113,
+     "text": "Improved Poisons Talent Requires Rogue Increases the chance to apply poisons to your target by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 14114,
+     "text": "Improved Poisons Talent Requires Rogue Increases the chance to apply poisons to your target by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 14115,
+     "text": "Improved Poisons Talent Requires Rogue Increases the chance to apply poisons to your target by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 14116,
+     "text": "Improved Poisons Talent Requires Rogue Increases the chance to apply poisons to your target by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 14117,
+     "text": "Improved Poisons Talent Requires Rogue Increases the chance to apply poisons to your target by 10%."
+    }
+   ]
+  },
+  {
+   "id": 280,
+   "tree": "assn",
+   "tier": 5,
+   "column": 2,
+   "name": "Cold Blood",
+   "ru": "Хладнокровие",
+   "icon": "spell_ice_lament",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14177,
+     "text": "Cold Blood Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Rogue When activated, increases the critical strike chance of your next Sinister Strike, Backstab, Ambush, or Eviscerate by 100%."
+    }
+   ]
+  },
+  {
+   "id": 279,
+   "tree": "assn",
+   "tier": 5,
+   "column": 3,
+   "name": "Improved Kidney Shot",
+   "ru": "Улучшенный удар по почкам",
+   "icon": "ability_rogue_kidneyshot",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14174,
+     "text": "Improved Kidney Shot Talent Requires Rogue While affected by your Kidney Shot ability, the target receives an additional 3% damage from all sources."
+    },
+    {
+     "rank": 2,
+     "spell": 14175,
+     "text": "Improved Kidney Shot Talent Requires Rogue While affected by your Kidney Shot ability, the target receives an additional 6% damage from all sources."
+    },
+    {
+     "rank": 3,
+     "spell": 14176,
+     "text": "Improved Kidney Shot Talent Requires Rogue While affected by your Kidney Shot ability, the target receives an additional 9% damage from all sources."
+    }
+   ]
+  },
+  {
+   "id": 283,
+   "tree": "assn",
+   "tier": 6,
+   "column": 2,
+   "name": "Seal Fate",
+   "ru": "Печать судьбы",
+   "icon": "spell_shadow_chilltouch",
+   "prereq": [
+    {
+     "talent": 280,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14186,
+     "text": "Seal Fate Talent Requires Rogue Your critical strikes from abilities that add combo points have a 20% chance to add an additional combo point. (Proc chance: 20%, 500ms cooldown)"
+    },
+    {
+     "rank": 2,
+     "spell": 14190,
+     "text": "Seal Fate Talent Requires Rogue Your critical strikes from abilities that add combo points have a 40% chance to add an additional combo point. (Proc chance: 40%, 500ms cooldown)"
+    },
+    {
+     "rank": 3,
+     "spell": 14193,
+     "text": "Seal Fate Talent Requires Rogue Your critical strikes from abilities that add combo points have a 60% chance to add an additional combo point. (Proc chance: 60%, 500ms cooldown)"
+    },
+    {
+     "rank": 4,
+     "spell": 14194,
+     "text": "Seal Fate Talent Requires Rogue Your critical strikes from abilities that add combo points have a 80% chance to add an additional combo point. (Proc chance: 80%, 500ms cooldown)"
+    },
+    {
+     "rank": 5,
+     "spell": 14195,
+     "text": "Seal Fate Talent Requires Rogue Your critical strikes from abilities that add combo points have a 100% chance to add an additional combo point. (500ms cooldown)"
+    }
+   ]
+  },
+  {
+   "id": 382,
+   "tree": "assn",
+   "tier": 7,
+   "column": 2,
+   "name": "Vigor",
+   "ru": "Неутомимость",
+   "icon": "spell_nature_earthbindtotem",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14983,
+     "text": "Vigor Talent Requires Rogue Increases your maximum Energy by 10."
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "tree": "combat",
+   "tier": 1,
+   "column": 1,
+   "name": "Improved Gouge",
+   "ru": "Улучшенный парализующий удар",
+   "icon": "ability_gouge",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13741,
+     "text": "Improved Gouge Talent Requires Rogue Increases the effect duration of your Gouge ability by 0.5 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 13793,
+     "text": "Improved Gouge Talent Requires Rogue Increases the effect duration of your Gouge ability by 1 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 13792,
+     "text": "Improved Gouge Talent Requires Rogue Increases the effect duration of your Gouge ability by 1.5 sec."
+    }
+   ]
+  },
+  {
+   "id": 201,
+   "tree": "combat",
+   "tier": 1,
+   "column": 2,
+   "name": "Improved Sinister Strike",
+   "ru": "Улучшенный коварный удар",
+   "icon": "spell_shadow_ritualofsacrifice",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13732,
+     "text": "Improved Sinister Strike Talent Requires Rogue Reduces the Energy cost of your Sinister Strike ability by 3."
+    },
+    {
+     "rank": 2,
+     "spell": 13863,
+     "text": "Improved Sinister Strike Talent Requires Rogue Reduces the Energy cost of your Sinister Strike ability by 5."
+    }
+   ]
+  },
+  {
+   "id": 186,
+   "tree": "combat",
+   "tier": 1,
+   "column": 3,
+   "name": "Lightning Reflexes",
+   "ru": "Молниеносные рефлексы",
+   "icon": "spell_nature_invisibilty",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13712,
+     "text": "Lightning Reflexes Talent Requires Rogue Increases your Dodge chance by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 13788,
+     "text": "Lightning Reflexes Talent Requires Rogue Increases your Dodge chance by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 13789,
+     "text": "Lightning Reflexes Talent Requires Rogue Increases your Dodge chance by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 13790,
+     "text": "Lightning Reflexes Talent Requires Rogue Increases your Dodge chance by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 13791,
+     "text": "Lightning Reflexes Talent Requires Rogue Increases your Dodge chance by 5%."
+    }
+   ]
+  },
+  {
+   "id": 202,
+   "tree": "combat",
+   "tier": 2,
+   "column": 1,
+   "name": "Improved Backstab",
+   "ru": "Улучшенный удар в спину",
+   "icon": "ability_backstab",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13733,
+     "text": "Improved Backstab Talent Requires Rogue Increases the critical strike chance of your Backstab ability by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 13865,
+     "text": "Improved Backstab Talent Requires Rogue Increases the critical strike chance of your Backstab ability by 20%."
+    },
+    {
+     "rank": 3,
+     "spell": 13866,
+     "text": "Improved Backstab Talent Requires Rogue Increases the critical strike chance of your Backstab ability by 30%."
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "tree": "combat",
+   "tier": 2,
+   "column": 2,
+   "name": "Deflection",
+   "ru": "Отражение",
+   "icon": "ability_parry",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13713,
+     "text": "Deflection Talent Requires Rogue Increases your Parry chance by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 13853,
+     "text": "Deflection Talent Requires Rogue Increases your Parry chance by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 13854,
+     "text": "Deflection Talent Requires Rogue Increases your Parry chance by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 13855,
+     "text": "Deflection Talent Requires Rogue Increases your Parry chance by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 13856,
+     "text": "Deflection Talent Requires Rogue Increases your Parry chance by 5%."
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "tree": "combat",
+   "tier": 2,
+   "column": 3,
+   "name": "Precision",
+   "ru": "Точность",
+   "icon": "ability_marksmanship",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13705,
+     "text": "Precision Talent Requires Rogue Requires Melee Weapon Increases your chance to hit with melee weapons by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 13832,
+     "text": "Precision Talent Requires Rogue Requires Melee Weapon Increases your chance to hit with melee weapons by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 13843,
+     "text": "Precision Talent Requires Rogue Requires Melee Weapon Increases your chance to hit with melee weapons by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 13844,
+     "text": "Precision Talent Requires Rogue Requires Melee Weapon Increases your chance to hit with melee weapons by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 13845,
+     "text": "Precision Talent Requires Rogue Requires Melee Weapon Increases your chance to hit with melee weapons by 5%."
+    }
+   ]
+  },
+  {
+   "id": 204,
+   "tree": "combat",
+   "tier": 3,
+   "column": 1,
+   "name": "Endurance",
+   "ru": "Закалка",
+   "icon": "spell_shadow_shadowward",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13742,
+     "text": "Endurance Talent Requires Rogue Reduces the cooldown of your Sprint and Evasion abilities by 45 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 13872,
+     "text": "Endurance Talent Requires Rogue Reduces the cooldown of your Sprint and Evasion abilities by 1.5 min."
+    }
+   ]
+  },
+  {
+   "id": 301,
+   "tree": "combat",
+   "tier": 3,
+   "column": 2,
+   "name": "Riposte",
+   "ru": "Ответный удар",
+   "icon": "ability_warrior_challange",
+   "prereq": [
+    {
+     "talent": 187,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14251,
+     "text": "Riposte Talent 10 Energy Melee Range Instant <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Rogue A strike that becomes active after parrying an opponent's attack. This attack deals 150% weapon damage and disarms the target for 6 sec."
+    }
+   ]
+  },
+  {
+   "id": 222,
+   "tree": "combat",
+   "tier": 3,
+   "column": 4,
+   "name": "Improved Sprint",
+   "ru": "Улучшенный спринт",
+   "icon": "ability_rogue_sprint",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13743,
+     "text": "Improved Sprint Talent Requires Rogue Gives a 50% chance to remove all movement impairing effects when you activate your Sprint ability."
+    },
+    {
+     "rank": 2,
+     "spell": 13875,
+     "text": "Improved Sprint Talent Requires Rogue Gives a 100% chance to remove all movement impairing effects when you activate your Sprint ability."
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "tree": "combat",
+   "tier": 4,
+   "column": 1,
+   "name": "Improved Kick",
+   "ru": "Улучшенный пинок",
+   "icon": "ability_kick",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13754,
+     "text": "Improved Kick Talent Requires Rogue Gives your Kick ability a 50% chance to silence the target for 2 sec. (Proc chance: 50%)"
+    },
+    {
+     "rank": 2,
+     "spell": 13867,
+     "text": "Improved Kick Talent Requires Rogue Gives your Kick ability a 100% chance to silence the target for 2 sec."
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "tree": "combat",
+   "tier": 4,
+   "column": 2,
+   "name": "Dagger Specialization",
+   "ru": "Специализация на кинжалах",
+   "icon": "inv_weapon_shortblade_05",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13706,
+     "text": "Dagger Specialization Talent Requires Rogue Increases your chance to get a critical strike with Daggers by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 13804,
+     "text": "Dagger Specialization Talent Requires Rogue Increases your chance to get a critical strike with Daggers by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 13805,
+     "text": "Dagger Specialization Talent Requires Rogue Increases your chance to get a critical strike with Daggers by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 13806,
+     "text": "Dagger Specialization Talent Requires Rogue Increases your chance to get a critical strike with Daggers by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 13807,
+     "text": "Dagger Specialization Talent Requires Rogue Increases your chance to get a critical strike with Daggers by 5%."
+    }
+   ]
+  },
+  {
+   "id": 221,
+   "tree": "combat",
+   "tier": 4,
+   "column": 3,
+   "name": "Dual Wield Specialization",
+   "ru": "Специализация на бое двумя оружиями",
+   "icon": "ability_dualwield",
+   "prereq": [
+    {
+     "talent": 181,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13715,
+     "text": "Dual Wield Specialization Talent Requires Rogue Increases the damage done by your offhand weapon by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 13848,
+     "text": "Dual Wield Specialization Talent Requires Rogue Increases the damage done by your offhand weapon by 20%."
+    },
+    {
+     "rank": 3,
+     "spell": 13849,
+     "text": "Dual Wield Specialization Talent Requires Rogue Increases the damage done by your offhand weapon by 30%."
+    },
+    {
+     "rank": 4,
+     "spell": 13851,
+     "text": "Dual Wield Specialization Talent Requires Rogue Increases the damage done by your offhand weapon by 40%."
+    },
+    {
+     "rank": 5,
+     "spell": 13852,
+     "text": "Dual Wield Specialization Talent Requires Rogue Increases the damage done by your offhand weapon by 50%."
+    }
+   ]
+  },
+  {
+   "id": 184,
+   "tree": "combat",
+   "tier": 5,
+   "column": 1,
+   "name": "Mace Specialization",
+   "ru": "Специализация на ударном оружии",
+   "icon": "inv_mace_01",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13709,
+     "text": "Mace Specialization Talent Requires Rogue Increases your skill with Maces by 1, and gives you a 1% chance to stun your target for 3 sec with a mace. (Proc chance: 1%)"
+    },
+    {
+     "rank": 2,
+     "spell": 13800,
+     "text": "Mace Specialization Talent Requires Rogue Increases your skill with Maces by 2, and gives you a 2% chance to stun your target for 3 sec with a mace. (Proc chance: 2%)"
+    },
+    {
+     "rank": 3,
+     "spell": 13801,
+     "text": "Mace Specialization Talent Requires Rogue Increases your skill with Maces by 3, and gives you a 3% chance to stun your target for 3 sec with a mace. (Proc chance: 3%)"
+    },
+    {
+     "rank": 4,
+     "spell": 13802,
+     "text": "Mace Specialization Talent Requires Rogue Increases your skill with Maces by 4, and gives you a 4% chance to stun your target for 3 sec with a mace. (Proc chance: 4%)"
+    },
+    {
+     "rank": 5,
+     "spell": 13803,
+     "text": "Mace Specialization Talent Requires Rogue Increases your skill with Maces by 5, and gives you a 6% chance to stun your target for 3 sec with a mace. (Proc chance: 6%)"
+    }
+   ]
+  },
+  {
+   "id": 223,
+   "tree": "combat",
+   "tier": 5,
+   "column": 2,
+   "name": "Blade Flurry",
+   "ru": "Шквал клинков",
+   "icon": "ability_warrior_punishingblow",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13877,
+     "text": "Blade Flurry Talent 25 Energy Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Rogue Increases your attack speed by 20%. In addition, attacks strike an additional nearby opponent. Lasts 15 sec."
+    }
+   ]
+  },
+  {
+   "id": 242,
+   "tree": "combat",
+   "tier": 5,
+   "column": 3,
+   "name": "Sword Specialization",
+   "ru": "Специализация на владении мечами",
+   "icon": "inv_sword_27",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13960,
+     "text": "Sword Specialization Talent Requires Rogue Gives you a 1% chance to get an extra attack on the same target after dealing damage with your Sword. (Proc chance: 1%, 200ms cooldown)"
+    },
+    {
+     "rank": 2,
+     "spell": 13961,
+     "text": "Sword Specialization Talent Requires Rogue Gives you a 2% chance to get an extra attack on the same target after dealing damage with your Sword. (Proc chance: 2%, 200ms cooldown)"
+    },
+    {
+     "rank": 3,
+     "spell": 13962,
+     "text": "Sword Specialization Talent Requires Rogue Gives you a 3% chance to get an extra attack on the same target after dealing damage with your Sword. (Proc chance: 3%, 200ms cooldown)"
+    },
+    {
+     "rank": 4,
+     "spell": 13963,
+     "text": "Sword Specialization Talent Requires Rogue Gives you a 4% chance to get an extra attack on the same target after dealing damage with your Sword. (Proc chance: 4%, 200ms cooldown)"
+    },
+    {
+     "rank": 5,
+     "spell": 13964,
+     "text": "Sword Specialization Talent Requires Rogue Gives you a 5% chance to get an extra attack on the same target after dealing damage with your Sword. (Proc chance: 5%, 200ms cooldown)"
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "tree": "combat",
+   "tier": 5,
+   "column": 4,
+   "name": "Fist Weapon Specialization",
+   "ru": "Специализация на кулачном оружии",
+   "icon": "inv_gauntlets_04",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13707,
+     "text": "Fist Weapon Specialization Requires Rogue Increases your chance to get a critical strike with Fist Weapons by 1%."
+    },
+    {
+     "rank": 2,
+     "spell": 13966,
+     "text": "Fist Weapon Specialization Requires Rogue Increases your chance to get a critical strike with Fist Weapons by 2%."
+    },
+    {
+     "rank": 3,
+     "spell": 13967,
+     "text": "Fist Weapon Specialization Requires Rogue Increases your chance to get a critical strike with Fist Weapons by 3%."
+    },
+    {
+     "rank": 4,
+     "spell": 13968,
+     "text": "Fist Weapon Specialization Requires Rogue Increases your chance to get a critical strike with Fist Weapons by 4%."
+    },
+    {
+     "rank": 5,
+     "spell": 13969,
+     "text": "Fist Weapon Specialization Requires Rogue Increases your chance to get a critical strike with Fist Weapons by 5%."
+    }
+   ]
+  },
+  {
+   "id": 1703,
+   "tree": "combat",
+   "tier": 6,
+   "column": 2,
+   "name": "Weapon Expertise",
+   "ru": "Оружейное мастерство",
+   "icon": "spell_holy_blessingofstrength",
+   "prereq": [
+    {
+     "talent": 223,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 30919,
+     "text": "Weapon Expertise Talent Requires Rogue Increases your skill with Sword, Fist and Dagger weapons by 3."
+    },
+    {
+     "rank": 2,
+     "spell": 30920,
+     "text": "Weapon Expertise Talent Requires Rogue Increases your skill with Sword, Fist and Dagger weapons by 5."
+    }
+   ]
+  },
+  {
+   "id": 1122,
+   "tree": "combat",
+   "tier": 6,
+   "column": 3,
+   "name": "Aggression",
+   "ru": "Агрессивность",
+   "icon": "ability_racial_avatar",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 18427,
+     "text": "Aggression Talent Requires Rogue Increases the damage of your Sinister Strike and Eviscerate abilities by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 18428,
+     "text": "Aggression Talent Requires Rogue Increases the damage of your Sinister Strike and Eviscerate abilities by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 18429,
+     "text": "Aggression Talent Requires Rogue Increases the damage of your Sinister Strike and Eviscerate abilities by 6%."
+    }
+   ]
+  },
+  {
+   "id": 205,
+   "tree": "combat",
+   "tier": 7,
+   "column": 2,
+   "name": "Adrenaline Rush",
+   "ru": "Выброс адреналина",
+   "icon": "spell_shadow_shadowworddominate",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13750,
+     "text": "Adrenaline Rush Talent Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Increases your Energy regeneration rate by 100% for 15 sec."
+    }
+   ]
+  },
+  {
+   "id": 241,
+   "tree": "subt",
+   "tier": 1,
+   "column": 2,
+   "name": "Master of Deception",
+   "ru": "Мастер маскировки",
+   "icon": "spell_shadow_charm",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13958,
+     "text": "Master of Deception Talent Requires Rogue Reduces the chance enemies have to detect you while in Stealth mode."
+    },
+    {
+     "rank": 2,
+     "spell": 13970,
+     "text": "Master of Deception Talent Requires Rogue Reduces the chance enemies have to detect you while in Stealth mode. More effective than Master of Deception (Rank 1)."
+    },
+    {
+     "rank": 3,
+     "spell": 13971,
+     "text": "Master of Deception Talent Requires Rogue Reduces the chance enemies have to detect you while in Stealth mode. More effective than Master of Deception (Rank 2)."
+    },
+    {
+     "rank": 4,
+     "spell": 13972,
+     "text": "Master of Deception Talent Requires Rogue Reduces the chance enemies have to detect you while in Stealth mode. More effective than Master of Deception (Rank 3)."
+    },
+    {
+     "rank": 5,
+     "spell": 13973,
+     "text": "Master of Deception Talent Requires Rogue Reduces the chance enemies have to detect you while in Stealth mode. More effective than Master of Deception (Rank 4)."
+    }
+   ]
+  },
+  {
+   "id": 261,
+   "tree": "subt",
+   "tier": 1,
+   "column": 3,
+   "name": "Opportunity",
+   "ru": "Правильный момент",
+   "icon": "ability_warrior_warcry",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14057,
+     "text": "Opportunity Talent Requires Rogue Increases the damage dealt when striking from behind with your Backstab, Garrote, or Ambush abilities by 4%."
+    },
+    {
+     "rank": 2,
+     "spell": 14072,
+     "text": "Opportunity Talent Requires Rogue Increases the damage dealt when striking from behind with your Backstab, Garrote, or Ambush abilities by 8%."
+    },
+    {
+     "rank": 3,
+     "spell": 14073,
+     "text": "Opportunity Talent Requires Rogue Increases the damage dealt when striking from behind with your Backstab, Garrote, or Ambush abilities by 12%."
+    },
+    {
+     "rank": 4,
+     "spell": 14074,
+     "text": "Opportunity Talent Requires Rogue Increases the damage dealt when striking from behind with your Backstab, Garrote, or Ambush abilities by 16%."
+    },
+    {
+     "rank": 5,
+     "spell": 14075,
+     "text": "Opportunity Talent Requires Rogue Increases the damage dealt when striking from behind with your Backstab, Garrote, or Ambush abilities by 20%."
+    }
+   ]
+  },
+  {
+   "id": 1700,
+   "tree": "subt",
+   "tier": 2,
+   "column": 1,
+   "name": "Sleight of Hand",
+   "ru": "Ловкость рук",
+   "icon": "ability_rogue_feint",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 30892,
+     "text": "Sleight of Hand Talent Requires Rogue Reduces the chance you are critically hit by melee and ranged attacks by 1% and increases the threat reduction of your Feint ability by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 30893,
+     "text": "Sleight of Hand Talent Requires Rogue Reduces the chance you are critically hit by melee and ranged attacks by 2% and increases the threat reduction of your Feint ability by 20%."
+    }
+   ]
+  },
+  {
+   "id": 247,
+   "tree": "subt",
+   "tier": 2,
+   "column": 2,
+   "name": "Elusiveness",
+   "ru": "Неуловимость",
+   "icon": "spell_magic_lesserinvisibilty",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13981,
+     "text": "Elusiveness Talent Requires Rogue Reduces the cooldown of your Vanish and Blind abilities by 45 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 14066,
+     "text": "Elusiveness Talent Requires Rogue Reduces the cooldown of your Vanish and Blind abilities by 1.5 min."
+    }
+   ]
+  },
+  {
+   "id": 244,
+   "tree": "subt",
+   "tier": 2,
+   "column": 3,
+   "name": "Camouflage",
+   "ru": "Камуфляж",
+   "icon": "ability_stealth",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13975,
+     "text": "Camouflage Talent Requires Rogue Increases your speed while stealthed by 3% and reduces the cooldown of your Stealth ability by 1 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 14062,
+     "text": "Camouflage Talent Requires Rogue Increases your speed while stealthed by 6% and reduces the cooldown of your Stealth ability by 2 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 14063,
+     "text": "Camouflage Talent Requires Rogue Increases your speed while stealthed by 9% and reduces the cooldown of your Stealth ability by 3 sec."
+    },
+    {
+     "rank": 4,
+     "spell": 14064,
+     "text": "Camouflage Talent Requires Rogue Increases your speed while stealthed by 12% and reduces the cooldown of your Stealth ability by 4 sec."
+    },
+    {
+     "rank": 5,
+     "spell": 14065,
+     "text": "Camouflage Talent Requires Rogue Increases your speed while stealthed by 15% and reduces the cooldown of your Stealth ability by 5 sec."
+    }
+   ]
+  },
+  {
+   "id": 245,
+   "tree": "subt",
+   "tier": 3,
+   "column": 1,
+   "name": "Initiative",
+   "ru": "Инициатива",
+   "icon": "spell_shadow_fumble",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13976,
+     "text": "Initiative Talent Requires Rogue Gives you a 25% chance to add an additional combo point to your target when using your Ambush, Garrote, or Cheap Shot ability."
+    },
+    {
+     "rank": 2,
+     "spell": 13979,
+     "text": "Initiative Talent Requires Rogue Gives you a 50% chance to add an additional combo point to your target when using your Ambush, Garrote, or Cheap Shot ability."
+    },
+    {
+     "rank": 3,
+     "spell": 13980,
+     "text": "Initiative Talent Requires Rogue Gives you a 75% chance to add an additional combo point to your target when using your Ambush, Garrote, or Cheap Shot ability."
+    }
+   ]
+  },
+  {
+   "id": 303,
+   "tree": "subt",
+   "tier": 3,
+   "column": 2,
+   "name": "Ghostly Strike",
+   "ru": "Призрачный удар",
+   "icon": "spell_shadow_curse",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14278,
+     "text": "Ghostly Strike Talent 40 Energy Melee Range Instant <!--cooldownText-->20 sec cooldown<!--cooldownText--><!--baseCooldown:20 sec cooldown--> Requires Rogue Requires Melee Weapon A strike that deals 125% weapon damage and increases your chance to dodge by 15% for 7 sec. Awards 1 combo point."
+    }
+   ]
+  },
+  {
+   "id": 263,
+   "tree": "subt",
+   "tier": 3,
+   "column": 3,
+   "name": "Improved Ambush",
+   "ru": "Улучшенный внезапный удар",
+   "icon": "ability_rogue_ambush",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14079,
+     "text": "Improved Ambush Talent Requires Rogue Increases the critical strike chance of your Ambush ability by 15%."
+    },
+    {
+     "rank": 2,
+     "spell": 14080,
+     "text": "Improved Ambush Talent Requires Rogue Increases the critical strike chance of your Ambush ability by 30%."
+    },
+    {
+     "rank": 3,
+     "spell": 14081,
+     "text": "Improved Ambush Talent Requires Rogue Increases the critical strike chance of your Ambush ability by 45%."
+    }
+   ]
+  },
+  {
+   "id": 246,
+   "tree": "subt",
+   "tier": 4,
+   "column": 1,
+   "name": "Setup",
+   "ru": "Выучка",
+   "icon": "spell_nature_mirrorimage",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 13983,
+     "text": "Setup Talent Requires Rogue Gives you a 15% chance to add a combo point to your target after dodging their attack or fully resisting one of their spells. (Proc chance: 15%, 1s cooldown)"
+    },
+    {
+     "rank": 2,
+     "spell": 14070,
+     "text": "Setup Talent Requires Rogue Gives you a 30% chance to add a combo point to your target after dodging their attack or fully resisting one of their spells. (Proc chance: 30%, 1s cooldown)"
+    },
+    {
+     "rank": 3,
+     "spell": 14071,
+     "text": "Setup Talent Requires Rogue Gives you a 45% chance to add a combo point to your target after dodging their attack or fully resisting one of their spells. (Proc chance: 45%, 1s cooldown)"
+    }
+   ]
+  },
+  {
+   "id": 262,
+   "tree": "subt",
+   "tier": 4,
+   "column": 2,
+   "name": "Improved Sap",
+   "ru": "Улучшенное ошеломление",
+   "icon": "ability_sap",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14076,
+     "text": "Improved Sap Talent Requires Rogue Gives you a 30% chance to return to stealth mode after using your Sap ability. (Proc chance: 30%)"
+    },
+    {
+     "rank": 2,
+     "spell": 14094,
+     "text": "Improved Sap Talent Requires Rogue Gives you a 60% chance to return to stealth mode after using your Sap ability. (Proc chance: 60%)"
+    },
+    {
+     "rank": 3,
+     "spell": 14095,
+     "text": "Improved Sap Requires Rogue Gives you a 90% chance to return to stealth mode after using your Sap ability. (Proc chance: 90%)"
+    }
+   ]
+  },
+  {
+   "id": 1123,
+   "tree": "subt",
+   "tier": 4,
+   "column": 3,
+   "name": "Serrated Blades",
+   "ru": "Зазубренные клинки",
+   "icon": "inv_sword_17",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14171,
+     "text": "Serrated Blades Talent Requires Rogue Causes your attacks to ignore 0 of your target's Armor and increases the damage dealt by your Rupture ability by 10%. The amount of Armor reduced increases with your level."
+    },
+    {
+     "rank": 2,
+     "spell": 14172,
+     "text": "Serrated Blades Talent Requires Rogue Causes your attacks to ignore 0 of your target's Armor and increases the damage dealt by your Rupture ability by 20%. The amount of Armor reduced increases with your level."
+    },
+    {
+     "rank": 3,
+     "spell": 14173,
+     "text": "Serrated Blades Talent Requires Rogue Causes your attacks to ignore 0 of your target's Armor and increases the damage dealt by your Rupture ability by 30%. The amount of Armor reduced increases with your level."
+    }
+   ]
+  },
+  {
+   "id": 1701,
+   "tree": "subt",
+   "tier": 5,
+   "column": 1,
+   "name": "Heightened Senses",
+   "ru": "Обостренные чувства",
+   "icon": "ability_ambush",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 30894,
+     "text": "Heightened Senses Talent Requires Rogue Increases your Stealth detection and reduces the chance you are hit by spells and ranged attacks by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 30895,
+     "text": "Heightened Senses Talent Requires Rogue Increases your Stealth detection and reduces the chance you are hit by spells and ranged attacks by 4%. More effective than Heightened Senses (Rank 1)."
+    }
+   ]
+  },
+  {
+   "id": 284,
+   "tree": "subt",
+   "tier": 5,
+   "column": 2,
+   "name": "Preparation",
+   "ru": "Подготовка",
+   "icon": "spell_shadow_antishadow",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14185,
+     "text": "Preparation Talent Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Rogue When activated, this ability immediately finishes the cooldown on your other Rogue abilities."
+    }
+   ]
+  },
+  {
+   "id": 265,
+   "tree": "subt",
+   "tier": 5,
+   "column": 3,
+   "name": "Dirty Deeds",
+   "ru": "Грязные делишки",
+   "icon": "spell_shadow_summonsuccubus",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14082,
+     "text": "Dirty Deeds Talent Requires Rogue Reduces the Energy cost of your Cheap Shot and Garrote abilities by 10."
+    },
+    {
+     "rank": 2,
+     "spell": 14083,
+     "text": "Dirty Deeds Talent Requires Rogue Reduces the Energy cost of your Cheap Shot and Garrote abilities by 20."
+    }
+   ]
+  },
+  {
+   "id": 681,
+   "tree": "subt",
+   "tier": 5,
+   "column": 4,
+   "name": "Hemorrhage",
+   "ru": "Кровоизлияние",
+   "icon": "spell_shadow_lifedrain",
+   "prereq": [
+    {
+     "talent": 1123,
+     "rank": 3
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16511,
+     "text": "Hemorrhage Talent 35 Energy Melee Range Instant Requires Rogue Requires Melee Weapon An instant strike that damages the opponent and causes the target to hemorrhage, increasing any Physical damage dealt to the target by up to 3. Lasts 30 charges or 15 sec. Awards 1 combo point."
+    }
+   ]
+  },
+  {
+   "id": 1702,
+   "tree": "subt",
+   "tier": 6,
+   "column": 3,
+   "name": "Deadliness",
+   "ru": "Убойная сила",
+   "icon": "inv_weapon_crossbow_11",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 30902,
+     "text": "Deadliness Talent Requires Rogue Increases your Attack Power by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 30903,
+     "text": "Deadliness Talent Requires Rogue Increases your Attack Power by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 30904,
+     "text": "Deadliness Talent Requires Rogue Increases your Attack Power by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 30905,
+     "text": "Deadliness Talent Requires Rogue Increases your Attack Power by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 30906,
+     "text": "Deadliness Talent Requires Rogue Increases your Attack Power by 10%."
+    }
+   ]
+  },
+  {
+   "id": 381,
+   "tree": "subt",
+   "tier": 7,
+   "column": 2,
+   "name": "Premeditation",
+   "ru": "Умысел",
+   "icon": "spell_shadow_possession",
+   "prereq": [
+    {
+     "talent": 284,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 14183,
+     "text": "Premeditation Talent 20 yd range Instant <!--cooldownText-->2 min cooldown<!--cooldownText--><!--baseCooldown:2 min cooldown--> Requires Rogue Requires Stealth When used, adds 2 combo points to your target. You must add to or use those combo points within 10 sec or the combo points are lost."
+    }
+   ]
+  }
+ ]
+}

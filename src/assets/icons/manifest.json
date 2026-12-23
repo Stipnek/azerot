@@ -14,6 +14,10 @@
    "bytes": 1724,
    "sha256": "16e3b17de00c51fb8cb7372b667b12783d0407ea90953c4b43181831285282be"
   },
+  "ability_cheapshot": {
+   "bytes": 1860,
+   "sha256": "9073f5bd6ef439a01ae33563eb2a7ed7d221b315e1ccefbf2de9e1e9f8b6b8d8"
+  },
   "ability_criticalstrike": {
    "bytes": 2052,
    "sha256": "93a7fa9e7560e4142ea3942373ccbffa0db1bc7ad4b728903d4d27f460393bd9"
@@ -262,6 +266,14 @@
    "bytes": 1512,
    "sha256": "1a17ce482c0583df2d3c94e0acb07de2cb6d58b34e300cd8c8ecdb1cee520cae"
   },
+  "ability_rogue_garrote": {
+   "bytes": 1382,
+   "sha256": "2ceb5fbbc5c81c1f5fd31999c9d3d4d6e2179332ef0f21abddfa6f46efa3f892"
+  },
+  "ability_rogue_kidneyshot": {
+   "bytes": 2018,
+   "sha256": "d1291001e76fe774e33fc413e4fb0b68bf6cfed1f81826aa421b58c6964f43c9"
+  },
   "ability_rogue_rupture": {
    "bytes": 2078,
    "sha256": "0117c0d23d24a4f0dcd0553ef6bd2d249c415d38b132e8233b036f34655e0164"
@@ -277,6 +289,10 @@
   "ability_rogue_trip": {
    "bytes": 2164,
    "sha256": "5b47640ef027bc7f1ac1082292b09e41b2643ddb327e502844cf4c37a1b12e36"
+  },
+  "ability_sap": {
+   "bytes": 1702,
+   "sha256": "d9b15afa39a00efeecf50d25b9cfff1020acd78bd730346d163fdbec4034e7f7"
   },
   "ability_searingarrow": {
    "bytes": 1995,

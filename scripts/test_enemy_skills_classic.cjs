@@ -662,7 +662,7 @@ ok('A weapon in each hand (creature_equip_template of VMaNGOS): seven enemies st
 });
 
 ok('Captain Greenskin: Cleave hits his target and one more hero next to him; the harpoon poisons one minute', () => {
-  const st = room('dm_green'), e = st.enemies[0]; foesOnly(st); st.rnd = () => 0.5; e.near = '*'; e.approach = 0;
+  const st = room('dm_green'), e = st.enemies[0]; foesOnly(st); st.heroes.forEach(h => { h.effects = h.effects.filter(f => f.kind !== 'hidden'); }); /* the rogue has opened (Э7) */ st.rnd = () => 0.5; e.near = '*'; e.approach = 0;
   const before = st.heroes.map(h => h.hp); ES.apply(st, e, DATA.spells[5532], B.byId(st, st.heroes[0].id), 5532); assert.equal(st.heroes.filter((h, i) => h.hp < before[i]).length, 1, 'one target of the effect itself');
   assert.equal(DATA.spells[5532].effects[0].chain, 2);
   const cut = turnsUntil(st, e, x => !!ev0(x, 'cs5532'), 12), hit = new Set(cut.filter(x => x.t === 'dmg' && x.src === e.id && x.fx === DATA.spells[5532].nameRu).map(x => x.tgt)); assert.equal(hit.size, 2, 'two targets');

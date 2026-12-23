@@ -388,11 +388,12 @@ def build_outfits(texts, effects):
         return None
 
     def weapon_pool(cls, hand):
-        test = {'twoHand': lambda w: w in TWO_HAND, 'oneHand': lambda w: w not in TWO_HAND and w not in RANGED, 'ranged': lambda w: w in RANGED}[hand]
+        test = {'twoHand': lambda w: w in TWO_HAND, 'oneHand': lambda w: w not in TWO_HAND and w not in RANGED, 'ranged': lambda w: w in RANGED,
+                'dagger': lambda w: w == 'dagger'}[hand]
         kinds = {w for w in weapon_rule[cls] if w in WEAPON_SUBCLASS.values() and test(w)}
         profile = PROFILES[cls][0]
         return [r for r in items if r['class'] == '2' and WEAPON_SUBCLASS.get(int(r['subclass'])) in kinds and allowed(r, cls)
-                and int(r['delay']) > 0 and float(r['dmg_max1']) > 0 and (hand != 'oneHand' or int(r['InventoryType']) in (13, 21))
+                and int(r['delay']) > 0 and float(r['dmg_max1']) > 0 and (hand not in ('oneHand', 'dagger') or int(r['InventoryType']) in (13, 21))
                 and fits(item_stats(r), profile)] if kinds else None
 
     def dps(r):
@@ -421,7 +422,8 @@ def build_outfits(texts, effects):
                     evidence[(cls + ' ' + profile, level)] = picked
             base_armor[cls + '.' + profile] = rows
         base_weapons[cls] = {}
-        for hand in ('twoHand', 'oneHand', 'ranged'):
+        # Assassination and Subtlety rogues fight with daggers (Backstab and Ambush need one in the main hand); the ratios below do not read them.
+        for hand in ('twoHand', 'oneHand', 'ranged') + (('dagger',) if cls == 'rogue' else ()):
             pool = weapon_pool(cls, hand)
             if pool is None:
                 continue
@@ -805,6 +807,7 @@ def build_spells(texts, refresh=False):
             raise SystemExit(f'{skill}: no trainer rank')
         out[skill] = {'name': chain_name(tips[str(first)]['name']), 'mode': mode, 'ranks': ranks}
     out.update(build_hunter_spells())
+    out.update(build_rogue_spells())
     return out
 
 
@@ -1097,9 +1100,122 @@ def build_hunter_spells():
     return out
 
 
+# ---- Rogue (STAT-01 E7, rogue PR) ----
+# Ranks of the rogue's skills, as the hunter's above: rank 1 from the Talent table (scripts/data/classic-rogue-talents.json) or known at
+# level 1 (Sinister Strike, Eviscerate), the rest from the trainer (MaNGOS Zero npc_trainer); Instant Poison rank 1 is the class quest
+# «Poisons» (its tooltip's level 20). Energy, cooldown: the rank's Wowhead Classic tooltip. Numbers: the rank's client effects:
+#   combo  combo points given (328);   bonus + weapon  weapon damage plus N (121 normalized; 17 the weapon's own speed);
+#   pct    % of the weapon blow, the bonus included (31), alone: the weapon's own speed (Riposte, Ghostly Strike);
+#   hit    N damage without the weapon (2);   tick + period  a bleed (3);   threat (63);   dodge % (49);   haste % (138);   run % (31);
+#   taken  physical damage taken +N (14: Hemorrhage) and charges;   regen  energy regeneration +% (110: Adrenaline Rush).
+# Finishing moves give points[combo points - 1] from the tooltip («N points: ...»), checked against the client effect of one point.
+# A poison (Effect 24, an item): chance per strike and what it does, from the tooltip of the spell that makes it; stacks up to N.
+ROGUE_TALENTS = ROOT / 'scripts' / 'data' / 'classic-rogue-talents.json'
+ROGUE_SPELLS = {  # game skill: (Classic name, rank 1 when it is not taught by the trainer)
+    'sinister': ('Sinister Strike', 1752), 'eviscerate': ('Eviscerate', 2098), 'stealth': ('Stealth', None), 'backstab': ('Backstab', None),
+    'gouge': ('Gouge', None), 'evasion': ('Evasion', None), 'sprint': ('Sprint', None), 'sliceanddice': ('Slice and Dice', None), 'sap': ('Sap', None),
+    'kick': ('Kick', None), 'garrote': ('Garrote', None), 'exposearmor': ('Expose Armor', None), 'feint': ('Feint', None), 'ambush': ('Ambush', None),
+    'rupture': ('Rupture', None), 'vanish': ('Vanish', None), 'cheapshot': ('Cheap Shot', None), 'kidneyshot': ('Kidney Shot', None), 'blind': ('Blind', None),
+    'instantpoison': ('Instant Poison', 8681), 'deadlypoison': ('Deadly Poison', None), 'cripplingpoison': ('Crippling Poison', None),
+    'mindpoison': ('Mind-numbing Poison', None), 'woundpoison': ('Wound Poison', None),
+    'riposte': ('Riposte', 14251), 'flurry': ('Blade Flurry', 13877), 'adrenaline': ('Adrenaline Rush', 13750), 'coldblood': ('Cold Blood', 14177),
+    'ghostlystrike': ('Ghostly Strike', 14278), 'preparation': ('Preparation', 14185), 'hemorrhage': ('Hemorrhage', 16511), 'premeditation': ('Premeditation', 14183),
+}
+ROGUE_FINISHERS = {  # what one «N points: ...» line of the tooltip says
+    'eviscerate': r'(\d+)-(\d+) damage', 'rupture': r'(\d+) damage over (\d+) secs', 'sliceanddice': r'(\d+) seconds', 'exposearmor': r'(\d+) armor',
+    'kidneyshot': r'(\d+) seconds?',
+}
+ROGUE_POISONS = {
+    'instantpoison': (r'inflicts (\d+) to (\d+) Nature damage', ('min', 'max')), 'deadlypoison': (r'for (\d+) Nature damage over (\d+) sec', ('over', 'secs')),
+    'cripplingpoison': (r'movement speed by (\d+)% for (\d+) sec', ('slow', 'secs')), 'mindpoison': (r'casting time by (\d+)% for (\d+) sec', ('casting', 'secs')),
+    'woundpoison': (r'used on them by (\d+) for (\d+) sec', ('healing', 'secs')),
+}
+
+
+def rogue_numbers(skill, sid, misc, text):
+    """The numbers of one rogue rank (see ROGUE_SPELLS above)."""
+    out, m = {}, misc[str(sid)]
+    body = text.split('Requires level', 1)[-1]
+    if m['durationMs'] > 0:
+        out['secs'] = m['durationMs'] / 1000
+    if skill in ROGUE_POISONS:
+        pattern, keys = ROGUE_POISONS[skill]
+        r = re.search(pattern, body)
+        out.update({k: int(v) for k, v in zip(keys, r.groups())}, chance=int(re.search(r'(\d+)% chance', body).group(1)))
+        stacks = re.search(r'Stacks up to (\d+) times', body)
+        if stacks:
+            out['stacks'] = int(stacks.group(1))
+        return out
+    for e in m['effects']:
+        kind, aura, lo = int(e['Effect']), int(e['EffectAura']), int(e['EffectBasePoints']) + 1
+        if kind == 328:
+            out['combo'] = lo
+        elif kind in (121, 17):
+            out['bonus'], out['weapon'] = lo, 'normalized' if kind == 121 else 'real'
+        elif kind == 31:
+            out['pct'] = lo
+            out.setdefault('weapon', 'real')
+        elif kind == 2 and skill not in ROGUE_FINISHERS:
+            out['hit'] = lo
+        elif kind == 63:
+            out['threat'] = lo
+        elif kind == 6 and skill not in ROGUE_FINISHERS or aura == 138:
+            key = {3: 'tick', 49: 'dodge', 138: 'haste', 14: 'taken', 110: 'regen'}.get(aura) or ('run' if aura == 31 else None)
+            if key:
+                out[key] = lo
+            if aura == 3:
+                out['period'] = int(e['EffectAuraPeriod']) / 1000
+    if skill in ROGUE_FINISHERS:
+        points = [[int(x) for x in p] for p in re.findall(r'\d points? ?: ' + ROGUE_FINISHERS[skill], body) for p in [p if isinstance(p, tuple) else (p,)]]
+        if len(points) != 5:
+            raise SystemExit(f'{skill} {sid}: {len(points)} combo point lines: {body}')
+        out['points'] = [p if len(p) > 1 else p[0] for p in points]
+        first = m['effects'][0]
+        if skill == 'rupture':
+            out['period'] = int(first['EffectAuraPeriod']) / 1000
+        if skill != 'exposearmor':
+            out.pop('secs', None)
+    if skill == 'hemorrhage':
+        out['charges'] = int(re.search(r'Lasts (\d+) charges', body).group(1))
+    return out
+
+
+def build_rogue_spells():
+    """{skill: {name, mode: 'rogue', ranks: [{level, mana: 0, energy, cd, cast, rank, spell, ...numbers}]}}."""
+    trainers = json.loads(CLASS_TRAINERS_DATA.read_text(encoding='utf-8'))
+    misc = json.loads(PET_SPELL_MISC.read_text(encoding='utf-8'))['spells']
+    tips = {}
+    for path in (RESOURCE_TOOLTIPS, SPELL_TOOLTIPS, CLASS_TOOLTIPS):
+        tips.update(json.loads(path.read_text(encoding='utf-8'))['spells'])
+    for t in json.loads(ROGUE_TALENTS.read_text(encoding='utf-8'))['talents']:
+        tips.setdefault(str(t['ranks'][0]['spell']), {'name': t['name'], 'text': t['ranks'][0]['text']})
+    taught = {}
+    for teach, level in trainers['trainers']['rogue'].items():
+        sid = trainers['teach'][teach]
+        name = re.sub(r' (?:I|II|III|IV|V|VI)$', '', tips[str(sid)]['name'])  # Instant Poison II: a rank of its own name
+        taught.setdefault(name, []).append((level, sid))
+    out = {}
+    for skill, (name, first) in ROGUE_SPELLS.items():
+        chain = sorted(taught.get(name, []))
+        if first:
+            chain = [(20 if first == 8681 else 1, first)] + [c for c in chain if c[1] != first]
+        ranks = []
+        for i, (level, sid) in enumerate(chain, 1):
+            text = classic_text(tooltip_text(tips[str(sid)]['text']))
+            energy = re.search(r'(\d+) Energy', text)
+            r = dict(spell_rank({'text': text}, 'cost'), level=level, energy=int(energy.group(1)) if energy else 0, rank=i, spell=sid)
+            r.update(rogue_numbers(skill, sid, misc, text))
+            if skill in ROGUE_POISONS:
+                r['cast'] = 0  # the cast makes the vial out of combat; the strike applies it
+            ranks.append(r)
+        if not ranks or any(a['level'] >= b['level'] for a, b in zip(ranks, ranks[1:])):
+            raise SystemExit(f'{skill}: ranks not in level order: {chain}')
+        out[skill] = {'name': name, 'mode': 'rogue', 'ranks': ranks}
+    return out
+
+
 # Rage and energy abilities (owner 2026-12-13, 6 s turn budget, tail Х16): their Classic cooldown and cast time in seconds, from the
-# Wowhead Classic tooltip of rank 1 (cooldowns are the same for every rank). Game skill -> Classic spell id. Deadly Poison is left out:
-# in the game it is a stacking strike, in Classic a 3 s weapon coating applied out of combat.
+# Wowhead Classic tooltip of rank 1 (cooldowns are the same for every rank). Game skill -> Classic spell id. The rogue's: ROGUE_SPELLS.
 RESOURCE_SPELLS = {
     # warrior
     'charge': 100, 'heroicstrike': 78, 'revenge': 6572, 'shieldslam': 23922, 'taunt': 355, 'thunder': 6343, 'wall': 871, 'mortal': 12294,
@@ -1109,9 +1225,6 @@ RESOURCE_SPELLS = {
     'challshout': 1161, 'shieldbash': 72, 'intercept': 20252, 'berserkerrage': 18499, 'pummel': 6552, 'recklessness': 1719, 'battleshout': 6673,
     # druid in bear and cat form
     'maul': 6807, 'swipe': 779, 'roar': 6795, 'regen': 22842, 'shred': 5221, 'rake': 1822, 'rip': 1079, 'bite': 22568,
-    # rogue
-    'sinister': 1752, 'backstab': 53, 'eviscerate': 2098, 'sliceanddice': 5171, 'rupture': 1943, 'flurry': 13877, 'ambush': 8676,
-    'coldblood': 14177, 'vanish': 1856, 'preparation': 14185, 'evasion': 5277,
 }
 
 

@@ -5,14 +5,14 @@
 const assert = require('node:assert/strict');
 const B = require('./lib_engine_load.cjs')();
 const T = B.neutralTraining;
-const L1 = { warrior: ['heroicstrike'], paladin: ['holylight', 'crusader'], druid: ['wrath', 'htouch'], priest: ['lesserheal', 'smiteh', 'pwf'], mage: ['fireball', 'frostarmor', 'arcint'], hunter: ['raptor'], rogue: ['sinister', 'eviscerate'], warlock: ['shadowbolt', 'demonskin', 'immolate'] };
+const L1 = { warrior: ['heroicstrike'], paladin: ['holylight', 'crusader'], druid: ['wrath', 'htouch'], priest: ['lesserheal', 'smiteh', 'pwf'], mage: ['fireball', 'frostarmor', 'arcint'], hunter: ['raptor'], rogue: ['sinister', 'eviscerate', 'stealth'], warlock: ['shadowbolt', 'demonskin', 'immolate'] };
 for (const [cls, ids] of Object.entries(L1)) assert.deepEqual(JSON.parse(JSON.stringify(T.active(cls, 1))), ids, cls + ' level-1 Classic abilities');
 for (const cls of ['mage', 'priest', 'warlock']) {
   assert.equal(B.autoOf(cls, null).name, B.AUTO_NAME.melee); /* учебный посох — «Атака», как в Classic */ assert.ok(!B.autoOf(cls, null).ranged, cls + ' staff is melee');
   assert.equal(B.autoOf(cls, B.CLASSES[cls].def).name, B.AUTO_NAME.wand, cls + ' from 15 the spec auto-attack is unchanged');
 }
 // Damage share at level 2 against one enemy, 12 seeds: melee auto-attack is the main damage — 45-95%: on Classic numbers it is 0.7-0.9 at
-// level 2 (owner 2026-12-13: as in WoW; the paladin has no attack spell yet, Heroic Strike is rage-bound); casters with mana never swing the staff (auto share 0).
+// level 2 (owner 2026-12-13: as in WoW; the paladin has no attack spell yet, Heroic Strike is rage-bound); the rogue opens with 100 energy: two Sinister Strikes in the first turn of a short fight, 0.40; casters with mana never swing the staff (auto share 0).
 B.ENCOUNTERS.__early_t = { name: 't', place: 't', type: 'solo', size: 1, level: 2, enemies: ['koboldVermin'] };
 for (const cls of ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', 'mage', 'warlock']) {
   let auto = 0, all = 0;
@@ -22,7 +22,7 @@ for (const cls of ['warrior', 'paladin', 'rogue', 'hunter', 'druid', 'priest', '
     while (!st.over && g++ < 5000) for (const x of B.step(st)) if (x.t === 'dmg' && x.src === m.id && x.amt) { all += x.amt; if (x.auto) auto += x.amt; }
   }
   const share = auto / all, melee = ['warrior', 'paladin', 'rogue', 'hunter'].includes(cls);
-  assert.ok(melee ? share >= 0.45 && share <= 0.95 : share === 0, `${cls} auto-attack share ${share.toFixed(2)}`);
+  assert.ok(melee ? share >= (cls === 'rogue' ? 0.35 : 0.45) && share <= 0.95 : share === 0, `${cls} auto-attack share ${share.toFixed(2)}`);
 }
 delete B.ENCOUNTERS.__early_t;
 for (const cls of ['druid', 'priest', 'mage', 'warlock']) assert.equal(B.neutralTraining.shape[cls].skill, undefined, cls + ': no training spell multiplier (owner 2026-12-13)');

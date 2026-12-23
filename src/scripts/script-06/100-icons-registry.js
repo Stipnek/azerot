@@ -128,6 +128,27 @@
   AZ_ASSET_REGISTRY.assets["skill:piercinghowl"] = { name: "Пронзительный вой", icon: "spell_shadow_deathscream", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_deathscream.jpg', category: "active", verified: false };
   AZ_ASSET_REGISTRY.assets["talent:flurry"] = { name: "Шквал", icon: "ability_ghoulfrenzy", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_ghoulfrenzy.jpg', category: "passive", verified: false };
   AZ_ASSET_REGISTRY.assets["skill:sweeping"] = { name: "Размашистые удары", icon: "ability_rogue_slicedice", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_slicedice.jpg', category: "active", verified: false };
+  /* Разбойник 1.12 (Э7): иконки Classic, вендорятся scripts/icon_assets.py */
+  AZ_ASSET_REGISTRY.assets["skill:stealth"] = { name: "Незаметность", icon: "ability_stealth", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_stealth.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:gouge"] = { name: "Парализующий удар", icon: "ability_gouge", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_gouge.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:sprint"] = { name: "Спринт", icon: "ability_rogue_sprint", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_sprint.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:sap"] = { name: "Ошеломление", icon: "ability_sap", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_sap.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:kick"] = { name: "Пинок", icon: "ability_kick", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_kick.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:garrote"] = { name: "Гаррота", icon: "ability_rogue_garrote", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_garrote.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:exposearmor"] = { name: "Ослабление доспеха", icon: "ability_warrior_riposte", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_warrior_riposte.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:feint"] = { name: "Ложный выпад", icon: "ability_rogue_feint", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_feint.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:instantpoison"] = { name: "Быстродействующий яд", icon: "ability_poisons", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_poisons.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:cripplingpoison"] = { name: "Калечащий яд", icon: "ability_poisonsting", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_poisonsting.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:mindpoison"] = { name: "Дурманящий яд", icon: "spell_nature_nullifydisease", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_nature_nullifydisease.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:woundpoison"] = { name: "Нейтрализующий яд", icon: "ability_poisonsting", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_poisonsting.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:cheapshot"] = { name: "Подлый трюк", icon: "ability_cheapshot", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_cheapshot.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:kidneyshot"] = { name: "Удар по почкам", icon: "ability_rogue_kidneyshot", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_kidneyshot.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:blind"] = { name: "Ослепление", icon: "spell_shadow_mindsteal", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_mindsteal.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:riposte"] = { name: "Ответный удар", icon: "ability_warrior_challange", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_warrior_challange.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:adrenaline"] = { name: "Выброс адреналина", icon: "spell_shadow_shadowworddominate", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_shadowworddominate.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:ghostlystrike"] = { name: "Призрачный удар", icon: "spell_shadow_curse", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_curse.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:hemorrhage"] = { name: "Кровоизлияние", icon: "spell_shadow_lifedrain", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_lifedrain.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets["skill:premeditation"] = { name: "Умысел", icon: "spell_shadow_possession", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_possession.jpg', category: "active", verified: false };
   AZ_ASSET_REGISTRY.assets["auto:druid:bear"] = { name: B.AUTO_NAME.melee, icon: "ability_racial_bearform", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_racial_bearform.jpg', category: "auto", verified: false };
   const AZ_REFS = new WeakMap();
   function registerAz(obj,key) { if(obj && AZ_ASSET_REGISTRY.assets[key]) AZ_REFS.set(obj,key); }

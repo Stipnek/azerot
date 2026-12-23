@@ -5,7 +5,11 @@
       case 'dot': return f.ramp ? 'урон по времени, растёт с каждым ходом' : 'урон по времени';
       case 'hot': return 'лечение по времени';
       case 'wall': return 'получает на ' + pc(1 - f.mult) + ' меньше урона';
-      case 'armorbreak': return 'броня снижена, физический урон по цели выше';
+      case 'expose': return 'броня ниже на ' + Math.round(f.amt || 0);
+      case 'mhaste': return 'белые удары чаще на ' + pc(f.amt || 0);
+      case 'bflurry': return 'каждый удар задевает второго врага';
+      case 'adrenaline': return 'энергия восстанавливается вдвое быстрее';
+      case 'remorse': return 'шанс крита следующего удара +' + pc(f.amt || 0);
       case 'taunt': return 'бьёт того, кто спровоцировал';
       case 'shield': return 'поглощает урон';
       case 'spellreflect': return 'отражает заклинания (' + pc(f.chance || 1) + ')';
@@ -44,7 +48,7 @@
       case 'miss': return 'промахивается по ' + pc(f.amt || 0.3) + ' ударов';
       case 'bwrath': return 'наносит на 50% больше урона';
       case 'dodge': return 'шанс уклониться от удара врага +' + pc(f.amt || 0.35);
-      case 'coldblood': return 'следующий удар точно критует';
+      case 'coldblood': return 'следующий Коварный удар, Удар в спину, Внезапный удар или Потрошение — критический';
       case 'hidden': return 'враги не выбирают его целью, пока есть другие цели';
       case 'fstance': return [[f.dealt, 'наносит'], [f.taken, 'получает']].filter(function (x) { return x[0] !== 1; }).map(function (x) { return x[1] + ' на ' + pc(Math.abs(x[0] - 1)) + (x[0] > 1 ? ' больше' : ' меньше') + ' урона'; }).join(', ');
       case 'fopener': return 'первый удар сильнее на ' + pc(f.amt || 0);

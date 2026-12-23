@@ -5,6 +5,7 @@
      на 15–30, последнее на 30. Оружие — как в утверждённых правилах интегрированного воина (Размах 20, Казнь 24, Мощный удар 30). */
   function warlockUnlocks() { const o = {}; WARLOCK_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   function mageUnlocks() { const o = {}; MAGE_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
+  function rogueUnlocks() { const o = {}; ROGUE_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   function hunterUnlocks() { const o = {}; HUNTER_TRAINER.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
   const ABILITY_UNLOCKS = {
     /* TALENT-03: умения-таланты (Мощный удар щитом, Кровожадность, Жажда смерти, Смертельный удар) — только через таланты; на их место — умения тренера Classic. */
@@ -28,9 +29,8 @@
     'mage:fire': mageUnlocks(), 'mage:arcane': mageUnlocks(), 'mage:frost': mageUnlocks(),
     /* Охотник 1.12 (Э7): умения тренера Classic по уровню, одинаково у всех спеков (HUNTER_TRAINER в 010). */
     'hunter:mm': hunterUnlocks(), 'hunter:bm': hunterUnlocks(), 'hunter:surv': hunterUnlocks(),
-    'rogue:combat': { sinister: 1, eviscerate: 1, sliceanddice: 23, flurry: 30 },
-    'rogue:assn': { backstab: 1, rupture: 1, eviscerate: 1, deadlypoison: 23, coldblood: 30 },
-    'rogue:subt': { ambush: 1, sinister: 1, eviscerate: 20, vanish: 25, preparation: 30 },
+    /* Разбойник 1.12 (Э7): умения тренера Classic по уровню, одинаково у всех спеков (ROGUE_TRAINER в 010). */
+    'rogue:combat': rogueUnlocks(), 'rogue:assn': rogueUnlocks(), 'rogue:subt': rogueUnlocks(),
     /* Чернокнижник 1.12 (Э7): умения тренера Classic по уровню, одинаково у всех спеков (WARLOCK_TRAINER в 010). */
     'warlock:aff': warlockUnlocks(), 'warlock:demo': warlockUnlocks(), 'warlock:destro': warlockUnlocks(),
     'warrior:arms': { heroicstrike: 1, rend: 4, charge: 4, thunder: 6, hamstring: 8, bloodrage: 10, taunt: 10, sunder: 10, overpower: 12, demoshout: 14, revenge: 14, mockingblow: 16, disarm: 18, cleave: 20, retaliation: 20, intimshout: 22, execute: 24, challshout: 26, slam: 30, intercept: 30, berserkerrage: 32, whirlwind: 36, pummel: 38, recklessness: 50 }

@@ -60,6 +60,7 @@ ok('dual wield: the off hand swings at half damage; a white swing misses 19% mor
   near(hit(h, { auto: true }, 0), one * 1.5, 'main + half off');
   near(hit(h, {}, 0), 3 + ap / 14 * 1.7, 'ability: main hand only, dagger 1.7');
   const e = { side: 'enemy', level: 20 };
+  near(h.hitBonus, 0.05, 'Precision 5/5 of the combat line'); h.hitBonus = 0;
   near(B.missChance(h, e, 'phys', { auto: true }), 0.24, 'white swing'); near(B.missChance(h, e, 'phys', {}), 0.05, 'ability');
 });
 

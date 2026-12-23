@@ -223,8 +223,8 @@
     if (sp.nextSwing) { if (e.foe.queued) return false; e.foe.queued = k; return true; }
     foePay(e, sp, now);
     if (sp.cast > 0) {
-      e.foe.cast = { k: k, tgt: t.id, end: now + sp.cast };
-      emit(st, { t: 'eskill', src: e.id, id: 'cs' + k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), end: Math.round((st.secHold + sp.cast * (e.secRate || 1)) * 1000) / 1000 });
+      e.foe.cast = { k: k, tgt: t.id, end: now + sp.cast * (1 + castSlow(e)) }; /* castSlow — Дурманящий яд разбойника (224) */
+      emit(st, { t: 'eskill', src: e.id, id: 'cs' + k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), end: Math.round((st.secHold + sp.cast * (1 + castSlow(e)) * (e.secRate || 1)) * 1000) / 1000 });
       return true;
     }
     foeCast(st, e, k, s, t);
