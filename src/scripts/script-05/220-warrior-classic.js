@@ -142,6 +142,7 @@
   const WARRIOR_WALL_IMP = Object.freeze([3, 5]);
   const WARRIOR_RETALIATION = Object.freeze({ charges: 30 });
   const WARRIOR_REVENGE_STUN = 3, WARRIOR_MORTAL_HEALRED = 0.5;
+  const WARRIOR_HOWL = Object.freeze({ pct: 50, secs: 6 }); /* Пронзительный вой 12323 */
   const WARRIOR_TALENT_FX = Object.freeze({ impoverpower: 0.25, imphamstring: 0.05, boomingvoice: 0.10, impdemo: 0.08, impbattleshout: 0.05, impsunder: 1, impdisarm: 0.10, impshieldbash: 0.5, impBerserker: [5, 10] });
   function warriorTurn(st, h) {
     const foes = alive(st.enemies); if (!foes.length) return;
@@ -160,7 +161,11 @@
     const demoOff = function (e) { const f = e.effects.find(function (x) { return x.kind === 'demo'; }); return !f || f.ap < demoAp; };
     const has = function (s) { return h.skills.indexOf(s) !== -1 && (SHIELD_SKILLS.indexOf(s) === -1 || hasShield(h)); };
     const sk = function (s) { return has(s) && !h.cd[s] && canPayRage(h, s) && (s !== 'revenge' || h.revengeReady > 0) && (s !== 'overpower' || h.overpowerReady > 0); };
-    const spare = function (s, keep) { return sk(s) && h.rage >= rageCost(h, s) + (keep || 0); };
+    /* Боец с 40: ярость на Смертельный удар или Кровожадность держится всегда — Мощный удар и сбросы ярости берут только лишнее (как играют
+       в Classic); прерывания, рывок, спасение союзника и дешёвое Кровопускание запас не ждут. */
+    const main = tank ? null : has('mortal') ? 'mortal' : has('bloodthirst') ? 'bloodthirst' : null, mainRage = main ? (h.wt ? talentRageNeed(h, main) : RAGE_COST[main]) || 0 : 0;
+    const urgent = ['shieldbash', 'pummel', 'intercept', 'mockingblow', 'intimshout', 'piercinghowl', 'rend'];
+    const spare = function (s, keep) { return sk(s) && h.rage >= rageCost(h, s) + Math.max(keep || 0, s === main || urgent.indexOf(s) !== -1 ? 0 : mainRage); };
     const w = function (s, tgt, m, extra) { return damage(st, h, tgt, m, Object.assign({ weapon: true, skill: s }, extra || {})); };
     /* Э4: урон умений — число ранга Classic (rankHit, 120), множитель 1; Казнь — ярость сверх цены идёт в урон ранга. */
     const exec = function (tgt) { w('execute', tgt, 1, { extraRage: Math.max(0, (h.lastRageSpent || 0) - (h.wt ? talentRageNeed(h, 'execute') : RAGE_COST.execute)) }); };
@@ -206,6 +211,11 @@
     if (stunE && sk('concussion') && pct(h) < 0.6) { use(st, h, 'concussion'); warriorStun(st, h, stunE, 'concussion', secs('concussion'), 'control'); return; }
     /* Разоружение (676): урон существа в Classic не падает (Creature::UpdateDamagePhysical), запрещаются только умения с оружием, которых у
        врагов игры пока нет — ИИ его не применяет (владелец 2026-12-14, хвост Х21); умение остаётся в книге. */
+    /* Пронзительный вой (12323): бег врагов рядом −50% на 6 с — враг, который бежит к дальнему бойцу или лекарю, подходит на ход дольше (approachTurn, 160). */
+    if (spare('piercinghowl')) {
+      const runs = foes.filter(function (e) { return !heldByHeroes(e) && alive(st.heroes).some(function (x) { return approachComing(st, e, x); }); });
+      if (runs.length) { use(st, h, 'piercinghowl'); foes.forEach(function (e) { ui(e, 'slow', { amt: 0, move: true, slowPct: WARRIOR_HOWL.pct, sec: WARRIOR_HOWL.secs, desc: 'Бег медленнее на ' + WARRIOR_HOWL.pct + '%' }, 'piercinghowl'); }); return; }
+    }
     const caster = foes.filter(function (e) { return !e.boss && enemyCaster(e) && !hasEffOn(e, 'silence') && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (caster && spare('shieldbash', 10)) { use(st, h, 'shieldbash'); w('shieldbash', caster, 1, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { sec: secs('shieldbash') }, 'shieldbash'); return; } /* запрет школы 6 с (72); немота Улучшенного удара щитом 3 с короче его */
     /* Зуботычина (Classic 38): прерывание, когда Удар щитом недоступен или его нет (Оружие, Неистовство). */
@@ -253,7 +263,6 @@
       if (sk('mortal')) { use(st, h, 'mortal'); w('mortal', t, 1); if (t.hp > 0) addEffect(t, { kind: 'healred', amt: WARRIOR_MORTAL_HEALRED, stacks: 1, sec: secs('mortal'), src: h.id, name: 'Смертельный удар', icon: '💀' }); return; }
       if (sk('bloodthirst')) { use(st, h, 'bloodthirst'); w('bloodthirst', t, 1); const bh = resourceRank('bloodthirst', h.level).heals; addEffect(h, { kind: 'btheal', charges: bh.hits, amt: CLASSIC.rankAmount(bh.amount, h.level), sec: secs('bloodthirst'), src: h.id, name: 'Кровожадность', icon: '🩸' }); return; }
       if (multi && sk('whirlwind')) { ww(t, 0); return; }
-      /* Пронзительный вой (12323) в Classic только замедляет бег — без замедления атак (Х20) у него нет действия в бою, ИИ его не применяет. */
       if (sk('thunder') && multi) { thunder(t, 1); return; }
       if (sk('revenge')) { use(st, h, 'revenge'); w('revenge', t, 1); return; }
       if (!h.neutralTraining && h.rage >= 50 && spare('heroicstrike')) { use(st, h, 'heroicstrike'); w('heroicstrike', t, PROT_CFG.heroicMultiplier); return; } /* Classic: rage dump (шаг 3б: Смертельный удар и Кровожадность теперь с 40 — у спека сброс ярости не ждёт их; учебный набор без изменений) */

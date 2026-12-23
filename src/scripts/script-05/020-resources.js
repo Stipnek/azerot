@@ -18,7 +18,7 @@
   Object.keys(MANA_COST).forEach(function (k) { SKILLS[k].mana = MANA_COST[k]; });
 
   // Base Classic costs; Execute has an explicit project adaptation.
-  const PROT_CFG = Object.freeze({ heroicMultiplier: 1, revengeMultiplier: 1.2, reserve: 20, revengeTurns: 2, blockChance: 0.05, blockReduction: 0.30 });
+  const PROT_CFG = Object.freeze({ heroicMultiplier: 1, revengeMultiplier: 1.2, reserve: 20, revengeTurns: 2, blockChance: 0.05 });
   const RAGE_COST = Object.freeze({ charge: 0, heroicstrike: 15, revenge: 5, shieldslam: 20, taunt: 0, thunder: 20, wall: 0,
     mortal: 30, slam: 15, rend: 10, cleave: 20, execute: 15, bloodthirst: 30,
     whirlwind: 25, deathwish: 10, maul: 15, swipe: 20, roar: 0, regen: 0, demoroar: 10, bearenrage: 0, bash: 10, challroar: 15, bearcharge: 5, shieldblock: 10, concussion: 15, laststand: 0, piercinghowl: 10,

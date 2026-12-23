@@ -163,7 +163,7 @@
     rejuv: { o: 1, heal: true }, regrowth: { h: 1, o: 1 }, tranq: { h: 1, heal: true }, htouch: { h: 1.8 },
     smiteh: { d: 1.2 }, mindblast: { d: 1.7 }, swp: { o: 1.5 }, holyfire: { d: 2.0, o: 2.4 }, mindflay: { d: 1.2 }, holynova: { d: 0.5, h: 0.4 },
     starshards: { d: 1.5 }, lesserheal: { h: 0.7 }, pheal: { h: 1.2 }, greatheal: { h: 1.6 }, flashheal: { h: 0.9 }, renew: { o: 1.65, heal: true },
-    prayer: { h: 0.65 }, pws: { a: 1.9 },
+    prayer: { h: 0.65 }, pws: { a: 1.9 }, desperate: { h: 1 },
     holylight: { h: 1.6 }, flash: { h: 0.85 }, exorcism: { d: 2.2 }, hammer: { d: 2.0 }, holywrath: { d: 1.2 }, hshock: { d: 1.4, h: 1.3 },
     pconsecrate: { d: 0.45, o: 0.4 },
     arcshot: { d: 1.2 }, serpent: { o: 1 } /* Укус змеи — весь урон ранга за 15 с, мультипликатор эффекта 1 (228) */

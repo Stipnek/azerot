@@ -85,11 +85,11 @@ ok('resistance auras: one per spec (Holy Shadow 52, Retribution Frost 55, Protec
 ok('auras: Devotion adds armor; the aura goes when the paladin dies', () => {
   const ref = battle([{ cls: 'mage', spec: 'fire', level: 10, main: true }, { cls: 'warrior', spec: 'arms', level: 10 }]);
   const st = battle([{ cls: 'paladin', spec: 'ret', level: 10, main: true }, { cls: 'warrior', spec: 'arms', level: 10 }]);
-  assert.ok(st.heroes[1].armor > ref.heroes[1].armor, 'Devotion Aura: more armor');
+  assert.equal(st.heroes[1].armorValue - ref.heroes[1].armorValue, 160, 'Devotion Aura rank 2 (10): +160 armor');
   const p = st.heroes[0]; p.hp = 1; p.armor = 0; p.parryBase = 0; p.dodgeBase = 0; for (let i = 0; i < 20 && p.hp > 0; i++) B.creatureSchools.damage(st, st.enemies[0], p, 999, { type: 'phys', noMiss: true });
   assert.ok(p.hp <= 0, 'paladin down');
   assert.deepEqual(auras(st.heroes[1]), [], 'aura removed when the paladin dies');
-  assert.ok(Math.abs(st.heroes[1].armor - ref.heroes[1].armor) < 1e-9, 'armor back');
+  assert.equal(st.heroes[1].armorValue, ref.heroes[1].armorValue, 'armor back');
 });
 
 ok('blessings by role on the first paladin turn, no stacking from two paladins', () => {
@@ -98,7 +98,7 @@ ok('blessings by role on the first paladin turn, no stacking from two paladins',
   firstTurns(st, 12);
   const by = Object.fromEntries(st.heroes.filter(h => !h.pet).map(h => [h.cls, blessings(h)]));
   assert.deepEqual(by.warrior, ['bmight'], 'tank without Kings/Sanctuary: Might');
-  assert.deepEqual(by.hunter, ['bmight'], 'hunter: Might');
+  assert.deepEqual(by.hunter, ['bwisdom'], 'hunter: Wisdom (Might is melee attack power only in Classic)');
   assert.deepEqual(by.paladin, ['bmight'], 'Retribution paladin: Might');
   assert.deepEqual(by.mage, ['bwisdom'], 'caster: Wisdom');
   assert.deepEqual(by.priest, ['bwisdom'], 'healer: Wisdom');
@@ -153,6 +153,50 @@ ok('talents: three trees, tier 7 opens at 40 on the companion lines, lines valid
 ok('battles without a paladin do not switch the paladin hooks on', () => {
   assert.ok(!battle([{ cls: 'warrior', spec: 'arms', level: 20, main: true }, { cls: 'priest', spec: 'holy', level: 20 }]).pal);
   assert.ok(battle([{ cls: 'paladin', spec: 'ret', level: 20, main: true }]).pal);
+});
+
+ok('ranks of Classic: blessings, auras, seals and Holy Shield by the trainer level', () => {
+  const R = (id, l) => B.classic.spellRank(B.CLASSIC_SPELLS[id].ranks, l);
+  const at = (id, key, levels) => levels.map(l => R(id, l)[key]);
+  assert.deepEqual(plain(at('devotion', 'armor', [1, 10, 20, 30, 40, 50, 60])), [55, 160, 275, 390, 505, 620, 735]);
+  assert.deepEqual(plain(at('retaura', 'dmg', [16, 26, 36, 46, 56])), [5, 8, 12, 16, 20]);
+  assert.deepEqual(plain(at('bmight', 'ap', [4, 12, 22, 32, 42, 52])), [20, 35, 55, 85, 115, 155]);
+  assert.deepEqual(plain(at('bwisdom', 'mp5', [14, 24, 34, 44, 54])), [10, 15, 20, 25, 30]);
+  assert.deepEqual(plain(at('bsacrifice', 'share', [46, 54])), [45, 55]);
+  assert.deepEqual(plain(at('holyshield', 'dmg', [40, 50, 60])), [65, 95, 130]);
+  assert.deepEqual(plain(at('seallight', 'heal', [30, 40, 50, 60])), [39, 53, 76, 94]);
+  assert.deepEqual(plain(at('sealwisdom', 'gain', [38, 48, 58])), [50, 71, 90]);
+  assert.ok(R('sealwisdom', 38).mana > 50, 'the seal keeps its own mana cost');
+});
+
+ok('Might adds attack power, Wisdom mana per 5 s, Kings 10% of every attribute; an expired blessing leaves nothing behind', () => {
+  withCap(() => {
+    const st = battle([{ cls: 'paladin', spec: 'prot', level: 40, main: true, talents: plain(B.specTalents.rules('paladin', 'prot').line(40)) }, { cls: 'warrior', spec: 'arms', level: 40 }, { cls: 'mage', spec: 'fire', level: 40 }]);
+    const [p, w, m] = st.heroes, P = PC, snap = h => ({ hp: h.maxHp, mana: h.maxMana, ap: h.classic.ap, crit: h.crit, armor: h.armorValue, str: h.classic.stats.str, wis: h.palWisdom || 0 });
+    const w0 = snap(w), m0 = snap(m);
+    P.bless(st, p, w, 'bmight'); assert.equal(w.classic.ap, w0.ap + 85, 'Might rank 4 (32): +85 attack power'); assert.equal(w.maxHp, w0.hp);
+    P.bless(st, p, m, 'bwisdom'); assert.ok(Math.abs(m.palWisdom - 20 * 6 / 5 * m.manaUnit) < 1e-9, 'Wisdom rank 3 (34): 20 mana per 5 s');
+    P.bless(st, p, w, 'bkings'); assert.ok(Math.abs(w.classic.stats.str - w0.str * 1.1) < 1e-9); assert.ok(w.maxHp > w0.hp && w.crit > w0.crit);
+    for (const h of [w, m]) for (const f of h.effects.filter(x => x.kind === 'bless')) P.unbless(h, f);
+    const w1 = snap(w), m1 = snap(m); for (const k of Object.keys(w0)) { assert.ok(Math.abs(w1[k] - w0[k]) <= 1e-6, 'warrior ' + k + ' back'); assert.ok(Math.abs((m1[k] || 0) - (m0[k] || 0)) <= 1e-6, 'mage ' + k + ' back'); }
+  });
+});
+
+ok('Sanctuary takes 10 off every hit, Sacrifice moves 45 of a hit to the paladin', () => {
+  withCap(() => {
+    const st = battle([{ cls: 'paladin', spec: 'prot', level: 46, main: true }, { cls: 'warrior', spec: 'arms', level: 46 }]), [p, w] = st.heroes, e = st.enemies[0];
+    const hit = () => { const h0 = w.hp, p0 = p.hp; w.hp = w.maxHp; const a = w.hp; B.creatureSchools.damage(st, e, w, 1, { type: 'magic', school: 'holy', flat: 200, pure: true, noCrit: true, noMiss: true }); return [a - w.hp, p0 - p.hp, h0]; };
+    p.hp = p.maxHp; w.effects = w.effects.filter(f => f.kind !== 'bless'); const base = hit()[0];
+    PC.bless(st, p, w, 'bsanct'); assert.equal(base - hit()[0], B.classic.spellRank(B.CLASSIC_SPELLS.bsanct.ranks, 46).reduce);
+    w.effects.push({ kind: 'bsac', amt: 45, sec: 30, src: p.id, name: 'x', icon: 'x' }); const r = hit(); assert.equal(r[1], 45, 'the paladin takes 45');
+  });
+});
+
+ok('Blessing of Protection: a hurt ally under melee blows gets it', () => {
+  B.ENCOUNTERS.__bp = { name: 'b', place: 'b', type: 'group', size: 3, level: 25, enemies: ['skeletalHorror', 'skeletalHorror'] }; let k = 0;
+  for (let s = 0; s < 6; s++) { const st = battle([{ cls: 'paladin', spec: 'ret', level: 25, main: true, outfit: 1 }, { cls: 'mage', spec: 'fire', level: 25, outfit: 1 }], '__bp', s + 1), m = st.heroes[1]; let g = 0;
+    while (!st.over && g++ < 60) { if (m.hp > 0) m.hp = Math.round(m.maxHp * 0.25); st.enemies.forEach(e => { e.hp = e.maxHp; e.aggro = m.id; }); B.step(st); k += st.events.filter(e => e.t === 'skill' && e.skill === 'bprot').length; st.events.length = 0; } }
+  assert.ok(k > 0, 'cast ' + k);
 });
 
 console.log('paladin classic: ' + n + ' checks ok');

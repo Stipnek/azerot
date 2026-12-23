@@ -17,7 +17,7 @@ const SPELLS = B.CLASSIC_SPELLS, ANCHORS = B.CLASSIC_SPELL_ANCHORS, PARTS = B.CL
 const TIPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-spell-tooltips.json'), 'utf8')).spells;
 /* Э7: the hunter's, the warlock's and the mage's ranks also come from the class tooltips, the quest spells (Revive Pet) and the talent snapshot (build_hunter_spells). */
 const readTips = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data', f), 'utf8')).spells;
-const MORE_TIPS = Object.assign({}, readTips('classic-class-spell-tooltips.json'), readTips('classic-quest-spell-tooltips.json'));
+const MORE_TIPS = Object.assign({}, readTips('classic-class-spell-tooltips.json'), readTips('classic-quest-spell-tooltips.json'), readTips('classic-holy-tooltips.json'));
 ['hunter', 'warlock', 'mage', 'rogue', 'druid'].forEach(c => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-' + c + '-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; })));
 const tipOf = id => (TIPS[String(id)] || MORE_TIPS[String(id)]).text;
 B.ENCOUNTERS.__sr = { name: 'sr', place: 'sr', type: 'solo', size: 1, level: 10, enemies: ['riverpawRunt'] };
@@ -148,13 +148,13 @@ ok('mana: the Classic pool in units of game costs — the anchor skill costs its
     const b = C.baseStats(h.classic.race, cls, l), mark = h.effects.some(f => f.kind === 'motw') ? C.spellRank(SPELLS.motw.ranks, l).stats || 0 : 0, /* Э7: Mark of the Wild adds to every attribute */
       int = b.int + 7 + (ai ? ai.amt : 0) + mark, spi = b.spi + 5 + mark, sp = B.classicSpells(cls, role === 'heal' ? 'heal' : 'dd', l);
     const anchor = role === 'heal' ? sp.heal : sp.dmg;
-    const T = h.wt || {}, talent = 1 + 0.02 * (T.divintellect || 0) + 0.02 * (T.mentalstrength || 0) + 0.02 * (T.arcmind || 0); /* Божественный интеллект, Сила разума: +2% маны за очко, как в Classic */
-    const pool = Math.round(Math.round(C.mana(cls, l, int) * anchor.gameMana / anchor.mana) * talent);
-    assert.ok(Math.abs(h.maxMana - pool) <= (ai || mark ? 1 : 0), cls + ' ' + spec + ' pool ' + h.maxMana + ' vs ' + pool); /* Arcane Intellect adds its own rounded share */
-    const share = anchor.gameMana * talent / h.maxMana, classicShare = anchor.mana / C.mana(cls, l, int);
+    const T = h.wt || {}, divine = 1 + 0.02 * (T.divintellect || 0) /* Божественный интеллект: интеллект +2% за очко */, talent = 1 + 0.02 * (T.mentalstrength || 0) + 0.02 * (T.arcmind || 0); /* Сила разума: +2% маны за очко, как в Classic */
+    const pool = Math.round(Math.round(C.mana(cls, l, int * divine) * anchor.gameMana / anchor.mana) * talent);
+    assert.ok(Math.abs(h.maxMana - pool) <= (ai || mark || divine > 1 ? 1 : 0), cls + ' ' + spec + ' pool ' + h.maxMana + ' vs ' + pool); /* Arcane Intellect adds its own rounded share */
+    const share = anchor.gameMana * talent / h.maxMana, classicShare = anchor.mana / C.mana(cls, l, int * divine);
     assert.ok(Math.abs(share - classicShare) < 0.02, cls + ' anchor costs its Classic share: ' + share + ' vs ' + classicShare);
     near(h.spiritMana, C.spiritManaPerTurn(cls, spi) * anchor.gameMana / anchor.mana, cls + ' spirit mana per turn');
-    near(h.spellCrit, C.spellCrit(cls, l, int) / 100, cls + ' spell crit from intellect', 1e-6); /* Э7: Arcane Instability adds its crit on the cast (mageCritBonus), the old invented arcane +3% is gone */
+    near(h.spellCrit, C.spellCrit(cls, l, int * divine) / 100, cls + ' spell crit from intellect', 1e-6); /* Э7: Arcane Instability adds its crit on the cast (mageCritBonus), the old invented arcane +3% is gone */
   }
 });
 
