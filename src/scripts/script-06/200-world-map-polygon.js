@@ -38,7 +38,7 @@
   function wmAt(p) { return 'left: ' + p[0] + '%; top: ' + p[1] + '%'; }
   function wmOpen() {
     const Z = S.mapZ || viewZone();
-    const land = '<div class="wm-land"></div>', hero = S.hero && ZONES[heroZone()].box ? '<span class="wm-me" id="wm-me" style="' + wmAt(wmHero()) + '; --cc: var(--c-' + S.hero.cls + ')" aria-hidden="true">' + classBadge(S.hero.cls, effectiveSpec(S.hero)) + '</span>' : '';
+    const land = '<div class="wm-land"></div>', hero = S.hero && ZONES[heroZone()].box ? '<span class="wm-me" id="wm-me" style="' + wmAt(wmHero()) + '; --cc: var(--c-' + S.hero.cls + ')" aria-hidden="true">' + classBadge(S.hero.cls, effectiveSpec(S.hero)) + travelFormHtml() + '</span>' : '';
     const deco = WM_ZONES.map(function (w) { return '<span class="wmx" style="left: ' + w[2] + '%; top: ' + w[3] + '%">' + sideCrest(w[4]) + '<b>' + esc(w[0]) + '</b><small>' + w[1] + '</small></span>'; }).join('');
     $('wm-map').innerHTML = land + deco + Object.keys(ZONES).map(function (z) {
       const zn = ZONES[z], n = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === z; }).length;

@@ -26,7 +26,7 @@
     const SVC={tavern:['data-tav','tavern'],poly:['data-poly','target']};
     const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k],v=SVC[p.svc];return '<button class="qn pol" '+v[0]+'="1" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+gameIcon(v[1])+'</span></button>';}).join('');
     const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
-    $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton();
+    $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+teleportButton();
     return dmEntranceHtml()+places;
   }
   /* Зум карты зоны (2026-12-11). Оригинальная карта Classic на телефоне слишком мала для маркеров:
@@ -104,8 +104,18 @@
   /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
      Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. */
   const WALK_SPEED = 40, ELWYNN_YARDS = 3470; /* ширина карты Элвинна (400 единиц pdist) в ярдах Classic: scripts/data/classic-map-regions.json */
+  /* Вне боя (владелец 2026-12-08, числа Classic — B.skillBook.OUTSIDE): маг с 20 ур. переносится к воротам Штормграда — города-зоны в игре нет;
+     сразу, без дороги и засад, без руны. Друид с 30 ур. ходит в походном облике. */
+  const TELEPORT_AT = 'ew_stormwind';
+  function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level ? d : null; }
+  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="tpb" data-teleport aria-label="Телепортация: Штормград">' + gameIcon('teleport') + '<span>Штормград</span></button>' : ''; }
+  function teleport() {
+    if (!outsideSkill('teleportstormwind') || S.walk || S.amb || S.trip || S.gatherBusy) return;
+    S.qsel = null; crossZone(TELEPORT_AT, function () { mapZoomStep(0); zoneIntro('elwynn'); });
+  }
+  function travelFormHtml() { return outsideSkill('travelform') ? '<span class="me-form">' + gameIcon('travelform') + '</span>' : ''; } /* видно только в пути */
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
-  function walkMul() { if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
+  function walkMul() { if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const form = outsideSkill('travelform'); if (form) return 1 + form.speedPct / 100; const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
@@ -147,7 +157,7 @@
     if (!c.pos) { c.at = qState('report_goldshire') === 3 ? 'goldshire' : 'abbey'; c.pos = spot(c.at); }
     return c.pos;
   }
-  function meHtml() { const c = S.hero; if (!c || heroZone() !== (S.mapZ || heroZone())) return ''; const p = mePos(); return '<div class="me' + (sneakOn() ? ' sneaking' : '') + '" id="me" style="left: ' + p.x + '%; top: ' + p.y + '%; --cc: var(--c-' + c.cls + ')" aria-hidden="true">' + classBadge(c.cls,effectiveSpec(c)) + '</div>'; }
+  function meHtml() { const c = S.hero; if (!c || heroZone() !== (S.mapZ || heroZone())) return ''; const p = mePos(); return '<div class="me' + (sneakOn() ? ' sneaking' : '') + '" id="me" style="left: ' + p.x + '%; top: ' + p.y + '%; --cc: var(--c-' + c.cls + ')" aria-hidden="true">' + classBadge(c.cls,effectiveSpec(c)) + travelFormHtml() + '</div>'; }
   function routeTo(pl) {
     const c = S.hero, from = mePos(), pts = [{ x: from.x, y: from.y }];
     let start = c.at && PLACES[c.at] ? c.at : null;

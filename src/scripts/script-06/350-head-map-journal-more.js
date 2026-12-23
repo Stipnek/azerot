@@ -166,6 +166,7 @@
     if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* касание карты в пути — не пропуск */
     const zg = ev.target.closest('[data-zgo]');
     if (zg) { travelZone(zg.dataset.zgo); return; }
+    if (ev.target.closest('[data-teleport]')) { teleport(); return; }
     if (ev.target.closest('[data-wm]')) { wmOpen(); return; }
     const qb = ev.target.closest('[data-q]');
     if (qb) { S.qsel = qb.dataset.q; S.hub = null; S.qopen = true; renderMap(); return; }

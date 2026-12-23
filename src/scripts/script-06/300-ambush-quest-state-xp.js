@@ -108,8 +108,8 @@
     if (!S.hero) return null;
     /* Ранг Classic умения на уровне героя (решение «ранги»: новый ранг показывается как новое умение). */
     const cls = clsOf('me'), lv = hLevel('me');
-    try { return bookEntries('me').filter(function (e) { return e.available && !e.talent && e.tab !== 'race' && B.SKILLS[e.id]; })
-      .map(function (e) { const p = B.spellParts(cls, e.id, lv); return { id: e.id, rank: p ? p.rank : 0 }; }); }
+    try { return bookEntries('me').filter(function (e) { return e.available && !e.talent && e.tab !== 'race' && (B.SKILLS[e.id] || e.outside); })
+      .map(function (e) { const p = B.spellParts(cls, e.id, lv); return { id: e.id, rank: p ? p.rank : e.outside || 0 }; }); }
     catch (e) { return null; }
   }
   function newSkillFx(fresh) {

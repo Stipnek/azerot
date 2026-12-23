@@ -328,4 +328,20 @@
     if (typeof w === 'string') return w;
     return (neutral && w.nt) || (spec && w[spec]) || w._ || '';
   }
+  /* Заклинания вне боя: в книге есть, в бою и в списке тренера нет. Уровни и числа — scripts/data/classic-out-of-combat-spells.json (у воскрешений
+     ранги — CLASSIC_SPELLS). mine — только у своего героя: по карте ходит он. */
+  const SKILL_OUTSIDE = {
+    teleportstormwind: { cls: 'mage', name: 'Телепортация: Штормград', icon: 'teleport', level: 20, mine: true, text: 'Сразу к воротам Штормграда из любой зоны: без дороги и без засад. Руны не нужны.',
+      when: 'По твоему нажатию: кнопка «Штормград» на карте.', classic: 'Переносит мага в Штормград. 120 маны, 10 с, тратит Руну телепортации. Ур. 20.' },
+    travelform: { cls: 'druid', name: 'Походный облик', icon: 'travelform', level: 30, speedPct: 40, mine: true, text: 'Скорость на карте +40%.',
+      when: 'Сам: в каждом пути по карте.', classic: 'Облик для дороги: скорость передвижения +40%, только под открытым небом. 20% базовой маны. Ур. 30.' },
+    redemption: { cls: 'paladin', name: 'Искупление', icon: 'resurrection', level: 12, when: 'Само: между комнатами подземелья, если кто-то пал.', classic: 'Воскрешает павшего вне боя. 80% базовой маны, 10 с. Ур. 12.' },
+    resurrection: { cls: 'priest', name: 'Воскрешение', icon: 'resurrection', level: 10, when: 'Само: между комнатами подземелья, если кто-то пал.', classic: 'Воскрешает павшего вне боя. 75% базовой маны, 10 с. Ур. 10.' }
+  };
+  function skillsOutside(cls, level) {
+    return Object.keys(SKILL_OUTSIDE).filter(function (id) { return SKILL_OUTSIDE[id].cls === cls; }).map(function (id) {
+      const d = SKILL_OUTSIDE[id], ranks = CLASSIC_SPELLS[id] && CLASSIC_SPELLS[id].ranks, r = ranks && CLASSIC.spellRank(ranks, Math.max(level, d.level));
+      return Object.assign({ id: id, rank: r ? r.rank : 0 }, d, r ? { text: 'Поднимает павшего: ' + r.hp + ' здоровья и ' + r.resMana + ' маны.' } : {});
+    });
+  }
   /* SKILL_BOOK_END */
