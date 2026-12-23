@@ -20,7 +20,6 @@ jobs:
           - test_quest_pull_browser.py
           - test_elite_frame_browser.py
           - test_quest_sound_browser.py
-          - test_skill_sound_browser.py
           - test_quest_gather_browser.py
           - test_quest_mechanics_browser.py
     steps:

@@ -63,4 +63,4 @@ PR 1 и 2 влиты (#186–#188), делать только PR 3: телепо
 - Внешние сайты не нужны. Числа: `scripts/data/classic-out-of-combat-spells.json`. Значки в `src/assets/icons`: `ability_druid_travelform`, `spell_arcane_teleportstormwind`, `spell_holy_resurrection`.
 - Телепорт в Classic тратит Руну телепортации (17031). Брать ли её — спроси владельца; без ответа сделай без руны и напиши об этом в PR.
 - `spell_holy_resurrection` ждали карточки Искупления и Воскрешения в книге: добавь их, если это не больше двух записей.
-- Ветка — от свежего main, после вливания #191 и #189.
+- Ветка — от свежего main, после вливания #189.
