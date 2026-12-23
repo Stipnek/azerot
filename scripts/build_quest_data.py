@@ -28,6 +28,7 @@ OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
 DUNGEON_LOOT = ROOT / 'src/generated/dungeon-loot.json'  # LOOT-03: the tables of the dungeon bosses (scripts/build_dungeon_loot.py)
+VENDOR_FOOD = ROOT / 'src' / 'quests' / 'vendor-food.json'  # what the merchant sells to eat and drink
 DUNGEON_ITEMS = ROOT / 'scripts/data/classic-dungeon-loot.json'
 REPORT = ROOT / 'docs/quests/machine'
 # Shield block values of MaNGOS Zero item_template (STAT-01 E4b part 2, docs/warrior-classic-spec.md §5): the tooltip snapshot has no block line.
@@ -403,7 +404,17 @@ def loot(game, zones_loot, rewards, dungeon):
     for iid, patch in zones_loot.get('items', {}).items():
         if int(iid) in items:
             items[int(iid)].update(patch)
+    food = json.loads(VENDOR_FOOD.read_text(encoding='utf-8'))
+    for kind in ('food', 'water'):
+        for iid, buy in food[kind].items():
+            if int(iid) in items and items[int(iid)]['kind'] == 'food':
+                items[int(iid)]['buy'] = buy
+            else:
+                errors.append(f'{VENDOR_FOOD.name}: {iid} is not a food item of the game')
     for iid, d in items.items():
+        # what it restores: a rest in a dungeon takes food and water; food that leaves a buff is kept for the buff (STAT-01 decisions 17, 18)
+        if d['kind'] == 'food' and not any(re.search(r'сыт|вынослив|дух', e['text'], re.I) for e in d['effects']):
+            d['restores'] = 'mana' if any('ед. маны' in e['text'] for e in d['effects']) else 'health'
         if not (ROOT / 'src/assets/icons' / (d['icon'] + '.jpg')).is_file():
             errors.append(f'item {iid} {d["name"]}: icon {d["icon"]} is not vendored (python3 scripts/icon_assets.py --fetch {d["icon"]})')
         if d['kind'] == 'gear' and not d.get('slot'):

@@ -2,6 +2,27 @@
     const x = B.runStatus(run);
     return 'Отряд: ХП ' + Math.round(x.avgHp * 100) + '%, павших ' + x.dead + (x.minMana === null ? '' : ', мана лекаря ' + Math.round(x.minMana * 100) + '%') + '. Отдыхов осталось: ' + run.rests + '.';
   }
+  /* Кто воскресил и вылечил отряд после комнаты (B.partyAid): павших с одним спасителем — одной фразой. */
+  function aidLine() {
+    const name = function (i) { const p = run.party[i]; return p.nm || B.CLASSES[p.cls].name; };
+    const raised = new Map(), out = [], back = (run.aid || []).filter(function (a) { return a.act === 'return'; }).map(function (a) { return name(a.target); });
+    (run.aid || []).forEach(function (a) {
+      if (a.act === 'return') return;
+      if (a.act === 'heal') { out.push(name(a.by) + ' лечит отряд до 100%.'); return; }
+      const key = a.by + a.spell; if (!raised.has(key)) { raised.set(key, []); out.push({ a: a, names: raised.get(key) }); }
+      raised.get(key).push(name(a.target));
+    });
+    if (back.length) out.push(back.join(', ') + (back.length > 1 ? ' возвращаются без воскрешения' : ' возвращается без воскрешения') + ': ' + Math.round(B.RETURN.hp * 100) + '% здоровья и маны.');
+    return out.map(function (x) { return typeof x === 'string' ? x : name(x.a.by) + ' — «' + x.a.spell + '»: ' + x.names.join(', ') + '.'; }).join(' ');
+  }
+  function aidHtml() { const t = aidLine(); return t ? '<p data-run-aid>' + esc(t) + '</p>' : ''; }
+  /* Откуда второй отдых и сколько еды и воды он берёт. */
+  function mealRule(mage, bag) {
+    if (mage) return 'Второй отдых даёт маг: еда и вода от него бесплатны.';
+    const n = B.dungeonMeals(lobbyParty()), part = function (restores, count) { return count ? '«' + esc(mealBest(restores).name) + '» ×' + count : ''; };
+    return (bag ? 'Второй отдых — на еде из сумки' : 'Второй отдых — с магом или со своей едой и водой, их продаёт торговец') + ': ' + [part('health', n.food), part('mana', n.water)].filter(Boolean).join(' и ') + ' или лучше.';
+  }
+  function lobbyParty() { return S.party.map(function (k) { return { cls: clsOf(k), level: hLevel(k) }; }); }
   function lootName(l) { return esc(questLootItem(l.itemId).name) + (l.count > 1 ? ' ×' + l.count : ''); }
   function lootLine() { const last = run.loot[run.loot.length - 1], room = last ? run.loot.filter(function (l) { return l.room === last.room; }) : []; return last ? (run.dmLootReady ? 'Получено в сумку: ' : 'Трофеи босса (справочно): ') + room.map(lootName).join(', ') + '.' : ''; }
   function runSummaryHtml() {
@@ -14,10 +35,10 @@
   function tailHtml() {
     if(run&&run.dk==='deadmines'&&run.state==='between'){
       const next=B.ENCOUNTERS[B.roomKey(run)],name=next?next.name:'Следующий босс';
-      return '<section style="text-align:left;padding:16px;border:1px solid #8f7448;border-radius:12px;background:#211c16;color:#f6e4bb"><p style="margin:0 0 8px;color:#c9b58f">Мёртвые копи · побеждено '+run.kills+' из '+run.rooms.length+'</p><h3 style="margin:0 0 8px;font-size:22px">Дальше — '+esc(name)+'</h3><p>Добыча уже в сумке. Можно сменить вещи или отдохнуть перед следующим боем.</p><div class="btns" style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="rnext" style="min-height:48px;padding:12px 20px;background:#66502a;color:#fff1ce;border:1px solid #e0b75c">К следующему боссу</button><button class="btn" id="rrest" title="Полностью восстановить отряд"'+(run.rests>0?'':' disabled')+'>Отдохнуть · осталось '+run.rests+'</button><button class="btn" id="rexit">Выйти с добычей</button></div><details style="margin-top:12px"><summary>Подробности забега</summary><p class="hint" id="runstat">'+statusLine()+' '+lootLine()+'</p></details></section>';
+      return '<section style="text-align:left;padding:16px;border:1px solid #8f7448;border-radius:12px;background:#211c16;color:#f6e4bb"><p style="margin:0 0 8px;color:#c9b58f">Мёртвые копи · побеждено '+run.kills+' из '+run.rooms.length+'</p><h3 style="margin:0 0 8px;font-size:22px">Дальше — '+esc(name)+'</h3><p>Добыча уже в сумке. Можно сменить вещи или отдохнуть перед следующим боем.</p>'+aidHtml()+'<div class="btns" style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="rnext" style="min-height:48px;padding:12px 20px;background:#66502a;color:#fff1ce;border:1px solid #e0b75c">К следующему боссу</button><button class="btn" id="rrest" title="Полностью восстановить отряд"'+(run.rests>0?'':' disabled')+'>'+restLabel()+'</button><button class="btn" id="rexit">Выйти с добычей</button></div><details style="margin-top:12px"><summary>Подробности забега</summary><p class="hint" id="runstat">'+statusLine()+' '+lootLine()+'</p></details></section>';
     }
     if (run && run.state === 'between') {
-      return '<p class="hint" id="runstat">' + statusLine() + ' ' + lootLine() + '</p><div class="btns"><button class="btn" id="rnext">Дальше</button><button class="btn" id="rrest"' + (run.rests > 0 ? '' : ' disabled') + '>Отдых (' + run.rests + ')</button><button class="btn" id="rexit">Выйти</button></div>';
+      return aidHtml() + '<p class="hint" id="runstat">' + statusLine() + ' ' + lootLine() + '</p><div class="btns"><button class="btn" id="rnext">Дальше</button><button class="btn" id="rrest"' + (run.rests > 0 ? '' : ' disabled') + '>' + restLabel() + '</button><button class="btn" id="rexit">Выйти</button></div>';
     }
     if (run && (run.state === 'cleared' || run.state === 'wipe')) return runSummaryHtml();
     return '<div class="btns">' + (st && st.result === 'win' ? '' : '<button class="btn" id="again">Ещё раз</button>') + '<button class="btn" id="back">' + (S.amb && st && st.result === 'win' ? 'Продолжить путь' : 'На карту') + '</button></div>';
@@ -44,16 +65,16 @@
   function dmLobbyAllowed(){return !!S.hero&&!S.walk&&!S.amb&&!run&&!playing&&!tavBusy&&!S.pick&&$('battle').hidden;}
   function dmLobbyRender(){
     if(!dmLobby||!dmLobby.open||S.hero!==dmLobbyHero)return;
-    const d=B.DUNGEONS.deadmines,rooms=d.rooms,optional=(d.optional||[]).filter(k=>B.ENCOUNTERS[k]);
+    const d=B.DUNGEONS.deadmines,mage=B.hasWaterMage(lobbyParty()),bag=!mage&&!!dungeonSupplies(lobbyParty()),rests=B.dungeonRests('deadmines',lobbyParty(),bag),rooms=d.rooms,optional=(d.optional||[]).filter(k=>B.ENCOUNTERS[k]);
     const active=document.activeElement,oldSlot=active?.dataset.dmSlot??(active?.hasAttribute('data-dm-add')?String(S.party.length-1):null);
-    dmLobby.innerHTML='<div class="az-dm-layout"><header class="az-dm-head"><div class="az-dm-emblem" aria-hidden="true"></div><div><div class="az-eyebrow">ЗАПАДНЫЙ КРАЙ / ПОДЗЕМЕЛЬЕ</div><h2>Мёртвые копи</h2></div><button type="button" class="az-dm-close" aria-label="Закрыть">×</button></header><nav class="az-dm-nav" aria-label="Разделы подготовки"></nav><div class="az-dm-scroll"><section><div class="az-dm-meta"></div><div class="az-dm-sectionhead"><h3>Ваш отряд</h3><span class="az-chip az-dm-count"></span></div><div data-dm-party></div><p data-dm-roles></p></section><section><div class="az-dm-sectionhead"><h3>Маршрут</h3><span class="az-chip">'+rooms.length+' основных · '+optional.length+' необязательный</span></div><ol data-dm-bosses></ol></section><section><div class="az-dm-sectionhead"><h3>Возможная добыча</h3><span class="az-chip">Справочник</span></div><p class="az-dm-muted">Список по боссам. С каждого босса падает одна вещь снаряжения, ткань и еда — отдельно. Класс не важен: что герой не носит, можно продать.</p><div data-dm-loot></div></section><section><h3>Правила забега</h3><dl class="az-dm-rules"><dt>Опыт</dt><dd>'+B.dungeonXp(S.level,'deadmines')+' за основные комнаты. Необязательный босс даёт опыт отдельно; награда за задание выдаётся один раз.</dd><dt>Восстановление</dt><dd>Здоровье и мана переносятся. После комнаты живые восстанавливают до '+Math.round(B.RECOVERY.hp*100)+'% максимума ХП и '+Math.round(B.RECOVERY.mana*100)+'% маны, не выше максимума. Павшие сами не встают. Отдых полностью восстанавливает отряд; доступно: '+d.rests+'. Смена вещей не лечит.</dd><dt>Выход</dt><dd>Можно выйти между боями с полученным. Перезагрузка сохраняет героя и добычу, но не продолжает забег.</dd></dl></section></div><footer class="az-dm-footer"></footer></div>';
+    dmLobby.innerHTML='<div class="az-dm-layout"><header class="az-dm-head"><div class="az-dm-emblem" aria-hidden="true"></div><div><div class="az-eyebrow">ЗАПАДНЫЙ КРАЙ / ПОДЗЕМЕЛЬЕ</div><h2>Мёртвые копи</h2></div><button type="button" class="az-dm-close" aria-label="Закрыть">×</button></header><nav class="az-dm-nav" aria-label="Разделы подготовки"></nav><div class="az-dm-scroll"><section><div class="az-dm-meta"></div><div class="az-dm-sectionhead"><h3>Ваш отряд</h3><span class="az-chip az-dm-count"></span></div><div data-dm-party></div><p data-dm-roles></p></section><section><div class="az-dm-sectionhead"><h3>Маршрут</h3><span class="az-chip">'+rooms.length+' основных · '+optional.length+' необязательный</span></div><ol data-dm-bosses></ol></section><section><div class="az-dm-sectionhead"><h3>Возможная добыча</h3><span class="az-chip">Справочник</span></div><p class="az-dm-muted">Список по боссам. С каждого босса падает одна вещь снаряжения, ткань и еда — отдельно. Класс не важен: что герой не носит, можно продать.</p><div data-dm-loot></div></section><section><h3>Правила забега</h3><dl class="az-dm-rules"><dt>Опыт</dt><dd>'+B.dungeonXp(S.level,'deadmines')+' за основные комнаты. Необязательный босс даёт опыт отдельно; награда за задание выдаётся один раз.</dd><dt>Восстановление</dt><dd>Здоровье и мана переносятся. После комнаты живые восстанавливают до '+Math.round(B.RECOVERY.hp*100)+'% максимума ХП и '+Math.round(B.RECOVERY.mana*100)+'% маны, не выше максимума. Павших воскрешают живой жрец (с '+B.CLASSIC_SPELLS.resurrection.ranks[0].level+' ур.) или паладин (с '+B.CLASSIC_SPELLS.redemption.ranks[0].level+' ур.) за свою ману. Кого не воскресили, возвращается сам к следующему бою: '+Math.round(B.RETURN.hp*100)+'% здоровья и маны. Живой жрец, друид или паладин лечит остальных до 100%. Отдых полностью восстанавливает отряд; доступно: '+rests+'. '+mealRule(mage,bag)+' Смена вещей не лечит.</dd><dt>Выход</dt><dd>Можно выйти между боями с полученным. Перезагрузка сохраняет героя и добычу, но не продолжает забег.</dd></dl></section></div><footer class="az-dm-footer"></footer></div>';
     dmLobby.querySelector('header button').onclick=()=>dmLobby.close();
     const body=dmLobby.querySelector('.az-dm-scroll'),panels=Array.from(body.children),nav=dmLobby.querySelector('nav'),tabs=[];
     function select(i){dmLobby.dataset.dmTab=String(i);panels.forEach((p,n)=>{p.hidden=n!==i;});tabs.forEach((t,n)=>t.setAttribute('aria-pressed',String(n===i)));body.scrollTop=0;}
     ['Отряд','Боссы','Добыча','Правила'].forEach((label,i)=>{const b=gearButton(label,()=>select(i));b.setAttribute('aria-controls','az-dm-panel-'+i);panels[i].id='az-dm-panel-'+i;tabs.push(b);nav.append(b);});
     select(Math.min(3,Math.max(0,Number(dmLobby.dataset.dmTab)||0)));
     const level=hLevel('me'),below=level<d.level,over=S.party.length>d.size,allowed=dmLobbyAllowed();
-    dmLobby.querySelector('.az-dm-meta').innerHTML='<div class="az-dm-stat '+(below?'az-warn':'')+'"><small>Уровень героя</small><strong>'+level+' <span>/ рекоменд. '+d.level+'</span></strong><small>'+(below?'Ниже рекомендации':'Уровень подходит')+'</small></div><div class="az-dm-stat"><small>Маршрут</small><strong>'+rooms.length+' <span>основных боёв</span></strong><small>'+optional.length+' по выбору</small></div><div class="az-dm-stat"><small>Запас отряда</small><strong>'+d.rests+' <span>'+(d.rests===1?'полный отдых':d.rests>=2&&d.rests<=4?'полных отдыха':'полных отдыхов')+'</span></strong><small>Между боями</small></div>';
+    dmLobby.querySelector('.az-dm-meta').innerHTML='<div class="az-dm-stat '+(below?'az-warn':'')+'"><small>Уровень героя</small><strong>'+level+' <span>/ рекоменд. '+d.level+'</span></strong><small>'+(below?'Ниже рекомендации':'Уровень подходит')+'</small></div><div class="az-dm-stat"><small>Маршрут</small><strong>'+rooms.length+' <span>основных боёв</span></strong><small>'+optional.length+' по выбору</small></div><div class="az-dm-stat"><small>Запас отряда</small><strong>'+rests+' <span>'+(rests===1?'полный отдых':rests>=2&&rests<=4?'полных отдыха':'полных отдыхов')+'</span></strong><small>'+(mage?'С водой мага':bag?'С едой из сумки':'Между боями')+'</small></div>';
     dmLobby.querySelector('.az-dm-count').textContent=S.party.length+' / '+d.size+' занято';
     const party=dmLobby.querySelector('[data-dm-party]'),roles={tank:0,heal:0,dd:0};
     S.party.forEach((k,i)=>{const cls=clsOf(k),sp=B.specOf(cls,specKey(k));roles[sp.role]++;const b=i===0?document.createElement('div'):gearButton('',()=>{if(dmLobbyAllowed())azOpen(i,b);});b.className='az-dm-member';b.dataset.dmSlot=String(i);b.innerHTML='<span class="az-dm-portrait">'+classBadge(cls,specKey(k))+'</span><span><small>'+ (i===0?'Вы · лидер':'В отряде · заменить')+'</small><strong>'+esc(heroName(k)||B.CLASSES[cls].name)+'</strong><small>'+hLevel(k)+' ур. · '+esc(RN[sp.role])+'</small></span>';party.append(b);});
@@ -87,11 +108,13 @@
     if (run && run.state === 'between' && S.auto && autoAllowed() && !run.dmAutoPaused) autoStep();
   }
   function runNext() { if(!run||run.state!=='between'||deadminesGearDialog?.open)return; clearTimeout(autoTimer); run.dmAutoPaused=false; $('result').hidden=true; beginBattle(B.roomKey(run),run.carry); }
+  function takeRest() { if (!B.restRun(run)) return false; paySupplies(); return true; }
+  function restLabel() { return 'Отдохнуть' + (run.supplies && run.rests === 1 ? ' с едой из сумки' : '') + ' · осталось ' + run.rests; }
   function runRest() {
     clearTimeout(autoTimer);
-    if (!B.restRun(run)) return;
+    if (!takeRest()) return;
     $('runstat').innerHTML = statusLine() + ' Отряд отдохнул.';
-    $('rrest').disabled = run.rests === 0; $('rrest').textContent = 'Отдых (' + run.rests + ')';
+    $('rrest').disabled = run.rests === 0; $('rrest').textContent = restLabel();
     renderRoom();
   }
   function runExit() {
@@ -105,14 +128,14 @@
     const label = d === 'rest' ? 'отдыхаем' : (d === 'exit' ? 'выходим с лутом' : 'идём дальше');
     $('runstat').innerHTML = statusLine() + ' <b>Авто: ' + label + '</b>';
     autoTimer = setTimeout(function () {
-      if (d === 'rest') { B.restRun(run); $('runstat').innerHTML = statusLine() + ' <b>Авто: отряд отдохнул, идём дальше</b>'; renderRoom(); autoTimer = setTimeout(runNext, 1300); }
+      if (d === 'rest') { takeRest(); $('runstat').innerHTML = statusLine() + ' <b>Авто: отряд отдохнул, идём дальше</b>'; renderRoom(); autoTimer = setTimeout(runNext, 1300); }
       else if (d === 'exit') runExit();
       else runNext();
     }, 1500);
   }
   function skipRun() { if (!autoAllowed()) return;
-    run = B.newRun(S.enc.slice(8), partyArg(), S.main, S.level, (Math.random() * 1e9) >>> 0);
-    B.simulateRun(run);
+    run = newDungeonRun();
+    B.simulateRun(run); paySupplies();
     clearTimeout(timer); clearTimeout(autoTimer); st = null; lines = [];
     battleShow();
     $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('order').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';

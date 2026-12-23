@@ -97,9 +97,10 @@
     if(item.kind==='gear'&&!canEquipQuestGear(hero,item))out.push(['Ваш класс не может это носить. Можно продать торговцу.','r']);
     else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Эту вещь пока нельзя надеть; она лежит в сумке.','n']);
     else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Оружие в левой руке — после навыка «Бой двумя оружиями».','n']);
+    else if(item.restores)out.push(['Для второго отдыха в подземелье: по одной '+(item.restores==='mana'?'тем, у кого есть мана':'на героя')+'.','n']);
     else if(item.kind&&item.kind!=='gear')out.push(['Пока лежит в сумке; можно продать торговцу.','n']);
     const idle=[item.spirit&&'дух',item.resist&&'сопротивления',item.effects&&'особые эффекты'].filter(Boolean).join(', '); /* урон оружия работает с Э2а */
-    if(item.classic&&idle)out.push(['В бою пока не работает: '+idle+'.','n']);
+    if(item.classic&&idle&&!item.restores)out.push(['В бою пока не работает: '+idle+'.','n']);
     return out;
   }
   function questLootRow(hero,item,count,radio){

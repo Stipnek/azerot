@@ -1,0 +1,6 @@
+{
+ "source": "MaNGOS Zero item_template (BuyCount, BuyPrice, RequiredLevel) at the commit pinned in scripts/build_classic_data.py",
+ "about": "Food and water the merchant sells: item id -> [pieces in a purchase, price of the purchase in copper]. One food and one water per level tier of Classic (1, 5, 15, 25, 35, 45); a tier whose item has no icon in src/assets/icons is not sold yet.",
+ "food": {"4656": [5, 25], "4541": [5, 125], "422": [5, 500]},
+ "water": {"159": [5, 25], "1179": [5, 125]}
+}

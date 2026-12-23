@@ -44,6 +44,7 @@ try:
             picker.locator('[data-candidate="gmage"]').click()
             page.wait_for_function('key=>JSON.parse(localStorage.getItem(key)).chars[0].party.join()==="me,gmage"',arg=key)
             assert page.locator('#battle').is_hidden()
+            assert '2 полных отдыха' in ' '.join(lobby.locator('.az-dm-meta').text_content().split()) and 'С водой мага' in lobby.locator('.az-dm-meta').text_content()  # class features: +1 rest
             lobby.locator('header button').click()
             assert page.locator('#battle').is_hidden()
             page.locator('#dm-map-entry').click()

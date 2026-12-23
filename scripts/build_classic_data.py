@@ -66,6 +66,7 @@ TRAINER_TEACH = ROOT / 'scripts' / 'data' / 'classic-trainer-teach.json'
 TEACH_BUILD = '1.15.9.71313'
 TEACH_URL = 'https://wago.tools/db2/SpellEffect/csv?build=' + TEACH_BUILD
 SPELL_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-spell-tooltips.json'
+OUT_OF_COMBAT = ROOT / 'scripts' / 'data' / 'classic-out-of-combat-spells.json'
 ITEM_EFFECT_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-item-effect-tooltips.json'
 RESOURCE_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-resource-tooltips.json'
 WARRIOR_SPELL_MISC = ROOT / 'scripts' / 'data' / 'classic-warrior-spell-misc.json'  # durations and effects (client tables, snapshot)
@@ -817,6 +818,21 @@ def build_spells(texts, refresh=False):
     out.update(build_hunter_spells())
     out.update(build_rogue_spells())
     out.update(build_feral_spells())
+    out.update(build_resurrections(chains))
+    return out
+
+
+# Class features, the dungeon part: the two resurrections cast between dungeon rooms (script-05/180-dungeons.js). Not skills of the
+# battle: they are in no trainer snapshot, so their numbers come from the owner's reading of Wowhead Classic (OUT_OF_COMBAT).
+def build_resurrections(chains):
+    data, out = json.loads(OUT_OF_COMBAT.read_text(encoding='utf-8'))['spells'], {}
+    for key in ('redemption', 'resurrection'):
+        d = data[key]
+        if [r['spell'] for r in d['ranks']] != [sid for _, sid in chains[d['ranks'][0]['spell']]]:
+            raise SystemExit(f'{key}: the ranks of {OUT_OF_COMBAT.relative_to(ROOT)} differ from spell_chain')
+        out[key] = {'name': d['name'], 'ru': d['ru'], 'mode': 'resurrect',
+                    'ranks': [{'level': r['level'], 'mana': 0, 'manaPct': d['manaPct'], 'cast': d['cast'], 'cd': 0, 'rank': i + 1,
+                               'spell': r['spell'], 'hp': r['hp'], 'resMana': r['resMana']} for i, r in enumerate(d['ranks'])]}
     return out
 
 
