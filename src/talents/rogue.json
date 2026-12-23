@@ -1,0 +1,336 @@
+{
+ "class": "rogue",
+ "note": "Classic talent window data (rogue 1.12, Э7, owner 2026-12-23). All three rogue trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). Layout and icons: scripts/data/classic-rogue-talents.json (Talent and TalentTab tables of the Classic Era client via wago.tools, icons from Wowhead Classic tooltips); backgrounds 182/181/183 and 36x36 icons from wow.zamimg.com like the other classes. Improved Sprint, Improved Kick and Master of Deception are shown but not available. Only the current spec's tree can be changed; each spec keeps its own allocation.",
+ "trees": [
+  {
+   "id": "assn",
+   "name": "Ликвидация",
+   "background": 182,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "impeviscerate",
+     "row": 1,
+     "col": 1,
+     "icon": "ability_rogue_eviscerate"
+    },
+    {
+     "id": "remorseless",
+     "row": 1,
+     "col": 2,
+     "icon": "ability_fiegndead"
+    },
+    {
+     "id": "malice",
+     "row": 1,
+     "col": 3,
+     "icon": "ability_racial_bloodrage"
+    },
+    {
+     "id": "ruthlessness",
+     "row": 2,
+     "col": 1,
+     "icon": "ability_druid_disembowel"
+    },
+    {
+     "id": "murder",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_shadow_deathscream"
+    },
+    {
+     "id": "impslice",
+     "row": 2,
+     "col": 4,
+     "icon": "ability_rogue_slicedice"
+    },
+    {
+     "id": "relentless",
+     "row": 3,
+     "col": 1,
+     "icon": "ability_warrior_decisivestrike"
+    },
+    {
+     "id": "impexpose",
+     "row": 3,
+     "col": 2,
+     "icon": "ability_warrior_riposte"
+    },
+    {
+     "id": "lethality",
+     "row": 3,
+     "col": 3,
+     "icon": "ability_criticalstrike"
+    },
+    {
+     "id": "vilepoisons",
+     "row": 4,
+     "col": 2,
+     "icon": "ability_rogue_feigndeath"
+    },
+    {
+     "id": "imppoisons",
+     "row": 4,
+     "col": 3,
+     "icon": "ability_poisons"
+    },
+    {
+     "id": "coldblood",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_ice_lament"
+    },
+    {
+     "id": "impkidney",
+     "row": 5,
+     "col": 3,
+     "icon": "ability_rogue_kidneyshot"
+    },
+    {
+     "id": "sealfate",
+     "row": 6,
+     "col": 2,
+     "icon": "spell_shadow_chilltouch"
+    },
+    {
+     "id": "vigor",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_nature_earthbindtotem"
+    }
+   ]
+  },
+  {
+   "id": "combat",
+   "name": "Бой",
+   "background": 181,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "impgouge",
+     "row": 1,
+     "col": 1,
+     "icon": "ability_gouge"
+    },
+    {
+     "id": "impsinister",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_shadow_ritualofsacrifice"
+    },
+    {
+     "id": "reflexes",
+     "row": 1,
+     "col": 3,
+     "icon": "spell_nature_invisibilty"
+    },
+    {
+     "id": "impbackstab",
+     "row": 2,
+     "col": 1,
+     "icon": "ability_backstab"
+    },
+    {
+     "id": "deflection",
+     "row": 2,
+     "col": 2,
+     "icon": "ability_parry"
+    },
+    {
+     "id": "precision",
+     "row": 2,
+     "col": 3,
+     "icon": "ability_marksmanship"
+    },
+    {
+     "id": "endurance",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_shadow_shadowward"
+    },
+    {
+     "id": "riposte",
+     "row": 3,
+     "col": 2,
+     "icon": "ability_warrior_challange"
+    },
+    {
+     "id": "impsprint",
+     "row": 3,
+     "col": 4,
+     "icon": "ability_rogue_sprint"
+    },
+    {
+     "id": "impkick",
+     "row": 4,
+     "col": 1,
+     "icon": "ability_kick"
+    },
+    {
+     "id": "daggerspec",
+     "row": 4,
+     "col": 2,
+     "icon": "inv_weapon_shortblade_05"
+    },
+    {
+     "id": "dualspec",
+     "row": 4,
+     "col": 3,
+     "icon": "ability_dualwield"
+    },
+    {
+     "id": "macespec",
+     "row": 5,
+     "col": 1,
+     "icon": "inv_mace_01"
+    },
+    {
+     "id": "flurry",
+     "row": 5,
+     "col": 2,
+     "icon": "ability_warrior_punishingblow"
+    },
+    {
+     "id": "swordspec",
+     "row": 5,
+     "col": 3,
+     "icon": "inv_sword_27"
+    },
+    {
+     "id": "fistspec",
+     "row": 5,
+     "col": 4,
+     "icon": "inv_gauntlets_04"
+    },
+    {
+     "id": "expertise",
+     "row": 6,
+     "col": 2,
+     "icon": "spell_holy_blessingofstrength"
+    },
+    {
+     "id": "aggression",
+     "row": 6,
+     "col": 3,
+     "icon": "ability_racial_avatar"
+    },
+    {
+     "id": "adrenaline",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_shadow_shadowworddominate"
+    }
+   ]
+  },
+  {
+   "id": "subt",
+   "name": "Скрытность",
+   "background": 183,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "deception",
+     "row": 1,
+     "col": 2,
+     "icon": "spell_shadow_charm"
+    },
+    {
+     "id": "opportunity",
+     "row": 1,
+     "col": 3,
+     "icon": "ability_warrior_warcry"
+    },
+    {
+     "id": "sleight",
+     "row": 2,
+     "col": 1,
+     "icon": "ability_rogue_feint"
+    },
+    {
+     "id": "elusiveness",
+     "row": 2,
+     "col": 2,
+     "icon": "spell_magic_lesserinvisibilty"
+    },
+    {
+     "id": "camouflage",
+     "row": 2,
+     "col": 3,
+     "icon": "ability_stealth"
+    },
+    {
+     "id": "initiative",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_shadow_fumble"
+    },
+    {
+     "id": "ghostlystrike",
+     "row": 3,
+     "col": 2,
+     "icon": "spell_shadow_curse"
+    },
+    {
+     "id": "impambush",
+     "row": 3,
+     "col": 3,
+     "icon": "ability_rogue_ambush"
+    },
+    {
+     "id": "setup",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_nature_mirrorimage"
+    },
+    {
+     "id": "impsap",
+     "row": 4,
+     "col": 2,
+     "icon": "ability_sap"
+    },
+    {
+     "id": "serrated",
+     "row": 4,
+     "col": 3,
+     "icon": "inv_sword_17"
+    },
+    {
+     "id": "senses",
+     "row": 5,
+     "col": 1,
+     "icon": "ability_ambush"
+    },
+    {
+     "id": "preparation",
+     "row": 5,
+     "col": 2,
+     "icon": "spell_shadow_antishadow"
+    },
+    {
+     "id": "dirtydeeds",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_shadow_summonsuccubus"
+    },
+    {
+     "id": "hemorrhage",
+     "row": 5,
+     "col": 4,
+     "icon": "spell_shadow_lifedrain"
+    },
+    {
+     "id": "deadliness",
+     "row": 6,
+     "col": 3,
+     "icon": "inv_weapon_crossbow_11"
+    },
+    {
+     "id": "premeditation",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_shadow_possession"
+    }
+   ]
+  }
+ ]
+}

@@ -502,6 +502,93 @@
       'winterschill', 'winterschill', 'winterschill', 'icebarrier', 'frostbite', 'frostbite', 'frostbite', 'permafrost', 'permafrost', 'permafrost',
       'frostchanneling', 'frostchanneling', 'frostchanneling', 'impblizzard', 'impblizzard', 'impblizzard', 'frostwarding', 'frostwarding'],
     apply: function () {} });
+  /* Разбойник 1.12 (Э7): три ветки Classic (scripts/data/classic-rogue-talents.json); действие — 224-rogue-classic.js. */
+  const ROGUE_COMBAT = makeTalentRules({ key: 'rogue:combat',
+    tree: [
+      { id: 'impgouge', tier: 1, max: 3, ru: 'Улучшенный парализующий удар', en: 'Improved Gouge', text: 'Парализующий удар дольше на 0,5/1/1,5 с.', note: 'Classic 13741….' },
+      { id: 'impsinister', tier: 1, max: 2, ru: 'Улучшенный коварный удар', en: 'Improved Sinister Strike', text: 'Коварный удар дешевле на 3/5 энергии.', note: 'Classic 13732….' },
+      { id: 'reflexes', tier: 1, max: 5, ru: 'Молниеносные рефлексы', en: 'Lightning Reflexes', text: 'Уклонение +1/2/3/4/5%.', note: 'Classic 13712….' },
+      { id: 'impbackstab', tier: 2, max: 3, ru: 'Улучшенный удар в спину', en: 'Improved Backstab', text: 'Шанс крита Удара в спину +10/20/30%.', note: 'Classic 13733….' },
+      { id: 'deflection', tier: 2, max: 5, ru: 'Отражение', en: 'Deflection', text: 'Парирование +1/2/3/4/5%.', note: 'Classic 13713….' },
+      { id: 'precision', tier: 2, max: 5, ru: 'Точность', en: 'Precision', text: 'Меткость ближнего боя +1/2/3/4/5%.', note: 'Classic 13705….' },
+      { id: 'endurance', tier: 3, max: 2, ru: 'Закалка', en: 'Endurance', text: 'Перезарядка Спринта и Ускользания −45/90 с.', note: 'Classic 13742….' },
+      { id: 'riposte', tier: 3, max: 1, ru: 'Ответный удар', en: 'Riposte', req: 'deflection', active: 'riposte', text: 'После парирования: 150% урона оружия, цель разоружена на 6 с.', note: 'Открывает «Ответный удар» (Classic 14251).' },
+      { id: 'impsprint', tier: 3, max: 2, ru: 'Улучшенный спринт', en: 'Improved Sprint', unavailable: true, note: 'Спринт в бою не применяется: расстояния у разбойника нет' },
+      { id: 'impkick', tier: 4, max: 2, ru: 'Улучшенный пинок', en: 'Improved Kick', unavailable: true, note: 'Пинок и так закрывает врагу все заклинания на 5 с' },
+      { id: 'daggerspec', tier: 4, max: 5, ru: 'Специализация на кинжалах', en: 'Dagger Specialization', text: 'Шанс крита с кинжалом +1/2/3/4/5%.', note: 'Classic 13706….' },
+      { id: 'dualspec', tier: 4, max: 5, ru: 'Специализация на бое двумя оружиями', en: 'Dual Wield Specialization', req: 'precision', text: 'Урон второй руки +10/20/30/40/50%.', note: 'Classic 13715….' },
+      { id: 'macespec', tier: 5, max: 5, ru: 'Специализация на ударном оружии', en: 'Mace Specialization', text: 'Удар дробящим оружием с шансом 1/2/3/4/6% оглушает на 3 с.', note: 'Classic: и навык дробящего оружия (Classic 13709…).' },
+      { id: 'flurry', tier: 5, max: 1, ru: 'Шквал клинков', en: 'Blade Flurry', active: 'flurry', text: '15 с белые удары на 20% чаще, каждый удар задевает второго врага; перезарядка 2 мин.', note: 'Открывает «Шквал клинков» (Classic 13877).' },
+      { id: 'swordspec', tier: 5, max: 5, ru: 'Специализация на владении мечами', en: 'Sword Specialization', text: 'Удар мечом с шансом 1/2/3/4/5% даёт ещё один.', note: 'Classic 13960….' },
+      { id: 'fistspec', tier: 5, max: 5, ru: 'Специализация на кулачном оружии', en: 'Fist Weapon Specialization', text: 'Шанс крита с кистевым оружием +1/2/3/4/5%.', note: 'Classic 13707….' },
+      { id: 'expertise', tier: 6, max: 2, ru: 'Оружейное мастерство', en: 'Weapon Expertise', req: 'flurry', text: 'Навык мечей, кистевого оружия и кинжалов +3/5 (меткость +0,3/0,5%).', note: 'Classic 30919….' },
+      { id: 'aggression', tier: 6, max: 3, ru: 'Агрессивность', en: 'Aggression', text: 'Урон Коварного удара и Потрошения +2/4/6%.', note: 'Classic 18427….' },
+      { id: 'adrenaline', tier: 7, max: 1, ru: 'Выброс адреналина', en: 'Adrenaline Rush', active: 'adrenaline', text: '15 с энергия восстанавливается вдвое быстрее; перезарядка 5 мин.', note: 'Открывает «Выброс адреналина» (Classic 13750).' }
+    ],
+    /* Линия спутника: Точность, Бой двумя оружиями; Шквал клинков на 30, Агрессивность, Выброс адреналина на 40; дальше — Отражение, Ответный удар и оружие. */
+    line: ['impsinister', 'impsinister', 'reflexes', 'reflexes', 'reflexes', 'precision', 'precision', 'precision', 'precision', 'precision',
+      'reflexes', 'reflexes', 'impgouge', 'impgouge', 'impgouge', 'dualspec', 'dualspec', 'dualspec', 'dualspec', 'dualspec',
+      'flurry', 'deflection', 'deflection', 'deflection', 'deflection', 'expertise', 'expertise', 'aggression', 'aggression', 'aggression',
+      'adrenaline', 'deflection', 'riposte', 'swordspec', 'swordspec', 'swordspec', 'swordspec', 'swordspec', 'macespec', 'macespec',
+      'macespec', 'macespec', 'macespec', 'daggerspec', 'daggerspec', 'daggerspec', 'daggerspec', 'daggerspec', 'impbackstab', 'impbackstab',
+      'impbackstab'],
+    apply: function (h, T) {
+      h.dodgeBase = (h.dodgeBase || 0) + 0.01 * (T.reflexes || 0); h.parryBase = (h.parryBase || 0) + 0.01 * (T.deflection || 0);
+      const w = h.classic && h.classic.main, skill = T.expertise && w && ROGUE_CLASSIC.expertTypes.indexOf(w.type) !== -1 ? ROGUE_CLASSIC.expertise[T.expertise - 1] : 0;
+      h.hitBonus = (h.hitBonus || 0) + 0.01 * (T.precision || 0) + 0.001 * skill; /* 1 навыка — 0,1% промаха (CLASSIC.meleeMissChance) */
+    } });
+  const ROGUE_ASSN = makeTalentRules({ key: 'rogue:assn',
+    tree: [
+      { id: 'impeviscerate', tier: 1, max: 3, ru: 'Улучшенное потрошение', en: 'Improved Eviscerate', text: 'Урон Потрошения +5/10/15%.', note: 'Classic 14162….' },
+      { id: 'remorseless', tier: 1, max: 2, ru: 'Беспощадные атаки', en: 'Remorseless Attacks', text: 'После убийства врага, 20 с: +20/40% к шансу крита следующего Коварного удара, Удара в спину, Внезапного или Призрачного удара.', note: 'Classic 14144….' },
+      { id: 'malice', tier: 1, max: 5, ru: 'Злоба', en: 'Malice', text: 'Шанс крита +1/2/3/4/5%.', note: 'Classic 14138….' },
+      { id: 'ruthlessness', tier: 2, max: 3, ru: 'Жестокость', en: 'Ruthlessness', text: 'Завершающий удар с шансом 20/40/60% даёт 1 приём в серии.', note: 'Classic 14156….' },
+      { id: 'murder', tier: 2, max: 2, ru: 'Убийство', en: 'Murder', text: 'Урон по гуманоидам, великанам, животным и драконам +1/2%.', note: 'Classic 14158….' },
+      { id: 'impslice', tier: 2, max: 3, ru: 'Улучшенная мясорубка', en: 'Improved Slice and Dice', text: 'Мясорубка дольше на 15/30/45%.', note: 'Classic 14165….' },
+      { id: 'relentless', tier: 3, max: 1, ru: 'Неослабевающие удары', en: 'Relentless Strikes', text: 'Завершающий удар возвращает 25 энергии с шансом 20% за каждый приём серии.', note: 'Classic 14179.' },
+      { id: 'impexpose', tier: 3, max: 2, ru: 'Улучшенное ослабление доспеха', en: 'Improved Expose Armor', text: 'Ослабление доспеха сильнее на 25/50%.', note: 'Classic 14168….' },
+      { id: 'lethality', tier: 3, max: 5, ru: 'Смертоносность', en: 'Lethality', req: 'malice', text: 'Бонус крита Коварного, Парализующего, Призрачного удара, Удара в спину и Кровоизлияния +6/12/18/24/30%.', note: 'Classic 14128….' },
+      { id: 'vilepoisons', tier: 4, max: 5, ru: 'Тлетворные яды', en: 'Vile Poisons', text: 'Урон ядов +4/8/12/16/20%.', note: 'Classic: и шанс, что яд не рассеют (враги игры яды не снимают) (Classic 16513…).' },
+      { id: 'imppoisons', tier: 4, max: 5, ru: 'Улучшенные яды', en: 'Improved Poisons', text: 'Шанс ядов +2/4/6/8/10%.', note: 'Classic 14113….' },
+      { id: 'coldblood', tier: 5, max: 1, ru: 'Хладнокровие', en: 'Cold Blood', active: 'coldblood', text: 'Следующий Коварный удар, Удар в спину, Внезапный удар или Потрошение — критический; перезарядка 3 мин.', note: 'Открывает «Хладнокровие» (Classic 14177).' },
+      { id: 'impkidney', tier: 5, max: 3, ru: 'Улучшенный удар по почкам', en: 'Improved Kidney Shot', text: 'Цель под Ударом по почкам получает на 3/6/9% больше урона от всех.', note: 'Classic 14174….' },
+      { id: 'sealfate', tier: 6, max: 5, ru: 'Печать судьбы', en: 'Seal Fate', req: 'coldblood', text: 'Крит удара, дающего приёмы серии, с шансом 20/40/60/80/100% даёт ещё один.', note: 'Classic 14186….' },
+      { id: 'vigor', tier: 7, max: 1, ru: 'Неутомимость', en: 'Vigor', text: 'Запас энергии +10.', note: 'Classic 14983.' }
+    ],
+    /* Линия спутника (кинжалы): Злоба, Смертоносность, Тлетворные яды; Хладнокровие на 30, Печать судьбы, Неутомимость на 40; дальше — Улучшенные яды и завершающие. */
+    line: ['malice', 'malice', 'malice', 'malice', 'malice', 'ruthlessness', 'ruthlessness', 'ruthlessness', 'murder', 'murder',
+      'relentless', 'lethality', 'lethality', 'lethality', 'lethality', 'vilepoisons', 'vilepoisons', 'vilepoisons', 'vilepoisons', 'lethality',
+      'coldblood', 'vilepoisons', 'imppoisons', 'imppoisons', 'imppoisons', 'sealfate', 'sealfate', 'sealfate', 'sealfate', 'sealfate',
+      'vigor', 'imppoisons', 'imppoisons', 'impkidney', 'impkidney', 'impkidney', 'impeviscerate', 'impeviscerate', 'impeviscerate', 'remorseless',
+      'remorseless', 'impslice', 'impslice', 'impslice', 'impexpose', 'impexpose'],
+    apply: function (h, T) { h.crit += 0.01 * (T.malice || 0); if (T.vigor) { h.maxEnergy += 10; h.energy = h.maxEnergy; } } });
+  const ROGUE_SUBT = makeTalentRules({ key: 'rogue:subt',
+    tree: [
+      { id: 'deception', tier: 1, max: 5, ru: 'Мастер маскировки', en: 'Master of Deception', unavailable: true, note: 'Обнаружения незаметности у врагов игры нет' },
+      { id: 'opportunity', tier: 1, max: 5, ru: 'Правильный момент', en: 'Opportunity', text: 'Урон Удара в спину, Гарроты и Внезапного удара +4/8/12/16/20%.', note: 'Classic 14057….' },
+      { id: 'sleight', tier: 2, max: 2, ru: 'Ловкость рук', en: 'Sleight of Hand', text: 'Шанс крита по разбойнику −1/2%, Ложный выпад сильнее на 10/20%.', note: 'Classic 30892….' },
+      { id: 'elusiveness', tier: 2, max: 2, ru: 'Неуловимость', en: 'Elusiveness', text: 'Перезарядка Исчезновения и Ослепления −45/90 с.', note: 'Classic 13981….' },
+      { id: 'camouflage', tier: 2, max: 5, ru: 'Камуфляж', en: 'Camouflage', text: 'Скорость в незаметности +3/6/9/12/15%.', note: 'Заработает с переходами по карте в незаметности; в бою не действует (Classic 13975…).' },
+      { id: 'initiative', tier: 3, max: 3, ru: 'Инициатива', en: 'Initiative', text: 'Внезапный удар, Гаррота и Подлый трюк с шансом 25/50/75% дают ещё 1 приём в серии.', note: 'Classic 13976….' },
+      { id: 'ghostlystrike', tier: 3, max: 1, ru: 'Призрачный удар', en: 'Ghostly Strike', active: 'ghostlystrike', text: '125% урона оружия, +15% к уклонению на 7 с; перезарядка 20 с.', note: 'Открывает «Призрачный удар» (Classic 14278).' },
+      { id: 'impambush', tier: 3, max: 3, ru: 'Улучшенный внезапный удар', en: 'Improved Ambush', text: 'Шанс крита Внезапного удара +15/30/45%.', note: 'Classic 14079….' },
+      { id: 'setup', tier: 4, max: 3, ru: 'Выучка', en: 'Setup', text: 'Уклонившись, разбойник с шансом 15/30/45% получает приём серии на свою цель.', note: 'Classic 13983….' },
+      { id: 'impsap', tier: 4, max: 3, ru: 'Улучшенное ошеломление', en: 'Improved Sap', text: 'После Ошеломления разбойник с шансом 30/60/90% остаётся незаметным.', note: 'Classic 14076….' },
+      { id: 'serrated', tier: 4, max: 3, ru: 'Зазубренные клинки', en: 'Serrated Blades', text: 'Атаки не видят часть брони (по уровню), Рваная рана сильнее на 10/20/30%.', note: 'Classic 14171….' },
+      { id: 'senses', tier: 5, max: 2, ru: 'Обостренные чувства', en: 'Heightened Senses', text: 'Шанс попасть по разбойнику заклинанием −2/4%.', note: 'Classic: и дальними атаками, и обнаружение незаметности (Classic 30894…).' },
+      { id: 'preparation', tier: 5, max: 1, ru: 'Подготовка', en: 'Preparation', active: 'preparation', text: 'Завершает перезарядку остальных умений разбойника; перезарядка 10 мин.', note: 'Открывает «Подготовку» (Classic 14185).' },
+      { id: 'dirtydeeds', tier: 5, max: 2, ru: 'Грязные делишки', en: 'Dirty Deeds', text: 'Подлый трюк и Гаррота дешевле на 10/20 энергии.', note: 'Classic 14082….' },
+      { id: 'hemorrhage', tier: 5, max: 1, ru: 'Кровоизлияние', en: 'Hemorrhage', req: 'serrated', active: 'hemorrhage', text: 'Удар оружием, 1 приём в серии; физические удары по цели сильнее на число ранга — 30 зарядов, 15 с.', note: 'Открывает «Кровоизлияние» (Classic 16511).' },
+      { id: 'deadliness', tier: 6, max: 5, ru: 'Убойная сила', en: 'Deadliness', text: 'Сила атаки +2/4/6/8/10%.', note: 'Classic 30902….' },
+      { id: 'premeditation', tier: 7, max: 1, ru: 'Умысел', en: 'Premeditation', req: 'preparation', active: 'premeditation', text: 'Из незаметности: 2 приёма серии на цель; перезарядка 2 мин.', note: 'Открывает «Умысел» (Classic 14183).' }
+    ],
+    /* Линия спутника (кинжалы): Правильный момент, Инициатива, Улучшенный внезапный удар; Подготовка на 30, Кровоизлияние, Убойная сила, Умысел на 40. */
+    line: ['opportunity', 'opportunity', 'opportunity', 'opportunity', 'opportunity', 'elusiveness', 'elusiveness', 'sleight', 'sleight', 'camouflage',
+      'ghostlystrike', 'initiative', 'initiative', 'initiative', 'impambush', 'serrated', 'serrated', 'serrated', 'impambush', 'impambush',
+      'preparation', 'hemorrhage', 'dirtydeeds', 'dirtydeeds', 'setup', 'deadliness', 'deadliness', 'deadliness', 'deadliness', 'deadliness',
+      'premeditation', 'setup', 'setup', 'senses', 'senses', 'impsap', 'impsap', 'impsap', 'camouflage', 'camouflage',
+      'camouflage', 'camouflage'],
+    apply: function (h, T) { h.critCut = 0.01 * (T.sleight || 0); h.spellMiss = 0.02 * (T.senses || 0); if (T.deadliness && h.classic) h.classic.ap *= 1 + 0.02 * T.deadliness; } });
   /* Урон жреца от талантов (заклинания, в т.ч. периодический урон): Сила воли, Опаляющий свет, Божественная ярость, Духовное наставление,
      Средоточие тьмы, Тьма, Плетение теней (слои на цели). */
   function priestTalentDmgMul(src, opt, tgt) {
@@ -514,7 +601,7 @@
     }
     return m;
   }
-  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'mage:arcane': MAGE_ARCANE, 'mage:fire': MAGE_FIRE, 'mage:frost': MAGE_FROST, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
+  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'rogue:combat': ROGUE_COMBAT, 'rogue:assn': ROGUE_ASSN, 'rogue:subt': ROGUE_SUBT, 'mage:arcane': MAGE_ARCANE, 'mage:fire': MAGE_FIRE, 'mage:frost': MAGE_FROST, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
   function specTalentRank(h, id) { return h && h.wt ? (h.wt[id] || 0) : 0; }
   function specTalentSetup(st, h, p) {
     if (!h || !p || h.neutralTraining || h.dummy || p.proto) return;
@@ -540,6 +627,7 @@
     if (src.cls === 'hunter') return src.pet ? 1 : hunterDmgMul(src, opt, tgt); /* охотник 1.12 (228) */
     if (src.cls === 'warlock') return src.pet ? 1 : warlockDmgMul(src, opt); /* чернокнижник 1.12 (229) */
     if (src.cls === 'mage') return mageDmgMul(src, opt, tgt); /* маг 1.12 (226) */
+    if (src.cls === 'rogue') return rogueDmgMul(src, opt, tgt); /* разбойник 1.12 (224) */
     let m = 1;
     if (opt.dot || opt.refl) return m;
     const T = src.wt;

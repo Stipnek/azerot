@@ -83,7 +83,7 @@ ok('the interface reads the cooldown the fight counts (skillCooldown = cdTurns):
   /* Х16: rage and energy abilities on Classic seconds (classic-cooldowns.json from Wowhead Classic tooltips) */
   assert.equal(cd('sinister'), '{"sec":0}', 'Sinister Strike: no cooldown'); assert.equal(cd('mortal'), '{"sec":6}'); assert.equal(cd('whirlwind'), '{"sec":10}');
   assert.equal(cd('deathwish'), '{"sec":180}'); assert.equal(cd('roar'), '{"sec":10}', 'Growl');
-  assert.equal(cd('deadlypoison'), JSON.stringify({ turns: B.SKILLS.deadlypoison.cd }), 'Deadly Poison: a game adaptation, game turns');
+  assert.equal(cd('kick'), JSON.stringify({ sec: 10 }), 'Kick: Classic seconds (rogue 1.12)');
   assert.equal(B.actionSeconds(hero('warrior', 'arms', 30).h, 'slam'), 1.5, 'Slam: 1.5 s cast');
   const src = ['100-icons-registry', '180-battle-start', '230-battle-cards', '250-create-select', '340-skill-book'].map(f => require('fs').readFileSync(__dirname + '/../src/scripts/script-06/' + f + '.js', 'utf8')).join('\n');
   assert.equal(src.split('cdTxt(d.cd').length - 1, 1, 'SKILLS-style turns text only for enemy skills (battle card)');
@@ -94,6 +94,7 @@ ok('the interface reads the cooldown the fight counts (skillCooldown = cdTurns):
 ok('a hero waits within the turn for a cooldown that comes off before 6 s (owner card А) and then uses it', () => {
   B.ENCOUNTERS.__wait = { name: 'wait', place: 'test', type: 'solo', size: 1, level: 20, enemies: ['skeletalHorror'] }; /* a melee foe: no root */
   const { st, h } = hero('rogue', 'combat', 20, '__wait');
+  h.skills = ['sinister']; h.effects = h.effects.filter(f => f.kind !== 'hidden'); /* only the ability on cooldown, already out of stealth (rogue 1.12) */
   let seen = false;
   for (let i = 0; i < 12 && !seen; i++) {
     h.cd = { sinister: 0.5 }; h.energy = 100; h.cp = 0; const w = h.stats.waitSec || 0;
@@ -105,7 +106,8 @@ ok('a hero waits within the turn for a cooldown that comes off before 6 s (owner
   assert.ok(seen, 'the rogue had a turn');
   h.inTurn = true; h.clock = 5; h.cd = { sinister: 0.5 };
   assert.equal(B.cdWait(h), 0, 'no wait past the end of the turn');
-  h.clock = 0; h.energy = 10; assert.equal(B.cdWait(h), 0, 'no wait without the energy');
+  h.clock = 0; h.energy = 10; h.energyT = 0; h.wantEnergy = 45; assert.equal(B.cdWait(h), 4, 'without the energy — until the tick that brings it (+20 every 2 s, rogue 1.12)');
+  h.clock = 3; assert.equal(B.cdWait(h), 0, 'not past the end of the turn');
 });
 
 ok('paladin blessings at the start of a fight take no turn time (owner card Б): white swings and the turn stay', () => {

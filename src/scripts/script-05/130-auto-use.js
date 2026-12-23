@@ -41,7 +41,7 @@
   const GCD = Object.freeze({ base: 1.5, energy: 1 });
   /* Без глобальной перезарядки (Classic): Кровавая ярость; «следующее заклинание» Внутреннего сосредоточения и Божественного
      одобрения (в Classic их ставят в один макрос с заклинанием); Ярость берсерка — как раньше «не тратит ход». */
-  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell']); /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
+  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte']); /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
   /* «На следующий замах» (Classic: Удар героя, Рассекающий удар, Трёпка, Удар ящера): без глобальной перезарядки, заменяют ближайший белый
      удар — за ход не больше одного на замах (перезарядка = скорость оружия), замененный замах не идёт в белые удары (swingDebt) и не даёт ярости. */
   const NEXT_SWING = Object.freeze(['heroicstrike', 'cleave', 'maul', 'raptor']);
@@ -65,7 +65,7 @@
   function skillCooldown(skill) { const d = CLASSIC_SPELLS[skill], r = d && d.ranks ? d.ranks[0] : CLASSIC_COOLDOWNS[skill]; return r && r.cd !== undefined ? { sec: r.cd } : { turns: (SKILLS[skill] && SKILLS[skill].cd) || 0 }; }
   /* Талант укорачивает Classic-перезарядку на sec секунд (Улучшенный ментальный крик −2 с за ранг и т. п.). */
   function cdCut(h, skill, sec) { h.cd[skill] = Math.max(0, (h.cd[skill] || 0) - sec / TURN_SEC); }
-  function cdTick(h, sec) { if (!(sec > 0)) return; Object.keys(h.cd).forEach(function (k) { if (h.cd[k] > 0 && h.cd[k] < 900) { h.cd[k] -= sec / TURN_SEC; if (h.cd[k] < 1e-6) h.cd[k] = 0; } }); }
+  function cdTick(h, sec) { if (!(sec > 0)) return; if (isRogue(h)) rogueEnergyTick(h, sec); /* энергия тиками (224) */ Object.keys(h.cd).forEach(function (k) { if (h.cd[k] > 0 && h.cd[k] < 900) { h.cd[k] -= sec / TURN_SEC; if (h.cd[k] < 1e-6) h.cd[k] = 0; } }); }
   function clocked(h) { return !!h && h.inTurn && h.side === 'hero' && !h.pet && !h.dummy; }
   function turnLeft(h) { return TURN_SEC - (h.clock || 0); }
   /* Начало хода героя: часы — с долга прошлого хода. */
@@ -179,6 +179,7 @@
   }
   /* Секунды до ближайшего умения героя, которое спадёт с перезарядки в остаток хода и на которое хватает маны, ярости и энергии; нет — 0. */
   function cdWait(h) {
+    if (isRogue(h) && h.wantEnergy > h.energy) return rogueWait(h); /* ждёт тик энергии (224) */
     const left = turnLeft(h); let best = 0;
     (h.skills || []).forEach(function (s) {
       const c = h.cd[s], sec = c > 0 ? c * TURN_SEC : 0;
@@ -227,7 +228,7 @@
     if (hasWand(h) && a.ranged) return c.ranged.speed;
     if (c.form) return CLASSIC.FERAL_SPEED[c.form] * swingSlowOf(h);
     if (c.shoots && c.ranged) return c.ranged.speed / (h.cls === 'hunter' ? hunterHaste(h) : 1);
-    return mainSpeed(h) * swingSlowOf(h); /* замедление атаки врагом Classic (165) */
+    return mainSpeed(h) * swingSlowOf(h) / rogueHaste(h); /* замедление атаки врагом Classic (165) */
   }
   /* Белые удары врага и питомца в его ходу — для показа (script-06/170, владелец 2026-12-19): расчёт даёт их урон за ход одним событием,
      показ делит его на round(секунды ударов / every) ударов равными долями. from — с какой секунды своего хода боец бьёт (оглушение
@@ -242,7 +243,7 @@
     if (!(secs > 1e-9)) return false;
     if (clocked(h)) h.effAt = h.clock; /* секунда боя: белые удары — с нынешнего момента хода (125) */
     const a = heroAuto(h), tank = h.role === 'tank', n = a.hits || 1, wand = hasWand(h) && a.ranged;
-    let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : focusEnemy(st);
+    let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : isRogue(h) ? rogueTarget(st, h) : focusEnemy(st);
     emit(st, { t: 'auto', src: h.id, name: a.name, icon: a.icon });
     for (let i = 0; i < n; i++) {
       if (t.hp <= 0) { if (!alive(st.enemies).length) break; t = tank ? tankTarget(st, h) : focusEnemy(st); }
@@ -254,7 +255,7 @@
     if (skill === 'revenge' && !(h.revengeReady > 0)) return false;
     if (!canPayRage(h, skill)) return false;
     if (!canPayEnergy(h, skill)) return false;
-    if (Object.prototype.hasOwnProperty.call(ENERGY_COST, skill)) { h.energy = Math.max(0, h.energy - ENERGY_COST[skill]); h.totalEnergySpent = (h.totalEnergySpent || 0) + ENERGY_COST[skill]; }
+    if (Object.prototype.hasOwnProperty.call(ENERGY_COST, skill)) { h.energy = Math.max(0, h.energy - energyCost(h, skill)); h.totalEnergySpent = (h.totalEnergySpent || 0) + energyCost(h, skill); }
     if (Object.prototype.hasOwnProperty.call(RAGE_COST, skill)) {
       const paid = rageCost(h, skill);
       h.rage = Math.max(0, h.rage - paid);

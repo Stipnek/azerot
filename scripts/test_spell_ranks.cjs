@@ -18,7 +18,7 @@ const TIPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-sp
 /* Э7: the hunter's, the warlock's and the mage's ranks also come from the class tooltips, the quest spells (Revive Pet) and the talent snapshot (build_hunter_spells). */
 const readTips = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data', f), 'utf8')).spells;
 const MORE_TIPS = Object.assign({}, readTips('classic-class-spell-tooltips.json'), readTips('classic-quest-spell-tooltips.json'));
-['hunter', 'warlock', 'mage'].forEach(c => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-' + c + '-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; })));
+['hunter', 'warlock', 'mage', 'rogue'].forEach(c => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-' + c + '-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; })));
 const tipOf = id => (TIPS[String(id)] || MORE_TIPS[String(id)]).text;
 B.ENCOUNTERS.__sr = { name: 'sr', place: 'sr', type: 'solo', size: 1, level: 10, enemies: ['riverpawRunt'] };
 const battle = (hero, seed) => (B.ENCOUNTERS.__sr.level = hero.level, B.createBattle({ encounter: '__sr', level: hero.level, main: hero.cls, seed: seed || 7, party: [hero] }));
@@ -39,7 +39,7 @@ ok('rank data: every game skill with mana has its Classic chain; trainer ranks i
         const lo = amount(r.direct.min, 60), hi = amount(r.direct.max, 60);
         assert.ok(text.includes(lo === hi ? String(lo) : lo + ' to ' + hi), skill + ' rank ' + r.rank + ' direct ' + lo + '-' + hi + ' in ' + text.slice(0, 160));
       }
-      if (r.over && !r.over.ticks) assert.ok(new RegExp('\\b' + amount(r.over, 60) + '(?: [A-Za-z]+)*? over').test(text), skill + ' over in tooltip');
+      if (r.over && !r.over.ticks) assert.ok(new RegExp('\\b' + (typeof r.over === 'number' ? r.over : amount(r.over, 60)) + '(?: [A-Za-z]+)*? over').test(text), skill + ' over in tooltip');
       if (r.absorb) assert.ok(new RegExp('[Aa]bsorb(?:ing|s) ' + amount(r.absorb, 60) + '\\b').test(text), skill + ' absorb in tooltip'); /* «absorbing N» (Слово силы: Щит), «Absorbs N» (Щит маны, защиты мага) */
       assert.ok(top === undefined || top >= 1);
     });

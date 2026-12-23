@@ -5,6 +5,7 @@
     if (h.cls === 'warlock' && !h.pet && !h.dummy) return warlockTurn(st, h); /* чернокнижник 1.12 (Э7): один ИИ на все спеки и учебный набор (229-warlock-classic.js) */
     if (h.cls === 'hunter' && !h.pet && !h.dummy) return hunterTurn(st, h); /* охотник 1.12 (Э7): один ИИ на все спеки и учебный набор (228-hunter-classic.js) */
     if (h.cls === 'mage' && !h.pet && !h.dummy) return mageTurn(st, h); /* маг 1.12 (Э7): один ИИ на все спеки и учебный набор (226-mage-classic.js) */
+    if (isRogue(h)) return rogueTurn(st, h); /* разбойник 1.12 (Э7): один ИИ на все спеки и учебный набор (224-rogue-classic.js) */
     return heroActCore(st, h);
   }
   /* Шаг 3в (владелец 2026-12-03/04, «как в WoW»): кайт дальников на модели дистанции (DISTANCE, 160-enemy-ai.js). Если враг вплотную к дальнику
@@ -172,41 +173,6 @@
         if (sk('mindblast')) { use(st, h, 'mindblast'); damage(st, h, t, 1.7); return; }
         if (sk('mindflay')) { use(st, h, 'mindflay'); channel(st, h, 'mindflay', function (f) { if (t.hp <= 0) return false; damage(st, h, t, 1.2 * f); }); return; }
         return;
-      case 'rogue_combat': {
-        const rk = function () { if (h.pids && h.pids.indexOf('ruthless') !== -1 && st.rnd() < 0.6) h.cp = 1; };
-        if (h.cp >= 4 && energyBlocked(h, 'sliceanddice') && !h.effects.some(function (f) { return f.kind === 'haste' && f.name === 'Мясорубка'; })) return;
-        if (sk('sliceanddice') && h.cp >= 4 && !h.effects.some(function (f) { return f.kind === 'haste' && f.name === 'Мясорубка'; })) { const n = h.cp; if (!use(st, h, 'sliceanddice')) return; h.cp = 0; addEffect(h, { kind: 'haste', amt: 0.30, turns: 2 + n, src: h.id, name: 'Мясорубка', icon: '🌀' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (sk('eviscerate') && (h.cp >= 5 || (h.cp >= 3 && pct(t) < 0.25))) { const n = h.cp; if (!use(st, h, 'eviscerate')) return; h.cp = 0; damage(st, h, t, 0.5 + 0.4 * n); rk(); return; }
-        if (h.cp >= 5 && energyBlocked(h, 'eviscerate')) return;
-        if (sk('flurry') && multi) { if (!use(st, h, 'flurry')) return; h.cp = Math.min(h.maxCp, h.cp + 1); addEffect(h, { kind: 'haste', amt: 0.25, turns: 3, src: h.id, name: 'Шквал клинков', icon: '🌪️' }); [t].concat(foes.filter(function (e) { return e !== t; })).slice(0, 2).forEach(function (e) { damage(st, h, e, 0.9); }); return; }
-        if (!sk('sinister')) return;
-        if (!use(st, h, 'sinister')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 1.3); return;
-      }
-      case 'rogue_assn': {
-        const rk = function () { if (h.pids && h.pids.indexOf('ruthless') !== -1 && st.rnd() < 0.6) h.cp = 1; };
-        const rup = t.effects.some(function (f) { return f.kind === 'dot' && f.name === 'Разрыв' && f.src === h.id; });
-        const pz = t.effects.find(function (f) { return f.kind === 'dot' && f.name === 'Смертельный яд' && f.src === h.id; });
-        if (sk('coldblood') && !h.effects.some(function (f) { return f.kind === 'coldblood'; }) && pct(t) > 0.3) { if (!use(st, h, 'coldblood')) return; addEffect(h, { kind: 'coldblood', turns: 99, src: h.id, name: 'Холодная кровь', icon: '🥶' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        const ruptureNow = h.cp >= 3 && !rup && !bleedImmune(t) && pct(t) > 0.4, evisNow = h.skills.indexOf('eviscerate') !== -1 && (h.cp >= 5 || (rup && h.cp >= 4) || (h.cp >= 2 && pct(t) < 0.25));
-        if (ruptureNow && energyBlocked(h, 'rupture')) return;
-        if (!ruptureNow && evisNow && energyBlocked(h, 'eviscerate')) return;
-        if (!ruptureNow && evisNow && sk('eviscerate')) { const n = h.cp; if (!use(st, h, 'eviscerate')) return; h.cp = 0; damage(st, h, t, 0.5 + 0.4 * n); rk(); return; }
-        if (sk('rupture') && !bleedImmune(t) && (ruptureNow || (h.cp >= 5 && h.skills.indexOf('eviscerate') === -1))) { const n = h.cp; if (!use(st, h, 'rupture')) return; h.cp = 0; addEffect(t, { kind: 'dot', mult: 0.25, turns: 3 + n, src: h.id, bleed: true, name: 'Разрыв', icon: '💉' }); emit(st, { t: 'debuff', tgt: t.id }); rk(); return; }
-        if (sk('deadlypoison') && (!pz || pz.stacks < 5 || pz.turns <= 1)) { if (!use(st, h, 'deadlypoison')) return; if (pz) { pz.stacks = Math.min(5, pz.stacks + 1); pz.turns = 4; pz.mult = 0.12 * pz.stacks; } else addEffect(t, { kind: 'dot', mult: 0.12, stacks: 1, turns: 4, src: h.id, name: 'Смертельный яд', icon: '☠️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (!sk('backstab')) return;
-        if (!use(st, h, 'backstab')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 1.5); return;
-      }
-      case 'rogue_subt': {
-        const hid = h.effects.some(function (f) { return f.kind === 'hidden'; });
-        const pid = function (id) { return h.pids && h.pids.indexOf(id) !== -1; };
-        if (hid && sk('ambush')) { if (!use(st, h, 'ambush')) return; h.cp = Math.min(h.maxCp, h.cp + 2 + (pid('initiative') ? 1 : 0)); damage(st, h, t, 3.0 * (pid('opportunity') ? 1.2 : 1)); return; }
-        if (h.cp >= 3 && energyBlocked(h, 'eviscerate')) return;
-        if (sk('eviscerate') && h.cp >= 3) { const n = h.cp; if (!use(st, h, 'eviscerate')) return; h.cp = 0; damage(st, h, t, 0.5 + 0.4 * n); return; }
-        if (!hid && sk('vanish')) { if (!use(st, h, 'vanish')) return; foes.forEach(function (e) { if (e.threat) e.threat[h.id] = 0; }); addEffect(h, { kind: 'hidden', turns: 999, src: h.id, name: 'Скрытность', icon: '🥷' }); emit(st, { t: 'buff', tgt: h.id }); return; }
-        if (!hid && sk('preparation') && !sk('vanish')) { if (!use(st, h, 'preparation')) return; Object.keys(h.cd).forEach(function (k) { if (k !== 'preparation') h.cd[k] = 0; }); return; }
-        if (!hid && sk('sinister')) { if (!use(st, h, 'sinister')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 1.3); return; }
-        return;
-      }
       case 'druid_cat': {
         const ripOn = t.effects.some(function (f) { return f.bleed && f.name === 'Разорвать'; });
         const rakeOn = t.effects.some(function (f) { return f.bleed && f.name === 'Глубокая рана'; });

@@ -42,14 +42,16 @@
     return (h.proto ? protoRageNeed(h, skill) : h.wt ? talentRageNeed(h, skill) : RAGE_COST[skill]) || 0;
   }
 
-  // Classic energy costs. Deadly Poison is a free weapon coating in Classic; Ferocious Bite does not convert extra energy here.
-  const ENERGY_COST = Object.freeze({ sinister: 45, backstab: 60, eviscerate: 35, sliceanddice: 25, rupture: 25,
-    flurry: 25, ambush: 60, coldblood: 0, vanish: 0, preparation: 0, deadlypoison: 0,
+  // Classic energy costs. The rogue's come with the ranks (classic-spells.json, test_rogue_classic). Ferocious Bite does not convert extra energy here.
+  const ENERGY_COST = Object.freeze({ sinister: 45, eviscerate: 35, backstab: 60, gouge: 45, evasion: 0, sprint: 0, sliceanddice: 25, sap: 65,
+    kick: 25, garrote: 50, exposearmor: 25, feint: 20, ambush: 60, rupture: 25, vanish: 0, cheapshot: 60, kidneyshot: 25, blind: 30, riposte: 10,
+    flurry: 25, adrenaline: 0, coldblood: 0, ghostlystrike: 40, preparation: 0, hemorrhage: 35, premeditation: 0,
     shred: 60, rake: 40, rip: 30, bite: 35 });
   Object.keys(ENERGY_COST).forEach(function (k) { SKILLS[k].energy = ENERGY_COST[k]; });
+  function energyCost(h, skill) { return h.cls === 'rogue' ? rogueEnergyCost(h, skill) : ENERGY_COST[skill]; } /* таланты разбойника (224) */
   function canPayEnergy(h, skill) {
     if (!Object.prototype.hasOwnProperty.call(ENERGY_COST, skill)) return true;
-    return !!h.maxEnergy && Number.isFinite(h.energy) && h.energy + 1e-9 >= ENERGY_COST[skill];
+    return !!h.maxEnergy && Number.isFinite(h.energy) && h.energy + 1e-9 >= energyCost(h, skill);
   }
   function energyBlocked(h, skill) {
     return h.skills.indexOf(skill) !== -1 && !h.cd[skill] && !canPayEnergy(h, skill);

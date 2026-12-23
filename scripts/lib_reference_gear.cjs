@@ -71,6 +71,11 @@ module.exports = function referenceGear(B, opts) {
         if (v > best * 1.000001) { best = v; changed = true; } else hero.gear = JSON.parse(save);
       }
     }
+    // Two one-handers: the greedy pass fills one hand at a time and cannot trade them — the better weapon belongs in the main hand (the off hand hits at half).
+    if (hero.gear.mainhand && hero.gear.offhand && !byId.get(hero.gear.offhand).shield) {
+      const g = Object.assign({}, hero.gear, { mainhand: hero.gear.offhand, offhand: hero.gear.mainhand }), slots = k => vm.runInContext('gearSlotKeysFor', c)(byId.get(g[k]));
+      if (slots('mainhand').includes('mainhand') && slots('offhand').includes('offhand') && value(cls, spec, level, g) > best) hero.gear = g;
+    }
     const out = Object.entries(hero.gear).map(([key, id]) => ({ key, id, name: byId.get(id).name, quest: (avail.find(s => s.id === id) || {}).group || (avail.find(s => s.id === id) || {}).quest }));
     memo.set(mk, out); return out;
   }

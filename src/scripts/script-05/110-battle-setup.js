@@ -54,11 +54,10 @@
       if (RACE_RESIST[p.race]) { h.resist = Object.assign({}, h.resist || {}); Object.keys(RACE_RESIST[p.race]).forEach(function (s) { h.resist[s] = (h.resist[s] || 0) + RACE_RESIST[p.race][s]; }); } /* Classic: расовые сопротивления (205-creature-schools.js); у дворфа вместо «+2% сопротивления магии» */
       if (p.race === 'gnome') { h.primaryMultiplier *= 1.02; if (h.role === 'heal') h.healPow *= 1.02; else h.atk *= 1.02; } /* +2% к главной характеристике: лекарю к лечению, остальным к атаке */
     });
-    st.heroes.forEach(function (h) { const sq = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (sq && sq.stealth) h.effects.push({ kind: 'hidden', turns: 999, src: h.id, name: 'Скрытность', icon: '🥷' }); });
     st.heroes.forEach(function (h) {
       const sp = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (!sp || !sp.passives) return;
       h.pids = sp.passives.map(function (x) { return x.id; });
-      sp.passives.forEach(function (p) { if (p.id === 'dualwield') h.autoMul = 1.25; if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'mortal') h.critMul = 1.65; });
+      sp.passives.forEach(function (p) { if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'mortal') h.critMul = 1.65; });
     });
     /* Классовые инструменты Classic, которых не было в наборах (владелец, 27 ноября; аудит классов): действуют весь бой, по собственному уровню, не в учебном наборе.
        Защита паладина — «Праведное неистовство» (Classic 16: угроза ×1.6) и ответный урон Светом атакующим (как Аура воздаяния);
@@ -87,6 +86,7 @@
     warlockClassicSetup(st); /* чернокнижник 1.12 (Э7, 229): Шкура демона / Демонический доспех, таланты на демона */
     hunterClassicSetup(st); /* охотник 1.12 (Э7, 228): Дух, Аура меткого выстрела, Парирование, таланты на питомца */
     mageClassicSetup(st); /* маг 1.12 (Э7, 226): Чародейский интеллект на отряд, доспех, таланты */
+    rogueClassicSetup(st); /* разбойник 1.12 (Э7, 224): Незаметность, Парирование, яды */
     if (opts.carry) st.heroes.forEach(function (h, i) {
       const c = opts.carry[i]; if (!c) return;
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
@@ -95,6 +95,7 @@
       if (c.felDomUsed) h.felDomUsed = true; /* Господство Скверны — раз за заход (229) */
       if (c.iceBlockUsed) h.iceBlockUsed = true; /* Ледяная глыба — раз за заход (226) */
       if (c.evocUsed) h.evocUsed = true; /* Прилив сил — раз за заход (226) */
+      if (c.longUsed && c.longUsed.length) { h.longUsed = {}; c.longUsed.forEach(function (s) { h.longUsed[s] = true; h.cd[s] = 99; }); } /* перезарядки 5–10 мин разбойника — раз за заход (224) */
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
@@ -103,6 +104,7 @@
     if (opts.test) setupTest(st, opts.test);
     st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) st.enemies.forEach(function (e) { e.threat[h.id] = 40; }); });
     st.enemies.forEach(function (e) { refreshAggro(st, e); });
+    rogueOpenFirst(st); /* бой из незаметности: один разбойник (или Ошеломление) ходит первым (224) */
     return st;
   }
 

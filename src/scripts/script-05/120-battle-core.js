@@ -19,12 +19,6 @@
     e.threat[h.id] = (e.threat[h.id] || 0) + amt;
   }
 
-  function armorMod(u) { const f = u.effects.find(function (x) { return x.kind === 'armorbreak'; }); return f ? 1 - 0.14 * f.stacks : 1; }
-  function breakArmor(src, tgt) {
-    const f = tgt.effects.find(function (x) { return x.kind === 'armorbreak'; });
-    if (f) { f.stacks = Math.min(5, f.stacks + 1); f.turns = 4; f.name = 'Снятая броня ×' + f.stacks; }
-    else tgt.effects.push({ kind: 'armorbreak', stacks: 1, turns: 4, src: src.id, name: 'Снятая броня ×1', icon: '🔻' });
-  }
   function dmgMult(st, src) {
     if (src.side !== 'hero') {
       return (hasEff(src, 'enrage') ? 1.5 : 1) * (1 + (st.enrage ? st.enrageStacks * st.enrage.step : 0));
@@ -58,7 +52,7 @@
   function unitLevel(u) { return Math.max(1, Math.round(Number(u.level) || 1)); }
   function missChance(src, tgt, type, opt) {
     const hit = ((src.hitBonus || 0) + ((opt && opt.hitBonus) || 0)) * 100, victimIsPlayer = tgt.side === 'hero', sl = unitLevel(src), tl = unitLevel(tgt);
-    if (type === 'magic') return 1 - CLASSIC.spellHitChance(sl, tl, { victimIsPlayer: victimIsPlayer, school: schoolOf(src, opt), hitBonus: hit }) / 100;
+    if (type === 'magic') return 1 - CLASSIC.spellHitChance(sl, tl, { victimIsPlayer: victimIsPlayer, school: schoolOf(src, opt), hitBonus: hit }) / 100 + (tgt.spellMiss || 0); /* spellMiss — Обострённые чувства разбойника (240) */
     const dual = !!(opt && opt.auto && (src.foe ? src.foe.offhand : src.classic && src.classic.off && !src.classic.shoots)); /* foe.offhand: враг с оружием в обеих руках (165) */
     return CLASSIC.meleeMissChance(sl, tl, { victimIsPlayer: victimIsPlayer, dualWield: dual, hitBonus: hit }) / 100;
   }
@@ -86,13 +80,13 @@
      автоматическая стрельба — быстрее на Быструю стрельбу (hunterHaste). */
   function classicHit(st, h, opt, tgt) {
     const c = h.classic, hunter = h.cls === 'hunter', ranged = hunter ? hunterShoots(h, opt) && !!c.ranged : c.shoots, w = ranged ? c.ranged : disarmed(h) ? null : c.main; /* разоружён врагом Classic (165): правая рука — без оружия */
-    const ap = ranged ? (hunter ? hunterRap(h, tgt) : c.rap - foeStatRAP(h)) : meleeAP(h), auto = !!opt.auto, norm = !auto && !opt.real, haste = auto && ranged && hunter ? hunterHaste(h) : auto && !ranged ? 1 / swingSlowOf(h) : 1; /* swingSlowOf — замедление атаки врагом Classic (165) */
+    const ap = ranged ? (hunter ? hunterRap(h, tgt) : c.rap - foeStatRAP(h)) : meleeAP(h), auto = !!opt.auto, norm = !auto && !opt.real, haste = auto && ranged && hunter ? hunterHaste(h) : auto && !ranged ? rogueHaste(h) / swingSlowOf(h) : 1; /* swingSlowOf — замедление атаки врагом Classic (165) */
     const roll = function (r) { return r.min + st.rnd() * (r.max - r.min); };
     const normal = norm ? CLASSIC.NORMALIZED_SPEED[w ? w.type : 'unarmed'] : 0;
     if (c.form) { const speed = CLASSIC.FERAL_SPEED[c.form]; return roll(CLASSIC.feralHit(h.level, c.form, ap, normal)) * (auto ? CLASSIC.swingsPerTurn(speed) * haste : 1); }
     const blow = function (x) { return roll(CLASSIC.weaponHit(x, ap, norm)) * (auto ? CLASSIC.swingsPerTurn(x ? x.speed : CLASSIC.UNARMED.speed) * haste : 1); };
     let amt = blow(w);
-    if (auto && !ranged && c.off) amt += blow(c.off) * CLASSIC.OFF_HAND_DAMAGE;
+    if (auto && !ranged && c.off && !opt.extra) amt += blow(c.off) * CLASSIC.OFF_HAND_DAMAGE * rogueOffMul(h); /* extra — лишний удар основной рукой (224) */
     return amt;
   }
   /* STAT-01 Э4: удар умения воина с рангом Classic (CLASSIC_RESOURCE_RANKS, 060): «урон оружием плюс N» — удар оружием (со скоростью
@@ -100,6 +94,7 @@
      цены (opt.extraRage); кровотечение — весь урон ранга (тик берёт свою долю множителем эффекта). Умение без числа ранга — null. */
   function rankHit(st, h, opt, tgt) {
     if (h.cls === 'hunter') return hunterHit(st, h, opt, tgt); /* охотник (Э7): ранги CLASSIC_SPELLS (228) */
+    if (h.cls === 'rogue') return rogueHit(st, h, opt, tgt); /* разбойник (Э7): ранги CLASSIC_SPELLS (224) */
     if (opt.auto || !opt.skill || h.cls !== 'warrior') return null;
     const r = resourceRank(opt.skill, h.level), lv = h.level, n = function (x) { return CLASSIC.rankAmount(x, lv); };
     if (!r) return null;
@@ -140,11 +135,11 @@
       if (ms > 0 && st.rnd() < ms) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, miss: true }); log(st, src.name + ' промахивается', 'good'); return 0; }
       const deter = tgt.effects.find(function (f) { return f.kind === 'deter'; }); /* Сдерживание охотника (19263): +25% уклонения и парирования */
       const dg = tgt.effects.reduce(function (a, f) { return a + (f.kind === 'dodge' ? f.amt : 0); }, 0) + (tgt.dodgeBase || 0) + (deter ? deter.dodge : 0);
-      if (dg > 0 && st.rnd() < dg) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', 'good'); if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns; hunterAvoided(tgt, 'dodge'); return 0; }
+      if (dg > 0 && st.rnd() < dg) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', 'good'); if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns; hunterAvoided(tgt, 'dodge'); rogueAvoided(st, tgt, 'dodge'); return 0; }
       const pr = (tgt.parryBase || 0) + (deter ? deter.parry : 0);
       if (pr > 0 && st.rnd() < pr) {
         if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns;
-        hunterAvoided(tgt, 'parry');
+        hunterAvoided(tgt, 'parry'); rogueAvoided(st, tgt, 'parry');
         emit(st, {t:'dmg',src:src.id,tgt:tgt.id,amt:0,absorbed:0,crit:false,dot:false,auto:!!opt.auto,parry:true}); log(st,tgt.name+' парирует удар','good'); return 0;
       }
       const sblk = tgt.cls === 'warrior' ? tgt.effects.find(function (f) { return f.kind === 'sblock'; }) : null;
@@ -169,15 +164,16 @@
     if (src.turnFrac !== undefined && !opt.dot && !opt.refl && !opt.blow) amt *= src.turnFrac; /* blow — один удар врага Classic (165): его время уже без оглушения */ /* оглушение короче хода отняло часть хода врага (Э4б) */
     const howl = type !== 'magic' && !opt.dot && !opt.refl && src.effects ? src.effects.find(function (f) { return f.kind === 'howl'; }) : null;
     if (howl) { amt += howl.amt; src.effects = src.effects.filter(function (f) { return f !== howl; }); } /* Неистовый вой (Classic 24604…): +N к следующему физическому удару */
-    if (type !== 'magic' && !opt.dot && !opt.refl) amt += foeDmgUp(src) + foeTakenFlat(tgt); /* Исступление врага Classic, Зараженная рана на цели (165) */
+    if (type !== 'magic' && !opt.dot && !opt.refl) amt += foeDmgUp(src) + foeTakenFlat(tgt) + rogueHemo(src, tgt, opt); /* Исступление врага Classic, Зараженная рана на цели (165) */
     amt = Math.max(0, amt + mageMagicTaken(src, tgt, opt, type)); /* Ослабление и Усиление магии (226): до крита, как сила заклинаний Classic */
-    const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood'; }) : null;
+    const cbEff = (!opt.dot && !opt.refl && !opt.auto && src.effects) ? src.effects.find(function (f) { return f.kind === 'coldblood' && (!f.only || f.only.indexOf(opt.skill) !== -1); }) : null;
     if (cbEff) src.effects = src.effects.filter(function (f) { return f !== cbEff; });
     if (src.side === 'hero' && !opt.dot && !opt.refl && src.effects && src.effects.some(function (f) { return f.kind === 'hidden'; })) src.effects = src.effects.filter(function (f) { return f.kind !== 'hidden'; });
-    const crit = !!cbEff || !opt.noCrit && st.rnd() < (type === 'magic' && !opt.wand ? spellCritOf(src) : (src.crit || 0) + (type !== 'magic' ? foeCritUp(src) : 0)) + (opt.critBonus || 0) + (classicPhys && src.cls === 'hunter' ? hunterCritBonus(src, opt) : 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0);
+    const crit = !!cbEff || !opt.noCrit && st.rnd() < (type === 'magic' && !opt.wand ? spellCritOf(src) : (src.crit || 0) + (type !== 'magic' ? foeCritUp(src) : 0)) + (opt.critBonus || 0) + (classicPhys && src.cls === 'hunter' ? hunterCritBonus(src, opt) : 0) + (classicPhys && src.cls === 'rogue' ? rogueCritBonus(src, opt) : 0) - (tgt.critCut || 0) + (!opt.dot && src.effects && src.effects.some(function (f) { return f.kind === 'reckless'; }) ? 1 : 0);
     if (crit) amt *= (src.proto ? protoCritMul(src, opt) : classicPhys || (src.pet && type !== 'magic') || (src.foe && type !== 'magic') ? Math.max(CLASSIC.CRIT_MULTIPLIER.physical, src.critMul || 0) : (src.critMul || 1.5)); /* решение 9: физический крит ×2 (и у питомца) */
     if (crit && classicPhys && src.cls === 'hunter') amt *= hunterCritMul(src, opt, tgt, CLASSIC.CRIT_MULTIPLIER.physical) / CLASSIC.CRIT_MULTIPLIER.physical; /* Смертельные выстрелы, Убийство (228) */
     if (crit && src.cls === 'warlock') amt *= warlockCritMul(src, opt); /* Разгром (229) */
+    if (crit && classicPhys && src.cls === 'rogue') amt *= rogueCritMul(src, opt); /* Смертоносность (224) */
     if (crit && src.cls === 'mage') amt *= mageCritMul(src, opt); /* Ледяные осколки (226) */
     if (src.proto) amt *= protoWeaponMul(src, opt);
     if (src.wt) amt *= talentDmgMul(src, opt, tgt);
@@ -193,6 +189,7 @@
     if (src.side === 'enemy') amt = warlockWeakened(src, amt, opt, type); /* Проклятия слабости и безрассудства (229) */
     amt *= warlockTakenMul(src, tgt, opt, type); /* Проклятия стихий и Тьмы, Улучшенная стрела Тьмы (229) */
     amt *= mageTakenMul(src, tgt, opt, type); /* Уязвимость к огню (226) */
+    amt *= rogueTakenMul(tgt); /* Улучшенный удар по почкам (224) */
     if (src.meleeMul && opt.auto && type !== 'magic') amt *= src.meleeMul; /* Нечестивая сила: удары демона ближнего боя (229) */
     if (src.stanceDealt) amt *= src.stanceDealt;
     if (tgt.stanceTaken) amt *= tgt.stanceTaken;
@@ -228,7 +225,7 @@
     if (st.pal) amt *= paladinDmgMod(st, src, tgt, opt, type, school); /* ауры, благословения, печати и таланты паладина (227) */
     const sres = school && !opt.pure ? resistRoll(st, resistOf(tgt, school), src.level) : 0;
     if (sres) amt *= 1 - sres;
-    if (!opt.pure && type !== 'magic') amt *= 1 - (((tgt.armorValue ? CLASSIC.armorReduction(armorAfterSunder(tgt), unitLevel(src)) : 0) + tgt.armor + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0)) * armorMod(tgt));
+    if (!opt.pure && type !== 'magic') amt *= 1 - ((tgt.armorValue ? CLASSIC.armorReduction(Math.max(0, armorAfterSunder(tgt) - rogueArmorIgnore(src)), unitLevel(src)) : 0) + tgt.armor + tgt.effects.reduce(function (a, f) { return a + (f.kind === 'armorup' ? f.amt : 0); }, 0));
     tgt.effects.forEach(function (f) { if (f.kind === 'wall') amt *= f.mult; });
     let blockedAmt = 0;
     if (blocked && (tgt.cls === 'warrior' || tgt.foe)) { blockedAmt = Math.min(amt, tgt.foe ? foeBlockValue(tgt) : blockValue(tgt)); amt -= blockedAmt; } /* Э4б: блок воина снимает значение блока щита (Classic), весь удар — если оно больше */
@@ -290,8 +287,9 @@
     if (tgt.hp <= 0 && tgt.side === 'enemy' && src.spiritTap && st.rnd() < src.spiritTap) addEffect(src, { kind: 'spirittap', turns: 3, src: src.id, name: 'Захват духа', icon: '👻' }); /* шаг 4 */
     if (tgt.hp <= 0 && tgt.spiritRedemption) priestRedemption(st, tgt);
     if (tgt.hp <= 0 && st.pal && tgt.cls === 'paladin' && tgt.side === 'hero') paladinDown(st, tgt);
+    if (isRogue(src) && tgt.side === 'enemy') { const up = tgt.hp > 0; rogueAfterHit(st, src, tgt, opt, type, crit, dealt); if (up && tgt.hp <= 0) return dealt + absorbed; } /* яды, таланты оружия (224); добил яд — смерть уже отмечена */
+    if (tgt.hp <= 0 && tgt.side === 'enemy') alive(st.heroes).forEach(function (x) { if (isRogue(x)) rogueKilled(x, tgt, x === src); });
     if (tgt.hp <= 0) kill(st, tgt);
-    else if (src.cls === 'rogue' && tgt.side === 'enemy' && !opt.dot) breakArmor(src, tgt);
     return dealt + absorbed;
   }
 
@@ -315,6 +313,7 @@
     if (crit && src.pids) { if (src.pids.indexOf('illum') !== -1 && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + 5); } if (crit && opt.insp && src.inspireAmt) addEffect(tgt, { kind: 'armorup', amt: src.inspireAmt, turns: 2, src: src.id, name: 'Вдохновение', icon: '✨' }); /* шаг 4: талант жреца «Вдохновение» */
     const hr = tgt.effects.reduce(function (a, f) { return f.kind === 'healred' ? a + f.amt * (f.stacks || 1) : a; }, 0);
     if (hr) amt *= Math.max(0.1, 1 - hr);
+    amt = Math.max(0, amt - tgt.effects.reduce(function (a, f) { return f.kind === 'healflat' ? a + f.amt : a; }, 0)); /* Нейтрализующий яд (224): −N за слой */
     const hu = tgt.effects.reduce(function (a, f) { return f.kind === 'healup' ? a + f.amt : a; }, 0);
     if (hu) amt *= 1 + hu;
     amt = Math.round(amt);
@@ -376,6 +375,7 @@
     const T = CLASSIC.TURN_SECONDS;
     u.effects = u.effects.filter(function (f) { if (!effectSecs(f)) return true; f.sec -= T; delete f.cover; if (f.sec > 1e-9) return true; if (f.kind === 'laststand') lastStandOff(u, f); hunterWake(st, u, f); return false; });
     if (u.mongooseAt > 0) u.mongooseAt = Math.max(0, u.mongooseAt - T); /* окна Укуса мангуста и Контратаки (5 с Classic, 228) */
+    if (u.riposteAt > 0) u.riposteAt = Math.max(0, u.riposteAt - T); /* окно Ответного удара (224) */
     if (u.counterAt > 0) u.counterAt = Math.max(0, u.counterAt - T);
     if (u.sweepSec > 0 && (u.sweepSec -= T) <= 1e-9) { u.sweepSec = 0; u.sweepCharges = 0; } /* Размашистые удары: 20 с на часах боя */
     if (u.dr) Object.keys(u.dr).forEach(function (g) { u.dr[g].sec -= T; });
@@ -429,7 +429,7 @@
   }
 
   function startTurn(st, u) {
-    if (u.maxEnergy) u.energy = Math.min(u.maxEnergy, Math.max(0, Number.isFinite(u.energy) ? u.energy : 0) + ENERGY_CFG.regen);
+    if (u.maxEnergy && !isRogue(u)) u.energy = Math.min(u.maxEnergy, Math.max(0, Number.isFinite(u.energy) ? u.energy : 0) + ENERGY_CFG.regen);
     if (!(u.side === 'hero' && !u.pet && !u.dummy)) Object.keys(u.cd).forEach(function (k) { if (u.cd[k] > 0) u.cd[k]--; }); /* у героя перезарядки идут по часам хода (cdTick, 130) */
     if (u.proto && u.tal && u.tal.anger > 0) gainRage(u, ARMS_PROTO.angerRage, 'anger');
     if (u.side === 'hero' && u.maxMana) {
@@ -443,7 +443,7 @@
       if (u.effects.indexOf(f) === -1) continue;
       const src = f.src ? byId(st, f.src) : null;
       if (effectSecs(f)) f.cover = Math.min(1, Math.max(0, f.sec) / CLASSIC.TURN_SECONDS);
-      if (f.kind === 'dot' && src && !(src.cls === 'warlock' && warlockTick(st, src, u, f))) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.agony ? f.mult * warlockAgonyShare(f) : effectSecs(f) ? f.mult * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.mult; f.tick = (f.tick || 0) + 1; const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, noCrit: !!src.proto, fx: f.name, skill: f.skill, flat: f.flat, school: f.school }); /* flat — весь урон ранга (ловушки и Укус виверны охотника, 228); тик берёт свою долю множителем */ if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); if (f.drain && dd > 0 && src.hp > 0) heal(st, src, src, dd, { hot: true, noCrit: true, fx: f.name }); /* Вытягивание жизни (229) */ }
+      if (f.kind === 'dot' && src && !(src.cls === 'warlock' && warlockTick(st, src, u, f))) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.agony ? f.mult * warlockAgonyShare(f) : effectSecs(f) ? f.mult * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.mult; f.tick = (f.tick || 0) + 1; const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, noCrit: !!src.proto || !!f.noCrit, fx: f.name, skill: f.skill, flat: f.flat, school: f.school }); /* flat — весь урон ранга (ловушки и Укус виверны охотника, 228); тик берёт свою долю множителем */ if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); if (f.drain && dd > 0 && src.hp > 0) heal(st, src, src, dd, { hot: true, noCrit: true, fx: f.name }); /* Вытягивание жизни (229) */ }
       if (f.kind === 'ragegen') gainRage(u, f.per * f.cover * CLASSIC.TURN_SECONDS, 'regen'); /* Кровавая ярость: ярость за покрытые секунды хода (Э4б) */
       if (f.kind === 'hot' && src) heal(st, src, u, f.perSec ? f.perSec * f.cover * CLASSIC.TURN_SECONDS : f.amt, { hot: true, fx: f.name }); /* perSec — лечение в секунду за покрытые секунды хода (Обновление врага Classic, 165) */ /* owner 2026-12-04: effects cast before death keep ticking until they expire */
     }

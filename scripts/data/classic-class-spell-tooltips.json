@@ -1,5 +1,5 @@
 {
- "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo, and the spell_chain ranks the MaNGOS trainer list lacks (Drain Mana 11704; Shadow Ward 28610, a Grimoire rank the generator drops; fetched 2026-12-17; Frost Armor 168, the mage's starting rank, fetched 2026-12-18; Conjure Water 10140, Conjure Food 28612, Frost Ward 28609 — book ranks the generator drops, fetched 2026-12-19). SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).",
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo, and the spell_chain ranks the MaNGOS trainer list lacks (Drain Mana 11704; Shadow Ward 28610, a Grimoire rank the generator drops; fetched 2026-12-17; Frost Armor 168, the mage's starting rank, fetched 2026-12-18; Conjure Water 10140, Conjure Food 28612, Frost Ward 28609 — book ranks the generator drops, fetched 2026-12-19; Instant Poison 8681, the class quest «Poisons» spell, and the first ranks of eight rogue abilities, fetched 2026-12-23). SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).",
  "retrieved": "2026-12-16",
  "spells": {
   "10": {
@@ -1873,6 +1873,42 @@
   "28612": {
    "name": "Conjure Food",
    "text": "Conjure Food Level <!--lvl-->60 705 Mana 3 sec cast Requires Mage Requires level 60 Conjures <!--ppl28612:60:65:10:200:1-->10 cinnamon rolls, providing the mage and his allies with something to eat. Conjured items disappear if logged out for more than 15 minutes."
+  },
+  "8681": {
+   "name": "Instant Poison",
+   "text": "Instant Poison 3 sec cast Requires Rogue Requires level 20 Reagents: Dust of Decay , Empty Vial Coats a weapon with poison that lasts for 30 minutes. Each strike has a 20% chance of poisoning the enemy which instantly inflicts 19 to 25 Nature damage. 40 charges."
+  },
+  "1752": {
+   "name": "Sinister Strike",
+   "text": "Sinister Strike 45 Energy Melee Range Instant Requires Rogue Requires level 1 Requires Melee Weapon An instant strike that causes 3 damage in addition to your normal weapon damage. Awards 1 combo point."
+  },
+  "2098": {
+   "name": "Eviscerate",
+   "text": "Eviscerate 35 Energy Melee Range Instant Requires Rogue Requires level 1 Requires Melee Weapon Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 6-10 damage 2 points: 11-15 damage 3 points: 16-20 damage 4 points: 21-25 damage 5 points: 26-30 damage"
+  },
+  "53": {
+   "name": "Backstab",
+   "text": "Backstab 60 Energy Melee Range Instant Requires Rogue Requires level 4 Backstab the target, causing 150% weapon damage plus 15 to the target. Must be behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "5277": {
+   "name": "Evasion",
+   "text": "Evasion Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 8 The rogue's dodge chance will increase by 50% for 15 sec.<!--cooldown:13742:4.25 min cooldown--><!--cooldown:13872:3.5 min cooldown-->"
+  },
+  "5171": {
+   "name": "Slice and Dice",
+   "text": "Slice and Dice 25 Energy 100 yd range Instant Requires Rogue Requires level 10 Finishing move that increases melee attack speed by 20%. Lasts longer per combo point: 1 point : 9 seconds 2 points: 12 seconds 3 points: 15 seconds 4 points: 18 seconds 5 points: 21 seconds"
+  },
+  "8676": {
+   "name": "Ambush",
+   "text": "Ambush 60 Energy Melee Range Instant Requires Rogue Requires level 18 Requires Stealth Ambush the target, causing 250% weapon damage plus 70 to the target. Must be stealthed and behind the target. Requires a dagger in the main hand. Awards 1 combo point."
+  },
+  "1943": {
+   "name": "Rupture",
+   "text": "Rupture 25 Energy Melee Range Instant Requires Rogue Requires level 20 Requires Melee Weapon Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point: 1 point : 40 damage over 8 secs 2 points: 60 damage over 10 secs 3 points: 84 damage over 12 secs 4 points: 112 damage over 14 secs 5 points: 144 damage over 16 secs"
+  },
+  "1856": {
+   "name": "Vanish",
+   "text": "Vanish Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 22 Reagents: Flash Powder Allows the rogue to vanish from sight, entering an improved stealth mode for 10 sec. Also breaks movement impairing effects.<!--cooldown:13981:4.25 min cooldown--><!--cooldown:14066:3.5 min cooldown-->"
   }
  }
 }

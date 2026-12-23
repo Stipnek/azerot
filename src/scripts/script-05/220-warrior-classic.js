@@ -29,7 +29,7 @@
   function sunderArmor(level) { return CLASSIC.rankAmount(resourceRank('sunder', level || 1).armor, level || 1); }
   function sunderOf(t) { const f = t.effects && t.effects.find(function (x) { return x.kind === 'sunder'; }); return f ? f.amt * f.stacks : 0; }
   /* Броня цели после Раскола и Жажды смерти (−20% брони носителя, Э4б) — для снижения урона Classic (damage(), прогноз ИИ). */
-  function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) * armorPctOf(t) + armorFlatOf(t) - sunderOf(t) - warlockArmorCut(t)); } /* armorPctOf, armorFlatOf — Пронзённая броня, Раскол брони и Морозный доспех врагов Classic (165) */ /* и Проклятие безрассудства (229) */
+  function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) * armorPctOf(t) + armorFlatOf(t) - Math.max(sunderOf(t), exposeOf(t)) - warlockArmorCut(t)); } /* armorPctOf, armorFlatOf — Пронзённая броня, Раскол брони и Морозный доспех врагов Classic (165) */ /* и Проклятие безрассудства (229) */
   /* Э4б: длительность ранга умения воина в секундах Classic (поле secs ранга, клиент 1.15.9: SpellMisc/SpellDuration). */
   /* Э4б ч. 2: щит воина (Classic). Без щита нет ни блока, ни умений щита (Удар щитом, Блок щитом, Мощный удар щитом — «Requires Shields»). */
   const WARRIOR_IMP_CLEAVE = 0.4; /* Улучшенный рассекающий удар: бонус Рассекающего +40/80/120% (12329/12950/20496) */
