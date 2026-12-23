@@ -32,6 +32,7 @@ ok('rank data: every game skill with mana has its Classic chain; trainer ranks i
     assert.ok(d.ranks.length > 0, skill);
     d.ranks.forEach((r, i) => {
       if (i) assert.ok(r.level >= d.ranks[i - 1].level && r.rank > d.ranks[i - 1].rank, skill + ' ranks in order'); /* Печать праведности: ранги 1 и 2 — оба с 1 уровня */
+      if (d.mode === 'resurrect') return; /* no tooltip text in the repository: test_dungeon_aid.cjs checks these against their own snapshot */
       const text = plain(tipOf(r.spell));
       assert.ok(r.mana > 0 || r.manaPct > 0 || !/\d+ Mana|% of base mana/.test(text), skill + ' rank ' + r.rank + ' cost');
       const top = r.direct && (r.direct.min.to || r.level);

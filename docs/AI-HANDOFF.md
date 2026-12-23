@@ -4,23 +4,26 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-23)
 
-- **The druid is on Classic 1.12**, the owner: «Как закончишь, вливай в лайв»: #180 — the trainer to 60, Balance, Restoration, Moonkin Form; #181 — Feral Combat, bear and cat; part 3 — the display (the form is the face of the figure, the cat walks behind the enemy: `script-06/155`, `test_druid_forms_browser.py`) — the owner's «да» on the frames 2026-12-23. No class is left on the old rules. [Evidence](evidence/stat-01-druid-2026-12-23.md).
-- Code: `script-05/221-druid-feral.js` (forms, bear, cat), `222-stealth-combo.js` (shared by the rogue and the cat: energy, combo points, stealth, `behindFoe`), `223-druid-classic.js` (casters). Test: `test_druid_classic.cjs`.
-- Bear and cat share one talent tree; the talent window shows it under the id of the chosen spec (`talentTrees`, `script-06/330`), points are kept per spec.
-- Acceptance (two enemies of the own level, threshold 70%): bear 67–100%, cat 63–100%, Balance 22–100%, Restoration 12–100% at 10–20; not tuned (rule 14) — balance, PLAN «Сейчас» item 6. The casters run out of the Classic mana pool.
+- **Class features, PR 1 «Dungeon»** is merged and published (#186, `538c7f0`): the mage's water (+1 rest), Redemption and Resurrection between rooms, a living priest, druid or paladin heals to 100%, food and water from the merchant are the second rest of a party without a mage (owner 2026-12-23).  Whom nobody raised comes back with 50%. [Evidence](evidence/class-features-dungeon-2026-12-23.md).
+- **PR 2 «Battle»** is in progress on `claude/happy-meitner-vyj40s` ([evidence](evidence/class-features-battle-2026-12-23.md)): Mind Control switch, warrior style, druid backup, undead note are done (`script-06/182-class-choices.js`); Divine Intervention and the sheep choice are dropped (owner 2026-12-23). The PR waits for the owner's review: merge only on «да».
+- Code of PR 1: `partyAid`, `dungeonRests`, `dungeonMeals` in `script-05/180-dungeons.js`; the bag — `dungeonSupplies`, `paySupplies` in `script-06/180`; what is sold — `src/quests/vendor-food.json`; the screen — `script-06/220-dungeon-run-ui.js`. Tests: `test_dungeon_aid.cjs`, `test_dungeon_aid_browser.py`.
+- Classic numbers of all three PRs (Divine Intervention, Teleport: Stormwind, Travel Form too): `scripts/data/classic-out-of-combat-spells.json`, read by the owner on Wowhead.
+- Missing icon: `spell_holy_resurrection` — the book cards of the two spells wait for it. For PR 3 `ability_druid_travelform` is missing too. `spell_nature_timestop` (PR 2) is only in `src/assets/talents/icons`. The icon names are from memory: check them on Wowhead.
 - `lib_engine_load.cjs` resolves sources from the current folder: to measure another worktree, run node **from inside it**.
-- Python browser tests in the cloud container: a venv in the scratchpad with `playwright==<the Node version>` finds the installed Chromium.
-- **Walking between zones and the Classic world map** are live (#183, [evidence](evidence/world-walk-2026-12-23.md)). **Land crests and WoW icons instead of emoji** are live too (#184, [evidence](evidence/map-crests-wow-icons-2026-12-23.md)): a new interface icon goes to `UI_ICON` (`script-06/100`), a new effect name to the list in `script-06/230`; `test_wow_icons_browser.py` fails when one is missing.
-- Decided 2026-12-23: Rebirth stays out of the game; the cat spec is a bear until 20, the form is held all battle, the cat opens from Prowl.
+- `newRun`/`createBattle` without `outfit` (or items) fights with undressed heroes: give `outfit: 0` when measuring balance.
+- Python browser tests in the cloud container: a venv in the scratchpad with `playwright==<the Node version>` finds the installed Chromium. `test_entry_preview.py` needs `build_entry_preview.py` first.
+- Rules that stay: a new interface icon goes to `UI_ICON` (`script-06/100`), a new effect name to the list in `script-06/230`; Rebirth stays out of the game.
 
 ## Next
 
-1. **Features of all classes** (PLAN «Сейчас» item 5) in a separate chat, three PRs (dungeon, battle, map): [prompt](evidence/class-features-prompt-2026-12-23.md). The owner saw the table and said to start; no open questions.
-2. **Audit of all classes and specs** (item 5а) in a separate chat, after the features: [prompt](evidence/class-audit-prompt-2026-12-23.md). The result is a document with findings and recommendations; fixes only after the owner picks them.
+1. PR 2 «Battle»: the owner's review and merge → sounds and animation in a separate chat (PLAN item 7: [prompt](evidence/battle-effects-prompt-2026-12-23.md); the sounds are collected in `scripts/data/classic-spell-sounds.json`, not wired) → PR 3 «Map» (each merged only on the owner's «да») ([prompt](evidence/class-features-prompt-2026-12-23.md)).
+2. **Audit of all classes and specs** (PLAN item 5а) in a separate chat, after the features: [prompt](evidence/class-audit-prompt-2026-12-23.md).
 3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
-4. Battle effects and spell sounds (item 7), a separate chat after the features: [prompt](evidence/battle-effects-prompt-2026-12-23.md). The sounds are collected (`scripts/data/classic-spell-sounds.json`), not wired.
 
 ## Open owner questions
 
-1. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
-2. Still open: PLAN Х24, Х25.
+1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.
+2. PR 2 and 3: the reagent of Teleport (Rune of Teleportation — from memory, not in the snapshot) — skip or charge?
+3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
+4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?
+5. Still open: PLAN Х24, Х25.

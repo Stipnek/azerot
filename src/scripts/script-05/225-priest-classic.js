@@ -2,7 +2,7 @@
      уровню, одинаково во всех спеках и в учебном наборе до 10 (на 10 ничего не пропадает). Уровни сверены с warcraft.wiki.gg «Priest abilities (Classic)».
      Не переносятся (нет механики в автобое): Воскрешение (10), Умиротворение, Видение (20–22), Сожжение маны (24: у врагов нет маны; шаг 5),
      Защита от тёмной магии (30, владелец 2026-12-10 не выбрал), Левитация (34), «Молитвы» стойкости, духа и защиты (48–60).
-     Владелец 2026-12-10: Контроль над разумом (30) — сейчас, решает ИИ (тумблер — позже, во вкладке «Бой»); Излечение болезни (14), Рассеивание заклинаний (18), Сковывание нежити (20), Устранение болезни (32), Великое исцеление (40).
+     Владелец 2026-12-10: Контроль над разумом (30) — сейчас, решает ИИ, выключатель — в «Отряде»; Излечение болезни (14), Рассеивание заклинаний (18), Сковывание нежити (20), Устранение болезни (32), Великое исцеление (40).
      «Слово силы: Стойкость» — первый ход жреца в бою (В23: баффы на отряд — видимый каст, бафф всем, не складывается);
      «Внутренний огонь» (12) — бафф на себя на весь бой без хода (адаптация: в Classic его вешают до боя). */
   const PRIEST_TRAINER = [["lesserheal", 1], ["smiteh", 1], ["pwf", 1], ["swp", 4], ["pws", 6], ["renew", 8], ["fade", 8], ["mindblast", 10], ["curedisease", 14], ["pscream", 14], ["pheal", 16], ["dispelmagic", 18], ["flashheal", 20], ["holyfire", 20], ["shackle", 20], ["prayer", 30], ["mindcontrol", 30], ["abolishdisease", 32], ["greatheal", 40]];
@@ -261,7 +261,7 @@
        лучше разбираться самому). ХП жреца от 50%, лекарю по прогнозу лечить некого. */
     const mcC = foes.length >= 2 && foes.length <= 3 && !h.mcHold && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     const mcT = mcC && (foes.length === 2 || foes.every(function (e) { return e === mcC || (e.aggro && e.aggro !== h.id); })) ? mcC : null;
-    if (mcT && sk('mindcontrol')) { go('mindcontrol'); addEffect(mcT, { kind: 'mc', turns: 99, src: h.id, name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon }); h.mcHold = mcT.id; h.mcTurns = 0; emit(st, { t: 'debuff', tgt: mcT.id }); log(st, h.name + ': «Контроль над разумом» — ' + mcT.name + ' бьёт своих', 'skill'); return finish(); }
+    if (mcT && (!h.prep || h.prep.mc !== false) /* выключатель игрока */ && sk('mindcontrol')) { go('mindcontrol'); addEffect(mcT, { kind: 'mc', turns: 99, src: h.id, name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon }); h.mcHold = mcT.id; h.mcTurns = 0; emit(st, { t: 'debuff', tgt: mcT.id }); log(st, h.name + ': «Контроль над разумом» — ' + mcT.name + ' бьёт своих', 'skill'); return finish(); }
     /* Сковывание нежити (20): вторая нежить (не босс, не цель отряда, без ДоТов героев — Х26, heroDotted 130) — до 3 ходов в оковах; урон их снимает,
        отряд её не бьёт, пока есть другие. Одна за раз (Classic). */
     /* Владелец 2026-12-10: контроль — при 2–3 врагах; при 4 и больше отряд заливает площадью, жрец не сковывает. */

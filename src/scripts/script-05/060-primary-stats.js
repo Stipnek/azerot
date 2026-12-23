@@ -75,15 +75,23 @@
      rarity — редкость спутника из таверны (0 обычный … 4 легендарный). Оружие по спеку: двуручное; Неистовство и разбойник —
      два одноручных с уровня боя двумя оружиями (CLASSIC_DUAL_WIELD), до него двуручное или одно одноручное; Защита и паладин-лекарь — одноручное и щит; охотник — ещё дальнее. */
   const CLASSIC_OUTFITS = __AZEROT_DATA_CLASSIC_OUTFITS__;
-  function outfitSet(cls, spec, level, q) {
+  /* Стиль воина (владелец 2026-12-08): двуручное, щит или два оружия (с уровня боя двумя руками Classic). Без бонусов — разницу дают
+     оружие, щит и таланты. Без выбора — стиль спека. */
+  const WARRIOR_STYLES = Object.freeze(['two', 'shield', 'dual']);
+  function warriorStyle(spec, level, pick) {
+    const dual = level >= CLASSIC_OUTFITS.dualWield.warrior;
+    return WARRIOR_STYLES.indexOf(pick) !== -1 && (pick !== 'dual' || dual) ? pick : spec === 'prot' ? 'shield' : spec === 'fury' && dual ? 'dual' : 'two';
+  }
+  function outfitSet(cls, spec, level, q, styleOf) {
     const l = Math.max(1, Math.min(60, level));
     const key = cls + '.' + primaryKey(cls, spec), armor = CLASSIC_OUTFITS.armor[key], hands = CLASSIC_OUTFITS.weapons[cls] || {};
     if (!armor) throw new Error('No companion outfit for ' + key);
     const pick = function (hand) { const w = hands[hand] && hands[hand][q][l - 1]; return w ? { dmg: [w[0], w[1]], speed: w[2], weaponType: w[3], twoHand: hand === 'twoHand', entry: w[4] } : null; };
     const a = armor[q][l - 1], bonuses = { armorFlat: a[0], strength: a[1], agility: a[2], stamina: a[3], intellect: a[4], spirit: a[5] };
     const dual = CLASSIC_OUTFITS.dualWield[cls] && l >= CLASSIC_OUTFITS.dualWield[cls];
-    const shield = CLASSIC_OUTFITS.shieldClasses.indexOf(cls) !== -1 && (spec === 'prot' || (cls === 'paladin' && spec === 'holy'));
-    const oneHanded = cls === 'rogue' || (cls === 'warrior' && spec === 'fury' && dual);
+    const style = cls === 'warrior' ? warriorStyle(spec, l, styleOf) : null;
+    const shield = style ? style === 'shield' : CLASSIC_OUTFITS.shieldClasses.indexOf(cls) !== -1 && (spec === 'prot' || (cls === 'paladin' && spec === 'holy'));
+    const oneHanded = cls === 'rogue' || style === 'dual';
     const blade = cls === 'rogue' && spec !== 'combat' ? 'dagger' : 'oneHand'; /* Ликвидация и Скрытность — кинжалы (Удар в спину, Внезапный удар; Classic: «Requires Daggers») */
     const weapons = { main: oneHanded || shield ? pick(blade) : pick('twoHand') || pick('oneHand'), off: oneHanded && dual ? pick(blade) : null, ranged: cls === 'hunter' || WAND_CLASSES.indexOf(cls) !== -1 ? pick('ranged') : null }; /* охотник — лук; маг, жрец, чернокнижник — жезл (решение 5) */
     if (shield) { const sh = CLASSIC_OUTFITS.shield[q][l - 1]; if (sh) { bonuses.armorFlat += sh[0]; ['strength', 'agility', 'stamina', 'intellect', 'spirit'].forEach(function (k, i) { bonuses[k] += sh[i + 1]; }); bonuses.block = sh[6]; bonuses.shield = 1; } } /* sh[6] — блок щита Classic (Э4б) */
@@ -104,9 +112,9 @@
      «чуть сильнее игрока». Потолки — до подбора по симуляциям после Э3. */
   const COMPANION_CAP = Object.freeze([0.7, 0.85, 0.95, 1.0, 1.05]);
   const COMPANION_FLOOR = 0.5; /* герой без вещей (стартовые без характеристик) считается как полкомплекта зелёных: спутники не раздеваются догола */
-  function companionOutfit(cls, spec, level, rarity, stars, heroRatio) {
+  function companionOutfit(cls, spec, level, rarity, stars, heroRatio, style) {
     const q = Math.max(0, Math.min(CLASSIC_OUTFITS.rarityQuality.length - 1, Math.trunc(Number(rarity) || 0)));
-    const o = outfitSet(cls, spec, level, q), green = gearScore(cls, spec, outfitSet(cls, spec, level, 1).bonuses);
+    const o = outfitSet(cls, spec, level, q, style), green = gearScore(cls, spec, outfitSet(cls, spec, level, 1).bonuses);
     let f = 1 + 0.01 * Math.max(0, Math.min(5, Math.trunc(Number(stars) || 1)) - 1);
     if (heroRatio !== null && heroRatio !== undefined && green > 0) { const own = gearScore(cls, spec, o.bonuses) * f / green; if (own > 0) f *= Math.min(1, COMPANION_CAP[q] * Math.max(COMPANION_FLOOR, heroRatio) / own); }
     o.scale = f;

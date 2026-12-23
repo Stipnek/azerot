@@ -35,6 +35,7 @@
   /* Э4б ч. 2: щит воина (Classic). Без щита нет ни блока, ни умений щита (Удар щитом, Блок щитом, Мощный удар щитом — «Requires Shields»). */
   const WARRIOR_IMP_CLEAVE = 0.4; /* Улучшенный рассекающий удар: бонус Рассекающего +40/80/120% (12329/12950/20496) */
   const SHIELD_SKILLS = Object.freeze(['shieldbash', 'shieldblock', 'shieldslam']);
+  const SHIELD_BASH_LEVEL = 12; /* тренер Classic: Удар щитом знает любой воин, нужен щит */
   function hasShield(h) { return !!(h && h.classic && h.classic.shield); }
   function blockValue(h) { return hasShield(h) ? h.classic.blockValue || 0 : 0; }
   /* Последний рубеж (12975 → 12976, Э4б): максимум и текущее здоровье +30% на 20 с; когда спадает, здоровье теряет столько же, но не ниже 1,
@@ -99,6 +100,7 @@
     const ws = st.heroes.filter(function (h) { return h.cls === 'warrior' && !h.pet && !h.dummy; });
     ws.forEach(function (h) {
       if (h.level >= WARRIOR_CLASSIC.parryLevel) h.parryBase = (h.parryBase || 0) + WARRIOR_CLASSIC.parry;
+      if (h.prep && h.prep.style === 'shield' && hasShield(h) && h.level >= SHIELD_BASH_LEVEL && h.skills.indexOf('shieldbash') === -1) h.skills.push('shieldbash');
       const s = warriorStance(h.neutralTraining ? null : h.spec, h.level);
       h.stanceDealt = s.dealt || 1; h.stanceTaken = s.taken || 1; if (s.threat) h.threatMult = (h.threatMult || 1) * s.threat; if (s.crit) h.crit = (h.crit || 0) + s.crit;
       h.effects.push({ kind: 'stance', turns: 999, src: h.id, name: s.name, icon: s.icon, permanent: true, desc: s.desc });

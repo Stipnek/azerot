@@ -1,0 +1,40 @@
+{
+ "source": "Wowhead Classic (https://www.wowhead.com/classic/spell=<id>), read by the owner on 2026-12-23 and given in the task text; this is that reading, not a downloaded tooltip. The rank order of Redemption and Resurrection matches spell_chain of the MaNGOS Zero commit pinned in scripts/build_classic_data.py.",
+ "retrieved": "2026-12-23",
+ "about": "Spells used outside the fight or deciding who falls in it. manaPct: % of base mana; mana: a flat cost; cast, cooldown, duration: seconds; range: yards; ranks: level, spell id, health and mana the resurrected player gets.",
+ "spells": {
+  "redemption": {
+   "name": "Redemption", "ru": "Искупление", "class": "paladin", "manaPct": 80, "cast": 10, "range": 30, "outOfCombat": true,
+   "ranks": [
+    {"level": 12, "spell": 7328, "hp": 65, "resMana": 120},
+    {"level": 24, "spell": 10322, "hp": 150, "resMana": 260},
+    {"level": 36, "spell": 10324, "hp": 250, "resMana": 420},
+    {"level": 48, "spell": 20772, "hp": 400, "resMana": 600},
+    {"level": 60, "spell": 20773, "hp": 600, "resMana": 800}
+   ]
+  },
+  "resurrection": {
+   "name": "Resurrection", "ru": "Воскрешение", "class": "priest", "manaPct": 75, "cast": 10, "range": 30, "outOfCombat": true,
+   "ranks": [
+    {"level": 10, "spell": 2006, "hp": 70, "resMana": 135},
+    {"level": 22, "spell": 2010, "hp": 160, "resMana": 300},
+    {"level": 34, "spell": 10880, "hp": 300, "resMana": 520},
+    {"level": 46, "spell": 10881, "hp": 500, "resMana": 750},
+    {"level": 58, "spell": 20770, "hp": 750, "resMana": 1000}
+   ]
+  },
+  "divineintervention": {
+   "name": "Divine Intervention", "ru": "Божественное вмешательство", "class": "paladin", "cast": 0, "range": 40, "cooldown": 3600, "duration": 180,
+   "text": "The paladin dies; the target is invulnerable, enemies do not attack it, and it cannot act for the duration.",
+   "ranks": [{"level": 30, "spell": 19752}]
+  },
+  "teleportstormwind": {
+   "name": "Teleport: Stormwind", "ru": "Телепортация: Штормград", "class": "mage", "mana": 120, "cast": 10,
+   "ranks": [{"level": 20, "spell": 3561}]
+  },
+  "travelform": {
+   "name": "Travel Form", "ru": "Походный облик", "class": "druid", "manaPct": 20, "speedPct": 40,
+   "ranks": [{"level": 30, "spell": 783}]
+  }
+ }
+}

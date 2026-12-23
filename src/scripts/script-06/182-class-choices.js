@@ -1,0 +1,50 @@
+  /* Выбор до боя по классам (владелец 2026-12-08, 2026-12-23): жрец — Контроль над разумом, воин — стиль, друид — подстраховка. Блоки под героем в
+     «Отряде» (prepPanels, 180); сохраняется в hero.prep[боец]. Без выбора бой идёт как раньше. Что выбор меняет в бою — script-05: 225, 060, 221. */
+  function prepOf(k) { const p = S.hero && S.hero.prep && S.hero.prep[k]; return p && typeof p === 'object' ? p : {}; }
+  function setPrep(k, id, v) { if (!S.hero) return; const all = Object.assign({}, S.hero.prep); all[k] = Object.assign({}, all[k]); all[k][id] = v; S.hero.prep = all; save(); }
+  function choicePanel(k, id, title, opts, on, hint) { return '<div class="az-spec az-spec-party" data-prep="' + id + '"><div class="az-spec-head"><p class="sect" style="margin:0">' + title + '</p></div>' + prepCards(title, 'data-cprep="' + id + '" data-v', k, opts, on) + (hint ? '<p class="hint">' + esc(hint) + '</p>' : '') + '</div>'; }
+  function trainerLevel(list, s) { const r = list.find(function (x) { return x[0] === s; }); return r ? r[1] : 0; }
+  function mcPanel(k) {
+    if (clsOf(k) !== 'priest') return '';
+    const sk = B.SKILLS.mindcontrol, from = trainerLevel(B.PRIEST_TRAINER, 'mindcontrol'), open = hLevel(k) >= from, on = prepOf(k).mc !== false;
+    return choicePanel(k, 'mc', sk.name, [{ id: 'on', name: 'Включён', icon: prepIcon(wowIcon(sk)), open: open, from: from }, { id: 'off', name: 'Выключен', icon: prepIcon(wowIcon(sk)), open: open, from: from }], open ? (on ? 'on' : 'off') : '',
+      !open ? '' : on ? 'Врагов 2–3: гуманоид не выше уровня жреца бьёт своих. Жрец в это время не действует.' : 'Жрец только лечит и бьёт сам.');
+  }
+  /* Стиль воина. Спутник одет в комплект нужного стиля; главный герой надевает лучшее оружие и щит из своей сумки. */
+  const STYLE_NAMES = { two: 'Двуручное', shield: 'Щит', dual: 'Два оружия' }, STYLE_ICONS = { two: 'styleTwo', shield: 'styleShield', dual: 'fight' };
+  function heroStyle() { const off = gearItemIn(S.hero, 'offhand'), main = gearItemIn(S.hero, 'mainhand'); return off && off.shield ? 'shield' : off && off.weaponType && main ? 'dual' : main && main.twoHand ? 'two' : ''; }
+  function styleItems(style) { /* [основная рука, левая рука] или null — надеть нечего */
+    const h = S.hero, dps = function (i) { return (i.dmg[0] + i.dmg[1]) / 2 / i.speed; };
+    const own = gearItems.filter(function (i) { return inventoryCount(h.items, i.id) > 0 && canEquipQuestGear(h, i) && !((i.requiredLevel || 0) > hLevel('me')); });
+    const arms = own.filter(function (i) { return i.weaponType && !i.shield && Array.isArray(i.dmg) && i.speed > 0; }).sort(function (a, b) { return dps(b) - dps(a); }), can = function (i, key) { return gearKeyAllowed(h, i, key); };
+    if (style === 'two') { const w = arms.find(function (i) { return i.twoHand && can(i, 'mainhand'); }); return w ? [w] : null; }
+    const main = arms.find(function (i) { return !i.twoHand && can(i, 'mainhand'); }); if (!main) return null;
+    const off = style === 'shield' ? own.filter(function (i) { return i.shield; }).sort(function (a, b) { return (b.armorFlat || 0) - (a.armorFlat || 0); })[0]
+      : arms.find(function (i) { return !i.twoHand && can(i, 'offhand') && inventoryCount(h.items, i.id) > (i === main ? 1 : 0); });
+    return off ? [main, off] : null;
+  }
+  function styleOf(k) { return k === 'me' ? heroStyle() : B.warriorStyle(specKey(k), hLevel(k), prepOf(k).style); }
+  function stylePanel(k) {
+    if (clsOf(k) !== 'warrior') return '';
+    const dual = B.CLASSIC_OUTFITS.dualWield.warrior, lv = hLevel(k), on = styleOf(k), me = k === 'me'; let bare = false;
+    const opts = Object.keys(STYLE_NAMES).map(function (s) {
+      const late = s === 'dual' && lv < dual, no = me && !late && s !== on && !styleItems(s); bare = bare || no;
+      return { id: s, name: STYLE_NAMES[s], icon: prepIcon(gameIcon(STYLE_ICONS[s])), open: !late && !no, from: dual, note: no ? 'нет в сумке' : '' };
+    });
+    return choicePanel(k, 'style', 'Стиль боя', opts, on, me ? 'Надевает лучшее подходящее из сумки.' : 'Комплект спутника меняется под стиль.');
+  }
+  function backupPanel(k) {
+    if (clsOf(k) !== 'druid') return '';
+    const lv = hLevel(k), role = (B.CLASSES.druid.specs[specKey(k)] || {}).role, on = prepOf(k).backup, F = B.DRUID_BACKUP;
+    const opts = [['tank', 'Танк'], ['heal', 'Лекарь']].filter(function (x) { return x[0] !== role; }).map(function (x) { return { id: x[0], name: x[1], icon: prepIcon(gameIcon(x[0])), open: lv >= F[x[0]], from: F[x[0]] }; }); /* владелец 2026-12-23: две кнопки, без «Нет»; повторное нажатие снимает выбор */
+    const now = opts.some(function (o) { return o.id === on && o.open; }) ? on : 'none';
+    return choicePanel(k, 'backup', 'Подстраховка', opts, now, now === 'none' ? 'Не выбрана: друид роль не меняет.' : 'Погибнет ' + (now === 'tank' ? 'танк' : 'лекарь') + ' — друид заменит его до конца боя. В чужой роли он слабее. Нажми ещё раз, чтобы снять.');
+  }
+  function classChoices(k) { return mcPanel(k) + stylePanel(k) + backupPanel(k); }
+  function prepArg(k) { const p = prepOf(k), c = clsOf(k); return c === 'priest' ? { mc: p.mc !== false } : c === 'warrior' ? { style: styleOf(k) } : c === 'druid' ? { backup: p.backup } : undefined; }
+  function pickPrep(k, id, v) {
+    if (id === 'style' && k === 'me') { const it = styleItems(v); if (!it) return; delete S.hero.gear.offhand; equipGear(S.hero, it[0], 'mainhand'); if (it[1]) equipGear(S.hero, it[1], 'offhand'); save(); if (typeof renderHero === 'function') renderHero(); return; }
+    setPrep(k, id, id === 'mc' ? v === 'on' : id === 'backup' && prepOf(k).backup === v ? 'none' : v);
+  }
+  /* Карточка задания: нежить и демоны — цели Экзорцизма и Гнева небес паладина. */
+  function undeadNote(e) { return (e.enemies || []).some(function (x) { return B.ENEMIES[x] && B.ENEMIES[x].creature === 'undead'; }) ? '<p class="hint" data-undead>Нежить — паладин силён.</p>' : ''; }
