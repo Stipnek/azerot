@@ -15,9 +15,10 @@ out = Path('test-results/dungeon-aid'); out.mkdir(parents=True, exist_ok=True)
 def hero(party):
     return {'id': 'da-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'] + party, 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
             'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+# __starts: health at the start of each fight of the party of four (the screens also make one-hero battles to read numbers).
 # Enemies of every room die at the first blow; `lost` — indexes of the heroes who end the room dead.
 SHORT = """(lost)=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];
-B.createBattle=function(o){const st=make(o);window.__starts.push(st.heroes.map(h=>Math.round(h.hp)));st.enemies.forEach(e=>{e.hp=1});return st};
+B.createBattle=function(o){const st=make(o);if(o.party.length===4)window.__starts.push(st.heroes.map(h=>Math.round(h.hp)));st.enemies.forEach(e=>{e.hp=1});return st};
 B.endRoom=function(run,st){st.heroes.forEach((h,i)=>{h.hp=lost.includes(i)?0:Math.max(1,Math.round(h.maxHp*0.2))});return end(run,st)}}"""
 try:
     with sync_playwright() as p:
@@ -38,7 +39,8 @@ try:
             print('ok', shot, '|', meta, '|', aid); return pg, meta, aid
         pg, meta, aid = room(['priest', 'mage', 'rogue'], [2, 3], 'priest')
         assert '2 полных отдыха' in meta and 'С водой мага' in meta, meta
-        assert 'Воскрешение' in aid and 'Маг' in aid and 'Разбойник' in aid and 'лечит отряд до 100%' in aid, aid
+        who = aid.split(' — ')[0]  # companions have names of their own
+        assert aid.startswith(who + ' — «Воскрешение»: ') and aid.split('.')[0].count(',') == 1 and aid.endswith('. ' + who + ' лечит отряд до 100%.'), aid
         assert 'осталось 2' in pg.locator('#rrest').inner_text()
         pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===2', timeout=30000)
         assert all(x > 0 for x in pg.evaluate('()=>window.__starts[1]')), 'everybody fights the next room'
