@@ -110,7 +110,7 @@
       : '<p class="hint qw"><b>!</b> Взять: ' + tn + '<br><b>' + gameIcon('fight') + '</b> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><b>?</b> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
     $('jd').innerHTML = '<h3>' + esc(e.name) + lvBadge(e.level, e.elite) + '</h3>' +
       '<p class="hint">' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Можно проходить снова после сдачи · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + Q_WORD[s] + '</p>' + where +
-      questStoryHtml(k, e.text) + questGoalsHtml(q) +
+      questStoryHtml(k, e.text) + questGoalsHtml(q) + undeadNote(e) +
 
       '<section class="box az-quest-rewards" aria-label="Награда за задание" style="border:1px solid #c9ab79;padding:12px"><h4 class=az-reward-title>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + ', ' + moneyHtml(cu) + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p style="color:#1eff00">Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section>' +
       btns;

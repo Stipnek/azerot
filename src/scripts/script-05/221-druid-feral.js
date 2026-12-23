@@ -63,6 +63,24 @@
     beastFormOn(st, h, form, true);
     if (h.beast === 'cat' && h.skills.indexOf('prowl') !== -1 && !h.seen) heroHide(h, 'prowl');
   }
+  /* Подстраховка (владелец 2026-12-08, 2026-12-23): погиб последний танк или лекарь отряда — друид с этой настройкой (prep.backup) до конца боя
+     играет его роль. Порога здоровья нет, только гибель. Умения — тренера Classic его уровня, таланты и вещи остаются своими, поэтому в чужой
+     роли он слабее. Облик медведя стоит маны и времени, выход из облика — нет (Classic). */
+  const DRUID_BACKUP = Object.freeze({ tank: FERAL_CLASSIC.bearLevel, heal: 1 });
+  function druidBackup(st, h) {
+    const want = h.prep && h.prep.backup; if (!DRUID_BACKUP[want] || h.role === want || h.level < DRUID_BACKUP[want] || h.neutralTraining) return false;
+    const peers = st.heroes.filter(function (x) { return x !== h && !x.pet && !x.dummy && x.role === want; });
+    if (!peers.length || alive(peers).length) return false;
+    const learn = function (beast) { DRUID_TRAINER.forEach(function (r) { const own = FERAL_CLASSIC.bear.indexOf(r[0]) !== -1; if (r[1] <= h.level && h.skills.indexOf(r[0]) === -1 && (beast ? own : !own && FERAL_CLASSIC.cat.indexOf(r[0]) === -1)) h.skills.push(r[0]); }); };
+    if (want === 'tank') {
+      const form = druidFormSkill('bear', h.level), had = h.skills.slice(); learn(true);
+      if (h.mana < druidManaCost(h, form)) { h.skills = had; return false; } /* нет маны на облик — ждёт */
+      if (h.form) druidFormOff(st, h);
+      h.beast = 'bear'; h.role = 'tank'; h.cp = h.maxCp = 0; h.wantEnergy = 0; use(st, h, form); beastFormOn(st, h, form); emit(st, { t: 'buff', tgt: h.id });
+    } else { if (h.form) druidFormOff(st, h); h.beast = null; h.role = 'heal'; h.cp = h.maxCp = 0; h.wantEnergy = 0; learn(false); }
+    log(st, h.name + ' подхватывает роль: ' + (want === 'tank' ? 'танк' : 'лекарь') + ' (погиб ' + peers[0].name + ')', 'skill');
+    return want === 'tank';
+  }
   /* Свирепость и Улучшенное полосование: сколько снято с цены в ярости или энергии. */
   function druidCostCut(h, s) { const T = (h && h.cls === 'druid' && h.wt) || null; return !T ? 0 : s === 'shred' ? 6 * (T.impshred || 0) : FERAL_CLASSIC.cheap.indexOf(s) !== -1 ? T.ferocity || 0 : 0; }
   function druidFury(h) { const f = h.effects.find(function (x) { return x.kind === 'tfury'; }); return f ? f.amt : 0; } /* Тигриное неистовство: +N к урону каждого удара */
