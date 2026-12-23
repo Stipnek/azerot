@@ -28,7 +28,8 @@ try:
         for name, w, h in [('phone', 390, 844), ('desktop', 1280, 800)]:
             c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2 if name == 'phone' else 1); pg = c.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e)))
-            pg.add_init_script("window.__plays=[];window.__fx=0;HTMLMediaElement.prototype.play=function(){window.__plays.push(this.src.slice(0,14));return Promise.resolve();};const st0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){window.__fx++;return st0.apply(this,arguments);};")
+            # looping media = the ambience of the place (Classic, ogg): not a spec sound
+            pg.add_init_script("window.__plays=[];window.__fx=0;HTMLMediaElement.prototype.play=function(){if(!this.loop)window.__plays.push(this.src.slice(0,14));return Promise.resolve();};const st0=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){window.__fx++;return st0.apply(this,arguments);};")
             pg.goto(url, wait_until='load', timeout=90000)
             pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': KEY, 'v': json.dumps({'chars': [hero], 'cur': 'ss-hero', 'compAll': False, 'sound': True}, ensure_ascii=False)})
             pg.reload(wait_until='load')
