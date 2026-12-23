@@ -45,11 +45,11 @@
     if (qRepN(k)) return 0;
     return Math.round((5 + e0.level) * (e0.size >= 3 ? 1.5 : 1));
   }
+  /* Деньги задания — Classic 1.12 (владелец 2026-12-23); формула — только для учебных заданий, которых в Classic нет. */
   function qMoney(k) {
-    const e0 = encOf(k);
-    if (isDungeon(k)) return 2500;
-    const e = e0;
-    return Math.round(40 * (1 + 0.05 * (e.level - 1)) * (e.type === 'talk' ? 0.6 : e.type === 'group' ? 2.5 : 1) * (e.elite ? 6 : 1));
+    const q = QUEST_DATA.quests[k], e = encOf(k);
+    if (q && Number.isSafeInteger(q.money)) return q.money;
+    return Math.round(40 * (1 + 0.05 * (e.level - 1)) * (e.type === 'talk' ? 0.6 : 1));
   }
   function moneyParts(c) { c = Math.max(0, Math.round(c)); return [Math.floor(c / 10000), Math.floor(c % 10000 / 100), c % 100]; }
   function moneyTxt(c) { const p = moneyParts(c), o = []; if (p[0]) o.push(p[0] + ' з'); if (p[1]) o.push(p[1] + ' с'); if (p[2] || !o.length) o.push(p[2] + ' м'); return o.join(' '); }

@@ -21,6 +21,10 @@ module.exports = function referenceGear(B, opts) {
   for (const d of (opts && opts.drops) || []) vm.runInContext('suffixItem', c)(d.id);
   const byId = new Map(items.map(i => [i.id, i]));
   const STATS = ['armorFlat', 'stamina', 'strength', 'agility', 'intellect'];
+  const GOODS = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/generated/vendor-goods.json'), 'utf8'));
+  // Copper a hero has earned by the level on the route of sim_player_path.cjs (quests, coins of the enemies, sold loot, all Classic; measured 2026-12-23, about 25 silver a level after 16).
+  const EARNED = [0, 0, 44, 154, 247, 511, 644, 1776, 2567, 4552, 5951, 6742, 8558, 11413, 14311, 14837, 18042], earned = l => EARNED[l] || EARNED[16] + (l - 16) * 2500;
+  const SPEND = 0.6; // the rest went into food, stones and what was worn before
   const isGear = i => !!(i && i.slot);
   // Sources: [{ id, level, group }] — group = quest key for a choice (one item per quest), null for fixed rewards and vendor items.
   const sources = [];
@@ -31,7 +35,7 @@ module.exports = function referenceGear(B, opts) {
     for (const id of q.loot.choice) if (isGear(byId.get(id))) sources.push({ id, level: lvl, group: k });
     for (const [id] of q.loot.fixed) if (isGear(byId.get(id))) sources.push({ id, level: lvl, group: null, quest: k });
   }
-  for (const i of items) if (i.worldDrop) sources.push({ id: i.id, level: i.requiredLevel || 1, group: null, quest: 'vendor' }); // the grey world drops the vendor sells (his invented white gear is gone, owner 2026-12-23)
+  for (const [id, price] of Object.entries(GOODS)) sources.push({ id: +id, level: byId.get(+id).requiredLevel || 1, group: null, quest: 'vendor', price }); // LOOT-04: white Classic goods, within the hero's purse (SPEND)
   for (const i of items) if (i.starterKit) sources.push({ id: i.id, level: 1, group: null, quest: 'starter' }); // Classic starting outfits (STAT-01 E2v; the game's wear rules pick what the class wears)
   if (opts && opts.dungeons) for (const bosses of Object.values(B.DUNGEON_LOOT)) for (const boss of bosses)
     for (const [, , table] of boss.loot.refs) for (const [id] of table.groups.flat()) if (isGear(byId.get(id))) sources.push({ id, level: 17, group: 'boss:' + boss.enemy });
@@ -53,7 +57,7 @@ module.exports = function referenceGear(B, opts) {
     const out = melee ? whiteDps(cls, spec, level, gear) : h.heal > h.atk ? h.heal : h.atk;
     return out * h.hp / (1 - h.armor);
   };
-  const memo = new Map();
+  const memo = new Map(), HANDS = ['mainhand', 'offhand', 'ranged'], ALL = vm.runInContext('GEAR_SLOT_KEYS', c), KEYS = HANDS.concat(ALL.filter(k => !HANDS.includes(k))); // money goes into the weapon first
   function set(cls, spec, level) {
     const mk = cls + '/' + spec + '/' + level; if (memo.has(mk)) return memo.get(mk);
     const avail = sources.filter(s => s.level <= level && (byId.get(s.id).requiredLevel || 0) <= level);
@@ -61,15 +65,17 @@ module.exports = function referenceGear(B, opts) {
     for (const s of avail) hero.items[s.id] = s.quest === 'vendor' ? 2 : 1; // quest rewards come once; a vendor item can be bought twice (dual wield)
     const shieldOnly = cls === 'warrior' && spec === 'prot' && level >= B.specTalents.CONFIG.specLevel && avail.some(x => byId.get(x.id).shield && vm.runInContext('canEquipQuestGear', c)(hero, byId.get(x.id)));
     const groupOf = id => { const s = avail.find(x => x.id === id && x.group); return s ? s.group : null; };
+    const prices = new Map(avail.filter(s => s.price).map(s => [s.id, s.price])), cost = gear => Object.values(gear).reduce((a, id) => a + (prices.get(id) || 0), 0), purse = earned(level) * SPEND;
     let best = value(cls, spec, level, hero.gear), changed = true, guard = 0;
     while (changed && guard++ < 20) {
       changed = false;
-      for (const key of vm.runInContext('GEAR_SLOT_KEYS', c)) for (const s of avail) {
+      for (const key of KEYS) for (const s of avail) {
         const item = byId.get(s.id); if (!vm.runInContext('gearSlotKeysFor', c)(item).includes(key)) continue;
         if (shieldOnly && (item.twoHand || (key === 'offhand' && !item.shield))) continue; // owner 2026-12-15 («да»): Protection wears a one-hander and a shield, as in Classic
         const save = JSON.stringify(hero.gear);
         const g = s.group; if (g) for (const [k, id] of Object.entries(hero.gear)) if (k !== key && groupOf(id) === g) delete hero.gear[k];
         if (!c.equipGear(hero, item, key)) { hero.gear = JSON.parse(save); continue; }
+        if (s.price && cost(hero.gear) > purse) { hero.gear = JSON.parse(save); continue; }
         const v = value(cls, spec, level, hero.gear);
         if (v > best * 1.000001) { best = v; changed = true; } else hero.gear = JSON.parse(save);
       }

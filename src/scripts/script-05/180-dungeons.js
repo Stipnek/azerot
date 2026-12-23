@@ -33,6 +33,10 @@
     const table = Object.prototype.hasOwnProperty.call(WORLD_LOOT.creatures, key) ? WORLD_LOOT.creatures[key] : null;
     return table ? rollLootTable(table, rnd).map(function (l) { return [l[0], l[1], rollSuffix(l[0], rnd)]; }) : [];
   }
+  function rollEnemyCoins(key, rnd) { /* монеты врага Classic: от и до; у зверей их нет */
+    const c = Object.prototype.hasOwnProperty.call(WORLD_LOOT.coins, key) ? WORLD_LOOT.coins[key] : null;
+    return c ? c[0] + Math.floor(rnd() * (c[1] - c[0] + 1)) : 0;
+  }
   /* Добыча комнаты: вещи и деньги каждого босса отдельно (Крошилка и Снид — два существа). */
   function rollRoomLoot(key, rnd) {
     const out = { items: [], money: 0 };

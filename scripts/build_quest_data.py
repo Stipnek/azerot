@@ -29,6 +29,7 @@ OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
 DUNGEON_LOOT = ROOT / 'src/generated/dungeon-loot.json'  # LOOT-03: the tables of the dungeon bosses (scripts/build_dungeon_loot.py)
 VENDOR_FOOD = ROOT / 'src' / 'quests' / 'vendor-food.json'  # what the merchant sells to eat and drink
+QUEST_MONEY = ROOT / 'scripts/data/classic-quest-money.json'  # scripts/quest_money.py: Classic quest id -> copper
 DUNGEON_ITEMS = ROOT / 'scripts/data/classic-dungeon-loot.json'
 REPORT = ROOT / 'docs/quests/machine'
 # Shield block values of MaNGOS Zero item_template (STAT-01 E4b part 2, docs/warrior-classic-spec.md §5): the tooltip snapshot has no block line.
@@ -288,6 +289,7 @@ def world_links(zones, places):
 
 def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None):
     quests, xp, fights = {}, {}, {}
+    money = json.loads(QUEST_MONEY.read_text(encoding='utf-8'))['money']
     for k, g in sorted(game.items()):
         value = g.get('xp')
         if value is None and g.get('classic') in classic:
@@ -295,6 +297,8 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         d = {'need': g['need'], 'minLevel': g['minLevel']}
         if g.get('new'):
             d['new'] = True
+        if g.get('classic'):
+            d['money'] = money[str(g['classic'])]
         if g.get('quest'):
             d['quest'] = g['quest']
         if g.get('enc'):
@@ -443,6 +447,12 @@ def world_items():
     return items()
 
 
+def vendor_items():
+    """Weapons and armour of the shop (LOOT-04), records of scripts/build_vendor_goods.py."""
+    from build_vendor_goods import vendor_items as items  # that module reads this one
+    return items()
+
+
 def loot_report(game, classic, rewards, per_quest, items, cut):
     used = {i for r in per_quest.values() for i in r['choice'] + [f[0] for f in r['fixed']]}
     items = {i: d for i, d in items.items() if i in used}  # quest rewards only: the dungeon loot is in docs/loot/deadmines.md
@@ -519,7 +529,7 @@ def main(argv):
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
-    loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards, {**world_items(), **dungeon_items()})
+    loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards, {**vendor_items(), **world_items(), **dungeon_items()})
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
     data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links)

@@ -172,7 +172,9 @@
   }
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
-  const VENDOR_PRICES = { stone: 100, items: { 1433: 72, 1427: 147 } };
+  /* LOOT-04 (владелец 2026-12-23): белое оружие и броня торговцев Classic из наших зон, цена 1.12 — scripts/build_vendor_goods.py. */
+  const VENDOR_PRICES = { stone: 100, items: __AZEROT_DATA_VENDOR_GOODS__ };
+  const VENDOR_SLOTS = ['mainhand','offhand','ranged','head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket'];
   function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; const food = vendorFood(id); return food ? food.buy[1] : 0; }
   /* Еда и вода (владелец 2026-12-23): пачка и цена Classic (src/quests/vendor-food.json), как в Classic — по пять штук. */
   function vendorFood(id) { return gearItems.find(function (i) { return i.id === id && Array.isArray(i.buy); }) || null; }
@@ -221,12 +223,30 @@
     const sc = Math.max(0.6, Math.min(1.5, (window.innerWidth - 8) / 352, (window.innerHeight - 24) / 488));
     f.style.setProperty('--mf', sc);
   }
+  /* Витрина под героя: на каждый вид брони и оружия две лучшие вещи по уровню и следующая, до которой он ещё не дорос. */
+  function vendorGoods(hero) {
+    const level = hLevel('me'), kinds = {}, power = function (i) { return itemDps(i) || i.armorFlat || 0; };
+    gearItems.forEach(function (i) {
+      if (i.buy || !(vendorItemPrice(i.id) > 0) || !canEquipQuestGear(hero, i)) return;
+      const kind = i.slot + (i.shield ? '/shield' : i.weaponType ? '/' + i.weaponType + (i.twoHand ? '/2' : '') : '');
+      (kinds[kind] = kinds[kind] || []).push(i);
+    });
+    const now = [], later = [];
+    Object.keys(kinds).forEach(function (kind) {
+      const all = kinds[kind].sort(function (x, y) { return power(y) - power(x) || vendorItemPrice(x.id) - vendorItemPrice(y.id) || x.id - y.id; })
+        .filter(function (i, n, list) { return !n || power(i) !== power(list[n - 1]); }), can = all.filter(function (i) { return (i.requiredLevel || 1) <= level; });
+      now.push.apply(now, can.slice(0, 2));
+      const next = all.filter(function (i) { return (i.requiredLevel || 1) > level && (!can.length || power(i) > power(can[0])); }).pop();
+      if (next) later.push(next);
+    });
+    const order = function (x, y) { return VENDOR_SLOTS.indexOf(x.slot) - VENDOR_SLOTS.indexOf(y.slot) || power(y) - power(x) || x.id - y.id; };
+    return now.sort(order).concat(later.sort(function (x, y) { return x.requiredLevel - y.requiredLevel || order(x, y); }));
+  }
   function vendorStock(hero) {
     if (vendorTab === 'equipment') {
-      const order = ['head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket','mainhand','offhand','ranged'];
-      return gearItems.filter(function (entry) { return vendorItemPrice(entry.id) > 0 && !entry.buy && canEquipQuestGear(hero, entry); }).sort(function (x, y) { return order.indexOf(x.slot) - order.indexOf(y.slot) || (x.requiredLevel || 1) - (y.requiredLevel || 1) || x.id - y.id; })
-        .map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; })
-        .concat(['health', 'mana'].map(mealBest).filter(Boolean).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: item.buy[1], count: item.buy[0], act: 'buy' }; }));
+      /* еда и вода первыми: их берут чаще всего, а вещей — несколько страниц */
+      return ['health', 'mana'].map(mealBest).filter(Boolean).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: item.buy[1], count: item.buy[0], act: 'buy' }; })
+        .concat(vendorGoods(hero).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; }));
     }
     if (vendorTab === 'stones') return [1, 10, 50].map(function (q) { return { key: 's' + q, stones: q, name: (q === 1 ? 'Камень призыва' : 'Камни призыва ×' + q), color: '#1eff00', price: VENDOR_PRICES.stone * q, count: q, act: 'stones' }; });
     return gearItems.filter(function (i) { return i.price > 0 && bagItemCount(hero, i) > 0; })
@@ -246,7 +266,8 @@
     if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не подходит вашему классу</span>');
     }
     if (row.act === 'buy' && worn && worn.id !== item.id) {
-      const diff = [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(function (pair) { const d = (item[pair[0]] || 0) - (worn[pair[0]] || 0); return d ? '<span class="' + (d > 0 ? 'g' : 'r') + '">' + (d > 0 ? '+' : '') + d + ' ' + pair[1] + '</span>' : ''; }).join('');
+      const gain = Math.round((itemDps(item) - itemDps(worn)) * 10) / 10;
+      const diff = [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(function (pair) { const d = (item[pair[0]] || 0) - (worn[pair[0]] || 0); return d ? '<span class="' + (d > 0 ? 'g' : 'r') + '">' + (d > 0 ? '+' : '') + d + ' ' + pair[1] + '</span>' : ''; }).join('') + (itemDps(item) && itemDps(worn) && gain ? '<span class="' + (gain > 0 ? 'g' : 'r') + '">' + (gain > 0 ? '+' : '') + String(gain).replace('.', ',') + ' урона в секунду</span>' : '');
       out.push('<span class="cmp">По сравнению с надетым «' + esc(worn.name) + '»:</span>' + (diff || '<span>без разницы</span>'));
     }
     if (row.act === 'sell') out.push('<span class="g">В сумке: ' + row.count + '</span>');

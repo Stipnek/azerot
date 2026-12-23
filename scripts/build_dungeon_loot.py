@@ -52,22 +52,8 @@ def loot_rows(socket, table, entries):
     return out
 
 
-def collect(socket, cache, enemies):
-    """Creatures (enemy key -> entry), their reference tables (followed to the end) and items; also for scripts/build_world_loot.py."""
-    entries = {entry: k for k, entry in enemies.items()}
-    creatures, tables = {}, {}
-    for e, name, loot_id, low, high in sql(socket, f'select entry, name, loot_id, gold_min, gold_max from creature_template c where entry in ({",".join(map(str, sorted(entries)))}) '
-                                                  f'and patch = (select max(patch) from creature_template x where x.entry = c.entry and x.patch <= {PATCH}) order by entry'):
-        creatures[entries[int(e)]] = {'entry': int(e), 'name': name, 'gold': [int(low), int(high)], 'loot': int(loot_id)}
-    rows = loot_rows(socket, 'creature_loot_template', {c['loot'] for c in creatures.values()})
-    for c in creatures.values():
-        c['rows'] = rows[c.pop('loot')]
-    todo = {-r['min'] for c in creatures.values() for r in c['rows'] if r['min'] < 0}
-    while todo:
-        found = loot_rows(socket, 'reference_loot_template', todo)
-        tables.update(found)
-        todo = {-r['min'] for t in found.values() for r in t if r['min'] < 0} - set(tables)
-    ids = sorted({r['item'] for t in [c['rows'] for c in creatures.values()] + list(tables.values()) for r in t if r['min'] > 0})
+def item_records(socket, cache, ids):
+    """Items as Wowhead Classic shows them, with the 1.12 numbers of item_template under "server"."""
     server = {}
     stats = ', '.join(f'stat_type{i}, stat_value{i}' for i in range(1, 11))
     for r in sql(socket, f'select entry, quality, required_level, sell_price, armor, delay, dmg_min1, dmg_max1, random_property, start_quest, {stats} from item_template i '
@@ -85,7 +71,26 @@ def collect(socket, cache, enemies):
         if 'tooltip' not in ru:
             raise SystemExit(f'item {iid}: not in Wowhead Classic')
         items[str(iid)] = dict(parse_tooltip(ru), englishName=en['name'], server=server[iid])
-    return creatures, tables, items
+    return items
+
+
+def collect(socket, cache, enemies):
+    """Creatures (enemy key -> entry), their reference tables (followed to the end) and items; also for scripts/build_world_loot.py."""
+    entries = {entry: k for k, entry in enemies.items()}
+    creatures, tables = {}, {}
+    for e, name, loot_id, low, high in sql(socket, f'select entry, name, loot_id, gold_min, gold_max from creature_template c where entry in ({",".join(map(str, sorted(entries)))}) '
+                                                  f'and patch = (select max(patch) from creature_template x where x.entry = c.entry and x.patch <= {PATCH}) order by entry'):
+        creatures[entries[int(e)]] = {'entry': int(e), 'name': name, 'gold': [int(low), int(high)], 'loot': int(loot_id)}
+    rows = loot_rows(socket, 'creature_loot_template', {c['loot'] for c in creatures.values()})
+    for c in creatures.values():
+        c['rows'] = rows[c.pop('loot')]
+    todo = {-r['min'] for c in creatures.values() for r in c['rows'] if r['min'] < 0}
+    while todo:
+        found = loot_rows(socket, 'reference_loot_template', todo)
+        tables.update(found)
+        todo = {-r['min'] for t in found.values() for r in t if r['min'] < 0} - set(tables)
+    ids = sorted({r['item'] for t in [c['rows'] for c in creatures.values()] + list(tables.values()) for r in t if r['min'] > 0})
+    return creatures, tables, item_records(socket, cache, ids)
 
 
 def export(socket, cache):

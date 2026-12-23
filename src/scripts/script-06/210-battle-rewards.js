@@ -1,16 +1,25 @@
   const battleCoinReceipts = new WeakMap();
   const worldDropReceipts = new WeakMap();
+  /* Враги, с которых есть что взять: убитые при победе; учебные бои и призванные в бою добычи и монет не дают. */
+  function lootedEnemies(state) {
+    if (!state || state.test || state.result !== 'win' || /^tutorial/.test(state.encounter || '')) return [];
+    const encounter = B.ENCOUNTERS[state.encounter], remaining = new Map();
+    if (!encounter || !Array.isArray(encounter.enemies) || !Array.isArray(state.enemies)) return [];
+    encounter.enemies.forEach(function (key) { remaining.set(key, (remaining.get(key) || 0) + 1); });
+    return state.enemies.filter(function (enemy) {
+      if (enemy.hp > 0 || !(remaining.get(enemy.key) > 0)) return false;
+      remaining.set(enemy.key, remaining.get(enemy.key) - 1); return true;
+    }).map(function (enemy) { return enemy.key; });
+  }
+  function rollCoins(state, without) { /* монеты Classic: каждый враг своё */
+    return lootedEnemies(state).filter(function (key) { return !without.includes(key); }).reduce(function (sum, key) { return sum + B.rollEnemyCoins(key, Math.random); }, 0);
+  }
   /* LOOT-05: каждый убитый враг бросает свою таблицу Classic (B.rollEnemyLoot), только при победе и не в учебных боях. Боссы подземелий —
      своя добыча комнаты (220). Возвращает [[id, количество]], одинаковые вещи сложены. */
   function rollWorldDrop(state, random) {
-    if (!state || state.test || state.result !== 'win' || /^tutorial/.test(state.encounter || '')) return [];
-    const encounter = B.ENCOUNTERS[state.encounter], total = new Map(), remaining = new Map();
-    if (!encounter || !Array.isArray(encounter.enemies) || !Array.isArray(state.enemies)) return [];
-    encounter.enemies.forEach(function (key) { remaining.set(key, (remaining.get(key) || 0) + 1); });
-    state.enemies.forEach(function (enemy) {
-      if (enemy.hp > 0 || !(remaining.get(enemy.key) > 0)) return; /* призванные в бою добычи не дают */
-      remaining.set(enemy.key, remaining.get(enemy.key) - 1);
-      B.rollEnemyLoot(enemy.key, random || Math.random).forEach(function (l) { const id = l[2] ? l[2] * SUFFIX_ID + l[0] : l[0]; total.set(id, (total.get(id) || 0) + l[1]); });
+    const total = new Map();
+    lootedEnemies(state).forEach(function (key) {
+      B.rollEnemyLoot(key, random || Math.random).forEach(function (l) { const id = l[2] ? l[2] * SUFFIX_ID + l[0] : l[0]; total.set(id, (total.get(id) || 0) + l[1]); });
     });
     return Array.from(total);
   }
@@ -69,17 +78,16 @@
     if (!receipt.stones) return '';
     return '<section class="box" aria-label="Камни призыва за бой"><h3>Камни призыва</h3><p>Получено: +' + receipt.stones + '. Добавлено в запас таверны.</p>' + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить камни. Не закрывайте вкладку до успешного сохранения.</p>') + '</section>';
   }
-  /* dungeon — итог комнаты подземелья (settleDungeonRoom): за босса — деньги Classic (LOOT-03), за остальных врагов комнаты — как в обычном бою. */
+  /* dungeon — итог комнаты подземелья (settleDungeonRoom): за босса — деньги Classic (LOOT-03), за остальных врагов комнаты — как в обычном бою, монеты Classic каждого (LOOT-04). */
   function creditBattleCoins(state, dungeon) {
     if (!state || state.test || state.result !== 'win' || !S.hero || S.amb) return null;
     if (battleCoinReceipts.has(state)) return battleCoinReceipts.get(state);
     const encounter = B.ENCOUNTERS[state.encounter];
     if (!encounter || !Array.isArray(state.enemies)) return null;
     const bossMoney = dungeon && dungeon.money || 0, bosses = bossMoney ? B.DUNGEON_LOOT[state.encounter].map(function (boss) { return boss.enemy; }) : [];
-    const killed = state.enemies.filter(function (enemy) { return enemy.hp <= 0 && !bosses.includes(enemy.key); }).length;
-    if (!killed && !bossMoney) return null;
-    const level = Math.max(1, Number(encounter.level) || 1);
-    const receipt = { money: bossMoney + (killed ? Math.max(1, Math.round(10 * (1 + 0.05 * (level - 1)) * killed)) : 0), saved: false };
+    const money = bossMoney + rollCoins(state, bosses);
+    if (!money) return null;
+    const receipt = { money: money, saved: false };
     battleCoinReceipts.set(state, receipt);
     S.money += receipt.money;
     try { receipt.saved = save() === true; } catch (_) {}
@@ -114,7 +122,7 @@
     let dropTxt = '';
     QUESTS.forEach(function (dq) { if (qDone && dq.drop === S.enc && qState(dq.k) === 0) { setQ(dq.k, 2); dropTxt = 'С гнолла выпал график сбора золота: квест «' + encOf(dq.k).name + '» взят, его сдают в Златоземье.'; } });
     let ambTxt = '';
-    if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = Math.round(20 * (1 + 0.05 * (ae.level - 1)) * (ae.cnt || 2) / 2), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта, +' + moneyTxt(acu) + '. Путь свободен.'; }
+    if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = rollCoins(st, []), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта' + (acu ? ', +' + moneyTxt(acu) : '') + '. Путь свободен.'; }
     else if (S.amb) ambTxt = (S.amb.sneak ? 'Враги победили:' : 'Засада не отбита:') + ' ничего не потеряно, попробуй ещё раз.';
     $('now').className = 'banner';
     $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon(win ? 'win' : 'death') + '</span><span><b>' + (win ? 'Победа' : 'Поражение') + '</b><br><span class="l2">Итоги на экране</span></span>';

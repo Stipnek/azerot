@@ -3,6 +3,7 @@
 Writes src/generated/world-loot.json (one line, inlined into the engine by scripts/core_sources.py):
   creatures  enemy key -> loot table of the creature; format and rolls: scripts/build_dungeon_loot.py, script-05/180-dungeons.js rollLootTable;
   shared     "table" or "table:group" -> a reference_loot_template used by many creatures; a ref row names it instead of holding it;
+  coins      enemy key -> [min, max] copper (creature_template gold_min, gold_max); beasts carry none;
   random     item id -> list of random properties of the item (item_template.random_property);
   lists      that list: [[property, chance %]] (item_enchantment_template); one is rolled when the item drops (GetItemEnchantMod);
   suffixes   property -> {name: «со знаком медведя», strength, stamina…, effects} (ItemRandomProperties and SpellItemEnchantment of the client, ruRU).
@@ -143,6 +144,7 @@ def build(snap):
     shared = {}
     creatures = {k: table(c['rows'], snap, shared) for k, c in snap['creatures'].items()}
     data = {'creatures': {k: v for k, v in creatures.items() if v}, 'shared': dict(sorted((k, v) for k, v in shared.items() if v))}
+    data['coins'] = {k: c['gold'] for k, c in snap['creatures'].items() if c['gold'][1]}
     data['random'] = {i: snap['items'][str(i)]['server']['randomProperty'] for i in used(data) if snap['items'][str(i)]['server'].get('randomProperty')}
     data['lists'] = {p: snap['lists'][str(p)] for p in sorted(set(data['random'].values()))}
     data['suffixes'] = {e: suffix(*snap['suffixes'][str(e)]) for e in sorted({e for l in data['lists'].values() for e, _ in l})}
