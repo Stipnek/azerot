@@ -93,11 +93,13 @@
     $('pop-c').innerHTML = '<p class="sect">' + sideCrest(ZONES[z].side) + ' ' + esc(ZONES[z].name) + ' <small>' + ZONES[z].lv + ' ур.</small></p><p>' + esc(t) + '</p><div class="row"><button class="go" type="button" onclick="document.getElementById(\'pop\').hidden=true">В путь</button></div>';
     $('pop').hidden = false;
   }
+  /* Место для музыки и фона (script-03): подземелье, Штормград (ворота и полигон), иначе зона героя. */
+  function soundPlace() { return run && run.dk === 'deadmines' ? 'deadmines' : S.polyOn || (S.hero && S.hero.at === TELEPORT_AT) ? 'stormwind' : heroZone(); }
   /* Переход границы: герой стоит на той же дороге с другой стороны (place — место новой зоны), next — продолжение пути. */
   function crossZone(place, next) {
     const c = S.hero, z = PLACES[place].z;
     c.zone = z; c.at = place; c.pos = spot(place); S.view = z; S.walk = null; S.qopen = false; S.hub = null;
-    window.AzerothAudio.world(z); save(); renderMap(); next();
+    window.AzerothAudio.world(soundPlace()); save(); renderMap(); next();
   }
   /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). */
   const AMBUSH_P = 0.05;
@@ -178,7 +180,7 @@
     const c = S.hero, pts = routeTo(pl), seg = [];
     let total = 0;
     for (let i = 1; i < pts.length; i++) { const d = pdist(pts[i - 1], pts[i]); seg.push(d); total += d; }
-    const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); };
+    const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); window.AzerothAudio.world(soundPlace()); };
     if (total < 1) { end(pts[pts.length - 1], pl); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
     const hurry = !!(S.trip && S.trip.skip);
