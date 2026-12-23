@@ -225,7 +225,7 @@
   }
   /* Витрина под героя: на каждый вид брони и оружия две лучшие вещи по уровню и следующая, до которой он ещё не дорос. */
   function vendorGoods(hero) {
-    const level = hLevel('me'), kinds = {}, power = function (i) { return Array.isArray(i.dmg) ? (i.dmg[0] + i.dmg[1]) / 2 / i.speed : i.armorFlat || 0; };
+    const level = hLevel('me'), kinds = {}, power = function (i) { return itemDps(i) || i.armorFlat || 0; };
     gearItems.forEach(function (i) {
       if (i.buy || !(vendorItemPrice(i.id) > 0) || !canEquipQuestGear(hero, i)) return;
       const kind = i.slot + (i.shield ? '/shield' : i.weaponType ? '/' + i.weaponType + (i.twoHand ? '/2' : '') : '');
@@ -265,8 +265,8 @@
     if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не подходит вашему классу</span>');
     }
     if (row.act === 'buy' && worn && worn.id !== item.id) {
-      const dps = function (i) { return Array.isArray(i.dmg) && i.speed ? Math.round((i.dmg[0] + i.dmg[1]) / 2 / i.speed * 10) / 10 : 0; };
-      const diff = [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(function (pair) { const d = (item[pair[0]] || 0) - (worn[pair[0]] || 0); return d ? '<span class="' + (d > 0 ? 'g' : 'r') + '">' + (d > 0 ? '+' : '') + d + ' ' + pair[1] + '</span>' : ''; }).join('') + (dps(item) && dps(worn) && dps(item) !== dps(worn) ? '<span class="' + (dps(item) > dps(worn) ? 'g' : 'r') + '">' + (dps(item) > dps(worn) ? '+' : '') + String(Math.round((dps(item) - dps(worn)) * 10) / 10).replace('.', ',') + ' урона в секунду</span>' : '');
+      const gain = Math.round((itemDps(item) - itemDps(worn)) * 10) / 10;
+      const diff = [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(function (pair) { const d = (item[pair[0]] || 0) - (worn[pair[0]] || 0); return d ? '<span class="' + (d > 0 ? 'g' : 'r') + '">' + (d > 0 ? '+' : '') + d + ' ' + pair[1] + '</span>' : ''; }).join('') + (itemDps(item) && itemDps(worn) && gain ? '<span class="' + (gain > 0 ? 'g' : 'r') + '">' + (gain > 0 ? '+' : '') + String(gain).replace('.', ',') + ' урона в секунду</span>' : '');
       out.push('<span class="cmp">По сравнению с надетым «' + esc(worn.name) + '»:</span>' + (diff || '<span>без разницы</span>'));
     }
     if (row.act === 'sell') out.push('<span class="g">В сумке: ' + row.count + '</span>');

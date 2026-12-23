@@ -67,6 +67,8 @@ def tip_closes(page, out):
     slot = page.locator('.az-mf-item .az-mf-slot:not(.red)').first
     slot.click(); tip.wait_for(state='visible')
     assert tip.locator('.az-mf-btn').is_enabled(), 'покупка доступна'
+    assert 'урона в секунду' in tip.text_content(), tip.text_content()
+    page.screenshot(path=str(out / 'weapon-tip.png'))
     money = page.evaluate('() => document.querySelector(".az-mf-money").textContent')
     tip.locator('.az-mf-btn').click()
     assert tip.count() == 0, 'после покупки окошко товара закрыто'
@@ -78,7 +80,7 @@ def tip_closes(page, out):
         page.locator(where).click()
         assert tip.count() == 0, f'тап вне окошка ({where}) закрывает его'
         assert page.locator('dialog.az-mf-dialog[open]').count() == 1, 'окно торговца остаётся открытым'
-    page.locator('#vendor-tab-sale').click()  # у торговца пока две вещи (придуманных нет, владелец 2026-12-23), в сумке героя — больше
+    page.locator('#vendor-tab-sale').click()
     # Окошко товара левой колонки стоит справа и не закрывает ячейку слева.
     page.locator('.az-mf-item .az-mf-slot').nth(0).click(); tip.wait_for(state='visible')
     page.locator('.az-mf-item .az-mf-slot').nth(0).click()
@@ -152,7 +154,7 @@ try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
-            cases = [('narrow', {'width': 320, 'height': 640}, 7, 0), ('s23fe', {'width': 412, 'height': 915}, 5000, 3),
+            cases = [('narrow', {'width': 320, 'height': 640}, 7, 0), ('s23fe', {'width': 412, 'height': 915}, 25000, 3),
                      ('mobile-rich', {'width': 390, 'height': 844}, 1234567, 999), ('landscape', {'width': 915, 'height': 412}, 98765, 12),
                      ('desktop', {'width': 1280, 'height': 900}, 9999999, 50)]
             for case in cases:

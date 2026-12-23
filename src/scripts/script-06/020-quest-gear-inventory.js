@@ -83,6 +83,7 @@
   }
   const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',bag:'Сумка',buff:'Усилитель',misc:'Предмет'};
   /* Строки описания предмета награды Classic: [текст, класс] — класс 'r' красным (нельзя носить), 'n' — заметка. */
+  function itemDps(item){return Array.isArray(item.dmg)&&item.speed?(item.dmg[0]+item.dmg[1])/2/item.speed:0;}
   function questLootLines(hero,item){
     const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
     const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
@@ -90,6 +91,7 @@
     else{const wear=canEquipQuestGear(hero,item);out.push([[item.hand&&item.hand!==item.label?item.hand:item.label,item.shield?'Щит':material||weapon].filter(Boolean).join(' · '),wear?'':'r']);}
     if(item.armorFlat)out.push(['Броня: '+item.armorFlat,'']);
     if(item.dmg)out.push(['Урон: '+item.dmg[0]+'–'+item.dmg[1]+(item.speed?' · скорость '+item.speed.toFixed(2):''),'']);
+    if(item.dmg&&item.speed)out.push(['('+itemDps(item).toFixed(1).replace('.',',')+' урона в секунду)','']); /* строка подсказки 1.12 */
     for(const [stat,label] of [['stamina','к выносливости'],['strength','к силе'],['agility','к ловкости'],['intellect','к интеллекту'],['spirit','к духу']])if(item[stat])out.push(['+'+item[stat]+' '+label,'']);
     for(const [school,value] of Object.entries(item.resist||{}))out.push(['+'+value+' к сопротивлению: '+({fire:'огонь',frost:'лёд',nature:'природа',shadow:'тьма',arcane:'тайная магия'}[school]||school),'']);
     for(const effect of item.effects||[])out.push([(effect.kind==='use'?'Использование: ':effect.kind==='hit'?'При попадании: ':'Если на персонаже: ')+effect.text,'g']);
