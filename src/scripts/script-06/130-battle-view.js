@@ -122,7 +122,7 @@ const SPR = {};
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
   function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -12 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
   function buildTokens() {
-    toks = {};
+    toks = {}; hpHeld = {}; fxClear();
     const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
     $('tokens').innerHTML = hs.map(function (h, i) { return tokHtml(h, heroPos(i)); }).join('') + st.pets.map(function (p) { return tokHtml(p, petPos(hs, p)); }).join('') + st.enemies.map(function (e, i) { return e.ghost ? '<div id="t-' + e.id + '" hidden><i class="tc"></i></div>' : tokHtml(e, foePos(i)); }).join('');
     st.heroes.concat(st.pets, st.enemies).forEach(bindTok);
@@ -175,12 +175,12 @@ const SPR = {};
   /* ХП на экране: в ходе, который идёт по своим секундам (170, turnPlay), — ХП на момент показанного события (hpView);
      иначе — ХП расчёта. hpSeen — последнее показанное ХП расчёта, с него начинается hpView следующего хода. */
   let hpView = null, hpSeen = {};
-  function hpOf(u) { return hpView && hpView[u.id] !== undefined ? hpView[u.id] : u.hp; }
+  function hpOf(u) { if (hpHeld[u.id]) return hpHeld[u.id].hp; return hpView && hpView[u.id] !== undefined ? hpView[u.id] : u.hp; }
   function updateTokens() {
     syncFoes();
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
       const t = toks[u.id]; if (!t) return;
-      const hp = hpOf(u); if (!hpView) hpSeen[u.id] = u.hp;
+      const hp = t.hpShown = hpOf(u); if (!hpView) hpSeen[u.id] = u.hp;
       const p = Math.max(0, hp / u.maxHp * 100);
       t.hp.style.width = p + '%';
       const sh = u.effects.find(function (f) { return f.kind === 'shield'; });

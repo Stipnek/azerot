@@ -7,46 +7,68 @@
     $('fx').appendChild(s);
     setTimeout(function () { s.remove(); }, 1050);
   }
-  function glow(id, col, ms) {
-    const t = toks[id]; if (!t || reduced) return;
-    const tc = t.tc;
-    if (tc.classList.contains('spr')) {
-      const pz = tc.dataset.pose || 'idle';
-      tc.querySelectorAll(pz === 'idle' ? '.spi.idle, .spi.idle2' : '.spi.' + pz).forEach(function (im) { im.animate([{ filter: 'drop-shadow(0 0 3px ' + col + ') drop-shadow(0 0 10px ' + col + ')' }, { filter: 'drop-shadow(0 0 0 transparent)' }], { duration: ms }); });
-    } else {
-      tc.animate([{ boxShadow: '0 0 0 3px ' + col + ', 0 0 18px 4px ' + col }, { boxShadow: '0 5px 0 rgba(0,0,0,.35)' }], { duration: ms });
+  /* Эффекты умений (владелец 2026-12-23, п. 7 плана): рисует src/core/spell-fx.js на двух канвасах — под фигурками (#fx-under) и над
+     ними, под цифрами (#fx-over). Здесь — только связь с боем: где стоит фигурка, какой рецепт у события, когда долетело. Время
+     эффектов идёт со скоростью боя (x1–x8). «Уменьшить движение» — эффектов нет, цифры сразу. */
+  const createSpellFx = __AZEROT_CORE_SPELL_FX__;
+  const spellFx = reduced ? null : createSpellFx(fxUnit);
+  let fxSeen = {}, fxAt = {}, fxStage = null, fxRaf = 0, fxPrev = 0, fxGround = 0, fxTurn = [];
+  /* Где фигурка сейчас: один замер на кадр; ушедшая со сцены — на последнем месте. */
+  function fxUnit(id) {
+    if (fxSeen[id]) return fxSeen[id];
+    const t = toks[id], r = t && t.tc.getBoundingClientRect(); fxStage = fxStage || stageRect();
+    if (r && r.width) fxAt[id] = { id: id, x: r.left - fxStage.left + r.width / 2, y: r.top - fxStage.top + r.height / 2, r: r.width / 2 };
+    return (fxSeen[id] = fxAt[id] || { id: id, x: fxStage.width / 2, y: fxStage.height / 2, r: 30 });
+  }
+  function fxCanvas(id) {
+    const c = $(id), d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(fxStage.width * d), h = Math.round(fxStage.height * d), g = c.getContext('2d');
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); }
+    g.setTransform(d, 0, 0, d, 0, 0); return g;
+  }
+  function fxShake() { const k = spellFx.shake * 26, v = k > 0 ? Math.round((Math.random() - 0.5) * k) + 'px ' + Math.round((Math.random() - 0.5) * k) + 'px' : ''; ['scene', 'tokens'].forEach(function (id) { $(id).style.translate = v; }); }
+  function fxFrame(now) {
+    fxRaf = 0; fxSeen = {}; fxStage = stageRect();
+    const live = st && !$('battle').hidden; if (!live) spellFx.clear();
+    const dt = Math.max(0, Math.min(0.1, (now - fxPrev) / 1000)) * speed; fxPrev = now;
+    if (live && (fxGround -= dt) <= 0) { fxGround = 0.4; st.enemies.forEach(function (e) { if (e.hp > 0) e.effects.forEach(function (f) { if (f.skill === 'pconsecrate') spellFx.extend('ground:' + f.src, 1); }); }); } /* освящённая земля горит, пока действует */
+    spellFx.step(dt); fxShake();
+    spellFx.draw(fxCanvas('fx-under'), 'under'); spellFx.draw(fxCanvas('fx-over'), 'over');
+    if (spellFx.load()) fxRaf = requestAnimationFrame(fxFrame);
+  }
+  /* Перед каждым рисованием: свежие места фигурок, меньше частиц в большом бою, кадры идут, пока есть что рисовать. */
+  function fxDo(fn) {
+    if (!spellFx || !st) return 0;
+    fxSeen = {}; fxStage = null;
+    const crowd = st.heroes.concat(st.pets, st.enemies).filter(function (u) { return u.hp > 0; }).length > 6; spellFx.density = crowd ? 0.6 : 1; spellFx.k = crowd ? 0.85 : 1;
+    const out = fn(spellFx); if (!fxRaf) { fxPrev = performance.now(); fxRaf = requestAnimationFrame(fxFrame); } return out;
+  }
+  function fxClear() { if (spellFx) { spellFx.clear(); fxAt = {}; fxDo(function () {}); } }
+  function fxCast(actor, key, ms) { if (key) fxDo(function (fx) { fx.cast(actor.id, key, ms / 1000 * speed); }); }
+  function fxSelf(id, key) { if (toks[id]) fxDo(function (fx) { fx.launch(key, id, [id]); fx.land(key, id, id); }); }
+  /* Рецепт заклинания врага: Classic (cs + номер, script-05/165) — по данным заклинания, прежние умения — по смыслу. */
+  const FX_ENEMY = { bolt: 'wrath', curse: 'weakness', molten: 'immolate', heal: 'htouch', smash: 'slam', crush: 'slam' };
+  function fxFoeKey(id) { const n = /^cs(\d+)$/.exec(id || ''), sp = n && B.enemySkills.DATA.spells[n[1]]; return sp && spellFx ? spellFx.foe(n[1], sp) : FX_ENEMY[id] || null; }
+  /* Рецепт удара без умения: вблизи — росчерк, лук — стрела, жезл и бес — выстрел цвета школы. */
+  function fxAutoKey(actor) {
+    const a = actor.side === 'hero' ? presentationAuto(actor) : null;
+    if (actor.side === 'enemy' ? isMelee(actor) : actor.pet ? !RANGED_PETS[actor.spec] : !(a && a.ranged) || (B.casterStaff && B.casterStaff(actor))) return 'swing';
+    if (a && a.ranged && a.type === 'phys') return 'autoshot';
+    const school = actor.side === 'enemy' ? 'nature' : B.creatureSchools.schoolOf(actor, {}); return spellFx.skills['wand_' + school] ? 'wand_' + school : 'wand_arcane';
+  }
+  /* Цвет тика ДоТа и ХоТа — по имени эффекта: умение героя или заклинание врага Classic. */
+  let fxTones = null;
+  function fxTone(e) {
+    if (!fxTones) {
+      fxTones = { 'Глубокие раны': 'blood', 'Глубокая рана': 'blood', 'Воспламенение': 'fire' };
+      const put = function (name, key) { const s = spellFx.skills[key]; if (name && s && s.tone && !fxTones[name]) fxTones[name] = s.tone; }, D = B.enemySkills.DATA.spells;
+      Object.keys(B.SKILLS).forEach(function (id) { put(B.SKILLS[id].name, id); }); Object.keys(D).forEach(function (id) { put(D[id].nameRu, spellFx.foe(id, D[id])); });
     }
+    return fxTones[e.fx] || (e.t === 'heal' ? 'nature' : 'blood');
   }
-  /* SLICE1_SCHOOL_FX_BEGIN — шаг 3, сектор 4 (В34–В36): вспышка цвета школы на цели (простые CSS-вспышки, рисованные — потом).
-     Школа — только для показа: движок знает лишь «физ./магия», поэтому школа берётся по умению (как в WoW Classic), автоатака — физическая.
-     Цвета школ — как в журнале боя WoW. Тики ДоТ/ХоТ без вспышки (только мелкие числа). */
-  const FX_SCHOOL_COLOR = { phys: '#fff4d6', holy: '#ffe680', fire: '#ff8000', nature: '#4dff4d', frost: '#80ffff', shadow: '#8080ff', arcane: '#ff80ff' };
-  const FX_SCHOOL = (function () {
-    const m = {}, put = function (school, ids) { ids.split(' ').forEach(function (id) { m[id] = school; }); };
-    put('holy', 'flash hshock holylight consecrate pconsecrate layhands righteous crusader seal holyshield rf hoj judgement pjudgement hammer divinefavor smiteh holyfire renew prayer holynova lesserheal pws powerinf');
-    put('nature', 'rejuv regrowth htouch tranq wrath entangle hurricane innervate motw thorns curepoison faeriefire hibernate abolishpoison barkskin natgrasp insectswarm natswift swiftmend moonkin regen serpent wyvern instantpoison deadlypoison cripplingpoison mindpoison woundpoison');
-    put('arcane', 'moonfire starfire decurse arcexplosion counterspell arcpower pom missiles blink evocation arcint magearmor arcshot volley polymorph manashield amplifymagic dampenmagic removecurse slowfall detectmagic conjurewater conjurefood manaagate manajade manacitrine manaruby');
-    put('fire', 'fireball scorch fireblast combustion flamestrike pyroblast blastwave fireward immotrap explotrap searing immolate conflag rainfire hellfire soulfire pfireball pfireshield');
-    put('frost', 'frostbolt icebarrier cone blizzard frostnova iceblock coldsnap frostarmor icearmor frostward freezetrap frosttrap');
-    put('shadow', 'mindflay swp mindblast vampembrace pscream shadowbolt agony deathcoil shadowburn corruption drainlife drainsoul siphon doom weakness elements cshadow howl fear lifetap darkpact amplify healthfunnel demonskin demonarmor feldom ptorment psuffering pconsume plash pseduction pspelllock ptainted');
-    return m;
-  })();
-  const FX_ENEMY_SCHOOL = { bolt: 'nature', curse: 'shadow', molten: 'fire', heal: 'nature' }, FX_ENEMY_AI = { hexer: 'shadow', mystic: 'nature' };
-  const fxSchool = new WeakMap();
-  function schoolOf(actor, sk, es) {
-    if (sk) return FX_SCHOOL[sk.skill] || 'phys';
-    if (es && FX_ENEMY_SCHOOL[es.id]) return FX_ENEMY_SCHOOL[es.id];
-    return actor && FX_ENEMY_AI[actor.ai] || 'phys';
-  }
-  function schoolFx(e) {
-    const school = fxSchool.get(e), t = toks[e.tgt]; if (!school || !t || reduced) return;
-    const c = center(t.tc), w = Math.max(28, t.tc.offsetWidth || 0), s = document.createElement('span');
-    s.className = 'az-sfx az-sfx-' + school + (e.t === 'heal' ? ' az-sfx-heal' : '') + (e.crit ? ' az-sfx-crit' : '');
-    s.style.cssText = 'left:' + c.x + 'px;top:' + c.y + 'px;width:' + w + 'px;height:' + w + 'px;--sc:' + FX_SCHOOL_COLOR[school];
-    $('fx').prepend(s); /* под числами */
-    setTimeout(function () { s.remove(); }, 620);
-  }
-  /* SLICE1_SCHOOL_FX_END */
+  /* Полоска здоровья и смерть ждут, пока снаряд долетит: до этого фигурка показывает прежнее здоровье (hpOf, 130). */
+  let hpHeld = {};
+  function hpHold(e) { const t = toks[e.tgt]; if ((e.t !== 'dmg' && e.t !== 'heal') || !e.amt || !t || t.hpShown === undefined) return; const h = hpHeld[e.tgt] || (hpHeld[e.tgt] = { hp: t.hpShown, n: 0 }); h.n++; }
+  function hpLand(e) { const h = hpHeld[e.tgt]; if ((e.t !== 'dmg' && e.t !== 'heal') || !e.amt || !h) return; if (--h.n <= 0) delete hpHeld[e.tgt]; else h.hp = Math.max(0, h.hp + (e.t === 'dmg' ? -e.amt : e.amt)); }
   function hitFx(e) {
     if (!st) return;
     const tgt = B.byId(st, e.tgt); if (!tgt || !toks[e.tgt]) return;
@@ -54,39 +76,56 @@
       const shown = e.immune ? 'Иммунитет' : e.blocked && !e.amt && !e.absorbed ? 'Блок' : e.miss ? 'Промах' : e.dodge ? 'Уклонение' : e.parry ? 'Парирование' : (e.amt ? ((tgt.side === 'hero' ? '−' : '') + Math.round(e.amt) + (e.absorbed ? ' (щит ' + Math.round(e.absorbed) + ')' : '')) : ('щит ' + Math.round(e.absorbed)));
       float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
       if (!e.dot && e.amt) setPose(e.tgt, 'hit', 340);
-      if (!e.dot && !e.miss && !e.dodge && !e.parry && (e.amt || e.absorbed)) schoolFx(e);
+      if (e.dot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); });
       if (!reduced && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
     } else if (e.t === 'heal' && e.amt > 0) {
       float(e.tgt, '+' + Math.round(e.amt), 'heal' + (e.crit ? ' crit' : '') + (e.hot ? ' tick' : ''));
-      if (!e.hot) { glow(e.tgt, '#6dff7a', 500); schoolFx(e); }
-    } else if ((e.t === 'buff' || e.t === 'debuff') && !reduced) {
-      const col = e.t === 'buff' ? '#6aa6ff' : '#b46bff';
-      glow(e.tgt, col, 550);
+      if (e.hot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); });
     }
   }
-  function projectile(fromId, toId, icon, dur) {
-    const a = center(toks[fromId].tc), b = center(toks[toId].tc);
-    const p = document.createElement('span');
-    p.className = 'proj'; if (String(icon).indexOf('<span class="az-skill-icon"') === 0) p.innerHTML = icon; else p.textContent = icon; p.style.left = a.x + 'px'; p.style.top = a.y + 'px';
-    $('fx').appendChild(p);
-    const dx = b.x - a.x, dy = b.y - a.y;
-    p.animate([
-      { transform: 'translate(-50%, -50%) scale(.7)' },
-      { transform: 'translate(calc(-50% + ' + dx / 2 + 'px), calc(-50% + ' + (dy / 2 - 24) + 'px)) scale(1.15)' },
-      { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.9)' }
-    ], { duration: dur, easing: 'ease-in' });
-    setTimeout(function () { p.remove(); }, dur);
+  function fxLater(ms, fn) { const mySt = st; setTimeout(function () { if (st === mySt && st) fn(); }, Math.max(0, ms)); }
+  /* Одно действие бойца: выпад, если бьёт вблизи, выпуск, и к попаданию — рисунок на целях, цифры и здоровье. Возвращает мс до попадания. */
+  function playAction(actor, key, effects, chan) {
+    const land = function () { effects.forEach(function (e) { hpLand(e); hitFx(e); }); updateTokens(); };
+    const r = spellFx && spellFx.skills[key]; if (!r) { land(); return 0; }
+    const own = effects.filter(function (e) { return (!e.src || e.src === actor.id) && toks[e.tgt]; }), ids = function (a) { return a.map(function (e) { return e.tgt; }).filter(function (id, i, l) { return l.indexOf(id) === i; }); };
+    const foes = ids(own.filter(function (e) { return B.byId(st, e.tgt).side !== actor.side; })), pals = ids(own.filter(function (e) { return B.byId(st, e.tgt).side === actor.side; }));
+    let tgts = r.me || r.ally ? pals : foes;
+    if (!tgts.length && r.me) tgts = [actor.id];
+    if (!tgts.length && r.area) tgts = (actor.side === 'hero' ? st.enemies : st.heroes.concat(st.pets)).filter(function (u) { return hpOf(u) > 0 && !u.ghost && toks[u.id]; }).map(function (u) { return u.id; });
+    if ((r.beam || r.rain) && !tgts.length) tgts = ids(fxTurn.filter(function (e) { return e.chan === key && e.t === 'dmg' && toks[e.tgt]; }));
+    $('fx-over').dataset.play = key + ' ' + actor.id + ' ' + tgts.join(',');
+    const D = Math.min(760, 600 / speed * 0.72), run = r.melee && tgts.length ? (r.stay ? 260 / speed : D * 0.45) : 0; let at = run;
+    const spot = run && lunge(actor, tgts, run, r.stay ? 420 / speed : 0, r.stay ? 300 / speed : D * 0.55, r.spin);
+    if (r.beam || r.rain) fxDo(function (fx) { fx.channel(key, actor.id, tgts, 1.5); });
+    else if (!chan || r.missile) {
+      const go = function () { fxDo(function (fx) { if (r.stay && spot) fxSeen[actor.id] = Object.assign({}, fxUnit(actor.id), spot); fx.launch(key, actor.id, tgts); }); }; /* spot — место у врагов, куда добежал */
+      if (r.stay) fxLater(run, go); else go();
+      at = Math.max(run, 0) + spellFx.travel(key) / speed * 1000;
+    }
+    fxLater(at, function () {
+      const good = function (e) { return !e.miss && !e.dodge && !e.parry && !e.immune && e.t !== 'immune'; };
+      fxDo(function (fx) {
+        tgts.forEach(function (id) { const es = own.filter(function (e) { return e.tgt === id; }); if (es.length ? es.some(good) : r.me) fx.land(key, actor.id, id, { crit: es.some(function (e) { return e.crit; }), pow: chan && !r.missile ? 0.5 : 0 }); });
+        if (!r.me && !r.ally) pals.forEach(function (id) { if (own.some(function (e) { return e.tgt === id && e.t === 'heal' && e.amt > 0; })) fx.land('echo_heal', actor.id, id); });
+      });
+      land();
+    });
+    return at;
   }
-  function ring(id, color) {
-    if (!toks[id]) return;
-    const c = center(toks[id].tc), r = document.createElement('span');
-    r.className = 'ring'; r.style.left = c.x + 'px'; r.style.top = c.y + 'px'; r.style.borderColor = color;
-    $('fx').appendChild(r);
-    r.animate([{ transform: 'scale(.4)', opacity: 1 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 600, easing: 'ease-out' });
-    setTimeout(function () { r.remove(); }, 600);
+  /* Выпад фигурки к целям: дойти, при удержании (вихрь, гром, освящение) постоять, вернуться. */
+  function lunge(actor, tgts, go, hold, back, spin) {
+    const t = toks[actor.id], a = center(t.tc), all = go + hold + back, part = hold ? 0.8 : 0.62; let bx = 0, by = 0;
+    tgts.forEach(function (id) { const c = center(toks[id].tc); bx += c.x / tgts.length; by += c.y / tgts.length; });
+    const dx = (bx - a.x) * part, dy = t.tc.classList.contains('spr') ? 0 : (by - a.y) * part;
+    const near = 'translate(calc(-50% + ' + dx + 'px), calc(-100% + ' + dy + 'px))', home = 'translate(-50%, -100%)';
+    t.el.animate([{ transform: home, easing: 'ease-in' }, { transform: near, offset: go / all }, { transform: near, offset: (go + hold) / all, easing: 'ease-out' }, { transform: home }], { duration: all });
+    if (spin) t.tc.animate([{ rotate: '0deg' }, { rotate: '720deg' }], { duration: hold, delay: go });
+    return { x: a.x + dx, y: a.y + dy };
   }
 
   function animateStep(evs) {
+    evs.forEach(function (e) { if (e.t === 'chanEnd') fxDo(function (fx) { fx.stopChannel(e.id); }); });
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
     evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
@@ -103,45 +142,18 @@
     if (es && es.id === 'approach' && actor.side === 'enemy') approachStep(actor);
     after.filter(function (e) { return e.t === 'eskill' && e.id === 'retreat' && e.ids; }).forEach(function (e) { e.ids.forEach(retreatStep); });
     after.filter(function (e) { return e.t === 'regroup'; }).forEach(function (e) { retreatStep(e.id); }); /* враг вернулся к танку (владелец 2026-12-09) */
-    const icon = sk ? wowIcon(B.SKILLS[sk.skill]) : (es && es.icon ? foeActIcon(es) : (actor.side === 'hero' ? '✦' : '✸'));
     const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && e.amt > 0) || e.t === 'buff' || e.t === 'debuff'; });
-    effects.forEach(function (e) { if (e.t === 'dmg' || e.t === 'heal') fxSchool.set(e, e.auto ? 'phys' : schoolOf(actor, sk, es)); });
-    const D = Math.min(760, 600 / speed * 0.72);
-    if (sk && (sk.skill === 'taunt' || sk.skill === 'roar' || sk.skill === 'reckoning')) ring(actor.id, '#ffd75e');
-    if (after.some(function (e) { return e.t === 'yell'; })) ring(actor.id, '#ff9a1f');
-    const autoFx = effects.filter(function (e) { return e.auto; }), skFx = effects.filter(function (e) { return !e.auto; });
-    const autoEv = after.find(function (e) { return e.t === 'auto'; });
     if (reduced) { effects.forEach(hitFx); return; }
-    const targets = [];
-    effects.forEach(function (e) { if (e.tgt !== actor.id && targets.indexOf(e.tgt) === -1 && toks[e.tgt]) targets.push(e.tgt); });
-    const dmgTargets = targets.filter(function (id) { return effects.some(function (e) { return e.t === 'dmg' && e.tgt === id; }); });
-    const hitAt = D * 0.45;
-    if (actor.side === 'hero' && SPR[actor.cls]) {
-      const sp = SPR[actor.cls];
-      const pose = (sk && sp[sk.skill]) ? sk.skill : (dmgTargets.length ? 'heroic' : null);
-      if (pose) setPose(actor.id, pose, D * 0.9);
-    }
-    const backEv = after.find(function (e) { return e.back && toks[e.back]; });
-    if (backEv) effects.filter(function (e) { return e.t === 'dmg' && e.tgt === backEv.back && !e.auto && (e.amt || e.absorbed); }).slice(0, 1).forEach(function (e) { setTimeout(function () { if (st) backSlash(e.tgt, e.crit); }, hitAt * 0.8); }); /* удар со спины (155) */
-    if ((isMelee(actor) || (autoEv && B.casterStaff && B.casterStaff(actor))) && dmgTargets.length) {
-      const a = center(toks[actor.id].tc);
-      let bx = 0, by = 0;
-      dmgTargets.forEach(function (id) { const c = center(toks[id].tc); bx += c.x; by += c.y; });
-      bx /= dmgTargets.length; by /= dmgTargets.length;
-      const dx = (bx - a.x) * 0.62, dy = toks[actor.id].tc.classList.contains('spr') ? 0 : (by - a.y) * 0.62;
-      toks[actor.id].el.animate([
-        { transform: 'translate(-50%, -100%)' },
-        { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-100% + ' + dy + 'px))', offset: 0.45 },
-        { transform: 'translate(-50%, -100%)' }
-      ], { duration: D, easing: 'ease-in-out' });
-      if (dmgTargets.length > 1) setTimeout(function () { ring(actor.id, '#ffffff'); }, hitAt * 0.8);
-    } else {
-      if (autoFx.length && autoEv) autoFx.forEach(function (e) { if (toks[e.tgt]) projectile(actor.id, e.tgt, autoEventIcon(autoEv,st), hitAt * 0.55); });
-      skFx.map(function (e) { return e.tgt; }).filter(function (id, i, a) { return a.indexOf(id) === i && id !== actor.id && toks[id]; }).forEach(function (id) { setTimeout(function () { if (st) projectile(actor.id, id, icon, hitAt); }, autoFx.length ? hitAt * 0.6 : 0); });
-    }
-    if (effects.some(function (e) { return e.tgt === actor.id; })) toks[actor.id].tc.animate([{ boxShadow: '0 0 0 3px #6dff7a, 0 0 16px 3px #6dff7a' }, { boxShadow: '0 5px 0 rgba(0,0,0,.35)' }], { duration: 500, delay: hitAt * 0.6 });
-    if (autoFx.length) { setTimeout(function () { if (st) autoFx.forEach(hitFx); }, hitAt * 0.55); setTimeout(function () { if (st) skFx.forEach(hitFx); }, hitAt * 1.6); }
-    else setTimeout(function () { if (st) effects.forEach(hitFx); }, hitAt);
+    after.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) effects.push(e); }); /* контроль долетает и до босса, которого не берёт */
+    if (after.some(function (e) { return e.t === 'yell'; })) fxSelf(actor.id, 'demoshout');
+    const late = effects.filter(function (e) { return e.dot || e.hot; }); late.forEach(hitFx); /* тики чужих эффектов внутри действия — сразу */
+    const autoFx = effects.filter(function (e) { return e.auto && !e.dot; }), skFx = effects.filter(function (e) { return !e.auto && late.indexOf(e) === -1; });
+    autoFx.concat(skFx).forEach(hpHold);
+    const key = sk ? sk.skill : es ? fxFoeKey(es.id) : null;
+    if (actor.side === 'hero' && SPR[actor.cls] && (key || autoFx.length)) setPose(actor.id, SPR[actor.cls][key] ? key : 'heroic', 400 / speed);
+    const wait = autoFx.length ? playAction(actor, fxAutoKey(actor), autoFx) : 0;
+    if (key) fxLater(wait, function () { playAction(actor, key, skFx, !!chanTick); });
+    else if (skFx.length) playAction(actor, fxAutoKey(actor), skFx);
   }
 
   /* Owner 2026-11-28: the PLAY-19 «Сближение» turn is visible — the enemy token steps toward the heroes (a third of the way, at most

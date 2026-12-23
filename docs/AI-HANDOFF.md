@@ -4,9 +4,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-23)
 
-- **Class features, PR 1 «Dungeon»** is merged and published (#186, `538c7f0`): the mage's water (+1 rest), Redemption and Resurrection between rooms, a living priest, druid or paladin heals to 100%, food and water from the merchant are the second rest of a party without a mage (owner 2026-12-23).  Whom nobody raised comes back with 50%. [Evidence](evidence/class-features-dungeon-2026-12-23.md).
-- **PR 2 «Battle»** is merged (#187, `0486d09`) ([evidence](evidence/class-features-battle-2026-12-23.md)): Mind Control switch, warrior style, druid backup, undead note are done (`script-06/182-class-choices.js`); Divine Intervention and the sheep choice are dropped (owner 2026-12-23). The paladin's aura choice (`prep.aura`, 227 and 182) is the next small PR on `claude/happy-meitner-vyj40s`: merge only on «да».
-- Code of PR 1: `partyAid`, `dungeonRests`, `dungeonMeals` in `script-05/180-dungeons.js`; the bag — `dungeonSupplies`, `paySupplies` in `script-06/180`; what is sold — `src/quests/vendor-food.json`; the screen — `script-06/220-dungeon-run-ui.js`. Tests: `test_dungeon_aid.cjs`, `test_dungeon_aid_browser.py`.
+- Merged: class features — dungeon (#186), battle (#187), the paladin's aura (#188); Classic spell sounds (#185: files and table, not connected to the game).
+- **Spell effects are in the battle** (PLAN item 7, owner «Лайв да» on the demo): engine and recipes `src/core/spell-fx.js` (`SKILL_FX`, `foeRecipe`), the link with the battle `script-06/150` (`playAction`, `fxDo`, `hpHold`: number, bar and death wait for the missile). All 321 abilities, pets, 132 enemy spells. [Evidence](evidence/spell-effects-2026-12-23.md). Not measured on a phone; the owner plays and judges the look.
+- A new ability needs a recipe in `SKILL_FX` (`scripts/test_spell_fx.cjs` fails without it). Tests see what played in `#fx-over` `data-play` («recipe, who, targets»).
 - Classic numbers of all three PRs (Divine Intervention, Teleport: Stormwind, Travel Form too): `scripts/data/classic-out-of-combat-spells.json`, read by the owner on Wowhead.
 - Missing icon: `spell_holy_resurrection` — the book cards of the two spells wait for it. For PR 3 `ability_druid_travelform` is missing too. `spell_nature_timestop` (PR 2) is only in `src/assets/talents/icons`. The icon names are from memory: check them on Wowhead.
 - `lib_engine_load.cjs` resolves sources from the current folder: to measure another worktree, run node **from inside it**.
@@ -16,9 +16,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. The paladin aura PR: the owner's «да» and merge → sounds and animation in a separate chat (PLAN item 7, write its prompt) → PR 3 «Map» (each merged only on the owner's «да») ([prompt](evidence/class-features-prompt-2026-12-23.md)).
-2. **Audit of all classes and specs** (PLAN item 5а) in a separate chat, after the features: [prompt](evidence/class-audit-prompt-2026-12-23.md).
-3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
+1. Bugs and wishes from the owner's play with the effects — first.
+2. PR 2 «sounds» ([prompt](evidence/battle-effects-prompt-2026-12-23.md)): only 3 paladin abilities sound today → class features PR 3 «Map» ([prompt](evidence/class-features-prompt-2026-12-23.md)). Each is merged only on the owner's «да».
+3. **Audit of all classes and specs** (PLAN item 5а) in a separate chat: [prompt](evidence/class-audit-prompt-2026-12-23.md). Then LOOT-05 and LOOT-04.
 
 ## Open owner questions
 

@@ -162,6 +162,9 @@ h1, h2 { font-family: 'Forum', 'Palatino Linotype', Georgia, serif; font-weight:
   .scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#14222b80, #15252138); pointer-events: none; }
 .aggro { z-index: 2; pointer-events: none; }
 .tokens { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+/* Эффекты умений (src/core/spell-fx.js): под фигурками и над ними, под цифрами. */
+.fxc { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.fxc-under { z-index: 2; }
 .fx { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .tok { position: absolute; transform: translate(-50%, -100%); width: 10cqw; display: flex; flex-direction: column; align-items: center; gap: .35cqw; pointer-events: auto; cursor: pointer; }
 .tok.boss { width: 13cqw; }
@@ -236,8 +239,6 @@ h1, h2 { font-family: 'Forum', 'Palatino Linotype', Georgia, serif; font-weight:
 .ffct { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 2.2cqw; color: #fff3c4; text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; animation: frise 1s ease-out forwards; }
 .ffct.hurt { color: #ff6b5a; } .ffct.heal { color: #6dff7a; } .ffct.crit { font-size: 3.1cqw; } .ffct.tick { font-size: 1.7cqw; opacity: .9; }
 @keyframes frise { from { transform: translate(-50%, -30%); opacity: 0; } 12% { opacity: 1; } to { transform: translate(-50%, -190%); opacity: 0; } }
-.proj { position: absolute; font-size: 2.6cqw; transform: translate(-50%, -50%); filter: drop-shadow(0 0 4px rgba(255,240,180,.9)); }
-.ring { position: absolute; width: 8cqw; height: 8cqw; margin: -4cqw 0 0 -4cqw; border-radius: 50%; border: .45cqw solid #ffd75e; }
 
 .banner, .logbox, .card, .tok, .chip { --c-warrior: #c69b6d; --c-paladin: #f48cba; --c-priest: #f2efe8; --c-druid: #ff7c0a; --c-mage: #3fc7eb; --c-hunter: #aad372; --c-warlock: #9a9bf0; }
 .hud { position: absolute; z-index: 6; }
@@ -334,8 +335,6 @@ h1, h2 { font-family: 'Forum', 'Palatino Linotype', Georgia, serif; font-weight:
   .shadow { position: absolute; bottom: -1.89cqw; width: 13.65cqw; height: 2.73cqw; background: rgba(0,0,0,.4); border-radius: 50%; z-index: -1; }
   .ffct { position: absolute; transform: translate(-50%, -50%); font-weight: 700; font-size: 4.62cqw; color: #fff3c4; text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; animation: frise 1s ease-out forwards; }
   .ffct.hurt { color: #ff6b5a; } .ffct.heal { color: #6dff7a; } .ffct.crit { font-size: 6.51cqw; } .ffct.tick { font-size: 3.57cqw; opacity: .9; }
-  .proj { position: absolute; font-size: 5.46cqw; transform: translate(-50%, -50%); filter: drop-shadow(0 0 4px rgba(255,240,180,.9)); }
-  .ring { position: absolute; width: 16.8cqw; height: 16.8cqw; margin: -8.4cqw 0 0 -8.4cqw; border-radius: 50%; border: 0.95cqw solid #ffd75e; }
   .hud.tl { left: 2.94cqw; top: 2.94cqw; display: grid; gap: 1.26cqw; max-width: 96.6cqw; }
   .hud.tr { right: 2.94cqw; top: 2.94cqw; display: flex; gap: 1.05cqw; }
   .hud.tc2 { left: 50%; transform: translateX(-50%); top: 16.8cqw; width: 71.4cqw; display: none; }
