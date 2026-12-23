@@ -568,7 +568,7 @@
       { id: 'opportunity', tier: 1, max: 5, ru: 'Правильный момент', en: 'Opportunity', text: 'Урон Удара в спину, Гарроты и Внезапного удара +4/8/12/16/20%.', note: 'Classic 14057….' },
       { id: 'sleight', tier: 2, max: 2, ru: 'Ловкость рук', en: 'Sleight of Hand', text: 'Шанс крита по разбойнику −1/2%, Ложный выпад сильнее на 10/20%.', note: 'Classic 30892….' },
       { id: 'elusiveness', tier: 2, max: 2, ru: 'Неуловимость', en: 'Elusiveness', text: 'Перезарядка Исчезновения и Ослепления −45/90 с.', note: 'Classic 13981….' },
-      { id: 'camouflage', tier: 2, max: 5, ru: 'Камуфляж', en: 'Camouflage', text: 'Скорость в незаметности +3/6/9/12/15%.', note: 'Заработает с переходами по карте в незаметности; в бою не действует (Classic 13975…).' },
+      { id: 'camouflage', tier: 2, max: 5, ru: 'Камуфляж', en: 'Camouflage', text: 'Скорость в незаметности +3/6/9/12/15%.', note: 'Действует на карте, когда включён путь в незаметности («Отряд»); в бою — нет (Classic 13975…).' },
       { id: 'initiative', tier: 3, max: 3, ru: 'Инициатива', en: 'Initiative', text: 'Внезапный удар, Гаррота и Подлый трюк с шансом 25/50/75% дают ещё 1 приём в серии.', note: 'Classic 13976….' },
       { id: 'ghostlystrike', tier: 3, max: 1, ru: 'Призрачный удар', en: 'Ghostly Strike', active: 'ghostlystrike', text: '125% урона оружия, +15% к уклонению на 7 с; перезарядка 20 с.', note: 'Открывает «Призрачный удар» (Classic 14278).' },
       { id: 'impambush', tier: 3, max: 3, ru: 'Улучшенный внезапный удар', en: 'Improved Ambush', text: 'Шанс крита Внезапного удара +15/30/45%.', note: 'Classic 14079….' },

@@ -13,6 +13,7 @@
      — перезарядки 5–10 мин (Ускользание, Исчезновение, Ослепление, Выброс адреналина, Подготовка) идут по часам хода — за бой это один раз;
        в подземелье — раз за заход (longUsed, 180); Подготовка возвращает остальные. */
   const ROGUE_CLASSIC = Object.freeze({
+    pocketLevel: 4, pocketTypes: ['humanoid', 'undead'],
     parryLevel: 12, parry: 0.05, tickSecs: 2, tickEnergy: 20, refund: 0.8,
     /* SpellMisc.Attributes_1 0x08000000 (клиент 1.15.9): промах возвращает 80% энергии; у завершающих ударов флага нет, но приёмы серии остаются. */
     refunds: ['sinister', 'backstab', 'gouge', 'kick', 'garrote', 'ambush', 'cheapshot', 'ghostlystrike', 'hemorrhage', 'sap', 'feint'],
@@ -25,6 +26,7 @@
     sapTypes: ['humanoid'], maceStun: [0.01, 0.02, 0.03, 0.04, 0.06], maceSecs: 3, expertise: [3, 5], expertTypes: ['sword', 'fist', 'dagger'],
     relentless: 25, serrated: 1.67, evisAp: 0.03, ruptureAp: 0.01, riposteSecs: 5
   });
+  const POISONS = ['instantpoison', 'cripplingpoison', 'mindpoison', 'deadlypoison', 'woundpoison'];
   function rogueRank(h, skill) { return CLASSIC.spellRank(CLASSIC_SPELLS[skill].ranks, h.level || 1); }
   function rogueLevel(skill) { return ROGUE_TRAINER.find(function (x) { return x[0] === skill; })[1]; }
   function rogueT(h, id) { return (h && h.wt && h.wt[id]) || 0; }
@@ -118,9 +120,9 @@
       if (!isRogue(h)) return;
       const has = function (s) { return h.skills.indexOf(s) !== -1; };
       if (h.level >= ROGUE_CLASSIC.parryLevel) h.parryBase = (h.parryBase || 0) + ROGUE_CLASSIC.parry;
-      if (has('stealth')) rogueHide(h);
-      const w = h.classic, instant = has('instantpoison') ? 'instantpoison' : null;
-      h.coat = { main: w.main ? instant : null, off: w.off ? (has('deadlypoison') ? 'deadlypoison' : instant) : null };
+      if (has('stealth') && !h.seen) rogueHide(h);
+      const w = h.classic, coat = rogueCoat(h.level, h.poisonPick);
+      h.coat = { main: w.main ? coat.main : null, off: w.off ? coat.off : null };
       const ids = [h.coat.main, h.coat.off].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
       ids.forEach(function (id) { h.effects.push({ kind: 'coat', turns: 999, permanent: true, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon, desc: roguePoisonText(h, id) + (h.coat.main === id && h.coat.off === id ? ' (обе руки)' : h.coat.main === id ? ' (основная рука)' : ' (вторая рука)') }); });
     });
@@ -130,6 +132,24 @@
     const seen = alive(st.heroes).some(function (h) { return !h.dummy && !rogueHidden(h); });
     st.heroes.forEach(function (h) { if (isRogue(h) && h.hp > 0 && rogueHidden(h) && (!seen || rogueSapTarget(st, h))) h.tm = Math.max(h.tm, TM); });
   }
+  /* Яды на оружии: выбор игрока (pick: main, off — id яда или 'none'; блок «Яды» в «Отряде», 06/180), пока яд открыт уровнем; без выбора —
+     Быстродействующий и Смертельный (до 30 ур. — Быстродействующий на обеих руках). */
+  function rogueCoat(level, pick) {
+    const open = function (id) { return POISONS.indexOf(id) !== -1 && rogueLevel(id) <= level; }, base = { main: 'instantpoison', off: open('deadlypoison') ? 'deadlypoison' : 'instantpoison' }, out = {};
+    ['main', 'off'].forEach(function (hand) { const x = pick && pick[hand]; out[hand] = x === 'none' ? null : open(x) ? x : open(base[hand]) ? base[hand] : null; });
+    return out;
+  }
+  /* Вне боя (06/305). Скорость в незаметности: ранг Classic (−50/40/35/30%), Камуфляж (13975…) — +3 пункта за очко. */
+  function stealthSpeed(level, talents) { return 1 - (rogueRank({ level: level }, 'stealth').slow - 3 * ((talents && talents.camouflage) || 0)) / 100; }
+  /* Обшаривание карманов (921, с 4 ур.) по MaNGOS Zero: только гуманоид или нежить; удалось, если 10 + ур. разбойника − ур. врага больше
+     случайного 0–19 (Spell::EffectPickPocket), иначе враг замечает; деньги — 10 × (0…ур. врага / 2 + 0…ур. разбойника / 2) меди
+     (Player::SendLoot, LOOT_PICKPOCKETING). null — неудача. */
+  function pickPocket(level, foeLevel, rnd) {
+    const irand = function (max) { return Math.floor(rnd() * (max + 1)); };
+    if (!(10 + level - foeLevel > irand(19))) return null;
+    return 10 * (irand(Math.floor(foeLevel / 2)) + irand(Math.floor(level / 2)));
+  }
+  function hasPockets(key) { return !!ENEMIES[key] && ROGUE_CLASSIC.pocketTypes.indexOf(ENEMIES[key].creature) !== -1; }
   function rogueChance(h, r) { return r.chance / 100 + 0.02 * rogueT(h, 'imppoisons'); }
   function roguePoisonText(h, id) {
     const r = rogueRank(h, id), pc = 'Удар с шансом ' + Math.round(rogueChance(h, r) * 100) + '%: ';
@@ -137,10 +157,11 @@
     if (r.min) return pc + r.min + '–' + r.max + ' урона природой';
     return pc + (r.slow ? 'бег медленнее на ' + r.slow + '%' : r.casting ? 'заклинания читаются на ' + r.casting + '% дольше' : 'получаемое лечение −' + r.healing + ' за слой') + ' на ' + r.secs + ' с';
   }
-  /* Вкладка героя (permanentEffects, 100): яды на оружии с 20 ур., числа ранга уровня героя. */
-  function roguePermanent(level) {
+  /* Вкладка героя (permanentEffects, 100): яды на оружии с 20 ур., числа ранга уровня героя; pick — выбор игрока (rogueCoat). */
+  function roguePermanent(level, pick) {
     const h = { level: Number.isInteger(level) ? level : 1, wt: {} };
-    return ['instantpoison', 'deadlypoison'].filter(function (id) { return rogueLevel(id) <= h.level; }).map(function (id) { return { id: id, kind: 'coat', name: SKILLS[id].name, icon: SKILLS[id].icon, level: rogueLevel(id), desc: roguePoisonText(h, id) + (id === 'instantpoison' && h.level < rogueLevel('deadlypoison') ? ' (обе руки).' : id === 'instantpoison' ? ' (основная рука).' : ' (вторая рука).') }; });
+    const coat = rogueCoat(h.level, pick);
+    return POISONS.filter(function (id) { return coat.main === id || coat.off === id; }).map(function (id) { return { id: id, kind: 'coat', name: SKILLS[id].name, icon: SKILLS[id].icon, level: rogueLevel(id), desc: roguePoisonText(h, id) + (coat.main !== id ? ' (вторая рука).' : coat.off === id ? ' (обе руки).' : ' (основная рука).') }; });
   }
   /* Яд сработал. Урон — природа, без крита и без меткости оружия (заклинание Classic: свой бросок попадания). */
   function roguePoison(st, h, tgt, id) {

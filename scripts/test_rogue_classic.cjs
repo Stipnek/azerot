@@ -87,6 +87,22 @@ ok('display mark: a blow from stealth or at the back carries `back` (enemy id), 
   assert.ok(marks(turn(st, h)).every(x => !x), 'in the face'); e.aggro = 'h1'; const m = marks(turn(st, h)); assert.ok(m.length > 1 && m.every(x => x === e.id), 'he hits another: ' + m);
 });
 
+ok('poison choice: any trained poison on each weapon, none, or the default while the pick is not open yet; the hero tab shows the pick', () => {
+  assert.deepEqual(plainOf(R.POISONS.map(R.level)), [20, 20, 24, 30, 32]);
+  assert.deepEqual(plainOf(R.coat(20, {})), { main: 'instantpoison', off: 'instantpoison' }); assert.deepEqual(plainOf(R.coat(19, { main: 'cripplingpoison' })), { main: null, off: null });
+  assert.deepEqual(plainOf(R.coat(30, { main: 'cripplingpoison', off: 'none' })), { main: 'cripplingpoison', off: null }); assert.deepEqual(plainOf(R.coat(20, { off: 'deadlypoison', main: 'x' })), { main: 'instantpoison', off: 'instantpoison' });
+  assert.deepEqual(plainOf(battle([rogue(24, { poisons: { off: 'mindpoison' } })]).heroes[0].coat), { main: 'instantpoison', off: 'mindpoison' });
+  assert.deepEqual(plainOf(B.permanentEffects('rogue', 'combat', false, 30, { main: 'woundpoison', off: 'cripplingpoison' }).map(e => e.id)), ['instantpoison', 'cripplingpoison'], 'Wound Poison is learned at 32');
+});
+
+ok('travel in stealth: speed by the rank and Camouflage; Pick Pocket by the MaNGOS formula; caught — the fight does not start hidden', () => {
+  assert.deepEqual([1, 19, 20, 40, 60].map(l => +R.stealthSpeed(l, {}).toFixed(2)), [0.5, 0.5, 0.6, 0.65, 0.7]); assert.equal(+R.stealthSpeed(20, { camouflage: 5 }).toFixed(2), 0.75);
+  const seq = (...v) => () => v.shift(); /* chance: 10 + own level - enemy level against 0..19 */
+  assert.equal(R.pickPocket(20, 20, seq(0.5)), null); assert.equal(R.pickPocket(20, 20, seq(0.499, 0, 0)), 0); assert.equal(R.pickPocket(20, 20, seq(0, 0.999, 0.999)), 200); assert.notEqual(R.pickPocket(20, 10, seq(0.999, 0, 0)), null);
+  assert.ok(R.hasPockets('riverpawRunt') && !R.hasPockets('timberWolf') && !R.hasPockets('nobody'));
+  const st = battle([rogue(20, { seen: true })]); assert.ok(!st.heroes[0].effects.some(e => e.kind === 'hidden'));
+});
+
 ok('dagger abilities need a dagger: a sword rogue never uses Backstab or Ambush', () => {
   const st = battle([rogue(24, { weapons: { main: sword, off: dagger } }), mate('warrior', 'prot', 24)]); tank(st); st.heroes.forEach(x => { x.hp = x.maxHp = 1e6; });
   const seen = []; for (let i = 0; i < 60; i++) B.step(st).forEach(e => { if (e.t === 'skill' && e.src === 'h0') seen.push(e.skill); });

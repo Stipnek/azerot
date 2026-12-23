@@ -1146,6 +1146,8 @@ def rogue_numbers(skill, sid, misc, text):
         if stacks:
             out['stacks'] = int(stacks.group(1))
         return out
+    if skill == 'stealth':  # walking hidden on the map (script-06/305)
+        out['slow'] = int(re.search(r'reduces your speed by (\d+)%', body).group(1))
     for e in m['effects']:
         kind, aura, lo = int(e['Effect']), int(e['EffectAura']), int(e['EffectBasePoints']) + 1
         if kind == 328:

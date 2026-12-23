@@ -14,14 +14,14 @@ assert.equal(+m[1], 3, 'an ambush has at most three enemies');
 const gen = fs.readFileSync(path.join(root, 'scripts/build_quest_data.py'), 'utf8').match(/\nAMBUSH_MAX = (\d+)/);
 assert.ok(gen && +gen[1] === +m[1], 'the quest generator checks waves and guards against the same AMBUSH_MAX');
 
-const i = source.indexOf('  function ambush(resume, opts) {'), j = source.indexOf('\n  }\n', i);
+const i = source.indexOf('  function ambushFoes() {'), j = source.indexOf('\n  }\n', source.indexOf('  function ambush(resume, opts) {', i));
 assert.ok(i >= 0 && j > i, 'ambush found');
 assert.ok(!source.slice(i, j).includes('SOLO_MAX_ENEMIES'), 'no old solo cap');
 const ui = { querySelector: () => null, insertAdjacentHTML: () => {} };
 const ctx = vm.createContext({
   B: { XPC: { cap: 60 }, ENCOUNTERS: {} }, S: { level: 10 }, ZONES: { elwynn: { name: 'Элвиннский лес' } },
   mePos: () => ({ x: 50, y: 50 }), heroZone: () => 'elwynn', ambushZonePool: () => [],
-  $: () => ui, setTimeout: () => {}, beginBattle: () => {}, run: null, lines: [], Math
+  esc: String, $: () => ui, setTimeout: () => {}, beginBattle: () => {}, run: null, lines: [], Math
 });
 vm.runInContext('const AMBUSH_MAX = ' + m[1] + ';\n' + source.slice(i, j + 4), ctx);
 const sizes = { 1: 0, 2: 0, 3: 0 };

@@ -73,19 +73,33 @@
     if (on && pk) { const bf = B.warlockClassic.sacrificeBuff(pk, hLevel(k)); h += '<p class="hint">' + esc(pd.name + ' не выходит в бой. «' + bf.name + '»: ' + bf.desc.charAt(0).toLowerCase() + bf.desc.slice(1) + ', ' + bf.secs / 60 + ' мин.') + (t.soullink ? ' Без демона Связка души не действует.' : '') + '</p>'; }
     return '<div class="az-spec az-spec-party" data-prep="sacrifice">' + h + '</div>';
   }
-  function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k); }
+  /* Яды до боя (владелец 2026-12-08): по выбору на каждое оружие, на весь бой; уровни тренера Classic. Правило выбора — B.rogueClassic.coat (224). */
+  function poisonsFor(k) { return clsOf(k) === 'rogue' ? (S.hero && S.hero.poisons && S.hero.poisons[k]) || {} : undefined; }
+  function poisonPanel(k) {
+    if (clsOf(k) !== 'rogue') return '';
+    const R = B.rogueClassic, lv = hLevel(k), on = R.coat(lv, poisonsFor(k));
+    const row = function (hand, title) {
+      const opts = R.POISONS.map(function (t) { return { id: hand + ':' + t, name: B.SKILLS[t].name.replace(' яд', ''), icon: prepIcon(wowIcon(B.SKILLS[t])), open: lv >= R.level(t), from: R.level(t) }; });
+      return '<div class="az-spec-head"><p class="sect" style="margin:0">' + title + '</p>' + (lv >= R.level('instantpoison') ? '<button type="button" class="sp" data-cpoison="' + hand + ':none" data-pk="' + esc(k) + '" aria-pressed="' + !on[hand] + '">Без яда</button>' : '') + '</div>'
+        + prepCards(title, 'data-cpoison', k, opts, hand + ':' + on[hand]) + (on[hand] ? '<p class="hint">' + esc(R.poisonText({ level: lv, wt: {} }, on[hand])) + '.</p>' : '');
+    };
+    return '<div class="az-spec az-spec-party" data-prep="poison">' + row('main', 'Яд: основная рука') + row('off', 'Яд: вторая рука') + '</div>';
+  }
+  function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k) + sneakPanel(k) + poisonPanel(k); } /* sneakPanel — 305 */
+  function setPoison(k, v) { if (!S.hero) return; const x = v.split(':'); if (!S.hero.poisons) S.hero.poisons = {}; S.hero.poisons[k] = Object.assign({}, S.hero.poisons[k]); S.hero.poisons[k][x[0]] = x[1]; save(); }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
   function setSac(k, v) { if (!S.hero) return; if (!S.hero.sacrifices) S.hero.sacrifices = {}; if (v) S.hero.sacrifices[k] = true; else delete S.hero.sacrifices[k]; save(); }
   function setTrap(k, v) { if (!S.hero) return; if (!S.hero.traps) S.hero.traps = {}; S.hero.traps[k] = v; save(); }
   document.addEventListener('click', function (ev) {
     const sk = ev.target.closest('[data-prep-skill]'); if (sk) { openPrepSkill(sk); return; }
-    const pb = ev.target.closest('[data-cpet], [data-ctrap], [data-csac]'); if (!pb || pb.disabled) return;
-    if (pb.dataset.cpet) setPet(pb.dataset.pk, pb.dataset.cpet); else if (pb.dataset.csac) setSac(pb.dataset.pk, pb.dataset.csac === 'sacrifice'); else setTrap(pb.dataset.pk, pb.dataset.ctrap);
+    const pb = ev.target.closest('[data-cpet], [data-ctrap], [data-csac], [data-cpoison], [data-csneak]'); if (!pb || pb.disabled) return;
+    if (pb.dataset.cpoison) setPoison(pb.dataset.pk, pb.dataset.cpoison); else if (pb.dataset.csneak) setSneak(pb.dataset.csneak === 'on');
+    else if (pb.dataset.cpet) setPet(pb.dataset.pk, pb.dataset.cpet); else if (pb.dataset.csac) setSac(pb.dataset.pk, pb.dataset.csac === 'sacrifice'); else setTrap(pb.dataset.pk, pb.dataset.ctrap);
     /* Выбор в окне просмотра спутника (каталог) перерисовывает и это окно, не только «Состав». */
     const card = pb.closest('.pt-card'); if (card && card.id !== 'pt-card') azInspectFill(card, pb.dataset.pk);
     renderPrep();
   });
-  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), sacrifice: sacFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
+  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), poisons: poisonsFor(k), seen: k === 'me' && !!(S.amb && S.amb.seen), sacrifice: sacFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
   /* Рабочий спек героя: у героя таверны спек выпадения; галочка «Все спеки с любого уровня» в тестах открывает любой. */
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;
