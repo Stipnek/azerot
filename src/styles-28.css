@@ -2,6 +2,7 @@
 [data-looks], [data-looks] * {box-sizing:border-box}
 .looks-row{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%;margin:8px 0;min-height:46px}
 .looks-row img{width:40px!important;height:46px!important;object-fit:contain;flex:none;background:#161511;border:1px solid var(--line,#94774a);border-radius:5px}
+.looks-row button{flex:1}
 .looks-row button,.looks-dialog button{font:inherit;color:var(--ink,#2a1f12);background:var(--panel,#f1e5c6);border:1px solid var(--line,#94774a);border-radius:7px;padding:8px 12px;cursor:pointer;min-height:40px;max-width:100%}
 .looks-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(720px,calc(100vw - 16px));max-width:calc(100vw - 16px);height:min(850px,calc(100dvh - 20px));max-height:calc(100vh - 20px);padding:12px;background:var(--panel,#f1e5c6);color:var(--ink,#2a1f12);border:2px solid var(--frame,#8a6a32);border-radius:12px;overflow:auto;overscroll-behavior:contain;z-index:2147483000;font:15px/1.35 system-ui,sans-serif}
 .looks-dialog[open]{display:flex;flex-direction:column;gap:8px}

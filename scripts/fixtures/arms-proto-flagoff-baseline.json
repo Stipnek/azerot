@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "61035e612980cf494adb464768b0ffe4b8523316f4baeb13dc084b6b4016bd93",
-  "note": "Regenerated 2026-12-23 (Protection warrior parries 5% as Classic, not 10%; docs/evidence/warrior-protection-solo-2026-12-23.md). 16 of 300 rows changed against 5a5b7ed, every one with a Protection warrior in the party, by main class: warrior 8, priest 3, hunter 5."
+  "sha256": "db05f3215e47d45667998c9ab3e0824f14b994ae2223ecf882870d91b0c298b2",
+  "note": "Regenerated 2026-12-23 (a parry speeds up the next swing as in Classic; docs/evidence/careful-game-parry-haste-2026-12-23.md). 58 of 300 rows changed against 216779a, every one with a parrying melee hero in the party (warrior, paladin, rogue, melee Survival hunter); wins 266 -> 265."
 }

@@ -121,10 +121,17 @@ const SPR = {};
   }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
   function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -12 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
+  /* Двое врагов без босса встают поровну по сторонам — места 1 и 2 (на телефоне слева и справа), а не «посередине и слева» (владелец
+     2026-12-23). Место 0 свободно: туда встаёт первый подтянутый или призванный. */
+  function spreadPair() {
+    if (st.enemies.length !== 2 || st.enemies.some(function (e) { return e.boss || e.ghost || e.slot != null; })) return;
+    st.enemies.forEach(function (e, i) { e.slot = i + 1; }); st.foePair = true;
+  }
   function buildTokens() {
+    spreadPair();
     toks = {}; hpHeld = {}; fxClear(); soundClear(); soundWarm();
     const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
-    $('tokens').innerHTML = hs.map(function (h, i) { return tokHtml(h, heroPos(i)); }).join('') + st.pets.map(function (p) { return tokHtml(p, petPos(hs, p)); }).join('') + st.enemies.map(function (e, i) { return e.ghost ? '<div id="t-' + e.id + '" hidden><i class="tc"></i></div>' : tokHtml(e, foePos(i)); }).join('');
+    $('tokens').innerHTML = hs.map(function (h, i) { return tokHtml(h, heroPos(i)); }).join('') + st.pets.map(function (p) { return tokHtml(p, petPos(hs, p)); }).join('') + st.enemies.map(function (e, i) { return e.ghost ? '<div id="t-' + e.id + '" hidden><i class="tc"></i></div>' : tokHtml(e, foePos(foeSlotOf(e, i))); }).join('');
     st.heroes.concat(st.pets, st.enemies).forEach(bindTok);
     setTimeout(function () { if (st) relayout(); }, 80);
     sceneShow(); /* фон: карта зоны с местом боя в центре (240) */
@@ -164,6 +171,7 @@ const SPR = {};
   function syncFoes() {
     if (st.enemies.length <= shownFoes) return;
     st.enemies.slice(shownFoes).forEach(function (e, j) {
+      if (st.foePair && e.slot == null) placePulled(e);
       const idx = foeSlotOf(e, shownFoes + j);
       $('tokens').insertAdjacentHTML('beforeend', tokHtml(e, foePos(idx)));
       bindTok(e);

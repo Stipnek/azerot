@@ -252,9 +252,10 @@
     const ev = { t: 'auto', src: h.id, name: a.name, icon: a.icon };
     emit(st, comboFighter(h) ? markBack(h, t, ev) : ev);
     const flurry = flurrySwings(st, h, secs);
+    const g = h.parryGain, parry = !a.ranged && g && (g.main > 0 || g.off > 0) ? { main: g.main, off: g.off } : undefined; if (parry) g.main = g.off = 0; /* ускорение после парирования (120) */
     for (let i = 0; i < n; i++) {
       if (t.hp <= 0) { if (!alive(st.enemies).length) break; t = tank ? tankTarget(st, h) : focusEnemy(st); }
-      damage(st, h, t, (wand || classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, wand: wand, secs: secs, flurry: flurry, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары за secs (classicHit, 120) */
+      damage(st, h, t, (wand || classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, wand: wand, secs: secs, flurry: flurry, parryGain: parry, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары за secs (classicHit, 120) */
     }
   }
 
