@@ -412,7 +412,8 @@ def loot(game, zones_loot, rewards, dungeon):
             else:
                 errors.append(f'{VENDOR_FOOD.name}: {iid} is not a food item of the game')
     for iid, d in items.items():
-        if d['kind'] == 'food':  # what it restores decides whether it is food or water (a rest in a dungeon takes both)
+        # what it restores: a rest in a dungeon takes food and water; food that leaves a buff is kept for the buff (STAT-01 decisions 17, 18)
+        if d['kind'] == 'food' and not any(re.search(r'сыт|вынослив|дух', e['text'], re.I) for e in d['effects']):
             d['restores'] = 'mana' if any('ед. маны' in e['text'] for e in d['effects']) else 'health'
         if not (ROOT / 'src/assets/icons' / (d['icon'] + '.jpg')).is_file():
             errors.append(f'item {iid} {d["name"]}: icon {d["icon"]} is not vendored (python3 scripts/icon_assets.py --fetch {d["icon"]})')
