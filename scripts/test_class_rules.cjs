@@ -21,7 +21,7 @@ const MAIN_TRAINING_LEVELS = [1, 4, 8, 9];
 const SPEC_LEVELS = [10, 15, 20, 23, 25, 30];
 const COMPANION_LEVELS = [5, 15, 30];
 // combat-passives-2026-11-21.md: primary mechanic with the spec (own level 10 since step 3b), listed secondary passives at 30 (Э7: the mage has no spec passives — Classic talents instead).
-const SECONDARY_30 = { 'warrior:prot': ['deflect'], 'warlock:demo': ['masterdemo'] };
+const SECONDARY_30 = { 'warlock:demo': ['masterdemo'] };
 // Wording that belongs to developers, not players (ARMS-02 and the bug hunt, section 3.6).
 // References to Classic are intentional owner wording and are not flagged.
 const DEV_WORDS = [/ИИ /, /Адаптация автобоя/, /Временная схема/, /не подключен/, /\(ход ≈/, /из поздних дополнений/, /баланс тестовый/, /решение владельца/, /Classic: умение тренера с/];

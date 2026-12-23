@@ -10,3 +10,5 @@
 
 Код: данные — `SKILL_OUTSIDE` в `script-05/140-skill-book.js`; карта — `script-06/280` (`teleport`, `walkMul`, `travelFormHtml`).
 Тесты: `scripts/test_outside_skills.cjs`, `scripts/test_outside_skills_browser.py` (кадры — `test-results/outside-skills`).
+
+Владелец 2026-12-23: руна для телепортации не нужна.

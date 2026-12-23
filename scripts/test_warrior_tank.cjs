@@ -12,6 +12,7 @@ ok('Defensive Stance (Protection from 10): damage taken −10%, own damage −10
   assert.equal(h.stanceTaken, 0.9); assert.equal(h.stanceDealt, 0.9);
   const f = h.effects.find(x => x.kind === 'stance'); assert.equal(f.name, 'Оборонительная стойка'); assert.match(f.desc, /Получаемый урон −10%/);
   const h9 = solo('prot', 9).heroes[0]; assert.equal(h9.stanceTaken, 1); assert.equal(h9.stanceDealt, 1);
+  assert.equal(solo('prot', 20).heroes[0].parryBase, 0.05);
   for (const spec of ['arms', 'fury']) assert.equal(solo(spec, 20).heroes[0].stanceTaken, 1, spec);
 });
 ok('an enemy hit on a Defensive Stance warrior is 10% lower than the same hit without the stance', () => {
@@ -48,11 +49,11 @@ ok('Protection attack is about 65% of Arms (Classic: same strength, one-hander a
 });
 /* STAT-01 Э3: the green Classic set of the level (lib_green_outfit.cjs) instead of the SLOT-01 reference gear, which gives stats and no
    weapon; at 14 Defias Looter (Classic 13–14) — Murloc Warrior is a 15–16 creature and hits 30% above the level. */
-ok('levelling (sim_tank.cjs pass): Protection alone in the green set of its level beats two enemies of its level at 10, 14 and 20 in at least 70% of fights', () => {
-  for (const [L, mob] of [[10, 'youngGoretusk'], [14, 'looter'], [20, 'fleshEater']]) {
+ok('levelling (sim_tank.cjs pass): Protection alone in the green set of its level beats two enemies of its level at 10 and 20 in at least 70% of fights, at 14 (Defias Looters disarm it) in at least 45%; it parries 5% as Classic', () => {
+  for (const [L, mob, min] of [[10, 'youngGoretusk', 21], [14, 'looter', 14], [20, 'fleshEater', 21]]) { /* owner 2026-12-23: parry 10% → 5% («все как в Classic»); 200 fights at 14: 66% → 61% */
     B.ENCOUNTERS.__tank.level = L; B.ENCOUNTERS.__tank.enemies = [mob, mob]; let w = 0;
     for (let s = 0; s < 30; s++) { const st = B.createBattle({ encounter: '__tank', level: L, main: 'warrior', seed: s * 7919 + 17, party: green([{ cls: 'warrior', spec: 'prot', level: L, race: 'human' }]) }); let g = 0; while (!st.over && g++ < 8000) B.step(st); w += st.result === 'win'; }
-    assert.ok(w >= 21, L + ': ' + w + '/30');
+    assert.ok(w >= min, L + ': ' + w + '/30');
   }
   B.ENCOUNTERS.__tank.enemies = ['looter', 'looter'];
 });
