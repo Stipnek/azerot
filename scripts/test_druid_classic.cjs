@@ -26,6 +26,7 @@ const tank = (st, hp) => st.enemies.forEach(e => { e.hp = e.maxHp = hp || 1e6; }
 const rank = (k, l) => C.spellRank(SP[k].ranks, l);
 const eff = (x, kind) => x.effects.find(f => f.kind === kind);
 const melee = (st, h) => st.enemies.forEach(e => { e.approach = 0; e.near = h.id; e.aggro = h.id; e.threat[h.id] = 1e9; });
+const pulled = st => { const t = st.heroes.find(x => x.role === 'tank'); if (t) st.enemies.forEach(e => { e.threat[t.id] = 100; }); }; /* the tank has hit them: damage dealers do not wait (120 waitsForTank) */
 const always = st => { st.rnd = () => 0.5; }; /* spells land, no crits, no procs */
 
 ok('trainer list: Classic levels, the same for every spec and the druid below 10; talents and Rebirth are not in it', () => {
@@ -182,7 +183,7 @@ ok('Feral Charge interrupts an enemy caster for 4 s', () => {
 });
 
 ok('cat opens from Prowl: Tiger\'s Fury and Shred, Ravage from 32, Pounce when alone from 36; enemies do not choose it; Shred and Ravage only from behind', () => {
-  const open = (l, party) => { const st = battle([druid(l, 'cat')].concat(party || [])); tank(st); always(st); const h = st.heroes[0]; assert.ok(eff(h, 'hidden'), 'hidden at ' + l); const ev = turn(st, h); assert.ok(!eff(h, 'hidden'), 'the first blow opens it'); return { st, h, u: used(ev, h), ev }; };
+  const open = (l, party) => { const st = battle([druid(l, 'cat')].concat(party || [])); tank(st); pulled(st); always(st); const h = st.heroes[0]; assert.ok(eff(h, 'hidden'), 'hidden at ' + l); const ev = turn(st, h); assert.ok(!eff(h, 'hidden'), 'the first blow opens it'); return { st, h, u: used(ev, h), ev }; };
   assert.deepEqual([...open(24).u].slice(0, 2), ['tigersfury', 'shred']); assert.ok(open(32).u.includes('ravage')); const p = open(36); assert.ok(p.u[0] === 'pounce' && eff(p.st.enemies[0], 'stun') && p.st.enemies[0].effects.some(f => f.bleed && f.skill === 'pounce')); assert.ok(p.u.includes('shred'), 'behind the stunned one');
   assert.ok(open(36, [mate('warrior', 'prot', 36)]).u.includes('ravage'), 'in a party: Ravage');
   const st = battle([druid(30, 'cat')]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h);

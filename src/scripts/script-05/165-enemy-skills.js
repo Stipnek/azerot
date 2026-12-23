@@ -425,7 +425,7 @@
     if (heldByHeroes(e)) { log(st, e.name + ' не добегает до своих', 'good'); return; }
     if (e.boss || st.rnd() >= FOE_FLEE_HELP) { log(st, e.name + ' не находит помощи и возвращается', 'info'); return; }
     const a = spawnEnemy(st, e.key);
-    st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) a.threat[h.id] = 40; });
+    tankMeets(st, a);
     refreshAggro(st, a);
     log(st, e.name + ' возвращается с подмогой: ' + a.name, 'yell');
     emit(st, { t: 'pull', id: a.id });
@@ -435,7 +435,7 @@
   function foeSummon(st, e, x, name) {
     if (!ENEMIES[x.enemy]) return;
     const a = spawnEnemy(st, x.enemy); if (x.pet) a.summoner = e.id; /* питомец (SUMMON_PET): ему приказывает хозяин (Атака пирата) */
-    st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) a.threat[h.id] = 40; });
+    tankMeets(st, a);
     if (st.heroes.length) refreshAggro(st, a);
     log(st, e.name + ': «' + name + '» — ' + a.name, 'yell');
     emit(st, { t: 'pull', id: a.id });

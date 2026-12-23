@@ -108,7 +108,7 @@
       maxHp, hp: maxHp, atk: b.perTurn * (1 + pb), spellSpread: (b.maxDamage - b.minDamage) / (b.maxDamage + b.minDamage), armor: 0, armorValue: b.armor, healSpread: 0 /* тики Поглощения теней ровные, как в Classic */, dodgeBase: CLASSIC.CREATURE_AVOIDANCE.dodge / 100,
       spd: HERO_SPEED, crit: CLASSIC.CREATURE_AVOIDANCE.crit / 100, threatMult: 1, type: d.type, healPow: 0, attackTime: b.attackTime, body: b,
       pwType: focus ? 'focus' : 'mana', maxPw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, pw: focus ? CLASSIC.PET_REGEN.focusMax : b.mana, baseMana: b.mana,
-      skills: d.skills.filter(function (s) { return CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * 150, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false };
+      skills: d.skills.filter(function (s) { return CLASSIC.petSpellRank(s, owner.level); }), cd: {}, effects: [], tm: st.rnd() * TM_ROLL, isMain: false, maxMana: 0, mana: 0, oom: false, oomHit: false, maxCp: 0, cp: 0, stats: { dmg: 0, heal: 0, taken: 0 }, dead: false };
     const pr = d.skills.indexOf('pprowl') !== -1 && CLASSIC.petSpellRank('pprowl', owner.level); if (pr) p.prowl = pr.pct; /* Крадущийся зверь включён до боя (24450…) */
     st.pets.push(p);
     return p;

@@ -155,7 +155,7 @@ ok('Evasion: once in a fight, in a dungeon once a run; Preparation returns it', 
 
 ok('Vanish and Feint only in a party: threat dropped and the next blow from stealth again; Feint when there is a tank', () => {
   const st = battle([rogue(24), mate('warrior', 'prot', 24)]), [h] = st.heroes, e = st.enemies[0]; tank(st); unhide(h); h.skills = ['sinister', 'feint', 'vanish']; st.rnd = () => 0.5;
-  e.threat = { h0: 500, h1: 1 }; e.aggro = h.id; const ev = turn(st, h), dealt = ev.filter(x => x.t === 'dmg' && x.src === h.id).reduce((q, x) => q + x.amt, 0); assert.ok(used(ev).includes('feint')); near(e.threat.h0, 500 + dealt - rank('feint', 24).threat * -1, 'threat cut by the rank', 3);
+  e.threat = { h0: 500, h1: 41 }; e.aggro = h.id; const ev = turn(st, h), dealt = ev.filter(x => x.t === 'dmg' && x.src === h.id).reduce((q, x) => q + x.amt, 0); assert.ok(used(ev).includes('feint')); near(e.threat.h0, 500 + dealt - rank('feint', 24).threat * -1, 'threat cut by the rank', 3);
   h.hp = Math.round(h.maxHp * 0.4); e.threat = { h0: 9000, h1: 5000 }; e.aggro = h.id; const u = used(turn(st, h)); assert.ok(u.includes('vanish'), u.join()); assert.equal(e.aggro, 'h1');
   const solo = battle([rogue(24)]), s = solo.heroes[0]; tank(solo); unhide(s); s.hp = Math.round(s.maxHp * 0.2); solo.enemies[0].aggro = s.id; const v = used(turn(solo, s)); assert.ok(!v.includes('vanish') && !v.includes('feint'), v.join());
 });

@@ -15,6 +15,7 @@ const mage = (level, extra) => Object.assign({ cls: 'mage', spec: 'fire', level,
 const rank = (k, l) => C.spellRank(SP[k].ranks, l);
 const plainOf = x => JSON.parse(JSON.stringify(x));
 const snap = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-mage-talents.json'), 'utf8'));
+const pulled = st => { const t = st.heroes.find(x => x.role === 'tank'); if (t) st.enemies.forEach(e => { e.threat[t.id] = 100; }); }; /* the tank has hit them: damage dealers do not wait (120 waitsForTank) */
 const turn = (st, h) => { st.heroes.forEach(x => { x.tm = x === h ? 2000 : 0; }); st.enemies.forEach(e => { e.tm = 0; }); return B.step(st); };
 
 ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
@@ -283,6 +284,7 @@ ok('Fire Ward and Frost Ward — like Shadow Ward: an enemy of that school hits 
 ok('Remove Lesser Curse: an enemy curse on an ally comes off; the book-only spells never appear in a fight', () => {
   const st = battle([mage(20, { spec: 'fire' }), { cls: 'warrior', spec: 'prot', level: 20, race: 'human' }], 4), h = st.heroes[0], w = st.heroes[1];
   w.effects.push({ kind: 'dot', curse: true, mult: 0.3, sec: 10, src: st.enemies[0].id, name: 'Проклятие' });
+  pulled(st);
   const ev = turn(st, h); assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'removecurse')); assert.ok(!w.effects.some(f => f.curse));
   const quiet = ['conjurewater', 'conjurefood', 'slowfall', 'detectmagic', 'amplifymagic', 'dampenmagic', 'manaagate', 'manajade', 'manacitrine', 'manaruby'];
   for (const lv of [20, 40, 60]) for (const spec of ['fire', 'arcane', 'frost']) {

@@ -223,7 +223,7 @@
   /* Ключ иконки заклинания существа: эффект с номером заклинания (f.spell) или умение/событие врага с id cs<номер>. */
   /* Действия врагов без заклинания Classic (атака, бегство, отход, оглушение — события eskill с этими id): иконки WoW тех же действий. */
   const FOE_ACT_ICON = { atk: ['Атака', 'inv_sword_04'], flee: ['Бегство', 'ability_rogue_sprint'], approach: ['Сближение', 'ability_rogue_sprint'], retreat: ['Отход', 'ability_rogue_feint'],
-    stun: ['Оглушён', 'spell_frost_stun'], root: ['Обездвижен', 'spell_nature_stranglevines'], bolt: ['Молния', 'spell_nature_lightning'], mcact: ['Под контролем', 'spell_shadow_shadowworddominate'],
+    stun: ['Оглушён', 'spell_frost_stun'], root: ['Обездвижен', 'spell_nature_stranglevines'], wait: ['Ждёт танка', 'inv_misc_pocketwatch_01'], bolt: ['Молния', 'spell_nature_lightning'], mcact: ['Под контролем', 'spell_shadow_shadowworddominate'],
     smash: ['Свирепый удар', 'ability_warrior_savageblow'], crush: ['Раздирающий удар', 'ability_gouge'],
     cs5200: ['Союзники ван Клифа', 'inv_misc_groupneedmore'] /* в Classic у заклинания нет своей иконки */ };
   Object.keys(FOE_ACT_ICON).forEach(function (id) { const r = FOE_ACT_ICON[id]; AZ_ASSET_REGISTRY.assets['foeact:' + id] = { name: r[0], icon: r[1], url: 'https://wow.zamimg.com/images/wow/icons/large/' + r[1] + '.jpg', category: 'enemy', verified: true }; });

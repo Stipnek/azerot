@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "8ad81d77938a53fb951dde768865526eaaf146538d32d0e23d319631ebfc748a",
-  "note": "Regenerated 2026-12-23 (an enemy leaves its target only over 110% of the threat in melee, 130% from range, as in Classic; docs/evidence/threat-switch-2026-12-23.md). 86 of 300 rows changed against 55310d2; wins 265 -> 263."
+  "sha256": "47b298df6338abfd67905894dc79be1f06ecbbd7fa14c09a6aa02a902cdfa1d1",
+  "note": "Regenerated 2026-12-23 (in a party the tank acts first and damage dealers take what it has hit; docs/evidence/tank-pulls-first-2026-12-23.md). 93 of 300 rows changed against 0b9f838, wins 263 -> 265."
 }

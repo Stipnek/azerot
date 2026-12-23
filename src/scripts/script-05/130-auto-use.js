@@ -312,8 +312,8 @@
     const rounds = Math.max(1, (h.stats && h.stats.turnSec ? h.stats.turnSec / TURN_SEC : 0)), rate = done / rounds;
     return freeFoes(st).filter(function (e) { return e !== t && !has(e) && (!(rate > 0) || e.hp / rate >= turns / 2); }).sort(function (a, b) { return b.hp - a.hp; })[0] || null;
   }
-  function focusEnemy(st) { const f = freeFoes(st); f.sort(function (a, b) { return a.hp - b.hp; }); return f[0]; }
-  function tankTarget(st, h) { const f = freeFoes(st); return f.find(function (e) { return e.aggro !== h.id; }) || focusEnemy(st); }
+  function focusEnemy(st) { const f = freeFoes(st), tanks = pullTanks(st); f.sort(function (a, b) { return a.hp - b.hp; }); return tanks.length && f.find(function (e) { return tankStruck(e, tanks); }) || f[0]; } /* цель отряда: слабейший из тех, кого танк уже ударил (120) */
+  function tankTarget(st, h) { const f = freeFoes(st), tanks = pullTanks(st); return f.find(function (e) { return e.aggro !== h.id; }) || (tanks.length && f.find(function (e) { return !tankStruck(e, tanks); })) || f.sort(function (a, b) { return a.hp - b.hp; })[0]; } /* сначала — кто бьёт других, потом — кого танк ещё не ударил */
   function lowestAlly(st) { const a = alive(st.heroes); a.sort(function (x, y) { return pct(x) - pct(y); }); return a[0]; }
   function mostTargeted(st) {
     const counts = {};

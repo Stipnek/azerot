@@ -20,6 +20,26 @@
     e.aggro = best ? best.id : null;
   }
 
+  /* Танк пулит первым (владелец 2026-12-23: «всегда танк пулит первый»; замеры — docs/evidence/tank-pulls-first-2026-12-23.md). Правило отряда:
+     есть живой танк и ещё хотя бы один герой. Танк ходит первым (раньше него — только Ошеломление из незаметности, 222) и бьёт по разу каждого
+     врага (tankTarget, 130); бойцы и их питомцы берут врага, которого танк уже ударил (focusEnemy, 130), а пока такого нет — ждут, но не
+     больше TANK_PULL.wait ходов подряд. Лекарь не ждёт. Начальная угроза TANK_PULL.threat — враг встречает танка; больше неё — танк его ударил. */
+  const TANK_PULL = Object.freeze({ threat: 40, wait: 2 });
+  function tankMeets(st, e) { st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) e.threat[h.id] = TANK_PULL.threat; }); }
+  function pullTanks(st) { const a = alive(st.heroes).filter(function (h) { return !h.dummy; }); return a.length > 1 ? a.filter(function (h) { return h.role === 'tank'; }) : []; }
+  function tankStruck(e, tanks) { return tanks.some(function (h) { return (e.threat[h.id] || 0) > TANK_PULL.threat; }); }
+  function tanksFirst(st) { pullTanks(st).forEach(function (h) { h.tm = TM_ROLL; }); } /* лучший бросок очереди: первый, но без лишнего хода */
+  function waitsForTank(st, u) {
+    const o = u.pet ? byId(st, u.owner) : u; if (!o || o.role !== 'dd') return false;
+    const tanks = pullTanks(st).filter(function (h) { return !stunned(h); });
+    return tanks.length > 0 && !freeFoes(st).some(function (e) { return tankStruck(e, tanks); });
+  }
+  /* Ход пропущен в ожидании танка; незаметный разбойник с целью для Ошеломления ходит — оно не начинает бой. */
+  function waitTurn(st, u) {
+    if (!waitsForTank(st, u) || (u.tankWait || 0) >= TANK_PULL.wait || (isRogue(u) && heroHidden(u) && rogueSapTarget(st, u))) { u.tankWait = 0; return false; }
+    u.tankWait = (u.tankWait || 0) + 1;
+    emit(st, { t: 'eskill', src: u.id, id: 'wait', name: 'Ждёт танка', icon: '⏳' }); log(st, u.name + ' ждёт первого удара танка', 'info'); return true;
+  }
   function addThreat(e, h, amt) {
     if (!e || e.side !== 'enemy' || !h || h.side !== 'hero') return;
     e.threat[h.id] = (e.threat[h.id] || 0) + amt;
