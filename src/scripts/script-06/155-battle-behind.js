@@ -14,13 +14,13 @@
   }
   function goBehind(id, foeId, ms) {
     const t = toks[id], f = toks[foeId]; if (!t || !f || t.backOf === foeId) return;
-    const own = t.backAt || [0, 0], a = t.el.getBoundingClientRect(), b = f.el.getBoundingClientRect(), fc = f.tc.getBoundingClientRect(), stage = stageRect();
-    const x = a.left + a.width / 2 - own[0], y = a.bottom - own[1]; /* место фигурки без сдвига */
+    const b = f.el.getBoundingClientRect(), fc = f.tc.getBoundingClientRect(), stage = stageRect(), box = t.el.offsetParent.getBoundingClientRect(), high = t.el.offsetHeight;
+    const x = box.left + t.el.offsetLeft, y = box.top + t.el.offsetTop; /* место фигурки по вёрстке: идущий выпад и сдвиг не мешают */
     let to, side;
     if (PORTRAIT_MQ.matches) {
       const order = $('order').getBoundingClientRect(), boss = $('bossbar').getBoundingClientRect(), top = Math.max(order.bottom || 0, boss.height ? boss.bottom : 0, stage.top) + 6;
-      const over = b.top - 6 - a.height >= top; /* над врагом нет места (дальний ряд) — за плечом */
-      to = over ? [fc.left + fc.width / 2 - x, b.top - 6 - y] : [(fc.left + fc.width / 2 < stage.left + stage.width / 2 ? -1 : 1) * fc.width * 0.95 + fc.left + fc.width / 2 - x, Math.max(top + a.height, fc.top + fc.height * 0.45) - y];
+      const over = b.top - 6 - high >= top; /* над врагом нет места (дальний ряд) — за плечом */
+      to = over ? [fc.left + fc.width / 2 - x, b.top - 6 - y] : [(fc.left + fc.width / 2 < stage.left + stage.width / 2 ? -1 : 1) * fc.width * 0.95 + fc.left + fc.width / 2 - x, Math.max(top + high, fc.top + fc.height * 0.45) - y];
       side = [(fc.left + fc.width / 2 < stage.left + stage.width / 2 ? 1 : -1) * fc.width * 1.1, 0];
     } else { to = [fc.right + fc.width * 0.55 - x, b.bottom - y]; side = [0, -fc.height * 0.9]; }
     t.backOf = foeId; t.backSide = side; t.el.dataset.behind = foeId;
