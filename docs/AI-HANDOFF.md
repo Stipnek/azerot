@@ -2,21 +2,21 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-22, night)
+## State (2026-12-23)
 
-- main = `8d8c210` (#174 Hillsbrad; #173 Wetlands route and WoW icons of enemy actions before it).
-- Branch `claude/blissful-davinci-q9nw5n`: **the last enemy skills PR — Alterac and the Deadmines** (34 enemies, VMaNGOS), waits for the owner's «да». Evidence: [evidence/enemy-skills-alterac-deadmines-2026-12-22.md](evidence/enemy-skills-alterac-deadmines-2026-12-22.md).
-- No enemy on invented skills is left on the quest path or in the dungeon; `test_enemy_skills_classic.cjs` checks it over quest fights, quest **goals** (they are put into the fight by `prepareQuestEnemies`, script-06/030 — six old enemies were alive there), escort waves, gather guards and dungeon rooms. Two are left in fights nothing reaches (PLAN Х33).
-- Engine 165: `foeDeath` (called from `kill`), weapon swap of Mr. Smite (`SCRIPTED` in the generator, `foe.swap`, `foe.offhand`), `clearList`, summons with a master, chain targets, Shield Wall, Prowl opener; an aura without an end now stays (it fell off after one turn).
-- The old-enemy turn display (equal shares, `classicCreature`) and the dead AI branches of 160 are removed.
-- Python browser tests in the cloud container: it has Playwright for Node only; a venv in the scratchpad with `playwright==<the Node version>` finds the installed Chromium (no browser download).
+- main = `28c0306` (#175 Alterac and Deadmines enemy skills, merged).
+- Branch `claude/gallant-ramanujan-buo3v3`: **LOOT-03, Deadmines boss loot by the Classic tables** (VMaNGOS), and **every invented item removed** (owner 2026-12-23: «Удали все ненастоящие вещи»; 117 items, also out of saves). Owner «да» 2026-12-23, #176. Evidence: [evidence/dungeon-loot-2026-12-23.md](evidence/dungeon-loot-2026-12-23.md); table and how to add a dungeon: [loot/deadmines.md](loot/deadmines.md).
+- Order of generators: `build_dungeon_loot.py`, then `build_quest_data.py` (it makes the items).
+- `lib_reference_gear.cjs`: boss items only with `{ dungeons: true }` (`sim_campaign.cjs` «best Deadmines gear»); the enemy-tuning set stays without them.
 - `lib_engine_load.cjs` resolves sources from the current folder: to measure another worktree, run node **from inside it**.
+- Python browser tests in the cloud container: a venv in the scratchpad with `playwright==<the Node version>` finds the installed Chromium. Database: docs/source-map.md «Умения врагов» (loads in about 2 minutes with `--innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=0`).
 
 ## Next
 
-1. PR stipnek/azerot#175: owner «да» given 2026-12-22 → green CI, squash merge (it publishes), check the publish run.
-2. Then druid and rogue (Э7) — owner 2026-12-22: classes go to other chats; the full check of everything goes to the work chat.
-3. Next chat: dungeon loot as in WoW (LOOT-03), prompt in docs/evidence/loot-dungeons-prompt-2026-12-23.md (owner 2026-12-22: «промпт для чата на лут»); an optional difficulty modifier later (PLAN «Записано на будущее»), the easier Classic VanCleef stays.
+1. #176: owner said «да» (2026-12-23) → green CI, squash merge, check the publish run.
+2. **Rogue (Э7) in a separate chat**: [evidence/class-rogue-prompt-2026-12-23.md](evidence/class-rogue-prompt-2026-12-23.md). Then the druid.
+3. Class features (PLAN «Сейчас» item 5): all classes at once; first go through the recorded decisions (`docs/slice-1-work-map.md`, «Фишки классов») with the owner, some may change.
+4. After the classes: LOOT-05 (world loot, with random suffixes and the ordinary Deadmines enemies; chances in the evidence), then LOOT-04 (merchant; now two grey items and summon stones) — two tasks (owner 2026-12-23).
 
 ## Open owner questions
 

@@ -56,7 +56,7 @@ def sell_stack(page, out):
     page.screenshot(path=str(out / 'sell-stack.png'))
     tip.locator('.az-mf-btn').click()
     assert page.locator('.az-mf-status').text_content().startswith('Продано:'), page.locator('.az-mf-status').text_content()
-    left = page.evaluate("() => JSON.parse(localStorage.getItem('%s')).chars[0].items['930201']" % KEY)
+    left = page.evaluate("() => JSON.parse(localStorage.getItem('%s')).chars[0].items['1427']" % KEY)
     assert left == 1, 'продано 2 из 3, осталась 1: %s' % left
 
 
@@ -78,6 +78,7 @@ def tip_closes(page, out):
         page.locator(where).click()
         assert tip.count() == 0, f'тап вне окошка ({where}) закрывает его'
         assert page.locator('dialog.az-mf-dialog[open]').count() == 1, 'окно торговца остаётся открытым'
+    page.locator('#vendor-tab-sale').click()  # у торговца пока две вещи (придуманных нет, владелец 2026-12-23), в сумке героя — больше
     # Окошко товара левой колонки стоит справа и не закрывает ячейку слева.
     page.locator('.az-mf-item .az-mf-slot').nth(0).click(); tip.wait_for(state='visible')
     page.locator('.az-mf-item .az-mf-slot').nth(0).click()
@@ -102,7 +103,7 @@ def run(browser, label, viewport, money, stones):
         page.wait_for_function('!!window.Battle')
         page.evaluate("""({key, money, stones}) => {
             const hero={id:'vendor-frame',name:'Проверка рамки',race:'human',cls:'warrior',level:20,xpCurve:2,hxp:{me:Battle.xpAt(20)},
-                party:['me'],specs:{me:'arms'},items:{'910001':1,'930201':3,'931021':1},gear:{chest:910001},money,q:{},zone:'elwynn',at:'goldshire',
+                party:['me'],specs:{me:'arms'},items:{'1433':1,'1427':3,'2074':1,'4840':1,'2043':1,'10399':1},gear:{chest:1433},money,q:{},zone:'elwynn',at:'goldshire',
                 intro:{elwynn:1},starterKit:1,onboarding:false,tav:{st:stones,coll:{}}};
             localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false,compAll:false}));
         }""", {'key': KEY, 'money': money, 'stones': stones})

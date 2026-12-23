@@ -1,25 +1,8 @@
-  const gearItems=[{id:57001,slot:'chest',label:'Грудь',name:'Потёртый жилет',armorFlat:1,price:5,color:'#aaa'},{id:2954,slot:'legs',label:'Ноги',name:'Штаны Ночного Дозора',armorFlat:39,stamina:9,intellect:8,price:0,color:'#1eff00'},{id:1433,slot:'chest',label:'Грудь',name:'Лоскутная броня',englishName:'Patchwork Armor',armorType:'cloth',armorFlat:13,requiredLevel:2,price:8,color:'#9d9d9d',worldDrop:true,dropMin:2,dropMax:10,source:'https://classicdb.ch/?item=1433',iconPath:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z'},{id:1427,slot:'feet',label:'Ступни',name:'Лоскутные ботинки',englishName:'Patchwork Shoes',armorType:'cloth',armorFlat:12,requiredLevel:5,price:6,color:'#9d9d9d',worldDrop:true,dropMin:5,dropMax:10,source:'https://classicdb.ch/?item=1427',iconPath:'M8 4h11v13l7 4v6H5v-8h3z'}];
+  const gearItems=[{id:2954,slot:'legs',label:'Ноги',name:'Штаны Ночного Дозора',armorFlat:39,stamina:9,intellect:8,price:0,color:'#1eff00'},{id:1433,slot:'chest',label:'Грудь',name:'Лоскутная броня',englishName:'Patchwork Armor',armorType:'cloth',armorFlat:13,requiredLevel:2,price:14,color:'#9d9d9d',worldDrop:true,dropMin:2,dropMax:10,source:'https://classicdb.ch/?item=1433',icon:'inv_shirt_06'},{id:1427,slot:'feet',label:'Ступни',name:'Лоскутные ботинки',englishName:'Patchwork Shoes',armorType:'cloth',armorFlat:12,requiredLevel:5,price:29,color:'#9d9d9d',worldDrop:true,dropMin:5,dropMax:10,source:'https://classicdb.ch/?item=1427',icon:'inv_boots_09'}];
   // AZ_ELWYNN_QUEST_GEAR_BEGIN
-  const questGearProfiles=[['mail:strength',['warrior','paladin'],'кольчуга','strength',32,20,45],['mail:intellect',['paladin'],'кольчуга Света','intellect',32,20,45],['leather:agility',['hunter','rogue','druid'],'кожа ловкости','agility',18,12,26],['leather:intellect',['druid'],'кожа природы','intellect',18,12,26],['cloth:intellect',['mage','priest','warlock'],'ткань','intellect',8,6,14]];
-  questGearProfiles.forEach((profile,p)=>{
-    const [key,classes,title,stat,chest,feet,legs]=profile;
-    for(const [offset,quest,slot,label,name,armor,stamina,power,level] of [[1,'kobold_camp','chest','Грудь','Жилет Североземья',chest,1,1,1],[2,'wolves','feet','Ступни','Сапоги лесного дозора',feet,1,1,2],[3,'hogger','legs','Ноги','Штаны дозорного',legs,2,3,5],[4,'hogger','legs','Ноги','Укреплённые штаны дозорного',legs,5,0,5]]){
-      const item={id:910000+p*10+offset,slot,label,name:name+' · '+title,armorFlat:armor,stamina,requiredLevel:level,price:offset===1?5:offset===2?6:12,color:'#1eff00',origin:'azerot',questProfile:key,questSource:quest,allowedClasses:classes,iconPath:slot==='feet'?'M8 4h11v13l7 4v6H5v-8h3z':slot==='legs'?'M7 5h18v22h-7l-2-13-2 13H7z':'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z'};
-      if(power)item[stat]=power;gearItems.push(item);
-    }
-  });
   const elwynnQuestSelections = new WeakMap();
-  function questGearProfile(hero) {
-    const cls=hero?.cls;
-    if(!['warrior','paladin','hunter','rogue','druid','mage','priest','warlock'].includes(cls))return null;
-    const spec=S.hero===hero?S.specs?.me:hero.specs?.me;
-    const primary=B.primaryKey(cls,spec||B.CLASSES[cls].def);
-    const armor=['warrior','paladin'].includes(cls)?'mail':['hunter','rogue','druid'].includes(cls)?'leather':'cloth';
-    return armor+':'+primary;
-  }
   function canEquipQuestGear(hero,item) {
-    if(item&&item.classic)return classicCanWear(hero,item);
-    return !item.allowedClasses||item.allowedClasses.includes(hero?.cls);
+    return !item.classic||classicCanWear(hero,item);
   }
   /* LOOT-01 (владелец 2026-12-10): вещи наград Classic носят по правилам Classic 1.12 — броня и оружие, которыми класс владеет
      (все навыки тренера считаются выученными); кольчуга охотнику и латы воину и паладину с 40 ур. Что носить нельзя — красным в окне сдачи. */
@@ -84,9 +67,7 @@
   function questFixedRewards(key){const loot=questLoot(key);return loot?loot.fixed.map(([id,count])=>({item:questLootItem(id),count})).filter(entry=>entry.item):[];}
   function questGearOptions(hero,key) {
     const loot=questLoot(key);if(loot)return loot.choice.map(questLootItem).filter(Boolean); /* LOOT-01: все варианты Classic, без фильтра по классу */
-    const profile=questGearProfile(hero);
-    if(!profile)return key==='kobold_camp'?gearItems.filter(item=>item.id===57001):[];
-    return gearItems.filter(item=>item.questSource===key&&item.questProfile===profile&&canEquipQuestGear(hero,item));
+    return [];
   }
   function selectQuestGear(hero,key,id) {
     if(S.hero!==hero||qState(key)!==2||!questGearOptions(hero,key).some(item=>item.id===id))return false;
@@ -103,7 +84,7 @@
   const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',bag:'Сумка',buff:'Усилитель',misc:'Предмет'};
   /* Строки описания предмета награды Classic: [текст, класс] — класс 'r' красным (нельзя носить), 'n' — заметка. */
   function questLootLines(hero,item){
-    const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType||String(item.questProfile||'').split(':')[0]];
+    const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
     const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
     if(item.kind&&item.kind!=='gear')out.push([LOOT_KIND[item.kind]||'Предмет','']);
     else{const wear=canEquipQuestGear(hero,item);out.push([[item.hand&&item.hand!==item.label?item.hand:item.label,item.shield?'Щит':material||weapon].filter(Boolean).join(' · '),wear?'':'r']);}
@@ -117,7 +98,8 @@
     else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Эту вещь пока нельзя надеть; она лежит в сумке.','n']);
     else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Оружие в левой руке — после навыка «Бой двумя оружиями».','n']);
     else if(item.kind&&item.kind!=='gear')out.push(['Пока лежит в сумке; можно продать торговцу.','n']);
-    if(item.classic&&(item.spirit||item.dmg||item.resist||item.effects))out.push(['Дух, урон оружия и особые эффекты в бою пока не действуют.','n']);
+    const idle=[item.spirit&&'дух',item.resist&&'сопротивления',item.effects&&'особые эффекты'].filter(Boolean).join(', '); /* урон оружия работает с Э2а */
+    if(item.classic&&idle)out.push(['В бою пока не работает: '+idle+'.','n']);
     return out;
   }
   function questLootRow(hero,item,count,radio){
@@ -146,7 +128,7 @@
       for(const item of options){
         let radio=null;
         if(options.length>1){radio=document.createElement('input');radio.type='radio';radio.name='elwynn-quest-gear';radio.checked=!!current&&current.id===item.id;radio.disabled=qState(key)!==2;radio.setAttribute('aria-label',item.name);radio.onchange=()=>{if(selectQuestGear(hero,key,item.id))renderJournal();};}
-        section.append(item.classic?questLootRow(hero,item,1,radio):legacyQuestGearRow(hero,item,radio));
+        section.append(questLootRow(hero,item,1,radio));
       }
     }
     if(fixed.length){
@@ -157,51 +139,12 @@
     const rewards=$('jd').querySelector('.az-quest-rewards');
     if(rewards)rewards.append(section);else if(turn)turn.parentElement.before(section);else $('jd').append(section);
   }
-  function legacyQuestGearRow(hero,item,radio){
-    const row=document.createElement('label');row.style.cssText='display:block;padding:10px;margin:6px 0;border:1px solid #b89a5a66;border-radius:6px';
-    if(radio)row.append(radio,' ');
-    const name=document.createElement('strong');name.textContent=item.name;name.style.color=item.color;row.append(name,document.createElement('br'));
-    const worn=gearItemIn(hero,gearDefaultKey(hero,item));
-    row.append(item.label+' · Надеть с '+(item.requiredLevel||1)+' ур.',document.createElement('br'));
-    for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){
-      const value=item[stat]||0,delta=value-(worn?.[stat]||0);if(!value&&!delta)continue;
-      const line=document.createElement('span');line.className=delta>0?'compbag-up':delta<0?'compbag-down':'';line.textContent=label+' '+value+' ('+(delta>0?'+':'')+delta+' к надетому)';row.append(line,document.createElement('br'));
-    }
-    return row;
-  }
   function azItemIconHtml(item){
     if(item&&item.icon&&typeof azItemIconSrc==='function')return '<img class="az-item-icon" src="'+esc(azItemIconSrc(item.icon))+'" width="40" height="40" alt="" aria-hidden="true" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover">';
     const path=typeof azGearSlotIcon==='function'?azGearSlotIcon(item):'M5 5h22v22H5z';
     return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+esc(path)+'" fill="currentColor" stroke="#c9ab79"/></svg>';
   }
   // AZ_ELWYNN_QUEST_GEAR_END
-  // AZ_VENDOR_GEAR_BEGIN — владелец 2026-12-06: «нагенерить в магазин шмотки», вещи на все 6 ячеек. Белые вещи торговца на 5, 15 и 25 ур.;
-  // броня — только броня, как у белых вещей Classic; оружие и левая рука дают характеристики (в движке нет урона оружия от предмета). Новые id 930000–932999.
-  const VENDOR_GEAR_ICONS={head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',feet:'M8 4h11v13l7 4v6H5v-8h3z',
-    sword:'M24 3h5v5L14 23l3 3-2 2-3-3-5 5-2-2 5-5-3-3 2-2 3 3z',axe:'M17 3c6 0 11 4 11 10-4 0-7-2-9-4L8 29l-3-2 12-19c-2-1-2-3 0-5z',mace:'M20 4l8 8-4 4-3-1-12 14-3-3L20 14l-1-3z',staff:'M23 3l6 6-3 1-17 19-3-3L25 7z',
-    dagger:'M25 4h3v3L16 19l2 2-2 2-2-2-6 6-2-2 6-6-2-2 2-2 2 2z',bow:'M10 3c12 4 18 13 17 26l-3-1C25 17 20 10 8 6zM9 5l16 23',shield:'M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z',orb:'M16 4a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM10 25h12v4H10z'};
-  /* noDamage (разбор 2026-12-14, К5): у придуманного оружия торговца нет чисел урона Classic — надетое, оно снимает настоящее оружие и герой
-     бьёт без оружия (equippedWeapons, script-05/060). Такие вещи не продаются (vendorItemPrice) до торговца с вещами Classic (LOOT-04);
-     сами вещи остаются — они могут лежать в сумках и сохранениях, их можно продать. */
-  const VENDOR_GEAR_TIERS=[[5,'путника',1,80],[15,'наёмника',1.3,300],[25,'ветерана',1.6,800]];
-  (function vendorGear(){
-    const slots=[['head','Голова',0.8],['chest','Грудь',1],['legs','Ноги',0.9],['feet','Ступни',0.65]];
-    const armor=[['cloth',['mage','priest','warlock'],8,['Тканевый капюшон','Тканевая роба','Тканевые штаны','Тканевые туфли']],
-      ['leather',['hunter','rogue','druid'],18,['Кожаный шлем','Кожаная куртка','Кожаные штаны','Кожаные сапоги']],
-      ['mail',['warrior','paladin'],32,['Кольчужный шлем','Кольчужная рубаха','Кольчужные поножи','Кольчужные сапоги']]];
-    const weapons=[['sword','strength',['warrior','paladin'],'Длинный меч'],['axe','strength',['warrior','paladin'],'Боевой топор'],['mace','strength',['warrior','paladin'],'Боевой молот'],
-      ['mace','intellect',['paladin','priest','druid'],'Булава'],['staff','intellect',['mage','priest','druid','warlock'],'Посох'],['staff','agility',['druid'],'Дубовый посох'],
-      ['dagger','agility',['rogue','hunter'],'Кинжал'],['dagger','intellect',['mage','warlock','priest','druid'],'Ритуальный кинжал'],['sword','agility',['rogue','hunter'],'Короткий меч'],['bow','agility',['hunter'],'Лук']];
-    const offhands=[['shield','Щит',['warrior','paladin'],null],['orb','Сфера',['mage','priest','warlock','druid','paladin'],'intellect'],['dagger','Кинжал левой руки',['rogue','hunter'],'agility']];
-    const base=(id,slot,label,name,level,buy,extra)=>gearItems.push(Object.assign({id,slot,label,name,requiredLevel:level,price:Math.max(1,Math.round(buy/8)),vendorPrice:buy,color:'#ffffff',origin:'azerot',vendorGear:true},extra));
-    VENDOR_GEAR_TIERS.forEach(([level,who,mul,buy],t)=>{
-      armor.forEach(([type,classes,chest,names],a)=>slots.forEach(([slot,label,ratio],k)=>base(930000+a*100+k*10+t+1,slot,label,names[k]+' '+who,level,buy,{armorType:type,armorFlat:Math.round(chest*mul*ratio),allowedClasses:classes,iconPath:VENDOR_GEAR_ICONS[slot]})));
-      weapons.forEach(([type,stat,classes,noun],w)=>base(931000+w*10+t+1,'mainhand','Правая рука',noun+' '+who,level,Math.round(buy*1.5),{weaponType:type,[stat]:2*(t+1),stamina:t+1,allowedClasses:classes,iconPath:VENDOR_GEAR_ICONS[type],noDamage:true}));
-      offhands.forEach(([icon,noun,classes,stat],o)=>base(932000+o*10+t+1,'offhand','Левая рука',noun+' '+who,level,Math.round(buy*1.25),Object.assign({allowedClasses:classes,iconPath:VENDOR_GEAR_ICONS[icon]},stat?{[stat]:t+2}:{armorFlat:Math.round(32*mul*0.6)},icon==='dagger'?{noDamage:true}:{})));
-    });
-  })();
-  // AZ_VENDOR_GEAR_END
-  gearItems.push(...dmCatalogue());
   function inventoryCount(items, id) {
     if (!items || typeof items !== 'object' || !Object.prototype.hasOwnProperty.call(items, id)) return 0;
     const raw = items[id], n = raw === true ? 1 : typeof raw === 'number' ? raw : typeof raw === 'string' && /^[0-9]+$/.test(raw) ? Number(raw) : 0;

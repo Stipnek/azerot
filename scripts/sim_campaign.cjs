@@ -54,8 +54,10 @@ const freeComp = (cls, L) => cls === 'warrior' ? { cls: 'priest', spec: 'holy', 
 // (resto druid for a priest main).
 const tankOf = (cls, L, rb) => ({ cls: 'warrior', spec: 'prot', level: L, rb: rb || 0 });
 const healOf = (cls, L, rb) => cls === 'priest' ? { cls: 'druid', spec: 'resto', level: L, rb: rb || 0 } : { cls: 'priest', spec: 'holy', level: L, rb: rb || 0 };
-// Best main gear in the game: Elwynn quest gear below 17 (chest+feet+legs), the four best Deadmines boss items from 17 (dmCatalogue).
-const gear = (cls, L) => { const k = B.primaryKey(cls, L < 15 ? B.CLASSES[cls].def : DD[cls]); return L < 17 ? { armorFlat: 60, stamina: 7, [k]: 2 } : { armorFlat: 84, stamina: 17, [k]: 24 }; };
+// Best main gear in the game: Elwynn quest gear below 17 (chest+feet+legs); from 17 the reference set of the level with the best Classic item
+// of every Deadmines boss (LOOT-03), weapons with their Classic damage.
+const DUNGEON_REF = require('./lib_reference_gear.cjs')(B, { dungeons: true });
+const gear = (cls, L) => { const k = B.primaryKey(cls, L < 15 ? B.CLASSES[cls].def : DD[cls]); return L < 17 ? { statBonuses: { armorFlat: 60, stamina: 7, [k]: 2 } } : { statBonuses: DUNGEON_REF.bonuses(cls, DD[cls], L), weapons: DUNGEON_REF.weapons(cls, DD[cls], L) }; };
 const avg = (xs, f) => xs.reduce((s, x) => s + f(x), 0) / xs.length;
 const pct = x => Math.round(x * 100) + '%';
 
@@ -152,7 +154,7 @@ if (only.includes('group')) {
   const worstOf = rs => rs.reduce((a, x) => x.win < a.win ? x : a);
   // Size 3: full = main + tank + healer; short = main + the better of tank or healer (2 heroes).
   // Size 5 (owner 2026-11-27: needs more than three): full = main + tank + healer + fire mage + combat rogue; short = main + tank + healer (3 heroes); four = full minus the rogue.
-  const mainOf = (cls, L, geared) => Object.assign(hero(cls, L), geared ? { statBonuses: gear(cls, L) } : {});
+  const mainOf = (cls, L, geared) => Object.assign(hero(cls, L), geared ? gear(cls, L) : {});
   const dps = (L, rb) => [{ cls: 'mage', spec: 'fire', level: L, rb: rb || 0 }, { cls: 'rogue', spec: 'combat', level: L, rb: rb || 0 }];
   const fullRate = (k, en, L, size) => rate(k, en, cls => [hero(cls, L), tankOf(cls, L), healOf(cls, L)].concat(size >= 5 ? dps(L) : []));
   const fourRate = (k, en, L) => rate(k, en, cls => [hero(cls, L), tankOf(cls, L), healOf(cls, L), dps(L)[0]]);
@@ -182,7 +184,7 @@ const dungeon = [];
 if (only.includes('dungeon')) {
   const run = (L, rb, geared) => { let c = 0, n = 0; const M = Math.max(4, N >> 2);
     for (const cls of CLS) for (let s = 0; s < M; s++) { const mk = (c2, sp, main, ex) => Object.assign({ cls: c2, spec: sp, level: L, main, race: 'human', pet: c2 === 'hunter' ? 'wolf' : c2 === 'warlock' ? 'imp' : undefined }, ex || {});
-      const r = B.newRun('deadmines', [mk(cls, DD[cls], true, geared ? { statBonuses: gear(cls, L) } : {}), mk('warrior', 'prot', false, { rb }), mk('priest', 'holy', false, { rb }), mk('mage', 'fire', false, { rb }), mk('rogue', 'combat', false, { rb })], cls, L, s * 7919 + 13);
+      const r = B.newRun('deadmines', [mk(cls, DD[cls], true, geared ? gear(cls, L) : {}), mk('warrior', 'prot', false, { rb }), mk('priest', 'holy', false, { rb }), mk('mage', 'fire', false, { rb }), mk('rogue', 'combat', false, { rb })], cls, L, s * 7919 + 13);
       B.simulateRun(r); n++; if (r.state === 'cleared') c++; } return c / n; };
   console.log('\n## 4. Deadmines full run (party of 5; cleared share over 8 main classes; Classic creatures)\n');
   console.log('| party | 18 | 19 | 20 | 21 | 24 | 30 |'); console.log('|---|---|---|---|---|---|---|');

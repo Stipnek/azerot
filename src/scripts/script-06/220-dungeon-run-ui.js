@@ -2,11 +2,12 @@
     const x = B.runStatus(run);
     return 'Отряд: ХП ' + Math.round(x.avgHp * 100) + '%, павших ' + x.dead + (x.minMana === null ? '' : ', мана лекаря ' + Math.round(x.minMana * 100) + '%') + '. Отдыхов осталось: ' + run.rests + '.';
   }
-  function lootLine() { const l = run.loot[run.loot.length - 1]; return l ? (l.itemId?'Получено в сумку: ':'Трофей босса (справочно): ') + esc(l.item) + '.' : ''; }
+  function lootName(l) { return esc(questLootItem(l.itemId).name) + (l.count > 1 ? ' ×' + l.count : ''); }
+  function lootLine() { const last = run.loot[run.loot.length - 1], room = last ? run.loot.filter(function (l) { return l.room === last.room; }) : []; return last ? (run.dmLootReady ? 'Получено в сумку: ' : 'Трофеи босса (справочно): ') + room.map(lootName).join(', ') + '.' : ''; }
   function runSummaryHtml() {
     if (run.state === 'cleared') setCleared(run.dk);
     const total = run.rooms.length;
-    const loot = run.loot.length ? '<ul>' + run.loot.map(function (l) { return '<li>' + esc(B.ENCOUNTERS[l.room].name) + ': ' + esc(l.item) + '</li>'; }).join('') + '</ul>' : ' нет.';
+    const loot = run.loot.length ? '<ul>' + run.loot.map(function (l) { return '<li>' + esc(B.ENCOUNTERS[l.room].name) + ': ' + lootName(l) + '</li>'; }).join('') + '</ul>' : ' нет.';
     return '<div class="runsum"><b>' + (run.state === 'cleared' ? 'Данж пройден' : (run.state === 'exit' ? 'Вы вышли с лутом' : 'Забег окончен')) + '</b><br>Боссов убито: ' + run.kills + ' из ' + total + '. Опыт: ' + run.xp + '. Отдыхов использовано: ' + run.usedRest + '.<br>' + (run.dmLootReady?'Полученные предметы:':'Справочный список трофеев боссов (не предметы в сумке):') + loot + '</div>' +
       '<div class="btns"><button class="btn" id="again">Новый забег</button><button class="btn" id="back">На карту</button></div>';
   }
@@ -27,6 +28,14 @@
   function dmCanCookie(){return !!run&&run.dk==='deadmines'&&run.state==='between'&&B.roomKey(run)==='vancleef'&&!run.rooms.includes('dm_cookie')&&!!B.ENCOUNTERS.dm_cookie&&(B.DUNGEONS.deadmines.optional||[]).includes('dm_cookie');}
   function dmAddCookie(){if(!dmCanCookie()||deadminesGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,0,'dm_cookie');if($('rcookie'))$('rcookie').disabled=true;if($('rnext'))$('rnext').textContent='К Куки';if($('runstat'))$('runstat').textContent=statusLine()+' Следующий бой — Куки. Дополнительного отдыха нет.';renderRoom();return true;}
   function dmMountControls(){if(!dmCanGear())return;const host=$('result');if(!host.querySelector('#rgear')){const b=gearButton('Сумка и экипировка',dmOpenGear);b.id='rgear';const group=host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host;group.append(b);}if(dmCanCookie()&&!host.querySelector('#rcookie')){const b=gearButton('Зайти к Куки перед Ван Клифом',dmAddCookie);b.id='rcookie';const group=host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host;group.append(b);}}
+  /* Все вещи комнаты из таблиц движка (один источник) с шансом за победу: сначала группы боссов, потом строки со своим шансом; общие строки двух боссов складываются. */
+  function dmLootList(room){
+    const out=new Map(),add=([id,chance,,most],part)=>{const old=out.get(id),p=part*chance/100;out.set(id,{id,chance:old?1-(1-old.chance)*(1-p):p,count:Math.max(most,old?old.count:0)});};
+    const walk=(table,part,groups)=>{for(const [chance,times,ref] of table.refs||[])for(let n=0;n<times;n++)walk(ref,part*chance/100,groups);for(const row of groups?(table.groups||[]).flat():table.rows||[])add(row,part);};
+    for(const groups of [true,false])for(const boss of B.DUNGEON_LOOT[room]||[])walk(boss.loot,1,groups);
+    return [...out.values()];
+  }
+  function dmChance(part){const n=part*100;return (n<1?n.toFixed(2):String(Math.round(n))).replace('.',',')+'%';}
   let dmLobby=null,dmLobbyHero=null,dmLobbyPrevious=null,dmLobbyStarting=false;
   /* PLAY-13 (владелец, 27 ноября): один значок входа для всех подземелий; размер от ширины карты (10%, 44–60 px) вместо 72×55, зеркалирование по карте — DUNGEON_ENTRY_FLIP[зона]. Арт не меняется; CSS добавляется здесь, чтобы не трогать styles-27 (проверка CSS по эталону). */
   const DUNGEON_ENTRY_FLIP = Object.freeze({ westfall: false });
@@ -37,7 +46,7 @@
     if(!dmLobby||!dmLobby.open||S.hero!==dmLobbyHero)return;
     const d=B.DUNGEONS.deadmines,rooms=d.rooms,optional=(d.optional||[]).filter(k=>B.ENCOUNTERS[k]);
     const active=document.activeElement,oldSlot=active?.dataset.dmSlot??(active?.hasAttribute('data-dm-add')?String(S.party.length-1):null);
-    dmLobby.innerHTML='<div class="az-dm-layout"><header class="az-dm-head"><div class="az-dm-emblem" aria-hidden="true"></div><div><div class="az-eyebrow">ЗАПАДНЫЙ КРАЙ / ПОДЗЕМЕЛЬЕ</div><h2>Мёртвые копи</h2></div><button type="button" class="az-dm-close" aria-label="Закрыть">×</button></header><nav class="az-dm-nav" aria-label="Разделы подготовки"></nav><div class="az-dm-scroll"><section><div class="az-dm-meta"></div><div class="az-dm-sectionhead"><h3>Ваш отряд</h3><span class="az-chip az-dm-count"></span></div><div data-dm-party></div><p data-dm-roles></p></section><section><div class="az-dm-sectionhead"><h3>Маршрут</h3><span class="az-chip">'+rooms.length+' основных · '+optional.length+' необязательный</span></div><ol data-dm-bosses></ol></section><section><div class="az-dm-sectionhead"><h3>Возможная добыча</h3><span class="az-chip">Справочник</span></div><p class="az-dm-muted">Список по боссам. Предмет за победу зависит от класса и основной характеристики героя; после получения ищите его в сумке.</p><div data-dm-loot></div></section><section><h3>Правила забега</h3><dl class="az-dm-rules"><dt>Опыт</dt><dd>'+B.dungeonXp(S.level,'deadmines')+' за основные комнаты. Необязательный босс даёт опыт отдельно; награда за задание выдаётся один раз.</dd><dt>Восстановление</dt><dd>Здоровье и мана переносятся. После комнаты живые восстанавливают до '+Math.round(B.RECOVERY.hp*100)+'% максимума ХП и '+Math.round(B.RECOVERY.mana*100)+'% маны, не выше максимума. Павшие сами не встают. Отдых полностью восстанавливает отряд; доступно: '+d.rests+'. Смена вещей не лечит.</dd><dt>Выход</dt><dd>Можно выйти между боями с полученным. Перезагрузка сохраняет героя и добычу, но не продолжает забег.</dd></dl></section></div><footer class="az-dm-footer"></footer></div>';
+    dmLobby.innerHTML='<div class="az-dm-layout"><header class="az-dm-head"><div class="az-dm-emblem" aria-hidden="true"></div><div><div class="az-eyebrow">ЗАПАДНЫЙ КРАЙ / ПОДЗЕМЕЛЬЕ</div><h2>Мёртвые копи</h2></div><button type="button" class="az-dm-close" aria-label="Закрыть">×</button></header><nav class="az-dm-nav" aria-label="Разделы подготовки"></nav><div class="az-dm-scroll"><section><div class="az-dm-meta"></div><div class="az-dm-sectionhead"><h3>Ваш отряд</h3><span class="az-chip az-dm-count"></span></div><div data-dm-party></div><p data-dm-roles></p></section><section><div class="az-dm-sectionhead"><h3>Маршрут</h3><span class="az-chip">'+rooms.length+' основных · '+optional.length+' необязательный</span></div><ol data-dm-bosses></ol></section><section><div class="az-dm-sectionhead"><h3>Возможная добыча</h3><span class="az-chip">Справочник</span></div><p class="az-dm-muted">Список по боссам. С каждого босса падает одна вещь снаряжения, ткань и еда — отдельно. Класс не важен: что герой не носит, можно продать.</p><div data-dm-loot></div></section><section><h3>Правила забега</h3><dl class="az-dm-rules"><dt>Опыт</dt><dd>'+B.dungeonXp(S.level,'deadmines')+' за основные комнаты. Необязательный босс даёт опыт отдельно; награда за задание выдаётся один раз.</dd><dt>Восстановление</dt><dd>Здоровье и мана переносятся. После комнаты живые восстанавливают до '+Math.round(B.RECOVERY.hp*100)+'% максимума ХП и '+Math.round(B.RECOVERY.mana*100)+'% маны, не выше максимума. Павшие сами не встают. Отдых полностью восстанавливает отряд; доступно: '+d.rests+'. Смена вещей не лечит.</dd><dt>Выход</dt><dd>Можно выйти между боями с полученным. Перезагрузка сохраняет героя и добычу, но не продолжает забег.</dd></dl></section></div><footer class="az-dm-footer"></footer></div>';
     dmLobby.querySelector('header button').onclick=()=>dmLobby.close();
     const body=dmLobby.querySelector('.az-dm-scroll'),panels=Array.from(body.children),nav=dmLobby.querySelector('nav'),tabs=[];
     function select(i){dmLobby.dataset.dmTab=String(i);panels.forEach((p,n)=>{p.hidden=n!==i;});tabs.forEach((t,n)=>t.setAttribute('aria-pressed',String(n===i)));body.scrollTop=0;}
@@ -52,17 +61,15 @@
     const roleRow=dmLobby.querySelector('[data-dm-roles]');roleRow.innerHTML='<span class="az-chip">Танк: '+roles.tank+'</span><span class="az-chip">Лекарь: '+roles.heal+'</span><span class="az-chip">Бойцы: '+roles.dd+'</span>';
     const route=dmLobby.querySelector('[data-dm-bosses]'),loot=dmLobby.querySelector('[data-dm-loot]');
     const order=rooms.slice();order.splice(Math.max(0,order.length-1),0,...optional);
-    const stats=[['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']];
-    const slotIcons={head:'M3 12v-2a9 9 0 0 1 18 0v2l-3 1v6l-6-3-6 3v-6z M6 11h12',chest:'M8 3 4 5 2 10l4 2v8h12v-8l4-2-2-5-4-2-4 3z',legs:'M6 3h12l2 18h-6l-2-9-2 9H4L6 3z M6 7h12',feet:'M6 3h9v9l5 3v5H4v-5l2-3z M4 17h16'};
-    const cls=clsOf('me'),primary=B.primaryKey(cls,S.specs?.me||B.CLASSES[cls].def),catalogue=dmCatalogue();
     for(const k of order){
       const e=B.ENCOUNTERS[k],opt=optional.includes(k),first=k===rooms[0],li=document.createElement('li');li.dataset.stage=opt?'optional':first?'next':'later';
       li.innerHTML='<span class="az-dm-step" aria-hidden="true">'+(opt?'◇':String(rooms.indexOf(k)+1).padStart(2,'0'))+'</span><div><strong>'+esc(e.name)+'</strong><small>'+e.level+' ур. · '+(opt?'Необязательный перед финалом':first?'Первый бой':'Ожидает впереди')+'</small><small>'+esc(e.tip||e.text||'')+'</small></div>';route.append(li);
       const details=document.createElement('details');details.innerHTML='<summary>'+esc(e.name)+' <small>варианты предметов</small></summary>';
-      for(const item of catalogue.filter(i=>i.bossSource===k)){
-        const p=document.createElement('p');p.className='az-dm-item';
-        const on=S.hero.items?.[item.id]&&gearWornKeys(S.hero,item).length>0,owned=S.hero.items?.[item.id],eligible=item.allowedClasses.includes(cls),fits=eligible&&item.lootPrimary===primary;
-        p.innerHTML='<span class="az-dm-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+slotIcons[item.slot]+'"/></svg></span><span><strong>'+esc(item.name)+'</strong><small>'+esc(item.label)+' · с '+item.requiredLevel+' ур. · '+esc(stats.filter(([key])=>item[key]).map(([key,label])=>label+' +'+item[key]).join(' · '))+'</small><small>'+esc(on?'Уже надето':owned?'Уже есть в сумке':fits?(level>=item.requiredLevel?'Подходит вашему герою':'Подходит, но нужен уровень '+item.requiredLevel):eligible?'Для другой основной характеристики':'Для другого класса')+'</small></span>';details.append(p);
+      for(const {id,chance,count} of dmLootList(k)){
+        const item=questLootItem(id),p=document.createElement('p');p.className='az-dm-item';
+        const owned=inventoryCount(S.hero.items,id)>0,on=owned&&gearWornKeys(S.hero,item).length>0,gear=item.kind==='gear',wear=gear&&canEquipQuestGear(S.hero,item);
+        const [what,...lines]=questLootLines(S.hero,item).filter(line=>line[1]!=='r'&&line[1]!=='n').map(line=>line[0]);
+        p.innerHTML='<span class="az-dm-item-icon" aria-hidden="true">'+azItemIconHtml(item)+'</span><span><strong style="color:'+esc(item.color)+'">'+esc(item.name)+(count>1?' ×1–'+count:'')+'</strong><small>Шанс '+esc(dmChance(chance))+(what?' · '+esc(what):'')+'</small>'+(lines.length?'<small>'+esc(lines.join(' · '))+'</small>':'')+'<small>'+esc(on?'Уже надето':owned?'Уже есть в сумке':!gear?'Можно продать торговцу':!wear?'Для другого класса, можно продать':level>=(item.requiredLevel||0)?'Подходит вашему герою':'Подходит, но нужен уровень '+item.requiredLevel)+'</small></span>';details.append(p);
       }
       loot.append(details);
     }

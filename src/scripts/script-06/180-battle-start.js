@@ -101,9 +101,16 @@
     $('room').textContent = run ? 'Комната ' + (run.idx + 1) + ' из ' + run.rooms.length + ': ' + B.ENCOUNTERS[B.roomKey(run)].name + ' · отдыхов: ' + run.rests : '';
   }
   const dungeonRoomReceipts = new WeakMap();
-  function dmCatalogue(){const bosses=[['dm_rhahk','Рак-Зор','legs','Ноги'],['dm_sneed','Снид','chest','Грудь'],['dm_gilnid','Гилнид','feet','Ступни'],['dm_smite','Мистер Каюк','head','Голова'],['dm_green','Капитан Зеленямс','legs','Ноги'],['vancleef','Ван Клиф','chest','Грудь'],['dm_cookie','Куки','feet','Ступни']];const profiles=[['strength',['warrior','paladin'],'силы'],['agility',['hunter','rogue','druid'],'ловкости'],['intellect',['paladin','druid','mage','priest','warlock'],'интеллекта']];return bosses.flatMap(([room,name,slot,label],b)=>profiles.map(([stat,classes,title],p)=>({id:921000+b*10+p,slot,label,name:label+' · '+name+' · '+title,armorFlat:12+b*2,stamina:3+Math.floor(b/3),[stat]:4+Math.floor(b/2),requiredLevel:17,price:25+b*5,color:'#0070dd',origin:'azerot',bossSource:room,allowedClasses:classes,lootPrimary:stat})));}
-  function dmGrant(room){const h=S.hero,cls=h&&(h.cls||S.main),c=B.CLASSES[cls];if(!h||!c)return {item:null,failed:true};const primary=B.primaryKey(cls,S.specs?.me||c.def),pool=dmCatalogue().filter(i=>i.bossSource===room&&i.lootPrimary===primary&&i.allowedClasses.includes(cls));if(!pool.length)return {item:null,failed:true};const roll=run.rnd();if(!Number.isFinite(roll)||roll<0||roll>=1)return {item:null,failed:true};const item=pool[Math.floor(roll*pool.length)];if(h.items&&(typeof h.items!=='object'||Array.isArray(h.items)))return {item:null,failed:true};const raw=h.items?.[item.id],n=raw===true?1:raw===undefined?0:typeof raw==='string'&&/^[0-9]+$/.test(raw)?Number(raw):raw;if(!Number.isSafeInteger(n)||n<0||n===Number.MAX_SAFE_INTEGER)return {item:null,failed:true};(h.items||={})[item.id]=n+1;return {item,failed:false};}
-  function dmReceipt(state){const r=state&&dungeonRoomReceipts.get(state);if(!r||!r.loot)return '';if(r.loot.failed)return '<p role="alert">Не удалось выдать предмет босса.</p>';return questItemReceiptHtml([{item:r.loot.item,count:1}])+(r.saved?'':'<p role="alert">Не удалось сохранить добычу. Не закрывайте вкладку.</p>');}
+  /* LOOT-03: добыча боссов Classic (бросок — B.endRoom) падает в сумку без фильтра по классу, как в Classic. */
+  function dmGrant(drops){
+    const items=[];let failed=!S.hero;
+    if(S.hero)for(const [id,count] of drops){if(addInventoryItem(S.hero,id,count))items.push({item:questLootItem(id),count});else failed=true;}
+    return {items,failed};
+  }
+  function dmReceipt(state){
+    const r=state&&dungeonRoomReceipts.get(state);if(!r||!r.loot)return '';
+    return questItemReceiptHtml(r.loot.items)+(r.loot.failed?'<p role="alert">Не удалось выдать предмет босса.</p>':'')+(r.saved?'':'<p role="alert">Не удалось сохранить добычу. Не закрывайте вкладку.</p>');
+  }
 
   function enterFreeDeadmines() {
     if (!S.hero || S.walk || S.amb || run || playing || tavBusy || !$('battle').hidden) return false;
@@ -133,7 +140,7 @@
     if (changed) save();
     document.getElementById('free-deadmines-entry')?.remove();
   }
-  function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(run.dk!=='deadmines'){B.endRoom(run,state);return null;}if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);const receipt={xp:0,saved:true,loot:null};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length;B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(state.encounter);run.dmLootReady=true;run.loot.splice(before);if(receipt.loot.item)run.loot.push({room:state.encounter,item:receipt.loot.item.name,itemId:receipt.loot.item.id});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}return receipt;}
+  function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);const receipt={xp:0,saved:true,loot:null,money:0};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length,drop=B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(drop.items);receipt.money=drop.money;run.dmLootReady=true;run.loot.splice(before);for(const got of receipt.loot.items)run.loot.push({room:state.encounter,itemId:got.item.id,count:got.count});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}return receipt;}
   function startBattle() {
     clearTimeout(autoTimer);
     if (S.amb) { run = null; lines = []; beginBattle('ambush', null); return; }
