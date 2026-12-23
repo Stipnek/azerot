@@ -1,0 +1,15 @@
+'use strict';
+// Classic spell sounds for PLAN item 7 (scripts/build_classic_spell_sounds.py): every ability has a sound or is listed as silent, every file is there.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const B = require('./lib_engine_load.cjs')();
+const D = require('./data/classic-spell-sounds.json'), dir = path.join(__dirname, '../src/assets/audio/spells');
+Object.keys(B.SKILLS).forEach(k => assert.ok(D.skills[k] || D.silent.includes(k), k + ': no sound and not listed as silent (run scripts/build_classic_spell_sounds.py)'));
+const EV = ['precast', 'cast', 'missile', 'impact', 'aura', 'channel', 'area'], used = new Set();
+[...Object.values(D.skills).map(x => x.sounds), ...Object.values(D.creatures)].forEach(s => Object.entries(s).forEach(([e, v]) => { assert.ok(EV.includes(e), e); assert.ok(v.length); v.forEach(f => used.add(String(f))); }));
+const disk = fs.readdirSync(dir).map(f => f.replace('.ogg', '')).sort();
+assert.deepEqual(disk, [...used].sort(), 'files on disk are exactly the used ones'); assert.deepEqual(Object.keys(D.files).sort(), disk);
+disk.forEach(f => { assert.equal(fs.readFileSync(path.join(dir, f + '.ogg')).subarray(0, 4).toString(), 'OggS', f); assert.ok(D.files[f] > 0, f); });
+assert.deepEqual(D.skills.holylight.sounds.impact, [569383], 'Holy Light: the file the game already plays');
+console.log('Spell sounds: ' + Object.keys(D.skills).length + ' abilities, ' + D.silent.length + ' silent, ' + Object.keys(D.creatures).length + ' creature spells, ' + disk.length + ' files.');
