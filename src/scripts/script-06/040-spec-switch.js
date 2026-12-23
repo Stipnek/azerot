@@ -35,11 +35,13 @@
       + '.az-spec-cast small{font:12px Arial,sans-serif}.az-spec-cast button{min-width:44px;min-height:44px;border:1px solid #8c7047;border-radius:6px;background:#3a1208;color:#f2ca83;font:bold 14px Arial,sans-serif;cursor:pointer}';
     document.head.append(s);
   }
+  /* Спеки в порядке веток Classic; «Сила зверя» друида — два спека на одну ветку: медведь и кошка. */
+  function specTreeOrder() { return (typeof HERO_TREES !== 'undefined' && HERO_TREES[S.main] || []).reduce(function (a, r) { return a.concat(r[0] === 'feral' ? ['bear', 'cat'] : r[0]); }, []); }
   function specSelectorHtml(where) {
     if (!specSwitchAllowed()) return '';
     specSelectorStyle();
     const c = B.CLASSES[S.main], active = specKey('me'), hero = where === 'hero', book = where === 'book';
-    const order = (typeof HERO_TREES !== 'undefined' && HERO_TREES[S.main] || []).map(function (r) { return r[0]; }).filter(function (k) { return c.specs[k]; });
+    const order = specTreeOrder().filter(function (k) { return c.specs[k]; });
     const keys = order.concat(Object.keys(c.specs).filter(function (k) { return order.indexOf(k) === -1; })); /* порядок веток Classic, как в окне талантов */
     if (specPick === active || !c.specs[specPick]) specPick = null;
     const busy = !!specCast;

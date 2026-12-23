@@ -187,8 +187,8 @@ const SPR = {};
       const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
       t.sh.style.left = p + '%'; t.sh.style.width = (sh ? Math.min(100 - p, sh.amt / u.maxHp * 100) : 0) + '%';
       if (t.mp) t.mp.style.width = Math.max(0, u.mana / u.maxMana * 100) + '%';
-      if (t.rp) { const value = Math.max(0, Math.min(u.maxRage, Number.isFinite(u.rage) ? u.rage : 0)); t.rp.style.width = (value / u.maxRage * 100) + '%'; t.rp.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.rp.parentElement.title = 'Ярость ' + Math.floor(value) + ' / ' + u.maxRage + ' — накапливается от ударов, расходуется умениями'; }
-      if (t.ep) { const value = Math.max(0, Math.min(u.maxEnergy, Number.isFinite(u.energy) ? u.energy : 0)); t.ep.style.width = (value / u.maxEnergy * 100) + '%'; t.ep.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.ep.parentElement.title = 'Энергия ' + Math.floor(value) + ' / ' + u.maxEnergy + ' — тратится на умения'; }
+      if (t.rp) { const value = Math.max(0, Math.min(u.maxRage, Number.isFinite(u.rage) ? u.rage : 0)); t.rp.parentElement.hidden = !u.maxRage; /* друид вне облика */ t.rp.style.width = (u.maxRage ? value / u.maxRage * 100 : 0) + '%'; t.rp.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.rp.parentElement.title = 'Ярость ' + Math.floor(value) + ' / ' + u.maxRage + ' — накапливается от ударов, расходуется умениями'; }
+      if (t.ep) { const value = Math.max(0, Math.min(u.maxEnergy, Number.isFinite(u.energy) ? u.energy : 0)); t.ep.parentElement.hidden = !u.maxEnergy; t.ep.style.width = (u.maxEnergy ? value / u.maxEnergy * 100 : 0) + '%'; t.ep.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.ep.parentElement.title = 'Энергия ' + Math.floor(value) + ' / ' + u.maxEnergy + ' — тратится на умения'; }
       if (t.cp) t.cp.textContent = '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp);
       t.el.classList.toggle('dead', hp <= 0);
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');

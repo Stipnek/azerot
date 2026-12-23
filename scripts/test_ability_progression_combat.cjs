@@ -26,7 +26,7 @@ for (const [cls, c] of Object.entries(B.CLASSES)) {
     // TALENT-03: companions also get ability talents from their automatic line; a main without a saved allocation gets none.
     const R = B.specTalents.rules(cls, spec);
     const talentActives = (level, isMain) => R && !isMain ? R.actives(R.line(level)) : [];
-    const expected = (level, isMain) => { const kit = def.skills.filter(id => rules[cls + ':' + spec][id] <= level); return kit.concat(talentActives(level, isMain).filter(id => !kit.includes(id))); };
+    const expected = (level, isMain) => { if (cls === 'druid' && (spec === 'bear' || spec === 'cat') && level < 10) return B.neutralTraining.active('druid', level); /* no forms before 10: the caster's training kit (Э7) */ const kit = def.skills.filter(id => rules[cls + ':' + spec][id] <= level); const all = kit.concat(talentActives(level, isMain).filter(id => !kit.includes(id))), form = cls === 'druid' && (spec === 'bear' ? 'bearform' : spec === 'cat' && (level < 20 ? 'bearform' : 'catform')); return !form || all.includes(form) ? all : all.concat(form); /* the form itself comes with the spec */ };
     for (const mainLevel of [1, 30]) {
       for (const companionLevel of [1, 4, 5, 8, 9, 14, 15, 19, 20, 29, 30]) {
         const state = B.createBattle({

@@ -26,7 +26,7 @@
   function rangedHero(h) {
     if (h.cls === 'hunter') return h.spec !== 'surv';
     if (h.cls === 'mage' || h.cls === 'priest' || h.cls === 'warlock') return true;
-    return h.cls === 'druid' && (h.neutralTraining || h.spec === 'balance' || h.spec === 'resto');
+    return h.cls === 'druid' && !h.beast;
   }
   /* Шаг 3б (владелец 2026-12-03, «готов попробовать»): модель дистанции без координат. Враг ближнего боя помнит, с кем он вплотную (e.near).
      Бойцы ближнего боя и питомцы подходят к врагу сами; к герою дальнего боя (rangedHero) враг тратит ход на «Сближение» — в начале боя отряда

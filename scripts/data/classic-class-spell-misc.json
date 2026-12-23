@@ -6144,6 +6144,33 @@
     }
    ]
   },
+  "5487": {
+   "durationMs": -1,
+   "castMs": "1",
+   "rangeIndex": "1",
+   "effects": [
+    {
+     "EffectIndex": "0",
+     "Effect": "6",
+     "EffectAura": "36",
+     "EffectBasePoints": "-1",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "5"
+    },
+    {
+     "EffectIndex": "1",
+     "Effect": "6",
+     "EffectAura": "77",
+     "EffectBasePoints": "-1",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "17"
+    }
+   ]
+  },
   "5500": {
    "durationMs": -1,
    "castMs": "1",
@@ -7754,6 +7781,33 @@
     }
    ]
   },
+  "6795": {
+   "durationMs": 3000,
+   "castMs": "1",
+   "rangeIndex": "2",
+   "effects": [
+    {
+     "EffectIndex": "0",
+     "Effect": "114",
+     "EffectAura": "0",
+     "EffectBasePoints": "0",
+     "EffectDieSides": "0",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "0"
+    },
+    {
+     "EffectIndex": "1",
+     "Effect": "6",
+     "EffectAura": "11",
+     "EffectBasePoints": "0",
+     "EffectDieSides": "0",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "0"
+    }
+   ]
+  },
   "6798": {
    "durationMs": 3000,
    "castMs": "1",
@@ -7801,6 +7855,23 @@
      "Effect": "328",
      "EffectAura": "0",
      "EffectBasePoints": "0",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "0"
+    }
+   ]
+  },
+  "6807": {
+   "durationMs": 0,
+   "castMs": "1",
+   "rangeIndex": "2",
+   "effects": [
+    {
+     "EffectIndex": "0",
+     "Effect": "58",
+     "EffectAura": "0",
+     "EffectBasePoints": "17",
      "EffectDieSides": "1",
      "EffectAuraPeriod": "0",
      "EffectTriggerSpell": "0",
@@ -18189,6 +18260,43 @@
     }
    ]
   },
+  "16857": {
+   "durationMs": 40000,
+   "castMs": "1",
+   "rangeIndex": "4",
+   "effects": [
+    {
+     "EffectIndex": "0",
+     "Effect": "6",
+     "EffectAura": "22",
+     "EffectBasePoints": "-176",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "1"
+    },
+    {
+     "EffectIndex": "1",
+     "Effect": "6",
+     "EffectAura": "41",
+     "EffectBasePoints": "-1",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "6"
+    },
+    {
+     "EffectIndex": "2",
+     "Effect": "6",
+     "EffectAura": "41",
+     "EffectBasePoints": "-1",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "5"
+    }
+   ]
+  },
   "16914": {
    "durationMs": 10000,
    "castMs": "1",
@@ -18212,6 +18320,33 @@
      "EffectDieSides": "1",
      "EffectAuraPeriod": "0",
      "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "0"
+    }
+   ]
+  },
+  "16979": {
+   "durationMs": 0,
+   "castMs": "1",
+   "rangeIndex": "95",
+   "effects": [
+    {
+     "EffectIndex": "0",
+     "Effect": "96",
+     "EffectAura": "0",
+     "EffectBasePoints": "0",
+     "EffectDieSides": "0",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "0"
+    },
+    {
+     "EffectIndex": "1",
+     "Effect": "64",
+     "EffectAura": "0",
+     "EffectBasePoints": "0",
+     "EffectDieSides": "0",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "19675",
      "EffectMiscValue_0": "0"
     }
    ]
@@ -24491,6 +24626,53 @@
      "EffectAuraPeriod": "0",
      "EffectTriggerSpell": "24844",
      "EffectMiscValue_0": "0"
+    }
+   ]
+  },
+  "24858": {
+   "durationMs": -1,
+   "castMs": "1",
+   "rangeIndex": "1",
+   "effects": [
+    {
+     "EffectIndex": "0",
+     "Effect": "6",
+     "EffectAura": "36",
+     "EffectBasePoints": "-1",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "31"
+    },
+    {
+     "EffectIndex": "1",
+     "Effect": "6",
+     "EffectAura": "77",
+     "EffectBasePoints": "-1",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "17"
+    },
+    {
+     "EffectIndex": "2",
+     "Effect": "64",
+     "EffectAura": "0",
+     "EffectBasePoints": "-1",
+     "EffectDieSides": "1",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "24907",
+     "EffectMiscValue_0": "0"
+    },
+    {
+     "EffectIndex": "3",
+     "Effect": "6",
+     "EffectAura": "10",
+     "EffectBasePoints": "0",
+     "EffectDieSides": "0",
+     "EffectAuraPeriod": "0",
+     "EffectTriggerSpell": "0",
+     "EffectMiscValue_0": "72"
     }
    ]
   },

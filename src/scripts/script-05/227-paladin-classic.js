@@ -147,7 +147,7 @@
   function paladinBlessRole(x) {
     if (x.role === 'heal') return 'mana';
     if (x.cls === 'mage' || x.cls === 'warlock' || x.cls === 'priest') return 'mana';
-    if (x.cls === 'druid' && (x.neutralTraining || x.spec === 'balance' || x.spec === 'resto')) return 'mana';
+    if (x.cls === 'druid' && !x.beast) return 'mana';
     return 'phys';
   }
   function paladinBlessFor(st, h, x) {

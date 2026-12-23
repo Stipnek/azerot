@@ -76,7 +76,7 @@ ok('hunter: shoots with the ranged weapon and ranged attack power (2 x level + 2
 
 ok('cat and bear: weapon damage replaced by level x 0.85-1.25 per second of the form speed (CalculateMinMaxDamage)', () => {
   const c = battle({ cls: 'druid', spec: 'cat', level: 30, race: 'nelf' }).heroes[0], ap = c.classic.ap;
-  const s = C.baseStats('nelf', 'druid', 30); assert.equal(ap, s.str * 2 + s.agi - 20, 'cat AP without Predatory Strikes');
+  assert.equal(ap, c.classic.stats.str * 2 + c.classic.stats.agi - 20 + C.rankAmount(B.CLASSIC_SPELLS.catform.ranks[0].ap, 30) + 1.5 * 30, 'cat AP: strength, agility, the bonus of Cat Form and Predatory Strikes 3/3 of the companion line');
   near(hit(c, { auto: true }, 0), (30 * 0.85 + ap / 14) * 6, 'cat: speed 1.0, six swings');
   near(hit(c, {}, 1), 30 * 1.25 * 2.4 + ap / 14 * 2.4, 'cat ability: normalized unarmed 2.4');
   const b = battle({ cls: 'druid', spec: 'bear', level: 30, race: 'nelf' }).heroes[0];

@@ -1,6 +1,6 @@
 {
  "class": "druid",
- "note": "Classic talent window data (druid 1.12, Э7). The Balance and Restoration trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). The Feral Combat tree joins with bear and cat (part 2). Layout and icons: scripts/data/classic-druid-talents.json (Talent and TalentTab tables of the Classic Era client via wago.tools, icons from Wowhead Classic tooltips); backgrounds 283/282 and 36x36 icons from wow.zamimg.com like the other classes. Furor and Improved Enrage (Restoration) are shown but not available.",
+ "note": "Classic talent window data (druid 1.12, Э7). The trees are live through B.specTalents (ids, ranks, names, prerequisites and tiers come from the engine, 240-spec-talents.js; this file only places nodes and icons; tree ids equal spec keys). The Feral Combat tree serves two specs, bear and cat (same ids in both rules). Layout and icons: scripts/data/classic-druid-talents.json (Talent and TalentTab tables of the Classic Era client via wago.tools, icons from Wowhead Classic tooltips); backgrounds 283/281/282 and 36x36 icons from wow.zamimg.com like the other classes. Furor and Improved Enrage (Restoration) are shown but not available.",
  "trees": [
   {
    "id": "balance",
@@ -103,6 +103,110 @@
      "row": 7,
      "col": 2,
      "icon": "spell_nature_forceofnature"
+    }
+   ]
+  },
+  {
+   "id": "feral",
+   "name": "Сила зверя",
+   "background": 281,
+   "live": "specTalents",
+   "nodes": [
+    {
+     "id": "ferocity",
+     "row": 1,
+     "col": 2,
+     "icon": "ability_hunter_pet_hyena"
+    },
+    {
+     "id": "feralaggr",
+     "row": 1,
+     "col": 3,
+     "icon": "classic_ability_druid_demoralizingroar"
+    },
+    {
+     "id": "feralinstinct",
+     "row": 2,
+     "col": 1,
+     "icon": "ability_ambush"
+    },
+    {
+     "id": "brutalimpact",
+     "row": 2,
+     "col": 2,
+     "icon": "ability_druid_bash"
+    },
+    {
+     "id": "thickhide",
+     "row": 2,
+     "col": 3,
+     "icon": "inv_misc_pelt_bear_03"
+    },
+    {
+     "id": "felineswift",
+     "row": 3,
+     "col": 1,
+     "icon": "spell_nature_spiritwolf"
+    },
+    {
+     "id": "bearcharge",
+     "row": 3,
+     "col": 2,
+     "icon": "ability_hunter_pet_bear"
+    },
+    {
+     "id": "sharpclaws",
+     "row": 3,
+     "col": 3,
+     "icon": "inv_misc_monsterclaw_04"
+    },
+    {
+     "id": "impshred",
+     "row": 4,
+     "col": 1,
+     "icon": "spell_shadow_vampiricaura"
+    },
+    {
+     "id": "predatory",
+     "row": 4,
+     "col": 2,
+     "icon": "ability_hunter_pet_cat"
+    },
+    {
+     "id": "bloodfrenzy",
+     "row": 4,
+     "col": 3,
+     "icon": "ability_ghoulfrenzy"
+    },
+    {
+     "id": "primalfury",
+     "row": 4,
+     "col": 4,
+     "icon": "ability_racial_cannibalize"
+    },
+    {
+     "id": "savagefury",
+     "row": 5,
+     "col": 1,
+     "icon": "ability_druid_ravage"
+    },
+    {
+     "id": "feralfire",
+     "row": 5,
+     "col": 3,
+     "icon": "spell_nature_faeriefire"
+    },
+    {
+     "id": "heart",
+     "row": 6,
+     "col": 2,
+     "icon": "spell_holy_blessingofagility"
+    },
+    {
+     "id": "leaderpack",
+     "row": 7,
+     "col": 2,
+     "icon": "spell_nature_unyeildingstamina"
     }
    ]
   },

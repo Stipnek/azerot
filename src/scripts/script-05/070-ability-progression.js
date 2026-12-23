@@ -17,10 +17,8 @@
     'paladin:holy': { holylight: 1, crusader: 1, judgement: 4, bmight: 4, divprot: 6, sealcrusader: 6, hoj: 8, purify: 8, layhands: 10, bprot: 10, bwisdom: 14, rf: 16, bfreedom: 18, exorcism: 20, flash: 20, sealjustice: 22, turnundead: 24, bsalv: 26, seallight: 30, divshield: 34, sealwisdom: 38, blight: 40, cleanse: 42, hammer: 44, bsacrifice: 46, holywrath: 50, shadowaura: 52 },
     'paladin:prot': { holylight: 1, crusader: 1, judgement: 4, bmight: 4, divprot: 6, sealcrusader: 6, hoj: 8, purify: 8, layhands: 10, bprot: 10, bwisdom: 14, rf: 16, bfreedom: 18, exorcism: 20, flash: 20, sealjustice: 22, turnundead: 24, bsalv: 26, seallight: 30, divshield: 34, sealwisdom: 38, blight: 40, cleanse: 42, hammer: 44, bsacrifice: 46, holywrath: 50, fireaura: 58 },
     'paladin:ret': { holylight: 1, crusader: 1, judgement: 4, bmight: 4, divprot: 6, sealcrusader: 6, hoj: 8, purify: 8, layhands: 10, bprot: 10, bwisdom: 14, rf: 16, bfreedom: 18, exorcism: 20, flash: 20, sealjustice: 22, turnundead: 24, bsalv: 26, seallight: 30, divshield: 34, sealwisdom: 38, blight: 40, cleanse: 42, hammer: 44, bsacrifice: 46, holywrath: 50, frostaura: 55 },
-    'druid:bear': { maul: 1, swipe: 1, htouch: 1, roar: 23, regen: 30 },
-    'druid:cat': { shred: 1, bite: 1, htouch: 1, rake: 23, rip: 30 },
-    /* Друид 1.12 (Э7): умения тренера Classic по уровню (DRUID_TRAINER в 010); медведь и кошка — часть 2. */
-    'druid:balance': druidUnlocks(), 'druid:resto': druidUnlocks(),
+    /* Друид 1.12 (Э7): умения тренера Classic по уровню одинаково у всех спеков (DRUID_TRAINER в 010). */
+    'druid:bear': druidUnlocks(), 'druid:cat': druidUnlocks(), 'druid:balance': druidUnlocks(), 'druid:resto': druidUnlocks(),
     /* Шаг 4 (CLASS-01): жрец — умения тренера Classic по своему уровню, одинаково у всех спеков (PRIEST_TRAINER в 225-priest-classic.js);
        Святая нова, Пытка разума, Объятия вампира, Придание сил и др. — только талантами. */
     'priest:holy': { lesserheal: 1, smiteh: 1, pwf: 1, swp: 4, pws: 6, renew: 8, fade: 8, mindblast: 10, pscream: 14, pheal: 16, flashheal: 20, holyfire: 20, prayer: 30, curedisease: 14, dispelmagic: 18, shackle: 20, mindcontrol: 30, abolishdisease: 32, greatheal: 40 },

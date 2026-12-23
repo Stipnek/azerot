@@ -89,7 +89,7 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   has(dr, /kind: 'dot', mult: P\[s\]\.o, sec: r\.dur/, 'moonfire and insect swarm: the whole over part across the rank duration'); assert.equal(PARTS.moonfire.o, 1); assert.equal(PARTS.insectswarm.o, 1);
   has(dr, /healOut\(s, x, h\.healPow \* P\[s\]\.h\)/, 'direct heals'); assert.equal(PARTS.regrowth.h, 1); assert.equal(PARTS.regrowth.o, 1); assert.equal(PARTS.rejuv.o, 1);
   assert.equal(PARTS.missiles.d, 2.0); /* Э7: the training mage casts with the mage AI too (226); missiles 2.0 over the ticks checked above */
-  has(ai, /mul: \{ holylight: [\d.]+, htouch: 1\.8 \}/, 'off-heal Healing Touch 1.8'); assert.equal(PARTS.htouch.h, 1.8);
+  assert.equal(PARTS.htouch.h, 1.8); /* direct heals of the druid: healPow x P[s].h, checked above */
   for (const [k, m] of [['smiteh', '1.2'], ['mindblast', '1.7'], ['holyfire', '2.0']]) { has(pr, new RegExp("hit\\('" + k + "', t, " + num(m) + '\\)'), k); assert.equal(PARTS[k].d, Number(m)); }
   has(pr, /kind: 'dot', mult: 0\.8, turns: 3, src: h\.id, name: SKILLS\.holyfire/, 'holy fire 3 x 0.8'); near(PARTS.holyfire.o, 2.4, 'holy fire');
   has(pr, /n = 3 \+ \(T\.impswp \|\| 0\)[^\n]*kind: 'dot', mult: 0\.5, turns: n/, 'pain 3 x 0.5'); assert.equal(PARTS.swp.o, 1.5);

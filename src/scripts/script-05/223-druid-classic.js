@@ -1,7 +1,7 @@
-  /* Друид по Classic 1.12 (Э7), часть 1: основа, Баланс и Исцеление. Образцы — маг (226) и жрец (225): умения тренера одинаковы у всех спеков и до
+  /* Друид по Classic 1.12 (Э7), основа, Баланс и Исцеление. Образцы — маг (226) и жрец (225): умения тренера одинаковы у всех спеков и до
      10 ур. без спека (DRUID_TRAINER, 010), числа — ранги Classic (src/generated/classic-spells.json, SPELL_CHAINS и druid_numbers в
      scripts/build_classic_data.py), таланты — 240 (DRUID_BALANCE, DRUID_RESTO), их действие — здесь. Источники и список умений без применения —
-     docs/evidence/stat-01-druid-2026-12-23.md. Медведь и кошка до части 2 целиком на прежних правилах (150): druidClassic(h) для них — false.
+     docs/evidence/stat-01-druid-2026-12-23.md. Медведь и кошка — 221-druid-feral.js.
      Адаптации к автобою (правило 15 плана, раздел «Адаптации Classic»):
      — Знак дикой природы на отряд и Шипы на танка (танка нет — на себя) — весь бой с начала, без маны и хода (перебаф «а», как Чародейский
        интеллект); Знаки двух друидов не складываются (Classic);
@@ -19,7 +19,7 @@
     omenPpm: 2, /* Знамение ясности 16864: MaNGOS Zero spell_proc_event, ppmRate 2 */
     nature: ['wrath', 'entangle', 'hibernate', 'htouch', 'regrowth'], /* Природная стремительность 17116: заклинания природы с чтением меньше 10 с */
     moonglow: ['moonfire', 'starfire', 'wrath', 'htouch', 'regrowth', 'rejuv'], vengeance: ['starfire', 'moonfire', 'wrath'] };
-  function druidClassic(h) { return !!h && h.cls === 'druid' && !h.pet && !h.dummy && (!!h.neutralTraining || (h.spec !== 'bear' && h.spec !== 'cat')); }
+  function druidClassic(h) { return !!h && h.cls === 'druid' && !h.pet && !h.dummy; }
   function druidRank(h, s) { return classicRankOf(h, s); }
   function druidEff(h, kind) { return h.effects && h.effects.find(function (f) { return f.kind === kind && f.src === h.id; }); }
   /* Цена с талантами: Ясность мысли — бесплатно, Лунное сияние −3% за ранг, Мирный дух −2%, Прирожденный оборотень −10% (облик). */
@@ -29,7 +29,7 @@
     const T = h.wt || {}; let m = 1;
     if (T.moonglow && DRUID_CLASSIC.moonglow.indexOf(skill) !== -1) m -= 0.03 * T.moonglow;
     if (T.tranqspirit && (skill === 'htouch' || skill === 'tranq')) m -= 0.02 * T.tranqspirit;
-    if (T.natshape && skill === 'moonkin') m -= 0.10 * T.natshape;
+    if (T.natshape && DRUID_FORMS[skill]) m -= 0.10 * T.natshape;
     return c * m;
   }
   /* Время чтения (castSeconds, 130): Улучшенный гнев, звездный огонь и целительное прикосновение −0,1 с за ранг; Благоволение природы −0,5 с
@@ -50,6 +50,8 @@
     const T = src.wt || {}, s = opt.skill;
     if (opt.refl) return 1;
     if (opt.auto) return 1 + 0.02 * (T.natweapons || 0);
+    if (FERAL_CLASSIC.savage.indexOf(s) !== -1) return 1 + 0.10 * (T.savagefury || 0); /* Бешеное неистовство */
+    if (s === 'bite') return 1 + 0.03 * (T.feralaggr || 0); /* Звериная агрессия */
     return (T.moonfury && DRUID_CLASSIC.vengeance.indexOf(s) !== -1 ? 1 + 0.02 * T.moonfury : 1) * (s === 'moonfire' ? 1 + 0.02 * (T.impmoonfire || 0) : 1);
   }
   /* Отмщение: бонус крита Звездного огня, Лунного огня и Гнева +20% за ранг (×1,5 → до ×2). */
@@ -88,6 +90,7 @@
   /* Облики (механика, общая для всех обликов): h.form — облик, эффект 'form' — значок. Облик лунного совуха 24858: броня вещей +360%, крит
      заклинаний отряда +3% (аура 24907). Выход бесплатен (Classic). */
   function druidFormOn(st, h, form) {
+    if (form !== 'moonkin') return beastFormOn(st, h, form); /* медведь и кошка (221) */
     const r = druidRank(h, form), add = Math.round((h.classic && h.classic.itemArmor || 0) * (r.itemArmor || 0) / 100);
     h.form = form; h.armorValue = (h.armorValue || 0) + add;
     addEffect(h, { kind: 'form', form: form, armor: add, turns: 999, permanent: true, src: h.id, name: SKILLS[form].name, icon: SKILLS[form].icon, desc: 'броня вещей +' + r.itemArmor + '%, доступны только заклинания Баланса' });
@@ -95,11 +98,11 @@
   }
   function druidFormOff(st, h) {
     const f = druidEff(h, 'form'); if (!h.form || !f) return;
-    h.armorValue -= f.armor; h.form = null; h.effects = h.effects.filter(function (x) { return x !== f; });
+    h.armorValue -= f.armor; h.form = null; if (f.mods) { beastFormOff(h, f); beastPackOff(st, h); } h.effects = h.effects.filter(function (x) { return x !== f; });
     st.heroes.forEach(function (x) { x.effects = x.effects.filter(function (y) { return !(y.kind === 'spellcrit' && y.src === h.id); }); });
     emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ' выходит из облика: «' + f.name + '»', 'info');
   }
-  /* Начало боя (после талантов, 110): Знак дикой природы на отряд (один — высший ранг с талантом), Шипы, лечение, таланты, Облик лунного совуха. */
+  /* Начало боя (после талантов, 110): Знак дикой природы на отряд (один — высший ранг с талантом), Шипы, лечение, таланты, облик. */
   function druidClassicSetup(st) {
     const druids = st.heroes.filter(druidClassic); if (!druids.length) return;
     const party = st.heroes.filter(function (x) { return !x.pet && !x.dummy; });
@@ -124,7 +127,7 @@
       const on = party.find(function (x) { return x.role === 'tank'; }) || th, n = druidThorns(th);
       on.effects.push({ kind: 'reflect', meleeOnly: true, flat: n, school: 'nature', turns: 999, permanent: true, src: th.id, name: SKILLS.thorns.name, icon: SKILLS.thorns.icon, desc: 'ударивший получает ' + n + ' урона силами природы за удар' });
     }
-    druids.forEach(function (h) { if (h.skills.indexOf('moonkin') !== -1) druidFormOn(st, h, 'moonkin'); });
+    druids.forEach(function (h) { feralSetup(st, h); if (h.skills.indexOf('moonkin') !== -1) druidFormOn(st, h, 'moonkin'); });
   }
   /* Гнев деревьев на враге: корни и урон ранга r (у Природного захвата — его ранг); босса корни не держат (addEffect), урон идёт. */
   function druidRoots(st, h, e, r) {
@@ -152,10 +155,10 @@
      прогнозу healNeedy; боец — союзник ниже 40%) → снятие яда и проклятия → Озарение → враг вплотную (Гнев деревьев, Природный захват) → Спячка →
      урон: Волшебный огонь, Гроза (трое и больше), Рой насекомых, Лунный огонь, затем Гнев или Звездный огонь — что сильнее за секунду чтения. */
   function druidTurn(st, h) {
-    const foes = alive(st.enemies); if (!foes.length) return; if (!h.turnStep) h.drTurn = (h.drTurn || 0) + 1;
+    const foes = alive(st.enemies); if (!foes.length) return; if (!h.turnStep && !h.beast) h.drTurn = (h.drTurn || 0) + 1;
     const T = h.wt || {}, healer = !h.neutralTraining && h.role === 'heal', t = focusEnemy(st), P = CLASSIC_SPELL_PARTS;
     const allies = alive(st.heroes).filter(function (x) { return !x.dummy || healer; }), others = allies.filter(function (x) { return x !== h && !x.pet && !x.dummy; });
-    const has = function (s) { return h.skills.indexOf(s) !== -1; }, R = function (s) { return druidRank(h, s); };
+    const has = function (s) { return h.skills.indexOf(s) !== -1 && (!h.beast || FERAL_CLASSIC.human.indexOf(s) !== -1); }, R = function (s) { return druidRank(h, s); };
     const know = function (s) {
       if (!has(s) || h.cd[s]) return false;
       const c = druidManaCost(h, s); if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }

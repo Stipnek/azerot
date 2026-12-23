@@ -6,12 +6,12 @@
     if (h.cls === 'hunter' && !h.pet && !h.dummy) return hunterTurn(st, h); /* охотник 1.12 (Э7): один ИИ на все спеки и учебный набор (228-hunter-classic.js) */
     if (h.cls === 'mage' && !h.pet && !h.dummy) return mageTurn(st, h); /* маг 1.12 (Э7): один ИИ на все спеки и учебный набор (226-mage-classic.js) */
     if (isRogue(h)) return rogueTurn(st, h); /* разбойник 1.12 (Э7): один ИИ на все спеки и учебный набор (224-rogue-classic.js) */
-    if (druidClassic(h)) return druidTurn(st, h); /* друид 1.12 (Э7): Баланс, Исцеление и друид до 10 ур. (223-druid-classic.js); медведь и кошка — часть 2 */
+    if (druidClassic(h)) return h.beast ? feralTurn(st, h) : druidTurn(st, h); /* друид 1.12 (Э7): медведь и кошка — 221-druid-feral.js, заклинатель и лекарь — 223-druid-classic.js */
     return heroActCore(st, h);
   }
   /* Подлечивание не-лекарем (владелец 2026-12-05: «если он не хил, но может хилить … видит, что кто-то проседает, накидывает на него хил,
      чтобы сохранить команду»). Как в Classic, Свет небес у паладина и Целительное прикосновение у друида — с 1 уровня в любом спеке.
-     Сила лечения не-лекаря — от силы лечения спека-лекаря ×0,7 (как самолечение жреца Тьмы); жрец подлечивает в priestTurn. */
+     Сила лечения паладина не-лекаря — от силы лечения спека-лекаря ×0,7 (как самолечение жреца Тьмы); лечат priestTurn, paladinTurn, druidTurn. */
   /* Владелец 2026-12-09/10: лекарь просчитывает урон до своего следующего хода. Очередь ходов (turnOrder) — до хода лекаря: каждый враг,
      который успеет ходить (не оглушён, не подходит), бьёт свою цель на оценку удара (атака, слабость, броня, стойка, разница уровней, ×margin
      на разброс и криты); тики вражеских DoT на героях. Лечить нужно, если по прогнозу союзник окажется ниже HEAL_AI.pct ХП (щит учтён);
@@ -42,7 +42,7 @@
   /* Доля ХП союзника к следующему ходу лекаря по прогнозу (щит поглощает). */
   function healAfter(x, inc) { const sh = x.effects.reduce(function (a, f) { return a + (f.kind === 'shield' ? f.amt || 0 : 0); }, 0); return (x.hp + sh - Math.max(0, (inc[x.id] || 0))) / x.maxHp; }
   function healNeedy(st, h, list) { const inc = healForecast(st, h); return list.filter(function (x) { return x.hp > 0 && healAfter(x, inc) < HEAL_AI.pct; }).sort(function (a, b) { return healAfter(a, inc) - healAfter(b, inc); }).map(function (x) { return { x: x, after: healAfter(x, inc), inc: inc[x.id] || 0 }; }); }
-  const OFF_HEAL = { pct: 0.4, ddHeal: 0.7, spec: { paladin: 'holy', druid: 'resto' }, mul: { holylight: 2.2, htouch: 1.8 } };
+  const OFF_HEAL = { pct: 0.4, ddHeal: 0.7, spec: { paladin: 'holy' }, mul: { holylight: 2.2 } };
   function offHealSetup(st, opts) {
     st.heroes.forEach(function (h, i) {
       if (h.pet || h.dummy || h.role === 'heal' || h.healPow || !OFF_HEAL.spec[h.cls]) return;
@@ -50,15 +50,6 @@
       const p = opts.party[i] || {};
       h.healPow = heroStats(h.cls, OFF_HEAL.spec[h.cls], h.level, p.statBonuses).rawHeal * OFF_HEAL.ddHeal * (h.primaryMultiplier || 1);
     });
-  }
-  function offHealAct(st, h, ready) {
-    if (h.role === 'heal' || !h.healPow || h.pet || h.dummy || h.cls === 'paladin') return false; /* паладин подлечивает в paladinTurn */
-    if (h.cls === 'druid' && h.spec === 'bear' && alive(st.heroes).some(function (a) { return a.role === 'heal' && !a.pet && !a.dummy; })) return false; /* Classic: лечение — вне облика медведя; при лекаре в отряде танк не выходит из облика (владелец 2026-12-13: танк держит врагов своими умениями) */
-    const x = alive(st.heroes).filter(function (a) { return !a.dummy && !a.pet; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
-    if (!x || pct(x) >= OFF_HEAL.pct) return false;
-    const id = Object.keys(OFF_HEAL.mul).find(function (s) { return ready(s); }); if (!id) return false;
-    if (!use(st, h, id)) return false;
-    heal(st, h, x, h.healPow * OFF_HEAL.mul[id]); return true;
   }
   function heroActCore(st, h) {
     const foes = alive(st.enemies);
@@ -73,7 +64,6 @@
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return canPayRage(h, s) && canPayEnergy(h, s);
     };
-    if (offHealAct(st, h, sk)) return;
 
     switch (h.ai) {
       case 'paladin_holy':
@@ -106,14 +96,6 @@
         if (sk('crusader')) { use(st, h, 'crusader'); damage(st, h, t, 1.0); return; }
         return;
       }
-      case 'druid_bear': {
-        const looseB = foes.filter(function (e) { return e.aggro && e.aggro !== h.id; }).sort(function (a, b) { return b.atk - a.atk; })[0];
-        if (sk('regen') && pct(h) < 0.45) { if (!use(st, h, 'regen')) return; heal(st, h, h, h.maxHp * 0.01 * h.lastRageSpent, { noCrit: true }); return; }
-        if (sk('roar') && looseB) { if (!use(st, h, 'roar')) return; doTaunt(st, h, 'roar', looseB); return; }
-        if (multi && h.lastMainRageSkill !== 'swipe' && sk('swipe')) { if (!use(st, h, 'swipe')) return; aoe(st, h, 0.5, { threatBonus: 1.5 }); return; } /* не хватает ярости на Размах — Трёпка, а не ожидание */
-        if (sk('maul')) { if (!use(st, h, 'maul')) return; damage(st, h, tankTarget(st, h), 1.4, { threatBonus: 1.3 }); return; }
-        return;
-      }
       case 'priest_holy': {
         const hurt85 = alive(st.heroes).filter(function (x) { return pct(x) < 0.85; }).length;
         if (sk('prayer') && hurt85 >= 2) { use(st, h, 'prayer'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.65); }); return; }
@@ -137,16 +119,6 @@
         if (sk('mindblast')) { use(st, h, 'mindblast'); damage(st, h, t, 1.7); return; }
         if (sk('mindflay')) { use(st, h, 'mindflay'); channel(st, h, 'mindflay', function (f) { if (t.hp <= 0) return false; damage(st, h, t, 1.2 * f); }); return; }
         return;
-      case 'druid_cat': {
-        const ripOn = t.effects.some(function (f) { return f.bleed && f.name === 'Разорвать'; });
-        const rakeOn = t.effects.some(function (f) { return f.bleed && f.name === 'Глубокая рана'; });
-        if (h.cp >= 3 && (ripOn || h.cp >= 4 || pct(t) < 0.4) && energyBlocked(h, 'bite')) return;
-        if (h.cp >= 3 && sk('bite') && (ripOn || h.cp >= 4 || pct(t) < 0.4)) { const n = h.cp; if (!use(st, h, 'bite')) return; h.cp = 0; damage(st, h, t, 0.8 + 0.7 * n); return; }
-        if (sk('rip') && h.cp >= 3 && !ripOn && !bleedImmune(t)) { const n = h.cp; if (!use(st, h, 'rip')) return; h.cp = 0; addEffect(t, { kind: 'dot', bleed: true, mult: 0.10 * n, turns: 6, src: h.id, name: 'Разорвать', icon: '🦷' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        if (sk('rake') && !rakeOn && !bleedImmune(t)) { if (!use(st, h, 'rake')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 0.4); if (t.hp > 0) { addEffect(t, { kind: 'dot', bleed: true, mult: 0.35, turns: 4, src: h.id, name: 'Глубокая рана', icon: '🥀' }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
-        if (sk('shred')) { if (!use(st, h, 'shred')) return; h.cp = Math.min(h.maxCp, h.cp + 1); damage(st, h, t, 1.5); return; }
-        return;
-      }
     }
   }
 

@@ -17,17 +17,15 @@
   });
   Object.keys(MANA_COST).forEach(function (k) { SKILLS[k].mana = MANA_COST[k]; });
 
-  // Base Classic costs; Execute/Regeneration have explicit project adaptations.
+  // Base Classic costs; Execute has an explicit project adaptation.
   const PROT_CFG = Object.freeze({ heroicMultiplier: 1, revengeMultiplier: 1.2, reserve: 20, revengeTurns: 2, blockChance: 0.05, blockReduction: 0.30 });
   const RAGE_COST = Object.freeze({ charge: 0, heroicstrike: 15, revenge: 5, shieldslam: 20, taunt: 0, thunder: 20, wall: 0,
     mortal: 30, slam: 15, rend: 10, cleave: 20, execute: 15, bloodthirst: 30,
-    whirlwind: 25, deathwish: 10, maul: 15, swipe: 20, roar: 0, regen: 1, shieldblock: 10, concussion: 15, laststand: 0, piercinghowl: 10,
+    whirlwind: 25, deathwish: 10, maul: 15, swipe: 20, roar: 0, regen: 0, demoroar: 10, bearenrage: 0, bash: 10, challroar: 15, bearcharge: 5, shieldblock: 10, concussion: 15, laststand: 0, piercinghowl: 10,
     hamstring: 10, bloodrage: 0, sunder: 15, overpower: 5, demoshout: 10, mockingblow: 10, disarm: 20, retaliation: 0, intimshout: 25, challshout: 5, shieldbash: 10, intercept: 10, berserkerrage: 0, pummel: 10, recklessness: 0 });
   Object.keys(RAGE_COST).forEach(function (k) { SKILLS[k].rage = RAGE_COST[k]; });
-  SKILLS.regen.text = 'При ХП ниже 45%: до 30 ярости в здоровье, 1% максимума ХП за единицу.';
   function rageCostText(skill) {
     if (skill === 'execute') return 'от 15, весь запас';
-    if (skill === 'regen') return '1–30';
     return String(RAGE_COST[skill] || 0);
   }
   function canPayRage(h, skill) {
@@ -39,17 +37,16 @@
     if (!canPayRage(h, skill)) return null;
     if (h && h.integratedArms && skill === 'sweeping') return ARMS_PROTO.sweeping.rage;
     if (skill === 'execute') return h.rage;
-    if (skill === 'regen') return Math.min(30, h.rage);
     return (h.proto ? protoRageNeed(h, skill) : h.wt ? talentRageNeed(h, skill) : RAGE_COST[skill]) || 0;
   }
 
-  // Classic energy costs. The rogue's come with the ranks (classic-spells.json, test_rogue_classic). Ferocious Bite does not convert extra energy here.
+  // Classic energy costs. The rogue's come with the ranks (classic-spells.json, test_rogue_classic). The druid's cat: 221-druid-feral.js.
   const ENERGY_COST = Object.freeze({ sinister: 45, eviscerate: 35, backstab: 60, gouge: 45, evasion: 0, sprint: 0, sliceanddice: 25, sap: 65,
     kick: 25, garrote: 50, exposearmor: 25, feint: 20, ambush: 60, rupture: 25, vanish: 0, cheapshot: 60, kidneyshot: 25, blind: 30, riposte: 10,
     flurry: 25, adrenaline: 0, coldblood: 0, ghostlystrike: 40, preparation: 0, hemorrhage: 35, premeditation: 0,
-    shred: 60, rake: 40, rip: 30, bite: 35 });
+    shred: 60, rake: 40, rip: 30, bite: 35, claw: 45, ravage: 60, pounce: 50, cower: 20, tigersfury: 30, prowl: 0 });
   Object.keys(ENERGY_COST).forEach(function (k) { SKILLS[k].energy = ENERGY_COST[k]; });
-  function energyCost(h, skill) { return h.cls === 'rogue' ? rogueEnergyCost(h, skill) : ENERGY_COST[skill]; } /* таланты разбойника (224) */
+  function energyCost(h, skill) { return h.cls === 'rogue' ? rogueEnergyCost(h, skill) : ENERGY_COST[skill] - druidCostCut(h, skill); } /* таланты разбойника (224) и друида (221) */
   function canPayEnergy(h, skill) {
     if (!Object.prototype.hasOwnProperty.call(ENERGY_COST, skill)) return true;
     return !!h.maxEnergy && Number.isFinite(h.energy) && h.energy + 1e-9 >= energyCost(h, skill);

@@ -7,9 +7,17 @@
     if (cls === 'hunter' || cls === 'rogue' || (cls === 'druid' && (spec === 'bear' || spec === 'cat'))) return 'agility';
     return 'intellect';
   }
-  function resourceType(cls, spec) {
-    if (cls === 'warrior' || (cls === 'druid' && spec === 'bear')) return 'rage';
-    if (cls === 'rogue' || (cls === 'druid' && spec === 'cat')) return 'energy';
+  /* Облик зверя друида, который держит спек: медведь с 10 ур. (классовый квест Classic), кошка с 20 (тренер). Спек кошки на 10–19 дерётся
+     медведем, до 10 обликов нет — друид заклинатель. Без уровня — облик спека. Источники — 221-druid-feral.js. */
+  function druidBeast(cls, spec, level) {
+    if (cls !== 'druid' || (spec !== 'bear' && spec !== 'cat')) return null;
+    if (level === undefined) return spec;
+    return level < 10 ? null : spec === 'cat' && level >= 20 ? 'cat' : 'bear';
+  }
+  function resourceType(cls, spec, level) {
+    const beast = druidBeast(cls, spec, level);
+    if (cls === 'warrior' || beast === 'bear') return 'rage';
+    if (cls === 'rogue' || beast === 'cat') return 'energy';
     return 'mana';
   }
   function primaryStats(cls, spec, level, bonuses) {
@@ -47,18 +55,20 @@
     const r = classicRace(race, cls), b = CLASSIC.baseStats(r, cls, level), w = weapons || {};
     const add = function (k) { const v = Number(bonuses && bonuses[k]); return Number.isFinite(v) && v > 0 ? v : 0; };
     const stats = { str: b.str + add('strength'), agi: b.agi + add('agility'), sta: b.sta + add('stamina'), int: b.int + add('intellect'), spi: b.spi + add('spirit') };
-    const form = cls === 'druid' && (spec === 'cat' || spec === 'bear') ? spec : null;
-    return {
+    const form = druidBeast(cls, spec, level), out = {
       race: r, stats: stats, form: form,
       hp: CLASSIC.health(cls, level, stats.sta),
       armor: add('armorFlat') + CLASSIC.armorFromAgility(stats.agi),
-      meleeAP: Math.max(0, CLASSIC.meleeAttackPower(cls, level, stats.str, stats.agi, form, 0)),
+      meleeAP: Math.max(0, CLASSIC.meleeAttackPower(cls, level, stats.str, stats.agi, null, 0)),
       rangedAP: Math.max(0, CLASSIC.rangedAttackPower(cls, level, stats.agi, form)),
       crit: CLASSIC.meleeCrit(cls, level, stats.agi) / 100, dodge: CLASSIC.dodge(cls, level, stats.agi) / 100,
       mana: CLASSIC.mana(cls, level, stats.int), spellCrit: CLASSIC.spellCrit(cls, level, stats.int) / 100, spiritMana: CLASSIC.spiritManaPerTurn(cls, stats.spi),
       main: classicWeapon(w.main), off: classicWeapon(w.off), ranged: classicWeapon(w.ranged),
       shield: !!(bonuses && bonuses.shield), blockValue: bonuses && bonuses.shield ? CLASSIC.shieldBlockValue(add('block'), stats.str) : 0 /* Э4б: щит и значение блока */
     };
+    out.itemArmor = add('armorFlat');
+    if (form) { const m = druidFormMods(form, level, stats, out.itemArmor); out.hp += m.hp; out.armor += m.armor; out.meleeAP = Math.max(0, CLASSIC.meleeAttackPower(cls, level, stats.str, stats.agi, null, 0)) + m.ap; }
+    return out;
   }
   /* STAT-01 Э2а шаг 3 (владелец 2026-12-12): спутник вещей не носит и считается одетым в полный комплект своего качества и уровня —
      настоящие вещи Classic (item_template MaNGOS Zero; какие — docs/evidence/classic-outfits.md, правило выбора — scripts/build_classic_data.py).
@@ -206,7 +216,7 @@
   function manaCostOf(h, skill) { const b = h && h.spellBook && h.spellBook[skill]; return b ? b.cost : SKILLS[skill] && SKILLS[skill].mana; }
   function heroStats(cls, spec, level, bonuses, race) {
     const s = specOf(cls, spec), f = lvlFactor(level), primary = primaryStats(cls, spec, level, bonuses), ch = classicHero(cls, spec, level, bonuses, race);
-    const sp = resourceType(cls, spec) === 'mana' ? classicSpells(cls, s.role, level) : null;
+    const sp = cls === 'druid' || resourceType(cls, spec, level) === 'mana' ? classicSpells(cls, s.role, level) : null;
     /* Э2б: atk — сила заклинаний (опорное заклинание Classic), heal — сила лечения, mana — запас Classic в единицах цены игры
        (classicSpells); у классов без опорного заклинания atk остаётся прежним числом игры (умения без маны). armor is the share
        an attacker of the hero's own level removes (CLASSIC.armorReduction), armorValue the Classic armor itself. */
@@ -214,7 +224,7 @@
     const rawHeal = sp && sp.heal ? sp.heal.ref : 0;
     const mana = sp ? Math.round(ch.mana * sp.manaUnit) : 0;
     return { mana: mana, hp: ch.hp, atk: Math.round(rawAtk), rawAtk: rawAtk, spells: sp,
-      heal: Math.round(rawHeal), rawHeal: rawHeal, primary: primary, resource: resourceType(cls, spec),
+      heal: Math.round(rawHeal), rawHeal: rawHeal, primary: primary, resource: resourceType(cls, spec, level),
       armor: CLASSIC.armorReduction(ch.armor, level), armorValue: ch.armor, crit: ch.crit, spellCrit: ch.spellCrit, dodge: ch.dodge, attackPower: ch.meleeAP, classic: ch,
       spd: s.spd, role: s.role, name: s.name };
   }
