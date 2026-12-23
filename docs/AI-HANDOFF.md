@@ -14,8 +14,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. **Audit of all classes and specs** (owner 2026-12-23) in a separate chat: [prompt](evidence/class-audit-prompt-2026-12-23.md). The result is a document with findings and recommendations; fixes only after the owner picks them.
-2. Features of the other classes (PLAN «Сейчас» item 5: go through the recorded decisions with the owner first), LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
+1. **Features of all classes** (PLAN «Сейчас» item 5; owner 2026-12-23: first the features, then the audit): go through the recorded decisions (`slice-1-work-map.md`, «Фишки классов») with the owner before any code.
+2. **Audit of all classes and specs** (item 5а) in a separate chat, after the features: [prompt](evidence/class-audit-prompt-2026-12-23.md). The result is a document with findings and recommendations; fixes only after the owner picks them.
+3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
 
 ## Open owner questions
 
