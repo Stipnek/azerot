@@ -20,6 +20,5 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Open owner questions
 
-0. Rogue: the fight always opens from stealth, and the 5–10 min cooldowns are once a fight / once a dungeon run — made by the recommendation in the prompt, the owner has not answered yet.
 1. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
 2. Still open: PLAN Х24, Х25.

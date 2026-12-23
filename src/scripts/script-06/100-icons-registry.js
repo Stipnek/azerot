@@ -149,6 +149,11 @@
   AZ_ASSET_REGISTRY.assets["skill:ghostlystrike"] = { name: "Призрачный удар", icon: "spell_shadow_curse", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_curse.jpg', category: "active", verified: false };
   AZ_ASSET_REGISTRY.assets["skill:hemorrhage"] = { name: "Кровоизлияние", icon: "spell_shadow_lifedrain", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_lifedrain.jpg', category: "active", verified: false };
   AZ_ASSET_REGISTRY.assets["skill:premeditation"] = { name: "Умысел", icon: "spell_shadow_possession", url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_possession.jpg', category: "active", verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:instantpoison'] = { name: 'Быстродействующий яд', icon: 'ability_poisons', url: 'https://wow.zamimg.com/images/wow/icons/large/ability_poisons.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:deadlypoison'] = { name: 'Смертельный яд', icon: 'ability_rogue_dualweild', url: 'https://wow.zamimg.com/images/wow/icons/large/ability_rogue_dualweild.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:cripplingpoison'] = { name: 'Калечащий яд', icon: 'ability_poisonsting', url: 'https://wow.zamimg.com/images/wow/icons/large/ability_poisonsting.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:mindpoison'] = { name: 'Дурманящий яд', icon: 'spell_nature_nullifydisease', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_nature_nullifydisease.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:woundpoison'] = { name: 'Нейтрализующий яд', icon: 'ability_poisonsting', url: 'https://wow.zamimg.com/images/wow/icons/large/ability_poisonsting.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets["auto:druid:bear"] = { name: B.AUTO_NAME.melee, icon: "ability_racial_bearform", url: 'https://wow.zamimg.com/images/wow/icons/large/ability_racial_bearform.jpg', category: "auto", verified: false };
   const AZ_REFS = new WeakMap();
   function registerAz(obj,key) { if(obj && AZ_ASSET_REGISTRY.assets[key]) AZ_REFS.set(obj,key); }
