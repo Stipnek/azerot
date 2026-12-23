@@ -6,11 +6,17 @@
   function emit(st, ev) { ev.at = battleStamp(st); st.events.push(ev); } /* секунда боя (125) */
   function log(st, text, cls) { st.log.push({ text, cls: cls || '' }); if (st.log.length > 80) st.log.shift(); }
 
+  /* Кого бьёт враг (Classic 1.12, VMaNGOS ThreatContainer::selectNextVictim): Провокация — того, кто её применил; иначе враг держится нынешней
+     цели, пока другой не наберёт больше 110% её угрозы вплотную к врагу или больше 130% издали. Нынешняя цель погибла, скрылась или потеряла
+     всю угрозу — берёт первого по угрозе. */
+  const THREAT_SWITCH = Object.freeze({ near: 1.1, far: 1.3 });
+  function threatFar(e, t) { return t.pet ? !!RANGED_PETS[t.spec] : rangedHero(t) && !(e.near === t.id && !(e.approach > 0)); }
   function refreshAggro(st, e) {
     const taunt = e.effects.find(function (f) { return f.kind === 'taunt'; });
     if (taunt) { const t = byId(st, taunt.target); if (t && t.hp > 0) { e.aggro = t.id; return; } }
-    let best = null, bestV = 0;
-    targetsOf(st).forEach(function (h) { const v = e.threat[h.id] || 0; if (v > bestV) { bestV = v; best = h; } });
+    const list = targetsOf(st), held = list.find(function (h) { return h.id === e.aggro; }), hold = held ? e.threat[held.id] || 0 : 0;
+    let best = hold > 0 ? held : null, bestV = 0;
+    list.forEach(function (h) { const v = e.threat[h.id] || 0; if (v > bestV && h !== held && (!hold || v > hold * (threatFar(e, h) ? THREAT_SWITCH.far : THREAT_SWITCH.near))) { bestV = v; best = h; } });
     e.aggro = best ? best.id : null;
   }
 

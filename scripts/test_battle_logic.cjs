@@ -60,7 +60,7 @@ ok('Fury has no speed from lost health; Shadowmeld hides a night elf until its f
   const f = battle([{ cls: 'warrior', spec: 'fury', level: 20 }], ['riverpawRunt'], 20).heroes[0], v = B.effSpd(f); f.hp = 1; assert.equal(B.effSpd(f), v);
   const party = (a, b) => [Object.assign({ cls: 'warrior', spec: 'prot', level: 20, race: 'human' }, a), Object.assign({ cls: 'priest', spec: 'shadow', level: 20, race: 'nelf' }, b)], hid = h => h.effects.some(x => x.kind === 'hidden');
   const st = battle(party(), ['riverpawRunt', 'riverpawRunt', 'riverpawRunt'], 20), e = st.heroes[1]; assert.ok(hid(e) && st.enemies.every(x => x.aggro !== e.id));
-  let acted = false; for (let g = 0; g < 200 && !st.over; g++) { const ev = B.step(st); if (ev.some(x => x.t === 'act' && x.id === e.id)) acted = true; assert.equal(hid(e), !acted); assert.ok(!ev.some(x => x.t === 'skill' && x.skill === 'r_meld')); assert.ok(!e.effects.some(x => x.kind === 'dodge')); if (!acted) assert.ok(!ev.some(x => x.t === 'dmg' && x.tgt === e.id)); }
+  let acted = false; for (let g = 0; g < 200 && !st.over; g++) { const ev = B.step(st); if (ev.some(x => x.t === 'act' && x.id === e.id)) acted = true; assert.equal(hid(e), !acted); assert.ok(!ev.some(x => x.t === 'skill' && x.skill === 'r_meld')); assert.ok(!e.effects.some(x => x.kind === 'dodge' && x.name !== B.SKILLS.elunegrace.name)); /* Elune's Grace is a spell of its own */ if (!acted) assert.ok(!ev.some(x => x.t === 'dmg' && x.tgt === e.id)); }
   assert.ok(acted); assert.ok(!hid(battle(party({ race: 'nelf' }), ['riverpawRunt'], 20).heroes[0]), 'a tank meets the enemy');
   assert.ok(!hid(battle([{ cls: 'priest', spec: 'shadow', level: 20, race: 'nelf' }], ['riverpawRunt'], 20).heroes[0]), 'alone there is no one to hide behind');
 });

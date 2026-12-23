@@ -327,9 +327,7 @@
   function doTaunt(st, h, skill, one, sec) {
     const s = SKILLS[skill];
     (one ? [one] : alive(st.enemies)).forEach(function (e) {
-      let max = 0;
-      Object.keys(e.threat).forEach(function (k) { max = Math.max(max, e.threat[k]); });
-      e.threat[h.id] = max * 1.1 + 50;
+      if (one) e.threat[h.id] = Math.max(e.threat[h.id] || 0, e.aggro ? e.threat[e.aggro] || 0 : 0); /* Провокация и Рык: угроза того, кого враг бьёт сейчас (VMaNGOS EffectTaunt); Вызывающий рев угрозы не даёт */
       e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; });
       e.effects.push(Object.assign({ kind: 'taunt', target: h.id, name: s.name + ': ' + h.name, icon: s.icon }, sec ? { sec: sec } : { turns: 3 }));
     });
