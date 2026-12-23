@@ -32,6 +32,7 @@ const runs = [
   ['hogger', 9, [['warlock', 'affliction'], ['druid', 'resto'], ['rogue', 'combat']]],
   ['vancleef', 19, [['warrior', 'prot'], ['priest', 'holy'], ['warlock', 'affliction'], ['hunter', 'bm'], ['mage', 'fire']]],
   ['dw_nightwatch', 30, [['paladin', 'prot'], ['druid', 'resto'], ['warrior', 'arms']]],
+  ['vancleef', 15, [['warrior', 'prot'], ['priest', 'holy'], ['mage', 'fire']]], /* too early for three: losses (since the tank pulls first the others win) */
 ];
 let losses = 0, wins = 0, deaths = 0, ticks = 0;
 for (const [enc, lv, party] of runs) for (let seed = 0; seed < 6; seed++) {

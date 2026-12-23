@@ -61,7 +61,7 @@ ok('druid healer (Э7): nothing to heal -> Entangling Roots on an enemy that bea
   let roots = 0;
   for (let seed = 1; seed <= 10; seed++) {
     const st = B.createBattle({ encounter: '__hf', level: 20, main: 'warrior', seed, party: green([{ cls: 'warrior', spec: 'prot', level: 20, race: 'human' }, { cls: 'druid', spec: 'resto', level: 20 }]) }), [w, h] = st.heroes;
-    w.maxHp = w.hp = 1e6; h.maxHp = h.hp = 1e6; const e = st.enemies[0]; e.approach = 0; e.near = h.id; e.aggro = h.id; e.threat[h.id] = 1e9; let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && x.skill === 'entangle') roots++;
+    w.maxHp = w.hp = 1e6; h.maxHp = h.hp = 1e6; const e = st.enemies[0]; e.approach = 0; e.near = h.id; e.aggro = h.id; e.threat[h.id] = 1e9; w.cd.taunt = w.cd.mockingblow = 999; /* the tank acts first and would take it back */ let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && x.skill === 'entangle') roots++;
   }
   assert.ok(roots >= 5, 'roots ' + roots);
 });

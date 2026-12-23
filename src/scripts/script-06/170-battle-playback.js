@@ -116,7 +116,7 @@
       playing = true; return;
     }
     const pre = evs.slice(0, actIdx + 1), rest = evs.slice(actIdx + 1), parts = [];
-    if (rest.some(function (e) { return e.t === 'eskill' && (e.id === 'stun' || e.id === 'root'); })) { applyEvents(evs); done(); return; }
+    if (rest.some(function (e) { return e.t === 'eskill' && (e.id === 'stun' || e.id === 'root' || e.id === 'wait'); })) { applyEvents(evs); done(); return; }
     if (st.clockUnit === actor && !actor.dummy && (actor.side === 'hero' && !actor.pet || foeSeconds(actor, rest))) { turnPlay(evs, actIdx, actor, done); return; } /* ход по своим секундам: герой, враг, питомец */
     const autoI = rest.findIndex(function (e) { return e.t === 'auto'; });
     if (actor.side === 'hero' && autoI !== -1) {

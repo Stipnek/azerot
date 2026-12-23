@@ -6,14 +6,40 @@
   function emit(st, ev) { ev.at = battleStamp(st); st.events.push(ev); } /* секунда боя (125) */
   function log(st, text, cls) { st.log.push({ text, cls: cls || '' }); if (st.log.length > 80) st.log.shift(); }
 
+  /* Кого бьёт враг (Classic 1.12, VMaNGOS ThreatContainer::selectNextVictim): Провокация — того, кто её применил; иначе враг держится нынешней
+     цели, пока другой не наберёт больше 110% её угрозы вплотную к врагу или больше 130% издали. Нынешняя цель погибла, скрылась или потеряла
+     всю угрозу — берёт первого по угрозе. */
+  const THREAT_SWITCH = Object.freeze({ near: 1.1, far: 1.3 });
+  function threatFar(e, t) { return t.pet ? !!RANGED_PETS[t.spec] : rangedHero(t) && !(e.near === t.id && !(e.approach > 0)); }
   function refreshAggro(st, e) {
     const taunt = e.effects.find(function (f) { return f.kind === 'taunt'; });
     if (taunt) { const t = byId(st, taunt.target); if (t && t.hp > 0) { e.aggro = t.id; return; } }
-    let best = null, bestV = 0;
-    targetsOf(st).forEach(function (h) { const v = e.threat[h.id] || 0; if (v > bestV) { bestV = v; best = h; } });
+    const list = targetsOf(st), held = list.find(function (h) { return h.id === e.aggro; }), hold = held ? e.threat[held.id] || 0 : 0;
+    let best = hold > 0 ? held : null, bestV = 0;
+    list.forEach(function (h) { const v = e.threat[h.id] || 0; if (v > bestV && h !== held && (!hold || v > hold * (threatFar(e, h) ? THREAT_SWITCH.far : THREAT_SWITCH.near))) { bestV = v; best = h; } });
     e.aggro = best ? best.id : null;
   }
 
+  /* Танк пулит первым (владелец 2026-12-23: «всегда танк пулит первый»; замеры — docs/evidence/tank-pulls-first-2026-12-23.md). Правило отряда:
+     есть живой танк и ещё хотя бы один герой. Танк ходит первым (раньше него — только Ошеломление из незаметности, 222) и бьёт по разу каждого
+     врага (tankTarget, 130); бойцы и их питомцы берут врага, которого танк уже ударил (focusEnemy, 130), а пока такого нет — ждут, но не
+     больше TANK_PULL.wait ходов подряд. Лекарь не ждёт. Начальная угроза TANK_PULL.threat — враг встречает танка; больше неё — танк его ударил. */
+  const TANK_PULL = Object.freeze({ threat: 40, wait: 2 });
+  function tankMeets(st, e) { st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) e.threat[h.id] = TANK_PULL.threat; }); }
+  function pullTanks(st) { const a = alive(st.heroes).filter(function (h) { return !h.dummy; }); return a.length > 1 ? a.filter(function (h) { return h.role === 'tank'; }) : []; }
+  function tankStruck(e, tanks) { return tanks.some(function (h) { return (e.threat[h.id] || 0) > TANK_PULL.threat; }); }
+  function tanksFirst(st) { pullTanks(st).forEach(function (h) { h.tm = TM_ROLL; }); } /* лучший бросок очереди: первый, но без лишнего хода */
+  function waitsForTank(st, u) {
+    const o = u.pet ? byId(st, u.owner) : u; if (!o || o.role !== 'dd') return false;
+    const tanks = pullTanks(st).filter(function (h) { return !stunned(h); });
+    return tanks.length > 0 && !freeFoes(st).some(function (e) { return tankStruck(e, tanks); });
+  }
+  /* Ход пропущен в ожидании танка; незаметный разбойник с целью для Ошеломления ходит — оно не начинает бой. */
+  function waitTurn(st, u) {
+    if (!waitsForTank(st, u) || (u.tankWait || 0) >= TANK_PULL.wait || (isRogue(u) && heroHidden(u) && rogueSapTarget(st, u))) { u.tankWait = 0; return false; }
+    u.tankWait = (u.tankWait || 0) + 1;
+    emit(st, { t: 'eskill', src: u.id, id: 'wait', name: 'Ждёт танка', icon: '⏳' }); log(st, u.name + ' ждёт первого удара танка', 'info'); return true;
+  }
   function addThreat(e, h, amt) {
     if (!e || e.side !== 'enemy' || !h || h.side !== 'hero') return;
     e.threat[h.id] = (e.threat[h.id] || 0) + amt;

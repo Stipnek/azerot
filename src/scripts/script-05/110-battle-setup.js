@@ -24,7 +24,7 @@
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
         maxHp, hp: maxHp, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: HERO_SPEED, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
-        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ trapPick: p.trap, poisonPick: p.poisons, seen: p.seen === true, prep: p.prep && typeof p.prep === 'object' ? p.prep : {}, /* выбор игрока до боя: mc — жрец (225), style — воин (060), backup — друид (221) */ /* разбойник: яды по выбору игрока; заметили при краже — бой не из незаметности (224) */ sacrificePick: p.sacrifice === true, /* Демоническое жертвоприношение до боя — выбор игрока (229) */ /* ловушка, выбранная игроком до боя (охотник, 228) */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
+        skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ trapPick: p.trap, poisonPick: p.poisons, seen: p.seen === true, prep: p.prep && typeof p.prep === 'object' ? p.prep : {}, /* выбор игрока до боя: mc — жрец (225), style — воин (060), backup — друид (221) */ /* разбойник: яды по выбору игрока; заметили при краже — бой не из незаметности (224) */ sacrificePick: p.sacrifice === true, /* Демоническое жертвоприношение до боя — выбор игрока (229) */ /* ловушка, выбранная игроком до боя (охотник, 228) */ tm: rnd() * TM_ROLL, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
         primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, beast: druidBeast(p.cls, specKey, hl), maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
         stats: { dmg: 0, heal: 0, taken: 0 },
       });
@@ -93,7 +93,8 @@
     meldSetup(st); /* Слияние с тенью ночных эльфов (090) */
     mageMagicSetup(st); /* Ослабление и Усиление магии — по врагам начала боя (226) */
     if (opts.test) setupTest(st, opts.test);
-    st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) st.enemies.forEach(function (e) { e.threat[h.id] = 40; }); });
+    st.enemies.forEach(function (e) { tankMeets(st, e); });
+    tanksFirst(st); /* танк начинает бой (120) */
     st.enemies.forEach(function (e) { refreshAggro(st, e); });
     hiddenFirst(st); /* бой из незаметности: один разбойник (или Ошеломление) ходит первым (224) */
     return st;
@@ -146,7 +147,7 @@
     const e = spawnEnemy(st, key); e.pulled = true;
     const base = ENCOUNTERS[st.encounter].enrage;
     if (st.enrage && base) { st.enrage = Object.assign({}, st.enrage, { after: st.actions + base.after }); st.enrageStacks = 0; }
-    st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) e.threat[h.id] = 40; });
+    tankMeets(st, e);
     refreshAggro(st, e);
     log(st, 'Пулл: ' + e.name, 'yell');
     emit(st, { t: 'pull', id: e.id });
@@ -166,7 +167,7 @@
       maxHp: hp, hp: hp, atk: cr ? cr.perTurn : d.atk * ef * 1.06, armor: cr ? 0 : d.armor, armorValue: cr ? cr.armor : 0, meleeAP: cr ? cr.meleeAP : 0, mana: cr ? cr.mana : 0, maxMana: cr ? cr.mana : 0 /* мана существа Classic: её тратят умения врага Classic (165) и забирает Похищение маны (229) */, attackTime: cr ? cr.attackTime : 2, swingSpread: cr ? [2 * cr.minDamage / (cr.minDamage + cr.maxDamage), 2 * cr.maxDamage / (cr.minDamage + cr.maxDamage)] : null /* разброс удара Classic вокруг среднего (165) */,
       spd: cf ? HERO_SPEED : d.spd, crit: 0.05, ai: cf ? 'classic' : d.ai, level: elvl,
       eskills: cf ? [] : d.skills || [], phases: cf ? foePhases(cf) : [],
-      cd: {}, effects: [], tm: st.rnd() * 150, threat: {}, aggro: null, flags: {},
+      cd: {}, effects: [], tm: st.rnd() * TM_ROLL, threat: {}, aggro: null, flags: {},
     };
     if(key==='morbentFel' && st.morbentsBane){e.armor=.12;}
     st.enemies.push(e);
