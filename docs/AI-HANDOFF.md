@@ -15,7 +15,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 1. #176: owner said «да» (2026-12-23) → green CI, squash merge, check the publish run.
 2. **Rogue (Э7) in a separate chat**: [evidence/class-rogue-prompt-2026-12-23.md](evidence/class-rogue-prompt-2026-12-23.md). Then the druid.
-3. After the classes: LOOT-05 (world loot, with random suffixes and the ordinary Deadmines enemies; chances in the evidence), then LOOT-04 (merchant; now two grey items and summon stones) — two tasks (owner 2026-12-23).
+3. Class features (PLAN «Сейчас» item 5): all classes at once; first go through the recorded decisions (`docs/slice-1-work-map.md`, «Фишки классов») with the owner, some may change.
+4. After the classes: LOOT-05 (world loot, with random suffixes and the ordinary Deadmines enemies; chances in the evidence), then LOOT-04 (merchant; now two grey items and summon stones) — two tasks (owner 2026-12-23).
 
 ## Open owner questions
 
