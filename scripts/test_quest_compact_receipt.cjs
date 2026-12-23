@@ -24,5 +24,5 @@ const multiple=c.questItemReceiptHtml([{item,count:1},{item:{...item,name:'Вт�
 assert.equal((multiple.match(/<details\b/g)||[]).length,2);
 const unsafe=c.questItemReceiptHtml([{item:{...item,name:'<img src=x onerror=alert(1)>',color:'red;position:fixed'},count:1}]);
 assert.ok(unsafe.includes('&lt;img'));assert.ok(!unsafe.includes('<img'));assert.ok(!unsafe.includes('red;position:fixed'));
-assert.ok(source.includes('azItemReceiptHtml(receipt.item, 1)'));
+assert.ok(source.includes('azItemReceiptHtml(e.item, e.count, true)'));
 console.log('Quest compact receipt regressions passed: collapsed details, icon/name/quantity, escaping, multiple items and unchanged full-card mode. HTML/VM only; browser geometry and interaction acceptance still required.');

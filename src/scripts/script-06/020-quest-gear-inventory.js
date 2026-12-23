@@ -164,12 +164,28 @@
     for(const id of Object.keys(QUEST_DATA.items)){const item=Object.assign({},QUEST_DATA.items[id],{id:Number(id)}),at=gearItems.findIndex(x=>x.id===item.id);
       if(at>=0){const old=gearItems[at];delete old.iconPath;gearItems[at]=Object.assign(old,item);}else gearItems.push(item);}
   })();
+  /* LOOT-05: вещь со случайным свойством Classic («Меч … со знаком медведя»). Её id — обычное число SUFFIX_ID × свойство + id вещи, поэтому вид
+     сохранения прежний; запись появляется в gearItems, когда вещь выпала или нашлась в сохранении. Неизвестная вещь или свойство — null. */
+  const SUFFIX_ID = 100000;
+  function suffixItem(id) {
+    const old = gearItems.find(function (item) { return item.id === id; });
+    if (old || !Number.isSafeInteger(id) || id < SUFFIX_ID) return old || null;
+    const property = Math.floor(id / SUFFIX_ID), baseId = id % SUFFIX_ID, loot = B.WORLD_LOOT, base = gearItems.find(function (item) { return item.id === baseId; });
+    const list = loot.lists[loot.random[baseId]], suffix = loot.suffixes[property];
+    if (!base || !suffix || !list || !list.some(function (r) { return r[0] === property; })) return null;
+    const item = Object.assign({}, base, { id: id, baseId: baseId, name: base.name + ' ' + suffix.name });
+    for (const stat of ['armorFlat', 'stamina', 'strength', 'agility', 'intellect', 'spirit']) if (suffix[stat]) item[stat] = (base[stat] || 0) + suffix[stat];
+    if (suffix.resist) item.resist = Object.assign({}, base.resist, suffix.resist);
+    if (suffix.effects) item.effects = (base.effects || []).concat(suffix.effects);
+    gearItems.push(item); return item;
+  }
   function worldQuestItems() {
     const wood = [{id:'quest:ef_bundle:wood',name:'Связка древесины',short:'Древесина',questKey:'ef_bundle',questItem:true}];
     if (typeof QUEST_DATA === 'undefined' || !QUEST_DATA) return wood;
     return wood.concat(Object.keys(QUEST_DATA.quests).filter(k=>QUEST_DATA.quests[k].gather).map(k=>{const g=QUEST_DATA.quests[k].gather;return {id:'quest:'+k+':'+g.item,name:g.name,short:g.short,questKey:k,questItem:true};}));
   }
   function cleanInventory(items) {
+    Object.keys(items && typeof items === 'object' ? items : {}).forEach(function (id) { suffixItem(Number(id)); });
     return Object.fromEntries(gearItems.concat(worldQuestItems()).map(function (item) { return [item.id, inventoryCount(items, item.id)]; }).filter(function (entry) { return entry[1] > 0; }));
   }
   function bagItemCount(hero, item) {

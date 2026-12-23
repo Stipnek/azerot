@@ -14,18 +14,31 @@
 // Seeds: s*7919+13 for s in 0..N-1. --json rows carry secs: the average battle second of the last turn (fight length).
 const fs = require('node:fs');
 const B = require('./lib_engine_load.cjs')();
-const R = require('./lib_reference_gear.cjs')(B);
+const QUEST_GEAR = require('./lib_reference_gear.cjs')(B);
 const G = require('./fixtures/quest-graph.json');
 const args = process.argv.slice(2), N = +args.find(a => /^\d+$/.test(a)) || 20;
 const ONLY = args.includes('--only') ? new Set(args[args.indexOf('--only') + 1].split(',')) : new Set(['accept', 'path']);
 const ALLSPECS = args.includes('--allspecs'), jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
-const CLS = ['warrior', 'paladin', 'druid', 'priest', 'mage', 'hunter', 'rogue', 'warlock'];
+const CLS = ['warrior', 'paladin', 'druid', 'priest', 'mage', 'hunter', 'rogue', 'warlock'].filter(c => !args.includes('--cls') || args[args.indexOf('--cls') + 1].split(',').includes(c)); // --cls warrior,mage: only these
 const RACE = { druid: 'nelf', hunter: 'dwarf' }, PET = { hunter: 'wolf', warlock: 'imp' };
 const DD = { warrior: 'arms', paladin: 'ret', druid: 'cat', priest: 'shadow', mage: 'fire', hunter: 'mm', rogue: 'combat', warlock: 'aff' };
 const ZONES = new Set(['elwynn', 'westfall']), ACCEPT = 0.7, GUARD = 20000;
 const S10 = B.specTalents.CONFIG.specLevel;
 
+// --loot [K=10]: the hero also wears what the enemies dropped on the way: K runs along the route, every killed enemy rolls its Classic table (LOOT-05);
+//   the fights of a row take the runs in turn, so a win rate is the average over lucky and unlucky runs.
+const LOOT = args.includes('--loot') ? +args[args.indexOf('--loot') + 1] || 10 : 0;
+let runs = null, turn = 0;
+function lootRuns() {
+  const out = []; for (let k = 0; k < LOOT; k++) {
+    let seed = k * 104729 + 17; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, drops = [];
+    for (const s of route) for (const f of s.goalFights || s.fights) for (const key of f.enemies || B.ENCOUNTERS[s.k].enemies)
+      for (const [id, , property] of B.rollEnemyLoot(key, rnd)) drops.push({ id: property ? property * 100000 + id : id, level: f.mainLevel });
+    out.push(require('./lib_reference_gear.cjs')(B, { drops }));
+  } return out;
+}
 function hero(cls, L, spec) {
+  const R = LOOT ? (runs = runs || lootRuns())[turn++ % LOOT] : QUEST_GEAR;
   spec = L < S10 ? B.CLASSES[cls].def : spec;
   const u = { cls, spec, level: L, main: true, race: RACE[cls] || 'human', pet: PET[cls], statBonuses: R.bonuses(cls, spec, L), weapons: R.weapons(cls, spec, L) };
   if (L < S10) u.neutralTraining = true;
@@ -68,6 +81,7 @@ for (let guard = 0; guard < 200; guard++) {
     const solo = e.size === 1 && e.type !== 'dungeon', cap = solo ? 3 : 5, left = q.goals.map(g => g.count);
     while (left.some(n => n > 0)) {
       const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], cap - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; });
+      (step.goalFights = step.goalFights || []).push({ enemies: en, mainLevel: B.levelOf(xpMain) }); // every fight, repeats too: their loot counts
       if (!step.fights.some(f => f.enemies.join() === en.join() && f.mainLevel === B.levelOf(xpMain))) step.fights.push({ enemies: en, mainLevel: B.levelOf(xpMain) });
       share(Object.assign({}, e, { xpMult: 0.12 * en.length }), false);
     }

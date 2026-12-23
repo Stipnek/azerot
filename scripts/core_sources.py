@@ -27,6 +27,7 @@ DATA_FILES = {
     'QUEST_DATA': 'quest-data.json',  # scripts/build_quest_data.py (quest machine)
     'QUEST_XP': 'quest-xp.json',  # scripts/build_quest_data.py (quest machine)
     'QUEST_FIGHTS': 'quest-fights.json',  # scripts/build_quest_data.py (quest machine: fights for the engine)
+    'WORLD_LOOT': 'world-loot.json',  # scripts/build_world_loot.py (LOOT-05: Classic loot tables of the ordinary enemies, random suffixes)
     'DUNGEON_LOOT': 'dungeon-loot.json',  # scripts/build_dungeon_loot.py (LOOT-03: Classic loot tables of the dungeon bosses)
     'CLASSIC_STATS': 'classic-stats.json',  # scripts/build_classic_data.py (STAT-01: Classic hero numbers)
     'CLASSIC_CREATURES': 'classic-creatures.json',  # scripts/build_classic_data.py (STAT-01: Classic creatures of the enemies)

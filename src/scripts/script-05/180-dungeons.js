@@ -6,18 +6,32 @@
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
   const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;
+  /* LOOT-05 (владелец 2026-12-11, 2026-12-23): добыча обычных врагов — таблицы Classic 1.12, scripts/build_world_loot.py. */
+  const WORLD_LOOT = __AZEROT_DATA_WORLD_LOOT__;
   /* Бросок таблицы по правилам сервера (LootTemplate::Process, LootMgr.cpp): у каждой строки и ссылки свой бросок, из группы — не больше одной вещи.
+     Ссылка — сама таблица (подземелья) или имя общей (WORLD_LOOT.shared); вещь 0 — строка группы, которой в игре нет: бросок пропал.
      Возвращает [[id вещи, количество]]. */
   function rollLootTable(table, rnd) {
     const out = [], add = function (row) { out.push([row[0], row[2] + Math.floor(rnd() * (row[3] - row[2] + 1))]); };
     (table.rows || []).forEach(function (row) { if (rnd() * 100 < row[1]) add(row); });
-    (table.refs || []).forEach(function (ref) { if (rnd() * 100 < ref[0]) for (let n = 0; n < ref[1]; n++) out.push.apply(out, rollLootTable(ref[2], rnd)); });
+    (table.refs || []).forEach(function (ref) { if (rnd() * 100 < ref[0]) for (let n = 0; n < ref[1]; n++) out.push.apply(out, rollLootTable(typeof ref[2] === 'string' ? WORLD_LOOT.shared[ref[2]] : ref[2], rnd)); });
     (table.groups || []).forEach(function (group) {
       let roll = rnd() * 100;
       const row = group.find(function (r) { roll -= r[1]; return roll < 0; });
-      if (row) add(row);
+      if (row && row[0]) add(row);
     });
     return out;
+  }
+  /* Добыча обычного врага: [[id вещи, количество, свойство или 0]]. Случайное свойство бросается, когда вещь падает (GetItemEnchantMod). */
+  function rollSuffix(id, rnd) {
+    const list = WORLD_LOOT.lists[WORLD_LOOT.random[id]];
+    if (!list) return 0;
+    let roll = rnd() * list.reduce(function (a, r) { return a + r[1]; }, 0);
+    return (list.find(function (r) { roll -= r[1]; return roll < 0; }) || list[list.length - 1])[0];
+  }
+  function rollEnemyLoot(key, rnd) {
+    const table = Object.prototype.hasOwnProperty.call(WORLD_LOOT.creatures, key) ? WORLD_LOOT.creatures[key] : null;
+    return table ? rollLootTable(table, rnd).map(function (l) { return [l[0], l[1], rollSuffix(l[0], rnd)]; }) : [];
   }
   /* Добыча комнаты: вещи и деньги каждого босса отдельно (Крошилка и Снид — два существа). */
   function rollRoomLoot(key, rnd) {
