@@ -1,0 +1,34 @@
+'use strict';
+// Spell effects (src/core/spell-fx.js, PLAN item 7): every ability and every Classic enemy spell has a recipe; each recipe plays from
+// cast to the end without errors or broken coordinates, and leaves nothing behind.
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const B = require('./lib_engine_load.cjs')();
+let bad = '';
+const ctx = new Proxy({}, {
+  get: (o, k) => k in o ? o[k] : /Gradient$/.test(k) ? (...a) => { check(k, a); return { addColorStop() {} }; } : (...a) => check(k, a),
+  set: (o, k, v) => { if (typeof v === 'number' && !Number.isFinite(v)) bad = String(k) + '=' + v; o[k] = v; return true; }
+});
+function check(k, a) { a.forEach(v => { if (typeof v === 'number' && !Number.isFinite(v)) bad = k + '(' + a.join(', ') + ')'; if (v === undefined) bad = k + ' got undefined'; }); if (/^(arc|ellipse)$/.test(k) && a[2] < 0) bad = k + ' with a negative radius'; }
+global.document = { createElement: () => ({ getContext: () => ctx }) };
+const create = (0, eval)(fs.readFileSync(path.join(__dirname, '../src/core/spell-fx.js'), 'utf8'));
+const U = { me: [206, 645], pal: [91, 645], a: [206, 425], b: [99, 425], c: [313, 425] };
+const fx = create(id => ({ id, x: U[id][0], y: U[id][1], r: 32 }));
+
+const none = Object.keys(B.SKILLS).filter(k => !fx.skills[k]);
+assert.deepEqual(none, [], 'abilities without an effect recipe (SKILL_FX in src/core/spell-fx.js)');
+const spells = B.enemySkills.DATA.spells, ids = Object.keys(fx.skills).concat(Object.keys(spells).map(id => fx.foe(id, spells[id])));
+assert.equal(fx.foe('9613', spells['9613']), 'foe:9613'); assert.equal(fx.skills['foe:9613'].missile, 'shadow', 'enemy Shadow Bolt flies as a Shadow Bolt');
+assert.equal(fx.skills['foe:20822'].missile, 'frost'); assert.equal(fx.skills['foe:6660'].missile, 'arrow', 'enemy Shoot is an arrow');
+let n = 0, most = 0;
+for (const id of ids) for (const crit of [false, true]) {
+  const s = fx.skills[id]; bad = ''; fx.clear();
+  const play = sec => { for (let t = 0; t < sec; t += 1 / 30) { fx.step(1 / 30); fx.draw(ctx, 'under'); fx.draw(ctx, 'over'); most = Math.max(most, fx.load()); } };
+  const tgts = s.me ? ['me'] : s.ally ? ['pal'] : s.area || s.rain ? ['a', 'b', 'c'] : ['a'];
+  fx.cast('me', id, 1); play(.5);
+  if (s.beam || s.rain) { fx.channel(id, 'me', tgts, 1); play(.5); const load = fx.load(); fx.channel(id, 'me', tgts, 1); assert.ok(fx.load() === load, id + ': a repeated channel extends, not doubles'); }
+  const travel = fx.launch(id, 'me', tgts); assert.ok(travel >= 0 && travel <= .5, id + ': hits within half a second, got ' + travel);
+  play(travel); tgts.forEach(t => fx.land(id, 'me', t, { crit })); if (s.tone) tgts.forEach(t => fx.tick(t, s.tone));
+  play(5); assert.equal(bad, '', id + ': ' + bad); assert.equal(fx.load(), 0, id + ': everything ends within 5 s'); n++;
+}
+assert.ok(most < 900, 'particles stay under the cap: ' + most);
+console.log('Spell effects: ' + Object.keys(B.SKILLS).length + ' abilities and ' + Object.keys(spells).length + ' enemy spells have recipes; ' + n + ' plays, at most ' + most + ' objects.');

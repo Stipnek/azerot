@@ -17,8 +17,8 @@ hero = {'id': 'rb-1', 'name': 'Тень', 'race': 'human', 'cls': 'rogue', 'leve
         'specs': {'me': 'subt', 'rogue': 'subt', 'g1': 'prot', 'g2': 'holy'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'elwynn',
         'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 # every 20 ms: where the rogue figure and his enemy stand, by their circles
-WATCH = """()=>{window.__rb=[];window.__sl=0;setInterval(()=>{const r=document.querySelector('.tok.hero:has(.crown)');if(!r)return;
-  if(document.querySelector('#fx .az-slash'))__sl++;const c=e=>{const b=e.querySelector('.tc').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width]};
+WATCH = """()=>{window.__rb=[];window.__sl=0;window.__hit=()=>{const r=document.querySelector('.tok.hero:has(.crown)');return !!r&&!!r.dataset.behind&&(document.getElementById('fx-over').dataset.play||'').split(' ')[1]===r.dataset.id};setInterval(()=>{const r=document.querySelector('.tok.hero:has(.crown)');if(!r)return;
+  if(__hit())__sl++;const c=e=>{const b=e.querySelector('.tc').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width]};
   const f=r.dataset.behind&&document.getElementById('t-'+r.dataset.behind);__rb.push({t:performance.now(),me:c(r),foe:f?c(f):null,hid:r.classList.contains('stealthed'),op:+getComputedStyle(r).opacity,tr:r.style.translate,top:r.getBoundingClientRect().top})},20)}"""
 def fight(pg, mode, count):
     pg.goto(URL, wait_until='load', timeout=180000)
@@ -37,7 +37,7 @@ try:
             fight(pg, 'tank', 0)
             pg.locator('.tok.stealthed').first.wait_for(timeout=20000); pg.screenshot(path=str(out / (name + '-hidden.png')))
             pg.wait_for_function('()=>document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(150); pg.screenshot(path=str(out / (name + '-walk.png')))
-            if motion == 'no-preference': pg.wait_for_function('()=>document.querySelector("#fx .az-slash")', timeout=30000, polling=30)
+            if motion == 'no-preference': pg.wait_for_function('()=>__hit()', timeout=30000, polling=30)
             else: pg.wait_for_timeout(500)
             pg.screenshot(path=str(out / (name + '-strike.png')))
             pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(700)

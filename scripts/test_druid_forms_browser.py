@@ -19,8 +19,8 @@ def hero(spec, level, party):
             'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 ME = '.tok.hero:has(.crown)'
 # every 20 ms: the face of the figure, stealth, the place behind the enemy, the resource bars that show
-WATCH = """()=>{window.__df=[];window.__sl=0;setInterval(()=>{const r=document.querySelector('.tok.hero:has(.crown)');if(!r)return;
-  if(document.querySelector('#fx .az-slash'))__sl++;const i=r.querySelector('.tc .az-class-face img');
+WATCH = """()=>{window.__df=[];window.__sl=0;window.__hit=()=>{const r=document.querySelector('.tok.hero:has(.crown)');return !!r&&!!r.dataset.behind&&(document.getElementById('fx-over').dataset.play||'').split(' ')[1]===r.dataset.id};setInterval(()=>{const r=document.querySelector('.tok.hero:has(.crown)');if(!r)return;
+  if(__hit())__sl++;const i=r.querySelector('.tc .az-class-face img');
   __df.push({alt:i&&i.alt,hid:r.classList.contains('stealthed'),foe:r.dataset.behind||null,bars:[...r.querySelectorAll('.bars .mp')].filter(e=>e.getClientRects().length).map(e=>e.classList.contains('rage')?'rage':e.classList.contains('energy')?'energy':'mana').join()})},20)}"""
 def fight(pg, h, mode, count):
     pg.goto(URL, wait_until='load', timeout=180000)
@@ -42,7 +42,7 @@ try:
             pg.wait_for_timeout(500); pg.screenshot(path=str(out / (name + '-start.png')))
             if name == 'cat':
                 pg.wait_for_function('()=>document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(150); pg.screenshot(path=str(out / 'cat-walk.png'))
-                pg.wait_for_function('()=>document.querySelector("#fx .az-slash")', timeout=30000, polling=30); pg.screenshot(path=str(out / 'cat-strike.png'))
+                pg.wait_for_function('()=>__hit()', timeout=30000, polling=30); pg.screenshot(path=str(out / 'cat-strike.png'))
                 pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(600)
             else: pg.wait_for_timeout(4000); pg.screenshot(path=str(out / (name + '-fight.png')))
             r = pg.evaluate('()=>({df:__df,sl:__sl})'); df = r['df']
