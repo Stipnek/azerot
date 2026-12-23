@@ -121,7 +121,7 @@
     if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = Math.round(20 * (1 + 0.05 * (ae.level - 1)) * (ae.cnt || 2) / 2), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта, +' + moneyTxt(acu) + '. Путь свободен.'; }
     else if (S.amb) ambTxt = (S.amb.sneak ? 'Враги победили:' : 'Засада не отбита:') + ' ничего не потеряно, попробуй ещё раз.';
     $('now').className = 'banner';
-    $('now').innerHTML = '<span class="ic" aria-hidden="true">' + (win ? '🏆' : '💀') + '</span><span><b>' + (win ? 'Победа' : 'Поражение') + '</b><br><span class="l2">Итоги на экране</span></span>';
+    $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon(win ? 'win' : 'death') + '</span><span><b>' + (win ? 'Победа' : 'Поражение') + '</b><br><span class="l2">Итоги на экране</span></span>';
     $('skillbar').innerHTML = '';
     $('result').innerHTML = '<h2 class="' + (win ? 'win' : 'lose') + '">' + (win ? 'Победа' : 'Поражение') + '</h2>' +
       '<div>Ходов: ' + st.actions + '. В живых: ' + aliveN + ' из ' + st.heroes.length + '.' + (win && !S.amb ? ' <b>' + (xp ? 'Опыт: ' + xp : 'Опыта нет: задание серое') + '</b>' : '') + '</div>' +

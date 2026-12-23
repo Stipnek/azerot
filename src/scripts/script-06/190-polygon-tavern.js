@@ -1,6 +1,6 @@
   /* ===== Полигон Штормграда: манекены для проверки урона, лечения и выживаемости танка ===== */
   const POLY_LV = [10, 20, 30, 40, 50, 60];
-  const POLY_MODE = { dps: ['🎯', 'Урон', 'манекен не бьёт, ХП не кончаются'], heal: ['💚', 'Лечение', 'в бою только лекари отряда и раненый манекен'], tank: ['🛡️', 'Танк', 'манекен бьёт танка, смотрим выживаемость'] };
+  const POLY_MODE = { dps: ['target', 'Урон', 'манекен не бьёт, ХП не кончаются'], heal: ['heal', 'Лечение', 'в бою только лекари отряда и раненый манекен'], tank: ['tank', 'Танк', 'манекен бьёт танка, смотрим выживаемость'] };
   const POLY_PAT = { steady: 'ровный', pulse: 'импульсы', burst: 'всплески' };
   function polyOpen() { S.polyCfg = S.polyCfg || { mode: 'dps', level: 20, count: 1, pattern: 'steady', limit: 30 }; $('polysheet').hidden = false; document.body.classList.add('qlock'); polyRender(); }
   /* ---------- Таверна Штормграда: гача-наём героев (построено 15 ноября) ---------- */
@@ -15,9 +15,9 @@
   function tavRender(res, hl, keep) {
     if (tavBusy) return;
     const t = tavOf(); if (!t) return;
-    $('tav-stones').textContent = '💎 ' + t.st;
+    $('tav-stones').innerHTML = stonesHtml(t.st);
     $('tav-pull').disabled = !tavernCanFree()&&t.st<PULL_COST;
-    $('tav-pull').textContent=tavernCanFree()?'Бесплатный призыв':'Призыв героя · '+PULL_COST+' 💎';
+    $('tav-pull').innerHTML=pullLabel();
     tavernControls();
     if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div><p>Нажми на карту или «Призыв героя». Полученного героя добавляй через «+» во вкладке «Отряд».</p></div>';
     $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length;
@@ -27,6 +27,7 @@
   const TV_BUZZ = [0, 0, 25, [40, 40, 70], [60, 40, 60, 40, 160]];
   const TV_KIND = { new: 'Новый герой!', merge: 'Дубль: +1 ★', ascend: 'Новая редкость!', maxmerge: 'Предел' };
   let tavBusy = null, tvRaf = 0, tvToastTm = 0;
+  function pullLabel() { return tavernCanFree() ? 'Бесплатный призыв' : 'Призыв героя · ' + stonesHtml(PULL_COST); }
   function tavReady() { const t = tavOf(); return !!t && (tavernCanFree()||t.st>=PULL_COST); }
   function tvStars(k, nw) {
     let h = '';
@@ -40,19 +41,19 @@
     requestAnimationFrame(function () { e.classList.add('on'); });
     tvToastTm = setTimeout(function () { e.classList.remove('on'); }, ms || 3400);
   }
-  function tvFloat(text, cls) {
+  function tvFloat(html, cls) {
     const h = document.querySelector('#tavsheet .tav-top'); if (!h) return;
-    const e = document.createElement('span'); e.className = 'tv-float ' + cls; e.textContent = text; h.appendChild(e);
+    const e = document.createElement('span'); e.className = 'tv-float ' + cls; e.innerHTML = html; h.appendChild(e);
     setTimeout(function () { e.remove(); }, 1400);
   }
   function tvCount(from, to, ms) {
     const el = $('tav-stones'); if (!el) return;
     cancelAnimationFrame(tvRaf);
-    if (reduced || !ms || from === to) { el.textContent = '💎 ' + to; return; }
+    if (reduced || !ms || from === to) { el.innerHTML = stonesHtml(to); return; }
     const t0 = performance.now();
     (function tick(now) {
       const p = Math.min(1, (now - t0) / ms);
-      el.textContent = '💎 ' + Math.round(from + (to - from) * p);
+      el.innerHTML = stonesHtml(Math.round(from + (to - from) * p));
       if (p < 1) tvRaf = requestAnimationFrame(tick);
     })(t0);
   }
@@ -98,7 +99,7 @@
   function cancelTavReverse() {
     const pending=tavReversePending;if(!pending)return;
     tavReversePending=null;pending.animation?.cancel();pending.card.removeAttribute('aria-busy');
-    const button=$('tav-pull');if(button){button.disabled=!tavReady();button.textContent=tavernCanFree()?'Бесплатный призыв':'Призыв героя · '+PULL_COST+' 💎';}
+    const button=$('tav-pull');if(button){button.disabled=!tavReady();button.innerHTML=pullLabel();}
   }
   function tavPull() {
     if(tavReversePending)return;
@@ -137,7 +138,7 @@
     const cur = id0 ? t.coll[id0] : null;
     const o = { rar: rar, cls: cls, sp: sp, nm: cur ? cur.n : nm, kind: '', msg: '', k0: cur ? cur.k : 0, r0: cur ? cur.r : rar, k1: 0, r1: rar, gain: 0, id: id0 || null, joined: false };
     if (cur) {
-      if (cur.r >= 4 && cur.k >= 5) { t.st += 25; o.gain = 25; o.kind = 'maxmerge'; o.msg = esc(cur.n) + ' уже Легендарный на пяти звёздах: таверна вернула +25 💎.'; }
+      if (cur.r >= 4 && cur.k >= 5) { t.st += 25; o.gain = 25; o.kind = 'maxmerge'; o.msg = esc(cur.n) + ' уже Легендарный на пяти звёздах: таверна вернула ' + stonesHtml('+25') + '.'; }
       else {
         if (cur.k >= 5 && cur.r < 4) { cur.r++; cur.k = 1; o.kind = 'ascend'; o.msg = esc(cur.n) + ' получил шестой дубль: теперь ' + RAR[cur.r].n.toLowerCase() + '. Новый комплект вещей этой редкости, звёзды — с начала.'; }
         else { cur.k++; o.kind = 'merge'; o.msg = 'Такой же герой: ' + esc(cur.n) + ' получает +1 ★. ' + (cur.r >= 4 ? (cur.k >= 5 ? 'Это предел.' : '') : cur.k >= 5 ? 'Следующий дубль повысит редкость.' : 'До новой редкости: ' + (6 - cur.k) + ' дубл.') ; }
@@ -175,26 +176,26 @@
     if (o.kind === 'new') tag = '<span class="tv-tag good">Новый герой' + (tavBonus(g) > 0 ? ': +' + Math.round(tavBonus(g) * 100) + '% к комплекту' : '') + '</span>';
     else if (o.kind === 'merge') tag = '<span class="tv-tag gold">★ ' + o.k0 + ' → ' + o.k1 + '</span>';
     else if (o.kind === 'ascend') tag = '<span class="tv-tag good" style="color:' + RAR[o.r1].c + '">' + RAR[o.r0].n + ' → ' + RAR[o.r1].n + '</span>';
-    else tag = '<span class="tv-tag gold">+' + o.gain + ' 💎</span>';
+    else tag = '<span class="tv-tag gold">' + stonesHtml('+' + o.gain) + '</span>';
     host.innerHTML = stage + '<div class="tv-out" id="tv-out">' + tag + '<p>' + o.msg + '</p></div>';
     if(o.replay)host.querySelector('.tv-ribbon').textContent='Первый спутник';
     const st = $('tv-stage'), out = $('tv-out');
     const hl = null;
     o.up = o.kind === 'ascend';
-    const brief = { new: o.joined ? 'вступает в отряд' : 'в коллекции', merge: '+1 ★', ascend: RAR[o.r1].n.toLowerCase() + '!', maxmerge: '+25 💎' }[o.kind];
+    const brief = { new: o.joined ? 'вступает в отряд' : 'в коллекции', merge: '+1 ★', ascend: RAR[o.r1].n.toLowerCase() + '!', maxmerge: stonesHtml('+25') }[o.kind];
     const timers = [], later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
     function showOut(instant) {
       out.classList.add('show');
-      if (!instant && o.gain) { tvFloat('+' + o.gain + ' 💎', 'up'); tvCount(s1, t.st, 700); tvSfx('coin'); }
+      if (!instant && o.gain) { tvFloat(stonesHtml('+' + o.gain), 'up'); tvCount(s1, t.st, 700); tvSfx('coin'); }
     }
     function finish(early) {
       if (!tavBusy) return;
       tavBusy = null;
       cancelAnimationFrame(tvRaf);
-      $('tav-pull').textContent = 'Призыв героя · ' + PULL_COST + ' 💎';
+      $('tav-pull').innerHTML = pullLabel();
       tavRender(null, hl, true);
       renderMap();
-      if (early) tvToast('🍺 ' + R.n + ': ' + esc(o.nm) + ' — ' + brief, 3600);
+      if (early) tvToast(gameIcon('tavern') + ' ' + R.n + ': ' + esc(o.nm) + ' — ' + brief, 3600);
     }
     function skip(early) {
       timers.forEach(clearTimeout); timers.length = 0;

@@ -97,7 +97,7 @@
     item: 'quest:ef_bundle:wood', name: 'Связка древесины', short: 'Древесина', icon: '', place: 'eastvale', ms: 2000, attackChance: 0.05, interruptAt: 0.6,
     nodes: Object.freeze([{ x: 91.5, y: 59 }, { x: 86.5, y: 61 }, { x: 82.5, y: 65.5 }, { x: 89, y: 65 }, { x: 76.5, y: 64 }, { x: 86, y: 69.5 }]),
     msg: Object.freeze({ accept: 'Задание принято. Выбери связку древесины на карте.', pick: 'Выбери связку древесины на карте.', arrive: 'Ты у лесопилки. Выбери связку.',
-      stop: 'Сбор прерван: связка не засчитана.', pend: 'Сначала отбейся у прерванной связки (⚔).', busy: 'Собираешь связку древесины… Нажми на неё ещё раз, чтобы прервать.',
+      stop: 'Сбор прерван: связка не засчитана.', pend: 'Сначала отбейся у прерванной связки (скрещённые мечи).', busy: 'Собираешь связку древесины… Нажми на неё ещё раз, чтобы прервать.',
       saveFail: 'Не удалось сохранить игру: связка не засчитана. Сбор остановлен.', bring: 'Отнеси древесину бригадиру Раелену.', inBag: 'Связка в сумке: ',
       won: 'Нападение отбито. Связка осталась на месте — её можно собрать.', ambush: 'Нападение у лесопилки', lPend: 'Связка древесины: нападение не отбито, начать бой',
       lBusy: 'Связка древесины: идёт сбор, нажми, чтобы прервать', lTake: 'Собрать связку древесины', toPlace: 'К лесопилке',
@@ -196,7 +196,7 @@
       renderMap(); elwynnGatherMsg(C.msg.won);
     }, C.guard ? { enemies: C.guard } : null);
     if (B.ENCOUNTERS.ambush) { B.ENCOUNTERS.ambush.name = C.msg.ambush; B.ENCOUNTERS.ambush.text = C.guarded ? C.msg.ambush : 'На тебя напали во время сбора'; }
-    const ax = $('mapui').querySelector('.ambx'); if (ax) ax.textContent = '⚔ Нападение!';
+    const ax = $('mapui').querySelector('.ambx'); if (ax) ax.innerHTML = gameIcon('fight') + ' Нападение!';
   }
   function elwynnGatherStyle() {
     if (document.getElementById('az-gather-style')) return;

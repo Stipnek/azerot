@@ -14,7 +14,7 @@ const events={saved:[],rendered:[],next:0},c={S:{hero:h,level:1,view:null,mapZ:'
  esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
  document:{body:{classList:{add(){}}}},wmFocus(){},window:{AzerothAudio:{world(){}}},
  spot:entry=>({x:places[entry].x,y:places[entry].y}),clearTimeout(){},setTimeout:fn=>{fn();return 0;},
- mapZoomZone(){},save:()=>{events.saved.push(JSON.stringify(h));return true;},renderMap:()=>events.rendered.push(h.zone),zoneIntro(){}};
+ sideCrest:()=>'',mapZoomZone(){},save:()=>{events.saved.push(JSON.stringify(h));return true;},renderMap:()=>events.rendered.push(h.zone),zoneIntro(){}};
 vm.createContext(c);vm.runInContext(code,c);vm.runInContext('wmOpen()',c);
 const html=nodes['wm-map'].innerHTML,buttons=Array.from(html.matchAll(/<button\b[^>]*data-wmz="([^"]+)"[^>]*>/g));assert.equal(buttons.length,5);
 for(const key of keys){const button=buttons.find(match=>match[1]===key);assert.ok(button,key);assert.ok(!/\sdisabled(?:\s|>)/.test(button[0]),key);}

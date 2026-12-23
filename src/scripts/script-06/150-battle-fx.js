@@ -103,7 +103,7 @@
     if (es && es.id === 'approach' && actor.side === 'enemy') approachStep(actor);
     after.filter(function (e) { return e.t === 'eskill' && e.id === 'retreat' && e.ids; }).forEach(function (e) { e.ids.forEach(retreatStep); });
     after.filter(function (e) { return e.t === 'regroup'; }).forEach(function (e) { retreatStep(e.id); }); /* враг вернулся к танку (владелец 2026-12-09) */
-    const icon = sk ? wowIcon(B.SKILLS[sk.skill]) : (es && es.icon ? es.icon : (actor.side === 'hero' ? '✦' : '✸'));
+    const icon = sk ? wowIcon(B.SKILLS[sk.skill]) : (es && es.icon ? foeActIcon(es) : (actor.side === 'hero' ? '✦' : '✸'));
     const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && e.amt > 0) || e.t === 'buff' || e.t === 'debuff'; });
     effects.forEach(function (e) { if (e.t === 'dmg' || e.t === 'heal') fxSchool.set(e, e.auto ? 'phys' : schoolOf(actor, sk, es)); });
     const D = Math.min(760, 600 / speed * 0.72);

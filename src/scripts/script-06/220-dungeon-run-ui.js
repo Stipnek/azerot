@@ -118,7 +118,7 @@
     $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('order').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
     $('bossbar').classList.remove('on'); $('card').hidden = true; $('log').classList.remove('open'); $('log').innerHTML = '';
     sceneShow();
-    $('now').className = 'banner'; $('now').innerHTML = '<span class="ic" aria-hidden="true">⏩</span><span><b>Забег пропущен</b><br><span class="l2">Итог рассчитан сразу</span></span>';
+    $('now').className = 'banner'; $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon('skip') + '</span><span><b>Забег пропущен</b><br><span class="l2">Итог рассчитан сразу</span></span>';
     const ok = run.state === 'cleared';
     if (ok && qState(S.enc) === 1) setQ(S.enc, 2);
     $('result').innerHTML = '<h2 class="' + (ok ? 'win' : 'lose') + '">' + (ok ? 'Победа' : (run.state === 'exit' ? 'Вы вышли' : 'Поражение')) + '</h2>' + runSummaryHtml();

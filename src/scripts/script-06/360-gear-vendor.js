@@ -268,7 +268,7 @@
       const cell = document.createElement('div'); cell.className = 'az-mf-item'; cell.style.left = x + 'px'; cell.style.top = y + 'px';
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'az-mf-slot' + (red ? ' red' : ''); btn.setAttribute('aria-pressed', String(vendorTip === row.key));
       btn.setAttribute('aria-label', row.name + ', ' + moneyTxt(row.price) + (red ? ', нельзя надеть' : ''));
-      btn.innerHTML = row.item && row.item.icon ? azItemIconHtml(row.item) : row.icon ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + row.icon + '" fill="currentColor" stroke="#c9ab79"/></svg>' : '<span class="az-mf-gem" aria-hidden="true">💎</span>';
+      btn.innerHTML = row.item && row.item.icon ? azItemIconHtml(row.item) : row.icon ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + row.icon + '" fill="currentColor" stroke="#c9ab79"/></svg>' : '<span class="az-mf-gem" aria-hidden="true">' + gameIcon('stone') + '</span>';
       if (row.count > 1) btn.insertAdjacentHTML('beforeend', '<i class="az-mf-cnt">' + row.count + '</i>');
       btn.onclick = function () { vendorTip = vendorTip === row.key ? null : row.key; vendorQty = 0; vendorRender(''); };
       cell.innerHTML = '<span class="az-mf-name" style="color:' + esc(row.color) + '">' + esc(row.name) + '</span><span class="az-mf-price">' + moneyHtml(row.price) + '</span>';
@@ -314,7 +314,7 @@
   function vendorSaleRender(message){
     /* Каркас окна; вкладки Экипировка/Камни/Продажа под рамкой, как вкладки «Торговец»/«Выкуп» в WoW. Продажа — vendorAct (vendorSavePending=!saved). */
     const F=ELITE_FRAME;
-    vendorDialog.innerHTML='<div class="az-mf-wrap"><div class="az-mf"><span class="az-mf-portrait" aria-hidden="true">💰</span><strong class="az-mf-title">Торговец Златоземья</strong><p class="az-mf-status" role="status"></p><div class="az-mf-items"></div><div class="az-mf-page"></div><p class="az-mf-hint"></p><span class="az-mf-left"></span><span class="az-mf-money"></span><div class="az-mf-tabs" role="tablist" aria-label="Раздел торговца"></div></div></div>';
+    vendorDialog.innerHTML='<div class="az-mf-wrap"><div class="az-mf"><span class="az-mf-portrait" aria-hidden="true">' + gameIcon('coins') + '</span><strong class="az-mf-title">Торговец Златоземья</strong><p class="az-mf-status" role="status"></p><div class="az-mf-items"></div><div class="az-mf-page"></div><p class="az-mf-hint"></p><span class="az-mf-left"></span><span class="az-mf-money"></span><div class="az-mf-tabs" role="tablist" aria-label="Раздел торговца"></div></div></div>';
     const frame=vendorDialog.querySelector('.az-mf');
     frame.style.backgroundImage='url('+F.mfTL+'),url('+F.mfTR+'),url('+F.mfBL+'),url('+F.mfBR+')';
     const close=gearButton('',()=>vendorDialog.close());close.className='az-mf-close';close.setAttribute('aria-label','Закрыть');close.style.backgroundImage='url('+F.close+')';frame.append(close);

@@ -64,7 +64,7 @@
         const cc = B.CLASSES[clsOf(k)], me = k === 'me', g = tavRec(k);
         sh += '<button class="slot' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + (g ? ';border-color:' + RAR[g.r].c : '') + '" aria-label="' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span></button>';
       } else if (i < cap) sh += '<button type="button" class="slot empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
-      else sh += '<div class="slot lock" aria-hidden="true"><span class="si">🔒</span><span class="sl">лимит</span></div>';
+      else sh += '<div class="slot lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
     }
     $('slots').innerHTML = sh; if (typeof renderFightCharges === 'function') renderFightCharges();
     $('pt-card').innerHTML = heroCard(S.ptSel);

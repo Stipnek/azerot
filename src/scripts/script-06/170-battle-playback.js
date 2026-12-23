@@ -13,7 +13,7 @@
       const es = after.find(function (e) { return e.t === 'eskill'; });
       const au = after.find(function (e) { return e.t === 'auto'; }), adm = after.find(function (e) { return e.t === 'dmg' && e.auto; }), admSum = after.filter(function (e) { return e.t === 'dmg' && e.auto; }).reduce(function (a, e) { return a + e.amt + e.absorbed; }, 0);
       const nm = sk ? B.SKILLS[sk.skill].name : (es ? es.name : (au ? au.name : 'Атака'));
-      const icon = sk ? wowIcon(B.SKILLS[sk.skill]) : (es ? foeActIcon(es) : (au ? autoEventIcon(au,st) : (u.side === 'hero' ? u.icon : foeActIcon({ id: 'atk', name: 'Атака', icon: '⚔️' }))));
+      const icon = sk ? wowIcon(B.SKILLS[sk.skill]) : (es ? foeActIcon(es) : (au ? autoEventIcon(au,st) : (u.side === 'hero' ? unitBadge(u) : foeActIcon({ id: 'atk', name: 'Атака' }))));
       const dm = after.filter(function (e) { return e.t === 'dmg' && e.src === u.id && !e.dot && !e.auto; });
       const dmT = dm.filter(function (e, i) { return dm.findIndex(function (d) { return d.tgt === e.tgt; }) === i; }).length; /* тики канала по одной цели — одна цель, не «по 5 целям» */
       const hlv = after.filter(function (e) { return e.t === 'heal' && e.src === u.id && !e.hot && e.amt > 0; });
@@ -51,7 +51,7 @@
         if (!tick || !v || !s0) return;
         const nm2 = tick.fx || 'Урон по времени', amt2 = Math.round(tick.amt + (tick.absorbed || 0));
         $('now').className = 'banner' + (s0.side === 'enemy' ? ' foe' : '');
-        $('now').innerHTML = '<span class="ic" aria-hidden="true">☠️</span><span><b>' + colorName(s0) + ': «' + esc(nm2) + '»</b><br><span class="l2">по ' + colorName(v) + ': <b>' + amt2 + '</b></span></span>';
+        $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon('death') + '</span><span><b>' + colorName(s0) + ': «' + esc(nm2) + '»</b><br><span class="l2">по ' + colorName(v) + ': <b>' + amt2 + '</b></span></span>';
         addLine(s0.name + ': «' + nm2 + '» по ' + v.name + ', ' + amt2, s0.side === 'hero' ? 'h' : 'e');
       });
     }
@@ -78,7 +78,7 @@
     const tg = [];
     part.evs.forEach(function (e) { if ((e.t === 'dmg' || e.t === 'heal' || e.t === 'buff' || e.t === 'debuff') && e.tgt && e.tgt !== actor.id && !e.dot && !e.hot && tg.indexOf(e.tgt) === -1 && toks[e.tgt]) tg.push(e.tgt); });
     tg.forEach(function (id) { const t = B.byId(st, id); toks[id].tc.classList.add('tgt'); if (t && t.side === actor.side) toks[id].tc.classList.add('ally'); });
-    let nm = 'Атака', ic = foeActIcon({ id: 'atk', name: 'Атака', icon: '⚔️' });
+    let nm = 'Атака', ic = foeActIcon({ id: 'atk', name: 'Атака' });
     if (part.sq === 'auto') { const a = part.evs.find(function (e) { return e.t === 'auto'; }); if (a) { nm = a.name; ic = autoEventIcon(a,st); } }
     else if (part.sq !== 'atk') { const se = part.evs.find(function (e) { return e.t === 'skill' || e.t === 'eskill'; }); if (se && se.skill) { nm = B.SKILLS[se.skill].name; ic = wowIcon(B.SKILLS[se.skill]); } else if (se) { nm = se.name || nm; ic = foeActIcon(se) || ic; } }
     const names = tg.map(function (id) { return B.byId(st, id).name; });

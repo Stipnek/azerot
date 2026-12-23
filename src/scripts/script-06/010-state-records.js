@@ -2,12 +2,11 @@
   /* Деньги хранятся у персонажа; S.money всегда деньги активного героя. */
   Object.defineProperty(S, 'money', { get: function () { return S.hero ? S.hero.money || 0 : 0; }, set: function (v) { if (S.hero) S.hero.money = Math.max(0, Math.round(v)); } });
   const RACES = {
-    human: { name: 'Человек', icon: '🧑', classes: ['warrior', 'paladin', 'rogue', 'priest', 'mage', 'warlock'], rx: 1, ry: 1 },
-    dwarf: { name: 'Дварф', icon: '🧔', classes: ['warrior', 'paladin', 'hunter', 'rogue', 'priest'], rx: 1.12, ry: 0.8 },
-    gnome: { name: 'Гном', icon: '🧒', classes: ['warrior', 'rogue', 'mage', 'warlock'], rx: 0.82, ry: 0.66 },
-    nelf: { name: 'Ночной эльф', icon: '🧝', classes: ['warrior', 'hunter', 'rogue', 'priest', 'druid'], rx: 0.94, ry: 1.1 },
+    human: { name: 'Человек', classes: ['warrior', 'paladin', 'rogue', 'priest', 'mage', 'warlock'], rx: 1, ry: 1 },
+    dwarf: { name: 'Дварф', classes: ['warrior', 'paladin', 'hunter', 'rogue', 'priest'], rx: 1.12, ry: 0.8 },
+    gnome: { name: 'Гном', classes: ['warrior', 'rogue', 'mage', 'warlock'], rx: 0.82, ry: 0.66 },
+    nelf: { name: 'Ночной эльф', classes: ['warrior', 'hunter', 'rogue', 'priest', 'druid'], rx: 0.94, ry: 1.1 },
   };
-  const HORDE_PREVIEW = [{ name: 'Орк', icon: '👹' }, { name: 'Нежить', icon: '🧟' }, { name: 'Таурен', icon: '🐂' }, { name: 'Тролль', icon: '🧌' }];
   const CR_CLASSES = ['warrior', 'paladin', 'druid', 'hunter', 'rogue', 'priest', 'mage', 'warlock'];
   const LOOK = [
     { key: 'hair', label: 'Причёска', opts: ['Короткие'] },

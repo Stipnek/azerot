@@ -30,7 +30,6 @@
   const FOE_X = [56, 63.5, 71, 78.5, 86];
   const FOE_X_BOSS = [58, 67.5, 77, 86, 95];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const EFF_ICON = { hot: '🌿', shield: '🔵', wall: '🛡️', taunt: '📢', enrage: '😡', dot: '☠️' };
   const SAY = {
     warrior: { crit: ['Получай!', 'Вот это удар!'], low: ['Ещё стою!'], oom: [] },
     paladin: { crit: ['Свет со мной!'], low: ['Держись, Свет!'], oom: ['Силы на исходе...'] },
@@ -92,7 +91,7 @@ const SPR = {};
      У врага Classic (script-05/165) — та же полоса над ним, на секунды каста заклинания (castFillFoe); иконка — из события умения. */
   function castBarSet(t, skill, chan, pct, name, left, ms, icon) {
     const d = B.SKILLS[skill] || {}, ic = t.cb.querySelector('.cb-ic'), bar = t.cb.querySelector('.az-spec-bar'), fill = bar.querySelector('i');
-    if (t.cbSkill !== skill) { ic.innerHTML = icon !== undefined ? icon : (wowIcon(d) || d.icon || ''); t.cbSkill = skill; }
+    if (t.cbSkill !== skill) { ic.innerHTML = icon !== undefined ? icon : wowIcon(d); t.cbSkill = skill; }
     t.cb.hidden = false; t.cb.classList.toggle('chan', !!chan);
     t.cb.style.setProperty('--cb-ms', (ms || 300) + 'ms');
     const lb = bar.querySelector('b'); lb.innerHTML = '<span>' + esc(name) + '</span>' + (left ? '<span>' + esc(left) + '</span>' : ''); bar.setAttribute('aria-label', name + (left ? ' ' + left : '')); bar.setAttribute('aria-valuenow', String(Math.round(pct)));
@@ -117,7 +116,7 @@ const SPR = {};
   function castFillFoe(u, ev, ms) {
     const t = toks[u.id]; if (!t || !t.cb || reduced) return;
     t.casting = true;
-    castBarSet(t, ev.id, false, 0, ev.name || '', '', 0, esc(ev.icon || '')); void t.cb.offsetWidth; castBarSet(t, ev.id, false, 100, ev.name || '', '', ms, esc(ev.icon || ''));
+    castBarSet(t, ev.id, false, 0, ev.name || '', '', 0, foeActIcon(ev)); void t.cb.offsetWidth; castBarSet(t, ev.id, false, 100, ev.name || '', '', ms, foeActIcon(ev));
     clearTimeout(t.castT); t.castT = setTimeout(function () { t.casting = false; castBarHide(t); }, ms);
   }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
@@ -198,7 +197,7 @@ const SPR = {};
       const efs = hp > 0 ? u.effects : [];
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
       const auras = effAuras(efs); /* эффекты одного заклинания — один значок (230) */
-      const shown = auras.slice(0, 3).map(function (g) { const f = g[0]; const wi = cardEffIcon(f); return '<span class="bf">' + (wi.indexOf('az-skill-icon') !== -1 ? wi : (f.icon || EFF_ICON[f.kind] || '•')) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f) + '</i>' : '') + '</span>'; }).join('');
+      const shown = auras.slice(0, 3).map(function (g) { const f = g[0]; return '<span class="bf">' + cardEffIcon(f) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f) + '</i>' : '') + '</span>'; }).join('');
       const bfHtml = shown + (auras.length > 3 ? '<span class="bf">+' + (auras.length - 3) + '</span>' : '');
       if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; } /* не пересоздавать картинки иконок без изменений */
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));

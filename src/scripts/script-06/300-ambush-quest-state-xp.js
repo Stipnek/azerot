@@ -33,7 +33,7 @@
       text: o.text || 'В пути на тебя напали', tip: '', enemies: list };
     S.amb = { resume: resume, fail: o.fail, sneak: !!o.sneak, seen: !!o.seen };
     const wc = $('mapui').querySelector('.wcap'); if (wc) wc.remove();
-    $('mapui').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">' + esc(o.banner || '⚔ Засада!') + '</div>');
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">' + gameIcon('fight') + ' ' + esc(o.banner || 'Засада!') + '</div>');
     setTimeout(function () { run = null; lines = []; beginBattle('ambush', null); }, 900);
   }
   function qPlace(q) { const s = qState(q.k); return s === 1 ? q.d : s === 2 ? (q.e || q.t) : q.t; }
@@ -62,7 +62,7 @@
     });
     return out.join(' ');
   }
-  const Q_MARK = ['!', '⚔', '?', '✓'];
+  const Q_MARK = ['!', gameIcon('fight'), '?', '✓'];
   const Q_WORD = ['можно взять', 'взят', 'выполнен, сдай', 'сдан'];
   function qState(k) { return (S.hero && S.hero.q && S.hero.q[k]) || 0; }
   function setQ(k, v) { if (!S.hero) return; S.hero.q[k] = v; save(); }

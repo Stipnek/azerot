@@ -13,7 +13,7 @@ function fixture(key='kobold_camp',options={}){
  const events={xp:0,sounds:0,toasts:[],saved:null,journal:0};
  const tv={st:0},node={textContent:'',classList:{remove(){}}};
  const c={B,S:{hero,money:0,specs:{me:options.spec}},QUESTS:[q],DAY:86400000,PULL_COST:50,
- esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
+ gameIcon:k=>'<i>'+k+'</i>',esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
  qIdx:k=>k===key?0:-1,qState:k=>hero.q[k]||0,questGoalsDone:()=>options.goals!==false,
  runQuestAction:()=>false,elwynnGatherCfg:()=>({key:'ef_bundle'}),questSound(){events.sounds++;},
  encOf:()=>({res:0}),qMoney:()=>40,giveXp:()=>{events.xp++;return {main:100,mainUp:0};},

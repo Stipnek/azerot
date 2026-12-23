@@ -27,7 +27,7 @@
   function sneakAct(act) {
     const a = S.amb; if (!a || !a.foes) return;
     const close = function () { const el = $('mapui').querySelector('.az-sneak'); if (el) el.remove(); };
-    const fight = function (seen) { close(); ambush(a.resume, { enemies: a.foes, level: a.level, name: 'Бой на дороге', text: seen ? 'Тебя заметили при краже' : 'Ты напал из незаметности', banner: seen ? '⚔ Тебя заметили!' : '⚔ В бой!', sneak: true, seen: seen }); };
+    const fight = function (seen) { close(); ambush(a.resume, { enemies: a.foes, level: a.level, name: 'Бой на дороге', text: seen ? 'Тебя заметили при краже' : 'Ты напал из незаметности', banner: seen ? 'Тебя заметили!' : 'В бой!', sneak: true, seen: seen }); };
     if (act === 'fight') { fight(false); return; }
     if (act === 'leave') { close(); S.amb = null; a.resume(); return; }
     if (a.robbed >= a.foes.length || hLevel('me') < B.rogueClassic.CONFIG.pocketLevel || !B.rogueClassic.hasPockets(a.foes[0])) return;
