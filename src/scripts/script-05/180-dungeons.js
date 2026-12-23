@@ -1,7 +1,7 @@
   const DUNGEONS = {
     deadmines: { name: 'Мёртвые копи', place: 'Западный край', type: 'dungeon', size: 5, level: 19, elite: true, rests: 1, xpNote: true, /* владелец, 27 ноября: пока один отдых за заход (отдых обновляет «Ни шагу назад») */
       rooms: ['dm_rhahk', 'dm_sneed', 'dm_gilnid', 'dm_smite', 'dm_green', 'vancleef'], optional: ['dm_cookie'],
-      text: 'Шесть боссов подряд, ХП и мана переносятся, отдохнуть можно один раз',
+      text: 'Шесть боссов подряд, ХП и мана переносятся, отдохнуть можно один раз, с магом — два',
       tip: 'Мана отряда расходуется на весь забег. После каждого босса можно идти дальше, отдохнуть или выйти с лутом.' },
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
@@ -32,9 +32,46 @@
   const RECOVERY = { hp: 0.4, mana: 0.8 };
   const RESTAT = { hp: 0.6, mana: 0.5 };
   function dungeonXp(level, key) { return DUNGEONS[key].rooms.reduce(function (a, r) { return a + xpFor(level, ENCOUNTERS[r]); }, 0); }
+  /* Вода мага (владелец 2026-12-08): маг, умеющий Сотворение воды, даёт отряду ещё один отдых за заход; второй маг ничего не добавляет. */
+  function hasWaterMage(party) {
+    const from = MAGE_TRAINER.find(function (r) { return r[0] === 'conjurewater'; })[1];
+    return party.some(function (p) { return p.cls === 'mage' && p.level >= from; });
+  }
+  function dungeonRests(dk, party) { return DUNGEONS[dk].rests + (hasWaterMage(party) ? 1 : 0); }
+  /* Помощь отряду между комнатами (владелец 2026-12-08, 2026-12-23): жрец и паладин воскрешают павших, жрец лечит живых до 100%, паладин не лечит.
+     Порядок: живые уже восстановились (RECOVERY); затем воскрешения за ману — ранг Classic по уровню (redemption, resurrection в classic-spells.json),
+     павший встаёт с его здоровьем и маной; первыми поднимают тех, кто сам воскрешает (жреца раньше паладина), воскрешает тот, чей ранг даёт больше
+     здоровья; последним — лечение жреца. Не хватило маны — павший лежит до отдыха. carry меняется на месте; возвращает, кто что сделал. */
+  const RESURRECT = Object.freeze({ priest: 'resurrection', paladin: 'redemption' });
+  function partyAid(heroes, carry) {
+    const did = [], up = function (i) { return carry[i].hp > 0; }, order = ['priest', 'paladin'];
+    const rezOf = function (h) {
+      const d = CLASSIC_SPELLS[RESURRECT[h.cls]], r = d && CLASSIC.spellRank(d.ranks, h.level);
+      return r && r.level <= h.level ? { name: d.ru, hp: r.hp, mana: r.resMana, cost: rankCost(h.cls, r, h.level) * h.manaUnit } : null;
+    };
+    const rez = heroes.map(rezOf), all = heroes.map(function (h, i) { return i; });
+    const fallen = all.filter(function (i) { return !up(i); }).sort(function (a, b) {
+      const w = function (i) { return rez[i] ? order.indexOf(heroes[i].cls) : order.length; };
+      return w(a) - w(b) || a - b;
+    });
+    fallen.forEach(function (i) {
+      const by = all.filter(function (j) { return up(j) && rez[j] && carry[j].mana >= rez[j].cost; }).sort(function (a, b) { return rez[b].hp - rez[a].hp || a - b; })[0];
+      if (by === undefined) return;
+      const c = carry[i], r = rez[by];
+      carry[by].mana -= r.cost;
+      c.hp = Math.min(c.maxHp, r.hp); c.mana = c.maxMana ? Math.min(c.maxMana, r.mana * heroes[i].manaUnit) : 0;
+      did.push({ act: 'raise', spell: r.name, by: by, target: i });
+    });
+    const healer = all.find(function (i) { return up(i) && heroes[i].cls === 'priest'; });
+    if (healer !== undefined && carry.some(function (c) { return c.hp > 0 && c.hp < c.maxHp; })) {
+      carry.forEach(function (c) { if (c.hp > 0) c.hp = c.maxHp; });
+      did.push({ act: 'heal', by: healer });
+    }
+    return did;
+  }
   function newRun(dk, party, main, level, seed) {
-    const D = DUNGEONS[dk];
-    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: D.rests, restsMax: D.rests, carry: null, state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0 };
+    const D = DUNGEONS[dk], rests = dungeonRests(dk, party);
+    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0 };
   }
   function roomKey(run) { return run.rooms[run.idx]; }
   function startRoom(run, seed) {
@@ -51,9 +88,10 @@
       const rc = RECOVERY;
       st.heroes.forEach(function (h) { const ls = (h.effects || []).find(function (f) { return f.kind === 'laststand'; }); if (ls) { lastStandOff(h, ls); h.effects = h.effects.filter(function (f) { return f !== ls; }); } }); /* Последний рубеж спадает до следующей комнаты */
       run.carry = st.heroes.map(function (h) {
-        if (h.hp <= 0) return { hp: 0, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana, lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h), sacrificed: !!warlockSacrificeOf(h) };
-        return { hp: Math.min(h.maxHp, h.hp + h.maxHp * rc.hp), maxHp: h.maxHp, mana: h.maxMana ? Math.min(h.maxMana, h.mana + h.maxMana * rc.mana) : 0, maxMana: h.maxMana, lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h), sacrificed: !!warlockSacrificeOf(h) };
+        const alive = h.hp > 0;
+        return { hp: alive ? Math.min(h.maxHp, h.hp + h.maxHp * rc.hp) : 0, maxHp: h.maxHp, mana: !alive ? h.mana : h.maxMana ? Math.min(h.maxMana, h.mana + h.maxMana * rc.mana) : 0, maxMana: h.maxMana, lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h), sacrificed: !!warlockSacrificeOf(h) };
       });
+      run.aid = run.idx + 1 < run.rooms.length ? partyAid(st.heroes, run.carry) : [];
       run.idx++;
       run.state = run.idx >= run.rooms.length ? 'cleared' : 'between';
     } else {
