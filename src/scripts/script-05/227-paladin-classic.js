@@ -26,13 +26,17 @@
     resAuras: { shadowaura: { school: 'shadow', level: 52, spec: 'holy' }, frostaura: { school: 'frost', level: 55, spec: 'ret' }, fireaura: { school: 'fire', level: 58, spec: 'prot' } }, resRanks: [[52, 45], [60, 60]],
     /* Благословения Classic держатся 5 мин = 50 ходов по 6 с (владелец 2026-12-13: короткие, в долгом бою их обновляют). */
     blessTurns: 50,
+    /* Длительности Classic, секунды (VMaNGOS spell_template 1.12 и SpellDuration): Молот правосудия 853/5588/5589/10308, Изгнание нежити
+       2878/5627/10326, Покаяние 20066, оглушение Печати справедливости 20170, Отмщение 20050, Возмездие 67, Непоколебимость 20128,
+       Улучшенное возложение рук 20233 (броня предметов +15/30%), Благословение свободы 1044, Благосклонность защитника +3 с за ранг. */
+    secs: Object.freeze({ hoj: [[8, 3], [24, 4], [40, 5], [54, 6]], turnundead: [[24, 10], [38, 15], [52, 20]], repentance: 6, sealjustice: 2, vengeance: 8, vindication: 10, redoubt: 10, layhands: 120, freedom: 10, freedomRank: 3, seal: 30 }),
     salv: 0.7,
     /* Печать — 30 с = 5 ходов; срабатываний в минуту (spell_proc_event MaNGOS): Повиновение 7, Свет и Мудрость 20 (не чаще раза в 3 с), Справедливость 5.
        Урон Праведности за удар (подсказка ранга «от X до Y»): X — одноручное 1,5 с, Y — двуручное 4 с, между ними — по скорости. Правосудие — 10 с,
        удары паладина его продлевают. */
-    sealTurns: 5, jor: 1.0, socPpm: 7, solPpm: 20, sojPpm: 5, sorFast: 1.5, sorSlow: 4, judgeSecs: 10,
-    holylight: 1.6, flash: 0.85, exorcism: 2.2, hammer: 2.0, holywrath: 1.2, hshockHeal: 1.3, hshockDmg: 1.4, consec: 0.45, consecDot: 0.2,
-    forbear: 10, bopTurns: 2, freeTurns: 2, offHealGap: 2,
+    jor: 1.0, socPpm: 7, solPpm: 20, sojPpm: 5, sorFast: 1.5, sorSlow: 4, judgeSecs: 10,
+    holylight: 1.6, flash: 0.85, exorcism: 2.2, hammer: 2.0, holywrath: 1.2, hshockHeal: 1.3, hshockDmg: 1.4, 
+    forbear: 10, bopTurns: 2, offHealGap: 2,
     undead: ['undead', 'demon'], cast: ['holylight', 'flash', 'hammer', 'holywrath', 'turnundead'] };
   /* Ауры (владелец 2026-12-06): работает та, что больше всего подходит спеку; ауры сопротивления убраны. Уровни тренера Classic;
      Аура святости — талант Воздаяния. Второй паладин в отряде берёт следующую по списку своего спека: одинаковые не складываются. */
@@ -139,7 +143,7 @@
       }
       /* Classic: печать накладывают до боя, первый удар уже с ней. Лекарь — мудрость или свет, иначе праведность. */
       const s0 = (h.role === 'heal' ? ['sealwisdom', 'seallight', 'crusader'] : ['crusader']).find(function (id) { return h.skills.indexOf(id) !== -1; });
-      if (s0) h.effects.push({ kind: 'pseal', seal: s0, turns: PALADIN_CLASSIC.sealTurns + 1, src: h.id, name: SKILLS[s0].name, icon: SKILLS[s0].icon });
+      if (s0) h.effects.push({ kind: 'pseal', seal: s0, sec: PALADIN_CLASSIC.secs.seal, src: h.id, name: SKILLS[s0].name, icon: SKILLS[s0].icon });
     });
     /* Ауры: сначала у кого аура выбрана игроком, дальше по порядку героев в отряде, каждый паладин — лучшую свободную для своего спека; одинаковые не складываются. */
     const taken = {}, chose = function (h) { return !!(h.prep && h.prep.aura); };
@@ -316,15 +320,15 @@
     }
     if (src.cls === 'paladin' && src.side === 'hero' && tgt.side === 'enemy') {
       const T = src.wt || {};
-      if (crit && T.vengeance) addEffect(src, { kind: 'pveng', amt: 0.03 * T.vengeance, turns: 2, src: src.id, name: 'Отмщение', icon: '😠' });
+      if (crit && T.vengeance) addEffect(src, { kind: 'pveng', amt: 0.03 * T.vengeance, sec: PALADIN_CLASSIC.secs.vengeance, src: src.id, name: 'Отмщение', icon: '😠' });
       if ((opt.auto || opt.weapon) && type !== 'magic' && !opt.seal && tgt.hp > 0) {
-        if (T.vindication && st.rnd() < 0.2) addEffect(tgt, { kind: 'vind', amt: 0.03 * T.vindication, turns: 2, src: src.id, name: 'Возмездие', icon: '⚖️' });
+        if (T.vindication && st.rnd() < 0.2) addEffect(tgt, { kind: 'vind', amt: 0.03 * T.vindication, sec: PALADIN_CLASSIC.secs.vindication, src: src.id, name: 'Возмездие', icon: '⚖️' });
         const sl = sealOf(src); tgt.effects.forEach(function (f) { if ((f.kind === 'jotc' || f.kind === 'jol' || f.kind === 'jow') && f.src === src.id) f.sec = Math.max(f.sec, f.full); }); /* Classic: удары паладина продлевают его Правосудие */
         const ppm = function (n) { return n * (opt.secs === undefined ? TURN_SEC : opt.secs) / 60; }; /* срабатываний за секунды удара */
         if (sl) {
           if (sl.seal === 'crusader') damage(st, src, tgt, 1 + 0.03 * (T.impsor || 0), { flat: paladinSorDmg(src, opt), sealHits: 0.1 * paladinSwings(src, opt), type: 'magic', school: 'holy', seal: true, noCrit: true, fx: SKILLS.crusader.name });
           else if (sl.seal === 'seal' && st.rnd() < ppm(PALADIN_CLASSIC.socPpm)) damage(st, src, tgt, classicRankOf(src, 'seal').pct / 100 * (1 + 0.02 * (T.twohand || 0)), { flat: classicHit(st, src, { real: true }, tgt), type: 'magic', school: 'holy', seal: true, fx: SKILLS.seal.name });
-          else if (sl.seal === 'sealjustice' && !tgt.boss && st.rnd() < ppm(PALADIN_CLASSIC.sojPpm)) { addEffect(tgt, { kind: 'stun', turns: 2, src: src.id, name: SKILLS.sealjustice.name, icon: SKILLS.sealjustice.icon }); emit(st, { t: 'debuff', tgt: tgt.id }); }
+          else if (sl.seal === 'sealjustice' && !tgt.boss && st.rnd() < ppm(PALADIN_CLASSIC.sojPpm)) { addEffect(tgt, { kind: 'stun', sec: stunSecs(tgt, PALADIN_CLASSIC.secs.sealjustice, 'trigger'), src: src.id, name: SKILLS.sealjustice.name, icon: SKILLS.sealjustice.icon }); emit(st, { t: 'debuff', tgt: tgt.id }); }
           else if (sl.seal === 'seallight') heal(st, src, src, classicRankOf(src, 'seallight').heal * Math.min(paladinSwings(src, opt), ppm(PALADIN_CLASSIC.solPpm)), { noCrit: true, exact: true, fx: SKILLS.seallight.name });
           else if (sl.seal === 'sealwisdom' && src.maxMana) src.mana = Math.min(src.maxMana, src.mana + classicRankOf(src, 'sealwisdom').gain * Math.min(paladinSwings(src, opt), ppm(PALADIN_CLASSIC.solPpm)) * (src.manaUnit || 1));
         }
@@ -339,7 +343,7 @@
   function paladinCritTaken(st, h) {
     const T = h.wt || {};
     if (T.reckoning && st.rnd() < 0.2 * T.reckoning) h.extraAuto = true;
-    if (T.redoubt) addEffect(h, { kind: 'redoubt', amt: 0.06 * T.redoubt, charges: 5, turns: 2, src: h.id, name: 'Непоколебимость', icon: '🛡️' });
+    if (T.redoubt) addEffect(h, { kind: 'redoubt', amt: 0.06 * T.redoubt, charges: 5, sec: PALADIN_CLASSIC.secs.redoubt, src: h.id, name: 'Непоколебимость', icon: '🛡️' });
   }
   /* Концентрация: аура сосредоточенности бережёт каст от сбития. */
   function paladinKeepCast(st, tgt) { const a = auraOn(tgt, 'concaura'); return !!a && st.rnd() < a.amt; }
@@ -371,6 +375,8 @@
       const e = st.events.slice(ev).find(function (q) { return q.t === 'heal' && q.src === h.id; });
       if (e && e.crit && T.illumination && h.maxMana && st.rnd() < 0.2 * T.illumination) h.mana = Math.min(h.maxMana, h.mana + (manaCostOf(h, s) || 0)); /* Просветление */
     };
+    /* Освящение (26573…20924): весь урон ранга — за 8 с, пока враги стоят на земле. */
+    const consecrate = function () { const d = classicRankOf(h, 'pconsecrate').dur; foes.forEach(function (e) { addEffect(e, { kind: 'dot', mult: CLASSIC_SPELL_PARTS.pconsecrate.o, sec: d, dur: d, threatBonus: h.role === 'tank' ? 1.5 : 1, src: h.id, name: SKILLS.pconsecrate.name, icon: SKILLS.pconsecrate.icon, skill: 'pconsecrate' }); emit(st, { t: 'debuff', tgt: e.id }); }); };
     const holyHit = function (s, x, mult, opt) { return damage(st, h, x, mult, Object.assign({ type: 'magic', school: 'holy', skill: s, critBonus: holyCrit }, opt || {})); };
     /* Первый ход: благословения отряду, хода не тратят. */
     if (!h.blessDone) { paladinBlessAll(st, h); paladinResAura(st, h); }
@@ -382,7 +388,7 @@
     /* Возложение рук: союзник (или сам паладин) ниже 20% ХП. */
     if (sk('layhands') && low && pct(low) < 0.2) {
       go('layhands'); heal(st, h, low, h.maxHp, { noCrit: true, exact: true }); if (h.maxMana) h.mana = 0; /* Classic: вся мана паладина */
-      if (T.implayhands) addEffect(low, { kind: 'armorup', amt: 0.05 * T.implayhands, turns: 4, src: h.id, name: 'Улучшенное возложение рук', icon: '🤲' });
+      if (T.implayhands) addEffect(low, { kind: 'armorup', items: true, amt: 0.15 * T.implayhands, sec: C.secs.layhands, src: h.id, name: 'Улучшенное возложение рук', icon: '🤲' });
       log(st, h.name + ': «Возложение рук» — ' + low.name + ' здоров', 'skill'); return done();
     }
     /* Благословение защиты: не танку ниже 30% ХП, которого бьют физически. */
@@ -393,14 +399,14 @@
     /* Благословение свободы: союзник ближнего боя в корнях или замедлен. */
     if (sk('bfreedom')) {
       const x = people.find(function (a) { return a.effects.some(function (f) { return (f.kind === 'root' || f.kind === 'slow') && String(f.src || '').charAt(0) !== 'h'; }); });
-      if (x) { go('bfreedom'); x.effects = x.effects.filter(function (f) { return !((f.kind === 'root' || f.kind === 'slow') && String(f.src || '').charAt(0) !== 'h'); }); addEffect(x, { kind: 'freedom', turns: C.freeTurns + (T.guardiansfavor === 2 ? 1 : 0), src: h.id, name: SKILLS.bfreedom.name, icon: SKILLS.bfreedom.icon }); emit(st, { t: 'buff', tgt: x.id }); return done(); }
+      if (x) { go('bfreedom'); x.effects = x.effects.filter(function (f) { return !((f.kind === 'root' || f.kind === 'slow') && String(f.src || '').charAt(0) !== 'h'); }); addEffect(x, { kind: 'freedom', sec: C.secs.freedom + C.secs.freedomRank * (T.guardiansfavor || 0), src: h.id, name: SKILLS.bfreedom.name, icon: SKILLS.bfreedom.icon }); emit(st, { t: 'buff', tgt: x.id }); return done(); }
     }
     /* Очищение: яд и болезнь (с 42 — и магия). */
     const cleanseOf = function (x) { return x.effects.find(function (f) { return (f.poison || f.disease || (f.magic && worthDispel(f) && has('cleanse'))) && String(f.src || '').charAt(0) !== 'h'; }); };
     const dirty = people.find(function (x) { return cleanseOf(x); });
     if (dirty) { const id = has('cleanse') ? 'cleanse' : 'purify'; if (sk(id)) { go(id); const f = cleanseOf(dirty); dirty.effects = dirty.effects.filter(function (q) { return q !== f; }); emit(st, { t: 'buff', tgt: dirty.id }); log(st, h.name + ': «' + SKILLS[id].name + '» снимает «' + f.name + '» с ' + dirty.name, 'skill'); return done(); } }
     /* Божественное одобрение — хода не тратит, перед большим лечением. */
-    if (healer && sk('divinefavor') && !hasEff(h, 'favor') && low && pct(low) < 0.5) { use(st, h, 'divinefavor'); addEffect(h, { kind: 'favor', turns: 4, src: h.id, name: SKILLS.divinefavor.name, icon: SKILLS.divinefavor.icon }); emit(st, { t: 'buff', tgt: h.id }); }
+    if (healer && sk('divinefavor') && !hasEff(h, 'favor') && low && pct(low) < 0.5) { use(st, h, 'divinefavor'); addEffect(h, { kind: 'favor', sec: null, src: h.id, name: SKILLS.divinefavor.name, icon: SKILLS.divinefavor.icon }); emit(st, { t: 'buff', tgt: h.id }); }
     /* Правосудие хода не тратит (Classic: вне общего восстановления): снимает печать и обрушивает её силу. */
     const judge = function (x) {
       const sl = sealOf(h); if (!sl || !x || x.hp <= 0 || !sk('judgement')) return false;
@@ -416,7 +422,7 @@
       else if (sl.seal === 'sealwisdom') mk('jow', C.judgeSecs + 10 * (T.lastingjudgement || 0), { amt: classicRankOf(h, 'sealwisdom').jmana });
       return true;
     };
-    const sealUp = function (id) { if (!sk(id)) return false; go(id); h.effects = h.effects.filter(function (f) { return f.kind !== 'pseal'; }); addEffect(h, { kind: 'pseal', seal: id, turns: C.sealTurns + 1, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon }); emit(st, { t: 'buff', tgt: h.id }); return true; };
+    const sealUp = function (id) { if (!sk(id)) return false; go(id); h.effects = h.effects.filter(function (f) { return f.kind !== 'pseal'; }); addEffect(h, { kind: 'pseal', seal: id, sec: C.secs.seal, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon }); emit(st, { t: 'buff', tgt: h.id }); return true; };
     const jotcOn = function (x) { return x && x.effects.some(function (f) { return f.kind === 'jotc'; }); };
     const mainSeal = function () {
       if (healer) return ['sealwisdom', 'seallight', 'crusader'].find(function (s) { return has(s); });
@@ -435,7 +441,7 @@
       const need = healNeedy(st, h, people), x = need.length ? need[0].x : null, after = need.length ? need[0].after : 1;
       if (x && sk('hshock') && after < 0.35) { go('hshock'); healCast('hshock', x, C.hshockHeal); return done(); }
       if (x && bestHeal(x, after < 0.35)) return done();
-      if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st) && h.maxMana && h.mana >= h.maxMana * 0.5 && !paladinNoAttack(h)) { go('pconsecrate'); foes.forEach(function (e) { holyHit('pconsecrate', e, C.consec); if (e.hp > 0) addEffect(e, { kind: 'dot', mult: C.consecDot, turns: 2, src: h.id, name: SKILLS.pconsecrate.name, icon: SKILLS.pconsecrate.icon, skill: 'pconsecrate' }); }); return done(); }
+      if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st) && h.maxMana && h.mana >= h.maxMana * 0.5 && !paladinNoAttack(h)) { go('pconsecrate'); consecrate(); return done(); }
     } else if (!h.offHealAt || h.offHealAt <= h.paTurn - C.offHealGap) {
       const x = people.filter(function (a) { return a !== h; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
       if (x && pct(x) < OFF_HEAL.pct && bestHeal(x, true)) { h.offHealAt = h.paTurn; return done(); }
@@ -447,15 +453,15 @@
     /* Под щитом или защитой паладин не бьёт: только лечение выше. */
     if (paladinNoAttack(h)) return done();
     /* Святой щит у танка, которого бьют. */
-    if (tank && sk('holyshield') && attackers.length && !hasEff(h, 'hshield')) { go('holyshield'); const hr = classicRankOf(h, 'holyshield'); addEffect(h, { kind: 'hshield', amt: hr.chance / 100, charges: hr.charges, sec: hr.secs, src: h.id, name: SKILLS.holyshield.name, icon: SKILLS.holyshield.icon }); emit(st, { t: 'buff', tgt: h.id }); return done(); }
+    if (tank && hasShield(h) && sk('holyshield') && attackers.length && !hasEff(h, 'hshield')) { go('holyshield'); const hr = classicRankOf(h, 'holyshield'); addEffect(h, { kind: 'hshield', amt: hr.chance / 100, charges: hr.charges, sec: hr.secs, src: h.id, name: SKILLS.holyshield.name, icon: SKILLS.holyshield.icon }); emit(st, { t: 'buff', tgt: h.id }); return done(); }
     /* Контроль: Молот правосудия, Покаяние (гуманоид), Изгнание нежити — враг (не босс), который бьёт не танка или самый сильный. */
     const free = function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); };
     const loose = foes.filter(function (e) { const v = byId(st, e.aggro); return free(e) && v && v.role !== 'tank' && v !== h; }).sort(function (a, b) { return b.atk - a.atk; });
     const strongest = foes.filter(free).sort(function (a, b) { return b.atk - a.atk; })[0];
     const ctl = loose[0] || (healer ? (low && pct(low) < 0.9 ? strongest : null) : strongest);
-    if (sk('turnundead')) { const u = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'undead' && e !== t; }); if (u && foes.length >= 2) { go('turnundead'); addEffect(u, { kind: 'stun', fear: true, turns: 3, src: h.id, name: SKILLS.turnundead.name, icon: SKILLS.turnundead.icon }); emit(st, { t: 'debuff', tgt: u.id }); log(st, h.name + ': «Изгнание нежити» — ' + u.name + ' бежит', 'skill'); return done(); } }
-    if (sk('repentance')) { const r = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'humanoid' && e !== t; }); if (r && foes.length >= 2) { go('repentance'); addEffect(r, { kind: 'stun', wake: true, turns: 3, src: h.id, name: SKILLS.repentance.name, icon: SKILLS.repentance.icon }); emit(st, { t: 'debuff', tgt: r.id }); return done(); } }
-    if (sk('hoj') && ctl) { go('hoj'); if (T.imphoj) cdCut(h, 'hoj', 5 * T.imphoj); addEffect(ctl, { kind: 'stun', turns: 2, src: h.id, name: SKILLS.hoj.name, icon: SKILLS.hoj.icon }); emit(st, { t: 'debuff', tgt: ctl.id }); return done(); }
+    if (sk('turnundead')) { const u = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'undead' && e !== t; }); if (u && foes.length >= 2) { go('turnundead'); addEffect(u, { kind: 'stun', fear: true, sec: rankAt(C.secs.turnundead, h.level), src: h.id, name: SKILLS.turnundead.name, icon: SKILLS.turnundead.icon }); emit(st, { t: 'debuff', tgt: u.id }); log(st, h.name + ': «Изгнание нежити» — ' + u.name + ' бежит', 'skill'); return done(); } }
+    if (sk('repentance')) { const r = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'humanoid' && e !== t; }); if (r && foes.length >= 2) { go('repentance'); addEffect(r, { kind: 'stun', wake: true, sec: C.secs.repentance, src: h.id, name: SKILLS.repentance.name, icon: SKILLS.repentance.icon }); emit(st, { t: 'debuff', tgt: r.id }); return done(); } }
+    if (sk('hoj') && ctl) { go('hoj'); if (T.imphoj) cdCut(h, 'hoj', 5 * T.imphoj); addEffect(ctl, { kind: 'stun', sec: stunSecs(ctl, rankAt(C.secs.hoj, h.level), 'control'), src: h.id, name: SKILLS.hoj.name, icon: SKILLS.hoj.icon }); emit(st, { t: 'debuff', tgt: ctl.id }); return done(); }
     /* Благословение жертвенности: союзник ниже 50% ХП под ударами, паладин здоров. */
     if (sk('bsacrifice') && pct(h) > 0.7) { const x = others.filter(function (a) { return pct(a) < 0.5 && !hasEff(a, 'bsac') && foes.some(function (e) { return e.aggro === a.id; }); })[0]; if (x) { go('bsacrifice'); const br = classicRankOf(h, 'bsacrifice'); addEffect(x, { kind: 'bsac', amt: br.share, sec: br.secs, src: h.id, name: SKILLS.bsacrifice.name, icon: SKILLS.bsacrifice.icon }); emit(st, { t: 'buff', tgt: x.id }); return done(); } }
     if (healer && h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return done(); /* владелец 2026-12-10: бьёт, когда лечить не нужно (прогноз выше); маны меньше трети в отряде — бережёт */
@@ -465,7 +471,7 @@
     const exT = paladinUndead(t) ? t : undeadFoes[0];
     if (sk('exorcism') && exT) { go('exorcism'); holyHit('exorcism', exT, C.exorcism, { threatBonus: tank ? 1.5 : 1 }); return done(); }
     if (sk('hammer') && t && pct(t) < 0.2) { go('hammer'); holyHit('hammer', t, C.hammer); return done(); }
-    if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st)) { go('pconsecrate'); foes.forEach(function (e) { holyHit('pconsecrate', e, C.consec, { threatBonus: tank ? 1.5 : 1 }); if (e.hp > 0) addEffect(e, { kind: 'dot', mult: C.consecDot, turns: 2, src: h.id, name: SKILLS.pconsecrate.name, icon: SKILLS.pconsecrate.icon, skill: 'pconsecrate' }); }); return done(); }
+    if (sk('pconsecrate') && foes.length >= 2 && !shackleUp(st)) { go('pconsecrate'); consecrate(); return done(); }
     if (healer && sk('hshock') && t) { go('hshock'); holyHit('hshock', t, C.hshockDmg); return done(); }
     /* Печать справедливости: враг (не босс) бьёт не танка, а Молот правосудия перезаряжается — удары паладина с шансом оглушают. */
     if (!healer && has('sealjustice') && loose.length && h.cd.hoj && !(sealOf(h) && sealOf(h).seal === 'sealjustice') && sealUp('sealjustice')) return done();

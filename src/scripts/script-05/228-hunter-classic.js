@@ -137,7 +137,7 @@
     }
     if (pick === 'frosttrap') { /* Ледяная (13809): ледяная корка на 30 с, все враги в ней на 60% медленнее — в автобое подходят на ход позже */
       const r = hunterRank(h, 'frosttrap');
-      foes.filter(function (e) { return !e.boss && !heldOff(e); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: r.slow / 100, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
+      foes.filter(function (e) { return !e.boss && !heldOff(e); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
       emit(st, { t: 'skill', src: h.id, skill: 'frosttrap' });
       return log(st, h.name + ': «' + SKILLS.frosttrap.name + '»', 'skill');
     }
@@ -191,7 +191,7 @@
     const T = h.wt || {}, t = focusEnemy(st), pet = hunterPet(st, h), petUp = pet && pet.hp > 0;
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s]) return false;
+      if (!has(s) || h.cd[s] || !weaponReady(h, s)) return false;
       if (!h.classic.ranged && HUNTER_CLASSIC.needRanged.indexOf(s) !== -1) return false; /* Classic: «Requires Ranged Weapon» у выстрелов и укусов */
       const c = hunterManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }

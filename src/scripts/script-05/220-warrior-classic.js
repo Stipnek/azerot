@@ -143,6 +143,7 @@
   const WARRIOR_RETALIATION = Object.freeze({ charges: 30 });
   const WARRIOR_REVENGE_STUN = 3, WARRIOR_MORTAL_HEALRED = 0.5;
   const WARRIOR_HOWL = Object.freeze({ pct: 50, secs: 6 }); /* Пронзительный вой 12323 */
+  const WARRIOR_HAMSTRING = Object.freeze({ pct: [[8, 40], [32, 45], [54, 50]], secs: 15, margin: 25 }); /* margin — за сколько процентов здоровья до бегства врага его подрезают */
   const WARRIOR_TALENT_FX = Object.freeze({ impoverpower: 0.25, imphamstring: 0.05, boomingvoice: 0.10, impdemo: 0.08, impbattleshout: 0.05, impsunder: 1, impBerserker: [5, 10] });
   function warriorTurn(st, h) {
     const foes = alive(st.enemies); if (!foes.length) return;
@@ -155,11 +156,12 @@
     const opX = function (extra) { return R('impoverpower') ? Object.assign({ critBonus: FX.impoverpower * R('impoverpower') }, extra) : extra; };
     /* Сухожилия (1715…): в Classic замедляют только бег — у нас без замедления атак (владелец 2026-12-14, вариант «в», Х20); Улучшенные сухожилия —
        5% за ранг обездвижить на 5 с (12289…12668). */
-    const ham = function (e) { if (R('imphamstring') && !e.boss && st.rnd() < FX.imphamstring * R('imphamstring')) ui(e, 'root', { sec: 5 }, 'hamstring'); };
+    /* Подрезать сухожилия (1715, 7372, 7373): бег −40/45/50% на 15 с; враг, который на исходе здоровья убегает за подмогой, до своих не добегает (165). */
+    const ham = function (e) { const p = rankAt(WARRIOR_HAMSTRING.pct, h.level); if (!e.boss) ui(e, 'slow', { amt: 0, move: true, slowPct: p, sec: WARRIOR_HAMSTRING.secs, desc: 'Бег медленнее на ' + p + '%' }, 'hamstring'); if (R('imphamstring') && !e.boss && st.rnd() < FX.imphamstring * R('imphamstring')) ui(e, 'root', { sec: 5 }, 'hamstring'); };
     const demoAp = Math.floor(CLASSIC.rankAmount((resourceRank('demoshout', h.level) || resourceRank('demoshout', 14)).ap, h.level) * (1 + FX.impdemo * R('impdemo')));
     const demo = function (e) { if (shoutOn(e, 'demo', { kind: 'demo', ap: demoAp, sec: secs('demoshout') * (1 + FX.boomingvoice * R('boomingvoice')), src: h.id, name: SKILLS.demoshout.name, icon: SKILLS.demoshout.icon, desc: '−' + demoAp + ' к силе атаки ближнего боя' })) emit(st, { t: 'debuff', tgt: e.id }); };
     const demoOff = function (e) { const f = e.effects.find(function (x) { return x.kind === 'demo'; }); return !f || f.ap < demoAp; };
-    const has = function (s) { return h.skills.indexOf(s) !== -1 && (SHIELD_SKILLS.indexOf(s) === -1 || hasShield(h)); };
+    const has = function (s) { return h.skills.indexOf(s) !== -1 && (SHIELD_SKILLS.indexOf(s) === -1 || hasShield(h)) && weaponReady(h, s); };
     const sk = function (s) { return has(s) && !h.cd[s] && canPayRage(h, s) && (s !== 'revenge' || h.revengeReady > 0) && (s !== 'overpower' || h.overpowerReady > 0); };
     /* Боец с 40: ярость на Смертельный удар или Кровожадность держится всегда — Мощный удар и сбросы ярости берут только лишнее (как играют
        в Classic); прерывания, рывок, спасение союзника и дешёвое Кровопускание запас не ждут. */
@@ -178,7 +180,7 @@
     const ui = function (target, kind, extra, skill) { addEffect(target, Object.assign({ kind: kind, src: h.id, name: SKILLS[skill].name, icon: SKILLS[skill].icon }, extra)); emit(st, { t: 'debuff', tgt: target.id }); };
     const tauntOne = function (e, skill) { e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; }); e.effects.push({ kind: 'taunt', target: h.id, sec: secs(skill), name: SKILLS[skill].name + ': ' + h.name, icon: SKILLS[skill].icon }); };
     /* Удар грома: урон ранга до 4 врагам (цель первой), скорость атаки −10% на секунды ранга (6343…11581). */
-    const thunder = function (first, threat) { use(st, h, 'thunder'); [first].concat(foes.filter(function (e) { return e !== first; })).slice(0, 4).forEach(function (e) { if (e.hp <= 0) return; damage(st, h, e, 1, { threatBonus: threat, skill: 'thunder' }); if (e.hp > 0) addEffect(e, { kind: 'slow', amt: 0.10, sec: secs('thunder'), src: h.id, name: 'Удар грома', icon: '⚡' }); }); };
+    const thunder = function (first, threat) { use(st, h, 'thunder'); [first].concat(foes.filter(function (e) { return e !== first; })).slice(0, 4).forEach(function (e) { if (e.hp <= 0) return; damage(st, h, e, 1, { threatBonus: threat, skill: 'thunder' }); if (e.hp > 0) addEffect(e, { kind: 'atkslow', amt: 0.10, desc: 'Атакует на 10% реже', sec: secs('thunder'), src: h.id, name: 'Удар грома', icon: '⚡' }); }); };
     const sunderOn = function (e) { const f = e.effects.find(function (x) { return x.kind === 'sunder'; }); if (f) { f.stacks = Math.min(5, f.stacks + 1); f.sec = secs('sunder'); } else e.effects.push({ kind: 'sunder', amt: sunderArmor(h.level), stacks: 1, sec: secs('sunder'), src: h.id, name: SKILLS.sunder.name, icon: SKILLS.sunder.icon }); return f; };
     const hasEffOn = function (e, kind, name) { return e.effects.some(function (f) { return f.kind === kind && (!name || f.name === name); }); };
     const sunderStacks = function (e) { const f = e.effects.find(function (x) { return x.kind === 'sunder'; }); return f ? f.stacks : 0; };
@@ -229,12 +231,15 @@
     /* Вихрь (Classic 36): урон оружием до 4 врагам, цель первой. */
     const ww = function (first, threat) { use(st, h, 'whirlwind'); [first].concat(foes.filter(function (e) { return e !== first; })).slice(0, 4).forEach(function (e) { if (e.hp > 0) w('whirlwind', e, 1.0, threat ? { threatBonus: threat } : {}); }); };
     if (!tank && sk('execute') && pct(t) < 0.2) { use(st, h, 'execute'); exec(t); return; }
+    /* Бегун: гуманоид, который вот-вот побежит за подмогой, — сначала подрезать (в Classic — в боевой стойке и стойке берсерка, танк в защитной не может). */
+    const runner = foes.find(function (e) { return e.foe && e.foe.cf.flee && !e.foe.flee && !e.boss && !heldByHeroes(e) && pct(e) * 100 <= e.foe.cf.flee.hp + WARRIOR_HAMSTRING.margin; });
+    if (!tank && runner && sk('hamstring')) { use(st, h, 'hamstring'); w('hamstring', runner, 1); if (runner.hp > 0) ham(runner); return; }
     if (tank) {
       const tt = tankTarget(st, h);
-      /* Блок щитом (2565): без глобальной перезарядки (StartRecoveryTime 0), 10 ярости — танк, которого бьют, держит его всегда; нажимает в
+      /* Блок щитом (2565): без глобальной перезарядки (StartRecoveryTime 0), 10 ярости — танк, которого бьют, держит его всегда (здоровый — если хватит и на готовый Мощный удар щитом: сначала угроза); нажимает в
          тот момент хода, с которого блок доживёт до ударов врагов (конец хода снимает 6 с). */
       const blockSecs = secs('shieldblock') + SHIELD_BLOCK.impSecs[T.impshieldblock || 0];
-      if (sk('shieldblock') && !hasEff(h, 'sblock') && attackers.length && (h.clock || 0) + blockSecs > CLASSIC.TURN_SECONDS) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: SHIELD_BLOCK.charges + (T.impshieldblock ? SHIELD_BLOCK.impCharges : 0), sec: blockSecs, src: h.id, name: 'Блок щитом', icon: '🛡️' }); /* 5 с (2565); Улучшенный: +1 удар и +0,5/1/2 с (12945/12307/12944) */ emit(st, { t: 'buff', tgt: h.id }); }
+      if (sk('shieldblock') && !hasEff(h, 'sblock') && attackers.length && (h.clock || 0) + blockSecs > CLASSIC.TURN_SECONDS && (pct(h) < 0.6 || !sk('shieldslam') || h.rage >= RAGE_COST.shieldblock + RAGE_COST.shieldslam)) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: SHIELD_BLOCK.charges + (T.impshieldblock ? SHIELD_BLOCK.impCharges : 0), sec: blockSecs, src: h.id, name: 'Блок щитом', icon: '🛡️' }); /* 5 с (2565); Улучшенный: +1 удар и +0,5/1/2 с (12945/12307/12944) */ emit(st, { t: 'buff', tgt: h.id }); }
       if (multi && h.lastMainRageSkill === 'thunder' && sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }
       if (sk('thunder') && multi) { thunder(tt, 1.5); return; }
       if (sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }

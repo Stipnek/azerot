@@ -66,7 +66,7 @@
     }
     function bleed(level, a) {
       levelCheck(level); const r = rank(a, 'deepwounds', 3);
-      return {totalOfAtk:level < TALENT_CFG.specLevel || !r ? 0 : P.CONFIG.deepWounds.totalOfAtk[r-1],ticks:P.CONFIG.deepWounds.ticks};
+      return {totalOfAtk:level < TALENT_CFG.specLevel || !r ? 0 : P.CONFIG.deepWounds.totalOfAtk[r-1],secs:P.CONFIG.deepWounds.secs};
     }
     function slots(level, raw, isMain) {
       levelCheck(level);
@@ -79,11 +79,11 @@
     function kit(level, a, isMain) { return slots(level,a,isMain !== false).filter(x => x.available).map(x => x.id); }
     function passives(level, a) {
       const b = bleed(level,a);
-      return !b.totalOfAtk ? [] : [{id:'deepwounds',name:'Глубокие раны',azIconKey:'passive:warrior:arms:0',text:'Крит оружием вызывает кровотечение: '+Math.round(b.totalOfAtk*100)+'% атаки за '+b.ticks+' тика (не от урона по времени и Размашистых ударов).'}];
+      return !b.totalOfAtk ? [] : [{id:'deepwounds',name:'Глубокие раны',azIconKey:'passive:warrior:arms:0',text:'Крит оружием вызывает кровотечение: '+Math.round(b.totalOfAtk*100)+'% атаки за '+b.secs+' с (не от урона по времени и Размашистых ударов).'}];
     }
     function describe(id) {
       if (id === 'ihs') return 'Удар героя требует на 1/2/3 ярости меньше (Classic).';
-      if (id === 'deepwounds') return 'Крит оружием вызывает кровотечение: 20/40/60% атаки за 4 тика (Classic: за 12 с).';
+      if (id === 'deepwounds') return 'Крит оружием вызывает кровотечение: 20/40/60% удара оружием за 12 с (Classic).';
       if (id === 'sweeping') return 'Умение-талант: оружейные удары дополнительно поражают вторую цель.';
       if (id === 'mortal') return 'Умение-талант: 180% урона цели, лечение цели −25% на 3 хода.';
       if (id === 'impcharge') return 'Рывок даёт ещё +3/+6 ярости (Classic).';

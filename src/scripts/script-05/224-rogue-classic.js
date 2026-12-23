@@ -198,7 +198,7 @@
     if (h.holdTurn) { if (h.turnStep) return; h.holdTurn = false; }
     const T = function (id) { return rogueT(h, id); }, R = function (s) { return rogueRank(h, s); }, C = ROGUE_CLASSIC, t = comboTarget(st, h);
     const has = function (s) { return h.skills.indexOf(s) !== -1; }, once = function (s) { return C.onceLong.indexOf(s) !== -1; };
-    const ready = function (s) { return has(s) && !h.cd[s]; };
+    const ready = function (s) { return has(s) && !h.cd[s] && weaponReady(h, s); };
     const sk = function (s) { return ready(s) && canPayEnergy(h, s); };
     const go = function (s) { if (!use(st, h, s)) return false; if (once(s)) (h.longUsed = h.longUsed || {})[s] = true; if (s === 'vanish' || s === 'blind') cdCut(h, s, 45 * T('elusiveness')); if (s === 'evasion') cdCut(h, s, 45 * T('endurance')); return true; };
     const self = function (s, eff) { addEffect(h, Object.assign({ src: h.id, name: SKILLS[s].name, icon: SKILLS[s].icon }, eff)); emit(st, { t: 'buff', tgt: h.id }); };

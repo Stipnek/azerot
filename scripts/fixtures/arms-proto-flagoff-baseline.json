@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "a432820e6e38f7de39e1b7c3d6f0df2c407b439c4fb6cc2fc3417750190353ed",
-  "note": "Regenerated 2026-12-23 (priest and paladin buffs, auras and seals on Classic ranks, Toughness from item armor; docs/evidence/class-numbers-2026-12-23.md). 164 of 300 rows changed: 156 with a priest or a paladin in the party, 8 with a Protection warrior (Toughness); compared row by row with 1a18a95; the others unchanged."
+  "sha256": "8bce6c90ef0a8079a67292a0530ba242c87b6be8d28065c4080cbaf2eb55c799",
+  "note": "Regenerated 2026-12-23 (mage keeps its school, Disarm, Shield Block, off-global skills; Classic seconds of priest, paladin and talent effects; stunned or unarmed heroes do not parry; movement slows take no turns; Hamstring on runners; docs/evidence/class-numbers-2026-12-23.md, section «Логика»). 224 of 300 rows changed against 6b4d41c, by main class: warrior 34, paladin 33, druid 22, priest 19, mage 34, hunter 26, rogue 25, warlock 31."
 }

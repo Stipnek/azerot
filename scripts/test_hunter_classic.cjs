@@ -107,7 +107,7 @@ ok('Deterrence: +25% dodge and parry (19263) for 10 s; Counterattack opens after
   const r = rank('deterrence', 30); assert.equal(r.dodge, 25); assert.equal(r.parry, 25); assert.equal(r.secs, 10);
   const st = battle([hunter(30, { spec: 'surv', talents: { humanoidslaying: 3, monsterslaying: 2, savagestrikes: 2, impwingclip: 3, survivalist: 5, deterrence: 1, clevertraps: 2, surefooted: 2, counterattack: 1 } })]), h = st.heroes[0];
   assert.ok(h.skills.includes('deterrence') && h.skills.includes('counterattack') && h.skills.includes('mongoose'));
-  const e = st.enemies[0]; h.dodgeBase = 0; h.parryBase = 1;
+  const e = st.enemies[0]; h.dodgeBase = 0; h.parryBase = 1; h.classic.main = { type: 'sword1', speed: 2, min: 10, max: 20 }; /* parry needs a weapon in hand (Classic) */
   st.test = true; B.creatureSchools.damage(st, e, h, 1, {}); assert.equal(h.counterAt, 5);
   h.parryBase = 0; h.dodgeBase = 1; B.creatureSchools.damage(st, e, h, 1, {}); assert.equal(h.mongooseAt, 5);
 });
@@ -155,7 +155,7 @@ ok('traps before the fight: the player\'s choice (Отряд), Frost Trap 28 slo
   assert.deepEqual([...H.TRAPS], ['immotrap', 'freezetrap', 'frosttrap', 'explotrap']);
   const fr = rank('frosttrap', 28); assert.deepEqual([fr.spell, fr.secs, fr.slow, fr.mana], [13809, 30, 60, 60]);
   const run = (trap, lv) => { const st = battle([hunter(lv || 34, { trap })], 5); let g = 0; while (!st.heroes[0].openerDone && g++ < 50) B.step(st); return st; };
-  const f = run('frosttrap'); assert.ok(f.enemies.every(e => e.effects.some(x => x.kind === 'slow' && x.amt === 0.6 && x.name === B.SKILLS.frosttrap.name)), 'Frost Trap');
+  const f = run('frosttrap'); assert.ok(f.enemies.every(e => e.effects.some(x => x.kind === 'slow' && x.move && x.slowPct === 60 && x.name === B.SKILLS.frosttrap.name)), 'Frost Trap');
   const z = run('freezetrap'); assert.equal(z.enemies.filter(e => e.effects.some(x => x.freeze)).length, 1, 'Freezing Trap: one enemy');
   const i = run('immotrap'); assert.ok(i.enemies.some(e => e.effects.some(x => x.skill === 'immotrap')), 'Immolation Trap');
   const traps = H.TRAPS.map(t => B.SKILLS[t].name), none = run('none'); assert.ok(none.enemies.every(e => !e.effects.some(x => traps.includes(x.name))), 'no trap');

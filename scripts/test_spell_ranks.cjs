@@ -92,15 +92,15 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   assert.equal(PARTS.missiles.d, 2.0); /* Э7: the training mage casts with the mage AI too (226); missiles 2.0 over the ticks checked above */
   assert.equal(PARTS.htouch.h, 1.8); /* direct heals of the druid: healPow x P[s].h, checked above */
   for (const [k, m] of [['smiteh', '1.2'], ['mindblast', '1.7'], ['holyfire', '2.0']]) { has(pr, new RegExp("hit\\('" + k + "', t, " + num(m) + '\\)'), k); assert.equal(PARTS[k].d, Number(m)); }
-  has(pr, /kind: 'dot', mult: 0\.8, turns: 3, src: h\.id, name: SKILLS\.holyfire/, 'holy fire 3 x 0.8'); near(PARTS.holyfire.o, 2.4, 'holy fire');
-  has(pr, /n = 3 \+ \(T\.impswp \|\| 0\)[^\n]*kind: 'dot', mult: 0\.5, turns: n/, 'pain 3 x 0.5'); assert.equal(PARTS.swp.o, 1.5);
+  has(pr, /mult: CLASSIC_SPELL_PARTS\.holyfire\.o, sec: d, dur: d/, 'holy fire: the whole over part across the rank duration'); near(PARTS.holyfire.o, 2.4, 'holy fire');
+  has(pr, /d = full \+ 3 \* \(T\.impswp \|\| 0\)[^\n]*mult: CLASSIC_SPELL_PARTS\.swp\.o \* d \/ full, sec: d, dur: d/, 'pain: the whole over part, Improved +3 s per rank'); assert.equal(PARTS.swp.o, 1.5);
   has(pr, /channel\(st, h, 'mindflay', function \(f\) \{ if \(t\.hp <= 0\) return false; hit\('mindflay', t, 1\.2 \* f\)/, 'mind flay 1.2 over the ticks'); near(PARTS.mindflay.d, 1.2, 'mind flay');
   has(pr, /channel\(st, h, 'starshards', function \(f\) \{ if \(t\.hp <= 0\) return false; hit\('starshards', t, 1\.5 \* f\)/, 'starshards 1.5 over the ticks'); assert.equal(PARTS.starshards.d, 1.5);
   has(pr, /healCast\('holynova', a, 0\.4\)[^\n]*hit\('holynova', e, 0\.5/, 'holy nova'); assert.equal(PARTS.holynova.h, 0.4); assert.equal(PARTS.holynova.d, 0.5);
   for (const [k, m] of [['lesserheal', 0.7], ['pheal', 1.2], ['greatheal', 1.6], ['flashheal', 0.9], ['prayer', 0.65]]) { has(pr, new RegExp("healCast\\('" + k + "', [ax], " + num(m) + "\\)|\\['" + k + "', " + num(m) + '\\]'), k); assert.equal(PARTS[k].h, m); }
   has(pr, /renew: 0\.55,/, 'renew 3 x 0.55'); near(PARTS.renew.o, 1.65, 'renew'); has(pr, /shield: 1\.9,/, 'shield 1.9'); assert.equal(PARTS.pws.a, 1.9);
   for (const [k, m, h] of [['holylight', '1.6', 1], ['flash', '0.85', 1], ['exorcism', '2.2'], ['hammer', '2.0'], ['holywrath', '1.2']]) { has(pal, new RegExp(k + ': ' + num(m) + ','), k); assert.equal(PARTS[k][h ? 'h' : 'd'], Number(m)); }
-  has(pal, /hshockHeal: 1\.3, hshockDmg: 1\.4, consec: 0\.45, consecDot: 0\.2,/, 'holy shock and consecration'); assert.equal(PARTS.hshock.h, 1.3); assert.equal(PARTS.hshock.d, 1.4); near(PARTS.pconsecrate.o, 0.4, 'consecration 2 x 0.2');
+  has(pal, /hshockHeal: 1\.3, hshockDmg: 1\.4,/, 'holy shock'); assert.equal(PARTS.hshock.h, 1.3); assert.equal(PARTS.hshock.d, 1.4); has(pal, /mult: CLASSIC_SPELL_PARTS\.pconsecrate\.o, sec: d, dur: d/, 'consecration: the whole rank over 8 s'); near(PARTS.pconsecrate.o, 0.85, 'consecration'); assert.equal(PARTS.pconsecrate.d, undefined);
   has(pal, /jor: 1\.0,/, 'judgement of righteousness 1.0'); assert.equal(ANCHORS.paladin.dmg[0][1], 1.0);
   for (const a of Object.values(ANCHORS)) for (const list of [a.dmg, a.heal || []]) for (const x of list) assert.ok(B.SKILLS[x[2]] && B.SKILLS[x[2]].mana > 0, x[2] + ' has a game cost');
 });

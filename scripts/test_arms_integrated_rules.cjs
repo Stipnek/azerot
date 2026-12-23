@@ -56,7 +56,7 @@ for(const [level,alloc] of [[20,I.line(20)],[30,I.line(30)]]){
  const effects=state.enemies.flatMap(e=>e.effects.filter(f=>f.name==='Глубокие раны'&&f.src===h.id));
  assert.ok(effects.length>0);
  for(const e of state.enemies)assert.ok(e.effects.filter(f=>f.name==='Глубокие раны'&&f.src===h.id).length<=1);
- for(const effect of effects)assert.ok(Math.abs(effect.mult-I.bleed(level,alloc).totalOfAtk/I.bleed(level,alloc).ticks)<1e-12);
+ for(const effect of effects)assert.ok(Math.abs(effect.mult-I.bleed(level,alloc).totalOfAtk)<1e-12),assert.equal(effect.dur,12);
 }
 {const state=fixture(30,14,{}),h=state.heroes[0];h.crit=1;h.rage=100;for(const e of state.enemies){e.hp=1e9;e.maxHp=1e9;e.atk=0;}
  let proc=false,steps=0;while(!state.over&&steps++<120){B.step(state);proc=proc||state.events.some(e=>e.t==='proc'&&e.proc==='deepwounds');state.events.length=0;}

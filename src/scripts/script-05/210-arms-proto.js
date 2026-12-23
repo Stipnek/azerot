@@ -13,7 +13,7 @@
     tacticalRage: 5, angerRage: 2,
     ihs: Object.freeze([1, 2, 3]), impThunder: Object.freeze([1, 2, 4]), impRend: Object.freeze([0.15, 0.25, 0.35]),
     deflectionPerRank: 0.01, impalePerRank: 0.10,
-    deepWounds: Object.freeze({ totalOfAtk: Object.freeze([0.20, 0.40, 0.60]), ticks: 4 }), // предложение
+    deepWounds: Object.freeze({ totalOfAtk: Object.freeze([0.20, 0.40, 0.60]), secs: 12 }), // Classic 12721: 12 с
     twoHandPerRank: 0.01, // предложение: автоатака и удары оружием
     sweeping: Object.freeze({ rage: 30, cd: 5, charges: 5, secs: 20, consumeWithoutSecondTarget: false }), // Classic 12292 (Э4б): 30 ярости, перезарядка 30 с = 5 ходов по 6 с, 5 атак, 20 с (SpellDuration клиента); промах до хука не доходит и заряд не тратит
     saveKey: 'azerot.proto.arms.v1'
@@ -109,7 +109,7 @@
     const dw = protoRank(src, 'deepwounds');
     const dwTotal = src.integratedArms ? api.armsIntegrated.bleed(src.level, src.tal).totalOfAtk : (dw ? ARMS_PROTO.deepWounds.totalOfAtk[dw - 1] : 0);
     if (crit && dwTotal > 0 && tgt.hp > 0) {
-      addEffect(tgt, { kind: 'dot', bleed: true, mult: dwTotal / ARMS_PROTO.deepWounds.ticks, turns: ARMS_PROTO.deepWounds.ticks, src: src.id, name: 'Глубокие раны', icon: '🩸' });
+      addEffect(tgt, { kind: 'dot', bleed: true, mult: dwTotal, sec: ARMS_PROTO.deepWounds.secs, dur: ARMS_PROTO.deepWounds.secs, src: src.id, name: 'Глубокие раны', icon: '🩸' });
       emit(st, { t: 'proc', src: src.id, tgt: tgt.id, proc: 'deepwounds', via: opt.auto ? 'auto' : (opt.skill || 'weapon') });
     }
     if (src.sweepCharges > 0 && dealt > 0) {
@@ -132,7 +132,7 @@
       emit(st, { t: 'proc', src: src.id, tgt: tgt.id, proc: 'swordspec' });
       damage(st, src, tgt, AUTO_MULT * (src.autoMul || 1), { type: 'phys', auto: true, extraSwing: true });
     } else if (src.weapon === 'mace' && !tgt.boss && st.rnd() < WEAPON_SPEC.maceStun[r - 1]) {
-      addEffect(tgt, { kind: 'stun', turns: 2, src: src.id, name: 'Специализация на дробящем оружии', icon: '🔨' });
+      addEffect(tgt, { kind: 'stun', sec: stunSecs(tgt, 3, 'trigger'), src: src.id, name: 'Специализация на дробящем оружии', icon: '🔨' });
       emit(st, { t: 'proc', src: src.id, tgt: tgt.id, proc: 'macespec' });
     }
   }

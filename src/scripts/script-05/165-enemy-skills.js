@@ -297,7 +297,7 @@
   function foeMeleeFrom(src, type, opt) { return src.side === 'hero' && type !== 'magic' && !opt.dot && !opt.refl && (!!src.pet || meleeDodge(src, type)); }
   function foeBlocks(st, src, tgt, type, opt) {
     if (!tgt.foe || !foeMeleeFrom(src, type, opt)) return false;
-    const b = tgt.effects.find(function (x) { return x.kind === 'fblock'; });
+    const b = canDodge(tgt) && tgt.effects.find(function (x) { return x.kind === 'fblock'; });
     if (!b || st.rnd() * 100 >= b.amt) return false;
     emit(st, { t: 'block', src: src.id, tgt: tgt.id }); log(st, tgt.name + ' блокирует удар щитом', 'bad');
     return true;
@@ -307,7 +307,7 @@
   function foeAvoided(st, e, t, sp) {
     const type = sp.school === 'phys' ? 'phys' : 'magic';
     let r = st.rnd() < missChance(e, t, type, {}) ? 'miss' : null;
-    if (!r && sp.melee && t.side === 'hero') { if (st.rnd() < (t.dodgeBase || 0)) r = 'dodge'; else if (st.rnd() < (t.parryBase || 0)) r = 'parry'; }
+    if (!r && sp.melee && t.side === 'hero') { if (canDodge(t) && st.rnd() < (t.dodgeBase || 0)) r = 'dodge'; else if (canParry(t) && st.rnd() < (t.parryBase || 0)) r = 'parry'; }
     if (r) emit(st, { t: 'dmg', src: e.id, tgt: t.id, amt: 0, absorbed: 0, crit: false, dot: false, miss: r === 'miss', dodge: r === 'dodge', parry: r === 'parry', fx: sp.nameRu || sp.name });
     return !!r;
   }

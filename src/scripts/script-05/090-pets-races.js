@@ -63,7 +63,7 @@
       const isRacialControl = function (f) { return ['stun', 'root', 'slow', 'silence'].indexOf(f.kind) !== -1; };
       if (h.effects.some(isRacialControl)) { go(); h.effects = h.effects.filter(function (f) { return !isRacialControl(f); }); emit(st, { t: 'buff', tgt: h.id }); }
     } else if (r === 'r_stoneform') {
-      if (h.effects.some(function (f) { return f.kind === 'dot' && fromFoe(f); }) || pct(h) < 0.55) { go(); h.effects = h.effects.filter(function (f) { return !(f.kind === 'dot' && fromFoe(f)); }); addEffect(h, { kind: 'armorup', amt: 0.10, turns: 3, src: h.id, name: 'Каменная форма', icon: '🗿' }); emit(st, { t: 'buff', tgt: h.id }); }
+      if (h.effects.some(function (f) { return f.kind === 'dot' && fromFoe(f); }) || pct(h) < 0.55) { go(); h.effects = h.effects.filter(function (f) { return !(f.kind === 'dot' && fromFoe(f)); }); addEffect(h, { kind: 'armorup', amt: 0.10, sec: 8, src: h.id, name: 'Каменная форма', icon: '🗿' }); emit(st, { t: 'buff', tgt: h.id }); }
     } else if (r === 'r_escape') {
       if (h.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && fromFoe(f); })) { go(); h.effects = h.effects.filter(function (f) { return !((f.kind === 'slow' || f.kind === 'root') && fromFoe(f)); }); emit(st, { t: 'buff', tgt: h.id }); }
     } else if (r === 'r_meld') {
@@ -71,10 +71,23 @@
     }
   }
   /* Пассивки, срабатывающие от критического удара героя */
+  /* Шквал воина (12966…12970): после крита 3 следующих белых удара быстрее, 15 с. Белые удары хода приходят одним событием, поэтому их
+     число считается по одному: каждый удар тратит заряд, а свой крит возвращает все три. Ответ — во сколько раз больше ударов за secs. */
+  const FLURRY = Object.freeze({ swings: 3, secs: 15 });
+  function flurrySwings(st, h, secs) {
+    const c = h.classic; if (!h.flurryAmt || !c || c.form || !(secs > 0)) return 1;
+    const every = mainSpeed(h) * swingSlowOf(h) / (c.off ? 2 : 1); let left = hasEff(h, 'flurry') ? h.flurryLeft || 0 : 0, t = 0, n = 0;
+    while (t < secs) {
+      const step = every / (left > 0 ? 1 + h.flurryAmt : 1); n += Math.min(1, (secs - t) / step); t += step;
+      left = st.rnd() < (h.crit || 0) ? FLURRY.swings : Math.max(0, left - 1);
+    }
+    h.flurryLeft = left; if (!left) h.effects = h.effects.filter(function (f) { return f.kind !== 'flurry'; });
+    return n * every / secs;
+  }
   function onCrit(st, src, tgt, type) {
     const has = function (id) { return src.pids.indexOf(id) !== -1; };
     if (has('deepwounds') && tgt.hp > 0) addEffect(tgt, { kind: 'dot', mult: 0.35, turns: 3, src: src.id, bleed: true, name: 'Глубокие раны', icon: '🩸' });
-    if (has('flurry')) addEffect(src, { kind: 'haste', amt: src.flurryAmt || 0.30, turns: 2, src: src.id, name: 'Шквал', icon: '🌪️' });
+    if (has('flurry')) { src.flurryLeft = FLURRY.swings; addEffect(src, { kind: 'flurry', sec: FLURRY.secs, desc: 'Белые удары на ' + Math.round((src.flurryAmt || 0.30) * 100) + '% чаще: следующие 3 удара', src: src.id, name: 'Шквал', icon: '🌪️' }); }
     if (has('vengeance')) { const v = src.effects.find(function (f) { return f.kind === 'veng'; }); if (v) { v.stacks = Math.min(3, v.stacks + 1); v.turns = 3; } else addEffect(src, { kind: 'veng', stacks: 1, turns: 3, src: src.id, name: 'Месть', icon: '😠' }); }
     if (has('primalfury') && src.maxCp) src.cp = Math.min(src.maxCp, src.cp + 1);
   }
