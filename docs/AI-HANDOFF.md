@@ -5,7 +5,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## State (2026-12-23)
 
 - **Class features, PR 1 «Dungeon»** is merged and published (#186, `538c7f0`): the mage's water (+1 rest), Redemption and Resurrection between rooms, a living priest, druid or paladin heals to 100%, food and water from the merchant are the second rest of a party without a mage (owner 2026-12-23).  Whom nobody raised comes back with 50%. [Evidence](evidence/class-features-dungeon-2026-12-23.md).
-- **PR 2 «Battle»** is in progress on `claude/happy-meitner-vyj40s` ([evidence](evidence/class-features-battle-2026-12-23.md)): Mind Control switch, warrior style, druid backup, undead note are done (`script-06/182-class-choices.js`); Divine Intervention and the sheep choice are dropped (owner 2026-12-23). The PR waits for the owner's review: merge only on «да».
+- **PR 2 «Battle»** is merged (#187, `0486d09`) ([evidence](evidence/class-features-battle-2026-12-23.md)): Mind Control switch, warrior style, druid backup, undead note are done (`script-06/182-class-choices.js`); Divine Intervention and the sheep choice are dropped (owner 2026-12-23). The paladin's aura choice (`prep.aura`, 227 and 182) is the next small PR on `claude/happy-meitner-vyj40s`: merge only on «да».
 - Code of PR 1: `partyAid`, `dungeonRests`, `dungeonMeals` in `script-05/180-dungeons.js`; the bag — `dungeonSupplies`, `paySupplies` in `script-06/180`; what is sold — `src/quests/vendor-food.json`; the screen — `script-06/220-dungeon-run-ui.js`. Tests: `test_dungeon_aid.cjs`, `test_dungeon_aid_browser.py`.
 - Classic numbers of all three PRs (Divine Intervention, Teleport: Stormwind, Travel Form too): `scripts/data/classic-out-of-combat-spells.json`, read by the owner on Wowhead.
 - Missing icon: `spell_holy_resurrection` — the book cards of the two spells wait for it. For PR 3 `ability_druid_travelform` is missing too. `spell_nature_timestop` (PR 2) is only in `src/assets/talents/icons`. The icon names are from memory: check them on Wowhead.
@@ -16,7 +16,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. PR 2 «Battle»: the owner's review and merge → sounds and animation in a separate chat (PLAN item 7, write its prompt) → PR 3 «Map» (each merged only on the owner's «да») ([prompt](evidence/class-features-prompt-2026-12-23.md)).
+1. The paladin aura PR: the owner's «да» and merge → sounds and animation in a separate chat (PLAN item 7, write its prompt) → PR 3 «Map» (each merged only on the owner's «да») ([prompt](evidence/class-features-prompt-2026-12-23.md)).
 2. **Audit of all classes and specs** (PLAN item 5а) in a separate chat, after the features: [prompt](evidence/class-audit-prompt-2026-12-23.md).
 3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
 
