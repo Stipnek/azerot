@@ -37,7 +37,7 @@ with sync_playwright() as p:
     card = lambda k, i, v: pg.locator('.pt-card:visible [data-cprep="%s"][data-v="%s"][data-pk="%s"]' % (i, v, k)).first
     on = lambda k, i, v: card(k, i, v).get_attribute('aria-checked') == 'true'
     def shot(name, k, i):
-        card(k, i, 'none' if i == 'backup' else 'off' if i == 'mc' else 'two').scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / (name + '.png')))
+        card(k, i, 'tank' if i == 'backup' else 'off' if i == 'mc' else 'two').scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / (name + '.png')))
     # low level, an empty bag: closed cards say why; a save without the new field opens and is not changed by looking
     pg.evaluate(SEED, {'k': KEY, 'h': hero(18, {'5194': 1}, {'mainhand': 5194})}); enter(); party('me')
     assert on('me', 'style', 'two') and card('me', 'style', 'shield').is_disabled() and 'нет в сумке' in card('me', 'style', 'shield').inner_text() and 'с 20 ур.' in card('me', 'style', 'dual').inner_text()
@@ -51,7 +51,9 @@ with sync_playwright() as p:
     card('me', 'style', 'shield').click()
     party('g3'); assert on('g3', 'style', 'two'); card('g3', 'style', 'dual').click(); assert on('g3', 'style', 'dual')
     party('g1'); assert on('g1', 'mc', 'on'); shot('priest', 'g1', 'mc'); card('g1', 'mc', 'off').click(); assert on('g1', 'mc', 'off')
-    party('g2'); assert on('g2', 'backup', 'none'); card('g2', 'backup', 'tank').click(); assert on('g2', 'backup', 'tank'); shot('druid', 'g2', 'backup')
+    party('g2'); assert pg.locator('.pt-card:visible [data-cprep="backup"]').count() == 2 and not on('g2', 'backup', 'tank') and not on('g2', 'backup', 'heal'), 'two buttons, nothing chosen'
+    card('g2', 'backup', 'heal').click(); assert on('g2', 'backup', 'heal'); card('g2', 'backup', 'heal').click(); assert not on('g2', 'backup', 'heal'), 'the second tap takes the choice off'
+    card('g2', 'backup', 'tank').click(); assert on('g2', 'backup', 'tank'); shot('druid', 'g2', 'backup')
     want = {'g3': {'style': 'dual'}, 'g1': {'mc': False}, 'g2': {'backup': 'tank'}}; assert saved()[0] == want, saved()
     enter(); party('g2'); assert on('g2', 'backup', 'tank') and saved()[0] == want, 'the choices survive a reload'
     pg.locator('dialog[open] button', has_text='Закрыть').first.click(); pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
