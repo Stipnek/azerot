@@ -14,6 +14,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
+0. **Walking between zones and the Classic world map** (PLAN «Сейчас» item 4а; owner 2026-12-23, before the features): done on the branch `claude/brave-heisenberg-oznog6`, frames to the owner, waits for the «да». [Evidence](evidence/world-walk-2026-12-23.md).
 1. **Features of all classes** (PLAN «Сейчас» item 5; owner 2026-12-23: first the features, then the audit): go through the recorded decisions (`slice-1-work-map.md`, «Фишки классов») with the owner before any code.
 2. **Audit of all classes and specs** (item 5а) in a separate chat, after the features: [prompt](evidence/class-audit-prompt-2026-12-23.md). The result is a document with findings and recommendations; fixes only after the owner picks them.
 3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.

@@ -165,7 +165,7 @@
     if (ev.target.closest('#jhandle')) { const open = $('journal').classList.toggle('open'); $('jhandle').setAttribute('aria-expanded', open); return; } /* шторка журнала на телефоне */
     if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* касание карты в пути — не пропуск */
     const zg = ev.target.closest('[data-zgo]');
-    if (zg) { crossZone(zg.dataset.zgo, function () { renderMap(); }); return; }
+    if (zg) { travelZone(zg.dataset.zgo); return; }
     if (ev.target.closest('[data-wm]')) { wmOpen(); return; }
     const qb = ev.target.closest('[data-q]');
     if (qb) { S.qsel = qb.dataset.q; S.hub = null; S.qopen = true; renderMap(); return; }
@@ -217,12 +217,13 @@
   $('tav-result').addEventListener('click',function(event){if(event.target.closest('.tv-card'))tavPull();});
   $('tav-result').addEventListener('keydown',function(event){if((event.key==='Enter'||event.key===' ')&&!event.repeat&&event.target.closest('.tv-card')){event.preventDefault();tavPull();}});
   $('wmsheet').addEventListener('click', function (ev) {
+    if (S.walk) { if (ev.target.closest('[data-walkskip]')) S.walk.skip(); return; } /* герой идёт по карте мира (walkContinent) */
     if (ev.target.closest('#wmclose') || ev.target.id === 'wmsheet') { wmClose(); return; }
     const b = ev.target.closest('[data-wmz]');
     if (!b || b.disabled) return;
     const z = b.dataset.wmz;
     wmClose();
-    if (heroZone() !== z) { crossZone(z, function () { renderMap(); }); }
+    if (heroZone() !== z) travelZone(z);
     else { S.view = z; S.qopen = false; S.hub = null; S.qsel = null; renderMap(); }
   });
 

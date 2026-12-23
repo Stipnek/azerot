@@ -1,13 +1,11 @@
   /* ===== Карта мира: обзор локаций с уровнями как в классике, путешествие по клику ===== */
   /* Остальные зоны Восточных королевств: только подписи с уровнями (Warcraft Tavern, Classic). Закрыты до появления контента. */
   const WM_ZONES = [
-    ['Тирисфальские леса', '1–10', 30, 12], ['Серебряный бор', '10–20', 21, 23], ['Западные Чумные земли', '51–58', 44, 14], ['Восточные Чумные земли', '53–60', 64, 10],
-    ['Предгорья Хилсбрада', '20–30', 34, 29], ['Альтеракские горы', '30–40', 42, 22], ['Внутренние земли', '40–50', 66, 22], ['Нагорье Арати', '30–40', 55, 30],
-    ['Дун Морог', '1–10', 42, 51], ['Лок Модан', '10–20', 61, 48], ['Бесплодные земли', '35–45', 64, 57],
-    ['Тлеющее ущелье', '43–50', 47, 57], ['Пылающие степи', '50–58', 52, 62], ['Перевал Мёртвого Ветра', '55–60', 53, 80],
-    ['Болото Печали', '35–45', 66, 77], ['Выжженные земли', '45–55', 65, 87], ['Тернистая долина', '30–45', 37, 91]
+    ['Серебряный бор', '10–20', 22, 33], ['Западные Чумные земли', '51–58', 52, 22], ['Восточные Чумные земли', '53–60', 74, 22],
+    ['Внутренние земли', '40–50', 67, 31], ['Нагорье Арати', '30–40', 61, 38], ['Дун Морог', '1–10', 36, 54], ['Лок Модан', '10–20', 71, 55],
+    ['Бесплодные земли', '35–45', 66, 61], ['Тлеющее ущелье', '43–50', 47, 61], ['Пылающие степи', '50–58', 53, 66], ['Перевал Мёртвого Ветра', '55–60', 54, 78],
+    ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 63, 82], ['Тернистая долина', '30–45', 45, 86]
   ];
-  const WM_LAND = 'M30 4 C40 1 58 2 72 5 C80 7 84 12 80 18 C78 24 74 28 70 31 C64 35 58 37 54 38 C52 40 54 43 58 44 C66 44 72 48 72 54 C72 60 70 63 72 68 C76 74 74 82 72 88 C70 93 62 95 56 92 C52 90 50 92 47 97 C44 99 34 99 31 94 C28 88 32 84 30 80 C26 78 22 74 24 69 C26 64 32 62 34 58 C36 54 34 48 38 44 C42 41 46 40 44 37 C40 35 32 34 28 30 C22 28 14 26 14 20 C14 14 20 7 30 4 Z';
   const WM = { z: 1, x: 0, y: 0 };
   function wmApply() {
     const vp = $('wm-vp'), cv = $('wm-map'); if (!vp || !cv) return;
@@ -17,7 +15,7 @@
     if (cw < W) WM.x = (W - cw) / 2;
     cv.style.width = W + 'px'; cv.style.height = W * 2 + 'px';
     cv.style.transform = 'translate(' + WM.x + 'px,' + WM.y + 'px) scale(' + WM.z + ')';
-    cv.style.setProperty('--iz', 1 / WM.z); cv.style.setProperty('--izb', (WM.z < 1 ? 0.55 : 1) / WM.z);
+    cv.style.setProperty('--iz', 1 / WM.z); cv.style.setProperty('--izb', (WM.z < 1 ? 0.7 : 1) / WM.z);
     cv.classList.toggle('far', WM.z < 1.6);
   }
   function wmZoomAt(nz, px, py) {
@@ -28,17 +26,20 @@
     const vp = $('wm-vp'), W = vp.clientWidth, H = vp.clientHeight;
     WM.z = z; WM.x = W / 2 - pos[0] / 100 * W * z; WM.y = H / 2 - pos[1] / 100 * W * 2 * z; wmApply();
   }
+  /* Место героя на карте мира: рамка его зоны (box, build_quest_data.py) и его точка на карте зоны. */
+  function wmHero() { const b = ZONES[heroZone()].box, p = mePos(); return [b[0] + p.x / 100 * b[2], b[1] + p.y / 100 * b[3]]; }
+  function wmAt(p) { return 'left: ' + p[0] + '%; top: ' + p[1] + '%'; }
   function wmOpen() {
     const Z = S.mapZ || viewZone();
-    const land = "<img class=\"wm-svg\" alt=\"\" draggable=\"false\" src=\"data:image/svg+xml;base64,__AZEROT_HTML_ASSET_642ff66f18e5b860f75147f071620e4196db911da148c3ab03a18a3570598dae__\">";
+    const land = '<div class="wm-land"></div>', hero = S.hero && ZONES[heroZone()].box ? '<span class="wm-me" id="wm-me" style="' + wmAt(wmHero()) + '; --cc: var(--c-' + S.hero.cls + ')" aria-hidden="true">' + classBadge(S.hero.cls, effectiveSpec(S.hero)) + '</span>' : '';
     const deco = WM_ZONES.map(function (w) { return '<span class="wmx" style="left: ' + w[2] + '%; top: ' + w[3] + '%"><i>🔒</i><b>' + esc(w[0]) + '</b><small>' + w[1] + '</small></span>'; }).join('');
     $('wm-map').innerHTML = land + deco + Object.keys(ZONES).map(function (z) {
       const zn = ZONES[z], n = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === z; }).length;
       const lock = !PLACES[zn.entry] || PLACES[zn.entry].z !== z, here = heroZone() === z;
       const recommended = parseInt(zn.lv, 10), danger = Number.isFinite(recommended) && S.level < recommended;
       const pos = zn.wm || [50, 50];
-      return '<button type="button" class="wmz' + (z === Z ? ' cur' : '') + (lock ? ' lock' : '') + '" data-wmz="' + z + '"' + (lock ? ' disabled' : '') + ' style="left: ' + pos[0] + '%; top: ' + pos[1] + '%" aria-label="' + esc(zn.name) + ', рекомендуется ' + esc(zn.lv) + ' уровень' + (lock ? ', вход ещё не реализован' : danger ? ', опасно для текущего уровня, посещение разрешено' : ', посещение разрешено') + (n ? ', заданий: ' + n : '') + '"><span class="mk" aria-hidden="true">' + (lock ? '🔒' : (zn.icon || '📍')) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="wmz-n">' + esc(zn.short || zn.name) + '</span><span class="wmz-l">Реком. ' + esc(zn.lv) + ' ур.</span>' + (here || danger ? '<span class="wmz-h">' + (here ? 'Ты здесь' + (danger ? ' · опасно' : '') : 'Опасно') + '</span>' : '') + '</button>';
-    }).join('');
+      return '<button type="button" class="wmz' + (z === Z ? ' cur' : '') + (lock ? ' lock' : '') + '" data-wmz="' + z + '"' + (lock ? ' disabled' : '') + ' style="left: ' + pos[0] + '%; top: ' + pos[1] + '%" aria-label="' + esc(zn.name) + ', рекомендуется ' + esc(zn.lv) + ' уровень' + (lock ? ', вход ещё не реализован' : danger ? ', опасно для текущего уровня, посещение разрешено' : ', посещение разрешено') + (n ? ', заданий: ' + n : '') + '"><span class="mk" aria-hidden="true">' + (lock ? '🔒' : (zn.icon || '📍')) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="wmz-n">' + esc(zn.short || zn.name) + '</span><span class="wmz-l"><i>Реком. </i>' + esc(zn.lv) + ' ур.</span>' + (here || danger ? '<span class="wmz-h">' + (here ? 'Ты здесь' + (danger ? ' · опасно' : '') : 'Опасно') + '</span>' : '') + '</button>';
+    }).join('') + hero;
     S.qopen = false; S.hub = null; $('qsheet').hidden = true;
     $('wmsheet').hidden = false; document.body.classList.add('qlock');
     wmFocus(Math.min(1, $('wm-vp').clientHeight / ($('wm-vp').clientWidth * 2)), [50, 50]);
@@ -64,7 +65,30 @@
     });
     window.addEventListener('resize', function () { if (!$('wmsheet').hidden) wmApply(); });
   })();
-  function wmClose() { $('wmsheet').hidden = true; document.body.classList.remove('qlock'); }
+  /* Дорога через земли, которых в игре ещё нет (LINKS.way): герой идёт по карте мира с той же скоростью, что и по карте зоны. */
+  function walkContinent(leg, done) {
+    if (S.trip && S.trip.skip) { done(); return; }
+    const way = leg.back ? leg.link.way.slice().reverse() : leg.link.way, xs = way.map(function (p) { return p[0]; }), ys = way.map(function (p) { return p[1]; });
+    wmOpen(); $('wmsheet').classList.add('walking');
+    const vp = $('wm-vp'), me = $('wm-me'), len = [0];
+    for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], (way[i][1] - way[i - 1][1]) * 2));
+    const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    wmFocus(Math.max(1, Math.min(4, 70 / (x1 - x0 + 1), vp.clientHeight / vp.clientWidth * 35 / (y1 - y0 + 1))), [(x0 + x1) / 2, (y0 + y1) / 2]);
+    $('wm-map').insertAdjacentHTML('beforeend', '<svg class="wm-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + way.join(' ') + '"/></svg>');
+    vp.insertAdjacentHTML('beforeend', '<div class="wcap" id="wm-cap" role="status">' + esc(leg.link.name) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>');
+    let over = false, an = null;
+    const fin = function () {
+      if (over) return; over = true;
+      if (an) { an.onfinish = null; an.cancel(); }
+      $('wm-cap').remove(); $('wmsheet').classList.remove('walking'); S.walk = null; wmClose(); done();
+    };
+    S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } };
+    const ms = leg.link.yards / ELWYNN_YARDS * 400 * 1000 / (WALK_SPEED * walkMul());
+    if (!me || !me.animate) { setTimeout(fin, 300); return; }
+    an = me.animate(way.map(function (p, i) { return { left: p[0] + '%', top: p[1] + '%', offset: Math.min(1, len[i] / len[len.length - 1]) }; }), { duration: ms, easing: 'linear', fill: 'forwards' });
+    an.onfinish = fin;
+  }
+  function wmClose() { if (S.walk) return; $('wmsheet').hidden = true; document.body.classList.remove('qlock'); }
   function polyRender() {
     const c = S.polyCfg;
     const chip = function (attr, val, label, on) { return '<button class="pchip" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; };

@@ -83,7 +83,6 @@
     return '<h3>' + (Z === 'elwynn' ? 'Все квесты сданы' : 'Здесь пока тихо') + '</h3><p>' + (Z === 'elwynn' ? 'Сюжет Элвиннского леса пройден: сданные квесты с карты исчезают.' : 'В этой зоне нет доступных заданий. Они откроются по сюжету.') + (other.length ? ' Новые задания ждут: ' + other.map(function (z) { return esc(ZONES[z].name); }).join(', ') + ' (кнопка «Карта мира» на карте).' : '') + '</p>';
   }
   function pnz(pl) { const p = PLACES[pl], z = S.mapZ || viewZone(); return p.name + (p.z !== z ? ' (' + ZONES[p.z].name + ')' : ''); }
-  /* Переход в другую зону: короткая подпись, герой оказывается на входе зоны */
   /* Предыстория зоны: показывается один раз при первом входе. */
   const ZONE_INTRO = {}; /* [icon, text] per zone: map.intro in the zone files */
   QUEST_DATA.zones.forEach(function (z) { ZONE_INTRO[z.key] = z.intro; });
@@ -94,22 +93,17 @@
     $('pop-c').innerHTML = '<p class="sect">' + t[0] + ' ' + esc(ZONES[z].name) + ' <small>' + ZONES[z].lv + ' ур.</small></p><p>' + esc(t[1]) + '</p><div class="row"><button class="go" type="button" onclick="document.getElementById(\'pop\').hidden=true">В путь</button></div>';
     $('pop').hidden = false;
   }
-  function crossZone(z, next) {
-    const c = S.hero, Z = ZONES[z], map = $('mapv'); let fired = false, tm = null;
-    const fin = function () {
-      if (fired) return; fired = true; clearTimeout(tm);
-      c.zone = z; window.AzerothAudio.world(z); c.at = Z.entry; c.pos = spot(Z.entry); S.view = z; S.walk = null; map.classList.remove('walking'); save(); renderMap(); next(); zoneIntro(z);
-    };
-    S.qopen = false; S.hub = null; renderMap();
-    map.classList.add('walking');
-    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">В путь: ' + esc(Z.name) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>');
-    S.walk = { skip: fin }; tm = setTimeout(fin, 1100);
+  /* Переход границы: герой стоит на той же дороге с другой стороны (place — место новой зоны), next — продолжение пути. */
+  function crossZone(place, next) {
+    const c = S.hero, z = PLACES[place].z;
+    c.zone = z; c.at = place; c.pos = spot(place); S.view = z; S.walk = null; S.qopen = false; S.hub = null;
+    window.AzerothAudio.world(z); save(); renderMap(); next();
   }
   /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). */
   const AMBUSH_P = 0.05;
   /* Скорость ходьбы по карте одна для всех путей (владелец 2026-12-12: «одинаковой всегда, ножками»): единиц pdist в секунду.
      Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. */
-  const WALK_SPEED = 40;
+  const WALK_SPEED = 40, ELWYNN_YARDS = 3470; /* ширина карты Элвинна (400 единиц pdist) в ярдах Classic: scripts/data/classic-map-regions.json */
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
   function walkMul() { if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
@@ -177,6 +171,7 @@
     const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); };
     if (total < 1) { end(pts[pts.length - 1], pl); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
+    const hurry = !!(S.trip && S.trip.skip);
     const ms = Math.max(300, goal * 1000 / (WALK_SPEED * walkMul()));
     const cut = [pts[0]];
     let acc = 0;
@@ -188,7 +183,8 @@
     S.qopen = false; S.hub = null; renderMap();
     const map = $('map'), tp = PLACES[pl];
     $('mapv').classList.add('walking'); mapFollow = true; mapZoomApply(pts[0].x, pts[0].y);
-    map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span><div class="wcap" role="status">Идём: ' + esc(tp.label || tp.name) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>');
+    map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span>');
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name)) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>'); /* в окне карты, а не на её слое: камера увозила кнопку за край */
     const me = $('me'); if (me) me.classList.add('mw');
     window.scrollTo(0, 0);
     let run2 = 0, an = null;
@@ -201,21 +197,50 @@
       $('mapv').classList.remove('walking');
       end(last, stopFrac ? null : pl); done(!!stopFrac);
     };
-    S.walk = { skip: fin };
+    S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } };
+    if (hurry) { fin(); return; }
     if (me && me.animate) { an = me.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' }); an.onfinish = fin; requestAnimationFrame(mapFollowHero); }
     else setTimeout(fin, 300);
   }
-  /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% по пути. */
-  function travel(pl, done) {
-    const tz = PLACES[pl].z;
-    if (heroZone() !== tz) { crossZone(tz, function () { travel(pl, done); }); return; }
-    S.view = tz;
-    const amb = routeLen(pl) >= 1 && (S.ambTest || Math.random() < AMBUSH_P);
-    walkTo(pl, function (stopped) {
-      if (stopped) { (sneakOn() ? sneakMeet : ambush)(function () { walkTo(pl, function () { done(); }, 0); }); return; }
-      done();
+  /* Путь между зонами пешком (владелец 2026-12-23): по переходам LINKS (src/quests/zone-links.json) — кратчайший в ярдах.
+     Возвращает переходы по порядку: { from, to, link, back }; пустой список — место в зоне героя, null — дороги нет. */
+  function zoneYards(z) { return ZONES[z].box[2] / ZONES.elwynn.box[2]; } /* ширина карты зоны относительно Элвинна: одна скорость на всех картах */
+  function worldRoute(pl) {
+    const goal = PLACES[pl].z, best = {}, todo = [{ z: heroZone(), at: null, len: 0, legs: [] }];
+    while (todo.length) {
+      todo.sort(function (a, b) { return a.len - b.len; });
+      const n = todo.shift(), inZone = function (k) { return (n.at ? roadLen(roadPath(n.at, k)) : routeLen(k)) * zoneYards(n.z); };
+      if (n.end) return n.legs;
+      if (n.at) { if (best[n.at] <= n.len) continue; best[n.at] = n.len; }
+      if (n.z === goal) todo.push({ end: true, len: n.len + inZone(pl), legs: n.legs });
+      LINKS.forEach(function (l) {
+        [[l.a, l.b, false], [l.b, l.a, true]].forEach(function (d) {
+          if (PLACES[d[0]].z !== n.z || d[0] === n.at) return;
+          todo.push({ z: PLACES[d[1]].z, at: d[1], len: n.len + inZone(d[0]) + (l.yards || 0) / ELWYNN_YARDS * 400, legs: n.legs.concat({ from: d[0], to: d[1], link: l, back: d[2] }) });
+        });
+      });
+    }
+    return null;
+  }
+  /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% на каждую зону пути.
+     Место в другой зоне — дорогой до перехода и дальше; «Пропустить» пропускает весь остаток пути (S.trip.skip), кроме засады. */
+  function travel(pl, done) { S.trip = { skip: false, goal: PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name }; tripStep(pl, function () { S.trip = null; done(); }); }
+  function tripStep(pl, done) {
+    const leg = PLACES[pl].z === heroZone() ? null : (worldRoute(pl) || [])[0], stop = leg ? leg.from : pl;
+    S.view = heroZone();
+    const amb = routeLen(stop) >= 1 && (S.ambTest || Math.random() < AMBUSH_P);
+    const arrive = function () {
+      if (!leg) { done(); return; }
+      const cross = function () { crossZone(leg.to, function () { tripStep(pl, done); }); };
+      if (leg.link.way) walkContinent(leg, cross); else cross();
+    };
+    walkTo(stop, function (stopped) {
+      if (stopped) { const trip = S.trip; S.trip = null; (sneakOn() ? sneakMeet : ambush)(function () { S.trip = trip; walkTo(stop, arrive, 0); }); return; }
+      arrive();
     }, amb ? 0.35 + Math.random() * 0.3 : 0);
   }
+  /* Отправиться в зону с карты мира или кнопкой «Отправиться»: пешком до её главного места. */
+  function travelZone(z) { travel(ZONES[z].entry, function () { renderMap(); zoneIntro(z); }); }
   function legacyElwynnGoTake(k) {
     const q = QUESTS[qIdx(k)];
     travel(q.t, function () { setQ(k, 1); questAcceptSound(); S.qsel = k; S.qopen = true; renderMap(); });

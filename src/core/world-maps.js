@@ -20,4 +20,7 @@
     /* Only the zone's data: art and its ratio. How the map is laid out lives in src/styles.css (.map, .map-ly). */
     return '#mapv[data-zone="' + zone + '"]{--map-ratio:' + art.ratio + '}#map[data-zone="' + zone + '"]{background-image:url("' + art.uri + '")}';
   }).join('');
+  /* The world map: the Classic picture of the Eastern Kingdoms, cut to the land (scripts/build_classic_maps.py Azeroth). */
+  const CONTINENT_ART = { file: 'eastern-kingdoms.png', uri: '__AZEROT_WORLD_MAP_CONTINENT__', ratio: '__AZEROT_WORLD_RATIO_CONTINENT__' };
+  worldMapArtStyle.textContent += '.wm-land{aspect-ratio:' + CONTINENT_ART.ratio + ';background-image:url("' + CONTINENT_ART.uri + '")}';
   document.head.appendChild(worldMapArtStyle);

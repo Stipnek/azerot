@@ -226,7 +226,64 @@ def check_shape(g):
     return out
 
 
-def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None):
+CONTINENT_BOX = (331, 334, 1002)  # the cut of the continent picture (CONTINENT_LEFT, CONTINENT_WIDTH, WIDTH of scripts/build_classic_maps.py)
+SAME_SPOT = 60  # yards: how far the two sides of one border crossing may lie apart
+
+
+def world_links(zones, places):
+    """Zones and roads on the continent map (scripts/data/classic-map-regions.json, yards): the box of every zone and the crossings
+    (src/quests/zone-links.json) in percent of the continent picture, lengths in yards. Every zone must be reachable on foot."""
+    regions = json.loads((ROOT / 'scripts/data/classic-map-regions.json').read_text(encoding='utf-8'))['regions']
+    links = json.loads((ROOT / 'src/quests/zone-links.json').read_text(encoding='utf-8'))['links']
+    region_of = {zones[z]['map']['key']: z for z in ZONES}
+    n0, w0, n1, w1 = regions['eastern-kingdoms']
+    left, width, full = CONTINENT_BOX
+
+    def world(zone, x, y):
+        r = regions[zone]
+        return r[2] - y / 100 * (r[2] - r[0]), r[3] - x / 100 * (r[3] - r[1])
+
+    def picture(p):
+        return [round(((w1 - p[1]) / (w1 - w0) * full - left) / width * 100, 2), round((n1 - p[0]) / (n1 - n0) * 100, 2)]
+
+    def yards(a, b):
+        return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+
+    boxes = {}
+    for key, z in region_of.items():
+        a, b = picture(world(z, 0, 0)), picture(world(z, 100, 100))
+        boxes[key] = [a[0], a[1], round(b[0] - a[0], 2), round(b[1] - a[1], 2)]
+    out, errors, near = [], [], {key: set() for key in region_of}
+    for link in links:
+        a, b = link['places']
+        if a not in places or b not in places or places[a]['z'] == places[b]['z']:
+            errors.append(f'link {a} - {b}: needs places of two zones')
+            continue
+        pts = [world(region_of[places[k]['z']], places[k]['x'], places[k]['y']) for k in (a, b)]
+        way = [world(*p) for p in link.get('way', [])]
+        if not way and yards(*pts) > SAME_SPOT:
+            errors.append(f'link {a} - {b}: the two sides of the crossing are {yards(*pts):.0f} yards apart')
+        d = {'a': a, 'b': b}
+        if way:
+            path = [pts[0], *way, pts[1]]
+            d.update(name=link['name'], yards=round(sum(yards(p, q) for p, q in zip(path, path[1:]))), way=[picture(p) for p in path])
+        out.append(d)
+        near[places[a]['z']].add(places[b]['z'])
+        near[places[b]['z']].add(places[a]['z'])
+    seen, todo = set(), [next(iter(region_of))]
+    while todo:
+        z = todo.pop()
+        if z not in seen:
+            seen.add(z)
+            todo += near[z]
+    if seen != set(region_of):
+        errors.append(f'no road to {sorted(set(region_of) - seen)}')
+    if errors:
+        raise SystemExit('Quest machine checks failed:\n' + '\n'.join(errors))
+    return boxes, out
+
+
+def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None):
     quests, xp, fights = {}, {}, {}
     for k, g in sorted(game.items()):
         value = g.get('xp')
@@ -250,7 +307,7 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             xp[k] = value
     # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
     # zones, places and roads: the whole world map, in zone order (the game has no other source of them).
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'quests': quests, 'order': list(game),
+    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'links': links or [], 'quests': quests, 'order': list(game),
                        'items': {str(i): items[i] for i in sorted(items or {})}}, ensure_ascii=False, separators=(',', ':'))
     # Fights belong to the engine (script-05/245-quest-fights.js builds them), so engine-only tests and simulators see the game's fights.
     fight_data = json.dumps({'enemies': enemies, 'fights': fights}, ensure_ascii=False, separators=(',', ':'))
@@ -435,7 +492,8 @@ def main(argv):
     for r in roads:
         if r[0] not in places or r[1] not in places:
             raise SystemExit(f'Quest machine checks failed:\nroad {r}: both ends must be places')
-    world = [zones[z]['map'] for z in ZONES]
+    boxes, links = world_links(zones, places)
+    world = [dict(zones[z]['map'], box=boxes[zones[z]['map']['key']]) for z in ZONES]
     lost = [f'{k}: place {g["quest"].get(f)} ({f})' for k, g in game.items() for f in ('t', 'd', 'e') if g['quest'].get(f) and g['quest'][f] not in places]
     if lost:
         raise SystemExit('Quest machine checks failed: quest places that are no place of any zone:\n' + '\n'.join(lost))
@@ -445,7 +503,7 @@ def main(argv):
     loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards, dungeon_items())
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
-    data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world)
+    data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links)
     if '--check' in argv:
         if any(not out.exists() or out.read_text(encoding='utf-8') != text for out, text in ((OUT_DATA, data), (OUT_XP, xp), (OUT_FIGHTS, fight_data))):
             raise SystemExit('Quest data is out of date: run python3 scripts/build_quest_data.py')

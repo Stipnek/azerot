@@ -1,6 +1,6 @@
 {
  "zone": "westfall",
- "map": {"key": "westfall", "name": "Западный край", "short": "Зап. край", "entry": "sentinel", "lv": "10–20", "icon": "🌾", "wm": [31, 73], "intro": ["🌾", "Житницу Штормграда бросили без защиты. Фермы захватило Братство Справедливости — Дефиас, по полям бродят их механические жнецы. Народное ополчение на Сторожевом холме едва держится. Узнай, кто стоит за Дефиас."]},
+ "map": {"key": "westfall", "name": "Западный край", "short": "Зап. край", "entry": "sentinel", "lv": "10–20", "icon": "🌾", "wm": [25, 77], "intro": ["🌾", "Житницу Штормграда бросили без защиты. Фермы захватило Братство Справедливости — Дефиас, по полям бродят их механические жнецы. Народное ополчение на Сторожевом холме едва держится. Узнай, кто стоит за Дефиас."]},
  "game": [
   {"k": "dungeon:deadmines", "classic": 166, "need": ["db4"], "minLevel": 0, "quest": {"t": "deadm", "d": "deadm"}},
   {"k": "wf_pie", "classic": 22, "need": [], "minLevel": 9, "new": true, "quest": {"t": "furlbrow", "d": "jansen", "npc": "Верна Хмуробров", "goals": [{"count": 9, "enemy": "youngGoretusk", "kind": "kill", "label": "Молодой кровоклык"}]}, "enc": {"name": "Пирог из печени жутеклыка", "place": "Поля Янсена", "level": 10, "size": 1, "type": "solo", "enemies": ["youngGoretusk", "youngGoretusk"], "text": "Салме Сальден нужна печень жутеклыков для пирога. Кабанья печень сама себя не добудет", "tip": "Два кабана: бьют тяжело, но по очереди.", "enrage": {"after": 120, "every": 10, "step": 0.15}}},
@@ -92,7 +92,9 @@
   "deadm": {"x": 42, "y": 72, "name": "Мёртвые копи", "label": "Мёртвые копи", "lx": 0, "ly": -5, "z": "westfall"},
   "dagger": {"x": 47, "y": 78, "name": "Кинжальные холмы", "label": "Кинжальные холмы", "lx": 0, "ly": -5, "z": "westfall"},
   "jansen": {"x": 58, "y": 17, "name": "Поля Янсена", "label": "Поля Янсена", "lx": 0, "ly": -5, "z": "westfall"},
-  "gnollcamp": {"x": 67, "y": 72, "name": "Лагерь гноллов", "label": "Лагерь гноллов", "lx": 0, "ly": -5, "z": "westfall"}
+  "gnollcamp": {"x": 67, "y": 72, "name": "Лагерь гноллов", "label": "Лагерь гноллов", "lx": 0, "ly": -5, "z": "westfall"},
+  "wf_elwynn": {"x": 63.1, "y": 17.3, "name": "Мост в Элвиннский лес", "label": "Элвинн ›", "lx": 0, "ly": -5, "z": "westfall"},
+  "wf_duskwood": {"x": 67.5, "y": 62.5, "name": "Мост в Сумеречный лес", "label": "Сумеречный лес ›", "lx": 0, "ly": -5, "edge": "right", "z": "westfall"}
  },
  "roads": [
   ["saldean", "furlbrow"],
@@ -107,7 +109,11 @@
   ["moonbrook", "deadm"],
   ["moonbrook", "dagger"],
   ["beach", "lighthouse"],
-  ["beach", "deadm"]
+  ["beach", "deadm"],
+  ["jansen", "wf_elwynn", [[60, 18.5]]],
+  ["sentinel", "wf_duskwood", [[57, 54], [57.5, 62.5], [63, 64.5]]],
+  ["moonbrook", "wf_duskwood", [[46, 64], [57.5, 63], [63, 64.5]]],
+  ["gnollcamp", "wf_duskwood", [[66.5, 67], [64.5, 64]]]
  ],
  "enemies": {
   "riverpawGnoll": {"base": "riverpawRunt", "set": {"name": "Гнолл из стаи Речной Лапы"}},

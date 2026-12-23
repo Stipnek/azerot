@@ -869,27 +869,32 @@ body.navon #prep .roster { flex: 1 1 auto; min-height: 0; display: grid; grid-te
 .wm-vp { position: relative; width: 100%; height: min(62vh, 560px); overflow: hidden; border-radius: 8px; border: 1px solid var(--line); background: #bcd9e0; touch-action: none; user-select: none; -webkit-user-select: none; }
 .wm-vp.drag { cursor: grabbing; }
 .wm-cv { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.wm-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wm-land { position: absolute; inset: 0; width: 100%; height: 100%; background-size: 100% 100%; pointer-events: none; }
+.wm-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.wm-route polyline { fill: none; stroke: #ffe9a6; stroke-width: 2.6; stroke-dasharray: 5 6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px #000); }
+.wm-me { position: absolute; width: 26px; height: 26px; transform: translate(-50%, -50%) scale(var(--izb, 1)); border-radius: 50%; box-shadow: 0 0 0 2px #000a, 0 0 0 5px #ffe9a6aa; pointer-events: none; z-index: 3; }
+.wm-me > .az-badge { width: 100%; height: 100%; }
+.wmsheet.walking .wmz { opacity: .55; }
+.wmsheet.walking .wm-zb { display: none; }
 .wm-cv .wmz { transform: translate(-50%, -50%) scale(var(--izb, 1)); z-index: 2; }
 .wmx { position: absolute; transform: translate(-50%, -50%) scale(var(--iz, 1)); display: grid; justify-items: center; pointer-events: none; color: #5b4322; text-align: center; line-height: 1.1; }
 .wmx i { font-style: normal; font-size: 10px; opacity: .7; }
 .wmx b { font-size: 10.5px; font-weight: 700; max-width: 92px; white-space: normal; }
 .wmx small { font-size: 10px; color: #8a2b1a; font-weight: 700; }
-.wm-cv.far .wmx b { font-size: 9px; max-width: 70px; }
-.wm-cv.far .wmx i { display: none; }
 .wm-zb { position: absolute; right: 6px; bottom: 6px; display: grid; gap: 4px; z-index: 3; }
 .wm-zb .btn { width: 36px; height: 36px; padding: 0; font-size: 18px; font-weight: 800; }
 #prep .pt-head { padding-right: 46px; }
 .disc { text-align: center; font-size: 11.5px; opacity: .8; margin: 6px 0; }
 
 /* Elwynn map. */
-.wm-vp { background:#284b59; }
-.wm-svg { pointer-events:none; user-select:none; }
+.wm-vp { background:#898263; } /* the sea of the picture's edge */
 .wmx { color:#272e22; text-shadow:0 1px 2px #efe0ae,1px 0 2px #efe0ae,-1px 0 2px #efe0ae; }
 .wmx b { font-family:Georgia,serif; font-size:12px; max-width:112px; }
 .wmx small { color:#682b20; background:#e4d5aabf; padding:1px 5px; border-radius:6px; }
 .wmx i { display:none; }
-.wm-cv.far .wmx b { font-size:10px; max-width:98px; }
+.wm-cv.far .wmx { display:none; } /* as in Classic: the continent map names no lands; zoom in to read them */
+.wm-cv.far .wmz-h, .wm-cv.far .wmz-l i { display:none; }
+.wmz-l i { font-style:normal; }
 .map[data-zone="elwynn"] { background-size:100% 100%; background-position:center; }
 .map[data-zone="elwynn"] .town { font-size: 12px; line-height: 1.15; padding: 1px 4px; background: #1c241acc; font-style: normal; border-radius: 3px; }
 .map[data-zone="elwynn"] .town.edge-right { transform: translate(-100%, -50%); }
