@@ -16,7 +16,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. PR 2 «Battle»: the owner's review and merge → sounds and animation in a separate chat (PLAN item 7: [prompt](evidence/battle-effects-prompt-2026-12-23.md); the sounds are collected in `scripts/data/classic-spell-sounds.json`, not wired) → PR 3 «Map» (each merged only on the owner's «да») ([prompt](evidence/class-features-prompt-2026-12-23.md)).
+1. PR 2 «Battle»: the owner's review and merge → sounds and animation in a separate chat (PLAN item 7, write its prompt) → PR 3 «Map» (each merged only on the owner's «да») ([prompt](evidence/class-features-prompt-2026-12-23.md)).
 2. **Audit of all classes and specs** (PLAN item 5а) in a separate chat, after the features: [prompt](evidence/class-audit-prompt-2026-12-23.md).
 3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
 
