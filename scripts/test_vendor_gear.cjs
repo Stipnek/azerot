@@ -16,10 +16,12 @@ for(const i of items)assert.ok(i.icon&&require('node:fs').existsSync(require('no
 const invented=[57001,910001,910044,921000,921062,930001,930233,931021,932011];
 h.items=Object.fromEntries(invented.map(id=>[id,2]).concat([[1433,1],[6085,1]]));h.gear={head:930001,chest:1433,legs:921000,mainhand:931021,offhand:932011};
 assert.deepEqual({...vm.runInContext('cleanInventory(h.items)',c)},{1433:1,6085:1});assert.deepEqual({...vm.runInContext('cleanGear(h)',c)},{chest:1433});
-/* the merchant sells only Classic items until LOOT-04 */
-const sold=items.filter(i=>vm.runInContext('vendorItemPrice('+i.id+')',c)>0).map(i=>i.id).sort();assert.deepEqual([...sold].sort((a,b)=>a-b),[159,422,1179,1427,1433,4541,4656]); // two grey items, food and water (src/quests/vendor-food.json)
-for(const id of invented.concat(2954))assert.equal(vm.runInContext('buyVendorItem(h,'+id+')',c).ok,false,'not for sale: '+id);
-assert.equal(vm.runInContext('buyVendorItem(h,1433)',c).ok,true);assert.equal(h.money,99928);
+/* LOOT-04: the merchant sells the white goods of the Classic vendors (scripts/build_vendor_goods.py), food and water; grey drops are not sold */
+const goods=require('../src/generated/vendor-goods.json');
+const sold=items.filter(i=>vm.runInContext('vendorItemPrice('+i.id+')',c)>0);assert.deepEqual([...sold.map(i=>i.id)].sort((a,b)=>a-b),Object.keys(goods).map(Number).concat([159,422,1179,4541,4656]).sort((a,b)=>a-b));
+for(const i of sold)if(!i.buy)assert.ok(i.color==='#ffffff'&&(i.armorFlat||i.dmg)&&i.price>0&&i.price<goods[i.id],'a white piece that sells for less than it costs: '+i.id+' '+i.name);
+for(const id of invented.concat(2954,1433))assert.equal(vm.runInContext('buyVendorItem(h,'+id+')',c).ok,false,'not for sale: '+id);
+assert.equal(vm.runInContext('buyVendorItem(h,847)',c).ok,true);assert.equal(h.money,98251);
 /* equipment window (SLOT-01): worn items show their icon in the CharacterFrame slot, empty slots the 1.12 slot picture */
 assert.ok(source.includes("if(worn){b.innerHTML=azItemIconHtml(worn);")&&source.includes("b.style.backgroundImage='url('+F['ps'+s.tex]+')';"),'slot icons');
 console.log('Item catalogue passed: '+items.length+' items, all Classic; invented items leave the bag and the slots of an old save; the merchant sells Classic items only.');
