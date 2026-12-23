@@ -36,17 +36,6 @@
     /* Заряд боями (владелец 2026-12-06): незаряженное умение в этом бою недоступно; pkey — ключ героя для счётчика после боя. */
     opts.party.forEach(function (p, i) { const h = st.heroes[i]; if (p.key !== undefined) h.pkey = p.key; const fc = p.fightCharges; if (!fc || typeof fc !== 'object') return;
       Object.keys(fc).forEach(function (id) { const c = fc[id]; if (!SKILLS[id] || !c || !(c.need > c.have)) return; h.cd[id] = 999; (h.charging = h.charging || {})[id] = { have: c.have, need: c.need }; }); });
-    /* PLAY-19: защитные заклинания Classic 1–6 уровня в учебном наборе (1–14) — действуют с начала боя, без кнопки:
-       друид «Знак дикой природы» (1) — броня; жрец «Слово силы: Щит» (6) — поглощение; чернокнижник — Шкура демона Classic (229); маг — Морозный доспех и
-       Чародейский интеллект Classic (226). */
-    st.heroes.forEach(function (h) {
-      if (!h.neutralTraining) return;
-      const w = TRAINING_WARDS[h.cls]; if (!w || h.level < w.level) return;
-      if (w.armor) h.armor = Math.min(0.75, (h.armor || 0) + w.armor);
-      const pe = wardEffect(h.cls);
-      if (w.shield) h.effects.push({ kind: 'shield', amt: Math.round(h.maxHp * w.shield), turns: 999, src: h.id, name: w.name, icon: w.icon, permanent: true, desc: pe.desc });
-      else h.effects.push({ kind: 'ward', turns: 999, src: h.id, name: w.name, icon: w.icon, permanent: true, desc: pe.desc });
-    });
     opts.party.forEach(function (p, i) {
       const rc = RACES[p.race]; if (!rc) return; const h = st.heroes[i];
       h.race = p.race; h.racial = rc.active || null; h.racePassive = rc.passive;
@@ -57,7 +46,7 @@
     st.heroes.forEach(function (h) {
       const sp = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (!sp || !sp.passives) return;
       h.pids = sp.passives.map(function (x) { return x.id; });
-      sp.passives.forEach(function (p) { if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'giftnature') h.healPow *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'mortal') h.critMul = 1.65; });
+      sp.passives.forEach(function (p) { if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'thickhide') h.armorValue *= 1.10; if (p.id === 'impwps') h.impwps = true; if (p.id === 'mortal') h.critMul = 1.65; });
     });
     /* Классовые инструменты Classic, которых не было в наборах (владелец, 27 ноября; аудит классов): действуют весь бой, по собственному уровню, не в учебном наборе.
        Защита паладина — «Праведное неистовство» (Classic 16: угроза ×1.6) и ответный урон Светом атакующим (как Аура воздаяния);
@@ -87,6 +76,7 @@
     hunterClassicSetup(st); /* охотник 1.12 (Э7, 228): Дух, Аура меткого выстрела, Парирование, таланты на питомца */
     mageClassicSetup(st); /* маг 1.12 (Э7, 226): Чародейский интеллект на отряд, доспех, таланты */
     rogueClassicSetup(st); /* разбойник 1.12 (Э7, 224): Незаметность, Парирование, яды */
+    druidClassicSetup(st); /* друид 1.12 (Э7, 223): Знак дикой природы на отряд, Шипы, таланты, Облик лунного совуха */
     if (opts.carry) st.heroes.forEach(function (h, i) {
       const c = opts.carry[i]; if (!c) return;
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
@@ -95,7 +85,7 @@
       if (c.felDomUsed) h.felDomUsed = true; /* Господство Скверны — раз за заход (229) */
       if (c.iceBlockUsed) h.iceBlockUsed = true; /* Ледяная глыба — раз за заход (226) */
       if (c.evocUsed) h.evocUsed = true; /* Прилив сил — раз за заход (226) */
-      if (c.longUsed && c.longUsed.length) { h.longUsed = {}; c.longUsed.forEach(function (s) { h.longUsed[s] = true; h.cd[s] = 99; }); } /* перезарядки 5–10 мин разбойника — раз за заход (224) */
+      if (c.longUsed && c.longUsed.length) { h.longUsed = {}; c.longUsed.forEach(function (s) { h.longUsed[s] = true; h.cd[s] = 99; }); } /* перезарядки 5–10 мин разбойника и друида — раз за заход (224, 223) */
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
@@ -125,7 +115,7 @@
     if (sp && power) { const bare = classicSpells(p.cls, role, h.level); h.atk *= sp.dmg.ref / bare.dmg.ref; if (sp.heal) h.healPow *= sp.heal.ref / bare.heal.ref; } /* сила заклинаний комплекта */
     if (sp) { h.maxMana = h.mana = Math.round(ch.mana * sp.manaUnit * (h.primaryMultiplier || 1)); h.spiritMana = ch.spiritMana * sp.manaUnit; h.spellSpread = sp.dmg.spread; h.healSpread = sp.heal ? sp.heal.spread : 0;
       h.spellBook = sp.book; h.manaUnit = sp.manaUnit; h.atkBase = sp.dmg.ref; h.healBase = sp.heal ? sp.heal.ref : 0; } /* раздел 18: ранг каждого заклинания */
-    h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race, shield: ch.shield, blockValue: ch.blockValue };
+    h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, itemArmor: ch.armor - CLASSIC.armorFromAgility(ch.stats.agi), shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race, shield: ch.shield, blockValue: ch.blockValue };
   }
   function setupTest(st, T) {
     st.test = T; st.mainTurns = 0; st.series = []; st.hlog = []; st.dummyDeaths = 0; st.enrage = null;

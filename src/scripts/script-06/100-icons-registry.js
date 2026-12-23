@@ -172,6 +172,9 @@
   /* Э7: Шкура демона и Демонический доспех чернокнижника 1.12 — весь бой (warlockPermanent, 229); в Classic у обоих одна иконка. */
   AZ_ASSET_REGISTRY.assets['effect:demonskin'] = { name: 'Шкура демона', icon: 'spell_shadow_ragingscream', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_ragingscream.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:demonarmor'] = { name: 'Демонический доспех', icon: 'spell_shadow_ragingscream', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_shadow_ragingscream.jpg', category: 'passive', verified: false };
+  /* Э7: друид 1.12 — иконки эффектов Classic (Wowhead); иконки умений — в реестре script-04. */
+  AZ_ASSET_REGISTRY.assets['effect:thorns'] = { name: 'Шипы', icon: 'spell_nature_thorns', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_nature_thorns.jpg', category: 'passive', verified: false };
+  AZ_ASSET_REGISTRY.assets['effect:natgrace'] = { name: 'Благоволение природы', icon: 'spell_nature_naturesblessing', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_nature_naturesblessing.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:motw'] = { name: 'Знак дикой природы', icon: 'spell_nature_regeneration', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_nature_regeneration.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:pwsward'] = { name: 'Слово силы: Щит', icon: 'spell_holy_powerwordshield', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_powerwordshield.jpg', category: 'passive', verified: false };
   AZ_ASSET_REGISTRY.assets['effect:rf'] = { name: 'Праведное неистовство', icon: 'spell_holy_sealoffury', url: 'https://wow.zamimg.com/images/wow/icons/large/spell_holy_sealoffury.jpg', category: 'passive', verified: false };

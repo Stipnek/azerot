@@ -4,7 +4,7 @@
     switch (f.kind) {
       case 'dot': return f.ramp ? 'урон по времени, растёт с каждым ходом' : 'урон по времени';
       case 'hot': return 'лечение по времени';
-      case 'wall': return 'получает на ' + pc(1 - f.mult) + ' меньше урона';
+      case 'wall': return 'получает на ' + pc(1 - f.mult) + ' меньше ' + (f.phys ? 'физического ' : '') + 'урона' + (f.slower ? ', читает дольше на ' + f.slower + ' с, бьёт реже' : '');
       case 'expose': return 'броня ниже на ' + Math.round(f.amt || 0);
       case 'mhaste': return 'белые удары чаще на ' + pc(f.amt || 0);
       case 'bflurry': return 'каждый удар задевает второго врага';
@@ -13,6 +13,13 @@
       case 'taunt': return 'бьёт того, кто спровоцировал';
       case 'shield': return 'поглощает урон';
       case 'spellreflect': return 'отражает заклинания (' + pc(f.chance || 1) + ')';
+      case 'spellcrit': return 'шанс крита заклинаний +' + pc(f.amt || 0); /* друид 1.12 (script-05/223) */
+      case 'natgrace': return 'следующее заклинание читается на 0,5 с быстрее';
+      case 'natswift': return 'следующее заклинание природы — мгновенно';
+      case 'natgrasp': return 'ударивший с шансом ' + pc(f.chance || 0) + ' опутан Гневом деревьев';
+      case 'faeriefire': return 'броня ниже на ' + Math.round(f.amt || 0);
+      case 'innervate': return 'мана от духа +' + pc(f.pct || 0) + ', и при чтении';
+      case 'abolishpoison': return 'яды не действуют';
       case 'castslow': return 'заклинания читаются на ' + pc(-(f.amt || 0)) + ' дольше';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';

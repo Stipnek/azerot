@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "db48b099aff5f444b340a7f0d72024cf4f80881f8cbd4af2af0c41a0e24d5634",
-  "note": "Regenerated 2026-12-23 (rogue on Classic 1.12, Э7; docs/evidence/stat-01-rogue-2026-12-23.md). 108 of 300 rows changed, every one with a rogue in the party (the row's hero or his companion), compared row by row with main dc4af44: wins 84 -> 84, hero actions per fight 20.5 -> 23.3; parties without a rogue unchanged."
+  "sha256": "8ef71e89ade405670342a0338eecfca3cdc007a86817db0320ccac159ab2655e",
+  "note": "Regenerated 2026-12-23 (druid on Classic 1.12, Э7 part 1; docs/evidence/stat-01-druid-2026-12-23.md). 72 of 300 rows changed, every one with a druid in the party (the row's hero or a companion), compared row by row with main 2f5d6df; parties without a druid unchanged."
 }

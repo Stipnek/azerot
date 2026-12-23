@@ -18,7 +18,7 @@ const TIPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-sp
 /* Э7: the hunter's, the warlock's and the mage's ranks also come from the class tooltips, the quest spells (Revive Pet) and the talent snapshot (build_hunter_spells). */
 const readTips = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data', f), 'utf8')).spells;
 const MORE_TIPS = Object.assign({}, readTips('classic-class-spell-tooltips.json'), readTips('classic-quest-spell-tooltips.json'));
-['hunter', 'warlock', 'mage', 'rogue'].forEach(c => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-' + c + '-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; })));
+['hunter', 'warlock', 'mage', 'rogue', 'druid'].forEach(c => JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-' + c + '-talents.json'), 'utf8')).talents.forEach(t => t.ranks.forEach(r => { MORE_TIPS[String(r.spell)] = MORE_TIPS[String(r.spell)] || { text: r.text }; })));
 const tipOf = id => (TIPS[String(id)] || MORE_TIPS[String(id)]).text;
 B.ENCOUNTERS.__sr = { name: 'sr', place: 'sr', type: 'solo', size: 1, level: 10, enemies: ['riverpawRunt'] };
 const battle = (hero, seed) => (B.ENCOUNTERS.__sr.level = hero.level, B.createBattle({ encounter: '__sr', level: hero.level, main: hero.cls, seed: seed || 7, party: [hero] }));
@@ -62,9 +62,10 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   const ai = src('150-hero-ai.js'), pr = src('225-priest-classic.js'), pal = src('227-paladin-classic.js');
   const has = (text, re, msg) => assert.ok(re.test(text), msg);
   const num = x => String(x).replace('.', '\\.');
-  for (const [k, m] of [['starfire', 1.8], ['moonfire', 0.35], ['wrath', 1.0]])
-    has(ai, new RegExp("use\\(st, h, '" + k + "'\\);[^\\n]*?damage\\(st, h, (?:t|it|mt|dt), " + num(m) + '\\b'), k + ' ' + m), assert.equal(PARTS[k].d, m, k);
-  has(ai, /'hurricane'\); channel\(st, h, 'hurricane', function \(f\) \{ aoe\(st, h, 0\.65 \* f\)/, 'hurricane: 0.65 over the channel ticks');
+  /* Э7: the druid casts in 223-druid-classic.js with the part of its skill, the whole rank (part 1). */
+  const dr = src('223-druid-classic.js');
+  for (const k of ['starfire', 'moonfire', 'wrath', 'hurricane']) assert.equal(PARTS[k].d, 1, k);
+  has(dr, /hit\(main, t, P\[main\]\.d\)/, 'wrath and starfire'); has(dr, /hit\('moonfire', burn, P\.moonfire\.d\)/, 'moonfire'); has(dr, /hit\('hurricane', e, P\.hurricane\.d \* f/, 'hurricane: the part over the channel ticks');
   /* Э7: the mage casts in 226-mage-classic.js with the part of its skill (CLASSIC_SPELL_PARTS); burns over their Classic seconds. */
   const mg = src('226-mage-classic.js');
   for (const [k, m] of [['fireball', 1.3], ['frostbolt', 1.2], ['scorch', 0.8], ['fireblast', 1.6], ['frostnova', 0.3], ['arcexplosion', 0.9], ['pyroblast', 1], ['blastwave', 1]]) {
@@ -84,10 +85,9 @@ ok('game multipliers of the parts and anchors are the ones the AI casts with', (
   const hu = src('228-hunter-classic.js');
   has(hu, /use\(st, h, 'arcshot'\); shot\('arcshot', t, 1\.2,/, 'arcane shot 1.2'); assert.equal(PARTS.arcshot.d, 1.2);
   has(hu, /kind: 'dot', mult: 1, sec: r\.dur, dur: r\.dur, src: h\.id, skill: 'serpent'/, 'serpent: whole rank'); assert.equal(PARTS.serpent.o, 1); assert.equal(PARTS.serpent.d, undefined);
-  has(ai, /kind: 'dot', mult: 0\.7, turns: 3, src: h\.id, skill: 'entangle'/, 'roots 3 x 0.7'); near(PARTS.entangle.o, 2.1, 'entangle');
-  has(ai, /dot\(st, h, (?:t|mt), 'moonfire', 0\.4\)/, 'moonfire 3 x 0.4'); near(PARTS.moonfire.o, 1.2, 'moonfire');
-  has(ai, /hot\(st, h, nx\.x, 'rejuv', h\.healPow \* 0\.5, 3\)/, 'rejuvenation 3 x 0.5'); assert.equal(PARTS.rejuv.o, 1.5);
-  has(ai, /heal\(st, h, nx\.x, h\.healPow \* 0\.85\); hot\(st, h, nx\.x, 'regrowth', h\.healPow \* 0\.25, 2\)/, 'regrowth'); assert.equal(PARTS.regrowth.h, 0.85); assert.equal(PARTS.regrowth.o, 0.5);
+  has(dr, /mult: CLASSIC_SPELL_PARTS\.entangle\.o \* CLASSIC\.rankAmount\(r\.over, h\.level\)/, 'roots over their Classic seconds'); assert.equal(PARTS.entangle.o, 1);
+  has(dr, /kind: 'dot', mult: P\[s\]\.o, sec: r\.dur/, 'moonfire and insect swarm: the whole over part across the rank duration'); assert.equal(PARTS.moonfire.o, 1); assert.equal(PARTS.insectswarm.o, 1);
+  has(dr, /healOut\(s, x, h\.healPow \* P\[s\]\.h\)/, 'direct heals'); assert.equal(PARTS.regrowth.h, 1); assert.equal(PARTS.regrowth.o, 1); assert.equal(PARTS.rejuv.o, 1);
   assert.equal(PARTS.missiles.d, 2.0); /* Э7: the training mage casts with the mage AI too (226); missiles 2.0 over the ticks checked above */
   has(ai, /mul: \{ holylight: [\d.]+, htouch: 1\.8 \}/, 'off-heal Healing Touch 1.8'); assert.equal(PARTS.htouch.h, 1.8);
   for (const [k, m] of [['smiteh', '1.2'], ['mindblast', '1.7'], ['holyfire', '2.0']]) { has(pr, new RegExp("hit\\('" + k + "', t, " + num(m) + '\\)'), k); assert.equal(PARTS[k].d, Number(m)); }
@@ -121,7 +121,7 @@ ok('each spell does its own rank: direct, over time, heal, shield; a part withou
   }
   const nova = C.spellRank(SPELLS.holynova.ranks, 30); near(unit(pri, 'holynova').h.ref * 0.4, avg(nova.heal, 30), 'Holy Nova heal'); near(unit(pri, 'holynova').d.ref * 0.5, avg(nova.direct, 30), 'Holy Nova damage');
   const dru = battle({ cls: 'druid', spec: 'resto', level: 30, race: 'nelf' }).heroes[0], rg = C.spellRank(SPELLS.regrowth.ranks, 30);
-  near(unit(dru, 'regrowth').h.ref * 0.85, avg(rg.direct, 30), 'Regrowth heal'); near(unit(dru, 'regrowth').o.ref * 0.5, amount(rg.over, 30), 'Regrowth over time');
+  near(unit(dru, 'regrowth').h.ref, avg(rg.direct, 30), 'Regrowth heal'); near(unit(dru, 'regrowth').o.ref, amount(rg.over, 30), 'Regrowth over time');
 });
 
 ok('in a fight: a spell hits within its own rank, a dot ticks its rank, the cost is the rank\'s', () => {
@@ -144,11 +144,12 @@ ok('mana: the Classic pool in units of game costs — the anchor skill costs its
   for (const [cls, spec, role, l] of [['mage', 'fire', 'dmg', 1], ['mage', 'arcane', 'dmg', 44], ['priest', 'holy', 'heal', 20], ['priest', 'shadow', 'dmg', 20], ['paladin', 'holy', 'heal', 38], ['druid', 'resto', 'heal', 12]]) {
     const st = battle({ cls, spec, level: l, race: 'human', statBonuses: { intellect: 7, spirit: 5 } }), h = st.heroes[0];
     const ai = h.effects.find(f => f.kind === 'arcint'); /* Э7: Arcane Intellect of the mage (Classic rank) adds to Intellect: pool and crit */
-    const b = C.baseStats(h.classic.race, cls, l), int = b.int + 7 + (ai ? ai.amt : 0), spi = b.spi + 5, sp = B.classicSpells(cls, role === 'heal' ? 'heal' : 'dd', l);
+    const b = C.baseStats(h.classic.race, cls, l), mark = h.effects.some(f => f.kind === 'motw') ? C.spellRank(SPELLS.motw.ranks, l).stats || 0 : 0, /* Э7: Mark of the Wild adds to every attribute */
+      int = b.int + 7 + (ai ? ai.amt : 0) + mark, spi = b.spi + 5 + mark, sp = B.classicSpells(cls, role === 'heal' ? 'heal' : 'dd', l);
     const anchor = role === 'heal' ? sp.heal : sp.dmg;
     const T = h.wt || {}, talent = 1 + 0.02 * (T.divintellect || 0) + 0.02 * (T.mentalstrength || 0) + 0.02 * (T.arcmind || 0); /* Божественный интеллект, Сила разума: +2% маны за очко, как в Classic */
     const pool = Math.round(Math.round(C.mana(cls, l, int) * anchor.gameMana / anchor.mana) * talent);
-    assert.ok(Math.abs(h.maxMana - pool) <= (ai ? 1 : 0), cls + ' ' + spec + ' pool ' + h.maxMana + ' vs ' + pool); /* Arcane Intellect adds its own rounded share */
+    assert.ok(Math.abs(h.maxMana - pool) <= (ai || mark ? 1 : 0), cls + ' ' + spec + ' pool ' + h.maxMana + ' vs ' + pool); /* Arcane Intellect adds its own rounded share */
     const share = anchor.gameMana * talent / h.maxMana, classicShare = anchor.mana / C.mana(cls, l, int);
     assert.ok(Math.abs(share - classicShare) < 0.02, cls + ' anchor costs its Classic share: ' + share + ' vs ' + classicShare);
     near(h.spiritMana, C.spiritManaPerTurn(cls, spi) * anchor.gameMana / anchor.mana, cls + ' spirit mana per turn');

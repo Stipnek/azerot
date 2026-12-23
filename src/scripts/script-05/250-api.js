@@ -22,6 +22,7 @@
   /* Паладин 1.12: тренер, ауры, благословения, печати — для интерфейса и тестов. */
   api.mageClassic = Object.freeze({ TRAINER: MAGE_TRAINER, CONFIG: MAGE_CLASSIC, rank: mageRank, manaCost: mageManaCost, cast: mageCast, turn: mageTurn, permanent: magePermanent, keepChance: mageKeepChance, critBonus: mageCritBonus, critMul: mageCritMul, armorOf: mageArmorOf, setup: mageClassicSetup, gemUse: mageGemUse, magicTaken: mageMagicTaken, magicHeal: mageMagicHeal });
   api.warlockClassic = Object.freeze({ TRAINER: WARLOCK_TRAINER, CONFIG: WARLOCK_CLASSIC, rank: warlockRank, manaCost: warlockManaCost, turn: warlockTurn, permanent: warlockPermanent, agonyShare: warlockAgonyShare, keepChance: warlockKeepChance, sacrificeBuff: function (spec, level) { const b = warlockSacrificeBuff(spec, level); return { name: b.name, desc: b.desc, secs: b.sec }; } });
+  api.druidClassic = Object.freeze({ TRAINER: DRUID_TRAINER, CONFIG: DRUID_CLASSIC, uses: druidClassic, manaCost: druidManaCost, dmgMul: druidDmgMul, critMul: druidCritMul, keepChance: druidKeepChance, mark: druidMark, thorns: druidThorns, turn: druidTurn, formOff: druidFormOff }); /* друид 1.12 (Э7, 223) */
   api.rogueClassic = Object.freeze({ TRAINER: ROGUE_TRAINER, POISONS: POISONS, level: rogueLevel, coat: rogueCoat, poisonText: roguePoisonText, stealthSpeed: stealthSpeed, pickPocket: pickPocket, hasPockets: hasPockets, CONFIG: ROGUE_CLASSIC, rank: rogueRank, energyCost: rogueEnergyCost, turn: rogueTurn, permanent: roguePermanent, behind: behindFoe, target: rogueTarget, sapTarget: rogueSapTarget, strikes: rogueStrikes, haste: rogueHaste, poison: roguePoison, combo: rogueCombo, dmgMul: rogueDmgMul, critMul: rogueCritMul, avoided: rogueAvoided, armorAfter: armorAfterSunder }); /* Э7 (224) */
   api.hunterClassic = Object.freeze({ TRAINER: HUNTER_TRAINER, CONFIG: HUNTER_CLASSIC, rank: hunterRank, manaCost: hunterManaCost, turn: hunterTurn, revive: hunterRevive, TRAPS: HUNTER_TRAPS }); /* Э7 (228) */
   api.paladinClassic = Object.freeze({ FIGHT_CHARGE: PALADIN_FIGHT_CHARGE, TRAINER: PALADIN_TRAINER, CONFIG: PALADIN_CLASSIC, PERMANENT: PALADIN_PERMANENT, AURA_IDS: PALADIN_AURA_IDS, SEALS: PALADIN_SEAL_IDS, BLESSINGS: PALADIN_BLESS_IDS, AURA_LEVEL: PALADIN_AURA_LEVEL, AURA_PREF: PALADIN_AURA_PREF, auraValue: paladinAuraValue, auraList: paladinAuraList });
@@ -97,7 +98,7 @@
     const ids = {
       warrior: WARRIOR_TRAINER.map(function (r) { return r[0]; }),
       paladin: PALADIN_TRAINER.map(function (r) { return r[0]; }),
-      druid: ['wrath', 'moonfire', 'htouch', 'entangle'],
+      druid: DRUID_TRAINER.map(function (r) { return r[0]; }),
       priest: PRIEST_TRAINER.map(function (r) { return r[0]; }),
       mage: MAGE_TRAINER.map(function (r) { return r[0]; }),
       hunter: HUNTER_TRAINER.map(function (r) { return r[0]; }),
@@ -105,7 +106,7 @@
       warlock: WARLOCK_TRAINER.map(function (r) { return r[0]; })
     };
     /* PLAY-11 (владелец, 27 ноября, вариант А): умение 1 уровня из Classic с 1 уровня, остальные — на уровнях тренера Classic. */
-    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: PALADIN_TRAINER.map(function (r) { return r[1]; }), druid: [1, 4, 1, 8], priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: MAGE_TRAINER.map(function (r) { return r[1]; }), hunter: HUNTER_TRAINER.map(function (r) { return r[1]; }), rogue: ROGUE_TRAINER.map(function (r) { return r[1]; }), warlock: WARLOCK_TRAINER.map(function (r) { return r[1]; })}, catalog = Object.create(null);
+    const levels = {warrior: WARRIOR_TRAINER.map(function (r) { return r[1]; }), paladin: PALADIN_TRAINER.map(function (r) { return r[1]; }), druid: DRUID_TRAINER.map(function (r) { return r[1]; }), priest: PRIEST_TRAINER.map(function (r) { return r[1]; }), mage: MAGE_TRAINER.map(function (r) { return r[1]; }), hunter: HUNTER_TRAINER.map(function (r) { return r[1]; }), rogue: ROGUE_TRAINER.map(function (r) { return r[1]; }), warlock: WARLOCK_TRAINER.map(function (r) { return r[1]; })}, catalog = Object.create(null);
     Object.keys(ids).forEach(function (cls) {
       if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('Unknown training class: ' + cls);
       catalog[cls] = Object.freeze(ids[cls].map(function (id, i) {
@@ -123,7 +124,7 @@
       });
     }
     function active(cls, level) { return slots(cls, level).filter(function (row) { return row.available; }).map(function (row) { return row.id; }); }
-    return Object.freeze({classes: Object.freeze(Object.keys(catalog)), specLevel: TALENT_CFG.specLevel, slots: slots, active: active, shape: TRAINING_SHAPE, wards: TRAINING_WARDS, approach: APPROACH});
+    return Object.freeze({classes: Object.freeze(Object.keys(catalog)), specLevel: TALENT_CFG.specLevel, slots: slots, active: active, shape: TRAINING_SHAPE, approach: APPROACH});
   })();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Battle = api;

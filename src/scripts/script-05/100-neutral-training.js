@@ -25,18 +25,9 @@
      Подобрано scripts/sim_campaign.cjs и scripts/sim_early.cjs. Таблица открыта как Battle.neutralTraining.shape для симуляторов. */
   const TRAINING_SHAPE = {warrior:{auto:3},paladin:{auto:3},rogue:{auto:1},hunter:{auto:3},druid:{auto:1},priest:{auto:1},mage:{auto:1},warlock:{auto:1}}; /* владелец 2026-12-13: учебного набора нет — множители умений ×0,5/×1,2 убраны, заклинания по рангам Classic; auto у героев Classic не действует (белые удары Classic); множитель питомца снят в Э7 К2 (тело Classic, 090) */
   const TRAINING_STAFF = { name: AUTO_NAME.melee, icon: '🪵', type: 'phys' };
-  /* Сила подобрана scripts/sim_early.cjs: с умеренными значениями кастеры против двух врагов близки к бойцам ближнего боя (основной вклад — сближение). */
-  const TRAINING_WARDS = {
-    druid: { level: 1, armor: 0.04, name: 'Знак дикой природы', icon: '🍃' } }; /* шаг 4: у жреца оберега нет — «Слово силы: Щит» с 6 у тренера (CLASS-01); чернокнижник (Э7): Шкура демона Classic — 229, WARLOCK_PERMANENT; маг (Э7): Морозный доспех Classic — 226, magePermanent */
-  /* Bug hunt 2026-11-28, finding 1.2: effects that last the whole fight (training wards, class tools) carry permanent: true and a
+  /* Bug hunt 2026-11-28, finding 1.2: effects that last the whole fight (Classic buffs, class tools) carry permanent: true and a
      player text (desc). The battle view shows no turn counter for them, the hero tab lists them with their level, the battle view names them
      at battle start. permanentEffects() is the single source for those texts. */
-  const WARD_IDS = { druid: 'motw' };
-  function wardEffect(cls) {
-    const w = TRAINING_WARDS[cls]; if (!w) return null;
-    return { id: WARD_IDS[cls], kind: w.shield ? 'shield' : 'ward', name: w.name, icon: w.icon, level: w.level,
-      desc: w.armor ? '+' + Math.round(w.armor * 100) + '% брони на весь бой' : 'В начале боя щит на ' + Math.round(w.shield * 100) + '% максимума ХП' };
-  }
   function toolEffects(cls, spec) {
     const t = CLASS_TOOLS[cls + ':' + spec], out = []; if (!t) return out;
     const pc = function (x) { return Math.round(x * 100) + '%'; };
@@ -46,28 +37,4 @@
     if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'В начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
     return out;
   }
-  function permanentEffects(cls, spec, training, level, poisons) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.concat(paladinAuraList(spec, training, level)) : cls === 'warlock' ? warlockPermanent(level) : cls === 'mage' ? magePermanent(training ? null : spec, level) : cls === 'rogue' ? roguePermanent(level, poisons) : []; if (training) { const w = wardEffect(cls); return (w ? [w] : []).concat(extra); } return toolEffects(cls, spec).concat(extra); }
-  function neutralTrainingAct(st,h) {
-    const foes=alive(st.enemies),t=focusEnemy(st);if(!t)return;
-    const ready=id=>{if(!h.skills.includes(id)||h.cd[id]||!canPayRage(h,id)||!canPayEnergy(h,id))return false;const cost=manaCostOf(h,id);if(cost&&(!h.maxMana||h.mana<cost)){h.oomHit=true;return false;}return true;};
-    if(offHealAct(st,h,ready))return;
-    const cast=(id,fn)=>{if(!ready(id))return false;if(!use(st,h,id))return false;fn();return true;};
-    const hit=(id,m,type)=>cast(id,()=>damage(st,h,t,m,{type:type||h.type}));
-    const hasDot=name=>t.effects.some(f=>f.kind==='dot'&&f.src===h.id&&f.name===name);
-    const effect=(target,id,kind,extra)=>{addEffect(target,Object.assign({kind,src:h.id,name:SKILLS[id].name,icon:SKILLS[id].icon,skill:id},extra));emit(st,{t:'debuff',tgt:target.id});};
-    const control=foes.filter(e=>!e.boss&&!e.effects.some(f=>f.kind==='stun')).sort((a,b)=>b.atk-a.atk)[0];
-    switch(h.cls){
-      case 'warrior':
-        if(foes.length>=2&&!shackleUp(st)&&cast('thunder',()=>{aoe(st,h,0.55,{threatBonus:1.5});alive(st.enemies).forEach(e=>effect(e,'thunder','slow',{amt:0.10,turns:3}));}))return;
-        if(!hasDot('Кровопускание')&&!bleedImmune(t)&&cast('rend',()=>effect(t,'rend','dot',{bleed:true,mult:0.12,turns:6})))return;
-        cast('heroicstrike',()=>damage(st,h,t,PROT_CFG.heroicMultiplier,{threatBonus:1.5}));return;
-      case 'druid':
-        if(control&&cast('entangle',()=>{effect(control,'entangle','dot',{mult:0.7,turns:3});effect(control,'entangle','stun',{turns:2});}))return;
-        if(!hasDot('Лунный огонь')&&cast('moonfire',()=>{damage(st,h,t,0.35,{type:'magic'});if(t.hp>0)dot(st,h,t,'moonfire',0.4);}))return;
-        hit('wrath',1,'magic');return;
-      case 'priest':
-        if(!hasDot('Слово Тьмы: Боль')&&cast('swp',()=>{dot(st,h,t,'swp',0.5);emit(st,{t:'debuff',tgt:t.id});}))return;
-        if(hit('mindblast',1.7,'magic'))return;hit('smiteh',1.2,'magic');return;
-    }
-  }
-
+  function permanentEffects(cls, spec, training, level, poisons) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.concat(paladinAuraList(spec, training, level)) : cls === 'warlock' ? warlockPermanent(level) : cls === 'mage' ? magePermanent(training ? null : spec, level) : cls === 'rogue' ? roguePermanent(level, poisons) : cls === 'druid' && (training || (spec !== 'bear' && spec !== 'cat')) ? druidPermanent(spec, level) : []; return training ? extra : toolEffects(cls, spec).concat(extra); }

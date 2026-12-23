@@ -140,8 +140,9 @@
     shadowburn: { d: 1.8 }, deathcoil: { d: 1.0 },
     /* чернокнижник 1.12 (Э7, 229): каналы бьют частью d по тикам, ДоТы — частью o; множитель игры 1 — весь урон ранга */
     drainsoul: { d: 1 }, drainlife: { d: 1 }, rainfire: { d: 1 }, hellfire: { d: 1 }, siphon: { o: 1 }, soulfire: { d: 1 }, doom: { d: 1 },
-    wrath: { d: 1.0 }, moonfire: { d: 0.35, o: 1.2 }, starfire: { d: 1.8 }, hurricane: { d: 0.65 }, entangle: { o: 2.1 }, rejuv: { o: 1.5, heal: true },
-    regrowth: { h: 0.85, o: 0.5 }, htouch: { h: 1.8 },
+    /* друид 1.12 (Э7, 223): весь урон и лечение ранга (множитель игры 1); Гроза и Спокойствие — каналы по тикам */
+    wrath: { d: 1 }, moonfire: { d: 1, o: 1 }, starfire: { d: 1 }, hurricane: { d: 1 }, entangle: { o: 1 }, insectswarm: { o: 1 },
+    rejuv: { o: 1, heal: true }, regrowth: { h: 1, o: 1 }, tranq: { h: 1, heal: true }, htouch: { h: 1.8 },
     smiteh: { d: 1.2 }, mindblast: { d: 1.7 }, swp: { o: 1.5 }, holyfire: { d: 2.0, o: 2.4 }, mindflay: { d: 1.2 }, holynova: { d: 0.5, h: 0.4 },
     starshards: { d: 1.5 }, lesserheal: { h: 0.7 }, pheal: { h: 1.2 }, greatheal: { h: 1.6 }, flashheal: { h: 0.9 }, renew: { o: 1.65, heal: true },
     prayer: { h: 0.65 }, pws: { a: 1.9 },

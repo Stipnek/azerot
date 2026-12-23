@@ -1026,6 +1026,10 @@
    "bytes": 1781,
    "sha256": "5333e97a808ee0f70c5b16e2b4456d0dea3167bd0ed46e9c47fc81fb5f3a267f"
   },
+  "inv_relics_idolofrejuvenation": {
+   "bytes": 1826,
+   "sha256": "d724a7fa13a60084bd50eca143f44cc9a837406af278253754b32ab36aeb350d"
+  },
   "inv_scroll_01": {
    "bytes": 1961,
    "sha256": "3c6b3285842b3325d1bf7f186cc9898d1c00c197d5fce793a7a9885612e12d7a"
@@ -1646,9 +1650,21 @@
    "bytes": 1740,
    "sha256": "700443d5096a7870b44920ce153d3bb26a1fa47e649b59301b3bb1b4f2decc4f"
   },
+  "spell_nature_faeriefire": {
+   "bytes": 1878,
+   "sha256": "08f6e660cc62f5a31667c3d0dbfb71549f38981ba0a108a463e19429e7645824"
+  },
+  "spell_nature_forceofnature": {
+   "bytes": 1759,
+   "sha256": "aed07da825021cd5f47413f911bc0fabf8d585720b076ffab13f48a29d54b83b"
+  },
   "spell_nature_healingtouch": {
    "bytes": 1733,
    "sha256": "18769de0e3eb3ff5fc6ef61815ec015f85cb7a2782079a04cbe8ecea3c11792a"
+  },
+  "spell_nature_insectswarm": {
+   "bytes": 2123,
+   "sha256": "deb03fabc2721c46e399eca29cb5e6fcc3de4a8b220e0645fa4a50d0e17af4fe"
   },
   "spell_nature_invisibilty": {
    "bytes": 1664,
@@ -1690,6 +1706,14 @@
    "bytes": 2490,
    "sha256": "445bb170316044cc7b80266eb58ebd831bbb11b3461b640a99918780c6247c47"
   },
+  "spell_nature_nullifypoison": {
+   "bytes": 1760,
+   "sha256": "c78a866e069e0f6490920ac164a7ce419b0d9df222bf2579baae99ddd28fa968"
+  },
+  "spell_nature_nullifypoison_02": {
+   "bytes": 2075,
+   "sha256": "b1241830e1b337355db1bc315ad09bfc28721b21bcf53aeff98d3bbb5a6538c9"
+  },
   "spell_nature_polymorph": {
    "bytes": 1807,
    "sha256": "3e11d67a3fa501b008a536feef2b420f705d041cf395fceb149183f2756302cd"
@@ -1730,6 +1754,10 @@
    "bytes": 1976,
    "sha256": "a1e8430414ed0a752a574ca947981683e6f249263c0773d814793585fee856f7"
   },
+  "spell_nature_sleep": {
+   "bytes": 1580,
+   "sha256": "9c787b793fe76b44b5a043cff3a09001f5bbc9ffaaf23c5852b09ab3b008304d"
+  },
   "spell_nature_slow": {
    "bytes": 1883,
    "sha256": "c7f55a364a0817bc7e0ca80e2d52046e3e8eef7bafc7bbdbdf2d24a40fc3ff9d"
@@ -1741,6 +1769,10 @@
   "spell_nature_starfall": {
    "bytes": 1617,
    "sha256": "82d18428ab4ce8f23af1f7180e028b69913a405dcd2e924ea78f24e8408fc9f8"
+  },
+  "spell_nature_stoneclawtotem": {
+   "bytes": 2429,
+   "sha256": "aa710067b510239097b5ad3f887f5d105c724660b1d646462b4a8c154f66fd7b"
   },
   "spell_nature_stranglevines": {
    "bytes": 1947,

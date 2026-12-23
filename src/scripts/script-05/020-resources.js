@@ -8,6 +8,7 @@
     bmight: 4, bwisdom: 4, bsalv: 4, blight: 4, bkings: 6, bsanct: 6, bprot: 6, bfreedom: 4, bsacrifice: 4,
     sealcrusader: 4, sealjustice: 4, seallight: 4, sealwisdom: 4, divprot: 4, divshield: 6, purify: 4, cleanse: 5, exorcism: 7, turnundead: 6, holywrath: 14, repentance: 5,
     innervate: 0, wrath: 6, moonfire: 8, starfire: 10, hurricane: 16,
+    motw: 0, thorns: 0, curepoison: 4, faeriefire: 4, hibernate: 6, decurse: 4, abolishpoison: 5, barkskin: 5, natgrasp: 4, insectswarm: 6, natswift: 0, swiftmend: 6, moonkin: 10,
     mindblast: 9, swp: 8, mindflay: 7, vampembrace: 6,
     pwf: 5, fade: 3, pheal: 11, flashheal: 9, greatheal: 14, shackle: 5, mindcontrol: 15, curedisease: 4, abolishdisease: 5, dispelmagic: 4, innerfocus: 0, divinespirit: 6, psilence: 5, lightwell: 15, desperate: 0, starshards: 8, elunegrace: 0,
     fireball: 8, /* маг (Э7): цены — ранги Classic (226); число игры у опорного Огненного шара задаёт единицу маны */

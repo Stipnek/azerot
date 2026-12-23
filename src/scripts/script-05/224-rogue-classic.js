@@ -236,7 +236,7 @@
     return foes.filter(function (e) { return e !== t && !e.boss && ROGUE_CLASSIC.sapTypes.indexOf(creatureOf(e)) !== -1 && !hasEff(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0] || null;
   }
   /* Перезарядки 5–10 мин, потраченные в заходе (carry, 180): в следующем бою подземелья их нет. */
-  function rogueLongUsed(h) { return h.longUsed ? Object.keys(h.longUsed).filter(function (k) { return h.longUsed[k]; }) : []; }
+  function longUsedOf(h) { return h.longUsed ? Object.keys(h.longUsed).filter(function (k) { return h.longUsed[k]; }) : []; }
 
   /* Один ИИ разбойника. Порядок: из незаметности (Ошеломление, Умысел, Хладнокровие, первый удар) → свои беды (Ускользание, Исчезновение в
      отряде, Подготовка) → Ложный выпад, Пинок, Ослепление → Ответный удар → Выброс адреналина, Шквал клинков → завершающие → приёмы серии. */
