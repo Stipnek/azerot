@@ -371,3 +371,13 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-res-only .az-res b{font-size:12px;right:2px;bottom:1px}
 .az-res-tip{margin-top:8px;background:rgba(10,10,20,.95);border:1px solid #888;border-radius:4px;padding:8px 10px;color:#fff;font:14px/1.35 'PT Sans',sans-serif;display:grid;gap:2px}
 .az-res-pop{position:fixed;z-index:1000;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.6)}.az-res-tip .g{color:#ffd100}.az-res-tip .s{color:#20ff20}
+/* Hidden travel of the rogue (script-06/305): the enemy seen first — a card on the map; the hero's mark is translucent. */
+.me.sneaking{opacity:.55}
+.az-sneak{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;width:min(320px,88%);box-sizing:border-box;padding:12px 14px;border:2px solid #4fae4f;border-radius:10px;background:#142416;color:#fff;box-shadow:0 4px 18px #000c;text-align:center;font-size:14px}
+.az-sneak b{font-size:18px}
+.az-sneak p{margin:6px 0}
+.az-sneak-note{color:#ffe9a6}
+.az-sneak-b{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.az-sneak-b button{min-height:48px;padding:4px;font-size:14px;line-height:1.15}
+.az-sneak-b .btn{color:var(--ink)}
+.az-sneak-b small{display:block;font-size:11px;opacity:.85}

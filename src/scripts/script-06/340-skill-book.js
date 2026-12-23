@@ -28,7 +28,7 @@
   function bookEntries(k) {
     const cls = clsOf(k), c = B.CLASSES[cls], spec = specKey(k), sp = B.specOf(cls, spec), lv = hLevel(k), isMain = k === 'me';
     const neutral = armsLoadout(k).neutralTraining === true, bookSpec = neutral ? null : spec;
-    const box = document.createElement('div'); box.innerHTML = skillsHtml(cls, sp, c, isMain, lv);
+    const box = document.createElement('div'); box.innerHTML = skillsHtml(cls, sp, c, isMain, lv, poisonsFor(k));
     const list = [];
     const A = B.autoOf(cls, bookSpec) || sp.auto || B.AUTO_DEFAULT;
     const autoRow = Array.from(box.querySelectorAll('li')).find(function (li) { const s = li.querySelector('.scd'); return s && s.textContent === 'автоатака'; });

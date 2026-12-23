@@ -258,7 +258,7 @@
   function integratedUnitPassives(u) { return u.neutralTraining ? [] : u.integratedArms ? B.armsIntegrated.passives(u.level,u.tal) : passivesOf(B.specOf(u.cls,u.spec)); }
   function integratedRageText(u,id) { const cost=u.integratedArms?B.armsIntegrated.cost(id,u.tal):undefined;return id==='execute'||cost===undefined?B.rageCostText(id):String(cost); }
 
-  function skillsHtml(k, sp, c, isMain, ownLevel) {
+  function skillsHtml(k, sp, c, isMain, ownLevel, poisons) { /* poisons — яды по выбору игрока (180) */
     if (typeof ARMS_HERO_MODE !== 'undefined' && ARMS_HERO_MODE && isMain && k===S.main && armsLoadout('me').neutralTraining === true) return neutralTrainingSkillsHtml(k,ownLevel);
     const A = sp.auto || B.AUTO[k] || B.AUTO_DEFAULT, auKey = Object.keys(c.specs).find(function (x) { return c.specs[x] === sp; }) || c.def;
     /* PLAY-02: учебный набор воина до 15 — только у своего героя; спутник показывает умения выпавшей специализации. */
@@ -284,7 +284,7 @@
       }).join('') + (TR.rank(a, 'flurry') ? '<li class="au" data-talent-passive="flurry"><span class="sic" aria-hidden="true">' + wowIcon({ azIconKey: 'talent:flurry', name: 'Шквал' }) + '</span><span><b>Шквал</b> <span class="scd">талант</span><br>' + esc(TR.effect('flurry')) + '</span></li>' : '');
     })();
     return '<details class="sk" data-sk="' + k + '"' + (openSk[k] ? ' open' : '') + '><summary>Умения: ' + esc(sp.name) + '</summary><ul>' + items +
-      passivesOf(sp).map(function (p) { return '<li class="au"><span class="sic" aria-hidden="true">' + wowIcon(p) + '</span><span><b>' + esc(p.name) + '</b> <span class="scd">пассивно</span><br>' + esc(p.text) + '</span></li>'; }).join('') + (typeof permanentSpecLis === 'function' ? permanentSpecLis(k, auKey, ownLevel) : '') +
+      passivesOf(sp).map(function (p) { return '<li class="au"><span class="sic" aria-hidden="true">' + wowIcon(p) + '</span><span><b>' + esc(p.name) + '</b> <span class="scd">пассивно</span><br>' + esc(p.text) + '</span></li>'; }).join('') + (typeof permanentSpecLis === 'function' ? permanentSpecLis(k, auKey, ownLevel, poisons) : '') +
       '</ul></details>';
   }
 

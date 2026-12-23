@@ -15,19 +15,25 @@
   /* Засада — 1–3 врага, как начало одиночного задания (владелец 2026-12-12: «в квестах 3 бьёшь… одеваться надо лучше»). Три врага
      уровня героя часто сильнее героя без снаряжения (симуляция 2026-12-12), но проигрыш засады ничего не стоит (toPrep, 220). */
   const AMBUSH_MAX = 3;
-  /* opts (optional): enemies (exact list), level, name, text, fail (called when the fight is lost) — escort waves and guarded gather nodes. */
-  function ambush(resume, opts) {
-    const p = mePos(), hz = heroZone(), o = opts || {}, lv = Math.max(1, Math.min(B.XPC.cap, o.level || S.level));
+  /* Случайные враги дороги: 1–AMBUSH_MAX одного вида из пула зоны. Их же видит незаметный разбойник (305). */
+  function ambushFoes() {
+    const p = mePos(), hz = heroZone();
     const own = ['elwynn', 'duskwood', 'westfall', 'redridge'].indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
     const pools = own || (hz === 'duskwood' ? ['starvingDireWolf', 'pygmyVenomSpider', 'skeletalHorror'] : hz === 'westfall' ? ['youngGoretusk', 'fleshripper', 'looter'] : hz === 'redridge' ? ['redridgeMongrel', 'tarantula', 'murlocShorestriker'] : p.y < 56 ? ['timberWolf', 'koboldVermin', 'defiasThug'] : p.x > 60 ? ['murloc', 'prowler', 'defiasBandit'] : p.x < 32 ? ['defiasThug', 'stonetuskBoar', 'riverpawRunt'] : ['stonetuskBoar', 'koboldTunneler', 'defiasThug']);
     const sp = pools[Math.floor(Math.random() * pools.length)];
     const n = 1 + Math.floor(Math.random() * AMBUSH_MAX);
-    const list = o.enemies ? o.enemies.slice() : Array(n).fill(sp); /* волны и охрана — до AMBUSH_MAX, проверяет build_quest_data.py */
+    return Array(n).fill(sp);
+  }
+  /* opts (optional): enemies (exact list), level, name, text, fail (called when the fight is lost) — escort waves and guarded gather nodes;
+     banner, sneak, seen — the hidden rogue's own fight (305). */
+  function ambush(resume, opts) {
+    const hz = heroZone(), o = opts || {}, lv = Math.max(1, Math.min(B.XPC.cap, o.level || S.level));
+    const list = o.enemies ? o.enemies.slice() : ambushFoes(); /* волны и охрана — до AMBUSH_MAX, проверяет build_quest_data.py */
     B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: 'solo', size: 1, level: lv, cnt: list.length,
       text: o.text || 'В пути на тебя напали', tip: '', enemies: list };
-    S.amb = { resume: resume, fail: o.fail };
+    S.amb = { resume: resume, fail: o.fail, sneak: !!o.sneak, seen: !!o.seen };
     const wc = $('mapui').querySelector('.wcap'); if (wc) wc.remove();
-    $('mapui').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">⚔ Засада!</div>');
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">' + esc(o.banner || '⚔ Засада!') + '</div>');
     setTimeout(function () { run = null; lines = []; beginBattle('ambush', null); }, 900);
   }
   function qPlace(q) { const s = qState(q.k); return s === 1 ? q.d : s === 2 ? (q.e || q.t) : q.t; }

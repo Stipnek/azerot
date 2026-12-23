@@ -111,7 +111,7 @@
      Соседнее место ~1,5–2 с, через всю зону ~10 с. Маунт потом — множитель этой скорости. */
   const WALK_SPEED = 40;
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
-  function walkMul() { const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
+  function walkMul() { if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
@@ -153,7 +153,7 @@
     if (!c.pos) { c.at = qState('report_goldshire') === 3 ? 'goldshire' : 'abbey'; c.pos = spot(c.at); }
     return c.pos;
   }
-  function meHtml() { const c = S.hero; if (!c || heroZone() !== (S.mapZ || heroZone())) return ''; const p = mePos(); return '<div class="me" id="me" style="left: ' + p.x + '%; top: ' + p.y + '%; --cc: var(--c-' + c.cls + ')" aria-hidden="true">' + classBadge(c.cls,effectiveSpec(c)) + '</div>'; }
+  function meHtml() { const c = S.hero; if (!c || heroZone() !== (S.mapZ || heroZone())) return ''; const p = mePos(); return '<div class="me' + (sneakOn() ? ' sneaking' : '') + '" id="me" style="left: ' + p.x + '%; top: ' + p.y + '%; --cc: var(--c-' + c.cls + ')" aria-hidden="true">' + classBadge(c.cls,effectiveSpec(c)) + '</div>'; }
   function routeTo(pl) {
     const c = S.hero, from = mePos(), pts = [{ x: from.x, y: from.y }];
     let start = c.at && PLACES[c.at] ? c.at : null;
@@ -212,7 +212,7 @@
     S.view = tz;
     const amb = routeLen(pl) >= 1 && (S.ambTest || Math.random() < AMBUSH_P);
     walkTo(pl, function (stopped) {
-      if (stopped) { ambush(function () { walkTo(pl, function () { done(); }, 0); }); return; }
+      if (stopped) { (sneakOn() ? sneakMeet : ambush)(function () { walkTo(pl, function () { done(); }, 0); }); return; }
       done();
     }, amb ? 0.35 + Math.random() * 0.3 : 0);
   }

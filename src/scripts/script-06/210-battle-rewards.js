@@ -118,8 +118,8 @@
     let dropTxt = '';
     QUESTS.forEach(function (dq) { if (qDone && dq.drop === S.enc && qState(dq.k) === 0) { setQ(dq.k, 2); dropTxt = 'С гнолла выпал график сбора золота: квест «' + encOf(dq.k).name + '» взят, его сдают в Златоземье.'; } });
     let ambTxt = '';
-    if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = Math.round(20 * (1 + 0.05 * (ae.level - 1)) * (ae.cnt || 2) / 2), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = 'Засада отбита: +' + ar.main + ' опыта, +' + moneyTxt(acu) + '. Путь свободен.'; }
-    else if (S.amb) ambTxt = 'Засада не отбита: ничего не потеряно, попробуй ещё раз.';
+    if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = Math.round(20 * (1 + 0.05 * (ae.level - 1)) * (ae.cnt || 2) / 2), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта, +' + moneyTxt(acu) + '. Путь свободен.'; }
+    else if (S.amb) ambTxt = (S.amb.sneak ? 'Враги победили:' : 'Засада не отбита:') + ' ничего не потеряно, попробуй ещё раз.';
     $('now').className = 'banner';
     $('now').innerHTML = '<span class="ic" aria-hidden="true">' + (win ? '🏆' : '💀') + '</span><span><b>' + (win ? 'Победа' : 'Поражение') + '</b><br><span class="l2">Итоги на экране</span></span>';
     $('skillbar').innerHTML = '';
