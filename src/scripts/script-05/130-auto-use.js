@@ -41,7 +41,8 @@
   const GCD = Object.freeze({ base: 1.5, energy: 1 });
   /* Без глобальной перезарядки (Classic): Кровавая ярость; «следующее заклинание» Внутреннего сосредоточения и Божественного
      одобрения (в Classic их ставят в один макрос с заклинанием); Ярость берсерка — как раньше «не тратит ход». */
-  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte', 'natswift', 'roar', 'bearenrage', 'bearcharge', 'prowl', 'tigersfury']); /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
+  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'shieldblock', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte', 'natswift', 'roar', 'bearenrage', 'bearcharge', 'prowl', 'tigersfury',
+    'taunt', 'charge', 'intercept', 'concussion', 'laststand', 'judgement', 'bwrath', 'rapidfire', 'feign', 'deterrence', 'powerinf', 'amplify', 'feldom', 'sacrifice']); /* вторая строка — spell_template VMaNGOS 1.12, StartRecoveryTime 0 (2026-12-23) */ /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
   /* «На следующий замах» (Classic: Удар героя, Рассекающий удар, Трёпка, Удар ящера): без глобальной перезарядки, заменяют ближайший белый
      удар — за ход не больше одного на замах (перезарядка = скорость оружия), замененный замах не идёт в белые удары (swingDebt) и не даёт ярости. */
   const NEXT_SWING = Object.freeze(['heroicstrike', 'cleave', 'maul', 'raptor']);

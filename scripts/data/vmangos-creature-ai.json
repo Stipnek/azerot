@@ -12,7 +12,7 @@
    "migrations": "sql/migrations/*_world.sql",
    "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"
   },
-  "retrieved": "2026-12-22"
+  "retrieved": "2026-12-23"
  },
  "warriorMeleeDamage": [
   1.57945,
@@ -126,7 +126,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "38": {
    "name": "Defias Thug",
@@ -197,7 +198,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "40": {
    "name": "Kobold Miner",
@@ -251,7 +253,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "48": {
    "name": "Skeletal Warrior",
@@ -305,7 +308,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "69": {
    "name": "Timber Wolf",
@@ -353,7 +357,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "95": {
    "name": "Defias Smuggler",
@@ -482,7 +487,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "97": {
    "name": "Riverpaw Runt",
@@ -553,7 +559,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "103": {
    "name": "Garrick Padfoot",
@@ -655,7 +662,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "113": {
    "name": "Stonetusk Boar",
@@ -757,7 +765,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "117": {
    "name": "Riverpaw Gnoll",
@@ -828,7 +837,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "118": {
    "name": "Prowler",
@@ -890,7 +900,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "127": {
    "name": "Murloc Tidehunter",
@@ -1015,7 +1026,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "202": {
    "name": "Skeletal Horror",
@@ -1037,7 +1049,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "203": {
    "name": "Skeletal Mage",
@@ -1091,7 +1104,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "205": {
    "name": "Nightbane Dark Runner",
@@ -1189,7 +1203,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "213": {
    "name": "Starving Dire Wolf",
@@ -1237,7 +1252,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "300": {
    "name": "Zzarc' Vul",
@@ -1259,7 +1275,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "314": {
    "name": "Eliza",
@@ -1425,7 +1442,8 @@
      ]
     }
    ],
-   "offhand": true
+   "offhand": true,
+   "weapon": true
   },
   "327": {
    "name": "Goldtooth",
@@ -1496,7 +1514,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "330": {
    "name": "Princess",
@@ -1634,7 +1653,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "345": {
    "name": "Bellygrub",
@@ -1782,7 +1802,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "397": {
    "name": "Morganth",
@@ -1898,7 +1919,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "422": {
    "name": "Murloc Flesheater",
@@ -2023,7 +2045,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "424": {
    "name": "Redridge Poacher",
@@ -2108,7 +2131,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "426": {
    "name": "Redridge Brute",
@@ -2179,7 +2203,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "430": {
    "name": "Redridge Mystic",
@@ -2277,7 +2302,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "432": {
    "name": "Shadowhide Brute",
@@ -2362,7 +2388,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "433": {
    "name": "Shadowhide Gnoll",
@@ -2433,7 +2460,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "435": {
    "name": "Blackrock Champion",
@@ -2625,7 +2653,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "436": {
    "name": "Blackrock Shadowcaster",
@@ -2780,7 +2809,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "440": {
    "name": "Blackrock Grunt",
@@ -2896,7 +2926,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "441": {
    "name": "Black Dragon Whelp",
@@ -3056,7 +3087,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "454": {
    "name": "Young Goretusk",
@@ -3118,7 +3150,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "475": {
    "name": "Kobold Tunneler",
@@ -3158,7 +3191,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "478": {
    "name": "Riverpaw Outrunner",
@@ -3212,7 +3246,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "486": {
    "name": "Tharil'zun",
@@ -3324,7 +3359,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "504": {
    "name": "Defias Trapper",
@@ -3422,7 +3458,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "511": {
    "name": "Insane Ghoul",
@@ -3444,7 +3481,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "513": {
    "name": "Murloc Netter",
@@ -3670,7 +3708,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "517": {
    "name": "Murloc Oracle",
@@ -3737,7 +3776,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "518": {
    "name": "Yowler",
@@ -3777,7 +3817,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "522": {
    "name": "Mor'Ladim",
@@ -3799,7 +3840,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "531": {
    "name": "Skeletal Fiend",
@@ -3839,7 +3881,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "533": {
    "name": "Nightbane Shadow Weaver",
@@ -3968,7 +4011,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "545": {
    "name": "Murloc Tidecaller",
@@ -4035,7 +4079,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "550": {
    "name": "Defias Messenger",
@@ -4140,7 +4185,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "565": {
    "name": "Rabid Dire Wolf",
@@ -4419,7 +4465,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "580": {
    "name": "Redridge Drudger",
@@ -4491,7 +4538,8 @@
      ]
     }
    ],
-   "offhand": true
+   "offhand": true,
+   "weapon": true
   },
   "589": {
    "name": "Defias Pillager",
@@ -4607,7 +4655,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "590": {
    "name": "Defias Looter",
@@ -4705,7 +4754,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "594": {
    "name": "Defias Henchman",
@@ -4821,7 +4871,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "604": {
    "name": "Plague Spreader",
@@ -4959,7 +5010,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "628": {
    "name": "Black Ravager",
@@ -5035,7 +5087,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "639": {
    "name": "Edwin VanCleef",
@@ -5259,7 +5312,8 @@
      ]
     }
    ],
-   "offhand": true
+   "offhand": true,
+   "weapon": true
   },
   "642": {
    "name": "Sneed's Shredder",
@@ -5349,7 +5403,8 @@
     }
    ],
    "events": [],
-   "offhand": true
+   "offhand": true,
+   "weapon": true
   },
   "644": {
    "name": "Rhahk'Zor",
@@ -5403,7 +5458,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "645": {
    "name": "Cookie",
@@ -5488,7 +5544,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "646": {
    "name": "Mr. Smite",
@@ -5726,7 +5783,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "647": {
    "name": "Captain Greenskin",
@@ -5761,7 +5819,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "657": {
    "name": "Defias Pirate",
@@ -5832,7 +5891,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "703": {
    "name": "Lieutenant Fangore",
@@ -5872,7 +5932,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "785": {
    "name": "Skeletal Warder",
@@ -5907,7 +5968,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "787": {
    "name": "Skeletal Healer",
@@ -5942,7 +6004,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "819": {
    "name": "Servant of Ilgalar",
@@ -6180,7 +6243,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1008": {
    "name": "Mosshide Mongrel",
@@ -6310,7 +6374,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1020": {
    "name": "Mottled Raptor",
@@ -6456,7 +6521,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1032": {
    "name": "Black Ooze",
@@ -6564,7 +6630,8 @@
      ]
     }
    ],
-   "offhand": true
+   "offhand": true,
+   "weapon": true
   },
   "1035": {
    "name": "Dragonmaw Swamprunner",
@@ -6666,7 +6733,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1036": {
    "name": "Dragonmaw Centurion",
@@ -6764,7 +6832,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1038": {
    "name": "Dragonmaw Shadowwarder",
@@ -6831,7 +6900,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1040": {
    "name": "Fen Creeper",
@@ -6924,7 +6994,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1052": {
    "name": "Dark Iron Saboteur",
@@ -7051,7 +7122,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1053": {
    "name": "Dark Iron Tunneler",
@@ -7339,7 +7411,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1083": {
    "name": "Murloc Shorestriker",
@@ -7410,7 +7483,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1109": {
    "name": "Fleshripper",
@@ -7454,7 +7528,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "1157": {
    "name": "Cursed Sailor",
@@ -7508,7 +7583,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1158": {
    "name": "Cursed Marine",
@@ -7562,7 +7638,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1159": {
    "name": "First Mate Snellig",
@@ -7597,7 +7674,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "weapon": true
   },
   "1160": {
    "name": "Captain Halyndor",
@@ -7664,7 +7742,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1200": {
    "name": "Morbent Fel",
@@ -7762,7 +7841,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1259": {
    "name": "Gobbler",
@@ -7816,7 +7896,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1270": {
    "name": "Fetid Corpse",
@@ -8015,7 +8096,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1417": {
    "name": "Young Wetlands Crocolisk",
@@ -8090,7 +8172,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1426": {
    "name": "Riverpaw Miner",
@@ -8316,7 +8399,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1725": {
    "name": "Defias Watchman",
@@ -8370,7 +8454,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1763": {
    "name": "Gilnid",
@@ -8424,7 +8509,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "1871": {
    "name": "Eliza's Guard",
@@ -8552,7 +8638,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2102": {
    "name": "Dragonmaw Grunt",
@@ -8654,7 +8741,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2103": {
    "name": "Dragonmaw Scout",
@@ -8739,7 +8827,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2240": {
    "name": "Syndicate Footpad",
@@ -8793,7 +8882,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2241": {
    "name": "Syndicate Thief",
@@ -8909,7 +8999,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2242": {
    "name": "Syndicate Spy",
@@ -9011,7 +9102,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2243": {
    "name": "Syndicate Sentry",
@@ -9078,7 +9170,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2245": {
    "name": "Syndicate Saboteur",
@@ -9145,7 +9238,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2246": {
    "name": "Syndicate Assassin",
@@ -9231,7 +9325,8 @@
      ]
     }
    ],
-   "offhand": true
+   "offhand": true,
+   "weapon": true
   },
   "2252": {
    "name": "Crushridge Ogre",
@@ -9302,7 +9397,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2253": {
    "name": "Crushridge Brute",
@@ -9373,7 +9469,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2255": {
    "name": "Crushridge Mage",
@@ -9471,7 +9568,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2287": {
    "name": "Crushridge Warmonger",
@@ -9632,7 +9730,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2306": {
    "name": "Baron Vardus",
@@ -9712,7 +9811,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2318": {
    "name": "Argus Shadow Mage",
@@ -9854,7 +9954,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2320": {
    "name": "Nagaz",
@@ -9863,7 +9964,8 @@
    "aiName": "",
    "list": [],
    "events": [],
-   "offhand": true
+   "offhand": true,
+   "weapon": true
   },
   "2369": {
    "name": "Daggerspine Shorehunter",
@@ -9917,7 +10019,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2371": {
    "name": "Daggerspine Siren",
@@ -9984,7 +10087,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2374": {
    "name": "Torn Fin Muckdweller",
@@ -10055,7 +10159,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2375": {
    "name": "Torn Fin Coastrunner",
@@ -10109,7 +10214,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2376": {
    "name": "Torn Fin Oracle",
@@ -10194,7 +10300,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2377": {
    "name": "Torn Fin Tidehunter",
@@ -10265,7 +10372,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2406": {
    "name": "Mountain Lion",
@@ -10361,7 +10469,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "2531": {
    "name": "Minion of Morganth",
@@ -10493,7 +10602,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "weapon": true
   },
   "8996": {
    "name": "Voidwalker Minion",

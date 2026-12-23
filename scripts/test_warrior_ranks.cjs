@@ -227,7 +227,7 @@ ok('the AI applies the Classic effects and durations (spec §3)', () => {
   assert.ok(seen.ragegen && seen.ragegen.per === 1 && self(seen.ragegen, 10), 'Bloodrage +1 rage a second for 10 s');
   assert.ok(seen.retaliation && seen.retaliation.charges <= 30 && self(seen.retaliation, 15), 'Retaliation 15 s');
   assert.ok(seen.demo, 'Demoralizing Shout');
-  assert.ok(!seen.disarm, 'no Disarm (X21)');
+  assert.ok(seen.disarm && seen.disarm.sec >= 10 && seen.disarm.sec <= 13, 'Disarm 10 s, Improved Disarm up to +3 s');
   assert.ok(seen.sblock && seen.sblock.charges <= 2 && self(seen.sblock, 5 + 2), 'Shield Block 5 s, Improved Shield Block 3/3: +1 attack and +2 s');
 });
 

@@ -143,7 +143,7 @@
   const WARRIOR_RETALIATION = Object.freeze({ charges: 30 });
   const WARRIOR_REVENGE_STUN = 3, WARRIOR_MORTAL_HEALRED = 0.5;
   const WARRIOR_HOWL = Object.freeze({ pct: 50, secs: 6 }); /* Пронзительный вой 12323 */
-  const WARRIOR_TALENT_FX = Object.freeze({ impoverpower: 0.25, imphamstring: 0.05, boomingvoice: 0.10, impdemo: 0.08, impbattleshout: 0.05, impsunder: 1, impdisarm: 0.10, impshieldbash: 0.5, impBerserker: [5, 10] });
+  const WARRIOR_TALENT_FX = Object.freeze({ impoverpower: 0.25, imphamstring: 0.05, boomingvoice: 0.10, impdemo: 0.08, impbattleshout: 0.05, impsunder: 1, impBerserker: [5, 10] });
   function warriorTurn(st, h) {
     const foes = alive(st.enemies); if (!foes.length) return;
     /* Пока на враге оковы жреца (урон их снимает), воин не бьёт по площади — Удар грома, Вихрь (как игроки в Classic). */
@@ -209,15 +209,17 @@
     if (save && (!tank || on(save).role === 'heal') && spare('mockingblow')) { use(st, h, 'mockingblow'); w('mockingblow', save, 1, { threatBonus: 2 }); if (save.hp > 0) tauntOne(save, 'mockingblow'); return; }
     const stunE = foes.filter(function (e) { return !e.boss && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (stunE && sk('concussion') && pct(h) < 0.6) { use(st, h, 'concussion'); warriorStun(st, h, stunE, 'concussion', secs('concussion'), 'control'); return; }
-    /* Разоружение (676): урон существа в Classic не падает (Creature::UpdateDamagePhysical), запрещаются только умения с оружием, которых у
-       врагов игры пока нет — ИИ его не применяет (владелец 2026-12-14, хвост Х21); умение остаётся в книге. */
+    /* Разоружение (676, 10 с, Улучшенное +1 с за ранг): враг с оружием в руке бьёт на 60% слабее (foeDisarmed, 165). Танк — своих целей,
+       боец — врага, который бьёт его и опасен; цель не при смерти, иначе ярость впустую. */
+    const armed = attackers.filter(function (e) { return !e.boss && foeArmed(e) && !foeDisarmed(e) && !hasEffOn(e, 'stun') && !e.foe.ranged && pct(e) > 0.5; }).sort(function (a, b) { return b.atk - a.atk; })[0];
+    if (armed && (tank || pct(h) < 0.7) && spare('disarm')) { use(st, h, 'disarm'); ui(armed, 'disarm', { sec: secs('disarm') + (T.impdisarm || 0) }, 'disarm'); log(st, h.name + ': «Разоружение» — ' + armed.name + ' бьёт слабее', 'skill'); return; }
     /* Пронзительный вой (12323): бег врагов рядом −50% на 6 с — враг, который бежит к дальнему бойцу или лекарю, подходит на ход дольше (approachTurn, 160). */
     if (spare('piercinghowl')) {
       const runs = foes.filter(function (e) { return !heldByHeroes(e) && alive(st.heroes).some(function (x) { return approachComing(st, e, x); }); });
       if (runs.length) { use(st, h, 'piercinghowl'); foes.forEach(function (e) { ui(e, 'slow', { amt: 0, move: true, slowPct: WARRIOR_HOWL.pct, sec: WARRIOR_HOWL.secs, desc: 'Бег медленнее на ' + WARRIOR_HOWL.pct + '%' }, 'piercinghowl'); }); return; }
     }
     const caster = foes.filter(function (e) { return !e.boss && enemyCaster(e) && !hasEffOn(e, 'silence') && !hasEffOn(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-    if (caster && spare('shieldbash', 10)) { use(st, h, 'shieldbash'); w('shieldbash', caster, 1, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { sec: secs('shieldbash') }, 'shieldbash'); return; } /* запрет школы 6 с (72); немота Улучшенного удара щитом 3 с короче его */
+    if (caster && spare('shieldbash', 10)) { use(st, h, 'shieldbash'); w('shieldbash', caster, 1, { threatBonus: 1.5 }); if (caster.hp > 0) { ui(caster, 'silence', { sec: secs('shieldbash') }, 'shieldbash'); lockSilence(st, h, caster, T.impshieldbash, secs('shieldbash'), 3); } return; } /* запрет школы 6 с (72), с Улучшенным ударом щитом после него немота 3 с (12311) */
     /* Зуботычина (Classic 38): прерывание, когда Удар щитом недоступен или его нет (Оружие, Неистовство). */
     if (caster && spare('pummel', tank ? 0 : 10)) { use(st, h, 'pummel'); w('pummel', caster, 1, { threatBonus: 1.5 }); if (caster.hp > 0) ui(caster, 'silence', { sec: secs('pummel') }, 'pummel'); return; }
     /* Безрассудство (Classic 50, раз за бой): все удары критические 3 хода, получаемый урон +20%. Боец — на боссе или против 3+ врагов при ХП от 60%;
@@ -229,11 +231,14 @@
     if (!tank && sk('execute') && pct(t) < 0.2) { use(st, h, 'execute'); exec(t); return; }
     if (tank) {
       const tt = tankTarget(st, h);
+      /* Блок щитом (2565): без глобальной перезарядки (StartRecoveryTime 0), 10 ярости — танк, которого бьют, держит его всегда; нажимает в
+         тот момент хода, с которого блок доживёт до ударов врагов (конец хода снимает 6 с). */
+      const blockSecs = secs('shieldblock') + SHIELD_BLOCK.impSecs[T.impshieldblock || 0];
+      if (sk('shieldblock') && !hasEff(h, 'sblock') && attackers.length && (h.clock || 0) + blockSecs > CLASSIC.TURN_SECONDS) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: SHIELD_BLOCK.charges + (T.impshieldblock ? SHIELD_BLOCK.impCharges : 0), sec: blockSecs, src: h.id, name: 'Блок щитом', icon: '🛡️' }); /* 5 с (2565); Улучшенный: +1 удар и +0,5/1/2 с (12945/12307/12944) */ emit(st, { t: 'buff', tgt: h.id }); }
       if (multi && h.lastMainRageSkill === 'thunder' && sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }
       if (sk('thunder') && multi) { thunder(tt, 1.5); return; }
       if (sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }
       if (sk('revenge')) { use(st, h, 'revenge'); w('revenge', tt, 1, { threatBonus: 2 }); if (T.imprevenge && tt.hp > 0 && !tt.boss && st.rnd() < 0.15 * T.imprevenge) warriorStun(st, h, tt, 'revenge', WARRIOR_REVENGE_STUN, 'trigger'); return; }
-      if (sk('shieldblock') && !hasEff(h, 'sblock') && attackers.length && h.rage >= RAGE_COST.shieldblock + (has('shieldslam') ? RAGE_COST.shieldslam : 0)) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: SHIELD_BLOCK.charges + (T.impshieldblock ? SHIELD_BLOCK.impCharges : 0), sec: secs('shieldblock') + SHIELD_BLOCK.impSecs[T.impshieldblock || 0], src: h.id, name: 'Блок щитом', icon: '🛡️' }); /* 5 с (2565); Улучшенный: +1 удар и +0,5/1/2 с (12945/12307/12944) */ emit(st, { t: 'buff', tgt: h.id }); return; }
       const nw = foes.filter(demoOff);
       if (nw.length >= 2 && spare('demoshout')) { use(st, h, 'demoshout'); nw.forEach(demo); return; }
       /* Владелец 2026-12-09 («танк, которым можно качаться», как в Classic): Кровопускание на цель танка; без союзников (угроза не нужна)

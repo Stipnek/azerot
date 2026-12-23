@@ -60,6 +60,8 @@ ok('time never goes back for one participant: its own turn and its channel ticks
 /* A cast ends at most its own length later than it would (pushback, Spell::Delayed, is capped at the cast time: spendTime, 130).
    The one known exception (engine, not the stamps): the paladin AI judges and puts the seal back up in one decision (227 judge + sealUp),
    and the 6 s budget is checked before a decision, so a seal right after Judgement can start up to 1.5 s past the turn. */
+/* The cast time without the effects the hero ended the fight with (Presence of Mind waiting for its spell makes the next cast instant). */
+const castOf = (h, s) => B.castSeconds(Object.assign({}, h, { effects: [] }), s);
 const SEALS = ['crusader', 'sealcrusader', 'seallight', 'sealwisdom', 'sealjustice', 'seal'];
 ok('a hero turn: every action starts inside its 6 s (but a paladin seal right after Judgement); a cast that does not fit ends in the next turn', () => {
   let casts = 0, acts = 0, seals = 0;
@@ -75,7 +77,7 @@ ok('a hero turn: every action starts inside its 6 s (but a paladin seal right af
       const off = (e.at - start[cur]) / rate[cur], push = over[cur] / rate[cur]; acts++;
       if (off >= 6 - EPS && h.cls === 'paladin' && SEALS.includes(e.skill) && prev[cur] && prev[cur].skill === 'judgement' && off < 6 + 1.5 + EPS) seals++;
       else assert.ok(off - push < 6 - EPS, h.cls + ' ' + e.skill + ' starts at ' + off + ' (pushed by ' + push + ')');
-      if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * B.castSeconds(h, e.skill) + 2e-3 /* the stamps are rounded to 1 ms (battleStamp, 125) */, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + B.castSeconds(h, e.skill) + ' rate ' + rate[cur]); }
+      if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * castOf(h, e.skill) + 2e-3 /* the stamps are rounded to 1 ms (battleStamp, 125) */, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + castOf(h, e.skill) + ' rate ' + rate[cur]); }
       prev[cur] = e;
     }
   }

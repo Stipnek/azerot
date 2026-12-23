@@ -28,6 +28,9 @@
   /* Удар второй рукой (оружие в обеих руках — offhand генератора: Ван Клиф, Снид, Сталван…; Мистер Смайт с двумя топорами — по скрипту): половина урона через 0,2 с после первого (Creature.cpp
      SetBaseWeaponDamage OFF_ATTACK, ATTACK_DISPLAY_DELAY); +19% промаха обоим — missChance (120). */
   const FOE_OFFHAND = Object.freeze({ share: 0.5, delay: 0.2 });
+  /* Разоружённый враг с оружием: урон основной руки ×0,4 (−60%), умения с эффектом «урон оружием» запрещены (VMaNGOS StatSystem.cpp
+     Creature::UpdateDamagePhysical, Spell.cpp Spell::CheckItems; владелец 2026-12-23 «ослаблять врага с оружием»). */
+  const FOE_DISARMED = 0.4;
   /* Заклинание по площади дальше этого (ярды) достаёт и героев дальнего боя (Топот Смайта — 45), ближе — только тех, кто вплотную. */
   const FOE_FAR = 30;
   /* Бегство: VMaNGOS — паника без подмоги; владелец 2026-12-20: подмога приходит с вероятностью 50% («Адаптации Classic»). */
@@ -101,6 +104,7 @@
   /* Школа под Безмолвием (Удар щитом, Зуботычина, Антимагия героев: блок школы, решение В6). free — без проверки маны. */
   function foeCanPay(e, sp, free) {
     if (!free && e.mana < foeManaCost(e, sp)) return false;
+    if (foeDisarmed(e) && sp.effects.some(function (x) { return x.type === 'weapon'; })) return false; /* нужно оружие, а его выбили */
     return !(sp.school !== 'phys' && e.effects.some(function (x) { return x.kind === 'silence'; }));
   }
   function foePay(e, sp, now) {
@@ -262,7 +266,11 @@
     foeBlow(st, e, t, true);
     return true;
   }
-  function foeWhite(st, e) { const sp = e.swingSpread || [1, 1]; return foeOpener(e) * e.atk * e.attackTime / CLASSIC.TURN_SECONDS * (sp[0] + st.rnd() * (sp[1] - sp[0])); }
+  /* Урон замаха: main — основная рука (разоружённый враг бьёт ею слабее, foeDisarmed), вторая рука разоружение не замечает. */
+  function foeWhite(st, e, off) { const sp = e.swingSpread || [1, 1]; return foeOpener(e) * (!off && foeDisarmed(e) ? FOE_DISARMED : 1) * e.atk * e.attackTime / CLASSIC.TURN_SECONDS * (sp[0] + st.rnd() * (sp[1] - sp[0])); }
+  /* Враг с оружием в основной руке (weapon генератора, creature_equip_template VMaNGOS) и разоружён героем. */
+  function foeArmed(e) { return !!(e.foe && e.foe.cf.weapon); }
+  function foeDisarmed(e) { return foeArmed(e) && disarmed(e); }
   /* Крадущийся зверь (Горный лев): первый удар из скрытности +N%; урон по зверю или его удар её снимают (AuraInterruptFlags). */
   function foeOpener(e) {
     const o = e.effects.find(function (x) { return x.kind === 'fopener'; }); if (!o) return 1;
@@ -271,7 +279,7 @@
   }
   function foeOffhand(st, e) {
     const t = enemyTarget(st, e); if (!t || !foeMelee(e, t)) return;
-    const dealt = damage(st, e, t, 1, { flat: foeWhite(st, e) * FOE_OFFHAND.share, auto: true, blow: true });
+    const dealt = damage(st, e, t, 1, { flat: foeWhite(st, e, true) * FOE_OFFHAND.share, auto: true, blow: true });
     if (dealt > 0) foeProcs(st, e, t, 'hit');
   }
   function foeBlow(st, e, t, procs) {
