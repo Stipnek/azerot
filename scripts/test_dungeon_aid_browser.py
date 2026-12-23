@@ -1,0 +1,53 @@
+"""Class features between dungeon rooms on the screen (owner 2026-12-08, 2026-12-23): the lobby counts the mage's water, the screen after
+a room says who raised whom and that the priest healed the party, and the next fight starts with the raised hero. The fights are cut
+short (enemies at 1 health) and the losses are set by hand, only the screens are checked; the rules: test_dungeon_aid.cjs."""
+import functools, http.server, json, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port
+KEY = 'azeroth-arms-hero-v1'
+out = Path('test-results/dungeon-aid'); out.mkdir(parents=True, exist_ok=True)
+def hero(party):
+    return {'id': 'da-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'] + party, 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
+            'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+# Enemies of every room die at the first blow; `lost` — indexes of the heroes who end the room dead.
+SHORT = """(lost)=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];
+B.createBattle=function(o){const st=make(o);window.__starts.push(st.heroes.map(h=>Math.round(h.hp)));st.enemies.forEach(e=>{e.hp=1});return st};
+B.endRoom=function(run,st){st.heroes.forEach((h,i)=>{h.hp=lost.includes(i)?0:Math.max(1,Math.round(h.maxHp*0.2))});return end(run,st)}}"""
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(); errors = []
+        def room(party, lost, shot):
+            pg = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page()
+            pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+            pg.goto(URL, wait_until='load', timeout=180000)
+            pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(24)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:true}))}", {'k': KEY, 'h': hero(party)})
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').wait_for(timeout=20000)
+            pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(SHORT, lost)
+            pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for()
+            meta = ' '.join(lobby.locator('.az-dm-meta').text_content().split()); pg.screenshot(path=str(out / (shot + '-lobby.png')))
+            lobby.locator('nav button', has_text='Правила').click(); assert 'с 10 ур.' in lobby.inner_text() and 'с 12 ур.' in lobby.inner_text(); pg.screenshot(path=str(out / (shot + '-rules.png')))
+            pg.evaluate('()=>{Math.random=()=>0.99}'); lobby.locator('[data-dm-start]').click()
+            pg.locator('#rnext').wait_for(timeout=120000); pg.locator('#rnext').scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / (shot + '-between.png')))
+            aid = pg.locator('[data-run-aid]').inner_text() if pg.locator('[data-run-aid]').count() else ''
+            print('ok', shot, '|', meta, '|', aid); return pg, meta, aid
+        pg, meta, aid = room(['priest', 'mage', 'rogue'], [2, 3], 'priest')
+        assert '2 полных отдыха' in meta and 'С водой мага' in meta, meta
+        assert 'Воскрешение' in aid and 'Маг' in aid and 'Разбойник' in aid and 'лечит отряд до 100%' in aid, aid
+        assert 'осталось 2' in pg.locator('#rrest').inner_text()
+        pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===2', timeout=30000)
+        assert all(x > 0 for x in pg.evaluate('()=>window.__starts[1]')), 'everybody fights the next room'
+        pg, meta, aid = room(['paladin'], [0], 'paladin')
+        assert '1 полный отдых' in meta and 'Искупление' in aid and 'лечит' not in aid, aid
+        pg, meta, aid = room(['rogue'], [1], 'nobody')
+        assert aid == '', aid
+        assert not errors, errors
+        b.close()
+finally:
+    srv.shutdown()
+print('Dungeon aid browser test passed.')
