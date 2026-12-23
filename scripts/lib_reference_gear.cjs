@@ -22,8 +22,8 @@ module.exports = function referenceGear(B, opts) {
   const byId = new Map(items.map(i => [i.id, i]));
   const STATS = ['armorFlat', 'stamina', 'strength', 'agility', 'intellect'];
   const GOODS = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/generated/vendor-goods.json'), 'utf8'));
-  // Copper a hero has earned by the level on the route of sim_player_path.cjs (quests, coins of the enemies, sold loot; measured 2026-12-23, about 25 silver a level after 16).
-  const EARNED = [0, 0, 148, 375, 899, 1152, 1487, 2656, 3788, 5838, 7264, 8365, 9908, 11749, 13144, 13836, 16381], earned = l => EARNED[l] || EARNED[16] + (l - 16) * 2500;
+  // Copper a hero has earned by the level on the route of sim_player_path.cjs (quests, coins of the enemies, sold loot, all Classic; measured 2026-12-23, about 25 silver a level after 16).
+  const EARNED = [0, 0, 44, 154, 247, 511, 644, 1776, 2567, 4552, 5951, 6742, 8558, 11413, 14311, 14837, 18042], earned = l => EARNED[l] || EARNED[16] + (l - 16) * 2500;
   const SPEND = 0.6; // the rest went into food, stones and what was worn before
   const isGear = i => !!(i && i.slot);
   // Sources: [{ id, level, group }] — group = quest key for a choice (one item per quest), null for fixed rewards and vendor items.
