@@ -17,7 +17,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 1. Bugs from the owner's play — first.
 2. Chat А: collect the weapon, ambience and music files with their table (data only) for chat Б, then LOOT-05 (world and Deadmines loot from Classic, random suffixes), then the warrior again, then LOOT-04.
-3. Chat Б: variants of the [look of the battle](evidence/battle-look-sound-prompt-2026-12-23.md) → while the owner chooses, [features PR 3 «Map»](evidence/class-features-prompt-2026-12-23.md) → battle sound on the files of chat А.
+3. Chat Б, one large job, reports to the owner once at the end: [prompt](evidence/battle-and-map-prompt-2026-12-23.md) — features «Map» → battle sound on the files of chat А → variants of the battle look.
 4. After chat Б — how the classes look in battle (the part the audit did not check).
 
 ## Open owner questions
