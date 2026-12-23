@@ -6,19 +6,8 @@
     if (h.cls === 'hunter' && !h.pet && !h.dummy) return hunterTurn(st, h); /* охотник 1.12 (Э7): один ИИ на все спеки и учебный набор (228-hunter-classic.js) */
     if (h.cls === 'mage' && !h.pet && !h.dummy) return mageTurn(st, h); /* маг 1.12 (Э7): один ИИ на все спеки и учебный набор (226-mage-classic.js) */
     if (isRogue(h)) return rogueTurn(st, h); /* разбойник 1.12 (Э7): один ИИ на все спеки и учебный набор (224-rogue-classic.js) */
+    if (druidClassic(h)) return druidTurn(st, h); /* друид 1.12 (Э7): Баланс, Исцеление и друид до 10 ур. (223-druid-classic.js); медведь и кошка — часть 2 */
     return heroActCore(st, h);
-  }
-  /* Шаг 3в (владелец 2026-12-03/04, «как в WoW»): кайт дальников на модели дистанции (DISTANCE, 160-enemy-ai.js). Если враг вплотную к дальнику
-     и ничем не удержан, дальник своим ходом его удерживает или отходит: маг — в mageTurn (226: Кольцо льда, Конус холода, Скачок),
-     охотник — в hunterTurn (228: Подрезать крылья, Шокирующий выстрел), чернокнижник — в warlockTurn (229: Страх, Вой ужаса), друид — Опутывающие корни (обычный враг
-     на 2 хода). Удержанного врага дальник покидает бесплатно в начале своего хода (distanceTurn); подойти снова враг может только освободившись. */
-  function kiteTurn(st, h, sk) {
-    if (h.pet || h.dummy || !rangedHero(h)) return false;
-    const close = alive(st.enemies).filter(function (e) { return !e.boss && e.near === h.id && e.aggro === h.id && !(e.approach > 0) && !heldByHeroes(e); }) /* владелец 2026-12-05: босса не кайтят — не тратить на него то, что не работает */.sort(function (a, b) { return b.atk - a.atk; });
-    if (!close.length) return false;
-    const e = close[0];
-    if (h.cls === 'druid' && sk('entangle') && !e.boss && pct(e) > 0.3) { use(st, h, 'entangle'); addEffect(e, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, skill: 'entangle', name: 'Опутывающие корни', icon: '🌿' }); addEffect(e, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: e.id }); return true; }
-    return false;
   }
   /* Подлечивание не-лекарем (владелец 2026-12-05: «если он не хил, но может хилить … видит, что кто-то проседает, накидывает на него хил,
      чтобы сохранить команду»). Как в Classic, Свет небес у паладина и Целительное прикосновение у друида — с 1 уровня в любом спеке.
@@ -72,7 +61,6 @@
     heal(st, h, x, h.healPow * OFF_HEAL.mul[id]); return true;
   }
   function heroActCore(st, h) {
-    if (h.neutralTraining) return neutralTrainingAct(st,h);
     const foes = alive(st.enemies);
     if (!foes.length) return;
     const multi = foes.length >= 2 && !shackleUp(st); /* площадь — не по оковам */
@@ -85,7 +73,6 @@
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return canPayRage(h, s) && canPayEnergy(h, s);
     };
-    if (kiteTurn(st, h, sk)) return;
     if (offHealAct(st, h, sk)) return;
 
     switch (h.ai) {
@@ -127,29 +114,6 @@
         if (sk('maul')) { if (!use(st, h, 'maul')) return; damage(st, h, tankTarget(st, h), 1.4, { threatBonus: 1.3 }); return; }
         return;
       }
-      case 'druid_resto': {
-        const stunD = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); }).sort(function (a, b) { return b.atk - a.atk; })[0];
-        if (sk('innervate')) {
-          const mt = alive(st.heroes).filter(function (x) { return x.maxMana; }).sort(function (a, b) { return a.mana / a.maxMana - b.mana / b.maxMana; })[0];
-          if (mt && mt.mana / mt.maxMana < (mt === h ? 0.4 : 0.5)) { use(st, h, 'innervate'); mt.mana = Math.min(mt.maxMana, mt.mana + mt.maxMana * (mt === h ? 0.2 : 0.5)); emit(st, { t: 'buff', tgt: mt.id }); return; }
-        }
-        /* Владелец 2026-12-09/10: лечит, если по прогнозу до следующего хода друида кто-то окажется ниже 50% ХП (healNeedy), иначе контролит. */
-        const need = healNeedy(st, h, alive(st.heroes).filter(function (x) { return !x.dummy; })), nx = need.length ? need[0] : null;
-        if (nx && sk('rejuv') && nx.after >= 0.4 && !hasEff(nx.x, 'hot', h.id)) { use(st, h, 'rejuv'); hot(st, h, nx.x, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: nx.x.id }); return; }
-        if (nx && sk('regrowth')) { use(st, h, 'regrowth'); heal(st, h, nx.x, h.healPow * 0.85); hot(st, h, nx.x, 'regrowth', h.healPow * 0.25, 2); return; }
-        if (nx && sk('rejuv') && !hasEff(nx.x, 'hot', h.id)) { use(st, h, 'rejuv'); hot(st, h, nx.x, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: nx.x.id }); return; }
-        if (sk('entangle') && stunD && !nx) { use(st, h, 'entangle'); addEffect(stunD, { kind: 'dot', mult: 0.7, turns: 3, src: h.id, skill: 'entangle', name: 'Опутывающие корни', icon: '🌿' }); addEffect(stunD, { kind: 'stun', turns: 2, src: h.id, name: 'Корни', icon: '🌿' }); emit(st, { t: 'debuff', tgt: stunD.id }); return; }
-        /* Атакующих заклинаний у друида-лекаря нет (бьёт он только автоатакой, она идёт и так): свободный ход — подпитка, как раньше. */
-        if (sk('regrowth') && low && pct(low) < 0.8) { use(st, h, 'regrowth'); heal(st, h, low, h.healPow * 0.85); hot(st, h, low, 'regrowth', h.healPow * 0.25, 2); return; }
-        if (sk('rejuv')) { const tank = mostTargeted(st), tg = [low, tank].find(function (x) { return x && pct(x) < 0.9 && !hasEff(x, 'hot', h.id); }); if (tg) { use(st, h, 'rejuv'); hot(st, h, tg, 'rejuv', h.healPow * 0.5, 3); emit(st, { t: 'buff', tgt: tg.id }); return; } }
-        return;
-      }
-      case 'druid_balance':
-        { const mt = dotTarget(st, h, SKILLS.moonfire.name, 3); if (sk('moonfire') && mt) { use(st, h, 'moonfire'); damage(st, h, mt, 0.35); if (mt.hp > 0) dot(st, h, mt, 'moonfire', 0.4); return; } }
-        if (sk('hurricane') && multi) { use(st, h, 'hurricane'); channel(st, h, 'hurricane', function (f) { aoe(st, h, 0.65 * f); }); return; } /* канал по тикам (130) */
-        if (sk('starfire')) { use(st, h, 'starfire'); damage(st, h, t, 1.8); return; }
-        if (sk('wrath')) { use(st, h, 'wrath'); damage(st, h, t, 1.0); return; }
-        return;
       case 'priest_holy': {
         const hurt85 = alive(st.heroes).filter(function (x) { return pct(x) < 0.85; }).length;
         if (sk('prayer') && hurt85 >= 2) { use(st, h, 'prayer'); alive(st.heroes).forEach(function (x) { heal(st, h, x, h.healPow * 0.65); }); return; }

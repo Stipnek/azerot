@@ -41,7 +41,7 @@
   const GCD = Object.freeze({ base: 1.5, energy: 1 });
   /* Без глобальной перезарядки (Classic): Кровавая ярость; «следующее заклинание» Внутреннего сосредоточения и Божественного
      одобрения (в Classic их ставят в один макрос с заклинанием); Ярость берсерка — как раньше «не тратит ход». */
-  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte']); /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
+  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte', 'natswift']); /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
   /* «На следующий замах» (Classic: Удар героя, Рассекающий удар, Трёпка, Удар ящера): без глобальной перезарядки, заменяют ближайший белый
      удар — за ход не больше одного на замах (перезарядка = скорость оружия), замененный замах не идёт в белые удары (swingDebt) и не даёт ярости. */
   const NEXT_SWING = Object.freeze(['heroicstrike', 'cleave', 'maul', 'raptor']);
@@ -52,7 +52,7 @@
      scripts/build_classic_data.py, подсказки Wowhead Classic) — для часов хода они то же, что ранг заклинания с маной. */
   const CLASSIC_COOLDOWNS = __AZEROT_DATA_CLASSIC_COOLDOWNS__;
   function classicRankOf(h, skill) { const d = CLASSIC_SPELLS[skill]; return d ? CLASSIC.spellRank(d.ranks, h.level || 1) : CLASSIC_COOLDOWNS[skill] || null; }
-  function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? mageCast(h, skill, warlockCast(h, skill, r.cast || 0), r) * (r.channel ? 1 : 1 + castSlow(h)) : 0; } /* таланты и Транс Тьмы чернокнижника (229), таланты и Присутствие разума мага (226) */
+  function castSeconds(h, skill) { const r = classicRankOf(h, skill); return r ? druidCast(h, skill, mageCast(h, skill, warlockCast(h, skill, r.cast || 0), r), r) * (r.channel ? 1 : 1 + castSlow(h)) : 0; } /* таланты и Транс Тьмы чернокнижника (229), таланты и Присутствие разума мага (226), таланты друида (223) */
   /* Каст дольше от проклятий врагов Classic (Проклятие ока: +20%, SPELL_AURA_MOD_CASTING_SPEED; канал не меняется). */
   function castSlow(h) { return (h.effects || []).reduce(function (a, x) { return x.kind === 'castslow' ? a + x.amt : a; }, 0); }
   function actionSeconds(h, skill) {
@@ -132,7 +132,7 @@
   }
   /* Удар по каналу: шанс не сбиться — таланты чернокнижника (Сосредоточение Скверны, Напряжение; warlockKeepChance, 229) и мага (Улучшенный
      чародейский снаряд, Ледяная преграда; mageKeepChance, 226). */
-  function chanHits(st, h) { const c = h.chan, keep = h.cls === 'warlock' ? warlockKeepChance(h, c.skill) : h.cls === 'mage' ? mageKeepChance(h, c.skill) : 0; for (; (h.pushback | 0) > 0; h.pushback--) { if (keep && st.rnd() < keep) continue; c.end -= Math.max(0.2, 1 - 0.2 * c.hits); c.hits++; } chanFree(h, c.end); }
+  function chanHits(st, h) { const c = h.chan, keep = h.cls === 'warlock' ? warlockKeepChance(h, c.skill) : h.cls === 'mage' ? mageKeepChance(h, c.skill) : h.cls === 'druid' ? druidKeepChance(h, c.skill) : 0; for (; (h.pushback | 0) > 0; h.pushback--) { if (keep && st.rnd() < keep) continue; c.end -= Math.max(0.2, 1 - 0.2 * c.hits); c.hits++; } chanFree(h, c.end); }
   /* Канал кончился раньше (удары, смерть цели, оглушение): время после него снова у героя — в этом ходу или в долге следующего. */
   function chanFree(h, at) {
     const c = h.chan, t = Math.max(at, c.start + GCD.base);
@@ -267,7 +267,7 @@
     if (skill === 'revenge') h.revengeReady = 0;
     if (clocked(h)) spendTime(h, skill); else h.cd[skill] = cdTurns(h, skill);
     h.curSkill = skill; /* школа магии удара без явного skill (205-creature-schools.js) */
-    const c = h.cls === 'paladin' ? paladinManaCost(h, skill) : h.cls === 'hunter' ? hunterManaCost(h, skill) : h.cls === 'warlock' ? warlockManaCost(h, skill) : h.cls === 'mage' ? mageManaCost(h, skill) : priestManaCost(h, skill); /* шаг 4: таланты жреца и паладина меняют цену; у остальных — manaCostOf (ранг Classic) */
+    const c = h.cls === 'paladin' ? paladinManaCost(h, skill) : h.cls === 'hunter' ? hunterManaCost(h, skill) : h.cls === 'warlock' ? warlockManaCost(h, skill) : h.cls === 'mage' ? mageManaCost(h, skill) : h.cls === 'druid' ? druidManaCost(h, skill) : priestManaCost(h, skill); /* шаг 4: таланты жреца и паладина меняют цену; у остальных — manaCostOf (ранг Classic) */
     if (c && h.maxMana) h.mana = Math.max(0, h.mana - c);
     priestSpend(h, skill);
     const ev = { t: 'skill', src: h.id, skill };
@@ -283,6 +283,12 @@
   /* Х26 (владелец 2026-12-18): игрок Classic не вешает контроль, который снимает урон (Превращение, Сковывание нежити), на цель, где тикает ДоТ
      героев: ДоТ тут же снял бы контроль. */
   function heroDotted(e) { return e.effects.some(function (f) { return f.kind === 'dot' && f.src && String(f.src).charAt(0) === 'h'; }); }
+  /* Контроль, который снимает урон (Превращение 226, Сковывание нежити 225, Спячка 223): врагов 2–3 — сильнейший враг подходящего типа, не босс, не
+     цель отряда, без ДоТов героев (Х26); mine(f) — такой контроль этого героя уже висит (одно за раз, Classic). */
+  function ccTarget(foes, t, types, mine) {
+    if (foes.length < 2 || foes.length > 3 || foes.some(function (e) { return e.effects.some(mine); })) return null;
+    return foes.filter(function (e) { return !e.boss && e !== t && types.indexOf(creatureOf(e)) !== -1 && !hasEff(e, 'stun') && !heldOff(e) && !heroDotted(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] || null;
+  }
   /* Враг Classic в бегстве (165) недосягаем для ближнего боя действующего героя: пока есть другие, герой берёт их. */
   function freeFoes(st) {
     const a = alive(st.enemies), cur = st.current ? byId(st, st.current) : null, near = cur ? a.filter(function (e) { return !foeOutOfReach(cur, e, {}, 'phys'); }) : a, f = near.length ? near : a;

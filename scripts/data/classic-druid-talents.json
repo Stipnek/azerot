@@ -1,0 +1,1380 @@
+{
+ "source": "Talent and TalentTab tables of the WoW Classic Era client, build 1.15.9.71313 (wago.tools db2 CSV); texts: Wowhead Classic tooltips (nether.wowhead.com/classic/tooltip/spell/<id>, locale 0), Season of Discovery notes \"[ S03 … : SoD text / Classic text]\" reduced to the Classic text",
+ "fetched": "2026-12-23",
+ "trees": {
+  "balance": 283,
+  "feral": 281,
+  "resto": 282
+ },
+ "talents": [
+  {
+   "id": 762,
+   "tree": "balance",
+   "tier": 1,
+   "column": 1,
+   "name": "Improved Wrath",
+   "ru": "Улучшенный гнев",
+   "icon": "spell_nature_abolishmagic",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16814,
+     "text": "Improved Wrath Talent Requires Druid Reduces the cast time of your Wrath spell by 0.1 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 16815,
+     "text": "Improved Wrath Talent Requires Druid Reduces the cast time of your Wrath spell by 0.2 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 16816,
+     "text": "Improved Wrath Talent Requires Druid Reduces the cast time of your Wrath spell by 0.3 sec."
+    },
+    {
+     "rank": 4,
+     "spell": 16817,
+     "text": "Improved Wrath Talent Requires Druid Reduces the cast time of your Wrath spell by 0.4 sec."
+    },
+    {
+     "rank": 5,
+     "spell": 16818,
+     "text": "Improved Wrath Talent Requires Druid Reduces the cast time of your Wrath spell by 0.5 sec."
+    }
+   ]
+  },
+  {
+   "id": 761,
+   "tree": "balance",
+   "tier": 1,
+   "column": 2,
+   "name": "Nature's Grasp",
+   "ru": "Природный захват",
+   "icon": "spell_nature_natureswrath",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16689,
+     "text": "Nature's Grasp Talent 50 Mana Instant <!--cooldownText-->1 min cooldown<!--cooldownText--><!--baseCooldown:1 min cooldown--> Requires Druid While active, any time an enemy strikes the caster they have a 35% chance to become afflicted by Entangling Roots (Rank 1). Only useable outdoors. 1 charge. Lasts 45 sec. (Proc chance: 35%)"
+    }
+   ]
+  },
+  {
+   "id": 921,
+   "tree": "balance",
+   "tier": 1,
+   "column": 3,
+   "name": "Improved Nature's Grasp",
+   "ru": "Улучшенный природный захват",
+   "icon": "spell_nature_natureswrath",
+   "prereq": [
+    {
+     "talent": 761,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17245,
+     "text": "Improved Nature's Grasp Talent Requires Druid Increases the chance for your Nature's Grasp to entangle an enemy by 15%."
+    },
+    {
+     "rank": 2,
+     "spell": 17247,
+     "text": "Improved Nature's Grasp Talent Requires Druid Increases the chance for your Nature's Grasp to entangle an enemy by 30%."
+    },
+    {
+     "rank": 3,
+     "spell": 17248,
+     "text": "Improved Nature's Grasp Talent Requires Druid Increases the chance for your Nature's Grasp to entangle an enemy by 45%."
+    },
+    {
+     "rank": 4,
+     "spell": 17249,
+     "text": "Improved Nature's Grasp Talent Requires Druid Increases the chance for your Nature's Grasp to entangle an enemy by 65%."
+    }
+   ]
+  },
+  {
+   "id": 787,
+   "tree": "balance",
+   "tier": 2,
+   "column": 1,
+   "name": "Improved Entangling Roots",
+   "ru": "Улучшенный гнев деревьев",
+   "icon": "spell_nature_stranglevines",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16918,
+     "text": "Improved Entangling Roots Talent Requires Druid Gives you a 40% chance to avoid interruption caused by damage while casting Entangling Roots."
+    },
+    {
+     "rank": 2,
+     "spell": 16919,
+     "text": "Improved Entangling Roots Talent Requires Druid Gives you a 70% chance to avoid interruption caused by damage while casting Entangling Roots."
+    },
+    {
+     "rank": 3,
+     "spell": 16920,
+     "text": "Improved Entangling Roots Talent Requires Druid Gives you a 100% chance to avoid interruption caused by damage while casting Entangling Roots."
+    }
+   ]
+  },
+  {
+   "id": 763,
+   "tree": "balance",
+   "tier": 2,
+   "column": 2,
+   "name": "Improved Moonfire",
+   "ru": "Улучшенный лунный огонь",
+   "icon": "spell_nature_starfall",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16821,
+     "text": "Improved Moonfire Talent Requires Druid Increases the damage and critical strike chance of your Moonfire spell by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 16822,
+     "text": "Improved Moonfire Talent Requires Druid Increases the damage and critical strike chance of your Moonfire spell by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 16823,
+     "text": "Improved Moonfire Talent Requires Druid Increases the damage and critical strike chance of your Moonfire spell by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 16824,
+     "text": "Improved Moonfire Talent Requires Druid Increases the damage and critical strike chance of your Moonfire spell by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 16825,
+     "text": "Improved Moonfire Talent Requires Druid Increases the damage and critical strike chance of your Moonfire spell by 10%."
+    }
+   ]
+  },
+  {
+   "id": 791,
+   "tree": "balance",
+   "tier": 2,
+   "column": 3,
+   "name": "Natural Weapons",
+   "ru": "Природное оружие",
+   "icon": "inv_staff_01",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16902,
+     "text": "Natural Weapons Talent Requires Druid Increases the damage you deal with physical attacks in all forms by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 16903,
+     "text": "Natural Weapons Talent Requires Druid Increases the damage you deal with physical attacks in all forms by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 16904,
+     "text": "Natural Weapons Talent Requires Druid Increases the damage you deal with physical attacks in all forms by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 16905,
+     "text": "Natural Weapons Talent Requires Druid Increases the damage you deal with physical attacks in all forms by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 16906,
+     "text": "Natural Weapons Talent Requires Druid Increases the damage you deal with physical attacks in all forms by 10%."
+    }
+   ]
+  },
+  {
+   "id": 781,
+   "tree": "balance",
+   "tier": 2,
+   "column": 4,
+   "name": "Natural Shapeshifter",
+   "ru": "Прирожденный оборотень",
+   "icon": "spell_nature_wispsplode",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16833,
+     "text": "Natural Shapeshifter Talent Requires Druid Reduces the mana cost of all shapeshifting by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 16834,
+     "text": "Natural Shapeshifter Talent Requires Druid Reduces the mana cost of all shapeshifting by 20%."
+    },
+    {
+     "rank": 3,
+     "spell": 16835,
+     "text": "Natural Shapeshifter Talent Requires Druid Reduces the mana cost of all shapeshifting by 30%."
+    }
+   ]
+  },
+  {
+   "id": 782,
+   "tree": "balance",
+   "tier": 3,
+   "column": 1,
+   "name": "Improved Thorns",
+   "ru": "Улучшенные шипы",
+   "icon": "spell_nature_thorns",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16836,
+     "text": "Improved Thorns Talent Requires Druid Increases damage caused by your Thorns spell by 25%."
+    },
+    {
+     "rank": 2,
+     "spell": 16839,
+     "text": "Improved Thorns Talent Requires Druid Increases damage caused by your Thorns spell by 50%."
+    },
+    {
+     "rank": 3,
+     "spell": 16840,
+     "text": "Improved Thorns Talent Requires Druid Increases damage caused by your Thorns spell by 75%."
+    }
+   ]
+  },
+  {
+   "id": 788,
+   "tree": "balance",
+   "tier": 3,
+   "column": 3,
+   "name": "Omen of Clarity",
+   "ru": "Знамение ясности",
+   "icon": "spell_nature_crystalball",
+   "prereq": [
+    {
+     "talent": 791,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16864,
+     "text": "Omen of Clarity Talent 120 Mana Instant Requires Druid Imbues the Druid with natural energy. Each of the Druid's melee attacks has a chance of causing the caster to enter a Clearcasting state. The Clearcasting state reduces the Mana, Rage or Energy cost of your next damage or healing spell or offensive ability by 100%. Lasts 10 min. (10s cooldown)"
+    }
+   ]
+  },
+  {
+   "id": 764,
+   "tree": "balance",
+   "tier": 3,
+   "column": 4,
+   "name": "Nature's Reach",
+   "ru": "Предел сил Природы",
+   "icon": "spell_nature_naturetouchgrow",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16819,
+     "text": "Nature's Reach Talent Requires Druid Increases the range of your Wrath, Entangling Roots, Faerie Fire, Moonfire, Starfire, and Hurricane spells by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 16820,
+     "text": "Nature's Reach Talent Requires Druid Increases the range of your Wrath, Entangling Roots, Faerie Fire, Moonfire, Starfire, and Hurricane spells by 20%."
+    }
+   ]
+  },
+  {
+   "id": 792,
+   "tree": "balance",
+   "tier": 4,
+   "column": 2,
+   "name": "Vengeance",
+   "ru": "Отмщение",
+   "icon": "spell_nature_purge",
+   "prereq": [
+    {
+     "talent": 763,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16909,
+     "text": "Vengeance Talent Requires Druid Increases the critical strike damage bonus of your Starfire, Moonfire, and Wrath spells by 20%."
+    },
+    {
+     "rank": 2,
+     "spell": 16910,
+     "text": "Vengeance Talent Requires Druid Increases the critical strike damage bonus of your Starfire, Moonfire, and Wrath spells by 40%."
+    },
+    {
+     "rank": 3,
+     "spell": 16911,
+     "text": "Vengeance Talent Requires Druid Increases the critical strike damage bonus of your Starfire, Moonfire, and Wrath spells by 60%."
+    },
+    {
+     "rank": 4,
+     "spell": 16912,
+     "text": "Vengeance Talent Requires Druid Increases the critical strike damage bonus of your Starfire, Moonfire, and Wrath spells by 80%."
+    },
+    {
+     "rank": 5,
+     "spell": 16913,
+     "text": "Vengeance Talent Requires Druid Increases the critical strike damage bonus of your Starfire, Moonfire, and Wrath spells by 100%."
+    }
+   ]
+  },
+  {
+   "id": 784,
+   "tree": "balance",
+   "tier": 4,
+   "column": 3,
+   "name": "Improved Starfire",
+   "ru": "Улучшенный звездный огонь",
+   "icon": "spell_arcane_starfire",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16850,
+     "text": "Improved Starfire Talent Requires Druid Reduces the cast time of Starfire by 0.1 sec and has a 3% chance to stun the target for 3 sec. (Proc chance: 3%)"
+    },
+    {
+     "rank": 2,
+     "spell": 16923,
+     "text": "Improved Starfire Talent Requires Druid Reduces the cast time of Starfire by 0.2 sec and has a 6% chance to stun the target for 3 sec. (Proc chance: 6%)"
+    },
+    {
+     "rank": 3,
+     "spell": 16924,
+     "text": "Improved Starfire Talent Requires Druid Reduces the cast time of Starfire by 0.3 sec and has a 9% chance to stun the target for 3 sec. (Proc chance: 9%)"
+    },
+    {
+     "rank": 4,
+     "spell": 16925,
+     "text": "Improved Starfire Talent Requires Druid Reduces the cast time of Starfire by 0.4 sec and has a 12% chance to stun the target for 3 sec. (Proc chance: 12%)"
+    },
+    {
+     "rank": 5,
+     "spell": 16926,
+     "text": "Improved Starfire Talent Requires Druid Reduces the cast time of Starfire by 0.5 sec and has a 15% chance to stun the target for 3 sec. (Proc chance: 15%)"
+    }
+   ]
+  },
+  {
+   "id": 789,
+   "tree": "balance",
+   "tier": 5,
+   "column": 2,
+   "name": "Nature's Grace",
+   "ru": "Благоволение природы",
+   "icon": "spell_nature_naturesblessing",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16880,
+     "text": "Nature's Grace Talent Requires Druid All spell criticals grace you with a blessing of nature, reducing the casting time of your next spell by 0.5 sec."
+    }
+   ]
+  },
+  {
+   "id": 783,
+   "tree": "balance",
+   "tier": 5,
+   "column": 3,
+   "name": "Moonglow",
+   "ru": "Лунное сияние",
+   "icon": "spell_nature_sentinal",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16845,
+     "text": "Moonglow Talent Requires Druid Reduces the Mana cost of your Moonfire, Starfire, Wrath, Healing Touch, Regrowth and Rejuvenation spells by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 16846,
+     "text": "Moonglow Talent Requires Druid Reduces the Mana cost of your Moonfire, Starfire, Wrath, Healing Touch, Regrowth and Rejuvenation spells by 6%."
+    },
+    {
+     "rank": 3,
+     "spell": 16847,
+     "text": "Moonglow Talent Requires Druid Reduces the Mana cost of your Moonfire, Starfire, Wrath, Healing Touch, Regrowth and Rejuvenation spells by 9%."
+    }
+   ]
+  },
+  {
+   "id": 790,
+   "tree": "balance",
+   "tier": 6,
+   "column": 2,
+   "name": "Moonfury",
+   "ru": "Лунное неистовство",
+   "icon": "spell_nature_moonglow",
+   "prereq": [
+    {
+     "talent": 789,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16896,
+     "text": "Moonfury Talent Requires Druid Increases the damage done by your Starfire, Moonfire and Wrath spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 16897,
+     "text": "Moonfury Talent Requires Druid Increases the damage done by your Starfire, Moonfire and Wrath spells by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 16899,
+     "text": "Moonfury Talent Requires Druid Increases the damage done by your Starfire, Moonfire and Wrath spells by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 16900,
+     "text": "Moonfury Talent Requires Druid Increases the damage done by your Starfire, Moonfire and Wrath spells by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 16901,
+     "text": "Moonfury Talent Requires Druid Increases the damage done by your Starfire, Moonfire and Wrath spells by 10%."
+    }
+   ]
+  },
+  {
+   "id": 793,
+   "tree": "balance",
+   "tier": 7,
+   "column": 2,
+   "name": "Moonkin Form",
+   "ru": "Облик лунного совуха",
+   "icon": "spell_nature_forceofnature",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 24858,
+     "text": "Moonkin Form Level <!--lvl-->60 Talent 35% of base mana Instant Requires Druid Transforms the Druid into Moonkin Form. While in this form the armor contribution from items is increased by 360%  and all party members within 30 yards have their spell critical chance increased by 3%. The Moonkin can only cast Balance spells while shapeshifted. [ Reduces all threat from Arcane and Nature spells by 0% while in this form <!--sp436895:0--><!--sp436895-->] The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
+    }
+   ]
+  },
+  {
+   "id": 796,
+   "tree": "feral",
+   "tier": 1,
+   "column": 2,
+   "name": "Ferocity",
+   "ru": "Свирепость",
+   "icon": "ability_hunter_pet_hyena",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16934,
+     "text": "Ferocity Talent Requires Druid Reduces the cost of your Maul, Swipe, Claw, and Rake abilities by 1 Rage or Energy."
+    },
+    {
+     "rank": 2,
+     "spell": 16935,
+     "text": "Ferocity Talent Requires Druid Reduces the cost of your Maul, Swipe, Claw, and Rake abilities by 2 Rage or Energy."
+    },
+    {
+     "rank": 3,
+     "spell": 16936,
+     "text": "Ferocity Talent Requires Druid Reduces the cost of your Maul, Swipe, Claw, and Rake abilities by 3 Rage or Energy."
+    },
+    {
+     "rank": 4,
+     "spell": 16937,
+     "text": "Ferocity Talent Requires Druid Reduces the cost of your Maul, Swipe, Claw, and Rake abilities by 4 Rage or Energy."
+    },
+    {
+     "rank": 5,
+     "spell": 16938,
+     "text": "Ferocity Talent Requires Druid Reduces the cost of your Maul, Swipe, Claw, and Rake abilities by 5 Rage or Energy."
+    }
+   ]
+  },
+  {
+   "id": 795,
+   "tree": "feral",
+   "tier": 1,
+   "column": 3,
+   "name": "Feral Aggression",
+   "ru": "Звериная агрессия",
+   "icon": "classic_ability_druid_demoralizingroar",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16858,
+     "text": "Feral Aggression Talent Requires Druid Increases the Attack Power reduction of your Demoralizing Roar by 8% and the damage caused by your Ferocious Bite by 3%."
+    },
+    {
+     "rank": 2,
+     "spell": 16859,
+     "text": "Feral Aggression Talent Requires Druid Increases the Attack Power reduction of your Demoralizing Roar by 16% and the damage caused by your Ferocious Bite by 6%."
+    },
+    {
+     "rank": 3,
+     "spell": 16860,
+     "text": "Feral Aggression Talent Requires Druid Increases the Attack Power reduction of your Demoralizing Roar by 24% and the damage caused by your Ferocious Bite by 9%."
+    },
+    {
+     "rank": 4,
+     "spell": 16861,
+     "text": "Feral Aggression Talent Requires Druid Increases the Attack Power reduction of your Demoralizing Roar by 32% and the damage caused by your Ferocious Bite by 12%."
+    },
+    {
+     "rank": 5,
+     "spell": 16862,
+     "text": "Feral Aggression Talent Requires Druid Increases the Attack Power reduction of your Demoralizing Roar by 40% and the damage caused by your Ferocious Bite by 15%."
+    }
+   ]
+  },
+  {
+   "id": 799,
+   "tree": "feral",
+   "tier": 2,
+   "column": 1,
+   "name": "Feral Instinct",
+   "ru": "Животный инстинкт",
+   "icon": "ability_ambush",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16947,
+     "text": "Feral Instinct Talent Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Increases threat caused in Bear and Dire Bear Form by 3% and reduces the chance enemies have to detect you while Prowling."
+    },
+    {
+     "rank": 2,
+     "spell": 16948,
+     "text": "Feral Instinct Talent Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Increases threat caused in Bear and Dire Bear Form by 6% and reduces the chance enemies have to detect you while Prowling."
+    },
+    {
+     "rank": 3,
+     "spell": 16949,
+     "text": "Feral Instinct Talent Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Increases threat caused in Bear and Dire Bear Form by 9% and reduces the chance enemies have to detect you while Prowling."
+    },
+    {
+     "rank": 4,
+     "spell": 16950,
+     "text": "Feral Instinct Talent Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Increases threat caused in Bear and Dire Bear Form by 12% and reduces the chance enemies have to detect you while Prowling."
+    },
+    {
+     "rank": 5,
+     "spell": 16951,
+     "text": "Feral Instinct Talent Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Increases threat caused in Bear and Dire Bear Form by 15% and reduces the chance enemies have to detect you while Prowling."
+    }
+   ]
+  },
+  {
+   "id": 797,
+   "tree": "feral",
+   "tier": 2,
+   "column": 2,
+   "name": "Brutal Impact",
+   "ru": "Жестокий удар",
+   "icon": "ability_druid_bash",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16940,
+     "text": "Brutal Impact Talent Requires Druid Increases the stun duration of your Bash and Pounce abilities by 0.5 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 16941,
+     "text": "Brutal Impact Talent Requires Druid Increases the stun duration of your Bash and Pounce abilities by 1 sec."
+    }
+   ]
+  },
+  {
+   "id": 794,
+   "tree": "feral",
+   "tier": 2,
+   "column": 3,
+   "name": "Thick Hide",
+   "ru": "Плотная шкура",
+   "icon": "inv_misc_pelt_bear_03",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16929,
+     "text": "Thick Hide Talent Requires Druid Increases your Armor contribution from items by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 16930,
+     "text": "Thick Hide Talent Requires Druid Increases your Armor contribution from items by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 16931,
+     "text": "Thick Hide Talent Requires Druid Increases your Armor contribution from items by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 16932,
+     "text": "Thick Hide Talent Requires Druid Increases your Armor contribution from items by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 16933,
+     "text": "Thick Hide Talent Requires Druid Increases your Armor contribution from items by 10%."
+    }
+   ]
+  },
+  {
+   "id": 807,
+   "tree": "feral",
+   "tier": 3,
+   "column": 1,
+   "name": "Feline Swiftness",
+   "ru": "Кошачья скорость",
+   "icon": "spell_nature_spiritwolf",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17002,
+     "text": "Feline Swiftness Talent Requires Druid Requires Cat Form Increases your movement speed by 15% <!--sp436895:0-->while outdoors<!--sp436895--> in Cat Form and increases your chance to dodge while in Cat Form by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 24866,
+     "text": "Feline Swiftness Talent Requires Druid Requires Cat Form Increases your movement speed by 30% <!--sp436895:0-->while outdoors<!--sp436895--> in Cat Form and increases your chance to dodge while in Cat Form by 4%."
+    }
+   ]
+  },
+  {
+   "id": 804,
+   "tree": "feral",
+   "tier": 3,
+   "column": 2,
+   "name": "Feral Charge",
+   "ru": "Звериная атака",
+   "icon": "ability_hunter_pet_bear",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16979,
+     "text": "Feral Charge Talent 5 Rage 8 - 25 yd range Instant cast <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Druid Requires Bear Form, Dire Bear Form Causes you to charge an enemy, immobilizing and interrupting any spell being cast for 4 sec."
+    }
+   ]
+  },
+  {
+   "id": 798,
+   "tree": "feral",
+   "tier": 3,
+   "column": 3,
+   "name": "Sharpened Claws",
+   "ru": "Острые когти",
+   "icon": "inv_misc_monsterclaw_04",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16942,
+     "text": "Sharpened Claws Talent Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Increases your critical strike chance while in Bear, Dire Bear or Cat Form by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 16943,
+     "text": "Sharpened Claws Talent Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Increases your critical strike chance while in Bear, Dire Bear or Cat Form by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 16944,
+     "text": "Sharpened Claws Talent Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Increases your critical strike chance while in Bear, Dire Bear or Cat Form by 6%."
+    }
+   ]
+  },
+  {
+   "id": 802,
+   "tree": "feral",
+   "tier": 4,
+   "column": 1,
+   "name": "Improved Shred",
+   "ru": "Улучшенное полосование",
+   "icon": "spell_shadow_vampiricaura",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16966,
+     "text": "Improved Shred Talent Requires Druid Reduces the Energy cost of your Shred ability by 6."
+    },
+    {
+     "rank": 2,
+     "spell": 16968,
+     "text": "Improved Shred Talent Requires Druid Reduces the Energy cost of your Shred ability by 12."
+    }
+   ]
+  },
+  {
+   "id": 803,
+   "tree": "feral",
+   "tier": 4,
+   "column": 2,
+   "name": "Predatory Strikes",
+   "ru": "Удары хищника",
+   "icon": "ability_hunter_pet_cat",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16972,
+     "text": "Predatory Strikes Talent Requires Druid Increases your melee attack power in Cat, Bear and Dire Bear Forms by 50% of your level."
+    },
+    {
+     "rank": 2,
+     "spell": 16974,
+     "text": "Predatory Strikes Talent Requires Druid Increases your melee attack power in Cat, Bear and Dire Bear Forms by 100% of your level."
+    },
+    {
+     "rank": 3,
+     "spell": 16975,
+     "text": "Predatory Strikes Talent Requires Druid Increases your melee attack power in Cat, Bear and Dire Bear Forms by 150% of your level."
+    }
+   ]
+  },
+  {
+   "id": 800,
+   "tree": "feral",
+   "tier": 4,
+   "column": 3,
+   "name": "Blood Frenzy",
+   "ru": "Кровавое неистовство",
+   "icon": "ability_ghoulfrenzy",
+   "prereq": [
+    {
+     "talent": 798,
+     "rank": 3
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16952,
+     "text": "Blood Frenzy Requires Druid Requires Cat Form Your critical strikes from Cat Form abilities that add combo points have a 50% chance to add an additional combo point. (Proc chance: 50%)"
+    },
+    {
+     "rank": 2,
+     "spell": 16954,
+     "text": "Blood Frenzy Requires Druid Requires Cat Form Your critical strikes from Cat Form abilities that add combo points have a 100% chance to add an additional combo point."
+    }
+   ]
+  },
+  {
+   "id": 801,
+   "tree": "feral",
+   "tier": 4,
+   "column": 4,
+   "name": "Primal Fury",
+   "ru": "Изначальное неистовство",
+   "icon": "ability_racial_cannibalize",
+   "prereq": [
+    {
+     "talent": 798,
+     "rank": 3
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16958,
+     "text": "Primal Fury Talent Requires Druid Requires Bear Form, Dire Bear Form Gives you a 50% chance to gain an additional 5 Rage anytime you get a critical strike while in Bear and Dire Bear Form. (Proc chance: 50%)"
+    },
+    {
+     "rank": 2,
+     "spell": 16961,
+     "text": "Primal Fury Talent Requires Druid Requires Bear Form, Dire Bear Form Gives you a 100% chance to gain an additional 5 Rage anytime you get a critical strike while in Bear and Dire Bear Form."
+    }
+   ]
+  },
+  {
+   "id": 805,
+   "tree": "feral",
+   "tier": 5,
+   "column": 1,
+   "name": "Savage Fury",
+   "ru": "Бешеное неистовство",
+   "icon": "ability_druid_ravage",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16998,
+     "text": "Savage Fury Talent Requires Druid Increases the damage caused by your Claw, Rake, Maul and Swipe abilities by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 16999,
+     "text": "Savage Fury Talent Requires Druid Increases the damage caused by your Claw, Rake, Maul and Swipe abilities by 20%."
+    }
+   ]
+  },
+  {
+   "id": 1162,
+   "tree": "feral",
+   "tier": 5,
+   "column": 3,
+   "name": "Faerie Fire (Feral)",
+   "ru": "Волшебный огонь (сила зверя)",
+   "icon": "spell_nature_faeriefire",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 16857,
+     "text": "Faerie Fire (Feral) Talent 30 yd range Instant <!--cooldownText-->6 sec cooldown<!--cooldownText--><!--baseCooldown:6 sec cooldown--> Requires Druid Requires Cat Form, Bear Form, Dire Bear Form Decrease the armor of the target by 175 for 40 sec. While affected, the target cannot stealth or turn invisible."
+    }
+   ]
+  },
+  {
+   "id": 808,
+   "tree": "feral",
+   "tier": 6,
+   "column": 2,
+   "name": "Heart of the Wild",
+   "ru": "Сердце дикой природы",
+   "icon": "spell_holy_blessingofagility",
+   "prereq": [
+    {
+     "talent": 803,
+     "rank": 3
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17003,
+     "text": "Heart of the Wild Talent Requires Druid Increases your Intellect by 4%. In addition, while in Bear or Dire Bear Form your Stamina is increased by 4% and while in Cat Form your Strength is increased by 4%."
+    },
+    {
+     "rank": 2,
+     "spell": 17004,
+     "text": "Heart of the Wild Talent Requires Druid Increases your Intellect by 8%. In addition, while in Bear or Dire Bear Form your Stamina is increased by 8% and while in Cat Form your Strength is increased by 8%."
+    },
+    {
+     "rank": 3,
+     "spell": 17005,
+     "text": "Heart of the Wild Talent Requires Druid Increases your Intellect by 12%. In addition, while in Bear or Dire Bear Form your Stamina is increased by 12% and while in Cat Form your Strength is increased by 12%."
+    },
+    {
+     "rank": 4,
+     "spell": 17006,
+     "text": "Heart of the Wild Talent Requires Druid Increases your Intellect by 16%. In addition, while in Bear or Dire Bear Form your Stamina is increased by 16% and while in Cat Form your Strength is increased by 16%."
+    },
+    {
+     "rank": 5,
+     "spell": 24894,
+     "text": "Heart of the Wild Talent Requires Druid Increases your Intellect by 20%. In addition, while in Bear or Dire Bear Form your Stamina is increased by 20% and while in Cat Form your Strength is increased by 20%."
+    }
+   ]
+  },
+  {
+   "id": 809,
+   "tree": "feral",
+   "tier": 7,
+   "column": 2,
+   "name": "Leader of the Pack",
+   "ru": "Вожак стаи",
+   "icon": "spell_nature_unyeildingstamina",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17007,
+     "text": "Leader of the Pack Talent Requires Druid While in Cat, Bear or Dire Bear Form, the Leader of the Pack increases ranged and melee critical chance of all party members within 45 yards by 3%."
+    }
+   ]
+  },
+  {
+   "id": 821,
+   "tree": "resto",
+   "tier": 1,
+   "column": 2,
+   "name": "Improved Mark of the Wild",
+   "ru": "Улучшенный знак дикой природы",
+   "icon": "spell_nature_regeneration",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17050,
+     "text": "Improved Mark of the Wild Talent Requires Druid Increases the effects of your Mark of the Wild and Gift of the Wild spells by 7%."
+    },
+    {
+     "rank": 2,
+     "spell": 17051,
+     "text": "Improved Mark of the Wild Talent Requires Druid Increases the effects of your Mark of the Wild and Gift of the Wild spells by 14%."
+    },
+    {
+     "rank": 3,
+     "spell": 17053,
+     "text": "Improved Mark of the Wild Talent Requires Druid Increases the effects of your Mark of the Wild and Gift of the Wild spells by 21%."
+    },
+    {
+     "rank": 4,
+     "spell": 17054,
+     "text": "Improved Mark of the Wild Talent Requires Druid Increases the effects of your Mark of the Wild and Gift of the Wild spells by 28%."
+    },
+    {
+     "rank": 5,
+     "spell": 17055,
+     "text": "Improved Mark of the Wild Talent Requires Druid Increases the effects of your Mark of the Wild and Gift of the Wild spells by 35%."
+    }
+   ]
+  },
+  {
+   "id": 822,
+   "tree": "resto",
+   "tier": 1,
+   "column": 3,
+   "name": "Furor",
+   "ru": "Гнев",
+   "icon": "spell_holy_blessingofstamina",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17056,
+     "text": "Furor Talent Requires Druid Gives you 20% chance to gain 10 Rage when you shapeshift into Bear and Dire Bear Form or 40 Energy when you shapeshift into Cat Form."
+    },
+    {
+     "rank": 2,
+     "spell": 17058,
+     "text": "Furor Talent Requires Druid Gives you 40% chance to gain 10 Rage when you shapeshift into Bear and Dire Bear Form or 40 Energy when you shapeshift into Cat Form."
+    },
+    {
+     "rank": 3,
+     "spell": 17059,
+     "text": "Furor Talent Requires Druid Gives you 60% chance to gain 10 Rage when you shapeshift into Bear and Dire Bear Form or 40 Energy when you shapeshift into Cat Form."
+    },
+    {
+     "rank": 4,
+     "spell": 17060,
+     "text": "Furor Talent Requires Druid Gives you 80% chance to gain 10 Rage when you shapeshift into Bear and Dire Bear Form or 40 Energy when you shapeshift into Cat Form."
+    },
+    {
+     "rank": 5,
+     "spell": 17061,
+     "text": "Furor Talent Requires Druid Gives you 100% chance to gain 10 Rage when you shapeshift into Bear and Dire Bear Form or 40 Energy when you shapeshift into Cat Form."
+    }
+   ]
+  },
+  {
+   "id": 824,
+   "tree": "resto",
+   "tier": 2,
+   "column": 1,
+   "name": "Improved Healing Touch",
+   "ru": "Улучшенное целительное прикосновение",
+   "icon": "spell_nature_healingtouch",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17069,
+     "text": "Improved Healing Touch Talent Requires Druid Reduces the cast time of your Healing Touch spell by 0.1 sec."
+    },
+    {
+     "rank": 2,
+     "spell": 17070,
+     "text": "Improved Healing Touch Talent Requires Druid Reduces the cast time of your Healing Touch spell by 0.2 sec."
+    },
+    {
+     "rank": 3,
+     "spell": 17071,
+     "text": "Improved Healing Touch Talent Requires Druid Reduces the cast time of your Healing Touch spell by 0.3 sec."
+    },
+    {
+     "rank": 4,
+     "spell": 17072,
+     "text": "Improved Healing Touch Talent Requires Druid Reduces the cast time of your Healing Touch spell by 0.4 sec."
+    },
+    {
+     "rank": 5,
+     "spell": 17073,
+     "text": "Improved Healing Touch Talent Requires Druid Reduces the cast time of your Healing Touch spell by 0.5 sec."
+    }
+   ]
+  },
+  {
+   "id": 823,
+   "tree": "resto",
+   "tier": 2,
+   "column": 2,
+   "name": "Nature's Focus",
+   "ru": "Средоточие Природы",
+   "icon": "spell_nature_healingwavegreater",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17063,
+     "text": "Nature's Focus Talent Requires Druid Gives you a 14% chance to avoid interruption caused by damage while casting the Healing Touch, Regrowth and Tranquility spells."
+    },
+    {
+     "rank": 2,
+     "spell": 17065,
+     "text": "Nature's Focus Talent Requires Druid Gives you a 28% chance to avoid interruption caused by damage while casting the Healing Touch, Regrowth and Tranquility spells."
+    },
+    {
+     "rank": 3,
+     "spell": 17066,
+     "text": "Nature's Focus Talent Requires Druid Gives you a 42% chance to avoid interruption caused by damage while casting the Healing Touch, Regrowth and Tranquility spells."
+    },
+    {
+     "rank": 4,
+     "spell": 17067,
+     "text": "Nature's Focus Talent Requires Druid Gives you a 56% chance to avoid interruption caused by damage while casting the Healing Touch, Regrowth and Tranquility spells."
+    },
+    {
+     "rank": 5,
+     "spell": 17068,
+     "text": "Nature's Focus Talent Requires Druid Gives you a 70% chance to avoid interruption caused by damage while casting the Healing Touch, Regrowth and Tranquility spells."
+    }
+   ]
+  },
+  {
+   "id": 826,
+   "tree": "resto",
+   "tier": 2,
+   "column": 3,
+   "name": "Improved Enrage",
+   "ru": "Улучшенное исступление",
+   "icon": "ability_druid_enrage",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17079,
+     "text": "Improved Enrage Talent Requires Druid <!--sp436895:0-->The Enrage ability now instantly generates 5 Rage.<!--sp436895-->"
+    },
+    {
+     "rank": 2,
+     "spell": 17082,
+     "text": "Improved Enrage Talent Requires Druid <!--sp436895:0-->The Enrage ability now instantly generates 10 Rage.<!--sp436895-->"
+    }
+   ]
+  },
+  {
+   "id": 829,
+   "tree": "resto",
+   "tier": 3,
+   "column": 2,
+   "name": "Reflection",
+   "ru": "Отражение",
+   "icon": "spell_frost_windwalkon",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17106,
+     "text": "Reflection Talent Requires Druid Allows 5% of your Mana regeneration to continue while casting."
+    },
+    {
+     "rank": 2,
+     "spell": 17107,
+     "text": "Reflection Talent Requires Druid Allows 10% of your Mana regeneration to continue while casting."
+    },
+    {
+     "rank": 3,
+     "spell": 17108,
+     "text": "Reflection Talent Requires Druid Allows 15% of your Mana regeneration to continue while casting."
+    }
+   ]
+  },
+  {
+   "id": 827,
+   "tree": "resto",
+   "tier": 3,
+   "column": 3,
+   "name": "Insect Swarm",
+   "ru": "Рой насекомых",
+   "icon": "spell_nature_insectswarm",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 5570,
+     "text": "Insect Swarm Talent 45 Mana 30 yd range Instant Requires Druid The enemy target is swarmed by insects, decreasing their chance to hit by 2% and causing 66 Nature damage over 12 sec."
+    }
+   ]
+  },
+  {
+   "id": 841,
+   "tree": "resto",
+   "tier": 3,
+   "column": 4,
+   "name": "Subtlety",
+   "ru": "Скрытность",
+   "icon": "ability_eyeoftheowl",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17118,
+     "text": "Subtlety Talent Requires Druid Reduces the threat generated by your Healing spells by 4%."
+    },
+    {
+     "rank": 2,
+     "spell": 17119,
+     "text": "Subtlety Talent Requires Druid Reduces the threat generated by your Healing spells by 8%."
+    },
+    {
+     "rank": 3,
+     "spell": 17120,
+     "text": "Subtlety Talent Requires Druid Reduces the threat generated by your Healing spells by 12%."
+    },
+    {
+     "rank": 4,
+     "spell": 17121,
+     "text": "Subtlety Talent Requires Druid Reduces the threat generated by your Healing spells by 16%."
+    },
+    {
+     "rank": 5,
+     "spell": 17122,
+     "text": "Subtlety Talent Requires Druid Reduces the threat generated by your Healing spells by 20%."
+    }
+   ]
+  },
+  {
+   "id": 843,
+   "tree": "resto",
+   "tier": 4,
+   "column": 2,
+   "name": "Tranquil Spirit",
+   "ru": "Мирный дух",
+   "icon": "spell_holy_elunesgrace",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 24968,
+     "text": "Tranquil Spirit Talent Requires Druid Reduces the mana cost of your Healing Touch and Tranquility spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 24969,
+     "text": "Tranquil Spirit Talent Requires Druid Reduces the mana cost of your Healing Touch and Tranquility spells by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 24970,
+     "text": "Tranquil Spirit Talent Requires Druid Reduces the mana cost of your Healing Touch and Tranquility spells by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 24971,
+     "text": "Tranquil Spirit Talent Requires Druid Reduces the mana cost of your Healing Touch and Tranquility spells by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 24972,
+     "text": "Tranquil Spirit Talent Requires Druid Reduces the mana cost of your Healing Touch and Tranquility spells by 10%."
+    }
+   ]
+  },
+  {
+   "id": 830,
+   "tree": "resto",
+   "tier": 4,
+   "column": 4,
+   "name": "Improved Rejuvenation",
+   "ru": "Улучшенное омоложение",
+   "icon": "spell_nature_rejuvenation",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17111,
+     "text": "Improved Rejuvenation Talent Requires Druid Increases the effect of your Rejuvenation spell by 5%."
+    },
+    {
+     "rank": 2,
+     "spell": 17112,
+     "text": "Improved Rejuvenation Talent Requires Druid Increases the effect of your Rejuvenation spell by 10%."
+    },
+    {
+     "rank": 3,
+     "spell": 17113,
+     "text": "Improved Rejuvenation Talent Requires Druid Increases the effect of your Rejuvenation spell by 15%."
+    }
+   ]
+  },
+  {
+   "id": 831,
+   "tree": "resto",
+   "tier": 5,
+   "column": 1,
+   "name": "Nature's Swiftness",
+   "ru": "Природная стремительность",
+   "icon": "spell_nature_ravenform",
+   "prereq": [
+    {
+     "talent": 824,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17116,
+     "text": "Nature's Swiftness Talent Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Druid When activated, your next Nature spell becomes an instant cast spell. Modifies Cast Time -100%: Entangling Roots , Entangling Roots , Entangling Roots , Entangling Roots , Entangling Roots , Entangling Roots , Healing Touch , Healing Touch , Healing Touch , Healing Touch , Healing Touch , Healing Touch , Healing Touch , Healing Touch , Healing Touch , Healing Touch , Healing Touch , Hibernate , Hibernate , Hibernate , Nourish , Rebirth , Rebirth , Rebirth , Rebirth , Rebirth , Regrowth , Regrowth , Regrowth , Regrowth , Regrowth , Regrowth , Regrowth , Regrowth , Regrowth , Soothe Animal , Soothe Animal , Soothe Animal , Starsurge , Wrath , Wrath , Wrath , Wrath , Wrath , Wrath , Wrath , Wrath"
+    }
+   ]
+  },
+  {
+   "id": 828,
+   "tree": "resto",
+   "tier": 5,
+   "column": 3,
+   "name": "Gift of Nature",
+   "ru": "Дар природы",
+   "icon": "spell_nature_protectionformnature",
+   "prereq": [
+    {
+     "talent": 827,
+     "rank": 1
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17104,
+     "text": "Gift of Nature Talent Requires Druid Increases the effect of all healing spells by 2%."
+    },
+    {
+     "rank": 2,
+     "spell": 24943,
+     "text": "Gift of Nature Talent Requires Druid Increases the effect of all healing spells by 4%."
+    },
+    {
+     "rank": 3,
+     "spell": 24944,
+     "text": "Gift of Nature Talent Requires Druid Increases the effect of all healing spells by 6%."
+    },
+    {
+     "rank": 4,
+     "spell": 24945,
+     "text": "Gift of Nature Talent Requires Druid Increases the effect of all healing spells by 8%."
+    },
+    {
+     "rank": 5,
+     "spell": 24946,
+     "text": "Gift of Nature Talent Requires Druid Increases the effect of all healing spells by 10%."
+    }
+   ]
+  },
+  {
+   "id": 842,
+   "tree": "resto",
+   "tier": 5,
+   "column": 4,
+   "name": "Improved Tranquility",
+   "ru": "Улучшенное спокойствие",
+   "icon": "spell_nature_tranquility",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17123,
+     "text": "Improved Tranquility Talent Requires Druid Reduces threat caused by Tranquility by 50%."
+    },
+    {
+     "rank": 2,
+     "spell": 17124,
+     "text": "Improved Tranquility Talent Requires Druid Reduces threat caused by Tranquility by 100%."
+    }
+   ]
+  },
+  {
+   "id": 825,
+   "tree": "resto",
+   "tier": 6,
+   "column": 3,
+   "name": "Improved Regrowth",
+   "ru": "Улучшенное восстановление",
+   "icon": "spell_nature_resistnature",
+   "prereq": [],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 17074,
+     "text": "Improved Regrowth Talent Requires Druid Increases the critical effect chance of your Regrowth spell by 10%."
+    },
+    {
+     "rank": 2,
+     "spell": 17075,
+     "text": "Improved Regrowth Talent Requires Druid Increases the critical effect chance of your Regrowth spell by 20%."
+    },
+    {
+     "rank": 3,
+     "spell": 17076,
+     "text": "Improved Regrowth Talent Requires Druid Increases the critical effect chance of your Regrowth spell by 30%."
+    },
+    {
+     "rank": 4,
+     "spell": 17077,
+     "text": "Improved Regrowth Talent Requires Druid Increases the critical effect chance of your Regrowth spell by 40%."
+    },
+    {
+     "rank": 5,
+     "spell": 17078,
+     "text": "Improved Regrowth Talent Requires Druid Increases the critical effect chance of your Regrowth spell by 50%."
+    }
+   ]
+  },
+  {
+   "id": 844,
+   "tree": "resto",
+   "tier": 7,
+   "column": 2,
+   "name": "Swiftmend",
+   "ru": "Быстрое восстановление",
+   "icon": "inv_relics_idolofrejuvenation",
+   "prereq": [
+    {
+     "talent": 843,
+     "rank": 5
+    }
+   ],
+   "ranks": [
+    {
+     "rank": 1,
+     "spell": 18562,
+     "text": "Swiftmend Talent 20% of base mana 40 yd range Instant <!--cooldownText-->15 sec cooldown<!--cooldownText--><!--baseCooldown:15 sec cooldown--> Requires Druid Consumes a Rejuvenation or Regrowth effect on a friendly target to instantly heal them an amount equal to 12 sec. of Rejuvenation or 18 sec. of Regrowth."
+    }
+   ]
+  }
+ ]
+}

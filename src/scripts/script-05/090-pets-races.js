@@ -75,7 +75,6 @@
     const has = function (id) { return src.pids.indexOf(id) !== -1; };
     if (has('deepwounds') && tgt.hp > 0) addEffect(tgt, { kind: 'dot', mult: 0.35, turns: 3, src: src.id, bleed: true, name: 'Глубокие раны', icon: '🩸' });
     if (has('flurry')) addEffect(src, { kind: 'haste', amt: src.flurryAmt || 0.30, turns: 2, src: src.id, name: 'Шквал', icon: '🌪️' });
-    if (has('natgrace')) addEffect(src, { kind: 'haste', amt: 0.30, turns: 1, src: src.id, name: 'Благодать природы', icon: '🍃' });
     if (has('vengeance')) { const v = src.effects.find(function (f) { return f.kind === 'veng'; }); if (v) { v.stacks = Math.min(3, v.stacks + 1); v.turns = 3; } else addEffect(src, { kind: 'veng', stacks: 1, turns: 3, src: src.id, name: 'Месть', icon: '😠' }); }
     if (has('primalfury') && src.maxCp) src.cp = Math.min(src.maxCp, src.cp + 1);
   }

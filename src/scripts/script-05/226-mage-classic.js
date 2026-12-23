@@ -285,8 +285,7 @@
     };
     const dotOn = function (s, x) { const r = R(s); if (!r.over || x.hp <= 0 || !hitOk) return; addEffect(x, { kind: 'dot', mult: (P[s] && P[s].o) || 1, sec: r.dur, dur: r.dur, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'debuff', tgt: x.id }); };
     const attackers = foes.filter(function (e) { return e.aggro === h.id && !heldOff(e); });
-    /* Рядом с магом: враг вплотную (near, 160) или дошедший до него первым сближением (near '*', walked — ударит своим ходом). */
-    const atMe = function (e) { return !(e.approach > 0) && (e.near === h.id || (e.near === '*' && e.walked && e.aggro === h.id)); };
+    const atMe = function (e) { return atCaster(e, h); }; /* рядом с магом (160) */
     const nearMe = foes.filter(function (e) { return atMe(e) && !heldOff(e); });
     const close = attackers.filter(function (e) { return !e.boss && atMe(e) && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; });
     /* Свои беды. Ледяная глыба: здоровья меньше 20% и мага бьют — 10 с неуязвимости; раз за бой, в подземелье — раз за заход. */
@@ -321,7 +320,7 @@
         /* Маг выходит из ближнего боя сразу, во время ГКД Кольца (в Classic двигаться в ГКД можно; владелец 2026-12-18): скованные — не вплотную,
            своя стрела снимет корни (brkHit, 120), и враг снова пойдёт к магу (160). */
         const held = nearMe.filter(function (e) { return e.hp > 0 && e.effects.some(function (f) { return f.kind === 'root' && f.brkHit; }); });
-        if (held.length) { held.forEach(function (e) { e.near = null; e.walked = false; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: held.map(function (e) { return e.id; }) }); log(st, h.name + ' отходит', 'info'); }
+        if (held.length) stepBack(st, h, held);
         return;
       }
       if (has('frostnova') && h.cd.frostnova && T.coldsnap && sk('coldsnap')) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
@@ -332,8 +331,7 @@
     /* Превращение (как Сковывание нежити, 225): врагов 2–3 — второй зверь или гуманоид (не босс, не цель отряда, без ДоТов героев — Х26)
        выключен на секунды ранга; одно за раз (Classic: «Only one target can be polymorphed at a time»). После Кольца льда: урон Кольца
        снял бы превращение, поэтому сначала Кольцо (враги вплотную скованы, маг отходит), потом овца. */
-    const polyOn = foes.some(function (e) { return e.effects.some(function (f) { return f.poly && f.src === h.id; }); });
-    const poly = sk('polymorph') && foes.length >= 2 && foes.length <= 3 && !polyOn ? foes.filter(function (e) { return !e.boss && e !== t && MAGE_CLASSIC.poly.indexOf(creatureOf(e)) !== -1 && !hasEff(e, 'stun') && !heldOff(e) && !heroDotted(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    const poly = sk('polymorph') ? ccTarget(foes, t, MAGE_CLASSIC.poly, function (f) { return f.poly && f.src === h.id; }) : null;
     if (poly) {
       const r = R('polymorph'); go('polymorph');
       if (poly.hp > 0) { addEffect(poly, { kind: 'stun', brk: true, poly: true, sec: r.secs, src: h.id, name: SKILLS.polymorph.name, icon: SKILLS.polymorph.icon }); emit(st, { t: 'debuff', tgt: poly.id }); log(st, h.name + ': «' + SKILLS.polymorph.name + '» — ' + poly.name + ' превращён', 'skill'); }
@@ -419,10 +417,11 @@
     go('fireball'); hit('fireball', t, P.fireball.d); dotOn('fireball', t);
   }
   /* Урон заклинания за секунду чтения: число ранга с силой заклинаний (книга героя, 060) и горением, таланты урона и крита (как в damage),
-     время — чтение или канал, не меньше глобальной перезарядки. Для выбора основного заклинания ИИ. */
-  function mageSpellRate(h, s, t) {
+     время — чтение или канал, не меньше глобальной перезарядки. Для выбора основного заклинания ИИ (маг; друид, 223). */
+  function spellPerSecond(h, s, dmgMul, critBonus, critMul) {
     const p = h.spellBook && h.spellBook[s], g = CLASSIC_SPELL_PARTS[s]; if (!p || !g) return 0;
     const dmg = (p.d ? p.d.ref * (g.d || 1) : 0) + (p.o ? p.o.ref * (g.o || 1) : 0);
-    const crit = Math.min(1, spellCritOf(h) + mageCritBonus(h, s, t)), bonus = 1.5 * mageCritMul(h, { skill: s }) - 1;
-    return dmg * mageDmgMul(h, { skill: s }) * (1 + crit * bonus) / Math.max(1.5, castSeconds(h, s));
+    const crit = Math.min(1, spellCritOf(h) + critBonus), bonus = 1.5 * critMul - 1;
+    return dmg * dmgMul * (1 + crit * bonus) / Math.max(1.5, castSeconds(h, s));
   }
+  function mageSpellRate(h, s, t) { return spellPerSecond(h, s, mageDmgMul(h, { skill: s }), mageCritBonus(h, s, t), mageCritMul(h, { skill: s })); }

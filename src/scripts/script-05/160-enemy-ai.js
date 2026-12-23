@@ -37,6 +37,10 @@
   const DISTANCE = { deadZone: 0.7 };
   /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; такого врага дальник покидает (отход). */
   function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
+  /* Враг вплотную к заклинателю: near или дошедший первым сближением (near '*', walked — ударит своим ходом). */
+  function atCaster(e, h) { return !(e.approach > 0) && (e.near === h.id || (e.near === '*' && e.walked && e.aggro === h.id)); }
+  /* Дальник отходит от скованных врагов сразу, во время ГКД (Кольцо льда 226, Гнев деревьев 223). */
+  function stepBack(st, h, held) { held.forEach(function (e) { e.near = null; e.walked = false; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: held.map(function (e) { return e.id; }) }); log(st, h.name + ' отходит', 'info'); }
   function distanceTurn(st, u) {
     u.pushNow = u.pushback || 0; u.pushback = 0;
     if (!u.pet && rangedHero(u) && !u.effects.some(function (f) { return f.kind === 'root'; })) { /* в корнях (Сеть, Кольцо льда врага Classic) не отойти */

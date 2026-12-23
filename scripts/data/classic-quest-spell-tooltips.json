@@ -1,5 +1,5 @@
 {
- "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); spells a class quest teaches, not a trainer (Revive Pet: the hunter quest at 10; Summon Imp, Voidwalker, Succubus, Felhunter: the warlock quests at 1, 10, 20, 30)",
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); spells a class quest teaches, not a trainer (Revive Pet: the hunter quest at 10; Summon Imp, Voidwalker, Succubus, Felhunter: the warlock quests at 1, 10, 20, 30; Cure Poison: the druid quest at 14, fetched 2026-12-23)",
  "fetched": "2026-12-17",
  "spells": {
   "982": {
@@ -21,6 +21,10 @@
   "691": {
    "name": "Summon Felhunter",
    "text": "Summon Felhunter 100% of base mana 10 sec cast Requires Warlock Requires level 30 Reagents: Soul Shard Summons a Felhunter under the command of the Warlock."
+  },
+  "8946": {
+   "name": "Cure Poison",
+   "text": "Cure Poison 16% of base mana 30 yd range Instant Requires Druid Requires level 14 Cures 1 poison effect on the target."
   }
  }
 }

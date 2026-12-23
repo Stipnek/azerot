@@ -604,6 +604,12 @@ SPELL_CHAINS = {
     'wrath': (5176, 'dmg'), 'moonfire': (8921, 'dmg+over'), 'starfire': (2912, 'dmg'), 'hurricane': (16914, 'tick'),
     'entangle': (339, 'over'), 'rejuv': (774, 'over'), 'regrowth': (8936, 'heal+over'), 'htouch': (5185, 'heal'),
     'tranq': (740, 'tick'), 'innervate': (29166, 'cost'),
+    # druid 1.12 (E7): the rest of the trainer's caster spells to 60 and the talents' spells (rank 1 of a talent: its tooltip from
+    # scripts/data/classic-druid-talents.json); the numbers a tooltip mode does not give: DRUID_NUMBERS below. Cure Poison is the
+    # druid's class quest at 14 (scripts/data/classic-quest-spell-tooltips.json)
+    'motw': (1126, 'cost'), 'thorns': (467, 'cost'), 'curepoison': (8946, 'cost'), 'faeriefire': (770, 'cost'), 'hibernate': (2637, 'cost'),
+    'decurse': (2782, 'cost'), 'abolishpoison': (2893, 'cost'), 'barkskin': (22812, 'cost'), 'natgrasp': (16689, 'cost'),
+    'insectswarm': (5570, 'over'), 'natswift': (17116, 'cost'), 'swiftmend': (18562, 'cost'), 'moonkin': (24858, 'cost'),
     # priest
     'smiteh': (585, 'dmg'), 'mindblast': (8092, 'dmg'), 'swp': (589, 'over'), 'holyfire': (14914, 'dmg+over'),
     'mindflay': (15407, 'over'), 'holynova': (15237, 'dmg+heal'), 'starshards': (10797, 'over'), 'lesserheal': (2050, 'heal'),
@@ -782,7 +788,7 @@ def build_spells(texts, refresh=False):
     for path in (CLASS_TOOLTIPS, QUEST_TOOLTIPS):  # trainer ranks that had no tooltip in SPELL_TOOLTIPS (warlock E7 ranks among them), quest spells
         for k, v in json.loads(path.read_text(encoding='utf-8'))['spells'].items():
             tips.setdefault(k, v)
-    for path in (WARLOCK_TALENTS, MAGE_TALENTS):  # a talent's spell: rank 1 of its chain
+    for path in (WARLOCK_TALENTS, MAGE_TALENTS, DRUID_TALENTS):  # a talent's spell: rank 1 of its chain
         for t in json.loads(path.read_text(encoding='utf-8'))['talents']:
             for r in t['ranks']:
                 tips.setdefault(str(r['spell']), {'name': t['name'], 'text': r['text']})
@@ -802,6 +808,8 @@ def build_spells(texts, refresh=False):
                     r.update(warlock_numbers(skill, classic_text(tooltip_text(tip['text']))))
                 if skill in MAGE_NUMBERS:
                     r.update(mage_numbers(skill, classic_text(tooltip_text(tip['text']))))
+                if skill in DRUID_NUMBERS:
+                    r.update(druid_numbers(skill, classic_text(tooltip_text(tip['text']))))
                 ranks.append(dict(r, rank=rank, spell=sid))
         if not ranks:
             raise SystemExit(f'{skill}: no trainer rank')
@@ -964,6 +972,52 @@ def mage_numbers(skill, text):
     elif skill in ('amplifymagic', 'dampenmagic'):
         out['taken'] = tooltip_number(re.search(r'damage taken from spells by up to ' + NUM, body))
         out['heal'] = tooltip_number(re.search(r'healing spells by up to ' + NUM, body))
+    return out
+
+
+# ---- Druid (STAT-01 E7, druid PR) ----
+# What a druid rank's tooltip says beyond its tooltip mode (the game applies it in script-05/223-druid-classic.js):
+#   armor / stats / resist  Mark of the Wild: armor, all attributes, all resistances;   thorns  Nature damage to an attacker per hit;
+#   armor    armor Faerie Fire takes away;   secs  the effect's seconds;   chance  % to root an attacker (Nature's Grasp; roots: rank);
+#   pct      % more mana regeneration (Innervate);   reduce  % less physical damage (Barkskin), slower  seconds added to a cast;
+#   miss     % less chance to hit (Insect Swarm);   haste  % longer time between attacks (Hurricane);
+#   itemArmor / crit  Moonkin Form: % more armor from items, % spell crit of the party;   rejuv / regrowth  seconds Swiftmend turns into healing.
+DRUID_TALENTS = ROOT / 'scripts' / 'data' / 'classic-druid-talents.json'
+DRUID_NUMBERS = {'motw', 'thorns', 'faeriefire', 'hibernate', 'natgrasp', 'innervate', 'barkskin', 'insectswarm', 'hurricane', 'moonkin', 'swiftmend', 'abolishpoison'}
+
+
+def druid_numbers(skill, text):
+    body = text.split('Requires level', 1)[-1] if 'Requires level' in text else text
+    out = {}
+    num = lambda pattern: int(re.search(pattern, body).group(1))
+    if skill == 'motw':
+        out['armor'] = num(r'armor by (\d+)')
+        if 'all attributes' in body:
+            out['stats'] = num(r'all attributes by (\d+)')
+        if 'all resistances' in body:
+            out['resist'] = num(r'all resistances by (\d+)')
+    elif skill == 'thorns':
+        out['thorns'] = num(r'causing (\d+) Nature damage')
+    elif skill == 'faeriefire':
+        out['armor'], out['secs'] = num(r'armor of the target by (\d+)'), num(r'for (\d+) sec')
+    elif skill == 'hibernate':
+        out['secs'] = num(r'for up to (\d+) sec')
+    elif skill == 'natgrasp':
+        out['chance'], out['roots'], out['secs'] = num(r'(\d+)% chance'), num(r'Entangling Roots \(Rank (\d+)\)'), num(r'Lasts (\d+) sec')
+    elif skill == 'innervate':
+        out['pct'], out['secs'] = num(r'regeneration by (\d+)%'), num(r'Lasts (\d+) sec')
+    elif skill == 'barkskin':
+        out['reduce'], out['slower'], out['secs'] = num(r'reduced by (\d+)%'), num(r'take (\d+) sec longer'), num(r'Lasts (\d+) sec')
+    elif skill == 'insectswarm':
+        out['miss'] = num(r'chance to hit by (\d+)%')
+    elif skill == 'hurricane':
+        out['haste'] = num(r'time between attacks(?: of enemies)? by (\d+)%')
+    elif skill == 'moonkin':
+        out['itemArmor'], out['crit'] = num(r'items is increased by (\d+)%'), num(r'chance increased by (\d+)%')
+    elif skill == 'swiftmend':
+        out['rejuv'], out['regrowth'] = num(r'(\d+) sec\. of Rejuvenation'), num(r'(\d+) sec\. of Regrowth')
+    elif skill == 'abolishpoison':
+        out['secs'] = num(r'for (\d+) sec')
     return out
 
 

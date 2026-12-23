@@ -589,6 +589,59 @@
       'premeditation', 'setup', 'setup', 'senses', 'senses', 'impsap', 'impsap', 'impsap', 'camouflage', 'camouflage',
       'camouflage', 'camouflage'],
     apply: function (h, T) { h.critCut = 0.01 * (T.sleight || 0); h.spellMiss = 0.02 * (T.senses || 0); if (T.deadliness && h.classic) h.classic.ap *= 1 + 0.02 * T.deadliness; } });
+  /* Друид 1.12 (Э7): ветки Баланс (tab 283) и Исцеление (282), scripts/data/classic-druid-talents.json; действие — 223-druid-classic.js. «Сила зверя» — часть 2. */
+  const DRUID_BALANCE = makeTalentRules({ key: 'druid:balance',
+    tree: [
+      { id: 'impwrath', tier: 1, max: 5, ru: 'Улучшенный гнев', en: 'Improved Wrath', text: 'Чтение Гнева быстрее на 0,1/0,2/0,3/0,4/0,5 с.', note: 'Classic 16814….' },
+      { id: 'natgrasp', tier: 1, max: 1, ru: 'Природный захват', en: "Nature's Grasp", active: 'natgrasp', text: '45 с: ударивший друида с шансом 35% опутан Гневом деревьев, 1 заряд; перезарядка 1 мин.', note: 'Открывает «Природный захват» (Classic 16689).' },
+      { id: 'impnatgrasp', tier: 1, max: 4, ru: 'Улучшенный природный захват', en: "Improved Nature's Grasp", req: 'natgrasp', text: 'Шанс Природного захвата +15/30/45/65%.', note: 'Classic 17245….' },
+      { id: 'improots', tier: 2, max: 3, ru: 'Улучшенный гнев деревьев', en: 'Improved Entangling Roots', text: 'Удары с шансом 40/70/100% не задерживают чтение Гнева деревьев.', note: 'Classic 16918….' },
+      { id: 'impmoonfire', tier: 2, max: 5, ru: 'Улучшенный лунный огонь', en: 'Improved Moonfire', text: 'Урон и шанс крита Лунного огня +2/4/6/8/10%.', note: 'Classic 16821….' },
+      { id: 'natweapons', tier: 2, max: 5, ru: 'Природное оружие', en: 'Natural Weapons', text: 'Урон ударов оружием +2/4/6/8/10%.', note: 'Classic 16902….' },
+      { id: 'natshape', tier: 2, max: 3, ru: 'Прирожденный оборотень', en: 'Natural Shapeshifter', text: 'Мана смены облика −10/20/30%.', note: 'Classic 16833….' },
+      { id: 'impthorns', tier: 3, max: 3, ru: 'Улучшенные шипы', en: 'Improved Thorns', text: 'Урон Шипов +25/50/75%.', note: 'Classic 16836….' },
+      { id: 'omen', tier: 3, max: 1, ru: 'Знамение ясности', en: 'Omen of Clarity', req: 'natweapons', text: 'Удар оружием может дать Ясность мысли: следующее заклинание бесплатно, 15 с.', note: '2 срабатывания в минуту времени ударов (Classic 16864, MaNGOS spell_proc_event).' },
+      { id: 'natreach', tier: 3, max: 2, ru: 'Предел сил Природы', en: "Nature's Reach", text: 'Враг с шансом 10/20% подходит к друиду на ход дольше.', note: 'Classic: дальность заклинаний Баланса +10/20%; в бою без координат — как Досягаемость жреца (Classic 16819…).' },
+      { id: 'vengeance', tier: 4, max: 5, ru: 'Отмщение', en: 'Vengeance', req: 'impmoonfire', text: 'Бонус крита Звездного огня, Лунного огня и Гнева +20/40/60/80/100%.', note: 'Classic 16909….' },
+      { id: 'impstarfire', tier: 4, max: 5, ru: 'Улучшенный звездный огонь', en: 'Improved Starfire', text: 'Чтение Звездного огня быстрее на 0,1/0,2/0,3/0,4/0,5 с, шанс 3/6/9/12/15% оглушить на 3 с.', note: 'Classic 16850….' },
+      { id: 'natgrace', tier: 5, max: 1, ru: 'Благоволение природы', en: "Nature's Grace", text: 'После крита заклинанием следующее читается на 0,5 с быстрее.', note: 'Classic 16880.' },
+      { id: 'moonglow', tier: 5, max: 3, ru: 'Лунное сияние', en: 'Moonglow', text: 'Мана Лунного и Звездного огня, Гнева, Целительного прикосновения, Восстановления и Омоложения −3/6/9%.', note: 'Classic 16845….' },
+      { id: 'moonfury', tier: 6, max: 5, ru: 'Лунное неистовство', en: 'Moonfury', req: 'natgrace', text: 'Урон Звездного огня, Лунного огня и Гнева +2/4/6/8/10%.', note: 'Classic 16896….' },
+      { id: 'moonkin', tier: 7, max: 1, ru: 'Облик лунного совуха', en: 'Moonkin Form', active: 'moonkin', text: 'Броня вещей +360%, крит заклинаний отряда +3%; доступны только заклинания Баланса.', note: 'Открывает «Облик лунного совуха» (Classic 24858).' }
+    ],
+    /* Линия спутника: Гнев и Лунный огонь, Отмщение, Благоволение природы на 30, Лунное неистовство, Облик лунного совуха на 40. */
+    line: ['impwrath', 'impwrath', 'impwrath', 'impwrath', 'impwrath', 'impmoonfire', 'impmoonfire', 'impmoonfire', 'impmoonfire', 'impmoonfire',
+      'natreach', 'natreach', 'improots', 'improots', 'improots', 'vengeance', 'vengeance', 'vengeance', 'vengeance', 'vengeance',
+      'natgrace', 'moonglow', 'moonglow', 'moonglow', 'impstarfire', 'moonfury', 'moonfury', 'moonfury', 'moonfury', 'moonfury',
+      'moonkin', 'impstarfire', 'impstarfire', 'impstarfire', 'impstarfire', 'natweapons', 'natweapons', 'natweapons', 'natweapons', 'natweapons',
+      'natgrasp', 'impnatgrasp', 'impnatgrasp', 'impnatgrasp', 'impnatgrasp', 'natshape', 'natshape', 'natshape', 'impthorns', 'impthorns',
+      'impthorns'],
+    apply: function () {} });
+  const DRUID_RESTO = makeTalentRules({ key: 'druid:resto',
+    tree: [
+      { id: 'impmotw', tier: 1, max: 5, ru: 'Улучшенный знак дикой природы', en: 'Improved Mark of the Wild', text: 'Знак дикой природы сильнее на 7/14/21/28/35%.', note: 'Classic 17050….' },
+      { id: 'furor', tier: 1, max: 5, ru: 'Гнев', en: 'Furor', unavailable: true, note: 'Ярость и энергия при входе в облик медведя и кошки: лекарь в облик зверя не входит' },
+      { id: 'imphtouch', tier: 2, max: 5, ru: 'Улучшенное целительное прикосновение', en: 'Improved Healing Touch', text: 'Чтение Целительного прикосновения быстрее на 0,1/0,2/0,3/0,4/0,5 с.', note: 'Classic 17069….' },
+      { id: 'natfocus', tier: 2, max: 5, ru: 'Средоточие Природы', en: "Nature's Focus", text: 'Удары с шансом 14/28/42/56/70% не сбивают Целительное прикосновение, Восстановление и Спокойствие.', note: 'Classic 17063….' },
+      { id: 'impenrage', tier: 2, max: 2, ru: 'Улучшенное исступление', en: 'Improved Enrage', unavailable: true, note: 'Исступление — умение облика медведя: лекарь в облик зверя не входит' },
+      { id: 'reflection', tier: 3, max: 3, ru: 'Отражение', en: 'Reflection', text: '5/10/15% восполнения маны идёт и при чтении.', note: 'Classic 17106….' },
+      { id: 'insectswarm', tier: 3, max: 1, ru: 'Рой насекомых', en: 'Insect Swarm', active: 'insectswarm', text: 'Урон силами природы за 12 с, цель промахивается на 2% чаще.', note: 'Открывает «Рой насекомых» (Classic 5570).' },
+      { id: 'subtlety', tier: 3, max: 5, ru: 'Скрытность', en: 'Subtlety', text: 'Угроза от лечения −4/8/12/16/20%.', note: 'Classic 17118….' },
+      { id: 'tranqspirit', tier: 4, max: 5, ru: 'Мирный дух', en: 'Tranquil Spirit', text: 'Мана Целительного прикосновения и Спокойствия −2/4/6/8/10%.', note: 'Classic 24968….' },
+      { id: 'imprejuv', tier: 4, max: 3, ru: 'Улучшенное омоложение', en: 'Improved Rejuvenation', text: 'Омоложение лечит на 5/10/15% больше.', note: 'Classic 17111….' },
+      { id: 'natswift', tier: 5, max: 1, ru: 'Природная стремительность', en: "Nature's Swiftness", req: 'imphtouch', active: 'natswift', text: 'Следующее заклинание природы — мгновенно; перезарядка 3 мин.', note: 'Открывает «Природную стремительность» (Classic 17116).' },
+      { id: 'giftnature', tier: 5, max: 5, ru: 'Дар природы', en: 'Gift of Nature', req: 'insectswarm', text: 'Всё лечение +2/4/6/8/10%.', note: 'Classic 17104….' },
+      { id: 'imptranq', tier: 5, max: 2, ru: 'Улучшенное спокойствие', en: 'Improved Tranquility', text: 'Угроза от Спокойствия −50/100%.', note: 'Classic 17123….' },
+      { id: 'impregrowth', tier: 6, max: 5, ru: 'Улучшенное восстановление', en: 'Improved Regrowth', text: 'Шанс крита Восстановления +10/20/30/40/50%.', note: 'Classic 17074….' },
+      { id: 'swiftmend', tier: 7, max: 1, ru: 'Быстрое восстановление', en: 'Swiftmend', req: 'tranqspirit', active: 'swiftmend', text: 'Съедает своё Омоложение или Восстановление: лечит на 12 или 18 с его действия; раз в 15 с.', note: 'Открывает «Быстрое восстановление» (Classic 18562).' }
+    ],
+    /* Линия спутника: Улучшенное целительное прикосновение, Отражение, Природная стремительность на 30, Дар природы, Быстрое восстановление на 40. */
+    line: ['impmotw', 'impmotw', 'impmotw', 'impmotw', 'impmotw', 'imphtouch', 'imphtouch', 'imphtouch', 'imphtouch', 'imphtouch',
+      'reflection', 'reflection', 'reflection', 'insectswarm', 'natfocus', 'tranqspirit', 'tranqspirit', 'tranqspirit', 'tranqspirit', 'tranqspirit',
+      'natswift', 'giftnature', 'giftnature', 'giftnature', 'giftnature', 'impregrowth', 'impregrowth', 'impregrowth', 'impregrowth', 'impregrowth',
+      'swiftmend', 'giftnature', 'imprejuv', 'imprejuv', 'imprejuv', 'natfocus', 'natfocus', 'natfocus', 'natfocus', 'subtlety',
+      'subtlety', 'subtlety', 'subtlety', 'subtlety', 'imptranq', 'imptranq'],
+    apply: function () {} });
   /* Урон жреца от талантов (заклинания, в т.ч. периодический урон): Сила воли, Опаляющий свет, Божественная ярость, Духовное наставление,
      Средоточие тьмы, Тьма, Плетение теней (слои на цели). */
   function priestTalentDmgMul(src, opt, tgt) {
@@ -601,7 +654,7 @@
     }
     return m;
   }
-  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'rogue:combat': ROGUE_COMBAT, 'rogue:assn': ROGUE_ASSN, 'rogue:subt': ROGUE_SUBT, 'mage:arcane': MAGE_ARCANE, 'mage:fire': MAGE_FIRE, 'mage:frost': MAGE_FROST, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
+  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'rogue:combat': ROGUE_COMBAT, 'rogue:assn': ROGUE_ASSN, 'rogue:subt': ROGUE_SUBT, 'druid:balance': DRUID_BALANCE, 'druid:resto': DRUID_RESTO, 'mage:arcane': MAGE_ARCANE, 'mage:fire': MAGE_FIRE, 'mage:frost': MAGE_FROST, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
   function specTalentRank(h, id) { return h && h.wt ? (h.wt[id] || 0) : 0; }
   function specTalentSetup(st, h, p) {
     if (!h || !p || h.neutralTraining || h.dummy || p.proto) return;
@@ -627,6 +680,7 @@
     if (src.cls === 'hunter') return src.pet ? 1 : hunterDmgMul(src, opt, tgt); /* охотник 1.12 (228) */
     if (src.cls === 'warlock') return src.pet ? 1 : warlockDmgMul(src, opt); /* чернокнижник 1.12 (229) */
     if (src.cls === 'mage') return mageDmgMul(src, opt, tgt); /* маг 1.12 (226) */
+    if (src.cls === 'druid') return druidDmgMul(src, opt); /* друид 1.12 (223) */
     if (src.cls === 'rogue') return rogueDmgMul(src, opt, tgt); /* разбойник 1.12 (224) */
     let m = 1;
     if (opt.dot || opt.refl) return m;

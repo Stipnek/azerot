@@ -488,7 +488,7 @@
   /* SPELL_AURA_MOD_ATTACKSPEED −25%: время атаки ×1,25 (Unit::ApplyAttackTimePercentMod). */
   /* Ускорение (Боевое неистовство +24%): время атаки ÷ 1,24 (тот же ApplyAttackTimePercentMod: положительное — деление). Эффекты одного заклинания не
      складываются, разные — множатся. */
-  function swingSlowOf(u) { return (u.effects || []).reduce(function (a, y) { return y.kind === 'atkslow' ? a * (y.amt >= 0 ? 1 + y.amt : 1 / (1 - y.amt)) : a; }, 1); }
+  function swingSlowOf(u) { return (u.effects || []).reduce(function (a, y) { return y.kind === 'atkslow' ? a * (y.amt >= 0 ? 1 + y.amt : 1 / (1 - y.amt)) : y.swingSlow ? a * (1 + y.swingSlow) : a; }, 1); } /* swingSlow — Дубовая кожа (223) */
   /* Сопротивление от умения врага (Демонический доспех: Тьма), урон по цели +N (Зараженная рана: каждый физический удар по ней,
      Unit::MeleeDamageBonusTaken), сила атаки цели −N (Деморализующий крик), +N к каждому физическому удару врага (Исступление). */
   function foeResistOf(u, school) { return (u.effects || []).reduce(function (a, x) { return x.kind === 'fresist' && x.schools.indexOf(school) !== -1 ? a + x.amt : a; }, 0); }

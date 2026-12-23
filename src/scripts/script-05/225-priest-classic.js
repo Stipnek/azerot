@@ -40,6 +40,7 @@
     let m = u.regenMul || 1, cast = u.castRegen || 0;
     if (u.effects && u.effects.some(function (f) { return f.kind === 'spirittap'; })) { m *= 2; cast = Math.max(cast, PRIEST_CLASSIC.spiritTapCast); }
     if (u.effects && u.effects.some(function (f) { return f.kind === 'dspirit'; })) m *= 1.3;
+    const inn = u.effects && u.effects.find(function (f) { return f.kind === 'innervate'; }); if (inn) { const k = Math.min(1, inn.sec / CLASSIC.TURN_SECONDS); m *= 1 + inn.pct * k; cast = Math.max(cast, k); } /* Озарение друида (223): +400% и при чтении */
     if (u.palWisdom) m *= 1 + u.palWisdom; /* Благословение мудрости паладина (227) */
     if (u.effects && u.effects.some(function (f) { return f.kind === 'soulregen'; })) { m *= 2; cast = Math.max(cast, 0.5); } /* Улучшенное похищение души (18371: +100%, при чтении — 50%; 229) */
     const sac = u.cls === 'warlock' ? warlockSacrificeOf(u) : null, flat = sac && sac.mana ? u.maxMana * sac.mana : 0; /* Демоническое жертвоприношение охотника Скверны: % маны за ход (229) */
@@ -264,7 +265,7 @@
     /* Сковывание нежити (20): вторая нежить (не босс, не цель отряда, без ДоТов героев — Х26, heroDotted 130) — до 3 ходов в оковах; урон их снимает,
        отряд её не бьёт, пока есть другие. Одна за раз (Classic). */
     /* Владелец 2026-12-10: контроль — при 2–3 врагах; при 4 и больше отряд заливает площадью, жрец не сковывает. */
-    const shk = foes.length >= 2 && foes.length <= 3 && !foes.some(function (e) { return e.effects.some(function (f) { return f.shackle && f.src === h.id; }); }) ? foes.filter(function (e) { return !e.boss && e !== t && creatureOf(e) === 'undead' && !hasEff(e, 'stun') && !heldOff(e) && !heroDotted(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    const shk = ccTarget(foes, t, ['undead'], function (f) { return f.shackle && f.src === h.id; });
     if (shk && sk('shackle')) { go('shackle'); addEffect(shk, { kind: 'stun', brk: true, shackle: true, turns: 3, src: h.id, name: SKILLS.shackle.name, icon: SKILLS.shackle.icon }); emit(st, { t: 'debuff', tgt: shk.id }); log(st, h.name + ': «Сковывание нежити» — ' + shk.name + ' в оковах', 'skill'); return finish(); }
     const caster = foes.filter(function (e) { return !e.boss && enemyCaster(e) && !hasEff(e, 'silence') && !hasEff(e, 'stun'); }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (caster && sk('psilence')) { go('psilence'); addEffect(caster, { kind: 'silence', turns: 2, src: h.id, name: SKILLS.psilence.name, icon: SKILLS.psilence.icon }); emit(st, { t: 'debuff', tgt: caster.id }); return finish(); }

@@ -71,11 +71,9 @@ for (const cls of P.CLASSES) {
   const c = B.CLASSES[cls];
   w(`## ${c.name}`);
   w('');
-  const wards = B.neutralTraining.wards[cls];
   w(`### Учебный набор (главный герой, 1–14 ур.)`);
   w('');
-  w(`Автоатака: ${esc(P.probe({ party: [P.member(cls, c.def, 1, 'main')], L: 1, enemies: [P.mobFor(1)], n: 1 }).autoName)}. Множитель учебного набора: автоатака ×${(B.neutralTraining.shape[cls] || {}).auto || 1}, умения ×${(B.neutralTraining.shape[cls] || {}).skill || 1}${((B.neutralTraining.shape[cls] || {}).skill || 1) !== 1 ? ' — ⚠ тексты умений этого не учитывают' : ''}.` +
-    (wards ? ` Оберег с ${wards.level} ур.: «${wards.name}» ${wards.icon} (${wards.armor ? '+' + pct(wards.armor) + ' брони' : ''}${wards.shield ? 'щит ' + pct(wards.shield) + ' ХП' : ''}) — ⚠ не показан во вкладке «Герой».` : ''));
+  w(`Автоатака: ${esc(P.probe({ party: [P.member(cls, c.def, 1, 'main')], L: 1, enemies: [P.mobFor(1)], n: 1 }).autoName)}. Множитель учебного набора: автоатака ×${(B.neutralTraining.shape[cls] || {}).auto || 1}, умения ×${(B.neutralTraining.shape[cls] || {}).skill || 1}${((B.neutralTraining.shape[cls] || {}).skill || 1) !== 1 ? ' — ⚠ тексты умений этого не учитывают' : ''}.`);
   w('');
   section(cls, c.def, TRAIN_LEVELS, 'main');
   for (const [spec, sp] of Object.entries(c.specs)) {
