@@ -3318,6 +3318,8 @@
   "eastvale",
   "tavern",
   "poly",
+  "ew_redridge",
+  "ew_stormwind",
   "saldean",
   "furlbrow",
   "jangolode",
@@ -3329,6 +3331,8 @@
   "dagger",
   "jansen",
   "gnollcamp",
+  "wf_elwynn",
+  "wf_duskwood",
   "corners",
   "lakeshire",
   "rlake",
@@ -3340,6 +3344,8 @@
   "orcs",
   "cave",
   "herb",
+  "rr_elwynn",
+  "rr_duskwood",
   "dw_town",
   "dw_cross",
   "dw_road",
@@ -3357,6 +3363,8 @@
   "dw_mary",
   "dw_tranquil",
   "dw_forlorn",
+  "dw_redridge",
+  "dw_westfall",
   "wt_inn",
   "wt_wreck",
   "wt_shore",
@@ -3384,6 +3392,9 @@
   "hb_garok",
   "hb_estrand",
   "hb_wstrand",
+  "hb_alterac",
+  "hb_arathi",
+  "hb_silverpine",
   "al_gallows",
   "al_strahnbrad",
   "al_ruins",
@@ -3392,7 +3403,8 @@
   "al_growless",
   "al_sofera",
   "al_foothills",
-  "al_dandred"
+  "al_dandred",
+  "al_hillsbrad"
  ],
  "places": {
   "abbey": {
@@ -3455,6 +3467,15 @@
    "name": "Пещера йети",
    "x": 41,
    "y": 68,
+   "z": "alterac"
+  },
+  "al_hillsbrad": {
+   "label": "Хилсбрад ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Дорога в Предгорья Хилсбрада",
+   "x": 52.7,
+   "y": 74.9,
    "z": "alterac"
   },
   "al_ruins": {
@@ -3673,6 +3694,16 @@
    "y": 56,
    "z": "duskwood"
   },
+  "dw_redridge": {
+   "edge": "right",
+   "label": "Красногорье ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Дорога в Красногорье",
+   "x": 96.3,
+   "y": 6.6,
+   "z": "duskwood"
+  },
   "dw_river": {
    "label": "Берег реки",
    "lx": 0,
@@ -3718,6 +3749,15 @@
    "y": 70,
    "z": "duskwood"
   },
+  "dw_westfall": {
+   "label": "Западный край ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Мост в Западный край",
+   "x": 6.6,
+   "y": 63.4,
+   "z": "duskwood"
+  },
   "eastvale": {
    "edge": "right",
    "label": "Лесопилка",
@@ -3734,6 +3774,25 @@
    "name": "Эхо-хребет",
    "x": 47.5,
    "y": 32,
+   "z": "elwynn"
+  },
+  "ew_redridge": {
+   "edge": "right",
+   "label": "Красногорье ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Дорога в Красногорье",
+   "x": 93,
+   "y": 72.7,
+   "z": "elwynn"
+  },
+  "ew_stormwind": {
+   "label": "Штормград ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Ворота Штормграда",
+   "x": 32,
+   "y": 50,
    "z": "elwynn"
   },
   "fargo": {
@@ -3777,6 +3836,25 @@
    "x": 41.8,
    "y": 64.5,
    "z": "elwynn"
+  },
+  "hb_alterac": {
+   "label": "Альтерак ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Дорога в Альтеракские горы",
+   "x": 55,
+   "y": 14,
+   "z": "hillsbrad"
+  },
+  "hb_arathi": {
+   "edge": "right",
+   "label": "Арати ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Стена Торадина",
+   "x": 83.5,
+   "y": 57.5,
+   "z": "hillsbrad"
   },
   "hb_darrow": {
    "label": "Холм Дарроу",
@@ -3848,6 +3926,15 @@
    "name": "Река у Южнобережья",
    "x": 56,
    "y": 40,
+   "z": "hillsbrad"
+  },
+  "hb_silverpine": {
+   "label": "Серебряный бор ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Дорога в Серебряный бор",
+   "x": 9.5,
+   "y": 41,
    "z": "hillsbrad"
   },
   "hb_southpoint": {
@@ -4031,6 +4118,24 @@
    "y": 55,
    "z": "redridge"
   },
+  "rr_duskwood": {
+   "label": "Сумеречный лес ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Дорога в Сумеречный лес",
+   "x": 9,
+   "y": 87,
+   "z": "redridge"
+  },
+  "rr_elwynn": {
+   "label": "Элвинн ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Дорога в Элвиннский лес",
+   "x": 5.6,
+   "y": 72.3,
+   "z": "redridge"
+  },
   "saldean": {
    "label": "Сальдены",
    "lx": 0,
@@ -4139,6 +4244,25 @@
    "x": 21,
    "y": 80.5,
    "z": "elwynn"
+  },
+  "wf_duskwood": {
+   "edge": "right",
+   "label": "Сумеречный лес ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Мост в Сумеречный лес",
+   "x": 67.5,
+   "y": 62.5,
+   "z": "westfall"
+  },
+  "wf_elwynn": {
+   "label": "Элвинн ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Мост в Элвиннский лес",
+   "x": 63.1,
+   "y": 17.3,
+   "z": "westfall"
   },
   "wt_algaz": {
    "label": "Дун Алгаз",
@@ -8531,6 +8655,42 @@
    ]
   ],
   [
+   "thomas",
+   "ew_redridge",
+   [
+    [
+     77.5,
+     70.5
+    ],
+    [
+     81,
+     73.5
+    ],
+    [
+     87,
+     74.5
+    ]
+   ]
+  ],
+  [
+   "goldshire",
+   "ew_stormwind",
+   [
+    [
+     39.5,
+     60
+    ],
+    [
+     37,
+     56
+    ],
+    [
+     33.5,
+     52.5
+    ]
+   ]
+  ],
+  [
    "saldean",
    "furlbrow",
    []
@@ -8728,6 +8888,66 @@
    "beach",
    "deadm",
    []
+  ],
+  [
+   "jansen",
+   "wf_elwynn",
+   [
+    [
+     60,
+     18.5
+    ]
+   ]
+  ],
+  [
+   "sentinel",
+   "wf_duskwood",
+   [
+    [
+     57,
+     54
+    ],
+    [
+     57.5,
+     62.5
+    ],
+    [
+     63,
+     64.5
+    ]
+   ]
+  ],
+  [
+   "moonbrook",
+   "wf_duskwood",
+   [
+    [
+     46,
+     64
+    ],
+    [
+     57.5,
+     63
+    ],
+    [
+     63,
+     64.5
+    ]
+   ]
+  ],
+  [
+   "gnollcamp",
+   "wf_duskwood",
+   [
+    [
+     66.5,
+     67
+    ],
+    [
+     64.5,
+     64
+    ]
+   ]
   ],
   [
    "corners",
@@ -8946,6 +9166,38 @@
     [
      17,
      57
+    ]
+   ]
+  ],
+  [
+   "corners",
+   "rr_elwynn",
+   [
+    [
+     13,
+     71.5
+    ],
+    [
+     9,
+     72
+    ]
+   ]
+  ],
+  [
+   "corners",
+   "rr_duskwood",
+   [
+    [
+     15,
+     73
+    ],
+    [
+     14,
+     79
+    ],
+    [
+     11,
+     83.5
     ]
    ]
   ],
@@ -9223,6 +9475,76 @@
    "dw_tranquil",
    "dw_hollow",
    []
+  ],
+  [
+   "dw_town",
+   "dw_redridge",
+   [
+    [
+     74,
+     44
+    ],
+    [
+     73.5,
+     38
+    ],
+    [
+     73,
+     30
+    ],
+    [
+     74,
+     23
+    ],
+    [
+     79,
+     20
+    ],
+    [
+     87,
+     16
+    ],
+    [
+     92,
+     11
+    ]
+   ]
+  ],
+  [
+   "dw_raven",
+   "dw_westfall",
+   [
+    [
+     20,
+     59
+    ],
+    [
+     13,
+     61.5
+    ]
+   ]
+  ],
+  [
+   "dw_cross",
+   "dw_westfall",
+   [
+    [
+     38,
+     62
+    ],
+    [
+     30,
+     59
+    ],
+    [
+     24,
+     57.5
+    ],
+    [
+     13,
+     61.5
+    ]
+   ]
   ],
   [
    "wt_inn",
@@ -9641,6 +9963,58 @@
    ]
   ],
   [
+   "hb_tarren",
+   "hb_alterac",
+   [
+    [
+     57,
+     21.5
+    ],
+    [
+     55.5,
+     20
+    ]
+   ]
+  ],
+  [
+   "hb_nethander",
+   "hb_arathi",
+   [
+    [
+     70,
+     47
+    ],
+    [
+     76,
+     51
+    ]
+   ]
+  ],
+  [
+   "hb_durnholde",
+   "hb_arathi",
+   [
+    [
+     76,
+     47
+    ],
+    [
+     78,
+     53
+    ]
+   ]
+  ],
+  [
+   "hb_southpoint",
+   "hb_silverpine",
+   [
+    [
+     15,
+     44.5
+    ]
+   ]
+  ],
+  [
    "al_gallows",
    "al_ruins",
    []
@@ -9761,6 +10135,20 @@
    "al_ruins",
    "al_crushridge",
    []
+  ],
+  [
+   "al_gallows",
+   "al_hillsbrad",
+   [
+    [
+     51,
+     62
+    ],
+    [
+     52.5,
+     68
+    ]
+   ]
   ]
  ],
  "zoneKeys": [
@@ -9785,91 +10173,139 @@
  ],
  "zones": {
   "alterac": {
+   "box": [
+    30.59,
+    25.43,
+    23.86,
+    7.95
+   ],
    "entry": "al_gallows",
    "icon": "✦",
    "lv": "30–40",
    "name": "Альтеракские горы",
    "short": "Альтерак",
    "wm": [
-    42,
-    22
+    46,
+    27
    ]
   },
   "duskwood": {
+   "box": [
+    30.16,
+    73.22,
+    23.01,
+    7.67
+   ],
    "entry": "dw_town",
    "icon": "🌫️",
    "lv": "20–30",
    "name": "Сумеречный лес",
    "short": "Сумеречный лес",
    "wm": [
-    41,
+    43,
     78
    ]
   },
   "elwynn": {
+   "box": [
+    24.18,
+    65.65,
+    29.58,
+    9.86
+   ],
    "entry": "goldshire",
    "icon": "🌲",
    "lv": "1–10",
    "name": "Элвиннский лес",
    "short": "Элвинн",
    "wm": [
-    44,
-    69
+    39,
+    70
    ]
   },
   "hillsbrad": {
+   "box": [
+    28.17,
+    30.11,
+    27.27,
+    9.09
+   ],
    "entry": "hb_southshore",
    "icon": "✦",
    "lv": "28–35",
    "name": "Предгорья Хилсбрада",
    "short": "Хилсбрад",
    "wm": [
-    34,
-    29
+    38,
+    35.5
    ]
   },
   "redridge": {
+   "box": [
+    50.65,
+    68.36,
+    18.5,
+    6.17
+   ],
    "entry": "corners",
    "icon": "⛰️",
    "lv": "15–25",
    "name": "Красногорье",
    "short": "Красногорье",
    "wm": [
-    60,
-    67
+    61,
+    71
    ]
   },
   "tirisfal": {
+   "box": [
+    11.41,
+    15.46,
+    38.51,
+    12.84
+   ],
    "entry": "tg_brill",
    "icon": "✦",
    "lv": "1–10",
    "name": "Тирисфальские леса",
    "short": "Тирисфальские леса",
    "wm": [
-    30,
-    12
+    31,
+    22
    ]
   },
   "westfall": {
+   "box": [
+    11.55,
+    71.87,
+    29.83,
+    9.95
+   ],
    "entry": "sentinel",
    "icon": "🌾",
    "lv": "10–20",
    "name": "Западный край",
    "short": "Зап. край",
    "wm": [
-    31,
-    73
+    25,
+    77
    ]
   },
   "wetlands_route": {
+   "box": [
+    40.58,
+    40.97,
+    35.25,
+    11.75
+   ],
    "entry": "wt_inn",
    "icon": "⚓",
    "lv": "20–32",
    "name": "Болотина",
    "short": "Болотина",
    "wm": [
-    50,
-    40
+    59,
+    47
    ]
   }
  }
