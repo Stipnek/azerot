@@ -1,6 +1,6 @@
 {
  "zone": "hillsbrad",
- "map": {"key": "hillsbrad", "name": "Предгорья Хилсбрада", "short": "Хилсбрад", "entry": "hb_southshore", "lv": "28–35", "icon": "✦", "wm": [34, 29], "intro": ["✦", "Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката."]},
+ "map": {"key": "hillsbrad", "name": "Предгорья Хилсбрада", "short": "Хилсбрад", "entry": "hb_southshore", "lv": "28–35", "icon": "✦", "wm": [38, 35.5], "intro": ["✦", "Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката."]},
  "game": [
   {"k": "hb_coast", "classic": 536, "need": [], "minLevel": 25, "new": true, "quest": {"t": "hb_southshore", "d": "hb_estrand", "e": "hb_southshore", "npc": "Лейтенант Фаррен Оринель", "goals": [{"count": 10, "enemy": "hb_tidehunter", "kind": "kill", "label": "Волнолов из племени Порванного Плавника"}, {"count": 10, "enemy": "hb_oracle", "kind": "kill", "label": "Оракул из племени Рваного Плавника"}], "englishName": "Down the Coast"}, "enc": {"name": "На побережье", "place": "Восточный берег", "level": 30, "size": 1, "type": "solo", "enemies": ["hb_tidehunter", "hb_oracle"], "text": "Мурлоки Рваного Плавника нападают на рыбаков Южнобережья. Лейтенант Фаррен Оринель просит проредить их на Восточном берегу.", "tip": "Оракулы лечат волноловов: бей их первыми.", "enrage": {"after": 130, "every": 10, "step": 0.15}}},
   {"k": "hb_ho", "classic": 562, "need": ["hb_proof3"], "minLevel": 26, "new": true, "quest": {"t": "hb_southshore", "d": "hb_wstrand", "e": "hb_southshore", "npc": "Лейтенант Фаррен Оринель", "goals": [{"count": 10, "enemy": "hb_shorehunter", "kind": "kill", "label": "Береговой охотник из клана Пронзающего Гребня"}, {"count": 10, "enemy": "hb_siren", "kind": "kill", "label": "Сирена из клана Пронзающего Гребня"}], "englishName": "Stormwind Ho!"}, "enc": {"name": "Ха, Штормград!", "place": "Западный берег", "level": 32, "size": 1, "type": "solo", "enemies": ["hb_shorehunter", "hb_siren"], "text": "За мурлоками стоят наги Пронзающего Гребня. Фаррен просит перебить их охотников и сирен на Западном берегу.", "tip": "Сирены бьют магией: держи ХП.", "enrage": {"after": 130, "every": 10, "step": 0.15}}},
@@ -51,7 +51,10 @@
   "hb_river": {"x": 56, "y": 40, "name": "Река у Южнобережья", "label": "Река", "lx": 0, "ly": -5, "z": "hillsbrad"},
   "hb_garok": {"x": 72, "y": 75, "name": "Дун Гарок", "label": "Дун Гарок", "lx": 0, "ly": -5, "z": "hillsbrad"},
   "hb_estrand": {"x": 62, "y": 69, "name": "Восточный берег", "label": "Восточный берег", "lx": 0, "ly": -5, "z": "hillsbrad"},
-  "hb_wstrand": {"x": 35, "y": 67, "name": "Западный берег", "label": "Западный берег", "lx": 0, "ly": -5, "z": "hillsbrad"}
+  "hb_wstrand": {"x": 35, "y": 67, "name": "Западный берег", "label": "Западный берег", "lx": 0, "ly": -5, "z": "hillsbrad"},
+  "hb_alterac": {"x": 55, "y": 14, "name": "Дорога в Альтеракские горы", "label": "Альтерак ›", "lx": 0, "ly": -5, "z": "hillsbrad"},
+  "hb_arathi": {"x": 83.5, "y": 57.5, "name": "Стена Торадина", "label": "Арати ›", "lx": 0, "ly": -5, "edge": "right", "z": "hillsbrad"},
+  "hb_silverpine": {"x": 9.5, "y": 41, "name": "Дорога в Серебряный бор", "label": "Серебряный бор ›", "lx": 0, "ly": -5, "z": "hillsbrad"}
  },
  "roads": [
   ["hb_southshore", "hb_fields", [[51, 45], [50.5, 40], [45, 41], [40, 42.5]]],
@@ -67,7 +70,11 @@
   ["hb_river", "hb_nethander", [[62, 41], [66, 44], [67, 49]]],
   ["hb_nethander", "hb_garok"],
   ["hb_garok", "hb_estrand"],
-  ["hb_southshore", "hb_estrand", [[51, 45], [52, 39], [57, 37], [62, 41], [66, 44], [65, 55], [63, 62]]]
+  ["hb_southshore", "hb_estrand", [[51, 45], [52, 39], [57, 37], [62, 41], [66, 44], [65, 55], [63, 62]]],
+  ["hb_tarren", "hb_alterac", [[57, 21.5], [55.5, 20]]],
+  ["hb_nethander", "hb_arathi", [[70, 47], [76, 51]]],
+  ["hb_durnholde", "hb_arathi", [[76, 47], [78, 53]]],
+  ["hb_southpoint", "hb_silverpine", [[15, 44.5]]]
  ],
  "enemies": {
   "hb_tidehunter": {"base": "murlocWarrior", "set": {"name": "Волнолов из племени Порванного Плавника"}},

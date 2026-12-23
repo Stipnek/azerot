@@ -73,7 +73,7 @@ try:
             # Nek'rosh's Gambit: guarded catapults
             k = 'wt_gambit'; J = json.dumps(k)
             I = lambda: T(page, 'return t.info(%s);' % J)
-            T(page, 't.prepare(%s,0,"wetlands","wt_dig",330000);' % J)
+            T(page, 't.prepare(%s,0,"wetlands_route","wt_dig",330000);' % J)
             T(page, 't.go(%s);' % J); settle(page, k); assert I()['state'] == 1, T(page, 'return t.why(%s);' % J)
             T(page, 't.go(%s);' % J); settle(page, k)
             i1 = I(); assert i1['count'] == 3 and len(i1['nodes']) == 3 and i1['at'] == 'wt_nekrosh', i1

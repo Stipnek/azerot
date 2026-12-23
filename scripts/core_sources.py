@@ -10,6 +10,7 @@ MAP_ASSETS = {
     'WESTFALL': 'westfall.png',
     'WETLANDS': 'wetlands.png',
     'DUSKWOOD': 'duskwood.png',
+    'CONTINENT': 'eastern-kingdoms.png',  # the world map
     'TIRISFAL': 'tirisfal-glades.png',
     'HILLSBRAD': 'hillsbrad.png',
     'ALTERAC': 'alterac.png',  # owner's art since 2026-12-11

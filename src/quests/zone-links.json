@@ -1,0 +1,13 @@
+{
+ "note": "Crossings between zones: pairs of places of the zone files. Without a way both places are the two sides of one border crossing (checked: the same spot of the world). With a way the road runs through lands without a zone file: points [Classic map, x %, y %] traced along the Classic roads, shown on the continent map; name \u2014 what the road passes.",
+ "links": [
+  {"places": ["westfall", "wf_elwynn"]},
+  {"places": ["ew_redridge", "rr_elwynn"]},
+  {"places": ["rr_duskwood", "dw_redridge"]},
+  {"places": ["wf_duskwood", "dw_westfall"]},
+  {"places": ["hb_alterac", "al_hillsbrad"]},
+  {"places": ["ew_stormwind", "wt_algaz"], "name": "Подземный поезд, Дун Морог, Лок Модан", "way": [["elwynn", 24, 30], ["dun-morogh", 55, 31], ["dun-morogh", 53, 35], ["dun-morogh", 47, 42], ["dun-morogh", 56, 48.5], ["dun-morogh", 62, 54.5], ["dun-morogh", 70, 53], ["dun-morogh", 78, 50], ["dun-morogh", 83, 41], ["dun-morogh", 84, 31], ["loch-modan", 19, 17], ["loch-modan", 25, 16], ["loch-modan", 25.5, 10]]},
+  {"places": ["wt_thandol", "hb_arathi"], "name": "Нагорье Арати", "way": [["arathi", 45.5, 85], ["arathi", 43, 72], ["arathi", 45.5, 59], ["arathi", 43, 55.5], ["arathi", 35, 53.5], ["arathi", 26.5, 50], ["arathi", 23.5, 43], ["arathi", 22, 31]]},
+  {"places": ["hb_silverpine", "tg_brill"], "name": "Серебряный бор", "way": [["silverpine", 62, 75], ["silverpine", 54, 73.5], ["silverpine", 53, 55], ["silverpine", 52, 38], ["silverpine", 49.5, 28], ["silverpine", 58, 11], ["silverpine", 67.5, 4]]}
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "zone": "duskwood",
- "map": {"key": "duskwood", "name": "Сумеречный лес", "short": "Сумеречный лес", "entry": "dw_town", "lv": "20–30", "icon": "🌫️", "wm": [41, 78], "intro": ["🌫️", "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье."]},
+ "map": {"key": "duskwood", "name": "Сумеречный лес", "short": "Сумеречный лес", "entry": "dw_town", "lv": "20–30", "icon": "🌫️", "wm": [43, 78], "intro": ["🌫️", "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье."]},
  "game": [
   {"k": "cl_watch1", "classic": 56, "need": [], "minLevel": 18, "new": true, "quest": {"t": "dw_town", "d": "dw_cemetery", "e": "dw_town", "npc": "Алтея Чернодрев", "goals": [{"count": 8, "enemy": "skeletalWarrior", "kind": "kill", "label": "Скелет-воин"}, {"count": 6, "enemy": "skeletalMage", "kind": "kill", "label": "Скелет-маг"}], "englishName": "The Night Watch", "classicId": 56, "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"name": "Ночной Дозор · 1", "place": "Кладбище Вороньего Холма", "level": 24, "size": 3, "type": "group", "enemies": ["skeletalWarrior", "skeletalMage"], "text": "Ночной Дозор · 1. Выполни цель и обратись к указанному персонажу.", "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти.", "enrage": {"after": 150, "every": 10, "step": 0.15}}},
   {"k": "cl_watch2", "classic": 57, "need": ["cl_watch1"], "minLevel": 18, "new": true, "quest": {"t": "dw_town", "d": "dw_cemetery", "e": "dw_town", "npc": "Алтея Чернодрев", "goals": [{"count": 10, "enemy": "skeletalFiend", "kind": "kill", "label": "Скелет-губитель"}, {"count": 10, "enemy": "skeletalHorror", "kind": "kill", "label": "Скелет-ужас"}], "englishName": "The Night Watch", "classicId": 57, "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"name": "Ночной Дозор · 2", "place": "Кладбище Вороньего Холма", "level": 26, "size": 3, "type": "group", "enemies": ["skeletalFiend", "skeletalHorror"], "text": "Ночной Дозор · 2. Выполни цель и обратись к указанному персонажу.", "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти.", "enrage": {"after": 150, "every": 10, "step": 0.15}}},
@@ -157,7 +157,9 @@
   "dw_sven": {"x": 7.5, "y": 34, "name": "Лагерь Свена", "label": "Свен", "lx": 0, "ly": -5, "z": "duskwood"},
   "dw_mary": {"x": 81, "y": 62, "name": "Дом Слепой Мэри", "label": "Мэри", "lx": 0, "ly": -5, "z": "duskwood"},
   "dw_tranquil": {"x": 80, "y": 70, "name": "Кладбище Тихих Садов", "label": "Тихие Сады", "lx": 0, "ly": -5, "z": "duskwood"},
-  "dw_forlorn": {"x": 16.5, "y": 33.5, "name": "Дом Морбента", "label": "Морбент", "lx": 0, "ly": -5, "z": "duskwood"}
+  "dw_forlorn": {"x": 16.5, "y": 33.5, "name": "Дом Морбента", "label": "Морбент", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_redridge": {"x": 96.3, "y": 6.6, "name": "Дорога в Красногорье", "label": "Красногорье ›", "lx": 0, "ly": -5, "edge": "right", "z": "duskwood"},
+  "dw_westfall": {"x": 6.6, "y": 63.4, "name": "Мост в Западный край", "label": "Западный край ›", "lx": 0, "ly": -5, "z": "duskwood"}
  },
  "roads": [
   ["dw_town", "dw_road", [[74, 52], [73, 55], [70, 57], [66, 58], [62, 60]]],
@@ -177,7 +179,10 @@
   ["dw_cemetery", "dw_forlorn"],
   ["dw_town", "dw_mary", [[74, 52], [75, 56], [77, 59]]],
   ["dw_mary", "dw_tranquil"],
-  ["dw_tranquil", "dw_hollow"]
+  ["dw_tranquil", "dw_hollow"],
+  ["dw_town", "dw_redridge", [[74, 44], [73.5, 38], [73, 30], [74, 23], [79, 20], [87, 16], [92, 11]]],
+  ["dw_raven", "dw_westfall", [[20, 59], [13, 61.5]]],
+  ["dw_cross", "dw_westfall", [[38, 62], [30, 59], [24, 57.5], [13, 61.5]]]
  ],
  "enemies": {
   "carrionRecluse": {"base": "pygmyVenomSpider", "set": {"name": "Падальщик-отшельник"}},

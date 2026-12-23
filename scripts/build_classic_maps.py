@@ -28,6 +28,8 @@ TARGETS = {
     'Wetlands': 'wetlands.png', 'Tirisfal': 'tirisfal-glades.png', 'Hilsbrad': 'hillsbrad.png', 'Alterac': 'alterac.png',
     'LochModan': 'loch-modan.png', 'Arathi': 'arathi.png', 'Silverpine': 'silverpine.png', 'DunMorogh': 'dun-morogh.png',
 }
+# The continent map (WorldMap/Azeroth, no overlays), cut to the land: 334x668, a 1:2 strip for the phone window of the world map.
+CONTINENT, CONTINENT_FILE, CONTINENT_LEFT, CONTINENT_WIDTH = 'Azeroth', 'eastern-kingdoms.png', 331, 334
 WIDTH, HEIGHT, TILE = 1002, 668, 256
 
 
@@ -44,13 +46,14 @@ def build(textures, zone):
     canvas = Image.new('RGBA', (TILE * 4, TILE * 3))
     for i in range(12):
         canvas.alpha_composite(tile(f'{zone}{i + 1}'), ((i % 4) * TILE, (i // 4) * TILE))
-    for name, w, h, x, y in json.loads(OVERLAYS.read_text(encoding='utf-8'))[zone]:
+    for name, w, h, x, y in [] if zone == CONTINENT else json.loads(OVERLAYS.read_text(encoding='utf-8'))[zone]:
         across = math.ceil(w / TILE)
         for j in range(math.ceil(h / TILE)):
             for k in range(across):
                 canvas.alpha_composite(tile(f'{name}{j * across + k + 1}'), (x + k * TILE, y + j * TILE))
-    out = ROOT / 'src' / 'assets' / TARGETS[zone]
-    canvas.crop((0, 0, WIDTH, HEIGHT)).convert('RGB').save(out, optimize=True)
+    out = ROOT / 'src' / 'assets' / (CONTINENT_FILE if zone == CONTINENT else TARGETS[zone])
+    box = (CONTINENT_LEFT, 0, CONTINENT_LEFT + CONTINENT_WIDTH, HEIGHT) if zone == CONTINENT else (0, 0, WIDTH, HEIGHT)
+    canvas.crop(box).convert('RGB').save(out, optimize=True)
     print('built', out.relative_to(ROOT))
 
 
@@ -59,5 +62,5 @@ if __name__ == '__main__':
     ap.add_argument('--textures', required=True, help='checkout of Gethe/wow-ui-textures, branch classic')
     ap.add_argument('zones', nargs='*', help='Classic folder names (default: all)')
     args = ap.parse_args()
-    for z in args.zones or TARGETS:
+    for z in args.zones or [*TARGETS, CONTINENT]:
         build(args.textures, z)
