@@ -173,7 +173,10 @@
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
   const VENDOR_PRICES = { stone: 100, items: { 1433: 72, 1427: 147 } };
-  function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; return 0; }
+  function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; const food = vendorFood(id); return food ? food.buy[1] : 0; }
+  /* Еда и вода (владелец 2026-12-23): пачка и цена Classic (src/quests/vendor-food.json), как в Classic — по пять штук. */
+  function vendorFood(id) { return gearItems.find(function (i) { return i.id === id && Array.isArray(i.buy); }) || null; }
+  function vendorUsable(hero, item) { return item.kind === 'food' ? (item.requiredLevel || 1) <= hLevel('me') : canEquipQuestGear(hero, item); }
   function vendorFailure(message) { return { ok: false, message: message }; }
   function finishVendorPurchase() {
     let persisted = false;
@@ -186,9 +189,9 @@
     if (vendorSavePending) return vendorFailure('Сначала сохраните предыдущую операцию.');
     const item = gearItems.find(function (entry) { return entry.id === id; }), price = vendorItemPrice(id);
     if (!item || !Number.isSafeInteger(price) || price <= 0) return vendorFailure('Этот предмет не продаётся.');
-    if (!canEquipQuestGear(hero, item)) return vendorFailure('Этот предмет не подходит вашему классу.');
+    if (!vendorUsable(hero, item)) return vendorFailure(item.kind === 'food' ? 'Нужен уровень ' + item.requiredLevel + '.' : 'Этот предмет не подходит вашему классу.');
     if (!Number.isSafeInteger(S.money) || S.money < price) return vendorFailure('Недостаточно денег.');
-    if (!addInventoryItem(hero, id, 1)) return vendorFailure('Не удалось добавить предмет в сумку.');
+    if (!addInventoryItem(hero, id, item.buy ? item.buy[0] : 1)) return vendorFailure('Не удалось добавить предмет в сумку.');
     S.money -= price;
     return finishVendorPurchase();
   }
@@ -221,8 +224,9 @@
   function vendorStock(hero) {
     if (vendorTab === 'equipment') {
       const order = ['head','neck','shoulder','back','chest','wrist','hands','waist','legs','feet','finger','trinket','mainhand','offhand','ranged'];
-      return gearItems.filter(function (entry) { return vendorItemPrice(entry.id) > 0 && canEquipQuestGear(hero, entry); }).sort(function (x, y) { return order.indexOf(x.slot) - order.indexOf(y.slot) || (x.requiredLevel || 1) - (y.requiredLevel || 1) || x.id - y.id; })
-        .map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; });
+      return gearItems.filter(function (entry) { return vendorItemPrice(entry.id) > 0 && !entry.buy && canEquipQuestGear(hero, entry); }).sort(function (x, y) { return order.indexOf(x.slot) - order.indexOf(y.slot) || (x.requiredLevel || 1) - (y.requiredLevel || 1) || x.id - y.id; })
+        .map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; })
+        .concat(['health', 'mana'].map(mealBest).filter(Boolean).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: item.buy[1], count: item.buy[0], act: 'buy' }; }));
     }
     if (vendorTab === 'stones') return [1, 10, 50].map(function (q) { return { key: 's' + q, stones: q, name: (q === 1 ? 'Камень призыва' : 'Камни призыва ×' + q), color: '#1eff00', price: VENDOR_PRICES.stone * q, count: q, act: 'stones' }; });
     return gearItems.filter(function (i) { return i.price > 0 && bagItemCount(hero, i) > 0; })
@@ -264,7 +268,7 @@
     const hero = S.hero, F = ELITE_FRAME, frame = vendorDialog.querySelector('.az-mf'), grid = frame.querySelector('.az-mf-items');
     const rows = vendorStock(hero), pages = Math.max(1, Math.ceil(rows.length / MF_PER_PAGE)), page = vendorPage[vendorTab] = Math.max(0, Math.min(pages - 1, vendorPage[vendorTab] || 0));
     rows.slice(page * MF_PER_PAGE, page * MF_PER_PAGE + MF_PER_PAGE).forEach(function (row, n) {
-      const x = 24 + (n % 2) * 165, y = 80 + Math.floor(n / 2) * 52, item = row.item, red = item && (item.requiredLevel > hLevel('me') || !canEquipQuestGear(hero, item)) && row.act === 'buy';
+      const x = 24 + (n % 2) * 165, y = 80 + Math.floor(n / 2) * 52, item = row.item, red = item && (item.requiredLevel > hLevel('me') || !vendorUsable(hero, item)) && row.act === 'buy';
       const cell = document.createElement('div'); cell.className = 'az-mf-item'; cell.style.left = x + 'px'; cell.style.top = y + 'px';
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'az-mf-slot' + (red ? ' red' : ''); btn.setAttribute('aria-pressed', String(vendorTip === row.key));
       btn.setAttribute('aria-label', row.name + ', ' + moneyTxt(row.price) + (red ? ', нельзя надеть' : ''));
@@ -289,8 +293,8 @@
           const num = document.createElement('span'); num.className = 'az-mf-qn'; num.textContent = qty + ' из ' + row.count;
           q.append(dec, num, inc, all); tip.append(q);
         }
-        go.innerHTML = (row.act === 'sell' ? 'Продать' + (qty > 1 ? ' ' + qty + ' шт.' : '') + ' за ' : 'Купить за ') + moneyHtml(row.price * qty);
-        go.disabled = vendorSavePending || (row.act !== 'sell' && S.money < row.price) || (row.act === 'buy' && !canEquipQuestGear(hero, item));
+        go.innerHTML = (row.act === 'sell' ? 'Продать' + (qty > 1 ? ' ' + qty + ' шт.' : '') + ' за ' : 'Купить' + (row.count > 1 && row.act === 'buy' ? ' ' + row.count + ' шт.' : '') + ' за ') + moneyHtml(row.price * qty);
+        go.disabled = vendorSavePending || (row.act !== 'sell' && S.money < row.price) || (row.act === 'buy' && !vendorUsable(hero, item));
         tip.append(go);
         tip.style.top = Math.min(y, 250) + 'px'; tip.style.left = (n % 2 ? 22 : 174) + 'px';
         frame.append(tip);
@@ -323,7 +327,7 @@
     frame.querySelector('.az-mf-left').textContent='Камни призыва: '+(tavOf()?.st||0);
     frame.querySelector('.az-mf-money').innerHTML=moneyHtml(S.money);
     const tabs=frame.querySelector('.az-mf-tabs');
-    for(const entry of [['equipment','Экипировка'],['stones','Камни призыва'],['sale','Продажа']]){
+    for(const entry of [['equipment','Товары'],['stones','Камни призыва'],['sale','Продажа']]){
       const b=gearButton(entry[1],function(){vendorTab=entry[0];vendorTip=null;vendorRender('');});b.className='az-mf-tab';b.id='vendor-tab-'+entry[0];b.setAttribute('role','tab');b.setAttribute('aria-selected',String(vendorTab===entry[0]));
       b.style.backgroundImage='url('+(vendorTab===entry[0]?F.tabOn:F.tabOff)+')';tabs.append(b);
     }

@@ -37,11 +37,16 @@
     const from = MAGE_TRAINER.find(function (r) { return r[0] === 'conjurewater'; })[1];
     return party.some(function (p) { return p.cls === 'mage' && p.level >= from; });
   }
-  function dungeonRests(dk, party) { return DUNGEONS[dk].rests + (hasWaterMage(party) ? 1 : 0); }
-  /* Помощь отряду между комнатами (владелец 2026-12-08, 2026-12-23): жрец и паладин воскрешают павших, жрец лечит живых до 100%, паладин не лечит.
+  /* Второй отдых — всем (владелец 2026-12-23: «другие должны соответствовать… мага не берёшь — не проходишь, это тупо»): маг кормит и поит отряд
+     бесплатно, без мага — еда и вода из сумки, по одной на героя, вода — тем, у кого есть мана. supplies — запас из сумки ({ items: [[id, штук]] })
+     или null; больше одного лишнего отдыха не бывает. */
+  function dungeonRests(dk, party, supplies) { return DUNGEONS[dk].rests + (hasWaterMage(party) || supplies ? 1 : 0); }
+  function dungeonMeals(party) { return { food: party.length, water: party.filter(function (p) { return CLASSIC.mana(p.cls, p.level, 0) > 0; }).length }; }
+  /* Помощь отряду между комнатами (владелец 2026-12-08, 2026-12-23): жрец и паладин воскрешают павших, жрец, друид и паладин лечат живых до 100%.
      Порядок: живые уже восстановились (RECOVERY); затем воскрешения за ману — ранг Classic по уровню (redemption, resurrection в classic-spells.json),
      павший встаёт с его здоровьем и маной; первыми поднимают тех, кто сам воскрешает (жреца раньше паладина), воскрешает тот, чей ранг даёт больше
-     здоровья; последним — лечение жреца. Не хватило маны — павший лежит до отдыха. carry меняется на месте; возвращает, кто что сделал. */
+     здоровья; последним — лечение. Не хватило маны — павший лежит до отдыха. carry меняется на месте; возвращает, кто что сделал. */
+  const AID_HEALERS = Object.freeze(['priest', 'druid', 'paladin']);
   const RESURRECT = Object.freeze({ priest: 'resurrection', paladin: 'redemption' });
   function partyAid(heroes, carry) {
     const did = [], up = function (i) { return carry[i].hp > 0; }, order = ['priest', 'paladin'];
@@ -62,16 +67,16 @@
       c.hp = Math.min(c.maxHp, r.hp); c.mana = c.maxMana ? Math.min(c.maxMana, r.mana * heroes[i].manaUnit) : 0;
       did.push({ act: 'raise', spell: r.name, by: by, target: i });
     });
-    const healer = all.find(function (i) { return up(i) && heroes[i].cls === 'priest'; });
+    const healer = all.filter(function (i) { return up(i) && AID_HEALERS.indexOf(heroes[i].cls) !== -1; }).sort(function (a, b) { return (heroes[b].role === 'heal') - (heroes[a].role === 'heal') || AID_HEALERS.indexOf(heroes[a].cls) - AID_HEALERS.indexOf(heroes[b].cls); })[0];
     if (healer !== undefined && carry.some(function (c) { return c.hp > 0 && c.hp < c.maxHp; })) {
       carry.forEach(function (c) { if (c.hp > 0) c.hp = c.maxHp; });
       did.push({ act: 'heal', by: healer });
     }
     return did;
   }
-  function newRun(dk, party, main, level, seed) {
-    const D = DUNGEONS[dk], rests = dungeonRests(dk, party);
-    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0 };
+  function newRun(dk, party, main, level, seed, supplies) {
+    const D = DUNGEONS[dk], own = hasWaterMage(party) ? null : supplies || null, rests = dungeonRests(dk, party, own);
+    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, supplies: own, /* еда и вода из сумки: used — съедены на отдыхе */ carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0 };
   }
   function roomKey(run) { return run.rooms[run.idx]; }
   function startRoom(run, seed) {
@@ -108,6 +113,7 @@
   }
   function restRun(run) {
     if (run.rests <= 0 || !run.carry) return false;
+    if (run.supplies && run.rests === 1) run.supplies.used = true; /* сначала обычный отдых, запас из сумки — последним */
     run.rests--; run.usedRest++;
     run.carry = run.carry.map(function (x) { return { hp: x.maxHp, maxHp: x.maxHp, mana: x.maxMana, maxMana: x.maxMana, lastStandUsed: false, soulstoneUsed: false, felDomUsed: false, iceBlockUsed: false, evocUsed: false, sacrificed: !!x.sacrificed }; }); /* отдых обновляет «Ни шагу назад» (владелец, 27 ноября), камень души и Господство Скверны (то же правило, Э7); бафф жертвы держится весь заход */
     return true;

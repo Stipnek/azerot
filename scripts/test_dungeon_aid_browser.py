@@ -12,9 +12,9 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/dungeon-aid'); out.mkdir(parents=True, exist_ok=True)
-def hero(party):
-    return {'id': 'da-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'] + party, 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
-            'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+def hero(party, **o):
+    return dict({'id': 'da-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'] + party, 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
+            'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **o)
 # __starts: health at the start of each fight of the party of four (the screens also make one-hero battles to read numbers).
 # Enemies of every room die at the first blow; `lost` — indexes of the heroes who end the room dead.
 SHORT = """(lost)=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];
@@ -23,12 +23,13 @@ B.endRoom=function(run,st){st.heroes.forEach((h,i)=>{h.hp=lost.includes(i)?0:Mat
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(); errors = []
-        def room(party, lost, shot):
+        def room(party, lost, shot, before=None, **o):
             pg = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page()
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
-            pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(24)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:true}))}", {'k': KEY, 'h': hero(party)})
+            pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(24)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:true}))}", {'k': KEY, 'h': hero(party, **o)})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').wait_for(timeout=20000)
+            if before: before(pg)
             pg.locator('#bnav [data-tab="map"]').click(); pg.evaluate(SHORT, lost)
             pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for()
             meta = ' '.join(lobby.locator('.az-dm-meta').text_content().split()); pg.screenshot(path=str(out / (shot + '-lobby.png')))
@@ -45,9 +46,21 @@ try:
         pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===2', timeout=30000)
         assert all(x > 0 for x in pg.evaluate('()=>window.__starts[1]')), 'everybody fights the next room'
         pg, meta, aid = room(['paladin'], [0], 'paladin')
-        assert '1 полный отдых' in meta and 'Искупление' in aid and 'лечит' not in aid, aid
+        assert '1 полный отдых' in meta and 'Искупление' in aid and 'лечит отряд до 100%' in aid, aid
         pg, meta, aid = room(['rogue'], [1], 'nobody')
-        assert aid == '', aid
+        assert aid == '' and '1 полный отдых' in meta, (aid, meta)
+        # no mage: bread and water from the merchant are the second rest, eaten only when it is taken
+        SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
+        def shop(pg):
+            pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu button', has_text='Торговец').first.click()
+            for n in ('Дворфийский мягкий сыр', 'Ледяное молоко'):
+                pg.locator('.az-mf-item', has_text=n).locator('.az-mf-slot').click(); pg.screenshot(path=str(out / 'vendor.png'))
+                go = pg.locator('.az-mf-tip .az-mf-btn'); assert 'Купить 5 шт.' in go.inner_text(), go.inner_text(); go.click()
+            pg.screenshot(path=str(out / 'vendor-bought.png')); assert pg.evaluate(SAVED) == [{'422': 5, '1179': 5}, 375], pg.evaluate(SAVED); pg.locator('.az-mf-close').click()
+        pg, meta, aid = room(['rogue', 'warlock'], [1], 'bag', shop, money=1000)
+        assert '2 полных отдыха' in meta and 'С едой из сумки' in meta, meta
+        rest = pg.locator('#rrest'); rest.click(); assert pg.evaluate(SAVED)[0]['422'] == 5 and 'с едой из сумки' in rest.inner_text(), rest.inner_text()
+        pg.screenshot(path=str(out / 'bag-rest.png')); rest.click(); left = pg.evaluate(SAVED)[0]; assert (left['422'], left['1179']) == (2, 4) and rest.is_disabled(), left
         assert not errors, errors
         b.close()
 finally:
