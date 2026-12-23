@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azerot — демо эффектов умений</title>
+<style>
+html,body{margin:0;background:#0b0907;height:100%;color:#f3e6c8;font:15px 'PT Sans',system-ui,sans-serif}
+#wrap{position:relative;margin:0 auto;aspect-ratio:412/915;height:min(100dvh,calc(100vw*915/412))}
+canvas{display:block;width:100%;height:100%}
+nav{position:absolute;inset:0 0 auto 0;display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+button{min-height:34px;padding:4px 9px;border:1px solid #7a5a24;border-radius:6px;background:rgba(24,17,10,.88);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+button[aria-pressed=true]{background:#c9a04a;color:#1a1208}
+button:focus-visible{outline:2px solid #ffd75e}
+</style></head><body><div id="wrap"><canvas id="c"></canvas><nav id="nav" aria-label="Показ"></nav></div>
+<script src="spell-fx.js"></script>
+<script>
+/* Демо эффектов умений (не код игры). Места, размеры портретов и плашка — как в бою игры на телефоне 412×915 (script-06/130, снято с
+   настоящего экрана 5 на 5: круг 64 px). Запуск: из корня репозитория python3 -m http.server, открыть /docs/demos/battle-fx/skills.html.
+   ?reel=mage — сразу нужный показ, ?rec=1 — кадры по вызову frame(dt) для записи видео. */
+const Q = new URLSearchParams(location.search), W = 412, H = 915, cv = document.getElementById('c'), dpr = Q.get('rec') ? 2 : Math.min(2, devicePixelRatio || 1);
+cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d');
+const ASSETS = window.DEMO_ASSETS || null, icons = {};
+const icon = n => { if (!icons[n]) { const i = icons[n] = new Image(); i.src = ASSETS ? ASSETS[n] : '../../../src/assets/icons/' + n + '.jpg'; } return icons[n]; };
+const BG = new Image(); BG.src = ASSETS ? ASSETS.bg : '../../../src/assets/elwynn.webp'; /* фон боя в игре — карта зоны */
+const CLS = { warrior: ['#c79c6e', 'Вариан'], paladin: ['#f58cba', 'Утер'], hunter: ['#abd473', 'Аллерия'], rogue: ['#fff569', 'Гаррет'], priest: ['#ffffff', 'Тиранда'], mage: ['#69ccf0', 'Джайна'], warlock: ['#9482c9', 'Нокс'], druid: ['#ff7d0a', 'Малфурион'] };
+const FOE = [['achievement_reputation_ogre', 'Воин из клана Дробящего Кулака'], ['achievement_reputation_murlocoracle', 'Мурлок-воин'], ['ability_hunter_pet_wolf', 'Лесной волк'], ['inv_misc_candle_01', 'Кобольд-вредитель'], ['inv_leather_a_03defias', 'Лиходей из Братства Справедливости']];
+const HP = [[206, 645], [91, 645], [321, 645], [148, 553], [264, 553]], FP = [[206, 425], [99, 425], [313, 425], [152, 318], [260, 318]];
+/* умение: [название, иконка, секунды каста (в показе короче игры), цели, цифра, школа цифры] */
+const S = {
+  heroic: ['Удар героя', 'ability_rogue_ambush', 0, 'f', 96], charge: ['Рывок', 'ability_warrior_charge', 0, 'f', 0], mortal: ['Смертельный удар', 'ability_warrior_savageblow', 0, 'f', 214], execute: ['Казнь', 'inv_sword_48', 0, 'f', 468, 1], whirlwind: ['Вихрь', 'ability_whirlwind', 0, 'all', 132], thunder: ['Удар грома', 'spell_nature_thunderclap', 0, 'all', 47],
+  judgement: ['Правосудие', 'spell_holy_righteousfury', 0, 'f', 121], hoj: ['Молот правосудия', 'spell_holy_sealofmight', 0, 'f', 0], consecrate: ['Освящение', 'spell_holy_innerfire', 0, 'all', 32], holylight: ['Свет небес', 'spell_holy_holybolt', 1.1, 'ally', 356], divshield: ['Божественный щит', 'spell_holy_divineintervention', 0, 'self', 0], hammer: ['Молот гнева', 'ability_thunderclap', .8, 'f', 304, 1],
+  aimed: ['Прицельный выстрел', 'inv_spear_07', 1.1, 'f', 287, 1], arcshot: ['Чародейский выстрел', 'ability_impalingbolt', 0, 'f', 118], multishot: ['Залп', 'ability_upgrademoonglaive', 0, 'all', 104], serpent: ['Укус змеи', 'ability_hunter_quickshot', 0, 'f', 0], volley: ['Град стрел', 'ability_marksmanship', .3, 'all', 38], freezetrap: ['Замораживающая ловушка', 'spell_frost_chainsofice', 0, 'f', 0],
+  sinister: ['Коварный удар', 'spell_shadow_ritualofsacrifice', 0, 'f', 108], backstab: ['Удар в спину', 'ability_backstab', 0, 'f', 246, 1], eviscerate: ['Потрошение', 'ability_rogue_eviscerate', 0, 'f', 312], cheapshot: ['Подлый трюк', 'ability_cheapshot', 0, 'f', 0], vanish: ['Исчезновение', 'ability_vanish', 0, 'self', 0], deadlypoison: ['Смертельный яд', 'ability_rogue_dualweild', 0, 'f', 34],
+  smiteh: ['Кара', 'spell_holy_holysmite', 1, 'f', 176], pws: ['Слово силы: Щит', 'spell_holy_powerwordshield', 0, 'ally', 0], prayer: ['Молитва исцеления', 'spell_holy_prayerofhealing02', 1.1, 'party', 188], mindblast: ['Взрыв разума', 'spell_shadow_unholyfrenzy', .9, 'f', 231], mindflay: ['Пытка разума', 'spell_shadow_siphonmana', 0, 'f', 57], pscream: ['Ментальный крик', 'spell_shadow_psychicscream', 0, 'all', 0],
+  fireball: ['Огненный шар', 'spell_fire_flamebolt', 1.1, 'f', 268], frostbolt: ['Ледяная стрела', 'spell_frost_frostbolt02', 1, 'f', 402, 1], frostnova: ['Кольцо льда', 'spell_frost_frostnova', 0, 'all', 41], missiles: ['Чародейские снаряды', 'spell_nature_starfall', .3, 'f', 62], blizzard: ['Снежная буря', 'spell_frost_icestorm', .3, 'all', 36], polymorph: ['Превращение', 'spell_nature_polymorph', 1, 'f', 0],
+  shadowbolt: ['Стрела Тьмы', 'spell_shadow_shadowbolt', 1.1, 'f', 274], corruption: ['Порча', 'spell_shadow_abominationexplosion', .8, 'f', 0], drainlife: ['Похищение жизни', 'spell_shadow_lifedrain02', 0, 'f', 48], immolate: ['Жертвенный огонь', 'spell_fire_immolation', .9, 'f', 92], rainfire: ['Огненный ливень', 'spell_shadow_rainoffire', .3, 'all', 54], deathcoil: ['Лик смерти', 'spell_shadow_deathcoil', 0, 'f', 143],
+  wrath: ['Гнев', 'spell_nature_abolishmagic', .9, 'f', 152], starfire: ['Звездный огонь', 'spell_arcane_starfire', 1.2, 'f', 388, 1], entangle: ['Гнев деревьев', 'spell_nature_stranglevines', .9, 'f', 0], htouch: ['Целительное прикосновение', 'spell_nature_healingtouch', 1.1, 'ally', 412], maul: ['Трепка', 'ability_druid_maul', 0, 'f', 167], hurricane: ['Гроза', 'spell_nature_cyclone', .3, 'all', 44]
+};
+const DOT = { fireball: 'fire', serpent: 'poison', deadlypoison: 'poison', corruption: 'shadow', immolate: 'fire' }, DOTN = { fire: 14, poison: 21, shadow: 33 };
+const REELS = {
+  schools: { name: 'Школы', heroes: ['mage', 'paladin', 'druid', 'warlock', 'warrior'], foes: 3, list: [['mage', 'fireball', 'Огонь'], ['mage', 'frostbolt', 'Лёд'], ['mage', 'missiles', 'Тайная магия'], ['warlock', 'shadowbolt', 'Тьма'], ['paladin', 'holylight', 'Свет'], ['druid', 'wrath', 'Природа'], ['warrior', 'mortal', 'Физический удар']] },
+  party: { name: 'Бой 5 на 5', heroes: ['warrior', 'rogue', 'mage', 'priest', 'warlock'], foes: 5, party: 1, list: [['warrior', 'thunder'], ['foe0', 'hit'], ['mage', 'blizzard'], ['rogue', 'eviscerate'], ['foe3', 'bolt'], ['priest', 'prayer'], ['warlock', 'rainfire'], ['foe1', 'hit'], ['mage', 'fireball'], ['warlock', 'shadowbolt'], ['warrior', 'whirlwind'], ['priest', 'pws'], ['mage', 'frostnova']] }
+};
+const RU = { warrior: 'Воин', paladin: 'Паладин', hunter: 'Охотник', rogue: 'Разбойник', priest: 'Жрец', mage: 'Маг', warlock: 'Чернокнижник', druid: 'Друид' };
+const LIST = { warrior: 'charge mortal thunder whirlwind execute heroic', paladin: 'judgement hoj consecrate holylight divshield hammer', hunter: 'arcshot serpent multishot freezetrap volley aimed', rogue: 'sinister cheapshot deadlypoison eviscerate vanish backstab', priest: 'smiteh pws prayer mindblast mindflay pscream', mage: 'fireball frostbolt missiles frostnova blizzard polymorph', warlock: 'corruption immolate shadowbolt drainlife rainfire deathcoil', druid: 'wrath entangle hurricane htouch maul starfire' };
+for (const c in LIST) REELS[c] = { name: RU[c], heroes: [c, c === 'warrior' ? 'paladin' : 'warrior', c === 'priest' ? 'mage' : 'priest'], foes: 3, list: LIST[c].split(' ').map(s => [c, s]) };
+const ENEMY = { hit: ['Атака', 'ability_meleedamage'], bolt: ['Огненная стрела', 'spell_fire_firebolt'] };
+
+let U = {}, reel = null, reelId = '', nums = [], todo = [], clock = 0, end = 0, banner = null, note = '', casts = {};
+const fx = createSpellFx(id => { const u = U[id]; return { id, x: u.x + u.dx, y: u.y + u.dy, r: u.r }; });
+/* рецепты врагов — те же детали, что у героев */
+fx.skills.hit = { melee: 1, hit: 'phys', mark: fx.skills.heroic.mark }; fx.skills.bolt = { cast: 'fire', missile: 'fire', size: 10, hit: 'fire' };
+const at = (t, fn) => todo.push([t, fn]);
+function start(id) {
+  reelId = REELS[id] ? id : 'schools'; reel = REELS[reelId]; U = {}; nums = []; todo = []; clock = 0; banner = null; note = ''; casts = {}; fx.clear(); fx.density = reel.party ? .6 : 1; fx.k = reel.party ? .85 : 1;
+  reel.heroes.forEach((c, i) => { U[c] = { id: c, cls: c, name: CLS[c][1], col: CLS[c][0], ic: 'classicon_' + c, x: HP[i][0], y: HP[i][1], r: 32, mp: !/warrior|rogue/.test(c), hp: i ? .92 : .7 }; });
+  for (let i = 0; i < reel.foes; i++) U['foe' + i] = { id: 'foe' + i, foe: 1, name: FOE[i][1], col: '#d8402f', ic: FOE[i][0], x: FP[i][0], y: FP[i][1], r: 32, hp: 1 };
+  for (const k in U) Object.assign(U[k], { dx: 0, dy: 0, flash: 0, sheep: 0, fade: 0 });
+  let t = .5; reel.list.forEach((x, i) => { t = turn(t, x[0], x[1], i, x[2]); }); end = t + .7;
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === reelId));
+}
+function turn(t, who, id, i, label) {
+  const foe = who.startsWith('foe'), s = foe ? [ENEMY[id][0], ENEMY[id][1], id === 'bolt' ? .9 : 0, 'f', id === 'bolt' ? 74 : 58] : S[id], R = fx.skills[id], foes = Object.keys(U).filter(k => U[k].foe), allies = reel.heroes.filter(h => h !== who);
+  const one = reel.party ? foes[[0, 2, 1, 4, 3][i % 5]] : foes[i % foes.length], tg = foe ? [reel.heroes[id === 'bolt' ? 1 : 0]] : s[3] === 'all' ? foes : s[3] === 'ally' ? [reel.party ? 'warrior' : allies[0]] : s[3] === 'party' ? reel.heroes : s[3] === 'self' ? [who] : [one];
+  const heal = !foe && /ally|party/.test(s[3]), sec = s[2] || 0, lead = sec || .35, chan = R.beam || R.rain ? 1.9 : 0;
+  at(t, () => { note = label || ''; banner = { who, name: s[0], ic: s[1], to: tg.length > 2 ? tg.length + (tg.length > 4 ? ' целей' : ' цели') : U[tg[0]].name }; if (sec) { fx.cast(who, id, sec); casts[who] = { t: 0, sec, name: s[0], ic: s[1] }; } if (R.melee) U[who].go = { t: 0, to: tg, stay: R.stay, d: .3, lead, back: R.behind, rush: R.rush }; });
+  at(t + lead, () => { const u = U[who], dots = []; if (id === 'vanish') { u.fade = 1.5; } if (R.stay) u.spin = .5;
+    fx.release(id, who, tg, { crit: !!s[5], sec: chan, onHit(q, n) { const b = U[q]; if (!heal && !u.foe || foe) { b.flash = 1; b.kick = s[5] ? 1.6 : 1; } if (s[4]) num(b, Math.round(s[4] * (.92 + Math.random() * .16)), heal ? 'heal' : foe ? 'hurt' : 'skill', s[5]); if (id === 'polymorph') { b.sheep = 1.7; } if (id === 'drainlife') num(u, 46, 'heal'); b.hp = Math.max(.12, Math.min(1, b.hp + (heal ? .2 : s[4] ? -.05 * (s[5] ? 2 : 1) : 0))); } });
+    if (DOT[id]) for (let j = 1; j <= 2; j++) at(clock + .75 + j * .55, () => tg.forEach(q => { fx.tick(q, DOT[id] === 'poison' ? 'poison' : DOT[id]); num(U[q], DOTN[DOT[id]], 'tick'); })); });
+  return t + lead + (chan || (reel.party ? 1.2 : 1.45)) + (chan ? .35 : 0) + (/polymorph|frostnova|divshield|pws|entangle|vanish/.test(id) && !reel.party ? .5 : 0);
+}
+function num(u, v, kind, crit) { nums.push({ x: u.x + u.dx + (crit ? 0 : ((u.n = (u.n || 0) + 1) % 3 - 1) * 19), y: u.y + u.dy - 10, v: (kind === 'heal' ? '+' : kind === 'hurt' ? '−' : '') + v, kind, crit, t: 0, life: 1.05 }); }
+function update(dt) {
+  clock += dt; const due = todo.filter(x => x[0] <= clock); todo = todo.filter(x => x[0] > clock); due.forEach(x => x[1]()); fx.step(dt);
+  for (const k in casts) if ((casts[k].t += dt) >= casts[k].sec) delete casts[k];
+  nums.forEach(n => { n.t += dt; }); nums = nums.filter(n => n.t < n.life); if (banner) banner.t = (banner.t || 0) + dt;
+  for (const k in U) { const u = U[k]; u.flash = Math.max(0, u.flash - dt * 4); u.sheep = Math.max(0, u.sheep - dt); u.fade = Math.max(0, u.fade - dt); u.spin = Math.max(0, (u.spin || 0) - dt); u.kick = Math.max(0, (u.kick || 0) - dt * 5); u.dx = u.dy = 0;
+    if (u.go) { const o = u.go, n = o.to.length, b = { x: o.to.reduce((s, q) => s + U[q].x, 0) / n, y: o.to.reduce((s, q) => s + U[q].y, 0) / n }; o.t += dt; const arrive = o.lead, hold = o.stay ? .62 : o.back ? .4 : .16, leave = arrive + hold, k1 = Math.min(1, o.t / arrive), k2 = Math.max(0, Math.min(1, (o.t - leave) / .3)), e = (o.back ? k1 * k1 * (3 - 2 * k1) : k1 * k1 * k1) * (1 - k2 * k2 * (3 - 2 * k2)), d = Math.hypot(b.x - u.x, b.y - u.y), near = o.back ? 1 : Math.max(0, d - (o.stay ? 78 : 54)) / d;
+      u.dx = (b.x - u.x) * near * e + (o.back ? Math.sin(e * Math.PI) * 64 * (b.x < W / 2 ? 1 : -1) : 0); u.dy = (b.y - (o.back ? 66 : 0) - u.y) * near * e; u.fadeGo = o.back ? Math.sin(e * Math.PI) * .6 : 0; if (o.rush && k1 < 1 && k1 > .25) fx.tick(u.id, 'phys'); if (k2 >= 1) u.go = null; } }
+  if (clock > end) start(reelId);
+}
+function disc(im, x, y, r) { g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip(); if (im.complete && im.naturalWidth) g.drawImage(im, x - r, y - r, r * 2, r * 2); g.restore(); }
+function bar(x, y, w, h, k, a, b) { g.fillStyle = '#0a0805'; g.beginPath(); g.roundRect(x - 1, y - 1, w + 2, h + 2, 3); g.fill(); const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.beginPath(); g.roundRect(x, y, w * k, h, 2); g.fill(); }
+function token(u) {
+  const j = u.kick ? Math.sin(u.kick * 14) * 5 * u.kick : 0, x = u.x + u.dx + j, y = u.y + u.dy, r = u.r; g.save(); g.globalAlpha = 1 - Math.min(.68, u.fade ? .68 : u.fadeGo || 0);
+  g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, y + r + 4, r * .9, 6, 0, 0, 7); g.fill();
+  if (u.spin) { g.translate(x, y); g.scale(Math.cos(u.spin * 25), 1); g.translate(-x, -y); }
+  disc(icon(u.sheep ? 'spell_nature_polymorph' : u.ic), x, y, r); if (u.flash) { g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,240,220,' + u.flash * .28 + ')'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; }
+  g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.strokeStyle = u.col; g.lineWidth = 2.6; g.stroke();
+  g.restore(); g.save(); g.globalAlpha = 1 - Math.min(.68, u.fade ? .68 : 0); bar(x - 29, y - r - (u.mp ? 22 : 13), 58, 7, u.hp, '#3ee03e', '#0a7a0a'); if (u.mp) bar(x - 29, y - r - 11, 58, 4, .8, '#3a5cff', '#1420a0'); g.restore();
+}
+function text(s, x, y, size, col, o) { o = o || {}; g.font = (o.w || 700) + ' ' + size + "px 'Philosopher','PT Sans',system-ui,sans-serif"; g.textAlign = o.al || 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (o.st) { g.strokeStyle = 'rgba(0,0,0,.9)'; g.lineWidth = o.st; g.strokeText(s, x, y); } g.fillStyle = col; g.fillText(s, x, y); }
+function draw() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#0b0907'; g.fillRect(0, 0, W, H); g.save(); if (fx.shake > 0) g.translate((Math.random() - .5) * fx.shake * 26, (Math.random() - .5) * fx.shake * 26);
+  if (BG.complete && BG.naturalWidth) { const s = H * 1.25 / BG.height; g.drawImage(BG, W / 2 - BG.width * s * .47, -H * .16, BG.width * s, BG.height * s); } g.fillStyle = 'rgba(10,12,16,.56)'; g.fillRect(-20, -20, W + 40, H + 40);
+  fx.draw(g, 'under'); Object.values(U).sort((a, b) => (a.go ? 1 : 0) - (b.go ? 1 : 0) || a.y - b.y).forEach(token); fx.draw(g, 'over');
+  for (const n of nums) { const k = n.t / n.life, sz = (n.kind === 'tick' ? 14 : 21) * (n.crit ? 1.55 * (1 + Math.max(0, .5 - n.t * 4)) : 1); g.globalAlpha = Math.min(1, (1 - k) * 2.4); text(n.v, n.x, n.y - 30 - k * 44, sz, { skill: '#ffff00', heal: '#20ff20', hurt: '#ff2020', tick: '#ffff00' }[n.kind], { al: 'center', st: 4 }); } g.globalAlpha = 1; g.restore();
+  for (const k in casts) { const c = casts[k], u = U[k], x = u.x - 52, y = u.y + 44; g.fillStyle = 'rgba(8,6,4,.9)'; g.beginPath(); g.roundRect(x - 3, y - 3, 110, 21, 4); g.fill(); const q = g.createLinearGradient(0, y, 0, y + 15); q.addColorStop(0, '#ffd25a'); q.addColorStop(1, '#b06a08'); g.fillStyle = q; g.fillRect(x, y, 104 * Math.min(1, c.t / c.sec), 15); g.drawImage(icon(c.ic), x - 21, y - 3, 21, 21); text(c.name.length > 15 ? c.name.slice(0, 14) + '…' : c.name, x + 52, y + 8, 12, '#fff', { al: 'center', st: 3 }); }
+  if (banner) { const u = U[banner.who]; g.fillStyle = 'rgba(30,20,12,.94)'; g.strokeStyle = '#8a6a34'; g.lineWidth = 1; g.beginPath(); g.roundRect(8, 723, 396, 52, 7); g.fill(); g.stroke(); g.drawImage(icon(banner.ic), 20, 732, 34, 34); const nm = u.name.length > 14 ? u.name.slice(0, 10) + '…' : u.name; text(nm + ': ', 64, 741, 16, u.foe ? '#ff8b7a' : u.col); const nx = 64 + g.measureText(nm + ': ').width; let ns = 16; while (ns > 11 && (g.font = '700 ' + ns + "px 'Philosopher','PT Sans',system-ui,sans-serif", g.measureText('«' + banner.name + '»').width > 398 - nx)) ns -= .5; text('«' + banner.name + '»', nx, 741, ns, '#fff4d8'); text('Цель: ' + (banner.to.length > 34 ? banner.to.slice(0, 32) + '…' : banner.to), 64, 762, 13.5, '#cbb98f', { w: 400 }); }
+  text(reel.name + (note ? ' · ' + note : ''), W / 2, 812, 19, '#ffe9b0', { al: 'center', st: 4 });
+}
+const nav = document.getElementById('nav');
+if (Q.get('rec')) { nav.hidden = true; nav.style.display = 'none'; window.frame = dt => { update(dt); draw(); return cv.toDataURL('image/jpeg', .9); }; window.reelEnd = () => end; }
+else Object.keys(REELS).forEach(k => { const b = document.createElement('button'); b.dataset.r = k; b.textContent = REELS[k].name; b.onclick = () => start(k); nav.append(b); });
+Object.values(S).forEach(s => icon(s[1])); Object.values(ENEMY).forEach(s => icon(s[1])); FOE.forEach(f => icon(f[0])); Object.keys(CLS).forEach(c => icon('classicon_' + c)); /* заранее, чтобы не мигали */
+start(Q.get('reel') || 'schools');
+if (!Q.get('rec')) { let last = performance.now(); const loop = n => { update(Math.min(.05, (n - last) / 1000)); last = n; draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+</script></body></html>
