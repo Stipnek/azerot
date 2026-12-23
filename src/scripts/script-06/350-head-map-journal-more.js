@@ -153,7 +153,7 @@
   }
   function renderMore() { azMountZoneReset(); azMountTestHeroes();
     $('lv-val').textContent = S.level;
-    $('chk-allq').checked = S.allQ; $('chk-allspecs').checked = !!S.allSpecs; $('chk-amb').checked = !!S.ambTest; $('chk-comp').checked = S.compAll !== false; $('chk-snd').checked = S.sound !== false;
+    $('chk-allq').checked = S.allQ; $('chk-allspecs').checked = !!S.allSpecs; $('chk-amb').checked = !!S.ambTest; $('chk-comp').checked = S.compAll !== false; $('chk-snd').checked = S.sound !== false; $('chk-careful').checked = !!S.careful;
     const c = S.hero;
     renderHead();
   }
@@ -183,6 +183,7 @@
     if (ev.target.closest('#q-fight')) { questFight(); return; }
     if (ev.target.closest('#tosel')) { showSelect(); return; }
   });
+  $('chk-careful').addEventListener('change', function () { S.careful = $('chk-careful').checked; save(); }); /* soloPack (030) */
   $('chk-amb').addEventListener('change', function () { S.ambTest = $('chk-amb').checked; save(); });
   $('chk-comp').addEventListener('change', function () { S.compAll = $('chk-comp').checked; compFilter(); save(); if (S.tab === 'party') renderPrep(); });
   $('tav-give').addEventListener('click', function () { const t = tavOf(); if (t) { t.st += 200; save(); if (!$('tavsheet').hidden) tavRender(); } });

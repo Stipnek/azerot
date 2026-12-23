@@ -46,7 +46,7 @@
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved) {
       if (encOf(saved.enc)) S.enc = saved.enc;
-      S.auto = !!saved.auto; S.testClear = !!saved.testClear; S.allQ = !!saved.allQ; S.allSpecs = !!saved.allSpecs; S.ambTest = !!saved.ambTest; S.compAll = saved.compAll !== false; S.sound = saved.sound !== false;
+      S.auto = !!saved.auto; S.testClear = !!saved.testClear; S.allQ = !!saved.allQ; S.allSpecs = !!saved.allSpecs; S.ambTest = !!saved.ambTest; S.compAll = saved.compAll !== false; S.sound = saved.sound !== false; S.careful = !!saved.careful;
       if (Array.isArray(saved.chars)) S.chars = saved.chars.map(function (h) { const c = cleanChar(h); return c && withStarterKit(c, h); }).filter(Boolean); /* PLAY-18 */
       else if (saved.hero) { const c = cleanChar(Object.assign({}, saved.hero, { level: saved.level, party: saved.party, specs: saved.specs })); if (c) S.chars = [withStarterKit(c, saved.hero)]; }
       S.cur = S.chars.some(function (c) { return c.id === saved.cur; }) ? saved.cur : (S.chars[0] ? S.chars[0].id : null);
@@ -61,5 +61,5 @@
   function save() {
     if (typeof AZ_BK !== 'undefined' && AZ_BK.locked()) return false; /* фикстуры вырезают save() без модуля копий */
     if (S.hero) { S.hero.party = S.party.slice(); S.hero.specs = Object.assign({}, S.specs); S.hero.level = S.level; }
-    try { const data = JSON.stringify({ chars: S.chars, cur: S.cur, enc: S.enc, auto: S.auto, testClear: S.testClear, allQ: S.allQ, allSpecs: !!S.allSpecs, ambTest: !!S.ambTest, compAll: S.compAll !== false, sound: S.sound !== false }); if (typeof AZ_BK !== 'undefined') AZ_BK.write(KEY, data); else localStorage.setItem(KEY, data); return localStorage.getItem(KEY) === data; } catch (e) { return false; }
+    try { const data = JSON.stringify({ chars: S.chars, cur: S.cur, enc: S.enc, auto: S.auto, testClear: S.testClear, allQ: S.allQ, allSpecs: !!S.allSpecs, ambTest: !!S.ambTest, compAll: S.compAll !== false, sound: S.sound !== false, careful: !!S.careful }); if (typeof AZ_BK !== 'undefined') AZ_BK.write(KEY, data); else localStorage.setItem(KEY, data); return localStorage.getItem(KEY) === data; } catch (e) { return false; }
   }

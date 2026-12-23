@@ -75,6 +75,20 @@
      блокирует; парируют только оружием в руке. Страх — не оглушение. */
   function canDodge(u) { return !u.effects.some(function (f) { return f.kind === 'stun' && !f.fear; }); }
   function canParry(u) { return canDodge(u) && !(u.classic && (u.classic.form || !u.classic.main || disarmed(u))); }
+  /* Парирование ускоряет следующий удар того, кто парировал (Classic 1.12, VMaNGOS Unit::DealMeleeDamage, VICTIMSTATE_PARRY): таймер замаха
+     той руки, которая ударит раньше, — если до удара больше 60% времени замаха, минус 40%; если 20–60% — остаётся 20%; меньше — без изменений.
+     Белые удары героя считаются за ход целиком, поэтому выигранные секунды копятся по рукам (parryGain) и входят в его следующие белые
+     удары (autoAttack 130, classicHit). Место в замахе — от секунды удара врага (125); all — уже выигранное, чтобы два парирования подряд не
+     ускорили один замах дважды. Стреляющих (охотник) не касается: таймер выстрела — другой. */
+  const PARRY_HASTE = Object.freeze({ cut: 0.4, above: 0.6, floor: 0.2 });
+  function parryHaste(st, h) {
+    const c = h.classic; if (!c || !c.main || c.form || c.shoots) return;
+    const t = battleSec(st), g = h.parryGain || (h.parryGain = { main: 0, off: 0, all: { main: 0, off: 0 } }), k = swingSlowOf(h) / rogueHaste(h);
+    const at = function (hand) { const s = c[hand].speed * k; return { hand: hand, speed: s, left: s - (t + g.all[hand]) % s }; };
+    let w = at('main'); if (c.off) { const o = at('off'); if (o.left < w.left) w = o; }
+    const cut = w.left > PARRY_HASTE.above * w.speed ? PARRY_HASTE.cut * w.speed : Math.max(0, w.left - PARRY_HASTE.floor * w.speed);
+    g[w.hand] += cut; g.all[w.hand] += cut;
+  }
   /* A hero's physical blow on Classic numbers (design section 14). Auto-attack: the white swings of one turn (TURN_SECONDS / weapon
      speed), the off hand at half damage; an ability: one normalized blow. A hunter shoots with the ranged weapon and ranged attack
      power; cat and bear forms hit by level (CLASSIC.feralHit). The weapon's damage rolls between its minimum and maximum. */
@@ -91,8 +105,9 @@
     const normal = norm ? CLASSIC.NORMALIZED_SPEED[w ? w.type : 'unarmed'] : 0;
     if (c.form) { const speed = CLASSIC.FERAL_SPEED[c.form]; return (roll(CLASSIC.feralHit(h.level, c.form, ap, normal)) + druidFury(h)) * (auto ? CLASSIC.swingsPerTurn(speed) * haste : 1); }
     const blow = function (x) { return roll(CLASSIC.weaponHit(x, ap, norm)) * (auto ? CLASSIC.swingsPerTurn(x ? x.speed : CLASSIC.UNARMED.speed) * haste : 1); };
-    let amt = blow(w);
-    if (auto && !ranged && c.off && !opt.extra) amt += blow(c.off) * CLASSIC.OFF_HAND_DAMAGE * offHandMul(h); /* extra — лишний удар основной рукой (224) */
+    const pg = auto && !ranged && opt.parryGain && opt.secs > 0 ? opt.parryGain : null; /* секунды, выигранные парированием: доля сверх opt.secs */
+    let amt = blow(w) * (pg ? 1 + pg.main / opt.secs : 1);
+    if (auto && !ranged && c.off && !opt.extra) amt += blow(c.off) * (pg ? 1 + pg.off / opt.secs : 1) * CLASSIC.OFF_HAND_DAMAGE * offHandMul(h); /* extra — лишний удар основной рукой (224) */
     return amt;
   }
   /* STAT-01 Э4: удар умения воина с рангом Classic (CLASSIC_RESOURCE_RANKS, 060): «урон оружием плюс N» — удар оружием (со скоростью
@@ -146,7 +161,7 @@
       const pr = canParry(tgt) ? (tgt.parryBase || 0) + (deter ? deter.parry : 0) : 0;
       if (pr > 0 && st.rnd() < pr) {
         if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns;
-        hunterAvoided(tgt, 'parry'); rogueAvoided(st, tgt, 'parry');
+        parryHaste(st, tgt); hunterAvoided(tgt, 'parry'); rogueAvoided(st, tgt, 'parry');
         emit(st, {t:'dmg',src:src.id,tgt:tgt.id,amt:0,absorbed:0,crit:false,dot:false,auto:!!opt.auto,parry:true}); log(st,tgt.name+' парирует удар','good'); return 0;
       }
       const sblk = tgt.cls === 'warrior' ? tgt.effects.find(function (f) { return f.kind === 'sblock'; }) : null;

@@ -6,7 +6,7 @@
   const WARRIOR_CLASSIC = { parry: 0.05, parryLevel: 6, casters: ['mystic', 'hexer', 'summoner', 'smite'], recklessTaken: 1.2 }; /* Shield Bash interrupts spellcasters */
   const WARRIOR_PERMANENT = [
     { id: 'battleshout', kind: 'bshout', name: 'Боевой крик', icon: '📯', level: 1, desc: 'Сила атаки ближнего боя отряда +15…193 (ранг) на 2 мин; воин кричит в начале боя без ярости' },
-    { id: 'parry', kind: 'passive', name: 'Парирование', icon: '🤺', level: 6, desc: '5% шанс парировать удар ближнего боя; парирование открывает Реванш' }];
+    { id: 'parry', kind: 'passive', name: 'Парирование', icon: '🤺', level: 6, desc: '5% шанс парировать удар ближнего боя; парирование открывает Реванш и ускоряет следующий удар' }];
   /* Stances (owner 2026-11-28, option 2): no switching; the spec stands in its Classic stance, which gives only its own effects.
      Every trainer ability stays usable in any stance (adaptation). Defensive Stance is learned at 10, Berserker Stance at 30 (quest). */
   const WARRIOR_STANCES = {

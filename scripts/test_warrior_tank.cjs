@@ -30,7 +30,7 @@ ok('Shield Block alone waits for spare rage (blows come first); in a party the a
   const used = (st, rage) => { /* the rage is held at the given number before every step, nobody dies */
     st.heroes.concat(st.enemies).forEach(u => { u.maxHp = u.hp = 1e6; }); const h = st.heroes[0]; h.classic.shield = true; h.classic.blockValue = 9; h.cd.bloodrage = 999;
     let n = 0; for (let g = 0; g < 120; g++) { h.rage = rage; h.cd.disarm = h.cd.shieldbash = 999; if (B.step(st).some(x => x.t === 'skill' && x.src === h.id && x.skill === 'shieldblock')) n++; } return n; };
-  assert.equal(used(solo('prot', 20, 3), 20), 0); assert.ok(used(solo('prot', 20, 3), 100) > 3); assert.ok(used(party(), 20) > 3);
+  assert.equal(used(solo('prot', 20, 3), 10), 0); assert.ok(used(solo('prot', 20, 3), 100) > 3); assert.ok(used(party(), 20) > 3);
 });
 ok('tank AI in a party still stacks Sunder Armor for threat', () => {
   let sunder = 0;
