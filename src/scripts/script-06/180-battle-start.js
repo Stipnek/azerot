@@ -22,7 +22,7 @@
   function prepCards(label, attr, k, opts, on) {
     return '<div class="az-spec-cards" role="radiogroup" aria-label="' + esc(label) + '" style="--az-spec-n:2">' + opts.map(function (o) {
       return '<button type="button" role="radio" class="az-spec-card" ' + attr + '="' + esc(o.id) + '" data-pk="' + esc(k) + '" aria-checked="' + (o.id === on) + '"' + (o.open ? '' : ' disabled') + '>'
-        + o.icon + '<span>' + esc(o.name) + '</span><small>' + (o.open ? '' : 'с ' + o.from + ' ур.') + '</small></button>';
+        + o.icon + '<span>' + esc(o.name) + '</span><small>' + (o.open ? '' : o.note || 'с ' + o.from + ' ур.') + '</small></button>';
     }).join('') + '</div>';
   }
   function prepIcon(html) { const m = /src="([^"]+)"/.exec(html); return m ? '<img class="az-spec-icon" src="' + m[1] + '" width="32" height="32" alt="" aria-hidden="true" decoding="async">' : ''; } /* как иконка спека */
@@ -85,21 +85,21 @@
     };
     return '<div class="az-spec az-spec-party" data-prep="poison">' + row('main', 'Яд: основная рука') + row('off', 'Яд: вторая рука') + '</div>';
   }
-  function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k) + sneakPanel(k) + poisonPanel(k); } /* sneakPanel — 305 */
+  function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k) + sneakPanel(k) + poisonPanel(k) + classChoices(k); } /* sneakPanel — 305, classChoices — 182 */
   function setPoison(k, v) { if (!S.hero) return; const x = v.split(':'); if (!S.hero.poisons) S.hero.poisons = {}; S.hero.poisons[k] = Object.assign({}, S.hero.poisons[k]); S.hero.poisons[k][x[0]] = x[1]; save(); }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
   function setSac(k, v) { if (!S.hero) return; if (!S.hero.sacrifices) S.hero.sacrifices = {}; if (v) S.hero.sacrifices[k] = true; else delete S.hero.sacrifices[k]; save(); }
   function setTrap(k, v) { if (!S.hero) return; if (!S.hero.traps) S.hero.traps = {}; S.hero.traps[k] = v; save(); }
   document.addEventListener('click', function (ev) {
     const sk = ev.target.closest('[data-prep-skill]'); if (sk) { openPrepSkill(sk); return; }
-    const pb = ev.target.closest('[data-cpet], [data-ctrap], [data-csac], [data-cpoison], [data-csneak]'); if (!pb || pb.disabled) return;
-    if (pb.dataset.cpoison) setPoison(pb.dataset.pk, pb.dataset.cpoison); else if (pb.dataset.csneak) setSneak(pb.dataset.csneak === 'on');
+    const pb = ev.target.closest('[data-cpet], [data-ctrap], [data-csac], [data-cpoison], [data-csneak], [data-cprep]'); if (!pb || pb.disabled) return;
+    if (pb.dataset.cprep) pickPrep(pb.dataset.pk, pb.dataset.cprep, pb.dataset.v); else if (pb.dataset.cpoison) setPoison(pb.dataset.pk, pb.dataset.cpoison); else if (pb.dataset.csneak) setSneak(pb.dataset.csneak === 'on');
     else if (pb.dataset.cpet) setPet(pb.dataset.pk, pb.dataset.cpet); else if (pb.dataset.csac) setSac(pb.dataset.pk, pb.dataset.csac === 'sacrifice'); else setTrap(pb.dataset.pk, pb.dataset.ctrap);
     /* Выбор в окне просмотра спутника (каталог) перерисовывает и это окно, не только «Состав». */
     const card = pb.closest('.pt-card'); if (card && card.id !== 'pt-card') azInspectFill(card, pb.dataset.pk);
     renderPrep();
   });
-  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), poisons: poisonsFor(k), seen: k === 'me' && !!(S.amb && S.amb.seen), sacrifice: sacFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
+  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), poisons: poisonsFor(k), prep: prepArg(k), seen: k === 'me' && !!(S.amb && S.amb.seen), sacrifice: sacFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
   /* Рабочий спек героя: у героя таверны спек выпадения; галочка «Все спеки с любого уровня» в тестах открывает любой. */
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;

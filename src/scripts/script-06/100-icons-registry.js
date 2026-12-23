@@ -85,7 +85,7 @@
      связано с иконкой. unknown — «?», как в самом WoW, когда иконки нет. */
   const UI_ICON = { stone: 'inv_misc_gem_sapphire_02', lock: 'inv_misc_key_14', group: 'inv_misc_groupneedmore', fight: 'ability_dualwield', death: 'inv_misc_bone_humanskull_01', win: 'inv_misc_ribbon_01',
     wait: 'inv_misc_pocketwatch_01', skip: 'ability_rogue_sprint', tavern: 'inv_drink_04', coins: 'inv_misc_coin_02', target: 'ability_marksmanship', heal: 'spell_holy_flashheal', tank: 'ability_warrior_defensivestance',
-    unknown: 'inv_misc_questionmark' };
+    styleTwo: 'ability_warrior_savageblow', styleShield: 'inv_shield_05', unknown: 'inv_misc_questionmark' };
   function gameIcon(k) { const n = UI_ICON[k]; return '<img class="game-ic" src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false">'; }
   function stonesHtml(n) { return n + ' ' + gameIcon('stone'); }
   function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec,formFace(u.form)) : (enemyWowIcon(u) || (u ? gameIcon('unknown') : '')); }

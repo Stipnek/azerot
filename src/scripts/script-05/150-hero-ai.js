@@ -6,6 +6,7 @@
     if (h.cls === 'hunter' && !h.pet && !h.dummy) return hunterTurn(st, h); /* охотник 1.12 (Э7): один ИИ на все спеки и учебный набор (228-hunter-classic.js) */
     if (h.cls === 'mage' && !h.pet && !h.dummy) return mageTurn(st, h); /* маг 1.12 (Э7): один ИИ на все спеки и учебный набор (226-mage-classic.js) */
     if (isRogue(h)) return rogueTurn(st, h); /* разбойник 1.12 (Э7): один ИИ на все спеки и учебный набор (224-rogue-classic.js) */
+    if (druidClassic(h) && druidBackup(st, h)) return; /* подстраховка (221) */
     if (druidClassic(h)) return h.beast ? feralTurn(st, h) : druidTurn(st, h); /* друид 1.12 (Э7): медведь и кошка — 221-druid-feral.js, заклинатель и лекарь — 223-druid-classic.js */
     return heroActCore(st, h);
   }
