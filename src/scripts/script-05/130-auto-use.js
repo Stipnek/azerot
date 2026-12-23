@@ -244,7 +244,8 @@
     if (clocked(h)) h.effAt = h.clock; /* секунда боя: белые удары — с нынешнего момента хода (125) */
     const a = heroAuto(h), tank = h.role === 'tank', n = a.hits || 1, wand = hasWand(h) && a.ranged;
     let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : isRogue(h) ? rogueTarget(st, h) : focusEnemy(st);
-    emit(st, { t: 'auto', src: h.id, name: a.name, icon: a.icon });
+    const ev = { t: 'auto', src: h.id, name: a.name, icon: a.icon };
+    emit(st, isRogue(h) ? markBack(h, t, ev) : ev);
     for (let i = 0; i < n; i++) {
       if (t.hp <= 0) { if (!alive(st.enemies).length) break; t = tank ? tankTarget(st, h) : focusEnemy(st); }
       damage(st, h, t, (wand || classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, wand: wand, secs: secs, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары за secs (classicHit, 120) */

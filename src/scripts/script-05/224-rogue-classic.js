@@ -205,6 +205,8 @@
     if (e.aggro && e.aggro !== h.id) return true;
     return e.effects.some(function (f) { return f.kind === 'stun' && !f.fear && (!effectSecs(f) || (h.clock || 0) < (f.src === h.id && f.at !== undefined ? f.at : 0) + f.sec - 1e-9); });
   }
+  /* Показ (06/155): умение или белые удары, которые разбойник бьёт со спины, несут id врага. На расчёт не влияет. */
+  function markBack(h, t, ev, hidden) { if (ev && t && (hidden || behindFoe(h, t))) ev.back = t.id; return ev; }
   /* Ошеломление (6770…): гуманоид не в бою (целый, не цель отряда, без ДоТов — Х26), не босс; врагов 2–3, одно за раз. */
   function rogueSapTarget(st, h) {
     const foes = alive(st.enemies);
@@ -231,7 +233,7 @@
     /* Удар по цели: попал ли он; промах возвращает 80% энергии (кроме завершающих), попадание даёт приёмы серии. */
     const strike = function (s, x, opt) {
       const r = R(s), n0 = st.events.length, dmg = r.weapon || r.hit !== undefined || s === 'eviscerate';
-      let ok;
+      let ok; markBack(h, x, st.events.slice().reverse().find(function (e) { return e.t === 'skill' && e.src === h.id; }), rogueHidden(h));
       if (dmg) { damage(st, h, x, 1, Object.assign({ skill: s, type: 'phys' }, opt || {})); const ev = st.events.slice(n0).find(function (e) { return e.t === 'dmg' && e.src === h.id && e.tgt === x.id; }); ok = !!ev && !ev.miss && !ev.dodge && !ev.immune; }
       else { h.effects = h.effects.filter(function (f) { return f.kind !== 'hidden'; }); h.hitting = x.id; ok = st.test || st.rnd() >= missChance(h, x, 'phys', {}); if (!ok) { emit(st, { t: 'dmg', src: h.id, tgt: x.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: false, dodge: true }); log(st, x.name + ' уклоняется от удара', ''); } else addThreat(x, h, 1); }
       if (!ok && C.refunds.indexOf(s) !== -1) h.energy = Math.min(h.maxEnergy, h.energy + rogueEnergyCost(h, s) * C.refund);

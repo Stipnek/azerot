@@ -52,7 +52,7 @@
     const tgt = B.byId(st, e.tgt); if (!tgt || !toks[e.tgt]) return;
     if (e.t === 'dmg') {
       const shown = e.immune ? 'Иммунитет' : e.blocked && !e.amt && !e.absorbed ? 'Блок' : e.miss ? 'Промах' : e.dodge ? 'Уклонение' : e.parry ? 'Парирование' : (e.amt ? ((tgt.side === 'hero' ? '−' : '') + Math.round(e.amt) + (e.absorbed ? ' (щит ' + Math.round(e.absorbed) + ')' : '')) : ('щит ' + Math.round(e.absorbed)));
-      float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : ''));
+      float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
       if (!e.dot && e.amt) setPose(e.tgt, 'hit', 340);
       if (!e.dot && !e.miss && !e.dodge && !e.parry && (e.amt || e.absorbed)) schoolFx(e);
       if (!reduced && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
@@ -121,6 +121,8 @@
       const pose = (sk && sp[sk.skill]) ? sk.skill : (dmgTargets.length ? 'heroic' : null);
       if (pose) setPose(actor.id, pose, D * 0.9);
     }
+    const backEv = after.find(function (e) { return e.back && toks[e.back]; });
+    if (backEv) effects.filter(function (e) { return e.t === 'dmg' && e.tgt === backEv.back && !e.auto && (e.amt || e.absorbed); }).slice(0, 1).forEach(function (e) { setTimeout(function () { if (st) backSlash(e.tgt, e.crit); }, hitAt * 0.8); }); /* удар со спины (155) */
     if ((isMelee(actor) || (autoEv && B.casterStaff && B.casterStaff(actor))) && dmgTargets.length) {
       const a = center(toks[actor.id].tc);
       let bx = 0, by = 0;
