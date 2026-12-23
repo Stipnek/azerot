@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "47b298df6338abfd67905894dc79be1f06ecbbd7fa14c09a6aa02a902cdfa1d1",
-  "note": "Regenerated 2026-12-23 (in a party the tank acts first and damage dealers take what it has hit; docs/evidence/tank-pulls-first-2026-12-23.md). 93 of 300 rows changed against 0b9f838, wins 263 -> 265."
+  "sha256": "c054e978f2ea399160c1e79c0f688d85e7dfa19ec571ec5dad847fb3a2b4fda3",
+  "note": "Regenerated 2026-12-23 (Classic hit and crit rules: no periodic crits, skills without damage miss, a blocked white blow does not crit, the undead do not fear, Cleave, Mind Control only in a hard fight; docs/evidence/battle-fixes-2026-12-23.md). 277 of 300 rows changed against aa38bbd, wins 265 -> 265."
 }

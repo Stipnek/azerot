@@ -326,12 +326,13 @@
   /* sec — длительность в секундах Classic (воин, Э4б); без неё — 3 хода игры (остальные классы, хвост Х17). */
   function doTaunt(st, h, skill, one, sec) {
     const s = SKILLS[skill];
-    (one ? [one] : alive(st.enemies)).forEach(function (e) {
+    const got = (one ? [one] : alive(st.enemies)).filter(function (e) { return skillLands(st, h, e, 'magic', skill); }); /* провокация попадает как заклинание (120) */
+    got.forEach(function (e) {
       if (one) e.threat[h.id] = Math.max(e.threat[h.id] || 0, e.aggro ? e.threat[e.aggro] || 0 : 0); /* Провокация и Рык: угроза того, кого враг бьёт сейчас (VMaNGOS EffectTaunt); Вызывающий рев угрозы не даёт */
       e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; });
       e.effects.push(Object.assign({ kind: 'taunt', target: h.id, name: s.name + ': ' + h.name, icon: s.icon }, sec ? { sec: sec } : { turns: 3 }));
     });
-    log(st, h.name + ': «' + s.name + '», все враги переключаются на него', 'skill');
+    if (got.length) log(st, h.name + ': «' + s.name + '», все враги переключаются на него', 'skill');
   }
 
   function aoe(st, h, mult, opt) { alive(st.enemies).forEach(function (e) { damage(st, h, e, mult, opt); }); }

@@ -292,16 +292,12 @@
       return r;
     };
     /* Похищения — ауры Classic: попадание проверяется один раз при наложении (промах — канала нет, ход потрачен), тики не промахиваются. */
-    const landed = function (s, x) {
-      const o = { type: 'magic', skill: s, hitBonus: T.suppression ? 0.02 * T.suppression : 0 };
-      if (st.test || st.rnd() >= missChance(h, x, 'magic', o)) return true;
-      emit(st, { t: 'dmg', src: h.id, tgt: x.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: false, miss: true }); return false;
-    };
+    const landed = function (s, x) { return skillLands(st, h, x, 'magic', s, s === 'banish' ? 0 : 0.02 * (T.suppression || 0)); }; /* Подавление — Колдовство: всё, кроме Изгнания */
     const dotOn = function (s, x) { const r = R(s); addEffect(x, { kind: 'dot', mult: (P[s] && P[s].o) || 1, sec: r.dur, dur: r.dur, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon, agony: s === 'agony' || undefined }); emit(st, { t: 'debuff', tgt: x.id }); };
     const attackers = foes.filter(function (e) { return e.aggro === h.id; });
     const close = attackers.filter(function (e) { return e.near === h.id && !(e.approach > 0); });
     const others = alive(st.heroes).filter(function (x) { return x !== h && !x.pet && !x.dummy; });
-    const scareable = function (e) { return !e.boss && !hasEff(e, 'stun') && !heldOff(e); };
+    const scareable = function (e) { return !e.boss && !fearImmune(e) && !hasEff(e, 'stun') && !heldOff(e); }; /* нежить не боится (205 fearImmune) */
     const myCurse = function (x) { return x.effects.find(function (f) { return f.src === h.id && f.curse; }); };
     const tap = function () { const r = R('lifetap'); return warlockNum(h, r.tap) * (1 + 0.10 * (T.implifetap || 0)) * (h.manaUnit || 1); };
     const lifeTap = function () {
@@ -312,18 +308,19 @@
     if (sk('deathcoil') && pct(h) < WARLOCK_CLASSIC.coilHp && attackers.length) {
       const x = close[0] || attackers[0], r = R('deathcoil'); go('deathcoil');
       const d = hit('deathcoil', x, P.deathcoil.d); if (d > 0) heal(st, h, h, d, { noCrit: true });
-      if (x.hp > 0 && !x.boss) { addEffect(x, { kind: 'stun', fear: true, sec: r.secs, src: h.id, name: SKILLS.deathcoil.name, icon: SKILLS.deathcoil.icon }); emit(st, { t: 'debuff', tgt: x.id }); }
+      if (d > 0 && x.hp > 0 && !x.boss && !fearImmune(x)) { addEffect(x, { kind: 'stun', fear: true, sec: r.secs, src: h.id, name: SKILLS.deathcoil.name, icon: SKILLS.deathcoil.icon }); emit(st, { t: 'debuff', tgt: x.id }); }
       return;
     }
     /* Вой ужаса: два и больше обычных врага вплотную; Страх — один враг вплотную, чернокнижник отходит (модель дистанции 160). */
     const near = close.filter(scareable);
     if (near.length >= 2 && sk('howl')) {
       const r = R('howl'); go('howl');
-      near.slice(0, r.count).forEach(function (e) { addEffect(e, { kind: 'stun', fear: true, sec: r.secs, src: h.id, name: SKILLS.howl.name, icon: SKILLS.howl.icon }); });
-      emit(st, { t: 'debuff', tgt: near[0].id }); log(st, h.name + ': «' + SKILLS.howl.name + '» — враги в страхе', 'skill'); return;
+      const got = near.slice(0, r.count).filter(function (e) { return landed('howl', e); }); if (!got.length) return;
+      got.forEach(function (e) { addEffect(e, { kind: 'stun', fear: true, sec: r.secs, src: h.id, name: SKILLS.howl.name, icon: SKILLS.howl.icon }); });
+      emit(st, { t: 'debuff', tgt: got[0].id }); log(st, h.name + ': «' + SKILLS.howl.name + '» — враги в страхе', 'skill'); return;
     }
     if (near.length && sk('fear') && pct(near[0]) > 0.3 && !foes.some(function (e) { return e.effects.some(function (f) { return f.src === h.id && f.warlockFear; }); })) {
-      const e = near[0], r = R('fear'); go('fear');
+      const e = near[0], r = R('fear'); go('fear'); if (!landed('fear', e)) return;
       addEffect(e, { kind: 'stun', fear: true, warlockFear: true, sec: r.secs, src: h.id, name: SKILLS.fear.name, icon: SKILLS.fear.icon }); emit(st, { t: 'debuff', tgt: e.id }); log(st, e.name + ' в страхе убегает', 'skill'); return;
     }
     /* Защита от темной магии: чернокнижника бьёт враг с уроном Тьмой (школа врага, 205), щита ещё нет. */
@@ -332,7 +329,7 @@
     }
     /* Изгнание: второй враг — демон или элементаль (не босс, не цель отряда); одно изгнание за раз (Classic). */
     const ban = sk('banish') && foes.length >= 2 && !foes.some(banished) ? foes.filter(function (e) { return !e.boss && e !== t && (creatureOf(e) === 'demon' || creatureOf(e) === 'elemental') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
-    if (ban) { const r = R('banish'); go('banish'); addEffect(ban, { kind: 'stun', banish: true, sec: r.secs, src: h.id, name: SKILLS.banish.name, icon: SKILLS.banish.icon }); emit(st, { t: 'debuff', tgt: ban.id }); log(st, h.name + ': «' + SKILLS.banish.name + '» — ' + ban.name + ' изгнан', 'skill'); return; }
+    if (ban) { const r = R('banish'); go('banish'); if (!landed('banish', ban)) return; addEffect(ban, { kind: 'stun', banish: true, sec: r.secs, src: h.id, name: SKILLS.banish.name, icon: SKILLS.banish.icon }); emit(st, { t: 'debuff', tgt: ban.id }); log(st, h.name + ': «' + SKILLS.banish.name + '» — ' + ban.name + ' изгнан', 'skill'); return; }
     /* Похищение жизни: чернокнижника бьют, здоровья меньше половины. */
     if (attackers.length && pct(h) < WARLOCK_CLASSIC.drainHp && sk('drainlife') && !h.chan) {
       const x = close[0] || attackers[0]; go('drainlife'); if (!landed('drainlife', x)) return;
@@ -405,7 +402,7 @@
     const slowMe = sk('exhaustion') ? foes.find(function (e) { return approachComing(st, e, h) && !myCurse(e) && !heldOff(e) && !heldByHeroes(e); }) : null;
     if (slowMe) {
       /* Замедляет только бег (amt 0, move — как Подрезать крылья охотника, 228): скорость действий врага не меняется. */
-      const r = R('exhaustion'), pc = r.slow + 5 * (T.impexhaustion || 0); go('exhaustion');
+      const r = R('exhaustion'), pc = r.slow + 5 * (T.impexhaustion || 0); go('exhaustion'); if (!landed('exhaustion', slowMe)) return;
       addEffect(slowMe, { kind: 'slow', amt: 0, move: true, slowPct: pc, curse: true, sec: r.secs, src: h.id, name: SKILLS.exhaustion.name, icon: SKILLS.exhaustion.icon, desc: 'Бег медленнее на ' + pc + '%' }); emit(st, { t: 'debuff', tgt: slowMe.id }); return;
     }
     const lives = t.boss || foes.length >= 2 || t.hp > h.atkBase * WARLOCK_CLASSIC.curseHits;
@@ -417,7 +414,7 @@
       const c = bossCurse || (sk('agony') ? 'agony' : has('agony') ? null : sk('weakness') ? 'weakness' : null);
       if (c) {
         if ((c === 'agony' || c === 'weakness') && sk('amplify')) { go('amplify'); h.amplNow = true; return; } /* Усиление проклятия хода не тратит в Classic — здесь 1,5 с общей перезарядки */
-        const r = R(c), amp = h.amplNow ? 1 + R('amplify').pct / 100 : 1; h.amplNow = false; go(c);
+        const r = R(c), amp = h.amplNow ? 1 + R('amplify').pct / 100 : 1; h.amplNow = false; go(c); if (!landed(c, t)) return;
         if (c === 'agony') { dotOn('agony', t); const f = t.effects[t.effects.length - 1]; f.curse = true; f.mult *= amp; }
         else if (c === 'weakness') { addEffect(t, { kind: 'cweak', curse: true, flat: warlockNum(h, r.reduce) * amp * (1 + [0, 0.06, 0.13, 0.20][T.impweakness || 0]), sec: r.secs, src: h.id, name: SKILLS.weakness.name, icon: SKILLS.weakness.icon }); emit(st, { t: 'debuff', tgt: t.id }); }
         else if (c === 'creckless') { addEffect(t, { kind: 'creckless', curse: true, ap: r.ap, armor: r.armor, sec: r.secs, src: h.id, name: SKILLS.creckless.name, icon: SKILLS.creckless.icon }); t.effects = t.effects.filter(function (f) { return !(f.kind === 'stun' && f.fear); }); emit(st, { t: 'debuff', tgt: t.id }); }
@@ -428,11 +425,11 @@
     }
     /* ДоТы — мультидот (dotTarget, 130): Жертвенный огонь (прямой удар и горение), Порча, Вытягивание жизни (лечит чернокнижника). */
     const imo = sk('immolate') ? dotTarget(st, h, SKILLS.immolate.name, 3) : null;
-    if (imo && pct(imo) > 0.2) { go('immolate'); hit('immolate', imo, P.immolate.d); if (imo.hp > 0) dotOn('immolate', imo); return; }
+    if (imo && pct(imo) > 0.2) { go('immolate'); if (hit('immolate', imo, P.immolate.d) > 0 && imo.hp > 0) dotOn('immolate', imo); return; }
     const cor = sk('corruption') ? dotTarget(st, h, SKILLS.corruption.name, 3) : null;
-    if (cor && pct(cor) > 0.2) { go('corruption'); dotOn('corruption', cor); return; }
+    if (cor && pct(cor) > 0.2) { go('corruption'); if (landed('corruption', cor)) dotOn('corruption', cor); return; }
     const sip = sk('siphon') ? dotTarget(st, h, SKILLS.siphon.name, 3) : null;
-    if (sip && pct(sip) > 0.2) { go('siphon'); dotOn('siphon', sip); sip.effects[sip.effects.length - 1].drain = true; return; }
+    if (sip && pct(sip) > 0.2) { go('siphon'); if (!landed('siphon', sip)) return; dotOn('siphon', sip); sip.effects[sip.effects.length - 1].drain = true; return; }
     /* Поджигание — сжигает свой Жертвенный огонь на цели; Огонь души — цель проживёт долгий каст. */
     const myImo = t.effects.find(function (f) { return f.kind === 'dot' && f.skill === 'immolate' && f.src === h.id; });
     if (myImo && sk('conflag')) { go('conflag'); t.effects = t.effects.filter(function (f) { return f !== myImo; }); hit('conflag', t, P.conflag.d); return; }

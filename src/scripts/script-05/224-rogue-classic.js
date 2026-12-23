@@ -149,7 +149,7 @@
     const old = tgt.effects.find(function (f) { return f.skill === id && f.src === h.id; });
     if (r.over || r.healing) {
       const n = Math.min(r.stacks || 5, (old ? old.stacks : 0) + 1);
-      addEffect(tgt, Object.assign(base, { stacks: n }, r.over ? { kind: 'dot', mult: 1, flat: r.over * n, dur: r.secs, school: 'nature', noCrit: true } : { kind: 'healflat', amt: r.healing * n, desc: 'Получаемое лечение −' + r.healing * n }));
+      addEffect(tgt, Object.assign(base, { stacks: n }, r.over ? { kind: 'dot', mult: 1, flat: r.over * n, dur: r.secs, school: 'nature' } : { kind: 'healflat', amt: r.healing * n, desc: 'Получаемое лечение −' + r.healing * n }));
     } else if (r.slow) addEffect(tgt, Object.assign(base, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, desc: 'Бег медленнее на ' + r.slow + '%' }));
     else addEffect(tgt, Object.assign(base, { kind: 'castslow', amt: r.casting / 100 }));
     emit(st, { t: 'debuff', tgt: tgt.id });
@@ -223,7 +223,7 @@
       go(open);
       if (strike(open, t)) {
         if (open === 'cheapshot') meleeStun(st, h, t, R(open).secs, 'control', SKILLS[open].name, SKILLS[open].icon);
-        if (open === 'garrote') { const r = R(open); addEffect(t, { kind: 'dot', bleed: true, noCrit: true, mult: 1, flat: r.tick * r.secs / r.period, sec: r.secs, dur: r.secs, src: h.id, skill: open, name: SKILLS[open].name, icon: SKILLS[open].icon }); emit(st, { t: 'debuff', tgt: t.id }); }
+        if (open === 'garrote') { const r = R(open); addEffect(t, { kind: 'dot', bleed: true, mult: 1, flat: r.tick * r.secs / r.period, sec: r.secs, dur: r.secs, src: h.id, skill: open, name: SKILLS[open].name, icon: SKILLS[open].icon }); emit(st, { t: 'debuff', tgt: t.id }); }
         if (t.hp > 0 && (open === 'ambush' || open === 'garrote' || open === 'cheapshot') && T('initiative') && st.rnd() < 0.25 * T('initiative')) comboAdd(h, t, 1);
       }
       whites(); return;
@@ -274,7 +274,7 @@
       if (cp >= h.maxCp) {
         const ex = has('exposearmor') ? R('exposearmor').points[cp - 1] * (1 + 0.25 * T('impexpose')) : 0;
         if (ex > Math.max(sunderOf(t), exposeOf(t)) && t.boss && others.filter(function (x) { return x.type === 'phys'; }).length && !others.some(function (x) { return x.cls === 'warrior'; })) { if (!finish('exposearmor')) { addEffect(t, { kind: 'expose', amt: ex, sec: R('exposearmor').secs, src: h.id, name: SKILLS.exposearmor.name, icon: SKILLS.exposearmor.icon, desc: 'Броня −' + ex }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
-        if (rup > evis && !bleedImmune(t) && !t.effects.some(function (f) { return f.skill === 'rupture' && f.src === h.id; }) && t.hp > 1.5 * rup) { if (!finish('rupture')) { addEffect(t, { kind: 'dot', bleed: true, noCrit: true, mult: 1, flat: rup / rogueDmgMul(h, { skill: 'rupture' }, t), sec: rp[1], dur: rp[1], src: h.id, skill: 'rupture', name: SKILLS.rupture.name, icon: SKILLS.rupture.icon }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
+        if (rup > evis && !bleedImmune(t) && !t.effects.some(function (f) { return f.skill === 'rupture' && f.src === h.id; }) && t.hp > 1.5 * rup) { if (!finish('rupture')) { addEffect(t, { kind: 'dot', bleed: true, mult: 1, flat: rup / rogueDmgMul(h, { skill: 'rupture' }, t), sec: rp[1], dur: rp[1], src: h.id, skill: 'rupture', name: SKILLS.rupture.name, icon: SKILLS.rupture.icon }); emit(st, { t: 'debuff', tgt: t.id }); } return; }
         if (evis) { if (sk('coldblood') && !hasEff(h, 'coldblood')) { go('coldblood'); self('coldblood', { kind: 'coldblood', only: C.coldBlood, turns: 99 }); return; } finish('eviscerate'); return; }
       }
     }

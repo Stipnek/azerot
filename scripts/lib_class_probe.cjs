@@ -12,6 +12,8 @@ const PET = { hunter: 'wolf', warlock: 'imp' };
 const MOBS = { 1: 'timberWolf', 4: 'koboldLaborer', 5: 'koboldTunneler', 6: 'murloc', 8: 'murloc', 10: 'youngGoretusk', 12: 'looter', 14: 'murlocWarrior',
   15: 'riverpawMiner', 18: 'riverpawMiner', 20: 'riverpawRunt', 23: 'murlocWarrior', 25: 'starvingDireWolf', 28: 'skeletalHorror', 30: 'skeletalHorror' };
 const mobFor = L => { const ks = Object.keys(MOBS).map(Number).filter(k => k <= L); return MOBS[ks[ks.length - 1]]; };
+// The undead do not fear (Classic, creature_template MechanicImmuneMask): fears are shown on a living enemy of the same level.
+const LIVING = 'nightbaneRunner', undead = key => B.ENEMIES[key].creature === 'undead';
 const CASTERS = new Set(['mage', 'priest', 'warlock']);
 // Spell casters: mage, priest, warlock, and a druid out of animal form (training kit, Balance, Restoration).
 const isCaster = h => CASTERS.has(h.cls) || (h.cls === 'druid' && h.spec !== 'bear' && h.spec !== 'cat');
@@ -89,7 +91,9 @@ function contexts(cls, spec, L, role, n) {
     out.party = probe({ party, L, enemies: [mob, mob, mob], n: Math.max(4, n >> 1), hpMul: 2, subject: at });
     // A hard fight (four tougher enemies three levels up) for situational spells: big heals, mana and panic buttons.
     out.hard = probe({ party, L: L + 3, enemies: [mob, mob, mob, mob], n: Math.max(4, n >> 1), hpMul: 2.5, atkMul: 1.5, subject: at });
+    if (undead(mob)) out.livingHard = probe({ party, L: L + 3, enemies: Array(4).fill(LIVING), n: Math.max(4, n >> 1), hpMul: 2.5, atkMul: 1.5, subject: at });
   }
+  if (undead(mob)) out.living = probe({ party: [me], L, enemies: [LIVING, LIVING, LIVING], n: Math.max(4, n >> 1) });
   return out;
 }
 

@@ -121,7 +121,7 @@
     /* Жало виверны: второго врага — в сон; урон будит, проснувшийся получает урон природой ранга. */
     if (has('wyvern') && other) {
       const r = hunterRank(h, 'wyvern');
-      addEffect(other, { kind: 'stun', sleep: true, brk: true, sec: r.secs, src: h.id, name: SKILLS.wyvern.name, icon: SKILLS.wyvern.icon, wake: { flat: hunterNum(h, r.over), secs: r.overSecs } });
+      if (skillLands(st, h, other, 'phys', 'wyvern')) addEffect(other, { kind: 'stun', sleep: true, brk: true, sec: r.secs, src: h.id, name: SKILLS.wyvern.name, icon: SKILLS.wyvern.icon, wake: { flat: hunterNum(h, r.over), secs: r.overSecs } });
       mark('wyvern', other);
     }
     /* Ловушка до боя (владелец 2026-12-17: выбирает игрок, блок «Ловушка» в «Отряде»; HUNTER_TRAPS). trapPick — выбор игрока ('none' — без
@@ -132,24 +132,24 @@
       : HUNTER_TRAPS.indexOf(h.trapPick) !== -1 && has(h.trapPick) ? h.trapPick : null;
     if (pick === 'freezetrap') { /* Замораживающая (1499…): первый подошедший враг — лучше не цель отряда: урон снимает */
       const e = ice || t, r = hunterRank(h, 'freezetrap'); if (!e) return;
-      addEffect(e, { kind: 'stun', freeze: true, brk: true, sec: dur(r.secs), src: h.id, name: SKILLS.freezetrap.name, icon: SKILLS.freezetrap.icon });
+      if (skillLands(st, h, e, 'magic', 'freezetrap')) addEffect(e, { kind: 'stun', freeze: true, brk: true, sec: dur(r.secs), src: h.id, name: SKILLS.freezetrap.name, icon: SKILLS.freezetrap.icon });
       return mark('freezetrap', e);
     }
     if (pick === 'frosttrap') { /* Ледяная (13809): ледяная корка на 30 с, все враги в ней на 60% медленнее — в автобое подходят на ход позже */
       const r = hunterRank(h, 'frosttrap');
-      foes.filter(function (e) { return !e.boss && !heldOff(e); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
+      foes.filter(function (e) { return !e.boss && !heldOff(e) && skillLands(st, h, e, 'magic', 'frosttrap'); }).forEach(function (e) { addEffect(e, { kind: 'slow', amt: 0, move: true, slowPct: r.slow, sec: dur(r.secs), src: h.id, name: SKILLS.frosttrap.name, icon: SKILLS.frosttrap.icon }); emit(st, { t: 'debuff', tgt: e.id }); });
       emit(st, { t: 'skill', src: h.id, skill: 'frosttrap' });
       return log(st, h.name + ': «' + SKILLS.frosttrap.name + '»', 'skill');
     }
     if (pick === 'explotrap') {
       const r = hunterRank(h, 'explotrap'), lo = hunterNum(h, r.min), hi = hunterNum(h, r.max);
       emit(st, { t: 'skill', src: h.id, skill: 'explotrap' });
-      foes.filter(function (e) { return !heldOff(e); }).forEach(function (e) { damage(st, h, e, 1, { type: 'magic', skill: 'explotrap', flat: lo + st.rnd() * (hi - lo) }); if (e.hp > 0) addEffect(e, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'explotrap', name: SKILLS.explotrap.name, icon: SKILLS.explotrap.icon }); entrap(e); }); /* спящего Жалом виверны не задевает */
+      foes.filter(function (e) { return !heldOff(e); }).forEach(function (e) { if (damage(st, h, e, 1, { type: 'magic', skill: 'explotrap', flat: lo + st.rnd() * (hi - lo) }) > 0 && e.hp > 0) addEffect(e, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'explotrap', name: SKILLS.explotrap.name, icon: SKILLS.explotrap.icon }); entrap(e); }); /* спящего Жалом виверны не задевает */
       return log(st, h.name + ': «' + SKILLS.explotrap.name + '»', 'skill');
     }
     if (pick === 'immotrap' && t) {
       const r = hunterRank(h, 'immotrap');
-      addEffect(t, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'immotrap', name: SKILLS.immotrap.name, icon: SKILLS.immotrap.icon });
+      if (skillLands(st, h, t, 'magic', 'immotrap')) addEffect(t, { kind: 'dot', flat: hunterNum(h, r.over), mult: 1, sec: r.overSecs, dur: r.overSecs, src: h.id, skill: 'immotrap', name: SKILLS.immotrap.name, icon: SKILLS.immotrap.icon });
       entrap(t); mark('immotrap', t);
     }
   }
@@ -203,7 +203,7 @@
     const tank = st.heroes.find(function (x) { return x.role === 'tank' && x.hp > 0 && !x.pet; });
     const shot = function (s, x, mult, opt) { const r = damage(st, h, x, mult === undefined ? 1 : mult, Object.assign({ skill: s, ranged: true }, opt || {})); hunterShotDone(st, h, { ranged: true }); return r; };
     const strike = function (s, x, opt) { return damage(st, h, x, 1, Object.assign({ skill: s, ranged: false }, opt || {})); };
-    const move = function (x, s, secs) { addEffect(x, { kind: 'slow', amt: 0, move: true, sec: secs, src: h.id, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'debuff', tgt: x.id }); };
+    const move = function (x, s, secs) { if (s !== 'wingclip' && !skillLands(st, h, x, 'phys', s)) return false; addEffect(x, { kind: 'slow', amt: 0, move: true, sec: secs, src: h.id, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'debuff', tgt: x.id }); return true; }; /* Шокирующий выстрел урона не несёт — бросок попадания свой; у Подрезать крылья — бросок удара */
     /* Питомец: воскресить (враги ещё крепкие), лечить (ниже половины), Устрашение, Звериный гнев. */
     if (pet && !petUp && sk('revivepet') && foes.some(function (e) { return e.boss || pct(e) > HUNTER_CLASSIC.reviveFoePct; }) && hunterRevive(st, h, pet)) return;
     if (petUp && pct(pet) < HUNTER_CLASSIC.mendLow && sk('mendpet') && !h.chan) {
@@ -243,12 +243,12 @@
     /* Шокирующий выстрел по врагу, который идёт к охотнику: замедление продлевает подход на ход (модель дистанции, 160) — как в Classic, где
        охотник встречает бегущего врага выстрелами. */
     const coming = h.classic.shoots ? foes.filter(function (e) { return e.aggro === h.id && e.near !== h.id && APPROACH.skipAi.indexOf(e.ai) === -1 && !e.boss && !(e.approach > 0 && e.approachSlowed) && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* агро на охотнике, а враг не вплотную — следующим ходом он идёт к охотнику (enemyApproach, 160) */
-    if (coming && sk('steady')) { const r = R('steady'); use(st, h, 'steady'); move(coming, 'steady', r.secs); if (T.impconcussive && st.rnd() < 0.04 * T.impconcussive) addEffect(coming, { kind: 'stun', sec: stunSecs(coming, 3, 'trigger'), src: h.id, name: 'Улучшенный контузящий выстрел', icon: SKILLS.steady.icon }); return; }
+    if (coming && sk('steady')) { const r = R('steady'); use(st, h, 'steady'); if (move(coming, 'steady', r.secs) && T.impconcussive && st.rnd() < 0.04 * T.impconcussive) addEffect(coming, { kind: 'stun', sec: stunSecs(coming, 3, 'trigger'), src: h.id, name: 'Улучшенный контузящий выстрел', icon: SKILLS.steady.icon }); return; }
     const kite = h.classic.shoots ? close.filter(function (e) { return !e.boss && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (kite) {
-      if (sk('wingclip')) { const r = R('wingclip'); use(st, h, 'wingclip'); strike('wingclip', kite); if (kite.hp > 0) { move(kite, 'wingclip', r.secs); if (T.impwingclip && st.rnd() < 0.04 * T.impwingclip) addEffect(kite, { kind: 'root', sec: 5, src: h.id, name: 'Улучшенная подрезка крыльев', icon: SKILLS.wingclip.icon }); } return; }
-      if (sk('scatter')) { const r = R('scatter'); use(st, h, 'scatter'); shot('scatter', kite, r.pct / 100); if (kite.hp > 0) { addEffect(kite, { kind: 'stun', brk: true, sec: r.secs, src: h.id, name: SKILLS.scatter.name, icon: SKILLS.scatter.icon }); emit(st, { t: 'debuff', tgt: kite.id }); } return; }
-      if (sk('steady')) { const r = R('steady'); use(st, h, 'steady'); move(kite, 'steady', r.secs); if (T.impconcussive && st.rnd() < 0.04 * T.impconcussive) addEffect(kite, { kind: 'stun', sec: stunSecs(kite, 3, 'trigger'), src: h.id, name: 'Улучшенный контузящий выстрел', icon: SKILLS.steady.icon }); return; }
+      if (sk('wingclip')) { const r = R('wingclip'); use(st, h, 'wingclip'); if (strike('wingclip', kite) > 0 && kite.hp > 0) { move(kite, 'wingclip', r.secs); if (T.impwingclip && st.rnd() < 0.04 * T.impwingclip) addEffect(kite, { kind: 'root', sec: 5, src: h.id, name: 'Улучшенная подрезка крыльев', icon: SKILLS.wingclip.icon }); } return; }
+      if (sk('scatter')) { const r = R('scatter'); use(st, h, 'scatter'); if (shot('scatter', kite, r.pct / 100) > 0 && kite.hp > 0) { addEffect(kite, { kind: 'stun', brk: true, sec: r.secs, src: h.id, name: SKILLS.scatter.name, icon: SKILLS.scatter.icon }); emit(st, { t: 'debuff', tgt: kite.id }); } return; }
+      if (sk('steady')) { const r = R('steady'); use(st, h, 'steady'); if (move(kite, 'steady', r.secs) && T.impconcussive && st.rnd() < 0.04 * T.impconcussive) addEffect(kite, { kind: 'stun', sec: stunSecs(kite, 3, 'trigger'), src: h.id, name: 'Улучшенный контузящий выстрел', icon: SKILLS.steady.icon }); return; }
     }
     /* Отвлекающий выстрел (владелец 2026-12-17): враг бьёт лекаря или другого не-танка (не охотника, не питомца) — угроза ранга на охотника;
        врага, которого держит танк, не трогает (правило Рыка). Дальше врага забирает Рык питомца. */
@@ -260,7 +260,7 @@
     /* Отпугивание зверя: второй зверь (не цель отряда, не босс, без ДоТов героев — Х28, как Превращение и Сковывание) убегает; урон снимает. */
     const beast = foes.length >= 2 ? foes.filter(function (e) { return e !== t && !e.boss && creatureOf(e) === 'beast' && !heldOff(e) && !hasEff(e, 'stun') && !heroDotted(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (beast && sk('scarebeast') && !foes.some(function (e) { return e.effects.some(function (f) { return f.src === h.id && f.scare; }); })) {
-      const r = R('scarebeast'); use(st, h, 'scarebeast');
+      const r = R('scarebeast'); use(st, h, 'scarebeast'); if (!skillLands(st, h, beast, 'magic', 'scarebeast')) return;
       addEffect(beast, { kind: 'stun', fear: true, scare: true, brk: true, sec: r.secs, src: h.id, name: SKILLS.scarebeast.name, icon: SKILLS.scarebeast.icon }); emit(st, { t: 'debuff', tgt: beast.id }); return;
     }
     if (!t) return;
@@ -271,28 +271,28 @@
     }
     /* Метка охотника: на цель, которая проживёт ещё несколько выстрелов; одна метка на охотника (Classic). */
     if (sk('huntersmark') && !hasEff(t, 'hmark') && (t.boss || t.hp > h.atkBase * HUNTER_CLASSIC.markHits || foes.length >= 2)) {
-      const r = R('huntersmark'); use(st, h, 'huntersmark');
+      const r = R('huntersmark'); use(st, h, 'huntersmark'); if (!skillLands(st, h, t, 'magic', 'huntersmark')) return;
       foes.forEach(function (e) { e.effects = e.effects.filter(function (f) { return !(f.kind === 'hmark' && f.src === h.id); }); });
       addEffect(t, { kind: 'hmark', rap: Math.round(r.rap * (1 + 0.03 * (T.impmark || 0))), sec: r.secs, src: h.id, name: SKILLS.huntersmark.name, icon: SKILLS.huntersmark.icon }); emit(st, { t: 'debuff', tgt: t.id }); return;
     }
     /* Укус змеи: мультидот (dotTarget), не на почти мёртвую цель. */
     const sting = sk('serpent') ? dotTarget(st, h, SKILLS.serpent.name, 3) : null;
     if (sting && pct(sting) > 0.25) {
-      const r = R('serpent') || CLASSIC.spellRank(CLASSIC_SPELLS.serpent.ranks, h.level); use(st, h, 'serpent');
+      const r = R('serpent') || CLASSIC.spellRank(CLASSIC_SPELLS.serpent.ranks, h.level); use(st, h, 'serpent'); if (!skillLands(st, h, sting, 'phys', 'serpent')) return;
       addEffect(sting, { kind: 'dot', mult: 1, sec: r.dur, dur: r.dur, src: h.id, skill: 'serpent', name: SKILLS.serpent.name, icon: SKILLS.serpent.icon }); emit(st, { t: 'debuff', tgt: sting.id }); return;
     }
     /* Вплотную (Выживание или охотник без дальнего оружия): Контратака, Укус мангуста, Удар ящера; стреляющему в мёртвой зоне — тоже. */
     const inMelee = !h.classic.shoots || close.length > 0, mt = close.indexOf(t) !== -1 || !h.classic.shoots ? t : close[0]; /* вплотную бьёт того, кто рядом */
-    if (h.counterAt > 0 && sk('counterattack')) { const r = R('counterattack'), x = close[0] || t; use(st, h, 'counterattack'); h.counterAt = 0; strike('counterattack', x); if (x.hp > 0) addEffect(x, { kind: 'root', sec: r.secs, src: h.id, name: SKILLS.counterattack.name, icon: SKILLS.counterattack.icon }); return; }
+    if (h.counterAt > 0 && sk('counterattack')) { const r = R('counterattack'), x = close[0] || t; use(st, h, 'counterattack'); h.counterAt = 0; if (strike('counterattack', x) > 0 && x.hp > 0) addEffect(x, { kind: 'root', sec: r.secs, src: h.id, name: SKILLS.counterattack.name, icon: SKILLS.counterattack.icon }); return; }
     if (h.mongooseAt > 0 && sk('mongoose')) { use(st, h, 'mongoose'); h.mongooseAt = 0; strike('mongoose', close[0] || t); return; }
     if (inMelee && sk('raptor')) { use(st, h, 'raptor'); strike('raptor', mt); return; }
     if (inMelee && !h.classic.shoots) {
-      if (sk('wingclip') && !t.boss && !t.effects.some(function (f) { return f.move && f.src === h.id; })) { const r = R('wingclip'); use(st, h, 'wingclip'); strike('wingclip', t); if (t.hp > 0) move(t, 'wingclip', r.secs); return; }
+      if (sk('wingclip') && !t.boss && !t.effects.some(function (f) { return f.move && f.src === h.id; })) { const r = R('wingclip'); use(st, h, 'wingclip'); if (strike('wingclip', t) > 0 && t.hp > 0) move(t, 'wingclip', r.secs); return; }
     }
     /* Выстрелы (оружие дальнего боя есть и у Выживания): Град стрел при трёх врагах, Залп при двух и больше, Прицельный, Чародейский. */
     if (foes.length >= 3 && !shackleUp(st) && sk('volley')) {
       const r = R('volley'); use(st, h, 'volley');
-      channel(st, h, 'volley', function () { if (!alive(st.enemies).length) return false; alive(st.enemies).forEach(function (e) { damage(st, h, e, 1, { type: 'magic', skill: 'volley', flat: r.tick }); }); });
+      channel(st, h, 'volley', function () { if (!alive(st.enemies).length) return false; alive(st.enemies).forEach(function (e) { damage(st, h, e, 1, { type: 'magic', skill: 'volley', flat: r.tick, noCrit: true }); }); });
       return;
     }
     if (sk('multishot') && !(foes.length >= 2 && shackleUp(st))) { use(st, h, 'multishot'); [t].concat(foes.filter(function (e) { return e !== t && !heldOff(e); })).slice(0, 3).forEach(function (e) { shot('multishot', e); }); return; }

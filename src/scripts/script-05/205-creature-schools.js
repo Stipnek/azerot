@@ -77,3 +77,5 @@
   }
   function creatureOf(u) { return u && u.side === 'enemy' && u.key && ENEMIES[u.key] ? ENEMIES[u.key].creature : null; }
   function bleedImmune(u) { return !!BLEED_IMMUNE_TYPES[creatureOf(u)]; }
+  /* Невосприимчивость к страху и ужасу — по базе существ Classic (mechanicImmune, creature_template.MechanicImmuneMask): вся нежить игры и боссы Мёртвых копей. */
+  function fearImmune(u) { const c = u && u.side === 'enemy' && u.key ? CLASSIC.creature(u.key) : null; return !!(c && c.mechanicImmune && c.mechanicImmune.indexOf('fear') !== -1); }

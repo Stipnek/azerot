@@ -121,13 +121,12 @@
     K.threat = function (s, x) { const n = R(s).flatThreat; if (n && x.hp > 0) addThreat(x, h, n * h.threatMult); };
     K.strike = function (s, x, hit, free) { const ok = comboStrike(st, h, s, x, { rank: R(s), finisher: s === 'bite', refund: h.maxEnergy && !free ? energyCost(h, s) : 0, hit: hit }); if (ok) K.threat(s, x); return ok; };
     K.self = function (s, eff) { addEffect(h, Object.assign({ src: h.id, name: SKILLS[s].name, icon: SKILLS[s].icon }, eff)); emit(st, { t: 'buff', tgt: h.id }); };
-    K.bleed = function (s, x, total, secs) { addEffect(x, { kind: 'dot', bleed: true, noCrit: true, mult: 1, flat: total, sec: secs, dur: secs, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'debuff', tgt: x.id }); };
+    K.bleed = function (s, x, total, secs) { addEffect(x, { kind: 'dot', bleed: true, mult: 1, flat: total, sec: secs, dur: secs, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'debuff', tgt: x.id }); };
     K.lives = function (x) { return x.boss || foes.length > 1 || x.hp > h.maxHp * 0.4; };
     K.faerie = function (x) {
       if (!K.sk('feralfire') || !K.lives(x) || hasEff(x, 'faeriefire')) return false;
       const r = R('feralfire'); use(st, h, 'feralfire');
-      if (st.test || st.rnd() >= missChance(h, x, 'magic', { type: 'magic', skill: 'feralfire' })) { addEffect(x, { kind: 'faeriefire', amt: r.armor, sec: r.secs, src: h.id, name: SKILLS.feralfire.name, icon: SKILLS.feralfire.icon }); K.threat('feralfire', x); emit(st, { t: 'debuff', tgt: x.id }); }
-      else emit(st, { t: 'dmg', src: h.id, tgt: x.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: false, miss: true });
+      if (skillLands(st, h, x, 'magic', 'feralfire')) { addEffect(x, { kind: 'faeriefire', amt: r.armor, sec: r.secs, src: h.id, name: SKILLS.feralfire.name, icon: SKILLS.feralfire.icon }); K.threat('feralfire', x); emit(st, { t: 'debuff', tgt: x.id }); }
       return true;
     };
     return K;
@@ -150,7 +149,7 @@
     if (daze && sk('bash')) { use(st, h, 'bash'); if (K.strike('bash', daze) && daze.hp > 0) meleeStun(st, h, daze, R('bash').stun + 0.5 * (T.brutalimpact || 0), 'control', SKILLS.bash.name, SKILLS.bash.icon); return; }
     if (sk('demoroar')) { /* 99…: сила атаки врагов −N, 30 с — как Деморализующий крик воина (220) */
       const r = R('demoroar'), ap = Math.round(CLASSIC.rankAmount(r.ap, h.level) * (1 + 0.08 * (T.feralaggr || 0))), weak = foes.filter(function (e) { const f = e.effects.find(function (x) { return x.kind === 'demo'; }); return !heldOff(e) && (e.meleeAP || 0) > 0 && K.lives(e) && (!f || f.ap < ap); });
-      if (attackers.length && weak.length) { use(st, h, 'demoroar'); weak.forEach(function (e) { if (!shoutOn(e, 'demo', { kind: 'demo', ap: ap, sec: r.secs, src: h.id, name: SKILLS.demoroar.name, icon: SKILLS.demoroar.icon, desc: '−' + ap + ' к силе атаки ближнего боя' })) return; K.threat('demoroar', e); emit(st, { t: 'debuff', tgt: e.id }); }); return; }
+      if (attackers.length && weak.length) { use(st, h, 'demoroar'); weak.forEach(function (e) { if (!skillLands(st, h, e, 'magic', 'demoroar') || !shoutOn(e, 'demo', { kind: 'demo', ap: ap, sec: r.secs, src: h.id, name: SKILLS.demoroar.name, icon: SKILLS.demoroar.icon, desc: '−' + ap + ' к силе атаки ближнего боя' })) return; K.threat('demoroar', e); emit(st, { t: 'debuff', tgt: e.id }); }); return; }
     }
     if (K.faerie(t)) return;
     const near = freeFoes(st);

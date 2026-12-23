@@ -137,7 +137,7 @@
   /* Гнев деревьев на враге: корни и урон ранга r (у Природного захвата — его ранг); босса корни не держат (addEffect), урон идёт. */
   function druidRoots(st, h, e, r) {
     const s = SKILLS.entangle, own = druidRank(h, 'entangle');
-    addEffect(e, { kind: 'dot', mult: CLASSIC_SPELL_PARTS.entangle.o * CLASSIC.rankAmount(r.over, h.level) / CLASSIC.rankAmount(own.over, h.level), sec: r.dur, dur: r.dur, noCrit: true, src: h.id, skill: 'entangle', name: s.name, icon: s.icon });
+    addEffect(e, { kind: 'dot', mult: CLASSIC_SPELL_PARTS.entangle.o * CLASSIC.rankAmount(r.over, h.level) / CLASSIC.rankAmount(own.over, h.level), sec: r.dur, dur: r.dur, src: h.id, skill: 'entangle', name: s.name, icon: s.icon });
     addEffect(e, { kind: 'root', brkHit: true, sec: r.dur, src: h.id, name: s.name, icon: s.icon });
     emit(st, { t: 'debuff', tgt: e.id });
   }
@@ -188,16 +188,12 @@
       const ev = st.events.slice(n).find(function (e) { return e.t === 'dmg' && e.src === h.id && e.tgt === x.id; });
       hitOk = !!ev && !ev.miss && !ev.immune; if (hitOk && ev.crit) crit();
     };
-    const dotOn = function (s, x) { const r = R(s); if (x.hp <= 0 || !hitOk) return; addEffect(x, { kind: 'dot', mult: P[s].o, sec: r.dur, dur: r.dur, noCrit: true, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'debuff', tgt: x.id }); };
+    const dotOn = function (s, x) { const r = R(s); if (x.hp <= 0 || !hitOk) return; addEffect(x, { kind: 'dot', mult: P[s].o, sec: r.dur, dur: r.dur, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'debuff', tgt: x.id }); };
     /* Попадание заклинания без прямого урона (Рой насекомых, Гнев деревьев, Спячка, Волшебный огонь). */
-    const lands = function (s, x) {
-      hitOk = st.test || st.rnd() >= missChance(h, x, 'magic', { type: 'magic', skill: s });
-      if (!hitOk) emit(st, { t: 'dmg', src: h.id, tgt: x.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: false, miss: true });
-      return hitOk;
-    };
+    const lands = function (s, x) { hitOk = skillLands(st, h, x, 'magic', s); return hitOk; };
     /* Лечение: Дар природы — в силе лечения (setup), Улучшенное омоложение +5% за ранг. Лечение по времени — секунды Classic, без критов. */
     const healOut = function (s, x, raw, opt) { const n = st.events.length; heal(st, h, x, raw, Object.assign({ critBonus: druidCritBonus(h, s) }, opt || {})); if (st.events.slice(n).some(function (e) { return e.t === 'heal' && e.src === h.id && e.crit; })) crit(); };
-    const hotOn = function (s, x) { const r = R(s), all = h.healPow * spellPart(h, { skill: s }, 'o').ref / h.healBase * P[s].o * (s === 'rejuv' ? 1 + 0.05 * (T.imprejuv || 0) : 1); addEffect(x, { kind: 'hot', perSec: all / r.dur, sec: r.dur, noCrit: true, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'buff', tgt: x.id }); };
+    const hotOn = function (s, x) { const r = R(s), all = h.healPow * spellPart(h, { skill: s }, 'o').ref / h.healBase * P[s].o * (s === 'rejuv' ? 1 + 0.05 * (T.imprejuv || 0) : 1); addEffect(x, { kind: 'hot', perSec: all / r.dur, sec: r.dur, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'buff', tgt: x.id }); };
     const myHot = function (x, s) { return x.effects.find(function (f) { return f.kind === 'hot' && f.src === h.id && f.skill === s; }); };
     const directOf = function (s) { const p = spellPart(h, { skill: s }, 'h'); return h.healPow * p.ref / h.healBase * P[s].h; };
     const cast = function (s, x) { if (!go(s)) return false; if (s === 'rejuv') { hotOn('rejuv', x); return true; } healOut(s, x, h.healPow * P[s].h); if (s === 'regrowth') hotOn('regrowth', x); return true; };

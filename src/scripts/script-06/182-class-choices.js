@@ -8,7 +8,7 @@
     if (clsOf(k) !== 'priest') return '';
     const sk = B.SKILLS.mindcontrol, from = trainerLevel(B.PRIEST_TRAINER, 'mindcontrol'), open = hLevel(k) >= from, on = prepOf(k).mc !== false;
     return choicePanel(k, 'mc', sk.name, [{ id: 'on', name: 'Включён', icon: prepIcon(wowIcon(sk)), open: open, from: from }, { id: 'off', name: 'Выключен', icon: prepIcon(wowIcon(sk)), open: open, from: from }], open ? (on ? 'on' : 'off') : '',
-      !open ? '' : on ? 'Врагов 2–3: гуманоид не выше уровня жреца бьёт своих. Жрец в это время не действует.' : 'Жрец только лечит и бьёт сам.');
+      !open ? '' : on ? 'В тяжёлом бою, когда врагов 2–3: гуманоид не выше уровня жреца бьёт своих. Жрец в это время не действует.' : 'Жрец только лечит и бьёт сам.');
   }
   /* Стиль воина. Спутник одет в комплект нужного стиля; главный герой надевает лучшее оружие и щит из своей сумки. */
   const STYLE_NAMES = { two: 'Двуручное', shield: 'Щит', dual: 'Два оружия' }, STYLE_ICONS = { two: 'styleTwo', shield: 'styleShield', dual: 'fight' };

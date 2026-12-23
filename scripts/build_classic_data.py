@@ -83,6 +83,8 @@ CREATURE_TYPES = {0: 'none', 1: 'beast', 2: 'dragonkin', 3: 'demon', 4: 'element
 SCHOOLS = {0: 'phys', 1: 'holy', 2: 'fire', 3: 'nature', 4: 'frost', 5: 'shadow', 6: 'arcane'}
 RESISTANCES = (('ResistanceHoly', 'holy'), ('ResistanceFire', 'fire'), ('ResistanceNature', 'nature'),
                ('ResistanceFrost', 'frost'), ('ResistanceShadow', 'shadow'), ('ResistanceArcane', 'arcane'))
+# creature_template.MechanicImmuneMask: bit mechanic - 1 (SharedDefines.h Mechanics) -> the name in mechanicImmune, for the mechanics the battle has.
+MECHANICS = {1: 'charm', 3: 'disarm', 5: 'fear', 7: 'root', 10: 'sleep', 11: 'snare', 12: 'stun', 14: 'knockout', 15: 'bleed', 17: 'polymorph', 18: 'banish', 24: 'horror'}
 RANKS = {0: 'normal', 1: 'elite', 2: 'rareelite', 3: 'worldboss', 4: 'rare'}
 BASES = ('quest', 'named', 'name', 'name-en')
 
@@ -223,6 +225,9 @@ def build_creatures(texts, mapping):
         resist = {school: int(t[col]) for col, school in RESISTANCES if int(t[col])}
         if resist:
             record['resist'] = resist
+        immune = [name for m, name in MECHANICS.items() if int(t['MechanicImmuneMask']) >> (m - 1) & 1]
+        if immune:
+            record['mechanicImmune'] = immune
         if basis == 'quest':
             record['quest'] = link['quest']
         if link.get('meleeFromClassBase'):
