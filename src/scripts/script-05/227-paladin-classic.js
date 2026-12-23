@@ -62,18 +62,21 @@
     if (id === 'sanctaura') return 'Урон Светом всего отряда +' + Math.round(v * 100) + '%';
     return '';
   }
-  /* Аура паладина: первая выученная по списку спека, не занятая другим паладином. */
+  /* Аура паладина: выбор игрока до боя (prep.aura, владелец 2026-12-23), если она выучена и не занята; иначе первая выученная по списку спека,
+     не занятая другим паладином. */
   function paladinAuraPick(st, h, taken) {
-    const known = paladinAuraKnown(h);
+    const known = paladinAuraKnown(h), pick = h.prep && h.prep.aura;
+    if (known.indexOf(pick) !== -1 && !taken[pick]) return pick;
     return paladinAuraPrefOf(h.neutralTraining ? null : h.spec).find(function (id) { return known.indexOf(id) !== -1 && !taken[id]; }) || null;
   }
   /* Для окна героя и книги (как стойки воина): аура спека сейчас и следующая лучшая с её уровнем (серой до него). */
-  function paladinAuraList(spec, training, level, talents) {
+  function paladinAuraList(spec, training, level, talents, pick) { /* pick — выбор игрока до боя */
     const lv = Number.isInteger(level) ? level : 1, T = training ? null : talents || null, pref = paladinAuraPrefOf(training ? null : spec);
     const known = paladinAuraKnownAt(lv, T), now = pref.find(function (id) { return known.indexOf(id) !== -1; });
     const best = training ? now : pref.find(function (id) { return id !== 'sanctaura' || (T && T.sanctaura); });
     const item = function (id) { const v = paladinAuraValue({ level: Math.max(lv, PALADIN_AURA_LEVEL[id] || lv), wt: T || {} }, id);
       return { id: id, kind: 'aura', name: SKILLS[id].name, icon: SKILLS[id].icon, level: PALADIN_AURA_LEVEL[id] || TALENT_CFG.specLevel, desc: paladinAuraDesc(id, v) }; };
+    if (PALADIN_AURA_IDS.indexOf(pick) !== -1 && (pick === 'sanctaura' || known.indexOf(pick) !== -1)) return [item(pick)];
     const out = [item(now)]; if (best && best !== now) out.push(item(best));
     return out;
   }
@@ -137,9 +140,9 @@
       const s0 = (h.role === 'heal' ? ['sealwisdom', 'seallight', 'crusader'] : ['crusader']).find(function (id) { return h.skills.indexOf(id) !== -1; });
       if (s0) h.effects.push({ kind: 'pseal', seal: s0, turns: PALADIN_CLASSIC.sealTurns + 1, src: h.id, name: SKILLS[s0].name, icon: SKILLS[s0].icon });
     });
-    /* Ауры: по порядку героев в отряде, каждый паладин — лучшую свободную для своего спека; одинаковые не складываются. */
-    const taken = {};
-    pals.forEach(function (h) {
+    /* Ауры: сначала у кого аура выбрана игроком, дальше по порядку героев в отряде, каждый паладин — лучшую свободную для своего спека; одинаковые не складываются. */
+    const taken = {}, chose = function (h) { return !!(h.prep && h.prep.aura); };
+    pals.filter(chose).concat(pals.filter(function (h) { return !chose(h); })).forEach(function (h) {
       const id = paladinAuraPick(st, h, taken); if (!id) return; taken[id] = true; paladinApplyAura(st, h, id);
     });
   }

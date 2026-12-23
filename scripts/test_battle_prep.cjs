@@ -9,7 +9,7 @@ const play = st => { const ev = []; while (!st.over) ev.push(...B.step(st)); ret
 const enc = Object.keys(B.ENCOUNTERS).filter(e => e !== 'test'), sum = st => [st.result, st.actions, st.heroes.map(h => Math.round(h.hp))].join();
 
 // No choice, an empty choice and the default choice give the same fight.
-for (const s of ['priest:shadow', 'warrior:arms', 'warrior:prot', 'druid:cat', 'druid:resto']) {
+for (const s of ['priest:shadow', 'warrior:arms', 'warrior:prot', 'druid:cat', 'druid:resto', 'paladin:ret', 'paladin:holy']) {
   const run = prep => { const st = fight([s, 'warrior:prot', 'priest:holy'], 40, prep, 7, enc[0]); play(st); return sum(st); };
   assert.equal(run([{}]), run(undefined), s); assert.equal(run([{ mc: true, backup: 'none' }]), run(undefined), s);
 }
@@ -42,4 +42,11 @@ assert.equal(B.warriorStyle('arms', 19, 'dual'), 'two', 'dual wielding from 20')
   st = st0('cat', 'none'); die(st, 1); assert.equal(B.druidBackup(st, st.heroes[0]), false); assert.equal(st.heroes[0].role, 'dd');
   st = st0('resto', 'tank', 9); die(st, 1); assert.equal(B.druidBackup(st, st.heroes[0]), false, 'Bear Form from 10');
   st = st0('balance', 'tank'); die(st, 1); st.heroes[0].mana = 0; assert.equal(B.druidBackup(st, st.heroes[0]), false, 'no mana for the form'); assert.equal(st.heroes[0].role, 'dd'); assert.ok(!st.heroes[0].skills.includes('roar') || st0('balance', 'none').heroes[0].skills.includes('roar')); }
-console.log('Battle choices passed: the Mind Control switch, warrior styles, the druid backup; no choice changes nothing.');
+// Paladin (owner 2026-12-23): the aura of the player's choice, one for the party; without a choice — the aura of the spec; two paladins never the same.
+{ const auras = (picks, level = 30, specs = ['holy', 'ret']) => fight(specs.map(s => 'paladin:' + s), level, picks.map(a => a && { aura: a }), 1).heroes.map(h => h.auraNow);
+  const free = auras([]); assert.equal(auras(['junk'])[0], free[0]); assert.equal(auras(['devotion'])[0], 'devotion'); assert.deepEqual(auras([null, 'concaura'])[1], 'concaura', 'the chosen aura is not taken by the other paladin');
+  for (const p of [[], ['devotion', 'devotion'], [null, 'concaura'], ['retaura', 'retaura']]) { const a = auras(p); assert.notEqual(a[0], a[1], p.join()); }
+  assert.equal(auras(['concaura'], 21, ['ret'])[0], auras([], 21, ['ret'])[0], 'Concentration Aura from 22'); assert.equal(auras(['concaura'], 22, ['ret'])[0], 'concaura');
+  const st = fight(['paladin:holy', 'warrior:prot'], 40, [{ aura: 'devotion' }], 1), on = st.heroes.map(h => h.effects.filter(f => f.kind === 'aura').map(f => f.aura).join()); assert.equal(on.join('|'), 'devotion|devotion', 'one aura on the whole party');
+  const list = pick => B.permanentEffects('paladin', 'holy', false, 30, pick).filter(e => e.kind === 'aura').map(e => e.id); assert.equal(list({ aura: 'retaura' }).join(), 'retaura', 'the hero view shows the chosen aura'); assert.equal(list({}).join(), list(undefined).join()); }
+console.log('Battle choices passed: the Mind Control switch, warrior styles, the druid backup, the paladin aura; no choice changes nothing.');
