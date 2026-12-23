@@ -75,7 +75,7 @@ ok('a hero turn: every action starts inside its 6 s (but a paladin seal right af
       const off = (e.at - start[cur]) / rate[cur], push = over[cur] / rate[cur]; acts++;
       if (off >= 6 - EPS && h.cls === 'paladin' && SEALS.includes(e.skill) && prev[cur] && prev[cur].skill === 'judgement' && off < 6 + 1.5 + EPS) seals++;
       else assert.ok(off - push < 6 - EPS, h.cls + ' ' + e.skill + ' starts at ' + off + ' (pushed by ' + push + ')');
-      if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * B.castSeconds(h, e.skill) + EPS, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + B.castSeconds(h, e.skill) + ' rate ' + rate[cur]); }
+      if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * B.castSeconds(h, e.skill) + 2e-3 /* the stamps are rounded to 1 ms (battleStamp, 125) */, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + B.castSeconds(h, e.skill) + ' rate ' + rate[cur]); }
       prev[cur] = e;
     }
   }

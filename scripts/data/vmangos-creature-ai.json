@@ -1424,7 +1424,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "offhand": true
   },
   "327": {
    "name": "Goldtooth",
@@ -4489,7 +4490,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "offhand": true
   },
   "589": {
    "name": "Defias Pillager",
@@ -5256,7 +5258,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "offhand": true
   },
   "642": {
    "name": "Sneed's Shredder",
@@ -5345,7 +5348,8 @@
      "scriptId": 0
     }
    ],
-   "events": []
+   "events": [],
+   "offhand": true
   },
   "644": {
    "name": "Rhahk'Zor",
@@ -6559,7 +6563,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "offhand": true
   },
   "1035": {
    "name": "Dragonmaw Swamprunner",
@@ -9225,7 +9230,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "offhand": true
   },
   "2252": {
    "name": "Crushridge Ogre",
@@ -9856,7 +9862,8 @@
    "spellListId": 0,
    "aiName": "",
    "list": [],
-   "events": []
+   "events": [],
+   "offhand": true
   },
   "2369": {
    "name": "Daggerspine Shorehunter",

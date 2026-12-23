@@ -25,7 +25,7 @@
   const FOE_ICONS = Object.freeze({ stun: '💫', fear: '😱', schoolImmune: '🔥', critPct: '🎯', armorPct: '🛡️', armorFlat: '🛡️', dmgDone: '🐗', stance: '🛡️', dot: '🗡️', extraAttack: '⚔️', root: '🕸️', disarm: '🤚',
     hot: '💚', heal: '💚', leech: '🩸', manaBurn: '🔮', summon: '👥', resist: '🛡️', takenFlat: '🩸', apFlat: '📯', blockPct: '🛡️', proc: '🧪', weapon: '🗡️', damage: '🦶' });
   const FOE_SCHOOL_ICONS = Object.freeze({ fire: '🔥', frost: '❄️', holy: '✨', nature: '🧪', shadow: '🌑', arcane: '🔮' });
-  /* Удар второй рукой (Мистер Смайт с двумя топорами): половина урона через 0,2 с после первого (Creature.cpp
+  /* Удар второй рукой (оружие в обеих руках — offhand генератора: Ван Клиф, Снид, Сталван…; Мистер Смайт с двумя топорами — по скрипту): половина урона через 0,2 с после первого (Creature.cpp
      SetBaseWeaponDamage OFF_ATTACK, ATTACK_DISPLAY_DELAY); +19% промаха обоим — missChance (120). */
   const FOE_OFFHAND = Object.freeze({ share: 0.5, delay: 0.2 });
   /* Заклинание по площади дальше этого (ярды) достаёт и героев дальнего боя (Топот Смайта — 45), ближе — только тех, кто вплотную. */
@@ -38,7 +38,7 @@
   function foeSpell(id) { return CREATURE_SPELLS.spells[String(id)]; }
   /* Новое состояние врага Classic (spawnEnemy, 110). */
   function foeState(st, e, cf) {
-    const f = { cf: cf, t: -CLASSIC.TURN_SECONDS, turns: 0, swing: 0, queued: null, procs: [], spent: -Infinity, flee: null, timers: [], phase: 0, ranged: false };
+    const f = { cf: cf, t: -CLASSIC.TURN_SECONDS, turns: 0, swing: 0, queued: null, procs: [], spent: -Infinity, flee: null, timers: [], phase: 0, ranged: false, offhand: !!cf.offhand };
     f.timers = cf.skills.map(function (s) { return { s: s, next: null, done: false }; });
     e.foe = f;
     if (cf.bane) log(st, cf.bane.item + ' снимает с ' + e.name + ' «' + cf.bane.name + '»', 'good'); /* предмет задания (Морбент Фел, владелец 2026-12-22) */
@@ -573,6 +573,7 @@
       return { id: 'cs' + k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), cond: true, cd: 0,
         text: (sp.nextSwing ? 'Вместо удара: ' : '') + (sp.behind ? 'в спину цели, которая бьёт другого: ' : '') + (sp.lands === 'area' ? (sp.radius > FOE_FAR ? 'всем: ' : 'всем вплотную: ') : sp.lands === 'pet' ? 'своему питомцу: ' : '') + what + (sp.cast > 0 ? '; произнесение ' + foeSecs(sp.cast) + ' с' : '') + '. ' + foeWhenText(k).replace(/^./, function (ch) { return ch.toUpperCase(); }) + (stop && k.via === 'list' ? ', пока здоровье выше ' + stop.hp + '%' : '') + (mana > 0 ? '; ' + mana + ' маны' : '') + '.' };
     });
+    if (cf.offhand) out.push({ id: 'offhand', name: 'Бой двумя оружиями', icon: '⚔️', cond: true, cd: 0, text: 'Бьёт оружием в каждой руке: второй удар — вполсилы сразу за первым; промахивается чаще на 19%.' });
     if (cf.flee) out.push({ id: 'flee', name: 'Бегство', icon: '🏃', cond: true, cd: 0, text: 'При здоровье не выше ' + cf.flee.hp + '% один раз убегает: ход бежит и не бьёт, затем возвращается' + (e.boss ? '.' : ' — в половине случаев с таким же врагом.') + ' Замедление, корни или оглушение не дают ему уйти.' });
     return out;
   }

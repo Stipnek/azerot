@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "b0aac9a0fe950148e45a2c694c95ef1151e7dd8e2282d8f429a1ed0a83a65b84",
-  "note": "Regenerated 2026-12-22 (enemy skills from Classic data, Alterac and the Deadmines; docs/evidence/enemy-skills-alterac-deadmines-2026-12-22.md). VanCleef acts by Classic (two Blackguards at 50% instead of four pirates, no Backstab): 100 of 100 rows changed, wins of a party of three 3 -> 62 (main 8d8c210 -> now), hero actions per fight 53.3 -> 55.1; the coast and dw_nightwatch rows unchanged."
+  "sha256": "372ec6c925648447464438b5ffce479f7c3a8b38ac104a211ec87ecebc49029b",
+  "note": "Regenerated 2026-12-22 (enemy skills from Classic data, Alterac and the Deadmines; docs/evidence/enemy-skills-alterac-deadmines-2026-12-22.md). VanCleef acts by Classic (two Blackguards at 50% instead of four pirates, no Backstab): 100 of 100 rows changed, wins of a party of three 3 -> 62 (main 8d8c210 -> now), hero actions per fight 53.3 -> 55.1, then with a sword in each hand (creature_equip_template) wins 62 -> 56, actions 55.1 -> 51.6; the coast and dw_nightwatch rows unchanged."
 }

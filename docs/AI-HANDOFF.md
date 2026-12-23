@@ -14,12 +14,11 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. Owner «да» on the PR → green CI, squash merge (it publishes).
+1. PR stipnek/azerot#175: owner «да» given 2026-12-22 → green CI, squash merge (it publishes), check the publish run.
 2. Then druid and rogue (Э7) — owner 2026-12-22: classes go to other chats; the full check of everything goes to the work chat.
-3. Owner 2026-12-22: dungeon loot and drop rates «обязательно» as in WoW — PLAN LOOT-03 (its place in the queue is the owner's call); an optional difficulty modifier later (PLAN «Записано на будущее»), the easier Classic VanCleef stays.
+3. Next chat: dungeon loot as in WoW (LOOT-03), prompt in docs/evidence/loot-dungeons-prompt-2026-12-23.md (owner 2026-12-22: «промпт для чата на лут»); an optional difficulty modifier later (PLAN «Записано на будущее»), the easier Classic VanCleef stays.
 
 ## Open owner questions
 
-1. Off-hand weapons of eight more enemies (PLAN Х34): turn them on as in Classic?
-2. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
-3. Still open: PLAN Х24, Х25.
+1. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
+2. Still open: PLAN Х24, Х25.

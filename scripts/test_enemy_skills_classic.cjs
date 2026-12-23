@@ -652,6 +652,15 @@ ok('Mr. Smite (boss_mr_smite of VMaNGOS): below 66% Stomp stuns everybody 10 s, 
   const s2 = room('dm_smite'), q = s2.enemies[0]; hurt(q, 20); assert.ok(turnsUntil(s2, q, x => !!ev0(x, 'cs6436'), 5), 'from 100% under 33%: the hammer at once'); assert.ok(!q.foe.offhand);
 });
 
+ok('A weapon in each hand (creature_equip_template of VMaNGOS): seven enemies strike with both, half damage 0.2 s later, +19% miss; the Argus Shadow Mage never gets his second sword', () => {
+  assert.deepEqual(Object.keys(DATA.enemies).filter(k => DATA.enemies[k].offhand).sort(), ['al_assassin', 'al_nagaz', 'redridgeDrudger', 'sneed', 'stalvan', 'vancleef', 'wt_dmraider']);
+  const st = arena(['redridgeDrudger'], 25); sturdy(st); const e = st.enemies[0]; assert.ok(e.foe.offhand && e.eskills.some(k => k.id === 'offhand'));
+  let ev = []; for (let i = 0; i < 400; i++) ev = ev.concat(enemyTurn(st, e).filter(x => x.t === 'dmg' && x.src === e.id && x.auto));
+  const main = ev.filter((x, i) => i % 2 === 0), off = ev.filter((x, i) => i % 2 === 1); assert.equal(main.length, off.length); off.forEach((x, i) => near(x.at - main[i].at, 0.2, 'delay', 1e-3));
+  const clean = a => { const h = a.filter(x => x.amt > 0 && !x.crit && !x.block && !x.crush); return h.reduce((q, x) => q + x.amt, 0) / h.length; };
+  near(clean(off) / clean(main), 0.5, 'half damage', 0.04); near(ev.filter(x => x.miss).length / ev.length, 0.24, '5% + 19% miss', 0.03);
+});
+
 ok('Captain Greenskin: Cleave hits his target and one more hero next to him; the harpoon poisons one minute', () => {
   const st = room('dm_green'), e = st.enemies[0]; foesOnly(st); st.rnd = () => 0.5; e.near = '*'; e.approach = 0;
   const before = st.heroes.map(h => h.hp); ES.apply(st, e, DATA.spells[5532], B.byId(st, st.heroes[0].id), 5532); assert.equal(st.heroes.filter((h, i) => h.hp < before[i]).length, 1, 'one target of the effect itself');
