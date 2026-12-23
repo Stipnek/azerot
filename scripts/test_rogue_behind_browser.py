@@ -50,6 +50,13 @@ try:
             assert abs(rb[-1]['me'][0] - rb[0]['me'][0]) < 2 and abs(rb[-1]['me'][1] - rb[0]['me'][1]) < 2 and not rb[-1]['tr'], ('back in his place', rb[0], rb[-1])
             assert (r['sl'] > 0) == (motion == 'no-preference'), ('slash', r['sl']); assert not errors, errors
             print('ok', name, 'frames behind', len(back), 'slash', r['sl']); c.close()
+        # an enemy caught in the middle of his own lunge (held 100 px aside here): the place behind him is counted from where he stands
+        c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = c.new_page(); pg.route('https://**/*', lambda r: r.abort()); fight(pg, 'tank', 0)
+        pg.evaluate('''()=>{const k={transform:'translate(calc(-50% - 100px),-100%)'};setInterval(()=>document.querySelectorAll('.tok:not(.hero)').forEach(e=>{if(!e.__a)e.__a=e.animate([k,k],{duration:1e6,fill:'both'})}),5)}''')
+        pg.wait_for_function('()=>document.querySelector(".tok[data-behind]")', timeout=60000)
+        gap = pg.evaluate('''()=>{const r=document.querySelector('.tok[data-behind]'),f=document.getElementById('t-'+r.dataset.behind),step=f.dataset.approach?+f.dataset.approach.split(',')[0]:0;
+          return[r.offsetLeft+parseFloat(r.style.translate)-f.offsetLeft-step,f.querySelector('.tc').getBoundingClientRect().width/2]}''')
+        assert gap[0] > gap[1], ('behind a lunging enemy', gap); print('ok lunging enemy', gap); c.close()
         # x8: the walk never outlasts the turn
         pg = b.new_context(viewport={'width': 412, 'height': 915}).new_page(); pg.route('https://**/*', lambda r: r.abort()); fight(pg, 'tank', 0)
         pg.locator('[data-speed="8"]').click(); pg.wait_for_timeout(8000);

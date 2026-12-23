@@ -27,9 +27,14 @@
     const end = to || [0, 0], mid = [(from[0] + end[0]) / 2 + side[0], (from[1] + end[1]) / 2 + side[1]];
     t.backAnim = t.el.animate([{ translate: px(from), opacity: 1 }, { translate: px(mid), opacity: 0.35, offset: 0.5 }, { translate: px(end), opacity: 1 }], { duration: ms, easing: 'ease-in-out' });
   }
+  /* Где враг стоит, без идущего выпада или шага «Сближения» (150): иначе место за спиной считалось бы от точки на полпути. */
+  function restRect(f, node, box) {
+    const now = f.el.getBoundingClientRect(), r = node.getBoundingClientRect(), step = f.el.dataset.approach ? f.el.dataset.approach.split(',').map(Number) : [0, 0];
+    return new DOMRect(r.left - (now.left + now.width / 2 - box.left - f.el.offsetLeft - step[0]), r.top - (now.bottom - box.top - f.el.offsetTop - step[1]), r.width, r.height);
+  }
   function goBehind(id, foeId, ms) {
     const t = toks[id], f = toks[foeId]; if (!t || !f || t.backOf === foeId) return;
-    const b = f.el.getBoundingClientRect(), fc = f.tc.getBoundingClientRect(), stage = stageRect(), box = t.el.offsetParent.getBoundingClientRect(), high = t.el.offsetHeight;
+    const stage = stageRect(), box = t.el.offsetParent.getBoundingClientRect(), high = t.el.offsetHeight, b = restRect(f, f.el, box), fc = restRect(f, f.tc, box);
     const x = box.left + t.el.offsetLeft, y = box.top + t.el.offsetTop; /* место фигурки по вёрстке: идущий выпад и сдвиг не мешают */
     let to, side;
     if (PORTRAIT_MQ.matches) {
