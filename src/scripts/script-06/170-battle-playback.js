@@ -60,7 +60,6 @@
     renderLog();
     animateStep(evs);
     const used = evs.find(function (e) { return e.t === 'skill' || e.t === 'eskill'; });
-    if (used && used.t === 'skill' && typeof skillSound === 'function') skillSound(used.skill);
     renderSkillBar();
     const autoUsed = evs.find(function (e) { return e.t === 'auto'; });
     if (autoUsed) { const ab = $('skillbar').querySelector('[data-sk="auto"]'); if (ab) { ab.classList.add('used'); setTimeout(function () { ab.classList.remove('used'); }, 320); } }
@@ -87,7 +86,7 @@
       $('now').innerHTML = '<span class="ic" aria-hidden="true">' + ic + '</span><span><b>' + colorName(actor) + ': «' + esc(nm) + '»</b><br><span class="l2">' + (names.length ? 'Цель: ' + (names.length <= 2 ? esc(names.join(', ')) : names.length + ' цели') : 'Готовится') + '</span></span>';
     };
     if (hold > 0) { const seq = bannerSeq, mySt = st; setTimeout(function () { if (st === mySt && seq === bannerSeq) banner(); }, hold); } else banner();
-    if (part.cast) fxCast(actor, actor.side === 'hero' ? part.sq : fxFoeKey(part.sq), ms); /* сияние у рук на время каста (150) */
+    if (part.cast) { fxCast(actor, actor.side === 'hero' ? part.sq : fxFoeKey(part.sq), ms); soundHold(actor.id, soundFoeKey(part.sq), 'precast', ms); } /* сияние у рук (150) и звук (175) на время каста */
     if (actor.side === 'hero' && B.SKILLS[part.sq]) castFill(actor, part.sq, ms); /* полоса каста под героем (130) */
     if (actor.foe && part.cast) castFillFoe(actor, part.evs[0], ms); /* полоса каста над врагом Classic (130) */
     return function () {
