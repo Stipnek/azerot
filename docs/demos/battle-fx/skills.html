@@ -10,8 +10,8 @@ button{min-height:34px;padding:4px 9px;border:1px solid #7a5a24;border-radius:6p
 button[aria-pressed=true]{background:#c9a04a;color:#1a1208}
 button:focus-visible{outline:2px solid #ffd75e}
 </style></head><body><div id="wrap"><canvas id="c"></canvas><nav id="nav" aria-label="Показ"></nav></div>
-<script src="spell-fx.js"></script>
-<script>
+<script type="module">
+const createSpellFx = window.DEMO_FX || (0, eval)(await (await fetch("../../../src/core/spell-fx.js")).text()); /* тот же движок, что в игре */
 /* Демо эффектов умений (не код игры). Места, размеры портретов и плашка — как в бою игры на телефоне 412×915 (script-06/130, снято с
    настоящего экрана 5 на 5: круг 64 px). Запуск: из корня репозитория python3 -m http.server, открыть /docs/demos/battle-fx/skills.html.
    ?reel=mage — сразу нужный показ, ?rec=1 — кадры по вызову frame(dt) для записи видео. */
@@ -47,7 +47,7 @@ const ENEMY = { hit: ['Атака', 'ability_meleedamage'], bolt: ['Огненн
 let U = {}, reel = null, reelId = '', nums = [], todo = [], clock = 0, end = 0, banner = null, note = '', casts = {};
 const fx = createSpellFx(id => { const u = U[id]; return { id, x: u.x + u.dx, y: u.y + u.dy, r: u.r }; });
 /* рецепты врагов — те же детали, что у героев */
-fx.skills.hit = { melee: 1, hit: 'phys', mark: fx.skills.heroic.mark }; fx.skills.bolt = { cast: 'fire', missile: 'fire', size: 10, hit: 'fire' };
+fx.skills.hit = fx.skills.heroic; fx.skills.bolt = fx.skills.pfireball;
 const at = (t, fn) => todo.push([t, fn]);
 function start(id) {
   reelId = REELS[id] ? id : 'schools'; reel = REELS[reelId]; U = {}; nums = []; todo = []; clock = 0; banner = null; note = ''; casts = {}; fx.clear(); fx.density = reel.party ? .6 : 1; fx.k = reel.party ? .85 : 1;
@@ -62,7 +62,7 @@ function turn(t, who, id, i, label) {
   const one = reel.party ? foes[[0, 2, 1, 4, 3][i % 5]] : foes[i % foes.length], tg = foe ? [reel.heroes[id === 'bolt' ? 1 : 0]] : s[3] === 'all' ? foes : s[3] === 'ally' ? [reel.party ? 'warrior' : allies[0]] : s[3] === 'party' ? reel.heroes : s[3] === 'self' ? [who] : [one];
   const heal = !foe && /ally|party/.test(s[3]), sec = s[2] || 0, lead = sec || .35, chan = R.beam || R.rain ? 1.9 : 0;
   at(t, () => { note = label || ''; banner = { who, name: s[0], ic: s[1], to: tg.length > 2 ? tg.length + (tg.length > 4 ? ' целей' : ' цели') : U[tg[0]].name }; if (sec) { fx.cast(who, id, sec); casts[who] = { t: 0, sec, name: s[0], ic: s[1] }; } if (R.melee) U[who].go = { t: 0, to: tg, stay: R.stay, d: .3, lead, back: R.behind, rush: R.rush }; });
-  at(t + lead, () => { const u = U[who], dots = []; if (id === 'vanish') { u.fade = 1.5; } if (R.stay) u.spin = .5;
+  at(t + lead, () => { const u = U[who], dots = []; if (id === 'vanish') { u.fade = 1.5; } if (R.spin) u.spin = .5;
     fx.release(id, who, tg, { crit: !!s[5], sec: chan, onHit(q, n) { const b = U[q]; if (!heal && !u.foe || foe) { b.flash = 1; b.kick = s[5] ? 1.6 : 1; } if (s[4]) num(b, Math.round(s[4] * (.92 + Math.random() * .16)), heal ? 'heal' : foe ? 'hurt' : 'skill', s[5]); if (id === 'polymorph') { b.sheep = 1.7; } if (id === 'drainlife') num(u, 46, 'heal'); b.hp = Math.max(.12, Math.min(1, b.hp + (heal ? .2 : s[4] ? -.05 * (s[5] ? 2 : 1) : 0))); } });
     if (DOT[id]) for (let j = 1; j <= 2; j++) at(clock + .75 + j * .55, () => tg.forEach(q => { fx.tick(q, DOT[id] === 'poison' ? 'poison' : DOT[id]); num(U[q], DOTN[DOT[id]], 'tick'); })); });
   return t + lead + (chan || (reel.party ? 1.2 : 1.45)) + (chan ? .35 : 0) + (/polymorph|frostnova|divshield|pws|entangle|vanish/.test(id) && !reel.party ? .5 : 0);
@@ -98,7 +98,7 @@ function draw() {
   text(reel.name + (note ? ' · ' + note : ''), W / 2, 812, 19, '#ffe9b0', { al: 'center', st: 4 });
 }
 const nav = document.getElementById('nav');
-if (Q.get('rec')) { nav.hidden = true; nav.style.display = 'none'; window.frame = dt => { update(dt); draw(); return cv.toDataURL('image/jpeg', .9); }; window.reelEnd = () => end; }
+if (Q.get('rec')) { nav.hidden = true; nav.style.display = 'none'; window.fx = fx; window.frame = dt => { update(dt); draw(); return cv.toDataURL('image/jpeg', .9); }; window.reelEnd = () => end; }
 else Object.keys(REELS).forEach(k => { const b = document.createElement('button'); b.dataset.r = k; b.textContent = REELS[k].name; b.onclick = () => start(k); nav.append(b); });
 Object.values(S).forEach(s => icon(s[1])); Object.values(ENEMY).forEach(s => icon(s[1])); FOE.forEach(f => icon(f[0])); Object.keys(CLS).forEach(c => icon('classicon_' + c)); /* заранее, чтобы не мигали */
 start(Q.get('reel') || 'schools');

@@ -87,6 +87,7 @@
       $('now').innerHTML = '<span class="ic" aria-hidden="true">' + ic + '</span><span><b>' + colorName(actor) + ': «' + esc(nm) + '»</b><br><span class="l2">' + (names.length ? 'Цель: ' + (names.length <= 2 ? esc(names.join(', ')) : names.length + ' цели') : 'Готовится') + '</span></span>';
     };
     if (hold > 0) { const seq = bannerSeq, mySt = st; setTimeout(function () { if (st === mySt && seq === bannerSeq) banner(); }, hold); } else banner();
+    if (part.cast) fxCast(actor, actor.side === 'hero' ? part.sq : fxFoeKey(part.sq), ms); /* сияние у рук на время каста (150) */
     if (actor.side === 'hero' && B.SKILLS[part.sq]) castFill(actor, part.sq, ms); /* полоса каста под героем (130) */
     if (actor.foe && part.cast) castFillFoe(actor, part.evs[0], ms); /* полоса каста над врагом Classic (130) */
     return function () {
@@ -102,6 +103,7 @@
   /* Ход показывается по частям: сначала мигает квадратик того, что сейчас будет (и подсвечивается цель),
      короткая пауза, потом анимация и удар. У героя сначала автоатака, потом умение; у врага его действие. */
   function playTurn(evs, done) {
+    fxTurn = evs;
     const mySt = st, actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
     const actor = actIdx === -1 ? null : B.byId(st, evs[actIdx].id);
     if (!actor || actor.ghost) { applyEvents(evs); done(); return; }
