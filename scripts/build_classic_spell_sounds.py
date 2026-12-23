@@ -1,0 +1,85 @@
+"""WoW Classic sounds of every ability of the game and every Classic creature spell (owner 2026-12-23: «собери звуки для эффектов»).
+
+Chain of the client tables (wago.tools): SpellXSpellVisual -> SpellVisualEvent -> SpellVisualKitEffect (type 5 = SoundKit) -> SoundKitEntry -> FileDataID;
+the flight sound: SpellVisual.SpellVisualMissileSetID -> SpellVisualMissile.SoundEntriesID. Checked against the file the game already had: Holy Light -> 569383.
+Files: wow.zamimg.com/sound-ids by FileDataID, bytes unchanged. Not wired into the game: PLAN item 7 («Эффекты умений») uses them.
+
+Output: scripts/data/classic-spell-sounds.json
+  skills:    ability id -> {spell, sounds: {event: [FileDataID, ...]}} (several files of one event are variants: play one at random)
+  creatures: Classic spell id -> {event: [...]}
+  silent:    abilities without a sound in Classic;  files: FileDataID -> seconds
+  events: precast (while casting, looped), cast (release), missile (in flight, looped), impact, aura (while it lasts), channel, area
+and src/assets/audio/spells/<FileDataID>.ogg
+
+Run (network, node, ffprobe):  mkdir D; for t in SpellVisual SpellVisualKitEffect SpellVisualEvent SoundKitEntry SpellXSpellVisual SpellVisualMissile;
+  do curl -s "https://wago.tools/db2/$t/csv?build=1.15.9.71313" -o D/$t.csv; done;  python3 scripts/build_classic_spell_sounds.py D 1.15.9.71313
+World of Warcraft sounds are copyright Blizzard Entertainment (src/assets/audio/NOTICE.md); no licence is granted.
+"""
+import collections
+import csv
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT, AUDIO = ROOT / 'scripts/data/classic-spell-sounds.json', ROOT / 'src/assets/audio/spells'
+EVENTS = {'1': 'precast', '3': 'cast', '6': 'impact', '7': 'aura', '9': 'area', '11': 'channel'}
+# Classic spell ids of the abilities that have no ranks in the engine tables (names checked on Wowhead Classic, ruRU, 2026-12-23)
+SPELL = dict(
+    heroic=78, heroicstrike=78, charge=100, revenge=6572, shieldslam=23922, taunt=355, thunder=6343, wall=871, slam=1464, intercept=20252, mortal=12294, cleave=845, rend=772,
+    execute=5308, bloodthirst=23881, whirlwind=1680, berserkerrage=18499, pummel=6552, recklessness=1719, shieldblock=2565, hamstring=1715, sunder=7386, overpower=7384,
+    demoshout=1160, mockingblow=694, disarm=676, retaliation=20230, intimshout=5246, challshout=1161, shieldbash=72, concussion=12809, piercinghowl=12323, deathwish=12328, sweeping=12292,
+    consecrate=26573, layhands=633, rf=25780, devotion=465, retaura=7294, concaura=19746, shadowaura=19876, frostaura=19888, fireaura=19891, sanctaura=20218, pjudgement=20271,
+    desperate=13908, elunegrace=2651, righteous=20154,
+    pfireball=3110, pfireshield=2947, ptorment=3716, psuffering=17735, pconsume=17767, pspelllock=19244, ptainted=19478, pseduction=6358, plash=7814,
+    pbite=17253, pgrowl=2649, phowl=24604, pclaw=16827, pprowl=24450, pscreech=24423, r_emfh=20600, r_stoneform=20594, r_escape=20589, r_meld=20580)
+# The sound hangs on the spell the ability triggers, not on the ability: Holy Shock damage, trap effects, Bloodrage, Last Stand, Shell Shield
+SPELL.update(hshock=25912, immotrap=13797, freezetrap=3355, frosttrap=13810, explotrap=13812, bloodrage=29131, laststand=12976, pshell=26065)
+
+
+def main(folder, build):
+    rd = lambda t: list(csv.DictReader(open(Path(folder) / (t + '.csv'), encoding='utf-8')))
+    by = lambda rows, key: [d := collections.defaultdict(list), [d[r[key]].append(r) for r in rows]][0]
+    visual, sv = by(rd('SpellXSpellVisual'), 'SpellID'), {r['ID']: r for r in rd('SpellVisual')}
+    event, effect = by(rd('SpellVisualEvent'), 'SpellVisualID'), by(rd('SpellVisualKitEffect'), 'ParentSpellVisualKitID')
+    entry, missile = by(rd('SoundKitEntry'), 'SoundKitID'), by(rd('SpellVisualMissile'), 'SpellVisualMissileSetID')
+
+    def sounds(spell):
+        out = {}
+        for r in sorted(visual[str(spell)], key=lambda r: -int(r['Priority']))[:1]:
+            kits = [(EVENTS[e['StartEvent']], k['Effect']) for e in event[r['SpellVisualID']] if e['StartEvent'] in EVENTS for k in effect[e['SpellVisualKitID']] if k['EffectType'] == '5']
+            kits += [('missile', m['SoundEntriesID']) for m in missile[sv.get(r['SpellVisualID'], {}).get('SpellVisualMissileSetID', '')]]
+            for name, kit in kits:
+                for f in entry[kit]:
+                    if int(f['FileDataID']) not in out.setdefault(name, []): out[name].append(int(f['FileDataID']))
+        return {k: v for k, v in out.items() if v}
+
+    js = ("const B=require('./scripts/lib_engine_load.cjs')();const o={};for(const k in B.SKILLS){const r=B.CLASSIC_SPELLS[k]&&B.CLASSIC_SPELLS[k].ranks;"
+          "o[k]=r?r.map(x=>x.spell).filter(Boolean):[]}console.log(JSON.stringify(o))")
+    ranks = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+    skills, silent = {}, []
+    for k in sorted(ranks):
+        spell = SPELL.get(k) or (ranks[k] or [None])[0]
+        if not spell: raise SystemExit(k + ': no Classic spell id, add it to SPELL')
+        s = sounds(spell)
+        if k not in SPELL and any(sounds(i) != s for i in ranks[k]): raise SystemExit(k + ': the ranks sound different, choose per rank')
+        if s: skills[k] = {'spell': spell, 'sounds': s}
+        else: silent.append(k)
+    spells = json.loads((ROOT / 'src/generated/classic-creature-spells.json').read_text(encoding='utf-8'))['spells']
+    creatures = {i: s for i in sorted(spells, key=int) for s in [sounds(i)] if s}
+    ids = sorted({f for s in [x['sounds'] for x in skills.values()] + list(creatures.values()) for v in s.values() for f in v})
+    AUDIO.mkdir(parents=True, exist_ok=True); files = {}
+    for f in ids:
+        path = AUDIO / (str(f) + '.ogg')
+        if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '60', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
+            raise SystemExit('%d: not on wow.zamimg.com' % f)
+        files[str(f)] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout), 2)
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'creatures': creatures, 'files': files}
+    rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
+    OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
+    print('%d abilities, %d silent %s, %d creature spells, %d files' % (len(skills), len(silent), silent, len(creatures), len(files)))
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:3])
