@@ -37,7 +37,9 @@ with sync_playwright() as p:
     card = lambda k, i, v: pg.locator('.pt-card:visible [data-cprep="%s"][data-v="%s"][data-pk="%s"]' % (i, v, k)).first
     on = lambda k, i, v: card(k, i, v).get_attribute('aria-checked') == 'true'
     def shot(name, k, i):
-        card(k, i, 'tank' if i == 'backup' else 'off' if i == 'mc' else 'devotion' if i == 'aura' else 'two').scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / (name + '.png')))
+        card(k, i, 'tank' if i == 'backup' else 'off' if i == 'mc' else 'devotion' if i == 'aura' else 'two').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
+        wide = pg.evaluate("()=>[...document.querySelectorAll('.az-spec-card[data-cprep]')].filter(b=>b.offsetParent).filter(b=>{const r=b.getBoundingClientRect();return [...b.children].some(c=>{const g=document.createRange();g.selectNodeContents(c);const q=g.getBoundingClientRect();return q.width&&(q.left<r.left-1||q.right>r.right+1)})}).map(b=>b.innerText)"); assert wide == [], ('the text fits its button', wide)
+        pg.screenshot(path=str(OUT / (name + '.png')))
     # low level, an empty bag: closed cards say why; a save without the new field opens and is not changed by looking
     pg.evaluate(SEED, {'k': KEY, 'h': hero(18, {'5194': 1}, {'mainhand': 5194})}); enter(); party('me')
     assert on('me', 'style', 'two') and card('me', 'style', 'shield').is_disabled() and 'нет в сумке' in card('me', 'style', 'shield').inner_text() and 'с 20 ур.' in card('me', 'style', 'dual').inner_text()

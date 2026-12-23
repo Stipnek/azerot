@@ -12,8 +12,8 @@ const passiveHelper = source.match(/  function passivesOf\(sp\) \{[^\n]*\}/);
 assert.ok(passiveHelper, 'load the real passive helper used by skillsHtml');
 // Every skills view must pass the displayed character's own level; a new view must be added here explicitly.
 const callers = [
-  'skillsHtml(cls, sp, c, isMain, lv, poisonsFor(k))', // skill book (slice 1 step 3): lv = hLevel(k) of the hero whose book it is
-  "skillsHtml(ck, sp, c, k === 'me', hLevel(k), poisonsFor(k))",
+  'skillsHtml(cls, sp, c, isMain, lv, poisonsFor(k) || prepArg(k))', // skill book (slice 1 step 3): lv = hLevel(k) of the hero whose book it is
+  "skillsHtml(ck, sp, c, k === 'me', hLevel(k), poisonsFor(k) || prepArg(k))",
   'skillsHtml(x.cls,B.specOf(x.cls,x.sp),B.CLASSES[x.cls],false,1)'
 ];
 for (const call of callers) assert.equal(source.split(call).length - 1, 1, 'caller wired once: ' + call);

@@ -2,7 +2,7 @@
      «Отряде» (prepPanels, 180); сохраняется в hero.prep[боец]. Без выбора бой идёт как раньше. Что выбор меняет в бою — script-05: 225, 060, 221, 227. */
   function prepOf(k) { const p = S.hero && S.hero.prep && S.hero.prep[k]; return p && typeof p === 'object' ? p : {}; }
   function setPrep(k, id, v) { if (!S.hero) return; const all = Object.assign({}, S.hero.prep); all[k] = Object.assign({}, all[k]); all[k][id] = v; S.hero.prep = all; save(); }
-  function choicePanel(k, id, title, opts, on, hint) { return '<div class="az-spec az-spec-party" data-prep="' + id + '"><div class="az-spec-head"><p class="sect" style="margin:0">' + title + '</p></div>' + prepCards(title, 'data-cprep="' + id + '" data-v', k, opts, on) + (hint ? '<p class="hint">' + esc(hint) + '</p>' : '') + '</div>'; }
+  function choicePanel(k, id, title, opts, on, hint, cols) { return '<div class="az-spec az-spec-party" data-prep="' + id + '"><div class="az-spec-head"><p class="sect" style="margin:0">' + title + '</p></div>' + prepCards(title, 'data-cprep="' + id + '" data-v', k, opts, on, cols) + (hint ? '<p class="hint">' + esc(hint) + '</p>' : '') + '</div>'; }
   function trainerLevel(list, s) { const r = list.find(function (x) { return x[0] === s; }); return r ? r[1] : 0; }
   function mcPanel(k) {
     if (clsOf(k) !== 'priest') return '';
@@ -50,7 +50,7 @@
     if (clsOf(k) !== 'paladin') return '';
     const P = B.paladinClassic, known = auraKnown(k), on = auraOf(k), wt = armsLoadout(k).talents || {};
     const opts = P.AURA_IDS.filter(function (id) { return id !== 'sanctaura' || known.indexOf(id) !== -1; }).map(function (id) { return { id: id, name: B.SKILLS[id].name.replace(/^Аура /, '').replace(/^./, function (c) { return c.toUpperCase(); }), icon: prepIcon(wowIcon(B.SKILLS[id])), open: known.indexOf(id) !== -1, from: P.AURA_LEVEL[id] }; });
-    return choicePanel(k, 'aura', 'Аура', opts, on, P.auraDesc(on, P.auraValue({ level: hLevel(k), wt: wt }, on)) + '.');
+    return choicePanel(k, 'aura', 'Аура', opts, on, P.auraDesc(on, P.auraValue({ level: hLevel(k), wt: wt }, on)) + '.', 2 /* «Сосредоточенности» в треть ширины не входит */);
   }
   function classChoices(k) { return auraPanel(k) + mcPanel(k) + stylePanel(k) + backupPanel(k); }
   function prepArg(k) { const p = prepOf(k), c = clsOf(k); return c === 'priest' ? { mc: p.mc !== false } : c === 'warrior' ? { style: styleOf(k) } : c === 'druid' ? { backup: p.backup } : c === 'paladin' ? { aura: p.aura } : undefined; }
