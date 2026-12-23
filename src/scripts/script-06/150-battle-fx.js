@@ -53,7 +53,8 @@
     const a = actor.side === 'hero' ? presentationAuto(actor) : null;
     if (actor.side === 'enemy' ? isMelee(actor) : actor.pet ? !RANGED_PETS[actor.spec] : !(a && a.ranged) || (B.casterStaff && B.casterStaff(actor))) return 'swing';
     if (a && a.ranged && a.type === 'phys') return 'autoshot';
-    const school = actor.side === 'enemy' ? 'nature' : B.creatureSchools.schoolOf(actor, {}); return spellFx.skills['wand_' + school] ? 'wand_' + school : 'wand_arcane';
+    if (actor.pet) return 'pfireball'; /* бес */
+    const school = actor.side === 'enemy' ? 'nature' : B.creatureSchools.schoolOf(actor, {}); return spellFx && spellFx.skills['wand_' + school] ? 'wand_' + school : 'wand_arcane';
   }
   /* Цвет тика ДоТа и ХоТа — по имени эффекта: умение героя или заклинание врага Classic. */
   let fxTones = null;
@@ -85,8 +86,8 @@
   }
   function fxLater(ms, fn) { const mySt = st; setTimeout(function () { if (st === mySt && st) fn(); }, Math.max(0, ms)); }
   /* Одно действие бойца: выпад, если бьёт вблизи, выпуск, и к попаданию — рисунок на целях, цифры и здоровье. Возвращает мс до попадания. */
-  function playAction(actor, key, effects, chan) {
-    const land = function () { effects.forEach(function (e) { hpLand(e); hitFx(e); }); updateTokens(); };
+  function playAction(actor, key, effects, chan, heard) {
+    const land = function () { if (heard && (chan || !(r && (r.beam || r.rain)))) soundLand(heard, chan, effects); effects.forEach(function (e) { hpLand(e); hitFx(e); }); updateTokens(); };
     const r = spellFx && spellFx.skills[key]; if (!r) { land(); return 0; }
     const own = effects.filter(function (e) { return (!e.src || e.src === actor.id) && toks[e.tgt]; }), ids = function (a) { return a.map(function (e) { return e.tgt; }).filter(function (id, i, l) { return l.indexOf(id) === i; }); };
     const foes = ids(own.filter(function (e) { return B.byId(st, e.tgt).side !== actor.side; })), pals = ids(own.filter(function (e) { return B.byId(st, e.tgt).side === actor.side; }));
@@ -102,6 +103,12 @@
       const go = function () { fxDo(function (fx) { if (r.stay && spot) fxSeen[actor.id] = Object.assign({}, fxUnit(actor.id), spot); fx.launch(key, actor.id, tgts); }); }; /* spot — место у врагов, куда добежал */
       if (r.stay) fxLater(run, go); else go();
       at = Math.max(run, 0) + spellFx.travel(key) / speed * 1000;
+    }
+    if (heard && r.melee && !soundEvents(heard)) heard = 'swing'; /* приём врага без своего звука — обычный удар */
+    if (heard) {
+      const long = chan || r.beam || r.rain || r.chan;
+      if (!chan) soundLaunch(actor.id, heard, r.missile ? at : 0);
+      if (long && (soundEvents(heard) || {}).channel) soundHold(actor.id, heard, 'channel', 1500 / speed); /* канал тянется от тика к тику */
     }
     fxLater(at, function () {
       const good = function (e) { return !e.miss && !e.dodge && !e.parry && !e.immune && e.t !== 'immune'; };
@@ -125,7 +132,7 @@
   }
 
   function animateStep(evs) {
-    evs.forEach(function (e) { if (e.t === 'chanEnd') fxDo(function (fx) { fx.stopChannel(e.id); }); });
+    evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
     evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
@@ -143,7 +150,8 @@
     after.filter(function (e) { return e.t === 'eskill' && e.id === 'retreat' && e.ids; }).forEach(function (e) { e.ids.forEach(retreatStep); });
     after.filter(function (e) { return e.t === 'regroup'; }).forEach(function (e) { retreatStep(e.id); }); /* враг вернулся к танку (владелец 2026-12-09) */
     const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && e.amt > 0) || e.t === 'buff' || e.t === 'debuff'; });
-    if (reduced) { effects.forEach(hitFx); return; }
+    const heard = sk ? sk.skill : es ? soundFoeKey(es.id) : null; /* звук — и при «уменьшить движение» */
+    if (reduced) { const key = heard || (effects.some(function (e) { return e.t === 'dmg' && !e.dot; }) ? fxAutoKey(actor) : null); effects.forEach(hitFx); if (key) { if (!chanTick) soundLaunch(actor.id, key, 0); soundLand(key, !!chanTick, effects); } return; }
     after.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) effects.push(e); }); /* контроль долетает и до босса, которого не берёт */
     if (after.some(function (e) { return e.t === 'yell'; })) fxSelf(actor.id, 'demoshout');
     const late = effects.filter(function (e) { return e.dot || e.hot; }); late.forEach(hitFx); /* тики чужих эффектов внутри действия — сразу */
@@ -151,9 +159,9 @@
     autoFx.concat(skFx).forEach(hpHold);
     const key = sk ? sk.skill : es ? fxFoeKey(es.id) : null;
     if (actor.side === 'hero' && SPR[actor.cls] && (key || autoFx.length)) setPose(actor.id, SPR[actor.cls][key] ? key : 'heroic', 400 / speed);
-    const wait = autoFx.length ? playAction(actor, fxAutoKey(actor), autoFx) : 0;
-    if (key) fxLater(wait, function () { playAction(actor, key, skFx, !!chanTick); });
-    else if (skFx.length) playAction(actor, fxAutoKey(actor), skFx);
+    const auto = fxAutoKey(actor), wait = autoFx.length ? playAction(actor, auto, autoFx, false, auto) : 0;
+    if (key) fxLater(wait, function () { playAction(actor, key, skFx, !!chanTick, heard); });
+    else if (skFx.length) playAction(actor, auto, skFx, false, auto);
   }
 
   /* Owner 2026-11-28: the PLAY-19 «Сближение» turn is visible — the enemy token steps toward the heroes (a third of the way, at most

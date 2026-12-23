@@ -122,7 +122,7 @@ const SPR = {};
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
   function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -12 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
   function buildTokens() {
-    toks = {}; hpHeld = {}; fxClear();
+    toks = {}; hpHeld = {}; fxClear(); soundClear(); soundWarm();
     const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
     $('tokens').innerHTML = hs.map(function (h, i) { return tokHtml(h, heroPos(i)); }).join('') + st.pets.map(function (p) { return tokHtml(p, petPos(hs, p)); }).join('') + st.enemies.map(function (e, i) { return e.ghost ? '<div id="t-' + e.id + '" hidden><i class="tc"></i></div>' : tokHtml(e, foePos(i)); }).join('');
     st.heroes.concat(st.pets, st.enemies).forEach(bindTok);
