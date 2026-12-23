@@ -271,9 +271,9 @@
       const s = slot.id, d = B.SKILLS[s];
       const unlock = slot.unlockLevel === null ? '' : (slot.available ? ' · с ' + slot.unlockLevel + ' ур.' : ' · Откроется на ' + slot.unlockLevel + ' уровне');
       const cd = (typeof fightChargeRule === 'function' && fightChargeRule(s)) || skillCdTxt(s);
-      const mana = d.mana !== undefined && B.resourceType(k, auKey) === 'mana' ? ', мана ' + d.mana : '';
-      const rage = d.rage !== undefined && B.resourceType(k, auKey) === 'rage' ? ', ярость ' + B.rageCostText(s) : '';
-      const energy = d.energy !== undefined && B.resourceType(k, auKey) === 'energy' ? ', энергия ' + d.energy : '';
+      const mana = d.mana !== undefined && (k === 'druid' || B.resourceType(k, auKey) === 'mana') ? ', мана ' + d.mana : '';
+      const rage = d.rage !== undefined && (k === 'druid' || B.resourceType(k, auKey) === 'rage') ? ', ярость ' + B.rageCostText(s) : '';
+      const energy = d.energy !== undefined && (k === 'druid' || B.resourceType(k, auKey) === 'energy') ? ', энергия ' + d.energy : '';
       return '<li class="az-ability-row' + (slot.available ? '' : ' az-ability-locked') + '" data-skill="' + s + '" data-available="' + slot.available + '" data-own-level="' + ownLevel + '"' + (slot.available ? '' : ' style="opacity:.55;filter:grayscale(1)"') + '><span class="sic" aria-hidden="true">' + wowIcon(d) + '</span><span><b>' + esc(slot.name) + '</b> <span class="scd">' + cd + mana + rage + energy + esc(unlock) + '</span><br>' + esc(slot.description) + '</span></li>';
     }).join('') + (function () {
       /* TALENT-03: умения из талантов (у своего героя — по сохранённой раскладке, у спутника — по его линии). */

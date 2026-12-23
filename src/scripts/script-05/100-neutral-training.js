@@ -1,6 +1,7 @@
   const NEUTRAL_BASE_SPEC = Object.freeze({warrior:'arms',paladin:'ret',druid:'balance',priest:'shadow',mage:'fire',hunter:'mm',rogue:'combat',warlock:'aff'});
   function isNeutralTraining(p) {
-    if (!p || p.neutralTraining !== true) return false;
+    /* Друид-спутник «Силы зверя» до 10 ур.: обликов ещё нет (Classic) — дерётся заклинателем, как любой друид без спека. */
+    if (!p || (p.neutralTraining !== true && !(p.cls === 'druid' && (p.spec === 'bear' || p.spec === 'cat') && Number.isInteger(p.level) && p.level >= 1 && p.level < 10))) return false;
     if (!Number.isInteger(p.level) || p.level < 1 || p.level > ownLevelCap()) throw new RangeError('Neutral training requires an explicit own level');
     if (p.level >= TALENT_CFG.specLevel) return false; /* шаг 3б: учебный набор до 10 */
     if (p.proto || p.integratedArms) throw new Error('Neutral training cannot use a specialization prototype');
@@ -37,4 +38,4 @@
     if (t.shield) out.push({ id: 'manashield', kind: 'shield', name: 'Мана-щит', icon: '🔷', level: t.level, desc: 'В начале боя щит на ' + pc(t.shield) + ' максимума ХП' });
     return out;
   }
-  function permanentEffects(cls, spec, training, level, poisons) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.concat(paladinAuraList(spec, training, level)) : cls === 'warlock' ? warlockPermanent(level) : cls === 'mage' ? magePermanent(training ? null : spec, level) : cls === 'rogue' ? roguePermanent(level, poisons) : cls === 'druid' && (training || (spec !== 'bear' && spec !== 'cat')) ? druidPermanent(spec, level) : []; return training ? extra : toolEffects(cls, spec).concat(extra); }
+  function permanentEffects(cls, spec, training, level, poisons) { const extra = cls === 'warrior' ? WARRIOR_PERMANENT.concat(warriorStanceList(spec, training, level)) : cls === 'priest' ? PRIEST_PERMANENT.slice() : cls === 'paladin' ? PALADIN_PERMANENT.concat(paladinAuraList(spec, training, level)) : cls === 'warlock' ? warlockPermanent(level) : cls === 'mage' ? magePermanent(training ? null : spec, level) : cls === 'rogue' ? roguePermanent(level, poisons) : cls === 'druid' ? druidPermanent(spec, level) : []; return training ? extra : toolEffects(cls, spec).concat(extra); }

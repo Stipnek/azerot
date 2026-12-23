@@ -82,7 +82,8 @@
      остальные — B.specTalents (сохранение specTalents[спек]). TALENT-01: у каждого спека своя раскладка; менять можно только ветку текущего спека. */
   const TALENT_WINDOW = __AZEROT_DATA_TALENT_WINDOW__;
   let talentDlg = null;
-  function talentTrees() { return (TALENT_WINDOW.classes[S.main] || {}).trees || []; }
+  /* «Сила зверя» друида — одна ветка на два спека: id дерева — спек кошки, если он выбран, иначе медведя (очки у каждого свои). */
+  function talentTrees() { return ((TALENT_WINDOW.classes[S.main] || {}).trees || []).map(function (t) { return t.id === 'feral' ? Object.assign({}, t, { id: S.hero && specKey('me') === 'cat' ? 'cat' : 'bear' }) : t; }); }
   function talentRules(tree) { return !tree ? null : tree.live === 'armsIntegrated' ? B.armsIntegrated : tree.live === 'specTalents' && B.specTalents ? B.specTalents.rules(S.main, tree.id) : null; }
   function talentLive(tree) { return !!talentRules(tree) && ARMS_HERO_MODE && !!S.hero && specKey('me') === tree.id; }
   function talentSaved(tree, level) { return !S.hero || !talentRules(tree) ? {} : tree.live === 'armsIntegrated' ? armsHeroData(S.hero, level) : specTalentData(S.hero, tree.id, level); }

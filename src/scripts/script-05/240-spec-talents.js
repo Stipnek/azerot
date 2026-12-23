@@ -589,7 +589,7 @@
       'premeditation', 'setup', 'setup', 'senses', 'senses', 'impsap', 'impsap', 'impsap', 'camouflage', 'camouflage',
       'camouflage', 'camouflage'],
     apply: function (h, T) { h.critCut = 0.01 * (T.sleight || 0); h.spellMiss = 0.02 * (T.senses || 0); if (T.deadliness && h.classic) h.classic.ap *= 1 + 0.02 * T.deadliness; } });
-  /* Друид 1.12 (Э7): ветки Баланс (tab 283) и Исцеление (282), scripts/data/classic-druid-talents.json; действие — 223-druid-classic.js. «Сила зверя» — часть 2. */
+  /* Друид 1.12 (Э7): ветки Баланс (tab 283) и Исцеление (282), scripts/data/classic-druid-talents.json; действие — 223-druid-classic.js. */
   const DRUID_BALANCE = makeTalentRules({ key: 'druid:balance',
     tree: [
       { id: 'impwrath', tier: 1, max: 5, ru: 'Улучшенный гнев', en: 'Improved Wrath', text: 'Чтение Гнева быстрее на 0,1/0,2/0,3/0,4/0,5 с.', note: 'Classic 16814….' },
@@ -642,6 +642,41 @@
       'swiftmend', 'giftnature', 'imprejuv', 'imprejuv', 'imprejuv', 'natfocus', 'natfocus', 'natfocus', 'natfocus', 'subtlety',
       'subtlety', 'subtlety', 'subtlety', 'subtlety', 'imptranq', 'imptranq'],
     apply: function () {} });
+  /* «Сила зверя» (tab 281): одна ветка на два спека — медведь и кошка, у спутников у каждого своя линия; действие — 221-druid-feral.js. */
+  const FERAL_TREE = [
+      { id: 'ferocity', tier: 1, max: 5, ru: 'Свирепость', en: 'Ferocity', text: 'Трепка, Размах, Когти и Глубокая рана дешевле на 1/2/3/4/5.', note: 'Classic 16934….' },
+      { id: 'feralaggr', tier: 1, max: 5, ru: 'Звериная агрессия', en: 'Feral Aggression', text: 'Устрашающий рев сильнее на 8/16/24/32/40%, Свирепый укус — на 3/6/9/12/15%.', note: 'Classic 16858….' },
+      { id: 'feralinstinct', tier: 2, max: 5, ru: 'Животный инстинкт', en: 'Feral Instinct', text: 'Угроза в облике медведя +3/6/9/12/15%.', note: 'Обнаружения незаметности у врагов игры нет. Classic 16947….' },
+      { id: 'brutalimpact', tier: 2, max: 2, ru: 'Жестокий удар', en: 'Brutal Impact', text: 'Оглушение от Оглушить и Наскока дольше на 0,5/1 с.', note: 'Classic 16940….' },
+      { id: 'thickhide', tier: 2, max: 5, ru: 'Плотная шкура', en: 'Thick Hide', text: 'Броня вещей +2/4/6/8/10%.', note: 'Classic 16929….' },
+      { id: 'felineswift', tier: 3, max: 2, ru: 'Кошачья скорость', en: 'Feline Swiftness', text: 'Уклонение в облике кошки +2/4%.', note: 'Скорость бега в бою не действует. Classic 17002….' },
+      { id: 'bearcharge', tier: 3, max: 1, ru: 'Звериная атака', en: 'Feral Charge', active: 'bearcharge', text: 'Прерывает заклинание врага на 4 с; 5 ярости, перезарядка 15 с.', note: 'Открывает «Звериная атака» (Classic 16979).' },
+      { id: 'sharpclaws', tier: 3, max: 3, ru: 'Острые когти', en: 'Sharpened Claws', text: 'Крит в облике зверя +2/4/6%.', note: 'Classic 16942….' },
+      { id: 'impshred', tier: 4, max: 2, ru: 'Улучшенное полосование', en: 'Improved Shred', text: 'Полоснуть дешевле на 6/12 энергии.', note: 'Classic 16966….' },
+      { id: 'predatory', tier: 4, max: 3, ru: 'Удары хищника', en: 'Predatory Strikes', text: 'Сила атаки в облике зверя +50/100/150% уровня.', note: 'Classic 16972….' },
+      { id: 'bloodfrenzy', tier: 4, max: 2, ru: 'Кровавое неистовство', en: 'Blood Frenzy', req: 'sharpclaws', text: 'Крит умением, дающим приём серии, с шансом 50/100% даёт ещё один.', note: 'Classic 16952….' },
+      { id: 'primalfury', tier: 4, max: 2, ru: 'Изначальное неистовство', en: 'Primal Fury', req: 'sharpclaws', text: 'Крит в облике медведя с шансом 50/100% даёт 5 ярости.', note: 'Classic 16958….' },
+      { id: 'savagefury', tier: 5, max: 2, ru: 'Бешеное неистовство', en: 'Savage Fury', text: 'Урон Когтей, Глубокой раны, Трепки и Размаха +10/20%.', note: 'Classic 16998….' },
+      { id: 'feralfire', tier: 5, max: 1, ru: 'Волшебный огонь (сила зверя)', en: 'Faerie Fire (Feral)', active: 'feralfire', text: 'Броня врага ниже на число ранга, 40 с; в облике зверя, бесплатно, перезарядка 6 с.', note: 'Открывает «Волшебный огонь (сила зверя)» (Classic 16857).' },
+      { id: 'heart', tier: 6, max: 5, ru: 'Сердце дикой природы', en: 'Heart of the Wild', req: 'predatory', text: 'Интеллект +4/8/12/16/20%; столько же выносливости медведю и силы кошке.', note: 'Classic 17003….' },
+      { id: 'leaderpack', tier: 7, max: 1, ru: 'Вожак стаи', en: 'Leader of the Pack', text: 'Пока друид в облике зверя, крит ударов и выстрелов отряда +3%.', note: 'Classic 17007.' }
+  ];
+  /* Линия медведя: Свирепость, Плотная шкура, Звериная атака на 20, Изначальное неистовство, Волшебный огонь на 30, Сердце, Вожак стаи на 40. */
+  const DRUID_BEAR = makeTalentRules({ key: 'druid:bear', tree: FERAL_TREE,
+    line: ['ferocity', 'ferocity', 'ferocity', 'ferocity', 'ferocity', 'thickhide', 'thickhide', 'thickhide', 'thickhide', 'thickhide',
+      'bearcharge', 'sharpclaws', 'sharpclaws', 'sharpclaws', 'feralinstinct', 'predatory', 'predatory', 'predatory', 'primalfury', 'primalfury',
+      'feralfire', 'feralinstinct', 'feralinstinct', 'feralinstinct', 'feralinstinct', 'heart', 'heart', 'heart', 'heart', 'heart',
+      'leaderpack', 'savagefury', 'savagefury', 'brutalimpact', 'brutalimpact', 'feralaggr', 'feralaggr', 'feralaggr', 'feralaggr', 'feralaggr',
+      'felineswift', 'felineswift', 'bloodfrenzy', 'bloodfrenzy', 'impshred', 'impshred'],
+    apply: function () {} });
+  /* Линия кошки: Свирепость, Звериная агрессия, Острые когти, Кровавое неистовство, Волшебный огонь на 30, Сердце, Вожак стаи на 40. */
+  const DRUID_CAT = makeTalentRules({ key: 'druid:cat', tree: FERAL_TREE,
+    line: ['ferocity', 'ferocity', 'ferocity', 'ferocity', 'ferocity', 'feralaggr', 'feralaggr', 'feralaggr', 'feralaggr', 'feralaggr',
+      'sharpclaws', 'sharpclaws', 'sharpclaws', 'felineswift', 'felineswift', 'predatory', 'predatory', 'predatory', 'bloodfrenzy', 'bloodfrenzy',
+      'feralfire', 'impshred', 'impshred', 'savagefury', 'savagefury', 'heart', 'heart', 'heart', 'heart', 'heart',
+      'leaderpack', 'brutalimpact', 'brutalimpact', 'bearcharge', 'primalfury', 'primalfury', 'thickhide', 'thickhide', 'thickhide', 'thickhide',
+      'thickhide', 'feralinstinct', 'feralinstinct', 'feralinstinct', 'feralinstinct', 'feralinstinct'],
+    apply: function () {} });
   /* Урон жреца от талантов (заклинания, в т.ч. периодический урон): Сила воли, Опаляющий свет, Божественная ярость, Духовное наставление,
      Средоточие тьмы, Тьма, Плетение теней (слои на цели). */
   function priestTalentDmgMul(src, opt, tgt) {
@@ -654,7 +689,7 @@
     }
     return m;
   }
-  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'rogue:combat': ROGUE_COMBAT, 'rogue:assn': ROGUE_ASSN, 'rogue:subt': ROGUE_SUBT, 'druid:balance': DRUID_BALANCE, 'druid:resto': DRUID_RESTO, 'mage:arcane': MAGE_ARCANE, 'mage:fire': MAGE_FIRE, 'mage:frost': MAGE_FROST, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
+  const SPEC_TALENTS = Object.freeze({ 'warrior:fury': WARRIOR_FURY, 'warrior:prot': WARRIOR_PROT, 'priest:disc': PRIEST_DISC, 'priest:holy': PRIEST_HOLY, 'priest:shadow': PRIEST_SHADOW, 'paladin:holy': PALADIN_HOLY, 'paladin:prot': PALADIN_PROT, 'paladin:ret': PALADIN_RET, 'hunter:bm': HUNTER_BM, 'warlock:aff': WARLOCK_AFF, 'warlock:demo': WARLOCK_DEMO, 'warlock:destro': WARLOCK_DESTRO, 'rogue:combat': ROGUE_COMBAT, 'rogue:assn': ROGUE_ASSN, 'rogue:subt': ROGUE_SUBT, 'druid:balance': DRUID_BALANCE, 'druid:bear': DRUID_BEAR, 'druid:cat': DRUID_CAT, 'druid:resto': DRUID_RESTO, 'mage:arcane': MAGE_ARCANE, 'mage:fire': MAGE_FIRE, 'mage:frost': MAGE_FROST, 'hunter:mm': HUNTER_MM, 'hunter:surv': HUNTER_SURV });
   function specTalentRank(h, id) { return h && h.wt ? (h.wt[id] || 0) : 0; }
   function specTalentSetup(st, h, p) {
     if (!h || !p || h.neutralTraining || h.dummy || p.proto) return;
@@ -672,7 +707,7 @@
     const base = RAGE_COST[skill];
     if (skill === 'execute' && specTalentRank(h, 'impexecute')) return Math.max(0, base - [2, 5][specTalentRank(h, 'impexecute') - 1]);
     if (skill === 'sunder' && specTalentRank(h, 'impsunder')) return Math.max(0, base - specTalentRank(h, 'impsunder')); /* Classic: −1/2/3 ярости */
-    return base;
+    return base - druidCostCut(h, skill); /* Свирепость друида (221) */
   }
   function talentDmgMul(src, opt, tgt) {
     if (src.cls === 'priest') return priestTalentDmgMul(src, opt, tgt);

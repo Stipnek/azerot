@@ -6,10 +6,10 @@
   const BOOK_ORDER = { main: 0, passive: 1, race: 2 }; /* «Все»: сначала активные, потом пассивные и расовые */
   const bookTab = {};
   function bookCost(cls, spec, id, brief) {
-    const d = B.SKILLS[id] || {}, rt = B.resourceType(cls, spec || B.CLASSES[cls].def), out = [];
-    if (d.rage !== undefined && rt === 'rage') out.push('ярость ' + B.rageCostText(id));
-    if (d.energy !== undefined && rt === 'energy') out.push('энергия ' + d.energy);
-    if (d.mana !== undefined && rt === 'mana') out.push('мана ' + d.mana);
+    const d = B.SKILLS[id] || {}, rt = B.resourceType(cls, spec || B.CLASSES[cls].def), beasts = cls === 'druid' /* у друида мана, ярость и энергия — по облику */, out = [];
+    if (d.rage !== undefined && (rt === 'rage' || beasts)) out.push('ярость ' + B.rageCostText(id));
+    if (d.energy !== undefined && (rt === 'energy' || beasts)) out.push('энергия ' + d.energy);
+    if (d.mana !== undefined && (rt === 'mana' || beasts)) out.push('мана ' + d.mana);
     if (fightChargeRule(id)) out.push(fightChargeRule(id)); else if (!brief) out.push(skillCdTxt(id)); else if (skillHasCd(id)) out.push(skillCdTxt(id, true));
     return out.join(' · ');
   }

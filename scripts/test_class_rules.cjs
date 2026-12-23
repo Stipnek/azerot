@@ -26,7 +26,7 @@ const SECONDARY_30 = { 'warrior:prot': ['deflect'], 'warlock:demo': ['masterdemo
 // References to Classic are intentional owner wording and are not flagged.
 const DEV_WORDS = [/ИИ /, /Адаптация автобоя/, /Временная схема/, /не подключен/, /\(ход ≈/, /из поздних дополнений/, /баланс тестовый/, /решение владельца/, /Classic: умение тренера с/];
 // Kit entries that trigger by themselves instead of being cast (Last Stand, owner 2026-11-27).
-const AUTOMATIC = new Set(['rf', 'hawk', 'monkey', 'trueshot', 'demonskin', 'demonarmor', 'healthstone', 'soulstone', 'frostarmor', 'icearmor', 'magearmor', 'arcint', 'manaagate', 'manajade', 'manacitrine', 'manaruby', 'stealth', 'instantpoison', 'deadlypoison', 'motw', 'thorns', 'moonkin']); /* Э7 друид: Знак дикой природы, Шипы и Облик лунного совуха — сами (223) */ /* Э7 разбойник: бой из незаметности и яды на оружии — сами (224) */ /* Э7 маг: доспех и Чародейский интеллект — весь бой с начала (226); самоцвет маны — до боя сам, как камень здоровья (ч. 2) */ /* Э7: Дух ястреба или обезьяны и Аура меткого выстрела — весь бой с начала (228); Шкура демона и Демонический доспех чернокнижника — тоже (229); камни здоровья и души — до боя сами (229, ч. 2) */ // Last Stand is pressed again (E4b, Classic), not automatic; paladin 1.12: Righteous Fury is a whole-fight state; auras are spec states like warrior stances (not in the kit)
+const AUTOMATIC = new Set(['prowl', 'rf', 'hawk', 'monkey', 'trueshot', 'demonskin', 'demonarmor', 'healthstone', 'soulstone', 'frostarmor', 'icearmor', 'magearmor', 'arcint', 'manaagate', 'manajade', 'manacitrine', 'manaruby', 'stealth', 'instantpoison', 'deadlypoison', 'motw', 'thorns', 'moonkin']); /* Э7 друид: Знак дикой природы, Шипы и Облик лунного совуха — сами (223) */ /* Э7 разбойник: бой из незаметности и яды на оружии — сами (224) */ /* Э7 маг: доспех и Чародейский интеллект — весь бой с начала (226); самоцвет маны — до боя сам, как камень здоровья (ч. 2) */ /* Э7: Дух ястреба или обезьяны и Аура меткого выстрела — весь бой с начала (228); Шкура демона и Демонический доспех чернокнижника — тоже (229); камни здоровья и души — до боя сами (229, ч. 2) */ // Last Stand is pressed again (E4b, Classic), not automatic; paladin 1.12: Righteous Fury is a whole-fight state; auras are spec states like warrior stances (not in the kit)
 const skillByName = Object.fromEntries(Object.entries(B.SKILLS).map(([id, s]) => [s.name, id]));
 const nameOf = id => (B.SKILLS[id] && B.SKILLS[id].name) || id;
 
@@ -34,7 +34,7 @@ const nameOf = id => (B.SKILLS[id] && B.SKILLS[id].name) || id;
 // so a tank's damage fillers or a damage spec's taunts are situational for that spec. For these classes an ability must be cast by
 // at least one spec of the class at that level and role (proof that the AI has a working branch), checked in checkClassCasts below;
 // each context also gets a fight with a spellcaster enemy (Shield Bash and other interrupts).
-const CLASS01 = new Set(['warrior', 'priest', 'paladin', 'hunter']); /* Э7 2026-12-17: охотник 1.12 */ // step 4: priest; 2026-12-05: paladin 1.12
+const CLASS01 = new Set(['warrior', 'priest', 'paladin', 'hunter', 'druid']); /* Э7 2026-12-17: охотник 1.12 */ // step 4: priest; 2026-12-05: paladin 1.12
 const classCasts = {};
 function checkCasts(tag, cls, spec, L, role, ctx) {
   const skills = ctx.solo2.skills || [];

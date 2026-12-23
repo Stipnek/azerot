@@ -31,7 +31,7 @@
     return !!(ARMS_HERO_MODE && S.hero && S.main && a && a.version === 1 && a.chosen === null && hLevel('me') >= SPEC_LEVEL && Object.keys(B.CLASSES[S.main].specs).length);
   }
   function specPickKeys() {
-    const c = B.CLASSES[S.main], order = (typeof HERO_TREES !== 'undefined' && HERO_TREES[S.main] || []).map(function (r) { return r[0]; }).filter(function (k) { return c.specs[k]; });
+    const c = B.CLASSES[S.main], order = specTreeOrder().filter(function (k) { return c.specs[k]; });
     return order.concat(Object.keys(c.specs).filter(function (k) { return order.indexOf(k) === -1; }));
   }
   function specPickShow() {

@@ -26,10 +26,10 @@
     return hasWand(h) ? (a.ranged ? a : AUTO[h.cls]) : TRAINING_STAFF;
   }
   /* Заклинатель (маг, жрец, чернокнижник, друид вне облика зверя): ход — заклинания, свободное время — жезл или посох (casterTurn). */
-  function spellCaster(h) { return !!h && !h.pet && (['mage', 'priest', 'warlock'].indexOf(h.cls) !== -1 || (h.cls === 'druid' && h.spec !== 'bear' && h.spec !== 'cat')); }
+  function spellCaster(h) { return !!h && !h.pet && (['mage', 'priest', 'warlock'].indexOf(h.cls) !== -1 || (h.cls === 'druid' && !h.beast)); }
   function casterStaff(h) {
     if (!h || h.pet || heroAuto(h).ranged) return false;
-    return h.cls === 'mage' || h.cls === 'priest' || h.cls === 'warlock' || (h.cls === 'druid' && h.spec !== 'bear' && h.spec !== 'cat');
+    return h.cls === 'mage' || h.cls === 'priest' || h.cls === 'warlock' || (h.cls === 'druid' && !h.beast);
   }
   /* Бюджет хода 6 с (владелец 2026-12-13, дизайн STAT-01 раздел 23): ход героя — 6 с Classic (CLASSIC.TURN_SECONDS) на «часах хода» h.clock.
      Заклинание стоит своё время произнесения ранга Classic (канал — свою длительность), мгновенное — глобальную перезарядку: 1,5 с,
@@ -41,7 +41,7 @@
   const GCD = Object.freeze({ base: 1.5, energy: 1 });
   /* Без глобальной перезарядки (Classic): Кровавая ярость; «следующее заклинание» Внутреннего сосредоточения и Божественного
      одобрения (в Classic их ставят в один макрос с заклинанием); Ярость берсерка — как раньше «не тратит ход». */
-  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte', 'natswift']); /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
+  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte', 'natswift', 'roar', 'bearenrage', 'bearcharge', 'prowl', 'tigersfury']); /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
   /* «На следующий замах» (Classic: Удар героя, Рассекающий удар, Трёпка, Удар ящера): без глобальной перезарядки, заменяют ближайший белый
      удар — за ход не больше одного на замах (перезарядка = скорость оружия), замененный замах не идёт в белые удары (swingDebt) и не даёт ярости. */
   const NEXT_SWING = Object.freeze(['heroicstrike', 'cleave', 'maul', 'raptor']);
@@ -57,7 +57,7 @@
   function castSlow(h) { return (h.effects || []).reduce(function (a, x) { return x.kind === 'castslow' ? a + x.amt : a; }, 0); }
   function actionSeconds(h, skill) {
     if (OFF_GCD.indexOf(skill) !== -1 || NEXT_SWING.indexOf(skill) !== -1) return 0;
-    return Math.max(Object.prototype.hasOwnProperty.call(ENERGY_COST, skill) ? GCD.energy : GCD.base, castSeconds(h, skill));
+    return Math.max(Object.prototype.hasOwnProperty.call(ENERGY_COST, skill) || skill === 'feralfire' ? GCD.energy : GCD.base, castSeconds(h, skill));
   }
   /* Перезарядка умения в ходах: Classic (секунды ранга / 6), без числа Classic — ходы игры. */
   function cdTurns(h, skill) { const r = classicRankOf(h, skill); return r && r.cd !== undefined ? r.cd / TURN_SEC : SKILLS[skill].cd; }
@@ -65,7 +65,7 @@
   function skillCooldown(skill) { const d = CLASSIC_SPELLS[skill], r = d && d.ranks ? d.ranks[0] : CLASSIC_COOLDOWNS[skill]; return r && r.cd !== undefined ? { sec: r.cd } : { turns: (SKILLS[skill] && SKILLS[skill].cd) || 0 }; }
   /* Талант укорачивает Classic-перезарядку на sec секунд (Улучшенный ментальный крик −2 с за ранг и т. п.). */
   function cdCut(h, skill, sec) { h.cd[skill] = Math.max(0, (h.cd[skill] || 0) - sec / TURN_SEC); }
-  function cdTick(h, sec) { if (!(sec > 0)) return; if (isRogue(h)) rogueEnergyTick(h, sec); /* энергия тиками (224) */ Object.keys(h.cd).forEach(function (k) { if (h.cd[k] > 0 && h.cd[k] < 900) { h.cd[k] -= sec / TURN_SEC; if (h.cd[k] < 1e-6) h.cd[k] = 0; } }); }
+  function cdTick(h, sec) { if (!(sec > 0)) return; if (comboFighter(h) && h.maxEnergy) energyTick(h, sec); /* энергия тиками (222) */ Object.keys(h.cd).forEach(function (k) { if (h.cd[k] > 0 && h.cd[k] < 900) { h.cd[k] -= sec / TURN_SEC; if (h.cd[k] < 1e-6) h.cd[k] = 0; } }); }
   function clocked(h) { return !!h && h.inTurn && h.side === 'hero' && !h.pet && !h.dummy; }
   function turnLeft(h) { return TURN_SEC - (h.clock || 0); }
   /* Начало хода героя: часы — с долга прошлого хода. */
@@ -179,7 +179,7 @@
   }
   /* Секунды до ближайшего умения героя, которое спадёт с перезарядки в остаток хода и на которое хватает маны, ярости и энергии; нет — 0. */
   function cdWait(h) {
-    if (isRogue(h) && h.wantEnergy > h.energy) return rogueWait(h); /* ждёт тик энергии (224) */
+    if (comboFighter(h) && h.wantEnergy > h.energy) return energyWait(h); /* ждёт тик энергии (222) */
     const left = turnLeft(h); let best = 0;
     (h.skills || []).forEach(function (s) {
       const c = h.cd[s], sec = c > 0 ? c * TURN_SEC : 0;
@@ -207,7 +207,7 @@
   function swingSeconds(u) { const d = Math.min(TURN_SEC, u.swingDebt || 0); u.swingDebt = Math.max(0, (u.swingDebt || 0) - TURN_SEC); return TURN_SEC - d; }
   /* Текст автоатаки для окна умений и карточки боя (один источник, правило 11). */
   function autoAttackText(cls, spec, a) {
-    const caster = ['mage', 'priest', 'warlock'].indexOf(cls) !== -1 || (cls === 'druid' && spec !== 'bear' && spec !== 'cat');
+    const caster = ['mage', 'priest', 'warlock'].indexOf(cls) !== -1 || (cls === 'druid' && !druidBeast(cls, spec));
     if (caster) return 'В свободное от заклинаний время хода (6 с): с жезлом — выстрелы жезлом, по одному на скорость жезла; без жезла — удар посохом вблизи.';
     return (cls === 'hunter' ? 'Выстрелы всё время хода (6 с), по одному на скорость оружия' : 'Белые удары всё время хода (6 с), по одному на скорость оружия') + (a && a.hits > 1 ? ', в ' + a.hits + ' удара' : '') + '; мгновенные умения их не останавливают, заклинание со временем произнесения — останавливает.';
   }
@@ -243,9 +243,9 @@
     if (!(secs > 1e-9)) return false;
     if (clocked(h)) h.effAt = h.clock; /* секунда боя: белые удары — с нынешнего момента хода (125) */
     const a = heroAuto(h), tank = h.role === 'tank', n = a.hits || 1, wand = hasWand(h) && a.ranged;
-    let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : isRogue(h) ? rogueTarget(st, h) : focusEnemy(st);
+    let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : comboFighter(h) ? comboTarget(st, h) : focusEnemy(st);
     const ev = { t: 'auto', src: h.id, name: a.name, icon: a.icon };
-    emit(st, isRogue(h) ? markBack(h, t, ev) : ev);
+    emit(st, comboFighter(h) ? markBack(h, t, ev) : ev);
     for (let i = 0; i < n; i++) {
       if (t.hp <= 0) { if (!alive(st.enemies).length) break; t = tank ? tankTarget(st, h) : focusEnemy(st); }
       damage(st, h, t, (wand || classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, wand: wand, secs: secs, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары за secs (classicHit, 120) */

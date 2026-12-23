@@ -5,6 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { green } = require('./lib_green_outfit.cjs');
 const B = require('./lib_engine_load.cjs')();
 const D = B.druidClassic, C = B.classic, SP = B.CLASSIC_SPELLS;
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
@@ -27,13 +28,13 @@ const eff = (x, kind) => x.effects.find(f => f.kind === kind);
 const melee = (st, h) => st.enemies.forEach(e => { e.approach = 0; e.near = h.id; e.aggro = h.id; e.threat[h.id] = 1e9; });
 const always = st => { st.rnd = () => 0.5; }; /* spells land, no crits, no procs */
 
-ok('trainer list: Classic levels, the same for Balance, Restoration and the druid below 10; talents and Rebirth are not in it', () => {
-  const want = { wrath: 1, htouch: 1, motw: 1, moonfire: 4, rejuv: 4, thorns: 6, entangle: 8, regrowth: 12, curepoison: 14, faeriefire: 18, hibernate: 18, starfire: 20, decurse: 24, abolishpoison: 26, tranq: 30, hurricane: 40, innervate: 40, barkskin: 44 };
+ok('trainer list: Classic levels, the same for every spec and the druid below 10; talents and Rebirth are not in it', () => {
+  const want = { wrath: 1, htouch: 1, motw: 1, moonfire: 4, rejuv: 4, thorns: 6, entangle: 8, bearform: 10, roar: 10, maul: 10, demoroar: 10, regrowth: 12, bearenrage: 12, curepoison: 14, bash: 14, swipe: 16, faeriefire: 18, hibernate: 18, starfire: 20, catform: 20, prowl: 20, claw: 20, rip: 20, shred: 22, decurse: 24, rake: 24, tigersfury: 24, abolishpoison: 26, challroar: 28, cower: 28, tranq: 30, ravage: 32, bite: 32, pounce: 36, regen: 36, hurricane: 40, innervate: 40, direbear: 40, barkskin: 44 };
   assert.deepEqual(Object.fromEntries(plainOf(D.TRAINER)), want);
-  for (const s of ['balance', 'resto']) { assert.deepEqual([...B.CLASSES.druid.specs[s].skills], Object.keys(want), s); assert.deepEqual(plainOf(B.CLASSES.druid.specs[s].passives || []), [], s + ': no invented passives'); }
+  for (const s of ['bear', 'cat', 'balance', 'resto']) { assert.deepEqual([...B.CLASSES.druid.specs[s].skills], Object.keys(want), s); assert.deepEqual(plainOf(B.CLASSES.druid.specs[s].passives || []), [], s + ': no invented passives'); }
   const tr = data('classic-class-trainers.json'), first = {}; for (const [t, l] of Object.entries(tr.trainers.druid)) first[tr.teach[t] || t] = l; /* spell -> trainer level */
-  for (const k in want) if (!['wrath', 'htouch', 'motw', 'curepoison'].includes(k)) assert.equal(first[SP[k].ranks[0].spell], want[k], k + ' at its trainer level'); /* Wrath and Healing Touch are known from 1, Mark of the Wild too; Cure Poison is the class quest at 14 */
-  for (const t of ['natgrasp', 'insectswarm', 'natswift', 'swiftmend', 'moonkin']) assert.ok(!(t in want) && B.SKILLS[t].name, t);
+  for (const k in want) if (!['wrath', 'htouch', 'motw', 'curepoison', 'bearform', 'roar', 'maul'].includes(k)) assert.equal(first[SP[k].ranks[0].spell], want[k], k + ' at its trainer level'); /* Wrath and Healing Touch are known from 1, Mark of the Wild too; Cure Poison is the class quest at 14 */
+  for (const t of ['natgrasp', 'insectswarm', 'natswift', 'swiftmend', 'moonkin', 'bearcharge', 'feralfire']) assert.ok(!(t in want) && B.SKILLS[t].name, t);
 });
 
 ok('ranks: the numbers of every rank are the ones in the Classic tooltip', () => {
@@ -44,17 +45,16 @@ ok('ranks: the numbers of every rank are the ones in the Classic tooltip', () =>
   assert.equal(rank('innervate', 40).cd, 360); assert.equal(rank('tranq', 30).cd, 300); assert.equal(rank('natswift', 40).cd, 180); assert.equal(rank('swiftmend', 40).cd, 15); assert.equal(rank('hurricane', 40).cd, 60);
 });
 
-ok('talent trees: the 1.12 snapshot (47 talents in three trees), Balance and Restoration live — tiers, ranks, prerequisites; the companion line is legal at every level', () => {
+ok('talent trees: the 1.12 snapshot (47 talents in three trees), all live, bear and cat share Feral Combat — tiers, ranks, prerequisites; the companion line is legal at every level', () => {
   assert.equal(snap.talents.length, 47); const ids = {};
-  for (const spec of ['balance', 'resto']) {
-    const T = B.specTalents.rules('druid', spec), rows = snap.talents.filter(t => t.tree === spec); assert.equal(T.TREE.length, rows.length, spec + ' size');
+  for (const spec of ['balance', 'resto', 'bear', 'cat']) {
+    const T = B.specTalents.rules('druid', spec), rows = snap.talents.filter(t => t.tree === (spec === 'bear' || spec === 'cat' ? 'feral' : spec)); assert.equal(T.TREE.length, rows.length, spec + ' size');
     rows.forEach(t => { const nd = T.TREE.find(x => x.en === t.name); assert.ok(nd, t.name); assert.equal(nd.tier, t.tier, t.name); assert.equal(nd.max, t.ranks.length, t.name); assert.equal(nd.ru, t.ru, t.name); ids[t.id] = nd.id; });
     rows.forEach(t => assert.equal(T.TREE.find(x => ids[t.id] === x.id).req || null, t.prereq.length ? ids[t.prereq[0].talent] : null, t.name + ' prerequisite'));
     const room = T.TREE.filter(x => !x.unavailable).reduce((a, x) => a + x.max, 0), full = T.line(60); let spent = 0;
     for (let l = 10; l <= 60; l++) { const v = T.validate(T.line(l), l); assert.ok(v.ok, spec + ' line at ' + l + ': ' + v.errors); const s = Object.values(T.line(l)).reduce((a, b) => a + b, 0); assert.equal(s, Math.min(l - 9, 51, room), spec + ' spends every point at ' + l); spent = s; }
     assert.ok(spent && full);
   }
-  assert.ok(!B.specTalents.rules('druid', 'bear') && !B.specTalents.rules('druid', 'cat'), 'Feral waits for part 2');
 });
 
 ok('Mark of the Wild on the whole party and Thorns on the tank (without one — on the druid), free and for the whole fight; two druids do not add up', () => {
@@ -132,7 +132,79 @@ ok('group manners: a healer does not outpace the tank, cures poison and curse; t
   const st = battle([druid(26, 'resto'), mate('warrior', 'prot', 26)]); tank(st); const [h, w] = st.heroes; w.effects.push({ kind: 'dot', poison: true, dmg: 1, sec: 20, src: 'e1', name: 'Яд' }); assert.equal(used(turn(st, h), h)[0], 'abolishpoison'); assert.ok(!w.effects.some(f => f.poison) && eff(w, 'abolishpoison'));
   w.effects.push({ kind: 'weak', curse: true, sec: 20, src: 'e1', name: 'Проклятие' }); h.cd = {}; assert.ok(used(turn(st, h), h).includes('decurse'));
   for (const spec of ['bear', 'cat', 'balance', 'resto']) { const x = battle([druid(9, spec, { neutralTraining: true })]).heroes[0]; assert.ok(D.uses(x), spec); assert.deepEqual(plainOf(x.skills), Object.keys(Object.fromEntries(plainOf(D.TRAINER).filter(r => r[1] <= 9))), spec); }
-  for (const spec of ['bear', 'cat']) { const x = battle([druid(30, spec)]).heroes[0]; assert.ok(!D.uses(x) && !x.effects.some(f => f.kind === 'motw'), spec + ' is on the old rules'); }
+});
+
+ok('Feral ranks: the numbers of every bear and cat rank are the ones in the Classic tooltip', () => {
+  let rows = 0; const want = { maul: ['bonus'], swipe: ['hit'], bearenrage: ['gain', 'cut', 'cutDire'], bash: ['stun'], regen: ['perSec', 'heal', 'secs'], claw: ['bonus'], shred: ['pct'], ravage: ['pct'], rake: ['hit'], tigersfury: ['dmg', 'secs'], feralfire: ['armor', 'secs'], pounce: ['stun', 'over', 'dur'], catform: [], bearform: ['itemArmor'], direbear: ['itemArmor'] };
+  for (const k in want) for (const r of SP[k].ranks) { const text = tips[String(r.spell)] && tips[String(r.spell)].text; assert.ok(text, k + ' ' + r.rank + ' has a tooltip'); rows++; want[k].forEach(f => { assert.ok(r[f] > 0, k + ' ' + f); assert.ok(new RegExp('\\b' + r[f] + '\\b').test(text), k + ' ' + r.rank + ' ' + f + ' ' + r[f] + ' in ' + text); }); }
+  for (const k of ['shred', 'ravage']) for (const r of SP[k].ranks) assert.ok(tips[String(r.spell)].text.includes(r.pct + '% damage plus ' + Math.floor(r.bonus * r.pct / 100)), k + ' ' + r.rank + ': the bonus is inside the percent');
+  for (const r of SP.bite.ranks) { rows++; r.points.forEach((p, i) => assert.ok(tips[String(r.spell)].text.includes(p[0] + '-' + p[1]), 'Ferocious Bite ' + r.rank + ', ' + (i + 1) + ' points')); }
+  assert.ok(rows > 45, 'ranks: ' + rows);
+});
+
+ok('forms by level: a caster below 10, the cat spec is a bear until 20, Dire Bear from 40; the form gives attack power, health, item armor and threat, and takes them back', () => {
+  for (const [spec, l, form, res] of [['bear', 10, 'bearform', 'rage'], ['cat', 10, 'bearform', 'rage'], ['cat', 19, 'bearform', 'rage'], ['cat', 20, 'catform', 'energy'], ['bear', 39, 'bearform', 'rage'], ['bear', 40, 'direbear', 'rage']]) {
+    const h = battle([druid(l, spec)]).heroes[0]; assert.equal(h.form, form, spec + ' ' + l); assert.equal(h.resource, res); assert.equal(h.classic.form, form === 'catform' ? 'cat' : 'bear'); assert.ok(h.maxMana > 0, 'mana stays'); assert.equal(h.energy || 0, res === 'energy' ? 100 : 0);
+  }
+  const dressed = (spec, x) => battle(green([druid(40, spec, x)])), bear = dressed('bear', { talents: {} }).heroes[0], off = dressed('balance', { talents: {} }).heroes[0], r = rank('direbear', 40), s = bear.classic.stats;
+  assert.ok(bear.classic.itemArmor > 0); assert.equal(bear.classic.ap, 2 * s.str - 20 + C.rankAmount(r.ap, 40), 'bear attack power'); assert.equal(eff(bear, 'form').mods.hp, C.rankAmount(r.health, 40)); assert.equal(eff(bear, 'form').armor, Math.round(bear.classic.itemArmor * r.itemArmor / 100)); near(bear.threatMult / off.threatMult, 3 * 1.3, 'threat of the bear (x3 — every tank of the game)');
+  const cat = dressed('cat', { talents: {} }).heroes[0]; near(cat.threatMult / off.threatMult, 0.71, 'threat of the cat'); assert.equal(eff(cat, 'form').armor, 0); assert.equal(eff(cat, 'form').mods.hp, 0); assert.equal(cat.classic.ap, 2 * cat.classic.stats.str + cat.classic.stats.agi - 20 + C.rankAmount(rank('catform', 40).ap, 40));
+  const st = dressed('bear'), h = st.heroes[0], keep = [h.maxHp, h.armorValue, h.crit, h.threatMult, h.classic.ap], m = eff(h, 'form').mods; D.formOff(st, h); assert.equal(h.form, null); assert.equal(h.resource, 'mana'); assert.deepEqual([h.maxHp, h.armorValue, h.classic.ap], [keep[0] - m.hp, keep[1] - m.armor, keep[4] - m.ap]); assert.ok(m.hp > 0 && m.armor > 0 && m.ap > 0); assert.ok(!eff(h, 'leaderpack'), 'Leader of the Pack leaves with the form');
+});
+
+ok('Feral talents: Heart of the Wild, Predatory Strikes, Thick Hide, Sharpened Claws, Feline Swiftness, Feral Instinct, Leader of the Pack', () => {
+  const S = { str: 100, agi: 50, sta: 80, int: 30, spi: 30 }, m = (k, T) => D.formMods(k, 40, S, 1000, T), z = m('cat', {}), b = m('bear', {});
+  assert.equal(m('cat', { predatory: 3 }).ap - z.ap, 60, 'attack power 150% of the level'); assert.equal(m('cat', { heart: 5 }).ap - z.ap, 40, '+20% strength'); assert.equal(m('cat', { heart: 5 }).hp, z.hp); assert.ok(m('bear', { heart: 5 }).hp > b.hp && m('bear', { heart: 5 }).ap === b.ap, 'stamina of the bear');
+  near(m('cat', { sharpclaws: 3 }).crit, 0.06, 'crit'); near(m('cat', { felineswift: 2 }).dodge, 0.04, 'dodge'); assert.equal(m('bear', { felineswift: 2 }).dodge, 0); near(m('bear', { feralinstinct: 5 }).threat, 1.45, 'threat +30% and +15%'); near(m('cat', { feralinstinct: 5 }).threat, 0.71, 'not for the cat');
+  const a = battle(green([druid(40, 'bear', { talents: {} })])).heroes[0], t = battle(green([druid(40, 'bear', { talents: { ferocity: 5, thickhide: 5 } })])).heroes[0]; near(t.armorValue - a.armorValue, a.classic.itemArmor * 0.1 * (1 + rank('direbear', 40).itemArmor / 100), 'Thick Hide counts for the form too', 1.5);
+  const st = battle([druid(40, 'cat'), mate('warrior', 'arms', 40)]), no = battle([druid(40, 'cat', { talents: {} }), mate('warrior', 'arms', 40)]); near(st.heroes[1].crit - no.heroes[1].crit, 0.03, 'Leader of the Pack');
+  const h = st.heroes[0]; h.wt = { ferocity: 5, impshred: 2 }; near(B.SKILLS.shred.energy - 12, 48, 'shred'); assert.equal(D.energyCost(h, 'shred'), 48); assert.equal(D.energyCost(h, 'claw'), 40); assert.equal(D.energyCost(h, 'rake'), 35);
+});
+
+ok('bear tank: Growl on the enemy that hits another, Challenging Roar on three; Enrage for rage, Demoralizing Roar on the attackers, Swipe on three, Maul on one', () => {
+  const mk = (n, level) => { const st = battle([druid(level || 30, 'bear'), mate('priest', 'holy', level || 30)], 7, Array(n).fill('riverpawRunt')); tank(st); always(st); const h = st.heroes[0]; st.enemies.forEach(e => { e.approach = 0; e.near = h.id; e.atk = 0.01; }); return { st, h, p: st.heroes[1] }; };
+  const a = mk(1); a.st.enemies[0].aggro = a.p.id; a.st.enemies[0].threat[a.p.id] = 1e6; assert.ok(used(turn(a.st, a.h), a.h).includes('roar')); assert.equal(a.st.enemies[0].aggro, a.h.id);
+  const b = mk(3); b.st.enemies.forEach(e => { e.aggro = b.p.id; }); assert.ok(used(turn(b.st, b.h), b.h).includes('challroar')); assert.ok(b.st.enemies.every(e => e.aggro === b.h.id)); assert.ok(b.h.longUsed.challroar, 'once per fight');
+  const c = mk(3); melee(c.st, c.h); c.h.rage = 0; const u = used(turn(c.st, c.h), c.h); assert.ok(u.includes('bearenrage') && eff(c.h, 'ragegen') && eff(c.h, 'armorpct').amt === -0.27, 'Enrage: ' + u);
+  c.h.rage = 100; const v = used(turn(c.st, c.h), c.h); assert.ok(v.includes('demoroar') || u.includes('demoroar')); const f = eff(c.st.enemies[0], 'demo'); assert.equal(f.ap, C.rankAmount(rank('demoroar', 30).ap, 30)); assert.ok(v.includes('swipe'), 'Swipe on three: ' + v);
+  const d = mk(1); melee(d.st, d.h); d.h.rage = 100; d.h.cd = { demoroar: 9, feralfire: 9 }; assert.ok(used(turn(d.st, d.h), d.h).includes('maul'));
+});
+
+ok('bear in need: Bash on the attacker (4 s at rank 3, not a boss), Frenzied Regeneration turns rage into health', () => {
+  const st = battle([druid(60, 'bear', { talents: {} })]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; melee(st, h); e.atk = 0.01; h.cd = { regen: 99 }; h.rage = 100; h.hp = h.maxHp * 0.55;
+  assert.ok(used(turn(st, h), h).includes('bash')); assert.equal(eff(e, 'stun').sec <= 4, true); assert.equal(rank('bash', 60).stun, 4);
+  e.effects = []; h.cd = { bash: 99 }; h.rage = 100; h.hp = Math.round(h.maxHp * 0.45); const r0 = h.hp, ev = turn(st, h); assert.ok(used(ev, h).includes('regen')); assert.ok(h.hp > r0 + 100, 'health from rage'); assert.ok(h.rage < 100 && eff(h, 'furyregen'));
+  const b = battle([druid(60, 'bear', { talents: {} })]); tank(b); b.enemies[0].boss = true; melee(b, b.heroes[0]); b.heroes[0].cd = { regen: 99 }; b.heroes[0].rage = 100; b.heroes[0].hp = b.heroes[0].maxHp * 0.55; assert.ok(!used(turn(b, b.heroes[0]), b.heroes[0]).includes('bash'), 'a boss is not stunned');
+});
+
+ok('Feral Charge interrupts an enemy caster for 4 s', () => {
+  const st = battle([druid(30, 'bear')], 7, ['murlocTidecaller']); tank(st); always(st); const h = st.heroes[0]; h.rage = 50; assert.ok(used(turn(st, h), h).includes('bearcharge')); const f = eff(st.enemies[0], 'silence'); assert.ok(f && f.sec <= 4);
+});
+
+ok('cat opens from Prowl: Tiger\'s Fury and Shred, Ravage from 32, Pounce when alone from 36; enemies do not choose it; Shred and Ravage only from behind', () => {
+  const open = (l, party) => { const st = battle([druid(l, 'cat')].concat(party || [])); tank(st); always(st); const h = st.heroes[0]; assert.ok(eff(h, 'hidden'), 'hidden at ' + l); const ev = turn(st, h); assert.ok(!eff(h, 'hidden'), 'the first blow opens it'); return { st, h, u: used(ev, h), ev }; };
+  assert.deepEqual([...open(24).u].slice(0, 2), ['tigersfury', 'shred']); assert.ok(open(32).u.includes('ravage')); const p = open(36); assert.ok(p.u[0] === 'pounce' && eff(p.st.enemies[0], 'stun') && p.st.enemies[0].effects.some(f => f.bleed && f.skill === 'pounce')); assert.ok(p.u.includes('shred'), 'behind the stunned one');
+  assert.ok(open(36, [mate('warrior', 'prot', 36)]).u.includes('ravage'), 'in a party: Ravage');
+  const st = battle([druid(30, 'cat')]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h);
+  for (let i = 0; i < 6; i++) { h.energy = 100; h.hp = h.maxHp; assert.ok(!used(turn(st, h), h).some(s => s === 'shred' || s === 'ravage'), 'face to face'); } assert.ok(!B.rogueClassic.behind(h, e));
+  const g = battle([druid(30, 'cat'), mate('warrior', 'prot', 30)]); tank(g); always(g); const k = g.heroes[0]; k.effects = k.effects.filter(f => f.kind !== 'hidden'); melee(g, g.heroes[1]); k.energy = 100; assert.ok(used(turn(g, k), k).includes('shred'), 'the enemy hits the tank');
+});
+
+ok('cat combo points and energy: Claw and Rake give one, five go into Ferocious Bite with all the spare energy; Rip bleeds, but not the bleed-immune', () => {
+  const st = battle([druid(40, 'cat', { talents: {} })]); tank(st); always(st); const h = st.heroes[0], e = st.enemies[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h); e.atk = 0.01;
+  h.energy = 40; let u = used(turn(st, h), h); assert.ok(u.includes('rake') && h.cp >= 1 && h.cpTgt === e.id, 'Rake: ' + u); assert.ok(e.effects.some(f => f.bleed && f.skill === 'rake'));
+  h.cp = 5; h.energy = 100; e.effects.push({ kind: 'dot', bleed: true, skill: 'rip', src: h.id, sec: 60, flat: 1, dur: 60, name: 'x' }); const ev = turn(st, h); u = used(ev, h); assert.equal(u[0], 'bite'); const hit = ev.find(x => x.t === 'dmg' && x.src === h.id && !x.auto && !x.dot); assert.ok(hit.amt > 100, 'bite ' + hit.amt);
+  const r = battle([druid(20, 'cat')]); tank(r); always(r); const c = r.heroes[0]; c.effects = c.effects.filter(f => f.kind !== 'hidden'); melee(r, c); r.enemies[0].atk = 0.01; c.cp = 5; c.cpTgt = r.enemies[0].id; c.energy = 100; assert.equal(used(turn(r, c), c)[0], 'rip'); const f = r.enemies[0].effects.find(x => x.skill === 'rip'); near(f.flat, rank('rip', 20).points[4] + c.classic.ap * 0.24, 'Rip: 5 points and 24% attack power', 1);
+  const s = battle([druid(30, 'cat')], 7, ['shredder']); tank(s); always(s); const k = s.heroes[0]; k.effects = k.effects.filter(x => x.kind !== 'hidden'); melee(s, k); s.enemies[0].atk = 0.01; for (let i = 0; i < 6; i++) { k.energy = 100; k.hp = k.maxHp; assert.ok(!used(turn(s, k), k).some(x => x === 'rip' || x === 'rake'), 'a construct does not bleed'); }
+});
+
+ok('the form is held all battle: it leaves to heal only when nobody else heals and the mana covers the heal and the way back', () => {
+  for (const spec of ['bear', 'cat']) {
+    const st = battle([druid(30, spec)]); tank(st); always(st); const h = st.heroes[0]; h.effects = h.effects.filter(f => f.kind !== 'hidden'); melee(st, h); st.enemies[0].atk = 0.01; h.mana = h.maxMana; h.hp = Math.round(h.maxHp * 0.2); h.cd = { regen: 99 };
+    let u = used(turn(st, h), h); if (!h.form) u = u.concat(used(turn(st, h), h)); assert.ok(u.some(s => s === 'htouch' || s === 'regrowth'), spec + ' heals itself: ' + u); assert.ok(u.includes(spec === 'cat' ? 'catform' : 'bearform') && h.form, 'and returns');
+    h.mana = 0; h.hp = Math.round(h.maxHp * 0.2); h.drTurn += 9; turn(st, h); assert.ok(h.form, 'without mana it stays');
+    const g = battle([druid(30, spec), mate('priest', 'holy', 30)]); tank(g); g.heroes[0].hp = Math.round(g.heroes[0].maxHp * 0.2); const v = used(turn(g, g.heroes[0]), g.heroes[0]); assert.ok(!v.includes('htouch') && !v.includes('regrowth') && g.heroes[0].form, 'with a healer it stays: ' + v);
+  }
 });
 
 console.log(n + ' tests passed');

@@ -8,7 +8,7 @@
      «Следующее» — золотая рамка: ход считается целиком до показа (B.step), поэтому подсвечивается то, что герой точно применит. */
   const BAR_SIZE = 6, BAR_FLOAT = 2, BAR_HIST = 10, BAR_SWAP = 1.2;
   let barMap = {}, barUse = {}, barSit = {};
-  function barSkills(u) { return (u.skills || []).filter(function (id) { return B.SKILLS[id] && !(B.skillBook.entry(u.cls, id) || {}).passive; }); }
+  function barSkills(u) { return (u.skills || []).filter(function (id) { return B.SKILLS[id] && !(B.skillBook.entry(u.cls, id) || {}).passive && (u.cls !== 'druid' || !u.spec || B.druidClassic.specUses(u.spec, id, u.level)); }); } /* друид: на панели — умения своего облика, остальные — в книге */
   function barStore() { if (!S.hero) return null; if (!S.hero.skillBars || typeof S.hero.skillBars !== 'object' || Array.isArray(S.hero.skillBars)) S.hero.skillBars = {}; return S.hero.skillBars; }
   function barRank(ids, counts) { return ids.map(function (id, i) { return { id: id, n: counts[id] || 0, i: i }; }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (x) { return x.id; }); }
   function barSim(arg) {

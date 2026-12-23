@@ -121,7 +121,7 @@ ok('paladin blessings at the start of a fight take no turn time (owner card Б):
   assert.ok((p.actSec || 0) < 6 && !(p.debt > 0), 'no debt from blessings: ' + p.actSec + ' s, debt ' + p.debt);
 });
 
-ok('bear tank: no Healing Touch with a healer in the party (stays in bear form), solo it still heals; Maul when Swipe is short of rage', () => {
+ok('bear tank (druid 1.12, 221): no Healing Touch with a healer in the party (stays in bear form), solo it leaves the form to heal; Maul when Swipe is short of rage', () => {
   B.ENCOUNTERS.__bear = { name: 'bear', place: 'test', type: 'group', size: 2, level: 30, enemies: ['skeletalHorror', 'skeletalHorror'] };
   const turnOf = (st, h, prep) => { for (let i = 0; i < 20; i++) { prep(); const ev = B.step(st); if (ev.some(e => e.t === 'turn' && e.id === h.id)) return ev; } throw new Error('no turn'); };
   const grp = battle([{ cls: 'druid', spec: 'bear', level: 30, main: true }, { cls: 'priest', spec: 'holy', level: 30 }], '__bear');
@@ -130,9 +130,9 @@ ok('bear tank: no Healing Touch with a healer in the party (stays in bear form),
   const ev = turnOf(grp, b, () => { b.hp = Math.round(b.maxHp * 0.2); b.cd = {}; });
   const mine = ev.filter(e => e.t === 'skill' && e.src === b.id).map(e => e.skill);
   assert.ok(!mine.includes('htouch'), 'no Healing Touch with a healer: ' + mine);
-  const ev3 = turnOf(grp, b, () => { b.hp = b.maxHp; b.rage = B.RAGE_COST.maul; b.swingDebt = 6; /* no white swings: rage stays below Swipe */ b.cd = {}; b.lastMainRageSkill = 'maul'; grp.enemies.forEach(e => { e.aggro = b.id; }); });
+  const ev3 = turnOf(grp, b, () => { b.hp = b.maxHp; b.rage = B.RAGE_COST.maul; b.swingDebt = 6; /* no white swings: rage stays below Swipe */ b.cd = { bearenrage: 9 }; b.lastMainRageSkill = 'maul'; grp.enemies.forEach(e => { e.aggro = b.id; }); });
   const m3 = ev3.filter(e => e.t === 'skill' && e.src === b.id).map(e => e.skill);
-  assert.ok(m3[0] === 'maul', 'Maul with rage short of Swipe: ' + m3);
+  assert.ok(m3.includes('maul') && !m3.includes('swipe'), 'Maul with rage short of Swipe: ' + m3);
   const solo = battle([{ cls: 'druid', spec: 'bear', level: 30, main: true }], '__bear');
   solo.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 1; });
   const s1 = solo.heroes[0];
