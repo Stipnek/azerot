@@ -1,7 +1,7 @@
   function navOff() { $('bnav').hidden = true; document.body.classList.remove('navon', 'qlock'); $('world').hidden = true; }
-  function battleShow() { navOff(); $('prep').hidden = true; $('battle').hidden = false; }
+  function battleShow() { window.AzerothAudio.world(soundPlace()); window.AzerothAudio.battle(true); navOff(); $('prep').hidden = true; $('battle').hidden = false; }
   function showWorld(tab) {
-    window.AzerothAudio.world(heroZone());
+    window.AzerothAudio.world(soundPlace()); window.AzerothAudio.battle(false);
     if (tab !== 'map') document.body.classList.remove('qlock');
     if (tab !== 'party') S.pick = null;
     S.tab = tab;

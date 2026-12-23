@@ -33,6 +33,9 @@
   function armorAfterSunder(t) { const dw = t.effects && t.effects.some(function (f) { return f.kind === 'deathwish'; }); return Math.max(0, (t.armorValue || 0) * (dw ? DEATHWISH.armor : 1) * armorPctOf(t) + armorFlatOf(t) - Math.max(sunderOf(t), exposeOf(t)) - warlockArmorCut(t) - faerieFireOf(t)); } /* armorPctOf, armorFlatOf — Пронзённая броня, Раскол брони и Морозный доспех врагов Classic (165) */ /* и Проклятие безрассудства (229) */
   /* Э4б: длительность ранга умения воина в секундах Classic (поле secs ранга, клиент 1.15.9: SpellMisc/SpellDuration). */
   /* Э4б ч. 2: щит воина (Classic). Без щита нет ни блока, ни умений щита (Удар щитом, Блок щитом, Мощный удар щитом — «Requires Shields»). */
+  /* Бой в одиночку: Блок щитом снимает с одного удара только значение блока щита (в Classic на 20 ур. около 9), поэтому он не должен отбирать
+     ярость у ударов — жмётся, когда после него остаётся spare ярости (самое дорогое умение 20). */
+  const WARRIOR_SOLO_BLOCK = Object.freeze({ spare: 20 });
   const WARRIOR_IMP_CLEAVE = 0.4; /* Улучшенный рассекающий удар: бонус Рассекающего +40/80/120% (12329/12950/20496) */
   const SHIELD_SKILLS = Object.freeze(['shieldbash', 'shieldblock', 'shieldslam']);
   const SHIELD_BASH_LEVEL = 12; /* тренер Classic: Удар щитом знает любой воин, нужен щит */
@@ -236,10 +239,11 @@
     if (!tank && runner && sk('hamstring')) { use(st, h, 'hamstring'); w('hamstring', runner, 1); if (runner.hp > 0) ham(runner); return; }
     if (tank) {
       const tt = tankTarget(st, h);
-      /* Блок щитом (2565): без глобальной перезарядки (StartRecoveryTime 0), 10 ярости — танк, которого бьют, держит его всегда (здоровый — если хватит и на готовый Мощный удар щитом: сначала угроза); нажимает в
+      /* Блок щитом (2565): без глобальной перезарядки (StartRecoveryTime 0), 10 ярости — танк, которого бьют, держит его всегда (один, без отряда, — только с запасом ярости WARRIOR_SOLO_BLOCK; здоровый — если хватит и на готовый Мощный удар щитом: сначала угроза); нажимает в
          тот момент хода, с которого блок доживёт до ударов врагов (конец хода снимает 6 с). */
       const blockSecs = secs('shieldblock') + SHIELD_BLOCK.impSecs[T.impshieldblock || 0];
-      if (sk('shieldblock') && !hasEff(h, 'sblock') && attackers.length && (h.clock || 0) + blockSecs > CLASSIC.TURN_SECONDS && (pct(h) < 0.6 || !sk('shieldslam') || h.rage >= RAGE_COST.shieldblock + RAGE_COST.shieldslam)) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: SHIELD_BLOCK.charges + (T.impshieldblock ? SHIELD_BLOCK.impCharges : 0), sec: blockSecs, src: h.id, name: 'Блок щитом', icon: '🛡️' }); /* 5 с (2565); Улучшенный: +1 удар и +0,5/1/2 с (12945/12307/12944) */ emit(st, { t: 'buff', tgt: h.id }); }
+      const solo = !st.heroes.some(function (x) { return x !== h && !x.pet && !x.dummy; });
+      if (sk('shieldblock') && (!solo || h.rage >= RAGE_COST.shieldblock + WARRIOR_SOLO_BLOCK.spare) && !hasEff(h, 'sblock') && attackers.length && (h.clock || 0) + blockSecs > CLASSIC.TURN_SECONDS && (pct(h) < 0.6 || !sk('shieldslam') || h.rage >= RAGE_COST.shieldblock + RAGE_COST.shieldslam)) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: SHIELD_BLOCK.charges + (T.impshieldblock ? SHIELD_BLOCK.impCharges : 0), sec: blockSecs, src: h.id, name: 'Блок щитом', icon: '🛡️' }); /* 5 с (2565); Улучшенный: +1 удар и +0,5/1/2 с (12945/12307/12944) */ emit(st, { t: 'buff', tgt: h.id }); }
       if (multi && h.lastMainRageSkill === 'thunder' && sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }
       if (sk('thunder') && multi) { thunder(tt, 1.5); return; }
       if (sk('shieldslam')) { use(st, h, 'shieldslam'); w('shieldslam', tt, 1, { threatBonus: 2 }); return; }

@@ -80,6 +80,7 @@
     let nm = 'Атака', ic = foeActIcon({ id: 'atk', name: 'Атака' });
     if (part.sq === 'auto') { const a = part.evs.find(function (e) { return e.t === 'auto'; }); if (a) { nm = a.name; ic = autoEventIcon(a,st); } }
     else if (part.sq !== 'atk') { const se = part.evs.find(function (e) { return e.t === 'skill' || e.t === 'eskill'; }); if (se && se.skill) { nm = B.SKILLS[se.skill].name; ic = wowIcon(B.SKILLS[se.skill]); } else if (se) { nm = se.name || nm; ic = foeActIcon(se) || ic; } }
+    if (part.sq === 'auto' && fxAutoKey(actor) === 'autoshot') spellSound(autoSound(actor, 'autoshot'), 'load'); /* стрела на тетиве, порох в стволе */
     const names = tg.map(function (id) { return B.byId(st, id).name; });
     const banner = function () {
       $('now').className = 'banner pre' + (actor.side === 'enemy' ? ' foe' : '');

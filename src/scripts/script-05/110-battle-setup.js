@@ -46,7 +46,7 @@
     st.heroes.forEach(function (h) {
       const sp = CLASSES[h.cls] && CLASSES[h.cls].specs[h.spec]; if (!sp || !sp.passives) return;
       h.pids = sp.passives.map(function (x) { return x.id; });
-      sp.passives.forEach(function (p) { if (p.id === 'deflect') { if (h.ai === 'warrior_prot') h.parryBase = 0.05; else h.dodgeBase = (h.dodgeBase || 0) + 0.05; } if (p.id === 'impwps') h.impwps = true; if (p.id === 'mortal') h.critMul = 1.65; });
+      sp.passives.forEach(function (p) { if (p.id === 'impwps') h.impwps = true; if (p.id === 'mortal') h.critMul = 1.65; });
     });
     /* Классовые инструменты Classic, которых не было в наборах (владелец, 27 ноября; аудит классов): действуют весь бой, по собственному уровню, не в учебном наборе.
        Защита паладина — «Праведное неистовство» (Classic 16: угроза ×1.6) и ответный урон Светом атакующим (как Аура воздаяния);

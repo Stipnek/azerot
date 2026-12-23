@@ -45,6 +45,10 @@
         meta: (available ? (rk ? 'ранг ' + rk.rank + (talent ? ' · ' : '') : '') : 'с ' + at + ' ур.') + (talent ? (available ? 'талант' : ' · талант') : ''), talent: talent, short: available && !e.passive ? bookCost(cls, bookSpec, id, true) : '', unlock: at, cost: e.passive ? '' : bookCost(cls, bookSpec, id),
         text: bookRowText(li) || d.text, when: B.skillBook.when(cls, bookSpec, id, neutral), classic: e.classic || '', charge: available ? fightCharge(k, id) : null });
     });
+    B.skillBook.outside(cls, lv).forEach(function (d) { /* вне боя: телепорт, походный облик, воскрешения */
+      const available = lv >= d.level; if (d.mine && !isMain) return;
+      list.push({ id: d.id, tab: 'main', name: d.name, icon: gameIcon(d.icon), available: available, meta: available ? (d.rank ? 'ранг ' + d.rank : 'вне боя') : 'с ' + d.level + ' ур.', unlock: d.level, text: d.text, when: d.when, classic: d.classic, outside: d.rank || 1 });
+    });
     box.querySelectorAll('li.au, li[data-integrated-passive], li[data-permanent-effect], li[data-talent-passive]').forEach(function (li) {
       const b = li.querySelector('b'); if (!b) return;
       const name = b.textContent, off = /opacity/.test(li.getAttribute('style') || '');

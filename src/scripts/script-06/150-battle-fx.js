@@ -104,10 +104,10 @@
       if (r.stay) fxLater(run, go); else go();
       at = Math.max(run, 0) + spellFx.travel(key) / speed * 1000;
     }
-    if (heard && r.melee && !soundEvents(heard)) heard = 'swing'; /* приём врага без своего звука — обычный удар */
+    if (heard && r.melee && !soundEvents(heard)) heard = blowKey(actor); /* приём врага без своего звука — обычный удар */
     if (heard) {
       const long = chan || r.beam || r.rain || r.chan;
-      if (!chan) soundLaunch(actor.id, heard, r.missile ? at : 0);
+      if (!chan) soundLaunch(actor.id, heard, r.missile ? at : 0, effects.some(function (e) { return e.crit; }));
       if (long && (soundEvents(heard) || {}).channel) soundHold(actor.id, heard, 'channel', 1500 / speed); /* канал тянется от тика к тику */
     }
     fxLater(at, function () {
@@ -151,7 +151,7 @@
     after.filter(function (e) { return e.t === 'regroup'; }).forEach(function (e) { retreatStep(e.id); }); /* враг вернулся к танку (владелец 2026-12-09) */
     const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && e.amt > 0) || e.t === 'buff' || e.t === 'debuff'; });
     const heard = sk ? sk.skill : es ? soundFoeKey(es.id) : null; /* звук — и при «уменьшить движение» */
-    if (reduced) { const key = heard || (effects.some(function (e) { return e.t === 'dmg' && !e.dot; }) ? fxAutoKey(actor) : null); effects.forEach(hitFx); if (key) { if (!chanTick) soundLaunch(actor.id, key, 0); soundLand(key, !!chanTick, effects); } return; }
+    if (reduced) { const key = heard || (effects.some(function (e) { return e.t === 'dmg' && !e.dot; }) ? autoSound(actor, fxAutoKey(actor)) : null); effects.forEach(hitFx); if (key) { if (!chanTick) soundLaunch(actor.id, key, 0); soundLand(key, !!chanTick, effects); } return; }
     after.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) effects.push(e); }); /* контроль долетает и до босса, которого не берёт */
     if (after.some(function (e) { return e.t === 'yell'; })) fxSelf(actor.id, 'demoshout');
     const late = effects.filter(function (e) { return e.dot || e.hot; }); late.forEach(hitFx); /* тики чужих эффектов внутри действия — сразу */
@@ -159,9 +159,9 @@
     autoFx.concat(skFx).forEach(hpHold);
     const key = sk ? sk.skill : es ? fxFoeKey(es.id) : null;
     if (actor.side === 'hero' && SPR[actor.cls] && (key || autoFx.length)) setPose(actor.id, SPR[actor.cls][key] ? key : 'heroic', 400 / speed);
-    const auto = fxAutoKey(actor), wait = autoFx.length ? playAction(actor, auto, autoFx, false, auto) : 0;
+    const auto = fxAutoKey(actor), wait = autoFx.length ? playAction(actor, auto, autoFx, false, autoSound(actor, auto)) : 0;
     if (key) fxLater(wait, function () { playAction(actor, key, skFx, !!chanTick, heard); });
-    else if (skFx.length) playAction(actor, auto, skFx, false, auto);
+    else if (skFx.length) playAction(actor, auto, skFx, false, autoSound(actor, auto));
   }
 
   /* Owner 2026-11-28: the PLAY-19 «Сближение» turn is visible — the enemy token steps toward the heroes (a third of the way, at most

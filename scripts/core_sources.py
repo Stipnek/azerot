@@ -52,12 +52,44 @@ def spell_sounds(root):
         files[name] = 'data:audio/ogg;base64,' + base64.b64encode(raw).decode('ascii')
     return json.dumps({'skills': table['skills'], 'creatures': table['creatures'], 'files': files}, separators=(',', ':')).encode()
 
+# Classic weapon blows (script-06/175), ambience and zone music (script-03): the tables of scripts/data and only the files they use.
+def sound_files(root, folder, ids):
+    kinds = {'music': ('mp3', 'audio/mpeg', (b'ID3', b'\xff\xfb')), 'weapons': ('ogg', 'audio/ogg', (b'OggS',)), 'ambience': ('ogg', 'audio/ogg', (b'OggS',))}
+    ext, mime, heads = kinds[folder]
+    files = {}
+    for name in sorted(ids):
+        raw = (Path(root) / 'src/assets/audio' / folder / ('%d.%s' % (name, ext))).read_bytes()
+        if not raw.startswith(heads):
+            raise ValueError('Not a sound: %s/%d.%s' % (folder, name, ext))
+        files[name] = 'data:' + mime + ';base64,' + base64.b64encode(raw).decode('ascii')
+    return files
+
+def battle_sounds(root):
+    data = Path(root) / 'scripts/data'
+    table = json.loads((data / 'classic-battle-sounds.json').read_text(encoding='utf-8'))
+    # every shield of the game is metal (scripts/build_creature_weapons.py): the wooden block stays out of the build
+    weapons = {k: {event: ids for event, ids in v.items() if event != 'blockWood'} for k, v in table['weapons'].items()}
+    used = {f for group in (weapons, table['shots']) for v in group.values() for ids in v.values() for f in ids}
+    creatures = json.loads((data / 'classic-creature-weapons.json').read_text(encoding='utf-8'))['creatures']
+    return json.dumps({'weapons': weapons, 'shots': table['shots'], 'creatures': creatures, 'files': sound_files(root, 'weapons', used)}, separators=(',', ':')).encode()
+
+def place_sounds(root):
+    table = json.loads((Path(root) / 'scripts/data/classic-battle-sounds.json').read_text(encoding='utf-8'))
+    zones = {k: {'day': z['day'][0], 'night': z['night'][0], 'music': z['music']} for k, z in table['zones'].items()}
+    music = {mood: {time: [f for f in m[time] if f in m['files']] for time in ('day', 'night')} for mood, m in table['music'].items() if m['files']}
+    files = sound_files(root, 'ambience', {z[time] for z in zones.values() for time in ('day', 'night')})
+    files.update(sound_files(root, 'music', {f for m in music.values() for ids in m.values() for f in ids}))
+    return json.dumps({'zones': zones, 'music': music, 'files': files}, separators=(',', ':')).encode()
+
+SOUND_TABLES = {'SPELL_SOUND': spell_sounds, 'BATTLE_SOUND': battle_sounds, 'PLACE_SOUND': place_sounds}
+
 def inline_data(data, root):
-    sounds = DATA_PREFIX + b'SPELL_SOUND__'
-    if data.count(sounds) > 1:
-        raise ValueError('Duplicate data marker: SPELL_SOUND')
-    if sounds in data:
-        data = data.replace(sounds, spell_sounds(root), 1)
+    for key, table in SOUND_TABLES.items():
+        marker = DATA_PREFIX + key.encode() + b'__'
+        if data.count(marker) > 1:
+            raise ValueError('Duplicate data marker: ' + key)
+        if marker in data:
+            data = data.replace(marker, table(root), 1)
     for key, filename in DATA_FILES.items():
         marker = DATA_PREFIX + key.encode() + b'__'
         if marker not in data:
