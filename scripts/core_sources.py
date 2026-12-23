@@ -1,5 +1,6 @@
 from pathlib import Path
 import base64
+import json
 import struct
 
 MARKER = b'__AZEROT_CORE_ABILITY_PROGRESSION__'
@@ -15,7 +16,7 @@ MAP_ASSETS = {
     'HILLSBRAD': 'hillsbrad.png',
     'ALTERAC': 'alterac.png',  # owner's art since 2026-12-11
 }
-# Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py, build_elite_frame.py, build_skill_sound.py write these files).
+# Generated data literals (scripts/build_talent_window.py, build_spec_sound.py, build_level_sound.py, build_quest_sound.py, build_elite_frame.py write these files).
 DATA_PREFIX = b'__AZEROT_DATA_'
 DATA_FILES = {
     'TALENT_WINDOW': 'talent-window.json',
@@ -23,7 +24,6 @@ DATA_FILES = {
     'LEVEL_SOUND': 'level-sound.json',
     'QUEST_SOUND': 'quest-sound.json',
     'ELITE_FRAME': 'elite-frame.json',
-    'SKILL_SOUND': 'skill-sound.json',
     'QUEST_DATA': 'quest-data.json',  # scripts/build_quest_data.py (quest machine)
     'QUEST_XP': 'quest-xp.json',  # scripts/build_quest_data.py (quest machine)
     'QUEST_FIGHTS': 'quest-fights.json',  # scripts/build_quest_data.py (quest machine: fights for the engine)
@@ -39,7 +39,23 @@ DATA_FILES = {
     'CLASSIC_CREATURE_SPELLS': 'classic-creature-spells.json',  # scripts/build_creature_spells.py (Slice 1 step 5: Classic skills of the enemies)
 }
 
+# Classic spell sounds for the battle (script-06/175): the table and its files, assembled at build time — no copy in src/generated.
+def spell_sounds(root):
+    table = json.loads((Path(root) / 'scripts/data/classic-spell-sounds.json').read_text(encoding='utf-8'))
+    files = {}
+    for name in table['files']:
+        raw = (Path(root) / 'src/assets/audio/spells' / (name + '.ogg')).read_bytes()
+        if raw[:4] != b'OggS':
+            raise ValueError('Spell sound must be Ogg: ' + name)
+        files[name] = 'data:audio/ogg;base64,' + base64.b64encode(raw).decode('ascii')
+    return json.dumps({'skills': table['skills'], 'creatures': table['creatures'], 'files': files}, separators=(',', ':')).encode()
+
 def inline_data(data, root):
+    sounds = DATA_PREFIX + b'SPELL_SOUND__'
+    if data.count(sounds) > 1:
+        raise ValueError('Duplicate data marker: SPELL_SOUND')
+    if sounds in data:
+        data = data.replace(sounds, spell_sounds(root), 1)
     for key, filename in DATA_FILES.items():
         marker = DATA_PREFIX + key.encode() + b'__'
         if marker not in data:

@@ -40,7 +40,7 @@
   }
   /* Скорость только белых ударов: Мясорубка, Шквал клинков (Classic: attack speed; умения не ускоряются). */
   function rogueHaste(h) { return isRogue(h) ? h.effects.reduce(function (m, f) { return f.kind === 'mhaste' ? m * (1 + f.amt) : m; }, 1) : 1; }
-  function rogueOffMul(h) { return isRogue(h) ? 1 + 0.10 * rogueT(h, 'dualspec') : 1; }
+  function offHandMul(h) { return isRogue(h) ? 1 + 0.10 * rogueT(h, 'dualspec') : h.cls === 'warrior' ? 1 + 0.05 * rogueT(h, 'dualwield') : 1; } /* воин: Специализация на бое двумя оружиями (23584…23588), +5% урона левой руки за ранг */
   /* Сколько ударов оружием в этом событии урона: умение — один основной рукой, белые удары — секунды / скорость каждой руки. */
   function rogueStrikes(h, opt) {
     if (!opt.auto) return { main: 1, off: 0 };
@@ -70,7 +70,7 @@
     return m;
   }
   function rogueCritBonus(src, opt) {
-    const s = opt.skill, main = src.classic.main, type = main ? main.type : null;
+    const s = opt.skill, main = src.classic.main, type = main ? main.kind || main.type : null; /* kind — вид оружия (меч, дробящее, кистевое, кинжал), type — форма (060) */
     let b = 0;
     if (type === 'dagger') b += 0.01 * rogueT(src, 'daggerspec');
     if (type === 'fist' || !type) b += 0.01 * rogueT(src, 'fistspec');
@@ -168,8 +168,8 @@
       const k = Math.floor(x) + (x % 1 > 1e-9 && st.rnd() < x % 1 ? 1 : 0);
       for (let i = 0; i < k && tgt.hp > 0; i++) {
         if (id && st.rnd() < rogueChance(h, rogueRank(h, id))) roguePoison(st, h, tgt, id);
-        if (w.type === 'sword' && T('swordspec') && tgt.hp > 0 && st.rnd() < 0.01 * T('swordspec')) damage(st, h, tgt, 1, { type: 'phys', auto: true, extra: true, secs: mainSpeed(h) * swingSlowOf(h) / rogueHaste(h), fx: 'Специализация на владении мечами' });
-        if (w.type === 'mace' && T('macespec') && tgt.hp > 0 && !tgt.boss && st.rnd() < ROGUE_CLASSIC.maceStun[T('macespec') - 1]) meleeStun(st, h, tgt, ROGUE_CLASSIC.maceSecs, 'trigger', 'Оглушение дробящим оружием', SKILLS.kidneyshot.icon);
+        if (w.kind === 'sword' && T('swordspec') && tgt.hp > 0 && st.rnd() < 0.01 * T('swordspec')) damage(st, h, tgt, 1, { type: 'phys', auto: true, extra: true, secs: mainSpeed(h) * swingSlowOf(h) / rogueHaste(h), fx: 'Специализация на владении мечами' });
+        if (w.kind === 'mace' && T('macespec') && tgt.hp > 0 && !tgt.boss && st.rnd() < ROGUE_CLASSIC.maceStun[T('macespec') - 1]) meleeStun(st, h, tgt, ROGUE_CLASSIC.maceSecs, 'trigger', 'Оглушение дробящим оружием', SKILLS.kidneyshot.icon);
       }
     });
   }
@@ -198,7 +198,7 @@
     if (h.holdTurn) { if (h.turnStep) return; h.holdTurn = false; }
     const T = function (id) { return rogueT(h, id); }, R = function (s) { return rogueRank(h, s); }, C = ROGUE_CLASSIC, t = comboTarget(st, h);
     const has = function (s) { return h.skills.indexOf(s) !== -1; }, once = function (s) { return C.onceLong.indexOf(s) !== -1; };
-    const ready = function (s) { return has(s) && !h.cd[s]; };
+    const ready = function (s) { return has(s) && !h.cd[s] && weaponReady(h, s); };
     const sk = function (s) { return ready(s) && canPayEnergy(h, s); };
     const go = function (s) { if (!use(st, h, s)) return false; if (once(s)) (h.longUsed = h.longUsed || {})[s] = true; if (s === 'vanish' || s === 'blind') cdCut(h, s, 45 * T('elusiveness')); if (s === 'evasion') cdCut(h, s, 45 * T('endurance')); return true; };
     const self = function (s, eff) { addEffect(h, Object.assign({ src: h.id, name: SKILLS[s].name, icon: SKILLS[s].icon }, eff)); emit(st, { t: 'buff', tgt: h.id }); };
@@ -245,7 +245,7 @@
     if (h.riposteAt > 0 && sk('riposte')) { go('riposte'); h.riposteAt = 0; strike('riposte', t); return; }
     /* Сколько ещё бить: средний белый удар в секунду и здоровье врагов. */
     const c = h.classic, avg = function (w) { const x = CLASSIC.weaponHit(w, meleeAP(h), false); return (x.min + x.max) / 2 / (w ? w.speed : CLASSIC.UNARMED.speed); };
-    const wps = (avg(disarmed(h) ? null : c.main) + (c.off ? avg(c.off) * CLASSIC.OFF_HAND_DAMAGE * rogueOffMul(h) : 0)) * (1 - CLASSIC.armorReduction(armorAfterSunder(t), h.level));
+    const wps = (avg(disarmed(h) ? null : c.main) + (c.off ? avg(c.off) * CLASSIC.OFF_HAND_DAMAGE * offHandMul(h) : 0)) * (1 - CLASSIC.armorReduction(armorAfterSunder(t), h.level));
     const free = freeFoes(st), left = free.reduce(function (a, e) { return a + e.hp; }, 0), long = left / Math.max(1, wps * 2) / (1 + others.length);
     if (sk('adrenaline') && h.energy < 40 && long > R('adrenaline').secs) { go('adrenaline'); self('adrenaline', { kind: 'adrenaline', amt: R('adrenaline').regen / 100, sec: R('adrenaline').secs }); return; }
     if (sk('flurry') && free.length > 1) { const r = R('flurry'); go('flurry'); self('flurry', { kind: 'mhaste', amt: r.haste / 100, sec: r.secs }); addEffect(h, { kind: 'bflurry', sec: r.secs, src: h.id, name: SKILLS.flurry.name + ': второй враг', icon: SKILLS.flurry.icon }); return; }

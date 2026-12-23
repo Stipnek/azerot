@@ -41,7 +41,8 @@
   const GCD = Object.freeze({ base: 1.5, energy: 1 });
   /* Без глобальной перезарядки (Classic): Кровавая ярость; «следующее заклинание» Внутреннего сосредоточения и Божественного
      одобрения (в Classic их ставят в один макрос с заклинанием); Ярость берсерка — как раньше «не тратит ход». */
-  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte', 'natswift', 'roar', 'bearenrage', 'bearcharge', 'prowl', 'tigersfury']); /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
+  const OFF_GCD = Object.freeze(['bloodrage', 'berserkerrage', 'shieldblock', 'innerfocus', 'divinefavor', 'arcpower', 'combustion', 'pom', 'coldsnap', 'counterspell', 'evasion', 'sprint', 'vanish', 'coldblood', 'premeditation', 'riposte', 'natswift', 'roar', 'bearenrage', 'bearcharge', 'prowl', 'tigersfury',
+    'taunt', 'charge', 'intercept', 'concussion', 'laststand', 'judgement', 'bwrath', 'rapidfire', 'feign', 'deterrence', 'powerinf', 'amplify', 'feldom', 'sacrifice']); /* вторая строка — spell_template VMaNGOS 1.12, StartRecoveryTime 0 (2026-12-23) */ /* разбойник (224): те же данные клиента */ /* маг (226): SpellCategories Classic Era — StartRecoveryCategory 0 */
   /* «На следующий замах» (Classic: Удар героя, Рассекающий удар, Трёпка, Удар ящера): без глобальной перезарядки, заменяют ближайший белый
      удар — за ход не больше одного на замах (перезарядка = скорость оружия), замененный замах не идёт в белые удары (swingDebt) и не даёт ярости. */
   const NEXT_SWING = Object.freeze(['heroicstrike', 'cleave', 'maul', 'raptor']);
@@ -236,6 +237,10 @@
      питомца — тело pet_levelstats, под Панцирным щитом — реже); 0 — у врага нет времени атаки Classic (манекены), показ не делит.
      Расчёт этим не пользуется и случайных чисел не тратит. */
   function swingMark(u, from, every) { u.swing = { from: from, every: every }; }
+  /* Умения, которым в Classic нужно оружие ближнего боя (VMaNGOS spell_template 1.12, equippedItemClass 2): разоружённый герой их не применяет. */
+  const NEEDS_MELEE = Object.freeze(['cleave', 'concussion', 'execute', 'hamstring', 'heroicstrike', 'mockingblow', 'mortal', 'overpower', 'rend', 'revenge', 'slam', 'sunder', 'whirlwind',
+    'cheapshot', 'eviscerate', 'exposearmor', 'flurry', 'ghostlystrike', 'gouge', 'hemorrhage', 'kidneyshot', 'rupture', 'sap', 'sinister', 'ambush', 'backstab', 'raptor', 'wingclip', 'disengage']);
+  function weaponReady(h, s) { return NEEDS_MELEE.indexOf(s) === -1 || !disarmed(h); }
   function autoAttack(st, h, opt) {
     if (h.hp <= 0 || !alive(st.enemies).length) return false;
     if (st.pal && paladinNoAttack(h)) return false; /* под Божественной защитой и Благословением защиты оружием не бьют (Classic) */
@@ -246,9 +251,10 @@
     let t = opt && opt.target && opt.target.hp > 0 ? opt.target : tank ? tankTarget(st, h) : comboFighter(h) ? comboTarget(st, h) : focusEnemy(st);
     const ev = { t: 'auto', src: h.id, name: a.name, icon: a.icon };
     emit(st, comboFighter(h) ? markBack(h, t, ev) : ev);
+    const flurry = flurrySwings(st, h, secs);
     for (let i = 0; i < n; i++) {
       if (t.hp <= 0) { if (!alive(st.enemies).length) break; t = tank ? tankTarget(st, h) : focusEnemy(st); }
-      damage(st, h, t, (wand || classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, wand: wand, secs: secs, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары за secs (classicHit, 120) */
+      damage(st, h, t, (wand || classicBlow(h, a.type) ? 1 : AUTO_MULT * (h.autoMul || 1)) / n, { type: a.type, auto: true, wand: wand, secs: secs, flurry: flurry, threatBonus: tank ? 1.3 : 1 }); /* Classic: белые удары за secs (classicHit, 120) */
     }
   }
 
@@ -332,7 +338,8 @@
   function aoe(st, h, mult, opt) { alive(st.enemies).forEach(function (e) { damage(st, h, e, mult, opt); }); }
   function dot(st, h, t, skill, mult) { const s = SKILLS[skill]; addEffect(t, { kind: 'dot', mult, turns: 3, src: h.id, name: s.name, icon: s.icon, skill: skill }); }
   /* Раздел 18: лечение по времени с рангом Classic — от числа ранга (amt идёт от силы опорного лечения healBase). */
-  function hot(st, h, t, skill, amt, turns) { const s = SKILLS[skill], p = spellPart(h, { skill: skill }, 'o'); if (p && h.healBase) amt = amt * p.ref / h.healBase; addEffect(t, { kind: 'hot', amt, turns: turns || 3, src: h.id, name: s.name, icon: s.icon }); }
+  /* amt — лечение за ход, всего turns ходов; secs — срок Classic: то же лечение ложится на секунды (Обновление жреца, 15 с). */
+  function hot(st, h, t, skill, amt, turns, secs) { const s = SKILLS[skill], p = spellPart(h, { skill: skill }, 'o'); if (p && h.healBase) amt = amt * p.ref / h.healBase; addEffect(t, { kind: 'hot', amt: secs ? amt * turns : amt, sec: secs, dur: secs, turns: turns || 3, src: h.id, name: s.name, icon: s.icon }); }
   /* Раздел 18: щит заклинания с рангом Classic — от числа ранга (amt идёт от силы опорного лечения). */
   function absorbOf(h, skill, amt) { const p = spellPart(h, { skill: skill }, 'a'); return p && h.healBase ? Math.round(amt * p.ref / h.healBase) : amt; }
   function mitig(h, skill, mult, turns) { const s = SKILLS[skill]; addEffect(h, { kind: 'wall', mult, turns, src: h.id, name: s.name, icon: s.icon }); }

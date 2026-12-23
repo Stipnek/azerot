@@ -25,6 +25,7 @@
        от темной магии чернокнижника, 229), перезарядка общая (SpellCategories: Category 56); Снятие малого проклятия — проклятие врага на
        союзнике; Ослабление и Усиление магии — до боя по составу боя (mageMagicSetup); Сотворение воды и пищи, Замедленное падение,
        Распознавание магии — в книге, в бою не действуют. */
+  const MAGE_OWN = Object.freeze({ fire: 'fireball', frost: 'frostbolt', arcane: 'missiles' }); /* основное заклинание спека */
   const MAGE_CLASSIC = {
     aoe: 3, nearAoe: 3, evocMana: 0.20, blockHp: 0.20, snapHp: 0.5, missilesMana: 0.5, pyroHp: 0.9, gemMana: 0.35, shieldMana: 0.5,
     /* Превращение (118): звери и гуманоиды (зверьков Classic — critter — в боях игры нет) */
@@ -308,7 +309,8 @@
       const r = R('counterspell'); go('counterspell');
       addEffect(caster, { kind: 'silence', sec: r.secs, src: h.id, name: SKILLS.counterspell.name, icon: SKILLS.counterspell.icon }); emit(st, { t: 'debuff', tgt: caster.id });
       log(st, h.name + ': «' + SKILLS.counterspell.name + '» — ' + caster.name + ' не колдует', 'skill');
-      return; /* Улучшенная Антимагия: немота 4 с внутри блокировки школы 10 с ничего не добавляет — у врагов игры одна школа (как Улучшенный удар щитом) */
+      lockSilence(st, h, caster, T.impcounter, r.secs, 4); /* Улучшенная Антимагия (11255): немота 4 с после запрета школы 10 с */
+      return;
     }
     /* Враг вплотную (не босс, ничем не удержан): Кольцо льда — все враги рядом скованы (корни 160); Кольцо не помогло — Конус холода или
        Взрывная волна (замедление: маг отходит, как от Подрезать крылья); иначе Скачок (враги снова подходят). Холодная хватка — Кольцо снова. */
@@ -393,11 +395,18 @@
     /* Огненный взрыв: добивание — цель умрёт от удара (мгновенный, перезарядка 8 с; по мане дороже Огненного шара). */
     const fb = R('fireblast');
     if (fireOk && sk('fireblast') && fb && t.hp < mageNum(h, fb.direct.max)) { go('fireblast'); hit('fireblast', t, P.fireblast.d); return; }
+    /* Основное заклинание — своей школы (MAGE_OWN; владелец 2026-12-23: «держать свою школу»): Огненный шар, Ледяная стрела, Чародейские
+       снаряды (маны больше половины или Ясность мысли). Цель невосприимчива к своей школе, маны на снаряды мало или заклинания
+       ещё нет — сильнейшее за секунду чтения из остальных по числам рангов с талантами (mageSpellRate). */
+    const main = ['fireball', 'frostbolt', 'missiles'].filter(function (s) {
+      if (!sk(s) || immuneTo(t, mageSchool(s))) return false;
+      return s !== 'missiles' || (!h.chan && (mageEff(h, 'clearcast') || h.mana > h.maxMana * MAGE_CLASSIC.missilesMana));
+    }).map(function (s) { return { s: s, v: s === MAGE_OWN[h.spec] ? Infinity : mageSpellRate(h, s, t) }; }).sort(function (a, b) { return b.v - a.v; })[0];
     /* Ожог: Улучшенный ожог — Уязвимость к огню до 5 слоёв на долгой цели (22959: +3% урона огнём за слой, 30 с); остаток хода короче
        Огненного шара — Ожог (1,5 с). */
     const fv = t.effects.find(function (f) { return f.kind === 'firevuln'; });
     const shortTurn = clocked(h) && turnLeft(h) < castSeconds(h, 'fireball') - 1e-9;
-    if (fireOk && sk('scorch') && ((T.impscorch && lives && (!fv || fv.stacks < 5 || fv.sec < 6)) || (shortTurn && mageSpellRate(h, 'fireball', t) >= mageSpellRate(h, 'frostbolt', t)))) {
+    if (fireOk && sk('scorch') && ((T.impscorch && lives && (!fv || fv.stacks < 5 || fv.sec < 6)) || (shortTurn && main && main.s === 'fireball'))) {
       go('scorch'); hit('scorch', t, P.scorch.d);
       if (T.impscorch && hitOk && t.hp > 0 && st.rnd() < [0, 0.33, 0.66, 1][T.impscorch]) { const v = t.effects.find(function (f) { return f.kind === 'firevuln'; }); if (v) { v.stacks = Math.min(5, v.stacks + 1); v.sec = 30 + (t.inTurn ? t.clock || 0 : 0); } else addEffect(t, { kind: 'firevuln', amt: 0.03, stacks: 1, sec: 30, src: h.id, name: 'Уязвимость к огню', icon: SKILLS.scorch.icon }); }
       return;
@@ -405,12 +414,6 @@
     /* Огненная глыба: цель почти целая и проживёт долгий каст (с Присутствием разума — сразу), вплотную к магу никого. */
     const pb = R('pyroblast');
     if (fireOk && sk('pyroblast') && pb && pct(t) > MAGE_CLASSIC.pyroHp && !nearMe.length && t.hp > mageNum(h, pb.direct.max) * 1.5) { go('pyroblast'); hit('pyroblast', t, P.pyroblast.d); dotOn('pyroblast', t); return; }
-    /* Основное заклинание — сильнейшее за секунду чтения по числам рангов с талантами (mageSpellRate): Огненный шар, Ледяная стрела,
-       Чародейские снаряды (с Ясностью мысли — всегда, иначе маны больше половины); цель невосприимчива к школе — не годится. */
-    const main = ['fireball', 'frostbolt', 'missiles'].filter(function (s) {
-      if (!sk(s) || immuneTo(t, mageSchool(s))) return false;
-      return s !== 'missiles' || (!h.chan && (mageEff(h, 'clearcast') || h.mana > h.maxMana * MAGE_CLASSIC.missilesMana));
-    }).map(function (s) { return { s: s, v: s === 'missiles' && mageEff(h, 'clearcast') ? Infinity : mageSpellRate(h, s, t) }; }).sort(function (a, b) { return b.v - a.v; })[0];
     if (!main) return;
     if (main.s === 'missiles') { go('missiles'); if (!lands('missiles', t)) return; channel(st, h, 'missiles', function (f) { if (t.hp <= 0) return false; hit('missiles', t, P.missiles.d * f, { noMiss: true }); }); return; }
     if (main.s === 'frostbolt') { const r = R('frostbolt'); go('frostbolt'); hit('frostbolt', t, P.frostbolt.d); if (hitOk) chill(t, 'frostbolt', r.slow, r.secs); return; }

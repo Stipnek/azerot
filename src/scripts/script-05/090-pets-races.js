@@ -51,10 +51,19 @@
     r_emfh: { name: 'Каждый за себя', icon: '🛡️', cd: 10, text: 'Снимает все эффекты замедления движения и все эффекты, вызывающие потерю контроля над персонажем.' },
     r_stoneform: { name: 'Каменная форма', icon: '🗿', cd: 8, text: 'Снимает кровотечения и яды, +10% к броне на 3 хода' },
     r_escape: { name: 'Мастер побега', icon: '🪢', cd: 6, text: 'Снимает замедление и обездвиживание' },
-    r_meld: { name: 'Слияние с тенью', icon: '👤', cd: 10, text: '+35% к уклонению от ударов врагов на 3 хода' },
+    r_meld: { name: 'Слияние с тенью', icon: '👤', cd: 2, text: 'Начинает бой незаметным: до первого действия враги выбирают других' },
   });
+  /* Слияние с тенью (20580, Classic): незаметность вне боя, пока эльф стоит на месте; в бою не применяется. Стоящий эльф начинает бой
+     невидимым и открывается первым же своим ходом. Танк не прячется — он встречает врага; без видимого союзника прятаться не за кем
+     (враги пришли к самому эльфу). У разбойника и кошки — своя незаметность (222). */
+  function meldSetup(st) {
+    const can = function (h) { return h.racial === 'r_meld' && h.role !== 'tank' && !h.seen && !heroHidden(h); };
+    if (!alive(st.heroes).some(function (h) { return !h.dummy && !can(h) && !heroHidden(h); })) return;
+    alive(st.heroes).forEach(function (h) { if (!h.dummy && can(h)) addEffect(h, { kind: 'hidden', meld: true, turns: 999, permanent: true, desc: 'Враги не выбирают его целью, пока он не начал действовать', src: h.id, name: SKILLS.r_meld.name, icon: SKILLS.r_meld.icon }); });
+  }
   function racialAct(st, h) {
     const r = h.racial; if (!r || h.cd[r]) return;
+    if (r === 'r_meld') { h.effects = h.effects.filter(function (f) { return !f.meld; }); return; } /* любое действие снимает Слияние с тенью */
     const foes = alive(st.enemies); if (!foes.length) return;
     const fromFoe = function (f) { const o = byId(st, f.src); return o && o.side === 'enemy'; };
     const go = function () { h.cd[r] = SKILLS[r].cd; emit(st, { t: 'skill', src: h.id, skill: r }); };
@@ -63,18 +72,29 @@
       const isRacialControl = function (f) { return ['stun', 'root', 'slow', 'silence'].indexOf(f.kind) !== -1; };
       if (h.effects.some(isRacialControl)) { go(); h.effects = h.effects.filter(function (f) { return !isRacialControl(f); }); emit(st, { t: 'buff', tgt: h.id }); }
     } else if (r === 'r_stoneform') {
-      if (h.effects.some(function (f) { return f.kind === 'dot' && fromFoe(f); }) || pct(h) < 0.55) { go(); h.effects = h.effects.filter(function (f) { return !(f.kind === 'dot' && fromFoe(f)); }); addEffect(h, { kind: 'armorup', amt: 0.10, turns: 3, src: h.id, name: 'Каменная форма', icon: '🗿' }); emit(st, { t: 'buff', tgt: h.id }); }
+      if (h.effects.some(function (f) { return f.kind === 'dot' && fromFoe(f); }) || pct(h) < 0.55) { go(); h.effects = h.effects.filter(function (f) { return !(f.kind === 'dot' && fromFoe(f)); }); addEffect(h, { kind: 'armorup', amt: 0.10, sec: 8, src: h.id, name: 'Каменная форма', icon: '🗿' }); emit(st, { t: 'buff', tgt: h.id }); }
     } else if (r === 'r_escape') {
       if (h.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && fromFoe(f); })) { go(); h.effects = h.effects.filter(function (f) { return !((f.kind === 'slow' || f.kind === 'root') && fromFoe(f)); }); emit(st, { t: 'buff', tgt: h.id }); }
-    } else if (r === 'r_meld') {
-      if (pct(h) < 0.7) { go(); addEffect(h, { kind: 'dodge', amt: 0.35, turns: 3, src: h.id, name: 'Слияние с тенью', icon: '👤' }); emit(st, { t: 'buff', tgt: h.id }); }
     }
   }
   /* Пассивки, срабатывающие от критического удара героя */
+  /* Шквал воина (12966…12970): после крита 3 следующих белых удара быстрее, 15 с. Белые удары хода приходят одним событием, поэтому их
+     число считается по одному: каждый удар тратит заряд, а свой крит возвращает все три. Ответ — во сколько раз больше ударов за secs. */
+  const FLURRY = Object.freeze({ swings: 3, secs: 15 });
+  function flurrySwings(st, h, secs) {
+    const c = h.classic; if (!h.flurryAmt || !c || c.form || !(secs > 0)) return 1;
+    const every = mainSpeed(h) * swingSlowOf(h) / (c.off ? 2 : 1); let left = hasEff(h, 'flurry') ? h.flurryLeft || 0 : 0, t = 0, n = 0;
+    while (t < secs) {
+      const step = every / (left > 0 ? 1 + h.flurryAmt : 1); n += Math.min(1, (secs - t) / step); t += step;
+      left = st.rnd() < (h.crit || 0) ? FLURRY.swings : Math.max(0, left - 1);
+    }
+    h.flurryLeft = left; if (!left) h.effects = h.effects.filter(function (f) { return f.kind !== 'flurry'; });
+    return n * every / secs;
+  }
   function onCrit(st, src, tgt, type) {
     const has = function (id) { return src.pids.indexOf(id) !== -1; };
     if (has('deepwounds') && tgt.hp > 0) addEffect(tgt, { kind: 'dot', mult: 0.35, turns: 3, src: src.id, bleed: true, name: 'Глубокие раны', icon: '🩸' });
-    if (has('flurry')) addEffect(src, { kind: 'haste', amt: src.flurryAmt || 0.30, turns: 2, src: src.id, name: 'Шквал', icon: '🌪️' });
+    if (has('flurry')) { src.flurryLeft = FLURRY.swings; addEffect(src, { kind: 'flurry', sec: FLURRY.secs, desc: 'Белые удары на ' + Math.round((src.flurryAmt || 0.30) * 100) + '% чаще: следующие 3 удара', src: src.id, name: 'Шквал', icon: '🌪️' }); }
     if (has('vengeance')) { const v = src.effects.find(function (f) { return f.kind === 'veng'; }); if (v) { v.stacks = Math.min(3, v.stacks + 1); v.turns = 3; } else addEffect(src, { kind: 'veng', stacks: 1, turns: 3, src: src.id, name: 'Месть', icon: '😠' }); }
     if (has('primalfury') && src.maxCp) src.cp = Math.min(src.maxCp, src.cp + 1);
   }

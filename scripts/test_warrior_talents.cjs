@@ -62,3 +62,26 @@ console.log('warrior talents ok; Last Stand pressed in', triggered, 'of 30 hard 
   assert.ok(/lastStandUsed: !!h\.lastStandUsed/.test(src), 'room end carries the flag');
 }
 console.log('Last Stand once per dungeon run ok');
+{ // audit 2026-12-23: talents that did nothing on Classic numbers
+  B.setTestCap(60);
+  const mk = (cls, spec, talents, weapons, level) => { B.ENCOUNTERS.__wt = { name: 'wt', place: 'wt', type: 'solo', size: 1, level: level || 60, enemies: ['skeletalHorror'] };
+    return B.createBattle({ encounter: '__wt', level: level || 60, main: cls, seed: 7, party: [Object.assign({ cls, spec, level: level || 60, main: true, talents }, spec === 'arms' ? { proto: 'arms', integratedArms: true } : {}, weapons ? { weapons, statBonuses: {} } : { outfit: 1 })] }); };
+  for (const cls of ['warrior', 'paladin']) { // Toughness: armor from items +2% a rank
+    const id = cls === 'warrior' ? 'shieldspec' : 'redoubt', a = mk(cls, 'prot', { [id]: 5 }).heroes[0], b = mk(cls, 'prot', { [id]: 5, toughness: 5 }).heroes[0];
+    assert.equal(b.armorValue - a.armorValue, Math.round(a.classic.itemArmor * 0.10), cls + ' Toughness 5: +10% of item armor');
+  }
+  assert.ok(Math.abs(B.offHandMul({ cls: 'warrior', wt: { dualwield: 5 } }) - 1.25) < 1e-9, 'Dual Wield Specialization: off hand +25%'); assert.equal(B.offHandMul({ cls: 'warrior', wt: {} }), 1);
+  const per = (spec, skill) => { let k = 0, sec = 0; for (let s = 0; s < 6; s++) { const st = mk('warrior', spec, plain(spec === 'arms' ? B.armsIntegrated.line(60) : F.line(60))); st.heroes[0].hp = st.heroes[0].maxHp *= 20; st.enemies[0].hp = st.enemies[0].maxHp = 60000; let g = 0;
+    while (!st.over && g++ < 80) { B.step(st); k += st.events.filter(e => e.t === 'skill' && e.skill === skill).length; st.events.length = 0; } sec += (st.heroes[0].stats.turns || 0) * 6; } return k / sec * 60; };
+  assert.ok(per('arms', 'mortal') >= 2.5, 'Mortal Strike keeps its rage'); assert.ok(per('fury', 'bloodthirst') >= 2.5, 'Bloodthirst keeps its rage');
+  B.setTestCap(0);
+}
+console.log('Toughness, Dual Wield Specialization and the main strike ok');
+{ // Piercing Howl: an enemy running to a ranged ally comes a turn later
+  B.ENCOUNTERS.__ph = { name: 'ph', place: 'ph', type: 'group', size: 3, level: 30, enemies: ['starvingDireWolf', 'starvingDireWolf', 'starvingDireWolf'] };
+  let casts = 0; const F30 = plain(F.line(30)); assert.equal(F30.piercinghowl, 1);
+  for (let s = 0; s < 20; s++) { const st = B.createBattle({ encounter: '__ph', level: 30, main: 'warrior', seed: s * 7919 + 13, party: [{ cls: 'warrior', spec: 'fury', level: 30, main: true, outfit: 1, talents: F30 }, { cls: 'mage', spec: 'frost', level: 30, outfit: 1 }] });
+    let g = 0; while (!st.over && g++ < 400) { B.step(st); if (st.events.some(e => e.t === 'skill' && e.skill === 'piercinghowl')) { casts++; assert.ok(st.enemies.filter(e => e.hp > 0).every(e => e.effects.some(f => f.kind === 'slow' && f.slowPct === 50))); } st.events.length = 0; } }
+  assert.ok(casts > 0, 'Piercing Howl used: ' + casts);
+}
+console.log('Piercing Howl ok');

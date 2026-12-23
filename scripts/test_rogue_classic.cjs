@@ -165,4 +165,9 @@ ok('talents: Lethality, Serrated Blades, Expose Armor does not stack with Sunder
   e.armorValue = 3000; e.effects = [{ kind: 'sunder', amt: 450, stacks: 5, sec: 30 }]; const a = R.armorAfter(e); e.effects.push({ kind: 'expose', amt: 100, sec: 30 }); assert.equal(R.armorAfter(e), a, 'the stronger one');
   e.effects[1].amt = 2900; assert.equal(R.armorAfter(e), 100);
 });
+ok('weapon talents read the kind of the weapon: Sword and Mace Specialization proc, Weapon Expertise gives hit with swords', () => {
+  const w = k => ({ dmg: [55, 103], speed: 2.2, weaponType: k }), mk = (k, wt) => { const st = battle([rogue(60, { weapons: { main: w(k), off: w(k) }, talents: wt })]); return st; };
+  const extra = k => { const st = mk(k), h = st.heroes[0], e = st.enemies[0]; let c = 0; tank(st); unhide(h); h.wt = { swordspec: 5, macespec: 5 }; for (let i = 0; i < 60; i++) { h.hp = h.maxHp; e.hp = e.maxHp; const ev = turn(st, h); c += ev.filter(x => x.fx === 'Специализация на владении мечами').length + (e.effects.some(f => f.name === 'Оглушение дробящим оружием') ? 1 : 0); e.effects = []; } return c; };
+  assert.ok(extra('sword') > 0, 'sword'); assert.ok(extra('mace') > 0, 'mace'); assert.equal(extra('dagger'), 0, 'dagger: neither');
+});
 console.log(n + ' rogue 1.12 checks passed');

@@ -21,18 +21,20 @@ ok('trainer kit: same Classic schedule for all three specs and the training kit'
   assert.deepEqual(plain(battle([{ cls: 'priest', spec: 'shadow', level: 1, main: true, neutralTraining: true }]).heroes[0].skills).sort(), ['lesserheal', 'pwf', 'smiteh']);
   for (const id of Object.keys(want)) assert.ok(B.SKILLS[id] && B.skillBook.DATA.priest[id], 'skill and book entry: ' + id);
 });
-ok('Fortitude: visible cast on the first priest turn, +8% max HP to the party, two priests do not stack', () => {
+ok('Fortitude: visible cast on the first priest turn, Stamina of the Classic rank to the party, two priests do not stack', () => {
   const st = battle([{ cls: 'priest', spec: 'holy', level: 12, main: true }, { cls: 'priest', spec: 'disc', level: 12 }, { cls: 'mage', spec: 'fire', level: 12 }]);
-  const base = st.heroes.map(h => h.maxHp); let casts = 0, g = 0;
+  const base = st.heroes.map(h => h.maxHp), sta = st.heroes.map(h => h.classic.stats.sta); let casts = 0, g = 0;
   while (!st.heroes.every(h => h.cls !== 'priest' || h.fortDone) && g++ < 200) { B.step(st); casts += st.events.filter(e => e.t === 'skill' && e.skill === 'pwf').length; st.events.length = 0; }
   assert.equal(casts, 1, 'one cast for two priests');
-  st.heroes.forEach((h, i) => { assert.equal(h.effects.filter(f => f.kind === 'fort').length, 1, h.cls); assert.equal(h.maxHp, base[i] + Math.round(base[i] * PC.CONFIG.fort), h.cls); });
+  st.heroes.forEach((h, i) => { assert.equal(h.effects.filter(f => f.kind === 'fort').length, 1, h.cls); assert.equal(h.classic.stats.sta, sta[i] + PC.fortitude(st.heroes[0]), h.cls); assert.equal(h.maxHp, base[i] + 10 * PC.fortitude(st.heroes[0]), h.cls + ': 10 health a point'); });
+  assert.deepEqual([1, 12, 24, 36, 48, 60].map(l => PC.fortitude({ level: l })), [3, 8, 20, 32, 43, 54]); assert.equal(PC.fortitude({ level: 60, wt: { impfort: 2 } }), 70, 'Improved Fortitude +30%');
 });
 ok('Inner Fire: armor and a whole-fight effect from 12, not before', () => {
   const at = L => battle([{ cls: 'priest', spec: 'shadow', level: L, main: true }]).heroes[0];
   const a11 = at(11), a12 = at(12);
   assert.ok(!a11.effects.some(f => f.kind === 'innerfire') && a12.effects.some(f => f.kind === 'innerfire' && f.permanent));
-  assert.ok(a12.armor > a11.armor, 'more armor at 12');
+  assert.ok(a12.armorValue - a11.armorValue >= 315, 'at least the 315 armor of rank 1');
+  assert.deepEqual([12, 20, 30, 40, 50, 60].map(l => PC.innerFire({ level: l })), [315, 495, 720, 945, 1170, 1395]); assert.equal(PC.innerFire({ level: 60, wt: { impinnerfire: 3 } }), 1814, 'Improved Inner Fire +30%');
 });
 ok('Alliance racial priest spells: Desperate Prayer (human, dwarf 10), Starshards (night elf 10), Elune\'s Grace (night elf 20)', () => {
   assert.deepEqual(plain(PC.racials('human', 9)), []); assert.deepEqual(plain(PC.racials('human', 10)), ['desperate']);

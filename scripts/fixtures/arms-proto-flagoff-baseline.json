@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "6734b4e1ab4540d0b085b472abc9da15611627413514a7d98dc1a83aa08a0d3d",
-  "note": "Regenerated 2026-12-23 (druid on Classic 1.12, Э7 part 2: bear and cat; docs/evidence/stat-01-druid-2026-12-23.md). 72 of 300 rows changed, every one with a druid in the party (the row's hero or a companion), compared row by row with main 95213d0; parties without a druid unchanged."
+  "sha256": "1d64c7a70f1cdde49bd17afb7df7dff9ef451cef5587016cd10df256e26a8287",
+  "note": "Regenerated 2026-12-23 (mage keeps its school, Disarm, Shield Block, off-global skills; Classic seconds of priest, paladin and talent effects; stunned or unarmed heroes do not parry; movement slows take no turns; Hamstring on runners; Fury without speed from lost health, Shadowmeld only before combat; docs/evidence/class-numbers-2026-12-23.md, section «Логика»). 226 of 300 rows changed against 6b4d41c, by main class: warrior 35, paladin 33, druid 22, priest 19, mage 35, hunter 26, rogue 25, warlock 31."
 }

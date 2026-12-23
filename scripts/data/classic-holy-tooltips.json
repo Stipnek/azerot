@@ -1,0 +1,106 @@
+{
+ "source": "https://nether.wowhead.com/classic/tooltip/spell/%d?locale=0",
+ "fetched": "2026-12-23",
+ "spells": {
+  "588": {
+   "name": "Inner Fire",
+   "text": "Inner Fire 30 Mana Instant Requires Priest Requires level 12 A burst of Holy energy fills the caster, increasing armor by 315. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used."
+  },
+  "7128": {
+   "name": "Inner Fire",
+   "text": "Inner Fire 65 Mana Instant Requires Priest Requires level 20 A burst of Holy energy fills the caster, increasing armor by 495. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used."
+  },
+  "602": {
+   "name": "Inner Fire",
+   "text": "Inner Fire 105 Mana Instant Requires Priest Requires level 30 A burst of Holy energy fills the caster, increasing armor by 720. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used."
+  },
+  "1006": {
+   "name": "Inner Fire",
+   "text": "Inner Fire 165 Mana Instant Requires Priest Requires level 40 A burst of Holy energy fills the caster, increasing armor by 945. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used."
+  },
+  "10951": {
+   "name": "Inner Fire",
+   "text": "Inner Fire 235 Mana Instant Requires Priest Requires level 50 A burst of Holy energy fills the caster, increasing armor by 1170. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used."
+  },
+  "10952": {
+   "name": "Inner Fire",
+   "text": "Inner Fire 315 Mana Instant Requires Priest Requires level 60 A burst of Holy energy fills the caster, increasing armor by 1395. Each melee or ranged damage hit against the priest will remove one charge. Lasts 10 min or until 20 charges are used."
+  },
+  "465": {
+   "name": "Devotion Aura",
+   "text": "Devotion Aura Instant Requires Paladin Requires level 1 Gives 55 additional armor to party members within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "10290": {
+   "name": "Devotion Aura",
+   "text": "Devotion Aura Instant Requires Paladin Requires level 10 Gives 160 additional armor to party members within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "643": {
+   "name": "Devotion Aura",
+   "text": "Devotion Aura Instant Requires Paladin Requires level 20 Gives 275 additional armor to party members within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "10291": {
+   "name": "Devotion Aura",
+   "text": "Devotion Aura Instant Requires Paladin Requires level 30 Gives 390 additional armor to party members within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "1032": {
+   "name": "Devotion Aura",
+   "text": "Devotion Aura Instant Requires Paladin Requires level 40 Gives 505 additional armor to party members within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "10292": {
+   "name": "Devotion Aura",
+   "text": "Devotion Aura Instant Requires Paladin Requires level 50 Gives 620 additional armor to party members within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "10293": {
+   "name": "Devotion Aura",
+   "text": "Devotion Aura Instant Requires Paladin Requires level 60 Gives 735 additional armor to party members within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "7294": {
+   "name": "Retribution Aura",
+   "text": "Retribution Aura Instant Requires Paladin Requires level 16 Causes 5 Holy damage to any creature that strikes a party member within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "10298": {
+   "name": "Retribution Aura",
+   "text": "Retribution Aura Instant Requires Paladin Requires level 26 Causes 8 Holy damage to any creature that strikes a party member within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "10299": {
+   "name": "Retribution Aura",
+   "text": "Retribution Aura Instant Requires Paladin Requires level 36 Causes 12 Holy damage to any creature that strikes a party member within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "10300": {
+   "name": "Retribution Aura",
+   "text": "Retribution Aura Instant Requires Paladin Requires level 46 Causes 16 Holy damage to any creature that strikes a party member within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "10301": {
+   "name": "Retribution Aura",
+   "text": "Retribution Aura Instant Requires Paladin Requires level 56 Causes 20 Holy damage to any creature that strikes a party member within 30 yards. Players may only have one Aura on them per Paladin at any one time."
+  },
+  "13908": {
+   "name": "Desperate Prayer",
+   "text": "Desperate Prayer Level <!--lvl-->60 Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 10 Instantly heals the caster for <!--ppl13908:10:16:134:240-->148 to <!--ppl13908:10:16:170:240:1-->185."
+  },
+  "19236": {
+   "name": "Desperate Prayer",
+   "text": "Desperate Prayer Level <!--lvl-->60 Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 18 Instantly heals the caster for <!--ppl19236:18:24:263:340-->283 to <!--ppl19236:18:24:325:340:1-->346."
+  },
+  "19238": {
+   "name": "Desperate Prayer",
+   "text": "Desperate Prayer Level <!--lvl-->60 Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 26 Instantly heals the caster for <!--ppl19238:26:32:447:450-->474 to <!--ppl19238:26:32:543:450:1-->570."
+  },
+  "19240": {
+   "name": "Desperate Prayer",
+   "text": "Desperate Prayer Level <!--lvl-->60 Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 34 Instantly heals the caster for <!--ppl19240:34:40:588:530-->619 to <!--ppl19240:34:40:708:530:1-->740."
+  },
+  "19241": {
+   "name": "Desperate Prayer",
+   "text": "Desperate Prayer Level <!--lvl-->60 Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 42 Instantly heals the caster for <!--ppl19241:42:48:834:640-->872 to <!--ppl19241:42:48:994:640:1-->1033."
+  },
+  "19242": {
+   "name": "Desperate Prayer",
+   "text": "Desperate Prayer Level <!--lvl-->60 Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 50 Instantly heals the caster for <!--ppl19242:50:56:1101:740-->1145 to <!--ppl19242:50:56:1305:740:1-->1350."
+  },
+  "19243": {
+   "name": "Desperate Prayer",
+   "text": "Desperate Prayer Level <!--lvl-->60 Instant <!--cooldownText-->10 min cooldown<!--cooldownText--><!--baseCooldown:10 min cooldown--> Requires Priest Requires level 58 Instantly heals the caster for <!--ppl19243:58:64:1324:820-->1340 to <!--ppl19243:58:64:1562:820:1-->1579."
+  }
+ }
+}

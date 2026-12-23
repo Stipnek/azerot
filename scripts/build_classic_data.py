@@ -66,6 +66,7 @@ TRAINER_TEACH = ROOT / 'scripts' / 'data' / 'classic-trainer-teach.json'
 TEACH_BUILD = '1.15.9.71313'
 TEACH_URL = 'https://wago.tools/db2/SpellEffect/csv?build=' + TEACH_BUILD
 SPELL_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-spell-tooltips.json'
+HOLY_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-holy-tooltips.json'  # paladin auras, Inner Fire, Desperate Prayer
 OUT_OF_COMBAT = ROOT / 'scripts' / 'data' / 'classic-out-of-combat-spells.json'
 ITEM_EFFECT_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-item-effect-tooltips.json'
 RESOURCE_TOOLTIPS = ROOT / 'scripts' / 'data' / 'classic-resource-tooltips.json'
@@ -618,7 +619,7 @@ SPELL_CHAINS = {
     'pws': (17, 'absorb'), 'lightwell': (724, 'cost'), 'pwf': (1243, 'cost'), 'fade': (586, 'cost'), 'pscream': (8122, 'cost'),
     'shackle': (9484, 'cost'), 'curedisease': (528, 'cost'), 'abolishdisease': (552, 'cost'), 'mindcontrol': (605, 'cost'),
     'dispelmagic': (527, 'cost'), 'divinespirit': (14752, 'cost'), 'psilence': (15487, 'cost'), 'powerinf': (10060, 'cost'),
-    'vampembrace': (15286, 'cost'), 'innerfocus': (14751, 'cost'),
+    'vampembrace': (15286, 'cost'), 'innerfocus': (14751, 'cost'), 'innerfire': (588, 'cost'), 'desperate': (13908, 'heal'),
     # paladin
     'holylight': (635, 'heal'), 'flash': (19750, 'heal'), 'exorcism': (879, 'dmg'), 'hammer': (24275, 'dmg'), 'holywrath': (2812, 'dmg'),
     'hshock': (20473, 'dmg+heal'), 'pconsecrate': (26573, 'over'), 'jor': (20154, 'judge'), 'crusader': (20154, 'cost'),
@@ -628,9 +629,12 @@ SPELL_CHAINS = {
     'sealcrusader': (21082, 'cost'), 'sealjustice': (20164, 'cost'), 'seallight': (20165, 'cost'), 'sealwisdom': (20166, 'cost'),
     'divprot': (498, 'cost'), 'divshield': (642, 'cost'), 'purify': (1152, 'cost'), 'cleanse': (4987, 'cost'),
     'turnundead': (2878, 'cost'), 'repentance': (20066, 'cost'), 'divinefavor': (20216, 'cost'),
+    'devotion': (465, 'cost'), 'retaura': (7294, 'cost'),
     # hunter: Arcane Shot and Serpent Sting are spells with an amount; the other hunter skills: HUNTER_SPELLS (build_hunter_spells)
     'arcshot': (3044, 'dmg'), 'serpent': (1978, 'over'),
 }
+# Auras have no rows in MaNGOS spell_chain: their ranks in the order of the trainer levels.
+AURA_CHAINS = {465: (465, 10290, 643, 10291, 1032, 10292, 10293), 7294: (7294, 10298, 10299, 10300, 10301)}
 # A rank taught by a book item (AQ40 and Dire Maul drops such as Tome of Fireball XII) is not a trainer rank: the hero never has it.
 BOOK = re.compile(r'^(?:Tome|Grimoire|Codex|Libram|Book|Manual|Handbook|Guide|Tablet)(?: of|:) (.+) ([IVXL]+)$')
 ROMAN = {'I': 1, 'V': 5, 'X': 10, 'L': 50}
@@ -780,13 +784,14 @@ def chain_name(name):
 
 def build_spells(texts, refresh=False):
     chains, books = spell_chains(texts), book_ranks(texts)
+    chains.update({first: [(i + 1, sid) for i, sid in enumerate(ids)] for first, ids in AURA_CHAINS.items()})
     chain = lambda first: chains.get(first) or [(1, first)]  # a spell without ranks is its own chain
     ids = {sid for first, _ in SPELL_CHAINS.values() for _, sid in chain(first)}
     if refresh:
         SPELL_TOOLTIPS.write_text(json.dumps({'source': TOOLTIP_URL, 'fetched': time.strftime('%Y-%m-%d'),
                                               'spells': fetch_tooltips(ids)}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     tips = json.loads(SPELL_TOOLTIPS.read_text(encoding='utf-8'))['spells']
-    for path in (CLASS_TOOLTIPS, QUEST_TOOLTIPS):  # trainer ranks that had no tooltip in SPELL_TOOLTIPS (warlock E7 ranks among them), quest spells
+    for path in (CLASS_TOOLTIPS, QUEST_TOOLTIPS, HOLY_TOOLTIPS):  # trainer ranks that had no tooltip in SPELL_TOOLTIPS (warlock E7 ranks among them), quest spells
         for k, v in json.loads(path.read_text(encoding='utf-8'))['spells'].items():
             tips.setdefault(k, v)
     for path in (WARLOCK_TALENTS, MAGE_TALENTS, DRUID_TALENTS):  # a talent's spell: rank 1 of its chain
@@ -811,6 +816,8 @@ def build_spells(texts, refresh=False):
                     r.update(mage_numbers(skill, classic_text(tooltip_text(tip['text']))))
                 if skill in DRUID_NUMBERS:
                     r.update(druid_numbers(skill, classic_text(tooltip_text(tip['text']))))
+                if skill in HOLY_NUMBERS:
+                    r.update(holy_numbers(skill, classic_text(tooltip_text(tip['text']))))
                 ranks.append(dict(r, rank=rank, spell=sid))
         if not ranks:
             raise SystemExit(f'{skill}: no trainer rank')
@@ -1035,6 +1042,44 @@ def druid_numbers(skill, text):
         out['rejuv'], out['regrowth'] = num(r'(\d+) sec\. of Rejuvenation'), num(r'(\d+) sec\. of Regrowth')
     elif skill == 'abolishpoison':
         out['secs'] = num(r'for (\d+) sec')
+    return out
+
+
+# ---- Priest and paladin: buffs, seals and shields on the numbers of their ranks (the game applies them in 225 and 227) ----
+#   sta / spi / armor / ap / mp5  what a buff gives (stamina, spirit, armor, attack power, mana per 5 sec);   pct  %;   secs  seconds;
+#   reduce / block  Blessing of Sanctuary: damage off every hit, Holy damage to the blocked attacker;   hl / fl  Blessing of Light;
+#   swing    Seal of Righteousness: Holy damage added to a swing, fast weapon .. slow weapon;   heal / gain  what a seal's proc gives (health, mana);
+#   jheal / jmana / jholy / judge / judgeStun  what the seal's judgement does;   dmg / charges / chance  Holy Shield, Retribution Aura;
+#   share    damage per hit Blessing of Sacrifice moves to the paladin;   ward  health one use of the Lightwell restores over secs.
+HOLY_PATTERNS = {
+    'pwf': {'sta': r'Stamina by (\d+)'}, 'divinespirit': {'spi': r'Spirit by (\d+)'}, 'innerfire': {'armor': r'armor by (\d+)'},
+    'powerinf': {'pct': r'healing by (\d+)%', 'secs': r'Lasts (\d+) sec'}, 'lightwell': {'ward': r'restore (\d+) health', 'secs': r'health over (\d+) sec'},
+    'devotion': {'armor': r'Gives (\d+) additional armor'}, 'retaura': {'dmg': r'Causes (\d+) Holy damage'},
+    'bmight': {'ap': r'attack power by (\d+)'}, 'bwisdom': {'mp5': r'restoring (\d+) mana every 5'}, 'bkings': {'pct': r'total stats by (\d+)%'},
+    'bsanct': {'reduce': r'sources by up to (\d+)', 'block': r'will take (\d+) Holy'}, 'bsacrifice': {'share': r'transfering (\d+) damage', 'secs': r'Lasts (\d+) sec'},
+    'blight': {'hl': r'Holy Light spells used on the target by up to (\d+)', 'fl': r'Flash of Light spells used on the target by up to (\d+)'},
+    'seallight': {'heal': r'heal the Paladin for (\d+)', 'jheal': r'healing the attacker for (\d+)'},
+    'sealwisdom': {'gain': r"restore (\d+) of the Paladin's mana", 'jmana': r'restore (\d+) mana to the attacker'},
+    'sealcrusader': {'ap': r'granting ' + NUM + r' melee attack power', 'jholy': r'Holy damage taken by up to (\d+)'},
+    'seal': {'pct': r'equal to (\d+)% of normal weapon'},
+    'holyshield': {'chance': r'chance to block by (\d+)%', 'secs': r'% for (\d+) sec', 'dmg': r'deals (\d+) Holy', 'charges': r'(\d+) charges'},
+    'crusader': {},
+}
+HOLY_NUMBERS = set(HOLY_PATTERNS)
+
+
+def holy_numbers(skill, text):
+    out = {}
+    for key, pattern in HOLY_PATTERNS[skill].items():
+        m = re.search(pattern, text)
+        if not m:
+            raise SystemExit(f'tooltip of {skill}: no {key}: {text[:240]}')
+        out[key] = tooltip_number(m) if len(m.groups()) == 6 else int(m.group(1))
+    if skill == 'crusader':
+        out['swing'] = spell_range(text)[0]
+    if skill == 'seal':
+        a, b = spell_range(text.split('Unleashing', 1)[1]), spell_range(re.split(r'Holy damage, ', text.split('Unleashing', 1)[1], maxsplit=1)[1])
+        out['judge'], out['judgeStun'] = a[0], b[0]
     return out
 
 

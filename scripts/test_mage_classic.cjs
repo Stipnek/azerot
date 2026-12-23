@@ -152,12 +152,12 @@ ok('Evocation: below 20% mana, nobody in melee — an 8 s channel at 1500% spiri
   assert.ok(!turn(st, h).some(x => x.t === 'skill' && x.skill === 'evocation'), 'once a fight');
 });
 
-ok('Fire Blast only finishes; the main spell is the strongest per second of cast; Fireball, not Frostbolt, at 13 with no talents', () => {
+ok('Fire Blast only finishes; a Frost mage casts Frostbolt even where Fireball is stronger per second (owner 2026-12-23), at 13 with no talents', () => {
   const st = battle([mage(13, { spec: 'frost', talents: {} })], 8, ['riverpawRunt']), h = st.heroes[0], t = st.enemies[0];
   t.hp = t.maxHp = 1e6; t.near = null; t.approach = 0; t.aggro = 'x';
   const ev = turn(st, h), cast = ev.filter(x => x.t === 'skill' && x.src === h.id).map(x => x.skill);
   assert.ok(!cast.includes('fireblast'), 'no Fire Blast on a full enemy');
-  assert.ok(cast.includes('fireball') && !cast.includes('frostbolt'), 'Fireball rank 3 beats Frostbolt rank 2 per second at 13: ' + cast);
+  assert.ok(cast.includes('frostbolt') && !cast.includes('fireball'), 'its own school at 13: ' + cast);
   assert.ok(M.CONFIG && !('fireBlastMana' in M.CONFIG));
 });
 
@@ -317,4 +317,15 @@ ok('Dampen and Amplify Magic (owner 2026-12-19): before the fight by its make-up
 });
 
 delete B.ENCOUNTERS.__mg;
+ok('the main spell stays in the school of the spec; an immune target gets another; Improved Counterspell adds 4 s after the lock', () => {
+  B.ENCOUNTERS.__mg = { name: 'mg', place: 'mg', type: 'solo', size: 1, level: 20, enemies: [] };
+  const casts = (spec, level, tune) => { const k = {}; for (let s = 1; s <= 4; s++) { const st = battle([mage(level, { spec })], s, ['skeletalHorror']), h = st.heroes[0], e = st.enemies[0]; e.maxHp *= 6; e.hp = e.maxHp; h.maxHp *= 20; h.hp = h.maxHp; if (tune) tune(st, h, e);
+    let g = 0; while (!st.over && g++ < 60) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
+  for (const L of [12, 24, 30]) { const k = casts('frost', L); assert.ok(k.frostbolt > 10, L + ': ' + JSON.stringify(k)); assert.ok(!k.fireball && !k.scorch, L + ': ' + JSON.stringify(k)); }
+  const a = casts('arcane', 24); assert.ok(a.missiles > (a.fireball || 0) + (a.frostbolt || 0), JSON.stringify(a));
+  const im = casts('frost', 24, (st, h, e) => { e.immune = { frost: true }; }); assert.ok((im.fireball || im.missiles) > 10 && !im.frostbolt, JSON.stringify(im));
+  const lock = rank => { const st = battle([mage(30, { spec: 'arcane' })], 3, ['pillager']), h = st.heroes[0], e = st.enemies[0]; h.wt = { impcounter: rank }; h.hp = h.maxHp *= 20; e.hp = e.maxHp *= 20; let g = 0;
+    while (g++ < 40) { const ev = B.step(st); if (ev.some(x => x.t === 'skill' && x.skill === 'counterspell')) return Math.round(e.effects.find(f => f.kind === 'silence').sec); } return null; };
+  assert.equal(lock(2) - lock(0), 4);
+});
 console.log('mage classic passed: ' + n);

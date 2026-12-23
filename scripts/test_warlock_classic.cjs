@@ -335,4 +335,11 @@ ok('Soul Link breaks the moment the demon dies (kill), not at the warlock\'s nex
   assert.ok(p.hp <= 0); assert.equal(h.soulLink, null); assert.equal(p.petDmg, undefined);
 });
 
+ok('Destruction at 60: Shadow Bolt is the main spell with Improved Searing Pain too (no switch to Searing Pain), Searing Pain on a target immune to shadow', () => {
+  B.setTestCap(60);
+  const run = immune => { const k = {}; for (let s = 1; s <= 3; s++) { const st = battle([warlock(60, { spec: 'destro', talents: B.specTalents.rules('warlock', 'destro').line(60) })], s), h = st.heroes[0], e = st.enemies[0]; e.maxHp *= 60; e.hp = e.maxHp; h.hp = h.maxHp *= 30; if (immune) e.immune = { shadow: true };
+    let g = 0; while (!st.over && g++ < 60) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
+  try { const a = run(false), b = run(true); assert.ok(a.shadowbolt >= a.searing && a.shadowbolt > 10, JSON.stringify(a)); assert.ok(b.searing > 0 && !b.shadowbolt, JSON.stringify(b)); } finally { B.setTestCap(0); }
+});
+
 console.log('warlock Classic passed:', n);

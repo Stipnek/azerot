@@ -63,20 +63,25 @@
     if (s === 'htouch' || s === 'regrowth' || s === 'tranq') return 0.14 * (T.natfocus || 0);
     return s === 'entangle' ? [0, 0.40, 0.70, 1][T.improots || 0] : 0;
   }
-  /* Все характеристики героя +n (Знак дикой природы): здоровье, мана и крит заклинаний, сила атаки, крит, уклонение, броня, мана от духа —
-     по тем же формулам Classic, что при расчёте героя (classicHero, 060; applyClassicHero, 110). */
-  function heroAddAllStats(x, n) {
-    const c = x.classic, s = c.stats, l = x.level, C = CLASSIC, unit = (x.manaUnit || 0) * (x.primaryMultiplier || 1);
-    const hp = C.health(x.cls, l, s.sta + n) - C.health(x.cls, l, s.sta); x.maxHp += hp; x.hp += hp;
-    c.ap += Math.max(0, C.meleeAttackPower(x.cls, l, s.str + n, s.agi + n, c.form, 0)) - Math.max(0, C.meleeAttackPower(x.cls, l, s.str, s.agi, c.form, 0));
-    c.rap += Math.max(0, C.rangedAttackPower(x.cls, l, s.agi + n, c.form)) - Math.max(0, C.rangedAttackPower(x.cls, l, s.agi, c.form));
-    x.crit += (C.meleeCrit(x.cls, l, s.agi + n) - C.meleeCrit(x.cls, l, s.agi)) / 100;
-    x.dodgeBase = (x.dodgeBase || 0) + (C.dodge(x.cls, l, s.agi + n) - C.dodge(x.cls, l, s.agi)) / 100;
-    x.armorValue = (x.armorValue || 0) + C.armorFromAgility(s.agi + n) - C.armorFromAgility(s.agi);
-    if (x.spiritMana !== undefined && unit) x.spiritMana += (C.spiritManaPerTurn(x.cls, s.spi + n) - C.spiritManaPerTurn(x.cls, s.spi)) * unit;
-    mageAddInt(x, n); /* интеллект (226) */
-    c.stats = Object.assign({}, c.stats, { str: s.str + n, agi: s.agi + n, sta: s.sta + n, spi: s.spi + n });
+  /* Характеристики героя +d ({ str, agi, sta, int, spi }: Знак дикой природы, Стойкость, Божественный дух, Чародейский интеллект, Благословение
+     королей): здоровье, мана и крит заклинаний, сила атаки, крит, уклонение, броня, мана от духа — по тем же формулам Classic, что при расчёте
+     героя (classicHero, 060; applyClassicHero, 110). Под Благословением королей (palKings, 227) прибавка тоже +10%. У питомца — 10 здоровья за выносливость. */
+  function heroAddStats(x, d) {
+    const c = x.classic, k = 1 + (x.palKings || 0), n = function (s) { return (d[s] || 0) * k; };
+    if (!c || !c.stats) { const add = Math.round(n('sta') * 10); x.maxHp += add; x.hp = Math.max(1, x.hp + add); return; }
+    const s = c.stats, l = x.level, C = CLASSIC, unit = (x.manaUnit || 0) * (x.primaryMultiplier || 1);
+    const str = s.str + n('str'), agi = s.agi + n('agi'), sta = s.sta + n('sta'), spi = s.spi + n('spi');
+    const hp = Math.round(C.health(x.cls, l, sta)) - Math.round(C.health(x.cls, l, s.sta)); x.maxHp += hp; x.hp = Math.max(1, Math.min(x.maxHp, x.hp + Math.max(0, hp)));
+    c.ap += Math.max(0, C.meleeAttackPower(x.cls, l, str, agi, c.form, 0)) - Math.max(0, C.meleeAttackPower(x.cls, l, s.str, s.agi, c.form, 0));
+    c.rap += Math.max(0, C.rangedAttackPower(x.cls, l, agi, c.form)) - Math.max(0, C.rangedAttackPower(x.cls, l, s.agi, c.form));
+    x.crit += (C.meleeCrit(x.cls, l, agi) - C.meleeCrit(x.cls, l, s.agi)) / 100;
+    x.dodgeBase = (x.dodgeBase || 0) + (C.dodge(x.cls, l, agi) - C.dodge(x.cls, l, s.agi)) / 100;
+    x.armorValue = (x.armorValue || 0) + C.armorFromAgility(agi) - C.armorFromAgility(s.agi);
+    if (x.spiritMana !== undefined && unit) x.spiritMana += (C.spiritManaPerTurn(x.cls, spi) - C.spiritManaPerTurn(x.cls, s.spi)) * unit;
+    if (n('int')) mageAddInt(x, n('int')); /* интеллект (226) */
+    c.stats = Object.assign({}, c.stats, { str: str, agi: agi, sta: sta, spi: spi });
   }
+  function heroAddAllStats(x, n) { heroAddStats(x, { str: n, agi: n, sta: n, int: n, spi: n }); }
   /* Знак дикой природы ранга: броня, с 10 — все характеристики, с 30 — все сопротивления; Улучшенный знак +7% за ранг. */
   function druidMark(h) { const r = druidRank(h, 'motw'), m = 1 + 0.07 * ((h.wt && h.wt.impmotw) || 0), n = function (v) { return Math.round((v || 0) * m); }; return { armor: n(r.armor), stats: n(r.stats), resist: n(r.resist) }; }
   function druidMarkText(k) { return '+' + k.armor + ' к броне' + (k.stats ? ', +' + k.stats + ' ко всем характеристикам' : '') + (k.resist ? ', +' + k.resist + ' ко всем сопротивлениям' : ''); }

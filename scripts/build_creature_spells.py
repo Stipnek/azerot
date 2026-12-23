@@ -194,6 +194,15 @@ def export_db(socket, extra=()):
             raise SystemExit(f'creature {e}: only some of its weapon sets have an off-hand weapon')
         if h == {1}:
             creatures[e]['offhand'] = True
+    # A weapon in the main hand (Creature::HasWeapon: item class 2 as item1), what Disarm needs; `some` = only some of the sets the server may pick.
+    armed = {}
+    for e, w in sql(socket, f'select c.entry, exists(select 1 from item_template i where i.entry = q.item1 and i.class = 2) from creature_template c join creature_equip_template q '
+                            f'on q.entry = c.equipment_id where c.entry in ({ids}) and c.patch = (select max(patch) from creature_template x where x.entry = c.entry and x.patch <= 10) '
+                            f'and q.probability > 0 and q.patch_min <= 10 and q.patch_max >= 10'):
+        armed.setdefault(e, set()).add(int(w))
+    for e, w in armed.items():
+        if 1 in w:
+            creatures[e]['weapon'] = 'some' if 0 in w else True
     melee = [float(m) for _, m in sql(socket, 'select level, melee_damage from creature_classlevelstats where class = 1 order by level')]
     DB_SNAPSHOT.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'retrieved': time.strftime('%Y-%m-%d')}, 'warriorMeleeDamage': melee,
                                        'creatures': dict(sorted(creatures.items(), key=lambda kv: int(kv[0])))}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
@@ -580,7 +589,7 @@ def fetch_icons():
 def build(db, snap, db_melee):
     creatures = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     zs, ids = all_skills(db, creatures, snap)
-    enemies = {key: dict({'entry': entry, 'skills': skills, 'flee': flee}, **({'bane': dict(BANES[entry], name=snap[str(BANES[entry]['spell'])]['nameRu'])} if entry in BANES else {}), **({'offhand': True} if db[str(entry)].get('offhand') else {})) for key, (entry, skills, flee) in zs.items()}
+    enemies = {key: dict({'entry': entry, 'skills': skills, 'flee': flee}, **({'bane': dict(BANES[entry], name=snap[str(BANES[entry]['spell'])]['nameRu'])} if entry in BANES else {}), **({'offhand': True} if db[str(entry)].get('offhand') else {}), **({'weapon': True} if db[str(entry)].get('weapon') else {})) for key, (entry, skills, flee) in zs.items()}
     missing = [s for s in ids if str(s) not in snap]
     if missing:
         raise SystemExit(f'{SNAPSHOT.relative_to(ROOT)} lacks spells {missing}: refresh it with --spell-csv')
@@ -596,7 +605,7 @@ def build(db, snap, db_melee):
     return {
         'about': 'Classic 1.12 skills of the enemies of ' + ', '.join(ZONES) + ' and the dungeons as VMaNGOS runs them (scripts/build_creature_spells.py; review '
                  'docs/enemy-skills-2026-12-19.md). skills: via list = creature_spells (seconds; checked every 1.2 s), via event = EventAI (checked every '
-                 '0.5 s; phaseMask = phases it is off in, phase = the phase it sets), via script = a server script of a boss (SCRIPTED of the generator); flee = EventAI flee at hp %; offhand = fights with a weapon in each hand. Effect amounts: points for '
+                 '0.5 s; phaseMask = phases it is off in, phase = the phase it sets), via script = a server script of a boss (SCRIPTED of the generator); flee = EventAI flee at hp %; offhand = fights with a weapon in each hand; weapon = a weapon in the main hand (Disarm). Effect amounts: points for '
                  'creatureSpellPoints (src/core/classic-stats.js).',
         'source': {'world': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'snapshot': str(DB_SNAPSHOT.relative_to(ROOT)),
                    'spells': str(SNAPSHOT.relative_to(ROOT)) + ' (Classic Era client ' + SPELL_BUILD + ', ' + SPELL_TABLES + ')'},

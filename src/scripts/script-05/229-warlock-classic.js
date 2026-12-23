@@ -438,8 +438,8 @@
     if (myImo && sk('conflag')) { go('conflag'); t.effects = t.effects.filter(function (f) { return f !== myImo; }); hit('conflag', t, P.conflag.d); return; }
     const sf = R('soulfire');
     if (sk('soulfire') && sf && t.hp > warlockNum(h, sf.direct.max) * 1.5) { go('soulfire'); hit('soulfire', t, P.soulfire.d); pyro(t); return; }
-    /* Жгучая боль вместо Стрелы Тьмы: если до конца хода не успеть Стрелу или с Улучшенной жгучей болью от 3 рангов (Classic: критует чаще). */
+    /* Основное заклинание — Стрела Тьмы. Жгучая боль — только в остаток хода, куда Стрела не помещается, или цель невосприимчива к Тьме. */
     const sbCast = castSeconds(h, 'shadowbolt'), shortTurn = clocked(h) && turnLeft(h) < sbCast - 1e-9;
-    if (sk('searing') && (shortTurn || (T.impsearing || 0) >= 3 || !has('shadowbolt'))) { go('searing'); hit('searing', t, P.searing.d); return; } /* «Causes a high amount of threat»: числа нет ни в spell_threat MaNGOS Zero, ни в SpellEffect клиента — угроза обычная (вопрос владельцу) */
+    if (sk('searing') && (shortTurn || !has('shadowbolt') || immuneTo(t, 'shadow'))) { go('searing'); hit('searing', t, P.searing.d); return; } /* «Causes a high amount of threat»: числа нет ни в spell_threat MaNGOS Zero, ни в SpellEffect клиента — угроза обычная (вопрос владельцу) */
     if (sk('shadowbolt')) { go('shadowbolt'); hit('shadowbolt', t, P.shadowbolt.d); }
   }
