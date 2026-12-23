@@ -7,7 +7,7 @@ assert.ok(gs>=0&&start>gs&&end>start,'Inventory dependency slices');
 const code=source.slice(gs,start)+source.slice(start,end);
 const id='quest:ef_bundle:wood';
 function fixture(items={},gear={}){
-  const h={items,gear,money:100},context={S:{hero:h},h};
+  const h={cls:'warrior',level:20,items,gear,money:100},context={S:{hero:h},h};
   Object.defineProperty(context.S,'money',{get:()=>h.money,set:n=>{h.money=n;}});
   vm.createContext(context);vm.runInContext(code,context);return context;
 }

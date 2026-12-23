@@ -1,43 +1,39 @@
   const battleCoinReceipts = new WeakMap();
   const worldDropReceipts = new WeakMap();
-  function rollWorldDrop(state, heroLevel, random) {
-    random = random || Math.random;
-    if (!state || state.test || state.result !== 'win' || /^tutorial/.test(state.encounter || '')) return null;
-    const encounter = B.ENCOUNTERS[state.encounter];
-    if (!encounter || !Array.isArray(encounter.enemies) || !Array.isArray(state.enemies)) return null;
-    const level = Number(encounter.level);
-    if (!Number.isFinite(level) || level < 2 || level > 10) return null;
-    const pool = gearItems.filter(function (item) { return item.worldDrop && level >= item.dropMin && level <= item.dropMax && heroLevel >= item.requiredLevel; });
-    if (!pool.length) return null;
-    const remaining = new Map();
-    encounter.enemies.forEach(function (key) { if (typeof key === 'string' && !/dummy|training/i.test(key)) remaining.set(key, (remaining.get(key) || 0) + 1); });
-    let killed = 0;
-    state.enemies.forEach(function (enemy) { if (enemy.hp <= 0 && (remaining.get(enemy.key) || 0) > 0) { killed++; remaining.set(enemy.key, remaining.get(enemy.key) - 1); } });
-    if (!killed) return null;
-    const chance = 1 - Math.pow(0.98, killed), roll = random();
-    if (!Number.isFinite(roll) || roll < 0 || roll >= chance) return null;
-    const pick = random();
-    return Number.isFinite(pick) && pick >= 0 && pick < 1 ? pool[Math.floor(pick * pool.length)] : null;
+  /* LOOT-05: каждый убитый враг бросает свою таблицу Classic (B.rollEnemyLoot), только при победе и не в учебных боях. Боссы подземелий —
+     своя добыча комнаты (220). Возвращает [[id, количество]], одинаковые вещи сложены. */
+  function rollWorldDrop(state, random) {
+    if (!state || state.test || state.result !== 'win' || /^tutorial/.test(state.encounter || '')) return [];
+    const encounter = B.ENCOUNTERS[state.encounter], total = new Map(), remaining = new Map();
+    if (!encounter || !Array.isArray(encounter.enemies) || !Array.isArray(state.enemies)) return [];
+    encounter.enemies.forEach(function (key) { remaining.set(key, (remaining.get(key) || 0) + 1); });
+    state.enemies.forEach(function (enemy) {
+      if (enemy.hp > 0 || !(remaining.get(enemy.key) > 0)) return; /* призванные в бою добычи не дают */
+      remaining.set(enemy.key, remaining.get(enemy.key) - 1);
+      B.rollEnemyLoot(enemy.key, random || Math.random).forEach(function (l) { const id = l[2] ? l[2] * SUFFIX_ID + l[0] : l[0]; total.set(id, (total.get(id) || 0) + l[1]); });
+    });
+    return Array.from(total);
   }
   function creditWorldDrop(state) {
     if (!state || state.test || state.result !== 'win' || !S.hero) return null;
     if (worldDropReceipts.has(state)) return worldDropReceipts.get(state);
-    const receipt = { item: null, saved: true, failed: false };
+    const receipt = { items: [], saved: true, failed: false };
     worldDropReceipts.set(state, receipt);
-    const item = rollWorldDrop(state, hLevel('me'));
-    if (!item) return receipt;
-    if (!addInventoryItem(S.hero, item.id, 1)) { receipt.failed = true; return receipt; }
-    receipt.item = item;
+    rollWorldDrop(state).forEach(function (l) {
+      const item = suffixItem(l[0]);
+      if (item && addInventoryItem(S.hero, item.id, l[1])) receipt.items.push({ item: item, count: l[1] }); else receipt.failed = true;
+    });
+    if (!receipt.items.length) return receipt;
+    const rank = function (e) { return (e.item.slot ? 10 : 0) + ['#9d9d9d', '#ffffff', '#1eff00', '#0070dd', '#a335ee'].indexOf(e.item.color); };
+    receipt.items.sort(function (a, b) { return rank(b) - rank(a); }); /* сверху то, что можно надеть, и редкое */
     try { receipt.saved = save() === true; } catch (_) { receipt.saved = false; }
     return receipt;
   }
   function worldDropHtml(receipt) {
-    if (receipt && receipt.item && !receipt.failed) return `<section class='box az-loot-receipt' aria-label='Предметная добыча' style='display:block;text-align:left;min-width:0'><h3 style='text-align:left'>Предметная добыча</h3>` + azItemReceiptHtml(receipt.item, 1) + `<p>Добавлено в сумку. Не надето автоматически.</p>` + (receipt.saved ? '' : `<p role='alert'>Не удалось сохранить добычу. Не закрывайте вкладку до успешного сохранения.</p>`) + `</section>`;
-    if (!receipt) return '';
-    if (receipt.failed) return '<p role="alert">Не удалось добавить выпавший предмет в сумку.</p>';
-    if (!receipt.item) return '';
-    const item = receipt.item;
-    return '<section class="box" aria-label="Предметная добыча"><h3>Предметная добыча</h3><div style="display:flex;gap:8px;align-items:center"><span style="display:inline-block;border:2px solid #9d9d9d;padding:4px"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="' + esc(item.iconPath) + '" fill="currentColor" stroke="#c9ab79"/></svg></span><span>' + esc(item.name) + ' ×1<br><small>' + esc(item.label) + ' · Броня +' + item.armorFlat + ' · Требуется ' + item.requiredLevel + ' ур.</small></span></div><p>Добавлено в сумку. Не надето автоматически.</p>' + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить добычу. Не закрывайте вкладку до успешного сохранения.</p>') + '</section>';
+    if (!receipt || !receipt.items.length && !receipt.failed) return '';
+    return "<section class='box az-loot-receipt' aria-label='Предметная добыча' style='display:block;text-align:left;min-width:0'><h3 style='text-align:left'>Предметная добыча</h3>" +
+      receipt.items.map(function (e) { return azItemReceiptHtml(e.item, e.count, true); }).join('') + (receipt.items.length ? '<p>Добавлено в сумку. Не надето автоматически.</p>' : '') +
+      (receipt.failed ? '<p role="alert">Не удалось добавить выпавший предмет в сумку.</p>' : '') + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить добычу. Не закрывайте вкладку до успешного сохранения.</p>') + '</section>';
   }
   const stoneDropReceipts = new WeakMap();
   const STONE_DROP_CHANCE = 0.01;

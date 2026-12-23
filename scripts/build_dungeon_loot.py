@@ -52,10 +52,9 @@ def loot_rows(socket, table, entries):
     return out
 
 
-def export(socket, cache):
-    """The snapshot: creatures, reference tables (followed to the end) and items."""
-    known = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
-    entries = {known[k]['entry']: k for rooms in DUNGEONS.values() for keys in rooms.values() for k in keys}
+def collect(socket, cache, enemies):
+    """Creatures (enemy key -> entry), their reference tables (followed to the end) and items; also for scripts/build_world_loot.py."""
+    entries = {entry: k for k, entry in enemies.items()}
     creatures, tables = {}, {}
     for e, name, loot_id, low, high in sql(socket, f'select entry, name, loot_id, gold_min, gold_max from creature_template c where entry in ({",".join(map(str, sorted(entries)))}) '
                                                   f'and patch = (select max(patch) from creature_template x where x.entry = c.entry and x.patch <= {PATCH}) order by entry'):
@@ -86,6 +85,12 @@ def export(socket, cache):
         if 'tooltip' not in ru:
             raise SystemExit(f'item {iid}: not in Wowhead Classic')
         items[str(iid)] = dict(parse_tooltip(ru), englishName=en['name'], server=server[iid])
+    return creatures, tables, items
+
+
+def export(socket, cache):
+    known = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
+    creatures, tables, items = collect(socket, cache, {k: known[k]['entry'] for rooms in DUNGEONS.values() for keys in rooms.values() for k in keys})
     SNAPSHOT.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': dict(VMANGOS_CORE, server='src/game/LootMgr.cpp'), 'items': TIP, 'retrieved': time.strftime('%Y-%m-%d')},
                                     'creatures': creatures, 'references': {str(k): tables[k] for k in sorted(tables)}, 'items': items}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(f'{SNAPSHOT.relative_to(ROOT)}: {len(creatures)} creatures, {len(tables)} references, {len(items)} items')

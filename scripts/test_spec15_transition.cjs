@@ -21,11 +21,12 @@ function fn(name) {
   }
   throw new Error('Unclosed function: ' + name);
 }
-const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','cleanInventory','canEquipQuestGear','gearSlotReady','gearSlotKeysFor','canDualWield','classicHeroLevel','gearKeyAllowed','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','armsLoadout','partyArg','petFree'];
+const names = ['specPickNeeded','hLevel','selectedSpec','canSpecialize','startSpec','effectiveSpec','ddSpec','syncLevel','specKey','save','cleanChar','cleanSpecs','cleanHxp','legacyXpToV2','cleanNames','cleanQuestProgress','inventoryCount','worldQuestItems','suffixItem','cleanInventory','canEquipQuestGear','gearSlotReady','gearSlotKeysFor','canDualWield','classicHeroLevel','gearKeyAllowed','cleanGear','cleanTav','migrateTav','isGid','cleanParty','startParty','clsOf','tavRec','armsHeroData','specTalentData','specTalentsClean','armsLoadout','partyArg','petFree'];
 /* SLOT-01: the slot list is a constant next to the gear helpers. */
 const slotConsts = source.slice(source.indexOf('  const GEAR_SLOTS='), source.indexOf('  function canDualWield('));
 assert.ok(slotConsts.includes('GEAR_SLOT_KEYS'), 'slot constants');
-const code = slotConsts + names.map(fn).join('\n');
+const suffixConst = source.match(/  const SUFFIX_ID = \d+;\n/)[0];
+const code = slotConsts + suffixConst + names.map(fn).join('\n');
 const S = {main:'warrior',specs:{me:'fury'},level:9,party:['me','g_low'],allSpecs:false,chars:[],cur:'hero'};
 const values = new Map();
 const sandbox = {B,S,LIMIT,ARMS_HERO_MODE:true,SPEC_LEVEL:10,TALENTS_V:2,setTimeout:()=>0,PET_SELECTION_LEVEL:10,KEY:'isolated-test',

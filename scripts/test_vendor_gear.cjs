@@ -5,7 +5,7 @@ const vm=require('node:vm'),assert=require('node:assert/strict');
 const source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a,start);return source.slice(a,b);}
 const code=section('  const gearItems=','  function equipmentStats(')+section('  const START_OUTFITS','  function starterKitItems(')+section('  var vendorSavePending','  function vendorSaleRender(');
-const h={cls:'warrior',level:20,money:100000,items:{},gear:{},tav:{st:0}},c={h,S:{hero:h},tavOf:()=>h.tav,save:()=>true,qState:()=>0};
+const h={cls:'warrior',level:20,money:100000,items:{},gear:{},tav:{st:0}},c={h,B:require('./lib_engine_load.cjs')(),S:{hero:h},tavOf:()=>h.tav,save:()=>true,qState:()=>0};
 Object.defineProperty(c.S,'money',{get:()=>h.money,set:n=>{h.money=n;}});
 vm.createContext(c);vm.runInContext(code+';this.gearItems=gearItems;',c);
 const items=c.gearItems;

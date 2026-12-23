@@ -2,7 +2,8 @@
 // SLOT-01 PR 2 (owner 2026-12-11): the reference «full set of the level» for enemy tuning = the best items a hero of the class can really get
 // in the game at that level: LOOT-01 quest rewards (QUEST_DATA loot, one item per choice, all fixed items) and the vendor's gear.
 // Also the class's PLAY-18 starter set. The loot of the dungeon bosses (LOOT-03) only with { dungeons: true }: one item per boss, from level 17 (the sets
-// for enemy tuning stay without it: at 18-20 the dungeon is not cleared yet). Not included: world drops above level 10 (LOOT-05).
+// for enemy tuning stay without it: at 18-20 the dungeon is not cleared yet). The loot of the ordinary enemies (LOOT-05)
+// only as { drops: [{ id, level }] }: what one run really found (scripts/sim_player_path.cjs --loot).
 // Empty slots stay empty. A quest counts from its encounter level (the hero turns it in at about that level); an item also needs its required level.
 // Items are worn with the game's own rules (script-06: canEquipQuestGear, gearKeyAllowed, dual wield, two-hand vs off hand) via equipGear.
 // The set is chosen by local search on the engine's own numbers: maximise atk × hp / (1 − armor) of heroStats (or heal for a healer spec).
@@ -17,6 +18,7 @@ module.exports = function referenceGear(B, opts) {
   vm.createContext(c);
   vm.runInContext(cut('  const gearItems=', '  function hasMorbentsBane(') + cut('  const START_OUTFITS', '  function starterKitItems('), c);
   const items = vm.runInContext('gearItems', c), quests = vm.runInContext('QUEST_DATA', c).quests;
+  for (const d of (opts && opts.drops) || []) vm.runInContext('suffixItem', c)(d.id);
   const byId = new Map(items.map(i => [i.id, i]));
   const STATS = ['armorFlat', 'stamina', 'strength', 'agility', 'intellect'];
   const isGear = i => !!(i && i.slot);
@@ -33,6 +35,7 @@ module.exports = function referenceGear(B, opts) {
   for (const i of items) if (i.starterKit) sources.push({ id: i.id, level: 1, group: null, quest: 'starter' }); // Classic starting outfits (STAT-01 E2v; the game's wear rules pick what the class wears)
   if (opts && opts.dungeons) for (const bosses of Object.values(B.DUNGEON_LOOT)) for (const boss of bosses)
     for (const [, , table] of boss.loot.refs) for (const [id] of table.groups.flat()) if (isGear(byId.get(id))) sources.push({ id, level: 17, group: 'boss:' + boss.enemy });
+  for (const d of (opts && opts.drops) || []) if (isGear(byId.get(d.id))) sources.push({ id: d.id, level: d.level, group: null, quest: 'drop' });
   const statsOf = gear => { const o = {}; for (const id of Object.values(gear)) { const i = byId.get(id); for (const s of STATS) if (i[s]) o[s] = (o[s] || 0) + i[s]; if (i.shield) { o.shield = 1; o.block = (o.block || 0) + (i.block || 0); } } return o; }; // E4b: a shield and its Classic block, as script-06 equipmentStats
   // Weapons as the game passes them to the engine (script-06 equippedWeapons): only items with Classic damage numbers.
   const weaponsOf = gear => { const o = {}; for (const [key, hand] of [['mainhand', 'main'], ['offhand', 'off'], ['ranged', 'ranged']]) { const i = byId.get(gear[key]); if (i && i.weaponType && !i.shield && Array.isArray(i.dmg)) o[hand] = { dmg: i.dmg.slice(), speed: i.speed, weaponType: i.weaponType, twoHand: !!i.twoHand }; } return o; };
