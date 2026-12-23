@@ -21,7 +21,7 @@ jobs:
           - part: card-summary-spec
             tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_test_heroes_browser test_book_scroll_browser test_fight_charges_browser test_warlock_sacrifice_browser test_world_walk_browser test_wow_icons_browser
           - part: stats-notify-starter
-            tests: test_skill_sound_browser test_world_loot_browser test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser test_enemy_icons_browser
+            tests: test_skill_sound_browser test_battle_sound_browser test_outside_skills_browser test_world_loot_browser test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser test_enemy_icons_browser
     name: test (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
