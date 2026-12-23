@@ -46,7 +46,7 @@ server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 CASES = [('ef_milly2', 'elwynn', 'abbey', 'винограда', 0), ('wf_blanchy', 'westfall', 'sentinel', 'овса', 0),
-         ('wt_past', 'wetlands', 'wt_dig', 'обломк', 330000)]  # Wetlands 299: level 25+
+         ('wt_past', 'wetlands_route', 'wt_dig', 'обломк', 330000)]  # Wetlands 299: level 25+
 checks = []
 def T(page, expr):
     return page.evaluate('()=>{const t=window.__qg;'+expr+'}')
