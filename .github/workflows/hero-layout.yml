@@ -17,7 +17,7 @@ jobs:
           - part: icons-bar
             tests: test_skill_icons_browser test_skill_bar_browser test_skill_bar_unusable_browser test_skill_bar_start_browser
           - part: layout-battle
-            tests: test_hero_skill_groups test_hero_tree_navigation test_hero_layout test_battle_numbers_browser test_rogue_behind_browser test_rogue_travel_browser test_talent_activate_browser test_cast_bar_browser
+            tests: test_hero_skill_groups test_hero_tree_navigation test_hero_layout test_battle_numbers_browser test_rogue_behind_browser test_rogue_travel_browser test_druid_forms_browser test_talent_activate_browser test_cast_bar_browser
           - part: card-summary-spec
             tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_test_heroes_browser test_book_scroll_browser test_fight_charges_browser test_warlock_sacrifice_browser
           - part: stats-notify-starter

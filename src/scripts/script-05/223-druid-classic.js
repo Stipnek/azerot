@@ -100,7 +100,7 @@
     const f = druidEff(h, 'form'); if (!h.form || !f) return;
     h.armorValue -= f.armor; h.form = null; if (f.mods) { beastFormOff(h, f); beastPackOff(st, h); } h.effects = h.effects.filter(function (x) { return x !== f; });
     st.heroes.forEach(function (x) { x.effects = x.effects.filter(function (y) { return !(y.kind === 'spellcrit' && y.src === h.id); }); });
-    emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ' выходит из облика: «' + f.name + '»', 'info');
+    emit(st, { t: 'buff', tgt: h.id, formOff: true /* показ, 06/155 */ }); log(st, h.name + ' выходит из облика: «' + f.name + '»', 'info');
   }
   /* Начало боя (после талантов, 110): Знак дикой природы на отряд (один — высший ранг с талантом), Шипы, лечение, таланты, облик. */
   function druidClassicSetup(st) {

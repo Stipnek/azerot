@@ -194,7 +194,7 @@ const SPR = {};
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
       t.el.classList.toggle('act', st.current === u.id && !st.over && hp > 0);
       if (t.cb) castBarSync(u);
-      stealthLook(u); /* 155 */
+      stealthLook(u); formLook(u); /* 155 */
       const efs = hp > 0 ? u.effects : [];
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
       const auras = effAuras(efs); /* эффекты одного заклинания — один значок (230) */

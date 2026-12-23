@@ -10,13 +10,13 @@
   const AZ_ICON_ROOT = 'https://wow.zamimg.com/images/wow/icons/large/';
   /* LOOT-01: значок предмета Classic (Wowhead, завендорен в src/assets/icons; сборка подставляет data: URI). */
   function azItemIconSrc(name) { return AZ_ICON_ROOT + name + '.jpg'; }
-  function classBadge(cls, spec) {
+  function classBadge(cls, spec, face) { /* face — { icon, name } вместо значка класса: облик друида */
     const c = B.CLASSES[cls]; if (!c) return '';
     const sp = spec && c.specs[spec] ? c.specs[spec] : null;
     const icon = sp && AZ_SPEC_ICONS[cls][spec];
     const label = c.name + (sp ? ' · ' + sp.name : '');
     const img = function(name,alt) { return '<img class="az-icon-img" src="' + AZ_ICON_ROOT + name + '.jpg" width="56" height="56" alt="' + esc(alt) + '" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;az-icon-failed&quot;)">'; };
-    return '<span class="az-badge" data-class="'+cls+'" data-spec="'+(sp?spec:'')+'" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--az-class-color:var(--c-'+cls+',#b89a5a)"><span class="az-class-face"><span class="az-icon-fallback" aria-hidden="true">'+esc(c.name.slice(0,2))+'</span>'+img('classicon_'+cls,c.name)+'</span>'+(icon?'<span class="az-spec-face"><span class="az-icon-fallback" aria-hidden="true">'+esc(sp.name.slice(0,1))+'</span>'+img(icon,sp.name)+'</span>':'')+'</span>';
+    return '<span class="az-badge" data-class="'+cls+'" data-spec="'+(sp?spec:'')+'" role="img" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--az-class-color:var(--c-'+cls+',#b89a5a)"><span class="az-class-face"><span class="az-icon-fallback" aria-hidden="true">'+esc(c.name.slice(0,2))+'</span>'+img(face ? face.icon : 'classicon_'+cls, face ? face.name : c.name)+'</span>'+(icon?'<span class="az-spec-face"><span class="az-icon-fallback" aria-hidden="true">'+esc(sp.name.slice(0,1))+'</span>'+img(icon,sp.name)+'</span>':'')+'</span>';
   }
   /* Иконки врагов WoW вместо эмодзи (владелец 2026-12-05, прототип одобрен: «так в целом мне нравится»). Ключ — тип врага (ENEMIES),
      значение — иконка WoW (src/assets/icons, icon_assets.py). Только показ, бой не меняется. Без иконки — прежний эмодзи. */
@@ -79,7 +79,7 @@
   /* Значок питомца в блоке «Питомец» — та же иконка призыва Classic, что у питомца в бою (владелец 2026-12-16: демоны показаны как навыки). */
   function petWowIcon(k) { const n = PET_WOW_ICON[k]; return n ? '<span class="az-skill-icon" aria-hidden="true"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
   function enemyWowIcon(u) { const n = u && (u.side === 'enemy' ? ENEMY_WOW_ICON[u.key] : u.pet && PET_WOW_ICON[u.spec]); return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
-  function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec) : (enemyWowIcon(u) || (u ? u.icon : '')); }
+  function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec,formFace(u.form)) : (enemyWowIcon(u) || (u ? u.icon : '')); }
 
 
   // Image metadata belongs to the presentation layer, never to Battle state.
