@@ -816,6 +816,7 @@ def build_spells(texts, refresh=False):
         out[skill] = {'name': chain_name(tips[str(first)]['name']), 'mode': mode, 'ranks': ranks}
     out.update(build_hunter_spells())
     out.update(build_rogue_spells())
+    out.update(build_feral_spells())
     return out
 
 
@@ -1270,8 +1271,126 @@ def build_rogue_spells():
     return out
 
 
+# ---- Druid in bear and cat form (STAT-01 E7, druid PR part 2) ----
+# Ranks as the rogue's above: the trainer (MaNGOS Zero npc_trainer), rank 1 of a talent from the Talent table; Bear Form, Growl and Maul rank 1
+# come with the class quest at 10. Rage, energy, mana %, cooldown: the rank's Wowhead Classic tooltip. Numbers: the rank's client effects:
+#   bonus + weapon + pct  (blow of the form + N) x pct (58, 31);   hit  N damage without it (2);   tick + period  a bleed (3);   combo (328);
+#   stun  seconds (12);   threat  (63);   dmg  damage done +N (13: Tiger's Fury);   armor  Faerie Fire (22);   gain  rage over secs (24).
+# From the tooltip: a form's ap, health, itemArmor (its passive spell: 1178, 9635, 3025); Demoralizing Roar's ap; Enrage's armor cut by form; Pounce's
+# bleed; Frenzied Regeneration's heal per rage; finishing moves' points; Ferocious Bite's damage per extra energy; Feral Charge's seconds.
+# flatThreat: World/Setup/FullDB/spell_threat.sql of MaNGOS Zero (COMMIT above); a rank it does not list has the value of rank 1
+# (SpellMgr::LoadSpellThreats). modThreat: SPELL_AURA_MOD_THREAT of the form's passive spell (21178 bear and dire bear, 3025 cat).
+FERAL_SPELLS = {  # game skill: (Classic name, rank 1 when it is not taught by the trainer: spell, level)
+    'bearform': ('Bear Form', (5487, 10)), 'roar': ('Growl', (6795, 10)), 'maul': ('Maul', (6807, 10)), 'demoroar': ('Demoralizing Roar', None),
+    'bearenrage': ('Enrage', None), 'bash': ('Bash', None), 'swipe': ('Swipe', None), 'challroar': ('Challenging Roar', None),
+    'regen': ('Frenzied Regeneration', None), 'direbear': ('Dire Bear Form', None), 'bearcharge': ('Feral Charge', (16979, 1)),
+    'catform': ('Cat Form', None), 'prowl': ('Prowl', None), 'claw': ('Claw', None), 'rip': ('Rip', None), 'shred': ('Shred', None),
+    'rake': ('Rake', None), 'tigersfury': ("Tiger's Fury", None), 'cower': ('Cower', None), 'ravage': ('Ravage', None), 'bite': ('Ferocious Bite', None),
+    'pounce': ('Pounce', None), 'feralfire': ('Faerie Fire (Feral)', (16857, 1)),
+}
+FERAL_THREAT = {6807: 59, 6809: 89, 8972: 118, 9745: 148, 9880: 178, 9881: 207, 99: 15, 1735: 25, 9490: 29, 9747: 36, 9898: 42, 16857: 108}
+FERAL_FORM_THREAT = {'bearform': 30, 'direbear': 30, 'catform': -29}
+
+
+def feral_numbers(skill, sid, misc, text):
+    """The numbers of one rank of a bear or cat skill (see FERAL_SPELLS above)."""
+    out, m = {}, misc[str(sid)]
+    body = text.split('Requires level', 1)[-1] if 'Requires level' in text else text
+    num = lambda pattern: float(re.search(pattern, body).group(1))
+    whole = lambda n: int(n) if n == int(n) else n
+    if m['durationMs'] > 0:
+        out['secs'] = m['durationMs'] / 1000
+    if skill in FERAL_FORM_THREAT:
+        out['ap'] = tooltip_number(re.search(r'attack power by ' + NUM, body))
+        out['modThreat'] = FERAL_FORM_THREAT[skill]
+        if skill != 'catform':
+            out['itemArmor'], out['health'] = int(num(r'items by (\d+)%')), tooltip_number(re.search(r'health by ' + NUM, body))
+        return out
+    for e in m['effects']:
+        kind, aura, lo = int(e['Effect']), int(e['EffectAura']), int(e['EffectBasePoints']) + 1
+        if kind == 328:
+            out['combo'] = max(1, lo)
+        elif kind == 58:
+            out['bonus'], out['weapon'] = lo, 'real'
+        elif kind == 31:
+            out['pct'] = lo
+        elif kind == 63:
+            out['threat'] = lo
+        elif kind == 2 and skill != 'bite':
+            out['hit'] = lo
+        elif kind == 6 and skill != 'rip':
+            key = {3: 'tick', 13: 'dmg', 24: 'gain'}.get(aura)
+            if key:
+                out[key] = lo
+            if aura == 3:
+                out['period'] = int(e['EffectAuraPeriod']) / 1000
+            if aura == 12:
+                out['stun'] = out['secs']
+    if skill == 'demoroar':
+        out['ap'] = tooltip_number(re.search(r'attack power by ' + NUM, body))
+    elif skill == 'bearenrage':
+        out['cut'], out['cutDire'] = int(num(r'armor by (\d+)% in Bear Form')), int(num(r'and (\d+)% in Dire Bear Form'))
+    elif skill == 'swipe':
+        out['targets'] = int(num(r'Swipe (\d+) nearby'))
+    elif skill == 'regen':
+        out['perSec'], out['heal'] = int(num(r'up to (\d+) rage per second')), int(num(r'converted into (\d+) health'))
+    elif skill == 'pounce':
+        out['over'], out['dur'] = int(num(r'causing (\d+) damage over')), int(num(r'damage over (\d+) sec'))
+    elif skill == 'bearcharge':
+        out['secs'] = num(r'for (\d+) sec')
+    elif skill == 'feralfire':
+        out['armor'] = int(num(r'armor of the target by (\d+)'))
+    elif skill == 'rip':
+        ticks, first = [(int(a), int(b)) for a, b in re.findall(r'\[(\d+) \* 1 \* \((\d+)\)\]', body)], m['effects'][0]
+        if len(ticks) != 5 or ticks[0][0] * int(first['EffectAuraPeriod']) != m['durationMs']:
+            raise SystemExit(f'rip {sid}: {ticks}')
+        out['points'], out['period'] = [a * b for a, b in ticks], int(first['EffectAuraPeriod']) / 1000
+    elif skill == 'bite':
+        out['points'] = [[int(a), int(b)] for a, b in re.findall(r'\d points? ?: (\d+)-(\d+) damage', body)]
+        out['perEnergy'] = whole(num(r'extra point of energy into ([\d.]+) additional'))
+        if len(out['points']) != 5:
+            raise SystemExit(f'bite {sid}: {body}')
+    return out
+
+
+def build_feral_spells():
+    """{skill: {name, mode: 'feral', ranks: [{level, mana, manaPct, rage or energy, cd, cast, rank, spell, ...numbers}]}}."""
+    trainers = json.loads(CLASS_TRAINERS_DATA.read_text(encoding='utf-8'))
+    misc = json.loads(PET_SPELL_MISC.read_text(encoding='utf-8'))['spells']
+    tips = {}
+    for path in (RESOURCE_TOOLTIPS, SPELL_TOOLTIPS, CLASS_TOOLTIPS, QUEST_TOOLTIPS):
+        tips.update(json.loads(path.read_text(encoding='utf-8'))['spells'])
+    for t in json.loads(DRUID_TALENTS.read_text(encoding='utf-8'))['talents']:
+        tips.setdefault(str(t['ranks'][0]['spell']), {'name': t['name'], 'text': t['ranks'][0]['text']})
+    taught = {}
+    for teach, level in trainers['trainers']['druid'].items():
+        sid = trainers['teach'][teach]
+        taught.setdefault(tips[str(sid)]['name'], []).append((level, sid))
+    out = {}
+    for skill, (name, first) in FERAL_SPELLS.items():
+        chain = sorted(taught.get(name, []))
+        if first:
+            chain = [(first[1], first[0])] + [c for c in chain if c[1] != first[0]]
+        ranks, threat = [], FERAL_THREAT.get(chain[0][1])
+        for i, (level, sid) in enumerate(chain, 1):
+            text = classic_text(tooltip_text(tips[str(sid)]['text']))
+            r = dict(spell_rank({'text': text}, 'cost'), level=level, rank=i, spell=sid)
+            for power in ('Rage', 'Energy'):
+                cost = re.search(r'(?<![-\d])(\d+) ' + power + r'\b', text.split('Requires', 1)[0])
+                if cost:
+                    r[power.lower()] = int(cost.group(1))
+            r.update(feral_numbers(skill, sid, misc, text))
+            if threat:
+                r['flatThreat'] = FERAL_THREAT.get(sid, threat)
+            ranks.append(r)
+        if not ranks or any(a['level'] >= b['level'] for a, b in zip(ranks, ranks[1:])):
+            raise SystemExit(f'{skill}: ranks not in level order: {chain}')
+        out[skill] = {'name': name, 'mode': 'feral', 'ranks': ranks}
+    return out
+
+
 # Rage and energy abilities (owner 2026-12-13, 6 s turn budget, tail Х16): their Classic cooldown and cast time in seconds, from the
-# Wowhead Classic tooltip of rank 1 (cooldowns are the same for every rank). Game skill -> Classic spell id. The rogue's: ROGUE_SPELLS.
+# Wowhead Classic tooltip of rank 1 (cooldowns are the same for every rank). Game skill -> Classic spell id. The rogue's: ROGUE_SPELLS, the druid's: FERAL_SPELLS.
 RESOURCE_SPELLS = {
     # warrior
     'charge': 100, 'heroicstrike': 78, 'revenge': 6572, 'shieldslam': 23922, 'taunt': 355, 'thunder': 6343, 'wall': 871, 'mortal': 12294,
@@ -1279,8 +1398,6 @@ RESOURCE_SPELLS = {
     'shieldblock': 2565, 'concussion': 12809, 'laststand': 12975, 'piercinghowl': 12323, 'hamstring': 1715, 'bloodrage': 2687,
     'sunder': 7386, 'overpower': 7384, 'demoshout': 1160, 'mockingblow': 694, 'disarm': 676, 'retaliation': 20230, 'intimshout': 5246,
     'challshout': 1161, 'shieldbash': 72, 'intercept': 20252, 'berserkerrage': 18499, 'pummel': 6552, 'recklessness': 1719, 'battleshout': 6673,
-    # druid in bear and cat form
-    'maul': 6807, 'swipe': 779, 'roar': 6795, 'regen': 22842, 'shred': 5221, 'rake': 1822, 'rip': 1079, 'bite': 22568,
 }
 
 

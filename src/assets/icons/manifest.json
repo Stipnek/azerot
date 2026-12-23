@@ -30,9 +30,17 @@
    "bytes": 1659,
    "sha256": "500eef2de827920acc86a8787fe60cf32a36ddbcc023cf1799f8b0e65a175083"
   },
+  "ability_druid_bash": {
+   "bytes": 2091,
+   "sha256": "6fe161320bf64a68cf5a9bbd029ec272aa22954b99c0050f6a0c4ae3092f608b"
+  },
   "ability_druid_catform": {
    "bytes": 1861,
    "sha256": "6b291740003679b302325d281ee70807b9430890fb6a5201a39fb081b5dadbcc"
+  },
+  "ability_druid_challangingroar": {
+   "bytes": 1912,
+   "sha256": "59c7ab3709668d9b16915390bd97750b01ad4a599977e548d299bff8d5a5e48d"
   },
   "ability_druid_cower": {
    "bytes": 1931,
@@ -41,6 +49,10 @@
   "ability_druid_disembowel": {
    "bytes": 1465,
    "sha256": "eeda967dc12a77345c1ac9ccca7b57ba4670ee08fcf682b31f200b45c74d00bb"
+  },
+  "ability_druid_enrage": {
+   "bytes": 2132,
+   "sha256": "434ac68e0577033868589eedb748c6e674eb0f48ec5c1558bc62e764c8a3a522"
   },
   "ability_druid_ferociousbite": {
    "bytes": 1964,
@@ -53,6 +65,10 @@
   "ability_druid_rake": {
    "bytes": 1901,
    "sha256": "933cf40954197554d65b74f1410b5016936f531639323cd912e5f6eb5a88b42a"
+  },
+  "ability_druid_ravage": {
+   "bytes": 1637,
+   "sha256": "01188573e79c555e87b75f2a853e423abe3b3e4a16a01e900d1aff3ca473fbbc"
   },
   "ability_druid_supriseattack": {
    "bytes": 1960,
@@ -461,6 +477,10 @@
   "achievement_reputation_ogre": {
    "bytes": 1975,
    "sha256": "54122dca8ce1220e38c502536f6db562276192d5bf905a24cffc117b687af600"
+  },
+  "classic_ability_druid_demoralizingroar": {
+   "bytes": 1925,
+   "sha256": "8f1084ce7797a709ebc93efab136e4be1e805bdf794625a40c921b32ce500e55"
   },
   "classicon_druid": {
    "bytes": 1819,

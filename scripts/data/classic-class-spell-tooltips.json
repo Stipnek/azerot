@@ -1,5 +1,5 @@
 {
- "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo, and the spell_chain ranks the MaNGOS trainer list lacks (Drain Mana 11704; Shadow Ward 28610, a Grimoire rank the generator drops; fetched 2026-12-17; Frost Armor 168, the mage's starting rank, fetched 2026-12-18; Conjure Water 10140, Conjure Food 28612, Frost Ward 28609 — book ranks the generator drops, fetched 2026-12-19; Instant Poison 8681, the class quest «Poisons» spell, and the first ranks of eight rogue abilities, fetched 2026-12-23). SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).",
+ "source": "Wowhead Classic tooltips, https://nether.wowhead.com/classic/tooltip/spell/<id>?locale=0 (same reduction as fetch_tooltips in scripts/build_classic_data.py); ids: spells learned from the five class trainers in classic-class-trainers.json that had no tooltip in the repo, and the spell_chain ranks the MaNGOS trainer list lacks (Drain Mana 11704; Shadow Ward 28610, a Grimoire rank the generator drops; fetched 2026-12-17; Frost Armor 168, the mage's starting rank, fetched 2026-12-18; Conjure Water 10140, Conjure Food 28612, Frost Ward 28609 — book ranks the generator drops, fetched 2026-12-19; Instant Poison 8681, the class quest «Poisons» spell, and the first ranks of eight rogue abilities, fetched 2026-12-23). SoD notes [ S03 ...] may appear: keep only the Classic text (classic_text in the generator).; druid first ranks 779, 1079, 1822, 5221, 6795, 6807, 22568, 22842 fetched 2026-12-23)",
  "retrieved": "2026-12-16",
  "spells": {
   "10": {
@@ -1909,6 +1909,38 @@
   "1856": {
    "name": "Vanish",
    "text": "Vanish Instant <!--cooldownText-->5 min cooldown<!--cooldownText--><!--baseCooldown:5 min cooldown--> Requires Rogue Requires level 22 Reagents: Flash Powder Allows the rogue to vanish from sight, entering an improved stealth mode for 10 sec. Also breaks movement impairing effects.<!--cooldown:13981:4.25 min cooldown--><!--cooldown:14066:3.5 min cooldown-->"
+  },
+  "779": {
+   "name": "Swipe",
+   "text": "Swipe 20 Rage Melee Range Instant cast Requires Druid Requires level 16 Requires Bear Form, Dire Bear Form Swipe 3 nearby enemies, inflicting 18 damage."
+  },
+  "1079": {
+   "name": "Rip",
+   "text": "Rip 30 Energy Melee Range Instant Requires Druid Requires level 20 Requires Cat Form Finishing move that causes damage over time. Damage increases per combo point and by your Attack Power: 1 point : [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (7)] damage over 12 sec. 2 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (11)] damage over 12 sec. 3 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (15)] damage over 12 sec. 4 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (19)] damage over 12 sec. 5 points: [<!--sp436895:0-->6<!--sp436895--> * <!--sp436895:0-->1<!--sp436895--> * (23)] damage over 12 sec."
+  },
+  "1822": {
+   "name": "Rake",
+   "text": "Rake 40 Energy Melee Range Instant Requires Druid Requires level 24 Requires Cat Form Rake the target for 19 damage and an additional 39 damage over 9 sec. Awards 1 combo point."
+  },
+  "5221": {
+   "name": "Shred",
+   "text": "Shred 60 Energy Melee Range Instant Requires Druid Requires level 22 Requires Cat Form Shred the target, causing 225% damage plus 54 to the target. Must be behind the target. Awards 1 combo point."
+  },
+  "6795": {
+   "name": "Growl",
+   "text": "Growl Melee Range Instant <!--cooldownText-->10 sec cooldown<!--cooldownText--><!--baseCooldown:10 sec cooldown--> Requires Druid Requires level 10 Requires Bear Form, Dire Bear Form Taunts the target to attack you, but has no effect if the target is already attacking you."
+  },
+  "6807": {
+   "name": "Maul",
+   "text": "Maul 15 Rage Melee Range Next Melee Requires Druid Requires level 10 Requires Bear Form, Dire Bear Form Increases the druid's next attack by 18 damage."
+  },
+  "22568": {
+   "name": "Ferocious Bite",
+   "text": "Ferocious Bite 35 Energy Melee Range Instant Requires Druid Requires level 32 Requires Cat Form Finishing move that causes damage per combo point and converts each extra point of energy into 1 additional damage. Damage is increased by your Attack Power. 1 point : 50-66 damage 2 points: 86-102 damage 3 points: 122-138 damage 4 points: 158-174 damage 5 points: 194-210 damage"
+  },
+  "22842": {
+   "name": "Frenzied Regeneration",
+   "text": "Frenzied Regeneration Instant <!--cooldownText-->3 min cooldown<!--cooldownText--><!--baseCooldown:3 min cooldown--> Requires Druid Requires level 36 Requires Bear Form, Dire Bear Form Converts up to 10 rage per second into health for 10 sec. Each point of rage is converted into 10 health."
   }
  }
 }
