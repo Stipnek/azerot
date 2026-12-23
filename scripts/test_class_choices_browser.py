@@ -14,25 +14,27 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/class-choices'); OUT.mkdir(parents=True, exist_ok=True)
-SEED = "(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}"
-OBS = "()=>{const o=Battle.createBattle;window.__arg=null;Battle.createBattle=function(a){if(a.party.length===4)window.__arg=a.party.map(p=>({cls:p.cls,prep:p.prep,two:!!(p.weapons&&p.weapons.main&&p.weapons.main.twoHand),shield:!!(p.statBonuses&&p.statBonuses.shield)}));return o.apply(this,arguments);};}"
+SEED = "(d)=>{const h=d.h;for(const k of [...h.party,'g3'])h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}"
+OBS = "()=>{const o=Battle.createBattle;window.__arg=null;Battle.createBattle=function(a){if(a.encounter!=='test')window.__arg=a.party.map(p=>({cls:p.cls,prep:p.prep,two:!!(p.weapons&&p.weapons.main&&p.weapons.main.twoHand),shield:!!(p.statBonuses&&p.statBonuses.shield)}));return o.apply(this,arguments);};}"
 
 def hero(level, items, gear):
     specs = {'me': 'arms', 'warrior': 'arms', 'g1': 'holy', 'g2': 'cat', 'g3': 'arms'}
-    coll = {'g1': {'cls': 'priest', 'spec': 'holy', 'r': 0, 'k': 1, 'n': 1}, 'g2': {'cls': 'druid', 'spec': 'cat', 'r': 0, 'k': 1, 'n': 1}, 'g3': {'cls': 'warrior', 'spec': 'arms', 'r': 0, 'k': 1, 'n': 1}}
-    return {'id': 'cc-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': level, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3'], 'specs': specs,
+    coll = {k: {'cls': c, 'n': n, 'sp': sp, 'br': 0, 'r': 0, 'k': 1, 'race': r, 't': 1} for k, c, n, sp, r in (('g1', 'priest', 'Ианта', 'holy', 'human'), ('g2', 'druid', 'Лиара', 'cat', 'nelf'), ('g3', 'warrior', 'Вариан', 'arms', 'human'))}
+    return {'id': 'cc-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': level, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2'], 'specs': specs,
             'items': items, 'gear': gear, 'money': 0, 'q': {'hogger': 1}, 'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 
 with sync_playwright() as p:
     b = p.chromium.launch(); c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = c.new_page(); errors = []
-    pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000); pg.set_default_timeout(8000)
     saved = lambda: pg.evaluate("(k)=>{const h=JSON.parse(localStorage.getItem(k)).chars[0];return [h.prep||{},h.gear]}", KEY)
     def enter():
         pg.reload(wait_until='load'); pg.evaluate(OBS); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
-    def party(k):
-        pg.locator('#bnav [data-tab="party"]').click(); pg.wait_for_timeout(200)
-        pg.locator('.slot[data-sel="%s"]' % k).click(); pg.wait_for_timeout(200)
-    card = lambda k, i, v: pg.locator('#pt-card [data-cprep="%s"][data-v="%s"][data-pk="%s"]' % (i, v, k)).first
+    def party(k): # the main hero — in «Состав», a companion — in his window from «Каталог» (as pets, traps and poisons)
+        shut = pg.locator('dialog[open] button', has_text='Закрыть')
+        if shut.count(): shut.first.click()
+        pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав' if k == 'me' else 'Каталог').first.click(); pg.wait_for_timeout(200)
+        if k != 'me': pg.locator('#roster [data-catalog="%s"]' % {'g1': 'priest:holy:0', 'g2': 'druid:cat:0', 'g3': 'warrior:arms:0'}[k]).click(); pg.wait_for_timeout(200)
+    card = lambda k, i, v: pg.locator('.pt-card:visible [data-cprep="%s"][data-v="%s"][data-pk="%s"]' % (i, v, k)).first
     on = lambda k, i, v: card(k, i, v).get_attribute('aria-checked') == 'true'
     def shot(name, k, i):
         card(k, i, 'none' if i == 'backup' else 'off' if i == 'mc' else 'two').scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / (name + '.png')))
@@ -52,12 +54,12 @@ with sync_playwright() as p:
     party('g2'); assert on('g2', 'backup', 'none'); card('g2', 'backup', 'tank').click(); assert on('g2', 'backup', 'tank'); shot('druid', 'g2', 'backup')
     want = {'g3': {'style': 'dual'}, 'g1': {'mc': False}, 'g2': {'backup': 'tank'}}; assert saved()[0] == want, saved()
     enter(); party('g2'); assert on('g2', 'backup', 'tank') and saved()[0] == want, 'the choices survive a reload'
-    pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+    pg.locator('dialog[open] button', has_text='Закрыть').first.click(); pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'hogger'); pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
     assert pg.locator('#jd [data-undead]').count() == 0, 'Hogger is no undead'
     if pg.locator('#q-take').is_visible(): pg.locator('#q-take').click()
     pg.locator('#q-fight').click(); pg.wait_for_function('()=>!!window.__arg', timeout=60000); a = pg.evaluate('()=>window.__arg')
     assert a[0]['prep'] == {'style': 'shield'} and a[0]['shield'] and not a[0]['two'], a
-    assert [x['prep'] for x in a[1:]] == [{'mc': False}, {'backup': 'tank'}, {'style': 'dual'}], a
+    assert [x['prep'] for x in a[1:]] == [{'mc': False}, {'backup': 'tank'}], a # Hogger is for three
     assert not errors, errors
     b.close()
 srv.shutdown()

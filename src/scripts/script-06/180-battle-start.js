@@ -20,7 +20,7 @@
   /* Подготовка к бою в карточке бойца во «Отряде» (владелец 2026-12-17: питомцы — не в характеристиках, а в отряде): разделы того же вида, что выбор
      специализации, — плитки с иконкой WoW, недоступные серые «с N ур.»; под выбранным — его навыки. Сюда же потом — прочие выборы перед боем (PLAN). */
   function prepCards(label, attr, k, opts, on) {
-    return '<div class="az-spec-cards" role="radiogroup" aria-label="' + esc(label) + '" style="--az-spec-n:2">' + opts.map(function (o) {
+    return '<div class="az-spec-cards" role="radiogroup" aria-label="' + esc(label) + '" style="--az-spec-n:' + (opts.length === 3 ? 3 : 2) + '">' + opts.map(function (o) {
       return '<button type="button" role="radio" class="az-spec-card" ' + attr + '="' + esc(o.id) + '" data-pk="' + esc(k) + '" aria-checked="' + (o.id === on) + '"' + (o.open ? '' : ' disabled') + '>'
         + o.icon + '<span>' + esc(o.name) + '</span><small>' + (o.open ? '' : o.note || 'с ' + o.from + ' ур.') + '</small></button>';
     }).join('') + '</div>';
