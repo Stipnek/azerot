@@ -97,7 +97,12 @@ def live_battle(page,cls,folder):
     assert actor['skills']==expected and len(expected)>=2,(actor,expected)
     first=actor['skills'][0]
     stage(page,'battle: open skill tooltip '+first)
-    page.locator(f'#skillbar [data-sk="{first}"]').click()
+    # At x256 the bar is redrawn faster than a slow machine can press a tile, and on a pet's turn it shows the pet's skills (CI 2026-12-23,
+    # warlock): pause the fight with its own button while the bar shows the hero. force: the tile of the coming skill pulses without end
+    # (.ab.pre), so it never stands still; the press is still a real one and the card below must be this skill's.
+    page.wait_for_function("""(id)=>{const p=document.getElementById('pause'),on=!!document.querySelector('#skillbar [data-sk="'+id+'"]'),paused=p.textContent==='Продолжить';
+     if(paused&&on)return true;if(paused!==on)p.click();return false;}""",arg=first)
+    page.locator(f'#skillbar [data-sk="{first}"]').click(force=True)
     expect(page.locator('#card')).to_be_visible()
     expect(page.locator('#card h3')).to_contain_text(page.evaluate('(id)=>Battle.SKILLS[id].name',first))
     expect(page.locator('#card')).not_to_contain_text('undefined')

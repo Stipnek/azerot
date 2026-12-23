@@ -5,7 +5,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## State (2026-12-23)
 
 - main = `28c0306` (#175 Alterac and Deadmines enemy skills, merged).
-- Branch `claude/gallant-ramanujan-buo3v3`: **LOOT-03, Deadmines boss loot by the Classic tables** (VMaNGOS), and **every invented item removed** (owner 2026-12-23: «Удали все ненастоящие вещи»; 117 items, also out of saves). Waits for the owner's «да». Evidence: [evidence/dungeon-loot-2026-12-23.md](evidence/dungeon-loot-2026-12-23.md); table and how to add a dungeon: [loot/deadmines.md](loot/deadmines.md).
+- Branch `claude/gallant-ramanujan-buo3v3`: **LOOT-03, Deadmines boss loot by the Classic tables** (VMaNGOS), and **every invented item removed** (owner 2026-12-23: «Удали все ненастоящие вещи»; 117 items, also out of saves). Owner «да» 2026-12-23, #176. Evidence: [evidence/dungeon-loot-2026-12-23.md](evidence/dungeon-loot-2026-12-23.md); table and how to add a dungeon: [loot/deadmines.md](loot/deadmines.md).
 - Order of generators: `build_dungeon_loot.py`, then `build_quest_data.py` (it makes the items).
 - `lib_reference_gear.cjs`: boss items only with `{ dungeons: true }` (`sim_campaign.cjs` «best Deadmines gear»); the enemy-tuning set stays without them.
 - `lib_engine_load.cjs` resolves sources from the current folder: to measure another worktree, run node **from inside it**.
@@ -13,9 +13,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-1. Owner «да» → PR, green CI, squash merge (it publishes), check the publish run.
-2. Druid and rogue (Э7) in other chats.
-3. LOOT-04 + LOOT-05 (PLAN «Сейчас» item 3): the merchant now sells only two grey items and summon stones. Items of the ordinary Deadmines enemies go here too (owner agreed 2026-12-23; chances in the evidence).
+1. #176: owner said «да» (2026-12-23) → green CI, squash merge, check the publish run.
+2. **Rogue (Э7) in a separate chat**: [evidence/class-rogue-prompt-2026-12-23.md](evidence/class-rogue-prompt-2026-12-23.md). Then the druid.
+3. After the classes: LOOT-05 (world loot, with random suffixes and the ordinary Deadmines enemies; chances in the evidence), then LOOT-04 (merchant; now two grey items and summon stones) — two tasks (owner 2026-12-23).
 
 ## Open owner questions
 
