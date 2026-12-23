@@ -24,6 +24,13 @@ ok('tank AI alone (owner 2026-12-09): Rend on its target, no Sunder stacking (no
   for (let seed = 1; seed <= 20; seed++) { const st = solo('prot', 14, seed), h = st.heroes[0]; const s = skillsOf(st, h); rend += s.filter(x => x === 'rend').length; sunder += s.filter(x => x === 'sunder').length; hs += s.filter(x => x === 'heroicstrike').length; }
   assert.ok(rend >= 3, 'rend ' + rend); assert.equal(sunder, 0); assert.ok(hs >= 5, 'heroic strike ' + hs); /* Х16: Revenge and Shield Block on Classic 5 s cooldowns take part of the rage (20 seeds: 16); since Westfall runs on Classic skills the looters disarm the tank (Disarm 6 s, ~33 in 20 fights: bare hands, less rage) — 8 */
 });
+ok('Shield Block alone waits for spare rage (blows come first); in a party the attacked tank keeps it up as before', () => {
+  const party = () => B.createBattle({ encounter: '__tank', level: 20, main: 'warrior', seed: 3, party: green([{ cls: 'warrior', spec: 'prot', level: 20, race: 'human' }, { cls: 'priest', spec: 'holy', level: 20 }]) });
+  const used = (st, rage) => { /* the rage is held at the given number before every step, nobody dies */
+    st.heroes.concat(st.enemies).forEach(u => { u.maxHp = u.hp = 1e6; }); const h = st.heroes[0]; h.classic.shield = true; h.classic.blockValue = 9; h.cd.bloodrage = 999;
+    let n = 0; for (let g = 0; g < 120; g++) { h.rage = rage; h.cd.disarm = h.cd.shieldbash = 999; if (B.step(st).some(x => x.t === 'skill' && x.src === h.id && x.skill === 'shieldblock')) n++; } return n; };
+  assert.equal(used(solo('prot', 20, 3), 20), 0); assert.ok(used(solo('prot', 20, 3), 100) > 3); assert.ok(used(party(), 20) > 3);
+});
 ok('tank AI in a party still stacks Sunder Armor for threat', () => {
   let sunder = 0;
   // Ten fights: the tank is short of rage until the Classic rage formula (6-second turn budget, owner 2026-12-13), Sunder comes 0-2 times a fight.
