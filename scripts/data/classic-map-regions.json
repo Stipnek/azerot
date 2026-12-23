@@ -1,5 +1,5 @@
 {
- "source": "wago.tools UiMapAssignment, branch wow_classic_era: Region of the zone map in yards [north min, west min, north max, west max]",
+ "source": "wago.tools UiMapAssignment, branch wow_classic_era: Region of the zone map in yards [north min, west min, north max, west max]; sides: AreaTable, FactionGroupMask (2 — alliance, 4 — horde, 0 — contested)",
  "regions": {
   "eastern-kingdoms": [
    -16000.0,
@@ -79,5 +79,19 @@
    -3877.08,
    1802.08
   ]
+ },
+ "sides": {
+  "elwynn": "alliance",
+  "westfall": "alliance",
+  "redridge": "contested",
+  "duskwood": "contested",
+  "wetlands": "contested",
+  "loch-modan": "alliance",
+  "arathi": "contested",
+  "hillsbrad": "contested",
+  "alterac": "contested",
+  "silverpine": "horde",
+  "tirisfal": "horde",
+  "dun-morogh": "alliance"
  }
 }

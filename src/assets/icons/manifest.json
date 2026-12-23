@@ -662,6 +662,10 @@
    "bytes": 2036,
    "sha256": "1be4af043891d7063e6f07593b54f71467d22cdef223a52257375614395c6099"
   },
+  "inv_drink_04": {
+   "bytes": 1682,
+   "sha256": "04f683bd69c5b2d51b6df6fa365cc64042aed7146596d1538ef24a24f355aaa0"
+  },
   "inv_drink_06": {
    "bytes": 1379,
    "sha256": "d44c239d92f22057c2748e23a73356a4663dc1cf6d82684dbcf5226cddbab8c0"

@@ -29,7 +29,7 @@ const writes = /\b(?:PLACES|ZONES|ZONE_INTRO)(?:\.[A-Za-z_]\w*|\[[^\]]+\])\s*=(?
 const stray = files('src/scripts', /\.(js|txt)$/).concat(files('src/core', /\.js$/)).filter(f => !owners.has(f)).filter(f => writes.test(read(f)));
 assert.deepEqual(stray, [], 'world map data written outside its source (edit src/quests/zones/*.json):\n' + stray.join('\n'));
 const data = JSON.parse(read('src/generated/quest-data.json'));
-assert.ok(data.zones.length >= 8 && data.zones.every(z => data.places[z.entry] && Array.isArray(z.intro)), 'every zone has an entry place and an intro');
+assert.ok(data.zones.length >= 8 && data.zones.every(z => data.places[z.entry] && typeof z.intro === 'string'), 'every zone has an entry place and an intro');
 assert.ok(Object.values(data.places).every(p => data.zones.some(z => z.key === p.z)), 'every place belongs to a zone');
 assert.ok(data.roads.every(r => data.places[r[0]] && data.places[r[1]]), 'every road joins two places');
 console.log('Shared modules: enemy kinds in src/core/enemies.js only; zones, places and roads only from the zone files.');

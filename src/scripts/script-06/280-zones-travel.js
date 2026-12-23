@@ -23,8 +23,8 @@
   function polyBtn() {
     /* Службы (таверна, полигон) — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
        владелец 2026-12-12 — точка и значок стояли в разных местах. */
-    const SVC={tavern:['data-tav','🍺'],poly:['data-poly','🎯']};
-    const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k],v=SVC[p.svc];return '<button class="qn pol" '+v[0]+'="1" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+v[1]+'</span></button>';}).join('');
+    const SVC={tavern:['data-tav','https://wow.zamimg.com/images/wow/icons/large/inv_drink_04.jpg'],poly:['data-poly','https://wow.zamimg.com/images/wow/icons/large/ability_marksmanship.jpg']};
+    const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k],v=SVC[p.svc];return '<button class="qn pol" '+v[0]+'="1" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk"><img src="'+v[1]+'" alt=""></span></button>';}).join('');
     const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton();
     return dmEntranceHtml()+places;
@@ -84,13 +84,13 @@
   }
   function pnz(pl) { const p = PLACES[pl], z = S.mapZ || viewZone(); return p.name + (p.z !== z ? ' (' + ZONES[p.z].name + ')' : ''); }
   /* Предыстория зоны: показывается один раз при первом входе. */
-  const ZONE_INTRO = {}; /* [icon, text] per zone: map.intro in the zone files */
+  const ZONE_INTRO = {}; /* text per zone: map.intro in the zone files */
   QUEST_DATA.zones.forEach(function (z) { ZONE_INTRO[z.key] = z.intro; });
   function zoneIntro(z) {
     const c = S.hero, t = ZONE_INTRO[z]; if (!c || !t) return;
     c.intro = c.intro || {}; if (c.intro[z]) return;
     c.intro[z] = 1; save();
-    $('pop-c').innerHTML = '<p class="sect">' + t[0] + ' ' + esc(ZONES[z].name) + ' <small>' + ZONES[z].lv + ' ур.</small></p><p>' + esc(t[1]) + '</p><div class="row"><button class="go" type="button" onclick="document.getElementById(\'pop\').hidden=true">В путь</button></div>';
+    $('pop-c').innerHTML = '<p class="sect">' + sideCrest(ZONES[z].side) + ' ' + esc(ZONES[z].name) + ' <small>' + ZONES[z].lv + ' ур.</small></p><p>' + esc(t) + '</p><div class="row"><button class="go" type="button" onclick="document.getElementById(\'pop\').hidden=true">В путь</button></div>';
     $('pop').hidden = false;
   }
   /* Переход границы: герой стоит на той же дороге с другой стороны (place — место новой зоны), next — продолжение пути. */

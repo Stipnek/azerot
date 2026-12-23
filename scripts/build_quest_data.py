@@ -57,7 +57,7 @@ QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop',
 QUEST_ACTIONS = {'tavern', 'party'}
 ENC_KEYS = {'name', 'place', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
 PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: tavern or poly) are optional
-MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'icon', 'wm', 'intro']  # a zone: game key, names, entry place, level range, icon, world-map pin, [icon, text] on first entry
+MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'side', 'wm', 'intro']  # a zone: game key, names, entry place, level range, whose land it is in Classic (alliance, horde, contested), world-map pin, text on first entry
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
 GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
               'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
@@ -233,7 +233,8 @@ SAME_SPOT = 60  # yards: how far the two sides of one border crossing may lie ap
 def world_links(zones, places):
     """Zones and roads on the continent map (scripts/data/classic-map-regions.json, yards): the box of every zone and the crossings
     (src/quests/zone-links.json) in percent of the continent picture, lengths in yards. Every zone must be reachable on foot."""
-    regions = json.loads((ROOT / 'scripts/data/classic-map-regions.json').read_text(encoding='utf-8'))['regions']
+    classic = json.loads((ROOT / 'scripts/data/classic-map-regions.json').read_text(encoding='utf-8'))
+    regions, sides = classic['regions'], classic['sides']
     links = json.loads((ROOT / 'src/quests/zone-links.json').read_text(encoding='utf-8'))['links']
     region_of = {zones[z]['map']['key']: z for z in ZONES}
     n0, w0, n1, w1 = regions['eastern-kingdoms']
@@ -270,6 +271,7 @@ def world_links(zones, places):
         out.append(d)
         near[places[a]['z']].add(places[b]['z'])
         near[places[b]['z']].add(places[a]['z'])
+    errors += [f'{z}: side must be {sides[z]}, as in Classic' for z in ZONES if zones[z]['map']['side'] != sides[z]]
     seen, todo = set(), [next(iter(region_of))]
     while todo:
         z = todo.pop()

@@ -1,11 +1,18 @@
   /* ===== Карта мира: обзор локаций с уровнями как в классике, путешествие по клику ===== */
-  /* Остальные зоны Восточных королевств: только подписи с уровнями (Warcraft Tavern, Classic). Закрыты до появления контента. */
+  /* Остальные зоны Восточных королевств: только подписи с уровнями (Warcraft Tavern, Classic). Закрыты до появления контента.
+     Чья земля в Classic — пятым полем (alliance, horde), без него — спорная. */
   const WM_ZONES = [
-    ['Серебряный бор', '10–20', 22, 33], ['Западные Чумные земли', '51–58', 52, 22], ['Восточные Чумные земли', '53–60', 74, 22],
-    ['Внутренние земли', '40–50', 67, 31], ['Нагорье Арати', '30–40', 61, 38], ['Дун Морог', '1–10', 36, 54], ['Лок Модан', '10–20', 71, 55],
+    ['Серебряный бор', '10–20', 22, 33, 'horde'], ['Западные Чумные земли', '51–58', 52, 22], ['Восточные Чумные земли', '53–60', 74, 22],
+    ['Внутренние земли', '40–50', 67, 31], ['Нагорье Арати', '30–40', 61, 38], ['Дун Морог', '1–10', 36, 54, 'alliance'], ['Лок Модан', '10–20', 71, 55, 'alliance'],
     ['Бесплодные земли', '35–45', 66, 61], ['Тлеющее ущелье', '43–50', 47, 61], ['Пылающие степи', '50–58', 53, 66], ['Перевал Мёртвого Ветра', '55–60', 54, 78],
     ['Болото Печали', '35–45', 67, 76], ['Выжженные земли', '45–55', 63, 82], ['Тернистая долина', '30–45', 45, 86]
   ];
+  /* Герб земли (владелец 2026-12-23: вместо смайликов — чья это локация): Альянс, Орда, спорная — пополам. Значки WoW. */
+  const SIDE_ICON = { alliance: 'https://wow.zamimg.com/images/wow/icons/large/ui_allianceicon.jpg', horde: 'https://wow.zamimg.com/images/wow/icons/large/ui_hordeicon.jpg' };
+  function sideCrest(side) {
+    const own = SIDE_ICON[side], img = function (k) { return '<img src="' + SIDE_ICON[k] + '" alt="">'; };
+    return '<span class="side-crest' + (own ? '' : ' split') + '" title="' + (side === 'alliance' ? 'Земля Альянса' : side === 'horde' ? 'Земля Орды' : 'Спорная земля') + '">' + (own ? img(side) : img('alliance') + img('horde')) + '</span>';
+  }
   const WM = { z: 1, x: 0, y: 0 };
   function wmApply() {
     const vp = $('wm-vp'), cv = $('wm-map'); if (!vp || !cv) return;
@@ -32,13 +39,13 @@
   function wmOpen() {
     const Z = S.mapZ || viewZone();
     const land = '<div class="wm-land"></div>', hero = S.hero && ZONES[heroZone()].box ? '<span class="wm-me" id="wm-me" style="' + wmAt(wmHero()) + '; --cc: var(--c-' + S.hero.cls + ')" aria-hidden="true">' + classBadge(S.hero.cls, effectiveSpec(S.hero)) + '</span>' : '';
-    const deco = WM_ZONES.map(function (w) { return '<span class="wmx" style="left: ' + w[2] + '%; top: ' + w[3] + '%"><i>🔒</i><b>' + esc(w[0]) + '</b><small>' + w[1] + '</small></span>'; }).join('');
+    const deco = WM_ZONES.map(function (w) { return '<span class="wmx" style="left: ' + w[2] + '%; top: ' + w[3] + '%">' + sideCrest(w[4]) + '<b>' + esc(w[0]) + '</b><small>' + w[1] + '</small></span>'; }).join('');
     $('wm-map').innerHTML = land + deco + Object.keys(ZONES).map(function (z) {
       const zn = ZONES[z], n = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === z; }).length;
       const lock = !PLACES[zn.entry] || PLACES[zn.entry].z !== z, here = heroZone() === z;
       const recommended = parseInt(zn.lv, 10), danger = Number.isFinite(recommended) && S.level < recommended;
       const pos = zn.wm || [50, 50];
-      return '<button type="button" class="wmz' + (z === Z ? ' cur' : '') + (lock ? ' lock' : '') + '" data-wmz="' + z + '"' + (lock ? ' disabled' : '') + ' style="left: ' + pos[0] + '%; top: ' + pos[1] + '%" aria-label="' + esc(zn.name) + ', рекомендуется ' + esc(zn.lv) + ' уровень' + (lock ? ', вход ещё не реализован' : danger ? ', опасно для текущего уровня, посещение разрешено' : ', посещение разрешено') + (n ? ', заданий: ' + n : '') + '"><span class="mk" aria-hidden="true">' + (lock ? '🔒' : (zn.icon || '📍')) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="wmz-n">' + esc(zn.short || zn.name) + '</span><span class="wmz-l"><i>Реком. </i>' + esc(zn.lv) + ' ур.</span>' + (here || danger ? '<span class="wmz-h">' + (here ? 'Ты здесь' + (danger ? ' · опасно' : '') : 'Опасно') + '</span>' : '') + '</button>';
+      return '<button type="button" class="wmz' + (z === Z ? ' cur' : '') + (lock ? ' lock' : '') + '" data-wmz="' + z + '"' + (lock ? ' disabled' : '') + ' style="left: ' + pos[0] + '%; top: ' + pos[1] + '%" aria-label="' + esc(zn.name) + ', рекомендуется ' + esc(zn.lv) + ' уровень' + (lock ? ', вход ещё не реализован' : danger ? ', опасно для текущего уровня, посещение разрешено' : ', посещение разрешено') + (n ? ', заданий: ' + n : '') + '"><span class="mk" aria-hidden="true">' + sideCrest(zn.side) + (n ? '<b>' + n + '</b>' : '') + '</span><span class="wmz-n">' + esc(zn.short || zn.name) + '</span><span class="wmz-l"><i>Реком. </i>' + esc(zn.lv) + ' ур.</span>' + (here || danger ? '<span class="wmz-h">' + (here ? 'Ты здесь' + (danger ? ' · опасно' : '') : 'Опасно') + '</span>' : '') + '</button>';
     }).join('') + hero;
     S.qopen = false; S.hub = null; $('qsheet').hidden = true;
     $('wmsheet').hidden = false; document.body.classList.add('qlock');
