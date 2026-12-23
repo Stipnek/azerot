@@ -28,7 +28,7 @@
       const v = B.armsIntegrated.validate(S.hero.armsTalents || {}, hLevel('me'));
       totals[0] = v.ok ? v.spent : null;
     }
-    if (S.hero && B.specTalents) rows.forEach(function (row, i) { const R = B.specTalents.rules(S.main, row[0]); if (R) totals[i] = R.validate(specTalentData(S.hero, row[0], hLevel('me')), hLevel('me')).spent; });
+    if (S.hero && B.specTalents) rows.forEach(function (row, i) { const key = row[0] === 'feral' ? feralSpec() : row[0], R = B.specTalents.rules(S.main, key); if (R) totals[i] = R.validate(specTalentData(S.hero, key, hLevel('me')), hLevel('me')).spent; });
     return totals;
   }
   function heroTreeButtons(opened) {
@@ -83,7 +83,8 @@
   const TALENT_WINDOW = __AZEROT_DATA_TALENT_WINDOW__;
   let talentDlg = null;
   /* «Сила зверя» друида — одна ветка на два спека: id дерева — спек кошки, если он выбран, иначе медведя (очки у каждого свои). */
-  function talentTrees() { return ((TALENT_WINDOW.classes[S.main] || {}).trees || []).map(function (t) { return t.id === 'feral' ? Object.assign({}, t, { id: S.hero && specKey('me') === 'cat' ? 'cat' : 'bear' }) : t; }); }
+  function feralSpec() { return S.hero && specKey('me') === 'cat' ? 'cat' : 'bear'; }
+  function talentTrees() { return ((TALENT_WINDOW.classes[S.main] || {}).trees || []).map(function (t) { return t.id === 'feral' ? Object.assign({}, t, { id: feralSpec() }) : t; }); }
   function talentRules(tree) { return !tree ? null : tree.live === 'armsIntegrated' ? B.armsIntegrated : tree.live === 'specTalents' && B.specTalents ? B.specTalents.rules(S.main, tree.id) : null; }
   function talentLive(tree) { return !!talentRules(tree) && ARMS_HERO_MODE && !!S.hero && specKey('me') === tree.id; }
   function talentSaved(tree, level) { return !S.hero || !talentRules(tree) ? {} : tree.live === 'armsIntegrated' ? armsHeroData(S.hero, level) : specTalentData(S.hero, tree.id, level); }

@@ -73,7 +73,7 @@
   let bannerSeq = 0;
   function telegraphOn(actor, part, ms, hold) {
     renderSkillBar();
-    backStep(actor, part.evs, ms); /* разбойник заходит за спину или возвращается (155) */
+    backStep(actor, part.evs, ms); /* разбойник и кошка заходят за спину или возвращаются (155) */
     const el = $('skillbar').querySelector('[data-sk="' + part.sq + '"]'); if (el) el.classList.add('pre');
     const tg = [];
     part.evs.forEach(function (e) { if ((e.t === 'dmg' || e.t === 'heal' || e.t === 'buff' || e.t === 'debuff') && e.tgt && e.tgt !== actor.id && !e.dot && !e.hot && tg.indexOf(e.tgt) === -1 && toks[e.tgt]) tg.push(e.tgt); });
@@ -218,7 +218,7 @@
       const used = evsP.find(function (e) { return e.t === 'skill' || e.t === 'eskill'; });
       if (used) cdHide = { id: actor.id, sk: used.skill || used.id };
       const quiet = !!x.view && x.view.k > 0 && performance.now() < shownAt + HOLD / speed;
-      stealthStep(actor, list);
+      stealthStep(actor, list); formStep(actor, list);
       applyEvents(list, !x.last, x.view ? { track: x.view.k === 0 ? head.concat(p.evs) : [], quiet: quiet } : null);
       if (!quiet) { bannerSeq++; shownAt = performance.now(); }
       updateTokens();
