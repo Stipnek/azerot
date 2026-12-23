@@ -244,8 +244,9 @@
   }
   function vendorStock(hero) {
     if (vendorTab === 'equipment') {
-      return vendorGoods(hero).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; })
-        .concat(['health', 'mana'].map(mealBest).filter(Boolean).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: item.buy[1], count: item.buy[0], act: 'buy' }; }));
+      /* еда и вода первыми: их берут чаще всего, а вещей — несколько страниц */
+      return ['health', 'mana'].map(mealBest).filter(Boolean).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: item.buy[1], count: item.buy[0], act: 'buy' }; })
+        .concat(vendorGoods(hero).map(function (item) { return { key: 'i' + item.id, item: item, name: item.name, color: item.color, price: vendorItemPrice(item.id), icon: azGearSlotIcon(item), act: 'buy' }; }));
     }
     if (vendorTab === 'stones') return [1, 10, 50].map(function (q) { return { key: 's' + q, stones: q, name: (q === 1 ? 'Камень призыва' : 'Камни призыва ×' + q), color: '#1eff00', price: VENDOR_PRICES.stone * q, count: q, act: 'stones' }; });
     return gearItems.filter(function (i) { return i.price > 0 && bagItemCount(hero, i) > 0; })

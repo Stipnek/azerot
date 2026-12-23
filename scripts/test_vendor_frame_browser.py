@@ -64,7 +64,8 @@ def tip_closes(page, out):
     """Владелец 2026-12-09: окошко товара закрывается после покупки и по тапу вне него (на рамке и на затемнении)."""
     tip = page.locator('dialog.az-mf-dialog .az-mf-tip')
     page.locator('#vendor-tab-equipment').click()
-    slot = page.locator('.az-mf-item .az-mf-slot:not(.red)').first
+    assert page.locator('.az-mf-item .az-mf-cnt').first.is_visible(), 'еда на первой странице'
+    slot = page.locator('.az-mf-item', has_text='Боевой топор').locator('.az-mf-slot')
     slot.click(); tip.wait_for(state='visible')
     assert tip.locator('.az-mf-btn').is_enabled(), 'покупка доступна'
     assert 'урона в секунду' in tip.text_content(), tip.text_content()
