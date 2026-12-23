@@ -73,6 +73,7 @@
   let bannerSeq = 0;
   function telegraphOn(actor, part, ms, hold) {
     renderSkillBar();
+    backStep(actor, part.evs, ms); /* разбойник заходит за спину или возвращается (155) */
     const el = $('skillbar').querySelector('[data-sk="' + part.sq + '"]'); if (el) el.classList.add('pre');
     const tg = [];
     part.evs.forEach(function (e) { if ((e.t === 'dmg' || e.t === 'heal' || e.t === 'buff' || e.t === 'debuff') && e.tgt && e.tgt !== actor.id && !e.dot && !e.hot && tg.indexOf(e.tgt) === -1 && toks[e.tgt]) tg.push(e.tgt); });
@@ -217,6 +218,7 @@
       const used = evsP.find(function (e) { return e.t === 'skill' || e.t === 'eskill'; });
       if (used) cdHide = { id: actor.id, sk: used.skill || used.id };
       const quiet = !!x.view && x.view.k > 0 && performance.now() < shownAt + HOLD / speed;
+      stealthStep(actor, list);
       applyEvents(list, !x.last, x.view ? { track: x.view.k === 0 ? head.concat(p.evs) : [], quiet: quiet } : null);
       if (!quiet) { bannerSeq++; shownAt = performance.now(); }
       updateTokens();
@@ -288,7 +290,7 @@
       if (st !== mySt) return;
       const n = performance.now(); if (!paused) now += (n - prev) / 1000 * speed; prev = n;
       while (i < items.length && items[i].t <= now + 1e-9) { const it = items[i++]; if (it.fn) it.fn(); if (st !== mySt) return; }
-      if (i >= items.length) { hpView = null; cdHide = null; const tk = toks[actor.id]; if (tk) tk.casting = false; renderSkillBar(); done(); return; }
+      if (i >= items.length) { hpView = null; cdHide = null; const tk = toks[actor.id]; if (tk) tk.casting = false; backHome(actor.id, BACK_MS / speed); renderSkillBar(); done(); return; }
       setTimeout(run, 20);
     };
     playing = true; run();

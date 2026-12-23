@@ -80,6 +80,13 @@ ok('"behind": the enemy faces a lone rogue; he turns his back when he hits anoth
   e.effects.length = 0; e.aggro = w.id; e.threat = { [w.id]: 1e9 }; h.clock = 0; const party = []; for (let i = 0; i < 6; i++) { e.aggro = w.id; party.push(...used(turn(st, h))); } assert.ok(party.includes('backstab'), 'in a party: Backstab');
 });
 
+ok('display mark: a blow from stealth or at the back carries `back` (enemy id), a blow in the face does not', () => {
+  const marks = ev => ev.filter(e => (e.t === 'skill' || e.t === 'auto') && e.src === 'h0').map(e => e.back || '');
+  const st = battle([rogue(20)]), h = st.heroes[0], e = st.enemies[0]; tank(st); st.rnd = () => 0.5; e.aggro = h.id;
+  const first = marks(turn(st, h)); assert.equal(first[0], e.id, 'from stealth'); e.effects = []; e.aggro = h.id; h.skills = ['sinister'];
+  assert.ok(marks(turn(st, h)).every(x => !x), 'in the face'); e.aggro = 'h1'; const m = marks(turn(st, h)); assert.ok(m.length > 1 && m.every(x => x === e.id), 'he hits another: ' + m);
+});
+
 ok('dagger abilities need a dagger: a sword rogue never uses Backstab or Ambush', () => {
   const st = battle([rogue(24, { weapons: { main: sword, off: dagger } }), mate('warrior', 'prot', 24)]); tank(st); st.heroes.forEach(x => { x.hp = x.maxHp = 1e6; });
   const seen = []; for (let i = 0; i < 60; i++) B.step(st).forEach(e => { if (e.t === 'skill' && e.src === 'h0') seen.push(e.skill); });

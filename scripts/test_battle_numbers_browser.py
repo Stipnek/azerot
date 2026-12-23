@@ -45,8 +45,8 @@ try:
             assert len(fx['pad']) == 1 and len(fx['bar']) == 1, ('battle layout jumps', fx['pad'], fx['bar']); pg.screenshot(path=str(out / (name + '.png')))
             for n in fx['n']:
                 c = n['c'].split()
-                # Э4б: оглушения подряд убывают (MaNGOS DRTYPE_ALL); не легло — «Иммунитет» в его стиле .ffct.immune (#f2f2f2)
-                want = 'rgb(242, 242, 242)' if 'immune' in c else 'rgb(255, 107, 90)' if 'hurt' in c else 'rgb(109, 255, 122)' if 'heal' in c else 'rgb(255, 210, 0)' if 'crit' in c else 'rgb(255, 255, 255)'
+                # Э4б: оглушения подряд убывают (MaNGOS DRTYPE_ALL); не легло — «Иммунитет» белым, как слова WoW. Цвета 1.12 (владелец 2026-12-23): умение жёлтое, крит — цвета удара, только крупнее
+                want = 'rgb(255, 32, 32)' if 'hurt' in c else 'rgb(32, 255, 32)' if 'heal' in c else 'rgb(255, 255, 0)' if 'skill' in c else 'rgb(255, 255, 255)'
                 assert n['col'] == want, ('number colour', n, want)
                 assert n['t'] != 'щит 0', ('parry floats «щит 0»', n)
             # owner 2026-12-04: the turn banner never repeats the long skill description (it lives in the book); Charge used to show it
@@ -62,4 +62,4 @@ try:
         b.close()
 finally:
     srv.shutdown()
-print('Battle numbers passed: white damage, yellow crit, green heal, red damage taken, WoW school flashes.')
+print('Battle numbers passed: white hits, yellow skills, bigger crits, green heal, red damage taken, WoW school flashes.')
