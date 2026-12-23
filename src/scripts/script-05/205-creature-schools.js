@@ -14,7 +14,7 @@
      Крошилка — механизмы; скелеты, вурдалаки и Сшиватель — нежить; Чёрный дракончик — дракон. Слуга Ильгалара — нежить (по виду, уточнить). */
   const ENEMY_CREATURE = {
     dummy_dps: 'none', dummy_tank: 'none', dummy_src: 'none', trainingDummy: 'none',
-    watchman: 'humanoid', rhahkzor: 'humanoid', shredder: 'mechanical', sneed: 'humanoid', gilnid: 'humanoid', smite: 'humanoid', greenskin: 'humanoid', cookie: 'humanoid',
+    watchman: 'humanoid', vcBlackguard: 'humanoid', pirateCompanion: 'beast', rhahkzor: 'humanoid', shredder: 'mechanical', sneed: 'humanoid', gilnid: 'humanoid', smite: 'humanoid', greenskin: 'humanoid', cookie: 'humanoid',
     stonetuskBoar: 'beast', koboldVermin: 'humanoid', timberWolf: 'beast', defiasThug: 'humanoid', murloc: 'humanoid', riverpawRunt: 'humanoid',
     garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', youngGoretusk: 'beast', fleshripper: 'beast',
     harvester: 'mechanical', looter: 'humanoid', pillager: 'humanoid', trapper: 'humanoid', riverpawMiner: 'humanoid', murlocWarrior: 'humanoid', murlocNetter: 'humanoid',

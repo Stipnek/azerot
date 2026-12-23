@@ -686,6 +686,10 @@
    "bytes": 1591,
    "sha256": "52daf332d232f41c4bc6e3c0b062e7ff9b2d135a54a4d7a1ff44ce7c2983c071"
   },
+  "inv_mace_12": {
+   "bytes": 1313,
+   "sha256": "2e739b08069672f0d104a7798e1cc239024683f24ea52fe6c3d9bcb40194b2ee"
+  },
   "inv_misc_ammo_bullet_01": {
    "bytes": 1645,
    "sha256": "16405b1e909284c60c92a2fea4ab2518ccdb6ad06bee4f6b5b3a69a432dbd4bc"

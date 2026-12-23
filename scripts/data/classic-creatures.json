@@ -260,6 +260,8 @@
    "entry": 397,
    "basis": "named"
   },
+  "vcBlackguard": {"entry": 636, "basis": "named"},
+  "pirateCompanion": {"entry": 3450, "basis": "named"},
   "elizaGuard": {
    "entry": 1871,
    "basis": "named"

@@ -6,12 +6,9 @@ every skill is seen. Combined build, Chromium, isolated synthetic save. Polygon 
   dummy's turn are shown as the mage's, not as the dummy's attack;
 - one dummy, an Arms warrior (owner 2026-12-19): the white hits of a turn, one number in the engine, come one by one, equal shares one weapon
   speed apart (Battle.autoSwingSec), and actions of one second come one after another — the skill squares light up at least 0.6 s apart at x1;
-- a quest fight «Assassin's Contract» (a Shadowy Assassin, Alterac, not yet a Classic enemy: its attack time is the Classic one), a level 38
-  hunter with a wolf (owner 2026-12-19; the Westfall coast fight it used before has Classic enemies since 2026-12-20, Redridge «Гуляш» since 2026-12-20 too, the Duskwood spiders since 2026-12-22): an enemy turn lasts its 6 s (× secRate), and its damage of the turn, one number in the engine, comes as
-  round(6 / attack time) hits on its target, equal shares one attack time apart (the attack time the engine marks, u.swing) — at x1 and x4;
-- a quest fight «manhunt» (Defias Bandits, Classic enemies: enemy skills, script-05/165, 2026-12-19), a level 9 Protection warrior:
-  every swing of a Classic enemy is its own engine event, shown at its own second (e.at), the skill square only before the first swing of
-  the turn — at x1 and x4;
+- a quest fight «manhunt» (Defias Bandits; every enemy of the quest path and the dungeon is a Classic one since 2026-12-22, script-05/165),
+  a level 9 Protection warrior: an enemy turn lasts its 6 s (× secRate), every swing is its own engine event, shown at its own second
+  (e.at), the skill square only before the first swing of the turn — at x1 and x4;
 - a quest fight «wf_sander4» (a Defias Pillager, Fireball of the VMaNGOS spell list, cast 3 s), a level 15 Retribution paladin (no interrupts: a warrior's Shield Bash locks the Pillager's fire): the cast bar
   of the enemy stands over its figure (script-06/130 castFillFoe), starts at the start of the cast and the damage number over the hero comes
   one cast time later (the engine event: eskill with `end`) — at x1 and x4; a cast that missed (a word, no number) is skipped, a fight
@@ -44,7 +41,7 @@ SPY = """()=>{const o=Battle.step;Battle.step=function(s){window.__st=s;return o
 # end and the pause between turns), and the red numbers over the party (damage taken), for the enemy turns.
 FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r=o.apply(this,arguments),u=Battle.byId(s,s.current);window.__fs=s;
   const t0=(r.find(e=>e.t==='turn')||{at:0}).at;
-  window.__tr.push({t:performance.now(),id:s.current,side:u?u.side:'',pet:!!(u&&u.pet),rate:u?u.secRate:1,sw:u&&u.swing?u.swing:null,classic:!!(u&&u.foe),
+  window.__tr.push({t:performance.now(),id:s.current,side:u?u.side:'',pet:!!(u&&u.pet),rate:u?u.secRate:1,sw:u&&u.swing?u.swing:null,
     hits:r.filter(e=>e.t==='dmg'&&e.src===s.current&&!e.dot&&!e.chan).map(e=>({tgt:e.tgt,amt:e.amt,s:e.at-t0,fx:e.fx||''})),sk:r.some(e=>e.t==='eskill'&&e.src===s.current),cc:r.some(e=>e.t==='eskill'&&(e.id==='stun'||e.id==='root'))});return r;};
   window.__hu=[];new MutationObserver(r=>{r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&x.classList.contains('hurt'))window.__hu.push({t:performance.now(),v:(x.textContent.match(/[0-9]+/)||[null])[0]*1});}));}).observe(document.getElementById('fx'),{childList:true});}"""
 classic_hero = {'id': 'foe-2', 'name': 'Страж', 'race': 'human', 'cls': 'warrior', 'level': 9, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
@@ -58,33 +55,23 @@ caster_hero = {'id': 'foe-3', 'name': 'Щит', 'race': 'human', 'cls': 'paladin
 FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){const r=o.apply(this,arguments);r.forEach(e=>{if(e.t==='eskill'&&e.end!==undefined)window.__ec.push({t:performance.now(),secs:e.end-e.at,name:e.name,hit:r.some(x=>x.t==='dmg'&&x.src===e.src&&x.fx===e.name&&x.amt>0)});});return r;};
   window.__fc=[];new MutationObserver(r=>{r.forEach(m=>{const i=m.target;if(i.tagName!=='I'||!i.parentElement||!i.parentElement.classList.contains('az-spec-bar'))return;const cb=i.closest('.cb'),tok=cb&&cb.closest('.tok.foe');
     if(tok&&/width: 0%/.test(m.oldValue||'')){const a=cb.getBoundingClientRect(),b=tok.querySelector('.tc').getBoundingClientRect();window.__fc.push({t:performance.now(),label:i.parentElement.getAttribute('aria-label')||'',cbBottom:a.bottom,tcTop:b.top,shown:!cb.hidden});}});}).observe(document.getElementById('tokens'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['style']});}"""
-foe_hero = {'id': 'foe-1', 'name': 'Ловчий', 'race': 'dwarf', 'cls': 'hunter', 'level': 38, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
-            'specs': {'me': 'bm', 'hunter': 'bm'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'pets': {'me': 'wolf'},
-            'zone': 'alterac', 'at': 'al_gallows', 'intro': {'elwynn': 1, 'westfall': 1, 'redridge': 1, 'duskwood': 1, 'wetlands': 1, 'hillsbrad': 1, 'alterac': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 
 GAP_S = lambda speed: max(0.3, 0.15 * min(speed, 8)) / speed  # pause between turns on screen = pause between actions (170 actionGap, owner 2026-12-19)
 
-def foe_turns(w, speed, delay, classic=False):
+def foe_turns(w, speed, delay):
     """Enemy turns shown whole at `speed`: (turn length on screen, expected, hits [(s from the turn start, value)], expected second of every
-    hit on screen, expected count) for every enemy turn with one target, hits that landed (an old enemy: no dodge, parry, miss; a Classic enemy: its first swing landed, the misses after it are not waited for) and no stun, root or fear;
-    the pause between turns is `delay` s. An old enemy: its damage of the turn (one number) in round(6 / attack time) equal shares, one
-    attack time apart; a Classic enemy (script-05/165, `classic`): every swing its own event at its engine second (e.at)."""
+    hit on screen, expected count)  for every enemy turn with one target, the first swing landed (the misses after it are not waited for), no skill and no stun, root or
+    fear; the pause between turns is `delay` s. Every swing is its own event at its engine second (e.at, script-05/165)."""
     res, tr = [], w['tr']
     for a, b in zip(tr, tr[1:]):
-        if a['side'] != 'enemy' or not a['sw'] or a['cc'] or a['sw']['from'] > 0 or a['classic'] != classic:
+        if a['side'] != 'enemy' or not a['sw'] or a['cc'] or a['sw']['from'] > 0:
             continue
         hu = [(x['t'], x['v']) for x in w['hu'] if a['t'] <= x['t'] < b['t']]
-        if classic:
-            if a['sk'] or len({x['tgt'] for x in a['hits']}) != 1:
-                continue
-            exp = [x['s'] / speed for x in a['hits'] if x['amt']]  # a miss, dodge or parry shows a word, not a number
-            if not exp or not a['hits'][0]['amt']:
-                continue
-        else:
-            if len(a['hits']) != 1 or not a['hits'][0]['amt']:
-                continue
-            every = a['sw']['every'] * a['rate'] / speed
-            exp = [k * every for k in range(max(1, round(6 / a['sw']['every'])))]
+        if a['sk'] or len({x['tgt'] for x in a['hits']}) != 1:
+            continue
+        exp = [x['s'] / speed for x in a['hits'] if x['amt']]  # a miss, dodge or parry shows a word, not a number
+        if not exp or not a['hits'][0]['amt']:
+            continue
         res.append(((b['t'] - a['t']) / 1000 - delay, 6 * a['rate'] / speed, [((t - a['t']) / 1000, v) for t, v in hu], exp, len(exp)))
     return res
 
@@ -174,7 +161,7 @@ try:
         assert len(white) >= 2, ('x1: white hits of a turn one weapon speed apart', w['sp'], [(round(x['t'] / 1000, 2), x['v']) for x in nums])
         sq = [(b2 - a2) / 1000 for a2, b2 in zip(w['sq'], w['sq'][1:])]
         assert len(sq) >= 4 and min(sq) >= 0.6, ('x1: skill squares light up one after another', [round(g, 2) for g in sq])
-        # Quest fight: enemy turns in their own seconds, hits one attack time apart in equal shares, at x1 and at x4.
+        # Quest fight: enemy turns in their own seconds, every hit at its engine second, at x1 and at x4.
         def quest_fight(hero, quest):
             seeded(pg, {'chars': [dict(hero, hxp={'me': XP_AT[str(hero['level'])]})], 'cur': hero['id'], 'sound': False, 'compAll': False, 'allQ': True})
             pg.evaluate(FOE); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
@@ -184,32 +171,31 @@ try:
                 pg.locator('#q-take').click()
             pg.locator('#q-fight').click(); pg.locator('[data-speed="1"]').wait_for(state='visible', timeout=60000)
         foes = {}
-        for speed, classic in ((1, False), (4, False), (1, True), (4, True)):
-            # old enemies: the Alterac fight (Duskwood went Classic 2026-12-22), x1 then x4; Classic enemies (script-05/165): Defias Bandits of «manhunt», Elwynn — x4 in the
-            # same fight while two bandits are up, else a fresh one (the bandits often die within one x1 window)
-            if classic and (speed == 1 or not pg.evaluate('()=>!!window.__fs&&!__fs.over&&__fs.enemies.filter(e=>e.hp>0).length>=2')):
-                quest_fight(classic_hero, 'manhunt')
-            elif speed == 1:
-                quest_fight(foe_hero, 'al_contract')
-            pg.locator('[data-speed="%d"]' % speed).click()
-            t_from = pg.evaluate('()=>performance.now()')
-            fw = None
-            for _ in range(240):
-                fw = pg.evaluate('(t)=>({tr:__tr.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t)})', t_from)
-                if any(x[4] >= 2 for x in foe_turns(fw, speed, GAP_S(speed), classic)):
+        for speed in (1, 4):
+            # Defias Bandits of «manhunt», Elwynn — x4 in the same fight while two bandits are up, else a fresh one (the bandits often die within one x1 window);
+            # a fight that ended without a clean turn (a skill in every turn, a missed first swing) is fought again, up to 3 times
+            got = None
+            for _try in range(3):
+                if speed == 1 or _try or not pg.evaluate('()=>!!window.__fs&&!__fs.over&&__fs.enemies.filter(e=>e.hp>0).length>=2'):
+                    quest_fight(classic_hero, 'manhunt')
+                pg.locator('[data-speed="%d"]' % speed).click()
+                t_from = pg.evaluate('()=>performance.now()')
+                for _ in range(240):
+                    fw = pg.evaluate('(t)=>({tr:__tr.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t),over:!!(window.__fs&&__fs.over)})', t_from)
+                    got = [x for x in foe_turns(fw, speed, GAP_S(speed)) if x[4] >= 2][:1]
+                    if got or (fw['over'] and fw['tr']):  # before the first turn __fs may still be another, finished battle state
+                        break
+                    pg.wait_for_timeout(250)
+                if got:
                     break
-                pg.wait_for_timeout(250)
-            got = [x for x in foe_turns(fw, speed, GAP_S(speed), classic) if x[4] >= 2][:1]
-            assert got, ('x%d: an enemy turn with its hits (%s)' % (speed, 'Classic' if classic else 'old'), fw)
+            assert got, ('x%d: an enemy turn with its hits' % speed, fw)
             span, want, hu, exp, n = got[0]
-            tag = 'x%d %s' % (speed, 'Classic enemy' if classic else 'old enemy')
+            tag = 'x%d' % speed
             if speed == 1:
-                pg.screenshot(path=str(out / ('x1-enemy-turn-classic.png' if classic else 'x1-enemy-turn.png')))
+                pg.screenshot(path=str(out / 'x1-enemy-turn.png'))
             assert abs(span - want) < 0.25 / max(1, speed / 2), (tag + ': an enemy turn lasts its 6 s', round(span, 2), round(want, 2))
             assert len(hu) == n, (tag + ': every hit of the turn shown', n, hu)
-            if not classic:
-                assert max(v for _, v in hu) - min(v for _, v in hu) <= 1, (tag + ': equal shares', hu)
-            # hit k lands k attack times after the turn start; the first one, after the skill square (and the enemy skill, if any)
+            # every hit lands at its engine second; the first one, after the skill square (and the enemy skill, if any)
             at = [round(t, 2) for t, _ in hu]
             first = (2 * max(90, 380 / speed) + max(300, 150 * min(speed, 8))) / speed / 1000  # skill square, enemy skill, pause, hit square (170); the number floats up to ~0.2 s later (150 animateStep)
             assert at[0] < max(exp[0], 0) + first + 0.3, (tag + ': the first hit at its second', at, first, exp)
@@ -254,4 +240,4 @@ try:
         b.close()
 finally:
     srv.shutdown()
-print('Turn seconds passed: casts land after their cast time, x4 four times faster, channel ticks one second apart, white hits one by one, actions one after another, enemy turns in their 6 s with hits one attack time apart.')
+print('Turn seconds passed: casts land after their cast time, x4 four times faster, channel ticks one second apart, white hits one by one, actions one after another, enemy turns in their 6 s with every hit at its second.')

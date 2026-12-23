@@ -28,7 +28,7 @@ const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.ene
 const t0 = ev => ev.find(x => x.t === 'turn').at;
 
 ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry; the data names its VMaNGOS source', () => {
-  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad']);
+  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac']);
   assert.match(DATA.source.world.repo, /brotalnia\/database/); assert.match(DATA.source.core.repo, /vmangos\/core/); assert.match(DATA.source.core.commit, /^[0-9a-f]{7,40}$/);
   for (const k of ['defiasBandit', 'defiasThug', 'garrick', 'goldtooth', 'hogger', 'koboldMiner', 'morgan', 'murloc', 'princess', 'riverpawOutrunner', 'riverpawRunt', 'stonetuskBoar', 'timberWolf'])
     assert.ok(ES.classicFoe(k), k);
@@ -44,6 +44,16 @@ ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry
     assert.ok(ES.classicFoe(k), k);
   for (const k of ['hb_coastrunner', 'hb_muckdweller', 'hb_oracle', 'hb_shorehunter', 'hb_siren', 'hb_snapjaw', 'hb_tidehunter'])
     assert.ok(ES.classicFoe(k), k);
+  /* Every enemy a player can meet: the quest fights, the quest goals (they go into the fight, script-06/030), escort waves, gather guards, the dungeon rooms. */
+  const seen = new Set(Object.values(B.ENCOUNTERS).filter(e => e.type === 'dungeon').flatMap(e => j(e.enemies)));
+  const fights = require('../src/generated/quest-fights.json').fights;
+  for (const [k, v] of Object.entries(require('../src/generated/quest-data.json').quests)) {
+    ((fights[k] && fights[k].enc.enemies) || []).forEach(e => seen.add(e)); (v.quest.goals || []).forEach(g => g.enemy && seen.add(g.enemy));
+    ((v.escort && v.escort.waves) || []).flat().forEach(e => seen.add(e)); ((v.gather && v.gather.guard) || []).forEach(e => seen.add(e));
+  }
+  seen.delete('trainingDummy');
+  assert.ok(seen.size > 130, String(seen.size));
+  assert.deepEqual([...seen].filter(k => !ES.classicFoe(k)), [], 'no old enemy on the quest path or in the dungeon');
 });
 
 ok('no dead invented fields: a Classic enemy whose every clone is Classic has no old ai, spd, skills or phases in its zone file (ESK2)', () => {
@@ -66,7 +76,7 @@ ok('a Classic enemy: turn of 6 s, no invented skill, its bar lists only Classic 
   }
   assert.deepEqual(j(st.enemies.find(e => e.key === 'hogger').eskills.map(s => s.name)), ['Пронзенная броня', 'Удар головой', 'Стремительный напор']);
   assert.deepEqual(j(st.enemies.find(e => e.key === 'defiasThug').eskills), [], 'no skills in Classic: only white swings');
-  const old = arena(['al_spy'], 36).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'an Alterac enemy keeps its skills');
+  const old = arena(['nightbaneWorgen'], 25).enemies[0]; assert.ok(!old.foe && old.eskills.length > 0, 'an enemy of no quest (test fights only) keeps its skills');
 });
 
 ok('Unit::CalculateSpellDamage: points at the caster level, clamped to the spell levels', () => {
@@ -581,6 +591,93 @@ ok('Dragonmaw Centurion: Shield Bash interrupts a channel and locks its school 6
 ok('Balgaras the Foul: his Voidwalker Minion (summoned out of the fight) is in the fight from the start', () => {
   const st = arena(['wt_balgaras'], 30, PARTY(30));
   assert.ok(st.enemies.some(x => x.key === 'wt_balgarasVoid' && x.foe && x.level === 30), 'voidwalker');
+});
+
+/* Alterac and the Deadmines (2026-12-22). */
+const FIVE = L => [['warrior', 'prot'], ['priest', 'holy'], ['mage', 'fire'], ['rogue', 'combat'], ['hunter', 'mm']].map(([cls, spec], i) => ({ cls, spec, level: L, main: !i, race: cls === 'hunter' ? 'dwarf' : 'human' }));
+const room = (key, seed) => { const st = B.createBattle({ encounter: key, level: 20, seed: seed || 7, party: green(FIVE(20)) }); st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); return st; };
+const hurt = (e, pct) => { e.maxHp = 1e9; e.hp = e.maxHp * pct / 100; };
+
+ok('Argus Shadow Mage: at 30% his spell list is taken away (CREATURE_SPELLS without a list) — no more Shadow Bolts, he fights hand to hand', () => {
+  const st = arena(['al_argus'], 38, PARTY(38)); foesOnly(st); st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); const e = st.enemies[0];
+  const bolt = DATA.enemies.al_argus.skills.find(s => s.via === 'list').spell;
+  assert.ok(turnsUntil(st, e, ev => !!ev0(ev, 'cs' + bolt), 4), 'Shadow Bolt before 30%');
+  hurt(e, 29); enemyTurn(st, e); assert.equal(e.foe.noList, true);
+  let blows = 0; for (let i = 0; i < 6; i++) { const ev = enemyTurn(st, e); assert.ok(!ev0(ev, 'cs' + bolt), 'no bolt after 30%'); blows += ev.filter(x => x.t === 'dmg' && x.src === e.id && x.auto).length; }
+  assert.ok(blows > 5, 'swings ' + blows);
+});
+
+ok('Crushridge Warmonger: an ogre of his fight dies (Crushridge Death 9144) — he goes into Enrage (8269) at once; a dead warmonger does not', () => {
+  const st = arena(['al_ogre', 'al_warmonger'], 38, PARTY(38)), [o, w] = st.enemies;
+  assert.ok(!w.effects.some(f => f.spell === 8269)); o.hp = 1; B.creatureSchools.damage(st, st.heroes[0], o, 1, { flat: 1e6, type: 'magic', school: 'holy' });
+  assert.ok(o.hp <= 0, 'the ogre died'); assert.ok(w.effects.some(f => f.spell === 8269), 'Enrage');
+});
+
+ok('Syndicate Sentry: Shield Wall — 75% less damage for 10 s', () => {
+  const st = arena(['al_sentry'], 36, PARTY(36)); foesOnly(st); const e = st.enemies[0], h = st.heroes[0]; st.rnd = () => 0.5;
+  const hit = () => B.creatureSchools.damage(st, h, e, 1, { flat: 1000, type: 'magic', school: 'holy', noCrit: true }), a = hit();
+  ES.apply(st, e, DATA.spells[15062], e, 15062); near(hit() / a, 0.25, 'shield wall', 0.01); assert.equal(e.effects.find(f => f.spell === 15062).sec, 10);
+});
+
+ok('Prowl: only the first blow of the fight is stronger, then it is gone', () => {
+  const st = arena(['hb_lion'], 32); foesOnly(st); st.heroes[0].hp = st.heroes[0].maxHp = 1e9; const e = st.enemies[0]; st.rnd = () => 0.5;
+  const f = e.effects.find(x => x.kind === 'fopener'); assert.ok(f && f.permanent, 'prowling at the pull');
+  const ev = turnsUntil(st, e, x => x.filter(y => y.t === 'dmg' && y.src === e.id && y.auto && y.amt).length >= 2, 6), d = ev.filter(y => y.t === 'dmg' && y.src === e.id && y.auto && y.amt);
+  near(d[0].amt / d[1].amt, 1 + f.amt, 'the first blow', 0.06); assert.ok(!e.effects.some(x => x.kind === 'fopener'));
+});
+
+ok('an aura without an end in Classic (duration -1) stays the whole fight: the Battle Stance of the Skeletal Warrior', () => {
+  const st = arena(['skeletalWarrior'], 28); sturdy(st); const e = st.enemies[0];
+  for (let i = 0; i < 5; i++) enemyTurn(st, e); assert.ok(e.effects.some(f => f.spell === 7165 && f.permanent));
+});
+
+ok("Sneed's Shredder: its death lets Sneed out (Eject Sneed), the fight goes on; Terrify is for a hero other than its target", () => {
+  const st = room('dm_sneed'), e = st.enemies[0]; e.hp = 1; B.creatureSchools.damage(st, st.heroes[0], e, 1, { flat: 1e6, type: 'magic', school: 'holy' });
+  assert.deepEqual(j(st.enemies.filter(x => x.hp > 0).map(x => x.key)), ['sneed']); assert.ok(!st.over); assert.ok(st.enemies.find(x => x.key === 'sneed').foe);
+  assert.equal(DATA.enemies.shredder.skills.find(s => DATA.spells[s.spell].name === 'Terrify').target, 'randomNotTop');
+});
+
+ok('Mr. Smite (boss_mr_smite of VMaNGOS): below 66% Stomp stuns everybody 10 s, 13 s without a blow at the chest, then two axes; below 33% the hammer', () => {
+  const st = room('dm_smite'), e = st.enemies[0]; e.maxHp = e.hp = 1e9; const blows = ev => ev.filter(x => x.t === 'dmg' && x.src === e.id && x.auto);
+  enemyTurn(st, e); assert.ok(!e.foe.swap && !e.foe.offhand);
+  hurt(e, 65); let ev = enemyTurn(st, e); assert.ok(ev0(ev, 'cs6432'), 'Stomp'); assert.equal(blows(ev).filter(x => x.at >= ev0(ev, 'cs6432').at).length, 0, 'no blow with the Stomp');
+  assert.ok(st.heroes.every(h => h.effects.some(f => f.kind === 'stun' && f.sec === 10)), 'ranged heroes too (45 yd)');
+  const at = e.foe.swap.end; near(at - ev0(ev, 'cs6432').at + t0(ev) - (e.foe.t), 13, 'pause', 0.11);
+  ev = enemyTurn(st, e); assert.equal(blows(ev).length, 0, 'at the chest'); assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs6440'), 3), 'two axes');
+  assert.ok(e.foe.offhand && e.effects.some(f => f.spell === 6440 && f.amt === 10)); assert.equal(e.phases[0].flag, 'cs6440'); assert.ok(e.flags.cs6440 && !e.flags.cs6436);
+  const two = blows(enemyTurn(st, e)).length; assert.ok(two >= 5, 'both hands in 6 s: ' + two);
+  hurt(e, 32); assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs6436'), 5), 'hammer');
+  assert.ok(!e.foe.offhand && !e.effects.some(f => f.spell === 6440) && e.effects.some(f => f.spell === 6436 && f.kind === 'dmgup' && f.amt === 50) && e.flags.cs6436);
+  assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs6435'), 6), 'Smite Slam with the hammer');
+  const s2 = room('dm_smite'), q = s2.enemies[0]; hurt(q, 20); assert.ok(turnsUntil(s2, q, x => !!ev0(x, 'cs6436'), 5), 'from 100% under 33%: the hammer at once'); assert.ok(!q.foe.offhand);
+});
+
+ok('A weapon in each hand (creature_equip_template of VMaNGOS): seven enemies strike with both, half damage 0.2 s later, +19% miss; the Argus Shadow Mage never gets his second sword', () => {
+  assert.deepEqual(Object.keys(DATA.enemies).filter(k => DATA.enemies[k].offhand).sort(), ['al_assassin', 'al_nagaz', 'redridgeDrudger', 'sneed', 'stalvan', 'vancleef', 'wt_dmraider']);
+  const st = arena(['redridgeDrudger'], 25); sturdy(st); const e = st.enemies[0]; assert.ok(e.foe.offhand && e.eskills.some(k => k.id === 'offhand'));
+  let ev = []; for (let i = 0; i < 400; i++) ev = ev.concat(enemyTurn(st, e).filter(x => x.t === 'dmg' && x.src === e.id && x.auto));
+  const main = ev.filter((x, i) => i % 2 === 0), off = ev.filter((x, i) => i % 2 === 1); assert.equal(main.length, off.length); off.forEach((x, i) => near(x.at - main[i].at, 0.2, 'delay', 1e-3));
+  const clean = a => { const h = a.filter(x => x.amt > 0 && !x.crit && !x.block && !x.crush); return h.reduce((q, x) => q + x.amt, 0) / h.length; };
+  near(clean(off) / clean(main), 0.5, 'half damage', 0.04); near(ev.filter(x => x.miss).length / ev.length, 0.24, '5% + 19% miss', 0.03);
+});
+
+ok('Captain Greenskin: Cleave hits his target and one more hero next to him; the harpoon poisons one minute', () => {
+  const st = room('dm_green'), e = st.enemies[0]; foesOnly(st); st.rnd = () => 0.5; e.near = '*'; e.approach = 0;
+  const before = st.heroes.map(h => h.hp); ES.apply(st, e, DATA.spells[5532], B.byId(st, st.heroes[0].id), 5532); assert.equal(st.heroes.filter((h, i) => h.hp < before[i]).length, 1, 'one target of the effect itself');
+  assert.equal(DATA.spells[5532].effects[0].chain, 2);
+  const cut = turnsUntil(st, e, x => !!ev0(x, 'cs5532'), 12), hit = new Set(cut.filter(x => x.t === 'dmg' && x.src === e.id && x.fx === DATA.spells[5532].nameRu).map(x => x.tgt)); assert.equal(hit.size, 2, 'two targets');
+  assert.ok(DATA.spells[5208].effects.some(x => x.type === 'dot' && x.secs === 60 && x.period === 10));
+});
+
+ok('Defias Pirate: his Companion may be there at the pull (70%) and gets his Attack (+50% attack speed, 15 s)', () => {
+  let with_ = 0; for (let seed = 1; seed <= 30; seed++) with_ += room('dm_green', seed).enemies.filter(x => x.key === 'pirateCompanion').length; assert.ok(with_ > 30 && with_ < 54, '2 pirates × 30 × 70%: ' + with_);
+  const st = room('dm_green', 7); foesOnly(st); const p = st.enemies.find(x => x.key === 'pirate' && st.enemies.some(y => y.summoner === x.id)), c = st.enemies.find(y => y.summoner === p.id);
+  assert.ok(turnsUntil(st, p, () => c.effects.some(f => f.spell === 7389 && f.kind === 'atkslow' && f.amt < 0), 2), 'Attack on the pet'); assert.ok(!p.effects.some(f => f.spell === 7389));
+});
+
+ok('Edwin VanCleef: two Defias Blackguards at 50% once, no pirates and no Backstab', () => {
+  const st = room('vancleef'), e = st.enemies[0]; e.maxHp = e.hp = 1e9; for (let i = 0; i < 3; i++) enemyTurn(st, e); assert.equal(st.enemies.length, 1);
+  hurt(e, 49); for (let i = 0; i < 4; i++) enemyTurn(st, e); assert.deepEqual(j(st.enemies.slice(1).map(x => x.key)), ['vcBlackguard', 'vcBlackguard']); assert.ok(e.flags.cs5200);
 });
 
 console.log('enemy skills (Classic) passed: ' + n);

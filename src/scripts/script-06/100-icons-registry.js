@@ -30,7 +30,8 @@
     garrick: 'achievement_character_human_male', morgan: 'achievement_character_human_male', defiasHenchman: 'achievement_character_human_male',
     koboldVermin: 'inv_misc_candle_01', koboldWorker: 'inv_misc_candle_01', koboldLaborer: 'inv_misc_candle_01', koboldTunneler: 'inv_misc_candle_01', koboldMiner: 'inv_misc_candle_01', goldtooth: 'inv_misc_candle_01',
     murloc: 'achievement_reputation_murlocoracle', murlocWarrior: 'achievement_reputation_murlocoracle', murlocNetter: 'achievement_reputation_murlocoracle', murlocOracle: 'achievement_reputation_murlocoracle', oldMurkEye: 'achievement_reputation_murlocoracle', murlocTidehunter: 'achievement_reputation_murlocoracle', murlocShorestriker: 'achievement_reputation_murlocoracle', murlocFlesheater: 'achievement_reputation_murlocoracle', murlocNightcrawler: 'achievement_reputation_murlocoracle', murlocTidecaller: 'achievement_reputation_murlocoracle', cookie: 'achievement_reputation_murlocoracle', bluegillRaider: 'achievement_reputation_murlocoracle',
-    watchman: 'achievement_boss_bazil_thredd',
+    watchman: 'achievement_boss_bazil_thredd', vcBlackguard: 'achievement_boss_bazil_thredd',
+    pirateCompanion: 'ability_eyeoftheowl', /* значок призыва 5172, как у суккуба Морганта */
     rhahkzor: 'achievement_reputation_ogre', splinterFistWarrior: 'achievement_reputation_ogre', al_mage: 'achievement_reputation_ogre', zzarcVul: 'achievement_reputation_ogre', gathIlzogg: 'achievement_reputation_ogre',
     shredder: 'inv_gizmo_02', harvester: 'inv_gizmo_02',
     sneed: 'inv_misc_gear_01',

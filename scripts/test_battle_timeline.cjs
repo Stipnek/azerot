@@ -75,7 +75,7 @@ ok('a hero turn: every action starts inside its 6 s (but a paladin seal right af
       const off = (e.at - start[cur]) / rate[cur], push = over[cur] / rate[cur]; acts++;
       if (off >= 6 - EPS && h.cls === 'paladin' && SEALS.includes(e.skill) && prev[cur] && prev[cur].skill === 'judgement' && off < 6 + 1.5 + EPS) seals++;
       else assert.ok(off - push < 6 - EPS, h.cls + ' ' + e.skill + ' starts at ' + off + ' (pushed by ' + push + ')');
-      if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * B.castSeconds(h, e.skill) + EPS, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + B.castSeconds(h, e.skill) + ' rate ' + rate[cur]); }
+      if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * B.castSeconds(h, e.skill) + 2e-3 /* the stamps are rounded to 1 ms (battleStamp, 125) */, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + B.castSeconds(h, e.skill) + ' rate ' + rate[cur]); }
       prev[cur] = e;
     }
   }
@@ -94,14 +94,16 @@ ok('a cast of X seconds: the effect comes X seconds after the start (Fireball, F
 });
 
 ok('channel ticks: each at its own second of the channel, every duration / ticks (Arcane Missiles, Blizzard, Mind Flay, Drain Life…)', () => {
-  const seen = {};
+  const seen = {}; let pushed = 0;
   for (const { st, rows } of battles) {
-    const rate = {};
+    const rate = {}, last = {}, over = {};
     rows.forEach((r, i) => {
-      if (r.e.t === 'turn') rate[r.e.id] = r.rate;
+      if (r.e.t === 'turn') { rate[r.e.id] = r.rate; over[r.e.id] = (last[r.e.id] || 0) - r.e.at > EPS; }
+      const who = r.e.chan ? r.e.src : r.acted && (r.e.src === r.cur || r.e.id === r.cur) ? r.cur : null; if (who) last[who] = Math.max(last[who] || 0, r.e.at);
       const c = r.e; if (c.t !== 'chan') return;
       const h = st.heroes.find(x => x.id === c.id), endRow = rows.slice(i + 1).find(x => x.e.t === 'chanEnd' && x.e.id === c.id);
       if (!h || !endRow || endRow.e.cut || c.left < c.dur - EPS || Math.abs(rate[c.id] - 1) > 1e-9) return; /* whole channels of a hero at its own speed */
+      if (over[c.id]) { pushed++; return; } /* the previous channel's tick was shown ahead in an enemy turn, then that enemy's hits cut the channel: the stamps of this turn start after that tick (heroSec, 125), the channel end is counted from the turn start */
       const n = B.chanTicks(h, c.skill);
       near(c.end - c.at, c.dur, c.skill + ' channel end');
       const ticks = [...new Set(rows.slice(i + 1, rows.indexOf(endRow)).filter(x => x.e.chan === c.skill && x.e.src === c.id).map(x => x.e.at))];
@@ -124,7 +126,7 @@ ok('blows of enemies on the old skills and pet actions are stamped at the start 
       near(e.at, start[cur], u.name + ' ' + e.t); n2++;
     }
   }
-  assert.ok(n2 > 1500, String(n2));
+  assert.ok(n2 > 800, String(n2)); /* sample size: only pets and the enemies of dw_nightwatch without Classic skills are left (Deadmines Classic since 2026-12-22) */
 });
 
 console.log(n + ' checks passed');
