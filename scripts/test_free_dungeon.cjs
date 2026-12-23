@@ -4,7 +4,7 @@ let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
 const engine={module:{exports:{}}};vm.runInNewContext(require('./lib_engine_load.cjs').source('src/scripts/script-05.txt'),engine,{timeout:15000});const B=engine.module.exports;
 function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a,start);return source.slice(a,b);}
-const code=section('  const dungeonRoomReceipts','  function beginBattle(')+section('  function giveXp(','  /* Новый уровень')+section('  function questRewardEncounter(','  function turnIn(');
+const code=section('  const gearItems=','  function equipmentStats(')+section('  const dungeonRoomReceipts','  function beginBattle(')+section('  function giveXp(','  /* Новый уровень')+section('  function questRewardEncounter(','  function turnIn(');
 function fixture(status=3){
  const key='dungeon:deadmines',hero={q:{[key]:status},hxp:{me:B.xpAt(20),g1:0,g2:B.xpAt(30)}},events={begins:[],travel:[],saved:[],buttons:[]},nodes={battle:{hidden:true}};
  const q={k:key,d:'entrance',rep:true};

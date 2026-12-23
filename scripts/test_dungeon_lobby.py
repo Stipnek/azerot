@@ -32,7 +32,10 @@ try:
             assert '6 основных боёв' in lobby.inner_text()
             assert lobby.locator('[data-dm-bosses] li').count()==7
             assert lobby.locator('[data-dm-loot] details').count()==7
-            assert lobby.locator('[data-dm-loot] p').count()==21
+            assert lobby.locator('[data-dm-loot] p').count()==57  # LOOT-03: every item of the Classic tables by room (6+10+6+8+7+8+12)
+            text=lobby.locator('[data-dm-loot]').text_content()
+            assert "Молот Рак'Зора" in text and 'Шанс 95%' in text, text[:300]
+            assert lobby.locator('[data-dm-loot] img.az-item-icon').count()==57
             lobby.locator('[data-dm-add]').click()
             picker=page.locator('.compbag-pick[open]')
             picker.locator('[data-candidate="gpriest"]').click()

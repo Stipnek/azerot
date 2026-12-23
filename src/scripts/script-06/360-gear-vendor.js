@@ -52,7 +52,7 @@
   /* Строки подсказки вещи (как GameTooltip WoW): [текст, класс]. Для вещей Classic — questLootLines (LOOT-01). */
   function azGearTipLines(h,item){
     if(item.classic)return questLootLines(h,item);
-    const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType||String(item.questProfile||'').split(':')[0]];
+    const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
     const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
     out.push([item.label+'\t'+(material||weapon||''),canEquipQuestGear(h,item)?'':'r']);
     if(item.armorFlat)out.push(['Броня: '+item.armorFlat,'']);
@@ -168,12 +168,12 @@
       /* Владелец 2026-12-09: тап вне окошка товара (и вне ячейки товара) закрывает окошко. */
       vendorDialog.addEventListener('click',function(ev){if(vendorTip!==null&&!(ev.target.closest&&ev.target.closest('.az-mf-tip,.az-mf-slot'))){vendorTip=null;vendorRender(vendorDialog.querySelector('.az-mf-status')?.textContent||'');}});
       window.addEventListener('resize',function(){if(vendorDialog.open)vendorFit();});}
-    vendorRender('');if(!vendorDialog.open)vendorDialog.showModal();
+    if(!vendorDialog.open)vendorDialog.showModal();vendorRender('');
   }
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
-  const VENDOR_PRICES = { stone: 100, items: { 57001: 40, 1433: 120, 1427: 100 } };
-  function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; const item = gearItems.find(function (entry) { return entry.id === id && entry.vendorGear && !entry.noDamage; }); return item && Number.isSafeInteger(item.vendorPrice) ? item.vendorPrice : 0; }
+  const VENDOR_PRICES = { stone: 100, items: { 1433: 120, 1427: 100 } };
+  function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; return 0; }
   function vendorFailure(message) { return { ok: false, message: message }; }
   function finishVendorPurchase() {
     let persisted = false;
@@ -231,7 +231,7 @@
   function vendorTipHtml(hero, row) {
     const item = row.item, lv = hLevel('me'), out = ['<b style="color:' + esc(row.color) + '">' + esc(row.name) + '</b>'];
     if (!item) { out.push('<span>Призыв героя в таверне.</span>', '<span class="g">Количество: ' + row.stones + '</span>'); return out.join(''); }
-    const material = { cloth: 'Ткань', leather: 'Кожа', mail: 'Кольчуга', plate: 'Латы' }[item.armorType || (item.questProfile || '').split(':')[0]], weapon = item.weaponType && B.WEAPON_TYPES ? B.WEAPON_TYPES[item.weaponType] : '';
+    const material = { cloth: 'Ткань', leather: 'Кожа', mail: 'Кольчуга', plate: 'Латы' }[item.armorType], weapon = item.weaponType && B.WEAPON_TYPES ? B.WEAPON_TYPES[item.weaponType] : '';
     const worn = gearItemIn(hero, gearDefaultKey(hero, item)); /* SLOT-01: вещь в ячейке, куда ляжет покупка */
     if (item.classic) for (const pair of questLootLines(hero, item)) out.push('<span' + (pair[1] === 'r' ? ' class="r"' : pair[1] === 'g' ? ' class="g"' : '') + '>' + esc(pair[0]) + '</span>'); /* LOOT-01 */
     else {
@@ -273,6 +273,8 @@
       btn.onclick = function () { vendorTip = vendorTip === row.key ? null : row.key; vendorQty = 0; vendorRender(''); };
       cell.innerHTML = '<span class="az-mf-name" style="color:' + esc(row.color) + '">' + esc(row.name) + '</span><span class="az-mf-price">' + moneyHtml(row.price) + '</span>';
       cell.prepend(btn); grid.append(cell);
+      const nm = cell.querySelector('.az-mf-name'); /* длинное название Classic: шрифт меньше, пока строки не влезут в поле */
+      for (let px = 10; px >= 8 && nm.scrollHeight > nm.clientHeight; px--) nm.style.fontSize = px + 'px';
       if (vendorTip === row.key) {
         const tip = document.createElement('div'); tip.className = 'az-mf-tip'; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-label', row.name);
         tip.innerHTML = vendorTipHtml(hero, row);

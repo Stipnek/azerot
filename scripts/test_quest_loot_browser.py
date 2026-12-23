@@ -35,7 +35,7 @@ hook = r'''
 html = html.replace(anchor, hook + anchor, 1)
 hero = {'id': 'loot-browser', 'name': 'Проверка наград', 'race': 'human', 'cls': 'mage', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 0}, 'party': ['me'],
         'specs': {'me': 'fire'}, 'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire',
-        'onboarding': False, 'intro': {'elwynn': 1, 'duskwood': 1}, 'items': {'932011': 1}, 'gear': {'offhand': 932011}, 'money': 0}
+        'onboarding': False, 'intro': {'elwynn': 1, 'duskwood': 1}, 'items': {'2562': 1}, 'gear': {'offhand': 2562}, 'money': 0}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)

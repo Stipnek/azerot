@@ -4,15 +4,30 @@
       text: 'Шесть боссов подряд, ХП и мана переносятся, отдохнуть можно один раз',
       tip: 'Мана отряда расходуется на весь забег. После каждого босса можно идти дальше, отдохнуть или выйти с лутом.' },
   };
-  const LOOT = {
-    dm_rhahk: ["Rhahk'Zor's Hammer", 'Rockslicer', 'Ogre Loincloth'],
-    dm_sneed: ['Buzz Saw', 'Buzzer Blade', 'Taskmaster Axe', 'Gold-flecked Gloves', 'Bandsaw Wristbands'],
-    dm_gilnid: ['Lavishly Jeweled Ring', 'Smelting Pants', 'Goblin Hammer'],
-    dm_smite: ["Smite's Mighty Hammer", "Smite's Reaver", "Thief's Blade", 'First Mate Band'],
-    dm_green: ['Impaling Harpoon', 'Emberstone Staff', 'Blackened Defias Belt'],
-    vancleef: ['Cruel Barb', 'Cape of the Brotherhood', 'Blackened Defias Armor', "Corsair's Overshirt"],
-    dm_cookie: ["Cookie's Tenderizer", "Cookie's Stirring Rod", "Lookie's Spyglass"]
-  };
+  /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
+  const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;
+  /* Бросок таблицы по правилам сервера (LootTemplate::Process, LootMgr.cpp): у каждой строки и ссылки свой бросок, из группы — не больше одной вещи.
+     Возвращает [[id вещи, количество]]. */
+  function rollLootTable(table, rnd) {
+    const out = [], add = function (row) { out.push([row[0], row[2] + Math.floor(rnd() * (row[3] - row[2] + 1))]); };
+    (table.rows || []).forEach(function (row) { if (rnd() * 100 < row[1]) add(row); });
+    (table.refs || []).forEach(function (ref) { if (rnd() * 100 < ref[0]) for (let n = 0; n < ref[1]; n++) out.push.apply(out, rollLootTable(ref[2], rnd)); });
+    (table.groups || []).forEach(function (group) {
+      let roll = rnd() * 100;
+      const row = group.find(function (r) { roll -= r[1]; return roll < 0; });
+      if (row) add(row);
+    });
+    return out;
+  }
+  /* Добыча комнаты: вещи и деньги каждого босса отдельно (Крошилка и Снид — два существа). */
+  function rollRoomLoot(key, rnd) {
+    const out = { items: [], money: 0 };
+    (DUNGEON_LOOT[key] || []).forEach(function (boss) {
+      out.items.push.apply(out.items, rollLootTable(boss.loot, rnd));
+      out.money += boss.gold[0] + Math.floor(rnd() * (boss.gold[1] - boss.gold[0] + 1));
+    });
+    return out;
+  }
 
   const RECOVERY = { hp: 0.4, mana: 0.8 };
   const RESTAT = { hp: 0.6, mana: 0.5 };
@@ -27,11 +42,12 @@
   }
   function endRoom(run, st) {
     const key = roomKey(run);
+    let drop = null;
     if (st.result === 'win') {
       run.kills++;
       run.xp += xpFor(run.level, ENCOUNTERS[key]);
-      const table = LOOT[key] || [];
-      if (table.length) run.loot.push({ room: key, item: table[Math.floor(run.rnd() * table.length)] });
+      drop = rollRoomLoot(key, run.rnd);
+      drop.items.forEach(function (d) { run.loot.push({ room: key, itemId: d[0], count: d[1] }); });
       const rc = RECOVERY;
       st.heroes.forEach(function (h) { const ls = (h.effects || []).find(function (f) { return f.kind === 'laststand'; }); if (ls) { lastStandOff(h, ls); h.effects = h.effects.filter(function (f) { return f !== ls; }); } }); /* Последний рубеж спадает до следующей комнаты */
       run.carry = st.heroes.map(function (h) {
@@ -43,6 +59,7 @@
     } else {
       run.state = 'wipe';
     }
+    return drop; /* добыча победы: { items, money }; поражение — null */
   }
   function runStatus(run) {
     const c = run.carry || [];

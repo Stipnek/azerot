@@ -1,0 +1,1578 @@
+{
+ "source": {
+  "dump": {
+   "repo": "https://github.com/brotalnia/database",
+   "commit": "fc4af48",
+   "file": "world_full_14_june_2021.7z",
+   "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"
+  },
+  "core": {
+   "repo": "https://github.com/vmangos/core",
+   "commit": "6ac8a74",
+   "migrations": "sql/migrations/*_world.sql",
+   "server": "src/game/LootMgr.cpp"
+  },
+  "items": "https://nether.wowhead.com/classic/tooltip/item/{id}?dataEnv=4&locale={loc}",
+  "retrieved": "2026-12-23"
+ },
+ "creatures": {
+  "vancleef": {
+   "entry": 639,
+   "name": "Edwin VanCleef",
+   "gold": [
+    51,
+    421
+   ],
+   "rows": [
+    {
+     "item": 414,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 2874,
+     "chance": 100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 3
+    },
+    {
+     "item": 3637,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30065,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30065,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "shredder": {
+   "entry": 642,
+   "name": "Sneed's Shredder",
+   "gold": [
+    159,
+    262
+   ],
+   "rows": [
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2287,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 4359,
+     "chance": 2.0,
+     "group": 0,
+     "min": 1,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 4364,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 7365,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30066,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30066,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "sneed": {
+   "entry": 643,
+   "name": "Sneed",
+   "gold": [
+    14,
+    144
+   ],
+   "rows": [
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2287,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 30067,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30067,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "rhahkzor": {
+   "entry": 644,
+   "name": "Rhahk'Zor",
+   "gold": [
+    108,
+    298
+   ],
+   "rows": [
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2287,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 14166,
+     "chance": 0.28466,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 14173,
+     "chance": 0.168687,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30068,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30068,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "cookie": {
+   "entry": 645,
+   "name": "Cookie",
+   "gold": [
+    58,
+    212
+   ],
+   "rows": [
+    {
+     "item": 730,
+     "chance": 30.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1738,
+     "chance": 0.222469,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 5523,
+     "chance": 30.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5784,
+     "chance": 15.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6289,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 8490,
+     "chance": 15.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 17057,
+     "chance": 20.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30069,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30069,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "smite": {
+   "entry": 646,
+   "name": "Mr. Smite",
+   "gold": [
+    69,
+    267
+   ],
+   "rows": [
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1793,
+     "chance": 0.265554,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 4541,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30070,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30070,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "greenskin": {
+   "entry": 647,
+   "name": "Captain Greenskin",
+   "gold": [
+    76,
+    212
+   ],
+   "rows": [
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2287,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 30071,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30071,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "gilnid": {
+   "entry": 1763,
+   "name": "Gilnid",
+   "gold": [
+    76,
+    217
+   ],
+   "rows": [
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2287,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 30102,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30102,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  }
+ },
+ "references": {
+  "30065": [
+   {
+    "item": 5191,
+    "chance": 20.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5193,
+    "chance": 30.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5202,
+    "chance": 30.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 10399,
+    "chance": 20.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30066": [
+   {
+    "item": 1937,
+    "chance": 10.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 2169,
+    "chance": 90.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30067": [
+   {
+    "item": 5194,
+    "chance": 35.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5195,
+    "chance": 65.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30068": [
+   {
+    "item": 872,
+    "chance": 5.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5187,
+    "chance": 95.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30069": [
+   {
+    "item": 5197,
+    "chance": 65.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5198,
+    "chance": 35.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30070": [
+   {
+    "item": 5192,
+    "chance": 40.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5196,
+    "chance": 40.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 7230,
+    "chance": 20.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30071": [
+   {
+    "item": 5200,
+    "chance": 30.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5201,
+    "chance": 40.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 10403,
+    "chance": 30.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30102": [
+   {
+    "item": 1156,
+    "chance": 45.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5199,
+    "chance": 55.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ]
+ },
+ "items": {
+  "414": {
+   "name": "Даларанский острый сыр",
+   "quality": 1,
+   "icon": "inv_misc_food_39",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 243.6 ед. здоровья за 21 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 6,
+   "englishName": "Dalaran Sharp",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 5,
+    "sellPrice": 6
+   }
+  },
+  "730": {
+   "name": "Глаз мурлока",
+   "quality": 1,
+   "icon": "inv_misc_eye_01",
+   "stack": 10,
+   "sellPrice": 16,
+   "englishName": "Murloc Eye",
+   "server": {
+    "quality": 1,
+    "sellPrice": 16
+   }
+  },
+  "872": {
+   "name": "Камнерез",
+   "quality": 2,
+   "icon": "inv_throwingaxe_01",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "axe2h",
+   "strength": 7,
+   "dmg": [
+    36,
+    55
+   ],
+   "speed": 3.3,
+   "requiredLevel": 16,
+   "bind": "pickup",
+   "sellPrice": 2011,
+   "englishName": "Rockslicer",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 16,
+    "sellPrice": 2011,
+    "speed": 3.3,
+    "dmg": [
+     36,
+     55
+    ],
+    "strength": 7
+   }
+  },
+  "1156": {
+   "name": "Щедро изукрашенное кольцо",
+   "quality": 3,
+   "icon": "inv_jewelry_ring_09",
+   "invType": "finger",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "agility": 2,
+   "intellect": 6,
+   "requiredLevel": 17,
+   "bind": "pickup",
+   "sellPrice": 812,
+   "englishName": "Lavishly Jeweled Ring",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 17,
+    "sellPrice": 812,
+    "agility": 2,
+    "intellect": 6
+   }
+  },
+  "1179": {
+   "name": "Ледяное молоко",
+   "quality": 1,
+   "icon": "inv_drink_milk_01",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполнение 436.8 ед. маны за 21 сек. Действие эффекта прерывается, если персонаж встает с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 6,
+   "englishName": "Ice Cold Milk",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 5,
+    "sellPrice": 6
+   }
+  },
+  "1738": {
+   "name": "Шнурованный кольчужный пояс",
+   "quality": 0,
+   "icon": "inv_belt_06",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 83,
+   "requiredLevel": 14,
+   "sellPrice": 147,
+   "englishName": "Laced Mail Belt",
+   "server": {
+    "quality": 0,
+    "requiredLevel": 14,
+    "sellPrice": 147,
+    "armor": 83
+   }
+  },
+  "1793": {
+   "name": "Заплатанные кожаные наплечные щитки",
+   "quality": 0,
+   "icon": "inv_shoulder_06",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 52,
+   "requiredLevel": 15,
+   "sellPrice": 207,
+   "englishName": "Patched Leather Shoulderpads",
+   "server": {
+    "quality": 0,
+    "requiredLevel": 15,
+    "sellPrice": 207,
+    "armor": 52
+   }
+  },
+  "1937": {
+   "name": "Свисторез",
+   "quality": 2,
+   "icon": "inv_sword_24",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "agility": 2,
+   "strength": 2,
+   "dmg": [
+    17,
+    33
+   ],
+   "speed": 2.4,
+   "requiredLevel": 16,
+   "bind": "pickup",
+   "sellPrice": 1700,
+   "englishName": "Buzz Saw",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 16,
+    "sellPrice": 1700,
+    "speed": 2.4,
+    "dmg": [
+     17,
+     33
+    ],
+    "agility": 2,
+    "strength": 2
+   }
+  },
+  "2169": {
+   "name": "Шип-клинок",
+   "quality": 1,
+   "icon": "inv_weapon_shortblade_05",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "dmg": [
+    10,
+    19
+   ],
+   "speed": 1.5,
+   "requiredLevel": 16,
+   "sellPrice": 943,
+   "englishName": "Buzzer Blade",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 16,
+    "sellPrice": 943,
+    "speed": 1.5,
+    "dmg": [
+     10,
+     19
+    ]
+   }
+  },
+  "2287": {
+   "name": "Окорок",
+   "quality": 1,
+   "icon": "inv_misc_food_18",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 243.6 ед. здоровья за 21 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 6,
+   "englishName": "Haunch of Meat",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 5,
+    "sellPrice": 6
+   }
+  },
+  "2589": {
+   "name": "Льняной материал",
+   "quality": 1,
+   "icon": "inv_fabric_linen_01",
+   "stack": 20,
+   "sellPrice": 13,
+   "englishName": "Linen Cloth",
+   "server": {
+    "quality": 1,
+    "sellPrice": 13
+   }
+  },
+  "2592": {
+   "name": "Шерсть",
+   "quality": 1,
+   "icon": "inv_fabric_wool_01",
+   "stack": 20,
+   "sellPrice": 33,
+   "englishName": "Wool Cloth",
+   "server": {
+    "quality": 1,
+    "sellPrice": 33
+   }
+  },
+  "2874": {
+   "name": "Неотосланное письмо",
+   "quality": 1,
+   "icon": "inv_letter_15",
+   "requiredLevel": 16,
+   "flavor": "Письмо найдено на теле Эдвина ван Клифа.",
+   "bind": "pickup",
+   "englishName": "An Unsent Letter",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 16,
+    "startQuest": 373
+   }
+  },
+  "3637": {
+   "name": "Голова ван Клифа",
+   "quality": 1,
+   "icon": "inv_misc_head_human_01",
+   "questItem": true,
+   "englishName": "Head of VanCleef",
+   "server": {
+    "quality": 1
+   }
+  },
+  "4359": {
+   "name": "Горсть медных винтов",
+   "quality": 1,
+   "icon": "inv_misc_gear_06",
+   "stack": 10,
+   "sellPrice": 12,
+   "englishName": "Handful of Copper Bolts",
+   "server": {
+    "quality": 1,
+    "sellPrice": 12
+   }
+  },
+  "4364": {
+   "name": "Низкосортное взрывчатое вещество",
+   "quality": 1,
+   "icon": "inv_misc_dust_02",
+   "stack": 20,
+   "sellPrice": 12,
+   "englishName": "Coarse Blasting Powder",
+   "server": {
+    "quality": 1,
+    "sellPrice": 12
+   }
+  },
+  "4541": {
+   "name": "Свежевыпеченный хлеб",
+   "quality": 1,
+   "icon": "inv_misc_food_12",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 243.6 ед. здоровья за 21 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 6,
+   "englishName": "Freshly Baked Bread",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 5,
+    "sellPrice": 6
+   }
+  },
+  "5187": {
+   "name": "Молот Рак'Зора",
+   "quality": 1,
+   "icon": "inv_hammer_09",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "dmg": [
+    30,
+    46
+   ],
+   "speed": 3.2,
+   "requiredLevel": 15,
+   "sellPrice": 1081,
+   "englishName": "Rhahk'Zor's Hammer",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 1081,
+    "speed": 3.2,
+    "dmg": [
+     30,
+     46
+    ]
+   }
+  },
+  "5191": {
+   "name": "Жестокая колючка",
+   "quality": 3,
+   "icon": "inv_sword_24",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "dmg": [
+    30,
+    57
+   ],
+   "speed": 2.8,
+   "requiredLevel": 19,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличивает силу атаки на 12."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 2964,
+   "englishName": "Cruel Barb",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 19,
+    "sellPrice": 2964,
+    "speed": 2.8,
+    "dmg": [
+     30,
+     57
+    ]
+   }
+  },
+  "5192": {
+   "name": "Клинок вора",
+   "quality": 2,
+   "icon": "inv_sword_24",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "agility": 3,
+   "dmg": [
+    13,
+    25
+   ],
+   "speed": 1.7,
+   "requiredLevel": 17,
+   "bind": "pickup",
+   "sellPrice": 1803,
+   "englishName": "Thief's Blade",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 17,
+    "sellPrice": 1803,
+    "speed": 1.7,
+    "dmg": [
+     13,
+     25
+    ],
+    "agility": 3
+   }
+  },
+  "5193": {
+   "name": "Накидка братства",
+   "quality": 3,
+   "icon": "inv_misc_cape_08",
+   "invType": "back",
+   "armor": 21,
+   "agility": 6,
+   "stamina": 3,
+   "requiredLevel": 20,
+   "bind": "pickup",
+   "sellPrice": 940,
+   "englishName": "Cape of the Brotherhood",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 20,
+    "sellPrice": 940,
+    "armor": 21,
+    "agility": 6,
+    "stamina": 3
+   }
+  },
+  "5194": {
+   "name": "Топор десятника",
+   "quality": 3,
+   "icon": "inv_throwingaxe_06",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "axe2h",
+   "spirit": 8,
+   "stamina": 8,
+   "dmg": [
+    42,
+    64
+   ],
+   "speed": 2.7,
+   "requiredLevel": 18,
+   "bind": "pickup",
+   "sellPrice": 3079,
+   "englishName": "Taskmaster Axe",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 18,
+    "sellPrice": 3079,
+    "speed": 2.7,
+    "dmg": [
+     42,
+     64
+    ],
+    "spirit": 8,
+    "stamina": 8
+   }
+  },
+  "5195": {
+   "name": "Перчатки в золотую крапинку",
+   "quality": 2,
+   "icon": "inv_gauntlets_23",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 22,
+   "strength": 4,
+   "intellect": 3,
+   "requiredLevel": 17,
+   "bind": "pickup",
+   "sellPrice": 364,
+   "englishName": "Gold-flecked Gloves",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 17,
+    "sellPrice": 364,
+    "armor": 22,
+    "strength": 4,
+    "intellect": 3
+   }
+  },
+  "5196": {
+   "name": "Разрушитель Ударра",
+   "quality": 2,
+   "icon": "inv_axe_22",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "axe",
+   "strength": 2,
+   "spirit": 1,
+   "stamina": 1,
+   "dmg": [
+    14,
+    28
+   ],
+   "speed": 1.9,
+   "requiredLevel": 17,
+   "bind": "pickup",
+   "sellPrice": 1830,
+   "englishName": "Smite's Reaver",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 17,
+    "sellPrice": 1830,
+    "speed": 1.9,
+    "dmg": [
+     14,
+     28
+    ],
+    "strength": 2,
+    "spirit": 1,
+    "stamina": 1
+   }
+  },
+  "5197": {
+   "name": "Скалка Пирожка",
+   "quality": 2,
+   "icon": "inv_fabric_silk_02",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "strength": 3,
+   "dmg": [
+    20,
+    39
+   ],
+   "speed": 2.8,
+   "requiredLevel": 16,
+   "bind": "pickup",
+   "sellPrice": 1597,
+   "englishName": "Cookie's Tenderizer",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 16,
+    "sellPrice": 1597,
+    "speed": 2.8,
+    "dmg": [
+     20,
+     39
+    ],
+    "strength": 3
+   }
+  },
+  "5198": {
+   "name": "Мешалка повара",
+   "quality": 3,
+   "icon": "inv_staff_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    20,
+    38
+   ],
+   "speed": 1.3,
+   "requiredLevel": 17,
+   "bind": "pickup",
+   "sellPrice": 1660,
+   "englishName": "Cookie's Stirring Rod",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 17,
+    "sellPrice": 1660,
+    "speed": 1.3,
+    "dmg": [
+     20,
+     38
+    ]
+   }
+  },
+  "5199": {
+   "name": "Штаны плавильщика",
+   "quality": 2,
+   "icon": "inv_pants_02",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 69,
+   "spirit": 4,
+   "stamina": 5,
+   "requiredLevel": 16,
+   "bind": "pickup",
+   "sellPrice": 804,
+   "englishName": "Smelting Pants",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 16,
+    "sellPrice": 804,
+    "armor": 69,
+    "stamina": 5,
+    "spirit": 4
+   }
+  },
+  "5200": {
+   "name": "Пронзающий гарпун",
+   "quality": 2,
+   "icon": "inv_spear_07",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "polearm",
+   "agility": 7,
+   "dmg": [
+    27,
+    42
+   ],
+   "speed": 2.4,
+   "requiredLevel": 20,
+   "bind": "pickup",
+   "sellPrice": 2323,
+   "englishName": "Impaling Harpoon",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 20,
+    "sellPrice": 2323,
+    "speed": 2.4,
+    "dmg": [
+     27,
+     42
+    ],
+    "agility": 7
+   }
+  },
+  "5201": {
+   "name": "Углекаменный посох",
+   "quality": 3,
+   "icon": "inv_staff_13",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "intellect": 8,
+   "spirit": 5,
+   "stamina": 5,
+   "dmg": [
+    47,
+    71
+   ],
+   "speed": 3.0,
+   "requiredLevel": 18,
+   "bind": "pickup",
+   "sellPrice": 3161,
+   "englishName": "Emberstone Staff",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 18,
+    "sellPrice": 3161,
+    "speed": 3.0,
+    "dmg": [
+     47,
+     71
+    ],
+    "spirit": 5,
+    "stamina": 5,
+    "intellect": 8
+   }
+  },
+  "5202": {
+   "name": "Верхняя рубашка корсара",
+   "quality": 3,
+   "icon": "inv_shirt_08",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 42,
+   "spirit": 11,
+   "stamina": 5,
+   "requiredLevel": 19,
+   "bind": "pickup",
+   "sellPrice": 1147,
+   "englishName": "Corsair's Overshirt",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 19,
+    "sellPrice": 1147,
+    "armor": 42,
+    "spirit": 11,
+    "stamina": 5
+   }
+  },
+  "5523": {
+   "name": "Небольшой сушеный моллюск",
+   "quality": 1,
+   "icon": "inv_misc_shell_01",
+   "sellPrice": 15,
+   "englishName": "Small Barnacled Clam",
+   "server": {
+    "quality": 1,
+    "sellPrice": 15
+   }
+  },
+  "5784": {
+   "name": "Склизкая чешуя мурлока",
+   "quality": 1,
+   "icon": "inv_misc_monsterscales_02",
+   "stack": 10,
+   "sellPrice": 75,
+   "englishName": "Slimy Murloc Scale",
+   "server": {
+    "quality": 1,
+    "sellPrice": 75
+   }
+  },
+  "6289": {
+   "name": "Сырой илистый луциан",
+   "quality": 1,
+   "icon": "inv_misc_fish_32",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 1,
+   "englishName": "Raw Longjaw Mud Snapper",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 5,
+    "sellPrice": 1
+   }
+  },
+  "7230": {
+   "name": "Грозный молот Ударра",
+   "quality": 3,
+   "icon": "inv_hammer_09",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "agility": 4,
+   "strength": 11,
+   "dmg": [
+    55,
+    83
+   ],
+   "speed": 3.5,
+   "requiredLevel": 18,
+   "bind": "pickup",
+   "sellPrice": 3103,
+   "englishName": "Smite's Mighty Hammer",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 18,
+    "sellPrice": 3103,
+    "speed": 3.5,
+    "dmg": [
+     55,
+     83
+    ],
+    "strength": 11,
+    "agility": 4
+   }
+  },
+  "7365": {
+   "name": "Зубчатый спрек-механизм гномов",
+   "quality": 1,
+   "icon": "inv_gizmo_01",
+   "questItem": true,
+   "englishName": "Gnoam Sprecklesprocket",
+   "server": {
+    "quality": 1
+   }
+  },
+  "8490": {
+   "name": "Кошачья клетка (сиамская кошка)",
+   "quality": 1,
+   "icon": "inv_box_petcarrier_01",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Призыв и освобождение белого котенка по щелчку правой кнопкой мыши."
+    }
+   ],
+   "sellPrice": 1500,
+   "englishName": "Cat Carrier (Siamese)",
+   "server": {
+    "quality": 1,
+    "sellPrice": 1500
+   }
+  },
+  "10399": {
+   "name": "Черненая броня Братства Справедливости",
+   "quality": 3,
+   "icon": "inv_chest_leather_08",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 92,
+   "agility": 3,
+   "strength": 4,
+   "stamina": 11,
+   "requiredLevel": 19,
+   "bind": "pickup",
+   "sellPrice": 1467,
+   "englishName": "Blackened Defias Armor",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 19,
+    "sellPrice": 1467,
+    "armor": 92,
+    "stamina": 11,
+    "agility": 3,
+    "strength": 4
+   }
+  },
+  "10403": {
+   "name": "Черненый пояс Братства Справедливости",
+   "quality": 2,
+   "icon": "inv_belt_26",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 45,
+   "strength": 5,
+   "requiredLevel": 17,
+   "bind": "equip",
+   "sellPrice": 451,
+   "englishName": "Blackened Defias Belt",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 17,
+    "sellPrice": 451,
+    "armor": 45,
+    "strength": 5
+   }
+  },
+  "14166": {
+   "name": "Наручи пирата",
+   "quality": 2,
+   "icon": "inv_bracer_12",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 14,
+   "requiredLevel": 14,
+   "bind": "equip",
+   "sellPrice": 238,
+   "englishName": "Buccaneer's Bracers",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 14,
+    "sellPrice": 238,
+    "armor": 14,
+    "randomProperty": 1045
+   }
+  },
+  "14173": {
+   "name": "Пиратский шнурованный ремень",
+   "quality": 2,
+   "icon": "inv_belt_22",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 19,
+   "requiredLevel": 15,
+   "bind": "equip",
+   "sellPrice": 281,
+   "englishName": "Buccaneer's Cord",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 15,
+    "sellPrice": 281,
+    "armor": 19,
+    "randomProperty": 877
+   }
+  },
+  "17057": {
+   "name": "Блестящая рыбья чешуя",
+   "quality": 1,
+   "icon": "inv_misc_monsterscales_08",
+   "stack": 20,
+   "sellPrice": 7,
+   "englishName": "Shiny Fish Scales",
+   "server": {
+    "quality": 1,
+    "sellPrice": 7
+   }
+  }
+ }
+}

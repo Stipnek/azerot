@@ -5,7 +5,7 @@ const source = require('./lib_engine_load.cjs').source('src/scripts/script-06.tx
 new vm.Script(source);
 // The helper as the game runs it: the receipt map and creditBattleCoins / battleCoinsHtml (everything up to finish()).
 function slice(start, end) { const a = source.indexOf(start), b = source.indexOf(end, a); assert.ok(a >= 0 && b > a && source.indexOf(start, a + 1) < 0, start); return source.slice(a, b); }
-const helper = slice('  const battleCoinReceipts = new WeakMap();', '\n') + '\n' + slice('  function creditBattleCoins(state) {', '  function finish() {');
+const helper = slice('  const battleCoinReceipts = new WeakMap();', '\n') + '\n' + slice('  function creditBattleCoins(state, dungeon) {', '  function finish() {');
 function fixture() {
   const context = {S:{hero:{},money:100,amb:null},B:{ENCOUNTERS:{ordinary:{level:1},room:{level:10}}},save:()=>true,moneyHtml:n=>String(n)};
   vm.createContext(context);
@@ -36,4 +36,8 @@ c.receipt=r;assert.ok(vm.runInContext('battleCoinsHtml(receipt)',c).includes('Н
 c=fixture();c.save=()=>{throw Error('storage denied');};r=credit(c,battle());assert.equal(r.saved,false);
 assert.equal(vm.runInContext('battleCoinsHtml(null)',c),'');
 c=fixture();r=credit(c,battle());c.receipt=r;assert.ok(vm.runInContext('battleCoinsHtml(receipt)',c).includes('Получено: 20'));
+/* LOOT-03: a dungeon room pays the Classic money of its bosses, the other enemies as in any fight; without the room's result nothing changes. */
+c=fixture();c.B.DUNGEON_LOOT={room:[{enemy:'boss'}]};s=battle('room',3);s.enemies[0].key='boss';c.state=s;c.d={money:200};
+r=vm.runInContext('creditBattleCoins(state,d)',c);assert.equal(r.money,200+29);assert.equal(vm.runInContext('creditBattleCoins(state,d)',c),r);assert.equal(c.S.money,329);
+c=fixture();c.B.DUNGEON_LOOT={room:[{enemy:'boss'}]};s=battle('room',1);s.enemies[0].key='boss';c.state=s;c.d={money:51};assert.equal(vm.runInContext('creditBattleCoins(state,d)',c).money,51);
 console.log('Battle coin tests passed: syntax, source anchors, win/loss/test/ambush, defeated enemies, room scaling, repeat guard, save errors and receipt rendering. Not a browser gameplay test.');

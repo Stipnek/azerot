@@ -73,15 +73,17 @@
     if (!receipt.stones) return '';
     return '<section class="box" aria-label="Камни призыва за бой"><h3>Камни призыва</h3><p>Получено: +' + receipt.stones + '. Добавлено в запас таверны.</p>' + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить камни. Не закрывайте вкладку до успешного сохранения.</p>') + '</section>';
   }
-  function creditBattleCoins(state) {
+  /* dungeon — итог комнаты подземелья (settleDungeonRoom): за босса — деньги Classic (LOOT-03), за остальных врагов комнаты — как в обычном бою. */
+  function creditBattleCoins(state, dungeon) {
     if (!state || state.test || state.result !== 'win' || !S.hero || S.amb) return null;
     if (battleCoinReceipts.has(state)) return battleCoinReceipts.get(state);
     const encounter = B.ENCOUNTERS[state.encounter];
     if (!encounter || !Array.isArray(state.enemies)) return null;
-    const killed = state.enemies.filter(function (enemy) { return enemy.hp <= 0; }).length;
-    if (!killed) return null;
+    const bossMoney = dungeon && dungeon.money || 0, bosses = bossMoney ? B.DUNGEON_LOOT[state.encounter].map(function (boss) { return boss.enemy; }) : [];
+    const killed = state.enemies.filter(function (enemy) { return enemy.hp <= 0 && !bosses.includes(enemy.key); }).length;
+    if (!killed && !bossMoney) return null;
     const level = Math.max(1, Number(encounter.level) || 1);
-    const receipt = { money: Math.max(1, Math.round(10 * (1 + 0.05 * (level - 1)) * killed)), saved: false };
+    const receipt = { money: bossMoney + (killed ? Math.max(1, Math.round(10 * (1 + 0.05 * (level - 1)) * killed)) : 0), saved: false };
     battleCoinReceipts.set(state, receipt);
     S.money += receipt.money;
     try { receipt.saved = save() === true; } catch (_) {}
@@ -96,9 +98,9 @@
     barFinish(); renderPull();
     if (st.test) { finishTest(); return; }
     const win = st.result === 'win';
-    if (run) settleDungeonRoom(st);
+    const dungeonRoom = run ? settleDungeonRoom(st) : null;
     if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }
-    const battleCoins = creditBattleCoins(st);
+    const battleCoins = creditBattleCoins(st, dungeonRoom);
     const worldDrop = creditWorldDrop(st);
     const stoneDrop = creditStoneDrop(st);
     const aliveN = st.heroes.filter(function (h) { return h.hp > 0; }).length;

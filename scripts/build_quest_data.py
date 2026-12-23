@@ -9,7 +9,8 @@ Owner 2026-12-10: «строй машину». Pipeline (docs/quests/MACHINE.md)
                               -> docs/quests/machine/<zone>.md        (one-table report, with --report)
   scripts/loot_extract.py    wiki + Wowhead -> src/quests/classic/rewards.json (LOOT-01: Classic reward items, by hand, network)
   src/quests/loot.json                                               (owner corrections to rewards; rules are LOOT_RULES below)
-  scripts/build_quest_data.py -> quest-data.json «items» and quests[k].loot; docs/quests/machine/loot.md (with --report)
+  scripts/build_dungeon_loot.py VMaNGOS + Wowhead -> src/generated/dungeon-loot.json (LOOT-03: the tables of the dungeon bosses; run it first)
+  scripts/build_quest_data.py -> quest-data.json «items» (quest rewards and dungeon loot) and quests[k].loot; docs/quests/machine/loot.md (with --report)
 Checks (the build fails on any): unique keys; every prerequisite is a game quest; no prerequisite cycles; every Classic id
 in a zone file exists in a snapshot; every snapshot quest has exactly one decision; a «game» decision names a game quest
 mapped to that id; a post-Classic quest is «cut»; statuses and fields are known. Level gaps are reported, not failed.
@@ -26,6 +27,8 @@ ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands', 'tirisfal', '
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
+DUNGEON_LOOT = ROOT / 'src/generated/dungeon-loot.json'  # LOOT-03: the tables of the dungeon bosses (scripts/build_dungeon_loot.py)
+DUNGEON_ITEMS = ROOT / 'scripts/data/classic-dungeon-loot.json'
 REPORT = ROOT / 'docs/quests/machine'
 # Shield block values of MaNGOS Zero item_template (STAT-01 E4b part 2, docs/warrior-classic-spec.md §5): the tooltip snapshot has no block line.
 SHIELD_BLOCK = ROOT / 'scripts/data/classic-shield-block.json'
@@ -306,7 +309,7 @@ def loot_item(iid, it):
     return d
 
 
-def loot(game, zones_loot, rewards):
+def loot(game, zones_loot, rewards, dungeon):
     """quests[k].loot and the item table; cut and dropped entries for the report. Owner corrections (src/quests/loot.json):
     quests: {"<key>": {"choice": [ids], "fixed": [[id, n]]}} replaces a quest's rewards; items: {"<id>": {field: value}} patches an item."""
     errors, per_quest, items, cut = [], {}, {}, []
@@ -336,6 +339,8 @@ def loot(game, zones_loot, rewards):
             per_quest[k] = {'choice': choice, 'fixed': fixed}
             for iid in choice + [i for i, _ in fixed]:
                 items[iid] = loot_item(iid, source[str(iid)])
+    for iid, it in dungeon.items():
+        items.setdefault(iid, loot_item(iid, it))
     for iid, patch in zones_loot.get('items', {}).items():
         if int(iid) in items:
             items[int(iid)].update(patch)
@@ -347,7 +352,24 @@ def loot(game, zones_loot, rewards):
     return errors, per_quest, items, cut
 
 
+def dungeon_items():
+    """Items the dungeon bosses drop (LOOT-03): ids of the tables in src/generated/dungeon-loot.json, records of scripts/build_dungeon_loot.py."""
+    source = json.loads(DUNGEON_ITEMS.read_text(encoding='utf-8'))['items']
+    ids = set()
+
+    def walk(table):
+        ids.update(r[0] for rows in [table.get('rows', []), *table.get('groups', [])] for r in rows)
+        for ref in table.get('refs', []):
+            walk(ref[2])
+    for bosses in json.loads(DUNGEON_LOOT.read_text(encoding='utf-8')).values():
+        for boss in bosses:
+            walk(boss['loot'])
+    return {i: source[str(i)] for i in sorted(ids)}
+
+
 def loot_report(game, classic, rewards, per_quest, items, cut):
+    used = {i for r in per_quest.values() for i in r['choice'] + [f[0] for f in r['fixed']]}
+    items = {i: d for i, d in items.items() if i in used}  # quest rewards only: the dungeon loot is in docs/loot/deadmines.md
     lines = ['# Квестовая машина: награды (LOOT-01)', '',
              'Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.', '',
              f'Квестов с наградой: {len(per_quest)}; предметов: {len(items)}.', '',
@@ -420,7 +442,7 @@ def main(argv):
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
-    loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards)
+    loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards, dungeon_items())
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
     data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world)

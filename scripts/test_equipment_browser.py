@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright, expect
 
 OUT = Path('test-results/equipment-browser')
 KEY = 'azeroth-ab-setup-v5'
-ITEMS = {'910001': 2, '910002': 1, '2954': 1}
+ITEMS = {'1433': 2, '1427': 1, '2954': 1}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
@@ -51,7 +51,7 @@ def run(browser, label, viewport):
         expect(dialog.locator('.az-cf-slot.off')).to_have_count(0)  # shirt and tabard frames removed (owner 2026-12-11, D16)
         expect(dialog.locator('.az-cf-slot')).to_have_count(17)
         expect(bag).to_have_count(3)
-        expect(slot('chest')).to_have_attribute('data-item-id', '910001')
+        expect(slot('chest')).to_have_attribute('data-item-id', '1433')
         expect(tip).to_have_count(0)
 
     def geometry():
@@ -71,7 +71,7 @@ def run(browser, label, viewport):
         page.wait_for_function('!!window.Battle')
         page.evaluate("""({key, items}) => {
             const hero={id:'equipment-browser',name:'Проверка сумки',race:'human',cls:'warrior',level:20,
-                xpCurve:2,hxp:{me:Battle.xpAt(20)},party:['me'],specs:{me:'prot'},items,gear:{chest:910001},
+                xpCurve:2,hxp:{me:Battle.xpAt(20)},party:['me'],specs:{me:'prot'},items,gear:{chest:1433},
                 money:123,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},starterKit:1,onboarding:false,tav:{st:0,coll:{}}};
             localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false,compAll:false}));
         }""", {'key': KEY, 'items': ITEMS})
@@ -98,9 +98,9 @@ def run(browser, label, viewport):
         expect(action).to_have_text('Надеть')
         page.screenshot(path=str(out / 'feet-tip.png'), full_page=False)
         action.click()
-        page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.feet === 910002', arg=KEY)
+        page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.feet === 1427', arg=KEY)
         expect(action).to_have_text('Снять')
-        expect(slot('feet')).to_have_attribute('data-item-id', '910002')
+        expect(slot('feet')).to_have_attribute('data-item-id', '1427')
         expect(dialog.locator('.az-cf-name')).to_have_count(2)
         action.click()
         page.wait_for_function('(key) => !JSON.parse(localStorage.getItem(key)).chars[0].gear.feet', arg=KEY)

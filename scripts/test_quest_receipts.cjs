@@ -2,12 +2,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let source=require('./lib_engine_load.cjs').source('src/scripts/script-06.txt');
 new vm.Script(source);
-function catalogueCode(){const a=source.indexOf('  function dmCatalogue(){'),b=source.indexOf('  function dmGrant(',a);assert.ok(a>=0&&b>a,'Deadmines catalogue dependency');return source.slice(a,b);}
 const engine={module:{exports:{}}};vm.runInNewContext(require('./lib_engine_load.cjs').source('src/scripts/script-05.txt'),engine,{timeout:15000});const B=engine.module.exports;
 const begin=source.indexOf('  function questItemReceipt('),end=source.indexOf('  function navOff()',begin);
 const catalogStart=source.indexOf('  const gearItems='),inventoryEnd=source.indexOf('  function equipmentStats(',catalogStart),statsEnd=source.indexOf('  function hasMorbentsBane(',inventoryEnd);
 assert.ok(catalogStart>=0&&inventoryEnd>catalogStart&&statsEnd>inventoryEnd&&begin>=0&&end>begin);
-const code=catalogueCode()+source.slice(catalogStart,statsEnd)+source.slice(begin,end);
+const code=source.slice(catalogStart,statsEnd)+source.slice(begin,end);
 function fixture(key='kobold_camp',options={}){
  const q={k:key,goalGate:options.goalGate!==false,rep:!!options.rep};
  const hero={cls:options.cls,level:8,items:Object.assign({},options.items),gear:Object.assign({},options.gear),q:{[key]:options.state??2},dly:{},rep:{}};
@@ -54,7 +53,7 @@ for(const [cls,spec] of [['warrior','prot'],['paladin','holy'],['druid','balance
  const wear=options.map(i=>vm.runInContext('canEquipQuestGear(S.hero,gearItems.find(x=>x.id==='+i.id+'))',f.c));
  f.c.choice=options.find((i,n)=>!wear[n])?.id||options[0].id;assert.equal(vm.runInContext('selectQuestGear(S.hero,key,choice)',f.c),true);f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.items[f.c.choice],1);assert.equal(Object.keys(f.hero.items).length,1);classes++;
 }
-f=fixture('hogger',{cls:'mage',spec:'fire'});f.c.other={cls:'mage'};assert.equal(vm.runInContext('selectQuestGear(other,key,6215)',f.c),false,'only the active hero chooses');assert.equal(vm.runInContext('selectQuestGear(S.hero,key,910003)',f.c),false,'old profile items are not Hogger options any more');
+f=fixture('hogger',{cls:'mage',spec:'fire'});f.c.other={cls:'mage'};assert.equal(vm.runInContext('selectQuestGear(other,key,6215)',f.c),false,'only the active hero chooses');assert.equal(vm.runInContext('selectQuestGear(S.hero,key,2953)',f.c),false,'a reward of another quest is not a Hogger option');
 // Classic 1.12 proficiencies
 const wear=(cls,id,level=20)=>{const g=fixture('hogger',{cls});g.hero.level=level;g.c.id=id;return vm.runInContext('canEquipQuestGear(S.hero,gearItems.find(x=>x.id===id))',g.c);};
 assert.equal(wear('mage',6085),false,'leather on a mage');assert.equal(wear('rogue',6085),true);assert.equal(wear('warrior',2954),true,'warriors wear cloth in Classic');
@@ -64,10 +63,10 @@ const twoHand=D.items['6215'],cloak=D.items['2953'];assert.equal(twoHand.twoHand
 // SLOT-01: the back slot exists and its stats count; a two-hand weapon frees the off hand
 f=fixture('hogger',{cls:'mage',spec:'fire',items:{2953:1,6215:1,932011:1},gear:{back:2953,mainhand:6215,offhand:932011}});
 assert.deepEqual({...vm.runInContext('cleanGear(S.hero)',f.c)},{back:2953,mainhand:6215});assert.equal(vm.runInContext("equipmentStats('me').stamina",f.c),2+(cloak.stamina||0));
-// the catalogue: every reward item is in gearItems with a vendored icon name; cut kinds are absent; old items stay for saves
+// the catalogue: every reward item is in gearItems with a vendored icon name; cut kinds are absent
 const ids=Object.keys(D.items).map(Number);assert.ok(ids.length>100);
 for(const id of ids){const item=vm.runInContext('gearItems.find(i=>i.id==='+id+')',f.c);assert.ok(item&&item.classic&&/^[a-z0-9_]+$/.test(item.icon),id);assert.ok(fs.existsSync(require('node:path').join(__dirname,'..','src/assets/icons',item.icon+'.jpg')),item.icon);if(item.kind==='gear')assert.ok(item.slot&&item.label,id);}
 for(const cut of [2575,3342,118,858,929,2455])assert.equal(D.items[cut],undefined,'cut by the owner: '+cut);
 for(const q of Object.values(D.quests))if(q.loot){assert.ok(q.loot.choice.length!==1);for(const id of q.loot.choice.concat(q.loot.fixed.map(x=>x[0])))assert.ok(D.items[id],id);}
-assert.equal(vm.runInContext('gearItems.filter(item=>item.questProfile).length',f.c),20);assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes("else if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');"));
+assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes("else if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');"));
 console.log('Quest receipts (LOOT-01): Classic choice and fixed rewards, all-or-nothing grants, '+classes+' classes with Hogger choices, Classic proficiencies, all Classic slots and two-hand rules, catalogue of '+ids.length+' items. DOM clicks and real saves still need browser checks.');
