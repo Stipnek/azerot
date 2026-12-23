@@ -110,7 +110,6 @@
   "cast:main:warlock:training:8:weakness": "STAT01-E7W",
   "cast:main:warlock:training:9:weakness": "STAT01-E7W",
   "cast:main:warrior:25:piercinghowl": "STAT01-E4B",
-  "passive-early:companion:warrior:fury:5": "3.2",
   "passive-early:companion:warrior:prot:5": "3.2",
   "passive30-early:companion:warrior:prot:15:deflect": "3.2",
   "passive30-early:companion:warrior:prot:5:deflect": "3.2",
@@ -586,7 +585,6 @@
   "cast:companion:mage:frost:30:scorch": "CLASS-AUDIT-2",
   "aoe-once:companion:mage:frost:30:blizzard": "CLASS-AUDIT-2",
   "cast:main:rogue:combat:23:vanish": "CLASS-AUDIT-2",
-  "cast:main:warrior:25:intimshout": "CLASS-AUDIT-2",
   "cast:main:priest:30:holynova": "CLASS-AUDIT-2",
   "cast:companion:priest:30:holynova": "CLASS-AUDIT-2"
  }
