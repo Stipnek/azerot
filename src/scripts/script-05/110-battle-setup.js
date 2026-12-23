@@ -23,7 +23,7 @@
       const maxHp = hs.hp;
       st.heroes.push({
         id: 'h' + (st.uid++), side: 'hero', level: hl, cls: p.cls, spec: specKey, ai: p.cls + '_' + specKey, name: p.nm || c.name, specName: s.name, icon: c.icon, role: s.role,
-        maxHp, hp: maxHp, fury: !!s.fury, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: HERO_SPEED, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
+        maxHp, hp: maxHp, shadowform: !!s.shadowform && hl >= KEY_TALENT_LEVEL, atk: hs.rawAtk * (1 + rb + (s.role === 'heal' ? 0 : protoAcc(opts, p))), armor: hs.armor, spd: HERO_SPEED, crit: s.crit, threatMult: s.threat, type: s.type, healPow: hs.rawHeal * (1 + rb + (s.role === 'heal' ? protoAcc(opts, p) : 0)),
         skills: abilityProgression.active(p.cls, specKey, hl), cd: {}, effects: [], weapon: WEAPON_TYPES[p.weapon] ? p.weapon : p.weapon === null ? null : HERO_WEAPON[p.cls] || null, /* null — без оружия */ trapPick: p.trap, poisonPick: p.poisons, seen: p.seen === true, prep: p.prep && typeof p.prep === 'object' ? p.prep : {}, /* выбор игрока до боя: mc — жрец (225), style — воин (060), backup — друид (221) */ /* разбойник: яды по выбору игрока; заметили при краже — бой не из незаметности (224) */ sacrificePick: p.sacrifice === true, /* Демоническое жертвоприношение до боя — выбор игрока (229) */ /* ловушка, выбранная игроком до боя (охотник, 228) */ tm: rnd() * 150, isMain: p.main !== undefined ? !!p.main : p.cls === mainCls,
         primary: hs.primary, primaryMultiplier: 1 + rb, resource: hs.resource, beast: druidBeast(p.cls, specKey, hl), maxEnergy: hs.resource === 'energy' ? ENERGY_CFG.max : 0, energy: hs.resource === 'energy' ? ENERGY_CFG.start : 0, maxRage: hs.resource === 'rage' ? RAGE_CFG.max : 0, rage: RAGE_CFG.start, rageTakenThisTurn: 0, maxMana: Math.round(hs.mana * (1 + rb)), mana: Math.round(hs.mana * (1 + rb)), oom: false, oomHit: false, maxCp: s.combo || 0, cp: 0,
         stats: { dmg: 0, heal: 0, taken: 0 },
@@ -90,6 +90,7 @@
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
     ENCOUNTERS[opts.encounter].enemies.forEach(function (key) { spawnEnemy(st, key); });
+    meldSetup(st); /* Слияние с тенью ночных эльфов (090) */
     mageMagicSetup(st); /* Ослабление и Усиление магии — по врагам начала боя (226) */
     if (opts.test) setupTest(st, opts.test);
     st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) st.enemies.forEach(function (e) { e.threat[h.id] = 40; }); });

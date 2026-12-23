@@ -51,10 +51,19 @@
     r_emfh: { name: 'Каждый за себя', icon: '🛡️', cd: 10, text: 'Снимает все эффекты замедления движения и все эффекты, вызывающие потерю контроля над персонажем.' },
     r_stoneform: { name: 'Каменная форма', icon: '🗿', cd: 8, text: 'Снимает кровотечения и яды, +10% к броне на 3 хода' },
     r_escape: { name: 'Мастер побега', icon: '🪢', cd: 6, text: 'Снимает замедление и обездвиживание' },
-    r_meld: { name: 'Слияние с тенью', icon: '👤', cd: 10, text: '+35% к уклонению от ударов врагов на 3 хода' },
+    r_meld: { name: 'Слияние с тенью', icon: '👤', cd: 2, text: 'Начинает бой незаметным: до первого действия враги выбирают других' },
   });
+  /* Слияние с тенью (20580, Classic): незаметность вне боя, пока эльф стоит на месте; в бою не применяется. Стоящий эльф начинает бой
+     невидимым и открывается первым же своим ходом. Танк не прячется — он встречает врага; без видимого союзника прятаться не за кем
+     (враги пришли к самому эльфу). У разбойника и кошки — своя незаметность (222). */
+  function meldSetup(st) {
+    const can = function (h) { return h.racial === 'r_meld' && h.role !== 'tank' && !h.seen && !heroHidden(h); };
+    if (!alive(st.heroes).some(function (h) { return !h.dummy && !can(h) && !heroHidden(h); })) return;
+    alive(st.heroes).forEach(function (h) { if (!h.dummy && can(h)) addEffect(h, { kind: 'hidden', meld: true, turns: 999, permanent: true, desc: 'Враги не выбирают его целью, пока он не начал действовать', src: h.id, name: SKILLS.r_meld.name, icon: SKILLS.r_meld.icon }); });
+  }
   function racialAct(st, h) {
     const r = h.racial; if (!r || h.cd[r]) return;
+    if (r === 'r_meld') { h.effects = h.effects.filter(function (f) { return !f.meld; }); return; } /* любое действие снимает Слияние с тенью */
     const foes = alive(st.enemies); if (!foes.length) return;
     const fromFoe = function (f) { const o = byId(st, f.src); return o && o.side === 'enemy'; };
     const go = function () { h.cd[r] = SKILLS[r].cd; emit(st, { t: 'skill', src: h.id, skill: r }); };
@@ -66,8 +75,6 @@
       if (h.effects.some(function (f) { return f.kind === 'dot' && fromFoe(f); }) || pct(h) < 0.55) { go(); h.effects = h.effects.filter(function (f) { return !(f.kind === 'dot' && fromFoe(f)); }); addEffect(h, { kind: 'armorup', amt: 0.10, sec: 8, src: h.id, name: 'Каменная форма', icon: '🗿' }); emit(st, { t: 'buff', tgt: h.id }); }
     } else if (r === 'r_escape') {
       if (h.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && fromFoe(f); })) { go(); h.effects = h.effects.filter(function (f) { return !((f.kind === 'slow' || f.kind === 'root') && fromFoe(f)); }); emit(st, { t: 'buff', tgt: h.id }); }
-    } else if (r === 'r_meld') {
-      if (pct(h) < 0.7) { go(); addEffect(h, { kind: 'dodge', amt: 0.35, turns: 3, src: h.id, name: 'Слияние с тенью', icon: '👤' }); emit(st, { t: 'buff', tgt: h.id }); }
     }
   }
   /* Пассивки, срабатывающие от критического удара героя */

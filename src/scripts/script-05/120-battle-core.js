@@ -398,13 +398,10 @@
     delete u.turnFrac;
   }
 
-  /* Неистовство: скорость растёт ступенями по 10% потерянного ХП, максимум +60% при ХП ниже 10%; лечение возвращает скорость. */
-  const FURY = { step: 0.0667, max: 9 };
   const DEATHWISH = Object.freeze({ dealt: 1.20, armor: 0.8 }); /* Жажда смерти (12328): урон +20%, броня и сопротивления −20% (Э4б) */
   /* Замедление бега (slow) сюда не входит: в Classic оно не мешает бить и колдовать — враг только дольше подходит (160). */
   function effSpd(u) {
     let m = 1;
-    if (u.fury) m += Math.min(FURY.max, Math.max(0, Math.floor((1 - u.hp / u.maxHp) * 10))) * FURY.step;
     const hs = u.effects ? u.effects.find(function (f) { return f.kind === 'haste'; }) : null;
     if (hs) m += hs.amt;
     const ab = u.effects ? u.effects.find(function (f) { return f.kind === 'arcb'; }) : null;
