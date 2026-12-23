@@ -4,17 +4,18 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-23)
 
-- **Class features, PR 1 «Dungeon»** is ready on `claude/happy-meitner-vyj40s` (from main `ec4f45d`, #184): the mage's water (+1 rest), Redemption and Resurrection between rooms, a living priest, druid or paladin heals to 100%, food and water from the merchant are the second rest of a party without a mage (owner 2026-12-23). No PR opened and nothing merged: the owner looks at the frames first. [Evidence](evidence/class-features-dungeon-2026-12-23.md).
+- **Class features, PR 1 «Dungeon»** is ready on `claude/happy-meitner-vyj40s` (from main `ec4f45d`, #184): the mage's water (+1 rest), Redemption and Resurrection between rooms, a living priest, druid or paladin heals to 100%, food and water from the merchant are the second rest of a party without a mage (owner 2026-12-23). PR #186; the owner said to merge on green tests and then start PR 2. Whom nobody raised comes back with 50%. [Evidence](evidence/class-features-dungeon-2026-12-23.md).
 - Code: `partyAid`, `dungeonRests`, `dungeonMeals` in `script-05/180-dungeons.js`; the bag — `dungeonSupplies`, `paySupplies` in `script-06/180`; what is sold — `src/quests/vendor-food.json`; the screen — `script-06/220-dungeon-run-ui.js`. Tests: `test_dungeon_aid.cjs`, `test_dungeon_aid_browser.py`.
 - Classic numbers of all three PRs (Divine Intervention, Teleport: Stormwind, Travel Form too): `scripts/data/classic-out-of-combat-spells.json`, read by the owner on Wowhead.
 - Missing icon: `spell_holy_resurrection` — the book cards of the two spells wait for it. For PR 3 `ability_druid_travelform` is missing too. `spell_nature_timestop` (PR 2) is only in `src/assets/talents/icons`. The icon names are from memory: check them on Wowhead.
 - `lib_engine_load.cjs` resolves sources from the current folder: to measure another worktree, run node **from inside it**.
+- `newRun`/`createBattle` without `outfit` (or items) fights with undressed heroes: give `outfit: 0` when measuring balance.
 - Python browser tests in the cloud container: a venv in the scratchpad with `playwright==<the Node version>` finds the installed Chromium. `test_entry_preview.py` needs `build_entry_preview.py` first.
 - Rules that stay: a new interface icon goes to `UI_ICON` (`script-06/100`), a new effect name to the list in `script-06/230`; Rebirth stays out of the game.
 
 ## Next
 
-1. The owner's «да» on PR 1, then the PR and the merge; only then PR 2 «Battle» and PR 3 «Map» ([prompt](evidence/class-features-prompt-2026-12-23.md)).
+1. PR 2 «Battle», then PR 3 «Map» (each merged only on the owner's «да») ([prompt](evidence/class-features-prompt-2026-12-23.md)).
 2. **Audit of all classes and specs** (PLAN item 5а) in a separate chat, after the features: [prompt](evidence/class-audit-prompt-2026-12-23.md).
 3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
 
@@ -23,4 +24,5 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.
 2. PR 2 and 3: the reagents of Divine Intervention and Teleport (Symbol of Divinity, Rune of Teleportation — from memory, not in the snapshot) — skip or charge?
 3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
-4. Still open: PLAN Х24, Х25.
+4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?
+5. Still open: PLAN Х24, Х25.

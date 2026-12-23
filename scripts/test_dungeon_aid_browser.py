@@ -48,7 +48,7 @@ try:
         pg, meta, aid = room(['paladin'], [0], 'paladin')
         assert '1 полный отдых' in meta and 'Искупление' in aid and 'лечит отряд до 100%' in aid, aid
         pg, meta, aid = room(['rogue'], [1], 'nobody')
-        assert aid == '' and '1 полный отдых' in meta, (aid, meta)
+        assert aid.endswith(' возвращается без воскрешения: 50% здоровья и маны.') and '1 полный отдых' in meta, (aid, meta)
         # no mage: bread and water from the merchant are the second rest, eaten only when it is taken
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
         def shop(pg):

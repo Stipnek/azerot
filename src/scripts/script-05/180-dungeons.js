@@ -44,9 +44,11 @@
   function dungeonMeals(party) { return { food: party.length, water: party.filter(function (p) { return CLASSIC.mana(p.cls, p.level, 0) > 0; }).length }; }
   /* Помощь отряду между комнатами (владелец 2026-12-08, 2026-12-23): жрец и паладин воскрешают павших, жрец, друид и паладин лечат живых до 100%.
      Порядок: живые уже восстановились (RECOVERY); затем воскрешения за ману — ранг Classic по уровню (redemption, resurrection в classic-spells.json),
-     павший встаёт с его здоровьем и маной; первыми поднимают тех, кто сам воскрешает (жреца раньше паладина), воскрешает тот, чей ранг даёт больше
-     здоровья; последним — лечение. Не хватило маны — павший лежит до отдыха. carry меняется на месте; возвращает, кто что сделал. */
+     павший встаёт с его здоровьем и маной и отдыхает со всеми (RECOVERY); первыми поднимают тех, кто сам воскрешает (жреца раньше паладина), воскрешает тот, чей ранг даёт больше
+     здоровья; последним — лечение. Кого не воскресили, тот добегает сам, как дух от кладбища, к
+     самому бою: половина здоровья и маны (RETURN), вылечить его не успевают (владелец 2026-12-23: встают все, но с жрецом или паладином лучше). carry меняется на месте; возвращает, кто что сделал. */
   const AID_HEALERS = Object.freeze(['priest', 'druid', 'paladin']);
+  const RETURN = Object.freeze({ hp: 0.5, mana: 0.5 });
   const RESURRECT = Object.freeze({ priest: 'resurrection', paladin: 'redemption' });
   function partyAid(heroes, carry) {
     const did = [], up = function (i) { return carry[i].hp > 0; }, order = ['priest', 'paladin'];
@@ -64,7 +66,7 @@
       if (by === undefined) return;
       const c = carry[i], r = rez[by];
       carry[by].mana -= r.cost;
-      c.hp = Math.min(c.maxHp, r.hp); c.mana = c.maxMana ? Math.min(c.maxMana, r.mana * heroes[i].manaUnit) : 0;
+      c.hp = Math.min(c.maxHp, r.hp + c.maxHp * RECOVERY.hp); c.mana = c.maxMana ? Math.min(c.maxMana, r.mana * heroes[i].manaUnit + c.maxMana * RECOVERY.mana) : 0;
       did.push({ act: 'raise', spell: r.name, by: by, target: i });
     });
     const healer = all.filter(function (i) { return up(i) && AID_HEALERS.indexOf(heroes[i].cls) !== -1; }).sort(function (a, b) { return (heroes[b].role === 'heal') - (heroes[a].role === 'heal') || AID_HEALERS.indexOf(heroes[a].cls) - AID_HEALERS.indexOf(heroes[b].cls); })[0];
@@ -72,6 +74,7 @@
       carry.forEach(function (c) { if (c.hp > 0) c.hp = c.maxHp; });
       did.push({ act: 'heal', by: healer });
     }
+    carry.forEach(function (c, i) { if (c.hp > 0) return; c.hp = c.maxHp * RETURN.hp; c.mana = (c.maxMana || 0) * RETURN.mana; did.push({ act: 'return', target: i }); });
     return did;
   }
   function newRun(dk, party, main, level, seed, supplies) {
