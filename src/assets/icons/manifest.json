@@ -1046,6 +1046,10 @@
    "bytes": 2026,
    "sha256": "8c95e8ad9670b40c9164767cc37eaf0cfce412c2486142956017ea31da241bf0"
   },
+  "inv_shirt_06": {
+   "bytes": 1626,
+   "sha256": "5e21fd39a0f304cc4a923f9a40e2496669952ac492214f6e65d12b5231fa6872"
+  },
   "inv_shirt_08": {
    "bytes": 1727,
    "sha256": "76d74bb8c8de76c10af1f771b9408cc0c2011a58cf57ffb43d8fcc1359fa354c"

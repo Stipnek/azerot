@@ -15,10 +15,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 1. Owner «да» → PR, green CI, squash merge (it publishes), check the publish run.
 2. Druid and rogue (Э7) in other chats.
-3. LOOT-04 + LOOT-05 (PLAN «Сейчас» item 3): the merchant now sells only two grey items and summon stones.
+3. LOOT-04 + LOOT-05 (PLAN «Сейчас» item 3): the merchant now sells only two grey items and summon stones. Items of the ordinary Deadmines enemies go here too (owner agreed 2026-12-23; chances in the evidence).
 
 ## Open owner questions
 
-1. Items of the ordinary Deadmines enemies: with LOOT-05 for the whole world, or the Deadmines first?
-2. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
-3. Still open: PLAN Х24, Х25.
+1. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
+2. Still open: PLAN Х24, Х25.

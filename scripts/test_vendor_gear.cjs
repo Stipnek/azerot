@@ -11,7 +11,7 @@ vm.createContext(c);vm.runInContext(code+';this.gearItems=gearItems;',c);
 const items=c.gearItems;
 assert.equal(new Set(items.map(i=>i.id)).size,items.length,'unique ids');
 for(const i of items)assert.ok(Number.isInteger(i.id)&&i.id>0&&i.id<25000&&i.origin!=='azerot'&&(i.classic||/classicdb/.test(i.source)),'a Classic item: '+i.id+' '+i.name); // 1.12 ids end below 25000
-for(const i of items)if(i.icon)assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname,'../src/assets/icons',i.icon+'.jpg')),'icon in the game: '+i.icon+' of '+i.name);
+for(const i of items)assert.ok(i.icon&&require('node:fs').existsSync(require('node:path').join(__dirname,'../src/assets/icons',i.icon+'.jpg')),'icon in the game: '+i.icon+' of '+i.name);
 /* a save with invented items, in the bag and worn */
 const invented=[57001,910001,910044,921000,921062,930001,930233,931021,932011];
 h.items=Object.fromEntries(invented.map(id=>[id,2]).concat([[1433,1],[6085,1]]));h.gear={head:930001,chest:1433,legs:921000,mainhand:931021,offhand:932011};
@@ -19,7 +19,7 @@ assert.deepEqual({...vm.runInContext('cleanInventory(h.items)',c)},{1433:1,6085:
 /* the merchant sells only Classic items until LOOT-04 */
 const sold=items.filter(i=>vm.runInContext('vendorItemPrice('+i.id+')',c)>0).map(i=>i.id).sort();assert.deepEqual([...sold],[1427,1433]);
 for(const id of invented.concat(2954))assert.equal(vm.runInContext('buyVendorItem(h,'+id+')',c).ok,false,'not for sale: '+id);
-assert.equal(vm.runInContext('buyVendorItem(h,1433)',c).ok,true);assert.equal(h.money,99880);
+assert.equal(vm.runInContext('buyVendorItem(h,1433)',c).ok,true);assert.equal(h.money,99928);
 /* equipment window (SLOT-01): worn items show their icon in the CharacterFrame slot, empty slots the 1.12 slot picture */
 assert.ok(source.includes("if(worn){b.innerHTML=azItemIconHtml(worn);")&&source.includes("b.style.backgroundImage='url('+F['ps'+s.tex]+')';"),'slot icons');
 console.log('Item catalogue passed: '+items.length+' items, all Classic; invented items leave the bag and the slots of an old save; the merchant sells Classic items only.');

@@ -172,7 +172,7 @@
   }
   var vendorSavePending = false;
   let vendorTab = 'equipment', vendorPick = null;
-  const VENDOR_PRICES = { stone: 100, items: { 1433: 120, 1427: 100 } };
+  const VENDOR_PRICES = { stone: 100, items: { 1433: 72, 1427: 147 } };
   function vendorItemPrice(id) { if (Object.prototype.hasOwnProperty.call(VENDOR_PRICES.items, id)) return VENDOR_PRICES.items[id]; return 0; }
   function vendorFailure(message) { return { ok: false, message: message }; }
   function finishVendorPurchase() {

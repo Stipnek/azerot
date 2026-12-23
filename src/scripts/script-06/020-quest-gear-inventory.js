@@ -1,4 +1,4 @@
-  const gearItems=[{id:2954,slot:'legs',label:'Ноги',name:'Штаны Ночного Дозора',armorFlat:39,stamina:9,intellect:8,price:0,color:'#1eff00'},{id:1433,slot:'chest',label:'Грудь',name:'Лоскутная броня',englishName:'Patchwork Armor',armorType:'cloth',armorFlat:13,requiredLevel:2,price:8,color:'#9d9d9d',worldDrop:true,dropMin:2,dropMax:10,source:'https://classicdb.ch/?item=1433',iconPath:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z'},{id:1427,slot:'feet',label:'Ступни',name:'Лоскутные ботинки',englishName:'Patchwork Shoes',armorType:'cloth',armorFlat:12,requiredLevel:5,price:6,color:'#9d9d9d',worldDrop:true,dropMin:5,dropMax:10,source:'https://classicdb.ch/?item=1427',iconPath:'M8 4h11v13l7 4v6H5v-8h3z'}];
+  const gearItems=[{id:2954,slot:'legs',label:'Ноги',name:'Штаны Ночного Дозора',armorFlat:39,stamina:9,intellect:8,price:0,color:'#1eff00'},{id:1433,slot:'chest',label:'Грудь',name:'Лоскутная броня',englishName:'Patchwork Armor',armorType:'cloth',armorFlat:13,requiredLevel:2,price:14,color:'#9d9d9d',worldDrop:true,dropMin:2,dropMax:10,source:'https://classicdb.ch/?item=1433',icon:'inv_shirt_06'},{id:1427,slot:'feet',label:'Ступни',name:'Лоскутные ботинки',englishName:'Patchwork Shoes',armorType:'cloth',armorFlat:12,requiredLevel:5,price:29,color:'#9d9d9d',worldDrop:true,dropMin:5,dropMax:10,source:'https://classicdb.ch/?item=1427',icon:'inv_boots_09'}];
   // AZ_ELWYNN_QUEST_GEAR_BEGIN
   const elwynnQuestSelections = new WeakMap();
   function canEquipQuestGear(hero,item) {
@@ -98,7 +98,8 @@
     else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Эту вещь пока нельзя надеть; она лежит в сумке.','n']);
     else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Оружие в левой руке — после навыка «Бой двумя оружиями».','n']);
     else if(item.kind&&item.kind!=='gear')out.push(['Пока лежит в сумке; можно продать торговцу.','n']);
-    if(item.classic&&(item.spirit||item.dmg||item.resist||item.effects))out.push(['Дух, урон оружия и особые эффекты в бою пока не действуют.','n']);
+    const idle=[item.spirit&&'дух',item.resist&&'сопротивления',item.effects&&'особые эффекты'].filter(Boolean).join(', '); /* урон оружия работает с Э2а */
+    if(item.classic&&idle)out.push(['В бою пока не работает: '+idle+'.','n']);
     return out;
   }
   function questLootRow(hero,item,count,radio){

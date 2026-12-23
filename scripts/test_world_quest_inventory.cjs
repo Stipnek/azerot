@@ -23,7 +23,7 @@ assert.equal(c.h.items[id],4);assert.equal(c.h.money,100);
 assert.equal(vm.runInContext('addInventoryItem(h,"quest:ef_bundle:wood",1)',c),false,'Equipment grant API must not grant quest objects');
 assert.equal(vm.runInContext('gearItems.some(i=>i.id==="quest:ef_bundle:wood")',c),false,'Quest item must not enter equipment/drop catalogue');
 assert.equal(vm.runInContext('sellInventoryItem(h,1433)',c),true);
-assert.equal(c.h.items[1433],1);assert.equal(c.h.money,108);
+assert.equal(c.h.items[1433],1);assert.equal(c.h.money,114);
 for(const bad of [-1,1.5,null,false,{},'invalid',Infinity,NaN]){
   c=fixture({[id]:bad});assert.equal(vm.runInContext('cleanInventory(h.items)["quest:ef_bundle:wood"]',c),undefined);
 }

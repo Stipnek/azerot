@@ -10,7 +10,7 @@ const item={name:'Жилет Североземья · кольчуга',slot:'c
 assert.equal(c.questItemReceiptHtml([]),'');
 for(const count of [1,2,12]){
  const html=c.questItemReceiptHtml([{item,count}]);
- assert.ok(html.includes('width:min(360px,calc(100vw - 48px))'));
+ assert.ok(html.includes('width:360px;box-sizing:border-box;max-width:100%'));
  assert.ok(html.includes('padding:0;margin:8px 0 0;list-style:none'));
  assert.ok(html.includes("<details class='az-quest-item-compact'"));
  assert.ok(!/<details\b[^>]*\sopen(?:\s|=|>)/i.test(html));

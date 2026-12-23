@@ -17,7 +17,7 @@
   }
   function questItemReceiptHtml(receipt) {
     if (!receipt.length) return '';
-    return '<div class="box az-quest-receipt" style="width:min(360px,calc(100vw - 48px));box-sizing:border-box;max-width:none;text-align:left" aria-label="Полученные предметы"><b>Получено в сумку</b><ul style="padding:0;margin:8px 0 0;list-style:none">' + receipt.map(function (entry) {
+    return '<div class="box az-quest-receipt" style="width:360px;box-sizing:border-box;max-width:100%;text-align:left" aria-label="Полученные предметы"><b>Получено в сумку</b><ul style="padding:0;margin:8px 0 0;list-style:none">' + receipt.map(function (entry) {
       const item = entry.item, stats = [];
       if (item.armorFlat) stats.push('Броня +' + item.armorFlat);
       if (item.stamina) stats.push('Выносливость +' + item.stamina);
