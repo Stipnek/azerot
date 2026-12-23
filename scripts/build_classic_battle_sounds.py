@@ -1,0 +1,83 @@
+"""WoW Classic sounds of weapon blows, places and zone music (PLAN item 7; used by the battle sound of chat Б).
+
+Client tables (wago.tools): WeaponSwingSounds2 (swing by weapon size), WeaponImpactSounds (blow by weapon kind and target material, parry, shield block),
+AreaTable -> SoundAmbience / ZoneMusic, SoundKitEntry -> FileDataID. The impact columns were read off the client file names:
+0 flesh, 1 chain, 2 plate, 3 metal shield, 4 wooden shield, 5 parried by metal, 6 parried by wood (7 wood, 8 stone, 9 ethereal are left out: no such target data in the game).
+Shots are not in a weapon table: the kits were found by their file names (sound/item/weapons/bow, gun, sound/spells/shootwandlaunch*).
+
+Output: scripts/data/classic-battle-sounds.json and src/assets/audio/{weapons,ambience}/<FileDataID>.ogg, music/<FileDataID>.mp3 (bytes unchanged; the site names the music .ogg, the bytes are MP3). Several files of one list are variants: play one at random.
+Music: MUSIC_FILES tracks of a mood are downloaded, the rest are listed in "music[..].all".
+
+Run (network, ffprobe):  mkdir D; for t in WeaponSwingSounds2 WeaponImpactSounds ItemSubClass SoundKitEntry AreaTable SoundAmbience ZoneMusic;
+  do curl -s "https://wago.tools/db2/$t/csv?build=1.15.9.71313" -o D/$t.csv; done;  python3 scripts/build_classic_battle_sounds.py D 1.15.9.71313
+World of Warcraft sounds are copyright Blizzard Entertainment (src/assets/audio/NOTICE.md); no licence is granted.
+"""
+import collections
+import concurrent.futures
+import csv
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT, AUDIO = ROOT / 'scripts/data/classic-battle-sounds.json', ROOT / 'src/assets/audio'
+MUSIC_FILES = 2
+# weapon kind of the game (WEAPON_TYPES) -> Classic ItemSubClass, one-handed / two-handed
+WEAPON = {'axe': 0, 'axe2h': 1, 'mace': 4, 'mace2h': 5, 'polearm': 6, 'sword': 7, 'sword2h': 8, 'staff': 10, 'fist': 13, 'dagger': 15}
+COLUMN = {'flesh': 0, 'chain': 1, 'plate': 2, 'blockMetal': 3, 'blockWood': 4, 'parryMetal': 5, 'parryWood': 6}
+SHOT = {'bow': {'load': 1144, 'fire': 1146, 'impact': 4296}, 'gun': {'load': 1147, 'fire': 1148},
+        'wand': {'arcane': 5414, 'fire': 5415, 'holy': 5416, 'nature': 5418, 'frost': 5417, 'shadow': 5419}}
+# zone of the game -> AreaTable; the clip of the ambience plays in a loop
+AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'duskwood': 10, 'stormwind': 1519, 'wetlands_route': 11, 'deadmines': 1581}
+
+
+def main(folder, build):
+    rd = lambda t: list(csv.DictReader(open(Path(folder) / (t + '.csv'), encoding='utf-8')))
+    kits = collections.defaultdict(list)
+    for r in rd('SoundKitEntry'):
+        if int(r['FileDataID']) not in kits[r['SoundKitID']]: kits[r['SoundKitID']].append(int(r['FileDataID']))
+    kit = lambda i: kits.get(str(i), [])
+    size = {int(r['SubClassID']): int(r['WeaponSwingSize']) for r in rd('ItemSubClass') if r['ClassID'] == '2'}
+    swings = {(int(r['SwingType']), int(r['Crit'])): kit(r['SoundID']) for r in rd('WeaponSwingSounds2')}
+    impacts = {(int(r['WeaponSubClassID']), int(r['ParrySoundType'])): r for r in rd('WeaponImpactSounds') if r['ImpactSource'] == '0'}
+    weapons = {}
+    for name, sub in WEAPON.items():
+        rows = [impacts[k] for k in ((sub, 1), (sub, 0)) if k in impacts]  # the metal one first: a mace and a staff also have a wooden set
+        row = rows[-1] if name == 'staff' else rows[0]
+        weapons[name] = {'swing': swings[size[sub], 0], 'swingCrit': swings[size[sub], 1], **{k: kit(row['ImpactSoundID_%d' % c]) for k, c in COLUMN.items()},
+                         **{k + 'Crit': kit(row['CritImpactSoundID_%d' % COLUMN[k]]) for k in ('flesh', 'chain', 'plate')}}
+    shots = {w: {k: kit(i) for k, i in v.items()} for w, v in SHOT.items()}
+    areas, amb, mus = ({r['ID']: r for r in rd(t)} for t in ('AreaTable', 'SoundAmbience', 'ZoneMusic'))
+    zones, music = {}, {}
+    for zone, area in AREA.items():
+        a = areas[str(area)]; s, m = amb[a['AmbienceID']], mus[a['ZoneMusic']]; mood = m['SetName'].replace('Zone-', '')
+        zones[zone] = {'area': area, 'name': a['AreaName_lang'], 'day': kit(s['AmbienceID_0']), 'night': kit(s['AmbienceID_1']), 'music': mood}
+        both = [kit(m['Sounds_0']), kit(m['Sounds_1'])]
+        music[mood] = {'day': both[0], 'night': both[1], 'all': list(dict.fromkeys(both[0] + both[1]))}
+    # the game already has its own Elwynn and Westfall music (script-03, az-a1..7)
+    take = {}
+    for mood, m in music.items():
+        m['files'] = [] if mood in ('Forest', 'Plains') else list(dict.fromkeys([m['day'][0], m['night'][0]] + m['all']))[:MUSIC_FILES]
+        take.update({f: 'music' for f in m['files']})
+    for z in zones.values(): take.update({f: 'ambience' for f in z['day'] + z['night']})
+    for v in list(weapons.values()) + list(shots.values()):
+        for name, l in v.items():
+            if not l: raise SystemExit('empty sound kit: ' + name)
+            take.update({f: 'weapons' for f in l})
+
+    def fetch(item):
+        f, kind = item; path = AUDIO / kind / ('%d.%s' % (f, 'mp3' if kind == 'music' else 'ogg')); path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '100', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
+            raise SystemExit('%d: not on wow.zamimg.com' % f)
+        sec = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout
+        return str(f), [kind, round(float(sec), 2)]
+    with concurrent.futures.ThreadPoolExecutor(8) as pool: files = dict(sorted(pool.map(fetch, take.items())))
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'weapons': weapons, 'shots': shots, 'zones': zones, 'music': music, 'files': files}
+    rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
+    OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
+    print('%d weapon kinds, %d zones, files: %s' % (len(weapons), len(zones), dict(collections.Counter(v[0] for v in files.values()))))
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:3])
