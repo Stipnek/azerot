@@ -279,7 +279,6 @@ h1, h2 { font-family: 'Forum', 'Palatino Linotype', Georgia, serif; font-weight:
 .ab .sw { position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,.66) var(--p, 0%), transparent 0); }
 .ab .cdn { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 2.2cqw; color: #fff; text-shadow: 0 1px 2px #000; }
 .ab.used { border-color: #ffd75e; box-shadow: 0 0 1.4cqw #ffd75e; }
-.ab.nomana::after { content: "💧"; position: absolute; right: .1cqw; top: 0; font-size: 1.5cqw; }
 .card { position: absolute; z-index: 12; right: 1.4cqw; top: 8cqw; width: 36cqw; max-height: 44cqw; overflow: auto; background: rgba(20,14,8,.95); border: 1px solid #c9a24f; border-radius: 1cqw; padding: 1.1cqw 1.4cqw; font-size: 1.55cqw; line-height: 1.35; }
 .card h3 { font-family: 'Forum', Georgia, serif; font-weight: 400; font-size: 2.6cqw; margin: 0; }
 .card .sb { opacity: .8; font-size: 1.45cqw; }
@@ -363,7 +362,6 @@ h1, h2 { font-family: 'Forum', 'Palatino Linotype', Georgia, serif; font-weight:
   .ab { position: relative; width: 10.92cqw; height: 10.92cqw; border: 0.63cqw solid #8a6a32; border-radius: 1.47cqw; background: rgba(20,14,8,.82); display: grid; place-items: center; font-size: 5.88cqw; overflow: hidden; }
   .ab .cdn { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 4.62cqw; color: #fff; text-shadow: 0 1px 2px #000; }
   .ab.used { border-color: #ffd75e; box-shadow: 0 0 2.94cqw #ffd75e; }
-  .ab.nomana::after { content: "💧"; position: absolute; right: 0.21cqw; top: 0; font-size: 3.15cqw; }
   .card { position: absolute; z-index: 12; right: 2.94cqw; top: 16.8cqw; width: 75.6cqw; max-height: 92.4cqw; overflow: auto; background: rgba(20,14,8,.95); border: 1px solid #c9a24f; border-radius: 2.1cqw; padding: 2.31cqw 2.94cqw; font-size: 3.26cqw; line-height: 1.35; }
   .card h3 { font-family: 'Forum', Georgia, serif; font-weight: 400; font-size: 5.46cqw; margin: 0; }
   .card .sb { opacity: .8; font-size: 3.04cqw; }
@@ -689,7 +687,7 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .qs-in { position: relative; width: 100%; max-height: 80dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border-top: 2px solid var(--gold); border-radius: 14px 14px 0 0; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 24px #0008; display: grid; gap: 8px; }
 .qclose { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 16px; cursor: pointer; z-index: 1; }
 .qs-in .jd h3 { padding-right: 44px; } body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
-.qn.grp .mk { position: relative; } .qn.grp .mk::after { content: '👥'; position: absolute; right: -8px; bottom: -8px; width: 17px; height: 17px; display: grid; place-items: center; font-size: 10px; background: #2b2216; border: 1px solid #ffd75e; border-radius: 50%; text-shadow: none; }
+.qn.grp .mk { position: relative; } .qn.grp .grpb { position: absolute; right: -8px; bottom: -8px; width: 17px; height: 17px; box-sizing: border-box; overflow: hidden; border: 1px solid #ffd75e; border-radius: 50%; } .grpb .game-ic { display: block; width: 100%; height: 100%; }
 .mainspec { margin: 2px 0 6px; } .mainspec .specs { padding: 0; } .mainspec .sect { margin-bottom: 4px; }
 .jq .st { color: #d9780a; }
 .xpbar { flex: 1 1 100%; position: relative; height: 16px; margin-top: 3px; border-radius: 8px; background: rgba(0,0,0,.4); border: 1px solid var(--line); overflow: hidden; }
@@ -743,6 +741,8 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .wm-in { max-width: 560px; }
 .wmz { position: absolute; transform: translate(-50%, -50%); display: grid; gap: 3px; justify-items: center; padding: 0; background: none; border: 0; cursor: pointer; font: inherit; }
 .wmz .mk { position: relative; width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 2px 10px #000c; }
+.game-ic { width: 1.25em; height: 1.25em; vertical-align: -.25em; border-radius: 3px; }
+.si .game-ic, .st .game-ic, .gm .game-ic, .az-mf-portrait .game-ic, .az-mf-gem .game-ic, .az-card-emo .game-ic { display: block; }
 .side-crest { position: relative; display: inline-block; width: 24px; height: 24px; overflow: hidden; vertical-align: middle; border-radius: 50%; border: 2px solid #ffd75e; box-sizing: border-box; }
 .side-crest img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .side-crest.split img:last-child { clip-path: inset(0 0 0 50%); }

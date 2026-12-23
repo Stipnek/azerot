@@ -2,7 +2,7 @@
     const c = S.hero; if (!c) { $('w-head').innerHTML = ''; return; }
     const p = B.levelProgress((c.hxp.me != null ? c.hxp.me : c.hxp[c.cls]) || 0);
     const bar = p.need ? '<div class="xpbar" role="progressbar" aria-label="Опыт" aria-valuemin="0" aria-valuemax="' + p.need + '" aria-valuenow="' + p.cur + '"><i style="width: ' + Math.round(p.cur / p.need * 100) + '%"></i><span>' + p.cur + ' / ' + p.need + '</span></div>' : '<div class="xpbar"><i style="width: 100%"></i><span>Максимальный уровень</span></div>';
-    $('w-head').innerHTML = '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>💎 Камни призыва: ' + tv0.st + '</span>' : ''; })() + bar;
+    $('w-head').innerHTML = '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + bar;
   }
   __AZEROT_CORE_WORLD_MAPS__
   const MAP_SVG = '';
@@ -18,7 +18,7 @@
       map.insertAdjacentHTML('beforeend', nodes.map(function (i) {
         const n = C.nodes[i], pend = st.pending === i, act = !!busy && busy.i === i && busy.k === gk;
         const label = pend ? M.lPend : act ? M.lBusy : M.lTake;
-        return '<button type="button" class="az-gather' + (pend ? ' pend' : '') + '" data-az-gather="' + i + '"' + (gk === 'ef_bundle' ? '' : ' data-az-gk="' + gk + '"') + ' style="' + bg + 'left: ' + n.x + '%; top: ' + n.y + '%" aria-label="' + label + '" title="' + label + '">' + (pend ? '⚔' : '') + (act ? '<i class="az-gather-bar" aria-hidden="true" style="animation-duration: ' + (busy.attack ? Math.round(C.ms * C.interruptAt) : C.ms) + 'ms"></i>' : '') + '</button>';
+        return '<button type="button" class="az-gather' + (pend ? ' pend' : '') + '" data-az-gather="' + i + '"' + (gk === 'ef_bundle' ? '' : ' data-az-gk="' + gk + '"') + ' style="' + bg + 'left: ' + n.x + '%; top: ' + n.y + '%" aria-label="' + label + '" title="' + label + '">' + (pend ? gameIcon('fight') : '') + (act ? '<i class="az-gather-bar" aria-hidden="true" style="animation-duration: ' + (busy.attack ? Math.round(C.ms * C.interruptAt) : C.ms) + 'ms"></i>' : '') + '</button>';
       }).join(''));
     });
   }
@@ -47,11 +47,11 @@
       const s = sts.indexOf(2) !== -1 ? 2 : sts.indexOf(0) !== -1 ? 0 : sts.indexOf(1) !== -1 ? 1 : 3;
       const cls = ['avail', 'taken', 'done', 'turned'][s] + (L.some(function (q) { return encOf(q.k).size > 1; }) ? ' grp' : '') + (p.x < 22 ? ' lft' : p.x > 78 ? ' rgt' : '');
       const nm = L.length === 1 ? encOf(L[0].k).name : p.name + ': ' + qCount(L.length);
-      return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length))) + '"><span class="mk" aria-hidden="true">' + Q_MARK[s] + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
+      return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length))) + '"><span class="mk" aria-hidden="true">' + Q_MARK[s] + (cls.indexOf(' grp') !== -1 ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
     }).join('') + polyBtn() + meHtml();
     const jrow = function (q) {
       const e = encOf(q.k), s = qState(q.k), grp = e.size > 1;
-      return '<button class="jq' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + Q_MARK[s] + '</span>' + esc(e.name) + (grp ? '<span class="gm" title="Групповой квест">👥</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
+      return '<button class="jq' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + Q_MARK[s] + '</span>' + esc(e.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
     };
     const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
     const jsolo = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort);
@@ -85,7 +85,7 @@
       if (L.length > 1) {
         $('jd').innerHTML = '<h3>' + esc(PLACES[S.hub].name) + '</h3><p class="hint">Здесь ' + qCount(L.length) + '. Выбери один.</p><div class="hubl">' + L.map(function (q) {
           const e2 = encOf(q.k), grp = e2.size > 1;
-          return '<button class="jq' + (grp ? ' grp' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + Q_MARK[qState(q.k)] + '</span>' + esc(e2.name) + (grp ? '<span class="gm" title="Групповой квест">👥</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
+          return '<button class="jq' + (grp ? ' grp' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + Q_MARK[qState(q.k)] + '</span>' + esc(e2.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
         }).join('') + '</div>';
         $('jmsg').textContent = ''; $('jmsg').classList.remove('ok'); $('runopts').hidden = true;
         return;
@@ -107,12 +107,12 @@
     else btns = '<div class="row">' + (solo ? '' : '<button class="btn" id="q-party">Сменить состав</button>') + '<button class="go" id="q-fight">' + (s === 3 ? 'Бой ещё раз' : 'Выполнять') + '</button></div>';
     const tn = esc(pnz(q.t)) + (q.npc ? ', ' + esc(q.npc) : '');
     const where = q.drop ? '<p class="hint qw"><b>!</b> Выпадает: гноллы Риверпо, ' + esc(PLACES[q.t].name) + '<br><b>?</b> Сдать: ' + esc(PLACES[q.e || q.t].name) + (q.npc ? ', ' + esc(q.npc) : '') + '</p>' : q.t === q.d ? '<p class="hint qw"><b>!</b> Где: ' + tn + '</p>'
-      : '<p class="hint qw"><b>!</b> Взять: ' + tn + '<br><b>⚔</b> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><b>?</b> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
+      : '<p class="hint qw"><b>!</b> Взять: ' + tn + '<br><b>' + gameIcon('fight') + '</b> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><b>?</b> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
     $('jd').innerHTML = '<h3>' + esc(e.name) + lvBadge(e.level, e.elite) + '</h3>' +
       '<p class="hint">' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Можно проходить снова после сдачи · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + Q_WORD[s] + '</p>' + where +
       questStoryHtml(k, e.text) + questGoalsHtml(q) +
 
-      '<section class="box az-quest-rewards" aria-label="Награда за задание" style="border:1px solid #c9ab79;padding:12px"><h4 class=az-reward-title>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + ', ' + moneyHtml(cu) + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', 💎 ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p style="color:#1eff00">Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section>' +
+      '<section class="box az-quest-rewards" aria-label="Награда за задание" style="border:1px solid #c9ab79;padding:12px"><h4 class=az-reward-title>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + ', ' + moneyHtml(cu) + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p style="color:#1eff00">Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section>' +
       btns;
     renderQuestGear(k);
     if(k==='tutorial_hire'||k==='tutorial_party'){const p=$('jd').querySelector('.az-quest-rewards > p')||[...$('jd').children].find(n=>n.tagName==='P'&&n.textContent.startsWith('Награда:'));if(p)p.textContent=k==='tutorial_hire'?'Награда: гарантированный спутник. Наём бесплатный, один раз на персонажа.':'Результат: спутник в составе отряда. Дополнительной валюты за этот шаг нет.';}

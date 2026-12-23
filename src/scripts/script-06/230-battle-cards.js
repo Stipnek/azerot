@@ -83,6 +83,12 @@
    ['wchill', 'Зимняя стужа', 'spell_frost_chillingblast'], ['ignite', 'Воспламенение', 'spell_fire_incinerate'], ['impact', 'Сотрясение', 'spell_fire_meteorstorm'],
    ['frostbite', 'Обморожение', 'spell_frost_frostarmor'], ['clearcast', 'Ясность мысли', 'spell_shadow_manaburn'], ['chilled', 'Окоченение', 'spell_frost_icestorm'],
    ['forbear', 'Воздержанность', 'spell_holy_removecurse'],
+   /* Эффекты талантов и срабатываний — иконки заклинаний Classic (Wowhead): 24907, 24932, 16922, 20050, 20233, 14143, 6150, 19615, 19229, 19185, 19407, 18093, 17941, 5530 */
+   ['moonkinaura', 'Аура лунного совуха', 'spell_nature_moonglow'], ['packleader', 'Вожак стаи', 'spell_nature_unyeildingstamina'], ['starfirestun', 'Улучшенный звездный огонь', 'spell_arcane_starfire'],
+   ['vengeance', 'Отмщение', 'ability_racial_avatar'], ['implay', 'Улучшенное возложение рук', 'spell_holy_layonhands'], ['remorseless', 'Беспощадные атаки', 'ability_fiegndead'],
+   ['quickshots', 'Скорострельность', 'ability_warrior_innerrage'], ['petfrenzy', 'Эффект бешенства', 'inv_misc_monsterclaw_03'], ['impwingclip', 'Улучшенная подрезка крыльев', 'ability_rogue_trip'],
+   ['entrapment', 'Удержание', 'spell_nature_stranglevines'], ['impconcussive', 'Улучшенный контузящий выстрел', 'spell_frost_stun'], ['pyroclasm', 'Огнесдвиг', 'spell_fire_volcano'],
+   ['isb', 'Тень', 'spell_shadow_shadowbolt'], ['redoubt', 'Непоколебимость', 'ability_defend'], ['shadowtrance', 'Транс Тьмы', 'spell_shadow_twilight'], ['macestun', 'Специализация на дробящем оружии', 'spell_frost_stun'], ['flee', 'Убегает', 'ability_rogue_sprint'],
    /* владелец 2026-12-09, вариант №1: «Ярость» Брака и Хоггера (эффект enrage, 160-enemy-ai.js) */
    ['enrage', 'Ярость', 'ability_racial_bloodrage']].forEach(function (a) {
     if (!AZ_ASSET_REGISTRY.assets['effect:' + a[0]]) AZ_ASSET_REGISTRY.assets['effect:' + a[0]] = { name: a[1], icon: a[2], url: 'https://wow.zamimg.com/images/wow/icons/large/' + a[2] + '.jpg', category: 'passive', verified: false };
@@ -107,7 +113,7 @@
       Object.keys(AZ_ASSET_REGISTRY.assets).forEach(function (key) { const a = AZ_ASSET_REGISTRY.assets[key]; if (/^(skill|effect|passive|racepassive):/.test(key) && a.name && !cardEffIcons[a.name]) cardEffIcons[a.name] = { name: a.name, azIconKey: key }; });
     }
     const nm = String(f.name || ''), d = cardEffIcons[nm] || cardEffIcons[nm.replace(/\s*×\d+$/, '').replace(/:.*$/, '').trim()];
-    return d ? wowIcon({ name: f.name || d.name, icon: f.icon || d.icon, azIconKey: azKey(d) }) : '<span class="az-card-emo">' + esc(f.icon || EFF_ICON[f.kind] || '•') + '</span>';
+    return d ? wowIcon({ name: f.name || d.name, icon: f.icon || d.icon, azIconKey: azKey(d) }) : '<span class="az-card-emo">' + gameIcon('unknown') + '</span>';
   }
   function cardKey(u) {
     if (!u || u.pet || u.dummy || u.side !== 'hero') return null;
@@ -135,7 +141,7 @@
     const foe = u.side === 'enemy', k = cardKey(u), owner = u.pet ? B.byId(st, u.owner) : null, c = !foe && B.CLASSES[u.cls], tgt = foe && u.aggro && B.byId(st, u.aggro);
     const sub = foe ? u.level + ' ур.' + (u.creature && u.creature !== 'none' && B.creatureSchools ? ' · ' + B.creatureSchools.TYPES[u.creature] : '') + (u.boss ? ' · босс' : '')  : u.pet ? 'Питомец' + (owner ? ' · ' + owner.name : '') : (c ? c.name : '') + ' · ' + (u.neutralTraining ? 'без специализации' : u.specName) + ' · ' + u.level + ' ур.';
     const resRow = foe ? resistIconsHtml(u.resist, u.immune, true) : resistIconsHtml(u.resist, null, true);
-    const face = u.pet || !c ? '<span class="az-card-emo">' + (enemyWowIcon(u) || esc(u.icon || '')) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
+    const face = u.pet || !c ? '<span class="az-card-emo">' + unitBadge(u) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
     /* враг: его способности — иконка (с ходами до готовности), название, коротко что делает */
     const esk = foe ? (u.eskills || []).map(function (s) {
       const left = Math.ceil(u.cd[s.id] || 0); /* перезарядка героя по часам хода — дробная; показ в ходах вверх */
@@ -170,9 +176,9 @@
     if (sid === 'racial') sid = u.racial;
     let d, left;
     if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: 'Автоатака. ' + B.autoAttackText(u.cls, u.spec, A) }; left = 0; }
-    else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon || '🌑', azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
+    else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon, azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
     else if (u.side === 'hero') { d = B.SKILLS[sid]; left = Math.ceil(u.cd[sid] || 0); }
-    else if (sid === 'atk') { d = { name: 'Атака', icon: '⚔️', id: 'atk', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
+    else if (sid === 'atk') { d = { name: 'Атака', id: 'atk', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
     else { d = (u.eskills || []).find(function (x) { return x.id === sid; }); left = u.cd[sid] || 0; }
     if (!d) return;
     const heroSk = u.side === 'hero' && B.SKILLS[sid] === d; /* перезарядка умения героя — секунды Classic (skillCdTxt), у врага — ходы */

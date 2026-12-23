@@ -140,14 +140,14 @@
       const pss = u.pet ? [] : integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : []);
       if (barMap[u.id] || u.pet) pr = ''; else if (!pss.length && !u.racial) pr = '<div class="pasrow" aria-hidden="true" style="visibility:hidden"><div class="pasbox"><div class="ab pass"><span>•</span></div></div></div>'; else pr = '<div class="pasrow"><div class="pasbox">' + pss.map(function (ps, i) { return '<div class="ab pass" data-sk="passive:' + i + '" title="' + esc(ps.name) + '"><span aria-hidden="true">' + wowIcon(ps) + '</span></div>'; }).join('') + (u.racial ? '<div class="ab pass racial' + ((u.cd[u.racial] || 0) ? ' oncd' : '') + '" data-sk="racial" title="' + esc(B.SKILLS[u.racial].name) + '"><span aria-hidden="true">' + wowIcon(B.SKILLS[u.racial]) + '</span></div>' : '') + '</div></div>';
     } else {
-      h += '<div class="ab auto foe" data-sk="atk" title="Атака"><span aria-hidden="true">' + foeActIcon({ id: 'atk', name: 'Атака', icon: '⚔️' }) + '</span></div>';
+      h += '<div class="ab auto foe" data-sk="atk" title="Атака"><span aria-hidden="true">' + foeActIcon({ id: 'atk', name: 'Атака' }) + '</span></div>';
       h += u.eskills.map(function (s) {
         const left = cdHide && cdHide.id === u.id && cdHide.sk === s.id ? 0 : Math.ceil(u.cd[s.id] || 0);
         return '<div class="ab" data-sk="' + s.id + '"><span aria-hidden="true">' + foeActIcon(s) + '</span><span class="sw" style="--p: ' + (left ? left / (s.cd || 1) * 100 : 0) + '%"></span><span class="cdn">' + (left || '') + '</span></div>';
       }).join('');
     }
     el.innerHTML = pr + '<div class="abrow">' + h + '</div>';
-    if (u.side === 'hero') { barDecorate(u, el); const rw = el.querySelector('.abrow'); if (rw && st.questPull) { rw.classList.add('has-pull'); rw.insertAdjacentHTML('beforeend', '<div class="ab pullc" id="pull" role="button" tabindex="0"><span aria-hidden="true">' + wowIcon({ azIconKey: 'skill:roar', name: 'Пулл', icon: '📣' }) + '</span><b class="pull-lb">Пулл</b><span class="az-tint"></span></div>'); renderPull(); } }
+    if (u.side === 'hero') { barDecorate(u, el); const rw = el.querySelector('.abrow'); if (rw && st.questPull) { rw.classList.add('has-pull'); rw.insertAdjacentHTML('beforeend', '<div class="ab pullc" id="pull" role="button" tabindex="0"><span aria-hidden="true">' + wowIcon({ azIconKey: 'skill:roar', name: 'Пулл' }) + '</span><b class="pull-lb">Пулл</b><span class="az-tint"></span></div>'); renderPull(); } }
     const pe = el.querySelector('.pasrow');
     if (el.parentElement) { const pv = (PORTRAIT_MQ.matches && pe ? pe.offsetHeight + 6 : 0) + 'px'; if (el.parentElement.style.getPropertyValue('--pad') !== pv) { el.parentElement.style.setProperty('--pad', pv); relayout(); } }
   }

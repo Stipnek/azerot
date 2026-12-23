@@ -189,7 +189,7 @@
     st.heroes.forEach(function (h) { (h.effects || []).forEach(function (f) { if (f.permanent && f.desc && (!f.src || f.src === h.id) && !(f.kind === 'stance' && f.name === 'Боевая стойка')) addLine(h.name + ': «' + f.name + '»', 'info'); /* owner 2026-12-04: battle log short, the effect text lives in the book */ }); }); /* bug hunt 1.2; CLASS-01: the party's Battle Shout once, by the warrior */
     renderLog();
     $('now').className = 'banner';
-    $('now').innerHTML = '<span class="ic" aria-hidden="true">⏳</span><span><b>Бой начинается</b><br><span class="l2">' + esc(enc.text) + '</span></span>';
+    $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon('wait') + '</span><span><b>Бой начинается</b><br><span class="l2">' + esc(enc.text) + '</span></span>';
     $('skillbar').innerHTML = ''; renderSkillBar(); /* Б2: панель героя с начала боя, погашенная до его хода (140) */
     renderRoom();
     updateTokens(); renderOrder(); renderEnrage();

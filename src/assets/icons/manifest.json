@@ -834,6 +834,10 @@
    "bytes": 1612,
    "sha256": "95527ab1c5d797f4583b193e47f12dd20b419fe2fba770b4c57d80841f17f406"
   },
+  "inv_misc_bone_humanskull_01": {
+   "bytes": 1583,
+   "sha256": "91dc8bd01581cb3b3686913ea5f5acf7213133b5ca23576a2210192110dfd635"
+  },
   "inv_misc_book_09": {
    "bytes": 1807,
    "sha256": "96e78430bca4f44617baecbb548c3d99e2a1e84318e33850212a48e300c5b0ad"
@@ -881,6 +885,10 @@
   "inv_misc_cape_18": {
    "bytes": 1742,
    "sha256": "27cc8f4034bb1e859c872258ab6150348aa487b1666c8941908421c8467e81aa"
+  },
+  "inv_misc_coin_02": {
+   "bytes": 1996,
+   "sha256": "4295f052deec65381771a45036cc486ca586492cd4364fcf6e6ae8a5c066f6eb"
   },
   "inv_misc_dust_02": {
    "bytes": 1320,
@@ -970,6 +978,14 @@
    "bytes": 1853,
    "sha256": "1bda4a9a692367a7277842a282d7f181987608b2916a2cab0ead9040b605ed66"
   },
+  "inv_misc_gem_sapphire_02": {
+   "bytes": 1999,
+   "sha256": "f4fb1fff3f1e4154f93b4babd7af7708f6e6075836e43e8af83afc5cd7209038"
+  },
+  "inv_misc_groupneedmore": {
+   "bytes": 1752,
+   "sha256": "a5f1a5658f7c796b74b9030283e84779fbe67d2abb671fd3e7c3bc029d8774a4"
+  },
   "inv_misc_head_kobold_01": {
    "bytes": 1778,
    "sha256": "27ffc8be9dc0fc7f9375208d3cd2c5285e65a552a0e48e2efcf75f569e526a0d"
@@ -977,6 +993,10 @@
   "inv_misc_head_murloc_01": {
    "bytes": 1938,
    "sha256": "5676e5d1650e2f4646a77a872b2a3cc5518a4f59875356520767ca9b1a2f108c"
+  },
+  "inv_misc_key_14": {
+   "bytes": 1388,
+   "sha256": "3a21c8d8b2348d62b3dfa7421444e6451da1a927db49d96cb906addc966e5c80"
   },
   "inv_misc_map_01": {
    "bytes": 1511,
@@ -1002,9 +1022,21 @@
    "bytes": 1722,
    "sha256": "afbf331c148296dc35ccb46ea670d65d96341682ad116f3c1f0d6a8b8c9724e7"
   },
+  "inv_misc_pocketwatch_01": {
+   "bytes": 2116,
+   "sha256": "79bd5eebc824aa95381b07f6dce8601066ae7dc1a372b62152a04a7d265b9f64"
+  },
+  "inv_misc_questionmark": {
+   "bytes": 1369,
+   "sha256": "c2946592d85b6172ea3cf6714832fa867c3b253a06eb2e4ba6f57908863e44a0"
+  },
   "inv_misc_quiver_04": {
    "bytes": 1857,
    "sha256": "7c1905732fb5f1b3e0e33f38e9704e0a5b83a2e6777073e5a285ff9b2d50ee6d"
+  },
+  "inv_misc_ribbon_01": {
+   "bytes": 1432,
+   "sha256": "e6f3092664d30a91fb3e12434e438ffb098cb2e18db97b7e68725ff2f566d528"
   },
   "inv_misc_shell_01": {
    "bytes": 1572,
@@ -1349,6 +1381,10 @@
   "spell_fire_soulburn": {
    "bytes": 2013,
    "sha256": "7ffa4a38a7c2f5d9fe538ff110b16f6217a79b68ad68892e944502795bd27650"
+  },
+  "spell_fire_volcano": {
+   "bytes": 2096,
+   "sha256": "938e45776f1af1fa0cd2b43216bd09e4328d1be669c0b99d0da37618edc01b4f"
   },
   "spell_frost_chainsofice": {
    "bytes": 1790,

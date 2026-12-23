@@ -100,7 +100,7 @@
     const c = S.polyCfg;
     const chip = function (attr, val, label, on) { return '<button class="pchip" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; };
     let h = '<h3>Полигон Штормграда</h3><p class="hint">Тренировочный бой без наград: отряд берётся тот, что сейчас. «Ход» здесь ход вашего героя.</p>';
-    h += '<p class="sect">Манекен</p><div class="prow">' + Object.keys(POLY_MODE).map(function (k) { return chip('data-pmode', k, POLY_MODE[k][0] + ' ' + POLY_MODE[k][1], c.mode === k); }).join('') + '</div><p class="hint">' + esc(POLY_MODE[c.mode][2]) + '</p>';
+    h += '<p class="sect">Манекен</p><div class="prow">' + Object.keys(POLY_MODE).map(function (k) { return chip('data-pmode', k, gameIcon(POLY_MODE[k][0]) + ' ' + POLY_MODE[k][1], c.mode === k); }).join('') + '</div><p class="hint">' + esc(POLY_MODE[c.mode][2]) + '</p>';
     h += '<p class="sect">Уровень манекена</p><div class="prow">' + POLY_LV.map(function (l) { return chip('data-plevel', l, l, c.level === l); }).join('') + '</div>';
     if (c.mode === 'dps') h += '<p class="sect">Цели</p><div class="prow">' + chip('data-pcount', 1, 'Одна цель', c.count === 1) + chip('data-pcount', 3, 'Три цели', c.count === 3) + '</div>';
     if (c.mode === 'heal') h += '<p class="sect">Урон по манекену</p><div class="prow">' + Object.keys(POLY_PAT).map(function (k) { return chip('data-ppat', k, POLY_PAT[k], c.pattern === k); }).join('') + '</div>';

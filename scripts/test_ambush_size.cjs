@@ -21,7 +21,7 @@ const ui = { querySelector: () => null, insertAdjacentHTML: () => {} };
 const ctx = vm.createContext({
   B: { XPC: { cap: 60 }, ENCOUNTERS: {} }, S: { level: 10 }, ZONES: { elwynn: { name: 'Элвиннский лес' } },
   mePos: () => ({ x: 50, y: 50 }), heroZone: () => 'elwynn', ambushZonePool: () => [],
-  esc: String, $: () => ui, setTimeout: () => {}, beginBattle: () => {}, run: null, lines: [], Math
+  esc: String, gameIcon: k => '<i>' + k + '</i>', $: () => ui, setTimeout: () => {}, beginBattle: () => {}, run: null, lines: [], Math
 });
 vm.runInContext('const AMBUSH_MAX = ' + m[1] + ';\n' + source.slice(i, j + 4), ctx);
 const sizes = { 1: 0, 2: 0, 3: 0 };

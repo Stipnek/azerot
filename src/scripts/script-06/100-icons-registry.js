@@ -71,6 +71,8 @@
     al_argus: 'spell_shadow_shadowbolt',
     hb_lion: 'ability_hunter_pet_cat', hb_hlion: 'ability_hunter_pet_cat',
     hb_snapjaw: 'ability_hunter_pet_turtle',
+    /* Манекены полигона: мишень. */
+    dummy_dps: 'ability_marksmanship', dummy_tank: 'ability_marksmanship', dummy_src: 'ability_marksmanship', trainingDummy: 'ability_marksmanship',
     al_ogre: 'achievement_reputation_ogre', al_brute: 'achievement_reputation_ogre', al_warmonger: 'achievement_reputation_ogre'
   };
   /* Владелец 2026-12-09: питомцы — иконки призыва WoW вместо смайликов (ключ — вид питомца, u.spec). */
@@ -79,7 +81,14 @@
   /* Значок питомца в блоке «Питомец» — та же иконка призыва Classic, что у питомца в бою (владелец 2026-12-16: демоны показаны как навыки). */
   function petWowIcon(k) { const n = PET_WOW_ICON[k]; return n ? '<span class="az-skill-icon" aria-hidden="true"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
   function enemyWowIcon(u) { const n = u && (u.side === 'enemy' ? ENEMY_WOW_ICON[u.key] : u.pet && PET_WOW_ICON[u.spec]); return n ? '<span class="az-crw"><img src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false"></span>' : ''; }
-  function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec,formFace(u.form)) : (enemyWowIcon(u) || (u ? u.icon : '')); }
+  /* Значок WoW вместо смайлика (владелец 2026-12-23: «убирай смайлики везде — заменяй на аналоги из вов»): одно место, где назначение интерфейса
+     связано с иконкой. unknown — «?», как в самом WoW, когда иконки нет. */
+  const UI_ICON = { stone: 'inv_misc_gem_sapphire_02', lock: 'inv_misc_key_14', group: 'inv_misc_groupneedmore', fight: 'ability_dualwield', death: 'inv_misc_bone_humanskull_01', win: 'inv_misc_ribbon_01',
+    wait: 'inv_misc_pocketwatch_01', skip: 'ability_rogue_sprint', tavern: 'inv_drink_04', coins: 'inv_misc_coin_02', target: 'ability_marksmanship', heal: 'spell_holy_flashheal', tank: 'ability_warrior_defensivestance',
+    unknown: 'inv_misc_questionmark' };
+  function gameIcon(k) { const n = UI_ICON[k]; return '<img class="game-ic" src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false">'; }
+  function stonesHtml(n) { return n + ' ' + gameIcon('stone'); }
+  function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec,formFace(u.form)) : (enemyWowIcon(u) || (u ? gameIcon('unknown') : '')); }
 
 
   // Image metadata belongs to the presentation layer, never to Battle state.
@@ -202,6 +211,7 @@
     });
   });
   Object.keys(B.RACES).forEach(function(race) { registerAz(B.RACES[race].passive,'racepassive:'+race); });
+  ['turtle', 'cat', 'owl'].forEach(function (pet) { AZ_ASSET_REGISTRY.assets['auto:pet:' + pet] = AZ_ASSET_REGISTRY.assets['auto:pet:wolf']; }); /* удар любого зверя — та же иконка */
   Object.keys(B.PETS).forEach(function(pet) { registerAz(B.PETS[pet].auto,'auto:pet:'+pet); });
   /* Заклинания существ Classic (165): иконка Wowhead Classic каждого (scripts/data/creature-spell-icons.json, вшиты icon_assets.py) — ключ cspell:<id>.
      Владелец 2026-12-22: «эмодзи надо убрать» — эффекты, умения и касты врагов показывают иконку заклинания. */
@@ -212,7 +222,9 @@
   /* Ключ иконки заклинания существа: эффект с номером заклинания (f.spell) или умение/событие врага с id cs<номер>. */
   /* Действия врагов без заклинания Classic (атака, бегство, отход, оглушение — события eskill с этими id): иконки WoW тех же действий. */
   const FOE_ACT_ICON = { atk: ['Атака', 'inv_sword_04'], flee: ['Бегство', 'ability_rogue_sprint'], approach: ['Сближение', 'ability_rogue_sprint'], retreat: ['Отход', 'ability_rogue_feint'],
-    stun: ['Оглушён', 'spell_frost_stun'], root: ['Обездвижен', 'spell_nature_stranglevines'], bolt: ['Молния', 'spell_nature_lightning'], mcact: ['Под контролем', 'spell_shadow_shadowworddominate'] };
+    stun: ['Оглушён', 'spell_frost_stun'], root: ['Обездвижен', 'spell_nature_stranglevines'], bolt: ['Молния', 'spell_nature_lightning'], mcact: ['Под контролем', 'spell_shadow_shadowworddominate'],
+    smash: ['Свирепый удар', 'ability_warrior_savageblow'], crush: ['Раздирающий удар', 'ability_gouge'],
+    cs5200: ['Союзники ван Клифа', 'inv_misc_groupneedmore'] /* в Classic у заклинания нет своей иконки */ };
   Object.keys(FOE_ACT_ICON).forEach(function (id) { const r = FOE_ACT_ICON[id]; AZ_ASSET_REGISTRY.assets['foeact:' + id] = { name: r[0], icon: r[1], url: 'https://wow.zamimg.com/images/wow/icons/large/' + r[1] + '.jpg', category: 'enemy', verified: true }; });
   /* Ключ иконки действия врага: эффект с номером заклинания (f.spell), умение/событие с id cs<номер> или действие из FOE_ACT_ICON. */
   function creatureSpellKey(x) {
@@ -221,14 +233,14 @@
     if (id && AZ_ASSET_REGISTRY.assets['cspell:' + id]) return 'cspell:' + id;
     return x.id && FOE_ACT_ICON[x.id] ? 'foeact:' + x.id : null;
   }
-  /* Иконка действия врага (плашка хода, полоса, карточка): WoW, если есть, иначе прежний значок. */
-  function foeActIcon(x) { const k = creatureSpellKey(x); return k ? wowIcon({ name: x.name, icon: x.icon, azIconKey: k }) : (x && x.icon) || ''; }
+  /* Иконка действия врага (плашка хода, полоса, карточка, снаряд). */
+  function foeActIcon(x) { const k = creatureSpellKey(x); return k ? wowIcon({ name: x.name, icon: x.icon, azIconKey: k }) : x && x.icon ? cardEffIcon(x) : ''; }
   function azKey(d) { return d && (d.azIconKey || AZ_REFS.get(d)); }
   function wowIcon(d) {
     if(!d) return '';
     const key=azKey(d), a=key && AZ_ASSET_REGISTRY.assets[key];
-    if(!a) return d.icon || '';
-    return '<span class="az-skill-icon" data-az-icon="'+key+'" title="'+esc(d.name || a.name)+'"><span class="az-skill-fallback" aria-hidden="true">'+esc(d.icon || '·')+'</span><img src="'+a.url+'" alt="'+esc(d.name || a.name)+'" width="36" height="36" decoding="async" referrerpolicy="no-referrer" onload="this.parentElement.classList.add(&quot;az-skill-loaded&quot;);this.parentElement.classList.remove(&quot;az-skill-unavailable&quot;)" onerror="this.hidden=true;this.parentElement.classList.remove(&quot;az-skill-loaded&quot;);this.parentElement.classList.add(&quot;az-skill-unavailable&quot;)"></span>';
+    if(!a) return gameIcon('unknown');
+    return '<span class="az-skill-icon" data-az-icon="'+key+'" title="'+esc(d.name || a.name)+'"><span class="az-skill-fallback" aria-hidden="true">·</span><img src="'+a.url+'" alt="'+esc(d.name || a.name)+'" width="36" height="36" decoding="async" referrerpolicy="no-referrer" onload="this.parentElement.classList.add(&quot;az-skill-loaded&quot;);this.parentElement.classList.remove(&quot;az-skill-unavailable&quot;)" onerror="this.hidden=true;this.parentElement.classList.remove(&quot;az-skill-loaded&quot;);this.parentElement.classList.add(&quot;az-skill-unavailable&quot;)"></span>';
   }
   function presentationAuto(u) {
     return u && u.pet && B.PETS[u.spec] ? B.PETS[u.spec].auto : B.autoOf(u.cls,u.spec);
@@ -244,7 +256,7 @@
       const a=presentationAuto(u);
       return wowIcon({azIconKey:azKey(a),name:e.name || a.name,icon:e.icon || a.icon});
     }
-    return e.icon || '';
+    return foeActIcon({id:'atk',name:e.name});
   }
 
   function integratedSkillsHtml(level, isMain) {
