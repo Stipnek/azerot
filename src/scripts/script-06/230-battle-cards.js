@@ -149,7 +149,8 @@
       return '<li' + (left ? ' class="az-card-cd"' : '') + '><span class="az-card-ei">' + cardEffIcon({ name: s.name, icon: s.icon, id: s.id }) + (left ? '<i>' + left + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(s.name) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + '</span></li>';
     }).join('') : '';
     const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
-    const efs = u.hp > 0 ? u.effects : [];
+    const hp = hpOf(u); /* ХП — на момент показанного удара, как на полоске над фигуркой, а не на конец посчитанного хода (владелец 2026-12-24) */
+    const efs = hp > 0 ? u.effects : [];
     const eff = effAuras(efs).map(function (g) {
       const f = g[0], turns = B.effTimeText(f); /* секунды Classic (воин, Э4б) или ходы */
       const note = g.map(function (x) { return x.kind === 'shield' ? (x.desc ? x.desc + ' · ' : '') + 'поглотит ещё ' + x.amt : effNote(x); }).filter(Boolean).join(' · ');
@@ -157,7 +158,7 @@
     }).join('');
     $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button>' +
       '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div>' + resRow + '</div></div>' +
-      '<div class="az-card-bars">' + cardBar('hp' + (u.hp <= 0 ? ' dead' : ''), u.hp, u.maxHp, 'Здоровье', u.dummyInf) +
+      '<div class="az-card-bars">' + cardBar('hp' + (hp <= 0 ? ' dead' : ''), hp, u.maxHp, 'Здоровье', u.dummyInf) +
       (sh ? '<div class="az-card-shield" style="width:' + Math.min(100, sh.amt / u.maxHp * 100) + '%" aria-hidden="true"></div>' : '') +
       (u.maxMana ? cardBar('mana', u.mana, u.maxMana, 'Мана') : '') + (u.maxRage ? cardBar('rage', u.rage, u.maxRage, 'Ярость') : '') + (u.maxEnergy ? cardBar('energy', u.energy, u.maxEnergy, 'Энергия') : '') +
       (u.maxCp ? '<div class="az-card-cp" role="meter" aria-label="Очки комбо" aria-valuemin="0" aria-valuemax="' + u.maxCp + '" aria-valuenow="' + u.cp + '">' + '<i class="on"></i>'.repeat(u.cp) + '<i></i>'.repeat(Math.max(0, u.maxCp - u.cp)) + '</div>' : '') + '</div>' +

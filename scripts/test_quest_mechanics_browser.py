@@ -41,6 +41,7 @@ hook = r'''
     roll: function(v){window.__AZ_GATHER_ROLL=v;},
     kills: function(k){const q=QUESTS[qIdx(k)];S.hero.qprog[k]=q.goals.map(g=>g.count);save();renderMap();return questKillsDone(q)&&!questGoalsDone(q);},
     fight: function(){return st&&!$('battle').hidden?{amb:!!S.amb,questK:st.questK||null}:null;},
+    midTurn: function(){const e=st.enemies.find(x=>x.hp>0),v={};paused=true;clearTimeout(timer);st.heroes.concat(st.pets,st.enemies).forEach(u=>{v[u.id]=u.hp;});v[e.id]=Math.floor(e.maxHp/2);hpView=v;updateTokens();openCard(e.id);const b=document.querySelector('#card .az-card-bar.hp'),r={shown:v[e.id],card:+b.getAttribute('aria-valuenow'),computed:e.hp,over:parseFloat(toks[e.id].hp.style.width),bar:parseFloat(b.querySelector('i').style.width)};closeCard();hpView=null;return r;},
     leave: function(){st.over=true;st.result='lose';toPrep();},
     endBattle: function(win){if(!st)throw Error('no battle');st.over=true;st.result=win?'win':'lose';toPrep();},
     xp: function(){return S.hero.hxp.me;},
@@ -169,6 +170,8 @@ try:
             assert len(I()['nodes']) == 2, I()
             T(page, 't.go(%s);' % J); battle(page, k)
             assert T(page, 'return t.fight();') == {'amb': False, 'questK': k}, 'the quest fight'
+            m = T(page, 'return t.midTurn();')  # owner 2026-12-24: the card showed the health of the end of the computed turn, not the one over the figure
+            assert m['card'] == m['shown'] != m['computed'] and abs(m['over'] - m['bar']) < 0.1, m
             T(page, 't.leave();')
             n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); settle(page, k); assert I()['have'] == 1 and I()['state'] == 1
             assert T(page, 'return t.kills(%s);' % J), 'the kills alone do not finish the quest'
