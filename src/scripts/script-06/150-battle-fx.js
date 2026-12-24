@@ -104,7 +104,9 @@
       if (r.stay) fxLater(run, go); else go();
       at = Math.max(run, 0) + spellFx.travel(key) / speed * 1000;
     }
-    if (heard && r.melee && !soundEvents(heard)) heard = blowKey(actor); /* приём врага без своего звука — обычный удар */
+    if (heard && !soundEvents(heard)) { /* приём врага без своего звука: вблизи — обычный удар, Выстрел и Бросок — его лук, ружьё (175) */
+      if (r.melee) heard = blowKey(actor); else if (r.missile === 'arrow') heard = foeShot(actor) || heard;
+    }
     if (heard) {
       const long = chan || r.beam || r.rain || r.chan;
       if (!chan) soundLaunch(actor.id, heard, r.missile ? at : 0, effects.some(function (e) { return e.crit; }));

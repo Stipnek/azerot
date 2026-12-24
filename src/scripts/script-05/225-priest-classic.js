@@ -117,7 +117,7 @@
     return heals ? 2 : enemyCaster(e) ? 1 : 0;
   }
   function charmStart(st, h, e) {
-    addEffect(e, { kind: 'mc', turns: 99, swingSlow: MIND_CONTROL.swingSlow, src: h.id, name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon });
+    addEffect(e, { kind: 'mc', turns: 99, left: MIND_CONTROL.turns, swingSlow: MIND_CONTROL.swingSlow, src: h.id, name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon });
     e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; }); e.mcAgg = null; e.approach = 0;
     if (e.foe) { e.foe.cast = null; e.foe.queued = null; e.foe.timers.forEach(function (x) { if (x.s.via === 'list' && !x.done) x.next = Math.min(x.next === null ? Infinity : x.next, e.foe.t); }); } /* умения — в руках жреца: готовы сразу */
     h.mcHold = e.id; h.mcTurns = 0;
@@ -144,7 +144,7 @@
     else if (h.mcTurns >= MIND_CONTROL.turns) why = 'время вышло';
     else if (h.role === 'heal' && !h.neutralTraining) { const need = healNeedy(st, h, alive(st.heroes)); if (need.length && need[0].after < MIND_CONTROL.urgent) why = 'надо лечить'; }
     if (why) { mcRelease(st, h, why); return false; }
-    h.mcTurns++;
+    h.mcTurns++; charmOf(e).left = MIND_CONTROL.turns - h.mcTurns;
     emit(st, { t: 'eskill', src: h.id, id: 'mc', name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon });
     log(st, h.name + ' держит контроль: ' + e.name, 'info');
     return true;

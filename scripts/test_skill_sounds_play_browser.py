@@ -12,12 +12,14 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]; KEY = 'azeroth-arms-hero-v1'
 D = json.loads((ROOT / 'scripts/data/classic-spell-sounds.json').read_text(encoding='utf-8'))
+FOES = json.loads((ROOT / 'scripts/data/classic-creature-weapons.json').read_text(encoding='utf-8'))['creatures']
 ANCHOR = '  function soundClear() {'
 PROBE = r"""  window.__soundProbe = {
     ready: function () { if (!st || !toks[st.heroes[0].id]) return false; paused = true; clearTimeout(timer); speed = 1; return soundOn(); },
     files: function () { return SPELL_SOUND.files; },
-    turn: function (id, foe, how) {
-      const a = foe ? st.enemies[0] : st.heroes[0], b = foe ? st.heroes[0] : st.enemies[0], asked = [], later = [], F = window.fetch, T = window.setTimeout; let stage = 'precast';
+    shots: function () { const o = {}; ['bow', 'gun'].forEach(function (k) { o[k] = BATTLE_SOUND.shots[k].fire.map(function (f) { return String(soundFile(f)); }); }); return o; },
+    turn: function (id, foe, how, who) {
+      const a = foe ? Object.assign(st.enemies[0], who ? { key: who } : {}) : st.heroes[0], b = foe ? st.heroes[0] : st.enemies[0], asked = [], later = [], F = window.fetch, T = window.setTimeout; let stage = 'precast';
       const key = foe ? 'cs' + id : id;
       const fresh = function () { soundVoices = []; Object.keys(soundBufs).forEach(function (k) { delete soundBufs[k]; }); };
       window.fetch = function (u) { asked.push([stage, String(u)]); return new Promise(function () {}); };
@@ -64,6 +66,10 @@ try:
             if 'precast' in files and not files['precast'] & {f for stage, f in turns[0] if stage == 'precast'}: bad.append((name, 'silent while casting'))
             bad += [(name, 'never heard: ' + e) for e in ('cast', 'impact', 'area') + (() if foe else ('channel',)) if e in files and not files[e] & heard]
         assert not bad, (len(bad), bad[:30]); print('ok', len(D['skills']), 'abilities and', len(D['creatures']), 'creature spells are heard; silent in Classic:', ', '.join(D['silent']))
+        bow = pg.evaluate('()=>__soundProbe.shots()'); shooters = {n: v['ranged'] for n, v in FOES.items() if v.get('ranged')}  # Shoot and Throw have no sound of their own: the weapon is heard
+        for who, kind in shooters.items():
+            got = {f for _, f in pg.evaluate("w=>__soundProbe.turn(w[1],true,'hit',w[0])", [who, 10277 if kind == 'thrown' else 6660])}; assert got & set(bow['gun' if kind == 'gun' else 'bow']), (who, kind, got)
+        print('ok', len(shooters), 'enemies shoot and throw aloud')
         broken = pg.evaluate(DECODE); assert not broken, broken; print('ok', len(url), 'files decode and are not silence')
         pg.evaluate("()=>{window.__played=0;const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){__played++;return s.apply(this,arguments)};__soundProbe.real('fireball')}")
         pg.wait_for_function('()=>__played>0', timeout=10000); assert not errors, errors; print('ok Fireball reaches the speakers'); b.close()

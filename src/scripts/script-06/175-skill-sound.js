@@ -24,10 +24,11 @@
     return BATTLE_SOUND.weapons[kind] ? kind : null;
   }
   function blowKey(u) { const off = heldWeapon(u, true); blowHand[u.id] = !!off && !blowHand[u.id]; return 'blow:' + ((off && !blowHand[u.id] ? off : heldWeapon(u)) || 'fist'); }
+  function foeShot(u) { const own = u.side === 'enemy' && (BATTLE_SOUND.creatures[u.key] || {}).ranged; return own ? 'shot:' + (own === 'gun' ? 'gun' : 'bow') : null; } /* чем враг стреляет или что бросает */
   function autoSound(u, auto) { /* auto — рецепт удара (fxAutoKey, 150) */
     if (auto === 'swing') return blowKey(u);
     if (auto === 'autoshot') return 'shot:' + (u.classic && u.classic.ranged && u.classic.ranged.kind === 'gun' ? 'gun' : 'bow');
-    const own = u.side === 'enemy' && (BATTLE_SOUND.creatures[u.key] || {}).ranged; if (own) return 'shot:' + (own === 'gun' ? 'gun' : 'bow');
+    const own = foeShot(u); if (own) return own;
     const wand = u.side === 'hero' && /^wand_(\w+)$/.exec(auto); return wand ? 'shot:wand:' + wand[1] : auto;
   }
   /* Во что попал удар: у героя — доспех класса по уровню Classic (кольчуга и латы), у врага материала в данных нет — плоть. */
@@ -93,7 +94,7 @@
   function soundWarm() {
     if (!soundOn()) return;
     const ids = {}, take = function (key) { const e = soundEvents(key); if (e) Object.keys(e).forEach(function (k) { e[k].forEach(function (f) { ids[f] = 1; }); }); };
-    st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); }); 
+    st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); take(foeShot(e)); }); 
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) { const auto = fxAutoKey(u); if (auto !== 'swing') { take(autoSound(u, auto)); return; } [heldWeapon(u) || 'fist', heldWeapon(u, true)].forEach(function (w) { if (w) take('blow:' + w); }); });
     const q = Object.keys(ids), next = function () { const id = q.shift(); if (id) fetch(soundFile(id)).then(function (r) { return r.arrayBuffer(); }).then(next, next); }; next(); next(); next();
   }

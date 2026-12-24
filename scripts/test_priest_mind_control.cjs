@@ -136,4 +136,8 @@ ok('it leaves the sheep alone; with only sheep left nobody is taken', () => {
   assert.ok(polys > 0); assert.equal(hits, 0);
 });
 ok('under control its white hits come 25% slower (Classic)', () => { const e = taken(hardFight(['nightbaneRunner', 'nightbaneRunner', 'nightbaneRunner'], 1)); assert.equal(e.effects.find(f => f.kind === 'mc').swingSlow, 0.25); });
+ok('the icon shows how many turns the priest still holds', () => {
+  const st = hardFight(['nightbaneRunner', 'nightbaneRunner', 'nightbaneRunner'], 1), e = taken(st), f = e.effects.find(x => x.kind === 'mc'); let g = 0; assert.equal(B.effTimeText(f), '4');
+  while (!st.over && g++ < 200 && charmed(e)) { const ev = B.step(st), p = st.heroes.find(h => h.id === f.src); if (charmed(e) && ev.some(x => x.t === 'eskill' && x.id === 'mc')) assert.equal(B.effTimeText(f), p.mcTurns < 4 ? String(4 - p.mcTurns) : ''); }
+});
 console.log('priest mind control passed:', n);
