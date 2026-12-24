@@ -12,6 +12,7 @@
 | `cl_raven` | Raven Hill (quest) | 20 | 17 | — | 390 |
 | `cl_spiders` | Eight-Legged Menaces | 21 | 17 | — | 1250 |
 | `cl_wolves` | Wolves at Our Heels (Classic) | 21 | 18 | — | 1250 |
+| `dw_awaiting` | Awaiting Word | 21 | 17 | — | 1250 |
 | `cl_svendelivery` | Deliveries to Sven | 23 | 17 | — | 925 |
 | `cl_emb2` | Supplies from Darkshire (Classic) | 24 | 20 | cl_emb1 | 490 |
 | `cl_emb3` | Ghost Hair Thread (Classic) | 24 | 20 | cl_emb2 | 490 |
@@ -54,6 +55,7 @@
 | `cl_emb15` | Bride of the Embalmer | 30 | 20 | cl_emb10, cl_emb14 | 365 |
 | `cl_stars4` | Look To The Stars (4) | 30 | 20 | cl_stars3 | 2450 |
 | `cl_watch3` | The Night Watch (3) | 30 | 18 | cl_watch2 | 2450 |
+| `dw_docket` | The Missing Diplomat (5) | 30 | 28 | — | 2450 |
 | `cl_worgen3` | Worgen in the Woods (Classic, 3) | 31 | 23 | cl_worgen2 | 1900 |
 | `cl_worgen4` | Worgen in the Woods (Classic, 4) | 31 | 23 | cl_worgen3 | 3150 |
 | `cl_sven15` | Morbent Fel (quest) | 32 | 20 | cl_sven8, cl_sven14 | 3850 |
@@ -74,6 +76,7 @@
 | Return to Jitters (240) | 20 | в игре | `cl_jitters_return` |  |
 | Secrets of Elune (78194) | 20 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Travel to Darkshire (9429) | 20 | не нужен | — | после Classic |
+| Awaiting Word (236) | 21 | в игре | `dw_awaiting` |  |
 | Eight-Legged Menaces (245) | 21 | в игре | `cl_spiders` |  |
 | Wolves at Our Heels (Classic) (226) | 21 | в игре | `cl_wolves` |  |
 | Deliveries to Sven (164) | 23 | в игре | `cl_svendelivery` |  |
@@ -108,7 +111,7 @@
 | The Legend of Stalvan (12) (97) | 28 | в игре | `cl_stalvan12` |  |
 | The Legend of Stalvan (6) (72) | 28 | не нужен | — | шаг в Штормграде вырезан, цепочка сокращена |
 | The Legend of Stalvan (Classic) (66) | 28 | в игре | `cl_stalvan1` |  |
-| The Missing Diplomat (4) (1243) | 28 | позже | — | цепочка 1–3 в Штормграде/Дун Мороге |
+| The Missing Diplomat (4) (1243) | 28 | позже | — | цепочка 1–3 в Штормграде |
 | Worgen in the Woods (Classic) (173) | 28 | в игре | `cl_worgen1` |  |
 | Armed and Ready (Classic) (325) | 29 | в игре | `cl_sven14` |  |
 | Blessed Arm (322) | 29 | не нужен | — | шаг в Штормграде вырезан, цепочка сокращена |
@@ -125,8 +128,8 @@
 | Ogre Thieves (Classic) (134) | 30 | в игре | `cl_emb10` |  |
 | The Caravan Road (1041) | 30 | позже | — | начало в Тернистой долине (Passage to Booty Bay) |
 | The Carevin Family (1042) | 30 | позже | — | то же |
-| The Missing Diplomat (5) (1244) | 30 | позже | — | то же |
-| The Missing Diplomat (6) (1245) | 30 | позже | — | то же |
+| The Missing Diplomat (5) (1244) | 30 | в игре | `dw_docket` |  |
+| The Missing Diplomat (6) (1245) | 30 | не нужен | — | сдаётся в Штормграде — беготня по столице |
 | The Night Watch (3) (58) | 30 | в игре | `cl_watch3` |  |
 | The Scythe of Elune (Classic) (1043) | 30 | позже | — | Ясеневый лес |
 | Translate Abercrombie's Note (251) | 30 | в игре | `cl_emb12` |  |
@@ -147,4 +150,4 @@
 | Shrouded in Nightmare (8446) | 60 | позже | — | рейд, ур. 60 |
 | The Nightmare's Corruption (8735) | 60 | позже | — | рейд, ур. 60 |
 
-Итого: не нужен 9, в игре 57, позже 12.
+Итого: не нужен 10, в игре 59, позже 10.
