@@ -27,6 +27,10 @@
   "3107": "spell_shadow_darksummoning",
   "3108": "spell_shadow_unsummonbuilding",
   "3109": "spell_shadow_shadetruesight",
+  "3130": "spell_frost_iceclaw",
+  "3131": "spell_frost_frostnova",
+  "3145": "spell_frost_manaburn",
+  "3146": "ability_racial_cannibalize",
   "3147": "ability_ghoulfrenzy",
   "3148": "ability_thunderbolt",
   "3150": "spell_holy_harmundeadaura",
@@ -110,6 +114,7 @@
   "6730": "inv_gauntlets_05",
   "6742": "spell_nature_bloodlust",
   "6949": "spell_frost_frostbolt02",
+  "6951": "spell_holy_harmundeadaura",
   "6957": "spell_nature_undyingstrength",
   "6980": "ability_searingarrow",
   "7093": "spell_shadow_auraofdarkness",
@@ -212,6 +217,7 @@
   "22766": "ability_stealth",
   "24450": "ability_druid_supriseattack",
   "25085": "spell_fire_fire",
+  "26364": "spell_nature_lightning",
   "26369": "spell_nature_lightning"
  }
 }

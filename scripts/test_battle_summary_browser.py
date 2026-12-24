@@ -38,7 +38,7 @@ DEATHS = """()=>{const st=window.__sumSt;return {dead:st.heroes.filter(h=>h.hp<=
   ic:!!li.querySelector('.az-sum-ic img, .az-sum-ic .az-card-emo'),txt:li.innerText}))}}"""
 video = bool(os.environ.get('SUMMARY_VIDEO'))
 if not video:
-    URL += '?testspeed=64'  # battle at test speed (script-06/230); the video keeps the real x2
+    URL += '?testspeed=256'  # battle at test speed (script-06/230); the video keeps the real x2
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()

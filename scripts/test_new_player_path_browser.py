@@ -216,11 +216,12 @@ def flow(c, cls, folder):
         STEP['now'] = 'quest ' + qid
         done = False
         for n in range(16):  # a Classic goal of 10 met one enemy at a time is 10 fights, plus take, walk and turn in
+            skip_travel(pg, cls, qid)  # a road ambush hides the map: without this the quest looked turned in and the path went on in the middle of the fight
             if n and not pg.locator('[data-q="%s"]' % qid).count():
                 done = True; break  # a talk quest at its own place is turned in on arrival and leaves the journal
             quest(pg, qid, cls)
             if pg.locator('#q-turn').is_visible():
-                pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800); done = True; break
+                pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800); skip_travel(pg, cls, qid); done = True; break
             if pg.locator('#q-fight').is_visible():
                 pg.locator('#q-fight').click(); pg.wait_for_timeout(300); skip_travel(pg, cls, qid)
             elif pg.locator('#q-go').is_visible():

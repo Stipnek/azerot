@@ -52,7 +52,7 @@ DECODE = """async()=>{const F=__soundProbe.files(),c=new OfflineAudioContext(1,4
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg = b.new_context(viewport={'width': 412, 'height': 915}).new_page(); errors = []; pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
-        pg.goto('http://127.0.0.1:%d/combined.html' % srv.server_port, wait_until='load', timeout=180000)
+        pg.goto('http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port, wait_until='load', timeout=180000)
         pg.evaluate("d=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:true,compAll:false}))}", {'k': KEY, 'h': HERO})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').click(timeout=20000)
         pg.wait_for_function('()=>__soundProbe.ready()', timeout=20000)

@@ -29,7 +29,7 @@ hero = {'id': 'qsound-browser', 'name': 'Слушатель', 'race': 'human', '
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:' + str(server.server_port) + '/'
+url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])

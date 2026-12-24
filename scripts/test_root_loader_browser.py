@@ -75,7 +75,7 @@ async def main():
     package()
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SITE)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = 'http://127.0.0.1:%d/' % server.server_port
+    base = 'http://127.0.0.1:%d/?testspeed=256' % server.server_port
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch()

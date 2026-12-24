@@ -4201,6 +4201,177 @@
    ],
    "minLevel": 4,
    "goals": []
+  },
+  {
+   "k": "dun_supplies",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "dun_tools",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "dun_ammo",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 5,
+   "goals": []
+  },
+  {
+   "k": "dun_jetsteam",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 2,
+   "goals": [
+    {
+     "enemy": "dun_crag",
+     "count": 4,
+     "foes": 4
+    },
+    {
+     "enemy": "dun_ybear",
+     "count": 2,
+     "foes": 2
+    }
+   ]
+  },
+  {
+   "k": "dun_evershine",
+   "z": "dunmorogh",
+   "need": [
+    "dun_jetsteam"
+   ],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "dun_favor",
+   "z": "dunmorogh",
+   "need": [
+    "dun_evershine"
+   ],
+   "minLevel": 2,
+   "goals": [
+    {
+     "enemy": "dun_bear",
+     "count": 6,
+     "foes": 6
+    },
+    {
+     "enemy": "dun_ecrag",
+     "count": 8,
+     "foes": 8
+    },
+    {
+     "enemy": "dun_leopard",
+     "count": 8,
+     "foes": 8
+    }
+   ]
+  },
+  {
+   "k": "dun_evershine2",
+   "z": "dunmorogh",
+   "need": [
+    "dun_favor"
+   ],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "dun_manes",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 4,
+   "goals": [
+    {
+     "enemy": "dun_ywendigo",
+     "count": 8,
+     "foes": 8
+    }
+   ]
+  },
+  {
+   "k": "dun_ribs",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 5,
+   "goals": [
+    {
+     "enemy": "dun_crag",
+     "count": 6,
+     "foes": 6
+    }
+   ]
+  },
+  {
+   "k": "dun_rivals",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "dun_rivals2",
+   "z": "dunmorogh",
+   "need": [
+    "dun_rivals"
+   ],
+   "minLevel": 2,
+   "goals": []
+  },
+  {
+   "k": "dun_stout",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 5,
+   "goals": []
+  },
+  {
+   "k": "dun_recomb",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 7,
+   "goals": [
+    {
+     "enemy": "dun_leper",
+     "count": 8,
+     "foes": 8
+    },
+    {
+     "enemy": "dun_leper",
+     "count": 8,
+     "foes": 8
+    }
+   ]
+  },
+  {
+   "k": "dun_hold",
+   "z": "dunmorogh",
+   "need": [
+    "dun_senir2"
+   ],
+   "minLevel": 7,
+   "goals": [
+    {
+     "enemy": "dun_hunter",
+     "count": 5,
+     "foes": 5
+    }
+   ]
+  },
+  {
+   "k": "dun_stash",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 7,
+   "goals": []
   }
  ]
 }

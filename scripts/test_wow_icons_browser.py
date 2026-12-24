@@ -43,7 +43,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(d)));threading.Thread(target=sv.serve_forever,daemon=True).start()
 with sync_playwright() as p:
     browser=p.chromium.launch();pg=browser.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
-    pg.route('https://**/*',lambda r:r.abort());pg.goto('http://127.0.0.1:%d/'%sv.server_port,wait_until='load',timeout=90000)
+    pg.route('https://**/*',lambda r:r.abort());pg.goto('http://127.0.0.1:%d/?testspeed=256'%sv.server_port,wait_until='load',timeout=90000)
     pg.wait_for_function('window.__au');r=pg.evaluate('n=>__au.run(n)',sorted(names));assert not any(r.values()),r
     s=pg.evaluate('__au.sim(3000)');assert not s['un'],s['un'];assert s['n']>=2500,s['n'];assert not errors,errors;browser.close()
 sv.shutdown()

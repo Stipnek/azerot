@@ -49,7 +49,7 @@ try:
         pg.locator('[data-speed="4"]').click(); pg.wait_for_function("()=>document.querySelector('#now .tx')?.innerText.includes(':')", timeout=30000); pg.locator('#pause').click()
         for size, got in screens('fight', LAYOUT):
             assert got['n'] >= 7 and not got['bad'], (size, got)
-        fight(URL + '?testspeed=64')
+        fight(URL + '?testspeed=256')
         assert pg.locator('[data-speed="4"]').get_attribute('aria-pressed') == 'true', 'the chosen speed is kept in the save'
         pg.locator('#rnext, #again').first.wait_for(timeout=120000)
         for size, bad in screens('result', RESULT):
