@@ -35,9 +35,9 @@ try:
         pg.route('https://**/*', lambda r: r.abort())
         pg.goto(url, wait_until='load', timeout=90000)
         rows = pg.evaluate('()=>window.__icons()')
-        bad = [r['k'] for r in rows if not r['dummy'] and not re.search(r'<img src="data:image/jpeg;base64,', r['html'])]
+        bad = [r['k'] for r in rows if not r['dummy'] and not re.search(r'<img src="data:image/webp;base64,', r['html'])]
         assert not bad, ('enemies without a WoW icon', bad)
-        data = lambda n: 'data:image/jpeg;base64,' + base64.b64encode(Path('src/assets/icons/' + n + '.jpg').read_bytes()).decode()
+        data = lambda n: 'data:image/webp;base64,' + base64.b64encode(Path('src/assets/icons/sharp/' + n + '.webp').read_bytes()).decode()
         assert data('achievement_character_human_male') in next(r['html'] for r in rows if r['k'] == 'morganth'), 'Morganth: human male portrait'
         pets = {r['k']: r['html'] for r in pg.evaluate('()=>window.__pets()')}
         want = {'imp': 'spell_shadow_summonimp', 'voidwalker': 'spell_shadow_summonvoidwalker', 'succubus': 'spell_shadow_summonsuccubus',
@@ -46,7 +46,7 @@ try:
         assert set(pets) == set(want), pets.keys()
         for k, n in want.items():
             assert data(n) in pets[k], ('pet icon', k)
-        assert data('ability_racial_bloodrage') in pg.evaluate('()=>window.__enrage()'), 'enrage effect icon'
+        assert 'data:image/jpeg;base64,' + base64.b64encode(Path('src/assets/icons/ability_racial_bloodrage.jpg').read_bytes()).decode() in pg.evaluate('()=>window.__enrage()'), 'enrage effect icon'
         eng = Path('src/scripts/script-05/160-enemy-ai.js').read_text(encoding='utf-8')
         assert eng.count("kind: 'enrage', name: 'Ярость'") == 1, 'only the old alpha AI pushes the enrage effect (Hogger is a Classic enemy)'
         assert not errors, errors

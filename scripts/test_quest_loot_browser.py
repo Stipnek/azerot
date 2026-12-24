@@ -81,7 +81,7 @@ try:
             rows.nth(0).locator('input[type=radio]').check()
             expect(turn).to_be_enabled()
             turn.click()
-            fit = pg.wait_for_function("()=>{const e=document.querySelector('.az-quest-receipt');if(!e)return null;const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect();return {ok:r.width>200&&r.left>=p.left&&r.right<=p.right+.5,r:[r.left,r.right,p.left,p.right]}}").json_value()
+            fit = pg.wait_for_function("()=>{const e=document.querySelector('.az-loot-receipt');if(!e)return null;const r=e.getBoundingClientRect(),p=e.parentElement.getBoundingClientRect(),n=e.querySelector('.ui-name b').getBoundingClientRect();return {ok:n.width>120&&n.height<40&&r.left>=p.left&&r.right<=p.right+.5,r:[r.left,r.right,p.left,p.right,n.width,n.height]}}").json_value()
             assert fit['ok'], ('карточка полученной вещи не шире своего окна', fit)
             pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].q.hogger===3", arg=KEY)
             assert saved(pg)['items'].get('6085') == 1, saved(pg)['items']
@@ -118,7 +118,7 @@ try:
             action.click()
             pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.back===2953", arg=KEY)
             expect(dialog.locator('.az-cf-slot[data-slot="back"]')).to_have_attribute('data-item-id', '2953')
-            expect(dialog.locator('.az-cf-name')).to_contain_text(['Плащ начальника караула'])
+            expect(tip).to_contain_text('Плащ начальника караула')
             pg.screenshot(path=str(OUT / (name + '-gear-cloak.png')), full_page=False)
             dialog.locator('.az-cf-level').click()
             dialog.locator('.az-cb-slot[aria-label^="Сбалансированный боевой посох"]').click()

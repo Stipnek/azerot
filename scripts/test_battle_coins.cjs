@@ -38,7 +38,7 @@ c=fixture();c.save=()=>false;s=battle();r=credit(c,s);assert.equal(r.saved,false
 c.receipt=r;assert.ok(vm.runInContext('battleCoinsHtml(receipt)',c).includes('Не закрывайте'));
 c=fixture();c.save=()=>{throw Error('storage denied');};r=credit(c,battle());assert.equal(r.saved,false);
 assert.equal(vm.runInContext('battleCoinsHtml(null)',c),'');
-c=fixture();r=credit(c,battle());c.receipt=r;assert.ok(vm.runInContext('battleCoinsHtml(receipt)',c).includes('Получено: 20'));
+c=fixture();r=credit(c,battle());c.receipt=r;assert.ok(vm.runInContext('battleCoinsHtml(receipt)',c).includes('>20<'));
 /* LOOT-03: a dungeon room pays the Classic money of its bosses, the other enemies as in any fight; without the room's result nothing changes. */
 c=fixture();c.B.DUNGEON_LOOT={room:[{enemy:'boss'}]};c.B.ENCOUNTERS.room.enemies=['boss','thug','thug'];s=battle('room',3);s.enemies[0].key='boss';c.state=s;c.d={money:200};
 r=vm.runInContext('creditBattleCoins(state,d)',c);assert.equal(r.money,200+20);assert.equal(vm.runInContext('creditBattleCoins(state,d)',c),r);assert.equal(c.S.money,320);

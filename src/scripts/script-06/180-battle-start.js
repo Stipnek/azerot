@@ -21,7 +21,7 @@
      специализации, — плитки с иконкой WoW, недоступные серые «с N ур.»; под выбранным — его навыки. Сюда же потом — прочие выборы перед боем (PLAN). */
   function prepCards(label, attr, k, opts, on, cols) {
     return '<div class="az-spec-cards" role="radiogroup" aria-label="' + esc(label) + '" style="--az-spec-n:' + (cols || (opts.length === 3 ? 3 : 2)) + '">' + opts.map(function (o) {
-      return '<button type="button" role="radio" class="az-spec-card" ' + attr + '="' + esc(o.id) + '" data-pk="' + esc(k) + '" aria-checked="' + (o.id === on) + '"' + (o.open ? '' : ' disabled') + '>'
+      return '<button type="button" role="radio" class="az-spec-card ui-card" ' + attr + '="' + esc(o.id) + '" data-pk="' + esc(k) + '" aria-checked="' + (o.id === on) + '"' + (o.open ? '' : ' disabled') + '>'
         + o.icon + '<span>' + esc(o.name) + '</span><small>' + (o.open ? '' : o.note || 'с ' + o.from + ' ур.') + '</small></button>';
     }).join('') + '</div>';
   }
@@ -31,7 +31,7 @@
      владелец 2026-12-17: «на экране только нужная инфа». */
   function prepSkill(id, open, from, note) {
     const d = B.SKILLS[id];
-    return '<li><button type="button" class="az-book-tile' + (open ? '' : ' az-book-locked') + '" data-prep-skill="' + esc(id) + '" data-meta="' + esc(open ? note : 'с ' + from + ' ур.') + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + wowIcon(d)
+    return '<li><button type="button" class="az-book-tile ui-card' + (open ? '' : ' az-book-locked') + '" data-prep-skill="' + esc(id) + '" data-meta="' + esc(open ? note : 'с ' + from + ' ур.') + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + wowIcon(d)
       + '</span><span class="az-book-nm"><b>' + esc(d.name) + '</b><small>' + esc(open ? note : 'с ' + from + ' ур.') + '</small></span></button></li>';
   }
   function openPrepSkill(b) {
@@ -122,8 +122,8 @@
     return {items,failed};
   }
   function dmReceipt(state){
-    const r=state&&dungeonRoomReceipts.get(state);if(!r||!r.loot)return '';
-    return questItemReceiptHtml(r.loot.items)+(r.loot.failed?'<p role="alert">Не удалось выдать предмет босса.</p>':'')+(r.saved?'':'<p role="alert">Не удалось сохранить добычу. Не закрывайте вкладку.</p>');
+    const r=state&&dungeonRoomReceipts.get(state);
+    return r&&r.loot?{items:r.loot.items,failed:r.loot.failed,saved:r.saved}:null;
   }
 
   function enterFreeDeadmines() {
@@ -199,7 +199,7 @@
     st.questK = !S.amb && !test && !run && encKey === S.enc && q56 && q56.goals && q56.goals.length && qState(S.enc) === 1 ? S.enc : null; /* owner 2026-12-05: убийства целей засчитываются сразу */
     st.questPull = !st.questK ? false : questSoloEnc(enc) ? true : questGroupEnc(enc) ? 'group' : false; /* пулл в одиночных и (владелец 2026-12-09) групповых заданиях */
     if (S.hero) { const mh = st.heroes.find(function (h) { return h.isMain; }); if (mh) { mh.name = S.hero.name; mh.race = S.hero.race; } const bpk = battleParty(); st.heroes.forEach(function (h, i) { if (!h.isMain && !h.dummy && bpk[i]) { const nm = heroName(bpk[i]); if (nm) h.name = nm; h.key = bpk[i]; } }); }
-    logIdx = 0; paused = false; cardPause = null; saidLow = {}; bd = {}; bdDeaths = []; bdLast = {}; bdTab = 'dmg'; playing = false; cdHide = null;
+    speedApply(); logIdx = 0; paused = false; cardPause = null; saidLow = {}; bd = {}; bdDeaths = []; bdLast = {}; bdTab = 'dmg'; playing = false; cdHide = null;
     $('pause').textContent = 'Пауза'; $('quit').textContent = test ? 'Стоп' : 'Выйти';
     $('result').hidden = true; $('card').hidden = true; $('result').innerHTML = '';
     $('log').classList.remove('open');
@@ -209,8 +209,7 @@
     const mu = st.heroes.find(function (h) { return h.isMain; }); if (mu) addLine(mu.name + ': «В бой!»', 'say');
     st.heroes.forEach(function (h) { (h.effects || []).forEach(function (f) { if (f.permanent && f.desc && (!f.src || f.src === h.id) && !(f.kind === 'stance' && f.name === 'Боевая стойка')) addLine(h.name + ': «' + f.name + '»', 'info'); /* owner 2026-12-04: battle log short, the effect text lives in the book */ }); }); /* bug hunt 1.2; CLASS-01: the party's Battle Shout once, by the warrior */
     renderLog();
-    $('now').className = 'banner';
-    $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon('wait') + '</span><span><b>Бой начинается</b><br><span class="l2">' + esc(enc.text) + '</span></span>';
+    battleNote({ icon: gameIcon('wait'), title: 'Бой начинается', line: esc(enc.text) });
     $('skillbar').innerHTML = ''; renderSkillBar(); /* Б2: панель героя с начала боя, погашенная до его хода (140) */
     renderRoom();
     updateTokens(); renderOrder(); renderEnrage();

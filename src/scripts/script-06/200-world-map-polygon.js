@@ -23,7 +23,7 @@
     cv.style.width = W + 'px'; cv.style.height = W * 2 + 'px';
     cv.style.transform = 'translate(' + WM.x + 'px,' + WM.y + 'px) scale(' + WM.z + ')';
     cv.style.setProperty('--iz', 1 / WM.z); cv.style.setProperty('--izb', (WM.z < 1 ? 0.7 : 1) / WM.z);
-    cv.classList.toggle('far', WM.z < 1.6);
+    cv.classList.toggle('far', WM.z < 1.6); cv.classList.toggle('whole', WM.z < 1);
   }
   function wmZoomAt(nz, px, py) {
     const vp = $('wm-vp'); nz = Math.max(Math.min(1, vp.clientHeight / (vp.clientWidth * 2)), Math.min(4, nz));
@@ -49,7 +49,9 @@
     }).join('') + hero;
     S.qopen = false; S.hub = null; $('qsheet').hidden = true;
     $('wmsheet').hidden = false; document.body.classList.add('qlock');
-    wmFocus(Math.min(1, $('wm-vp').clientHeight / ($('wm-vp').clientWidth * 2)), [50, 50]);
+    /* весь материк; в альбомной он вышел бы с ладонь — там карта открывается у героя */
+    const whole = Math.min(1, $('wm-vp').clientHeight / ($('wm-vp').clientWidth * 2));
+    if (whole < .4 && hero) wmFocus(.5, wmHero()); else wmFocus(whole, [50, 50]);
   }
   (function () {
     const vp = $('wm-vp'); if (!vp) return;
@@ -82,7 +84,7 @@
     const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     wmFocus(Math.max(1, Math.min(4, 70 / (x1 - x0 + 1), vp.clientHeight / vp.clientWidth * 35 / (y1 - y0 + 1))), [(x0 + x1) / 2, (y0 + y1) / 2]);
     $('wm-map').insertAdjacentHTML('beforeend', '<svg class="wm-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + way.join(' ') + '"/></svg>');
-    vp.insertAdjacentHTML('beforeend', '<div class="wcap" id="wm-cap" role="status">' + esc(leg.link.name) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>');
+    vp.insertAdjacentHTML('beforeend', '<div class="wcap" id="wm-cap" role="status">' + esc(leg.link.name) + ' <button type="button" class="btn wskip" data-walkskip>Пропустить</button></div>');
     let over = false, an = null;
     const fin = function () {
       if (over) return; over = true;
@@ -154,8 +156,8 @@
     else body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Принято урона</th><th>В ход</th><th>Состояние</th></tr>' + rows.map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.taken) + '</td><td>' + f0(r.taken / r.turns) + '</td><td>' + (r.dead ? 'погиб' : 'жив') + '</td></tr>'; }).join('') + '</table></div>';
     const crow = rows.filter(function (r) { return r.total > 0; });
     const chart = T.mode === 'dps' ? polyChart(crow) + '<div class="pleg">' + crow.map(function (r) { return '<span><i style="background: var(--c-' + r.cls + ')"></i>' + esc(r.name) + '</span>'; }).join('') + '</div>' : '';
-    $('result').innerHTML = '<h2 class="win">Полигон: итоги</h2><p class="pnote">' + esc(POLY_MODE[T.mode][1]) + ', манекен ' + T.level + ' ур.' + (T.mode === 'dps' ? (T.count === 3 ? ', три цели' : ', одна цель') : '') + (T.mode === 'heal' ? ', урон: ' + POLY_PAT[T.pattern] : '') + '. ' + end + '.</p>' + body + chart + '<div class="btns"><button class="btn" id="tagain">Ещё раз</button><button class="btn" id="tset">К настройкам</button><button class="btn" id="tback">На карту</button></div>';
-    $('result').hidden = false; $('log').classList.remove('open');
+    resultShow('Полигон: итоги', '<p class="pnote">' + esc(POLY_MODE[T.mode][1]) + ', манекен ' + T.level + ' ур.' + (T.mode === 'dps' ? (T.count === 3 ? ', три цели' : ', одна цель') : '') + (T.mode === 'heal' ? ', урон: ' + POLY_PAT[T.pattern] : '') + '. ' + end + '.</p>' + body + chart, '<button class="btn" id="tagain">Ещё раз</button><button class="btn" id="tset">К настройкам</button><button class="btn" id="tback">На карту</button>');
+    $('log').classList.remove('open');
     $('tagain').onclick = function () { beginBattle('test', null, Object.assign({}, T)); };
     $('tset').onclick = function () { toPrep(); polyOpen(); };
     $('tback').onclick = toPrep;

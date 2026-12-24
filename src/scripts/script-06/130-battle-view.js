@@ -12,20 +12,22 @@
   let st = null, timer = null, speed = 1, paused = false, cardPause = null, toks = {}, lines = [], logIdx = 0, shownFoes = 0, saidLow = {};
   const GROUND = 72;
   const PORTRAIT_MQ = window.matchMedia ? window.matchMedia('(orientation: portrait)') : { matches: false };
-  const HERO_P = [[50, 78], [22, 78], [78, 78], [36, 68], [64, 68]];
-  const FOE_P = [[50, 50], [24, 50], [76, 50], [37, 38], [63, 38]];
-  const FOE_P_BOSS = [[50, 50], [18, 50], [82, 50], [30, 38], [70, 38]];
-  function portraitGround() {
-    const tk = $('tokens'), lg = $('log'), nw = $('now'), sb = $('skillbar'); if (!tk) return 72;
-    const fr = tk.getBoundingClientRect(); if (!fr.height) return 72;
-    let ref;
-    if (lg && lg.offsetParent !== null && lg.getBoundingClientRect().height) ref = lg.getBoundingClientRect().top - Math.max(48, nw && nw.offsetParent !== null ? nw.offsetHeight : 0) - 42;
-    else if (sb && sb.offsetParent !== null && sb.getBoundingClientRect().height) ref = sb.getBoundingClientRect().top - 18;
-    else return 72;
-    return Math.max(52, Math.min(74, (ref - fr.top) / fr.height * 100));
+  /* Телефон: ряды снизу вверх — передний ряд героев (стоит на плашке действия), задний, враги, второй ряд врагов. Расстояния — в единицах боя
+     (--u, styles.css #stage), по высоте фигурки с полосами и эффектами, чтобы соседние ряды не налезали; нет места — сжимаются поровну. */
+  const HERO_P = [[50, 0], [22, 0], [78, 0], [36, 1], [64, 1]];
+  const FOE_P = [[50, 0], [24, 0], [76, 0], [37, 1], [63, 1]];
+  const FOE_P_BOSS = [[50, 0], [18, 0], [82, 0], [30, 1], [70, 1]];
+  function portraitRows() {
+    const f = $('tokens').getBoundingClientRect(), u = $('now').offsetHeight && parseFloat(getComputedStyle($('now')).columnGap) / .6; /* --u в пикселях: просвет плашки — .6 */
+    if (!u || !f.height) return { hero: [72, 62], foe: [46, 36] };
+    const front = $('now').getBoundingClientRect().top - f.top - 1.9 * u, boss = st.enemies.some(function (e) { return e.boss; });
+    const rows = [st.heroes.length > 3 ? 13.3 : 9.5, 14.8, st.enemies.length > 3 ? 11.4 : 0], sum = rows[0] + rows[1] + rows[2];
+    const room = front - 8 - Math.max(48, 6 * u) - (boss ? 20.5 + 15.7 : 13.8 + 13.3) * u; /* сверху — кнопки, очередь ходов и рамка босса, под ними фигурка врага с полосами */
+    const k = Math.max(.6, Math.min(1, room / sum / u)) * u, pc = function (y) { return y / f.height * 100; };
+    return { hero: [pc(front), pc(front - rows[0] * k)], foe: [pc(front - (rows[0] + rows[1]) * k), pc(front - (rows[0] + rows[1] + (rows[2] || 11.4)) * k)] };
   }
-  function heroPos(i) { if (!PORTRAIT_MQ.matches) return [HERO_X[Math.min(4, i)], GROUND]; const g = portraitGround(), p = HERO_P[Math.min(4, i)]; return [p[0], p[1] === 78 ? g : g - 10]; }
-  function foePos(i) { if (!PORTRAIT_MQ.matches) return [foeSlots()[Math.min(4, i)], GROUND]; const g = portraitGround(), fy = Math.max(34, Math.min(50, g - 26)), p = (st.enemies.some(function (e) { return e.boss; }) ? FOE_P_BOSS : FOE_P)[Math.min(4, i)]; return [p[0], p[1] === 50 ? fy : fy - 10]; }
+  function heroPos(i) { if (!PORTRAIT_MQ.matches) return [HERO_X[Math.min(4, i)], GROUND]; const p = HERO_P[Math.min(4, i)]; return [p[0], portraitRows().hero[p[1]]]; }
+  function foePos(i) { if (!PORTRAIT_MQ.matches) return [foeSlots()[Math.min(4, i)], GROUND]; const p = (st.enemies.some(function (e) { return e.boss; }) ? FOE_P_BOSS : FOE_P)[Math.min(4, i)]; return [p[0], portraitRows().foe[p[1]]]; }
   const HERO_X = [44, 36.5, 29, 21.5, 14];
   const FOE_X = [56, 63.5, 71, 78.5, 86];
   const FOE_X_BOSS = [58, 67.5, 77, 86, 95];
@@ -73,6 +75,9 @@ const SPR = {};
   document.documentElement.style.setProperty('--az-sb', 'url("' + ELITE_FRAME.bar + '")');
   document.documentElement.style.setProperty('--az-namebg', 'url("' + ELITE_FRAME.nameBg + '")');
   document.documentElement.style.setProperty('--az-res', 'url("' + ELITE_FRAME.resist + '")'); /* иконки сопротивлений окна персонажа 1.12 */
+  /* Текстуры общих деталей интерфейса (src/styles.css, «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА»; владелец 2026-12-24). */
+  Object.entries({ btn: 'btnUp', 'btn-down': 'btnDown', 'btn-off': 'btnOff', 'tab-on': 'helpTabOn', 'tab-off': 'helpTabOff', close: 'close', bar: 'barBorder', win: 'winBorder', panel: 'panelBorder', select: 'selectBorder', check: 'checkBox', mark: 'checkMark', thumb: 'sliderThumb', plate: 'winTitle', 'item-name': 'itemName', line: 'breakLine', 'slot-empty': 'mfSlot', stone: 'stone', quest: 'questWin', 'quest-book': 'questBook', 'quest-take': 'questTake', 'quest-turn': 'questTurn',
+    'bag-head': 'bagHead', 'bag-row': 'bagRow', 'bag-foot': 'bagFoot', 'bag-empty': 'bagEmpty', 'bag-icon': 'bagIcon', slot: 'itemBorder', stats: 'statBox', 'look-prev': 'lookPrev', 'look-next': 'lookNext', gender: 'gender' }).forEach(function (v) { document.documentElement.style.setProperty('--ui-' + v[0], 'url("' + ELITE_FRAME[v[1]] + '")'); });
   const CON_COLOR = { red: '#ff2020', orange: '#ff8040', yellow: '#ffff00', green: '#40c040', grey: '#808080' };
   function tokHtml(u, p) {
     const foe = u.side === 'enemy';
@@ -120,7 +125,7 @@ const SPR = {};
     clearTimeout(t.castT); t.castT = setTimeout(function () { t.casting = false; castBarHide(t); }, ms);
   }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
-  function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -12 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
+  function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] === 36 || q[0] === 64 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
   /* Двое врагов без босса встают поровну по сторонам — места 1 и 2 (на телефоне слева и справа), а не «посередине и слева» (владелец
      2026-12-23). Место 0 свободно: туда встаёт первый подтянутый или призванный. */
   function spreadPair() {
@@ -145,6 +150,7 @@ const SPR = {};
     st.pets.forEach(function (pt) { const t = toks[pt.id]; if (t) { const p = petPos(hs, pt); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     st.enemies.forEach(function (e, i) { const t = toks[e.id]; if (t) { const p = foePos(foeSlotOf(e, i)); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     drawAggro();
+    Object.keys(toks).forEach(function (id) { const t = toks[id], foe = t.backOf; if (foe) { t.backOf = null; goBehind(id, foe, 0); } }); /* место за спиной — заново под новый размер */
   }
   if (PORTRAIT_MQ.addEventListener) PORTRAIT_MQ.addEventListener('change', relayout);
   /* owner 2026-12-05 (пулл): подтянутый враг встаёт на первое место без живого врага, труп с этого места убирается. */
@@ -178,11 +184,14 @@ const SPR = {};
       if (!reduced) toks[e.id].el.animate([{ opacity: 0, transform: 'translate(-50%, -100%) scale(.4)' }, { opacity: 1, transform: 'translate(-50%, -100%) scale(1)' }], { duration: 450, easing: 'ease-out' });
     });
     shownFoes = st.enemies.length;
+    relayout(); /* с четвёртым врагом ряды стоят иначе (portraitRows) */
   }
 
   /* ХП на экране: в ходе, который идёт по своим секундам (170, turnPlay), — ХП на момент показанного события (hpView);
      иначе — ХП расчёта. hpSeen — последнее показанное ХП расчёта, с него начинается hpView следующего хода. */
   let hpView = null, hpSeen = {};
+  /* Цвет здоровья по доле, как HealthBar_OnValueChanged 1.12: зелёный — жёлтый на половине — красный. */
+  function hpColor(v) { return v > .5 ? 'rgb(' + Math.round((1 - v) * 510) + ',255,0)' : 'rgb(255,' + Math.round(Math.max(0, v) * 510) + ',0)'; }
   function hpOf(u) { if (hpHeld[u.id]) return hpHeld[u.id].hp; return hpView && hpView[u.id] !== undefined ? hpView[u.id] : u.hp; }
   function updateTokens() {
     syncFoes();
@@ -190,7 +199,8 @@ const SPR = {};
       const t = toks[u.id]; if (!t) return;
       const hp = t.hpShown = hpOf(u); if (!hpView) hpSeen[u.id] = u.hp;
       const p = Math.max(0, hp / u.maxHp * 100);
-      t.hp.style.width = p + '%';
+      t.hp.style.width = p + '%'; t.hp.style.setProperty('--hp-color', hpColor(p / 100));
+      t.el.classList.toggle('low', p > 0 && p <= 20);
       const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
       t.sh.style.left = p + '%'; t.sh.style.width = (sh ? Math.min(100 - p, sh.amt / u.maxHp * 100) : 0) + '%';
       if (t.mp) t.mp.style.width = Math.max(0, u.mana / u.maxMana * 100) + '%';
@@ -205,7 +215,7 @@ const SPR = {};
       const efs = hp > 0 ? u.effects : [];
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
       const auras = effAuras(efs); /* эффекты одного заклинания — один значок (230) */
-      const shown = auras.slice(0, 3).map(function (g) { const f = g[0]; return '<span class="bf">' + cardEffIcon(f) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f) + '</i>' : '') + '</span>'; }).join('');
+      const shown = auras.slice(0, 3).map(function (g) { const f = g[0]; return '<span class="bf">' + cardEffIcon(f) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f).replace(/\s*мин/, 'м').replace(/\s*с$/, '') + '</i>' : '') + '</span>'; }).join(''); /* коротко, «2м» и «10», — подписи соседних значков не налезают */
       const bfHtml = shown + (auras.length > 3 ? '<span class="bf">+' + (auras.length - 3) + '</span>' : '');
       if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; } /* не пересоздавать картинки иконок без изменений */
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
@@ -228,7 +238,7 @@ const SPR = {};
     $('bn-l').classList.toggle('skull', skull); $('bn-l').innerHTML = skull ? '' : '<b>' + esc(String(boss.level)) + '</b>'; $('bn-l').style.color = CON_COLOR[B.levelColor(S.level, boss.level)];
     $('bn-l').style.backgroundImage = skull ? 'url("' + ELITE_FRAME.skull + '")' : '';
     const hp = hpOf(boss); /* как полоски фигурок: на момент показанного удара */
-    $('bb-i').style.width = Math.max(0, hp / boss.maxHp * 100) + '%';
+    $('bb-i').style.width = Math.max(0, hp / boss.maxHp * 100) + '%'; $('bb-i').style.setProperty('--hp-color', hpColor(hp / boss.maxHp));
     $('bb-m').style.width = boss.maxMana ? Math.max(0, boss.mana / boss.maxMana * 100) + '%' : '0%';
     $('bb-t').textContent = boss.dummyInf ? '∞' : (hp > 0 ? hp + ' / ' + boss.maxHp : 'Повержен');
     const ph = boss.phases.filter(function (p) { return !boss.flags[p.flag]; });

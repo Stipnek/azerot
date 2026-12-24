@@ -43,9 +43,9 @@
     const always = B.CONSUMABLES.slots.battle;
     const cells = heroSlots(true).map(function (id, n) {
       const i = consumableItem(id), left = i ? inventoryCount(S.hero.items, id) : 0, on = i && liveBuffs().find(function (b) { return b.id === id; }), where = n < always ? '' : ', только в подземелье';
-      return '<button type="button" class="az-con-slot' + (i ? left || on ? '' : ' spent' : ' empty') + '" data-con-slot="' + n + '" aria-haspopup="dialog" aria-label="' +
+      return '<button type="button" class="ui-slot az-con-slot' + (i ? left || on ? '' : ' spent' : ' empty') + '" data-con-slot="' + n + '" aria-haspopup="dialog" aria-label="' +
         esc((i ? i.name + ', в сумке ' + left + (on ? ', действует ещё ' + battlesWord(on.left) : '') : 'Пустая ячейка: выбрать расходник') + where) + '">' +
-        (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><i class="az-con-n">' + left + '</i>' + (on ? '<small>' + battlesWord(on.left) + '</small>' : '') : '<span aria-hidden="true">+</span>') + '</button>';
+        (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' + (on ? '<i>' + battlesWord(on.left) + '</i>' : '') : '<span aria-hidden="true">+</span>') + '</button>';
     });
     const group = function (from, to, label) { return '<div class="az-con-group"><div>' + cells.slice(from, to).join('') + '</div><span aria-hidden="true">' + label + '</span></div>'; };
     return group(0, always, 'В любом бою') + group(always, cells.length, 'Только в подземелье');
@@ -68,7 +68,7 @@
       slotBag = document.createElement('dialog'); slotBag.id = 'az-con-bag'; slotBag.className = 'az-con-dlg'; slotBag.setAttribute('aria-label', 'Выбор расходника'); document.body.append(slotBag);
       slotBag.addEventListener('close', function () { const back = slotAt && document.querySelector('dialog[open] [data-con-slot="' + slotAt.n + '"], [data-con-slot="' + slotAt.n + '"]'); if (back) back.focus({ preventScroll: true }); });
       slotBag.addEventListener('click', function (ev) {
-        if (ev.target === slotBag || ev.target.matches('.az-con-scroll, .az-gv')) { slotBag.close(); return; }
+        if (ev.target === slotBag || ev.target.matches('.az-gv')) { slotBag.close(); return; }
         const b = ev.target.closest('button'); if (!b) return;
         if (b.dataset.conItem) { slotAt.sel = +b.dataset.conItem; slotBagRender(); return; }
         if (b.dataset.conPut) putInSlot(slotAt.n, +b.dataset.conPut);
@@ -79,24 +79,24 @@
   }
   /* Та же сумка, что в «Экипировке» (bagFrame, 360), и та же подсказка; владелец 2026-12-24: «просто копировать сумку, которая уже есть… ток слотов больше». */
   function slotBagRender() {
-    const h = S.hero, own = gearItems.concat(worldQuestItems()).filter(function (i, n, all) { return inventoryCount(h.items, i.id) > 0 && all.indexOf(i) === n; }), inSlot = heroSlots(true)[slotAt.n];
+    const h = S.hero, bagHas = function (i) { return i.questItem ? inventoryCount(h.items, i.id) : bagItemCount(h, i); }; /* надетое — не в сумке, как в «Экипировке» */
+    const own = gearItems.concat(worldQuestItems()).filter(function (i, n, all) { return bagHas(i) > 0 && all.indexOf(i) === n; }), inSlot = heroSlots(true)[slotAt.n];
     const list = own.filter(function (i) { return !consumableWhy(i); }).concat(own.filter(function (i) { return consumableWhy(i); })), any = list.some(function (i) { return !consumableWhy(i); });
-    const sel = list.find(function (i) { return i.id === slotAt.sel; }) || consumableItem(slotAt.sel), why = sel ? consumableWhy(sel) : '', old = slotBag.querySelector('.az-con-scroll'), scroll = old ? old.scrollTop : 0;
-    azGearCss();
-    slotBag.innerHTML = '<div class="az-con-scroll"><div class="az-gv" data-only="bag"></div></div><button type="button" class="az-cf-close" data-con-close aria-label="Закрыть сумку" style="background-image:url(' + ELITE_FRAME.close + ')"></button><div class="az-cf-tip" role="status"></div>';
-    const box = slotBag.querySelector('.az-con-scroll'), tip = slotBag.querySelector('.az-cf-tip'), line = function (text, cls) { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; tip.append(s); };
-    box.firstChild.append(bagFrame(list.map(function (i) { return { item: i, count: inventoryCount(h.items, i.id) }; }), function (b, c) {
+    const sel = list.find(function (i) { return i.id === slotAt.sel; }) || consumableItem(slotAt.sel), why = sel ? consumableWhy(sel) : '', old = slotBag.querySelector('.az-cb-scroll'), scroll = old ? old.scrollTop : 0;
+    slotBag.innerHTML = '<div class="az-gv" data-only="bag"><div class="az-cf-tip" role="status"></div></div>';
+    const box = slotBag.firstChild, tip = slotBag.querySelector('.az-cf-tip'), line = function (text, cls) { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; tip.append(s); };
+    box.prepend(bagFrame(list.map(function (i) { return { item: i, count: bagHas(i) }; }), function (b, c) {
       const no = consumableWhy(c.item); b.dataset.conItem = c.item.id; if (no) { b.classList.add('red'); b.setAttribute('aria-label', b.getAttribute('aria-label') + '. ' + no); }
       b.setAttribute('aria-pressed', String(!!sel && sel.id === c.item.id));
-    }));
+    }, 'Закрыть сумку'));
     if (!sel) line(any ? 'Нажми на расходник, чтобы прочитать, что он делает.' : 'Расходников в сумке нет. Они выпадают из врагов и даются за задания.', 'n');
     else {
       const name = document.createElement('b'); name.textContent = sel.name; name.style.color = sel.color || '#fff'; tip.append(name);
       (sel.effects || []).forEach(function (e) { line((e.kind === 'use' ? 'Использование: ' : e.kind === 'hit' ? 'При попадании: ' : 'Если на персонаже: ') + e.text, 'g'); });
       line(why || consumableText(sel), why ? 'r' : 'y');
-      if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? 'Убрать из ячейки' : 'Вставить') + '</button>'; tip.append(acts); }
+      if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="btn az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? 'Убрать из ячейки' : 'Вставить') + '</button>'; tip.append(acts); }
     }
-    azGearFit(box); box.scrollTop = scroll;
+    azGearFit(slotBag); slotBag.querySelector('.az-cb-scroll').scrollTop = scroll;
   }
   function putInSlot(n, id) {
     if (!S.hero || (id && (!consumableItem(id) || consumableWhy(consumableItem(id))))) return;

@@ -1,6 +1,6 @@
 {
  "source": "https://wow.zamimg.com/images/wow/icons/large/<name>.jpg",
- "note": "Unchanged Wowhead icon files, creature_<id> cut from model pictures; see NOTICE.md.",
+ "note": "Unchanged Wowhead icon files, creature_<id> cut from model pictures, some cut from client textures; see NOTICE.md.",
  "icons": {
   "ability_ambush": {
    "bytes": 1812,
@@ -45,6 +45,10 @@
   "ability_druid_cower": {
    "bytes": 1931,
    "sha256": "a818112181c97e1ecf3ce55757dbc41b04a22b135bc81f950404301035de59ba"
+  },
+  "ability_druid_dash": {
+   "bytes": 3183,
+   "sha256": "ce1d7c864dec982a5d223481e13fc82beab2a6532b48b0a11bb57c136646beed"
   },
   "ability_druid_disembowel": {
    "bytes": 1465,
@@ -109,6 +113,10 @@
   "ability_gouge": {
    "bytes": 2072,
    "sha256": "4367492a52c77d7bc636687e1726b10c831cbdeaf7fc5e204c5f1437f2e37c61"
+  },
+  "ability_hibernation": {
+   "bytes": 1988,
+   "sha256": "bf32998430600f935778fe1f6b01eaa99f1e3d10a97eb9db34b9582ef86a05e8"
   },
   "ability_hunter_aspectofthemonkey": {
    "bytes": 1824,
@@ -350,6 +358,10 @@
    "bytes": 1666,
    "sha256": "e1c895c1401e80b869895073593c4ecc117de95b2fb8cc80fc979c48ecdbcd67"
   },
+  "ability_townwatch": {
+   "bytes": 2457,
+   "sha256": "acc3c524b03735d8952eff8f5217a7f55cf3b0c40e41b2651e8aa63599996fb3"
+  },
   "ability_trueshot": {
    "bytes": 2109,
    "sha256": "53e3ec347e36f39c936bba81069397434dd95454492b652a59571fd6ac2c30cb"
@@ -510,6 +522,10 @@
    "bytes": 1541,
    "sha256": "129cda81146c814b49d96245c11541831ccdc3401ad993c1237d4a833235e26d"
   },
+  "classic_spell_holy_blessingofprotection": {
+   "bytes": 2968,
+   "sha256": "32b6426b0e5f17b0f88ba19fd14fbc4efaed8aac55649f2328fcd52adab73870"
+  },
   "classicon_druid": {
    "bytes": 1819,
    "sha256": "a7bebda84d39cfd12de138c3db3d0b277772c9dfed17f9f3e402e3915bb6f2fb"
@@ -569,6 +585,10 @@
   "inv_ammo_arrow_01": {
    "bytes": 2059,
    "sha256": "94a16bbb8a2253a18261ed0ebeb57851fc119f93937c3d1d4e6be858a90be354"
+  },
+  "inv_ammo_firetar": {
+   "bytes": 2919,
+   "sha256": "efce8d5dc79d343833ba1948af4c15cb4a687228d977503169a87e36d5575d09"
   },
   "inv_ammo_snowball": {
    "bytes": 1404,
@@ -2366,6 +2386,10 @@
    "bytes": 2080,
    "sha256": "7529cc814f2cbc6f32e7447a6d97906ba2ec776efc6eb075c306a63b4840d41a"
   },
+  "inv_misc_gem_sapphire_01": {
+   "bytes": 2944,
+   "sha256": "2d300553ceb3652d3e10b4ceffa99742946fcffa41ad0f3db9e911496831a604"
+  },
   "inv_misc_gem_sapphire_02": {
    "bytes": 1999,
    "sha256": "f4fb1fff3f1e4154f93b4babd7af7708f6e6075836e43e8af83afc5cd7209038"
@@ -2381,6 +2405,10 @@
   "inv_misc_groupneedmore": {
    "bytes": 1752,
    "sha256": "a5f1a5658f7c796b74b9030283e84779fbe67d2abb671fd3e7c3bc029d8774a4"
+  },
+  "inv_misc_head_dragon_black": {
+   "bytes": 2367,
+   "sha256": "eba6e465b06253d176b0724bb04851c32f7da687ad1f85e64dbd44a7d48e4f60"
   },
   "inv_misc_head_kobold_01": {
    "bytes": 1778,
@@ -3170,6 +3198,10 @@
    "bytes": 1657,
    "sha256": "ff5b91cf239b66424f3d8e5362a38ff1fed12ed5db556c4c14061cb8aefd39d8"
   },
+  "inv_staff_01": {
+   "bytes": 2451,
+   "sha256": "538d42c7400f7a94f016a1b06601f5fb3d33d725c3c5e92c067271851ac4f248"
+  },
   "inv_staff_02": {
    "bytes": 1813,
    "sha256": "e989ff357752a569348bbea21dd0a3f299e67bb0ad9557c44dffaa45d797bc0d"
@@ -3353,6 +3385,10 @@
   "inv_sword_16": {
    "bytes": 1411,
    "sha256": "78275df868ff9e8ef75d732664b34a059c4a0e548cd4d95897efcd4943a5498e"
+  },
+  "inv_sword_17": {
+   "bytes": 2453,
+   "sha256": "a419f3b01c9145e0f0b1194900c1b4b4f6995e10b6466a3e2ca0db9a751b3edc"
   },
   "inv_sword_19": {
    "bytes": 1719,
@@ -3578,6 +3614,10 @@
    "bytes": 1871,
    "sha256": "16c4655e8f9392318f1db76e7907b5bb7f686175aab62b1b7f7e372fe1394806"
   },
+  "inv_weapon_crossbow_11": {
+   "bytes": 2201,
+   "sha256": "2e06b93c7b71c142a37d869b944973d8cf7f32883b973e27fd488dd6e36092a4"
+  },
   "inv_weapon_halbard_01": {
    "bytes": 1665,
    "sha256": "cc0b367aad52a822981d888d0df57aa5ecd4a2e13ba3a03c45dae55779f17feb"
@@ -3706,6 +3746,10 @@
    "bytes": 1850,
    "sha256": "1eff702874e192f92457ebeb2b9cf8e25de52f1bc028b44a57f7740ec5b623c5"
   },
+  "spell_arcane_arcaneresilience": {
+   "bytes": 2733,
+   "sha256": "9caf07b2a8be3db402366f2baead00b58602592f536d986d8b58334f634d6ea1"
+  },
   "spell_arcane_blink": {
    "bytes": 1573,
    "sha256": "0c9f440fc624dc4e63f7c57554f2c712cc5b159f24ae1ea8d1984a68a22d78cd"
@@ -3754,6 +3798,10 @@
    "bytes": 1923,
    "sha256": "20cca7fc5da11a6840b35cbe6c2e5eb5968b1577f551e93249c652a6d943f1fa"
   },
+  "spell_fire_flare": {
+   "bytes": 2285,
+   "sha256": "4e1f3b070f1beea08bf6aa501b6b48c0f0c34da7e0c14258e77f1d737a3c6b17"
+  },
   "spell_fire_immolation": {
    "bytes": 2127,
    "sha256": "6fee2b92f06c0e68e4c947dc890cf53602e10cf116a3d8207372ebd73de54cf8"
@@ -3761,6 +3809,14 @@
   "spell_fire_incinerate": {
    "bytes": 2213,
    "sha256": "f73521fe506c401bbe2db5b96b95715bc65b5efc9fa885b7684024fc408a89e4"
+  },
+  "spell_fire_lavaspawn": {
+   "bytes": 2744,
+   "sha256": "15b4fb1d27900b51d158cf7178b43130e4e80f3d731658a2160993ee034b9563"
+  },
+  "spell_fire_masterofelements": {
+   "bytes": 2841,
+   "sha256": "77d878b41b41aa805327de11e3fa0b538405defafceccf1acfb266026b30d0cf"
   },
   "spell_fire_meteorstorm": {
    "bytes": 1630,
@@ -3786,6 +3842,10 @@
    "bytes": 2096,
    "sha256": "938e45776f1af1fa0cd2b43216bd09e4328d1be669c0b99d0da37618edc01b4f"
   },
+  "spell_fire_windsofwoe": {
+   "bytes": 2509,
+   "sha256": "0fb99e271588c7114e86ecfbeba7d317b4b781eaf59cc04ec35622f0a176f5d5"
+  },
   "spell_frost_chainsofice": {
    "bytes": 1790,
    "sha256": "d66145044832cdb433b8a853532f0b0d508e24bd1180aee1cf4a5357f32ab0cf"
@@ -3810,6 +3870,10 @@
    "bytes": 1946,
    "sha256": "811a9df7f24b9e0965a2c4b99458a9a121714e8425b1ea6547439c16bf9b1bd2"
   },
+  "spell_frost_frostbolt": {
+   "bytes": 2311,
+   "sha256": "80c1d3192198c79d62c628fdf223479cc9b21dd9937dd22b2de351d4f24d2199"
+  },
   "spell_frost_frostbolt02": {
    "bytes": 1368,
    "sha256": "b3869170e4accfe7c5c44f0bfa41ad479311da1db83ddbc65bcee97a58cc9663"
@@ -3829,6 +3893,10 @@
   "spell_frost_glacier": {
    "bytes": 1857,
    "sha256": "0e9a1eece89637b91237c3c3f8c57a9f60ba3035920552936f5d97c577102961"
+  },
+  "spell_frost_iceshard": {
+   "bytes": 2775,
+   "sha256": "885b3f2d290c353dfa421c17d680a33491a5e1069ab83880c6eeb3f54f0d0014"
   },
   "spell_frost_iceshock": {
    "bytes": 1154,
@@ -3850,6 +3918,10 @@
    "bytes": 2338,
    "sha256": "9471e372332bc2a58396ccf8f3b4c65aa0c9b11c6b844c5b5c3d0def2cee903a"
   },
+  "spell_frost_wisp": {
+   "bytes": 1926,
+   "sha256": "5454fb1e6811ff76a1993009eaeb0a9a131c82ca75ba7177a70b9baa9a639c05"
+  },
   "spell_frost_wizardmark": {
    "bytes": 1657,
    "sha256": "dc59ef7968fe588ac84239252327c47004470f78245ec188e08f8db88134f062"
@@ -3866,6 +3938,10 @@
    "bytes": 1842,
    "sha256": "9f8596cc2e0bdea030c379ccf23ca464f42d8c6f1c005285f2bc31fe04ca9083"
   },
+  "spell_holy_blessingofagility": {
+   "bytes": 3047,
+   "sha256": "f27b4b6ffcb62a0b0a1563502c8e7f50636f938d80808602f280ba94b1f6cc16"
+  },
   "spell_holy_blessingofprotection": {
    "bytes": 2001,
    "sha256": "bf25de3fb9be606205ddd884b8c66064f1d52bde9f476fd43d01cc03a04e2fdc"
@@ -3881,6 +3957,10 @@
   "spell_holy_crusaderstrike": {
    "bytes": 2189,
    "sha256": "2252785120e7d1ce89add61a6817cdb443f13430d01ca66dbfc89e19840ed323"
+  },
+  "spell_holy_devotion": {
+   "bytes": 3233,
+   "sha256": "8b110fb43e94d0e9e42392e4161f0a531a6539ff32724cb35fb18172d9b9b71e"
   },
   "spell_holy_devotionaura": {
    "bytes": 2191,
@@ -3914,6 +3994,10 @@
    "bytes": 1835,
    "sha256": "abe2f02054b1fd2f9e185949e16ce728cc3153c463b5283ca10ab8b71bff97a8"
   },
+  "spell_holy_eyeforaneye": {
+   "bytes": 2758,
+   "sha256": "0fd579689bb2ba467e5ca679b06df328cc94e70c2fb5f209d6df7a52cd4cc63d"
+  },
   "spell_holy_fistofjustice": {
    "bytes": 2167,
    "sha256": "b76fbe191dbb1a304ef710c919b91919c205106d8a22a1d0805a9380f69d1fb1"
@@ -3934,9 +4018,17 @@
    "bytes": 1715,
    "sha256": "fe65769f7b523acbe57bc7f046ef49f265c7aa22229294797106cb26b00e11cc"
   },
+  "spell_holy_heal02": {
+   "bytes": 2586,
+   "sha256": "d4dc253dc520fbbd65800e6059ff0a648575aea371c15470abd942e256086e56"
+  },
   "spell_holy_healingaura": {
    "bytes": 2028,
    "sha256": "9a39e3d333c12866921125afbca113b312d83b10a9f5676a4927d5ea9a9bafdd"
+  },
+  "spell_holy_healingfocus": {
+   "bytes": 3273,
+   "sha256": "723c1294c55e91f845f49d4e80998a9a0a08864994bd0f4d69186c7ccbfc343c"
   },
   "spell_holy_holybolt": {
    "bytes": 1716,
@@ -3978,6 +4070,14 @@
    "bytes": 2220,
    "sha256": "ca47885dfae905d2716315090bd0197578a4cf844ed55c77753c57da5dd8c83a"
   },
+  "spell_holy_persuitofjustice": {
+   "bytes": 2372,
+   "sha256": "81fa73b7a08a2546bbb8563a80ca3ed15dd076e6d8ad2a274b4a55b3925cc964"
+  },
+  "spell_holy_power": {
+   "bytes": 2545,
+   "sha256": "e0bcbf3d113b1233183be111c80cfba5bd6c75f6cd2a5afe7dc74f1ca5b61cbf"
+  },
   "spell_holy_powerinfusion": {
    "bytes": 1839,
    "sha256": "50ee07ae9112fef7f8ffaea1ab93f45586321c3c2e83aedf2affb9afdfdce4d3"
@@ -4013,6 +4113,10 @@
   "spell_holy_resurrection": {
    "bytes": 1771,
    "sha256": "5c5877d90ca5791b7ec7da834a92f38f691eb3bf86b280d6d31b1399133c421f"
+  },
+  "spell_holy_retributionaura": {
+   "bytes": 3276,
+   "sha256": "717dcbfa04770f9aad9ea887ea8429e3e333479a1c95bbd216b563e33d94dad3"
   },
   "spell_holy_righteousfury": {
    "bytes": 2166,
@@ -4058,6 +4162,10 @@
    "bytes": 1672,
    "sha256": "f886d63d467a062ba7a6de7c3e1007b68cf5b89c00432e0b7462feaef45dee37"
   },
+  "spell_holy_searinglightpriest": {
+   "bytes": 3107,
+   "sha256": "406a19f124a15724d9008b060f677c00e7a316508a57f0545cb482b36e6884c2"
+  },
   "spell_holy_senseundead": {
    "bytes": 1901,
    "sha256": "20aee5c1726e26890406dca855530443b3e04036e1e12677d43def9f46c8e754"
@@ -4065,6 +4173,14 @@
   "spell_holy_silence": {
    "bytes": 1602,
    "sha256": "35dfd93c22ad66a25e1d8e1d02016b679d3ba3133884f74923f135247893295b"
+  },
+  "spell_holy_spellwarding": {
+   "bytes": 2671,
+   "sha256": "ec048edd0548566425c60efa4bf6ff7c2c1dc418d4d62ba8b76f39b5b9848ec9"
+  },
+  "spell_holy_spiritualguidence": {
+   "bytes": 2368,
+   "sha256": "3abb5f41a8560cca30561f459d40ef6a560da8a387fb3316900d4d7d315787d3"
   },
   "spell_holy_summonlightwell": {
    "bytes": 2041,
@@ -4074,6 +4190,14 @@
    "bytes": 2307,
    "sha256": "cc04adf95d4c144c45c1b0259573edcdb9ad5f538c6f03a8dbff516d8192eae6"
   },
+  "spell_holy_unyieldingfaith": {
+   "bytes": 2847,
+   "sha256": "a71085811e09e5054da22559b94a319ffe8e62a28a6f66c370882d9d8b4029f5"
+  },
+  "spell_holy_vindication": {
+   "bytes": 2634,
+   "sha256": "73651cbecf993440773bfd6401309bc6e54435ae22bfcc4975160991f73e6e22"
+  },
   "spell_holy_wordfortitude": {
    "bytes": 1630,
    "sha256": "b34fd7402d454427a54fe2545cf5ee4a943f2e3ae51a788e139a037b335f7e0c"
@@ -4081,6 +4205,10 @@
   "spell_ice_lament": {
    "bytes": 2126,
    "sha256": "8a86773b261f0baa1289bc4842fade4cfdeb7a9483cc32e0ca29deb1c4d704f8"
+  },
+  "spell_ice_magicdamage": {
+   "bytes": 1802,
+   "sha256": "fbbbd47c097dde2a26e908c7b24526125f67434c0046e6424a8b0301c8c61c1a"
   },
   "spell_magearmor": {
    "bytes": 1921,
@@ -4110,6 +4238,10 @@
    "bytes": 2274,
    "sha256": "359a2a616affbdfb05dca8c7d841ae2faaf32421565dfc07539d2ba2e882ad37"
   },
+  "spell_nature_astralrecalgroup": {
+   "bytes": 3223,
+   "sha256": "115ae0d095624162811bdbb695f6471c426e8b7b1a4040543b52c347f90bd705"
+  },
   "spell_nature_bloodlust": {
    "bytes": 2142,
    "sha256": "10405011eeb1eb4489e58564a924df5766c9bc85cbb7b76faf88394c36d8a363"
@@ -4118,6 +4250,10 @@
    "bytes": 2246,
    "sha256": "723787cd4e1860036f87f537720da5ad93907398891106b67d238d0c3c36a48a"
   },
+  "spell_nature_crystalball": {
+   "bytes": 2663,
+   "sha256": "183c5e8179f3a8ad08cc32863288cdd869a40184b54a9711ff3e079daa7dd34c"
+  },
   "spell_nature_cyclone": {
    "bytes": 1506,
    "sha256": "d83c25e2c8f0cdeec4e64461b25a954528bef8fc2b5447deb32e39ba31ff833b"
@@ -4125,6 +4261,10 @@
   "spell_nature_drowsy": {
    "bytes": 1909,
    "sha256": "9307fc118f7efe98719cf03eaaf98aaaf387f08b7b454c67b3fcb3136e7b609a"
+  },
+  "spell_nature_earthbindtotem": {
+   "bytes": 3048,
+   "sha256": "ebb7aaba2e522340947a99860661f7a0a81ede23ec2162a87d813664f2fd6038"
   },
   "spell_nature_earthquake": {
    "bytes": 1667,
@@ -4146,6 +4286,10 @@
    "bytes": 1733,
    "sha256": "18769de0e3eb3ff5fc6ef61815ec015f85cb7a2782079a04cbe8ecea3c11792a"
   },
+  "spell_nature_healingwavegreater": {
+   "bytes": 3199,
+   "sha256": "13b1448b589fe77c8910defb9b9c7b8b880fd748e1eb261bb0286aaa5dcc9240"
+  },
   "spell_nature_insectswarm": {
    "bytes": 2123,
    "sha256": "deb03fabc2721c46e399eca29cb5e6fcc3de4a8b220e0645fa4a50d0e17af4fe"
@@ -4165,6 +4309,14 @@
   "spell_nature_magicimmunity": {
    "bytes": 2135,
    "sha256": "7926814311bb33a33661e141ec8a5fcc9651dc16d804f9998072ff8204ec7ac7"
+  },
+  "spell_nature_manaregentotem": {
+   "bytes": 2984,
+   "sha256": "bfd16f1572cd46c233e36750e54c38c0da0976ab9a19e9d38e898358e5c088f4"
+  },
+  "spell_nature_mirrorimage": {
+   "bytes": 2868,
+   "sha256": "4efa69cea35aebbee3037b825f2c8e7e30d33f33513e081c3c9e192339af2768"
   },
   "spell_nature_moonglow": {
    "bytes": 1198,
@@ -4238,6 +4390,10 @@
    "bytes": 1976,
    "sha256": "a1e8430414ed0a752a574ca947981683e6f249263c0773d814793585fee856f7"
   },
+  "spell_nature_sentinal": {
+   "bytes": 2491,
+   "sha256": "194adb8d3978497d21794b1274e48dbfb4f12772b2541b8398c4a9e1c66d872d"
+  },
   "spell_nature_sleep": {
    "bytes": 1580,
    "sha256": "9c787b793fe76b44b5a043cff3a09001f5bbc9ffaaf23c5852b09ab3b008304d"
@@ -4246,9 +4402,17 @@
    "bytes": 1883,
    "sha256": "c7f55a364a0817bc7e0ca80e2d52046e3e8eef7bafc7bbdbdf2d24a40fc3ff9d"
   },
+  "spell_nature_slowingtotem": {
+   "bytes": 2661,
+   "sha256": "9d6fee43c535189cbded050533b9efdfc13199ced418b8e10202eed92e378587"
+  },
   "spell_nature_slowpoison": {
    "bytes": 1367,
    "sha256": "e9d825516205196bb7b3dbfe6f205c9eacb09cabd8abf8dc8845a090697ff3cd"
+  },
+  "spell_nature_spiritwolf": {
+   "bytes": 3122,
+   "sha256": "e79e9252a422a3e3c345e18daf9ea356460a126ea58c2f9adbdace27e60658e9"
   },
   "spell_nature_starfall": {
    "bytes": 1617,
@@ -4285,6 +4449,10 @@
   "spell_nature_web": {
    "bytes": 1980,
    "sha256": "837f74fbe6107590532959d7a8a93821a403fe27ae53b2f3c4b863c3410f8170"
+  },
+  "spell_nature_wispheal": {
+   "bytes": 2235,
+   "sha256": "d27ed7d0a750786fcf31958f24129a0cee4415c55f4a417ec470ec91303a6422"
   },
   "spell_nature_wispsplode": {
    "bytes": 1479,
@@ -4378,6 +4546,14 @@
    "bytes": 2298,
    "sha256": "41c341a1b5fa37f12627ee09d170e0d1d988d46436f94e2364ae8757a51b0396"
   },
+  "spell_shadow_enslavedemon": {
+   "bytes": 3305,
+   "sha256": "de4da9017a69b630c41315e6ead41b6bbee92a044ef121563b3321a1b3425dc1"
+  },
+  "spell_shadow_fingerofdeath": {
+   "bytes": 2904,
+   "sha256": "5857e7dc1d530137a639ce166fbf6e9b59f4da9234e93b9f9a623fb075eb05b4"
+  },
   "spell_shadow_fumble": {
    "bytes": 1982,
    "sha256": "4f9723479c205cb9b9a0cc008fac357572639bce57a47143809b38886e236ef0"
@@ -4397,6 +4573,10 @@
   "spell_shadow_impphaseshift": {
    "bytes": 2319,
    "sha256": "517e87c020b585e17bdc278708bb1249b96130ec90a5b73affb47063acd6cde1"
+  },
+  "spell_shadow_improvedvampiricembrace": {
+   "bytes": 2878,
+   "sha256": "b5b16fe0b475515cbfc827bc3c774b9605bd89bfa83461f60274258722387ae1"
   },
   "spell_shadow_lifedrain": {
    "bytes": 1272,

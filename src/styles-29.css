@@ -1,108 +1,97 @@
 /* Azerot UI review: scoped to the two approval samples. */
-:is(#az-services-menu,#dm-lobby).az-review {
-  --az-night:#171c20;--az-panel:#222a2d;--az-raised:#293236;--az-line:#54534a;
-  --az-text:#fff2dc;--az-muted:#dad0be;--az-gold:#f2ca83;--az-ink:#251b11;
-  box-sizing:border-box;color:var(--az-text);color-scheme:dark;border:1px solid #8c7652;
-  border-radius:14px;background:var(--az-night);box-shadow:0 16px 45px #000b;
-  font:normal 1rem/1.4 system-ui,sans-serif;letter-spacing:normal;text-align:left;
-}
-.az-review::backdrop{background:#0d121776}
+:is(#az-services-menu,#dm-lobby).az-review { box-sizing:border-box; color-scheme:dark; font:normal 1rem/1.4 var(--ui-text); letter-spacing:normal; text-align:left; }
+
 .az-review :focus-visible,#az-services-toggle:focus-visible{outline:2px solid #ffe2a0;outline-offset:-3px}
-.az-review h2,.az-review h3,.az-review p{margin:0;color:inherit}
-.az-review h2{font:700 clamp(1.3rem,3.4vw,2rem)/1.12 Georgia,serif;color:var(--az-text);overflow-wrap:anywhere}
-.az-review h3{font:700 1.12rem/1.2 Georgia,serif;color:var(--az-text)}
-.az-review small{color:var(--az-muted);font-size:.82rem;line-height:1.3}
-.az-review .az-eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:var(--az-gold);margin-bottom:.22rem}
-.az-review .az-chip{display:inline-block;background:#35362f;border:1px solid #625c4e;color:#f8e3b7;border-radius:100px;padding:.18rem .62rem;font-size:.79rem;font-weight:650}
+.az-review h2,.az-review h3,.az-review p{margin:0}
+.az-review h2{font:400 clamp(1.3rem,3.4vw,2rem)/1.12 var(--ui-title);overflow-wrap:anywhere}
+.az-review h3{font:400 1.12rem/1.2 var(--ui-title)}
+.az-review small{color:var(--muted);font-size:.82rem;line-height:1.3}
+.az-review .az-eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:var(--ui-gold);margin-bottom:.22rem}
+.az-review .az-chip{color:var(--muted);font-size:.79rem;font-weight:700}
 #az-services-toggle .i{color:#f2ca83;font-weight:800}
-#az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) var(--svc-left,8px);margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 8px));overflow:auto;padding:0}
+#az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) max(8px,min(var(--svc-left,8px),100vw - 352px));margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 8px));overflow:auto;padding:0}
 #az-services-menu[open]{animation:az-svc-up 150ms ease-out}
 @keyframes az-svc-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#az-services-menu[open]{animation:none}}
-#az-services-menu>header{display:block;margin:0;padding:.72rem .86rem;border:0;border-bottom:1px solid var(--az-line);background:linear-gradient(110deg,#403529,#272c2d)}
+#az-services-menu>header{padding:4px 6px 6px}
 .az-svc-list{display:grid;gap:.42rem;padding:.6rem}
-#az-services-menu .az-svc-action{display:grid;align-items:center;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.58rem;text-align:left;margin:0;padding:.36rem .52rem;min-height:48px;width:100%;white-space:normal;border-radius:8px;color:var(--az-text);background:var(--az-panel);border:1px solid var(--az-line);font:inherit}
+#az-services-menu .az-svc-action{display:grid;align-items:center;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.58rem;text-align:left;margin:0;padding:.36rem .52rem;min-height:56px;width:100%;white-space:normal}
 .az-svc-action strong,.az-svc-action small{display:block;overflow-wrap:anywhere}
-.az-svc-action svg,.az-dm-item-icon svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.az-svc-action svg{margin:auto;color:var(--az-gold)}
-.az-svc-arrow{color:var(--az-gold);font-size:1.3rem;line-height:1}
+.az-svc-action svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.az-svc-action svg{margin:auto}
+.az-svc-arrow{font-size:1.3rem;line-height:1}
 .az-svc-disabled,.az-svc-action:disabled .az-svc-arrow{display:none}
-.az-svc-action:disabled .az-svc-disabled{display:block;color:var(--az-muted);font-size:.72rem}
-#az-services-menu .az-svc-action:disabled{background:#1e2223;opacity:1;border-style:dashed;cursor:not-allowed}
+.az-svc-action:disabled .az-svc-disabled{display:block;color:var(--muted);font-size:.72rem}
 #dm-lobby.az-review{inset:0;margin:auto;width:min(850px,calc(100vw - 18px));max-width:none;max-height:calc(100dvh - 18px);padding:0;overflow:auto}
-.az-dm-layout{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(100dvh - 20px);min-width:0}
-#dm-lobby .az-dm-head{box-sizing:border-box;margin:0;display:grid;grid-template-columns:3.45rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.7rem .95rem;border:0;border-bottom:1px solid var(--az-line);background:linear-gradient(108deg,#403529,#222a2d 78%)}
+.az-dm-layout{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(100dvh - 38px);min-width:0}
+#dm-lobby .az-dm-head{box-sizing:border-box;margin:0;display:grid;grid-template-columns:3.45rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.7rem .95rem;border-bottom:1px solid var(--line)}
 .az-dm-emblem{width:100%;aspect-ratio:1;background: center/contain no-repeat url('__AZEROT_DUNGEON_ENTRANCE__')}
-#dm-lobby .az-dm-close,#dm-lobby .az-dm-nav button,#dm-lobby [data-dm-start]{box-sizing:border-box;font:inherit;min-height:44px;padding:.44rem .56rem;border:1px solid var(--az-line);border-radius:8px;background:var(--az-panel);color:var(--az-text);white-space:normal;overflow-wrap:anywhere}
-#dm-lobby .az-dm-close{width:44px;font-size:1.45rem;line-height:1;margin:0}
-.az-dm-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem;padding:.55rem .9rem;border-bottom:1px solid var(--az-line)}
-#dm-lobby .az-dm-nav button{font-size:.9rem;font-weight:720}
-#dm-lobby .az-dm-nav button[aria-pressed=true]{background:#484036;border-color:#c39c61;box-shadow:inset 0 -3px var(--az-gold);color:#ffdfa2}
+#dm-lobby .az-dm-close,#dm-lobby .az-dm-nav button,#dm-lobby [data-dm-start]{box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+
+.az-dm-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem;padding:.55rem .9rem;border-bottom:1px solid var(--line)}
+
 .az-dm-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:.72rem .9rem}
 #dm-lobby .az-dm-scroll>section[hidden]{display:none!important}
 .az-dm-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-bottom:.72rem}
-.az-dm-stat{display:grid;gap:.16rem;background:var(--az-panel);border:1px solid var(--az-line);border-radius:9px;padding:.43rem .54rem;overflow-wrap:anywhere}
-.az-dm-stat strong{font-size:1.14rem;color:var(--az-gold);line-height:1.1}
-.az-dm-stat strong span{font-size:.83rem;color:var(--az-text)}
-.az-dm-stat.az-warn{border-style:dashed;border-color:#d4a16e}
+.az-dm-stat { display:grid; align-content:start; gap:.16rem; padding:3px 4px; font-size:14px; }
+.az-dm-stat small{font-size:13px}.az-dm-stat strong{font-size:1.14rem;color:var(--ui-gold);line-height:1.1}
+.az-dm-stat strong span{font-size:.83rem;color:var(--ink)}
+
 .az-dm-sectionhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem;margin:0 0 .48rem}
 [data-dm-party]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
-#dm-lobby .az-dm-member{display:grid;grid-template-columns:2.65rem minmax(0,1fr);gap:.48rem;align-items:center;min-height:64px;text-align:left;margin:0;padding:.42rem .5rem;border:1px solid var(--az-line);border-radius:9px;background:var(--az-panel);color:var(--az-text);font:inherit;white-space:normal;overflow-wrap:anywhere}
-#dm-lobby .az-dm-member[data-dm-slot]{border-left:3px solid #c6a772}
+#dm-lobby .az-dm-member { display:grid; grid-template-columns:2.65rem minmax(0,1fr); gap:.48rem; align-items:center; min-height:64px; text-align:left; margin:0; padding:.42rem .5rem; font:inherit; white-space:normal; overflow-wrap:anywhere; }
+
 #dm-lobby .az-dm-member strong,.az-dm-member small{display:block}
 #dm-lobby .az-dm-member strong{font-size:.93rem;line-height:1.24}
-.az-dm-portrait{display:grid;place-items:center;width:2.65rem;height:2.65rem;font-size:1.25rem;color:var(--az-gold);border-radius:7px;background:#3a3428;overflow:hidden}
+.az-dm-portrait{display:grid;place-items:center;width:2.65rem;height:2.65rem;font-size:1.25rem;color:var(--ui-gold);border-radius:7px;background:#3a3428;overflow:hidden}
 .az-dm-portrait .az-badge{transform:scale(.68);transform-origin:center;align-self:center;justify-self:center}
-#dm-lobby .az-dm-empty{border-style:dashed;background:#1b2124}
+
 #dm-lobby .az-dm-empty:not(button) .az-dm-portrait{background:#292d2c;color:#c2b69e}
 #dm-lobby [data-dm-roles]{display:flex;flex-wrap:wrap;gap:.33rem;margin:.55rem 0 .08rem}
 #dm-lobby [data-dm-bosses]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.44rem;list-style:none;margin:0;padding:0}
-[data-dm-bosses] li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.55rem;align-items:start;padding:.48rem .56rem;border:1px solid var(--az-line);border-radius:8px;background:var(--az-panel);overflow-wrap:anywhere}
-[data-dm-bosses] li[data-stage=next]{border-left:3px solid var(--az-gold)}
-[data-dm-bosses] li[data-stage=optional]{border-style:dashed}
+[data-dm-bosses] li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.55rem;align-items:start;padding:.48rem .56rem;overflow-wrap:anywhere}
+[data-dm-bosses] li[data-stage=next]{box-shadow:inset 3px 0 var(--ui-gold)}
+[data-dm-bosses] li[data-stage=optional]{outline:1px dashed var(--muted);outline-offset:-5px}
+#dm-lobby .az-dm-stat.az-warn{outline:1px dashed #d4a16e;outline-offset:-5px}
 [data-dm-bosses] small{display:block;margin-top:.15rem}
-.az-dm-step,.az-dm-item-icon{display:grid;place-items:center;background:#3a3428;color:var(--az-gold);border-radius:7px;min-height:2rem;font-weight:800}
-#dm-lobby .az-dm-muted{color:var(--az-muted);margin-bottom:.48rem;font-size:.92rem}
+.az-dm-step{display:grid;place-items:center;background:#3a3428;color:var(--ui-gold);border-radius:7px;min-height:2rem;font-weight:800}
+#dm-lobby .az-dm-muted{color:var(--muted);margin-bottom:.48rem;font-size:.92rem}
 [data-dm-loot]{display:grid;gap:.35rem}
-[data-dm-loot] details{background:var(--az-panel);border:1px solid var(--az-line);border-radius:8px}
+[data-dm-loot] details{margin-bottom:.4rem}
 [data-dm-loot] summary{box-sizing:border-box;min-height:44px;padding:.58rem .62rem;cursor:pointer;font-weight:700}
 [data-dm-loot] summary small{font-weight:400;margin-inline-start:.4rem}
-#dm-lobby .az-dm-item{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.48rem;align-items:start;padding:.48rem .62rem;border-top:1px solid var(--az-line);overflow-wrap:anywhere}
-.az-dm-item small{display:block;margin-top:.12rem}
-.az-dm-rules{margin:.55rem 0}.az-dm-rules dt{color:var(--az-gold);font-weight:750;margin-top:.55rem}.az-dm-rules dd{margin:.1rem 0 0;color:var(--az-muted)}
-.az-dm-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,auto);gap:.6rem;align-items:center;background:#242a2a;border-top:1px solid var(--az-line);padding:.56rem .9rem}
+#dm-lobby .az-dm-item{margin:0 4px 6px;cursor:default}
+.az-dm-rules{margin:.55rem 0}.az-dm-rules dt{color:var(--ui-gold);font-weight:750;margin-top:.55rem}.az-dm-rules dd{margin:.1rem 0 0;color:var(--muted)}
+.az-dm-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,auto);gap:.6rem;align-items:center;border-top:1px solid var(--line);padding:.56rem .9rem}
 .az-dm-ready strong,.az-dm-ready small{display:block;overflow-wrap:anywhere}
-#dm-lobby [data-dm-start]{font-weight:850;background:var(--az-gold);color:var(--az-ink);border-color:var(--az-gold);padding-inline:.8rem}
-#dm-lobby [data-dm-start]:disabled{color:var(--az-muted);background:var(--az-panel);border-color:var(--az-line);border-style:dashed;opacity:1;cursor:not-allowed}
-@media(hover:hover){#az-services-menu .az-svc-action:not(:disabled):hover,#dm-lobby button.az-dm-member:hover,#dm-lobby nav button:not([aria-pressed=true]):hover{background:var(--az-raised);border-color:var(--az-gold)}}
+
 @media(max-width:580px){[data-dm-party],#dm-lobby [data-dm-bosses]{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){#dm-lobby [data-dm-bosses]{grid-template-columns:1fr}.az-dm-nav,.az-dm-scroll,.az-dm-footer{padding-inline:.56rem}#dm-lobby .az-dm-head{padding-inline:.56rem}.az-dm-stat{padding-inline:.35rem}.az-dm-footer{grid-template-columns:minmax(0,1fr) minmax(5.75rem,auto)}}
-@media(max-width:355px){[data-dm-party]{grid-template-columns:1fr}.az-dm-meta{grid-template-columns:1fr}.az-dm-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-height:450px){#dm-lobby .az-dm-head{grid-template-columns:2.65rem minmax(0,1fr) auto;padding-block:.25rem}.az-dm-nav,.az-dm-footer,.az-dm-scroll{padding-block:.35rem}#az-services-menu>header{padding-block:.42rem}.az-svc-list{padding:.42rem}}
-@media(max-height:320px),(max-width:20rem){.az-dm-layout{max-height:none;display:block}.az-dm-scroll{overflow:visible}}
+@media(max-width:420px){#dm-lobby [data-dm-bosses]{grid-template-columns:1fr}.az-dm-nav,.az-dm-scroll,.az-dm-footer{padding-inline:.56rem}#dm-lobby .az-dm-head{padding-inline:.56rem}.az-dm-footer{grid-template-columns:minmax(0,1fr) minmax(5.75rem,auto)}}
+@media(max-width:355px){[data-dm-party]{grid-template-columns:1fr}.az-dm-meta{gap:2px}.az-dm-stat{padding:2px 1px}.az-dm-stat,.az-dm-stat small{font-size:12.5px;line-height:1.25}#dm-lobby .az-dm-nav{gap:1px}#dm-lobby .az-dm-nav button{padding-inline:0;border-inline-width:5px;font-size:13px;white-space:nowrap}#dm-lobby .az-dm-head p{letter-spacing:0}}
+@media(max-height:450px){#dm-lobby .az-dm-head{grid-template-columns:2.65rem minmax(0,1fr) auto;padding-block:.25rem}.az-dm-nav,.az-dm-footer,.az-dm-scroll{padding-block:.35rem}#az-services-menu>header{padding:4px 6px 6px}
+.az-svc-list{padding:.42rem}}
+@media(max-height:320px),(max-width:19rem){.az-dm-layout{max-height:none;display:block}.az-dm-scroll{overflow:visible}}
 #az-services-toggle .i{display:inline-flex;color:#775426}
 #az-services-toggle .i svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:1000px) and (min-height:600px){
   body.navon #bnav{top:auto;bottom:0;border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -3px 14px #0001}
   body.navon #world>.wrap,body.navon #prep>.wrap{padding-top:18px;padding-bottom:76px}
 }
-@media (max-width:420px){#dm-lobby .az-dm-nav button{padding-inline:.16rem}}
-@media (max-width:20rem){.az-dm-footer{grid-template-columns:1fr}}
+
+@media (max-width:19rem){.az-dm-footer{grid-template-columns:1fr}}
 @media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 8px))}}
 /* Slice 1 step 3 sector 1: six-button bottom menu with WoW icons (В39). */
 #bnav .i img{display:block;width:26px;height:26px;border-radius:5px;border:1px solid #0006;box-shadow:0 1px 2px #0004}
-#bnav button[aria-current="page"] .i img{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 6px #e8bd6899}
 #bnav button{white-space:nowrap}
 @media (max-width:520px){body.navon #bnav{padding-left:6px;padding-right:6px;gap:4px}body.navon #bnav button{min-width:0;padding-left:2px;padding-right:2px;font-size:12px}}
 /* Slice 1 step 3 sector 2: skill book (D7). Game palette; layout only. */
 .az-skill-book .az-book-tabs{display:flex;flex-wrap:wrap;gap:6px}
-.az-skill-book .az-book-tabs .btn{min-height:40px;padding:6px 10px;font-size:13px}
-.az-skill-book .az-book-tabs .btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);font-weight:700}
+
 .az-skill-book .az-book-tabs small{opacity:.7;font-weight:400}
 .az-book-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 @media (min-width:700px){.az-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.az-book-tile{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:5px 6px;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}
-.az-book-tile:hover,.az-book-tile:focus-visible{border-color:var(--gold)}
+.az-book-tile { display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:5px 6px; text-align:left; font:inherit; cursor:pointer; }
+
 .az-book-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;font-size:26px;line-height:1}
 .az-book-ic img{width:40px;height:40px;border-radius:5px;border:1px solid #0006}
 .az-book-ic .az-skill-icon{width:40px;height:40px}
@@ -112,15 +101,15 @@
 .az-book-locked .az-book-ic{filter:grayscale(1);opacity:.55}
 .az-book-locked .az-book-nm b{color:var(--muted)}
 dialog.az-book-dlg{width:min(560px,calc(100vw - 24px));max-height:86dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
-dialog.az-book-dlg .az-book-x{float:right;min-height:40px}
-dialog.az-book-dlg .az-skill-book{border:0;padding:0;background:none}
+
+dialog.az-book-dlg .az-skill-book { padding:0; }
 .az-book-card-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}
 .az-book-card-h h2{margin:0;font-size:19px}
 .az-book-card-h .hint{margin:2px 0 0}
 dialog.az-book-dlg h3{margin:12px 0 2px;font-size:14px;color:var(--gold)}
 dialog.az-book-dlg p{margin:0}
 .az-book-classic{margin-top:12px!important;color:var(--muted);opacity:.85}
-button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
+button.pt-model { width:100%; font:inherit; cursor:pointer; padding:0; }
 .az-book-head{display:flex;align-items:center;gap:10px}
 .az-book-head .az-badge{--az-size:40px;flex:none}
 .az-book-head div{display:grid;line-height:1.25}
@@ -129,11 +118,11 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-book-card-h>div{flex:1;min-width:0;text-align:left}
 .az-book-card-h h2{text-align:left}
 /* Owner 2026-12-02: the active spec must look active (fewer captions, more visual). */
-.az-spec .az-spec-cards .az-spec-card[aria-checked=false]:not(.az-spec-picked){color:var(--muted)}
+
 .az-spec .az-spec-cards .az-spec-card[aria-checked=false]:not(.az-spec-picked) .az-spec-icon{filter:grayscale(.85);opacity:.6;border-color:var(--line)}
-.az-spec .az-spec-cards .az-spec-card[aria-checked=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 30%,var(--panel)),var(--panel));border:2px solid var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
+
 .az-spec .az-spec-cards .az-spec-card[aria-checked=true] .az-spec-icon{box-shadow:0 0 8px var(--gold);transform:scale(1.12)}
-.az-spec .az-spec-cards .az-spec-card.az-spec-picked{border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+
 /* Slice 1 step 3 sector 3 (D6, В31–В33): battle bar. Next skill: gold frame; situational cell set apart and fading; proc icon over the hero. */
 #skillbar .abrow .ab.pre{outline:3px solid #ffd75e;outline-offset:1px;box-shadow:0 0 12px #ffd75e,0 0 4px #ffd75e inset}
 .ffct.az-proc{font-size:0;animation:frise 1.1s ease-out forwards}
@@ -158,42 +147,41 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 #skillbar .ab>span:first-child{position:absolute;inset:0;display:grid;place-items:center}
 #skillbar .ab>span:first-child>.az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none}
 
-/* Slice 1 step 3 sector 5 (В37–В38): hero card in battle — badge, name, class · spec · level, HP/resource bars with numbers,
-   effects as WoW icons with turns left, «Умения» opens the hero's book. Enemy and skill cards keep the older .card layout. */
-#card.az-hero-card{display:flex;flex-direction:column;gap:8px;background:rgba(20,14,8,.98);font-size:14px;line-height:1.3;padding:12px 14px;max-height:min(70dvh,560px)}
-#card.az-hero-card h3{font-size:22px;padding-right:28px}
-#card.az-hero-card .sb{font-size:13px}
-#card.az-hero-card .cl{font-size:24px}
+/* The card in battle (hero, enemy, skill; showCard 230): one window. The head, the bars and «Умения» stay, only the list scrolls. */
+#card{position:absolute;z-index:12;right:1.4cqw;top:max(8cqw,54px);width:clamp(290px,46cqw,360px);max-height:calc(100% - max(8cqw,54px) - 8px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 6px;font-size:14px;line-height:1.3}
+#card[hidden]{display:none}
+#card>*{flex:none}
+#card h3{font-size:22px;line-height:1.15;margin:0;padding-right:34px}
+#card .sb{font-size:13px;color:#c9bda0}
+#card .m{margin:0;color:#c9bda0;font-size:13px}
+#card .skd{margin:0}
+@media (orientation:portrait){#card{left:2cqw;right:2cqw;width:auto;max-width:460px;margin:0 auto;top:calc(env(safe-area-inset-top,0px) + 2cqw + var(--top) + 12.4*var(--u));max-height:calc(100% - env(safe-area-inset-top,0px) - 4cqw - var(--top) - 12.4*var(--u))}}
 .az-card-h{display:flex;gap:10px;align-items:center}
 .az-card-h .az-badge{flex:none;--az-size:48px}
 .az-card-emo{display:inline-grid;place-items:center;width:100%;height:100%;font-size:22px}
 .az-card-h>.az-card-emo{width:48px;height:48px;flex:none;border-radius:50%;background:#0006;border:1px solid #c9a24f88}
-.az-card-bars{position:relative;display:grid;gap:4px}
-.az-card-bar{position:relative;height:20px;border-radius:4px;background:#000a;border:1px solid #0008;box-shadow:inset 0 0 0 1px #ffffff14;overflow:hidden}
-.az-card-bar>i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#5fe05f,#1e9a1e 55%,#137013)}
-.az-card-bar>span{position:relative;display:block;text-align:center;font-size:12px;line-height:20px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
-.az-card-bar.dead>i{background:#555}
-.az-card-bar.mana>i{background:linear-gradient(#5a8cff,#1c48c8 55%,#12318e)}
-.az-card-bar.rage>i{background:linear-gradient(#ff5a5a,#c81c1c 55%,#8e1212)}
-.az-card-bar.energy>i{background:linear-gradient(#fff36a,#d8c21a 55%,#a08c0e)}
-.az-card-shield{position:absolute;left:0;top:0;height:20px;border-radius:4px;background:repeating-linear-gradient(135deg,#fff6 0 4px,#fff2 4px 8px);pointer-events:none}
+.az-card-bars{position:relative;display:grid;gap:8px;padding:4px 0}
+.az-card-bar{height:20px;margin:0 4px}
+.az-card-bar>i{position:absolute;inset:0 auto 0 0}
+.az-card-shield{position:absolute;left:8px;top:4px;height:20px;max-width:calc(100% - 16px);border-radius:4px;background:repeating-linear-gradient(135deg,#fff6 0 4px,#fff2 4px 8px);pointer-events:none}
 .az-card-cp{display:flex;gap:4px;justify-content:center}
 .az-card-cp>i{width:12px;height:12px;border-radius:50%;background:#000a;border:1px solid #c9a24f88}
 .az-card-cp>i.on{background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a020 60%,#8a5a00)}
-#card.az-hero-card ul.az-card-eff{display:grid;grid-template-columns:1fr;gap:6px;margin:2px 0 0}
-#card.az-hero-card ul.az-card-eff li{align-items:center;gap:8px}
+.az-card-list{flex:0 1 auto!important;min-height:52px;overflow:auto;overscroll-behavior:contain}
+.az-card-eff{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.az-card-eff li{display:flex;align-items:center;gap:8px}
 .az-card-ei{position:relative;flex:none;width:34px;height:34px;border-radius:5px;overflow:hidden;border:1px solid #c9a24f99;background:#0008}
+.az-card-h>.az-card-ei{width:44px;height:44px}
 .az-card-ei>.az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none;font-size:inherit}
 .az-card-ei>.az-skill-icon img{width:100%;height:100%}
 .az-card-ei>i{position:absolute;right:1px;bottom:0;font-style:normal;font-weight:700;font-size:12px;color:#ffd75e;text-shadow:0 1px 2px #000,0 0 2px #000}
 .az-card-en{display:flex;flex-direction:column;min-width:0}
 .az-card-en small{opacity:.72;font-size:12px}
-#card .az-card-book{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:2px;font-size:16px;font-weight:700;background:linear-gradient(#3a2a12,#1e1408);color:#ffd75e;border:1px solid #c9a24f;border-radius:8px;cursor:pointer}
+#card .az-card-book{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}
 #card .az-card-book img{width:28px;height:28px;border-radius:4px}
-@media (min-width:900px){#card.az-hero-card{width:340px}}
 /* Enemy card (owner 2026-12-03): same bars; its abilities with turns until ready on the icon, dimmed while on cooldown. */
-#card.az-hero-card ul.az-card-esk{border-top:1px solid #c9a24f44;padding-top:6px}
-#card.az-hero-card li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
+ul+.az-card-esk{border-top:1px solid #c9a24f44;padding-top:6px;margin-top:6px}
+li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 .az-card-tgt{font-size:13px;opacity:.85}
 /* Battle summary (step 3 sector 6, В96): deaths in order, tabs Урон / Лечение / Получено with WoW icons, per-skill breakdown with uses. */
 .az-sum-deaths{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:4px}
@@ -210,12 +198,10 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-sum-ic img,.az-sum-use img,.az-sum-pet img,.az-sum-tab img{width:100%;height:100%}
 .az-sum-pet{display:inline-grid;width:24px;height:24px;border-radius:50%;overflow:hidden;vertical-align:middle;margin-right:4px;border:1px solid #c9a24f88}
 .az-sum-tabs{display:flex;gap:4px;margin:10px 0 6px}
-.az-sum-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 6px;border-radius:6px;border:1px solid #8f744866;background:rgba(20,14,8,.08);color:inherit;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.az-sum-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
 .az-sum-tab .az-skill-icon{width:24px;height:24px;flex:none;border-radius:4px;overflow:hidden}
-.az-sum-tab[aria-pressed="true"]{background:linear-gradient(#3a2a12,#1e1408);color:#ffd75e;border-color:#c9a24f}
+
 .az-sum-tab[aria-pressed="false"] .az-skill-icon{filter:grayscale(.6) brightness(.85)}
-.az-sum-meter .mrow{height:30px}
-.az-sum-meter .mtxt{font-size:14px}
 .az-sum-meter .mtxt .az-badge{--az-size:22px}
 .bd .brow{align-items:center}
 .bd .brow .nm{align-items:center;flex:1}
@@ -232,25 +218,27 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 #az-hardcore .az-ns-in p{margin:0 0 12px}
 #az-hardcore .az-ns-in .az-ns-note{font-size:14px;color:#d8c7a0}
 #az-hardcore .row{display:flex;gap:8px}
-#az-hardcore .az-ns-book{flex:1;justify-content:center;padding:4px 8px}
-.az-ns-in{position:relative;min-width:240px;max-width:340px;padding:18px 20px 16px;border-radius:10px;text-align:center;color:#fff;background:radial-gradient(ellipse at top,#3a2a12,#140d06 75%);border:2px solid #c9a24f;box-shadow:0 0 0 1px #000,0 0 24px rgba(255,200,60,.35),0 8px 30px #000;animation:aznsin .35s ease-out}
-.az-ns-t{font-size:20px;font-weight:800;letter-spacing:.03em;color:#ffd75e;text-shadow:0 0 10px rgba(255,200,60,.7),0 2px 0 #5a3b00;margin-bottom:10px}
+#az-hardcore .az-ns-book{flex:1;justify-content:center}
+.az-ns-in { position:relative; min-width:240px; max-width:340px; padding:18px 20px 16px; text-align:center; animation:aznsin .35s ease-out; }
+.az-ns-t{font:400 22px/1.15 var(--ui-title);color:var(--ui-gold);text-shadow:1px 1px 1px #000;margin-bottom:10px}
 .az-ns-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .az-ns-list li{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}
 .az-ns-list b{font-size:14px;line-height:1.15;color:#fff3c4}
 .az-ns-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:6px;overflow:hidden;border:2px solid #ffd75e;box-shadow:0 0 14px rgba(255,210,80,.8);background:#000}
 .az-ns-ic .az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none}
 .az-ns-ic img{width:100%;height:100%}
-.az-ns-book{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 18px;font-weight:700;color:#ffd75e;background:linear-gradient(#4a3516,#1e1408);border:1px solid #c9a24f;border-radius:6px;box-shadow:0 0 8px rgba(255,200,60,.3)}
+.az-ns-book{display:inline-flex;align-items:center;gap:8px}
 .az-ns-book img{border-radius:4px}
-.az-ns-x{position:absolute;top:4px;right:6px;width:32px;height:32px;border:0;background:none;color:#c9a24f;font-size:22px;line-height:1;cursor:pointer}
 @keyframes aznsin{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
-.az-book-tile.az-book-new{border-color:#ffd75e;box-shadow:0 0 0 1px #ffd75e,0 0 12px rgba(255,210,80,.75)}
+
 .az-book-tile.az-book-new .az-book-ic{box-shadow:0 0 10px rgba(255,210,80,.9)}
 @media (prefers-reduced-motion: reduce){.az-ns-in{animation:none}}
+/* narrow phones: four specs stand 2 x 2, and the settings of a hero take the whole card, under the portrait too */
+@media (max-width:480px){.az-spec-cards[style*="spec-n:4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:350px){#az-specpick .az-ns-in{padding-left:8px;padding-right:8px}.pt-card .pt-info{display:contents}.pt-card .pt-info>*{grid-column:2}.pt-card .pt-model{grid-row:1/span 5;align-self:start}.pt-card .pt-info>.az-spec{grid-column:1/-1}}
 
 /* Hero stats (step 3 sector 8, В43–В44): Classic character sheet — gold labels, white values, green above base, red below, difference in brackets. */
-#w-hero .hstats.az-stsheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin:6px 0 0;padding:10px 12px;font-size:14px;border-radius:8px;background:linear-gradient(#1b140b,#0f0b06);border:1px solid #8f7448;color:#fff}
+#w-hero .hstats.az-stsheet { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 12px; align-items:start; margin:6px 0 0; padding:10px 12px; font-size:14px; }
 .az-st-sec h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#c9a24f;border-bottom:1px solid #8f744866;padding-bottom:2px}
 .az-st-row{display:flex;align-items:baseline;gap:6px;font-size:14px;line-height:1.55}
 .az-st-l{flex:1;color:#ffd100}
@@ -260,11 +248,10 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-st-v.down,.az-st-d.down{color:#ff2020}
 .az-st-d{font-size:12px;font-variant-numeric:tabular-nums}
 /* Владелец 2026-12-09: окошко «ездило» — на телефоне не влезало в панель героя (внутренняя прокрутка на 26–50 px). Секции попарно в две колонки
-   (Основные | Атака, Защита | Ресурс), сопротивления — строкой во всю ширину: всё видно сразу, без прокрутки. Широкий экран — как было. */
-#w-hero .hstats.az-stsheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;align-items:start}
+   (Основные | Атака, Защита | Ресурс), сопротивления — строкой во всю ширину: всё видно сразу, без прокрутки. Широкий экран — секции в один ряд, сопротивления под ними: рядом значки налезали на «Ресурс». */
 #w-hero .az-stsheet .az-st-res{grid-column:1/-1;order:2}
 #w-hero .az-stsheet .az-st-row{flex-wrap:wrap;column-gap:4px}
-@media (min-width:900px){#w-hero .hstats.az-stsheet{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#w-hero .az-stsheet .az-st-res{grid-column:auto;order:0}}
+@media (min-width:900px){#w-hero .hstats.az-stsheet{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
 .az-sheet p.az-st-help{margin:0}
 
 /* Владелец 2026-12-05: недоступные умения на панели боя — как в WoW Classic. Нельзя применить сейчас — значок затемнён (цвет ×0,4);
@@ -287,7 +274,7 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 /* owner 2026-12-05 (пулл): кнопка «Пулл» горит, когда можно подтянуть врага; выключенная — тусклая */
 /* 9-я ячейка справа на панели умений (владелец 2026-12-05); выключенная — затемнена, как недоступное умение */
 #skillbar .ab.pullc{cursor:pointer;margin-left:6px}
-@media (orientation: portrait){#skillbar .abrow.has-pull{gap:1cqw}#skillbar .abrow.has-pull .ab{width:8.2cqw;height:8.2cqw;font-size:4.4cqw;border-width:.5cqw}#skillbar .abrow.has-pull .wico{width:7.6cqw;height:7.6cqw}}
+@media (orientation: portrait){#skillbar .abrow.has-pull{gap:calc(.48 * var(--u))}#skillbar .abrow.has-pull .ab{width:calc(3.9 * var(--u));height:calc(3.9 * var(--u));font-size:calc(2.1 * var(--u));border-width:calc(.24 * var(--u))}#skillbar .abrow.has-pull .wico{width:calc(3.62 * var(--u));height:calc(3.62 * var(--u))}}
 #skillbar .ab.pullc.unusable{cursor:default}
 
 /* Полоса босса = рамка цели элиты WoW Classic (владелец 2026-12-05: «хп бар как в вов»). Координаты — доли текстуры 256×128. */
@@ -297,24 +284,24 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 #bossbar .wtf-por{left:59.77%;top:13.28%;width:21.875%;height:43.75%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a4a33,#17120c);display:grid;place-items:center;font-size:12cqw;overflow:hidden;z-index:1}
 #bossbar .wtf-por .az-skill-icon,#bossbar .wtf-por img{width:100%;height:100%}
 #bossbar .wtf-name{left:12.11%;top:19.53%;width:44.92%;height:12.5%;background:var(--az-namebg) 0 0/100% 100%,#ff0000;background-blend-mode:multiply;display:flex;align-items:center;justify-content:center;z-index:1}
-#bossbar .wtf-name span{color:#ffd100;font:600 4.4cqw/1 Georgia,'Times New Roman',serif;text-shadow:0 1px 1px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
-#bossbar .wtf-hp,#bossbar .wtf-mp{left:12.11%;width:44.92%;background:#000a;overflow:hidden;z-index:1}
-#bossbar .wtf-hp{top:32.03%;height:8.59%}
+#bossbar .wtf-name span{color:#ffd100;font:700 4.4cqw/1.1 var(--ui-text);text-shadow:0 1px 1px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
+#bossbar .wtf-hp,#bossbar .wtf-mp{left:12.11%;width:44.92%;background:#000a;z-index:1}
+#bossbar .wtf-hp{top:32.03%;height:8.59%;z-index:auto}
 #bossbar .wtf-mp{top:41.41%;height:7.81%}
 #bossbar .wtf-hp i,#bossbar .wtf-mp i{position:absolute;inset:0 auto 0 0;transition:width .3s}
 /* текстура UI-StatusBar Classic, окрашенная чистым зелёным / синим (владелец 2026-12-05) */
-#bossbar .wtf-hp i{background:var(--az-sb) 0 0/100% 100%,#00ff00;background-blend-mode:multiply}
+#bossbar .wtf-hp i{background:var(--az-sb) 0 0/100% 100%,var(--hp-color,#00ff00);background-blend-mode:multiply}
 #bossbar .wtf-mp i{background:var(--az-sb) 0 0/100% 100%,#0000ff;background-blend-mode:multiply}
-#bossbar .wtf-hp .bt{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:600 3.1cqw/1 Arial,Helvetica,sans-serif;text-shadow:0 0 2px #000,0 1px 1px #000;z-index:2}
+#bossbar .wtf-hp .bt{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:600 3.1cqw/1 var(--ui-text);text-shadow:0 0 2px #000,0 1px 1px #000;z-index:4}
 #bossbar .wtf-hp #bb-p u{position:absolute;top:0;bottom:0;width:2px;background:#ffd75e;z-index:1}
 /* кружок уровня — окно ровно по тёмному диску рамки (центр 202,5 × 65,8 из 256 × 128, диаметр 19), цифра по центру окна */
-#bossbar .wtf-lv{left:75.39%;top:43.98%;width:7.42%;height:14.84%;display:flex;align-items:center;justify-content:center;z-index:4;font:700 4.2cqw/1 Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 0 2px #000,0 1px 2px #000}
+#bossbar .wtf-lv{left:75.39%;top:43.98%;width:7.42%;height:14.84%;display:flex;align-items:center;justify-content:center;z-index:4;font:700 4.2cqw/1 var(--ui-text);font-variant-numeric:lining-nums tabular-nums;text-shadow:0 0 2px #000,0 1px 2px #000}
 #bossbar .wtf-lv b{display:block;font:inherit;text-box:trim-both cap alphabetic}
 #bossbar .wtf-lv.skull{background:center/84% no-repeat}
 
 /* Полосы как в WoW Classic (владелец 2026-12-05): текстура UI-StatusBar (src/assets/ui/status-bar.png, --az-sb задаёт
    130-battle-view.js), окрашенная цветом ресурса: здоровье — зелёный, мана — синий, ярость — красный, энергия — жёлтый. */
-.hp i,.az-card-bar>i{background:var(--az-sb) 0 0/100% 100%,#00ff00;background-blend-mode:multiply}
+.hp i,.az-card-bar>i{background:var(--az-sb) 0 0/100% 100%,var(--hp-color,#00ff00);background-blend-mode:multiply}
 .mp i,.az-card-bar.mana>i{background:var(--az-sb) 0 0/100% 100%,#0000ff;background-blend-mode:multiply}
 .mp.rage i,.az-card-bar.rage>i{background:var(--az-sb) 0 0/100% 100%,#ff0000;background-blend-mode:multiply}
 .mp.energy i,.az-card-bar.energy>i{background:var(--az-sb) 0 0/100% 100%,#ffff00;background-blend-mode:multiply}
@@ -334,31 +321,31 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-book-grid{grid-auto-rows:1fr}
 .az-book-tile{height:100%}
 /* «Пулл» (владелец 2026-12-05): кнопка чуть больше остальных и с надписью «Пулл» внизу */
-#skillbar .abrow .ab.pullc{width:6.5cqw;height:6.5cqw}
-@media (orientation: portrait){#skillbar .abrow.has-pull .ab.pullc{width:10.4cqw;height:10.4cqw}}
-#skillbar .ab.pullc .pull-lb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:.15em 0 .1em;text-align:center;font:700 .5em/1 Arial,Helvetica,sans-serif;color:#ffd100;background:linear-gradient(transparent,#000c 45%);text-shadow:0 1px 1px #000;pointer-events:none}
+#skillbar .abrow .ab.pullc{width:calc(6.5 * var(--u));height:calc(6.5 * var(--u))}
+@media (orientation: portrait){#skillbar .abrow.has-pull .ab.pullc{width:calc(4.95 * var(--u));height:calc(4.95 * var(--u))}}
+#skillbar .ab.pullc .pull-lb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:.15em 0 .1em;text-align:center;font:700 .5em/1 var(--ui-text);color:#ffd100;background:linear-gradient(transparent,#000c 45%);text-shadow:0 1px 1px #000;pointer-events:none}
 #skillbar .ab.pullc.unusable .pull-lb{color:#bbb}
 /* Значок героя на панели боя (владелец 2026-12-05): одного размера с ячейками умений и без второго кольца — у значка класса своё; прозрачная рамка той же толщины, что у ячеек, чтобы сжимался одинаково */
-@media (orientation: portrait){#skillbar .abrow .ab,#skillbar .abrow .wico{width:9.2cqw;height:9.2cqw}#skillbar .abrow.has-pull .wico{width:8.2cqw;height:8.2cqw}}
-@media (orientation: landscape){#skillbar .abrow .wico{width:5.2cqw;height:5.2cqw}}
-#skillbar .wico:has(.az-badge){border:.3cqw solid transparent;background:none}
-@media (orientation: portrait){#skillbar .wico:has(.az-badge){border-width:.63cqw}#skillbar .abrow.has-pull .wico:has(.az-badge){border-width:.5cqw}}
-/* на телефоне значок + 8 ячеек не влезали по 10.92cqw и ячейки сплющивались до 34×43; 9.2cqw вмещает максимум, панель не меняет высоту между ходами группы */
+@media (orientation: portrait){#skillbar .abrow .ab,#skillbar .abrow .wico{width:calc(4.38 * var(--u));height:calc(4.38 * var(--u))}#skillbar .abrow.has-pull .wico{width:calc(3.9 * var(--u));height:calc(3.9 * var(--u))}}
+@media (orientation: landscape){#skillbar .abrow .wico{width:calc(5.2 * var(--u));height:calc(5.2 * var(--u))}}
+#skillbar .wico:has(.az-badge){border:calc(.3 * var(--u)) solid transparent;background:none}
+@media (orientation: portrait){#skillbar .wico:has(.az-badge){border-width:calc(.3 * var(--u))}#skillbar .abrow.has-pull .wico:has(.az-badge){border-width:calc(.24 * var(--u))}}
+/* значок + 8 ячеек умещаются в ширину телефона, панель не меняет высоту между ходами группы */
 /* Рамка босса на телефоне (владелец 2026-12-05: «бар врага в 2 раза меньше и поднять выше, очень много места занимает»): вдвое уже и выше; по центру под очередью ходов (владелец: «рамку в центре наверху под очередью») */
-@media (orientation: portrait){#bossbar.hud.tc2{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 29cqw);width:46cqw}.hud.tl:has(.room:not(:empty))~#bossbar.hud.tc2{top:calc(env(safe-area-inset-top,0px) + 38cqw)}#bossbar .wtf-name span{font-size:6.6cqw}#bossbar .wtf-hp .bt{font-size:5.6cqw}#bossbar .wtf-lv{font-size:6.4cqw}}
+@media (orientation: portrait){#bossbar.hud.tc2{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 2cqw + var(--top) + 6.9*var(--u));width:calc(21.9*var(--u))}.hud.tl:has(.room:not(:empty))~#bossbar.hud.tc2{top:calc(env(safe-area-inset-top,0px) + 2cqw + var(--top) + 11.2*var(--u))}#bossbar .wtf-name span{font-size:6.6cqw}#bossbar .wtf-hp .bt{font-size:5.6cqw}#bossbar .wtf-lv{font-size:6.4cqw}}
 /* «Пулл» не гаснет на ходу врага (владелец 2026-12-05): приглушаются только умения героя, кнопка пулла работает всегда */
 #skillbar.idle{opacity:1}#skillbar.idle .abrow>:not(.pullc),#skillbar.idle .pasrow{opacity:.55}
 /* Сопротивления (владелец 2026-12-05): иконки окна персонажа WoW 1.12 (src/assets/ui/resistance-icons.png, --az-res), число на иконке. */
 .az-res-row{display:flex;gap:8px;justify-content:space-between;padding:4px 0}
 .az-res-row.az-res-only{justify-content:flex-start;gap:6px;padding:4px 0 0}
 .az-res{position:relative;width:48px;height:44px;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}
-.az-res i{display:block;width:48px;height:44px;background-image:var(--az-res);background-repeat:no-repeat;background-size:48px 384px;image-rendering:pixelated}
-.az-res b{position:absolute;right:4px;bottom:2px;color:#fff;font:700 14px/1 'PT Sans',sans-serif;text-shadow:0 0 2px #000,0 0 2px #000,0 0 2px #000}
+.az-res i{display:block;width:48px;height:44px;background-image:var(--az-res);background-repeat:no-repeat;background-size:48px 384px}
+.az-res b{position:absolute;right:4px;bottom:2px;color:#fff;font:700 14px/1 var(--ui-text);text-shadow:0 0 2px #000,0 0 2px #000,0 0 2px #000}
 .az-res b.up{color:#20ff20}
 .az-res.on{outline:2px solid #ffd100;outline-offset:1px}
 .az-res-only .az-res,.az-res-only .az-res i{width:32px;height:29px;background-size:32px 256px}
 .az-res-only .az-res b{font-size:12px;right:2px;bottom:1px}
-.az-res-tip{margin-top:8px;background:rgba(10,10,20,.95);border:1px solid #888;border-radius:4px;padding:8px 10px;color:#fff;font:14px/1.35 'PT Sans',sans-serif;display:grid;gap:2px}
+.az-res-tip{margin-top:8px;background:rgba(10,10,20,.95);border:1px solid #888;border-radius:4px;padding:8px 10px;color:#fff;font:14px/1.35 var(--ui-text);display:grid;gap:2px}
 .az-res-pop{position:fixed;z-index:1000;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.6)}.az-res-tip .g{color:#ffd100}.az-res-tip .s{color:#20ff20}
 /* Hidden travel of the rogue (script-06/305): the enemy seen first — a card on the map; the hero's mark is translucent. */
 .me.sneaking{opacity:.55}
@@ -367,23 +354,69 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-sneak p{margin:6px 0}
 .az-sneak-note{color:#ffe9a6}
 .az-sneak-b{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.az-sneak-b button{min-height:48px;padding:4px;font-size:14px;line-height:1.15}
-.az-sneak-b .btn{color:var(--ink)}
+
 .az-sneak-b small{display:block;font-size:11px;opacity:.85}
 /* Consumable slots of the hero (script-06/184): «+» opens the bag, everything but consumables is red. */
 .az-con{margin:8px 0;text-align:left}.az-con .sect{margin:0 0 6px}
 .az-con-row{display:flex;flex-wrap:wrap;gap:8px 18px}
 .az-con-group>div{display:flex;gap:8px}.az-con-group>span{display:block;margin-top:3px;font-size:12px;line-height:1.2;text-align:center;opacity:.85}
-.az-con-slot{position:relative;box-sizing:border-box;padding:0;border:2px solid var(--gold);border-radius:8px;background:#0b0906;color:#fff;font:inherit;cursor:pointer}
-.az-con-slot{width:56px;height:56px}
-.az-con-slot.empty{border-style:dashed;background:none;color:var(--gold);font-size:30px;line-height:1}
-.az-con-slot img{display:block;width:100%;height:100%;border-radius:6px}
+.az-con-slot{width:48px;height:48px;margin:3px;cursor:pointer}
 .az-con-slot.spent img{filter:grayscale(1);opacity:.5}
-.az-con-slot small{position:absolute;left:-2px;right:-2px;top:-2px;padding:1px 0;border-radius:7px 7px 0 0;background:#000c;color:#ffe9a6;font-size:11px;line-height:1.2;text-align:center}
-.az-con-n{position:absolute;right:3px;bottom:1px;font:700 14px Arial,sans-serif;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
-.az-con-dlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;background:none}.az-con-dlg::backdrop{background:#000b}
-.az-con-scroll{height:100%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:8px 8px 46vh}
-.az-con-dlg>.az-cf-close{position:fixed;left:auto;right:8px;top:8px;width:44px;height:44px;border:0;background:center/contain no-repeat;cursor:pointer}
+.az-con-slot>i{position:absolute;left:0;right:0;top:0;z-index:1;padding:1px 0;background:#000c;color:#ffe9a6;font:400 11px/1.2 var(--ui-text);text-align:center}
+.res .az-con-row{justify-content:space-around}.res .az-con .sect{justify-content:center;font-size:18px}
+.az-con-dlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:8px;border:0;background:none;overflow:hidden}.az-con-dlg::backdrop{background:#000b}
 .az-con-buffs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .az-con-buffs>span{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .az-con-buffs img{width:32px;height:32px;border-radius:5px}.az-con-buffs b,.az-con-buffs small{display:block;line-height:1.2}
+
+/* SLOT-01: the equipment window (script-06/360 renderGearPanel, dialog of script-16): CharacterFrame 1.12 with the hero and the stats in
+   the middle, ContainerFrame bag of 8 cells in a row. --cf and --cb are the scales of the two frames (azGearFit); only the bag scrolls. */
+html.az-gear-lock,html.az-gear-lock body{overflow:hidden!important}
+dialog.az-full-gear[open]{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:8px!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important;display:flex!important;flex-direction:column;gap:6px;overflow:hidden!important;overscroll-behavior:contain;background:rgba(0,0,0,.82)!important;color:#fff;border:0!important;border-radius:0}
+dialog.az-full-gear::backdrop{background:#000b}
+dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-align:center;color:#ffd100}
+.az-full-body{flex:1 1 0;min-width:0;min-height:0}
+.az-gv{--cf:1;--cb:1;--u:calc(1px*var(--cb));height:100%;display:flex;flex-direction:column;align-items:center;gap:4px;font:12px/1.15 var(--ui-text);color:#fff}
+.az-gv.side{flex-direction:row;justify-content:center;align-items:flex-start;gap:8px}
+.az-cf-wrap{width:calc(352px*var(--cf));height:calc(440px*var(--cf));overflow:hidden;flex:none}
+.az-cf{position:relative;width:384px;height:512px;transform:scale(var(--cf));transform-origin:0 0;background-repeat:no-repeat;background-position:0 0,256px 0,0 256px,256px 256px;background-size:256px 256px,128px 256px,256px 256px,128px 256px}
+.az-cf-portrait{position:absolute;left:9px;top:7px;width:58px;height:58px;border-radius:50%;overflow:hidden;background:#000}.az-cf-portrait img{width:100%;height:100%;object-fit:cover;display:block}
+.az-cf-title{position:absolute;left:74px;right:62px;top:15px;height:19px;font:400 16px/19px var(--ui-title);text-align:center;color:#ffd100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.az-cf-level{position:absolute;left:74px;right:62px;top:42px;height:22px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffd100;font-size:12px}.az-cf-level.err{color:#ff2020}
+.az-cf-close{position:absolute;left:324px;top:8px;width:32px;height:32px;padding:0;border:0;background:transparent center/contain no-repeat;cursor:pointer}.az-cf-close::before{content:"";position:absolute;inset:-7px}
+/* the hero: the figure stands on black, so only what is lighter than the frame shows */
+.az-cf-model{position:absolute;left:66px;top:76px;width:232px;height:216px}
+.az-look img{position:absolute;left:50%;top:5px;height:calc(100% - 10px);max-width:65%;object-fit:contain;transform:translateX(-50%);filter:brightness(1.12);mix-blend-mode:lighten}
+.az-look-n{position:absolute;right:8px;top:6px;color:#ffd100;font-size:12px}
+.az-look-btn{position:absolute;top:calc(50% - 24px);width:44px;height:44px;padding:0;border:0;background:none center/40px no-repeat;cursor:pointer}.az-look-btn:active{transform:translateY(1px)}
+.az-look-btn.prev{left:0;background-image:var(--ui-look-prev)}.az-look-btn.next{right:0;background-image:var(--ui-look-next)}
+.az-cf-stats{position:absolute;left:67px;top:297px;width:230px;display:flex}
+.az-cf-stats>div{box-sizing:border-box;width:115px;height:84px;padding:5px 7px;background:var(--ui-stats) 0 0/115px 84px no-repeat}
+.az-cf-stats>div>span{display:flex;justify-content:space-between;gap:4px;font-size:11.5px;line-height:14.6px;white-space:nowrap;color:#ffd100}.az-cf-stats b{font-weight:400;color:#fff}.az-cf-stats .g{color:#1eff00}.az-cf-stats .r{color:#ff2020}
+.az-cf-slot,.az-cb-slot{position:absolute;padding:0;border:0;border-radius:0;background:#000 center/100% 100% no-repeat;cursor:pointer;color:#fff}
+.az-cf-slot::after,.az-cb-slot::after{content:"";position:absolute;left:-37.84%;top:-37.84%;width:172.97%;height:172.97%;background:var(--ui-slot) 0 0/100% 100% no-repeat;pointer-events:none}
+.az-cf-slot::before,.az-cb-slot::before{content:"";position:absolute;inset:-6%}
+.az-cf-slot{width:37px;height:37px}.az-cf-slot img,.az-cb-slot img{display:block;width:100%;height:100%}.az-cf-slot.off{cursor:default;opacity:.45}
+.az-cf-slot[aria-pressed=true],.az-cb-slot[aria-pressed=true]{z-index:1;box-shadow:0 0 0 2px #ffd100,0 0 8px #ffd100}
+.az-cf-slot.fit{z-index:1;box-shadow:0 0 0 2px #ffd100,0 0 10px 2px #ffd100;animation:az-cf-fit 1s ease-in-out infinite alternate}@keyframes az-cf-fit{to{box-shadow:0 0 0 1px #ffd10080,0 0 4px #ffd10080}}@media(prefers-reduced-motion:reduce){.az-cf-slot.fit{animation:none}}
+.az-cb-wrap{position:relative;flex:0 1 auto;min-height:0;width:calc(360*var(--u));display:flex;flex-direction:column}.az-gv.side .az-cb-wrap{max-height:100%}
+.az-cb-head{position:relative;flex:none;height:calc(46*var(--u));background:var(--ui-bag-head) 0 0/100% 100% no-repeat;font-size:calc(14*var(--u))}
+.az-cb-portrait{position:absolute;left:calc(7*var(--u));top:calc(3*var(--u));width:calc(40*var(--u));height:calc(40*var(--u));border-radius:50%;background:var(--ui-bag-icon) center/100% no-repeat}
+.az-cb-name,.az-cb-count{position:absolute;top:calc(8*var(--u));height:calc(16*var(--u));line-height:calc(16*var(--u));white-space:nowrap}.az-cb-name{left:calc(52*var(--u))}.az-cb-count{right:calc(14*var(--u));color:#ffd100}
+.az-cb-wrap.closes .az-cb-count{right:calc(36*var(--u))}.az-cb-wrap>.ui-close{top:calc(16*var(--u) - 22px);right:calc(18*var(--u) - 22px);background-size:calc(34*var(--u))}
+.az-cb-scroll{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9a24f transparent}.az-cb-scroll::-webkit-scrollbar{width:4px}.az-cb-scroll::-webkit-scrollbar-thumb{background:#c9a24f;border-radius:2px}
+.az-cb-grid{position:relative;width:calc(360*var(--u));height:calc(41*var(--rows)*var(--u));background:var(--ui-bag-row) 0 0/calc(360*var(--u)) calc(41*var(--u)) repeat-y}
+.az-cb-blank{position:absolute;left:calc((14 + 42*var(--last))*var(--u));right:calc(9*var(--u));bottom:0;height:calc(41*var(--u));background:var(--ui-bag-empty) 0 0/calc(336*var(--u)) 100%}
+.az-cb-slot{left:calc((17 + 42*var(--x))*var(--u));top:calc((1 + 41*var(--y))*var(--u));width:calc(36*var(--u));height:calc(36*var(--u))}
+.az-cb-foot{flex:none;height:calc(10*var(--u));background:var(--ui-bag-foot) 0 0/100% 100% no-repeat}
+.az-cb-slot.red img{filter:sepia(1) saturate(4) hue-rotate(-50deg) brightness(.75)}
+.az-cb-cnt{position:absolute;right:2px;bottom:1px;font:700 calc(13*var(--u))/1 var(--ui-text);color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;z-index:1;pointer-events:none}
+.az-cb-quest{display:grid;place-items:center;width:100%;height:100%;font-size:9px;line-height:1;text-align:center;color:#ffd100;overflow:hidden}
+/* the gold frame of a chosen cell of the bag stands inside it: the scroll box would cut an outer one */
+.az-cb-slot[aria-pressed=true]{box-shadow:none}.az-cb-slot[aria-pressed=true]::before{inset:-1px;z-index:1;border:2px solid #ffd100}
+/* GameTooltip 1.12 beside the item (azTipPlace) */
+.az-cf-tip{position:fixed;z-index:20;width:min(256px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:4px 7px;display:flex;flex-direction:column;gap:2px;border:5px solid transparent;border-image:var(--ui-panel) 48/13px/2px round;background:#090914f2;font:14px/1.25 var(--ui-text);color:#fff;text-align:left}
+.az-cf-tip b{font-size:16px;font-weight:400}.az-cf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-cf-tip .g{color:#1eff00}.az-cf-tip .r{color:#ff2020}.az-cf-tip .y,.az-cf-tip .cmp{color:#ffd100}.az-cf-tip .cmp{margin-top:4px}.az-cf-tip .n{color:#9d9d9d}
+.az-cf-tip .az-cf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.az-cf-tip .az-equip-action{flex:1 1 120px}
+/* the picker of consumables (184): the bag stays where it is when the tooltip under it changes */
+.az-gv[data-only=bag]{gap:8px}.az-gv[data-only=bag]:not(.side){box-sizing:border-box;padding-top:min(12dvh,96px)}.az-gv[data-only=bag] .az-cf-tip{position:static;flex:none;width:min(320px,100%);max-height:60%}.az-gv.side[data-only=bag] .az-cf-tip{width:256px;max-height:100%}

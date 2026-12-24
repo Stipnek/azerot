@@ -38,12 +38,6 @@
     try { receipt.saved = save() === true; } catch (_) { receipt.saved = false; }
     return receipt;
   }
-  function worldDropHtml(receipt) {
-    if (!receipt || !receipt.items.length && !receipt.failed) return '';
-    return "<section class='box az-loot-receipt' aria-label='Предметная добыча' style='display:block;text-align:left;min-width:0'><h3 style='text-align:left'>Предметная добыча</h3>" +
-      receipt.items.map(function (e) { return azItemReceiptHtml(e.item, e.count, true); }).join('') + (receipt.items.length ? '<p>Добавлено в сумку. Не надето автоматически.</p>' : '') +
-      (receipt.failed ? '<p role="alert">Не удалось добавить выпавший предмет в сумку.</p>' : '') + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить добычу. Не закрывайте вкладку до успешного сохранения.</p>') + '</section>';
-  }
   const stoneDropReceipts = new WeakMap();
   const STONE_DROP_CHANCE = 0.01;
   function rollStoneDrop(state, random) {
@@ -76,7 +70,7 @@
     if (!receipt) return '';
     if (receipt.failed) return '<p role="alert">Не удалось зачислить выпавший камень призыва.</p>';
     if (!receipt.stones) return '';
-    return '<section class="box" aria-label="Камни призыва за бой"><h3>Камни призыва</h3><p>Получено: +' + receipt.stones + '. Добавлено в запас таверны.</p>' + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить камни. Не закрывайте вкладку до успешного сохранения.</p>') + '</section>';
+    return '<span>Камни призыва: <b>+' + receipt.stones + '</b></span>' + (receipt.saved ? '' : '<p role="alert">Не удалось сохранить камни. Не закрывайте вкладку до успешного сохранения.</p>');
   }
   /* dungeon — итог комнаты подземелья (settleDungeonRoom): за босса — деньги Classic (LOOT-03), за остальных врагов комнаты — как в обычном бою, монеты Classic каждого (LOOT-04). */
   function creditBattleCoins(state, dungeon) {
@@ -95,7 +89,7 @@
   }
   function battleCoinsHtml(receipt) {
     if (!receipt) return '';
-    return '<section class="box" aria-label="Добыча за бой"><h3>Добыча</h3><p>Получено: ' + moneyHtml(receipt.money) + '</p>' + (receipt.saved ? '' : '<p role="alert">Деньги начислены, но сохранить игру не удалось. Не закрывайте вкладку до успешного сохранения.</p>') + '</section>';
+    return '<span class="res-coins">' + moneyHtml(receipt.money) + '</span>' + (receipt.saved ? '' : '<p role="alert">Деньги начислены, но сохранить игру не удалось. Не закрывайте вкладку до успешного сохранения.</p>');
   }
   function finish() {
     clearTimeout(timer);
@@ -125,15 +119,20 @@
     let ambTxt = '';
     if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = rollCoins(st, []), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта' + (acu ? ', +' + moneyTxt(acu) : '') + '. Путь свободен.'; }
     else if (S.amb) ambTxt = (S.amb.sneak ? 'Враги победили:' : 'Засада не отбита:') + ' ничего не потеряно, попробуй ещё раз.';
-    $('now').className = 'banner';
-    $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon(win ? 'win' : 'death') + '</span><span><b>' + (win ? 'Победа' : 'Поражение') + '</b><br><span class="l2">Итоги на экране</span></span>';
+    battleNote({ icon: gameIcon(win ? 'win' : 'death'), title: win ? 'Победа' : 'Поражение', line: 'Итоги на экране' });
     $('skillbar').innerHTML = '';
-    $('result').innerHTML = '<h2 class="' + (win ? 'win' : 'lose') + '">' + (win ? 'Победа' : 'Поражение') + '</h2>' +
-      '<div>Ходов: ' + st.actions + '. В живых: ' + aliveN + ' из ' + st.heroes.length + '.' + (S.amb ? '' : xp ? ' <b>Опыт за бой: ' + xp + '</b>' : win ? ' <b>Опыта за бой нет</b>' : '') + '</div>' +
-      battleCoinsHtml(battleCoins) + worldDropHtml(worldDrop) + dmReceipt(st) + stoneDropHtml(stoneDrop) +
-      (ambTxt ? '<p class="hint">' + esc(ambTxt) + '</p>' : '') + (tip && !S.amb ? '<p class="hint">' + esc(tip) + '</p>' : '') + (qDone ? '<p class="hint">Задание выполнено: сдай его в журнале на карте.</p>' : '') + (dropTxt ? '<p class="hint">' + esc(dropTxt) + '</p>' : '') +
-      bdDeathsHtml() + '<div id="az-sum">' + bdMeterHtml() + '</div>' +
-      tailHtml();
+    const all = st.heroes.length, fight = !S.amb && B.ENCOUNTERS[st.encounter], tail = tailHtml();
+    const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b></span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
+    resultShow(win ? 'Победа' : 'Поражение',
+      '<p>' + [fight ? esc(fight.name) : '', all < 2 ? '' : aliveN === all ? 'все живы' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', 'ходов: ' + st.actions].filter(Boolean).join(' · ') + '</p>' +
+      (gain ? '<div class="res-gain">' + gain + '</div>' : '') +
+      [ambTxt, S.amb ? '' : tip, qDone ? 'Задание выполнено: сдай его в журнале на карте.' : '', dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') +
+      lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
+      '<details class="res-sum"' + (win ? '' : ' open') + '><summary class="btn">Урон, лечение, полученное</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' + tail[0], tail[1]);
+  }
+  /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. */
+  function resultShow(title, body, buttons) {
+    $('result').innerHTML = '<h2 class="ui-title">' + title + '</h2><div class="res-body">' + body + '</div><div class="btns">' + buttons + '</div>';
     $('result').hidden = false;
     bindTail();
   }

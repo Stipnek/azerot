@@ -20,14 +20,19 @@
 | Заклинания вне боя (телепорт мага, походный облик, воскрешения): книга и карта | `SKILL_OUTSIDE` в `script-05/140-skill-book.js`; карта — `script-06/280` (`teleport`, `walkMul`) |
 | Звук боя: удары по оружию, фон и музыка мест | `scripts/data/classic-battle-sounds.json`, оружие врагов — `scripts/build_creature_weapons.py` → `scripts/data/classic-creature-weapons.json`; встраивает `core_sources.py`; удары — `script-06/175` (`heldWeapon`, `blowLand`), фон и музыка — `script-03`, место — `soundPlace` в `280`. Новая зона или подземелье: строка в `AREA` `scripts/build_classic_battle_sounds.py` и имя в `zoneNames` `script-03`; без них падает `scripts/test_battle_sound_tables.cjs` |
 | Что такое враг (манекен, учебная цель) | `src/core/enemies.js` → `ENEMY_KIND` в движке, `Battle.enemyKind` снаружи |
+| **Общие детали интерфейса**: кнопка `.btn` (`.go` — главная), вкладка `.ui-tab`, крестик `.ui-close`, полоса `.ui-bar`, окно `.ui-win`, панель `.ui-panel` (и `.box`), карточка выбора `.ui-card` (`.ui-rare` — цвет редкости), окно задания на пергаменте `.ui-quest`, строка вещи `.ui-item-row`, знак на кнопке `.ui-sign`, флажок, ползунок, список, два шрифта (`--ui-text`, `--ui-title`) | глава «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» в `src/styles.css`; камень окон `--ui-wall` (темнее — `--ui-well`, страница — `--page`); текстуры 1.12 `src/assets/ui` (окно задания — `scripts/build_quest_window.py`, камень — `scripts/build_window_stone.py`) → резкие копии ×3 `src/assets/ui/sharp` (`scripts/sharpen_ui_textures.py`, тот же инструмент, что у карт; числа нарезки `border-image` — ×3) → `scripts/build_elite_frame.py` → переменные `--ui-*` в `script-06/130`; проверка `scripts/test_ui_parts.cjs`. Новое окно берёт эти классы, своих видов не заводит (PLAN, правило 16) |
+| **Экран боя и итоги**: плашка хода, портреты, карточка бойца, рамка босса, скорость, итоги боя и окно между комнатами | плашка — `battleNote` (`script-06/170`), портреты по сторонам и единица размера `--u` — `portraitRows` (`130`), карточка — `showCard` (`230`), босс — `updateBoss` (`130`), скорость `S.speed` — `speedApply` (`230`), итоги — `resultShow` (`210`), вещи в итогах и при сдаче — `lootBoxHtml` (`310`), между комнатами — `220` |
+| **Окно талантов** | `script-06/330` (`TALENT_WINDOW_BEGIN`), данные — `scripts/build_talent_window.py`; значки — общие `src/assets/icons` |
+| **Экипировка и сумка**: рамка героя CharacterFrame 1.12, фигура и характеристики в середине, сумка на 8 ячеек в ряд («11 / 80»), подсказка у вещи | `script-06/360` (`renderGearPanel`, `bagFrame`, `azGearFit`, `azTipPlace`), окно — `script-16` (`azDecorate`), вид — `src/styles-29.css`; та же сумка в ячейках расходников — `184`; части сумки — `scripts/build_character_parts.py`; числа — `heroStatRows` (`330`), общие с «Характеристиками» |
+| **Внешность героя**: пол и пять образов, `hero.gender`, `hero.look` (`'male-3'`) | `script-06/055` (`heroLooks`, `heroLookBox` — фигура со стрелками для экипировки и создания, `cleanLook`); фигуры — поле `figure` галереи `script-08`, вырезает `scripts/build_hero_looks.py`; проверка `scripts/test_hero_looks.cjs` |
 | Таверна: услуги, каталог героев | `script-06/270-tavern-catalog.js`, стили `src/styles-23.css` |
 | Сохранение героя и его поля | `script-06/060-starter-load-save.js` (`cleanChar`) |
-| Создание героя, выбор фракции, выбор персонажа | `script-06/250-create-select.js`; `script-09` (галерея образов, `looks-`), `script-10` (фракции, `faction-`), `script-11` (выбор/удаление, `charsel-`), `script-12` (гербы, `crest-`); стили `creator-`/`screen-` в `styles-13…15, 19` |
+| Создание героя (фракции, раса, класс, внешность и имя), выбор персонажа | `script-06/250-create-select.js`: `factionButtons` (Орда неактивна, окно `#cr-horde`), `lookStage` (пол и образ), `renderSelect` (герой с выбранной внешностью стоит сам, у старых — галерея класса); `script-09` (`looks-`), `script-10` (галерея на шагах «Раса» и «Класс», `faction-`), `script-11` (выбор/удаление, `charsel-`); стили `creator-`/`screen-` в `styles-13…15, 19, 21`, фракции и пол — `styles-16`; проверка `scripts/test_hero_creation_browser.py` |
 | Справка о расах, классах и умениях | `script-13` (данные), `script-14` (`skillinfo-`) |
 | Мобильная вёрстка, клавиатура, имена героев | `script-15` (`mobile-`, `heroNameFor`) |
 | Кнопки услуг на карте (таверна, полигон) | `script-17` |
 | Выбор спутника в отряд, его сумка | классы `compbag-` (`script-06/120-candidate-picker.js`, стили) |
-| Иконки | `script-04` (`az-asset-manifest`), `script-06/100-icons-registry.js` |
+| Иконки | `script-04` (`az-asset-manifest`), `script-06/100-icons-registry.js`; картинки `src/assets/icons` (`scripts/icon_assets.py`), портреты классов и врагов — резкие копии `src/assets/icons/sharp` |
 
 ---
 
@@ -120,6 +125,7 @@
 | `030-quest-progress` | 350–354 | 1.8 | прогресс целей квеста, prepareQuestEnemies, «Хардкор» (soloPack) | 000 010 060↓ 080↓ 260↓ 300↓ | 180 210 310 350 |
 | `040-spec-switch` | 355–499 | 13.3 | переключатель спека, каст 2 с, звук SPEC_SOUND | 000 010 050↓ 060↓ 070↓ 080↓ 100↓ 110↓ 130↓ 180↓ 300↓ 330↓ 340↓ | 070 110 180 330 |
 | `050-arms-hero` | 500–732 | 27.8 | ARMS_HERO_BEGIN…END: таланты/набор героя, панель героя | 000 010 060↓ 070↓ 080↓ 100↓ 130↓ 180↓ 320↓ | 9 участкам |
+| `055-hero-looks` | — | — | внешность героя: образы из галереи, поля сохранения `gender` и `look`; стоит до загрузки сохранений | 000 | 060 360 |
 | `060-starter-load-save` | 733–805 | 9.7 | стартовый комплект, cleanChar, загрузка, save() | 000 010 020 050 080↓ 140↓ | 22 участкам |
 | `070-party-spec-rules` | 806–871 | 5.3 | размер отряда, hLevel, SPEC_LEVEL, SPEC15, окно выбора спека | 000 010 040 060 080↓ 180↓ 330↓ | 22 участкам |
 | `080-levels-helpers` | 872–939 | 4.6 | syncLevel, ежедневные уровни, $, esc, бейджи, encOf, зачистка подземелий | 000 010 070 | 34 участкам |

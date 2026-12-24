@@ -26,8 +26,32 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
 - Character window and bag (owner 2026-12-11, SLOT-01 «как в WoW»), layout from 1.12 `PaperDollFrame.xml`, `ContainerFrame.xml`/`.lua`:
   - `character-topleft.png`, `character-topright.png`, `character-botleft.png`, `character-botright.png` — `PaperDollInfoFrame/UI-Character-CharacterTab-L1`, `-R1`, `-BottomLeft`, `-BottomRight`;
   - `paperdoll-slot-<name>.png` — `PaperDoll/UI-PaperDoll-Slot-<Name>` (Head, Neck, Shoulder, Chest, Shirt, Tabard, Wrists, Hands, Waist, Legs, Feet, Finger, RFinger, Trinket, MainHand, SecondaryHand, Ranged), the empty-slot pictures;
-  - `bag-components.png` — `ContainerFrame/UI-Bag-Components`, the bag frame (top, middle rows, bottom);
+  - `bag-components.png` — `ContainerFrame/UI-Bag-Components`, the bag frame; `bag-head.png`, `bag-row.png`, `bag-foot.png`, `bag-empty.png` — its parts laid out for 8 cells in a row (`scripts/build_character_parts.py`);
+  - `stat-background.png` — `PaperDollInfoFrame/UI-Character-StatBackground`; `stat-box.png` — its three parts put together as in `PaperDollFrame.xml` (the same script);
+  - `look-prev.png`, `look-next.png` — `Glues/Common/Glue-LeftArrow-Button-Up`, `-RightArrow-`, the arrows of the 1.12 character creation: change the look of the hero;
+  - `gender-buttons.png` — `Glues/CharacterCreate/UI-CharacterCreate-Gender`, the ♂ and ♀ buttons of the 1.12 character creation (`CharacterCreate.xml`);
   - `backpack-button.png` — `Buttons/Button-Backpack-Up`, the bag portrait;
   - `item-button-border.png` — `Buttons/UI-Quickslot2`, the frame of an item button.
+
+- Shared interface parts (owner 2026-12-24, one look of buttons, tabs, crosses and bars in the whole game). Cut to the area the 1.12
+  XML shows (`TexCoords`), pixels unchanged:
+  - `panel-button-up.png`, `panel-button-down.png`, `panel-button-disabled.png` — `Buttons/UI-Panel-Button-Up`, `-Down`, `-Disabled`, the area 0,0–80,22 of 128×32 (`UIPanelButtonTemplate`);
+  - `help-tab-active.png`, `help-tab-inactive.png` — `HelpFrame/HelpFrameTab-Active`, `-Inactive`, the visible area;
+  - `bar-border.png` — `PaperDollInfoFrame/UI-Character-Skills-BarBorder`, the visible area (`SkillFrame.xml`).
+  - `window-border.png` — `DialogFrame/UI-DialogBox-Border`, the eight 32×32 pieces of the edge file put together as a 96×96 frame (`StaticPopup.xml`, `GameMenuFrame.xml`);
+  - `panel-border.png` — `Tooltips/UI-Tooltip-Border`, the eight 16×16 pieces as a 48×48 frame (`OptionsFrameTemplates.xml`);
+  - `select-border.png` — `Buttons/UI-MicroButton-Hilight`, the visible area, the gold frame of a chosen card;
+  - `window-title.png` — `DialogFrame/UI-DialogBox-Header`, the visible area, the title plate on the frame (`GameMenuFrame.xml`);
+  - `item-name-frame.png` — `QuestFrame/UI-QuestItemNameFrame`, the visible area, the name beside an item icon (`QuestFrameTemplates.xml`);
+  - `horizontal-break.png` — `QuestFrame/UI-HorizontalBreak`, the visible area, the line between two parts of a window (`QuestFrame.xml`);
+  - `quest-topleft.png`, `quest-topright.png`, `quest-botleft.png`, `quest-botright.png` — `QuestFrame/UI-QuestGreeting-TopLeft`, `-TopRight`, `-BotLeft`, `-BotRight` (`QuestFrame.xml`); `quest-window.webp` — the same pixels as a frame that stretches (`scripts/build_quest_window.py`);
+  - `window-stone.webp` — the stone field of `MerchantFrame/UI-Merchant-*` as a tile in the colour of the stone of the quest window (`scripts/build_window_stone.py`);
+  - `quest-book.png` — `QuestFrame/UI-QuestLog-BookIcon`; `quest-available.png`, `quest-active.png` — `GossipFrame/AvailableQuestIcon`, `ActiveQuestIcon`, the «!» and «?» of a quest;
+  - `check-box.png`, `check-mark.png` — `Buttons/UI-CheckBox-Up`, `-Check`; `slider-thumb.png` — `Buttons/UI-SliderBar-Button-Horizontal`, the visible area (`OptionsFrameTemplates.xml`).
+  The close cross is `close-button.png` above. Styles: the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`.
+
+`sharp/<name>.webp` — the copy the game shows: the texture above through Real-ESRGAN x4plus, brought to 3x and mixed 50/50 with the original
+stretched 3x, as the zone maps (`scripts/sharpen_ui_textures.py`, owner 2026-12-24 «одобряю улучшение через ai»). The bar fill, the ground of
+the boss name and `window-stone.webp` are shown as they are.
 
 Inlined into the game by `scripts/build_elite_frame.py` → `src/generated/elite-frame.json`.

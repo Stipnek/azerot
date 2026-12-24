@@ -42,13 +42,13 @@
     let el = $('az-specpick');
     if (!el) {
       el = document.createElement('div'); el.id = 'az-specpick'; document.body.appendChild(el);
-      const s = document.createElement('style'); s.textContent = '#az-specpick{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}#az-specpick[hidden]{display:none}#az-specpick .az-ns-in{max-width:420px;width:100%}#az-specpick .az-spec-cards{grid-template-columns:repeat(var(--az-spec-n,3),minmax(0,1fr))}#az-specpick .az-spec-card{min-height:96px;background:#1d150b;border-color:#8c7047;color:#fff3c4}#az-specpick .az-spec-card:hover,#az-specpick .az-spec-card:focus-visible{border-color:#ffd75e;box-shadow:0 0 12px rgba(255,210,80,.6)}'; el.appendChild(s);
+      const s = document.createElement('style'); s.textContent = '#az-specpick{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}#az-specpick[hidden]{display:none}#az-specpick .az-ns-in{max-width:420px;width:100%}#az-specpick .az-spec-cards{grid-template-columns:repeat(var(--az-spec-n,3),minmax(0,1fr))}#az-specpick .az-spec-card{min-height:96px}'; el.appendChild(s);
       el.addEventListener('click', function (ev) { const b = ev.target.closest && ev.target.closest('[data-spec-first]'); if (b) specPickDone(b.dataset.specFirst); });
     }
     const c = B.CLASSES[S.main], keys = specPickKeys();
     const old = el.querySelector('.az-ns-in'); if (old) old.remove();
-    el.insertAdjacentHTML('beforeend', '<div class="az-ns-in" role="dialog" aria-modal="true" aria-label="Специализация"><div class="az-ns-t">Специализация</div><div class="az-spec-cards" style="--az-spec-n:' + keys.length + '">' +
-      keys.map(function (key) { const sp = c.specs[key]; return '<button type="button" class="az-spec-card" data-spec-first="' + esc(key) + '">' + specIcon(key, 44) + '<span>' + esc(sp.name) + '</span><small>' + esc(RN[sp.role]) + '</small></button>'; }).join('') + '</div></div>');
+    el.insertAdjacentHTML('beforeend', '<div class="az-ns-in ui-win" role="dialog" aria-modal="true" aria-label="Специализация"><div class="az-ns-t">Специализация</div><div class="az-spec-cards" style="--az-spec-n:' + keys.length + '">' +
+      keys.map(function (key) { const sp = c.specs[key]; return '<button type="button" class="az-spec-card ui-card" data-spec-first="' + esc(key) + '">' + specIcon(key, 44) + '<span>' + esc(sp.name) + '</span><small>' + esc(RN[sp.role]) + '</small></button>'; }).join('') + '</div></div>');
     el.hidden = false;
     const b = el.querySelector('[data-spec-first]'); if (b) b.focus({ preventScroll: true });
   }

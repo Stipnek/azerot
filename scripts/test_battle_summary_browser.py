@@ -65,6 +65,9 @@ try:
                 assert r['first'] == (i == 0) and r['badge'] and r['ic'], ('death row', r)
                 turn = int(re.search(r'ход (\d+)', r['txt']).group(1)); assert 1 <= turn <= d['actions'], r
             pg.screenshot(path=str(out / (name + '-summary.png')))
+            assert pg.locator('.res-sum').evaluate('d=>d.open') == (d['result'] != 'win'), 'the bars are open after a defeat, one tap away after a victory'
+            if d['result'] == 'win':
+                pg.locator('.res-sum > summary').click()
             for k in ('dmg', 'heal', 'taken'):
                 pg.locator('[data-bdtab="%s"]' % k).click()
                 t = pg.evaluate(TAB)
