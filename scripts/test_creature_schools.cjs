@@ -33,4 +33,8 @@ assert.equal(C.resistAvg(0, 10), 0); assert.equal(C.resistAvg(25, 10), 0.375); a
   const st = battle('warrior', 'prot', ['harvester'], 5); let g = 0, rendOnMech = false;
   while (!st.over && g++ < 4000) { B.step(st); if (st.enemies.some(e => e.effects.some(f => f.bleed))) rendOnMech = true; }
   assert.equal(rendOnMech, false, 'no bleed on a mechanical'); }
+{ /* owner 2026-12-24: every enemy with a Classic creature has its Classic type (CreatureType of MaNGOS Zero) */
+  const classic = require('../src/generated/classic-creatures.json').creatures, E = require('./lib_engine_load.cjs')().ENEMIES;
+  assert.deepEqual(Object.keys(E).filter(k => classic[k] && E[k].creature !== classic[k].type).map(k => k + ': ' + E[k].creature + ', Classic ' + classic[k].type), []);
+}
 console.log('creature types and magic schools: ok');
