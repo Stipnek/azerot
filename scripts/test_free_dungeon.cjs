@@ -7,23 +7,28 @@ function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a
 const code=section('  const gearItems=','  function equipmentStats(')+section('  const dungeonRoomReceipts','  function beginBattle(')+section('  function giveXp(','  /* Новый уровень')+section('  function questRewardEncounter(','  function turnIn(');
 function fixture(status=3){
  const key='dungeon:deadmines',hero={q:{[key]:status},hxp:{me:B.xpAt(20),g1:0,g2:B.xpAt(30)}},events={begins:[],travel:[],saved:[],buttons:[]},nodes={battle:{hidden:true}};
- const q={k:key,d:'entrance',rep:true};
- const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,playing:false,tavBusy:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{entrance:{z:'westfall'}},ZONES:{westfall:{entry:'entrance'}},
- document:{getElementById:id=>id==='hero-services'?{append:b=>events.buttons.push(b)}:id==='free-deadmines-entry'?events.buttons[0]:null},
+ const q={k:key,d:'deadm',rep:true};
+ const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,playing:false,tavBusy:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{deadm:{z:'westfall'}},ZONES:{},
+ document:{getElementById:id=>id==='hero-services'?{append:b=>events.buttons.push(b)}:null},
  gearButton:(text,fn)=>({textContent:text,onclick:fn}),$:id=>nodes[id],travel:(place,fn)=>{events.travel.push(place);fn();},clearTimeout(){},setTimeout(){},partyArg:()=>[],
  isDungeon:key=>key.startsWith('dungeon:'),beginBattle:(key,carry)=>events.begins.push({key,carry}),rosterKeys:()=>['g1','g2'],learnedSkillIds:()=>null,bookNew:{},hLevel:key=>B.levelOf(hero.hxp[key]||0),
  syncLevel:()=>{c.S.level=B.levelOf(hero.hxp.me);},save:()=>{events.saved.push(JSON.stringify(hero));return true;},encOf:key=>key==='dungeon:deadmines'?B.DUNGEONS.deadmines:B.ENCOUNTERS.hogger};
  vm.createContext(c);vm.runInContext(code,c);return {c,hero,events,q,nodes};
 }
-for(const status of [0,1,2,3]){const f=fixture(status);assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),true);assert.equal(f.c.run.idx,0);assert.equal(f.c.run.carry,null);assert.equal(f.events.begins[0].key,B.DUNGEONS.deadmines.rooms[0]);assert.equal(f.hero.q['dungeon:deadmines'],status);}
-let f=fixture();vm.runInContext('mountFreeDeadmines();mountFreeDeadmines()',f.c);assert.equal(f.events.buttons.length,0);assert.equal(f.q.rep,undefined);
-f.hero.rep={'dungeon:deadmines':2};f.hero.q['dungeon:deadmines']=0;vm.runInContext('mountFreeDeadmines()',f.c);assert.equal(f.hero.q['dungeon:deadmines'],3);
-f=fixture();vm.runInContext('enterFreeDeadmines()',f.c);const first=f.c.run,initial=f.hero.hxp.me;
+for(const status of [0,1,2,3]){const f=fixture(status);assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),true);assert.equal(f.c.run.idx,0);assert.equal(f.c.run.carry,null);assert.deepEqual(f.events.travel,['deadm']);assert.equal(f.events.begins[0].key,B.DUNGEONS.deadmines.rooms[0]);assert.equal(f.hero.q['dungeon:deadmines'],status);}
+let f=fixture();vm.runInContext('settleRepeatedDungeonQuests();settleRepeatedDungeonQuests()',f.c);assert.equal(f.events.buttons.length,0);assert.equal(f.q.rep,undefined);
+f.hero.rep={'dungeon:deadmines':2};f.hero.q['dungeon:deadmines']=0;vm.runInContext('settleRepeatedDungeonQuests()',f.c);assert.equal(f.hero.q['dungeon:deadmines'],3);
+f=fixture();vm.runInContext("enterDungeon('deadmines')",f.c);const first=f.c.run,initial=f.hero.hxp.me;
 for(const key of B.DUNGEONS.deadmines.rooms){f.c.room={encounter:key,result:'win',heroes:[{hp:100,maxHp:100,mana:50,maxMana:50}]};vm.runInContext('settleDungeonRoom(room)',f.c);const idx=f.c.run.idx,xp=f.hero.hxp.me;vm.runInContext('settleDungeonRoom(room)',f.c);assert.equal(f.c.run.idx,idx);assert.equal(f.hero.hxp.me,xp);}
 assert.equal(f.c.run.state,'cleared');assert.equal(f.hero.hxp.me-initial,B.dungeonXp(20,'deadmines'));assert.ok(f.hero.hxp.g1>0);assert.equal(f.hero.hxp.g2,B.xpAt(30),'Classic XP (2026-12-10): Deadmines mobs are gray for a level-30 companion');
-f.c.run=null;assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),true);assert.notEqual(f.c.run,first);assert.equal(f.c.run.idx,0);assert.equal(f.c.run.kills,0);assert.equal(f.c.run.xp,0);assert.equal(f.c.run.carry,null);
+f.c.run=null;assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),true);assert.notEqual(f.c.run,first);assert.equal(f.c.run.idx,0);assert.equal(f.c.run.kills,0);assert.equal(f.c.run.xp,0);assert.equal(f.c.run.carry,null);
 f.c.room={encounter:B.roomKey(f.c.run),result:'lose',heroes:[]};const before=f.hero.hxp.me;vm.runInContext('settleDungeonRoom(room)',f.c);assert.equal(f.c.run.state,'wipe');assert.equal(f.hero.hxp.me,before);
-f=fixture();f.c.S.walk={};assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),false);f.c.S.walk=null;f.nodes.battle.hidden=false;assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),false);
+f=fixture();f.c.S.walk={};assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),false);f.c.S.walk=null;f.nodes.battle.hidden=false;assert.equal(vm.runInContext("enterDungeon('deadmines')",f.c),false);
 f=fixture();const bonus=vm.runInContext("questRewardEncounter('dungeon:deadmines')",f.c);assert.equal(bonus.rooms,null);assert.equal(B.xpFor(20,bonus),Math.round(2600*B.XP_GAIN),'Deadmines quest turn-in gives the Classic 2600 XP and the owner\'s 10%');
-assert.ok(source.includes('mountFreeDeadmines();'));assert.ok(source.includes('id="again">Новый забег'));
+assert.ok(source.includes('  settleRepeatedDungeonQuests();'));assert.ok(source.includes('id="again">Новый забег'));
+/* the next dungeon is a row of DUNGEONS: its own place, rooms and quest key, the same code */
+B.DUNGEONS.second=Object.assign({},B.DUNGEONS.deadmines,{at:'gate',rooms:['dm_rhahk']});f=fixture();f.c.PLACES.gate={z:'elwynn'};assert.equal(vm.runInContext("enterDungeon('second')",f.c),true);assert.deepEqual(f.events.travel,['gate']);assert.equal(f.c.S.enc,'dungeon:second');assert.equal(f.c.run.dk,'second');assert.deepEqual([...f.c.run.rooms],['dm_rhahk']);
+for(const file of fs.readdirSync('src/scripts/script-06'))assert.equal(/deadmines/i.test(fs.readFileSync('src/scripts/script-06/'+file,'utf8')),false,'the interface names no dungeon by its key: '+file);
+f=fixture();assert.equal(vm.runInContext("enterDungeon('nowhere')",f.c),false);
+for(const [key,d] of Object.entries(B.DUNGEONS))for(const room of d.optional||[])assert.ok(d.detours[room]?.button&&d.detours[room].next&&d.detours[room].name,key+': words for the optional room '+room);
 console.log('Free Deadmines entry, migration, room XP, repeat guards and fresh runs passed. Service instant-start button is absent. Lobby clicks are checked separately in Chromium.');

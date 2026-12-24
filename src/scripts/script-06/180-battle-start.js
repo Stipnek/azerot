@@ -126,33 +126,33 @@
     return r&&r.loot?{items:r.loot.items,failed:r.loot.failed,saved:r.saved}:null;
   }
 
-  function enterFreeDeadmines() {
+  function enterDungeon(dk) {
     if (!S.hero || S.walk || S.amb || run || playing || tavBusy || !$('battle').hidden) return false;
-    const dungeon = B.DUNGEONS.deadmines;
+    const dungeon = B.DUNGEONS[dk];
     if (!dungeon || S.party.length > dungeon.size) return false;
-    const quest = QUESTS.find(function (q) { return q.k === 'dungeon:deadmines'; });
-    const destination = quest && PLACES[quest.d] ? quest.d : ZONES.westfall && ZONES.westfall.entry;
-    if (!destination || !PLACES[destination]) return false;
+    if (!PLACES[dungeon.at]) return false;
     const hero = S.hero;
-    travel(destination, function () {
+    travel(dungeon.at, function () {
       if (S.hero !== hero) return;
-      S.enc = 'dungeon:deadmines'; S.pick = null; S.auto = false;
+      S.enc = 'dungeon:' + dk; S.pick = null; S.auto = false;
       startBattle();
     });
     return true;
   }
-  function mountFreeDeadmines() {
-    const key = 'dungeon:deadmines', quest = QUESTS.find(function (q) { return q.k === key; });
-    if (quest) delete quest.rep;
+  /* Старые сохранения: повторяемое задание подземелья стало обычным, кто его повторял — тот его уже сдал. */
+  function settleRepeatedDungeonQuests() {
     let changed = false;
-    S.chars.forEach(function (hero) {
-      if ((hero.rep && hero.rep[key] > 0) || (hero.dly && hero.dly[key] > 0)) {
-        hero.q = hero.q || {};
-        if (hero.q[key] !== 3) { hero.q[key] = 3; changed = true; }
-      }
+    QUESTS.forEach(function (quest) {
+      const key = quest.k; if (!isDungeon(key)) return;
+      delete quest.rep;
+      S.chars.forEach(function (hero) {
+        if ((hero.rep && hero.rep[key] > 0) || (hero.dly && hero.dly[key] > 0)) {
+          hero.q = hero.q || {};
+          if (hero.q[key] !== 3) { hero.q[key] = 3; changed = true; }
+        }
+      });
     });
     if (changed) save();
-    document.getElementById('free-deadmines-entry')?.remove();
   }
   function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);const receipt={xp:0,saved:true,loot:null,money:0};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length,drop=B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(drop.items);receipt.money=drop.money;run.dmLootReady=true;run.loot.splice(before);for(const got of receipt.loot.items)run.loot.push({room:state.encounter,itemId:got.item.id,count:got.count});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}return receipt;}
   /* Еда и вода для второго отдыха в подземелье (B.dungeonRests): ступень — лучшая у торговца по уровню героя, подходит и вещь выше ступенью. */
