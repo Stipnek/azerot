@@ -12,7 +12,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - Creation: race, class, then «Внешность и имя» (gender and five looks); the Horde is shown and answers «в разработке». Test: `scripts/test_hero_creation_browser.py`.
   - Checked by eye in Chromium only, 320 to 1366 wide, upright and on the side. Safari was not available.
 - Owner's decisions not to propose again: no hero, party or pet frames in battle; the look of the battle field stays; no emoji; the small boss frame on phones; «Характеристики» window as it is.
-- The Stockade is made by the owner in another chat: do not touch.
+- The Stockade is in work (owner 2026-12-24, the ban is lifted): [plan](evidence/dungeons-2026-12-24/stockade-plan.md), three PRs; its state is in PLAN «Сейчас» item 3.
 - **Owner's rule: every check of experience and levelling takes at least three runs of each dungeon and its quests** (`sim_zone_balance.cjs`, `--runs 3` by default). Experience is 100% of Classic (`XP_GAIN` 1).
 - A synthetic save of level 10+ in the hero build needs `hardcoreTold: true`, or the hint covers the page.
 - Run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`. Python browser tests in the cloud: a venv with `playwright==<the Node version>`; `test_entry_preview.py` needs `build_entry_preview.py` first. Tests that measure real time fail when the machine is busy: run them alone before calling them broken.
