@@ -34,7 +34,7 @@ def run(browser,url,label,size,profile,identity):
   expect(page.locator('#pa-entry')).to_have_attribute('data-state','ready')
   page.locator('#pa-enter').click();page.locator('#sel-enter').click()
   page.locator('#bnav [data-tab="hero"]').click()
-  overview=page.locator('#w-hero > .az-hero-content:visible')
+  overview=page.locator('#w-hero > .az-hero-content:not(.az-hero-gear):visible')
   expect(overview).to_have_count(1);saved=snapshot()
   # Slice 1 step 3 (D3, В41): skills are in the «Умения» tab, not in «Герой».
   expect(overview.locator('details.sk')).to_have_count(0)
