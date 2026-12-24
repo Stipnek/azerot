@@ -15,9 +15,9 @@ const make = () => {
 // the target after a refresh with the given threat (refreshAggro is not exported: its source runs with small stand-ins)
 const core = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/scripts/script-05/120-battle-core.js'), 'utf8');
 const src = core.slice(core.indexOf('  const THREAT_SWITCH ='), core.indexOf('  function addThreat('));
-const refresh = new Function('RANGED_PETS', 'rangedHero', 'targetsOf', 'byId', src + '\nreturn refreshAggro;')({ imp: true },
+const refresh = new Function('RANGED_PETS', 'rangedHero', 'targetsOf', 'byId', 'charmOf', 'charmRival', src + '\nreturn refreshAggro;')({ imp: true },
   h => h.cls === 'hunter' ? h.spec !== 'surv' : ['mage', 'priest', 'warlock'].includes(h.cls),
-  st => st.heroes.concat(st.pets || []).filter(h => h.hp > 0 && !h.effects.some(f => f.kind === 'hidden')), (st, id) => st.heroes.concat(st.pets || []).find(h => h.id === id));
+  st => st.heroes.concat(st.pets || []).filter(h => h.hp > 0 && !h.effects.some(f => f.kind === 'hidden')), (st, id) => st.heroes.concat(st.pets || []).find(h => h.id === id), () => null, () => null); /* nobody is under Mind Control here */
 const after = (c, held, threat) => { c.e.aggro = held.id; c.e.threat = {}; for (const [h, v] of threat) c.e.threat[h.id] = v; refresh(c.st, c.e); return c.e.aggro; };
 
 ok('melee: 110% keeps the target, more than 110% takes it', () => {

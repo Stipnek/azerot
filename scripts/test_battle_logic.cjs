@@ -46,7 +46,7 @@ ok('priest and paladin control lasts its Classic seconds by rank', () => {
   const secs = (p, foes, name, lv) => { for (let s = 1; s < 12; s++) { const st = battle([Object.assign({ level: lv }, p)], foes, lv); const h = st.heroes[0]; st.enemies.forEach(e => { e.hp = e.maxHp = 1e9; }); let g = 0; while (!st.over && g++ < 80) { h.hp = Math.min(h.hp, h.maxHp * 0.7); B.step(st); for (const e of st.enemies) { const f = e.effects.find(x => x.name === name); if (f) return f.sec; } } } return null; };
   const hoj = B.SKILLS.hoj.name, near = (v, a, m) => assert.ok(v !== null && v > a - 6.01 && v <= a + 1e-9, m + ': ' + v);
   near(secs({ cls: 'paladin', spec: 'ret' }, ['riverpawRunt', 'riverpawRunt'], hoj, 10), 3, 'Hammer of Justice rank 1'); near(secs({ cls: 'paladin', spec: 'ret' }, ['skeletalHorror', 'skeletalHorror'], hoj, 54), 6, 'rank 4');
-  near(secs({ cls: 'priest', spec: 'shadow' }, ['nightbaneRunner', 'nightbaneRunner'], B.SKILLS.pscream.name, 30), 8, 'Psychic Scream');
+  near(secs({ cls: 'priest', spec: 'shadow', prep: { mc: false } /* with Mind Control two enemies fight each other and it wins without a scream */ }, ['nightbaneRunner', 'nightbaneRunner'], B.SKILLS.pscream.name, 30), 8, 'Psychic Scream');
 });
 ok('a warrior cripples a runner before it flees: Hamstring −40% run speed for 15 s; the runner brings no help', () => {
   let hams = 0, fled = 0, help = 0;

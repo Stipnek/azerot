@@ -1,6 +1,7 @@
   function enemyTarget(st, e) {
     refreshAggro(st, e);
     let t = e.aggro ? byId(st, e.aggro) : null;
+    if (charmOf(e)) return t;
     if (!t || t.hp <= 0) {
       const a = targetsOf(st);
       t = a[Math.floor(st.rnd() * a.length)];

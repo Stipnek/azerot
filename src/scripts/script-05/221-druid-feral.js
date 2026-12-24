@@ -135,7 +135,7 @@
      Звериная атака, Оглушить → Устрашающий рев → Волшебный огонь → Размах по группе → Трепка. */
   function bearTurn(st, h, foes, others) {
     const K = feralKit(st, h, foes, others), sk = K.sk, R = K.R, T = K.T, tank = h.role === 'tank', t = tank ? tankTarget(st, h) : focusEnemy(st);
-    const attackers = foes.filter(function (e) { return e.aggro === h.id && !heldOff(e); }), loose = foes.filter(function (e) { return e.aggro && e.aggro !== h.id && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; });
+    const attackers = foes.filter(function (e) { return e.aggro === h.id && !heldOff(e); }), loose = foes.filter(function (e) { return e.aggro && e.aggro !== h.id && !e.mcAgg && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; });
     if (sk('regen') && attackers.length && pct(h) < FERAL_CLASSIC.regenHp && h.rage >= 20) { const r = R('regen'), f = { kind: 'furyregen', perSec: r.perSec, heal: r.heal, sec: r.secs, desc: 'ярость переходит в здоровье' }; use(st, h, 'regen'); K.self('regen', f); druidRegenTick(st, h, Object.assign({ name: SKILLS.regen.name }, f), turnLeft(h)); return; }
     if (sk('bearenrage') && h.rage < 20 && pct(h) > FERAL_CLASSIC.enrageHp && K.lives(t)) { /* 5229: 20 ярости за 10 с, броня −27% (лютый медведь −16%) */
       const r = R('bearenrage'), per = r.gain / r.secs; use(st, h, 'bearenrage'); gainRage(h, per * turnLeft(h), 'enrage');
