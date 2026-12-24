@@ -68,7 +68,7 @@ try:
             tip = pg.locator('#az-hardcore .az-ns-in'); tip.wait_for(state='visible', timeout=3000); pg.wait_for_timeout(450)
             assert '1–2' in tip.inner_text() and '1–3' in tip.inner_text() and pg.evaluate(MODE, KEY) == [False, False]
             bx = tip.bounding_box(); assert bx['x'] >= 0 and bx['x'] + bx['width'] <= vp['width'] and bx['y'] >= 0 and bx['y'] + bx['height'] <= vp['height'], bx
-            assert pg.evaluate("()=>[...document.querySelectorAll('#az-hardcore button')].map(b=>getComputedStyle(b).color)") == ['rgb(255, 215, 94)'] * 2, 'gold on dark, like «Новое умение»'
+            assert pg.evaluate("()=>[...document.querySelectorAll('#az-hardcore button')].map(b=>getComputedStyle(b).color)") == ['rgb(255, 209, 0)'] * 2, 'the gold of the shared button (src/styles.css, --ui-gold)'
             pg.screenshot(path=str(out / (name + '-A-hardcore-hint.png')))
             tip.locator('[data-hardcore="1"]').click(); tip.wait_for(state='hidden', timeout=3000)
             assert pg.evaluate(MODE, KEY) == [True, True], 'switched on and not shown again'
