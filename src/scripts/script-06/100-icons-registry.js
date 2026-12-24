@@ -73,6 +73,8 @@
     hb_snapjaw: 'ability_hunter_pet_turtle',
     /* Манекены полигона: мишень. */
     dummy_dps: 'ability_marksmanship', dummy_tank: 'ability_marksmanship', dummy_src: 'ability_marksmanship', trainingDummy: 'ability_marksmanship',
+    /* Лок Модан: у троггов портрета в WoW нет — значок каменного зуба трогга (предмет 2536), у кобольдов — свеча, как у других кобольдов. */
+    lm_trogg: 'inv_misc_bone_08', lm_scout: 'inv_misc_bone_08', lm_skull: 'inv_misc_bone_08', lm_seer: 'inv_misc_bone_08', lm_shaman: 'inv_misc_bone_08', lm_bone: 'inv_misc_bone_08', lm_grawmug: 'inv_misc_bone_08', lm_gnasher: 'inv_misc_bone_08', lm_brawler: 'inv_misc_bone_08', lm_digger: 'inv_misc_bone_08', lm_geomancer: 'inv_misc_bone_08', lm_vermin: 'inv_misc_candle_01', lm_ratscout: 'inv_misc_candle_01', lm_boar: 'ability_hunter_pet_boar', lm_bear: 'ability_hunter_pet_bear', lm_spider: 'ability_hunter_pet_spider', lm_woodspider: 'ability_hunter_pet_spider', lm_croc: 'ability_hunter_pet_crocolisk', lm_sooty: 'ability_hunter_pet_bear', lm_ogre: 'achievement_reputation_ogre', lm_brute: 'achievement_reputation_ogre', lm_enforcer: 'achievement_reputation_ogre', lm_choksul: 'achievement_reputation_ogre', lm_raider: 'achievement_character_dwarf_male',
     al_ogre: 'achievement_reputation_ogre', al_brute: 'achievement_reputation_ogre', al_warmonger: 'achievement_reputation_ogre'
   };
   /* Владелец 2026-12-09: питомцы — иконки призыва WoW вместо смайликов (ключ — вид питомца, u.spec). */

@@ -22,6 +22,7 @@
   "elwynn": {"area":12,"name":"Elwynn Forest","day":[539131],"night":[539108],"music":"Forest"},
   "redridge": {"area":44,"name":"Redridge Mountains","day":[539047],"night":[538994],"music":"Forest"},
   "westfall": {"area":40,"name":"Westfall","day":[539006],"night":[539121],"music":"Plains"},
+  "lochmodan": {"area":38,"name":"Loch Modan","day":[539047],"night":[538994],"music":"Forest"},
   "duskwood": {"area":10,"name":"Duskwood","day":[539098],"night":[538996],"music":"EvilForest"},
   "stormwind": {"area":1519,"name":"Stormwind City","day":[539047],"night":[538994],"music":"Stormwind"},
   "wetlands_route": {"area":11,"name":"Wetlands","day":[539133],"night":[538993],"music":"Soggy"},

@@ -43,8 +43,6 @@
 
 | Classic | Ур. | Решение | Ключ | Почему |
 |---|---|---|---|---|
-| A Dark Threat Looms (3) (161) | 18 | позже | — | цепочка Лок Модана |
-| A Dark Threat Looms (4) (274) | 18 | позже | — | цепочка Лок Модана |
 | Fiora Longears (quest) (1132) | 20 | позже | — | Темные берега |
 | The Absent Minded Prospector (4) (942) | 20 | позже | — | цепочка Темных берегов |
 | Daily Delivery (469) | 21 | в игре | `wt_delivery` |  |
@@ -96,4 +94,4 @@
 | No Good Deed Goes Unpunished (85453) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Scale of the Dragon Lord (85446) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 
-Итого: не нужен 6, в игре 32, позже 14.
+Итого: не нужен 6, в игре 32, позже 12.

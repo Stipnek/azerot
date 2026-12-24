@@ -2,8 +2,11 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-24)
+## State (2026-12-24, night)
 
+- **Night task of the owner: zones, so that levelling has no gaps** — Loch Modan → the 25–31 hole in the old zones → Arathi → Stranglethorn. Several zones in a row are allowed for this night only (PLAN journal). Nothing is merged or published before the owner's «да».
+- **Loch Modan (10–20)** is ready on the branch, PR open: 29 quests, 21 places, 24 enemies, sounds. Extra kills on the route 902 → 620; nothing is missing on levels 17–27. [Evidence](evidence/loch-modan-2026-12-24.md): what is skipped and why.
+- Consumables (#203) are merged.
 - **Sounds of all places** ([evidence](evidence/zone-sounds-2026-12-24.md)): Hillsbrad, Alterac and Tirisfal have ambience and music, seven enemies got their lost weapons back; every Classic track of a mood is in (29 files); Mr. Smite sounds as a scimitar, two axes, a hammer (`steps`, `foeArms`). Merged and live (#201). A new zone or dungeon without sound fails `scripts/test_battle_sound_tables.cjs`; the order is PLAN rule 12, step 5.
 - **Tests are faster** ([evidence](evidence/test-speed-2026-12-24.md)): run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`, never from `preview/` itself.
 - Merged since: vendor and money (#193), map, battle sound and Protection (#194), fight rules by Classic (#195–#198), the check that abilities are heard (#199), small fixes (#200, [evidence](evidence/small-fixes-2026-12-24.md)).
@@ -19,11 +22,10 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
-One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Что делаем сейчас»:
 1. Bugs from the owner's play — first.
-2. **Consumables (STAT-01 Э9), then item effects (Э8, Ф4)** — in progress. Decisions: [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16, stages Э8–Э9. Consumables are done on the working branch, not merged: [evidence](evidence/consumables-2026-12-24.md) (`235-consumables`, `184-consumable-slots`, `bagFrame` in `360`). Next: item effects «Если на персонаже» (Э8, Ф4). Owner rule: reuse the windows the game already has, no second look of the same thing.
-3. Loch Modan (PLAN rule 12), then `sim_zone_balance.cjs --arrive` again.
-4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items.
+2. The rest of the night task: the hole 25–31, Arathi, Stranglethorn (PLAN «Что делаем сейчас», item 2). One PR per zone, in turn.
+3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
+4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
 
 ## Open owner questions
 
@@ -33,3 +35,6 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
 4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?
 5. Still open: PLAN Х24, Х25.
+6. Timed quests (257, 258 in Loch Modan): add a timer to the quest machine, or let them in without one, as `hb_moonshine` is now?
+7. The merchant's stock (`build_vendor_goods.py` AREAS) has no vendors of Loch Modan: add them?
+8. WoW has no trogg portrait: the stone tooth is used. Fine?

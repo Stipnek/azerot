@@ -11,7 +11,7 @@ const names=['Legends of Azeroth','DayForest01','DayForest02','DayForest03','Day
    Музыка леса и равнин (настроения Forest и Plains) — прежние записи игры az-a1..7, те же мелодии клиента; остальная — в таблице. Место без записи в таблице не пропустит scripts/test_battle_sound_tables.cjs. Боевой музыки в Classic нет: в бою — музыка места, тише. */
 const PLACE=__AZEROT_DATA_PLACE_SOUND__,BATTLE_MUSIC=.7,AMBIENCE=.2;
 const OWN_MUSIC={Forest:{day:[1,2,3],night:[1,2,3]},Plains:{day:[4,5],night:[6,7]}};
-const zoneNames={menu:'Выбор персонажа',entry:'Вход в мир',elwynn:'Элвиннский лес',redridge:'Красногорье',westfall:'Западный край',duskwood:'Сумеречный лес',stormwind:'Штормград',wetlands_route:'Болотина',hillsbrad:'Предгорья Хилсбрада',alterac:'Альтеракские горы',tirisfal:'Тирисфальские леса',deadmines:'Мёртвые копи'};
+const zoneNames={menu:'Выбор персонажа',entry:'Вход в мир',elwynn:'Элвиннский лес',redridge:'Красногорье',westfall:'Западный край',lochmodan:'Лок Модан',duskwood:'Сумеречный лес',stormwind:'Штормград',wetlands_route:'Болотина',hillsbrad:'Предгорья Хилсбрада',alterac:'Альтеракские горы',tirisfal:'Тирисфальские леса',deadmines:'Мёртвые копи'};
 let mode='menu',inBattle=false,index=0,unlocked=false,entering=false,entryTimer=0,ctx=null,entryBus=null;
 const buses=new Map();
 const records=names.map((name,i)=>({a:$('az-a'+i),gain:0,frame:0,pending:false,token:0}));

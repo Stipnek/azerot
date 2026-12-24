@@ -20,7 +20,7 @@ from spandrel import ModelLoader
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src' / 'assets'
 SCALE, MIX, QUALITY, TILE, PAD = 3, 0.5, 88, 192, 16
-GAME_MAPS = ['elwynn.png', 'redridge.png', 'westfall.png', 'wetlands.png', 'duskwood.png', 'tirisfal-glades.png', 'hillsbrad.png', 'alterac.png', 'eastern-kingdoms.png']
+GAME_MAPS = ['elwynn.png', 'redridge.png', 'westfall.png', 'loch-modan.png', 'wetlands.png', 'duskwood.png', 'tirisfal-glades.png', 'hillsbrad.png', 'alterac.png', 'eastern-kingdoms.png']
 
 
 def upscale(model, im):

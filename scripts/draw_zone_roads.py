@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 zone = sys.argv[1]
 data = json.loads((ROOT / f'src/quests/zones/{zone}.json').read_text(encoding='utf-8'))
 arts = dict(re.findall(r"(\w+): \{ file: '([^']+)'", (ROOT / 'src/core/world-maps.js').read_text(encoding='utf-8')))
-art = arts.get(zone) or next(f for k, f in arts.items() if k.startswith(zone))
+art = arts.get(data['map']['key']) or next(f for k, f in arts.items() if k.startswith(zone))
 im = Image.open(ROOT / 'src/assets' / art).convert('RGB')
 w, h = im.size
 dr = ImageDraw.Draw(im)
