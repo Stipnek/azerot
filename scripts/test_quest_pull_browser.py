@@ -87,6 +87,7 @@ try:
             if name == 'phone': pg.screenshot(path='test-results/quest-pull/pull-phone.png')
             else: pg.screenshot(path='test-results/quest-pull/pull-desktop.png')
             pg.locator('[data-speed="8"]').click()
+            pg.evaluate('()=>{Math.random=()=>0.5;}')  # from here every kobold drops its candle (Classic: 66%)
             pg.evaluate('()=>window.__pullTough()')
             pg.evaluate('()=>window.__pullPause(false)')
             pg.wait_for_function('()=>{const i=window.__pullInfo();return i.prog>0||i.over}', timeout=120000)

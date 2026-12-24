@@ -28,7 +28,7 @@ const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.ene
 const t0 = ev => ev.find(x => x.t === 'turn').at;
 
 ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry; the data names its VMaNGOS source', () => {
-  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac']);
+  assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn']);
   assert.match(DATA.source.world.repo, /brotalnia\/database/); assert.match(DATA.source.core.repo, /vmangos\/core/); assert.match(DATA.source.core.commit, /^[0-9a-f]{7,40}$/);
   for (const k of ['defiasBandit', 'defiasThug', 'garrick', 'goldtooth', 'hogger', 'koboldMiner', 'morgan', 'murloc', 'princess', 'riverpawOutrunner', 'riverpawRunt', 'stonetuskBoar', 'timberWolf'])
     assert.ok(ES.classicFoe(k), k);
@@ -48,7 +48,7 @@ ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry
   const seen = new Set(Object.values(B.ENCOUNTERS).filter(e => e.type === 'dungeon').flatMap(e => j(e.enemies)));
   const fights = require('../src/generated/quest-fights.json').fights;
   for (const [k, v] of Object.entries(require('../src/generated/quest-data.json').quests)) {
-    ((fights[k] && fights[k].enc.enemies) || []).forEach(e => seen.add(e)); (v.quest.goals || []).forEach(g => g.enemy && seen.add(g.enemy));
+    ((fights[k] && fights[k].enc.enemies) || []).forEach(e => seen.add(e)); (v.quest.goals || []).forEach(g => [g.enemy, ...(g.also || [])].forEach(e => e && seen.add(e)));
     ((v.escort && v.escort.waves) || []).flat().forEach(e => seen.add(e)); ((v.gather && v.gather.guard) || []).forEach(e => seen.add(e));
   }
   seen.delete('trainingDummy');
@@ -652,8 +652,8 @@ ok('Mr. Smite (boss_mr_smite of VMaNGOS): below 66% Stomp stuns everybody 10 s, 
   const s2 = room('dm_smite'), q = s2.enemies[0]; hurt(q, 20); assert.ok(turnsUntil(s2, q, x => !!ev0(x, 'cs6436'), 5), 'from 100% under 33%: the hammer at once'); assert.ok(!q.foe.offhand);
 });
 
-ok('A weapon in each hand (creature_equip_template of VMaNGOS): seven enemies strike with both, half damage 0.2 s later, +19% miss; the Argus Shadow Mage never gets his second sword', () => {
-  assert.deepEqual(Object.keys(DATA.enemies).filter(k => DATA.enemies[k].offhand).sort(), ['al_assassin', 'al_nagaz', 'redridgeDrudger', 'sneed', 'stalvan', 'vancleef', 'wt_dmraider']);
+ok('A weapon in each hand (creature_equip_template of VMaNGOS): fifteen enemies strike with both, half damage 0.2 s later, +19% miss; the Argus Shadow Mage never gets his second sword', () => {
+  assert.deepEqual(Object.keys(DATA.enemies).filter(k => DATA.enemies[k].offhand).sort(), ['al_assassin', 'al_nagaz', 'ar_axe', 'ar_falconcrest', 'ar_mauler', 'ar_mercenary', 'redridgeDrudger', 'sneed', 'st_firallon', 'st_kurzen_boss', 'st_raider', 'stalvan', 'vancleef', 'wf_highwayman', 'wt_dmraider']);
   const st = arena(['redridgeDrudger'], 25); sturdy(st); const e = st.enemies[0]; assert.ok(e.foe.offhand && e.eskills.some(k => k.id === 'offhand'));
   let ev = []; for (let i = 0; i < 400; i++) ev = ev.concat(enemyTurn(st, e).filter(x => x.t === 'dmg' && x.src === e.id && x.auto));
   const main = ev.filter((x, i) => i % 2 === 0), off = ev.filter((x, i) => i % 2 === 1); assert.equal(main.length, off.length); off.forEach((x, i) => near(x.at - main[i].at, 0.2, 'delay', 1e-3));
@@ -678,6 +678,44 @@ ok('Defias Pirate: his Companion may be there at the pull (70%) and gets his Att
 ok('Edwin VanCleef: two Defias Blackguards at 50% once, no pirates and no Backstab', () => {
   const st = room('vancleef'), e = st.enemies[0]; e.maxHp = e.hp = 1e9; for (let i = 0; i < 3; i++) enemyTurn(st, e); assert.equal(st.enemies.length, 1);
   hurt(e, 49); for (let i = 0; i < 4; i++) enemyTurn(st, e); assert.deepEqual(j(st.enemies.slice(1).map(x => x.key)), ['vcBlackguard', 'vcBlackguard']); assert.ok(e.flags.cs5200);
+});
+
+ok('Totems of the Witherbark Witch Doctor and the Boulderfist Shaman: Healing Ward 3 s apart for 30 s, Magma Totem on everyone near every 2 s for 20 s, Searing Totem on the target; gone with the owner', () => {
+  const st = arena(['ar_doctor', 'ar_axe'], 34); sturdy(st); const e = st.enemies[0], a = st.enemies[1], h = st.heroes[0]; e.foe.noList = true; e.near = '*'; e.approach = 0; h.dodgeBase = h.parryBase = 0;
+  enemyTurn(st, e); a.hp = e.hp = 1e8; ES.apply(st, e, DATA.spells[5605], e, 5605); let healed = 0, ev = [];
+  for (let i = 0; i < 6; i++) { const x = enemyTurn(st, e); healed += x.filter(y => y.t === 'heal' && y.tgt === a.id).length; } assert.equal(healed, 10, 'the ally: 30 s / 3 s'); assert.equal(e.foe.totems.length, 0);
+  ES.apply(st, e, DATA.spells[8190], e, 8190); for (let i = 0; i < 5; i++) ev = ev.concat(enemyTurn(st, e)); const hits = ev.filter(x => x.t === 'dmg' && x.fx === DATA.spells[8187].nameRu); assert.equal(hits.length, 10, 'magma: 20 s / 2 s');
+  ES.apply(st, e, DATA.spells[8190], e, 8190); ES.apply(st, e, DATA.spells[8190], e, 8190); assert.equal(e.foe.totems.length, 1, 'a new totem replaces the old one');
+  assert.deepEqual(j(DATA.spells[6364].effects), [{ type: 'totem', spell: 6351, every: 2.2, secs: 40, hp: 5 }]); assert.equal(DATA.spells[6351].lands, 'target');
+  const ward = () => alive(st).filter(u => u.totem), alive = s => s.enemies.filter(u => u.hp > 0);
+  assert.equal(ward().length, 1, 'the totem is a target'); assert.deepEqual([ward()[0].hp, ward()[0].key], [5, null]); assert.ok(!B.turnOrder(st, 9).includes(ward()[0].id), 'a totem has no turn');
+  const st2 = B.createBattle({ encounter: 'ar_gold', level: 60, seed: 3, party: green([{ cls: 'warrior', spec: 'arms', level: 60, main: true, race: 'human' }]) }), d = st2.enemies.find(u => u.key === 'ar_doctor') || st2.enemies[0];
+  ES.apply(st2, d, DATA.spells[8190], d, 8190); const tm = st2.enemies.find(u => u.totem); let broke = false; for (let i = 0; i < 40 && !st2.over; i++) if (B.step(st2).some(x => x.t === 'death' && x.id === tm.id)) broke = true;
+  assert.ok(broke, 'the hero breaks it or it falls with its owner'); assert.ok(st2.over && st2.result === 'win', 'a totem does not hold the battle');
+  assert.ok(e.eskills.some(k => /тотем на 30 с, каждые 3 с: лечит .* всем своим/.test(k.text)), JSON.stringify(j(e.eskills)));
+});
+
+ok('Colonel Kurzen: Smoke Bomb stuns everyone near him for 3 s, out of Stealth he casts Garrote (18 s) once for every bomb; phases 1 and 2 follow each other', () => {
+  const st = arena(['st_kurzen_boss'], 40); sturdy(st); const e = st.enemies[0], h = st.heroes[0]; e.near = '*'; e.approach = 0; h.dodgeBase = h.parryBase = 0; e.maxHp = e.hp = 1e8; let ev = [];
+  for (let i = 0; i < 30; i++) ev = ev.concat(enemyTurn(st, e)); const n = id => ev.filter(x => x.t === 'eskill' && x.id === 'cs' + id).length;
+  assert.ok(n(8817) >= 5 && n(8817) <= 10, 'every 18-25 s in 180 s: ' + n(8817)); assert.equal(n(8818), n(8817)); assert.deepEqual(j(DATA.spells[8817].effects), [{ type: 'stun', secs: 3, breakOnDamage: false }]); assert.equal(DATA.spells[8817].lands, 'area');
+});
+
+ok('Gazban below 90%: a heal of 1000 and Water Form (+300 health, armor, damage); Quick Frost Ward of the Skullsplitter Mystic goes to a friend without it; Whirlwind of the Kurzen Elite hits everyone near; the Skullsplitter Hunter brings his panther', () => {
+  const st = arena(['st_gazban'], 40); sturdy(st); const e = st.enemies[0], m = e.maxHp; e.foe.noList = true; enemyTurn(st, e); assert.equal(e.maxHp, m); e.hp = Math.floor(m * 0.5); enemyTurn(st, e); enemyTurn(st, e); assert.equal(e.maxHp, m + 300); assert.ok(e.effects.some(f => f.kind === 'armorflat' && f.amt === 400));
+  const s2 = arena(['st_mystic', 'st_skullwar'], 40); sturdy(s2); const a = s2.enemies[0], b = s2.enemies[1], k = DATA.enemies.st_mystic.skills.find(x => x.spell === 4980); assert.equal(k.target, 'friendMissingBuff');
+  ES.apply(s2, a, DATA.spells[4980], a, 4980); for (let i = 0; i < 3; i++) enemyTurn(s2, a); assert.ok(b.effects.some(f => f.kind === 'fimmune' && f.schools[0] === 'frost'), 'the friend');
+  const s3 = arena(['st_guard'], 40, [{ cls: 'warrior', spec: 'arms', level: 40, main: true, race: 'human' }, { cls: 'rogue', spec: 'combat', level: 40, race: 'human' }]); sturdy(s3); const g = s3.enemies[0]; g.near = '*'; g.approach = 0; s3.heroes.forEach(x => { x.dodgeBase = x.parryBase = 0; }); s3.rnd = () => 0.5; s3.events.length = 0;
+  ES.apply(s3, g, DATA.spells[17207], g, 17207); assert.equal(new Set(s3.events.filter(x => x.t === 'dmg' && x.src === g.id).map(x => x.tgt)).size, 2);
+  const s4 = arena(['st_skullhunter'], 40); enemyTurn(s4, s4.enemies[0]); assert.deepEqual(j(s4.enemies.map(x => x.id.replace(/[-_#:]?\d+$/, ''))).length, 2);
+});
+
+ok('Silence of the Witherbark Shadow Hunter: 6 s without spells of any school, physical skills stay; Lightning Shield of the Daggerspine Sorceress has 3 charges', () => {
+  const st = arena(['ar_shadow'], 36, [{ cls: 'mage', spec: 'frost', level: 36, main: true, race: 'human' }]); sturdy(st); const h = st.heroes[0], e = st.enemies[0]; ES.apply(st, e, DATA.spells[6726], h, 6726);
+  if (!h.effects.some(f => f.kind === 'fsilence')) { st.rnd = () => 0.99; ES.apply(st, e, DATA.spells[6726], h, 6726); } assert.ok(h.cd.frostbolt >= 1 && h.cd.fireball >= 1, 'every school'); assert.ok(h.effects.some(f => f.kind === 'fsilence' && f.sec === 6));
+  e.foe.noList = true; const cast = heroTurn(st, h).filter(x => x.t === 'skill' && B.creatureSchools.SKILL_SCHOOL[x.id]); assert.equal(cast.length, 0, 'no spell in the silenced turn');
+  const s2 = arena(['ar_sorceress'], 40), q = s2.enemies[0], w = s2.heroes[0]; sturdy(s2); s2.rnd = () => 0.5; ES.apply(s2, q, DATA.spells[8134], q, 8134); assert.deepEqual(j(q.foe.procs), [{ chance: 100, spell: 26369, on: 'struck', left: 3 }]);
+  let ev = []; for (let i = 0; i < 6; i++) ev = ev.concat(heroTurn(s2, w)); assert.equal(ev.filter(x => x.t === 'dmg' && x.src === q.id && x.fx === DATA.spells[26369].nameRu).length, 3, 'three charges');
 });
 
 console.log('enemy skills (Classic) passed: ' + n);

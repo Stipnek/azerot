@@ -29,7 +29,7 @@ COLUMN = {'flesh': 0, 'chain': 1, 'plate': 2, 'blockMetal': 3, 'blockWood': 4, '
 SHOT = {'bow': {'load': 1144, 'fire': 1146, 'impact': 4296}, 'gun': {'load': 1147, 'fire': 1148},
         'wand': {'arcane': 5414, 'fire': 5415, 'holy': 5416, 'nature': 5418, 'frost': 5417, 'shadow': 5419}}
 # zone or dungeon of the game -> AreaTable (all of them: scripts/test_battle_sound_tables.cjs); the clip of the ambience plays in a loop
-AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood': 10, 'stormwind': 1519, 'wetlands_route': 11, 'hillsbrad': 267, 'alterac': 36, 'tirisfal': 85, 'deadmines': 1581}
+AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood': 10, 'stormwind': 1519, 'wetlands_route': 11, 'hillsbrad': 267, 'alterac': 36, 'arathi': 45, 'stranglethorn': 33, 'tirisfal': 85, 'deadmines': 1581}
 
 
 def main(folder, build):

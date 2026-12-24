@@ -7,7 +7,7 @@ Owner 2026-12-10: «строй машину». Pipeline (docs/quests/MACHINE.md)
                               -> src/generated/quest-xp.json          (Classic XP per quest key; script-05 engine)
                               -> src/generated/quest-fights.json      (enemy clones, fights of new quests, fight corrections; script-05 engine)
                               -> docs/quests/machine/<zone>.md        (one-table report, with --report)
-  scripts/loot_extract.py    wiki + Wowhead -> src/quests/classic/rewards.json (LOOT-01: Classic reward items, by hand, network)
+  scripts/loot_extract.py    classic-quest-numbers.json + Wowhead -> src/quests/classic/rewards.json (LOOT-01: Classic reward items, by hand, network)
   src/quests/loot.json                                               (owner corrections to rewards; rules are LOOT_RULES below)
   scripts/build_dungeon_loot.py VMaNGOS + Wowhead -> src/generated/dungeon-loot.json (LOOT-03: the tables of the dungeon bosses; run it first)
   scripts/build_quest_data.py -> quest-data.json «items» (quest rewards and dungeon loot) and quests[k].loot; docs/quests/machine/loot.md (with --report)
@@ -23,13 +23,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
 DUNGEON_LOOT = ROOT / 'src/generated/dungeon-loot.json'  # LOOT-03: the tables of the dungeon bosses (scripts/build_dungeon_loot.py)
 VENDOR_FOOD = ROOT / 'src' / 'quests' / 'vendor-food.json'  # what the merchant sells to eat and drink
-QUEST_MONEY = ROOT / 'scripts/data/classic-quest-money.json'  # scripts/quest_money.py: Classic quest id -> copper
+QUEST_NUMBERS = ROOT / 'scripts/data/classic-quest-numbers.json'  # scripts/quest_numbers.py: Classic quest id -> money, xp, level, minLevel (1.12)
 DUNGEON_ITEMS = ROOT / 'scripts/data/classic-dungeon-loot.json'
 REPORT = ROOT / 'docs/quests/machine'
 # Shield block values of MaNGOS Zero item_template (STAT-01 E4b part 2, docs/warrior-classic-spec.md §5): the tooltip snapshot has no block line.
@@ -46,7 +46,7 @@ def shield_block(iid):
         raise SystemExit(f'shield {iid} is not in {SHIELD_BLOCK.relative_to(ROOT)}')
     return _shield_block[str(iid)]['block']
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
-GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'xp', 'note'}
+GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'note'}
 GATHER_OPTIONAL = {'guard', 'guarded'}  # 2026-12-10: guarded nodes (Nek'rosh's Gambit): the first click on a node always fights its guard
 ESCORT_KEYS = {'npc', 'waves', 'msg'}
 ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
@@ -64,13 +64,14 @@ GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes
 GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
               'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
-KILL_CAP = 10  # owner rule В62, 2026-12-10
+CREATURES = ROOT / 'src/generated/classic-creatures.json'  # enemy key -> Classic creature
 AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (owner 2026-12-12; 300-ambush-quest-state-xp.js)
+GROUP_WAVE_MAX = 5  # waves of a group quest: as many as in a group quest fight (QUEST_GROUP_PACK, 030-quest-progress.js)
 # LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); health and mana
 # potions are back (owner 2026-12-12, STAT-01 decision 16: they go into the two consumable slots);
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
 # bag as items and can be sold (owner 2026-12-11).
-LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)'}
+LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)', 'quest': 'предмет для следующего шага цепочки: у нас шаг знает о нём сам'}
 # Consumables of the slots (STAT-01 Э9, owner 2026-12-12 and 2026-12-24): the numbers come from the Classic text of the item.
 # potion — «Восполнение 70 в 90 ед. здоровья»; buff — scrolls, elixirs and food with «сытость»; use — an item thrown or rubbed on in the battle.
 POTION_NUMBERS = re.compile(r'(\d+) в (\d+) ед\. (здоровья|маны)')
@@ -105,8 +106,34 @@ def load():
     return zones, snaps
 
 
-def check(zones, snaps):
+def classic_numbers():
+    return json.loads(QUEST_NUMBERS.read_text(encoding='utf-8'))['quests']
+
+
+def goal_needs(g, numbers, entries):
+    """What each goal of a game quest stands for in Classic: index in needs of the quest numbers (None: an own goal, or an object of the zone).
+    Enemies that carry the same item share its count (Classic: any of them drops it)."""
+    needs, used, out = numbers.get('needs', []), set(), []
+    for goal in g.get('quest', {}).get('goals', []):
+        e = entries.get(goal['enemy'], {}).get('entry')
+        fit = [i for i, n in enumerate(needs) if (n.get('creature') == e if 'creature' in n else goal['kind'] == 'collect' and str(e) in n['drops'])]
+        out.append(next((i for i in fit if i not in used), fit[0] if fit else None))
+        used.add(out[-1])
+    return out
+
+
+def check_goals(g, numbers, entries):
+    """Owner 2026-12-24: «вернём как в Classic всё» — a goal asks for as many as in Classic 1.12 (no cap)."""
+    goals, needs, at = g.get('quest', {}).get('goals', []), numbers.get('needs', []), goal_needs(g, numbers, entries)
+    return [f'{[x["label"] for x, i in zip(goals, at) if i == n]}: {have} instead of {need["count"]} in Classic' for n, need in enumerate(needs)
+            if n in at and (have := sum(x['count'] for x, i in zip(goals, at) if i == n)) != need['count']]
+
+
+def check(zones, snaps, new=False):
+    """new: called by scripts/quest_numbers.py, which has yet to write the numbers of the quests."""
     errors = []
+    numbers = {} if new else classic_numbers()
+    entries = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     classic = {}
     for z in ZONES:
         for q in snaps[z]['quests']:
@@ -125,6 +152,12 @@ def check(zones, snaps):
             if not isinstance(g.get('need'), list) or not isinstance(g.get('minLevel'), int):
                 errors.append(f'{z}: {g["k"]}: need (list) and minLevel (int) are required')
             errors += [f'{z}: {g["k"]}: {e}' for e in check_shape(g)]
+            own = numbers.get(str(g.get('classic')))
+            errors += [f'{z}: {g["k"]}: {e}' for e in check_goals(g, own or {}, entries)]
+            if own:  # both levels are of 1.12 (owner 2026-12-24)
+                errors += [f'{z}: {g["k"]}: {name} {have}, in Classic {own[name]}' for name, have in (('level', g.get('enc', {}).get('level', own['level'])), ('minLevel', g.get('minLevel'))) if have != own[name]]
+            elif g.get('classic') and not new:
+                errors.append(f'{z}: {g["k"]}: no numbers of Classic quest {g["classic"]} (scripts/quest_numbers.py)')
             game[g['k']] = dict(g, zone=z)
         m = zones[z].get('map')
         if not isinstance(m, dict) or list(m) != MAP_KEYS or not isinstance(m['wm'], list) or len(m['wm']) != 2:
@@ -211,8 +244,10 @@ def check_shape(g):
         elif e['type'] == 'solo' and e['size'] == 1 and not q.get('goals') and not q.get('tutorial'):  # the tutorial dummy fight counts no kills
             out.append('a one-hero solo fight needs goals (owner 2026-12-05: every solo quest counts kills; test_quest_pull_browser.py)')
     for goal in q.get('goals', []):
-        if set(goal) != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not 0 < goal['count'] <= KILL_CAP:
-            out.append(f'goal {goal}: enemy, count 1..{KILL_CAP}, label, kind kill|collect')
+        if set(goal) - {'also'} != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not (isinstance(goal['count'], int) and goal['count'] > 0):
+            out.append(f'goal {goal}: enemy, count, label, kind kill|collect')
+        elif 'also' in goal and (goal['kind'] != 'collect' or not goal['also'] or goal['enemy'] in goal['also']):
+            out.append(f'goal {goal}: also lists the other enemies that carry the same item')
     gt = g.get('gather')
     if gt is not None:
         if gt.get('guarded') is not None and (not isinstance(gt['guarded'], bool) or not isinstance(gt.get('guard'), list) or not 1 <= len(gt['guard']) <= AMBUSH_MAX):
@@ -229,12 +264,12 @@ def check_shape(g):
     if es is not None:
         if not g.get('new') or e.get('type') != 'talk' or q.get('goals'):
             out.append('escort is a new talk quest without goals')
-        if set(es) != ESCORT_KEYS or set(es.get('msg', {})) != ESCORT_MSG:
+        if set(es) - {'stay'} != ESCORT_KEYS or es.get('stay') not in (None, True) or set(es.get('msg', {})) != ESCORT_MSG:
             out.append(f'escort needs exactly {sorted(ESCORT_KEYS)} and msg {sorted(ESCORT_MSG)}')
-        elif not 1 <= len(es['waves']) <= 3 or any(not isinstance(w, list) or not 1 <= len(w) <= AMBUSH_MAX for w in es['waves']):
-            out.append(f'escort.waves: 1..3 waves of 1..{AMBUSH_MAX} enemy keys (each wave is a road-ambush fight, AMBUSH_MAX in 300)')
-        elif q.get('d') == q.get('e'):
-            out.append('escort leads from quest.d to another quest.e')
+        elif not 1 <= len(es['waves']) <= 3 or any(not isinstance(w, list) or not 1 <= len(w) <= (GROUP_WAVE_MAX if e.get('size', 1) > 1 else AMBUSH_MAX) for w in es['waves']):
+            out.append(f'escort.waves: 1..3 waves of 1..{AMBUSH_MAX} enemy keys (each wave is a road-ambush fight, AMBUSH_MAX in 300; a group quest: up to {GROUP_WAVE_MAX})')
+        elif q.get('d') == q.get('e') and not es.get('stay'):
+            out.append('escort leads from quest.d to another quest.e (escort.stay: the waves come to one place)')
     return out
 
 
@@ -299,18 +334,23 @@ def world_links(zones, places):
 
 def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None):
     quests, xp, fights = {}, {}, {}
-    money = json.loads(QUEST_MONEY.read_text(encoding='utf-8'))['money']
+    numbers = classic_numbers()
+    entries = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     for k, g in sorted(game.items()):
-        value = g.get('xp')
-        if value is None and g.get('classic') in classic:
-            value = classic[g['classic']].get('xp')
+        value = numbers[str(g['classic'])]['xp'] if g.get('classic') else None
         d = {'need': g['need'], 'minLevel': g['minLevel']}
         if g.get('new'):
             d['new'] = True
         if g.get('classic'):
-            d['money'] = money[str(g['classic'])]
+            d['money'] = numbers[str(g['classic'])]['money']
         if g.get('quest'):
             d['quest'] = g['quest']
+            own = numbers.get(str(g.get('classic')), {})
+            drops = [own['needs'][i].get('drops', {}).get(str(entries[x['enemy']]['entry'])) if i is not None else None for x, i in zip(g['quest'].get('goals', []), goal_needs(g, own, entries))]
+            if any(c is not None and c < 100 for c in drops):  # the chance in % that a killed enemy gives the item (creature_loot_template)
+                own_drops = [own['needs'][i]['drops'] if i is not None and 'drops' in own['needs'][i] else {} for i in goal_needs(g, own, entries)]
+                d['quest'] = dict(g['quest'], goals=[dict(x, drops={e: c[str(entries[e]['entry'])] for e in [x['enemy'], *x['also']]}) if 'also' in x else x for x, c in zip(g['quest']['goals'], own_drops)])
+                d['quest'] = dict(d['quest'], goals=[dict(x, drop=c) if c is not None and c < 100 and 'also' not in x else x for x, c in zip(d['quest']['goals'], drops)])
         if g.get('enc'):
             fights[k] = {'new': True, 'enc': g['enc']} if g.get('new') else {'enc': g['enc']}
         if g.get('gather'):
@@ -320,11 +360,11 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         if per_quest and k in per_quest:
             d['loot'] = per_quest[k]
         quests[k] = d
-        if value:
+        if value is not None:  # 0 is a real Classic reward (657: the quest gives no experience)
             xp[k] = value
     # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
     # zones, places and roads: the whole world map, in zone order (the game has no other source of them).
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'links': links or [], 'quests': quests, 'order': list(game),
+    data = json.dumps({'v': 1, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'links': links or [], 'quests': quests, 'order': list(game),
                        'items': {str(i): items[i] for i in sorted(items or {})}}, ensure_ascii=False, separators=(',', ':'))
     # Fights belong to the engine (script-05/245-quest-fights.js builds them), so engine-only tests and simulators see the game's fights.
     fight_data = json.dumps({'enemies': enemies, 'fights': fights}, ensure_ascii=False, separators=(',', ':'))
@@ -335,6 +375,8 @@ def loot_kind(it):
     """Kind of a Classic reward item: gear, bag, buff, food, potion, recipe, misc, or a cut reason key."""
     inv = it.get('invType')
     use = ' '.join(e['text'] for e in it.get('effects', []) if e['kind'] == 'use')
+    if it.get('questItem'):
+        return 'quest'
     if inv in ('shirt', 'tabard'):
         return 'shirt'
     if inv in LOOT_SLOTS or inv in INV_SLOT:
@@ -511,11 +553,6 @@ def loot_report(game, classic, rewards, per_quest, items, cut):
     lines += ['', '## Вырезано по решениям владельца', '', '| Ключ | Предмет | Почему |', '|---|---|---|']
     for k, iid, why in cut:
         lines.append(f'| `{k}` | {rewards["items"][str(iid)]["name"]} ({iid}) | {why} |')
-    lines += ['', '## Отброшено экстрактором', '', 'Строки страниц вики, которые не стали предметом Classic: награды из других версий игры (Wowhead Classic их не знает), Season of Discovery, ссылки не на предмет.', '',
-              '| Ключ | Строка вики | Почему |', '|---|---|---|']
-    for k in sorted(game):
-        for d in rewards['quests'].get(str(game[k].get('classic')), {}).get('dropped', []):
-            lines.append(f'| `{k}` | {d["title"]} | {d["why"]} |')
     kinds = {}
     for d in items.values():
         kinds[d['kind']] = kinds.get(d['kind'], 0) + 1
@@ -525,14 +562,16 @@ def loot_report(game, classic, rewards, per_quest, items, cut):
 
 def report(zones, game, classic):
     REPORT.mkdir(parents=True, exist_ok=True)
+    numbers = classic_numbers()
     for z in ZONES:
         rows = sorted((g for g in game.values() if g['zone'] == z), key=lambda g: (classic.get(g.get('classic'), {}).get('level') or 0, g['k']))
         lines = [f'# Квестовая машина: {z}', '', 'Сгенерировано `scripts/build_quest_data.py --report` из `src/quests/zones/' + z + '.json` и снимка Classic `src/quests/classic/' + z + '.json`. Не править руками.', '',
                  '## Квесты в игре', '', '| Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |', '|---|---|---|---|---|---|']
         for g in rows:
             c = classic.get(g.get('classic'), {})
-            xp = g.get('xp') or c.get('xp') or '—'
-            lines.append(f'| `{g["k"]}`{" (возвращён)" if g.get("restore") else ""} | {c.get("title", "—")} | {c.get("level") or "—"} | {g["minLevel"] or "—"} | {", ".join(g["need"]) or "—"} | {xp} |')
+            own = numbers.get(str(g.get('classic')), {})
+            xp = own.get('—')
+            lines.append(f'| `{g["k"]}`{" (возвращён)" if g.get("restore") else ""} | {c.get("title", "—")} | {own.get("level", "—")} | {g["minLevel"] or "—"} | {", ".join(g["need"]) or "—"} | {xp} |')
         counts = {}
         lines += ['', '## Квесты Classic зоны и решения', '', '| Classic | Ур. | Решение | Ключ | Почему |', '|---|---|---|---|---|']
         for c in sorted(zones[z]['classic'], key=lambda c: (c.get('level') or 0, c['title'])):

@@ -240,6 +240,10 @@
     };
   }
 
+  /* The level of an enemy in the fight of a quest: the fight's level kept inside the Classic range of the creature (owner 2026-12-24: the quests
+     by the database — a quest is often higher than its enemies). An enemy without a Classic creature stands at the fight's level. */
+  function creatureLevel(key, lvl) { const c = creature(key); return c ? Math.max(c.minLevel, Math.min(c.maxLevel, level(lvl))) : level(lvl); }
+
   /* An enemy of the game at the level of its fight (STAT-01 E3, owner decision 2 to E3): health as the emulator (base of its unit
      class at the level x multiplier); outside its Classic level range damage and armor follow the base of the class from its
      nearest Classic level to the fight level (creature_template_classlevelstats: damage = (BaseDamage + BaseMeleeAttackPower / 14)
@@ -331,7 +335,7 @@
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
     spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
     armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
-    creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight, creatureSpellPoints: creatureSpellPoints,
+    creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight, creatureLevel: creatureLevel, creatureSpellPoints: creatureSpellPoints,
     PET_REGEN: PET_REGEN, HUNTER_PET_HAPPY: HUNTER_PET_HAPPY, pet: pet, petSummonLevel: petSummonLevel, petManaPerTurn: petManaPerTurn, petFocusPerTurn: petFocusPerTurn, petSpellRank: petSpellRank
   });
 })

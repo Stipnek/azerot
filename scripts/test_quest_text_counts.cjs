@@ -18,5 +18,5 @@ for (const [k, e] of Object.entries(B.ENCOUNTERS)) {
   }
 }
 assert.deepEqual(bad, [], 'Quest texts out of step with spawned enemies:\n' + bad.join('\n'));
-assert.equal(B.ENCOUNTERS.fargo.text, 'Два кобольда в тесной шахте');
+assert.deepEqual([...B.ENCOUNTERS.fargo.enemies], [], 'the Fargodeep Mine is explored (1.12), its guard is in the gather data');
 console.log('quest text counts: ok');

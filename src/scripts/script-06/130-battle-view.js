@@ -171,7 +171,7 @@ const SPR = {};
   function syncFoes() {
     if (st.enemies.length <= shownFoes) return;
     st.enemies.slice(shownFoes).forEach(function (e, j) {
-      if (st.foePair && e.slot == null) placePulled(e);
+      if ((st.foePair || e.totem) && e.slot == null) placePulled(e);
       const idx = foeSlotOf(e, shownFoes + j);
       $('tokens').insertAdjacentHTML('beforeend', tokHtml(e, foePos(idx)));
       bindTok(e);
@@ -215,7 +215,7 @@ const SPR = {};
     drawAggro();
   }
   function updateBoss() {
-    const boss = st.enemies.find(function (e) { return e.boss && e.hp > 0; }) || st.enemies.find(function (e) { return e.boss; });
+    const boss = st.enemies.find(function (e) { return e.boss && hpOf(e) > 0; }) || st.enemies.find(function (e) { return e.boss; });
     const el = $('bossbar');
     if (!boss) { el.classList.remove('on'); return; }
     el.classList.add('on');
@@ -227,9 +227,10 @@ const SPR = {};
     const skull = boss.level >= S.level + 10;
     $('bn-l').classList.toggle('skull', skull); $('bn-l').innerHTML = skull ? '' : '<b>' + esc(String(boss.level)) + '</b>'; $('bn-l').style.color = CON_COLOR[B.levelColor(S.level, boss.level)];
     $('bn-l').style.backgroundImage = skull ? 'url("' + ELITE_FRAME.skull + '")' : '';
-    $('bb-i').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%';
+    const hp = hpOf(boss); /* как полоски фигурок: на момент показанного удара */
+    $('bb-i').style.width = Math.max(0, hp / boss.maxHp * 100) + '%';
     $('bb-m').style.width = boss.maxMana ? Math.max(0, boss.mana / boss.maxMana * 100) + '%' : '0%';
-    $('bb-t').textContent = boss.dummyInf ? '∞' : (boss.hp > 0 ? boss.hp + ' / ' + boss.maxHp : 'Повержен');
+    $('bb-t').textContent = boss.dummyInf ? '∞' : (hp > 0 ? hp + ' / ' + boss.maxHp : 'Повержен');
     const ph = boss.phases.filter(function (p) { return !boss.flags[p.flag]; });
     $('bb-p').innerHTML = ph.map(function (p) { return '<u style="left: ' + (p.at * 100) + '%" title="' + esc(p.name) + '"></u>'; }).join('');
   }

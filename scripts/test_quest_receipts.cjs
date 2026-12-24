@@ -14,7 +14,7 @@ function fixture(key='kobold_camp',options={}){
  const tv={st:0},node={textContent:'',classList:{remove(){}}};
  const c={B,S:{hero,money:0,specs:{me:options.spec}},QUESTS:[q],DAY:86400000,PULL_COST:50,
  gameIcon:k=>'<i>'+k+'</i>',esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
- qIdx:k=>k===key?0:-1,qState:k=>hero.q[k]||0,questGoalsDone:()=>options.goals!==false,
+ qIdx:k=>k===key?0:-1,qState:k=>hero.q[k]||0,questKillsDone:()=>options.goals!==false,
  runQuestAction:()=>false,elwynnGatherCfg:()=>({key:'ef_bundle'}),questSound(){events.sounds++;},
  encOf:()=>({res:0}),qMoney:()=>40,giveXp:()=>{events.xp++;return {main:100,mainUp:0};},
  qStones:()=>6,tavOf:()=>tv,setQ:(k,v)=>{hero.q[k]=v;},qRepN:k=>hero.rep[k]||0,
@@ -67,7 +67,7 @@ assert.deepEqual({...vm.runInContext('cleanGear(S.hero)',f.c)},{back:2953,mainha
 const ids=Object.keys(D.items).map(Number);assert.ok(ids.length>100);
 for(const id of ids){const item=vm.runInContext('gearItems.find(i=>i.id==='+id+')',f.c);assert.ok(item&&item.classic&&/^[a-z0-9_]+$/.test(item.icon),id);assert.ok(fs.existsSync(require('node:path').join(__dirname,'..','src/assets/icons',item.icon+'.jpg')),item.icon);if(item.kind==='gear')assert.ok(item.slot&&item.label,id);}
 // potions are back for the two consumable slots (owner 2026-12-12, STAT-01 decision 16)
-assert.deepEqual([D.quests.ef_escape.loot.fixed,D.quests.wt_goods1.loot.fixed],[[[118,1]],[[929,5]]]);
+assert.deepEqual([D.quests.ef_escape.loot.fixed,D.quests.wt_goods1.loot.fixed],[[[118,5]],[[929,5]]]);
 for(const cut of [2575,3342])assert.equal(D.items[cut],undefined,'cut by the owner: '+cut);
 for(const q of Object.values(D.quests))if(q.loot){assert.ok(q.loot.choice.length!==1);for(const id of q.loot.choice.concat(q.loot.fixed.map(x=>x[0])))assert.ok(D.items[id],id);}
 assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes("else if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');"));

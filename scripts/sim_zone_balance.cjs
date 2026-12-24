@@ -27,7 +27,7 @@ function party(cls, spec, L, size, gear) {
   return out;
 }
 const goalList = (q, cap, solo) => { // prepareQuestEnemies: solo takes the kinds in turn, a group quest fills them in order
-  const left = q.goals.map(g => g.count), a = [];
+  const left = q.goals.map(g => g.foes), a = [];
   if (solo) for (let r = 0; a.length < cap && left.some(n => n > 0); r++) { const i = r % left.length; if (left[i] > 0) { a.push(q.goals[i].enemy); left[i]--; } }
   else q.goals.forEach((g, i) => { for (; left[i] > 0 && a.length < cap; left[i]--) a.push(g.enemy); });
   return a;
@@ -51,10 +51,10 @@ const arrive = {}, ground = {}; { const done = new Set(), all = G.quests.filter(
     const L = B.levelOf(xp), open = all.filter(q => !done.has(q.k) && q.need.every(n => done.has(n) || !all.some(x => x.k === n)) && (!q.minLevel || L >= q.minLevel)).sort((a, b) => B.ENCOUNTERS[a.k].level - B.ENCOUNTERS[b.k].level || a.k.localeCompare(b.k));
     if (!open.length) { // nothing is open yet: kill enemies of the own level up to the next quest's minLevel
       const next = Math.min(...all.filter(q => !done.has(q.k) && q.need.every(n => done.has(n) || !all.some(x => x.k === n))).map(q => q.minLevel || 0));
-      if (!Number.isFinite(next)) break; while (B.levelOf(xp) < next) { xp += B.mobXp(L, L); ground[next] = (ground[next] || 0) + 1; } continue;
+      if (!Number.isFinite(next)) break; while (B.levelOf(xp) < next) { xp += Math.round(B.mobXp(L, L) * B.XP_GAIN); ground[next] = (ground[next] || 0) + 1; } continue;
     }
     const q = open[0], e = B.ENCOUNTERS[q.k], give = enc => { xp += B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xp), main: true, fights: true }])[0].xp; };
-    arrive[q.k] = L; if (q.goals) q.goals.forEach(g => { for (let i = 0; i < g.count; i++) give(Object.assign({}, e, { kills: [{ elite: !!(e.elite && B.ENEMIES[g.enemy] && B.ENEMIES[g.enemy].boss) }] })); });
+    arrive[q.k] = L; if (q.goals) q.goals.forEach(g => { for (let i = 0; i < g.foes; i++) give(Object.assign({}, e, { kills: [{ level: B.foeLevel(e, g.enemy), elite: !!(e.elite && B.ENEMIES[g.enemy] && B.ENEMIES[g.enemy].boss) }] })); });
     give(e); done.add(q.k);
   }
 }

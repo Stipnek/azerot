@@ -23,7 +23,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 API = 'https://warcraft.wiki.gg/api.php'
 # Quest pages without an id on the wiki (checked by hand; Classic quest ids).
-ID_FIX = {'Rest and Relaxation': 2158, 'An Unwelcome Guest': 34}
+ID_FIX = {'Rest and Relaxation': 2158, 'An Unwelcome Guest': 34, 'Princess Must Die!': 88,
+          # Stranglethorn: the pages carry the id of the Cataclysm rework (or a copied one); the 1.12 ids are from quest_template of VMaNGOS.
+          'Supply and Demand': 575, 'Some Assembly Required': 577, 'Excelsior (quest)': 628, 'Bad Medicine': 204, 'Troll Witchery': 205,
+          "Krazek's Cookery": 210, 'Return to Corporal Kaleb': 622, 'Scaring Shaky': 606, 'Return to MacKinley': 607, 'Up to Snuff': 587,
+          'Keep An Eye Out': 576, "The Captain's Chest (quest)": 8551, 'Hemet Nesingwary (quest)': 5762}
+# Classic 1.12 quests that the zone page of the wiki does not list (found by their givers in the VMaNGOS 1.12 database): quest page titles.
+UNLISTED = {'duskwood': ['Awaiting Word'], 'stranglethorn': ['Hunting in Stranglethorn']}
 ZONES = {
     'elwynn': ('Elwynn Forest', 'Elwynn Forest (Classic) quests'),
     'westfall': ('Westfall', 'Westfall quests'),
@@ -147,6 +153,8 @@ def extract(zone, cache):
     zone_name, page = ZONES[zone]
     listing = fetch({'action': 'parse', 'page': page, 'prop': 'wikitext', 'redirects': 1}, cache, 'list-' + zone)
     rows = parse_list(listing['parse']['wikitext']['*'], zone_name)
+    rows += [{'title': t, 'listLevel': '', 'repeatable': False, 'giver': '', 'subzone': '', 'prereq': [], 'flags': '', 'class': '', 'race': '', 'faction': 'Alliance', 'zone': zone_name}
+             for t in UNLISTED.get(zone, [])]
     titles = sorted({r['title'] for r in rows})
     pages = {}
     for n in range(0, len(titles), 40):
@@ -171,7 +179,7 @@ def extract(zone, cache):
             continue
         if q['level'] is None and r['listLevel'].isdigit():
             q['level'] = int(r['listLevel'])
-        q['postClassic'] = q['postClassic'] or 'Patch 2.' in r['flags']
+        q['postClassic'] = r['title'] not in ID_FIX and (q['postClassic'] or 'Patch 2.' in r['flags'])  # a page with a corrected id is a 1.12 quest
         out.append(q)
     out.sort(key=lambda q: (q['level'] or 0, q['title']))
     data = {'zone': zone, 'source': API.replace('/api.php', '/wiki/') + page.replace(' ', '_'),

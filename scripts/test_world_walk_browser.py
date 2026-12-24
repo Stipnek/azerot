@@ -11,7 +11,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
-ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn']
 out = Path('test-results/world-walk'); out.mkdir(parents=True, exist_ok=True)
 def hero(zone, at):
     return {'id': 'ww-1', 'name': 'Странник', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'},
@@ -68,7 +68,7 @@ try:
         # skip: one press ends the whole trip, from the zone map and from the continent map
         pg = page(); enter(pg, hero('alterac', 'al_gallows')); choose(pg, 'elwynn'); pg.locator('#mapv [data-walkskip]').first.click(); pg.wait_for_timeout(500)
         assert pg.evaluate(SAVED) == ['elwynn', 'goldshire'], pg.evaluate(SAVED)
-        pg = page(); enter(pg, hero('hillsbrad', 'hb_nethander')); choose(pg, 'wetlands_route'); pg.locator('#wm-cap [data-walkskip]').click(timeout=30000); pg.wait_for_timeout(500)
+        pg = page(); enter(pg, hero('lochmodan', 'lm_gate')); choose(pg, 'wetlands_route'); pg.locator('#wm-cap [data-walkskip]').click(timeout=30000); pg.wait_for_timeout(500)
         assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'], pg.evaluate(SAVED)
         # ambush: the trip stops for the fight, then goes on to the chosen zone
         pg = page(); enter(pg, hero('elwynn', 'westbrook'), ambTest=True); choose(pg, 'westfall'); pg.locator('#battle:not([hidden])').wait_for(timeout=20000)

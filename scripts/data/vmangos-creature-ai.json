@@ -848,6 +848,210 @@
    "list": [],
    "events": []
   },
+  "121": {
+   "name": "Defias Pathstalker",
+   "unitClass": 1,
+   "spellListId": 1210,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7159,
+     "probability": 65,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 4,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 12101,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1866,
+        "dataint2": 1865,
+        "dataint3": 1867,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 12103,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      5,
+      25200,
+      39100
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 11972,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 12104,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "122": {
+   "name": "Defias Highwayman",
+   "unitClass": 1,
+   "spellListId": 1220,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 53,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 3,
+     "delayRepeatMin": 1,
+     "delayRepeatMax": 3,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 12201,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1866,
+        "dataint2": 1865,
+        "dataint3": 1867,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 12203,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
   "126": {
    "name": "Murloc Coastrunner",
    "unitClass": 1,
@@ -1254,6 +1458,23 @@
     }
    ],
    "weapon": true
+  },
+  "285": {
+   "name": "Murloc",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": [],
+   "weapon": true
+  },
+  "299": {
+   "name": "Young Wolf",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
   },
   "300": {
    "name": "Zzarc' Vul",
@@ -2206,6 +2427,28 @@
    ],
    "weapon": true
   },
+  "428": {
+   "name": "Dire Condor",
+   "unitClass": 1,
+   "spellListId": 4280,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5708,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 7,
+     "delayRepeatMax": 16,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
   "430": {
    "name": "Redridge Mystic",
    "unitClass": 8,
@@ -3089,6 +3332,104 @@
     }
    ],
    "weapon": true
+  },
+  "449": {
+   "name": "Defias Knuckleduster",
+   "unitClass": 1,
+   "spellListId": 4490,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 3391,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 12555,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 1,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 7,
+     "delayRepeatMax": 15,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 44902,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 5,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1866,
+        "dataint2": 1865,
+        "dataint3": 1867,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 44904,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
   },
   "454": {
    "name": "Young Goretusk",
@@ -4082,6 +4423,46 @@
    ],
    "weapon": true
   },
+  "547": {
+   "name": "Great Goretusk",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 54701,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 80,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6268,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
   "550": {
    "name": "Defias Messenger",
    "unitClass": 1,
@@ -4541,6 +4922,61 @@
    "offhand": true,
    "weapon": true
   },
+  "588": {
+   "name": "Bloodscalp Scout",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 58801,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      30,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 7798,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8599,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "589": {
    "name": "Defias Pillager",
    "unitClass": 8,
@@ -4864,6 +5300,61 @@
         "target_type": 0,
         "data_flags": 0,
         "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "597": {
+   "name": "Bloodscalp Berserker",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 59701,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      30,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8599,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 7798,
         "dataint2": 0,
         "dataint3": 0,
         "dataint4": 0
@@ -5894,6 +6385,441 @@
    ],
    "weapon": true
   },
+  "667": {
+   "name": "Skullsplitter Warrior",
+   "unitClass": 1,
+   "spellListId": 6670,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 11972,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 257,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 3148,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 5,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 23,
+     "delayRepeatMax": 26,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 66701,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "669": {
+   "name": "Skullsplitter Hunter",
+   "unitClass": 1,
+   "spellListId": 6690,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 3148,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 5,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 23,
+     "delayRepeatMax": 26,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 66901,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 3621,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 66902,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "674": {
+   "name": "Venture Co. Strip Miner",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 67401,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 67402,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      5,
+      30,
+      12000,
+      15000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7978,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "678": {
+   "name": "Mosh'Ogg Mauler",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 67801,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1925,
+        "dataint2": 1926,
+        "dataint3": 1927,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "680": {
+   "name": "Mosh'Ogg Lord",
+   "unitClass": 1,
+   "spellListId": 6800,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 9128,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 4,
+     "delayRepeatMin": 30,
+     "delayRepeatMax": 40,
+     "scriptId": 0
+    },
+    {
+     "spellId": 7093,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 3,
+     "delayInitialMax": 6,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 25,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 68001,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1925,
+        "dataint2": 1926,
+        "dataint3": 1927,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "681": {
+   "name": "Young Stranglethorn Tiger",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "682": {
+   "name": "Stranglethorn Tiger",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "683": {
+   "name": "Young Panther",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "684": {
+   "name": "Shadowmaw Panther",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "685": {
+   "name": "Stranglethorn Raptor",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "686": {
+   "name": "Lashtail Raptor",
+   "unitClass": 1,
+   "spellListId": 6860,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 6607,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 19,
+     "delayRepeatMax": 24,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "687": {
+   "name": "Jungle Stalker",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "689": {
+   "name": "Crystal Spine Basilisk",
+   "unitClass": 1,
+   "spellListId": 6890,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3635,
+     "probability": 75,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 5,
+     "delayRepeatMin": 16,
+     "delayRepeatMax": 16,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "691": {
+   "name": "Lesser Water Elemental",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
   "703": {
    "name": "Lieutenant Fangore",
    "unitClass": 1,
@@ -5903,6 +6829,245 @@
    "events": [
     {
      "id": 70301,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "728": {
+   "name": "Bhag'thera",
+   "unitClass": 1,
+   "spellListId": 7280,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3147,
+     "probability": 90,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 9,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 28,
+     "delayRepeatMax": 28,
+     "scriptId": 0
+    },
+    {
+     "spellId": 6016,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 32,
+     "delayRepeatMax": 32,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "729": {
+   "name": "Sin'Dall",
+   "unitClass": 1,
+   "spellListId": 7290,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5164,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 15,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "730": {
+   "name": "Tethis",
+   "unitClass": 1,
+   "spellListId": 7300,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3604,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 5,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 14,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "731": {
+   "name": "King Bangalash",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 73101,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      50,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8816,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "732": {
+   "name": "Murloc Lurker",
+   "unitClass": 1,
+   "spellListId": 7320,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 7159,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 6,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 6,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
+   "weapon": true
+  },
+  "736": {
+   "name": "Panther",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "756": {
+   "name": "Skullsplitter Panther",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "780": {
+   "name": "Skullsplitter Mystic",
+   "unitClass": 2,
+   "spellListId": 7800,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 4980,
+     "probability": 100,
+     "castTarget": 19,
+     "targetParam1": 0,
+     "targetParam2": 4980,
+     "castFlags": 0,
+     "delayInitialMin": 3,
+     "delayInitialMax": 6,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 11986,
+     "probability": 100,
+     "castTarget": 17,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 60,
+     "delayRepeatMax": 60,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9532,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 1,
+     "delayRepeatMax": 1,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 78001,
      "type": 2,
      "phaseMask": 0,
      "chance": 100,
@@ -6007,6 +7172,224 @@
    "events": [],
    "weapon": true
   },
+  "813": {
+   "name": "Colonel Kurzen",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 81301,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 81302,
+     "type": 0,
+     "phaseMask": 5,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      8000,
+      12000,
+      18000,
+      25000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 2,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8817,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 81303,
+     "type": 27,
+     "phaseMask": 3,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      8822,
+      1,
+      100,
+      100
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8818,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "818": {
+   "name": "Mai'Zoth",
+   "unitClass": 2,
+   "spellListId": 8180,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 8814,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 12,
+     "delayRepeatMax": 15,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 81801,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1925,
+        "dataint2": 1926,
+        "dataint3": 1927,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 81802,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      30,
+      6000,
+      12000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8398,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "819": {
    "name": "Servant of Ilgalar",
    "unitClass": 2,
@@ -6107,6 +7490,269 @@
     }
    ]
   },
+  "937": {
+   "name": "Kurzen Jungle Fighter",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 93701,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "938": {
+   "name": "Kurzen Commando",
+   "unitClass": 1,
+   "spellListId": 9380,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 2591,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 4,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 93801,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1000,
+      1000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 22766,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 93803,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7964,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "939": {
+   "name": "Kurzen Elite",
+   "unitClass": 1,
+   "spellListId": 9390,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 15496,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 11,
+     "delayRepeatMin": 8,
+     "delayRepeatMax": 26,
+     "scriptId": 0
+    },
+    {
+     "spellId": 17207,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 24,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 93903,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "941": {
+   "name": "Kurzen Headshrinker",
+   "unitClass": 2,
+   "spellListId": 9410,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7289,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 39,
+     "delayRepeatMax": 40,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9613,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 2,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 94101,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "949": {
    "name": "Carrion Recluse",
    "unitClass": 1,
@@ -6128,6 +7774,61 @@
     }
    ],
    "events": []
+  },
+  "978": {
+   "name": "Kurzen Subchief",
+   "unitClass": 2,
+   "spellListId": 9780,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 8053,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 11,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 30,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 97801,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
   },
   "1007": {
    "name": "Mosshide Gnoll",
@@ -6524,6 +8225,28 @@
    ],
    "weapon": true
   },
+  "1031": {
+   "name": "Crimson Ooze",
+   "unitClass": 1,
+   "spellListId": 10310,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3322,
+     "probability": 90,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 1,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 4,
+     "delayRepeatMax": 14,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
   "1032": {
    "name": "Black Ooze",
    "unitClass": 1,
@@ -6541,6 +8264,28 @@
      "delayInitialMax": 12,
      "delayRepeatMin": 7,
      "delayRepeatMax": 18,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "1033": {
+   "name": "Monstrous Ooze",
+   "unitClass": 1,
+   "spellListId": 10330,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3322,
+     "probability": 90,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 2,
+     "delayInitialMax": 4,
+     "delayRepeatMin": 4,
+     "delayRepeatMax": 13,
      "scriptId": 0
     }
    ],
@@ -7486,6 +9231,109 @@
    ],
    "weapon": true
   },
+  "1085": {
+   "name": "Elder Stranglethorn Tiger",
+   "unitClass": 1,
+   "spellListId": 10850,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 13443,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 31,
+     "delayRepeatMax": 31,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "1096": {
+   "name": "Venture Co. Geologist",
+   "unitClass": 2,
+   "spellListId": 10960,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 4979,
+     "probability": 100,
+     "castTarget": 17,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 10,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 184,
+     "probability": 100,
+     "castTarget": 19,
+     "targetParam1": 0,
+     "targetParam2": 184,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 24,
+     "delayRepeatMax": 38,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9532,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 2,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 109601,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "1109": {
    "name": "Fleshripper",
    "unitClass": 1,
@@ -7530,6 +9378,50 @@
    ],
    "events": [],
    "weapon": true
+  },
+  "1150": {
+   "name": "River Crocolisk",
+   "unitClass": 1,
+   "spellListId": 11500,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3604,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 3,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 12,
+     "delayRepeatMax": 24,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "1152": {
+   "name": "Snapjaw Crocolisk",
+   "unitClass": 1,
+   "spellListId": 11520,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3604,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 11,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 12,
+     "scriptId": 0
+    }
+   ],
+   "events": []
   },
   "1157": {
    "name": "Cursed Sailor",
@@ -8919,6 +10811,86 @@
     }
    ]
   },
+  "1192": {
+   "name": "Elder Mountain Boar",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 119201,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 30,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6268,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "1194": {
+   "name": "Mountain Buzzard",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 119401,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      7000,
+      14400,
+      35000,
+      42000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8014,
+        "datalong2": 32,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
   "1195": {
    "name": "Forest Lurker",
    "unitClass": 1,
@@ -9977,6 +11949,333 @@
    ],
    "weapon": true
   },
+  "1488": {
+   "name": "Zanzil Zombie",
+   "unitClass": 1,
+   "spellListId": 14880,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 7102,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 35,
+     "delayRepeatMin": 240,
+     "delayRepeatMax": 240,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "1492": {
+   "name": "Gorlash",
+   "unitClass": 1,
+   "spellListId": 14920,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5568,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 13,
+     "delayRepeatMin": 7,
+     "delayRepeatMax": 13,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "1511": {
+   "name": "Enraged Silverback Gorilla",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 151101,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      20,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8599,
+        "datalong2": 34,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "1514": {
+   "name": "Mokk the Savage",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 151401,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      20,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8599,
+        "datalong2": 34,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "1516": {
+   "name": "Konda",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 151601,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      20,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8599,
+        "datalong2": 34,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "1557": {
+   "name": "Elder Mistvale Gorilla",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "1561": {
+   "name": "Bloodsail Raider",
+   "unitClass": 1,
+   "spellListId": 15610,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6533,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 9,
+     "delayInitialMax": 11,
+     "delayRepeatMin": 18,
+     "delayRepeatMax": 31,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 156101,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 674,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 156103,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "1563": {
+   "name": "Bloodsail Swashbuckler",
+   "unitClass": 1,
+   "spellListId": 15630,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6713,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 10,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 22,
+     "delayRepeatMax": 26,
+     "scriptId": 0
+    },
+    {
+     "spellId": 1768,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 11,
+     "delayRepeatMin": 12,
+     "delayRepeatMax": 16,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 156303,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "1693": {
    "name": "Loch Crocolisk",
    "unitClass": 1,
@@ -10102,6 +12401,92 @@
    "aiName": "",
    "list": [],
    "events": []
+  },
+  "1907": {
+   "name": "Naga Explorer",
+   "unitClass": 1,
+   "spellListId": 19070,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6548,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 18,
+     "delayRepeatMax": 28,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 190701,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7165,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 190702,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
   },
   "2089": {
    "name": "Giant Wetlands Crocolisk",
@@ -12135,11 +14520,2421 @@
    "list": [],
    "events": []
   },
+  "2535": {
+   "name": "Maury \"Club Foot\" Wilkins",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "2536": {
+   "name": "Jon-Jon the Crow",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "2537": {
+   "name": "Chucky \"Ten Thumbs\"",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "2545": {
+   "name": "\"Pretty Boy\" Duncan",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 254501,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2546": {
+   "name": "Fleet Master Firallon",
+   "unitClass": 1,
+   "spellListId": 25460,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6192,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 0,
+     "delayInitialMax": 1,
+     "delayRepeatMin": 1,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 254601,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "2548": {
+   "name": "Captain Keelhaul",
+   "unitClass": 1,
+   "spellListId": 25480,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7896,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 35,
+     "scriptId": 0
+    },
+    {
+     "spellId": 13730,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 4,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 25,
+     "scriptId": 0
+    },
+    {
+     "spellId": 6660,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 254801,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2550": {
+   "name": "Captain Stillwater",
+   "unitClass": 2,
+   "spellListId": 25500,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6146,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 4,
+     "delayRepeatMin": 9,
+     "delayRepeatMax": 14,
+     "scriptId": 0
+    },
+    {
+     "spellId": 8439,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 1,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 10,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 255001,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2554": {
+   "name": "Witherbark Axe Thrower",
+   "unitClass": 1,
+   "spellListId": 25540,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 4974,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 10,
+     "delayInitialMax": 26,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 7,
+     "scriptId": 0
+    },
+    {
+     "spellId": 10277,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 1,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 255401,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "2555": {
+   "name": "Witherbark Witch Doctor",
+   "unitClass": 2,
+   "spellListId": 25550,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 5605,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 15,
+     "delayRepeatMin": 80,
+     "delayRepeatMax": 93,
+     "scriptId": 0
+    },
+    {
+     "spellId": 8190,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 16,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 23,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 255503,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2557": {
+   "name": "Witherbark Shadow Hunter",
+   "unitClass": 2,
+   "spellListId": 25570,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 992,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 0,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 39,
+     "scriptId": 0
+    },
+    {
+     "spellId": 7646,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 1,
+     "delayInitialMax": 11,
+     "delayRepeatMin": 48,
+     "delayRepeatMax": 60,
+     "scriptId": 0
+    },
+    {
+     "spellId": 6726,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 11,
+     "delayInitialMax": 11,
+     "delayRepeatMin": 30,
+     "delayRepeatMax": 36,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 255704,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2569": {
+   "name": "Boulderfist Mauler",
+   "unitClass": 1,
+   "spellListId": 25690,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 4955,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 11,
+     "delayInitialMax": 20,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 45,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 256901,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 5,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1925,
+        "dataint2": 1926,
+        "dataint3": 1927,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "2570": {
+   "name": "Boulderfist Shaman",
+   "unitClass": 2,
+   "spellListId": 25700,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 959,
+     "probability": 100,
+     "castTarget": 17,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 5,
+     "delayRepeatMin": 10,
+     "delayRepeatMax": 10,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9532,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 257001,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      45,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6364,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 257002,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 5,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1925,
+        "dataint2": 1926,
+        "dataint3": 1927,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2571": {
+   "name": "Boulderfist Lord",
+   "unitClass": 1,
+   "spellListId": 25710,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 8258,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 242,
+     "delayRepeatMax": 250,
+     "scriptId": 0
+    },
+    {
+     "spellId": 4955,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 11,
+     "delayInitialMax": 17,
+     "delayRepeatMin": 21,
+     "delayRepeatMax": 37,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
+   "weapon": true
+  },
+  "2572": {
+   "name": "Drywhisker Kobold",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 257201,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      30,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2574": {
+   "name": "Drywhisker Digger",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 257401,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 257402,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      2500,
+      6100,
+      179800,
+      180400
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7164,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 257403,
+     "type": 9,
+     "phaseMask": 5,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      5,
+      6100,
+      15400
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8380,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 257404,
+     "type": 24,
+     "phaseMask": 5,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      8380,
+      5,
+      5000,
+      5000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 257405,
+     "type": 28,
+     "phaseMask": 3,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      8380,
+      1,
+      5000,
+      5000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 2,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 257406,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 257407,
+     "type": 7,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2577": {
+   "name": "Dark Iron Shadowcaster",
+   "unitClass": 8,
+   "spellListId": 25770,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 2941,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 18,
+     "delayRepeatMax": 30,
+     "scriptId": 0
+    },
+    {
+     "spellId": 20816,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 257701,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2586": {
+   "name": "Syndicate Highwayman",
+   "unitClass": 1,
+   "spellListId": 25860,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 2591,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 3,
+     "delayRepeatMin": 4,
+     "delayRepeatMax": 7,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 258601,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 22766,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 258602,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 14,
+        "datalong": 22766,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 258604,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2588": {
+   "name": "Syndicate Prowler",
+   "unitClass": 1,
+   "spellListId": 25880,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 14873,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 4,
+     "delayInitialMax": 14,
+     "delayRepeatMin": 22,
+     "delayRepeatMax": 41,
+     "scriptId": 0
+    },
+    {
+     "spellId": 6713,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 8,
+     "delayInitialMax": 15,
+     "delayRepeatMin": 20,
+     "delayRepeatMax": 36,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 258801,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 22766,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 258802,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 14,
+        "datalong": 22766,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 258805,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2589": {
+   "name": "Syndicate Mercenary",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 258901,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "2590": {
+   "name": "Syndicate Conjuror",
+   "unitClass": 8,
+   "spellListId": 25900,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 15970,
+     "probability": 100,
+     "castTarget": 5,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 21,
+     "delayRepeatMin": 18,
+     "delayRepeatMax": 36,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9613,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 259001,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 259002,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 50,
+     "flags": 1,
+     "params": [
+      3000,
+      3000,
+      300000,
+      300000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 25085,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 259003,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1000,
+      1000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 12746,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2591": {
+   "name": "Syndicate Magus",
+   "unitClass": 8,
+   "spellListId": 25910,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 9672,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 2,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 259101,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 259102,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1000,
+      1000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 12544,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2595": {
+   "name": "Daggerspine Raider",
+   "unitClass": 1,
+   "spellListId": 25950,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6533,
+     "probability": 100,
+     "castTarget": 4,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 12,
+     "delayInitialMax": 15,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 34,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 259502,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2596": {
+   "name": "Daggerspine Sorceress",
+   "unitClass": 8,
+   "spellListId": 25960,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 20824,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 259601,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      50,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8134,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 259602,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2597": {
+   "name": "Lord Falconcrest",
+   "unitClass": 1,
+   "spellListId": 25970,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 6192,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 1,
+     "delayRepeatMax": 8,
+     "scriptId": 0
+    },
+    {
+     "spellId": 6713,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 4,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 36,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
+   "offhand": true,
+   "weapon": true
+  },
+  "2599": {
+   "name": "Otto",
+   "unitClass": 1,
+   "spellListId": 25990,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6253,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 9,
+     "delayInitialMax": 15,
+     "delayRepeatMin": 8,
+     "delayRepeatMax": 23,
+     "scriptId": 0
+    },
+    {
+     "spellId": 12555,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 10,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 259904,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2611": {
+   "name": "Fozruk",
+   "unitClass": 1,
+   "spellListId": 26110,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 6524,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 12,
+     "delayInitialMax": 16,
+     "delayRepeatMin": 23,
+     "delayRepeatMax": 31,
+     "scriptId": 0
+    },
+    {
+     "spellId": 5568,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 5,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 10,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "2618": {
+   "name": "Hammerfall Peon",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": [],
+   "weapon": true
+  },
+  "2619": {
+   "name": "Hammerfall Grunt",
+   "unitClass": 1,
+   "spellListId": 26190,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 3427,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 8,
+     "delayInitialMax": 15,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 34,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 261902,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 5,
+     "params": [
+      30,
+      0,
+      16100,
+      39000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 3019,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1191,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2624": {
+   "name": "Gazban",
+   "unitClass": 8,
+   "spellListId": 26240,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 5403,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 7,
+     "delayRepeatMax": 15,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 262401,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      90,
+      10,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 5402,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1113,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 262402,
+     "type": 0,
+     "phaseMask": 1,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1000,
+      1000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 5404,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2635": {
+   "name": "Elder Saltwater Crocolisk",
+   "unitClass": 1,
+   "spellListId": 26350,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3604,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 3,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 13,
+     "delayRepeatMax": 24,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "2714": {
+   "name": "Forsaken Courier",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": [],
+   "weapon": true
+  },
+  "2721": {
+   "name": "Forsaken Bodyguard",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": [],
+   "weapon": true
+  },
+  "2733": {
+   "name": "Apothecary Jorell",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 273301,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 895,
+        "dataint2": 896,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2764": {
+   "name": "Sleeby",
+   "unitClass": 2,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 276401,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 812,
+        "dataint2": 814,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 276402,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2765": {
+   "name": "Znort",
+   "unitClass": 1,
+   "spellListId": 27650,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 845,
+     "probability": 60,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 5,
+     "delayRepeatMin": 5,
+     "delayRepeatMax": 10,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 276501,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 808,
+        "dataint2": 812,
+        "dataint3": 815,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 276503,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "2776": {
+   "name": "Vengeful Surge",
+   "unitClass": 1,
+   "spellListId": 27760,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 14907,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 25,
+     "delayRepeatMax": 32,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "2783": {
+   "name": "Marez Cowl",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 278301,
+     "type": 1,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1000,
+      1000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 12380,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 278302,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "2793": {
+   "name": "Kor'gresh Coldrage",
+   "unitClass": 2,
+   "spellListId": 27930,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 865,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 48,
+     "delayRepeatMax": 53,
+     "scriptId": 0
+    },
+    {
+     "spellId": 4320,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 1,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 48,
+     "delayRepeatMax": 55,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 279301,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 30,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1925,
+        "dataint2": 1926,
+        "dataint3": 1927,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
   "3450": {
    "name": "Defias Companion",
    "unitClass": 1,
    "spellListId": 0,
    "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "3560": {
+   "name": "Healing Ward",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "TotemAI",
+   "totemSpell": 5608,
+   "list": [],
+   "events": []
+  },
+  "3903": {
+   "name": "Searing Totem III",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "totemSpell": 6351,
    "list": [],
    "events": []
   },
@@ -12259,6 +17054,15 @@
     }
    ],
    "weapon": true
+  },
+  "5929": {
+   "name": "Magma Totem",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "totemSpell": 8188,
+   "list": [],
+   "events": []
   },
   "8996": {
    "name": "Voidwalker Minion",

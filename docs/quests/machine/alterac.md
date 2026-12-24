@@ -6,16 +6,16 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `al_letter` | Encrypted Letter (Hillsbrad Foothills) | 34 | 30 | — | 1550 |
-| `al_plans` | Foreboding Plans (quest) | 34 | 27 | — | 1350 |
-| `al_bounty` | Crushridge Bounty | 36 | 30 | — | 3500 |
-| `al_rings` | Noble Deaths | 36 | 27 | al_plans | 2800 |
-| `al_contract` | Assassin's Contract (quest) | 38 | 30 | — | 700 |
-| `al_tomes` | Preserving Knowledge | 38 | 22 | — | 3550 |
-| `al_baron` | Baron's Demise | 40 | 30 | al_contract | 3900 |
-| `al_council` | Dark Council | 40 | 30 | al_letter | 4350 |
-| `al_parchment` | The Ensorcelled Parchment | 40 | 31 | — | 775 |
-| `al_warmongers` | Crushridge Warmongers | 40 | 30 | al_bounty | 4700 |
+| `al_letter` | Encrypted Letter (Hillsbrad Foothills) | 34 | 30 | — | None |
+| `al_plans` | Foreboding Plans (quest) | 34 | 26 | — | None |
+| `al_bounty` | Crushridge Bounty | 36 | 30 | — | None |
+| `al_rings` | Noble Deaths | 36 | 26 | al_plans | None |
+| `al_contract` | Assassin's Contract (quest) | 38 | 30 | — | None |
+| `al_tomes` | Preserving Knowledge | 38 | 20 | — | None |
+| `al_baron` | Baron's Demise | 40 | 30 | al_contract | None |
+| `al_council` | Dark Council | 40 | 30 | al_letter | None |
+| `al_parchment` | The Ensorcelled Parchment | 40 | 30 | — | None |
+| `al_warmongers` | Crushridge Warmongers | 40 | 30 | al_bounty | None |
 
 ## Квесты Classic зоны и решения
 
@@ -37,8 +37,8 @@
 | Letter to Stormpike (514) | 34 | не нужен | — | сдаётся в Стальгорне — беготня по столице |
 | Crushridge Bounty (500) | 36 | в игре | `al_bounty` |  |
 | Noble Deaths (512) | 36 | в игре | `al_rings` |  |
-| Ansirem's Key (603) | 37 | позже | — | цепочка из Тернистой долины |
-| Magical Analysis (602) | 37 | позже | — | Тернистая долина (Пиратская Бухта) |
+| Ansirem's Key (603) | 37 | в игре | `st_anskey` |  |
+| Magical Analysis (602) | 37 | в игре | `st_analysis` |  |
 | Assassin's Contract (quest) (522) | 38 | в игре | `al_contract` |  |
 | Preserving Knowledge (540) | 38 | в игре | `al_tomes` |  |
 | Return to Milton (542) | 38 | не нужен | — | сдаётся в Штормграде — беготня по столице |
@@ -61,4 +61,4 @@
 | Khadgar (quest) (9829) | 70 | не нужен | — | после Classic 1.12 (Burning Crusade или Season of Discovery) |
 | The New Directive (9860) | 70 | не нужен | — | после Classic 1.12 (Burning Crusade или Season of Discovery) |
 
-Итого: классовый (D24) 1, не нужен 26, в игре 10, позже 2.
+Итого: классовый (D24) 1, не нужен 26, в игре 12.

@@ -6,38 +6,38 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `wt_delivery` | Daily Delivery | 21 | 18 | — | 830 |
-| `wt_gauntlet` | The Algaz Gauntlet | 21 | 19 | — | 1250 |
-| `wt_greenwarden` | The Greenwarden | 21 | 20 | — | 825 |
-| `wt_paws` | Tramping Paws | 21 | 20 | wt_greenwarden | 1250 |
-| `wt_claws` | Claws from the Deep | 22 | 17 | — | 1400 |
-| `wt_young` | Young Crocolisk Skins | 22 | 18 | — | 1750 |
-| `wt_flint` | Fire Taboo | 23 | 20 | wt_paws | 1850 |
-| `wt_ooze` | Digging Through the Ooze | 24 | 19 | — | 2400 |
-| `wt_ormer1` | Ormer's Revenge | 24 | 22 | — | 1950 |
-| `wt_team1` | In Search of The Excavation Team | 24 | 21 | — | 975 |
-| `wt_team2` | In Search of The Excavation Team (2) | 24 | 21 | wt_team1 | 490 |
-| `wt_dunmodr` | Fall of Dun Modr | 25 | 25 | — | 1000 |
-| `wt_goods1` | Reclaiming Goods | 25 | 20 | wt_claws | 1300 |
-| `wt_goods2` | The Search Continues | 25 | 20 | wt_goods1 | 1300 |
-| `wt_goods3` | Search More Hovels | 25 | 20 | wt_goods2 | 1300 |
-| `wt_goods4` | Return the Statuette | 25 | 20 | wt_goods3 | 1400 |
-| `wt_banners` | War Banners | 26 | 23 | wt_report | 2300 |
-| `wt_blisters` | Blisters on The Land | 26 | 20 | wt_flint | 2650 |
-| `wt_gambit` | Nek'rosh's Gambit | 26 | 23 | wt_banners | 1900 |
-| `wt_giant` | Apprentice's Duties | 26 | 18 | — | 2100 |
-| `wt_nekrosh` | Defeat Nek'rosh | 26 | 23 | wt_gambit | 2550 |
-| `wt_report` | Report to Captain Stoutfist | 26 | 23 | — | 230 |
-| `wt_ormer2` | Ormer's Revenge (2) | 27 | 22 | wt_ormer1 | 2200 |
-| `wt_past` | Uncovering the Past | 28 | 25 | — | 2300 |
-| `wt_ormer3` | Ormer's Revenge (3) | 29 | 22 | wt_ormer2 | 2950 |
-| `wt_crew` | The Cursed Crew (Classic) | 30 | 22 | — | 1750 |
-| `wt_curse` | Lifting the Curse (Classic) | 30 | 22 | wt_crew | 1200 |
-| `wt_ironwar` | The Dark Iron War | 30 | 25 | — | 2450 |
-| `wt_paleth` | The Eye of Paleth (Classic) | 30 | 24 | wt_curse | 1200 |
-| `wt_grim` | A Grim Task | 31 | 26 | — | 3350 |
-| `wt_thandol1` | The Thandol Span | 31 | 28 | — | 2550 |
-| `wt_thandol2` | The Thandol Span (2) | 31 | 28 | wt_thandol1 | 2550 |
+| `wt_delivery` | Daily Delivery | 21 | 18 | — | None |
+| `wt_gauntlet` | The Algaz Gauntlet | 21 | 19 | — | None |
+| `wt_greenwarden` | The Greenwarden | 21 | 20 | — | None |
+| `wt_paws` | Tramping Paws | 21 | 20 | wt_greenwarden | None |
+| `wt_claws` | Claws from the Deep | 22 | 20 | — | None |
+| `wt_young` | Young Crocolisk Skins | 22 | 18 | — | None |
+| `wt_flint` | Fire Taboo | 23 | 20 | wt_paws | None |
+| `wt_ooze` | Digging Through the Ooze | 24 | 19 | — | None |
+| `wt_ormer1` | Ormer's Revenge | 24 | 22 | — | None |
+| `wt_team1` | In Search of The Excavation Team | 24 | 21 | — | None |
+| `wt_team2` | In Search of The Excavation Team (2) | 24 | 21 | wt_team1 | None |
+| `wt_dunmodr` | Fall of Dun Modr | 25 | 25 | — | None |
+| `wt_goods1` | Reclaiming Goods | 25 | 20 | wt_claws | None |
+| `wt_goods2` | The Search Continues | 25 | 20 | wt_goods1 | None |
+| `wt_goods3` | Search More Hovels | 25 | 20 | wt_goods2 | None |
+| `wt_goods4` | Return the Statuette | 25 | 20 | wt_goods3 | None |
+| `wt_banners` | War Banners | 28 | 23 | wt_report | None |
+| `wt_blisters` | Blisters on The Land | 26 | 20 | wt_flint | None |
+| `wt_gambit` | Nek'rosh's Gambit | 31 | 23 | wt_banners | None |
+| `wt_giant` | Apprentice's Duties | 26 | 18 | wt_young | None |
+| `wt_nekrosh` | Defeat Nek'rosh | 32 | 23 | wt_gambit | None |
+| `wt_report` | Report to Captain Stoutfist | 28 | 23 | — | None |
+| `wt_ormer2` | Ormer's Revenge (2) | 27 | 22 | wt_ormer1 | None |
+| `wt_past` | Uncovering the Past | 28 | 25 | — | None |
+| `wt_ormer3` | Ormer's Revenge (3) | 29 | 22 | wt_ormer2 | None |
+| `wt_crew` | The Cursed Crew (Classic) | 29 | 22 | — | None |
+| `wt_curse` | Lifting the Curse (Classic) | 30 | 22 | wt_crew | None |
+| `wt_ironwar` | The Dark Iron War | 30 | 25 | — | None |
+| `wt_paleth` | The Eye of Paleth (Classic) | 30 | 22 | wt_curse | None |
+| `wt_grim` | A Grim Task | 34 | 26 | — | None |
+| `wt_thandol1` | The Thandol Span | 31 | 28 | — | None |
+| `wt_thandol2` | The Thandol Span (2) | 31 | 28 | wt_thandol1 | None |
 
 ## Квесты Classic зоны и решения
 
@@ -79,13 +79,13 @@
 | The Dark Iron War (303) | 30 | в игре | `wt_ironwar` |  |
 | The Eye of Paleth (Classic) (292) | 30 | в игре | `wt_paleth` |  |
 | A Grim Task (304) | 31 | в игре | `wt_grim` |  |
-| Plea To The Alliance (634) | 31 | позже | — | Нагорье Арати |
+| Plea To The Alliance (634) | 31 | в игре | `ar_plea` |  |
 | The Thandol Span (631) | 31 | в игре | `wt_thandol1` |  |
 | The Thandol Span (2) (632) | 31 | в игре | `wt_thandol2` |  |
-| The Thandol Span (3) (633) | 31 | позже | — | Нагорье Арати |
-| The Missing Diplomat (10) (1248) | 33 | позже | — | цепочка из Штормграда («Пропавший дипломат») |
-| The Missing Diplomat (11) (1249) | 33 | позже | — | цепочка «Пропавший дипломат» |
-| The Missing Diplomat (12) (1250) | 33 | позже | — | цепочка «Пропавший дипломат» |
+| The Thandol Span (3) (633) | 31 | в игре | `ar_cache` |  |
+| The Missing Diplomat (10) (1248) | 33 | позже | — | выдаётся в Штормграде («Пропавший дипломат») |
+| The Missing Diplomat (11) (1249) | 33 | позже | — | Тапок убегает к воротам и сдаётся при 20% здоровья: побега на время и сдачи в машине нет |
+| The Missing Diplomat (12) (1250) | 33 | позже | — | открывается после 1249 |
 | The Missing Diplomat (13) (1264) | 33 | позже | — | Пылевые топи |
 | James Hyal (2) (1302) | 35 | позже | — | Пылевые топи |
 | James Hyal (quest) (1301) | 35 | позже | — | Пылевые топи |
@@ -94,4 +94,4 @@
 | No Good Deed Goes Unpunished (85453) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Scale of the Dragon Lord (85446) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 
-Итого: не нужен 6, в игре 32, позже 12.
+Итого: не нужен 6, в игре 34, позже 10.

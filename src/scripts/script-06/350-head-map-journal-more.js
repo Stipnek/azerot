@@ -71,6 +71,7 @@
     const C = GATHER[S.qsel];
     if (!C || !S.hero || S.hub) return;
     const s = qState(C.key), go = $('q-go'), jd = $('jd');
+    if ($('q-fight') && s === 1 && questKillsDone(QUESTS[qIdx(C.key)])) $('q-fight').textContent = C.nodes.some(function (n) { return n.at === S.hero.at; }) ? 'Собрать' : C.msg.toPlace;
     if (go && s === 0) go.textContent = 'Принять квест';
     if (go && s === 1) go.textContent = C.nodes.some(function (n) { return (n.at || C.place) === S.hero.at; }) ? 'Собрать' : C.msg.toPlace;
     if ((s === 1 || s === 2) && jd && !$('az-gather-progress')) {
@@ -98,7 +99,7 @@
     const xp = B.xpFor(S.level, questRewardEncounter(k)), cu = qMoney(k);
 
     const one = q.t === q.d && e.type === 'talk';
-    const takeBtn = q.drop ? '<p class="hint">Этот квест начинается с предмета: график выпадает с гноллов Риверпо при выполнении «' + esc(encOf(q.drop).name) + '».</p>' : '<div class="row"><button class="go" id="q-take">Принять квест</button></div>';
+    const takeBtn = q.drop ? '<p class="hint">Этот квест начинается с предмета: график выпадает с гноллов из стаи Речной Лапы при выполнении «' + esc(encOf(q.drop).name) + '».</p>' : '<div class="row"><button class="go" id="q-take">Принять квест</button></div>';
     let btns = '';
     if (!open) { const miss = (q.need || []).find(function (nk) { return !qDone(nk); }); btns = '<p class="hint">Откроется, когда сдашь «' + esc(miss ? encOf(miss).name : '') + '».</p>'; }
     else if (e.type === 'talk') btns = s === 3 ? '' : s === 2 ? '<div class="row"><button class="go" id="q-turn">Сдать квест</button></div>' : one || s === 1 ? '<div class="row"><button class="go" id="q-go">' + esc(one ? (e.verb || 'Поговорить') : 'Выполнять') + '</button></div>' : takeBtn;
@@ -106,7 +107,7 @@
     else if (s === 2) btns = '<div class="row"><button class="go" id="q-turn">Сдать квест</button></div>';
     else btns = '<div class="row">' + (solo ? '' : '<button class="btn" id="q-party">Сменить состав</button>') + '<button class="go" id="q-fight">' + (s === 3 ? 'Бой ещё раз' : 'Выполнять') + '</button></div>';
     const tn = esc(pnz(q.t)) + (q.npc ? ', ' + esc(q.npc) : '');
-    const where = q.drop ? '<p class="hint qw"><b>!</b> Выпадает: гноллы Риверпо, ' + esc(PLACES[q.t].name) + '<br><b>?</b> Сдать: ' + esc(PLACES[q.e || q.t].name) + (q.npc ? ', ' + esc(q.npc) : '') + '</p>' : q.t === q.d ? '<p class="hint qw"><b>!</b> Где: ' + tn + '</p>'
+    const where = q.drop ? '<p class="hint qw"><b>!</b> Выпадает: гноллы из стаи Речной Лапы, ' + esc(PLACES[q.t].name) + '<br><b>?</b> Сдать: ' + esc(PLACES[q.e || q.t].name) + (q.npc ? ', ' + esc(q.npc) : '') + '</p>' : q.t === q.d ? '<p class="hint qw"><b>!</b> Где: ' + tn + '</p>'
       : '<p class="hint qw"><b>!</b> Взять: ' + tn + '<br><b>' + gameIcon('fight') + '</b> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><b>?</b> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
     $('jd').innerHTML = '<h3>' + esc(e.name) + lvBadge(e.level, e.elite) + '</h3>' +
       '<p class="hint">' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Можно проходить снова после сдачи · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + Q_WORD[s] + '</p>' + where +

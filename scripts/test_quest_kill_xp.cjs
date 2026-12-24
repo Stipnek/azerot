@@ -11,16 +11,29 @@ function fn(name) {
   for (let i = source.indexOf('{', start); i < source.length; i++) { if (source[i] === '{') depth++; if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1); }
   throw new Error('Unclosed ' + name);
 }
-const names = ['questProgress', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
+const names = ['questGoalFoes', 'questGoalDrop', 'questGoalFoe', 'questGoalHits', 'questFoesLeft', 'questProgress', 'questKillsDone', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
 function ctx(quest) {
   const given = [];
-  const c = vm.createContext({ B, S: { hero: { qprog: {} } }, QUESTS: [quest], qIdx: () => 0, given,
+  const c = vm.createContext({ B, S: { hero: { qprog: {} } }, QUESTS: [quest], qIdx: () => 0, given, GATHER: {}, elwynnGatherHave: () => 0,
     giveXp: e => { given.push(B.xpFor(10, e)); return { main: 0 }; }, syncLevel: () => {}, save: () => true });
   vm.runInContext(names.map(fn).join('\n'), c);
   return c;
 }
 const quest = { k: 'wf_pie', goals: [{ enemy: 'youngGoretusk', count: 2, label: 'x', kind: 'kill' }] };
-const lvl = B.ENCOUNTERS.wf_pie.level, one = B.mobXp(10, lvl, false);
+const lvl = B.ENCOUNTERS.wf_pie.level, one = Math.round(B.mobXp(10, lvl, false) * B.XP_GAIN);
+{ // escort waves and guards (an exact list) fight at their own Classic levels, a random road ambush at the hero's level
+  const e = own => ({ room: true, type: 'solo', size: 1, level: 50, ownLevels: own, enemies: ['ar_raider', 'ar_sorceress'] });
+  assert.deepEqual(e(true).enemies.map(k => B.foeLevel(e(true), k)), [39, 40]);
+  assert.deepEqual(e(false).enemies.map(k => B.foeLevel(e(false), k)), [50, 50]);
+}
+{ // a fight and a pick-up in one quest (204, 604): the quest is done only when both are
+  const c = ctx(quest), dead = () => ({ questK: 'wf_pie', enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }] });
+  Object.assign(c, { GATHER: { wf_pie: { count: 1 } }, state: dead() });
+  assert.equal(vm.runInContext('questFinishKills(state)', c), false, 'the item is still missing');
+  assert.equal(vm.runInContext('questKillsDone(QUESTS[0])', c), true, 'the fights are over');
+  c.elwynnGatherHave = () => 1;
+  assert.equal(vm.runInContext('questGoalsDone(QUESTS[0])', c), true);
+}
 { // pull path (questK): 2 goal kills + 1 pulled extra, all give XP; goal progress stops at the count
   const c = ctx(quest);
   const state = { questK: 'wf_pie', enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0, pulled: true }, { key: 'youngGoretusk', hp: 5 }, { key: 'dummy_src', hp: 0, ghost: true }] };
@@ -28,6 +41,22 @@ const lvl = B.ENCOUNTERS.wf_pie.level, one = B.mobXp(10, lvl, false);
   assert.deepEqual([...c.given], [3 * one], 'three kills, the ghost and the living enemy give nothing');
   assert.deepEqual([...c.S.hero.qprog.wf_pie], [2]);
   vm.runInContext('questFinishKills(state)', c); assert.equal(c.given.length, 1, 'counted once');
+}
+{ // an item drops with its Classic chance: a kill without it gives experience but no progress; two items of one enemy roll apart
+  const two = { k: 'wf_pie', goals: [{ enemy: 'youngGoretusk', count: 5, label: 'a', kind: 'collect', drop: 40 }, { enemy: 'youngGoretusk', count: 6, label: 'b', kind: 'collect', drop: 80 }] };
+  const c = ctx(two), rolls = [0.39, 0.5, 0.41, 0.81]; c.Math = Object.assign(Object.create(Math), { random: () => rolls.shift() });
+  c.state = { questK: 'wf_pie', enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }] };
+  assert.equal(vm.runInContext('questFinishKills(state)', c), false);
+  assert.deepEqual([...c.S.hero.qprog.wf_pie].map(x => x || 0), [1, 1]); assert.deepEqual([...c.given], [2 * one]);
+  assert.equal(vm.runInContext('questFoesLeft(QUESTS[0].goals[0],1)', c), 10, 'four more at 40%: ten enemies on average');
+  assert.equal(vm.runInContext('questFoesLeft({enemy:"youngGoretusk",count:3},1)', c), 2);
+}
+{ // one item, several kinds of enemies (470): any kind counts with its own chance
+  const c = ctx({ k: 'wf_pie', goals: [{ enemy: 'youngGoretusk', also: ['fleshripper'], count: 1, label: 'a', kind: 'collect', drops: { youngGoretusk: 2, fleshripper: 10 } }] });
+  c.Math = Object.assign(Object.create(Math), { random: () => 0.05 });
+  const hits = key => [...vm.runInContext('questGoalHits(QUESTS[0],[],"' + key + '")', c)];
+  assert.deepEqual([hits('youngGoretusk'), hits('fleshripper'), hits('murloc')], [[], [0], []]);
+  assert.equal(vm.runInContext('questFoesLeft(QUESTS[0].goals[0],0)', c), 17, 'the average chance of 6%');
 }
 { // quest already complete: extra pulled kills still give XP
   const c = ctx(quest); c.S.hero.qprog.wf_pie = [2];
