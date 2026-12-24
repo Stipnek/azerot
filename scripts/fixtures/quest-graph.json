@@ -4070,6 +4070,137 @@
    ],
    "minLevel": 35,
    "goals": []
+  },
+  {
+   "k": "dun_outfitters",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "dun_ywolf",
+     "count": 8,
+     "foes": 10
+    }
+   ]
+  },
+  {
+   "k": "dun_threat",
+   "z": "dunmorogh",
+   "need": [
+    "dun_outfitters"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "dun_trogg",
+     "count": 6,
+     "foes": 6
+    },
+    {
+     "enemy": "dun_burly",
+     "count": 6,
+     "foes": 6
+    }
+   ]
+  },
+  {
+   "k": "dun_mail",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "dun_mail2",
+   "z": "dunmorogh",
+   "need": [
+    "dun_mail"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "dun_boarhunt",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "dun_boar",
+     "count": 12,
+     "foes": 12
+    }
+   ]
+  },
+  {
+   "k": "dun_refugee",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 3,
+   "goals": []
+  },
+  {
+   "k": "dun_whelps",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "dun_whelp",
+     "count": 14,
+     "foes": 14
+    }
+   ]
+  },
+  {
+   "k": "dun_journal",
+   "z": "dunmorogh",
+   "need": [
+    "dun_whelps"
+   ],
+   "minLevel": 1,
+   "goals": [
+    {
+     "enemy": "dun_griknir",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "dun_senir",
+   "z": "dunmorogh",
+   "need": [
+    "dun_journal"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "dun_senir2",
+   "z": "dunmorogh",
+   "need": [
+    "dun_senir"
+   ],
+   "minLevel": 1,
+   "goals": []
+  },
+  {
+   "k": "dun_brew",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 4,
+   "goals": []
+  },
+  {
+   "k": "dun_mug",
+   "z": "dunmorogh",
+   "need": [
+    "dun_brew"
+   ],
+   "minLevel": 4,
+   "goals": []
   }
  ]
 }

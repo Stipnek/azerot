@@ -215,7 +215,7 @@ function renderCreate() {
   function enterWorldReady(c) {
     fixHeroPlace(c);if(c.onboarding&&!qDoneFor(c,'tutorial_team'))S.compAll=false;
     c.lastEntered = Math.max(Date.now(), ...S.chars.map(function(h) { return (h.lastEntered || 0) + 1; }));
-    S.hero = c; S.main = c.cls; S.party = cleanParty(c.party, c.cls); S.specs = cleanSpecs(c.specs); S.level = c.level; syncLevel(); compFilter();
+    S.hero = c; S.main = c.cls; S.party = cleanParty(c.party, c.cls); S.specs = cleanSpecs(c.specs); S.level = c.level; syncLevel(); compFilter(); placeTraining();
     S.pick = null; S.qsel = null; S.view = null;
     save(); showWorld('map'); if (specPickNeeded()) setTimeout(specPickShow, 400);
   }
@@ -278,7 +278,7 @@ function renderCreate() {
     if (!/^[A-Za-zА-Яа-яЁё]{2,12}$/.test(raw)) { $('cr-msg').textContent = raw ? 'Имя: от 2 до 12 букв, без пробелов, цифр и знаков.' : 'Введи имя героя.'; $('cr-name').focus(); return; }
     const name = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
     if (S.chars.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { $('cr-msg').textContent = 'Имя «' + name + '» уже занято другим персонажем.'; $('cr-name').focus(); return; }
-    const c = { ...(ARMS_HERO_MODE ? { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V } : {}), intro:{elwynn:1}, onboarding:true,zone:'elwynn',at:'goldshire',pos:spot('goldshire'), id: newId(), name: name, race: CR.race, cls: CR.cls, ...cleanLook(CR), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
+    const c = { ...(ARMS_HERO_MODE ? { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V } : {}), ...heroStart(CR.race), onboarding:true, id: newId(), name: name, race: CR.race, cls: CR.cls, ...cleanLook(CR), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
     const from = curChar();
     if (from) { c.money = from.money || 0; c.res = from.res || 0; from.money = 0; from.res = 0; }
     withStarterKit(c, null); /* PLAY-18 */

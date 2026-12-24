@@ -663,6 +663,14 @@
   "169": {
    "title": "Wanted: Gath'Ilzogg (quest)"
   },
+  "170": {
+   "title": "A New Threat (Dun Morogh)",
+   "choice": [
+    6185,
+    2172,
+    6173
+   ]
+  },
   "173": {
    "title": "Worgen in the Woods (Classic)"
   },
@@ -692,6 +700,14 @@
     ]
    ]
   },
+  "179": {
+   "title": "Dwarven Outfitters",
+   "choice": [
+    719,
+    6171,
+    2547
+   ]
+  },
   "180": {
    "title": "Wanted: Lieutenant Fangore (quest)"
   },
@@ -700,6 +716,28 @@
    "choice": [
     7106,
     7107
+   ]
+  },
+  "182": {
+   "title": "The Troll Cave",
+   "choice": [
+    2047,
+    2048,
+    2195,
+    5761
+   ],
+   "fixed": [
+    [
+     961,
+     3
+    ]
+   ]
+  },
+  "183": {
+   "title": "The Boar Hunter",
+   "choice": [
+    79,
+    61
    ]
   },
   "184": {
@@ -865,6 +903,13 @@
     1832
    ]
   },
+  "218": {
+   "title": "The Stolen Journal",
+   "choice": [
+    6176,
+    5581
+   ]
+  },
   "219": {
    "title": "Missing In Action",
    "choice": [
@@ -939,6 +984,12 @@
      1
     ]
    ]
+  },
+  "233": {
+   "title": "Coldridge Valley Mail Delivery"
+  },
+  "234": {
+   "title": "Coldridge Valley Mail Delivery (2)"
   },
   "236": {
    "title": "Awaiting Word"
@@ -1119,6 +1170,9 @@
      5
     ]
    ]
+  },
+  "282": {
+   "title": "Senir's Observations"
   },
   "283": {
    "title": "A Dark Threat Looms (7)",
@@ -1313,6 +1367,9 @@
      1
     ]
    ]
+  },
+  "420": {
+   "title": "Senir's Observations (2)"
   },
   "436": {
    "title": "Ironband's Excavation"
@@ -1767,6 +1824,15 @@
     159
    ]
   },
+  "3361": {
+   "title": "A Refugee's Quandary (Classic)"
+  },
+  "3364": {
+   "title": "Scalding Mornbrew Delivery"
+  },
+  "3365": {
+   "title": "Bring Back the Mug"
+  },
   "3741": {
    "title": "Nida's Necklace (quest)"
   },
@@ -1811,6 +1877,30 @@
    "bind": "pickup",
    "sellPrice": 12,
    "englishName": "Layered Tunic"
+  },
+  "61": {
+   "name": "Дворфийские кожаные штаны",
+   "quality": 1,
+   "icon": "inv_pants_wolf",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 29,
+   "bind": "pickup",
+   "sellPrice": 12,
+   "englishName": "Dwarven Leather Pants"
+  },
+  "79": {
+   "name": "Дворфийские матерчатые брюки",
+   "quality": 1,
+   "icon": "inv_pants_09",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 9,
+   "bind": "pickup",
+   "sellPrice": 10,
+   "englishName": "Dwarven Cloth Britches"
   },
   "80": {
    "name": "Мягкие ботинки, отделанные мехом",
@@ -1893,6 +1983,18 @@
    "bind": "pickup",
    "sellPrice": 72,
    "englishName": "Bracers of the People's Militia"
+  },
+  "719": {
+   "name": "Перчатки охотника на кроликов",
+   "quality": 1,
+   "icon": "inv_gauntlets_06",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 6,
+   "bind": "pickup",
+   "sellPrice": 4,
+   "englishName": "Rabbit Handler Gloves"
   },
   "724": {
    "name": "Пирожок из печени жутеклыка",
@@ -2018,6 +2120,20 @@
    "stack": 5,
    "sellPrice": 37,
    "englishName": "Scroll of Intellect"
+  },
+  "961": {
+   "name": "Целебная трава",
+   "quality": 1,
+   "icon": "inv_misc_herb_01",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 10,
+   "sellPrice": 2,
+   "englishName": "Healing Herb"
   },
   "983": {
    "name": "Красный льняной кушак",
@@ -2709,6 +2825,38 @@
    "sellPrice": 7357,
    "englishName": "Crescent of Forlorn Spirits"
   },
+  "2047": {
+   "name": "Секач Старой Наковальни",
+   "quality": 1,
+   "icon": "inv_throwingaxe_01",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "axe",
+   "dmg": [
+    2,
+    5
+   ],
+   "speed": 2.0,
+   "bind": "pickup",
+   "sellPrice": 25,
+   "englishName": "Anvilmar Hand Axe"
+  },
+  "2048": {
+   "name": "Молот Старой Наковальни",
+   "quality": 1,
+   "icon": "inv_hammer_20",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "dmg": [
+    3,
+    6
+   ],
+   "speed": 2.1,
+   "bind": "pickup",
+   "sellPrice": 25,
+   "englishName": "Anvilmar Hammer"
+  },
   "2074": {
    "name": "Твердый клинок",
    "quality": 2,
@@ -2761,6 +2909,18 @@
    "sellPrice": 45,
    "englishName": "Old Blanchy's Blanket"
   },
+  "2172": {
+   "name": "Крестьянский пояс",
+   "quality": 1,
+   "icon": "inv_belt_06",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 38,
+   "bind": "pickup",
+   "sellPrice": 7,
+   "englishName": "Rustic Belt"
+  },
   "2186": {
    "name": "Пояс экипировщика",
    "quality": 1,
@@ -2772,6 +2932,22 @@
    "bind": "pickup",
    "sellPrice": 6,
    "englishName": "Outfitter Belt"
+  },
+  "2195": {
+   "name": "Нож Старой Наковальни",
+   "quality": 1,
+   "icon": "inv_weapon_shortblade_05",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "dmg": [
+    2,
+    4
+   ],
+   "speed": 1.6,
+   "bind": "pickup",
+   "sellPrice": 25,
+   "englishName": "Anvilmar Knife"
   },
   "2224": {
    "name": "Кинжал ополчения",
@@ -2911,6 +3087,18 @@
    "bind": "pickup",
    "sellPrice": 1796,
    "englishName": "Malleable Chain Leggings"
+  },
+  "2547": {
+   "name": "Перчатки охотника на вепрей",
+   "quality": 1,
+   "icon": "inv_gauntlets_04",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 42,
+   "bind": "pickup",
+   "sellPrice": 7,
+   "englishName": "Boar Handler Gloves"
   },
   "2562": {
    "name": "Букет алых бегоний",
@@ -4654,6 +4842,38 @@
    "sellPrice": 25,
    "englishName": "Militia Hammer"
   },
+  "5581": {
+   "name": "Гладкий дорожный посох",
+   "quality": 1,
+   "icon": "inv_staff_11",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "dmg": [
+    7,
+    11
+   ],
+   "speed": 3.3,
+   "bind": "pickup",
+   "sellPrice": 32,
+   "englishName": "Smooth Walking Staff"
+  },
+  "5761": {
+   "name": "Деревянный молот Старой Наковальни",
+   "quality": 1,
+   "icon": "inv_hammer_15",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "dmg": [
+    6,
+    10
+   ],
+   "speed": 3.1,
+   "bind": "pickup",
+   "sellPrice": 30,
+   "englishName": "Anvilmar Sledge"
+  },
   "5944": {
    "name": "Наголенники народного ополчения",
    "quality": 2,
@@ -4791,6 +5011,52 @@
    "bind": "pickup",
    "sellPrice": 1278,
    "englishName": "Piercing Axe"
+  },
+  "6171": {
+   "name": "Перчатки охотника на волков",
+   "quality": 1,
+   "icon": "inv_gauntlets_05",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 21,
+   "bind": "pickup",
+   "sellPrice": 6,
+   "englishName": "Wolf Handler Gloves"
+  },
+  "6173": {
+   "name": "Снеговые сапоги",
+   "quality": 1,
+   "icon": "inv_boots_05",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 7,
+   "bind": "pickup",
+   "sellPrice": 7,
+   "englishName": "Snow Boots"
+  },
+  "6176": {
+   "name": "Дворфийский каплевидный щит",
+   "quality": 1,
+   "icon": "inv_shield_04",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 55,
+   "bind": "pickup",
+   "sellPrice": 15,
+   "englishName": "Dwarven Kite Shield"
+  },
+  "6185": {
+   "name": "Медвежья шаль",
+   "quality": 1,
+   "icon": "inv_misc_pelt_bear_02",
+   "invType": "back",
+   "armor": 5,
+   "bind": "pickup",
+   "sellPrice": 9,
+   "englishName": "Bear Shawl"
   },
   "6186": {
    "name": "Троггорез",

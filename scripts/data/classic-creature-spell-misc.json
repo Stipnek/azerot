@@ -5305,6 +5305,92 @@
     }
    ]
   },
+  "6949": {
+   "name": "Weak Frostbolt",
+   "nameRu": "Слабая ледяная стрела",
+   "castMs": 2200,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 16,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 25,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    8
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 9,
+     "die": 1,
+     "perLevel": 1.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "6957": {
+   "name": "Frostmane Strength",
+   "nameRu": "Сила Снежной Гривы",
+   "castMs": 1000,
+   "durationMs": 180000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 65536,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 20,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 29,
+     "bp": 4,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      21,
+      0
+     ]
+    }
+   ]
+  },
   "6980": {
    "name": "Fire Shot",
    "nameRu": "Залп огня",
@@ -10229,6 +10315,63 @@
      "aura": 0,
      "bp": 89,
      "die": 31,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "21030": {
+   "name": "Frost Shock",
+   "nameRu": "Ледяной шок",
+   "castMs": 0,
+   "durationMs": 8000,
+   "range": [
+    0.0,
+    20.0
+   ],
+   "schoolMask": 16,
+   "attributes0": 851968,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 115,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 33,
+     "bp": -51,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 95,
+     "die": 21,
      "perLevel": 0.0,
      "period": 0,
      "trigger": 0,

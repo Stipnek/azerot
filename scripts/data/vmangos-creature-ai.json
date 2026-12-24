@@ -6861,6 +6861,88 @@
    ],
    "weapon": true
   },
+  "704": {
+   "name": "Ragged Timber Wolf",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "705": {
+   "name": "Ragged Young Wolf",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "706": {
+   "name": "Frostmane Troll Whelp",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 70601,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 20,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 10435,
+        "dataint2": 1909,
+        "dataint3": 10434,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "707": {
+   "name": "Rockjaw Trogg",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "708": {
+   "name": "Small Crag Boar",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
+  "724": {
+   "name": "Burly Rockjaw Trogg",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": [],
+   "weapon": true
+  },
   "728": {
    "name": "Bhag'thera",
    "unitClass": 1,
@@ -7170,6 +7252,61 @@
     }
    ],
    "events": [],
+   "weapon": true
+  },
+  "808": {
+   "name": "Grik'nir the Cold",
+   "unitClass": 2,
+   "spellListId": 8080,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 21030,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 3,
+     "delayRepeatMin": 9,
+     "delayRepeatMax": 12,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 80801,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6957,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
    "weapon": true
   },
   "813": {
@@ -7751,6 +7888,29 @@
      ]
     }
    ],
+   "weapon": true
+  },
+  "946": {
+   "name": "Frostmane Novice",
+   "unitClass": 2,
+   "spellListId": 9460,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 6949,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 8,
+     "delayInitialMin": 0,
+     "delayInitialMax": 0,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 2,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
    "weapon": true
   },
   "949": {

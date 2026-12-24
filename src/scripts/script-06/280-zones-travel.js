@@ -100,7 +100,7 @@
   /* Переход границы: герой стоит на той же дороге с другой стороны (place — место новой зоны), next — продолжение пути. */
   function crossZone(place, next) {
     const c = S.hero, z = PLACES[place].z;
-    c.zone = z; c.at = place; c.pos = spot(place); S.view = z; S.walk = null; S.qopen = false; S.hub = null;
+    c.zone = z; c.at = place; c.pos = spot(place); S.view = z; S.walk = null; S.qopen = false; S.hub = null; placeTraining();
     window.AzerothAudio.world(soundPlace()); save(); exploreHere(place); renderMap(); next();
   }
   /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). */
