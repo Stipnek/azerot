@@ -155,7 +155,7 @@
   function chanGap(st, u) {
     st.heroes.forEach(function (h) {
       const c = h.chan; if (!c || h === u) return;
-      if (c.gapN === null) c.gapN = all(st).filter(function (x) { return x.hp > 0 && x !== h; }).length;
+      if (c.gapN === null) c.gapN = all(st).filter(function (x) { return x.hp > 0 && x !== h && !x.totem; }).length;
       c.gapI = Math.min(c.gapN, (c.gapI || 0) + 1);
       chanHits(st, h);
       chanRun(st, h, TURN_SEC * c.gapI / (c.gapN + 1));

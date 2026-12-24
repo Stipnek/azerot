@@ -6,37 +6,37 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `lm_sooty` | Vyrin's Revenge | 20 | 15 | lm_challenge | 780 |
-| `lm_rats` | Rat Catching | 11 | 10 | — | 880 |
-| `lm_sausages` | Thelsamar Blood Sausages (Classic) | 11 | 7 | — | 880 |
-| `lm_kings1` | In Defense of the King's Lands (Classic) | 12 | 10 | — | 910 |
-| `lm_teeth` | The Trogg Threat (Classic) | 12 | 10 | — | 910 |
-| `lm_afterambush` | After the Ambush | 15 | 10 | lm_resupply | 105 |
-| `lm_bingles` | Bingles' Missing Supplies | 15 | 12 | — | 1050 |
-| `lm_crocs` | Crocolisk Hunting | 15 | 10 | — | 1050 |
-| `lm_kings2` | In Defense of the King's Lands (Classic 2) | 15 | 10 | lm_kings1 | 1050 |
-| `lm_kings3` | In Defense of the King's Lands (Classic 3) | 15 | 10 | lm_kings2 | 1050 |
-| `lm_paws` | Filthy Paws (Classic) | 15 | 9 | — | 1350 |
-| `lm_report` | Excavation Progress Report | 15 | 10 | — | 270 |
-| `lm_resupply` | Resupplying the Excavation (Classic) | 15 | 10 | lm_report | 270 |
-| `lm_shipment` | Protecting the Shipment (Classic) | 15 | 10 | lm_afterambush | 1050 |
-| `lm_stormpike` | Mountaineer Stormpike's Task | 15 | 9 | — | 540 |
-| `lm_boast` | A Hunter's Boast | 16 | 11 | — | 880 |
-| `lm_challenge` | A Hunter's Challenge | 17 | 11 | lm_boast | 950 |
-| `lm_kings4` | In Defense of the King's Lands (Classic 4) | 17 | 10 | lm_kings3 | 1600 |
-| `lm_excavation` | Ironband's Excavation | 18 | 13 | — | 340 |
-| `lm_idols` | Gathering Idols | 18 | 13 | — | 1350 |
-| `lm_threat1` | A Dark Threat Looms | 18 | 16 | — | 680 |
-| `lm_threat2` | A Dark Threat Looms (2) | 18 | 16 | lm_threat1 | 1350 |
-| `lm_threat3` | A Dark Threat Looms (3) | 18 | 16 | lm_threat2 | 1350 |
-| `lm_threat4` | A Dark Threat Looms (4) | 18 | 16 | lm_threat3 | 340 |
-| `lm_threat5` | A Dark Threat Looms (5) | 18 | 16 | lm_threat4 | 1350 |
-| `lm_threat6` | A Dark Threat Looms (6) | 18 | 16 | lm_threat5 | 680 |
-| `lm_mercs` | Mercenaries | 19 | 15 | — | 1800 |
-| `lm_sooty2` | Vyrin's Revenge (2) | 20 | 15 | lm_sooty | 1550 |
-| `lm_threat7` | A Dark Threat Looms (7) | 20 | 16 | lm_threat6 | 1950 |
-| `lm_rockgar` | Report to Mountaineer Rockgar | 21 | 19 | — | 165 |
-| `lm_choksul` | WANTED: Chok'sul | 22 | 17 | — | 1750 |
+| `lm_sooty` | Vyrin's Revenge | 20 | 15 | lm_challenge | None |
+| `lm_rats` | Rat Catching | 11 | 10 | — | None |
+| `lm_sausages` | Thelsamar Blood Sausages (Classic) | 11 | 7 | — | None |
+| `lm_kings1` | In Defense of the King's Lands (Classic) | 12 | 10 | — | None |
+| `lm_teeth` | The Trogg Threat (Classic) | 12 | 10 | — | None |
+| `lm_afterambush` | After the Ambush | 15 | 10 | lm_resupply | None |
+| `lm_bingles` | Bingles' Missing Supplies | 15 | 12 | — | None |
+| `lm_crocs` | Crocolisk Hunting | 15 | 10 | — | None |
+| `lm_kings2` | In Defense of the King's Lands (Classic 2) | 15 | 10 | lm_kings1 | None |
+| `lm_kings3` | In Defense of the King's Lands (Classic 3) | 15 | 10 | lm_kings2 | None |
+| `lm_paws` | Filthy Paws (Classic) | 15 | 9 | — | None |
+| `lm_report` | Excavation Progress Report | 15 | 10 | — | None |
+| `lm_resupply` | Resupplying the Excavation (Classic) | 15 | 10 | lm_report | None |
+| `lm_shipment` | Protecting the Shipment (Classic) | 15 | 10 | lm_afterambush | None |
+| `lm_stormpike` | Mountaineer Stormpike's Task | 15 | 9 | — | None |
+| `lm_boast` | A Hunter's Boast | 16 | 11 | — | None |
+| `lm_challenge` | A Hunter's Challenge | 17 | 11 | lm_boast | None |
+| `lm_kings4` | In Defense of the King's Lands (Classic 4) | 17 | 10 | lm_kings3 | None |
+| `lm_excavation` | Ironband's Excavation | 18 | 13 | — | None |
+| `lm_idols` | Gathering Idols | 18 | 13 | — | None |
+| `lm_threat1` | A Dark Threat Looms | 18 | 16 | — | None |
+| `lm_threat2` | A Dark Threat Looms (2) | 18 | 16 | lm_threat1 | None |
+| `lm_threat3` | A Dark Threat Looms (3) | 18 | 16 | lm_threat2 | None |
+| `lm_threat4` | A Dark Threat Looms (4) | 18 | 16 | lm_threat3 | None |
+| `lm_threat5` | A Dark Threat Looms (5) | 18 | 16 | lm_threat4 | None |
+| `lm_threat6` | A Dark Threat Looms (6) | 18 | 16 | lm_threat5 | None |
+| `lm_mercs` | Mercenaries | 19 | 15 | — | None |
+| `lm_sooty2` | Vyrin's Revenge (2) | 20 | 15 | lm_sooty | None |
+| `lm_threat7` | A Dark Threat Looms (7) | 20 | 16 | lm_threat6 | None |
+| `lm_rockgar` | Report to Mountaineer Rockgar | 21 | 19 | — | None |
+| `lm_choksul` | WANTED: Chok'sul | 22 | 17 | — | None |
 
 ## Квесты Classic зоны и решения
 

@@ -55,7 +55,7 @@ AMBUSH = ROOT / 'src/scripts/script-06/300-ambush-quest-state-xp.js'
 DUNGEON_FIGHTS = ROOT / 'src' / 'scripts' / 'script-05' / '030-enemies-encounters.js'  # the rooms of the dungeons (no quest place): ENCOUNTERS of type dungeon
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19): every quest zone; the dungeon rooms go with them.
-ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi']
 NOT_CREATURES = {'trainingDummy'}  # the training enemy of the tutorial (scripts/data/classic-creatures.json unmapped)
 
 # creature_spells castTarget and script target_type (ScriptCommands.h ScriptTarget).
@@ -90,7 +90,7 @@ NEXT_SWING = 0x4 | 0x400  # SpellMisc Attributes_0 SPELL_ATTR_ON_NEXT_SWING_1 / 
 # SpellAuraOptions.ProcTypeMask: the aura's owner hits in melee (white or a melee skill) / is hit in melee.
 PROC_HIT, PROC_STRUCK = 0x04 | 0x10, 0x08 | 0x20
 # SpellEffect.ImplicitTarget: the caster; enemies in a radius around the caster (Frost Nova: TARGET_SRC_CASTER + TARGET_ALL_ENEMY_IN_AREA).
-TARGET_SELF, AREA_AROUND_CASTER, TARGET_PET = 1, [22, 15], 5  # 5: the creature the caster summoned (Attack of the Defias Pirate)
+TARGET_SELF, AREA_AROUND_CASTER, AREA_FRIENDS, TARGET_PET = 1, [22, 15], [22, 30], 5  # 5: the creature the caster summoned (Attack of the Defias Pirate)
 DEFENSE_MELEE = 2  # SpellCategories.DefenseType: melee, so it can miss, be dodged or parried
 # Shapeshift forms -> the passive spell the server casts on the bearer (SpellAuraMisc.cpp HandleShapeshiftBoosts), creatures too.
 FORM_PASSIVE = {17: 7381, 18: 7376}  # Battle Stance, Defensive Stance
@@ -105,8 +105,11 @@ AREA_AURA_PARTY = 35
 MULTIPLE_VALUE = {9, 62}
 AURA_TYPES = {3: 'dot', 7: 'fear', 8: 'hot', 9: 'atkSpeed', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
               36: 'stance', 39: 'immune', 42: 'proc', 51: 'blockPct', 52: 'critPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
-              99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
+              27: 'silence', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 AURA_STEALTH = 16
+# SPELL_EFFECT_SUMMON_TOTEM_SLOT1..4: the totem repeats its own spell (creature_template.totem_spell_id) until it ends or its owner dies
+# (TotemAI: a periodic aura of the totem, or the spell cast again as soon as its cast ends).
+EFFECT_TOTEM = {87, 88, 89, 90}
 IGNORED_AURAS = {88: 'health regeneration (none in a Classic fight)', AURA_STEALTH: 'stealth: the fight begins when the enemy is met (no positions, no sight in the game)', 4: 'dummy (a server script; Net Guard keeps the net on the target: no movement in the game)', 31: 'run speed (no movement in the game)', 33: 'run speed (no movement in the game)', 10: 'threat the creature causes (it holds no threat list of its own in the game)',
                  108: 'modifiers of player spells', 61: 'model scale (looks only)', 56: 'transform into another model (looks only: Fiend Fury)',
                  84: 'health regeneration: only players regenerate by it (Player::RegenerateHealth; Creature::RegenerateHealth does not read it)'}
@@ -114,6 +117,10 @@ IGNORED_AURAS = {88: 'health regeneration (none in a Classic fight)', AURA_STEAL
 STATS = {-1: 'all', 0: 'str', 1: 'agi', 2: 'sta', 3: 'int', 4: 'spi'}
 # SPELL_EFFECT_DUMMY (3) does what the server script of the spell does (VMaNGOS SpellEffects.cpp Spell::EffectDummy): spells it casts on the
 # target (by the target's gender: the game picks male), and spells whose dummy has no script there (nothing happens).
+# The server casts another spell than the one the proc aura names (VMaNGOS UnitAuraProcHandler.cpp, Lightning Shield rank 5).
+PROC_CASTS = {8134: 26369}
+# Spells with nothing in them for a fight: a campfire put on the ground, the shadow around Marez Cowl's hands.
+NOT_PLAYED = {25085, 12380}
 EFFECT_INSTAKILL, EFFECT_DUMMY, EFFECT_INTERRUPT = 1, 3, 68
 DUMMY_CASTS = {3360: (10651, 10653)}  # Curse of the Eye: Curse of the Eye of the male or female model
 DUMMY_NONE = {3204: 'Sapper Explode: no dummy script in VMaNGOS SpellEffects.cpp',
@@ -155,9 +162,9 @@ def export_db(socket, extra=()):
     entries = sorted({c['entry'] for c in json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'].values()} | set(extra))
     ids = ','.join(map(str, entries))
     creatures = {}
-    for e, patch, name, cls, list_id, ai, cpp in sql(socket, f'select entry, patch, name, unit_class, spell_list_id, ai_name, script_name from creature_template '
+    for e, patch, name, cls, list_id, ai, cpp, totem in sql(socket, f'select entry, patch, name, unit_class, spell_list_id, ai_name, script_name, totem_spell_id from creature_template '
                                                          f'where entry in ({ids}) and patch <= 10 order by entry, patch'):
-        creatures[e] = {'name': name, 'unitClass': int(cls), 'spellListId': int(list_id), 'aiName': ai or '', **({'scriptName': cpp} if cpp else {}), 'list': [], 'events': []}  # the highest patch (1.12) wins
+        creatures[e] = {'name': name, 'unitClass': int(cls), 'spellListId': int(list_id), 'aiName': ai or '', **({'scriptName': cpp} if cpp else {}), **({'totemSpell': int(totem)} if int(totem) else {}), 'list': [], 'events': []}  # the highest patch (1.12) wins
     lists = {int(c['spellListId']) for c in creatures.values() if c['spellListId']}
     cols = ['spellId', 'probability', 'castTarget', 'targetParam1', 'targetParam2', 'castFlags', 'delayInitialMin', 'delayInitialMax', 'delayRepeatMin',
             'delayRepeatMax', 'scriptId']
@@ -368,7 +375,7 @@ def snapshot_spell(t, socket, sid):
         if n[f'effectBaseDice{k}'] != 1 and n[f'effectDieSides{k}'] > 0 or n[f'effectDicePerLevel{k}']:
             raise SystemExit(f'spell {sid}: base dice {n[f"effectBaseDice{k}"]} or dice per level (the amount formula expects 1 and none)')
         effects.append({'effect': n[f'effect{k}'], 'aura': n[f'effectApplyAuraName{k}'], 'bp': n[f'effectBasePoints{k}'], 'die': n[f'effectDieSides{k}'],
-                        'perLevel': n[f'effectRealPointsPerLevel{k}'], 'period': n[f'effectAmplitude{k}'], 'trigger': n[f'effectTriggerSpell{k}'],
+                        'perLevel': n[f'effectRealPointsPerLevel{k}'], 'period': n[f'effectAmplitude{k}'], 'trigger': PROC_CASTS.get(sid, n[f'effectTriggerSpell{k}']),
                         'misc': n[f'effectMiscValue{k}'], 'targets': [n[f'effectImplicitTargetA{k}'], n[f'effectImplicitTargetB{k}']],
                         **({'mult': n[f'effectMultipleValue{k}']} if n[f'effect{k}'] in MULTIPLE_VALUE else {}),
                         **({'radius': float(t['radius'][str(n[f'effectRadiusIndex{k}'])]['Radius'])} if n[f'effectRadiusIndex{k}'] else {}),
@@ -400,7 +407,28 @@ def spell_ids_of(skills, snap=None):
             if e['aura'] == 36 and e['misc'] in FORM_PASSIVE:
                 todo.append(FORM_PASSIVE[e['misc']])
         todo += [x for x in DUMMY_CASTS.get(sid, ())]
+        todo += [totem_pulse(sid, e['misc'], snap)[0] for e in snap[str(sid)]['effects'] if e['effect'] in EFFECT_TOTEM and totem_spell(e['misc'], snap)]
     return seen
+
+
+def totem_spell(entry, snap):
+    """The spell of the totem creature, if the database snapshot and the spell snapshot have it already."""
+    c = json.loads(DB_SNAPSHOT.read_text(encoding='utf-8'))['creatures'].get(str(entry))
+    if c and not c.get('totemSpell'):
+        raise SystemExit(f'totem {entry} ({c["name"]}) has no spell')
+    return c['totemSpell'] if c and str(c['totemSpell']) in snap else None
+
+
+def totem_pulse(sid, entry, snap):
+    """(spell, seconds between its casts) of a totem: the triggered spell of its periodic aura, else its spell cast again when the cast ends."""
+    t = totem_spell(entry, snap)
+    if t is None:
+        raise SystemExit(f'spell {sid}: totem {entry} is not in the snapshots: refresh them with --db and --spell-csv')
+    aura = [e for e in snap[str(t)]['effects'] if e['effect'] == 6 and e['aura'] == 23]
+    spell, every = (aura[0]['trigger'], aura[0]['period'] / 1000) if aura else (t, snap[str(t)]['castMs'] / 1000)
+    if not every > 0:
+        raise SystemExit(f'totem {entry}: spell {t} has neither a period nor a cast time')
+    return spell, every
 
 
 def typed_effects(sid, d, snap):
@@ -489,12 +517,16 @@ def typed_effects(sid, d, snap):
                 on = 'hit' if d['procMask'] & PROC_HIT else 'struck' if d['procMask'] & PROC_STRUCK else None
                 if not on:
                     raise SystemExit(f'spell {sid}: proc on {d["procMask"]} (only melee hits done or taken are handled)')
-                x.update(chance=d['procChance'], spell=e['trigger'], on=on)
+                x.update(chance=d['procChance'], spell=e['trigger'], on=on, **({'charges': d['procCharges']} if d['procCharges'] else {}))
             elif kind == 'stance':
                 if e['misc'] not in FORM_PASSIVE:
                     raise SystemExit(f'spell {sid}: shapeshift form {e["misc"]} is not handled')
                 x['passive'] = FORM_PASSIVE[e['misc']]
             out.append(x)
+            continue
+        if e['effect'] in EFFECT_TOTEM:
+            spell, every = totem_pulse(sid, e['misc'], snap)
+            out.append({'type': 'totem', 'spell': spell, 'every': every, 'secs': secs, 'hp': e['bp'] + e['die']})  # SpellEffects.cpp EffectSummonTotem: the effect's points are its health
             continue
         kind = EFFECT_TYPES.get(e['effect'])
         if not kind:
@@ -524,6 +556,10 @@ def spell_target(sid, d):
         return 'self'
     if t0 == {TARGET_PET}:
         return 'pet'
+    if all(e['effect'] in EFFECT_TOTEM for e in effs):  # the totem stands at the caster's feet
+        return 'self'
+    if all(e['targets'] == AREA_FRIENDS for e in effs):
+        return 'allies'
     effs = [e for e in effs if e['effect'] != EFFECT_INSTAKILL]  # the caster's own death goes with the area blast (Sapper Explode)
     if all(e['targets'] == AREA_AROUND_CASTER for e in effs):
         return 'area'
@@ -543,9 +579,9 @@ def scripted_skills(c, entry):
 
 
 def plays(s, snap):
-    """Is the skill played: stealth with nothing else in it (Sneak) is not, the fight begins when the enemy is met."""
+    """Is the skill played: stealth with nothing else in it (Sneak) is not, the fight begins when the enemy is met; nor is NOT_PLAYED."""
     d = snap.get(str(s.get('spell')))
-    return not d or not any(e['aura'] == AURA_STEALTH for e in d['effects']) or bool(typed_effects(s['spell'], d, snap))
+    return s.get('spell') not in NOT_PLAYED and (not d or not any(e['aura'] == AURA_STEALTH for e in d['effects']) or bool(typed_effects(s['spell'], d, snap)))
 
 
 def zone_skills(db, creatures, snap, extra=()):
@@ -644,7 +680,7 @@ def creature_spell_ids(c):
 
 def summoned_entries(snap):
     """Creatures the snapshotted spells summon (SUMMON_GUARDIAN, SUMMON_PET)."""
-    return {e['misc'] for d in snap.values() for e in d['effects'] if EFFECT_TYPES.get(e['effect']) == 'summon'}
+    return {e['misc'] for d in snap.values() for e in d['effects'] if EFFECT_TYPES.get(e['effect']) == 'summon' or e['effect'] in EFFECT_TOTEM}
 
 
 def refresh_snapshot(folder, socket, db):
@@ -660,6 +696,7 @@ def refresh_snapshot(folder, socket, db):
             if str(sid) not in snap:
                 snap[str(sid)] = snapshot_spell(tables, socket, sid)
         more = [x for x in spell_ids_of([{'spell': x} for x in probe], snap) if str(x) not in snap]
+        more += [c['totemSpell'] for e in summoned_entries(snap) if (c := db.get(str(e))) and c.get('totemSpell') and str(c['totemSpell']) not in snap and c['totemSpell'] not in more]
         more += [x for e in summoned_entries(snap) if str(e) in db for x in creature_spell_ids(db[str(e)]) if str(x) not in snap and x not in more]
         if not more:
             break

@@ -6,16 +6,16 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `al_letter` | Encrypted Letter (Hillsbrad Foothills) | 34 | 30 | — | 1350 |
-| `al_plans` | Foreboding Plans (quest) | 34 | 26 | — | 1350 |
-| `al_bounty` | Crushridge Bounty | 36 | 30 | — | 3500 |
-| `al_rings` | Noble Deaths | 36 | 26 | al_plans | 2800 |
-| `al_contract` | Assassin's Contract (quest) | 38 | 30 | — | 710 |
-| `al_tomes` | Preserving Knowledge | 38 | 20 | — | 3550 |
-| `al_baron` | Baron's Demise | 40 | 30 | al_contract | 3900 |
-| `al_council` | Dark Council | 40 | 30 | al_letter | 3150 |
-| `al_parchment` | The Ensorcelled Parchment | 40 | 30 | — | 780 |
-| `al_warmongers` | Crushridge Warmongers | 40 | 30 | al_bounty | 4700 |
+| `al_letter` | Encrypted Letter (Hillsbrad Foothills) | 34 | 30 | — | None |
+| `al_plans` | Foreboding Plans (quest) | 34 | 26 | — | None |
+| `al_bounty` | Crushridge Bounty | 36 | 30 | — | None |
+| `al_rings` | Noble Deaths | 36 | 26 | al_plans | None |
+| `al_contract` | Assassin's Contract (quest) | 38 | 30 | — | None |
+| `al_tomes` | Preserving Knowledge | 38 | 20 | — | None |
+| `al_baron` | Baron's Demise | 40 | 30 | al_contract | None |
+| `al_council` | Dark Council | 40 | 30 | al_letter | None |
+| `al_parchment` | The Ensorcelled Parchment | 40 | 30 | — | None |
+| `al_warmongers` | Crushridge Warmongers | 40 | 30 | al_bounty | None |
 
 ## Квесты Classic зоны и решения
 

@@ -6,34 +6,34 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `wf_stew1` | Westfall Stew (Classic) | 10 | 9 | — | 420 |
-| `wf_heirloom` | The Forgotten Heirloom | 12 | 9 | — | 910 |
-| `wf_militia1` | The People's Militia (quest) | 12 | 9 | — | 910 |
-| `wf_pie` | Goretusk Liver Pie (quest) | 12 | 9 | — | 910 |
-| `wf_stew2` | Westfall Stew (Classic 2) | 13 | 9 | wf_stew1 | 910 |
-| `rr_messenger3` | Messenger to Westfall | 14 | 14 | — | 490 |
-| `rr_messenger4` | Messenger to Westfall (2) | 14 | 14 | rr_messenger3 | 245 |
-| `wf_blanchy` | Poor Old Blanchy | 14 | 9 | — | 1250 |
-| `wf_militia2` | The People's Militia (2) | 14 | 9 | wf_militia1 | 980 |
-| `wf_patrol` | Patrolling Westfall | 14 | 8 | — | 980 |
-| `wf_bandanas` | Red Leather Bandanas | 15 | 10 | — | 1050 |
-| `wf_killing` | The Killing Fields | 15 | 8 | — | 1050 |
-| `wf_flame` | Keeper of the Flame (Classic) | 16 | 10 | — | 1150 |
-| `wf_sander1` | Captain Sanders' Hidden Treasure (Classic 1) | 16 | 10 | — | 580 |
-| `wf_sander2` | Captain Sanders' Hidden Treasure (Classic 2) | 16 | 10 | wf_sander1 | 580 |
-| `wf_sander3` | Captain Sanders' Hidden Treasure (Classic 3) | 16 | 10 | wf_sander2 | 580 |
-| `wf_sander4` | Captain Sanders' Hidden Treasure (Classic 4) | 16 | 10 | wf_sander3 | 1150 |
-| `wf_militia3` | The People's Militia (3) | 17 | 9 | wf_militia2 | 1600 |
-| `wf_silk` | Red Silk Bandanas | 17 | 14 | db4 | 1250 |
-| `db1` | The Defias Brotherhood (quest) | 18 | 14 | — | 1350 |
-| `db2` | The Defias Brotherhood (2) | 18 | 14 | db1 | 680 |
-| `db3` | The Defias Brotherhood (5) | 18 | 14 | db2 | 1350 |
-| `db4` | The Defias Brotherhood (6) | 18 | 14 | db3 | 1700 |
-| `wf_coast1` | The Coast Isn't Clear (Classic) | 19 | 10 | — | 1450 |
-| `wf_coast2` | The Coastal Menace (Classic) | 20 | 15 | — | 1550 |
-| `dungeon:deadmines` | The Defias Brotherhood (7) | 22 | 14 | db4 | 2600 |
-| `cl_stalvan2` | The Legend of Stalvan (2) | 28 | 22 | cl_stalvan1 | 1150 |
-| `cl_stalvan3` | The Legend of Stalvan (3) | 28 | 22 | cl_stalvan2 | 1700 |
+| `wf_stew1` | Westfall Stew (Classic) | 10 | 9 | — | None |
+| `wf_heirloom` | The Forgotten Heirloom | 12 | 9 | — | None |
+| `wf_militia1` | The People's Militia (quest) | 12 | 9 | — | None |
+| `wf_pie` | Goretusk Liver Pie (quest) | 12 | 9 | — | None |
+| `wf_stew2` | Westfall Stew (Classic 2) | 13 | 9 | wf_stew1 | None |
+| `rr_messenger3` | Messenger to Westfall | 14 | 14 | — | None |
+| `rr_messenger4` | Messenger to Westfall (2) | 14 | 14 | rr_messenger3 | None |
+| `wf_blanchy` | Poor Old Blanchy | 14 | 9 | — | None |
+| `wf_militia2` | The People's Militia (2) | 14 | 9 | wf_militia1 | None |
+| `wf_patrol` | Patrolling Westfall | 14 | 8 | — | None |
+| `wf_bandanas` | Red Leather Bandanas | 15 | 10 | — | None |
+| `wf_killing` | The Killing Fields | 15 | 8 | — | None |
+| `wf_flame` | Keeper of the Flame (Classic) | 16 | 10 | — | None |
+| `wf_sander1` | Captain Sanders' Hidden Treasure (Classic 1) | 16 | 10 | — | None |
+| `wf_sander2` | Captain Sanders' Hidden Treasure (Classic 2) | 16 | 10 | wf_sander1 | None |
+| `wf_sander3` | Captain Sanders' Hidden Treasure (Classic 3) | 16 | 10 | wf_sander2 | None |
+| `wf_sander4` | Captain Sanders' Hidden Treasure (Classic 4) | 16 | 10 | wf_sander3 | None |
+| `wf_militia3` | The People's Militia (3) | 17 | 9 | wf_militia2 | None |
+| `wf_silk` | Red Silk Bandanas | 17 | 14 | db4 | None |
+| `db1` | The Defias Brotherhood (quest) | 18 | 14 | — | None |
+| `db2` | The Defias Brotherhood (2) | 18 | 14 | db1 | None |
+| `db3` | The Defias Brotherhood (5) | 18 | 14 | db2 | None |
+| `db4` | The Defias Brotherhood (6) | 18 | 14 | db3 | None |
+| `wf_coast1` | The Coast Isn't Clear (Classic) | 19 | 10 | — | None |
+| `wf_coast2` | The Coastal Menace (Classic) | 20 | 15 | — | None |
+| `dungeon:deadmines` | The Defias Brotherhood (7) | 22 | 14 | db4 | None |
+| `cl_stalvan2` | The Legend of Stalvan (2) | 28 | 22 | cl_stalvan1 | None |
+| `cl_stalvan3` | The Legend of Stalvan (3) | 28 | 22 | cl_stalvan2 | None |
 
 ## Квесты Classic зоны и решения
 

@@ -194,7 +194,7 @@
       const st = elwynnGatherState(C.key);
       if (st.pending === i) { elwynnGatherSetState(st.mask, -1, C.key, C.guarded ? st.cleared | (1 << i) : undefined); save(); }
       renderMap(); elwynnGatherMsg(C.msg.won);
-    }, C.guard ? { enemies: C.guard } : null);
+    }, C.guard ? { enemies: C.guard, group: encOf(k).size > 1 ? encOf(k) : null } : null);
     if (B.ENCOUNTERS.ambush) { B.ENCOUNTERS.ambush.name = C.msg.ambush; B.ENCOUNTERS.ambush.text = C.guarded ? C.msg.ambush : 'На тебя напали во время сбора'; }
     const ax = $('mapui').querySelector('.ambx'); if (ax) ax.innerHTML = gameIcon('fight') + ' Нападение!';
   }

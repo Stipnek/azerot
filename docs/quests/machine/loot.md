@@ -2,13 +2,21 @@
 
 Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.
 
-Квестов с наградой: 91; предметов: 184.
+Квестов с наградой: 99; предметов: 196.
 
 ## Награды по квестам
 
 | Ключ | Квест Classic | На выбор | Сразу |
 |---|---|---|---|
 | `al_warmongers` | Crushridge Warmongers (504) | Горящая щепка, Лунный кулачный щит | — |
+| `ar_badges` | Stromgarde Badges (682) | — | Кавалерийские поножи Стромгарда |
+| `ar_cache` | The Thandol Span (3) (633) | Плащ дворфийского стражника, Трясинные брюки | — |
+| `ar_drowned` | Drowned Sorrows (Classic) (664) | — | Перчатки Морского волка |
+| `ar_falconcrest` | Wanted! Otto and Falconcrest (685) | Жезл Печали, Наручи Всадника Войны | — |
+| `ar_marez` | Wanted! Marez Cowl (684) | — | Чародейские рунические наручи |
+| `ar_plague5` | Hints of a New Plague? (5) (661) | Пыльные одеяния, Поножи легкой походки | — |
+| `ar_salvage` | Deep Sea Salvage (662) | — | Боевой молот Черной Воды |
+| `ar_treasure2` | Sunken Treasure (2) (666) | Гномский шокер, Сервомеханический кузнечный молот | — |
 | `cl_cakes` | Dusky Crab Cakes (Classic) (93) | — | Рецепт: пирожок из паучатины |
 | `cl_emb15` | Bride of the Embalmer (253) | — | Оплечье Чести, Рыцарский щит Темнолесья |
 | `cl_grave2` | Morgan Ladimore (quest) (227) | — | "Роман о Моргане Ладиморе" |
@@ -111,4 +119,4 @@
 | `lm_challenge` | Тонкая матерчатая рубашка (859) | рубашки и накидки не нужны (владелец 2026-12-10, решение 3) |
 | `wf_sander4` | Рубашка капитана Сандерса (3342) | рубашки и накидки не нужны (владелец 2026-12-10, решение 3) |
 
-Виды предметов: bag 8, buff 4, food 17, gear 132, misc 7, potion 4, recipe 12.
+Виды предметов: bag 8, buff 4, food 17, gear 144, misc 7, potion 4, recipe 12.
