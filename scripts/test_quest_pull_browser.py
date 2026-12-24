@@ -1,4 +1,5 @@
-"""Owner 2026-12-05 (pull): a solo kill quest starts with 1–3 enemies; «Пулл» adds one enemy of the quest type while fewer than 5
+"""Owner 2026-12-05 (pull): a solo kill quest starts with 1–3 enemies (since 2026-12-24 only in «Хардкор», which this save has on; the default 1–2 is in
+test_hardcore_mode_browser.py); «Пулл» adds one enemy of the quest type while fewer than 5
 are alive and kills are still needed beyond the enemies on the field; every kill counts for the quest at once; the enrage timer
 starts over on a pull.
 Owner 2026-12-05 later: «кнопка пула должна работать всегда» — lit while fewer than 5 are alive even when the quest already has
@@ -53,7 +54,7 @@ try:
             pg.route('https://**/*', lambda r: r.abort())
             pg.add_init_script('Math.random=()=>0.99;')  # the start roll gives 3 enemies
             pg.goto(url, wait_until='load', timeout=90000)
-            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
+            pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,hardcore:true,hardcoreTold:true,sound:false,compAll:false,allQ:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#sel-enter').click(timeout=30000)
             pg.wait_for_function('()=>window.__pullReady()', timeout=30000)
             assert pg.evaluate('()=>window.__soloNoGoals()') == [], ('owner 2026-12-05 (option a): every solo quest counts kills', pg.evaluate('()=>window.__soloNoGoals()'))
