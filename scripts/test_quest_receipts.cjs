@@ -21,6 +21,7 @@ function fixture(key='kobold_camp',options={}){
  syncLevel(){},save:()=>{events.saved=JSON.stringify(hero);return options.save!==false;},
  qVisible:()=>false,renderHead(){},renderMap(){},renderJournal(){events.journal++;},$:()=>node,moneyHtml:n=>'<span>'+n+'</span>',
  tvToast:(html,duration)=>events.toasts.push({html,duration})};
+ c.window=c;c.matchMedia=()=>({matches:false,addEventListener(){}});
  vm.createContext(c);vm.runInContext(code,c);c.key=key;
  return {c,hero,tv,events,turn(){vm.runInContext('turnIn(key)',c);}};
 }

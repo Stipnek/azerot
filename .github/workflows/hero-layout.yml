@@ -17,7 +17,7 @@ jobs:
           - part: icons-bar
             tests: test_skill_icons_browser test_skill_bar_browser test_skill_bar_unusable_browser test_skill_bar_start_browser test_fight_charges_browser test_wow_icons_browser
           - part: spell-fx
-            tests: test_spell_fx_browser
+            tests: test_spell_fx_browser test_desktop_layout_browser
           - part: rogue-walk
             tests: test_rogue_behind_browser test_world_walk_browser
           - part: layout-battle

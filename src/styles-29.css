@@ -73,11 +73,6 @@
 @media(max-height:320px),(max-width:19rem){.az-dm-layout{max-height:none;display:block}.az-dm-scroll{overflow:visible}}
 #az-services-toggle .i{display:inline-flex;color:#775426}
 #az-services-toggle .i svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-@media (min-width:1000px) and (min-height:600px){
-  body.navon #bnav{top:auto;bottom:0;border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -3px 14px #0001}
-  body.navon #world>.wrap,body.navon #prep>.wrap{padding-top:18px;padding-bottom:76px}
-}
-
 @media (max-width:19rem){.az-dm-footer{grid-template-columns:1fr}}
 @media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 8px))}}
 /* Slice 1 step 3 sector 1: six-button bottom menu with WoW icons (В39). */
@@ -420,3 +415,73 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
 .az-cf-tip .az-cf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.az-cf-tip .az-equip-action{flex:1 1 120px}
 /* the picker of consumables (184): the bag stays where it is when the tooltip under it changes */
 .az-gv[data-only=bag]{gap:8px}.az-gv[data-only=bag]:not(.side){box-sizing:border-box;padding-top:min(12dvh,96px)}.az-gv[data-only=bag] .az-cf-tip{position:static;flex:none;width:min(320px,100%);max-height:60%}.az-gv.side[data-only=bag] .az-cf-tip{width:256px;max-height:100%}
+
+/* ==== КОМПЬЮТЕР ==== */
+:root{--pc:1}
+.pc-only{display:none}
+@media (min-width:1600px) and (min-height:820px){:root{--pc:1.15}}
+@media (min-width:1880px) and (min-height:900px){:root{--pc:1.25}}
+@media (min-width:2400px) and (min-height:1200px){:root{--pc:1.5}}
+/* Компьютер: своя раскладка, телефон и планшет ниже не меняются. --pc — во сколько раз крупнее окна и текст на большом мониторе (владелец 2026-12-24).
+   Увеличиваются (zoom) окна и панели; карта, экипировка, таланты и торговец считают свой размер сами. Высоты в dvh внутри увеличенного делятся на --pc. */
+@media (min-width:1000px) and (min-height:600px){
+ body.navon #world > .wrap,body.navon #prep > .wrap{max-width:calc(1600px*var(--pc));box-sizing:border-box;padding:18px 28px calc(60px*var(--pc) + 16px);gap:12px}
+ body.navon .bnav{zoom:var(--pc);height:60px;box-sizing:border-box;padding:9px 76px;gap:10px;box-shadow:0 -3px 14px #0001;align-items:stretch}
+ body.navon .bnav button,body.navon .bnav .big{flex:0 1 170px;max-width:190px;min-width:110px;flex-direction:row;justify-content:center;gap:10px;padding:8px 20px;font-size:15px;border-radius:6px}
+ body.navon .bnav .i,body.navon .bnav .big .i{font-size:21px}
+ body.navon #fsb{top:6px;bottom:auto;right:18px}
+ body.navon:has(#prep:not([hidden])) #fsb{display:none}
+ body.navon .w-head{zoom:var(--pc);font-size:15px;gap:7px 16px;margin:0;padding:0;flex:0 0 auto}
+ body.navon .w-head b{font-size:26px}
+ body.navon #w-map:not([hidden]){position:relative;flex:1 1 0;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--pc)*clamp(320px,29vw/var(--pc),420px));grid-template-rows:minmax(0,1fr);height:auto;max-height:none;gap:14px;align-items:stretch;overflow:hidden}
+ body.navon #w-map .map{grid-column:1;grid-row:1;width:100%;height:100%;max-height:none;max-width:none;aspect-ratio:auto;margin:0;border-radius:10px;container-type:size}
+ body.navon #w-map .map-ly{width:calc(var(--mz,1)*max(100cqw,100cqh*var(--map-ratio,3 / 2)))}
+ body.navon #w-map .journal { zoom:var(--pc); grid-column:2; grid-row:1; position:static; min-height:0; height:auto; max-height:none; padding:14px 16px; gap:10px; }
+ body.navon #w-map .journal::before{content:'Журнал заданий';display:block;font:24px/1.1 var(--ui-title);color:var(--gold);padding-bottom:8px;border-bottom:1px solid var(--line)}
+ body.navon #w-map .jl{display:grid;gap:7px;flex:1 1 auto;overflow:auto;max-height:none;align-content:start;min-height:0}
+ body.navon #w-map .jq{min-height:42px;font-size:15px;padding:8px 10px;gap:12px}
+ body.navon #w-map #qsheet:not([hidden]){position:relative;inset:auto;grid-column:1;grid-row:1;z-index:8;display:flex;align-items:center;justify-content:flex-start;padding:8px 8px 8px calc(64px*var(--pc));background:none;min-height:0;pointer-events:none} /* задание — на карте, правее кнопок масштаба; журнал остаётся целым */
+ body.navon #qsheet .qs-in{zoom:var(--pc);width:min(100%,460px);max-height:100%;min-height:min(560px,100%);margin:0;pointer-events:auto}
+ body.navon #map .town,body.navon #map[data-zone="elwynn"] .town{font-size:calc(13px*var(--pc));padding:2px 5px;line-height:1.2;background:#152014d9}
+ body.navon #map .qn{width:calc(42px*var(--pc));font-size:calc(13px*var(--pc))}
+ body.navon #map .qn .mk{width:calc(35px*var(--pc));height:calc(35px*var(--pc));font-size:calc(20px*var(--pc))}
+ .map-ui>*{zoom:var(--pc)}
+ .az-cf-tip{width:calc(256px*var(--pc));font-size:calc(12px*var(--pc))}.az-cf-tip b{font-size:calc(16px*var(--pc))}
+
+ body.navon #w-more:not([hidden]){zoom:var(--pc);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:1100px;width:100%;gap:18px;align-content:start;align-items:start;margin:0 auto}
+ body.navon #w-more>.box:first-child{grid-column:1 / -1;display:flex;flex-direction:row;align-items:center;gap:20px}
+ body.navon #w-more>.box:first-child .sect{margin:0}
+ body.navon #w-more>.box{padding:18px}
+ body.navon #w-more>.disc{grid-column:1 / -1}
+ /* «Герой»: экипировка и сумка слева, характеристики справа (script-16 mount) */
+ body.navon #w-hero:not([hidden]){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto minmax(0,1fr);gap:12px 16px;width:100%;max-width:calc(1400px*var(--pc));margin:0 auto;align-items:start}
+ #w-hero>.box:first-child{zoom:var(--pc);grid-column:2}
+ #w-hero>.az-hero-content{grid-column:2;grid-row:2;zoom:var(--pc);max-height:100%}
+ #w-hero>.az-hero-gear{grid-column:1;grid-row:1 / 3;zoom:1;height:100%;overflow:hidden}
+ /* «Умения»: список слева, описание выбранного справа (340) */
+ body.navon #w-book:not([hidden]){zoom:var(--pc);max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr);gap:14px;overflow:hidden}
+ #w-book>.az-skill-book{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ #w-book>.az-book-side{align-self:start;max-height:100%;box-sizing:border-box;padding:12px 14px;overflow-y:auto}
+ #w-book .az-book-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+ /* «Отряд»: герои столбцом слева, выбранный справа */
+ body.navon #prep>.wrap{max-width:none;padding-bottom:calc(76px*var(--pc))}
+ body.navon #prep .pt>*{zoom:var(--pc);width:100%;max-width:1180px!important;margin-inline:auto}
+ #prep .az-team:not([hidden]){display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:repeat(4,auto) minmax(0,1fr);gap:8px 14px;align-content:start}
+ #prep .az-team>*{grid-column:1}
+ #prep .az-team>#pick{grid-column:2;grid-row:1}
+ #prep .az-team>.slots{grid-template-columns:minmax(0,1fr)!important}
+ #prep .az-team>.pt-card{grid-column:2;grid-row:2 / 6;align-self:start}
+ .pc-only{display:inline}.pc-off{display:none}
+ /* окна — в середине экрана, а не у нижнего края */
+ .qsheet{align-items:center}
+ .qs-in{zoom:var(--pc);max-height:calc((100dvh - 32px)/var(--pc))}
+ .pop-b{zoom:var(--pc);max-height:calc((100dvh - 32px)/var(--pc))}
+ #tavsheet .tav-in{max-height:calc((100dvh - 24px)/var(--pc))}
+ #wmsheet .wm-in{zoom:1;width:min(1100px,82vw);max-width:none;max-height:calc(100dvh - 24px)}
+ #wmsheet .wm-vp{height:calc(100dvh - 190px)}
+ dialog.az-sheet.ui-win{zoom:var(--pc);inset:0;margin:auto;height:fit-content;max-height:calc((100dvh - 32px)/var(--pc))}
+ #az-services-menu.az-review{inset:0;margin:auto;height:fit-content}
+ #dm-lobby.az-review{zoom:var(--pc)}#dm-lobby .az-dm-layout{max-height:calc((100dvh - 60px)/var(--pc))}
+ /* создание и выбор героя: панели не растягиваются на всю высоту монитора */
+ #create>.wrap.screen-shell,#select>.wrap.screen-shell{zoom:var(--pc);max-height:760px!important;margin-block:auto!important}
+}

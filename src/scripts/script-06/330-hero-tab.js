@@ -126,6 +126,7 @@
       + '.tw-side{display:flex;flex-direction:column;gap:8px;width:min(340px,100%)}.tw-col .tw-side{width:min(384px,100%)}'
       + '.tw-tabs,.tw-bar{display:flex;gap:6px}.tw-tabs button,.tw-bar button{flex:1}'
       + ''
+      + '.az-talents[open]:has(.tw-wide){display:grid;align-items:center}.tw-wide{height:auto}.tw-wide .tw-side{zoom:var(--pc,1)}'
       + '.tw-info{box-sizing:border-box;padding:10px 12px;font:13px/1.45 var(--ui-text)}'
       + '.tw-col .tw-info{position:fixed;left:8px;right:8px;bottom:8px;z-index:2;max-height:45dvh;overflow:auto}'
       + '.tw-info h3{margin:0 0 2px;font:bold 15px/1.3 var(--ui-text);color:#fff}.tw-info p{margin:4px 0}.tw-info .tw-desc{color:#ffd100}.tw-info .tw-need{color:#ff2020}.tw-info .tw-msg{color:#ff9f6b}'
