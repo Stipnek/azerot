@@ -5004,6 +5004,7 @@
  "intro": {
   "alterac": "Альтеракские горы. В руинах павшего королевства хозяйничают Синдикат и огры Раздробленного Хребта.",
   "arathi": "Нагорье Арати. Опорный пункт держится у развалин Стромгарда: город делят Синдикат и огры Тяжелого Кулака, в холмах ждут тролли Сухокожих.",
+  "dunmorogh": "Дун Морог. Новые задания пока не добавлены.",
   "duskwood": "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье.",
   "elwynn": "Армия короля ушла на войну, и лес у стен Штормграда остался почти без защиты. Гноллы грабят фермы, кобольды заняли шахты, а в тенях орудует банда Дефиас. Стража Златоземья просит помощи.",
   "hillsbrad": "Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката.",
@@ -5198,7 +5199,38 @@
   "st_crystal",
   "st_booty",
   "st_wildshore",
-  "st_ships"
+  "st_ships",
+  "dun_coldridge",
+  "dun_anvilmar",
+  "dun_valleywest",
+  "dun_grelin",
+  "dun_wolves",
+  "dun_trollcave",
+  "dun_pass",
+  "dun_rumbleshot",
+  "dun_boars",
+  "dun_kharanos",
+  "dun_steelgrill",
+  "dun_ironforge",
+  "dun_grizzled",
+  "dun_icebeard",
+  "dun_tundra",
+  "dun_brewnall",
+  "dun_iceflow",
+  "dun_shimmer",
+  "dun_gnomeregan",
+  "dun_frostmane",
+  "dun_tundrid",
+  "dun_misty",
+  "dun_amberstill",
+  "dun_vagash",
+  "dun_quarry",
+  "dun_quarrymine",
+  "dun_helm",
+  "dun_northpost",
+  "dun_wreck",
+  "dun_southpost",
+  "dun_southgate"
  ],
  "places": {
   "abbey": {
@@ -5568,6 +5600,276 @@
    "x": 42,
    "y": 72,
    "z": "westfall"
+  },
+  "dun_amberstill": {
+   "explore": 7,
+   "lx": -3.5,
+   "ly": 3.2,
+   "name": "Ферма Янтарленов",
+   "x": 63.2,
+   "y": 50.3,
+   "z": "dunmorogh"
+  },
+  "dun_anvilmar": {
+   "lx": -3.8,
+   "ly": -3.2,
+   "name": "Старая Наковальня",
+   "x": 28.7,
+   "y": 67.4,
+   "z": "dunmorogh"
+  },
+  "dun_boars": {
+   "lx": 3.8,
+   "ly": 3.2,
+   "name": "Склоны у Караноса",
+   "x": 43.5,
+   "y": 59.3,
+   "z": "dunmorogh"
+  },
+  "dun_brewnall": {
+   "explore": 7,
+   "lx": -7.5,
+   "ly": 0,
+   "name": "Поселок Пивоваров",
+   "x": 30.3,
+   "y": 45.6,
+   "z": "dunmorogh"
+  },
+  "dun_coldridge": {
+   "lx": -3.4,
+   "ly": -3.2,
+   "name": "Холодная долина",
+   "x": 29.9,
+   "y": 71.5,
+   "z": "dunmorogh"
+  },
+  "dun_frostmane": {
+   "explore": 7,
+   "lx": -7.5,
+   "ly": 0,
+   "name": "Форт Мерзлогривов",
+   "x": 23.2,
+   "y": 52.2,
+   "z": "dunmorogh"
+  },
+  "dun_gnomeregan": {
+   "explore": 10,
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Гномреган",
+   "x": 25.6,
+   "y": 40.2,
+   "z": "dunmorogh"
+  },
+  "dun_grelin": {
+   "lx": -6.8,
+   "ly": 0,
+   "name": "Стоянка Грелина",
+   "x": 25.1,
+   "y": 75.8,
+   "z": "dunmorogh"
+  },
+  "dun_grizzled": {
+   "explore": 5,
+   "lx": 0,
+   "ly": -5,
+   "name": "Серая берлога",
+   "x": 41.5,
+   "y": 50,
+   "z": "dunmorogh"
+  },
+  "dun_helm": {
+   "explore": 8,
+   "lx": 8.2,
+   "ly": 0,
+   "name": "Озеро Хельмово Ложе",
+   "x": 78.2,
+   "y": 57.4,
+   "z": "dunmorogh"
+  },
+  "dun_icebeard": {
+   "explore": 8,
+   "lx": -3.8,
+   "ly": 3.2,
+   "name": "Пещера Ледоборода",
+   "x": 38.5,
+   "y": 54,
+   "z": "dunmorogh"
+  },
+  "dun_iceflow": {
+   "explore": 7,
+   "lx": 0,
+   "ly": -5,
+   "name": "Заледеневшее озеро",
+   "x": 33,
+   "y": 38.2,
+   "z": "dunmorogh"
+  },
+  "dun_ironforge": {
+   "explore": 7,
+   "label": "Стальгорн ›",
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Врата Стальгорна",
+   "x": 53.4,
+   "y": 35,
+   "z": "dunmorogh"
+  },
+  "dun_kharanos": {
+   "explore": 5,
+   "lx": 0,
+   "ly": 3.2,
+   "name": "Каранос",
+   "x": 46.7,
+   "y": 53,
+   "z": "dunmorogh"
+  },
+  "dun_misty": {
+   "explore": 7,
+   "label": "Сторожка",
+   "lx": -2.2,
+   "ly": -3.2,
+   "name": "Сторожка у заснеженной сосны",
+   "x": 59,
+   "y": 43.6,
+   "z": "dunmorogh"
+  },
+  "dun_northpost": {
+   "explore": 11,
+   "lx": 9.5,
+   "ly": 0,
+   "name": "Застава у Северных врат",
+   "x": 83.6,
+   "y": 39.4,
+   "z": "dunmorogh"
+  },
+  "dun_pass": {
+   "explore": 4,
+   "label": "Туннель",
+   "lx": 0,
+   "ly": -5,
+   "name": "Туннель Холодной долины",
+   "x": 34.6,
+   "y": 69,
+   "z": "dunmorogh"
+  },
+  "dun_quarry": {
+   "explore": 10,
+   "lx": 0,
+   "ly": 3.2,
+   "name": "Карьер Гол'Болар",
+   "x": 69,
+   "y": 55.6,
+   "z": "dunmorogh"
+  },
+  "dun_quarrymine": {
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Забои Гол'Болара",
+   "x": 71.4,
+   "y": 52.8,
+   "z": "dunmorogh"
+  },
+  "dun_rumbleshot": {
+   "lx": 3.5,
+   "ly": 3.2,
+   "name": "Пост Громострела",
+   "x": 40.7,
+   "y": 65,
+   "z": "dunmorogh"
+  },
+  "dun_shimmer": {
+   "explore": 8,
+   "lx": 0,
+   "ly": 3.2,
+   "name": "Мерцающий хребет",
+   "x": 41.6,
+   "y": 36,
+   "z": "dunmorogh"
+  },
+  "dun_southgate": {
+   "label": "Лок Модан ›",
+   "lx": 5.4,
+   "ly": 0,
+   "name": "Южные врата",
+   "x": 88.2,
+   "y": 52.7,
+   "z": "dunmorogh"
+  },
+  "dun_southpost": {
+   "explore": 12,
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Застава у Южных врат",
+   "x": 86.1,
+   "y": 49.2,
+   "z": "dunmorogh"
+  },
+  "dun_steelgrill": {
+   "explore": 5,
+   "lx": 3.8,
+   "ly": -3.2,
+   "name": "Поселок Сталежара",
+   "x": 49.8,
+   "y": 48.9,
+   "z": "dunmorogh"
+  },
+  "dun_trollcave": {
+   "lx": 0,
+   "ly": 3.2,
+   "name": "Пещера троллей",
+   "x": 27.5,
+   "y": 79.8,
+   "z": "dunmorogh"
+  },
+  "dun_tundra": {
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Стоянка Макгранна",
+   "x": 34.6,
+   "y": 51.7,
+   "z": "dunmorogh"
+  },
+  "dun_tundrid": {
+   "explore": 8,
+   "lx": 0,
+   "ly": 5,
+   "name": "Холмы Тандрид",
+   "x": 58.8,
+   "y": 57.5,
+   "z": "dunmorogh"
+  },
+  "dun_vagash": {
+   "lx": 3,
+   "ly": -3.2,
+   "name": "Логово Вагаша",
+   "x": 62.6,
+   "y": 46.2,
+   "z": "dunmorogh"
+  },
+  "dun_valleywest": {
+   "lx": -6.5,
+   "ly": 0,
+   "name": "Стоянка Талина",
+   "x": 22.6,
+   "y": 71.4,
+   "z": "dunmorogh"
+  },
+  "dun_wolves": {
+   "lx": 7.8,
+   "ly": 0,
+   "name": "Южный склон долины",
+   "x": 27.6,
+   "y": 74.6,
+   "z": "dunmorogh"
+  },
+  "dun_wreck": {
+   "lx": 0,
+   "ly": -3.2,
+   "name": "Обломки машины Хилдельва",
+   "x": 79.2,
+   "y": 37,
+   "z": "dunmorogh"
   },
   "dw_addle": {
    "explore": 24,
@@ -16482,6 +16784,600 @@
      85
     ]
    ]
+  ],
+  [
+   "dun_coldridge",
+   "dun_anvilmar",
+   [
+    [
+     28.9,
+     70.6
+    ],
+    [
+     28.5,
+     69.4
+    ]
+   ]
+  ],
+  [
+   "dun_coldridge",
+   "dun_valleywest",
+   [
+    [
+     28.4,
+     71
+    ],
+    [
+     26.7,
+     70.4
+    ],
+    [
+     24.6,
+     69.9
+    ],
+    [
+     23.2,
+     70.6
+    ]
+   ]
+  ],
+  [
+   "dun_valleywest",
+   "dun_grelin",
+   [
+    [
+     22.9,
+     72.4
+    ],
+    [
+     23.4,
+     74.2
+    ],
+    [
+     24.2,
+     75.6
+    ]
+   ]
+  ],
+  [
+   "dun_grelin",
+   "dun_wolves",
+   []
+  ],
+  [
+   "dun_coldridge",
+   "dun_wolves",
+   []
+  ],
+  [
+   "dun_grelin",
+   "dun_trollcave",
+   [
+    [
+     25.8,
+     77.6
+    ]
+   ]
+  ],
+  [
+   "dun_wolves",
+   "dun_trollcave",
+   []
+  ],
+  [
+   "dun_coldridge",
+   "dun_pass",
+   [
+    [
+     30.8,
+     72.5
+    ],
+    [
+     32,
+     72.8
+    ],
+    [
+     33.3,
+     71.8
+    ],
+    [
+     34.2,
+     70.4
+    ]
+   ]
+  ],
+  [
+   "dun_pass",
+   "dun_rumbleshot",
+   [
+    [
+     35.6,
+     66.4
+    ],
+    [
+     35.2,
+     63.4
+    ],
+    [
+     35.9,
+     62
+    ],
+    [
+     37.2,
+     62.1
+    ],
+    [
+     38.8,
+     63.4
+    ],
+    [
+     40.5,
+     64.4
+    ]
+   ]
+  ],
+  [
+   "dun_rumbleshot",
+   "dun_kharanos",
+   [
+    [
+     42.2,
+     64.9
+    ],
+    [
+     44.3,
+     64
+    ],
+    [
+     46.2,
+     61.6
+    ],
+    [
+     47.2,
+     58.6
+    ],
+    [
+     46.7,
+     56.2
+    ]
+   ]
+  ],
+  [
+   "dun_kharanos",
+   "dun_boars",
+   []
+  ],
+  [
+   "dun_rumbleshot",
+   "dun_boars",
+   []
+  ],
+  [
+   "dun_kharanos",
+   "dun_steelgrill",
+   [
+    [
+     46.5,
+     51
+    ],
+    [
+     47.6,
+     49.9
+    ]
+   ]
+  ],
+  [
+   "dun_kharanos",
+   "dun_ironforge",
+   [
+    [
+     46.4,
+     50
+    ],
+    [
+     47.1,
+     47
+    ],
+    [
+     47.2,
+     43.2
+    ],
+    [
+     47.4,
+     41.8
+    ],
+    [
+     49.2,
+     41.2
+    ],
+    [
+     51.2,
+     40.2
+    ],
+    [
+     51.9,
+     38.6
+    ],
+    [
+     51.8,
+     36.2
+    ],
+    [
+     52.8,
+     36.6
+    ]
+   ]
+  ],
+  [
+   "dun_kharanos",
+   "dun_grizzled",
+   [
+    [
+     44.6,
+     51.6
+    ]
+   ]
+  ],
+  [
+   "dun_grizzled",
+   "dun_icebeard",
+   []
+  ],
+  [
+   "dun_icebeard",
+   "dun_tundra",
+   []
+  ],
+  [
+   "dun_tundra",
+   "dun_brewnall",
+   [
+    [
+     32.6,
+     54.6
+    ],
+    [
+     31.3,
+     55
+    ],
+    [
+     31,
+     51
+    ],
+    [
+     30.8,
+     48
+    ]
+   ]
+  ],
+  [
+   "dun_brewnall",
+   "dun_gnomeregan",
+   [
+    [
+     28,
+     43.8
+    ],
+    [
+     26.3,
+     41.8
+    ]
+   ]
+  ],
+  [
+   "dun_brewnall",
+   "dun_frostmane",
+   [
+    [
+     27.6,
+     49
+    ],
+    [
+     25.4,
+     51.2
+    ]
+   ]
+  ],
+  [
+   "dun_gnomeregan",
+   "dun_iceflow",
+   [
+    [
+     27.4,
+     38.2
+    ],
+    [
+     29.7,
+     37.8
+    ],
+    [
+     31.4,
+     36.2
+    ]
+   ]
+  ],
+  [
+   "dun_iceflow",
+   "dun_shimmer",
+   [
+    [
+     33,
+     34
+    ],
+    [
+     35,
+     33
+    ],
+    [
+     38.4,
+     32.4
+    ],
+    [
+     40.2,
+     32.4
+    ]
+   ]
+  ],
+  [
+   "dun_shimmer",
+   "dun_ironforge",
+   [
+    [
+     41.8,
+     32
+    ],
+    [
+     43.8,
+     32.6
+    ],
+    [
+     44.4,
+     36
+    ],
+    [
+     45.5,
+     39.4
+    ],
+    [
+     47,
+     41.5
+    ],
+    [
+     49.2,
+     41.2
+    ],
+    [
+     51.2,
+     40.2
+    ],
+    [
+     51.9,
+     38.6
+    ],
+    [
+     51.8,
+     36.2
+    ],
+    [
+     52.8,
+     36.6
+    ]
+   ]
+  ],
+  [
+   "dun_steelgrill",
+   "dun_misty",
+   [
+    [
+     49.6,
+     46.8
+    ],
+    [
+     51.8,
+     47.6
+    ],
+    [
+     54.4,
+     46
+    ],
+    [
+     56.2,
+     46.4
+    ],
+    [
+     58,
+     45.8
+    ]
+   ]
+  ],
+  [
+   "dun_steelgrill",
+   "dun_tundrid",
+   [
+    [
+     49.6,
+     46.8
+    ],
+    [
+     51.8,
+     47.6
+    ],
+    [
+     54.4,
+     46
+    ],
+    [
+     56.2,
+     46.4
+    ],
+    [
+     57.3,
+     50.4
+    ],
+    [
+     57.8,
+     52.6
+    ],
+    [
+     59,
+     53.2
+    ]
+   ]
+  ],
+  [
+   "dun_tundrid",
+   "dun_amberstill",
+   [
+    [
+     60.4,
+     55.2
+    ],
+    [
+     62.5,
+     54.7
+    ],
+    [
+     62.3,
+     52.4
+    ]
+   ]
+  ],
+  [
+   "dun_amberstill",
+   "dun_vagash",
+   []
+  ],
+  [
+   "dun_amberstill",
+   "dun_quarry",
+   [
+    [
+     62.3,
+     52.4
+    ],
+    [
+     62.5,
+     54.7
+    ],
+    [
+     64.4,
+     54
+    ],
+    [
+     66.8,
+     53
+    ],
+    [
+     67.8,
+     54.8
+    ]
+   ]
+  ],
+  [
+   "dun_quarry",
+   "dun_quarrymine",
+   []
+  ],
+  [
+   "dun_quarry",
+   "dun_helm",
+   [
+    [
+     67.8,
+     54.8
+    ],
+    [
+     66.8,
+     53
+    ],
+    [
+     68.6,
+     51.4
+    ],
+    [
+     71.2,
+     50.1
+    ],
+    [
+     75.6,
+     49.4
+    ],
+    [
+     78.4,
+     50.4
+    ],
+    [
+     79.4,
+     53.6
+    ]
+   ]
+  ],
+  [
+   "dun_helm",
+   "dun_northpost",
+   [
+    [
+     79.4,
+     53.6
+    ],
+    [
+     78.6,
+     50
+    ],
+    [
+     79.6,
+     47.2
+    ],
+    [
+     80.4,
+     44.4
+    ],
+    [
+     81.8,
+     42
+    ],
+    [
+     83,
+     40.8
+    ]
+   ]
+  ],
+  [
+   "dun_northpost",
+   "dun_wreck",
+   []
+  ],
+  [
+   "dun_helm",
+   "dun_southpost",
+   [
+    [
+     79.4,
+     53.6
+    ],
+    [
+     80.2,
+     52.4
+    ],
+    [
+     82.7,
+     52.7
+    ],
+    [
+     84.7,
+     51
+    ]
+   ]
+  ],
+  [
+   "dun_southpost",
+   "dun_southgate",
+   [
+    [
+     87.4,
+     50.4
+    ]
+   ]
   ]
  ],
  "zoneKeys": [
@@ -16495,7 +17391,8 @@
   "hillsbrad",
   "alterac",
   "arathi",
-  "stranglethorn"
+  "stranglethorn",
+  "dunmorogh"
  ],
  "zoneOrder": [
   "elwynn",
@@ -16508,7 +17405,8 @@
   "hillsbrad",
   "alterac",
   "arathi",
-  "stranglethorn"
+  "stranglethorn",
+  "dunmorogh"
  ],
  "zones": {
   "alterac": {
@@ -16543,6 +17441,23 @@
    "wm": [
     60,
     37.5
+   ]
+  },
+  "dunmorogh": {
+   "box": [
+    21.9,
+    48.34,
+    41.98,
+    13.99
+   ],
+   "entry": "dun_kharanos",
+   "lv": "1–10",
+   "name": "Дун Морог",
+   "short": "Дун Морог",
+   "side": "alliance",
+   "wm": [
+    38,
+    49.5
    ]
   },
   "duskwood": {
