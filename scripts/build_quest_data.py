@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
@@ -320,7 +320,7 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         if per_quest and k in per_quest:
             d['loot'] = per_quest[k]
         quests[k] = d
-        if value:
+        if value is not None:  # 0 is a real Classic reward (657: the quest gives no experience)
             xp[k] = value
     # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
     # zones, places and roads: the whole world map, in zone order (the game has no other source of them).

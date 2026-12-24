@@ -79,10 +79,10 @@
 | The Dark Iron War (303) | 30 | в игре | `wt_ironwar` |  |
 | The Eye of Paleth (Classic) (292) | 30 | в игре | `wt_paleth` |  |
 | A Grim Task (304) | 31 | в игре | `wt_grim` |  |
-| Plea To The Alliance (634) | 31 | позже | — | Нагорье Арати |
+| Plea To The Alliance (634) | 31 | в игре | `ar_plea` |  |
 | The Thandol Span (631) | 31 | в игре | `wt_thandol1` |  |
 | The Thandol Span (2) (632) | 31 | в игре | `wt_thandol2` |  |
-| The Thandol Span (3) (633) | 31 | позже | — | Нагорье Арати |
+| The Thandol Span (3) (633) | 31 | в игре | `ar_cache` |  |
 | The Missing Diplomat (10) (1248) | 33 | позже | — | выдаётся в Штормграде («Пропавший дипломат») |
 | The Missing Diplomat (11) (1249) | 33 | позже | — | Тапок убегает к воротам и сдаётся при 20% здоровья: побега на время и сдачи в машине нет |
 | The Missing Diplomat (12) (1250) | 33 | позже | — | открывается после 1249 |
@@ -94,4 +94,4 @@
 | No Good Deed Goes Unpunished (85453) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Scale of the Dragon Lord (85446) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 
-Итого: не нужен 6, в игре 32, позже 12.
+Итого: не нужен 6, в игре 34, позже 10.

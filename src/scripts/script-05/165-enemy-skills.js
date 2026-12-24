@@ -22,7 +22,7 @@
   /* Creature::RegeneratePower (Creature.cpp) каждые 2 с: энергия +20; мана в бою — Дух / 5 + 17 (у существ Дух 0) через 5 с после траты. */
   const FOE_REGEN = Object.freeze({ every: 2, mana: 17, manaWait: 5 });
   /* Иконки умений врагов для показа: по главному эффекту заклинания (данные Classic иконок не несут). */
-  const FOE_ICONS = Object.freeze({ stun: '💫', fear: '😱', schoolImmune: '🔥', critPct: '🎯', armorPct: '🛡️', armorFlat: '🛡️', dmgDone: '🐗', stance: '🛡️', dot: '🗡️', extraAttack: '⚔️', root: '🕸️', disarm: '🤚',
+  const FOE_ICONS = Object.freeze({ stun: '💫', silence: '🤐', totem: '🗿', fear: '😱', schoolImmune: '🔥', critPct: '🎯', armorPct: '🛡️', armorFlat: '🛡️', dmgDone: '🐗', stance: '🛡️', dot: '🗡️', extraAttack: '⚔️', root: '🕸️', disarm: '🤚',
     hot: '💚', heal: '💚', leech: '🩸', manaBurn: '🔮', summon: '👥', resist: '🛡️', takenFlat: '🩸', apFlat: '📯', blockPct: '🛡️', proc: '🧪', weapon: '🗡️', damage: '🦶' });
   const FOE_SCHOOL_ICONS = Object.freeze({ fire: '🔥', frost: '❄️', holy: '✨', nature: '🧪', shadow: '🌑', arcane: '🔮' });
   /* Удар второй рукой (оружие в обеих руках — offhand генератора: Ван Клиф, Снид, Сталван…; Мистер Смайт с двумя топорами — по скрипту): половина урона через 0,2 с после первого (Creature.cpp
@@ -80,8 +80,10 @@
     if (f.swing < f.t + from) f.swing = f.t + from;
     for (let i = n0; i < n1 && e.hp > 0 && !st.over && alive(st.heroes).length; i++) {
       const s = i * FOE_CHECK.step, now = f.t + s, tick = Math.round(now / FOE_CHECK.step);
+      f.now = now;
       st.secHold = heroSecAhead(e, s); /* секунда боя этого места хода (125); ходы врага не перекрываются */
       if (tick % Math.round(FOE_REGEN.every / FOE_CHECK.step) === 0) foeRegen(f, e, now);
+      if (f.totems) foeTotems(st, e, now);
       if (f.cast && now >= f.cast.end - 1e-9) foeCastEnd(st, e);
       if (f.swap) { if (now >= f.swap.end - 1e-9) foeSwapEnd(st, e, now); else { battleRelease(st); continue; } } /* Смайт у сундука: не бьёт */
       if (!f.cast && tick % Math.round(FOE_CHECK.event / FOE_CHECK.step) === 0) foeEvents(st, e, now, s);
@@ -91,9 +93,19 @@
       battleRelease(st);
     }
     if (f.cast && e.hp > 0 && !st.over) {
-      const s = f.cast.end - f.t; st.secHold = e.secLast = heroSecAhead(e, s); f.debt = s - T; /* secLast: следующий ход врага отмечен не раньше конца каста (125) */
+      const s = f.cast.end - f.t; f.now = f.cast.end; st.secHold = e.secLast = heroSecAhead(e, s); f.debt = s - T; /* secLast: следующий ход врага отмечен не раньше конца каста (125) */
       foeCastEnd(st, e); battleRelease(st);
     }
+  }
+  /* Тотемы врага (SUMMON_TOTEM: Дух-целитель и Тотем магмы знахарей, Опаляющий тотем шаманов): тотем повторяет своё заклинание каждые
+     every секунд, пока не кончится его срок или не погибнет хозяин; новый тотем того же заклинания сменяет старый. Отдельной цели на поле
+     нет: сломать тотем нельзя («Адаптации Classic»). */
+  function foeTotems(st, e, now) {
+    e.foe.totems = e.foe.totems.filter(function (x) {
+      const sp = foeSpell(x.spell);
+      while (x.next <= Math.min(now, x.until) + 1e-9 && e.hp > 0 && !st.over) { x.next += x.every; const t = sp.lands === 'target' ? enemyTarget(st, e) : e; if (t) foeLand(st, e, sp, t, x.spell); }
+      return x.next <= x.until + 1e-9;
+    });
   }
   function foeRegen(f, e, now) {
     if (e.maxMana > 0 && now - f.spent >= FOE_REGEN.manaWait) e.mana = Math.min(e.maxMana, e.mana + FOE_REGEN.mana);
@@ -254,6 +266,7 @@
      EffectChainTarget целей) — цель и случайные другие вплотную; остальное — по цели. */
   function foeLand(st, e, sp, t, spell) {
     if (sp.lands === 'area') (charmOf(e) ? charmFoes(st, e) : alive(st.heroes).concat(alive(st.pets || []), charmRival(st, e) || [])).filter(function (h) { return sp.radius > FOE_FAR || foeMelee(e, h); }).forEach(function (h) { foeApply(st, e, sp, h, spell); });
+    else if (sp.lands === 'allies') foeAllies(st, e).forEach(function (a) { foeApply(st, e, sp, a, spell); }); /* свои вокруг (Дух-целитель) */
     else {
       const chain = sp.effects.reduce(function (a, x) { return Math.max(a, x.chain || 1); }, 1), more = chain > 1 ? foeVictims(st, e).filter(function (h) { return h !== t && foeMelee(e, h); }) : [];
       foeApply(st, e, sp, t, spell);
@@ -294,7 +307,7 @@
      врагу попали в ближнем бою (Морозный доспех: Окоченение на атакующем). Срабатывание не срабатывает снова (дополнительные удары). */
   function foeProcs(st, e, t, on) {
     if (e.hp <= 0 || t.hp <= 0) return;
-    e.foe.procs.forEach(function (p) { if (p.on === on && t.hp > 0 && st.rnd() * 100 < p.chance) { const sp = foeSpell(p.spell); if (sp) foeApply(st, e, sp, sp.lands === 'self' ? e : t, p.spell); } });
+    e.foe.procs.forEach(function (p) { if (p.on === on && p.left > 0 && t.hp > 0 && st.rnd() * 100 < p.chance) { p.left--; /* заряды (Щит молний: 3) */ const sp = foeSpell(p.spell); if (sp) foeApply(st, e, sp, sp.lands === 'self' ? e : t, p.spell); } });
   }
   /* Удар героя или питомца вплотную по врагу Classic (damage, 120): блок Улучшенного блокирования, срабатывания «struck». */
   function foeMeleeFrom(src, type, opt) { return src.side === 'hero' && type !== 'magic' && !opt.dot && !opt.refl && (!!src.pet || meleeDodge(src, type)); }
@@ -392,7 +405,7 @@
         case 'stance': { const ps = foeSpell(x.passive); const m = {}; (ps ? ps.effects : []).forEach(function (y) { m[y.type] = 1 + foeAmount(st, e, ps, y) / 100; }); addEffect(t, { kind: 'fstance', dealt: m.dealtPct || 1, taken: m.takenPct || 1, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); return; }
         case 'takenPct': addEffect(t, { kind: 'fstance', dealt: 1, taken: 1 + pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Глухая оборона Часового */
         case 'openerPct': addEffect(t, { kind: 'fopener', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🐾' }); return;
-        case 'proc': if (!e.foe.procs.some(function (p) { return p.spell === x.spell; })) e.foe.procs.push({ chance: x.chance, spell: x.spell, on: x.on }); return;
+        case 'proc': e.foe.procs = e.foe.procs.filter(function (p) { return p.left > 0; }); if (!e.foe.procs.some(function (p) { return p.spell === x.spell; })) e.foe.procs.push({ chance: x.chance, spell: x.spell, on: x.on, left: x.charges || Infinity }); return;
         case 'absorb': addEffect(t, { kind: 'shield', school: 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
         case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
@@ -405,6 +418,19 @@
           log(st, e.name + ': «' + name + '» прерывает «' + t.chan.name + '» (' + t.name + ')' + (sch ? ', школа заперта на ' + foeSecs(x.secs) + ' с' : ''), 'bad'); chanStop(st, t, true);
           if (sch && t.cd) Object.keys(SKILL_SCHOOL).forEach(function (k) { if (SKILL_SCHOOL[k] === sch) t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
           return;
+        }
+        case 'totem': {
+          const now = e.foe.now, list = (e.foe.totems || []).filter(function (y) { return y.from !== spell; });
+          e.foe.totems = list.concat([{ from: spell, spell: x.spell, every: x.every, next: now + x.every, until: now + x.secs }]);
+          log(st, e.name + ' ставит тотем: «' + name + '»', 'bad'); return;
+        }
+        case 'silence': { /* Classic: цель не читает заклинаний x.secs — все магические школы заперты (откат их умений, как у прерывания); начатый канал срывается */
+          if (hostile && t.side === 'enemy') { if (!enemyCaster(t)) return; addEffect(t, { kind: 'silence', sec: x.secs, src: holder, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+          if (!hostile || t.pet || !t.cd) return;
+          if (t.chan && SKILL_SCHOOL[t.chan.skill]) chanStop(st, t, true);
+          Object.keys(SKILL_SCHOOL).forEach(function (k) { t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
+          addEffect(t, { kind: 'fsilence', sec: x.secs, src: holder, spell: spell, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id });
+          log(st, t.name + ': «' + name + '» — без заклинаний ' + foeSecs(x.secs) + ' с', 'bad'); return;
         }
         case 'suicide': return; /* после урона по всем целям — foeLand */
         case 'trigger': { const tr = foeSpell(x.spell); if (tr && tr.effects.length) foeApply(st, e, tr, tr.lands === 'self' ? e : t, x.spell); return; }
@@ -533,10 +559,12 @@
       case 'absorb': return 'поглощает ' + n + ' физического урона, ' + foeSecs(x.secs) + ' с';
       case 'spellReflect': return 'отражает заклинания (' + n + '%), ' + foeSecs(x.secs) + ' с';
       case 'castSpeed': return 'заклинания цели читаются на ' + (-p.min) + '% дольше, ' + foeSecs(x.secs) + ' с';
+      case 'silence': return 'цель не может читать заклинания ' + foeSecs(x.secs) + ' с';
+      case 'totem': { const t = foeSpell(x.spell); return 'тотем на ' + foeSecs(x.secs) + ' с, каждые ' + foeSecs(x.every) + ' с: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') + (t.lands === 'area' ? ' по всем вплотную' : t.lands === 'allies' ? ' всем своим' : ''); }
       case 'interrupt': return 'прерывает поддерживаемое заклинание цели';
       case 'suicide': return 'заклинатель погибает';
       case 'stance': { const ps = foeSpell(x.passive), y = ps && ps.effects[0]; return y ? 'наносит и получает на ' + (-CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min) + '% меньше урона' : ''; }
-      case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную: ' : '% за удар: ') + (t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }
+      case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную' + (x.charges ? ' (зарядов: ' + x.charges + ')' : '') + ': ' : '% за удар: ') + (t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }
       case 'extraAttack': return n + ' дополнительных удара';
       case 'weapon': return 'удар оружием +' + n + (x.chain ? ' по ' + x.chain + ' целям вплотную' : '');
       case 'weaponPct': return n + '% урона оружием';

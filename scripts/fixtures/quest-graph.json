@@ -2827,6 +2827,279 @@
      "count": 10
     }
    ]
+  },
+  {
+   "k": "ar_cache",
+   "z": "arathi",
+   "need": [
+    "wt_thandol2"
+   ],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "ar_plea",
+   "z": "arathi",
+   "need": [
+    "ar_cache"
+   ],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "ar_northfold",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_highwayman",
+     "count": 10
+    },
+    {
+     "enemy": "ar_mercenary",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "k": "ar_badges",
+   "z": "arathi",
+   "need": [
+    "ar_northfold"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_prowler",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "ar_marez",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_marez",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "ar_falconcrest",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_falconcrest",
+     "count": 1
+    },
+    {
+     "enemy": "ar_otto",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "ar_gold",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_axe",
+     "count": 10
+    },
+    {
+     "enemy": "ar_doctor",
+     "count": 4
+    },
+    {
+     "enemy": "ar_shadow",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "ar_wand",
+   "z": "arathi",
+   "need": [
+    "ar_gold"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_korgresh",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "ar_agate",
+   "z": "arathi",
+   "need": [
+    "ar_wand"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_shaman",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "ar_enchant",
+   "z": "arathi",
+   "need": [
+    "ar_agate"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "ar_plague1",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "ar_plague2",
+   "z": "arathi",
+   "need": [
+    "ar_plague1"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_courier",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "ar_plague3",
+   "z": "arathi",
+   "need": [
+    "ar_plague2"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "ar_plague4",
+   "z": "arathi",
+   "need": [
+    "ar_plague3"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "ar_plague5",
+   "z": "hillsbrad",
+   "need": [
+    "ar_plague4"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "ar_princess",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_kobold",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "ar_stones",
+   "z": "arathi",
+   "need": [
+    "ar_princess"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "ar_keystone",
+   "z": "arathi",
+   "need": [
+    "ar_stones"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "ar_fozruk",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "ar_landho",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "ar_salvage",
+   "z": "arathi",
+   "need": [
+    "ar_landho"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "ar_drowned",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "ar_raider",
+     "count": 10
+    },
+    {
+     "enemy": "ar_sorceress",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "k": "ar_treasure1",
+   "z": "arathi",
+   "need": [],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "ar_treasure2",
+   "z": "arathi",
+   "need": [
+    "ar_treasure1"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "ar_treasure3",
+   "z": "arathi",
+   "need": [
+    "ar_treasure2"
+   ],
+   "minLevel": 35,
+   "goals": []
   }
  ]
 }

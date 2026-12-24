@@ -1669,8 +1669,348 @@
   "632": {
    "title": "The Thandol Span (2)"
   },
+  "633": {
+   "title": "The Thandol Span (3)",
+   "choice": [
+    4504,
+    4505
+   ]
+  },
+  "634": {
+   "title": "Plea To The Alliance"
+  },
+  "642": {
+   "title": "The Princess Trapped"
+  },
   "647": {
    "title": "MacKreel's Moonshine (quest)"
+  },
+  "651": {
+   "title": "Stones of Binding"
+  },
+  "652": {
+   "title": "Breaking the Keystone"
+  },
+  "657": {
+   "title": "Hints of a New Plague? (3)"
+  },
+  "658": {
+   "title": "Hints of a New Plague? (2)"
+  },
+  "659": {
+   "title": "Hints of a New Plague?",
+   "dropped": [
+    {
+     "title": "Hints of a New Plague? (2)",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "660": {
+   "title": "Hints of a New Plague? (4)"
+  },
+  "661": {
+   "title": "Hints of a New Plague? (5)",
+   "choice": [
+    15455,
+    15456
+   ]
+  },
+  "662": {
+   "title": "Deep Sea Salvage",
+   "fixed": [
+    [
+     4511,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Gadgetzan",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Ratchet",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Everlook",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "663": {
+   "title": "Land Ho!",
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Gadgetzan",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Ratchet",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Everlook",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "664": {
+   "title": "Drowned Sorrows (Classic)",
+   "fixed": [
+    [
+     4509,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Gadgetzan",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Ratchet",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Everlook",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "665": {
+   "title": "Sunken Treasure (1)",
+   "dropped": [
+    {
+     "title": "Gadgetzan",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Ratchet",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Everlook",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "666": {
+   "title": "Sunken Treasure (2)",
+   "choice": [
+    4547,
+    4548
+   ],
+   "dropped": [
+    {
+     "title": "Gadgetzan",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Ratchet",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Everlook",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "668": {
+   "title": "Sunken Treasure (3)",
+   "dropped": [
+    {
+     "title": "Gadgetzan",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Ratchet",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Everlook",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "681": {
+   "title": "Northfold Manor (Classic)"
+  },
+  "682": {
+   "title": "Stromgarde Badges",
+   "fixed": [
+    [
+     4741,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Slippers of Sorrowful Tidings",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Yellow Ribbon Armbands",
+     "id": 59191,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Griefstricken Gloves",
+     "id": 59192,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Heartsick Breastplate",
+     "id": 59193,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Bindings of Longing",
+     "id": 131481,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Grips of the Weary",
+     "id": 131482,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Stromgarde Librarian Leggings",
+     "why": "Season of Discovery (Forever only)"
+    },
+    {
+     "title": "Stromgarde Operative Pants",
+     "why": "Season of Discovery (Forever only)"
+    }
+   ]
+  },
+  "684": {
+   "title": "Wanted! Marez Cowl",
+   "fixed": [
+    [
+     4744,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Syndicate Dagger",
+     "id": 59182,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Silenced Rifle",
+     "id": 59183,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Demon-Trafficker's Belt",
+     "id": 59184,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Vest of Dark Rumors",
+     "id": 59185,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Hauberk of Dire Tidings",
+     "id": 131465,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Wild Headdress",
+     "why": "Season of Discovery (Forever only)"
+    },
+    {
+     "title": "Stromgarde Bracers (Forever)",
+     "why": "Season of Discovery (Forever only)"
+    }
+   ]
+  },
+  "685": {
+   "title": "Wanted! Otto and Falconcrest",
+   "choice": [
+    5247,
+    4745
+   ],
+   "dropped": [
+    {
+     "title": "Dustfall Bracers",
+     "id": 59174,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Sandals of Sorrow",
+     "id": 59175,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "War Rider Belt",
+     "id": 59176,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Captain Nials' Belt",
+     "id": 59177,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Boots of the Refuge Captain",
+     "id": 131477,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Battle Rider Belt",
+     "id": 131478,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Arathi Armbands",
+     "why": "Season of Discovery (Forever only)"
+    }
+   ]
+  },
+  "691": {
+   "title": "Worth Its Weight in Gold (Classic)"
+  },
+  "693": {
+   "title": "Wand over Fist (Classic)"
+  },
+  "694": {
+   "title": "Trelane's Defenses (Classic)"
+  },
+  "695": {
+   "title": "An Apprentice's Enchantment"
   },
   "783": {
    "title": "A Threat Within"
@@ -3723,6 +4063,63 @@
    "sellPrice": 6761,
    "englishName": "Lunar Buckler"
   },
+  "4504": {
+   "name": "Плащ дворфийского стражника",
+   "quality": 2,
+   "icon": "inv_misc_cape_05",
+   "invType": "back",
+   "armor": 22,
+   "agility": 1,
+   "stamina": 6,
+   "bind": "pickup",
+   "sellPrice": 2222,
+   "englishName": "Dwarven Guard Cloak"
+  },
+  "4505": {
+   "name": "Трясинные брюки",
+   "quality": 2,
+   "icon": "inv_pants_10",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 38,
+   "intellect": 4,
+   "stamina": 11,
+   "bind": "pickup",
+   "sellPrice": 1974,
+   "englishName": "Swampland Trousers"
+  },
+  "4509": {
+   "name": "Перчатки Морского волка",
+   "quality": 2,
+   "icon": "inv_gauntlets_23",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 69,
+   "agility": 3,
+   "strength": 11,
+   "bind": "pickup",
+   "sellPrice": 2794,
+   "englishName": "Seawolf Gloves"
+  },
+  "4511": {
+   "name": "Боевой молот Черной Воды",
+   "quality": 2,
+   "icon": "inv_hammer_07",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "strength": 7,
+   "dmg": [
+    42,
+    78
+   ],
+   "speed": 2.7,
+   "bind": "pickup",
+   "sellPrice": 11256,
+   "englishName": "Black Water Hammer"
+  },
   "4541": {
    "name": "Свежевыпеченный хлеб",
    "quality": 1,
@@ -3737,6 +4134,44 @@
    "stack": 20,
    "sellPrice": 6,
    "englishName": "Freshly Baked Bread"
+  },
+  "4547": {
+   "name": "Гномский шокер",
+   "quality": 2,
+   "icon": "inv_wand_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    29,
+    56
+   ],
+   "speed": 1.3,
+   "bind": "pickup",
+   "sellPrice": 8319,
+   "englishName": "Gnomish Zapper"
+  },
+  "4548": {
+   "name": "Сервомеханический кузнечный молот",
+   "quality": 2,
+   "icon": "inv_hammer_04",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "dmg": [
+    53,
+    80
+   ],
+   "speed": 2.2,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Двуручное ударное оружие + 7."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 15028,
+   "englishName": "Servomechanic Sledgehammer"
   },
   "4606": {
    "name": "Губчатые сморчки",
@@ -3766,6 +4201,49 @@
    "stack": 20,
    "sellPrice": 1,
    "englishName": "Small Pumpkin"
+  },
+  "4741": {
+   "name": "Кавалерийские поножи Стромгарда",
+   "quality": 2,
+   "icon": "inv_pants_03",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 192,
+   "agility": 2,
+   "strength": 8,
+   "stamina": 6,
+   "bind": "pickup",
+   "sellPrice": 5438,
+   "englishName": "Stromgarde Cavalry Leggings"
+  },
+  "4744": {
+   "name": "Чародейские рунические наручи",
+   "quality": 2,
+   "icon": "inv_bracer_18",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 23,
+   "intellect": 8,
+   "stamina": 1,
+   "bind": "pickup",
+   "sellPrice": 1986,
+   "englishName": "Arcane Runed Bracers"
+  },
+  "4745": {
+   "name": "Наручи Всадника Войны",
+   "quality": 2,
+   "icon": "inv_bracer_09",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 101,
+   "agility": 3,
+   "stamina": 8,
+   "bind": "pickup",
+   "sellPrice": 3230,
+   "englishName": "War Rider Bracers"
   },
   "4840": {
    "name": "Длинный штык",
@@ -3860,6 +4338,22 @@
    "bind": "pickup",
    "sellPrice": 3490,
    "englishName": "Excavation Rod"
+  },
+  "5247": {
+   "name": "Жезл Печали",
+   "quality": 2,
+   "icon": "inv_staff_07",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    42,
+    79
+   ],
+   "speed": 1.9,
+   "bind": "pickup",
+   "sellPrice": 7961,
+   "englishName": "Rod of Sorrow"
   },
   "5249": {
    "name": "Горящая щепка",
@@ -4302,6 +4796,34 @@
    "bind": "pickup",
    "sellPrice": 182,
    "englishName": "Bingles' Flying Gloves"
+  },
+  "15455": {
+   "name": "Пыльные одеяния",
+   "quality": 2,
+   "icon": "inv_chest_cloth_32",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 49,
+   "intellect": 11,
+   "stamina": 8,
+   "bind": "pickup",
+   "sellPrice": 3541,
+   "englishName": "Dustfall Robes"
+  },
+  "15456": {
+   "name": "Поножи легкой походки",
+   "quality": 2,
+   "icon": "inv_pants_13",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 92,
+   "agility": 13,
+   "stamina": 5,
+   "bind": "pickup",
+   "sellPrice": 4442,
+   "englishName": "Lightstep Leggings"
   }
  }
 }

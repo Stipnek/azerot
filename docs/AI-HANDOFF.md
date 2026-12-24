@@ -2,10 +2,13 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-24, night)
+## State (2026-12-24, night, after Arathi)
 
 - **Night task of the owner: zones, so that levelling has no gaps** — Loch Modan → the 25–31 hole in the old zones → Arathi → Stranglethorn. Several zones in a row are allowed for this night only (PLAN journal). Nothing is merged or published before the owner's «да».
 - **Loch Modan (10–20)** is ready on the branch, PR open: 29 quests, 21 places, 24 enemies, sounds. Extra kills on the route 902 → 620; nothing is missing on levels 17–27. [Evidence](evidence/loch-modan-2026-12-24.md): what is skipped and why.
+- **The 25–31 hole in the old zones** is checked (commit `a6ba1fe`, branch `claude/zone-quests-25-31`): two quests added, nothing else fits; extra kills 620 → 600. [Evidence](evidence/quest-hole-25-31-2026-12-24.md).
+- **Arathi (30–40)** is ready (branch `claude/zone-arathi`): 24 quests, 19 places, 28 enemies, sounds; new enemy mechanics: totems, silence, Lightning Shield. Level 31 is closed, 28 (177) and 30 (323) stay, 35 is new (925). [Evidence](evidence/arathi-2026-12-24.md).
+- The branches lie one over another: Loch Modan (PR #204) → 25–31 → Arathi. Open the next PR only after the previous one is merged.
 - Consumables (#203) are merged.
 - **Sounds of all places** ([evidence](evidence/zone-sounds-2026-12-24.md)): Hillsbrad, Alterac and Tirisfal have ambience and music, seven enemies got their lost weapons back; every Classic track of a mood is in (29 files); Mr. Smite sounds as a scimitar, two axes, a hammer (`steps`, `foeArms`). Merged and live (#201). A new zone or dungeon without sound fails `scripts/test_battle_sound_tables.cjs`; the order is PLAN rule 12, step 5.
 - **Tests are faster** ([evidence](evidence/test-speed-2026-12-24.md)): run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`, never from `preview/` itself.
@@ -23,7 +26,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. The rest of the night task: the hole 25–31, Arathi, Stranglethorn (PLAN «Что делаем сейчас», item 2). One PR per zone, in turn.
+2. The rest of the night task: Stranglethorn with 1041, 1042, 669, 670, 667 (PLAN «Что делаем сейчас», item 2). One PR per zone, in turn.
 3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
 4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
 
@@ -36,5 +39,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?
 5. Still open: PLAN Х24, Х25.
 6. Timed quests (257, 258 in Loch Modan): add a timer to the quest machine, or let them in without one, as `hb_moonshine` is now?
-7. The merchant's stock (`build_vendor_goods.py` AREAS) has no vendors of Loch Modan: add them?
+7. The merchant's stock (`build_vendor_goods.py` AREAS) has no vendors of Loch Modan and Arathi: add them?
 8. WoW has no trogg portrait: the stone tooth is used. Fine?
+9. XP of 31 old quests differs from Classic 1.12 (wiki typos, [list](evidence/quest-hole-25-31-2026-12-24.md)): fix?
+10. Arathi 696 needs chests guarded by elites (the machine has none): add this? Enemy totems cannot be broken: make them targets?
+11. The «Пропавший дипломат» chain goes without its capital steps; the title of 236 is our translation. Fine?

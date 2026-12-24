@@ -178,6 +178,351 @@
    "tip": "Групповой: наемники — элита.",
    "type": "group"
   },
+  "ar_agate": {
+   "classicXp": 3000,
+   "elite": true,
+   "enemies": [
+    "ar_shaman",
+    "ar_mauler"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 39,
+   "name": "Оборона Трелана",
+   "place": "Башня Аратора",
+   "size": 3,
+   "text": "Башню Трелана закрывают чары. Чтобы их снять, Кретьену нужен лазурный агат: такие камни носят шаманы Тяжелого Кулака у башни в Стромгарде.",
+   "tip": "Групповой: огры Стромгарда — элита.",
+   "type": "group"
+  },
+  "ar_badges": {
+   "classicXp": 3550,
+   "elite": true,
+   "enemies": [
+    "ar_prowler",
+    "ar_conjuror",
+    "ar_magus"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 37,
+   "name": "Знаки Стромгарда",
+   "place": "Крепость Стромгард",
+   "size": 3,
+   "text": "Стромгард в руках Синдиката, и бандиты носят знаки павших защитников. Капитан Ниалс просит вернуть знаки Стромгарда.",
+   "tip": "Групповой: Синдикат в Стромгарде — элита.",
+   "type": "group"
+  },
+  "ar_cache": {
+   "classicXp": 2500,
+   "enemies": [],
+   "level": 31,
+   "name": "Мост Тандола",
+   "place": "Мост Тандола",
+   "size": 1,
+   "text": "Ржавозамок писал о взрывчатке под мостом Тандола. Раг Каменщик просит найти тайный склад под северным концом моста и уничтожить его: склад стерегут темные чародеи Черного Железа.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ar_drowned": {
+   "classicXp": 3150,
+   "enemies": [
+    "ar_raider",
+    "ar_sorceress"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Затонувшие печали",
+   "place": "Подводный риф",
+   "size": 1,
+   "text": "Корабли потопили наги Пронзающего Гребня. Капитан Стальные Нервы хочет отомстить: перебей налетчиков и колдуний на рифе.",
+   "type": "solo"
+  },
+  "ar_enchant": {
+   "classicXp": 300,
+   "enemies": [],
+   "level": 39,
+   "name": "Чары ученика",
+   "place": "Опорный пункт",
+   "size": 1,
+   "text": "Ученик Кретьен зачаровал агат. Отнеси его Скуэрто.",
+   "type": "talk"
+  },
+  "ar_falconcrest": {
+   "classicXp": 3900,
+   "elite": true,
+   "enemies": [
+    "ar_otto",
+    "ar_falconcrest"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Разыскивается: Отто и лорд Соколиный Шлем",
+   "place": "Крепость Стромгард",
+   "size": 3,
+   "text": "Лорд Соколиный Шлем командует Синдикатом в Стромгарде, а Отто его охраняет. За головы обоих Опорный пункт платит.",
+   "tip": "Групповой: Отто и лорд Фалконкрест — элита.",
+   "type": "group"
+  },
+  "ar_gold": {
+   "classicXp": 3500,
+   "enemies": [
+    "ar_axe",
+    "ar_doctor"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 36,
+   "name": "На вес золота",
+   "place": "Деревня Сухокожих",
+   "size": 1,
+   "text": "Ученику Кретьену нужны вещи троллей Сухокожих: клыки, лекарские сумки знахарей и нож темного охотника. Все это есть в их деревне.",
+   "type": "solo"
+  },
+  "ar_keystone": {
+   "classicXp": 3450,
+   "elite": true,
+   "enemies": [
+    "ar_fozruk",
+    "ar_sleeby",
+    "ar_znort"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 42,
+   "name": "Разбить ключ-камень",
+   "place": "Восточный круг Обуздания",
+   "size": 3,
+   "text": "Ключ-камень разобьет только Жезл Порядка. Его носит каменный великан Фозрук: он ходит по нагорью со свитой кобольдов.",
+   "tip": "Групповой: Фозрук — элита.",
+   "type": "group"
+  },
+  "ar_landho": {
+   "classicXp": 700,
+   "enemies": [],
+   "level": 35,
+   "name": "Эй, там!",
+   "place": "Бухта Фальдира",
+   "size": 1,
+   "text": "Дозорный Лоло рад живой душе: корабли Черноводья разбились о риф. Поговори с Мурашом О'Брином.",
+   "type": "talk"
+  },
+  "ar_marez": {
+   "classicXp": 3750,
+   "elite": true,
+   "enemies": [
+    "ar_marez",
+    "ar_prowler"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 39,
+   "name": "Разыскивается: Марез Клобук",
+   "place": "Крепость Стромгард",
+   "size": 3,
+   "text": "За голову Марез Клобук назначена награда. Она прячется в Стромгарде среди людей Синдиката.",
+   "tip": "Групповой: Марез Клобук — элита.",
+   "type": "group"
+  },
+  "ar_northfold": {
+   "classicXp": 2500,
+   "enemies": [
+    "ar_highwayman",
+    "ar_mercenary"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 31,
+   "name": "Северное поместье",
+   "place": "Северное поместье",
+   "size": 1,
+   "text": "Синдикат занял Северное поместье и грабит дорогу. Капитан Ниалс просит перебить проходимцев и наемников.",
+   "type": "solo"
+  },
+  "ar_plague1": {
+   "classicXp": 1300,
+   "enemies": [],
+   "level": 33,
+   "name": "Новая чума зарождается?",
+   "place": "Лагерь Кви и Кинелори",
+   "size": 1,
+   "text": "Фин Оделик подозревает, что Отрекшиеся готовят новую чуму. Его люди, Кви и Кинелори, следят за дорогой в Нагорье Арати.",
+   "type": "talk"
+  },
+  "ar_plague2": {
+   "classicXp": 2800,
+   "enemies": [
+    "ar_courier",
+    "ar_bodyguard"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 36,
+   "name": "Новая чума зарождается?",
+   "place": "Ферма Го'Шека",
+   "size": 1,
+   "text": "Кви выследила Отрекшуюся с письмами. Она остановилась с охраной на ферме Го'Шека: перехвати ее запечатанную папку.",
+   "type": "solo"
+  },
+  "ar_plague3": {
+   "classicXp": 0,
+   "enemies": [],
+   "level": 36,
+   "name": "Новая чума зарождается?",
+   "place": "Лагерь Кви и Кинелори",
+   "size": 1,
+   "text": "В папке упомянут аптекарь на ферме. Кинелори знает, что делать: поговори с ней.",
+   "type": "talk"
+  },
+  "ar_plague4": {
+   "classicXp": 2850,
+   "enemies": [],
+   "level": 37,
+   "name": "Новая чума зарождается?",
+   "place": "Ферма Го'Шека",
+   "size": 1,
+   "text": "Кинелори идет на ферму Го'Шека за записями аптекаря Йореля. Прикрой ее по дороге туда и обратно.",
+   "type": "talk",
+   "verb": "Сопровождать"
+  },
+  "ar_plague5": {
+   "classicXp": 3550,
+   "enemies": [],
+   "level": 37,
+   "name": "Новая чума зарождается?",
+   "place": null,
+   "size": 1,
+   "text": "Записи аптекаря подтверждают худшее. Кви просит отнести их Фину Оделику в Южнобережье.",
+   "type": "talk"
+  },
+  "ar_plea": {
+   "classicXp": 1250,
+   "enemies": [],
+   "level": 31,
+   "name": "Просьба о помощи",
+   "place": "Опорный пункт",
+   "size": 1,
+   "text": "Мост цел, но одной горстке дворфов его не удержать. Раг Каменщик просит капитана Ниалса из Опорного пункта прислать подмогу.",
+   "type": "talk"
+  },
+  "ar_princess": {
+   "classicXp": 2850,
+   "enemies": [
+    "ar_kobold",
+    "ar_digger"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 37,
+   "name": "Пойманная принцесса",
+   "place": "Теснина Сухоусов",
+   "size": 1,
+   "text": "Голос из кристаллов зовет себя принцессой Мизраэль и просит о помощи. Кобольды Сухоусов растащили ее силу: собери ее в теснине и отнеси к радужным осколкам.",
+   "type": "solo"
+  },
+  "ar_salvage": {
+   "classicXp": 3150,
+   "enemies": [],
+   "level": 40,
+   "name": "Поиски на глубине",
+   "place": "Подводный риф",
+   "size": 1,
+   "text": "Нилзликсу нужны карты и судовые журналы двух затонувших кораблей: «Девичьей Блажи» и «Духа Серебряного бора». Они лежат на рифе.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ar_stones": {
+   "classicXp": 2850,
+   "enemies": [],
+   "level": 38,
+   "name": "Связывающие камни",
+   "place": "Западный Круг Обуздания",
+   "size": 1,
+   "text": "Мизраэль держат три камня: западный, восточный и внешний. Забери у них ключи и отнеси к внутреннему связывающему камню.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "ar_treasure1": {
+   "classicXp": 3150,
+   "enemies": [],
+   "level": 40,
+   "name": "Утонувшее сокровище",
+   "place": "Пещера у бухты Фальдира",
+   "size": 1,
+   "text": "Профессор Физзлторп ищет в пещере у бухты ключ к эльфийскому сокровищу. Сходи с ним туда и обратно: в пещере его ждут мстительные волноплески.",
+   "type": "talk",
+   "verb": "Сопровождать"
+  },
+  "ar_treasure2": {
+   "classicXp": 3900,
+   "enemies": [],
+   "level": 40,
+   "name": "Утонувшее сокровище",
+   "place": "Подводный риф",
+   "size": 1,
+   "text": "Доктор Драксельмер дает очки: в них видно эльфийские самоцветы, вросшие в камни рифа. Собери десять.",
+   "type": "talk",
+   "verb": "Собрать"
+  },
+  "ar_treasure3": {
+   "classicXp": 1550,
+   "enemies": [],
+   "level": 40,
+   "name": "Утонувшее сокровище",
+   "place": "Бухта Фальдира",
+   "size": 1,
+   "text": "Самоцветы настоящие. Доктор Драксельмер просит показать их Мурашу О'Брину.",
+   "type": "talk"
+  },
+  "ar_wand": {
+   "classicXp": 3000,
+   "enemies": [
+    "ar_korgresh"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 39,
+   "name": "Оружие получше кулаков",
+   "place": "Крепость Тяжелого Кулака",
+   "size": 1,
+   "text": "Заклинательный жезл Трелана унес огр-маг Кор'греш Холодная Ярость. Скуэрто просит отобрать жезл: огр сидит в пещере Тяжелого Кулака.",
+   "type": "solo"
+  },
   "back_billy": {
    "classicXp": 135,
    "enemies": [],
@@ -3689,6 +4034,7 @@
  },
  "intro": {
   "alterac": "Альтеракские горы. В руинах павшего королевства хозяйничают Синдикат и огры Раздробленного Хребта.",
+  "arathi": "Нагорье Арати. Опорный пункт держится у развалин Стромгарда: город делят Синдикат и огры Тяжелого Кулака, в холмах ждут тролли Сухокожих.",
   "duskwood": "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье.",
   "elwynn": "Армия короля ушла на войну, и лес у стен Штормграда остался почти без защиты. Гноллы грабят фермы, кобольды заняли шахты, а в тенях орудует банда Дефиас. Стража Златоземья просит помощи.",
   "hillsbrad": "Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката.",
@@ -3830,7 +4176,26 @@
   "al_sofera",
   "al_foothills",
   "al_dandred",
-  "al_hillsbrad"
+  "al_hillsbrad",
+  "ar_refuge",
+  "ar_wall",
+  "ar_west",
+  "ar_northfold",
+  "ar_keep",
+  "ar_tower",
+  "ar_inner",
+  "ar_outer",
+  "ar_east",
+  "ar_crystal",
+  "ar_gorge",
+  "ar_quae",
+  "ar_goshek",
+  "ar_witherbark",
+  "ar_boulderfist",
+  "ar_span",
+  "ar_cove",
+  "ar_cave",
+  "ar_reef"
  ],
  "places": {
   "abbey": {
@@ -3930,6 +4295,167 @@
    "x": 62,
    "y": 43.5,
    "z": "alterac"
+  },
+  "ar_boulderfist": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Крепость Тяжелого Кулака",
+   "x": 53.8,
+   "y": 78.6,
+   "z": "arathi"
+  },
+  "ar_cave": {
+   "label": "Пещера",
+   "lx": 2,
+   "ly": -5,
+   "name": "Пещера у бухты Фальдира",
+   "x": 36.6,
+   "y": 78.4,
+   "z": "arathi"
+  },
+  "ar_cove": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Бухта Фальдира",
+   "x": 32.8,
+   "y": 81.2,
+   "z": "arathi"
+  },
+  "ar_crystal": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Кристаллы Мизраэли",
+   "x": 61.6,
+   "y": 35.2,
+   "z": "arathi"
+  },
+  "ar_east": {
+   "label": "Восточный круг",
+   "lx": 0,
+   "ly": -5,
+   "name": "Восточный круг Обуздания",
+   "x": 66.5,
+   "y": 30,
+   "z": "arathi"
+  },
+  "ar_gorge": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Теснина Сухоусов",
+   "x": 83.2,
+   "y": 32.5,
+   "z": "arathi"
+  },
+  "ar_goshek": {
+   "lx": 4,
+   "ly": 6,
+   "name": "Ферма Го'Шека",
+   "x": 60.8,
+   "y": 60.6,
+   "z": "arathi"
+  },
+  "ar_inner": {
+   "label": "Внутренний круг",
+   "lx": 0,
+   "ly": 6,
+   "name": "Внутренний Круг Обуздания",
+   "x": 36.2,
+   "y": 57.5,
+   "z": "arathi"
+  },
+  "ar_keep": {
+   "label": "Стромгард",
+   "lx": 0,
+   "ly": -5,
+   "name": "Крепость Стромгард",
+   "x": 27.4,
+   "y": 61.8,
+   "z": "arathi"
+  },
+  "ar_northfold": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Северное поместье",
+   "x": 33.4,
+   "y": 28.6,
+   "z": "arathi"
+  },
+  "ar_outer": {
+   "label": "Внешний круг",
+   "lx": 0,
+   "ly": -5,
+   "name": "Внешний Круг Обуздания",
+   "x": 51.8,
+   "y": 51,
+   "z": "arathi"
+  },
+  "ar_quae": {
+   "label": "Кви и Кинелори",
+   "lx": 4,
+   "ly": -5,
+   "name": "Лагерь Кви и Кинелори",
+   "x": 60.2,
+   "y": 53,
+   "z": "arathi"
+  },
+  "ar_reef": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Подводный риф",
+   "x": 22,
+   "y": 88,
+   "z": "arathi"
+  },
+  "ar_refuge": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Опорный пункт",
+   "x": 45.8,
+   "y": 46.2,
+   "z": "arathi"
+  },
+  "ar_span": {
+   "label": "Болотина ›",
+   "lx": -3,
+   "ly": -5,
+   "name": "Мост Тандола",
+   "x": 45.3,
+   "y": 91,
+   "z": "arathi"
+  },
+  "ar_tower": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Башня Аратора",
+   "x": 19.6,
+   "y": 67.6,
+   "z": "arathi"
+  },
+  "ar_wall": {
+   "label": "Хилсбрад ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Стена Торадина",
+   "x": 20.8,
+   "y": 30.6,
+   "z": "arathi"
+  },
+  "ar_west": {
+   "label": "Западный круг",
+   "lx": 0,
+   "ly": 6,
+   "name": "Западный Круг Обуздания",
+   "x": 26.6,
+   "y": 31.5,
+   "z": "arathi"
+  },
+  "ar_witherbark": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Деревня Сухокожих",
+   "x": 64.5,
+   "y": 71.6,
+   "z": "arathi"
   },
   "azora": {
    "label": "Башня Азоры",
@@ -9484,6 +10010,423 @@
    ],
    "npc": "Маршал Редпат",
    "t": "hb_southshore"
+  },
+  {
+   "d": "ar_span",
+   "e": "wt_dunmodr",
+   "englishName": "The Thandol Span",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "ar_cache",
+   "minLevel": 28,
+   "need": [
+    "wt_thandol2"
+   ],
+   "npc": "Раг Каменщик",
+   "t": "wt_dunmodr"
+  },
+  {
+   "d": "ar_refuge",
+   "e": "ar_refuge",
+   "englishName": "Plea To The Alliance",
+   "goals": [],
+   "k": "ar_plea",
+   "minLevel": 28,
+   "need": [
+    "ar_cache"
+   ],
+   "npc": "Раг Каменщик",
+   "t": "wt_dunmodr"
+  },
+  {
+   "d": "ar_northfold",
+   "e": "ar_refuge",
+   "englishName": "Northfold Manor",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "ar_highwayman",
+     "kind": "kill",
+     "label": "Проходимец Синдиката"
+    },
+    {
+     "count": 6,
+     "enemy": "ar_mercenary",
+     "kind": "kill",
+     "label": "Наемник Синдиката"
+    }
+   ],
+   "k": "ar_northfold",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Капитан Ниалс",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_keep",
+   "e": "ar_refuge",
+   "englishName": "Stromgarde Badges",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "ar_prowler",
+     "kind": "collect",
+     "label": "Знак Стромгарда"
+    }
+   ],
+   "k": "ar_badges",
+   "minLevel": 30,
+   "need": [
+    "ar_northfold"
+   ],
+   "npc": "Капитан Ниалс",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_keep",
+   "e": "ar_refuge",
+   "englishName": "Wanted!  Marez Cowl",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ar_marez",
+     "kind": "collect",
+     "label": "Голова Марец"
+    }
+   ],
+   "k": "ar_marez",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Щит с надписью РОЗЫСК",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_keep",
+   "e": "ar_refuge",
+   "englishName": "Wanted!  Otto and Falconcrest",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ar_falconcrest",
+     "kind": "collect",
+     "label": "Голова лорда Соколиного Шлема"
+    },
+    {
+     "count": 1,
+     "enemy": "ar_otto",
+     "kind": "collect",
+     "label": "Голова Отто"
+    }
+   ],
+   "k": "ar_falconcrest",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Щит с надписью РОЗЫСК",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_witherbark",
+   "e": "ar_refuge",
+   "englishName": "Worth Its Weight in Gold",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "ar_axe",
+     "kind": "collect",
+     "label": "Клык тролля из клана Сухокожих"
+    },
+    {
+     "count": 4,
+     "enemy": "ar_doctor",
+     "kind": "collect",
+     "label": "Лекарская сумка клана Сухокожих"
+    },
+    {
+     "count": 1,
+     "enemy": "ar_shadow",
+     "kind": "collect",
+     "label": "Нож Темного охотника"
+    }
+   ],
+   "k": "ar_gold",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Ученик Кретьен",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_boulderfist",
+   "e": "ar_refuge",
+   "englishName": "Wand over Fist",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ar_korgresh",
+     "kind": "collect",
+     "label": "Заклинательный жезл Трелана"
+    }
+   ],
+   "k": "ar_wand",
+   "minLevel": 30,
+   "need": [
+    "ar_gold"
+   ],
+   "npc": "Скуэрто",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_tower",
+   "e": "ar_refuge",
+   "englishName": "Trelane's Defenses",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ar_shaman",
+     "kind": "collect",
+     "label": "Лазурный агат"
+    }
+   ],
+   "k": "ar_agate",
+   "minLevel": 30,
+   "need": [
+    "ar_wand"
+   ],
+   "npc": "Скуэрто",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_refuge",
+   "e": "ar_refuge",
+   "englishName": "An Apprentice's Enchantment",
+   "goals": [],
+   "k": "ar_enchant",
+   "minLevel": 30,
+   "need": [
+    "ar_agate"
+   ],
+   "npc": "Ученик Кретьен",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_quae",
+   "e": "ar_quae",
+   "englishName": "Hints of a New Plague?",
+   "goals": [],
+   "k": "ar_plague1",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Фин Оделик",
+   "t": "hb_southshore"
+  },
+  {
+   "d": "ar_goshek",
+   "e": "ar_quae",
+   "englishName": "Hints of a New Plague?",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ar_courier",
+     "kind": "collect",
+     "label": "Запечатанная папка"
+    }
+   ],
+   "k": "ar_plague2",
+   "minLevel": 30,
+   "need": [
+    "ar_plague1"
+   ],
+   "npc": "Кви",
+   "t": "ar_quae"
+  },
+  {
+   "d": "ar_quae",
+   "e": "ar_quae",
+   "englishName": "Hints of a New Plague?",
+   "goals": [],
+   "k": "ar_plague3",
+   "minLevel": 30,
+   "need": [
+    "ar_plague2"
+   ],
+   "npc": "Кви",
+   "t": "ar_quae"
+  },
+  {
+   "d": "ar_goshek",
+   "e": "ar_quae",
+   "englishName": "Hints of a New Plague?",
+   "goals": [],
+   "k": "ar_plague4",
+   "minLevel": 30,
+   "need": [
+    "ar_plague3"
+   ],
+   "npc": "Кинелори",
+   "t": "ar_quae"
+  },
+  {
+   "d": "hb_southshore",
+   "e": "hb_southshore",
+   "englishName": "Hints of a New Plague?",
+   "goals": [],
+   "k": "ar_plague5",
+   "minLevel": 30,
+   "need": [
+    "ar_plague4"
+   ],
+   "npc": "Кви",
+   "t": "ar_quae"
+  },
+  {
+   "d": "ar_gorge",
+   "e": "ar_gorge",
+   "englishName": "The Princess Trapped",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "ar_kobold",
+     "kind": "collect",
+     "label": "Мощь Мизраэли"
+    }
+   ],
+   "k": "ar_princess",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Кристаллы Мизраэли",
+   "t": "ar_crystal"
+  },
+  {
+   "d": "ar_west",
+   "e": "ar_inner",
+   "englishName": "Stones of Binding",
+   "gather": {
+    "count": 3,
+    "originalCount": 3
+   },
+   "goals": [],
+   "k": "ar_stones",
+   "minLevel": 30,
+   "need": [
+    "ar_princess"
+   ],
+   "npc": "Радужные осколки",
+   "t": "ar_gorge"
+  },
+  {
+   "d": "ar_east",
+   "e": "ar_inner",
+   "englishName": "Breaking the Keystone",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "ar_fozruk",
+     "kind": "collect",
+     "label": "Жезл Порядка"
+    }
+   ],
+   "k": "ar_keystone",
+   "minLevel": 30,
+   "need": [
+    "ar_stones"
+   ],
+   "npc": "Внутренний связывающий камень",
+   "t": "ar_inner"
+  },
+  {
+   "d": "ar_cove",
+   "e": "ar_cove",
+   "englishName": "Land Ho!",
+   "goals": [],
+   "k": "ar_landho",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Дозорный Лоло",
+   "t": "ar_cove"
+  },
+  {
+   "d": "ar_reef",
+   "e": "ar_cove",
+   "englishName": "Deep Sea Salvage",
+   "gather": {
+    "count": 4,
+    "originalCount": 4
+   },
+   "goals": [],
+   "k": "ar_salvage",
+   "minLevel": 35,
+   "need": [
+    "ar_landho"
+   ],
+   "npc": "Первый помощник Нилзликс",
+   "t": "ar_cove"
+  },
+  {
+   "d": "ar_reef",
+   "e": "ar_cove",
+   "englishName": "Drowned Sorrows",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "ar_raider",
+     "kind": "kill",
+     "label": "Налетчик из клана Пронзающего Гребня"
+    },
+    {
+     "count": 3,
+     "enemy": "ar_sorceress",
+     "kind": "kill",
+     "label": "Колдунья из клана Пронзающего Гребня"
+    }
+   ],
+   "k": "ar_drowned",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Капитан Стальные Нервы",
+   "t": "ar_cove"
+  },
+  {
+   "d": "ar_cave",
+   "e": "ar_cove",
+   "englishName": "Sunken Treasure",
+   "goals": [],
+   "k": "ar_treasure1",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Профессор Физзлторп",
+   "t": "ar_cove"
+  },
+  {
+   "d": "ar_reef",
+   "e": "ar_cove",
+   "englishName": "Sunken Treasure",
+   "gather": {
+    "count": 10,
+    "originalCount": 10
+   },
+   "goals": [],
+   "k": "ar_treasure2",
+   "minLevel": 35,
+   "need": [
+    "ar_treasure1"
+   ],
+   "npc": "Доктор Драксельмер",
+   "t": "ar_cove"
+  },
+  {
+   "d": "ar_cove",
+   "e": "ar_cove",
+   "englishName": "Sunken Treasure",
+   "goals": [],
+   "k": "ar_treasure3",
+   "minLevel": 35,
+   "need": [
+    "ar_treasure2"
+   ],
+   "npc": "Доктор Драксельмер",
+   "t": "ar_cove"
   }
  ],
  "roads": [
@@ -11832,6 +12775,468 @@
      68
     ]
    ]
+  ],
+  [
+   "ar_wall",
+   "ar_west",
+   [
+    [
+     22.2,
+     32.6
+    ]
+   ]
+  ],
+  [
+   "ar_wall",
+   "ar_northfold",
+   [
+    [
+     22.7,
+     34
+    ],
+    [
+     23.2,
+     39.5
+    ],
+    [
+     24.2,
+     43.8
+    ],
+    [
+     27.9,
+     39.9
+    ],
+    [
+     31,
+     34
+    ],
+    [
+     34.2,
+     32.8
+    ],
+    [
+     34.7,
+     28.4
+    ]
+   ]
+  ],
+  [
+   "ar_wall",
+   "ar_keep",
+   [
+    [
+     22.7,
+     34
+    ],
+    [
+     23.2,
+     39.5
+    ],
+    [
+     24.2,
+     43.8
+    ],
+    [
+     26.6,
+     49.3
+    ],
+    [
+     25.8,
+     54.5
+    ]
+   ]
+  ],
+  [
+   "ar_wall",
+   "ar_inner",
+   [
+    [
+     22.7,
+     34
+    ],
+    [
+     23.2,
+     39.5
+    ],
+    [
+     24.2,
+     43.8
+    ],
+    [
+     26.6,
+     49.3
+    ],
+    [
+     31.6,
+     51.5
+    ],
+    [
+     36.6,
+     52.4
+    ]
+   ]
+  ],
+  [
+   "ar_keep",
+   "ar_inner",
+   [
+    [
+     25.8,
+     54.5
+    ],
+    [
+     26.6,
+     49.3
+    ],
+    [
+     31.6,
+     51.5
+    ],
+    [
+     36.6,
+     52.4
+    ]
+   ]
+  ],
+  [
+   "ar_inner",
+   "ar_refuge",
+   [
+    [
+     36.6,
+     52.4
+    ],
+    [
+     40,
+     54.5
+    ],
+    [
+     43.4,
+     55.1
+    ],
+    [
+     44.4,
+     52
+    ],
+    [
+     44.6,
+     49.3
+    ]
+   ]
+  ],
+  [
+   "ar_keep",
+   "ar_tower",
+   [
+    [
+     24,
+     64
+    ],
+    [
+     21.8,
+     66.6
+    ]
+   ]
+  ],
+  [
+   "ar_refuge",
+   "ar_span",
+   [
+    [
+     44.6,
+     49.3
+    ],
+    [
+     44.4,
+     52
+    ],
+    [
+     43.4,
+     55.1
+    ],
+    [
+     45.8,
+     59.6
+    ],
+    [
+     44,
+     65.5
+    ],
+    [
+     42.5,
+     70.6
+    ],
+    [
+     44.1,
+     75.8
+    ],
+    [
+     44.1,
+     82
+    ],
+    [
+     44.6,
+     86.8
+    ]
+   ]
+  ],
+  [
+   "ar_refuge",
+   "ar_outer",
+   [
+    [
+     44.6,
+     49.3
+    ],
+    [
+     44.4,
+     52
+    ],
+    [
+     43.4,
+     55.1
+    ],
+    [
+     45.8,
+     59.6
+    ],
+    [
+     51,
+     59.2
+    ],
+    [
+     51.8,
+     54.5
+    ]
+   ]
+  ],
+  [
+   "ar_outer",
+   "ar_quae",
+   [
+    [
+     51.8,
+     54.5
+    ],
+    [
+     55.8,
+     51.7
+    ],
+    [
+     58,
+     52.6
+    ]
+   ]
+  ],
+  [
+   "ar_quae",
+   "ar_crystal",
+   [
+    [
+     58,
+     52.6
+    ],
+    [
+     55.8,
+     51.7
+    ],
+    [
+     57.9,
+     47.8
+    ],
+    [
+     62.5,
+     48.1
+    ],
+    [
+     62.2,
+     41
+    ]
+   ]
+  ],
+  [
+   "ar_crystal",
+   "ar_east",
+   [
+    [
+     63.5,
+     33
+    ]
+   ]
+  ],
+  [
+   "ar_crystal",
+   "ar_gorge",
+   [
+    [
+     62.2,
+     41
+    ],
+    [
+     62.5,
+     48.1
+    ],
+    [
+     64,
+     48.1
+    ],
+    [
+     68.2,
+     43.4
+    ],
+    [
+     73.2,
+     43.4
+    ],
+    [
+     74.5,
+     41
+    ],
+    [
+     76.3,
+     38.7
+    ],
+    [
+     79.5,
+     35.5
+    ]
+   ]
+  ],
+  [
+   "ar_outer",
+   "ar_goshek",
+   [
+    [
+     51.8,
+     54.5
+    ],
+    [
+     51,
+     59.2
+    ],
+    [
+     53.2,
+     61.6
+    ],
+    [
+     57.9,
+     63.1
+    ],
+    [
+     60.2,
+     62
+    ]
+   ]
+  ],
+  [
+   "ar_goshek",
+   "ar_witherbark",
+   [
+    [
+     59.6,
+     63.2
+    ],
+    [
+     60.2,
+     66.8
+    ]
+   ]
+  ],
+  [
+   "ar_goshek",
+   "ar_boulderfist",
+   [
+    [
+     60.2,
+     62
+    ],
+    [
+     57.9,
+     63.1
+    ],
+    [
+     54.5,
+     68
+    ],
+    [
+     53,
+     73.5
+    ]
+   ]
+  ],
+  [
+   "ar_keep",
+   "ar_cove",
+   [
+    [
+     28.5,
+     58.6
+    ],
+    [
+     30.6,
+     61.5
+    ],
+    [
+     30.4,
+     67
+    ],
+    [
+     25.8,
+     71.4
+    ],
+    [
+     21.4,
+     75
+    ],
+    [
+     22,
+     79.6
+    ],
+    [
+     27,
+     83.3
+    ],
+    [
+     29.6,
+     82.4
+    ],
+    [
+     30.8,
+     80
+    ]
+   ]
+  ],
+  [
+   "ar_cove",
+   "ar_cave",
+   [
+    [
+     34.2,
+     81.3
+    ],
+    [
+     35,
+     80.7
+    ]
+   ]
+  ],
+  [
+   "ar_cove",
+   "ar_reef",
+   [
+    [
+     30.8,
+     80
+    ],
+    [
+     29.4,
+     83.6
+    ],
+    [
+     26,
+     86
+    ]
+   ]
   ]
  ],
  "zoneKeys": [
@@ -11843,7 +13248,8 @@
   "wetlands_route",
   "tirisfal",
   "hillsbrad",
-  "alterac"
+  "alterac",
+  "arathi"
  ],
  "zoneOrder": [
   "elwynn",
@@ -11854,7 +13260,8 @@
   "wetlands_route",
   "tirisfal",
   "hillsbrad",
-  "alterac"
+  "alterac",
+  "arathi"
  ],
  "zones": {
   "alterac": {
@@ -11872,6 +13279,23 @@
    "wm": [
     46,
     27
+   ]
+  },
+  "arathi": {
+   "box": [
+    44.65,
+    32.39,
+    30.68,
+    10.22
+   ],
+   "entry": "ar_refuge",
+   "lv": "30–40",
+   "name": "Нагорье Арати",
+   "short": "Арати",
+   "side": "contested",
+   "wm": [
+    60,
+    37.5
    ]
   },
   "duskwood": {

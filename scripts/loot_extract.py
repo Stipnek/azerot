@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 API = 'https://warcraft.wiki.gg/api.php'
 TIP = 'https://nether.wowhead.com/classic/tooltip/item/{id}?dataEnv=4&locale={loc}'
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'hillsbrad', 'alterac']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'hillsbrad', 'alterac', 'arathi']
 OUT = ROOT / 'src/quests/classic/rewards.json'
 # Quests whose wiki page lists only later (retail) rewards: the rewards of 1.12 from quest_template of the VMaNGOS database
 # (RewChoiceItemId, RewItemId; dump and migrations: scripts/build_creature_spells.py), 2026-12-24. Every other quest of Loch Modan agrees with it.

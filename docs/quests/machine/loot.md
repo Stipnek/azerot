@@ -2,13 +2,21 @@
 
 Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.
 
-Квестов с наградой: 87; предметов: 176.
+Квестов с наградой: 95; предметов: 188.
 
 ## Награды по квестам
 
 | Ключ | Квест Classic | На выбор | Сразу |
 |---|---|---|---|
 | `al_warmongers` | Crushridge Warmongers (504) | Горящая щепка, Лунный кулачный щит | — |
+| `ar_badges` | Stromgarde Badges (682) | — | Кавалерийские поножи Стромгарда |
+| `ar_cache` | The Thandol Span (3) (633) | Плащ дворфийского стражника, Трясинные брюки | — |
+| `ar_drowned` | Drowned Sorrows (Classic) (664) | — | Перчатки Морского волка |
+| `ar_falconcrest` | Wanted! Otto and Falconcrest (685) | Жезл Печали, Наручи Всадника Войны | — |
+| `ar_marez` | Wanted! Marez Cowl (684) | — | Чародейские рунические наручи |
+| `ar_plague5` | Hints of a New Plague? (5) (661) | Пыльные одеяния, Поножи легкой походки | — |
+| `ar_salvage` | Deep Sea Salvage (662) | — | Боевой молот Черной Воды |
+| `ar_treasure2` | Sunken Treasure (2) (666) | Гномский шокер, Сервомеханический кузнечный молот | — |
 | `cl_cakes` | Dusky Crab Cakes (Classic) (93) | — | Рецепт: пирожок из паучатины |
 | `cl_emb15` | Bride of the Embalmer (253) | — | Оплечье Чести, Рыцарский щит Темнолесья |
 | `cl_grave2` | Morgan Ladimore (quest) (227) | — | "Роман о Моргане Ладиморе" |
@@ -111,6 +119,54 @@
 |---|---|---|
 | `al_parchment` | Stormpike's Deciphering | no item id on the wiki page |
 | `al_warmongers` | Alterac Assassin's Gloves | Season of Discovery (Forever) |
+| `ar_badges` | Slippers of Sorrowful Tidings | no item id on the wiki page |
+| `ar_badges` | Yellow Ribbon Armbands | not in Wowhead Classic (retail reward) |
+| `ar_badges` | Griefstricken Gloves | not in Wowhead Classic (retail reward) |
+| `ar_badges` | Heartsick Breastplate | not in Wowhead Classic (retail reward) |
+| `ar_badges` | Bindings of Longing | not in Wowhead Classic (retail reward) |
+| `ar_badges` | Grips of the Weary | not in Wowhead Classic (retail reward) |
+| `ar_badges` | Stromgarde Librarian Leggings | Season of Discovery (Forever only) |
+| `ar_badges` | Stromgarde Operative Pants | Season of Discovery (Forever only) |
+| `ar_drowned` | Gadgetzan | no item id on the wiki page |
+| `ar_drowned` | Ratchet | no item id on the wiki page |
+| `ar_drowned` | Everlook | no item id on the wiki page |
+| `ar_drowned` | Bloodsail Buccaneers | no item id on the wiki page |
+| `ar_falconcrest` | Dustfall Bracers | not in Wowhead Classic (retail reward) |
+| `ar_falconcrest` | Sandals of Sorrow | not in Wowhead Classic (retail reward) |
+| `ar_falconcrest` | War Rider Belt | not in Wowhead Classic (retail reward) |
+| `ar_falconcrest` | Captain Nials' Belt | not in Wowhead Classic (retail reward) |
+| `ar_falconcrest` | Boots of the Refuge Captain | not in Wowhead Classic (retail reward) |
+| `ar_falconcrest` | Battle Rider Belt | not in Wowhead Classic (retail reward) |
+| `ar_falconcrest` | Arathi Armbands | Season of Discovery (Forever only) |
+| `ar_landho` | Booty Bay | no item id on the wiki page |
+| `ar_landho` | Gadgetzan | no item id on the wiki page |
+| `ar_landho` | Ratchet | no item id on the wiki page |
+| `ar_landho` | Everlook | no item id on the wiki page |
+| `ar_landho` | Bloodsail Buccaneers | no item id on the wiki page |
+| `ar_marez` | Syndicate Dagger | not in Wowhead Classic (retail reward) |
+| `ar_marez` | Silenced Rifle | not in Wowhead Classic (retail reward) |
+| `ar_marez` | Demon-Trafficker's Belt | not in Wowhead Classic (retail reward) |
+| `ar_marez` | Vest of Dark Rumors | not in Wowhead Classic (retail reward) |
+| `ar_marez` | Hauberk of Dire Tidings | not in Wowhead Classic (retail reward) |
+| `ar_marez` | Wild Headdress | Season of Discovery (Forever only) |
+| `ar_marez` | Stromgarde Bracers (Forever) | Season of Discovery (Forever only) |
+| `ar_plague1` | Hints of a New Plague? (2) | no item id on the wiki page |
+| `ar_salvage` | Gadgetzan | no item id on the wiki page |
+| `ar_salvage` | Ratchet | no item id on the wiki page |
+| `ar_salvage` | Everlook | no item id on the wiki page |
+| `ar_salvage` | Bloodsail Buccaneers | no item id on the wiki page |
+| `ar_treasure1` | Gadgetzan | no item id on the wiki page |
+| `ar_treasure1` | Ratchet | no item id on the wiki page |
+| `ar_treasure1` | Everlook | no item id on the wiki page |
+| `ar_treasure1` | Bloodsail Buccaneers | no item id on the wiki page |
+| `ar_treasure2` | Gadgetzan | no item id on the wiki page |
+| `ar_treasure2` | Ratchet | no item id on the wiki page |
+| `ar_treasure2` | Everlook | no item id on the wiki page |
+| `ar_treasure2` | Bloodsail Buccaneers | no item id on the wiki page |
+| `ar_treasure3` | Gadgetzan | no item id on the wiki page |
+| `ar_treasure3` | Ratchet | no item id on the wiki page |
+| `ar_treasure3` | Everlook | no item id on the wiki page |
+| `ar_treasure3` | Bloodsail Buccaneers | no item id on the wiki page |
 | `back_billy` | Pie for Billy | no item id on the wiki page |
 | `cl_emb15` | Darkshire Shoulderguards | Season of Discovery (Forever) |
 | `cl_grave5` | Restored Archeus | not in Wowhead Classic (retail reward) |
@@ -186,4 +242,4 @@
 | `wt_nekrosh` | Dragonmaw Skinflayer | Season of Discovery (Forever) |
 | `wt_ormer3` | Raptorclaw Shoulders | Season of Discovery (Forever) |
 
-Виды предметов: bag 8, buff 4, food 17, gear 124, misc 7, potion 4, recipe 12.
+Виды предметов: bag 8, buff 4, food 17, gear 136, misc 7, potion 4, recipe 12.
