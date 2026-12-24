@@ -8,7 +8,8 @@
   {"places": ["hb_alterac", "al_hillsbrad"]},
   {"places": ["ew_stormwind", "lm_southgate"], "name": "Подземный поезд, Дун Морог", "way": [["elwynn", 24, 30], ["dun-morogh", 55, 31], ["dun-morogh", 53, 35], ["dun-morogh", 47, 42], ["dun-morogh", 56, 48.5], ["dun-morogh", 62, 54.5], ["dun-morogh", 70, 53], ["dun-morogh", 78, 50], ["dun-morogh", 82.5, 52.7], ["dun-morogh", 87.3, 50.4]]},
   {"places": ["lm_gate", "wt_algaz"], "name": "Дун Альгаз", "way": [["wetlands", 55.7, 91.4], ["wetlands", 55.7, 84.8], ["wetlands", 52.6, 83], ["wetlands", 49.3, 82], ["wetlands", 49.3, 79.5], ["wetlands", 50.2, 77], ["wetlands", 49.9, 69.6]]},
-  {"places": ["wt_thandol", "hb_arathi"], "name": "Нагорье Арати", "way": [["arathi", 45.5, 85], ["arathi", 43, 72], ["arathi", 45.5, 59], ["arathi", 43, 55.5], ["arathi", 35, 53.5], ["arathi", 26.5, 50], ["arathi", 23.5, 43], ["arathi", 22, 31]]},
+  {"places": ["wt_thandol", "ar_span"]},
+  {"places": ["ar_wall", "hb_arathi"]},
   {"places": ["hb_silverpine", "tg_brill"], "name": "Серебряный бор", "way": [["silverpine", 62, 75], ["silverpine", 54, 73.5], ["silverpine", 53, 55], ["silverpine", 52, 38], ["silverpine", 49.5, 28], ["silverpine", 58, 11], ["silverpine", 67.5, 4]]}
  ]
 }

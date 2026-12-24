@@ -400,7 +400,8 @@
     u.hp = 0; u.effects = [];
     if (u.pet) { const o = byId(st, u.owner); if (o && o.soulLink) warlockUnlink(o, u); } /* Связка души рвётся, когда демон погиб (229) */
     emit(st, { t: 'death', id: u.id });
-    log(st, u.name + ' погибает', u.side === 'hero' ? 'bad' : 'good');
+    log(st, u.name + (u.totem ? ' — тотем разбит' : ' погибает'), u.side === 'hero' ? 'bad' : 'good');
+    totemsGone(st, u); /* тотемы гибнут с хозяином (165) */
     if (u.foe) foeDeath(st, u); /* события EventAI «смерть»: Снид из Крошилки, исступление Вожака Дробящего Хребта (165) */
     if (u.side === 'hero') st.enemies.forEach(function (e) { delete e.threat[u.id]; });
   }
@@ -469,7 +470,7 @@
     return u.spd * m;
   }
   function nextActor(st) {
-    const units = all(st).filter(function (u) { return u.hp > 0; });
+    const units = all(st).filter(function (u) { return u.hp > 0 && !u.totem; });
     let ready = units.filter(function (u) { return u.tm >= TM; });
     if (!ready.length) {
       let ticks = Infinity;
@@ -483,7 +484,7 @@
   }
 
   function turnOrder(st, n) {
-    const sim = all(st).filter(function (u) { return u.hp > 0; }).map(function (u) { return { id: u.id, tm: u.tm, spd: effSpd(u) }; });
+    const sim = all(st).filter(function (u) { return u.hp > 0 && !u.totem; }).map(function (u) { return { id: u.id, tm: u.tm, spd: effSpd(u) }; });
     const out = [];
     for (let i = 0; i < n && sim.length; i++) {
       let ready = sim.filter(function (u) { return u.tm >= TM; });

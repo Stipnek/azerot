@@ -52,6 +52,122 @@
    "basis": "quest",
    "quest": 504
   },
+  "ar_axe": {
+   "entry": 2554,
+   "basis": "name"
+  },
+  "ar_bodyguard": {
+   "entry": 2721,
+   "basis": "name"
+  },
+  "ar_conjuror": {
+   "entry": 2590,
+   "basis": "name"
+  },
+  "ar_courier": {
+   "entry": 2714,
+   "basis": "name"
+  },
+  "ar_dicaster": {
+   "entry": 2577,
+   "basis": "name"
+  },
+  "ar_digger": {
+   "entry": 2574,
+   "basis": "name"
+  },
+  "ar_doctor": {
+   "entry": 2555,
+   "basis": "name"
+  },
+  "ar_falconcrest": {
+   "entry": 2597,
+   "basis": "named"
+  },
+  "ar_fozruk": {
+   "entry": 2611,
+   "basis": "named"
+  },
+  "ar_grunt": {
+   "entry": 2619,
+   "basis": "name"
+  },
+  "ar_highwayman": {
+   "entry": 2586,
+   "basis": "quest",
+   "quest": 681
+  },
+  "ar_jorell": {
+   "entry": 2733,
+   "basis": "named"
+  },
+  "ar_kobold": {
+   "entry": 2572,
+   "basis": "name"
+  },
+  "ar_korgresh": {
+   "entry": 2793,
+   "basis": "named"
+  },
+  "ar_magus": {
+   "entry": 2591,
+   "basis": "name"
+  },
+  "ar_marez": {
+   "entry": 2783,
+   "basis": "named"
+  },
+  "ar_mauler": {
+   "entry": 2569,
+   "basis": "name"
+  },
+  "ar_mercenary": {
+   "entry": 2589,
+   "basis": "quest",
+   "quest": 681
+  },
+  "ar_otto": {
+   "entry": 2599,
+   "basis": "named"
+  },
+  "ar_peon": {
+   "entry": 2618,
+   "basis": "name"
+  },
+  "ar_prowler": {
+   "entry": 2588,
+   "basis": "name"
+  },
+  "ar_raider": {
+   "entry": 2595,
+   "basis": "quest",
+   "quest": 664
+  },
+  "ar_shadow": {
+   "entry": 2557,
+   "basis": "name"
+  },
+  "ar_shaman": {
+   "entry": 2570,
+   "basis": "name"
+  },
+  "ar_sleeby": {
+   "entry": 2764,
+   "basis": "named"
+  },
+  "ar_sorceress": {
+   "entry": 2596,
+   "basis": "quest",
+   "quest": 664
+  },
+  "ar_surge": {
+   "entry": 2776,
+   "basis": "name"
+  },
+  "ar_znort": {
+   "entry": 2765,
+   "basis": "named"
+  },
   "blackRavager": {
    "entry": 628,
    "basis": "name"
