@@ -6,65 +6,69 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `st_chest` | The Captain's Chest (quest) | — | 35 | — | 3150 |
-| `st_welcome` | Welcome to the Jungle (Classic) | 30 | 28 | — | 250 |
-| `st_hides1` | Supply and Demand | 31 | 26 | — | 1250 |
-| `st_panther1` | Panther Mastery (Classic) | 31 | 28 | st_welcome | 1250 |
-| `st_tiger1` | Tiger Mastery (Classic) | 31 | 28 | st_welcome | 1250 |
-| `st_camp` | Investigate the Camp | 32 | 28 | — | 255 |
-| `st_supplies` | Supplies to Private Thorsen | 32 | 30 | — | 640 |
-| `st_panther2` | Panther Mastery (2) | 33 | 28 | st_panther1 | 1300 |
-| `st_rebellion` | The Second Rebellion | 33 | 30 | — | 1950 |
-| `st_secrets` | Jungle Secrets | 33 | 30 | — | 1300 |
-| `st_tiger2` | Tiger Mastery (2) | 33 | 28 | st_tiger1 | 1300 |
-| `st_raptor1` | Raptor Mastery (Classic) | 34 | 28 | st_welcome | 1350 |
-| `st_ears` | Bloodscalp Ears | 35 | 30 | — | 2050 |
-| `st_herod` | Bookie Herod (quest) | 35 | 30 | st_secrets | 1350 |
-| `st_shards` | Singing Blue Shards | 35 | 30 | — | 2750 |
-| `st_tiger3` | Tiger Mastery (3) | 35 | 28 | st_tiger2 | 2050 |
-| `st_hides2` | Some Assembly Required | 36 | 31 | st_hides1 | 1400 |
-| `st_raptor2` | Raptor Mastery (2) | 36 | 28 | st_raptor1 | 1400 |
-| `st_takeover` | Hostile Takeover | 36 | 31 | — | 2800 |
-| `st_analysis` | Magical Analysis | 37 | 32 | st_bracers | 1400 |
-| `st_anskey` | Ansirem's Key | 37 | 32 | st_analysis | 1400 |
-| `st_bracers` | Water Elementals (Classic) | 37 | 32 | st_tidestone | 2850 |
-| `st_haunted` | The Haunted Isle | 37 | 32 | — | 285 |
-| `st_key` | The Hidden Key | 37 | 30 | st_herod | 1400 |
-| `st_patrol` | Patrol Schedules | 37 | 30 | st_spy | 285 |
-| `st_pot` | Krazek's Cookery | 37 | 32 | — | 1400 |
-| `st_report` | Report to Doren | 37 | 30 | st_patrol | 2850 |
-| `st_spy` | The Spy Revealed! | 37 | 30 | st_key | 1400 |
-| `st_tidestone` | The Stone of the Tides (quest) | 37 | 32 | st_haunted | 2850 |
-| `st_tiger4` | Tiger Mastery (4) | 37 | 28 | st_tiger3 | 2850 |
-| `st_hides3` | Excelsior (quest) | 38 | 31 | st_hides2 | 2850 |
-| `st_panther3` | Panther Mastery (3) | 38 | 28 | st_panther2 | 2150 |
-| `st_special` | Special Forces | 38 | 30 | st_rebellion | 2850 |
-| `st_tablets` | Kurzen's Mystery | 38 | 30 | — | 3550 |
-| `st_duncan_q` | "Pretty Boy" Duncan (quest) | 39 | 32 | st_anskey | 2250 |
-| `st_elven4` | Sunken Treasure (4) | 40 | 35 | ar_treasure3 | 3150 |
-| `st_elven5` | Sunken Treasure (5) | 40 | 35 | st_elven4 | 3150 |
-| `st_kurzenhead` | Colonel Kurzen (quest) | 40 | 30 | st_special | 3150 |
-| `st_panther4` | Panther Mastery (4) | 40 | 28 | st_panther3 | 3150 |
-| `st_tides` | The Curse of the Tides | 40 | 32 | st_duncan_q | 3150 |
-| `st_witchery` | Troll Witchery | 40 | 30 | st_tablets | 3150 |
-| `st_buccaneers1` | The Bloodsail Buccaneers (Classic) | 41 | 37 | — | 2450 |
-| `st_buccaneers2` | The Bloodsail Buccaneers (2) | 41 | 37 | st_buccaneers1 | 2450 |
-| `st_buccaneers3` | The Bloodsail Buccaneers (3) | 41 | 37 | st_buccaneers2 | 825 |
-| `st_mining` | Venture Company Mining (Classic) | 41 | 30 | st_shards | 3300 |
-| `st_raptor3` | Raptor Mastery (3) | 41 | 28 | st_raptor2 | 2450 |
-| `st_shaky1` | Scaring Shaky | 41 | 30 | — | 820 |
-| `st_shaky2` | Return to MacKinley | 41 | 30 | st_shaky1 | 2450 |
-| `st_snuff` | Up to Snuff | 41 | 37 | st_buccaneers1 | 1650 |
-| `st_buccaneers5` | The Bloodsail Buccaneers (5) | 42 | 37 | st_buccaneers3 | 4850 |
-| `st_eye` | Keep An Eye Out | 42 | 37 | st_buccaneers1 | 2550 |
-| `st_tusks` | Skullsplitter Tusks | 42 | 37 | st_ears | 3450 |
-| `st_akiris` | Akiris by the Bundle (Classic) | 43 | 38 | — | 3600 |
-| `st_king` | Big Game Hunter (Classic) | 43 | 28 | st_tiger4, st_panther4, st_raptor4 | 5350 |
-| `st_raptor4` | Raptor Mastery (4) | 43 | 28 | st_raptor3 | 3600 |
-| `st_foot` | Cracking Maury's Foot | 44 | 30 | st_voodoo | 4650 |
-| `st_voodoo` | Voodoo Dues | 44 | 30 | st_shaky2 | 3750 |
-| `st_zanzil` | Zanzil's Secret (Classic) | 44 | 35 | — | 3750 |
-| `st_mind` | Mai'Zoth (quest) | 46 | 30 | st_witchery | 5050 |
+| `st_chest` | The Captain's Chest (quest) | 47 | 35 | — | None |
+| `st_welcome` | Welcome to the Jungle (Classic) | 30 | 28 | — | None |
+| `st_hides1` | Supply and Demand | 31 | 26 | — | None |
+| `st_panther1` | Panther Mastery (Classic) | 31 | 28 | st_welcome | None |
+| `st_tiger1` | Tiger Mastery (Classic) | 31 | 28 | st_welcome | None |
+| `st_camp` | Investigate the Camp | 32 | 28 | — | None |
+| `st_supplies` | Supplies to Private Thorsen | 32 | 30 | — | None |
+| `st_panther2` | Panther Mastery (2) | 33 | 28 | st_panther1 | None |
+| `st_rebellion` | The Second Rebellion | 33 | 30 | — | None |
+| `st_secrets` | Jungle Secrets | 33 | 30 | — | None |
+| `st_tiger2` | Tiger Mastery (2) | 33 | 28 | st_tiger1 | None |
+| `st_medicine` | Bad Medicine | 34 | 30 | — | None |
+| `st_raptor1` | Raptor Mastery (Classic) | 34 | 28 | st_welcome | None |
+| `st_ears` | Bloodscalp Ears | 35 | 30 | — | None |
+| `st_fever1` | Stranglethorn Fever (Classic) | 35 | 32 | — | None |
+| `st_herod` | Bookie Herod (quest) | 35 | 30 | st_secrets | None |
+| `st_shards` | Singing Blue Shards | 35 | 30 | — | None |
+| `st_tiger3` | Tiger Mastery (3) | 35 | 28 | st_tiger2 | None |
+| `st_hides2` | Some Assembly Required | 36 | 31 | st_hides1 | None |
+| `st_raptor2` | Raptor Mastery (2) | 36 | 28 | st_raptor1 | None |
+| `st_takeover` | Hostile Takeover | 36 | 31 | — | None |
+| `st_analysis` | Magical Analysis | 37 | 32 | st_bracers | None |
+| `st_anskey` | Ansirem's Key | 37 | 32 | st_analysis | None |
+| `st_bracers` | Water Elementals (Classic) | 37 | 32 | st_tidestone | None |
+| `st_haunted` | The Haunted Isle | 37 | 32 | — | None |
+| `st_key` | The Hidden Key | 37 | 30 | st_herod | None |
+| `st_patrol` | Patrol Schedules | 37 | 30 | st_spy | None |
+| `st_pot` | Krazek's Cookery | 37 | 32 | — | None |
+| `st_report` | Report to Doren | 37 | 30 | st_patrol | None |
+| `st_spy` | The Spy Revealed! | 37 | 30 | st_key | None |
+| `st_tidestone` | The Stone of the Tides (quest) | 37 | 32 | st_haunted | None |
+| `st_tiger4` | Tiger Mastery (4) | 37 | 28 | st_tiger3 | None |
+| `st_hides3` | Excelsior (quest) | 38 | 31 | st_hides2 | None |
+| `st_panther3` | Panther Mastery (3) | 38 | 28 | st_panther2 | None |
+| `st_special` | Special Forces | 38 | 30 | st_rebellion, st_medicine | None |
+| `st_tablets` | Kurzen's Mystery | 38 | 30 | — | None |
+| `st_duncan_q` | "Pretty Boy" Duncan (quest) | 39 | 32 | st_anskey | None |
+| `st_elven4` | Sunken Treasure (4) | 40 | 35 | ar_treasure3 | None |
+| `st_elven5` | Sunken Treasure (5) | 40 | 35 | st_elven4 | None |
+| `st_kurzenhead` | Colonel Kurzen (quest) | 40 | 30 | st_special | None |
+| `st_panther4` | Panther Mastery (4) | 40 | 28 | st_panther3 | None |
+| `st_tides` | The Curse of the Tides | 40 | 32 | st_duncan_q | None |
+| `st_witchery` | Troll Witchery | 40 | 30 | st_tablets | None |
+| `st_buccaneers1` | The Bloodsail Buccaneers (Classic) | 41 | 37 | — | None |
+| `st_buccaneers2` | The Bloodsail Buccaneers (2) | 41 | 37 | st_buccaneers1 | None |
+| `st_buccaneers3` | The Bloodsail Buccaneers (3) | 41 | 37 | st_buccaneers2 | None |
+| `st_mining` | Venture Company Mining (Classic) | 41 | 30 | st_shards | None |
+| `st_raptor3` | Raptor Mastery (3) | 41 | 28 | st_raptor2 | None |
+| `st_shaky1` | Scaring Shaky | 41 | 30 | — | None |
+| `st_shaky2` | Return to MacKinley | 41 | 30 | st_shaky1 | None |
+| `st_snuff` | Up to Snuff | 41 | 37 | st_buccaneers1 | None |
+| `st_buccaneers4` | The Bloodsail Buccaneers (4) | 43 | 37 | st_buccaneers3 | None |
+| `st_buccaneers5` | The Bloodsail Buccaneers (5) | 45 | 37 | st_buccaneers4 | None |
+| `st_eye` | Keep An Eye Out | 42 | 37 | st_buccaneers1 | None |
+| `st_tusks` | Skullsplitter Tusks | 42 | 37 | st_ears | None |
+| `st_akiris` | Akiris by the Bundle (Classic) | 43 | 38 | — | None |
+| `st_king` | Big Game Hunter (Classic) | 43 | 28 | st_tiger4, st_panther4, st_raptor4 | None |
+| `st_raptor4` | Raptor Mastery (4) | 43 | 28 | st_raptor3 | None |
+| `st_foot` | Cracking Maury's Foot | 44 | 30 | st_voodoo | None |
+| `st_voodoo` | Voodoo Dues | 44 | 30 | st_shaky2 | None |
+| `st_zanzil` | Zanzil's Secret (Classic) | 44 | 35 | — | None |
+| `st_fever2` | Stranglethorn Fever (quest) | 45 | 40 | st_fever1 | None |
+| `st_mind` | Mai'Zoth (quest) | 46 | 30 | st_witchery | None |
 
 ## Квесты Classic зоны и решения
 
@@ -87,14 +91,14 @@
 | Panther Mastery (2) (191) | 33 | в игре | `st_panther2` |  |
 | The Second Rebellion (203) | 33 | в игре | `st_rebellion` |  |
 | Tiger Mastery (2) (186) | 33 | в игре | `st_tiger2` |  |
-| Bad Medicine (204) | 34 | позже | — | бой за трофеи и сбор предмета с места в одном задании: квестовая машина этого не умеет |
+| Bad Medicine (204) | 34 | в игре | `st_medicine` |  |
 | Components for the Enchanted Gold Bloodrobe (2) (4781) | 34 | не нужен | — | чернокнижник, чужие земли |
 | Components for the Enchanted Gold Bloodrobe (3) (4782) | 34 | не нужен | — | чернокнижник, чужие земли |
 | Raptor Mastery (Classic) (194) | 34 | в игре | `st_raptor1` |  |
 | Bloodscalp Ears (189) | 35 | в игре | `st_ears` |  |
 | Bookie Herod (quest) (200) | 35 | в игре | `st_herod` |  |
 | Singing Blue Shards (605) | 35 | в игре | `st_shards` |  |
-| Stranglethorn Fever (Classic) (349) | 35 | позже | — | знахарь призывает горилл волнами на одном месте, а 349 повторяемое: волн без сопровождения в квестовой машине нет |
+| Stranglethorn Fever (Classic) (349) | 35 | в игре | `st_fever1` |  |
 | The Troll Scroll (79731) | 35 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Tiger Mastery (3) (187) | 35 | в игре | `st_tiger3` |  |
 | Dream Dust in the Swamp (1116) | 36 | позже | — | начинается или сдается в Калимдоре |
@@ -153,7 +157,7 @@
 | Facing Negolash (618) | 42 | позже | — | цепочка начинается с кушака, который падает с великана Мок'раша (50 ур.): заданий с предмета из добычи нет |
 | Keep An Eye Out (576) | 42 | в игре | `st_eye` |  |
 | Skullsplitter Tusks (209) | 42 | в игре | `st_tusks` |  |
-| The Bloodsail Buccaneers (4) (604) | 42 | позже | — | бой за трофеи и сбор предмета с места в одном задании: квестовая машина этого не умеет |
+| The Bloodsail Buccaneers (4) (604) | 42 | в игре | `st_buccaneers4` |  |
 | The Bloodsail Buccaneers (5) (608) | 42 | в игре | `st_buccaneers5` |  |
 | The Captain's Cutlass (8553) | 42 | позже | — | цепочка начинается с кушака, который падает с великана Мок'раша (50 ур.): заданий с предмета из добычи нет |
 | Akiris by the Bundle (2) (623) | 43 | позже | — | начинается или сдается в Калимдоре |
@@ -177,7 +181,7 @@
 | Smelt On, Smelt Off (2761) | 45 | не нужен | — | профессия (кузнечное дело) |
 | Stoley's Debt (2872) | 45 | позже | — | начинается или сдается в Калимдоре |
 | Stoley's Shipment (quest) (2873) | 45 | позже | — | начинается или сдается в Калимдоре |
-| Stranglethorn Fever (quest) (348) | 45 | позже | — | знахарь призывает горилл волнами на одном месте, а 349 повторяемое: волн без сопровождения в квестовой машине нет |
+| Stranglethorn Fever (quest) (348) | 45 | в игре | `st_fever2` |  |
 | The Art of the Imbue (2763) | 45 | не нужен | — | профессия (кузнечное дело) |
 | The Great Silver Deceiver (2762) | 45 | не нужен | — | профессия (кузнечное дело) |
 | Tran'rek (quest) (2864) | 45 | позже | — | начинается или сдается в Калимдоре |
@@ -272,4 +276,4 @@
 | Zanza's Potent Potables (8243) | 60 | позже | — | рейд Зул'Гуруб, ур. 58–60 |
 | Zulian, Razzashi, and Hakkari Coins (Classic) (8195) | 60 | позже | — | рейд Зул'Гуруб, ур. 58–60 |
 
-Итого: не нужен 31, в игре 55, позже 115.
+Итого: не нужен 31, в игре 59, позже 111.

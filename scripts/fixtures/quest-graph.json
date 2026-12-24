@@ -3072,6 +3072,15 @@
    "goals": []
   },
   {
+   "k": "ar_below",
+   "z": "arathi",
+   "need": [
+    "st_elven5"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
    "k": "st_camp",
    "z": "stranglethorn",
    "need": [],
@@ -3296,10 +3305,23 @@
    ]
   },
   {
+   "k": "st_medicine",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_headshrinker",
+     "count": 7
+    }
+   ]
+  },
+  {
    "k": "st_special",
    "z": "stranglethorn",
    "need": [
-    "st_rebellion"
+    "st_rebellion",
+    "st_medicine"
    ],
    "minLevel": 30,
    "goals": [
@@ -3628,10 +3650,24 @@
    "goals": []
   },
   {
-   "k": "st_buccaneers5",
+   "k": "st_buccaneers4",
    "z": "stranglethorn",
    "need": [
     "st_buccaneers3"
+   ],
+   "minLevel": 37,
+   "goals": [
+    {
+     "enemy": "st_swash",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_buccaneers5",
+   "z": "stranglethorn",
+   "need": [
+    "st_buccaneers4"
    ],
    "minLevel": 37,
    "goals": [
@@ -3696,6 +3732,27 @@
     "st_shaky1"
    ],
    "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_fever1",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 32,
+   "goals": [
+    {
+     "enemy": "st_gorilla",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_fever2",
+   "z": "stranglethorn",
+   "need": [
+    "st_fever1"
+   ],
+   "minLevel": 40,
    "goals": []
   },
   {

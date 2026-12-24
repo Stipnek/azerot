@@ -273,6 +273,6 @@
   function goTake(k) { return legacyElwynnGoTake(k); }
   function goTurn(k) { return legacyElwynnGoTurn(k); }
   function goDo(k) {
-    if (GATHER[k]) return elwynnGatherGo(k);
+    if (GATHER[k] && !(qState(k) === 1 && !questKillsDone(QUESTS[qIdx(k)]))) return elwynnGatherGo(k); /* бой и сбор вместе: сначала бой */
     return legacyElwynnGoDo(k);
   }

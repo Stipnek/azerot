@@ -39,6 +39,9 @@ hook = r'''
     go: function(k){goDo(k);}, turn: function(k){goTurn(k);},
     click: function(i,k){elwynnGatherClick(i,k);},
     roll: function(v){window.__AZ_GATHER_ROLL=v;},
+    kills: function(k){const q=QUESTS[qIdx(k)];S.hero.qprog[k]=q.goals.map(g=>g.count);save();renderMap();return questKillsDone(q)&&!questGoalsDone(q);},
+    fight: function(){return st&&!$('battle').hidden?{amb:!!S.amb,questK:st.questK||null}:null;},
+    leave: function(){st.over=true;st.result='lose';toPrep();},
     endBattle: function(win){if(!st)throw Error('no battle');st.over=true;st.result=win?'win':'lose';toPrep();},
     xp: function(){return S.hero.hxp.me;},
     why: function(k){const i=qIdx(k);return {open:qOpen(i),free:elwynnGatherFree(),lvl:S.level,st:qState(k),at:S.hero.at,need:QUESTS[i].need,min:QUESTS[i].minLevel,t:QUESTS[i].t};}
@@ -146,6 +149,33 @@ try:
                 assert I()['have'] == 3 - left, I()
             assert I()['state'] == 2, I()
             checks.append({'quest': k, 'passed': ['3 chests, each guarded by two elite ogres', 'the whole party of three fights', 'a totem stands on the field as a target']})
+            # Death From Below: three waves of naga come to one place, the captain stays; a lost wave starts again
+            k = 'ar_below'; J = json.dumps(k); W = ['ar_raider', 'ar_raider', 'ar_sorceress']
+            T(page, 't.prepare(%s,1,"arathi","ar_cove",1200000);' % J)
+            T(page, 't.go(%s);' % J); battle(page, k); assert T(page, 'return t.amb();')['enemies'] == W
+            T(page, 't.endBattle(false);'); assert I()['state'] == 1 and 'погиб' in T(page, 'return t.note();')
+            T(page, 't.go(%s);' % J)
+            for wave in (W, W[:2], W):
+                battle(page, k); assert T(page, 'return t.amb();')['enemies'] == wave and I()['at'] == 'ar_cove'
+                T(page, 't.endBattle(true);')
+            page.wait_for_function('(k)=>window.__qg.info(k).state>=2', arg=k, timeout=20000)
+            checks.append({'quest': k, 'passed': ['three waves at one place', 'a lost wave keeps the quest taken', 'done after the last wave']})
+            # The Bloodsail Buccaneers: kills and papers in one quest; the button goes to the fight first, then to the papers
+            k = 'st_buccaneers4'; J = json.dumps(k)
+            page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
+            T(page, 't.prepare(%s,1,"stranglethorn","st_wildshore",1500000);' % J)
+            page.wait_for_timeout(300)
+            page.evaluate("()=>{const p=document.querySelector('#pop:not([hidden]) #pop-x');if(p)p.click();}")
+            assert len(I()['nodes']) == 2, I()
+            T(page, 't.go(%s);' % J); battle(page, k)
+            assert T(page, 'return t.fight();') == {'amb': False, 'questK': k}, 'the quest fight'
+            T(page, 't.leave();')
+            n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); settle(page, k); assert I()['have'] == 1 and I()['state'] == 1
+            assert T(page, 'return t.kills(%s);' % J), 'the kills alone do not finish the quest'
+            T(page, 't.go(%s);' % J); settle(page, k); assert T(page, 'return t.fight();') is None and I()['state'] == 1, 'no fight is left, the button leads to the papers'
+            n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
+            assert I()['have'] == 2 and I()['state'] == 2, I()
+            checks.append({'quest': k, 'passed': ['kills and papers in one quest', 'done only when both are']})
             assert not errors, errors
             context.close()
         finally:

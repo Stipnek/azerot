@@ -240,12 +240,12 @@ def check_shape(g):
     if es is not None:
         if not g.get('new') or e.get('type') != 'talk' or q.get('goals'):
             out.append('escort is a new talk quest without goals')
-        if set(es) != ESCORT_KEYS or set(es.get('msg', {})) != ESCORT_MSG:
+        if set(es) - {'stay'} != ESCORT_KEYS or es.get('stay') not in (None, True) or set(es.get('msg', {})) != ESCORT_MSG:
             out.append(f'escort needs exactly {sorted(ESCORT_KEYS)} and msg {sorted(ESCORT_MSG)}')
         elif not 1 <= len(es['waves']) <= 3 or any(not isinstance(w, list) or not 1 <= len(w) <= AMBUSH_MAX for w in es['waves']):
             out.append(f'escort.waves: 1..3 waves of 1..{AMBUSH_MAX} enemy keys (each wave is a road-ambush fight, AMBUSH_MAX in 300)')
-        elif q.get('d') == q.get('e'):
-            out.append('escort leads from quest.d to another quest.e')
+        elif q.get('d') == q.get('e') and not es.get('stay'):
+            out.append('escort leads from quest.d to another quest.e (escort.stay: the waves come to one place)')
     return out
 
 

@@ -233,6 +233,17 @@
    "tip": "Групповой: Синдикат в Стромгарде — элита.",
    "type": "group"
   },
+  "ar_below": {
+   "classicXp": 4650,
+   "enemies": [],
+   "level": 44,
+   "name": "Смерть со дна морского",
+   "place": "Бухта Фальдира",
+   "size": 1,
+   "text": "Клан Пронзающего Гребня идет на лагерь с моря. Без Мураша О'Брина команда не вернется домой: защити его.",
+   "type": "talk",
+   "verb": "Защищать"
+  },
   "ar_cache": {
    "classicXp": 2500,
    "enemies": [],
@@ -3201,7 +3212,7 @@
    "type": "talk"
   },
   "st_buccaneers3": {
-   "classicXp": 825,
+   "classicXp": 820,
    "enemies": [],
    "level": 41,
    "name": "Пираты Кровавого паруса",
@@ -3209,6 +3220,24 @@
    "size": 1,
    "text": "Письма говорят о скором нападении. Кразз просит предупредить командира флота Морского Рога.",
    "type": "talk"
+  },
+  "st_buccaneers4": {
+   "classicXp": 3600,
+   "enemies": [
+    "st_swash",
+    "st_swash"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 43,
+   "name": "Пираты Кровавого Паруса",
+   "place": "Пустынный берег",
+   "size": 1,
+   "text": "Южный командный пост Кровавого Паруса стоит на Пустынном берегу. Командир флота Морской Рог просит разгромить лагерь и принести карты и приказы пиратов.",
+   "type": "solo"
   },
   "st_buccaneers5": {
    "classicXp": 4850,
@@ -3331,6 +3360,35 @@
    "size": 1,
    "text": "Одноглазый Диззи проиграл пиратам свой стеклянный глаз. Он у кого-то из висельников на Пустынном берегу.",
    "type": "solo"
+  },
+  "st_fever1": {
+   "classicXp": 0,
+   "enemies": [
+    "st_gorilla",
+    "st_gorilla"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 35,
+   "name": "Лихорадка Тернистой долины",
+   "place": "Мглистая долина",
+   "size": 1,
+   "text": "Знахарю Унбагве нужны клыки горилл: за них он говорит с духами и зовет Мокка Дикаря.",
+   "type": "solo"
+  },
+  "st_fever2": {
+   "classicXp": 5850,
+   "enemies": [],
+   "level": 45,
+   "name": "Лихорадка Тернистой долины",
+   "place": "Пещера Унбагвы",
+   "size": 1,
+   "text": "Фин Горемыка умирает от лихорадки. Спасет его только сердце Мокка Дикаря, белой гориллы. Знахарь Унбагва вызовет Мокка: защищай знахаря, пока тот не придет.",
+   "type": "talk",
+   "verb": "Защищать"
   },
   "st_foot": {
    "classicXp": 4650,
@@ -3478,6 +3536,24 @@
    "text": "Полковник Курцен сидит в глубине Схрона. Лейтенант Дорен просит покончить с ним, его помощниками и гвардией.",
    "tip": "Групповой: полковник Курцен — элита.",
    "type": "group"
+  },
+  "st_medicine": {
+   "classicXp": 2700,
+   "enemies": [
+    "st_headshrinker",
+    "st_headshrinker"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 34,
+   "name": "Дурное лекарство",
+   "place": "Схрон",
+   "size": 1,
+   "text": "Целители Курцена лечат его бойцов зельями из джунглей и травят повстанцев ядовитым папоротником. Сержант Йохва просит отобрать зелья и найти экстракт в ящиках лагеря.",
+   "type": "solo"
   },
   "st_mind": {
    "classicXp": 5050,
@@ -3733,7 +3809,7 @@
     "step": 0.15
    },
    "level": 41,
-   "name": "Напугать трусишку",
+   "name": "Напугать Трусишку",
    "place": "Мглистая долина",
    "size": 1,
    "text": "Филипп «Трусишка» задолжал «Морскому волку» Маккинли. Мешки с потрохами горилл из Мглистой долины напомнят ему о долге.",
@@ -3743,7 +3819,7 @@
    "classicXp": 2450,
    "enemies": [],
    "level": 41,
-   "name": "Возвращение к МакКинли",
+   "name": "Возвращение к Маккинли",
    "place": "Пиратская бухта",
    "size": 1,
    "text": "Филипп все понял и отдает деньги. Отнеси их «Морскому волку» Маккинли.",
@@ -3988,7 +4064,7 @@
    "type": "solo"
   },
   "st_welcome": {
-   "classicXp": 250,
+   "classicXp": 245,
    "enemies": [],
    "level": 30,
    "name": "Добро пожаловать в джунгли",
@@ -5115,6 +5191,7 @@
   "st_jubuwal",
   "st_aboraz",
   "st_nekmani",
+  "st_unbagwa",
   "st_mistvale",
   "st_bloodsail",
   "st_crystal",
@@ -6460,6 +6537,14 @@
    "name": "Руины Ткаши",
    "x": 33.4,
    "y": 16.8,
+   "z": "stranglethorn"
+  },
+  "st_unbagwa": {
+   "lx": 5.4,
+   "ly": -1,
+   "name": "Пещера Унбагвы",
+   "x": 35.3,
+   "y": 60.4,
    "z": "stranglethorn"
   },
   "st_venture": {
@@ -11576,6 +11661,19 @@
    "t": "ar_cove"
   },
   {
+   "d": "ar_cove",
+   "e": "ar_cove",
+   "englishName": "Death From Below",
+   "goals": [],
+   "k": "ar_below",
+   "minLevel": 35,
+   "need": [
+    "st_elven5"
+   ],
+   "npc": "Мураш О'Брин",
+   "t": "ar_cove"
+  },
+  {
    "d": "st_nesing",
    "e": "st_booty",
    "englishName": "Investigate the Camp",
@@ -11902,6 +12000,28 @@
   {
    "d": "st_stockpile",
    "e": "st_rebel",
+   "englishName": "Bad Medicine",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [
+    {
+     "count": 7,
+     "enemy": "st_headshrinker",
+     "kind": "collect",
+     "label": "Зелье из джунглей"
+    }
+   ],
+   "k": "st_medicine",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Сержант Йохва",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_stockpile",
+   "e": "st_rebel",
    "englishName": "Special Forces",
    "goals": [
     {
@@ -11920,7 +12040,8 @@
    "k": "st_special",
    "minLevel": 30,
    "need": [
-    "st_rebellion"
+    "st_rebellion",
+    "st_medicine"
    ],
    "npc": "Сержант Йохва",
    "t": "st_rebel"
@@ -12388,6 +12509,30 @@
    "t": "st_booty"
   },
   {
+   "d": "st_wildshore",
+   "e": "st_booty",
+   "englishName": "The Bloodsail Buccaneers",
+   "gather": {
+    "count": 2,
+    "originalCount": 2
+   },
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_swash",
+     "kind": "kill",
+     "label": "Висельник из шайки Кровавого Паруса"
+    }
+   ],
+   "k": "st_buccaneers4",
+   "minLevel": 37,
+   "need": [
+    "st_buccaneers3"
+   ],
+   "npc": "Командир флота Морской Рог",
+   "t": "st_booty"
+  },
+  {
    "d": "st_ships",
    "e": "st_booty",
    "englishName": "The Bloodsail Buccaneers",
@@ -12414,7 +12559,7 @@
    "k": "st_buccaneers5",
    "minLevel": 37,
    "need": [
-    "st_buccaneers3"
+    "st_buccaneers4"
    ],
    "npc": "Командир флота Морской Рог",
    "t": "st_booty"
@@ -12488,6 +12633,37 @@
     "st_shaky1"
    ],
    "npc": "Филипп \"Трусишка\"",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_mistvale",
+   "e": "st_unbagwa",
+   "englishName": "Stranglethorn Fever",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_gorilla",
+     "kind": "collect",
+     "label": "Клык гориллы"
+    }
+   ],
+   "k": "st_fever1",
+   "minLevel": 32,
+   "need": [],
+   "npc": "Знахарь Унбагва",
+   "t": "st_unbagwa"
+  },
+  {
+   "d": "st_unbagwa",
+   "e": "st_booty",
+   "englishName": "Stranglethorn Fever",
+   "goals": [],
+   "k": "st_fever2",
+   "minLevel": 40,
+   "need": [
+    "st_fever1"
+   ],
+   "npc": "Фин Горемыка",
    "t": "st_booty"
   },
   {
@@ -15985,6 +16161,11 @@
      62
     ]
    ]
+  ],
+  [
+   "st_mistvale",
+   "st_unbagwa",
+   []
   ],
   [
    "st_mistvale",

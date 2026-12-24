@@ -2770,6 +2770,10 @@
    "bytes": 1589,
    "sha256": "2cd4faa3674ab2222992031119c54b3b3e9dc8dc00602b9e19ee52396a2b7ad8"
   },
+  "inv_pet_-basilisk": {
+   "bytes": 2083,
+   "sha256": "f6bc0a4745296118b9a15a1d9c15ad17214b34de56992cded4e56d8a6102a9c4"
+  },
   "inv_pick_02": {
    "bytes": 1476,
    "sha256": "9445a55b2c56b9ac2f992e06db00b963b2662285b1c060cc7a4a330de194d33d"
@@ -3318,13 +3322,13 @@
    "bytes": 1659,
    "sha256": "09771f0e47d5aace65be9d1c371e7f669abf5ae7cf869b71b721c6d51bbd659c"
   },
-  "inv_sword_08": {
-   "bytes": 2221,
-   "sha256": "ae8c7555b66507a61e1965394d31e90af0d54c9cbd3967fb16b5d99f0c7f121e"
-  },
   "inv_sword_07": {
    "bytes": 2381,
    "sha256": "cb5c45b804e7e5f2d7f6dc47854b5afbd06e53045d259b24a22d4a6697a8dff1"
+  },
+  "inv_sword_08": {
+   "bytes": 2221,
+   "sha256": "ae8c7555b66507a61e1965394d31e90af0d54c9cbd3967fb16b5d99f0c7f121e"
   },
   "inv_sword_10": {
    "bytes": 1588,
