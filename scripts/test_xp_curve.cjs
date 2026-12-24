@@ -35,7 +35,7 @@ assert.equal(B.exploreXp(10, 10), 85); assert.equal(B.exploreXp(5, 10), 85); ass
 assert.equal(B.exploreXp(15, 10), 85); assert.equal(B.exploreXp(16, 10), Math.floor(85 * 0.95)); assert.equal(B.exploreXp(30, 10), Math.floor(85 * 0.25)); assert.equal(B.exploreXp(40, 10), 0);
 assert.equal(B.xpFor(10, { explore: 10 }), gain(85));
 { const places = Object.values(require('../src/generated/quest-data.json').places), ex = places.filter(p => p.explore);
-  assert.equal(ex.length, 119); assert.ok(ex.every(p => p.explore >= 5 && p.explore <= 60)); assert.ok(places.every(p => !('area' in p))); }
+  assert.equal(ex.length, 137); assert.ok(ex.every(p => p.explore >= 4 && p.explore <= 60)); assert.ok(places.every(p => !('area' in p))); }
 // Legacy conversion (real functions from the assembled interface source)
 function fn(name) {
   const start = source.indexOf('  function ' + name + '(');

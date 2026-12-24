@@ -30,6 +30,7 @@
   "alterac": {"area":36,"name":"Alterac Mountains","day":[539047],"night":[538994],"music":"Forest"},
   "arathi": {"area":45,"name":"Arathi Highlands","day":[539056],"night":[539108],"music":"Mountain"},
   "stranglethorn": {"area":33,"name":"Stranglethorn Vale","day":[539097],"night":[539092],"music":"Jungle"},
+  "dunmorogh": {"area":1,"name":"Dun Morogh","day":[539013],"night":[539023],"music":"Mountain"},
   "tirisfal": {"area":85,"name":"Tirisfal Glades","day":[539098],"night":[538996],"music":"EvilForest"},
   "deadmines": {"area":1581,"name":"The Deadmines","day":[537328],"night":[537328],"music":"Mystery"}
  },
@@ -91,6 +92,8 @@
   "538994": ["ambience",60.0],
   "538996": ["ambience",59.54],
   "539006": ["ambience",60.0],
+  "539013": ["ambience",60.0],
+  "539023": ["ambience",59.63],
   "539047": ["ambience",60.0],
   "539056": ["ambience",60.0],
   "539092": ["ambience",60.0],
