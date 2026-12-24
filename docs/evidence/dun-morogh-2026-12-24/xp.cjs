@@ -12,9 +12,9 @@ const DM = [
   [433, 11, 6, 660, [], [[10, 10]]], [287, 9, 7, 590, [420], [[9, 5]]], [412, 10, 7, 840, [], [[9, 10]]], [419, 10, 8, 420, [], []], [417, 11, 8, 660, [419], [[11, 1]]], [312, 12, 7, 910, [], [[11, 1, 1]]], [314, 12, 6, 910, [], [[11, 1, 1]]]];
 const EXTRA = [[384, 7, 5, 630, [], [[7, 12]]], [415, 10, 8, 85, [315], []], [291, 10, 1, 420, [287], []]];
 const AREAS = [5, 10, 10, 7, 5, 7, 7, 5, 7, 8, 4, 8, 8, 7, 8, 12, 11, 7]; // area_level of the areas with a level: 131 133 134 135 136 137 138 189 211 212 800 801 802 803 804 806 808 809
-const elwynn = G.quests.filter(q => q.z === 'elwynn' && B.ENCOUNTERS[q.k] && B.ENCOUNTERS[q.k].level <= 11 && !q.intro).map(q => { const e = B.ENCOUNTERS[q.k];
+const inGame = (zone, max, own) => G.quests.filter(q => (q.z === zone || own && q.k.startsWith(own)) && B.ENCOUNTERS[q.k] && B.ENCOUNTERS[q.k].level <= max && !q.intro).map(q => { const e = B.ENCOUNTERS[q.k];
   return [q.k, e.level, q.minLevel || 0, e.classicXp || 0, q.need, (q.goals || []).map(g => { const f = B.foeKill(e, g.enemy); return [f.level, g.foes, f.elite]; })]; });
-const ewAreas = Object.values(W.places).filter(p => p.z === 'elwynn' && p.explore).map(p => p.explore);
+const areasOf = zone => Object.values(W.places).filter(p => p.z === zone && p.explore).map(p => p.explore);
 function route(name, list, areas) {
   let xp = 0, ground = {}; const done = new Set(), ids = new Set(list.map(q => q[0])), at = {}, part = { quests: 0, kills: 0, places: 0, ground: 0 }, L = () => B.levelOf(xp), add = (k, v) => { xp += v; part[k] += v; }, left = areas.slice().sort((a, b) => a - b);
   for (;;) {
@@ -35,6 +35,7 @@ route('Dun Morogh, with 384, 415, 291', DM.concat(EXTRA), AREAS);
 route('Dun Morogh, with 384', DM.concat(EXTRA.slice(0, 1)), AREAS);
 route('Dun Morogh, without the elites 312, 314', DM.filter(q => q[0] !== 312 && q[0] !== 314), AREAS);
 route('Dun Morogh, quests to level 9', DM.filter(q => q[1] <= 9), AREAS.filter(a => a <= 9));
-route('Elwynn in the game', elwynn, ewAreas);
+route('Dun Morogh in the game', inGame('dunmorogh', 12, 'dun_'), areasOf('dunmorogh'));
+route('Elwynn in the game', inGame('elwynn', 11), areasOf('elwynn'));
 route('Coldridge Valley only', DM.filter(q => [179, 233, 234, 170, 183, 3361, 182, 218, 282, 420, 3364, 3365].includes(q[0])), [4]);
 if (process.argv.includes('--quests')) console.log(route('again', DM, AREAS));

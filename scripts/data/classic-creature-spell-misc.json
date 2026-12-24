@@ -1381,6 +1381,65 @@
     }
    ]
   },
+  "3143": {
+   "name": "Glacial Roar",
+   "nameRu": "Ледниковый рев",
+   "castMs": 1000,
+   "durationMs": 3000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 16,
+   "attributes0": 262160,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 12,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    12,
+    12,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 5.0
+    },
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 32,
+     "die": 5,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 10.0
+    }
+   ]
+  },
   "3145": {
    "name": "Icy Grasp",
    "nameRu": "Ледяная хватка",
@@ -1750,6 +1809,63 @@
      "misc": 0,
      "targets": [
       21,
+      0
+     ]
+    }
+   ]
+  },
+  "3242": {
+   "name": "Ravage",
+   "nameRu": "Накинуться",
+   "castMs": 0,
+   "durationMs": 2000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 20,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 12,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    6,
+    6,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 58,
+     "aura": 0,
+     "bp": 2,
+     "die": 1,
+     "perLevel": 0.5,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
       0
      ]
     }

@@ -1565,6 +1565,25 @@
    "text": "Регольд отдаст бочонок за услугу: звери подходят к самому поселку. Перебей медведей, вепрей и леопардов у озера.",
    "type": "solo"
   },
+  "dun_herd": {
+   "classicXp": 910,
+   "elite": true,
+   "enemies": [
+    "dun_vagashbeast"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 12,
+   "name": "Защита стада",
+   "place": "Логово Вагаша",
+   "size": 3,
+   "text": "Ночью стадо Янтарленов лишилось двух баранов: их утащил Вагаш. Его логово — прямо над фермой. Принеси Рудре клык зверя, но в одиночку не ходи.",
+   "tip": "Групповой: Вагаш — элита.",
+   "type": "group"
+  },
   "dun_hold": {
    "classicXp": 590,
    "enemies": [
@@ -1619,6 +1638,16 @@
    "size": 1,
    "text": "Ночью тролли выкрали записи Грелина и унесли их в пещеру. Забрал их громила со странными знаками на лице — Грик'нир Холодный.",
    "type": "solo"
+  },
+  "dun_kadrell": {
+   "classicXp": 630,
+   "enemies": [],
+   "level": 10,
+   "name": "Портер для Кэдрелла",
+   "place": "Телсамар",
+   "size": 1,
+   "text": "Велларт распробовал портер и хочет угостить товарища. Горный пехотинец Кэдрелл ходит дозором по дороге через Телсамар: туннель на юго-восток, за развилкой — на северо-восток.",
+   "type": "talk"
   },
   "dun_mail": {
    "classicXp": 190,
@@ -1686,6 +1715,16 @@
    "text": "Стен Крепкорук обещает теплые перчатки, чтобы ты не отморозил пальцы, — в обмен на волчье мясо. Волки бродят к югу от лагеря.",
    "type": "solo"
   },
+  "dun_pilot": {
+   "classicXp": 420,
+   "enemies": [],
+   "level": 10,
+   "name": "Пропавший пилот",
+   "place": "Обломки машины Хилдельва",
+   "size": 1,
+   "text": "Пилот Мори Хилдельв искал в холмах редкую руду, разбил машину и ушел дальше пешком. Прошло уже несколько дней, а по ночам в холмах кто-то рычит. Найди его.",
+   "type": "talk"
+  },
   "dun_recomb": {
    "classicXp": 840,
    "enemies": [
@@ -1714,6 +1753,23 @@
    "text": "Феликс Ремонтуар бежал из отравленного Гномрегана, а тролли растащили его вещи по своим лагерям. Верни ящик, сундук и ведро с гайками.",
    "type": "talk",
    "verb": "Искать"
+  },
+  "dun_revenge": {
+   "classicXp": 660,
+   "enemies": [
+    "dun_mangeclaw"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 11,
+   "name": "Месть пилота",
+   "place": "Обломки машины Хилдельва",
+   "size": 1,
+   "text": "Хилдельва загрыз огромный медведь Паршивый Коготь. Последняя запись в дневнике — просьба отомстить. Убей зверя и отнеси его коготь и дневник пилоту Большеногу.",
+   "type": "solo"
   },
   "dun_ribs": {
    "classicXp": 630,
@@ -1771,6 +1827,34 @@
    "place": "Каранос",
    "size": 1,
    "text": "Талос пропускает тебя через туннель. Дальше — по дороге до самого Караноса, к Сениру Белобороду.",
+   "type": "talk"
+  },
+  "dun_servant": {
+   "classicXp": 660,
+   "enemies": [
+    "dun_bone",
+    "dun_bone"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 11,
+   "name": "Слуга народа",
+   "place": "Забои Гол'Болара",
+   "size": 1,
+   "text": "Сенатор Мер Каменная Реликвия взялся очистить карьер. Чем глубже копали дворфы, тем больше выходило троггов, и самые сильные засели в забоях.",
+   "type": "solo"
+  },
+  "dun_shimmerstout": {
+   "classicXp": 420,
+   "enemies": [],
+   "level": 10,
+   "name": "\"Мерцающий портер\"",
+   "place": "Застава у Южных врат",
+   "size": 1,
+   "text": "Портер удался. Регольд посылает бочку брату Велларту: тот служит горным пехотинцем на южной заставе, у границы с Лок Моданом.",
    "type": "talk"
   },
   "dun_stash": {
@@ -1834,6 +1918,24 @@
    "size": 1,
    "text": "Белдин Сталежар лучше всех чинит осадные машины и ломает инструменты быстрее, чем их куют. Тарек Чернокамень просит отнести ему новый набор.",
    "type": "talk"
+  },
+  "dun_troggs": {
+   "classicXp": 590,
+   "enemies": [
+    "dun_skull",
+    "dun_skull"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 9,
+   "name": "Проклятые трогги!",
+   "place": "Карьер Гол'Болар",
+   "size": 1,
+   "text": "Трогги вылезли из-под земли и разносят карьер, бочка пороха за бочкой. Штейгер Камнелоб сам уже не целится как раньше и платит тем, кто спустится вниз.",
+   "type": "solo"
   },
   "dun_whelps": {
    "classicXp": 355,
@@ -13921,12 +14023,17 @@
       "dun_lcrag"
      ],
      "count": 4,
+     "drops": {
+      "dun_crag": 44.79,
+      "dun_lcrag": 45.22
+     },
      "enemy": "dun_crag",
      "kind": "collect",
      "label": "Кусок кабанины"
     },
     {
      "count": 2,
+     "drop": 80,
      "enemy": "dun_ybear",
      "kind": "collect",
      "label": "Толстая медвежья шкура"
@@ -14006,6 +14113,10 @@
       "dun_wendigo"
      ],
      "count": 8,
+     "drops": {
+      "dun_wendigo": 80,
+      "dun_ywendigo": 80
+     },
      "enemy": "dun_ywendigo",
      "kind": "collect",
      "label": "Грива вендиго"
@@ -14027,6 +14138,10 @@
       "dun_lcrag"
      ],
      "count": 6,
+     "drops": {
+      "dun_crag": 52.37,
+      "dun_lcrag": 52.81
+     },
      "enemy": "dun_crag",
      "kind": "collect",
      "label": "Ребро скального вепря"
@@ -14084,12 +14199,14 @@
    "goals": [
     {
      "count": 8,
+     "drop": 80,
      "enemy": "dun_leper",
      "kind": "collect",
      "label": "Зубец рестабилизации"
     },
     {
      "count": 8,
+     "drop": 80,
      "enemy": "dun_leper",
      "kind": "collect",
      "label": "Гиромеханическая шестерня"
@@ -14139,6 +14256,117 @@
    "need": [],
    "npc": "Тундра Макгранн",
    "t": "dun_tundra"
+  },
+  {
+   "d": "dun_quarry",
+   "e": "dun_quarry",
+   "englishName": "Those Blasted Troggs!",
+   "goals": [
+    {
+     "count": 6,
+     "enemy": "dun_skull",
+     "kind": "kill",
+     "label": "Головолом Каменной Челюсти"
+    }
+   ],
+   "k": "dun_troggs",
+   "minLevel": 5,
+   "need": [],
+   "npc": "Штейгер Камнелоб",
+   "t": "dun_quarry"
+  },
+  {
+   "d": "dun_quarrymine",
+   "e": "dun_quarry",
+   "englishName": "The Public Servant",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "dun_bone",
+     "kind": "kill",
+     "label": "Костегрыз из племени Каменной Челюсти"
+    }
+   ],
+   "k": "dun_servant",
+   "minLevel": 6,
+   "need": [],
+   "npc": "Сенатор Мер Каменная Реликвия",
+   "t": "dun_quarry"
+  },
+  {
+   "d": "dun_vagash",
+   "e": "dun_amberstill",
+   "englishName": "Protecting the Herd",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "dun_vagashbeast",
+     "kind": "collect",
+     "label": "Клык Вагаша"
+    }
+   ],
+   "k": "dun_herd",
+   "minLevel": 6,
+   "need": [],
+   "npc": "Рудра Янтарлен",
+   "t": "dun_amberstill"
+  },
+  {
+   "d": "dun_wreck",
+   "e": "dun_wreck",
+   "englishName": "The Lost Pilot",
+   "goals": [],
+   "k": "dun_pilot",
+   "minLevel": 8,
+   "need": [],
+   "npc": "Пилот Большеног",
+   "t": "dun_northpost"
+  },
+  {
+   "d": "dun_wreck",
+   "e": "dun_northpost",
+   "englishName": "A Pilot's Revenge",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "dun_mangeclaw",
+     "kind": "collect",
+     "label": "Грязный коготь"
+    }
+   ],
+   "k": "dun_revenge",
+   "minLevel": 8,
+   "need": [
+    "dun_pilot"
+   ],
+   "npc": "Труп дворфа",
+   "t": "dun_wreck"
+  },
+  {
+   "d": "dun_southpost",
+   "e": "dun_southpost",
+   "englishName": "Shimmer Stout",
+   "goals": [],
+   "k": "dun_shimmerstout",
+   "minLevel": 8,
+   "need": [
+    "dun_stout"
+   ],
+   "npc": "Регольд Ячменовар",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "lm_thelsamar",
+   "e": "lm_thelsamar",
+   "englishName": "Stout to Kadrell",
+   "goals": [],
+   "k": "dun_kadrell",
+   "minLevel": 8,
+   "need": [
+    "dun_shimmerstout"
+   ],
+   "npc": "Горный пехотинец Ячменовар",
+   "t": "dun_southpost"
   }
  ],
  "roads": [
