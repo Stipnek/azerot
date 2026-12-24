@@ -1,7 +1,7 @@
 {
  "zone": "duskwood",
  "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests",
- "retrieved": "2026-12-10",
+ "retrieved": "2026-12-24",
  "quests": [
   {
    "title": "Messenger to Darkshire",
@@ -196,6 +196,29 @@
    "end": "Anchorite Delan",
    "objectives": "Travel to Darkshire in {{C|Duskwood}} and speak with Anchorite Delan.",
    "postClassic": true
+  },
+  {
+   "title": "Awaiting Word",
+   "listLevel": "",
+   "repeatable": false,
+   "giver": "",
+   "subzone": "",
+   "prereq": [],
+   "flags": "",
+   "class": "",
+   "race": "",
+   "faction": "Alliance",
+   "zone": "Duskwood",
+   "id": 236,
+   "name": "Awaiting Word",
+   "level": 21,
+   "req": 17,
+   "type": "",
+   "xp": null,
+   "start": "Watcher Dodds",
+   "end": "Watcher Callahan",
+   "objectives": "Speak with Watcher Callahan.",
+   "postClassic": false
   },
   {
    "title": "Eight-Legged Menaces",
@@ -1913,7 +1936,7 @@
    "faction": "Alliance",
    "zone": "Duskwood",
    "id": 228,
-   "name": "Mor'ladim",
+   "name": "Mor'Ladim",
    "level": 35,
    "req": null,
    "type": "Group",

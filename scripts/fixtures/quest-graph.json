@@ -2194,6 +2194,20 @@
    "goals": []
   },
   {
+   "k": "dw_docket",
+   "z": "duskwood",
+   "need": [],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "dw_awaiting",
+   "z": "duskwood",
+   "need": [],
+   "minLevel": 17,
+   "goals": []
+  },
+  {
    "k": "wt_banners",
    "z": "wetlands_route",
    "need": [

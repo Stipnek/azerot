@@ -1674,6 +1674,10 @@
    "bytes": 1272,
    "sha256": "03705f8b6d13b93d3125e13bc4c660b28e6e925fc41a6dcd51f0b99977f917f4"
   },
+  "inv_letter_10": {
+   "bytes": 1706,
+   "sha256": "df1be18c2033525dea56bbbc5ba405bee17834873f3febdbdcf12ac11a803cd6"
+  },
   "inv_mace_01": {
    "bytes": 1654,
    "sha256": "913b85406ffd514016112275e38475ea90e0ebc03546ba59324b1994d0b9ad60"

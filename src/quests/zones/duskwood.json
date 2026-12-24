@@ -58,7 +58,9 @@
   {"k": "cl_sven6", "classic": 453, "need": ["cl_sven5"], "minLevel": 20, "new": true, "quest": {"t": "dw_town", "d": "dw_raven", "e": "dw_raven", "npc": "трактирщик Смиттс", "goals": [], "englishName": "Finding the Shadowy Figure", "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"name": "Найти незнакомца", "place": "Развалины Вороньего Холма", "level": 25, "size": 1, "type": "talk", "enemies": [], "text": "Продолжи расследование и подготовку оружия. Finding the Shadowy Figure.", "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти."}},
   {"k": "cl_sven7", "classic": 268, "need": ["cl_sven6"], "minLevel": 20, "new": true, "quest": {"t": "dw_raven", "d": "dw_sven", "e": "dw_sven", "npc": "Джиттерс", "goals": [], "englishName": "Return to Sven", "source": "https://warcraft.wiki.gg/wiki/Morbent_Fel_quest_chain", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"name": "Возвращение к Свену", "place": "Лагерь Свена", "level": 25, "size": 1, "type": "talk", "enemies": [], "text": "Продолжи расследование и подготовку оружия. Return to Sven.", "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти."}},
   {"k": "cl_svendelivery", "classic": 164, "need": [], "minLevel": 17, "new": true, "quest": {"t": "dw_town", "d": "dw_sven", "e": "dw_sven", "npc": "Элейна Карвин", "goals": [], "englishName": "Deliveries to Sven", "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"name": "Припасы Свену", "place": "Лагерь Свена", "level": 23, "size": 1, "type": "talk", "enemies": [], "text": "Доставь припасы Свену. Наводка необязательна для начала расследования.", "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти."}},
-  {"k": "cl_worgen4", "classic": 223, "need": ["cl_worgen3"], "minLevel": 23, "new": true, "quest": {"t": "dw_town", "d": "dw_town", "e": "dw_town", "npc": "Калор", "goals": [], "englishName": "Worgen in the Woods", "classicId": 223, "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"name": "Воргены в лесу · 4", "place": "Темнолесье", "level": 31, "size": 1, "type": "talk", "enemies": [], "text": "Доложи Джонатану Карвину о завершении охоты.", "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти."}}
+  {"k": "cl_worgen4", "classic": 223, "need": ["cl_worgen3"], "minLevel": 23, "new": true, "quest": {"t": "dw_town", "d": "dw_town", "e": "dw_town", "npc": "Калор", "goals": [], "englishName": "Worgen in the Woods", "classicId": 223, "source": "https://warcraft.wiki.gg/wiki/Duskwood_quests", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"name": "Воргены в лесу · 4", "place": "Темнолесье", "level": 31, "size": 1, "type": "talk", "enemies": [], "text": "Доложи Джонатану Карвину о завершении охоты.", "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти."}},
+  {"k": "dw_docket", "classic": 1244, "need": [], "minLevel": 28, "new": true, "quest": {"t": "dw_manor", "d": "dw_addle", "e": "dw_manor", "npc": "дозорный Бакус", "goals": [], "englishName": "The Missing Diplomat", "gather": {"count": 1, "originalCount": 1}}, "enc": {"name": "Пропавший дипломат", "place": "Участок Эддла", "level": 30, "size": 1, "type": "talk", "enemies": [], "text": "Пару недель назад агенты Братства Справедливости собирались на участке Эддла. Дозорный Бакус просит поискать там следы и принести все, что найдется.", "verb": "Искать"}, "note": "Classic: шаг 5 цепочки «Пропавший дипломат»; шаги 1–4 и 6 в Штормграде вырезаны, цепочка сокращена", "gather": {"item": "defiasdocket", "name": "Декларация Братства Справедливости", "short": "Декларация", "icon": "inv_letter_10", "count": 1, "originalCount": 1, "nodes": [{"at": "dw_addle", "dx": 1.1, "dy": 0.1}], "msg": {"accept": "Задание принято. Сейф отмечен на карте у участка Эддла.", "pick": "Выбери сейф на карте.", "arrive": "Ты на участке Эддла. Выбери сейф.", "stop": "Поиск прерван: декларация не найдена.", "pend": "Сначала отбейся у сейфа (⚔).", "busy": "Вскрываешь сейф… Нажми ещё раз, чтобы прервать.", "saveFail": "Не удалось сохранить игру: декларация не засчитана. Поиск остановлен.", "bring": "Отнеси декларацию дозорному Бакусу.", "inBag": "Деклараций в сумке: ", "won": "Нападение отбито. Сейф остался на месте — его можно вскрыть.", "ambush": "Нападение на участке Эддла", "lPend": "Сейф: нападение не отбито, начать бой", "lBusy": "Сейф: идёт поиск, нажми, чтобы прервать", "lTake": "Вскрыть сейф Братства Справедливости", "toPlace": "К участку Эддла", "progress": "Декларация в сумке: ", "progressTail": ". Сейф отмечен на карте; во время поиска могут напасть.", "needA": "Нужна ", "needB": " декларация в сумке: сейчас "}}},
+  {"k": "dw_awaiting", "classic": 236, "need": [], "minLevel": 17, "new": true, "xp": 1250, "quest": {"t": "dw_cross", "d": "dw_camp", "e": "dw_camp", "npc": "дозорный Додс", "goals": [], "englishName": "Awaiting Word"}, "enc": {"name": "В ожидании вестей", "place": "Лагерь Каллахана", "level": 21, "size": 1, "type": "talk", "enemies": [], "text": "Дозорный Каллахан ушел к северной границе Сумеречного леса разбираться с волками и пропал. Додс просит найти его лагерь у дороги к северу от Темнолесья и напомнить об отчете."}, "note": "Опыт 1250 — quest_template VMaNGOS 1.12: на вики его нет. Русского названия Classic нет (номер занят заданием поздних версий) — перевод наш"}
  ],
  "classic": [
   {"id": 93, "title": "Dusky Crab Cakes (Classic)", "level": 20, "status": "game", "key": "cl_cakes"},
@@ -101,7 +103,7 @@
   {"id": 97, "title": "The Legend of Stalvan (12)", "level": 28, "status": "game", "key": "cl_stalvan12"},
   {"id": 72, "title": "The Legend of Stalvan (6)", "level": 28, "status": "cut", "why": "шаг в Штормграде вырезан, цепочка сокращена"},
   {"id": 66, "title": "The Legend of Stalvan (Classic)", "level": 28, "status": "game", "key": "cl_stalvan1"},
-  {"id": 1243, "title": "The Missing Diplomat (4)", "level": 28, "status": "later", "why": "цепочка 1–3 в Штормграде/Дун Мороге"},
+  {"id": 1243, "title": "The Missing Diplomat (4)", "level": 28, "status": "later", "why": "цепочка 1–3 в Штормграде"},
   {"id": 173, "title": "Worgen in the Woods (Classic)", "level": 28, "status": "game", "key": "cl_worgen1"},
   {"id": 325, "title": "Armed and Ready (Classic)", "level": 29, "status": "game", "key": "cl_sven14"},
   {"id": 322, "title": "Blessed Arm", "level": 29, "status": "cut", "why": "шаг в Штормграде вырезан, цепочка сокращена"},
@@ -118,8 +120,9 @@
   {"id": 134, "title": "Ogre Thieves (Classic)", "level": 30, "status": "game", "key": "cl_emb10"},
   {"id": 1041, "title": "The Caravan Road", "level": 30, "status": "later", "why": "начало в Тернистой долине (Passage to Booty Bay)"},
   {"id": 1042, "title": "The Carevin Family", "level": 30, "status": "later", "why": "то же"},
-  {"id": 1244, "title": "The Missing Diplomat (5)", "level": 30, "status": "later", "why": "то же"},
-  {"id": 1245, "title": "The Missing Diplomat (6)", "level": 30, "status": "later", "why": "то же"},
+  {"id": 236, "title": "Awaiting Word", "level": 21, "status": "game", "key": "dw_awaiting"},
+  {"id": 1244, "title": "The Missing Diplomat (5)", "level": 30, "status": "game", "key": "dw_docket"},
+  {"id": 1245, "title": "The Missing Diplomat (6)", "level": 30, "status": "cut", "why": "сдаётся в Штормграде — беготня по столице"},
   {"id": 58, "title": "The Night Watch (3)", "level": 30, "status": "game", "key": "cl_watch3"},
   {"id": 1043, "title": "The Scythe of Elune (Classic)", "level": 30, "status": "later", "why": "Ясеневый лес"},
   {"id": 251, "title": "Translate Abercrombie's Note", "level": 30, "status": "game", "key": "cl_emb12"},
@@ -158,6 +161,8 @@
   "dw_mary": {"x": 81, "y": 62, "name": "Дом Слепой Мэри", "label": "Мэри", "lx": 0, "ly": -5, "z": "duskwood"},
   "dw_tranquil": {"x": 80, "y": 70, "name": "Кладбище Тихих Садов", "label": "Тихие Сады", "lx": 0, "ly": -5, "z": "duskwood"},
   "dw_forlorn": {"x": 16.5, "y": 33.5, "name": "Дом Морбента", "label": "Морбент", "lx": 0, "ly": -5, "z": "duskwood"},
+  "dw_camp": {"x": 81.9, "y": 19.7, "name": "Лагерь Каллахана", "label": "Лагерь Каллахана", "lx": 0, "ly": 6, "z": "duskwood"},
+  "dw_addle": {"x": 22.8, "y": 72, "name": "Участок Эддла", "lx": 0, "ly": 6, "z": "duskwood"},
   "dw_redridge": {"x": 96.3, "y": 6.6, "name": "Дорога в Красногорье", "label": "Красногорье ›", "lx": 0, "ly": -5, "edge": "right", "z": "duskwood"},
   "dw_westfall": {"x": 6.6, "y": 63.4, "name": "Мост в Западный край", "label": "Западный край ›", "lx": 0, "ly": -5, "z": "duskwood"}
  },
@@ -180,7 +185,10 @@
   ["dw_town", "dw_mary", [[74, 52], [75, 56], [77, 59]]],
   ["dw_mary", "dw_tranquil"],
   ["dw_tranquil", "dw_hollow"],
-  ["dw_town", "dw_redridge", [[74, 44], [73.5, 38], [73, 30], [74, 23], [79, 20], [87, 16], [92, 11]]],
+  ["dw_town", "dw_camp", [[74, 44], [73.5, 38], [73, 30], [74, 23], [79, 20]]],
+  ["dw_camp", "dw_redridge", [[87, 16], [92, 11]]],
+  ["dw_raven", "dw_addle", [[20, 59], [21, 60.5], [22, 65], [24, 67], [24, 70]]],
+  ["dw_cross", "dw_addle", [[38, 62], [30, 59], [24, 58.5], [21, 60.5], [22, 65], [24, 67], [24, 70]]],
   ["dw_raven", "dw_westfall", [[20, 59], [13, 61.5]]],
   ["dw_cross", "dw_westfall", [[38, 62], [30, 59], [24, 57.5], [13, 61.5]]]
  ],

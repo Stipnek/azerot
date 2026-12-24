@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 API = 'https://warcraft.wiki.gg/api.php'
 # Quest pages without an id on the wiki (checked by hand; Classic quest ids).
 ID_FIX = {'Rest and Relaxation': 2158, 'An Unwelcome Guest': 34}
+# Classic 1.12 quests that the zone page of the wiki does not list (found by their givers in the VMaNGOS 1.12 database): quest page titles.
+UNLISTED = {'duskwood': ['Awaiting Word']}
 ZONES = {
     'elwynn': ('Elwynn Forest', 'Elwynn Forest (Classic) quests'),
     'westfall': ('Westfall', 'Westfall quests'),
@@ -147,6 +149,8 @@ def extract(zone, cache):
     zone_name, page = ZONES[zone]
     listing = fetch({'action': 'parse', 'page': page, 'prop': 'wikitext', 'redirects': 1}, cache, 'list-' + zone)
     rows = parse_list(listing['parse']['wikitext']['*'], zone_name)
+    rows += [{'title': t, 'listLevel': '', 'repeatable': False, 'giver': '', 'subzone': '', 'prereq': [], 'flags': '', 'class': '', 'race': '', 'faction': 'Alliance', 'zone': zone_name}
+             for t in UNLISTED.get(zone, [])]
     titles = sorted({r['title'] for r in rows})
     pages = {}
     for n in range(0, len(titles), 40):
