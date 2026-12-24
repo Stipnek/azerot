@@ -4825,7 +4825,7 @@
    "classicXp": 2400,
    "enemies": [
     "wt_ooze",
-    "wt_ooze"
+    "wt_ooze_crimson"
    ],
    "enrage": {
     "after": 130,
@@ -10707,8 +10707,16 @@
    "englishName": "Digging Through the Ooze",
    "goals": [
     {
+     "also": [
+      "wt_ooze_crimson",
+      "wt_ooze_monstrous"
+     ],
      "count": 1,
-     "drop": 2,
+     "drops": {
+      "wt_ooze": 2,
+      "wt_ooze_crimson": 10,
+      "wt_ooze_monstrous": 5
+     },
      "enemy": "wt_ooze",
      "kind": "collect",
      "label": "Сумка Сиды"

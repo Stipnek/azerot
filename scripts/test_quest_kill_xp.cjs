@@ -11,7 +11,7 @@ function fn(name) {
   for (let i = source.indexOf('{', start); i < source.length; i++) { if (source[i] === '{') depth++; if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1); }
   throw new Error('Unclosed ' + name);
 }
-const names = ['questGoalHits', 'questFoesLeft', 'questProgress', 'questKillsDone', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
+const names = ['questGoalFoes', 'questGoalDrop', 'questGoalFoe', 'questGoalHits', 'questFoesLeft', 'questProgress', 'questKillsDone', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
 function ctx(quest) {
   const given = [];
   const c = vm.createContext({ B, S: { hero: { qprog: {} } }, QUESTS: [quest], qIdx: () => 0, given, GATHER: {}, elwynnGatherHave: () => 0,
@@ -50,6 +50,13 @@ const lvl = B.ENCOUNTERS.wf_pie.level, one = Math.round(B.mobXp(10, lvl, false) 
   assert.deepEqual([...c.S.hero.qprog.wf_pie].map(x => x || 0), [1, 1]); assert.deepEqual([...c.given], [2 * one]);
   assert.equal(vm.runInContext('questFoesLeft(QUESTS[0].goals[0],1)', c), 10, 'four more at 40%: ten enemies on average');
   assert.equal(vm.runInContext('questFoesLeft({enemy:"youngGoretusk",count:3},1)', c), 2);
+}
+{ // one item, several kinds of enemies (470): any kind counts with its own chance
+  const c = ctx({ k: 'wf_pie', goals: [{ enemy: 'youngGoretusk', also: ['fleshripper'], count: 1, label: 'a', kind: 'collect', drops: { youngGoretusk: 2, fleshripper: 10 } }] });
+  c.Math = Object.assign(Object.create(Math), { random: () => 0.05 });
+  const hits = key => [...vm.runInContext('questGoalHits(QUESTS[0],[],"' + key + '")', c)];
+  assert.deepEqual([hits('youngGoretusk'), hits('fleshripper'), hits('murloc')], [[], [0], []]);
+  assert.equal(vm.runInContext('questFoesLeft(QUESTS[0].goals[0],0)', c), 17, 'the average chance of 6%');
 }
 { // quest already complete: extra pulled kills still give XP
   const c = ctx(quest); c.S.hero.qprog.wf_pie = [2];

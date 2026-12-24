@@ -15,7 +15,7 @@ fs.writeFileSync(file, html);
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext()).newPage();
   await p.goto('file://' + file); await p.waitForFunction(() => window.__dbg, null, { timeout: 60000 });
-  const q = await p.evaluate(() => window.__dbg.QUESTS.map(q => ({ k: q.k, z: (window.__dbg.PLACES[q.d] || {}).z, need: q.need || [], minLevel: q.minLevel || 0, goals: q.goals ? q.goals.map(g => ({ enemy: g.enemy, count: g.count, foes: g.drop ? Math.ceil(g.count * 100 / g.drop) : g.count /* enemies to kill on average: an item drops with its Classic chance */ })) : null, intro: !!q.tutorial })));
+  const q = await p.evaluate(() => window.__dbg.QUESTS.map(q => ({ k: q.k, z: (window.__dbg.PLACES[q.d] || {}).z, need: q.need || [], minLevel: q.minLevel || 0, goals: q.goals ? q.goals.map(g => ({ enemy: g.enemy, count: g.count, foes: g.drop || g.drops ? Math.ceil(g.count * 100 / (g.drops ? Object.values(g.drops).reduce((a, b) => a + b) / Object.keys(g.drops).length : g.drop)) : g.count /* enemies to kill on average: an item drops with its Classic chance */ })) : null, intro: !!q.tutorial })));
   await b.close(); fs.rmSync(tmp, { recursive: true, force: true });
   const quests = q.filter(x => x.z).map(x => { const o = { k: x.k, z: x.z, need: x.need }; if (x.minLevel) o.minLevel = x.minLevel; if (x.goals) o.goals = x.goals; if (x.intro) o.intro = true; return o; });
   fs.writeFileSync(path.join(__dirname, 'fixtures/quest-graph.json'), JSON.stringify({ source: 'Runtime QUESTS of preview/combined.html (all zones), dumped by scripts/dump_quest_graph.cjs. Regenerate after quest changes.', quests }, null, 1) + '\n');

@@ -244,7 +244,7 @@
   "465": {"money": 0, "xp": 1900, "level": 31, "minLevel": 23, "choice": [], "fixed": []},
   "468": {"money": 0, "xp": 165, "level": 21, "minLevel": 19, "choice": [], "fixed": []},
   "469": {"money": 700, "xp": 830, "level": 21, "minLevel": 18, "choice": [], "fixed": []},
-  "470": {"money": 3500, "xp": 2400, "level": 24, "minLevel": 19, "choice": [], "fixed": [[3352, 1]], "needs": [{"item": 3349, "count": 1, "drops": {"1032": 2.0}}]},
+  "470": {"money": 3500, "xp": 2400, "level": 24, "minLevel": 19, "choice": [], "fixed": [[3352, 1]], "needs": [{"item": 3349, "count": 1, "drops": {"1031": 10.0, "1032": 2.0, "1033": 5.0}}]},
   "471": {"money": 0, "xp": 2100, "level": 26, "minLevel": 18, "choice": [2545, 3561], "fixed": [[3681, 1]], "needs": [{"item": 3348, "count": 6, "drops": {"2089": 80.0}}]},
   "472": {"money": 0, "xp": 1000, "level": 25, "minLevel": 25, "choice": [], "fixed": []},
   "473": {"money": 0, "xp": 230, "level": 28, "minLevel": 23, "choice": [], "fixed": []},

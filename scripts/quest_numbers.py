@@ -33,7 +33,7 @@ def main(socket):
         rows[int(i)] = {'money': max(0, int(money)), 'xp': int(xp), 'level': int(level), 'minLevel': int(low),
                         'choice': [a for a, _ in got[:6] if a], 'fixed': [x for x in got[6:] if x[0]]}
     creatures = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
-    goal_entries = {g['classic']: sorted({creatures[x['enemy']]['entry'] for x in g['quest'].get('goals', []) if x['enemy'] in creatures}) for g in game.values() if g.get('classic') and g.get('quest')}
+    goal_entries = {g['classic']: sorted({creatures[e]['entry'] for x in g['quest'].get('goals', []) for e in [x['enemy'], *x.get('also', [])] if e in creatures}) for g in game.values() if g.get('classic') and g.get('quest')}
     req = [f'Req{kind}{n}' for n in range(1, 5) for kind in ('CreatureOrGOId', 'CreatureOrGOCount', 'ItemId', 'ItemCount')]
     for i, *need in sql(socket, f'select entry, {", ".join(req)} from quest_template q where entry in ({",".join(map(str, ids))}) and patch = '
                                 f'(select max(patch) from quest_template x where x.entry = q.entry and x.patch <= {PATCH}) order by entry'):
