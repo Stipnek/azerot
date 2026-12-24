@@ -1,3 +1,29 @@
+  /* Плашка действия (владелец 2026-12-24, бой, вариант А): кто, чем, кого — портреты и значок, золотом «имя: действие», ниже исход словами.
+     Одна на все крупные слова боя; видна на любом экране. o: who, on — бойцы, icon, name, line — html, title — вместо «имя: действие». */
+  function battleNote(o) {
+    const face = function (u, c) { return u ? '<span class="face ' + c + (u.side === 'enemy' ? ' foe' : '') + '" aria-hidden="true"' + (u.side === 'hero' && !u.pet ? ' style="--fc:var(--c-' + u.cls + ')"' : '') + '>' + unitBadge(u) + '</span>' : ''; };
+    $('now').className = 'banner ui-panel' + (o.pre ? ' pre' : '') + (o.who && o.who.side === 'enemy' ? ' foe' : '');
+    $('now').innerHTML = face(o.who, 'who') + '<span class="ic" aria-hidden="true">' + (o.icon || '') + '</span>' + face(o.on && o.on !== o.who ? o.on : null, 'whom') +
+      '<span class="tx"><b>' + (o.title ? esc(o.title) : '<span class="by">' + esc(o.who.name) + '</span><span>: ' + esc(o.name) + '</span>') + '</b><span class="l2">' + (o.line || '') + '</span></span>';
+  }
+  /* Исход ударов по целям словами: удар мимо — «уклонение», а не «0» (те же слова, что над фигуркой, hitFx 150). */
+  function hitWord(e) { return e.immune ? 'иммунитет' : e.miss ? 'промах' : e.dodge ? 'уклонение' : e.parry ? 'парирование' : e.blocked && !e.amt && !e.absorbed ? 'блок' : ''; }
+  function hitSum(hits) { return Math.round(hits.reduce(function (a, e) { return a + (e.amt || 0) + (e.absorbed || 0); }, 0)); }
+  function hitTargets(hits) { return hits.map(function (e) { return e.tgt; }).filter(function (id, i, a) { return a.indexOf(id) === i; }); } /* тики канала по одной цели — одна цель, не «по 5 целям» */
+  function hitLine(hits) {
+    const n = hitTargets(hits).length, sum = hitSum(hits), e = hits[0];
+    if (n > 1) return 'по ' + n + ' целям: <b>' + sum + '</b>';
+    const word = sum ? '' : hitWord(e), shield = Math.round(hits.reduce(function (a, x) { return a + (x.absorbed || 0); }, 0));
+    return colorName(B.byId(st, e.tgt)) + ': <b>' + (word || sum) + '</b>' + (hits.some(function (x) { return x.crit; }) ? ' крит' : '') + (!word && e.blocked ? ' (блок ' + e.blocked + ')' : '') + (e.resisted ? ' (сопр. ' + Math.round(e.resisted * 100) + '%)' : '') +
+      (shield ? (shield < sum ? ' (щит забрал ' + shield + ')' : ', всё забрал щит') : '');
+  }
+  /* Строка журнала; уклонение, парирование и промах врага расчёт пишет сам (script-05/120) — второй строки нет. */
+  function hitLog(u, nm, hits) {
+    const ids = hitTargets(hits), sum = hitSum(hits), word = sum ? '' : hitWord(hits[0]), head = u.name + ': «' + nm + '» по ';
+    if (ids.length > 1) return head + ids.length + ' целям, ' + sum;
+    if (word === 'уклонение' || word === 'парирование' || word === 'блок' || (word === 'промах' && u.side === 'enemy')) return '';
+    return head + B.byId(st, ids[0]).name + ', ' + (word || sum) + (hits.some(function (e) { return e.crit; }) ? ', крит' : '');
+  }
   /* o.track — события для итога боя вместо evs (белые удары хода, разнесённые показом по скорости оружия: в итог идут исходные, один раз);
      o.quiet — без смены баннера (белый удар, пока виден баннер прошлого действия). */
   function applyEvents(evs, holdLog, o) {
@@ -11,36 +37,30 @@
       const chanTick = after.find(function (e) { return e.chan && B.SKILLS[e.chan]; });
       const sk = after.find(function (e) { return e.t === 'skill' && B.OFF_GCD.indexOf(e.skill) === -1; }) || after.find(function (e) { return e.t === 'skill'; }) || (chanTick ? { t: 'skill', skill: chanTick.chan } : null); /* мгновенное вне ГКД (Присутствие разума, Внутреннее сосредоточение) не называет урон хода: имя — у основного умения; тик канала в ходе героя по секундам (turnPlay) — по имени канала */
       const es = after.find(function (e) { return e.t === 'eskill'; });
-      const au = after.find(function (e) { return e.t === 'auto'; }), adm = after.find(function (e) { return e.t === 'dmg' && e.auto; }), admSum = after.filter(function (e) { return e.t === 'dmg' && e.auto; }).reduce(function (a, e) { return a + e.amt + e.absorbed; }, 0);
+      const au = after.find(function (e) { return e.t === 'auto'; }), white = after.filter(function (e) { return e.t === 'dmg' && e.auto && !e.dot && e.src === u.id; });
       const nm = sk ? B.SKILLS[sk.skill].name : (es ? es.name : (au ? au.name : 'Атака'));
       const icon = sk ? wowIcon(B.SKILLS[sk.skill]) : (es ? foeActIcon(es) : (au ? autoEventIcon(au,st) : (u.side === 'hero' ? unitBadge(u) : foeActIcon({ id: 'atk', name: 'Атака' }))));
       const dm = after.filter(function (e) { return e.t === 'dmg' && e.src === u.id && !e.dot && !e.auto; });
-      const dmT = dm.filter(function (e, i) { return dm.findIndex(function (d) { return d.tgt === e.tgt; }) === i; }).length; /* тики канала по одной цели — одна цель, не «по 5 целям» */
       const hlv = after.filter(function (e) { return e.t === 'heal' && e.src === u.id && !e.hot && e.amt > 0; });
       const bf = after.find(function (e) { return e.t === 'buff' || e.t === 'debuff'; });
       const side = u.side === 'hero' ? 'h' : 'e';
       let l2 = '', logTxt = '';
-      if (dmT === 1) {
-        const t = B.byId(st, dm[0].tgt), v = Math.round(dm.reduce(function (a, e) { return a + e.amt + e.absorbed; }, 0));
-        l2 = 'по ' + colorName(t) + (dm[0].immune ? ': иммунитет' : ': <b>' + v + '</b>') + (dm.some(function (e) { return e.crit; }) ? ' крит' : '') + (dm[0].blocked ? ' (блок ' + dm[0].blocked + ')' : '') + (dm[0].resisted ? ' (сопр. ' + Math.round(dm[0].resisted * 100) + '%)' : '') + (dm[0].absorbed ? (dm[0].amt ? ' (щит забрал ' + Math.round(dm[0].absorbed) + ')' : ', всё забрал щит') : '');
-        logTxt = u.name + ': «' + nm + '» по ' + t.name + ', ' + v + (dm.some(function (e) { return e.crit; }) ? ', крит' : '');
-        if (dm.some(function (e) { return e.crit; }) && u.side === 'hero' && Math.random() < 0.35) setTimeout(function () { say(u, 'crit'); renderLog(); }, 0);
-      } else if (dm.length > 1) {
-        const sum = Math.round(dm.reduce(function (a, e) { return a + e.amt + e.absorbed; }, 0));
-        l2 = 'по ' + dmT + ' целям: <b>' + sum + '</b>';
-        logTxt = u.name + ': «' + nm + '» по ' + dmT + ' целям, ' + sum;
+      if (dm.length) {
+        l2 = hitLine(dm); logTxt = hitLog(u, nm, dm);
+        if (hitTargets(dm).length === 1 && dm.some(function (e) { return e.crit; }) && u.side === 'hero' && Math.random() < 0.35) setTimeout(function () { say(u, 'crit'); renderLog(); }, 0);
       }
       if (hlv.length) {
         const sum = Math.round(hlv.reduce(function (a, e) { return a + e.amt; }, 0));
-        l2 = (l2 ? l2 + ', ' : '') + (hlv.length === 1 ? 'лечит ' + colorName(B.byId(st, hlv[0].tgt)) + ': <b>+' + sum + '</b>' : 'лечит группу: <b>+' + sum + '</b>');
+        l2 = (l2 ? l2 + ', ' : '') + (hlv.length === 1 ? colorName(B.byId(st, hlv[0].tgt)) + ': <b class="up">+' + sum + '</b>' : 'группа: <b class="up">+' + sum + '</b>');
         if (!logTxt) logTxt = u.name + ': «' + nm + '»' + (hlv.length === 1 ? ' на ' + B.byId(st, hlv[0].tgt).name : ' на группу') + ', +' + sum;
       }
       if (!l2 && bf) { l2 = 'на ' + colorName(B.byId(st, bf.tgt)); logTxt = u.name + ': «' + nm + '» на ' + B.byId(st, bf.tgt).name; }
-      if (!l2 && sk && !(au && adm)) { const tg = after.find(function (e) { return e.tgt && e.tgt !== u.id && B.byId(st, e.tgt); }); if (tg) l2 = 'на ' + colorName(B.byId(st, tg.tgt)); } /* owner 2026-12-04: no skill description in the banner (it lives in the book) */
-      if (au && adm) { const av = Math.round(admSum), at = B.byId(st, adm.tgt); l2 = l2 && sk ? '<span class="m">' + autoEventIcon(au,st) + ' ' + av + '</span> · ' + l2 : 'по ' + colorName(at) + ': <b>' + av + '</b>' + (adm.crit ? ' крит' : ''); if (!l2.length) l2 = ''; }
-      if (!o.quiet) $('now').className = 'banner' + (u.side === 'enemy' ? ' foe' : '');
-      if (!o.quiet) $('now').innerHTML = '<span class="ic" aria-hidden="true">' + icon + '</span><span><b>' + colorName(u) + ': «' + esc(nm) + '»</b><br><span class="l2">' + l2 + '</span></span>';
-      if (au && adm) addLine(u.name + ': «' + au.name + '» по ' + B.byId(st, adm.tgt).name + ', ' + Math.round(admSum) + (adm.crit ? ', крит' : ''), side);
+      if (!l2 && sk && !white.length) { const tg = after.find(function (e) { return e.tgt && e.tgt !== u.id && B.byId(st, e.tgt); }); if (tg) l2 = 'на ' + colorName(B.byId(st, tg.tgt)); } /* owner 2026-12-04: no skill description in the banner (it lives in the book) */
+      if (white.length) l2 = l2 && (sk || es) ? '<span class="m">' + (au ? autoEventIcon(au, st) : foeActIcon({ id: 'atk', name: 'Атака' })) + ' ' + (hitSum(white) || hitWord(white[0]) || 0) + '</span> · ' + l2 : hitLine(white);
+      const aim = after.find(function (e) { return (e.t === 'dmg' || e.t === 'heal' || e.t === 'buff' || e.t === 'debuff') && !e.dot && !e.hot && e.tgt && e.tgt !== u.id && (e.src === undefined || e.src === u.id) && B.byId(st, e.tgt); });
+      const aims = hitTargets(dm.concat(white).filter(function (e) { return e.tgt !== u.id; }));
+      if (!o.quiet) battleNote({ who: u, icon: icon, name: nm, line: l2, on: aims.length > 1 || hlv.length > 1 ? null : aim && B.byId(st, aims[0] || aim.tgt) });
+      const wt = white.length ? hitLog(u, au ? au.name : 'Атака', white) : ''; if (wt) addLine(wt, side);
       if (logTxt) addLine(logTxt, hlv.length && !dm.length ? 'heal' : side);
     } else {
       /* owner 2026-12-04 (Garrick): a unit killed by a periodic tick at the start of its own turn has no action, so the banner kept the
@@ -50,8 +70,7 @@
         const tick = evs.filter(function (d) { return d.t === 'dmg' && d.dot && d.tgt === e.id; }).pop(), v = tick && B.byId(st, tick.tgt), s0 = tick && B.byId(st, tick.src);
         if (!tick || !v || !s0) return;
         const nm2 = tick.fx || 'Урон по времени', amt2 = Math.round(tick.amt + (tick.absorbed || 0));
-        $('now').className = 'banner' + (s0.side === 'enemy' ? ' foe' : '');
-        $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon('death') + '</span><span><b>' + colorName(s0) + ': «' + esc(nm2) + '»</b><br><span class="l2">по ' + colorName(v) + ': <b>' + amt2 + '</b></span></span>';
+        battleNote({ who: s0, on: v, icon: gameIcon('death'), name: nm2, line: colorName(v) + ': <b>' + amt2 + '</b>' });
         addLine(s0.name + ': «' + nm2 + '» по ' + v.name + ', ' + amt2, s0.side === 'hero' ? 'h' : 'e');
       });
     }
@@ -83,8 +102,7 @@
     if (part.sq === 'auto' && fxAutoKey(actor) === 'autoshot') spellSound(autoSound(actor, 'autoshot'), 'load'); /* стрела на тетиве, порох в стволе */
     const names = tg.map(function (id) { return B.byId(st, id).name; });
     const banner = function () {
-      $('now').className = 'banner pre' + (actor.side === 'enemy' ? ' foe' : '');
-      $('now').innerHTML = '<span class="ic" aria-hidden="true">' + ic + '</span><span><b>' + colorName(actor) + ': «' + esc(nm) + '»</b><br><span class="l2">' + (names.length ? 'Цель: ' + (names.length <= 2 ? esc(names.join(', ')) : names.length + ' цели') : 'Готовится') + '</span></span>';
+      battleNote({ who: actor, on: tg.length === 1 ? B.byId(st, tg[0]) : null, icon: ic, name: nm, pre: true, line: names.length ? 'Цель: ' + (names.length <= 2 ? esc(names.join(', ')) : names.length + ' цели') : 'Готовится' });
     };
     if (hold > 0) { const seq = bannerSeq, mySt = st; setTimeout(function () { if (st === mySt && seq === bannerSeq) banner(); }, hold); } else banner();
     if (part.cast) { fxCast(actor, actor.side === 'hero' ? part.sq : fxFoeKey(part.sq), ms); soundHold(actor.id, soundFoeKey(part.sq), 'precast', ms); } /* сияние у рук (150) и звук (175) на время каста */

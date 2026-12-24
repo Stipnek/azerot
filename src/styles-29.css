@@ -147,12 +147,15 @@ button.pt-model { width:100%; font:inherit; cursor:pointer; padding:0; }
 #skillbar .ab>span:first-child{position:absolute;inset:0;display:grid;place-items:center}
 #skillbar .ab>span:first-child>.az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none}
 
-/* Slice 1 step 3 sector 5 (В37–В38): hero card in battle — badge, name, class · spec · level, HP/resource bars with numbers,
-   effects as WoW icons with turns left, «Умения» opens the hero's book. Enemy and skill cards keep the older .card layout. */
-#card.az-hero-card { display:flex; flex-direction:column; gap:8px; font-size:14px; line-height:1.3; padding:12px 14px; max-height:min(70dvh,560px); }
-#card.az-hero-card h3{font-size:22px;padding-right:28px}
-#card.az-hero-card .sb{font-size:13px}
-
+/* The card in battle (hero, enemy, skill; showCard 230): one window. The head, the bars and «Умения» stay, only the list scrolls. */
+#card{position:absolute;z-index:12;right:1.4cqw;top:max(8cqw,54px);width:clamp(290px,46cqw,360px);max-height:calc(100% - max(8cqw,54px) - 8px);display:flex;flex-direction:column;gap:6px;padding:2px 6px;font-size:14px;line-height:1.3}
+#card[hidden]{display:none}
+#card>*{flex:none}
+#card h3{font-size:22px;line-height:1.15;margin:0;padding-right:34px}
+#card .sb{font-size:13px;color:#c9bda0}
+#card .m{margin:0;color:#c9bda0;font-size:13px}
+#card .skd{margin:0}
+@media (orientation:portrait){#card{left:2cqw;right:2cqw;width:auto;max-width:460px;margin:0 auto;top:calc(env(safe-area-inset-top,0px) + 2cqw + var(--top) + 12.4*var(--u));max-height:calc(100% - env(safe-area-inset-top,0px) - 4cqw - var(--top) - 12.4*var(--u))}}
 .az-card-h{display:flex;gap:10px;align-items:center}
 .az-card-h .az-badge{flex:none;--az-size:48px}
 .az-card-emo{display:inline-grid;place-items:center;width:100%;height:100%;font-size:22px}
@@ -160,13 +163,15 @@ button.pt-model { width:100%; font:inherit; cursor:pointer; padding:0; }
 .az-card-bars{position:relative;display:grid;gap:8px;padding:4px 0}
 .az-card-bar{height:20px;margin:0 4px}
 .az-card-bar>i{position:absolute;inset:0 auto 0 0}
-.az-card-shield{position:absolute;left:0;top:0;height:20px;border-radius:4px;background:repeating-linear-gradient(135deg,#fff6 0 4px,#fff2 4px 8px);pointer-events:none}
+.az-card-shield{position:absolute;left:8px;top:4px;height:20px;max-width:calc(100% - 16px);border-radius:4px;background:repeating-linear-gradient(135deg,#fff6 0 4px,#fff2 4px 8px);pointer-events:none}
 .az-card-cp{display:flex;gap:4px;justify-content:center}
 .az-card-cp>i{width:12px;height:12px;border-radius:50%;background:#000a;border:1px solid #c9a24f88}
 .az-card-cp>i.on{background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a020 60%,#8a5a00)}
-#card.az-hero-card ul.az-card-eff{display:grid;grid-template-columns:1fr;gap:6px;margin:2px 0 0}
-#card.az-hero-card ul.az-card-eff li{align-items:center;gap:8px}
+.az-card-list{flex:0 1 auto!important;min-height:52px;overflow:auto;overscroll-behavior:contain}
+.az-card-eff{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.az-card-eff li{display:flex;align-items:center;gap:8px}
 .az-card-ei{position:relative;flex:none;width:34px;height:34px;border-radius:5px;overflow:hidden;border:1px solid #c9a24f99;background:#0008}
+.az-card-h>.az-card-ei{width:44px;height:44px}
 .az-card-ei>.az-skill-icon{width:100%;height:100%;min-width:0;border-radius:0;box-shadow:none;font-size:inherit}
 .az-card-ei>.az-skill-icon img{width:100%;height:100%}
 .az-card-ei>i{position:absolute;right:1px;bottom:0;font-style:normal;font-weight:700;font-size:12px;color:#ffd75e;text-shadow:0 1px 2px #000,0 0 2px #000}
@@ -174,10 +179,9 @@ button.pt-model { width:100%; font:inherit; cursor:pointer; padding:0; }
 .az-card-en small{opacity:.72;font-size:12px}
 #card .az-card-book{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}
 #card .az-card-book img{width:28px;height:28px;border-radius:4px}
-@media (min-width:900px){#card.az-hero-card{width:340px}}
 /* Enemy card (owner 2026-12-03): same bars; its abilities with turns until ready on the icon, dimmed while on cooldown. */
-#card.az-hero-card ul.az-card-esk{border-top:1px solid #c9a24f44;padding-top:6px}
-#card.az-hero-card li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
+ul+.az-card-esk{border-top:1px solid #c9a24f44;padding-top:6px;margin-top:6px}
+li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 .az-card-tgt{font-size:13px;opacity:.85}
 /* Battle summary (step 3 sector 6, В96): deaths in order, tabs Урон / Лечение / Получено with WoW icons, per-skill breakdown with uses. */
 .az-sum-deaths{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:4px}
@@ -273,7 +277,7 @@ button.pt-model { width:100%; font:inherit; cursor:pointer; padding:0; }
 /* owner 2026-12-05 (пулл): кнопка «Пулл» горит, когда можно подтянуть врага; выключенная — тусклая */
 /* 9-я ячейка справа на панели умений (владелец 2026-12-05); выключенная — затемнена, как недоступное умение */
 #skillbar .ab.pullc{cursor:pointer;margin-left:6px}
-@media (orientation: portrait){#skillbar .abrow.has-pull{gap:1cqw}#skillbar .abrow.has-pull .ab{width:8.2cqw;height:8.2cqw;font-size:4.4cqw;border-width:.5cqw}#skillbar .abrow.has-pull .wico{width:7.6cqw;height:7.6cqw}}
+@media (orientation: portrait){#skillbar .abrow.has-pull{gap:calc(.48 * var(--u))}#skillbar .abrow.has-pull .ab{width:calc(3.9 * var(--u));height:calc(3.9 * var(--u));font-size:calc(2.1 * var(--u));border-width:calc(.24 * var(--u))}#skillbar .abrow.has-pull .wico{width:calc(3.62 * var(--u));height:calc(3.62 * var(--u))}}
 #skillbar .ab.pullc.unusable{cursor:default}
 
 /* Полоса босса = рамка цели элиты WoW Classic (владелец 2026-12-05: «хп бар как в вов»). Координаты — доли текстуры 256×128. */
@@ -283,24 +287,24 @@ button.pt-model { width:100%; font:inherit; cursor:pointer; padding:0; }
 #bossbar .wtf-por{left:59.77%;top:13.28%;width:21.875%;height:43.75%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5a4a33,#17120c);display:grid;place-items:center;font-size:12cqw;overflow:hidden;z-index:1}
 #bossbar .wtf-por .az-skill-icon,#bossbar .wtf-por img{width:100%;height:100%}
 #bossbar .wtf-name{left:12.11%;top:19.53%;width:44.92%;height:12.5%;background:var(--az-namebg) 0 0/100% 100%,#ff0000;background-blend-mode:multiply;display:flex;align-items:center;justify-content:center;z-index:1}
-#bossbar .wtf-name span{color:#ffd100;font:400 4.4cqw/1 var(--ui-title);text-shadow:0 1px 1px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
-#bossbar .wtf-hp,#bossbar .wtf-mp{left:12.11%;width:44.92%;background:#000a;overflow:hidden;z-index:1}
-#bossbar .wtf-hp{top:32.03%;height:8.59%}
+#bossbar .wtf-name span{color:#ffd100;font:700 4.4cqw/1.1 var(--ui-text);text-shadow:0 1px 1px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%}
+#bossbar .wtf-hp,#bossbar .wtf-mp{left:12.11%;width:44.92%;background:#000a;z-index:1}
+#bossbar .wtf-hp{top:32.03%;height:8.59%;z-index:auto}
 #bossbar .wtf-mp{top:41.41%;height:7.81%}
 #bossbar .wtf-hp i,#bossbar .wtf-mp i{position:absolute;inset:0 auto 0 0;transition:width .3s}
 /* текстура UI-StatusBar Classic, окрашенная чистым зелёным / синим (владелец 2026-12-05) */
-#bossbar .wtf-hp i{background:var(--az-sb) 0 0/100% 100%,#00ff00;background-blend-mode:multiply}
+#bossbar .wtf-hp i{background:var(--az-sb) 0 0/100% 100%,var(--hp-color,#00ff00);background-blend-mode:multiply}
 #bossbar .wtf-mp i{background:var(--az-sb) 0 0/100% 100%,#0000ff;background-blend-mode:multiply}
-#bossbar .wtf-hp .bt{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:600 3.1cqw/1 var(--ui-text);text-shadow:0 0 2px #000,0 1px 1px #000;z-index:2}
+#bossbar .wtf-hp .bt{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:600 3.1cqw/1 var(--ui-text);text-shadow:0 0 2px #000,0 1px 1px #000;z-index:4}
 #bossbar .wtf-hp #bb-p u{position:absolute;top:0;bottom:0;width:2px;background:#ffd75e;z-index:1}
 /* кружок уровня — окно ровно по тёмному диску рамки (центр 202,5 × 65,8 из 256 × 128, диаметр 19), цифра по центру окна */
-#bossbar .wtf-lv{left:75.39%;top:43.98%;width:7.42%;height:14.84%;display:flex;align-items:center;justify-content:center;z-index:4;font:400 4.2cqw/1 var(--ui-title);font-variant-numeric:lining-nums tabular-nums;text-shadow:0 0 2px #000,0 1px 2px #000}
+#bossbar .wtf-lv{left:75.39%;top:43.98%;width:7.42%;height:14.84%;display:flex;align-items:center;justify-content:center;z-index:4;font:700 4.2cqw/1 var(--ui-text);font-variant-numeric:lining-nums tabular-nums;text-shadow:0 0 2px #000,0 1px 2px #000}
 #bossbar .wtf-lv b{display:block;font:inherit;text-box:trim-both cap alphabetic}
 #bossbar .wtf-lv.skull{background:center/84% no-repeat}
 
 /* Полосы как в WoW Classic (владелец 2026-12-05): текстура UI-StatusBar (src/assets/ui/status-bar.png, --az-sb задаёт
    130-battle-view.js), окрашенная цветом ресурса: здоровье — зелёный, мана — синий, ярость — красный, энергия — жёлтый. */
-.hp i,.az-card-bar>i{background:var(--az-sb) 0 0/100% 100%,#00ff00;background-blend-mode:multiply}
+.hp i,.az-card-bar>i{background:var(--az-sb) 0 0/100% 100%,var(--hp-color,#00ff00);background-blend-mode:multiply}
 .mp i,.az-card-bar.mana>i{background:var(--az-sb) 0 0/100% 100%,#0000ff;background-blend-mode:multiply}
 .mp.rage i,.az-card-bar.rage>i{background:var(--az-sb) 0 0/100% 100%,#ff0000;background-blend-mode:multiply}
 .mp.energy i,.az-card-bar.energy>i{background:var(--az-sb) 0 0/100% 100%,#ffff00;background-blend-mode:multiply}
@@ -320,18 +324,18 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-book-grid{grid-auto-rows:1fr}
 .az-book-tile{height:100%}
 /* «Пулл» (владелец 2026-12-05): кнопка чуть больше остальных и с надписью «Пулл» внизу */
-#skillbar .abrow .ab.pullc{width:6.5cqw;height:6.5cqw}
-@media (orientation: portrait){#skillbar .abrow.has-pull .ab.pullc{width:10.4cqw;height:10.4cqw}}
+#skillbar .abrow .ab.pullc{width:calc(6.5 * var(--u));height:calc(6.5 * var(--u))}
+@media (orientation: portrait){#skillbar .abrow.has-pull .ab.pullc{width:calc(4.95 * var(--u));height:calc(4.95 * var(--u))}}
 #skillbar .ab.pullc .pull-lb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:.15em 0 .1em;text-align:center;font:700 .5em/1 var(--ui-text);color:#ffd100;background:linear-gradient(transparent,#000c 45%);text-shadow:0 1px 1px #000;pointer-events:none}
 #skillbar .ab.pullc.unusable .pull-lb{color:#bbb}
 /* Значок героя на панели боя (владелец 2026-12-05): одного размера с ячейками умений и без второго кольца — у значка класса своё; прозрачная рамка той же толщины, что у ячеек, чтобы сжимался одинаково */
-@media (orientation: portrait){#skillbar .abrow .ab,#skillbar .abrow .wico{width:9.2cqw;height:9.2cqw}#skillbar .abrow.has-pull .wico{width:8.2cqw;height:8.2cqw}}
-@media (orientation: landscape){#skillbar .abrow .wico{width:5.2cqw;height:5.2cqw}}
-#skillbar .wico:has(.az-badge){border:.3cqw solid transparent;background:none}
-@media (orientation: portrait){#skillbar .wico:has(.az-badge){border-width:.63cqw}#skillbar .abrow.has-pull .wico:has(.az-badge){border-width:.5cqw}}
-/* на телефоне значок + 8 ячеек не влезали по 10.92cqw и ячейки сплющивались до 34×43; 9.2cqw вмещает максимум, панель не меняет высоту между ходами группы */
+@media (orientation: portrait){#skillbar .abrow .ab,#skillbar .abrow .wico{width:calc(4.38 * var(--u));height:calc(4.38 * var(--u))}#skillbar .abrow.has-pull .wico{width:calc(3.9 * var(--u));height:calc(3.9 * var(--u))}}
+@media (orientation: landscape){#skillbar .abrow .wico{width:calc(5.2 * var(--u));height:calc(5.2 * var(--u))}}
+#skillbar .wico:has(.az-badge){border:calc(.3 * var(--u)) solid transparent;background:none}
+@media (orientation: portrait){#skillbar .wico:has(.az-badge){border-width:calc(.3 * var(--u))}#skillbar .abrow.has-pull .wico:has(.az-badge){border-width:calc(.24 * var(--u))}}
+/* значок + 8 ячеек умещаются в ширину телефона, панель не меняет высоту между ходами группы */
 /* Рамка босса на телефоне (владелец 2026-12-05: «бар врага в 2 раза меньше и поднять выше, очень много места занимает»): вдвое уже и выше; по центру под очередью ходов (владелец: «рамку в центре наверху под очередью») */
-@media (orientation: portrait){#bossbar.hud.tc2{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 29cqw);width:46cqw}.hud.tl:has(.room:not(:empty))~#bossbar.hud.tc2{top:calc(env(safe-area-inset-top,0px) + 38cqw)}#bossbar .wtf-name span{font-size:6.6cqw}#bossbar .wtf-hp .bt{font-size:5.6cqw}#bossbar .wtf-lv{font-size:6.4cqw}}
+@media (orientation: portrait){#bossbar.hud.tc2{left:50%;right:auto;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 2cqw + var(--top) + 6.9*var(--u));width:calc(21.9*var(--u))}.hud.tl:has(.room:not(:empty))~#bossbar.hud.tc2{top:calc(env(safe-area-inset-top,0px) + 2cqw + var(--top) + 11.2*var(--u))}#bossbar .wtf-name span{font-size:6.6cqw}#bossbar .wtf-hp .bt{font-size:5.6cqw}#bossbar .wtf-lv{font-size:6.4cqw}}
 /* «Пулл» не гаснет на ходу врага (владелец 2026-12-05): приглушаются только умения героя, кнопка пулла работает всегда */
 #skillbar.idle{opacity:1}#skillbar.idle .abrow>:not(.pullc),#skillbar.idle .pasrow{opacity:.55}
 /* Сопротивления (владелец 2026-12-05): иконки окна персонажа WoW 1.12 (src/assets/ui/resistance-icons.png, --az-res), число на иконке. */
