@@ -77,7 +77,7 @@ const SPR = {};
   document.documentElement.style.setProperty('--az-res', 'url("' + ELITE_FRAME.resist + '")'); /* иконки сопротивлений окна персонажа 1.12 */
   /* Текстуры общих деталей интерфейса (src/styles.css, «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА»; владелец 2026-12-24). */
   Object.entries({ btn: 'btnUp', 'btn-down': 'btnDown', 'btn-off': 'btnOff', 'tab-on': 'helpTabOn', 'tab-off': 'helpTabOff', close: 'close', bar: 'barBorder', win: 'winBorder', panel: 'panelBorder', select: 'selectBorder', check: 'checkBox', mark: 'checkMark', thumb: 'sliderThumb', plate: 'winTitle', 'item-name': 'itemName', line: 'breakLine', 'slot-empty': 'mfSlot', stone: 'stone', quest: 'questWin', 'quest-book': 'questBook', 'quest-take': 'questTake', 'quest-turn': 'questTurn',
-    'bag-head': 'bagHead', 'bag-row': 'bagRow', 'bag-foot': 'bagFoot', 'bag-empty': 'bagEmpty', 'bag-icon': 'bagIcon', slot: 'itemBorder', stats: 'statBox', 'look-prev': 'lookPrev', 'look-next': 'lookNext' }).forEach(function (v) { document.documentElement.style.setProperty('--ui-' + v[0], 'url("' + ELITE_FRAME[v[1]] + '")'); });
+    'bag-head': 'bagHead', 'bag-row': 'bagRow', 'bag-foot': 'bagFoot', 'bag-empty': 'bagEmpty', 'bag-icon': 'bagIcon', slot: 'itemBorder', stats: 'statBox', 'look-prev': 'lookPrev', 'look-next': 'lookNext', gender: 'gender' }).forEach(function (v) { document.documentElement.style.setProperty('--ui-' + v[0], 'url("' + ELITE_FRAME[v[1]] + '")'); });
   const CON_COLOR = { red: '#ff2020', orange: '#ff8040', yellow: '#ffff00', green: '#40c040', grey: '#808080' };
   function tokHtml(u, p) {
     const foe = u.side === 'enemy';

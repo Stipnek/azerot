@@ -8,12 +8,6 @@
     nelf: { name: 'Ночной эльф', classes: ['warrior', 'hunter', 'rogue', 'priest', 'druid'], rx: 0.94, ry: 1.1 },
   };
   const CR_CLASSES = ['warrior', 'paladin', 'druid', 'hunter', 'rogue', 'priest', 'mage', 'warlock'];
-  const LOOK = [
-    { key: 'hair', label: 'Причёска', opts: ['Короткие'] },
-    { key: 'beard', label: 'Борода', opts: ['Полная'] },
-    { key: 'skin', label: 'Цвет кожи', opts: ['Светлый'] },
-    { key: 'hairc', label: 'Цвет волос', opts: ['Каштановый'] },
-  ];
   Object.keys(B.CLASSES).forEach(function (k) { S.specs[k] = B.CLASSES[k].def; });
   function cleanSpecs(o) { const r = {}; Object.keys(B.CLASSES).forEach(function (k) { r[k] = o && B.CLASSES[k].specs[o[k]] ? o[k] : B.CLASSES[k].def; }); if (o && typeof o.me === 'string') r.me = o.me; if (o) Object.keys(o).forEach(function (k) { if (isGid(k) && typeof o[k] === 'string') r[k] = o[k]; }); return r; }
   /* Ключи героев таверны: 'g' + id. Несколько героев одного класса живут рядом (решение 16 ноября). */

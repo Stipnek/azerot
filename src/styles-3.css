@@ -15,7 +15,7 @@
  body.navon .bnav{top:auto;bottom:0;height:calc(46px + env(safe-area-inset-bottom));box-sizing:border-box;padding:4px 54px max(4px,env(safe-area-inset-bottom));gap:6px;align-items:stretch}
  body.navon .bnav button,body.navon .bnav .big{min-width:74px;max-width:155px;flex:1 1 0;flex-direction:row;justify-content:center;align-items:center;gap:7px;font-size:12px;padding:4px 10px}
  body.navon .bnav .i,body.navon .bnav .big .i{font-size:18px;line-height:1}
- body.navon #fsb{bottom:calc(6px + env(safe-area-inset-bottom));top:auto;right:9px;width:32px;height:32px}
+ body.navon #fsb{bottom:calc(1px + env(safe-area-inset-bottom));top:auto;right:5px}
  body.navon #w-more:not([hidden]),body.navon #w-hero:not([hidden]){min-height:0;overflow-y:auto;overscroll-behavior:contain}
  body.navon #w-more:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;align-content:start}
  body.navon #w-more>.box:first-child,body.navon #w-more>.disc{grid-column:1 / -1}

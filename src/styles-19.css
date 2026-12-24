@@ -12,14 +12,10 @@
 #create #cr-stage .faction-slide,#select #sel-stage .charsel-slide{inset:6px!important;left:6px!important;width:calc(100% - 12px)!important;height:calc(100% - 12px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center bottom!important;transform:none!important}
 #create #cr-cap{padding:5px 8px!important;font-size:10px!important;line-height:1.25!important}
 #create .screen-shell>.cr>.screen-controls{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;padding:clamp(8px,1.8dvh,14px) clamp(8px,2vw,14px) 18px!important;scrollbar-gutter:auto!important}
-#create .screen-head,#select .screen-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:5px 10px!important;padding:0 40px 0 0!important;min-width:0!important}
+#create .screen-head,#select .screen-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:5px 10px!important;padding:0!important;min-width:0!important}
 #create .screen-head .cr-h,#select .screen-head .cr-h{font-size:clamp(16px,2.6dvh,20px)!important;margin:0!important;flex:0 0 auto!important}
 #create .screen-head .cr-steps{display:flex!important;flex:1 1 auto!important;flex-wrap:wrap!important;gap:4px 9px!important;margin:0!important;min-width:0!important}
 #create .screen-head .stp{font-size:11px!important}
-#faction-list{flex:1 1 100%!important;display:flex!important;gap:7px!important;margin:0!important;min-width:0!important}
-#faction-list button.crest-faction{flex:1 1 0!important;min-width:0!important;min-height:44px!important;display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;align-items:center!important;column-gap:7px!important;padding:5px 8px!important;font-size:13px!important;line-height:1.2!important;text-align:left!important;overflow:hidden!important}
-#faction-list .crest-crest{grid-column:1!important;grid-row:1/span 2!important;width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important;object-fit:contain!important;position:static!important;transform:none!important}
-#faction-list button small{grid-column:2!important;margin:0!important;font-size:10px!important;line-height:1.2!important}
 #create .screen-races{padding:0!important}#create #screen-race-label{margin:0 0 4px!important;font-size:11px!important}
 #create #screen-races{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
 #create #screen-races button.screen-race{--skillinfo-icon:26px;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--skillinfo-icon) auto!important;justify-items:center!important;align-items:center!important;align-content:center!important;gap:4px!important;min-width:0!important;max-width:100%!important;min-height:clamp(58px,9dvh,76px)!important;height:auto!important;padding:6px 3px!important;overflow:hidden!important;font-size:12px!important;line-height:1.2!important;text-align:center!important;box-sizing:border-box!important}
@@ -58,38 +54,37 @@
 .skillinfo-how { padding:10px 12px; margin:8px 0; }.skillinfo-how h3{margin-top:0!important}.skillinfo-how ul{margin:0;padding-left:18px}.skillinfo-how li{margin:4px 0}.skillinfo-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin:12px 0 4px}.skillinfo-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.skillinfo-tabs button small{font-size:12px;opacity:.75}.skillinfo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.skillinfo-sk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;background:none;color:#d9c39a;cursor:pointer}.skillinfo-sk small{font-size:11px}.skillinfo-sk-ic{display:inline-grid;width:44px;height:44px;border:1px solid #6d5a3a;border-radius:6px;overflow:hidden;background:#100e0b}.skillinfo-sk-ic .az-skill-icon{display:block;width:100%!important;height:100%!important;position:relative}.skillinfo-sk-ic img{width:100%!important;height:100%!important;display:block;max-width:none}.skillinfo-sk-ic .az-skill-fallback{display:none}.skillinfo-sk.locked .skillinfo-sk-ic{filter:grayscale(.85) brightness(.7)}.skillinfo-sk[aria-pressed=true] .skillinfo-sk-ic{outline:2px solid #e8bd68;outline-offset:1px}.skillinfo-skcard{margin-top:12px;padding:10px 12px;border:1px solid #ffffff22;border-radius:8px;background:#0000002e}.skillinfo-skcard header{display:flex;gap:10px;align-items:center}.skillinfo-skcard header div{display:flex;flex-direction:column}.skillinfo-skcard header small{opacity:.8}.skillinfo-skcard h4{margin:10px 0 4px;color:#e0c18a;font-size:14px}.skillinfo-skcard p{margin:0 0 6px}.skillinfo-spec { padding:10px; margin:8px 0; }.skillinfo-spec h3{margin-top:0!important}.skillinfo-spec small{display:block;color:#bca77e;font-size:12px}.skillinfo-tag{font-size:13px;color:var(--muted);margin:3px 0 7px}
 #skillinfo-tooltip { position:fixed; z-index:20000; width:max-content; max-width:min(330px,calc(100vw - 24px)); max-height:45dvh; overflow:auto; padding:10px; font:13px/1.45 var(--ui-text); pointer-events:none; box-sizing:border-box; }
 #skillinfo-tooltip[hidden]{display:none!important}#skillinfo-tooltip strong{display:block;color:var(--ui-gold);margin-bottom:4px;font-size:14px}
-#create[data-faction-card=horde] .screen-shell{overflow-y:auto!important;overscroll-behavior:contain!important}
-#create[data-faction-card=horde] .screen-shell>.cr,#create[data-faction-card=horde] .screen-shell>.cr-bot,#create[data-faction-card=horde] .screen-races,#create[data-faction-card=horde] .cr-steps{display:none!important}
-#create .screen-head>#faction-horde{flex:1 1 100%!important;width:100%!important;box-sizing:border-box!important;margin:0!important}
-#faction-horde .faction-races{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
-#faction-horde .faction-races button.crest-race{min-width:0!important;max-width:100%!important;min-height:84px!important;padding:6px 3px!important;overflow:hidden!important;font-size:12px!important;line-height:1.2!important;gap:4px!important}
-#faction-horde .crest-race-icon{width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;min-height:28px!important;max-height:28px!important}
 body:has(#skillinfo-dialog[open]){overflow:hidden!important}
 /* portrait: stacked, picture gets a fixed share of height, controls the rest */
 @media(orientation:portrait){
+ #select .screen-head{min-height:44px}
+ #create[data-step="0"] .screen-head .cr-h{flex:1 1 100%!important;line-height:40px} /* место кнопки «во весь экран»; карточки фракций под ней */
  #create .screen-shell>.cr{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,43fr) minmax(0,57fr)!important}
  #select .screen-shell>.sel{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,56fr) minmax(0,44fr)!important}
 }
 @media(orientation:portrait) and (min-height:720px){#create .screen-shell>.cr{grid-template-rows:minmax(0,48fr) minmax(0,52fr)!important}}
 @media(orientation:portrait) and (min-height:800px){#create .screen-shell>.cr{grid-template-rows:minmax(0,52fr) minmax(0,48fr)!important}}
-@media(orientation:portrait) and (max-height:700px){#faction-list button small,#create #screen-race-label{display:none!important}#faction-list button.crest-faction{min-height:40px!important}#create #screen-races button.screen-race{min-height:56px!important;--skillinfo-icon:24px}.skillinfo-hint{display:none}}
+@media(orientation:portrait) and (max-height:700px){#select .screen-shell>.sel{grid-template-rows:minmax(0,46fr) minmax(0,54fr)!important}#create #screen-race-label{display:none!important}#create #screen-races button.screen-race{min-height:56px!important;--skillinfo-icon:24px}.skillinfo-hint{display:none}}
 @media(orientation:landscape){
- #create .screen-head,#select .screen-head{flex-wrap:nowrap!important}
+ #create .screen-head,#select .screen-head{flex-wrap:nowrap!important;padding-right:50px!important;min-height:44px}
  #create .screen-head .cr-steps{flex:0 1 auto!important}
- #faction-list{flex:0 1 min(320px,44vw)!important;margin-left:auto!important}
  #create #cr-stage{min-height:0!important}
 }
 @media(orientation:landscape) and (max-height:540px){
  #create .screen-races{display:block!important}#create #screen-race-label{display:none!important}
- #create #screen-races button.screen-race{--skillinfo-icon:24px;grid-template-columns:var(--skillinfo-icon) minmax(0,1fr)!important;grid-template-rows:auto!important;justify-items:start!important;gap:6px!important;min-height:38px!important;padding:5px 7px!important;text-align:left!important}
- #create #screen-races button.screen-race>span:last-child{text-align:left!important}
- #faction-list button.crest-faction{min-height:38px!important;grid-template-columns:26px minmax(0,1fr)!important;padding:3px 7px!important}#faction-list .crest-crest{width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important}#faction-list button small,.skillinfo-hint{display:none!important}
+ #create #screen-races button.screen-race{--skillinfo-icon:24px;grid-template-columns:var(--skillinfo-icon) minmax(0,1fr)!important;grid-template-rows:auto!important;justify-items:start!important;gap:6px!important;min-height:44px!important;padding:5px 7px!important;text-align:left!important}
+ #create #screen-races button.screen-race>span:last-child{text-align:left!important}.skillinfo-hint{display:none!important}
  
  #create .screen-title{margin-bottom:4px!important;font-size:18px!important}.skillinfo-ability{min-height:40px!important}
  #select .screen-shell>.disc{font-size:9px!important;line-height:1.2!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 }
+/* низкий экран: герой слева, имя и кнопки справа; шаги создания прокручиваются, если не помещаются */
+@media(max-height:700px){
+ #select .screen-shell>.sel>.sel-fig{grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:8px!important}
+ #select .screen-hero-summary{max-height:none!important}
+}
+@media(max-height:480px){
+ #select .screen-roster>.sect,#create[data-step="2"] :is(.screen-summary,.screen-note){display:none!important}#select .screen-shell>.sel>.screen-roster{grid-template-rows:minmax(0,1fr) auto!important}
+ #select .screen-roster-actions .btn{font-size:clamp(12px,1.9vw,14px);padding-inline:2px}
+}
 @media(max-width:350px){#create #screen-races button.screen-race{font-size:11px!important}.skillinfo-ability{font-size:12px}}
-
-#create[data-faction-card=horde] .screen-head{flex-wrap:wrap!important;padding-right:40px!important}
-#create[data-faction-card=horde] #faction-list{flex:1 1 100%!important;margin-left:0!important}
-#create[data-faction-card=horde] .screen-shell>.screen-head{flex:0 0 auto!important}

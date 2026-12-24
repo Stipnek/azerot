@@ -112,10 +112,10 @@ def run(browser, label, viewport):
         expect(tip).to_have_count(0)
         # the look: a hero made before the choice of the gender turns over all ten; the choice is kept and changes nothing else
         figure = dialog.locator('.az-cf-model img')
-        expect(dialog.locator('.az-cf-look')).to_have_text('1 / 10')
+        expect(dialog.locator('.az-look-n')).to_have_text('1 / 10')
         first = figure.get_attribute('src')
         dialog.get_by_role('button', name='Предыдущая внешность').click()
-        expect(dialog.locator('.az-cf-look')).to_have_text('10 / 10')
+        expect(dialog.locator('.az-look-n')).to_have_text('10 / 10')
         assert saved()['look'] == 'female-5' and 'gender' not in saved() and figure.get_attribute('src') != first
         assert figure.evaluate('(e) => e.decode().then(() => e.naturalHeight)') > 200
         after = saved()

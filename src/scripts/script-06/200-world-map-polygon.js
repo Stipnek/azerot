@@ -23,7 +23,7 @@
     cv.style.width = W + 'px'; cv.style.height = W * 2 + 'px';
     cv.style.transform = 'translate(' + WM.x + 'px,' + WM.y + 'px) scale(' + WM.z + ')';
     cv.style.setProperty('--iz', 1 / WM.z); cv.style.setProperty('--izb', (WM.z < 1 ? 0.7 : 1) / WM.z);
-    cv.classList.toggle('far', WM.z < 1.6);
+    cv.classList.toggle('far', WM.z < 1.6); cv.classList.toggle('whole', WM.z < 1);
   }
   function wmZoomAt(nz, px, py) {
     const vp = $('wm-vp'); nz = Math.max(Math.min(1, vp.clientHeight / (vp.clientWidth * 2)), Math.min(4, nz));
@@ -49,7 +49,9 @@
     }).join('') + hero;
     S.qopen = false; S.hub = null; $('qsheet').hidden = true;
     $('wmsheet').hidden = false; document.body.classList.add('qlock');
-    wmFocus(Math.min(1, $('wm-vp').clientHeight / ($('wm-vp').clientWidth * 2)), [50, 50]);
+    /* весь материк; в альбомной он вышел бы с ладонь — там карта открывается у героя */
+    const whole = Math.min(1, $('wm-vp').clientHeight / ($('wm-vp').clientWidth * 2));
+    if (whole < .4 && hero) wmFocus(.5, wmHero()); else wmFocus(whole, [50, 50]);
   }
   (function () {
     const vp = $('wm-vp'); if (!vp) return;

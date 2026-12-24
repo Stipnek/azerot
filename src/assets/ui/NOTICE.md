@@ -29,6 +29,7 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
   - `bag-components.png` — `ContainerFrame/UI-Bag-Components`, the bag frame; `bag-head.png`, `bag-row.png`, `bag-foot.png`, `bag-empty.png` — its parts laid out for 8 cells in a row (`scripts/build_character_parts.py`);
   - `stat-background.png` — `PaperDollInfoFrame/UI-Character-StatBackground`; `stat-box.png` — its three parts put together as in `PaperDollFrame.xml` (the same script);
   - `look-prev.png`, `look-next.png` — `Glues/Common/Glue-LeftArrow-Button-Up`, `-RightArrow-`, the arrows of the 1.12 character creation: change the look of the hero;
+  - `gender-buttons.png` — `Glues/CharacterCreate/UI-CharacterCreate-Gender`, the ♂ and ♀ buttons of the 1.12 character creation (`CharacterCreate.xml`);
   - `backpack-button.png` — `Buttons/Button-Backpack-Up`, the bag portrait;
   - `item-button-border.png` — `Buttons/UI-Quickslot2`, the frame of an item button.
 

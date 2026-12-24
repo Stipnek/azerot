@@ -79,11 +79,7 @@
   function itemRed(hero,item){return !item.questItem&&((item.requiredLevel||0)>classicHeroLevel(hero)||!['food','potion','buff','use','bag','misc'].includes(item.kind)&&!item.consumable&&!canEquipQuestGear(hero,item));}
   /* Герой в середине рамки: фигура, стрелки смены внешности (055) и характеристики под ним, как в PaperDollFrame 1.12. */
   function dollFigure(cf,h,change){
-    const looks=heroLooks(h),at=heroLookAt(h,looks),box=document.createElement('div');box.className='az-cf-model';
-    if(looks.length){
-      box.innerHTML='<img alt="'+esc(looks[at].title)+'" src="'+esc(looks[at].src)+'" decoding="async">'+(looks.length>1?'<span class="az-cf-look" role="status">'+(at+1)+' / '+looks.length+'</span>':'');
-      if(looks.length>1)[[-1,'prev','Предыдущая внешность'],[1,'next','Следующая внешность']].forEach(([step,cls,label])=>{const b=document.createElement('button');b.type='button';b.className='az-look-btn '+cls;b.setAttribute('aria-label',label);b.onclick=()=>change(looks[(at+step+looks.length)%looks.length],cls);box.append(b);});
-    }
+    const box=heroLookBox(h,change);box.classList.add('az-cf-model');
     const v=kStats('me'),r=heroStatRows('me',v,statBase('me')),by=(list,...names)=>names.map(n=>list.find(x=>x&&x[0]===n)).filter(Boolean);
     const left=r.main.concat(by(r.defence,'Здоровье','Броня')),right=r.attack.concat(by(r.defence,'Парирование'),r.resource).filter(Boolean);
     const stats=document.createElement('div');stats.className='az-cf-stats';
@@ -374,7 +370,7 @@
       'dialog.az-mf-dialog{padding:0;border:0;background:transparent;overflow:visible;max-width:none;max-height:none;margin:auto}dialog.az-mf-dialog::backdrop{background:#000a}'+
       '.az-mf-wrap{--mf:1;width:calc(352px*var(--mf));height:calc(488px*var(--mf));overflow:hidden}.az-mf{position:relative;width:384px;height:512px;transform:scale(var(--mf));transform-origin:0 0;margin-left:-6px;margin-top:-2px;background-repeat:no-repeat;background-position:0 0,256px 0,0 256px,256px 256px;font:12px/1.15 var(--ui-text);color:#fff}'+
       '.az-mf-portrait{position:absolute;left:9px;top:8px;width:56px;height:56px;border-radius:50%;overflow:hidden;background:#000}.az-mf-portrait img{width:100%;height:100%}'+
-      '.az-mf-title{position:absolute;left:74px;right:62px;top:14px;height:19px;line-height:19px;text-align:center;color:#ffd100;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+      '.az-mf-title{position:absolute;left:74px;right:62px;top:14px;height:19px;font:400 16px/19px var(--ui-title);text-align:center;color:#ffd100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
       '.az-mf-close{position:absolute;left:324px;top:8px;width:32px;height:32px;padding:0;border:0;background:transparent center/contain no-repeat;cursor:pointer}.az-mf-close::before{content:"";position:absolute;inset:-7px}'+
       '.az-mf-status{position:absolute;left:74px;right:42px;top:40px;height:26px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffd100;font-size:11px}'+
       '.az-mf-item{position:absolute;width:153px;height:44px}.az-mf-item::before{content:"";position:absolute;left:-13px;top:-13px;width:64px;height:64px;background:var(--mf-slot) 0 0/64px 64px no-repeat;pointer-events:none}.az-mf-item::after{content:"";position:absolute;left:42px;top:-2px;width:128px;height:78px;background:var(--mf-label) 0 0/128px 78px no-repeat;pointer-events:none;z-index:0}'+

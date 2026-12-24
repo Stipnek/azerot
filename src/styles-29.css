@@ -381,14 +381,14 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
 .az-cf-wrap{width:calc(352px*var(--cf));height:calc(440px*var(--cf));overflow:hidden;flex:none}
 .az-cf{position:relative;width:384px;height:512px;transform:scale(var(--cf));transform-origin:0 0;background-repeat:no-repeat;background-position:0 0,256px 0,0 256px,256px 256px}
 .az-cf-portrait{position:absolute;left:9px;top:7px;width:58px;height:58px;border-radius:50%;overflow:hidden;background:#000}.az-cf-portrait img{width:100%;height:100%;object-fit:cover;display:block}
-.az-cf-title{position:absolute;left:74px;right:62px;top:15px;height:19px;line-height:19px;text-align:center;color:#ffd100;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.az-cf-title{position:absolute;left:74px;right:62px;top:15px;height:19px;font:400 16px/19px var(--ui-title);text-align:center;color:#ffd100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .az-cf-level{position:absolute;left:74px;right:62px;top:42px;height:22px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffd100;font-size:12px}.az-cf-level.err{color:#ff2020}
 .az-cf-close{position:absolute;left:324px;top:8px;width:32px;height:32px;padding:0;border:0;background:transparent center/contain no-repeat;cursor:pointer}.az-cf-close::before{content:"";position:absolute;inset:-7px}
 /* the hero: the figure stands on black, so only what is lighter than the frame shows */
 .az-cf-model{position:absolute;left:66px;top:76px;width:232px;height:216px}
-.az-cf-model img{position:absolute;left:50%;top:5px;height:206px;max-width:150px;object-fit:contain;transform:translateX(-50%);filter:brightness(1.12);mix-blend-mode:lighten}
-.az-cf-look{position:absolute;right:8px;top:6px;color:#ffd100;font-size:12px}
-.az-look-btn{position:absolute;top:84px;width:44px;height:44px;padding:0;border:0;background:none center/40px no-repeat;cursor:pointer}.az-look-btn:active{transform:translateY(1px)}
+.az-look img{position:absolute;left:50%;top:5px;height:calc(100% - 10px);max-width:65%;object-fit:contain;transform:translateX(-50%);filter:brightness(1.12);mix-blend-mode:lighten}
+.az-look-n{position:absolute;right:8px;top:6px;color:#ffd100;font-size:12px}
+.az-look-btn{position:absolute;top:calc(50% - 24px);width:44px;height:44px;padding:0;border:0;background:none center/40px no-repeat;cursor:pointer}.az-look-btn:active{transform:translateY(1px)}
 .az-look-btn.prev{left:0;background-image:var(--ui-look-prev)}.az-look-btn.next{right:0;background-image:var(--ui-look-next)}
 .az-cf-stats{position:absolute;left:67px;top:297px;width:230px;display:flex}
 .az-cf-stats>div{box-sizing:border-box;width:115px;height:84px;padding:5px 7px;background:var(--ui-stats) 0 0/115px 84px no-repeat}

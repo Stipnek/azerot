@@ -1,15 +1,15 @@
 /* Select screen in the creator style. Other screens and existing circle layouts are untouched. */
-#select{--creator-accent:#d5b16c;--creator-text:#ece8df;--creator-muted:#aaaeb8;--creator-line:rgba(218,200,153,.17);background:radial-gradient(ellipse at 20% 0%,#242c3e 0%,transparent 55%),#0c1018;color:var(--creator-text);isolation:isolate}
+#select{--creator-accent:#d5b16c;--creator-text:#ece8df;--creator-muted:#aaaeb8;--creator-line:rgba(218,200,153,.17);background:linear-gradient(#0009 0 0),var(--ui-wall);color:var(--creator-text);isolation:isolate}
 #select .wrap{box-sizing:border-box;max-width:1220px;width:100%;margin:0 auto;min-height:0;padding:20px 24px max(14px,env(safe-area-inset-bottom));gap:12px}
 #select .brand{display:block;margin:0;color:var(--creator-accent);font-size:11px;letter-spacing:.23em;text-transform:uppercase;padding:0}
-#select .cr-h{display:block;margin:0;font-size:clamp(20px,2.3vw,30px);font-weight:600;letter-spacing:-.025em;padding:0}
+#select .cr-h{display:block;margin:0;font-size:clamp(20px,2.3vw,30px);padding:0}
 #select .cr-steps{display:flex;gap:18px;flex-wrap:nowrap;padding:0;margin:0 0 2px}
 #select .stp{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:#9298a7;padding:2px 0;font-size:13px;white-space:nowrap}
 #select .stp.on{color:var(--creator-text)}#select .creator-stepnum{display:grid;place-items:center;width:25px;height:25px;border:1px solid #3c4250;border-radius:50%;font-size:11px}
 #select .stp.on .creator-stepnum{background:var(--creator-accent);border-color:var(--creator-accent);color:#17191e}
 #select .cr{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px;align-items:start;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 4px;scrollbar-color:#4c4950 transparent}
 #select .cr-col{min-width:0;padding:22px;gap:0;box-sizing:border-box}
-#select .cr-fig{padding:0;overflow:hidden;position:sticky;top:0;background:#101620}
+#select .cr-fig{padding:0;overflow:hidden;position:sticky;top:0}
 #select #sel-stage{position:relative;display:block;height:clamp(350px,58dvh,660px);width:100%;min-width:0;max-width:100%;border-radius:16px 16px 0 0;background:radial-gradient(ellipse at 50% 35%,#30384c,#10151e 70%);overflow:hidden;container-type:normal}
 #select #sel-stage img.creator-art{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center center;transform:none;transform-origin:center;opacity:0;transition:opacity 1.8s ease;z-index:1}
 #select #sel-stage img.creator-art.visible{opacity:1}

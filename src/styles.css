@@ -41,7 +41,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
    Новые окна берут эти классы и не задают свой фон, рамку, цвет и шрифт (scripts/test_ui_parts.cjs); в своих стилях окна
    остаётся только раскладка. Текстуры --ui-* ставит script-06/130 из src/assets/ui (NOTICE.md). */
 :root { --ui-gold: #ffd100; --ui-off: #9d9689; --ui-text: 'PT Sans', system-ui, sans-serif; --ui-title: 'Forum', Georgia, serif;
-  --ui-wall: #262119 var(--ui-stone) 50% 0 / 256px 300px; --ui-well: linear-gradient(#0007 0 0), var(--ui-wall); } /* камень окна и он же темнее: карточки, поля, вложенные панели */
+  --ui-wall: #1b1713 var(--ui-stone) 50% 0 / 256px 300px; --ui-well: linear-gradient(#0007 0 0), var(--ui-wall); } /* камень окна и он же темнее: карточки, поля, вложенные панели */
 .btn, .go { min-height: 44px; padding: 3px 6px; border: solid transparent; border-width: 4px var(--ui-btn-side, 9px); border-image: var(--ui-btn) 7 10 fill / 11px 15px / 0 stretch; background: none; border-radius: 0; color: var(--ui-gold); font: 700 15px/1.15 var(--ui-text); text-align: center; text-shadow: 1px 1px 1px #000; cursor: pointer; }
 .go { min-height: 50px; font-size: 18px; }
 .btn:active, .go:active, .btn[aria-pressed="true"] { border-image-source: var(--ui-btn-down); }
@@ -85,7 +85,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-quest::before { content: ''; position: absolute; left: -15px; top: -81px; width: 62px; height: 62px; border-radius: 50%; background: var(--ui-quest-book) 50% / 100% no-repeat; }
 .ui-quest > .ui-close { top: -77px; right: -14px; background-position: calc(50% + 3px) 50%; }
 .ui-quest h3 { position: absolute; left: 56px; right: 18px; top: -66px; margin: 0; font: 400 18px/23px var(--ui-title); color: var(--ui-gold); text-align: center; text-shadow: 1px 1px 1px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ui-quest .q-sub { position: absolute; left: 54px; right: 6px; top: -42px; height: 38px; margin: 0; display: grid; place-items: center; color: #e8dcc4; font-size: 14px; line-height: 1.2; text-align: center; }
+.ui-quest .q-sub { text-wrap: balance; position: absolute; left: 54px; right: 6px; top: -42px; height: 38px; margin: 0; display: grid; place-items: center; color: #e8dcc4; font-size: 14px; line-height: 1.2; text-align: center; }
 .ui-quest h4 { margin: 10px 0 2px; font: 400 21px/1.15 var(--ui-title); }
 .ui-quest .ui-name { background: #1a120ad9 padding-box; }
 .ui-quest .row { color: #e8dcc4; }
@@ -161,7 +161,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .sk .au { padding-top: 6px; border-top: 1px dashed var(--line); }
 .ros:not(.on) .sk { opacity: .7; }
 
-.cr-h { font-size: 26px; line-height: 1.1; }
+.cr-h { font-family: var(--ui-title); font-size: 26px; font-weight: 400; line-height: 1.1; color: var(--ui-gold); }
 .cr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 8px; align-items: start; }
 .cr-col { padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
 .cr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -170,7 +170,6 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .cr-opt .ic { font-size: 22px; line-height: 1.1; }
 .cr-opt[aria-disabled="true"] { opacity: .35; } .cr-fac { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .cr-fac .cr-grid { grid-template-columns: minmax(0, 1fr); } .cr-fac .cr-opt { flex-direction: row; justify-content: flex-start; gap: 8px; padding: 8px 10px; text-align: left; } .cr-opt.horde { cursor: not-allowed; } .cr-ract { margin-top: 10px; padding-top: 6px; border-top: 1px solid rgba(120,90,40,.35); }
 .cr-stage { position: relative; height: 176px; background: var(--panel-2); border-radius: 6px; overflow: hidden; }
-.cr-stage img { position: absolute; left: 50%; bottom: 8px; height: 158px; width: auto; transform: translateX(-50%) scale(var(--rx, 1), var(--ry, 1)); transform-origin: 50% 100%; }
 .cr-stage .ph { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92px; height: 92px; border-radius: 50%; border: 3px solid var(--tc); background: var(--panel); display: grid; place-items: center; font-size: 44px; }
 .cr-cap { margin: 0; font-size: 14px; text-align: center; }
 .cr-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
@@ -188,7 +187,6 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 @media (max-width: 720px) { .sel { grid-template-columns: 1fr; } }
 .sel-fig { align-items: center; }
 .cr-stage.big { width: 100%; height: 250px; }
-.cr-stage.big img { height: 220px; }
 .cr-stage.big .ph { width: 120px; height: 120px; font-size: 58px; }
 .cr-stage .emp { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
 .sel-nm { font-family: var(--ui-title); font-size: 28px; line-height: 1.1; margin: 2px 0 0; color: var(--cc, var(--ink)); min-height: 1.1em; }
@@ -209,7 +207,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .cpp { font-size: calc(1.25 * var(--u)); line-height: 1; text-align: center; color: #ffd75e; letter-spacing: .15cqw; text-shadow: 0 1px 2px #000; }
 @media (max-height: 480px) and (min-width: 721px) {
   #select .brand, #select .cr-h { display: none; }
-  .cr-stage.big { height: 150px; } .cr-stage.big img { height: 132px; } .cr-stage.big .ph { width: 76px; height: 76px; font-size: 38px; }
+  .cr-stage.big { height: 150px; } .cr-stage.big .ph { width: 76px; height: 76px; font-size: 38px; }
   .sel-nm { font-size: 22px; } .chars { max-height: 200px; }
 }
 
@@ -387,7 +385,8 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
   .logbox.open { --rows: 14; width: 96cqw; }
   .skillbar { left: 2cqw; right: 2cqw; transform: none; width: auto; bottom: calc(1.4 * var(--u)); justify-content: center; flex-wrap: nowrap; }
   .journal { display: flex; flex-direction: column; }
-  #fsb { top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; width: 34px; height: 34px; opacity: .8; }
+  #fsb { top: calc(env(safe-area-inset-top, 0px) + 6px); bottom: auto; }
+  body:has(#prep:not([hidden])) #fsb { display: none; } /* на «Отряде» его место занимают вкладки */
   body.navon #fsb { bottom: auto; }
   body:has(#battle:not([hidden])) #fsb { display: none; }
 }
@@ -401,8 +400,7 @@ body:has(#battle:not([hidden]) #result:not([hidden])) #fsb { display: none; }
 @media (orientation: portrait) and (max-aspect-ratio: 1/2) {
   .banner { bottom: calc(7.4 * var(--u) + 3 * 1.3 * max(12px, 1.48 * var(--u)) + 13px + var(--pad, 0px)); }
 }
-#fsb { position: fixed; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 70; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; opacity: .85; }
-#fsb:focus-visible { outline: 2px solid var(--gold); }
+#fsb { position: fixed; right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 70; width: 44px; height: 44px; padding: 0; }
 body.navon .wrap { padding-bottom: 78px; }
 .cg { color: var(--coin-g); font-weight: 700; } .cs { color: var(--coin-s); font-weight: 700; } .cm { color: var(--coin-c); font-weight: 700; }
 body.navon #fsb { bottom: calc(9px + env(safe-area-inset-bottom)); }
@@ -592,7 +590,7 @@ body.navon #w-map:not([hidden]) { flex: 1 1 auto; min-height: 0; }
 body.navon #w-more:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; }
 body.navon #w-map .journal { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 body.navon #w-map .jl { max-height: none; flex: 1 1 auto; min-height: 0; align-content: start; }
-body.navon .w-head { padding-right: 46px; }
+body.navon .w-head { padding-right: 50px; }
 @media (min-width: 721px) and (min-height: 600px) {
   body.navon #w-map:not([hidden]) { display: grid; grid-template-rows: minmax(0, 1fr); }
   body.navon #w-map .map { width: auto; max-width: 100%; max-height: calc(100dvh - 170px); }
@@ -695,7 +693,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .az-quest-loot { margin: 6px 0; } .az-quest-loot-red .ui-slot img { filter: sepia(1) saturate(4) hue-rotate(-50deg) brightness(.75); }
 .az-quest-loot > input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .az-quest-loot:has(:checked) > .ui-name { outline: 2px solid #ffd100; } .az-quest-loot:has(:focus-visible) { outline: 2px solid #000; }
 
-.more { display: grid; gap: 10px; max-width: 560px; }
+.more { display: grid; gap: 10px; width: 100%; max-width: 560px; margin-inline: auto; }
 .more .box { padding: 8px 10px; display: grid; gap: 6px; }
 .more .box p { margin: 0; }
 .pick { background: var(--panel-2); border: 1px solid var(--gold); border-radius: 6px; padding: 7px 10px; display: grid; gap: 6px; font-size: 13.5px; }
@@ -716,7 +714,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 #cr-name { width: 100%; }
 @media (max-height: 480px) and (min-width: 721px) {
   #create .cr-h, #create .brand { display: none; }
-  #create .cr-stage { height: 130px; } #create .cr-stage img { height: 116px; } #create .cr-stage .ph { width: 70px; height: 70px; font-size: 34px; }
+  #create .cr-stage { height: 130px; } #create .cr-stage .ph { width: 70px; height: 70px; font-size: 34px; }
   #create .cr-opt { padding: 4px 2px; }
 }
 @media (max-width: 720px) { .cr { grid-template-columns: minmax(0, 1fr); } }
@@ -821,7 +819,7 @@ body:has(#create:not([hidden])), body:has(#select:not([hidden])) { position: fix
 /* ===== Вкладка «Отряд»: без прокрутки страницы, карточка героя, фильтры, сортировка ===== */
 body.navon #prep .pt { padding: 6px 10px 6px; gap: 6px; overflow: hidden; }
 .pt-head { display: flex; align-items: center; justify-content: space-between; padding-right: 46px; flex: 0 0 auto; }
-.pt-t { font-weight: 700; font-size: 17px; } .pt-t small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.pt-t { font: 400 21px/1.2 var(--ui-title); color: var(--gold); } .pt-t small { font: 400 13px var(--ui-text); color: var(--muted); }
 .pt-an { font: inherit; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 2px 8px; cursor: pointer; color: inherit; }
 #prep .slots { flex: 0 0 auto; }
 #prep .slot { min-height: 58px; }
@@ -869,8 +867,9 @@ body.navon #prep .roster { flex: 1 1 auto; min-height: 0; display: grid; grid-te
 @keyframes lvz { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { #lvup.on, #lvup.on .lv-in { animation: none; opacity: 1; } }
 
-.wm-tt { margin: 0 0 6px; font-weight: 800; text-align: center; }
-.wm-vp { position: relative; width: 100%; height: min(62vh, 560px); overflow: hidden; border-radius: 8px; border: 1px solid var(--line); background: #bcd9e0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wm-tt { margin: 0 0 6px; padding: 0 44px; font-size: clamp(17px, 5vw, 20px); line-height: 32px; text-align: center; white-space: nowrap; }
+.wm-vp { position: relative; width: 100%; height: min(62vh, 560px); box-sizing: border-box; overflow: hidden; border: 5px solid transparent; border-image: var(--ui-panel) 16 / 13px / 2px round; border-radius: 5px; background: #0d0b09; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (orientation: portrait) { .wm-vp { max-height: calc(100dvh - 230px); } } /* подпись под картой видна целиком */
 .wm-vp.drag { cursor: grabbing; }
 .wm-cv { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .wm-land { position: absolute; inset: 0; width: 100%; height: 100%; background-size: 100% 100%; pointer-events: none; }
@@ -890,13 +889,12 @@ body.navon #prep .roster { flex: 1 1 auto; min-height: 0; display: grid; grid-te
 .disc { text-align: center; font-size: 11.5px; opacity: .8; margin: 6px 0; }
 
 /* Elwynn map. */
-.wm-vp { background:#898263; } /* the sea of the picture's edge */
 .wmx { color:#272e22; text-shadow:0 1px 2px #efe0ae,1px 0 2px #efe0ae,-1px 0 2px #efe0ae; }
 .wmx b { font-family:var(--ui-title); font-size:12px; max-width:112px; }
 .wmx small { color:#682b20; background:#e4d5aabf; padding:1px 5px; border-radius:6px; }
 .wmx .side-crest { width: 18px; height: 18px; border-width: 1px; margin-bottom: 2px; }
 .wm-cv.far .wmx { display:none; } /* as in Classic: the continent map names no lands; zoom in to read them */
-.wm-cv.far .wmz-h, .wm-cv.far .wmz-l i { display:none; }
+.wm-cv.far .wmz-h, .wm-cv.far .wmz-l i, .wm-cv.whole .wmz-l { display:none; } /* весь материк: уровни не помещаются, они видны ближе */
 .wmz-l i { font-style:normal; }
 .map[data-zone="elwynn"] { background-size:100% 100%; background-position:center; }
 .map[data-zone="elwynn"] .town { font-size: 12px; line-height: 1.15; padding: 1px 4px; background: #1c241acc; font-style: normal; border-radius: 3px; }

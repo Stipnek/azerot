@@ -252,7 +252,7 @@
     const root = document.documentElement, fsb = document.getElementById('fsb'), rot = document.querySelector('.rot');
     const isFs = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
     const unlock = function () { if (screen.orientation && screen.orientation.unlock) try { screen.orientation.unlock(); } catch (e) {} };
-    const label = function () { const on = isFs(); fsb.textContent = on ? '✕' : '⛶'; fsb.setAttribute('aria-label', on ? 'Выйти из полного экрана' : 'На весь экран'); fsb.title = fsb.getAttribute('aria-label'); };
+    const label = function () { const on = isFs(); fsb.innerHTML = signIcon(on ? 'exit' : 'full'); fsb.setAttribute('aria-label', on ? 'Выйти из полного экрана' : 'На весь экран'); fsb.title = fsb.getAttribute('aria-label'); };
     fsb.addEventListener('click', function () {
       if (isFs()) { Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).catch(function () {}); return; }
       const req = root.requestFullscreen || root.webkitRequestFullscreen;

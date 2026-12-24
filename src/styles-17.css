@@ -1,6 +1,6 @@
 
 #select #sel-stage{isolation:isolate;background:radial-gradient(ellipse at 50% 35%,#3b3529,#201d17 58%,#11100d)!important}
-#select #sel-stage>:not(.charsel-slide):not(.charsel-note){display:none!important}
+#select #sel-stage>[class^=creator-]{display:none!important}
 #select #sel-stage .charsel-slide{position:absolute!important;inset:10px!important;width:calc(100% - 20px)!important;height:calc(100% - 20px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:50% 100%!important;transform:none!important;display:block!important;opacity:0;transition:opacity .2s;pointer-events:none;filter:drop-shadow(0 5px 6px #0008)}
 #select #sel-stage .charsel-note{position:absolute;inset:0;display:grid;place-items:center;color:#dfcfaf;text-align:center;padding:18px;font-size:14px}
 #sel-delbox{position:fixed!important;inset:0!important;z-index:10000!important;padding:16px!important;background:#000b!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;color:#f3e2c8!important;font:16px/1.45 var(--ui-text)!important;transform:none!important;filter:none!important;overflow:auto!important}
