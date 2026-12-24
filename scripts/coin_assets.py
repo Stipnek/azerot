@@ -7,6 +7,7 @@ Artwork originates from World of Warcraft; the mirror is not a license grant.
 """
 import base64
 import hashlib
+import time
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -16,6 +17,21 @@ ASSETS = {
     'silver': ('1d5614d6251fd5e957d178601f31823e9672c7b6', 523, 'UI-SilverIcon.PNG'),
     'copper': ('31e7940983496aea3a181b16bd4d9da9838360b8', 553, 'UI-CopperIcon.PNG'),
 }
+
+RETRY_PAUSES = (2, 5, 10)  # seconds; the host sometimes answers 503 for a moment
+
+
+def download(request):
+    for pause in RETRY_PAUSES + (None,):
+        try:
+            with urlopen(request, timeout=20) as response:
+                return response.read(8193)
+        except URLError as error:
+            code = getattr(error, 'code', None)  # none: no connection
+            if pause is None or (code is not None and code < 500 and code != 429):
+                raise
+            time.sleep(pause)
+
 
 def restore_coin(root, key):
     sha, size, filename = ASSETS[key]
@@ -29,8 +45,7 @@ def restore_coin(root, key):
         url = 'https://raw.githubusercontent.com/Gethe/wow-ui-textures/' + SOURCE_COMMIT + '/MONEYFRAME/' + filename
         request = Request(url, headers={'User-Agent': 'Azerot-asset-builder'})
         try:
-            with urlopen(request, timeout=20) as response:
-                raw = response.read(8193)
+            raw = download(request)
         except URLError as error:
             raise SystemExit('Could not prepare coin ' + key + ': ' + str(error) + '. Provide the verified PNG at ' + str(local)) from error
     header = b'blob ' + str(len(raw)).encode('ascii') + b'\0'

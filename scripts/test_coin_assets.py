@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 import coin_assets
 
 class CoinAssetsTests(unittest.TestCase):
@@ -19,6 +19,9 @@ class CoinAssetsTests(unittest.TestCase):
         self.asset = patch.dict(coin_assets.ASSETS, {'gold': (self.sha, len(self.png), 'UI-GoldIcon.PNG')})
         self.asset.start()
         self.addCleanup(self.asset.stop)
+        sleep = patch.object(coin_assets.time, 'sleep')
+        self.sleep = sleep.start()
+        self.addCleanup(sleep.stop)
 
     def local(self, content):
         path = self.root / 'src' / 'coin-assets' / 'UI-GoldIcon.PNG'
@@ -56,6 +59,18 @@ class CoinAssetsTests(unittest.TestCase):
         with patch.object(coin_assets, 'urlopen', side_effect=URLError('offline')):
             with self.assertRaisesRegex(SystemExit, 'Could not prepare coin gold'):
                 coin_assets.restore_coin(self.root, 'gold')
+
+    def test_short_server_failure_is_retried(self):
+        busy = HTTPError('u', 503, 'Backend.max_conn reached', None, None)
+        with patch.object(coin_assets, 'urlopen', side_effect=[busy, io.BytesIO(self.png)]) as fetch:
+            self.assertEqual(base64.b64decode(coin_assets.restore_coin(self.root, 'gold')), self.png)
+        self.assertEqual((fetch.call_count, self.sleep.call_count), (2, 1))
+
+    def test_missing_file_is_not_retried(self):
+        with patch.object(coin_assets, 'urlopen', side_effect=HTTPError('u', 404, 'Not Found', None, None)) as fetch:
+            with self.assertRaisesRegex(SystemExit, 'Could not prepare coin gold'):
+                coin_assets.restore_coin(self.root, 'gold')
+        self.assertEqual(fetch.call_count, 1)
 
 if __name__ == '__main__':
     unittest.main()
