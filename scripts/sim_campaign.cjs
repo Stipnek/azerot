@@ -26,9 +26,9 @@ const N = +args.find(a => /^\d+$/.test(a)) || 60;
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
 const SOLO_CAP = 3; // owner 2026-12-05: a solo goal fight starts with 1-3 random enemies; the report takes the largest
 // Owner 2026-12-05/09: group goal fights start with 5 enemies (prepareQuestEnemies QUEST_GROUP_PACK); GROUP_PACK=3 reproduces the earlier game for before/after reports.
-const GPACK = +process.env.GROUP_PACK || 5;
+const GPACK = +process.env.GROUP_PACK || 5, packOf = e => e.elite ? Math.min(2, GPACK) : GPACK; // elite quests start with 2 (QUEST_ELITE_PACK)
 // Goal quests: the game sets packSize (BAL-06 power budget) to the size of a full goal fight (prepareQuestEnemies).
-for (const q of G.quests) { const e = B.ENCOUNTERS[q.k]; if (!e || !q.goals) continue; if (e.size > 1) e.packSize = Math.min(GPACK, q.goals.reduce((s, g) => s + g.count, 0)); }
+for (const q of G.quests) { const e = B.ENCOUNTERS[q.k]; if (!e || !q.goals) continue; if (e.size > 1) e.packSize = Math.min(packOf(e), q.goals.reduce((s, g) => s + g.count, 0)); }
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : ['feel', 'campaign', 'group', 'dungeon'];
 const CLS = ['warrior', 'paladin', 'druid', 'priest', 'mage', 'hunter', 'rogue', 'warlock'];
 const PET = { hunter: 'wolf', warlock: 'imp' };
@@ -118,7 +118,7 @@ for (let guard = 0; guard < 200 && only.includes('campaign'); guard++) {
   const step = { k: q.k, zone: q.z, type: e.type, size: e.size, encLevel: e.level, mainLevel: Lm, compLevel: Lc, fights: [] };
   const share = (enc, fights) => { const x = B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xpMain), main: true, fights: true }, { cls: 'c', level: B.levelOf(xpComp), fights }]); xpMain += x[0].xp; xpComp += x[1].xp; };
   if (q.goals) { // repeated fights of up to 3 remaining goal enemies, 0.12 XP per kill
-    const left = q.goals.map(g => g.count), cap = e.size === 1 ? SOLO_CAP : GPACK;
+    const left = q.goals.map(g => g.count), cap = e.size === 1 ? SOLO_CAP : packOf(e);
     while (left.some(n => n > 0)) { const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], cap - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; });
       const prev = step.fights[step.fights.length - 1];
       if (prev && prev.enemies.join() === en.join() && prev.mainLevel === B.levelOf(xpMain)) prev.count++; else step.fights.push({ enemies: en, count: 1, mainLevel: B.levelOf(xpMain) });
@@ -148,7 +148,7 @@ if (only.includes('group')) {
   GQ.sort((a, b) => B.ENCOUNTERS[a.k].level - B.ENCOUNTERS[b.k].level || a.k.localeCompare(b.k));
   const fightsOf = q => { const e = B.ENCOUNTERS[q.k]; if (!q.goals) return [e.enemies.slice()];
     const seen = new Map(), left = q.goals.map(g => g.count);
-    while (left.some(n => n > 0)) { const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], GPACK - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; }); seen.set(en.join(), en); }
+    while (left.some(n => n > 0)) { const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], packOf(B.ENCOUNTERS[q.k]) - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; }); seen.set(en.join(), en); }
     return [...seen.values()]; };
   const isRemainder = (q, en) => !!q.goals && en.length < B.ENCOUNTERS[q.k].packSize; // last, smaller goal fight: no target
   const worstOf = rs => rs.reduce((a, x) => x.win < a.win ? x : a);
