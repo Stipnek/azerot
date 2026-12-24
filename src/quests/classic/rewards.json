@@ -1200,6 +1200,13 @@
     2949
    ]
   },
+  "287": {
+   "title": "Frostmane Hold (quest)",
+   "choice": [
+    3216,
+    2900
+   ]
+  },
   "289": {
    "title": "The Cursed Crew (Classic)"
   },
@@ -1280,6 +1287,46 @@
     6188
    ]
   },
+  "310": {
+   "title": "Bitter Rivals"
+  },
+  "311": {
+   "title": "Return to Marleth"
+  },
+  "312": {
+   "title": "Tundra MacGrann's Stolen Stash",
+   "choice": [
+    6177,
+    10550
+   ]
+  },
+  "313": {
+   "title": "The Grizzled Den (quest)"
+  },
+  "315": {
+   "title": "The Perfect Stout",
+   "choice": [
+    2905,
+    2326
+   ]
+  },
+  "317": {
+   "title": "Stocking Jetsteam"
+  },
+  "318": {
+   "title": "Evershine"
+  },
+  "319": {
+   "title": "A Favor for Evershine"
+  },
+  "320": {
+   "title": "Return to Bellowfiz",
+   "choice": [
+    1011,
+    1010,
+    10547
+   ]
+  },
   "321": {
    "title": "Lightforge Iron (quest)",
    "fixed": [
@@ -1332,6 +1379,19 @@
   "349": {
    "title": "Stranglethorn Fever (Classic)"
   },
+  "384": {
+   "title": "Beer Basted Boar Ribs (quest)",
+   "fixed": [
+    [
+     2888,
+     5
+    ],
+    [
+     2889,
+     1
+    ]
+   ]
+  },
   "385": {
    "title": "Crocolisk Hunting",
    "fixed": [
@@ -1345,8 +1405,18 @@
     ]
    ]
   },
+  "400": {
+   "title": "Tools for Steelgrill"
+  },
   "401": {
    "title": "Wait for Sirra to Finish"
+  },
+  "412": {
+   "title": "Operation Recombobulation (Classic)",
+   "choice": [
+    3152,
+    3153
+   ]
   },
   "416": {
    "title": "Rat Catching",
@@ -1824,6 +1894,13 @@
     159
    ]
   },
+  "2160": {
+   "title": "Supplies to Tannok",
+   "choice": [
+    117,
+    159
+   ]
+  },
   "3361": {
    "title": "A Refugee's Quandary (Classic)"
   },
@@ -1851,6 +1928,9 @@
   },
   "5261": {
    "title": "Eagan Peltskinner (quest)"
+  },
+  "5541": {
+   "title": "Ammo for Rumbleshot"
   },
   "5545": {
    "title": "A Bundle of Trouble"
@@ -1913,6 +1993,20 @@
    "bind": "pickup",
    "sellPrice": 7,
    "englishName": "Soft Fur-lined Shoes"
+  },
+  "117": {
+   "name": "Жесткая солонина",
+   "quality": 1,
+   "icon": "inv_misc_food_16",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 1,
+   "englishName": "Tough Jerky"
   },
   "118": {
    "name": "Слабое лечебное зелье",
@@ -2162,6 +2256,38 @@
    "bind": "pickup",
    "sellPrice": 144,
    "englishName": "Well-used Sword"
+  },
+  "1010": {
+   "name": "Корявый короткий посох",
+   "quality": 1,
+   "icon": "inv_staff_17",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "dmg": [
+    9,
+    15
+   ],
+   "speed": 2.8,
+   "bind": "pickup",
+   "sellPrice": 99,
+   "englishName": "Gnarled Short Staff"
+  },
+  "1011": {
+   "name": "Острый топор",
+   "quality": 1,
+   "icon": "inv_axe_04",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "axe",
+   "dmg": [
+    6,
+    11
+   ],
+   "speed": 2.6,
+   "bind": "pickup",
+   "sellPrice": 80,
+   "englishName": "Sharp Axe"
   },
   "1017": {
    "name": "Приправленная котлета из волчатины",
@@ -3058,6 +3184,18 @@
    "sellPrice": 200,
    "englishName": "Medium Armor Kit"
   },
+  "2326": {
+   "name": "Сплетенные из плюща наручи",
+   "quality": 1,
+   "icon": "inv_bracer_12",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 8,
+   "bind": "pickup",
+   "sellPrice": 29,
+   "englishName": "Ivy-weave Bracers"
+  },
   "2455": {
    "name": "Слабое зелье маны",
    "quality": 1,
@@ -3233,6 +3371,50 @@
    "sellPrice": 10,
    "englishName": "Coarse Sharpening Stone"
   },
+  "2888": {
+   "name": "Кабаньи ребрышки в пиве",
+   "quality": 1,
+   "icon": "inv_misc_food_48",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места. По истечении 10 сек. персонаж насыщается и его выносливость и дух повышаются на 2 на 15 мин."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 10,
+   "englishName": "Beer Basted Boar Ribs"
+  },
+  "2889": {
+   "name": "Рецепт: кабаньи ребрышки в пиве",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Обучение приготовлению кабаньих ребрышек в пиве."
+    },
+    {
+     "kind": "use",
+     "text": "Восполняет 61.2 ед. здоровья за 18 сек. Действие прерывается, если встать с места. По истечении 10 сек. персонаж насыщается и его выносливость и дух повышаются на 2 на 15 мин."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 60,
+   "englishName": "Recipe: Beer Basted Boar Ribs"
+  },
+  "2900": {
+   "name": "Каменный кулачный щит",
+   "quality": 1,
+   "icon": "inv_shield_09",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 161,
+   "bind": "pickup",
+   "sellPrice": 89,
+   "englishName": "Stone Buckler"
+  },
   "2902": {
    "name": "Плащ веры",
    "quality": 2,
@@ -3276,6 +3458,16 @@
    "bind": "pickup",
    "sellPrice": 595,
    "englishName": "Daryl's Hunting Rifle"
+  },
+  "2905": {
+   "name": "Плащ из козьего меха",
+   "quality": 1,
+   "icon": "inv_misc_cape_11",
+   "invType": "back",
+   "armor": 9,
+   "bind": "pickup",
+   "sellPrice": 53,
+   "englishName": "Goat Fur Cloak"
   },
   "2907": {
    "name": "Дворфийский двуручный дровокол",
@@ -3444,6 +3636,28 @@
    "sellPrice": 11,
    "englishName": "Ensign Cloak"
   },
+  "3152": {
+   "name": "Перчатки водителя",
+   "quality": 1,
+   "icon": "inv_gauntlets_18",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 30,
+   "bind": "pickup",
+   "sellPrice": 28,
+   "englishName": "Driving Gloves"
+  },
+  "3153": {
+   "name": "Заляпанный маслом плащ",
+   "quality": 1,
+   "icon": "inv_misc_cape_11",
+   "invType": "back",
+   "armor": 8,
+   "bind": "pickup",
+   "sellPrice": 33,
+   "englishName": "Oil-stained Cloak"
+  },
   "3154": {
    "name": "Телсамарский топор",
    "quality": 2,
@@ -3529,6 +3743,18 @@
    "bind": "pickup",
    "sellPrice": 6783,
    "englishName": "Ancient War Sword"
+  },
+  "3216": {
+   "name": "Одеяние Теплой Зимы",
+   "quality": 1,
+   "icon": "inv_chest_cloth_41",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 18,
+   "bind": "pickup",
+   "sellPrice": 55,
+   "englishName": "Warm Winter Robe"
   },
   "3217": {
    "name": "Пояс старшины",
@@ -5048,6 +5274,18 @@
    "sellPrice": 15,
    "englishName": "Dwarven Kite Shield"
   },
+  "6177": {
+   "name": "Железнокованные наручи",
+   "quality": 1,
+   "icon": "inv_bracer_03",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 51,
+   "bind": "pickup",
+   "sellPrice": 69,
+   "englishName": "Ironwrought Bracers"
+  },
   "6185": {
    "name": "Медвежья шаль",
    "quality": 1,
@@ -5221,6 +5459,34 @@
    "bind": "pickup",
    "sellPrice": 5000,
    "englishName": "Torch of Holy Flame"
+  },
+  "10547": {
+   "name": "Лагерный нож",
+   "quality": 1,
+   "icon": "inv_weapon_shortblade_01",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "dmg": [
+    3,
+    6
+   ],
+   "speed": 1.4,
+   "bind": "pickup",
+   "sellPrice": 81,
+   "englishName": "Camping Knife"
+  },
+  "10550": {
+   "name": "Шерстяные полуперчатки",
+   "quality": 1,
+   "icon": "inv_gauntlets_02",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 13,
+   "bind": "pickup",
+   "sellPrice": 48,
+   "englishName": "Wooly Mittens"
   },
   "11191": {
    "name": "Сапоги фермера",

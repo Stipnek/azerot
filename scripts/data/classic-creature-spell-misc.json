@@ -1281,6 +1281,208 @@
     }
    ]
   },
+  "3130": {
+   "name": "Ice Claw",
+   "nameRu": "Ледяной коготь",
+   "castMs": 0,
+   "durationMs": 6000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 16,
+   "attributes0": 263184,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    5,
+    5,
+    12
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 138,
+     "bp": -101,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 58,
+     "aura": 0,
+     "bp": 3,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "3131": {
+   "name": "Frost Breath",
+   "nameRu": "Дыхание льда",
+   "castMs": 250,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 16,
+   "attributes0": 262160,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    6,
+    6,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 7,
+     "die": 5,
+     "perLevel": 2.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "3145": {
+   "name": "Icy Grasp",
+   "nameRu": "Ледяная хватка",
+   "castMs": 0,
+   "durationMs": 5000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 16,
+   "attributes0": 263184,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    15,
+    15,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 33,
+     "bp": -51,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "3146": {
+   "name": "Daunting Growl",
+   "nameRu": "Рык, вселяющий ужас",
+   "castMs": 1000,
+   "durationMs": 30000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 262144,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    15,
+    15,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 29,
+     "bp": -5,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 10.0
+    },
+    {
+     "effect": 6,
+     "aura": 29,
+     "bp": -5,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 10.0
+    }
+   ]
+  },
   "3147": {
    "name": "Rend Flesh",
    "nameRu": "Раздирание плоти",
@@ -5338,6 +5540,49 @@
      "bp": 9,
      "die": 1,
      "perLevel": 1.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "6951": {
+   "name": "Decayed Strength",
+   "nameRu": "Ослабление силы",
+   "castMs": 2000,
+   "durationMs": 300000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 16,
+   "behind": false,
+   "dispel": 3,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    8,
+    8,
+    60
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 29,
+     "bp": -3,
+     "die": 1,
+     "perLevel": -0.3,
      "period": 0,
      "trigger": 0,
      "misc": 0,
@@ -10552,6 +10797,49 @@
       0
      ],
      "radius": 3.0
+    }
+   ]
+  },
+  "26364": {
+   "name": "Lightning Shield",
+   "nameRu": "Щит молний",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    100.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 16777216,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    8,
+    8,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 12,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
     }
    ]
   },

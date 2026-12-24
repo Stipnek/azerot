@@ -1487,6 +1487,17 @@
    "tip": "Подручный сильно бьёт танка, охотник из тыла: следи за ХП.",
    "type": "group"
   },
+  "dun_ammo": {
+   "classicXp": 540,
+   "enemies": [],
+   "level": 6,
+   "name": "Боеприпасы для Громострела",
+   "place": "Склоны у Караноса",
+   "size": 1,
+   "text": "Курьер Лослора Руджа бросил ящик со снарядами, убегая от вендиго. Найди ящик и отнеси Хегнару Громострелу, у дороги к Старой Наковальне.",
+   "type": "talk",
+   "verb": "Искать"
+  },
   "dun_boarhunt": {
    "classicXp": 250,
    "enemies": [
@@ -1514,6 +1525,82 @@
    "size": 1,
    "text": "Нори Гордоступ не успевает донести горячую бражку Дарнану Мехорезу в Старую Наковальню. Донеси ее, пока не остыла.",
    "type": "talk"
+  },
+  "dun_evershine": {
+   "classicXp": 160,
+   "enemies": [],
+   "level": 7,
+   "name": "\"Вечное сияние\"",
+   "place": "Поселок Пивоваров",
+   "size": 1,
+   "text": "Регольд Ячменовар варит «Вечное сияние»: греет в пути и горит в топке. Пилот Толстопуз посылает тебя за бочонком в Поселок Пивоваров.",
+   "type": "talk"
+  },
+  "dun_evershine2": {
+   "classicXp": 880,
+   "enemies": [],
+   "level": 8,
+   "name": "Возвращение к Толстопузу",
+   "place": "Поселок Сталежара",
+   "size": 1,
+   "text": "Бочонок «Вечного сияния» твой. Отнеси его пилоту Толстопузу в Поселок Сталежара.",
+   "type": "talk"
+  },
+  "dun_favor": {
+   "classicXp": 530,
+   "enemies": [
+    "dun_bear",
+    "dun_ecrag",
+    "dun_leopard"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 8,
+   "name": "Услуга за \"Вечное сияние\"",
+   "place": "Заледеневшее озеро",
+   "size": 1,
+   "text": "Регольд отдаст бочонок за услугу: звери подходят к самому поселку. Перебей медведей, вепрей и леопардов у озера.",
+   "type": "solo"
+  },
+  "dun_hold": {
+   "classicXp": 590,
+   "enemies": [
+    "dun_hunter",
+    "dun_hunter"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 9,
+   "name": "Форт Мерзлогривов",
+   "place": "Форт Мерзлогривов",
+   "size": 1,
+   "text": "Сенир нашел, где прячутся тролли, но войти побоялся. Перебей охотников за головами и осмотри пещеру изнутри, чтобы он закончил донесение.",
+   "type": "solo",
+   "verb": "Искать"
+  },
+  "dun_jetsteam": {
+   "classicXp": 680,
+   "enemies": [
+    "dun_crag",
+    "dun_ybear"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 6,
+   "name": "Заготовка продовольствия",
+   "place": "Склоны у Караноса",
+   "size": 1,
+   "text": "Пилот Толстопуз собирается в долгий поход. Ему нужны кабанина в дорогу и медвежьи шкуры, чтобы не спать на железе.",
+   "type": "solo"
   },
   "dun_journal": {
    "classicXp": 560,
@@ -1553,6 +1640,24 @@
    "text": "Одно письмо оказалось не Талину, а Грелину Белобороду. Его лагерь — дальше по дороге, к юго-востоку.",
    "type": "talk"
   },
+  "dun_manes": {
+   "classicXp": 630,
+   "enemies": [
+    "dun_ywendigo",
+    "dun_wendigo"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 7,
+   "name": "Серая берлога",
+   "place": "Серая берлога",
+   "size": 1,
+   "text": "Пилот Камнекожиц хочет выстелить свою осадную машину гривами вендиго. Они живут в Серой берлоге, к западу от Караноса.",
+   "type": "solo"
+  },
   "dun_mug": {
    "classicXp": 450,
    "enemies": [],
@@ -1581,6 +1686,24 @@
    "text": "Стен Крепкорук обещает теплые перчатки, чтобы ты не отморозил пальцы, — в обмен на волчье мясо. Волки бродят к югу от лагеря.",
    "type": "solo"
   },
+  "dun_recomb": {
+   "classicXp": 840,
+   "enemies": [
+    "dun_leper",
+    "dun_leper"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 10,
+   "name": "Операция \"Перенаправление\"",
+   "place": "Гномреган",
+   "size": 1,
+   "text": "Раззл Шустрец строит машину, которая вернет лепрогномам разум. Не хватает зубцов и шестерней — они есть у самих лепрогномов перед Гномреганом.",
+   "type": "solo"
+  },
   "dun_refugee": {
    "classicXp": 250,
    "enemies": [],
@@ -1591,6 +1714,44 @@
    "text": "Феликс Ремонтуар бежал из отравленного Гномрегана, а тролли растащили его вещи по своим лагерям. Верни ящик, сундук и ведро с гайками.",
    "type": "talk",
    "verb": "Искать"
+  },
+  "dun_ribs": {
+   "classicXp": 630,
+   "enemies": [
+    "dun_crag",
+    "dun_lcrag"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 7,
+   "name": "Кабаньи ребрышки в пиве",
+   "place": "Склоны у Караноса",
+   "size": 1,
+   "text": "Охотник, который носил Рагнару Громовару дичь, ушел на войну. Принеси шесть ребер скального вепря, пиво он нальет сам.",
+   "type": "solo"
+  },
+  "dun_rivals": {
+   "classicXp": 135,
+   "enemies": [],
+   "level": 6,
+   "name": "Злейшие соперники",
+   "place": "Каранос",
+   "size": 1,
+   "text": "Марлетта Ячменовар хочет проучить Громоваров. Угости сторожа Ярвена элем и, пока он пьет, подмени в подвале таверны бочонок «Громового эля» на ее собственный.",
+   "type": "talk"
+  },
+  "dun_rivals2": {
+   "classicXp": 630,
+   "enemies": [],
+   "level": 7,
+   "name": "Возвращение к Марлетте",
+   "place": "Поселок Пивоваров",
+   "size": 1,
+   "text": "Подмена удалась. Захвати бочонок «Громового эля» как доказательство и отнеси Марлетте.",
+   "type": "talk"
   },
   "dun_senir": {
    "classicXp": 335,
@@ -1612,6 +1773,40 @@
    "text": "Талос пропускает тебя через туннель. Дальше — по дороге до самого Караноса, к Сениру Белобороду.",
    "type": "talk"
   },
+  "dun_stash": {
+   "classicXp": 910,
+   "elite": true,
+   "enemies": [],
+   "level": 12,
+   "name": "Ограбление тайника Тундры Макгранна",
+   "place": "Пещера Ледоборода",
+   "size": 3,
+   "text": "Старый Ледобород утащил ледник с мясом, запасенным на всю зиму. Тундра Макгранн с больной ногой за ним не полезет.",
+   "tip": "Групповой: Старый Ледобород — элита.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "dun_stout": {
+   "classicXp": 780,
+   "enemies": [],
+   "level": 9,
+   "name": "Всем портерам портер",
+   "place": "Мерцающий хребет",
+   "size": 1,
+   "text": "Регольд ищет рецепт идеального портера. Для него нужен звездолист: тролли Мерзлогривов держат его в корзинках на Мерцающем хребте.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "dun_supplies": {
+   "classicXp": 110,
+   "enemies": [],
+   "level": 5,
+   "name": "Припасы для Таннока",
+   "place": "Каранос",
+   "size": 1,
+   "text": "Ручник Ржавозубчик не может пройти через перевал: туннель заняли трогги. Отнеси ящик с припасами Танноку Молот Стужи, в таверну Караноса.",
+   "type": "talk"
+  },
   "dun_threat": {
    "classicXp": 170,
    "enemies": [
@@ -1629,6 +1824,16 @@
    "size": 1,
    "text": "Трогги лезут из-под земли по всей округе и уже захватили лагерь на западе долины. Балиру Морозному Молоту не хватает рук, чтобы их отбросить.",
    "type": "solo"
+  },
+  "dun_tools": {
+   "classicXp": 110,
+   "enemies": [],
+   "level": 5,
+   "name": "Инструменты для Сталежара",
+   "place": "Поселок Сталежара",
+   "size": 1,
+   "text": "Белдин Сталежар лучше всех чинит осадные машины и ломает инструменты быстрее, чем их куют. Тарек Чернокамень просит отнести ему новый набор.",
+   "type": "talk"
   },
   "dun_whelps": {
    "classicXp": 355,
@@ -13668,6 +13873,272 @@
    ],
    "npc": "Дарнан Мехорез",
    "t": "dun_anvilmar"
+  },
+  {
+   "d": "dun_kharanos",
+   "e": "dun_kharanos",
+   "englishName": "Supplies to Tannok",
+   "goals": [],
+   "k": "dun_supplies",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Ручник Ржавозубчик",
+   "t": "dun_pass"
+  },
+  {
+   "d": "dun_steelgrill",
+   "e": "dun_steelgrill",
+   "englishName": "Tools for Steelgrill",
+   "goals": [],
+   "k": "dun_tools",
+   "minLevel": 2,
+   "need": [],
+   "npc": "Тарек Чернокамень",
+   "t": "dun_kharanos"
+  },
+  {
+   "d": "dun_boars",
+   "e": "dun_rumbleshot",
+   "englishName": "Ammo for Rumbleshot",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "dun_ammo",
+   "minLevel": 5,
+   "need": [],
+   "npc": "Лослор Рудж",
+   "t": "dun_steelgrill"
+  },
+  {
+   "d": "dun_boars",
+   "e": "dun_steelgrill",
+   "englishName": "Stocking Jetsteam",
+   "goals": [
+    {
+     "also": [
+      "dun_lcrag"
+     ],
+     "count": 4,
+     "enemy": "dun_crag",
+     "kind": "collect",
+     "label": "Кусок кабанины"
+    },
+    {
+     "count": 2,
+     "enemy": "dun_ybear",
+     "kind": "collect",
+     "label": "Толстая медвежья шкура"
+    }
+   ],
+   "k": "dun_jetsteam",
+   "minLevel": 2,
+   "need": [],
+   "npc": "Пилот Толстопуз",
+   "t": "dun_steelgrill"
+  },
+  {
+   "d": "dun_brewnall",
+   "e": "dun_brewnall",
+   "englishName": "Evershine",
+   "goals": [],
+   "k": "dun_evershine",
+   "minLevel": 2,
+   "need": [
+    "dun_jetsteam"
+   ],
+   "npc": "Пилот Толстопуз",
+   "t": "dun_steelgrill"
+  },
+  {
+   "d": "dun_iceflow",
+   "e": "dun_brewnall",
+   "englishName": "A Favor for Evershine",
+   "goals": [
+    {
+     "count": 6,
+     "enemy": "dun_bear",
+     "kind": "kill",
+     "label": "Медведь-ледолап"
+    },
+    {
+     "count": 8,
+     "enemy": "dun_ecrag",
+     "kind": "kill",
+     "label": "Старый скальный вепрь"
+    },
+    {
+     "count": 8,
+     "enemy": "dun_leopard",
+     "kind": "kill",
+     "label": "Снежный леопард"
+    }
+   ],
+   "k": "dun_favor",
+   "minLevel": 2,
+   "need": [
+    "dun_evershine"
+   ],
+   "npc": "Регольд Ячменовар",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_steelgrill",
+   "e": "dun_steelgrill",
+   "englishName": "Return to Bellowfiz",
+   "goals": [],
+   "k": "dun_evershine2",
+   "minLevel": 2,
+   "need": [
+    "dun_favor"
+   ],
+   "npc": "Регольд Ячменовар",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_grizzled",
+   "e": "dun_steelgrill",
+   "englishName": "The Grizzled Den",
+   "goals": [
+    {
+     "also": [
+      "dun_wendigo"
+     ],
+     "count": 8,
+     "enemy": "dun_ywendigo",
+     "kind": "collect",
+     "label": "Грива вендиго"
+    }
+   ],
+   "k": "dun_manes",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Пилот Камнекожиц",
+   "t": "dun_steelgrill"
+  },
+  {
+   "d": "dun_boars",
+   "e": "dun_kharanos",
+   "englishName": "Beer Basted Boar Ribs",
+   "goals": [
+    {
+     "also": [
+      "dun_lcrag"
+     ],
+     "count": 6,
+     "enemy": "dun_crag",
+     "kind": "collect",
+     "label": "Ребро скального вепря"
+    }
+   ],
+   "k": "dun_ribs",
+   "minLevel": 5,
+   "need": [],
+   "npc": "Рагнар Громовар",
+   "t": "dun_kharanos"
+  },
+  {
+   "d": "dun_kharanos",
+   "e": "dun_kharanos",
+   "englishName": "Bitter Rivals",
+   "goals": [],
+   "k": "dun_rivals",
+   "minLevel": 2,
+   "need": [],
+   "npc": "Марлетта Ячменовар",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_brewnall",
+   "e": "dun_brewnall",
+   "englishName": "Return to Marleth",
+   "goals": [],
+   "k": "dun_rivals2",
+   "minLevel": 2,
+   "need": [
+    "dun_rivals"
+   ],
+   "npc": "Бочка в подвале Громоварни",
+   "t": "dun_kharanos"
+  },
+  {
+   "d": "dun_shimmer",
+   "e": "dun_brewnall",
+   "englishName": "The Perfect Stout",
+   "gather": {
+    "count": 6,
+    "originalCount": 6
+   },
+   "goals": [],
+   "k": "dun_stout",
+   "minLevel": 5,
+   "need": [],
+   "npc": "Регольд Ячменовар",
+   "t": "dun_brewnall"
+  },
+  {
+   "d": "dun_gnomeregan",
+   "e": "dun_kharanos",
+   "englishName": "Operation Recombobulation",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "dun_leper",
+     "kind": "collect",
+     "label": "Зубец рестабилизации"
+    },
+    {
+     "count": 8,
+     "enemy": "dun_leper",
+     "kind": "collect",
+     "label": "Гиромеханическая шестерня"
+    }
+   ],
+   "k": "dun_recomb",
+   "minLevel": 7,
+   "need": [],
+   "npc": "Раззл Шустрец",
+   "t": "dun_kharanos"
+  },
+  {
+   "d": "dun_frostmane",
+   "e": "dun_kharanos",
+   "englishName": "Frostmane Hold",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [
+    {
+     "count": 5,
+     "enemy": "dun_hunter",
+     "kind": "kill",
+     "label": "Охотник за головами из племени Мерзлогривов"
+    }
+   ],
+   "k": "dun_hold",
+   "minLevel": 7,
+   "need": [
+    "dun_senir2"
+   ],
+   "npc": "Сенир Белобород",
+   "t": "dun_kharanos"
+  },
+  {
+   "d": "dun_icebeard",
+   "e": "dun_tundra",
+   "englishName": "Tundra MacGrann's Stolen Stash",
+   "gather": {
+    "count": 1,
+    "originalCount": 1
+   },
+   "goals": [],
+   "k": "dun_stash",
+   "minLevel": 7,
+   "need": [],
+   "npc": "Тундра Макгранн",
+   "t": "dun_tundra"
   }
  ],
  "roads": [
