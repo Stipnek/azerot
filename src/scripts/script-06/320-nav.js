@@ -1,3 +1,7 @@
+  /* Компьютер — та же граница, что в src/styles-29.css, глава «Компьютер»: карта с журналом рядом, «Герой» с экипировкой, «Умения» с описанием. */
+  const PC_VIEW = matchMedia('(min-width:1000px) and (min-height:600px)');
+  window.AzerotPcView = PC_VIEW;
+  PC_VIEW.addEventListener('change', function () { if (!$('create').hidden) renderCreate(); if (!S.hero || $('bnav').hidden) return; if (S.tab === 'hero') renderHero(); else if (S.tab === 'book') renderBook(); });
   function navOff() { $('bnav').hidden = true; document.body.classList.remove('navon', 'qlock'); $('world').hidden = true; }
   function battleShow() { window.AzerothAudio.world(soundPlace()); window.AzerothAudio.battle(true); navOff(); $('prep').hidden = true; $('battle').hidden = false; }
   function showWorld(tab) {

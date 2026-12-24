@@ -18,7 +18,7 @@ with sync_playwright() as p:
         page.reload(wait_until='domcontentloaded'); expect(page.locator('#pa-entry')).to_have_attribute('data-state','ready')
         page.locator('#pa-enter').click(); page.locator('#sel-enter').click(); page.locator('#bnav [data-tab="book"]').click()
         expect(page.locator('#w-book .az-book-tile').first).to_be_visible()
-        r=page.evaluate("""()=>{const wb=document.getElementById('w-book');wb.scrollTop=1e6;const tiles=[...wb.querySelectorAll('.az-book-tile')];
+        r=page.evaluate("""()=>{const wb=document.getElementById('w-book');[wb,wb.querySelector('.az-skill-book')].forEach(e=>{e.scrollTop=1e6}); /* a computer scrolls the list beside the text */const tiles=[...wb.querySelectorAll('.az-book-tile')];
           const last=tiles[tiles.length-1].getBoundingClientRect(),nav=document.getElementById('bnav').getBoundingClientRect();
           return {n:tiles.length,bottom:last.bottom,nav:nav.top,navShown:!document.getElementById('bnav').hidden,heights:[...new Set(tiles.map(t=>Math.round(t.getBoundingClientRect().height)))],
             icons:[...new Set(tiles.map(t=>{const i=t.querySelector('.az-book-ic').getBoundingClientRect();return Math.round(i.width)+'x'+Math.round(i.height)}))]}}""")

@@ -155,6 +155,8 @@ function renderCreate() {
       page='<h2 class="screen-title">Имя героя</h2><div class="screen-summary ui-panel">'+classBadge(CR.cls)+'<span>'+esc(rc.name)+' · '+esc(c.name)+'<small>Уровень 1 · Альянс</small></span></div><label class="creator-name-label" for="cr-name">Как зовут героя?</label><p class="screen-note" id="creator-name-hint">От 2 до 12 букв, без пробелов и цифр.</p>';
     }
     $('cr-page').innerHTML=page;
+    const about=$('cr-page').querySelector('.skillinfo-actions'); /* компьютер: рассказ о народе и классе — сразу в панели, без кнопки и окна */
+    if(about&&PC_VIEW.matches){about.remove();$('cr-page').insertAdjacentHTML('beforeend','<div class="skillinfo-inline" data-kind="'+(st===0?'race':'class')+'" data-key="'+(st===0?CR.race:CR.cls)+'"></div>');if(window.__skillinfoInline)window.__skillinfoInline();} /* первый экран заполнит сам script-14, он грузится позже */
     if(st===2)$('cr-name').setAttribute('aria-describedby','creator-name-hint');else $('cr-name').removeAttribute('aria-describedby');
     if(st<2)startCrGallery(CR.race,st===0?null:CR.cls,'cr-stage');
     const pane=$('cr-page').parentElement;if(pane&&window.__mobileStep!==CR.step)pane.scrollTop=0;window.__mobileStep=CR.step;

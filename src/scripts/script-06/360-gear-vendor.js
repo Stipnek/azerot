@@ -26,11 +26,11 @@
   function azGearFit(root){
     const gv=root.querySelector('.az-gv');if(!gv)return;
     const W=Math.max(200,(root.clientWidth||window.innerWidth)-2),H=Math.max(200,root.clientHeight||window.innerHeight-16),set=(k,v)=>gv.style.setProperty(k,String(Math.floor(v*1000)/1000));
-    const rows=+gv.dataset.rows||1;
+    const rows=+gv.dataset.rows||1,big=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pc'))||1; /* большой монитор — крупнее (styles-29, «Компьютер») */
     const side=W>H*1.2;gv.classList.toggle('side',side);
     if(gv.dataset.only==='bag'){set('--cb',Math.min(1.3,(gv.clientWidth-(side?8+CB_TIP:0))/CB_W));return;} /* одна сумка (184), подсказка под ней или сбоку */
-    const cf=side?Math.min(1.5,H/CF_H,(W-8)*.5/CF_W):0,cb=side?Math.min(1.2,(W-8-CF_W*cf)/CB_W):Math.min(1.5,W/CB_W);
-    set('--cb',cb);set('--cf',side?cf:Math.max(.6,Math.min(1.5,W/CF_W,(H-4-cb*(CB_EDGE+CB_ROW*Math.min(rows,2.4)))/CF_H)));
+    const cf=side?Math.min(1.5*big,H/CF_H,(W-8)*.5/CF_W):0,cb=side?Math.min(1.2*big,(W-8-CF_W*cf)/CB_W):Math.min(1.5*big,W/CB_W);
+    set('--cb',cb);set('--cf',side?cf:Math.max(.6,Math.min(1.5*big,W/CF_W,(H-4-cb*(CB_EDGE+CB_ROW*Math.min(rows,2.4)))/CF_H)));
   }
   /* Подсказка — рядом с вещью, как в WoW: сбоку от ячейки, у нижних ячеек — над ней; за край экрана не выходит и не закрывает
      подсвеченные ячейки, куда вещь можно надеть. */

@@ -30,7 +30,8 @@ def run(browser, label, viewport):
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('https://**/*', lambda route: route.abort())
     page.route('**/favicon.ico', lambda route: route.fulfill(status=204, body=''))
-    dialog = page.locator('dialog.az-full-gear[open]')
+    pc = viewport['width'] >= 1000 and viewport['height'] >= 600  # a computer shows the equipment on «Герой» itself, no window
+    dialog = page.locator('#w-hero .az-hero-gear' if pc else 'dialog.az-full-gear[open]')
     bag = dialog.locator('.az-cb-slot')
     tip = dialog.locator('.az-cf-tip')
 
@@ -44,8 +45,21 @@ def run(browser, label, viewport):
     def enter_and_open():
         page.locator('#sel-enter').click()
         page.locator('#bnav [data-tab="hero"]').click()
-        page.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
+        show()
+
+    def show():
+        if not pc:
+            page.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
         expect(dialog).to_be_visible()
+
+    def leave():
+        if pc:
+            page.locator('#bnav [data-tab="book"]').click()
+            expect(dialog).to_be_hidden()
+            page.locator('#bnav [data-tab="hero"]').click()
+        else:
+            dialog.get_by_role('button', name='Назад к герою', exact=True).click()
+            expect(dialog).to_have_count(0)
 
     def frame_ok():
         expect(dialog.locator('.az-cf-slot:not(.off)')).to_have_count(17)
@@ -85,7 +99,7 @@ def run(browser, label, viewport):
         baseline = saved()
         # PLAY-05: one return control (the frame close button), no «Закрыть»
         expect(dialog.get_by_role('button', name='Закрыть', exact=True)).to_have_count(0)
-        expect(dialog.get_by_role('button', name='Назад к герою', exact=True)).to_have_count(1)
+        expect(dialog.get_by_role('button', name='Назад к герою', exact=True)).to_have_count(0 if pc else 1)
         expect(dialog.locator('.az-cf-level')).to_contain_text('Уровень 20')
         geometry()
         page.screenshot(path=str(out / 'all-items.png'), full_page=False)
@@ -122,12 +136,11 @@ def run(browser, label, viewport):
         assert after['items'] == baseline['items'] == ITEMS
         assert after.get('money', 0) == baseline.get('money', 0)
         assert after['gear'] == baseline['gear']
-        dialog.get_by_role('button', name='Назад к герою', exact=True).click()
-        expect(dialog).to_have_count(0)
-        page.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
+        leave()
+        show()
         frame_ok()
         geometry()
-        dialog.get_by_role('button', name='Назад к герою', exact=True).click()
+        leave()
         page.reload(wait_until='domcontentloaded')
         enter_and_open()
         frame_ok()

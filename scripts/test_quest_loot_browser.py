@@ -105,8 +105,9 @@ try:
             # gear window (SLOT-01): the cloak goes to the back slot; a two-hand staff (added to the bag) frees the off hand
             pg.evaluate("()=>window.__lootAdd(6215)")
             pg.locator('#bnav [data-tab="hero"]').click()
-            pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
-            dialog = pg.locator('dialog.az-full-gear[open]')
+            if name == 'phone':
+                pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
+            dialog = pg.locator('dialog.az-full-gear[open]' if name == 'phone' else '#w-hero .az-hero-gear')  # a computer shows it on «Герой» itself
             expect(dialog).to_be_visible()
             tip = dialog.locator('.az-cf-tip')
             dialog.locator('.az-cb-slot[aria-label^="Плащ начальника караула"]').click()
