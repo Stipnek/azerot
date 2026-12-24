@@ -32,6 +32,8 @@ FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-b
          # windows, panels and choice cards, check box and slider (owner 2026-12-24)
          'winBorder': 'window-border.png', 'panelBorder': 'panel-border.png', 'selectBorder': 'select-border.png',
          'winTitle': 'window-title.png', 'itemName': 'item-name-frame.png', 'breakLine': 'horizontal-break.png',
+         'stone': 'window-stone.webp',  # scripts/build_window_stone.py
+         'questWin': 'quest-window.webp', 'questBook': 'quest-book.png', 'questTake': 'quest-available.png', 'questTurn': 'quest-active.png',  # scripts/build_quest_window.py
          'checkBox': 'check-box.png', 'checkMark': 'check-mark.png', 'sliderThumb': 'slider-thumb.png',
          # character window and bag (SLOT-01, owner 2026-12-11: «как в WoW»), 1.12 PaperDollFrame.xml and ContainerFrame.xml
          'cfTL': 'character-topleft.png', 'cfTR': 'character-topright.png', 'cfBL': 'character-botleft.png', 'cfBR': 'character-botright.png',
@@ -43,7 +45,7 @@ OUT = ROOT / 'src/generated/elite-frame.json'
 
 
 def build():
-    return json.dumps({k: 'data:image/png;base64,' + base64.b64encode((UI / f).read_bytes()).decode('ascii') for k, f in FILES.items()}, separators=(',', ':'))
+    return json.dumps({k: 'data:image/' + f.rsplit('.', 1)[1] + ';base64,' + base64.b64encode((UI / f).read_bytes()).decode('ascii') for k, f in FILES.items()}, separators=(',', ':'))
 
 
 if __name__ == '__main__':

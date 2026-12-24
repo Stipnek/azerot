@@ -43,6 +43,9 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
   - `window-title.png` — `DialogFrame/UI-DialogBox-Header`, the visible area, the title plate on the frame (`GameMenuFrame.xml`);
   - `item-name-frame.png` — `QuestFrame/UI-QuestItemNameFrame`, the visible area, the name beside an item icon (`QuestFrameTemplates.xml`);
   - `horizontal-break.png` — `QuestFrame/UI-HorizontalBreak`, the visible area, the line between two parts of a window (`QuestFrame.xml`);
+  - `quest-topleft.png`, `quest-topright.png`, `quest-botleft.png`, `quest-botright.png` — `QuestFrame/UI-QuestGreeting-TopLeft`, `-TopRight`, `-BotLeft`, `-BotRight` (`QuestFrame.xml`); `quest-window.webp` — the same pixels as a frame that stretches (`scripts/build_quest_window.py`);
+  - `window-stone.webp` — the stone field of `MerchantFrame/UI-Merchant-*` as a tile in the colour of the stone of the quest window (`scripts/build_window_stone.py`);
+  - `quest-book.png` — `QuestFrame/UI-QuestLog-BookIcon`; `quest-available.png`, `quest-active.png` — `GossipFrame/AvailableQuestIcon`, `ActiveQuestIcon`, the «!» and «?» of a quest;
   - `check-box.png`, `check-mark.png` — `Buttons/UI-CheckBox-Up`, `-Check`; `slider-thumb.png` — `Buttons/UI-SliderBar-Button-Horizontal`, the visible area (`OptionsFrameTemplates.xml`).
   The close cross is `close-button.png` above. Styles: the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`.
 

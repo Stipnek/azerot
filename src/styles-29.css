@@ -9,7 +9,7 @@
 .az-review .az-eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:var(--ui-gold);margin-bottom:.22rem}
 .az-review .az-chip{color:var(--muted);font-size:.79rem;font-weight:700}
 #az-services-toggle .i{color:#f2ca83;font-weight:800}
-#az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) var(--svc-left,8px);margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 8px));overflow:auto;padding:0}
+#az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) max(8px,min(var(--svc-left,8px),100vw - 352px));margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 8px));overflow:auto;padding:0}
 #az-services-menu[open]{animation:az-svc-up 150ms ease-out}
 @keyframes az-svc-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#az-services-menu[open]{animation:none}}
@@ -17,7 +17,7 @@
 .az-svc-list{display:grid;gap:.42rem;padding:.6rem}
 #az-services-menu .az-svc-action{display:grid;align-items:center;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.58rem;text-align:left;margin:0;padding:.36rem .52rem;min-height:56px;width:100%;white-space:normal}
 .az-svc-action strong,.az-svc-action small{display:block;overflow-wrap:anywhere}
-.az-svc-action svg,.az-dm-item-icon svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.az-svc-action svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .az-svc-action svg{margin:auto}
 .az-svc-arrow{font-size:1.3rem;line-height:1}
 .az-svc-disabled,.az-svc-action:disabled .az-svc-arrow{display:none}
@@ -53,24 +53,23 @@
 [data-dm-bosses] li[data-stage=next]{border-left:3px solid var(--ui-gold)}
 [data-dm-bosses] li[data-stage=optional]{border-style:dashed}
 [data-dm-bosses] small{display:block;margin-top:.15rem}
-.az-dm-step,.az-dm-item-icon{display:grid;place-items:center;background:#3a3428;color:var(--ui-gold);border-radius:7px;min-height:2rem;font-weight:800}
+.az-dm-step{display:grid;place-items:center;background:#3a3428;color:var(--ui-gold);border-radius:7px;min-height:2rem;font-weight:800}
 #dm-lobby .az-dm-muted{color:var(--muted);margin-bottom:.48rem;font-size:.92rem}
 [data-dm-loot]{display:grid;gap:.35rem}
 [data-dm-loot] details{margin-bottom:.4rem}
 [data-dm-loot] summary{box-sizing:border-box;min-height:44px;padding:.58rem .62rem;cursor:pointer;font-weight:700}
 [data-dm-loot] summary small{font-weight:400;margin-inline-start:.4rem}
-#dm-lobby .az-dm-item{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.48rem;align-items:start;padding:.48rem .62rem;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.az-dm-item small{display:block;margin-top:.12rem}
+#dm-lobby .az-dm-item{margin:0 4px 6px;cursor:default}
 .az-dm-rules{margin:.55rem 0}.az-dm-rules dt{color:var(--ui-gold);font-weight:750;margin-top:.55rem}.az-dm-rules dd{margin:.1rem 0 0;color:var(--muted)}
 .az-dm-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,auto);gap:.6rem;align-items:center;border-top:1px solid var(--line);padding:.56rem .9rem}
 .az-dm-ready strong,.az-dm-ready small{display:block;overflow-wrap:anywhere}
 
 @media(max-width:580px){[data-dm-party],#dm-lobby [data-dm-bosses]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){#dm-lobby [data-dm-bosses]{grid-template-columns:1fr}.az-dm-nav,.az-dm-scroll,.az-dm-footer{padding-inline:.56rem}#dm-lobby .az-dm-head{padding-inline:.56rem}.az-dm-footer{grid-template-columns:minmax(0,1fr) minmax(5.75rem,auto)}}
-@media(max-width:355px){[data-dm-party]{grid-template-columns:1fr}.az-dm-meta{grid-template-columns:1fr}.az-dm-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:355px){[data-dm-party]{grid-template-columns:1fr}.az-dm-meta{gap:2px}.az-dm-stat{padding:2px 1px}.az-dm-stat,.az-dm-stat small{font-size:12.5px;line-height:1.25}#dm-lobby .az-dm-nav{gap:1px}#dm-lobby .az-dm-nav button{padding-inline:0;border-inline-width:5px;font-size:13px;white-space:nowrap}#dm-lobby .az-dm-head p{letter-spacing:0}}
 @media(max-height:450px){#dm-lobby .az-dm-head{grid-template-columns:2.65rem minmax(0,1fr) auto;padding-block:.25rem}.az-dm-nav,.az-dm-footer,.az-dm-scroll{padding-block:.35rem}#az-services-menu>header{padding:4px 6px 6px}
 .az-svc-list{padding:.42rem}}
-@media(max-height:320px),(max-width:20rem){.az-dm-layout{max-height:none;display:block}.az-dm-scroll{overflow:visible}}
+@media(max-height:320px),(max-width:19rem){.az-dm-layout{max-height:none;display:block}.az-dm-scroll{overflow:visible}}
 #az-services-toggle .i{display:inline-flex;color:#775426}
 #az-services-toggle .i svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:1000px) and (min-height:600px){
@@ -78,7 +77,7 @@
   body.navon #world>.wrap,body.navon #prep>.wrap{padding-top:18px;padding-bottom:76px}
 }
 
-@media (max-width:20rem){.az-dm-footer{grid-template-columns:1fr}}
+@media (max-width:19rem){.az-dm-footer{grid-template-columns:1fr}}
 @media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 8px))}}
 /* Slice 1 step 3 sector 1: six-button bottom menu with WoW icons (В39). */
 #bnav .i img{display:block;width:26px;height:26px;border-radius:5px;border:1px solid #0006;box-shadow:0 1px 2px #0004}

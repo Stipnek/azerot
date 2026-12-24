@@ -90,10 +90,11 @@
       li.innerHTML='<span class="az-dm-step" aria-hidden="true">'+(opt?'◇':String(rooms.indexOf(k)+1).padStart(2,'0'))+'</span><div><strong>'+esc(e.name)+'</strong><small>'+e.level+' ур. · '+(opt?'Необязательный перед финалом':first?'Первый бой':'Ожидает впереди')+'</small><small>'+esc(e.tip||e.text||'')+'</small></div>';route.append(li);
       const details=document.createElement('details');details.className='ui-panel';details.innerHTML='<summary>'+esc(e.name)+' <small>варианты предметов</small></summary>';
       for(const {id,chance,count} of dmLootList(k)){
-        const item=questLootItem(id),p=document.createElement('p');p.className='az-dm-item';
+        const item=questLootItem(id),p=document.createElement('p');p.className='az-dm-item ui-item-row';
         const owned=inventoryCount(S.hero.items,id)>0,on=owned&&gearWornKeys(S.hero,item).length>0,gear=item.kind==='gear',wear=gear&&canEquipQuestGear(S.hero,item);
-        const [what,...lines]=questLootLines(S.hero,item).filter(line=>line[1]!=='r'&&line[1]!=='n').map(line=>line[0]);
-        p.innerHTML='<span class="az-dm-item-icon" aria-hidden="true">'+azItemIconHtml(item)+'</span><span><strong style="color:'+esc(item.color)+'">'+esc(item.name)+(count>1?' ×1–'+count:'')+'</strong><small>Шанс '+esc(dmChance(chance))+(what?' · '+esc(what):'')+'</small>'+(lines.length?'<small>'+esc(lines.join(' · '))+'</small>':'')+'<small>'+esc(on?'Уже надето':owned?'Уже есть в сумке':!gear?'Можно продать торговцу':!wear?'Для другого класса, можно продать':level>=(item.requiredLevel||0)?'Подходит вашему герою':'Подходит, но нужен уровень '+item.requiredLevel)+'</small></span>';details.append(p);
+        const lines=questLootLines(S.hero,item).filter(line=>line[1]!=='r'&&line[1]!=='n').map(line=>line[0]);
+        const [note,cls]=on?['Уже надето','n']:owned?['Уже есть в сумке','n']:!gear?['Можно продать торговцу','n']:!wear?['Для другого класса, можно продать','r']:level>=(item.requiredLevel||0)?['Подходит вашему герою','g']:['Подходит, но нужен уровень '+item.requiredLevel,'r'];
+        p.innerHTML='<span class="ui-slot" aria-hidden="true">'+azItemIconHtml(item)+'</span><span class="ui-name"><b style="color:'+esc(item.color)+'">'+esc(item.name)+(count>1?' ×1–'+count:'')+'</b>'+['Шанс '+dmChance(chance),...lines].map(line=>'<small>'+esc(line)+'</small>').join('')+'<small class="'+cls+'">'+esc(note)+'</small></span>';details.append(p);
       }
       loot.append(details);
     }

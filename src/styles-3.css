@@ -19,9 +19,7 @@
  body.navon #w-more:not([hidden]),body.navon #w-hero:not([hidden]){min-height:0;overflow-y:auto;overscroll-behavior:contain}
  body.navon #w-more:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;align-content:start}
  body.navon #w-more>.box:first-child,body.navon #w-more>.disc{grid-column:1 / -1}
- #qsheet .qs-in{max-height:calc(100dvh - 12px);padding:12px 16px;overflow-y:auto;overscroll-behavior:contain}
  
- #qsheet .jd h3{padding-right:35px}
  #wmsheet .qs-in{max-height:calc(100dvh - 12px)}
  .az-desktop-guide{display:none!important}
 }

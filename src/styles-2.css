@@ -16,9 +16,7 @@
  body.navon #w-map .jl{display:grid;gap:7px;flex:1 1 auto;overflow:auto;max-height:none;align-content:start;min-height:0}
  body.navon #w-map .jq{min-height:42px;font-size:15px;padding:8px 10px;gap:12px}
  body.navon #w-map #qsheet:not([hidden]){position:relative;inset:auto;grid-column:2;grid-row:2;z-index:1;display:block;background:transparent;min-height:0;height:100%;overflow:hidden;align-self:stretch}
- body.navon #qsheet .qs-in { width:100%; max-width:none; height:100%; max-height:100%; box-sizing:border-box; margin:0; padding:20px; align-content:start; overflow:auto; font-size:16px; gap:12px; }
- body.navon #qsheet .jd h3{font-size:25px;margin-top:4px}
- body.navon #qsheet .jd p{font-size:15px;line-height:1.6}
+ body.navon #qsheet .qs-in{width:100%;max-width:none;height:100%;min-height:0;max-height:100%;margin:0}
 
 body.navon #w-map #qsheet[hidden]~.az-desktop-guide{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-self:start;gap:12px;padding:24px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 4px 14px #35250f0d}
  .az-desktop-guide h2{font:26px/1.2 var(--ui-title);color:var(--gold);margin:0}
