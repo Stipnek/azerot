@@ -31,7 +31,7 @@ hook = r'''
       renderMap();
     },
     amb: function(){const e=B.ENCOUNTERS.ambush;return e?{enemies:e.enemies.slice(),name:e.name,size:e.size,elite:!!e.elite,level:e.level,heroes:st?st.heroes.length:0}:null;},
-    totem: function(spell){const e=st.enemies.find(x=>x.hp>0&&x.key==='ar_shaman');B.enemySkills.apply(st,e,B.enemySkills.DATA.spells[spell],e,spell);syncFoes();updateTokens();const u=st.enemies.find(x=>x.totem&&x.hp>0),el=document.getElementById('t-'+u.id),i=el.querySelector('img');return {img:i?i.src:'',hp:u.hp,left:el.style.left,faces:st.enemies.filter(x=>x!==u).map(x=>(document.querySelector('#t-'+x.id+' img')||{}).src),others:st.enemies.filter(x=>x!==u&&x.hp>0).map(x=>document.getElementById('t-'+x.id).style.left)};},
+    totem: function(spell){const e=st.enemies.find(x=>x.hp>0&&x.key==='ar_shaman');B.enemySkills.apply(st,e,B.enemySkills.DATA.spells[spell],e,spell);syncFoes();updateTokens();const u=st.enemies.find(x=>x.totem&&x.hp>0);window.__qg.totemId=u.id;const el=document.getElementById('t-'+u.id),i=el.querySelector('img');return {img:i?i.src:'',hp:u.hp,left:el.style.left,faces:st.enemies.filter(x=>x!==u).map(x=>(document.querySelector('#t-'+x.id+' img')||{}).src),others:st.enemies.filter(x=>x!==u&&x.hp>0).map(x=>document.getElementById('t-'+x.id).style.left)};},
     note: function(){const n=document.querySelector('#map .az-gather-note');return n?n.textContent:'';},
     cleared: function(k){return elwynnGatherState(k).cleared;},
     info: function(k){const C=GATHER[k]?elwynnGatherCfg(k):null,g=C?elwynnGatherState(k):{};return {state:qState(k),have:C?elwynnGatherHave(k):0,count:C&&C.count,nodes:C?elwynnGatherNodes(k):[],pending:g.pending,at:S.hero.at,walking:!!S.walk,busy:!!S.gatherBusy,battle:!$('battle').hidden,item:C&&C.item,text:B.ENCOUNTERS[k].text,places:C?C.nodes.map(n=>n.at):[],bag:worldQuestItems().map(i=>i.id)};},
@@ -136,8 +136,11 @@ try:
                 a = T(page, 'return t.amb();')
                 assert (a['enemies'], a['size'], a['elite'], a['level'], a['heroes']) == (['ar_lord', 'ar_shaman'], 3, True, 39, 3), a
                 if left == 2:
+                    page.locator('#pause').click()
                     m = T(page, 'return t.totem(6364);'); assert m['hp'] == 5 and m['img'] and m['img'] not in m['faces'], ('the totem shows its own spell icon', m)
                     assert m['left'] not in m['others'], ('the totem has its own place', m)
+                    page.wait_for_timeout(700)  # the appearing animation is 450 ms
+                    assert page.evaluate("()=>{const e=document.querySelector('#t-'+window.__qg.totemId);return !!e&&getComputedStyle(e).opacity==='1'&&e.getBoundingClientRect().width>30;}"), 'the totem is seen'
                     page.screenshot(path=str(OUT / 'totem.png'))
                 T(page, 't.endBattle(true);'); T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
                 assert I()['have'] == 3 - left, I()
