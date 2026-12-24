@@ -126,8 +126,8 @@
 | Look To The Stars (4) (181) | 30 | в игре | `cl_stars4` |  |
 | Note to the Mayor (Classic) (160) | 30 | в игре | `cl_emb11` |  |
 | Ogre Thieves (Classic) (134) | 30 | в игре | `cl_emb10` |  |
-| The Caravan Road (1041) | 30 | позже | — | начало в Тернистой долине (Passage to Booty Bay) |
-| The Carevin Family (1042) | 30 | позже | — | то же |
+| The Caravan Road (1041) | 30 | позже | — | цепочка начинается в Калимдоре (1040 — Кабестан) |
+| The Carevin Family (1042) | 30 | позже | — | цепочка начинается в Калимдоре (1040 — Кабестан) |
 | The Missing Diplomat (5) (1244) | 30 | в игре | `dw_docket` |  |
 | The Missing Diplomat (6) (1245) | 30 | не нужен | — | сдаётся в Штормграде — беготня по столице |
 | The Night Watch (3) (58) | 30 | в игре | `cl_watch3` |  |

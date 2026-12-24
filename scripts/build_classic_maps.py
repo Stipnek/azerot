@@ -22,11 +22,11 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OVERLAYS = ROOT / 'scripts' / 'data' / 'classic-worldmap-overlays.json'
-# Classic texture folder -> game asset (src/assets); the four last ones have no zone in the game yet.
+# Classic texture folder -> game asset (src/assets); the two last ones have no zone in the game yet.
 TARGETS = {
     'Elwynn': 'elwynn.png', 'Redridge': 'redridge.png', 'Westfall': 'westfall.png', 'Duskwood': 'duskwood.png',
     'Wetlands': 'wetlands.png', 'Tirisfal': 'tirisfal-glades.png', 'Hilsbrad': 'hillsbrad.png', 'Alterac': 'alterac.png',
-    'LochModan': 'loch-modan.png', 'Arathi': 'arathi.png', 'Silverpine': 'silverpine.png', 'DunMorogh': 'dun-morogh.png',
+    'LochModan': 'loch-modan.png', 'Arathi': 'arathi.png', 'Stranglethorn': 'stranglethorn.png', 'Silverpine': 'silverpine.png', 'DunMorogh': 'dun-morogh.png',
 }
 # The continent map (WorldMap/Azeroth, no overlays), cut to the land: 334x668, a 1:2 strip for the phone window of the world map.
 CONTINENT, CONTINENT_FILE, CONTINENT_LEFT, CONTINENT_WIDTH = 'Azeroth', 'eastern-kingdoms.png', 331, 334

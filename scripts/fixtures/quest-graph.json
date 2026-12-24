@@ -3070,6 +3070,780 @@
    ],
    "minLevel": 35,
    "goals": []
+  },
+  {
+   "k": "ar_below",
+   "z": "arathi",
+   "need": [
+    "st_elven5"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "st_camp",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "st_welcome",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 28,
+   "goals": []
+  },
+  {
+   "k": "st_tiger1",
+   "z": "stranglethorn",
+   "need": [
+    "st_welcome"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_ytiger",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_tiger2",
+   "z": "stranglethorn",
+   "need": [
+    "st_tiger1"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_tiger",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_tiger3",
+   "z": "stranglethorn",
+   "need": [
+    "st_tiger2"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_etiger",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_tiger4",
+   "z": "stranglethorn",
+   "need": [
+    "st_tiger3"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_sindall",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_panther1",
+   "z": "stranglethorn",
+   "need": [
+    "st_welcome"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_ypanther",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_panther2",
+   "z": "stranglethorn",
+   "need": [
+    "st_panther1"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_panther",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_panther3",
+   "z": "stranglethorn",
+   "need": [
+    "st_panther2"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_shadowmaw",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_panther4",
+   "z": "stranglethorn",
+   "need": [
+    "st_panther3"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_bhagthera",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_raptor1",
+   "z": "stranglethorn",
+   "need": [
+    "st_welcome"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_raptor",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_raptor2",
+   "z": "stranglethorn",
+   "need": [
+    "st_raptor1"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_lashtail",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_raptor3",
+   "z": "stranglethorn",
+   "need": [
+    "st_raptor2"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_stalker",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_raptor4",
+   "z": "stranglethorn",
+   "need": [
+    "st_raptor3"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_tethis",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_king",
+   "z": "stranglethorn",
+   "need": [
+    "st_tiger4",
+    "st_panther4",
+    "st_raptor4"
+   ],
+   "minLevel": 28,
+   "goals": [
+    {
+     "enemy": "st_bangalash",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_supplies",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_secrets",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_rebellion",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_fighter",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_medicine",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_headshrinker",
+     "count": 7
+    }
+   ]
+  },
+  {
+   "k": "st_special",
+   "z": "stranglethorn",
+   "need": [
+    "st_rebellion",
+    "st_medicine"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_commando",
+     "count": 10
+    },
+    {
+     "enemy": "st_headshrinker",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "k": "st_kurzenhead",
+   "z": "stranglethorn",
+   "need": [
+    "st_special"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_kurzen_boss",
+     "count": 1
+    },
+    {
+     "enemy": "st_guard",
+     "count": 6
+    },
+    {
+     "enemy": "st_subchief",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "k": "st_herod",
+   "z": "stranglethorn",
+   "need": [
+    "st_secrets"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_key",
+   "z": "stranglethorn",
+   "need": [
+    "st_herod"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_spy",
+   "z": "stranglethorn",
+   "need": [
+    "st_key"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_patrol",
+   "z": "stranglethorn",
+   "need": [
+    "st_spy"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_report",
+   "z": "stranglethorn",
+   "need": [
+    "st_patrol"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_tablets",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_witchery",
+   "z": "stranglethorn",
+   "need": [
+    "st_tablets"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_mystic",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "k": "st_mind",
+   "z": "stranglethorn",
+   "need": [
+    "st_witchery"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_maizoth",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_pot",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 32,
+   "goals": []
+  },
+  {
+   "k": "st_ears",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_scout",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_tusks",
+   "z": "stranglethorn",
+   "need": [
+    "st_ears"
+   ],
+   "minLevel": 37,
+   "goals": [
+    {
+     "enemy": "st_skullhunter",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_takeover",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 31,
+   "goals": [
+    {
+     "enemy": "st_geologist",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "k": "st_hides1",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 26,
+   "goals": [
+    {
+     "enemy": "st_croc",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "k": "st_hides2",
+   "z": "stranglethorn",
+   "need": [
+    "st_hides1"
+   ],
+   "minLevel": 31,
+   "goals": [
+    {
+     "enemy": "st_snapjaw",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "k": "st_hides3",
+   "z": "stranglethorn",
+   "need": [
+    "st_hides2"
+   ],
+   "minLevel": 31,
+   "goals": [
+    {
+     "enemy": "st_oldcroc",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_shards",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_basilisk",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_mining",
+   "z": "stranglethorn",
+   "need": [
+    "st_shards"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_miner",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_haunted",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 32,
+   "goals": []
+  },
+  {
+   "k": "st_tidestone",
+   "z": "stranglethorn",
+   "need": [
+    "st_haunted"
+   ],
+   "minLevel": 32,
+   "goals": []
+  },
+  {
+   "k": "st_bracers",
+   "z": "stranglethorn",
+   "need": [
+    "st_tidestone"
+   ],
+   "minLevel": 32,
+   "goals": [
+    {
+     "enemy": "st_water",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "k": "st_analysis",
+   "z": "alterac",
+   "need": [
+    "st_bracers"
+   ],
+   "minLevel": 32,
+   "goals": []
+  },
+  {
+   "k": "st_anskey",
+   "z": "stranglethorn",
+   "need": [
+    "st_analysis"
+   ],
+   "minLevel": 32,
+   "goals": []
+  },
+  {
+   "k": "st_duncan_q",
+   "z": "stranglethorn",
+   "need": [
+    "st_anskey"
+   ],
+   "minLevel": 32,
+   "goals": [
+    {
+     "enemy": "st_duncan",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_tides",
+   "z": "stranglethorn",
+   "need": [
+    "st_duncan_q"
+   ],
+   "minLevel": 32,
+   "goals": [
+    {
+     "enemy": "st_gazban",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_buccaneers1",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 37,
+   "goals": []
+  },
+  {
+   "k": "st_buccaneers2",
+   "z": "stranglethorn",
+   "need": [
+    "st_buccaneers1"
+   ],
+   "minLevel": 37,
+   "goals": []
+  },
+  {
+   "k": "st_buccaneers3",
+   "z": "stranglethorn",
+   "need": [
+    "st_buccaneers2"
+   ],
+   "minLevel": 37,
+   "goals": []
+  },
+  {
+   "k": "st_buccaneers4",
+   "z": "stranglethorn",
+   "need": [
+    "st_buccaneers3"
+   ],
+   "minLevel": 37,
+   "goals": [
+    {
+     "enemy": "st_swash",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_buccaneers5",
+   "z": "stranglethorn",
+   "need": [
+    "st_buccaneers4"
+   ],
+   "minLevel": 37,
+   "goals": [
+    {
+     "enemy": "st_stillwater",
+     "count": 1
+    },
+    {
+     "enemy": "st_keelhaul",
+     "count": 1
+    },
+    {
+     "enemy": "st_firallon",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_snuff",
+   "z": "stranglethorn",
+   "need": [
+    "st_buccaneers1"
+   ],
+   "minLevel": 37,
+   "goals": [
+    {
+     "enemy": "st_raider",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_eye",
+   "z": "stranglethorn",
+   "need": [
+    "st_buccaneers1"
+   ],
+   "minLevel": 37,
+   "goals": [
+    {
+     "enemy": "st_swash",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_shaky1",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_gorilla",
+     "count": 5
+    }
+   ]
+  },
+  {
+   "k": "st_shaky2",
+   "z": "stranglethorn",
+   "need": [
+    "st_shaky1"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
+   "k": "st_fever1",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 32,
+   "goals": [
+    {
+     "enemy": "st_gorilla",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_fever2",
+   "z": "stranglethorn",
+   "need": [
+    "st_fever1"
+   ],
+   "minLevel": 40,
+   "goals": []
+  },
+  {
+   "k": "st_voodoo",
+   "z": "stranglethorn",
+   "need": [
+    "st_shaky2"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_maury",
+     "count": 1
+    },
+    {
+     "enemy": "st_jonjon",
+     "count": 1
+    },
+    {
+     "enemy": "st_chucky",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_foot",
+   "z": "stranglethorn",
+   "need": [
+    "st_voodoo"
+   ],
+   "minLevel": 30,
+   "goals": [
+    {
+     "enemy": "st_lord",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_zanzil",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "st_zombie",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_akiris",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 38,
+   "goals": [
+    {
+     "enemy": "st_naga",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "st_chest",
+   "z": "stranglethorn",
+   "need": [],
+   "minLevel": 35,
+   "goals": [
+    {
+     "enemy": "st_gorlash",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "st_elven4",
+   "z": "stranglethorn",
+   "need": [
+    "ar_treasure3"
+   ],
+   "minLevel": 35,
+   "goals": []
+  },
+  {
+   "k": "st_elven5",
+   "z": "arathi",
+   "need": [
+    "st_elven4"
+   ],
+   "minLevel": 35,
+   "goals": []
   }
  ]
 }

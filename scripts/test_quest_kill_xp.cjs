@@ -11,16 +11,29 @@ function fn(name) {
   for (let i = source.indexOf('{', start); i < source.length; i++) { if (source[i] === '{') depth++; if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1); }
   throw new Error('Unclosed ' + name);
 }
-const names = ['questProgress', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
+const names = ['questProgress', 'questKillsDone', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
 function ctx(quest) {
   const given = [];
-  const c = vm.createContext({ B, S: { hero: { qprog: {} } }, QUESTS: [quest], qIdx: () => 0, given,
+  const c = vm.createContext({ B, S: { hero: { qprog: {} } }, QUESTS: [quest], qIdx: () => 0, given, GATHER: {}, elwynnGatherHave: () => 0,
     giveXp: e => { given.push(B.xpFor(10, e)); return { main: 0 }; }, syncLevel: () => {}, save: () => true });
   vm.runInContext(names.map(fn).join('\n'), c);
   return c;
 }
 const quest = { k: 'wf_pie', goals: [{ enemy: 'youngGoretusk', count: 2, label: 'x', kind: 'kill' }] };
 const lvl = B.ENCOUNTERS.wf_pie.level, one = B.mobXp(10, lvl, false);
+{ // escort waves and guards (an exact list) fight at their own Classic levels, a random road ambush at the hero's level
+  const e = own => ({ room: true, type: 'solo', size: 1, level: 50, ownLevels: own, enemies: ['ar_raider', 'ar_sorceress'] });
+  assert.deepEqual(e(true).enemies.map(k => B.foeLevel(e(true), k)), [39, 40]);
+  assert.deepEqual(e(false).enemies.map(k => B.foeLevel(e(false), k)), [50, 50]);
+}
+{ // a fight and a pick-up in one quest (204, 604): the quest is done only when both are
+  const c = ctx(quest), dead = () => ({ questK: 'wf_pie', enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }] });
+  Object.assign(c, { GATHER: { wf_pie: { count: 1 } }, state: dead() });
+  assert.equal(vm.runInContext('questFinishKills(state)', c), false, 'the item is still missing');
+  assert.equal(vm.runInContext('questKillsDone(QUESTS[0])', c), true, 'the fights are over');
+  c.elwynnGatherHave = () => 1;
+  assert.equal(vm.runInContext('questGoalsDone(QUESTS[0])', c), true);
+}
 { // pull path (questK): 2 goal kills + 1 pulled extra, all give XP; goal progress stops at the count
   const c = ctx(quest);
   const state = { questK: 'wf_pie', enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0, pulled: true }, { key: 'youngGoretusk', hp: 5 }, { key: 'dummy_src', hp: 0, ghost: true }] };

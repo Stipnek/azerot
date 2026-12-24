@@ -2,7 +2,7 @@
 
 Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.
 
-Квестов с наградой: 99; предметов: 196.
+Квестов с наградой: 121; предметов: 223.
 
 ## Награды по квестам
 
@@ -10,6 +10,7 @@
 |---|---|---|---|
 | `al_warmongers` | Crushridge Warmongers (504) | Горящая щепка, Лунный кулачный щит | — |
 | `ar_badges` | Stromgarde Badges (682) | — | Кавалерийские поножи Стромгарда |
+| `ar_below` | Death From Below (Classic) (667) | Кольцо Ледяной воды, Кольцо Морского Огня | — |
 | `ar_cache` | The Thandol Span (3) (633) | Плащ дворфийского стражника, Трясинные брюки | — |
 | `ar_drowned` | Drowned Sorrows (Classic) (664) | — | Перчатки Морского волка |
 | `ar_falconcrest` | Wanted! Otto and Falconcrest (685) | Жезл Печали, Наручи Всадника Войны | — |
@@ -83,6 +84,27 @@
 | `rr_tharil` | Tharil'zun (quest) (19) | Закаленный огнем кулачный щит, Крушитель орков | — |
 | `rr_tools` | The Lost Tools (125) | — | Накладки из жесткой кожи ×2 |
 | `rr_whelps` | Underbelly Scales (122) | Сапоги из черного дракончика, Перчатки из черного дракончика | — |
+| `st_akiris` | Akiris by the Bundle (Classic) (617) | — | Обжигающий кушак |
+| `st_buccaneers5` | The Bloodsail Buccaneers (5) (608) | — | Черноводский мундир |
+| `st_chest` | The Captain's Chest (quest) (8551) | — | Наручи Кровавой повязки |
+| `st_ears` | Bloodscalp Ears (189) | — | Гоблинская удочка ×8 |
+| `st_eye` | Keep An Eye Out (576) | — | Накидка темного прилива |
+| `st_fever2` | Stranglethorn Fever (quest) (348) | — | Покрывало лекаря |
+| `st_foot` | Cracking Maury's Foot (613) | — | Коллекционный щит |
+| `st_hides3` | Excelsior (quest) (628) | — | Сапоги класса "люкс" |
+| `st_key` | The Hidden Key (328) | — | Букмекерский скипетр |
+| `st_king` | Big Game Hunter (Classic) (208) | Лук предводителя охотников, Винтовка опытного охотника | — |
+| `st_kurzenhead` | Colonel Kurzen (quest) (202) | — | Шрапнельный самострел |
+| `st_medicine` | Bad Medicine (204) | Оплечье Пальмового листа, Партизанский колун | — |
+| `st_mind` | Mai'Zoth (quest) (206) | — | Застывшая сфера |
+| `st_mining` | Venture Company Mining (Classic) (600) | Гоблинский поджигатель, Серебряный заступ | — |
+| `st_panther4` | Panther Mastery (4) (193) | — | Поножи охотника на пантер |
+| `st_raptor4` | Raptor Mastery (4) (197) | — | Мундир Охотника на ящеров |
+| `st_report` | Report to Doren (331) | Сандалии джунглепроходца, Наплечье Ледяного металла | — |
+| `st_takeover` | Hostile Takeover (213) | — | Украшенные перчатки |
+| `st_tides` | The Curse of the Tides (611) | — | Одеяние Прозрачных вод |
+| `st_tiger4` | Tiger Mastery (4) (188) | — | Перчатки охотника на тигров |
+| `st_zanzil` | Zanzil's Secret (Classic) (621) | — | Пояс проклятия |
 | `dungeon:deadmines` | The Defias Brotherhood (7) (166) | Шоссы Западного Края, Мундир Западного Края, Посох Западного Края | — |
 | `wf_bandanas` | Red Leather Bandanas (153) | Плащ народного ополчения, Наголенники народного ополчения, Поножи народного ополчения | — |
 | `wf_blanchy` | Poor Old Blanchy (151) | — | Попона старой Савраски, Мешок с едой старой Савраски |
@@ -119,4 +141,4 @@
 | `lm_challenge` | Тонкая матерчатая рубашка (859) | рубашки и накидки не нужны (владелец 2026-12-10, решение 3) |
 | `wf_sander4` | Рубашка капитана Сандерса (3342) | рубашки и накидки не нужны (владелец 2026-12-10, решение 3) |
 
-Виды предметов: bag 8, buff 4, food 17, gear 144, misc 7, potion 4, recipe 12.
+Виды предметов: bag 8, buff 4, food 17, gear 170, misc 8, potion 4, recipe 12.

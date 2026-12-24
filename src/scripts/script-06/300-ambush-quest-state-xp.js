@@ -25,11 +25,12 @@
     return Array(n).fill(sp);
   }
   /* opts (optional): enemies (exact list), level, name, text, fail (called when the fight is lost) — escort waves and guarded gather nodes;
-     banner, sneak, seen — the hidden rogue's own fight (305); group — the group quest whose guards the whole party fights (its level, size, elite). */
+     banner, sneak, seen — the hidden rogue's own fight (305); group — the group quest whose guards the whole party fights (its level, size, elite).
+     An exact list (ownLevels) fights at its own Classic levels, like a quest fight; a random road ambush — at the hero's level. */
   function ambush(resume, opts) {
     const hz = heroZone(), o = opts || {}, lv = Math.max(1, Math.min(B.XPC.cap, o.level || S.level));
     const list = o.enemies ? o.enemies.slice() : ambushFoes(); /* волны и охрана — до AMBUSH_MAX, проверяет build_quest_data.py */
-    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: o.group ? 'group' : 'solo', size: o.group ? o.group.size : 1, level: o.group ? o.group.level : lv, elite: !!(o.group && o.group.elite), cnt: list.length,
+    B.ENCOUNTERS.ambush = { room: true, enrage: { after: 100, every: 10, step: 0.15 }, name: o.name || 'Засада на дороге', place: ZONES[hz].name, scene: hz === 'duskwood' ? 'duskwood' : hz === 'westfall' ? 'fields' : hz === 'redridge' ? 'redridge' : 'forest', type: o.group ? 'group' : 'solo', size: o.group ? o.group.size : 1, level: o.group ? o.group.level : lv, elite: !!(o.group && o.group.elite), ownLevels: !!o.enemies, cnt: list.length,
       text: o.text || 'В пути на тебя напали', tip: '', enemies: list };
     S.amb = { resume: resume, fail: o.fail, sneak: !!o.sneak, seen: !!o.seen, group: !!o.group };
     const wc = $('mapui').querySelector('.wcap'); if (wc) wc.remove();

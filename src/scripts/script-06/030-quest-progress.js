@@ -1,5 +1,7 @@
   function questProgress(q){const p=S.hero&&S.hero.qprog&&S.hero.qprog[q.k]||[];return (q.goals||[]).some(function(g,i){return p[i]>g.count;})?p.map(function(v,i){return q.goals[i]?Math.min(v,q.goals[i].count):v;}):p;}/* владелец 2026-12-09: «Ночной дозор» сокращён (В62: не больше 10 на цель) — старый прогресс выше новой цели показывается как выполненный */
-  function questGoalsDone(q){const p=questProgress(q);return (q.goals||[]).every(function(g,i){return (p[i]||0)>=g.count;});}
+  /* Задание с боем и сбором вместе (204, 604; владелец 2026-12-24) выполнено, когда готово и то, и другое: questKillsDone — только бой, questGoalsDone — всё. */
+  function questKillsDone(q){const p=questProgress(q);return (q.goals||[]).every(function(g,i){return (p[i]||0)>=g.count;});}
+  function questGoalsDone(q){return questKillsDone(q)&&(!GATHER[q.k]||elwynnGatherHave(q.k)>=GATHER[q.k].count);}
   /* Владелец 2026-12-11 («как в классике»): в «Угрозе Чёрной горы» (Classic: 10 боевых топоров с обычных орков Чёрной горы) орки идут по одному,
      как их тянули в Classic; второго можно подтянуть «Пуллом». Два «Воина Чёрной горы» сразу были вне цели BAL-05 и до SLOT-01 PR 2. */
   const QUEST_ONE_AT_A_TIME={rr_menace:1};

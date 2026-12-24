@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Zone files in the game's zone order (the zone list, the world map, quest order): map (the zone), places, roads, quests.
-ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn']
 OUT_DATA = ROOT / 'src/generated/quest-data.json'
 OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
@@ -66,6 +66,7 @@ GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'b
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
 KILL_CAP = 10  # owner rule В62, 2026-12-10
 AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (owner 2026-12-12; 300-ambush-quest-state-xp.js)
+GROUP_WAVE_MAX = 5  # waves of a group quest: as many as in a group quest fight (QUEST_GROUP_PACK, 030-quest-progress.js)
 # LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); health and mana
 # potions are back (owner 2026-12-12, STAT-01 decision 16: they go into the two consumable slots);
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
@@ -240,12 +241,12 @@ def check_shape(g):
     if es is not None:
         if not g.get('new') or e.get('type') != 'talk' or q.get('goals'):
             out.append('escort is a new talk quest without goals')
-        if set(es) != ESCORT_KEYS or set(es.get('msg', {})) != ESCORT_MSG:
+        if set(es) - {'stay'} != ESCORT_KEYS or es.get('stay') not in (None, True) or set(es.get('msg', {})) != ESCORT_MSG:
             out.append(f'escort needs exactly {sorted(ESCORT_KEYS)} and msg {sorted(ESCORT_MSG)}')
-        elif not 1 <= len(es['waves']) <= 3 or any(not isinstance(w, list) or not 1 <= len(w) <= AMBUSH_MAX for w in es['waves']):
-            out.append(f'escort.waves: 1..3 waves of 1..{AMBUSH_MAX} enemy keys (each wave is a road-ambush fight, AMBUSH_MAX in 300)')
-        elif q.get('d') == q.get('e'):
-            out.append('escort leads from quest.d to another quest.e')
+        elif not 1 <= len(es['waves']) <= 3 or any(not isinstance(w, list) or not 1 <= len(w) <= (GROUP_WAVE_MAX if e.get('size', 1) > 1 else AMBUSH_MAX) for w in es['waves']):
+            out.append(f'escort.waves: 1..3 waves of 1..{AMBUSH_MAX} enemy keys (each wave is a road-ambush fight, AMBUSH_MAX in 300; a group quest: up to {GROUP_WAVE_MAX})')
+        elif q.get('d') == q.get('e') and not es.get('stay'):
+            out.append('escort leads from quest.d to another quest.e (escort.stay: the waves come to one place)')
     return out
 
 

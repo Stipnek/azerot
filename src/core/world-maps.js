@@ -10,7 +10,8 @@
     tirisfal: { file: 'tirisfal-glades.png', uri: '__AZEROT_WORLD_MAP_TIRISFAL__', ratio: '__AZEROT_WORLD_RATIO_TIRISFAL__' },
     hillsbrad: { file: 'hillsbrad.png', uri: '__AZEROT_WORLD_MAP_HILLSBRAD__', ratio: '__AZEROT_WORLD_RATIO_HILLSBRAD__' },
     alterac: { file: 'alterac.png', uri: '__AZEROT_WORLD_MAP_ALTERAC__', ratio: '__AZEROT_WORLD_RATIO_ALTERAC__' },
-    arathi: { file: 'arathi.png', uri: '__AZEROT_WORLD_MAP_ARATHI__', ratio: '__AZEROT_WORLD_RATIO_ARATHI__' }
+    arathi: { file: 'arathi.png', uri: '__AZEROT_WORLD_MAP_ARATHI__', ratio: '__AZEROT_WORLD_RATIO_ARATHI__' },
+    stranglethorn: { file: 'stranglethorn.png', uri: '__AZEROT_WORLD_MAP_STRANGLETHORN__', ratio: '__AZEROT_WORLD_RATIO_STRANGLETHORN__' }
   };
   for (let i = WM_ZONES.length - 1; i >= 0; i--) {
     if (Object.keys(ZONES).some(function (key) { return ZONES[key].name === WM_ZONES[i][0]; })) WM_ZONES.splice(i, 1);

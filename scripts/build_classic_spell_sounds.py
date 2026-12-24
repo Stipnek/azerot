@@ -39,7 +39,7 @@ SPELL = dict(
 SPELL.update(hshock=25912, immotrap=13797, freezetrap=3355, frosttrap=13810, explotrap=13812, bloodrage=29131, laststand=12976, pshell=26065)
 
 # The use spell of every item of the consumable slots that is used up in a battle (item -> spell, Wowhead Classic, 2026-12-24)
-ITEMS = {118: 439, 858: 440, 929: 441, 1710: 2024, 2455: 437, 3385: 438, 3827: 2023, 9144: 11387, 1127: 2120, 1322: 7396, 1191: 5917, 1434: 13424}
+ITEMS = {118: 439, 858: 440, 929: 441, 1710: 2024, 3928: 4042, 2455: 437, 3385: 438, 3827: 2023, 6149: 11903, 9144: 11387, 1127: 2120, 1322: 7396, 1191: 5917, 1434: 13424}
 
 
 def main(folder, build):

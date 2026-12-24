@@ -182,10 +182,10 @@
     const before = Object.assign({}, hero.items || {});
     hero.items = Object.assign({}, hero.items || {}); hero.items[C.item] = elwynnGatherHave(k) + 1;
     elwynnGatherSetState(mask0 | (1 << b.i), -1, k);
-    if (elwynnGatherHave(k) >= C.count) hero.q[k] = 2;
+    if (questGoalsDone(QUESTS[qIdx(k)])) hero.q[k] = 2;
     if (save() !== true) { hero.items = before; hero.q[k] = 1; elwynnGatherSetState(mask0, -1, k); renderMap(); elwynnGatherMsg(C.msg.saveFail, true); return; }
     renderMap();
-    elwynnGatherMsg(elwynnGatherHave(k) >= C.count ? 'Собрано ' + C.count + ' / ' + C.count + '. ' + C.msg.bring : C.msg.inBag + elwynnGatherHave(k) + ' / ' + C.count + '.');
+    elwynnGatherMsg(elwynnGatherHave(k) >= C.count ? 'Собрано ' + C.count + ' / ' + C.count + '. ' + (hero.q[k] === 2 ? C.msg.bring : 'Остался бой: цели — в журнале.') : C.msg.inBag + elwynnGatherHave(k) + ' / ' + C.count + '.');
   }
   function elwynnGatherAttack(i, k) {
     const hero = S.hero, C = elwynnGatherCfg(k);
@@ -211,6 +211,7 @@
   /* ESCORT (владелец 2026-12-10, «хочу чтобы нормально эти квесты делались»): Classic-сопровождение, Missing In Action (219).
      Поле escort в файле зоны: npc, waves (1..3 волны погони, враги по ключам), msg {start, wave, lost, safe}. Квест — разговорный:
      герой ведёт спутника от quest.d к quest.e; волны нападают по дороге (первая — на выходе, остальные — на равных долях пути).
+     stay (владелец 2026-12-24) — волны на месте, «Смерть со дна морского» (667): спутник никуда не идёт, волны одна за другой у quest.d.
      Проигрыш — спутник потерян, квест остаётся взятым, можно начать заново. Победа во всех волнах — квест выполнен, сдача там же. */
   const ESCORT = {};
   function escortGo(k) {
@@ -218,6 +219,9 @@
     const lost = function () { if (S.hero !== hero) return; S.escort = null; renderMap(); elwynnGatherMsg(E.msg.lost, true); };
     const wave = function (i) {
       if (S.hero !== hero || qState(k) !== 1) return;
+      if (i >= waves.length && E.stay) {
+        S.escort = null; setQ(k, 2); if ((q.e || q.t) === q.d) turnIn(k); else renderMap(); elwynnGatherMsg(E.msg.safe); return;
+      }
       if (i >= waves.length) {
         walkTo(q.e, function () {
           if (S.hero !== hero || qState(k) !== 1) return;
@@ -225,8 +229,8 @@
         }, 0);
         return;
       }
-      const go = function () { ambush(function () { wave(i + 1); }, { enemies: waves[i], name: q ? encOf(k).name : '', text: E.msg.wave, fail: lost }); };
-      if (i === 0) { go(); return; }
+      const go = function () { ambush(function () { wave(i + 1); }, { enemies: waves[i], name: q ? encOf(k).name : '', text: E.msg.wave, fail: lost, group: encOf(k).size > 1 ? encOf(k) : null }); };
+      if (i === 0 || E.stay) { go(); return; }
       walkTo(q.e, function (stopped) { if (S.hero !== hero) return; if (stopped) go(); else wave(waves.length); }, 1 / (waves.length - i + 1));
     };
     travel(q.d, function () {

@@ -78,6 +78,12 @@
    -3122.92,
    -3877.08,
    1802.08
+  ],
+  "stranglethorn": [
+   -15422.92,
+   -4160.42,
+   -11168.75,
+   2220.83
   ]
  },
  "sides": {
@@ -92,6 +98,7 @@
   "alterac": "contested",
   "silverpine": "horde",
   "tirisfal": "horde",
-  "dun-morogh": "alliance"
+  "dun-morogh": "alliance",
+  "stranglethorn": "contested"
  }
 }
