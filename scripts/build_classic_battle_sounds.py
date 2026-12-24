@@ -6,7 +6,7 @@ AreaTable -> SoundAmbience / ZoneMusic, SoundKitEntry -> FileDataID. The impact 
 Shots are not in a weapon table: the kits were found by their file names (sound/item/weapons/bow, gun, sound/spells/shootwandlaunch*).
 
 Output: scripts/data/classic-battle-sounds.json and src/assets/audio/{weapons,ambience}/<FileDataID>.ogg, music/<FileDataID>.mp3 (bytes unchanged; the site names the music .ogg, the bytes are MP3). Several files of one list are variants: play one at random.
-Music: MUSIC_FILES tracks of a mood are downloaded, the rest are listed in "music[..].all".
+Music: every track of a mood (owner 2026-12-24); MUSIC_FILES would limit it, the full list stays in "music[..].all".
 
 Run (network, ffprobe):  mkdir D; for t in WeaponSwingSounds2 WeaponImpactSounds ItemSubClass SoundKitEntry AreaTable SoundAmbience ZoneMusic;
   do curl -s "https://wago.tools/db2/$t/csv?build=1.15.9.71313" -o D/$t.csv; done;  python3 scripts/build_classic_battle_sounds.py D 1.15.9.71313
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT, AUDIO = ROOT / 'scripts/data/classic-battle-sounds.json', ROOT / 'src/assets/audio'
-MUSIC_FILES = 2
+MUSIC_FILES = None  # tracks per mood; None = every one (owner 2026-12-24)
 # weapon kind of the game (WEAPON_TYPES) -> Classic ItemSubClass, one-handed / two-handed
 WEAPON = {'axe': 0, 'axe2h': 1, 'mace': 4, 'mace2h': 5, 'polearm': 6, 'sword': 7, 'sword2h': 8, 'staff': 10, 'fist': 13, 'dagger': 15}
 COLUMN = {'flesh': 0, 'chain': 1, 'plate': 2, 'blockMetal': 3, 'blockWood': 4, 'parryMetal': 5, 'parryWood': 6}

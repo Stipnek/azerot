@@ -1,5 +1,5 @@
 {
- "source": {"repo": "https://github.com/mangoszero/database", "commit": "325948a78015794e6cc626212bc19fee70c805b2", "files": ["World/Setup/FullDB/creature_template.sql", "World/Setup/FullDB/item_template.sql", "World/Setup/FullDB/creature_equip_template.sql", "World/Setup/FullDB/creature_item_template.sql"], "vmangos": {"dump": "https://github.com/brotalnia/database fc4af48 world_full_14_june_2021.7z", "core": "https://github.com/vmangos/core 6ac8a74", "creatures": [511, 643, 2434]}},
+ "source": {"repo": "https://github.com/mangoszero/database", "commit": "325948a78015794e6cc626212bc19fee70c805b2", "files": ["World/Setup/FullDB/creature_template.sql", "World/Setup/FullDB/item_template.sql", "World/Setup/FullDB/creature_equip_template.sql", "World/Setup/FullDB/creature_item_template.sql"], "vmangos": {"dump": "https://github.com/brotalnia/database fc4af48 world_full_14_june_2021.7z", "core": "https://github.com/vmangos/core 6ac8a74", "creatures": [511, 643, 646, 2434]}},
  "creatures": {
   "al_argus": {"main": "staff"},
   "al_assassin": {"main": "dagger", "off": "sword"},
@@ -81,7 +81,7 @@
   "skeletalRaider": {"main": "sword"},
   "skeletalWarder": {"main": "mace"},
   "skeletalWarrior": {"main": "axe"},
-  "smite": {"main": "mace2h"},
+  "smite": {"main": "sword", "steps": {"1": {"main": "axe", "off": "axe"}, "2": {"main": "mace2h"}}},
   "sneed": {"main": "fist", "off": "fist"},
   "splinterFistWarrior": {"main": "axe"},
   "stalvan": {"main": "sword", "off": "sword"},

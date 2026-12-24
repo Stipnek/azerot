@@ -23,7 +23,13 @@ for (const z of places) {
   }
 }
 const foes = B.enemySkills.DATA.enemies, KIND = new Set([...Object.keys(D.weapons), 'shield', 'bow', 'gun', 'crossbow', 'thrown', 'wand']); let armed = 0;
-for (const [k, v] of Object.entries(W)) { assert.ok(B.ENEMIES[k], k); Object.values(v).forEach(x => assert.ok(KIND.has(x), k + ' ' + x)); if (v.main && foes[k]) { assert.ok(foes[k].weapon, k + ' holds a ' + v.main + ', the engine thinks it is unarmed'); armed++; } }
+for (const [k, v] of Object.entries(W)) { assert.ok(B.ENEMIES[k], k); const { steps, ...hands } = v; [hands, ...Object.values(steps || {})].forEach(h => Object.values(h).forEach(x => assert.ok(KIND.has(x), k + ' ' + x))); if (v.main && foes[k]) { assert.ok(foes[k].weapon, k + ' holds a ' + v.main + ', the engine thinks it is unarmed'); armed++; } }
 // and back: whoever the engine arms has a weapon to hear (Cookie, Sneed and five more were lost once)
 for (const [k, f] of Object.entries(foes)) if (f.weapon) assert.ok((W[k] || {}).main, k + ' is armed in the engine, its weapon is not in classic-creature-weapons.json');
+for (const [mood, m] of Object.entries(D.music)) assert.deepEqual([...(own[mood] ? m.all : m.files)].sort(), [...m.all].sort(), mood + ': every Classic track (owner 2026-12-24)');
+// Mr. Smite: the scimitar, two axes, the hammer — the steps of the table are the steps the engine goes through, two weapons exactly when it fights with two
+const swaps = foes.smite.skills.filter(s => s.event === 'swap'); assert.equal(W.smite.main, 'sword'); assert.equal(Object.keys(W.smite.steps).join(), swaps.map(s => s.step).join());
+swaps.forEach(s => assert.equal(!!W.smite.steps[s.step].off, !!s.offhand, 'Smite, step ' + s.step));
+const arms = new Function('BATTLE_SOUND', 'return ' + /function foeArms\(u\) \{.*\}$/m.exec(L.source('src/scripts/script-06.txt'))[0])(battle);
+assert.deepEqual([null, 1, 2].map(step => arms({ key: 'smite', foe: { step } }).main), ['sword', 'axe', 'mace2h']); assert.equal(arms({ key: 'cookie', foe: {} }).main, 'mace');
 console.log('Battle sound tables: ' + Object.keys(battle.weapons).length + ' weapon kinds, ' + places.length + ' places of the game sound by day and by night, ' + armed + ' armed enemies agree with the engine.');
