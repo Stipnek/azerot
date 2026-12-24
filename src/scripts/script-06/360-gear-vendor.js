@@ -45,7 +45,9 @@
   function azGearFit(root){
     const gv=root.querySelector('.az-gv');if(!gv)return;
     /* по ширине экрана (окно прокручивается); рамка и сумка рядом, если помещаются */
-    const W=Math.max(200,(root.clientWidth||window.innerWidth)-2),side=W>=560,s=side?Math.min(1.5,(W-8)/(352+192)):Math.min(1.5,W/352);
+    const W=Math.max(200,(root.clientWidth||window.innerWidth)-2);
+    if(gv.dataset.only==='bag'){gv.style.setProperty('--cf',String(Math.floor(Math.min(1.75,W/192)*100)/100));return;} /* одна сумка (184) */
+    const side=W>=560,s=side?Math.min(1.5,(W-8)/(352+192)):Math.min(1.5,W/352);
     gv.style.setProperty('--cf',String(Math.max(0.5,Math.floor(s*100)/100)));
   }
   if(typeof window!=='undefined')window.addEventListener('resize',()=>document.querySelectorAll('.az-gv').forEach(gv=>azGearFit(gv.parentElement)));
@@ -60,6 +62,30 @@
     if(item.requiredLevel)out.push(['Требуется уровень '+item.requiredLevel,item.requiredLevel>classicHeroLevel(h)?'r':'']);
     if(!canEquipQuestGear(h,item))out.push(['Не подходит вашему классу.','r']);
     return out;
+  }
+  /* Сумка ContainerFrame 1.12 — одна на экипировку и ячейки расходников (184): cells — [{ item, count }], не меньше BAG_CELLS
+     ячеек (владелец 2026-12-24: «под 80», «всё должно быть консистентно»); each(кнопка, ячейка) — что окну нужно от ячейки: красная, нажата, действие. */
+  const BAG_CELLS=80;
+  function bagFrame(cells,each){
+    const F=ELITE_FRAME;
+    const rows=Math.max(BAG_CELLS/4,Math.ceil(cells.length/4)),bagH=94+((rows-1)*41-9)+10;
+    const bw=document.createElement('div');bw.className='az-cb-wrap';bw.style.width='calc(192px*var(--cf))';bw.style.height='calc('+bagH+'px*var(--cf))';
+    const cb=document.createElement('div');cb.className='az-cb';cb.style.height=bagH+'px';cb.setAttribute('role','group');cb.setAttribute('aria-label','Сумка: '+cells.length+' '+(cells.length%10===1&&cells.length%100!==11?'вещь':[2,3,4].includes(cells.length%10)&&![12,13,14].includes(cells.length%100)?'вещи':'вещей'));bw.append(cb);
+    const bg=(top,height,srcY)=>{const d=document.createElement('span');d.className='az-cb-bg';d.style.top=top+'px';d.style.height=height+'px';d.style.backgroundImage='url('+F.bag+')';d.style.backgroundPosition='-64px '+(-srcY)+'px';cb.append(d);};
+    /* ContainerFrame_GenerateFrame 1.12: верх (1 ряд, 94 px), средние ряды кусками до 6 рядов (с y 181 текстуры), низ 10 px (y 169) */
+    bg(0,94,2);let y=94,left=rows-1;while(left>0){const r=Math.min(6,left),hgt=r===left?r*41-9:r*41;bg(y,hgt,181);y+=hgt;left-=r;}bg(y,10,169);
+    const bp=document.createElement('span');bp.className='az-cb-portrait';bp.style.backgroundImage='url('+F.bagIcon+')';bp.setAttribute('aria-hidden','true');cb.append(bp);
+    const bn=document.createElement('span');bn.className='az-cb-name';bn.textContent='Сумка';bn.setAttribute('aria-hidden','true');cb.append(bn);
+    cells.forEach((c,k)=>{
+      const row=Math.floor(k/4),col=k%4,i=c.item,b=document.createElement('button');b.type='button';b.className='az-cb-slot';
+      b.style.left=(17+42*col)+'px';b.style.top=(bagH-9-37-41*(rows-1-row))+'px';b.dataset.itemId=String(i.id);
+      b.innerHTML=i.questItem?'<span style="display:grid;place-items:center;width:37px;height:37px;font-size:9px;line-height:1;text-align:center;color:#ffd100">'+esc(i.short||'')+'</span>':azItemIconHtml(i);
+      if(c.count>1)b.insertAdjacentHTML('beforeend','<i class="az-cb-cnt">'+c.count+'</i>');
+      b.setAttribute('aria-label',i.name+(c.count>1?', количество '+c.count:'')+(i.questItem?', предмет задания':''));
+      each(b,c);cb.append(b);
+    });
+    cb.style.setProperty('--cf-border','url('+F.itemBorder+')');
+    return bw;
   }
   function renderGearPanel(root,selected=null,onChange=null){
     if(!S.hero)return;const h=S.hero,F=ELITE_FRAME;azGearCss();
@@ -98,24 +124,12 @@
     }
     /* сумка */
     const cells=bagGear.map(i=>({item:i,count:bagItemCount(h,i)})).concat(quest.map(i=>({item:i,count:inventoryCount(h.items,i.id)})));
-    const rows=Math.max(4,Math.ceil(cells.length/4)),bagH=94+((rows-1)*41-9)+10;
-    const bw=document.createElement('div');bw.className='az-cb-wrap';bw.style.width='calc(192px*var(--cf))';bw.style.height='calc('+bagH+'px*var(--cf))';
-    const cb=document.createElement('div');cb.className='az-cb';cb.style.height=bagH+'px';cb.setAttribute('role','group');cb.setAttribute('aria-label','Сумка: '+cells.length+' '+(cells.length%10===1&&cells.length%100!==11?'вещь':[2,3,4].includes(cells.length%10)&&![12,13,14].includes(cells.length%100)?'вещи':'вещей'));bw.append(cb);gv.append(bw);
-    const bg=(top,height,srcY)=>{const d=document.createElement('span');d.className='az-cb-bg';d.style.top=top+'px';d.style.height=height+'px';d.style.backgroundImage='url('+F.bag+')';d.style.backgroundPosition='-64px '+(-srcY)+'px';cb.append(d);};
-    /* ContainerFrame_GenerateFrame 1.12: верх (1 ряд, 94 px), средние ряды кусками до 6 рядов (с y 181 текстуры), низ 10 px (y 169) */
-    bg(0,94,2);let y=94,left=rows-1;while(left>0){const r=Math.min(6,left),hgt=r===left?r*41-9:r*41;bg(y,hgt,181);y+=hgt;left-=r;}bg(y,10,169);
-    const bp=document.createElement('span');bp.className='az-cb-portrait';bp.style.backgroundImage='url('+F.bagIcon+')';bp.setAttribute('aria-hidden','true');cb.append(bp);
-    const bn=document.createElement('span');bn.className='az-cb-name';bn.textContent='Сумка';bn.setAttribute('aria-hidden','true');cb.append(bn);
-    cells.forEach((c,k)=>{
-      const row=Math.floor(k/4),col=k%4,i=c.item,b=document.createElement('button');b.type='button';b.className='az-cb-slot';
-      b.style.left=(17+42*col)+'px';b.style.top=(bagH-9-37-41*(rows-1-row))+'px';b.dataset.itemId=String(i.id);b.dataset.gearSlot=i.questItem?'':gearSlotKeysFor(i).join(' ');
+    gv.append(bagFrame(cells,(b,c)=>{
+      const i=c.item;b.dataset.gearSlot=i.questItem?'':gearSlotKeysFor(i).join(' ');
       if(!i.questItem&&(!canEquipQuestGear(h,i)||(i.requiredLevel||0)>classicHeroLevel(h)))b.classList.add('red');
-      b.innerHTML=i.questItem?'<span style="display:grid;place-items:center;width:37px;height:37px;font-size:9px;line-height:1;text-align:center;color:#ffd100">'+esc(i.short||'')+'</span>':azItemIconHtml(i);
-      if(c.count>1)b.insertAdjacentHTML('beforeend','<i class="az-cb-cnt">'+c.count+'</i>');
-      b.setAttribute('aria-label',i.name+(c.count>1?', количество '+c.count:'')+(i.questItem?', предмет задания':''));b.setAttribute('aria-pressed',String(!!item&&!sel.key&&item.id===i.id));
-      b.onclick=()=>{state.sel=state.sel&&state.sel.id===i.id&&!state.sel.key?null:{id:i.id};rerender();};cb.append(b);
-    });
-    cb.style.setProperty('--cf-border','url('+F.itemBorder+')');
+      b.setAttribute('aria-pressed',String(!!item&&!sel.key&&item.id===i.id));
+      b.onclick=()=>{state.sel=state.sel&&state.sel.id===i.id&&!state.sel.key?null:{id:i.id};rerender();};
+    }));
     /* подсказка */
     if(sel&&(item||sel.slot)){
       const tip=document.createElement('div');tip.className='az-cf-tip';tip.setAttribute('role','dialog');

@@ -145,7 +145,7 @@
       const add = mageNum(ai, mageRank(ai, 'arcint').int);
       st.heroes.forEach(function (x) {
         if (x.pet || x.dummy || !x.classic || !x.classic.stats) return; /* весь отряд, как в Classic; у героев без маны интеллект ничего не меняет */
-        mageAddInt(x, add);
+        mageAddInt(x, overScroll(x, 'int', add));
         x.effects.push({ kind: 'arcint', turns: 999, permanent: true, src: ai.id, name: SKILLS.arcint.name, icon: SKILLS.arcint.icon, amt: add, desc: '+' + add + ' к интеллекту' });
       });
     }

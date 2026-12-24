@@ -71,8 +71,16 @@ AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (o
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
 # bag as items and can be sold (owner 2026-12-11).
 LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)'}
-# «Восполнение 70 в 90 ед. здоровья», «… ед. здоровья и 1 в 1500 ед. маны» — the numbers of a potion
+# Consumables of the slots (STAT-01 Э9, owner 2026-12-12 and 2026-12-24): the numbers come from the Classic text of the item.
+# potion — «Восполнение 70 в 90 ед. здоровья»; buff — scrolls, elixirs and food with «сытость»; use — an item thrown or rubbed on in the battle.
 POTION_NUMBERS = re.compile(r'(\d+) в (\d+) ед\. (здоровья|маны)')
+BUFF_STATS = (('str', r'\bсил[ыу]'), ('agi', r'ловкост'), ('sta', r'выносливост'), ('int', r'интеллект'), ('spi', r'\bдуха?\b'), ('armor', r'Улучшение брони'))
+ITEM_USES = (('haste', r'Повышение скорости атаки на (\d+)%\. Время действия – (\d+) сек', ('pct', 'secs')),
+             ('bomb', r'(\d+) в (\d+) ед\. урона от огня единовременно и (\d+) ед\. урона от огня в течение (\d+) сек', ('min', 'max', 'dot', 'secs')),
+             ('blur', r'Снижение на (\d+)% вероятности цели нанести точный удар на (\d+) сек', ('pct', 'secs')),
+             ('acid', r'Ослабляет броню на (\d+) ед\. на (\d+) сек', ('armor', 'secs')))
+# Classic charges of an item, one is spent per use (item_template 1.12, Wowhead Classic «10 Charges»)
+ITEM_CHARGES = {1191: 10}
 LOOT_SLOTS = {'head': 'Голова', 'neck': 'Шея', 'shoulder': 'Плечи', 'back': 'Спина', 'chest': 'Грудь', 'wrist': 'Запястья', 'hands': 'Кисти рук',
               'waist': 'Пояс', 'legs': 'Ноги', 'feet': 'Ступни', 'finger': 'Палец', 'trinket': 'Аксессуар', 'mainhand': 'Правая рука',
               'offhand': 'Левая рука', 'ranged': 'Дальний бой'}
@@ -339,9 +347,38 @@ def loot_kind(it):
         return 'potion'
     if 'встать с места' in use or 'встает с места' in use:
         return 'food'
-    if re.match(r'(Повышение|Усиление)', use) or it['name'].startswith(('Свиток', 'Эликсир')):
+    if re.match(r'(Повышение|Усиление)', use) or it['name'].startswith(('Свиток', 'Охранный свиток', 'Эликсир')):
         return 'buff'
     return 'misc'
+
+
+def consumable(iid, it, kind):
+    """What the item does in a consumable slot of the hero, or None: such an item stays a thing of the bag."""
+    text = ' '.join(e['text'] for e in it.get('effects', []) if e['kind'] == 'use')
+    if kind == 'potion':
+        out = {'type': 'potion'}
+        out.update({{'здоровья': 'health', 'маны': 'mana'}[what]: [int(a), int(b)] for a, b, what in POTION_NUMBERS.findall(text)})
+        if len(out) == 1:
+            raise ValueError(f'potion {iid}: no numbers in «{text}»')
+        return out
+    if kind == 'food':
+        fed = re.search(r'насыщается и его выносливость и дух повышаются на (\d+)', text)
+        return {'type': 'buff', 'group': 'food', 'stats': {'sta': int(fed[1]), 'spi': int(fed[1])}} if fed else None
+    if kind == 'buff' and it['name'].startswith(('Свиток', 'Охранный свиток')) or kind == 'buff' and 'эликсир' in it['name'].lower():
+        amount = re.search(r'на (\d+) ед', text)
+        stats = {k: int(amount[1]) for k, pattern in BUFF_STATS if amount and re.search(pattern, text)}
+        if not stats:
+            raise ValueError(f'scroll or elixir {iid}: no numbers in «{text}»')
+        return {'type': 'buff', 'group': 'elixir' if 'эликсир' in it['name'].lower() else 'scroll:' + next(iter(stats)), 'stats': stats}
+    for effect, pattern, fields in ITEM_USES:
+        m = re.search(pattern, text)
+        if m:
+            cd = re.search(r'\((\d+) Мин Восстановление\)', text)
+            out = {'type': 'use', 'effect': effect, **{f: int(v) for f, v in zip(fields, m.groups())}, 'cd': int(cd[1]) * 60}
+            if iid in ITEM_CHARGES:
+                out['charges'] = ITEM_CHARGES[iid]
+            return out
+    return None
 
 
 def loot_item(iid, it):
@@ -371,11 +408,9 @@ def loot_item(iid, it):
                      ('effects', 'effects'), ('flavor', 'flavor'), ('stack', 'stack'), ('bagSlots', 'bagSlots'), ('classes', 'classes')):
         if it.get(src) not in (None, 0, '', [], {}):
             d[dst] = it[src]
-    if kind == 'potion':
-        use = ' '.join(e['text'] for e in it['effects'] if e['kind'] == 'use')
-        d['potion'] = {{'здоровья': 'health', 'маны': 'mana'}[what]: [int(a), int(b)] for a, b, what in POTION_NUMBERS.findall(use)}
-        if not d['potion']:
-            raise ValueError(f'potion {iid}: no numbers in «{use}»')
+    use = consumable(iid, it, kind)
+    if use:
+        d['consumable'] = use
     d['price'] = it.get('sellPrice', 0)
     return d
 

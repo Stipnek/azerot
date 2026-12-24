@@ -102,6 +102,7 @@
     return out;
   }
   function cardEffIcon(f) {
+    const own = f.item && consumableItem(f.item); if (own) return '<img src="' + esc(azItemIconSrc(own.icon)) + '" alt="" decoding="async">'; /* вещь из ячейки (184) */
     const ck = creatureSpellKey(f); if (ck) return wowIcon({ name: f.name, icon: f.icon, azIconKey: ck });
     if (!cardEffIcons) {
       cardEffIcons = {};

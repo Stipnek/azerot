@@ -322,6 +322,20 @@
   "wyvern": {"spell":19386,"sounds":{"missile":[569781]}}
  },
  "silent": ["feign", "frosttrap", "premeditation"],
+ "items": {
+  "118": {"spell":439,"sounds":{"cast":[567492],"impact":[569570]}},
+  "858": {"spell":440,"sounds":{"cast":[567492],"impact":[569570]}},
+  "929": {"spell":441,"sounds":{"cast":[567492],"impact":[569570]}},
+  "1710": {"spell":2024,"sounds":{"cast":[567492],"impact":[569570]}},
+  "2455": {"spell":437,"sounds":{"cast":[567492],"impact":[569570]}},
+  "3385": {"spell":438,"sounds":{"cast":[567492],"impact":[569570]}},
+  "3827": {"spell":2023,"sounds":{"cast":[567492],"impact":[569570]}},
+  "9144": {"spell":11387,"sounds":{"cast":[567492],"impact":[569570]}},
+  "1127": {"spell":2120,"sounds":{"area":[568641],"precast":[569045],"cast":[569764],"aura":[569366],"channel":[569045]}},
+  "1322": {"spell":7396,"sounds":{"cast":[567492]}},
+  "1191": {"spell":5917,"sounds":{"precast":[569424],"cast":[569766],"aura":[569407]}},
+  "1434": {"spell":13424,"sounds":{"precast":[568291],"cast":[569767],"impact":[569254]}}
+ },
  "creatures": {
   "122": {"precast":[568119],"cast":[569378],"aura":[568741]},
   "547": {"precast":[568291],"cast":[569767],"impact":[568917]},
