@@ -243,11 +243,15 @@ def run_case(browser,label,options,cls):
 
 def both_viewports():
     """Without NEUTRAL_VIEWPORT: desktop and mobile at once, each its own process, browser and server."""
-    procs=[subprocess.Popen([sys.executable,__file__],env={**os.environ,'NEUTRAL_VIEWPORT':v},stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True) for v in ('desktop','mobile')]
+    ROOT.mkdir(parents=True,exist_ok=True)
+    logs={v:ROOT/f'output-{v}.txt' for v in ('desktop','mobile')}  # files, not pipes: a pipe nobody reads yet fills up and the test dies on print
+    procs={}
+    for v,log in logs.items():
+        with log.open('w',encoding='utf-8') as out: procs[v]=subprocess.Popen([sys.executable,__file__],env={**os.environ,'NEUTRAL_VIEWPORT':v},stdout=out,stderr=subprocess.STDOUT)
     failed=False
-    for proc in procs:
-        print(proc.communicate()[0],end='',flush=True)
-        failed=failed or proc.returncode!=0
+    for v,proc in procs.items():
+        failed=proc.wait()!=0 or failed
+        print(logs[v].read_text(encoding='utf-8'),end='',flush=True)
     sys.exit(1 if failed else 0)
 
 
