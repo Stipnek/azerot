@@ -20,6 +20,7 @@
 | `ar_princess` | The Princess Trapped | 37 | 30 | — | None |
 | `ar_stones` | Stones of Binding | 38 | 30 | ar_princess | None |
 | `ar_agate` | Trelane's Defenses (Classic) | 39 | 30 | ar_wand | None |
+| `ar_attack` | Attack on the Tower (Classic) | 39 | 30 | ar_enchant | None |
 | `ar_enchant` | An Apprentice's Enchantment | 39 | 30 | ar_agate | None |
 | `ar_marez` | Wanted! Marez Cowl | 39 | 30 | — | None |
 | `ar_wand` | Wand over Fist (Classic) | 39 | 30 | ar_gold | None |
@@ -47,7 +48,7 @@
 | The Princess Trapped (642) | 37 | в игре | `ar_princess` |  |
 | Stones of Binding (651) | 38 | в игре | `ar_stones` |  |
 | An Apprentice's Enchantment (695) | 39 | в игре | `ar_enchant` |  |
-| Attack on the Tower (Classic) (696) | 39 | позже | — | сундуки в башне под охраной элитных огров: точек сбора с элитной охраной и отрядом в квестовой машине нет |
+| Attack on the Tower (Classic) (696) | 39 | в игре | `ar_attack` |  |
 | Malin's Request (2) (697) | 39 | не нужен | — | выдается или сдается в Штормграде — беготня по столице |
 | Trelane's Defenses (Classic) (694) | 39 | в игре | `ar_agate` |  |
 | Wand over Fist (Classic) (693) | 39 | в игре | `ar_wand` |  |
@@ -76,4 +77,4 @@
 | Control Five Bases (8115) | 60 | не нужен | — | поле боя Низина Арати (PvP) |
 | Control Four Bases (8114) | 60 | не нужен | — | поле боя Низина Арати (PvP) |
 
-Итого: не нужен 17, в игре 17, позже 6.
+Итого: не нужен 17, в игре 18, позже 5.

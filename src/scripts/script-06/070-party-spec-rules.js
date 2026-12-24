@@ -1,6 +1,6 @@
   function maxSize() { return S.pick ? encOf(S.enc).size : 5; }
   function isHealerKey(k) { const c = B.CLASSES[clsOf(k)], sp = c && c.specs[specKey(k)]; return !!sp && sp.role === 'heal'; }
-  function battleParty() { if (S.polyOn) return S.polyCfg && S.polyCfg.mode === 'heal' ? S.party.filter(isHealerKey) : S.party; return (S.amb || encOf(S.enc).size === 1) && S.main ? [S.hero ? 'me' : S.main] : S.party; }
+  function battleParty() { if (S.polyOn) return S.polyCfg && S.polyCfg.mode === 'heal' ? S.party.filter(isHealerKey) : S.party; return (S.amb ? !S.amb.group : encOf(S.enc).size === 1) && S.main ? [S.hero ? 'me' : S.main] : S.party; }
   function hLevel(k) { return S.hero && S.hero.hxp ? B.levelOf(S.hero.hxp[k] || 0) : S.level; }
   const SPEC_LEVEL = 10; /* шаг 3б (владелец 2026-12-03): спек и таланты с 10 в обоих режимах (D2) */
   const PET_SELECTION_LEVEL = 10;

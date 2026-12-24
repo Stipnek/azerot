@@ -12992,6 +12992,42 @@
    ],
    "weapon": true
   },
+  "2571": {
+   "name": "Boulderfist Lord",
+   "unitClass": 1,
+   "spellListId": 25710,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 8258,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 0,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 242,
+     "delayRepeatMax": 250,
+     "scriptId": 0
+    },
+    {
+     "spellId": 4955,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 11,
+     "delayInitialMax": 17,
+     "delayRepeatMin": 21,
+     "delayRepeatMax": 37,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
+   "weapon": true
+  },
   "2572": {
    "name": "Drywhisker Kobold",
    "unitClass": 1,

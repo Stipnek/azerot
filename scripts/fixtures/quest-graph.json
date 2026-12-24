@@ -2923,6 +2923,15 @@
    "goals": []
   },
   {
+   "k": "ar_attack",
+   "z": "arathi",
+   "need": [
+    "ar_enchant"
+   ],
+   "minLevel": 30,
+   "goals": []
+  },
+  {
    "k": "ar_plague1",
    "z": "arathi",
    "need": [],

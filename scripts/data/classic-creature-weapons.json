@@ -25,6 +25,7 @@
   "ar_highwayman": {"main": "dagger"},
   "ar_jorell": {"main": "mace"},
   "ar_kobold": {"main": "dagger"},
+  "ar_lord": {"main": "mace2h"},
   "ar_magus": {"main": "staff"},
   "ar_mauler": {"main": "mace", "off": "mace"},
   "ar_mercenary": {"main": "sword", "off": "sword"},

@@ -199,6 +199,19 @@
    "tip": "Групповой: огры Стромгарда — элита.",
    "type": "group"
   },
+  "ar_attack": {
+   "classicXp": 3000,
+   "elite": true,
+   "enemies": [],
+   "level": 39,
+   "name": "Атака на башню",
+   "place": "Башня Аратора",
+   "size": 3,
+   "text": "В сундуках башни лежат талисман, сфера и угольный агат Трелана. Скуэрто просит вынести их: башню заняли огры Тяжелого Кулака, и сундуки они стерегут.",
+   "tip": "Групповой: огры в башне — элита.",
+   "type": "talk",
+   "verb": "Искать"
+  },
   "ar_badges": {
    "classicXp": 3550,
    "elite": true,
@@ -319,7 +332,7 @@
    "type": "group"
   },
   "ar_landho": {
-   "classicXp": 700,
+   "classicXp": 690,
    "enemies": [],
    "level": 35,
    "name": "Эй, там!",
@@ -10118,6 +10131,23 @@
     "ar_agate"
    ],
    "npc": "Ученик Кретьен",
+   "t": "ar_refuge"
+  },
+  {
+   "d": "ar_tower",
+   "e": "ar_refuge",
+   "englishName": "Attack on the Tower",
+   "gather": {
+    "count": 3,
+    "originalCount": 3
+   },
+   "goals": [],
+   "k": "ar_attack",
+   "minLevel": 30,
+   "need": [
+    "ar_enchant"
+   ],
+   "npc": "Скуэрто",
    "t": "ar_refuge"
   },
   {
