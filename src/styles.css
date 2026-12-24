@@ -64,7 +64,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-card:disabled { cursor: default; opacity: .6; }
 /* .ui-title — табличка с названием на верхней рамке окна; .ui-line — узор между частями окна; .ui-slot — ячейка вещи (.empty — пустая);
    .ui-item — вещь строкой: ячейка и имя на плашке, тап раскрывает свойства; .ui-items — список таких строк. */
-.ui-win > .ui-title { position: absolute; z-index: 2; left: 50%; top: -23px; transform: translateX(-50%); min-width: 150px; height: 40px; margin: 0; padding: 0 6px; border: solid transparent; border-width: 0 12px; border-image: var(--ui-plate) 0 14 fill / 0 14px / 0 stretch; font-size: 22px; line-height: 35px; text-align: center; white-space: nowrap; }
+.ui-win > .ui-title { position: absolute; z-index: 2; left: 50%; top: -28px; transform: translateX(-50%); min-width: 150px; height: 40px; margin: 0; padding: 0 6px; border: solid transparent; border-width: 0 12px; border-image: var(--ui-plate) 0 14 fill / 0 14px / 0 stretch; font-size: 20px; line-height: 41px; text-align: center; white-space: nowrap; }
 .ui-line { height: 18px; margin: 12px 0 4px; background: var(--ui-line) 50% / 209px 18px no-repeat; }
 .ui-slot { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: #000; color: #fff; font: 400 15px/1 var(--ui-text); }
 .ui-slot::after { content: ''; position: absolute; left: -37.84%; top: -37.84%; width: 172.97%; height: 172.97%; background: var(--ui-slot) 0 0 / 100% 100% no-repeat; pointer-events: none; }
@@ -73,7 +73,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-slot > small { position: absolute; right: 2px; bottom: 2px; z-index: 1; font: 700 13px/1 var(--ui-text); text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
 .ui-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(156px, 50% - 4px), 1fr)); grid-auto-flow: dense; gap: 6px 8px; padding: 2px; }
 .ui-item > summary { display: flex; align-items: stretch; gap: 5px; min-height: 44px; list-style: none; cursor: pointer; } .ui-item > summary::-webkit-details-marker { display: none; }
-.ui-item > summary > .ui-slot { align-self: center; } .ui-item > summary > b { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; border: 5px solid transparent; border-image: var(--ui-item-name) 7 fill / 7px / 0 stretch; font-size: 13.5px; line-height: 1.12; text-align: left; overflow-wrap: break-word; hyphens: auto; }
+.ui-item > summary > .ui-slot { align-self: center; } .ui-item > summary > b { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; border: 5px solid transparent; border-image: var(--ui-item-name) 7 fill / 7px / 0 stretch; font-size: 13.5px; line-height: 1.12; text-align: left; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 10; }
 .ui-item > p { margin: 3px 0 4px 2px; font-size: 13px; line-height: 1.35; } .ui-item[open] { grid-column: 1 / -1; }
 :is(.ui-win, .ui-panel, .box) :is(h2, h3, .sect) { font-family: var(--ui-title); font-weight: 400; color: var(--ui-gold); text-shadow: 1px 1px 1px #000; }
 input[type="checkbox"] { appearance: none; flex: none; width: 26px; height: 24px; margin: 0; background: var(--ui-check) 50% / 100% 100% no-repeat; cursor: pointer; }
@@ -344,7 +344,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .ab.used { border-color: #ffd75e; box-shadow: 0 0 calc(1.4 * var(--u)) #ffd75e; }
 
 /* Итоги боя (resultShow, script-06/210): середина прокручивается, кнопки всегда внизу, главная — последняя и крупная. */
-.res { position: absolute; z-index: 14; left: 50%; top: calc(50% + 11px + env(safe-area-inset-top, 0px) / 2); transform: translate(-50%, -50%); width: min(100% - 12px, 460px); max-height: calc(100% - 38px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; padding: 20px 2px 2px; font-size: 15px; line-height: 1.35; text-align: center; }
+.res { position: absolute; z-index: 14; left: 50%; top: calc(50% + 14px + env(safe-area-inset-top, 0px) / 2); transform: translate(-50%, -50%); width: min(100% - 12px, 460px); max-height: calc(100% - 42px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; padding: 14px 2px 2px; font-size: 15px; line-height: 1.35; text-align: center; }
 #stage:has(> #result:not([hidden]))::after { content: ''; position: absolute; inset: 0; z-index: 13; background: #000a; pointer-events: none; }
 .res-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 4px 2px; }
 .res-body p { margin: 4px 0; } .res h3 { font-size: 20px; line-height: 1.15; margin: 10px 0 4px; } .res .ui-line + h3 { font-size: 23px; margin-top: 0; }
