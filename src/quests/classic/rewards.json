@@ -1,6 +1,6 @@
 {
  "source": "warcraft.wiki.gg quest and item pages; nether.wowhead.com Classic tooltips (ruRU, enUS)",
- "retrieved": "2026-12-11",
+ "retrieved": "2026-12-24",
  "quests": {
   "5": {
    "title": "Jitters' Growling Gut"
@@ -798,6 +798,9 @@
   "160": {
    "title": "Note to the Mayor (Classic)"
   },
+  "161": {
+   "title": "A Dark Threat Looms (3)"
+  },
   "163": {
    "title": "Raven Hill (quest)"
   },
@@ -870,6 +873,9 @@
     ]
    ]
   },
+  "199": {
+   "title": "A Dark Threat Looms (2)"
+  },
   "214": {
    "title": "Red Silk Bandanas",
    "choice": [
@@ -882,6 +888,14 @@
      "title": "Monastic Hammer",
      "why": "Season of Discovery (Forever)"
     }
+   ]
+  },
+  "217": {
+   "title": "In Defense of the King's Lands (Classic 4)",
+   "choice": [
+    1436,
+    6187,
+    1832
    ]
   },
   "219": {
@@ -909,6 +923,21 @@
      5244,
      1
     ]
+   ]
+  },
+  "224": {
+   "title": "In Defense of the King's Lands (Classic)",
+   "fixed": [
+    [
+     414,
+     5
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Cheese Knife",
+     "why": "Season of Discovery (Forever)"
+    }
    ]
   },
   "225": {
@@ -961,6 +990,15 @@
     }
    ]
   },
+  "237": {
+   "title": "In Defense of the King's Lands (Classic 2)",
+   "fixed": [
+    [
+     858,
+     3
+    ]
+   ]
+  },
   "239": {
    "title": "Westbrook Garrison Needs Help!",
    "dropped": [
@@ -1010,6 +1048,9 @@
     }
    ]
   },
+  "250": {
+   "title": "A Dark Threat Looms"
+  },
   "251": {
    "title": "Translate Abercrombie's Note"
   },
@@ -1035,8 +1076,39 @@
     }
    ]
   },
+  "255": {
+   "title": "Mercenaries"
+  },
+  "256": {
+   "title": "WANTED: Chok'sul",
+   "choice": [
+    6189,
+    6191
+   ],
+   "fixed": [
+    [
+     1449,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Loch Walkers",
+     "why": "Season of Discovery (Forever)"
+    }
+   ]
+  },
   "262": {
    "title": "The Shadowy Figure"
+  },
+  "263": {
+   "title": "In Defense of the King's Lands (Classic 3)",
+   "fixed": [
+    [
+     2863,
+     3
+    ]
+   ]
   },
   "265": {
    "title": "The Shadowy Search Continues"
@@ -1044,8 +1116,20 @@
   "266": {
    "title": "Inquire at the Inn"
   },
+  "267": {
+   "title": "The Trogg Threat (Classic)"
+  },
   "268": {
    "title": "Return to Sven"
+  },
+  "271": {
+   "title": "Vyrin's Revenge"
+  },
+  "273": {
+   "title": "Resupplying the Excavation (Classic)"
+  },
+  "274": {
+   "title": "A Dark Threat Looms (4)"
   },
   "275": {
    "title": "Blisters on The Land",
@@ -1066,6 +1150,9 @@
      10
     ]
    ]
+  },
+  "278": {
+   "title": "A Dark Threat Looms (5)"
   },
   "279": {
    "title": "Claws from the Deep",
@@ -1102,6 +1189,9 @@
     }
    ]
   },
+  "280": {
+   "title": "A Dark Threat Looms (6)"
+  },
   "281": {
    "title": "Reclaiming Goods",
    "fixed": [
@@ -1109,6 +1199,13 @@
      929,
      5
     ]
+   ]
+  },
+  "283": {
+   "title": "A Dark Threat Looms (7)",
+   "choice": [
+    2907,
+    2908
    ]
   },
   "284": {
@@ -1183,6 +1280,39 @@
     }
    ]
   },
+  "297": {
+   "title": "Gathering Idols",
+   "choice": [
+    5241,
+    6186,
+    3154
+   ],
+   "dropped": [
+    {
+     "title": "Thelsamar Breastplate",
+     "id": 58999,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Trogg Kickers",
+     "id": 58998,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Carved Stone Mace",
+     "id": 58997,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Trogg Stompers",
+     "id": 131628,
+     "why": "not in Wowhead Classic (retail reward)"
+    }
+   ]
+  },
+  "298": {
+   "title": "Excavation Progress Report"
+  },
   "299": {
    "title": "Uncovering the Past",
    "fixed": [
@@ -1213,6 +1343,21 @@
   },
   "306": {
    "title": "In Search of The Excavation Team (2)"
+  },
+  "307": {
+   "title": "Filthy Paws (Classic)",
+   "choice": [
+    3160,
+    3161,
+    3166
+   ]
+  },
+  "309": {
+   "title": "Protecting the Shipment (Classic)",
+   "choice": [
+    3217,
+    6188
+   ]
   },
   "321": {
    "title": "Lightforge Iron (quest)",
@@ -1247,11 +1392,50 @@
     }
    ]
   },
+  "385": {
+   "title": "Crocolisk Hunting",
+   "fixed": [
+    [
+     2240,
+     1
+    ],
+    [
+     3678,
+     1
+    ]
+   ]
+  },
   "401": {
    "title": "Wait for Sirra to Finish"
   },
+  "416": {
+   "title": "Rat Catching",
+   "choice": [
+    3158,
+    860
+   ]
+  },
+  "418": {
+   "title": "Thelsamar Blood Sausages (Classic)",
+   "fixed": [
+    [
+     3220,
+     5
+    ],
+    [
+     3679,
+     1
+    ]
+   ]
+  },
+  "436": {
+   "title": "Ironband's Excavation"
+  },
   "453": {
    "title": "Finding the Shadowy Figure"
+  },
+  "454": {
+   "title": "After the Ambush"
   },
   "455": {
    "title": "The Algaz Gauntlet"
@@ -1264,6 +1448,9 @@
   },
   "465": {
    "title": "Nek'rosh's Gambit"
+  },
+  "468": {
+   "title": "Report to Mountaineer Rockgar"
   },
   "469": {
    "title": "Daily Delivery"
@@ -1350,6 +1537,63 @@
   "523": {
    "title": "Baron's Demise"
   },
+  "531": {
+   "title": "Vyrin's Revenge (2)",
+   "choice": [
+    3574,
+    3573
+   ],
+   "dropped": [
+    {
+     "title": "Swiftwind Blade",
+     "id": 59010,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "One Hand",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Sword",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Vyrin's Belt",
+     "id": 59009,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Waist",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Leather",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Unsanitary Gloves",
+     "id": 59008,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Hands",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Cloth",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Vyrin's Waistband",
+     "id": 131633,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Mail",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
   "536": {
    "title": "Down the Coast"
   },
@@ -1427,6 +1671,18 @@
   },
   "783": {
    "title": "A Threat Within"
+  },
+  "1339": {
+   "title": "Mountaineer Stormpike's Task"
+  },
+  "2038": {
+   "title": "Bingles' Missing Supplies",
+   "fixed": [
+    [
+     12522,
+     1
+    ]
+   ]
   },
   "2158": {
    "title": "Rest and Relaxation",
@@ -1539,6 +1795,21 @@
    "sellPrice": 1,
    "englishName": "Refreshing Spring Water"
   },
+  "414": {
+   "name": "Даларанский острый сыр",
+   "quality": 1,
+   "icon": "inv_misc_food_39",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 243.6 ед. здоровья за 21 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 6,
+   "englishName": "Dalaran Sharp"
+  },
   "422": {
    "name": "Дворфийский мягкий сыр",
    "quality": 1,
@@ -1629,6 +1900,18 @@
    "stack": 5,
    "sellPrice": 25,
    "englishName": "Lesser Healing Potion"
+  },
+  "860": {
+   "name": "Сапоги кавалериста",
+   "quality": 1,
+   "icon": "inv_boots_05",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 16,
+   "bind": "pickup",
+   "sellPrice": 89,
+   "englishName": "Cavalier's Boots"
   },
   "929": {
    "name": "Лечебное зелье",
@@ -2092,6 +2375,33 @@
    "sellPrice": 43,
    "englishName": "Glowing Wax Stick"
   },
+  "1436": {
+   "name": "Брюки первопроходца",
+   "quality": 2,
+   "icon": "inv_pants_05",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 64,
+   "agility": 3,
+   "strength": 3,
+   "bind": "pickup",
+   "sellPrice": 458,
+   "englishName": "Frontier Britches"
+  },
+  "1449": {
+   "name": "Малое кольцо Благословения",
+   "quality": 2,
+   "icon": "inv_jewelry_ring_13",
+   "invType": "finger",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "intellect": 2,
+   "spirit": 4,
+   "bind": "pickup",
+   "sellPrice": 1875,
+   "englishName": "Minor Channeling Ring"
+  },
   "1479": {
    "name": "Жаропрочные полуперчатки Салмы",
    "quality": 1,
@@ -2197,6 +2507,21 @@
    "bagSlots": 10,
    "sellPrice": 500,
    "englishName": "Gunnysack of the Night Watch"
+  },
+  "1832": {
+   "name": "Счастливые брюки",
+   "quality": 2,
+   "icon": "inv_pants_06",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 27,
+   "agility": 2,
+   "spirit": 3,
+   "stamina": 2,
+   "bind": "pickup",
+   "sellPrice": 362,
+   "englishName": "Lucky Trousers"
   },
   "2041": {
    "name": "Мундир Западного Края",
@@ -2380,6 +2705,16 @@
    "sellPrice": 60,
    "englishName": "Urchin's Pants"
   },
+  "2240": {
+   "name": "Рваная накидка",
+   "quality": 1,
+   "icon": "inv_misc_cape_01",
+   "invType": "back",
+   "armor": 13,
+   "bind": "pickup",
+   "sellPrice": 151,
+   "englishName": "Rugged Cape"
+  },
   "2263": {
    "name": "Растительный клинок",
    "quality": 2,
@@ -2559,6 +2894,21 @@
    "sellPrice": 100,
    "englishName": "Silver Bar"
   },
+  "2863": {
+   "name": "Зернистое точило",
+   "quality": 1,
+   "icon": "inv_stone_sharpeningstone_02",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Увеличение урона, наносимого при использовании острого оружия, на 3 ед. на 30 мин."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 10,
+   "englishName": "Coarse Sharpening Stone"
+  },
   "2902": {
    "name": "Плащ веры",
    "quality": 2,
@@ -2570,6 +2920,45 @@
    "bind": "pickup",
    "sellPrice": 1305,
    "englishName": "Cloak of the Faith"
+  },
+  "2907": {
+   "name": "Дворфийский двуручный дровокол",
+   "quality": 2,
+   "icon": "inv_throwingaxe_01",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "axe2h",
+   "dmg": [
+    34,
+    52
+   ],
+   "speed": 3.3,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Двуручные топоры +2."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 1755,
+   "englishName": "Dwarven Tree Chopper"
+  },
+  "2908": {
+   "name": "Клинок-шип",
+   "quality": 2,
+   "icon": "inv_weapon_shortblade_15",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "agility": 3,
+   "dmg": [
+    11,
+    21
+   ],
+   "speed": 1.6,
+   "bind": "pickup",
+   "sellPrice": 1409,
+   "englishName": "Thornblade"
   },
   "2910": {
    "name": "Золотые сапоги народного ополчения",
@@ -2662,6 +3051,74 @@
    "sellPrice": 11,
    "englishName": "Ensign Cloak"
   },
+  "3154": {
+   "name": "Телсамарский топор",
+   "quality": 2,
+   "icon": "inv_axe_11",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "axe",
+   "agility": 2,
+   "dmg": [
+    13,
+    25
+   ],
+   "speed": 2.1,
+   "bind": "pickup",
+   "sellPrice": 1094,
+   "englishName": "Thelsamar Axe"
+  },
+  "3158": {
+   "name": "Обгоревшие наручи из шкуры",
+   "quality": 1,
+   "icon": "inv_bracer_08",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 26,
+   "bind": "pickup",
+   "sellPrice": 60,
+   "englishName": "Burnt Hide Bracers"
+  },
+  "3160": {
+   "name": "Железный кулачный щит",
+   "quality": 2,
+   "icon": "inv_shield_10",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 328,
+   "spirit": 2,
+   "bind": "pickup",
+   "sellPrice": 470,
+   "englishName": "Ironplate Buckler"
+  },
+  "3161": {
+   "name": "Одеяние Хранителя",
+   "quality": 2,
+   "icon": "inv_chest_cloth_21",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 28,
+   "stamina": 4,
+   "bind": "pickup",
+   "sellPrice": 294,
+   "englishName": "Robe of the Keeper"
+  },
+  "3166": {
+   "name": "Кольчуга железного Сердца",
+   "quality": 2,
+   "icon": "inv_chest_chain",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 144,
+   "stamina": 4,
+   "bind": "pickup",
+   "sellPrice": 407,
+   "englishName": "Ironheart Chain"
+  },
   "3209": {
    "name": "Древний боевой меч",
    "quality": 2,
@@ -2679,6 +3136,35 @@
    "bind": "pickup",
    "sellPrice": 6783,
    "englishName": "Ancient War Sword"
+  },
+  "3217": {
+   "name": "Пояс старшины",
+   "quality": 2,
+   "icon": "inv_belt_23",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 16,
+   "spirit": 2,
+   "stamina": 2,
+   "bind": "pickup",
+   "sellPrice": 134,
+   "englishName": "Foreman Belt"
+  },
+  "3220": {
+   "name": "Кровяная колбаса",
+   "quality": 1,
+   "icon": "inv_misc_food_49",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 243.6 ед. здоровья за 21 сек. Действие прерывается, если встать с места. По истечении 10 сек. персонаж насыщается и его выносливость и дух повышаются на 4 на 15 мин."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 40,
+   "englishName": "Blood Sausage"
   },
   "3342": {
    "name": "Рубашка капитана Сандерса",
@@ -2869,6 +3355,38 @@
    "sellPrice": 922,
    "englishName": "Dwarven Fishing Pole"
   },
+  "3573": {
+   "name": "Охотничий колчан",
+   "quality": 1,
+   "icon": "inv_misc_quiver_03",
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение скорости дальней атаки на 10%."
+    }
+   ],
+   "bind": "pickup",
+   "invType": "quiver",
+   "bagSlots": 10,
+   "sellPrice": 212,
+   "englishName": "Hunting Quiver"
+  },
+  "3574": {
+   "name": "Охотничья сумка для боеприпасов",
+   "quality": 1,
+   "icon": "inv_misc_ammo_bullet_01",
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение скорости дальней атаки на 10%."
+    }
+   ],
+   "bind": "pickup",
+   "invType": "pouch",
+   "bagSlots": 10,
+   "sellPrice": 212,
+   "englishName": "Hunting Ammo Sack"
+  },
   "3578": {
    "name": "Штаны жнеца",
    "quality": 2,
@@ -2929,6 +3447,44 @@
    "stack": 20,
    "sellPrice": 125,
    "englishName": "Murloc Fin Soup"
+  },
+  "3678": {
+   "name": "Рецепт: стейк из кроколиска",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Обучение приготовлению стейка из кроколиска."
+    },
+    {
+     "kind": "use",
+     "text": "Восполняет 243.6 ед. здоровья за 21 сек. Действие прерывается, если встать с места. По истечении 10 сек. персонаж насыщается и его выносливость и дух повышаются на 4 на 15 мин."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 100,
+   "englishName": "Recipe: Crocolisk Steak"
+  },
+  "3679": {
+   "name": "Рецепт: кровяная колбаса",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Обучение приготовлению кровяной колбасы."
+    },
+    {
+     "kind": "use",
+     "text": "Восполняет 243.6 ед. здоровья за 21 сек. Действие прерывается, если встать с места. По истечении 10 сек. персонаж насыщается и его выносливость и дух повышаются на 4 на 15 мин."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 100,
+   "englishName": "Recipe: Blood Sausage"
   },
   "3680": {
    "name": "Рецепт: суп из плавников мурлока",
@@ -3251,6 +3807,22 @@
    "sellPrice": 1244,
    "englishName": "Torchlight Wand"
   },
+  "5241": {
+   "name": "Дворфийская спичка",
+   "quality": 2,
+   "icon": "inv_staff_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    17,
+    32
+   ],
+   "speed": 1.8,
+   "bind": "pickup",
+   "sellPrice": 821,
+   "englishName": "Dwarven Flamestick"
+  },
   "5244": {
    "name": "Освященный жезл",
    "quality": 2,
@@ -3483,6 +4055,75 @@
    "sellPrice": 1278,
    "englishName": "Piercing Axe"
   },
+  "6186": {
+   "name": "Троггорез",
+   "quality": 2,
+   "icon": "inv_sword_46",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "sword2h",
+   "spirit": 5,
+   "dmg": [
+    32,
+    49
+   ],
+   "speed": 3.4,
+   "bind": "pickup",
+   "sellPrice": 1372,
+   "englishName": "Trogg Slicer"
+  },
+  "6187": {
+   "name": "Дворфийская защита",
+   "quality": 2,
+   "icon": "inv_shield_05",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 361,
+   "stamina": 3,
+   "bind": "pickup",
+   "sellPrice": 613,
+   "englishName": "Dwarven Defender"
+  },
+  "6188": {
+   "name": "Грязеступы",
+   "quality": 2,
+   "icon": "inv_boots_01",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 99,
+   "stamina": 3,
+   "bind": "pickup",
+   "sellPrice": 305,
+   "englishName": "Mud Stompers"
+  },
+  "6189": {
+   "name": "Надежные плетеные наплечники",
+   "quality": 1,
+   "icon": "inv_shoulder_05",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 128,
+   "bind": "pickup",
+   "sellPrice": 624,
+   "englishName": "Durable Chain Shoulders"
+  },
+  "6191": {
+   "name": "Сапоги Кимбры",
+   "quality": 2,
+   "icon": "inv_boots_05",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 25,
+   "agility": 4,
+   "spirit": 3,
+   "bind": "pickup",
+   "sellPrice": 615,
+   "englishName": "Kimbra Boots"
+  },
   "6194": {
    "name": "Обдирающий жнец",
    "quality": 2,
@@ -3641,6 +4282,20 @@
    "bind": "pickup",
    "sellPrice": 722,
    "englishName": "Spark of the People's Militia"
+  },
+  "12522": {
+   "name": "Полетные перчатки Бингла",
+   "quality": 2,
+   "icon": "inv_gauntlets_05",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 43,
+   "agility": 2,
+   "intellect": 2,
+   "bind": "pickup",
+   "sellPrice": 182,
+   "englishName": "Bingles' Flying Gloves"
   }
  }
 }

@@ -118,6 +118,10 @@
    "basis": "named",
    "meleeFromClassBase": "Melee damage in creature_template (193-249 at 1341 ms) is a placeholder shared by three caster bosses in MaNGOS Zero and CMaNGOS (classic-db z2815); no other source gives it (warcraft.wiki.gg lists only spells). Owner 2026-12-13: use the emulator formula for its level and class."
   },
+  "elizaGuard": {
+   "entry": 1871,
+   "basis": "named"
+  },
   "fangore": {
    "entry": 703,
    "basis": "named"
@@ -242,6 +246,114 @@
    "basis": "quest",
    "quest": 15
   },
+  "lm_bear": {
+   "entry": 1186,
+   "basis": "name"
+  },
+  "lm_boar": {
+   "entry": 1190,
+   "basis": "name"
+  },
+  "lm_bone": {
+   "entry": 1164,
+   "basis": "quest",
+   "quest": 263
+  },
+  "lm_brawler": {
+   "entry": 1207,
+   "basis": "quest",
+   "quest": 217
+  },
+  "lm_brute": {
+   "entry": 1180,
+   "basis": "quest",
+   "quest": 255
+  },
+  "lm_choksul": {
+   "entry": 1210,
+   "basis": "named"
+  },
+  "lm_croc": {
+   "entry": 1693,
+   "basis": "name"
+  },
+  "lm_digger": {
+   "entry": 1167,
+   "basis": "name"
+  },
+  "lm_enforcer": {
+   "entry": 1179,
+   "basis": "quest",
+   "quest": 255
+  },
+  "lm_geomancer": {
+   "entry": 1165,
+   "basis": "name"
+  },
+  "lm_gnasher": {
+   "entry": 1206,
+   "basis": "quest",
+   "quest": 217
+  },
+  "lm_grawmug": {
+   "entry": 1205,
+   "basis": "quest",
+   "quest": 217
+  },
+  "lm_ogre": {
+   "entry": 1178,
+   "basis": "quest",
+   "quest": 255
+  },
+  "lm_raider": {
+   "entry": 2149,
+   "basis": "name"
+  },
+  "lm_ratscout": {
+   "entry": 1173,
+   "basis": "name"
+  },
+  "lm_scout": {
+   "entry": 1162,
+   "basis": "quest",
+   "quest": 224
+  },
+  "lm_seer": {
+   "entry": 1166,
+   "basis": "quest",
+   "quest": 237
+  },
+  "lm_shaman": {
+   "entry": 1197,
+   "basis": "quest",
+   "quest": 263
+  },
+  "lm_skull": {
+   "entry": 1163,
+   "basis": "quest",
+   "quest": 237
+  },
+  "lm_sooty": {
+   "entry": 1225,
+   "basis": "named"
+  },
+  "lm_spider": {
+   "entry": 1195,
+   "basis": "name"
+  },
+  "lm_trogg": {
+   "entry": 1161,
+   "basis": "quest",
+   "quest": 224
+  },
+  "lm_vermin": {
+   "entry": 1172,
+   "basis": "name"
+  },
+  "lm_woodspider": {
+   "entry": 1185,
+   "basis": "name"
+  },
   "looter": {
    "entry": 590,
    "basis": "name-en"
@@ -258,12 +370,6 @@
   },
   "morganth": {
    "entry": 397,
-   "basis": "named"
-  },
-  "vcBlackguard": {"entry": 636, "basis": "named"},
-  "pirateCompanion": {"entry": 3450, "basis": "named"},
-  "elizaGuard": {
-   "entry": 1871,
    "basis": "named"
   },
   "morganthMinion": {
@@ -348,6 +454,10 @@
   "pirate": {
    "entry": 657,
    "basis": "name"
+  },
+  "pirateCompanion": {
+   "entry": 3450,
+   "basis": "named"
   },
   "plagueSpreader": {
    "entry": 604,
@@ -530,6 +640,10 @@
    "entry": 639,
    "basis": "named"
   },
+  "vcBlackguard": {
+   "entry": 636,
+   "basis": "named"
+  },
   "watchman": {
    "entry": 1725,
    "basis": "name-en"
@@ -542,6 +656,10 @@
    "entry": 1364,
    "basis": "named",
    "meleeFromClassBase": "Melee damage in creature_template (193-249 at 1341 ms) is a placeholder shared by three caster bosses in MaNGOS Zero and CMaNGOS (classic-db z2815); no other source gives it (warcraft.wiki.gg lists only spells). Owner 2026-12-13: use the emulator formula for its level and class."
+  },
+  "wt_balgarasVoid": {
+   "entry": 8996,
+   "basis": "named"
   },
   "wt_bluegill": {
    "entry": 1024,
@@ -681,10 +799,6 @@
   },
   "zzarcVul": {
    "entry": 300,
-   "basis": "named"
-  },
-  "wt_balgarasVoid": {
-   "entry": 8996,
    "basis": "named"
   }
  },

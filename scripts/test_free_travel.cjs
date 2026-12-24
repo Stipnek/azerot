@@ -32,5 +32,5 @@ const all=Object.keys(Z);let pairs=0;
 for(const from of all)for(const to of all){const legs=route(from,to);assert.ok(legs,from+' - '+to);let at=from;for(const l of legs){assert.equal(data.places[l.from].z,at);at=data.places[l.to].z;assert.equal(l.link.way?1:0,l.link.name?1:0);}assert.equal(at,to);assert.equal(legs.length===0,from===to);assert.equal(new Set(legs.map(l=>data.places[l.to].z)).size,legs.length,'no zone twice: '+from+' - '+to);pairs++;}
 const zonesOf=(a,b)=>Array.from(route(a,b),l=>data.places[l.to].z);
 assert.deepEqual(zonesOf('elwynn','westfall'),['westfall']);assert.deepEqual(zonesOf('westfall','redridge').length,2);
-assert.deepEqual(zonesOf('elwynn','alterac'),['wetlands_route','hillsbrad','alterac']);assert.deepEqual(zonesOf('alterac','elwynn'),['hillsbrad','wetlands_route','elwynn']);
+assert.deepEqual(zonesOf('elwynn','alterac'),['lochmodan','wetlands_route','hillsbrad','alterac']);assert.deepEqual(zonesOf('alterac','elwynn'),['hillsbrad','wetlands_route','lochmodan','elwynn']);
 console.log('Free travel tests passed: actual world-map renderer, all four implemented-zone buttons for a level-one hero with no available quests, unavailable-entry guard, actual crossZone transitions, preserved quest/XP state, no automatic map redirection; '+pairs+' zone pairs joined by road crossings.');

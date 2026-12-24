@@ -28,8 +28,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 API = 'https://warcraft.wiki.gg/api.php'
 TIP = 'https://nether.wowhead.com/classic/tooltip/item/{id}?dataEnv=4&locale={loc}'
-ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands', 'hillsbrad', 'alterac']
+ZONES = ['elwynn', 'westfall', 'loch-modan', 'redridge', 'duskwood', 'wetlands', 'hillsbrad', 'alterac']
 OUT = ROOT / 'src/quests/classic/rewards.json'
+# Quests whose wiki page lists only later (retail) rewards: the rewards of 1.12 from quest_template of the VMaNGOS database
+# (RewChoiceItemId, RewItemId; dump and migrations: scripts/build_creature_spells.py), 2026-12-24. Every other quest of Loch Modan agrees with it.
+QUEST_TEMPLATE = {
+    297: {'choice': [5241, 6186, 3154]},  # Gathering Idols
+    531: {'choice': [3574, 3573]},  # Vyrin's Revenge
+}
 NOT_ITEMS = {'xp', 'experience', 'reputation', 'money', 'copper', 'silver', 'gold', 'stormwind', 'ironforge', 'darnassus',
              'gnomeregan exiles', 'exodar'}
 
@@ -272,6 +278,21 @@ def main(argv):
     item_pages = wiki_pages([r['title'] for rs in rewards.values() for r in rs], cache, 'item')
     items, tips = {}, {}
     quests = {}
+
+    def take(iid, title):
+        if iid not in tips:
+            ru = get(TIP.format(id=iid, loc=7), cache, f'tip-{iid}-7', wiki=False)
+            en = get(TIP.format(id=iid, loc=0), cache, f'tip-{iid}-0', wiki=False) if ru and 'tooltip' in ru else None
+            tips[iid] = (ru, en)
+        ru, en = tips[iid]
+        if not ru or 'tooltip' not in ru or not ru.get('name'):
+            return False
+        if iid not in items:
+            d = parse_tooltip(ru)
+            d['englishName'] = (en or {}).get('name', title)
+            items[iid] = d
+        return True
+
     for i in ids:
         entry = {'title': snap[i]['title'], 'choice': [], 'fixed': [], 'dropped': []}
         for r in rewards[i]:
@@ -282,18 +303,9 @@ def main(argv):
             if iid is None:
                 entry['dropped'].append({'title': r['title'], 'why': why or 'no wiki item page'})
                 continue
-            if iid not in tips:
-                ru = get(TIP.format(id=iid, loc=7), cache, f'tip-{iid}-7', wiki=False)
-                en = get(TIP.format(id=iid, loc=0), cache, f'tip-{iid}-0', wiki=False) if ru and 'tooltip' in ru else None
-                tips[iid] = (ru, en)
-            ru, en = tips[iid]
-            if not ru or 'tooltip' not in ru or not ru.get('name'):
+            if not take(iid, r['title']):
                 entry['dropped'].append({'title': r['title'], 'id': iid, 'why': 'not in Wowhead Classic (retail reward)'})
                 continue
-            if iid not in items:
-                d = parse_tooltip(ru)
-                d['englishName'] = (en or {}).get('name', r['title'])
-                items[iid] = d
             if iid in entry['choice'] or any(f[0] == iid for f in entry['fixed']):
                 continue  # the same item listed twice (retail list and a «Classic only» section)
             if r['group'] == 'choice':
@@ -302,6 +314,10 @@ def main(argv):
                 entry['fixed'].append([iid, r['count']])
         if len(entry['choice']) == 1:  # a choice of one is a fixed reward
             entry['fixed'].insert(0, [entry['choice'].pop(), 1])
+        if i in QUEST_TEMPLATE:
+            entry['choice'], entry['fixed'] = QUEST_TEMPLATE[i].get('choice', []), QUEST_TEMPLATE[i].get('fixed', [])
+            if missing := [x for x in entry['choice'] + [f[0] for f in entry['fixed']] if not take(x, str(x))]:
+                raise SystemExit(f'quest {i}: items {missing} are not in Wowhead Classic')
         quests[str(i)] = {k: v for k, v in entry.items() if v or k == 'title'}
     data = {'source': 'warcraft.wiki.gg quest and item pages; nether.wowhead.com Classic tooltips (ruRU, enUS)',
             'retrieved': time.strftime('%Y-%m-%d'), 'quests': quests,

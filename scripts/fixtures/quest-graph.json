@@ -907,6 +907,348 @@
    "minLevel": 9
   },
   {
+   "k": "lm_kings1",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "lm_trogg",
+     "count": 10
+    },
+    {
+     "enemy": "lm_scout",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "lm_teeth",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "lm_trogg",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "k": "lm_kings2",
+   "z": "lochmodan",
+   "need": [
+    "lm_kings1"
+   ],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "lm_skull",
+     "count": 10
+    },
+    {
+     "enemy": "lm_seer",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "lm_kings3",
+   "z": "lochmodan",
+   "need": [
+    "lm_kings2"
+   ],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "lm_shaman",
+     "count": 10
+    },
+    {
+     "enemy": "lm_bone",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "lm_kings4",
+   "z": "lochmodan",
+   "need": [
+    "lm_kings3"
+   ],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "lm_grawmug",
+     "count": 1
+    },
+    {
+     "enemy": "lm_gnasher",
+     "count": 1
+    },
+    {
+     "enemy": "lm_brawler",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "lm_rats",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "lm_vermin",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "k": "lm_sausages",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 7,
+   "goals": [
+    {
+     "enemy": "lm_bear",
+     "count": 3
+    },
+    {
+     "enemy": "lm_boar",
+     "count": 3
+    },
+    {
+     "enemy": "lm_spider",
+     "count": 3
+    }
+   ]
+  },
+  {
+   "k": "lm_stormpike",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 9,
+   "goals": []
+  },
+  {
+   "k": "lm_paws",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 9,
+   "goals": []
+  },
+  {
+   "k": "lm_report",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "lm_resupply",
+   "z": "lochmodan",
+   "need": [
+    "lm_report"
+   ],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "lm_afterambush",
+   "z": "lochmodan",
+   "need": [
+    "lm_resupply"
+   ],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "lm_shipment",
+   "z": "lochmodan",
+   "need": [
+    "lm_afterambush"
+   ],
+   "minLevel": 10,
+   "goals": []
+  },
+  {
+   "k": "lm_crocs",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 10,
+   "goals": [
+    {
+     "enemy": "lm_croc",
+     "count": 5
+    },
+    {
+     "enemy": "lm_croc",
+     "count": 6
+    }
+   ]
+  },
+  {
+   "k": "lm_sooty",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 15,
+   "goals": [
+    {
+     "enemy": "lm_sooty",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "lm_sooty2",
+   "z": "lochmodan",
+   "need": [
+    "lm_sooty"
+   ],
+   "minLevel": 15,
+   "goals": []
+  },
+  {
+   "k": "lm_threat1",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 16,
+   "goals": []
+  },
+  {
+   "k": "lm_threat2",
+   "z": "lochmodan",
+   "need": [
+    "lm_threat1"
+   ],
+   "minLevel": 16,
+   "goals": []
+  },
+  {
+   "k": "lm_threat3",
+   "z": "wetlands_route",
+   "need": [
+    "lm_threat2"
+   ],
+   "minLevel": 16,
+   "goals": []
+  },
+  {
+   "k": "lm_threat4",
+   "z": "lochmodan",
+   "need": [
+    "lm_threat3"
+   ],
+   "minLevel": 16,
+   "goals": []
+  },
+  {
+   "k": "lm_threat5",
+   "z": "lochmodan",
+   "need": [
+    "lm_threat4"
+   ],
+   "minLevel": 16,
+   "goals": [
+    {
+     "enemy": "lm_woodspider",
+     "count": 1
+    },
+    {
+     "enemy": "lm_ogre",
+     "count": 1
+    },
+    {
+     "enemy": "lm_croc",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "lm_threat6",
+   "z": "lochmodan",
+   "need": [
+    "lm_threat5"
+   ],
+   "minLevel": 16,
+   "goals": []
+  },
+  {
+   "k": "lm_threat7",
+   "z": "lochmodan",
+   "need": [
+    "lm_threat6"
+   ],
+   "minLevel": 16,
+   "goals": []
+  },
+  {
+   "k": "lm_excavation",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 13,
+   "goals": []
+  },
+  {
+   "k": "lm_idols",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 13,
+   "goals": [
+    {
+     "enemy": "lm_digger",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "k": "lm_mercs",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 15,
+   "goals": [
+    {
+     "enemy": "lm_ogre",
+     "count": 4
+    },
+    {
+     "enemy": "lm_brute",
+     "count": 4
+    },
+    {
+     "enemy": "lm_enforcer",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "k": "lm_choksul",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 17,
+   "goals": [
+    {
+     "enemy": "lm_choksul",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "k": "lm_rockgar",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 19,
+   "goals": []
+  },
+  {
+   "k": "lm_bingles",
+   "z": "lochmodan",
+   "need": [],
+   "minLevel": 12,
+   "goals": []
+  },
+  {
    "k": "rr_gnolls",
    "z": "redridge",
    "need": [],

@@ -4,6 +4,7 @@
     elwynn: { file: 'elwynn.png', uri: '__AZEROT_WORLD_MAP_ELWYNN__', ratio: '__AZEROT_WORLD_RATIO_ELWYNN__' },
     redridge: { file: 'redridge.png', uri: '__AZEROT_WORLD_MAP_REDRIDGE__', ratio: '__AZEROT_WORLD_RATIO_REDRIDGE__' },
     westfall: { file: 'westfall.png', uri: '__AZEROT_WORLD_MAP_WESTFALL__', ratio: '__AZEROT_WORLD_RATIO_WESTFALL__' },
+    lochmodan: { file: 'loch-modan.png', uri: '__AZEROT_WORLD_MAP_LOCHMODAN__', ratio: '__AZEROT_WORLD_RATIO_LOCHMODAN__' },
     wetlands_route: { file: 'wetlands.png', uri: '__AZEROT_WORLD_MAP_WETLANDS__', ratio: '__AZEROT_WORLD_RATIO_WETLANDS__' },
     duskwood: { file: 'duskwood.png', uri: '__AZEROT_WORLD_MAP_DUSKWOOD__', ratio: '__AZEROT_WORLD_RATIO_DUSKWOOD__' },
     tirisfal: { file: 'tirisfal-glades.png', uri: '__AZEROT_WORLD_MAP_TIRISFAL__', ratio: '__AZEROT_WORLD_RATIO_TIRISFAL__' },

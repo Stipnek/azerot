@@ -2,7 +2,7 @@
 
 Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.
 
-Квестов с наградой: 70; предметов: 145.
+Квестов с наградой: 87; предметов: 176.
 
 ## Награды по квестам
 
@@ -27,6 +27,8 @@
 | `ef_candles` | Kobold Candles (60) | — | Горящая восковая палочка ×5 |
 | `ef_cloth` | Cloth and Leather Armor (59) | Хорошо прошитое одеяние, Заплатанные штаны | — |
 | `ef_deed` | Furlbrow's Deed (Classic) (184) | — | Маленькая тыква ×5, Спелый арбуз ×5 |
+| `ef_escape` | The Escape (Alliance) (114) | — | Слабое лечебное зелье |
+| `ef_frontier` | Protect the Frontier (52) | — | Простое лечебное зелье |
 | `ef_linen` | Red Linen Goods (83) | — | Красный льняной кушак |
 | `ef_milly3` | Grape Manifest (quest) (3905) | Пояс с пряжкой, Заляпанный вином плащ | — |
 | `ef_rest` | Rest and Relaxation (2158) | — | Маленькая тыква ×5, Освежающая ключевая вода ×5 |
@@ -44,6 +46,20 @@
 | `hb_lions` | Costly Menace (564) | Ремень пастыря, Перчатки пастыря | Рецепт: сочный стейк из мяса льва, Сочный стейк из мяса льва |
 | `hb_syndicate` | Syndicate Assassins (505) | Пояс рыцаря, Изолирующие перчатки мудреца | — |
 | `hb_turtle` | Soothing Turtle Bisque (Alliance) (555) | — | Рецепт: нежный черепаховый суп, Нежный черепаховый суп |
+| `lm_bingles` | Bingles' Missing Supplies (2038) | — | Полетные перчатки Бингла |
+| `lm_choksul` | WANTED: Chok'sul (256) | Надежные плетеные наплечники, Сапоги Кимбры | Малое кольцо Благословения |
+| `lm_crocs` | Crocolisk Hunting (385) | — | Рваная накидка, Рецепт: стейк из кроколиска |
+| `lm_idols` | Gathering Idols (297) | Дворфийская спичка, Троггорез, Телсамарский топор | — |
+| `lm_kings1` | In Defense of the King's Lands (Classic) (224) | — | Даларанский острый сыр ×5 |
+| `lm_kings2` | In Defense of the King's Lands (Classic 2) (237) | — | Простое лечебное зелье ×3 |
+| `lm_kings3` | In Defense of the King's Lands (Classic 3) (263) | — | Зернистое точило ×3 |
+| `lm_kings4` | In Defense of the King's Lands (Classic 4) (217) | Брюки первопроходца, Дворфийская защита, Счастливые брюки | — |
+| `lm_paws` | Filthy Paws (Classic) (307) | Железный кулачный щит, Одеяние Хранителя, Кольчуга железного Сердца | — |
+| `lm_rats` | Rat Catching (416) | Обгоревшие наручи из шкуры, Сапоги кавалериста | — |
+| `lm_sausages` | Thelsamar Blood Sausages (Classic) (418) | — | Кровяная колбаса ×5, Рецепт: кровяная колбаса |
+| `lm_shipment` | Protecting the Shipment (Classic) (309) | Пояс старшины, Грязеступы | — |
+| `lm_sooty2` | Vyrin's Revenge (2) (531) | Охотничья сумка для боеприпасов, Охотничий колчан | — |
+| `lm_threat7` | A Dark Threat Looms (7) (283) | Дворфийский двуручный дровокол, Клинок-шип | — |
 | `rr_bellygrub` | An Unwelcome Guest (34) | — | Букет алых бегоний |
 | `rr_bridge` | The Everstill Bridge (89) | Брюки кузнеца, Перчатки мостового рабочего, Перчатки для верховой езды | — |
 | `rr_fish` | Selling Fish (127) | — | Суп из плавников мурлока, Рецепт: суп из плавников мурлока, Рыбий жир |
@@ -60,7 +76,7 @@
 | `wf_bandanas` | Red Leather Bandanas (153) | Плащ народного ополчения, Наголенники народного ополчения, Поножи народного ополчения | — |
 | `wf_blanchy` | Poor Old Blanchy (151) | — | Попона старой Савраски, Мешок с едой старой Савраски |
 | `wf_coast2` | The Coastal Menace (Classic) (104) | Факел Грейсона, Кулачный щит Моря, Жезл факельного света | — |
-| `wf_flame` | Keeper of the Flame (Classic) (103) | — | Свиток интеллекта, Свиток выносливости |
+| `wf_flame` | Keeper of the Flame (Classic) (103) | Слабое лечебное зелье, Слабое зелье маны | Свиток интеллекта, Свиток выносливости |
 | `wf_heirloom` | The Forgotten Heirloom (64) | — | Свежевыпеченный хлеб ×10, Ледяное молоко ×10 |
 | `wf_killing` | The Killing Fields (9) | Штаны жнеца, Одеяние жнеца | — |
 | `wf_militia3` | The People's Militia (3) (14) | Лезвие народного ополчения, Дубина народной войны, Искра народного ополчения | — |
@@ -72,6 +88,7 @@
 | `wt_blisters` | Blisters on The Land (275) | Лесная кольчуга, Растительный клинок, Одеяние Хранителя Топи | — |
 | `wt_flint` | Fire Taboo (277) | — | Губчатые сморчки ×10 |
 | `wt_giant` | Apprentice's Duties (471) | Гибкие плетеные поножи, Эластичное пончо | Рецепт: суп из кроколиска |
+| `wt_goods1` | Reclaiming Goods (281) | — | Лечебное зелье ×5 |
 | `wt_goods2` | The Search Continues (284) | — | Дворфийский мягкий сыр ×10 |
 | `wt_grim` | A Grim Task (304) | Щит с золотым львом, Кольцо Спокойствия | — |
 | `wt_nekrosh` | Defeat Nek'rosh (474) | Древний боевой меч, Обдирающий жнец | — |
@@ -83,13 +100,8 @@
 
 | Ключ | Предмет | Почему |
 |---|---|---|
-| `ef_escape` | Слабое лечебное зелье (118) | зелья здоровья и маны не подходят формату игры (владелец 2026-12-10, решение 4) |
-| `ef_frontier` | Простое лечебное зелье (858) | зелья здоровья и маны не подходят формату игры (владелец 2026-12-10, решение 4) |
 | `ef_linen` | Красная льняная рубашка (2575) | рубашки и накидки не нужны (владелец 2026-12-10, решение 3) |
-| `wf_flame` | Слабое лечебное зелье (118) | зелья здоровья и маны не подходят формату игры (владелец 2026-12-10, решение 4) |
-| `wf_flame` | Слабое зелье маны (2455) | зелья здоровья и маны не подходят формату игры (владелец 2026-12-10, решение 4) |
 | `wf_sander4` | Рубашка капитана Сандерса (3342) | рубашки и накидки не нужны (владелец 2026-12-10, решение 3) |
-| `wt_goods1` | Лечебное зелье (929) | зелья здоровья и маны не подходят формату игры (владелец 2026-12-10, решение 4) |
 
 ## Отброшено экстрактором
 
@@ -131,6 +143,23 @@
 | `goldtooth` | Uncle Stonefield's Pants | not in Wowhead Classic (retail reward) |
 | `goldtooth` | Auntie's Oven Mitts | not in Wowhead Classic (retail reward) |
 | `hogger` | Apprentice Wizard's Gown | Season of Discovery (Forever) |
+| `lm_choksul` | Loch Walkers | Season of Discovery (Forever) |
+| `lm_idols` | Thelsamar Breastplate | not in Wowhead Classic (retail reward) |
+| `lm_idols` | Trogg Kickers | not in Wowhead Classic (retail reward) |
+| `lm_idols` | Carved Stone Mace | not in Wowhead Classic (retail reward) |
+| `lm_idols` | Trogg Stompers | not in Wowhead Classic (retail reward) |
+| `lm_kings1` | Cheese Knife | Season of Discovery (Forever) |
+| `lm_sooty2` | Swiftwind Blade | not in Wowhead Classic (retail reward) |
+| `lm_sooty2` | One Hand | no item id on the wiki page |
+| `lm_sooty2` | Sword | no item id on the wiki page |
+| `lm_sooty2` | Vyrin's Belt | not in Wowhead Classic (retail reward) |
+| `lm_sooty2` | Waist | no item id on the wiki page |
+| `lm_sooty2` | Leather | no item id on the wiki page |
+| `lm_sooty2` | Unsanitary Gloves | not in Wowhead Classic (retail reward) |
+| `lm_sooty2` | Hands | no item id on the wiki page |
+| `lm_sooty2` | Cloth | no item id on the wiki page |
+| `lm_sooty2` | Vyrin's Waistband | not in Wowhead Classic (retail reward) |
+| `lm_sooty2` | Mail | no item id on the wiki page |
 | `princess` | Rusty-Chain Galoshes | not in Wowhead Classic (retail reward) |
 | `report_goldshire` | Pikeman Trousers | not in Wowhead Classic (retail reward) |
 | `report_goldshire` | Goldshire Heavy Jacket | not in Wowhead Classic (retail reward) |
@@ -157,4 +186,4 @@
 | `wt_nekrosh` | Dragonmaw Skinflayer | Season of Discovery (Forever) |
 | `wt_ormer3` | Raptorclaw Shoulders | Season of Discovery (Forever) |
 
-Виды предметов: bag 6, buff 4, food 15, gear 104, misc 6, recipe 10.
+Виды предметов: bag 8, buff 4, food 17, gear 124, misc 7, potion 4, recipe 12.
