@@ -11,7 +11,8 @@
    "goals": [
     {
      "enemy": "koboldVermin",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -25,7 +26,8 @@
    "goals": [
     {
      "enemy": "ef_wolf",
-     "count": 8
+     "count": 8,
+     "foes": 10
     }
    ]
   },
@@ -39,7 +41,8 @@
    "goals": [
     {
      "enemy": "defiasThug",
-     "count": 10
+     "count": 12,
+     "foes": 15
     }
    ]
   },
@@ -53,7 +56,8 @@
    "goals": [
     {
      "enemy": "koboldWorker",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -67,7 +71,8 @@
    "goals": [
     {
      "enemy": "koboldLaborer",
-     "count": 10
+     "count": 12,
+     "foes": 12
     }
    ]
   },
@@ -96,7 +101,8 @@
    "goals": [
     {
      "enemy": "stonetuskBoar",
-     "count": 4
+     "count": 4,
+     "foes": 6
     }
    ]
   },
@@ -123,11 +129,13 @@
    "goals": [
     {
      "enemy": "koboldTunneler",
-     "count": 5
+     "count": 5,
+     "foes": 10
     },
     {
      "enemy": "koboldMiner",
-     "count": 5
+     "count": 5,
+     "foes": 10
     }
    ]
   },
@@ -154,11 +162,13 @@
    "goals": [
     {
      "enemy": "riverpawRunt",
-     "count": 4
+     "count": 4,
+     "foes": 10
     },
     {
      "enemy": "riverpawOutrunner",
-     "count": 4
+     "count": 4,
+     "foes": 10
     }
    ]
   },
@@ -184,7 +194,8 @@
    "goals": [
     {
      "enemy": "koboldMiner",
-     "count": 8
+     "count": 8,
+     "foes": 13
     }
    ]
   },
@@ -198,7 +209,8 @@
    "goals": [
     {
      "enemy": "ef_murloc",
-     "count": 4
+     "count": 4,
+     "foes": 13
     }
    ]
   },
@@ -210,7 +222,8 @@
    "goals": [
     {
      "enemy": "defiasBandit",
-     "count": 6
+     "count": 6,
+     "foes": 10
     }
    ]
   },
@@ -222,11 +235,13 @@
    "goals": [
     {
      "enemy": "prowler",
-     "count": 8
+     "count": 8,
+     "foes": 8
     },
     {
      "enemy": "youngForestBear",
-     "count": 5
+     "count": 5,
+     "foes": 5
     }
    ]
   },
@@ -238,7 +253,8 @@
    "goals": [
     {
      "enemy": "ef_lurker",
-     "count": 8
+     "count": 8,
+     "foes": 16
     }
    ]
   },
@@ -548,7 +564,8 @@
    "goals": [
     {
      "enemy": "youngGoretusk",
-     "count": 8
+     "count": 8,
+     "foes": 25
     }
    ]
   },
@@ -567,7 +584,8 @@
    "goals": [
     {
      "enemy": "harvester",
-     "count": 10
+     "count": 20,
+     "foes": 20
     }
    ]
   },
@@ -579,11 +597,13 @@
    "goals": [
     {
      "enemy": "trapper",
-     "count": 10
+     "count": 15,
+     "foes": 15
     },
     {
      "enemy": "defiasSmuggler",
-     "count": 10
+     "count": 15,
+     "foes": 15
     }
    ]
   },
@@ -595,11 +615,13 @@
    "goals": [
     {
      "enemy": "riverpawGnoll",
-     "count": 4
+     "count": 4,
+     "foes": 5
     },
     {
      "enemy": "riverpawMiner",
-     "count": 4
+     "count": 4,
+     "foes": 5
     }
    ]
   },
@@ -613,19 +635,23 @@
    "goals": [
     {
      "enemy": "fleshripper",
-     "count": 3
+     "count": 3,
+     "foes": 9
     },
     {
      "enemy": "youngGoretusk",
-     "count": 3
+     "count": 3,
+     "foes": 9
     },
     {
      "enemy": "murloc",
-     "count": 3
+     "count": 3,
+     "foes": 10
     },
     {
      "enemy": "harvester",
-     "count": 3
+     "count": 3,
+     "foes": 10
     }
    ]
   },
@@ -637,7 +663,8 @@
    "goals": [
     {
      "enemy": "looter",
-     "count": 10
+     "count": 15,
+     "foes": 19
     }
    ]
   },
@@ -651,11 +678,13 @@
    "goals": [
     {
      "enemy": "pillager",
-     "count": 10
+     "count": 15,
+     "foes": 15
     },
     {
      "enemy": "looter",
-     "count": 10
+     "count": 15,
+     "foes": 15
     }
    ]
   },
@@ -667,19 +696,23 @@
    "goals": [
     {
      "enemy": "murlocTidehunter",
-     "count": 7
+     "count": 7,
+     "foes": 7
     },
     {
      "enemy": "murlocWarrior",
-     "count": 7
+     "count": 7,
+     "foes": 7
     },
     {
      "enemy": "murlocOracle",
-     "count": 7
+     "count": 7,
+     "foes": 7
     },
     {
      "enemy": "murloc",
-     "count": 7
+     "count": 7,
+     "foes": 7
     }
    ]
   },
@@ -708,7 +741,8 @@
    "goals": [
     {
      "enemy": "courier",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -730,15 +764,18 @@
    "goals": [
     {
      "enemy": "wf_highwayman",
-     "count": 10
+     "count": 15,
+     "foes": 15
     },
     {
      "enemy": "wf_pathstalker",
-     "count": 5
+     "count": 5,
+     "foes": 5
     },
     {
      "enemy": "wf_knuckle",
-     "count": 5
+     "count": 5,
+     "foes": 5
     }
    ]
   },
@@ -752,7 +789,8 @@
    "goals": [
     {
      "enemy": "defiasHenchman",
-     "count": 10
+     "count": 10,
+     "foes": 13
     }
    ]
   },
@@ -819,7 +857,8 @@
    "goals": [
     {
      "enemy": "harvester",
-     "count": 5
+     "count": 5,
+     "foes": 15
     }
    ]
   },
@@ -859,11 +898,13 @@
    "goals": [
     {
      "enemy": "lm_trogg",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "lm_scout",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -875,7 +916,8 @@
    "goals": [
     {
      "enemy": "lm_trogg",
-     "count": 8
+     "count": 8,
+     "foes": 10
     }
    ]
   },
@@ -889,11 +931,13 @@
    "goals": [
     {
      "enemy": "lm_skull",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "lm_seer",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -907,11 +951,13 @@
    "goals": [
     {
      "enemy": "lm_shaman",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "lm_bone",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -925,15 +971,18 @@
    "goals": [
     {
      "enemy": "lm_grawmug",
-     "count": 1
+     "count": 1,
+     "foes": 1
     },
     {
      "enemy": "lm_gnasher",
-     "count": 1
+     "count": 1,
+     "foes": 1
     },
     {
      "enemy": "lm_brawler",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -945,7 +994,8 @@
    "goals": [
     {
      "enemy": "lm_vermin",
-     "count": 10
+     "count": 12,
+     "foes": 15
     }
    ]
   },
@@ -957,15 +1007,18 @@
    "goals": [
     {
      "enemy": "lm_bear",
-     "count": 3
+     "count": 3,
+     "foes": 8
     },
     {
      "enemy": "lm_boar",
-     "count": 3
+     "count": 3,
+     "foes": 10
     },
     {
      "enemy": "lm_spider",
-     "count": 3
+     "count": 3,
+     "foes": 9
     }
    ]
   },
@@ -1025,11 +1078,13 @@
    "goals": [
     {
      "enemy": "lm_croc",
-     "count": 5
+     "count": 5,
+     "foes": 12
     },
     {
      "enemy": "lm_croc",
-     "count": 6
+     "count": 6,
+     "foes": 8
     }
    ]
   },
@@ -1041,7 +1096,8 @@
    "goals": [
     {
      "enemy": "lm_buzzard",
-     "count": 6
+     "count": 6,
+     "foes": 6
     }
    ]
   },
@@ -1055,7 +1111,8 @@
    "goals": [
     {
      "enemy": "lm_oldboar",
-     "count": 5
+     "count": 5,
+     "foes": 5
     }
    ]
   },
@@ -1069,7 +1126,8 @@
    "goals": [
     {
      "enemy": "lm_sooty",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1126,15 +1184,18 @@
    "goals": [
     {
      "enemy": "lm_woodspider",
-     "count": 1
+     "count": 1,
+     "foes": 4
     },
     {
      "enemy": "lm_ogre",
-     "count": 1
+     "count": 1,
+     "foes": 6
     },
     {
      "enemy": "lm_croc",
-     "count": 1
+     "count": 1,
+     "foes": 4
     }
    ]
   },
@@ -1171,7 +1232,8 @@
    "goals": [
     {
      "enemy": "lm_digger",
-     "count": 8
+     "count": 8,
+     "foes": 10
     }
    ]
   },
@@ -1183,15 +1245,18 @@
    "goals": [
     {
      "enemy": "lm_ogre",
-     "count": 4
+     "count": 4,
+     "foes": 4
     },
     {
      "enemy": "lm_brute",
-     "count": 4
+     "count": 4,
+     "foes": 4
     },
     {
      "enemy": "lm_enforcer",
-     "count": 4
+     "count": 4,
+     "foes": 4
     }
    ]
   },
@@ -1203,7 +1268,8 @@
    "goals": [
     {
      "enemy": "lm_choksul",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1245,11 +1311,13 @@
    "goals": [
     {
      "enemy": "redridgeMongrel",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "redridgePoacher",
-     "count": 6
+     "count": 6,
+     "foes": 6
     }
    ]
   },
@@ -1261,15 +1329,18 @@
    "goals": [
     {
      "enemy": "tarantula",
-     "count": 5
+     "count": 5,
+     "foes": 14
     },
     {
      "enemy": "rr_condor",
-     "count": 5
+     "count": 5,
+     "foes": 15
     },
     {
      "enemy": "rr_goretusk",
-     "count": 5
+     "count": 5,
+     "foes": 14
     }
    ]
   },
@@ -1281,11 +1352,13 @@
    "goals": [
     {
      "enemy": "murlocFlesheater",
-     "count": 4
+     "count": 4,
+     "foes": 13
     },
     {
      "enemy": "murlocTidecaller",
-     "count": 4
+     "count": 4,
+     "foes": 13
     }
    ]
   },
@@ -1297,7 +1370,8 @@
    "goals": [
     {
      "enemy": "blackrockGrunt",
-     "count": 10
+     "count": 10,
+     "foes": 23
     }
    ]
   },
@@ -1311,7 +1385,8 @@
    "goals": [
     {
      "enemy": "whelp",
-     "count": 6
+     "count": 6,
+     "foes": 6
     }
    ]
   },
@@ -1347,11 +1422,13 @@
    "goals": [
     {
      "enemy": "redridgeBrute",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "redridgeMystic",
-     "count": 8
+     "count": 8,
+     "foes": 8
     }
    ]
   },
@@ -1365,7 +1442,8 @@
    "goals": [
     {
      "enemy": "yowler",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1379,11 +1457,13 @@
    "goals": [
     {
      "enemy": "redridgeBrute",
-     "count": 5
+     "count": 5,
+     "foes": 7
     },
     {
      "enemy": "redridgeDrudger",
-     "count": 5
+     "count": 5,
+     "foes": 7
     }
    ]
   },
@@ -1395,7 +1475,8 @@
    "goals": [
     {
      "enemy": "murlocNightcrawler",
-     "count": 10
+     "count": 10,
+     "foes": 23
     }
    ]
   },
@@ -1409,7 +1490,8 @@
    "goals": [
     {
      "enemy": "blackrockShadowcaster",
-     "count": 3
+     "count": 3,
+     "foes": 4
     }
    ]
   },
@@ -1421,7 +1503,8 @@
    "goals": [
     {
      "enemy": "shadowhideGnoll",
-     "count": 10
+     "count": 10,
+     "foes": 13
     }
    ]
   },
@@ -1433,7 +1516,8 @@
    "goals": [
     {
      "enemy": "gathIlzogg",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1445,7 +1529,8 @@
    "goals": [
     {
      "enemy": "rr_bellygrub",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1457,7 +1542,8 @@
    "goals": [
     {
      "enemy": "rr_bchampion",
-     "count": 10
+     "count": 15,
+     "foes": 15
     }
    ]
   },
@@ -1535,11 +1621,13 @@
    "goals": [
     {
      "enemy": "skeletalWarrior",
-     "count": 8
+     "count": 8,
+     "foes": 8
     },
     {
      "enemy": "skeletalMage",
-     "count": 6
+     "count": 6,
+     "foes": 6
     }
    ]
   },
@@ -1553,11 +1641,13 @@
    "goals": [
     {
      "enemy": "skeletalFiend",
-     "count": 10
+     "count": 15,
+     "foes": 15
     },
     {
      "enemy": "skeletalHorror",
-     "count": 10
+     "count": 15,
+     "foes": 15
     }
    ]
   },
@@ -1571,7 +1661,8 @@
    "goals": [
     {
      "enemy": "plagueSpreader",
-     "count": 10
+     "count": 20,
+     "foes": 20
     }
    ]
   },
@@ -1585,7 +1676,8 @@
    "goals": [
     {
      "enemy": "pygmyVenomSpider",
-     "count": 6
+     "count": 6,
+     "foes": 20
     }
    ]
   },
@@ -1597,7 +1689,8 @@
    "goals": [
     {
      "enemy": "pygmyVenomSpider",
-     "count": 10
+     "count": 15,
+     "foes": 15
     }
    ]
   },
@@ -1609,11 +1702,13 @@
    "goals": [
     {
      "enemy": "starvingDireWolf",
-     "count": 10
+     "count": 12,
+     "foes": 12
     },
     {
      "enemy": "rabidDireWolf",
-     "count": 8
+     "count": 8,
+     "foes": 8
     }
    ]
   },
@@ -1625,15 +1720,18 @@
    "goals": [
     {
      "enemy": "fleshEater",
-     "count": 10
+     "count": 10,
+     "foes": 13
     },
     {
      "enemy": "skeletalHorror",
-     "count": 10
+     "count": 10,
+     "foes": 13
     },
     {
      "enemy": "carrionRecluse",
-     "count": 5
+     "count": 5,
+     "foes": 7
     }
    ]
   },
@@ -1645,7 +1743,8 @@
    "goals": [
     {
      "enemy": "blackRavager",
-     "count": 10
+     "count": 10,
+     "foes": 18
     }
    ]
   },
@@ -1659,7 +1758,8 @@
    "goals": [
     {
      "enemy": "skeletalHorror",
-     "count": 8
+     "count": 8,
+     "foes": 10
     }
    ]
   },
@@ -1673,7 +1773,8 @@
    "goals": [
     {
      "enemy": "fleshEater",
-     "count": 7
+     "count": 7,
+     "foes": 9
     }
    ]
   },
@@ -1687,7 +1788,8 @@
    "goals": [
     {
      "enemy": "splinterFistWarrior",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1701,7 +1803,8 @@
    "goals": [
     {
      "enemy": "eliza",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1715,7 +1818,8 @@
    "goals": [
     {
      "enemy": "stalvan",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1729,7 +1833,8 @@
    "goals": [
     {
      "enemy": "dw_morladim",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1741,7 +1846,8 @@
    "goals": [
     {
      "enemy": "nightbaneWeaver",
-     "count": 6
+     "count": 6,
+     "foes": 6
     }
    ]
   },
@@ -1755,7 +1861,8 @@
    "goals": [
     {
      "enemy": "nightbaneRunner",
-     "count": 10
+     "count": 12,
+     "foes": 12
     }
    ]
   },
@@ -1769,11 +1876,13 @@
    "goals": [
     {
      "enemy": "nightbaneVileFang",
-     "count": 8
+     "count": 8,
+     "foes": 8
     },
     {
      "enemy": "nightbaneTainted",
-     "count": 8
+     "count": 8,
+     "foes": 8
     }
    ]
   },
@@ -1787,15 +1896,18 @@
    "goals": [
     {
      "enemy": "skeletalRaider",
-     "count": 10
+     "count": 15,
+     "foes": 15
     },
     {
      "enemy": "skeletalHealer",
-     "count": 3
+     "count": 3,
+     "foes": 3
     },
     {
      "enemy": "skeletalWarder",
-     "count": 3
+     "count": 3,
+     "foes": 3
     }
    ]
   },
@@ -1809,7 +1921,8 @@
    "goals": [
     {
      "enemy": "morbentFel",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1823,7 +1936,8 @@
    "goals": [
     {
      "enemy": "insaneGhoul",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1837,7 +1951,8 @@
    "goals": [
     {
      "enemy": "zzarcVul",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2069,7 +2184,8 @@
    "goals": [
     {
      "enemy": "bluegillRaider",
-     "count": 5
+     "count": 5,
+     "foes": 7
     }
    ]
   },
@@ -2176,7 +2292,8 @@
    "goals": [
     {
      "enemy": "wt_dmraider",
-     "count": 8
+     "count": 8,
+     "foes": 10
     }
    ]
   },
@@ -2190,7 +2307,8 @@
    "goals": [
     {
      "enemy": "wt_fen",
-     "count": 10
+     "count": 12,
+     "foes": 12
     }
    ]
   },
@@ -2202,11 +2320,13 @@
    "goals": [
     {
      "enemy": "wt_bluegill",
-     "count": 10
+     "count": 12,
+     "foes": 12
     },
     {
      "enemy": "wt_gobbler",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2218,15 +2338,18 @@
    "goals": [
     {
      "enemy": "wt_sailor",
-     "count": 10
+     "count": 13,
+     "foes": 13
     },
     {
      "enemy": "wt_marine",
-     "count": 5
+     "count": 5,
+     "foes": 5
     },
     {
      "enemy": "wt_snellig",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2240,7 +2363,8 @@
    "goals": [
     {
      "enemy": "wt_halyndor",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2268,7 +2392,8 @@
    "goals": [
     {
      "enemy": "wt_mgnoll",
-     "count": 9
+     "count": 9,
+     "foes": 9
     }
    ]
   },
@@ -2289,11 +2414,13 @@
    "goals": [
     {
      "enemy": "wt_dmscout",
-     "count": 8
+     "count": 8,
+     "foes": 8
     },
     {
      "enemy": "wt_dmgrunt",
-     "count": 6
+     "count": 6,
+     "foes": 6
     }
    ]
   },
@@ -2307,7 +2434,8 @@
    "goals": [
     {
      "enemy": "wt_gcroc",
-     "count": 6
+     "count": 6,
+     "foes": 8
     }
    ]
   },
@@ -2362,7 +2490,8 @@
    "goals": [
     {
      "enemy": "wt_balgaras",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2374,15 +2503,18 @@
    "goals": [
     {
      "enemy": "wt_diron",
-     "count": 10
+     "count": 15,
+     "foes": 15
     },
     {
      "enemy": "wt_tunneler",
-     "count": 5
+     "count": 5,
+     "foes": 5
     },
     {
      "enemy": "wt_saboteur",
-     "count": 5
+     "count": 5,
+     "foes": 5
     }
    ]
   },
@@ -2396,7 +2528,8 @@
    "goals": [
     {
      "enemy": "wt_nekrosh",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2408,7 +2541,8 @@
    "goals": [
     {
      "enemy": "wt_ooze",
-     "count": 1
+     "count": 1,
+     "foes": 50
     }
    ]
   },
@@ -2420,11 +2554,13 @@
    "goals": [
     {
      "enemy": "wt_screecher",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "wt_mraptor",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -2438,11 +2574,13 @@
    "goals": [
     {
      "enemy": "wt_scythe",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "wt_razormaw",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -2456,7 +2594,8 @@
    "goals": [
     {
      "enemy": "wt_sarltooth",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2486,11 +2625,13 @@
    "goals": [
     {
      "enemy": "wt_mgnoll",
-     "count": 10
+     "count": 15,
+     "foes": 15
     },
     {
      "enemy": "wt_mongrel",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -2541,7 +2682,8 @@
    "goals": [
     {
      "enemy": "wt_ycroc",
-     "count": 4
+     "count": 4,
+     "foes": 14
     }
    ]
   },
@@ -2553,11 +2695,13 @@
    "goals": [
     {
      "enemy": "hb_tidehunter",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "hb_oracle",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -2571,11 +2715,13 @@
    "goals": [
     {
      "enemy": "hb_shorehunter",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "hb_siren",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -2587,11 +2733,13 @@
    "goals": [
     {
      "enemy": "hb_lion",
-     "count": 8
+     "count": 8,
+     "foes": 8
     },
     {
      "enemy": "hb_hlion",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -2612,7 +2760,8 @@
    "goals": [
     {
      "enemy": "hb_muckdweller",
-     "count": 10
+     "count": 10,
+     "foes": 50
     }
    ]
   },
@@ -2642,11 +2791,13 @@
    "goals": [
     {
      "enemy": "hb_footpad",
-     "count": 10
+     "count": 12,
+     "foes": 12
     },
     {
      "enemy": "hb_thief",
-     "count": 8
+     "count": 8,
+     "foes": 8
     }
    ]
   },
@@ -2658,7 +2809,8 @@
    "goals": [
     {
      "enemy": "hb_snapjaw",
-     "count": 10
+     "count": 10,
+     "foes": 34
     }
    ]
   },
@@ -2672,7 +2824,8 @@
    "goals": [
     {
      "enemy": "al_vardus",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2684,7 +2837,8 @@
    "goals": [
     {
      "enemy": "al_ogre",
-     "count": 9
+     "count": 9,
+     "foes": 12
     }
    ]
   },
@@ -2696,7 +2850,8 @@
    "goals": [
     {
      "enemy": "al_shadowy",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2710,11 +2865,13 @@
    "goals": [
     {
      "enemy": "al_argus",
-     "count": 4
+     "count": 4,
+     "foes": 4
     },
     {
      "enemy": "al_nagaz",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2726,7 +2883,8 @@
    "goals": [
     {
      "enemy": "al_spy",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2745,7 +2903,8 @@
    "goals": [
     {
      "enemy": "al_sentry",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2759,7 +2918,8 @@
    "goals": [
     {
      "enemy": "al_saboteur",
-     "count": 7
+     "count": 7,
+     "foes": 9
     }
    ]
   },
@@ -2771,7 +2931,8 @@
    "goals": [
     {
      "enemy": "al_mage",
-     "count": 5
+     "count": 5,
+     "foes": 7
     }
    ]
   },
@@ -2785,7 +2946,8 @@
    "goals": [
     {
      "enemy": "al_warmonger",
-     "count": 10
+     "count": 15,
+     "foes": 15
     }
    ]
   },
@@ -2815,11 +2977,13 @@
    "goals": [
     {
      "enemy": "ar_highwayman",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "ar_mercenary",
-     "count": 6
+     "count": 6,
+     "foes": 6
     }
    ]
   },
@@ -2833,7 +2997,8 @@
    "goals": [
     {
      "enemy": "ar_prowler",
-     "count": 10
+     "count": 15,
+     "foes": 19
     }
    ]
   },
@@ -2845,7 +3010,8 @@
    "goals": [
     {
      "enemy": "ar_marez",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2857,11 +3023,13 @@
    "goals": [
     {
      "enemy": "ar_falconcrest",
-     "count": 1
+     "count": 1,
+     "foes": 1
     },
     {
      "enemy": "ar_otto",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2873,15 +3041,18 @@
    "goals": [
     {
      "enemy": "ar_axe",
-     "count": 10
+     "count": 10,
+     "foes": 13
     },
     {
      "enemy": "ar_doctor",
-     "count": 4
+     "count": 4,
+     "foes": 5
     },
     {
      "enemy": "ar_shadow",
-     "count": 1
+     "count": 1,
+     "foes": 5
     }
    ]
   },
@@ -2895,7 +3066,8 @@
    "goals": [
     {
      "enemy": "ar_korgresh",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2909,7 +3081,8 @@
    "goals": [
     {
      "enemy": "ar_shaman",
-     "count": 1
+     "count": 1,
+     "foes": 9
     }
    ]
   },
@@ -2948,7 +3121,8 @@
    "goals": [
     {
      "enemy": "ar_courier",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -2987,7 +3161,8 @@
    "goals": [
     {
      "enemy": "ar_kobold",
-     "count": 10
+     "count": 12,
+     "foes": 24
     }
    ]
   },
@@ -3010,7 +3185,8 @@
    "goals": [
     {
      "enemy": "ar_fozruk",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3038,11 +3214,13 @@
    "goals": [
     {
      "enemy": "ar_raider",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "ar_sorceress",
-     "count": 3
+     "count": 3,
+     "foes": 3
     }
    ]
   },
@@ -3104,7 +3282,8 @@
    "goals": [
     {
      "enemy": "st_ytiger",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3118,7 +3297,8 @@
    "goals": [
     {
      "enemy": "st_tiger",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3132,7 +3312,8 @@
    "goals": [
     {
      "enemy": "st_etiger",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3146,7 +3327,8 @@
    "goals": [
     {
      "enemy": "st_sindall",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3160,7 +3342,8 @@
    "goals": [
     {
      "enemy": "st_ypanther",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3174,7 +3357,8 @@
    "goals": [
     {
      "enemy": "st_panther",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3188,7 +3372,8 @@
    "goals": [
     {
      "enemy": "st_shadowmaw",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3202,7 +3387,8 @@
    "goals": [
     {
      "enemy": "st_bhagthera",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3216,7 +3402,8 @@
    "goals": [
     {
      "enemy": "st_raptor",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3230,7 +3417,8 @@
    "goals": [
     {
      "enemy": "st_lashtail",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3244,7 +3432,8 @@
    "goals": [
     {
      "enemy": "st_stalker",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3258,7 +3447,8 @@
    "goals": [
     {
      "enemy": "st_tethis",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3274,7 +3464,8 @@
    "goals": [
     {
      "enemy": "st_bangalash",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3300,7 +3491,8 @@
    "goals": [
     {
      "enemy": "st_fighter",
-     "count": 10
+     "count": 15,
+     "foes": 15
     }
    ]
   },
@@ -3312,7 +3504,8 @@
    "goals": [
     {
      "enemy": "st_headshrinker",
-     "count": 7
+     "count": 7,
+     "foes": 21
     }
    ]
   },
@@ -3327,11 +3520,13 @@
    "goals": [
     {
      "enemy": "st_commando",
-     "count": 10
+     "count": 10,
+     "foes": 10
     },
     {
      "enemy": "st_headshrinker",
-     "count": 6
+     "count": 6,
+     "foes": 6
     }
    ]
   },
@@ -3345,15 +3540,18 @@
    "goals": [
     {
      "enemy": "st_kurzen_boss",
-     "count": 1
+     "count": 1,
+     "foes": 1
     },
     {
      "enemy": "st_guard",
-     "count": 6
+     "count": 6,
+     "foes": 6
     },
     {
      "enemy": "st_subchief",
-     "count": 4
+     "count": 4,
+     "foes": 4
     }
    ]
   },
@@ -3419,7 +3617,8 @@
    "goals": [
     {
      "enemy": "st_mystic",
-     "count": 4
+     "count": 4,
+     "foes": 5
     }
    ]
   },
@@ -3433,7 +3632,8 @@
    "goals": [
     {
      "enemy": "st_maizoth",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3452,7 +3652,8 @@
    "goals": [
     {
      "enemy": "st_scout",
-     "count": 10
+     "count": 15,
+     "foes": 19
     }
    ]
   },
@@ -3466,7 +3667,8 @@
    "goals": [
     {
      "enemy": "st_skullhunter",
-     "count": 10
+     "count": 18,
+     "foes": 23
     }
    ]
   },
@@ -3478,7 +3680,8 @@
    "goals": [
     {
      "enemy": "st_geologist",
-     "count": 8
+     "count": 8,
+     "foes": 10
     }
    ]
   },
@@ -3490,7 +3693,8 @@
    "goals": [
     {
      "enemy": "st_croc",
-     "count": 2
+     "count": 2,
+     "foes": 3
     }
    ]
   },
@@ -3504,7 +3708,8 @@
    "goals": [
     {
      "enemy": "st_snapjaw",
-     "count": 5
+     "count": 5,
+     "foes": 17
     }
    ]
   },
@@ -3518,7 +3723,8 @@
    "goals": [
     {
      "enemy": "st_oldcroc",
-     "count": 1
+     "count": 1,
+     "foes": 2
     }
    ]
   },
@@ -3530,7 +3736,8 @@
    "goals": [
     {
      "enemy": "st_basilisk",
-     "count": 10
+     "count": 10,
+     "foes": 13
     }
    ]
   },
@@ -3544,7 +3751,8 @@
    "goals": [
     {
      "enemy": "st_miner",
-     "count": 10
+     "count": 10,
+     "foes": 13
     }
    ]
   },
@@ -3574,7 +3782,8 @@
    "goals": [
     {
      "enemy": "st_water",
-     "count": 6
+     "count": 6,
+     "foes": 8
     }
    ]
   },
@@ -3606,7 +3815,8 @@
    "goals": [
     {
      "enemy": "st_duncan",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3620,7 +3830,8 @@
    "goals": [
     {
      "enemy": "st_gazban",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3659,7 +3870,8 @@
    "goals": [
     {
      "enemy": "st_swash",
-     "count": 10
+     "count": 10,
+     "foes": 10
     }
    ]
   },
@@ -3673,15 +3885,18 @@
    "goals": [
     {
      "enemy": "st_stillwater",
-     "count": 1
+     "count": 1,
+     "foes": 1
     },
     {
      "enemy": "st_keelhaul",
-     "count": 1
+     "count": 1,
+     "foes": 1
     },
     {
      "enemy": "st_firallon",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3695,7 +3910,8 @@
    "goals": [
     {
      "enemy": "st_raider",
-     "count": 10
+     "count": 15,
+     "foes": 19
     }
    ]
   },
@@ -3709,7 +3925,8 @@
    "goals": [
     {
      "enemy": "st_swash",
-     "count": 1
+     "count": 1,
+     "foes": 10
     }
    ]
   },
@@ -3721,7 +3938,8 @@
    "goals": [
     {
      "enemy": "st_gorilla",
-     "count": 5
+     "count": 5,
+     "foes": 25
     }
    ]
   },
@@ -3742,7 +3960,8 @@
    "goals": [
     {
      "enemy": "st_gorilla",
-     "count": 10
+     "count": 10,
+     "foes": 34
     }
    ]
   },
@@ -3765,15 +3984,18 @@
    "goals": [
     {
      "enemy": "st_maury",
-     "count": 1
+     "count": 1,
+     "foes": 1
     },
     {
      "enemy": "st_jonjon",
-     "count": 1
+     "count": 1,
+     "foes": 1
     },
     {
      "enemy": "st_chucky",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -3787,7 +4009,8 @@
    "goals": [
     {
      "enemy": "st_lord",
-     "count": 1
+     "count": 1,
+     "foes": 3
     }
    ]
   },
@@ -3799,7 +4022,8 @@
    "goals": [
     {
      "enemy": "st_zombie",
-     "count": 10
+     "count": 12,
+     "foes": 37
     }
    ]
   },
@@ -3811,7 +4035,8 @@
    "goals": [
     {
      "enemy": "st_naga",
-     "count": 10
+     "count": 10,
+     "foes": 34
     }
    ]
   },
@@ -3823,7 +4048,8 @@
    "goals": [
     {
      "enemy": "st_gorlash",
-     "count": 1
+     "count": 1,
+     "foes": 1
     }
    ]
   },

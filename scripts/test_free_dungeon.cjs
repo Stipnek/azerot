@@ -24,6 +24,6 @@ assert.equal(f.c.run.state,'cleared');assert.equal(f.hero.hxp.me-initial,B.dunge
 f.c.run=null;assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),true);assert.notEqual(f.c.run,first);assert.equal(f.c.run.idx,0);assert.equal(f.c.run.kills,0);assert.equal(f.c.run.xp,0);assert.equal(f.c.run.carry,null);
 f.c.room={encounter:B.roomKey(f.c.run),result:'lose',heroes:[]};const before=f.hero.hxp.me;vm.runInContext('settleDungeonRoom(room)',f.c);assert.equal(f.c.run.state,'wipe');assert.equal(f.hero.hxp.me,before);
 f=fixture();f.c.S.walk={};assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),false);f.c.S.walk=null;f.nodes.battle.hidden=false;assert.equal(vm.runInContext('enterFreeDeadmines()',f.c),false);
-f=fixture();const bonus=vm.runInContext("questRewardEncounter('dungeon:deadmines')",f.c);assert.equal(bonus.rooms,null);assert.equal(B.xpFor(20,bonus),2600,'Deadmines quest turn-in gives the Classic 2600 XP');
+f=fixture();const bonus=vm.runInContext("questRewardEncounter('dungeon:deadmines')",f.c);assert.equal(bonus.rooms,null);assert.equal(B.xpFor(20,bonus),Math.round(2600*B.XP_GAIN),'Deadmines quest turn-in gives the Classic 2600 XP and the owner\'s 10%');
 assert.ok(source.includes('mountFreeDeadmines();'));assert.ok(source.includes('id="again">Новый забег'));
 console.log('Free Deadmines entry, migration, room XP, repeat guards and fresh runs passed. Service instant-start button is absent. Lobby clicks are checked separately in Chromium.');

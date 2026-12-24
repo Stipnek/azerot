@@ -4,7 +4,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-24, day)
 
-- **#204 (Loch Modan), #205 (quests checked against the database, hole 25–31) and #206 (Arathi) are merged.** `claude/zone-stranglethorn` is the last PR of the night task; the owner (2026-12-24, «доделывай чтобы все было в лайве») approved merging it after green CI. Then come XP changes from another chat, bugs and a new interface.
+- **The night task is done and merged: #204 (Loch Modan), #205 (quests checked against the database), #206 (Arathi), #207 (Stranglethorn; also the health in the battle card, `hpOf`).**
+- **In the branch `claude/classic-quest-goals`** (owner 2026-12-24: «вернем как в классике все»): goal counts and drop chances of Classic (`drop`, `questGoalHits`), all XP +10% (`XP_GAIN`, temporary). Missing enemies 1853 → 762, the rest waits for new zones and dungeons ([evidence](evidence/classic-quest-goals-2026-12-24.md)). Merge only after the owner's «да». Then come XP changes from another chat, bugs and a new interface.
 - Quest machine: fight + pick-up in one quest, guarded chests fought by the party, waves at one place (`escort.stay`), enemy totems as targets; enemies of waves and guards have their own Classic levels ([evidence](evidence/stranglethorn-2026-12-24.md)).
 - **All 253 quests are checked against the 1.12 database** ([evidence](evidence/quest-check-2026-12-24.md)), 162 fixed. Money, XP, levels and rewards come from `scripts/quest_numbers.py`; the build stops when a quest level differs from Classic. An enemy of a quest fight has its own Classic level (`foeLevel`).
 - Owner's answers of 2026-12-24: the PLAN journal. The Stockade is made by the owner in another chat: do not touch.
@@ -25,7 +26,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. Arathi, then Stranglethorn: rebase the branch onto main after the merge, regenerate the numbers, fix quest levels and rewards by the database. Arathi: enemy totems as targets, chests guarded by elites (696), waves in place (667). Stranglethorn: fight and pick-up in one quest (204, 604), waves (349, 348), naga and basilisk icons. Vendors of both.
+2. The branch `claude/classic-quest-goals`: the owner's «да», merge, then see how it plays (470: a 2% bag, open question).
 3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
 4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
 

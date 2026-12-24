@@ -37,12 +37,14 @@
     const x = m >= h ? base * (1 + 0.05 * Math.min(4, m - h)) : base * Math.max(0, 1 - (h - m) / zeroDiff(h));
     return Math.round(x * (elite ? 2 : 1));
   }
+  /* Весь опыт на 10% больше Classic (владелец 2026-12-24): заданий у нас меньше, чем в Classic; за каждого врага и за каждое задание. */
+  const XP_GAIN = 1.1;
   function xpFor(heroLvl, enc) {
     if (!enc) return 0;
     if (enc.rooms) return enc.rooms.reduce(function (a, r) { return a + xpFor(heroLvl, ENCOUNTERS[r]); }, 0);
-    if (enc.kills) return enc.kills.reduce(function (a, k) { return a + mobXp(heroLvl, k.level || enc.level, k.elite); }, 0); /* убийства целей квеста */
-    if (enc.room) return (enc.enemies || []).reduce(function (a, k) { return a + mobXp(heroLvl, foeLevel(enc, k), !!enc.elite); }, 0); /* комната подземелья, засада */
-    return Math.round(questXpBase(enc) * questOverLevel(heroLvl, enc.level));
+    if (enc.kills) return enc.kills.reduce(function (a, k) { return a + Math.round(mobXp(heroLvl, k.level || enc.level, k.elite) * XP_GAIN); }, 0); /* убийства целей квеста */
+    if (enc.room) return (enc.enemies || []).reduce(function (a, k) { return a + Math.round(mobXp(heroLvl, foeLevel(enc, k), !!enc.elite) * XP_GAIN); }, 0); /* комната подземелья, засада */
+    return Math.round(questXpBase(enc) * questOverLevel(heroLvl, enc.level) * XP_GAIN);
   }
   /* кто сколько получил за квест: мейн 100%, компаньон в бою 125% (пока ниже мейна), остальной ростер 100% */
   function xpShares(enc, heroes) {

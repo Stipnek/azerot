@@ -78,7 +78,7 @@ for (let guard = 0; guard < 200; guard++) {
   const step = { k: q.k, zone: q.z, size: e.size, encLevel: e.level, mainLevel: Lm, compLevel: B.levelOf(xpComp), fights: [] };
   const share = (enc, fights) => { const x = B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xpMain), main: true, fights: true }, { cls: 'c', level: B.levelOf(xpComp), fights }]); xpMain += x[0].xp; xpComp += x[1].xp; };
   if (q.goals) {
-    const solo = e.size === 1 && e.type !== 'dungeon', cap = solo ? 3 : 5, left = q.goals.map(g => g.count);
+    const solo = e.size === 1 && e.type !== 'dungeon', cap = solo ? 3 : 5, left = q.goals.map(g => g.foes);
     while (left.some(n => n > 0)) {
       const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], cap - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; });
       (step.goalFights = step.goalFights || []).push({ enemies: en, mainLevel: B.levelOf(xpMain) }); // every fight, repeats too: their loot counts

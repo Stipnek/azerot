@@ -11,18 +11,20 @@ for (let l = 1; l < B.XPC.cap - 1; l++) assert.ok(B.xpNeed(l + 1) > B.xpNeed(l),
 assert.equal(B.levelOf(B.xpAt(2) - 1), 1); assert.equal(B.levelOf(B.xpAt(2)), 2); assert.equal(B.levelOf(1e12), B.XPC.cap);
 // Classic XP (owner 2026-12-10): table to 60, quest XP from Classic cards, over-level reduction, Classic mob XP, no group/elite multipliers.
 assert.equal(B.XPC.cap, 60); assert.equal(B.xpNeed(30), 47400); assert.equal(B.xpNeed(59), 209800); assert.equal(B.xpAt(60), 4084700, 'Classic 1->60 total');
+assert.equal(B.XP_GAIN, 1.1, 'owner 2026-12-24: all experience is 10% above Classic');
+const gain = x => Math.round(x * B.XP_GAIN);
 const solo = l => B.xpFor(l, { level: l, type: 'solo', size: 1 });
-assert.equal(solo(1), 100); assert.equal(solo(10), 840); assert.equal(solo(20), 1550);
+assert.equal(solo(1), gain(100)); assert.equal(solo(10), gain(840)); assert.equal(solo(20), gain(1550));
 assert.equal(B.xpFor(5, { level: 5, type: 'group', size: 3 }), solo(5), 'group quests: no x2');
 assert.equal(B.xpFor(5, { level: 5, type: 'group', size: 3, elite: true, xpMult: 1.7 }), solo(5), 'elite and xpMult do not change quest XP');
-assert.equal(B.xpFor(1, B.ENCOUNTERS.wolves), 170, 'Classic card: Wolves Across the Border');
-assert.equal(B.xpFor(7, B.ENCOUNTERS.hogger), 880, 'quest_template 1.12: Hogger');
+assert.equal(B.xpFor(1, B.ENCOUNTERS.wolves), gain(170), 'Classic card: Wolves Across the Border');
+assert.equal(B.xpFor(7, B.ENCOUNTERS.hogger), gain(880), 'quest_template 1.12: Hogger');
 const q10 = { level: 10, type: 'solo', size: 1, classicXp: 1000 };
-assert.deepEqual([15, 16, 17, 18, 19, 20, 25].map(l => B.xpFor(l, q10)), [1000, 800, 600, 400, 200, 100, 100], 'over-level reduction like Classic');
+assert.deepEqual([15, 16, 17, 18, 19, 20, 25].map(l => B.xpFor(l, q10)), [1000, 800, 600, 400, 200, 100, 100].map(gain), 'over-level reduction like Classic');
 assert.equal(B.mobXp(10, 10, false), 95); assert.equal(B.mobXp(10, 10, true), 190); assert.equal(B.mobXp(10, 12, false), 105);
 assert.equal(B.mobXp(10, 3, false), 0, 'gray mob'); assert.equal(B.mobXp(20, 18, false), Math.round(145 * (1 - 2 / 11)));
-assert.equal(B.xpFor(10, Object.assign({}, B.ENCOUNTERS.wf_pie, { kills: [{ elite: false }, { elite: true }] })), B.mobXp(10, 12, false) + B.mobXp(10, 12, true), 'quest-fight kills give mob XP');
-assert.equal(B.xpFor(19, B.ENCOUNTERS.dm_rhahk), B.ENCOUNTERS.dm_rhahk.enemies.length * B.mobXp(19, 18, true), 'Deadmines room: elite mob XP');
+assert.equal(B.xpFor(10, Object.assign({}, B.ENCOUNTERS.wf_pie, { kills: [{ elite: false }, { elite: true }] })), gain(B.mobXp(10, 12, false)) + gain(B.mobXp(10, 12, true)), 'quest-fight kills give mob XP');
+assert.equal(B.xpFor(19, B.ENCOUNTERS.dm_rhahk), B.ENCOUNTERS.dm_rhahk.enemies.length * gain(B.mobXp(19, 18, true)), 'Deadmines room: elite mob XP');
 // Legacy conversion (real functions from the assembled interface source)
 function fn(name) {
   const start = source.indexOf('  function ' + name + '(');

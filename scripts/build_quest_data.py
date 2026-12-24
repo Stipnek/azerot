@@ -64,7 +64,7 @@ GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes
 GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
               'toPlace', 'progress', 'progressTail', 'needA', 'needB'}
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
-KILL_CAP = 10  # owner rule В62, 2026-12-10
+CREATURES = ROOT / 'src/generated/classic-creatures.json'  # enemy key -> Classic creature
 AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (owner 2026-12-12; 300-ambush-quest-state-xp.js)
 GROUP_WAVE_MAX = 5  # waves of a group quest: as many as in a group quest fight (QUEST_GROUP_PACK, 030-quest-progress.js)
 # LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); health and mana
@@ -110,10 +110,30 @@ def classic_numbers():
     return json.loads(QUEST_NUMBERS.read_text(encoding='utf-8'))['quests']
 
 
+def goal_needs(g, numbers, entries):
+    """What each goal of a game quest stands for in Classic: index in needs of the quest numbers (None: an own goal, or an object of the zone).
+    Enemies that carry the same item share its count (Classic: any of them drops it)."""
+    needs, used, out = numbers.get('needs', []), set(), []
+    for goal in g.get('quest', {}).get('goals', []):
+        e = entries.get(goal['enemy'], {}).get('entry')
+        fit = [i for i, n in enumerate(needs) if (n.get('creature') == e if 'creature' in n else goal['kind'] == 'collect' and str(e) in n['drops'])]
+        out.append(next((i for i in fit if i not in used), fit[0] if fit else None))
+        used.add(out[-1])
+    return out
+
+
+def check_goals(g, numbers, entries):
+    """Owner 2026-12-24: «вернём как в Classic всё» — a goal asks for as many as in Classic 1.12 (no cap)."""
+    goals, needs, at = g.get('quest', {}).get('goals', []), numbers.get('needs', []), goal_needs(g, numbers, entries)
+    return [f'{[x["label"] for x, i in zip(goals, at) if i == n]}: {have} instead of {need["count"]} in Classic' for n, need in enumerate(needs)
+            if n in at and (have := sum(x['count'] for x, i in zip(goals, at) if i == n)) != need['count']]
+
+
 def check(zones, snaps, new=False):
     """new: called by scripts/quest_numbers.py, which has yet to write the numbers of the quests."""
     errors = []
     numbers = {} if new else classic_numbers()
+    entries = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     classic = {}
     for z in ZONES:
         for q in snaps[z]['quests']:
@@ -133,6 +153,7 @@ def check(zones, snaps, new=False):
                 errors.append(f'{z}: {g["k"]}: need (list) and minLevel (int) are required')
             errors += [f'{z}: {g["k"]}: {e}' for e in check_shape(g)]
             own = numbers.get(str(g.get('classic')))
+            errors += [f'{z}: {g["k"]}: {e}' for e in check_goals(g, own or {}, entries)]
             if own:  # both levels are of 1.12 (owner 2026-12-24)
                 errors += [f'{z}: {g["k"]}: {name} {have}, in Classic {own[name]}' for name, have in (('level', g.get('enc', {}).get('level', own['level'])), ('minLevel', g.get('minLevel'))) if have != own[name]]
             elif g.get('classic') and not new:
@@ -223,8 +244,8 @@ def check_shape(g):
         elif e['type'] == 'solo' and e['size'] == 1 and not q.get('goals') and not q.get('tutorial'):  # the tutorial dummy fight counts no kills
             out.append('a one-hero solo fight needs goals (owner 2026-12-05: every solo quest counts kills; test_quest_pull_browser.py)')
     for goal in q.get('goals', []):
-        if set(goal) != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not 0 < goal['count'] <= KILL_CAP:
-            out.append(f'goal {goal}: enemy, count 1..{KILL_CAP}, label, kind kill|collect')
+        if set(goal) != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not (isinstance(goal['count'], int) and goal['count'] > 0):
+            out.append(f'goal {goal}: enemy, count, label, kind kill|collect')
     gt = g.get('gather')
     if gt is not None:
         if gt.get('guarded') is not None and (not isinstance(gt['guarded'], bool) or not isinstance(gt.get('guard'), list) or not 1 <= len(gt['guard']) <= AMBUSH_MAX):
@@ -312,6 +333,7 @@ def world_links(zones, places):
 def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None):
     quests, xp, fights = {}, {}, {}
     numbers = classic_numbers()
+    entries = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
     for k, g in sorted(game.items()):
         value = numbers[str(g['classic'])]['xp'] if g.get('classic') else None
         d = {'need': g['need'], 'minLevel': g['minLevel']}
@@ -321,6 +343,10 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             d['money'] = numbers[str(g['classic'])]['money']
         if g.get('quest'):
             d['quest'] = g['quest']
+            own = numbers.get(str(g.get('classic')), {})
+            drops = [own['needs'][i].get('drops', {}).get(str(entries[x['enemy']]['entry'])) if i is not None else None for x, i in zip(g['quest'].get('goals', []), goal_needs(g, own, entries))]
+            if any(c is not None and c < 100 for c in drops):  # the chance in % that a killed enemy gives the item (creature_loot_template)
+                d['quest'] = dict(g['quest'], goals=[dict(x, drop=c) if c is not None and c < 100 else x for x, c in zip(g['quest']['goals'], drops)])
         if g.get('enc'):
             fights[k] = {'new': True, 'enc': g['enc']} if g.get('new') else {'enc': g['enc']}
         if g.get('gather'):
@@ -334,7 +360,7 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             xp[k] = value
     # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
     # zones, places and roads: the whole world map, in zone order (the game has no other source of them).
-    data = json.dumps({'v': 1, 'killCap': KILL_CAP, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'links': links or [], 'quests': quests, 'order': list(game),
+    data = json.dumps({'v': 1, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'links': links or [], 'quests': quests, 'order': list(game),
                        'items': {str(i): items[i] for i in sorted(items or {})}}, ensure_ascii=False, separators=(',', ':'))
     # Fights belong to the engine (script-05/245-quest-fights.js builds them), so engine-only tests and simulators see the game's fights.
     fight_data = json.dumps({'enemies': enemies, 'fights': fights}, ensure_ascii=False, separators=(',', ':'))

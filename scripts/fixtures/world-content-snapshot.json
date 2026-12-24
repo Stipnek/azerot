@@ -6833,6 +6833,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 80,
      "enemy": "ef_wolf",
      "kind": "collect",
      "label": "Жесткое волчье мясо"
@@ -6850,7 +6851,8 @@
    "d": "nvine",
    "goals": [
     {
-     "count": 10,
+     "count": 12,
+     "drop": 80,
      "enemy": "defiasThug",
      "kind": "collect",
      "label": "Красная холщовая бандана"
@@ -6886,7 +6888,7 @@
    "d": "echo",
    "goals": [
     {
-     "count": 10,
+     "count": 12,
      "enemy": "koboldLaborer",
      "kind": "kill",
      "label": "Кобольд-рудокоп"
@@ -6926,6 +6928,7 @@
    "goals": [
     {
      "count": 4,
+     "drop": 75.79,
      "enemy": "stonetuskBoar",
      "kind": "collect",
      "label": "Кусок кабанины"
@@ -6968,12 +6971,14 @@
    "goals": [
     {
      "count": 5,
+     "drop": 50,
      "enemy": "koboldTunneler",
      "kind": "collect",
      "label": "Золотая пыль"
     },
     {
      "count": 5,
+     "drop": 50,
      "enemy": "koboldMiner",
      "kind": "collect",
      "label": "Золотая пыль"
@@ -7013,12 +7018,14 @@
    "goals": [
     {
      "count": 4,
+     "drop": 40,
      "enemy": "riverpawRunt",
      "kind": "collect",
      "label": "Раскрашенные поручи гнолла"
     },
     {
      "count": 4,
+     "drop": 40,
      "enemy": "riverpawOutrunner",
      "kind": "collect",
      "label": "Раскрашенные поручи гнолла"
@@ -7059,6 +7066,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 66,
      "enemy": "koboldMiner",
      "kind": "collect",
      "label": "Большая свеча"
@@ -7080,6 +7088,7 @@
    "goals": [
     {
      "count": 4,
+     "drop": 33,
      "enemy": "ef_murloc",
      "kind": "collect",
      "label": "Ветка хрустального фукуса"
@@ -7103,6 +7112,7 @@
    "goals": [
     {
      "count": 6,
+     "drop": 66,
      "enemy": "defiasBandit",
      "kind": "collect",
      "label": "Красная льняная бандана"
@@ -7151,6 +7161,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 50,
      "enemy": "ef_lurker",
      "kind": "collect",
      "label": "Рваный плавник мурлока"
@@ -7680,6 +7691,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 32.44,
      "enemy": "youngGoretusk",
      "kind": "collect",
      "label": "Печень жутеклыка"
@@ -7709,7 +7721,7 @@
    "d": "jansen",
    "goals": [
     {
-     "count": 10,
+     "count": 20,
      "enemy": "harvester",
      "kind": "kill",
      "label": "Дозорный полей"
@@ -7725,13 +7737,13 @@
    "d": "saldean",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "trapper",
      "kind": "kill",
      "label": "Зверолов из Братства Справедливости"
     },
     {
-     "count": 10,
+     "count": 15,
      "enemy": "defiasSmuggler",
      "kind": "kill",
      "label": "Контрабандист из Братства Справедливости"
@@ -7748,12 +7760,14 @@
    "goals": [
     {
      "count": 4,
+     "drop": 80,
      "enemy": "riverpawGnoll",
      "kind": "collect",
      "label": "Лапа гнолла"
     },
     {
      "count": 4,
+     "drop": 80,
      "enemy": "riverpawMiner",
      "kind": "collect",
      "label": "Лапа гнолла"
@@ -7770,24 +7784,28 @@
    "goals": [
     {
      "count": 3,
+     "drop": 35.17,
      "enemy": "fleshripper",
      "kind": "collect",
      "label": "Жилистое мясо стервятника"
     },
     {
      "count": 3,
+     "drop": 37.03,
      "enemy": "youngGoretusk",
      "kind": "collect",
      "label": "Рыло жутеклыка"
     },
     {
      "count": 3,
+     "drop": 30.65,
      "enemy": "murloc",
      "kind": "collect",
      "label": "Глаз мурлока"
     },
     {
      "count": 3,
+     "drop": 33.22,
      "enemy": "harvester",
      "kind": "collect",
      "label": "Окра"
@@ -7805,7 +7823,8 @@
    "d": "moonbrook",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
+     "drop": 80,
      "enemy": "looter",
      "kind": "collect",
      "label": "Красная кожаная бандана"
@@ -7821,13 +7840,13 @@
    "d": "moonbrook",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "pillager",
      "kind": "kill",
      "label": "Погромщик из Братства Справедливости"
     },
     {
-     "count": 10,
+     "count": 15,
      "enemy": "looter",
      "kind": "kill",
      "label": "Мошенник из Братства Справедливости"
@@ -7934,7 +7953,7 @@
    "goalGate": true,
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "wf_highwayman",
      "kind": "kill",
      "label": "Проходимец из Братства Справедливости"
@@ -7970,6 +7989,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 80,
      "enemy": "defiasHenchman",
      "kind": "collect",
      "label": "Красная шелковая бандана"
@@ -8089,6 +8109,7 @@
    "goals": [
     {
      "count": 5,
+     "drop": 34.77,
      "enemy": "harvester",
      "kind": "collect",
      "label": "Бурдюк с маслом"
@@ -8167,6 +8188,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 80,
      "enemy": "lm_trogg",
      "kind": "collect",
      "label": "Каменный зуб трогга"
@@ -8268,7 +8290,8 @@
    "englishName": "Rat Catching",
    "goals": [
     {
-     "count": 10,
+     "count": 12,
+     "drop": 80,
      "enemy": "lm_vermin",
      "kind": "collect",
      "label": "Ухо подземной крысы"
@@ -8287,18 +8310,21 @@
    "goals": [
     {
      "count": 3,
+     "drop": 41.87,
      "enemy": "lm_bear",
      "kind": "collect",
      "label": "Медвежатина"
     },
     {
      "count": 3,
+     "drop": 31.59,
      "enemy": "lm_boar",
      "kind": "collect",
      "label": "Кишки вепря"
     },
     {
      "count": 3,
+     "drop": 35.59,
      "enemy": "lm_spider",
      "kind": "collect",
      "label": "Паучья лимфа"
@@ -8393,12 +8419,14 @@
    "goals": [
     {
      "count": 5,
+     "drop": 43.64,
      "enemy": "lm_croc",
      "kind": "collect",
      "label": "Мясо кроколиска"
     },
     {
      "count": 6,
+     "drop": 80,
      "enemy": "lm_croc",
      "kind": "collect",
      "label": "Шкура кроколиска"
@@ -8538,18 +8566,21 @@
    "goals": [
     {
      "count": 1,
+     "drop": 25,
      "enemy": "lm_woodspider",
      "kind": "collect",
      "label": "Паучий яд"
     },
     {
      "count": 1,
+     "drop": 19,
      "enemy": "lm_ogre",
      "kind": "collect",
      "label": "Мо'грошский кристалл"
     },
     {
      "count": 1,
+     "drop": 25,
      "enemy": "lm_croc",
      "kind": "collect",
      "label": "Слеза кроколиска"
@@ -8607,6 +8638,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 80,
      "enemy": "lm_digger",
      "kind": "collect",
      "label": "Резной каменный идол"
@@ -8744,18 +8776,21 @@
    "goals": [
     {
      "count": 5,
+     "drop": 38.43,
      "enemy": "tarantula",
      "kind": "collect",
      "label": "Хрустящее паучье мясо"
     },
     {
      "count": 5,
+     "drop": 35.13,
      "enemy": "rr_condor",
      "kind": "collect",
      "label": "Жесткое мясо кондора"
     },
     {
      "count": 5,
+     "drop": 36.43,
      "enemy": "rr_goretusk",
      "kind": "collect",
      "label": "Рыло большого жутевепря"
@@ -8772,12 +8807,14 @@
    "goals": [
     {
      "count": 4,
+     "drop": 30.98,
      "enemy": "murlocFlesheater",
      "kind": "collect",
      "label": "Плавник мурлока"
     },
     {
      "count": 4,
+     "drop": 31.13,
      "enemy": "murlocTidecaller",
      "kind": "collect",
      "label": "Плавник мурлока"
@@ -8794,6 +8831,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 45,
      "enemy": "blackrockGrunt",
      "kind": "collect",
      "label": "Затупившийся в бою топор"
@@ -8913,12 +8951,14 @@
    "goals": [
     {
      "count": 5,
+     "drop": 80,
      "enemy": "redridgeBrute",
      "kind": "collect",
      "label": "Железная заклёпка"
     },
     {
      "count": 5,
+     "drop": 80,
      "enemy": "redridgeDrudger",
      "kind": "collect",
      "label": "Железный шип"
@@ -8942,6 +8982,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 45,
      "enemy": "murlocNightcrawler",
      "kind": "collect",
      "label": "Пятнистая рыба-луна"
@@ -8963,6 +9004,7 @@
    "goals": [
     {
      "count": 3,
+     "drop": 80,
      "enemy": "blackrockShadowcaster",
      "kind": "collect",
      "label": "Полуночная сфера"
@@ -8986,6 +9028,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 80,
      "enemy": "shadowhideGnoll",
      "kind": "collect",
      "label": "Подвеска Темношкурых"
@@ -9043,7 +9086,7 @@
    "englishName": "Blackrock Bounty",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "rr_bchampion",
      "kind": "kill",
      "label": "Воитель из клана Черной горы"
@@ -9211,13 +9254,13 @@
    "goalGate": true,
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "skeletalFiend",
      "kind": "kill",
      "label": "Скелет-губитель"
     },
     {
-     "count": 10,
+     "count": 15,
      "enemy": "skeletalHorror",
      "kind": "kill",
      "label": "Ужасный скелет"
@@ -9241,7 +9284,7 @@
    "goalGate": true,
    "goals": [
     {
-     "count": 10,
+     "count": 20,
      "enemy": "plagueSpreader",
      "kind": "kill",
      "label": "Распространитель чумы"
@@ -9266,6 +9309,7 @@
    "goals": [
     {
      "count": 6,
+     "drop": 31.14,
      "enemy": "pygmyVenomSpider",
      "kind": "collect",
      "label": "Липкая паучья лапка"
@@ -9289,7 +9333,7 @@
    "goalGate": true,
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "pygmyVenomSpider",
      "kind": "kill",
      "label": "Карликовый ядовитый кругопряд"
@@ -9311,7 +9355,7 @@
    "goalGate": true,
    "goals": [
     {
-     "count": 10,
+     "count": 12,
      "enemy": "starvingDireWolf",
      "kind": "kill",
      "label": "Голодный лютый волк"
@@ -9340,18 +9384,21 @@
    "goals": [
     {
      "count": 10,
+     "drop": 80,
      "enemy": "fleshEater",
      "kind": "collect",
      "label": "Клык вурдалака"
     },
     {
      "count": 10,
+     "drop": 80,
      "enemy": "skeletalHorror",
      "kind": "collect",
      "label": "Палец скелета"
     },
     {
      "count": 5,
+     "drop": 80,
      "enemy": "carrionRecluse",
      "kind": "collect",
      "label": "Паучий яд"
@@ -9374,6 +9421,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 57.24,
      "enemy": "blackRavager",
      "kind": "collect",
      "label": "Постное волчье мясо"
@@ -9395,6 +9443,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 80,
      "enemy": "skeletalHorror",
      "kind": "collect",
      "label": "Цветок гнили"
@@ -9418,6 +9467,7 @@
    "goals": [
     {
      "count": 7,
+     "drop": 80,
      "enemy": "fleshEater",
      "kind": "collect",
      "label": "Ребро вурдалака"
@@ -9556,7 +9606,7 @@
    "goalGate": true,
    "goals": [
     {
-     "count": 10,
+     "count": 12,
      "enemy": "nightbaneRunner",
      "kind": "kill",
      "label": "Вестник Тьмы из стаи Ночной Погибели"
@@ -9609,7 +9659,7 @@
    "goalGate": true,
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "skeletalRaider",
      "kind": "kill",
      "label": "Скелет-налётчик"
@@ -10117,6 +10167,7 @@
    "goals": [
     {
      "count": 5,
+     "drop": 80,
      "enemy": "bluegillRaider",
      "kind": "collect",
      "label": "Слиток светостали"
@@ -10307,6 +10358,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 80,
      "enemy": "wt_dmraider",
      "kind": "collect",
      "label": "Боевое знамя клана Драконьей Пасти"
@@ -10326,7 +10378,7 @@
    "englishName": "Blisters on The Land",
    "goals": [
     {
-     "count": 10,
+     "count": 12,
      "enemy": "wt_fen",
      "kind": "kill",
      "label": "Трясинный ползун"
@@ -10346,7 +10398,7 @@
    "englishName": "Claws from the Deep",
    "goals": [
     {
-     "count": 10,
+     "count": 12,
      "enemy": "wt_bluegill",
      "kind": "kill",
      "label": "Мурлок из племени Синежабрых"
@@ -10370,7 +10422,7 @@
    "englishName": "The Cursed Crew",
    "goals": [
     {
-     "count": 10,
+     "count": 13,
      "enemy": "wt_sailor",
      "kind": "kill",
      "label": "Проклятый матрос"
@@ -10504,6 +10556,7 @@
    "goals": [
     {
      "count": 6,
+     "drop": 80,
      "enemy": "wt_gcroc",
      "kind": "collect",
      "label": "Шкура гигантского кроколиска"
@@ -10604,7 +10657,7 @@
    "englishName": "The Dark Iron War",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "wt_diron",
      "kind": "kill",
      "label": "Дворф из клана Черного Железа"
@@ -10655,6 +10708,7 @@
    "goals": [
     {
      "count": 1,
+     "drop": 2,
      "enemy": "wt_ooze",
      "kind": "collect",
      "label": "Сумка Сиды"
@@ -10770,7 +10824,7 @@
    "englishName": "Tramping Paws",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "wt_mgnoll",
      "kind": "kill",
      "label": "Гнолл из стаи Мохошкуров"
@@ -10856,6 +10910,7 @@
    "goals": [
     {
      "count": 4,
+     "drop": 30,
      "enemy": "wt_ycroc",
      "kind": "collect",
      "label": "Шкура молодого кроколиска"
@@ -10959,6 +11014,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 20,
      "enemy": "hb_muckdweller",
      "kind": "collect",
      "label": "Голова мурлока"
@@ -11004,7 +11060,7 @@
    "englishName": "Syndicate Assassins",
    "goals": [
     {
-     "count": 10,
+     "count": 12,
      "enemy": "hb_footpad",
      "kind": "kill",
      "label": "Преступник Синдиката"
@@ -11029,6 +11085,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 30,
      "enemy": "hb_snapjaw",
      "kind": "collect",
      "label": "Черепашье мясо"
@@ -11067,6 +11124,7 @@
    "goals": [
     {
      "count": 9,
+     "drop": 80,
      "enemy": "al_ogre",
      "kind": "collect",
      "label": "Грязные бабки"
@@ -11176,6 +11234,7 @@
    "goals": [
     {
      "count": 7,
+     "drop": 80,
      "enemy": "al_saboteur",
      "kind": "collect",
      "label": "Альтеракский перстень-печатка"
@@ -11196,6 +11255,7 @@
    "goals": [
     {
      "count": 5,
+     "drop": 80,
      "enemy": "al_mage",
      "kind": "collect",
      "label": "Найденный фолиант"
@@ -11213,7 +11273,7 @@
    "englishName": "Crushridge Warmongers",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "al_warmonger",
      "kind": "kill",
      "label": "Солдат-наемник из клана Раздробленного Хребта"
@@ -11287,7 +11347,8 @@
    "englishName": "Stromgarde Badges",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
+     "drop": 80,
      "enemy": "ar_prowler",
      "kind": "collect",
      "label": "Знак Стромгарда"
@@ -11350,18 +11411,21 @@
    "goals": [
     {
      "count": 10,
+     "drop": 80,
      "enemy": "ar_axe",
      "kind": "collect",
      "label": "Клык тролля из клана Сухокожих"
     },
     {
      "count": 4,
+     "drop": 80,
      "enemy": "ar_doctor",
      "kind": "collect",
      "label": "Лекарская сумка клана Сухокожих"
     },
     {
      "count": 1,
+     "drop": 23,
      "enemy": "ar_shadow",
      "kind": "collect",
      "label": "Нож Темного охотника"
@@ -11400,6 +11464,7 @@
    "goals": [
     {
      "count": 1,
+     "drop": 12,
      "enemy": "ar_shaman",
      "kind": "collect",
      "label": "Лазурный агат"
@@ -11519,7 +11584,8 @@
    "englishName": "The Princess Trapped",
    "goals": [
     {
-     "count": 10,
+     "count": 12,
+     "drop": 50,
      "enemy": "ar_kobold",
      "kind": "collect",
      "label": "Мощь Мизраэли"
@@ -11986,7 +12052,7 @@
    "englishName": "The Second Rebellion",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
      "enemy": "st_fighter",
      "kind": "kill",
      "label": "Партизан Курцена"
@@ -12009,6 +12075,7 @@
    "goals": [
     {
      "count": 7,
+     "drop": 33.35,
      "enemy": "st_headshrinker",
      "kind": "collect",
      "label": "Зелье из джунглей"
@@ -12166,6 +12233,7 @@
    "goals": [
     {
      "count": 4,
+     "drop": 80,
      "enemy": "st_mystic",
      "kind": "collect",
      "label": "Фетиш Дробителей Черепов"
@@ -12216,7 +12284,8 @@
    "englishName": "Bloodscalp Ears",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
+     "drop": 80,
      "enemy": "st_scout",
      "kind": "collect",
      "label": "Ухо тролля из клана Кровавого Скальпа"
@@ -12234,7 +12303,8 @@
    "englishName": "Skullsplitter Tusks",
    "goals": [
     {
-     "count": 10,
+     "count": 18,
+     "drop": 80,
      "enemy": "st_skullhunter",
      "kind": "collect",
      "label": "Клык тролля из клана Дробителей Черепов"
@@ -12255,6 +12325,7 @@
    "goals": [
     {
      "count": 8,
+     "drop": 80,
      "enemy": "st_geologist",
      "kind": "collect",
      "label": "Упавший кристалл"
@@ -12273,6 +12344,7 @@
    "goals": [
     {
      "count": 2,
+     "drop": 80,
      "enemy": "st_croc",
      "kind": "collect",
      "label": "Большая шкура речного кроколиска"
@@ -12291,6 +12363,7 @@
    "goals": [
     {
      "count": 5,
+     "drop": 30,
      "enemy": "st_snapjaw",
      "kind": "collect",
      "label": "Шкура кроколиска-хрустогрыза"
@@ -12311,6 +12384,7 @@
    "goals": [
     {
      "count": 1,
+     "drop": 80,
      "enemy": "st_oldcroc",
      "kind": "collect",
      "label": "Шкура старого кроколиска"
@@ -12331,6 +12405,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 80,
      "enemy": "st_basilisk",
      "kind": "collect",
      "label": "Осколок Поющего кристалла"
@@ -12349,6 +12424,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 80,
      "enemy": "st_miner",
      "kind": "collect",
      "label": "Синий Поющий кристалл"
@@ -12393,6 +12469,7 @@
    "goals": [
     {
      "count": 6,
+     "drop": 80,
      "enemy": "st_water",
      "kind": "collect",
      "label": "Браслеты элементаля воды"
@@ -12571,7 +12648,8 @@
    "englishName": "Up to Snuff",
    "goals": [
     {
-     "count": 10,
+     "count": 15,
+     "drop": 80,
      "enemy": "st_raider",
      "kind": "collect",
      "label": "Понюшка"
@@ -12592,6 +12670,7 @@
    "goals": [
     {
      "count": 1,
+     "drop": 10,
      "enemy": "st_swash",
      "kind": "collect",
      "label": "Глаз Диззи"
@@ -12612,6 +12691,7 @@
    "goals": [
     {
      "count": 5,
+     "drop": 20,
      "enemy": "st_gorilla",
      "kind": "collect",
      "label": "Потроха гориллы из Мглистой долины"
@@ -12643,6 +12723,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 30,
      "enemy": "st_gorilla",
      "kind": "collect",
      "label": "Клык гориллы"
@@ -12706,6 +12787,7 @@
    "goals": [
     {
      "count": 1,
+     "drop": 40,
      "enemy": "st_lord",
      "kind": "collect",
      "label": "Ключ Моури"
@@ -12725,7 +12807,8 @@
    "englishName": "Zanzil's Secret",
    "goals": [
     {
-     "count": 10,
+     "count": 12,
+     "drop": 33,
      "enemy": "st_zombie",
      "kind": "collect",
      "label": "Смесь Занзила"
@@ -12744,6 +12827,7 @@
    "goals": [
     {
      "count": 10,
+     "drop": 30,
      "enemy": "st_naga",
      "kind": "collect",
      "label": "Стебли акириса"
