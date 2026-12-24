@@ -1,6 +1,6 @@
 'use strict';
 // Weapon blows, ambience and zone music of Classic (PLAN item 7): what the build puts into the game (scripts/core_sources.py) is the table of
-// scripts/data, with every file; what the enemies hold agrees with the engine (VMaNGOS says who is armed, MaNGOS Zero with what).
+// scripts/data, with every file; every zone and every dungeon of the game has ambience and music by day and by night; what the enemies hold agrees with the engine (VMaNGOS says who is armed, MaNGOS Zero with what).
 const assert = require('node:assert/strict');
 const L = require('./lib_engine_load.cjs'), D = require('./data/classic-battle-sounds.json'), W = require('./data/classic-creature-weapons.json').creatures;
 const table = (src, name) => JSON.parse(new RegExp('const ' + name + ' ?= ?(\\{.*?\\})[;,](?:$|BATTLE_MUSIC)', 'm').exec(src)[1]);
@@ -9,7 +9,21 @@ const EV = ['swing', 'swingCrit', 'flesh', 'chain', 'plate', 'fleshCrit', 'chain
 for (const [kind, w] of Object.entries(D.weapons)) for (const e of EV) { assert.deepEqual(battle.weapons[kind][e], w[e], kind + ' ' + e); assert.ok(w[e].length, kind + ' ' + e); w[e].forEach(f => assert.match(battle.files[f], /^data:audio\/ogg;base64,T2dnU/)); }
 for (const s of [D.shots.bow.load, D.shots.bow.fire, D.shots.bow.impact, D.shots.gun.load, D.shots.gun.fire, ...Object.values(D.shots.wand)]) s.forEach(f => assert.ok(battle.files[f], f));
 for (const [z, d] of Object.entries(D.zones)) { assert.ok(place.files[place.zones[z].day] && place.files[place.zones[z].night], z); assert.equal(place.zones[z].day, d.day[0]); assert.equal(place.zones[z].night, d.night[0]); }
-for (const z of ['duskwood', 'stormwind', 'wetlands_route', 'deadmines']) for (const t of ['day', 'night']) { const m = place.music[place.zones[z].music][t]; assert.ok(m.length, z + ' ' + t); m.forEach(f => assert.match(place.files[f], /^data:audio\/mpeg;base64,/)); }
-const B = L(), foes = B.enemySkills.DATA.enemies, KIND = new Set([...Object.keys(D.weapons), 'shield', 'bow', 'gun', 'crossbow', 'thrown', 'wand']); let armed = 0;
+// Every place of the game sounds (owner 2026-12-24): a new zone or dungeon without its row of AREA (scripts/build_classic_battle_sounds.py) fails here.
+const fs = require('node:fs'), path = require('node:path'), audio = L.source('src/scripts/script-03.txt'), html = L.source('src/template.html');
+const literal = name => new Function('return ' + new RegExp('const ' + name + '=(\\{.*?\\});', 'm').exec(audio)[1])(), own = literal('OWN_MUSIC'), names = literal('zoneNames');
+const tag = i => { const m = new RegExp('id="az-a' + i + '"[^>]*src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_(\\w{64})__"').exec(html); return !!m && fs.statSync(path.join(__dirname, '../src/html-assets', m[1] + '.b64')).size > 1e5; };
+const B = L(), places = [...require('../src/generated/quest-data.json').zones.map(z => z.key), ...Object.keys(B.DUNGEONS), 'stormwind'];
+for (const z of places) {
+  const row = place.zones[z]; assert.ok(row, z + ': no ambience and music. Add it to AREA of scripts/build_classic_battle_sounds.py and run it (docs/PLAN.md, rule 12)'); assert.ok(names[z], z + ': no name in zoneNames of script-03');
+  for (const t of ['day', 'night']) {
+    assert.match(place.files[row[t]] || '', /^data:audio\/ogg;base64,T2dnU/, z + ': no ambience, ' + t);
+    if (own[row.music]) { assert.ok(own[row.music][t].length && own[row.music][t].every(tag), z + ': no music, ' + t); continue; }
+    const m = (place.music[row.music] || {})[t] || []; assert.ok(m.length, z + ': no music, ' + t); m.forEach(f => assert.match(place.files[f] || '', /^data:audio\/mpeg;base64,/, z + ' ' + f));
+  }
+}
+const foes = B.enemySkills.DATA.enemies, KIND = new Set([...Object.keys(D.weapons), 'shield', 'bow', 'gun', 'crossbow', 'thrown', 'wand']); let armed = 0;
 for (const [k, v] of Object.entries(W)) { assert.ok(B.ENEMIES[k], k); Object.values(v).forEach(x => assert.ok(KIND.has(x), k + ' ' + x)); if (v.main && foes[k]) { assert.ok(foes[k].weapon, k + ' holds a ' + v.main + ', the engine thinks it is unarmed'); armed++; } }
-console.log('Battle sound tables: ' + Object.keys(battle.weapons).length + ' weapon kinds, ' + Object.keys(place.zones).length + ' places, ' + armed + ' armed enemies agree with the engine.');
+// and back: whoever the engine arms has a weapon to hear (Cookie, Sneed and five more were lost once)
+for (const [k, f] of Object.entries(foes)) if (f.weapon) assert.ok((W[k] || {}).main, k + ' is armed in the engine, its weapon is not in classic-creature-weapons.json');
+console.log('Battle sound tables: ' + Object.keys(battle.weapons).length + ' weapon kinds, ' + places.length + ' places of the game sound by day and by night, ' + armed + ' armed enemies agree with the engine.');

@@ -1,6 +1,6 @@
 {
  "source": "wago.tools db2, build 1.15.9.71313; files wow.zamimg.com/sound-ids",
- "retrieved": "2026-12-23",
+ "retrieved": "2026-12-24",
  "weapons": {
   "axe": {"swing":[567938,567935,567939],"swingCrit":[567944],"flesh":[567621,567620,567632],"chain":[567629,567633,567636],"plate":[567626,567635,567624],"blockMetal":[567863,567864,567860],"blockWood":[567859,567861,567862],"parryMetal":[567838],"parryWood":[567841],"fleshCrit":[567619],"chainCrit":[567625],"plateCrit":[567628]},
   "axe2h": {"swing":[567936,567943,567941],"swingCrit":[567940],"flesh":[567661,567651,567645],"chain":[567665,567652,567659],"plate":[567649,567664,567644],"blockMetal":[567863,567864,567860],"blockWood":[567859,567861,567862],"parryMetal":[567838],"parryWood":[567839],"fleshCrit":[567668],"chainCrit":[567663],"plateCrit":[567647]},
@@ -25,6 +25,9 @@
   "duskwood": {"area":10,"name":"Duskwood","day":[539098],"night":[538996],"music":"EvilForest"},
   "stormwind": {"area":1519,"name":"Stormwind City","day":[539047],"night":[538994],"music":"Stormwind"},
   "wetlands_route": {"area":11,"name":"Wetlands","day":[539133],"night":[538993],"music":"Soggy"},
+  "hillsbrad": {"area":267,"name":"Hillsbrad Foothills","day":[539047],"night":[538994],"music":"Forest"},
+  "alterac": {"area":36,"name":"Alterac Mountains","day":[539047],"night":[538994],"music":"Forest"},
+  "tirisfal": {"area":85,"name":"Tirisfal Glades","day":[539098],"night":[538996],"music":"EvilForest"},
   "deadmines": {"area":1581,"name":"The Deadmines","day":[537328],"night":[537328],"music":"Mystery"}
  },
  "music": {

@@ -94,7 +94,7 @@
     $('pop').hidden = false;
   }
   /* Место для музыки и фона (script-03): подземелье, Штормград (ворота и полигон), иначе зона героя. */
-  function soundPlace() { return run && run.dk === 'deadmines' ? 'deadmines' : S.polyOn || (S.hero && S.hero.at === TELEPORT_AT) ? 'stormwind' : heroZone(); }
+  function soundPlace() { return run ? run.dk : S.polyOn || (S.hero && S.hero.at === TELEPORT_AT) ? 'stormwind' : heroZone(); }
   /* Переход границы: герой стоит на той же дороге с другой стороны (place — место новой зоны), next — продолжение пути. */
   function crossZone(place, next) {
     const c = S.hero, z = PLACES[place].z;
