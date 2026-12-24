@@ -51,6 +51,9 @@ styles.filter(f => f !== 'styles.css').forEach(f => check(f, read(f)));
 for (const [f, t] of code) for (const m of t.matchAll(/textContent\s*=\s*\n?\s*((?:'(?:[^'\\\n]|\\.)*'\s*(?:\/\*[^\n]*?\*\/)?\s*\+?\s*(?:[A-Z]\.\w+\s*\+\s*)?)+)/g)) if (m[1].includes('{')) check(f, m[1].replace(/'\s*(?:\/\*[^\n]*?\*\/)?\s*\+\s*(?:([A-Z]\.\w+)\s*\+\s*)?'/g, '$1'));
 assert.deepEqual(bad, [], 'a window restyles a shared part; change the chapter «' + CHAPTER + '» of src/styles.css instead');
 
+// One look for every device: the game does not follow its light or dark theme (owner 2026-12-24).
+styles.forEach(f => assert(!/prefers-color-scheme|data-theme|color-scheme\s*:\s*light/.test(strip(read(f))), f + ': no light or dark theme, the colours of :root are the only ones'));
+
 // Two fonts for the whole game.
 const fonts = [];
 for (const [f, t] of [...styles.map(f => [f, read(f)]), ...code]) for (const m of strip(t).matchAll(/(?<![\w-])font(?:-family)?\s*:\s*([^;}\n'`]*(?:'[\w ]+'[^;}\n]*)?)/g)) if (/Georgia|Arial|system-ui|Palatino|Times|Verdana|Tahoma|monospace/.test(m[1]) && !/Trebuchet/.test(m[1])) fonts.push(f + ': ' + m[0].slice(0, 80));
