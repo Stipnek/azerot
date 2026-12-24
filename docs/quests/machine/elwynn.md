@@ -127,7 +127,7 @@
 | Manhunt (Classic) (147) | 10 | в игре | `manhunt` |  |
 | Marshal Haggard (quest) (1666) | 10 | классовый (D24) | — |  |
 | Mirror Lake (quest) (1861) | 10 | классовый (D24) | — |  |
-| Princess Must Die! (330) | 10 | в игре | `princess` |  |
+| Princess Must Die! (88) | 10 | в игре | `princess` |  |
 | Protect the Frontier (52) | 10 | в игре | `ef_frontier` |  |
 | Report to Gryan Stoutmantle (109) | 10 | в игре | `stoutmantle` |  |
 | Report to Thomas (71) | 10 | в игре | `report_thomas` |  |

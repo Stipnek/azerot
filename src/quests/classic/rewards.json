@@ -465,6 +465,21 @@
     }
    ]
   },
+  "88": {
+   "title": "Princess Must Die!",
+   "choice": [
+    11191,
+    1173,
+    1182
+   ],
+   "dropped": [
+    {
+     "title": "Rusty-Chain Galoshes",
+     "id": 131197,
+     "why": "not in Wowhead Classic (retail reward)"
+    }
+   ]
+  },
   "89": {
    "title": "The Everstill Bridge",
    "choice": [
@@ -873,8 +888,179 @@
     ]
    ]
   },
+  "185": {
+   "title": "Tiger Mastery (Classic)"
+  },
+  "186": {
+   "title": "Tiger Mastery (2)"
+  },
+  "187": {
+   "title": "Tiger Mastery (3)"
+  },
+  "188": {
+   "title": "Tiger Mastery (4)",
+   "fixed": [
+    [
+     4107,
+     1
+    ]
+   ]
+  },
+  "189": {
+   "title": "Bloodscalp Ears",
+   "fixed": [
+    [
+     4598,
+     1
+    ]
+   ]
+  },
+  "190": {
+   "title": "Panther Mastery (Classic)"
+  },
+  "191": {
+   "title": "Panther Mastery (2)"
+  },
+  "192": {
+   "title": "Panther Mastery (3)"
+  },
+  "193": {
+   "title": "Panther Mastery (4)",
+   "fixed": [
+    [
+     4108,
+     1
+    ]
+   ]
+  },
+  "194": {
+   "title": "Raptor Mastery (Classic)"
+  },
+  "195": {
+   "title": "Raptor Mastery (2)"
+  },
+  "196": {
+   "title": "Raptor Mastery (3)"
+  },
+  "197": {
+   "title": "Raptor Mastery (4)",
+   "fixed": [
+    [
+     4119,
+     1
+    ]
+   ]
+  },
+  "198": {
+   "title": "Supplies to Private Thorsen"
+  },
   "199": {
    "title": "A Dark Threat Looms (2)"
+  },
+  "200": {
+   "title": "Bookie Herod (quest)"
+  },
+  "201": {
+   "title": "Investigate the Camp",
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "202": {
+   "title": "Colonel Kurzen (quest)",
+   "fixed": [
+    [
+     4127,
+     1
+    ]
+   ]
+  },
+  "203": {
+   "title": "The Second Rebellion"
+  },
+  "205": {
+   "title": "Troll Witchery",
+   "dropped": [
+    {
+     "title": "Stormwind",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Alliance",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "206": {
+   "title": "Mai'Zoth (quest)",
+   "fixed": [
+    [
+     4125,
+     1
+    ]
+   ]
+  },
+  "207": {
+   "title": "Kurzen's Mystery"
+  },
+  "208": {
+   "title": "Big Game Hunter (Classic)",
+   "choice": [
+    4110,
+    17687
+   ]
+  },
+  "209": {
+   "title": "Skullsplitter Tusks",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "210": {
+   "title": "Krazek's Cookery",
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "213": {
+   "title": "Hostile Takeover",
+   "fixed": [
+    [
+     4121,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
   },
   "214": {
    "title": "Red Silk Bandanas",
@@ -889,6 +1075,9 @@
      "why": "Season of Discovery (Forever)"
     }
    ]
+  },
+  "215": {
+   "title": "Jungle Secrets"
   },
   "217": {
    "title": "In Defense of the King's Lands (Classic 4)",
@@ -1380,19 +1569,26 @@
   "325": {
    "title": "Armed and Ready (Classic)"
   },
+  "328": {
+   "title": "The Hidden Key",
+   "fixed": [
+    [
+     4122,
+     1
+    ]
+   ]
+  },
+  "329": {
+   "title": "The Spy Revealed!"
+  },
   "330": {
-   "title": "Princess Must Die!",
+   "title": "Patrol Schedules"
+  },
+  "331": {
+   "title": "Report to Doren",
    "choice": [
-    11191,
-    1173,
-    1182
-   ],
-   "dropped": [
-    {
-     "title": "Rusty-Chain Galoshes",
-     "id": 131197,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
+    4139,
+    4123
    ]
   },
   "385": {
@@ -1663,6 +1859,312 @@
     ]
    ]
   },
+  "574": {
+   "title": "Special Forces",
+   "dropped": [
+    {
+     "title": "The Second Rebellion",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "575": {
+   "title": "Supply and Demand"
+  },
+  "576": {
+   "title": "Keep An Eye Out",
+   "fixed": [
+    [
+     4114,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "577": {
+   "title": "Some Assembly Required"
+  },
+  "578": {
+   "title": "The Stone of the Tides (quest)",
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "583": {
+   "title": "Welcome to the Jungle (Classic)"
+  },
+  "587": {
+   "title": "Up to Snuff",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "595": {
+   "title": "The Bloodsail Buccaneers (Classic)"
+  },
+  "597": {
+   "title": "The Bloodsail Buccaneers (2)",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "599": {
+   "title": "The Bloodsail Buccaneers (3)",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "600": {
+   "title": "Venture Company Mining (Classic)",
+   "choice": [
+    4128,
+    5253
+   ],
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "601": {
+   "title": "Water Elementals (Classic)",
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "602": {
+   "title": "Magical Analysis"
+  },
+  "603": {
+   "title": "Ansirem's Key",
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "605": {
+   "title": "Singing Blue Shards",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "606": {
+   "title": "Scaring Shaky",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "607": {
+   "title": "Return to MacKinley",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "608": {
+   "title": "The Bloodsail Buccaneers (5)",
+   "fixed": [
+    [
+     4138,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "609": {
+   "title": "Voodoo Dues",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "610": {
+   "title": "\"Pretty Boy\" Duncan (quest)",
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "611": {
+   "title": "The Curse of the Tides",
+   "fixed": [
+    [
+     4120,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "613": {
+   "title": "Cracking Maury's Foot",
+   "fixed": [
+    [
+     4129,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "616": {
+   "title": "The Haunted Isle"
+  },
+  "617": {
+   "title": "Akiris by the Bundle (Classic)",
+   "fixed": [
+    [
+     4117,
+     1
+    ]
+   ],
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Booty Bay",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "621": {
+   "title": "Zanzil's Secret (Classic)",
+   "fixed": [
+    [
+     4131,
+     1
+    ]
+   ]
+  },
+  "628": {
+   "title": "Excelsior (quest)",
+   "dropped": [
+    {
+     "title": "Excelsior Footwear",
+     "id": 131892,
+     "why": "not in Wowhead Classic (retail reward)"
+    },
+    {
+     "title": "Excelsior Waders",
+     "id": 61106,
+     "why": "not in Wowhead Classic (retail reward)"
+    }
+   ]
+  },
   "631": {
    "title": "The Thandol Span"
   },
@@ -1854,6 +2356,28 @@
     },
     {
      "title": "Everlook",
+     "why": "no item id on the wiki page"
+    },
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "669": {
+   "title": "Sunken Treasure (4)",
+   "dropped": [
+    {
+     "title": "Bloodsail Buccaneers",
+     "why": "no item id on the wiki page"
+    }
+   ]
+  },
+  "670": {
+   "title": "Sunken Treasure (5)",
+   "dropped": [
+    {
+     "title": "Booty Bay",
      "why": "no item id on the wiki page"
     },
     {
@@ -2086,6 +2610,15 @@
   },
   "5545": {
    "title": "A Bundle of Trouble"
+  },
+  "8551": {
+   "title": "The Captain's Chest (quest)",
+   "fixed": [
+    [
+     11469,
+     1
+    ]
+   ]
   }
  },
  "items": {
@@ -4063,6 +4596,260 @@
    "sellPrice": 6761,
    "englishName": "Lunar Buckler"
   },
+  "4107": {
+   "name": "Перчатки охотника на тигров",
+   "quality": 2,
+   "icon": "inv_gauntlets_04",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 65,
+   "agility": 8,
+   "strength": 7,
+   "bind": "pickup",
+   "sellPrice": 2136,
+   "englishName": "Tiger Hunter Gloves"
+  },
+  "4108": {
+   "name": "Поножи охотника на пантер",
+   "quality": 2,
+   "icon": "inv_pants_02",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 96,
+   "agility": 10,
+   "stamina": 11,
+   "bind": "pickup",
+   "sellPrice": 5403,
+   "englishName": "Panther Hunter Leggings"
+  },
+  "4110": {
+   "name": "Лук предводителя охотников",
+   "quality": 2,
+   "icon": "inv_weapon_bow_11",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "bow",
+   "dmg": [
+    35,
+    65
+   ],
+   "speed": 2.4,
+   "bind": "pickup",
+   "sellPrice": 11999,
+   "englishName": "Master Hunter's Bow"
+  },
+  "4114": {
+   "name": "Накидка темного прилива",
+   "quality": 2,
+   "icon": "inv_misc_cape_06",
+   "invType": "back",
+   "armor": 28,
+   "agility": 6,
+   "stamina": 7,
+   "bind": "pickup",
+   "sellPrice": 5826,
+   "englishName": "Darktide Cape"
+  },
+  "4117": {
+   "name": "Обжигающий кушак",
+   "quality": 2,
+   "icon": "inv_misc_bandana_03",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 33,
+   "spirit": 9,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение наносимого урона от заклинаний и эффектов огня не более чем на 13 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 3119,
+   "englishName": "Scorching Sash"
+  },
+  "4119": {
+   "name": "Мундир Охотника на ящеров",
+   "quality": 2,
+   "icon": "inv_chest_leather_07",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 117,
+   "agility": 3,
+   "strength": 4,
+   "stamina": 16,
+   "bind": "pickup",
+   "sellPrice": 7271,
+   "englishName": "Raptor Hunter Tunic"
+  },
+  "4120": {
+   "name": "Одеяние Прозрачных вод",
+   "quality": 2,
+   "icon": "inv_chest_cloth_19",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 53,
+   "intellect": 10,
+   "spirit": 9,
+   "stamina": 8,
+   "bind": "pickup",
+   "sellPrice": 4192,
+   "englishName": "Robe of Crystal Waters"
+  },
+  "4121": {
+   "name": "Украшенные перчатки",
+   "quality": 2,
+   "icon": "inv_gauntlets_06",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 29,
+   "agility": 5,
+   "intellect": 6,
+   "spirit": 5,
+   "bind": "pickup",
+   "sellPrice": 1380,
+   "englishName": "Gemmed Gloves"
+  },
+  "4122": {
+   "name": "Букмекерский скипетр",
+   "quality": 2,
+   "icon": "inv_mace_01",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "intellect": 6,
+   "dmg": [
+    31,
+    59
+   ],
+   "speed": 2.3,
+   "bind": "pickup",
+   "sellPrice": 8384,
+   "englishName": "Bookmaker's Scepter"
+  },
+  "4123": {
+   "name": "Наплечье Ледяного металла",
+   "quality": 2,
+   "icon": "inv_shoulder_07",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 164,
+   "stamina": 11,
+   "bind": "pickup",
+   "sellPrice": 3804,
+   "englishName": "Frost Metal Pauldrons"
+  },
+  "4125": {
+   "name": "Застывшая сфера",
+   "quality": 2,
+   "icon": "inv_misc_orb_01",
+   "invType": "offhand",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "spirit": 8,
+   "stamina": 4,
+   "bind": "pickup",
+   "sellPrice": 3142,
+   "englishName": "Tranquil Orb"
+  },
+  "4127": {
+   "name": "Шрапнельный самострел",
+   "quality": 2,
+   "icon": "inv_weapon_rifle_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "gun",
+   "dmg": [
+    23,
+    43
+   ],
+   "speed": 1.9,
+   "bind": "pickup",
+   "sellPrice": 8073,
+   "englishName": "Shrapnel Blaster"
+  },
+  "4128": {
+   "name": "Серебряный заступ",
+   "quality": 2,
+   "icon": "inv_misc_shovel_02",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "spirit": 15,
+   "stamina": 4,
+   "dmg": [
+    89,
+    134
+   ],
+   "speed": 3.7,
+   "bind": "pickup",
+   "sellPrice": 14587,
+   "englishName": "Silver Spade"
+  },
+  "4129": {
+   "name": "Коллекционный щит",
+   "quality": 2,
+   "icon": "inv_shield_06",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 1380,
+   "strength": 2,
+   "stamina": 9,
+   "bind": "pickup",
+   "sellPrice": 9444,
+   "englishName": "Collection Plate"
+  },
+  "4131": {
+   "name": "Пояс проклятия",
+   "quality": 2,
+   "icon": "inv_belt_17",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 67,
+   "intellect": 9,
+   "stamina": 9,
+   "bind": "pickup",
+   "sellPrice": 3815,
+   "englishName": "Belt of Corruption"
+  },
+  "4138": {
+   "name": "Черноводский мундир",
+   "quality": 2,
+   "icon": "inv_chest_chain_16",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 248,
+   "strength": 7,
+   "spirit": 15,
+   "bind": "pickup",
+   "sellPrice": 10140,
+   "englishName": "Blackwater Tunic"
+  },
+  "4139": {
+   "name": "Сандалии джунглепроходца",
+   "quality": 2,
+   "icon": "inv_boots_fabric_01",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 34,
+   "intellect": 5,
+   "spirit": 2,
+   "stamina": 8,
+   "bind": "pickup",
+   "sellPrice": 2749,
+   "englishName": "Junglewalker Sandals"
+  },
   "4504": {
    "name": "Плащ дворфийского стражника",
    "quality": 2,
@@ -4172,6 +4959,21 @@
    "bind": "pickup",
    "sellPrice": 15028,
    "englishName": "Servomechanic Sledgehammer"
+  },
+  "4598": {
+   "name": "Гоблинская удочка",
+   "quality": 1,
+   "icon": "inv_misc_bomb_03",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Нанесение 128 в 172 ед. урона от огня в радиусе 5 метров. (1 Мин Восстановление)"
+    }
+   ],
+   "bind": "pickup",
+   "stack": 10,
+   "sellPrice": 212,
+   "englishName": "Goblin Fishing Pole"
   },
   "4606": {
    "name": "Губчатые сморчки",
@@ -4370,6 +5172,22 @@
    "bind": "pickup",
    "sellPrice": 8658,
    "englishName": "Burning Sliver"
+  },
+  "5253": {
+   "name": "Гоблинский поджигатель",
+   "quality": 2,
+   "icon": "inv_wand_11",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    46,
+    85
+   ],
+   "speed": 2.0,
+   "bind": "pickup",
+   "sellPrice": 7952,
+   "englishName": "Goblin Igniter"
   },
   "5274": {
    "name": "Оплечье Розы",
@@ -4743,6 +5561,21 @@
    "sellPrice": 4,
    "englishName": "Outfitter Gloves"
   },
+  "11469": {
+   "name": "Наручи Кровавой повязки",
+   "quality": 2,
+   "icon": "inv_bracer_13",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 26,
+   "intellect": 9,
+   "spirit": 3,
+   "stamina": 4,
+   "bind": "pickup",
+   "sellPrice": 3563,
+   "englishName": "Bloodband Bracers"
+  },
   "11475": {
    "name": "Заляпанный вином плащ",
    "quality": 1,
@@ -4824,6 +5657,22 @@
    "bind": "pickup",
    "sellPrice": 4442,
    "englishName": "Lightstep Leggings"
+  },
+  "17687": {
+   "name": "Винтовка опытного охотника",
+   "quality": 2,
+   "icon": "inv_weapon_rifle_05",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "gun",
+   "dmg": [
+    35,
+    66
+   ],
+   "speed": 2.6,
+   "bind": "pickup",
+   "sellPrice": 9937,
+   "englishName": "Master Hunter's Rifle"
   }
  }
 }

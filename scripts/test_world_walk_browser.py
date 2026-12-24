@@ -11,7 +11,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
-ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac', 'arathi']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn']
 out = Path('test-results/world-walk'); out.mkdir(parents=True, exist_ok=True)
 def hero(zone, at):
     return {'id': 'ww-1', 'name': 'Странник', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'},

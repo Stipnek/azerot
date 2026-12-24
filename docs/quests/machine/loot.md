@@ -2,7 +2,7 @@
 
 Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.
 
-Квестов с наградой: 95; предметов: 188.
+Квестов с наградой: 113; предметов: 209.
 
 ## Награды по квестам
 
@@ -46,7 +46,7 @@
 | `goldtooth` | Goldtooth (quest) (87) | — | Перчатки Львиного следа |
 | `hogger` | Wanted: "Hogger" (176) | Мундир пехотинца, Поножи штормградского стражника, Сбалансированный боевой посох | — |
 | `manhunt` | Manhunt (Classic) (147) | Плетеные перчатки Штормграда, Эластичные накулачники | — |
-| `princess` | Princess Must Die! (330) | Сапоги фермера, Выцветшие сапоги, Украшенные латунью наручи | — |
+| `princess` | Princess Must Die! (88) | Сапоги фермера, Выцветшие сапоги, Украшенные латунью наручи | — |
 | `report_goldshire` | Report to Goldshire (54) | — | Щит копейщика |
 | `thieves` | Brotherhood of Thieves (18) | Кинжал ополчения, Молот ополчения, Короткий меч ополчения, Боевой молот ополчения, Окованный посох ополчения | — |
 | `wolves` | Wolves Across the Border (33) | Мягкие ботинки, отделанные мехом, Наручи из волчьей шкуры | — |
@@ -80,6 +80,24 @@
 | `rr_tharil` | Tharil'zun (quest) (19) | Закаленный огнем кулачный щит, Крушитель орков | — |
 | `rr_tools` | The Lost Tools (125) | — | Накладки из жесткой кожи |
 | `rr_whelps` | Underbelly Scales (122) | Сапоги из черного дракончика, Перчатки из черного дракончика | — |
+| `st_akiris` | Akiris by the Bundle (Classic) (617) | — | Обжигающий кушак |
+| `st_buccaneers5` | The Bloodsail Buccaneers (5) (608) | — | Черноводский мундир |
+| `st_chest` | The Captain's Chest (quest) (8551) | — | Наручи Кровавой повязки |
+| `st_ears` | Bloodscalp Ears (189) | — | Гоблинская удочка |
+| `st_eye` | Keep An Eye Out (576) | — | Накидка темного прилива |
+| `st_foot` | Cracking Maury's Foot (613) | — | Коллекционный щит |
+| `st_key` | The Hidden Key (328) | — | Букмекерский скипетр |
+| `st_king` | Big Game Hunter (Classic) (208) | Лук предводителя охотников, Винтовка опытного охотника | — |
+| `st_kurzenhead` | Colonel Kurzen (quest) (202) | — | Шрапнельный самострел |
+| `st_mind` | Mai'Zoth (quest) (206) | — | Застывшая сфера |
+| `st_mining` | Venture Company Mining (Classic) (600) | Серебряный заступ, Гоблинский поджигатель | — |
+| `st_panther4` | Panther Mastery (4) (193) | — | Поножи охотника на пантер |
+| `st_raptor4` | Raptor Mastery (4) (197) | — | Мундир Охотника на ящеров |
+| `st_report` | Report to Doren (331) | Сандалии джунглепроходца, Наплечье Ледяного металла | — |
+| `st_takeover` | Hostile Takeover (213) | — | Украшенные перчатки |
+| `st_tides` | The Curse of the Tides (611) | — | Одеяние Прозрачных вод |
+| `st_tiger4` | Tiger Mastery (4) (188) | — | Перчатки охотника на тигров |
+| `st_zanzil` | Zanzil's Secret (Classic) (621) | — | Пояс проклятия |
 | `dungeon:deadmines` | The Defias Brotherhood (7) (166) | Шоссы Западного Края, Мундир Западного Края, Посох Западного Края | — |
 | `wf_bandanas` | Red Leather Bandanas (153) | Плащ народного ополчения, Наголенники народного ополчения, Поножи народного ополчения | — |
 | `wf_blanchy` | Poor Old Blanchy (151) | — | Попона старой Савраски, Мешок с едой старой Савраски |
@@ -224,6 +242,56 @@
 | `report_goldshire` | Northshire Barrel | not in Wowhead Classic (retail reward) |
 | `rr_morganth` | Demonhide Bracers | Season of Discovery (Forever) |
 | `rr_morganth` | Shadow Gauntlets | Season of Discovery (Forever) |
+| `st_akiris` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_akiris` | Booty Bay | no item id on the wiki page |
+| `st_anskey` | Booty Bay | no item id on the wiki page |
+| `st_anskey` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_bracers` | Booty Bay | no item id on the wiki page |
+| `st_bracers` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_buccaneers2` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_buccaneers2` | Booty Bay | no item id on the wiki page |
+| `st_buccaneers3` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_buccaneers3` | Booty Bay | no item id on the wiki page |
+| `st_buccaneers5` | Booty Bay | no item id on the wiki page |
+| `st_buccaneers5` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_camp` | Booty Bay | no item id on the wiki page |
+| `st_camp` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_duncan_q` | Booty Bay | no item id on the wiki page |
+| `st_duncan_q` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_elven4` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_elven5` | Booty Bay | no item id on the wiki page |
+| `st_elven5` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_eye` | Booty Bay | no item id on the wiki page |
+| `st_eye` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_foot` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_foot` | Booty Bay | no item id on the wiki page |
+| `st_hides3` | Excelsior Footwear | not in Wowhead Classic (retail reward) |
+| `st_hides3` | Excelsior Waders | not in Wowhead Classic (retail reward) |
+| `st_mining` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_mining` | Booty Bay | no item id on the wiki page |
+| `st_pot` | Booty Bay | no item id on the wiki page |
+| `st_pot` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_shaky1` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_shaky1` | Booty Bay | no item id on the wiki page |
+| `st_shaky2` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_shaky2` | Booty Bay | no item id on the wiki page |
+| `st_shards` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_shards` | Booty Bay | no item id on the wiki page |
+| `st_snuff` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_snuff` | Booty Bay | no item id on the wiki page |
+| `st_special` | The Second Rebellion | no item id on the wiki page |
+| `st_takeover` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_takeover` | Booty Bay | no item id on the wiki page |
+| `st_tides` | Booty Bay | no item id on the wiki page |
+| `st_tides` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_tidestone` | Booty Bay | no item id on the wiki page |
+| `st_tidestone` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_tusks` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_tusks` | Booty Bay | no item id on the wiki page |
+| `st_voodoo` | Bloodsail Buccaneers | no item id on the wiki page |
+| `st_voodoo` | Booty Bay | no item id on the wiki page |
+| `st_witchery` | Stormwind | no item id on the wiki page |
+| `st_witchery` | Alliance | no item id on the wiki page |
 | `wf_killing` | Harvester's Pestslayer | Season of Discovery (Forever) |
 | `wf_militia3` | Boots of the People's Militia | Season of Discovery (Forever) |
 | `wf_sander4` | Captain Sander's Locker | Season of Discovery (Forever) |
@@ -242,4 +310,4 @@
 | `wt_nekrosh` | Dragonmaw Skinflayer | Season of Discovery (Forever) |
 | `wt_ormer3` | Raptorclaw Shoulders | Season of Discovery (Forever) |
 
-Виды предметов: bag 8, buff 4, food 17, gear 136, misc 7, potion 4, recipe 12.
+Виды предметов: bag 8, buff 4, food 17, gear 156, misc 8, potion 4, recipe 12.

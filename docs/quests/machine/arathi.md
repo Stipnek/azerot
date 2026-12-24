@@ -61,14 +61,14 @@
 | Sunken Treasure (1) (665) | 40 | в игре | `ar_treasure1` |  |
 | Sunken Treasure (2) (666) | 40 | в игре | `ar_treasure2` |  |
 | Sunken Treasure (3) (668) | 40 | в игре | `ar_treasure3` |  |
-| Sunken Treasure (4) (669) | 40 | позже | — | цепочка идет через Пиратскую Бухту (Тернистая долина) |
-| Sunken Treasure (5) (670) | 40 | позже | — | цепочка идет через Пиратскую Бухту (Тернистая долина) |
+| Sunken Treasure (4) (669) | 40 | в игре | `st_elven4` |  |
+| Sunken Treasure (5) (670) | 40 | в игре | `st_elven5` |  |
 | Taste Testing (79678) | 40 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Wanted! Otto and Falconcrest (685) | 40 | в игре | `ar_falconcrest` |  |
 | The Lost Fragments (692) | 41 | позже | — | Бесплодные земли, ур. 40–50 |
 | Breaking the Keystone (652) | 42 | в игре | `ar_keystone` |  |
 | Arathor Standard Care Package (quest) (8261) | 44 | не нужен | — | поле боя Низина Арати (PvP) |
-| Death From Below (Classic) (667) | 44 | позже | — | цепочка идет через Пиратскую Бухту (Тернистая долина) |
+| Death From Below (Classic) (667) | 44 | позже | — | оборона бухты: наги идут волнами на одном месте, волн без сопровождения в квестовой машине нет |
 | The Battle for Arathi Basin! (Alliance, 45) (8166) | 45 | не нужен | — | поле боя Низина Арати (PvP) |
 | Summoning the Princess (656) | 50 | позже | — | Бесплодные земли, ур. 40–50 |
 | The Battle for Arathi Basin! (Alliance, 55) (8105) | 55 | не нужен | — | поле боя Низина Арати (PvP) |
@@ -76,4 +76,4 @@
 | Control Five Bases (8115) | 60 | не нужен | — | поле боя Низина Арати (PvP) |
 | Control Four Bases (8114) | 60 | не нужен | — | поле боя Низина Арати (PvP) |
 
-Итого: не нужен 17, в игре 17, позже 6.
+Итого: не нужен 17, в игре 19, позже 4.
