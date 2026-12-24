@@ -14,7 +14,11 @@ const fightData = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/generated/ques
 const B = load();
 assert.deepEqual(JSON.parse(JSON.stringify(B.CLASSIC_QUEST_XP)), xp, 'engine Classic XP is the generated table');
 for (const [k, v] of Object.entries(xp)) if (B.ENCOUNTERS[k]) assert.equal(B.ENCOUNTERS[k].classicXp, v, 'encounter ' + k + ' carries its Classic XP');
-assert.equal(data.killCap, 10, 'owner rule В62: at most 10 per kill goal');
+// Owner 2026-12-24 «вернём как в Classic всё»: counts and drop chances of the goals come from the 1.12 database, no cap of 10 (the generator checks every count).
+const goalOf = (k, i = 0) => data.quests[k].quest.goals[i];
+assert.equal(goalOf('wf_killing').count, 20); assert.equal('drop' in goalOf('wf_killing'), false, 'a kill always counts');
+assert.deepEqual([goalOf('hb_proof1').count, goalOf('hb_proof1').drop], [10, 20], 'Proof of Demise: 10 heads at 20%');
+for (const [k, v] of Object.entries(data.quests)) for (const g of v.quest.goals || []) if ('drop' in g) assert.ok(g.kind === 'collect' && g.drop > 0 && g.drop < 100, k + ': a drop chance belongs to an item');
 // Revision fixes now live in the zone files (Б1, Б2, Б4, Б6).
 const q = data.quests;
 for (const k of ['wf_pie', 'wf_heirloom', 'wf_militia1', 'wf_stew2']) { assert.ok(!q[k].need.includes('hogger'), k + ' not behind Hogger'); assert.equal(q[k].minLevel, 9); }
