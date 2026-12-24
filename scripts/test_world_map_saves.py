@@ -20,7 +20,7 @@ try:
             page.set_default_timeout(30000)
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.route('https://**/*', lambda route: route.abort())
-            page.goto(f'http://127.0.0.1:{server.server_port}/', wait_until='domcontentloaded')
+            page.goto(f'http://127.0.0.1:{server.server_port}/?testspeed=256', wait_until='domcontentloaded')
             expect(page.locator('#create')).to_be_visible()
             # PLAN.md Х3: every quest of the quest machine (restore/new) reached the game.
             skipped = page.evaluate('window.__azQuestMachineSkipped')

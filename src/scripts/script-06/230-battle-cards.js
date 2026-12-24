@@ -222,7 +222,9 @@
   });
   /* Скорость для тестов (владелец 2026-12-19: «тесты x32 или выше, главное быстро»): адрес с ?testspeed=N — бой всегда на скорости N (до 256),
      кнопки x1–x8 её не меняют. Игроку этот адрес не показывается. */
-  const TEST_SPEED = Math.min(256, Math.max(0, Number(new URLSearchParams(location.search).get('testspeed')) || 0));
+  const TEST_ADDRESS = new URLSearchParams(location.search), TEST_SPEED = Math.min(256, Math.max(0, Number(TEST_ADDRESS.get('testspeed')) || 0));
+  /* Владелец 2026-12-24: «засады на тестах должны быть выключены». На тестовой скорости случайных нападений (дорога 280, сбор 290) нет; проверка самих засад просит их адресом &ambush=1. */
+  const RANDOM_AMBUSH = !TEST_SPEED || TEST_ADDRESS.get('ambush') === '1';
   if (TEST_SPEED) speed = TEST_SPEED;
   window.AZEROT_TEST_SPEED = TEST_SPEED; /* заставка входа в мир (script-03 enter) на тестовой скорости короче в N раз */
   /* Скорость боя запоминается (владелец 2026-12-24): S.speed в сохранении, каждый бой начинается на ней (beginBattle 180). */

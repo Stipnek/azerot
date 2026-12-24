@@ -10,7 +10,7 @@ KEY = 'azeroth-ab-setup-v5'
 SIZES = [(320, 568), (384, 740), (430, 932), (740, 360), (568, 320)]
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/index.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/index.html?testspeed=256' % srv.server_port
 LOOK = '''()=>{const bad=[],seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
   for(const e of document.querySelectorAll('#create button,#create input,#select button,#fsb')){if(!seen(e))continue;
     e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),name=(e.innerText||e.getAttribute('aria-label')||e.id).trim().replace(/\\s+/g,' ');

@@ -20,7 +20,7 @@ try:
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
             page.add_init_script('localStorage.setItem('+json.dumps(key)+','+json.dumps(json.dumps(saved,ensure_ascii=False))+');')
-            page.goto('http://127.0.0.1:8768/',wait_until='load',timeout=90000)
+            page.goto('http://127.0.0.1:8768/?testspeed=256',wait_until='load',timeout=90000)
             page.locator('#sel-enter').click(timeout=30000)
             page.locator('#dm-map-entry').wait_for(state='visible',timeout=30000)
             assert page.locator('#free-deadmines-entry').count()==0

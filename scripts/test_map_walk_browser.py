@@ -51,7 +51,7 @@ try:
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
         pg.add_init_script('Math.random=()=>0.99;')  # no road ambush
-        pg.goto('http://127.0.0.1:%d/' % srv.server_port, wait_until='domcontentloaded')
+        pg.goto('http://127.0.0.1:%d/?testspeed=256' % srv.server_port, wait_until='domcontentloaded')
         pg.evaluate('''(key)=>{const hero={id:'walk-test',name:'Путник',race:'human',cls:'warrior',level:5,xpCurve:2,hxp:{me:0},party:['me'],
           specs:{},items:{},gear:{},money:0,q:{},zone:'elwynn',at:'goldshire',intro:{elwynn:1},onboarding:false,tav:{st:0,coll:{}}};
           localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false}));}''', KEY)

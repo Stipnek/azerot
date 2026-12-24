@@ -164,7 +164,7 @@
       elwynnGatherAttack(i, C.key); return;
     }
     const roll = typeof window.__AZ_GATHER_ROLL === 'number' ? window.__AZ_GATHER_ROLL : Math.random();
-    const b = S.gatherBusy = { i: i, k: C.key, hero: hero, attack: roll < C.attackChance };
+    const b = S.gatherBusy = { i: i, k: C.key, hero: hero, attack: (RANDOM_AMBUSH || typeof window.__AZ_GATHER_ROLL === 'number') && roll < C.attackChance };
     b.timer = setTimeout(function () { elwynnGatherDone(b); }, b.attack ? Math.round(C.ms * C.interruptAt) : C.ms);
     S.qopen = false; renderMap(); elwynnGatherMsg(C.msg.busy);
   }

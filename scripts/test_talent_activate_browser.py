@@ -10,7 +10,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
   def log_message(self,*a): pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory='preview'))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
-URL='http://127.0.0.1:%d/combined.html'%srv.server_port
+URL='http://127.0.0.1:%d/combined.html?testspeed=256'%srv.server_port
 h={'id':'a1','name':'Брам','race':'dwarf','cls':'warrior','level':20,'xpCurve':2,'hxp':{},'party':['me'],'specs':{'me':'arms','warrior':'arms'},'armsTalents':{'ihs':3,'impcharge':2},
    'items':{},'gear':{},'money':0,'q':{},'zone':'elwynn','at':'goldshire','intro':{'elwynn':1},'onboarding':False,'starterKit':1,'tav':{'st':0,'coll':{}}}
 with sync_playwright() as p:

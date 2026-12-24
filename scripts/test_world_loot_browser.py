@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY, SWORD = 'azeroth-arms-hero-v1', 118203196  # Наточенный полуторный меч (3196) со знаком медведя (1182)
 out = Path('test-results/world-loot'); out.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'loot-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms', 'warrior': 'arms'},

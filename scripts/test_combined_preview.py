@@ -12,7 +12,7 @@ KEY = 'azeroth-arms-hero-v1'
 NORMAL = '{"chars":[],"sound":false,"marker":"KEEP_NORMAL_COMBINED"}'
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{server.server_port}/combined.html'
+URL = f'http://127.0.0.1:{server.server_port}/combined.html?testspeed=256'
 
 
 def run(browser, label, viewport):

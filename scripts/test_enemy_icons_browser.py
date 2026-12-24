@@ -27,7 +27,7 @@ table = table[:table.index('};')]
 assert 'inv_misc_head_' not in table, 'no severed heads as enemy icons (owner 2026-12-05)'
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html, pictures_inline=True)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:' + str(server.server_port) + '/'
+url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(); errors = []
