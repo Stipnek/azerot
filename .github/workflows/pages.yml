@@ -40,10 +40,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
       - run: python3 scripts/check_source_edits.py
       - name: Run module regressions
-        run: |
-          for test in scripts/test_*.cjs; do
-            node "$test"
-          done
+        run: node scripts/run_node_tests.cjs
       - run: python3 -m unittest discover -s scripts -p test_coin_assets.py
       - run: python3 scripts/build_game.py
       - name: Cache Playwright Chromium

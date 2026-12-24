@@ -4,7 +4,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-24)
 
-- **Sounds of all places** ([evidence](evidence/zone-sounds-2026-12-24.md)): Hillsbrad, Alterac and Tirisfal have ambience and music, seven enemies got their lost weapons back. Merge only after the owner's «да». A new zone or dungeon without sound fails `scripts/test_battle_sound_tables.cjs`; the order is PLAN rule 12, step 5.
+- **Sounds of all places** ([evidence](evidence/zone-sounds-2026-12-24.md)): Hillsbrad, Alterac and Tirisfal have ambience and music, seven enemies got their lost weapons back; every Classic track of a mood is in (29 files); Mr. Smite sounds as a scimitar, two axes, a hammer (`steps`, `foeArms`). Merge only after the owner's «да». A new zone or dungeon without sound fails `scripts/test_battle_sound_tables.cjs`; the order is PLAN rule 12, step 5.
+- **Tests are faster** ([evidence](evidence/test-speed-2026-12-24.md)): run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`, never from `preview/` itself.
 - Merged since: vendor and money (#193), map, battle sound and Protection (#194), fight rules by Classic (#195–#198), the check that abilities are heard (#199), small fixes (#200, [evidence](evidence/small-fixes-2026-12-24.md)).
 - Two chats work in parallel; who owns which files — PLAN «Сейчас», «Параллельная работа». Only chat А edits PLAN, AI-HANDOFF and OPEN-WORK.
 - Merged: class features — dungeon (#186), battle (#187), the paladin's aura (#188); spell effects (#190: `src/core/spell-fx.js`, `script-06/150`; a new ability needs a recipe in `SKILL_FX`). spell sounds, class numbers and logic (#189).
@@ -24,9 +25,6 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 3. How the classes look in battle (the part the audit did not check).
 
 ## Open owner questions
-
-- All melodies of Classic (21 more tracks, 26.6 MB, each loaded when it is played) — add? `MUSIC_FILES` in `scripts/build_classic_battle_sounds.py`.
-- Mr. Smite: MaNGOS Zero gives him a two-handed mace (heard now), VMaNGOS a scimitar that he changes during the fight — which one should sound?
 
 0. What in the look of the battle bothers most: background, tokens, target lines, icons above them or the bottom panel? Asked 2026-12-23, no answer.
 1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.

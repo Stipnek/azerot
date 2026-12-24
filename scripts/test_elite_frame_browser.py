@@ -16,7 +16,7 @@ hook=r'''
 '''
 html=html.replace(anchor,hook+anchor,1)
 hero={'id':'boss-shot','name':'Тест','race':'human','cls':'warrior','level':6,'xpCurve':2,'hxp':{'me':3000},'party':['me'],'specs':{'me':'arms'},'tav':{'st':0,'coll':{}},'q':{'tutorial_team':3},'qprog':{},'zone':'elwynn','at':'goldshire','onboarding':False,'intro':{'elwynn':1},'items':{},'gear':{},'money':0}
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html)))
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=page_dir(html, pictures_inline=True)))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 url='http://127.0.0.1:'+str(srv.server_port)+'/?testspeed=256'  # заставка входа в мир и бои на тестовой скорости (script-06/230)
 with sync_playwright() as p:

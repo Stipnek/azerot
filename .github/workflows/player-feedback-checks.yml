@@ -45,14 +45,7 @@ jobs:
           python3 scripts/check_source_edits.py
       - name: Run every Node regression, retaining failures
         if: ${{ !cancelled() }}
-        run: |
-          failed=0
-          for test in scripts/test_*.cjs; do
-            echo "::group::$test"
-            node "$test" || failed=1
-            echo '::endgroup::'
-          done
-          exit "$failed"
+        run: node scripts/run_node_tests.cjs
       - name: Coin asset unit tests
         if: ${{ !cancelled() }}
         run: python3 -m unittest discover -s scripts -p test_coin_assets.py

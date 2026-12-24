@@ -25,7 +25,7 @@ src = Path('src/scripts/script-06/100-icons-registry.js').read_text(encoding='ut
 table = src[src.index('const ENEMY_WOW_ICON = {'):]
 table = table[:table.index('};')]
 assert 'inv_misc_head_' not in table, 'no severed heads as enemy icons (owner 2026-12-05)'
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html, pictures_inline=True)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 url = 'http://127.0.0.1:' + str(server.server_port) + '/'
 try:

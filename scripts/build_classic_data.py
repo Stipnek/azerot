@@ -30,6 +30,7 @@ rerun gives the same bytes. Files are downloaded into --raw DIR (default: a temp
 """
 from pathlib import Path
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -343,6 +344,10 @@ def build_outfits(texts, effects):
         if r['class'] not in ('2', '4') or r['RandomProperty'] != '0' or JUNK.search(r['name']) or int(r['ItemLevel']) < 1:
             continue  # random "of the ..." items have no fixed stats in the template
         items.append(r)
+    known = {id(r): item_stats(r) for r in items}  # counted once: the picks below ask for them millions of times
+
+    def stats_of(r):
+        return known[id(r)]
 
     def allowed(r, cls):
         mask = int(r['AllowableClass'])
@@ -382,14 +387,18 @@ def build_outfits(texts, effects):
         """No 'Equip:' effect (crit, hit, attack power, spell damage are spells on the item, not stats)."""
         return all(int(r['spellid_%d' % i]) == 0 for i in range(1, 6))
 
+    @functools.cache
+    def armor_pool(cls, profile, sub, inv, plain):
+        """Armor of one subclass and slot made for this kind of hero; the same for every level and quality."""
+        return [r for r in items if r['class'] == '4' and int(r['subclass']) == sub and int(r['InventoryType']) in inv
+                and allowed(r, cls) and fits(stats_of(r), profile) and (not plain or stats_only(r))]
+
     def armor_pick(cls, profile, slot, inv, level, quality, plain=False):
-        key = lambda r: (score(item_stats(r), profile), int(r['armor']))
-        prefer = lambda r: item_stats(r)[PROFILE_STATS[profile][0]] > 0
+        key = lambda r: (score(stats_of(r), profile), int(r['armor']))
+        prefer = lambda r: stats_of(r)[PROFILE_STATS[profile][0]] > 0
         for kind in (['cloth'] if slot == 'back' else ['misc'] if slot in ('neck', 'finger') else armor_types(cls, level)):
             sub = 0 if kind == 'misc' else ARMOR_SUBCLASS[kind]
-            pool = [r for r in items if r['class'] == '4' and int(r['subclass']) == sub and int(r['InventoryType']) in inv
-                    and allowed(r, cls) and fits(item_stats(r), profile) and (not plain or stats_only(r))]
-            pick = best(pool, level, quality, key, prefer)
+            pick = best(armor_pool(cls, profile, sub, tuple(inv), plain), level, quality, key, prefer)
             if pick is not None:
                 return pick  # the heaviest armor that has an item
         return None
@@ -401,12 +410,12 @@ def build_outfits(texts, effects):
         profile = PROFILES[cls][0]
         return [r for r in items if r['class'] == '2' and WEAPON_SUBCLASS.get(int(r['subclass'])) in kinds and allowed(r, cls)
                 and int(r['delay']) > 0 and float(r['dmg_max1']) > 0 and (hand not in ('oneHand', 'dagger') or int(r['InventoryType']) in (13, 21))
-                and fits(item_stats(r), profile)] if kinds else None
+                and fits(stats_of(r), profile)] if kinds else None
 
     def dps(r):
         return (float(r['dmg_min1']) + float(r['dmg_max1'])) / 2 / (int(r['delay']) / 1000)
 
-    shield_pool = [r for r in items if r['class'] == '4' and r['subclass'] == '6' and int(r['InventoryType']) == 14 and fits(item_stats(r), 'strength')]
+    shield_pool = [r for r in items if r['class'] == '4' and r['subclass'] == '6' and int(r['InventoryType']) == 14 and fits(stats_of(r), 'strength')]
 
     # 1. The base: a full set of the best green items of the level for the class (empty where Classic has no green item yet).
     base_armor, base_weapons, base_shield, evidence = {}, {}, [], {}
@@ -419,7 +428,7 @@ def build_outfits(texts, effects):
                     pick = armor_pick(cls, profile, slot, inv, level, 2)
                     if pick is None:
                         continue
-                    st = item_stats(pick)
+                    st = stats_of(pick)
                     total['armor'] += int(pick['armor'])
                     for k in STAT_ORDER:
                         total[k] += st[k]
@@ -463,7 +472,7 @@ def build_outfits(texts, effects):
                         if other is None or item_level(other) < level - 5:
                             continue
                         sums[q]['armor'][0] += int(other['armor']); sums[q]['armor'][1] += int(green['armor'])
-                        sums[q]['stats'][0] += score(item_stats(other), profile); sums[q]['stats'][1] += score(item_stats(green), profile)
+                        sums[q]['stats'][0] += score(stats_of(other), profile); sums[q]['stats'][1] += score(stats_of(green), profile)
         for hand in ('twoHand', 'oneHand', 'ranged'):
             pool = weapon_pool(cls, hand)
             if pool is None:
@@ -532,7 +541,7 @@ def build_outfits(texts, effects):
                                       for r in rows] for q in RARITY_QUALITY]
     for q in RARITY_QUALITY:
         rq = ratio[QUALITY_NAMES[q]]
-        shields.append([None if r is None else [round(int(r['armor']) * rq['armor'])] + [round(item_stats(r)[k] * rq['stats']) for k in STAT_ORDER] + [round(int(r['block']) * rq['block'])]
+        shields.append([None if r is None else [round(int(r['armor']) * rq['armor'])] + [round(stats_of(r)[k] * rq['stats']) for k in STAT_ORDER] + [round(int(r['block']) * rq['block'])]
                         for r in base_shield])
     data = {
         'about': 'Companion full sets (STAT-01 Э2а, owner 2026-12-12): the best green Classic items of the level (MaNGOS Zero item_template) times the ratio of each quality (scripts/build_classic_data.py; items and ratios: docs/evidence/classic-outfits.md).',
