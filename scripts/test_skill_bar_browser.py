@@ -24,7 +24,7 @@ try:
             pg = b.new_context(viewport=vp).new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
-            pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': KEY, 'v': json.dumps({'chars': [hero], 'cur': 'bar-1', 'sound': False, 'compAll': False}, ensure_ascii=False)})
+            pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': KEY, 'v': json.dumps({'chars': [hero], 'cur': 'bar-1', 'hardcoreTold': True, 'sound': False, 'compAll': False}, ensure_ascii=False)})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000); pg.locator('#poly-go').click()
             seen = set()

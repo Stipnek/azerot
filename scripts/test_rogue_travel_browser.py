@@ -18,7 +18,7 @@ def hero(cls='rogue', **o):
 SAVED = "()=>{const d=JSON.parse(localStorage.getItem('%s'));return d.chars.find(c=>c.id===d.cur)}" % KEY
 def enter(pg, h, **s):
     pg.goto(URL, wait_until='load', timeout=180000)
-    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify(Object.assign({chars:[h],cur:h.id,sound:false,compAll:false},d.s)))}", {'k': KEY, 'h': h, 's': s})
+    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify(Object.assign({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false},d.s)))}", {'k': KEY, 'h': h, 's': s})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').wait_for(timeout=20000)
 def walk(pg):
     """Walk to another place of the zone: take or do the first quest that needs a road."""

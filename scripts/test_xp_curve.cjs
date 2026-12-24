@@ -11,7 +11,7 @@ for (let l = 1; l < B.XPC.cap - 1; l++) assert.ok(B.xpNeed(l + 1) > B.xpNeed(l),
 assert.equal(B.levelOf(B.xpAt(2) - 1), 1); assert.equal(B.levelOf(B.xpAt(2)), 2); assert.equal(B.levelOf(1e12), B.XPC.cap);
 // Classic XP (owner 2026-12-10): table to 60, quest XP from Classic cards, over-level reduction, Classic mob XP, no group/elite multipliers.
 assert.equal(B.XPC.cap, 60); assert.equal(B.xpNeed(30), 47400); assert.equal(B.xpNeed(59), 209800); assert.equal(B.xpAt(60), 4084700, 'Classic 1->60 total');
-assert.equal(B.XP_GAIN, 1.1, 'owner 2026-12-24: all experience is 10% above Classic');
+assert.equal(B.XP_GAIN, 1, 'owner 2026-12-24: experience is 100% of Classic');
 const gain = x => Math.round(x * B.XP_GAIN);
 const solo = l => B.xpFor(l, { level: l, type: 'solo', size: 1 });
 assert.equal(solo(1), gain(100)); assert.equal(solo(10), gain(840)); assert.equal(solo(20), gain(1550));
@@ -25,6 +25,17 @@ assert.equal(B.mobXp(10, 10, false), 95); assert.equal(B.mobXp(10, 10, true), 19
 assert.equal(B.mobXp(10, 3, false), 0, 'gray mob'); assert.equal(B.mobXp(20, 18, false), Math.round(145 * (1 - 2 / 11)));
 assert.equal(B.xpFor(10, Object.assign({}, B.ENCOUNTERS.wf_pie, { kills: [{ elite: false }, { elite: true }] })), gain(B.mobXp(10, 12, false)) + gain(B.mobXp(10, 12, true)), 'quest-fight kills give mob XP');
 assert.equal(B.xpFor(19, B.ENCOUNTERS.dm_rhahk), B.ENCOUNTERS.dm_rhahk.enemies.length * gain(B.mobXp(19, 18, true)), 'Deadmines room: elite mob XP');
+// An enemy of a quest: x2 by the Classic rank of the creature, not by the game's «boss» mark (owner 2026-12-24: experience «как в классике»)
+{ const e = B.ENCOUNTERS.al_warmongers, one = key => B.xpFor(34, Object.assign({}, e, { kills: [B.foeKill(e, key)] }));
+  assert.equal(B.ENEMIES.al_warmonger.boss || false, false); assert.deepEqual(JSON.parse(JSON.stringify(B.foeKill(e, 'al_warmonger'))), { level: 40, elite: true });
+  assert.equal(one('al_warmonger'), gain(B.mobXp(34, 40, true)), 'an ordinary elite of an elite quest');
+  assert.equal(B.ENEMIES.garrick.boss, true); assert.equal(B.foeKill(B.ENCOUNTERS.garrick, 'garrick').elite, false, 'a named enemy that is not elite in Classic'); }
+// Discovering a place: exploration_basexp and Player::CheckAreaExploreAndOutdoor of VMaNGOS, once per place (area levels: scripts/data/classic-areas.json)
+assert.equal(B.exploreXp(10, 10), 85); assert.equal(B.exploreXp(5, 10), 85); assert.equal(B.exploreXp(4, 10), 80, 'an area 6 levels above: as 5 above');
+assert.equal(B.exploreXp(15, 10), 85); assert.equal(B.exploreXp(16, 10), Math.floor(85 * 0.95)); assert.equal(B.exploreXp(30, 10), Math.floor(85 * 0.25)); assert.equal(B.exploreXp(40, 10), 0);
+assert.equal(B.xpFor(10, { explore: 10 }), gain(85));
+{ const places = Object.values(require('../src/generated/quest-data.json').places), ex = places.filter(p => p.explore);
+  assert.equal(ex.length, 119); assert.ok(ex.every(p => p.explore >= 5 && p.explore <= 60)); assert.ok(places.every(p => !('area' in p))); }
 // Legacy conversion (real functions from the assembled interface source)
 function fn(name) {
   const start = source.indexOf('  function ' + name + '(');

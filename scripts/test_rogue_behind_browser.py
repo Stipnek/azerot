@@ -22,7 +22,7 @@ WATCH = """()=>{window.__rb=[];window.__sl=0;window.__hit=()=>{const r=document.
   const f=r.dataset.behind&&document.getElementById('t-'+r.dataset.behind);__rb.push({t:performance.now(),me:c(r),foe:f?c(f):null,hid:r.classList.contains('stealthed'),op:+getComputedStyle(r).opacity,tr:r.style.translate,top:r.getBoundingClientRect().top})},20)}"""
 def fight(pg, mode, count):
     pg.goto(URL, wait_until='load', timeout=180000)
-    pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
+    pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
     pg.locator('[data-pmode="%s"]' % mode).click()

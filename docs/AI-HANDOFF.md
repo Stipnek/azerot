@@ -2,10 +2,14 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-24, day)
+## State (2026-12-24, evening)
+
+- **Night play check** ([report](evidence/night-play-2026-12-24.md)) and **levelling 1–40** ([report](evidence/leveling-1-40-2026-12-24.md)). Done by the owner's «да»: the Deadmines quest no longer turns the party's experience into `NaN` (`recordQuestVictory`); a solo quest and an ambush start with 1–2 enemies, «Хардкор» in «Ещё» makes it 1–3 (`soloPack`, `S.hardcore`), one hint from level 10 (`hardcoreHint`, `script-06/350`). A synthetic save of level 10+ in the hero build needs `hardcoreTold: true`, or the hint covers the page.
+
+- **Experience (PR #210, waits for the owner's «да» to merge)** ([report](evidence/leveling-1-40-2026-12-24.md), part 1): the Classic curve was right; the hero lagged because the game has 2–4 times fewer quests per level than the whole Classic world (of its own zones it has 312 of 415 quests to level 40, 74% of their experience; the largest part left out is 42 capital errands), ordinary elites of quests gave single experience and discovering places gave none. Now: ×2 by the Classic rank (`foeKill`), 119 places give their Classic experience once (`area` in the zone files, `explored` in the save). Experience is 100% of Classic by the owner's word (`XP_GAIN` 1, the temporary +10% is removed); +20% and a softer curve after 25 were measured and not taken («инсты все вырулят»). **Owner's rule: every check of experience and levelling takes at least three runs of each dungeon and its quests** (`sim_zone_balance.cjs`, `--runs 3` by default). The Deadmines, Stockade, Gnomeregan, Monastery and Downs, three runs each with their quests, close the gap; until they exist 989 enemies are missing at 36–40. Make a dungeon together with its quests: they are half of its experience (the Deadmines lack 167, 168 and 2040). «Следующий бой» after a victory while goals are left (`questNextFight`). Route check: `node scripts/sim_zone_balance.cjs --route`. A new zone: give its places their `area`, run `scripts/explore_areas.py`.
 
 - **The night task is done and merged: #204 (Loch Modan), #205 (quests checked against the database), #206 (Arathi), #207 (Stranglethorn; also the health in the battle card, `hpOf`).**
-- **Merged (#208)** (owner 2026-12-24: «вернем как в классике все»): goal counts and drop chances of Classic (`drop`, `questGoalHits`), all XP +10% (`XP_GAIN`, temporary by the owner's decision: measure again when there are more zones). Missing enemies 1853 → 762, the rest waits for new zones and dungeons ([evidence](evidence/classic-quest-goals-2026-12-24.md)). The branch `claude/quest-three-oozes`: one item from several kinds of enemies (`also`, quest 470), a PR. Then come XP changes from another chat, bugs and a new interface.
+- **Merged (#208)** (owner 2026-12-24: «вернем как в классике все»): goal counts and drop chances of Classic (`drop`, `questGoalHits`), all XP +10% (removed in #210). Missing enemies 1853 → 762, the rest waits for new zones and dungeons ([evidence](evidence/classic-quest-goals-2026-12-24.md)). Merged (#209): one item from several kinds of enemies (`also`, quest 470).
 - Quest machine: fight + pick-up in one quest, guarded chests fought by the party, waves at one place (`escort.stay`), enemy totems as targets; enemies of waves and guards have their own Classic levels ([evidence](evidence/stranglethorn-2026-12-24.md)).
 - **All 253 quests are checked against the 1.12 database** ([evidence](evidence/quest-check-2026-12-24.md)), 162 fixed. Money, XP, levels and rewards come from `scripts/quest_numbers.py`; the build stops when a quest level differs from Classic. An enemy of a quest fight has its own Classic level (`foeLevel`).
 - Owner's answers of 2026-12-24: the PLAN journal. The Stockade is made by the owner in another chat: do not touch.
@@ -26,12 +30,14 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. The branch `claude/quest-three-oozes` (470): the owner approved the merge after green CI (#209); then see how the Classic goals play.
+2. Merge #210 after the owner's «да». Then the findings of the night report: enemy damage in the log and banner (Б2, Б4), «Герой» shows the old strength, agility and intellect (Б3), new skills are not shown at 10 (Б5), melee damage of enemies from VMaNGOS (Г1).
 3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
 4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
 
 ## Open owner questions
 
+- The «rest» of Classic (double kill experience after an inn): make it?
+- Summoning stones in a dungeon run: only 1% per enemy (0.11 a run), the vendor sells them for the loot (up to 133 a run). Proposed: 1 stone from every boss; the rule of 16 November gives none for repeats.
 0. What in the look of the battle bothers most: background, tokens, target lines, icons above them or the bottom panel? Asked 2026-12-23, no answer.
 1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.
 2. Teleport: Stormwind needs a Rune of Teleportation (17031) in Classic — skip or charge?

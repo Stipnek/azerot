@@ -6,7 +6,7 @@
 //   Duskwood enemies scaled by level as stand-ins); owner targets 2026-11-26, extended to every level by BAL-05 (2026-11-27):
 //   1 enemy dies in 3-5 hits; 2 enemies cost about half HP (45-60%) and stay winnable; 3 enemies need gear or level (win <=60%, +2 levels >=75%).
 // Section 2 (campaign): quest graph scripts/fixtures/quest-graph.json (runtime QUESTS dump), greedy lowest-level-first, every fight won,
-//   own XP via the engine's xpShares, goal quests as repeated fights of the remaining goal enemies, at most 3 at once (solo goal fights start with 1-3, prepareQuestEnemies),
+//   own XP via the engine's xpShares, goal quests as repeated fights of the remaining goal enemies, at most 2 at once (solo goal fights start with 1-2, soloPack),
 //   group quests with main + free companion (warrior main: holy priest, otherwise prot warrior) at the companion's own level;
 //   goal fights spawn at most 3 enemies in solo quests and 5 in group quests (prepareQuestEnemies; GROUP_PACK env).
 // Section 4 (Deadmines): full runs with a party of five at levels 18-30, without gear, with the main's best gear, with rare companions.
@@ -24,7 +24,7 @@ const G = require(path.join(__dirname, 'fixtures/quest-graph.json'));
 const args = process.argv.slice(2);
 const N = +args.find(a => /^\d+$/.test(a)) || 60;
 const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
-const SOLO_CAP = 3; // owner 2026-12-05: a solo goal fight starts with 1-3 random enemies; the report takes the largest
+const SOLO_CAP = 2; // owner 2026-12-24: a solo goal fight starts with 1-2 random enemies; the report takes the largest
 // Owner 2026-12-05/09: group goal fights start with 5 enemies (prepareQuestEnemies QUEST_GROUP_PACK); GROUP_PACK=3 reproduces the earlier game for before/after reports.
 const GPACK = +process.env.GROUP_PACK || 5, packOf = e => e.elite ? Math.min(2, GPACK) : GPACK; // elite quests start with 2 (QUEST_ELITE_PACK)
 // Goal quests: the game sets packSize (BAL-06 power budget) to the size of a full goal fight (prepareQuestEnemies).

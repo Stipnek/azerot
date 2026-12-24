@@ -14,7 +14,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/consumable-slots'); OUT.mkdir(parents=True, exist_ok=True)
-SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}"
+SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}"
 # The fight starts at a share of health: 20% — the first thing the hero does is drink; 'die' — he is all but dead.
 OBS = "(hp)=>{const o=Battle.createBattle;window.__arg=null;Battle.createBattle=function(a){const s=o.apply(this,arguments);if(a.encounter!=='test'){window.__arg=a.party[0].consumables;window.__enc=a.encounter;const h=s.heroes[0];if(hp==='die'){h.hp=1;h.items=[];s.enemies.forEach(e=>{e.maxHp=e.hp=99999;e.atk=9999});}else{h.hp=Math.round(h.maxHp*hp);s.enemies.forEach(e=>{e.atk*=0.05;e.meleeAP=0;e.foe=null});}}return s}}"
 

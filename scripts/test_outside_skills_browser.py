@@ -21,7 +21,7 @@ def enter(b, cls, spec, level, zone='hillsbrad', at='hb_southshore', race='human
     h = {'id': 'os-1', 'name': 'Путник', 'race': race, 'cls': cls, 'level': level, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': spec}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
          'zone': zone, 'at': at, 'intro': {'elwynn': 1, 'hillsbrad': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
     pg.goto(URL, wait_until='load', timeout=180000)
-    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,ambTest:d.amb}))}", {'k': KEY, 'h': h, 'amb': cls == 'mage'})
+    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,ambTest:d.amb}))}", {'k': KEY, 'h': h, 'amb': cls == 'mage'})
     pg.reload(wait_until='load'); pg.evaluate('()=>{Math.random=()=>0.99}'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click(); return pg
 
 def book(pg, name):

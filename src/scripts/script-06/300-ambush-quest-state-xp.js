@@ -15,7 +15,7 @@
   /* Засада — 1–3 врага, как начало одиночного задания (владелец 2026-12-12: «в квестах 3 бьёшь… одеваться надо лучше»). Три врага
      уровня героя часто сильнее героя без снаряжения (симуляция 2026-12-12), но проигрыш засады ничего не стоит (toPrep, 220). */
   const AMBUSH_MAX = 3;
-  /* Случайные враги дороги: 1–AMBUSH_MAX (в «Аккуратной игре» 1–2, soloPack 030) одного вида из пула зоны. Их же видит незаметный разбойник (305). */
+  /* Случайные враги дороги: 1–AMBUSH_MAX (1–2, в «Хардкоре» 1–3: soloPack 030) одного вида из пула зоны. Их же видит незаметный разбойник (305). */
   function ambushFoes() {
     const p = mePos(), hz = heroZone();
     const own = ['elwynn', 'duskwood', 'westfall', 'redridge'].indexOf(hz) === -1 && ambushZonePool(hz).length ? ambushZonePool(hz) : null;
@@ -101,6 +101,12 @@
   const bookNew = {};
   function lvupDone(el) {
     clearTimeout(el._t); el.classList.remove('on');
+    levelUpNews();
+  }
+  /* Что показать после «Нового уровня». Опыт за открытое место приходит перед самым боем: в бою окна ждут возвращения на карту (showWorld 320). */
+  function levelUpNews() {
+    const el = $('lvup');
+    if (!el || el.classList.contains('on') || (st && !st.over)) return;
     const f = el._fresh; el._fresh = null;
     if (specPickNeeded()) { specPickShow(); return; } /* шаг 3б: на 10 — окно выбора специализации */
     if (f && f.length) newSkillFx(f);

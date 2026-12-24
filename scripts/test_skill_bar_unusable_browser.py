@@ -25,13 +25,13 @@ try:
         pg = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2).new_page(); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
         pg.goto(URL, wait_until='load', timeout=180000)
-        pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
+        pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
         pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
         pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
         # after the warrior's first turn (Charge) the Charge cell is darkened for the rest of the fight
-        pg.wait_for_function("()=>{const c=document.querySelector('#skillbar .ab[data-sk=\"charge\"]');return c&&c.classList.contains('unusable')&&!document.getElementById('skillbar').classList.contains('idle')}", timeout=60000)
-        pg.locator('#pause').click(); pg.wait_for_timeout(400)
+        pg.wait_for_function("()=>{const c=document.querySelector('#skillbar .ab[data-sk=\"charge\"]');if(!c||!c.classList.contains('unusable')||document.getElementById('skillbar').classList.contains('idle'))return false;document.getElementById('pause').click();return true}", timeout=60000)
+        pg.wait_for_timeout(400)  # paused in the same moment: a fight against one enemy may end before a click from outside
         c = pg.evaluate(CELL, 'charge')
         assert c and 'unusable' in c['cls'] and c['tint'] == 'rgb(102, 102, 102)' and c['blend'] == 'multiply', c
         assert 'только в начале боя' in c['title'] and c['op'] == '1', c

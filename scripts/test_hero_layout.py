@@ -28,7 +28,7 @@ def run(browser,url,label,size,profile,identity):
    const h={id:'hero-ui',name:'UI регрессия',cls,race:'human',level,xpCurve:2,hxp:{me:Battle.xpAt(level)},
     specs:{me:spec,[cls]:spec},party:['me'],armsTalents:{},items:{},gear:{},money:0,q:{},
     zone:'elwynn',at:'goldshire',intro:{elwynn:1},onboarding:false,tav:{st:0,coll:{}}};
-   localStorage.setItem(normal,marker);localStorage.setItem(key,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}));
+   localStorage.setItem(normal,marker);localStorage.setItem(key,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}));
   }""",dict(key=KEY,normal=NORMAL,marker=MARKER,cls=cls,spec=spec,level=level))
   page.reload(wait_until='domcontentloaded')
   expect(page.locator('#pa-entry')).to_have_attribute('data-state','ready')

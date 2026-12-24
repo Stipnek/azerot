@@ -1,4 +1,4 @@
-"""Owner 2026-12-23 («Аккуратная игра»): a checkbox in «Ещё» with its explanation — a solo quest starts with 1–2 enemies instead of 1–3, the
+"""Owner 2026-12-24 («Хардкор»): a solo quest starts with 1–2 enemies; a checkbox in «Ещё» with its explanation makes it 1–3, the
 choice is kept after a reload, «Пулл» still works; two enemies stand evenly, left and right on the phone, and the first pulled one takes the
 middle. Built game (preview/index.html), synthetic save, test-only hook."""
 import functools
@@ -22,7 +22,7 @@ hook = r'''
   };
 '''
 html = html.replace(anchor, hook + anchor, 1)
-hero = {'id': 'careful', 'name': 'Тихий', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 300000}, 'party': ['me'], 'specs': {'me': 'prot'},
+hero = {'id': 'hardcore', 'name': 'Тихий', 'race': 'human', 'cls': 'warrior', 'level': 20, 'xpCurve': 2, 'hxp': {'me': 300000}, 'party': ['me'], 'specs': {'me': 'prot'},
         'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 shots = os.environ.get('SHOT_DIR')
@@ -44,23 +44,25 @@ try:
                 pg.wait_for_function('()=>window.__cg.ready()', timeout=30000)
             enter()
             pg.evaluate('()=>window.__cg.more()')
-            box = pg.locator('#chk-careful')
+            box = pg.locator('#chk-hardcore')
             assert box.is_visible() and not box.is_checked(), 'an old save plays the ordinary game'
-            assert pg.locator('#careful-text').is_visible(), 'the explanation is on the screen'
-            assert 'случайно' not in pg.locator('#careful-text').inner_text(), 'owner 2026-12-23: that sentence is removed'
-            assert pg.evaluate('()=>window.__cg.sizes()') == [1, 2, 2, 3, 3], 'ordinary: 1–3'
+            assert pg.locator('#hardcore-text').is_visible(), 'the explanation is on the screen'
+            assert 'случайно' not in pg.locator('#hardcore-text').inner_text(), 'owner 2026-12-23: that sentence is removed'
+            assert pg.evaluate('()=>window.__cg.sizes()') == [1, 1, 2, 2, 2], 'ordinary: 1–2'
             box.check()
-            assert pg.evaluate('()=>window.__cg.sizes()') == [1, 1, 2, 2, 2], 'careful: 1–2'
+            assert pg.evaluate('()=>window.__cg.sizes()') == [1, 2, 2, 3, 3], 'hardcore: 1–3'
             # owner 2026-12-23: «Классические образы» goes to the bottom of the menu, full width
             # The row moves below a box added later (build info) 0.18 s later (mount of script-09): wait for the move, not for luck
             pg.wait_for_function("()=>{const b=[...document.querySelectorAll('#w-more>.box')].pop(),r=document.getElementById('looks-menu-row');return !!document.getElementById('az-build-info')&&!!r&&!!(b.compareDocumentPosition(r)&4)}", timeout=10000)
             lk = pg.evaluate('''()=>{const m=document.getElementById('w-more'),r=document.getElementById('looks-menu-row'),b=r.querySelector('button').getBoundingClientRect(),bx=[...m.querySelectorAll(':scope>.box')].map(x=>x.getBoundingClientRect());return {below:bx.every(x=>x.bottom<=b.top+1),w:b.width,box:bx[0].width}}''')
             assert lk['below'] and abs(lk['w'] - lk['box']) <= 2, ('looks button: last and full width', lk)
             if shots:
-                pg.screenshot(path=f'{shots}/careful-{name}.png')
+                pg.screenshot(path=f'{shots}/hardcore-{name}.png')
                 pg.locator('#looks-menu-row').scroll_into_view_if_needed(); pg.screenshot(path=f'{shots}/looks-{name}.png')
             enter(); pg.evaluate('()=>window.__cg.more()')
-            assert pg.locator('#chk-careful').is_checked(), 'kept after a reload'
+            box = pg.locator('#chk-hardcore')
+            assert box.is_checked(), 'kept after a reload'
+            box.uncheck()
             pg.evaluate('()=>{const r=Math.random;Math.random=()=>0.99;window.__cg.start();Math.random=r}')
             pg.wait_for_selector('#skillbar #pull', timeout=60000); pg.wait_for_timeout(700)
             f = pg.evaluate('()=>window.__cg.foes()')
@@ -76,4 +78,4 @@ try:
         b.close()
 finally:
     server.shutdown()
-print('Careful game passed: 1–2 instead of 1–3, kept in the save, two enemies stand evenly.')
+print('Hardcore mode passed: 1–2 by default, 1–3 when on, kept in the save, two enemies stand evenly.')

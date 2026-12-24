@@ -24,7 +24,7 @@ WATCH = """()=>{window.__df=[];window.__sl=0;window.__hit=()=>{const r=document.
   __df.push({alt:i&&i.alt,hid:r.classList.contains('stealthed'),foe:r.dataset.behind||null,bars:[...r.querySelectorAll('.bars .mp')].filter(e=>e.getClientRects().length).map(e=>e.classList.contains('rage')?'rage':e.classList.contains('energy')?'energy':'mana').join()})},20)}"""
 def fight(pg, h, mode, count):
     pg.goto(URL, wait_until='load', timeout=180000)
-    pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);h.talentsV=2;h.specTalents={[h.specs.me]:{...Battle.specTalents.rules('druid',h.specs.me).line(h.level)}};localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': h})
+    pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);h.talentsV=2;h.specTalents={[h.specs.me]:{...Battle.specTalents.rules('druid',h.specs.me).line(h.level)}};localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': h})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
     pg.locator('[data-pmode="%s"]' % mode).click()

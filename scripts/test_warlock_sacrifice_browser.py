@@ -30,7 +30,7 @@ def hero(talents):
             'pets': {'me': 'voidwalker'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {'hogger': 1},
             'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 
-SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}"
+SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}"
 # The battle state the UI creates, read at the first turn (the engine's own object: no UI text parsing)
 OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(){const s=o.apply(this,arguments);window.__sacSt=s;return s;};}"
 STATE = """()=>{const s=window.__sacSt,h=s.heroes[0],f=h.effects.find(x=>x.sacrifice);

@@ -102,7 +102,7 @@
     barFinish(); renderPull();
     if (st.test) { finishTest(); return; }
     endBuffs(st); /* гибель героя снимает свитки и еду (184) */
-    const win = st.result === 'win';
+    const win = st.result === 'win', xpBefore = S.hero && S.hero.hxp.me || 0;
     const dungeonRoom = run ? settleDungeonRoom(st) : null;
     if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }
     const battleCoins = creditBattleCoins(st, dungeonRoom);
@@ -117,9 +117,9 @@
     else if (!win && !roles.tank) tip = 'Без танка враги бьют самых опасных героев. Поставь кого-то танком: воина, паладина или друида.';
     else if (!win && !roles.heal) tip = 'Без лекаря отряд не восполняет урон. Поставь кого-то лекарем: жреца, паладина или друида.';
     else if (!win) tip = 'Попробуй другой состав или вернись, когда отряд станет сильнее.'; /* step 4a: no leader-aura advice */
-    const xp = B.xpFor(S.level, B.ENCOUNTERS[st.encounter]);
     const qDone = !S.amb && (!run || run.state === 'cleared') && qState(S.enc) === 1 && (st.questK ? questFinishKills(st) : win && recordQuestVictory(S.enc,st)); /* owner 2026-12-05: убийства засчитаны и при поражении */
     if (qDone) setQ(S.enc, 2);
+    const xp = (S.hero && S.hero.hxp.me || 0) - xpBefore; /* сколько герой получил за этот бой; награда задания — при сдаче */
     let dropTxt = '';
     QUESTS.forEach(function (dq) { if (qDone && dq.drop === S.enc && qState(dq.k) === 0) { setQ(dq.k, 2); dropTxt = 'С гнолла выпал график сбора золота: квест «' + encOf(dq.k).name + '» взят, его сдают в Златоземье.'; } });
     let ambTxt = '';
@@ -129,7 +129,7 @@
     $('now').innerHTML = '<span class="ic" aria-hidden="true">' + gameIcon(win ? 'win' : 'death') + '</span><span><b>' + (win ? 'Победа' : 'Поражение') + '</b><br><span class="l2">Итоги на экране</span></span>';
     $('skillbar').innerHTML = '';
     $('result').innerHTML = '<h2 class="' + (win ? 'win' : 'lose') + '">' + (win ? 'Победа' : 'Поражение') + '</h2>' +
-      '<div>Ходов: ' + st.actions + '. В живых: ' + aliveN + ' из ' + st.heroes.length + '.' + (win && !S.amb ? ' <b>' + (xp ? 'Опыт: ' + xp : 'Опыта нет: задание серое') + '</b>' : '') + '</div>' +
+      '<div>Ходов: ' + st.actions + '. В живых: ' + aliveN + ' из ' + st.heroes.length + '.' + (S.amb ? '' : xp ? ' <b>Опыт за бой: ' + xp + '</b>' : win ? ' <b>Опыта за бой нет</b>' : '') + '</div>' +
       battleCoinsHtml(battleCoins) + worldDropHtml(worldDrop) + dmReceipt(st) + stoneDropHtml(stoneDrop) +
       (ambTxt ? '<p class="hint">' + esc(ambTxt) + '</p>' : '') + (tip && !S.amb ? '<p class="hint">' + esc(tip) + '</p>' : '') + (qDone ? '<p class="hint">Задание выполнено: сдай его в журнале на карте.</p>' : '') + (dropTxt ? '<p class="hint">' + esc(dropTxt) + '</p>' : '') +
       bdDeathsHtml() + '<div id="az-sum">' + bdMeterHtml() + '</div>' +

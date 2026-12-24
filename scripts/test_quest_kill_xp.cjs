@@ -11,7 +11,7 @@ function fn(name) {
   for (let i = source.indexOf('{', start); i < source.length; i++) { if (source[i] === '{') depth++; if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1); }
   throw new Error('Unclosed ' + name);
 }
-const names = ['questGoalFoes', 'questGoalDrop', 'questGoalFoe', 'questGoalHits', 'questFoesLeft', 'questProgress', 'questKillsDone', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
+const names = ['isDungeon', 'questGoalFoes', 'questGoalDrop', 'questGoalFoe', 'questGoalHits', 'questFoesLeft', 'questProgress', 'questKillsDone', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
 function ctx(quest) {
   const given = [];
   const c = vm.createContext({ B, S: { hero: { qprog: {} } }, QUESTS: [quest], qIdx: () => 0, given, GATHER: {}, elwynnGatherHave: () => 0,
@@ -69,5 +69,12 @@ const lvl = B.ENCOUNTERS.wf_pie.level, one = Math.round(B.mobXp(10, lvl, false) 
   c.state = { enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }] };
   assert.equal(vm.runInContext("recordQuestVictory('wf_pie', state)", c), true);
   assert.deepEqual([...c.given], [2 * one]);
+}
+{ // the Deadmines quest (its last room won): the rooms have already paid for the kills; there is no fight 'dungeon:deadmines' in the engine, and a second count gave NaN to the whole party
+  assert.equal(B.ENCOUNTERS['dungeon:deadmines'], undefined);
+  const c = ctx({ k: 'dungeon:deadmines' });
+  c.state = { enemies: [{ key: 'vancleef', hp: 0 }] };
+  assert.equal(vm.runInContext("recordQuestVictory('dungeon:deadmines', state)", c), true, 'the quest is done');
+  assert.deepEqual([...c.given], [], 'no second experience');
 }
 console.log('Quest-fight kills give Classic mob XP, pulled extras included, once per fight');

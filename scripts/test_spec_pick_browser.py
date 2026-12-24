@@ -24,6 +24,7 @@ BASE = {'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 'xpCurve': 2, '
         'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 SAVE = """(d)=>{const h=d.h;h.hxp={me:d.short?Battle.xpAt(d.lv+1)-1:Battle.xpAt(d.lv)};h.level=d.lv;
   localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}"""
+MODE = "(k)=>{const s=JSON.parse(localStorage.getItem(k));return [s.hardcore,s.hardcoreTold]}"
 HERO = "(k)=>JSON.parse(localStorage.getItem(k)).chars[0]"
 
 def enter(pg):
@@ -63,6 +64,14 @@ try:
             pg.screenshot(path=str(out / (name + '-A-spec-window.png')))
             pg.locator('#az-specpick [data-spec-first="fury"]').click()
             win.wait_for(state='hidden', timeout=3000)
+            # owner 2026-12-24: after 10 the player is told once about «Хардкор» (1–3 enemies instead of 1–2)
+            tip = pg.locator('#az-hardcore .az-ns-in'); tip.wait_for(state='visible', timeout=3000); pg.wait_for_timeout(450)
+            assert '1–2' in tip.inner_text() and '1–3' in tip.inner_text() and pg.evaluate(MODE, KEY) == [False, False]
+            bx = tip.bounding_box(); assert bx['x'] >= 0 and bx['x'] + bx['width'] <= vp['width'] and bx['y'] >= 0 and bx['y'] + bx['height'] <= vp['height'], bx
+            assert pg.evaluate("()=>[...document.querySelectorAll('#az-hardcore button')].map(b=>getComputedStyle(b).color)") == ['rgb(255, 215, 94)'] * 2, 'gold on dark, like «Новое умение»'
+            pg.screenshot(path=str(out / (name + '-A-hardcore-hint.png')))
+            tip.locator('[data-hardcore="1"]').click(); tip.wait_for(state='hidden', timeout=3000)
+            assert pg.evaluate(MODE, KEY) == [True, True], 'switched on and not shown again'
             hero = pg.evaluate(HERO, KEY)
             assert hero['autoSpec15']['chosen'] == 'fury' and hero['specs']['me'] == 'fury' and hero['hxp']['me'] >= pg.evaluate('Battle.xpAt(10)'), hero
             pg.locator('#bnav [data-tab="book"]').click(); pg.wait_for_timeout(300)  # owner 2026-12-04: the selector is in the «Умения» header
@@ -77,6 +86,7 @@ try:
             pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
             enter(pg); pg.wait_for_timeout(900)
             assert not pg.locator('#az-specpick:visible').count(), 'the window does not come back'
+            assert not pg.locator('#az-hardcore:visible').count() and pg.evaluate(MODE, KEY) == [True, True], 'the hint does not come back, the choice is kept'
             # B) old hero 12 without a spec, old build
             h = dict(BASE, id='sp-b', specs={'me': 'arms', 'warrior': 'arms'}, autoSpec15={'version': 1, 'roll': 0.9, 'chosen': None}, armsTalents={'imprend': 3, 'tactical': 3})
             pg.evaluate(SAVE, {'k': KEY, 'h': h, 'lv': 12, 'short': False}); enter(pg)
@@ -86,6 +96,8 @@ try:
             pg.screenshot(path=str(out / (name + '-B-old-hero-window.png')))
             pg.locator('#az-specpick [data-spec-first="prot"]').click(); win.wait_for(state='hidden', timeout=3000)
             assert pg.evaluate(HERO, KEY)['specs']['me'] == 'prot'
+            tip.wait_for(state='visible', timeout=3000); tip.locator('[data-hardcore="0"]').click(); tip.wait_for(state='hidden', timeout=3000)
+            assert pg.evaluate(MODE, KEY) == [False, True], 'left at 1–2'
             dlg = talents_free(pg)
             assert 'Свободно очков: 3' in dlg.inner_text(), dlg.inner_text()[:300]
             pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
@@ -93,6 +105,7 @@ try:
             h = dict(BASE, id='sp-c', specs={'me': 'fury', 'warrior': 'fury'}, autoSpec15={'version': 1, 'roll': 0.5, 'chosen': 'fury'}, specTalents={'fury': {'cruelty': 3, 'unbridled': 3}})
             pg.evaluate(SAVE, {'k': KEY, 'h': h, 'lv': 20, 'short': False}); enter(pg); pg.wait_for_timeout(900)
             assert not pg.locator('#az-specpick:visible').count(), 'a hero with a spec gets no window'
+            tip.wait_for(state='visible', timeout=3000); tip.locator('[data-hardcore="0"]').click(); tip.wait_for(state='hidden', timeout=3000)  # an old hero above 10 is told on entering the world
             hero = pg.evaluate(HERO, KEY)
             assert hero['specs']['me'] == 'fury' and hero['specTalents'] == {} and hero['talentsV'] == 2, hero
             dlg = talents_free(pg)

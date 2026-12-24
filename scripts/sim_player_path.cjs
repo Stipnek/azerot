@@ -2,8 +2,8 @@
 // New player path REPORT (not a regression gate; review 2026-12-14, owner decision K1 for the acceptance of E4 and E7).
 // Run: node scripts/sim_player_path.cjs [N=20] [--only accept,path] [--allspecs] [--json out.json]
 // Route: Elwynn + Westfall quests of scripts/fixtures/quest-graph.json, greedy lowest encounter level first, every fight won,
-//   own XP via the engine's xpShares (as sim_campaign.cjs); goal fights at the most enemies at once (solo 3, group 5): the worst case,
-//   the game starts a solo goal fight with 1-3 (prepareQuestEnemies), so HARD here is an upper bound.
+//   own XP via the engine's xpShares (as sim_campaign.cjs); goal fights at the most enemies at once (solo 2, with --hardcore 3; group 5): the worst case,
+//   the game starts a solo goal fight with 1-2, in «Хардкор» 1-3 (soloPack), so HARD here is an upper bound.
 // Hero: as the game builds the main hero, in the reference gear of its level (scripts/lib_reference_gear.cjs: quest rewards, the vendor,
 //   the Classic starting outfit; weapons with Classic damage), hunter with a wolf, warlock with an imp; neutral training below 10, talents from 10.
 //   Group quests add one free companion of the tavern (warrior main: holy priest, otherwise prot warrior) in its common outfit at its own level.
@@ -78,7 +78,7 @@ for (let guard = 0; guard < 200; guard++) {
   const step = { k: q.k, zone: q.z, size: e.size, encLevel: e.level, mainLevel: Lm, compLevel: B.levelOf(xpComp), fights: [] };
   const share = (enc, fights) => { const x = B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xpMain), main: true, fights: true }, { cls: 'c', level: B.levelOf(xpComp), fights }]); xpMain += x[0].xp; xpComp += x[1].xp; };
   if (q.goals) {
-    const solo = e.size === 1 && e.type !== 'dungeon', cap = solo ? 3 : 5, left = q.goals.map(g => g.foes);
+    const solo = e.size === 1 && e.type !== 'dungeon', cap = solo ? (args.includes('--hardcore') ? 3 : 2) : 5, left = q.goals.map(g => g.foes);
     while (left.some(n => n > 0)) {
       const en = []; q.goals.forEach((g, i) => { const n = Math.min(left[i], cap - en.length); for (let j = 0; j < n; j++) en.push(g.enemy); left[i] -= n; });
       (step.goalFights = step.goalFights || []).push({ enemies: en, mainLevel: B.levelOf(xpMain) }); // every fight, repeats too: their loot counts

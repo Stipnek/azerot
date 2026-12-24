@@ -31,7 +31,7 @@ try:
                 c = b.new_context(viewport=vp, device_scale_factor=dpr); pg = c.new_page(); errors = []
                 pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
                 pg.goto(URL, wait_until='load', timeout=180000)
-                pg.evaluate("(d)=>{const h=d.h;for(const k of ['me','g1'])h.hxp[k]=Battle.xpAt(12);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': hero(gear, party)})
+                pg.evaluate("(d)=>{const h=d.h;for(const k of ['me','g1'])h.hxp[k]=Battle.xpAt(12);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero(gear, party)})
                 pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
                 pg.locator('#bnav [data-tab="hero"]').click(); pg.locator('#w-hero .az-stsheet').wait_for(state='visible', timeout=20000)
                 s = pg.evaluate(SHEET)

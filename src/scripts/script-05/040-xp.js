@@ -37,11 +37,23 @@
     const x = m >= h ? base * (1 + 0.05 * Math.min(4, m - h)) : base * Math.max(0, 1 - (h - m) / zeroDiff(h));
     return Math.round(x * (elite ? 2 : 1));
   }
-  /* Весь опыт на 10% больше Classic (владелец 2026-12-24): заданий у нас меньше, чем в Classic; за каждого врага и за каждое задание. */
-  const XP_GAIN = 1.1;
+  /* Убитый враг для опыта (enc.kills): уровень в этом бою; элитный ×2 — по рангу существа Classic, а не по пометке «босс» (владелец 2026-12-24: «сделать как в классике»).
+     На отряд опыт не делится (в Classic делится) — решение 2026-12-10. */
+  function foeKill(enc, key) { const c = CLASSIC.creature(key); return { level: foeLevel(enc, key), elite: !!c && /elite|boss/.test(c.rank) }; }
+  /* Открытие места: опыт один раз, по уровню области Classic (места зон, explore в quest-data.json). Таблица exploration_basexp и правило
+     Player::CheckAreaExploreAndOutdoor (VMaNGOS): область на 6+ уровней выше героя — как на 5 выше; на 6+ ниже — минус 5% за каждый уровень сверх пяти. */
+  const EXPLORE_XP = [0, 5, 15, 25, 35, 45, 55, 65, 70, 80, 85, 90, 90, 90, 100, 105, 115, 125, 135, 145, 155, 165, 175, 185, 195, 200, 210, 220, 230, 240, 245, 250, 255, 265, 270, 275, 280, 285, 285, 300, 315, 330, 345, 360, 375, 390, 405, 420, 440, 455, 470, 490, 510, 530, 540, 560, 580, 600, 620, 640, 660];
+  function exploreXp(heroLvl, areaLvl) {
+    const h = Math.max(1, Math.round(heroLvl)), d = h - areaLvl;
+    return d < -5 ? EXPLORE_XP[h + 5] : d > 5 ? Math.floor(EXPLORE_XP[areaLvl] * Math.max(0, 100 - (d - 5) * 5) / 100) : EXPLORE_XP[areaLvl];
+  }
+  /* Доля опыта Classic: за каждого врага, задание и открытое место. 100% (владелец 2026-12-24: «кривая должна быть как в классик 100%»; +10% того же дня
+     снято): заданий у нас меньше, чем в Classic, недостающий опыт дают подземелья. Замер — docs/evidence/leveling-1-40-2026-12-24.md. */
+  const XP_GAIN = 1;
   function xpFor(heroLvl, enc) {
     if (!enc) return 0;
     if (enc.rooms) return enc.rooms.reduce(function (a, r) { return a + xpFor(heroLvl, ENCOUNTERS[r]); }, 0);
+    if (enc.explore) return Math.round(exploreXp(heroLvl, enc.explore) * XP_GAIN); /* открытое место */
     if (enc.kills) return enc.kills.reduce(function (a, k) { return a + Math.round(mobXp(heroLvl, k.level || enc.level, k.elite) * XP_GAIN); }, 0); /* убийства целей квеста */
     if (enc.room) return (enc.enemies || []).reduce(function (a, k) { return a + Math.round(mobXp(heroLvl, foeLevel(enc, k), !!enc.elite) * XP_GAIN); }, 0); /* комната подземелья, засада */
     return Math.round(questXpBase(enc) * questOverLevel(heroLvl, enc.level) * XP_GAIN);
