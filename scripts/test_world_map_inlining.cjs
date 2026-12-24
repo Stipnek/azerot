@@ -10,11 +10,12 @@ assert.ok(!source.includes('__AZEROT_CORE_'));
 assert.ok(!source.includes('__AZEROT_WORLD_'));
 new vm.Script('(function(){' + source + '\n})');
 const images = [...source.matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g)].map(match => Buffer.from(match[1], 'base64'));
-assert.equal(images.length, 9, 'all eight zone maps and the continent must be embedded as their sharp WebP (scripts/sharpen_zone_maps.py)');
+assert.equal(images.length, 10, 'all nine zone maps and the continent must be embedded as their sharp WebP (scripts/sharpen_zone_maps.py)');
 const files = [
   'elwynn.png',
   'redridge.png',
   'westfall.png',
+  'loch-modan.png',
   'wetlands.png',
   'duskwood.png',
   'tirisfal-glades.png',
@@ -33,4 +34,4 @@ for (let i = 0; i < files.length; i++) {
 }
 assert.throws(() => load.inlineCore(marker + '\n' + marker), /Duplicate core module marker/);
 assert.throws(() => load.inlineCore('__AZEROT_CORE_UNKNOWN__'), /Unresolved core module marker/);
-console.log('World-map inlining passed: production Python path, nine exact sharp WebP payloads (3x their PNG source), aspect ratios, JavaScript syntax and marker guards. No browser or geography validation.');
+console.log('World-map inlining passed: production Python path, ten exact sharp WebP payloads (3x their PNG source), aspect ratios, JavaScript syntax and marker guards. No browser or geography validation.');

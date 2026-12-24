@@ -9,6 +9,7 @@ MAP_ASSETS = {
     'ELWYNN': 'elwynn.png',  # owner's art, was a WebP in src/css-assets until 2026-12-11
     'REDRIDGE': 'redridge.png',  # owner's art, was a WebP in src/css-assets until 2026-12-11
     'WESTFALL': 'westfall.png',
+    'LOCHMODAN': 'loch-modan.png',
     'WETLANDS': 'wetlands.png',
     'DUSKWOOD': 'duskwood.png',
     'CONTINENT': 'eastern-kingdoms.png',  # the world map

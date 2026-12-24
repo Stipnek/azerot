@@ -1710,6 +1710,411 @@
    "tip": "Первый бой: справится любой герой.",
    "type": "solo"
   },
+  "lm_afterambush": {
+   "classicXp": 110,
+   "enemies": [],
+   "level": 15,
+   "name": "После засады",
+   "place": "Место засады",
+   "size": 1,
+   "text": "На обоз напали дворфы Черного Железа. Хальдар просит поговорить с Мираном: груз уцелел, но дальше он один не поедет.",
+   "type": "talk"
+  },
+  "lm_bingles": {
+   "classicXp": 1050,
+   "enemies": [],
+   "level": 15,
+   "name": "Пропавшее снаряжение Бинглза",
+   "place": "Восточный берег озера",
+   "size": 1,
+   "text": "Самолет Бинглза Покрышкинса упал, и его инструменты разлетелись по островам озера: ключ, отвертка, молот и сорвиголовка. Ведра с ними видны с восточного берега.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "lm_choksul": {
+   "classicXp": 1750,
+   "elite": true,
+   "enemies": [
+    "lm_choksul",
+    "lm_brute"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 22,
+   "name": "Разыскивается: Чок'сул",
+   "place": "Пещера Чок'сула",
+   "size": 3,
+   "text": "За голову вождя огров Чок'сула назначена награда. Приведи отряд в его пещеру за оплотом Мо'грош.",
+   "tip": "Групповой: Чок'сул — элита.",
+   "type": "group"
+  },
+  "lm_crocs": {
+   "classicXp": 1050,
+   "enemies": [
+    "lm_croc",
+    "lm_croc"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 15,
+   "name": "Охота на кроколисков",
+   "place": "Отмель кроколисков",
+   "size": 1,
+   "text": "Марек Железносерд охотится на кроколисков озера Лок. Принеси ему мясо и шкуры.",
+   "type": "solo"
+  },
+  "lm_excavation": {
+   "classicXp": 340,
+   "enemies": [],
+   "level": 18,
+   "name": "Раскопки Сталекрута",
+   "place": "Раскопки Сталекрута",
+   "size": 1,
+   "text": "Джерн Шлеморог говорит, что на раскопках Сталекрута нужны крепкие руки. Найди исследователя Магмара Рудокола.",
+   "type": "talk"
+  },
+  "lm_idols": {
+   "classicXp": 1350,
+   "enemies": [
+    "lm_digger",
+    "lm_geomancer"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 18,
+   "name": "Сбор идолов",
+   "place": "Раскопки Сталекрута",
+   "size": 1,
+   "text": "Трогги растащили находки с раскопок. Магмар Рудокол просит вернуть резных каменных идолов.",
+   "type": "solo"
+  },
+  "lm_kings1": {
+   "classicXp": 910,
+   "enemies": [
+    "lm_trogg",
+    "lm_scout"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 12,
+   "name": "Защита королевских земель",
+   "place": "Долина Камнедробов",
+   "size": 1,
+   "text": "Горный пехотинец Кремневик держит южную башню. Трогги Камнедробов вылезли из-под земли и заняли долину: перебей их бойцов и разведчиков.",
+   "type": "solo"
+  },
+  "lm_kings2": {
+   "classicXp": 1050,
+   "enemies": [
+    "lm_skull",
+    "lm_seer"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 15,
+   "name": "Защита королевских земель",
+   "place": "Пещеры Камнедробов",
+   "size": 1,
+   "text": "Трогги прячутся в пещерах к югу. Горный пехотинец Булыжный Карьер посылает тебя за их головоломами и ясновидцами.",
+   "type": "solo"
+  },
+  "lm_kings3": {
+   "classicXp": 1050,
+   "enemies": [
+    "lm_shaman",
+    "lm_bone"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 15,
+   "name": "Защита королевских земель",
+   "place": "Пещеры Камнедробов",
+   "size": 1,
+   "text": "Глубже в пещерах сидят шаманы и костегрызы. Горный пехотинец Стенолом просит добраться и до них.",
+   "type": "solo"
+  },
+  "lm_kings4": {
+   "classicXp": 1600,
+   "enemies": [
+    "lm_grawmug",
+    "lm_gnasher"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 17,
+   "name": "Защита королевских земель",
+   "place": "Пещеры Камнедробов",
+   "size": 1,
+   "text": "Осталось обезглавить племя. Капитан Ругельфасс приказывает убить вожака троггов Громага и двух его охранников — Скрежетуна и Буяна.",
+   "type": "solo"
+  },
+  "lm_mercs": {
+   "classicXp": 1800,
+   "elite": true,
+   "enemies": [
+    "lm_ogre",
+    "lm_brute",
+    "lm_enforcer"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 19,
+   "name": "Наемники",
+   "place": "Оплот Мо'грош",
+   "size": 3,
+   "text": "Огры Мо'грош грабят восточный берег. Мировой судья Тупонос нанимает отряд: перебей огров, громил и головорезов в их оплоте.",
+   "tip": "Групповой: огры Мо'грош — элита.",
+   "type": "group"
+  },
+  "lm_paws": {
+   "classicXp": 1350,
+   "enemies": [],
+   "level": 15,
+   "name": "Грязные лапы",
+   "place": "Рудник у Серебряного ручейка",
+   "size": 1,
+   "text": "Кобольды захватили Рудник у Серебряного ручейка и растащили снаряжение шахтеров. Грозовая Вершина просит вернуть 4 ящика. Они отмечены на карте; во время поиска могут напасть.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "lm_rats": {
+   "classicXp": 880,
+   "enemies": [
+    "lm_vermin",
+    "lm_ratscout"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 11,
+   "name": "Ловля крыс",
+   "place": "Пещера туннельщиков",
+   "size": 1,
+   "text": "Кобольды-туннельщики роют ходы под дорогой. Горный пехотинец Кэдрелл платит за каждое их ухо.",
+   "type": "solo"
+  },
+  "lm_report": {
+   "classicXp": 270,
+   "enemies": [],
+   "level": 15,
+   "name": "Отчет о ходе раскопок",
+   "place": "Телсамар",
+   "size": 1,
+   "text": "Геолог Сталекрут докладывает Лиге исследователей: раскопкам не хватает припасов. Отнеси его отчет Джерну Шлеморогу в Телсамар.",
+   "type": "talk"
+  },
+  "lm_resupply": {
+   "classicXp": 270,
+   "enemies": [],
+   "level": 15,
+   "name": "Снабжение экспедиции",
+   "place": "Место засады",
+   "size": 1,
+   "text": "Обоз с порохом для раскопок вышел и пропал. Джерн Шлеморог просит найти Хальдара, Мирана и Сайана на дороге к раскопкам.",
+   "type": "talk"
+  },
+  "lm_rockgar": {
+   "classicXp": 170,
+   "enemies": [],
+   "level": 21,
+   "name": "Отчитайтесь перед горным пехотинцем Рокхаром.",
+   "place": "Врата Альгаза",
+   "size": 1,
+   "text": "Дорогу в Болотину перекрыли орки. Горный пехотинец Кэдрелл посылает тебя к Рокхару, к Вратам Альгаза.",
+   "type": "talk"
+  },
+  "lm_sausages": {
+   "classicXp": 875,
+   "enemies": [
+    "lm_bear",
+    "lm_boar"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 11,
+   "name": "Телсамарские кровяные колбаски",
+   "place": "Леса у Телсамара",
+   "size": 1,
+   "text": "Видра Жаркий Очаг готовит кровяные колбаски. Ей нужны медвежатина, кабаньи кишки и паучья лимфа: всё это бродит в лесах у Телсамара.",
+   "type": "solo"
+  },
+  "lm_shipment": {
+   "classicXp": 1050,
+   "enemies": [],
+   "level": 15,
+   "name": "Охрана груза",
+   "place": "Место засады",
+   "size": 1,
+   "text": "Миран везет порох на раскопки, а дворфы Черного Железа ждут на дороге. Доведи его до геолога Сталекрута.",
+   "type": "talk",
+   "verb": "Вести"
+  },
+  "lm_sooty": {
+   "classicXp": 780,
+   "elite": true,
+   "enemies": [
+    "lm_sooty"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 20,
+   "name": "Месть Вайрины",
+   "place": "Берлога Черношкура",
+   "size": 3,
+   "text": "Старина Черношкур покалечил спутника Вайрины Быстрый Ветер. Выследи медведя и принеси его голову Дэрилу Юному.",
+   "tip": "Групповой: Черношкур — элита.",
+   "type": "group"
+  },
+  "lm_sooty2": {
+   "classicXp": 1550,
+   "enemies": [],
+   "level": 20,
+   "name": "Месть Вайрины",
+   "place": "Приют Странников",
+   "size": 1,
+   "text": "Дэрил поражен. Покажи голову Черношкура Вайрине: охота окончена.",
+   "type": "talk"
+  },
+  "lm_stormpike": {
+   "classicXp": 550,
+   "enemies": [],
+   "level": 15,
+   "name": "Задание Грозовой Вершины",
+   "place": "Станция Альгаз",
+   "size": 1,
+   "text": "Горный пехотинец Кэдрелл посылает тебя на север, на станцию Альгаз: у Грозовой Вершины есть для тебя дело.",
+   "type": "talk"
+  },
+  "lm_teeth": {
+   "classicXp": 900,
+   "enemies": [
+    "lm_trogg",
+    "lm_scout"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 12,
+   "name": "Троггская угроза",
+   "place": "Долина Камнедробов",
+   "size": 1,
+   "text": "Капитан Ругельфасс хочет доказательств, что трогги отступают. Принеси ему каменные зубы, выбитые у Камнедробов.",
+   "type": "solo"
+  },
+  "lm_threat1": {
+   "classicXp": 675,
+   "enemies": [],
+   "level": 18,
+   "name": "Прямая и черная угроза",
+   "place": "Восточный край плотины",
+   "size": 1,
+   "text": "У восточного края Каменной Плотины видели дворфов Черного Железа. Главный инженер Плотиннер просит найти улику.",
+   "type": "talk"
+  },
+  "lm_threat2": {
+   "classicXp": 1350,
+   "enemies": [],
+   "level": 18,
+   "name": "Прямая и черная угроза",
+   "place": "Каменная Плотина",
+   "size": 1,
+   "text": "В бочке — странно пахнущий порошок. Покажи его главному инженеру Плотиннеру.",
+   "type": "talk"
+  },
+  "lm_threat3": {
+   "classicXp": 1350,
+   "enemies": [],
+   "level": 18,
+   "name": "Прямая и черная угроза",
+   "place": "Дун Модр",
+   "size": 1,
+   "text": "Плотиннер не узнает порошок. Отнеси его в Дун Модр, взрывотехнику Ашлану Камнехмылу.",
+   "type": "talk"
+  },
+  "lm_threat4": {
+   "classicXp": 340,
+   "enemies": [],
+   "level": 18,
+   "name": "Прямая и черная угроза",
+   "place": "Каменная Плотина",
+   "size": 1,
+   "text": "Камнехмыл уверен: это взрывчатка, и её хватит на всю плотину. Отнеси Плотиннеру нейтрализующий коллоид.",
+   "type": "talk"
+  },
+  "lm_threat5": {
+   "classicXp": 1350,
+   "elite": true,
+   "enemies": [
+    "lm_woodspider",
+    "lm_ogre"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 18,
+   "name": "Прямая и черная угроза",
+   "place": "Восточный берег озера",
+   "size": 3,
+   "text": "Для нейтрализующей смеси Плотиннеру нужны паучий яд, мо'грошский кристалл и слеза кроколиска. Всё это найдется на восточном берегу озера.",
+   "tip": "Групповой: огр Мо'грош — элита.",
+   "type": "group"
+  },
+  "lm_threat6": {
+   "classicXp": 675,
+   "enemies": [],
+   "level": 18,
+   "name": "Прямая и черная угроза",
+   "place": "Каменная Плотина",
+   "size": 1,
+   "text": "Смесь готова. Доплыви к основанию плотины, найди бочку с порохом и влей в нее смесь, пока дворфы не подожгли фитиль.",
+   "type": "talk"
+  },
+  "lm_threat7": {
+   "classicXp": 1950,
+   "enemies": [],
+   "level": 20,
+   "name": "Прямая и черная угроза",
+   "place": "Каменная Плотина",
+   "size": 1,
+   "text": "Шипение стихло: заряд обезврежен. Обрадуй главного инженера Плотиннера.",
+   "type": "talk"
+  },
   "lost_guards": {
    "classicXp": 210,
    "enemies": [],
@@ -3266,6 +3671,7 @@
   "duskwood": "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье.",
   "elwynn": "Армия короля ушла на войну, и лес у стен Штормграда остался почти без защиты. Гноллы грабят фермы, кобольды заняли шахты, а в тенях орудует банда Дефиас. Стража Златоземья просит помощи.",
   "hillsbrad": "Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката.",
+  "lochmodan": "Лок Модан. Телсамар стоит у озера Лок: с юга напирают трогги Камнедробов, с востока — огры Мо'грош, а у Каменной Плотины видели дворфов Черного Железа.",
   "redridge": "Горный край к востоку от Элвинна. Орки Чёрной горы и гноллы Красной Гривы теснят Озёрную Луку, мост через озеро так и не достроен. Стража городка ждёт подмоги.",
   "tirisfal": "Тирисфальские леса. Новые задания пока не добавлены.",
   "westfall": "Житницу Штормграда бросили без защиты. Фермы захватило Братство Справедливости — Дефиас, по полям бродят их механические жнецы. Народное ополчение на Сторожевом холме едва держится. Узнай, кто стоит за Дефиас.",
@@ -3309,6 +3715,27 @@
   "gnollcamp",
   "wf_elwynn",
   "wf_duskwood",
+  "lm_thelsamar",
+  "lm_algaz",
+  "lm_gate",
+  "lm_southgate",
+  "lm_tower",
+  "lm_ratcave",
+  "lm_woods",
+  "lm_mine",
+  "lm_dam",
+  "lm_dameast",
+  "lm_troggs",
+  "lm_troggcave",
+  "lm_sooty",
+  "lm_ambush",
+  "lm_eshore",
+  "lm_crocs",
+  "lm_bingles",
+  "lm_dig",
+  "lm_lodge",
+  "lm_mogrosh",
+  "lm_choksul",
   "corners",
   "lakeshire",
   "rlake",
@@ -4020,6 +4447,180 @@
    "x": 31,
    "y": 86,
    "z": "westfall"
+  },
+  "lm_algaz": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Станция Альгаз",
+   "x": 24.8,
+   "y": 18.4,
+   "z": "lochmodan"
+  },
+  "lm_ambush": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Место засады",
+   "x": 52.2,
+   "y": 70,
+   "z": "lochmodan"
+  },
+  "lm_bingles": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Лагерь Бинглза",
+   "x": 63.6,
+   "y": 47.9,
+   "z": "lochmodan"
+  },
+  "lm_choksul": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Пещера Чок'сула",
+   "x": 75.2,
+   "y": 20.5,
+   "z": "lochmodan"
+  },
+  "lm_crocs": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Отмель кроколисков",
+   "x": 60.5,
+   "y": 56.5,
+   "z": "lochmodan"
+  },
+  "lm_dam": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Каменная Плотина",
+   "x": 46,
+   "y": 13.4,
+   "z": "lochmodan"
+  },
+  "lm_dameast": {
+   "label": "Восточный край",
+   "lx": 0,
+   "ly": -5,
+   "name": "Восточный край плотины",
+   "x": 56.2,
+   "y": 13.4,
+   "z": "lochmodan"
+  },
+  "lm_dig": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Раскопки Сталекрута",
+   "x": 65.5,
+   "y": 66,
+   "z": "lochmodan"
+  },
+  "lm_eshore": {
+   "label": "Восточный берег",
+   "lx": 0,
+   "ly": -5,
+   "name": "Восточный берег озера",
+   "x": 59.8,
+   "y": 27,
+   "z": "lochmodan"
+  },
+  "lm_gate": {
+   "label": "Болотина ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Врата Альгаза",
+   "x": 25.4,
+   "y": 10.4,
+   "z": "lochmodan"
+  },
+  "lm_lodge": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Приют Странников",
+   "x": 82,
+   "y": 63.3,
+   "z": "lochmodan"
+  },
+  "lm_mine": {
+   "label": "Рудник",
+   "lx": 0,
+   "ly": -5,
+   "name": "Рудник у Серебряного ручейка",
+   "x": 35.4,
+   "y": 20,
+   "z": "lochmodan"
+  },
+  "lm_mogrosh": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Оплот Мо'грош",
+   "x": 68.5,
+   "y": 22,
+   "z": "lochmodan"
+  },
+  "lm_ratcave": {
+   "lx": 0,
+   "ly": 6,
+   "name": "Пещера туннельщиков",
+   "x": 25.6,
+   "y": 31,
+   "z": "lochmodan"
+  },
+  "lm_sooty": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Берлога Черношкура",
+   "x": 42.5,
+   "y": 64.7,
+   "z": "lochmodan"
+  },
+  "lm_southgate": {
+   "label": "Дун Морог ›",
+   "lx": 0,
+   "ly": -5,
+   "name": "Южные врата",
+   "x": 20.3,
+   "y": 63.4,
+   "z": "lochmodan"
+  },
+  "lm_thelsamar": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Телсамар",
+   "x": 34.8,
+   "y": 47.4,
+   "z": "lochmodan"
+  },
+  "lm_tower": {
+   "label": "Южная башня",
+   "lx": 0,
+   "ly": -5,
+   "name": "Южная сторожевая башня",
+   "x": 23.2,
+   "y": 74.4,
+   "z": "lochmodan"
+  },
+  "lm_troggcave": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Пещеры Камнедробов",
+   "x": 35.5,
+   "y": 88,
+   "z": "lochmodan"
+  },
+  "lm_troggs": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Долина Камнедробов",
+   "x": 34,
+   "y": 73.5,
+   "z": "lochmodan"
+  },
+  "lm_woods": {
+   "lx": 0,
+   "ly": -5,
+   "name": "Леса у Телсамара",
+   "x": 34,
+   "y": 34,
+   "z": "lochmodan"
   },
   "maclure": {
    "label": "Маклюр",
@@ -5778,6 +6379,522 @@
    "need": [],
    "npc": "Верна Хмуробров",
    "t": "furlbrow"
+  },
+  {
+   "d": "lm_troggs",
+   "e": "lm_tower",
+   "englishName": "In Defense of the King's Lands",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "lm_trogg",
+     "kind": "kill",
+     "label": "Трогг из племени Камнедробов"
+    },
+    {
+     "count": 10,
+     "enemy": "lm_scout",
+     "kind": "kill",
+     "label": "Разведчик из племени Камнедробов"
+    }
+   ],
+   "k": "lm_kings1",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Горный пехотинец Кремневик",
+   "t": "lm_tower"
+  },
+  {
+   "d": "lm_troggs",
+   "e": "lm_tower",
+   "englishName": "The Trogg Threat",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "lm_trogg",
+     "kind": "collect",
+     "label": "Каменный зуб трогга"
+    }
+   ],
+   "k": "lm_teeth",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Капитан Ругельфасс",
+   "t": "lm_tower"
+  },
+  {
+   "d": "lm_troggcave",
+   "e": "lm_tower",
+   "englishName": "In Defense of the King's Lands",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "lm_skull",
+     "kind": "kill",
+     "label": "Головолом из племени Камнедробов"
+    },
+    {
+     "count": 10,
+     "enemy": "lm_seer",
+     "kind": "kill",
+     "label": "Ясновидец из племени Камнедробов"
+    }
+   ],
+   "k": "lm_kings2",
+   "minLevel": 10,
+   "need": [
+    "lm_kings1"
+   ],
+   "npc": "Горный пехотинец Булыжный Карьер",
+   "t": "lm_tower"
+  },
+  {
+   "d": "lm_troggcave",
+   "e": "lm_tower",
+   "englishName": "In Defense of the King's Lands",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "lm_shaman",
+     "kind": "kill",
+     "label": "Шаман из племени Камнедробов"
+    },
+    {
+     "count": 10,
+     "enemy": "lm_bone",
+     "kind": "kill",
+     "label": "Костегрыз из племени Камнедробов"
+    }
+   ],
+   "k": "lm_kings3",
+   "minLevel": 10,
+   "need": [
+    "lm_kings2"
+   ],
+   "npc": "Горный пехотинец Стенолом",
+   "t": "lm_tower"
+  },
+  {
+   "d": "lm_troggcave",
+   "e": "lm_tower",
+   "englishName": "In Defense of the King's Lands",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "lm_grawmug",
+     "kind": "kill",
+     "label": "Громаг"
+    },
+    {
+     "count": 1,
+     "enemy": "lm_gnasher",
+     "kind": "kill",
+     "label": "Скрежетун"
+    },
+    {
+     "count": 1,
+     "enemy": "lm_brawler",
+     "kind": "kill",
+     "label": "Буян"
+    }
+   ],
+   "k": "lm_kings4",
+   "minLevel": 10,
+   "need": [
+    "lm_kings3"
+   ],
+   "npc": "Капитан Ругельфасс",
+   "t": "lm_tower"
+  },
+  {
+   "d": "lm_ratcave",
+   "e": "lm_thelsamar",
+   "englishName": "Rat Catching",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "lm_vermin",
+     "kind": "collect",
+     "label": "Ухо подземной крысы"
+    }
+   ],
+   "k": "lm_rats",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Горный пехотинец Кэдрелл",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "lm_woods",
+   "e": "lm_thelsamar",
+   "englishName": "Thelsamar Blood Sausages",
+   "goals": [
+    {
+     "count": 3,
+     "enemy": "lm_bear",
+     "kind": "collect",
+     "label": "Медвежатина"
+    },
+    {
+     "count": 3,
+     "enemy": "lm_boar",
+     "kind": "collect",
+     "label": "Кишки вепря"
+    },
+    {
+     "count": 3,
+     "enemy": "lm_spider",
+     "kind": "collect",
+     "label": "Паучья лимфа"
+    }
+   ],
+   "k": "lm_sausages",
+   "minLevel": 7,
+   "need": [],
+   "npc": "Видра Жаркий Очаг",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "lm_algaz",
+   "e": "lm_algaz",
+   "englishName": "Mountaineer Stormpike's Task",
+   "goals": [],
+   "k": "lm_stormpike",
+   "minLevel": 9,
+   "need": [],
+   "npc": "Горный пехотинец Кэдрелл",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "lm_mine",
+   "e": "lm_algaz",
+   "englishName": "Filthy Paws",
+   "gather": {
+    "count": 4,
+    "originalCount": 4
+   },
+   "goals": [],
+   "k": "lm_paws",
+   "minLevel": 9,
+   "need": [],
+   "npc": "Горный пехотинец Грозовая Вершина",
+   "t": "lm_algaz"
+  },
+  {
+   "d": "lm_thelsamar",
+   "e": "lm_thelsamar",
+   "englishName": "Excavation Progress Report",
+   "goals": [],
+   "k": "lm_report",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Геолог Сталекрут",
+   "t": "lm_dig"
+  },
+  {
+   "d": "lm_ambush",
+   "e": "lm_ambush",
+   "englishName": "Resupplying the Excavation",
+   "goals": [],
+   "k": "lm_resupply",
+   "minLevel": 10,
+   "need": [
+    "lm_report"
+   ],
+   "npc": "Джерн Шлеморог",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "lm_ambush",
+   "e": "lm_ambush",
+   "englishName": "After the Ambush",
+   "goals": [],
+   "k": "lm_afterambush",
+   "minLevel": 10,
+   "need": [
+    "lm_resupply"
+   ],
+   "npc": "Хальдар",
+   "t": "lm_ambush"
+  },
+  {
+   "d": "lm_ambush",
+   "e": "lm_dig",
+   "englishName": "Protecting the Shipment",
+   "goals": [],
+   "k": "lm_shipment",
+   "minLevel": 10,
+   "need": [
+    "lm_afterambush"
+   ],
+   "npc": "Миран",
+   "t": "lm_ambush"
+  },
+  {
+   "d": "lm_crocs",
+   "e": "lm_lodge",
+   "englishName": "Crocolisk Hunting",
+   "goals": [
+    {
+     "count": 5,
+     "enemy": "lm_croc",
+     "kind": "collect",
+     "label": "Мясо кроколиска"
+    },
+    {
+     "count": 6,
+     "enemy": "lm_croc",
+     "kind": "collect",
+     "label": "Шкура кроколиска"
+    }
+   ],
+   "k": "lm_crocs",
+   "minLevel": 10,
+   "need": [],
+   "npc": "Марек Железносерд",
+   "t": "lm_lodge"
+  },
+  {
+   "d": "lm_sooty",
+   "e": "lm_lodge",
+   "englishName": "Vyrin's Revenge",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "lm_sooty",
+     "kind": "collect",
+     "label": "Голова Старины Черношкура"
+    }
+   ],
+   "k": "lm_sooty",
+   "minLevel": 15,
+   "need": [],
+   "npc": "Вайрина Быстрый Ветер",
+   "t": "lm_lodge"
+  },
+  {
+   "d": "lm_lodge",
+   "e": "lm_lodge",
+   "englishName": "Vyrin's Revenge",
+   "goals": [],
+   "k": "lm_sooty2",
+   "minLevel": 15,
+   "need": [
+    "lm_sooty"
+   ],
+   "npc": "Дэрил Юный",
+   "t": "lm_lodge"
+  },
+  {
+   "d": "lm_dameast",
+   "e": "lm_dameast",
+   "englishName": "A Dark Threat Looms",
+   "goals": [],
+   "k": "lm_threat1",
+   "minLevel": 16,
+   "need": [],
+   "npc": "Главный инженер Плотиннер VII",
+   "t": "lm_dam"
+  },
+  {
+   "d": "lm_dam",
+   "e": "lm_dam",
+   "englishName": "A Dark Threat Looms",
+   "goals": [],
+   "k": "lm_threat2",
+   "minLevel": 16,
+   "need": [
+    "lm_threat1"
+   ],
+   "npc": "Подозрительная бочка",
+   "t": "lm_dameast"
+  },
+  {
+   "d": "wt_dunmodr",
+   "e": "wt_dunmodr",
+   "englishName": "A Dark Threat Looms",
+   "goals": [],
+   "k": "lm_threat3",
+   "minLevel": 16,
+   "need": [
+    "lm_threat2"
+   ],
+   "npc": "Главный инженер Плотиннер VII",
+   "t": "lm_dam"
+  },
+  {
+   "d": "lm_dam",
+   "e": "lm_dam",
+   "englishName": "A Dark Threat Looms",
+   "goals": [],
+   "k": "lm_threat4",
+   "minLevel": 16,
+   "need": [
+    "lm_threat3"
+   ],
+   "npc": "Ашлан Камнехмыл",
+   "t": "wt_dunmodr"
+  },
+  {
+   "d": "lm_eshore",
+   "e": "lm_dam",
+   "englishName": "A Dark Threat Looms",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "lm_woodspider",
+     "kind": "collect",
+     "label": "Паучий яд"
+    },
+    {
+     "count": 1,
+     "enemy": "lm_ogre",
+     "kind": "collect",
+     "label": "Мо'грошский кристалл"
+    },
+    {
+     "count": 1,
+     "enemy": "lm_croc",
+     "kind": "collect",
+     "label": "Слеза кроколиска"
+    }
+   ],
+   "k": "lm_threat5",
+   "minLevel": 16,
+   "need": [
+    "lm_threat4"
+   ],
+   "npc": "Главный инженер Плотиннер VII",
+   "t": "lm_dam"
+  },
+  {
+   "d": "lm_dam",
+   "e": "lm_dam",
+   "englishName": "A Dark Threat Looms",
+   "goals": [],
+   "k": "lm_threat6",
+   "minLevel": 16,
+   "need": [
+    "lm_threat5"
+   ],
+   "npc": "Главный инженер Плотиннер VII",
+   "t": "lm_dam"
+  },
+  {
+   "d": "lm_dam",
+   "e": "lm_dam",
+   "englishName": "A Dark Threat Looms",
+   "goals": [],
+   "k": "lm_threat7",
+   "minLevel": 16,
+   "need": [
+    "lm_threat6"
+   ],
+   "npc": "Взрывной заряд",
+   "t": "lm_dam"
+  },
+  {
+   "d": "lm_dig",
+   "e": "lm_dig",
+   "englishName": "Ironband's Excavation",
+   "goals": [],
+   "k": "lm_excavation",
+   "minLevel": 13,
+   "need": [],
+   "npc": "Джерн Шлеморог",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "lm_dig",
+   "e": "lm_dig",
+   "englishName": "Gathering Idols",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "lm_digger",
+     "kind": "collect",
+     "label": "Резной каменный идол"
+    }
+   ],
+   "k": "lm_idols",
+   "minLevel": 13,
+   "need": [],
+   "npc": "Магмар Рудокол",
+   "t": "lm_dig"
+  },
+  {
+   "d": "lm_mogrosh",
+   "e": "lm_thelsamar",
+   "englishName": "Mercenaries",
+   "goals": [
+    {
+     "count": 4,
+     "enemy": "lm_ogre",
+     "kind": "kill",
+     "label": "Огр из клана Мо'Грош"
+    },
+    {
+     "count": 4,
+     "enemy": "lm_brute",
+     "kind": "kill",
+     "label": "Громила из клана Мо'Грош"
+    },
+    {
+     "count": 4,
+     "enemy": "lm_enforcer",
+     "kind": "kill",
+     "label": "Головорез из клана Мо'Грош"
+    }
+   ],
+   "k": "lm_mercs",
+   "minLevel": 15,
+   "need": [],
+   "npc": "Мировой судья Тупонос",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "lm_choksul",
+   "e": "lm_thelsamar",
+   "englishName": "WANTED: Chok'sul",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "lm_choksul",
+     "kind": "collect",
+     "label": "Голова Чок'сула"
+    }
+   ],
+   "k": "lm_choksul",
+   "minLevel": 17,
+   "need": [],
+   "npc": "РАЗЫСКИВАЕТСЯ",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "lm_gate",
+   "e": "lm_gate",
+   "englishName": "Report to Mountaineer Rockgar",
+   "goals": [],
+   "k": "lm_rockgar",
+   "minLevel": 19,
+   "need": [],
+   "npc": "Горный пехотинец Кэдрелл",
+   "t": "lm_thelsamar"
+  },
+  {
+   "d": "lm_eshore",
+   "e": "lm_bingles",
+   "englishName": "Bingles' Missing Supplies",
+   "gather": {
+    "count": 4,
+    "originalCount": 4
+   },
+   "goals": [],
+   "k": "lm_bingles",
+   "minLevel": 12,
+   "need": [],
+   "npc": "Бинглз Покрышкинс",
+   "t": "lm_bingles"
   },
   {
    "d": "corners",
@@ -7572,7 +8689,7 @@
    "minLevel": 19,
    "need": [],
    "npc": "горный пехотинец Рокхар",
-   "t": "wt_algaz"
+   "t": "lm_gate"
   },
   {
    "d": "wt_croc",
@@ -8926,6 +10043,464 @@
    ]
   ],
   [
+   "lm_gate",
+   "lm_algaz",
+   [
+    [
+     25.6,
+     15
+    ],
+    [
+     26,
+     17.5
+    ]
+   ]
+  ],
+  [
+   "lm_algaz",
+   "lm_ratcave",
+   [
+    [
+     26,
+     18.5
+    ],
+    [
+     26.8,
+     22.8
+    ],
+    [
+     29.3,
+     29
+    ]
+   ]
+  ],
+  [
+   "lm_thelsamar",
+   "lm_ratcave",
+   [
+    [
+     33.4,
+     48.8
+    ],
+    [
+     32.4,
+     49.2
+    ],
+    [
+     31.5,
+     46.4
+    ],
+    [
+     32.4,
+     42
+    ],
+    [
+     31,
+     37
+    ],
+    [
+     29.3,
+     29.5
+    ]
+   ]
+  ],
+  [
+   "lm_ratcave",
+   "lm_woods",
+   [
+    [
+     29.3,
+     29.5
+    ],
+    [
+     31,
+     33
+    ]
+   ]
+  ],
+  [
+   "lm_thelsamar",
+   "lm_woods",
+   [
+    [
+     33.4,
+     48.8
+    ],
+    [
+     32.4,
+     49.2
+    ],
+    [
+     31.5,
+     46.4
+    ],
+    [
+     32.4,
+     42
+    ],
+    [
+     32.2,
+     38
+    ]
+   ]
+  ],
+  [
+   "lm_algaz",
+   "lm_mine",
+   [
+    [
+     26,
+     17.5
+    ],
+    [
+     30,
+     16.5
+    ],
+    [
+     33,
+     18.5
+    ]
+   ]
+  ],
+  [
+   "lm_algaz",
+   "lm_dam",
+   [
+    [
+     26,
+     17.5
+    ],
+    [
+     30,
+     13.5
+    ],
+    [
+     35,
+     12
+    ],
+    [
+     40,
+     11.8
+    ],
+    [
+     43,
+     11.5
+    ]
+   ]
+  ],
+  [
+   "lm_mine",
+   "lm_dam",
+   [
+    [
+     36.8,
+     17
+    ],
+    [
+     39,
+     13
+    ],
+    [
+     43,
+     11.5
+    ]
+   ]
+  ],
+  [
+   "lm_dam",
+   "lm_dameast",
+   [
+    [
+     49,
+     11.4
+    ],
+    [
+     53,
+     11.4
+    ]
+   ]
+  ],
+  [
+   "lm_dameast",
+   "lm_eshore",
+   [
+    [
+     57.5,
+     17
+    ],
+    [
+     59.5,
+     22
+    ]
+   ]
+  ],
+  [
+   "lm_eshore",
+   "lm_mogrosh",
+   [
+    [
+     63,
+     25
+    ]
+   ]
+  ],
+  [
+   "lm_mogrosh",
+   "lm_choksul",
+   [
+    [
+     71.5,
+     22.3
+    ]
+   ]
+  ],
+  [
+   "lm_eshore",
+   "lm_bingles",
+   [
+    [
+     61,
+     34
+    ],
+    [
+     62.5,
+     42
+    ]
+   ]
+  ],
+  [
+   "lm_bingles",
+   "lm_crocs",
+   [
+    [
+     63.5,
+     52
+    ]
+   ]
+  ],
+  [
+   "lm_crocs",
+   "lm_dig",
+   [
+    [
+     62.5,
+     60
+    ],
+    [
+     63.5,
+     63.5
+    ]
+   ]
+  ],
+  [
+   "lm_dig",
+   "lm_lodge",
+   [
+    [
+     66.5,
+     71.5
+    ],
+    [
+     73.5,
+     71
+    ],
+    [
+     77.5,
+     68.5
+    ]
+   ]
+  ],
+  [
+   "lm_dig",
+   "lm_ambush",
+   [
+    [
+     63,
+     66.5
+    ],
+    [
+     58.5,
+     66
+    ],
+    [
+     55,
+     68.8
+    ]
+   ]
+  ],
+  [
+   "lm_ambush",
+   "lm_sooty",
+   [
+    [
+     48.5,
+     70.5
+    ],
+    [
+     45,
+     67
+    ]
+   ]
+  ],
+  [
+   "lm_ambush",
+   "lm_troggs",
+   [
+    [
+     48,
+     73
+    ],
+    [
+     40,
+     74.8
+    ]
+   ]
+  ],
+  [
+   "lm_thelsamar",
+   "lm_sooty",
+   [
+    [
+     37.5,
+     50.5
+    ],
+    [
+     40,
+     53.5
+    ],
+    [
+     42,
+     59
+    ]
+   ]
+  ],
+  [
+   "lm_troggs",
+   "lm_troggcave",
+   [
+    [
+     34.3,
+     78
+    ],
+    [
+     35.8,
+     83
+    ]
+   ]
+  ],
+  [
+   "lm_thelsamar",
+   "lm_southgate",
+   [
+    [
+     33.4,
+     48.8
+    ],
+    [
+     32.4,
+     49.2
+    ],
+    [
+     31.9,
+     55.9
+    ],
+    [
+     29.3,
+     59.9
+    ],
+    [
+     28,
+     64.9
+    ],
+    [
+     23,
+     70.4
+    ],
+    [
+     21.6,
+     67.5
+    ]
+   ]
+  ],
+  [
+   "lm_thelsamar",
+   "lm_troggs",
+   [
+    [
+     33.4,
+     48.8
+    ],
+    [
+     32.4,
+     49.2
+    ],
+    [
+     31.9,
+     55.9
+    ],
+    [
+     29.3,
+     59.9
+    ],
+    [
+     28.3,
+     65.7
+    ],
+    [
+     30.5,
+     69
+    ],
+    [
+     32.6,
+     70.9
+    ]
+   ]
+  ],
+  [
+   "lm_southgate",
+   "lm_tower",
+   [
+    [
+     21.6,
+     67.5
+    ],
+    [
+     22.8,
+     70.4
+    ],
+    [
+     21,
+     74.5
+    ]
+   ]
+  ],
+  [
+   "lm_tower",
+   "lm_troggs",
+   [
+    [
+     21,
+     74.5
+    ],
+    [
+     23,
+     70.4
+    ],
+    [
+     28,
+     65.3
+    ],
+    [
+     30.5,
+     69
+    ],
+    [
+     32.6,
+     70.9
+    ]
+   ]
+  ],
+  [
    "corners",
    "lakeshire",
    [
@@ -10130,6 +11705,7 @@
  "zoneKeys": [
   "elwynn",
   "westfall",
+  "lochmodan",
   "redridge",
   "duskwood",
   "wetlands_route",
@@ -10140,6 +11716,7 @@
  "zoneOrder": [
   "elwynn",
   "westfall",
+  "lochmodan",
   "redridge",
   "duskwood",
   "wetlands_route",
@@ -10214,6 +11791,23 @@
    "wm": [
     38,
     35.5
+   ]
+  },
+  "lochmodan": {
+   "box": [
+    54.25,
+    50.94,
+    23.51,
+    7.84
+   ],
+   "entry": "lm_thelsamar",
+   "lv": "10–20",
+   "name": "Лок Модан",
+   "short": "Лок Модан",
+   "side": "alliance",
+   "wm": [
+    66,
+    54.9
    ]
   },
   "redridge": {

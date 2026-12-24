@@ -1,6 +1,6 @@
 {
  "source": "VMaNGOS spell_template (https://github.com/vmangos/core 6ac8a74, world dump and migrations as in scripts/data/vmangos-creature-ai.json), the row of the highest build up to 5875; cast time, duration and range by their index and Russian names from the Classic Era client 1.15.9.71313 tables (https://wago.tools/db2/<table>/csv?build=1.15.9.71313: SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)",
- "retrieved": "2026-12-22",
+ "retrieved": "2026-12-24",
  "spells": {
   "122": {
    "name": "Frost Nova",
@@ -989,6 +989,49 @@
      "misc": 0,
      "targets": [
       18,
+      0
+     ]
+    }
+   ]
+  },
+  "3229": {
+   "name": "Quick Bloodlust",
+   "nameRu": "Приступ кровожадности",
+   "castMs": 2000,
+   "durationMs": 5000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    18,
+    18,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 138,
+     "bp": 29,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      21,
       0
      ]
     }
@@ -3694,6 +3737,49 @@
     }
    ]
   },
+  "7095": {
+   "name": "Knockdown Proc",
+   "nameRu": "Нокдаун",
+   "castMs": 0,
+   "durationMs": -1,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 80,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 15,
+   "procCharges": 0,
+   "procMask": 20,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 42,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 5164,
+     "misc": 0,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
   "7102": {
    "name": "Contagion of Rot",
    "nameRu": "Заразная гниль",
@@ -4216,6 +4302,49 @@
      "misc": 127,
      "targets": [
       1,
+      0
+     ]
+    }
+   ]
+  },
+  "7386": {
+   "name": "Sunder Armor",
+   "nameRu": "Раскол брони",
+   "castMs": 0,
+   "durationMs": 30000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327696,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 150,
+   "powerType": 1,
+   "levels": [
+    10,
+    10,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 5,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 22,
+     "bp": -91,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1,
+     "targets": [
+      6,
       0
      ]
     }
@@ -5997,6 +6126,49 @@
     }
    ]
   },
+  "11976": {
+   "name": "Strike",
+   "nameRu": "Разящий удар",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327700,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 17,
+     "aura": 0,
+     "bp": 4,
+     "die": 1,
+     "perLevel": 1.5,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "12024": {
    "name": "Net",
    "nameRu": "Сеть",
@@ -6450,6 +6622,63 @@
      "misc": 127,
      "targets": [
       1,
+      0
+     ]
+    }
+   ]
+  },
+  "18072": {
+   "name": "Uppercut",
+   "nameRu": "Апперкот",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    10.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 16,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    40,
+    40,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 58,
+     "aura": 0,
+     "bp": 49,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 98,
+     "aura": 0,
+     "bp": 93,
+     "die": 63,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 10,
+     "targets": [
+      6,
       0
      ]
     }

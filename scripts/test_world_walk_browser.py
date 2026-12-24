@@ -11,7 +11,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
-ZONES = ['elwynn', 'westfall', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac']
+ZONES = ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'tirisfal', 'hillsbrad', 'alterac']
 out = Path('test-results/world-walk'); out.mkdir(parents=True, exist_ok=True)
 def hero(zone, at):
     return {'id': 'ww-1', 'name': 'Странник', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'], 'specs': {'me': 'arms'},
@@ -61,9 +61,9 @@ try:
         assert abs(c[0][0] - 63) < 8 and abs(c[0][1] - 17) < 12, ('entered Westfall at the bridge', c[0])
         for _, pts in seen:
             assert max(((q[0] - r[0]) ** 2 + (q[1] - r[1]) ** 2) ** .5 for r, q in zip(pts[1:], pts[2:])) < 15, 'the hero walks, he does not jump'
-        # far zone: through Stormwind, Dun Morogh and Loch Modan on the continent map
+        # far zone: through Stormwind and Dun Morogh on the continent map, across Loch Modan on its own map, then Dun Algaz
         pg = page(); enter(pg, hero('elwynn', 'goldshire')); choose(pg, 'wetlands_route'); seen = follow(pg, 90, 'far')
-        assert [z for z, _ in seen] == ['elwynn', 'world', 'wetlands_route'], [z for z, _ in seen]
+        assert [z for z, _ in seen] == ['elwynn', 'world', 'lochmodan', 'world', 'wetlands_route'], [z for z, _ in seen]
         assert pg.evaluate(SAVED) == ['wetlands_route', 'wt_inn'] and pg.locator('#wmsheet').is_hidden(), pg.evaluate(SAVED)
         # skip: one press ends the whole trip, from the zone map and from the continent map
         pg = page(); enter(pg, hero('alterac', 'al_gallows')); choose(pg, 'elwynn'); pg.locator('#mapv [data-walkskip]').first.click(); pg.wait_for_timeout(500)
@@ -75,6 +75,6 @@ try:
         assert pg.evaluate(SAVED)[0] == 'elwynn', 'the ambush is met on the way, before the border'
         assert not errors, errors
         b.close()
-    print('World walk passed: Classic continent map with the hero on it, Elwynn - Westfall by the bridge without a jump, Elwynn - Wetlands over the continent map, one press skips the whole trip, an ambush on the way.')
+    print('World walk passed: Classic continent map with the hero on it, Elwynn - Westfall by the bridge without a jump, Elwynn - Loch Modan - Wetlands over the continent map, one press skips the whole trip, an ambush on the way.')
 finally:
     srv.shutdown()

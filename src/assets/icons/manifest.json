@@ -1734,6 +1734,10 @@
    "bytes": 1492,
    "sha256": "355969f796ceeb5aa14ca498929bdb9a44f5a81df849e26082836d1d30cd0b65"
   },
+  "inv_misc_bag_01": {
+   "bytes": 1827,
+   "sha256": "b9ea195d7119561f217303cf8995b583f6dbd89cd0d16b0d2f3a2e19008ee4d6"
+  },
   "inv_misc_bag_02": {
    "bytes": 1857,
    "sha256": "dfadc77031ed03569e7cdf53fc01ee2a6817fe6d5a0a76e6c67dac56f143e9b7"
@@ -2062,6 +2066,10 @@
    "bytes": 1534,
    "sha256": "3d6e69272823b4110d4165851b2a1fb9c073f5a68380c21bffc197fa05e1fe14"
   },
+  "inv_misc_food_49": {
+   "bytes": 1662,
+   "sha256": "755b816262c8c94f6dba3fdf7253f8aa93bab5a37bbd35ccba1ac07cf3b28b11"
+  },
   "inv_misc_food_51": {
    "bytes": 1676,
    "sha256": "2da789549514ebe04ccf453c0a902e086da09076dab446d7dd35d6cff65d92e4"
@@ -2250,6 +2258,10 @@
    "bytes": 2089,
    "sha256": "687ce3f955fb4faf01eb731abde7cc062e9fb47060194c23f9eb50126649e6b5"
   },
+  "inv_misc_monsterclaw_04": {
+   "bytes": 1848,
+   "sha256": "c1dec0714b51fd0377de3017ce335a7bf65d93402ac8b6fdecc56f9d8ea2fb75"
+  },
   "inv_misc_monsterfang_01": {
    "bytes": 1950,
    "sha256": "64f68a98adab9f4914bf1f1e23c190b238d816cb6ae100d7496fd02c6bee12a2"
@@ -2338,6 +2350,10 @@
    "bytes": 1722,
    "sha256": "afbf331c148296dc35ccb46ea670d65d96341682ad116f3c1f0d6a8b8c9724e7"
   },
+  "inv_misc_pelt_bear_ruin_02": {
+   "bytes": 1608,
+   "sha256": "a6629d65425f5100d49e8f1025ffe936f1fa5b95696fbfb129b2f097577a9f9b"
+  },
   "inv_misc_pelt_bear_ruin_05": {
    "bytes": 1804,
    "sha256": "d76a9e9ff70ef4b080f972e06ebe103513f9407c53626a4deba56206aabc8d98"
@@ -2361,6 +2377,10 @@
   "inv_misc_questionmark": {
    "bytes": 1369,
    "sha256": "c2946592d85b6172ea3cf6714832fa867c3b253a06eb2e4ba6f57908863e44a0"
+  },
+  "inv_misc_quiver_03": {
+   "bytes": 1820,
+   "sha256": "a5230e4b85e6575ff38df6bae72ca772d494d2102040a812d918777d8ca03e36"
   },
   "inv_misc_quiver_04": {
    "bytes": 1857,
@@ -2397,6 +2417,10 @@
   "inv_misc_spyglass_02": {
    "bytes": 1607,
    "sha256": "c28896108f29d98f6ebc45c1f667f5e39c47a269a45909c2a064b7dc410e13a4"
+  },
+  "inv_misc_wrench_01": {
+   "bytes": 1401,
+   "sha256": "8e0dcaf69e76f7f7f2810cf6b333920d3bbae16d1aae870ec9a1220f02ee5ab9"
   },
   "inv_mushroom_08": {
    "bytes": 1634,
@@ -2954,6 +2978,10 @@
    "bytes": 1321,
    "sha256": "883c1a0764f2b35bd6a80b8c6585ee00d1987174ca970b779eb58cb00d7a1783"
   },
+  "inv_stone_sharpeningstone_02": {
+   "bytes": 1790,
+   "sha256": "746399598404af76f5697546714cf70acca3b81d61e5e1b234ec287bfc0eba51"
+  },
   "inv_sword_04": {
    "bytes": 1379,
    "sha256": "83ba186ef6764b623972040e5d6397bec635c2f27fef0390eb7e3d9bb9b03e30"
@@ -3265,6 +3293,10 @@
   "inv_weapon_shortblade_05": {
    "bytes": 1495,
    "sha256": "d8b83cd4d8581a01b02a8601ab352c9e608e8aa3a3f85dd9f27f47b7b0e39f2f"
+  },
+  "inv_weapon_shortblade_08": {
+   "bytes": 1403,
+   "sha256": "be1e8b82f647e567fdf46d205f2f93ab424f4e0f82646bf34f44be8e30e0d975"
   },
   "inv_weapon_shortblade_09": {
    "bytes": 1356,
