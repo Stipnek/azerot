@@ -33,11 +33,17 @@ ROOTDEF = b"const AZ_ICON_ROOT = 'https://wow.zamimg.com/images/wow/icons/large/
 
 
 def portraits():
-    """Icons shown as a round portrait: every class, every enemy of ENEMY_WOW_ICON, the coin."""
-    text = (ROOT / 'src/scripts/script-06/100-icons-registry.js').read_text(encoding='utf-8')
-    table = text[text.index('const ENEMY_WOW_ICON = {'):]
-    enemies = re.findall(r":\s*'([a-z0-9_]+)'", table[:table.index('\n  };')])
-    return sorted({p.stem for p in DIR.glob('classicon_*.jpg')} | set(enemies) | set(re.findall(r"coins: '([a-z0-9_]+)'", text)))
+    """Icons drawn as a round portrait: every class, enemy and pet, the druid's forms, the enemies' totems, the coin."""
+    parts = ROOT / 'src/scripts/script-06'
+    registry = (parts / '100-icons-registry.js').read_text(encoding='utf-8')
+    forms = (parts / '155-battle-behind.js').read_text(encoding='utf-8')
+    names = {p.stem for p in DIR.glob('classicon_*.jpg')} | set(re.findall(r"coins: '(\w+)'", registry))
+    for text, table in ((registry, 'ENEMY_WOW_ICON'), (registry, 'PET_WOW_ICON'), (forms, 'FORM_ICONS')):
+        body = text[text.index('const ' + table + ' = {'):]
+        names |= set(re.findall(r":\s*'([\w-]+)'", body[:re.search(r'\};', body).start()]))
+    spells = json.loads((ROOT / 'src/generated/classic-creature-spells.json').read_text(encoding='utf-8'))['spells']
+    names |= {s['icon'] for s in spells.values() if any(e.get('type') == 'totem' for e in s['effects'])}
+    return sorted(names)
 
 
 def uri(name, portrait=portraits(), cache={}):

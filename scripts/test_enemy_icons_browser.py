@@ -46,7 +46,7 @@ try:
         assert set(pets) == set(want), pets.keys()
         for k, n in want.items():
             assert data(n) in pets[k], ('pet icon', k)
-        assert data('ability_racial_bloodrage') in pg.evaluate('()=>window.__enrage()'), 'enrage effect icon'
+        assert 'data:image/jpeg;base64,' + base64.b64encode(Path('src/assets/icons/ability_racial_bloodrage.jpg').read_bytes()).decode() in pg.evaluate('()=>window.__enrage()'), 'enrage effect icon'
         eng = Path('src/scripts/script-05/160-enemy-ai.js').read_text(encoding='utf-8')
         assert eng.count("kind: 'enrage', name: 'Ярость'") == 1, 'only the old alpha AI pushes the enrage effect (Hogger is a Classic enemy)'
         assert not errors, errors

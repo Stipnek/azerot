@@ -35,7 +35,7 @@ with sync_playwright() as p:
         r=pg.evaluate('''()=>{const f=document.querySelector('#bossbar .wtf'),i=f.querySelector('.wtf-img'),l=document.getElementById('bn-l');
           return {w:i.naturalWidth,h:i.naturalHeight,name:document.getElementById('bn-n').textContent,hp:document.getElementById('bb-t').textContent,lv:l.textContent,col:getComputedStyle(l).color,
             por:!!document.querySelector('#bn-por').textContent.trim()||!!document.querySelector('#bn-por img'),ratio:f.clientWidth/f.clientHeight}}''')
-        assert r['w']==256 and r['h']==128, r
+        assert r['w']==768 and r['h']==384, r  # the sharp copy, 3x of 256x128 (sharpen_ui_textures.py)
         assert r['name']=='Фикс' and '/' in r['hp'] and r['por'], r
         assert r['lv']=='8' and r['col']=='rgb(255, 128, 64)', ('level 8 vs hero 4: orange, as in WoW', r)
         assert abs(r['ratio']-2)<0.02, r
