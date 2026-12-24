@@ -127,7 +127,7 @@
   }
   /* Кастует ли цель (флаг targetCasting, Сокрушение щитом): в игре заклинатель читает между своими ходами — его же сбивает удар
      (pushback, 120); канал — тоже. «Адаптации Classic». */
-  function foeTargetCasting(t) { return t.side === 'hero' && !t.pet && (spellCaster(t) || !!t.chan) && !stunned(t); }
+  function foeTargetCasting(t) { if (t.side === 'enemy') return enemyCaster(t) && !stunned(t) && !hasEff(t, 'silence'); /* цель подконтрольного */ return t.side === 'hero' && !t.pet && (spellCaster(t) || !!t.chan) && !stunned(t); }
   function foeEventOn(f, k) { return !k.phaseMask || !(k.phaseMask & (1 << f.phase)); }
   function foeHasAura(t, spell) { const x = t && t.effects.find(function (y) { return y.spell === spell; }); return x ? x.stacks || 1 : 0; }
   function foeEvents(st, e, now, s) {
@@ -205,14 +205,17 @@
       x.next = now + foeRoll(st, k.repeat);
     });
   }
+  /* Кого враг может задеть умением: герои и питомцы, а с ними подконтрольный, который его задел; сам подконтрольный — остальных врагов (225). */
+  function foeVictims(st, e) { if (charmOf(e)) return charmFoes(st, e); const m = charmRival(st, e); return m ? targetsOf(st).concat([m]) : targetsOf(st); }
+  function foeAllies(st, e) { return charmOf(e) ? alive(st.heroes).concat(alive(st.pets || [])) : alive(st.enemies).filter(function (x) { return !charmOf(x); }); }
   /* Цель умения: сам враг, союзник, которому не хватает больше hpMissing % здоровья (меньше всех здоровья), случайный герой или питомец
      (random; randomNotTop — кроме цели врага, нет второго — не применяет: VMaNGOS ATTACKING_TARGET_RANDOM_NOT_TOP), или цель врага. */
   function foeTarget(st, e, k, sp) {
     if (sp.lands === 'pet') return alive(st.enemies).find(function (x) { return x.summoner === e.id; }) || null; /* питомец врага (Атака пирата) */
     if (k.target === 'self' || sp.lands === 'self' || sp.lands === 'area') return e;
-    if (k.target === 'friendInjured') return alive(st.enemies).filter(function (x) { return 100 - pct(x) * 100 > k.hpMissing; }).sort(function (a, b) { return pct(a) - pct(b); })[0] || null;
+    if (k.target === 'friendInjured') return foeAllies(st, e).filter(function (x) { return 100 - pct(x) * 100 > k.hpMissing; }).sort(function (a, b) { return pct(a) - pct(b); })[0] || null;
     if (k.target === 'random' || k.target === 'randomNotTop') {
-      const top = enemyTarget(st, e), a = targetsOf(st).filter(function (x) { return k.target === 'random' || x !== top; });
+      const top = enemyTarget(st, e), a = foeVictims(st, e).filter(function (x) { return k.target === 'random' || x !== top; });
       return a.length ? a[Math.floor(st.rnd() * a.length)] : null;
     }
     return enemyTarget(st, e);
@@ -250,9 +253,9 @@
   /* Заклинание по площади вокруг врага (Кольцо льда) — все герои и питомцы вплотную, дальше FOE_FAR (Топот) — все; цепь (Рассекающий удар:
      EffectChainTarget целей) — цель и случайные другие вплотную; остальное — по цели. */
   function foeLand(st, e, sp, t, spell) {
-    if (sp.lands === 'area') alive(st.heroes).concat(alive(st.pets || [])).filter(function (h) { return sp.radius > FOE_FAR || foeMelee(e, h); }).forEach(function (h) { foeApply(st, e, sp, h, spell); });
+    if (sp.lands === 'area') (charmOf(e) ? charmFoes(st, e) : alive(st.heroes).concat(alive(st.pets || []), charmRival(st, e) || [])).filter(function (h) { return sp.radius > FOE_FAR || foeMelee(e, h); }).forEach(function (h) { foeApply(st, e, sp, h, spell); });
     else {
-      const chain = sp.effects.reduce(function (a, x) { return Math.max(a, x.chain || 1); }, 1), more = chain > 1 ? targetsOf(st).filter(function (h) { return h !== t && foeMelee(e, h); }) : [];
+      const chain = sp.effects.reduce(function (a, x) { return Math.max(a, x.chain || 1); }, 1), more = chain > 1 ? foeVictims(st, e).filter(function (h) { return h !== t && foeMelee(e, h); }) : [];
       foeApply(st, e, sp, t, spell);
       for (let i = 1; i < chain && more.length && e.hp > 0; i++) foeApply(st, e, sp, more.splice(Math.floor(st.rnd() * more.length), 1)[0], spell);
     }
@@ -314,10 +317,12 @@
   /* Эффекты заклинания на цели (spell — id: его аура на цели). */
   function foeApply(st, e, sp, t, spell) {
     if (!sp || !t || t.hp <= 0) return;
-    const name = sp.nameRu || sp.name, hostile = t.side !== e.side, magic = sp.dispel === 'magic' || undefined;
+    const name = sp.nameRu || sp.name, hostile = sideNow(t) !== sideNow(e), charm = charmOf(e), magic = sp.dispel === 'magic' && !(charm && !hostile) || undefined; /* доброе умение подконтрольного лекарь не снимает */
+    const holder = charm && hostile ? charm.src : e.id; /* контроль подконтрольного — контроль отряда (heldByHeroes, 160) */
     const fx = function (type) { return sp.effects.find(function (x) { return x.type === type; }); };
     const dmgFx = fx('damage') || fx('leech'), wpn = fx('weapon'), wpct = fx('weaponPct'), burn = fx('manaBurn');
-    if (hostile && sp.behind && !(t.hitting && t.hitting !== e.id)) return; /* Удар в спину — только когда цель бьёт другого (решение В10) */
+    const facing = t.side === 'hero' ? t.hitting : t.aggro;
+    if (hostile && sp.behind && !(facing && facing !== e.id)) return; /* Удар в спину — только когда цель бьёт другого (решение В10) */
     if (dmgFx || wpn || wpct) {
       /* урон оружием (Удар в спину, Разрыв мышц): белый удар + N, × процент (Spell::EffectWeaponDmg); иначе — число заклинания */
       const amt = dmgFx ? foeAmount(st, e, sp, dmgFx) : (foeWhite(st, e) + (wpn ? foeAmount(st, e, sp, wpn) : 0)) * (wpct ? foeAmount(st, e, sp, wpct) / 100 : 1);
@@ -335,6 +340,7 @@
       if (gone > 0) { t.mana -= gone; log(st, e.name + ': «' + name + '» — ' + t.name + ' теряет ' + gone + ' маны', 'bad'); damage(st, e, t, 1, { flat: gone * burn.mult, type: 'magic', school: sp.school, blow: true, noCrit: true, fx: name }); }
       return;
     } else if (hostile && foeAvoided(st, e, t, sp)) return;
+    if (charm && hostile) t.mcAgg = e.id;
     sp.effects.forEach(function (x) {
       const pts = function () { return foeAmount(st, e, sp, x); };
       if (t.hp <= 0) return;
@@ -344,24 +350,24 @@
           const ban = x.group === 'banish', sec = stunSecs(t, x.secs, ban ? 'banish' : x.breakOnDamage ? 'knockout' : 'control');
           if (!(sec > 0)) { emit(st, { t: 'immune', tgt: t.id, name: name }); return; }
           /* Изгнание (оглушение и невосприимчивость ко всем школам, SPELL_AURA_SCHOOL_IMMUNITY): не действует и не получает урона, как изгнанный враг (banishCover, 229) */
-          addEffect(t, { kind: 'stun', sec: sec, brk: x.breakOnDamage || undefined, banish: ban || undefined, src: e.id, spell: spell, magic: magic, name: name, icon: ban ? '🌀' : '💫' });
+          addEffect(t, { kind: 'stun', sec: sec, brk: x.breakOnDamage || undefined, banish: ban || undefined, src: holder, spell: spell, magic: magic, name: name, icon: ban ? '🌀' : '💫' });
           emit(st, { t: 'debuff', tgt: t.id }); log(st, t.name + ': «' + name + '» — ' + (ban ? 'изгнание ' : 'оглушение ') + Math.round(sec * 10) / 10 + ' с', 'bad'); return;
         }
         case 'fear': { /* страх врага (Запугивание): герой не действует свои секунды, урон его не снимает (правило 13, как страхи героев);
                           убывание — у игроков (DIMINISHING_FEAR, DRTYPE_PLAYER) */
           const sec = t.pet ? x.secs : stunSecs(t, x.secs, 'fear');
           if (!(sec > 0)) { emit(st, { t: 'immune', tgt: t.id, name: name }); return; }
-          addEffect(t, { kind: 'stun', sec: sec, fear: true, src: e.id, spell: spell, magic: magic, name: name, icon: '😱' });
+          addEffect(t, { kind: 'stun', sec: sec, fear: true, src: holder, spell: spell, magic: magic, name: name, icon: '😱' });
           emit(st, { t: 'debuff', tgt: t.id }); log(st, t.name + ': «' + name + '» — страх ' + Math.round(sec * 10) / 10 + ' с', 'bad'); return;
         }
         case 'immune': return; /* вместе с оглушением того же заклинания (Изгнание), см. stun */
         case 'schoolImmune': addEffect(t, { kind: 'fimmune', schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return;
         case 'critPct': addEffect(t, { kind: 'fcrit', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🎯' }); return;
-        case 'heal': heal(st, e, t, pts(), { fx: name }); log(st, e.name + ': «' + name + '» на ' + t.name, 'bad'); return;
+        case 'heal': heal(st, e, t, pts(), { fx: name }); log(st, e.name + ': «' + name + '» на ' + t.name, charm ? 'good' : 'bad'); return;
         case 'resist': addEffect(t, { kind: 'fresist', amt: pts(), schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); return;
         case 'takenFlat': addEffect(t, { kind: 'takenflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, poison: sp.dispel === 'poison' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'apFlat': addEffect(t, { kind: 'apflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '📯' }); emit(st, { t: 'debuff', tgt: t.id }); return;
-        case 'summon': for (let i = 0; i < (x.count || 1); i++) foeSummon(st, e, x, name); return; /* число существ — сумма очков эффекта (Стражи Элизы: 3) */
+        case 'summon': if (charm) return; for (let i = 0; i < (x.count || 1); i++) foeSummon(st, e, x, name); return; /* число существ — сумма очков эффекта (Стражи Элизы: 3) */
         case 'armorPct': addEffect(t, { kind: 'armorpct', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'armorFlat': { /* броня ±N (Раскол брони — до stacks слоёв, каждый слой обновляет время; Морозный доспех врага) */
           const old = t.effects.find(function (y) { return y.kind === 'armorflat' && y.spell === spell; }), n = old ? Math.min(x.stacks || 1, (old.stacks || 1) + 1) : 1;
@@ -372,10 +378,10 @@
         }
         case 'atkSpeed': addEffect(t, { kind: 'atkslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, magic: magic, name: name, icon: '🐌' }); return;
         case 'dot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'dot', flat: pts() * ticks, mult: 1, sec: x.secs, dur: x.secs, school: sp.school, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, disease: sp.dispel === 'disease' || undefined, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🗡️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
-        case 'hot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'hot', perSec: pts() * ticks / x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '💚' }); emit(st, { t: 'buff', tgt: t.id }); log(st, e.name + ': «' + name + '» на ' + t.name, 'bad'); return; }
+        case 'hot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'hot', perSec: pts() * ticks / x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '💚' }); emit(st, { t: 'buff', tgt: t.id }); log(st, e.name + ': «' + name + '» на ' + t.name, charm ? 'good' : 'bad'); return; }
         case 'root': /* корни на герое вплотную к врагу: бить его можно, отойти нельзя (distanceTurn, 160) */
-          addEffect(t, { kind: 'root', inMelee: true, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🕸️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
-        case 'disarm': if (t.side === 'hero' && !t.pet) { addEffect(t, { kind: 'disarm', sec: x.secs, src: e.id, spell: spell, name: name, icon: '🤚' }); emit(st, { t: 'debuff', tgt: t.id }); log(st, t.name + ': «' + name + '» — бьёт без оружия ' + foeSecs(x.secs) + ' с', 'bad'); } return;
+          addEffect(t, { kind: 'root', inMelee: true, sec: x.secs, src: holder, spell: spell, magic: magic, name: name, icon: '🕸️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
+        case 'disarm': if (t.side === 'hero' ? !t.pet : foeArmed(t)) { addEffect(t, { kind: 'disarm', sec: x.secs, src: holder, spell: spell, name: name, icon: '🤚' }); emit(st, { t: 'debuff', tgt: t.id }); log(st, t.name + ': «' + name + '» — бьёт без оружия ' + foeSecs(x.secs) + ' с', 'bad'); } return;
         case 'stat': addEffect(t, { kind: 'statloss', stat: x.stat, amt: -pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '💢' });
           foeStatSync(t); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'blockPct': addEffect(t, { kind: 'fblock', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return;
@@ -393,6 +399,7 @@
         case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Каст героя приходит в его же ход, между ходами
            читается только канал («Адаптации Classic»): удар по герою с каналом его срывает. Запрет школы — откат всех умений этой школы (SKILL_SCHOOL, 205):
            ИИ классов откат соблюдают, полоса умений его показывает. */
+          if (hostile && t.side === 'enemy') { if (!enemyCaster(t)) return; addEffect(t, { kind: 'silence', sec: x.secs, src: holder, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id }); return; } /* цель подконтрольного: немота, как от прерываний героев */
           if (!hostile || !t.chan) return;
           const sch = SKILL_SCHOOL[t.chan.skill];
           log(st, e.name + ': «' + name + '» прерывает «' + t.chan.name + '» (' + t.name + ')' + (sch ? ', школа заперта на ' + foeSecs(x.secs) + ' с' : ''), 'bad'); chanStop(st, t, true);
@@ -412,7 +419,7 @@
      FOE_FLEE_HELP с таким же врагом на полном здоровье («Адаптации Classic»); босс — всегда один. */
   function foeFlee(st, e) {
     const f = e.foe;
-    if (!f.cf.flee || f.flee || e.hp / e.maxHp * 100 > f.cf.flee.hp) return false;
+    if (charmOf(e) || !f.cf.flee || f.flee || e.hp / e.maxHp * 100 > f.cf.flee.hp) return false;
     f.flee = 'running'; f.queued = null; f.cast = null;
     addEffect(e, { kind: 'flee', turns: 1, name: 'Убегает', icon: '🏃' });
     emit(st, { t: 'eskill', src: e.id, id: 'flee', name: 'Бегство', icon: '🏃' });

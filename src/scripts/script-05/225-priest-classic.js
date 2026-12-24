@@ -87,11 +87,41 @@
       if (w) { w.stacks = Math.min(5, w.stacks + 1); w.sec = PRIEST_SECS.shadowWeaving; } else addEffect(t, { kind: 'shweave', amt: 0.03, stacks: 1, sec: PRIEST_SECS.shadowWeaving, src: h.id, name: 'Плетение теней', icon: '🕸️' });
     }
   }
-  /* Контроль над разумом (Classic 30; владелец 2026-12-08/10): гуманоид не выше уровня жреца и не босс бьёт своих, пока жрец держит контроль;
-     жрец в это время сам не действует (Classic: поддерживаемое заклинание). Отряд подконтрольного не бьёт; враг, которого он ударил, отвечает ему (как в Classic).
-     Жрец отпускает контроль: через 4 своих хода (Classic: до 60 с), когда врагов кроме подконтрольного не осталось, жреца оглушили,
-     у него меньше 35% ХП или лекарю надо срочно лечить. После контроля враг дерётся как прежде. */
-  const MIND_CONTROL = { turns: 4, selfPct: 0.35, urgent: 0.25, dmg: 0.8, hard: 1.5 };
+  /* Контроль над разумом (Classic 30; владелец 2026-12-08/10, 2026-12-23): гуманоид не выше уровня жреца и не босс дерётся за отряд, пока жрец
+     держит контроль; жрец в это время сам не действует (Classic: поддерживаемое заклинание). Подконтрольный действует как герой отряда — своими
+     умениями Classic (165): лекарь лечит отряд, заклинатель бьёт заклинаниями, боец — оружием, белые удары на 25% реже. Отряд его не бьёт; враг,
+     которого он задел, бьёт его, а не отряд (charmRival). Жрец отпускает контроль: через 4 своих хода (Classic: до 60 с), когда бить больше
+     некого, жреца оглушили, у него меньше 35% ХП или лекарю надо срочно лечить. После контроля враг дерётся как прежде. */
+  const MIND_CONTROL = { turns: 4, selfPct: 0.35, urgent: 0.25, swingSlow: 0.25, hard: 1.5 };
+  function charmOf(u) { return u.side === 'enemy' && u.effects ? u.effects.find(function (f) { return f.kind === 'mc'; }) || null : null; }
+  /* За кого существо сейчас: подконтрольный — за отряд. */
+  function sideNow(u) { return charmOf(u) ? 'hero' : u.side; }
+  /* Враги подконтрольного: остальные, кроме овец, скованных и изгнанных (heldOff, 130). */
+  function charmFoes(st, e) { return alive(st.enemies).filter(function (x) { return x !== e && !heldOff(x); }); }
+  /* Подконтрольный, который задел врага e: враг бьёт его, пока держится контроль (Classic: отвечает тому, кто его бьёт). */
+  function charmRival(st, e) {
+    if (!e.mcAgg) return null;
+    const m = byId(st, e.mcAgg); if (m && m.hp > 0 && charmOf(m)) return m;
+    e.mcAgg = null; return null;
+  }
+  /* Кого бьёт подконтрольный: сначала того, кого ещё не отвлёк на себя, — с героя-не-танка, потом самого сильного; отвлёк всех — добивает слабейшего. */
+  function charmVictim(st, e) {
+    const a = charmFoes(st, e), free = a.filter(function (x) { return x.mcAgg !== e.id; });
+    if (!free.length) return a.sort(function (x, y) { return x.hp - y.hp; })[0] || null;
+    const soft = function (x) { const t = x.aggro ? byId(st, x.aggro) : null; return t && t.side === 'hero' && t.role !== 'tank' ? 1 : 0; };
+    return free.sort(function (x, y) { return soft(y) - soft(x) || y.atk - x.atk; })[0];
+  }
+  /* Кого взять: лекарь врагов (не лечит их, лечит нас), потом заклинатель, потом самый сильный. */
+  function charmWorth(e) {
+    const heals = !!e.foe && e.foe.cf.skills.some(function (k) { const sp = k.target === 'friendInjured' && foeSpell(k.spell); return !!sp && sp.effects.some(function (x) { return x.type === 'heal' || x.type === 'hot'; }); });
+    return heals ? 2 : enemyCaster(e) ? 1 : 0;
+  }
+  function charmStart(st, h, e) {
+    addEffect(e, { kind: 'mc', turns: 99, swingSlow: MIND_CONTROL.swingSlow, src: h.id, name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon });
+    e.effects = e.effects.filter(function (f) { return f.kind !== 'taunt'; }); e.mcAgg = null; e.approach = 0;
+    if (e.foe) { e.foe.cast = null; e.foe.queued = null; e.foe.timers.forEach(function (x) { if (x.s.via === 'list' && !x.done) x.next = Math.min(x.next === null ? Infinity : x.next, e.foe.t); }); } /* умения — в руках жреца: готовы сразу */
+    h.mcHold = e.id; h.mcTurns = 0;
+  }
   /* Тяжёлый ли бой (владелец 2026-12-23: контроль не должен затягивать лёгкий бой): сколько ходов отряду убивать врагов, делить на то, сколько
      ходов врагам убивать отряд. От hard контроль спасает отряд, ниже — только тянет время (замеры — docs/evidence/battle-fixes-2026-12-23.md). */
   function fightHardness(st) {
@@ -105,7 +135,7 @@
   /* Ход жреца, который держит контроль: true — держит и пропускает ход, false — отпустил и ходит как обычно. */
   function priestMcHold(st, h) {
     if (!h.mcHold) return false;
-    const e = byId(st, h.mcHold), others = alive(st.enemies).filter(function (x) { return x !== e; });
+    const e = byId(st, h.mcHold), others = e ? charmFoes(st, e) : [];
     let why = '';
     if (!e || e.hp <= 0 || !e.effects.some(function (f) { return f.kind === 'mc' && f.src === h.id; })) why = 'цели нет';
     else if (!others.length) why = 'врагов больше нет';
@@ -119,25 +149,14 @@
     log(st, h.name + ' держит контроль: ' + e.name, 'info');
     return true;
   }
-  /* Ход врага под контролем: бьёт своего — того, кого добивает отряд (меньше всего ХП). Своих не осталось — контроль спадает, враг ходит сам. */
-  function mcEnemyAct(st, e) {
-    const f = e.effects.find(function (x) { return x.kind === 'mc'; }); if (!f) return false;
-    const o = alive(st.enemies).filter(function (x) { return x !== e; }).sort(function (a, b) { return a.hp - b.hp; })[0];
-    const h = byId(st, f.src);
-    if (!o || !h || h.hp <= 0) { if (h && h.mcHold === e.id) mcRelease(st, h, o ? 'жрец пал' : 'врагов больше нет'); else e.effects = e.effects.filter(function (x) { return x !== f; }); return false; }
+  /* Ход врага под контролем (170): true — дерётся за отряд; контроль некому держать или бить некого — спадает, враг ходит сам. */
+  function charmAct(st, e) {
+    const f = charmOf(e); if (!f) return false;
+    const h = byId(st, f.src), up = !!h && h.hp > 0;
+    if (!up || !charmFoes(st, e).length) { if (h && h.mcHold === e.id) mcRelease(st, h, up ? 'врагов больше нет' : 'жрец пал'); else e.effects = e.effects.filter(function (x) { return x !== f; }); return false; }
     emit(st, { t: 'eskill', src: e.id, id: 'mcact', name: 'Под контролем', icon: SKILLS.mindcontrol.icon });
-    log(st, e.name + ' (под контролем) бьёт: ' + o.name, 'skill');
-    damage(st, e, o, MIND_CONTROL.dmg); /* Classic: под контролем атакует на 25% реже */
-    if (o.hp > 0) o.mcAgg = e.id; /* Classic: враг отвечает тому, кто его бьёт */
-    return true;
-  }
-  /* Ход врага, которого бьёт подконтрольный: отвечает ему простым ударом, пока контроль держится (адаптация: без своих приёмов). */
-  function mcRetaliate(st, e) {
-    if (!e.mcAgg) return false;
-    const m = byId(st, e.mcAgg);
-    if (!m || m.hp <= 0 || !m.effects.some(function (f) { return f.kind === 'mc'; })) { e.mcAgg = null; return false; }
-    log(st, e.name + ' отвечает: ' + m.name, 'info');
-    damage(st, e, m, 1.0);
+    log(st, e.name + ' под контролем дерётся за отряд', 'skill');
+    if (e.foe) foeTurn(st, e); else { const o = charmVictim(st, e); damage(st, e, o, 1 / (1 + MIND_CONTROL.swingSlow)); } /* без умений Classic — простой удар */
     return true;
   }
   /* Стоит ли снимать магию: короткое замедление (Окоченение от Морозного доспеха врага, 5 с) ложится снова с каждым ударом — на него мана не тратится. */
@@ -275,12 +294,12 @@
       if (h.maxMana && h.mana < h.maxMana * HEAL_AI.dpsMana && others.length) return finish();
     }
     if (!healer && cleanse()) return finish();
-    /* Контроль над разумом (владелец 2026-12-10: «может работать, если имеет смысл»): самый сильный гуманоид (не босс, не выше уровня жреца).
+    /* Контроль над разумом (владелец 2026-12-10: «может работать, если имеет смысл»): самый полезный гуманоид (charmWorth; не босс, не выше уровня жреца).
        Врагов двое — они дерутся между собой; больше — только если остальных держит отряд и на жреца никто не идёт (иначе третий бьёт жреца,
        лучше разбираться самому). ХП жреца от 50%, лекарю по прогнозу лечить некого. Один подконтрольный на отряд и только в тяжёлом бою (fightHardness). */
-    const mcC = foes.length >= 2 && foes.length <= 3 && !foes.some(function (e) { return hasEff(e, 'mc'); }) && fightHardness(st) >= MIND_CONTROL.hard && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
+    const mcC = foes.length >= 2 && foes.length <= 3 && !foes.some(function (e) { return hasEff(e, 'mc'); }) && fightHardness(st) >= MIND_CONTROL.hard && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e) && charmFoes(st, e).length > 0 /* остальные — овцы: драться подконтрольному не с кем */; }).sort(function (a, b) { return charmWorth(b) - charmWorth(a) || b.atk - a.atk; })[0] : null;
     const mcT = mcC && (foes.length === 2 || foes.every(function (e) { return e === mcC || (e.aggro && e.aggro !== h.id); })) ? mcC : null;
-    if (mcT && (!h.prep || h.prep.mc !== false) /* выключатель игрока */ && sk('mindcontrol')) { go('mindcontrol'); if (!lands('mindcontrol', mcT)) return finish(); addEffect(mcT, { kind: 'mc', turns: 99, src: h.id, name: SKILLS.mindcontrol.name, icon: SKILLS.mindcontrol.icon }); h.mcHold = mcT.id; h.mcTurns = 0; emit(st, { t: 'debuff', tgt: mcT.id }); log(st, h.name + ': «Контроль над разумом» — ' + mcT.name + ' бьёт своих', 'skill'); return finish(); }
+    if (mcT && (!h.prep || h.prep.mc !== false) /* выключатель игрока */ && sk('mindcontrol')) { go('mindcontrol'); if (!lands('mindcontrol', mcT)) return finish(); charmStart(st, h, mcT); emit(st, { t: 'debuff', tgt: mcT.id }); log(st, h.name + ': «Контроль над разумом» — ' + mcT.name + ' дерётся за отряд', 'skill'); return finish(); }
     /* Сковывание нежити (20): вторая нежить (не босс, не цель отряда, без ДоТов героев — Х26, heroDotted 130) — до 3 ходов в оковах; урон их снимает,
        отряд её не бьёт, пока есть другие. Одна за раз (Classic). */
     /* Владелец 2026-12-10: контроль — при 2–3 врагах; при 4 и больше отряд заливает площадью, жрец не сковывает. */

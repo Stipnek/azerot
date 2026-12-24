@@ -456,7 +456,7 @@
     if (tank && hasShield(h) && sk('holyshield') && attackers.length && !hasEff(h, 'hshield')) { go('holyshield'); const hr = classicRankOf(h, 'holyshield'); addEffect(h, { kind: 'hshield', amt: hr.chance / 100, charges: hr.charges, sec: hr.secs, src: h.id, name: SKILLS.holyshield.name, icon: SKILLS.holyshield.icon }); emit(st, { t: 'buff', tgt: h.id }); return done(); }
     /* Контроль: Молот правосудия, Покаяние (гуманоид), Изгнание нежити — враг (не босс), который бьёт не танка или самый сильный. */
     const free = function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); };
-    const loose = foes.filter(function (e) { const v = byId(st, e.aggro); return free(e) && v && v.role !== 'tank' && v !== h; }).sort(function (a, b) { return b.atk - a.atk; });
+    const loose = foes.filter(function (e) { const v = byId(st, e.aggro); return free(e) && v && v.side === 'hero' && v.role !== 'tank' && v !== h; }).sort(function (a, b) { return b.atk - a.atk; });
     const strongest = foes.filter(free).sort(function (a, b) { return b.atk - a.atk; })[0];
     const ctl = loose[0] || (healer ? (low && pct(low) < 0.9 ? strongest : null) : strongest);
     if (sk('turnundead')) { const u = loose.concat(foes.filter(free)).find(function (e) { return creatureOf(e) === 'undead' && e !== t; }); if (u && foes.length >= 2) { go('turnundead'); addEffect(u, { kind: 'stun', fear: true, turn: true, sec: rankAt(C.secs.turnundead, h.level), src: h.id, name: SKILLS.turnundead.name, icon: SKILLS.turnundead.icon }); emit(st, { t: 'debuff', tgt: u.id }); log(st, h.name + ': «Изгнание нежити» — ' + u.name + ' бежит', 'skill'); return done(); } }

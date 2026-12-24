@@ -150,7 +150,7 @@
        в отряде с танком питомец не срывает агро с танка (как в Classic, где в группе их выключают) — берёт только врагов, что бьют не танка;
        без танка питомец и есть танк. Первым — враг, что бьёт хозяина, затем сильнейший. */
     const onTank = function (e) { const a = e.aggro && byId(st, e.aggro); return !!(a && a.role === 'tank' && !a.pet && a.hp > 0); };
-    const loose = foes.filter(function (e) { return e.aggro !== p.id && !onTank(e); });
+    const loose = foes.filter(function (e) { return e.aggro !== p.id && !onTank(e) && !e.mcAgg; }); /* mcAgg — врага держит подконтрольный (225) */
     const taunt = function (s, r, list) { if (usep(s, r)) list.forEach(function (e) { addThreat(e, p, r.threat * M(s)); refreshAggro(st, e); emit(st, { t: 'debuff', tgt: e.id }); }); };
     const pick = function (list) { return list.filter(function (e) { return owner && e.aggro === owner.id; })[0] || list.slice().sort(function (a, b) { return b.atk - a.atk; })[0]; };
     switch (p.spec) {

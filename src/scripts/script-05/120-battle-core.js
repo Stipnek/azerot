@@ -12,6 +12,7 @@
   const THREAT_SWITCH = Object.freeze({ near: 1.1, far: 1.3 });
   function threatFar(e, t) { return t.pet ? !!RANGED_PETS[t.spec] : rangedHero(t) && !(e.near === t.id && !(e.approach > 0)); }
   function refreshAggro(st, e) {
+    const rival = charmOf(e) ? charmVictim(st, e) : charmRival(st, e); if (rival || charmOf(e)) { e.aggro = rival ? rival.id : null; return; } /* Контроль над разумом (225) */
     const taunt = e.effects.find(function (f) { return f.kind === 'taunt'; });
     if (taunt) { const t = byId(st, taunt.target); if (t && t.hp > 0) { e.aggro = t.id; return; } }
     const list = targetsOf(st), held = list.find(function (h) { return h.id === e.aggro; }), hold = held ? e.threat[held.id] || 0 : 0;
@@ -181,7 +182,7 @@
     if (tgt.ghost) return 0;
     if (foeOutOfReach(src, tgt, opt, type)) return 0; /* враг Classic в бегстве: ближний бой не достаёт (165) */
     if (src.side === 'hero' && tgt.side === 'enemy' && !opt.dot && !opt.refl) src.hitting = tgt.id; /* кого бьёт герой: Удар в спину врага Classic (165) */
-    if (!st.test && !opt.refl && !opt.dot && !opt.noMiss && src.side !== tgt.side && st.rnd() < missChance(src, tgt, type, opt)) { /* noMiss: тик канала-ауры (Похищение жизни и души, 229) — попадание проверено при наложении */
+    if (!st.test && !opt.refl && !opt.dot && !opt.noMiss && (src.side !== tgt.side || (src.side === 'enemy' && src !== tgt)) && st.rnd() < missChance(src, tgt, type, opt)) { /* noMiss: тик канала-ауры (Похищение жизни и души, 229) — попадание проверено при наложении */
       if (meleeDodge(src, type) && !opt.noDodge) { /* решение 11: промах вплотную показывается как уклонение и открывает Превосходство */
         emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', '');
         if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = 2;
@@ -333,6 +334,7 @@
     if (src.side === 'hero' && !opt.auto) src.spellOut = (src.spellOut || 0) + dealt; /* урон действий за секунду хода — для выбора жезла (wandTail) */
     if (src.side === 'hero') { src.stats.dmg += dealt; addThreat(tgt, src, (dealt + absorbed) * src.threatMult * (opt.threatBonus || 1) * (src.effects.some(function (f) { return f.kind === 'rf'; }) ? (src.rfMul || 1.6) : 1)); }
     if (tgt.side === 'hero') tgt.stats.taken += dealt;
+    else if (charmOf(src) && src !== tgt) tgt.mcAgg = src.id; /* задетый подконтрольным бьёт его (225) */
     emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: dealt, absorbed, crit, dot: !!opt.dot, auto: !!opt.auto, blocked: blockedAmt ? Math.round(blockedAmt) : undefined, fx: opt.fx || undefined, resisted: sres || undefined });
     if (st.test && src.side === 'hero' && !src.dummy) { const so = src.pet ? byId(st, src.owner) : src; st.series.push([so ? (so.stats.turns || 0) : 0, so ? so.id : src.id, dealt, crit ? 1 : 0]); }
     if (crit && !opt.dot && !opt.refl) { if (src.side === 'hero' && !src.pet && src.pids) onCrit(st, src, tgt, type); if (src.side === 'enemy' && tgt.side === 'hero' && tgt.pids && tgt.pids.indexOf('reckon') !== -1) tgt.extraAuto = true; }
