@@ -2,7 +2,7 @@
 const P=JSON.parse(document.getElementById('looks-look-data').textContent),A=P.assets;window.__factionSharedAssets=A;
 const R={human:'Человек',dwarf:'Дварф',gnome:'Гном',nelf:'Ночной эльф'},C={warrior:'Воин',paladin:'Паладин',hunter:'Охотник',rogue:'Разбойник',priest:'Жрец',mage:'Маг',warlock:'Чернокнижник',druid:'Друид'};
 const $=id=>document.getElementById(id),el=(t,cls,txt)=>{const x=document.createElement(t);if(cls)x.className=cls;if(txt)x.textContent=txt;return x;};
-const d=el('dialog','looks-dialog');d.id='looks-dialog';d.dataset.looks='';d.setAttribute('aria-label','Классические образы');
+const d=el('dialog','looks-dialog ui-win');d.id='looks-dialog';d.dataset.looks='';d.setAttribute('aria-label','Классические образы');
 const head=el('header'),title=el('h2',null,'Классические образы'),close=el('button','ui-close','Закрыть');close.type='button';head.append(title,close);
 const note=el('p','looks-note','Только просмотр. Экипировка, характеристики и сохранения не меняются.');
 const filters=el('div','looks-filters');let selects={};for(const [key,label,opts] of [['race','Раса',R],['cls','Класс',C],['gender','Пол',{male:'Мужской',female:'Женский'}]]){const lab=el('label',null,label),s=el('select');s.append(new Option('Все',''));for(const [v,n]of Object.entries(opts))s.append(new Option(n,v));lab.append(s);filters.append(lab);selects[key]=s;}

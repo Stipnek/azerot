@@ -1,5 +1,5 @@
   let azSlot=-1, azRole='all', azReturn=null;
-  const azPick=document.createElement('dialog');azPick.className='az-sheet compbag-pick';azPick.setAttribute('aria-label','Подбор спутника');document.body.append(azPick);
+  const azPick=document.createElement('dialog');azPick.className='az-sheet compbag-pick ui-win';azPick.setAttribute('aria-label','Подбор спутника');document.body.append(azPick);
   let azRarity='all',azSort='level';
   function azCandidateMeta(button){const key=button.dataset.candidate,g=tavRec(key);return {button,key,level:hLevel(key),rarity:g.r,stars:g.k,power:azSort==='power'?kPower(key):0};}
   function azCandidateCompare(a,b){
@@ -33,7 +33,7 @@
     azPick.innerHTML='<header><strong>'+ (old?'Заменить: '+esc(heroName(old)):'Добавить спутника') +'</strong><button type="button" class="ui-close" data-close aria-label="Закрыть">Закрыть</button></header><div class="az-buttons">'+PT_ROLES.map(r=>'<button type="button" class="ui-tab" data-role="'+r[0]+'" aria-pressed="'+(azRole===r[0])+'">'+r[1]+'</button>').join('')+'</div><div class="az-candidates"></div>'+(old?'<button type="button" class="btn" data-remove>Убрать из отряда</button>':'');
     const list=azPick.querySelector('.az-candidates');
     const keys=Object.keys(S.hero.tav?.coll||{}).filter(k=>clsOf(k)&&!S.party.includes(k)&&rosterKeys().includes(k)).filter(k=>azRole==='all'||B.specOf(clsOf(k),specKey(k)).role===azRole).sort((a,b)=>hLevel(b)-hLevel(a));
-    for(const k of keys){const b=document.createElement('button');b.type='button';b.dataset.candidate=k;const cls=B.CLASSES[clsOf(k)],sp=B.specOf(clsOf(k),specKey(k));b.classList.add('compbag-comp');b.innerHTML='<span class="compbag-portrait">'+classBadge(clsOf(k),specKey(k))+'</span><b class="compbag-level" aria-label="Уровень '+hLevel(k)+'">'+hLevel(k)+'</b><strong>'+esc(heroName(k))+'</strong><small>'+esc(cls.name+' · '+sp.name)+'</small><span class="compbag-stars">'+esc(starsTxt(tavRec(k).k))+'</span>';list.append(b);}
+    for(const k of keys){const b=document.createElement('button');b.type='button';b.dataset.candidate=k;const cls=B.CLASSES[clsOf(k)],sp=B.specOf(clsOf(k),specKey(k));b.className='compbag-comp ui-card ui-rare';b.innerHTML='<span class="compbag-portrait">'+classBadge(clsOf(k),specKey(k))+'</span><b class="compbag-level" aria-label="Уровень '+hLevel(k)+'">'+hLevel(k)+'</b><strong>'+esc(heroName(k))+'</strong><small>'+esc(cls.name+' · '+sp.name)+'</small><span class="compbag-stars">'+esc(starsTxt(tavRec(k).k))+'</span>';list.append(b);}
     if(!keys.length)list.textContent=azRole==='all'?'Нет свободных полученных спутников.':'Нет свободных спутников этой роли.';
   }
   function azOpen(i,trigger){if(i<1)return;azSlot=i;azRole='all';azRarity='all';azSort='level';azReturn=trigger;azCandidates();azPick.showModal();}
@@ -73,11 +73,11 @@
       e.preventDefault();e.stopImmediatePropagation();azCandidateBlocked=null;
     }
   },true);
-  const azDetail=document.createElement('dialog');azDetail.className='az-sheet';azDetail.setAttribute('aria-label','Герой коллекции');document.body.append(azDetail);
+  const azDetail=document.createElement('dialog');azDetail.className='az-sheet ui-win';azDetail.setAttribute('aria-label','Герой коллекции');document.body.append(azDetail);
   let azInspectReturn=null;azDetail.addEventListener('close',()=>{if(azInspectReturn?.isConnected&&azPick.open)azInspectReturn.focus({preventScroll:true});azInspectReturn=null;});
   /* Карточка спутника в окне просмотра: без кнопок героя и выбора специализации (спек спутника задан выпадением). */
   function azInspectFill(box,k){box.innerHTML=heroCard(k);box.querySelectorAll('[data-hero],[data-gohero],[data-spec]').forEach(n=>n.remove());}
-  function azInspect(k,trigger){azInspectReturn=trigger||document.activeElement;const box=document.createElement('div');box.className='pt-card';azInspectFill(box,k);azDetail.replaceChildren();const b=document.createElement('button');b.className='ui-close';b.textContent='Закрыть';b.onclick=()=>azDetail.close();azDetail.append(b,box);azDetail.showModal();}
+  function azInspect(k,trigger){azInspectReturn=trigger||document.activeElement;const box=document.createElement('div');box.className='pt-card ui-panel';azInspectFill(box,k);azDetail.replaceChildren();const b=document.createElement('button');b.className='ui-close';b.textContent='Закрыть';b.onclick=()=>azDetail.close();azDetail.append(b,box);azDetail.showModal();}
   $('prep').addEventListener('click', function (ev) {
     const empty=ev.target.closest('[data-empty-slot]'),slot=ev.target.closest('#slots button[data-sel]'),tile=ev.target.closest('#roster .rt');
     if(empty){azOpen(Number(empty.dataset.emptySlot),empty);return;}

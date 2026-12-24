@@ -5,11 +5,11 @@
 #select #sel-stage .charsel-note{position:absolute;inset:0;display:grid;place-items:center;color:#dfcfaf;text-align:center;padding:18px;font-size:14px}
 #sel-delbox{position:fixed!important;inset:0!important;z-index:10000!important;padding:16px!important;background:#000b!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;color:#f3e2c8!important;font:16px/1.45 var(--ui-text)!important;transform:none!important;filter:none!important;overflow:auto!important}
 #sel-delbox[hidden]{display:none!important}
-#sel-delbox .del-card{position:relative!important;display:grid!important;gap:12px!important;width:min(100%,470px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;padding:20px!important;border:1px solid #bb7962!important;border-radius:12px!important;background:#251b18!important;color:#f3e2c8!important;box-shadow:0 12px 45px #000b!important;opacity:1!important;visibility:visible!important}
+#sel-delbox .del-card { position:relative!important; display:grid!important; gap:12px!important; width:min(100%,470px)!important; max-height:calc(100dvh - 32px)!important; overflow-y:auto!important; padding:20px!important; opacity:1!important; visibility:visible!important; }
 #sel-delbox *{visibility:visible!important;opacity:1!important;-webkit-text-fill-color:currentColor}
-#sel-delbox h2{display:block!important;font:400 24px/1.2 var(--ui-title)!important;color:#edc6a0!important;margin:0 36px 0 0!important}
+#sel-delbox h2{display:block!important;font:400 24px/1.2 var(--ui-title)!important;margin:0 36px 0 0!important}
 #sel-delbox #del-t{display:block!important;color:#f3e2c8!important;font:15px/1.5 var(--ui-text)!important;margin:0!important;padding:0!important;max-height:none!important;overflow:visible!important;white-space:normal!important;-webkit-line-clamp:unset!important}
-#sel-delbox #del-in{display:block!important;width:100%!important;min-width:0!important;min-height:46px!important;font:16px var(--ui-text)!important;background:#100e0d!important;color:#fff1d6!important;border:1px solid #b38d68!important;border-radius:6px!important;padding:10px!important}
+#sel-delbox #del-in{width:100%}
 #sel-delbox #del-in::placeholder{color:#bca58c!important;opacity:1!important}
 #sel-delbox .del-b{display:flex!important;gap:10px!important}
 #sel-delbox .del-b button{display:block!important;flex:1!important}

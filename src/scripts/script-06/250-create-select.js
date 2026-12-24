@@ -109,7 +109,7 @@ function skillinfoKit(cls,spec,q){
   let tal=[];try{const r=B.specTalents.rules(cls,spec);if(r)tal=r.slots(60,{}).map(function(x){return one(x.id,x.unlockLevel,true);});}catch(_){}
   const seen={};return {base:base.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);}),talents:tal.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);})};
 }
-function skillinfoAbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+a.cd+' ходов':'')+'</small></span></button>';}).join('')+'</div><p class="skillinfo-hint">Наведи, выбери клавиатурой или нажми на способность для пояснения её эффекта в автобатлере.</p>';}
+function skillinfoAbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability ui-card" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+a.cd+' ходов':'')+'</small></span></button>';}).join('')+'</div><p class="skillinfo-hint">Наведи, выбери клавиатурой или нажми на способность для пояснения её эффекта в автобатлере.</p>';}
 
 function renderCreate() {
 /*FACTION_CONTEXT*/Promise.resolve().then(function(){try{const c={race:CR.race,cls:CR.cls,step:CR.step};window.__factionInitialContext=c;window.dispatchEvent(new CustomEvent('faction-context',{detail:c}));}catch(e){console.warn('factionpick context',e);}});
@@ -118,7 +118,7 @@ function renderCreate() {
     const st=CR.step, rc=RACES[CR.race], c=B.CLASSES[CR.cls], lore=CR_RACE_LORE[CR.race], er=B.RACES[CR.race];
     $('create').style.setProperty('--creator-accent',lore.tone);$('create').dataset.step=st;
     $('cr-steps').innerHTML=CR_STEPS.map(function(t,i){return '<span class="stp'+(i===st?' on':'')+'"'+(i===st?' aria-current="step"':'')+'><span class="creator-stepnum">'+(i+1)+'</span>'+esc(t)+'</span>';}).join('');
-    $('screen-races').innerHTML=Object.keys(RACES).map(function(key){return '<button type="button" class="screen-race" data-race="'+key+'" aria-pressed="'+(CR.race===key)+'"><span class="screen-mini">'+creationRaceIcon(key,RACES[key].name)+'</span><span>'+esc(RACES[key].name)+'</span></button>';}).join('');
+    $('screen-races').innerHTML=Object.keys(RACES).map(function(key){return '<button type="button" class="screen-race ui-card" data-race="'+key+'" aria-pressed="'+(CR.race===key)+'"><span class="screen-mini">'+creationRaceIcon(key,RACES[key].name)+'</span><span>'+esc(RACES[key].name)+'</span></button>';}).join('');
     $('cr-stage').innerHTML=creatorStageHtml(CR.race,st===0?null:CR.cls);
     $('cr-cap').textContent=st===0?lore.home:rc.name+' · '+c.name;
     $('cr-namebox').hidden=st!==2;
@@ -128,9 +128,9 @@ function renderCreate() {
     if(st===0){
       page='<h2 class="screen-title">'+esc(rc.name)+'</h2><div class="skillinfo-actions"><button type="button" class="btn skillinfo-action" data-skillinfo-kind="race" data-skillinfo-race="'+CR.race+'">История народа</button></div>'+skillinfoAbilityRow(CR.race,er);
     }else if(st===1){
-      page='<h2 class="screen-title">Выберите класс</h2><div class="screen-classes" role="group" aria-label="Класс героя">'+CR_CLASSES.map(function(key){const cl=B.CLASSES[key],ok=crAllowed(key);return '<button type="button" class="screen-class" data-crcls="'+key+'" aria-pressed="'+(CR.cls===key)+'" aria-disabled="'+!ok+'"><span>'+classBadge(key)+'</span><span>'+esc(cl.name)+(ok?'':'<small>недоступен</small>')+'</span></button>';}).join('')+'</div><div class="skillinfo-actions"><button type="button" class="btn skillinfo-action" data-skillinfo-kind="class" data-skillinfo-class="'+CR.cls+'">'+esc(c.name)+': класс и специализации</button></div><p class="skillinfo-hint">Сейчас: '+esc(B.specOf(CR.cls,startSpec(CR.cls)).name)+'. Другие специализации открываются с '+SPEC_LEVEL+' уровня.</p>';
+      page='<h2 class="screen-title">Выберите класс</h2><div class="screen-classes" role="group" aria-label="Класс героя">'+CR_CLASSES.map(function(key){const cl=B.CLASSES[key],ok=crAllowed(key);return '<button type="button" class="screen-class ui-card" data-crcls="'+key+'" aria-pressed="'+(CR.cls===key)+'" aria-disabled="'+!ok+'"><span>'+classBadge(key)+'</span><span>'+esc(cl.name)+(ok?'':'<small>недоступен</small>')+'</span></button>';}).join('')+'</div><div class="skillinfo-actions"><button type="button" class="btn skillinfo-action" data-skillinfo-kind="class" data-skillinfo-class="'+CR.cls+'">'+esc(c.name)+': класс и специализации</button></div><p class="skillinfo-hint">Сейчас: '+esc(B.specOf(CR.cls,startSpec(CR.cls)).name)+'. Другие специализации открываются с '+SPEC_LEVEL+' уровня.</p>';
     }else{
-      page='<h2 class="screen-title">Имя героя</h2><div class="screen-summary">'+classBadge(CR.cls)+'<span>'+esc(rc.name)+' · '+esc(c.name)+'<small>Уровень 1 · Альянс</small></span></div><label class="creator-name-label" for="cr-name">Как зовут героя?</label><p class="screen-note" id="creator-name-hint">От 2 до 12 букв, без пробелов и цифр.</p>';
+      page='<h2 class="screen-title">Имя героя</h2><div class="screen-summary ui-panel">'+classBadge(CR.cls)+'<span>'+esc(rc.name)+' · '+esc(c.name)+'<small>Уровень 1 · Альянс</small></span></div><label class="creator-name-label" for="cr-name">Как зовут героя?</label><p class="screen-note" id="creator-name-hint">От 2 до 12 букв, без пробелов и цифр.</p>';
     }
     $('cr-page').innerHTML=page;
     if(st===2)$('cr-name').setAttribute('aria-describedby','creator-name-hint');else $('cr-name').removeAttribute('aria-describedby');
@@ -156,7 +156,7 @@ function renderCreate() {
     return S.chars.map(function(h,i){return {h:h,i:i};}).sort(function(a,b){return (b.h.lastEntered||0)-(a.h.lastEntered||0)||a.i-b.i;}).map(function(x){return x.h;});
   }
   function charCard(h) {
-    return '<button class="ch" data-char="'+esc(h.id)+'" aria-pressed="'+(h.id===S.cur)+'" style="--cc: var(--c-'+h.cls+')"><span class="por" aria-hidden="true">'+classBadge(h.cls,effectiveSpec(h))+'</span><span class="ros-txt"><span class="nm">'+esc(h.name)+'</span><span class="sub">'+h.level+' ур. · '+esc(RACES[h.race].name)+'</span></span></button>';
+    return '<button class="ch ui-card" data-char="'+esc(h.id)+'" aria-pressed="'+(h.id===S.cur)+'" style="--cc: var(--c-'+h.cls+')"><span class="por" aria-hidden="true">'+classBadge(h.cls,effectiveSpec(h))+'</span><span class="ros-txt"><span class="nm">'+esc(h.name)+'</span><span class="sub">'+h.level+' ур. · '+esc(RACES[h.race].name)+'</span></span></button>';
   }
   $('sel-all').addEventListener('click',function(){ $('sel-all-list').innerHTML=recentChars().map(charCard).join(''); $('sel-all-title').textContent='Все персонажи · '+S.chars.length+'/10'; $('sel-all-dialog').showModal(); });
   $('sel-all-close').addEventListener('click',function(){ $('sel-all-dialog').close(); });

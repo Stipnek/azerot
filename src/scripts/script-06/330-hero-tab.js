@@ -126,7 +126,7 @@
       + '.tw-side{display:flex;flex-direction:column;gap:8px;width:min(340px,100%)}.tw-col .tw-side{width:min(384px,100%)}'
       + '.tw-tabs,.tw-bar{display:flex;gap:6px}.tw-tabs button,.tw-bar button{flex:1}'
       + ''
-      + '.tw-info{box-sizing:border-box;padding:10px 12px;border:2px solid #9e8a62;border-radius:5px;background:#0b0f1ef2;color:#fff;font:13px/1.45 var(--ui-text);box-shadow:0 5px 20px #000b}'
+      + '.tw-info{box-sizing:border-box;padding:10px 12px;font:13px/1.45 var(--ui-text)}'
       + '.tw-col .tw-info{position:fixed;left:8px;right:8px;bottom:8px;z-index:2;max-height:45dvh;overflow:auto}'
       + '.tw-info h3{margin:0 0 2px;font:bold 15px/1.3 var(--ui-text);color:#fff}.tw-info p{margin:4px 0}.tw-info .tw-desc{color:#ffd100}.tw-info .tw-need{color:#ff2020}.tw-info .tw-msg{color:#ff9f6b}'
       + '.tw-info .tw-acts{display:flex;gap:6px;margin-top:8px}.tw-info .tw-acts button{flex:1}';
@@ -154,7 +154,7 @@
       const req = sel.req && nodes.find(function (n) { return n.id === sel.req; });
       const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'В игре это базовое умение ветки: изучается само с ' + sel.baseline + ' уровня, очко не нужно.' : !s0.P ? 'Ветка «' + tree.name + '» пока только для просмотра: её таланты появятся позже.' : sel.unavailable ? 'Этот талант пока недоступен: такой механики в игре нет.' : talentEffect(tree, sel.id);
       const add = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, 1, s0.level).ok, del = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, -1, s0.level).ok;
-      info = '<div class="tw-info" role="dialog" aria-label="' + esc(sel.name) + '"><h3>' + esc(sel.name) + '</h3><p>Ранг ' + r + '/' + sel.max + '</p><p class="tw-desc">' + esc(desc) + '</p>'
+      info = '<div class="tw-info ui-panel" role="dialog" aria-label="' + esc(sel.name) + '"><h3>' + esc(sel.name) + '</h3><p>Ранг ' + r + '/' + sel.max + '</p><p class="tw-desc">' + esc(desc) + '</p>'
         + (!sel.baseline && s0.P && !s0.live ? '<p class="tw-need">Только для специализации «' + esc(tree.name) + '».</p>' : '')
         + (need && above < need && s0.P ? '<p class="tw-need">Нужно ' + need + ' очков в ветке выше (сейчас ' + above + ').</p>' : '')
         + (req && rankOf(req) < req.max ? '<p class="tw-need">Требуется: ' + esc(req.name) + ' ' + req.max + '/' + req.max + '.</p>' : '')
@@ -292,7 +292,7 @@
     $('w-hero').innerHTML =
       '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(RACES[c.race].name) + ', ' + esc(cl.name) + ' · ' + lv + ' ур.' + (p.need ? ' · опыт ' + p.cur + ' / ' + p.need : '') + '</div></div></div></div>' +
       (ARMS_HERO_MODE ? '' : ('<div class="box" data-hero-spec><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Без специализации' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +
-      '<div class="box"><p class="sect">Характеристики</p>' + buffLine() + '<div class="hstats az-stsheet">' + statSheetHtml('me', view, statBase('me')) +
+      '<div class="box"><p class="sect">Характеристики</p>' + buffLine() + '<div class="hstats az-stsheet ui-panel">' + statSheetHtml('me', view, statBase('me')) +
         '</div>' + statHelpHtml(unit) + '<p class="hint az-st-help"><b>Ресурс.</b> ' +
         (view.mana ? 'Как в Classic: дух восстанавливает ' + Math.round(unit.spiritMana === undefined ? B.MANA_CFG.regen : unit.spiritMana) + ' маны перед своим ходом, если в прошлый свой ход мана не тратилась (правило пяти секунд); иначе — только доля от талантов.' : (unit.maxRage ? 'Бой начинается с 0 ярости. Успешные автоатаки и прямой входящий урон дают ярость. Ярость расходуется умениями; основной удар может ждать накопления ресурса.' : 'Энергия восстанавливается на ' + B.ENERGY_CFG.regen + ' за свой ход и тратится на умения. При нехватке остаётся бесплатная автоатака.')) + '</p></div>' +
       '<div class="box"><p class="sect">Экипировка</p><p class="hint">Пока пусто: появится вместе со шмотом.</p></div>' +

@@ -61,7 +61,7 @@
     requestAnimationFrame(mapFollowHero);
   }
   function mapZoomButtons() {
-    return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" class="btn" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>+</button><button type="button" class="btn" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>−</button><button type="button" class="btn" data-mz="0" aria-label="К герою">◎</button></div>';
+    return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" class="btn" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>' + signIcon('plus') + '</button><button type="button" class="btn" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>' + signIcon('minus') + '</button><button type="button" class="btn" data-mz="0" aria-label="К герою">' + signIcon('here') + '</button></div>';
   }
   function mapZoomStep(dir) {
     if (!dir) { const p = S.hero && heroZone() === (S.mapZ || heroZone()) ? mePos() : null; mapFollow = true; if (p) mapZoomApply(p.x, p.y); return; } /* «◎» */

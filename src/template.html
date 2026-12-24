@@ -45,16 +45,16 @@
       <div class="w-head" id="w-head"></div>
       <div class="mapw" id="w-map">
         <div class="map" id="mapv"><div class="map-sc" id="mapsc"><div class="map-ly" id="map" role="group" aria-label="Карта Элвиннского леса"></div></div><div class="map-ui" id="mapui"></div></div>
-        <div class="journal" id="journal">
+        <div class="journal ui-panel" id="journal">
           <button type="button" class="jhandle" id="jhandle" aria-expanded="false" aria-controls="jl">Журнал заданий</button>
           <p class="msg" id="jmsg" role="status"></p>
           <div class="jl" id="jl" role="group" aria-label="Журнал квестов"></div>
         </div>
         <div class="qsheet" id="qsheet" hidden>
-          <div class="qs-in" role="dialog" aria-modal="true" aria-label="Квест">
+          <div class="qs-in ui-win" role="dialog" aria-modal="true" aria-label="Квест">
             <button class="ui-close qclose" id="qclose" type="button" aria-label="Закрыть">✕</button>
             <div class="jd" id="jd"></div>
-            <div class="runopts" id="runopts" hidden>
+            <div class="runopts ui-panel" id="runopts" hidden>
             <label class="chk"><input type="checkbox" id="chk-auto"> Авто-режим</label>
             <label class="chk"><input type="checkbox" id="chk-test"> Данж уже пройден (тест)</label>
             <button class="btn" id="skipbtn">Пропустить забег</button>
@@ -71,9 +71,9 @@
         <div class="box" id="play-mode"><p class="sect">Режим игры</p><label class="chk"><input type="checkbox" id="chk-hardcore" aria-describedby="hardcore-text"> Хардкор</label><p class="hint" id="hardcore-text">Включён: в одиночных заданиях и засадах на дороге нападают 1–3 врага. Выключен (обычная игра): 1–2 врага. Ещё врага можно позвать кнопкой «Пулл».</p></div>
         <div class="box" id="az-settings"><p class="sect">Звук и музыка</p><label class="chk"><input type="checkbox" id="az-enabled" checked> Включить звук</label><label class="az-slider" for="az-master">Общая громкость<output id="az-master-value">100%</output><input type="range" id="az-master" min="0" max="100" value="100" aria-label="Общая громкость"></label><label class="chk"><input type="checkbox" id="az-musicEnabled" checked> Музыка</label><label class="az-slider" for="az-music">Громкость музыки<output id="az-music-value">30%</output><input type="range" id="az-music" min="0" max="100" value="30" aria-label="Громкость музыки"></label><label class="chk"><input type="checkbox" id="chk-snd"> Звуковые эффекты</label><label class="az-slider" for="az-sfx">Громкость эффектов<output id="az-sfx-value">100%</output><input type="range" id="az-sfx" min="0" max="100" value="100" aria-label="Громкость эффектов"></label><p class="hint" id="az-status" role="status"></p><p class="hint" id="az-time-status"></p><p class="hint">День: 06:00–18:00, ночь: 18:00–06:00 по местному времени устройства. В Западном Крае днём DayPlains01–02, ночью NightPlains01–02. В лесных зонах пока DayForest01–03.</p><p class="hint">Звук входа синтезированный, не оригинальная запись Blizzard. Настройки сохраняются.</p></div><div class="box"><p class="sect">Тест</p><label class="chk"><input type="checkbox" id="az-force-night"> Включить ночную музыку (тест)</label><p class="hint">Принудительно включает ночные треки. Сними галочку, чтобы вернуться к времени устройства. Пока ночные треки есть только для Западного Края.</p>
           <div class="lvl">
-            <button class="btn" id="lv-minus" aria-label="Понизить уровень">−</button>
+            <button class="btn" id="lv-minus" aria-label="Понизить уровень"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button>
             <span class="lvl-v" id="lv-val" aria-live="polite"></span>
-            <button class="btn" id="lv-plus" aria-label="Повысить уровень">+</button>
+            <button class="btn" id="lv-plus" aria-label="Повысить уровень"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>
             <span class="lvl-n">тест: всем героям этот уровень (опыт сбрасывается)</span>
           </div>
           <label class="chk"><input type="checkbox" id="chk-allq"> Открыть все квесты</label>
@@ -88,21 +88,21 @@
   </section>
   <div class="holdring" id="holdring" hidden aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="20"/><circle class="fg" cx="24" cy="24" r="20"/></svg></div>
   <nav class="bnav" id="bnav" aria-label="Навигация" hidden>
-    <button type="button" data-tab="hero"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_helmet_03.jpg"></span>Герой</button>
-    <button type="button" data-tab="book"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg"></span>Умения</button>
-    <button type="button" data-tab="party"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_banner_02.jpg"></span>Отряд</button>
-    <button type="button" data-tab="map" class="big"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_map_01.jpg"></span>Карта</button>
-    <button type="button" data-tab="more"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_gear_01.jpg"></span>Ещё</button>
+    <button type="button" class="ui-card" data-tab="hero"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_helmet_03.jpg"></span>Герой</button>
+    <button type="button" class="ui-card" data-tab="book"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg"></span>Умения</button>
+    <button type="button" class="ui-card" data-tab="party"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_banner_02.jpg"></span>Отряд</button>
+    <button type="button" class="ui-card big" data-tab="map"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_map_01.jpg"></span>Карта</button>
+    <button type="button" class="ui-card" data-tab="more"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_gear_01.jpg"></span>Ещё</button>
   </nav>
-  <div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Подробнее" hidden><div class="pop-b"><button class="ui-close pop-x" id="pop-x" aria-label="Закрыть">✕</button><div id="pop-c"></div></div></div>
-  <dialog id="sel-all-dialog" aria-labelledby="sel-all-title"><div class="sel-all-head"><h2 id="sel-all-title">Все персонажи</h2><button class="ui-close" id="sel-all-close" aria-label="Закрыть">Закрыть</button></div><div id="sel-all-list" class="chars" role="group" aria-label="Все персонажи"></div></dialog>
+  <div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Подробнее" hidden><div class="pop-b ui-win"><button class="ui-close pop-x" id="pop-x" aria-label="Закрыть">✕</button><div id="pop-c"></div></div></div>
+  <dialog id="sel-all-dialog" class="ui-win" aria-labelledby="sel-all-title"><div class="sel-all-head"><h2 id="sel-all-title">Все персонажи</h2><button class="ui-close" id="sel-all-close" aria-label="Закрыть">Закрыть</button></div><div id="sel-all-list" class="chars" role="group" aria-label="Все персонажи"></div></dialog>
 <section id="select" hidden><div class="wrap screen-shell">
 <header class="screen-head"><p class="brand">Pocket Azeroth</p><h1 class="cr-h">Ваши герои</h1></header>
-<div class="sel"><div class="cr-col sel-fig"><div class="cr-stage big" id="sel-stage"></div><div class="screen-hero-summary"><p class="sel-nm" id="sel-name"></p><p class="sel-in" id="sel-info"></p></div></div>
-<div class="cr-col screen-roster"><p class="sect">Последние герои <small>Альянс</small></p><div class="chars" id="sel-chars" role="group" aria-label="Персонажи"></div><div class="screen-roster-actions"><div class="pager" id="sel-pager" hidden></div><button class="btn" id="sel-all">Все персонажи</button><button class="btn" id="sel-new">Создать персонажа</button><button class="btn" id="sel-del">Удалить персонажа</button></div></div></div>
+<div class="sel"><div class="cr-col sel-fig"><div class="cr-stage big" id="sel-stage"></div><div class="screen-hero-summary ui-panel"><p class="sel-nm" id="sel-name"></p><p class="sel-in" id="sel-info"></p></div></div>
+<div class="cr-col screen-roster ui-panel"><p class="sect">Последние герои <small>Альянс</small></p><div class="chars" id="sel-chars" role="group" aria-label="Персонажи"></div><div class="screen-roster-actions"><div class="pager" id="sel-pager" hidden></div><button class="btn" id="sel-all">Все персонажи</button><button class="btn" id="sel-new">Создать персонажа</button><button class="btn" id="sel-del">Удалить персонажа</button></div></div></div>
 <div class="screen-enter"><button class="go sel-go" id="sel-enter">Войти в мир</button></div><p class="hint disc">Фан-игра, не связана с Blizzard Entertainment.</p>
 <div aria-labelledby="del-t" aria-modal="true" class="delbox" hidden="" id="sel-delbox" role="alertdialog">
-<div class="del-card">
+<div class="del-card ui-win">
 <button aria-label="Закрыть" class="ui-close qclose" id="del-x" type="button">✕</button>
 <p id="del-t"></p>
 <input aria-label="Подтверждение удаления" autocomplete="off" id="del-in" placeholder="УДАЛИТЬ" spellcheck="false"/>
@@ -114,7 +114,7 @@
 <div class="wrap screen-shell">
 <header class="screen-head"><p class="brand">Pocket Azeroth</p><h1 class="cr-h">Создание героя</h1><div class="cr-steps" id="cr-steps"></div></header>
 <div class="screen-races"><p id="screen-race-label">Раса героя</p><div id="screen-races" role="group" aria-labelledby="screen-race-label"></div></div>
-<div class="cr"><div class="cr-col cr-fig"><div class="cr-stage" id="cr-stage"></div><p class="cr-cap" id="cr-cap"></p></div><div class="cr-col screen-controls"><div id="cr-page"></div><div id="cr-namebox" hidden><input id="cr-name" maxlength="12" placeholder="Имя героя" autocomplete="off" spellcheck="false" aria-label="Имя героя"></div></div></div>
+<div class="cr"><div class="cr-col cr-fig"><div class="cr-stage" id="cr-stage"></div><p class="cr-cap" id="cr-cap"></p></div><div class="cr-col screen-controls ui-panel"><div id="cr-page"></div><div id="cr-namebox" hidden><input id="cr-name" maxlength="12" placeholder="Имя героя" autocomplete="off" spellcheck="false" aria-label="Имя героя"></div></div></div>
 <div class="cr-bot"><button class="btn" id="cr-back">Назад</button><button class="go" id="cr-go">Далее</button></div><p class="msg" id="cr-msg" role="status"></p>
 </div></section>
   <section id="prep" hidden>
@@ -125,7 +125,7 @@
         <div class="row"><button class="btn" id="pick-no">Назад</button><button class="go" id="pick-ok">ОК</button></div>
       </div>
       <div class="slots" id="slots"></div>
-      <div class="pt-card" id="pt-card"></div>
+      <div class="pt-card ui-panel" id="pt-card"></div>
       <p class="msg" id="msg" role="status"></p>
       <div class="pt-flt" id="pt-flt"></div>
       <div class="roster" id="roster"></div>
@@ -162,16 +162,16 @@
       <div class="banner" id="now" aria-live="polite"></div>
       <div class="logbox" id="log" role="log" aria-label="Журнал боя"></div>
       <div class="skillbar" id="skillbar"></div>
-      <div class="card" id="card" hidden></div>
+      <div class="card ui-win" id="card" hidden></div>
       
-      <div class="res" id="result" hidden></div>
+      <div class="res ui-win" id="result" hidden></div>
     </div>
   </section>
 </main>
 
-<div class="qsheet" id="polysheet" hidden><div class="qs-in" role="dialog" aria-modal="true" aria-label="Полигон"><button class="ui-close qclose" id="polyclose" type="button" aria-label="Закрыть">✕</button><div id="polybody"></div></div></div>
-<div class="qsheet wmsheet" id="wmsheet" hidden><div class="qs-in wm-in" role="dialog" aria-modal="true" aria-label="Карта мира"><button class="ui-close qclose" id="wmclose" type="button" aria-label="Закрыть">✕</button><p class="wm-tt">Восточные королевства</p><div class="wm-vp" id="wm-vp"><div class="wm-cv" id="wm-map"></div><div class="wm-zb"><button type="button" class="btn" data-wmzoom="1" aria-label="Приблизить">+</button><button type="button" class="btn" data-wmzoom="-1" aria-label="Отдалить">−</button><button type="button" class="btn" data-wmzoom="0" aria-label="Показать весь континент">⤢</button></div></div><p class="hint wm-hint">Двигай карту пальцем, приближай щипком или кнопками. Выбери открытую землю — герой пойдёт туда пешком. Уровни зон — как в классическом WoW.</p></div></div>
-<div class="qsheet" id="tavsheet" hidden><div class="qs-in tav-in" role="dialog" aria-modal="true" aria-label="Таверна"><button class="ui-close qclose" id="tavclose" type="button" aria-label="Закрыть">✕</button>
+<div class="qsheet" id="polysheet" hidden><div class="qs-in ui-win" role="dialog" aria-modal="true" aria-label="Полигон"><button class="ui-close qclose" id="polyclose" type="button" aria-label="Закрыть">✕</button><div id="polybody"></div></div></div>
+<div class="qsheet wmsheet" id="wmsheet" hidden><div class="qs-in wm-in ui-win" role="dialog" aria-modal="true" aria-label="Карта мира"><button class="ui-close qclose" id="wmclose" type="button" aria-label="Закрыть">✕</button><p class="wm-tt">Восточные королевства</p><div class="wm-vp" id="wm-vp"><div class="wm-cv" id="wm-map"></div><div class="wm-zb"><button type="button" class="btn" data-wmzoom="1" aria-label="Приблизить"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button><button type="button" class="btn" data-wmzoom="-1" aria-label="Отдалить"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button><button type="button" class="btn" data-wmzoom="0" aria-label="Показать весь континент"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button></div></div><p class="hint wm-hint">Двигай карту пальцем, приближай щипком или кнопками. Выбери открытую землю — герой пойдёт туда пешком. Уровни зон — как в классическом WoW.</p></div></div>
+<div class="qsheet" id="tavsheet" hidden><div class="qs-in tav-in ui-win" role="dialog" aria-modal="true" aria-label="Таверна"><button class="ui-close qclose" id="tavclose" type="button" aria-label="Закрыть">✕</button>
 <h3 class="tav-h">Таверна Штормграда</h3>
 <div class="tav-top"><span class="tav-st" id="tav-stones"></span><button class="go" id="tav-pull">Призыв героя</button></div>
 <div id="tav-result"></div>

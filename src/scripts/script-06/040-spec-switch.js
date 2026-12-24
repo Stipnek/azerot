@@ -23,10 +23,10 @@
     const s = document.createElement('style'); s.id = 'az-spec-style';
     s.textContent = '.az-spec{display:grid;gap:10px}.az-spec-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.az-spec-head small{opacity:.8}'
       + '.az-spec-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}'
-      + '.az-spec-card{box-sizing:border-box;min-height:44px;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;line-height:1.2}'
+      + '.az-spec-card{box-sizing:border-box;min-height:44px;padding:8px 4px;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;line-height:1.2}'
       + '.az-spec-icon{display:block;border:1px solid var(--gold);border-radius:6px;box-shadow:0 1px 3px #0005}.az-spec-card small{font-size:12px;opacity:.85}'
-      + '.az-spec-card[aria-checked=true]{border:2px solid var(--gold);font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}'
-      + '.az-spec-card.az-spec-picked{border:2px dashed var(--gold);font-weight:700}.az-spec-card:disabled{opacity:.55;cursor:default}'
+      + '.az-spec-card[aria-checked=true]{font-weight:700}'
+      + '.az-spec-card.az-spec-picked{font-weight:700}'
       + '.az-spec-party .az-spec-cards{grid-template-columns:repeat(' + 'var(--az-spec-n,3)' + ',minmax(0,1fr));gap:6px}.az-spec-party .az-spec-card{min-height:56px;padding:6px 2px;font-size:14px;overflow-wrap:anywhere}.az-spec-card>span{white-space:nowrap;overflow-wrap:normal;font-size:clamp(11px,3.3vw,14px);max-width:100%}.az-spec-party .az-spec-card .az-badge{display:none}'
       + ''
       + '.az-spec-cast{position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;max-width:460px;margin:0 auto;box-sizing:border-box;padding:8px 10px;border:2px solid #8c7047;border-radius:6px;background:#171c20;color:#fff2dc;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0008}'
@@ -47,7 +47,7 @@
     const busy = !!specCast;
     const cards = keys.map(function (key) {
       const sp = c.specs[key], on = key === active, picked = key === (specCast ? specCast.spec : specPick), pts = '';
-      return '<button type="button" role="radio" class="az-spec-card' + (picked ? ' az-spec-picked' : '') + '" data-spec-pick="' + esc(key) + '" aria-checked="' + on + '"' + (busy ? ' disabled' : '') + '>'
+      return '<button type="button" role="radio" class="az-spec-card ui-card' + (picked ? ' az-spec-picked' : '') + '" data-spec-pick="' + esc(key) + '" aria-checked="' + on + '"' + (busy ? ' disabled' : '') + '>'
         + specIcon(key, hero ? 32 : 24) + '<span>' + esc(sp.name) + '</span><small>' + esc(RN[sp.role] + (pts ? ' · ' + pts : '') + '') + '</small></button>';
     }).join('');
     const pick = specCast ? null : specPick;

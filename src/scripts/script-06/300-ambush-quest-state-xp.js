@@ -132,7 +132,7 @@
       });
     }
     el._first = rows[0];
-    el.innerHTML = '<div class="az-ns-in" role="dialog" aria-label="Новое умение"><button type="button" class="ui-close" data-ns-close aria-label="Закрыть">×</button><div class="az-ns-t">Новое умение</div><ul class="az-ns-list">' +
+    el.innerHTML = '<div class="az-ns-in ui-win" role="dialog" aria-label="Новое умение"><button type="button" class="ui-close" data-ns-close aria-label="Закрыть">×</button><div class="az-ns-t">Новое умение</div><ul class="az-ns-list">' +
       rows.map(function (e) { return '<li><span class="az-ns-ic" aria-hidden="true">' + e.icon + '</span><b>' + esc(e.name) + '</b></li>'; }).join('') +
       '</ul><button type="button" class="btn az-ns-book" data-ns-book><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" width="26" height="26"><span>Умения</span></button></div>';
     el.hidden = false;

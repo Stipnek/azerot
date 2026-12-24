@@ -51,7 +51,7 @@
     }).join('') + polyBtn() + meHtml();
     const jrow = function (q) {
       const e = encOf(q.k), s = qState(q.k), grp = e.size > 1;
-      return '<button class="jq' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + Q_MARK[s] + '</span>' + esc(e.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
+      return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + Q_MARK[s] + '</span>' + esc(e.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
     };
     const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
     const jsolo = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort);
@@ -86,7 +86,7 @@
       if (L.length > 1) {
         $('jd').innerHTML = '<h3>' + esc(PLACES[S.hub].name) + '</h3><p class="hint">Здесь ' + qCount(L.length) + '. Выбери один.</p><div class="hubl">' + L.map(function (q) {
           const e2 = encOf(q.k), grp = e2.size > 1;
-          return '<button class="jq' + (grp ? ' grp' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + Q_MARK[qState(q.k)] + '</span>' + esc(e2.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
+          return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + Q_MARK[qState(q.k)] + '</span>' + esc(e2.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
         }).join('') + '</div>';
         $('jmsg').textContent = ''; $('jmsg').classList.remove('ok'); $('runopts').hidden = true;
         return;
@@ -113,7 +113,7 @@
       '<p class="hint">' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Можно проходить снова после сдачи · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + Q_WORD[s] + '</p>' + where +
       questStoryHtml(k, e.text) + questGoalsHtml(q) + undeadNote(e) +
 
-      '<section class="box az-quest-rewards" aria-label="Награда за задание" style="border:1px solid #c9ab79;padding:12px"><h4 class=az-reward-title>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (cu ? ', ' + moneyHtml(cu) : '') + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p style="color:#1eff00">Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section>' +
+      '<section class="box az-quest-rewards" aria-label="Награда за задание" style="padding:12px"><h4 class=az-reward-title>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (cu ? ', ' + moneyHtml(cu) : '') + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p style="color:#1eff00">Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section>' +
       btns;
     renderQuestGear(k);
     if(k==='tutorial_hire'||k==='tutorial_party'){const p=$('jd').querySelector('.az-quest-rewards > p')||[...$('jd').children].find(n=>n.tagName==='P'&&n.textContent.startsWith('Награда:'));if(p)p.textContent=k==='tutorial_hire'?'Награда: гарантированный спутник. Наём бесплатный, один раз на персонажа.':'Результат: спутник в составе отряда. Дополнительной валюты за этот шаг нет.';}
@@ -198,7 +198,7 @@
     let el = $('az-hardcore');
     if (!el) {
       el = document.createElement('div'); el.id = 'az-hardcore'; document.body.appendChild(el);
-      el.innerHTML = '<div class="az-ns-in" role="dialog" aria-modal="true" aria-labelledby="az-hardcore-t"><div class="az-ns-t" id="az-hardcore-t">Режим «Хардкор»</div><p>Сейчас в одиночных заданиях и засадах нападают 1–2 врага. Хочешь труднее — включи «Хардкор»: нападать будут 1–3.</p><p class="az-ns-note">Включить и выключить можно в любой момент: «Ещё» → «Режим игры».</p><div class="row"><button type="button" class="btn az-ns-book" data-hardcore="0">Оставить 1–2</button><button type="button" class="btn az-ns-book" data-hardcore="1">Включить</button></div></div>';
+      el.innerHTML = '<div class="az-ns-in ui-win" role="dialog" aria-modal="true" aria-labelledby="az-hardcore-t"><div class="az-ns-t" id="az-hardcore-t">Режим «Хардкор»</div><p>Сейчас в одиночных заданиях и засадах нападают 1–2 врага. Хочешь труднее — включи «Хардкор»: нападать будут 1–3.</p><p class="az-ns-note">Включить и выключить можно в любой момент: «Ещё» → «Режим игры».</p><div class="row"><button type="button" class="btn az-ns-book" data-hardcore="0">Оставить 1–2</button><button type="button" class="btn az-ns-book" data-hardcore="1">Включить</button></div></div>';
       el.addEventListener('click', function (ev) { const b = ev.target.closest('[data-hardcore]'); if (!b) return; S.hardcore = b.dataset.hardcore === '1'; S.hardcoreTold = true; save(); el.hidden = true; });
     }
     el.hidden = false; el.querySelector('[data-hardcore="0"]').focus({ preventScroll: true });

@@ -12,7 +12,7 @@ for(const count of [1,2,12]){
  const html=c.questItemReceiptHtml([{item,count}]);
  assert.ok(html.includes('width:360px;box-sizing:border-box;max-width:100%'));
  assert.ok(html.includes('padding:0;margin:8px 0 0;list-style:none'));
- assert.ok(html.includes("<details class='az-quest-item-compact'"));
+ assert.ok(html.includes("<details class='az-quest-item-compact ui-card'"));
  assert.ok(!/<details\b[^>]*\sopen(?:\s|=|>)/i.test(html));
  const summary=html.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/)[1];
  assert.ok(summary.includes(item.name));assert.ok(summary.includes('×'+count));assert.ok(summary.includes('<svg'));

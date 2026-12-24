@@ -21,7 +21,7 @@
   function rosterTile(k) {
     const c = B.CLASSES[clsOf(k)], g = tavRec(k), on = S.party.indexOf(k) !== -1;
     const rc = g ? RAR[g.r].c : 'var(--line)';
-    return '<button class="rt' + (on ? ' on' : '') + (S.ptSel === k ? ' sel' : '') + '" data-sel="' + k + '" style="--rc:' + rc + '" aria-label="' + esc(heroName(k) + ', ' + c.name + ', ' + hLevel(k) + ' уровень' + (on ? ', в отряде' : '')) + '">' +
+    return '<button class="rt ui-card ui-rare' + (on ? ' on' : '') + (S.ptSel === k ? ' sel' : '') + '" data-sel="' + k + '" style="--rc:' + rc + '" aria-label="' + esc(heroName(k) + ', ' + c.name + ', ' + hLevel(k) + ' уровень' + (on ? ', в отряде' : '')) + '">' +
       '<span class="ri" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="rn" style="color:' + (g ? RAR[g.r].c : 'inherit') + '">' + esc(heroName(k) || c.name) + '</span>' +
       '<span class="rl">' + esc(B.specOf(clsOf(k), specKey(k)).name) + ' · ' + hLevel(k) + '</span>' + (g ? '<span class="rs" aria-hidden="true">' + '★'.repeat(g.k) + '</span>' : '') + '</button>';
   }
@@ -31,7 +31,7 @@
     const pr = S.hero && S.hero.hxp ? B.levelProgress(S.hero.hxp[k] || 0) : null;
     const race = me ? S.hero.race : (g && g.race);
     const rc = g ? RAR[g.r].c : (me ? 'var(--gold)' : 'var(--line)');
-    let h = '<button type="button" class="pt-model" data-book="' + esc(k) + '" style="--rc:' + rc + '" aria-haspopup="dialog" aria-label="' + esc('Книга умений: ' + (heroName(k) || c.name)) + '" title="Книга умений">' + classBadge(ck, badgeSpec(k)) + '</button><div class="pt-info">';
+    let h = '<button type="button" class="pt-model ui-card ui-rare" data-book="' + esc(k) + '" style="--rc:' + rc + '" aria-haspopup="dialog" aria-label="' + esc('Книга умений: ' + (heroName(k) || c.name)) + '" title="Книга умений">' + classBadge(ck, badgeSpec(k)) + '</button><div class="pt-info">';
     h += '<span class="nm" style="color:' + (g ? RAR[g.r].c : 'inherit') + '">' + esc(heroName(k) || c.name) + (me ? ' <small>(вы)</small>' : '') + '</span>';
     h += '<span class="ln">' + esc((race ? raceName(race) + ' · ' : '') + c.name + ' · ' + (x.unit.neutralTraining ? 'без специализации' : RN[sp.role] + ' · ' + sp.name)) + '</span>';
     if (g) h += '<span class="ln"><span class="it"><span class="ts">' + starsTxt(g.k) + '</span> ' + RAR[g.r].n + '</span> · <span class="it">+' + Math.round(tavBonus(g) * 100) + '% к комплекту</span></span>';
@@ -62,9 +62,9 @@
       const k = S.party[i];
       if (k) {
         const cc = B.CLASSES[clsOf(k)], me = k === 'me', g = tavRec(k);
-        sh += '<button class="slot' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + (g ? ';border-color:' + RAR[g.r].c : '') + '" aria-label="' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span></button>';
-      } else if (i < cap) sh += '<button type="button" class="slot empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
-      else sh += '<div class="slot lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
+        sh += '<button class="slot ui-card' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + '' + '" aria-label="' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span></button>';
+      } else if (i < cap) sh += '<button type="button" class="slot ui-card empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
+      else sh += '<div class="slot ui-card lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
     }
     $('slots').innerHTML = sh; if (typeof renderFightCharges === 'function') renderFightCharges();
     $('pt-card').innerHTML = heroCard(S.ptSel);

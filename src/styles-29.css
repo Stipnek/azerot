@@ -1,82 +1,75 @@
 /* Azerot UI review: scoped to the two approval samples. */
-:is(#az-services-menu,#dm-lobby).az-review {
-  --az-night:#171c20;--az-panel:#222a2d;--az-raised:#293236;--az-line:#54534a;
-  --az-text:#fff2dc;--az-muted:#dad0be;--az-gold:#f2ca83;--az-ink:#251b11;
-  box-sizing:border-box;color:var(--az-text);color-scheme:dark;border:1px solid #8c7652;
-  border-radius:14px;background:var(--az-night);box-shadow:0 16px 45px #000b;
-  font:normal 1rem/1.4 var(--ui-text);letter-spacing:normal;text-align:left;
-}
-.az-review::backdrop{background:#0d121776}
+:is(#az-services-menu,#dm-lobby).az-review { box-sizing:border-box; color-scheme:dark; font:normal 1rem/1.4 var(--ui-text); letter-spacing:normal; text-align:left; }
+
 .az-review :focus-visible,#az-services-toggle:focus-visible{outline:2px solid #ffe2a0;outline-offset:-3px}
-.az-review h2,.az-review h3,.az-review p{margin:0;color:inherit}
-.az-review h2{font:400 clamp(1.3rem,3.4vw,2rem)/1.12 var(--ui-title);color:var(--az-text);overflow-wrap:anywhere}
-.az-review h3{font:400 1.12rem/1.2 var(--ui-title);color:var(--az-text)}
-.az-review small{color:var(--az-muted);font-size:.82rem;line-height:1.3}
-.az-review .az-eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:var(--az-gold);margin-bottom:.22rem}
-.az-review .az-chip{display:inline-block;background:#35362f;border:1px solid #625c4e;color:#f8e3b7;border-radius:100px;padding:.18rem .62rem;font-size:.79rem;font-weight:650}
+.az-review h2,.az-review h3,.az-review p{margin:0}
+.az-review h2{font:400 clamp(1.3rem,3.4vw,2rem)/1.12 var(--ui-title);overflow-wrap:anywhere}
+.az-review h3{font:400 1.12rem/1.2 var(--ui-title)}
+.az-review small{color:var(--muted);font-size:.82rem;line-height:1.3}
+.az-review .az-eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.12em;color:var(--ui-gold);margin-bottom:.22rem}
+.az-review .az-chip{color:var(--muted);font-size:.79rem;font-weight:700}
 #az-services-toggle .i{color:#f2ca83;font-weight:800}
 #az-services-menu.az-review{position:fixed;inset:auto auto var(--svc-bottom,76px) var(--svc-left,8px);margin:0;width:min(344px,calc(100vw - 16px));max-width:none;max-height:min(64dvh,calc(100dvh - var(--svc-bottom,76px) - 8px));overflow:auto;padding:0}
 #az-services-menu[open]{animation:az-svc-up 150ms ease-out}
 @keyframes az-svc-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#az-services-menu[open]{animation:none}}
-#az-services-menu>header{display:block;margin:0;padding:.72rem .86rem;border:0;border-bottom:1px solid var(--az-line);background:linear-gradient(110deg,#403529,#272c2d)}
+#az-services-menu>header{padding:4px 6px 6px}
 .az-svc-list{display:grid;gap:.42rem;padding:.6rem}
-#az-services-menu .az-svc-action{display:grid;align-items:center;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.58rem;text-align:left;margin:0;padding:.36rem .52rem;min-height:48px;width:100%;white-space:normal;border-radius:8px;color:var(--az-text);background:var(--az-panel);border:1px solid var(--az-line);font:inherit}
+#az-services-menu .az-svc-action{display:grid;align-items:center;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.58rem;text-align:left;margin:0;padding:.36rem .52rem;min-height:56px;width:100%;white-space:normal}
 .az-svc-action strong,.az-svc-action small{display:block;overflow-wrap:anywhere}
 .az-svc-action svg,.az-dm-item-icon svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.az-svc-action svg{margin:auto;color:var(--az-gold)}
-.az-svc-arrow{color:var(--az-gold);font-size:1.3rem;line-height:1}
+.az-svc-action svg{margin:auto}
+.az-svc-arrow{font-size:1.3rem;line-height:1}
 .az-svc-disabled,.az-svc-action:disabled .az-svc-arrow{display:none}
-.az-svc-action:disabled .az-svc-disabled{display:block;color:var(--az-muted);font-size:.72rem}
-#az-services-menu .az-svc-action:disabled{background:#1e2223;opacity:1;border-style:dashed;cursor:not-allowed}
+.az-svc-action:disabled .az-svc-disabled{display:block;color:var(--muted);font-size:.72rem}
 #dm-lobby.az-review{inset:0;margin:auto;width:min(850px,calc(100vw - 18px));max-width:none;max-height:calc(100dvh - 18px);padding:0;overflow:auto}
-.az-dm-layout{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(100dvh - 20px);min-width:0}
-#dm-lobby .az-dm-head{box-sizing:border-box;margin:0;display:grid;grid-template-columns:3.45rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.7rem .95rem;border:0;border-bottom:1px solid var(--az-line);background:linear-gradient(108deg,#403529,#222a2d 78%)}
+.az-dm-layout{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-height:calc(100dvh - 38px);min-width:0}
+#dm-lobby .az-dm-head{box-sizing:border-box;margin:0;display:grid;grid-template-columns:3.45rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.7rem .95rem;border-bottom:1px solid var(--line)}
 .az-dm-emblem{width:100%;aspect-ratio:1;background: center/contain no-repeat url('__AZEROT_DUNGEON_ENTRANCE__')}
 #dm-lobby .az-dm-close,#dm-lobby .az-dm-nav button,#dm-lobby [data-dm-start]{box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
 
-.az-dm-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem;padding:.55rem .9rem;border-bottom:1px solid var(--az-line)}
+.az-dm-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.38rem;padding:.55rem .9rem;border-bottom:1px solid var(--line)}
 
 .az-dm-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:.72rem .9rem}
 #dm-lobby .az-dm-scroll>section[hidden]{display:none!important}
 .az-dm-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-bottom:.72rem}
-.az-dm-stat{display:grid;gap:.16rem;background:var(--az-panel);border:1px solid var(--az-line);border-radius:9px;padding:.43rem .54rem;overflow-wrap:anywhere}
-.az-dm-stat strong{font-size:1.14rem;color:var(--az-gold);line-height:1.1}
-.az-dm-stat strong span{font-size:.83rem;color:var(--az-text)}
-.az-dm-stat.az-warn{border-style:dashed;border-color:#d4a16e}
+.az-dm-stat { display:grid; align-content:start; gap:.16rem; padding:3px 4px; font-size:14px; }
+.az-dm-stat small{font-size:13px}.az-dm-stat strong{font-size:1.14rem;color:var(--ui-gold);line-height:1.1}
+.az-dm-stat strong span{font-size:.83rem;color:var(--ink)}
+
 .az-dm-sectionhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem;margin:0 0 .48rem}
 [data-dm-party]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
-#dm-lobby .az-dm-member{display:grid;grid-template-columns:2.65rem minmax(0,1fr);gap:.48rem;align-items:center;min-height:64px;text-align:left;margin:0;padding:.42rem .5rem;border:1px solid var(--az-line);border-radius:9px;background:var(--az-panel);color:var(--az-text);font:inherit;white-space:normal;overflow-wrap:anywhere}
-#dm-lobby .az-dm-member[data-dm-slot]{border-left:3px solid #c6a772}
+#dm-lobby .az-dm-member { display:grid; grid-template-columns:2.65rem minmax(0,1fr); gap:.48rem; align-items:center; min-height:64px; text-align:left; margin:0; padding:.42rem .5rem; font:inherit; white-space:normal; overflow-wrap:anywhere; }
+
 #dm-lobby .az-dm-member strong,.az-dm-member small{display:block}
 #dm-lobby .az-dm-member strong{font-size:.93rem;line-height:1.24}
-.az-dm-portrait{display:grid;place-items:center;width:2.65rem;height:2.65rem;font-size:1.25rem;color:var(--az-gold);border-radius:7px;background:#3a3428;overflow:hidden}
+.az-dm-portrait{display:grid;place-items:center;width:2.65rem;height:2.65rem;font-size:1.25rem;color:var(--ui-gold);border-radius:7px;background:#3a3428;overflow:hidden}
 .az-dm-portrait .az-badge{transform:scale(.68);transform-origin:center;align-self:center;justify-self:center}
-#dm-lobby .az-dm-empty{border-style:dashed;background:#1b2124}
+
 #dm-lobby .az-dm-empty:not(button) .az-dm-portrait{background:#292d2c;color:#c2b69e}
 #dm-lobby [data-dm-roles]{display:flex;flex-wrap:wrap;gap:.33rem;margin:.55rem 0 .08rem}
 #dm-lobby [data-dm-bosses]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.44rem;list-style:none;margin:0;padding:0}
-[data-dm-bosses] li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.55rem;align-items:start;padding:.48rem .56rem;border:1px solid var(--az-line);border-radius:8px;background:var(--az-panel);overflow-wrap:anywhere}
-[data-dm-bosses] li[data-stage=next]{border-left:3px solid var(--az-gold)}
+[data-dm-bosses] li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.55rem;align-items:start;padding:.48rem .56rem;overflow-wrap:anywhere}
+[data-dm-bosses] li[data-stage=next]{border-left:3px solid var(--ui-gold)}
 [data-dm-bosses] li[data-stage=optional]{border-style:dashed}
 [data-dm-bosses] small{display:block;margin-top:.15rem}
-.az-dm-step,.az-dm-item-icon{display:grid;place-items:center;background:#3a3428;color:var(--az-gold);border-radius:7px;min-height:2rem;font-weight:800}
-#dm-lobby .az-dm-muted{color:var(--az-muted);margin-bottom:.48rem;font-size:.92rem}
+.az-dm-step,.az-dm-item-icon{display:grid;place-items:center;background:#3a3428;color:var(--ui-gold);border-radius:7px;min-height:2rem;font-weight:800}
+#dm-lobby .az-dm-muted{color:var(--muted);margin-bottom:.48rem;font-size:.92rem}
 [data-dm-loot]{display:grid;gap:.35rem}
-[data-dm-loot] details{background:var(--az-panel);border:1px solid var(--az-line);border-radius:8px}
+[data-dm-loot] details{margin-bottom:.4rem}
 [data-dm-loot] summary{box-sizing:border-box;min-height:44px;padding:.58rem .62rem;cursor:pointer;font-weight:700}
 [data-dm-loot] summary small{font-weight:400;margin-inline-start:.4rem}
-#dm-lobby .az-dm-item{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.48rem;align-items:start;padding:.48rem .62rem;border-top:1px solid var(--az-line);overflow-wrap:anywhere}
+#dm-lobby .az-dm-item{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:.48rem;align-items:start;padding:.48rem .62rem;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .az-dm-item small{display:block;margin-top:.12rem}
-.az-dm-rules{margin:.55rem 0}.az-dm-rules dt{color:var(--az-gold);font-weight:750;margin-top:.55rem}.az-dm-rules dd{margin:.1rem 0 0;color:var(--az-muted)}
-.az-dm-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,auto);gap:.6rem;align-items:center;background:#242a2a;border-top:1px solid var(--az-line);padding:.56rem .9rem}
+.az-dm-rules{margin:.55rem 0}.az-dm-rules dt{color:var(--ui-gold);font-weight:750;margin-top:.55rem}.az-dm-rules dd{margin:.1rem 0 0;color:var(--muted)}
+.az-dm-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,auto);gap:.6rem;align-items:center;border-top:1px solid var(--line);padding:.56rem .9rem}
 .az-dm-ready strong,.az-dm-ready small{display:block;overflow-wrap:anywhere}
 
-@media(hover:hover){#az-services-menu .az-svc-action:not(:disabled):hover,#dm-lobby button.az-dm-member:hover{background:var(--az-raised);border-color:var(--az-gold)}}
 @media(max-width:580px){[data-dm-party],#dm-lobby [data-dm-bosses]{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){#dm-lobby [data-dm-bosses]{grid-template-columns:1fr}.az-dm-nav,.az-dm-scroll,.az-dm-footer{padding-inline:.56rem}#dm-lobby .az-dm-head{padding-inline:.56rem}.az-dm-stat{padding-inline:.35rem}.az-dm-footer{grid-template-columns:minmax(0,1fr) minmax(5.75rem,auto)}}
+@media(max-width:420px){#dm-lobby [data-dm-bosses]{grid-template-columns:1fr}.az-dm-nav,.az-dm-scroll,.az-dm-footer{padding-inline:.56rem}#dm-lobby .az-dm-head{padding-inline:.56rem}.az-dm-footer{grid-template-columns:minmax(0,1fr) minmax(5.75rem,auto)}}
 @media(max-width:355px){[data-dm-party]{grid-template-columns:1fr}.az-dm-meta{grid-template-columns:1fr}.az-dm-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-height:450px){#dm-lobby .az-dm-head{grid-template-columns:2.65rem minmax(0,1fr) auto;padding-block:.25rem}.az-dm-nav,.az-dm-footer,.az-dm-scroll{padding-block:.35rem}#az-services-menu>header{padding-block:.42rem}.az-svc-list{padding:.42rem}}
+@media(max-height:450px){#dm-lobby .az-dm-head{grid-template-columns:2.65rem minmax(0,1fr) auto;padding-block:.25rem}.az-dm-nav,.az-dm-footer,.az-dm-scroll{padding-block:.35rem}#az-services-menu>header{padding:4px 6px 6px}
+.az-svc-list{padding:.42rem}}
 @media(max-height:320px),(max-width:20rem){.az-dm-layout{max-height:none;display:block}.az-dm-scroll{overflow:visible}}
 #az-services-toggle .i{display:inline-flex;color:#775426}
 #az-services-toggle .i svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -89,7 +82,6 @@
 @media (max-height:450px){#az-services-menu.az-review{max-height:min(78dvh,calc(100dvh - var(--svc-bottom,76px) - 8px))}}
 /* Slice 1 step 3 sector 1: six-button bottom menu with WoW icons (В39). */
 #bnav .i img{display:block;width:26px;height:26px;border-radius:5px;border:1px solid #0006;box-shadow:0 1px 2px #0004}
-#bnav button[aria-current="page"] .i img{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 6px #e8bd6899}
 #bnav button{white-space:nowrap}
 @media (max-width:520px){body.navon #bnav{padding-left:6px;padding-right:6px;gap:4px}body.navon #bnav button{min-width:0;padding-left:2px;padding-right:2px;font-size:12px}}
 /* Slice 1 step 3 sector 2: skill book (D7). Game palette; layout only. */
@@ -98,8 +90,8 @@
 .az-skill-book .az-book-tabs small{opacity:.7;font-weight:400}
 .az-book-grid{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 @media (min-width:700px){.az-book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.az-book-tile{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:5px 6px;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}
-.az-book-tile:hover,.az-book-tile:focus-visible{border-color:var(--gold)}
+.az-book-tile { display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:5px 6px; text-align:left; font:inherit; cursor:pointer; }
+
 .az-book-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;font-size:26px;line-height:1}
 .az-book-ic img{width:40px;height:40px;border-radius:5px;border:1px solid #0006}
 .az-book-ic .az-skill-icon{width:40px;height:40px}
@@ -110,14 +102,14 @@
 .az-book-locked .az-book-nm b{color:var(--muted)}
 dialog.az-book-dlg{width:min(560px,calc(100vw - 24px));max-height:86dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
 
-dialog.az-book-dlg .az-skill-book{border:0;padding:0;background:none}
+dialog.az-book-dlg .az-skill-book { padding:0; }
 .az-book-card-h{display:flex;align-items:center;gap:10px;margin:0 0 6px}
 .az-book-card-h h2{margin:0;font-size:19px}
 .az-book-card-h .hint{margin:2px 0 0}
 dialog.az-book-dlg h3{margin:12px 0 2px;font-size:14px;color:var(--gold)}
 dialog.az-book-dlg p{margin:0}
 .az-book-classic{margin-top:12px!important;color:var(--muted);opacity:.85}
-button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
+button.pt-model { width:100%; font:inherit; cursor:pointer; padding:0; }
 .az-book-head{display:flex;align-items:center;gap:10px}
 .az-book-head .az-badge{--az-size:40px;flex:none}
 .az-book-head div{display:grid;line-height:1.25}
@@ -126,11 +118,11 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-book-card-h>div{flex:1;min-width:0;text-align:left}
 .az-book-card-h h2{text-align:left}
 /* Owner 2026-12-02: the active spec must look active (fewer captions, more visual). */
-.az-spec .az-spec-cards .az-spec-card[aria-checked=false]:not(.az-spec-picked){color:var(--muted)}
+
 .az-spec .az-spec-cards .az-spec-card[aria-checked=false]:not(.az-spec-picked) .az-spec-icon{filter:grayscale(.85);opacity:.6;border-color:var(--line)}
-.az-spec .az-spec-cards .az-spec-card[aria-checked=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 30%,var(--panel)),var(--panel));border:2px solid var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent),0 0 14px color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
+
 .az-spec .az-spec-cards .az-spec-card[aria-checked=true] .az-spec-icon{box-shadow:0 0 8px var(--gold);transform:scale(1.12)}
-.az-spec .az-spec-cards .az-spec-card.az-spec-picked{border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--panel))}
+
 /* Slice 1 step 3 sector 3 (D6, В31–В33): battle bar. Next skill: gold frame; situational cell set apart and fading; proc icon over the hero. */
 #skillbar .abrow .ab.pre{outline:3px solid #ffd75e;outline-offset:1px;box-shadow:0 0 12px #ffd75e,0 0 4px #ffd75e inset}
 .ffct.az-proc{font-size:0;animation:frise 1.1s ease-out forwards}
@@ -157,7 +149,7 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 
 /* Slice 1 step 3 sector 5 (В37–В38): hero card in battle — badge, name, class · spec · level, HP/resource bars with numbers,
    effects as WoW icons with turns left, «Умения» opens the hero's book. Enemy and skill cards keep the older .card layout. */
-#card.az-hero-card{display:flex;flex-direction:column;gap:8px;background:rgba(20,14,8,.98);font-size:14px;line-height:1.3;padding:12px 14px;max-height:min(70dvh,560px)}
+#card.az-hero-card { display:flex; flex-direction:column; gap:8px; font-size:14px; line-height:1.3; padding:12px 14px; max-height:min(70dvh,560px); }
 #card.az-hero-card h3{font-size:22px;padding-right:28px}
 #card.az-hero-card .sb{font-size:13px}
 
@@ -225,8 +217,8 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 #az-hardcore .az-ns-in .az-ns-note{font-size:14px;color:#d8c7a0}
 #az-hardcore .row{display:flex;gap:8px}
 #az-hardcore .az-ns-book{flex:1;justify-content:center}
-.az-ns-in{position:relative;min-width:240px;max-width:340px;padding:18px 20px 16px;border-radius:10px;text-align:center;color:#fff;background:radial-gradient(ellipse at top,#3a2a12,#140d06 75%);border:2px solid #c9a24f;box-shadow:0 0 0 1px #000,0 0 24px rgba(255,200,60,.35),0 8px 30px #000;animation:aznsin .35s ease-out}
-.az-ns-t{font-size:20px;font-weight:800;letter-spacing:.03em;color:#ffd75e;text-shadow:0 0 10px rgba(255,200,60,.7),0 2px 0 #5a3b00;margin-bottom:10px}
+.az-ns-in { position:relative; min-width:240px; max-width:340px; padding:18px 20px 16px; text-align:center; animation:aznsin .35s ease-out; }
+.az-ns-t{font:400 22px/1.15 var(--ui-title);color:var(--ui-gold);text-shadow:1px 1px 1px #000;margin-bottom:10px}
 .az-ns-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .az-ns-list li{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}
 .az-ns-list b{font-size:14px;line-height:1.15;color:#fff3c4}
@@ -235,14 +227,13 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-ns-ic img{width:100%;height:100%}
 .az-ns-book{display:inline-flex;align-items:center;gap:8px}
 .az-ns-book img{border-radius:4px}
-.az-ns-x{position:absolute;top:4px;right:6px;width:32px;height:32px;border:0;background:none;color:#c9a24f;font-size:22px;line-height:1;cursor:pointer}
 @keyframes aznsin{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
-.az-book-tile.az-book-new{border-color:#ffd75e;box-shadow:0 0 0 1px #ffd75e,0 0 12px rgba(255,210,80,.75)}
+
 .az-book-tile.az-book-new .az-book-ic{box-shadow:0 0 10px rgba(255,210,80,.9)}
 @media (prefers-reduced-motion: reduce){.az-ns-in{animation:none}}
 
 /* Hero stats (step 3 sector 8, В43–В44): Classic character sheet — gold labels, white values, green above base, red below, difference in brackets. */
-#w-hero .hstats.az-stsheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin:6px 0 0;padding:10px 12px;font-size:14px;border-radius:8px;background:linear-gradient(#1b140b,#0f0b06);border:1px solid #8f7448;color:#fff}
+#w-hero .hstats.az-stsheet { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px 14px; margin:6px 0 0; padding:10px 12px; font-size:14px; }
 .az-st-sec h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#c9a24f;border-bottom:1px solid #8f744866;padding-bottom:2px}
 .az-st-row{display:flex;align-items:baseline;gap:6px;font-size:14px;line-height:1.55}
 .az-st-l{flex:1;color:#ffd100}

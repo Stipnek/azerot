@@ -21,7 +21,7 @@
      специализации, — плитки с иконкой WoW, недоступные серые «с N ур.»; под выбранным — его навыки. Сюда же потом — прочие выборы перед боем (PLAN). */
   function prepCards(label, attr, k, opts, on, cols) {
     return '<div class="az-spec-cards" role="radiogroup" aria-label="' + esc(label) + '" style="--az-spec-n:' + (cols || (opts.length === 3 ? 3 : 2)) + '">' + opts.map(function (o) {
-      return '<button type="button" role="radio" class="az-spec-card" ' + attr + '="' + esc(o.id) + '" data-pk="' + esc(k) + '" aria-checked="' + (o.id === on) + '"' + (o.open ? '' : ' disabled') + '>'
+      return '<button type="button" role="radio" class="az-spec-card ui-card" ' + attr + '="' + esc(o.id) + '" data-pk="' + esc(k) + '" aria-checked="' + (o.id === on) + '"' + (o.open ? '' : ' disabled') + '>'
         + o.icon + '<span>' + esc(o.name) + '</span><small>' + (o.open ? '' : o.note || 'с ' + o.from + ' ур.') + '</small></button>';
     }).join('') + '</div>';
   }
@@ -31,7 +31,7 @@
      владелец 2026-12-17: «на экране только нужная инфа». */
   function prepSkill(id, open, from, note) {
     const d = B.SKILLS[id];
-    return '<li><button type="button" class="az-book-tile' + (open ? '' : ' az-book-locked') + '" data-prep-skill="' + esc(id) + '" data-meta="' + esc(open ? note : 'с ' + from + ' ур.') + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + wowIcon(d)
+    return '<li><button type="button" class="az-book-tile ui-card' + (open ? '' : ' az-book-locked') + '" data-prep-skill="' + esc(id) + '" data-meta="' + esc(open ? note : 'с ' + from + ' ур.') + '" aria-haspopup="dialog"><span class="az-book-ic" aria-hidden="true">' + wowIcon(d)
       + '</span><span class="az-book-nm"><b>' + esc(d.name) + '</b><small>' + esc(open ? note : 'с ' + from + ' ур.') + '</small></span></button></li>';
   }
   function openPrepSkill(b) {

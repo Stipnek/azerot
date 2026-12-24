@@ -3,7 +3,7 @@
 // Their look lives in one chapter of src/styles.css; window styles keep only the layout. Fonts: --ui-title and --ui-text, plus Philosopher for battle numbers.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const src = path.join(__dirname, '../src'), read = f => fs.readFileSync(path.join(src, f), 'utf8');
-const CHAPTER = 'ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА', LOOK = /^(background(?!-(size|position|blend-mode))|border(?!-(collapse|spacing))|box-shadow|color|font-family|text-shadow|-webkit-text-fill-color)/;
+const CHAPTER = 'ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА', LOOK = /^(background(?!-(size|position|blend-mode))|border(?!-(collapse|spacing))|box-shadow|color(?!-scheme)|font-family|text-shadow|-webkit-text-fill-color)/;
 const styles = fs.readdirSync(src).filter(f => /^styles(-\d+)?\.css$/.test(f));
 const scripts = fs.readdirSync(path.join(src, 'scripts')).flatMap(f => {
   const p = path.join(src, 'scripts', f);
@@ -12,16 +12,23 @@ const scripts = fs.readdirSync(path.join(src, 'scripts')).flatMap(f => {
 const code = ['template.html', ...scripts].map(f => [f, read(f)]);
 
 // Names (class or id) that the markup gives to shared parts: <button class="btn az-x" id="y"> makes .az-x and #y parts too.
-const PART = /\b(btn|go|ui-tab|ui-close|ui-bar)\b/, names = new Set(['.btn', '.go', '.ui-tab', '.ui-close', '.ui-bar']);
+const PART = /(^|\s)(btn|go|box|ui-(tab|close|bar|win|panel|card))(?![\w-])/, STATE = new Set(['on', 'sel', 'grp', 'big', 'empty', 'lock', 'mine', 'ui-rare', 'cr-col']);
+const names = new Set(['.btn', '.go', '.box', '.ui-tab', '.ui-close', '.ui-bar', '.ui-win', '.ui-panel', '.ui-card']);
 for (const [, t] of code) {
-  for (const m of t.matchAll(/<(?:button|div)\b[^>]*?class="([^"']*)["'][^>]*/g)) {
+  for (const m of t.matchAll(/<(?:button|div|dialog|section)\b[^>]*?class="([^"']*)["'][^>]*/g)) {
     if (!PART.test(m[1])) continue;
-    m[1].split(/\s+/).filter(Boolean).forEach(c => names.add('.' + c));
+    m[1].split(/\s+/).filter(c => c && !STATE.has(c)).forEach(c => names.add('.' + c));
     const id = /\bid="([\w-]+)"/.exec(m[0]); if (id) names.add('#' + id[1]);
   }
-  for (const m of t.matchAll(/className\s*=\s*'([\w -]+)'/g)) if (PART.test(m[1])) m[1].split(/\s+/).forEach(c => names.add('.' + c));
+  for (const m of t.matchAll(/className\s*=\s*'([\w -]+)'/g)) if (PART.test(m[1])) m[1].split(/\s+/).filter(c => !STATE.has(c)).forEach(c => names.add('.' + c));
 }
-assert(names.has('#cr-go') && names.has('.az-equip-action') && names.has('.xpbar'), 'the names of shared parts are read from the markup');
+// Windows made by scripts: x.id = 'a'; x.className = 'b ui-win' and x.classList.add('b', 'ui-card').
+for (const [, t] of code) for (const line of t.split('\n')) {
+  const ids = new Map([...line.matchAll(/(\w+)\.id\s*=\s*'([\w-]+)'/g)].map(m => [m[1], m[2]]));
+  for (const m of line.matchAll(/(\w+)\.className\s*=\s*'([\w -]+)'/g)) if (PART.test(m[2]) && ids.has(m[1])) names.add('#' + ids.get(m[1]));
+  for (const m of line.matchAll(/classList\.add\(([^)]*)\)/g)) { const c = m[1].match(/[\w-]+/g) || []; if (c.some(x => PART.test(x))) c.filter(x => !STATE.has(x)).forEach(x => names.add('.' + x)); }
+}
+assert(names.has('#cr-go') && names.has('#skillinfo-dialog') && names.has('.az-equip-action') && names.has('.xpbar'), 'the names of shared parts are read from the markup');
 
 function strip(css) { return css.replace(/\/\*[\s\S]*?\*\//g, ''); }
 function rules(css) { return [...strip(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]]); }

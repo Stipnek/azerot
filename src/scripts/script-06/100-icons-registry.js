@@ -95,6 +95,8 @@
     styleTwo: 'ability_warrior_savageblow', styleShield: 'inv_shield_05', unknown: 'inv_misc_questionmark',
     teleport: 'spell_arcane_teleportstormwind', travelform: 'ability_druid_travelform', resurrection: 'spell_holy_resurrection' };
   function gameIcon(k) { const n = UI_ICON[k]; return '<img class="game-ic' + (k === 'stone' ? ' gem' : '') + '" src="https://wow.zamimg.com/images/wow/icons/large/' + n + '.jpg" alt="" draggable="false">'; }
+  const UI_SIGN = { plus: 'M10 3v14M3 10h14', minus: 'M3 10h14', here: 'M3 10a7 7 0 0 1 14 0a7 7 0 0 1-14 0M9.4 10a.6.6 0 0 1 1.2 0a.6.6 0 0 1-1.2 0' }; /* знаки на кнопках рисунком: буква шрифта стоит не по центру */
+  function signIcon(k) { return '<svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="' + UI_SIGN[k] + '"/></svg>'; }
   function stonesHtml(n) { return n + ' ' + gameIcon('stone'); }
   function unitBadge(u) { return u && u.side === 'hero' && !u.pet && B.CLASSES[u.cls] ? classBadge(u.cls,u.spec,formFace(u.form)) : (enemyWowIcon(u) || (u ? gameIcon('unknown') : '')); }
 

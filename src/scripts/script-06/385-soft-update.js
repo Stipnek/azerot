@@ -6,8 +6,9 @@
     const panel = document.createElement('aside');
     panel.id = 'az-update-notice';
     panel.hidden = true;
+    panel.className = 'ui-panel';
     panel.setAttribute('aria-label', 'Обновление игры');
-    panel.style.cssText = 'position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:90;max-width:min(340px,calc(100vw - 20px));padding:10px;background:var(--panel);color:var(--ink);border:1px solid var(--gold);border-radius:6px;box-shadow:0 3px 12px #0005';
+    panel.style.cssText = 'position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:90;max-width:min(340px,calc(100vw - 20px));padding:8px';
     const label = document.createElement('p'), button = document.createElement('button');
     label.setAttribute('role', 'status');
     label.style.cssText = 'margin:0 0 6px;font-size:13px';
