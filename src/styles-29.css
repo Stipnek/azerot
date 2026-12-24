@@ -367,8 +367,9 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-sneak-b .btn{color:var(--ink)}
 .az-sneak-b small{display:block;font-size:11px;opacity:.85}
 /* Consumable slots of the hero (script-06/184): «+» opens the bag, everything but consumables is red. */
-.az-con{margin:8px 0;text-align:left}.az-con .sect{margin:0 0 6px}.az-con+.az-con{margin-top:14px}
-.az-con-row{display:flex;flex-wrap:wrap;gap:8px 10px}
+.az-con{margin:8px 0;text-align:left}.az-con .sect{margin:0 0 6px}
+.az-con-row{display:flex;flex-wrap:wrap;gap:8px 18px}
+.az-con-group>div{display:flex;gap:8px}.az-con-group>span{display:block;margin-top:3px;font-size:12px;line-height:1.2;text-align:center;opacity:.85}
 .az-con-slot{position:relative;box-sizing:border-box;padding:0;border:2px solid var(--gold);border-radius:8px;background:#0b0906;color:#fff;font:inherit;cursor:pointer}
 .az-con-slot{width:56px;height:56px}
 .az-con-slot.empty{border-style:dashed;background:none;color:var(--gold);font-size:30px;line-height:1}
