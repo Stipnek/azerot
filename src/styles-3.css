@@ -21,5 +21,4 @@
  body.navon #w-more>.box:first-child,body.navon #w-more>.disc{grid-column:1 / -1}
  
  #wmsheet .qs-in{max-height:calc(100dvh - 12px)}
- .az-desktop-guide{display:none!important}
 }

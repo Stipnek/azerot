@@ -36,10 +36,10 @@
   const MAP_ZOOMS = [1, 1.5, 2, 3];
   let mapZoomLv = null, mapZoomZ = null, mapFollow = true;
   const PHONE_MAP = matchMedia('(max-width: 720px), (orientation: landscape) and (max-height: 599px)'); /* = телефонная раскладка в src/styles.css */
-  function mapZoomAuto() { if (PHONE_MAP.matches) return 0; const w = $('mapv').clientWidth || innerWidth; return w < 520 ? 2 : w < 760 ? 1 : 0; } /* телефон: карта уже закрывает весь экран */
+  function mapZoomAuto() { if (PHONE_MAP.matches || PC_VIEW.matches) return 0; const w = $('mapv').clientWidth || innerWidth; return w < 520 ? 2 : w < 760 ? 1 : 0; } /* телефон: карта уже закрывает весь экран */
   function mapZoomApply(cx, cy) {
     const sc = $('mapsc'), z = MAP_ZOOMS[mapZoomLv];
-    $('mapv').style.setProperty('--mz', z); $('mapv').classList.toggle('zoomed', z > 1 || PHONE_MAP.matches);
+    $('mapv').style.setProperty('--mz', z); $('mapv').classList.toggle('zoomed', z > 1 || PHONE_MAP.matches || PC_VIEW.matches);
     if (cx == null) return;
     sc.scrollLeft = cx / 100 * sc.scrollWidth - sc.clientWidth / 2;
     sc.scrollTop = cy / 100 * sc.scrollHeight - sc.clientHeight / 2;
@@ -75,6 +75,14 @@
     ['pointerdown', 'wheel'].forEach(function (t) { sc.addEventListener(t, function () { mapFollow = false; }, { passive: true }); }); /* свой осмотр останавливает камеру */
     /* Телефон повернули или окно сменило размер: пока игрок не сдвинул карту сам, герой снова в центре. */
     if (typeof ResizeObserver === 'function') new ResizeObserver(function () { if (mapFollow && !S.walk && sc.clientWidth) mapZoomStep(0); }).observe(sc);
+    /* Колесо мыши: шаг масштаба, место под курсором остаётся под ним. */
+    let wheelAt = 0;
+    sc.addEventListener('wheel', function (e) {
+      if (!e.deltaY || e.ctrlKey) return; e.preventDefault(); if (e.timeStamp - wheelAt < 160) return; wheelAt = e.timeStamp;
+      const was = mapZoomLv, r = sc.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x = (sc.scrollLeft + dx) / sc.scrollWidth, y = (sc.scrollTop + dy) / sc.scrollHeight;
+      mapZoomStep(e.deltaY < 0 ? 1 : -1); if (was === mapZoomLv) return;
+      sc.scrollLeft = x * sc.scrollWidth - dx; sc.scrollTop = y * sc.scrollHeight - dy;
+    }, { passive: false });
     sc.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; d = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, moved: false }; });
     addEventListener('pointermove', function (e) { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true; if (d.moved) { sc.scrollLeft = d.l - dx; sc.scrollTop = d.t - dy; } });
     addEventListener('pointerup', function () { if (d && d.moved) dragEnd = Date.now(); d = null; });

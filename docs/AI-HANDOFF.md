@@ -22,7 +22,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. The interface: check that PR #211 is merged and the site shows it; small leftovers are PLAN Х44. Later the findings of the night report: enemy damage in the log and banner (Б2, Б4), «Герой» shows the old strength, agility and intellect (Б3), new skills are not shown at 10 (Б5), melee damage of enemies from VMaNGOS (Г1).
+2. The interface: #211 is merged. The computer layout is on branch `claude/fervent-euler-i1qxuf` (PLAN «Сейчас» item 0; chapter «КОМПЬЮТЕР» of `styles-29.css`), it waits for the owner's «да». Then the small leftovers, PLAN Х44. Later the findings of the night report: enemy damage in the log and banner (Б2, Б4), «Герой» shows the old strength, agility and intellect (Б3), new skills are not shown at 10 (Б5), melee damage of enemies from VMaNGOS (Г1).
 3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
 4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
 

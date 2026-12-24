@@ -108,9 +108,19 @@
       d.addEventListener('close', function () { const back = d.ret; d.ret = null; if (back && back.isConnected) back.focus({ preventScroll: true }); }); }
     return d;
   }
+  /* Компьютер: описание — в панели справа от списка, окно не открывается. */
+  let bookSide = null;
+  function bookSideShow(id) {
+    const box = $('w-book'), side = box.querySelector('.az-book-side'); if (!side) return;
+    const tiles = [...box.querySelectorAll('[data-book-skill]')], on = tiles.find(function (b) { return b.dataset.bookSkill === id; }) || tiles[0];
+    side.hidden = !on; if (!on) return;
+    bookSide = on.dataset.bookSkill; side.innerHTML = bookCardHtml('me', bookSide);
+    tiles.forEach(function (b) { if (b === on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
   function openBookCard(k, id, trigger) {
     const html = bookCardHtml(k, id); if (!html) return;
     if (k === 'me' && bookNew[id]) { delete bookNew[id]; if (trigger && trigger.classList) trigger.classList.remove('az-book-new'); }
+    if (PC_VIEW.matches && trigger && trigger.closest('#w-book')) { bookSideShow(id); return; }
     const d = bookDialog('az-skill-card'); d.querySelector('.az-book-body').innerHTML = html; d.ret = trigger || null; if (!d.open) d.showModal(); d.querySelector('[data-book-close]').focus({ preventScroll: true });
   }
   function openBook(k, trigger) {
@@ -136,7 +146,8 @@
   }, true);
   function renderBook() {
     const box = $('w-book'); if (!box) return;
-    box.innerHTML = S.hero ? bookHtml('me', true) : '';
+    box.innerHTML = S.hero ? bookHtml('me', true) + (PC_VIEW.matches ? '<aside class="az-book-side ui-panel" aria-live="polite"></aside>' : '') : '';
+    if (S.hero && PC_VIEW.matches) bookSideShow(bookSide);
   }
   if ($('w-book')) $('w-book').addEventListener('click', function (ev) {
     const tree = ev.target.closest('[data-tree-view]');

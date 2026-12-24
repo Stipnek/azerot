@@ -1,0 +1,70 @@
+"""The computer layout (owner 2026-12-24): the map is wider than the journal and a quest lies over the map; the equipment stands on «Герой» and changes the
+numbers beside it; the text of a skill is beside the list; the party is a column; windows are in the middle; the wheel and the keys of WoW work, also with
+a Russian keyboard; nothing leaves the screen on five monitors. A phone keeps its own layout. Built game, synthetic save."""
+import functools, http.server, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+KEY = 'azeroth-arms-hero-v1'
+out = Path('results/party-quest-ui'); out.mkdir(parents=True, exist_ok=True)
+HERO = {'id': 'pc-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue'], 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
+        'money': 500, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 0, 'tav': {'st': 0, 'coll': {}}}
+SCREENS = [(1000, 600), (1366, 650), (1600, 850), (1920, 950), (2560, 1300)]
+BOX = "s=>{const e=[...document.querySelectorAll(s)].find(x=>x.getBoundingClientRect().width>2);if(!e)return null;const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}}"
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(); errors = []
+
+        def start(w, h):
+            pg = b.new_context(viewport={'width': w, 'height': h}).new_page(); pg.set_default_timeout(15000)
+            pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+            pg.goto(URL, wait_until='load', timeout=180000)
+            pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(18)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}", {'k': KEY, 'h': HERO})
+            pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#w-map .jq').first.wait_for()
+            return pg
+
+        def inside(pg, sel, size):
+            r = pg.evaluate(BOX, sel); assert r and r['l'] >= -1 and r['t'] >= -1 and r['r'] <= size[0] + 1 and r['b'] <= size[1] + 1, (size, sel, r)
+            return r
+
+        def middle(pg, sel, size):
+            r = inside(pg, sel, size); assert abs((r['l'] + r['r']) / 2 - size[0] / 2) < 12 and abs((r['t'] + r['b']) / 2 - size[1] / 2) < 12, (size, sel, 'not in the middle', r)
+
+        for size in SCREENS:
+            pg = start(*size); journal = inside(pg, '#journal', size); field = inside(pg, '#mapv', size); nav = pg.evaluate(BOX, '#bnav')
+            assert field['w'] > journal['w'] * 1.3 and field['b'] <= nav['t'] + 1 and journal['b'] <= nav['t'] + 1, (size, field, journal, nav)
+            art = pg.evaluate(BOX, '#map'); assert art['w'] >= field['w'] - 3 and art['h'] >= field['h'] - 3, (size, 'the map does not fill its frame', art, field)
+            pg.locator('#w-map .jq').first.click(); quest = inside(pg, '#qsheet .qs-in', size); assert quest['r'] <= journal['l'], (size, quest, journal)
+            assert abs(pg.evaluate(BOX, '#journal')['h'] - journal['h']) < 2, (size, 'an open quest squeezes the journal')
+            pg.keyboard.press('Escape'); assert pg.locator('#qsheet').is_hidden(), size
+            pg.keyboard.press('KeyM'); middle(pg, '#wmsheet .qs-in', size); pg.keyboard.press('KeyM'); assert pg.locator('#wmsheet').is_hidden(), size
+            pg.evaluate("()=>document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'с',code:'KeyC',bubbles:true}))"); inside(pg, '#w-hero .az-cf-wrap', size); inside(pg, '#w-hero .az-cb-wrap', size); assert pg.evaluate(BOX, '#w-hero .az-cf-wrap')['r'] <= pg.evaluate(BOX, '#w-hero .hstats')['l'], size
+            pg.keyboard.press('KeyP'); row = pg.locator('#w-book .az-book-tile').nth(3); row.click()
+            assert not pg.locator('dialog[open]').count() and row.locator('.az-book-nm b, b').first.inner_text() in pg.locator('.az-book-side').inner_text(), size
+            inside(pg, '#w-book .az-book-side', size); pg.keyboard.press('KeyN'); inside(pg, '.az-talents .tw-box', size); inside(pg, '.az-talents .tw-bar', size); pg.locator('.tw-node').first.click(); inside(pg, '.tw-info', size)
+            pg.keyboard.press('KeyN'); assert not pg.locator('dialog[open]').count(), size
+            pg.locator('#bnav [data-tab="party"]').click(); cells = pg.evaluate("()=>[...document.querySelectorAll('#slots>*')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)]})")
+            assert len({x for x, _ in cells}) == 1 and pg.evaluate(BOX, '#pt-card')['l'] > cells[0][0], (size, cells)
+            pg.screenshot(path=str(out / f'desktop-{size[0]}.png')); pg.locator('#az-services-toggle').click(); pg.wait_for_timeout(250); middle(pg, '#az-services-menu', size); pg.keyboard.press('Escape')
+            pg.context.close()
+        # the wheel keeps the place under the cursor; equipment on «Герой» changes the numbers beside it at once
+        pg = start(1366, 768); at = "()=>{const s=document.getElementById('mapsc').getBoundingClientRect(),m=document.getElementById('map').getBoundingClientRect();return [(s.left+500-m.left)/m.width,(s.top+300-m.top)/m.height,m.width]}"
+        f = pg.evaluate(BOX, '#mapsc'); pg.mouse.move(f['l'] + 500, f['t'] + 300); one = pg.evaluate(at); pg.mouse.wheel(0, -200); pg.wait_for_timeout(300); two = pg.evaluate(at)
+        assert two[2] > one[2] * 1.4 and abs(one[0] - two[0]) < .01 and abs(one[1] - two[1]) < .01, (one, two)
+        pg.keyboard.press('KeyB'); worn = pg.locator('#w-hero .az-cf-slot[data-item-id]'); n = worn.count(); assert n, 'the starter clothes are on'
+        text = lambda: pg.locator('#w-hero .hstats').inner_text()
+        before = text(); worn.first.click(); pg.locator('#w-hero').get_by_text('Снять', exact=True).click(); pg.wait_for_timeout(200)
+        assert worn.count() == n - 1 and text() != before, 'taking a thing off changes the numbers'
+        pg.set_viewport_size({'width': 700, 'height': 900}); pg.wait_for_timeout(300); assert not pg.locator('#w-hero .az-cf-wrap').count() and pg.locator('#w-hero').get_by_text('Экипировка', exact=True).is_visible(), 'a narrow window gets the phone layout'
+        pg.context.close()
+        # a phone is as it was: a card of a skill is a window, the equipment has its own window
+        pg = start(384, 740); pg.locator('#bnav [data-tab="book"]').click(); assert not pg.locator('.az-book-side').count(); pg.locator('#w-book .az-book-tile').nth(3).click(); assert pg.locator('dialog[open]').count() == 1
+        assert not errors, errors
+        b.close(); print('Desktop layout: map, quest, hero with equipment, skills, party, windows and keys on', len(SCREENS), 'monitors; phone unchanged')
+finally:
+    srv.shutdown()
