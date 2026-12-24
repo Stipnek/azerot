@@ -9539,6 +9539,164 @@
    "events": [],
    "weapon": true
   },
+  "1115": {
+   "name": "Rockjaw Skullthumper",
+   "unitClass": 1,
+   "spellListId": 11150,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 3148,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 3,
+     "delayInitialMax": 6,
+     "delayRepeatMin": 8,
+     "delayRepeatMax": 11,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 111501,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1913,
+        "dataint2": 1914,
+        "dataint3": 1915,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 111503,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "1117": {
+   "name": "Rockjaw Bonesnapper",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 111701,
+     "type": 11,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7095,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 111702,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "1123": {
    "name": "Frostmane Headhunter",
    "unitClass": 1,
@@ -12215,6 +12373,28 @@
    ],
    "weapon": true
   },
+  "1388": {
+   "name": "Vagash",
+   "unitClass": 1,
+   "spellListId": 13880,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3143,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 3,
+     "delayRepeatMin": 18,
+     "delayRepeatMax": 24,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
   "1397": {
    "name": "Frostmane Seer",
    "unitClass": 2,
@@ -13173,6 +13353,28 @@
     }
    ],
    "weapon": true
+  },
+  "1961": {
+   "name": "Mangeclaw",
+   "unitClass": 1,
+   "spellListId": 19610,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3242,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 9,
+     "delayInitialMax": 13,
+     "delayRepeatMin": 34,
+     "delayRepeatMax": 46,
+     "scriptId": 0
+    }
+   ],
+   "events": []
   },
   "2089": {
    "name": "Giant Wetlands Crocolisk",

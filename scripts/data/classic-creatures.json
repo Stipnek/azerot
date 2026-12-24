@@ -1286,6 +1286,24 @@
   "dun_oldbeard": {
    "entry": 1271,
    "basis": "named"
+  },
+  "dun_skull": {
+   "entry": 1115,
+   "basis": "quest",
+   "quest": 432
+  },
+  "dun_bone": {
+   "entry": 1117,
+   "basis": "quest",
+   "quest": 433
+  },
+  "dun_vagashbeast": {
+   "entry": 1388,
+   "basis": "named"
+  },
+  "dun_mangeclaw": {
+   "entry": 1961,
+   "basis": "named"
   }
  },
  "unmapped": {

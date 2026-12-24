@@ -4232,12 +4232,12 @@
     {
      "enemy": "dun_crag",
      "count": 4,
-     "foes": 4
+     "foes": 9
     },
     {
      "enemy": "dun_ybear",
      "count": 2,
-     "foes": 2
+     "foes": 3
     }
    ]
   },
@@ -4293,7 +4293,7 @@
     {
      "enemy": "dun_ywendigo",
      "count": 8,
-     "foes": 8
+     "foes": 10
     }
    ]
   },
@@ -4306,7 +4306,7 @@
     {
      "enemy": "dun_crag",
      "count": 6,
-     "foes": 6
+     "foes": 12
     }
    ]
   },
@@ -4342,12 +4342,12 @@
     {
      "enemy": "dun_leper",
      "count": 8,
-     "foes": 8
+     "foes": 10
     },
     {
      "enemy": "dun_leper",
      "count": 8,
-     "foes": 8
+     "foes": 10
     }
    ]
   },
@@ -4371,6 +4371,85 @@
    "z": "dunmorogh",
    "need": [],
    "minLevel": 7,
+   "goals": []
+  },
+  {
+   "k": "dun_troggs",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 5,
+   "goals": [
+    {
+     "enemy": "dun_skull",
+     "count": 6,
+     "foes": 6
+    }
+   ]
+  },
+  {
+   "k": "dun_servant",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 6,
+   "goals": [
+    {
+     "enemy": "dun_bone",
+     "count": 10,
+     "foes": 10
+    }
+   ]
+  },
+  {
+   "k": "dun_herd",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 6,
+   "goals": [
+    {
+     "enemy": "dun_vagashbeast",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "dun_pilot",
+   "z": "dunmorogh",
+   "need": [],
+   "minLevel": 8,
+   "goals": []
+  },
+  {
+   "k": "dun_revenge",
+   "z": "dunmorogh",
+   "need": [
+    "dun_pilot"
+   ],
+   "minLevel": 8,
+   "goals": [
+    {
+     "enemy": "dun_mangeclaw",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "dun_shimmerstout",
+   "z": "dunmorogh",
+   "need": [
+    "dun_stout"
+   ],
+   "minLevel": 8,
+   "goals": []
+  },
+  {
+   "k": "dun_kadrell",
+   "z": "lochmodan",
+   "need": [
+    "dun_shimmerstout"
+   ],
+   "minLevel": 8,
    "goals": []
   }
  ]

@@ -41,7 +41,7 @@
   {"id": 6387, "title": "Honor Students (Classic)", "level": 10, "status": "cut", "why": "полеты на грифоне между Телсамаром и Стальгорном — беготня по столице"},
   {"id": 6392, "title": "Return to Brock", "level": 10, "status": "cut", "why": "полеты на грифоне между Телсамаром и Стальгорном — беготня по столице"},
   {"id": 6391, "title": "Ride to Ironforge (Classic)", "level": 10, "status": "cut", "why": "полеты на грифоне между Телсамаром и Стальгорном — беготня по столице"},
-  {"id": 414, "title": "Stout to Kadrell", "level": 10, "status": "later", "why": "цепочка Дун Морога"},
+  {"id": 414, "title": "Stout to Kadrell", "level": 10, "status": "game", "key": "dun_kadrell"},
   {"id": 416, "title": "Rat Catching", "level": 11, "status": "game", "key": "lm_rats"},
   {"id": 418, "title": "Thelsamar Blood Sausages (Classic)", "level": 11, "status": "game", "key": "lm_sausages"},
   {"id": 224, "title": "In Defense of the King's Lands (Classic)", "level": 12, "status": "game", "key": "lm_kings1"},
