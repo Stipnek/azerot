@@ -11,7 +11,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
-out = Path('results/party-quest-ui'); out.mkdir(parents=True, exist_ok=True)
+out = Path('test-results/hero-layout'); out.mkdir(parents=True, exist_ok=True)
 HERO = {'id': 'pc-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 18, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue'], 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
         'money': 500, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 0, 'tav': {'st': 0, 'coll': {}}}
 SCREENS = [(1000, 600), (1366, 650), (1600, 850), (1920, 950), (2560, 1300)]

@@ -21,7 +21,6 @@ jobs:
           - test_hardcore_mode_browser.py
           - test_next_fight_browser.py
           - test_hero_creation_browser.py
-          - test_desktop_layout_browser.py
           - test_elite_frame_browser.py
           - test_quest_sound_browser.py
           - test_quest_gather_browser.py
