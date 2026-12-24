@@ -21,7 +21,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. Balance is measured ([report](evidence/balance-measure-2026-12-24.md), `scripts/sim_zone_balance.cjs`), elite group quests now start with 2 enemies (`QUEST_ELITE_PACK`); the main finding is that the hero reaches the quests 4-6 levels too early (`--arrive`): the owner picks how to fix it; then gear of the warrior and Balance at 10-19.
+2. Balance is measured ([report](evidence/balance-measure-2026-12-24.md), `scripts/sim_zone_balance.cjs`), elite group quests now start with 2 enemies (`QUEST_ELITE_PACK`); the main finding is that the hero reaches the quests 4-6 levels too early (`--arrive`): owner 2026-12-24: «просто надо делать локации», the XP stays Classic, new zones give the levels; then gear of the warrior and Balance at 10-19.
 3. How the classes look in battle (the part the audit did not check).
 
 ## Open owner questions
