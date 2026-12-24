@@ -44,7 +44,7 @@ f=fixture('ordinary',{goalGate:false});f.turn();f.turn();assert.equal(f.events.x
 assert.ok(!/\.daily\b|\bdly\[/.test(code),'turn-in code has no daily branch');
 f=fixture('repeatable',{rep:true});f.turn();f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.rep.repeatable,1);
 f=fixture('cl_kabobs',{save:false});f.turn();assert.ok(f.events.toasts[0].html.includes('Не удалось сохранить'));
-vm.runInContext("gearItems.find(i=>i.id===1017).name='<img src=x onerror=alert(1)>'",f.c);f.c.before={};f.c.after={1017:1};assert.ok(vm.runInContext('questItemReceiptHtml(questItemReceipt(before,after))',f.c).includes('&lt;img'));
+vm.runInContext("gearItems.find(i=>i.id===1017).name='<img src=x onerror=alert(1)>'",f.c);f.c.before={};f.c.after={1017:1};assert.ok(vm.runInContext('lootBoxHtml([{items:questItemReceipt(before,after),saved:true}])',f.c).includes('&lt;img'));
 // Hogger: every Classic choice for every class (no class filter); what the class cannot wear is still selectable (sold to a vendor)
 let classes=0;
 for(const [cls,spec] of [['warrior','prot'],['paladin','holy'],['druid','balance'],['rogue','combat'],['hunter','mm'],['mage','fire'],['priest','holy'],['warlock','aff']]){

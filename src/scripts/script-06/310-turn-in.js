@@ -13,20 +13,20 @@
     const stats=[['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].filter(pair=>item[pair[0]]).map(pair=>pair[1]+' +'+item[pair[0]]);
     if(item.dmg)stats.unshift('Урон '+item.dmg[0]+'–'+item.dmg[1]+(item.speed?', скорость '+item.speed.toFixed(2):''));
     const detail=[material,item.label,item.requiredLevel?'Требуется уровень '+item.requiredLevel:''].filter(Boolean).join(' · ');
-    if(compact) return `<details class='az-quest-item-compact ui-card' style='display:block;min-width:0;margin:8px 0;padding:6px;text-align:left'><summary style='display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;cursor:pointer;min-height:44px;list-style:none'><span style='position:relative;display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;border:2px solid ${color};border-radius:5px;background:#101215'>${image}<small style='position:absolute;right:1px;bottom:0;background:#101215;color:#fff;padding:0 2px'>×${esc(String(count))}</small></span><span style='min-width:0'><strong style='display:block;color:${color};font-size:14px;line-height:1.35;white-space:normal;word-break:normal;overflow-wrap:break-word'>${esc(item.name)}</strong><small style='display:block;color:#ded4c0'>Подробнее</small></span></summary><div class='az-quest-item-details' style='margin-top:8px;line-height:1.4;overflow-wrap:break-word'>${esc(detail)}<br>${esc(stats.join(' · '))}</div></details>`;
+    if(compact)return `<details class='ui-item'><summary><span class='ui-slot'>${image}${count>1?`<small>${esc(String(count))}</small>`:''}</span><b style='color:${color}'>${esc(item.name)}</b></summary><p>${esc(detail)}<br>${esc(stats.join(' · '))}</p></details>`;
     return `<div class='az-item-receipt' style='display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;padding:8px;margin:8px 0;text-align:left;max-width:100%'><span style='position:relative;display:grid;place-items:center;box-sizing:border-box;width:56px;height:56px;background:#101215;border:2px solid ${color};border-radius:5px;box-shadow:inset 0 0 0 2px #0008;color:#f5ead4'>${image}<small style='position:absolute;right:2px;bottom:1px;padding:0 3px;background:#101215;color:#fff;font-size:12px;line-height:16px'>×${esc(String(count))}</small></span><span style='min-width:0;overflow-wrap:anywhere'><strong style='display:block;color:${color};font-size:1rem;line-height:1.35;text-shadow:none;margin:0 0 4px'>${esc(item.name)}</strong><small style='display:block;color:#ded4c0;line-height:1.4'>${esc(detail)}</small><small style='display:block;color:#ded4c0;line-height:1.4'>${esc(stats.join(' · '))}</small></span></div>`;
   }
-  function questItemReceiptHtml(receipt) {
-    if (!receipt.length) return '';
-    return '<div class="box az-quest-receipt" style="width:360px;box-sizing:border-box;max-width:100%;text-align:left" aria-label="Полученные предметы"><b>Получено в сумку</b><ul style="padding:0;margin:8px 0 0;list-style:none">' + receipt.map(function (entry) {
-      const item = entry.item, stats = [];
-      if (item.armorFlat) stats.push('Броня +' + item.armorFlat);
-      if (item.stamina) stats.push('Выносливость +' + item.stamina);
-      if (item.strength) stats.push('Сила +' + item.strength);
-      if (item.agility) stats.push('Ловкость +' + item.agility);
-      if (item.intellect) stats.push('Интеллект +' + item.intellect);
-      return '<li style=list-style:none;padding:0>' + azItemReceiptHtml(item, entry.count, true) + '</li>';
-    }).join('') + '</ul></div>';
+  function lootStacks(list) { /* одинаковые вещи — одной строкой */
+    const by = new Map();
+    list.forEach(function (e) { const o = by.get(e.item.id); if (o) o.count += e.count; else by.set(e.item.id, { item: e.item, count: e.count }); });
+    return Array.from(by.values());
+  }
+  /* Добыча боя (или награда задания) одним списком — с врагов и с босса вместе; тап по вещи раскрывает её свойства. */
+  function lootBoxHtml(receipts, title) {
+    const got = receipts.filter(Boolean), items = lootStacks(got.flatMap(function (r) { return r.items; }));
+    const alerts = (got.some(function (r) { return r.failed; }) ? '<p role="alert">Не удалось добавить часть добычи в сумку.</p>' : '') +
+      (got.some(function (r) { return !r.saved; }) ? '<p role="alert">Не удалось сохранить добычу. Не закрывайте игру.</p>' : '');
+    return items.length || alerts ? '<section class="az-loot-receipt">' + (items.length ? '<h3>' + (title || 'Добыча, уже в сумке') + '</h3><div class="ui-items">' + items.map(function (e) { return azItemReceiptHtml(e.item, e.count, true); }).join('') + '</div>' : '') + alerts + '</section>' : '';
   }
   function questRewardEncounter(k) {
     const encounter = encOf(k);
@@ -70,5 +70,5 @@
     renderHead(); renderMap();
     const pl = function (n) { const a = n % 100, b = n % 10; return n + (a > 10 && a < 15 ? ' героев' : b === 1 ? ' герой' : b > 1 && b < 5 ? ' героя' : ' героев'); };
     $('jmsg').textContent = ''; $('jmsg').classList.remove('ok');
-    tvToast('✔ Квест сдан<br>+' + r.main + ' опыта' + (cu ? ' · +' + moneyHtml(cu) : '') + (e.res ? '<br>Ресурсы +' + e.res : '') + (stR ? '<br>' + gameIcon('stone') + ' +' + stR + ' камней призыва' : '') + questItemReceiptHtml(questItemsReceived) + (r.mainUp ? '<br>Новый уровень: ' + r.mainUp : '') + (tv && stR && stBefore < PULL_COST && tv.st >= PULL_COST ? '<br>Хватает на призыв героя: загляни в таверну ' + gameIcon('tavern') : '') + (questRewardSaved ? '' : '<br>Не удалось сохранить награду. Не закрывайте вкладку до успешного сохранения.'), questItemsReceived.length || !questRewardSaved ? 6500 : 4200);
+    tvToast('✔ Квест сдан<br>+' + r.main + ' опыта' + (cu ? ' · +' + moneyHtml(cu) : '') + (e.res ? '<br>Ресурсы +' + e.res : '') + (stR ? '<br>' + gameIcon('stone') + ' +' + stR + ' камней призыва' : '') + lootBoxHtml([{ items: questItemsReceived, saved: true }], 'Награда, уже в сумке') + (r.mainUp ? '<br>Новый уровень: ' + r.mainUp : '') + (tv && stR && stBefore < PULL_COST && tv.st >= PULL_COST ? '<br>Хватает на призыв героя: загляни в таверну ' + gameIcon('tavern') : '') + (questRewardSaved ? '' : '<br>Не удалось сохранить награду. Не закрывайте вкладку до успешного сохранения.'), questItemsReceived.length || !questRewardSaved ? 6500 : 4200);
   }

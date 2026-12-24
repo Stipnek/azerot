@@ -76,7 +76,7 @@ const SPR = {};
   document.documentElement.style.setProperty('--az-namebg', 'url("' + ELITE_FRAME.nameBg + '")');
   document.documentElement.style.setProperty('--az-res', 'url("' + ELITE_FRAME.resist + '")'); /* иконки сопротивлений окна персонажа 1.12 */
   /* Текстуры общих деталей интерфейса (src/styles.css, «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА»; владелец 2026-12-24). */
-  Object.entries({ btn: 'btnUp', 'btn-down': 'btnDown', 'btn-off': 'btnOff', 'tab-on': 'helpTabOn', 'tab-off': 'helpTabOff', close: 'close', bar: 'barBorder', win: 'winBorder', panel: 'panelBorder', select: 'selectBorder', check: 'checkBox', mark: 'checkMark', thumb: 'sliderThumb',
+  Object.entries({ btn: 'btnUp', 'btn-down': 'btnDown', 'btn-off': 'btnOff', 'tab-on': 'helpTabOn', 'tab-off': 'helpTabOff', close: 'close', bar: 'barBorder', win: 'winBorder', panel: 'panelBorder', select: 'selectBorder', check: 'checkBox', mark: 'checkMark', thumb: 'sliderThumb', plate: 'winTitle', 'item-name': 'itemName', line: 'breakLine', 'slot-empty': 'mfSlot',
     'bag-head': 'bagHead', 'bag-row': 'bagRow', 'bag-foot': 'bagFoot', 'bag-empty': 'bagEmpty', 'bag-icon': 'bagIcon', slot: 'itemBorder', stats: 'statBox', 'look-prev': 'lookPrev', 'look-next': 'lookNext' }).forEach(function (v) { document.documentElement.style.setProperty('--ui-' + v[0], 'url("' + ELITE_FRAME[v[1]] + '")'); });
   const CON_COLOR = { red: '#ff2020', orange: '#ff8040', yellow: '#ffff00', green: '#40c040', grey: '#808080' };
   function tokHtml(u, p) {
@@ -150,6 +150,7 @@ const SPR = {};
     st.pets.forEach(function (pt) { const t = toks[pt.id]; if (t) { const p = petPos(hs, pt); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     st.enemies.forEach(function (e, i) { const t = toks[e.id]; if (t) { const p = foePos(foeSlotOf(e, i)); t.el.style.left = p[0] + '%'; t.el.style.top = p[1] + '%'; } });
     drawAggro();
+    Object.keys(toks).forEach(function (id) { const t = toks[id], foe = t.backOf; if (foe) { t.backOf = null; goBehind(id, foe, 0); } }); /* место за спиной — заново под новый размер */
   }
   if (PORTRAIT_MQ.addEventListener) PORTRAIT_MQ.addEventListener('change', relayout);
   /* owner 2026-12-05 (пулл): подтянутый враг встаёт на первое место без живого врага, труп с этого места убирается. */

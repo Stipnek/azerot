@@ -43,9 +43,9 @@
     const always = B.CONSUMABLES.slots.battle;
     const cells = heroSlots(true).map(function (id, n) {
       const i = consumableItem(id), left = i ? inventoryCount(S.hero.items, id) : 0, on = i && liveBuffs().find(function (b) { return b.id === id; }), where = n < always ? '' : ', только в подземелье';
-      return '<button type="button" class="az-con-slot' + (i ? left || on ? '' : ' spent' : ' empty') + '" data-con-slot="' + n + '" aria-haspopup="dialog" aria-label="' +
+      return '<button type="button" class="ui-slot az-con-slot' + (i ? left || on ? '' : ' spent' : ' empty') + '" data-con-slot="' + n + '" aria-haspopup="dialog" aria-label="' +
         esc((i ? i.name + ', в сумке ' + left + (on ? ', действует ещё ' + battlesWord(on.left) : '') : 'Пустая ячейка: выбрать расходник') + where) + '">' +
-        (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><i class="az-con-n">' + left + '</i>' + (on ? '<small>' + battlesWord(on.left) + '</small>' : '') : '<span aria-hidden="true">+</span>') + '</button>';
+        (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' + (on ? '<i>' + battlesWord(on.left) + '</i>' : '') : '<span aria-hidden="true">+</span>') + '</button>';
     });
     const group = function (from, to, label) { return '<div class="az-con-group"><div>' + cells.slice(from, to).join('') + '</div><span aria-hidden="true">' + label + '</span></div>'; };
     return group(0, always, 'В любом бою') + group(always, cells.length, 'Только в подземелье');

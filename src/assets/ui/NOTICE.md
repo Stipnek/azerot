@@ -40,6 +40,9 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
   - `window-border.png` — `DialogFrame/UI-DialogBox-Border`, the eight 32×32 pieces of the edge file put together as a 96×96 frame (`StaticPopup.xml`, `GameMenuFrame.xml`);
   - `panel-border.png` — `Tooltips/UI-Tooltip-Border`, the eight 16×16 pieces as a 48×48 frame (`OptionsFrameTemplates.xml`);
   - `select-border.png` — `Buttons/UI-MicroButton-Hilight`, the visible area, the gold frame of a chosen card;
+  - `window-title.png` — `DialogFrame/UI-DialogBox-Header`, the visible area, the title plate on the frame (`GameMenuFrame.xml`);
+  - `item-name-frame.png` — `QuestFrame/UI-QuestItemNameFrame`, the visible area, the name beside an item icon (`QuestFrameTemplates.xml`);
+  - `horizontal-break.png` — `QuestFrame/UI-HorizontalBreak`, the visible area, the line between two parts of a window (`QuestFrame.xml`);
   - `check-box.png`, `check-mark.png` — `Buttons/UI-CheckBox-Up`, `-Check`; `slider-thumb.png` — `Buttons/UI-SliderBar-Button-Horizontal`, the visible area (`OptionsFrameTemplates.xml`).
   The close cross is `close-button.png` above. Styles: the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`.
 

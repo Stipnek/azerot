@@ -3,7 +3,7 @@
 const vm = require('node:vm'), assert = require('node:assert/strict'), L = require('./lib_engine_load.cjs'), B = L();
 const source = L.source('src/scripts/script-06.txt'), W = B.WORLD_LOOT;
 const cut = (a, b) => { const i = source.indexOf(a), j = source.indexOf(b, i); assert.ok(i >= 0 && j > i, 'anchor ' + a); return source.slice(i, j); };
-const helper = cut('  const gearItems=', '  function hasMorbentsBane(') + cut('  function azItemReceiptHtml(', '  function questItemReceiptHtml(') + cut('  const worldDropReceipts', '  function creditBattleCoins(');
+const helper = cut('  const gearItems=', '  function hasMorbentsBane(') + cut('  function azItemReceiptHtml(', '  function turnIn(') + cut('  const worldDropReceipts', '  function creditBattleCoins(');
 let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok ' + name); };
 function fixture(level) {
@@ -58,9 +58,10 @@ ok('one receipt per fight: items in the bag, saved once, nothing on repeat; erro
   assert.ok(r.items.length); const bag = JSON.stringify(c.h.items), saves = c.saved.length; assert.equal(saves, 1);
   for (const e of r.items) assert.ok(c.h.items[e.item.id] >= e.count);
   assert.equal(run(c, 'creditWorldDrop(s)', { s }), r); assert.equal(JSON.stringify(c.h.items), bag); assert.equal(c.saved.length, saves); assert.deepEqual(c.h.gear, {});
-  const html = run(c, 'worldDropHtml(r)', { r }); assert.ok(html.includes(r.items[0].item.name) && html.includes('Добавлено в сумку'));
-  assert.equal(run(c, 'worldDropHtml(null)'), ''); assert.equal(run(c, 'worldDropHtml(r)', { r: { items: [], saved: true, failed: false } }), '');
-  assert.ok(run(c, 'worldDropHtml(r)', { r: Object.assign({}, r, { saved: false }) }).includes('Не удалось сохранить')); assert.ok(run(c, 'worldDropHtml(r)', { r: { items: [], saved: true, failed: true } }).includes('Не удалось добавить'));
+  const html = run(c, 'lootBoxHtml([null, r])', { r }); assert.ok(html.includes(r.items[0].item.name) && html.includes('Добыча, уже в сумке'));
+  const twice = run(c, 'lootBoxHtml([r, r])', { r }); assert.equal((twice.match(/<details/g) || []).length, (html.match(/<details/g) || []).length, 'the same item of the boss and of his guards is one row'); assert.ok(twice.includes('<small>' + r.items[0].count * 2 + '</small>'));
+  assert.equal(run(c, 'lootBoxHtml([null])'), ''); assert.equal(run(c, 'lootBoxHtml([r])', { r: { items: [], saved: true, failed: false } }), '');
+  assert.ok(run(c, 'lootBoxHtml([r])', { r: Object.assign({}, r, { saved: false }) }).includes('Не удалось сохранить')); assert.ok(run(c, 'lootBoxHtml([r])', { r: { items: [], saved: true, failed: true } }).includes('Не удалось добавить'));
 });
-assert.ok(source.includes('const worldDrop = creditWorldDrop(st);') && source.includes('worldDropHtml(worldDrop)'));
+assert.ok(source.includes('const worldDrop = creditWorldDrop(st);') && source.includes('lootBoxHtml([dmReceipt(st), worldDrop])'));
 console.log(n + ' passed');

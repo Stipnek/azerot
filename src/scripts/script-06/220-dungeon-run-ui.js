@@ -25,32 +25,33 @@
   function lobbyParty() { return S.party.map(function (k) { return { cls: clsOf(k), level: hLevel(k) }; }); }
   function lootName(l) { return esc(questLootItem(l.itemId).name) + (l.count > 1 ? ' ×' + l.count : ''); }
   function lootLine() { const last = run.loot[run.loot.length - 1], room = last ? run.loot.filter(function (l) { return l.room === last.room; }) : []; return last ? (run.dmLootReady ? 'Получено в сумку: ' : 'Трофеи босса (справочно): ') + room.map(lootName).join(', ') + '.' : ''; }
+  /* Итог забега и экран между комнатами: [середина окна, кнопки] для resultShow. */
   function runSummaryHtml() {
     if (run.state === 'cleared') setCleared(run.dk);
-    const total = run.rooms.length;
-    const loot = run.loot.length ? '<ul>' + run.loot.map(function (l) { return '<li>' + esc(B.ENCOUNTERS[l.room].name) + ': ' + lootName(l) + '</li>'; }).join('') + '</ul>' : ' нет.';
-    return '<div class="runsum"><b>' + (run.state === 'cleared' ? 'Данж пройден' : (run.state === 'exit' ? 'Вы вышли с лутом' : 'Забег окончен')) + '</b><br>Боссов убито: ' + run.kills + ' из ' + total + '. Опыт: ' + run.xp + '. Отдыхов использовано: ' + run.usedRest + '.<br>' + (run.dmLootReady?'Полученные предметы:':'Справочный список трофеев боссов (не предметы в сумке):') + loot + '</div>' +
-      '<div class="btns"><button class="btn" id="again">Новый забег</button><button class="btn" id="back">На карту</button></div>';
+    const loot = lootStacks(run.loot.map(function (l) { return { item: questLootItem(l.itemId), count: l.count }; }));
+    return ['<div class="ui-line"></div><h3>' + (run.state === 'cleared' ? 'Подземелье пройдено' : run.state === 'exit' ? 'Отряд вышел с добычей' : 'Забег окончен') + '</h3><p>Боссов убито: ' + run.kills + ' из ' + run.rooms.length + ' · опыт: ' + run.xp + ' · отдыхов: ' + run.usedRest + '</p>' +
+      (loot.length ? '<h3>' + (run.dmLootReady ? 'Вся добыча забега' : 'Трофеи боссов (справочно, не в сумке)') + '</h3><div class="ui-items">' + loot.map(function (l) { return azItemReceiptHtml(l.item, l.count, true); }).join('') + '</div>' : ''),
+      '<button class="btn" id="again">Новый забег</button><button class="btn" id="back">На карту</button>'];
   }
   /* После победы цели задания ещё не выполнены: следующий бой сразу, без карты (владелец 2026-12-24: «кнопку „Следующий бой“ делай»). */
   function questNextFight() { return !!(st && st.questK && st.questK === S.enc && !S.amb && qState(S.enc) === 1 && !questKillsDone(QUESTS[qIdx(S.enc)])); }
   function tailHtml() {
-    if(run&&run.dk==='deadmines'&&run.state==='between'){
-      const next=B.ENCOUNTERS[B.roomKey(run)],name=next?next.name:'Следующий босс';
-      return '<section class="ui-panel" style="text-align:left;padding:12px"><p class="hint" style="margin:0 0 8px">Мёртвые копи · побеждено '+run.kills+' из '+run.rooms.length+'</p><h3 style="margin:0 0 8px;font-size:22px">Дальше — '+esc(name)+'</h3><p>Добыча уже в сумке. Можно сменить вещи или отдохнуть перед следующим боем.</p>'+aidHtml()+slotRow()+'<div class="btns" style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="rnext">К следующему боссу</button><button class="btn" id="rrest" title="Полностью восстановить отряд"'+(run.rests>0?'':' disabled')+'>'+restLabel()+'</button><button class="btn" id="rexit">Выйти с добычей</button></div><details style="margin-top:12px"><summary>Подробности забега</summary><p class="hint" id="runstat">'+statusLine()+' '+lootLine()+'</p></details></section>';
-    }
     if (run && run.state === 'between') {
-      return aidHtml() + '<p class="hint" id="runstat">' + statusLine() + ' ' + lootLine() + '</p><div class="btns"><button class="btn" id="rnext">Дальше</button><button class="btn" id="rrest"' + (run.rests > 0 ? '' : ' disabled') + '>' + restLabel() + '</button><button class="btn" id="rexit">Выйти</button></div>';
+      const next = B.ENCOUNTERS[B.roomKey(run)], own = run.dk === 'deadmines';
+      return ['<div class="ui-line"></div><h3 id="rnextname">Дальше: ' + esc(next ? next.name : 'следующий босс') + '</h3><p class="hint">' + esc(B.DUNGEONS[run.dk].name) + ', побеждено ' + run.kills + ' из ' + run.rooms.length + '</p>' + aidHtml() +
+        '<p class="hint" id="runstat">' + statusLine() + (own ? '' : ' ' + lootLine()) + '</p>' + slotRow(),
+        '<button class="btn" id="rrest" title="Полностью восстановить отряд"' + (run.rests > 0 ? '' : ' disabled') + '>' + restLabel() + '</button><button class="btn" id="rexit">Выйти с добычей</button><button class="go" id="rnext">' + (own ? 'К следующему боссу' : 'Дальше') + '</button>'];
     }
     if (run && (run.state === 'cleared' || run.state === 'wipe')) return runSummaryHtml();
-    return '<div class="btns">' + (st && st.result === 'win' ? (questNextFight() ? '<button class="btn" id="nextfight">Следующий бой</button>' : '') : '<button class="btn" id="again">Ещё раз</button>') + '<button class="btn" id="back">' + (S.amb && st && st.result === 'win' ? 'Продолжить путь' : 'На карту') + '</button></div>';
+    const win = !!st && st.result === 'win';
+    return ['', (win ? questNextFight() ? '<button class="go" id="nextfight">Следующий бой</button>' : '' : '<button class="btn" id="again">Ещё раз</button>') + '<button class="btn" id="back">' + (S.amb && win ? 'Продолжить путь' : 'На карту') + '</button>'];
   }
   let deadminesGearDialog=null;
   function dmCanGear(){return !!S.hero&&!!run&&run.dk==='deadmines'&&['between','cleared'].includes(run.state);}
   function dmOpenGear(){if(!dmCanGear())return false;clearTimeout(autoTimer);run.dmAutoPaused=true;const activeRun=run,hero=S.hero;if(!deadminesGearDialog){deadminesGearDialog=document.createElement('dialog');deadminesGearDialog.className='az-sheet';deadminesGearDialog.setAttribute('aria-label','Экипировка между боями');document.body.append(deadminesGearDialog);}const d=deadminesGearDialog;d.innerHTML='<p role="status"></p><div data-dm-bag data-close-label="Вернуться к забегу"></div>';const repaint=saved=>{if(run!==activeRun||S.hero!==hero||!dmCanGear()){d.close();return;}d.querySelector('[role=status]').textContent=saved===false?'Не удалось сохранить изменения. Не закрывайте игру.':'Смена вещей не восстанавливает здоровье и ману. Автопереход приостановлен до следующего боя.';renderGearPanel(d.querySelector('[data-dm-bag]'),null,repaint);};if(!d.open)d.showModal();if(typeof window!=='undefined')window.AzerotEquipmentWindow?.decorate(d,d.querySelector('[data-dm-bag]'));repaint();return true;}
   function dmCanCookie(){return !!run&&run.dk==='deadmines'&&run.state==='between'&&B.roomKey(run)==='vancleef'&&!run.rooms.includes('dm_cookie')&&!!B.ENCOUNTERS.dm_cookie&&(B.DUNGEONS.deadmines.optional||[]).includes('dm_cookie');}
-  function dmAddCookie(){if(!dmCanCookie()||deadminesGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,0,'dm_cookie');if($('rcookie'))$('rcookie').disabled=true;if($('rnext'))$('rnext').textContent='К Куки';if($('runstat'))$('runstat').textContent=statusLine()+' Следующий бой — Куки. Дополнительного отдыха нет.';renderRoom();return true;}
-  function dmMountControls(){if(!dmCanGear())return;const host=$('result');if(!host.querySelector('#rgear')){const b=gearButton('Сумка и экипировка',dmOpenGear);b.id='rgear';const group=host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host;group.append(b);}if(dmCanCookie()&&!host.querySelector('#rcookie')){const b=gearButton('Зайти к Куки перед Ван Клифом',dmAddCookie);b.id='rcookie';const group=host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host;group.append(b);}}
+  function dmAddCookie(){if(!dmCanCookie()||deadminesGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,0,'dm_cookie');if($('rcookie'))$('rcookie').disabled=true;if($('rnext'))$('rnext').textContent='К Куки';if($('rnextname'))$('rnextname').textContent='Дальше: Куки';if($('runstat'))$('runstat').textContent=statusLine()+' Следующий бой — Куки. Дополнительного отдыха нет.';renderRoom();return true;}
+  function dmMountControls(){if(!dmCanGear())return;const host=$('result');if(!host.querySelector('#rgear')){const b=gearButton('Сумка и вещи',dmOpenGear);b.id='rgear';const group=host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host;group.append(b);}if(dmCanCookie()&&!host.querySelector('#rcookie')){const b=gearButton('Зайти к Куки перед Ван Клифом',dmAddCookie);b.id='rcookie';const group=host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host;group.append(b);}}
   /* Все вещи комнаты из таблиц движка (один источник) с шансом за победу: сначала группы боссов, потом строки со своим шансом; общие строки двух боссов складываются. */
   function dmLootList(room){
     const out=new Map(),add=([id,chance,,most],part)=>{const old=out.get(id),p=part*chance/100;out.set(id,{id,chance:old?1-(1-old.chance)*(1-p):p,count:Math.max(most,old?old.count:0)});};
@@ -111,7 +112,7 @@
   }
   function runNext() { if(!run||run.state!=='between'||deadminesGearDialog?.open)return; clearTimeout(autoTimer); run.dmAutoPaused=false; $('result').hidden=true; beginBattle(B.roomKey(run),run.carry); }
   function takeRest() { if (!B.restRun(run)) return false; paySupplies(); return true; }
-  function restLabel() { return 'Отдохнуть' + (run.supplies && run.rests === 1 ? ' с едой из сумки' : '') + ' · осталось ' + run.rests; }
+  function restLabel() { return 'Отдохнуть' + (run.supplies && run.rests === 1 ? ' с едой из сумки' : '') + ' (' + run.rests + ')'; }
   function runRest() {
     clearTimeout(autoTimer);
     if (!takeRest()) return;
@@ -122,8 +123,7 @@
   function runExit() {
     clearTimeout(autoTimer);
     run.state = 'exit';
-    $('result').innerHTML = '<h2 class="lose">Вы вышли</h2>' + runSummaryHtml();
-    bindTail();
+    resultShow('Вы вышли', ...runSummaryHtml());
   }
   function autoStep() { if (!autoAllowed()) return;
     const d = B.autoDecide(run);
@@ -143,12 +143,10 @@
     $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('order').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
     $('bossbar').classList.remove('on'); $('card').hidden = true; $('log').classList.remove('open'); $('log').innerHTML = '';
     sceneShow();
-battleNote({ icon: gameIcon('skip'), title: 'Забег пропущен', line: 'Итог рассчитан сразу' });
+    battleNote({ icon: gameIcon('skip'), title: 'Забег пропущен', line: 'Итог рассчитан сразу' });
     const ok = run.state === 'cleared';
     if (ok && qState(S.enc) === 1) setQ(S.enc, 2);
-    $('result').innerHTML = '<h2 class="' + (ok ? 'win' : 'lose') + '">' + (ok ? 'Победа' : (run.state === 'exit' ? 'Вы вышли' : 'Поражение')) + '</h2>' + runSummaryHtml();
-    $('result').hidden = false;
-    bindTail();
+    resultShow(ok ? 'Победа' : run.state === 'exit' ? 'Вы вышли' : 'Поражение', ...runSummaryHtml());
   }
 
   function toPrep() {

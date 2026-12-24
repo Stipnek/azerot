@@ -12,7 +12,7 @@ const scripts = fs.readdirSync(path.join(src, 'scripts')).flatMap(f => {
 const code = ['template.html', ...scripts].map(f => [f, read(f)]);
 
 // Names (class or id) that the markup gives to shared parts: <button class="btn az-x" id="y"> makes .az-x and #y parts too.
-const PART = /(^|\s)(btn|go|box|ui-(tab|close|bar|win|panel|card))(?![\w-])/, STATE = new Set(['on', 'sel', 'grp', 'big', 'empty', 'lock', 'mine', 'ui-rare', 'cr-col']);
+const PART = /(^|\s)(btn|go|box|ui-(tab|close|bar|win|panel|card|title|line|slot|item))(?![\w-])/, STATE = new Set(['on', 'sel', 'grp', 'big', 'empty', 'lock', 'mine', 'ui-rare', 'cr-col']);
 const names = new Set(['.btn', '.go', '.box', '.ui-tab', '.ui-close', '.ui-bar', '.ui-win', '.ui-panel', '.ui-card']);
 for (const [, t] of code) {
   for (const m of t.matchAll(/<(?:button|div|dialog|section)\b[^>]*?class="([^"']*)["'][^>]*/g)) {

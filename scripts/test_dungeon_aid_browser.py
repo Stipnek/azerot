@@ -42,7 +42,7 @@ try:
         assert '2 полных отдыха' in meta and 'С водой мага' in meta, meta
         who = aid.split(' — ')[0]  # companions have names of their own
         assert aid.startswith(who + ' — «Воскрешение»: ') and aid.split('.')[0].count(',') == 1 and aid.endswith('. ' + who + ' лечит отряд до 100%.'), aid
-        assert 'осталось 2' in pg.locator('#rrest').inner_text()
+        assert '(2)' in pg.locator('#rrest').inner_text()
         pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===2', timeout=30000)
         assert all(x > 0 for x in pg.evaluate('()=>window.__starts[1]')), 'everybody fights the next room'
         pg, meta, aid = room(['paladin'], [0], 'paladin')

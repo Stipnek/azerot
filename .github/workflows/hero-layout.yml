@@ -21,7 +21,7 @@ jobs:
           - part: rogue-walk
             tests: test_rogue_behind_browser test_world_walk_browser
           - part: layout-battle
-            tests: test_hero_layout test_druid_forms_browser test_rogue_travel_browser test_cast_bar_browser
+            tests: test_hero_layout test_battle_screen_browser test_druid_forms_browser test_rogue_travel_browser test_cast_bar_browser
           - part: card-summary-spec
             tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_test_heroes_browser test_book_scroll_browser test_warlock_sacrifice_browser test_battle_numbers_browser
           - part: stats-notify-starter

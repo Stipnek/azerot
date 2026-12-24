@@ -122,8 +122,8 @@
     return {items,failed};
   }
   function dmReceipt(state){
-    const r=state&&dungeonRoomReceipts.get(state);if(!r||!r.loot)return '';
-    return questItemReceiptHtml(r.loot.items)+(r.loot.failed?'<p role="alert">Не удалось выдать предмет босса.</p>':'')+(r.saved?'':'<p role="alert">Не удалось сохранить добычу. Не закрывайте вкладку.</p>');
+    const r=state&&dungeonRoomReceipts.get(state);
+    return r&&r.loot?{items:r.loot.items,failed:r.loot.failed,saved:r.saved}:null;
   }
 
   function enterFreeDeadmines() {

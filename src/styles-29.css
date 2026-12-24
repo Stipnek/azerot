@@ -202,8 +202,6 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 .az-sum-tab .az-skill-icon{width:24px;height:24px;flex:none;border-radius:4px;overflow:hidden}
 
 .az-sum-tab[aria-pressed="false"] .az-skill-icon{filter:grayscale(.6) brightness(.85)}
-.az-sum-meter .mrow{height:30px}
-.az-sum-meter .mtxt{font-size:14px}
 .az-sum-meter .mtxt .az-badge{--az-size:22px}
 .bd .brow{align-items:center}
 .bd .brow .nm{align-items:center;flex:1}
@@ -363,13 +361,10 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-con{margin:8px 0;text-align:left}.az-con .sect{margin:0 0 6px}
 .az-con-row{display:flex;flex-wrap:wrap;gap:8px 18px}
 .az-con-group>div{display:flex;gap:8px}.az-con-group>span{display:block;margin-top:3px;font-size:12px;line-height:1.2;text-align:center;opacity:.85}
-.az-con-slot{position:relative;box-sizing:border-box;padding:0;border:2px solid var(--gold);border-radius:8px;background:#0b0906;color:#fff;font:inherit;cursor:pointer}
-.az-con-slot{width:56px;height:56px}
-.az-con-slot.empty{border-style:dashed;background:none;color:var(--gold);font-size:30px;line-height:1}
-.az-con-slot img{display:block;width:100%;height:100%;border-radius:6px}
+.az-con-slot{width:48px;height:48px;margin:3px;cursor:pointer}
 .az-con-slot.spent img{filter:grayscale(1);opacity:.5}
-.az-con-slot small{position:absolute;left:-2px;right:-2px;top:-2px;padding:1px 0;border-radius:7px 7px 0 0;background:#000c;color:#ffe9a6;font-size:11px;line-height:1.2;text-align:center}
-.az-con-n{position:absolute;right:3px;bottom:1px;font:700 14px var(--ui-text);color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.az-con-slot>i{position:absolute;left:0;right:0;top:0;z-index:1;padding:1px 0;background:#000c;color:#ffe9a6;font:400 11px/1.2 var(--ui-text);text-align:center}
+.res .az-con-row{justify-content:space-around}.res .az-con .sect{justify-content:center;font-size:18px}
 .az-con-dlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:8px;border:0;background:none;overflow:hidden}.az-con-dlg::backdrop{background:#000b}
 .az-con-buffs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .az-con-buffs>span{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
