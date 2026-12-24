@@ -237,7 +237,7 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 @media (max-width:350px){#az-specpick .az-ns-in{padding-left:8px;padding-right:8px}.pt-card .pt-info{display:contents}.pt-card .pt-info>*{grid-column:2}.pt-card .pt-model{grid-row:1/span 5;align-self:start}.pt-card .pt-info>.az-spec{grid-column:1/-1}}
 
 /* Hero stats (step 3 sector 8, В43–В44): Classic character sheet — gold labels, white values, green above base, red below, difference in brackets. */
-#w-hero .hstats.az-stsheet { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px 14px; margin:6px 0 0; padding:10px 12px; font-size:14px; }
+#w-hero .hstats.az-stsheet { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 12px; align-items:start; margin:6px 0 0; padding:10px 12px; font-size:14px; }
 .az-st-sec h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#c9a24f;border-bottom:1px solid #8f744866;padding-bottom:2px}
 .az-st-row{display:flex;align-items:baseline;gap:6px;font-size:14px;line-height:1.55}
 .az-st-l{flex:1;color:#ffd100}
@@ -247,11 +247,10 @@ li.az-card-cd .az-card-ei>:first-child{filter:grayscale(.8) brightness(.6)}
 .az-st-v.down,.az-st-d.down{color:#ff2020}
 .az-st-d{font-size:12px;font-variant-numeric:tabular-nums}
 /* Владелец 2026-12-09: окошко «ездило» — на телефоне не влезало в панель героя (внутренняя прокрутка на 26–50 px). Секции попарно в две колонки
-   (Основные | Атака, Защита | Ресурс), сопротивления — строкой во всю ширину: всё видно сразу, без прокрутки. Широкий экран — как было. */
-#w-hero .hstats.az-stsheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;align-items:start}
+   (Основные | Атака, Защита | Ресурс), сопротивления — строкой во всю ширину: всё видно сразу, без прокрутки. Широкий экран — секции в один ряд, сопротивления под ними: рядом значки налезали на «Ресурс». */
 #w-hero .az-stsheet .az-st-res{grid-column:1/-1;order:2}
 #w-hero .az-stsheet .az-st-row{flex-wrap:wrap;column-gap:4px}
-@media (min-width:900px){#w-hero .hstats.az-stsheet{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#w-hero .az-stsheet .az-st-res{grid-column:auto;order:0}}
+@media (min-width:900px){#w-hero .hstats.az-stsheet{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
 .az-sheet p.az-st-help{margin:0}
 
 /* Владелец 2026-12-05: недоступные умения на панели боя — как в WoW Classic. Нельзя применить сейчас — значок затемнён (цвет ×0,4);
@@ -339,7 +338,7 @@ body.navon #w-book:not([hidden]){flex:1 1 auto;min-height:0;overflow-y:auto;over
 .az-res-row{display:flex;gap:8px;justify-content:space-between;padding:4px 0}
 .az-res-row.az-res-only{justify-content:flex-start;gap:6px;padding:4px 0 0}
 .az-res{position:relative;width:48px;height:44px;padding:0;border:0;background:none;cursor:pointer;border-radius:3px}
-.az-res i{display:block;width:48px;height:44px;background-image:var(--az-res);background-repeat:no-repeat;background-size:48px 384px;image-rendering:pixelated}
+.az-res i{display:block;width:48px;height:44px;background-image:var(--az-res);background-repeat:no-repeat;background-size:48px 384px}
 .az-res b{position:absolute;right:4px;bottom:2px;color:#fff;font:700 14px/1 var(--ui-text);text-shadow:0 0 2px #000,0 0 2px #000,0 0 2px #000}
 .az-res b.up{color:#20ff20}
 .az-res.on{outline:2px solid #ffd100;outline-offset:1px}
@@ -379,7 +378,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
 .az-gv{--cf:1;--cb:1;--u:calc(1px*var(--cb));height:100%;display:flex;flex-direction:column;align-items:center;gap:4px;font:12px/1.15 var(--ui-text);color:#fff}
 .az-gv.side{flex-direction:row;justify-content:center;align-items:flex-start;gap:8px}
 .az-cf-wrap{width:calc(352px*var(--cf));height:calc(440px*var(--cf));overflow:hidden;flex:none}
-.az-cf{position:relative;width:384px;height:512px;transform:scale(var(--cf));transform-origin:0 0;background-repeat:no-repeat;background-position:0 0,256px 0,0 256px,256px 256px}
+.az-cf{position:relative;width:384px;height:512px;transform:scale(var(--cf));transform-origin:0 0;background-repeat:no-repeat;background-position:0 0,256px 0,0 256px,256px 256px;background-size:256px 256px,128px 256px,256px 256px,128px 256px}
 .az-cf-portrait{position:absolute;left:9px;top:7px;width:58px;height:58px;border-radius:50%;overflow:hidden;background:#000}.az-cf-portrait img{width:100%;height:100%;object-fit:cover;display:block}
 .az-cf-title{position:absolute;left:74px;right:62px;top:15px;height:19px;font:400 16px/19px var(--ui-title);text-align:center;color:#ffd100;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .az-cf-level{position:absolute;left:74px;right:62px;top:42px;height:22px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffd100;font-size:12px}.az-cf-level.err{color:#ff2020}
@@ -415,7 +414,7 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
 /* the gold frame of a chosen cell of the bag stands inside it: the scroll box would cut an outer one */
 .az-cb-slot[aria-pressed=true]{box-shadow:none}.az-cb-slot[aria-pressed=true]::before{inset:-1px;z-index:1;border:2px solid #ffd100}
 /* GameTooltip 1.12 beside the item (azTipPlace) */
-.az-cf-tip{position:fixed;z-index:20;width:min(256px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:4px 7px;display:flex;flex-direction:column;gap:2px;border:5px solid transparent;border-image:var(--ui-panel) 16/13px/2px round;background:#090914f2;font:14px/1.25 var(--ui-text);color:#fff;text-align:left}
+.az-cf-tip{position:fixed;z-index:20;width:min(256px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:4px 7px;display:flex;flex-direction:column;gap:2px;border:5px solid transparent;border-image:var(--ui-panel) 48/13px/2px round;background:#090914f2;font:14px/1.25 var(--ui-text);color:#fff;text-align:left}
 .az-cf-tip b{font-size:16px;font-weight:400}.az-cf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-cf-tip .g{color:#1eff00}.az-cf-tip .r{color:#ff2020}.az-cf-tip .y,.az-cf-tip .cmp{color:#ffd100}.az-cf-tip .cmp{margin-top:4px}.az-cf-tip .n{color:#9d9d9d}
 .az-cf-tip .az-cf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.az-cf-tip .az-equip-action{flex:1 1 120px}
 /* the picker of consumables (184): the bag stays where it is when the tooltip under it changes */

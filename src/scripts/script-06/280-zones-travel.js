@@ -73,6 +73,8 @@
   function mapZoomWire() { /* перетаскивание мышью; палец прокручивает окно сам. Кнопки «+»/«−» ловит общий обработчик #world. */
     const sc = $('mapsc'); let d = null, dragEnd = 0;
     ['pointerdown', 'wheel'].forEach(function (t) { sc.addEventListener(t, function () { mapFollow = false; }, { passive: true }); }); /* свой осмотр останавливает камеру */
+    /* Телефон повернули или окно сменило размер: пока игрок не сдвинул карту сам, герой снова в центре. */
+    if (typeof ResizeObserver === 'function') new ResizeObserver(function () { if (mapFollow && !S.walk && sc.clientWidth) mapZoomStep(0); }).observe(sc);
     sc.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; d = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, moved: false }; });
     addEventListener('pointermove', function (e) { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true; if (d.moved) { sc.scrollLeft = d.l - dx; sc.scrollTop = d.t - dy; } });
     addEventListener('pointerup', function () { if (d && d.moved) dragEnd = Date.now(); d = null; });

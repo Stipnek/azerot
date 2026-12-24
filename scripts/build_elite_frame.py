@@ -1,6 +1,7 @@
 """Inline the elite dragon ring into the game (owner 2026-12-05: the boss bar is the WoW Classic elite target frame).
 
-Inputs (WoW Classic 1.13.5 textures from the Gethe/wow-ui-textures `classic` branch, bytes unchanged; owner 2026-12-05):
+Inputs (WoW Classic 1.13.5 textures from the Gethe/wow-ui-textures `classic` branch, bytes unchanged; owner 2026-12-05). The game gets the
+sharp copy of each, src/assets/ui/sharp/<name>.webp, exactly 3x (scripts/sharpen_ui_textures.py, owner 2026-12-24); only KEEP goes in as it is:
   src/assets/ui/target-elite.png      TargetingFrame/UI-TargetingFrame-Elite.PNG (boss frame)
   src/assets/ui/status-bar.png        TargetingFrame/UI-StatusBar.PNG (texture of every health/resource bar)
   src/assets/ui/name-background.png   TargetingFrame/UI-TargetingFrame-LevelBackground.PNG (boss name background)
@@ -41,11 +42,32 @@ FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-b
          'bagIcon': 'backpack-button.png', 'itemBorder': 'item-button-border.png', 'statBox': 'stat-box.png', 'lookPrev': 'look-prev.png', 'lookNext': 'look-next.png', 'gender': 'gender-buttons.png',
          **{'ps' + s: 'paperdoll-slot-' + s.lower() + '.png' for s in ('Head', 'Neck', 'Shoulder', 'Chest', 'Shirt', 'Tabard', 'Wrists', 'Hands', 'Waist', 'Legs',
                                                                     'Feet', 'Finger', 'RFinger', 'Trinket', 'MainHand', 'SecondaryHand', 'Ranged')}}
+# Shown as they are: smooth fills and the stone, which the owner approved in its own tone.
+KEEP = {'status-bar.png', 'name-background.png', 'window-stone.webp'}
 OUT = ROOT / 'src/generated/elite-frame.json'
 
 
+def size(data):
+    if data[:4] == b'\x89PNG':
+        return int.from_bytes(data[16:20], 'big'), int.from_bytes(data[20:24], 'big')
+    if data[12:16] == b'VP8X':
+        return int.from_bytes(data[24:27], 'little') + 1, int.from_bytes(data[27:30], 'little') + 1
+    if data[12:16] == b'VP8 ':
+        return int.from_bytes(data[26:28], 'little') & 0x3fff, int.from_bytes(data[28:30], 'little') & 0x3fff
+    raise SystemExit('Unknown picture format')
+
+
+def sharp(source):
+    """The 3x copy of a texture; the build stops when it is missing or not 3x."""
+    dest = source.parent / 'sharp' / (source.stem + '.webp')
+    if not dest.exists() or size(dest.read_bytes()) != tuple(3 * n for n in size(source.read_bytes())):
+        raise SystemExit('Sharp texture is missing or is not 3x (run scripts/sharpen_ui_textures.py): ' + source.name)
+    return dest
+
+
 def build():
-    return json.dumps({k: 'data:image/' + f.rsplit('.', 1)[1] + ';base64,' + base64.b64encode((UI / f).read_bytes()).decode('ascii') for k, f in FILES.items()}, separators=(',', ':'))
+    paths = {k: UI / f if f in KEEP else sharp(UI / f) for k, f in FILES.items()}
+    return json.dumps({k: 'data:image/' + p.suffix[1:] + ';base64,' + base64.b64encode(p.read_bytes()).decode('ascii') for k, p in paths.items()}, separators=(',', ':'))
 
 
 if __name__ == '__main__':

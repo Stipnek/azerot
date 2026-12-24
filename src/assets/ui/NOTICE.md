@@ -50,4 +50,8 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
   - `check-box.png`, `check-mark.png` — `Buttons/UI-CheckBox-Up`, `-Check`; `slider-thumb.png` — `Buttons/UI-SliderBar-Button-Horizontal`, the visible area (`OptionsFrameTemplates.xml`).
   The close cross is `close-button.png` above. Styles: the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`.
 
+`sharp/<name>.webp` — the copy the game shows: the texture above through Real-ESRGAN x4plus, brought to 3x and mixed 50/50 with the original
+stretched 3x, as the zone maps (`scripts/sharpen_ui_textures.py`, owner 2026-12-24 «одобряю улучшение через ai»). The bar fill, the ground of
+the boss name and `window-stone.webp` are shown as they are.
+
 Inlined into the game by `scripts/build_elite_frame.py` → `src/generated/elite-frame.json`.

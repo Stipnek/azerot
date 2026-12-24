@@ -122,7 +122,7 @@
       + '.tw-foot{position:absolute;left:26px;top:413px;width:230px;height:14px;margin:0;overflow:hidden;white-space:nowrap;text-align:center;font:11px/14px var(--ui-text);color:#ffd100;text-shadow:1px 1px #000}' /* PLAY-08: centred in the frame's bottom bar (x 25-256, y 412-427 of frame.png) */
       + '.tw-portrait{position:absolute;left:9px;top:8px;width:56px;height:56px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;background:#000}.tw-portrait img,.tw-portrait svg{width:100%;height:100%;object-fit:cover}'
       + '.tw-portrait .az-badge{--az-size:56px!important;width:56px!important;height:56px!important;transform:none!important;margin:0!important}.tw-portrait .az-class-face{inset:0!important;border:0!important;box-shadow:none!important}.tw-portrait .az-spec-face{display:none!important}.tw-portrait .az-icon-fallback{font-size:20px}' /* PLAY-08: the class portrait fills the frame circle (centre 37,36, diameter 56 in frame.png) */
-      + '.tw-x{left:290px;right:auto;top:1px;background-position:calc(50% + 9px) 50%}.tw-x::before{content:"";position:absolute;inset:-3px}'
+      + '.tw-x{left:290px;right:auto;top:1px;background-position:calc(50% + 9px) 50%}.tw-x::before{content:"";position:absolute;inset:min(-3px,(44px - 44px/var(--tw-s,1))/2)}'
       + '.tw-side{display:flex;flex-direction:column;gap:8px;width:min(340px,100%)}.tw-col .tw-side{width:min(384px,100%)}'
       + '.tw-tabs,.tw-bar{display:flex;gap:6px}.tw-tabs button,.tw-bar button{flex:1}'
       + ''
@@ -133,13 +133,13 @@
     document.head.append(s);
   }
   function talentRender() {
-    const d = talentDlg, tree = talentTrees().find(function (t) { return t.id === d.tree; }), s0 = talentState(tree), nodes = talentNodes(tree), I = TALENT_WINDOW.icons;
+    const d = talentDlg, tree = talentTrees().find(function (t) { return t.id === d.tree; }), s0 = talentState(tree), nodes = talentNodes(tree);
     const pos = function (n) { return { x: 37 + (n.col - 1) * 74, y: 32 + (n.row - 1) * 45 }; };
     const rankOf = function (n) { return n.baseline ? (s0.level >= n.baseline ? n.max : 0) : (s0.alloc[n.id] || 0); };
     const cell = function (n) {
-      const r = rankOf(n), can = !n.baseline && s0.live && s0.P.change(s0.alloc, n.id, 1, s0.level).ok, p = pos(n);
+      const r = rankOf(n), can = !n.baseline && s0.live && s0.P.change(s0.alloc, n.id, 1, s0.level).ok, p = pos(n), icon = n.icon;
       const cls = r >= n.max ? 'max' : r > 0 ? 'on' : can ? 'can' : 'off';
-      return '<button type="button" class="tw-node tw-' + cls + (d.sel === n.id ? ' tw-sel' : '') + '" data-tw-node="' + esc(n.id) + '" style="left:' + (p.x - 18) + 'px;top:' + (p.y - 18) + 'px" aria-label="' + esc(n.name + ': ранг ' + r + ' из ' + n.max) + '"><img alt="" src="' + I[n.icon] + '"><span>' + r + '/' + n.max + '</span></button>';
+      return '<button type="button" class="tw-node tw-' + cls + (d.sel === n.id ? ' tw-sel' : '') + '" data-tw-node="' + esc(n.id) + '" style="left:' + (p.x - 18) + 'px;top:' + (p.y - 18) + 'px" aria-label="' + esc(n.name + ': ранг ' + r + ' из ' + n.max) + '"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/' + icon + '.jpg"><span>' + r + '/' + n.max + '</span></button>';
     };
     const arrows = nodes.filter(function (n) { return n.req; }).map(function (n) {
       const from = nodes.find(function (x) { return x.id === n.req; }); if (!from) return '';
@@ -188,7 +188,7 @@
     else s = Math.min((W - Math.min(340, Math.max(220, W * 0.3)) - 12) / 334, H / 442);
     s = Math.max(0.45, Math.min(1.6, s));
     box.style.width = Math.floor(334 * s) + 'px'; box.style.height = Math.floor(442 * s) + 'px'; /* видимая часть рамки 334x442: владелец 2026-12-04 — щель под полосу прокрутки Classic (x 300–318 картинки рамки) вырезана, рамка прилегает к фону дерева; сама картинка не меняется */
-    d.querySelector('.tw-frame').style.transform = 'scale(' + s + ')';
+    d.querySelector('.tw-frame').style.transform = 'scale(' + s + ')'; d.style.setProperty('--tw-s', s);
   }
   function talentChange(delta, reset) {
     const d = talentDlg, tree = talentTrees().find(function (t) { return t.id === d.tree; }), s0 = talentState(tree);

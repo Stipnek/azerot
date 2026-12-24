@@ -50,7 +50,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>window.__bs('db4')")
         pg.wait_for_function("()=>document.getElementById('bn-n').textContent==='Подручный из Братства Справедливости'", timeout=30000)  # db4 leader since STAT-01 Э3 step 2 (Defias Henchman 594)
         k=pg.evaluate('''()=>{const l=document.getElementById('bn-l'),i=document.querySelector('#bn-por img');return {skull:l.classList.contains('skull'),txt:l.textContent,bg:l.style.backgroundImage.slice(0,26),por:i?i.src:''}}''')
-        assert k['skull'] and k['txt']=='' and k['bg'].startswith('url("data:image/png'), ('level 17 vs hero 4: skull', k)
+        assert k['skull'] and k['txt']=='' and k['bg'].startswith('url("data:image/webp'), ('level 17 vs hero 4: skull', k)
         assert k['por'] and k['por']!=pg.evaluate("()=>window.__goldPor||''"), k
         assert not err, err
         print('ok',name,r)

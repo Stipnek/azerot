@@ -18,7 +18,7 @@ assert.deepEqual(['mainhand','offhand','ranged'].map(k=>[at(k).x,at(k).y]),[[122
 assert.equal(at('back').tex,'Chest','1.12 back slot uses the chest picture');assert.equal(at('finger2').tex,'RFinger');
 // every slot picture is in the generated texture set
 const F=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','src/generated/elite-frame.json'),'utf8'));
-for(const s of c.CF)assert.ok(F['ps'+s.tex],s.tex);for(const k of ['cfTL','cfTR','cfBL','cfBR','bagHead','bagRow','bagFoot','bagEmpty','bagIcon','itemBorder','statBox','lookPrev','lookNext'])assert.ok(F[k].startsWith('data:image/png;base64,'),k);
+for(const s of c.CF)assert.ok(F['ps'+s.tex],s.tex);for(const k of ['cfTL','cfTR','cfBL','cfBR','bagHead','bagRow','bagFoot','bagEmpty','bagIcon','itemBorder','statBox','lookPrev','lookNext'])assert.ok(F[k].startsWith('data:image/webp;base64,'),k);
 // the bag (owner 2026-12-24): 8 cells in a row, as many cells as things, the count of 80; the empty end of the last row is covered
 const g=ui.indexOf('  const BAG_CELLS='),e8=ui.indexOf('  /* Красная ячейка',g);assert.ok(g>=0&&e8>g);
 const el=()=>({classList:{add(){}},style:{set:{},setProperty(k,v){this.set[k]=v;}},dataset:{},attrs:{},kids:[],innerHTML:'',setAttribute(k,v){this.attrs[k]=v;},insertAdjacentHTML(_,h){this.innerHTML+=h;},append(x){this.kids.push(x);},querySelector(){return this.grid=this.grid||el();}});
