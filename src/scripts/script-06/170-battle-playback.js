@@ -300,7 +300,7 @@
   function tick() {
     const mySt = st, evs = B.step(st);
     questSyncKills(st).forEach(function (t) { addLine('Задание: ' + t, 'info'); });
-    barCount(evs);
+    barCount(evs); payPotions(evs);
     playTurn(evs, function () {
       if (st !== mySt) return;
       playing = false;

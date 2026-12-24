@@ -2510,9 +2510,41 @@
    "bytes": 1951,
    "sha256": "4806a2af7ae33d3328c7b11f32c1dfc3da8dfe3f1f4c959cfabddd3782eeafb4"
   },
+  "inv_potion_34": {
+   "bytes": 1425,
+   "sha256": "5dd602a413675c3511d6e2dec3a89b733b9d9f7b1af5defa8b24942d2dfeacbf"
+  },
+  "inv_potion_49": {
+   "bytes": 1393,
+   "sha256": "b1401a0c6531a0444c1ce38bdbd3357e836d3333f547fe6b46181fd638b868ac"
+  },
+  "inv_potion_50": {
+   "bytes": 1620,
+   "sha256": "222125f93cc14d663457dc3898c1d77cad574f1e4d3047e91940aa3cb9c0175d"
+  },
+  "inv_potion_51": {
+   "bytes": 1919,
+   "sha256": "a5a78078d150af9c8f330f99389f13c0a7cfdc389d38455d4964f65f04f442df"
+  },
+  "inv_potion_52": {
+   "bytes": 1593,
+   "sha256": "7c1b9b0d44d77e0bd4da7942b98d649d93da0c0f6295ab04f7f2fd7962e6bfa7"
+  },
   "inv_potion_64": {
    "bytes": 1638,
    "sha256": "7df242ff501736831dd785291c285c71564c56ed655e18481ff181d938831164"
+  },
+  "inv_potion_70": {
+   "bytes": 1433,
+   "sha256": "4af32e8c757ef5d69bfdcba2d71a2b5930c7969a2496b51e9ed3f8622ee2f377"
+  },
+  "inv_potion_71": {
+   "bytes": 1633,
+   "sha256": "044294ca06c52e92e0858afd38990df22d35b0dd91e2e8787b5b21218c81aac9"
+  },
+  "inv_potion_72": {
+   "bytes": 1793,
+   "sha256": "134f6e3ad76bbbe51a0921aafef668af851055d8389cd7411a281b7b8de5de26"
   },
   "inv_relics_idolofrejuvenation": {
    "bytes": 1826,

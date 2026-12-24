@@ -66,11 +66,13 @@ GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'b
 CLASSIC_FIELDS = {'id', 'title', 'level', 'status', 'key', 'why'}
 KILL_CAP = 10  # owner rule В62, 2026-12-10
 AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (owner 2026-12-12; 300-ambush-quest-state-xp.js)
-# LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); no health or mana potions (4);
+# LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); health and mana
+# potions are back (owner 2026-12-12, STAT-01 decision 16: they go into the two consumable slots);
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
 # bag as items and can be sold (owner 2026-12-11).
-LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)',
-            'potion': 'зелья здоровья и маны не подходят формату игры (владелец 2026-12-10, решение 4)'}
+LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)'}
+# «Восполнение 70 в 90 ед. здоровья», «… ед. здоровья и 1 в 1500 ед. маны» — the numbers of a potion
+POTION_NUMBERS = re.compile(r'(\d+) в (\d+) ед\. (здоровья|маны)')
 LOOT_SLOTS = {'head': 'Голова', 'neck': 'Шея', 'shoulder': 'Плечи', 'back': 'Спина', 'chest': 'Грудь', 'wrist': 'Запястья', 'hands': 'Кисти рук',
               'waist': 'Пояс', 'legs': 'Ноги', 'feet': 'Ступни', 'finger': 'Палец', 'trinket': 'Аксессуар', 'mainhand': 'Правая рука',
               'offhand': 'Левая рука', 'ranged': 'Дальний бой'}
@@ -322,7 +324,7 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
 
 
 def loot_kind(it):
-    """Kind of a Classic reward item: gear, bag, buff, food, recipe, misc, or a cut reason key."""
+    """Kind of a Classic reward item: gear, bag, buff, food, potion, recipe, misc, or a cut reason key."""
     inv = it.get('invType')
     use = ' '.join(e['text'] for e in it.get('effects', []) if e['kind'] == 'use')
     if inv in ('shirt', 'tabard'):
@@ -369,6 +371,11 @@ def loot_item(iid, it):
                      ('effects', 'effects'), ('flavor', 'flavor'), ('stack', 'stack'), ('bagSlots', 'bagSlots'), ('classes', 'classes')):
         if it.get(src) not in (None, 0, '', [], {}):
             d[dst] = it[src]
+    if kind == 'potion':
+        use = ' '.join(e['text'] for e in it['effects'] if e['kind'] == 'use')
+        d['potion'] = {{'здоровья': 'health', 'маны': 'mana'}[what]: [int(a), int(b)] for a, b, what in POTION_NUMBERS.findall(use)}
+        if not d['potion']:
+            raise ValueError(f'potion {iid}: no numbers in «{use}»')
     d['price'] = it.get('sellPrice', 0)
     return d
 

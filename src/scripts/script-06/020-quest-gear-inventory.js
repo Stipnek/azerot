@@ -81,7 +81,7 @@
     if(options.length===1)return options[0];
     return options.find(item=>item.id===elwynnQuestSelections.get(hero)?.get(key))||false;
   }
-  const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',bag:'Сумка',buff:'Усилитель',misc:'Предмет'};
+  const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',bag:'Сумка',buff:'Усилитель',potion:'Зелье',misc:'Предмет'};
   /* Строки описания предмета награды Classic: [текст, класс] — класс 'r' красным (нельзя носить), 'n' — заметка. */
   function itemDps(item){return Array.isArray(item.dmg)&&item.speed?(item.dmg[0]+item.dmg[1])/2/item.speed:0;}
   function questLootLines(hero,item){
@@ -100,9 +100,10 @@
     else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Эту вещь пока нельзя надеть; она лежит в сумке.','n']);
     else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Оружие в левой руке — после навыка «Бой двумя оружиями».','n']);
     else if(item.restores)out.push(['Для второго отдыха в подземелье: по одной '+(item.restores==='mana'?'тем, у кого есть мана':'на героя')+'.','n']);
+    else if(item.potion)out.push(['Для боя: ячейки зелий во вкладке «Отряд».','n']);
     else if(item.kind&&item.kind!=='gear')out.push(['Пока лежит в сумке; можно продать торговцу.','n']);
     const idle=[item.spirit&&'дух',item.resist&&'сопротивления',item.effects&&'особые эффекты'].filter(Boolean).join(', '); /* урон оружия работает с Э2а */
-    if(item.classic&&idle&&!item.restores)out.push(['В бою пока не работает: '+idle+'.','n']);
+    if(item.classic&&idle&&!item.restores&&!item.potion)out.push(['В бою пока не работает: '+idle+'.','n']);
     return out;
   }
   function questLootRow(hero,item,count,radio){

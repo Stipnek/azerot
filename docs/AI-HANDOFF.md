@@ -21,7 +21,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Что делаем сейчас»:
 1. Bugs from the owner's play — first.
-2. **Consumables (STAT-01 Э9), then item effects (Э8, Ф4)** — in progress. Decisions: [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16, stages Э8–Э9.
+2. **Consumables (STAT-01 Э9), then item effects (Э8, Ф4)** — in progress. Decisions: [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16, stages Э8–Э9. Potions with two slots are done on the working branch (`235-consumables`, `184-potion-slots`; tests `test_consumables.cjs`, `test_potion_slots_browser.py`), no PR yet. Next: visible slots and 4–5 of them in dungeons (owner's idea, number not decided), food and scroll buffs, buff line, drinking sound, balance re-run.
 3. Loch Modan (PLAN rule 12), then `sim_zone_balance.cjs --arrive` again.
 4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items.
 
