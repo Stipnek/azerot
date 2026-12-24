@@ -166,6 +166,7 @@
         case 'swap': go = !f.swap && k.step > (f.step || 0) && e.hp / e.maxHp * 100 < k.below; if (go) foeSwapStart(st, e, k, now); return;
         case 'stepTimer': if (f.swap || f.step !== k.step) return; x.next = now + (foeTry(st, e, k, now, s) ? foeRoll(st, k.repeat) : 1); return; /* не смог — через 1 с (EventMap::Repeat) */
         case 'targetAura': go = !!v && foeHasAura(v, k.aura) >= k.stacks; break;
+        case 'ownMissingAura': go = !foeHasAura(e, k.aura); break; /* скрытность кончилась (Полковник Курцен: Гаррота) */
         case 'targetMissingAura': go = !!v && foeHasAura(v, k.aura) < k.stacks; break;
         default: return;
       }
@@ -210,7 +211,7 @@
     if (k.clearList) { e.foe.noList = true; e.foe.ranged = false; return true; } /* список заклинаний снят (SCRIPT_COMMAND_CREATURE_SPELLS без списка) */
     if (k.phase === undefined) return foeTry(st, e, k, now, s);
     const f = e.foe; f.phase = k.phaseMode === 'set' ? k.phase : Math.max(0, f.phase + (k.phaseMode === 'add' ? k.phase : -k.phase));
-    return true;
+    return k.spell === undefined || foeTry(st, e, k, now, s);
   }
   function foeList(st, e, now, s) {
     const f = e.foe; let cast = false; if (f.noList) return;
@@ -229,12 +230,13 @@
   /* Кого враг может задеть умением: герои и питомцы, а с ними подконтрольный, который его задел; сам подконтрольный — остальных врагов (225). */
   function foeVictims(st, e) { if (charmOf(e)) return charmFoes(st, e); const m = charmRival(st, e); return m ? targetsOf(st).concat([m]) : targetsOf(st); }
   function foeAllies(st, e) { return charmOf(e) ? alive(st.heroes).concat(alive(st.pets || [])) : alive(st.enemies).filter(function (x) { return !charmOf(x); }); }
-  /* Цель умения: сам враг, союзник, которому не хватает больше hpMissing % здоровья (меньше всех здоровья), случайный герой или питомец
-     (random; randomNotTop — кроме цели врага, нет второго — не применяет: VMaNGOS ATTACKING_TARGET_RANDOM_NOT_TOP), или цель врага. */
+  /* Цель умения: сам враг, союзник, которому не хватает больше hpMissing % здоровья (меньше всех здоровья), или у которого нет этого эффекта
+     (friendMissingBuff), случайный герой или питомец (random; randomNotTop — кроме цели врага, нет второго — не применяет: VMaNGOS ATTACKING_TARGET_RANDOM_NOT_TOP), или цель врага. */
   function foeTarget(st, e, k, sp) {
     if (sp.lands === 'pet') return alive(st.enemies).find(function (x) { return x.summoner === e.id; }) || null; /* питомец врага (Атака пирата) */
     if (k.target === 'self' || sp.lands === 'self' || sp.lands === 'area') return e;
     if (k.target === 'friendInjured') return foeAllies(st, e).filter(function (x) { return 100 - pct(x) * 100 > k.hpMissing; }).sort(function (a, b) { return pct(a) - pct(b); })[0] || null;
+    if (k.target === 'friendMissingBuff') return foeAllies(st, e).find(function (x) { return !foeHasAura(x, k.spell); }) || null; /* и сам тоже (FindFriendlyUnitMissingBuff) */
     if (k.target === 'random' || k.target === 'randomNotTop') {
       const top = enemyTarget(st, e), a = foeVictims(st, e).filter(function (x) { return k.target === 'random' || x !== top; });
       return a.length ? a[Math.floor(st.rnd() * a.length)] : null;
@@ -386,6 +388,7 @@
         case 'schoolImmune': addEffect(t, { kind: 'fimmune', schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return;
         case 'critPct': addEffect(t, { kind: 'fcrit', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🎯' }); return;
         case 'heal': heal(st, e, t, pts(), { fx: name }); log(st, e.name + ': «' + name + '» на ' + t.name, charm ? 'good' : 'bad'); return;
+        case 'maxHp': { const n = pts(); t.maxHp += n; t.hp += n; emit(st, { t: 'buff', tgt: t.id }); return; } /* запас здоровья до конца боя (Газбан: Водная форма) */
         case 'resist': addEffect(t, { kind: 'fresist', amt: pts(), schools: x.schools, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🛡️' }); return;
         case 'takenFlat': addEffect(t, { kind: 'takenflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, disease: sp.dispel === 'disease' || undefined, poison: sp.dispel === 'poison' || undefined, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🩸' }); emit(st, { t: 'debuff', tgt: t.id }); return;
         case 'apFlat': addEffect(t, { kind: 'apflat', amt: pts(), sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '📯' }); emit(st, { t: 'debuff', tgt: t.id }); return;
@@ -442,7 +445,7 @@
           log(st, t.name + ': «' + name + '» — без заклинаний ' + foeSecs(x.secs) + ' с', 'bad'); return;
         }
         case 'suicide': return; /* после урона по всем целям — foeLand */
-        case 'trigger': { const tr = foeSpell(x.spell); if (tr && tr.effects.length) foeApply(st, e, tr, tr.lands === 'self' ? e : t, x.spell); return; }
+        case 'trigger': { const tr = foeSpell(x.spell); if (tr && tr.lands === 'area') foeLand(st, e, tr, t, x.spell); else if (tr && tr.effects.length) foeApply(st, e, tr, tr.lands === 'self' ? e : t, x.spell); return; }
         case 'extraAttack': { const n = pts(); for (let i = 0; i < n && e.hp > 0; i++) { const v = enemyTarget(st, e); if (v) foeBlow(st, e, v, false); } return; }
         default: return;
       }
@@ -582,6 +585,7 @@
       case 'disarm': return 'разоружение на ' + foeSecs(x.secs) + ' с';
       case 'stat': return ({ str: 'сила', agi: 'ловкость', sta: 'выносливость', int: 'интеллект', spi: 'дух', all: 'все характеристики' })[x.stat] + ' ' + n + ' на ' + foeSecs(x.secs) + ' с';
       case 'fear': return 'страх ' + foeSecs(x.secs) + ' с';
+      case 'maxHp': return '+' + n + ' к запасу здоровья';
       case 'schoolImmune': return 'невосприимчивость к ' + x.schools.map(function (s) { return FOE_RESIST_RU[s] || s; }).join(', ') + ' на ' + foeSecs(x.secs) + ' с';
       case 'critPct': return 'шанс крита +' + n + '%';
       case 'blockPct': return 'блок +' + n + '% на ' + foeSecs(x.secs) + ' с';
@@ -605,10 +609,11 @@
     if (k.event === 'stepTimer') return rep + ' с новым оружием, первый раз через ' + foeRange(k.init[0], k.init[1]) + ' с';
     if (k.event === 'death') return 'при гибели';
     if (k.event === 'spellHit') return 'когда рядом гибнет другой огр Дробящего Хребта';
-    const who = k.target === 'friendInjured' ? ' на союзника, у которого не хватает больше ' + k.hpMissing + '% здоровья' : k.target === 'random' ? ' на случайного героя' : k.target === 'randomNotTop' ? ' на случайного героя, кроме своей цели' : '';
+    const who = k.target === 'friendMissingBuff' ? ' на себя или союзника без этой защиты' : k.target === 'friendInjured' ? ' на союзника, у которого не хватает больше ' + k.hpMissing + '% здоровья' : k.target === 'random' ? ' на случайного героя' : k.target === 'randomNotTop' ? ' на случайного героя, кроме своей цели' : '';
     const flag = (k.flags.indexOf('targetCasting') !== -1 ? ', когда цель читает заклинание' : '') + (k.flags.indexOf('auraNotPresent') !== -1 ? ', если на цели его ещё нет' : '');
     if (k.via === 'list') return rep + ', первый раз через ' + foeRange(k.init[0], k.init[1]) + ' с' + who + flag + ch;
     if (k.event === 'aggro') return 'в начале боя' + ch;
+    if (k.event === 'ownMissingAura') return 'когда выходит из скрытности';
     if (k.event === 'spawn' || k.event === 'timerOoc') return 'всегда';
     if (k.event === 'hp') return 'при здоровье не выше ' + k.hp + '%' + ch;
     if (k.event === 'range') return (k.range[0] >= 5 ? 'в начале боя, пока бежит к цели' : rep + ', когда цель вплотную') + ch;

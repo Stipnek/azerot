@@ -3123,6 +3123,916 @@
    "tip": "Дракончики дышат огнём: магическое сопротивление выручит.",
    "type": "solo"
   },
+  "st_akiris": {
+   "classicXp": 3600,
+   "enemies": [
+    "st_naga",
+    "st_naga"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 43,
+   "name": "Кипы акириса",
+   "place": "Родник Нек'Мани",
+   "size": 1,
+   "text": "Капер Блоудс возит стебли акириса. Они растут у родника Нек'Мани, и наги носят их с собой.",
+   "type": "solo"
+  },
+  "st_analysis": {
+   "classicXp": 1400,
+   "enemies": [],
+   "level": 37,
+   "name": "Магический анализ",
+   "place": null,
+   "size": 1,
+   "text": "Браслеты нужно показать верховному магу Ансарему Руноплету. Он живет у стен Даларана.",
+   "type": "talk"
+  },
+  "st_anskey": {
+   "classicXp": 1400,
+   "enemies": [],
+   "level": 37,
+   "name": "Ключ Ансарема",
+   "place": "Пиратская бухта",
+   "size": 1,
+   "text": "Ансарем знает, как вызвать хозяина элементалей: нужен заколдованный меч. Поговори с Кателиной Клинок в Пиратской бухте.",
+   "type": "talk"
+  },
+  "st_bracers": {
+   "classicXp": 2850,
+   "enemies": [
+    "st_water",
+    "st_water"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 37,
+   "name": "Элементали воды",
+   "place": "Коварный риф",
+   "size": 1,
+   "text": "Остров стерегут элементали воды. Барону нужны их браслеты: по ним маги поймут, кто ими правит.",
+   "type": "solo"
+  },
+  "st_buccaneers1": {
+   "classicXp": 2450,
+   "enemies": [],
+   "level": 41,
+   "name": "Пираты Кровавого паруса",
+   "place": "Лагерь Кровавого Паруса",
+   "size": 1,
+   "text": "Кровавый Парус готовит нападение на Пиратскую бухту. Первый помощник Кразз просит разведать их лагерь на берегу.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "st_buccaneers2": {
+   "classicXp": 2450,
+   "enemies": [],
+   "level": 41,
+   "name": "Пираты Кровавого паруса",
+   "place": "Пиратская бухта",
+   "size": 1,
+   "text": "В лагере лежит переписка пиратов. Отнеси ее первому помощнику Краззу.",
+   "type": "talk"
+  },
+  "st_buccaneers3": {
+   "classicXp": 825,
+   "enemies": [],
+   "level": 41,
+   "name": "Пираты Кровавого паруса",
+   "place": "Пиратская бухта",
+   "size": 1,
+   "text": "Письма говорят о скором нападении. Кразз просит предупредить командира флота Морского Рога.",
+   "type": "talk"
+  },
+  "st_buccaneers5": {
+   "classicXp": 4850,
+   "enemies": [
+    "st_stillwater",
+    "st_keelhaul"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 45,
+   "name": "Пираты Кровавого Паруса",
+   "place": "Корабли Кровавого Паруса",
+   "size": 1,
+   "text": "Флот Кровавого Паруса стоит у южного берега. Командир флота Морской Рог просит убить трех его капитанов.",
+   "type": "solo"
+  },
+  "st_camp": {
+   "classicXp": 255,
+   "enemies": [],
+   "level": 32,
+   "name": "Поиск лагеря",
+   "place": "Экспедиция Эрнестуэя",
+   "size": 1,
+   "text": "Кразек слышал, что на севере долины встал лагерем отряд охотников. Найди его и вернись с рассказом.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "st_chest": {
+   "classicXp": 3150,
+   "elite": true,
+   "enemies": [
+    "st_gorlash"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 47,
+   "name": "Сундук капитана",
+   "place": "Хрустальное взморье",
+   "size": 3,
+   "text": "Великан Горлаш потопил корабль капитана Шмотта и носит его сундук на спине. Он ходит по Хрустальному взморью.",
+   "tip": "Групповой: Горлаш — элита.",
+   "type": "group"
+  },
+  "st_duncan_q": {
+   "classicXp": 2250,
+   "enemies": [
+    "st_duncan",
+    "st_raider"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 39,
+   "name": "\"Красавчик\" Дункан",
+   "place": "Лагерь Кровавого Паруса",
+   "size": 1,
+   "text": "Меч Кателины украл «Красавчик» Дункан, пират Кровавого Паруса. Забери меч в лагере к северу от бухты.",
+   "type": "solo"
+  },
+  "st_ears": {
+   "classicXp": 2050,
+   "enemies": [
+    "st_scout",
+    "st_berserker"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 35,
+   "name": "Уши троллей Кровавого Скальпа",
+   "place": "Руины Зул'Кунды",
+   "size": 1,
+   "text": "Кебок платит за уши троллей Кровавого Скальпа. Их разведчики стоят в руинах Зул'Кунды.",
+   "type": "solo"
+  },
+  "st_elven4": {
+   "classicXp": 3150,
+   "enemies": [],
+   "level": 40,
+   "name": "Утонувшее сокровище",
+   "place": "Пиратская бухта",
+   "size": 1,
+   "text": "Мураш О'Брин просит показать эльфийский самоцвет командиру флота Морскому Рогу в Пиратской бухте.",
+   "type": "talk"
+  },
+  "st_elven5": {
+   "classicXp": 3150,
+   "enemies": [],
+   "level": 40,
+   "name": "Утонувшее сокровище",
+   "place": null,
+   "size": 1,
+   "text": "Морской Рог написал ответ и запечатал его. Отнеси письмо Мурашу О'Брину в бухту Фальдира.",
+   "type": "talk"
+  },
+  "st_eye": {
+   "classicXp": 2550,
+   "enemies": [
+    "st_swash",
+    "st_swash"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 42,
+   "name": "Смотри в оба",
+   "place": "Пустынный берег",
+   "size": 1,
+   "text": "Одноглазый Диззи проиграл пиратам свой стеклянный глаз. Он у кого-то из висельников на Пустынном берегу.",
+   "type": "solo"
+  },
+  "st_foot": {
+   "classicXp": 4650,
+   "elite": true,
+   "enemies": [
+    "st_lord",
+    "st_mauler"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 44,
+   "name": "Вскрыть ногу Моури",
+   "place": "Холм Мош'Огг",
+   "size": 3,
+   "text": "Нога Моури заперта на замок, а ключ унесли огры Мош'Огг. Спроси у их вождей.",
+   "tip": "Групповой: огры Мош'Огг — элита.",
+   "type": "group"
+  },
+  "st_haunted": {
+   "classicXp": 285,
+   "enemies": [],
+   "level": 37,
+   "name": "Остров духов",
+   "place": "Пиратская бухта",
+   "size": 1,
+   "text": "Кразек говорит, что барон Ревилгаз ищет храброго человека: дело касается острова с призраками.",
+   "type": "talk"
+  },
+  "st_herod": {
+   "classicXp": 1350,
+   "enemies": [],
+   "level": 35,
+   "name": "Букмекер Герод",
+   "place": "Лагерь Курцена",
+   "size": 1,
+   "text": "Букмекер Герод работал на повстанцев и пропал в лагере Курцена. Лейтенант Дорен просит найти его записи в хижине.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "st_hides1": {
+   "classicXp": 1250,
+   "enemies": [
+    "st_croc",
+    "st_croc"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 31,
+   "name": "Спрос и предложение",
+   "place": "Берег реки",
+   "size": 1,
+   "text": "Дриззлик шьет обувь на продажу. Ему нужны большие шкуры речных кроколисков.",
+   "type": "solo"
+  },
+  "st_hides2": {
+   "classicXp": 1400,
+   "enemies": [
+    "st_snapjaw",
+    "st_snapjaw"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 36,
+   "name": "Добыча шкур",
+   "place": "Озеро Назферити",
+   "size": 1,
+   "text": "Сапоги разошлись мигом. Для следующих Дриззлику нужны шкуры кроколисков-хрустогрызов.",
+   "type": "solo"
+  },
+  "st_hides3": {
+   "classicXp": 2850,
+   "elite": true,
+   "enemies": [
+    "st_oldcroc"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 38,
+   "name": "Эксельзиор",
+   "place": "Руины Мизжа",
+   "size": 3,
+   "text": "Богатый заказчик хочет сапоги из шкуры старого солоноводного кроколиска. Он плавает у руин Мизжа.",
+   "tip": "Групповой: старый кроколиск — элита.",
+   "type": "group"
+  },
+  "st_key": {
+   "classicXp": 1400,
+   "enemies": [],
+   "level": 37,
+   "name": "Спрятанный ключ",
+   "place": "Схрон",
+   "size": 1,
+   "text": "В записях лежит латунный ключ: он от сейфа Герода. Сейф спрятан в Схроне.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "st_king": {
+   "classicXp": 5350,
+   "elite": true,
+   "enemies": [
+    "st_bangalash"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 43,
+   "name": "Охотник на крупную дичь",
+   "place": "Южный берег реки",
+   "size": 3,
+   "text": "Остался один зверь: Король Бангалаш, белый тигр. Хеминг Эрнестуэй хочет его голову.",
+   "tip": "Групповой: Король Бангалаш — элита.",
+   "type": "group"
+  },
+  "st_kurzenhead": {
+   "classicXp": 3150,
+   "elite": true,
+   "enemies": [
+    "st_kurzen_boss",
+    "st_guard",
+    "st_subchief"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Полковник Курцен",
+   "place": "Схрон",
+   "size": 3,
+   "text": "Полковник Курцен сидит в глубине Схрона. Лейтенант Дорен просит покончить с ним, его помощниками и гвардией.",
+   "tip": "Групповой: полковник Курцен — элита.",
+   "type": "group"
+  },
+  "st_mind": {
+   "classicXp": 5050,
+   "elite": true,
+   "enemies": [
+    "st_maizoth",
+    "st_mauler"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 46,
+   "name": "Май'Зот",
+   "place": "Холм Мош'Огг",
+   "size": 3,
+   "text": "Око разума унес огр-маг Май'Зот. Он сидит в пещере на холме Мош'Огг: забери Око.",
+   "tip": "Групповой: огры Мош'Огг — элита.",
+   "type": "group"
+  },
+  "st_mining": {
+   "classicXp": 3300,
+   "enemies": [
+    "st_miner",
+    "st_miner"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 41,
+   "name": "Рудник Торговой Компании",
+   "place": "Рудник Торговой компании",
+   "size": 1,
+   "text": "Целые кристаллы дороже осколков, и добывает их Торговая компания. Отбери десять у горнорабочих.",
+   "type": "solo"
+  },
+  "st_panther1": {
+   "classicXp": 1250,
+   "enemies": [
+    "st_ypanther",
+    "st_ypanther"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 31,
+   "name": "Схватка с пантерой",
+   "place": "Озеро Назферити",
+   "size": 1,
+   "text": "Сэр Эрлгедин охотится на пантер. Молодые бродят у озера Назферити, на восточном берегу.",
+   "type": "solo"
+  },
+  "st_panther2": {
+   "classicXp": 1300,
+   "enemies": [
+    "st_panther",
+    "st_panther"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 33,
+   "name": "Схватка с пантерой",
+   "place": "Холмы у руин Зул'Кунды",
+   "size": 1,
+   "text": "Взрослые пантеры осторожнее. Сэр Эрлгедин видел их на холмах у руин Зул'Кунды.",
+   "type": "solo"
+  },
+  "st_panther3": {
+   "classicXp": 2150,
+   "enemies": [
+    "st_shadowmaw",
+    "st_shadowmaw"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 38,
+   "name": "Схватка с пантерой",
+   "place": "Южный берег реки",
+   "size": 1,
+   "text": "Тенебрюхих пантер почти не видно в тени. Они живут к югу от реки: выследи десять.",
+   "type": "solo"
+  },
+  "st_panther4": {
+   "classicXp": 3150,
+   "elite": true,
+   "enemies": [
+    "st_bhagthera"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Схватка с пантерой",
+   "place": "Холм Мош'Огг",
+   "size": 3,
+   "text": "Баг'тира — старейшая пантера долины. Ее логово у холма Мош'Огг: принеси клык.",
+   "tip": "Групповой: Баг'тира — элита.",
+   "type": "group"
+  },
+  "st_patrol": {
+   "classicXp": 285,
+   "enemies": [],
+   "level": 37,
+   "name": "Расписание дежурств",
+   "place": "Лагерь Повстанцев",
+   "size": 1,
+   "text": "Лейтенант Дорен хочет сменить пароли и время дежурств. Передай приказ капралу Сетману.",
+   "type": "talk"
+  },
+  "st_pot": {
+   "classicXp": 1400,
+   "enemies": [],
+   "level": 37,
+   "name": "Горшок Кразека",
+   "place": "Пиратская бухта",
+   "size": 1,
+   "text": "У капрала Калеба треснул любимый горшок. Отнеси его Кразеку: гоблин знает, где чинят такие вещи.",
+   "type": "talk"
+  },
+  "st_raptor1": {
+   "classicXp": 1350,
+   "enemies": [
+    "st_raptor",
+    "st_raptor"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 34,
+   "name": "Схватка с ящером",
+   "place": "Гибельный берег",
+   "size": 1,
+   "text": "Хеминг Эрнестуэй сам берется учить охоте на ящеров. Первые живут на уступе у руин Зул'Кунды.",
+   "type": "solo"
+  },
+  "st_raptor2": {
+   "classicXp": 1400,
+   "enemies": [
+    "st_lashtail",
+    "st_lashtail"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 36,
+   "name": "Схватка с ящером",
+   "place": "Руины Кал'аи",
+   "size": 1,
+   "text": "Ящеры-кнутохвосты быстрее и злее. Их стая держится южнее руин Бал'лал, у лагеря Орды.",
+   "type": "solo"
+  },
+  "st_raptor3": {
+   "classicXp": 2450,
+   "enemies": [
+    "st_stalker",
+    "st_stalker"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 41,
+   "name": "Схватка с ящером",
+   "place": "Арена Гурубаши",
+   "size": 1,
+   "text": "Тропические ловцы охотятся на самих охотников. Ищи их у арены Гурубаши.",
+   "type": "solo"
+  },
+  "st_raptor4": {
+   "classicXp": 3600,
+   "elite": true,
+   "enemies": [
+    "st_tethis"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 43,
+   "name": "Схватка с ящером",
+   "place": "Арена Гурубаши",
+   "size": 3,
+   "text": "Тетис — самая опасная самка ящеров долины. Она кружит у арены: принеси ее коготь.",
+   "tip": "Групповой: Тетис — элита.",
+   "type": "group"
+  },
+  "st_rebellion": {
+   "classicXp": 1950,
+   "enemies": [
+    "st_fighter",
+    "st_fighter"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 33,
+   "name": "Второе восстание",
+   "place": "Лагерь Курцена",
+   "size": 1,
+   "text": "Полковник Курцен сошел с ума, и его люди зовут себя армией. Сержант Йохва просит проредить партизан у лагеря.",
+   "type": "solo"
+  },
+  "st_report": {
+   "classicXp": 2850,
+   "enemies": [],
+   "level": 37,
+   "name": "Доклад Дорену",
+   "place": "Лагерь Повстанцев",
+   "size": 1,
+   "text": "Капрал Сетман все понял. Доложи лейтенанту Дорену.",
+   "type": "talk"
+  },
+  "st_secrets": {
+   "classicXp": 1300,
+   "enemies": [],
+   "level": 33,
+   "name": "Тайны джунглей",
+   "place": "Лагерь Повстанцев",
+   "size": 1,
+   "text": "Рядовой Торсен слышал в джунглях странные вещи о полковнике Курцене. Расскажи о них лейтенанту Дорену.",
+   "type": "talk"
+  },
+  "st_shaky1": {
+   "classicXp": 820,
+   "enemies": [
+    "st_gorilla",
+    "st_gorilla"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 41,
+   "name": "Напугать трусишку",
+   "place": "Мглистая долина",
+   "size": 1,
+   "text": "Филипп «Трусишка» задолжал «Морскому волку» Маккинли. Мешки с потрохами горилл из Мглистой долины напомнят ему о долге.",
+   "type": "solo"
+  },
+  "st_shaky2": {
+   "classicXp": 2450,
+   "enemies": [],
+   "level": 41,
+   "name": "Возвращение к МакКинли",
+   "place": "Пиратская бухта",
+   "size": 1,
+   "text": "Филипп все понял и отдает деньги. Отнеси их «Морскому волку» Маккинли.",
+   "type": "talk"
+  },
+  "st_shards": {
+   "classicXp": 2750,
+   "enemies": [
+    "st_basilisk",
+    "st_basilisk"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 35,
+   "name": "Осколки Поющих кристаллов",
+   "place": "Гибельный берег",
+   "size": 1,
+   "text": "Шиззи Пуззырикс скупает осколки Поющих кристаллов. Их глотают василиски: хрустальные живут на уступе у руин Зул'Кунды.",
+   "type": "solo"
+  },
+  "st_snuff": {
+   "classicXp": 1650,
+   "enemies": [
+    "st_raider",
+    "st_raider"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 41,
+   "name": "Понюшка табака",
+   "place": "Лагерь Кровавого Паруса",
+   "size": 1,
+   "text": "Диг остался без табака, а у пиратов Кровавого Паруса его полные карманы. Собери понюшки.",
+   "type": "solo"
+  },
+  "st_special": {
+   "classicXp": 2850,
+   "enemies": [
+    "st_commando",
+    "st_headshrinker"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 38,
+   "name": "Особые войска",
+   "place": "Схрон",
+   "size": 1,
+   "text": "В пещере за лагерем Курцен держит лучших бойцов. Сержант Йохва просит убрать коммандос и охотников за головами.",
+   "type": "solo"
+  },
+  "st_spy": {
+   "classicXp": 1400,
+   "enemies": [],
+   "level": 37,
+   "name": "Шпион найден!",
+   "place": "Лагерь Повстанцев",
+   "size": 1,
+   "text": "Записка из сейфа говорит, что в лагере повстанцев сидит шпион. Отнеси ее лейтенанту Дорену.",
+   "type": "talk"
+  },
+  "st_supplies": {
+   "classicXp": 640,
+   "enemies": [],
+   "level": 32,
+   "name": "Припасы для рядового Торсена",
+   "place": "Лагерь Повстанцев",
+   "size": 1,
+   "text": "Кразек помогает повстанцам, но сам в лагерь не ходит. Отнеси припасы рядовому Торсену.",
+   "type": "talk"
+  },
+  "st_tablets": {
+   "classicXp": 3550,
+   "enemies": [],
+   "level": 38,
+   "name": "Тайна Курцена",
+   "place": "Руины Зул'Кунды",
+   "size": 1,
+   "text": "Брат Нимез думает, что Курцена погубила магия троллей. Четыре каменных предания стоят в руинах на северо-западе: перепиши их.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "st_takeover": {
+   "classicXp": 2800,
+   "enemies": [
+    "st_geologist",
+    "st_geologist"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 36,
+   "name": "Недружественное поглощение",
+   "place": "Главный лагерь Торговой компании",
+   "size": 1,
+   "text": "Торговая компания копает кристаллы у озера. Кебок хочет забрать их себе: кристаллы носят геологи.",
+   "type": "solo"
+  },
+  "st_tides": {
+   "classicXp": 3150,
+   "enemies": [
+    "st_gazban"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Проклятье приливов",
+   "place": "Коварный риф",
+   "size": 1,
+   "text": "Разбей алтарь приливов мечом Кателины. На зов выйдет Газбан: забери у него Камень приливов для барона.",
+   "type": "solo"
+  },
+  "st_tidestone": {
+   "classicXp": 2850,
+   "enemies": [],
+   "level": 37,
+   "name": "Камень приливов",
+   "place": "Коварный риф",
+   "size": 1,
+   "text": "Барон Ревилгаз потерял корабль с Камнем приливов. Найди остров с призраками у Коварного рифа и вернись с рассказом.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "st_tiger1": {
+   "classicXp": 1250,
+   "enemies": [
+    "st_ytiger",
+    "st_ytiger"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 31,
+   "name": "Схватка с тигром",
+   "place": "Берег реки",
+   "size": 1,
+   "text": "Ажек Руак учит охоте на тигров. Начать он советует с молодых: они держатся у реки, к западу от лагеря.",
+   "type": "solo"
+  },
+  "st_tiger2": {
+   "classicXp": 1300,
+   "enemies": [
+    "st_tiger",
+    "st_tiger"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 33,
+   "name": "Схватка с тигром",
+   "place": "Главный лагерь Торговой компании",
+   "size": 1,
+   "text": "Молодые тигры — только начало. Взрослые охотятся к востоку от озера, рядом с лагерем Торговой компании.",
+   "type": "solo"
+  },
+  "st_tiger3": {
+   "classicXp": 2050,
+   "enemies": [
+    "st_etiger",
+    "st_etiger"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 35,
+   "name": "Схватка с тигром",
+   "place": "Руины Ткаши",
+   "size": 1,
+   "text": "Старые тигры хитрее и злее. Ажек Руак выследил их у руин Ткаши.",
+   "type": "solo"
+  },
+  "st_tiger4": {
+   "classicXp": 2850,
+   "enemies": [
+    "st_sindall"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 37,
+   "name": "Схватка с тигром",
+   "place": "Руины Ткаши",
+   "size": 1,
+   "text": "Последнее испытание — Син'Далл, мать всех тигров долины. Она лежит на холме у руин Ткаши: принеси ее лапу.",
+   "type": "solo"
+  },
+  "st_tusks": {
+   "classicXp": 3450,
+   "enemies": [
+    "st_skullhunter",
+    "st_skullhunter"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 42,
+   "name": "Клыки троллей",
+   "place": "Руины Зул'Мамбве",
+   "size": 1,
+   "text": "Теперь Кебоку нужны клыки Дробителей Черепов. Ищи их охотников в руинах Зул'Мамбве.",
+   "type": "solo"
+  },
+  "st_voodoo": {
+   "classicXp": 3750,
+   "enemies": [
+    "st_maury",
+    "st_jonjon"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 44,
+   "name": "Должники вуду",
+   "place": "Руины Жубуваля",
+   "size": 1,
+   "text": "Должники Маккинли пропали и стали зомби Занзила. Забери у них то, что они заложили: ногу, трубу и кольцо.",
+   "type": "solo"
+  },
+  "st_welcome": {
+   "classicXp": 250,
+   "enemies": [],
+   "level": 30,
+   "name": "Добро пожаловать в джунгли",
+   "place": "Экспедиция Эрнестуэя",
+   "size": 1,
+   "text": "Барнил Каменный Кубок рад гостю: Хеминг Эрнестуэй собрал в джунглях охотников на крупную дичь. Поговори с ним.",
+   "type": "talk"
+  },
+  "st_witchery": {
+   "classicXp": 3150,
+   "enemies": [
+    "st_mystic",
+    "st_skullwar"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 40,
+   "name": "Тролльское колдовство",
+   "place": "Руины Балиа'ма",
+   "size": 1,
+   "text": "Предания говорят о фетишах, которые дают троллям силу. Их носят мистики Дробителей Черепов у руин Балиа'ма.",
+   "type": "solo"
+  },
+  "st_zanzil": {
+   "classicXp": 3750,
+   "enemies": [
+    "st_zombie",
+    "st_zombie"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 44,
+   "name": "Тайна Занзила",
+   "place": "Руины Абораза",
+   "size": 1,
+   "text": "Занзил Отверженный поит людей смесью, и они идут за ним как зомби. Шиззи Пуззырикс хочет знать рецепт: собери смесь.",
+   "type": "solo"
+  },
   "stoutmantle": {
    "classicXp": 630,
    "enemies": [],
@@ -4022,6 +4932,7 @@
   "hillsbrad": "Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката.",
   "lochmodan": "Лок Модан. Телсамар стоит у озера Лок: с юга напирают трогги Камнедробов, с востока — огры Мо'грош, а у Каменной Плотины видели дворфов Черного Железа.",
   "redridge": "Горный край к востоку от Элвинна. Орки Чёрной горы и гноллы Красной Гривы теснят Озёрную Луку, мост через озеро так и не достроен. Стража городка ждёт подмоги.",
+  "stranglethorn": "Тернистая долина. К северу от реки охотятся люди Эрнестуэя и прячутся повстанцы, в руинах живут тролли, а дорога на юг ведет в Пиратскую бухту.",
   "tirisfal": "Тирисфальские леса. Новые задания пока не добавлены.",
   "westfall": "Житницу Штормграда бросили без защиты. Фермы захватило Братство Справедливости — Дефиас, по полям бродят их механические жнецы. Народное ополчение на Сторожевом холме едва держится. Узнай, кто стоит за Дефиас.",
   "wetlands_route": "Болотина: Менетил, раскопки Вельгара, Дун Модр и лагеря Драконьей Пасти. Задания для 20–32 уровня."
@@ -4119,6 +5030,7 @@
   "dw_addle",
   "dw_redridge",
   "dw_westfall",
+  "dw_stranglethorn",
   "wt_inn",
   "wt_wreck",
   "wt_shore",
@@ -4177,7 +5089,38 @@
   "ar_span",
   "ar_cove",
   "ar_cave",
-  "ar_reef"
+  "ar_reef",
+  "st_duskwood",
+  "st_rebel",
+  "st_kurzen",
+  "st_stockpile",
+  "st_nesing",
+  "st_river",
+  "st_lake",
+  "st_tkashi",
+  "st_hills",
+  "st_zulkunda",
+  "st_coast",
+  "st_ballal",
+  "st_venture",
+  "st_vilereef",
+  "st_kalai",
+  "st_mizjah",
+  "st_moshogg",
+  "st_baliamah",
+  "st_jungle",
+  "st_mamwe",
+  "st_mine",
+  "st_arena",
+  "st_jubuwal",
+  "st_aboraz",
+  "st_nekmani",
+  "st_mistvale",
+  "st_bloodsail",
+  "st_crystal",
+  "st_booty",
+  "st_wildshore",
+  "st_ships"
  ],
  "places": {
   "abbey": {
@@ -4671,6 +5614,15 @@
    "name": "Дорога Ночного Дозора",
    "x": 60,
    "y": 67,
+   "z": "duskwood"
+  },
+  "dw_stranglethorn": {
+   "label": "Тернистая долина ›",
+   "lx": 0,
+   "ly": 6,
+   "name": "Дорога в Тернистую долину",
+   "x": 44.6,
+   "y": 87,
    "z": "duskwood"
   },
   "dw_sven": {
@@ -5287,6 +6239,261 @@
    "x": 56,
    "y": 48,
    "z": "westfall"
+  },
+  "st_aboraz": {
+   "lx": 0,
+   "ly": 4,
+   "name": "Руины Абораза",
+   "x": 39.8,
+   "y": 58,
+   "z": "stranglethorn"
+  },
+  "st_arena": {
+   "lx": 0,
+   "ly": -4,
+   "name": "Арена Гурубаши",
+   "x": 30.6,
+   "y": 45.4,
+   "z": "stranglethorn"
+  },
+  "st_baliamah": {
+   "lx": 5.6,
+   "ly": 0,
+   "name": "Руины Балиа'ма",
+   "x": 42.8,
+   "y": 34.4,
+   "z": "stranglethorn"
+  },
+  "st_ballal": {
+   "lx": -5.3,
+   "ly": 0,
+   "name": "Руины Бал'лал",
+   "x": 29.6,
+   "y": 20.2,
+   "z": "stranglethorn"
+  },
+  "st_bloodsail": {
+   "label": "Кровавый Парус",
+   "lx": -5.6,
+   "ly": 0,
+   "name": "Лагерь Кровавого Паруса",
+   "x": 27.4,
+   "y": 69.4,
+   "z": "stranglethorn"
+  },
+  "st_booty": {
+   "lx": -3,
+   "ly": 5,
+   "name": "Пиратская бухта",
+   "x": 27,
+   "y": 76.6,
+   "z": "stranglethorn"
+  },
+  "st_coast": {
+   "lx": -5.9,
+   "ly": 0,
+   "name": "Гибельный берег",
+   "x": 25.6,
+   "y": 16.4,
+   "z": "stranglethorn"
+  },
+  "st_crystal": {
+   "lx": 0,
+   "ly": 4,
+   "name": "Хрустальное взморье",
+   "x": 36.4,
+   "y": 69.6,
+   "z": "stranglethorn"
+  },
+  "st_duskwood": {
+   "label": "Сумеречный лес ›",
+   "lx": 6.2,
+   "ly": 0,
+   "name": "Дорога в Сумеречный лес",
+   "x": 41.2,
+   "y": 3.6,
+   "z": "stranglethorn"
+  },
+  "st_hills": {
+   "label": "Холмы",
+   "lx": -2.8,
+   "ly": 0,
+   "name": "Холмы у руин Зул'Кунды",
+   "x": 29.4,
+   "y": 13.4,
+   "z": "stranglethorn"
+  },
+  "st_jubuwal": {
+   "lx": 5.6,
+   "ly": 0,
+   "name": "Руины Жубуваля",
+   "x": 35.4,
+   "y": 51.8,
+   "z": "stranglethorn"
+  },
+  "st_jungle": {
+   "lx": -6.2,
+   "ly": 0,
+   "name": "Южный берег реки",
+   "x": 37.8,
+   "y": 37,
+   "z": "stranglethorn"
+  },
+  "st_kalai": {
+   "lx": 0,
+   "ly": 4,
+   "name": "Руины Кал'аи",
+   "x": 34.4,
+   "y": 23.6,
+   "z": "stranglethorn"
+  },
+  "st_kurzen": {
+   "lx": 3,
+   "ly": 5,
+   "name": "Лагерь Курцена",
+   "x": 44.6,
+   "y": 9.6,
+   "z": "stranglethorn"
+  },
+  "st_lake": {
+   "lx": -3,
+   "ly": 6,
+   "name": "Озеро Назферити",
+   "x": 41.4,
+   "y": 13.2,
+   "z": "stranglethorn"
+  },
+  "st_mamwe": {
+   "lx": 0,
+   "ly": 5,
+   "name": "Руины Зул'Мамбве",
+   "x": 47,
+   "y": 42,
+   "z": "stranglethorn"
+  },
+  "st_mine": {
+   "label": "Рудник",
+   "lx": 0,
+   "ly": -4,
+   "name": "Рудник Торговой компании",
+   "x": 41.6,
+   "y": 43.8,
+   "z": "stranglethorn"
+  },
+  "st_mistvale": {
+   "lx": -5.9,
+   "ly": 0,
+   "name": "Мглистая долина",
+   "x": 33.6,
+   "y": 64.4,
+   "z": "stranglethorn"
+  },
+  "st_mizjah": {
+   "lx": -4.6,
+   "ly": 0,
+   "name": "Руины Мизжа",
+   "x": 36.4,
+   "y": 31.4,
+   "z": "stranglethorn"
+  },
+  "st_moshogg": {
+   "lx": 0,
+   "ly": -4,
+   "name": "Холм Мош'Огг",
+   "x": 50.4,
+   "y": 28,
+   "z": "stranglethorn"
+  },
+  "st_nekmani": {
+   "lx": 0,
+   "ly": -4,
+   "name": "Родник Нек'Мани",
+   "x": 26.2,
+   "y": 61.6,
+   "z": "stranglethorn"
+  },
+  "st_nesing": {
+   "label": "Эрнестуэй",
+   "lx": 3,
+   "ly": 5,
+   "name": "Экспедиция Эрнестуэя",
+   "x": 35.6,
+   "y": 10.8,
+   "z": "stranglethorn"
+  },
+  "st_rebel": {
+   "label": "Повстанцы",
+   "lx": -7.4,
+   "ly": -0.5,
+   "name": "Лагерь Повстанцев",
+   "x": 37.4,
+   "y": 4.2,
+   "z": "stranglethorn"
+  },
+  "st_river": {
+   "lx": -7.6,
+   "ly": -0.8,
+   "name": "Берег реки",
+   "x": 31.6,
+   "y": 8.4,
+   "z": "stranglethorn"
+  },
+  "st_ships": {
+   "lx": 0,
+   "ly": 4,
+   "name": "Корабли Кровавого Паруса",
+   "x": 30.8,
+   "y": 89,
+   "z": "stranglethorn"
+  },
+  "st_stockpile": {
+   "lx": 0,
+   "ly": 4,
+   "name": "Схрон",
+   "x": 49.2,
+   "y": 6.8,
+   "z": "stranglethorn"
+  },
+  "st_tkashi": {
+   "lx": 6,
+   "ly": 6,
+   "name": "Руины Ткаши",
+   "x": 33.4,
+   "y": 16.8,
+   "z": "stranglethorn"
+  },
+  "st_venture": {
+   "label": "Торговая компания",
+   "lx": 6.5,
+   "ly": 0,
+   "name": "Главный лагерь Торговой компании",
+   "x": 45.4,
+   "y": 18.6,
+   "z": "stranglethorn"
+  },
+  "st_vilereef": {
+   "lx": 0,
+   "ly": 4,
+   "name": "Коварный риф",
+   "x": 21.4,
+   "y": 23,
+   "z": "stranglethorn"
+  },
+  "st_wildshore": {
+   "lx": 0,
+   "ly": 4,
+   "name": "Пустынный берег",
+   "x": 30.4,
+   "y": 81.2,
+   "z": "stranglethorn"
+  },
+  "st_zulkunda": {
+   "lx": -5.9,
+   "ly": 0,
+   "name": "Руины Зул'Кунды",
+   "x": 24.2,
+   "y": 10.6,
+   "z": "stranglethorn"
   },
   "stonefield": {
    "label": "Стоунфилд",
@@ -10367,6 +11574,1053 @@
    ],
    "npc": "Доктор Драксельмер",
    "t": "ar_cove"
+  },
+  {
+   "d": "st_nesing",
+   "e": "st_booty",
+   "englishName": "Investigate the Camp",
+   "goals": [],
+   "k": "st_camp",
+   "minLevel": 28,
+   "need": [],
+   "npc": "Кразек",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_nesing",
+   "e": "st_nesing",
+   "englishName": "Welcome to the Jungle",
+   "goals": [],
+   "k": "st_welcome",
+   "minLevel": 28,
+   "need": [],
+   "npc": "Барнил Каменный Кубок",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_river",
+   "e": "st_nesing",
+   "englishName": "Tiger Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_ytiger",
+     "kind": "kill",
+     "label": "Молодой тигр Тернистой долины"
+    }
+   ],
+   "k": "st_tiger1",
+   "minLevel": 28,
+   "need": [
+    "st_welcome"
+   ],
+   "npc": "Ажек Руак",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_venture",
+   "e": "st_nesing",
+   "englishName": "Tiger Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_tiger",
+     "kind": "kill",
+     "label": "Тигр Тернистой долины"
+    }
+   ],
+   "k": "st_tiger2",
+   "minLevel": 28,
+   "need": [
+    "st_tiger1"
+   ],
+   "npc": "Ажек Руак",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_tkashi",
+   "e": "st_nesing",
+   "englishName": "Tiger Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_etiger",
+     "kind": "kill",
+     "label": "Старый тигр Тернистой долины"
+    }
+   ],
+   "k": "st_tiger3",
+   "minLevel": 28,
+   "need": [
+    "st_tiger2"
+   ],
+   "npc": "Ажек Руак",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_tkashi",
+   "e": "st_nesing",
+   "englishName": "Tiger Mastery",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_sindall",
+     "kind": "collect",
+     "label": "Лапа Син'Далла"
+    }
+   ],
+   "k": "st_tiger4",
+   "minLevel": 28,
+   "need": [
+    "st_tiger3"
+   ],
+   "npc": "Ажек Руак",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_lake",
+   "e": "st_nesing",
+   "englishName": "Panther Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_ypanther",
+     "kind": "kill",
+     "label": "Молодая пантера"
+    }
+   ],
+   "k": "st_panther1",
+   "minLevel": 28,
+   "need": [
+    "st_welcome"
+   ],
+   "npc": "Сэр С. Дж. Эрлгедин",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_hills",
+   "e": "st_nesing",
+   "englishName": "Panther Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_panther",
+     "kind": "kill",
+     "label": "Пантера"
+    }
+   ],
+   "k": "st_panther2",
+   "minLevel": 28,
+   "need": [
+    "st_panther1"
+   ],
+   "npc": "Сэр С. Дж. Эрлгедин",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_jungle",
+   "e": "st_nesing",
+   "englishName": "Panther Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_shadowmaw",
+     "kind": "kill",
+     "label": "Тенебрюхая пантера"
+    }
+   ],
+   "k": "st_panther3",
+   "minLevel": 28,
+   "need": [
+    "st_panther2"
+   ],
+   "npc": "Сэр С. Дж. Эрлгедин",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_moshogg",
+   "e": "st_nesing",
+   "englishName": "Panther Mastery",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_bhagthera",
+     "kind": "collect",
+     "label": "Клык Баг'тиры"
+    }
+   ],
+   "k": "st_panther4",
+   "minLevel": 28,
+   "need": [
+    "st_panther3"
+   ],
+   "npc": "Сэр С. Дж. Эрлгедин",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_coast",
+   "e": "st_nesing",
+   "englishName": "Raptor Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_raptor",
+     "kind": "kill",
+     "label": "Ящер Тернистой долины"
+    }
+   ],
+   "k": "st_raptor1",
+   "minLevel": 28,
+   "need": [
+    "st_welcome"
+   ],
+   "npc": "Хеминг Эрнестуэй",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_kalai",
+   "e": "st_nesing",
+   "englishName": "Raptor Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_lashtail",
+     "kind": "kill",
+     "label": "Ящер-кнутохвост"
+    }
+   ],
+   "k": "st_raptor2",
+   "minLevel": 28,
+   "need": [
+    "st_raptor1"
+   ],
+   "npc": "Хеминг Эрнестуэй",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_arena",
+   "e": "st_nesing",
+   "englishName": "Raptor Mastery",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_stalker",
+     "kind": "kill",
+     "label": "Тропический ловец"
+    }
+   ],
+   "k": "st_raptor3",
+   "minLevel": 28,
+   "need": [
+    "st_raptor2"
+   ],
+   "npc": "Хеминг Эрнестуэй",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_arena",
+   "e": "st_nesing",
+   "englishName": "Raptor Mastery",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_tethis",
+     "kind": "collect",
+     "label": "Коготь Тетиса"
+    }
+   ],
+   "k": "st_raptor4",
+   "minLevel": 28,
+   "need": [
+    "st_raptor3"
+   ],
+   "npc": "Хеминг Эрнестуэй",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_jungle",
+   "e": "st_nesing",
+   "englishName": "Big Game Hunter",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_bangalash",
+     "kind": "collect",
+     "label": "Голова Бангалаша"
+    }
+   ],
+   "k": "st_king",
+   "minLevel": 28,
+   "need": [
+    "st_tiger4",
+    "st_panther4",
+    "st_raptor4"
+   ],
+   "npc": "Хеминг Эрнестуэй",
+   "t": "st_nesing"
+  },
+  {
+   "d": "st_rebel",
+   "e": "st_rebel",
+   "englishName": "Supplies to Private Thorsen",
+   "goals": [],
+   "k": "st_supplies",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Кразек",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_rebel",
+   "e": "st_rebel",
+   "englishName": "Jungle Secrets",
+   "goals": [],
+   "k": "st_secrets",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Рядовой Торсен",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_kurzen",
+   "e": "st_rebel",
+   "englishName": "The Second Rebellion",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_fighter",
+     "kind": "kill",
+     "label": "Партизан Курцена"
+    }
+   ],
+   "k": "st_rebellion",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Сержант Йохва",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_stockpile",
+   "e": "st_rebel",
+   "englishName": "Special Forces",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_commando",
+     "kind": "kill",
+     "label": "Коммандо Курцена"
+    },
+    {
+     "count": 6,
+     "enemy": "st_headshrinker",
+     "kind": "kill",
+     "label": "Охотник за головами Курцена"
+    }
+   ],
+   "k": "st_special",
+   "minLevel": 30,
+   "need": [
+    "st_rebellion"
+   ],
+   "npc": "Сержант Йохва",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_stockpile",
+   "e": "st_rebel",
+   "englishName": "Colonel Kurzen",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_kurzen_boss",
+     "kind": "collect",
+     "label": "Голова Курцена"
+    },
+    {
+     "count": 6,
+     "enemy": "st_guard",
+     "kind": "kill",
+     "label": "Гвардеец Курцена"
+    },
+    {
+     "count": 4,
+     "enemy": "st_subchief",
+     "kind": "kill",
+     "label": "Помощник Курцена"
+    }
+   ],
+   "k": "st_kurzenhead",
+   "minLevel": 30,
+   "need": [
+    "st_special"
+   ],
+   "npc": "Лейтенант Дорен",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_kurzen",
+   "e": "st_kurzen",
+   "englishName": "Bookie Herod",
+   "goals": [],
+   "k": "st_herod",
+   "minLevel": 30,
+   "need": [
+    "st_secrets"
+   ],
+   "npc": "Лейтенант Дорен",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_stockpile",
+   "e": "st_stockpile",
+   "englishName": "The Hidden Key",
+   "goals": [],
+   "k": "st_key",
+   "minLevel": 30,
+   "need": [
+    "st_herod"
+   ],
+   "npc": "Записи букмекера Герода",
+   "t": "st_kurzen"
+  },
+  {
+   "d": "st_rebel",
+   "e": "st_rebel",
+   "englishName": "The Spy Revealed!",
+   "goals": [],
+   "k": "st_spy",
+   "minLevel": 30,
+   "need": [
+    "st_key"
+   ],
+   "npc": "Сейф букмекера Герода",
+   "t": "st_stockpile"
+  },
+  {
+   "d": "st_rebel",
+   "e": "st_rebel",
+   "englishName": "Patrol Schedules",
+   "goals": [],
+   "k": "st_patrol",
+   "minLevel": 30,
+   "need": [
+    "st_spy"
+   ],
+   "npc": "Лейтенант Дорен",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_rebel",
+   "e": "st_rebel",
+   "englishName": "Report to Doren",
+   "goals": [],
+   "k": "st_report",
+   "minLevel": 30,
+   "need": [
+    "st_patrol"
+   ],
+   "npc": "Капрал Сетман",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_zulkunda",
+   "e": "st_rebel",
+   "englishName": "Kurzen's Mystery",
+   "gather": {
+    "count": 4,
+    "originalCount": 4
+   },
+   "goals": [],
+   "k": "st_tablets",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Брат Нимез",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_baliamah",
+   "e": "st_rebel",
+   "englishName": "Troll Witchery",
+   "goals": [
+    {
+     "count": 4,
+     "enemy": "st_mystic",
+     "kind": "collect",
+     "label": "Фетиш Дробителей Черепов"
+    }
+   ],
+   "k": "st_witchery",
+   "minLevel": 30,
+   "need": [
+    "st_tablets"
+   ],
+   "npc": "Брат Нимез",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_moshogg",
+   "e": "st_rebel",
+   "englishName": "Mai'Zoth",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_maizoth",
+     "kind": "collect",
+     "label": "Око разума"
+    }
+   ],
+   "k": "st_mind",
+   "minLevel": 30,
+   "need": [
+    "st_witchery"
+   ],
+   "npc": "Брат Нимез",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_booty",
+   "e": "st_booty",
+   "englishName": "Krazek's Cookery",
+   "goals": [],
+   "k": "st_pot",
+   "minLevel": 32,
+   "need": [],
+   "npc": "Капрал Калеб",
+   "t": "st_rebel"
+  },
+  {
+   "d": "st_zulkunda",
+   "e": "st_booty",
+   "englishName": "Bloodscalp Ears",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_scout",
+     "kind": "collect",
+     "label": "Ухо тролля из клана Кровавого Скальпа"
+    }
+   ],
+   "k": "st_ears",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Кебок",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_mamwe",
+   "e": "st_booty",
+   "englishName": "Skullsplitter Tusks",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_skullhunter",
+     "kind": "collect",
+     "label": "Клык тролля из клана Дробителей Черепов"
+    }
+   ],
+   "k": "st_tusks",
+   "minLevel": 37,
+   "need": [
+    "st_ears"
+   ],
+   "npc": "Кебок",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_venture",
+   "e": "st_booty",
+   "englishName": "Hostile Takeover",
+   "goals": [
+    {
+     "count": 8,
+     "enemy": "st_geologist",
+     "kind": "collect",
+     "label": "Упавший кристалл"
+    }
+   ],
+   "k": "st_takeover",
+   "minLevel": 31,
+   "need": [],
+   "npc": "Кебок",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_river",
+   "e": "st_booty",
+   "englishName": "Supply and Demand",
+   "goals": [
+    {
+     "count": 2,
+     "enemy": "st_croc",
+     "kind": "collect",
+     "label": "Большая шкура речного кроколиска"
+    }
+   ],
+   "k": "st_hides1",
+   "minLevel": 26,
+   "need": [],
+   "npc": "Дриззлик",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_lake",
+   "e": "st_booty",
+   "englishName": "Some Assembly Required",
+   "goals": [
+    {
+     "count": 5,
+     "enemy": "st_snapjaw",
+     "kind": "collect",
+     "label": "Шкура кроколиска-хрустогрыза"
+    }
+   ],
+   "k": "st_hides2",
+   "minLevel": 31,
+   "need": [
+    "st_hides1"
+   ],
+   "npc": "Дриззлик",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_mizjah",
+   "e": "st_booty",
+   "englishName": "Excelsior",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_oldcroc",
+     "kind": "collect",
+     "label": "Шкура старого кроколиска"
+    }
+   ],
+   "k": "st_hides3",
+   "minLevel": 31,
+   "need": [
+    "st_hides2"
+   ],
+   "npc": "Дриззлик",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_coast",
+   "e": "st_booty",
+   "englishName": "Singing Blue Shards",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_basilisk",
+     "kind": "collect",
+     "label": "Осколок Поющего кристалла"
+    }
+   ],
+   "k": "st_shards",
+   "minLevel": 30,
+   "need": [],
+   "npc": "Шиззи Пуззырикс",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_mine",
+   "e": "st_booty",
+   "englishName": "Venture Company Mining",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_miner",
+     "kind": "collect",
+     "label": "Синий Поющий кристалл"
+    }
+   ],
+   "k": "st_mining",
+   "minLevel": 30,
+   "need": [
+    "st_shards"
+   ],
+   "npc": "Шиззи Пуззырикс",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_booty",
+   "e": "st_booty",
+   "englishName": "The Haunted Isle",
+   "goals": [],
+   "k": "st_haunted",
+   "minLevel": 32,
+   "need": [],
+   "npc": "Кразек",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_vilereef",
+   "e": "st_booty",
+   "englishName": "The Stone of the Tides",
+   "goals": [],
+   "k": "st_tidestone",
+   "minLevel": 32,
+   "need": [
+    "st_haunted"
+   ],
+   "npc": "Барон Ревилгаз",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_vilereef",
+   "e": "st_booty",
+   "englishName": "Water Elementals",
+   "goals": [
+    {
+     "count": 6,
+     "enemy": "st_water",
+     "kind": "collect",
+     "label": "Браслеты элементаля воды"
+    }
+   ],
+   "k": "st_bracers",
+   "minLevel": 32,
+   "need": [
+    "st_tidestone"
+   ],
+   "npc": "Барон Ревилгаз",
+   "t": "st_booty"
+  },
+  {
+   "d": "al_dalaran",
+   "e": "al_dalaran",
+   "englishName": "Magical Analysis",
+   "goals": [],
+   "k": "st_analysis",
+   "minLevel": 32,
+   "need": [
+    "st_bracers"
+   ],
+   "npc": "Барон Ревилгаз",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_booty",
+   "e": "st_booty",
+   "englishName": "Ansirem's Key",
+   "goals": [],
+   "k": "st_anskey",
+   "minLevel": 32,
+   "need": [
+    "st_analysis"
+   ],
+   "npc": "Верховный маг Ансарем Руноплет",
+   "t": "al_dalaran"
+  },
+  {
+   "d": "st_bloodsail",
+   "e": "st_booty",
+   "englishName": "\"Pretty Boy\" Duncan",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_duncan",
+     "kind": "collect",
+     "label": "Меч Кателины"
+    }
+   ],
+   "k": "st_duncan_q",
+   "minLevel": 32,
+   "need": [
+    "st_anskey"
+   ],
+   "npc": "Кателина Клинок",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_vilereef",
+   "e": "st_booty",
+   "englishName": "The Curse of the Tides",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_gazban",
+     "kind": "collect",
+     "label": "Камень Приливов"
+    }
+   ],
+   "k": "st_tides",
+   "minLevel": 32,
+   "need": [
+    "st_duncan_q"
+   ],
+   "npc": "Кателина Клинок",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_bloodsail",
+   "e": "st_bloodsail",
+   "englishName": "The Bloodsail Buccaneers",
+   "goals": [],
+   "k": "st_buccaneers1",
+   "minLevel": 37,
+   "need": [],
+   "npc": "Первый помощник Кразз",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_booty",
+   "e": "st_booty",
+   "englishName": "The Bloodsail Buccaneers",
+   "goals": [],
+   "k": "st_buccaneers2",
+   "minLevel": 37,
+   "need": [
+    "st_buccaneers1"
+   ],
+   "npc": "Переписка Кровавого Паруса",
+   "t": "st_bloodsail"
+  },
+  {
+   "d": "st_booty",
+   "e": "st_booty",
+   "englishName": "The Bloodsail Buccaneers",
+   "goals": [],
+   "k": "st_buccaneers3",
+   "minLevel": 37,
+   "need": [
+    "st_buccaneers2"
+   ],
+   "npc": "Первый помощник Кразз",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_ships",
+   "e": "st_booty",
+   "englishName": "The Bloodsail Buccaneers",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_stillwater",
+     "kind": "kill",
+     "label": "Капитан Штиллец"
+    },
+    {
+     "count": 1,
+     "enemy": "st_keelhaul",
+     "kind": "kill",
+     "label": "Капитан Кильватель"
+    },
+    {
+     "count": 1,
+     "enemy": "st_firallon",
+     "kind": "kill",
+     "label": "Командир флота Фираллон"
+    }
+   ],
+   "k": "st_buccaneers5",
+   "minLevel": 37,
+   "need": [
+    "st_buccaneers3"
+   ],
+   "npc": "Командир флота Морской Рог",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_bloodsail",
+   "e": "st_booty",
+   "englishName": "Up to Snuff",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_raider",
+     "kind": "collect",
+     "label": "Понюшка"
+    }
+   ],
+   "k": "st_snuff",
+   "minLevel": 37,
+   "need": [
+    "st_buccaneers1"
+   ],
+   "npc": "Диг",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_wildshore",
+   "e": "st_booty",
+   "englishName": "Keep An Eye Out",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_swash",
+     "kind": "collect",
+     "label": "Глаз Диззи"
+    }
+   ],
+   "k": "st_eye",
+   "minLevel": 37,
+   "need": [
+    "st_buccaneers1"
+   ],
+   "npc": "Одноглазый Диззи",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_mistvale",
+   "e": "st_booty",
+   "englishName": "Scaring Shaky",
+   "goals": [
+    {
+     "count": 5,
+     "enemy": "st_gorilla",
+     "kind": "collect",
+     "label": "Потроха гориллы из Мглистой долины"
+    }
+   ],
+   "k": "st_shaky1",
+   "minLevel": 30,
+   "need": [],
+   "npc": "\"Морской волк\" Маккинли",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_booty",
+   "e": "st_booty",
+   "englishName": "Return to MacKinley",
+   "goals": [],
+   "k": "st_shaky2",
+   "minLevel": 30,
+   "need": [
+    "st_shaky1"
+   ],
+   "npc": "Филипп \"Трусишка\"",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_jubuwal",
+   "e": "st_booty",
+   "englishName": "Voodoo Dues",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_maury",
+     "kind": "collect",
+     "label": "Деревянная нога Моури"
+    },
+    {
+     "count": 1,
+     "enemy": "st_jonjon",
+     "kind": "collect",
+     "label": "Золотая подзорная труба Джон-Джона"
+    },
+    {
+     "count": 1,
+     "enemy": "st_chucky",
+     "kind": "collect",
+     "label": "Огромное кольцо Чаки"
+    }
+   ],
+   "k": "st_voodoo",
+   "minLevel": 30,
+   "need": [
+    "st_shaky2"
+   ],
+   "npc": "\"Морской волк\" Маккинли",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_moshogg",
+   "e": "st_booty",
+   "englishName": "Cracking Maury's Foot",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_lord",
+     "kind": "collect",
+     "label": "Ключ Моури"
+    }
+   ],
+   "k": "st_foot",
+   "minLevel": 30,
+   "need": [
+    "st_voodoo"
+   ],
+   "npc": "\"Морской волк\" Маккинли",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_aboraz",
+   "e": "st_booty",
+   "englishName": "Zanzil's Secret",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_zombie",
+     "kind": "collect",
+     "label": "Смесь Занзила"
+    }
+   ],
+   "k": "st_zanzil",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Шиззи Пуззырикс",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_nekmani",
+   "e": "st_booty",
+   "englishName": "Akiris by the Bundle",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "st_naga",
+     "kind": "collect",
+     "label": "Стебли акириса"
+    }
+   ],
+   "k": "st_akiris",
+   "minLevel": 38,
+   "need": [],
+   "npc": "Капер Блоудс",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_crystal",
+   "e": "st_booty",
+   "englishName": "The Captain's Chest",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "st_gorlash",
+     "kind": "collect",
+     "label": "Сундук Шмотта"
+    }
+   ],
+   "k": "st_chest",
+   "minLevel": 35,
+   "need": [],
+   "npc": "Капитан Гекельбери Смоттс",
+   "t": "st_booty"
+  },
+  {
+   "d": "st_booty",
+   "e": "st_booty",
+   "englishName": "Sunken Treasure",
+   "goals": [],
+   "k": "st_elven4",
+   "minLevel": 35,
+   "need": [
+    "ar_treasure3"
+   ],
+   "npc": "Мураш О'Брин",
+   "t": "ar_cove"
+  },
+  {
+   "d": "ar_cove",
+   "e": "ar_cove",
+   "englishName": "Sunken Treasure",
+   "goals": [],
+   "k": "st_elven5",
+   "minLevel": 35,
+   "need": [
+    "st_elven4"
+   ],
+   "npc": "Командир флота Морской Рог",
+   "t": "st_booty"
   }
  ],
  "roads": [
@@ -12113,6 +14367,28 @@
    ]
   ],
   [
+   "dw_cross",
+   "dw_stranglethorn",
+   [
+    [
+     44.4,
+     70
+    ],
+    [
+     44.6,
+     76
+    ],
+    [
+     45.1,
+     81
+    ],
+    [
+     44.9,
+     85
+    ]
+   ]
+  ],
+  [
    "wt_inn",
    "wt_wreck",
    []
@@ -13177,6 +15453,642 @@
      86
     ]
    ]
+  ],
+  [
+   "st_duskwood",
+   "st_rebel",
+   [
+    [
+     39.8,
+     4.5
+    ],
+    [
+     39.2,
+     6
+    ]
+   ]
+  ],
+  [
+   "st_duskwood",
+   "st_kurzen",
+   [
+    [
+     39.8,
+     4.5
+    ],
+    [
+     39.2,
+     6.4
+    ],
+    [
+     39.8,
+     9
+    ],
+    [
+     42,
+     9.4
+    ]
+   ]
+  ],
+  [
+   "st_kurzen",
+   "st_stockpile",
+   [
+    [
+     46.6,
+     8.6
+    ]
+   ]
+  ],
+  [
+   "st_duskwood",
+   "st_nesing",
+   [
+    [
+     39.8,
+     4.5
+    ],
+    [
+     39.2,
+     6.4
+    ],
+    [
+     39.8,
+     9
+    ],
+    [
+     39.2,
+     10.4
+    ],
+    [
+     38.3,
+     12.6
+    ]
+   ]
+  ],
+  [
+   "st_nesing",
+   "st_river",
+   [
+    [
+     33.6,
+     9.8
+    ]
+   ]
+  ],
+  [
+   "st_kurzen",
+   "st_lake",
+   [
+    [
+     42.6,
+     11.4
+    ]
+   ]
+  ],
+  [
+   "st_lake",
+   "st_venture",
+   [
+    [
+     43.2,
+     15
+    ]
+   ]
+  ],
+  [
+   "st_nesing",
+   "st_tkashi",
+   [
+    [
+     35.4,
+     15.4
+    ],
+    [
+     35.4,
+     16.6
+    ]
+   ]
+  ],
+  [
+   "st_tkashi",
+   "st_hills",
+   [
+    [
+     31.4,
+     14.8
+    ]
+   ]
+  ],
+  [
+   "st_hills",
+   "st_zulkunda",
+   [
+    [
+     27,
+     11.6
+    ]
+   ]
+  ],
+  [
+   "st_hills",
+   "st_coast",
+   [
+    [
+     28,
+     15.4
+    ]
+   ]
+  ],
+  [
+   "st_tkashi",
+   "st_ballal",
+   [
+    [
+     32,
+     18.8
+    ]
+   ]
+  ],
+  [
+   "st_ballal",
+   "st_vilereef",
+   [
+    [
+     27,
+     20.8
+    ],
+    [
+     24,
+     22
+    ]
+   ]
+  ],
+  [
+   "st_nesing",
+   "st_kalai",
+   [
+    [
+     38.3,
+     12.6
+    ],
+    [
+     36.4,
+     14
+    ],
+    [
+     35.4,
+     15.4
+    ],
+    [
+     35.7,
+     18
+    ],
+    [
+     36.6,
+     19.6
+    ],
+    [
+     37,
+     21.8
+    ],
+    [
+     36.2,
+     23
+    ]
+   ]
+  ],
+  [
+   "st_kalai",
+   "st_mizjah",
+   [
+    [
+     37,
+     25.6
+    ],
+    [
+     36.8,
+     27.8
+    ]
+   ]
+  ],
+  [
+   "st_nesing",
+   "st_baliamah",
+   [
+    [
+     38.3,
+     12.6
+    ],
+    [
+     36.4,
+     14
+    ],
+    [
+     35.4,
+     15.4
+    ],
+    [
+     35.7,
+     18
+    ],
+    [
+     36.6,
+     19.6
+    ],
+    [
+     37,
+     21.8
+    ],
+    [
+     38.4,
+     23.5
+    ],
+    [
+     40.9,
+     23.4
+    ],
+    [
+     42.6,
+     24.2
+    ],
+    [
+     43.9,
+     26.4
+    ],
+    [
+     43.9,
+     29.4
+    ],
+    [
+     41.4,
+     30.4
+    ],
+    [
+     40.7,
+     32
+    ]
+   ]
+  ],
+  [
+   "st_kalai",
+   "st_baliamah",
+   [
+    [
+     37,
+     21.8
+    ],
+    [
+     38.4,
+     23.5
+    ],
+    [
+     40.9,
+     23.4
+    ],
+    [
+     42.6,
+     24.2
+    ],
+    [
+     43.9,
+     26.4
+    ],
+    [
+     43.9,
+     29.4
+    ],
+    [
+     41.4,
+     30.4
+    ],
+    [
+     40.7,
+     32
+    ]
+   ]
+  ],
+  [
+   "st_baliamah",
+   "st_moshogg",
+   [
+    [
+     45.4,
+     32.4
+    ],
+    [
+     48,
+     30
+    ]
+   ]
+  ],
+  [
+   "st_venture",
+   "st_moshogg",
+   [
+    [
+     47.4,
+     22.6
+    ],
+    [
+     49.2,
+     25.4
+    ]
+   ]
+  ],
+  [
+   "st_baliamah",
+   "st_jungle",
+   [
+    [
+     40.7,
+     35.4
+    ]
+   ]
+  ],
+  [
+   "st_baliamah",
+   "st_mamwe",
+   [
+    [
+     44.4,
+     37
+    ],
+    [
+     45.8,
+     39.4
+    ]
+   ]
+  ],
+  [
+   "st_baliamah",
+   "st_mine",
+   [
+    [
+     40.7,
+     35.4
+    ],
+    [
+     40.6,
+     37.6
+    ],
+    [
+     39.4,
+     39.6
+    ],
+    [
+     38.6,
+     42
+    ],
+    [
+     40,
+     43
+    ]
+   ]
+  ],
+  [
+   "st_baliamah",
+   "st_jubuwal",
+   [
+    [
+     40.7,
+     35.4
+    ],
+    [
+     40.6,
+     37.6
+    ],
+    [
+     39.4,
+     39.6
+    ],
+    [
+     38.6,
+     42
+    ],
+    [
+     38.2,
+     44.4
+    ],
+    [
+     37.6,
+     47
+    ],
+    [
+     37,
+     48.6
+    ],
+    [
+     34.9,
+     49.2
+    ],
+    [
+     33.9,
+     50.6
+    ]
+   ]
+  ],
+  [
+   "st_baliamah",
+   "st_arena",
+   [
+    [
+     40.7,
+     35.4
+    ],
+    [
+     40.6,
+     37.6
+    ],
+    [
+     39.4,
+     39.6
+    ],
+    [
+     38.6,
+     42
+    ],
+    [
+     38.2,
+     44.4
+    ],
+    [
+     37.6,
+     47
+    ],
+    [
+     37,
+     48.6
+    ],
+    [
+     34.9,
+     49.2
+    ],
+    [
+     33.4,
+     49.8
+    ],
+    [
+     32.2,
+     49.4
+    ]
+   ]
+  ],
+  [
+   "st_jubuwal",
+   "st_aboraz",
+   [
+    [
+     33.9,
+     50.6
+    ],
+    [
+     33.5,
+     53
+    ],
+    [
+     33.4,
+     57.4
+    ],
+    [
+     35.6,
+     57
+    ],
+    [
+     37.8,
+     57.4
+    ]
+   ]
+  ],
+  [
+   "st_jubuwal",
+   "st_mistvale",
+   [
+    [
+     33.9,
+     50.6
+    ],
+    [
+     33.5,
+     53
+    ],
+    [
+     33.4,
+     57.4
+    ],
+    [
+     32.2,
+     60
+    ],
+    [
+     31.2,
+     62
+    ]
+   ]
+  ],
+  [
+   "st_mistvale",
+   "st_crystal",
+   [
+    [
+     35,
+     67
+    ]
+   ]
+  ],
+  [
+   "st_mistvale",
+   "st_nekmani",
+   [
+    [
+     31.2,
+     62
+    ],
+    [
+     29.4,
+     60
+    ],
+    [
+     28,
+     60.4
+    ]
+   ]
+  ],
+  [
+   "st_mistvale",
+   "st_booty",
+   [
+    [
+     31.2,
+     62
+    ],
+    [
+     30.5,
+     64.6
+    ],
+    [
+     30.8,
+     67.4
+    ],
+    [
+     31.1,
+     70.4
+    ],
+    [
+     30.8,
+     72
+    ],
+    [
+     29.4,
+     73
+    ],
+    [
+     28,
+     75
+    ]
+   ]
+  ],
+  [
+   "st_mistvale",
+   "st_bloodsail",
+   [
+    [
+     31.2,
+     62
+    ],
+    [
+     30.5,
+     64.6
+    ],
+    [
+     30.8,
+     67.4
+    ],
+    [
+     29.4,
+     69
+    ]
+   ]
+  ],
+  [
+   "st_booty",
+   "st_wildshore",
+   [
+    [
+     28.4,
+     78.4
+    ]
+   ]
+  ],
+  [
+   "st_wildshore",
+   "st_ships",
+   [
+    [
+     30.4,
+     85
+    ]
+   ]
   ]
  ],
  "zoneKeys": [
@@ -13189,7 +16101,8 @@
   "tirisfal",
   "hillsbrad",
   "alterac",
-  "arathi"
+  "arathi",
+  "stranglethorn"
  ],
  "zoneOrder": [
   "elwynn",
@@ -13201,7 +16114,8 @@
   "tirisfal",
   "hillsbrad",
   "alterac",
-  "arathi"
+  "arathi",
+  "stranglethorn"
  ],
  "zones": {
   "alterac": {
@@ -13321,6 +16235,23 @@
    "wm": [
     61,
     71
+   ]
+  },
+  "stranglethorn": {
+   "box": [
+    18.33,
+    79.41,
+    54.39,
+    18.13
+   ],
+   "entry": "st_duskwood",
+   "lv": "30–45",
+   "name": "Тернистая долина",
+   "short": "Долина",
+   "side": "contested",
+   "wm": [
+    45.5,
+    88.5
    ]
   },
   "tirisfal": {

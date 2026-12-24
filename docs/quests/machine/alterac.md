@@ -37,8 +37,8 @@
 | Letter to Stormpike (514) | 34 | не нужен | — | сдаётся в Стальгорне — беготня по столице |
 | Crushridge Bounty (500) | 36 | в игре | `al_bounty` |  |
 | Noble Deaths (512) | 36 | в игре | `al_rings` |  |
-| Ansirem's Key (603) | 37 | позже | — | цепочка из Тернистой долины |
-| Magical Analysis (602) | 37 | позже | — | Тернистая долина (Пиратская Бухта) |
+| Ansirem's Key (603) | 37 | в игре | `st_anskey` |  |
+| Magical Analysis (602) | 37 | в игре | `st_analysis` |  |
 | Assassin's Contract (quest) (522) | 38 | в игре | `al_contract` |  |
 | Preserving Knowledge (540) | 38 | в игре | `al_tomes` |  |
 | Return to Milton (542) | 38 | не нужен | — | сдаётся в Штормграде — беготня по столице |
@@ -61,4 +61,4 @@
 | Khadgar (quest) (9829) | 70 | не нужен | — | после Classic 1.12 (Burning Crusade или Season of Discovery) |
 | The New Directive (9860) | 70 | не нужен | — | после Classic 1.12 (Burning Crusade или Season of Discovery) |
 
-Итого: классовый (D24) 1, не нужен 26, в игре 10, позже 2.
+Итого: классовый (D24) 1, не нужен 26, в игре 12.

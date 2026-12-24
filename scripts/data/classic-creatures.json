@@ -757,6 +757,219 @@
    "entry": 212,
    "basis": "name"
   },
+  "st_bangalash": {
+   "entry": 731,
+   "basis": "named"
+  },
+  "st_basilisk": {
+   "entry": 689,
+   "basis": "name"
+  },
+  "st_berserker": {
+   "entry": 597,
+   "basis": "name"
+  },
+  "st_bhagthera": {
+   "entry": 728,
+   "basis": "named"
+  },
+  "st_chucky": {
+   "entry": 2537,
+   "basis": "named"
+  },
+  "st_commando": {
+   "entry": 938,
+   "basis": "quest",
+   "quest": 574
+  },
+  "st_croc": {
+   "entry": 1150,
+   "basis": "name"
+  },
+  "st_duncan": {
+   "entry": 2545,
+   "basis": "named"
+  },
+  "st_etiger": {
+   "entry": 1085,
+   "basis": "quest",
+   "quest": 187
+  },
+  "st_fighter": {
+   "entry": 937,
+   "basis": "quest",
+   "quest": 203
+  },
+  "st_firallon": {
+   "entry": 2546,
+   "basis": "quest",
+   "quest": 608
+  },
+  "st_gazban": {
+   "entry": 2624,
+   "basis": "named"
+  },
+  "st_geologist": {
+   "entry": 1096,
+   "basis": "name"
+  },
+  "st_gorilla": {
+   "entry": 1557,
+   "basis": "name"
+  },
+  "st_gorlash": {
+   "entry": 1492,
+   "basis": "named"
+  },
+  "st_guard": {
+   "entry": 939,
+   "basis": "quest",
+   "quest": 202
+  },
+  "st_headshrinker": {
+   "entry": 941,
+   "basis": "quest",
+   "quest": 574
+  },
+  "st_jonjon": {
+   "entry": 2536,
+   "basis": "named"
+  },
+  "st_keelhaul": {
+   "entry": 2548,
+   "basis": "quest",
+   "quest": 608
+  },
+  "st_kurzen_boss": {
+   "entry": 813,
+   "basis": "named"
+  },
+  "st_lashtail": {
+   "entry": 686,
+   "basis": "quest",
+   "quest": 195
+  },
+  "st_lord": {
+   "entry": 680,
+   "basis": "name"
+  },
+  "st_maizoth": {
+   "entry": 818,
+   "basis": "named"
+  },
+  "st_mauler": {
+   "entry": 678,
+   "basis": "name"
+  },
+  "st_maury": {
+   "entry": 2535,
+   "basis": "named"
+  },
+  "st_miner": {
+   "entry": 674,
+   "basis": "name"
+  },
+  "st_mystic": {
+   "entry": 780,
+   "basis": "name"
+  },
+  "st_naga": {
+   "entry": 1907,
+   "basis": "name"
+  },
+  "st_oldcroc": {
+   "entry": 2635,
+   "basis": "name"
+  },
+  "st_panther": {
+   "entry": 736,
+   "basis": "quest",
+   "quest": 191
+  },
+  "st_raider": {
+   "entry": 1561,
+   "basis": "name"
+  },
+  "st_raptor": {
+   "entry": 685,
+   "basis": "quest",
+   "quest": 194
+  },
+  "st_scout": {
+   "entry": 588,
+   "basis": "name"
+  },
+  "st_shadowmaw": {
+   "entry": 684,
+   "basis": "quest",
+   "quest": 192
+  },
+  "st_sindall": {
+   "entry": 729,
+   "basis": "named"
+  },
+  "st_skullhunter": {
+   "entry": 669,
+   "basis": "name"
+  },
+  "st_skullwar": {
+   "entry": 667,
+   "basis": "name"
+  },
+  "st_snapjaw": {
+   "entry": 1152,
+   "basis": "name"
+  },
+  "st_splitpanther": {
+   "entry": 756,
+   "basis": "name"
+  },
+  "st_stalker": {
+   "entry": 687,
+   "basis": "quest",
+   "quest": 196
+  },
+  "st_stillwater": {
+   "entry": 2550,
+   "basis": "quest",
+   "quest": 608
+  },
+  "st_subchief": {
+   "entry": 978,
+   "basis": "quest",
+   "quest": 202
+  },
+  "st_swash": {
+   "entry": 1563,
+   "basis": "name"
+  },
+  "st_tethis": {
+   "entry": 730,
+   "basis": "named"
+  },
+  "st_tiger": {
+   "entry": 682,
+   "basis": "quest",
+   "quest": 186
+  },
+  "st_water": {
+   "entry": 691,
+   "basis": "name"
+  },
+  "st_ypanther": {
+   "entry": 683,
+   "basis": "quest",
+   "quest": 190
+  },
+  "st_ytiger": {
+   "entry": 681,
+   "basis": "quest",
+   "quest": 185
+  },
+  "st_zombie": {
+   "entry": 1488,
+   "basis": "name"
+  },
   "stalvan": {
    "entry": 315,
    "basis": "named"
