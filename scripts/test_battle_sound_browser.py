@@ -52,13 +52,18 @@ try:
         city, _ = place(pg, 'stormwind', 'day'); assert abs(city['v'] - tune['v'] * .7) < .01, ('quieter in a fight', tune, city); print('ok Elwynn by day; the training ground is Stormwind, quieter')
         pg.locator('[data-speed="2"]').click(); pg.wait_for_timeout(35000)
         units = pg.evaluate("()=>{const k=w=>w&&w.kind+(w.type==='twoHand'?'2h':'');return __st.heroes.map(h=>({main:k(h.classic.main),off:k(h.classic.off),ranged:h.classic.shoots&&h.classic.ranged&&h.classic.ranged.kind,cls:h.cls})).concat(__st.enemies.map(e=>({key:e.key})))}")
-        heard = {NAME[x] for x in pg.evaluate('()=>__blows') if x in NAME}; may, must = set(), {}
+        may, must = set(), {}
         for u in units:
             hold = FOES.get(u['key'], {}) if 'key' in u else u; kinds = [k for k in (hold.get('main'), hold.get('off')) if k]; kinds = [k if k in T['weapons'] else k.replace('2h', '') for k in kinds if k != 'shield'] or ['fist']
             for k in kinds + ['fist']: may |= {f for ids in T['weapons'][k].values() for f in ids}
             if u.get('ranged'): must[u['cls']] = set(T['shots']['gun' if u['ranged'] == 'gun' else 'bow']['fire'])
             elif u.get('cls') != 'priest': must[u.get('key') or u['cls']] = {f for k in kinds for f in T['weapons'][k]['swing']}
         may |= {f for w in ('bow', 'gun') for ids in T['shots'][w].values() for f in ids} | {f for ids in T['shots']['wand'].values() for f in ids}
+        def listen(): return {NAME[x] for x in pg.evaluate('()=>__blows') if x in NAME}
+        heard = listen()
+        for _ in range(45):  # a hunter shoots two or three times a minute and a full mix drops blows: listen on, up to 90 s more, until everybody was heard
+            if all(v & heard for v in must.values()): break
+            pg.wait_for_timeout(2000); heard = listen()
         assert heard and heard - SHARED <= may, ('a weapon nobody holds', heard - may, units); missing = [k for k, v in must.items() if not v & heard]; assert not missing, ('no swing heard', missing, units)
         flesh = {f for w in T['weapons'].values() for e in ('flesh', 'fleshCrit') for f in w[e]}; assert heard & flesh, 'blows land'
         print('ok', len(heard), 'weapon files heard from', [u.get('key') or (u['cls'], u['main'], u['off'], u['ranged']) for u in units])
