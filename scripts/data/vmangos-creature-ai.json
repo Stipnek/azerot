@@ -1468,6 +1468,14 @@
    "events": [],
    "weapon": true
   },
+  "299": {
+   "name": "Young Wolf",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": []
+  },
   "300": {
    "name": "Zzarc' Vul",
    "unitClass": 1,

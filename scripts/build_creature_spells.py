@@ -51,6 +51,7 @@ CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
 QUEST_FIGHTS = ROOT / 'src' / 'generated' / 'quest-fights.json'
 QUEST_DATA = ROOT / 'src' / 'generated' / 'quest-data.json'
 DAILY_FIGHTS = ROOT / 'src/scripts/script-05/190-zones-westfall-redridge.js'
+AMBUSH = ROOT / 'src/scripts/script-06/300-ambush-quest-state-xp.js'
 DUNGEON_FIGHTS = ROOT / 'src' / 'scripts' / 'script-05' / '030-enemies-encounters.js'  # the rooms of the dungeons (no quest place): ENCOUNTERS of type dungeon
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19): every quest zone; the dungeon rooms go with them.
@@ -232,13 +233,22 @@ def daily_enemies():
     return keys
 
 
+def ambush_enemies():
+    """Enemy keys of the road ambushes with their own lists (script-06/300 ambushFoes); the other zones take them from their quests."""
+    row = re.search(r'const pools = own \|\| (.*)', AMBUSH.read_text(encoding='utf-8'))
+    keys = {k for pool in re.findall(r'\[([^\]]*)\]', row[1]) for k in re.findall(r"'(\w+)'", pool)} if row else set()
+    if not keys:
+        raise SystemExit(f'{AMBUSH.relative_to(ROOT)}: ambush lists not read')
+    return keys
+
+
 def zone_enemies():
     """Enemy keys of the quests whose place is in ZONES — the fight (quest-fights.json), the goals (script-06/030 prepareQuestEnemies puts
-    them into the fight), escort waves and gather guards (quest-data.json) — and of the dungeon rooms and daily fights, training enemy excluded."""
+    them into the fight), escort waves and gather guards (quest-data.json) — and of the dungeon rooms, daily fights and road ambushes, training enemy excluded."""
     fights = json.loads(QUEST_FIGHTS.read_text(encoding='utf-8'))['fights']
     data = json.loads(QUEST_DATA.read_text(encoding='utf-8'))
     places, quests = data['places'], data['quests']
-    keys = dungeon_enemies() | daily_enemies()
+    keys = dungeon_enemies() | daily_enemies() | ambush_enemies()
     for k, v in quests.items():
         q = v.get('quest', {})
         if places.get(q.get('d') or q.get('t'), {}).get('z') not in ZONES:

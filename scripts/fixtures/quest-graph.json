@@ -24,7 +24,7 @@
    "minLevel": 1,
    "goals": [
     {
-     "enemy": "timberWolf",
+     "enemy": "ef_wolf",
      "count": 8
     }
    ]
