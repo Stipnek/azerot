@@ -4,7 +4,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-24, night)
 
-- **The interface in one WoW Classic 1.12 look is finished on branch `claude/fervent-euler-i1qxuf` and not merged** (PLAN «Сейчас» item 0, parts 1–9; rule 16). It waits for the owner's word to open the pull requests; the branch is larger than 1500 lines, so it goes in parts (PLAN rule 3). Game rules, ids and save keys are unchanged. New save fields: `hero.gender`, `hero.look` (`'female-2'`), `speed`; old saves open as before.
+- **The interface in one WoW Classic 1.12 look is PR #211** (PLAN «Сейчас» item 0, parts 1–9; rule 16). The owner approved merging it as one pull request (2026-12-24). It was reviewed first: 15 findings fixed, small leftovers are PLAN Х44. Game rules, ids and save keys are unchanged. New save fields: `hero.gender`, `hero.look` (`'female-2'`), `speed`; old saves open as before.
 - What a new session must know:
   - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](source-map.md).
   - The dark stone of all windows (`--ui-wall`, `scripts/build_window_stone.py`) is approved by the owner in this tone: do not change it.
@@ -22,7 +22,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. The interface: open the pull requests after the owner's word, merge after the second «да» and green CI. Later the findings of the night report: enemy damage in the log and banner (Б2, Б4), «Герой» shows the old strength, agility and intellect (Б3), new skills are not shown at 10 (Б5), melee damage of enemies from VMaNGOS (Г1).
+2. The interface: check that PR #211 is merged and the site shows it; small leftovers are PLAN Х44. Later the findings of the night report: enemy damage in the log and banner (Б2, Б4), «Герой» shows the old strength, agility and intellect (Б3), new skills are not shown at 10 (Б5), melee damage of enemies from VMaNGOS (Г1).
 3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
 4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
 

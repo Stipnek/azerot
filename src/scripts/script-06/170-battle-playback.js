@@ -17,11 +17,12 @@
     return colorName(B.byId(st, e.tgt)) + ': <b>' + (word || sum) + '</b>' + (hits.some(function (x) { return x.crit; }) ? ' крит' : '') + (!word && e.blocked ? ' (блок ' + e.blocked + ')' : '') + (e.resisted ? ' (сопр. ' + Math.round(e.resisted * 100) + '%)' : '') +
       (shield ? (shield < sum ? ' (щит забрал ' + shield + ')' : ', всё забрал щит') : '');
   }
-  /* Строка журнала; уклонение, парирование и промах врага расчёт пишет сам (script-05/120) — второй строки нет. */
+  /* Строка журнала; уклонение, парирование и блок удара расчёт пишет сам (script-05/120) — второй строки нет. Умение врага мимо цели (fx, script-05/165)
+     и обычный промах он не пишет; «промахивается» — только под ослеплением. */
   function hitLog(u, nm, hits) {
     const ids = hitTargets(hits), sum = hitSum(hits), word = sum ? '' : hitWord(hits[0]), head = u.name + ': «' + nm + '» по ';
     if (ids.length > 1) return head + ids.length + ' целям, ' + sum;
-    if (word === 'уклонение' || word === 'парирование' || word === 'блок' || (word === 'промах' && u.side === 'enemy')) return '';
+    if (word === 'блок' || ((word === 'уклонение' || word === 'парирование') && !hits[0].fx) || (word === 'промах' && st.log.slice(-12).some(function (l) { return l.text === u.name + ' промахивается'; }))) return '';
     return head + B.byId(st, ids[0]).name + ', ' + (word || sum) + (hits.some(function (e) { return e.crit; }) ? ', крит' : '');
   }
   /* o.track — события для итога боя вместо evs (белые удары хода, разнесённые показом по скорости оружия: в итог идут исходные, один раз);
@@ -54,7 +55,7 @@
         l2 = (l2 ? l2 + ', ' : '') + (hlv.length === 1 ? colorName(B.byId(st, hlv[0].tgt)) + ': <b class="up">+' + sum + '</b>' : 'группа: <b class="up">+' + sum + '</b>');
         if (!logTxt) logTxt = u.name + ': «' + nm + '»' + (hlv.length === 1 ? ' на ' + B.byId(st, hlv[0].tgt).name : ' на группу') + ', +' + sum;
       }
-      if (!l2 && bf) { l2 = 'на ' + colorName(B.byId(st, bf.tgt)); logTxt = u.name + ': «' + nm + '» на ' + B.byId(st, bf.tgt).name; }
+      if (!l2 && bf) { l2 = 'на ' + colorName(B.byId(st, bf.tgt)); if (sk || es || !white.length) logTxt = u.name + ': «' + nm + '» на ' + B.byId(st, bf.tgt).name; }
       if (!l2 && sk && !white.length) { const tg = after.find(function (e) { return e.tgt && e.tgt !== u.id && B.byId(st, e.tgt); }); if (tg) l2 = 'на ' + colorName(B.byId(st, tg.tgt)); } /* owner 2026-12-04: no skill description in the banner (it lives in the book) */
       if (white.length) l2 = l2 && (sk || es) ? '<span class="m">' + (au ? autoEventIcon(au, st) : foeActIcon({ id: 'atk', name: 'Атака' })) + ' ' + (hitSum(white) || hitWord(white[0]) || 0) + '</span> · ' + l2 : hitLine(white);
       const aim = after.find(function (e) { return (e.t === 'dmg' || e.t === 'heal' || e.t === 'buff' || e.t === 'debuff') && !e.dot && !e.hot && e.tgt && e.tgt !== u.id && (e.src === undefined || e.src === u.id) && B.byId(st, e.tgt); });

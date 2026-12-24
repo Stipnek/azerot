@@ -224,7 +224,8 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 #battle { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #0b0907; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); }
 /* --u — единица всех размеров боя: фигурки, значки, полосы, цифры, панель умений. На телефоне её берёт меньшая из сторон: ширина (2.1%) или
    высота (верхние кнопки --top и 83 единицы на ряды), чтобы на планшете и низком экране всё уменьшалось вместе и не налезало. */
-#stage { --u: 1cqw; position: relative; width: min(100vw, calc(100vh * 16 / 9)); width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; background: #20301f; color: #f3e9d0; font-size: clamp(10px, 1.7cqw, 15px); user-select: none; -webkit-user-select: none; }
+#stage { --vh100: 100vh; --u: 1cqw; position: relative; width: min(100vw, calc(100vh * 16 / 9)); width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; background: #20301f; color: #f3e9d0; font-size: clamp(10px, 1.7cqw, 15px); user-select: none; -webkit-user-select: none; }
+@supports (height: 100dvh) { #stage { --vh100: 100dvh; } } /* без dvh (Chrome до 108) — обычная высота окна */
 .scene, .aggro { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .scene { overflow: hidden; }
   .scene-map { position: absolute; background-size: 100% 100%; filter: saturate(.7) brightness(.5); }
@@ -361,7 +362,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 /* Итоги боя (resultShow, script-06/210): середина прокручивается, кнопки всегда внизу, главная — последняя и крупная. */
 .res { position: absolute; z-index: 14; left: 50%; top: calc(50% + 14px + env(safe-area-inset-top, 0px) / 2); transform: translate(-50%, -50%); width: min(100% - 12px, 460px); max-height: calc(100% - 42px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; padding: 14px 2px 2px; font-size: 15px; line-height: 1.35; text-align: center; }
 #stage:has(> #result:not([hidden]))::after { content: ''; position: absolute; inset: 0; z-index: 13; background: #000a; pointer-events: none; }
-.res-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 4px 2px; }
+.res-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 2px; }
 .res-body p { margin: 4px 0; } .res h3 { font-size: 20px; line-height: 1.15; margin: 10px 0 4px; } .res .ui-line + h3 { font-size: 23px; margin-top: 0; }
 .res-gain { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 16px; font-size: 17px; } .res-gain p { flex: 1 1 100%; font-size: 14px; }
 .res [role="alert"] { color: var(--bad); }
@@ -376,7 +377,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 @media (orientation: portrait) {
   .rot { display: none; }
   #battle { display: block; min-height: 0; }
-  #stage { --u: max(5px, min(2.1vw, (100dvh - 56px) / 83, (100dvh - 8px) / 89)); --top: max(48px, calc(6 * var(--u))); width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; }
+  #stage { --u: max(5px, min(2.1vw, (var(--vh100) - 56px) / 83, (var(--vh100) - 8px) / 89)); --top: max(48px, calc(6 * var(--u))); width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; }
   .hud.tl { left: 2cqw; top: calc(env(safe-area-inset-top, 0px) + 2cqw + var(--top)); max-width: 96cqw; }
   .hud.tr { left: 2cqw; right: 2cqw; top: calc(env(safe-area-inset-top, 0px) + 2cqw); gap: 3px; }
   .hud.tr .btn { min-width: min(calc(var(--top) - 4px), 12.4cqw); min-height: calc(var(--top) - 4px); font-size: max(13px, calc(1.8 * var(--u))); }
@@ -393,7 +394,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 }
 @media (orientation: portrait) and (max-height: 620px) { .res .btns > .btn:not(#rcookie) { flex-basis: 28%; font-size: 14px; } }
 @media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rcookie) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; font-size: 16px; white-space: nowrap; } }
-body:has(#battle:not([hidden]) #result:not([hidden])) #fsb { display: none; }
+body:has(#battle:not([hidden]) :is(#result, #card):not([hidden])) #fsb { display: none; }
 /* журнал боя — только на высоком экране, под плашкой; плашка видна всегда */
 @media (orientation: portrait) and (min-aspect-ratio: 1/2) {
   .logbox { display: none; }
@@ -437,7 +438,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
   .jhandle::after { content: '▲'; font-size: 10px; } .journal.open .jhandle::after { content: '▼'; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
-  body.navon #w-map .journal { left: auto; width: min(380px, 46%); max-height: calc(100% - 12px); }
+  body.navon #w-map .journal { left: auto; width: min(380px, 46%); max-height: calc(100% - 64px); } /* ниже кнопки «Карта мира» */
   body.navon #w-map .journal .jq { min-height: 32px; font-size: 13px; padding: 5px 8px; }
   .jhandle { min-height: 24px; font-size: 12px; }
 }
@@ -687,7 +688,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 /* Окно задания (renderJournal, script-06/350): шапка и кнопки на месте, прокручивается пергамент. */
 #qsheet .qs-in { display: flex; flex-direction: column; gap: 0; width: min(100% - 6px, 460px); min-height: min(560px, 100dvh - 12px); max-height: calc(100dvh - 12px - env(safe-area-inset-top, 0px)); padding: 0; overflow: visible; margin-bottom: max(3px, env(safe-area-inset-bottom)); }
 .jd { display: contents; }
-.q-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 8px 8px 12px; } .q-body p { margin: 0 0 8px; }
+.q-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 8px 8px 12px; } .q-body p { margin: 0 0 8px; }
 .jd .row { flex: none; order: 2; display: flex; gap: 6px; align-items: center; min-height: 68px; padding: 6px 2px 2px 0; } .jd .row > * { flex: 1; } .jd .row > p { margin: 0; text-align: center; font-size: 14px; line-height: 1.25; }
 #qsheet .runopts { order: 1; margin: 0 4px 12px 0; }
 .qw > i { display: inline-block; width: 18px; height: 18px; margin-right: 4px; vertical-align: -4px; background: 50% / 100% no-repeat; } .qw .q-take { background-image: var(--ui-quest-take); } .qw .q-turn { background-image: var(--ui-quest-turn); }

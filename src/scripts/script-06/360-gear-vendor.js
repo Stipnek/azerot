@@ -92,7 +92,7 @@
     const view=root.dataset.gearView||'hero',state=views[view]||(views[view]={sel:null});
     if(selected)state.sel={id:selected.id};
     const rerender=()=>renderGearPanel(root,null,onChange);
-    const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;if(onChange)onChange(saved);else{renderHero();rerender();}};
+    const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;renderHero();if(onChange)onChange(saved);else rerender();};
     const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>bagItemCount(h,i)>0);
     let sel=state.sel,item=null;
     if(sel&&sel.id!=null){item=gearItems.find(i=>i.id===sel.id)||quest.find(i=>i.id===sel.id)||null;if(!item||!inventoryCount(h.items,item.id)||(sel.key&&h.gear?.[sel.key]!==item.id)||(!sel.key&&!item.questItem&&!bagItemCount(h,item)))sel=state.sel=null,item=null;}
@@ -331,8 +331,8 @@
         go.innerHTML = (row.act === 'sell' ? 'Продать' + (qty > 1 ? ' ' + qty + ' шт.' : '') + ' за ' : 'Купить' + (row.count > 1 && row.act === 'buy' ? ' ' + row.count + ' шт.' : '') + ' за ') + moneyHtml(row.price * qty);
         go.disabled = vendorSavePending || (row.act !== 'sell' && S.money < row.price) || (row.act === 'buy' && !vendorUsable(hero, item));
         tip.append(go);
-        tip.style.top = Math.min(y, 250) + 'px'; tip.style.left = (n % 2 ? 10 : 156) + 'px'; /* рядом с ячейкой, в пределах рамки */
-        frame.append(tip);
+        tip.style.left = (n % 2 ? 10 : 156) + 'px'; frame.append(tip); vendorFit(); /* высота кнопки зависит от масштаба окна */
+        tip.style.top = Math.max(4, Math.min(y, 484 - tip.offsetHeight)) + 'px'; /* рядом с ячейкой; кнопка внизу подсказки — в пределах окна (488) */
       }
     });
     if (!rows.length) grid.innerHTML = '<p class="az-mf-empty">' + (vendorTab === 'sale' ? 'Нет вещей для продажи.' : 'Пока нечего предложить.') + '</p>';
@@ -380,8 +380,8 @@
       '.az-mf-page{position:absolute;left:0;top:340px;width:384px;height:32px}.az-mf-pbtn{position:absolute;top:0;width:32px;height:32px;padding:0;border:0;background:center/32px no-repeat;cursor:pointer}.az-mf-pbtn::before,.az-mf-slot::before{content:"";position:absolute;inset:-9px}.az-mf-slot::before{inset:-4px -4px -10px}.az-mf-pbtn.prev{left:21px}.az-mf-pbtn.next{left:308px}.az-mf-plabel{position:absolute;top:9px;color:#ffd100}.az-mf-plabel.l{left:56px}.az-mf-plabel.r{right:79px}.az-mf-ptext{position:absolute;left:110px;width:140px;top:9px;text-align:center;color:#ffd100}'+
       '.az-mf-hint{position:absolute;left:28px;width:300px;top:382px;margin:0;color:#ccc;font-size:11px;text-align:center}.az-mf-left{position:absolute;left:22px;top:430px;width:152px;height:13px;line-height:13px;display:flex;align-items:center;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden}.az-mf-money{position:absolute;left:191px;top:431px;width:143px;height:13px;line-height:13px;display:flex;align-items:center;justify-content:flex-end;font-size:11px;white-space:nowrap;overflow:hidden}.az-mf-money *{line-height:13px}.az-mf-money>span,.az-mf-price>span{display:inline-flex;align-items:center;gap:2px;margin-right:4px;height:13px}.az-mf-money>span:last-child,.az-mf-price>span:last-child{margin-right:0}.az-mf-money img,.az-mf-price img{vertical-align:0!important}.az-mf-money img{width:11px;height:11px;vertical-align:-1px}'+
       '.az-mf-tabs{position:absolute;left:12px;top:450px;display:flex}.az-mf-tab{min-width:110px;height:32px;margin-right:-14px;padding:6px 18px 0;border:0;background:center top/100% 32px no-repeat;color:#ffd100;font-size:11px;cursor:pointer;white-space:nowrap}.az-mf-tab[aria-selected=true]{color:#fff;padding-top:3px}'+
-      '.az-mf-tip{position:absolute;width:196px;z-index:5;box-sizing:border-box;padding:4px 7px;display:flex;flex-direction:column;gap:2px;border:5px solid transparent;border-image:var(--ui-panel) 48/13px/2px round;background:#090914f2;font-size:12px}.az-mf-tip b{font-size:14px;font-weight:400}.az-mf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-mf-tip .g{color:#1eff00}.az-mf-tip .r{color:#ff2020}.az-mf-tip .cmp{color:#ffd100;margin-top:4px}'+
-      '.az-mf-btn{margin-top:6px;min-height:calc(44px/var(--mf));font-size:13px;white-space:nowrap}.az-mf-btn img{width:11px;height:11px}.az-mf-retry{position:absolute;left:110px;top:396px;z-index:6}'+
+      '.az-mf-tip{position:absolute;width:196px;z-index:5;box-sizing:border-box;padding:4px 7px;display:flex;flex-direction:column;gap:2px;border:5px solid transparent;border-image:var(--ui-panel) 48/13px/2px round;background:#090914f2;font-size:12px;max-height:480px;overflow-y:auto}.az-mf-tip>*{flex:none}.az-mf-tip b{font-size:14px;font-weight:400}.az-mf-tip .row{display:flex;justify-content:space-between;gap:8px}.az-mf-tip .g{color:#1eff00}.az-mf-tip .r{color:#ff2020}.az-mf-tip .cmp{color:#ffd100;margin-top:4px}'+
+      '.az-mf-btn{position:sticky;bottom:0;margin-top:6px;min-height:calc(44px/var(--mf));font-size:13px;white-space:nowrap}.az-mf-btn img{width:11px;height:11px}.az-mf-retry{position:absolute;left:110px;top:396px;z-index:6}'+
       '.az-mf-qty{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.az-mf-qty button{flex:1;min-width:0;min-height:calc(44px/var(--mf));padding:0;font-size:13px}.az-mf-qn{order:-1;flex:1 0 100%;text-align:center;color:#fff}';
       document.head.append(css);}
     frame.style.setProperty('--mf-slot','url('+F.mfSlot+')');frame.style.setProperty('--mf-label','url('+F.mfLabel+')');

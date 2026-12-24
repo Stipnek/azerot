@@ -31,6 +31,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(); errors = []
         pg = b.new_context(viewport={'width': 384, 'height': 740}).new_page()
+        pg.add_init_script('{const r=Math.random;Math.random=()=>Math.max(.06,r())}')  # no road ambush (5%) on the way to the mines
         pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
         pg.goto(URL, wait_until='load', timeout=180000)
         pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(24)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}", {'k': KEY, 'h': HERO})

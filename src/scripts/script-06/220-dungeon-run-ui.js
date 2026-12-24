@@ -30,7 +30,7 @@
     if (run.state === 'cleared') setCleared(run.dk);
     const loot = lootStacks(run.loot.map(function (l) { return { item: questLootItem(l.itemId), count: l.count }; }));
     return ['<div class="ui-line"></div><h3>' + (run.state === 'cleared' ? 'Подземелье пройдено' : run.state === 'exit' ? 'Отряд вышел с добычей' : 'Забег окончен') + '</h3><p>Боссов убито: ' + run.kills + ' из ' + run.rooms.length + ' · опыт: ' + run.xp + ' · отдыхов: ' + run.usedRest + '</p>' +
-      (loot.length ? '<h3>' + (run.dmLootReady ? 'Вся добыча забега' : 'Трофеи боссов (справочно, не в сумке)') + '</h3><div class="ui-items">' + loot.map(function (l) { return azItemReceiptHtml(l.item, l.count, true); }).join('') + '</div>' : ''),
+      (loot.length ? '<h3>' + (run.dmLootReady ? 'Добыча с боссов' : 'Трофеи боссов (справочно, не в сумке)') + '</h3><div class="ui-items">' + loot.map(function (l) { return azItemReceiptHtml(l.item, l.count, true); }).join('') + '</div>' : ''),
       '<button class="btn" id="again">Новый забег</button><button class="btn" id="back">На карту</button>'];
   }
   /* После победы цели задания ещё не выполнены: следующий бой сразу, без карты (владелец 2026-12-24: «кнопку „Следующий бой“ делай»). */

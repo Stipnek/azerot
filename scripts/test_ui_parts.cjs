@@ -20,7 +20,7 @@ for (const [, t] of code) {
     m[1].split(/\s+/).filter(c => c && !STATE.has(c)).forEach(c => names.add('.' + c));
     const id = /\bid="([\w-]+)"/.exec(m[0]); if (id) names.add('#' + id[1]);
   }
-  for (const m of t.matchAll(/className\s*=\s*'([\w -]+)'/g)) if (PART.test(m[1])) m[1].split(/\s+/).filter(c => !STATE.has(c)).forEach(c => names.add('.' + c));
+  for (const m of t.matchAll(/(?:className\s*=\s*|\bel\('\w+',\s*)'([\w -]+)'/g)) if (PART.test(m[1])) m[1].split(/\s+/).filter(c => !STATE.has(c)).forEach(c => names.add('.' + c));
 }
 // Windows made by scripts: x.id = 'a'; x.className = 'b ui-win' and x.classList.add('b', 'ui-card').
 for (const [, t] of code) for (const line of t.split('\n')) {

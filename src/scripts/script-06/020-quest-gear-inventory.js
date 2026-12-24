@@ -129,7 +129,7 @@
       const note=document.createElement('p');note.className='hint';note.textContent=options.length>1?'Можно взять любую. Что твой класс не носит — красным, такую вещь можно продать торговцу.':'Предмет попадёт в сумку, не надевается автоматически.';section.append(note);
       for(const item of options){
         let radio=null;
-        if(options.length>1){radio=document.createElement('input');radio.type='radio';radio.name='elwynn-quest-gear';radio.checked=!!current&&current.id===item.id;radio.disabled=qState(key)!==2;radio.setAttribute('aria-label',item.name);radio.onchange=()=>{if(selectQuestGear(hero,key,item.id))renderJournal();};}
+        if(options.length>1){radio=document.createElement('input');radio.type='radio';radio.name='elwynn-quest-gear';radio.checked=!!current&&current.id===item.id;radio.disabled=qState(key)!==2;radio.setAttribute('aria-label',item.name);radio.onchange=()=>{const y=document.querySelector('#jd .q-body')?.scrollTop||0;if(selectQuestGear(hero,key,item.id)){renderJournal();const q=document.querySelector('#jd .q-body');if(q)q.scrollTop=y;}};}
         section.append(questLootRow(hero,item,1,radio));
       }
     }
