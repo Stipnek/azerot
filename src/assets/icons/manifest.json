@@ -1,6 +1,6 @@
 {
  "source": "https://wow.zamimg.com/images/wow/icons/large/<name>.jpg",
- "note": "Unchanged Wowhead icon files; see NOTICE.md.",
+ "note": "Unchanged Wowhead icon files, creature_<id> cut from model pictures; see NOTICE.md.",
  "icons": {
   "ability_ambush": {
    "bytes": 1812,
@@ -522,6 +522,30 @@
    "bytes": 1668,
    "sha256": "b87d4ae25c609965ee178e741cbaf146fbff2d14a98d2d1a6838fab9b4841bac"
   },
+  "creature_1194": {
+   "bytes": 2183,
+   "sha256": "048c7f1e2316b87a88bab0f3c4049041f627dfce71066299dd28c48600998155"
+  },
+  "creature_160": {
+   "bytes": 2186,
+   "sha256": "0b42926de647c341c7908dc7b17e8765a186d157b69a2ef76c66953165540ecf"
+  },
+  "creature_721": {
+   "bytes": 2160,
+   "sha256": "829467247b1a308ddf974da24d6cc87d0818e11b04d6eaa4c90c815b46e89640"
+  },
+  "creature_722": {
+   "bytes": 2005,
+   "sha256": "9d212db3a2592adb5bf124a4732013b9d13a19102d4a7402ff80502b14951cf7"
+  },
+  "creature_763": {
+   "bytes": 2034,
+   "sha256": "1722d0832bf897c9ec7a6cde9b677375ba3aa6345697377e31b0045246184fa5"
+  },
+  "creature_764": {
+   "bytes": 2137,
+   "sha256": "f9f79d616fbfb1f413b6e0f13a84201913bb6a3ff3d3686a186aea278467cf40"
+  },
   "inv_ammo_arrow_01": {
    "bytes": 2059,
    "sha256": "94a16bbb8a2253a18261ed0ebeb57851fc119f93937c3d1d4e6be858a90be354"
@@ -805,6 +829,14 @@
   "inv_boots_wolf": {
    "bytes": 1771,
    "sha256": "5ae62e6c8c8ba40b6130146cc4deeb3626433a116257897a4dac06bc92b205ef"
+  },
+  "inv_box_01": {
+   "bytes": 2068,
+   "sha256": "6ee5fec20174f194906b2d28e54fbf90a759705cbf8ea256328c62259ef01b13"
+  },
+  "inv_box_03": {
+   "bytes": 1938,
+   "sha256": "85b1eeefe3a9a8967cc3eaf43360fa57bba5ceb480f578bf187b7cb0edb6ed45"
   },
   "inv_box_petcarrier_01": {
    "bytes": 1739,
@@ -1238,6 +1270,10 @@
    "bytes": 1193,
    "sha256": "b376183daa1c126540f978d2d3db817e23418bed892ff96f036181f3468a04bd"
   },
+  "inv_feather_02": {
+   "bytes": 979,
+   "sha256": "bca04a74664103cf9db85182941519ed9b896332c73ab40241599ce51aacc1e9"
+  },
   "inv_feather_04": {
    "bytes": 1338,
    "sha256": "104d2819248774fdd7ecdc0dfbd2dab7f1c14a26be50e842c16d5e19f2a4e225"
@@ -1533,6 +1569,10 @@
   "inv_jewelry_amulet_01": {
    "bytes": 2461,
    "sha256": "07aa166d98f0fa349bb6ee3f5b57aa9245a6a1f609fdb006e53546eb796231cd"
+  },
+  "inv_jewelry_amulet_03": {
+   "bytes": 2146,
+   "sha256": "a457a4bb17da1285647c18d96be0977f28afd20acde9370e6a5b51bdc2972dd8"
   },
   "inv_jewelry_amulet_07": {
    "bytes": 1999,
@@ -2094,6 +2134,10 @@
    "bytes": 1794,
    "sha256": "43c1264dffe794bbabe1173d6baffc5fe6d8f4024b081924cac37b6be9b67d9a"
   },
+  "inv_misc_food_72": {
+   "bytes": 1654,
+   "sha256": "07ef60fe09ecb77ef28664ee2e077c7dc76db033d3fb376dfa4879b29c2bc285"
+  },
   "inv_misc_food_wheat_02": {
    "bytes": 1615,
    "sha256": "5a04d7751c41373cc402459d50f0a3befb8f6aff980ce0c881fdfb5b53ff8a6b"
@@ -2301,6 +2345,14 @@
   "inv_misc_monstertail_03": {
    "bytes": 1709,
    "sha256": "2bf1502b532bd50d72d135110dbe760415f32939370c54ead96c05ef7d72e854"
+  },
+  "inv_misc_nagafemale": {
+   "bytes": 1715,
+   "sha256": "cb640f223a4ccfdec1543f6b1f84428d1687820d3def58050e782cf217f5825c"
+  },
+  "inv_misc_nagamale": {
+   "bytes": 1837,
+   "sha256": "4378a8cef90fc425ba2692ff2db38ee59318e8b110c941d4db9816c7e039adef"
   },
   "inv_misc_note_01": {
    "bytes": 1602,
@@ -2910,6 +2962,10 @@
    "bytes": 1887,
    "sha256": "9baa63f81cb6c323cc90b2b59db5215a1d26a42d1250f08bc0cb4df9e8c1b1fc"
   },
+  "inv_staff_15": {
+   "bytes": 2041,
+   "sha256": "14e96e970a89379b00dc99ddaaa093d7880dc57f896f23944df57152bf12c32a"
+  },
   "inv_staff_16": {
    "bytes": 1997,
    "sha256": "9592a25ac738b30e5627280c3de939aba179326539454c036780d062a19d5581"
@@ -2997,6 +3053,10 @@
   "inv_sword_06": {
    "bytes": 1659,
    "sha256": "09771f0e47d5aace65be9d1c371e7f669abf5ae7cf869b71b721c6d51bbd659c"
+  },
+  "inv_sword_08": {
+   "bytes": 2221,
+   "sha256": "ae8c7555b66507a61e1965394d31e90af0d54c9cbd3967fb16b5d99f0c7f121e"
   },
   "inv_sword_10": {
    "bytes": 1588,

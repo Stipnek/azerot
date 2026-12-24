@@ -6,15 +6,15 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `al_letter` | Encrypted Letter (Hillsbrad Foothills) | 34 | 30 | — | 1550 |
-| `al_plans` | Foreboding Plans (quest) | 34 | 27 | — | 1350 |
+| `al_letter` | Encrypted Letter (Hillsbrad Foothills) | 34 | 30 | — | 1350 |
+| `al_plans` | Foreboding Plans (quest) | 34 | 26 | — | 1350 |
 | `al_bounty` | Crushridge Bounty | 36 | 30 | — | 3500 |
-| `al_rings` | Noble Deaths | 36 | 27 | al_plans | 2800 |
-| `al_contract` | Assassin's Contract (quest) | 38 | 30 | — | 700 |
-| `al_tomes` | Preserving Knowledge | 38 | 22 | — | 3550 |
+| `al_rings` | Noble Deaths | 36 | 26 | al_plans | 2800 |
+| `al_contract` | Assassin's Contract (quest) | 38 | 30 | — | 710 |
+| `al_tomes` | Preserving Knowledge | 38 | 20 | — | 3550 |
 | `al_baron` | Baron's Demise | 40 | 30 | al_contract | 3900 |
-| `al_council` | Dark Council | 40 | 30 | al_letter | 4350 |
-| `al_parchment` | The Ensorcelled Parchment | 40 | 31 | — | 775 |
+| `al_council` | Dark Council | 40 | 30 | al_letter | 3150 |
+| `al_parchment` | The Ensorcelled Parchment | 40 | 30 | — | 780 |
 | `al_warmongers` | Crushridge Warmongers | 40 | 30 | al_bounty | 4700 |
 
 ## Квесты Classic зоны и решения

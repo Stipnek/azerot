@@ -67,7 +67,7 @@ assert.deepEqual({...vm.runInContext('cleanGear(S.hero)',f.c)},{back:2953,mainha
 const ids=Object.keys(D.items).map(Number);assert.ok(ids.length>100);
 for(const id of ids){const item=vm.runInContext('gearItems.find(i=>i.id==='+id+')',f.c);assert.ok(item&&item.classic&&/^[a-z0-9_]+$/.test(item.icon),id);assert.ok(fs.existsSync(require('node:path').join(__dirname,'..','src/assets/icons',item.icon+'.jpg')),item.icon);if(item.kind==='gear')assert.ok(item.slot&&item.label,id);}
 // potions are back for the two consumable slots (owner 2026-12-12, STAT-01 decision 16)
-assert.deepEqual([D.quests.ef_escape.loot.fixed,D.quests.wt_goods1.loot.fixed],[[[118,1]],[[929,5]]]);
+assert.deepEqual([D.quests.ef_escape.loot.fixed,D.quests.wt_goods1.loot.fixed],[[[118,5]],[[929,5]]]);
 for(const cut of [2575,3342])assert.equal(D.items[cut],undefined,'cut by the owner: '+cut);
 for(const q of Object.values(D.quests))if(q.loot){assert.ok(q.loot.choice.length!==1);for(const id of q.loot.choice.concat(q.loot.fixed.map(x=>x[0])))assert.ok(D.items[id],id);}
 assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes("else if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');"));

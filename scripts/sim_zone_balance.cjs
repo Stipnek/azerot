@@ -54,7 +54,7 @@ const arrive = {}, ground = {}; { const done = new Set(), all = G.quests.filter(
       if (!Number.isFinite(next)) break; while (B.levelOf(xp) < next) { xp += B.mobXp(L, L); ground[next] = (ground[next] || 0) + 1; } continue;
     }
     const q = open[0], e = B.ENCOUNTERS[q.k], give = enc => { xp += B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xp), main: true, fights: true }])[0].xp; };
-    arrive[q.k] = L; if (q.goals) q.goals.forEach(g => { for (let i = 0; i < g.count; i++) give(Object.assign({}, e, { kills: [{ elite: !!(e.elite && B.ENEMIES[g.enemy] && B.ENEMIES[g.enemy].boss) }] })); });
+    arrive[q.k] = L; if (q.goals) q.goals.forEach(g => { for (let i = 0; i < g.count; i++) give(Object.assign({}, e, { kills: [{ level: B.foeLevel(e, g.enemy), elite: !!(e.elite && B.ENEMIES[g.enemy] && B.ENEMIES[g.enemy].boss) }] })); });
     give(e); done.add(q.k);
   }
 }

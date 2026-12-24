@@ -848,6 +848,210 @@
    "list": [],
    "events": []
   },
+  "121": {
+   "name": "Defias Pathstalker",
+   "unitClass": 1,
+   "spellListId": 1210,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7159,
+     "probability": 65,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 4,
+     "delayRepeatMax": 4,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 12101,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1866,
+        "dataint2": 1865,
+        "dataint3": 1867,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 12103,
+     "type": 9,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      5,
+      25200,
+      39100
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 11972,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 12104,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "122": {
+   "name": "Defias Highwayman",
+   "unitClass": 1,
+   "spellListId": 1220,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 53,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 3,
+     "delayRepeatMin": 1,
+     "delayRepeatMax": 3,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 12201,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 15,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1866,
+        "dataint2": 1865,
+        "dataint3": 1867,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 12203,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
   "126": {
    "name": "Murloc Coastrunner",
    "unitClass": 1,
@@ -1253,6 +1457,15 @@
      ]
     }
    ],
+   "weapon": true
+  },
+  "285": {
+   "name": "Murloc",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "",
+   "list": [],
+   "events": [],
    "weapon": true
   },
   "300": {
@@ -2206,6 +2419,28 @@
    ],
    "weapon": true
   },
+  "428": {
+   "name": "Dire Condor",
+   "unitClass": 1,
+   "spellListId": 4280,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5708,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 7,
+     "delayRepeatMax": 16,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
   "430": {
    "name": "Redridge Mystic",
    "unitClass": 8,
@@ -3089,6 +3324,104 @@
     }
    ],
    "weapon": true
+  },
+  "449": {
+   "name": "Defias Knuckleduster",
+   "unitClass": 1,
+   "spellListId": 4490,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 3391,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 12555,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 1,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 7,
+     "delayRepeatMax": 15,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 44902,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 5,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1866,
+        "dataint2": 1865,
+        "dataint3": 1867,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 44904,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
   },
   "454": {
    "name": "Young Goretusk",
@@ -4081,6 +4414,46 @@
     }
    ],
    "weapon": true
+  },
+  "547": {
+   "name": "Great Goretusk",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 54701,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 80,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6268,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
   },
   "550": {
    "name": "Defias Messenger",
@@ -5933,6 +6306,29 @@
      ]
     }
    ],
+   "weapon": true
+  },
+  "732": {
+   "name": "Murloc Lurker",
+   "unitClass": 1,
+   "spellListId": 7320,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 7159,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 6,
+     "delayRepeatMin": 3,
+     "delayRepeatMax": 6,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
    "weapon": true
   },
   "785": {
@@ -8909,6 +9305,86 @@
         "datalong4": 0,
         "target_type": 0,
         "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "1192": {
+   "name": "Elder Mountain Boar",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 119201,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 30,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 6268,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  "1194": {
+   "name": "Mountain Buzzard",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 119401,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      7000,
+      14400,
+      35000,
+      42000
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8014,
+        "datalong2": 32,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 0,
         "dataint": 0,
         "dataint2": 0,
         "dataint3": 0,

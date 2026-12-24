@@ -7,7 +7,8 @@ The build (scripts/build_game.py) calls vendor() on the assembled HTML:
   2. runtime-built URLs ('...large/' + name + '.jpg', AZ_ICON_ROOT + name + '.jpg': class and spec badges, two older panels)
      call azIconData(name), a map of every vendored icon injected before the first script;
   3. the build fails if a Wowhead icon URL is left or a literal URL has no vendored file.
-Add a new icon: python3 scripts/icon_assets.py --fetch <name> ... (needs network), commit the .jpg and the manifest."""
+Add a new icon: python3 scripts/icon_assets.py --fetch <name> ... (needs network), commit the .jpg and the manifest.
+A creature without an icon in WoW: --portrait <display id> cuts creature_<id>.jpg from Wowhead's picture of its model."""
 import base64
 import hashlib
 import json
@@ -18,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'src' / 'assets' / 'icons'
 PREFIX = 'https://wow.zamimg.com/images/wow/icons/large/'
+PORTRAIT = 'https://wow.zamimg.com/modelviewer/live/webthumbs/npc/{folder}/{id}.webp'
 LITERAL = re.compile(rb'https://wow\.zamimg\.com/images/wow/icons/large/([A-Za-z0-9_\-]+)\.jpg')
 DYNAMIC = re.compile(rb"https://wow\.zamimg\.com/images/wow/icons/large/'\s*\+\s*([A-Za-z_$][\w$]*(?:\[\d+\])?)\s*\+\s*'\.jpg")
 ROOTVAR = re.compile(rb"AZ_ICON_ROOT\s*\+\s*([A-Za-z_$][\w$]*)\s*\+\s*'\.jpg")
@@ -65,9 +67,24 @@ def fetch(names):
     write_manifest()
 
 
+def portrait(ids):
+    """creature_<display id>.jpg: the head of the creature on Wowhead's picture of its Classic model (a creature without an icon in WoW: troggs,
+    owner 2026-12-24). The crop box fits the trogg model. Needs Pillow; the display id is display_id1 of creature_template."""
+    import io
+    import urllib.request
+    from PIL import Image
+    for i in map(int, ids):
+        body = urllib.request.urlopen(PORTRAIT.format(folder=i % 256, id=i), timeout=30).read()
+        im = Image.open(io.BytesIO(body)).convert('RGBA').crop((72, 8, 208, 144))
+        back = Image.new('RGBA', im.size, (34, 28, 24, 255))
+        back.alpha_composite(im)
+        back.convert('RGB').resize((56, 56), Image.LANCZOS).save(DIR / f'creature_{i}.jpg', quality=92)
+    write_manifest()
+
+
 def write_manifest():
     files = sorted(DIR.glob('*.jpg'))
-    out = {'source': PREFIX + '<name>.jpg', 'note': 'Unchanged Wowhead icon files; see NOTICE.md.',
+    out = {'source': PREFIX + '<name>.jpg', 'note': 'Unchanged Wowhead icon files, creature_<id> cut from model pictures; see NOTICE.md.',
            'icons': {p.stem: {'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in files}}
     (DIR / 'manifest.json').write_text(json.dumps(out, indent=1) + '\n')
 
@@ -86,6 +103,8 @@ def check():
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--fetch']:
         fetch(sys.argv[2:])
+    elif sys.argv[1:2] == ['--portrait']:
+        portrait(sys.argv[2:])
     elif sys.argv[1:2] == ['--manifest']:
         write_manifest()
     check()

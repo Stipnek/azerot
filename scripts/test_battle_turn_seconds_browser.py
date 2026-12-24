@@ -209,7 +209,7 @@ try:
             got = None
             for _try in range(3):
                 if fresh:
-                    quest_fight(caster_hero, 'wf_sander4'); pg.evaluate(FOE_CAST)
+                    quest_fight(caster_hero, 'wf_militia2'); pg.evaluate(FOE_CAST)
                 pg.locator('[data-speed="%d"]' % speed).click()
                 t_from = pg.evaluate('()=>performance.now()')
                 for _ in range(240):

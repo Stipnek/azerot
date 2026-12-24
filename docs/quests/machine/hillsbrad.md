@@ -9,10 +9,10 @@
 | `hb_coast` | Down the Coast | 30 | 25 | — | 1850 |
 | `hb_moonshine` | MacKreel's Moonshine (quest) | 30 | 28 | — | 3050 |
 | `hb_turtle` | Soothing Turtle Bisque (Alliance) | 31 | 28 | — | 2500 |
-| `hb_ho` | Stormwind Ho! | 32 | 26 | hb_proof3 | 1950 |
+| `hb_ho` | Stormwind Ho! | 32 | 25 | hb_proof3 | 1950 |
 | `hb_proof1` | Farren's Proof | 32 | 25 | hb_coast | 2550 |
-| `hb_proof2` | Farren's Proof (2) | 32 | 28 | hb_proof1 | 260 |
-| `hb_proof3` | Farren's Proof (3) | 32 | 26 | hb_proof2 | 260 |
+| `hb_proof2` | Farren's Proof (2) | 32 | 25 | hb_proof1 | 255 |
+| `hb_proof3` | Farren's Proof (3) | 32 | 25 | hb_proof2 | 255 |
 | `hb_syndicate` | Syndicate Assassins | 33 | 26 | — | 1950 |
 | `hb_lions` | Costly Menace | 34 | 30 | — | 2700 |
 

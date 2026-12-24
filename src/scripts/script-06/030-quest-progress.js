@@ -13,7 +13,7 @@
   /* Владелец 2026-12-10: опыт за каждого убитого врага в бою задания — как в Classic (B.mobXp: уровень боя, элитный ×2 — босс элитного задания), не 12% награды за цель.
      Враги сверх целей (пулл) тоже дают опыт: «кнопка пулл позволяет гриндить — доп. опыт». */
   function questAllKills(k,state){return state.enemies.filter(function(e){return e.hp<=0&&!e.ghost;}).map(function(e){return questKillRec(k,e.key);});}
-  function questKillRec(k,key){const e=B.ENCOUNTERS[k],en=B.ENEMIES[key];return {elite:!!(e&&e.elite&&en&&en.boss)};}
+  function questKillRec(k,key){const e=B.ENCOUNTERS[k],en=B.ENEMIES[key];return {elite:!!(e&&e.elite&&en&&en.boss),level:e?B.foeLevel(e,key):0};}
   function questKillEnc(k,kills){return Object.assign({},B.ENCOUNTERS[k],{kills:kills});}
   function questSoloEnc(e0){return !!e0&&e0.size===1&&e0.type!=='dungeon';}
   /* Владелец 2026-12-05/09: групповое задание — бой с 5 врагами; пулл добавляет по одному, пока на поле меньше 5 и цели ещё нужны. */

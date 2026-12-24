@@ -10,59 +10,59 @@
 | `tutorial_party` | — | — | — | tutorial_hire | — |
 | `tutorial_team` | — | — | — | tutorial_train, tutorial_party | — |
 | `tutorial_train` | — | — | — | — | — |
-| `threat` | A Threat Within | 1 | — | — | 40 |
+| `threat` | A Threat Within | 1 | 1 | — | 40 |
 | `ef_eagan` | Eagan Peltskinner (quest) | 2 | 1 | threat | 85 |
-| `kobold_camp` | Kobold Camp Cleanup | 2 | — | threat | 170 |
+| `kobold_camp` | Kobold Camp Cleanup | 2 | 1 | threat | 170 |
 | `wolves` | Wolves Across the Border | 2 | 1 | ef_eagan | 170 |
-| `echo_scout` | Investigate Echo Ridge | 3 | — | kobold_camp | 250 |
-| `ef_milly1` | Milly Osworth (quest) | 4 | 3 | wolves, thieves | 35 |
+| `echo_scout` | Investigate Echo Ridge | 3 | 1 | kobold_camp | 250 |
+| `ef_milly1` | Milly Osworth (quest) | 4 | 2 | wolves, thieves | 35 |
 | `ef_milly2` | Milly's Harvest (quest) | 4 | 2 | ef_milly1 | 180 |
-| `ef_milly3` | Grape Manifest (quest) | 4 | 3 | ef_milly2 | 360 |
-| `thieves` | Brotherhood of Thieves | 4 | — | threat | 360 |
-| `echo_raid` | Skirmish at Echo Ridge | 5 | — | echo_scout | 450 |
-| `garrick` | Bounty on Garrick Padfoot | 5 | — | thieves | 340 |
-| `report_goldshire` | Report to Goldshire | 5 | — | echo_raid | 230 |
-| `ef_lovers1` | Young Lovers | 6 | 1 | report_goldshire | 140 |
-| `ef_lovers2` | Speak with Gramma | 6 | 1 | ef_lovers1 | 140 |
-| `ef_lovers3` | Note to William | 6 | 1 | ef_lovers2 | 140 |
-| `ef_rest` | Rest and Relaxation | 6 | 1 | report_goldshire | 45 |
-| `necklace` | Lost Necklace | 6 | — | report_goldshire | 135 |
-| `pie` | Pie for Billy | 6 | — | necklace | 540 |
-| `back_billy` | Back to Billy | 7 | — | pie | 135 |
-| `ef_candles` | Kobold Candles | 7 | 1 | report_goldshire | 630 |
-| `ef_escape` | The Escape (Alliance) | 7 | 1 | ef_kelp | 800 |
-| `ef_kelp` | Collecting Kelp | 7 | 1 | ef_lovers3 | 341 |
-| `fargo` | The Fargodeep Mine | 7 | — | report_goldshire | 630 |
-| `gold_dust` | Gold Dust Exchange | 8 | — | fargo | 625 |
-| `ef_bundle` | A Bundle of Trouble | 9 | 1 | report_goldshire | 775 |
-| `ef_deed` | Furlbrow's Deed (Classic) | 9 | 8 | — | 600 |
-| `ef_linen` | Red Linen Goods | 9 | 1 | report_goldshire | 775 |
-| `goldtooth` | Goldtooth (quest) | 9 | — | back_billy | 200 |
-| `collector` | The Collector (Classic) | 10 | — | garrison | 210 |
-| `ef_bounty` | Bounty on Murlocs | 10 | 1 | thomas_report | 200 |
-| `ef_cloth` | Cloth and Leather Armor | 10 | 1 | thomas_report | 50 |
-| `ef_frontier` | Protect the Frontier | 10 | 1 | further_concerns | 150 |
-| `fishy` | A Fishy Peril | 10 | — | report_goldshire | 91 |
-| `further_concerns` | Further Concerns | 10 | — | fishy | 420 |
-| `garrison` | Westbrook Garrison Needs Help! | 10 | — | report_goldshire | 210 |
-| `gnolls` | Riverpaw Gnoll Bounty | 10 | — | garrison | 200 |
-| `jasper` | The Jasperlode Mine | 10 | — | fargo | 850 |
-| `lost_guards` | Find the Lost Guards | 10 | — | further_concerns | 210 |
-| `manhunt` | Manhunt (Classic) | 10 | — | collector | 840 |
-| `princess` | Princess Must Die! | 10 | — | report_goldshire | 200 |
-| `report_thomas` | Report to Thomas | 10 | — | rolf | 210 |
-| `rolf` | Discover Rolf's Fate | 10 | — | lost_guards | 420 |
-| `stoutmantle` | Report to Gryan Stoutmantle | 10 | 9 | — | 625 |
-| `thomas_report` | Deliver Thomas' Report | 10 | — | report_thomas | 1050 |
-| `hogger` | Wanted: "Hogger" | 11 | — | garrison | 875 |
+| `ef_milly3` | Grape Manifest (quest) | 4 | 2 | ef_milly2 | 355 |
+| `thieves` | Brotherhood of Thieves | 4 | 2 | threat | 355 |
+| `echo_raid` | Skirmish at Echo Ridge | 5 | 1 | echo_scout | 450 |
+| `garrick` | Bounty on Garrick Padfoot | 5 | 2 | thieves | 335 |
+| `report_goldshire` | Report to Goldshire | 5 | 1 | echo_raid | 225 |
+| `ef_lovers1` | Young Lovers | 6 | 5 | — | 135 |
+| `ef_lovers2` | Speak with Gramma | 6 | 5 | ef_lovers1 | 135 |
+| `ef_lovers3` | Note to William | 6 | 5 | ef_lovers2 | 135 |
+| `ef_rest` | Rest and Relaxation | 5 | 1 | — | 110 |
+| `necklace` | Lost Necklace | 6 | 5 | — | 135 |
+| `pie` | Pie for Billy | 6 | 5 | necklace | 405 |
+| `back_billy` | Back to Billy | 6 | 5 | pie | 135 |
+| `ef_candles` | Kobold Candles | 7 | 3 | — | 475 |
+| `ef_escape` | The Escape (Alliance) | 7 | 5 | ef_kelp | 790 |
+| `ef_kelp` | Collecting Kelp | 7 | 5 | ef_lovers3 | 315 |
+| `fargo` | The Fargodeep Mine | 7 | 4 | — | 475 |
+| `gold_dust` | Gold Dust Exchange | 7 | 4 | — | 630 |
+| `ef_bundle` | A Bundle of Trouble | 9 | 5 | — | 780 |
+| `ef_deed` | Furlbrow's Deed (Classic) | 9 | 8 | — | 590 |
+| `ef_linen` | Red Linen Goods | 9 | 4 | — | 780 |
+| `goldtooth` | Goldtooth (quest) | 8 | 5 | back_billy | 880 |
+| `collector` | The Collector (Classic) | 10 | 7 | — | 210 |
+| `ef_bounty` | Bounty on Murlocs | 10 | 7 | — | 840 |
+| `ef_cloth` | Cloth and Leather Armor | 10 | 7 | thomas_report | 210 |
+| `ef_frontier` | Protect the Frontier | 10 | 7 | — | 630 |
+| `fishy` | A Fishy Peril | 10 | 7 | — | 85 |
+| `further_concerns` | Further Concerns | 10 | 7 | fishy | 420 |
+| `garrison` | Westbrook Garrison Needs Help! | 10 | 6 | jasper | 210 |
+| `gnolls` | Riverpaw Gnoll Bounty | 10 | 6 | — | 840 |
+| `jasper` | The Jasperlode Mine | 10 | 4 | fargo | 840 |
+| `lost_guards` | Find the Lost Guards | 10 | 7 | further_concerns | 210 |
+| `manhunt` | Manhunt (Classic) | 10 | 7 | collector | 840 |
+| `princess` | Princess Must Die! | 9 | 6 | — | 780 |
+| `report_thomas` | Report to Thomas | 10 | 7 | rolf | 210 |
+| `rolf` | Discover Rolf's Fate | 10 | 7 | lost_guards | 420 |
+| `stoutmantle` | Report to Gryan Stoutmantle | 10 | 9 | — | 630 |
+| `thomas_report` | Deliver Thomas' Report | 10 | 7 | report_thomas | 1050 |
+| `hogger` | Wanted: "Hogger" | 11 | 5 | — | 880 |
 | `rr_shoes1` | The Price of Shoes | 18 | 14 | — | 340 |
-| `rr_shoes2` | Return to Verner | 18 | 14 | rr_shoes1 | 675 |
-| `rr_eye2` | A Watchful Eye | 21 | 20 | rr_eye1 | 1250 |
+| `rr_shoes2` | Return to Verner | 18 | 13 | rr_shoes1 | 680 |
+| `rr_eye2` | A Watchful Eye | 21 | 20 | — | 1250 |
 | `rr_eye1` | Theocritus' Retrieval | 23 | 15 | — | 1400 |
-| `cl_stalvan4` | The Legend of Stalvan (4) | 28 | 22 | cl_stalvan3 | 575 |
+| `cl_stalvan4` | The Legend of Stalvan (4) | 28 | 22 | cl_stalvan3 | 570 |
 | `cl_stalvan7` | The Legend of Stalvan (7) | 28 | 22 | cl_stalvan4 | 1150 |
-| `cl_stalvan8` | The Legend of Stalvan (8) | 28 | 22 | cl_stalvan7 | 75 |
-| `cl_stalvan9` | The Legend of Stalvan (9) | 28 | 22 | cl_stalvan8 | 575 |
+| `cl_stalvan8` | The Legend of Stalvan (8) | 28 | 22 | cl_stalvan7 | 1150 |
+| `cl_stalvan9` | The Legend of Stalvan (9) | 28 | 22 | cl_stalvan8 | 570 |
 
 ## Квесты Classic зоны и решения
 
@@ -127,7 +127,7 @@
 | Manhunt (Classic) (147) | 10 | в игре | `manhunt` |  |
 | Marshal Haggard (quest) (1666) | 10 | классовый (D24) | — |  |
 | Mirror Lake (quest) (1861) | 10 | классовый (D24) | — |  |
-| Princess Must Die! (330) | 10 | в игре | `princess` |  |
+| Princess Must Die! (88) | 10 | в игре | `princess` |  |
 | Protect the Frontier (52) | 10 | в игре | `ef_frontier` |  |
 | Report to Gryan Stoutmantle (109) | 10 | в игре | `stoutmantle` |  |
 | Report to Thomas (71) | 10 | в игре | `report_thomas` |  |

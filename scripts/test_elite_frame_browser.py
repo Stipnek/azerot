@@ -36,7 +36,7 @@ with sync_playwright() as p:
           return {w:i.naturalWidth,h:i.naturalHeight,name:document.getElementById('bn-n').textContent,hp:document.getElementById('bb-t').textContent,lv:l.textContent,col:getComputedStyle(l).color,
             por:!!document.querySelector('#bn-por').textContent.trim()||!!document.querySelector('#bn-por img'),ratio:f.clientWidth/f.clientHeight}}''')
         assert r['w']==256 and r['h']==128, r
-        assert r['name']=='Золотозуб' and '/' in r['hp'] and r['por'], r
+        assert r['name']=='Фикс' and '/' in r['hp'] and r['por'], r
         assert r['lv']=='5' and r['col']=='rgb(255, 255, 0)', ('level 5 vs hero 6: yellow, as in WoW', r)
         assert abs(r['ratio']-2)<0.02, r
         t=pg.evaluate('''()=>{const cs=e=>getComputedStyle(document.querySelector(e));const hp=cs('#bb-i'),nm=cs('#bossbar .wtf-name'),tok=cs('.tok.foe .hp i');

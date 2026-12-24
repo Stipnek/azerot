@@ -8,36 +8,36 @@
 |---|---|---|---|---|---|
 | `wt_delivery` | Daily Delivery | 21 | 18 | — | 830 |
 | `wt_gauntlet` | The Algaz Gauntlet | 21 | 19 | — | 1250 |
-| `wt_greenwarden` | The Greenwarden | 21 | 20 | — | 825 |
+| `wt_greenwarden` | The Greenwarden | 21 | 20 | — | 830 |
 | `wt_paws` | Tramping Paws | 21 | 20 | wt_greenwarden | 1250 |
-| `wt_claws` | Claws from the Deep | 22 | 17 | — | 1400 |
+| `wt_claws` | Claws from the Deep | 22 | 20 | — | 1750 |
 | `wt_young` | Young Crocolisk Skins | 22 | 18 | — | 1750 |
 | `wt_flint` | Fire Taboo | 23 | 20 | wt_paws | 1850 |
 | `wt_ooze` | Digging Through the Ooze | 24 | 19 | — | 2400 |
 | `wt_ormer1` | Ormer's Revenge | 24 | 22 | — | 1950 |
-| `wt_team1` | In Search of The Excavation Team | 24 | 21 | — | 975 |
-| `wt_team2` | In Search of The Excavation Team (2) | 24 | 21 | wt_team1 | 490 |
+| `wt_team1` | In Search of The Excavation Team | 24 | 21 | — | 970 |
+| `wt_team2` | In Search of The Excavation Team (2) | 24 | 21 | wt_team1 | 485 |
 | `wt_dunmodr` | Fall of Dun Modr | 25 | 25 | — | 1000 |
-| `wt_goods1` | Reclaiming Goods | 25 | 20 | wt_claws | 1300 |
-| `wt_goods2` | The Search Continues | 25 | 20 | wt_goods1 | 1300 |
-| `wt_goods3` | Search More Hovels | 25 | 20 | wt_goods2 | 1300 |
-| `wt_goods4` | Return the Statuette | 25 | 20 | wt_goods3 | 1400 |
-| `wt_banners` | War Banners | 26 | 23 | wt_report | 2300 |
+| `wt_goods1` | Reclaiming Goods | 25 | 20 | wt_claws | 510 |
+| `wt_goods2` | The Search Continues | 25 | 20 | wt_goods1 | 510 |
+| `wt_goods3` | Search More Hovels | 25 | 20 | wt_goods2 | 1000 |
+| `wt_goods4` | Return the Statuette | 25 | 20 | wt_goods3 | 1500 |
+| `wt_banners` | War Banners | 28 | 23 | wt_report | 2300 |
 | `wt_blisters` | Blisters on The Land | 26 | 20 | wt_flint | 2650 |
-| `wt_gambit` | Nek'rosh's Gambit | 26 | 23 | wt_banners | 1900 |
-| `wt_giant` | Apprentice's Duties | 26 | 18 | — | 2100 |
-| `wt_nekrosh` | Defeat Nek'rosh | 26 | 23 | wt_gambit | 2550 |
-| `wt_report` | Report to Captain Stoutfist | 26 | 23 | — | 230 |
+| `wt_gambit` | Nek'rosh's Gambit | 31 | 23 | wt_banners | 1900 |
+| `wt_giant` | Apprentice's Duties | 26 | 18 | wt_young | 2100 |
+| `wt_nekrosh` | Defeat Nek'rosh | 32 | 23 | wt_gambit | 2550 |
+| `wt_report` | Report to Captain Stoutfist | 28 | 23 | — | 230 |
 | `wt_ormer2` | Ormer's Revenge (2) | 27 | 22 | wt_ormer1 | 2200 |
 | `wt_past` | Uncovering the Past | 28 | 25 | — | 2300 |
 | `wt_ormer3` | Ormer's Revenge (3) | 29 | 22 | wt_ormer2 | 2950 |
-| `wt_crew` | The Cursed Crew (Classic) | 30 | 22 | — | 1750 |
+| `wt_crew` | The Cursed Crew (Classic) | 29 | 22 | — | 1750 |
 | `wt_curse` | Lifting the Curse (Classic) | 30 | 22 | wt_crew | 1200 |
 | `wt_ironwar` | The Dark Iron War | 30 | 25 | — | 2450 |
-| `wt_paleth` | The Eye of Paleth (Classic) | 30 | 24 | wt_curse | 1200 |
-| `wt_grim` | A Grim Task | 31 | 26 | — | 3350 |
-| `wt_thandol1` | The Thandol Span | 31 | 28 | — | 2550 |
-| `wt_thandol2` | The Thandol Span (2) | 31 | 28 | wt_thandol1 | 2550 |
+| `wt_paleth` | The Eye of Paleth (Classic) | 30 | 22 | wt_curse | 1200 |
+| `wt_grim` | A Grim Task | 34 | 26 | — | 3350 |
+| `wt_thandol1` | The Thandol Span | 31 | 28 | — | 2500 |
+| `wt_thandol2` | The Thandol Span (2) | 31 | 28 | wt_thandol1 | 2500 |
 
 ## Квесты Classic зоны и решения
 

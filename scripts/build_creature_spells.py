@@ -50,6 +50,7 @@ ICONS = ROOT / 'scripts' / 'data' / 'creature-spell-icons.json'  # Wowhead Class
 CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
 QUEST_FIGHTS = ROOT / 'src' / 'generated' / 'quest-fights.json'
 QUEST_DATA = ROOT / 'src' / 'generated' / 'quest-data.json'
+DAILY_FIGHTS = ROOT / 'src/scripts/script-05/190-zones-westfall-redridge.js'
 DUNGEON_FIGHTS = ROOT / 'src' / 'scripts' / 'script-05' / '030-enemies-encounters.js'  # the rooms of the dungeons (no quest place): ENCOUNTERS of type dungeon
 OUT = ROOT / 'src' / 'generated' / 'classic-creature-spells.json'
 # Zones whose enemies use their Classic skills (one PR per zone, owner 2026-12-19): every quest zone; the dungeon rooms go with them.
@@ -222,13 +223,22 @@ def dungeon_enemies():
     return {k for r in rooms for k in re.findall(r"'(\w+)'", r)}
 
 
+def daily_enemies():
+    """Enemy keys of the daily fights (ENCOUNTERS with daily: true)."""
+    rows = [x for x in DAILY_FIGHTS.read_text(encoding='utf-8').splitlines() if 'daily: true' in x]
+    keys = {k for x in rows for k in re.findall(r"'(\w+)'", re.search(r'enemies: \[([^\]]*)\]', x)[1])}
+    if not keys:
+        raise SystemExit(f'{DAILY_FIGHTS.relative_to(ROOT)}: daily fights not read')
+    return keys
+
+
 def zone_enemies():
     """Enemy keys of the quests whose place is in ZONES — the fight (quest-fights.json), the goals (script-06/030 prepareQuestEnemies puts
-    them into the fight), escort waves and gather guards (quest-data.json) — and of the dungeon rooms, training enemy excluded."""
+    them into the fight), escort waves and gather guards (quest-data.json) — and of the dungeon rooms and daily fights, training enemy excluded."""
     fights = json.loads(QUEST_FIGHTS.read_text(encoding='utf-8'))['fights']
     data = json.loads(QUEST_DATA.read_text(encoding='utf-8'))
     places, quests = data['places'], data['quests']
-    keys = dungeon_enemies()
+    keys = dungeon_enemies() | daily_enemies()
     for k, v in quests.items():
         q = v.get('quest', {})
         if places.get(q.get('d') or q.get('t'), {}).get('z') not in ZONES:

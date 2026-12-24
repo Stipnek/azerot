@@ -1,5 +1,5 @@
 {
- "source": "warcraft.wiki.gg quest and item pages; nether.wowhead.com Classic tooltips (ruRU, enUS)",
+ "source": "quest_template of VMaNGOS 1.12 (scripts/data/classic-quest-numbers.json); nether.wowhead.com Classic tooltips (ruRU, enUS)",
  "retrieved": "2026-12-24",
  "quests": {
   "5": {
@@ -21,38 +21,13 @@
    "choice": [
     3578,
     1561
-   ],
-   "dropped": [
-    {
-     "title": "Harvester's Pestslayer",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "11": {
    "title": "Riverpaw Gnoll Bounty",
-   "fixed": [
-    [
-     2238,
-     1
-    ]
-   ],
-   "dropped": [
-    {
-     "title": "Stone Cairne Boots",
-     "id": 57527,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Gnollbreaker's Boots",
-     "id": 57526,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Riverpaw Gnoll Boots",
-     "id": 131192,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
+   "choice": [
+    2249,
+    2238
    ]
   },
   "12": {
@@ -67,12 +42,6 @@
     1566,
     1480,
     12296
-   ],
-   "dropped": [
-    {
-     "title": "Boots of the People's Militia",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "15": {
@@ -178,29 +147,8 @@
    "title": "Bounty on Murlocs",
    "choice": [
     4840,
-    1158
-   ],
-   "dropped": [
-    {
-     "title": "Well-Used Greatsword",
-     "id": 57248,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Marshal's Light Crossbow",
-     "id": 57521,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Solid Wooden Club",
-     "id": 156980,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Field Tested Spear",
-     "id": 156981,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
+    1158,
+    1008
    ]
   },
   "47": {
@@ -210,18 +158,6 @@
      1191,
      1
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Gold Dust Belt",
-     "id": 57400,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Jasperlode Chestguard",
-     "id": 57401,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
    ]
   },
   "52": {
@@ -229,30 +165,8 @@
    "fixed": [
     [
      858,
-     1
+     2
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Wolf Fur Boots",
-     "id": 57523,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Frontier Bracer",
-     "id": 57524,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Shrouded Bearskin Breastplate",
-     "id": 57525,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Steel Reinforced Bracer",
-     "id": 131193,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
    ]
   },
   "54": {
@@ -262,33 +176,6 @@
      6078,
      1
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Pikeman Trousers",
-     "id": 57391,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Goldshire Heavy Jacket",
-     "id": 57390,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Deputy's Chainmail",
-     "id": 131876,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Innkeeper's Longstockings",
-     "id": 57389,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Northshire Barrel",
-     "id": 248798,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
    ]
   },
   "55": {
@@ -324,18 +211,6 @@
    "choice": [
     1171,
     2237
-   ],
-   "dropped": [
-    {
-     "title": "Studded Arm Protector",
-     "id": 57520,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Hand-Welded Leggings",
-     "id": 131194,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
    ]
   },
   "60": {
@@ -345,23 +220,6 @@
      1434,
      5
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Candlewax Streaked Robe",
-     "id": 57398,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Kobold Hunter's Trophy Belt",
-     "id": 57399,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Hooded Iron Lantern",
-     "id": 248938,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
    ]
   },
   "62": {
@@ -411,7 +269,13 @@
    "title": "The Legend of Stalvan (9)"
   },
   "79": {
-   "title": "The Legend of Stalvan (10)"
+   "title": "The Legend of Stalvan (10)",
+   "fixed": [
+    [
+     939,
+     1
+    ]
+   ]
   },
   "80": {
    "title": "The Legend of Stalvan (11)"
@@ -420,23 +284,17 @@
    "title": "Red Linen Goods",
    "fixed": [
     [
-     983,
+     2575,
      1
     ],
     [
-     2575,
+     983,
      1
     ]
    ]
   },
   "84": {
-   "title": "Back to Billy",
-   "dropped": [
-    {
-     "title": "Pie for Billy",
-     "why": "no item id on the wiki page"
-    }
-   ]
+   "title": "Back to Billy"
   },
   "85": {
    "title": "Lost Necklace"
@@ -451,18 +309,14 @@
      1359,
      1
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Uncle Stonefield's Pants",
-     "id": 57402,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Auntie's Oven Mitts",
-     "id": 131196,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
+   ]
+  },
+  "88": {
+   "title": "Princess Must Die!",
+   "choice": [
+    1173,
+    1182,
+    11191
    ]
   },
   "89": {
@@ -494,7 +348,7 @@
    "fixed": [
     [
      1082,
-     1
+     5
     ],
     [
      2699,
@@ -525,12 +379,6 @@
    "choice": [
     2044,
     2043
-   ],
-   "dropped": [
-    {
-     "title": "Ring of Ruin",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "101": {
@@ -545,15 +393,15 @@
   "102": {
    "title": "Patrolling Westfall",
    "choice": [
-    710,
-    1154
+    1154,
+    710
    ]
   },
   "103": {
    "title": "Keeper of the Flame (Classic)",
    "choice": [
-    118,
-    2455
+    2455,
+    118
    ],
    "fixed": [
     [
@@ -594,7 +442,7 @@
    "fixed": [
     [
      118,
-     1
+     5
     ]
    ]
   },
@@ -625,7 +473,7 @@
    "fixed": [
     [
      2313,
-     1
+     2
     ]
    ]
   },
@@ -649,7 +497,7 @@
     ],
     [
      1322,
-     1
+     5
     ]
    ]
   },
@@ -667,7 +515,7 @@
    "fixed": [
     [
      1326,
-     1
+     10
     ]
    ]
   },
@@ -708,12 +556,6 @@
      3343,
      1
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Captain Sander's Locker",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "142": {
@@ -836,19 +678,19 @@
     6085,
     6084,
     6215
-   ],
-   "dropped": [
-    {
-     "title": "Apprentice Wizard's Gown",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "177": {
    "title": "Look To The Stars (3)"
   },
   "178": {
-   "title": "Theocritus' Retrieval"
+   "title": "Theocritus' Retrieval",
+   "fixed": [
+    [
+     1970,
+     3
+    ]
+   ]
   },
   "180": {
    "title": "Wanted: Lieutenant Fangore (quest)"
@@ -864,11 +706,11 @@
    "title": "Furlbrow's Deed (Classic)",
    "fixed": [
     [
-     4656,
+     5057,
      5
     ],
     [
-     5057,
+     4656,
      5
     ]
    ]
@@ -882,12 +724,6 @@
     2074,
     2089,
     6094
-   ],
-   "dropped": [
-    {
-     "title": "Monastic Hammer",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "217": {
@@ -915,8 +751,8 @@
   "223": {
    "title": "Worgen in the Woods (Classic, 4)",
    "choice": [
-    1547,
-    2902
+    2902,
+    1547
    ],
    "fixed": [
     [
@@ -932,12 +768,6 @@
      414,
      5
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Cheese Knife",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "225": {
@@ -972,22 +802,11 @@
   },
   "231": {
    "title": "A Daughter's Love",
-   "dropped": [
-    {
-     "title": "Restored Archeus",
-     "id": 60937,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Refurbished Archeus",
-     "id": 156954,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Reconditioned Archeus",
-     "id": 156955,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
+   "fixed": [
+    [
+     2000,
+     1
+    ]
    ]
   },
   "236": {
@@ -1003,13 +822,7 @@
    ]
   },
   "239": {
-   "title": "Westbrook Garrison Needs Help!",
-   "dropped": [
-    {
-     "title": "The Jasperlode Mine",
-     "why": "no item id on the wiki page"
-    }
-   ]
+   "title": "Westbrook Garrison Needs Help!"
   },
   "240": {
    "title": "Return to Jitters"
@@ -1039,16 +852,6 @@
      5274,
      1
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Demonhide Bracers",
-     "why": "Season of Discovery (Forever)"
-    },
-    {
-     "title": "Shadow Gauntlets",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "250": {
@@ -1058,7 +861,13 @@
    "title": "Translate Abercrombie's Note"
   },
   "252": {
-   "title": "Translation to Ello"
+   "title": "Translation to Ello",
+   "fixed": [
+    [
+     3248,
+     1
+    ]
+   ]
   },
   "253": {
    "title": "Bride of the Embalmer",
@@ -1071,12 +880,6 @@
      6223,
      1
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Darkshire Shoulderguards",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "255": {
@@ -1093,12 +896,26 @@
      1449,
      1
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Loch Walkers",
-     "why": "Season of Discovery (Forever)"
-    }
+   ]
+  },
+  "257": {
+   "title": "A Hunter's Boast",
+   "choice": [
+    2903,
+    2904
+   ]
+  },
+  "258": {
+   "title": "A Hunter's Challenge",
+   "fixed": [
+    [
+     859,
+     1
+    ],
+    [
+     3572,
+     1
+    ]
    ]
   },
   "262": {
@@ -1137,9 +954,9 @@
   "275": {
    "title": "Blisters on The Land",
    "choice": [
+    3558,
     1273,
-    2263,
-    3558
+    2263
    ]
   },
   "276": {
@@ -1158,39 +975,7 @@
    "title": "A Dark Threat Looms (5)"
   },
   "279": {
-   "title": "Claws from the Deep",
-   "dropped": [
-    {
-     "title": "Merchant Marine Pauldrons",
-     "id": 59082,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Merchant Marine Boots",
-     "id": 59081,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Merchant Marine Waders",
-     "id": 59080,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Merchant Marine Sandals",
-     "id": 59079,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Merchant Marine Greaves",
-     "id": 131442,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Merchant Marine Stompers",
-     "id": 131443,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
-   ]
+   "title": "Claws from the Deep"
   },
   "280": {
    "title": "A Dark Threat Looms (6)"
@@ -1225,27 +1010,9 @@
   },
   "286": {
    "title": "Return the Statuette",
-   "dropped": [
-    {
-     "title": "Breastplate of the Lost Paladin",
-     "id": 59069,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Boran's Shoulderguards",
-     "id": 59084,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Sash of the Blind Princess",
-     "id": 59083,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Boran's Pauldrons",
-     "id": 131444,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
+   "choice": [
+    2950,
+    2949
    ]
   },
   "289": {
@@ -1275,12 +1042,6 @@
      3682,
      1
     ]
-   ],
-   "dropped": [
-    {
-     "title": "Raptorclaw Shoulders",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "297": {
@@ -1289,28 +1050,6 @@
     5241,
     6186,
     3154
-   ],
-   "dropped": [
-    {
-     "title": "Thelsamar Breastplate",
-     "id": 58999,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Trogg Kickers",
-     "id": 58998,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Carved Stone Mace",
-     "id": 58997,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Trogg Stompers",
-     "id": 131628,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
    ]
   },
   "298": {
@@ -1333,12 +1072,6 @@
    "choice": [
     2916,
     2917
-   ],
-   "dropped": [
-    {
-     "title": "Fury Ring",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "305": {
@@ -1350,9 +1083,9 @@
   "307": {
    "title": "Filthy Paws (Classic)",
    "choice": [
-    3160,
+    3166,
     3161,
-    3166
+    3160
    ]
   },
   "309": {
@@ -1380,30 +1113,15 @@
   "325": {
    "title": "Armed and Ready (Classic)"
   },
-  "330": {
-   "title": "Princess Must Die!",
-   "choice": [
-    11191,
-    1173,
-    1182
-   ],
-   "dropped": [
-    {
-     "title": "Rusty-Chain Galoshes",
-     "id": 131197,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
-   ]
-  },
   "385": {
    "title": "Crocolisk Hunting",
    "fixed": [
     [
-     2240,
+     3678,
      1
     ],
     [
-     3678,
+     2240,
      1
     ]
    ]
@@ -1491,12 +1209,6 @@
    "choice": [
     3209,
     6194
-   ],
-   "dropped": [
-    {
-     "title": "Dragonmaw Skinflayer",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "484": {
@@ -1510,12 +1222,6 @@
    "choice": [
     5249,
     3763
-   ],
-   "dropped": [
-    {
-     "title": "Alterac Assassin's Gloves",
-     "why": "Season of Discovery (Forever)"
-    }
    ]
   },
   "505": {
@@ -1545,56 +1251,6 @@
    "choice": [
     3574,
     3573
-   ],
-   "dropped": [
-    {
-     "title": "Swiftwind Blade",
-     "id": 59010,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "One Hand",
-     "why": "no item id on the wiki page"
-    },
-    {
-     "title": "Sword",
-     "why": "no item id on the wiki page"
-    },
-    {
-     "title": "Vyrin's Belt",
-     "id": 59009,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Waist",
-     "why": "no item id on the wiki page"
-    },
-    {
-     "title": "Leather",
-     "why": "no item id on the wiki page"
-    },
-    {
-     "title": "Unsanitary Gloves",
-     "id": 59008,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Hands",
-     "why": "no item id on the wiki page"
-    },
-    {
-     "title": "Cloth",
-     "why": "no item id on the wiki page"
-    },
-    {
-     "title": "Vyrin's Waistband",
-     "id": 131633,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Mail",
-     "why": "no item id on the wiki page"
-    }
    ]
   },
   "536": {
@@ -1607,13 +1263,7 @@
    "title": "Preserving Knowledge"
   },
   "551": {
-   "title": "The Ensorcelled Parchment",
-   "dropped": [
-    {
-     "title": "Stormpike's Deciphering",
-     "why": "no item id on the wiki page"
-    }
-   ]
+   "title": "The Ensorcelled Parchment"
   },
   "555": {
    "title": "Soothing Turtle Bisque (Alliance)",
@@ -1624,7 +1274,7 @@
     ],
     [
      3729,
-     1
+     3
     ]
    ]
   },
@@ -1659,7 +1309,7 @@
     ],
     [
      3728,
-     1
+     5
     ]
    ]
   },
@@ -1692,37 +1342,9 @@
   },
   "2158": {
    "title": "Rest and Relaxation",
-   "fixed": [
-    [
-     4656,
-     5
-    ],
-    [
-     159,
-     5
-    ]
-   ],
-   "dropped": [
-    {
-     "title": "Goldshire Iron Bracer",
-     "id": 57397,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Innkeeper's Gloves",
-     "id": 57396,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Lion's Pride Bracer",
-     "id": 57395,
-     "why": "not in Wowhead Classic (retail reward)"
-    },
-    {
-     "title": "Smith's Chain Gloves",
-     "id": 131715,
-     "why": "not in Wowhead Classic (retail reward)"
-    }
+   "choice": [
+    4656,
+    159
    ]
   },
   "3741": {
@@ -1737,8 +1359,8 @@
   "3905": {
    "title": "Grape Manifest (quest)",
    "choice": [
-    2690,
-    11475
+    11475,
+    2690
    ]
   },
   "5261": {
@@ -1907,6 +1529,17 @@
    "sellPrice": 25,
    "englishName": "Lesser Healing Potion"
   },
+  "859": {
+   "name": "Тонкая матерчатая рубашка",
+   "quality": 1,
+   "icon": "inv_shirt_02",
+   "invType": "shirt",
+   "itemClass": "armor",
+   "subtype": "misc",
+   "bind": "pickup",
+   "sellPrice": 87,
+   "englishName": "Fine Cloth Shirt"
+  },
   "860": {
    "name": "Сапоги кавалериста",
    "quality": 1,
@@ -1934,6 +1567,14 @@
    "sellPrice": 75,
    "englishName": "Healing Potion"
   },
+  "939": {
+   "name": "Страница записей, запятнанная кровью",
+   "quality": 1,
+   "icon": "inv_misc_bandage_18",
+   "flavor": "Под кровью еще можно разобрать некоторые буквы.",
+   "questItem": true,
+   "englishName": "A Bloodstained Journal Page"
+  },
   "955": {
    "name": "Свиток интеллекта",
    "quality": 1,
@@ -1960,6 +1601,22 @@
    "bind": "pickup",
    "sellPrice": 21,
    "englishName": "Red Linen Sash"
+  },
+  "1008": {
+   "name": "Видавший виды меч",
+   "quality": 1,
+   "icon": "inv_sword_04",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "dmg": [
+    6,
+    12
+   ],
+   "speed": 2.1,
+   "bind": "pickup",
+   "sellPrice": 144,
+   "englishName": "Well-used Sword"
   },
   "1017": {
    "name": "Приправленная котлета из волчатины",
@@ -2529,6 +2186,38 @@
    "sellPrice": 362,
    "englishName": "Lucky Trousers"
   },
+  "1970": {
+   "name": "Восстанавливающий бальзам",
+   "quality": 1,
+   "icon": "inv_potion_01",
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Исцеление на 180 ед. урона в течение 12 сек. (2 Мин Восстановление)"
+    }
+   ],
+   "bind": "pickup",
+   "stack": 10,
+   "sellPrice": 120,
+   "englishName": "Restoring Balm"
+  },
+  "2000": {
+   "name": "Принцип",
+   "quality": 2,
+   "icon": "inv_sword_08",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "sword2h",
+   "dmg": [
+    63,
+    95
+   ],
+   "speed": 3.3,
+   "flavor": "Меч Моргана Ладимора",
+   "bind": "pickup",
+   "sellPrice": 8827,
+   "englishName": "Archeus"
+  },
   "2041": {
    "name": "Мундир Западного Края",
    "quality": 3,
@@ -2720,6 +2409,18 @@
    "bind": "pickup",
    "sellPrice": 151,
    "englishName": "Rugged Cape"
+  },
+  "2249": {
+   "name": "Кулачный щит народного ополчения",
+   "quality": 1,
+   "icon": "inv_shield_09",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 161,
+   "bind": "pickup",
+   "sellPrice": 91,
+   "englishName": "Militia Buckler"
   },
   "2263": {
    "name": "Растительный клинок",
@@ -2927,6 +2628,38 @@
    "sellPrice": 1305,
    "englishName": "Cloak of the Faith"
   },
+  "2903": {
+   "name": "Охотничий лук Дэрила",
+   "quality": 2,
+   "icon": "inv_weapon_bow_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "bow",
+   "dmg": [
+    9,
+    18
+   ],
+   "speed": 2.3,
+   "bind": "pickup",
+   "sellPrice": 515,
+   "englishName": "Daryl's Hunting Bow"
+  },
+  "2904": {
+   "name": "Охотничья винтовка Дэрила",
+   "quality": 2,
+   "icon": "inv_weapon_rifle_03",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "gun",
+   "dmg": [
+    11,
+    21
+   ],
+   "speed": 2.5,
+   "bind": "pickup",
+   "sellPrice": 595,
+   "englishName": "Daryl's Hunting Rifle"
+  },
   "2907": {
    "name": "Дворфийский двуручный дровокол",
    "quality": 2,
@@ -3021,6 +2754,43 @@
    "bind": "pickup",
    "sellPrice": 665,
    "englishName": "Tranquil Ring"
+  },
+  "2949": {
+   "name": "Моряцкие сапоги",
+   "quality": 2,
+   "icon": "inv_boots_07",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 59,
+   "agility": 1,
+   "stamina": 6,
+   "bind": "pickup",
+   "sellPrice": 1039,
+   "englishName": "Mariner Boots"
+  },
+  "2950": {
+   "name": "Жезл-сосулька",
+   "quality": 2,
+   "icon": "inv_staff_15",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "intellect": 4,
+   "dmg": [
+    51,
+    77
+   ],
+   "speed": 3.8,
+   "effects": [
+    {
+     "kind": "equip",
+     "text": "Увеличение урона, наносимого заклинаниями и эффектами льда, на 10 ед."
+    }
+   ],
+   "bind": "pickup",
+   "sellPrice": 3476,
+   "englishName": "Icicle Rod"
   },
   "2953": {
    "name": "Плащ начальника караула",
@@ -3171,6 +2941,13 @@
    "stack": 20,
    "sellPrice": 40,
    "englishName": "Blood Sausage"
+  },
+  "3248": {
+   "name": "Переведенное письмо бальзамировщика",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "questItem": true,
+   "englishName": "Translated Letter from The Embalmer"
   },
   "3342": {
    "name": "Рубашка капитана Сандерса",
@@ -3360,6 +3137,23 @@
    "bind": "pickup",
    "sellPrice": 922,
    "englishName": "Dwarven Fishing Pole"
+  },
+  "3572": {
+   "name": "Короткий меч Дэрила",
+   "quality": 2,
+   "icon": "inv_sword_04",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "agility": 2,
+   "dmg": [
+    14,
+    26
+   ],
+   "speed": 2.3,
+   "bind": "pickup",
+   "sellPrice": 972,
+   "englishName": "Daryl's Shortsword"
   },
   "3573": {
    "name": "Охотничий колчан",

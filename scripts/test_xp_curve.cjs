@@ -16,12 +16,12 @@ assert.equal(solo(1), 100); assert.equal(solo(10), 840); assert.equal(solo(20), 
 assert.equal(B.xpFor(5, { level: 5, type: 'group', size: 3 }), solo(5), 'group quests: no x2');
 assert.equal(B.xpFor(5, { level: 5, type: 'group', size: 3, elite: true, xpMult: 1.7 }), solo(5), 'elite and xpMult do not change quest XP');
 assert.equal(B.xpFor(1, B.ENCOUNTERS.wolves), 170, 'Classic card: Wolves Across the Border');
-assert.equal(B.xpFor(7, B.ENCOUNTERS.hogger), 875, 'Classic card: Hogger');
+assert.equal(B.xpFor(7, B.ENCOUNTERS.hogger), 880, 'quest_template 1.12: Hogger');
 const q10 = { level: 10, type: 'solo', size: 1, classicXp: 1000 };
 assert.deepEqual([15, 16, 17, 18, 19, 20, 25].map(l => B.xpFor(l, q10)), [1000, 800, 600, 400, 200, 100, 100], 'over-level reduction like Classic');
 assert.equal(B.mobXp(10, 10, false), 95); assert.equal(B.mobXp(10, 10, true), 190); assert.equal(B.mobXp(10, 12, false), 105);
 assert.equal(B.mobXp(10, 3, false), 0, 'gray mob'); assert.equal(B.mobXp(20, 18, false), Math.round(145 * (1 - 2 / 11)));
-assert.equal(B.xpFor(10, Object.assign({}, B.ENCOUNTERS.wf_pie, { kills: [{ elite: false }, { elite: true }] })), 95 + 190, 'quest-fight kills give mob XP');
+assert.equal(B.xpFor(10, Object.assign({}, B.ENCOUNTERS.wf_pie, { kills: [{ elite: false }, { elite: true }] })), B.mobXp(10, 12, false) + B.mobXp(10, 12, true), 'quest-fight kills give mob XP');
 assert.equal(B.xpFor(19, B.ENCOUNTERS.dm_rhahk), B.ENCOUNTERS.dm_rhahk.enemies.length * B.mobXp(19, 18, true), 'Deadmines room: elite mob XP');
 // Legacy conversion (real functions from the assembled interface source)
 function fn(name) {
