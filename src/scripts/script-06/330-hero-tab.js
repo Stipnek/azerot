@@ -245,22 +245,30 @@
       return B.createBattle({ party: [unit], main: S.main, encounter: 'test', level: S.level, seed: 1 }).heroes[0];
     } catch (e) { return null; }
   }
-  function statSheetHtml(k, view, base) {
-    const u = view.unit, bs = base || u, pct = function (v) { return Math.round((v || 0) * 1000) / 10; }, rb = 1 + tavBonus(tavRec(k));
+  /* Показатели героя — один список для листа «Характеристики» и окна экипировки (360): [название, сейчас, без вещей и отряда, единица, главная]. */
+  function statText(v) { return String(v).replace('.', ','); }
+  function heroStatRows(k, view, base) {
+    const u = view.unit, bs = base || u, pct = function (v) { return Math.round((v || 0) * 1000) / 10; }, rb = 1 + tavBonus(tavRec(k)), mainKey = u.primary && u.primary.key;
     const prim = function (h, key) { const m = h.primary && key === h.primary.key ? h.primaryMultiplier || 1 : rb; return Math.round(((h.primary && h.primary.values[key]) || 0) * m); };
-    const row = function (label, cur, bas, unit, main) {
-      const d = Math.round((cur - bas) * 10) / 10, cls = d > 0 ? ' up' : d < 0 ? ' down' : '';
-      return '<div class="az-st-row' + (main ? ' main' : '') + '"><span class="az-st-l">' + label + '</span><b class="az-st-v' + cls + '">' + cur + (unit || '') + '</b>' +
-        (d ? '<small class="az-st-d' + cls + '">(' + (d > 0 ? '+' : '−') + Math.abs(d) + (unit || '') + ')</small>' : '') + '</div>';
+    return {
+      main: Object.keys(B.PRIMARY_NAMES).map(function (key) { return [B.PRIMARY_NAMES[key], prim(u, key), prim(bs, key), '', key === mainKey]; }),
+      attack: [u.role === 'heal' ? ['Сила лечения', Math.round(u.healPow), Math.round(bs.healPow)] : null, [u.type === 'magic' ? 'Сила заклинаний' : 'Сила атаки', Math.round(physAp(u)), Math.round(physAp(bs))],
+        ['Крит', pct(u.type === 'magic' ? B.spellCritOf(u) : u.crit), pct(bs.type === 'magic' ? B.spellCritOf(bs) : bs.crit), '%'], ['Скорость', Math.round(u.spd), Math.round(bs.spd)]],
+      defence: [['Здоровье', u.maxHp, bs.maxHp], ['Броня', pct(B.armorShare(u)), pct(B.armorShare(bs)), '%'], u.parryBase ? ['Парирование', pct(u.parryBase), pct(bs.parryBase), '%'] : null],
+      resource: [u.maxMana ? ['Мана', u.maxMana, bs.maxMana || 0] : null, u.maxRage ? ['Ярость', u.maxRage, bs.maxRage || 0] : null, u.maxEnergy ? ['Энергия', u.maxEnergy, bs.maxEnergy || 0] : null]
     };
-    const sect = function (title, rows) { rows = rows.filter(Boolean); return rows.length ? '<section class="az-st-sec"><h4>' + title + '</h4>' + rows.join('') + '</section>' : ''; };
-    const mainKey = u.primary && u.primary.key;
-    return sect('Основные', Object.keys(B.PRIMARY_NAMES).map(function (key) { return row(B.PRIMARY_NAMES[key], prim(u, key), prim(bs, key), '', key === mainKey); })) +
-      sect('Атака', [u.role === 'heal' ? row('Сила лечения', Math.round(u.healPow), Math.round(bs.healPow)) : '', row(u.type === 'magic' ? 'Сила заклинаний' : 'Сила атаки', Math.round(physAp(u)), Math.round(physAp(bs))),
-        row('Крит', pct(u.type === 'magic' ? B.spellCritOf(u) : u.crit), pct(bs.type === 'magic' ? B.spellCritOf(bs) : bs.crit), '%'), row('Скорость', Math.round(u.spd), Math.round(bs.spd))]) +
-      sect('Защита', [row('Здоровье', u.maxHp, bs.maxHp), row('Броня', pct(B.armorShare(u)), pct(B.armorShare(bs)), '%'), u.parryBase ? row('Парирование', pct(u.parryBase), pct(bs.parryBase), '%') : '']) +
+  }
+  function statSheetHtml(k, view, base) {
+    const u = view.unit, r = heroStatRows(k, view, base);
+    const row = function (x) {
+      const label = x[0], cur = x[1], unit = x[3], d = Math.round((cur - x[2]) * 10) / 10, cls = d > 0 ? ' up' : d < 0 ? ' down' : '';
+      return '<div class="az-st-row' + (x[4] ? ' main' : '') + '"><span class="az-st-l">' + label + '</span><b class="az-st-v' + cls + '">' + statText(cur) + (unit || '') + '</b>' +
+        (d ? '<small class="az-st-d' + cls + '">(' + (d > 0 ? '+' : '−') + statText(Math.abs(d)) + (unit || '') + ')</small>' : '') + '</div>';
+    };
+    const sect = function (title, rows) { rows = rows.filter(Boolean); return rows.length ? '<section class="az-st-sec"><h4>' + title + '</h4>' + rows.map(row).join('') + '</section>' : ''; };
+    return sect('Основные', r.main) + sect('Атака', r.attack) + sect('Защита', r.defence) +
       (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '</section>' : '') +
-      sect('Ресурс', [u.maxMana ? row('Мана', u.maxMana, bs.maxMana || 0) : '', u.maxRage ? row('Ярость', u.maxRage, bs.maxRage || 0) : '', u.maxEnergy ? row('Энергия', u.maxEnergy, bs.maxEnergy || 0) : '']);
+      sect('Ресурс', r.resource);
   }
   /* Владелец 2026-12-09: «Характеристики» — все расписаны. Строки по движку (060-primary-stats, 120-battle-core): главная характеристика
      даёт силу 0,5 + 0,5 × значение / база; интеллект — +1 маны; выносливость вещей — 10 здоровья; крит ×1,5 (таланты больше); броня режет

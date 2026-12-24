@@ -65,7 +65,10 @@ def run(browser, label, viewport):
             assert box['width'] >= 18 and box['height'] >= 18, box
         cf = dialog.locator('.az-cf-wrap').bounding_box()
         assert cf['x'] >= -1 and cf['x'] + cf['width'] <= viewport['width'] + 1, cf
-        dialog.evaluate('(e) => { e.scrollTop = 0; }')
+        assert dialog.evaluate('(e) => e.scrollHeight <= e.clientHeight + 1'), 'only the bag scrolls'
+        expect(dialog.locator('.az-cb-count')).to_have_text('3 / 80')
+        expect(dialog.locator('.az-cf-stats > div')).to_have_count(2)
+        expect(dialog.locator('.az-cf-name')).to_have_count(0)  # owner 2026-12-24: icons at the slots, the rest in the tooltip
 
     try:
         page.goto(URL, wait_until='domcontentloaded', timeout=90000)
@@ -102,12 +105,19 @@ def run(browser, label, viewport):
         page.wait_for_function('(key) => JSON.parse(localStorage.getItem(key)).chars[0].gear.feet === 1427', arg=KEY)
         expect(action).to_have_text('Снять')
         expect(slot('feet')).to_have_attribute('data-item-id', '1427')
-        expect(dialog.locator('.az-cf-name')).to_have_count(2)
         action.click()
         page.wait_for_function('(key) => !JSON.parse(localStorage.getItem(key)).chars[0].gear.feet', arg=KEY)
         # tapping outside closes the tooltip
         dialog.locator('.az-cf-level').click()
         expect(tip).to_have_count(0)
+        # the look: a hero made before the choice of the gender turns over all ten; the choice is kept and changes nothing else
+        figure = dialog.locator('.az-cf-model img')
+        expect(dialog.locator('.az-cf-look')).to_have_text('1 / 10')
+        first = figure.get_attribute('src')
+        dialog.get_by_role('button', name='Предыдущая внешность').click()
+        expect(dialog.locator('.az-cf-look')).to_have_text('10 / 10')
+        assert saved()['look'] == 'female-5' and 'gender' not in saved() and figure.get_attribute('src') != first
+        assert figure.evaluate('(e) => e.decode().then(() => e.naturalHeight)') > 200
         after = saved()
         assert after['items'] == baseline['items'] == ITEMS
         assert after.get('money', 0) == baseline.get('money', 0)
@@ -122,7 +132,7 @@ def run(browser, label, viewport):
         enter_and_open()
         frame_ok()
         assert saved()['items'] == ITEMS
-        assert saved()['gear'] == baseline['gear']
+        assert saved()['gear'] == baseline['gear'] and saved()['look'] == 'female-5'
         assert not errors, errors
         status = 'passed'
     except Exception:

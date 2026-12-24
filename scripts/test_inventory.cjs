@@ -25,5 +25,5 @@ assert.equal(vm.runInContext('addInventoryItem(h,1433,1)',c),true);assert.equal(
 assert.equal(vm.runInContext('addInventoryItem(h,999,1)',c),false);assert.equal(vm.runInContext('addInventoryItem(h,1433,-1)',c),false);
 c=fixture({1433:Number.MAX_SAFE_INTEGER});assert.equal(vm.runInContext('addInventoryItem(h,1433,1)',c),false);assert.equal(c.h.items[1433],Number.MAX_SAFE_INTEGER);
 c=fixture();vm.runInContext("gearItems.push({id:90001,slot:'feet',label:'Ступни',name:'Test',price:1})",c);assert.equal(vm.runInContext('addInventoryItem(h,90001,4)',c),true);assert.equal(vm.runInContext('cleanInventory(h.items)[90001]',c),4);
-assert.ok(source.includes('const BAG_CELLS=80;')&&source.includes('const rows=Math.max(BAG_CELLS/4,Math.ceil(cells.length/4))')); // WoW bag, at least 80 slots (owner 2026-12-24)assert.ok(source.includes('items:cleanInventory(h.items)'));
+assert.ok(source.includes('const BAG_CELLS=80,BAG_COLS=8;')); // the bag of 80, laid out in test_equipment_full_bag.cjsassert.ok(source.includes('items:cleanInventory(h.items)'));
 console.log('Inventory tests passed: combined UI syntax, quantities, legacy values, JSON round-trip, worn-copy reservation, single-copy sales, character isolation, overflow and catalogue extension. Full browser inventory interaction is not covered.');

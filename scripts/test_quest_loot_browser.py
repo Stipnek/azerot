@@ -118,7 +118,7 @@ try:
             action.click()
             pg.wait_for_function("(k)=>JSON.parse(localStorage.getItem(k)).chars[0].gear.back===2953", arg=KEY)
             expect(dialog.locator('.az-cf-slot[data-slot="back"]')).to_have_attribute('data-item-id', '2953')
-            expect(dialog.locator('.az-cf-name')).to_contain_text(['Плащ начальника караула'])
+            expect(tip).to_contain_text('Плащ начальника караула')
             pg.screenshot(path=str(OUT / (name + '-gear-cloak.png')), full_page=False)
             dialog.locator('.az-cf-level').click()
             dialog.locator('.az-cb-slot[aria-label^="Сбалансированный боевой посох"]').click()
