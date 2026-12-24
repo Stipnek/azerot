@@ -4,11 +4,12 @@ import json
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
+from browser_test_page import light_preview
 from lib_journal import pick_quest
 
 out=Path('results/party-quest-ui')
 out.mkdir(parents=True,exist_ok=True)
-server=http.server.ThreadingHTTPServer(('127.0.0.1',8767),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
+server=http.server.ThreadingHTTPServer(('127.0.0.1',8767),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview()))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 checks=[]
 key='azeroth-ab-setup-v5'

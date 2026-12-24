@@ -4,10 +4,11 @@ import json
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
+from browser_test_page import light_preview
 
 output=Path('results/mobile-art')
 output.mkdir(parents=True,exist_ok=True)
-server=http.server.ThreadingHTTPServer(('127.0.0.1',8766),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
+server=http.server.ThreadingHTTPServer(('127.0.0.1',8766),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview()))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 records=[]
 fixture="localStorage.setItem('azeroth-ab-setup-v5',JSON.stringify({chars:[{id:'mobile-art-fixture',name:'Проверка',race:'human',cls:'warrior',level:1,hxp:{me:0},money:0,party:['me'],specs:{me:'prot'}}],cur:'mobile-art-fixture'}));"

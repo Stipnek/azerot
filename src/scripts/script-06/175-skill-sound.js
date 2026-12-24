@@ -16,11 +16,13 @@
   function soundOn() { return S.sound !== false && !document.hidden && speed < 4 && !!(window.AzerothAudio && window.AzerothAudio.effectsOutput) && !!(window.AudioContext || window.webkitAudioContext); }
   function isBlow(key) { return /^(blow|shot):/.test(key || ''); }
   function blowTable(key) { const k = key.split(':'); return k[0] === 'blow' ? BATTLE_SOUND.weapons[k[1]] : k[1] === 'wand' ? { fire: BATTLE_SOUND.shots.wand[k[2]] || BATTLE_SOUND.shots.wand.arcane } : BATTLE_SOUND.shots[k[1]]; }
+  /* Оружие врага из данных Classic; steps — чем он бьёт после смены оружия (Мистер Смайт: сабля, два топора, молот), foe.step — шаг боя (165). */
+  function foeArms(u) { const own = BATTLE_SOUND.creatures[u.key] || {}; return (own.steps && u.foe && own.steps[u.foe.step]) || own; }
   /* Чем бьёт боец: оружие героя — из вещей (classic.main, off), врага — из данных Classic. Облик зверя, животное, пустая или разоружённая рука — голая рука.
      Два оружия бьют по очереди. */
   function heldWeapon(u, off) {
     const w = u.classic && (off ? u.classic.off : u.classic.main), bare = (u.classic && u.classic.form) || (!off && (u.effects || []).some(function (f) { return f.kind === 'disarm'; }));
-    const kind = bare ? null : u.side === 'enemy' ? (BATTLE_SOUND.creatures[u.key] || {})[off ? 'off' : 'main'] : w && w.kind + (w.type === 'twoHand' && BATTLE_SOUND.weapons[w.kind + '2h'] ? '2h' : '');
+    const kind = bare ? null : u.side === 'enemy' ? foeArms(u)[off ? 'off' : 'main'] : w && w.kind + (w.type === 'twoHand' && BATTLE_SOUND.weapons[w.kind + '2h'] ? '2h' : '');
     return BATTLE_SOUND.weapons[kind] ? kind : null;
   }
   function blowKey(u) { const off = heldWeapon(u, true); blowHand[u.id] = !!off && !blowHand[u.id]; return 'blow:' + ((off && !blowHand[u.id] ? off : heldWeapon(u)) || 'fist'); }
@@ -94,7 +96,7 @@
   function soundWarm() {
     if (!soundOn()) return;
     const ids = {}, take = function (key) { const e = soundEvents(key); if (e) Object.keys(e).forEach(function (k) { e[k].forEach(function (f) { ids[f] = 1; }); }); };
-    st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); take(foeShot(e)); }); 
+    st.heroes.concat(st.pets).forEach(function (h) { (h.skills || []).forEach(take); }); st.enemies.forEach(function (e) { e.eskills.forEach(function (s) { take(soundFoeKey(s.id)); }); take(foeShot(e)); Object.values((BATTLE_SOUND.creatures[e.key] || {}).steps || {}).forEach(function (w) { Object.values(w).forEach(function (k) { take('blow:' + k); }); }); }); 
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) { const auto = fxAutoKey(u); if (auto !== 'swing') { take(autoSound(u, auto)); return; } [heldWeapon(u) || 'fist', heldWeapon(u, true)].forEach(function (w) { if (w) take('blow:' + w); }); });
     const q = Object.keys(ids), next = function () { const id = q.shift(); if (id) fetch(soundFile(id)).then(function (r) { return r.arrayBuffer(); }).then(next, next); }; next(); next(); next();
   }

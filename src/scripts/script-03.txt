@@ -8,8 +8,9 @@ let effects=true;try{effects=JSON.parse(localStorage.getItem('azeroth-ab-setup-v
 $('chk-snd').checked=effects;
 const names=['Legends of Azeroth','DayForest01','DayForest02','DayForest03','DayPlains01','DayPlains02','NightPlains01','NightPlains02'];
 /* Музыка и фон местности Classic (scripts/data/classic-battle-sounds.json, встраивает scripts/core_sources.py; в выпуске — отдельные файлы, грузятся, когда понадобятся).
-   У Элвинна, Красногорья и Западного края музыка своя, прежняя (az-a1..7); у зоны без данных тихо. Боевой музыки в Classic нет: в бою — музыка места, тише. */
+   Музыка леса и равнин (настроения Forest и Plains) — прежние записи игры az-a1..7, те же мелодии клиента; остальная — в таблице. Место без записи в таблице не пропустит scripts/test_battle_sound_tables.cjs. Боевой музыки в Classic нет: в бою — музыка места, тише. */
 const PLACE=__AZEROT_DATA_PLACE_SOUND__,BATTLE_MUSIC=.7,AMBIENCE=.2;
+const OWN_MUSIC={Forest:{day:[1,2,3],night:[1,2,3]},Plains:{day:[4,5],night:[6,7]}};
 const zoneNames={menu:'Выбор персонажа',entry:'Вход в мир',elwynn:'Элвиннский лес',redridge:'Красногорье',westfall:'Западный край',duskwood:'Сумеречный лес',stormwind:'Штормград',wetlands_route:'Болотина',hillsbrad:'Предгорья Хилсбрада',alterac:'Альтеракские горы',tirisfal:'Тирисфальские леса',deadmines:'Мёртвые копи'};
 let mode='menu',inBattle=false,index=0,unlocked=false,entering=false,entryTimer=0,ctx=null,entryBus=null;
 const buses=new Map();
@@ -19,8 +20,8 @@ const trackOf={};for(const [mood,m] of Object.entries(PLACE.music))[...new Set([
 const ambient={}; /* фон: файл → запись, создаётся при первом звучании */
 const clockNight=()=>{const h=new Date().getHours();return h<6||h>=18;};
 const isNight=()=>cfg.forceNight||clockNight();
-const placeMusic=()=>{const z=PLACE.zones[mode],m=z&&PLACE.music[z.music];return m?m[isNight()?'night':'day'].map(id=>trackOf[id]):null;};
-const playlist=()=>mode==='menu'?[0]:placeMusic()||(mode==='elwynn'||mode==='redridge'?[1,2,3]:mode==='westfall'?(isNight()?[6,7]:[4,5]):[]);
+const placeMusic=()=>{const z=PLACE.zones[mode],time=isNight()?'night':'day';return !z?[]:OWN_MUSIC[z.music]?OWN_MUSIC[z.music][time]:PLACE.music[z.music][time].map(id=>trackOf[id]);};
+const playlist=()=>mode==='menu'?[0]:placeMusic();
 const current=()=>playlist()[index]??null;
 let lastPlaylist=playlist().join(',');
 const allowed=()=>unlocked&&cfg.enabled&&cfg.musicEnabled&&!document.hidden;
@@ -33,8 +34,7 @@ function fade(r,to,ms,volume=musicVolume){cancelAnimationFrame(r.frame);const fr
 function render(){for(const k of ['enabled','musicEnabled'])$('az-'+k).checked=cfg[k];$('az-force-night').checked=cfg.forceNight;for(const k of ['master','music','sfx']){$('az-'+k).value=Math.round(cfg[k]*100);$('az-'+k+'-value').textContent=Math.round(cfg[k]*100)+'%';}
 const now=new Date(),time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
 $('az-time-status').textContent=(cfg.forceNight?'Тест: принудительно ночь':'Авто: '+(clockNight()?'ночь':'день'))+' · время устройства '+time;
-const key=current();let text=(zoneNames[mode]||mode)+(key===null?'':' · '+names[key]);if(!cfg.enabled)text+=' · звук выключен';else if(!cfg.musicEnabled)text+=' · музыка выключена';else if(!unlocked)text+=' · начнётся после первого нажатия';$('az-status').textContent=text;
-$('az-fallback').textContent=isNight()&&(mode==='elwynn'||mode==='redridge')?'Ночные треки леса ещё не загружены — пока играет дневная музыка.':'';}
+const key=current();let text=(zoneNames[mode]||mode)+(key===null?'':' · '+names[key]);if(!cfg.enabled)text+=' · звук выключен';else if(!cfg.musicEnabled)text+=' · музыка выключена';else if(!unlocked)text+=' · начнётся после первого нажатия';$('az-status').textContent=text;}
 function ambience(ms){const z=PLACE.zones[mode],id=z&&unlocked&&!document.hidden&&effectVolume()>0?z[isNight()?'night':'day']:null;
 if(id&&!ambient[id]){ambient[id]={a:fileAudio(id),gain:0,frame:0};ambient[id].a.loop=true;}
 for(const [key,r] of Object.entries(ambient)){const on=key===String(id);if(on===!!r.on)continue;r.on=on;if(on)Promise.resolve(r.a.play()).catch(()=>{r.on=false;});fade(r,on?1:0,ms,ambienceVolume);}}

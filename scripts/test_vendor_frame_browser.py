@@ -11,10 +11,11 @@ import threading
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_test_page import light_preview
 
 OUT = Path('test-results/vendor-frame-browser')
 KEY = 'azeroth-ab-setup-v5'
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{server.server_port}/index.html'
 

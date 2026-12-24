@@ -102,8 +102,8 @@ const withCaster = (cls, spec, L, role, ctx) => {
   return ctx;
 };
 
-// Every class, spec and role.
-for (const cls of P.CLASSES) {
+// Every spec and role of one class.
+function checkClass(cls) {
   for (const L of MAIN_TRAINING_LEVELS) {
     const spec = B.CLASSES[cls].def, tag = `main:${cls}:training:${L}`, ctx = withCaster(cls, spec, L, 'main', P.contexts(cls, spec, L, 'main', N));
     checkCasts(tag, cls, spec, L, 'main', ctx); checkUnlocks(tag, cls, spec, L, 'main', ctx); checkEffects(tag, cls, spec, L, 'main', ctx);
@@ -125,9 +125,20 @@ for (const cls of P.CLASSES) {
     }
     for (const p of sp.passives || []) if (cls === 'hunter' && spec === 'surv' && /Парир/.test(p.name)) flag(`label:${cls}:${spec}:${p.id}`, `Пассивка «${p.name}» даёт уклонение; combat-passives запрещает «парирование» под этим именем.`);
   }
+  checkClassCasts();
 }
 
-checkClassCasts();
+// The classes do not depend on each other: a worker per processor core takes the next one (the battles are the same, seeds are fixed).
+const byClass = {}, { Worker, isMainThread, parentPort } = require('node:worker_threads');
+if (!isMainThread) parentPort.on('message', cls => { found.clear(); for (const k of Object.keys(classCasts)) delete classCasts[k]; checkClass(cls); parentPort.postMessage([...found]); });
+else Promise.all((queue => Array.from({ length: Math.min(queue.length, require('node:os').availableParallelism()) }, () => new Promise((done, fail) => {
+  const w = new Worker(__filename, { argv: args }); let cls;
+  const next = () => { cls = queue.shift(); if (cls) w.postMessage(cls); else w.terminate().then(done); };
+  w.on('error', fail); w.on('message', list => { byClass[cls] = list; next(); }); next();
+})))([...P.CLASSES])).then(report);
+
+function report() {
+for (const cls of P.CLASSES) for (const [k, m] of byClass[cls]) flag(k, m);
 
 // Player-visible texts.
 for (const [id, sk] of Object.entries(B.SKILLS)) for (const re of DEV_WORDS) if (re.test(sk.text || '')) { flag(`text:skill:${id}`, `Текст «${sk.name}» содержит служебную формулировку (${re}).`); break; }
@@ -145,3 +156,4 @@ console.log(`class rules: ${found.size} violations, ${found.size - newOnes.lengt
 if (newOnes.length) { console.log('\nNEW violations (fix them, or add to scripts/fixtures/class-rules-known.json with a report id):'); for (const k of newOnes) console.log('  ' + k + '\n    ' + found.get(k)); }
 if (fixed.length) { console.log('\nNo longer occurring (remove from scripts/fixtures/class-rules-known.json):'); for (const k of fixed) console.log('  ' + k + '  [' + known[k] + ']'); }
 if (newOnes.length || fixed.length) process.exit(1);
+}

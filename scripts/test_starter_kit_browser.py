@@ -4,9 +4,10 @@ the flag persists; an unequipped and sold starter item is not granted again afte
 has it replaced by the outfit of its race (a dwarf warrior: axe, no shield). Not covered: hero-mode key, physical devices."""
 import functools, http.server, json, threading
 from playwright.sync_api import sync_playwright
+from browser_test_page import light_preview
 
 KEY = 'azeroth-ab-setup-v5'
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/index.html' % srv.server_port
 MAGE = {'chest': 56, 'legs': 1395, 'feet': 55, 'mainhand': 35}  # human mage: Apprentice's Robe, Pants, Boots, Bent Staff

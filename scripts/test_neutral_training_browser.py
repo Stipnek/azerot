@@ -2,10 +2,13 @@ import functools
 import http.server
 import json
 import os
+import subprocess
+import sys
 import threading
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from browser_test_page import light_preview
 
 ROOT = Path('test-results/neutral-training-browser')
 KEY = 'azeroth-arms-hero-v1'
@@ -23,7 +26,7 @@ OBSERVER = """(() => {
   };
  }});
 })();"""
-server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
+server = http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=light_preview('arms-hero.html')))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 BASE = f'http://127.0.0.1:{server.server_port}'
 
@@ -238,9 +241,25 @@ def run_case(browser,label,options,cls):
     print(json.dumps({'viewport':label,'class':cls,'status':status,'checks':checks},ensure_ascii=False),flush=True)
 
 
+def both_viewports():
+    """Without NEUTRAL_VIEWPORT: desktop and mobile at once, each its own process, browser and server."""
+    ROOT.mkdir(parents=True,exist_ok=True)
+    logs={v:ROOT/f'output-{v}.txt' for v in ('desktop','mobile')}  # files, not pipes: a pipe nobody reads yet fills up and the test dies on print
+    procs={}
+    for v,log in logs.items():
+        with log.open('w',encoding='utf-8') as out: procs[v]=subprocess.Popen([sys.executable,__file__],env={**os.environ,'NEUTRAL_VIEWPORT':v},stdout=out,stderr=subprocess.STDOUT)
+    failed=False
+    for v,proc in procs.items():
+        failed=proc.wait()!=0 or failed
+        print(logs[v].read_text(encoding='utf-8'),end='',flush=True)
+    sys.exit(1 if failed else 0)
+
+
 failures=[]
 VIEWPORT=os.environ.get('NEUTRAL_VIEWPORT','')  # CI shard: 'desktop' or 'mobile'; empty = both (default)
 if VIEWPORT not in ('','desktop','mobile'): raise SystemExit('NEUTRAL_VIEWPORT must be desktop or mobile')
+if not VIEWPORT and Path(sys.argv[0]).name==Path(__file__).name:  # not from test_neutral_training_combined.py, which rewrites this file
+    server.shutdown(); both_viewports()
 CASES=len(CLASSES)*(1 if VIEWPORT else 2)
 try:
     with sync_playwright() as p:
@@ -260,6 +279,6 @@ try:
 finally:
     server.shutdown()
 ROOT.mkdir(parents=True,exist_ok=True)
-(ROOT/'summary.json').write_text(json.dumps({'sourceCommit':os.environ.get('SOURCE_COMMIT'),'cases':CASES,'failures':failures},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+(ROOT/f'summary-{VIEWPORT or "both"}.json').write_text(json.dumps({'sourceCommit':os.environ.get('SOURCE_COMMIT'),'cases':CASES,'failures':failures},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 if failures:
     raise SystemExit(f'{len(failures)} of {CASES} browser cases failed; see artifacts')

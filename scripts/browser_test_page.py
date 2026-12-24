@@ -1,21 +1,32 @@
-"""Serve an instrumented copy of a built page to a browser test from disk.
+"""Serve a built page to a browser test from disk, with its pictures and sounds beside it.
 
-Tests that inject test hooks into preview/index.html or preview/arms-hero.html (41 MB with every picture inlined) used to hand the
-page to Chromium through Playwright's page.route(...).fulfill(body=html): about 12 s per page load, most of a test's time.
-page_dir(html) writes the page as index.html into a temporary folder next to links to everything else in preview/, so the test's
-own HTTP server serves it like any file (under a second).
+preview/index.html and preview/arms-hero.html hold every picture and sound inline (about 100 MB): Chromium read all of it on every load, most of
+a test's time. page_dir(html) writes the page the test wants (often with test hooks added) into a temporary folder the way the released page is
+made (scripts/externalize_assets.py): the same markup and code, the files in assets/. Everything else of preview/ is linked next to it, so the
+test's own HTTP server serves it all.
 """
 import atexit, os, shutil, tempfile
 from pathlib import Path
 
+from externalize_assets import EXT, externalize
+
 PREVIEW = Path(__file__).resolve().parent.parent / 'preview'
 
 
-def page_dir(html):
-    tmp = tempfile.mkdtemp(prefix='azerot-page-')
+def page_dir(html, name='index.html', pictures_inline=False):
+    """pictures_inline: for a test that checks that a picture is embedded in the page; only the sounds go to files."""
+    tmp = Path(tempfile.mkdtemp(prefix='azerot-page-'))
     atexit.register(shutil.rmtree, tmp, True)
-    for entry in PREVIEW.iterdir():
-        if entry.name != 'index.html':
-            os.symlink(entry, Path(tmp) / entry.name)
-    (Path(tmp) / 'index.html').write_text(html, encoding='utf-8')
-    return tmp
+    light, _ = externalize(html.encode('utf-8'), tmp, [m for m in EXT if m.startswith('audio/')] if pictures_inline else tuple(EXT))
+    (tmp / name).write_bytes(light)
+    for folder in (PREVIEW, PREVIEW / 'assets'):
+        for entry in folder.iterdir() if folder.is_dir() else ():
+            link = tmp / entry.relative_to(PREVIEW)
+            if not link.exists():
+                os.symlink(entry, link)
+    return str(tmp)
+
+
+def light_preview(name='index.html'):
+    """The folder preview/ with a light copy of one of its pages."""
+    return page_dir((PREVIEW / name).read_text(encoding='utf-8'), name)

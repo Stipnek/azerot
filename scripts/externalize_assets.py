@@ -18,13 +18,13 @@ EXT = {'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif
 DATA = re.compile(rb'data:([a-z]+/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+=*)')
 
 
-def externalize(html: bytes, out: Path):
-    """Return (html, {name: bytes}); write the files into out/assets."""
+def externalize(html: bytes, out: Path, kinds=tuple(EXT)):
+    """Return (html, {name: bytes}); write the files into out/assets. kinds: MIME types to move (all of EXT in the release)."""
     files = {}
 
     def move(m):
         mime = m[1].decode('ascii')
-        if mime not in EXT or len(m[2]) < MIN_BYTES:
+        if mime not in kinds or len(m[2]) < MIN_BYTES:
             return m[0]
         raw = base64.b64decode(m[2], validate=True)
         name = hashlib.sha256(raw).hexdigest()[:20] + '.' + EXT[mime]

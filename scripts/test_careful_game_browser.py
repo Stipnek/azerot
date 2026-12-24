@@ -52,6 +52,8 @@ try:
             box.check()
             assert pg.evaluate('()=>window.__cg.sizes()') == [1, 1, 2, 2, 2], 'careful: 1–2'
             # owner 2026-12-23: «Классические образы» goes to the bottom of the menu, full width
+            # The row moves below a box added later (build info) 0.18 s later (mount of script-09): wait for the move, not for luck
+            pg.wait_for_function("()=>{const b=[...document.querySelectorAll('#w-more>.box')].pop(),r=document.getElementById('looks-menu-row');return !!document.getElementById('az-build-info')&&!!r&&!!(b.compareDocumentPosition(r)&4)}", timeout=10000)
             lk = pg.evaluate('''()=>{const m=document.getElementById('w-more'),r=document.getElementById('looks-menu-row'),b=r.querySelector('button').getBoundingClientRect(),bx=[...m.querySelectorAll(':scope>.box')].map(x=>x.getBoundingClientRect());return {below:bx.every(x=>x.bottom<=b.top+1),w:b.width,box:bx[0].width}}''')
             assert lk['below'] and abs(lk['w'] - lk['box']) <= 2, ('looks button: last and full width', lk)
             if shots:

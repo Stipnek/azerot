@@ -4,11 +4,12 @@ import json
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from browser_test_page import light_preview
 
 KEY = 'azeroth-ab-setup-v5'
 OUT = Path('test-results/world-map-saves')
 OUT.mkdir(parents=True, exist_ok=True)
-server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory='preview'))
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 results, errors = [], []
 try:
