@@ -61,7 +61,8 @@ def run(browser,url,label,size,profile,identity):
    expect(book.locator(f'[data-book-tab="{tab}"]')).to_have_attribute('aria-pressed','true')
    ids+=book.locator('[data-book-skill]').evaluate_all('ns=>ns.map(n=>n.dataset.bookSkill)')
   assert all_ids==ids,('«Все» = active, then passive, then racial',all_ids,ids)
-  card=page.locator('#az-skill-card')
+  pc=size[0]>=1000 and size[1]>=600  # a computer: the text of a skill beside the list, the equipment on «Герой»
+  card=page.locator('.az-book-side' if pc else '#az-skill-card')
   for sid in [i for i in ids if not i.startswith('p') and i not in ('auto','race-passive')][:3]+['auto']:
    for tab in ['main','passive','race']:
     book.locator(f'[data-book-tab="{tab}"]').click()
@@ -70,7 +71,7 @@ def run(browser,url,label,size,profile,identity):
    text=card.inner_text();assert 'У нас' in text and 'Когда применяет' in text,text
    assert card.locator('h3 + p').nth(1).inner_text().strip() not in ('','—'),('no «когда»',sid)
    if cls=='warrior' and sid!='auto':assert 'В WoW Classic' in text,('warrior Classic note',sid)
-   card.get_by_role('button',name='Закрыть',exact=True).click();expect(card).to_be_hidden()
+   if not pc:card.get_by_role('button',name='Закрыть',exact=True).click();expect(card).to_be_hidden()
   if cls=='warrior':
    book.locator('[data-book-tab="talents"]').click()
    expect(book.locator('[data-tw-launch]')).to_have_count(1)
@@ -105,9 +106,11 @@ def run(browser,url,label,size,profile,identity):
    assert snapshot()==saved,'Read-only help wrote saves'
   expect(overview.get_by_role('button',name='Дополнительные сведения',exact=True)).to_have_count(0)  # sector 2: removed (owner list А)
   expect(overview.locator('[data-tw-launch]')).to_have_count(0)  # owner 2026-12-02: talents live in «Умения» and «Отряд», not «Герой»
-  page.locator('#w-hero').get_by_role('button',name='Экипировка',exact=True).click()
-  gear=page.locator('dialog.az-full-gear[open]');expect(gear).to_be_visible()
-  gear.get_by_role('button',name='Назад к герою',exact=True).click();expect(gear).to_have_count(0)
+  if pc:expect(page.locator('#w-hero .az-hero-gear .az-cf-wrap')).to_be_visible()
+  else:
+   page.locator('#w-hero').get_by_role('button',name='Экипировка',exact=True).click()
+   gear=page.locator('dialog.az-full-gear[open]');expect(gear).to_be_visible()
+   gear.get_by_role('button',name='Назад к герою',exact=True).click();expect(gear).to_have_count(0)
   expect(overview.locator('.hstats')).to_be_visible()
   assert snapshot()==saved and snapshot()[1]==MARKER,'UI wrote isolated or normal saves'
   assert not errors,errors

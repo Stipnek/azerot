@@ -62,6 +62,11 @@ try:
         assert worn.count() == n - 1 and text() != before, 'taking a thing off changes the numbers'
         pg.set_viewport_size({'width': 700, 'height': 900}); pg.wait_for_timeout(300); assert not pg.locator('#w-hero .az-cf-wrap').count() and pg.locator('#w-hero').get_by_text('Экипировка', exact=True).is_visible(), 'a narrow window gets the phone layout'
         pg.context.close()
+        # creation: the story of the people and the class with its skills stand in the panel, no window
+        pg = start(1366, 650); pg.evaluate("()=>localStorage.clear()"); pg.goto(URL, wait_until='load'); pg.locator('#pa-enter').click()
+        assert len(pg.locator('#cr-page .skillinfo-inline').inner_text()) > 200; pg.locator('#cr-go').click(); pg.locator('[data-crcls=mage]').click(); box = pg.locator('#cr-page .skillinfo-inline')
+        box.locator('[data-skillinfo-tab]').nth(1).click(); assert box.locator('[data-skillinfo-panel]:not([hidden])').count() == 1; box.locator('[data-skillinfo-panel]:not([hidden]) .skillinfo-sk').first.click()
+        assert 'У нас' in box.locator('[data-skillinfo-panel]:not([hidden]) .skillinfo-skcard').inner_text() and not pg.locator('dialog[open]').count(); pg.context.close()
         # a phone is as it was: a card of a skill is a window, the equipment has its own window
         pg = start(384, 740); pg.locator('#bnav [data-tab="book"]').click(); assert not pg.locator('.az-book-side').count(); pg.locator('#w-book .az-book-tile').nth(3).click(); assert pg.locator('dialog[open]').count() == 1
         assert not errors, errors
