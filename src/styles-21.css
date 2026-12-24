@@ -1,5 +1,5 @@
 
-.az-buttons{display:flex;flex-wrap:wrap;gap:9px}.az-buttons button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}.az-modes{flex:none}.az-modes button{flex:1;min-height:40px}
+.az-buttons{display:flex;flex-wrap:wrap;gap:9px}.az-modes{flex:none}.az-modes button{flex:1}
 body.navon #prep .pt,body.navon #w-hero:not([hidden]){overflow:hidden!important}body.navon #prep .pt>.az-pane{flex:1 1 0!important;min-height:0!important}.az-team,.az-hero-content{overflow:auto;min-height:0;overscroll-behavior:contain}.az-coll{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;overflow:hidden}
 body.navon #prep .az-coll #roster{display:grid!important;grid-auto-flow:column;grid-auto-columns:112px;grid-template-columns:none!important;grid-template-rows:repeat(var(--az-rows,1),118px)!important;align-content:start;min-height:0!important;max-height:none!important;overflow:auto hidden!important;touch-action:pan-x}#prep .az-coll #roster:not(:has(.rt)){display:block!important}
 #prep #pt-an{display:block!important}#prep .pt-head{padding-right:4px!important}#prep .pt-card [data-hero]{display:none!important}#prep .pt-acts,#prep .pt-flt,#create .cr-bot,#w-hero .specs{gap:9px!important}

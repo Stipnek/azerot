@@ -15,7 +15,7 @@
       bar.querySelector('#free-deadmines-entry')?.remove();
       const actions=Array.from(bar.children).filter(n=>n.tagName==='BUTTON');
       if(!trigger){
-        trigger=document.createElement('button');trigger.id='az-services-toggle';trigger.type='button';trigger.className='btn';
+        trigger=document.createElement('button');trigger.id='az-services-toggle';trigger.type='button';
         trigger.innerHTML='<span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/spell_arcane_teleportstormwind.jpg"></span>Город';
         trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','az-services-menu');trigger.setAttribute('aria-expanded','false');
         trigger.onclick=event=>{event.preventDefault();event.stopPropagation();const current=dialog;if(!current?.isConnected||current.open)return;const rect=trigger.getBoundingClientRect();current.style.setProperty('--svc-left',Math.max(8,Math.min(rect.left,window.innerWidth-352))+'px');current.style.setProperty('--svc-bottom',Math.max(8,window.innerHeight-rect.top+8)+'px');current.showModal();trigger.setAttribute('aria-expanded','true');};
@@ -34,7 +34,7 @@
       }
       for(const action of actions){
         const name=action.textContent.trim(),data=labels[name];
-        action.classList.add('az-svc-action');
+        action.classList.replace('btn','az-svc-action');
         if(data){const [hint,path]=data;action.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span><strong>'+name+'</strong><small>'+hint+'</small></span><span class="az-svc-arrow" aria-hidden="true">›</span><span class="az-svc-disabled">Недоступно</span>';}
         dialog.querySelector('.az-svc-list').append(action);
       }

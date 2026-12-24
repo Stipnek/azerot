@@ -85,7 +85,7 @@
     const neutral = armsLoadout(k).neutralTraining === true, sp = B.specOf(cls, specKey(k));
     const talents = bookHasTalents(k), tab = bookTab[k] === 'talents' && !talents ? 'all' : bookTab[k] || 'all', all = bookEntries(k);
     const tabs = BOOK_TABS.filter(function (t) { return t[0] !== 'talents' || talents; }).map(function (t) { const n = t[0] === 'talents' ? 0 : t[0] === 'all' ? all.length : all.filter(function (e) { return e.tab === t[0]; }).length;
-      return '<button type="button" class="btn" data-book-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? ' <small>' + n + '</small>' : '') + '</button>'; }).join('');
+      return '<button type="button" class="ui-tab" data-book-tab="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + (n ? ' <small>' + n + '</small>' : '') + '</button>'; }).join('');
     const tiles = tab === 'talents' ? bookTalentsHtml(k) : (function () {
       const rows = tab === 'all' ? all.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return BOOK_ORDER[a[0].tab] - BOOK_ORDER[b[0].tab] || a[1] - b[1]; }).map(function (a) { return a[0]; }) : all.filter(function (e) { return e.tab === tab; });
       if (!rows.length) return '<p class="hint">Пока пусто.</p>';
@@ -104,7 +104,7 @@
   }
   function bookDialog(id) {
     let d = document.getElementById(id);
-    if (!d) { d = document.createElement('dialog'); d.id = id; d.className = 'az-sheet az-book-dlg'; d.innerHTML = '<button type="button" class="btn az-book-x" data-book-close>Закрыть</button><div class="az-book-body"></div>'; document.body.append(d);
+    if (!d) { d = document.createElement('dialog'); d.id = id; d.className = 'az-sheet az-book-dlg'; d.innerHTML = '<button type="button" class="ui-close az-book-x" data-book-close>Закрыть</button><div class="az-book-body"></div>'; document.body.append(d);
       d.addEventListener('close', function () { const back = d.ret; d.ret = null; if (back && back.isConnected) back.focus({ preventScroll: true }); }); }
     return d;
   }

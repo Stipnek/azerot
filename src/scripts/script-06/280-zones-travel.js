@@ -19,13 +19,13 @@
     const names=[...new Set(targets.map(q=>ZONES[qZone(q)].name))].join(', ');
     return active.length?'Квест ведёт в другую зону: '+names:'Здесь нет доступных заданий. Задания есть: '+names;
   }
-  function worldMapButton(){const hint=worldTravelHint();return '<button type="button" class="wmb'+(hint?' az-world-travel-hint':'')+'" data-wm="1" title="'+esc(hint||'Карта мира')+'" aria-label="'+esc('Карта мира'+(hint?'. '+hint:''))+'">Карта мира</button>';}
+  function worldMapButton(){const hint=worldTravelHint();return '<button type="button" class="btn wmb'+(hint?' az-world-travel-hint':'')+'" data-wm="1" title="'+esc(hint||'Карта мира')+'" aria-label="'+esc('Карта мира'+(hint?'. '+hint:''))+'">Карта мира</button>';}
   function polyBtn() {
     /* Службы (таверна, полигон) — значок на точке своего места из файла зоны (поле svc), а не отдельные координаты в коде:
        владелец 2026-12-12 — точка и значок стояли в разных местах. */
     const SVC={tavern:['data-tav','tavern'],poly:['data-poly','target']};
     const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k],v=SVC[p.svc];return '<button class="qn pol" '+v[0]+'="1" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+gameIcon(v[1])+'</span></button>';}).join('');
-    const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
+    const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="btn zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
     $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+teleportButton();
     return dmEntranceHtml()+places;
   }
@@ -61,7 +61,7 @@
     requestAnimationFrame(mapFollowHero);
   }
   function mapZoomButtons() {
-    return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>+</button><button type="button" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>−</button><button type="button" data-mz="0" aria-label="К герою">◎</button></div>';
+    return '<div class="mzb" role="group" aria-label="Масштаб карты"><button type="button" class="btn" data-mz="1" aria-label="Приблизить"' + (mapZoomLv >= MAP_ZOOMS.length - 1 ? ' disabled' : '') + '>+</button><button type="button" class="btn" data-mz="-1" aria-label="Отдалить"' + (!mapZoomLv ? ' disabled' : '') + '>−</button><button type="button" class="btn" data-mz="0" aria-label="К герою">◎</button></div>';
   }
   function mapZoomStep(dir) {
     if (!dir) { const p = S.hero && heroZone() === (S.mapZ || heroZone()) ? mePos() : null; mapFollow = true; if (p) mapZoomApply(p.x, p.y); return; } /* «◎» */
@@ -110,7 +110,7 @@
      сразу, без дороги и засад, без руны. Друид с 30 ур. ходит в походном облике. */
   const TELEPORT_AT = 'ew_stormwind';
   function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level ? d : null; }
-  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="tpb" data-teleport aria-label="Телепортация: Штормград">' + gameIcon('teleport') + '<span>Штормград</span></button>' : ''; }
+  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="btn tpb" data-teleport aria-label="Телепортация: Штормград">' + gameIcon('teleport') + '<span>Штормград</span></button>' : ''; }
   function teleport() {
     if (!outsideSkill('teleportstormwind') || S.walk || S.amb || S.trip || S.gatherBusy) return;
     S.qsel = null; crossZone(TELEPORT_AT, function () { mapZoomStep(0); zoneIntro('elwynn'); });
@@ -205,7 +205,7 @@
     const map = $('map'), tp = PLACES[pl];
     $('mapv').classList.add('walking'); mapFollow = true; mapZoomApply(pts[0].x, pts[0].y);
     map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span>');
-    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name)) + ' <button type="button" class="wskip" data-walkskip>Пропустить</button></div>'); /* в окне карты, а не на её слое: камера увозила кнопку за край */
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name)) + ' <button type="button" class="btn wskip" data-walkskip>Пропустить</button></div>'); /* в окне карты, а не на её слое: камера увозила кнопку за край */
     const me = $('me'); if (me) me.classList.add('mw');
     window.scrollTo(0, 0);
     let run2 = 0, an = null;

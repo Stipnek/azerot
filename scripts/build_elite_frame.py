@@ -26,6 +26,9 @@ FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-b
          'mfTL': 'merchant-topleft.png', 'mfTR': 'merchant-topright.png', 'mfBL': 'merchant-botleft.png', 'mfBR': 'merchant-botright.png',
          'mfLabel': 'merchant-labelslots.png', 'mfSlot': 'empty-slot.png', 'tabOn': 'tab-active.png', 'tabOff': 'tab-inactive.png',
          'pageBg': 'page-button-bg.png', 'pagePrev': 'page-prev.png', 'pageNext': 'page-next.png', 'pagePrevOff': 'page-prev-off.png', 'pageNextOff': 'page-next-off.png', 'close': 'close-button.png',
+         # shared interface parts (owner 2026-12-24): red button, tab, bar border; cut to the area the 1.12 XML uses
+         'btnUp': 'panel-button-up.png', 'btnDown': 'panel-button-down.png', 'btnOff': 'panel-button-disabled.png',
+         'helpTabOn': 'help-tab-active.png', 'helpTabOff': 'help-tab-inactive.png', 'barBorder': 'bar-border.png',
          # character window and bag (SLOT-01, owner 2026-12-11: «как в WoW»), 1.12 PaperDollFrame.xml and ContainerFrame.xml
          'cfTL': 'character-topleft.png', 'cfTR': 'character-topright.png', 'cfBL': 'character-botleft.png', 'cfBR': 'character-botright.png',
          'bag': 'bag-components.png', 'bagIcon': 'backpack-button.png', 'itemBorder': 'item-button-border.png',

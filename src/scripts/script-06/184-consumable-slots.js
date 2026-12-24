@@ -94,7 +94,7 @@
       const name = document.createElement('b'); name.textContent = sel.name; name.style.color = sel.color || '#fff'; tip.append(name);
       (sel.effects || []).forEach(function (e) { line((e.kind === 'use' ? 'Использование: ' : e.kind === 'hit' ? 'При попадании: ' : 'Если на персонаже: ') + e.text, 'g'); });
       line(why || consumableText(sel), why ? 'r' : 'y');
-      if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? 'Убрать из ячейки' : 'Вставить') + '</button>'; tip.append(acts); }
+      if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="btn az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? 'Убрать из ячейки' : 'Вставить') + '</button>'; tip.append(acts); }
     }
     azGearFit(box); box.scrollTop = scroll;
   }

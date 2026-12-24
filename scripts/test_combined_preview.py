@@ -87,7 +87,7 @@ def run(browser, label, viewport):
         expect(rank_button).to_contain_text('1/3')
         verify(1)
         page.screenshot(path=str(out / 'talent.png'), full_page=True)
-        talents.locator('.tw-bar [data-tw-close]').click()
+        talents.locator('[data-tw-close]').click()
         expect(talents).to_be_hidden()
         page.locator('#bnav [data-tab="hero"]').click()  # talents were opened from «Умения»
         page.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()

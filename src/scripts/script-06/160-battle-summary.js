@@ -81,7 +81,7 @@
   function bdMeterHtml() {
     const kind = bdTab, rows = bdUnits().filter(function (u) { return bdTotal(u, kind) > 0; }).sort(function (a, b) { return bdTotal(b, kind) - bdTotal(a, kind); });
     const tabs = [['dmg', 'Урон'], ['heal', 'Лечение'], ['taken', 'Получено']].map(function (t) {
-      return '<button type="button" class="az-sum-tab" data-bdtab="' + t[0] + '" aria-pressed="' + (t[0] === kind) + '">' + bdIcon('bd-' + t[0], t[1]) + '<span>' + t[1] + '</span></button>';
+      return '<button type="button" class="ui-tab az-sum-tab" data-bdtab="' + t[0] + '" aria-pressed="' + (t[0] === kind) + '">' + bdIcon('bd-' + t[0], t[1]) + '<span>' + t[1] + '</span></button>';
     }).join('');
     const top = rows.length ? bdTotal(rows[0], kind) : 1;
     const list = rows.map(function (u) {

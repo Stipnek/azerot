@@ -173,7 +173,7 @@
         if (button.isConnected && detail.open && !panel.querySelector('[data-arms-inspector]').hidden) {
           const dialog = button.closest('dialog');
           const inspector = panel.querySelector('[data-arms-inspector]');
-          const close = dialog.querySelector(':scope>button.btn');
+          const close = dialog.querySelector(':scope>button.ui-close');
           const reset = panel.querySelector('[data-arms-reset]').parentElement;
           inspector.style.removeProperty('max-height');
           armsHeroMeasure(panel);

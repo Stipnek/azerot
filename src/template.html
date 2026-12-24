@@ -52,7 +52,7 @@
         </div>
         <div class="qsheet" id="qsheet" hidden>
           <div class="qs-in" role="dialog" aria-modal="true" aria-label="Квест">
-            <button class="qclose" id="qclose" type="button" aria-label="Закрыть">✕</button>
+            <button class="ui-close qclose" id="qclose" type="button" aria-label="Закрыть">✕</button>
             <div class="jd" id="jd"></div>
             <div class="runopts" id="runopts" hidden>
             <label class="chk"><input type="checkbox" id="chk-auto"> Авто-режим</label>
@@ -94,8 +94,8 @@
     <button type="button" data-tab="map" class="big"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_map_01.jpg"></span>Карта</button>
     <button type="button" data-tab="more"><span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_gear_01.jpg"></span>Ещё</button>
   </nav>
-  <div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Подробнее" hidden><div class="pop-b"><button class="btn pop-x" id="pop-x" aria-label="Закрыть">✕</button><div id="pop-c"></div></div></div>
-  <dialog id="sel-all-dialog" aria-labelledby="sel-all-title"><div class="sel-all-head"><h2 id="sel-all-title">Все персонажи</h2><button class="btn" id="sel-all-close" aria-label="Закрыть">Закрыть</button></div><div id="sel-all-list" class="chars" role="group" aria-label="Все персонажи"></div></dialog>
+  <div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Подробнее" hidden><div class="pop-b"><button class="ui-close pop-x" id="pop-x" aria-label="Закрыть">✕</button><div id="pop-c"></div></div></div>
+  <dialog id="sel-all-dialog" aria-labelledby="sel-all-title"><div class="sel-all-head"><h2 id="sel-all-title">Все персонажи</h2><button class="ui-close" id="sel-all-close" aria-label="Закрыть">Закрыть</button></div><div id="sel-all-list" class="chars" role="group" aria-label="Все персонажи"></div></dialog>
 <section id="select" hidden><div class="wrap screen-shell">
 <header class="screen-head"><p class="brand">Pocket Azeroth</p><h1 class="cr-h">Ваши герои</h1></header>
 <div class="sel"><div class="cr-col sel-fig"><div class="cr-stage big" id="sel-stage"></div><div class="screen-hero-summary"><p class="sel-nm" id="sel-name"></p><p class="sel-in" id="sel-info"></p></div></div>
@@ -103,7 +103,7 @@
 <div class="screen-enter"><button class="go sel-go" id="sel-enter">Войти в мир</button></div><p class="hint disc">Фан-игра, не связана с Blizzard Entertainment.</p>
 <div aria-labelledby="del-t" aria-modal="true" class="delbox" hidden="" id="sel-delbox" role="alertdialog">
 <div class="del-card">
-<button aria-label="Закрыть" class="qclose" id="del-x" type="button">✕</button>
+<button aria-label="Закрыть" class="ui-close qclose" id="del-x" type="button">✕</button>
 <p id="del-t"></p>
 <input aria-label="Подтверждение удаления" autocomplete="off" id="del-in" placeholder="УДАЛИТЬ" spellcheck="false"/>
 <div class="del-b"><button class="btn" id="del-no">Отмена</button><button class="btn del-go" disabled="" id="del-yes">Удалить</button></div>
@@ -152,12 +152,12 @@
       <div class="hud tl"><div class="order" id="order" aria-label="Очередь ходов"></div><div class="enr" id="enr" aria-live="polite"></div><div class="room" id="room"></div></div>
       <div class="hud tc2" id="bossbar"></div>
       <div class="hud tr" role="group" aria-label="Управление боем">
-        <button class="hb" id="pause">Пауза</button>
-        <button class="hb" data-speed="1" aria-pressed="true">x1</button>
-        <button class="hb" data-speed="2" aria-pressed="false">x2</button>
-        <button class="hb" data-speed="4" aria-pressed="false">x4</button>
-        <button class="hb" data-speed="8" aria-pressed="false">x8</button>
-        <button class="hb" id="quit">Выйти</button>
+        <button class="btn hb" id="pause">Пауза</button>
+        <button class="btn hb" data-speed="1" aria-pressed="true">x1</button>
+        <button class="btn hb" data-speed="2" aria-pressed="false">x2</button>
+        <button class="btn hb" data-speed="4" aria-pressed="false">x4</button>
+        <button class="btn hb" data-speed="8" aria-pressed="false">x8</button>
+        <button class="btn hb" id="quit">Выйти</button>
       </div>
       <div class="banner" id="now" aria-live="polite"></div>
       <div class="logbox" id="log" role="log" aria-label="Журнал боя"></div>
@@ -169,9 +169,9 @@
   </section>
 </main>
 
-<div class="qsheet" id="polysheet" hidden><div class="qs-in" role="dialog" aria-modal="true" aria-label="Полигон"><button class="qclose" id="polyclose" type="button" aria-label="Закрыть">✕</button><div id="polybody"></div></div></div>
-<div class="qsheet wmsheet" id="wmsheet" hidden><div class="qs-in wm-in" role="dialog" aria-modal="true" aria-label="Карта мира"><button class="qclose" id="wmclose" type="button" aria-label="Закрыть">✕</button><p class="wm-tt">Восточные королевства</p><div class="wm-vp" id="wm-vp"><div class="wm-cv" id="wm-map"></div><div class="wm-zb"><button type="button" class="btn" data-wmzoom="1" aria-label="Приблизить">+</button><button type="button" class="btn" data-wmzoom="-1" aria-label="Отдалить">−</button><button type="button" class="btn" data-wmzoom="0" aria-label="Показать весь континент">⤢</button></div></div><p class="hint wm-hint">Двигай карту пальцем, приближай щипком или кнопками. Выбери открытую землю — герой пойдёт туда пешком. Уровни зон — как в классическом WoW.</p></div></div>
-<div class="qsheet" id="tavsheet" hidden><div class="qs-in tav-in" role="dialog" aria-modal="true" aria-label="Таверна"><button class="qclose" id="tavclose" type="button" aria-label="Закрыть">✕</button>
+<div class="qsheet" id="polysheet" hidden><div class="qs-in" role="dialog" aria-modal="true" aria-label="Полигон"><button class="ui-close qclose" id="polyclose" type="button" aria-label="Закрыть">✕</button><div id="polybody"></div></div></div>
+<div class="qsheet wmsheet" id="wmsheet" hidden><div class="qs-in wm-in" role="dialog" aria-modal="true" aria-label="Карта мира"><button class="ui-close qclose" id="wmclose" type="button" aria-label="Закрыть">✕</button><p class="wm-tt">Восточные королевства</p><div class="wm-vp" id="wm-vp"><div class="wm-cv" id="wm-map"></div><div class="wm-zb"><button type="button" class="btn" data-wmzoom="1" aria-label="Приблизить">+</button><button type="button" class="btn" data-wmzoom="-1" aria-label="Отдалить">−</button><button type="button" class="btn" data-wmzoom="0" aria-label="Показать весь континент">⤢</button></div></div><p class="hint wm-hint">Двигай карту пальцем, приближай щипком или кнопками. Выбери открытую землю — герой пойдёт туда пешком. Уровни зон — как в классическом WoW.</p></div></div>
+<div class="qsheet" id="tavsheet" hidden><div class="qs-in tav-in" role="dialog" aria-modal="true" aria-label="Таверна"><button class="ui-close qclose" id="tavclose" type="button" aria-label="Закрыть">✕</button>
 <h3 class="tav-h">Таверна Штормграда</h3>
 <div class="tav-top"><span class="tav-st" id="tav-stones"></span><button class="go" id="tav-pull">Призыв героя</button></div>
 <div id="tav-result"></div>

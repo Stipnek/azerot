@@ -109,27 +109,27 @@
     s.textContent = '.az-talents{position:fixed;inset:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;box-sizing:border-box;padding:8px;border:0;background:#0b0906;color:#e8d9b5;overflow:hidden}'
       + '.az-talents::backdrop{background:#000c}.tw-wrap{display:flex;gap:12px;align-items:flex-start;justify-content:center;height:100%}.tw-main{display:flex;flex-direction:column;gap:8px}.tw-wrap.tw-col{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px}'
       + '.tw-box{position:relative;flex:0 0 auto}.tw-frame{position:absolute;left:0;top:0;width:344px;height:442px;overflow:hidden;transform-origin:0 0}' + '.tw-frame::before,.tw-frame::after{content:"";position:absolute;top:0;height:442px;z-index:-1;background:url(' + A.frame + ') 0 0/384px 512px no-repeat}.tw-frame::before{left:0;width:300px}.tw-frame::after{left:300px;width:44px;background-position:-318px 0}'
-      + '.tw-title{position:absolute;left:75px;top:13px;width:228px;margin:0;text-align:center;font:bold 14px/20px Georgia,serif;color:#ffd100;text-shadow:1px 1px #000}'
-      + '.tw-status{position:absolute;left:75px;top:48px;width:246px;margin:0;text-align:center;font:11px/20px Arial,sans-serif;color:#ffd100;text-shadow:1px 1px #000}'
+      + '.tw-title{position:absolute;left:75px;top:13px;width:228px;margin:0;text-align:center;font:400 14px/20px var(--ui-title);color:#ffd100;text-shadow:1px 1px #000}'
+      + '.tw-status{position:absolute;left:75px;top:48px;width:246px;margin:0;text-align:center;font:11px/20px var(--ui-text);color:#ffd100;text-shadow:1px 1px #000}'
       + '.tw-tree{position:absolute;left:23px;top:77px;width:296px;height:332px;background-size:296px 332px;background-repeat:no-repeat;overflow:hidden}'
       + '.tw-tree svg{position:absolute;inset:0;width:296px;height:332px;pointer-events:none}'
       + '.tw-node{position:absolute;width:36px;height:36px;padding:0;margin:0;border:0;background:#000;cursor:pointer;box-shadow:0 0 0 1px #000,0 0 0 2px #7f7f7f}'
       + '.tw-node img{display:block;width:36px;height:36px}.tw-node.tw-off img{filter:grayscale(1) brightness(.55)}'
       + '.tw-node.tw-can,.tw-node.tw-on{box-shadow:0 0 0 1px #000,0 0 0 2px #1eff00}.tw-node.tw-max{box-shadow:0 0 0 1px #000,0 0 0 2px #ffd100}'
       + '.tw-node.tw-sel{outline:2px solid #fff;outline-offset:2px}.tw-node:focus-visible{outline:2px solid #fff;outline-offset:2px}'
-      + '.tw-node span{position:absolute;right:-13px;bottom:-13px;width:32px;height:32px;background:url(' + A.rank + ') 0 0/32px 32px no-repeat;font:bold 10px/32px Arial,sans-serif;text-align:center;color:#1eff00;text-shadow:1px 1px #000;pointer-events:none}'
+      + '.tw-node span{position:absolute;right:-13px;bottom:-13px;width:32px;height:32px;background:url(' + A.rank + ') 0 0/32px 32px no-repeat;font:bold 10px/32px var(--ui-text);text-align:center;color:#1eff00;text-shadow:1px 1px #000;pointer-events:none}'
       + '.tw-node.tw-max span{color:#ffd100}.tw-node.tw-off span{color:#9d9d9d}'
-      + '.tw-foot{position:absolute;left:26px;top:413px;width:230px;height:14px;margin:0;overflow:hidden;white-space:nowrap;text-align:center;font:11px/14px Arial,sans-serif;color:#ffd100;text-shadow:1px 1px #000}' /* PLAY-08: centred in the frame's bottom bar (x 25-256, y 412-427 of frame.png) */
+      + '.tw-foot{position:absolute;left:26px;top:413px;width:230px;height:14px;margin:0;overflow:hidden;white-space:nowrap;text-align:center;font:11px/14px var(--ui-text);color:#ffd100;text-shadow:1px 1px #000}' /* PLAY-08: centred in the frame's bottom bar (x 25-256, y 412-427 of frame.png) */
       + '.tw-portrait{position:absolute;left:9px;top:8px;width:56px;height:56px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;background:#000}.tw-portrait img,.tw-portrait svg{width:100%;height:100%;object-fit:cover}'
       + '.tw-portrait .az-badge{--az-size:56px!important;width:56px!important;height:56px!important;transform:none!important;margin:0!important}.tw-portrait .az-class-face{inset:0!important;border:0!important;box-shadow:none!important}.tw-portrait .az-spec-face{display:none!important}.tw-portrait .az-icon-fallback{font-size:20px}' /* PLAY-08: the class portrait fills the frame circle (centre 37,36, diameter 56 in frame.png) */
-      + '.tw-x{position:absolute;left:312px;top:8px;width:30px;height:30px;padding:0;border:1px solid #6b5a3c;border-radius:50%;background:#3a1208;color:#ffd100;font:bold 15px/28px Arial,sans-serif;cursor:pointer}'
+      + '.tw-x{left:300px;right:auto;top:1px;background-position:calc(50% + 5px) 50%}'
       + '.tw-side{display:flex;flex-direction:column;gap:8px;width:min(340px,100%)}.tw-col .tw-side{width:min(384px,100%)}'
-      + '.tw-tabs,.tw-bar{display:flex;gap:6px}.tw-tabs button,.tw-bar button{flex:1;min-height:40px;padding:6px 4px;border:1px solid #8c7047;border-radius:4px;background:#2b2116;color:#e9d9bb;font:13px/1.2 Georgia,serif;cursor:pointer}'
-      + '.tw-tabs button[aria-pressed=true]{color:#ffd100;border-color:#d3b464;background:#3a2f1e}.tw-bar button[aria-disabled=true]{opacity:.45}'
-      + '.tw-info{box-sizing:border-box;padding:10px 12px;border:2px solid #9e8a62;border-radius:5px;background:#0b0f1ef2;color:#fff;font:13px/1.45 Arial,sans-serif;box-shadow:0 5px 20px #000b}'
+      + '.tw-tabs,.tw-bar{display:flex;gap:6px}.tw-tabs button,.tw-bar button{flex:1}'
+      + ''
+      + '.tw-info{box-sizing:border-box;padding:10px 12px;border:2px solid #9e8a62;border-radius:5px;background:#0b0f1ef2;color:#fff;font:13px/1.45 var(--ui-text);box-shadow:0 5px 20px #000b}'
       + '.tw-col .tw-info{position:fixed;left:8px;right:8px;bottom:8px;z-index:2;max-height:45dvh;overflow:auto}'
-      + '.tw-info h3{margin:0 0 2px;font:bold 15px/1.3 Arial,sans-serif;color:#fff}.tw-info p{margin:4px 0}.tw-info .tw-desc{color:#ffd100}.tw-info .tw-need{color:#ff2020}.tw-info .tw-msg{color:#ff9f6b}'
-      + '.tw-info .tw-acts{display:flex;gap:6px;margin-top:8px}.tw-info .tw-acts button{flex:1;min-height:40px;border:1px solid #8c7047;border-radius:4px;background:#2b2116;color:#e9d9bb;font:13px Georgia,serif}.tw-info .tw-acts button[aria-disabled=true]{opacity:.45}';
+      + '.tw-info h3{margin:0 0 2px;font:bold 15px/1.3 var(--ui-text);color:#fff}.tw-info p{margin:4px 0}.tw-info .tw-desc{color:#ffd100}.tw-info .tw-need{color:#ff2020}.tw-info .tw-msg{color:#ff9f6b}'
+      + '.tw-info .tw-acts{display:flex;gap:6px;margin-top:8px}.tw-info .tw-acts button{flex:1}';
     document.head.append(s);
   }
   function talentRender() {
@@ -159,16 +159,16 @@
         + (need && above < need && s0.P ? '<p class="tw-need">Нужно ' + need + ' очков в ветке выше (сейчас ' + above + ').</p>' : '')
         + (req && rankOf(req) < req.max ? '<p class="tw-need">Требуется: ' + esc(req.name) + ' ' + req.max + '/' + req.max + '.</p>' : '')
         + (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')
-        + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" data-tw-hide>Скрыть</button></div>') + '</div>';
+        + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" class="btn" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" class="btn" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" class="btn" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" class="btn" data-tw-hide>Скрыть</button></div>') + '</div>';
     }
     const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : (talentRules(tree) ? '' : 'Только просмотр · скоро') /* шаг 2: без надписи «Распределение — когда…» */;
     d.innerHTML = '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
       + '<div class="tw-portrait" aria-hidden="true">' + classBadge(S.main, specKey('me')) + '</div>'
-      + '<button type="button" class="tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
+      + '<button type="button" class="ui-close tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
       + '<div class="tw-tree" style="background-image:url(' + tree.bg + ')"><svg aria-hidden="true">' + arrows + '</svg>' + nodes.map(cell).join('') + '</div>'
       + '<p class="tw-foot">' + (s0.P ? 'Потрачено в ветке: ' + s0.spent + ' из ' + s0.budget : 'Уровень ' + s0.level) + '</p></div></div></div>'
-      + '<div class="tw-side"><div class="tw-tabs" role="group" aria-label="Ветки талантов">' + talentTrees().map(function (t) { return '<button type="button" data-tw-tab="' + esc(t.id) + '" aria-pressed="' + (t.id === tree.id) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>'
-      + '<div class="tw-bar">' + (s0.live ? '<button type="button" data-tw-reset aria-disabled="' + !s0.spent + '">Сбросить очки</button>' : talentRules(tree) && specSwitchAllowed() ? '<button type="button" data-spec-activate="' + esc(tree.id) + '" aria-disabled="' + !!specCast + '">Активировать</button>' : '') + '<button type="button" data-tw-close>Закрыть</button></div>'
+      + '<div class="tw-side"><div class="tw-tabs" role="group" aria-label="Ветки талантов">' + talentTrees().map(function (t) { return '<button type="button" class="ui-tab" data-tw-tab="' + esc(t.id) + '" aria-pressed="' + (t.id === tree.id) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>'
+      + '<div class="tw-bar">' + (s0.live ? '<button type="button" class="btn" data-tw-reset aria-disabled="' + !s0.spent + '">Сбросить очки</button>' : talentRules(tree) && specSwitchAllowed() ? '<button type="button" class="btn" data-spec-activate="' + esc(tree.id) + '" aria-disabled="' + !!specCast + '">Активировать</button>' : '') + '</div>'
       + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '<p class="hint" style="color:#b6a98d;margin:0">Нажмите на талант, чтобы увидеть описание' + (s0.live ? ' и вложить очко' : '') + '.</p>')) + info + '</div></div>';
     if (specCast) specCastBar();
     talentFit();

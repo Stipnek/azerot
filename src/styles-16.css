@@ -12,14 +12,14 @@
 body.faction-horde{background:#180e10!important}
 #create[data-faction-card=horde] .cr,#create[data-faction-card=horde] .cr-bot,#create[data-faction-card=horde] #cr-steps,#create[data-faction-card=horde] #cr-namebox,#create[data-faction-card=horde] #cr-msg{display:none!important}
 #faction-horde{padding:14px;border:1px solid #755052;background:linear-gradient(155deg,#382026e6,#201518f5);border-radius:9px;color:#edddcd;margin:8px 0 16px;min-width:0}
-#faction-horde h2{font:400 26px 'Forum',Georgia,serif;margin:0 0 4px;color:#d5aa8c}
+#faction-horde h2{font:400 26px var(--ui-title);margin:0 0 4px;color:#d5aa8c}
 #faction-horde p{margin:6px 0;font-size:13px;color:#c5b0a3}
 #faction-horde .faction-races{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}
-#faction-horde button{min-width:0;min-height:64px;padding:9px 5px;font:inherit;font-size:13px;line-height:1.25;color:#ddc7b6;background:#2c1a20;border:1px solid #715055;border-radius:7px;cursor:pointer}
-#faction-horde button[aria-pressed=true]{border-color:#c8a080;background:#49282f;box-shadow:inset 0 -2px #bf8b76}
+#faction-horde button{min-width:0}
+
 #faction-horde button small{display:block;font-size:10px;opacity:.68;margin-top:4px}
 #faction-horde .faction-emblem{display:grid;place-content:center;text-align:center;min-height:180px;border:1px solid #644047;border-radius:8px;background:radial-gradient(ellipse,#4d2831 0%,#26151b 60%,#150f12 100%)}
-#faction-horde .faction-emblem strong{font:400 35px 'Forum',Georgia,serif;letter-spacing:.05em;color:#cfa78b}
+#faction-horde .faction-emblem strong{font:400 35px var(--ui-title);letter-spacing:.05em;color:#cfa78b}
 #faction-horde .faction-back{min-height:40px;padding:8px 14px;margin-top:12px}
 @media(max-width:480px){#faction-horde .faction-races{grid-template-columns:repeat(2,minmax(0,1fr))}#faction-horde{padding:11px}#faction-list{gap:6px}#faction-list button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#create #cr-stage .faction-slide{transition:none}}

@@ -22,7 +22,7 @@
 #create #cr-cap{padding:6px 9px;margin:0;font-size:9px;line-height:1.3;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #create .screen-shell>.cr>.screen-controls{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y pinch-zoom;padding:14px;scrollbar-gutter:stable}
 #create #cr-page{overflow:visible;min-width:0}
-#create .screen-title{font-family:Georgia,serif;font-size:23px;line-height:1.15;font-weight:400;color:#f2e7d2;margin:0 0 9px}
+#create .screen-title{font-family:var(--ui-title);font-size:23px;line-height:1.15;font-weight:400;color:#f2e7d2;margin:0 0 9px}
 #create .screen-lead{font-size:12px;line-height:1.5;color:#b6b8c1;margin:0 0 12px}
 .screen-details{border:1px solid #ffffff18;border-radius:8px;background:#ffffff03;margin:8px 0;padding:0 11px}
 .screen-details>summary{font-size:12px;color:#d8c8a8;min-height:40px;display:list-item;align-content:center;cursor:pointer;padding:10px 0;box-sizing:border-box;line-height:1.5}
@@ -40,7 +40,7 @@
 #create #cr-namebox{margin-top:13px}
 #create #cr-name{width:100%;max-width:100%;min-height:44px;padding:11px 12px;font-size:17px;box-sizing:border-box}
 #create .screen-shell>.cr-bot{display:grid;grid-template-columns:minmax(80px,.4fr) minmax(0,1fr);flex:none;gap:10px;padding:8px 0 0;margin:0;border-top:1px solid #ffffff18}
-#create .screen-shell>.cr-bot>#cr-back,#create .screen-shell>.cr-bot>#cr-go{position:static;float:none;transform:none;box-sizing:border-box;min-height:42px;max-width:none;width:100%;padding:10px 12px;margin:0;line-height:1.3;font-size:13px}
+#create .screen-shell>.cr-bot>#cr-back,#create .screen-shell>.cr-bot>#cr-go{position:static;float:none;transform:none;box-sizing:border-box;max-width:none;width:100%;margin:0}
 #create #cr-msg{flex:none;max-height:44px;overflow:auto;font-size:11px;line-height:1.4;margin:0}
 #create #cr-msg:empty{display:none}
 #select .screen-shell>.sel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr);gap:12px;flex:1 1 0;min-height:0;overflow:hidden;align-content:stretch;align-items:stretch;padding:0;margin:0}
@@ -58,17 +58,17 @@
 #select .screen-roster .ch .nm{font-size:14px;line-height:1.2}
 #select .screen-roster .ch .sub{font-size:10px;line-height:1.2;margin-top:4px}
 #select .screen-roster-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-height:0}
-#select .screen-roster-actions>#sel-all,#select .screen-roster-actions>#sel-new,#select .screen-roster-actions>#sel-del{min-height:36px;padding:8px 7px;margin:0;line-height:1.25;box-sizing:border-box;font-size:11px}
-#select .screen-roster-actions>#sel-del{grid-column:1/-1;min-height:29px;padding:6px 7px}
+#select .screen-roster-actions>#sel-all,#select .screen-roster-actions>#sel-new,#select .screen-roster-actions>#sel-del{margin:0;box-sizing:border-box}
+#select .screen-roster-actions>#sel-del{grid-column:1/-1}
 #select .screen-shell>.screen-enter{flex:none;position:static;min-height:0;padding-top:8px;border-top:1px solid #ffffff18}
-#select .screen-shell>.screen-enter>#sel-enter{display:block;position:static;float:none;transform:none;box-sizing:border-box;min-height:44px;width:100%;max-width:none;margin:0;padding:11px 18px;line-height:1.35;font-size:14px}
+#select .screen-shell>.screen-enter>#sel-enter{display:block;position:static;float:none;transform:none;box-sizing:border-box;width:100%;max-width:none;margin:0}
 #select .screen-shell>.disc{flex:none;font-size:9px;line-height:1.3;margin:0;padding:0}
 #create #cr-stage .creator-art-heading,#select #sel-stage .creator-art-heading{left:15px;right:15px;bottom:65px}
 #create #cr-stage .creator-art-heading h2,#select #sel-stage .creator-art-heading h2{font-size:clamp(23px,3vw,35px);line-height:1.1;margin:5px 0}
 #create #cr-stage .creator-art-heading p,#select #sel-stage .creator-art-heading p{font-size:10px;line-height:1.3}
 #create #cr-stage .creator-art-heading>span,#select #sel-stage .creator-art-heading>span{font-size:8px}
 #create #cr-stage .creator-art-controls,#select #sel-stage .creator-art-controls{left:15px;right:15px;bottom:30px;gap:6px}
-#create #cr-stage .creator-art-controls button,#select #sel-stage .creator-art-controls button{min-height:25px;padding:4px 7px;font-size:9px;line-height:1.2}
+
 #create #cr-stage .creator-art-count,#select #sel-stage .creator-art-count{font-size:9px}
 #create #cr-stage .creator-art-footer,#select #sel-stage .creator-art-footer{left:15px;right:15px;bottom:5px;max-height:23px;overflow:hidden;font-size:8px;line-height:1.25}
 #create #cr-stage .creator-art-backdrop>.az-badge,#select #sel-stage .creator-art-backdrop>.az-badge{--az-size:70px;opacity:.65}
@@ -98,7 +98,7 @@
  #create #cr-stage .creator-art-heading p,#select #sel-stage .creator-art-heading p{font-size:9px}
  #create #cr-stage .creator-art-heading>span,#select #sel-stage .creator-art-heading>span{display:none}
  #create #cr-stage .creator-art-controls,#select #sel-stage .creator-art-controls{left:auto;right:8px;bottom:8px;gap:3px}
- #create #cr-stage .creator-art-controls button,#select #sel-stage .creator-art-controls button{font-size:8px;padding:4px}
+ 
  #create #cr-stage .creator-art-footer,#select #sel-stage .creator-art-footer{left:12px;right:110px;font-size:7px;bottom:6px}
  #create #cr-stage .creator-art-backdrop,#select #sel-stage .creator-art-backdrop{place-items:center end;padding-right:35px}
  #create #cr-stage .creator-art-backdrop>.az-badge,#select #sel-stage .creator-art-backdrop>.az-badge{--az-size:50px}
@@ -120,17 +120,16 @@
  #create .screen-class>span:first-child{width:25px;height:25px}
  #create .screen-class .az-badge{--az-size:24px}
  #create .screen-shell>.cr-bot{padding-top:5px}
- #create .screen-shell>.cr-bot>#cr-back,#create .screen-shell>.cr-bot>#cr-go{min-height:35px;padding:7px 10px}
+ 
  #select .screen-shell>.sel{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);gap:8px}
  #select .screen-shell>.sel>.screen-roster{padding:9px;gap:5px}
  #select .screen-roster .ch{min-height:44px;padding:5px 9px}
  #select .screen-roster .ch .por{width:28px;height:28px;min-width:28px}
  #select .screen-hero-summary{padding:7px 10px;max-height:88px}
  #select .screen-hero-summary>#sel-name{font-size:20px}
- #select .screen-roster-actions>#sel-all,#select .screen-roster-actions>#sel-new{min-height:30px;padding:6px}
- #select .screen-roster-actions>#sel-del{min-height:24px;padding:4px}
- #select .screen-shell>.screen-enter{padding-top:5px}
- #select .screen-shell>.screen-enter>#sel-enter{min-height:35px;padding:7px 10px}
+
+#select .screen-shell>.screen-enter{padding-top:5px}
+ 
  #select .screen-shell>.disc{display:none}
 }
 @media(max-width:350px){#create .screen-race{font-size:9px}#create .screen-class{font-size:11px}#create .screen-head .stp{font-size:10px}}

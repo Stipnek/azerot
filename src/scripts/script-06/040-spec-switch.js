@@ -28,11 +28,11 @@
       + '.az-spec-card[aria-checked=true]{border:2px solid var(--gold);font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}'
       + '.az-spec-card.az-spec-picked{border:2px dashed var(--gold);font-weight:700}.az-spec-card:disabled{opacity:.55;cursor:default}'
       + '.az-spec-party .az-spec-cards{grid-template-columns:repeat(' + 'var(--az-spec-n,3)' + ',minmax(0,1fr));gap:6px}.az-spec-party .az-spec-card{min-height:56px;padding:6px 2px;font-size:14px;overflow-wrap:anywhere}.az-spec-card>span{white-space:nowrap;overflow-wrap:normal;font-size:clamp(11px,3.3vw,14px);max-width:100%}.az-spec-party .az-spec-card .az-badge{display:none}'
-      + '.az-spec-go{min-height:48px;border:1px solid var(--gold);border-radius:8px;background:var(--gold);color:var(--panel);font:inherit;font-weight:700;cursor:pointer}'
+      + ''
       + '.az-spec-cast{position:fixed;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;max-width:460px;margin:0 auto;box-sizing:border-box;padding:8px 10px;border:2px solid #8c7047;border-radius:6px;background:#171c20;color:#fff2dc;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0008}'
       + '.az-spec-cast .az-spec-icon{flex:0 0 auto}.az-spec-cast-main{flex:1;display:grid;gap:4px;min-width:0}'
       /* полоса каста .az-spec-bar — в styles.css: она же полоса каста и канала в бою (владелец 2026-12-13) */
-      + '.az-spec-cast small{font:12px Arial,sans-serif}.az-spec-cast button{min-width:44px;min-height:44px;border:1px solid #8c7047;border-radius:6px;background:#3a1208;color:#f2ca83;font:bold 14px Arial,sans-serif;cursor:pointer}';
+      + '.az-spec-cast small{font:12px var(--ui-text)}';
     document.head.append(s);
   }
   /* Спеки в порядке веток Classic; «Сила зверя» друида — два спека на одну ветку: медведь и кошка. */
@@ -51,7 +51,7 @@
         + specIcon(key, hero ? 32 : 24) + '<span>' + esc(sp.name) + '</span><small>' + esc(RN[sp.role] + (pts ? ' · ' + pts : '') + '') + '</small></button>';
     }).join('');
     const pick = specCast ? null : specPick;
-    const go = pick ? '<button type="button" class="az-spec-go" data-spec-activate="' + esc(pick) + '">Активировать «' + esc(c.specs[pick].name) + '»</button>' /* владелец 2026-12-01: без « · 2 с», время видно на полосе каста */ : '';
+    const go = pick ? '<button type="button" class="go az-spec-go" data-spec-activate="' + esc(pick) + '">Активировать «' + esc(c.specs[pick].name) + '»</button>' /* владелец 2026-12-01: без « · 2 с», время видно на полосе каста */ : '';
     const note = specCast ? '<p class="az-sr" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Смена специализации: «' + esc(c.specs[specCast.spec].name) + '».</p>' : '';
     const pts = '';
     const talents = !hero && !book && talentTrees().length ? '<div data-tw-launch><button type="button" class="btn" data-tree-view="' + esc(active) + '" style="width:100%;min-height:44px">Таланты «' + esc(c.specs[active].name) + '»' + (pts ? ' · ' + pts : '') + '</button></div>' : '';
@@ -101,7 +101,7 @@
     const host = talentDlg && talentDlg.open ? talentDlg : document.body; if (bar.parentNode !== host) host.append(bar); /* окно талантов — модальное: полоса каста внутри него, иначе её не видно */
     const name = B.CLASSES[S.main].specs[specCast.spec].name;
     bar.setAttribute('role', 'status'); bar.setAttribute('aria-label', 'Активация специализации: ' + name);
-    bar.innerHTML = specIcon(specCast.spec, 40) + '<div class="az-spec-cast-main"><div class="az-spec-bar"><i></i><b>Активация: ' + esc(name) + '</b></div><small data-spec-left></small></div><button type="button" data-spec-cancel aria-label="Отменить смену специализации">Отмена</button>';
+    bar.innerHTML = specIcon(specCast.spec, 40) + '<div class="az-spec-cast-main"><div class="az-spec-bar"><i></i><b>Активация: ' + esc(name) + '</b></div><small data-spec-left></small></div><button type="button" class="btn" data-spec-cancel aria-label="Отменить смену специализации">Отмена</button>';
   }
   function specCastTick() {
     if (!specCast) return;

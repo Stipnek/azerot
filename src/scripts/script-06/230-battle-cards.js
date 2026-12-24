@@ -123,9 +123,9 @@
     return battleParty()[st.heroes.indexOf(u)] || null;
   }
   function cardBar(kind, v, max, label, inf) {
-    if (inf) return '<div class="az-card-bar ' + kind + '" role="meter" aria-label="' + label + '"><i style="width:100%"></i><span>∞</span></div>';
+    if (inf) return '<div class="ui-bar az-card-bar ' + kind + '" role="meter" aria-label="' + label + '"><i style="width:100%"></i><span>∞</span></div>';
     const now = Math.max(0, Math.min(max, Number.isFinite(v) ? v : 0));
-    return '<div class="az-card-bar ' + kind + '" role="meter" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="' + max + '" aria-valuenow="' + Math.floor(now) + '"><i style="width:' + (max ? now / max * 100 : 0) + '%"></i><span>' + Math.floor(now) + ' / ' + max + '</span></div>';
+    return '<div class="ui-bar az-card-bar ' + kind + '" role="meter" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="' + max + '" aria-valuenow="' + Math.floor(now) + '"><i style="width:' + (max ? now / max * 100 : 0) + '%"></i><span>' + Math.floor(now) + ' / ' + max + '</span></div>';
   }
   /* Сопротивления как в окне персонажа WoW 1.12 (владелец 2026-12-05): пять иконок Classic с числом; иммунитет — «∞». only — только ненулевые (карточки). */
   const RES_SPRITE = { fire: 0, nature: 1, arcane: 2, frost: 3, shadow: 4 };
@@ -156,7 +156,7 @@
       const note = g.map(function (x) { return x.kind === 'shield' ? (x.desc ? x.desc + ' · ' : '') + 'поглотит ещё ' + x.amt : effNote(x); }).filter(Boolean).join(' · ');
       return '<li><span class="az-card-ei">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
     }).join('');
-    $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button>' +
+    $('card').innerHTML = '<button class="ui-close" id="cardx" aria-label="Закрыть">×</button>' +
       '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div>' + resRow + '</div></div>' +
       '<div class="az-card-bars">' + cardBar('hp' + (hp <= 0 ? ' dead' : ''), hp, u.maxHp, 'Здоровье', u.dummyInf) +
       (sh ? '<div class="az-card-shield" style="width:' + Math.min(100, sh.amt / u.maxHp * 100) + '%" aria-hidden="true"></div>' : '') +
@@ -186,7 +186,7 @@
     const heroSk = u.side === 'hero' && B.SKILLS[sid] === d; /* перезарядка умения героя — секунды Classic (skillCdTxt), у врага — ходы */
     const chg = u.charging && u.charging[sid], cdLine = String(sid).indexOf('passive') === 0 ? 'пассивно' : chg ? fightChargeRule(sid) + ', заряжается: ' + chg.have + ' из ' + chg.need + ' боёв' : ((heroSk ? skillHasCd(sid) : d.cd) ? (fightChargeRule(sid) || (heroSk ? skillCdTxt(sid) : cdTxt(d.cd))) + (left ? (left >= 99 || (!heroSk && d.cd >= 99) ? ', использовано' : ', ещё ' + left + ' х.') : ', готово') : 'без перезарядки');
     $('card').classList.remove('az-hero-card');
-    $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button><h3>' + (u.side === 'enemy' ? foeActIcon(d) : wowIcon(d)) + ' ' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ', ' + esc(u.specName) : '') + '</div>' +
+    $('card').innerHTML = '<button class="ui-close" id="cardx" aria-label="Закрыть">×</button><h3>' + (u.side === 'enemy' ? foeActIcon(d) : wowIcon(d)) + ' ' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ', ' + esc(u.specName) : '') + '</div>' +
       '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdLine + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen + ' за свой ход.</p>' : '');
     $('card').hidden = false;
     if (cardPause === null) { cardPause = paused; paused = true; clearTimeout(timer); $('pause').textContent = 'Продолжить'; }

@@ -5,7 +5,7 @@
 .az-spec-face{width:48%;height:48%;right:-9%;top:-9%;border:2px solid #d8b96a;z-index:2}
 .az-icon-img{position:absolute!important;display:block;inset:0;width:100%!important;height:100%!important;object-fit:cover;border-radius:50%;max-width:none;max-height:none;transform:none!important}
 .az-icon-img[hidden]{display:none!important}
-.az-icon-fallback{position:absolute;inset:0;display:grid;place-items:center;font:700 11px/1 Georgia,serif;color:#ead7ae}
+.az-icon-fallback{position:absolute;inset:0;display:grid;place-items:center;font:400 11px/1 var(--ui-title);color:#ead7ae}
 .az-spec-face .az-icon-fallback{font-size:9px}
 .az-icon-failed{border-style:dashed}
 #select .por,#sel-all-list .por,#w-hero .hpor{border:0;background:none;overflow:visible}
