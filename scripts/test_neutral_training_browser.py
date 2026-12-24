@@ -44,7 +44,7 @@ def create(page,cls):
     page.wait_for_selector('#create:visible, #select:visible')
     if not page.locator('#create').is_visible():
         page.locator('#sel-new').click()
-    race = 'nelf' if cls=='druid' else 'dwarf' if cls=='hunter' else 'human'
+    race = 'nelf' if cls in ('druid','hunter') else 'human'  # these begin in Goldshire, by the polygon (dwarves and gnomes: Coldridge Valley)
     page.locator(f'#screen-races [data-race="{race}"]').click()
     page.locator('#cr-go').click()
     button=page.locator(f'[data-crcls="{cls}"]')
