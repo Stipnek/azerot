@@ -176,6 +176,16 @@ try:
             n = I()['nodes'][0]; T(page, 't.click(%d,%s);' % (n, J)); settle(page, k)
             assert I()['have'] == 2 and I()['state'] == 2, I()
             checks.append({'quest': k, 'passed': ['kills and papers in one quest', 'done only when both are']})
+            # Stranglethorn Fever: a group quest, the whole party fights the waves; Mokk's heart goes to another place
+            k = 'st_fever2'; J = json.dumps(k)
+            T(page, 't.prepare(%s,1,"stranglethorn","st_unbagwa",1500000);' % J); T(page, 't.go(%s);' % J)
+            for n, last in ((3, 'st_ape'), (5, 'st_konda'), (5, 'st_mokk')):
+                battle(page, k); a = T(page, 'return t.amb();')
+                assert (len(a['enemies']), a['enemies'][-1], a['size'], a['heroes']) == (n, last, 3, 3), a
+                T(page, 't.endBattle(true);')
+            page.wait_for_function('(k)=>window.__qg.info(k).state===2', arg=k, timeout=20000)
+            assert I()['at'] == 'st_unbagwa', 'the hand-in is in Booty Bay'
+            checks.append({'quest': k, 'passed': ['waves of a group quest: 3, 5 and 5 enemies against the party']})
             assert not errors, errors
             context.close()
         finally:

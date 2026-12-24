@@ -4,7 +4,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-24, day)
 
-- **#204 (Loch Modan) and #205 (quests checked against the database, hole 25–31) are merged.** Next: `claude/zone-arathi` (PR) → `claude/zone-stranglethorn`. The owner (2026-12-24, «доделывай чтобы все было в лайве») approved merging both, one by one, after green CI. Then come XP changes from another chat, bugs and a new interface.
+- **#204 (Loch Modan), #205 (quests checked against the database, hole 25–31) and #206 (Arathi) are merged.** `claude/zone-stranglethorn` is the last PR of the night task; the owner (2026-12-24, «доделывай чтобы все было в лайве») approved merging it after green CI. Then come XP changes from another chat, bugs and a new interface.
+- Quest machine: fight + pick-up in one quest, guarded chests fought by the party, waves at one place (`escort.stay`), enemy totems as targets; enemies of waves and guards have their own Classic levels ([evidence](evidence/stranglethorn-2026-12-24.md)).
 - **All 253 quests are checked against the 1.12 database** ([evidence](evidence/quest-check-2026-12-24.md)), 162 fixed. Money, XP, levels and rewards come from `scripts/quest_numbers.py`; the build stops when a quest level differs from Classic. An enemy of a quest fight has its own Classic level (`foeLevel`).
 - Owner's answers of 2026-12-24: the PLAN journal. The Stockade is made by the owner in another chat: do not touch.
 - Consumables (#203) are merged.

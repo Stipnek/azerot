@@ -21,6 +21,11 @@ function ctx(quest) {
 }
 const quest = { k: 'wf_pie', goals: [{ enemy: 'youngGoretusk', count: 2, label: 'x', kind: 'kill' }] };
 const lvl = B.ENCOUNTERS.wf_pie.level, one = B.mobXp(10, lvl, false);
+{ // escort waves and guards (an exact list) fight at their own Classic levels, a random road ambush at the hero's level
+  const e = own => ({ room: true, type: 'solo', size: 1, level: 50, ownLevels: own, enemies: ['ar_raider', 'ar_sorceress'] });
+  assert.deepEqual(e(true).enemies.map(k => B.foeLevel(e(true), k)), [39, 40]);
+  assert.deepEqual(e(false).enemies.map(k => B.foeLevel(e(false), k)), [50, 50]);
+}
 { // a fight and a pick-up in one quest (204, 604): the quest is done only when both are
   const c = ctx(quest), dead = () => ({ questK: 'wf_pie', enemies: [{ key: 'youngGoretusk', hp: 0 }, { key: 'youngGoretusk', hp: 0 }] });
   Object.assign(c, { GATHER: { wf_pie: { count: 1 } }, state: dead() });

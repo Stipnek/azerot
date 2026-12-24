@@ -229,7 +229,7 @@
         }, 0);
         return;
       }
-      const go = function () { ambush(function () { wave(i + 1); }, { enemies: waves[i], name: q ? encOf(k).name : '', text: E.msg.wave, fail: lost }); };
+      const go = function () { ambush(function () { wave(i + 1); }, { enemies: waves[i], name: q ? encOf(k).name : '', text: E.msg.wave, fail: lost, group: encOf(k).size > 1 ? encOf(k) : null }); };
       if (i === 0 || E.stay) { go(); return; }
       walkTo(q.e, function (stopped) { if (S.hero !== hero) return; if (stopped) go(); else wave(waves.length); }, 1 / (waves.length - i + 1));
     };
