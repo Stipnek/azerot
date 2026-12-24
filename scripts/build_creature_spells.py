@@ -271,7 +271,7 @@ def zone_enemies():
         q = v.get('quest', {})
         if places.get(q.get('d') or q.get('t'), {}).get('z') not in ZONES:
             continue
-        own = fights.get(k, {}).get('enc', {}).get('enemies', []) + [g['enemy'] for g in q.get('goals') or [] if g.get('enemy')]
+        own = fights.get(k, {}).get('enc', {}).get('enemies', []) + [e for g in q.get('goals') or [] if g.get('enemy') for e in [g['enemy'], *g.get('also', [])]]
         own += [e for w in (v.get('escort') or {}).get('waves', []) for e in w] + ((v.get('gather') or {}).get('guard') or [])
         keys.update(e for e in own if e not in NOT_CREATURES)
     return sorted(keys)

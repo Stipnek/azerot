@@ -64,7 +64,7 @@
     wt_mgnoll: 'ability_hunter_pet_hyena', wt_mongrel: 'ability_hunter_pet_hyena',
     wt_fen: 'spell_nature_naturetouchdecay',
     wt_ycroc: 'ability_hunter_pet_crocolisk', wt_gcroc: 'ability_hunter_pet_crocolisk',
-    wt_ooze: 'inv_misc_slime_01',
+    wt_ooze: 'inv_misc_slime_01', wt_ooze_crimson: 'inv_misc_slime_01', wt_ooze_monstrous: 'inv_misc_slime_01',
     wt_screecher: 'ability_hunter_pet_raptor', wt_mraptor: 'ability_hunter_pet_raptor', wt_scythe: 'ability_hunter_pet_raptor', wt_razormaw: 'ability_hunter_pet_raptor', wt_sarltooth: 'ability_hunter_pet_raptor',
     wt_diron: 'achievement_character_dwarf_male', wt_tunneler: 'achievement_character_dwarf_male', wt_saboteur: 'achievement_character_dwarf_male', wt_balgaras: 'achievement_character_dwarf_male',
     hb_footpad: 'achievement_character_human_male', hb_thief: 'achievement_character_human_male', al_spy: 'achievement_character_human_male', al_sentry: 'achievement_character_human_male', al_saboteur: 'achievement_character_human_male', al_assassin: 'achievement_character_human_male', al_shadowy: 'achievement_character_human_male', al_nagaz: 'achievement_character_human_male', al_vardus: 'achievement_character_human_male',

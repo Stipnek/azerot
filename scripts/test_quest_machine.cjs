@@ -15,6 +15,8 @@ const B = load();
 assert.deepEqual(JSON.parse(JSON.stringify(B.CLASSIC_QUEST_XP)), xp, 'engine Classic XP is the generated table');
 for (const [k, v] of Object.entries(xp)) if (B.ENCOUNTERS[k]) assert.equal(B.ENCOUNTERS[k].classicXp, v, 'encounter ' + k + ' carries its Classic XP');
 // Owner 2026-12-24 «вернём как в Classic всё»: counts and drop chances of the goals come from the 1.12 database, no cap of 10 (the generator checks every count).
+// One item carried by several kinds of enemies: any of them counts, each with its own chance (470).
+assert.deepEqual(data.quests.wt_ooze.quest.goals[0].drops, { wt_ooze: 2, wt_ooze_crimson: 10, wt_ooze_monstrous: 5 });
 const goalOf = (k, i = 0) => data.quests[k].quest.goals[i];
 assert.equal(goalOf('wf_killing').count, 20); assert.equal('drop' in goalOf('wf_killing'), false, 'a kill always counts');
 assert.deepEqual([goalOf('hb_proof1').count, goalOf('hb_proof1').drop], [10, 20], 'Proof of Demise: 10 heads at 20%');
@@ -42,7 +44,7 @@ for (const [k, v] of Object.entries(q)) {
     const f = fightData.fights[k];
     assert.ok(v.quest.t && v.quest.d && v.quest.npc && f && f.new && f.enc.name && f.enc.type, k + ': new quest record and fight');
     assert.equal(B.ENCOUNTERS[k].name, f.enc.name, k + ': the engine builds the new fight');
-    for (const id of f.enc.enemies.concat((v.quest.goals || []).map(g => g.enemy))) assert.ok(known.has(id), k + ': enemy ' + id + ' exists');
+    for (const id of f.enc.enemies.concat((v.quest.goals || []).flatMap(g => [g.enemy, ...(g.also || [])]))) assert.ok(known.has(id), k + ': enemy ' + id + ' exists');
   }
   if (v.gather) {
     assert.ok(v.gather.count <= v.gather.originalCount && v.gather.nodes.length >= v.gather.count, k + ': gather counts and nodes');

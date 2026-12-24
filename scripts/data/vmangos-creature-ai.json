@@ -8225,6 +8225,28 @@
    ],
    "weapon": true
   },
+  "1031": {
+   "name": "Crimson Ooze",
+   "unitClass": 1,
+   "spellListId": 10310,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3322,
+     "probability": 90,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 1,
+     "delayInitialMax": 2,
+     "delayRepeatMin": 4,
+     "delayRepeatMax": 14,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
   "1032": {
    "name": "Black Ooze",
    "unitClass": 1,
@@ -8242,6 +8264,28 @@
      "delayInitialMax": 12,
      "delayRepeatMin": 7,
      "delayRepeatMax": 18,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "1033": {
+   "name": "Monstrous Ooze",
+   "unitClass": 1,
+   "spellListId": 10330,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 3322,
+     "probability": 90,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 2,
+     "delayInitialMax": 4,
+     "delayRepeatMin": 4,
+     "delayRepeatMax": 13,
      "scriptId": 0
     }
    ],

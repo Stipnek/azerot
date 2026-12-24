@@ -1132,6 +1132,14 @@
    "entry": 1032,
    "basis": "name"
   },
+  "wt_ooze_crimson": {
+   "entry": 1031,
+   "basis": "name"
+  },
+  "wt_ooze_monstrous": {
+   "entry": 1033,
+   "basis": "name"
+  },
   "wt_razormaw": {
    "entry": 1023,
    "basis": "quest",

@@ -48,7 +48,7 @@ ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry
   const seen = new Set(Object.values(B.ENCOUNTERS).filter(e => e.type === 'dungeon').flatMap(e => j(e.enemies)));
   const fights = require('../src/generated/quest-fights.json').fights;
   for (const [k, v] of Object.entries(require('../src/generated/quest-data.json').quests)) {
-    ((fights[k] && fights[k].enc.enemies) || []).forEach(e => seen.add(e)); (v.quest.goals || []).forEach(g => g.enemy && seen.add(g.enemy));
+    ((fights[k] && fights[k].enc.enemies) || []).forEach(e => seen.add(e)); (v.quest.goals || []).forEach(g => [g.enemy, ...(g.also || [])].forEach(e => e && seen.add(e)));
     ((v.escort && v.escort.waves) || []).flat().forEach(e => seen.add(e)); ((v.gather && v.gather.guard) || []).forEach(e => seen.add(e));
   }
   seen.delete('trainingDummy');
