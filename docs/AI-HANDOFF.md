@@ -7,7 +7,6 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 - **Sounds of all places** ([evidence](evidence/zone-sounds-2026-12-24.md)): Hillsbrad, Alterac and Tirisfal have ambience and music, seven enemies got their lost weapons back; every Classic track of a mood is in (29 files); Mr. Smite sounds as a scimitar, two axes, a hammer (`steps`, `foeArms`). Merged and live (#201). A new zone or dungeon without sound fails `scripts/test_battle_sound_tables.cjs`; the order is PLAN rule 12, step 5.
 - **Tests are faster** ([evidence](evidence/test-speed-2026-12-24.md)): run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`, never from `preview/` itself.
 - Merged since: vendor and money (#193), map, battle sound and Protection (#194), fight rules by Classic (#195–#198), the check that abilities are heard (#199), small fixes (#200, [evidence](evidence/small-fixes-2026-12-24.md)).
-- Two chats work in parallel; who owns which files — PLAN «Сейчас», «Параллельная работа». Only chat А edits PLAN, AI-HANDOFF and OPEN-WORK.
 - Merged: class features — dungeon (#186), battle (#187), the paladin's aura (#188); spell effects (#190: `src/core/spell-fx.js`, `script-06/150`; a new ability needs a recipe in `SKILL_FX`). spell sounds, class numbers and logic (#189).
 - **Class numbers and logic** ([audit](evidence/class-audit-2026-12-23.md), [what changed](evidence/class-numbers-2026-12-23.md)): 1082 ranks agree with VMaNGOS 1.12; stunned or unarmed heroes do not parry, movement slows take no turns, priest and paladin in Classic seconds, Disarm −60%, runners are hamstrung, Fury has no invented speed, Shadowmeld only before combat. Test: `scripts/test_battle_logic.cjs`.
 - **Loot of the ordinary enemies** (LOOT-05, [evidence](evidence/world-loot-2026-12-23.md)): Classic tables of 145 enemies, random suffixes; merged (#192). Weapon, ambience and music files for chat Б came with it: `scripts/data/classic-battle-sounds.json`.
@@ -20,9 +19,11 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Next
 
+One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Что делаем сейчас»:
 1. Bugs from the owner's play — first.
-2. Balance is measured ([report](evidence/balance-measure-2026-12-24.md), `scripts/sim_zone_balance.cjs`), elite group quests now start with 2 enemies (`QUEST_ELITE_PACK`); the main finding is that the hero reaches the quests 4-6 levels too early (`--arrive`): owner 2026-12-24: «просто надо делать локации», the XP stays Classic, new zones give the levels; then gear of the warrior and Balance at 10-19.
-3. How the classes look in battle (the part the audit did not check).
+2. **Consumables (STAT-01 Э9), then item effects (Э8, Ф4)** — in progress. Decisions: [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16, stages Э8–Э9.
+3. Loch Modan (PLAN rule 12), then `sim_zone_balance.cjs --arrive` again.
+4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items.
 
 ## Open owner questions
 
