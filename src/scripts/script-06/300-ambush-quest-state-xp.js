@@ -101,6 +101,12 @@
   const bookNew = {};
   function lvupDone(el) {
     clearTimeout(el._t); el.classList.remove('on');
+    levelUpNews();
+  }
+  /* Что показать после «Нового уровня». Опыт за открытое место приходит перед самым боем: в бою окна ждут возвращения на карту (showWorld 320). */
+  function levelUpNews() {
+    const el = $('lvup');
+    if (!el || el.classList.contains('on') || (st && !st.over)) return;
     const f = el._fresh; el._fresh = null;
     if (specPickNeeded()) { specPickShow(); return; } /* шаг 3б: на 10 — окно выбора специализации */
     if (f && f.length) newSkillFx(f);

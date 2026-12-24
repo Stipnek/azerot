@@ -99,7 +99,7 @@
   function crossZone(place, next) {
     const c = S.hero, z = PLACES[place].z;
     c.zone = z; c.at = place; c.pos = spot(place); S.view = z; S.walk = null; S.qopen = false; S.hub = null;
-    window.AzerothAudio.world(soundPlace()); save(); renderMap(); next();
+    window.AzerothAudio.world(soundPlace()); save(); exploreHere(place); renderMap(); next();
   }
   /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). */
   const AMBUSH_P = 0.05;
@@ -174,13 +174,22 @@
     return pts;
   }
   function routeLen(pl) { const pts = routeTo(pl); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
+  /* Открытие места, как в Classic: опыт один раз на героя, когда он дошёл до места (B.exploreXp, область Classic — поле area места в файле зоны). */
+  function exploreHere(at) {
+    const c = S.hero, p = PLACES[at];
+    if (!p || !p.explore || (c.explored = c.explored || {})[at]) return;
+    c.explored[at] = 1;
+    const xp = giveXp({ explore: p.explore, size: 1 }).main;
+    syncLevel(); save();
+    if (xp) tvToast('Открыто: ' + esc(p.name) + '<br>+' + xp + ' опыта');
+  }
   /* Кружок мейна идёт по дорогам к месту pl. stopFrac > 0: остановиться на этой доле пути (засада). Пропустить путь — только кнопкой
      «Пропустить» (владелец 2026-12-11: касание карты, чтобы её подвинуть, пропускало путь, и квест начинался раньше, чем герой дошёл). */
   function walkTo(pl, done, stopFrac) {
     const c = S.hero, pts = routeTo(pl), seg = [];
     let total = 0;
     for (let i = 1; i < pts.length; i++) { const d = pdist(pts[i - 1], pts[i]); seg.push(d); total += d; }
-    const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); window.AzerothAudio.world(soundPlace()); };
+    const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); window.AzerothAudio.world(soundPlace()); exploreHere(at); };
     if (total < 1) { end(pts[pts.length - 1], pl); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
     const hurry = !!(S.trip && S.trip.skip);

@@ -29,6 +29,7 @@ OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
 DUNGEON_LOOT = ROOT / 'src/generated/dungeon-loot.json'  # LOOT-03: the tables of the dungeon bosses (scripts/build_dungeon_loot.py)
 VENDOR_FOOD = ROOT / 'src' / 'quests' / 'vendor-food.json'  # what the merchant sells to eat and drink
+AREAS = ROOT / 'scripts/data/classic-areas.json'  # scripts/explore_areas.py: Classic area id -> name, zone, level (the experience for discovering a place)
 QUEST_NUMBERS = ROOT / 'scripts/data/classic-quest-numbers.json'  # scripts/quest_numbers.py: Classic quest id -> money, xp, level, minLevel (1.12)
 DUNGEON_ITEMS = ROOT / 'scripts/data/classic-dungeon-loot.json'
 REPORT = ROOT / 'docs/quests/machine'
@@ -167,8 +168,8 @@ def check(zones, snaps, new=False):
         for k, p in zones[z]['places'].items():
             if isinstance(m, dict) and p.get('z') != m.get('key'):
                 errors.append(f'{z}: place {k}: z must be the zone key {m.get("key")}')
-            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc'} or p.get('svc', 'tavern') not in ('tavern', 'poly') or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
-                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: tavern|poly), x and y in 0..100')
+            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc', 'area'} or p.get('svc', 'tavern') not in ('tavern', 'poly') or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
+                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: tavern|poly, area: the Classic area), x and y in 0..100')
         for r in zones[z]['roads']:
             way = r[2] if isinstance(r, list) and len(r) == 3 else []
             if not (isinstance(r, list) and len(r) in (2, 3) and all(isinstance(x, str) for x in r[:2])) or not (
@@ -275,6 +276,19 @@ def check_shape(g):
 
 CONTINENT_BOX = (331, 334, 1002)  # the cut of the continent picture (CONTINENT_LEFT, CONTINENT_WIDTH, WIDTH of scripts/build_classic_maps.py)
 SAME_SPOT = 60  # yards: how far the two sides of one border crossing may lie apart
+
+
+def explore_levels(places):
+    """Places with the level of their Classic area (explore) in place of its id (area): discovering it gives experience once (script-05/040 exploreXp)."""
+    areas, seen, out = json.loads(AREAS.read_text(encoding='utf-8'))['areas'], {}, {}
+    for k, p in places.items():
+        out[k] = {f: v for f, v in p.items() if f != 'area'}
+        if 'area' in p:
+            area = areas.get(str(p['area']))
+            if not area or area['level'] < 1 or p['area'] in seen:
+                raise SystemExit(f'Quest machine checks failed:\nplace {k}: area {p["area"]} ' + (f'is already {seen[p["area"]]}' if p['area'] in seen else 'has no level in ' + AREAS.name + ' (scripts/explore_areas.py)'))
+            seen[p['area']], out[k]['explore'] = k, area['level']
+    return out
 
 
 def world_links(zones, places):
@@ -599,6 +613,7 @@ def main(argv):
                 raise SystemExit(f'Quest machine checks failed:\n{z}: place {k} defined twice')
             places[k] = p
         roads += zones[z]['roads']
+    places = explore_levels(places)
     for r in roads:
         if r[0] not in places or r[1] not in places:
             raise SystemExit(f'Quest machine checks failed:\nroad {r}: both ends must be places')

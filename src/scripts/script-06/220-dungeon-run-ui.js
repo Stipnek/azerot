@@ -32,6 +32,8 @@
     return '<div class="runsum"><b>' + (run.state === 'cleared' ? 'Данж пройден' : (run.state === 'exit' ? 'Вы вышли с лутом' : 'Забег окончен')) + '</b><br>Боссов убито: ' + run.kills + ' из ' + total + '. Опыт: ' + run.xp + '. Отдыхов использовано: ' + run.usedRest + '.<br>' + (run.dmLootReady?'Полученные предметы:':'Справочный список трофеев боссов (не предметы в сумке):') + loot + '</div>' +
       '<div class="btns"><button class="btn" id="again">Новый забег</button><button class="btn" id="back">На карту</button></div>';
   }
+  /* После победы цели задания ещё не выполнены: следующий бой сразу, без карты (владелец 2026-12-24: «кнопку „Следующий бой“ делай»). */
+  function questNextFight() { return !!(st && st.questK && st.questK === S.enc && !S.amb && qState(S.enc) === 1 && !questKillsDone(QUESTS[qIdx(S.enc)])); }
   function tailHtml() {
     if(run&&run.dk==='deadmines'&&run.state==='between'){
       const next=B.ENCOUNTERS[B.roomKey(run)],name=next?next.name:'Следующий босс';
@@ -41,7 +43,7 @@
       return aidHtml() + '<p class="hint" id="runstat">' + statusLine() + ' ' + lootLine() + '</p><div class="btns"><button class="btn" id="rnext">Дальше</button><button class="btn" id="rrest"' + (run.rests > 0 ? '' : ' disabled') + '>' + restLabel() + '</button><button class="btn" id="rexit">Выйти</button></div>';
     }
     if (run && (run.state === 'cleared' || run.state === 'wipe')) return runSummaryHtml();
-    return '<div class="btns">' + (st && st.result === 'win' ? '' : '<button class="btn" id="again">Ещё раз</button>') + '<button class="btn" id="back">' + (S.amb && st && st.result === 'win' ? 'Продолжить путь' : 'На карту') + '</button></div>';
+    return '<div class="btns">' + (st && st.result === 'win' ? (questNextFight() ? '<button class="btn" id="nextfight">Следующий бой</button>' : '') : '<button class="btn" id="again">Ещё раз</button>') + '<button class="btn" id="back">' + (S.amb && st && st.result === 'win' ? 'Продолжить путь' : 'На карту') + '</button></div>';
   }
   let deadminesGearDialog=null;
   function dmCanGear(){return !!S.hero&&!!run&&run.dk==='deadmines'&&['between','cleared'].includes(run.state);}
@@ -103,7 +105,7 @@
   function bindTail() {
     clearTimeout(autoTimer);
     const q = function (id, fn) { const el = $(id); if (el) el.addEventListener('click', fn); };
-    q('again', startBattle); q('back', toPrep); q('rnext', runNext); q('rrest', runRest); q('rexit', runExit);
+    q('again', startBattle); q('nextfight', startBattle); q('back', toPrep); q('rnext', runNext); q('rrest', runRest); q('rexit', runExit);
     dmMountControls();
     if (run && run.state === 'between' && S.auto && autoAllowed() && !run.dmAutoPaused) autoStep();
   }

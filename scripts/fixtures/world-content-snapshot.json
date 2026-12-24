@@ -5210,6 +5210,7 @@
    "z": "elwynn"
   },
   "al_crushridge": {
+   "explore": 35,
    "label": "Раздробленный Хребет",
    "lx": 0,
    "ly": -5,
@@ -5219,6 +5220,7 @@
    "z": "alterac"
   },
   "al_dalaran": {
+   "explore": 30,
    "label": "Даларан",
    "lx": 0,
    "ly": -5,
@@ -5228,6 +5230,7 @@
    "z": "alterac"
   },
   "al_dandred": {
+   "explore": 39,
    "label": "Усадьба",
    "lx": 0,
    "ly": -5,
@@ -5246,6 +5249,7 @@
    "z": "alterac"
   },
   "al_gallows": {
+   "explore": 36,
    "label": "Виселица",
    "lx": 0,
    "ly": -5,
@@ -5255,6 +5259,7 @@
    "z": "alterac"
   },
   "al_growless": {
+   "explore": 34,
    "label": "Пещера йети",
    "lx": 0,
    "ly": -5,
@@ -5273,6 +5278,7 @@
    "z": "alterac"
   },
   "al_ruins": {
+   "explore": 36,
    "label": "Руины Альтерака",
    "lx": 0,
    "ly": -5,
@@ -5282,6 +5288,7 @@
    "z": "alterac"
   },
   "al_sofera": {
+   "explore": 33,
    "label": "Лагерь Синдиката",
    "lx": 0,
    "ly": -5,
@@ -5291,6 +5298,7 @@
    "z": "alterac"
   },
   "al_strahnbrad": {
+   "explore": 34,
    "label": "Странбрад",
    "lx": 0,
    "ly": -5,
@@ -5300,6 +5308,7 @@
    "z": "alterac"
   },
   "ar_boulderfist": {
+   "explore": 35,
    "lx": 0,
    "ly": 6,
    "name": "Крепость Тяжелого Кулака",
@@ -5317,6 +5326,7 @@
    "z": "arathi"
   },
   "ar_cove": {
+   "explore": 40,
    "lx": 0,
    "ly": -5,
    "name": "Бухта Фальдира",
@@ -5333,6 +5343,7 @@
    "z": "arathi"
   },
   "ar_east": {
+   "explore": 38,
    "label": "Восточный круг",
    "lx": 0,
    "ly": -5,
@@ -5342,6 +5353,7 @@
    "z": "arathi"
   },
   "ar_gorge": {
+   "explore": 36,
    "lx": 0,
    "ly": -5,
    "name": "Теснина Сухоусов",
@@ -5350,6 +5362,7 @@
    "z": "arathi"
   },
   "ar_goshek": {
+   "explore": 33,
    "lx": 4,
    "ly": 6,
    "name": "Ферма Го'Шека",
@@ -5358,6 +5371,7 @@
    "z": "arathi"
   },
   "ar_inner": {
+   "explore": 38,
    "label": "Внутренний круг",
    "lx": 0,
    "ly": 6,
@@ -5367,6 +5381,7 @@
    "z": "arathi"
   },
   "ar_keep": {
+   "explore": 36,
    "label": "Стромгард",
    "lx": 0,
    "ly": -5,
@@ -5376,6 +5391,7 @@
    "z": "arathi"
   },
   "ar_northfold": {
+   "explore": 31,
    "lx": 0,
    "ly": -5,
    "name": "Северное поместье",
@@ -5384,6 +5400,7 @@
    "z": "arathi"
   },
   "ar_outer": {
+   "explore": 38,
    "label": "Внешний круг",
    "lx": 0,
    "ly": -5,
@@ -5410,6 +5427,7 @@
    "z": "arathi"
   },
   "ar_refuge": {
+   "explore": 30,
    "lx": 0,
    "ly": -5,
    "name": "Опорный пункт",
@@ -5418,6 +5436,7 @@
    "z": "arathi"
   },
   "ar_span": {
+   "explore": 30,
    "label": "Болотина ›",
    "lx": -3,
    "ly": -5,
@@ -5435,6 +5454,7 @@
    "z": "arathi"
   },
   "ar_wall": {
+   "explore": 32,
    "label": "Хилсбрад ›",
    "lx": 0,
    "ly": -5,
@@ -5444,6 +5464,7 @@
    "z": "arathi"
   },
   "ar_west": {
+   "explore": 38,
    "label": "Западный круг",
    "lx": 0,
    "ly": 6,
@@ -5453,6 +5474,7 @@
    "z": "arathi"
   },
   "ar_witherbark": {
+   "explore": 33,
    "lx": 0,
    "ly": 6,
    "name": "Деревня Сухокожих",
@@ -5461,6 +5483,7 @@
    "z": "arathi"
   },
   "azora": {
+   "explore": 8,
    "label": "Башня Азоры",
    "lx": 0,
    "ly": -5,
@@ -5479,6 +5502,7 @@
    "z": "westfall"
   },
   "bpatch": {
+   "explore": 8,
    "label": "Грядка Браквелл",
    "lx": 0,
    "ly": -5,
@@ -5497,6 +5521,7 @@
    "z": "redridge"
   },
   "cave": {
+   "explore": 17,
    "label": "Пещеры Ретбана",
    "lx": 0,
    "ly": -5,
@@ -5506,6 +5531,7 @@
    "z": "redridge"
   },
   "corners": {
+   "explore": 16,
    "label": "Три Угла",
    "lx": 0,
    "ly": -5,
@@ -5515,6 +5541,7 @@
    "z": "redridge"
   },
   "crystal": {
+   "explore": 7,
    "label": "Хрустальное оз.",
    "lx": 0,
    "ly": -5,
@@ -5524,6 +5551,7 @@
    "z": "elwynn"
   },
   "dagger": {
+   "explore": 17,
    "label": "Кинжальные холмы",
    "lx": 0,
    "ly": -5,
@@ -5542,6 +5570,7 @@
    "z": "westfall"
   },
   "dw_addle": {
+   "explore": 24,
    "lx": 0,
    "ly": 6,
    "name": "Участок Эддла",
@@ -5559,6 +5588,7 @@
    "z": "duskwood"
   },
   "dw_cemetery": {
+   "explore": 26,
    "label": "Вороний Холм",
    "lx": 0,
    "ly": -5,
@@ -5577,6 +5607,7 @@
    "z": "duskwood"
   },
   "dw_farm": {
+   "explore": 25,
    "label": "Ферма",
    "lx": 0,
    "ly": -5,
@@ -5613,6 +5644,7 @@
    "z": "duskwood"
   },
   "dw_manor": {
+   "explore": 30,
    "label": "Поместье",
    "lx": 0,
    "ly": -5,
@@ -5640,6 +5672,7 @@
    "z": "duskwood"
   },
   "dw_ogres": {
+   "explore": 28,
    "label": "Вуль’Гол",
    "lx": 0,
    "ly": -5,
@@ -5649,6 +5682,7 @@
    "z": "duskwood"
   },
   "dw_orchard": {
+   "explore": 26,
    "label": "Гниющий сад",
    "lx": 0,
    "ly": -5,
@@ -5658,6 +5692,7 @@
    "z": "duskwood"
   },
   "dw_raven": {
+   "explore": 24,
    "label": "Развалины",
    "lx": 0,
    "ly": -5,
@@ -5677,6 +5712,7 @@
    "z": "duskwood"
   },
   "dw_river": {
+   "explore": 10,
    "label": "Берег реки",
    "lx": 0,
    "ly": -5,
@@ -5713,6 +5749,7 @@
    "z": "duskwood"
   },
   "dw_town": {
+   "explore": 25,
    "label": "Темнолесье",
    "lx": 0,
    "ly": -5,
@@ -5722,6 +5759,7 @@
    "z": "duskwood"
   },
   "dw_tranquil": {
+   "explore": 28,
    "label": "Тихие Сады",
    "lx": 0,
    "ly": -5,
@@ -5741,6 +5779,7 @@
   },
   "eastvale": {
    "edge": "right",
+   "explore": 6,
    "label": "Лесопилка",
    "lx": 0,
    "ly": -5,
@@ -5777,6 +5816,7 @@
    "z": "elwynn"
   },
   "fargo": {
+   "explore": 5,
    "lx": 0,
    "ly": -5,
    "name": "Шахта Фарго",
@@ -5785,6 +5825,7 @@
    "z": "elwynn"
   },
   "fedge": {
+   "explore": 8,
    "lx": 0,
    "ly": -5,
    "name": "Лесная окраина",
@@ -5793,6 +5834,7 @@
    "z": "elwynn"
   },
   "furlbrow": {
+   "explore": 15,
    "label": "Хмуроброва",
    "lx": 0,
    "ly": -5,
@@ -5802,6 +5844,7 @@
    "z": "westfall"
   },
   "gnollcamp": {
+   "explore": 18,
    "label": "Лагерь гноллов",
    "lx": 0,
    "ly": -5,
@@ -5811,6 +5854,7 @@
    "z": "westfall"
   },
   "goldshire": {
+   "explore": 5,
    "lx": 0,
    "ly": -5,
    "name": "Златоземье",
@@ -5838,6 +5882,7 @@
    "z": "hillsbrad"
   },
   "hb_darrow": {
+   "explore": 31,
    "label": "Холм Дарроу",
    "lx": 0,
    "ly": -5,
@@ -5847,6 +5892,7 @@
    "z": "hillsbrad"
   },
   "hb_durnholde": {
+   "explore": 21,
    "label": "Дарнхольд",
    "lx": 0,
    "ly": -5,
@@ -5856,6 +5902,7 @@
    "z": "hillsbrad"
   },
   "hb_estrand": {
+   "explore": 30,
    "label": "Восточный берег",
    "lx": 0,
    "ly": -5,
@@ -5865,6 +5912,7 @@
    "z": "hillsbrad"
   },
   "hb_fields": {
+   "explore": 22,
    "label": "Поля Хилсбрада",
    "lx": 0,
    "ly": -5,
@@ -5874,6 +5922,7 @@
    "z": "hillsbrad"
   },
   "hb_garok": {
+   "explore": 30,
    "label": "Дун Гарок",
    "lx": 0,
    "ly": -5,
@@ -5883,6 +5932,7 @@
    "z": "hillsbrad"
   },
   "hb_mine": {
+   "explore": 27,
    "label": "Лазурный рудник",
    "lx": 0,
    "ly": -5,
@@ -5892,6 +5942,7 @@
    "z": "hillsbrad"
   },
   "hb_nethander": {
+   "explore": 26,
    "label": "Хутор Нетандера",
    "lx": 0,
    "ly": -5,
@@ -5919,6 +5970,7 @@
    "z": "hillsbrad"
   },
   "hb_southpoint": {
+   "explore": 21,
    "label": "Южная башня",
    "lx": 0,
    "ly": -5,
@@ -5928,6 +5980,7 @@
    "z": "hillsbrad"
   },
   "hb_southshore": {
+   "explore": 22,
    "label": "Южнобережье",
    "lx": 0,
    "ly": -5,
@@ -5937,6 +5990,7 @@
    "z": "hillsbrad"
   },
   "hb_tarren": {
+   "explore": 20,
    "label": "Мельница Таррен",
    "lx": 0,
    "ly": -5,
@@ -5946,6 +6000,7 @@
    "z": "hillsbrad"
   },
   "hb_wstrand": {
+   "explore": 30,
    "label": "Западный берег",
    "lx": 0,
    "ly": -5,
@@ -5964,6 +6019,7 @@
    "z": "redridge"
   },
   "jangolode": {
+   "explore": 12,
    "label": "Янголод",
    "lx": 0,
    "ly": -5,
@@ -5973,6 +6029,7 @@
    "z": "westfall"
   },
   "jansen": {
+   "explore": 9,
    "label": "Поля Янсена",
    "lx": 0,
    "ly": -5,
@@ -5982,6 +6039,7 @@
    "z": "westfall"
   },
   "jasper": {
+   "explore": 8,
    "lx": 0,
    "ly": -5,
    "name": "Яшмовый рудник",
@@ -5990,6 +6048,7 @@
    "z": "elwynn"
   },
   "keep": {
+   "explore": 24,
    "label": "Каменный дозор",
    "lx": 0,
    "ly": -5,
@@ -6000,6 +6059,7 @@
   },
   "lake": {
    "edge": "right",
+   "explore": 8,
    "label": "Стоун-Кэрн",
    "lx": 0,
    "ly": -5,
@@ -6009,6 +6069,7 @@
    "z": "elwynn"
   },
   "lakeshire": {
+   "explore": 15,
    "label": "Приозерье",
    "lx": 0,
    "ly": -5,
@@ -6018,6 +6079,7 @@
    "z": "redridge"
   },
   "lighthouse": {
+   "explore": 17,
    "label": "Маяк",
    "lx": 0,
    "ly": -5,
@@ -6027,6 +6089,7 @@
    "z": "westfall"
   },
   "lm_algaz": {
+   "explore": 12,
    "lx": 0,
    "ly": 6,
    "name": "Станция Альгаз",
@@ -6067,6 +6130,7 @@
    "z": "lochmodan"
   },
   "lm_dam": {
+   "explore": 15,
    "lx": 0,
    "ly": -5,
    "name": "Каменная Плотина",
@@ -6084,6 +6148,7 @@
    "z": "lochmodan"
   },
   "lm_dig": {
+   "explore": 15,
    "lx": 0,
    "ly": -5,
    "name": "Раскопки Сталекрута",
@@ -6092,6 +6157,7 @@
    "z": "lochmodan"
   },
   "lm_eshore": {
+   "explore": 12,
    "label": "Восточный берег",
    "lx": 0,
    "ly": -5,
@@ -6101,6 +6167,7 @@
    "z": "lochmodan"
   },
   "lm_gate": {
+   "explore": 18,
    "label": "Болотина ›",
    "lx": 0,
    "ly": -5,
@@ -6110,6 +6177,7 @@
    "z": "lochmodan"
   },
   "lm_lodge": {
+   "explore": 15,
    "lx": 0,
    "ly": -5,
    "name": "Приют Странников",
@@ -6118,6 +6186,7 @@
    "z": "lochmodan"
   },
   "lm_mine": {
+   "explore": 12,
    "label": "Рудник",
    "lx": 0,
    "ly": -5,
@@ -6127,6 +6196,7 @@
    "z": "lochmodan"
   },
   "lm_mogrosh": {
+   "explore": 18,
    "lx": 0,
    "ly": -5,
    "name": "Оплот Мо'грош",
@@ -6143,6 +6213,7 @@
    "z": "lochmodan"
   },
   "lm_sooty": {
+   "explore": 12,
    "lx": 0,
    "ly": -5,
    "name": "Берлога Черношкура",
@@ -6160,6 +6231,7 @@
    "z": "lochmodan"
   },
   "lm_thelsamar": {
+   "explore": 10,
    "lx": 0,
    "ly": -5,
    "name": "Телсамар",
@@ -6168,6 +6240,7 @@
    "z": "lochmodan"
   },
   "lm_tower": {
+   "explore": 11,
    "label": "Южная башня",
    "lx": 0,
    "ly": -5,
@@ -6185,6 +6258,7 @@
    "z": "lochmodan"
   },
   "lm_troggs": {
+   "explore": 13,
    "lx": 0,
    "ly": -5,
    "name": "Долина Камнедробов",
@@ -6201,6 +6275,7 @@
    "z": "lochmodan"
   },
   "maclure": {
+   "explore": 6,
    "label": "Маклюр",
    "lx": 0,
    "ly": -5,
@@ -6219,6 +6294,7 @@
    "z": "elwynn"
   },
   "moonbrook": {
+   "explore": 14,
    "label": "Луноречье",
    "lx": 0,
    "ly": -5,
@@ -6237,6 +6313,7 @@
    "z": "elwynn"
   },
   "orcs": {
+   "explore": 20,
    "label": "Лагерь Чёрной горы",
    "lx": 0,
    "ly": -5,
@@ -6256,6 +6333,7 @@
    "z": "elwynn"
   },
   "rgnolls": {
+   "explore": 22,
    "label": "Галардель",
    "lx": 0,
    "ly": -5,
@@ -6265,6 +6343,7 @@
    "z": "redridge"
   },
   "rlake": {
+   "explore": 16,
    "label": "Озеро",
    "lx": 0,
    "ly": -5,
@@ -6292,6 +6371,7 @@
    "z": "redridge"
   },
   "saldean": {
+   "explore": 14,
    "label": "Сальдены",
    "lx": 0,
    "ly": -5,
@@ -6301,6 +6381,7 @@
    "z": "westfall"
   },
   "sawmill": {
+   "explore": 19,
    "label": "Лесопилка",
    "lx": 0,
    "ly": -5,
@@ -6310,6 +6391,7 @@
    "z": "redridge"
   },
   "sentinel": {
+   "explore": 15,
    "label": "Сторожевой холм",
    "lx": 0,
    "ly": -5,
@@ -6319,6 +6401,7 @@
    "z": "westfall"
   },
   "st_aboraz": {
+   "explore": 44,
    "lx": 6.2,
    "ly": 0,
    "name": "Руины Абораза",
@@ -6327,6 +6410,7 @@
    "z": "stranglethorn"
   },
   "st_arena": {
+   "explore": 43,
    "lx": 0,
    "ly": -4,
    "name": "Арена Гурубаши",
@@ -6335,6 +6419,7 @@
    "z": "stranglethorn"
   },
   "st_baliamah": {
+   "explore": 40,
    "lx": 5.6,
    "ly": 0,
    "name": "Руины Балиа'ма",
@@ -6343,6 +6428,7 @@
    "z": "stranglethorn"
   },
   "st_ballal": {
+   "explore": 34,
    "lx": -5.3,
    "ly": 0,
    "name": "Руины Бал'лал",
@@ -6351,6 +6437,7 @@
    "z": "stranglethorn"
   },
   "st_bloodsail": {
+   "explore": 42,
    "label": "Кровавый Парус",
    "lx": -5.6,
    "ly": 0,
@@ -6360,6 +6447,7 @@
    "z": "stranglethorn"
   },
   "st_booty": {
+   "explore": 42,
    "lx": -3,
    "ly": 5,
    "name": "Пиратская бухта",
@@ -6402,6 +6490,7 @@
    "z": "stranglethorn"
   },
   "st_jubuwal": {
+   "explore": 43,
    "lx": 5.6,
    "ly": 0,
    "name": "Руины Жубуваля",
@@ -6418,6 +6507,7 @@
    "z": "stranglethorn"
   },
   "st_kalai": {
+   "explore": 35,
    "lx": 0,
    "ly": 4,
    "name": "Руины Кал'аи",
@@ -6426,6 +6516,7 @@
    "z": "stranglethorn"
   },
   "st_kurzen": {
+   "explore": 32,
    "lx": 3,
    "ly": 5,
    "name": "Лагерь Курцена",
@@ -6434,6 +6525,7 @@
    "z": "stranglethorn"
   },
   "st_lake": {
+   "explore": 36,
    "lx": -3,
    "ly": 6,
    "name": "Озеро Назферити",
@@ -6442,6 +6534,7 @@
    "z": "stranglethorn"
   },
   "st_mamwe": {
+   "explore": 40,
    "lx": 0,
    "ly": 5,
    "name": "Руины Зул'Мамбве",
@@ -6459,6 +6552,7 @@
    "z": "stranglethorn"
   },
   "st_mistvale": {
+   "explore": 40,
    "lx": -5.9,
    "ly": 0,
    "name": "Мглистая долина",
@@ -6467,6 +6561,7 @@
    "z": "stranglethorn"
   },
   "st_mizjah": {
+   "explore": 37,
    "lx": -4.6,
    "ly": 0,
    "name": "Руины Мизжа",
@@ -6475,6 +6570,7 @@
    "z": "stranglethorn"
   },
   "st_moshogg": {
+   "explore": 42,
    "lx": 0,
    "ly": -4,
    "name": "Холм Мош'Огг",
@@ -6483,6 +6579,7 @@
    "z": "stranglethorn"
   },
   "st_nekmani": {
+   "explore": 43,
    "lx": 0,
    "ly": -4,
    "name": "Родник Нек'Мани",
@@ -6491,6 +6588,7 @@
    "z": "stranglethorn"
   },
   "st_nesing": {
+   "explore": 31,
    "label": "Эрнестуэй",
    "lx": 3,
    "ly": 5,
@@ -6500,6 +6598,7 @@
    "z": "stranglethorn"
   },
   "st_rebel": {
+   "explore": 30,
    "label": "Повстанцы",
    "lx": -7.4,
    "ly": -0.5,
@@ -6549,6 +6648,7 @@
    "z": "stranglethorn"
   },
   "st_venture": {
+   "explore": 36,
    "label": "Торговая компания",
    "lx": 6.5,
    "ly": 0,
@@ -6558,6 +6658,7 @@
    "z": "stranglethorn"
   },
   "st_vilereef": {
+   "explore": 37,
    "lx": 0,
    "ly": 4,
    "name": "Коварный риф",
@@ -6566,6 +6667,7 @@
    "z": "stranglethorn"
   },
   "st_wildshore": {
+   "explore": 42,
    "lx": 0,
    "ly": 4,
    "name": "Пустынный берег",
@@ -6574,6 +6676,7 @@
    "z": "stranglethorn"
   },
   "st_zulkunda": {
+   "explore": 41,
    "lx": -5.9,
    "ly": 0,
    "name": "Руины Зул'Кунды",
@@ -6582,6 +6685,7 @@
    "z": "stranglethorn"
   },
   "stonefield": {
+   "explore": 6,
    "label": "Стоунфилд",
    "lx": 0,
    "ly": -5,
@@ -6601,6 +6705,7 @@
    "z": "elwynn"
   },
   "tg_brill": {
+   "explore": 5,
    "label": "Брилл",
    "lx": 0,
    "ly": -5,
@@ -6619,6 +6724,7 @@
    "z": "elwynn"
   },
   "tower": {
+   "explore": 25,
    "label": "Башня Илгалара",
    "lx": 0,
    "ly": -5,
@@ -6647,6 +6753,7 @@
    "z": "elwynn"
   },
   "westbrook": {
+   "explore": 8,
    "lx": 0,
    "ly": -5,
    "name": "Вестбрук",
@@ -6683,6 +6790,7 @@
    "z": "westfall"
   },
   "wt_algaz": {
+   "explore": 20,
    "label": "Дун Алгаз",
    "lx": 0,
    "ly": -5,
@@ -6692,6 +6800,7 @@
    "z": "wetlands_route"
   },
   "wt_angerfang": {
+   "explore": 28,
    "label": "Драконья Пасть",
    "lx": 0,
    "ly": -5,
@@ -6701,6 +6810,7 @@
    "z": "wetlands_route"
   },
   "wt_croc": {
+   "explore": 25,
    "label": "Залив",
    "lx": 0,
    "ly": -5,
@@ -6710,6 +6820,7 @@
    "z": "wetlands_route"
   },
   "wt_dig": {
+   "explore": 22,
    "label": "Раскопки",
    "lx": 0,
    "ly": -5,
@@ -6719,6 +6830,7 @@
    "z": "wetlands_route"
   },
   "wt_dunmodr": {
+   "explore": 28,
    "label": "Дун Модр",
    "lx": 0,
    "ly": -5,
@@ -6728,6 +6840,7 @@
    "z": "wetlands_route"
   },
   "wt_green": {
+   "explore": 21,
    "label": "Страж Природы",
    "lx": 0,
    "ly": -5,
@@ -6737,6 +6850,7 @@
    "z": "wetlands_route"
   },
   "wt_inn": {
+   "explore": 20,
    "label": "Менетил",
    "lx": 0,
    "ly": -5,
@@ -6746,6 +6860,7 @@
    "z": "wetlands_route"
   },
   "wt_moss": {
+   "explore": 22,
    "label": "Мохошкурые",
    "lx": 0,
    "ly": -5,
@@ -6755,6 +6870,7 @@
    "z": "wetlands_route"
   },
   "wt_nekrosh": {
+   "explore": 25,
    "label": "Нек’рош",
    "lx": 0,
    "ly": -5,
@@ -6764,6 +6880,7 @@
    "z": "wetlands_route"
   },
   "wt_ships": {
+   "explore": 25,
    "label": "Третий флот",
    "lx": 0,
    "ly": -5,
@@ -6773,6 +6890,7 @@
    "z": "wetlands_route"
   },
   "wt_shore": {
+   "explore": 24,
    "label": "Синежабрые",
    "lx": 0,
    "ly": -5,
@@ -6791,6 +6909,7 @@
    "z": "wetlands_route"
   },
   "wt_tomb": {
+   "explore": 24,
    "label": "Гробница",
    "lx": 0,
    "ly": -5,

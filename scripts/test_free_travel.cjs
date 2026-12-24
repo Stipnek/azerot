@@ -14,13 +14,13 @@ const events={saved:[],rendered:[],next:0},c={S:{hero:h,level:1,view:null,mapZ:'
  esc:s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
  document:{body:{classList:{add(){}}}},wmFocus(){},window:{AzerothAudio:{world(){}}},
  spot:entry=>({x:places[entry].x,y:places[entry].y}),clearTimeout(){},setTimeout:fn=>{fn();return 0;},
- soundPlace:()=>h.zone,sideCrest:()=>'',mapZoomZone(){},save:()=>{events.saved.push(JSON.stringify(h));return true;},renderMap:()=>events.rendered.push(h.zone),zoneIntro(){}};
+ soundPlace:()=>h.zone,sideCrest:()=>'',mapZoomZone(){},save:()=>{events.saved.push(JSON.stringify(h));return true;},renderMap:()=>events.rendered.push(h.zone),zoneIntro(){},exploreHere(place){events.explored=place;}};
 vm.createContext(c);vm.runInContext(code,c);vm.runInContext('wmOpen()',c);
 const html=nodes['wm-map'].innerHTML,buttons=Array.from(html.matchAll(/<button\b[^>]*data-wmz="([^"]+)"[^>]*>/g));assert.equal(buttons.length,5);
 for(const key of keys){const button=buttons.find(match=>match[1]===key);assert.ok(button,key);assert.ok(!/\sdisabled(?:\s|>)/.test(button[0]),key);}
 assert.ok(/\sdisabled(?:\s|>)/.test(buttons.find(match=>match[1]==='future')[0]));assert.ok(html.includes('опасно для текущего уровня, посещение разрешено'));
 const questBefore=JSON.stringify(h.q);
-for(const key of keys){c.place=key+'-entry';vm.runInContext('crossZone(place,()=>{})',c);assert.equal(h.zone,key);assert.equal(h.at,zones[key].entry);assert.equal(c.S.view,key);assert.equal(JSON.stringify(h.q),questBefore);assert.equal(h.hxp.me,0);}
+for(const key of keys){c.place=key+'-entry';vm.runInContext('crossZone(place,()=>{})',c);assert.equal(h.zone,key);assert.equal(h.at,zones[key].entry);assert.equal(events.explored,h.at);assert.equal(c.S.view,key);assert.equal(JSON.stringify(h.q),questBefore);assert.equal(h.hxp.me,0);}
 c.S.view=null;c.S.mapZ=null;h.zone='duskwood';assert.equal(vm.runInContext('zoneSync()',c),'duskwood');assert.equal(nodes.map.dataset.zone,'duskwood');
 assert.ok(!source.includes('const lock = !n && !zoneHas(z)'));
 /* Walking between zones on the real map (src/quests/zone-links.json): every zone is reached from every other by crossings that follow one another. */
