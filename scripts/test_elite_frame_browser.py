@@ -37,7 +37,7 @@ with sync_playwright() as p:
             por:!!document.querySelector('#bn-por').textContent.trim()||!!document.querySelector('#bn-por img'),ratio:f.clientWidth/f.clientHeight}}''')
         assert r['w']==256 and r['h']==128, r
         assert r['name']=='Фикс' and '/' in r['hp'] and r['por'], r
-        assert r['lv']=='5' and r['col']=='rgb(255, 255, 0)', ('level 5 vs hero 6: yellow, as in WoW', r)
+        assert r['lv']=='8' and r['col']=='rgb(255, 128, 64)', ('level 8 vs hero 4: orange, as in WoW', r)
         assert abs(r['ratio']-2)<0.02, r
         t=pg.evaluate('''()=>{const cs=e=>getComputedStyle(document.querySelector(e));const hp=cs('#bb-i'),nm=cs('#bossbar .wtf-name'),tok=cs('.tok.foe .hp i');
           const img=document.querySelector('#bn-por img'),f=document.querySelector('#bossbar .wtf-img').getBoundingClientRect(),b=document.querySelector('#bn-l b').getBoundingClientRect();
@@ -50,7 +50,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>window.__bs('db4')")
         pg.wait_for_function("()=>document.getElementById('bn-n').textContent==='Подручный из Братства Справедливости'", timeout=30000)  # db4 leader since STAT-01 Э3 step 2 (Defias Henchman 594)
         k=pg.evaluate('''()=>{const l=document.getElementById('bn-l'),i=document.querySelector('#bn-por img');return {skull:l.classList.contains('skull'),txt:l.textContent,bg:l.style.backgroundImage.slice(0,26),por:i?i.src:''}}''')
-        assert k['skull'] and k['txt']=='' and k['bg'].startswith('url("data:image/png'), ('level 17 vs hero 6: skull', k)
+        assert k['skull'] and k['txt']=='' and k['bg'].startswith('url("data:image/png'), ('level 17 vs hero 4: skull', k)
         assert k['por'] and k['por']!=pg.evaluate("()=>window.__goldPor||''"), k
         assert not err, err
         print('ok',name,r)
