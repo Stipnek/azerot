@@ -79,4 +79,14 @@ ok('three enemies (owner 2026-12-10): alone — not while three are up (the thir
   }
   assert.equal(solo3, 0); assert.ok(party3 >= 3, 'party ' + party3);
 });
+ok('only in a hard fight and one controlled enemy per party (owner 2026-12-23): two priests do not stretch an easy fight', () => {
+  const party = [{ cls: 'warrior', spec: 'prot', level: 40 }, { cls: 'priest', spec: 'shadow', level: 40 }, { cls: 'priest', spec: 'holy', level: 40 }];
+  let easy = 0, hard = 0, both = 0;
+  for (let s = 1; s <= 8; s++) for (const k of [1, 3]) {
+    const st = battle(party, 40, ['nightbaneRunner', 'nightbaneRunner', 'nightbaneRunner'], s); let g = 0;
+    st.enemies.forEach(e => { e.maxHp = e.hp = Math.round(e.hp * k); e.atk *= k === 1 ? 1 : 2; });
+    while (!st.over && g++ < 4000) { for (const x of B.step(st)) if (x.t === 'skill' && x.skill === 'mindcontrol') { if (k === 1) easy++; else hard++; } if (st.enemies.filter(e => e.hp > 0 && e.effects.some(f => f.kind === 'mc')).length > 1) both++; }
+  }
+  assert.equal(easy, 0, 'easy fight'); assert.ok(hard >= 4, 'hard fight ' + hard); assert.equal(both, 0, 'two controlled at once');
+});
 console.log('priest mind control passed:', n);

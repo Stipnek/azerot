@@ -279,11 +279,7 @@
       if (crit && T.masterelements && (school === 'fire' || school === 'frost') && h.maxMana) h.mana = Math.min(h.maxMana, h.mana + manaCostOf(h, s) * 0.10 * T.masterelements); /* Повелитель стихий: 10% цены за ранг */
     };
     /* Чародейские снаряды — аура Classic (как Похищение жизни, 229): попадание проверяется один раз при наложении, снаряды не промахиваются. */
-    const lands = function (s, x) {
-      const o = { type: 'magic', skill: s, hitBonus: 0.02 * (T.arcfocus || 0) };
-      if (st.test || st.rnd() >= missChance(h, x, 'magic', o)) return true;
-      emit(st, { t: 'dmg', src: h.id, tgt: x.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: false, miss: true }); return false;
-    };
+    const lands = function (s, x) { return skillLands(st, h, x, 'magic', s, 0.02 * (T.arcfocus || 0)); };
     const dotOn = function (s, x) { const r = R(s); if (!r.over || x.hp <= 0 || !hitOk) return; addEffect(x, { kind: 'dot', mult: (P[s] && P[s].o) || 1, sec: r.dur, dur: r.dur, src: h.id, skill: s, name: SKILLS[s].name, icon: SKILLS[s].icon }); emit(st, { t: 'debuff', tgt: x.id }); };
     const attackers = foes.filter(function (e) { return e.aggro === h.id && !heldOff(e); });
     const atMe = function (e) { return atCaster(e, h); }; /* рядом с магом (160) */
@@ -306,7 +302,7 @@
        ранга; без глобальной перезарядки. */
     const caster = sk('counterspell') ? foes.filter(function (e) { return !e.boss && enemyCaster(e) && !hasEff(e, 'silence') && !hasEff(e, 'stun') && !heldOff(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (caster) {
-      const r = R('counterspell'); go('counterspell');
+      const r = R('counterspell'); go('counterspell'); if (!lands('counterspell', caster)) return;
       addEffect(caster, { kind: 'silence', sec: r.secs, src: h.id, name: SKILLS.counterspell.name, icon: SKILLS.counterspell.icon }); emit(st, { t: 'debuff', tgt: caster.id });
       log(st, h.name + ': «' + SKILLS.counterspell.name + '» — ' + caster.name + ' не колдует', 'skill');
       lockSilence(st, h, caster, T.impcounter, r.secs, 4); /* Улучшенная Антимагия (11255): немота 4 с после запрета школы 10 с */
@@ -336,7 +332,7 @@
     const poly = sk('polymorph') ? ccTarget(foes, t, MAGE_CLASSIC.poly, function (f) { return f.poly && f.src === h.id; }) : null;
     if (poly) {
       const r = R('polymorph'); go('polymorph');
-      if (poly.hp > 0) { addEffect(poly, { kind: 'stun', brk: true, poly: true, sec: r.secs, src: h.id, name: SKILLS.polymorph.name, icon: SKILLS.polymorph.icon }); emit(st, { t: 'debuff', tgt: poly.id }); log(st, h.name + ': «' + SKILLS.polymorph.name + '» — ' + poly.name + ' превращён', 'skill'); }
+      if (lands('polymorph', poly)) { addEffect(poly, { kind: 'stun', brk: true, poly: true, sec: r.secs, src: h.id, name: SKILLS.polymorph.name, icon: SKILLS.polymorph.icon }); emit(st, { t: 'debuff', tgt: poly.id }); log(st, h.name + ': «' + SKILLS.polymorph.name + '» — ' + poly.name + ' превращён', 'skill'); }
       return;
     }
     /* Щит маны: мага бьют вплотную, щита нет, маны больше половины — поглощает физический урон ранга ценой маны (Улучшенный щит маны −10%

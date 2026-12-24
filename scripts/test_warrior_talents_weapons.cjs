@@ -103,7 +103,7 @@ ok('Improved Hamstring roots; Disarm weakens an armed enemy; Shield Bash locks t
       const st = battle([{ cls: 'warrior', spec: 'prot', level: 32, main: true, talents: t }], '__pb', s * 7919 + 13); st.enemies.forEach(e => { e.maxHp *= 20; e.hp = e.maxHp; }); let g = 0;
       const h = st.heroes[0]; h.hp = h.maxHp *= 20;
       while (!st.over && g++ < 60) { const was = st.enemies.map(e => e.effects.some(f => f.kind === 'disarm')); const ev = B.step(st);
-        if (ev.some(e => e.t === 'skill' && e.skill === 'disarm')) { seen++; assert.ok(st.enemies.some(e => e.effects.some(f => f.kind === 'disarm' && f.sec >= 13 - 1e-9)), 'Improved Disarm: 13 s'); }
+        if (ev.some(e => e.t === 'skill' && e.skill === 'disarm')) { if (ev.some(e => e.t === 'dmg' && !e.auto && (e.miss || e.dodge))) continue; /* Disarm needs a hit, as in Classic */ seen++; assert.ok(st.enemies.some(e => e.effects.some(f => f.kind === 'disarm' && f.sec >= 13 - 1e-9)), 'Improved Disarm: 13 s'); }
         ev.filter(e => e.t === 'dmg' && e.auto && !e.crit && !e.blocked && e.amt > 0).forEach(e => { const i = st.enemies.findIndex(x => x.id === e.src); if (i >= 0) hits[was[i] ? 'on' : 'off'].push(e.amt); }); }
     }
     const avg = a => a.reduce((x, y) => x + y, 0) / a.length, k = avg(hits.on) / avg(hits.off);
