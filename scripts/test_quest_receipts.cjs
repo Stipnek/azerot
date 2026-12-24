@@ -44,7 +44,7 @@ f=fixture('ordinary',{goalGate:false});f.turn();f.turn();assert.equal(f.events.x
 assert.ok(!/\.daily\b|\bdly\[/.test(code),'turn-in code has no daily branch');
 f=fixture('repeatable',{rep:true});f.turn();f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.rep.repeatable,1);
 f=fixture('cl_kabobs',{save:false});f.turn();assert.ok(f.events.toasts[0].html.includes('Не удалось сохранить'));
-vm.runInContext("gearItems.find(i=>i.id===1017).name='<img src=x onerror=alert(1)>'",f.c);f.c.before={};f.c.after={1017:1};assert.ok(vm.runInContext('questItemReceiptHtml(questItemReceipt(before,after))',f.c).includes('&lt;img'));
+vm.runInContext("gearItems.find(i=>i.id===1017).name='<img src=x onerror=alert(1)>'",f.c);f.c.before={};f.c.after={1017:1};assert.ok(vm.runInContext('lootBoxHtml([{items:questItemReceipt(before,after),saved:true}])',f.c).includes('&lt;img'));
 // Hogger: every Classic choice for every class (no class filter); what the class cannot wear is still selectable (sold to a vendor)
 let classes=0;
 for(const [cls,spec] of [['warrior','prot'],['paladin','holy'],['druid','balance'],['rogue','combat'],['hunter','mm'],['mage','fire'],['priest','holy'],['warlock','aff']]){
@@ -70,5 +70,5 @@ for(const id of ids){const item=vm.runInContext('gearItems.find(i=>i.id==='+id+'
 assert.deepEqual([D.quests.ef_escape.loot.fixed,D.quests.wt_goods1.loot.fixed],[[[118,5]],[[929,5]]]);
 for(const cut of [2575,3342])assert.equal(D.items[cut],undefined,'cut by the owner: '+cut);
 for(const q of Object.values(D.quests))if(q.loot){assert.ok(q.loot.choice.length!==1);for(const id of q.loot.choice.concat(q.loot.fixed.map(x=>x[0])))assert.ok(D.items[id],id);}
-assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes("else if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');"));
+assert.ok(source.includes('    renderQuestGear(k);'));assert.ok(source.includes("if(!canEquipQuestGear(h,item))reasons.push('Ваш класс не может носить этот предмет.');"));
 console.log('Quest receipts (LOOT-01): Classic choice and fixed rewards, all-or-nothing grants, '+classes+' classes with Hogger choices, Classic proficiencies, all Classic slots and two-hand rules, catalogue of '+ids.length+' items. DOM clicks and real saves still need browser checks.');

@@ -17,7 +17,7 @@ function scenario(mode) {
   const dialog={parentElement:null,clientHeight:342,scrollHeight:342,clientTop:0,
     style:{setProperty(key,value){assert.equal(key,'--arms-inspector-height');values[key]=value;}},
     getBoundingClientRect:()=>rect(0,342),
-    querySelector(selector){assert.equal(selector,':scope>button.btn');return close;},
+    querySelector(selector){assert.equal(selector,':scope>button.ui-close');return close;},
     contains(target){return target===scroller||target===dialog;}};
   const scroller={parentElement:dialog,clientTop:0,clientHeight:330,scrollHeight:1000,
     getBoundingClientRect:()=>rect(6,330),

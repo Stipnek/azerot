@@ -81,12 +81,12 @@
   function bdMeterHtml() {
     const kind = bdTab, rows = bdUnits().filter(function (u) { return bdTotal(u, kind) > 0; }).sort(function (a, b) { return bdTotal(b, kind) - bdTotal(a, kind); });
     const tabs = [['dmg', 'Урон'], ['heal', 'Лечение'], ['taken', 'Получено']].map(function (t) {
-      return '<button type="button" class="az-sum-tab" data-bdtab="' + t[0] + '" aria-pressed="' + (t[0] === kind) + '">' + bdIcon('bd-' + t[0], t[1]) + '<span>' + t[1] + '</span></button>';
+      return '<button type="button" class="ui-tab az-sum-tab" data-bdtab="' + t[0] + '" aria-pressed="' + (t[0] === kind) + '">' + bdIcon('bd-' + t[0], t[1]) + '<span>' + t[1] + '</span></button>';
     }).join('');
     const top = rows.length ? bdTotal(rows[0], kind) : 1;
     const list = rows.map(function (u) {
       const v = bdTotal(u, kind);
-      return '<div class="mrow" data-bd="' + u.id + '" data-k="' + kind + '" role="button" tabindex="0" aria-expanded="false" style="--cc: ' + bdColor(u) + '"><div class="mfill" style="width: ' + (v / top * 100) + '%"></div><div class="mtxt"><span>' + bdFace(u) + ' <span title="' + esc(u.name) + '">' + bdFirst(u) + '</span></span><span>' + Math.round(v) + '</span></div></div><div class="bd" hidden>' + bdHtml(u.id, kind) + '</div>';
+      return '<div class="mrow ui-bar" data-bd="' + u.id + '" data-k="' + kind + '" role="button" tabindex="0" aria-expanded="false" style="--cc: ' + bdColor(u) + '"><div class="mfill" style="width: ' + (v / top * 100) + '%"></div><div class="mtxt"><span>' + bdFace(u) + ' <span title="' + esc(u.name) + '">' + bdFirst(u) + '</span></span><span>' + Math.round(v) + '</span></div></div><div class="bd" hidden>' + bdHtml(u.id, kind) + '</div>';
     }).join('');
     return '<div class="az-sum-tabs" role="group" aria-label="Итоги">' + tabs + '</div><div class="meter az-sum-meter">' + (list || '<p class="hint">—</p>') + '</div>';
   }

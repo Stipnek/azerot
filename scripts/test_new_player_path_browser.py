@@ -229,12 +229,12 @@ def flow(c, cls, folder):
     eq = pg.locator('#w-hero').get_by_role('button', name=re.compile('Экипировка'))
     if eq.count():
         eq.first.click(); pg.wait_for_timeout(500)
-        # SLOT-01: the 1.12 CharacterFrame shows worn items in their slots with names in quality colour (no «Надето» label any more)
+        # SLOT-01: the 1.12 CharacterFrame shows worn items as icons in their slots; the hero stands in the middle over the stats (owner 2026-12-24)
         worn = pg.evaluate("[...document.querySelectorAll('.az-cf-slot[data-item-id]')].filter(b=>b.offsetParent).map(b=>b.dataset.slot)")
-        names = pg.evaluate("[...document.querySelectorAll('.az-cf-name')].filter(n=>n.offsetParent&&n.textContent.trim()).length")
+        figure = pg.evaluate("()=>{const i=document.querySelector('.az-cf-model img');return !!i&&i.complete&&i.naturalHeight>200&&document.querySelectorAll('.az-cf-stats span span').length>=8}")
         # STAT-01 E2v: the Classic outfit of the race and class — every one has pants and a weapon; shirts are left out, so fighters have no chest
-        if not {'legs', 'mainhand'} <= set(worn) or names < 2:
-            failures.append('%s / equipment: worn starter items not shown (slots %s, names %d)' % (cls, worn, names))
+        if not {'legs', 'mainhand'} <= set(worn) or not figure:
+            failures.append('%s / equipment: worn starter items or the hero not shown (slots %s, hero and stats %s)' % (cls, worn, figure))
         check_text(pg, cls, 'equipment'); pg.screenshot(path=str(folder / 'equipment.png'))
     else:
         failures.append('%s / hero tab: no equipment button' % cls)

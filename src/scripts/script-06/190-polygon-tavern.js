@@ -19,7 +19,7 @@
     $('tav-pull').disabled = !tavernCanFree()&&t.st<PULL_COST;
     $('tav-pull').innerHTML=pullLabel();
     tavernControls();
-    if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div><p>Нажми на карту или «Призыв героя». Полученного героя добавляй через «+» во вкладке «Отряд».</p></div>';
+    if (!keep) $('tav-result').innerHTML = res || '<div class="tav-idle ui-panel"><div class="tv-shaker tav-ready-card" aria-label="Закрытая карта призыва Альянса"><div class="tv-card" role="button" tabindex="0" aria-label="Призвать героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div></div></div><p>Нажми на карту или «Призыв героя». Полученного героя добавляй через «+» во вкладке «Отряд».</p></div>';
     $('tav-coll').textContent = 'Героев в коллекции: ' + Object.keys(t.coll).length;
   }
   /* ---- Анимация призыва: переворот карты, эффекты по редкости, итог, звук, уведомления ---- */
@@ -36,7 +36,7 @@
   }
   function tvToast(html, ms) {
     let e = $('gtoast');
-    if (!e) { e = document.createElement('div'); e.id = 'gtoast'; e.className = 'gtoast'; e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite'); document.body.appendChild(e); }
+    if (!e) { e = document.createElement('div'); e.id = 'gtoast'; e.className = 'gtoast ui-panel'; e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite'); document.body.appendChild(e); }
     e.innerHTML = html; clearTimeout(tvToastTm);
     requestAnimationFrame(function () { e.classList.add('on'); });
     tvToastTm = setTimeout(function () { e.classList.remove('on'); }, ms || 3400);
@@ -167,7 +167,7 @@
       parts += '<i class="tv-p" style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;--d:' + Math.round(Math.random() * 180) + 'ms"></i>';
     }
     const raceT = g && g.race ? raceName(g.race) + ' · ' : '';
-    const stage = '<div class="tv-stage" id="tv-stage" data-r="' + o.rar + '" style="--rc:' + R.c + '"><div class="tv-glow"></div><div class="tv-rays"></div>' +
+    const stage = '<div class="tv-stage ui-panel" id="tv-stage" data-r="' + o.rar + '" style="--rc:' + R.c + '"><div class="tv-glow"></div><div class="tv-rays"></div>' +
       '<div class="tv-shaker"><div class="tv-card" role="button" tabindex="0" aria-label="Пропустить открытие или призвать следующего героя"><div class="tv-face tv-back"><img class="alliance-crest" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt="Золотой лев Альянса на синем щите" width="1149" height="1464" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.parentElement.classList.add(&quot;crest-unavailable&quot;)"><span class="faction-name">АЛЬЯНС</span></div>' +
       '<div class="tv-face tv-front"><img class="az-lion-front" src="data:image/png;base64,__AZEROT_HTML_ASSET_fbdeb4e6c8e2dd3de8587c81a9248dfa42c6fae811dd0c3e27a9d12c057f7506__" alt=""><i class="tv-ribbon">' + TV_KIND[o.kind] + '</i><div class="tv-ico">' + classBadge(o.cls, o.sp) + '</div><div class="tn">' + esc(o.nm) + '</div>' +
       '<small>' + esc(raceT + cc.name) + ' · ' + esc(B.specOf(o.cls, o.sp).name) + '</small><div class="tv-rar">' + R.n + '</div>' +

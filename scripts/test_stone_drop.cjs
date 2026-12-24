@@ -32,6 +32,6 @@ c=fixture();c.save=()=>{throw Error('storage');};assert.equal(credit(c,battle())
 c=fixture();c.h.tav.st=Number.MAX_SAFE_INTEGER;r=credit(c,battle());assert.equal(r.failed,true);assert.equal(r.stones,0);assert.equal(c.h.tav.st,Number.MAX_SAFE_INTEGER);
 c=fixture();c.h.tav=null;assert.equal(credit(c,battle()).failed,true);
 c=fixture();c.S.hero=null;assert.equal(credit(c,battle()),null);
-c=fixture();r=credit(c,battle());c.receipt=r;assert.ok(vm.runInContext('stoneDropHtml(receipt)',c).includes('Получено: +1'));assert.equal(vm.runInContext('stoneDropHtml(null)',c),'');
+c=fixture();r=credit(c,battle());c.receipt=r;assert.ok(vm.runInContext('stoneDropHtml(receipt)',c).includes('<b>+1</b>'));assert.equal(vm.runInContext('stoneDropHtml(null)',c),'');
 assert.ok(source.includes('const stoneDrop = creditStoneDrop(st);'));assert.ok(source.includes('stoneDropHtml(stoneDrop)'));
 console.log('Stone drop tests passed: combined syntax, original-enemy eligibility, training exclusions, capped probability, existing wallet credit, no rerolls or double grants, actual cleanTav reload normalization, save errors and rendering. Not a full browser gameplay test.');

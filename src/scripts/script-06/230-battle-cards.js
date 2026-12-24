@@ -123,9 +123,9 @@
     return battleParty()[st.heroes.indexOf(u)] || null;
   }
   function cardBar(kind, v, max, label, inf) {
-    if (inf) return '<div class="az-card-bar ' + kind + '" role="meter" aria-label="' + label + '"><i style="width:100%"></i><span>∞</span></div>';
+    if (inf) return '<div class="ui-bar az-card-bar ' + kind + '" role="meter" aria-label="' + label + '"><i style="width:100%"></i><span>∞</span></div>';
     const now = Math.max(0, Math.min(max, Number.isFinite(v) ? v : 0));
-    return '<div class="az-card-bar ' + kind + '" role="meter" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="' + max + '" aria-valuenow="' + Math.floor(now) + '"><i style="width:' + (max ? now / max * 100 : 0) + '%"></i><span>' + Math.floor(now) + ' / ' + max + '</span></div>';
+    return '<div class="ui-bar az-card-bar ' + kind + '" role="meter" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="' + max + '" aria-valuenow="' + Math.floor(now) + '"><i style="width:' + (max ? now / max * 100 : 0) + '%' + (kind.indexOf('hp') === 0 ? ';--hp-color:' + hpColor(max ? now / max : 0) : '') + '"></i><span>' + Math.floor(now) + ' / ' + max + '</span></div>';
   }
   /* Сопротивления как в окне персонажа WoW 1.12 (владелец 2026-12-05): пять иконок Classic с числом; иммунитет — «∞». only — только ненулевые (карточки). */
   const RES_SPRITE = { fire: 0, nature: 1, arcane: 2, frost: 3, shadow: 4 };
@@ -156,17 +156,20 @@
       const note = g.map(function (x) { return x.kind === 'shield' ? (x.desc ? x.desc + ' · ' : '') + 'поглотит ещё ' + x.amt : effNote(x); }).filter(Boolean).join(' · ');
       return '<li><span class="az-card-ei">' + cardEffIcon(f) + (turns ? '<i>' + turns + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(f.name || f.kind) + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span></li>';
     }).join('');
-    $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button>' +
-      '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div>' + resRow + '</div></div>' +
+    showCard(true, '<div class="az-card-h">' + face + '<div><h3>' + esc(u.name) + (u.isMain ? ' ★' : '') + '</h3><div class="sb">' + esc(sub) + '</div>' + resRow + '</div></div>' +
       '<div class="az-card-bars">' + cardBar('hp' + (hp <= 0 ? ' dead' : ''), hp, u.maxHp, 'Здоровье', u.dummyInf) +
       (sh ? '<div class="az-card-shield" style="width:' + Math.min(100, sh.amt / u.maxHp * 100) + '%" aria-hidden="true"></div>' : '') +
       (u.maxMana ? cardBar('mana', u.mana, u.maxMana, 'Мана') : '') + (u.maxRage ? cardBar('rage', u.rage, u.maxRage, 'Ярость') : '') + (u.maxEnergy ? cardBar('energy', u.energy, u.maxEnergy, 'Энергия') : '') +
       (u.maxCp ? '<div class="az-card-cp" role="meter" aria-label="Очки комбо" aria-valuemin="0" aria-valuemax="' + u.maxCp + '" aria-valuenow="' + u.cp + '">' + '<i class="on"></i>'.repeat(u.cp) + '<i></i>'.repeat(Math.max(0, u.maxCp - u.cp)) + '</div>' : '') + '</div>' +
       (tgt ? '<div class="az-card-tgt">Цель: <b>' + esc(tgt.name) + '</b></div>' : '') +
       (!foe && u.cls === 'warrior' && B.hasShield(u) ? '<div class="az-card-tgt">Значение блока: <b>' + B.blockValue(u) + '</b></div>' : '') + /* Э4б: владелец 2026-12-15 «да» — блок щита + Сила / 20 − 1, строкой в стиле «Цель» */
-      (eff ? '<ul class="az-card-eff">' + eff + '</ul>' : '') + (esk ? '<ul class="az-card-eff az-card-esk">' + esk + '</ul>' : '') +
-      (k && B.CLASSES[clsOf(k)] ? '<button type="button" class="btn az-card-book" data-book="' + esc(k) + '"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" width="28" height="28">Умения</button>' : '');
-    $('card').classList.add('az-hero-card'); $('card').hidden = false;
+      (eff || esk ? '<div class="az-card-list">' + (eff ? '<ul class="az-card-eff">' + eff + '</ul>' : '') + (esk ? '<ul class="az-card-eff az-card-esk">' + esk + '</ul>' : '') + '</div>' : '') +
+      (k && B.CLASSES[clsOf(k)] ? '<button type="button" class="btn az-card-book" data-book="' + esc(k) + '"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" width="28" height="28">Умения</button>' : ''));
+  }
+  /* Окно карточки одно на героя, врага и умение; пока открыто, бой на паузе. */
+  function showCard(hero, html) {
+    $('card').classList.toggle('az-hero-card', hero);
+    $('card').innerHTML = '<button class="ui-close" id="cardx" aria-label="Закрыть">×</button>' + html; $('card').hidden = false;
     if (cardPause === null) { cardPause = paused; paused = true; clearTimeout(timer); $('pause').textContent = 'Продолжить'; }
     $('cardx').addEventListener('click', closeCard);
   }
@@ -185,12 +188,8 @@
     if (!d) return;
     const heroSk = u.side === 'hero' && B.SKILLS[sid] === d; /* перезарядка умения героя — секунды Classic (skillCdTxt), у врага — ходы */
     const chg = u.charging && u.charging[sid], cdLine = String(sid).indexOf('passive') === 0 ? 'пассивно' : chg ? fightChargeRule(sid) + ', заряжается: ' + chg.have + ' из ' + chg.need + ' боёв' : ((heroSk ? skillHasCd(sid) : d.cd) ? (fightChargeRule(sid) || (heroSk ? skillCdTxt(sid) : cdTxt(d.cd))) + (left ? (left >= 99 || (!heroSk && d.cd >= 99) ? ', использовано' : ', ещё ' + left + ' х.') : ', готово') : 'без перезарядки');
-    $('card').classList.remove('az-hero-card');
-    $('card').innerHTML = '<button class="cl" id="cardx" aria-label="Закрыть">×</button><h3>' + (u.side === 'enemy' ? foeActIcon(d) : wowIcon(d)) + ' ' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ', ' + esc(u.specName) : '') + '</div>' +
-      '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdLine + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen + ' за свой ход.</p>' : '');
-    $('card').hidden = false;
-    if (cardPause === null) { cardPause = paused; paused = true; clearTimeout(timer); $('pause').textContent = 'Продолжить'; }
-    $('cardx').addEventListener('click', closeCard);
+    showCard(false, '<div class="az-card-h"><span class="az-card-ei">' + (u.side === 'enemy' ? foeActIcon(d) : wowIcon(d)) + '</span><div><h3>' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ' · ' + esc(u.specName) : '') + '</div></div></div>' +
+      '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdLine + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen + ' за свой ход.</p>' : ''));
   }
   $('skillbar').addEventListener('click', function (ev) {
     const a = ev.target.closest('.ab[data-sk]'); if (a) openSkill(a.dataset.sk);
@@ -226,10 +225,11 @@
   const TEST_SPEED = Math.min(256, Math.max(0, Number(new URLSearchParams(location.search).get('testspeed')) || 0));
   if (TEST_SPEED) speed = TEST_SPEED;
   window.AZEROT_TEST_SPEED = TEST_SPEED; /* заставка входа в мир (script-03 enter) на тестовой скорости короче в N раз */
+  /* Скорость боя запоминается (владелец 2026-12-24): S.speed в сохранении, каждый бой начинается на ней (beginBattle 180). */
+  function speedApply() { speed = TEST_SPEED || S.speed; document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.speed) === S.speed)); }); }
   document.querySelectorAll('[data-speed]').forEach(function (b) {
     b.addEventListener('click', function () {
-      speed = TEST_SPEED || Number(b.dataset.speed);
-      document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      S.speed = Number(b.dataset.speed); save(); speedApply();
       if (st && !st.over && !paused) schedule();
     });
   });
@@ -243,6 +243,6 @@
   $('skillbar').addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('#pull') && st && !st.over) { ev.preventDefault(); doPull(); } });
   $('quit').addEventListener('click', function () { if (st && st.test && !st.over) { st.over = true; st.result = 'test'; log0Stop(); finish(); } else toPrep(); });
   function log0Stop() { try { addLine('Проба остановлена', 'good'); } catch (e) {} }
-  window.addEventListener('resize', function () { if (st) { drawAggro(); sceneMapFit(); } }); /* фон боя по размеру сцены (240) */
+  window.addEventListener('resize', function () { relayout(); }); /* ряды фигурок, линии и фон боя по новому размеру (130) */
 
   /* Рисованные задники боёв (сгенерированы 14 ноября), векторные сцены — фолбэк */

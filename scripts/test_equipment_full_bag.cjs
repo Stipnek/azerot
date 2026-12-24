@@ -7,7 +7,7 @@ const load=require('./lib_engine_load.cjs');
 const ui=load.source('src/scripts/script-06.txt'),win=load.source('src/scripts/script-16.txt');
 new vm.Script(ui);new vm.Script(win);
 // slot positions: left x 21, right x 305, from y 74 every 41 px (37 + 4); weapons x 122/164/206 at 512-127
-const a=ui.indexOf('  const CF_SLOTS='),b=ui.indexOf('  function azGearCss(',a);assert.ok(a>=0&&b>a);
+const a=ui.indexOf('  const CF_SLOTS='),b=ui.indexOf('  /* Масштаб: рамка героя',a);assert.ok(a>=0&&b>a);
 const c={};vm.createContext(c);vm.runInContext(ui.slice(a,b)+';this.CF=JSON.stringify(CF_SLOTS);',c);c.CF=JSON.parse(c.CF);
 const at=k=>c.CF.find(s=>s.key===k);
 assert.equal(c.CF.length,17,'17 game slots; shirt and tabard frames removed (owner 2026-12-11)');
@@ -18,10 +18,18 @@ assert.deepEqual(['mainhand','offhand','ranged'].map(k=>[at(k).x,at(k).y]),[[122
 assert.equal(at('back').tex,'Chest','1.12 back slot uses the chest picture');assert.equal(at('finger2').tex,'RFinger');
 // every slot picture is in the generated texture set
 const F=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','src/generated/elite-frame.json'),'utf8'));
-for(const s of c.CF)assert.ok(F['ps'+s.tex],s.tex);for(const k of ['cfTL','cfTR','cfBL','cfBR','bag','bagIcon','itemBorder'])assert.ok(F[k].startsWith('data:image/png;base64,'),k);
-// bag height as ContainerFrame_GenerateFrame: top 94 + (rows-1)*41-9 + bottom 10
-assert.ok(ui.includes("bagH=94+((rows-1)*41-9)+10"));assert.ok(ui.includes("bg(0,94,2);let y=94,left=rows-1;while(left>0){const r=Math.min(6,left),hgt=r===left?r*41-9:r*41;bg(y,hgt,181);y+=hgt;left-=r;}bg(y,10,169);"));
-for(const rows of [4,7,8,13]){let y=94,left=rows-1;while(left>0){const r=Math.min(6,left),h=r===left?r*41-9:r*41;y+=h;left-=r;}assert.equal(y+10,94+((rows-1)*41-9)+10,rows);}
+for(const s of c.CF)assert.ok(F['ps'+s.tex],s.tex);for(const k of ['cfTL','cfTR','cfBL','cfBR','bagHead','bagRow','bagFoot','bagEmpty','bagIcon','itemBorder','statBox','lookPrev','lookNext'])assert.ok(F[k].startsWith('data:image/webp;base64,'),k);
+// the bag (owner 2026-12-24): 8 cells in a row, as many cells as things, the count of 80; the empty end of the last row is covered
+const g=ui.indexOf('  const BAG_CELLS='),e8=ui.indexOf('  /* Красная ячейка',g);assert.ok(g>=0&&e8>g);
+const el=()=>({classList:{add(){}},style:{set:{},setProperty(k,v){this.set[k]=v;}},dataset:{},attrs:{},kids:[],innerHTML:'',setAttribute(k,v){this.attrs[k]=v;},insertAdjacentHTML(_,h){this.innerHTML+=h;},append(x){this.kids.push(x);},querySelector(){return this.grid=this.grid||el();}});
+const bag={document:{createElement:el},esc:String,azItemIconHtml:()=>'<img>'};vm.createContext(bag);vm.runInContext(ui.slice(g,e8)+';this.bagFrame=bagFrame;',bag);
+const things=n=>Array.from({length:n},(_,k)=>({item:{id:k+1,name:'Вещь '+k},count:k?1:3}));
+for(const [n,rows,last,word] of [[0,1,0,'0 вещей'],[1,1,1,'1 вещь'],[8,1,8,'8 вещей'],[11,2,3,'11 вещей'],[80,10,8,'80 вещей']]){
+  const w=bag.bagFrame(things(n),()=>{}),cells=w.grid.kids;
+  assert.equal(cells.length,n);assert.equal(w.attrs['aria-label'],'Сумка: '+word+' из 80');assert.ok(w.innerHTML.includes('>'+n+' / 80<')&&w.innerHTML.includes('--rows:'+rows));
+  assert.equal(/az-cb-blank" style="--last:(\d)/.exec(w.innerHTML)?.[1],last<8?String(last):undefined);
+  if(n>8)assert.deepEqual([cells[8].style.set['--x'],cells[8].style.set['--y']],[0,1]);
+}
 // decoration: classes, scroll lock released on close, one listener per dialog
 const s=win.indexOf('function azDecorate('),e=win.indexOf('window.AzerotEquipmentWindow=',s);assert.ok(s>=0&&e>s);
 const cls=()=>{const set=new Set();return {add:x=>set.add(x),remove:x=>set.delete(x),has:x=>set.has(x)};};
@@ -31,4 +39,4 @@ ctx.azDecorate(d,root);ctx.azDecorate(d,root);
 assert.ok(d.classList.has('az-full-gear')&&root.classList.has('az-full-body')&&html.classList.has('az-gear-lock'));assert.equal(d.listeners.length,1);
 d.listeners[0][1]();assert.ok(!html.classList.has('az-gear-lock'));
 assert.ok(win.includes("root.dataset.closeLabel='Назад к герою'"),'the frame close button is the only way back (PLAY-05)');
-console.log('Equipment window (SLOT-01): CharacterFrame 1.12 slot positions and pictures, ContainerFrame bag heights, dialog decoration and scroll lock. Clicks and geometry: test_equipment_browser.py.');
+console.log('Equipment window (SLOT-01): CharacterFrame 1.12 slot positions and pictures, 8-column bag of the taken cells, dialog decoration and scroll lock. Clicks and geometry: test_equipment_browser.py.');

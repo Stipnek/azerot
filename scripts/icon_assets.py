@@ -8,6 +8,9 @@ The build (scripts/build_game.py) calls vendor() on the assembled HTML:
      call azIconData(name), a map of every vendored icon injected before the first script;
   3. the build fails if a Wowhead icon URL is left or a literal URL has no vendored file.
 Add a new icon: python3 scripts/icon_assets.py --fetch <name> ... (needs network), commit the .jpg and the manifest.
+No access to Wowhead: --texture <File_Name> ... takes the same picture from the client textures (Gethe/wow-ui-textures, `classic`).
+Portraits (classes, enemies, the coin of the merchant) are drawn far larger than 56 pixels: the game gets their 3x copies from sharp/
+(scripts/sharpen_ui_textures.py, owner 2026-12-24).
 A creature without an icon in WoW: --portrait <display id> cuts creature_<id>.jpg from Wowhead's picture of its model."""
 import base64
 import hashlib
@@ -16,9 +19,12 @@ import re
 import sys
 from pathlib import Path
 
+from build_elite_frame import sharp
+
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'src' / 'assets' / 'icons'
 PREFIX = 'https://wow.zamimg.com/images/wow/icons/large/'
+TEXTURE = 'https://raw.githubusercontent.com/Gethe/wow-ui-textures/classic/ICONS/{file}.PNG'
 PORTRAIT = 'https://wow.zamimg.com/modelviewer/live/webthumbs/npc/{folder}/{id}.webp'
 LITERAL = re.compile(rb'https://wow\.zamimg\.com/images/wow/icons/large/([A-Za-z0-9_\-]+)\.jpg')
 DYNAMIC = re.compile(rb"https://wow\.zamimg\.com/images/wow/icons/large/'\s*\+\s*([A-Za-z_$][\w$]*(?:\[\d+\])?)\s*\+\s*'\.jpg")
@@ -26,12 +32,28 @@ ROOTVAR = re.compile(rb"AZ_ICON_ROOT\s*\+\s*([A-Za-z_$][\w$]*)\s*\+\s*'\.jpg")
 ROOTDEF = b"const AZ_ICON_ROOT = 'https://wow.zamimg.com/images/wow/icons/large/';"
 
 
-def uri(name, cache={}):
+def portraits():
+    """Icons drawn as a round portrait: every class, enemy and pet, the druid's forms, the enemies' totems, the coin."""
+    parts = ROOT / 'src/scripts/script-06'
+    registry = (parts / '100-icons-registry.js').read_text(encoding='utf-8')
+    forms = (parts / '155-battle-behind.js').read_text(encoding='utf-8')
+    names = {p.stem for p in DIR.glob('classicon_*.jpg')} | set(re.findall(r"coins: '(\w+)'", registry))
+    for text, table in ((registry, 'ENEMY_WOW_ICON'), (registry, 'PET_WOW_ICON'), (forms, 'FORM_ICONS')):
+        body = text[text.index('const ' + table + ' = {'):]
+        names |= set(re.findall(r":\s*'([\w-]+)'", body[:re.search(r'\};', body).start()]))
+    spells = json.loads((ROOT / 'src/generated/classic-creature-spells.json').read_text(encoding='utf-8'))['spells']
+    names |= {s['icon'] for s in spells.values() if any(e.get('type') == 'totem' for e in s['effects'])}
+    return sorted(names)
+
+
+def uri(name, portrait=portraits(), cache={}):
     if name not in cache:
         path = DIR / (name + '.jpg')
         if not path.is_file():
             raise SystemExit('Icon not vendored: %s (run python3 scripts/icon_assets.py --fetch %s)' % (name, name))
-        cache[name] = 'data:image/jpeg;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+        if name in portrait:
+            path = sharp(path)
+        cache[name] = 'data:image/' + ('webp' if path.suffix == '.webp' else 'jpeg') + ';base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
     return cache[name]
 
 
@@ -82,9 +104,25 @@ def portrait(ids):
     write_manifest()
 
 
+def texture(files):
+    """The icon from the client texture ICONS/<File_Name>.PNG (64x64): Wowhead's 56x56 file is its middle. `name=File_Name` gives the icon
+    another name. Needs Pillow."""
+    import io
+    import urllib.request
+    from PIL import Image
+    for entry in files:
+        name, _, file = entry.rpartition('=')
+        body = urllib.request.urlopen(TEXTURE.format(file=file), timeout=30).read()
+        im = Image.open(io.BytesIO(body)).convert('RGB')
+        if im.size != (64, 64):
+            raise SystemExit('Not a 64x64 icon: ' + file)
+        im.crop((4, 4, 60, 60)).save(DIR / ((name or file.lower()) + '.jpg'), quality=92)
+    write_manifest()
+
+
 def write_manifest():
     files = sorted(DIR.glob('*.jpg'))
-    out = {'source': PREFIX + '<name>.jpg', 'note': 'Unchanged Wowhead icon files, creature_<id> cut from model pictures; see NOTICE.md.',
+    out = {'source': PREFIX + '<name>.jpg', 'note': 'Unchanged Wowhead icon files, creature_<id> cut from model pictures, some cut from client textures; see NOTICE.md.',
            'icons': {p.stem: {'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in files}}
     (DIR / 'manifest.json').write_text(json.dumps(out, indent=1) + '\n')
 
@@ -105,6 +143,8 @@ if __name__ == '__main__':
         fetch(sys.argv[2:])
     elif sys.argv[1:2] == ['--portrait']:
         portrait(sys.argv[2:])
+    elif sys.argv[1:2] == ['--texture']:
+        texture(sys.argv[2:])
     elif sys.argv[1:2] == ['--manifest']:
         write_manifest()
     check()

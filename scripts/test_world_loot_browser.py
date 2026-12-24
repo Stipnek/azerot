@@ -30,10 +30,10 @@ with sync_playwright() as p:
         pg.locator('#q-take').click()
     pg.locator('#q-fight').click()
     pg.locator('#back').wait_for(state='visible', timeout=120000)
-    box = pg.locator('.az-loot-receipt'); names = box.locator('details strong').all_inner_texts()
+    box = pg.locator('.az-loot-receipt'); names = box.locator('details b').all_inner_texts()
     assert names == ['Наточенный полуторный меч со знаком медведя', 'Льняной материал'], names
     assert box.locator('details img').count() == 2 and box.locator('img').evaluate_all('l=>l.every(i=>i.complete&&i.naturalWidth>0)'), 'icons'
-    assert '×2' in box.inner_text(), 'count'
+    assert box.locator('.ui-slot small').all_inner_texts() == ['2'], 'count only when there is more than one'
     box.locator('details').first.locator('summary').click(); assert 'Урон ' in box.locator('details').first.inner_text(), 'weapon damage'
     box.scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / 'receipt.png'))
     items = saved(pg)['items']; assert items.get(str(SWORD)) == 1 and items.get('2589') == 2, items

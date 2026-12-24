@@ -15,7 +15,7 @@
       bar.querySelector('#free-deadmines-entry')?.remove();
       const actions=Array.from(bar.children).filter(n=>n.tagName==='BUTTON');
       if(!trigger){
-        trigger=document.createElement('button');trigger.id='az-services-toggle';trigger.type='button';trigger.className='btn';
+        trigger=document.createElement('button');trigger.id='az-services-toggle';trigger.className='ui-card';trigger.type='button';
         trigger.innerHTML='<span class="i" aria-hidden="true"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/spell_arcane_teleportstormwind.jpg"></span>Город';
         trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','az-services-menu');trigger.setAttribute('aria-expanded','false');
         trigger.onclick=event=>{event.preventDefault();event.stopPropagation();const current=dialog;if(!current?.isConnected||current.open)return;const rect=trigger.getBoundingClientRect();current.style.setProperty('--svc-left',Math.max(8,Math.min(rect.left,window.innerWidth-352))+'px');current.style.setProperty('--svc-bottom',Math.max(8,window.innerHeight-rect.top+8)+'px');current.showModal();trigger.setAttribute('aria-expanded','true');};
@@ -25,8 +25,8 @@
       nav.style.setProperty('grid-template-columns','repeat(6,minmax(0,1fr))','important');trigger.style.flex='1';
       if(mountedBar!==bar||!dialog?.isConnected){
         dialog?.remove();trigger.setAttribute('aria-expanded','false');
-        const panel=document.createElement('dialog');dialog=panel;panel.id='az-services-menu';panel.className='az-sheet az-review';panel.setAttribute('aria-labelledby','az-services-title');
-        panel.innerHTML='<header><div class="az-eyebrow">БЫСТРЫЙ ДОСТУП</div><h2 id="az-services-title">Город</h2></header><div class="az-svc-list"></div>';
+        const panel=document.createElement('dialog');dialog=panel;panel.id='az-services-menu';panel.className='az-sheet az-review ui-win';panel.setAttribute('aria-labelledby','az-services-title');
+        panel.innerHTML='<header><h2 id="az-services-title">Город</h2></header><div class="az-svc-list"></div>';
         document.body.append(panel);
         panel.addEventListener('close',()=>{if(dialog===panel&&!panel.open)trigger.setAttribute('aria-expanded','false');});
         panel.addEventListener('click',event=>{const button=event.target.closest('.az-svc-action');if(button&&!button.disabled)panel.close();},true);

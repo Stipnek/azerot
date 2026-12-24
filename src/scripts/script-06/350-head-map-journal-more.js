@@ -1,7 +1,7 @@
   function renderHead() {
     const c = S.hero; if (!c) { $('w-head').innerHTML = ''; return; }
     const p = B.levelProgress((c.hxp.me != null ? c.hxp.me : c.hxp[c.cls]) || 0);
-    const bar = p.need ? '<div class="xpbar" role="progressbar" aria-label="Опыт" aria-valuemin="0" aria-valuemax="' + p.need + '" aria-valuenow="' + p.cur + '"><i style="width: ' + Math.round(p.cur / p.need * 100) + '%"></i><span>' + p.cur + ' / ' + p.need + '</span></div>' : '<div class="xpbar"><i style="width: 100%"></i><span>Максимальный уровень</span></div>';
+    const bar = p.need ? '<div class="ui-bar xpbar" role="progressbar" aria-label="Опыт" aria-valuemin="0" aria-valuemax="' + p.need + '" aria-valuenow="' + p.cur + '"><i style="width: ' + Math.round(p.cur / p.need * 100) + '%"></i><span>' + p.cur + ' / ' + p.need + '</span></div>' : '<div class="ui-bar xpbar"><i style="width: 100%"></i><span>Максимальный уровень</span></div>';
     $('w-head').innerHTML = '<b style="--cc: var(--c-' + c.cls + ')">' + esc(c.name) + '</b><span>' + S.level + ' ур. · ' + esc(RACES[c.race].name) + ', ' + esc(B.CLASSES[c.cls].name) + '</span><span>Деньги: ' + moneyHtml(S.money) + '</span>' + (c.res ? '<span>Ресурсы: ' + c.res + '</span>' : '') + (function () { const tv0 = tavOf(); return tv0 ? '<span>' + gameIcon('stone') + ' Камни призыва: ' + tv0.st + '</span>' : ''; })() + bar;
   }
   __AZEROT_CORE_WORLD_MAPS__
@@ -51,7 +51,7 @@
     }).join('') + polyBtn() + meHtml();
     const jrow = function (q) {
       const e = encOf(q.k), s = qState(q.k), grp = e.size > 1;
-      return '<button class="jq' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + Q_MARK[s] + '</span>' + esc(e.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
+      return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + Q_MARK[s] + '</span>' + esc(e.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
     };
     const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
     const jsolo = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort);
@@ -63,7 +63,7 @@
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
     if (jsel && (jsel.offsetTop < jkeep || jsel.offsetTop + jsel.offsetHeight > jkeep + $('jl').clientHeight)) $('jl').scrollTop = Math.max(0, jsel.offsetTop - ($('jl').clientHeight - jsel.offsetHeight) / 2);
     renderJournal();
-    $('qsheet').hidden = !S.qopen;
+    $('qsheet').hidden = !S.qopen; fitQuestTitle();
     document.body.classList.toggle('qlock', !!S.qopen);
   }
   function renderJournal() {
@@ -77,16 +77,16 @@
     if ((s === 1 || s === 2) && jd && !$('az-gather-progress')) {
       const box = document.createElement('p'); box.className = 'hint'; box.id = 'az-gather-progress';
       box.textContent = C.msg.progress + Math.min(elwynnGatherHave(C.key), C.count) + ' / ' + C.count + C.msg.progressTail;
-      const row = jd.querySelector('.row'); if (row) row.before(box); else jd.append(box);
+      jd.querySelector('.az-quest-rewards').before(box);
     }
   }
   function legacyGatherRenderJournal() {
     if (S.hub && PLACES[S.hub]) {
       const L = placeQuests(S.hub);
       if (L.length > 1) {
-        $('jd').innerHTML = '<h3>' + esc(PLACES[S.hub].name) + '</h3><p class="hint">Здесь ' + qCount(L.length) + '. Выбери один.</p><div class="hubl">' + L.map(function (q) {
+        $('jd').innerHTML = '<h3>' + esc(PLACES[S.hub].name) + '</h3><p class="q-sub">Здесь ' + qCount(L.length) + '. Выбери один.</p><div class="q-body hubl">' + L.map(function (q) {
           const e2 = encOf(q.k), grp = e2.size > 1;
-          return '<button class="jq' + (grp ? ' grp' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + Q_MARK[qState(q.k)] + '</span>' + esc(e2.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
+          return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + Q_MARK[qState(q.k)] + '</span>' + esc(e2.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
         }).join('') + '</div>';
         $('jmsg').textContent = ''; $('jmsg').classList.remove('ok'); $('runopts').hidden = true;
         return;
@@ -99,28 +99,31 @@
     const xp = B.xpFor(S.level, questRewardEncounter(k)), cu = qMoney(k);
 
     const one = q.t === q.d && e.type === 'talk';
-    const takeBtn = q.drop ? '<p class="hint">Этот квест начинается с предмета: график выпадает с гноллов из стаи Речной Лапы при выполнении «' + esc(encOf(q.drop).name) + '».</p>' : '<div class="row"><button class="go" id="q-take">Принять квест</button></div>';
+    const takeBtn = q.drop ? '<div class="row"><p>Квест начинается с предмета: график выпадает с гноллов из стаи Речной Лапы при выполнении «' + esc(encOf(q.drop).name) + '».</p></div>' : '<div class="row"><button class="go" id="q-take">Принять квест</button></div>';
     let btns = '';
-    if (!open) { const miss = (q.need || []).find(function (nk) { return !qDone(nk); }); btns = '<p class="hint">Откроется, когда сдашь «' + esc(miss ? encOf(miss).name : '') + '».</p>'; }
+    if (!open) { const miss = (q.need || []).find(function (nk) { return !qDone(nk); }); btns = '<div class="row"><p>Откроется, когда сдашь «' + esc(miss ? encOf(miss).name : '') + '».</p></div>'; }
     else if (e.type === 'talk') btns = s === 3 ? '' : s === 2 ? '<div class="row"><button class="go" id="q-turn">Сдать квест</button></div>' : one || s === 1 ? '<div class="row"><button class="go" id="q-go">' + esc(one ? (e.verb || 'Поговорить') : 'Выполнять') + '</button></div>' : takeBtn;
     else if (s === 0) btns = takeBtn;
     else if (s === 2) btns = '<div class="row"><button class="go" id="q-turn">Сдать квест</button></div>';
     else btns = '<div class="row">' + (solo ? '' : '<button class="btn" id="q-party">Сменить состав</button>') + '<button class="go" id="q-fight">' + (s === 3 ? 'Бой ещё раз' : 'Выполнять') + '</button></div>';
     const tn = esc(pnz(q.t)) + (q.npc ? ', ' + esc(q.npc) : '');
-    const where = q.drop ? '<p class="hint qw"><b>!</b> Выпадает: гноллы из стаи Речной Лапы, ' + esc(PLACES[q.t].name) + '<br><b>?</b> Сдать: ' + esc(PLACES[q.e || q.t].name) + (q.npc ? ', ' + esc(q.npc) : '') + '</p>' : q.t === q.d ? '<p class="hint qw"><b>!</b> Где: ' + tn + '</p>'
-      : '<p class="hint qw"><b>!</b> Взять: ' + tn + '<br><b>' + gameIcon('fight') + '</b> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><b>?</b> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
-    $('jd').innerHTML = '<h3>' + esc(e.name) + lvBadge(e.level, e.elite) + '</h3>' +
-      '<p class="hint">' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Можно проходить снова после сдачи · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + Q_WORD[s] + '</p>' + where +
+    const where = q.drop ? '<p class="qw"><i class="q-take"></i> Выпадает: гноллы из стаи Речной Лапы, ' + esc(PLACES[q.t].name) + '<br><i class="q-turn"></i> Сдать: ' + esc(PLACES[q.e || q.t].name) + (q.npc ? ', ' + esc(q.npc) : '') + '</p>' : q.t === q.d ? '<p class="qw"><i class="q-take"></i> Где: ' + tn + '</p>'
+      : '<p class="qw"><i class="q-take"></i> Взять: ' + tn + '<br><i>' + gameIcon('fight') + '</i> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><i class="q-turn"></i> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
+    $('jd').innerHTML = '<h3>' + esc(e.name) + '</h3>' +
+      '<p class="q-sub"><span>Уровень ' + lvBadge(e.level, e.elite) + ' · ' + (q.rep && qRepN(k) ? 'Повтор №' + (qRepN(k) + 1) + ' (без камней) · ' : q.rep ? 'Можно проходить снова после сдачи · ' : '') + esc(B.TYPE_NAMES[e.type]) + (e.type === 'talk' ? '' : ', ' + (solo ? '1 герой' : 'до ' + e.size + ' героев')) + ' · ' + Q_WORD[s] + '</span></p><div class="q-body">' + where +
       questStoryHtml(k, e.text) + questGoalsHtml(q) + undeadNote(e) +
 
-      '<section class="box az-quest-rewards" aria-label="Награда за задание" style="border:1px solid #c9ab79;padding:12px"><h4 class=az-reward-title>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (cu ? ', ' + moneyHtml(cu) : '') + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p style="color:#1eff00">Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section>' +
+      '<section class="az-quest-rewards" aria-label="Награда за задание"><h4>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (cu ? ', ' + moneyHtml(cu) : '') + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p>Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section></div>' +
       btns;
     renderQuestGear(k);
     if(k==='tutorial_hire'||k==='tutorial_party'){const p=$('jd').querySelector('.az-quest-rewards > p')||[...$('jd').children].find(n=>n.tagName==='P'&&n.textContent.startsWith('Награда:'));if(p)p.textContent=k==='tutorial_hire'?'Награда: гарантированный спутник. Наём бесплатный, один раз на персонажа.':'Результат: спутник в составе отряда. Дополнительной валюты за этот шаг нет.';}
     $('jmsg').textContent = ''; $('jmsg').classList.remove('ok');
     updateRunOpts();
     if (!open || s !== 1 && s !== 3) $('runopts').hidden = true;
+    fitQuestTitle();
   }
+  /* Длинное название — мельче, чтобы вошло в табличку целиком («… Сандерса · 1/2/3/4»). */
+  function fitQuestTitle() { const h = $('jd').querySelector('h3'); if (!h || !h.clientWidth) return; h.style.fontSize = ''; const r = document.createRange(); r.selectNodeContents(h); for (let n = 17; n >= 9 && r.getBoundingClientRect().width > h.clientWidth - 1; n--) h.style.fontSize = n + 'px'; }
   function azTestPaid(k){return S.hero?.qprog?.['az_test_paid:'+k]?.[0]===1;} function azTestZoneReset(z){const h=S.hero;if(!h||!ZONES[z]||S.walk||S.amb||run||playing||tavBusy||!$('battle').hidden)return {ok:false,message:'Завершите текущее действие перед сбросом.'};const quests=QUESTS.filter(q=>!q.tutorial&&PLACES[q.t]?.z===z);if(!quests.length)return {ok:false,message:'Нет заданий для сброса.'};if(save()!==true)return {ok:false,message:'Сохранение не удалось. Сброс отменён.'};const backupKey=KEY+'-before-zone-reset';try{const raw=localStorage.getItem(KEY);if(!raw)throw Error('empty');localStorage.setItem(backupKey,raw);if(localStorage.getItem(backupKey)!==raw)throw Error('backup');}catch(e){return {ok:false,message:'Не удалось создать резервную копию. Сброс отменён.'};}const previous={q:h.q,qprog:h.qprog,rep:h.rep,dly:h.dly};h.q=Object.assign({},h.q);h.qprog=Object.assign({},h.qprog);h.rep=Object.assign({},h.rep);h.dly=Object.assign({},h.dly);for(const q of quests){if(!q.rep&&(h.q[q.k]===3||azTestPaid(q.k)))h.qprog['az_test_paid:'+q.k]=[1];delete h.q[q.k];delete h.qprog[q.k];delete h.rep[q.k];delete h.dly[q.k];}if(save()!==true){Object.assign(h,previous);return {ok:false,message:'Не удалось сохранить сброс. Состояние в памяти восстановлено; резервная копия сохранена.'};}S.qsel=null;S.qopen=false;S.hub=null;return {ok:true,message:'Задания: '+ZONES[z].name+' — сброшено '+quests.length+'. Одноразовые награды за уже сданные задания повторно не выдаются.'};} function azMountZoneReset(){const host=$('chk-allq')?.closest('.box');if(!host||document.getElementById('az-test-zone-reset'))return;const testLabel=$('chk-test')?.closest('label');if(testLabel){host.append(testLabel);for(const node of testLabel.childNodes)if(node.nodeType===3)node.textContent=' Автопробег подземелий (тест)';}const box=document.createElement('section');box.id='az-test-zone-reset';box.style.cssText='margin-top:12px;padding-top:12px;border-top:1px solid #827151';const label=document.createElement('label');label.textContent='Сброс заданий: ';const select=document.createElement('select');select.setAttribute('aria-label','Локация для сброса заданий');select.style.cssText='min-height:44px;max-width:100%';for(const z of ['elwynn','westfall','redridge','duskwood']){if(!ZONES[z])continue;const option=document.createElement('option');option.value=z;option.textContent=ZONES[z].name;select.append(option);}label.append(select);const status=document.createElement('p');status.setAttribute('role','status');const button=gearButton('Сбросить задания',()=>{const z=select.value;if(!ZONES[z])return;if(!window.confirm('Сбросить задания: '+ZONES[z].name+'? Прогресс целей будет удалён. Герои, вещи, уровни и задания других зон сохранятся. Стартовое обучение не сбрасывается. Награды уже сданных одноразовых заданий повторно не выдаются.'))return;const result=azTestZoneReset(z);status.textContent=result.message;});button.style.cssText='min-height:44px;margin:8px 0';const note=document.createElement('p');note.className='hint';note.textContent='Временный тестовый инструмент. Сброс по локации выдачи задания; стартовое обучение сохраняется. Перед сбросом создаётся резервная копия. Боевые награды не отключаются.';box.append(label,document.createElement('br'),button,note,status);host.append(box);}
   /* Тестовые герои (владелец 2026-12-04, после шага 3б): кнопки «Воин 10/20/30» в «Ещё» создают отдельного персонажа «Тест N» — воин-человек,
      Оружие, линия талантов спутника (B.armsIntegrated.line), стартовый набор, отряд из жреца (Свет), мага (Огонь) и чернокнижника (Колдовство)
@@ -198,7 +201,7 @@
     let el = $('az-hardcore');
     if (!el) {
       el = document.createElement('div'); el.id = 'az-hardcore'; document.body.appendChild(el);
-      el.innerHTML = '<div class="az-ns-in" role="dialog" aria-modal="true" aria-labelledby="az-hardcore-t"><div class="az-ns-t" id="az-hardcore-t">Режим «Хардкор»</div><p>Сейчас в одиночных заданиях и засадах нападают 1–2 врага. Хочешь труднее — включи «Хардкор»: нападать будут 1–3.</p><p class="az-ns-note">Включить и выключить можно в любой момент: «Ещё» → «Режим игры».</p><div class="row"><button type="button" class="az-ns-book" data-hardcore="0">Оставить 1–2</button><button type="button" class="az-ns-book" data-hardcore="1">Включить</button></div></div>';
+      el.innerHTML = '<div class="az-ns-in ui-win" role="dialog" aria-modal="true" aria-labelledby="az-hardcore-t"><div class="az-ns-t" id="az-hardcore-t">Режим «Хардкор»</div><p>Сейчас в одиночных заданиях и засадах нападают 1–2 врага. Хочешь труднее — включи «Хардкор»: нападать будут 1–3.</p><p class="az-ns-note">Включить и выключить можно в любой момент: «Ещё» → «Режим игры».</p><div class="row"><button type="button" class="btn az-ns-book" data-hardcore="0">Оставить 1–2</button><button type="button" class="btn az-ns-book" data-hardcore="1">Включить</button></div></div>';
       el.addEventListener('click', function (ev) { const b = ev.target.closest('[data-hardcore]'); if (!b) return; S.hardcore = b.dataset.hardcore === '1'; S.hardcoreTold = true; save(); el.hidden = true; });
     }
     el.hidden = false; el.querySelector('[data-hardcore="0"]').focus({ preventScroll: true });
@@ -252,7 +255,7 @@
     const root = document.documentElement, fsb = document.getElementById('fsb'), rot = document.querySelector('.rot');
     const isFs = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
     const unlock = function () { if (screen.orientation && screen.orientation.unlock) try { screen.orientation.unlock(); } catch (e) {} };
-    const label = function () { const on = isFs(); fsb.textContent = on ? '✕' : '⛶'; fsb.setAttribute('aria-label', on ? 'Выйти из полного экрана' : 'На весь экран'); fsb.title = fsb.getAttribute('aria-label'); };
+    const label = function () { const on = isFs(); fsb.innerHTML = signIcon(on ? 'exit' : 'full'); fsb.setAttribute('aria-label', on ? 'Выйти из полного экрана' : 'На весь экран'); fsb.title = fsb.getAttribute('aria-label'); };
     fsb.addEventListener('click', function () {
       if (isFs()) { Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).catch(function () {}); return; }
       const req = root.requestFullscreen || root.webkitRequestFullscreen;

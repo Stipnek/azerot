@@ -35,7 +35,7 @@ with sync_playwright() as p:
         r=pg.evaluate('''()=>{const f=document.querySelector('#bossbar .wtf'),i=f.querySelector('.wtf-img'),l=document.getElementById('bn-l');
           return {w:i.naturalWidth,h:i.naturalHeight,name:document.getElementById('bn-n').textContent,hp:document.getElementById('bb-t').textContent,lv:l.textContent,col:getComputedStyle(l).color,
             por:!!document.querySelector('#bn-por').textContent.trim()||!!document.querySelector('#bn-por img'),ratio:f.clientWidth/f.clientHeight}}''')
-        assert r['w']==256 and r['h']==128, r
+        assert r['w']==768 and r['h']==384, r  # the sharp copy, 3x of 256x128 (sharpen_ui_textures.py)
         assert r['name']=='Фикс' and '/' in r['hp'] and r['por'], r
         assert r['lv']=='8' and r['col']=='rgb(255, 128, 64)', ('level 8 vs hero 4: orange, as in WoW', r)
         assert abs(r['ratio']-2)<0.02, r
@@ -45,12 +45,12 @@ with sync_playwright() as p:
             por:img?img.src.slice(0,22):'',dx:(b.left+b.width/2-(f.left+f.width*202.5/256))/f.width*256,dy:(b.top+b.height/2-(f.top+f.height*65.8/128))/f.height*128}}''')
         assert t['hp'].startswith('url("data:image/png') and t['hpc']=='rgb(0, 255, 0)' and t['blend'].startswith('multiply'), ('UI-StatusBar tinted green', t)
         assert t['nm'].startswith('url("data:image/png') and t['tok'].startswith('url("data:image/png'), t
-        assert t['por'].startswith('data:image/jpeg'), ('Goldtooth portrait is a WoW icon', t)
+        assert t['por'].startswith('data:image/webp'), ('Goldtooth portrait is a WoW icon', t)
         assert abs(t['dx'])<1.5 and abs(t['dy'])<1.5, ('level box centred on the orb (texture px)', t)
         pg.evaluate("()=>window.__bs('db4')")
         pg.wait_for_function("()=>document.getElementById('bn-n').textContent==='Подручный из Братства Справедливости'", timeout=30000)  # db4 leader since STAT-01 Э3 step 2 (Defias Henchman 594)
         k=pg.evaluate('''()=>{const l=document.getElementById('bn-l'),i=document.querySelector('#bn-por img');return {skull:l.classList.contains('skull'),txt:l.textContent,bg:l.style.backgroundImage.slice(0,26),por:i?i.src:''}}''')
-        assert k['skull'] and k['txt']=='' and k['bg'].startswith('url("data:image/png'), ('level 17 vs hero 4: skull', k)
+        assert k['skull'] and k['txt']=='' and k['bg'].startswith('url("data:image/webp'), ('level 17 vs hero 4: skull', k)
         assert k['por'] and k['por']!=pg.evaluate("()=>window.__goldPor||''"), k
         assert not err, err
         print('ok',name,r)

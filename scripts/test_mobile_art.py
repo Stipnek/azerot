@@ -43,7 +43,12 @@ try:
                         page.locator('#'+screen+':visible').wait_for(timeout=30000)
                         for step in range(1 if selected else 3):
                             if not selected:page.wait_for_function('step=>document.querySelector("#create").dataset.step===String(step)',arg=step)
-                            inspect(page,'#sel-stage' if selected else '#cr-stage','#sel-stage .charsel-slide' if selected else '#cr-stage .faction-slide','cover',f'{screen}-{width}x{height}-step-{step}')
+                            if step==2: # the last step shows the hero himself (owner 2026-12-24): the whole figure inside the stage
+                                page.wait_for_function('()=>document.querySelector("#cr-stage .az-look img")?.naturalHeight>200',timeout=30000)
+                                stage,figure=page.locator('#cr-stage').bounding_box(),page.locator('#cr-stage .az-look img').bounding_box()
+                                assert figure['height']>stage['height']*.8 and figure['x']>=stage['x'] and figure['y']>=stage['y'] and figure['y']+figure['height']<=stage['y']+stage['height']+1,(stage,figure)
+                                page.screenshot(path=str(output/f'{screen}-{width}x{height}-step-{step}.png'));records.append({'label':f'{screen}-{width}x{height}-step-{step}','stage':stage,'image':figure})
+                            else:inspect(page,'#sel-stage' if selected else '#cr-stage','#sel-stage .charsel-slide' if selected else '#cr-stage .faction-slide','cover',f'{screen}-{width}x{height}-step-{step}')
                             if not selected:
                                 button=page.locator('#cr-go');bounds=button.bounding_box()
                                 assert button.is_visible() and bounds and bounds['y']>=0 and bounds['y']+bounds['height']<=height+2

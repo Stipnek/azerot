@@ -108,30 +108,28 @@
   }
   function questLootRow(hero,item,count,radio){
     const row=document.createElement('label'),wear=item.kind!=='gear'||canEquipQuestGear(hero,item);
-    row.className='az-quest-loot'+(wear?'':' az-quest-loot-red');row.dataset.itemId=String(item.id);
-    row.style.cssText='display:grid;grid-template-columns:'+(radio?'auto ':'')+'44px minmax(0,1fr);gap:8px;align-items:start;padding:8px;margin:6px 0;border:1px solid '+(wear?'#b89a5a66':'#c0392b')+';border-radius:6px;text-align:left';
+    row.className='az-quest-loot ui-item-row'+(wear?'':' az-quest-loot-red');row.dataset.itemId=String(item.id);
     if(radio)row.append(radio);
-    const icon=document.createElement('span');icon.style.cssText='position:relative;display:block;width:44px;height:44px;box-sizing:border-box;border:2px solid '+(wear?item.color:'#c0392b')+';border-radius:5px;background:#101215;overflow:hidden';
-    icon.innerHTML=azItemIconHtml(item);if(!wear)icon.insertAdjacentHTML('beforeend','<span aria-hidden="true" style="position:absolute;inset:0;background:#c0392b66"></span>');
-    if(count>1){const n=document.createElement('small');n.textContent='×'+count;n.style.cssText='position:absolute;right:1px;bottom:0;background:#101215;color:#fff;padding:0 2px';icon.append(n);}
-    const text=document.createElement('span');text.style.cssText='min-width:0;overflow-wrap:anywhere';
-    const name=document.createElement('strong');name.textContent=item.name+(count>1?' ×'+count:'');name.style.color=item.color;text.append(name);
+    const icon=document.createElement('span');icon.className='ui-slot';icon.innerHTML=azItemIconHtml(item);
+    if(count>1){const n=document.createElement('small');n.textContent=count;icon.append(n);}
+    const text=document.createElement('span');text.className='ui-name';
+    const name=document.createElement('b');name.textContent=item.name;name.style.color=item.color;text.append(name);
     const worn=item.slot&&gearItemIn(hero,gearDefaultKey(hero,item));
-    for(const [line,cls] of questLootLines(hero,item)){const node=document.createElement('small');node.style.cssText='display:block;line-height:1.35;color:'+(cls==='r'?'#b3261e':cls==='g'?'#1d7a2c':'inherit')+(cls==='n'?';opacity:.75':'');node.textContent=line;text.append(node);}
-    if(worn&&worn.id!==item.id&&wear){for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const delta=(item[stat]||0)-(worn[stat]||0);if(!delta)continue;const node=document.createElement('small');node.className=delta>0?'compbag-up':'compbag-down';node.style.cssText='display:block;color:'+(delta>0?'#1d7a2c':'#b3261e');node.textContent=label+' '+(delta>0?'+':'')+delta+' к надетому';text.append(node);}}
+    for(const [line,cls] of questLootLines(hero,item)){const node=document.createElement('small');node.className=cls||'';node.textContent=line;text.append(node);}
+    if(worn&&worn.id!==item.id&&wear){for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const delta=(item[stat]||0)-(worn[stat]||0);if(!delta)continue;const node=document.createElement('small');node.className=delta>0?'g compbag-up':'r compbag-down';node.textContent=label+' '+(delta>0?'+':'')+delta+' к надетому';text.append(node);}}
     row.append(icon,text);return row;
   }
   function renderQuestGear(key) { if(S.hero?.qprog?.['az_test_paid:'+key]?.[0]===1)return;
     const hero=S.hero,options=questGearOptions(hero,key),fixed=questFixedRewards(key);
     if((!options.length&&!fixed.length)||qState(key)===3)return;
-    const section=document.createElement('section');section.className='box az-quest-loot-box';section.setAttribute('aria-label','Предметная награда');
+    const section=document.createElement('section');section.className='az-quest-loot-box';section.setAttribute('aria-label','Предметная награда');
     const current=resolveQuestGear(hero,key),turn=document.getElementById('q-turn');
     if(options.length){
       const title=document.createElement('h4');title.textContent=options.length>1?'Выбери одну награду':'Предметная награда';section.append(title);
       const note=document.createElement('p');note.className='hint';note.textContent=options.length>1?'Можно взять любую. Что твой класс не носит — красным, такую вещь можно продать торговцу.':'Предмет попадёт в сумку, не надевается автоматически.';section.append(note);
       for(const item of options){
         let radio=null;
-        if(options.length>1){radio=document.createElement('input');radio.type='radio';radio.name='elwynn-quest-gear';radio.checked=!!current&&current.id===item.id;radio.disabled=qState(key)!==2;radio.setAttribute('aria-label',item.name);radio.onchange=()=>{if(selectQuestGear(hero,key,item.id))renderJournal();};}
+        if(options.length>1){radio=document.createElement('input');radio.type='radio';radio.name='elwynn-quest-gear';radio.checked=!!current&&current.id===item.id;radio.disabled=qState(key)!==2;radio.setAttribute('aria-label',item.name);radio.onchange=()=>{const y=document.querySelector('#jd .q-body')?.scrollTop||0;if(selectQuestGear(hero,key,item.id)){renderJournal();const q=document.querySelector('#jd .q-body');if(q)q.scrollTop=y;}};}
         section.append(questLootRow(hero,item,1,radio));
       }
     }
