@@ -24,7 +24,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?ambush=0' % srv.server_port  # real speed is what this test measures
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/turn-seconds'); out.mkdir(parents=True, exist_ok=True)
 hero = {'id': 'sec-1', 'name': 'Секунда', 'race': 'human', 'cls': 'mage', 'level': 30, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],

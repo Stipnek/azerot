@@ -19,7 +19,7 @@ hero = {'id': 'charges-browser', 'name': 'Заряды', 'race': 'human', 'cls':
         'fightCharges': {'me': {'layhands': 2}}}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = f'http://127.0.0.1:{server.server_port}/index.html'
+url = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()

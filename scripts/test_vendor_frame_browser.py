@@ -17,7 +17,7 @@ OUT = Path('test-results/vendor-frame-browser')
 KEY = 'azeroth-ab-setup-v5'
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-URL = f'http://127.0.0.1:{server.server_port}/index.html'
+URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
 
 # Вернуть прямоугольники видимых частей текста/картинок внутри элемента в координатах текстуры рамки (384×512).
 PROBE = """(sel) => {

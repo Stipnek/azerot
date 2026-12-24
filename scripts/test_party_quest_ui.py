@@ -27,7 +27,7 @@ def saved_hero(page):
     return page.evaluate('key=>{const s=JSON.parse(localStorage.getItem(key));return s.chars.find(h=>h.id===s.cur);}',key)
 def enter(page,script):
     page.add_init_script(script)
-    page.goto('http://127.0.0.1:8767/',wait_until='load',timeout=90000)
+    page.goto('http://127.0.0.1:8767/?testspeed=256',wait_until='load',timeout=90000)
     page.locator('#sel-enter').click(timeout=30000)
     page.locator('#bnav [data-tab="party"]').wait_for(state='visible',timeout=30000)
 def open_quest(page,name):

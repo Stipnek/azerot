@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright, expect
 KEY='azeroth-arms-hero-v1'; NORMAL='azeroth-ab-setup-v5'
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory='preview'))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
-url='http://127.0.0.1:%d/combined.html'%srv.server_port
+url='http://127.0.0.1:%d/combined.html?testspeed=256'%srv.server_port
 with sync_playwright() as p:
     b=p.chromium.launch()
     for vp in [(360,780),(412,915),(1280,800)]:

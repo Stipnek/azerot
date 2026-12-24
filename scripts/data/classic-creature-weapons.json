@@ -1,5 +1,5 @@
 {
- "source": {"repo": "https://github.com/mangoszero/database", "commit": "325948a78015794e6cc626212bc19fee70c805b2", "files": ["World/Setup/FullDB/creature_template.sql", "World/Setup/FullDB/item_template.sql", "World/Setup/FullDB/creature_equip_template.sql", "World/Setup/FullDB/creature_item_template.sql"], "vmangos": {"dump": "https://github.com/brotalnia/database fc4af48 world_full_14_june_2021.7z", "core": "https://github.com/vmangos/core 6ac8a74", "creatures": [511, 643, 646, 2149, 2434, 2624]}},
+ "source": {"repo": "https://github.com/mangoszero/database", "commit": "325948a78015794e6cc626212bc19fee70c805b2", "files": ["World/Setup/FullDB/creature_template.sql", "World/Setup/FullDB/item_template.sql", "World/Setup/FullDB/creature_equip_template.sql", "World/Setup/FullDB/creature_item_template.sql"], "vmangos": {"dump": "https://github.com/brotalnia/database fc4af48 world_full_14_june_2021.7z", "core": "https://github.com/vmangos/core 6ac8a74", "creatures": [511, 643, 646, 1134, 2149, 2434, 2624]}},
  "creatures": {
   "al_argus": {"main": "staff"},
   "al_assassin": {"main": "dagger", "off": "sword"},
@@ -51,7 +51,10 @@
   "defiasThug": {"main": "sword"},
   "dun_burly": {"main": "mace"},
   "dun_griknir": {"main": "sword2h"},
+  "dun_hunter": {"main": "polearm", "ranged": "thrown"},
+  "dun_leper": {"main": "dagger", "off": "shield"},
   "dun_novice": {"main": "dagger"},
+  "dun_seer": {"main": "staff"},
   "dun_whelp": {"main": "mace"},
   "dw_morladim": {"main": "sword2h"},
   "ef_lurker": {"main": "dagger"},

@@ -9,7 +9,7 @@ from browser_test_page import light_preview
 KEY = 'azeroth-ab-setup-v5'
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/index.html' % srv.server_port
+URL = 'http://127.0.0.1:%d/index.html?testspeed=256' % srv.server_port
 MAGE = {'chest': 56, 'legs': 1395, 'feet': 55, 'mainhand': 35}  # human mage: Apprentice's Robe, Pants, Boots, Bent Staff
 WARRIOR = {'legs': 39, 'feet': 40, 'mainhand': 25, 'offhand': 2362}  # human warrior: Recruit's Pants, Boots, Worn Shortsword, Worn Wooden Shield
 DWARF_WARRIOR = {'legs': 39, 'feet': 40, 'mainhand': 12282}  # Worn Battleaxe

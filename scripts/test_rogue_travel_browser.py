@@ -8,7 +8,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=64' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=256&ambush=1' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/rogue-travel'); out.mkdir(parents=True, exist_ok=True)
 def hero(cls='rogue', **o):

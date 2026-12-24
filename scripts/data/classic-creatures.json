@@ -1234,6 +1234,58 @@
   "dun_griknir": {
    "entry": 808,
    "basis": "named"
+  },
+  "dun_crag": {
+   "entry": 1125,
+   "basis": "name"
+  },
+  "dun_lcrag": {
+   "entry": 1126,
+   "basis": "name"
+  },
+  "dun_ecrag": {
+   "entry": 1127,
+   "basis": "quest",
+   "quest": 319
+  },
+  "dun_ybear": {
+   "entry": 1128,
+   "basis": "name"
+  },
+  "dun_bear": {
+   "entry": 1196,
+   "basis": "quest",
+   "quest": 319
+  },
+  "dun_leopard": {
+   "entry": 1201,
+   "basis": "quest",
+   "quest": 319
+  },
+  "dun_ywendigo": {
+   "entry": 1134,
+   "basis": "name"
+  },
+  "dun_wendigo": {
+   "entry": 1135,
+   "basis": "name-en"
+  },
+  "dun_seer": {
+   "entry": 1397,
+   "basis": "name"
+  },
+  "dun_hunter": {
+   "entry": 1123,
+   "basis": "quest",
+   "quest": 287
+  },
+  "dun_leper": {
+   "entry": 1211,
+   "basis": "name"
+  },
+  "dun_oldbeard": {
+   "entry": 1271,
+   "basis": "named"
   }
  },
  "unmapped": {

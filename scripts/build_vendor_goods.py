@@ -29,7 +29,8 @@ OUT = ROOT / 'src/generated/vendor-goods.json'
 # Map 0, x and y from-to: the zones of the game (Stormwind is reached from Elwynn).
 AREAS = {'stormwind': (-9160, -8280, 280, 1200), 'elwynn': (-10300, -8300, -1700, 280), 'westfall': (-11500, -9600, 700, 2100), 'redridge': (-9900, -8700, -3400, -1700),
          'duskwood': (-11300, -9900, -1700, 700), 'lochmodan': (-6327, -4488, -4752, -1994), 'wetlands': (-4300, -2400, -3700, -600), 'hillsbrad': (-1200, 200, -1700, 300), 'arathi': (-2533, -133, -4467, -867),
-         'stranglethorn': (-15423, -11168, -4160, 2221)}
+         'stranglethorn': (-15423, -11168, -4160, 2221),
+         'dunmorogh': (-7160, -5120, -1993, 1802)}  # north of -5120 stands Ironforge, a capital the game does not have
 FRIENDLY = (11, 12, 55, 875, 35, 120)  # factions Stormwind, Ironforge, Gnomeregan, friendly to all, Booty Bay (neutral to the Alliance)
 LEFT_OUT = {12805: 'honour ranks'}
 TOOLS = (14, 20)  # item_template.subclass of weapons: tools (mining pick, skinning knife), fishing poles

@@ -46,7 +46,7 @@ def dump():
                 pg = b.new_page(); errors = []
                 pg.on('pageerror', lambda e: errors.append(str(e)))
                 pg.route('https://**/*', lambda r: r.abort())
-                pg.goto('http://127.0.0.1:%d/' % srv.server_port, wait_until='load', timeout=120000)
+                pg.goto('http://127.0.0.1:%d/?testspeed=256' % srv.server_port, wait_until='load', timeout=120000)
                 data = json.loads(pg.evaluate('()=>window.__azWorldContent()'))
                 b.close()
         finally:

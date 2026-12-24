@@ -38,7 +38,7 @@ try:
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.route('https://**/*', lambda r: r.abort())
         pg.add_init_script('Math.random=()=>0.5;')  # no ambush on the road, every kobold drops its candle (Classic: 66%), a fight starts with two
-        pg.goto('http://127.0.0.1:' + str(server.server_port) + '/', wait_until='load', timeout=90000)
+        pg.goto('http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256', wait_until='load', timeout=90000)
         pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[d.h],cur:d.h.id,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
 
         def enter():

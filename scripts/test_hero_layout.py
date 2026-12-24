@@ -142,7 +142,7 @@ def main():
    browser=p.chromium.launch()
    try:
     for label,size in VIEWS.items():
-     for profile in PROFILES:results.append(run(browser,f'http://127.0.0.1:{server.server_port}/combined.html',label,size,profile,identity))
+     for profile in PROFILES:results.append(run(browser,f'http://127.0.0.1:{server.server_port}/combined.html?testspeed=256',label,size,profile,identity))
    finally:browser.close()
  finally:server.shutdown();server.server_close()
  (OUT/'summary.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')

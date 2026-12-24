@@ -96,7 +96,19 @@
   "2843": {"name":"Jutak","title":"Blade Trader","zone":"stranglethorn","goods":{"2520":0,"2521":0,"2526":0,"2528":0,"2529":0,"2534":0,"12248":1}},
   "2845": {"name":"Fargon Mortalak","title":"Superior Armorer","zone":"stranglethorn","goods":{"2417":0,"2418":0,"2419":0,"2420":0,"2421":0,"2422":0,"2448":0,"3891":0,"12257":1,"17189":0}},
   "2849": {"name":"Qixdi Goodstitch","title":"Cloth Armor and Accessories","zone":"stranglethorn","goods":{"200":0,"201":0,"202":0,"203":0,"2156":0,"2158":0,"2159":0,"2160":0,"2429":0,"2431":0,"2432":0,"2434":0,"2435":0,"2437":0,"2438":0,"2440":0,"3587":0,"3588":0,"3591":0,"3592":0,"3593":0,"3594":0,"3597":0,"3598":0,"3889":0,"3892":0,"7337":0,"7338":0,"7339":0,"7340":0,"7341":0,"7342":0}},
-  "8116": {"name":"Ziggle Sparks","title":"Holiday Fireworks Vendor","zone":"stranglethorn","goods":{"8624":0,"8625":0,"8626":0}}
+  "8116": {"name":"Ziggle Sparks","title":"Holiday Fireworks Vendor","zone":"stranglethorn","goods":{"8624":0,"8625":0,"8626":0}},
+  "829": {"name":"Adlin Pridedrift","title":"General Supplies","zone":"dunmorogh","goods":{"2947":0,"3111":0}},
+  "836": {"name":"Durnan Furcutter","title":"Cloth & Leather Armor Merchant","zone":"dunmorogh","goods":{"2117":0,"2119":0,"2120":0,"2121":0,"2122":0,"2123":0,"2124":0,"2125":0,"2126":0,"2127":0,"3599":0,"3600":0}},
+  "945": {"name":"Rybrad Coldbank","title":"Weaponsmith","zone":"dunmorogh","goods":{"1194":0,"2130":0,"2131":0,"2132":0,"2134":0,"2139":0,"2479":0,"2480":0}},
+  "1104": {"name":"Grundel Harkin","title":"Armorer","zone":"dunmorogh","goods":{"2129":0,"2379":0,"2380":0,"2381":0,"2383":0,"2384":0,"2385":0,"17184":0}},
+  "1238": {"name":"Gamili Frosthide","title":"Cloth & Leather Armor Merchant","zone":"dunmorogh","goods":{"792":0,"793":0,"794":0,"795":0,"796":0,"797":0,"798":0,"799":0,"1839":0,"1840":0,"2117":0,"2119":0,"2120":0,"2121":0,"2122":0,"2123":0,"2124":0,"2125":0,"2126":0,"2127":0,"3599":0,"3600":0,"3602":0,"3603":0}},
+  "1240": {"name":"Boran Ironclink","title":"Armorer","zone":"dunmorogh","goods":{"2392":0,"2393":0,"2394":0,"2395":0,"2396":0,"2397":0}},
+  "1243": {"name":"Hegnar Rumbleshot","title":"Gunsmith","zone":"dunmorogh","goods":{"2509":0,"2510":0}},
+  "1273": {"name":"Grawn Thromwyn","title":"Weaponsmith","zone":"dunmorogh","goods":{"2488":0,"2489":0,"2490":0,"2491":0,"2492":0,"2493":0,"2494":0,"2495":0}},
+  "1691": {"name":"Kreg Bilmn","title":"General Supplies","zone":"dunmorogh","goods":{"2946":0,"2947":0,"3111":0,"3131":0}},
+  "1698": {"name":"Frast Dokner","title":"Apprentice Weaponsmith","zone":"dunmorogh","goods":{"2488":0,"2489":0,"2490":0,"2491":0,"2492":0,"2493":0,"2494":0,"2495":0}},
+  "3162": {"name":"Burdrak Harglhelm","title":"Leather Armor Merchant","zone":"dunmorogh","goods":{"796":0,"797":0,"798":0,"799":0,"1839":0,"1840":0}},
+  "3177": {"name":"Turuk Amberstill","title":"Dwarven Weaponsmith","zone":"dunmorogh","goods":{"2490":0,"2491":0,"2492":0,"2493":0}}
  },
  "items": {
   "200": {"name":"Утолщенный матерчатый жилет","quality":1,"icon":"inv_shirt_02","invType":"chest","itemClass":"armor","subtype":"cloth","armor":34,"requiredLevel":17,"sellPrice":454,"englishName":"Thick Cloth Vest","server":{"quality":1,"requiredLevel":17,"sellPrice":454,"armor":34,"class":4,"buyPrice":2270,"pack":1}},

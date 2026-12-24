@@ -9,7 +9,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/outside-skills'); out.mkdir(parents=True, exist_ok=True)
 SAVED = "()=>{const d=JSON.parse(localStorage.getItem('%s'));return d.chars.find(c=>c.id===d.cur)}" % KEY
 # every walk's length in ms, as the page asks the browser to animate it

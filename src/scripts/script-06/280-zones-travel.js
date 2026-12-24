@@ -259,7 +259,7 @@
   function tripStep(pl, done) {
     const leg = PLACES[pl].z === heroZone() ? null : (worldRoute(pl) || [])[0], stop = leg ? leg.from : pl;
     S.view = heroZone();
-    const amb = routeLen(stop) >= 1 && (S.ambTest || Math.random() < AMBUSH_P);
+    const amb = routeLen(stop) >= 1 && (S.ambTest || (RANDOM_AMBUSH && Math.random() < AMBUSH_P));
     const arrive = function () {
       if (!leg) { done(); return; }
       const cross = function () { crossZone(leg.to, function () { tripStep(pl, done); }); };
