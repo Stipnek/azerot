@@ -7,7 +7,7 @@ Owner 2026-12-10: «строй машину». Pipeline (docs/quests/MACHINE.md)
                               -> src/generated/quest-xp.json          (Classic XP per quest key; script-05 engine)
                               -> src/generated/quest-fights.json      (enemy clones, fights of new quests, fight corrections; script-05 engine)
                               -> docs/quests/machine/<zone>.md        (one-table report, with --report)
-  scripts/loot_extract.py    wiki + Wowhead -> src/quests/classic/rewards.json (LOOT-01: Classic reward items, by hand, network)
+  scripts/loot_extract.py    classic-quest-numbers.json + Wowhead -> src/quests/classic/rewards.json (LOOT-01: Classic reward items, by hand, network)
   src/quests/loot.json                                               (owner corrections to rewards; rules are LOOT_RULES below)
   scripts/build_dungeon_loot.py VMaNGOS + Wowhead -> src/generated/dungeon-loot.json (LOOT-03: the tables of the dungeon bosses; run it first)
   scripts/build_quest_data.py -> quest-data.json «items» (quest rewards and dungeon loot) and quests[k].loot; docs/quests/machine/loot.md (with --report)
@@ -29,7 +29,7 @@ OUT_XP = ROOT / 'src/generated/quest-xp.json'
 OUT_FIGHTS = ROOT / 'src/generated/quest-fights.json'
 DUNGEON_LOOT = ROOT / 'src/generated/dungeon-loot.json'  # LOOT-03: the tables of the dungeon bosses (scripts/build_dungeon_loot.py)
 VENDOR_FOOD = ROOT / 'src' / 'quests' / 'vendor-food.json'  # what the merchant sells to eat and drink
-QUEST_MONEY = ROOT / 'scripts/data/classic-quest-money.json'  # scripts/quest_money.py: Classic quest id -> copper
+QUEST_NUMBERS = ROOT / 'scripts/data/classic-quest-numbers.json'  # scripts/quest_numbers.py: Classic quest id -> money, xp, level, minLevel (1.12)
 DUNGEON_ITEMS = ROOT / 'scripts/data/classic-dungeon-loot.json'
 REPORT = ROOT / 'docs/quests/machine'
 # Shield block values of MaNGOS Zero item_template (STAT-01 E4b part 2, docs/warrior-classic-spec.md §5): the tooltip snapshot has no block line.
@@ -46,7 +46,7 @@ def shield_block(iid):
         raise SystemExit(f'shield {iid} is not in {SHIELD_BLOCK.relative_to(ROOT)}')
     return _shield_block[str(iid)]['block']
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
-GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'xp', 'note'}
+GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'note'}
 GATHER_OPTIONAL = {'guard', 'guarded'}  # 2026-12-10: guarded nodes (Nek'rosh's Gambit): the first click on a node always fights its guard
 ESCORT_KEYS = {'npc', 'waves', 'msg'}
 ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
@@ -70,7 +70,7 @@ AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (o
 # potions are back (owner 2026-12-12, STAT-01 decision 16: they go into the two consumable slots);
 # elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
 # bag as items and can be sold (owner 2026-12-11).
-LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)'}
+LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)', 'quest': 'предмет для следующего шага цепочки: у нас шаг знает о нём сам'}
 # Consumables of the slots (STAT-01 Э9, owner 2026-12-12 and 2026-12-24): the numbers come from the Classic text of the item.
 # potion — «Восполнение 70 в 90 ед. здоровья»; buff — scrolls, elixirs and food with «сытость»; use — an item thrown or rubbed on in the battle.
 POTION_NUMBERS = re.compile(r'(\d+) в (\d+) ед\. (здоровья|маны)')
@@ -105,8 +105,14 @@ def load():
     return zones, snaps
 
 
-def check(zones, snaps):
+def classic_numbers():
+    return json.loads(QUEST_NUMBERS.read_text(encoding='utf-8'))['quests']
+
+
+def check(zones, snaps, new=False):
+    """new: called by scripts/quest_numbers.py, which has yet to write the numbers of the quests."""
     errors = []
+    numbers = {} if new else classic_numbers()
     classic = {}
     for z in ZONES:
         for q in snaps[z]['quests']:
@@ -125,6 +131,11 @@ def check(zones, snaps):
             if not isinstance(g.get('need'), list) or not isinstance(g.get('minLevel'), int):
                 errors.append(f'{z}: {g["k"]}: need (list) and minLevel (int) are required')
             errors += [f'{z}: {g["k"]}: {e}' for e in check_shape(g)]
+            own = numbers.get(str(g.get('classic')))
+            if own:  # both levels are of 1.12 (owner 2026-12-24)
+                errors += [f'{z}: {g["k"]}: {name} {have}, in Classic {own[name]}' for name, have in (('level', g.get('enc', {}).get('level', own['level'])), ('minLevel', g.get('minLevel'))) if have != own[name]]
+            elif g.get('classic') and not new:
+                errors.append(f'{z}: {g["k"]}: no numbers of Classic quest {g["classic"]} (scripts/quest_numbers.py)')
             game[g['k']] = dict(g, zone=z)
         m = zones[z].get('map')
         if not isinstance(m, dict) or list(m) != MAP_KEYS or not isinstance(m['wm'], list) or len(m['wm']) != 2:
@@ -299,16 +310,14 @@ def world_links(zones, places):
 
 def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None):
     quests, xp, fights = {}, {}, {}
-    money = json.loads(QUEST_MONEY.read_text(encoding='utf-8'))['money']
+    numbers = classic_numbers()
     for k, g in sorted(game.items()):
-        value = g.get('xp')
-        if value is None and g.get('classic') in classic:
-            value = classic[g['classic']].get('xp')
+        value = numbers[str(g['classic'])]['xp'] if g.get('classic') else None
         d = {'need': g['need'], 'minLevel': g['minLevel']}
         if g.get('new'):
             d['new'] = True
         if g.get('classic'):
-            d['money'] = money[str(g['classic'])]
+            d['money'] = numbers[str(g['classic'])]['money']
         if g.get('quest'):
             d['quest'] = g['quest']
         if g.get('enc'):
@@ -320,7 +329,7 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         if per_quest and k in per_quest:
             d['loot'] = per_quest[k]
         quests[k] = d
-        if value:
+        if value is not None:  # 0 is a real Classic reward (657: the quest gives no experience)
             xp[k] = value
     # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
     # zones, places and roads: the whole world map, in zone order (the game has no other source of them).
@@ -335,6 +344,8 @@ def loot_kind(it):
     """Kind of a Classic reward item: gear, bag, buff, food, potion, recipe, misc, or a cut reason key."""
     inv = it.get('invType')
     use = ' '.join(e['text'] for e in it.get('effects', []) if e['kind'] == 'use')
+    if it.get('questItem'):
+        return 'quest'
     if inv in ('shirt', 'tabard'):
         return 'shirt'
     if inv in LOOT_SLOTS or inv in INV_SLOT:
@@ -511,11 +522,6 @@ def loot_report(game, classic, rewards, per_quest, items, cut):
     lines += ['', '## Вырезано по решениям владельца', '', '| Ключ | Предмет | Почему |', '|---|---|---|']
     for k, iid, why in cut:
         lines.append(f'| `{k}` | {rewards["items"][str(iid)]["name"]} ({iid}) | {why} |')
-    lines += ['', '## Отброшено экстрактором', '', 'Строки страниц вики, которые не стали предметом Classic: награды из других версий игры (Wowhead Classic их не знает), Season of Discovery, ссылки не на предмет.', '',
-              '| Ключ | Строка вики | Почему |', '|---|---|---|']
-    for k in sorted(game):
-        for d in rewards['quests'].get(str(game[k].get('classic')), {}).get('dropped', []):
-            lines.append(f'| `{k}` | {d["title"]} | {d["why"]} |')
     kinds = {}
     for d in items.values():
         kinds[d['kind']] = kinds.get(d['kind'], 0) + 1
@@ -525,14 +531,16 @@ def loot_report(game, classic, rewards, per_quest, items, cut):
 
 def report(zones, game, classic):
     REPORT.mkdir(parents=True, exist_ok=True)
+    numbers = classic_numbers()
     for z in ZONES:
         rows = sorted((g for g in game.values() if g['zone'] == z), key=lambda g: (classic.get(g.get('classic'), {}).get('level') or 0, g['k']))
         lines = [f'# Квестовая машина: {z}', '', 'Сгенерировано `scripts/build_quest_data.py --report` из `src/quests/zones/' + z + '.json` и снимка Classic `src/quests/classic/' + z + '.json`. Не править руками.', '',
                  '## Квесты в игре', '', '| Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |', '|---|---|---|---|---|---|']
         for g in rows:
             c = classic.get(g.get('classic'), {})
-            xp = g.get('xp') or c.get('xp') or '—'
-            lines.append(f'| `{g["k"]}`{" (возвращён)" if g.get("restore") else ""} | {c.get("title", "—")} | {c.get("level") or "—"} | {g["minLevel"] or "—"} | {", ".join(g["need"]) or "—"} | {xp} |')
+            own = numbers.get(str(g.get('classic')), {})
+            xp = own.get('xp', '—')
+            lines.append(f'| `{g["k"]}`{" (возвращён)" if g.get("restore") else ""} | {c.get("title", "—")} | {own.get("level", "—")} | {g["minLevel"] or "—"} | {", ".join(g["need"]) or "—"} | {xp} |')
         counts = {}
         lines += ['', '## Квесты Classic зоны и решения', '', '| Classic | Ур. | Решение | Ключ | Почему |', '|---|---|---|---|---|']
         for c in sorted(zones[z]['classic'], key=lambda c: (c.get('level') or 0, c['title'])):

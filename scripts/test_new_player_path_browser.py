@@ -197,7 +197,7 @@ def flow(c, cls, folder):
     for qid in ('threat', 'ef_eagan', 'wolves', 'kobold_camp'):
         STEP['now'] = 'quest ' + qid
         done = False
-        for n in range(8):
+        for n in range(16):  # a Classic goal of 10 met one enemy at a time is 10 fights, plus take, walk and turn in
             if n and not pg.locator('[data-q="%s"]' % qid).count():
                 done = True; break  # a talk quest at its own place is turned in on arrival and leaves the journal
             quest(pg, qid, cls)

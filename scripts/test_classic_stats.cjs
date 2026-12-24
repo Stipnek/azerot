@@ -145,7 +145,7 @@ const listed = new Set([...Object.keys(mapping.creatures), ...Object.keys(mappin
 assert.deepEqual(enemies.filter(k => !listed.has(k)), [], 'new enemies need a line in scripts/data/classic-creatures.json (creatures or unmapped)');
 assert.deepEqual([...listed].filter(k => !B.ENEMIES[k]), [], 'no lines for enemies the game no longer has');
 const fought = {};
-for (const fight of Object.values(B.ENCOUNTERS)) for (const e of fight.enemies || []) { const k = typeof e === 'string' ? e : e && e.key; if (k) (fought[k] = fought[k] || new Set()).add(fight.level); }
+for (const fight of Object.values(B.ENCOUNTERS)) for (const e of fight.enemies || []) { const k = typeof e === 'string' ? e : e && e.key; if (k) (fought[k] = fought[k] || new Set()).add(B.foeLevel(fight, k)); }
 const tol = mapping.levelTolerance, far = [];
 for (const [key, c] of Object.entries(creatures.creatures)) {
   for (const l of fought[key] || []) if (l < c.minLevel - tol || l > c.maxLevel + tol) far.push(`${key} fought at ${l}, ${c.name} is ${c.minLevel}-${c.maxLevel}`);

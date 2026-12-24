@@ -2,6 +2,77 @@
  "source": "VMaNGOS spell_template (https://github.com/vmangos/core 6ac8a74, world dump and migrations as in scripts/data/vmangos-creature-ai.json), the row of the highest build up to 5875; cast time, duration and range by their index and Russian names from the Classic Era client 1.15.9.71313 tables (https://wago.tools/db2/<table>/csv?build=1.15.9.71313: SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)",
  "retrieved": "2026-12-24",
  "spells": {
+  "53": {
+   "name": "Backstab",
+   "nameRu": "Удар в спину",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327696,
+   "behind": true,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 60,
+   "powerType": 3,
+   "levels": [
+    4,
+    4,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 121,
+     "aura": 0,
+     "bp": 9,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 31,
+     "aura": 0,
+     "bp": 149,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 80,
+     "aura": 0,
+     "bp": 0,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "122": {
    "name": "Frost Nova",
    "nameRu": "Кольцо льда",
@@ -2733,6 +2804,65 @@
     }
    ]
   },
+  "5708": {
+   "name": "Swoop",
+   "nameRu": "Налет",
+   "castMs": 0,
+   "durationMs": 2000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 262164,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 12,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 1,
+   "levels": [
+    10,
+    10,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 58,
+     "aura": 0,
+     "bp": 17,
+     "die": 1,
+     "perLevel": 1.2,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      24,
+      0
+     ],
+     "radius": 5.0
+    },
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": -1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      24,
+      0
+     ],
+     "radius": 5.0
+    }
+   ]
+  },
   "6016": {
    "name": "Pierce Armor",
    "nameRu": "Пронзенная броня",
@@ -4579,6 +4709,49 @@
     }
    ]
   },
+  "8014": {
+   "name": "Tetanus",
+   "nameRu": "Столбняк",
+   "castMs": 0,
+   "durationMs": 1200000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 16,
+   "behind": false,
+   "dispel": 3,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    60
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 29,
+     "bp": -2,
+     "die": 1,
+     "perLevel": -0.15,
+     "period": 0,
+     "trigger": 0,
+     "misc": 2,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "8016": {
    "name": "Spirit Decay",
    "nameRu": "Сокрушение духа",
@@ -6378,6 +6551,63 @@
      "misc": 0,
      "targets": [
       1,
+      0
+     ]
+    }
+   ]
+  },
+  "12555": {
+   "name": "Pummel",
+   "nameRu": "Зуботычина",
+   "castMs": 0,
+   "durationMs": 5000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327696,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 0,
+   "powerType": 1,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 14,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 68,
+     "aura": 0,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
       0
      ]
     }

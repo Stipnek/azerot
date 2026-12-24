@@ -49,7 +49,7 @@
     shadowServant: 'spell_shadow_summonvoidwalker',
     /* Владелец 2026-12-09: Моргант — человек-чернокнижник, портрет мужчины-человека (не иконка способности). */
     morganth: 'achievement_character_human_male',
-    /* Призывы Морганта (2026-12-20): суккуб — значок призыва суккуба, как Слуга Ильгалара — призыва демона Бездны; Прислужник (нежить) — портрет нежити, как у других мертвецов. */
+    /* Призывы Морганта (2026-12-20): суккуб — значок призыва суккуба, как Слуга Илгалара — призыва демона Бездны; Прислужник (нежить) — портрет нежити, как у других мертвецов. */
     morganthSuccubus: 'spell_shadow_summonsuccubus', wt_balgarasVoid: 'spell_shadow_summonvoidwalker', morganthMinion: 'achievement_character_undead_male', elizaGuard: 'achievement_character_undead_male', morbentFel: 'spell_shadow_animatedead',
     dw_morladim: 'spell_shadow_raisedead', skeletalWarrior: 'spell_shadow_raisedead', skeletalMage: 'spell_shadow_raisedead', skeletalFiend: 'spell_shadow_raisedead', skeletalHorror: 'spell_shadow_raisedead', skeletalRaider: 'spell_shadow_raisedead', skeletalHealer: 'spell_shadow_raisedead', skeletalWarder: 'spell_shadow_raisedead',
     fleshEater: 'achievement_character_undead_male', fetidCorpse: 'achievement_character_undead_male', plagueSpreader: 'achievement_character_undead_male', insaneGhoul: 'achievement_character_undead_male',
@@ -59,7 +59,7 @@
     /* 2026-12-10: враги квестовой машины (Красногорье, Болотина, Хилсбрад, Альтерак) — свои иконки по виду существа, не иконка базового врага. */
     rr_bellygrub: 'ability_hunter_pet_boar',
     rr_bchampion: 'achievement_character_orc_male', wt_dmscout: 'achievement_character_orc_male', wt_dmgrunt: 'achievement_character_orc_male', wt_dmraider: 'achievement_character_orc_male', wt_dmswamp: 'achievement_character_orc_male', wt_dmcenturion: 'achievement_character_orc_male', wt_dmshadow: 'achievement_character_orc_male', wt_nekrosh: 'achievement_character_orc_male',
-    wt_bluegill: 'achievement_reputation_murlocoracle', wt_gobbler: 'achievement_reputation_murlocoracle', hb_tidehunter: 'achievement_reputation_murlocoracle', hb_oracle: 'achievement_reputation_murlocoracle', hb_muckdweller: 'achievement_reputation_murlocoracle', hb_coastrunner: 'achievement_reputation_murlocoracle', hb_shorehunter: 'achievement_reputation_murlocoracle', hb_siren: 'achievement_reputation_murlocoracle',
+    wt_bluegill: 'achievement_reputation_murlocoracle', wt_gobbler: 'achievement_reputation_murlocoracle', hb_tidehunter: 'achievement_reputation_murlocoracle', hb_oracle: 'achievement_reputation_murlocoracle', hb_muckdweller: 'achievement_reputation_murlocoracle', hb_coastrunner: 'achievement_reputation_murlocoracle', hb_shorehunter: 'inv_misc_nagamale', hb_siren: 'inv_misc_nagafemale',
     wt_sailor: 'spell_shadow_raisedead', wt_marine: 'spell_shadow_raisedead', wt_snellig: 'spell_shadow_raisedead', wt_halyndor: 'spell_shadow_raisedead',
     wt_mgnoll: 'ability_hunter_pet_hyena', wt_mongrel: 'ability_hunter_pet_hyena',
     wt_fen: 'spell_nature_naturetouchdecay',
@@ -73,8 +73,9 @@
     hb_snapjaw: 'ability_hunter_pet_turtle',
     /* Манекены полигона: мишень. */
     dummy_dps: 'ability_marksmanship', dummy_tank: 'ability_marksmanship', dummy_src: 'ability_marksmanship', trainingDummy: 'ability_marksmanship',
-    /* Лок Модан: у троггов портрета в WoW нет — значок каменного зуба трогга (предмет 2536), у кобольдов — свеча, как у других кобольдов. */
-    lm_trogg: 'inv_misc_bone_08', lm_scout: 'inv_misc_bone_08', lm_skull: 'inv_misc_bone_08', lm_seer: 'inv_misc_bone_08', lm_shaman: 'inv_misc_bone_08', lm_bone: 'inv_misc_bone_08', lm_grawmug: 'inv_misc_bone_08', lm_gnasher: 'inv_misc_bone_08', lm_brawler: 'inv_misc_bone_08', lm_digger: 'inv_misc_bone_08', lm_geomancer: 'inv_misc_bone_08', lm_vermin: 'inv_misc_candle_01', lm_ratscout: 'inv_misc_candle_01', lm_boar: 'ability_hunter_pet_boar', lm_bear: 'ability_hunter_pet_bear', lm_spider: 'ability_hunter_pet_spider', lm_woodspider: 'ability_hunter_pet_spider', lm_croc: 'ability_hunter_pet_crocolisk', lm_sooty: 'ability_hunter_pet_bear', lm_ogre: 'achievement_reputation_ogre', lm_brute: 'achievement_reputation_ogre', lm_enforcer: 'achievement_reputation_ogre', lm_choksul: 'achievement_reputation_ogre', lm_raider: 'achievement_character_dwarf_male',
+    /* Лок Модан: у троггов значка в WoW нет — голова с картинки их модели на Wowhead (scripts/icon_assets.py --portrait), у кобольдов — свеча, как у других кобольдов. */
+    lm_trogg: 'creature_763', lm_scout: 'creature_764', lm_skull: 'creature_160', lm_seer: 'creature_764', lm_shaman: 'creature_763', lm_bone: 'creature_722', lm_grawmug: 'creature_1194', lm_gnasher: 'creature_721', lm_brawler: 'creature_721', lm_digger: 'creature_722', lm_geomancer: 'creature_160', lm_vermin: 'inv_misc_candle_01', lm_ratscout: 'inv_misc_candle_01', lm_boar: 'ability_hunter_pet_boar', lm_oldboar: 'ability_hunter_pet_boar', lm_buzzard: 'ability_hunter_pet_vulture', lm_bear: 'ability_hunter_pet_bear', lm_spider: 'ability_hunter_pet_spider', lm_woodspider: 'ability_hunter_pet_spider', lm_croc: 'ability_hunter_pet_crocolisk', lm_sooty: 'ability_hunter_pet_bear', lm_ogre: 'achievement_reputation_ogre', lm_brute: 'achievement_reputation_ogre', lm_enforcer: 'achievement_reputation_ogre', lm_choksul: 'achievement_reputation_ogre', lm_raider: 'achievement_character_dwarf_male',
+    ef_wolf: 'ability_hunter_pet_wolf', ef_murloc: 'achievement_reputation_murlocoracle', ef_lurker: 'achievement_reputation_murlocoracle', wf_highwayman: 'inv_leather_a_03defias', wf_pathstalker: 'inv_leather_a_03defias', wf_knuckle: 'inv_leather_a_03defias', rr_condor: 'ability_hunter_pet_vulture', rr_goretusk: 'ability_hunter_pet_boar',
     al_ogre: 'achievement_reputation_ogre', al_brute: 'achievement_reputation_ogre', al_warmonger: 'achievement_reputation_ogre'
   };
   /* Владелец 2026-12-09: питомцы — иконки призыва WoW вместо смайликов (ключ — вид питомца, u.spec). */

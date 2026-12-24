@@ -6,33 +6,33 @@
 
 | Ключ | Classic | Ур. Classic | Треб. ур. у нас | Нужны | Опыт |
 |---|---|---|---|---|---|
-| `rr_hilary` | Nida's Necklace (quest) | 15 | 10 | — | 1450 |
-| `rr_lunch1` | A Free Lunch | 15 | 12 | — | 550 |
+| `rr_hilary` | Nida's Necklace (quest) | 15 | 12 | — | 1350 |
+| `rr_lunch1` | A Free Lunch | 15 | 12 | — | 540 |
 | `rr_lunch2` | Visit the Herbalist | 15 | 12 | rr_lunch1 | 270 |
 | `rr_lunch3` | Delivering Daffodils | 15 | 12 | rr_lunch2 | 270 |
-| `rr_gnolls` | Encroaching Gnolls | 16 | 10 | — | 290 |
-| `rr_tools` | The Lost Tools | 16 | 10 | — | 875 |
-| `rr_assess` | Assessing the Threat | 17 | — | rr_gnolls | 950 |
-| `rr_goulash` | Redridge Goulash (quest) | 18 | 10 | — | 1350 |
+| `rr_gnolls` | Encroaching Gnolls | 16 | 11 | — | 290 |
+| `rr_tools` | The Lost Tools | 16 | 15 | — | 880 |
+| `rr_assess` | Assessing the Threat | 17 | 11 | rr_gnolls | 950 |
+| `rr_goulash` | Redridge Goulash (quest) | 18 | 15 | — | 1350 |
 | `rr_messenger5` | Messenger to Darkshire | 18 | 18 | rr_messenger4 | 1000 |
 | `rr_messenger6` | Messenger to Darkshire (2) | 18 | 18 | rr_messenger5 | 340 |
-| `rr_whelps` | Underbelly Scales | 18 | 14 | rr_shoes2 | 1700 |
-| `rr_baying` | A Baying of Gnolls | 20 | 15 | rr_shoes2 | 1150 |
-| `rr_bridge` | The Everstill Bridge | 20 | 15 | — | 1550 |
-| `rr_poach` | Murloc Poachers | 20 | 12 | — | 1550 |
+| `rr_whelps` | Underbelly Scales | 18 | 14 | rr_shoes1 | 1700 |
+| `rr_baying` | A Baying of Gnolls | 20 | 15 | rr_shoes1 | 1150 |
+| `rr_bridge` | The Everstill Bridge | 20 | 15 | rr_tools | 1550 |
+| `rr_poach` | Murloc Poachers | 20 | 20 | — | 1550 |
 | `rr_fish` | Selling Fish | 21 | 16 | — | 1250 |
-| `rr_howler` | Howling in the Hills | 21 | 15 | rr_baying | 2000 |
-| `rr_menace` | Blackrock Menace | 21 | 15 | — | 1650 |
-| `rr_eye3` | Looking Further | 22 | 20 | rr_eye2 | 1750 |
+| `rr_howler` | Howling in the Hills | 25 | 15 | rr_baying | 2000 |
+| `rr_menace` | Blackrock Menace | 21 | 18 | — | 1650 |
+| `rr_eye3` | Looking Further | 22 | 20 | rr_eye2 | 1300 |
 | `rr_law` | Solomon's Law | 23 | 17 | — | 1850 |
-| `rr_shadow` | Shadow Magic | 23 | 18 | — | 2300 |
-| `rr_bellygrub` | An Unwelcome Guest | 24 | 19 | — | 1950 |
+| `rr_shadow` | Shadow Magic | 23 | 18 | rr_menace | 2300 |
+| `rr_bellygrub` | An Unwelcome Guest | 24 | 18 | — | 1950 |
 | `rr_bounty` | Blackrock Bounty | 25 | 20 | — | 2000 |
 | `rr_keeshan` | Missing In Action | 25 | 19 | — | 2550 |
-| `rr_tharil` | Tharil'zun (quest) | 25 | — | rr_menace | 2550 |
-| `rr_fangore` | Wanted: Lieutenant Fangore (quest) | 26 | — | rr_assess | 2650 |
-| `rr_gath` | Wanted: Gath'Ilzogg (quest) | 26 | 11 | — | 2650 |
-| `rr_morganth` | Morganth (quest) | 26 | 20 | rr_eye3 | 2750 |
+| `rr_tharil` | Tharil'zun (quest) | 25 | 18 | rr_menace | 2550 |
+| `rr_fangore` | Wanted: Lieutenant Fangore (quest) | 26 | 15 | — | 2650 |
+| `rr_gath` | Wanted: Gath'Ilzogg (quest) | 26 | 15 | — | 2650 |
+| `rr_morganth` | Morganth (quest) | 27 | 20 | rr_eye3 | 2750 |
 
 ## Квесты Classic зоны и решения
 

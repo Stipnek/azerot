@@ -157,9 +157,11 @@
   /* STAT-01 Э3: враг — существо Classic на уровне боя (CLASSIC.creatureInFight: ХП базы класса × множитель, урон и броня шаблона,
      на чужом уровне — по базе класса; решение 2 к Э3). atk — средний урон ближнего боя за ход (удары за 6 с), от него множители
      умений врага; armorValue — броня Classic (снижение по уровню атакующего в damage()). Манекены обучения — прежние числа. */
+  /* Уровень врага: в бою задания — его уровень Classic, ближайший к уровню задания; засада на дороге (уровень героя) и комната подземелья — уровень боя. */
+  function foeLevel(enc, key) { return enc.classicXp == null || enc.room || enc.type === 'dungeon' ? enc.level : CLASSIC.creatureLevel(key, enc.level); }
   function spawnEnemy(st, key) {
     const d = ENEMIES[key];
-    const elvl = ENCOUNTERS[st.encounter].level, dummy = ENEMY_KIND.isTrainingTarget(d) || d.hp >= 1e8;
+    const elvl = foeLevel(ENCOUNTERS[st.encounter], key), dummy = ENEMY_KIND.isTrainingTarget(d) || d.hp >= 1e8;
     const cr = dummy ? null : CLASSIC.creatureInFight(key, elvl), ef = lvlFactor(elvl);
     const hp = cr ? cr.health : Math.round(d.hp * ef * 1.08);
     const cf = cr && cr.real ? classicFoe(key) : null; /* враг Classic: умения и удары Classic, ход 6 с (165) */

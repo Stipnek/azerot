@@ -113,6 +113,18 @@
    "entry": 522,
    "basis": "named"
   },
+  "ef_lurker": {
+   "entry": 732,
+   "basis": "name"
+  },
+  "ef_wolf": {
+   "entry": 299,
+   "basis": "name"
+  },
+  "ef_murloc": {
+   "entry": 285,
+   "basis": "name"
+  },
   "eliza": {
    "entry": 314,
    "basis": "named",
@@ -269,6 +281,11 @@
    "basis": "quest",
    "quest": 255
   },
+  "lm_buzzard": {
+   "entry": 1194,
+   "basis": "quest",
+   "quest": 257
+  },
   "lm_choksul": {
    "entry": 1210,
    "basis": "named"
@@ -304,6 +321,11 @@
    "entry": 1178,
    "basis": "quest",
    "quest": 255
+  },
+  "lm_oldboar": {
+   "entry": 1192,
+   "basis": "quest",
+   "quest": 258
   },
   "lm_raider": {
    "entry": 2149,
@@ -540,6 +562,14 @@
    "entry": 345,
    "basis": "named"
   },
+  "rr_condor": {
+   "entry": 428,
+   "basis": "name"
+  },
+  "rr_goretusk": {
+   "entry": 547,
+   "basis": "name"
+  },
   "shadowServant": {
    "entry": 819,
    "basis": "name-en"
@@ -647,6 +677,21 @@
   "watchman": {
    "entry": 1725,
    "basis": "name-en"
+  },
+  "wf_highwayman": {
+   "entry": 122,
+   "basis": "quest",
+   "quest": 14
+  },
+  "wf_knuckle": {
+   "entry": 449,
+   "basis": "quest",
+   "quest": 14
+  },
+  "wf_pathstalker": {
+   "entry": 121,
+   "basis": "quest",
+   "quest": 14
   },
   "whelp": {
    "entry": 441,
