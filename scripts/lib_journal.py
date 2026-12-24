@@ -10,4 +10,5 @@ def pick_quest(pg, qid):
     row = pg.locator('[data-q="%s"]' % qid).first
     if not row.is_visible() and pg.locator('#jhandle').is_visible():
         pg.locator('#jhandle').click()
-    row.click()
+    listed = pg.locator('#journal.open [data-q="%s"]' % qid).first  # the open phone journal covers the foot of the map (Coldridge Valley): its row, not the marker under it
+    (listed if pg.locator('#jhandle').is_visible() and listed.is_visible() else row).click()

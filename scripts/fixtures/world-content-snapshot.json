@@ -1487,6 +1487,167 @@
    "tip": "Подручный сильно бьёт танка, охотник из тыла: следи за ХП.",
    "type": "group"
   },
+  "dun_boarhunt": {
+   "classicXp": 250,
+   "enemies": [
+    "dun_boar",
+    "dun_boar"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 3,
+   "name": "Охотник на вепрей",
+   "place": "Стоянка Талина",
+   "size": 1,
+   "text": "Вепрей в долине столько, что Талину Остроглазу стало опасно ходить на охоту. Он просит проредить стадо.",
+   "type": "solo"
+  },
+  "dun_brew": {
+   "classicXp": 225,
+   "enemies": [],
+   "level": 5,
+   "name": "Жгучая бражка",
+   "place": "Старая Наковальня",
+   "size": 1,
+   "text": "Нори Гордоступ не успевает донести горячую бражку Дарнану Мехорезу в Старую Наковальню. Донеси ее, пока не остыла.",
+   "type": "talk"
+  },
+  "dun_journal": {
+   "classicXp": 560,
+   "enemies": [
+    "dun_griknir",
+    "dun_novice"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 5,
+   "name": "Украденные записи",
+   "place": "Пещера троллей",
+   "size": 1,
+   "text": "Ночью тролли выкрали записи Грелина и унесли их в пещеру. Забрал их громила со странными знаками на лице — Грик'нир Холодный.",
+   "type": "solo"
+  },
+  "dun_mail": {
+   "classicXp": 190,
+   "enemies": [],
+   "level": 3,
+   "name": "Почта Холодной долины",
+   "place": "Стоянка Талина",
+   "size": 1,
+   "text": "Через перевал пришла пачка писем для Талина Остроглаза. Его лагерь — на западе, у замерзшего озера.",
+   "type": "talk"
+  },
+  "dun_mail2": {
+   "classicXp": 270,
+   "enemies": [],
+   "level": 4,
+   "name": "Почта Холодной долины",
+   "place": "Стоянка Грелина",
+   "size": 1,
+   "text": "Одно письмо оказалось не Талину, а Грелину Белобороду. Его лагерь — дальше по дороге, к юго-востоку.",
+   "type": "talk"
+  },
+  "dun_mug": {
+   "classicXp": 450,
+   "enemies": [],
+   "level": 5,
+   "name": "Возвращение кружки",
+   "place": "Стоянка Грелина",
+   "size": 1,
+   "text": "Дарнан согрелся и просит вернуть пустую кружку Нори: кружки на деревьях не растут.",
+   "type": "talk"
+  },
+  "dun_outfitters": {
+   "classicXp": 80,
+   "enemies": [
+    "dun_ywolf",
+    "dun_wolf"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 1,
+   "name": "Дворфские экипировщики",
+   "place": "Южный склон долины",
+   "size": 1,
+   "text": "Стен Крепкорук обещает теплые перчатки, чтобы ты не отморозил пальцы, — в обмен на волчье мясо. Волки бродят к югу от лагеря.",
+   "type": "solo"
+  },
+  "dun_refugee": {
+   "classicXp": 250,
+   "enemies": [],
+   "level": 3,
+   "name": "Беда беженца",
+   "place": "Пещера троллей",
+   "size": 1,
+   "text": "Феликс Ремонтуар бежал из отравленного Гномрегана, а тролли растащили его вещи по своим лагерям. Верни ящик, сундук и ведро с гайками.",
+   "type": "talk",
+   "verb": "Искать"
+  },
+  "dun_senir": {
+   "classicXp": 335,
+   "enemies": [],
+   "level": 5,
+   "name": "Наблюдения Сенира",
+   "place": "Туннель Холодной долины",
+   "size": 1,
+   "text": "Грелин просит отнести донесение его брату Сениру в Каранос. Сначала поговори с горным пехотинцем Талосом у туннеля: внутри полно троггов.",
+   "type": "talk"
+  },
+  "dun_senir2": {
+   "classicXp": 335,
+   "enemies": [],
+   "level": 5,
+   "name": "Наблюдения Сенира",
+   "place": "Каранос",
+   "size": 1,
+   "text": "Талос пропускает тебя через туннель. Дальше — по дороге до самого Караноса, к Сениру Белобороду.",
+   "type": "talk"
+  },
+  "dun_threat": {
+   "classicXp": 170,
+   "enemies": [
+    "dun_trogg",
+    "dun_burly"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 2,
+   "name": "Новая угроза",
+   "place": "Южный склон долины",
+   "size": 1,
+   "text": "Трогги лезут из-под земли по всей округе и уже захватили лагерь на западе долины. Балиру Морозному Молоту не хватает рук, чтобы их отбросить.",
+   "type": "solo"
+  },
+  "dun_whelps": {
+   "classicXp": 355,
+   "enemies": [
+    "dun_whelp",
+    "dun_whelp"
+   ],
+   "enrage": {
+    "after": 130,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 4,
+   "name": "Пещера троллей",
+   "place": "Пещера троллей",
+   "size": 1,
+   "text": "Тролли Мерзлогривов засели в южной пещере. Грелин Белобород считает, что армия не нужна: хватит пары крепких рук.",
+   "type": "solo"
+  },
   "dw_awaiting": {
    "classicXp": 1250,
    "enemies": [],
@@ -5004,7 +5165,7 @@
  "intro": {
   "alterac": "Альтеракские горы. В руинах павшего королевства хозяйничают Синдикат и огры Раздробленного Хребта.",
   "arathi": "Нагорье Арати. Опорный пункт держится у развалин Стромгарда: город делят Синдикат и огры Тяжелого Кулака, в холмах ждут тролли Сухокожих.",
-  "dunmorogh": "Дун Морог. Новые задания пока не добавлены.",
+  "dunmorogh": "Дун Морог, заснеженная земля дворфов и гномов. В Холодной долине из-под земли лезут трогги, а в южной пещере засели тролли Мерзлогривов.",
   "duskwood": "Над Сумеречным лесом не рассеивается мрак. Ночной Дозор охраняет дороги, на Вороньем Холме поднимаются мертвецы, а в южной лощине собираются воргены. Алтея Чернодрев ждёт помощи в Темнолесье.",
   "elwynn": "Армия короля ушла на войну, и лес у стен Штормграда остался почти без защиты. Гноллы грабят фермы, кобольды заняли шахты, а в тенях орудует банда Дефиас. Стража Златоземья просит помощи.",
   "hillsbrad": "Предгорья Хилсбрада. Южнобережье держит берег против мурлоков, наг и Синдиката.",
@@ -5636,8 +5797,8 @@
    "z": "dunmorogh"
   },
   "dun_coldridge": {
-   "lx": -3.4,
-   "ly": -3.2,
+   "lx": 8.2,
+   "ly": 0,
    "name": "Холодная долина",
    "x": 29.9,
    "y": 71.5,
@@ -13311,6 +13472,202 @@
    ],
    "npc": "Командир флота Морской Рог",
    "t": "st_booty"
+  },
+  {
+   "d": "dun_wolves",
+   "e": "dun_coldridge",
+   "englishName": "Dwarven Outfitters",
+   "goals": [
+    {
+     "also": [
+      "dun_wolf"
+     ],
+     "count": 8,
+     "drops": {
+      "dun_wolf": 80,
+      "dun_ywolf": 80
+     },
+     "enemy": "dun_ywolf",
+     "kind": "collect",
+     "label": "Жесткое волчье мясо"
+    }
+   ],
+   "k": "dun_outfitters",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Стен Крепкорук",
+   "t": "dun_coldridge"
+  },
+  {
+   "d": "dun_wolves",
+   "e": "dun_coldridge",
+   "englishName": "A New Threat",
+   "goals": [
+    {
+     "count": 6,
+     "enemy": "dun_trogg",
+     "kind": "kill",
+     "label": "Трогг из племени Каменной Челюсти"
+    },
+    {
+     "count": 6,
+     "enemy": "dun_burly",
+     "kind": "kill",
+     "label": "Сильный трогг из племени Каменной Челюсти"
+    }
+   ],
+   "k": "dun_threat",
+   "minLevel": 1,
+   "need": [
+    "dun_outfitters"
+   ],
+   "npc": "Балир Морозный Молот",
+   "t": "dun_coldridge"
+  },
+  {
+   "d": "dun_valleywest",
+   "e": "dun_valleywest",
+   "englishName": "Coldridge Valley Mail Delivery",
+   "goals": [],
+   "k": "dun_mail",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Стен Крепкорук",
+   "t": "dun_coldridge"
+  },
+  {
+   "d": "dun_grelin",
+   "e": "dun_grelin",
+   "englishName": "Coldridge Valley Mail Delivery",
+   "goals": [],
+   "k": "dun_mail2",
+   "minLevel": 1,
+   "need": [
+    "dun_mail"
+   ],
+   "npc": "Талин Остроглаз",
+   "t": "dun_valleywest"
+  },
+  {
+   "d": "dun_valleywest",
+   "e": "dun_valleywest",
+   "englishName": "The Boar Hunter",
+   "goals": [
+    {
+     "count": 12,
+     "enemy": "dun_boar",
+     "kind": "kill",
+     "label": "Малый скальный вепрь"
+    }
+   ],
+   "k": "dun_boarhunt",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Талин Остроглаз",
+   "t": "dun_valleywest"
+  },
+  {
+   "d": "dun_trollcave",
+   "e": "dun_anvilmar",
+   "englishName": "A Refugee's Quandary",
+   "gather": {
+    "count": 3,
+    "originalCount": 3
+   },
+   "goals": [],
+   "k": "dun_refugee",
+   "minLevel": 3,
+   "need": [],
+   "npc": "Феликс Ремонтуар",
+   "t": "dun_anvilmar"
+  },
+  {
+   "d": "dun_trollcave",
+   "e": "dun_grelin",
+   "englishName": "The Troll Cave",
+   "goals": [
+    {
+     "count": 14,
+     "enemy": "dun_whelp",
+     "kind": "kill",
+     "label": "Тролль-подросток из племени Мерзлогривов"
+    }
+   ],
+   "k": "dun_whelps",
+   "minLevel": 1,
+   "need": [],
+   "npc": "Грелин Белобород",
+   "t": "dun_grelin"
+  },
+  {
+   "d": "dun_trollcave",
+   "e": "dun_grelin",
+   "englishName": "The Stolen Journal",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "dun_griknir",
+     "kind": "collect",
+     "label": "Записи Грелина Белоборода"
+    }
+   ],
+   "k": "dun_journal",
+   "minLevel": 1,
+   "need": [
+    "dun_whelps"
+   ],
+   "npc": "Грелин Белобород",
+   "t": "dun_grelin"
+  },
+  {
+   "d": "dun_pass",
+   "e": "dun_pass",
+   "englishName": "Senir's Observations",
+   "goals": [],
+   "k": "dun_senir",
+   "minLevel": 1,
+   "need": [
+    "dun_journal"
+   ],
+   "npc": "Грелин Белобород",
+   "t": "dun_grelin"
+  },
+  {
+   "d": "dun_kharanos",
+   "e": "dun_kharanos",
+   "englishName": "Senir's Observations",
+   "goals": [],
+   "k": "dun_senir2",
+   "minLevel": 1,
+   "need": [
+    "dun_senir"
+   ],
+   "npc": "Горный пехотинец Талос",
+   "t": "dun_pass"
+  },
+  {
+   "d": "dun_anvilmar",
+   "e": "dun_anvilmar",
+   "englishName": "Scalding Mornbrew Delivery",
+   "goals": [],
+   "k": "dun_brew",
+   "minLevel": 4,
+   "need": [],
+   "npc": "Нори Гордоступ",
+   "t": "dun_grelin"
+  },
+  {
+   "d": "dun_grelin",
+   "e": "dun_grelin",
+   "englishName": "Bring Back the Mug",
+   "goals": [],
+   "k": "dun_mug",
+   "minLevel": 4,
+   "need": [
+    "dun_brew"
+   ],
+   "npc": "Дарнан Мехорез",
+   "t": "dun_anvilmar"
   }
  ],
  "roads": [
@@ -17455,6 +17812,28 @@
    "name": "Дун Морог",
    "short": "Дун Морог",
    "side": "alliance",
+   "training": {
+    "at": "dun_coldridge",
+    "npc": "Стен Крепкорук",
+    "quests": {
+     "tutorial_hire": {
+      "name": "Нужен напарник",
+      "text": "Одному дальше опасно. Найми первого спутника прямо здесь, в лагере, бесплатно. Это гарантированный наём, не случайный призыв.",
+      "verb": "Нанять спутника"
+     },
+     "tutorial_party": {},
+     "tutorial_team": {
+      "text": "Проведи бой вместе с первым спутником. После тренировки доступны обычные приключения Холодной долины."
+     },
+     "tutorial_train": {
+      "text": "Проверь силы на учебном манекене в лагере Холодной долины. Герой атакует автоматически; при нехватке ресурса остаётся бесплатная автоатака."
+     }
+    },
+    "races": [
+     "dwarf",
+     "gnome"
+    ]
+   },
    "wm": [
     38,
     49.5
@@ -17523,6 +17902,22 @@
    "name": "Лок Модан",
    "short": "Лок Модан",
    "side": "alliance",
+   "training": {
+    "at": "lm_thelsamar",
+    "npc": "Горный пехотинец Кэдрелл",
+    "quests": {
+     "tutorial_hire": {
+      "text": "Одному дальше опасно. Загляни в таверну Телсамара и бесплатно найми первого спутника. Это гарантированный наём, не случайный призыв."
+     },
+     "tutorial_party": {},
+     "tutorial_team": {
+      "text": "Проведи бой вместе с первым спутником. После тренировки доступны обычные приключения Лок Модана."
+     },
+     "tutorial_train": {
+      "text": "Проверь силы на учебном манекене в Телсамаре. Герой атакует автоматически; при нехватке ресурса остаётся бесплатная автоатака."
+     }
+    }
+   },
    "wm": [
     66,
     54.9

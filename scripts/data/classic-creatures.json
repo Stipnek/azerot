@@ -1198,6 +1198,42 @@
   "zzarcVul": {
    "entry": 300,
    "basis": "named"
+  },
+  "dun_ywolf": {
+   "entry": 705,
+   "basis": "name"
+  },
+  "dun_wolf": {
+   "entry": 704,
+   "basis": "name"
+  },
+  "dun_trogg": {
+   "entry": 707,
+   "basis": "quest",
+   "quest": 170
+  },
+  "dun_burly": {
+   "entry": 724,
+   "basis": "quest",
+   "quest": 170
+  },
+  "dun_boar": {
+   "entry": 708,
+   "basis": "quest",
+   "quest": 183
+  },
+  "dun_whelp": {
+   "entry": 706,
+   "basis": "quest",
+   "quest": 182
+  },
+  "dun_novice": {
+   "entry": 946,
+   "basis": "name-en"
+  },
+  "dun_griknir": {
+   "entry": 808,
+   "basis": "named"
   }
  },
  "unmapped": {

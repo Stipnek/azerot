@@ -10,6 +10,23 @@
      QUEST_DATA in 020-quest-gear-inventory.js), in its order. There is no other quest source in game code;
      scripts/test_world_content_snapshot.py guards the result. */
   const QUESTS = QUEST_DATA.order.map(function (k) { const d = QUEST_DATA.quests[k]; return Object.assign({ k: k }, JSON.parse(JSON.stringify(d.quest)), { need: d.need.slice(), minLevel: d.minLevel }); });
+  /* Training (quest.tutorial) is its own kind of quest: one set for the hero, met in every zone with map.training (owner 2026-12-24), in Goldshire
+     for the zones without one; done once, it is gone everywhere. map.training.races: new heroes of these races begin there, the others in Goldshire. */
+  const START_AT = 'goldshire', TRAINING_HOME = {};
+  function heroStart(race) {
+    const z = Object.keys(ZONES).find(function (k) { const t = ZONES[k].training; return t && (t.races || []).indexOf(race) !== -1; }), at = z ? ZONES[z].training.at : START_AT;
+    return { zone: PLACES[at].z, at: at, pos: spot(at), intro: { [PLACES[at].z]: 1 } };
+  }
+  /* The training quests stand in the hero's zone: called when the hero enters the world and crosses into another zone. */
+  function placeTraining() {
+    const t = ZONES[heroZone()].training;
+    QUESTS.forEach(function (q) {
+      if (!q.tutorial) return;
+      const e = B.ENCOUNTERS[q.k], home = TRAINING_HOME[q.k] = TRAINING_HOME[q.k] || { quest: { t: q.t, d: q.d, e: q.e, npc: q.npc }, enc: { name: e.name, place: e.place, text: e.text, verb: e.verb } };
+      Object.assign(q, home.quest, t ? { t: t.at, d: t.at, e: t.at, npc: t.npc } : {});
+      Object.assign(e, home.enc, t ? Object.assign({ place: PLACES[t.at].name }, t.quests[q.k]) : {});
+    });
+  }
   function qDoneFor(c,k){return c.q&&c.q[k]===3;}
   function fixHeroPlace(c){if(!c)return;if(!ZONES[c.zone]||(c.at&&!PLACES[c.at])){c.zone='elwynn';c.at='goldshire';c.pos=spot('goldshire');}c.onboarding=!!c.onboarding;return c;}
   function tutorialHire(){

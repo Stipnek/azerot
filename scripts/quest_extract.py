@@ -39,6 +39,7 @@ ZONES = {
     'hillsbrad': ('Hillsbrad Foothills', 'Hillsbrad Foothills quests'),
     'alterac': ('Alterac Mountains', 'Alterac Mountains quests'),
     'loch-modan': ('Loch Modan', 'Loch Modan quests'),
+    'dun-morogh': ('Dun Morogh', 'Dun Morogh (Classic) quests'),
     'arathi': ('Arathi Highlands', 'Arathi Highlands quests'),
     'stranglethorn': ('Stranglethorn Vale', 'Stranglethorn Vale quests'),
 }

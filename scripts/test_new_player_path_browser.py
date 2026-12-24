@@ -11,7 +11,8 @@ from playwright.sync_api import sync_playwright
 from lib_journal import pick_quest
 
 CLASSES = ['warrior', 'paladin', 'druid', 'hunter', 'rogue', 'priest', 'mage', 'warlock']
-RACE = {'druid': 'nelf', 'hunter': 'dwarf'}
+RACE = {'druid': 'nelf', 'hunter': 'dwarf', 'warlock': 'gnome'}
+COLDRIDGE = {'dwarf', 'gnome'}  # new heroes of these races begin in Coldridge Valley (map.training of src/quests/zones/dun-morogh.json), the others in Goldshire
 CASTERS = {'mage', 'priest', 'warlock', 'druid'}
 OUT = Path('test-results/new-player-path')
 STEP = {}
@@ -171,6 +172,20 @@ def flow(c, cls, folder):
     pg.locator('#cr-name').fill('Новичок'); pg.locator('#cr-go').click()
     pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
     check_text(pg, cls, 'map')
+    cold = RACE.get(cls, 'human') in COLDRIDGE
+    if cold:  # the training stands in the zone the hero is in: also in Goldshire (a dwarf of an older save) and in Thelsamar
+        edit = '''(p)=>{for(const k of Object.keys(localStorage)){let v;try{v=JSON.parse(localStorage.getItem(k));}catch(e){continue;}if(!v||!v.chars||!v.chars[0])continue;
+          const h=v.chars[0],now=[h.zone,h.at];h.zone=p[0];h.at=p[1];h.pos=null;h.intro={elwynn:1,dunmorogh:1,lochmodan:1};localStorage.setItem(k,JSON.stringify(v));return now;}}'''
+        for n, (zone, at, place) in enumerate((('elwynn', 'goldshire', 'Златоземье'), ('lochmodan', 'lm_thelsamar', 'Телсамар'), ('dunmorogh', 'dun_coldridge', 'Холодная долина'))):
+            made = pg.evaluate(edit, [zone, at])
+            if not n and made != ['dunmorogh', 'dun_coldridge']:
+                failures.append('%s: a new hero begins at %s' % (cls, made))
+            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
+            if pg.locator('#jl .jgh').first.text_content() != 'Обучение':
+                failures.append('%s: no «Обучение» in the journal at %s' % (cls, place))
+            quest(pg, 'tutorial_train')
+            if place not in pg.locator('#jd').inner_text():
+                failures.append('%s: the training is not at %s' % (cls, place))
     # first training
     STEP['now'] = 'first training quest'
     quest(pg, 'tutorial_train'); pg.locator('#q-take').click(); pg.locator('#q-fight').click()
@@ -192,9 +207,12 @@ def flow(c, cls, folder):
     fight(pg, cls, 'team training')
     if pg.locator('#q-turn').count() and pg.locator('#q-turn').is_visible():
         pick_reward(pg); pg.locator('#q-turn').click(); pg.wait_for_timeout(800)
+    left = pg.evaluate("[...document.querySelectorAll('#jl .jgh')].filter(e=>e.textContent==='Обучение').length + document.querySelectorAll('[data-q^=tutorial]').length")
+    if left:
+        failures.append('%s: the training is still in the journal or on the map after it is done' % cls)
     # polygon (training dummy, 30 turns): result panel instead of the battle result
     # first world quests at level 1; Classic order since 2026-12-10 (quest machine): A Threat Within and Eagan (talk) open Wolves and Kobolds
-    for qid in ('threat', 'ef_eagan', 'wolves', 'kobold_camp'):
+    for qid in (('dun_mail', 'dun_mail2', 'dun_outfitters') if cold else ('threat', 'ef_eagan', 'wolves', 'kobold_camp')):
         STEP['now'] = 'quest ' + qid
         done = False
         for n in range(16):  # a Classic goal of 10 met one enemy at a time is 10 fights, plus take, walk and turn in
@@ -212,13 +230,14 @@ def flow(c, cls, folder):
         if not done:
             pg.screenshot(path=str(folder / ('quest-' + qid + '.png')))
             failures.append('%s / %s: quest not completed within its fights' % (cls, qid))
-    STEP['now'] = 'polygon'
-    open_polygon(pg, cls, 'polygon walk')
-    pg.locator('#poly-go').click()
-    pg.locator('[data-speed="8"]').click()
-    pg.get_by_text('Полигон: итоги').wait_for(state='visible', timeout=60000)
-    check_text(pg, cls, 'polygon result'); pg.screenshot(path=str(folder / 'polygon.png'))
-    pg.get_by_role('button', name='На карту').click(); pg.wait_for_timeout(500)
+    if not cold:  # the polygon stands in Elwynn
+        STEP['now'] = 'polygon'
+        open_polygon(pg, cls, 'polygon walk')
+        pg.locator('#poly-go').click()
+        pg.locator('[data-speed="8"]').click()
+        pg.get_by_text('Полигон: итоги').wait_for(state='visible', timeout=60000)
+        check_text(pg, cls, 'polygon result'); pg.screenshot(path=str(folder / 'polygon.png'))
+        pg.get_by_role('button', name='На карту').click(); pg.wait_for_timeout(500)
     STEP['now'] = 'hero tab'
     pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(500)
     no_spec_badge(pg, cls, 'hero tab'); check_text(pg, cls, 'hero tab')
@@ -241,7 +260,7 @@ def flow(c, cls, folder):
     # level 10 (step 3b, owner 2026-12-03): the player picks the specialization in a window; same save, level raised by a synthetic edit
     STEP['now'] = 'level 10'
     pg.evaluate('''()=>{for(const k of Object.keys(localStorage)){let v;try{v=JSON.parse(localStorage.getItem(k));}catch(e){continue;}
-      if(!v||!v.chars||!v.chars[0])continue;const h=v.chars[0];h.level=10;h.hxp={...h.hxp,me:Battle.xpAt(10)};localStorage.setItem(k,JSON.stringify(v));}}''')
+      if(!v||!v.chars||!v.chars[0])continue;const h=v.chars[0];h.level=10;h.hxp={...h.hxp,me:Battle.xpAt(10)};if(h.zone==='dunmorogh'){h.zone='elwynn';h.at='goldshire';h.pos=null;}localStorage.setItem(k,JSON.stringify(v));}}''')
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="hero"]').wait_for(state='visible', timeout=30000)
     pick = pg.locator('#az-specpick [data-spec-first]')
     try:

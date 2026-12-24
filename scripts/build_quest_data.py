@@ -60,6 +60,7 @@ QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop',
 QUEST_ACTIONS = {'tavern', 'party'}
 ENC_KEYS = {'name', 'place', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
 PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: tavern or poly) are optional
+TRAINING_KEYS = {'at', 'npc', 'quests'}  # map.training (optional): the training quests (quest.tutorial) are met at this place too; quests: quest -> name, text, verb as they read there; races (optional): new heroes of these races begin here
 MAP_KEYS = ['key', 'name', 'short', 'entry', 'lv', 'side', 'wm', 'intro']  # a zone: game key, names, entry place, level range, whose land it is in Classic (alliance, horde, contested), world-map pin, text on first entry
 GATHER_KEYS = {'item', 'name', 'short', 'icon', 'count', 'originalCount', 'nodes'}
 GATHER_MSG = {'accept', 'pick', 'arrive', 'stop', 'pend', 'busy', 'saveFail', 'bring', 'inBag', 'won', 'ambush', 'lPend', 'lBusy', 'lTake',
@@ -161,10 +162,14 @@ def check(zones, snaps, new=False):
                 errors.append(f'{z}: {g["k"]}: no numbers of Classic quest {g["classic"]} (scripts/quest_numbers.py)')
             game[g['k']] = dict(g, zone=z)
         m = zones[z].get('map')
-        if not isinstance(m, dict) or list(m) != MAP_KEYS or not isinstance(m['wm'], list) or len(m['wm']) != 2:
+        if not isinstance(m, dict) or [k for k in m if k != 'training'] != MAP_KEYS or not isinstance(m['wm'], list) or len(m['wm']) != 2:
             errors.append(f'{z}: map needs exactly {MAP_KEYS} in this order, wm [x, y]')
         elif m['entry'] not in zones[z]['places']:
             errors.append(f'{z}: map entry {m["entry"]} is not a place of this zone')
+        st = m.get('training') if isinstance(m, dict) else None
+        if st is not None and (not TRAINING_KEYS <= set(st) <= TRAINING_KEYS | {'races'} or st['at'] not in zones[z]['places'] or set(st['quests']) != {g['k'] for x in ZONES for g in zones[x]['game'] if g['quest'].get('tutorial')}
+                               or any(set(t) - {'name', 'text', 'verb'} for t in st['quests'].values())):
+            errors.append(f'{z}: map training needs {sorted(TRAINING_KEYS)} (and optional races), a place of this zone and every training quest (name, text, verb)')
         for k, p in zones[z]['places'].items():
             if isinstance(m, dict) and p.get('z') != m.get('key'):
                 errors.append(f'{z}: place {k}: z must be the zone key {m.get("key")}')

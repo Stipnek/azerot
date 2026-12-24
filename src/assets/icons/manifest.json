@@ -566,6 +566,14 @@
    "bytes": 2186,
    "sha256": "0b42926de647c341c7908dc7b17e8765a186d157b69a2ef76c66953165540ecf"
   },
+  "creature_606": {
+   "bytes": 2095,
+   "sha256": "c3a6c6257266396989a73942f175979a29e884249e344105f00abecbf9626961"
+  },
+  "creature_611": {
+   "bytes": 2134,
+   "sha256": "5150404fc480132995ca51e54f14c5a16f91e37b6ec5b401d1c66b4e32344afa"
+  },
   "creature_721": {
    "bytes": 2160,
    "sha256": "829467247b1a308ddf974da24d6cc87d0818e11b04d6eaa4c90c815b46e89640"
@@ -2618,6 +2626,10 @@
    "bytes": 1811,
    "sha256": "a0f9046c79f098c6a322d267aae70c7c58c9749caa6ac6a3a080a7310369e88a"
   },
+  "inv_misc_pelt_bear_02": {
+   "bytes": 1843,
+   "sha256": "35ef6a90b78a125b590f70afef4eef77863d3caddf3cd82ac28d74785d810642"
+  },
   "inv_misc_pelt_bear_03": {
    "bytes": 1722,
    "sha256": "afbf331c148296dc35ccb46ea670d65d96341682ad116f3c1f0d6a8b8c9724e7"
@@ -3237,6 +3249,10 @@
   "inv_staff_10": {
    "bytes": 1620,
    "sha256": "f2975474c36679512472716a9b970ea5d11b3654d3c99077d6abbbe2ce534c50"
+  },
+  "inv_staff_11": {
+   "bytes": 1690,
+   "sha256": "dda81c243d642098b7fb65e5d2e2d5e6feb4c4bf544d3bd69476b787806d2b57"
   },
   "inv_staff_13": {
    "bytes": 1949,
@@ -4441,6 +4457,10 @@
   "spell_nature_tranquility": {
    "bytes": 1307,
    "sha256": "d57de757544a64e8f34e58cfdf95e88bab2e76cf1cb1b238a44d0c62091adca5"
+  },
+  "spell_nature_undyingstrength": {
+   "bytes": 2121,
+   "sha256": "0739e542e59e26ab15bfddcb1e1841165b42d7b854b9722487346eede3124220"
   },
   "spell_nature_unyeildingstamina": {
    "bytes": 2044,
