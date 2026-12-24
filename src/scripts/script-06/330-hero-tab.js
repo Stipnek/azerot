@@ -122,7 +122,7 @@
       + '.tw-foot{position:absolute;left:26px;top:413px;width:230px;height:14px;margin:0;overflow:hidden;white-space:nowrap;text-align:center;font:11px/14px var(--ui-text);color:#ffd100;text-shadow:1px 1px #000}' /* PLAY-08: centred in the frame's bottom bar (x 25-256, y 412-427 of frame.png) */
       + '.tw-portrait{position:absolute;left:9px;top:8px;width:56px;height:56px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;background:#000}.tw-portrait img,.tw-portrait svg{width:100%;height:100%;object-fit:cover}'
       + '.tw-portrait .az-badge{--az-size:56px!important;width:56px!important;height:56px!important;transform:none!important;margin:0!important}.tw-portrait .az-class-face{inset:0!important;border:0!important;box-shadow:none!important}.tw-portrait .az-spec-face{display:none!important}.tw-portrait .az-icon-fallback{font-size:20px}' /* PLAY-08: the class portrait fills the frame circle (centre 37,36, diameter 56 in frame.png) */
-      + '.tw-x{left:300px;right:auto;top:1px;background-position:calc(50% + 5px) 50%}'
+      + '.tw-x{left:290px;right:auto;top:1px;background-position:calc(50% + 9px) 50%}'
       + '.tw-side{display:flex;flex-direction:column;gap:8px;width:min(340px,100%)}.tw-col .tw-side{width:min(384px,100%)}'
       + '.tw-tabs,.tw-bar{display:flex;gap:6px}.tw-tabs button,.tw-bar button{flex:1}'
       + ''
