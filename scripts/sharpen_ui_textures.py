@@ -2,7 +2,8 @@
 slots are 1x pictures, a phone shows them at 3x, so their edges were stairs. Same tool and same mix as the zone maps
 (scripts/sharpen_zone_maps.py): Real-ESRGAN x4plus, brought to x3 and blended 50/50 with the original; transparency is only stretched.
 
-Inputs: every texture of FILES in scripts/build_elite_frame.py (src/assets/ui) and the talent window art (src/assets/talents), except KEEP.
+Inputs: every texture of FILES in scripts/build_elite_frame.py (src/assets/ui) except KEEP, the talent window art (src/assets/talents) and
+the icons drawn as portraits (portraits() in scripts/icon_assets.py, src/assets/icons).
 Output: <folder>/sharp/<name>.webp, exactly 3x its source. The originals stay: they are the source and the proof of 1.12. A frame of four
 quarters is put together first and cut after, so no seam appears. After a run: build_elite_frame.py and build_talent_window.py.
 Slices of `border-image` count pixels of the picture: in the styles they are 3x the 1.12 numbers.
@@ -18,6 +19,7 @@ from PIL import Image
 from spandrel import ModelLoader
 
 from build_elite_frame import FILES, KEEP, UI
+from icon_assets import DIR as ICONS, portraits
 from sharpen_zone_maps import MIX, SCALE, upscale
 
 TALENTS = UI.parent / 'talents'
@@ -69,7 +71,7 @@ def main():
         whole = sharpen(model, whole)
         for name, im, (x, y) in zip(four, parts, spots):
             save(whole.crop((x * SCALE, y * SCALE, (x + im.width) * SCALE, (y + im.height) * SCALE)), UI, name)
-    singles = [(UI, f) for f in dict.fromkeys(FILES.values()) if f not in KEEP] + [(TALENTS, 'frame.png'), (TALENTS, 'rank.png')]
+    singles = [(UI, f) for f in dict.fromkeys(FILES.values()) if f not in KEEP] + [(TALENTS, 'frame.png'), (TALENTS, 'rank.png')] + [(ICONS, n + '.jpg') for n in portraits()]
     for folder, file in singles:
         name = Path(file).stem
         if name in quarters or a.names and name not in a.names:

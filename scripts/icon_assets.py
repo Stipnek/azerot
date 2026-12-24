@@ -9,6 +9,8 @@ The build (scripts/build_game.py) calls vendor() on the assembled HTML:
   3. the build fails if a Wowhead icon URL is left or a literal URL has no vendored file.
 Add a new icon: python3 scripts/icon_assets.py --fetch <name> ... (needs network), commit the .jpg and the manifest.
 No access to Wowhead: --texture <File_Name> ... takes the same picture from the client textures (Gethe/wow-ui-textures, `classic`).
+Portraits (classes, enemies, the coin of the merchant) are drawn far larger than 56 pixels: the game gets their 3x copies from sharp/
+(scripts/sharpen_ui_textures.py, owner 2026-12-24).
 A creature without an icon in WoW: --portrait <display id> cuts creature_<id>.jpg from Wowhead's picture of its model."""
 import base64
 import hashlib
@@ -16,6 +18,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+from build_elite_frame import sharp
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / 'src' / 'assets' / 'icons'
@@ -28,12 +32,22 @@ ROOTVAR = re.compile(rb"AZ_ICON_ROOT\s*\+\s*([A-Za-z_$][\w$]*)\s*\+\s*'\.jpg")
 ROOTDEF = b"const AZ_ICON_ROOT = 'https://wow.zamimg.com/images/wow/icons/large/';"
 
 
-def uri(name, cache={}):
+def portraits():
+    """Icons shown as a round portrait: every class, every enemy of ENEMY_WOW_ICON, the coin."""
+    text = (ROOT / 'src/scripts/script-06/100-icons-registry.js').read_text(encoding='utf-8')
+    table = text[text.index('const ENEMY_WOW_ICON = {'):]
+    enemies = re.findall(r":\s*'([a-z0-9_]+)'", table[:table.index('\n  };')])
+    return sorted({p.stem for p in DIR.glob('classicon_*.jpg')} | set(enemies) | set(re.findall(r"coins: '([a-z0-9_]+)'", text)))
+
+
+def uri(name, portrait=portraits(), cache={}):
     if name not in cache:
         path = DIR / (name + '.jpg')
         if not path.is_file():
             raise SystemExit('Icon not vendored: %s (run python3 scripts/icon_assets.py --fetch %s)' % (name, name))
-        cache[name] = 'data:image/jpeg;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+        if name in portrait:
+            path = sharp(path)
+        cache[name] = 'data:image/' + ('webp' if path.suffix == '.webp' else 'jpeg') + ';base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
     return cache[name]
 
 

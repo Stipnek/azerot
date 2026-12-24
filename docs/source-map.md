@@ -32,7 +32,7 @@
 | Мобильная вёрстка, клавиатура, имена героев | `script-15` (`mobile-`, `heroNameFor`) |
 | Кнопки услуг на карте (таверна, полигон) | `script-17` |
 | Выбор спутника в отряд, его сумка | классы `compbag-` (`script-06/120-candidate-picker.js`, стили) |
-| Иконки | `script-04` (`az-asset-manifest`), `script-06/100-icons-registry.js` |
+| Иконки | `script-04` (`az-asset-manifest`), `script-06/100-icons-registry.js`; картинки `src/assets/icons` (`scripts/icon_assets.py`), портреты классов и врагов — резкие копии `src/assets/icons/sharp` |
 
 ---
 

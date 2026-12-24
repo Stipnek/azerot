@@ -10,5 +10,8 @@ does not load icons from Wowhead at runtime (owner, 2026-11-28). `manifest.json`
 (64x64, [Gethe/wow-ui-textures](https://github.com/Gethe/wow-ui-textures), branch `classic`): the middle 56x56, as on Wowhead. The talent
 window shows the icons of this folder.
 
+`sharp/<name>.webp` — 3x copies of the icons drawn as portraits (classes, enemies, the coin): Real-ESRGAN mixed 50/50 with the original
+(`scripts/sharpen_ui_textures.py`, owner 2026-12-24).
+
 `creature_<display id>.jpg` (troggs have no icon in WoW): the head cut from Wowhead's picture of the creature's model,
 `https://wow.zamimg.com/modelviewer/live/webthumbs/npc/<id mod 256>/<id>.webp`, 2026-12-24 (`icon_assets.py --portrait`).

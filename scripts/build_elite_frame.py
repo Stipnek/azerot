@@ -54,6 +54,11 @@ def size(data):
         return int.from_bytes(data[24:27], 'little') + 1, int.from_bytes(data[27:30], 'little') + 1
     if data[12:16] == b'VP8 ':
         return int.from_bytes(data[26:28], 'little') & 0x3fff, int.from_bytes(data[28:30], 'little') & 0x3fff
+    at = 2
+    while data[:2] == b'\xff\xd8':  # JPEG: the size is in the frame header
+        if data[at + 1] in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(data[at + 7:at + 9], 'big'), int.from_bytes(data[at + 5:at + 7], 'big')
+        at += 2 + int.from_bytes(data[at + 2:at + 4], 'big')
     raise SystemExit('Unknown picture format')
 
 

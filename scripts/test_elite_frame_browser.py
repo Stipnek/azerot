@@ -45,7 +45,7 @@ with sync_playwright() as p:
             por:img?img.src.slice(0,22):'',dx:(b.left+b.width/2-(f.left+f.width*202.5/256))/f.width*256,dy:(b.top+b.height/2-(f.top+f.height*65.8/128))/f.height*128}}''')
         assert t['hp'].startswith('url("data:image/png') and t['hpc']=='rgb(0, 255, 0)' and t['blend'].startswith('multiply'), ('UI-StatusBar tinted green', t)
         assert t['nm'].startswith('url("data:image/png') and t['tok'].startswith('url("data:image/png'), t
-        assert t['por'].startswith('data:image/jpeg'), ('Goldtooth portrait is a WoW icon', t)
+        assert t['por'].startswith('data:image/webp'), ('Goldtooth portrait is a WoW icon', t)
         assert abs(t['dx'])<1.5 and abs(t['dy'])<1.5, ('level box centred on the orb (texture px)', t)
         pg.evaluate("()=>window.__bs('db4')")
         pg.wait_for_function("()=>document.getElementById('bn-n').textContent==='Подручный из Братства Справедливости'", timeout=30000)  # db4 leader since STAT-01 Э3 step 2 (Defias Henchman 594)
