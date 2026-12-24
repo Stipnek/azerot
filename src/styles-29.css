@@ -227,8 +227,12 @@ button.pt-model{width:100%;font:inherit;color:inherit;cursor:pointer;padding:0}
 .az-sum-meter .bd{font-size:14px}.az-sum-meter .bd .brow{font-size:14px}
 
 /* Notices (step 3 sector 7): «Новое умение» after «Новый уровень» — centred, WoW icon, «В книгу»; new tiles glow in the book. */
-#az-newskill{position:fixed;inset:0;z-index:91;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
-#az-newskill[hidden]{display:none}
+#az-newskill,#az-hardcore{position:fixed;inset:0;z-index:91;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
+#az-newskill[hidden],#az-hardcore[hidden]{display:none}
+#az-hardcore .az-ns-in p{margin:0 0 12px}
+#az-hardcore .az-ns-in .az-ns-note{font-size:14px;color:#d8c7a0}
+#az-hardcore .row{display:flex;gap:8px}
+#az-hardcore .az-ns-book{flex:1;justify-content:center;padding:4px 8px}
 .az-ns-in{position:relative;min-width:240px;max-width:340px;padding:18px 20px 16px;border-radius:10px;text-align:center;color:#fff;background:radial-gradient(ellipse at top,#3a2a12,#140d06 75%);border:2px solid #c9a24f;box-shadow:0 0 0 1px #000,0 0 24px rgba(255,200,60,.35),0 8px 30px #000;animation:aznsin .35s ease-out}
 .az-ns-t{font-size:20px;font-weight:800;letter-spacing:.03em;color:#ffd75e;text-shadow:0 0 10px rgba(255,200,60,.7),0 2px 0 #5a3b00;margin-bottom:10px}
 .az-ns-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}

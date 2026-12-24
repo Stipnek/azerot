@@ -69,7 +69,7 @@ def run(browser, label, viewport):
                 items:{1433:1,1427:1},gear:{},starterKit:1,money:0,q:{},zone:'elwynn',at:'goldshire',
                 intro:{elwynn:1},onboarding:false,tav:{st:0,coll:{}}};
             localStorage.setItem('azeroth-ab-setup-v5',normal);
-            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,sound:false,compAll:false}));
+            localStorage.setItem(key,JSON.stringify({chars:[hero],cur:hero.id,hardcoreTold:true,sound:false,compAll:false}));
         }""", {'key': KEY, 'normal': NORMAL})
         page.reload(wait_until='domcontentloaded')
         enter()

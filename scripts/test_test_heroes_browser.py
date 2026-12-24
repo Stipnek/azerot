@@ -24,7 +24,7 @@ try:
             pg = b.new_context(viewport=vp, device_scale_factor=1).new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL, wait_until='load', timeout=180000)
-            pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false}))}", {'k': KEY, 'h': hero})
+            pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="more"]').click()
             btns = pg.locator('#az-test-heroes [data-test-hero]')

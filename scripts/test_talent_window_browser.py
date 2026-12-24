@@ -11,7 +11,7 @@ hero = {'id': 'tw-hero', 'talentsV': 2, 'name': 'Проверка', 'race': 'hum
         'tav': {'st': 0, 'coll': {}}, 'q': q, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': True, 'intro': {'elwynn': 1},
         'items': {}, 'gear': {}, 'money': 0, 'xpCurve': 2, 'armsTalents': {'imprend': 3, 'deflection': 5, 'impthunder': 3, 'deepwounds': 3, 'ihs': 2}}
 other = dict(hero, id='tw-other', name='Второй', armsTalents={'imprend': 1})
-saved = {'chars': [hero, other], 'cur': hero['id'], 'compAll': False, 'allQ': False, 'sound': False}
+saved = {'chars': [hero, other], 'cur': hero['id'], 'hardcoreTold': True, 'compAll': False, 'allQ': False, 'sound': False}
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = 'http://127.0.0.1:%d/?testspeed=256' % srv.server_port  # заставка входа в мир и бои на тестовой скорости (script-06/230)
@@ -74,7 +74,7 @@ try:
         c = b.new_context(viewport={'width': 1280, 'height': 800}); pg = c.new_page(); errors = []
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(url, wait_until='load', timeout=90000)
-        pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-ab-setup-v5', 'v': json.dumps({'chars': [prot], 'cur': 'tw-prot', 'compAll': False, 'sound': False}, ensure_ascii=False)})
+        pg.evaluate('(d)=>{localStorage.clear();localStorage.setItem(d.k,d.v)}', {'k': 'azeroth-ab-setup-v5', 'v': json.dumps({'chars': [prot], 'cur': 'tw-prot', 'hardcoreTold': True, 'compAll': False, 'sound': False}, ensure_ascii=False)})
         pg.reload(wait_until='load'); enter(pg)
         pg.locator('#bnav [data-tab="book"]').click(); pg.locator('#w-book [data-book-tab="talents"]').click(); pg.locator('#w-book [data-tw-launch] [data-tree-view]').click()  # owner 2026-12-02: talents live in «Умения» (and «Отряд»), not «Герой»; pg.locator('dialog.az-talents[open]').wait_for()
         assert pg.locator('.tw-title').inner_text() == 'Защита', 'launcher opens the current spec tree'

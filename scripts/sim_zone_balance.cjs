@@ -3,14 +3,14 @@
 // Run: node scripts/sim_zone_balance.cjs [N=12] [--cls warrior,mage] [--ahead 0] [--arrive] [--json out.json]   (one process per class keeps it under a minute)
 // Hero: in the reference gear of the level (scripts/lib_reference_gear.cjs: quest rewards, the vendor within the purse; no enemy drops),
 //   the companion talent line, hunter with a wolf, warlock with an imp. Level: the quest's own (--ahead adds levels; --arrive takes the hero's real level when the quest opens on the route).
-// Solo goal quests start with 1-3 enemies, as the game does (prepareQuestEnemies): the seeds take 1, 2, 3 in turn, `by` keeps them apart.
+// Solo goal quests start with 1-2 enemies, as the game does (soloPack), with --hardcore 1-3: the seeds take 1, 2 (, 3) in turn, `by` keeps them apart.
 //   «Пулл», ambushes and what is left of the hero after the previous fight are not modelled: every fight starts at full health.
 // Group quests: a party of the quest's size with a tank and a healer, common companions of the hero's level.
 // The route line: the hero's level on arrival in each quest (lowest quest first, Classic XP for kills and quests, no ambushes; extra kills only when no quest is open: `ground`).
 // Seeds: s*7919+13.
 const B = require('./lib_engine_load.cjs')(), lib = require('./lib_reference_gear.cjs'), G = require('./fixtures/quest-graph.json');
 const args = process.argv.slice(2), opt = (k, d) => args.includes(k) ? args[args.indexOf(k) + 1] : d;
-const N = +(args[0] && /^\d+$/.test(args[0]) ? args[0] : 12), AHEAD = +opt('--ahead', 0), GUARD = 20000, S10 = B.specTalents.CONFIG.specLevel;
+const N = +(args[0] && /^\d+$/.test(args[0]) ? args[0] : 12), AHEAD = +opt('--ahead', 0), GUARD = 20000, SOLO_PACK = args.includes('--hardcore') ? 3 : 2, S10 = B.specTalents.CONFIG.specLevel;
 const GEAR = lib(B), DUNGEON_GEAR = lib(B, { dungeons: true });
 const RACE = { druid: 'nelf', hunter: 'dwarf' }, PET = { hunter: 'wolf', warlock: 'imp' };
 const CLS = opt('--cls', Object.keys(B.CLASSES).join()).split(',');
@@ -66,7 +66,7 @@ for (const cls of CLS) for (const spec of Object.keys(B.CLASSES[cls].specs)) {
     if (L < S10 && spec !== B.CLASSES[cls].def) continue;
     const mates = party(cls, spec, L, e.size, GEAR), by = {}; let win = 0, lost = 0;
     for (let s = 0; s < N; s++) {
-      const list = q.goals ? goalList(q, solo ? q.k === 'rr_menace' ? 1 : 1 + s % 3 : e.elite ? 2 : 5, solo) : null, r = fight(q.k, list, mates, s * 7919 + 13), n = (list || e.enemies).length;
+      const list = q.goals ? goalList(q, solo ? q.k === 'rr_menace' ? 1 : 1 + s % SOLO_PACK : e.elite ? 2 : 5, solo) : null, r = fight(q.k, list, mates, s * 7919 + 13), n = (list || e.enemies).length;
       win += r.win; lost += r.lost; by[n] = by[n] || [0, 0]; by[n][0] += r.win; by[n][1]++;
     }
     rows.push({ k: q.k, z: q.z, L, size: e.size, arrive: arrive[q.k], goals: !!q.goals, cls, spec, win: win / N, lost: lost / N, by, enemies: q.goals ? q.goals.map(g => g.enemy) : e.enemies });

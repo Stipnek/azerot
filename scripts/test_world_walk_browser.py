@@ -21,7 +21,7 @@ STATE = """()=>{const m=document.querySelector('#me'),w=document.querySelector('
  return {on:w?'world':document.querySelector('#map').dataset.zone,x:(r.left+r.width/2-p.left)/p.width*100,y:(r.top+r.height/2-p.top)/p.height*100,walk:!!document.querySelector('[data-walkskip]')}}"""
 def enter(pg, h, rnd=0.9, **s):
     pg.goto(URL, wait_until='load', timeout=180000)
-    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify(Object.assign({chars:[h],cur:h.id,sound:false,compAll:false},d.s)))}", {'k': KEY, 'h': h, 's': s})
+    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify(Object.assign({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false},d.s)))}", {'k': KEY, 'h': h, 's': s})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').click()
     pg.evaluate("(r)=>{Math.random=()=>r}", rnd)
 def choose(pg, zone):

@@ -2,10 +2,12 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-24, day)
+## State (2026-12-24, evening)
+
+- **Night play check** ([report](evidence/night-play-2026-12-24.md)) and **levelling 1–40** ([report](evidence/leveling-1-40-2026-12-24.md)). Done by the owner's «да»: the Deadmines quest no longer turns the party's experience into `NaN` (`recordQuestVictory`); a solo quest and an ambush start with 1–2 enemies, «Хардкор» in «Ещё» makes it 1–3 (`soloPack`, `S.hardcore`), one hint from level 10 (`hardcoreHint`, `script-06/350`). A synthetic save of level 10+ in the hero build needs `hardcoreTold: true`, or the hint covers the page.
 
 - **The night task is done and merged: #204 (Loch Modan), #205 (quests checked against the database), #206 (Arathi), #207 (Stranglethorn; also the health in the battle card, `hpOf`).**
-- **Merged (#208)** (owner 2026-12-24: «вернем как в классике все»): goal counts and drop chances of Classic (`drop`, `questGoalHits`), all XP +10% (`XP_GAIN`, temporary by the owner's decision: measure again when there are more zones). Missing enemies 1853 → 762, the rest waits for new zones and dungeons ([evidence](evidence/classic-quest-goals-2026-12-24.md)). The branch `claude/quest-three-oozes`: one item from several kinds of enemies (`also`, quest 470), a PR. Then come XP changes from another chat, bugs and a new interface.
+- **Merged (#208)** (owner 2026-12-24: «вернем как в классике все»): goal counts and drop chances of Classic (`drop`, `questGoalHits`), all XP +10% (`XP_GAIN`, temporary by the owner's decision: measure again when there are more zones). Missing enemies 1853 → 762, the rest waits for new zones and dungeons ([evidence](evidence/classic-quest-goals-2026-12-24.md)). Merged (#209): one item from several kinds of enemies (`also`, quest 470).
 - Quest machine: fight + pick-up in one quest, guarded chests fought by the party, waves at one place (`escort.stay`), enemy totems as targets; enemies of waves and guards have their own Classic levels ([evidence](evidence/stranglethorn-2026-12-24.md)).
 - **All 253 quests are checked against the 1.12 database** ([evidence](evidence/quest-check-2026-12-24.md)), 162 fixed. Money, XP, levels and rewards come from `scripts/quest_numbers.py`; the build stops when a quest level differs from Classic. An enemy of a quest fight has its own Classic level (`foeLevel`).
 - Owner's answers of 2026-12-24: the PLAN journal. The Stockade is made by the owner in another chat: do not touch.
@@ -26,7 +28,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. The branch `claude/quest-three-oozes` (470): the owner approved the merge after green CI (#209); then see how the Classic goals play.
+2. The owner's answers to the proposals of the levelling report: a party of five in elite quests, «Следующий бой», when to remove +10%. Then the findings of the night report: enemy damage in the log and banner (Б2, Б4), «Герой» shows the old strength, agility and intellect (Б3), new skills are not shown at 10 (Б5), melee damage of enemies from VMaNGOS (Г1).
 3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
 4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
 

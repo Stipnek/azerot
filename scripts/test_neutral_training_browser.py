@@ -152,7 +152,7 @@ def run_case(browser,label,options,cls):
         stage(page,'load preview and initialize test saves')
         page.goto(BASE+'/arms-hero.html?testspeed=256',wait_until='domcontentloaded')
         page.wait_for_function('!!window.Battle?.neutralTraining')
-        page.evaluate('({key,normalKey,normal})=>{localStorage.setItem(normalKey,normal);localStorage.setItem(key,JSON.stringify({chars:[],sound:false,compAll:false,allSpecs:false}));}',{'key':KEY,'normalKey':NORMAL_KEY,'normal':NORMAL})
+        page.evaluate('({key,normalKey,normal})=>{localStorage.setItem(normalKey,normal);localStorage.setItem(key,JSON.stringify({chars:[],hardcoreTold:true,sound:false,compAll:false,allSpecs:false}));}',{'key':KEY,'normalKey':NORMAL_KEY,'normal':NORMAL})
         page.reload(wait_until='domcontentloaded')
         stage(page,'create character through UI')
         create(page,cls)

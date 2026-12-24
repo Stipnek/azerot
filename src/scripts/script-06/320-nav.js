@@ -12,5 +12,6 @@
     Array.prototype.forEach.call($('bnav').querySelectorAll('[data-tab]'), function (b) { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     renderHead();
     if (tab === 'party') { $('msg').textContent = ''; renderPrep(); } else if (tab === 'map') { renderMap(); zoneIntro(heroZone()); } else if (tab === 'hero') renderHero(); else if (tab === 'book') renderBook(); else renderMore();
+    if (tab === 'map') hardcoreHint();
     window.scrollTo(0, 0);
   }

@@ -154,7 +154,7 @@
   }
   function renderMore() { azMountZoneReset(); azMountTestHeroes();
     $('lv-val').textContent = S.level;
-    $('chk-allq').checked = S.allQ; $('chk-allspecs').checked = !!S.allSpecs; $('chk-amb').checked = !!S.ambTest; $('chk-comp').checked = S.compAll !== false; $('chk-snd').checked = S.sound !== false; $('chk-careful').checked = !!S.careful;
+    $('chk-allq').checked = S.allQ; $('chk-allspecs').checked = !!S.allSpecs; $('chk-amb').checked = !!S.ambTest; $('chk-comp').checked = S.compAll !== false; $('chk-snd').checked = S.sound !== false; $('chk-hardcore').checked = !!S.hardcore;
     const c = S.hero;
     renderHead();
   }
@@ -184,7 +184,25 @@
     if (ev.target.closest('#q-fight')) { questFight(); return; }
     if (ev.target.closest('#tosel')) { showSelect(); return; }
   });
-  $('chk-careful').addEventListener('change', function () { S.careful = $('chk-careful').checked; save(); }); /* soloPack (030) */
+  $('chk-hardcore').addEventListener('change', function () { S.hardcore = $('chk-hardcore').checked; S.hardcoreTold = true; save(); }); /* soloPack (030) */
+  /* Подсказка о «Хардкоре» (владелец 2026-12-24: «после 10-го показываем игроку, что есть такая штука»): один раз на устройство, на карте, после выбора
+     специализации. Поверх другого окна, пути или засады не выходит — ждёт следующего показа карты (showWorld 320). */
+  function hardcoreHintReady() {
+    const lv = $('lvup'), ns = $('az-newskill');
+    return ARMS_HERO_MODE && !!S.hero && !S.hardcoreTold && hLevel('me') >= SPEC_LEVEL && !specPickNeeded() && !S.walk && !S.amb && S.tab === 'map' && !$('world').hidden && $('pop').hidden
+      && !(lv && lv.classList.contains('on')) && !(ns && !ns.hidden);
+  }
+  function hardcoreHint() { if (hardcoreHintReady()) setTimeout(hardcoreHintShow, 400); }
+  function hardcoreHintShow() {
+    if (!hardcoreHintReady()) return;
+    let el = $('az-hardcore');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'az-hardcore'; document.body.appendChild(el);
+      el.innerHTML = '<div class="az-ns-in" role="dialog" aria-modal="true" aria-labelledby="az-hardcore-t"><div class="az-ns-t" id="az-hardcore-t">Режим «Хардкор»</div><p>Сейчас в одиночных заданиях и засадах нападают 1–2 врага. Хочешь труднее — включи «Хардкор»: нападать будут 1–3.</p><p class="az-ns-note">Включить и выключить можно в любой момент: «Ещё» → «Режим игры».</p><div class="row"><button type="button" class="az-ns-book" data-hardcore="0">Оставить 1–2</button><button type="button" class="az-ns-book" data-hardcore="1">Включить</button></div></div>';
+      el.addEventListener('click', function (ev) { const b = ev.target.closest('[data-hardcore]'); if (!b) return; S.hardcore = b.dataset.hardcore === '1'; S.hardcoreTold = true; save(); el.hidden = true; });
+    }
+    el.hidden = false; el.querySelector('[data-hardcore="0"]').focus({ preventScroll: true });
+  }
   $('chk-amb').addEventListener('change', function () { S.ambTest = $('chk-amb').checked; save(); });
   $('chk-comp').addEventListener('change', function () { S.compAll = $('chk-comp').checked; compFilter(); save(); if (S.tab === 'party') renderPrep(); });
   $('tav-give').addEventListener('click', function () { const t = tavOf(); if (t) { t.st += 200; save(); if (!$('tavsheet').hidden) tavRender(); } });

@@ -6,7 +6,7 @@ const fixturePath=path.resolve(__dirname,'test_spec15_transition.cjs');
 const extra=`
 // Step 3b (owner 2026-12-03): no random spec any more. At 10 the player picks any spec in a window (specPickNeeded / specPickDone);
 // on rollout every hero's talents are reset once (talentsV 2), the chosen spec stays.
-sandbox.ARMS_HERO_MODE=true;sandbox.SPEC_LEVEL=10;sandbox.$=()=>null;sandbox.specCastSound=()=>{};sandbox.specRefresh=()=>{};sandbox.specPickShow=()=>{};
+sandbox.ARMS_HERO_MODE=true;sandbox.SPEC_LEVEL=10;sandbox.$=()=>null;sandbox.specCastSound=()=>{};sandbox.specRefresh=()=>{};sandbox.hardcoreHint=()=>{};sandbox.specPickShow=()=>{};
 vm.runInContext(fn('specPickDone'),context);
 let autoCases=0;
 for(const [cls,definition] of Object.entries(B.CLASSES)) {

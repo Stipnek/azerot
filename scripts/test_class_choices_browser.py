@@ -14,7 +14,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/class-choices'); OUT.mkdir(parents=True, exist_ok=True)
-SEED = "(d)=>{const h=d.h;for(const k of [...h.party,'g3','g4'])h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false,allQ:true}))}"
+SEED = "(d)=>{const h=d.h;for(const k of [...h.party,'g3','g4'])h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}"
 OBS = "()=>{const o=Battle.createBattle;window.__arg=null;Battle.createBattle=function(a){if(a.encounter!=='test')window.__arg=a.party.map(p=>({cls:p.cls,prep:p.prep,two:!!(p.weapons&&p.weapons.main&&p.weapons.main.twoHand),shield:!!(p.statBonuses&&p.statBonuses.shield)}));return o.apply(this,arguments);};}"
 
 def hero(level, items, gear):

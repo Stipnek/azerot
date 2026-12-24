@@ -96,7 +96,7 @@ def seeded(pg, save):
 def polygon(pg, count, spec, cls='mage'):
     """A fresh page on the Polygon «Урон» with `count` dummies, the banner watch on, the fight started at x1."""
     hero['cls'] = cls; hero['specs'] = {'me': spec, cls: spec}
-    seeded(pg, {'chars': [dict(hero, hxp={'me': XP_AT[str(hero['level'])]})], 'cur': hero['id'], 'sound': False, 'compAll': False})
+    seeded(pg, {'chars': [dict(hero, hxp={'me': XP_AT[str(hero['level'])]})], 'cur': hero['id'], 'hardcoreTold': True, 'sound': False, 'compAll': False})
     pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
     pg.locator('[data-pmode="dps"]').click(); pg.locator('[data-pcount="%d"]' % count).click()
@@ -163,7 +163,7 @@ try:
         assert len(sq) >= 4 and min(sq) >= 0.6, ('x1: skill squares light up one after another', [round(g, 2) for g in sq])
         # Quest fight: enemy turns in their own seconds, every hit at its engine second, at x1 and at x4.
         def quest_fight(hero, quest):
-            seeded(pg, {'chars': [dict(hero, hxp={'me': XP_AT[str(hero['level'])]})], 'cur': hero['id'], 'sound': False, 'compAll': False, 'allQ': True})
+            seeded(pg, {'chars': [dict(hero, hxp={'me': XP_AT[str(hero['level'])]})], 'cur': hero['id'], 'hardcoreTold': True, 'sound': False, 'compAll': False, 'allQ': True})
             pg.evaluate(FOE); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, quest)
             pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)

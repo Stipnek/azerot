@@ -1,4 +1,4 @@
-  const S = { party: ['warrior', 'priest', 'mage'], main: 'warrior', enc: 'hogger', specs: {}, level: 1, auto: false, testClear: false, hero: null, chars: [], cur: null, allQ: false, allSpecs: false, compAll: true, careful: false, tab: 'map', pick: null, qsel: null, rosPage: 0, selPage: 0 };
+  const S = { party: ['warrior', 'priest', 'mage'], main: 'warrior', enc: 'hogger', specs: {}, level: 1, auto: false, testClear: false, hero: null, chars: [], cur: null, allQ: false, allSpecs: false, compAll: true, hardcore: false, hardcoreTold: false, tab: 'map', pick: null, qsel: null, rosPage: 0, selPage: 0 };
   /* Деньги хранятся у персонажа; S.money всегда деньги активного героя. */
   Object.defineProperty(S, 'money', { get: function () { return S.hero ? S.hero.money || 0 : 0; }, set: function (v) { if (S.hero) S.hero.money = Math.max(0, Math.round(v)); } });
   const RACES = {

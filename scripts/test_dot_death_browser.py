@@ -20,7 +20,7 @@ try:
     b=p.chromium.launch(); c=b.new_context(viewport={'width':412,'height':915},device_scale_factor=2); pg=c.new_page(); errs=[]
     pg.on('pageerror',lambda e: errs.append(str(e))); pg.route('https://**/*',lambda r:r.abort())
     pg.goto(URL,wait_until='load',timeout=180000)
-    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,sound:false,compAll:false}))}",{'k':KEY,'h':hero})
+    pg.evaluate("(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}",{'k':KEY,'h':hero})
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
     pg.evaluate(HOOK); pg.locator('#poly-go').click()

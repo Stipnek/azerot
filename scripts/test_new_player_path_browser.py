@@ -252,7 +252,13 @@ def flow(c, cls, folder):
         if pick.count() != len(pg.evaluate('(c)=>Object.keys(Battle.CLASSES[c].specs)', cls)):
             failures.append('%s / level 10: spec window does not offer every spec' % cls)
         check_text(pg, cls, 'spec window'); pg.screenshot(path=str(folder / 'spec-pick.png'))
-        pick.first.click(); pg.wait_for_timeout(400)
+        pick.first.click()
+        tip = pg.locator('#az-hardcore [data-hardcore="0"]')  # owner 2026-12-24: after 10 the player is told once about «Хардкор»
+        try:
+            tip.wait_for(state='visible', timeout=3000); check_text(pg, cls, 'hardcore hint'); tip.click()
+        except Exception:
+            failures.append('%s / level 10: no hint about «Хардкор»' % cls)
+        pg.wait_for_timeout(400)
     skip_travel(pg, cls, 'level 10')
     pg.locator('#bnav [data-tab="hero"]').click(); pg.wait_for_timeout(500)
     check_text(pg, cls, 'hero tab 10'); pg.screenshot(path=str(folder / 'hero-10.png'), full_page=True)

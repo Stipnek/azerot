@@ -57,6 +57,6 @@
     const a = S.hero.autoSpec15, old = S.specs.me; a.chosen = key; S.specs.me = key;
     if (!save()) { a.chosen = null; S.specs.me = old; return; }
     const el = $('az-specpick'); if (el) el.hidden = true;
-    specCastSound('done'); specRefresh();
+    specCastSound('done'); specRefresh(); hardcoreHint();
   }
   function ddSpec(cls) { const c = B.CLASSES[cls]; return Object.keys(c.specs).find(function (k) { return c.specs[k].role === 'dd'; }) || c.def; }
