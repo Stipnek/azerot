@@ -84,7 +84,7 @@
     if (S.hub && PLACES[S.hub]) {
       const L = placeQuests(S.hub);
       if (L.length > 1) {
-        $('jd').innerHTML = '<h3>' + esc(PLACES[S.hub].name) + '</h3><p class="q-sub">Здесь ' + qCount(L.length) + '. Выбери один.</p><div class="q-body hubl">' + L.map(function (q) {
+        $('jd').innerHTML = '<h3>' + esc(PLACES[S.hub].name) + '</h3><div class="q-body hubl">' + L.map(function (q) {
           const e2 = encOf(q.k), grp = e2.size > 1;
           return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '"><span class="st" aria-hidden="true">' + Q_MARK[qState(q.k)] + '</span>' + esc(e2.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e2.level, e2.elite) + '</button>';
         }).join('') + '</div>';

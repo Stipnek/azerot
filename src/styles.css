@@ -1,23 +1,5 @@
 
-:root {
-  --bg: #e6d7b3; --panel: #f1e5c6; --panel-2: #e8d9b3; --line: #b39960; --frame: #8a6a32;
-  --ink: #2a1f12; --muted: #66512f; --gold: #87570e; --on-gold: #f7efdc;
-  --hp: #2f8a2f; --hp-track: #cdb98c; --bad: #a3271b; --good: #2b7a30; --yell: #a85300; --hostile: #a3271b;
-  --c-warrior: #86602f; --c-paladin: #b03e6c; --c-priest: #5a5750; --c-druid: #b45200; --c-mage: #0a7aa0; --c-hunter: #4b7a1c; --c-warlock: #4f4fb3;
-  --coin-g: #8a6a00; --coin-s: #666; --coin-c: #a04a14; --lv-red: #b3261e; --lv-orange: #b35400; --lv-yellow: #826600; --lv-green: #2e7d32; --lv-grey: #77705f;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #14110d; --page: linear-gradient(#0009 0 0) 0 0 / 9px 9px, var(--ui-wall); --panel: #1f1a14; --panel-2: #2a2219; --line: #4a3b25; --frame: #a9884a;
-    --ink: #efe3c6; --muted: #a8977a; --gold: #d9b25c; --on-gold: #17130e;
-    --hp: #35a835; --hp-track: #3a2b1d; --bad: #e8604d; --good: #72cf76; --yell: #f0a142; --hostile: #e8604d;
-    --c-warrior: #c69b6d; --c-paladin: #f48cba; --c-priest: #f2efe8; --c-druid: #ff7c0a; --c-mage: #3fc7eb; --c-hunter: #aad372; --c-warlock: #9a9bf0;
-    --coin-g: #ffd75e; --coin-s: #cfcfcf; --coin-c: #e8914f; --lv-red: #ff5246; --lv-orange: #ff8a1f; --lv-yellow: #f0cf2e; --lv-green: #58d462; --lv-grey: #a3a3a3;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"], .ui-win, .ui-panel, .box, .ui-card {
+:root { /* один вид, тёмный: тему устройства игра не спрашивает (владелец 2026-12-24) */
   --bg: #14110d; --page: linear-gradient(#0009 0 0) 0 0 / 9px 9px, var(--ui-wall); --panel: #1f1a14; --panel-2: #2a2219; --line: #4a3b25; --frame: #a9884a;
   --ink: #efe3c6; --muted: #a8977a; --gold: #d9b25c; --on-gold: #17130e;
   --hp: #35a835; --hp-track: #3a2b1d; --bad: #e8604d; --good: #72cf76; --yell: #f0a142; --hostile: #e8604d;
@@ -91,6 +73,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-quest .ui-name { background: #1a120ad9 padding-box; }
 .ui-quest .row { color: #e8dcc4; }
 .ui-quest .q-body { --muted: #4a3219; --coin-g: #5c4300; --coin-s: #3f3b36; --coin-c: #7a2f06; } /* чернила на пергаменте */
+.ui-quest .q-body .ui-card { --muted: #a8977a; --coin-g: #ffd75e; --coin-s: #cfcfcf; --coin-c: #e8914f; } /* карточка на пергаменте тёмная: цвета :root */
 .ui-quest .q-body .hint { font-size: 14.5px; line-height: 1.3; }
 :is(.ui-win, .ui-panel, .box) :is(h2, h3, .sect) { font-family: var(--ui-title); font-weight: 400; color: var(--ui-gold); text-shadow: 1px 1px 1px #000; }
 input[type="checkbox"] { appearance: none; flex: none; width: 26px; height: 24px; margin: 0; background: var(--ui-check) 50% / 100% 100% no-repeat; cursor: pointer; }
@@ -180,9 +163,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .cr-bot { display: flex; gap: 8px; margin-top: 10px; align-items: stretch; }
 .cr-bot input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
 
-:root { --c-rogue: #7d6a00; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-rogue: #fff468; } }
-:root[data-theme="dark"], .ui-win, .ui-panel, .box, .ui-card { --c-rogue: #fff468; }
+:root { --c-rogue: #fff468; }
 .banner, .logbox, .card, .tok, .chip { --c-rogue: #fff468; }
 .sel { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; margin-top: 8px; align-items: start; }
 @media (max-width: 720px) { .sel { grid-template-columns: 1fr; } }
