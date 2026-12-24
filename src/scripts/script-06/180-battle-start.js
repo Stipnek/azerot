@@ -85,7 +85,7 @@
     };
     return '<div class="az-spec az-spec-party" data-prep="poison">' + row('main', 'Яд: основная рука') + row('off', 'Яд: вторая рука') + '</div>';
   }
-  function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k) + sneakPanel(k) + poisonPanel(k) + classChoices(k); } /* sneakPanel — 305, classChoices — 182 */
+  function prepPanels(k) { return petPanel(k) + sacPanel(k) + trapPanel(k) + sneakPanel(k) + poisonPanel(k) + classChoices(k) + slotPanel(k); } /* sneakPanel — 305, classChoices — 182, slotPanel — 184 */
   function setPoison(k, v) { if (!S.hero) return; const x = v.split(':'); if (!S.hero.poisons) S.hero.poisons = {}; S.hero.poisons[k] = Object.assign({}, S.hero.poisons[k]); S.hero.poisons[k][x[0]] = x[1]; save(); }
   function setPet(k, v) { if (!S.hero) return; if (!S.hero.pets) S.hero.pets = {}; S.hero.pets[k] = v; save(); }
   function setSac(k, v) { if (!S.hero) return; if (!S.hero.sacrifices) S.hero.sacrifices = {}; if (v) S.hero.sacrifices[k] = true; else delete S.hero.sacrifices[k]; save(); }
@@ -99,7 +99,7 @@
     const card = pb.closest('.pt-card'); if (card && card.id !== 'pt-card') azInspectFill(card, pb.dataset.pk);
     renderPrep();
   });
-  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), poisons: poisonsFor(k), prep: prepArg(k), seen: k === 'me' && !!(S.amb && S.amb.seen), sacrifice: sacFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
+  function partyArg() { return battleParty().map(function (k) { const g = tavRec(k); return { ...armsLoadout(k), key: k, cls: clsOf(k), spec: specKey(k), level: hLevel(k), main: S.hero ? k === 'me' : undefined, pet: petFor(k), trap: trapFor(k), poisons: poisonsFor(k), consumables: consumablesArg(k), prep: prepArg(k), seen: k === 'me' && !!(S.amb && S.amb.seen), sacrifice: sacFor(k), race: S.hero ? (k === 'me' ? S.hero.race : g && g.race ? g.race : undefined) : undefined, /* шаг 2: расовые спутников */ nm: heroName(k) || undefined, statBonuses:equipmentStats(k), weapon:equippedWeapon(k),weapons:equippedWeapons(k),outfit:companionRarity(k), stars:g?g.k:undefined, morbentsBane:k==='me'&&hasMorbentsBane(), rb: tavBonus(g), fightCharges: typeof fightChargesArg === 'function' ? fightChargesArg(k) : undefined }; }); }
   /* Рабочий спек героя: у героя таверны спек выпадения; галочка «Все спеки с любого уровня» в тестах открывает любой. */
   function specKey(k) {
     const cls = clsOf(k), c = B.CLASSES[cls]; if (!c) return null;
@@ -175,7 +175,7 @@
     s.items.forEach(function (x) { const left = inventoryCount(S.hero.items, x[0]) - x[1]; if (left > 0) S.hero.items[x[0]] = left; else delete S.hero.items[x[0]]; });
     save();
   }
-  function newDungeonRun() { const party = partyArg(); return B.newRun(S.enc.slice(8), party, S.main, S.level, (Math.random() * 1e9) >>> 0, dungeonSupplies(party)); }
+  function newDungeonRun() { const party = partyArg().map(function (p) { return Object.assign(p, { consumables: undefined }); }); /* пропуск забега расходников не тратит; бой комнаты берёт их сам (beginBattle) */ return B.newRun(S.enc.slice(8), party, S.main, S.level, (Math.random() * 1e9) >>> 0, dungeonSupplies(party)); }
   function startBattle() {
     clearTimeout(autoTimer);
     if (S.amb) { run = null; lines = []; beginBattle('ambush', null); return; }
@@ -193,7 +193,7 @@
     S.polyOn = !!test;
     const q56=QUESTS[qIdx(S.enc)];if(!S.amb&&!test&&encKey===S.enc)prepareQuestEnemies(q56);
     const enc = B.ENCOUNTERS[encKey];
-    barPrepare();
+    startBuffs(test); barPrepare();
     st = B.createBattle({ party: partyArg(), main: S.main, encounter: encKey, level: S.level, carry: carry || undefined, test: test || undefined });
     barBegin();
     st.questK = !S.amb && !test && !run && encKey === S.enc && q56 && q56.goals && q56.goals.length && qState(S.enc) === 1 ? S.enc : null; /* owner 2026-12-05: убийства целей засчитываются сразу */

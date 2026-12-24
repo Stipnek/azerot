@@ -7,6 +7,6 @@ const a=source.indexOf('  function azGearSlotIcon('),b=source.indexOf('\n',a);as
 assert.equal(c.azGearSlotIcon({slot:'legs'}),'M7 5h18v22h-7l-2-13-2 13H7z');assert.notEqual(c.azGearSlotIcon({slot:'legs'}),c.azGearSlotIcon({slot:'chest'}));assert.notEqual(c.azGearSlotIcon({slot:'feet'}),c.azGearSlotIcon({slot:'chest'}));assert.equal(c.azGearSlotIcon({slot:'legs',iconPath:'custom'}),'custom');
 // SLOT-01: four bag columns as ContainerFrame 1.12 (x 81/123/165/207 of the texture = 17 + 42·col inside the 192 px frame), rows from the bottom
 assert.ok(source.includes("b.style.left=(17+42*col)+'px';b.style.top=(bagH-9-37-41*(rows-1-row))+'px';"));
-assert.ok(source.includes('const rows=Math.max(4,Math.ceil(cells.length/4))'),'at least the 16 slots of a 4x4 bag');
+assert.ok(source.includes('const BAG_CELLS=80;')&&source.includes('const rows=Math.max(BAG_CELLS/4,Math.ceil(cells.length/4))'),'at least 80 slots (owner 2026-12-24)');
 assert.equal(source.split("const group=host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host;group.append(b);").length-1,2);
 console.log('Inventory layout source regressions passed: slot icons, ContainerFrame bag columns and rows. Browser geometry and appearance require separate verification.');

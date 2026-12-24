@@ -5,7 +5,7 @@ const extra=`
 vm.runInContext(['neutralTrainingText','neutralTrainingSkillsHtml','armsHeroPanel','skillsHtml','integratedUnitPassives','previewStats','kStats'].map(fn).join(';'),context);
 sandbox.wowIcon=()=>'<i></i>';sandbox.passivesOf=sp=>sp.passives||(sp.passive?[sp.passive]:[]);
 sandbox.esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-sandbox.ARMS_HERO_MODE=true;sandbox.SPEC_LEVEL=10;sandbox.specPickShow=()=>{};
+sandbox.liveBuffs=()=>[];sandbox.ARMS_HERO_MODE=true;sandbox.SPEC_LEVEL=10;sandbox.specPickShow=()=>{};
 let cases=0;
 for(const [cls,c] of Object.entries(B.CLASSES))for(const roll of [0,0.999999])for(const level of [1,2,5,9]){
  const raw=character(level,c.def);raw.cls=cls;raw.race=cls==='druid'?'nelf':cls==='hunter'?'dwarf':'human';raw.specs[cls]=c.def;raw.autoSpec15={version:1,roll,chosen:null};install(raw);S.party=['me'];

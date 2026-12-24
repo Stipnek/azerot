@@ -203,7 +203,7 @@
       if (!allies.some(function (x) { return x.effects.some(function (f) { return f.kind === 'fort'; }); })) {
         emit(st, { t: 'skill', src: h.id, skill: 'pwf' }); /* показ каста; маны не стоит (наложен «до боя») */
         const sta = priestFortitude(h), b = SKILLS.pwf;
-        st.heroes.forEach(function (x) { if (x.dummy || x.hp <= 0) return; heroAddStats(x, { sta: sta }); x.effects.push({ kind: 'fort', turns: 999, src: h.id, name: b.name, icon: b.icon, permanent: true, desc: '+' + sta + ' к выносливости до конца боя' }); });
+        st.heroes.forEach(function (x) { if (x.dummy || x.hp <= 0) return; heroAddStats(x, { sta: overScroll(x, 'sta', sta) }); x.effects.push({ kind: 'fort', turns: 999, src: h.id, name: b.name, icon: b.icon, permanent: true, desc: '+' + sta + ' к выносливости до конца боя' }); });
         emit(st, { t: 'buff', tgt: h.id });
         log(st, h.name + ': «Слово силы: Стойкость» на весь отряд', 'skill');
       }
@@ -214,7 +214,7 @@
       if (ds.length) {
         emit(st, { t: 'skill', src: h.id, skill: 'divinespirit' });
         const spi = classicRankOf(h, 'divinespirit').spi;
-        ds.forEach(function (a) { heroAddStats(a, { spi: spi }); a.effects.push({ kind: 'dspirit', turns: 999, src: h.id, name: SKILLS.divinespirit.name, icon: SKILLS.divinespirit.icon, permanent: true, desc: '+' + spi + ' к духу до конца боя' }); emit(st, { t: 'buff', tgt: a.id }); });
+        ds.forEach(function (a) { heroAddStats(a, { spi: overScroll(a, 'spi', spi) }); a.effects.push({ kind: 'dspirit', turns: 999, src: h.id, name: SKILLS.divinespirit.name, icon: SKILLS.divinespirit.icon, permanent: true, desc: '+' + spi + ' к духу до конца боя' }); emit(st, { t: 'buff', tgt: a.id }); });
       }
     }
     h.fortDone = true;

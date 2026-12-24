@@ -6,6 +6,7 @@ Files: wow.zamimg.com/sound-ids by FileDataID, bytes unchanged. Not wired into t
 
 Output: scripts/data/classic-spell-sounds.json
   skills:    ability id -> {spell, sounds: {event: [FileDataID, ...]}} (several files of one event are variants: play one at random)
+  items:     item id of a consumable slot -> {spell, sounds}
   creatures: Classic spell id -> {event: [...]}
   silent:    abilities without a sound in Classic;  files: FileDataID -> seconds
   events: precast (while casting, looped), cast (release), missile (in flight, looped), impact, aura (while it lasts), channel, area
@@ -36,6 +37,9 @@ SPELL = dict(
     pbite=17253, pgrowl=2649, phowl=24604, pclaw=16827, pprowl=24450, pscreech=24423, r_emfh=20600, r_stoneform=20594, r_escape=20589, r_meld=20580)
 # The sound hangs on the spell the ability triggers, not on the ability: Holy Shock damage, trap effects, Bloodrage, Last Stand, Shell Shield
 SPELL.update(hshock=25912, immotrap=13797, freezetrap=3355, frosttrap=13810, explotrap=13812, bloodrage=29131, laststand=12976, pshell=26065)
+
+# The use spell of every item of the consumable slots that is used up in a battle (item -> spell, Wowhead Classic, 2026-12-24)
+ITEMS = {118: 439, 858: 440, 929: 441, 1710: 2024, 2455: 437, 3385: 438, 3827: 2023, 9144: 11387, 1127: 2120, 1322: 7396, 1191: 5917, 1434: 13424}
 
 
 def main(folder, build):
@@ -68,16 +72,21 @@ def main(folder, build):
         else: silent.append(k)
     spells = json.loads((ROOT / 'src/generated/classic-creature-spells.json').read_text(encoding='utf-8'))['spells']
     creatures = {i: s for i in sorted(spells, key=int) for s in [sounds(i)] if s}
-    ids = sorted({f for s in [x['sounds'] for x in skills.values()] + list(creatures.values()) for v in s.values() for f in v})
+    quest = json.loads((ROOT / 'src/generated/quest-data.json').read_text(encoding='utf-8'))['items']
+    missing = [i for i, x in quest.items() if x.get('consumable', {}).get('type') in ('potion', 'use') and int(i) not in ITEMS]
+    if missing: raise SystemExit('no spell for the items %s, add them to ITEMS' % missing)
+    items = {str(i): {'spell': spell, 'sounds': sounds(spell)} for i, spell in ITEMS.items()}
+    ids = sorted({f for s in [x['sounds'] for x in list(skills.values()) + list(items.values())] + list(creatures.values()) for v in s.values() for f in v})
     AUDIO.mkdir(parents=True, exist_ok=True); files = {}
     for f in ids:
         path = AUDIO / (str(f) + '.ogg')
         if not path.is_file() and not any(subprocess.run(['curl', '-sf', '-m', '60', '-o', str(path), 'https://wow.zamimg.com/sound-ids/%s/enus/%d/%d/%d.ogg' % (src, f % 256, f, f)]).returncode == 0 for src in ('live', 'classic')):
             raise SystemExit('%d: not on wow.zamimg.com' % f)
         files[str(f)] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(path)], capture_output=True, text=True, check=True).stdout), 2)
-    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'creatures': creatures, 'files': files}
+    data = {'source': 'wago.tools db2, build ' + build + '; files wow.zamimg.com/sound-ids', 'retrieved': '2026-12-23', 'skills': skills, 'silent': silent, 'items': items, 'creatures': creatures, 'files': files}
     rows = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     OUT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), rows(v) if isinstance(v, dict) else json.dumps(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
+    print({i: x['sounds'] for i, x in items.items()})
     print('%d abilities, %d silent %s, %d creature spells, %d files' % (len(skills), len(silent), silent, len(creatures), len(files)))
 
 

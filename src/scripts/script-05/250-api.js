@@ -18,6 +18,7 @@
   api.creatureSchools = Object.freeze({ TYPES: CREATURE_TYPES, SCHOOLS: MAGIC_SCHOOLS, SKILL_SCHOOL: SKILL_SCHOOL, BLEED_IMMUNE: BLEED_IMMUNE_TYPES, schoolOf: schoolOf, bleedImmune: bleedImmune, damage: damage, RACE_RESIST: RACE_RESIST, RESIST_SCHOOLS: RESIST_SCHOOLS, resistAvg: resistAvg, heroResist: heroResist });
   /* Шаг 4: тренер жреца, расовые заклинания и бафф на весь бой — для интерфейса и тестов. */
   api.PRIEST_TRAINER = PRIEST_TRAINER;
+  api.CONSUMABLES = CONSUMABLES; api.consumableStats = consumableStats;
   api.priestClassic = Object.freeze({ TRAINER: PRIEST_TRAINER, CONFIG: PRIEST_CLASSIC, permanent: priestPermanent, innerFire: priestInnerFire, fortitude: priestFortitude, racials: function (race, level) { return Object.keys(PRIEST_CLASSIC.racial).filter(function (id) { const r = PRIEST_CLASSIC.racial[id]; return r.races.indexOf(race) !== -1 && level >= r.level; }); } });
   /* Паладин 1.12: тренер, ауры, благословения, печати — для интерфейса и тестов. */
   api.mageClassic = Object.freeze({ TRAINER: MAGE_TRAINER, CONFIG: MAGE_CLASSIC, rank: mageRank, manaCost: mageManaCost, cast: mageCast, turn: mageTurn, permanent: magePermanent, keepChance: mageKeepChance, critBonus: mageCritBonus, critMul: mageCritMul, armorOf: mageArmorOf, setup: mageClassicSetup, gemUse: mageGemUse, magicTaken: mageMagicTaken, magicHeal: mageMagicHeal });

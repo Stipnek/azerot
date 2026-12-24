@@ -38,7 +38,7 @@
     if (!u || u.side !== 'hero' || u.pet || (u.classic && u.classic.form)) return 'flesh';
     return u.cls === 'warrior' || u.cls === 'paladin' ? (u.level >= 40 ? 'plate' : 'chain') : u.cls === 'hunter' && u.level >= 40 ? 'chain' : 'flesh';
   }
-  function soundEvents(key) { if (isBlow(key)) return blowTable(key); const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : (SPELL_SOUND.skills[key] || {}).sounds; }
+  function soundEvents(key) { if (isBlow(key)) return blowTable(key); const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
   function soundFile(id) { return SPELL_SOUND.files[id] || BATTLE_SOUND.files[id]; }
   function soundBuf(ctx, id) {
     if (!soundBufs[id]) {

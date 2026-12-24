@@ -101,6 +101,7 @@
     clearTimeout(timer);
     barFinish(); renderPull();
     if (st.test) { finishTest(); return; }
+    endBuffs(st); /* гибель героя снимает свитки и еду (184) */
     const win = st.result === 'win';
     const dungeonRoom = run ? settleDungeonRoom(st) : null;
     if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }

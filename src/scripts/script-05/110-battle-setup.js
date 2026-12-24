@@ -61,6 +61,7 @@
       });
     });
     opts.party.forEach(function (p, i) { specTalentSetup(st, st.heroes[i], p); }); /* TALENT-03 */
+    opts.party.forEach(function (p, i) { consumablesSetup(st.heroes[i], p.consumables); }); /* свитки, еда и ячейки (235) */
     if (opts.experiment || opts.party.some(function (p) { return p.proto; })) protoSetupAll(st, opts);
     warriorClassicSetup(st);
     priestClassicSetup(st, opts); /* шаг 4 */
