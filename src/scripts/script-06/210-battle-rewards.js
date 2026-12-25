@@ -132,7 +132,7 @@
     const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b></span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
     resultShow(win ? 'Победа' : 'Поражение',
       '<p>' + [fight ? esc(fight.name) : '', all < 2 ? '' : aliveN === all ? 'все живы' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', 'бой ' + secTxt(Math.round(st.sec || 0))].filter(Boolean).join(' · ') + '</p>' +
-      (gain ? '<div class="res-gain">' + gain + '</div>' : '') + (run && run.state === 'between' ? '' : vitalsHtml('after') + (S.amb || run ? '' : vitalsHtml('warn'))) +
+      (gain ? '<div class="res-gain">' + gain + '</div>' : '') + (run && run.state === 'between' ? '' : vitalsHtml('after')) +
       [ambTxt, S.amb ? '' : tip, qDone ? 'Задание выполнено: сдай его в журнале на карте.' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') +
       lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
       '<details class="res-sum"' + (win ? '' : ' open') + '><summary class="btn">Урон, лечение, полученное</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' +

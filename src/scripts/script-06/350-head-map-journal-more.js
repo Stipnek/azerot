@@ -106,7 +106,7 @@
     else if (e.type === 'talk') btns = s === 3 ? '' : s === 2 ? '<div class="row"><button class="go" id="q-turn">Сдать квест</button></div>' : one || s === 1 ? '<div class="row"><button class="go" id="q-go">' + esc(one ? (e.verb || 'Поговорить') : 'Выполнять') + '</button></div>' : takeBtn;
     else if (s === 0) btns = takeBtn;
     else if (s === 2) btns = '<div class="row"><button class="go" id="q-turn">Сдать квест</button></div>';
-    else btns = vitalsHtml('warn') + '<div class="row">' + (solo ? '' : '<button class="btn" id="q-party">Сменить состав</button>') + '<button class="go" id="q-fight">' + (s === 3 ? 'Бой ещё раз' : 'Выполнять') + '</button></div>';
+    else btns = '<div class="row">' + (solo ? '' : '<button class="btn" id="q-party">Сменить состав</button>') + '<button class="go" id="q-fight">' + (s === 3 ? 'Бой ещё раз' : 'Выполнять') + '</button></div>';
     const tn = esc(pnz(q.t)) + (q.npc ? ', ' + esc(q.npc) : '');
     const where = q.drop ? '<p class="qw"><i class="q-take"></i> Выпадает: гноллы из стаи Речной Лапы, ' + esc(PLACES[q.t].name) + '<br><i class="q-turn"></i> Сдать: ' + esc(PLACES[q.e || q.t].name) + (q.npc ? ', ' + esc(q.npc) : '') + '</p>' : q.t === q.d ? '<p class="qw"><i class="q-take"></i> Где: ' + tn + '</p>'
       : '<p class="qw"><i class="q-take"></i> Взять: ' + tn + '<br><i>' + gameIcon('fight') + '</i> ' + (e.type === 'talk' ? 'Доложить: ' : 'Выполнить: ') + esc(pnz(q.d)) + (q.e && q.e !== q.d ? '<br><i class="q-turn"></i> Сдать: ' + esc(pnz(q.e)) : '') + '</p>';
@@ -115,7 +115,7 @@
       questStoryHtml(k, e.text) + questGoalsHtml(q) + undeadNote(e) +
 
       '<section class="az-quest-rewards" aria-label="Награда за задание"><h4>Награда</h4><p>' + (xp ? xp + ' опыта' : 'опыта нет') + (cu ? ', ' + moneyHtml(cu) : '') + (e.res ? ', ресурсы +' + e.res : '') + (qStones(k) ? ', ' + gameIcon('stone') + ' ' + qStones(k) + ' камней призыва' : '') + (s === 3 ? ' (уже получена)' : '') + '</p>' + (k==='cl_sven15'?'<p>Штаны Ночного Дозора · Ноги · один предмет.</p>':'') + '</section></div>' +
-      btns; vitalsRefresh($('jd'));
+      btns;
     renderQuestGear(k);
     if(k==='tutorial_hire'||k==='tutorial_party'){const p=$('jd').querySelector('.az-quest-rewards > p')||[...$('jd').children].find(n=>n.tagName==='P'&&n.textContent.startsWith('Награда:'));if(p)p.textContent=k==='tutorial_hire'?'Награда: гарантированный спутник. Наём бесплатный, один раз на персонажа.':'Результат: спутник в составе отряда. Дополнительной валюты за этот шаг нет.';}
     $('jmsg').textContent = ''; $('jmsg').classList.remove('ok');

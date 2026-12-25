@@ -670,7 +670,6 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .vit-card { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 7px 4px; }
 .vit-mini { width: 84%; margin-top: 4px; } .vit-mini .vit-bar { height: 6px; } .vit-mini .vit-bar + .vit-bar { height: 4px; margin-top: 4px; } .vit-mini .ui-bar::after { inset: -2px; border-width: 3px; border-image-width: 4px 5px; }
 .vit-after { margin: 8px 0; } .vit-row { display: flex; align-items: center; gap: 10px; margin: 6px 4px; } .vit-row b { flex: 0 0 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.vit-warn { color: #ffb347; }
 .rxp { display: block; height: 4px; margin: 3px 0 1px; border-radius: 2px; background: rgba(0,0,0,.3); overflow: hidden; } .rxp i { display: block; height: 100%; background: #8a5ad8; }
 .ros .lvn { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
 /* Окно задания (renderJournal, script-06/350): шапка и кнопки на месте, прокручивается пергамент. */

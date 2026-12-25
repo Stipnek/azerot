@@ -29,8 +29,8 @@ with sync_playwright() as p:
         if h: pg.evaluate(SEED, {'h': h, 'k': KEY, 'who': who})
         pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav').wait_for(state='visible'); pg.evaluate(OBS, hp)
     def fight():
-        pick_quest(pg, 'hogger'); warn = pg.locator('#jd [data-vitals="warn"]').inner_text(); pg.locator('#q-fight').click()
-        pg.wait_for_function("()=>window.__starts.length", timeout=30000); return warn
+        pick_quest(pg, 'hogger'); pg.locator('#q-fight').click()
+        pg.wait_for_function("()=>window.__starts.length", timeout=30000)
     def over():
         pg.locator('#result').wait_for(state='visible', timeout=60000); return pg.locator('#result').inner_text()
     head = lambda: pg.locator('#w-head [data-vitals="head"]')
@@ -41,14 +41,14 @@ with sync_playwright() as p:
     assert head().locator('.vit-mp').count() == 0, 'a warrior has no mana bar'
     enter(); assert saved()['items'] == food, 'only once'
     # full: the fight starts without a carry; after it the wounded hero eats the cheese of the slot
-    enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1), hp=0.3); warn = fight(); assert warn == '', warn; text = over(); assert pg.evaluate('()=>window.__starts[0].carry') is None
+    enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1), hp=0.3); fight(); text = over(); assert pg.evaluate('()=>window.__starts[0].carry') is None
     assert '«Свежевыпеченный хлеб» ×1' in text and pg.locator('#result .vit-buff').count() == 1, text; pg.screenshot(path=str(OUT / 'result.png'))
     s = saved(); v = s['vitals']['who']['me']; assert s['items']['4541'] == 5 and v['food'][0] == 4541 and 0 < v['hp'] <= 0.36, (s['items'], s['vitals'])
     pg.wait_for_function("()=>/ 1[0-9] с/.test(' '+document.querySelector('#result .vit-buff').textContent)"); low = v['hp']
-    # the hero is wounded: a warning by the button, the meal is broken, the next fight starts with what has come back
+    # the hero is wounded: the meal is broken, the next fight starts with what has come back
     enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1), {'me': {'hp': 0.3, 'mana': 1, 'food': [4541, 10, 24.36]}}, hp=None)
     assert head().locator('.vit-buff').count() == 1; pg.wait_for_function("()=>{const t=document.querySelector('#w-head .vit-hp').textContent.split(' / ');return t[0]/t[1]>.4}", timeout=20000); pg.screenshot(path=str(OUT / 'map.png'))
-    pg.evaluate(SEED, {'h': hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1), 'k': KEY, 'who': {'me': {'hp': 0.3, 'mana': 1}}}); enter(); warn = fight(); assert 'ещё не восстановился' in warn and 'Бой прервёт еду' in warn, warn
+    pg.evaluate(SEED, {'h': hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1), 'k': KEY, 'who': {'me': {'hp': 0.3, 'mana': 1}}}); enter(); fight()
     st = pg.evaluate('()=>window.__starts[0]'); assert 0.29 < st['hp'] < 0.75 and st['carry'][0]['hp'] > 0, st; over()
     # a closed game: an hour later everybody is full, without food too
     enter(hero(starterMeals=1), {'me': {'hp': 0.1, 'mana': 1}}); pg.evaluate("(k)=>{const d=JSON.parse(localStorage.getItem(k));d.chars[0].vitals={at:Date.now()-3600e3,who:{me:{hp:.1,mana:1}}};localStorage.clear();localStorage.setItem(k,JSON.stringify(d))}", KEY)
@@ -76,4 +76,4 @@ with sync_playwright() as p:
     assert not errors, errors
     b.close()
 srv.shutdown()
-print('Recovery browser test passed: old save, starter food, carry, food in real time, warning, closed game, healer, slots and layout.')
+print('Recovery browser test passed: old save, starter food, carry, food in real time, closed game, healer, slots and layout.')

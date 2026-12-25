@@ -91,7 +91,7 @@
   function vitalsAfterRun() { if (run && run.carry) vitalsAfter(run.carry.map(function (c, n) { return Object.assign({ key: run.party[n].key, level: run.party[n].level }, c, run.state === 'wipe' ? { hp: 0 } : null); })); }
   function vitalsLevelUp(k) { if (S.hero.vitals) delete S.hero.vitals.who[k]; }
 
-  /* Показ. Живые места страницы — [data-vitals]: head — под именем на карте, card и mini — боец в «Отряде» (data-key), after — итоги боя, warn — у кнопки боя. */
+  /* Показ. Живые места страницы — [data-vitals]: head — под именем на карте, card и mini — боец в «Отряде» (data-key), after — итоги боя. Предупреждения перед боем нет (владелец 2026-12-25: «раздражать будет»). */
   function vitalsBar(cls, now, max, label, text) {
     const n = Math.round(now); return '<span class="ui-bar vit-bar ' + cls + '" role="img" aria-label="' + label + ' ' + n + ' из ' + Math.round(max) + '"><i style="width:' + (max ? Math.min(100, now / max * 100) : 0) + '%"></i>' + (text ? '<span>' + n + ' / ' + Math.round(max) + '</span>' : '') + '</span>';
   }
@@ -110,16 +110,11 @@
       return '<span class="' + (f ? 'vit-buff' : 'vit-stock') + '" title="' + esc(i.name) + '" aria-label="' + esc(i.name + ', в сумке ' + left + (f ? ', действует ещё ' + s + ' с' : '')) + '">' + mealIcon(id, kind) + left + (f ? '<small>' + s + ' с</small>' : '') + '</span>';
     }).join('');
   }
-  function vitalsWarning(units, keys) {
-    const weak = units.filter(function (m) { return keys.indexOf(m.key) !== -1 && (m.hp < m.maxHp * B.RESTAT.hp || m.maxMana && m.mana < m.maxMana * B.RESTAT.mana); }); if (!weak.length) return '';
-    return 'Отряд ещё не восстановился: ' + weak.map(function (m) { return (heroName(m.key) || B.CLASSES[m.hero.cls].name) + ' — здоровье ' + Math.round(m.hp / m.maxHp * 100) + '%' + (m.maxMana ? ', мана ' + Math.round(m.mana / m.maxMana * 100) + '%' : ''); }).join('; ') + '. Бой прервёт еду.';
-  }
   function vitalsPart(el, units) {
     const kind = el.dataset.vitals, m = units.find(function (x) { return x.key === (el.dataset.key || 'me'); }); if (!m) return '';
     if (kind === 'head') return vitalsBars(m, true) + '<span class="vit-food">' + mealStock(m) + '</span>';
     if (kind === 'card') return vitalsBars(m, true) + '<span class="vit-food">' + mealBuffs(m) + '</span>';
     if (kind === 'mini') return vitalsBars(m, false);
-    if (kind === 'warn') { const t = vitalsWarning(units, el.dataset.all ? S.party : battleParty()); return t ? '<p class="hint vit-warn">' + esc(t) + '</p>' : ''; }
     const ate = Object.keys(vitalsAte).map(function (id) { return '«' + mealItem(+id).name + '» ×' + vitalsAte[id]; });
     return (vitalsAid ? '<p>' + esc(vitalsAid) + '</p>' : '') + units.filter(function (x) { return S.party.indexOf(x.key) !== -1 && (x.key === 'me' || !B.recovery.full(x)); }).map(function (x) {
       return '<div class="vit-row"><b>' + esc(heroName(x.key) || B.CLASSES[x.hero.cls].name) + '</b>' + vitalsBars(x, true) + mealBuffs(x) + '</div>'; }).join('') +
@@ -129,5 +124,5 @@
     const list = Array.from((root || document).querySelectorAll('[data-vitals]')).filter(function (el) { return root || el.offsetParent; }); if (!list.length || !S.hero) return;
     const units = vitalsNow(); vitalsLive = Object.keys(S.hero.vitals.who).length > 0; list.forEach(function (el) { const html = vitalsPart(el, units); if (el._html !== html) { el._html = html; el.innerHTML = html; } });
   }
-  function vitalsHtml(kind, key, all) { return '<span class="vit vit-' + kind + '" data-vitals="' + kind + '"' + (key ? ' data-key="' + esc(key) + '"' : '') + (all ? ' data-all="1"' : '') + '></span>'; }
+  function vitalsHtml(kind, key) { return '<span class="vit vit-' + kind + '" data-vitals="' + kind + '"' + (key ? ' data-key="' + esc(key) + '"' : '') + '></span>'; }
   setInterval(function () { if (S.hero && S.hero.vitals && !document.hidden && !vitalsBusy() && (vitalsLive || Object.keys(S.hero.vitals.who).length)) vitalsRefresh(); }, 1000);

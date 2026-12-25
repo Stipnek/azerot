@@ -31,7 +31,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - The game shows 3x copies of the 1.12 textures: `src/assets/ui/sharp`, `src/assets/talents/sharp`, `src/assets/icons/sharp` (portraits only), made by `scripts/sharpen_ui_textures.py` with the tool of the maps. A new texture, enemy or class icon needs its copy: the build stops without it. Slices of `border-image` are 3x the 1.12 numbers.
   - Creation: race, class, then «Внешность и имя» (gender and five looks); the Horde is shown and answers «в разработке». Test: `scripts/test_hero_creation_browser.py`.
   - Checked by eye in Chromium only, 320 to 1366 wide, upright and on the side. Safari was not available.
-- Owner's decisions not to propose again: no hero, party or pet frames in battle; the look of the battle field stays; no emoji; the small boss frame on phones; «Характеристики» window as it is.
+- Owner's decisions not to propose again: no warning before a fight with little health; no hero, party or pet frames in battle; the look of the battle field stays; no emoji; the small boss frame on phones; «Характеристики» window as it is.
 - **Owner's rule: every check of experience and levelling takes at least three runs of each dungeon and its quests** (`sim_zone_balance.cjs`, `--runs 3` by default). Experience is 100% of Classic (`XP_GAIN` 1).
 - A synthetic save of level 10+ in the hero build needs `hardcoreTold: true`, or the hint covers the page.
 - Run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`. Python browser tests in the cloud: a venv with `playwright==<the Node version>`; `test_entry_preview.py` needs `build_entry_preview.py` first. Tests that measure real time fail when the machine is busy: run them alone before calling them broken.
@@ -52,7 +52,6 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 - The rogue and the cat stay behind the enemy while they strike from there: keep?
 - The «rest» of Classic (double kill experience after an inn): make it?
-1. The warning before a fight comes on below 60% health and 50% mana: too low for a warrior (evidence of recovery) — raise it?
 2. Teleport: Stormwind needs a Rune of Teleportation (17031) in Classic — skip or charge?
 3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
 4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?

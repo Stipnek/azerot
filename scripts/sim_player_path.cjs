@@ -14,7 +14,7 @@
 // Section walk (only with --only walk): the solo quest fights of the route up to level 20 one after another, health and mana carried over by the game's own rules
 //   (B.recovery, B.partyAid), against «full before every fight» as it was before 2026-12-25. 1-2 enemies a fight, up to 6 tries; money: coins, quests, sold loot; bought: only food
 //   and water, whenever a quest starts and the bag holds less than 10. N runs a class (3 or more). Policies: before; rush: 5 s between the fights of a quest, 20 s between quests;
-//   warn: also waits until the warning of the game is gone (RESTAT); wait: waits until full; nofood: rush without food; nofoodwait: until full, no food. Columns are averages of a run.
+//   warn: also waits until 60% health and 50% mana (RESTAT); wait: waits until full; nofood: rush without food; nofoodwait: until full, no food. Columns are averages of a run.
 // Seeds: s*7919+13 for s in 0..N-1. --json rows carry secs: the average battle second of the last turn (fight length).
 const fs = require('node:fs');
 const B = require('./lib_engine_load.cjs')();
