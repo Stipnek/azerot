@@ -56,13 +56,13 @@
     return out;
   }
   /* Сумка ContainerFrame 1.12 — одна на экипировку и ячейки расходников (184): cells — [{ item, count }], по 8 в ряд, ячеек столько, сколько
-     вещей (владелец 2026-12-24: «показывались только столько ячеек, сколько айтемов… но показано 11/80»); место — BAG_CELLS.
+     вещей (владелец 2026-12-24: «показывались только столько ячеек, сколько айтемов… но показано 11/80»), последний ряд — до конца пустыми ячейками (владелец 2026-12-25); место — BAG_CELLS.
      each(кнопка, ячейка) — что окну нужно от ячейки: красная, нажата, действие; close — подпись крестика, если он нужен сумке. */
   const BAG_CELLS=80,BAG_COLS=8;
   function bagFrame(cells,each,close){
-    const n=cells.length,rows=Math.max(1,Math.ceil(n/BAG_COLS)),last=n-(rows-1)*BAG_COLS;
+    const n=cells.length,rows=Math.max(1,Math.ceil(n/BAG_COLS));
     const bw=document.createElement('div');bw.className='az-cb-wrap';bw.setAttribute('role','group');bw.setAttribute('aria-label','Сумка: '+n+' '+(n%10===1&&n%100!==11?'вещь':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'вещи':'вещей')+' из '+BAG_CELLS);
-    bw.innerHTML='<div class="az-cb-head" aria-hidden="true"><span class="az-cb-portrait"></span><span class="az-cb-name">Сумка</span><span class="az-cb-count">'+n+' / '+BAG_CELLS+'</span></div><div class="az-cb-scroll"><div class="az-cb-grid" style="--rows:'+rows+'">'+(last<BAG_COLS?'<i class="az-cb-blank" style="--last:'+last+'"></i>':'')+'</div></div><div class="az-cb-foot"></div>';
+    bw.innerHTML='<div class="az-cb-head" aria-hidden="true"><span class="az-cb-portrait"></span><span class="az-cb-name">Сумка</span><span class="az-cb-count">'+n+' / '+BAG_CELLS+'</span></div><div class="az-cb-scroll"><div class="az-cb-grid" style="--rows:'+rows+'"></div></div><div class="az-cb-foot"></div>';
     if(close){const x=document.createElement('button');x.type='button';x.className='ui-close';x.setAttribute('aria-label',close);bw.classList.add('closes');bw.append(x);}
     const grid=bw.querySelector('.az-cb-grid');
     cells.forEach((c,k)=>{
