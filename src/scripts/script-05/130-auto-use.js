@@ -31,9 +31,9 @@
     if (!h || h.pet || heroAuto(h).ranged) return false;
     return h.cls === 'mage' || h.cls === 'priest' || h.cls === 'warlock' || (h.cls === 'druid' && !h.beast);
   }
-  /* Бюджет хода 6 с (владелец 2026-12-13, дизайн STAT-01 раздел 23): ход героя — 6 с Classic (CLASSIC.TURN_SECONDS) на «часах хода» h.clock.
+  /* Часы хода (владелец 2026-12-13, дизайн STAT-01 раздел 23; ход 2 с — владелец 2026-12-25): ход героя — CLASSIC.TURN_SECONDS секунд на «часах хода» h.clock.
      Заклинание стоит своё время произнесения ранга Classic (канал — свою длительность), мгновенное — глобальную перезарядку: 1,5 с,
-     у умений на энергии — 1 с (разбойник, кошка). Действие можно начать, пока часы меньше 6 с; что не уместилось — долг следующего хода
+     у умений на энергии — 1 с (разбойник, кошка). Действие можно начать, пока часы меньше хода; что не уместилось — долг следующего хода
      (эффект — сразу, решение владельца). Перезарядки Classic в секундах идут по тем же часам (h.cd хранит остаток в ходах, дробный;
      в окне боя — с округлением вверх); у умений без числа Classic — прежние ходы (×6 с). Белые удары и выстрелы жезлом идут во время,
      не занятое кастами; мгновенные умения замах не останавливают. */
@@ -90,6 +90,8 @@
     cdTick(h, TURN_SEC - h.clock); h.clock = TURN_SEC;
     return true;
   }
+  /* Каст сбит: оглушение, немота, прерывание врага (165). */
+  function castCut(st, h) { const c = h.casting; if (!c) return; emit(st, { t: 'castEnd', id: h.id, skill: c.skill, cut: true }); log(st, h.name + ': «' + SKILLS[c.skill].name + '» прервано', 'bad'); castDrop(h); }
   function castDrop(h) { if (h.stats && h.casting) h.stats.castLost = (h.stats.castLost || 0) + 1; h.casting = null; h.castReady = null; }
   function castKeep(h, s) {
     const T = h.wt || {};
@@ -99,7 +101,7 @@
   /* Начало хода: каст идёт дальше. */
   function castRun(st, h) {
     const c = h.casting; if (!c) return;
-    if (h.hp <= 0 || stunned(h) || stunCover(h) > 0 || h.cd[c.skill] > 0 || h.effects.some(function (f) { return f.kind === 'silence'; })) { emit(st, { t: 'castEnd', id: h.id, skill: c.skill, cut: true }); log(st, h.name + ': «' + SKILLS[c.skill].name + '» прервано', 'bad'); castDrop(h); return; }
+    if (h.hp <= 0 || stunned(h) || stunCover(h) > 0 || h.cd[c.skill] > 0 || h.effects.some(function (f) { return f.kind === 'silence'; })) { castCut(st, h); return; }
     const keep = castKeep(h, c.skill);
     for (; (h.pushback | 0) > 0; h.pushback--) { if (keep && st.rnd() < keep) continue; const d = Math.max(0.2, 1 - 0.2 * c.hits); c.end += d; c.hits++; if (h.swingAt !== undefined) h.swingAt += d; }
     const to = Math.min(TURN_SEC, c.end); cdTick(h, Math.max(0, to - h.clock)); h.clock = Math.max(h.clock, to);
@@ -111,11 +113,11 @@
     if (h.chan) chanHits(st, h); h.clock = h.debt || 0; h.debt = 0; h.inTurn = true; h.turnStep = 0; h.turnNo = (h.turnNo || 0) + 1; h.swingAt = h.swingAt || 0;
     const sc = stunCover(h) * TURN_SEC;
     if (sc > 1e-9 && sc < TURN_SEC - 1e-9) { h.clock = Math.max(h.clock, sc); h.swingAt = Math.max(h.swingAt, sc); log(st, h.name + ': оглушение отнимает ' + Math.round(sc * 10) / 10 + ' с хода', 'info'); }
-    h.effAt = Math.min(h.clock, TURN_SEC); /* канал длиннее хода: секунда боя не забегает за этот ход (125) */ if (h.chan) chanRun(st, h, Math.min(TURN_SEC, h.clock));
+    h.effAt = Math.min(h.clock, TURN_SEC); /* канал длиннее хода: секунда боя не забегает за этот ход (125) */ if (h.chan) { chanRun(st, h, Math.min(TURN_SEC, h.clock)); h.effAt = Math.min(h.clock, TURN_SEC); } /* цели нет — время канала вернулось */
     castRun(st, h);
   }
   /* Конец хода: свободное время уходит на перезарядки, лишнее — в долг. */
-  function heroClockEnd(h) { if (!h.inTurn) return; if (h.casting) { h.casting.start -= TURN_SEC; h.casting.end -= TURN_SEC; } h.swingAt = Math.max(0, (h.swingAt || 0) - TURN_SEC); h.holdSec = Math.max(0, (h.holdSec || 0) - TURN_SEC); if (h.manaAgo !== undefined) h.manaAgo += TURN_SEC; if (h.chan) { h.chan.start -= TURN_SEC; h.chan.end -= TURN_SEC; h.chan.gapI = 0; h.chan.gapN = null; } /* канал идёт дальше: время — от начала следующего хода */ if (h.secBase !== undefined) h.secBase += TURN_SEC * h.secRate; /* и секунда боя (125) */ const left = turnLeft(h); if (h.stats) { h.stats.turnSec = (h.stats.turnSec || 0) + TURN_SEC; h.stats.idleSec = (h.stats.idleSec || 0) + Math.max(0, left); } if (left > 0) cdTick(h, left); else h.debt = -left; h.clock = TURN_SEC; h.inTurn = false; }
+  function heroClockEnd(h) { if (!h.inTurn) return; if (h.casting) { h.casting.start -= TURN_SEC; h.casting.end -= TURN_SEC; } h.swingAt = Math.max(0, (h.swingAt || 0) - TURN_SEC); h.holdSec = Math.max(0, (h.holdSec || 0) - TURN_SEC); if (h.manaAgo !== undefined) h.manaAgo += TURN_SEC; if (h.chan) { h.chan.start -= TURN_SEC; h.chan.end -= TURN_SEC; } /* канал идёт дальше: время — от начала следующего хода */ if (h.secBase !== undefined) h.secBase += TURN_SEC * h.secRate; /* и секунда боя (125) */ const left = turnLeft(h); if (h.stats) { h.stats.turnSec = (h.stats.turnSec || 0) + TURN_SEC; h.stats.idleSec = (h.stats.idleSec || 0) + Math.max(0, left); } if (left > 0) cdTick(h, left); else h.debt = -left; h.clock = TURN_SEC; h.inTurn = false; }
   /* Действие героя занимает время хода (из use()). Каст со временем у бойца ближнего боя занимает и время замаха (swingDebt). */
   function spendTime(h, skill) {
     if (h.castReady === skill) { /* каст кончился: время уже прошло (castHold, castRun) */
@@ -141,8 +143,7 @@
   }
   /* Канал (владелец 2026-12-13, карточка Г и хвост Х18(а), «по тикам»): эффект приходит тиками за время канала, как в Classic, — не весь
      в момент каста. Тиков — по рангу Classic (over.ticks: Ураган 10, Чародейские стрелы 5), без числа — по одному в секунду (Пытка разума 3).
-     Тик в пределах хода — сразу; дальше канал идёт в ходы врагов и союзников: 6 с до следующего хода героя делятся поровну между ходами
-     остальных бойцов и началом его хода (перед i-м чужим ходом из N — тики до i/(N+1) × 6 с), остальное — в начале его хода. Удар по герою во время канала укорачивает его (Spell::DelayedChannel,
+     Тики идут в ходы самого героя, каждый в свою секунду (ход 2 с). Удар по герою во время канала укорачивает его (Spell::DelayedChannel,
      1,0 с, затем на 0,2 с меньше), оглушение и страх обрывают; tick(f) получает долю f = 1/тиков и возвращает false, если цели больше нет. */
   function chanTicks(h, skill) { const r = classicRankOf(h, skill); return (r && r.over && r.over.ticks) || Math.max(1, Math.round(castSeconds(h, skill))); }
   function channel(st, h, skill, tick) {
@@ -165,7 +166,7 @@
       if (at(c.k + 1) > upTo + 1e-9) break;
       c.k++; h.curSkill = c.skill; battleHold(st, h, at(c.k)); /* секунда боя: тик — в свой момент канала (125) */
       const e0 = st.events.length, r = alive(st.enemies).length ? c.tick(1 / c.n) : false;
-      for (let i = e0; i < st.events.length; i++) { const e = st.events[i]; if ((e.t === 'dmg' || e.t === 'heal') && e.src === h.id) e.chan = c.skill; } /* итоги боя: тик в чужой ход — под именем канала */
+      for (let i = e0; i < st.events.length; i++) { const e = st.events[i]; if ((e.t === 'dmg' || e.t === 'heal') && e.src === h.id) e.chan = c.skill; } /* итоги боя: тик — под именем канала */
       if (r === false) { stop = { cut: false, at: at(c.k) }; break; }
       checkEnd(st);
     }
@@ -193,16 +194,8 @@
   /* Для полосы канала под героем (script-06): умение, сколько секунд осталось и всего; нет канала — null. */
   function isChannel(h, skill) { const r = classicRankOf(h, skill); return !!(r && r.channel); }
   function chanState(h) { const c = h && h.chan; if (!c) return null; return { skill: c.skill, name: c.name, dur: c.dur, left: Math.max(0, c.end - (c.start + c.k * c.dur / c.n)) }; }
-  /* Ход другого бойца: каналы героев идут дальше. Удары по герою за это время укорачивают канал, а не следующий каст. */
-  function chanGap(st, u) {
-    st.heroes.forEach(function (h) {
-      const c = h.chan; if (!c || h === u) return;
-      if (c.gapN === null) c.gapN = all(st).filter(function (x) { return x.hp > 0 && x !== h && !x.totem; }).length;
-      c.gapI = Math.min(c.gapN, (c.gapI || 0) + 1);
-      chanHits(st, h);
-      chanRun(st, h, TURN_SEC * c.gapI / (c.gapN + 1));
-    });
-  }
+  /* Ход другого бойца: удары по герою укорачивают его канал (а не следующий каст), смерть и оглушение обрывают сразу. Тики — в ходы самого героя. */
+  function chanGap(st, u) { st.heroes.forEach(function (h) { if (h.chan && h !== u) { chanHits(st, h); chanRun(st, h, 0); } }); }
   /* Глобальная перезарядка действия, которое идёт мимо use() (Боевой крик, благословения на отряд, Размашистые удары): n раз по 1,5 с. */
   function spendGcd(h, n) { if (!clocked(h)) return; const sec = GCD.base * (n || 1); h.effAt = h.clock; cdTick(h, sec); h.clock += sec; h.actSec = (h.actSec || 0) + sec; h.actCount = (h.actCount || 0) + 1; }
   /* Ход героя: действия, пока есть время (не больше 12 шагов, чтобы ИИ не зациклился). Владелец 2026-12-13 (карточка А, «держать в голове,

@@ -163,7 +163,7 @@
   function worthDispel(f) { return !((f.kind === 'atkslow' || f.kind === 'slow') && effectSecs(f) && f.sec <= TURN_SEC); }
   /* Один ИИ на всех жрецов (Свет и Послушание — лекарь, Тьма и учебный набор — боец, который лечит себя сам). */
   function priestTurn(st, h) {
-    const foes = alive(st.enemies); if (!foes.length) return; if (!h.turnStep) h.prTurn = (h.prTurn || 0) + 1; /* счёт ходов, не действий (бюджет 6 с) */
+    const foes = alive(st.enemies); if (!foes.length) return; if (!h.turnStep) h.prTurn = (h.prTurn || 0) + 1; /* счёт ходов, не действий */
     const T = h.wt || {}, healer = !h.neutralTraining && h.role === 'heal', sf = !!h.shadowform;
     const t = focusEnemy(st), multi = foes.length >= 2, low = lowestAlly(st), allies = alive(st.heroes).filter(function (x) { return !x.dummy || healer; });
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
@@ -312,7 +312,7 @@
     const holyFire = function () { if (!sk('holyfire') || myDot(t, SKILLS.holyfire.name)) return false; go('holyfire'); if (hit('holyfire', t, 2.0) > 0 && t.hp > 0) { const d = classicRankOf(h, 'holyfire').dur; addEffect(t, { kind: 'dot', mult: CLASSIC_SPELL_PARTS.holyfire.o, sec: d, dur: d, src: h.id, name: SKILLS.holyfire.name, icon: SKILLS.holyfire.icon, skill: 'holyfire' }); } return true; };
     const smite = function () { if (!sk('smiteh')) return false; go('smiteh'); hit('smiteh', t, 1.2); return true; };
     /* Лекарь бьёт Светом (Священный огонь, Кара) и вешает Слово Тьмы: Боль; Взрыв разума и Пытка разума — у бойца. */
-    /* Бюджет 6 с: лекарь успевает 2–3 заклинания урона за ход; как в Classic, он не бьёт цель живого танка, пока его угроза не ниже половины
+    /* Как в Classic: лекарь не бьёт цель живого танка, пока его угроза не ниже половины
        угрозы танка (иначе цель уходит на лекаря). */
     const tankUp = st.heroes.find(function (x) { return x.role === 'tank' && x.hp > 0 && !x.pet; });
     const th = function (x) { return (t.threat && t.threat[x.id]) || 0; };

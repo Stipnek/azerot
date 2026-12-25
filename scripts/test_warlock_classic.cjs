@@ -311,7 +311,7 @@ ok('soulstone: death ends the channel — the warlock raised by the stone does n
   assert.ok(h.soulstone, 'solo: the stone is on the warlock');
   for (let i = 0; i < 12 && !h.chan; i++) run(st, 1); /* Огненный ливень 8 с — канал длиннее хода */
   assert.ok(h.chan, 'channelling'); const sk = h.chan.skill;
-  /* смерть в ход врага, после того как канал отработал свою часть хода (chanGap) — как в бою */
+  /* смерть в ход врага, посреди канала — как в бою */
   st.enemies.forEach(x => { x.atk = 1e7; x.aggro = h.id; x.near = h.id; x.approach = 0; x.effects = []; });
   const ev = []; for (let i = 0; i < 6 && !ev.some(x => x.t === 'revive' && x.id === h.id); i++) ev.push(...run(st, 1));
   assert.ok(ev.some(x => x.t === 'revive' && x.id === h.id), 'raised'); assert.ok(!h.chan, 'the channel ended with death, before the stone');

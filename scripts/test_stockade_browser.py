@@ -60,14 +60,14 @@ def quests(_):
         pg.locator('#jd [data-q="ew_uprising"]').click(); pg.screenshot(path=str(out / 'quest.png')); pg.locator('#q-take').click(); pg.locator('#q-fight').wait_for(timeout=30000)
         assert pg.evaluate(SAVED)['q']['ew_uprising'] == 1; pg.locator('#q-fight').click(); pg.locator('#dm-lobby[open]').wait_for(timeout=30000); assert pg.evaluate(SAVED)['at'] == 'ew_stockade'; pg.context.close()
         # one run with all six taken: enemies fall at the first blow, every bandana drops
-        pg = world(q=dict({k: 1 for k in QUESTS}, wt_ironwar=3)); pg.evaluate("()=>{const B=Battle,make=B.createBattle;Math.random=()=>0;window.__kills={};B.createBattle=function(o){const st=make(o);if(o.party.length>1){st.enemies.forEach(e=>{e.hp=1;__kills[e.key]=(__kills[e.key]||0)+1})}return st}}")
+        pg = world(q=dict({k: 1 for k in QUESTS}, wt_ironwar=3)); pg.evaluate("()=>{const B=Battle,make=B.createBattle;Math.random=()=>0;window.__fights=[];B.createBattle=function(o){const st=make(o);if(o.party.length>1){st.enemies.forEach(e=>{e.hp=1});__fights.push(st)}return st}}")
         pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click()
         for n in range(8):
             pg.locator('#result:not([hidden])').wait_for(timeout=60000); text = pg.locator('#result').inner_text(); q = pg.evaluate(SAVED)
             if n == 0: assert '«Подавление бунта»: ' in text and 'Что происходит?' not in text and 'К следующему боссу' in text, text; pg.screenshot(path=str(out / 'between.png'))
             if n == 1: assert 'Задание «Что происходит?» выполнено.' in text and 'В следующую комнату' in text and q['q']['rr_stockade'] == 2, text; pg.screenshot(path=str(out / 'done.png'))
             if n < 7: pg.locator('#result').evaluate('e=>{e.hidden=true}'); pg.evaluate("()=>document.getElementById('rnext').click()")
-        hero, kills = pg.evaluate(SAVED), pg.evaluate('()=>__kills')
+        hero, kills = pg.evaluate(SAVED), pg.evaluate('()=>{const k={};__fights.forEach(s=>s.enemies.forEach(e=>{if(e.hp<=0)k[e.key]=(k[e.key]||0)+1}));return k}')  # an enemy that ran for help brings one more
         for k in ('rr_stockade', 'dw_stockade', 'wt_stockade', 'ew_bandanas', 'ew_riots'): assert hero['q'][k] == 2 and hero['qprog'][k] == QUESTS[k], (k, hero['q'], hero['qprog'])
         want = [kills['stockPrisoner'], kills['stockConvict'], kills['stockInsurgent']]; assert hero['q']['ew_uprising'] == 1 and hero['qprog']['ew_uprising'] == [min(a, b) for a, b in zip(want, QUESTS['ew_uprising'])], (hero['qprog'], kills)
         # turn-in at the gate: Classic money and experience, once

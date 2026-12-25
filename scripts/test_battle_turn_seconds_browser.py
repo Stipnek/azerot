@@ -2,16 +2,16 @@
 every skill is seen. Combined build, Chromium, isolated synthetic save. Polygon «Урон», a level 30 mage alone:
 - one dummy, Fire: Fireball — the yellow cast bar starts at the start of the cast (the banner «Готовится» may wait up to 0.5 s while the
   damage banner of the previous action stays, owner 2026-12-19), the damage number over the dummy comes one cast time later (Battle.castSeconds of the same hero) — at x1 and, a later cast, at x4 in a quarter of the time;
-- three dummies, Frost: every Blizzard tick is its own banner, one second of the channel apart at x1, and ticks that the engine gives out in a
-  dummy's turn are shown as the mage's, not as the dummy's attack;
+- three dummies, Frost: every Blizzard tick is its own banner, one second of the channel apart at x1, and no tick is
+  shown as the dummy's attack;
 - one dummy, an Arms warrior (owner 2026-12-19): the white hits of a turn, one number in the engine, come one by one, equal shares one weapon
   speed apart (Battle.autoSwingSec), and actions of one second come one after another — the skill squares light up at least 0.6 s apart at x1;
 - a quest fight «manhunt» (Defias Bandits; every enemy of the quest path and the dungeon is a Classic one since 2026-12-22, script-05/165),
-  a level 9 Protection warrior: an enemy turn lasts its 6 s (× secRate), every swing is its own engine event, shown at its own second
+  a level 9 Protection warrior: an enemy turn lasts its 2 s (× secRate), every swing is its own engine event, shown at its own second
   (e.at), the skill square only before the first swing of the turn — at x1 and x4;
 - a quest fight «wf_sander4» (a Defias Pillager, Fireball of the VMaNGOS spell list, cast 3 s), a level 15 Retribution paladin (no interrupts: a warrior's Shield Bash locks the Pillager's fire): the cast bar
   of the enemy stands over its figure (script-06/130 castFillFoe), starts at the start of the cast and the damage number over the hero comes
-  one cast time later (the engine event: eskill with `end`) — at x1 and x4; a cast that missed (a word, no number) is skipped, a fight
+  at the engine second of its landing (the engine event: eskill with `end`) — at x1 and x4; a cast that missed (a word, no number) is skipped, a fight
   without a hit cast (the Pillager killed or fled first) is fought again, up to 3 times.
 The seconds come from the engine stamps (`at`, `end`; scripts/test_battle_timeline.cjs); here only the display time is checked."""
 import functools, http.server, threading
@@ -52,11 +52,12 @@ caster_hero = {'id': 'foe-3', 'name': 'Щит', 'race': 'human', 'cls': 'paladin
                'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 # Enemy casts: the engine event (eskill with `end`, script-05/165) with the page clock, and the moments a cast bar over an enemy starts
 # (its fill goes from 0 %), with the bar and figure boxes (the bar stands over the figure).
-FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){const pace=Math.max(1,s.heroes.concat(s.pets||[],s.enemies).filter(u=>u.hp>0&&!u.totem&&!u.dummy).length);const r=o.apply(this,arguments);r.forEach(e=>{if(e.t==='eskill'&&e.end!==undefined)window.__ec.push({t:performance.now(),pace:pace,secs:e.end-e.at,name:e.name,hit:r.some(x=>x.t==='dmg'&&x.src===e.src&&x.fx===e.name&&x.amt>0)});});return r;};
+FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){const pace=Math.max(1,s.heroes.concat(s.pets||[],s.enemies).filter(u=>u.hp>0&&!u.totem&&!u.dummy).length);const r=o.apply(this,arguments);const t0=(r.find(e=>e.t==='turn')||{at:0}).at;r.forEach(e=>{if(e.t==='eskill'&&e.end!==undefined)window.__ec.push({t:performance.now(),pace:pace,src:e.src,from:e.at-t0,to:e.end-t0,name:e.name,hit:0});if(e.t==='dmg'&&e.amt>0){const c=__ec.filter(x=>x.src===e.src&&x.name===e.fx).pop();if(c&&!c.hit){c.hit=e.amt;c.ht=performance.now();c.hs=e.at-t0;c.hp=pace;}}});return r;};
   window.__fc=[];new MutationObserver(r=>{r.forEach(m=>{const i=m.target;if(i.tagName!=='I'||!i.parentElement||!i.parentElement.classList.contains('az-spec-bar'))return;const cb=i.closest('.cb'),tok=cb&&cb.closest('.tok.foe');
     if(tok&&/width: 0%/.test(m.oldValue||'')){const a=cb.getBoundingClientRect(),b=tok.querySelector('.tc').getBoundingClientRect();window.__fc.push({t:performance.now(),label:i.parentElement.getAttribute('aria-label')||'',cbBottom:a.bottom,tcTop:b.top,shown:!cb.hidden});}});}).observe(document.getElementById('tokens'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['style']});}"""
 
-GAP_S = lambda speed: max(0.3, 0.15 * min(speed, 8)) / speed  # pause between turns on screen = pause between actions (170 actionGap, owner 2026-12-19)
+GAP_S = lambda speed: max(0.3, 0.15 * min(speed, 8)) / speed  # pause between actions on screen (170 actionGap, owner 2026-12-19); between turns only what is left of it since the last action
+TURN = 2  # Battle.TURN_SEC, checked below
 
 def foe_turns(w, button):
     """Enemy turns shown whole: (turn length on screen, expected, hits [(s from the turn start, value)], expected second of every
@@ -66,24 +67,25 @@ def foe_turns(w, button):
     for a, b in zip(tr, tr[1:]):
         if a['side'] != 'enemy' or not a['sw'] or a['cc'] or a['sw']['from'] > 0:
             continue
-        speed = button * a['pace']; delay = GAP_S(speed)
+        speed = button * a['pace']
         hu = [(x['t'], x['v']) for x in w['hu'] if a['t'] <= x['t'] < b['t']]
         if a['sk'] or len({x['tgt'] for x in a['hits']}) != 1:
             continue
         exp = [x['s'] / speed for x in a['hits'] if x['amt']]  # a miss, dodge or parry shows a word, not a number
         if not exp or not a['hits'][0]['amt']:
             continue
-        res.append(((b['t'] - a['t']) / 1000 - delay, 6 * a['rate'] / speed, [((t - a['t']) / 1000, v) for t, v in hu], exp, len(exp), speed))
+        res.append(((b['t'] - a['t']) / 1000, TURN * a['rate'] / speed, [((t - a['t']) / 1000, v) for t, v in hu], exp, len(exp), speed))
     return res
 
 CAST = "()=>{const st=Battle.createBattle({party:[{cls:'mage',spec:'fire',level:30,main:true,race:'human',outfit:1}],main:'mage',level:30,encounter:'test',seed:1,test:{mode:'dps',level:30,count:1,limit:30}});return Battle.castSeconds(st.heroes[0],'fireball');}"
 
-def casts(w, name):
-    """(start, land) of every cast of `name`: the yellow bar starting with its name, then the first damage number over a dummy after it."""
+def casts(w, name, secs):
+    """(start, land) of every cast of `name`: the yellow bar starting with its name, then the first damage number over a dummy in the second half of the
+    cast or later (`secs` on screen): the number of the previous spell and small burning ticks (under 30) come while the next one is already being cast."""
     fl, res = [x for x in w['fl'] if not x['hurt']], []
     for x in w['cs']:
         if name in x['label'] and (not res or x['t'] - res[-1][0] > 200):
-            land = next((y for y in fl if y['t'] > x['t']), None)
+            land = next((y for y in fl if y['t'] > x['t'] + secs * 500 and (y['v'] or 0) >= 30), None)
             if land:
                 res.append((x['t'], land['t']))
     return res
@@ -120,17 +122,18 @@ try:
         pg.goto(URL, wait_until='load', timeout=180000)
         cast = pg.evaluate(CAST); ball, bliz = pg.evaluate("()=>[Battle.SKILLS.fireball.name,Battle.SKILLS.blizzard.name]")
         XP_AT = pg.evaluate("()=>{const r={};for(let l=1;l<=60;l++)r[l]=Battle.xpAt(l);return r}")
+        assert pg.evaluate('()=>Battle.TURN_SEC') == TURN
         assert cast >= 3, ('Fireball cast at 30', cast)
         # One dummy, Fire: Fireball at x1, then at x4.
         polygon(pg, 1, 'fire')
-        fb = until(pg, lambda w: casts(w, ball), 160)
+        fb = until(pg, lambda w: casts(w, ball, cast), 160)
         assert fb, 'a Fireball was cast at x1'
         pg.screenshot(path=str(out / 'x1-fireball.png'))
         d1 = (fb[0][1] - fb[0][0]) / 1000
         assert abs(d1 - cast) < 0.5, ('x1: Fireball lands one cast time after its start', d1, cast)
         pg.locator('[data-speed="4"]').click()
-        n0 = len(casts(pg.evaluate('()=>({bn:__bn,fl:__fl,cs:__cs})'), ball))
-        fb4 = until(pg, lambda w: casts(w, ball)[n0 + 1:], 160)  # a cast that started after the switch
+        n0 = len(casts(pg.evaluate('()=>({bn:__bn,fl:__fl,cs:__cs})'), ball, cast / 4))
+        fb4 = until(pg, lambda w: casts(w, ball, cast / 4)[n0 + 1:], 160)  # a cast that started after the switch
         assert fb4, 'a Fireball was cast at x4'
         d4 = (fb4[0][1] - fb4[0][0]) / 1000
         assert abs(d4 - cast / 4) < 0.25, ('x4: Fireball lands a quarter of the cast after its start', d4, cast / 4)
@@ -155,7 +158,7 @@ try:
         for _ in range(48):  # up to 24 s: until two white pairs and five squares are on screen
             pg.wait_for_timeout(500)
             w = pg.evaluate('()=>({fl:__fl,sq:__sq,sp:window.__st?Battle.autoSwingSec(__st.heroes[0]):0})')
-            nums = [x for x in w['fl'] if not x['hurt'] and x['v'] is not None]
+            nums = [x for x in w['fl'] if not x['hurt'] and (x['v'] or 0) > 15]  # Rend ticks (8) come between the blows
             white = [(a2, b2) for a2, b2 in zip(nums, nums[1:]) if abs((b2['t'] - a2['t']) / 1000 - w['sp']) < 0.3 and abs(b2['v'] - a2['v']) <= 1]
             if len(white) >= 2 and len(w['sq']) >= 5:
                 break
@@ -183,7 +186,7 @@ try:
                 t_from = pg.evaluate('()=>performance.now()')
                 for _ in range(240):
                     fw = pg.evaluate('(t)=>({tr:__tr.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t),over:!!(window.__fs&&__fs.over)})', t_from)
-                    got = [x for x in foe_turns(fw, speed) if x[4] >= 2][:1]
+                    got = [x for x in foe_turns(fw, speed) if x[4] >= 1][:1]
                     if got or (fw['over'] and fw['tr']):  # before the first turn __fs may still be another, finished battle state
                         break
                     pg.wait_for_timeout(250)
@@ -195,7 +198,7 @@ try:
             assert pace >= 2 * speed, (tag + ': a hero and an enemy — at least twice as fast as the clock', pace)
             if speed == 1:
                 pg.screenshot(path=str(out / 'x1-enemy-turn.png'))
-            assert abs(span - want) < 0.25 / max(1, speed / 2), (tag + ': an enemy turn lasts its 6 s', round(span, 2), round(want, 2))
+            assert -0.05 < span - want < GAP_S(pace) + 0.25 / max(1, speed / 2), (tag + ': an enemy turn lasts its 2 s', round(span, 2), round(want, 2))
             assert len(hu) == n, (tag + ': every hit of the turn shown', n, hu)
             # every hit lands at its engine second; the first one, after the skill square (and the enemy skill, if any)
             at = [round(t, 2) for t, _ in hu]
@@ -218,9 +221,9 @@ try:
                     wc = pg.evaluate('(t)=>({fc:__fc.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t),ec:__ec,over:(()=>{const x=document.getElementById("result");return !!x&&x.offsetParent!==null;})()})', t_from)
                     for c in wc['fc']:
                         ec = [x for x in wc['ec'] if x['t'] <= c['t'] + 50]
-                        land = next((h for h in wc['hu'] if h['t'] > c['t']), None)
+                        land = next((h for h in wc['hu'] if h['t'] > c['t'] and abs((h['v'] or 0) - ec[-1]['hit']) <= 1), None) if ec and ec[-1]['hit'] else None
                         if ec and ec[-1]['hit'] and land:
-                            got = (c, (land['t'] - c['t']) / 1000, ec[-1]['secs'], ec[-1]['pace'] * speed); break
+                            got = (c, (land['t'] - c['t']) / 1000, (ec[-1]['ht'] - c['t']) / 1000 + ec[-1]['hs'] / (ec[-1]['hp'] * speed), ec[-1]['hp'] * speed); break
                     if got or wc['over']:
                         break
                     pg.wait_for_timeout(250)
@@ -228,13 +231,13 @@ try:
                 if got:
                     break
             assert got, ('x%d: an enemy cast bar and its damage' % speed, wc)
-            c, d, secs, pace = got
+            c, d, want, pace = got  # a cast longer than the 2 s turn ends in a later turn of the enemy: at its second of the turn where the engine lands it
             if speed == 1:
                 pg.screenshot(path=str(out / 'x1-enemy-cast.png'))
             assert c['shown'] and c['cbBottom'] <= c['tcTop'] + 1, ('x%d: the enemy cast bar stands over its figure' % speed, c)
             fly = min(760, 600 / pace * 0.72) / 1000  # the missile flies after the cast ends, then the number (150 animateStep: D)
-            assert secs / pace - 0.1 < d < secs / pace + fly + 0.25, ('x%d: the enemy cast lands one cast time after its bar starts (and the missile flight)' % speed, round(d, 2), secs / pace, round(fly, 2), c['label'])
-            foe_cast['x%d' % speed] = (c['label'], round(d, 2), round(secs / pace, 2))
+            assert want - 0.15 < d < want + fly + 0.3, ('x%d: the enemy cast lands one cast time after its bar starts (and the missile flight)' % speed, round(d, 2), round(want, 2), round(fly, 2), c['label'])
+            foe_cast['x%d' % speed] = (c['label'], round(d, 2), round(want, 2))
         assert not errors, errors
         print('ok enemy cast bar %s (label, on screen s, expected s)' % foe_cast)
         print('ok enemy turns %s (on screen: turn s, expected s, hits, hit s from the turn start, expected hit s)' % foes)
@@ -242,4 +245,4 @@ try:
         b.close()
 finally:
     srv.shutdown()
-print('Turn seconds passed: casts land after their cast time, x4 four times faster, channel ticks one second apart, white hits one by one, actions one after another, enemy turns in their 6 s with every hit at its second.')
+print('Turn seconds passed: casts land after their cast time, x4 four times faster, channel ticks one second apart, white hits one by one, actions one after another, enemy turns in their 2 s with every hit at its second.')

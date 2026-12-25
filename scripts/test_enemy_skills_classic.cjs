@@ -599,6 +599,20 @@ ok('Dragonmaw Centurion: Shield Bash interrupts a channel and locks its school 6
   ES.apply(st2, st2.enemies[0], bash, h2, 1672); assert.ok(!Object.values(h2.cd).some(v => v > 0), 'no channel: no lock');
 });
 
+ok('Shield Bash interrupts a cast that runs over the turns of the others (2 s turn), at once, and locks its school; a physical cast is not interrupted', () => {
+  const bash = DATA.spells[1672], start = (cls, spec, skill) => {
+    const st = arena(['wt_dmcenturion'], 40, [{ cls, spec, level: 40, main: true, race: 'human'}]); foesOnly(st); const h = st.heroes[0];
+    h.inTurn = true; h.clock = 1.5; h.cd = {}; h.effects = []; h.mana = h.maxMana; h.rage = 100; h.pushNow = 0; h.casting = null;
+    try { B.use(st, h, skill); } catch (x) { if (!x.castHold) throw x; }
+    h.inTurn = false; st.rnd = () => 0.5; assert.equal(h.casting && h.casting.skill, skill, 'casting ' + skill); st.events.length = 0;
+    ES.apply(st, st.enemies[0], bash, h, 1672); return { st, h };
+  };
+  const p = start('priest', 'shadow', 'mindblast');
+  assert.equal(p.h.casting, null, 'the cast is cut'); assert.ok(p.st.events.some(x => x.t === 'castEnd' && x.cut && x.skill === 'mindblast'));
+  near(p.h.cd.swp, ROUND, 'shadow locked 6 s'); assert.ok(p.st.log.some(x => /прерывает «Взрыв разума»/.test(x.text)));
+  const w = start('warrior', 'fury', 'slam'); assert.equal(w.h.casting.skill, 'slam', 'Slam goes on'); assert.ok(!Object.values(w.h.cd).some(v => v > 1), 'no lock');
+});
+
 ok('Balgaras the Foul: his Voidwalker Minion (summoned out of the fight) is in the fight from the start', () => {
   const st = arena(['wt_balgaras'], 30, PARTY(30));
   assert.ok(st.enemies.some(x => x.key === 'wt_balgarasVoid' && x.foe && x.level === 30), 'voidwalker');

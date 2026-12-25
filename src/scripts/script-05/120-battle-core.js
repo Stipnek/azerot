@@ -53,7 +53,7 @@
     return 1;
   }
 
-  /* Classic 1.12 (MaNGOS Zero b7fface, Player::Regenerate, PlayerRegen.cpp): энергия +20 за тик 2 с = 60 за ход 6 с, запас 100.
+  /* Classic 1.12 (MaNGOS Zero b7fface, Player::Regenerate, PlayerRegen.cpp): энергия +20 за тик 2 с — один ход, запас 100.
      Ярость (Player::RewardRage): нанесённый белый урон / rageConversion(уровень) × 7,5, полученный урон × 2,5 (Ярость берсерка ×1,3);
      ярость только от белых ударов ближнего боя (DIRECT_DAMAGE, не дальний бой). Без потолка за ход; в начале боя 0. */
   const ENERGY_CFG = Object.freeze({ max: 100, start: 100, regen: 20 * CLASSIC.TURN_SECONDS / CLASSIC.TICK_SECONDS });
@@ -169,7 +169,7 @@
     if (r.over) return opt.dot ? n(r.over) : null;
     return null;
   }
-  /* Жезл (решение 5; бюджет 6 с, владелец 2026-12-13): выстрелы — в свободное от кастов время хода, secs / скорость жезла выстрелов; урон жезла
+  /* Жезл (решение 5; часы хода, владелец 2026-12-13): выстрелы — в свободное от кастов время хода, secs / скорость жезла выстрелов; урон жезла
      Classic, без силы атаки; магия, крит — дальний (ловкость), ×1,5; Специализация на жезлах — autoMul. */
   function hasWand(h) { return !!(h && !h.pet && h.classic && h.classic.ranged && h.classic.ranged.kind === 'wand'); }
   function wandShot(st, h, secs) { const w = h.classic.ranged; return (w.min + st.rnd() * (w.max - w.min)) * (h.autoMul || 1) * (secs === undefined ? CLASSIC.TURN_SECONDS : secs) / w.speed; }
@@ -419,7 +419,7 @@
     if (eff.poison && String(eff.src || '').charAt(0) !== 'h' && hasEff(u, 'abolishpoison')) return; /* Устранение яда (223) */
     u.effects = u.effects.filter(function (f) { return !(f.kind === eff.kind && f.src === eff.src && f.name === eff.name); });
     if (eff.sec === null) { eff.sec = Infinity; eff.permanent = true; } /* без срока (длительность −1 в данных Classic): стойки, оружие Смайта (165) */
-    if (eff.sec !== undefined && u.inTurn) eff.sec += u.clock || 0; /* наложен в свой ход: секунды идут с этого места хода (конец хода спишет 6 с) */
+    if (eff.sec !== undefined && u.inTurn) eff.sec += u.clock || 0; /* наложен в свой ход: секунды идут с этого места хода (конец хода спишет весь ход) */
     u.effects.push(eff);
     if (eff.kind === 'silence' && u.foe) u.lockQ = true; /* враг Classic: блок школы (Удар щитом, Зуботычина, Антимагия) — над ним «Прервано» (170, владелец 2026-12-19 В6) */
   }
@@ -431,7 +431,7 @@
   }
   /* Э4б (spec §6 п. 1, владелец 2026-12-14): длительность эффекта воина — секунды Classic по часам боя (поле sec), остальные классы пока
      в ходах (turns, хвост Х17). В начале хода носителя эффект покрывает min(sec, 6) секунд этого хода (cover, доля хода); конец хода
-     носителя списывает 6 с. Оглушение и страх короче хода забирают свои секунды у хода цели: враг бьёт долю хода (turnFrac). */
+     носителя списывает его ход, 2 с. Оглушение и страх короче хода забирают свои секунды у хода цели: враг бьёт долю хода (turnFrac). */
   function effectSecs(f) { return f.sec !== undefined; }
   function stunCover(u) { return u.effects.reduce(function (a, f) { return f.kind === 'stun' && effectSecs(f) ? Math.max(a, f.cover === undefined ? Math.min(1, f.sec / CLASSIC.TURN_SECONDS) : f.cover) : a; }, 0); }
   function stunned(u) { return u.effects.some(function (f) { return f.kind === 'stun' && !effectSecs(f); }) || stunCover(u) >= 1 - 1e-9; }
@@ -447,7 +447,7 @@
     dr[group] = { n: d.n + 1, sec: secs * k + STUN_DR.reset };
     return secs * k;
   }
-  /* Конец хода носителя (170 step): секундные эффекты теряют 6 с, счётчики убывания идут, доля хода сбрасывается. */
+  /* Конец хода носителя (170 step): секундные эффекты теряют длину хода, счётчики убывания идут, доля хода сбрасывается. */
   function effectsEnd(st, u) {
     const T = CLASSIC.TURN_SECONDS;
     u.effects = u.effects.filter(function (f) { if (!effectSecs(f)) return true; f.sec -= T; delete f.cover; if (f.sec > 1e-9) return true; if (f.kind === 'laststand') lastStandOff(u, f); hunterWake(st, u, f); return false; });

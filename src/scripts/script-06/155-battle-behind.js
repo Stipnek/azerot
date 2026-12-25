@@ -15,7 +15,7 @@
   /* Разбойник и кошка за спиной врага (владелец 2026-12-23: «показать анимацией, что разбойник зашёл врагу за спину и бьёт оттуда»).
      Расчёт помечает умение и белые удары со спины полем back (id врага, script-05/222). Перед таким ударом фигурка полупрозрачной
      обходит врага сбоку и встаёт за ним: на телефоне — над врагом (герои внизу), на широком экране — справа от него. Выпад (150) идёт
-     уже оттуда. Удар в лицо по врагу или конец хода возвращают её на место. Сдвиг — отдельное свойство translate, как «Сближение»
+     уже оттуда. Удар в лицо по врагу или два хода без удара со спины возвращают её на место. Сдвиг — отдельное свойство translate, как «Сближение»
      (approachStep), выпад — transform. «Уменьшить движение» — без перехода. */
   const BACK_MS = 420;
   function backMove(t, to, side, ms) {
@@ -48,8 +48,15 @@
   }
   function backHome(id, ms) {
     const t = toks[id]; if (!t || !t.backOf) return;
-    t.backOf = null; delete t.el.dataset.behind;
+    t.backOf = null; t.backIdle = 0; delete t.el.dataset.behind;
     backMove(t, null, t.backSide, ms);
+  }
+  /* Конец хода: за спиной остаётся, пока бьёт оттуда (ход 2 с — иначе бегал бы туда и обратно каждый ход); цель погибла, бой кончился
+     или два хода без удара со спины — возвращается. */
+  function backAfter(actor, evs) {
+    const t = toks[actor.id]; if (!t || !t.backOf) return;
+    const foe = B.byId(st, t.backOf); t.backIdle = evs.some(function (e) { return e.back && e.src === actor.id; }) ? 0 : (t.backIdle || 0) + 1;
+    if (st.over || !foe || foe.hp <= 0 || t.backIdle >= 2) backHome(actor.id, BACK_MS / speed);
   }
   /* Перед действием хода (telegraphOn, 170): удар со спины — зайти за врага, удар в лицо — вернуться. Действие на себя места не меняет. */
   function sneaks(u) { return u.side === 'hero' && (u.cls === 'rogue' || u.beast === 'cat'); }

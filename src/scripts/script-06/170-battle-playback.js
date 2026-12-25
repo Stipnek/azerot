@@ -117,7 +117,8 @@
   /* Пауза между действиями — одна для всех (владелец 2026-12-19, «везде консистент»): между действиями хода и между ходами разных бойцов —
      0,3 с хода, на x2–x8 — не меньше 0,15 с на экране. */
   function actionGap() { return Math.max(0.3, 0.15 * Math.min(speed, 8)); }
-  function delay() { return actionGap() / speed * 1000; }
+  let actionAt = -Infinity; /* когда показано последнее действие: пауза между ходами — только остаток от него, иначе ходы по 2 с идут медленнее часов боя */
+  function delay() { return Math.max(0, actionGap() / speed * 1000 - (performance.now() - actionAt)); }
   function schedule(ms) { clearTimeout(timer); if (paused || playing || !st || st.over) return; timer = setTimeout(tick, ms === undefined ? delay() : ms); }
   /* Ход показывается по частям: сначала мигает квадратик того, что сейчас будет (и подсвечивается цель),
      короткая пауза, потом анимация и удар. У героя сначала автоатака, потом умение; у врага его действие. */
@@ -126,17 +127,10 @@
     const mySt = st, actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
     const actor = actIdx === -1 ? null : B.byId(st, evs[actIdx].id);
     if (!actor || actor.ghost) { applyEvents(evs); done(); return; }
-    /* Тики канала героя, которые расчёт выдал в чужой ход (chanGap, 130), — от его имени и до хода бойца, а не как удар бойца по целям. */
-    const foreign = evs.filter(function (e) { return (e.t === 'dmg' || e.t === 'heal') && e.chan && e.src !== actor.id; });
-    if (foreign.length) {
-      const who = foreign[0].src, mine = foreign.filter(function (e) { return e.src === who; });
-      applyEvents([{ t: 'act', id: who }].concat(mine), true);
-      setTimeout(function () { if (st === mySt) playTurn(evs.filter(function (e) { return mine.indexOf(e) === -1; }), done); }, Math.min(760, 600 / speed * 0.72));
-      playing = true; return;
-    }
     const pre = evs.slice(0, actIdx + 1), rest = evs.slice(actIdx + 1), parts = [];
     if (rest.some(function (e) { return e.t === 'eskill' && (e.id === 'stun' || e.id === 'root' || e.id === 'wait'); })) { applyEvents(evs); done(); return; }
     if (st.clockUnit === actor && !actor.dummy && (actor.side === 'hero' && !actor.pet || foeSeconds(actor, rest))) { turnPlay(evs, actIdx, actor, done); return; } /* ход по своим секундам: герой, враг, питомец */
+    if (!rest.some(function (e) { return e.t === 'skill' || e.t === 'eskill' || e.t === 'auto' || e.t === 'dmg' && !e.dot; })) { applyEvents(evs, false, { quiet: true }); done(); return; } /* стоит (манекен): ход без действия времени показа не занимает */
     const autoI = rest.findIndex(function (e) { return e.t === 'auto'; });
     if (actor.side === 'hero' && autoI !== -1) {
       const skI = rest.findIndex(function (e, i) { return i > autoI && e.t === 'skill'; });
@@ -167,10 +161,10 @@
     playing = true; next();
   }
   /* Ход по своим секундам (владелец 2026-12-18: бой по очереди, ход виден целиком, x1 = время 1 к 1, x2–x8 — ускорение; видно каждое
-     умение; 2026-12-19: ход врага и питомца — тоже его 6 с, удары по времени атаки Classic). Секунды — отметки расчёта (at, end;
+     умение; 2026-12-19: ход врага и питомца — тоже его секунды, удары по времени атаки Classic). Секунды — отметки расчёта (at, end;
      script-05/125-battle-clock.js): действие — в свою секунду хода, полоса каста — на секунды каста, урон — в конце каста, тики канала —
      каждый в свою секунду, ХП на полосках — на момент показанного события (hpView, 130). Ход длится 6 с бойца × secRate; каст героя,
-     не уместившийся в 6 с, доигрывается, и следующий ход героя начинается с того, что после него (heroCarry). */
+     не уместившийся в ход, доигрывается, и следующий ход героя начинается с того, что после него (heroCarry). */
   let heroCarry = {}, carrySt = null;
   function heroTurnParts(rest) {
     const parts = []; let cur = null;
@@ -212,16 +206,18 @@
   /* Враг Classic (foe, script-05/165) и питомец идут по своим секундам, если что-то делают в этот ход; манекены — одним действием. */
   function foeSeconds(actor, rest) { return !!(actor.pet || actor.foe); }
   function turnPlay(evs, actIdx, actor, done) {
-    const mySt = st, actEv = evs[actIdx], pre = evs.slice(0, actIdx + 1), hero = actor.side === 'hero' && !actor.pet;
-    const parts = hero ? heroTurnParts(evs.slice(actIdx + 1)) : foeTurnParts(evs.slice(actIdx + 1), actor, evs[0].at + B.TURN_SEC * (actor.secRate || 1));
+    const mySt = st, actEv = evs[actIdx], hero = actor.side === 'hero' && !actor.pet;
+    /* канал с прошлого хода: его тики расчёт выдаёт до act (heroClockStart, 130) — показать каждый в свою секунду */
+    const chanI = hero ? evs.findIndex(function (e, i) { return i < actIdx && e.chan && e.src === actor.id; }) : -1, cutAt = chanI === -1 ? actIdx : chanI;
+    const pre = evs.slice(0, cutAt).concat([actEv]);
+    const parts = hero ? heroTurnParts(evs.slice(cutAt, actIdx).concat(evs.slice(actIdx + 1))) : foeTurnParts(evs.slice(actIdx + 1), actor, evs[0].at + B.TURN_SEC * (actor.secRate || 1));
     if (carrySt !== st) { heroCarry = {}; carrySt = st; }
     const rate = actor.secRate || 1, t0 = (evs.find(function (e) { return e.t === 'turn'; }) || actEv).at, span = B.TURN_SEC * rate;
     const from = t0 + (hero ? Math.min(heroCarry[actor.id] || 0, span) : 0);
     const swing = hero ? null : actor.swing, swingFrom = t0 + (swing ? Math.min(swing.from, B.TURN_SEC) * rate : 0); /* враг после оглушения короче хода, питомец после каста (script-05/130 swingMark) */
     const last = parts.reduce(function (a, p) { return Math.max(a, p.applyAt); }, t0);
     if (hero) {
-      const busy = evs.reduce(function (a, e) { return e.t === 'chan' && e.id === actor.id ? Math.max(a, e.end) : a; }, last); /* канал дальше 6 с идёт тиками в чужие ходы */
-      heroCarry[actor.id] = Math.max(0, busy - (t0 + span));
+      heroCarry[actor.id] = Math.max(0, last - (t0 + span));
     }
     const P = Math.max(90, 380 / speed) * speed / 1000; /* квадратик «что сейчас будет» перед мгновенным действием — как в обычном ходе */
     const hp = {}; st.heroes.concat(st.pets, st.enemies).forEach(function (u) { hp[u.id] = hpSeen[u.id] !== undefined ? hpSeen[u.id] : u.hp; });
@@ -243,7 +239,7 @@
       const quiet = !p.act && (!p.tick || performance.now() < shownAt + HOLD / speed); /* урон со временем в чужой ход — не «Атака» бойца: баннер прежний */
       stealthStep(actor, list); formStep(actor, list);
       applyEvents(list, !x.last, { quiet: quiet });
-      if (!quiet) { bannerSeq++; shownAt = performance.now(); }
+      if (!quiet) { bannerSeq++; shownAt = performance.now(); if (p.act) actionAt = shownAt; }
       updateTokens();
       const c = chan[actor.id], tk = toks[actor.id];
       if (c && tk && tk.cb) { /* полоса канала тает по тикам этого хода */
@@ -254,7 +250,8 @@
     };
     /* Каст длиннее хода: полоса начинается здесь и идёт через ходы остальных бойцов — столько, сколько займёт их показ. */
     const castStart = function (p) {
-      const e = p.evs[0], tk = toks[actor.id], ms = (e.end - e.at) * battlePace() / speed * 1000 * (1 + GAP / B.TURN_SEC);
+      const e = p.evs[0], tk = toks[actor.id], n = Math.floor((e.end - t0) / span + 1e-6),
+        ms = (n * span * battlePace() + e.end - t0 - n * span - (e.at - t0)) / speed * 1000; /* n полных кругов показа и остаток в ходу, где каст кончится */
       if (first) { first = false; applyEvents(pre, true, { quiet: true }); }
       const off = telegraphOn(actor, { sq: p.sq, evs: p.evs, cast: true }, ms); setTimeout(off, 600 / speed);
       if (tk) tk.castOn = true;
@@ -289,7 +286,7 @@
       if (st !== mySt) return;
       const n = performance.now(); if (!paused) now += (n - prev) / 1000 * speed; prev = n;
       while (i < items.length && items[i].t <= now + 1e-9) { const it = items[i++]; if (it.fn) it.fn(); if (st !== mySt) return; }
-      if (i >= items.length) { hpView = null; cdHide = null; const tk = toks[actor.id]; if (tk) tk.casting = false; backHome(actor.id, BACK_MS / speed); renderSkillBar(); done(); return; }
+      if (i >= items.length) { hpView = null; cdHide = null; const tk = toks[actor.id]; if (tk) tk.casting = false; backAfter(actor, evs); renderSkillBar(); done(); return; }
       setTimeout(run, 20);
     };
     playing = true; run();

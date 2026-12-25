@@ -326,7 +326,6 @@
   "cast:main:mage:frost:20:removecurse": "STAT01-E7M2",
   "cast:main:mage:frost:20:slowfall": "STAT01-E7M2",
   "cast:main:mage:frost:23:amplifymagic": "STAT01-E7M2",
-  "cast:main:mage:frost:23:arcexplosion": "STAT01-E7M2",
   "cast:main:mage:frost:23:conjurefood": "STAT01-E7M2",
   "cast:main:mage:frost:23:conjurewater": "STAT01-E7M2",
   "cast:main:mage:frost:23:dampenmagic": "STAT01-E7M2",
@@ -361,7 +360,6 @@
   "cast:main:mage:training:9:conjurefood": "STAT01-E7M2",
   "cast:main:mage:training:9:conjurewater": "STAT01-E7M2",
   "cast:training:priest:1:lesserheal": "ESK1",
-  "cast:main:warlock:demo:23:healthfunnel": "ESK2",
   "cast:main:rogue:training:4:backstab": "STAT01-E7R",
   "cast:main:rogue:training:9:backstab": "STAT01-E7R",
   "cast:main:rogue:combat:10:backstab": "STAT01-E7R",
@@ -568,6 +566,11 @@
   "cast:main:warrior:20:mockingblow": "SHORT-TURNS",
   "cast:main:warrior:20:piercinghowl": "SHORT-TURNS",
   "cast:main:warrior:25:piercinghowl": "SHORT-TURNS",
-  "cast:training:druid:4:htouch": "SHORT-TURNS"
+  "cast:training:druid:4:htouch": "SHORT-TURNS",
+  "cast:main:priest:20:holynova": "SHORT-TURNS",
+  "cast:main:priest:23:holynova": "SHORT-TURNS",
+  "aoe-once:main:mage:arcane:23:blizzard": "SHORT-TURNS",
+  "cast:main:mage:frost:30:cone": "SHORT-TURNS",
+  "cast:companion:mage:frost:30:cone": "SHORT-TURNS"
  }
 }

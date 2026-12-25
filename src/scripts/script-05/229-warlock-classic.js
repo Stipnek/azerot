@@ -82,10 +82,10 @@
     }
     return m;
   }
-  /* Проклятие слабости на враге: каждый удар врага слабее на число ранга (удар за ход — 6 с / время атаки существа). */
+  /* Проклятие слабости на враге: каждый удар врага слабее на число ранга (удар — раз в время атаки существа). */
   function warlockWeakened(src, amt, opt, type) {
     if (opt.dot || opt.refl || !src.effects) return amt;
-    /* Проклятие безрассудства: сила атаки ближнего боя +N — удар сильнее на N / 14 за секунду атаки (Creature::UpdateDamagePhysical), за ход 6 с. */
+    /* Проклятие безрассудства: сила атаки ближнего боя +N — удар сильнее на N / 14 за секунду атаки (Creature::UpdateDamagePhysical). */
     const rk = src.effects.find(function (f) { return f.kind === 'creckless'; });
     if (rk && type !== 'magic' && src.atk > 0) amt *= 1 + rk.ap * CLASSIC.TURN_SECONDS / 14 / src.atk;
     const w = src.effects.find(function (f) { return f.kind === 'cweak'; }); if (!w) return amt;

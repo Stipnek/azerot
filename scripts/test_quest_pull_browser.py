@@ -11,6 +11,7 @@ import os
 import http.server
 from pathlib import Path
 import threading
+ROUND_TURNS = 3  # the enrage of a battle is written in rounds of 6 s, a turn is 2 s
 from playwright.sync_api import sync_playwright
 from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
@@ -79,7 +80,7 @@ try:
             pg.evaluate('()=>window.__pullActions(40)')
             pg.locator('#pull').click()
             i = pg.evaluate('()=>window.__pullInfo()')
-            assert i['n'] == 4 and i['pulled'] == 1 and i['enrIn'] == 150, ('pulled one, enrage starts over', i)
+            assert i['n'] == 4 and i['pulled'] == 1 and i['enrIn'] == 150 * ROUND_TURNS, ('pulled one, enrage starts over', i)
             pg.locator('#pull').click()
             i = pg.evaluate('()=>window.__pullInfo()')
             assert i['alive'] == 5 and i['disabled'], ('5 alive: pull off', i)

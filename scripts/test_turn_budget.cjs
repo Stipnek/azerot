@@ -158,11 +158,10 @@ ok('channels tick over their time (owner cards Г and Х18 а): Hurricane from 0
   assert.ok(st.events.some(e => e.t === 'chan' && e.skill === 'hurricane' && e.dur === 10), 'chan event with the channel time');
   assert.equal(ticks.length, 1, 'one tick (1.5 s) inside the turn'); near(ticks[0], 0.1, 'a tick is a tenth');
   B.heroClockEnd(h); near(h.debt, 8.5, 'the rest of the channel is the debt of the next turns');
-  const seen = [];
-  for (const e of st.enemies) { B.chanGap(st, e); seen.push(ticks.length); }
-  assert.deepEqual(seen, [2, 2, 3], 'ticks arrive in the enemy turns (2 s shared by 3 enemy turns and the hero turn)');
+  for (const e of st.enemies) B.chanGap(st, e);
+  assert.equal(ticks.length, 1, 'no ticks in the turns of the others: a turn is 2 s, every tick comes in the hero turn at its own second');
   const next = (st, h) => { B.heroClockStart(st, h); const full = h.clock; B.heroClockEnd(h); for (const e of st.enemies) B.chanGap(st, e); return full; };
-  assert.ok(next(st, h) > B.TURN_SEC, 'the whole turn is channelled'); near(h.debt, 6.5, 'debt left'); assert.equal(ticks.length, 5);
+  assert.ok(next(st, h) > B.TURN_SEC, 'the whole turn is channelled'); near(h.debt, 6.5, 'debt left'); assert.equal(ticks.length, 3);
   st.events = []; next(st, h); next(st, h); next(st, h); near(h.debt, 0.5, 'half a second is left');
   B.heroClockStart(st, h);
   assert.equal(ticks.length, 10, 'all ten ticks'); assert.ok(st.events.some(e => e.t === 'chanEnd' && !e.cut), 'chanEnd'); assert.equal(h.chan, null);

@@ -298,7 +298,7 @@
     if (sk('aimed') && (t.boss || pct(t) > 0.3)) { use(st, h, 'aimed'); shot('aimed', t); return; }
     if (sk('arcshot')) { use(st, h, 'arcshot'); shot('arcshot', t, 1.2, { type: 'magic' }); if (T.imparcane) cdCut(h, 'arcshot', 0.2 * T.imparcane); return; }
   }
-  /* Узы духа (талант): охотник и питомец — 2% здоровья за 10 с; в ход — 1,2% (6 с). */
+  /* Узы духа (талант): охотник и питомец — 2% здоровья за 10 с; в ход — 0,4% (2 с). */
   function hunterSpiritBond(st, u) {
     const h = u.pet ? byId(st, u.owner) : u; if (!h || h.cls !== 'hunter' || !(h.wt && h.wt.spiritbond)) return;
     const pet = hunterPet(st, h); if (!pet || pet.hp <= 0) return;

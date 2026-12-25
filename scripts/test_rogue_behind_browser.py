@@ -1,5 +1,5 @@
 """The rogue strikes from behind (owner 2026-12-23): before a blow from behind his figure walks around the enemy, stands behind it
-(on a phone — above it, on a desktop — to its right), lunges from there and is back in his place after the turn; hidden he is translucent."""
+(on a phone — above it, on a desktop — to its right), lunges from there, stays there while he strikes from behind and is back in his place after it; hidden he is translucent."""
 import functools, http.server, json, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -40,7 +40,12 @@ try:
             if motion == 'no-preference': pg.wait_for_function('()=>__hit()', timeout=30000, polling=30)
             else: pg.wait_for_timeout(500)
             pg.screenshot(path=str(out / (name + '-strike.png')))
-            pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(700)
+            # he keeps his place behind while he strikes from there (a turn is 2 s: no running to and fro) ...
+            pg.evaluate('()=>{window.__steps=0;window.__face=false;const o=Battle.step;Battle.step=function(){const r=o.apply(this,arguments);__steps++;if(__face)r.forEach(e=>{delete e.back});return r}}')
+            t0 = pg.evaluate('()=>performance.now()'); pg.wait_for_function('()=>__steps>=8', timeout=60000)
+            assert pg.evaluate('(t)=>__rb.filter(x=>x.t>t).every(x=>x.foe)', t0), 'behind between his turns'
+            # ... and comes back when he strikes from the front
+            pg.evaluate('()=>{__face=true}'); pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(700)
             r = pg.evaluate('()=>({rb:__rb,sl:__sl})'); rb = r['rb']; back = [x for x in rb if x['foe']]
             assert rb[0]['hid'] and rb[0]['op'] < 0.6 and not rb[-1]['hid'], ('hidden, then seen', rb[0], rb[-1])
             far = max(back, key=lambda x: (x['foe'][1] - x['me'][1]) if vp['width'] < 800 else (x['me'][0] - x['foe'][0]))

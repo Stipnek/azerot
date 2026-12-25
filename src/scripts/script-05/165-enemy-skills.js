@@ -143,7 +143,7 @@
   }
   /* Кастует ли цель (флаг targetCasting, Сокрушение щитом): в игре заклинатель читает между своими ходами — его же сбивает удар
      (pushback, 120); канал — тоже. «Адаптации Classic». */
-  function foeTargetCasting(t) { if (t.side === 'enemy') return enemyCaster(t) && !stunned(t) && !hasEff(t, 'silence'); /* цель подконтрольного */ return t.side === 'hero' && !t.pet && (spellCaster(t) || !!t.chan) && !stunned(t); }
+  function foeTargetCasting(t) { if (t.side === 'enemy') return enemyCaster(t) && !stunned(t) && !hasEff(t, 'silence'); /* цель подконтрольного */ return t.side === 'hero' && !t.pet && (spellCaster(t) || !!t.chan || !!t.casting) && !stunned(t); }
   function foeEventOn(f, k) { return !k.phaseMask || !(k.phaseMask & (1 << f.phase)); }
   function foeHasAura(t, spell) { const x = t && t.effects.find(function (y) { return y.spell === spell; }); return x ? x.stacks || 1 : 0; }
   function foeEvents(st, e, now, s) {
@@ -418,13 +418,12 @@
         case 'absorb': addEffect(t, { kind: 'shield', school: 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
         case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
-        case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Каст героя приходит в его же ход, между ходами
-           читается только канал («Адаптации Classic»): удар по герою с каналом его срывает. Запрет школы — откат всех умений этой школы (SKILL_SCHOOL, 205):
+        case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Между ходами герой читает канал или
+           каст длиннее хода (castHold, 130); умение без школы (Мощный удар) прервать нельзя. Запрет школы — откат всех умений этой школы (SKILL_SCHOOL, 205):
            ИИ классов откат соблюдают, полоса умений его показывает. */
           if (hostile && t.side === 'enemy') { if (!enemyCaster(t)) return; addEffect(t, { kind: 'silence', sec: x.secs, src: holder, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id }); return; } /* цель подконтрольного: немота, как от прерываний героев */
-          if (!hostile || !t.chan) return;
-          const sch = SKILL_SCHOOL[t.chan.skill];
-          log(st, e.name + ': «' + name + '» прерывает «' + t.chan.name + '» (' + t.name + ')' + (sch ? ', школа заперта на ' + foeSecs(x.secs) + ' с' : ''), 'bad'); chanStop(st, t, true);
+          const c = hostile && (t.chan || t.casting), sch = c && SKILL_SCHOOL[c.skill]; if (!c || (!sch && !t.chan)) return;
+          log(st, e.name + ': «' + name + '» прерывает «' + SKILLS[c.skill].name + '» (' + t.name + ')' + (sch ? ', школа заперта на ' + foeSecs(x.secs) + ' с' : ''), 'bad'); if (t.chan) chanStop(st, t, true); else castCut(st, t);
           if (sch && t.cd) Object.keys(SKILL_SCHOOL).forEach(function (k) { if (SKILL_SCHOOL[k] === sch) t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
           return;
         }
@@ -436,7 +435,7 @@
         case 'silence': { /* Classic: цель не читает заклинаний x.secs — все магические школы заперты (откат их умений, как у прерывания); начатый канал срывается */
           if (hostile && t.side === 'enemy') { if (!enemyCaster(t)) return; addEffect(t, { kind: 'silence', sec: x.secs, src: holder, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
           if (!hostile || t.pet || !t.cd) return;
-          if (t.chan && SKILL_SCHOOL[t.chan.skill]) chanStop(st, t, true);
+          if (t.chan && SKILL_SCHOOL[t.chan.skill]) chanStop(st, t, true); else if (t.casting && SKILL_SCHOOL[t.casting.skill]) castCut(st, t);
           Object.keys(SKILL_SCHOOL).forEach(function (k) { t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
           addEffect(t, { kind: 'fsilence', sec: x.secs, src: holder, spell: spell, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id });
           log(st, t.name + ': «' + name + '» — без заклинаний ' + foeSecs(x.secs) + ' с', 'bad'); return;
@@ -570,7 +569,7 @@
       case 'castSpeed': return 'заклинания цели читаются на ' + (-p.min) + '% дольше, ' + foeSecs(x.secs) + ' с';
       case 'silence': return 'цель не может читать заклинания ' + foeSecs(x.secs) + ' с';
       case 'totem': { const t = foeSpell(x.spell); return 'тотем на ' + foeSecs(x.secs) + ' с, каждые ' + foeSecs(x.every) + ' с: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') + (t.lands === 'area' ? ' по всем вплотную' : t.lands === 'allies' ? ' всем своим' : ''); }
-      case 'interrupt': return 'прерывает поддерживаемое заклинание цели';
+      case 'interrupt': return 'прерывает заклинание цели';
       case 'suicide': return 'заклинатель погибает';
       case 'stance': { const ps = foeSpell(x.passive), y = ps && ps.effects[0]; return y ? 'наносит и получает на ' + (-CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min) + '% меньше урона' : ''; }
       case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную' + (x.charges ? ' (зарядов: ' + x.charges + ')' : '') + ': ' : '% за удар: ') + (t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }

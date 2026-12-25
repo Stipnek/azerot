@@ -13,8 +13,8 @@
     startTurn(st, u);
     if (u.foe && u.hp > 0) foeTurnBegin(st, u); /* часы врага Classic, конец бегства (165) */
     const clockHero = u.side === 'hero' && !u.pet && !u.dummy;
-    chanGap(st, u); /* каналы героев идут в чужие ходы (130) */
-    if (clockHero) heroClockStart(st, u); /* бюджет хода 6 с (130) */
+    chanGap(st, u); /* удары, смерть и оглушение укорачивают и обрывают каналы героев (130) */
+    if (clockHero) heroClockStart(st, u); /* часы хода (130) */
     if (u.side === 'hero' && !u.pet) petsTick(st, u);
     if (u.side === 'hero' && !u.pet && !u.dummy) distanceTurn(st, u);
     if (u.side === 'enemy') swingMark(u, u.turnFrac !== undefined ? (1 - u.turnFrac) * CLASSIC.TURN_SECONDS : 0, 0); /* начало хода для показа (130): враг бьёт удар за ударом своими событиями (165) */

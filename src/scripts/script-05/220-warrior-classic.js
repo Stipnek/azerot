@@ -52,7 +52,7 @@
   function rankSecs(skill, level) { const r = resourceRank(skill, level || 1); return r && r.secs ? r.secs : 0; }
   /* Э4б, Деморализующий крик (1160…11556): сила атаки ближнего боя врага −X (ранг, Улучшенный деморализующий +8% за ранг); урон существа
      от силы атаки — min(X, сила атаки шаблона) / 14 за секунду атаки (Creature::UpdateDamagePhysical, сила атаки не ниже 0), то есть
-     −min(X, AP) × 6 / 14 за ход 6 с. Доля урона, которая остаётся: 1 − снижение / урон за ход (особые удары — в той же доле). */
+     −min(X, AP) × 2 / 14 за ход 2 с. Доля урона, которая остаётся: 1 − снижение / урон за ход (особые удары — в той же доле). */
   function demoShare(e) {
     const f = e.effects.find(function (x) { return x.kind === 'demo'; }), cov = function (x) { return x.cover === undefined ? 1 : x.cover; };
     const taint = e.effects.reduce(function (a, x) { return a + (x.kind === 'taint' ? x.ap * x.stacks * cov(x) : 0); }, 0); /* Порченая кровь охотника Скверны (Э7 К2) */
@@ -80,7 +80,7 @@
     log(st, best.name + ': «' + b.name + '» — отряду +' + ap + ' к силе атаки', 'skill');
   }
   /* Возмездие (20230): 15 с каждый удар ближнего боя по воину получает ответный удар оружием (со скоростью оружия), не больше 30.
-     Ход врага — его удары за 6 с: ответов столько, сколько ударов за ход (6 / скорость атаки существа, Э4б). */
+     Ответов столько, сколько ударов врага (скорость атаки существа, Э4б). */
   function retaliate(st, h, e, opt) {
     const f = h.effects.find(function (x) { return x.kind === 'retaliation'; });
     if (!f || !h.classic) return;
@@ -89,7 +89,7 @@
     if (f.charges <= 0) h.effects = h.effects.filter(function (x) { return x !== f; });
   }
   /* Кровожадность (23881…23894): следующие 5 удачных ударов ближнего боя лечат воина на число ранга (10/13/17/20), 8 с. Белые удары хода —
-     несколько ударов (6 с / скорость оружия, вторая рука — свои), каждый тратит заряд. */
+     несколько ударов (по скорости оружия, вторая рука — свои), каждый тратит заряд. */
   function bloodthirstHeal(st, h, opt) {
     const f = h.effects.find(function (x) { return x.kind === 'btheal'; });
     if (!f) return;
@@ -229,7 +229,7 @@
        боец — врага, который бьёт его и опасен; цель не при смерти, иначе ярость впустую. */
     const armed = attackers.filter(function (e) { return !e.boss && foeArmed(e) && !foeDisarmed(e) && !hasEffOn(e, 'stun') && !e.foe.ranged && pct(e) > 0.5; }).sort(function (a, b) { return b.atk - a.atk; })[0];
     if (armed && (tank || pct(h) < 0.7) && spare('disarm')) { use(st, h, 'disarm'); if (!skillLands(st, h, armed, 'phys', 'disarm')) return; ui(armed, 'disarm', { sec: secs('disarm') + (T.impdisarm || 0) }, 'disarm'); log(st, h.name + ': «Разоружение» — ' + armed.name + ' бьёт слабее', 'skill'); return; }
-    /* Пронзительный вой (12323): бег врагов рядом −50% на 6 с — враг, который бежит к дальнему бойцу или лекарю, подходит на ход дольше (approachTurn, 160). */
+    /* Пронзительный вой (12323): бег врагов рядом −50% на 6 с — враг, который бежит к дальнему бойцу или лекарю, подходит дольше (160). */
     if (spare('piercinghowl')) {
       const runs = foes.filter(function (e) { return !heldByHeroes(e) && alive(st.heroes).some(function (x) { return approachComing(st, e, x); }); });
       if (runs.length) { use(st, h, 'piercinghowl'); foes.forEach(function (e) { if (skillLands(st, h, e, 'magic', 'piercinghowl')) ui(e, 'slow', { amt: 0, move: true, slowPct: WARRIOR_HOWL.pct, sec: WARRIOR_HOWL.secs, desc: 'Бег медленнее на ' + WARRIOR_HOWL.pct + '%' }, 'piercinghowl'); }); return; }
@@ -251,7 +251,7 @@
     if (tank) {
       const tt = tankTarget(st, h);
       /* Блок щитом (2565): без глобальной перезарядки (StartRecoveryTime 0), 10 ярости — танк, которого бьют, держит его всегда (один, без отряда, — только с запасом ярости WARRIOR_SOLO_BLOCK; здоровый — если хватит и на готовый Мощный удар щитом: сначала угроза); нажимает в
-         тот момент хода, с которого блок доживёт до ударов врагов (конец хода снимает 6 с). */
+         тот момент хода, с которого блок доживёт до ударов врагов (конец хода снимает его длину). */
       const blockSecs = secs('shieldblock') + SHIELD_BLOCK.impSecs[T.impshieldblock || 0];
       const solo = !st.heroes.some(function (x) { return x !== h && !x.pet && !x.dummy; });
       if (sk('shieldblock') && (!solo || h.rage >= RAGE_COST.shieldblock + WARRIOR_SOLO_BLOCK.spare) && !hasEff(h, 'sblock') && attackers.length && (h.clock || 0) + blockSecs > CLASSIC.TURN_SECONDS && (pct(h) < 0.6 || !has('shieldslam') || h.cd.shieldslam || h.rage >= RAGE_COST.shieldblock + RAGE_COST.shieldslam)) { use(st, h, 'shieldblock'); addEffect(h, { kind: 'sblock', charges: SHIELD_BLOCK.charges + (T.impshieldblock ? SHIELD_BLOCK.impCharges : 0), sec: blockSecs, src: h.id, name: 'Блок щитом', icon: '🛡️' }); /* 5 с (2565); Улучшенный: +1 удар и +0,5/1/2 с (12945/12307/12944) */ emit(st, { t: 'buff', tgt: h.id }); }

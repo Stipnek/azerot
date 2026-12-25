@@ -30,7 +30,7 @@
       else if ((e.t === 'dmg' || e.t === 'heal') && e.amt > 0) {
         const src = B.byId(st, e.src), tgt = B.byId(st, e.tgt), kind = e.t, per = e.dot || e.hot;
         let name, icon;
-        if (e.chan && B.SKILLS[e.chan]) { name = B.SKILLS[e.chan].name; icon = wowIcon(B.SKILLS[e.chan]) || bdIcon('bd-other', name); } /* тик канала (130), в том числе в чужой ход */
+        if (e.chan && B.SKILLS[e.chan]) { name = B.SKILLS[e.chan].name; icon = wowIcon(B.SKILLS[e.chan]) || bdIcon('bd-other', name); } /* тик канала (130) */
         else if (per && !e.fx && e.src === cur && skd) { name = skd.name; icon = skd.icon; } /* первый тик «Обновления» идёт вместе с умением */
         else if (per) { name = e.fx || (kind === 'dmg' ? 'Урон со временем' : 'Лечение со временем'); icon = bdFx(name, kind === 'dmg' ? 'bd-dot' : 'bd-hot'); }
         else if (e.src === cur && skd) { name = skd.name; icon = skd.icon; }
