@@ -56,10 +56,12 @@ with sync_playwright() as p:
     # a healer of the party heals at once, nothing is eaten
     enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}), hp=0.3); fight(); text = over()
     assert ' лечит отряд до 100%' in text and 'Из сумки' not in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] == 6 and 'me' not in s['vitals']['who'], s
-    # the polygon: full, nothing eaten, the wounds stay as they were
+    # the polygon: full, nothing eaten, the wounds stay as they were; the look inside the fight takes a slow speed
+    pg.goto(URL.replace('=256', '=4'), wait_until='load')
     enter(hero(starterMeals=1), {'me': {'hp': 0.2, 'mana': 1}}, hp=0.5); pg.evaluate("()=>{const o=Battle.createBattle;window.__poly=null;Battle.createBattle=function(a){const s=o.apply(this,arguments);if(a.test)window.__poly=[a.carry||null,s.heroes[0].hp/s.heroes[0].maxHp];return s}}")
     before = saved()['vitals']['who']['me']['hp']; pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').click(); pg.wait_for_function('()=>window.__poly'); assert pg.evaluate('()=>window.__poly') == [None, 1]
     pg.wait_for_timeout(1500); pg.locator('#quit').click(); s = saved(); assert before <= s['vitals']['who']['me']['hp'] < 0.5 and s['items'] == {}, s['vitals']
+    pg.goto(URL, wait_until='load')
     # the slot opens the bag of food; the head and the card fit the narrow phone and the landscape
     enter(hero(cls='mage', specs={'me': 'fire'}, items={'4541': 6, '1179': 5}, meals=[0, 1179], starterMeals=1), {'me': {'hp': 0.4, 'mana': 0.2}})
     pg.locator('#bnav [data-tab="party"]').click(); pg.locator('.az-modes button', has_text='Состав').first.click(); slot = pg.locator('.pt-card:visible [data-con-slot="health"]'); assert slot.bounding_box()['height'] >= 44
