@@ -82,7 +82,7 @@ assert.equal(C.armorFromAgility(80), 160);
 assert.equal(C.spiritManaPerTick('priest', 131), 131 / 4 + 12.5);
 assert.equal(C.spiritManaPerTick('paladin', 78), 78 / 5 + 15);
 assert.equal(C.spiritManaPerTick('warrior', 47), 0, 'warriors have no mana');
-assert.equal(C.spiritManaPerTurn('priest', 50), 50 / 4 + 12.5, 'a 2-second turn is one tick');
+assert.equal(C.spiritManaPerTurn('priest', 50), (50 / 4 + 12.5) * C.TURN_SECONDS / 2, 'a turn is its share of the 2-second tick');
 assert.deepEqual({ ...C.CRIT_MULTIPLIER }, { physical: 2, spell: 1.5 });
 
 // 6. Armor and hit (UnitDamage.cpp, UnitCombat.cpp).

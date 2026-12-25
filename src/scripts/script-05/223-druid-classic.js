@@ -144,7 +144,7 @@
   /* Удар врага вплотную по друиду под Природным захватом (damage, 120): шанс 35% (Улучшенный — +15/30/45/65%) опутать его, 1 заряд. */
   function druidStruck(st, h, e, opt) {
     const f = h.effects.find(function (x) { return x.kind === 'natgrasp'; }); if (!f || e.boss) return;
-    const n = opt.blow ? 1 : Math.max(1, Math.round(CLASSIC.swingsPerTurn(e.attackTime || 2)));
+    const n = opt.blow ? 1 : Math.max(1, Math.round(atkSwings(e)));
     if (st.rnd() >= 1 - Math.pow(1 - f.chance, n)) return;
     h.effects = h.effects.filter(function (x) { return x !== f; });
     druidRoots(st, h, e, f.roots); log(st, h.name + ': «' + f.name + '» опутывает — ' + e.name, 'skill');

@@ -13,7 +13,7 @@ const EPS = 1e-6, near = (a, b, m) => assert.ok(Math.abs(a - b) < 2e-3, m + ': '
 /* One battle: events with the actor of their step and whether they come after its 'act' (startTurn ticks come before). */
 function run(opts, max) {
   const st = B.createBattle(opts), rows = []; let g = 0, cur = null, acted = false;
-  while (!st.over && g++ < (max || 6000)) for (const e of B.step(st)) {
+  while (!st.over && g++ < (max || 12000 / B.TURN_SEC)) for (const e of B.step(st)) {
     if (e.t === 'turn') { cur = e.id; acted = false; } if (e.t === 'act') acted = true;
     rows.push({ e, cur, acted, rate: e.t === 'turn' ? st.clockUnit.secRate : undefined }); /* secRate: 100 / скорость в начале хода */
   }
@@ -27,13 +27,15 @@ const battles = [];
 for (const [enc, lv] of [['daily_wf_coast', 15], ['vancleef', 19], ['dw_nightwatch', 30], ['dw_nightwatch', 60]]) for (let i = 0; i < specs.length; i++) battles.push(run({ encounter: enc, level: lv, main: specs[i][0], seed: i * 131 + lv, party: party(i, lv) }));
 B.ENCOUNTERS.__bz = { name: 'bz', place: 'bz', type: 'group', size: 2, level: 30, enemies: ['looter', 'looter', 'looter', 'looter'] }; /* four enemies held by a tank: Blizzard */
 for (let s = 1; s <= 6; s++) battles.push(run({ encounter: '__bz', level: 30, main: 'mage', seed: s, party: green([{ cls: 'mage', spec: 'frost', level: 30, main: true }, { cls: 'warrior', spec: 'prot', level: 30 }]) }));
+B.ENCOUNTERS.__dl = { name: 'dl', place: 'dl', type: 'solo', size: 1, level: 20, enemies: ['timberWolf', 'timberWolf'] }; /* a warlock alone under blows: Drain Life */
+for (let s = 1; s <= 12; s++) battles.push(run({ encounter: '__dl', level: 20, main: 'warlock', seed: s, party: green([{ cls: 'warlock', spec: 'aff', level: 20, main: true }]) }));
 
 ok('every event has a battle second, a number from 0 up', () => {
   for (const { rows } of battles) for (const { e } of rows) assert.ok(typeof e.at === 'number' && Number.isFinite(e.at) && e.at >= 0, JSON.stringify(e));
 });
 
-ok('one tick of readiness is 0.2 s: a hero without haste turns every 2 s, an enemy every 2 s × 100 / speed', () => {
-  assert.equal(B.BATTLE_TICK_SEC, 0.2);
+ok('one tick of readiness is a tenth of a turn: a hero without haste turns every TURN_SEC, an enemy every TURN_SEC × 100 / speed', () => {
+  near(B.BATTLE_TICK_SEC, B.TURN_SEC / 10, 'tick');
   let heroGaps = 0, foeGaps = 0;
   for (const { st, rows } of battles) {
     /* Gaps between two turns that both start at the unit's own speed (no haste, slow, Flurry or Enrage around them). */
@@ -79,7 +81,7 @@ ok('a hero turn: every action starts inside its turn (but a paladin seal right a
          are then pushed by that overlap, time never goes back for one participant (heroSec, 125; stamps only, the fight is the same) */
       const off = (e.at - start[cur]) / rate[cur], push = over[cur] / rate[cur]; acts++;
       if (off >= B.TURN_SEC - EPS && h.cls === 'paladin' && SEALS.includes(e.skill) && prev[cur] && prev[cur].skill === 'judgement' && off < B.TURN_SEC + 1.5 + EPS) seals++;
-      else assert.ok(off - push < B.TURN_SEC - EPS, h.cls + ' ' + e.skill + ' starts at ' + off + ' (pushed by ' + push + ')');
+      else assert.ok(off - push <= B.TURN_SEC + EPS, h.cls + ' ' + e.skill + ' starts at ' + off + ' (pushed by ' + push + ')');
       if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * castOf(h, e.skill) + 2e-3 /* the stamps are rounded to 1 ms (battleStamp, 125) */, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + castOf(h, e.skill) + ' rate ' + rate[cur]); }
       prev[cur] = e;
     }

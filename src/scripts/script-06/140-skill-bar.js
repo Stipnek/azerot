@@ -17,7 +17,7 @@
     modes.forEach(function (m, n) {
       let sim; try { sim = B.createBattle({ party: [Object.assign(JSON.parse(JSON.stringify(arg)), { main: true })], main: arg.cls, encounter: 'test', level: arg.level, seed: 4211 + n * 97, test: Object.assign({ level: arg.level, limit: 40, pattern: 'steady' }, m) }); } catch (e) { return; }
       const me = sim.heroes[0]; let g = 0;
-      while (!sim.over && g++ < 3000) B.step(sim).forEach(function (e) { if (e.t === 'skill' && e.src === me.id) counts[e.skill] = (counts[e.skill] || 0) + 1; });
+      while (!sim.over && g++ < 9000) B.step(sim).forEach(function (e) { if (e.t === 'skill' && e.src === me.id) counts[e.skill] = (counts[e.skill] || 0) + 1; });
     });
     return counts;
   }
@@ -82,7 +82,7 @@
     const m = barMap[u.id]; if (!m) return;
     const row = el.querySelector('.abrow'); if (!row) return;
     const fl = barSit[u.id] || [];
-    fl.forEach(function (x) { const c = row.querySelector('.ab[data-sk="' + x.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - x.at) / 12)))); } });
+    fl.forEach(function (x) { const c = row.querySelector('.ab[data-sk="' + x.id + '"]'); if (c) { c.classList.add('sit'); c.style.setProperty('--sit-age', String(Math.min(1, Math.max(0, (st.actions - x.at) / (12 * B.ROUND_SEC / B.TURN_SEC))))); } });
     for (let i = fl.length; i < BAR_FLOAT; i++) row.insertAdjacentHTML('beforeend', '<div class="ab sit empty" aria-hidden="true"></div>');
     const first = row.querySelector('.ab.sit'); if (first) first.classList.add('sit1');
   }
@@ -113,17 +113,8 @@
     return out;
   }
   function renderSkillBar() {
-    const cur = st.heroes.find(function (h) { return h.isMain && !h.dummy; }) || st.heroes[0]; /* живой бой: панель всегда главного героя */
-    const el = $('skillbar');
-    if (st.over) { el.innerHTML = ''; return; }
-    /* Ход врага (или бой ещё не начался): панель остаётся та, что была, и гаснет. Пустая — до первого хода героя (враги ходят первыми) —
-       рисуется панель главного героя, погашенная: его умения и «Пулл» видны с начала боя (разбор 2026-12-14, Б2; владелец 2026-12-05:
-       «кнопка пула должна работать всегда»). */
-    const idle = !cur || cur.side === 'enemy' || cur.dummy;
-    if (idle && el.querySelector('.abrow')) { el.classList.add('idle'); return; }
-    const u = idle ? st.heroes.find(function (h) { return h.isMain && !h.dummy; }) || st.heroes.find(function (h) { return !h.dummy && !h.pet; }) : cur;
-    if (!u) { el.innerHTML = ''; return; }
-    el.classList.toggle('idle', idle);
+    const u = st.heroes.find(function (h) { return h.isMain && !h.dummy; }) || st.heroes.find(function (h) { return !h.dummy && !h.pet; }), el = $('skillbar'); /* живой бой: панель всегда главного героя */
+    if (st.over || !u) { el.innerHTML = ''; return; }
     barUid = u.id;
     let pr = '';
     let h = '<div class="wico" title="' + esc(u.name) + '" style="--tc: var(--c-' + (u.pet ? u.ownerCls : u.cls) + ')"><span aria-hidden="true">' + unitBadge(u) + '</span>' + (u.maxCp ? '<i>' + '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp) + '</i>' : '') + '</div>';
@@ -131,7 +122,7 @@
       const A = presentationAuto(u);
       if (!barMap[u.id]) h += '<div class="ab auto" data-sk="auto" title="' + esc(A.name) + '"><span aria-hidden="true">' + wowIcon(A) + '</span></div>';
       h += barIds(u).map(function (s) {
-        const d = B.SKILLS[s], left = cdHide && cdHide.id === u.id && cdHide.sk === s ? 0 : Math.ceil((u.cd[s] || 0) * B.TURN_SEC - 1e-6), nomana = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.mana && u.maxMana && u.mana < d.mana, norage = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.rage !== undefined && !B.canPayRage(u, s), noenergy = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.energy !== undefined && !B.canPayEnergy(u, s);
+        const d = B.SKILLS[s], left = Math.ceil((u.cd[s] || 0) * B.TURN_SEC - 1e-6), nomana = d.mana && u.maxMana && u.mana < d.mana, norage = d.rage !== undefined && !B.canPayRage(u, s), noenergy = d.energy !== undefined && !B.canPayEnergy(u, s);
         /* владелец 2026-12-05: как панель WoW Classic — умение, которое сейчас нельзя применить (Рывок после начала боя, Реванш и Превосходство без условия), затемнено; не хватает ресурса — значок синеет */
         const chg = u.charging && u.charging[s], charged = !chg && !left && B.paladinClassic && B.paladinClassic.FIGHT_CHARGE[s]; if (chg || charged) fightChargeStyle(); /* владелец 2026-12-06: заряд боями */
         const unusable = (s === 'charge' && u.charged) || (s === 'revenge' && !(u.revengeReady > 0)) || (s === 'overpower' && !(u.overpowerReady > 0)), nores = !unusable && (nomana || norage || noenergy);
@@ -142,7 +133,7 @@
     } else {
       h += '<div class="ab auto foe" data-sk="atk" title="Атака"><span aria-hidden="true">' + foeActIcon({ id: 'atk', name: 'Атака' }) + '</span></div>';
       h += u.eskills.map(function (s) {
-        const left = cdHide && cdHide.id === u.id && cdHide.sk === s.id ? 0 : foeCdLeft(u, s.id);
+        const left = foeCdLeft(u, s.id);
         return '<div class="ab" data-sk="' + s.id + '"><span aria-hidden="true">' + foeActIcon(s) + '</span><span class="sw" style="--p: ' + (left ? Math.min(100, left / ((s.cd || 1) * B.ROUND_SEC) * 100) : 0) + '%"></span><span class="cdn">' + (left || '') + '</span></div>';
       }).join('');
     }

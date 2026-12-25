@@ -25,7 +25,7 @@ ok('a tick of damage or healing over time never crits, a direct hit still does',
 ok('a skill without damage misses sometimes and then leaves nothing on the target', () => {
   const seen = {}, IDS = { sunder: 'warrior', demoshout: 'warrior', rend: 'warrior', corruption: 'warlock', agony: 'warlock', swp: 'priest' };
   const names = e => e.effects.filter(f => f.src === 'h0').map(f => f.name);
-  const fight = st => { let g = 0; while (!st.over && g++ < 400) { const had = Object.fromEntries(st.enemies.map(e => [e.id, names(e)])), ev = B.step(st);
+  const fight = st => { let g = 0; while (!st.over && g++ < 800 / B.TURN_SEC) { const had = Object.fromEntries(st.enemies.map(e => [e.id, names(e)])), ev = B.step(st);
     ev.forEach((x, i) => { if (x.t !== 'skill' || x.src !== 'h0' || !IDS[x.skill]) return;
       const next = ev.findIndex((y, k) => k > i && y.t === 'skill' && y.src === 'h0'), mine = ev.slice(i + 1, next < 0 ? undefined : next), r = seen[x.skill] = seen[x.skill] || { casts: 0, miss: 0 }; r.casts++;
       const miss = mine.filter(y => y.t === 'dmg' && y.src === 'h0' && !y.auto && !y.dot && !(y.amt > 0) && (y.miss || y.dodge)); if (!miss.length) return; r.miss++;
@@ -37,7 +37,7 @@ ok('a skill without damage misses sometimes and then leaves nothing on the targe
 ok('a blocked white blow never crits (one roll table), an unblocked one does', () => {
   let blocked = 0, crits = 0;
   for (let s = 1; s <= 12; s++) { const st = long(battle([{ cls: 'warrior', spec: 'prot' }], ['nightbaneRunner', 'nightbaneRunner'], 30, s), 30 * 3); st.heroes[0].hp = st.heroes[0].maxHp = 1e9;
-    run(st, ev => { for (const x of ev) if (x.t === 'dmg' && x.auto && x.src[0] === 'e' && x.tgt === 'h0') { if (x.blocked) { blocked++; assert.ok(!x.crit, 'a blocked blow crits'); } else if (x.crit) crits++; } }, 480); }
+    run(st, ev => { for (const x of ev) if (x.t === 'dmg' && x.auto && x.src[0] === 'e' && x.tgt === 'h0') { if (x.blocked) { blocked++; assert.ok(!x.crit, 'a blocked blow crits'); } else if (x.crit) crits++; } }, 960 / B.TURN_SEC); }
   assert.ok(blocked > 80, 'blocked ' + blocked); assert.ok(crits > 10, 'crits ' + crits);
 });
 ok('the undead do not fear: every undead of the game by its Classic data, and nobody wastes a turn on it', () => {

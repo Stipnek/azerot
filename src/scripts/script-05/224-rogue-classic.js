@@ -213,7 +213,7 @@
         go('sap'); h.sapped = true;
         const keep = T('impsap') && st.rnd() < 0.30 * T('impsap');
         if (strike('sap', sap)) { meleeStun(st, h, sap, R('sap').secs, null, SKILLS.sap.name, SKILLS.sap.icon, { brk: true }); log(st, h.name + ': «' + SKILLS.sap.name + '» — ' + sap.name, 'skill'); if (keep) heroHide(h, 'stealth'); }
-        if (waitsForTank(st, h)) { h.holdSec = TURN_SEC; return; } /* дальше бой начинает танк (120) */
+        if (waitsForTank(st, h)) { h.holdSec = (h.clock || 0) + TURN_SEC; return; } /* дальше бой начинает танк (120) */
         whites(); return;
       }
       if (sk('premeditation')) { go('premeditation'); comboAdd(h, t, R('premeditation').combo); return; }

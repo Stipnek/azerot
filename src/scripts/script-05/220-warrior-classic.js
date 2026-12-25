@@ -58,7 +58,7 @@
     const taint = e.effects.reduce(function (a, x) { return a + (x.kind === 'taint' ? x.ap * x.stacks * cov(x) : 0); }, 0); /* Порченая кровь охотника Скверны (Э7 К2) */
     if ((!f && !taint) || !(e.atk > 0)) return 1;
     const ap = Math.min(e.meleeAP || 0, (f ? Math.min(f.ap, e.meleeAP || 0) * cov(f) : 0) + taint);
-    return Math.max(0, 1 - ap * CLASSIC.TURN_SECONDS / 14 / e.atk);
+    return Math.max(0, 1 - ap * atkSecs(e) / 14 / e.atk);
   }
   /* Сильнейший крик одного вида на носителе (Classic: та же аура заменяется более сильной, слабая не ложится). */
   function shoutOn(u, kind, eff) {
@@ -84,7 +84,7 @@
   function retaliate(st, h, e, opt) {
     const f = h.effects.find(function (x) { return x.kind === 'retaliation'; });
     if (!f || !h.classic) return;
-    const n = Math.min(f.charges, opt && opt.blow ? 1 : Math.max(1, Math.round(CLASSIC.TURN_SECONDS / (e.attackTime || 2)))); /* blow — один удар врага Classic (165) */
+    const n = Math.min(f.charges, opt && opt.blow ? 1 : Math.max(1, Math.round(atkSwings(e)))); /* blow — один удар врага Classic (165) */
     for (let i = 0; i < n && e.hp > 0 && h.hp > 0; i++) { f.charges--; damage(st, h, e, 1, { weapon: true, real: true, fx: f.name }); } /* ответ — удар умения: может промахнуться, ярости не даёт */
     if (f.charges <= 0) h.effects = h.effects.filter(function (x) { return x !== f; });
   }

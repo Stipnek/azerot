@@ -246,10 +246,10 @@ ok('Defias Pillager: Frost Armor already on, Fireball every 2 s with its 3 s cas
 });
 
 ok('a cast longer than a turn goes on through the turns of the others and lands at its end; a stun or silence cuts it, and a cut cast costs no mana', () => {
-  const pull = () => { const st = arena(['pillager'], 14); sturdy(st); st.rnd = () => 0.5; const e = st.enemies[0]; let ev = []; for (let i = 0; i < 4 && !e.foe.cast; i++) ev = oneTurn(st, e); return { st, e, ev }; };
+  const pull = () => { const st = arena(['pillager'], 14); sturdy(st); st.rnd = () => 0.5; const e = st.enemies[0]; let ev = []; for (let i = 0; i < 8 / B.TURN_SEC && !e.foe.cast; i++) ev = oneTurn(st, e); return { st, e, ev }; };
   const a = pull(), start = a.ev.find(x => x.t === 'eskill' && x.id === 'cs19816'), end = start.end - t0(a.ev);
   assert.ok(end > B.TURN_SEC, 'a 3 s cast runs past the turn: ' + end); assert.ok(!a.ev.some(x => x.t === 'dmg' && x.fx === 'Огненный шар'), 'not landed yet');
-  let ev, left = end - B.TURN_SEC; for (; left > B.TURN_SEC; left -= B.TURN_SEC) oneTurn(a.st, a.e);
+  let ev, left = end - B.TURN_SEC; for (; left > B.TURN_SEC - 1e-6; left -= B.TURN_SEC) oneTurn(a.st, a.e);
   ev = oneTurn(a.st, a.e); const hit = ev.find(x => x.t === 'dmg' && x.fx === 'Огненный шар'); assert.ok(hit, 'lands in a later turn'); near(hit.at - t0(ev), left, 'at its end');
   assert.ok(ev.some(x => x.t === 'eskill' && x.id === 'cs19816' && x.held), 'the end of the cast has its event');
   for (const kind of ['stun', 'silence']) {
@@ -715,7 +715,7 @@ ok('Totems of the Witherbark Witch Doctor and the Boulderfist Shaman: Healing Wa
   const ward = () => alive(st).filter(u => u.totem), alive = s => s.enemies.filter(u => u.hp > 0);
   assert.equal(ward().length, 1, 'the totem is a target'); assert.deepEqual([ward()[0].hp, ward()[0].key], [5, null]); assert.ok(!B.turnOrder(st, 9).includes(ward()[0].id), 'a totem has no turn');
   const st2 = B.createBattle({ encounter: 'ar_gold', level: 60, seed: 3, party: green([{ cls: 'warrior', spec: 'arms', level: 60, main: true, race: 'human' }]) }), d = st2.enemies.find(u => u.key === 'ar_doctor') || st2.enemies[0];
-  ES.apply(st2, d, DATA.spells[8190], d, 8190); const tm = st2.enemies.find(u => u.totem); let broke = false; for (let i = 0; i < 40 && !st2.over; i++) if (B.step(st2).some(x => x.t === 'death' && x.id === tm.id)) broke = true;
+  ES.apply(st2, d, DATA.spells[8190], d, 8190); const tm = st2.enemies.find(u => u.totem); let broke = false; for (let i = 0; i < 400 / B.TURN_SEC && !st2.over; i++) if (B.step(st2).some(x => x.t === 'death' && x.id === tm.id)) broke = true;
   assert.ok(broke, 'the hero breaks it or it falls with its owner'); assert.ok(st2.over && st2.result === 'win', 'a totem does not hold the battle');
   assert.ok(e.eskills.some(k => /тотем на 30 с, каждые 3 с: лечит .* всем своим/.test(k.text)), JSON.stringify(j(e.eskills)));
 });

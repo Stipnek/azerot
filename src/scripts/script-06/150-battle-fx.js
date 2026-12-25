@@ -94,7 +94,7 @@
     let tgts = r.me || r.ally ? pals : foes;
     if (!tgts.length && r.me) tgts = [actor.id];
     if (!tgts.length && r.area) tgts = (actor.side === 'hero' ? st.enemies : st.heroes.concat(st.pets)).filter(function (u) { return hpOf(u) > 0 && !u.ghost && toks[u.id]; }).map(function (u) { return u.id; });
-    if ((r.beam || r.rain) && !tgts.length) tgts = ids(fxTurn.filter(function (e) { return e.chan === key && e.t === 'dmg' && toks[e.tgt]; }));
+    if ((r.beam || r.rain) && !tgts.length) tgts = fxTurn.filter(function (e) { return e.t === 'chan' && e.id === actor.id && toks[e.on]; }).map(function (e) { return e.on; }); /* начало канала: урон придёт первым тиком */
     $('fx-over').dataset.play = key + ' ' + actor.id + ' ' + tgts.join(',');
     const D = Math.min(760, 600 / speed * 0.72), run = r.melee && tgts.length ? (r.stay ? 260 / speed : D * 0.45) : 0; let at = run;
     const spot = run && lunge(actor, tgts, run, r.stay ? 420 / speed : 0, r.stay ? 300 / speed : D * 0.55, r.spin);

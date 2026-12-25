@@ -84,21 +84,21 @@ ok('engine: the pet body is the Classic one at the owner level, no old multiplie
 ok('engine: imp casts Firebolt for the turn (2 s casts), pays mana, buffs the owner with Fire Shield', () => {
   const st = battle('warlock', 'imp', 20, ['defiasThug', 'defiasThug']), p = st.pets[0], o = st.heroes[0];
   const r = C.petSpellRank('pfireball', 20), mana = p.pw;
-  st.events = []; for (let i = 0; i < 4; i++) B.petAct(st, p);
+  st.events = []; const TURNS = 8 / C.TURN_SECONDS; for (let i = 0; i < TURNS; i++) B.petAct(st, p); /* 8 s */
   const casts = st.events.filter(e => e.t === 'skill' && e.skill === 'pfireball').length;
-  assert.equal(casts, Math.floor((4 * C.TURN_SECONDS - r.cast - 1.5) / r.cast) + 1, 'the first cast time passes before the first blow, Fire Shield takes 1.5 s, then a Firebolt every cast time');
+  assert.equal(casts, Math.floor((8 - r.cast - 1.5) / r.cast) + 1, 'the first cast time passes before the first blow, Fire Shield takes 1.5 s, then a Firebolt every cast time');
   assert.equal(st.events.some(e => e.t === 'auto'), false, 'the imp does not melee');
   const shield = o.effects.find(f => f.kind === 'reflect' && f.src === p.id);
   assert.equal(shield.flat, C.rankAmount(C.petSpellRank('pfireshield', 20).min, 20)); assert.equal(shield.school, 'fire'); assert.equal(shield.sec, 180);
-  assert.ok(p.pw <= mana - C.petSpellRank('pfireshield', 20).cost - casts * r.cost + 4 * C.petManaPerTurn(p.body.stats.spi) + 1e-9 && p.pw < mana, 'mana paid');
+  assert.ok(p.pw <= mana - C.petSpellRank('pfireshield', 20).cost - casts * r.cost + TURNS * C.petManaPerTurn(p.body.stats.spi) + 1e-9 && p.pw < mana, 'mana paid');
   const e = st.enemies[0], before = e.hp; st.rnd = () => 0.5; e.resist = null; o.hp = o.maxHp;
-  B.creatureSchools.damage(st, e, o, 1, { noCrit: true });
-  assert.equal(before - e.hp, shield.flat * C.TURN_SECONDS / e.attackTime, 'Fire Shield: its rank for each strike of the enemy turn');
+  B.creatureSchools.damage(st, e, o, 1, { noCrit: true, blow: true });
+  assert.equal(before - e.hp, shield.flat, 'Fire Shield: its rank for each blow of the enemy');
 });
 
 ok('engine: Furious Howl adds its rank to the next physical blow only', () => {
   const st = battle('hunter', 'wolf', 24), p = st.pets[0], h = st.heroes[0];
-  B.petAct(st, p);
+  for (let i = 0; i < 2 / C.TURN_SECONDS && !h.effects.some(x => x.kind === 'howl'); i++) B.petAct(st, p); /* 2 s */
   const f = h.effects.find(x => x.kind === 'howl'), r = C.petSpellRank('phowl', 24);
   assert.ok(f && f.amt >= C.rankAmount(r.min, 24) && f.amt <= C.rankAmount(r.max, 24) && f.sec === 10);
   const e = st.enemies[0]; e.hp = e.maxHp = 1e6; st.rnd = () => 0.5;
@@ -125,15 +125,16 @@ ok('engine: Torment and Suffering take enemies off the warlock, never off a tank
   assert.ok(g.enemies[1].threat[gp.id] >= tr.threat && g.enemies[1].threat[gp.id] < su.threat, 'one loose enemy: Torment, not Suffering');
 });
 
-ok('engine: Consume Shadows in a fight below half health: 10 s channel over five turns, Classic rank (owner 2026-12-16)', () => {
+ok('engine: Consume Shadows in a fight below half health: 10 s channel, a tick every 2 s, Classic rank (owner 2026-12-16)', () => {
   const st = battle('warlock', 'voidwalker', 26), p = st.pets[0], r = C.petSpellRank('pconsume', 26), e = st.enemies[0];
   p.hp = Math.round(p.maxHp * 0.6); B.petAct(st, p);
   assert.equal(p.channel, undefined, 'not above half health');
   p.hp = Math.round(p.maxHp * 0.3); p.pw = p.maxPw; const pw0 = p.pw, low = p.hp, ehp = e.hp;
-  st.events = []; B.petAct(st, p);
-  assert.equal(p.pw, pw0 - r.cost, 'mana once at the start'); assert.equal(p.hp, Math.min(p.maxHp, low + r.tick), 'a 2 s tick a turn');
+  const act = secs => { for (let i = 0; i < secs / C.TURN_SECONDS; i++) B.petAct(st, p); };
+  st.events = []; B.petAct(st, p); assert.ok(p.pw <= pw0 - r.cost + C.petManaPerTurn(p.body.stats.spi), 'mana once at the start'); act(2 - C.TURN_SECONDS);
+  assert.equal(p.hp, Math.min(p.maxHp, low + r.tick), 'a tick every 2 s');
   assert.equal(p.channel.ticks, 4); assert.equal(e.hp, ehp, 'no blow while channelling');
-  for (let i = 0; i < 4; i++) B.petAct(st, p);
+  act(8);
   assert.equal(p.channel, undefined); assert.ok(p.pw >= pw0 - r.cost, 'no second cost');
   assert.equal(p.hp, Math.min(p.maxHp, low + 5 * r.tick), 'five ticks');
 });

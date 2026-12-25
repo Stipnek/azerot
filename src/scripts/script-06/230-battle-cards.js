@@ -230,16 +230,11 @@
   if (TEST_SPEED) speed = TEST_SPEED;
   window.AZEROT_TEST_SPEED = TEST_SPEED; /* заставка входа в мир (script-03 enter) на тестовой скорости короче в N раз */
   /* Скорость боя запоминается (владелец 2026-12-24): S.speed в сохранении, каждый бой начинается на ней (beginBattle 180). */
-  /* Темп Classic (владелец 2026-12-25): в WoW все бьют одновременно, у нас ходят по очереди, поэтому показ идёт быстрее во столько раз, сколько бойцов
-     сейчас ходит, — весь бой на x1 длится столько же, сколько в Classic. Один герой против манекенов — время 1 к 1. Число живых меняется — темп
-     считается заново перед каждым ходом (tick 170). x2–x8 ускоряют сверх этого. */
-  function battlePace() { return 1; } /* живой бой: все действуют одновременно, x1 = 1 к 1 */
-  function paceApply() { speed = TEST_SPEED || S.speed * battlePace(); }
-  function speedApply() { paceApply(); document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.speed) === S.speed)); }); }
+  /* x1 — секунда боя за секунду (владелец 2026-12-25), x2–x8 — ускорение. */
+  function speedApply() { speed = TEST_SPEED || S.speed; document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.speed) === S.speed)); }); }
   document.querySelectorAll('[data-speed]').forEach(function (b) {
     b.addEventListener('click', function () {
       S.speed = Number(b.dataset.speed); save(); speedApply();
-      if (st && !st.over && !paused) schedule();
     });
   });
   function toggleBd(row) {

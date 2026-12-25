@@ -274,7 +274,7 @@
     if (src.side === 'enemy') { const vd = src.effects.find(function (f) { return f.kind === 'vind'; }); if (vd) m *= 1 - vd.amt; }
     amt *= m;
     /* Благословение неприкосновенности: −N с каждого удара (белые удары старых врагов за ход — по скорости их оружия). */
-    if (tgt.side === 'hero' && tgt.palSanct && src.side === 'enemy' && !opt.dot) amt = Math.max(0, amt - tgt.palSanct * (opt.blow || type === 'magic' ? 1 : CLASSIC.swingsPerTurn(src.attackTime || 2)));
+    if (tgt.side === 'hero' && tgt.palSanct && src.side === 'enemy' && !opt.dot) amt = Math.max(0, amt - tgt.palSanct * (opt.blow || type === 'magic' ? 1 : atkSwings(src)));
     return amt;
   }
   /* Лечение: Благословение света на цели — число ранга к Свету небес и Вспышке Света. */
@@ -335,7 +335,7 @@
       }
     }
     if (tgt.side === 'hero' && src.side === 'enemy' && src.hp > 0) {
-      if (type !== 'magic') { const ra = auraOn(tgt, 'retaura'); const pal = ra && byId(st, ra.src); if (pal && pal.hp > 0) damage(st, pal, src, opt.blow ? 1 : CLASSIC.swingsPerTurn(src.attackTime || 2), { flat: ra.amt, type: 'magic', school: 'holy', refl: true, noCrit: true, fx: SKILLS.retaura.name }); }
+      if (type !== 'magic') { const ra = auraOn(tgt, 'retaura'); const pal = ra && byId(st, ra.src); if (pal && pal.hp > 0) damage(st, pal, src, opt.blow ? 1 : atkSwings(src), { flat: ra.amt, type: 'magic', school: 'holy', refl: true, noCrit: true, fx: SKILLS.retaura.name }); }
       if (crit && type === 'magic' && tgt.cls === 'paladin' && tgt.wt && tgt.wt.eyeforaneye && dealt > 0) paladinFixedHit(st, tgt, src, Math.min(dealt * 0.15 * tgt.wt.eyeforaneye, tgt.maxHp * 0.5), 'Око за око');
     }
   }

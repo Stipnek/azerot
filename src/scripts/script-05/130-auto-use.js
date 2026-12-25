@@ -82,6 +82,7 @@
     if (h.castReady === skill) return false;
     if (h.castReady) castDrop(h);
     const cast = castSeconds(h, skill); if (!(cast > 0) || isChannel(h, skill)) return false;
+    if (struckBefore(h)) h.pushNow = 0;
     const n = h.pushNow === true ? 1 : h.pushNow || 0, end = h.clock + cast + (n ? Math.min(cast, pushbackDelay(n)) : 0);
     if (end <= TURN_SEC + 1e-9) return false;
     h.casting = { skill: skill, start: h.clock, end: end, cast: cast, hits: n }; h.pushNow = 0; h.effAt = h.clock;
@@ -90,6 +91,8 @@
     cdTick(h, TURN_SEC - h.clock); h.clock = TURN_SEC;
     return true;
   }
+  /* Classic задерживает только идущий каст (Spell::Delayed): удар, полученный раньше его начала, не считается. */
+  function struckBefore(h) { return h.struckAt !== undefined && h.struckAt <= heroSecAhead(h, h.clock) + 1e-9; }
   /* Каст сбит: оглушение, немота, прерывание врага (165). */
   function castCut(st, h) { const c = h.casting; if (!c) return; emit(st, { t: 'castEnd', id: h.id, skill: c.skill, cut: true }); log(st, h.name + ': «' + SKILLS[c.skill].name + '» прервано', 'bad'); castDrop(h); }
   function castDrop(h) { if (h.stats && h.casting) h.stats.castLost = (h.stats.castLost || 0) + 1; h.casting = null; h.castReady = null; }
@@ -129,6 +132,7 @@
     const cast = castSeconds(h, skill), r = classicRankOf(h, skill), channel = !!(r && r.channel);
     h.pushMul = 1; h.chanAt = h.clock;
     h.effAt = h.clock; h.effEnd = h.clock + (cast > 0 && !channel ? cast : 0); /* секунда боя: начало действия и конец каста (125, use) */
+    if (cast > 0 && struckBefore(h)) h.pushNow = 0;
     if (h.pushNow && cast > 0) { /* удары между ходами задерживают первый каст хода (канал — укорачивают: последние тики пропадают, время возвращается) */
       const d = Math.min(cast, pushbackDelay(h.pushNow === true ? 1 : h.pushNow));
       if (channel) { h.pushMul = Math.max(0, 1 - d / cast); sec = Math.max(GCD.base, cast - d); } else { sec += d; h.effEnd += d; }
@@ -152,7 +156,7 @@
     if (!clocked(h) || !(dur > 0)) { for (let i = 0; i < n; i++) if (tick(1 / n) === false) break; return; }
     const s = SKILLS[skill] || {}, start = h.chanAt || 0;
     h.chan = { skill: skill, name: s.name, icon: s.icon, n: n, k: 0, start: start, dur: dur, end: start + dur * keep, hits: 0, tick: tick };
-    emit(st, { t: 'chan', id: h.id, skill: skill, name: s.name, icon: s.icon, dur: dur, left: dur * keep, end: Math.round(heroSecAhead(h, h.chan.end) * 1000) / 1000 }); /* end — секунда боя конца канала (125) */
+    emit(st, { t: 'chan', id: h.id, on: h.aimed && h.aimed.skill === skill ? h.aimed.id : undefined, skill: skill, name: s.name, icon: s.icon, dur: dur, left: dur * keep, end: Math.round(heroSecAhead(h, h.chan.end) * 1000) / 1000 }); /* end — секунда боя конца канала (125) */
     chanRun(st, h, Math.min(TURN_SEC, h.chan.end));
   }
   /* Тики канала до времени upTo (секунды хода героя). */

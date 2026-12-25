@@ -120,10 +120,21 @@
     log(st, e.name + ' сближается', 'info');
     return true;
   }
+  const PLAIN_FOE_SECS = 2;
+  function atkSecs(u) { return u.atkSecs || CLASSIC.TURN_SECONDS; } /* за сколько секунд ударов нынешний atk врага */
+  function atkSwings(u) { return atkSecs(u) / (u.attackTime || 2); }
   function enemyAct(st, e) {
     const heroes = alive(st.heroes);
     if (!heroes.length) return;
     if (e.foe) { foeTurn(st, e); return; } /* враг Classic (165) */
+    /* Враг без данных Classic бьёт раз в PLAIN_FOE_SECS секунд целым ударом: удар каждые 0,5 с вчетверо чаще сбивал бы касты. */
+    e.plainWait = (e.plainWait || 0) - CLASSIC.TURN_SECONDS;
+    if (e.plainWait > 1e-9) return;
+    e.plainWait = PLAIN_FOE_SECS;
+    const atk = e.atk; e.atk = atk * PLAIN_FOE_SECS / CLASSIC.TURN_SECONDS; e.atkSecs = PLAIN_FOE_SECS;
+    try { plainFoeAct(st, e); } finally { e.atk = atk; delete e.atkSecs; }
+  }
+  function plainFoeAct(st, e) {
     const ready = function (s) { return !e.cd[s]; };
     if (e.effects.some(function (f) { return f.kind === 'silence'; })) { damage(st, e, enemyTarget(st, e), 1.0); return; }
     switch (e.ai) {

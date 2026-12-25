@@ -35,7 +35,7 @@ ok('the controlled enemy hits only its own side, the party never hits it, the pr
         if (held && stillHeld && !(recast > i) && x.t === 'dmg' && x.tgt === held.id && x.amt > 0) assert.equal(st.enemies.some(e => e.id === x.src), true, 'only enemies hit the controlled one');
         if (held && stillHeld && x.t === 'dmg' && x.src === held.id && x.amt > 0) { mcHits++; /* control may wear off at the start of its own turn */ assert.ok(st.enemies.some(e => e.id === x.tgt), 'it hits its own side'); }
       }
-      if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && !x.hot && !x.dot && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); /* a tick of an earlier Renew or DoT is not an action */ assert.ok(run <= 12, 'held ' + run); }
+      if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && !x.hot && !x.dot && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); /* a tick of an earlier Renew or DoT is not an action */ assert.ok(run <= 24 / B.TURN_SEC, 'held ' + run); }
       else if (ev.some(x => x.t === 'turn' && x.id === p.id)) run = 0;
     }
     if (st.result === 'win') wins++;
@@ -62,7 +62,7 @@ ok('a healer lets go to heal when an ally is about to fall', () => {
     let g = 0; while (!st.over && g++ < 4000 && !p.mcHold) B.step(st);
     if (!p.mcHold) continue;
     w.hp = Math.round(w.maxHp * 0.08);
-    g = 0; let healed = false; while (!st.over && g++ < 40 && !healed) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill' && x.skill !== 'mindcontrol') healed = true;
+    g = 0; let healed = false; while (!st.over && g++ < 80 / B.TURN_SEC && !healed) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill' && x.skill !== 'mindcontrol') healed = true;
     if (healed && !p.mcHold) released++;
   }
   assert.ok(released >= 3, 'released ' + released);
@@ -104,7 +104,7 @@ ok('it fights with its own abilities: a healer heals the wounded of the party an
   let healed = 0, casts = 0, own = 0;
   for (let s = 1; s <= 10; s++) for (const en of [['redridgeMystic', 'nightbaneRunner', 'nightbaneRunner'], ['nightbaneWeaver', 'nightbaneRunner', 'nightbaneRunner']]) {
     const st = hardFight(en, s); if (!taken(st)) continue; const w = st.heroes[0]; let g = 0;
-    while (!st.over && g++ < 60) {
+    while (!st.over && g++ < 120 / B.TURN_SEC) {
       const e = st.enemies.find(charmed); if (!e) break; w.hp = Math.min(w.hp, Math.round(w.maxHp * 0.3)); st.enemies.forEach(x => { if (x !== e && x.hp > 0) x.hp = Math.max(1, Math.min(x.hp, Math.round(x.maxHp * 0.6))); });
       for (const x of B.step(st)) if (x.src === e.id && charmed(e)) { if (x.t === 'heal' && x.amt > 0) { if (x.tgt[0] === 'h') healed++; else if (x.tgt !== e.id) own++; } if (x.t === 'eskill' && x.id !== 'mcact') casts++; }
     }
@@ -138,6 +138,6 @@ ok('it leaves the sheep alone; with only sheep left nobody is taken', () => {
 ok('under control its white hits come 25% slower (Classic)', () => { const e = taken(hardFight(['nightbaneRunner', 'nightbaneRunner', 'nightbaneRunner'], 1)); assert.equal(e.effects.find(f => f.kind === 'mc').swingSlow, 0.25); });
 ok('the icon shows how many seconds the priest still holds', () => {
   const st = hardFight(['nightbaneRunner', 'nightbaneRunner', 'nightbaneRunner'], 1), e = taken(st), f = e.effects.find(x => x.kind === 'mc'); let g = 0; assert.equal(B.effTimeText(f), '24\u00a0с');
-  while (!st.over && g++ < 200 && charmed(e)) { const ev = B.step(st), p = st.heroes.find(h => h.id === f.src); if (charmed(e) && ev.some(x => x.t === 'eskill' && x.id === 'mc')) assert.equal(B.effTimeText(f), p.mcTurns < 12 ? 24 - 2 * p.mcTurns + '\u00a0с' : ''); }
+  while (!st.over && g++ < 400 / B.TURN_SEC && charmed(e)) { const ev = B.step(st), p = st.heroes.find(h => h.id === f.src); if (charmed(e) && ev.some(x => x.t === 'eskill' && x.id === 'mc')) assert.equal(B.effTimeText(f), p.mcTurns < 24 / B.TURN_SEC ? Math.ceil(24 - B.TURN_SEC * p.mcTurns) + '\u00a0с' : ''); }
 });
 console.log('priest mind control passed:', n);

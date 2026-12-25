@@ -43,7 +43,7 @@ ok('Taunt in a fight: the threat of the present target, not of the first by thre
   let seen = 0;
   for (let seed = 1; seed <= 30; seed++) {
     const c = make(), { st, e, tank, rogue, mage } = c; st.enemies.forEach(x => { x.maxHp = x.hp = 1e7; }); st.heroes.forEach(h => { h.maxHp = h.hp = 1e7; });
-    for (let g = 0; g < 60 && !st.over; g++) {
+    for (let g = 0; g < 120 / B.TURN_SEC && !st.over; g++) {
       e.effects = e.effects.filter(f => f.kind !== 'taunt'); e.aggro = rogue.id; e.threat = { [rogue.id]: 1e6, [mage.id]: 1.2e6, [tank.id]: 5 };
       const ev = B.step(st);
       if (ev.some(x => x.t === 'skill' && x.skill === 'taunt' && x.src === tank.id)) { assert.ok(e.threat[tank.id] >= 1e6 && e.threat[tank.id] < 1.1e6, 'got ' + e.threat[tank.id]); assert.equal(e.aggro, tank.id); seen++; break; }

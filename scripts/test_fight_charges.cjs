@@ -16,7 +16,7 @@ try {
   assert.ok(!p.cd.divprot && !p.cd.divshield, 'charged skills stay ready');
   /* the AI does not cast it: friend below 20% */
   const w = st.heroes[1]; w.hp = Math.round(w.maxHp * 0.1); const hpBefore = w.hp;
-  for (let i = 0; i < 6 && !st.over; i++) { B.step(st); if (st.events.some(e => e.t === 'skill' && e.skill === 'layhands')) assert.fail('cast while charging'); st.events.length = 0; }
+  for (let i = 0; i < 12 / B.TURN_SEC && !st.over; i++) { B.step(st); if (st.events.some(e => e.t === 'skill' && e.skill === 'layhands')) assert.fail('cast while charging'); st.events.length = 0; }
   st = B.createBattle({ encounter: 'gnolls', level: 40, seed: 3, party: party(undefined) });
   assert.ok(!st.heroes[0].cd.layhands && !st.heroes[0].charging, 'no counter: ready');
 } finally { B.setTestCap(0); }

@@ -167,14 +167,15 @@
       }
       case 'voidwalker': {
         /* Поглощение теней (владелец 2026-12-16, вариант 2): в Classic — только вне боя; у нас и в бою, когда здоровья меньше половины.
-           Числа ранга Classic: канал 10 с, тик раз в 2 с, мана один раз в начале; канал идёт через ход (6 с + 4 с), урон его не сбивает. */
+           Числа ранга Classic: канал 10 с, тик раз в 2 с, мана один раз в начале; канал идёт через ходы, урон его не сбивает. */
         const cs = rankOf('pconsume');
         if (!p.channel && cs && p.hp < p.maxHp * 0.5 && p.pw >= petCost(p, cs)) { p.pw -= petCost(p, cs); p.cd.pconsume = SKILLS.pconsume.cd; p.channel = { ticks: Math.round(cs.secs / cs.period), tick: cs.tick, period: cs.period }; emit(st, { t: 'skill', src: p.id, skill: 'pconsume' }); }
         if (p.channel) {
-          const n = Math.min(p.channel.ticks, Math.floor(left / p.channel.period + 1e-9));
-          for (let i = 0; i < n; i++) heal(st, p, p, p.channel.tick * M('pconsume'), { hot: true, noCrit: true, fx: SKILLS.pconsume.name });
-          p.channel.ticks -= n; left -= n * p.channel.period; casting += n * p.channel.period;
-          if (p.channel.ticks > 0) { settle(); return; } /* весь ход в канале */
+          const c = p.channel, had = left; c.secs = (c.secs || 0) + left; /* тик — раз в period секунд, хотя ход короче */
+          const n = Math.min(c.ticks, Math.floor(c.secs / c.period + 1e-9));
+          for (let i = 0; i < n; i++) heal(st, p, p, c.tick * M('pconsume'), { hot: true, noCrit: true, fx: SKILLS.pconsume.name });
+          c.ticks -= n; c.secs -= n * c.period; left = c.ticks > 0 ? 0 : Math.min(had, c.secs); casting += had - left;
+          if (c.ticks > 0) { settle(); return; } /* весь ход в канале */
           delete p.channel;
         }
         /* Мучение и Страдание — по правилу угрозы питомца (onTank, loose выше). */

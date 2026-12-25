@@ -189,7 +189,7 @@ ok('Retaliation answers each melee swing of the enemy\'s turn with a weapon blow
   st.test = true; st.series = []; st.hlog = []; st.rnd = () => 0.5;
   const h = st.heroes[0], e = st.enemies[0]; h.hp = h.maxHp = 1e9; h.parryBase = 0; h.dodgeBase = 0; e.hp = e.maxHp = 1e9; h.effects = [{ kind: 'retaliation', charges: 30, sec: 15, name: 'Возмездие' }];
   const before = st.events.length; B.creatureSchools.damage(st, e, h, 1, {});
-  const back = st.events.slice(before).filter(x => x.t === 'dmg' && x.src === h.id && x.tgt === e.id).length, n = Math.round(B.TURN_SEC / e.attackTime);
+  const back = st.events.slice(before).filter(x => x.t === 'dmg' && x.src === h.id && x.tgt === e.id).length, n = Math.max(1, Math.round(B.TURN_SEC / e.attackTime));
   assert.equal(back, n); assert.equal(h.effects[0].charges, 30 - n);
 });
 
@@ -212,7 +212,7 @@ ok('the AI applies the Classic effects and durations (spec §3)', () => {
       const st = arena(50, s < 3 ? ['riverpawRunt', 'riverpawRunt', 'riverpawRunt'] : ['riverpawRunt'], [W(spec, 50, kit[spec])].concat(spec === 'prot' ? [{ cls: 'priest', spec: 'holy', level: 50 }] : []), s * 7919 + 13); if (spec === 'prot' && s === 5) Object.defineProperty(st.heroes[0], 'rage', { get: () => 60, set: () => {} }); /* the tank sunders in a group, with rage over Shield Slam */
       st.enemies.forEach(u => { u.maxHp *= 40; u.hp = u.maxHp; }); const w = st.heroes[0]; w.maxHp *= 50; w.hp = Math.round(w.maxHp * (s < 3 ? 0.35 : 1)); /* hurt: Shield Wall, Retaliation (Bloodrage needs 40%+); long fight: every effect; blows taken give rage */
       if (spec === 'fury' && s >= 3) w.rage = 100; /* Death Wish needs 10 + Bloodthirst 30 rage: with blows taken one by one (Classic enemies, 165) the fury warrior spends on Revenge and rarely pools 40 */
-      for (let g = 0; g < 1800 && !st.over; g++) { B.step(st); look(st); }
+      for (let g = 0; g < 3600 / B.TURN_SEC && !st.over; g++) { B.step(st); look(st); }
     }
   } finally { B.setTestCap(0); }
   const secs = s => B.rankSecs(s, 50);
@@ -299,7 +299,7 @@ ok('Sweeping Strikes as in Classic (12292): 30 rage, 30 s cooldown, the next 5 m
   assert.deepEqual([S.rage, S.cd * B.ROUND_SEC, S.charges, S.secs], [+text[1], +text[2], +text[3], MISC['12292'].durationMs / 1000]);
   const st = arena(40, ['riverpawRunt', 'riverpawRunt'], [W('arms', 40)]), h = st.heroes[0];
   h.sweepCharges = 5; h.sweepSec = S.secs;
-  for (let i = 0; i < 9; i++) { B.effectsEnd(st, h); assert.equal(h.sweepCharges, 5, 'still on after ' + B.TURN_SEC * (i + 1) + ' s'); }
+  for (let i = 0; i < S.secs / B.TURN_SEC - 1; i++) { B.effectsEnd(st, h); assert.equal(h.sweepCharges, 5, 'still on after ' + B.TURN_SEC * (i + 1) + ' s'); }
   B.effectsEnd(st, h); assert.equal(h.sweepCharges, 0, 'gone after 20 s');
   const ai = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/150-hero-ai.js'), 'utf8'), w = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/220-warrior-classic.js'), 'utf8');
   assert.ok(!/case 'warrior_/.test(ai) && !/armsProtoAct/.test(w), 'every warrior goes through warriorTurn (spec §7)');

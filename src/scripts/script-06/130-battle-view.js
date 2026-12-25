@@ -8,7 +8,7 @@
 
   /* ---------- battle ---------- */
   let bd = {};
-  let playing = false, cdHide = null, barUid = null;
+  let playing = false, barUid = null;
   let st = null, timer = null, speed = 1, paused = false, cardPause = null, toks = {}, lines = [], logIdx = 0, shownFoes = 0, saidLow = {};
   const GROUND = 72;
   const PORTRAIT_MQ = window.matchMedia ? window.matchMedia('(orientation: portrait)') : { matches: false };
@@ -22,7 +22,7 @@
     if (!u || !f.height) return { hero: [72, 62], foe: [46, 36] };
     const front = $('now').getBoundingClientRect().top - f.top - 1.9 * u, boss = st.enemies.some(function (e) { return e.boss; });
     const rows = [st.heroes.length > 3 ? 13.3 : 9.5, 14.8, st.enemies.length > 3 ? 11.4 : 0], sum = rows[0] + rows[1] + rows[2];
-    const room = front - 8 - Math.max(48, 6 * u) - (boss ? 20.5 + 15.7 : 13.8 + 13.3) * u; /* сверху — кнопки, очередь ходов и рамка босса, под ними фигурка врага с полосами */
+    const room = front - 8 - Math.max(48, 6 * u) - (boss ? 20.5 + 15.7 : 13.8 + 13.3) * u; /* сверху — кнопки и рамка босса, под ними фигурка врага с полосами */
     const k = Math.max(.6, Math.min(1, room / sum / u)) * u, pc = function (y) { return y / f.height * 100; };
     return { hero: [pc(front), pc(front - rows[0] * k)], foe: [pc(front - (rows[0] + rows[1]) * k), pc(front - (rows[0] + rows[1] + (rows[2] || 11.4)) * k)] };
   }
@@ -91,51 +91,24 @@ const SPR = {};
     const el = $('t-' + u.id);
     toks[u.id] = { el: el, cb: el.querySelector('.cb'), tc: el.querySelector('.tc'), hp: el.querySelector('.hp i'), sh: el.querySelector('.hp b'), mp: el.querySelector('.mp:not(.rage):not(.energy) i'), ep: el.querySelector('.energy i'), rp: el.querySelector('.rage i'), cp: el.querySelector('.cpp'), bf: el.querySelector('.bfs') };
   }
-  /* Полоса каста под героем (владелец 2026-12-13, карточка Г, вид — полоса смены спека): обычный каст — жёлтая, заполняется за показ
-     каста (castFill); канал — зелёная, тает по мере тиков, видна и в ходы врагов (B.chanState, castBarSync из updateTokens).
-     У врага Classic (script-05/165) — та же полоса над ним, на секунды каста заклинания (castFillFoe); иконка — из события умения. */
-  function castBarSet(t, skill, chan, pct, name, left, ms, icon) {
-    const d = B.SKILLS[skill] || {}, ic = t.cb.querySelector('.cb-ic'), bar = t.cb.querySelector('.az-spec-bar'), fill = bar.querySelector('i');
-    if (t.cbSkill !== skill) { ic.innerHTML = icon !== undefined ? icon : wowIcon(d); t.cbSkill = skill; }
-    t.cb.hidden = false; t.cb.classList.toggle('chan', !!chan);
-    t.cb.style.setProperty('--cb-ms', (ms || 300) + 'ms');
-    const lb = bar.querySelector('b'); lb.innerHTML = '<span>' + esc(name) + '</span>' + (left ? '<span>' + esc(left) + '</span>' : ''); bar.setAttribute('aria-label', name + (left ? ' ' + left : '')); bar.setAttribute('aria-valuenow', String(Math.round(pct)));
-    fill.style.width = pct + '%';
+  /* Полоса каста под героем (владелец 2026-12-13, карточка Г, вид — полоса смены спека) и над врагом Classic: каст — жёлтая, заполняется;
+     канал — зелёная, тает. Идёт по часам боя (castBarsAt из playBattle, 170): t.bar — { from, end } в секундах боя, поэтому паузу и скорость
+     держит сама, а задержанный ударом каст отодвигает end. */
+  function castBarStart(u, skill, from, end, chan, name, icon) {
+    const t = toks[u.id], d = B.SKILLS[skill]; if (!t || !t.cb || reduced || !(end > from)) return;
+    t.bar = { from: from, end: end, chan: chan, name: d ? d.name : name || '' };
+    t.cb.querySelector('.cb-ic').innerHTML = icon !== undefined ? icon : wowIcon(d || {});
+    t.cb.hidden = false; t.cb.classList.toggle('chan', !!chan); castBarDraw(t, from);
   }
-  function castBarHide(t) { if (t.cb && !t.cb.hidden) { t.cb.hidden = true; t.cbSkill = null; } }
-  function castBarSync(u) {
-    const t = toks[u.id]; if (!t || !t.cb || t.casting) return;
-    if (t.castOn) { if (u.hp > 0) return; t.castOn = false; } /* каст идёт и в чужие ходы (170) */
-    const c = u.hp > 0 && B.chanState(u);
-    if (!c) { castBarHide(t); return; }
-    castBarSet(t, c.skill, true, c.left / c.dur * 100, c.name, secTxt(Math.round(c.left * 10) / 10).replace('.', ','), 450);
+  function castBarDraw(t, now) {
+    const b = t.bar, bar = t.cb.querySelector('.az-spec-bar'), left = Math.max(0, Math.min(1, (b.end - now) / (b.end - b.from))), pct = (b.chan ? left : 1 - left) * 100;
+    const secs = b.chan ? secTxt(Math.round(Math.max(0, b.end - now) * 10) / 10).replace('.', ',') : '';
+    bar.querySelector('i').style.width = pct + '%'; bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    if (b.secs !== secs) { b.secs = secs; bar.querySelector('b').innerHTML = '<span>' + esc(b.name) + '</span>' + (secs ? '<span>' + esc(secs) + '</span>' : ''); bar.setAttribute('aria-label', b.name + (secs ? ' ' + secs : '')); }
   }
-  function castFill(u, skill, ms) {
-    const t = toks[u.id]; if (!t || !t.cb || reduced) return;
-    const chan = B.isChannel(u, skill), sec = B.castSeconds(u, skill), name = (B.SKILLS[skill] || {}).name || '';
-    if (!(sec > 0)) return;
-    t.casting = true;
-    if (chan) castBarSet(t, skill, true, 100, name, secTxt(sec).replace('.', ','), 0);
-    else { castBarSet(t, skill, false, 0, name, '', 0); void t.cb.offsetWidth; castBarSet(t, skill, false, 100, name, '', ms); }
-    clearTimeout(t.castT); t.castT = setTimeout(function () { t.casting = false; }, ms);
-  }
-  /* Ход, в котором каст кончится, начался: полоса с нынешнего места доходит до конца ровно к своей секунде (раньше длительность была прикидкой:
-     чужие ходы шли быстрее, и заклинание срабатывало при полупустой полосе; владелец 2026-12-25). */
-  function castBarFinish(t, ms) {
-    if (reduced || !t.castOn || !t.cb || t.cb.hidden) return;
-    const fill = t.cb.querySelector('.az-spec-bar i'), all = fill.parentElement.getBoundingClientRect().width, now = all ? fill.getBoundingClientRect().width / all * 100 : 0;
-    t.cb.style.setProperty('--cb-ms', '0ms'); fill.style.width = now + '%'; void fill.offsetWidth;
-    t.cb.style.setProperty('--cb-ms', Math.max(0, ms) + 'ms'); fill.style.width = '100%';
-  }
+  function castBarsAt(now) { Object.keys(toks).forEach(function (id) { if (toks[id].bar) castBarDraw(toks[id], now); }); }
   /* Каст сбит, брошен или кончился: полосы больше нет. */
-  function castBarOff(t) { t.castOn = false; t.casting = false; castBarHide(t); }
-  function castSettle(u) { const t = u && toks[u.id]; if (t && t.castOn && !u.casting && !(u.foe && u.foe.cast)) castBarOff(t); }
-  function castFillFoe(u, ev, ms) {
-    const t = toks[u.id]; if (!t || !t.cb || reduced) return;
-    t.casting = true;
-    castBarSet(t, ev.id, false, 0, ev.name || '', '', 0, foeActIcon(ev)); void t.cb.offsetWidth; castBarSet(t, ev.id, false, 100, ev.name || '', '', ms, foeActIcon(ev));
-    clearTimeout(t.castT); t.castT = setTimeout(function () { t.casting = false; if (!t.castOn) castBarHide(t); }, ms);
-  }
+  function castBarOff(t) { t.bar = null; if (t.cb) t.cb.hidden = true; }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
   function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] === 36 || q[0] === 64 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
   /* Двое врагов без босса встают поровну по сторонам — места 1 и 2 (на телефоне слева и справа), а не «посередине и слева» (владелец
@@ -184,7 +157,7 @@ const SPR = {};
     const e = B.pullEnemy(st, k); if (!e) return;
     placePulled(e); syncFoes(); updateTokens();
     while (logIdx < st.log.length) { const l = st.log[logIdx++]; addLine(l.text, l.cls); }
-    renderLog(); renderOrder(); renderEnrage(); renderPull(); drawAggro();
+    renderLog(); renderEnrage(); renderPull(); drawAggro();
   }
   function syncFoes() {
     if (st.enemies.length <= shownFoes) return;
@@ -199,9 +172,8 @@ const SPR = {};
     relayout(); /* с четвёртым врагом ряды стоят иначе (portraitRows) */
   }
 
-  /* ХП на экране: в ходе, который идёт по своим секундам (170, turnPlay), — ХП на момент показанного события (hpView);
-     иначе — ХП расчёта. hpSeen — последнее показанное ХП расчёта, с него начинается hpView следующего хода. */
-  let hpView = null, hpSeen = {};
+  /* ХП на экране — на момент показанных событий (hpView, часы боя 170); вне показа — ХП расчёта. */
+  let hpView = null;
   /* Цвет здоровья по доле, как HealthBar_OnValueChanged 1.12: зелёный — жёлтый на половине — красный. */
   function hpColor(v) { return v > .5 ? 'rgb(' + Math.round((1 - v) * 510) + ',255,0)' : 'rgb(255,' + Math.round(Math.max(0, v) * 510) + ',0)'; }
   function hpOf(u) { if (hpHeld[u.id]) return hpHeld[u.id].hp; return hpView && hpView[u.id] !== undefined ? hpView[u.id] : u.hp; }
@@ -209,7 +181,7 @@ const SPR = {};
     syncFoes();
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
       const t = toks[u.id]; if (!t) return;
-      const hp = t.hpShown = hpOf(u); if (!hpView) hpSeen[u.id] = u.hp;
+      const hp = t.hpShown = hpOf(u);
       const p = Math.max(0, hp / u.maxHp * 100);
       t.hp.style.width = p + '%'; t.hp.style.setProperty('--hp-color', hpColor(p / 100));
       t.el.classList.toggle('low', p > 0 && p <= 20);
@@ -222,7 +194,6 @@ const SPR = {};
       t.el.classList.toggle('dead', hp <= 0);
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
       t.el.classList.remove('act'); /* живой бой: «чей ход» нет */
-      if (t.cb) castBarSync(u);
       stealthLook(u); formLook(u); /* 155 */
       const efs = hp > 0 ? u.effects : [];
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
@@ -273,14 +244,7 @@ const SPR = {};
     svg.innerHTML = out;
   }
 
-  function renderOrder() {
-    $('order').innerHTML = ''; if (st) return; /* живой бой: очереди ходов нет */
-    $('order').innerHTML = B.turnOrder(st, 9).filter(function (id) { const u = B.byId(st, id); return u && !u.ghost; }).slice(0, 8).map(function (id, i) {
-      const u = B.byId(st, id);
-      return '<span class="chip' + (u.side === 'enemy' ? ' e' : '') + (i === 0 ? ' first' : '') + '" title="' + esc(u.name) + '">' + unitBadge(u) + '</span>';
-    }).join('');
-  }
-  /* Ярость считается в действиях всех бойцов (160); на экране — примерные секунды: каждый живой действует раз в ход. */
+  /* Ярость считается в действиях всех бойцов (160); на экране — примерные секунды. */
   function enrageSecs(n) { return Math.max(1, Math.round(n * B.TURN_SEC / Math.max(1, st.heroes.concat(st.pets || [], st.enemies).filter(function (u) { return u.hp > 0; }).length))); }
   function renderEnrage() {
     const el = $('enr');

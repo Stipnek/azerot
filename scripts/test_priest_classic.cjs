@@ -24,7 +24,7 @@ ok('trainer kit: same Classic schedule for all three specs and the training kit'
 ok('Fortitude: visible cast on the first priest turn, Stamina of the Classic rank to the party, two priests do not stack', () => {
   const st = battle([{ cls: 'priest', spec: 'holy', level: 12, main: true }, { cls: 'priest', spec: 'disc', level: 12 }, { cls: 'mage', spec: 'fire', level: 12 }]);
   const base = st.heroes.map(h => h.maxHp), sta = st.heroes.map(h => h.classic.stats.sta); let casts = 0, g = 0;
-  while (!st.heroes.every(h => h.cls !== 'priest' || h.fortDone) && g++ < 200) { B.step(st); casts += st.events.filter(e => e.t === 'skill' && e.skill === 'pwf').length; st.events.length = 0; }
+  while (!st.heroes.every(h => h.cls !== 'priest' || h.fortDone) && g++ < 400 / B.TURN_SEC) { B.step(st); casts += st.events.filter(e => e.t === 'skill' && e.skill === 'pwf').length; st.events.length = 0; }
   assert.equal(casts, 1, 'one cast for two priests');
   st.heroes.forEach((h, i) => { assert.equal(h.effects.filter(f => f.kind === 'fort').length, 1, h.cls); assert.equal(h.classic.stats.sta, sta[i] + PC.fortitude(st.heroes[0]), h.cls); assert.equal(h.maxHp, base[i] + 10 * PC.fortitude(st.heroes[0]), h.cls + ': 10 health a point'); });
   assert.deepEqual([1, 12, 24, 36, 48, 60].map(l => PC.fortitude({ level: l })), [3, 8, 20, 32, 43, 54]); assert.equal(PC.fortitude({ level: 60, wt: { impfort: 2 } }), 70, 'Improved Fortitude +30%');
@@ -65,7 +65,7 @@ ok('Inner Focus: the spell cast with it costs no mana (a bug before the fix: the
     const p = st.heroes.find(h => h.cls === 'priest'); assert.ok(p.skills.includes('innerfocus'));
     st.enemies.forEach(e => { e.atk *= 4; }); /* in the green set nobody drops below 65% against these enemies: no Inner Focus at all */
     let g = 0;
-    while (!st.over && g++ < 3000) {
+    while (!st.over && g++ < 6000 / B.TURN_SEC) {
       const before = p.mana, held = p.effects.some(f => f.kind === 'innerfocus'); B.step(st);
       const mine = st.events.filter(e => e.t === 'skill' && e.src === p.id).map(e => e.skill);
       /* 2 s turns: the spell after Inner Focus may come in the same step or, after its cast, in a later one; it costs nothing */
@@ -86,7 +86,7 @@ ok('Psychic Scream: 2 targets before 28, 3 from 28', () => {
     for (let s = 0; s < 20; s++) {
       B.ENCOUNTERS.__ps = { name: 'ps', place: 'ps', type: 'solo', size: 1, level: L, enemies: ['riverpawRunt', 'riverpawRunt', 'riverpawRunt', 'riverpawRunt'] };
       const st = battle([{ cls: 'priest', spec: 'shadow', level: L, main: true }], '__ps', s * 7919 + 13); let g = 0;
-      while (!st.over && g++ < 3000) {
+      while (!st.over && g++ < 6000 / B.TURN_SEC) {
         const feared = () => st.enemies.filter(e => e.effects.some(f => f.fear && f.name === B.SKILLS.pscream.name)).length;
         const pre = feared(); B.step(st);
         if (st.events.some(e => e.t === 'skill' && e.skill === 'pscream')) { casts++; assert.ok(feared() <= max && feared() - pre <= max, L + ': ' + feared()); }

@@ -74,7 +74,7 @@ ok('cast time and mana: Improved Corruption −0.4 s a rank, Bane, Shadow Trance
 ok('fear holds its seconds: damage does not break it (one rule for fears, like Intimidating Shout); one Fear at a time', () => {
   for (let seed = 1; seed <= 20; seed++) {
     const st = battle([warlock(20)], seed); st.enemies.forEach(e => { e.near = st.heroes[0].id; e.aggro = st.heroes[0].id; e.approach = 0; });
-    const ev = run(st, 3);
+    const ev = run(st, 12 / B.TURN_SEC); /* the turns of all three fighters: 4 s */
     if (!ev.some(e => e.t === 'skill' && e.skill === 'fear')) continue;
     const feared = st.enemies.filter(e => e.effects.some(f => f.warlockFear));
     assert.ok(feared.length <= 1, 'one fear at a time');
@@ -250,7 +250,7 @@ ok('Fel Domination: one fast summon — the next summons in the fight take the f
 ok('Banish: a demon or elemental (not the party target) acts no more and takes no damage; one at a time', () => {
   const st = battle([warlock(40, { pet: 'imp' })], 1, ['riverpawRunt', 'wt_fen']), h = st.heroes[0];
   st.enemies[0].hp = 500; /* the runt is the party target (lowest health) */
-  let ev = []; for (let i = 0; i < 6 && !ev.some(e => e.t === 'skill' && e.skill === 'banish'); i++) ev = ev.concat(run(st, 1));
+  let ev = []; for (let i = 0; i < 12 / B.TURN_SEC && !ev.some(e => e.t === 'skill' && e.skill === 'banish'); i++) ev = ev.concat(run(st, 1));
   const fen = st.enemies.find(e => e.key === 'wt_fen'); assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'banish'));
   assert.ok(fen.effects.some(f => f.banish && f.kind === 'stun' && f.sec > 0));
   const hp = fen.hp; assert.equal(B.creatureSchools.damage(st, h, fen, 1, { type: 'magic', skill: 'shadowbolt' }), 0); assert.equal(fen.hp, hp);
@@ -269,7 +269,7 @@ ok('Drain Mana: from an enemy with Classic creature mana, the warlock not under 
   const st = battle([warlock(30, { pet: 'voidwalker' })], 2, ['pillager', 'pillager']), h = st.heroes[0];
   assert.ok(st.enemies.every(e => e.mana > 0), 'creature mana');
   quiet(st); st.enemies.forEach(e => { e.near = null; e.approach = 9; }); h.mana = h.maxMana * 0.1; h.hp = Math.round(h.maxHp * 0.45);
-  const m0 = st.enemies.reduce((a, e) => a + e.mana, 0); let ev = []; for (let i = 0; i < 4 && !ev.some(e => e.t === 'skill' && e.skill === 'drainmana'); i++) ev = ev.concat(run(st, 1));
+  const m0 = st.enemies.reduce((a, e) => a + e.mana, 0); let ev = []; for (let i = 0; i < 8 / B.TURN_SEC && !ev.some(e => e.t === 'skill' && e.skill === 'drainmana'); i++) ev = ev.concat(run(st, 1)); run(st, 6 / B.TURN_SEC); /* the first ticks of the channel */
   assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'drainmana')); assert.ok(st.enemies.reduce((a, e) => a + e.mana, 0) < m0);
 });
 
@@ -339,7 +339,7 @@ ok('Soul Link breaks the moment the demon dies (kill), not at the warlock\'s nex
 ok('Destruction at 60: Shadow Bolt is the main spell with Improved Searing Pain too (no switch to Searing Pain), Searing Pain on a target immune to shadow', () => {
   B.setTestCap(60);
   const run = immune => { const k = {}; for (let s = 1; s <= 3; s++) { const st = battle([warlock(60, { spec: 'destro', talents: B.specTalents.rules('warlock', 'destro').line(60) })], s), h = st.heroes[0], e = st.enemies[0]; e.maxHp *= 60; e.hp = e.maxHp; h.hp = h.maxHp *= 30; if (immune) e.immune = { shadow: true };
-    let g = 0; while (!st.over && g++ < 60 * ROUND) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
+    let g = 0; while (!st.over && g++ < 120 / B.TURN_SEC * ROUND) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
   try { const a = run(false), b = run(true); assert.ok(a.shadowbolt >= a.searing && a.shadowbolt > 10, JSON.stringify(a)); assert.ok(b.searing > 0 && !b.shadowbolt, JSON.stringify(b)); } finally { B.setTestCap(0); }
 });
 

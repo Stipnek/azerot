@@ -75,7 +75,7 @@ ok('Improved Rend multiplies the Rend bleed by rank', () => {
     const st = B.createBattle({ encounter: '__rend', level: 15, main: 'warrior', seed: 2, party: green([{ cls: 'warrior', spec: 'arms', level: 15, main: true, proto: 'arms', talents }]) });
     st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 5; }); st.heroes[0].skills = ['rend']; /* the multiplier only: after Battle Shout (in combat since owner 2026-12-13) the old rage formula keeps rage above 50 and the Heroic Strike dump comes first (Classic rage: 6 s budget PR) */
     let f = null, g = 0;
-    while (!st.over && g++ < 3000 && !f) { B.step(st); st.events.length = 0; for (const e of st.enemies) { const x = e.effects.find(q => q.name === 'Кровопускание' && q.src === st.heroes[0].id); if (x) f = x; } }
+    while (!st.over && g++ < 6000 / B.TURN_SEC && !f) { B.step(st); st.events.length = 0; for (const e of st.enemies) { const x = e.effects.find(q => q.name === 'Кровопускание' && q.src === st.heroes[0].id); if (x) f = x; } }
     assert.ok(f, 'rend applied'); assert.ok(Math.abs(f.mult - mult) < 1e-9, 'mult ' + f.mult); assert.equal(f.dur, B.rankSecs('rend', 15), 'Rend rank 2 at 10: 12 s');
   }
 });
@@ -146,7 +146,7 @@ ok('issue #23: Tactical Mastery starts combat with rage, Anger Management adds r
   assert.equal(mk({ imprend: 3, deflection: 2, tactical: 5 }).heroes[0].rage, 5 * P.CONFIG.tacticalRage);
   assert.equal(mk({ imprend: 3, deflection: 2 }).heroes[0].rage, 0);
   const st = mk(alloc), h = st.heroes[0]; h.rage = 0; const ev = []; let g = 0, peak = 0; /* peak: Execute at the end spends all rage */
-  while (!st.over && g++ < 50) { B.step(st); peak = Math.max(peak, h.rage); ev.push(...st.events); st.events.length = 0; if (ev.some(e => e.t === 'rage' || e.t === 'res')) break; }
+  while (!st.over && g++ < 100 / B.TURN_SEC) { B.step(st); peak = Math.max(peak, h.rage); ev.push(...st.events); st.events.length = 0; if (ev.some(e => e.t === 'rage' || e.t === 'res')) break; }
   assert.ok(peak > 0, 'smoke: rage is gained during the fight (exact per-turn gain is checked by code review, startTurn is internal)');
 });
 console.log('arms prototype regressions passed:', n);

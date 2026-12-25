@@ -100,7 +100,7 @@ ok('in a fight: a warrior\'s melee miss is the enemy\'s dodge (and opens Overpow
   for (let seed = 1; seed <= 40; seed++) {
     const st = battle({ cls: 'warrior', spec: 'arms', level: 20, race: 'human', weapons: { main: staff } }, 20, seed), h = st.heroes[0];
     h.maxHp = h.hp = 1e6; st.enemies.forEach(e => { e.maxHp = e.hp = 1e7; });
-    for (let g = 0; g < 25 && !st.over; g++) { const evs = B.step(st), opNow = evs.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'overpower'); for (const e of evs) {
+    for (let g = 0; g < 50 / B.TURN_SEC && !st.over; g++) { const evs = B.step(st), opNow = evs.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'overpower'); for (const e of evs) {
       if (e.t === 'dmg' && e.src === h.id && e.dodge) dodge++; if (e.t === 'dmg' && e.src === h.id && e.miss && !opNow) miss++; /* Overpower cannot be dodged: it misses */
       if (e.t === 'skill' && e.src === h.id && e.skill === 'overpower') op++;
     } }
