@@ -1,5 +1,5 @@
 """The Stockade on the screen (owner 2026-12-24): the lobby (route, Bruegal's chance, loot by boss) and the rooms: every one shows its own client picture,
-the phone one or the PC one, at 60% brightness, and its enemies with their own faces. The entrance is set by hand: Battle.DUNGEONS.stockade.at.
+the phone one or the PC one, at 45% brightness, and its enemies with their own faces. The entrance is set by hand: Battle.DUNGEONS.stockade.at.
 Rooms are opened one by one from a shortened route; rules and numbers: test_stockade.cjs."""
 import functools, http.server, json, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -37,7 +37,7 @@ def check(kind):
                 pg.screenshot(path=str(out / (kind + '-lobby.png')))
             lobby.locator('[data-dm-start]').click(); pg.locator('.scene-room img').first.wait_for(timeout=30000)
             s = pg.wait_for_function(SCENE, timeout=30000).json_value()
-            assert (s['h'] > s['w']) == (kind == 'phone'), (room, s['w'], s['h']); assert 'brightness(0.6)' in s['filter'], (room, s['filter']); seen.add(s['src'])
+            assert (s['h'] > s['w']) == (kind == 'phone'), (room, s['w'], s['h']); assert 'brightness(0.45)' in s['filter'], (room, s['filter']); seen.add(s['src'])
             pg.screenshot(path=str(out / (kind + '-' + room + '.png')))
         assert len(seen) == len(ROOMS), 'every room has its own picture'; assert not errors, errors
         b.close(); return kind
