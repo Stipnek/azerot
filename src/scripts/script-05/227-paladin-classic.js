@@ -24,7 +24,7 @@
     /* Ауры сопротивления (владелец 2026-12-06): по одной на спек в паузе тренера 50–60 — Свет: Тьма 52, Воздаяние: лёд 55, Защита: огонь 58;
        бафф перед каждым боем как крик воина; одинаковые от двух паладинов не складываются. Ранги: +45, с 60 +60 (Classic до 60). */
     resAuras: { shadowaura: { school: 'shadow', level: 52, spec: 'holy' }, frostaura: { school: 'frost', level: 55, spec: 'ret' }, fireaura: { school: 'fire', level: 58, spec: 'prot' } }, resRanks: [[52, 45], [60, 60]],
-    /* Благословения Classic держатся 5 мин = 50 ходов по 6 с (владелец 2026-12-13: короткие, в долгом бою их обновляют). */
+    /* Благословения Classic держатся 5 мин = 50 кругов по 6 с (владелец 2026-12-13: короткие, в долгом бою их обновляют). */
     blessTurns: 50,
     /* Длительности Classic, секунды (VMaNGOS spell_template 1.12 и SpellDuration): Молот правосудия 853/5588/5589/10308, Изгнание нежити
        2878/5627/10326, Покаяние 20066, оглушение Печати справедливости 20170, Отмщение 20050, Возмездие 67, Непоколебимость 20128,
@@ -36,7 +36,7 @@
        удары паладина его продлевают. */
     jor: 1.0, socPpm: 7, solPpm: 20, sojPpm: 5, sorFast: 1.5, sorSlow: 4, judgeSecs: 10,
     holylight: 1.6, flash: 0.85, exorcism: 2.2, hammer: 2.0, holywrath: 1.2, hshockHeal: 1.3, hshockDmg: 1.4, 
-    forbear: 10, bopTurns: 2, offHealGap: 2,
+    forbear: 10, bopTurns: 2, offHealGap: 2 * ROUND_TURNS,
     undead: ['undead', 'demon'], cast: ['holylight', 'flash', 'hammer', 'holywrath', 'turnundead'] };
   /* Ауры (владелец 2026-12-06): работает та, что больше всего подходит спеку; ауры сопротивления убраны. Уровни тренера Classic;
      Аура святости — талант Воздаяния. Второй паладин в отряде берёт следующую по списку своего спека: одинаковые не складываются. */
@@ -274,7 +274,7 @@
     if (src.side === 'enemy') { const vd = src.effects.find(function (f) { return f.kind === 'vind'; }); if (vd) m *= 1 - vd.amt; }
     amt *= m;
     /* Благословение неприкосновенности: −N с каждого удара (белые удары старых врагов за ход — по скорости их оружия). */
-    if (tgt.side === 'hero' && tgt.palSanct && src.side === 'enemy' && !opt.dot) amt = Math.max(0, amt - tgt.palSanct * (opt.blow || type === 'magic' ? 1 : CLASSIC.swingsPerTurn(src.attackTime || 2)));
+    if (tgt.side === 'hero' && tgt.palSanct && src.side === 'enemy' && !opt.dot) amt = Math.max(0, amt - tgt.palSanct * (opt.blow || type === 'magic' ? 1 : atkSwings(src)));
     return amt;
   }
   /* Лечение: Благословение света на цели — число ранга к Свету небес и Вспышке Света. */
@@ -335,7 +335,7 @@
       }
     }
     if (tgt.side === 'hero' && src.side === 'enemy' && src.hp > 0) {
-      if (type !== 'magic') { const ra = auraOn(tgt, 'retaura'); const pal = ra && byId(st, ra.src); if (pal && pal.hp > 0) damage(st, pal, src, opt.blow ? 1 : CLASSIC.swingsPerTurn(src.attackTime || 2), { flat: ra.amt, type: 'magic', school: 'holy', refl: true, noCrit: true, fx: SKILLS.retaura.name }); }
+      if (type !== 'magic') { const ra = auraOn(tgt, 'retaura'); const pal = ra && byId(st, ra.src); if (pal && pal.hp > 0) damage(st, pal, src, opt.blow ? 1 : atkSwings(src), { flat: ra.amt, type: 'magic', school: 'holy', refl: true, noCrit: true, fx: SKILLS.retaura.name }); }
       if (crit && type === 'magic' && tgt.cls === 'paladin' && tgt.wt && tgt.wt.eyeforaneye && dealt > 0) paladinFixedHit(st, tgt, src, Math.min(dealt * 0.15 * tgt.wt.eyeforaneye, tgt.maxHp * 0.5), 'Око за око');
     }
   }
@@ -354,7 +354,7 @@
     const T = h.wt || {}, C = PALADIN_CLASSIC, healer = !h.neutralTraining && h.role === 'heal', tank = !h.neutralTraining && h.role === 'tank';
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s]) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s)) return false;
       const c = paladinManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return true;
@@ -445,7 +445,7 @@
     } else if (!h.offHealAt || h.offHealAt <= h.paTurn - C.offHealGap) {
       const x = people.filter(function (a) { return a !== h; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
       if (x && pct(x) < OFF_HEAL.pct && bestHeal(x, true)) { h.offHealAt = h.paTurn; return done(); }
-      if (pct(h) < 0.35 && !(h.selfHealAt > h.paTurn - 3) && bestHeal(h, true)) { h.selfHealAt = h.paTurn; h.offHealAt = h.paTurn; return done(); }
+      if (pct(h) < 0.35 && !(h.selfHealAt > h.paTurn - 3 * ROUND_TURNS) && bestHeal(h, true)) { h.selfHealAt = h.paTurn; h.offHealAt = h.paTurn; return done(); }
     }
     /* Благословение истекло (50 ходов) — паладин обновляет его за ману в свой ход, одно за ход. */
     const rebless = people.map(function (x) { return x.effects.some(function (f) { return f.kind === 'bless' && f.src === h.id; }) ? null : [x, paladinBlessFor(st, h, x)]; }).find(function (r) { return r && r[1] && sk(r[1]); });

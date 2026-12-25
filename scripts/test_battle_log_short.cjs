@@ -8,7 +8,7 @@ const long = new Map(); let lines = 0;
 for (const [enc, lv] of [['daily_wf_coast', 15], ['vancleef', 19], ['dw_nightwatch', 30], ['gnolls', 8]]) for (let i = 0; i < specs.length; i++) {
   const [c, s] = specs[i], [c2, s2] = specs[(i + 7) % specs.length], [c3, s3] = specs[(i + 13) % specs.length];
   const st = B.createBattle({ encounter: enc, level: lv, seed: i, party: [{ cls: c, spec: s, level: lv, main: true }, { cls: c2, spec: s2, level: lv }, { cls: c3, spec: s3, level: lv }] });
-  let g = 0; while (!st.over && g++ < 3000) B.step(st);
+  let g = 0; while (!st.over && g++ < 6000 / B.TURN_SEC) B.step(st);
   /* Unit names are data: real Classic names (plan rule 14) such as «Воин из клана Дробящего Кулака» are long. The rule is about the
      line itself, so a name counts as at most 16 characters (the length of the old invented names). */
   const names = [...st.heroes, ...st.enemies].map(u => u.name).filter(Boolean).sort((a, b) => b.length - a.length);

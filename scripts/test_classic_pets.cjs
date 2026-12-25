@@ -39,12 +39,12 @@ ok('formulas: armor + 2 x agility, attack power, swing = level +- level/4 + AP /
   const w = C.pet('wolf', 60);
   assert.equal(w.health, 3052); assert.equal(w.armor, Math.round((3814 + 200) * 1.05)); /* wolf family +5% armor (1.12, classic-pet-families.json) */ assert.equal(w.attackPower, 2 * 136 - 20);
   near(w.minDamage, (60 - 15 + 252 / 14 * 2) * 1.25, 'wolf 60 min, happy x1.25'); near(w.maxDamage, (60 + 15 + 252 / 14 * 2) * 1.25, 'wolf 60 max, happy x1.25');
-  near(w.perTurn, (w.minDamage + w.maxDamage) / 2 * 3, 'three 2.0 s swings a turn');
+  near(w.perTurn, (w.minDamage + w.maxDamage) / 2 * C.TURN_SECONDS / 2, 'one 2.0 s swing a turn');
   const i = C.pet('imp', 13), r = data.pets.imp.levels[12];
   assert.equal(i.attackPower, r[3] - 10, 'imp: strength - 10');
   assert.equal(i.armor, r[2] + 2 * r[4]); assert.equal(i.mana, r[1]);
   near(C.pet('voidwalker', 7).minDamage, 7 - 1 + Math.max(0, 2 * data.pets.voidwalker.levels[6][3] - 20) / 14 * 2, 'integer level / 4');
-  near(C.petManaPerTurn(40), (40 / 5 + 17) * 1.5, 'mana every 4 s'); near(C.petFocusPerTurn(), 36, 'focus 24 every 4 s');
+  near(C.petManaPerTurn(40), (40 / 5 + 17) * C.TURN_SECONDS / 4, 'mana every 4 s'); near(C.petFocusPerTurn(), 24 * C.TURN_SECONDS / 4, 'focus 24 every 4 s');
 });
 
 ok('spells: ranks by level, none below the first rank, numbers from the effect', () => {
@@ -84,21 +84,21 @@ ok('engine: the pet body is the Classic one at the owner level, no old multiplie
 ok('engine: imp casts Firebolt for the turn (2 s casts), pays mana, buffs the owner with Fire Shield', () => {
   const st = battle('warlock', 'imp', 20, ['defiasThug', 'defiasThug']), p = st.pets[0], o = st.heroes[0];
   const r = C.petSpellRank('pfireball', 20), mana = p.pw;
-  st.events = []; B.petAct(st, p);
+  st.events = []; const TURNS = 8 / C.TURN_SECONDS; for (let i = 0; i < TURNS; i++) B.petAct(st, p); /* 8 s */
   const casts = st.events.filter(e => e.t === 'skill' && e.skill === 'pfireball').length;
-  assert.equal(casts, 2, 'Fire Shield takes 1.5 s, two 2 s Firebolts fit in the rest of 6 s');
+  assert.equal(casts, Math.floor((8 - r.cast - 1.5) / r.cast) + 1, 'the first cast time passes before the first blow, Fire Shield takes 1.5 s, then a Firebolt every cast time');
   assert.equal(st.events.some(e => e.t === 'auto'), false, 'the imp does not melee');
   const shield = o.effects.find(f => f.kind === 'reflect' && f.src === p.id);
   assert.equal(shield.flat, C.rankAmount(C.petSpellRank('pfireshield', 20).min, 20)); assert.equal(shield.school, 'fire'); assert.equal(shield.sec, 180);
-  near(p.pw, Math.min(p.maxPw, mana + C.petManaPerTurn(p.body.stats.spi)) - C.petSpellRank('pfireshield', 20).cost - 2 * r.cost, 'mana');
+  assert.ok(p.pw <= mana - C.petSpellRank('pfireshield', 20).cost - casts * r.cost + TURNS * C.petManaPerTurn(p.body.stats.spi) + 1e-9 && p.pw < mana, 'mana paid');
   const e = st.enemies[0], before = e.hp; st.rnd = () => 0.5; e.resist = null; o.hp = o.maxHp;
-  B.creatureSchools.damage(st, e, o, 1, { noCrit: true });
-  assert.equal(before - e.hp, shield.flat * 6 / e.attackTime, 'Fire Shield: its rank for each strike of the enemy turn');
+  B.creatureSchools.damage(st, e, o, 1, { noCrit: true, blow: true });
+  assert.equal(before - e.hp, shield.flat, 'Fire Shield: its rank for each blow of the enemy');
 });
 
 ok('engine: Furious Howl adds its rank to the next physical blow only', () => {
   const st = battle('hunter', 'wolf', 24), p = st.pets[0], h = st.heroes[0];
-  B.petAct(st, p);
+  for (let i = 0; i < 2 / C.TURN_SECONDS && !h.effects.some(x => x.kind === 'howl'); i++) B.petAct(st, p); /* 2 s */
   const f = h.effects.find(x => x.kind === 'howl'), r = C.petSpellRank('phowl', 24);
   assert.ok(f && f.amt >= C.rankAmount(r.min, 24) && f.amt <= C.rankAmount(r.max, 24) && f.sec === 10);
   const e = st.enemies[0]; e.hp = e.maxHp = 1e6; st.rnd = () => 0.5;
@@ -125,17 +125,18 @@ ok('engine: Torment and Suffering take enemies off the warlock, never off a tank
   assert.ok(g.enemies[1].threat[gp.id] >= tr.threat && g.enemies[1].threat[gp.id] < su.threat, 'one loose enemy: Torment, not Suffering');
 });
 
-ok('engine: Consume Shadows in a fight below half health: 10 s channel over two turns, Classic rank (owner 2026-12-16)', () => {
+ok('engine: Consume Shadows in a fight below half health: 10 s channel, a tick every 2 s, Classic rank (owner 2026-12-16)', () => {
   const st = battle('warlock', 'voidwalker', 26), p = st.pets[0], r = C.petSpellRank('pconsume', 26), e = st.enemies[0];
   p.hp = Math.round(p.maxHp * 0.6); B.petAct(st, p);
   assert.equal(p.channel, undefined, 'not above half health');
-  p.hp = Math.round(p.maxHp * 0.3); p.pw = p.maxPw; const pw0 = p.pw, low = p.hp, ehp = e.hp;
-  st.events = []; B.petAct(st, p);
-  assert.equal(p.pw, pw0 - r.cost, 'mana once at the start'); assert.equal(p.hp, Math.min(p.maxHp, low + 3 * r.tick), 'three 2 s ticks in the first 6 s');
-  assert.equal(p.channel.ticks, 2); assert.equal(e.hp, ehp, 'no blow while channelling');
-  const mid = p.hp; B.petAct(st, p);
+  p.debt = p.castDebt = 0; p.hp = Math.round(p.maxHp * 0.3); p.pw = p.maxPw; const pw0 = p.pw, low = p.hp, ehp = e.hp;
+  const act = secs => { for (let i = 0; i < secs / C.TURN_SECONDS; i++) B.petAct(st, p); };
+  st.events = []; B.petAct(st, p); assert.ok(p.pw <= pw0 - r.cost + C.petManaPerTurn(p.body.stats.spi), 'mana once at the start'); act(2 - C.TURN_SECONDS);
+  assert.equal(p.hp, Math.min(p.maxHp, low + r.tick), 'a tick every 2 s');
+  assert.equal(p.channel.ticks, 4); assert.equal(e.hp, ehp, 'no blow while channelling');
+  act(8);
   assert.equal(p.channel, undefined); assert.ok(p.pw >= pw0 - r.cost, 'no second cost');
-  assert.equal(p.hp, Math.min(p.maxHp, mid + 2 * r.tick), 'the last two ticks, then the rest of the turn as usual');
+  assert.equal(p.hp, Math.min(p.maxHp, low + 5 * r.tick), 'five ticks');
 });
 
 ok('engine: Seduction only on a humanoid that is not the focus, broken by damage', () => {
@@ -156,13 +157,13 @@ ok('engine: Seduction only on a humanoid that is not the focus, broken by damage
 
 ok('engine: Tainted Blood takes attack power from each strike of the attacker, up to 5 stacks', () => {
   const st = battle('warlock', 'felhunter', 40), p = st.pets[0], e = st.enemies[0];
-  B.petAct(st, p);
+  for (let i = 0; i < 3 / C.TURN_SECONDS && !p.effects.length; i++) B.petAct(st, p); /* Spell Lock may take the first global cooldown */
   const tb = p.effects.find(f => f.kind === 'tainted'); assert.equal(tb.ap, 23); assert.equal(tb.sec, 60);
   st.rnd = () => 0.5; p.hp = p.maxHp; const share0 = B.demoShare(e);
   B.creatureSchools.damage(st, e, p, 1, { noCrit: true });
-  const f = e.effects.find(x => x.kind === 'taint'); assert.equal(f.stacks, 3, 'three 2.0 s strikes a turn'); assert.equal(f.sec, 10);
-  B.creatureSchools.damage(st, e, p, 1, { noCrit: true }); assert.equal(f.stacks, 5, 'at most 5');
-  near(B.demoShare(e), Math.max(0, 1 - Math.min(e.meleeAP, 23 * 5) * 6 / 14 / e.atk), 'minus attack power / 14 per second'); assert.equal(share0, 1);
+  const f = e.effects.find(x => x.kind === 'taint'); assert.equal(f.stacks, 1, 'one 2.0 s strike a turn'); assert.equal(f.sec, 10);
+  for (let i = 0; i < 6; i++) B.creatureSchools.damage(st, e, p, 1, { noCrit: true }); assert.equal(f.stacks, 5, 'at most 5');
+  near(B.demoShare(e), Math.max(0, 1 - Math.min(e.meleeAP, 23 * 5) * C.TURN_SECONDS / 14 / e.atk), 'minus attack power / 14 per second'); assert.equal(share0, 1);
 });
 
 ok('engine: whole fights end for every pet at 1-60', () => {

@@ -1,6 +1,6 @@
 """Review 2026-12-14, bug Б2: the skill bar and «Пулл» were empty until the hero's first turn — when enemies go first the player saw
 neither the abilities nor the pull button (owner 2026-12-05: «кнопка пула должна работать всегда»). Now the main hero's bar is drawn
-when the fight starts and stays dimmed (class idle) in enemy turns; «Пулл» is there and lit; the bar is cleared after the fight.
+when the fight starts and stays as bright whoever acts (live battle, 2026-12-25); «Пулл» is there and lit; the bar is cleared after the fight.
 Built game (preview/index.html), synthetic save, test-only hooks; Chromium phone and desktop sizes."""
 import functools
 import http.server
@@ -16,9 +16,9 @@ assert html.count(anchor) == 1, 'Test instrumentation anchor must be unique'
 hook = r'''
   window.__sbReady = function () { return !!S.hero; };
   /* Start a solo kill quest with the playback held: the state right after beginBattle, before any turn. */
-  window.__sbStart = function (k) { S.amb = null; S.enc = k; setQ(k, 1); save(); startBattle(); paused = true; clearTimeout(timer); return true; };
+  window.__sbStart = function (k) { S.amb = null; S.enc = k; setQ(k, 1); save(); startBattle(); paused = true; return true; };
   window.__sbInfo = function () { const el = document.getElementById('skillbar'), m = st.heroes.find(function (h) { return h.isMain; }), pull = document.getElementById('pull');
-    return { current: st.current, over: st.over, row: !!el.querySelector('.abrow'), idle: el.classList.contains('idle'), skills: el.querySelectorAll('.abrow .ab[data-sk]').length,
+    return { current: st.current, over: st.over, row: !!el.querySelector('.abrow'), op: +getComputedStyle(el.querySelector('.abrow .ab:not(.pullc)') || el).opacity, skills: el.querySelectorAll('.abrow .ab[data-sk]').length,
       pull: !!pull, pullOff: !pull || pull.classList.contains('unusable'), mainSkills: (m.skills || []).length, alive: st.enemies.filter(function (e) { return e.hp > 0; }).length }; };
   window.__sbEnemyTurn = function () { st.current = st.enemies[0].id; renderSkillBar(); };
   window.__sbHeroTurn = function () { st.current = st.heroes.find(function (h) { return h.isMain; }).id; renderSkillBar(); };
@@ -54,18 +54,16 @@ try:
             pg.wait_for_function("()=>!document.getElementById('battle').hidden")
             i = pg.evaluate('()=>window.__sbInfo()')
             assert i['current'] is None, ('no turn has been played yet', i)
-            assert i['row'] and i['idle'], ('the hero bar is there from the start, dimmed', i)
+            assert i['row'] and i['op'] > 0.99, ('the hero bar is there from the start, bright', i)
             assert i['skills'] >= 2 and i['mainSkills'] > 0, ('the main hero auto-attack and abilities are on the bar', i)
             assert i['pull'] and not i['pullOff'], ('«Пулл» is there and lit before the first turn', i)
             pg.screenshot(path='test-results/skill-bar-start/start-%s.png' % name)
             pg.evaluate('()=>window.__sbEnemyTurn()')
             i = pg.evaluate('()=>window.__sbInfo()')
-            assert i['row'] and i['idle'] and i['pull'], ('an enemy turn before the hero acts: the bar stays, dimmed, with «Пулл»', i)
+            assert i['row'] and i['op'] > 0.99 and i['pull'], ('an enemy acts before the hero: the bar stays, bright, with «Пулл»', i)
             pg.evaluate('()=>window.__sbHeroTurn()')
             i = pg.evaluate('()=>window.__sbInfo()')
-            assert i['row'] and not i['idle'] and i['pull'], ('the hero turn lights the bar', i)
-            pg.evaluate('()=>window.__sbEnemyTurn()')
-            assert pg.evaluate('()=>window.__sbInfo().idle'), 'the next enemy turn dims it again'
+            assert i['row'] and i['op'] > 0.99 and i['pull'], ('the hero acts: the same bar', i)
             pg.evaluate('()=>window.__sbEnd()')
             i = pg.evaluate('()=>window.__sbInfo()')
             assert not i['row'] and not i['pull'], ('the bar is cleared after the fight', i)
@@ -75,4 +73,4 @@ try:
         b.close()
 finally:
     server.shutdown()
-print('Skill bar at the fight start passed: the hero bar and «Пулл» from the start, dimmed in enemy turns, cleared after the fight.')
+print('Skill bar at the fight start passed: the hero bar and «Пулл» from the start, as bright whoever acts, cleared after the fight.')

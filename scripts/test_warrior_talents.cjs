@@ -45,7 +45,7 @@ assert.ok(triggered >= 10, 'Last Stand is pressed in hard fights: ' + triggered)
 { // the end of the effect: health loses the bonus, never below 1; a dead warrior loses nothing more
   const st = B.createBattle({ encounter: '__lst', level: 28, main: 'warrior', seed: 13, party: [{ cls: 'warrior', spec: 'prot', level: 28, main: true, talents: plain(P.line(28)) }] });
   const h = st.heroes[0], base = h.maxHp, bonus = Math.round(base * 0.3);
-  const end = hp => { h.maxHp = base + bonus; h.hp = hp; h.effects = [{ kind: 'laststand', amt: bonus, sec: 6 }]; B.effectsEnd(st, h); return [h.hp, h.maxHp, h.effects.length]; };
+  const end = hp => { h.maxHp = base + bonus; h.hp = hp; h.effects = [{ kind: 'laststand', amt: bonus, sec: B.TURN_SEC }]; B.effectsEnd(st, h); return [h.hp, h.maxHp, h.effects.length]; };
   assert.deepEqual(end(bonus + 50), [50, base, 0]);
   assert.deepEqual(end(bonus - 5), [1, base, 0]);
   assert.deepEqual(end(0), [0, base, 0]);
@@ -72,7 +72,7 @@ console.log('Last Stand once per dungeon run ok');
   }
   assert.ok(Math.abs(B.offHandMul({ cls: 'warrior', wt: { dualwield: 5 } }) - 1.25) < 1e-9, 'Dual Wield Specialization: off hand +25%'); assert.equal(B.offHandMul({ cls: 'warrior', wt: {} }), 1);
   const per = (spec, skill) => { let k = 0, sec = 0; for (let s = 0; s < 6; s++) { const st = mk('warrior', spec, plain(spec === 'arms' ? B.armsIntegrated.line(60) : F.line(60))); st.heroes[0].hp = st.heroes[0].maxHp *= 20; st.enemies[0].hp = st.enemies[0].maxHp = 60000; let g = 0;
-    while (!st.over && g++ < 80) { B.step(st); k += st.events.filter(e => e.t === 'skill' && e.skill === skill).length; st.events.length = 0; } sec += (st.heroes[0].stats.turns || 0) * 6; } return k / sec * 60; };
+    while (!st.over && g++ < 160 / B.TURN_SEC) { B.step(st); k += st.events.filter(e => e.t === 'skill' && e.skill === skill).length; st.events.length = 0; } sec += (st.heroes[0].stats.turns || 0) * 6; } return k / sec * 60; };
   assert.ok(per('arms', 'mortal') >= 2.5, 'Mortal Strike keeps its rage'); assert.ok(per('fury', 'bloodthirst') >= 2.5, 'Bloodthirst keeps its rage');
   B.setTestCap(0);
 }
@@ -81,7 +81,7 @@ console.log('Toughness, Dual Wield Specialization and the main strike ok');
   B.ENCOUNTERS.__ph = { name: 'ph', place: 'ph', type: 'group', size: 3, level: 30, enemies: ['starvingDireWolf', 'starvingDireWolf', 'starvingDireWolf'] };
   let casts = 0; const F30 = plain(F.line(30)); assert.equal(F30.piercinghowl, 1);
   for (let s = 0; s < 100; s++) { const st = B.createBattle({ encounter: '__ph', level: 30, main: 'warrior', seed: s * 7919 + 13, party: [{ cls: 'warrior', spec: 'fury', level: 30, main: true, outfit: 1, talents: F30 }, { cls: 'mage', spec: 'frost', level: 30, outfit: 1 }] });
-    let g = 0; while (!st.over && g++ < 400) { B.step(st); if (st.events.some(e => e.t === 'skill' && e.skill === 'piercinghowl')) { casts++; assert.ok(st.enemies.filter(e => e.hp > 0).every(e => e.effects.some(f => f.kind === 'slow' && f.slowPct === 50) || st.events.some(x => x.t === 'dmg' && x.tgt === e.id && x.miss)), 'slowed, or the shout missed'); } st.events.length = 0; } }
+    let g = 0; while (!st.over && g++ < 800 / B.TURN_SEC) { B.step(st); if (st.events.some(e => e.t === 'skill' && e.skill === 'piercinghowl')) { casts++; assert.ok(st.enemies.filter(e => e.hp > 0).every(e => e.effects.some(f => f.kind === 'slow' && f.slowPct === 50) || st.events.some(x => x.t === 'dmg' && x.tgt === e.id && x.miss)), 'slowed, or the shout missed'); } st.events.length = 0; } }
   assert.ok(casts > 0, 'Piercing Howl used: ' + casts);
 }
 console.log('Piercing Howl ok');

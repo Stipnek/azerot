@@ -64,18 +64,17 @@
     return { min: Math.trunc(p.min * k), max: Math.trunc(p.max * k) };
   }
   function foeAmount(st, e, sp, x) { const p = foePoints(e, sp, x); return p.max > p.min ? p.min + Math.floor(st.rnd() * (p.max - p.min + 1)) : p.min; }
-  /* Начало хода врага Classic (step, 170): его следующие 6 с; бегство прошлого хода кончается. */
+  /* Начало хода врага Classic (step, 170): его следующие TURN_SECONDS секунд; каст сбивают оглушение и немота; бегство длится круг (ROUND_TURNS ходов). */
   function foeTurnBegin(st, e) {
     const f = e.foe; f.t += CLASSIC.TURN_SECONDS; f.turns++;
-    if (e.secLast > st.sec) st.sec = e.secLast; /* его действия — не раньше конца каста, доигранного после прошлых 6 с (foeTurn); ход отмечен началом 6 с */
-    if (f.flee === 'running') foeReturn(st, e);
+    if (f.cast && (stunCover(e) > 0 || stunned(e) || foeSpell(f.cast.k.spell).school !== 'phys' && e.effects.some(function (x) { return x.kind === 'silence'; }))) { log(st, e.name + ': «' + (foeSpell(f.cast.k.spell).nameRu || foeSpell(f.cast.k.spell).name) + '» прервано', 'good'); emit(st, { t: 'castEnd', id: e.id, cut: true }); f.cast = null; } /* каст длится несколько ходов: оглушение и немота его сбивают */
+    if (f.flee === 'running' && f.turns - f.fledAt >= ROUND_TURNS) foeReturn(st, e);
   }
-  /* Ход врага Classic (enemyAct, 160): с секунды, когда кончилось оглушение, до конца хода — проверки списка и EventAI, удары. Каст, начатый
-     до конца хода, доигрывается в этом ходу, как у героя (130): его секунды сверх 6 с — долг следующего хода (debt). */
+  /* Ход врага Classic (enemyAct, 160): с секунды, когда кончилось оглушение, до конца хода — проверки списка и EventAI, удары. Каст длиннее
+     хода идёт через ходы остальных, как у героя (130), и его можно прервать. */
   function foeTurn(st, e) {
-    const f = e.foe, T = CLASSIC.TURN_SECONDS, from = Math.max(e.turnFrac !== undefined ? (1 - e.turnFrac) * T : 0, f.debt || 0);
-    f.debt = 0;
-    if (foeFlee(st, e)) return;
+    const f = e.foe, T = CLASSIC.TURN_SECONDS, from = e.turnFrac !== undefined ? (1 - e.turnFrac) * T : 0;
+    if (f.flee === 'running' || foeFlee(st, e)) return;
     const n0 = Math.round(from / FOE_CHECK.step), n1 = Math.round(T / FOE_CHECK.step);
     if (f.swing < f.t + from) f.swing = f.t + from;
     for (let i = n0; i < n1 && e.hp > 0 && !st.over && alive(st.heroes).length; i++) {
@@ -91,10 +90,6 @@
       if (!f.cast && !f.swap && now >= f.swing - 1e-9 && !f.ranged) { if (foeSwing(st, e, now)) { f.swing = now + e.attackTime * swingSlowOf(e); if (f.offhand) f.off = now + FOE_OFFHAND.delay; } } /* Боевое неистовство, Исступление (165) */
       if (!f.cast && !f.swap && f.off && now >= f.off - 1e-9) { f.off = 0; foeOffhand(st, e); }
       battleRelease(st);
-    }
-    if (f.cast && e.hp > 0 && !st.over) {
-      const s = f.cast.end - f.t; f.now = f.cast.end; st.secHold = e.secLast = heroSecAhead(e, s); f.debt = s - T; /* secLast: следующий ход врага отмечен не раньше конца каста (125) */
-      foeCastEnd(st, e); battleRelease(st);
     }
   }
   /* Тотемы врага (SUMMON_TOTEM: Дух-целитель и Тотем магмы знахарей, Опаляющий тотем шаманов): тотем повторяет своё заклинание каждые
@@ -148,7 +143,7 @@
   }
   /* Кастует ли цель (флаг targetCasting, Сокрушение щитом): в игре заклинатель читает между своими ходами — его же сбивает удар
      (pushback, 120); канал — тоже. «Адаптации Classic». */
-  function foeTargetCasting(t) { if (t.side === 'enemy') return enemyCaster(t) && !stunned(t) && !hasEff(t, 'silence'); /* цель подконтрольного */ return t.side === 'hero' && !t.pet && (spellCaster(t) || !!t.chan) && !stunned(t); }
+  function foeTargetCasting(t) { if (t.side === 'enemy') return enemyCaster(t) && !stunned(t) && !hasEff(t, 'silence'); /* цель подконтрольного */ return t.side === 'hero' && !t.pet && (spellCaster(t) || !!t.chan || !!t.casting) && !stunned(t); }
   function foeEventOn(f, k) { return !k.phaseMask || !(k.phaseMask & (1 << f.phase)); }
   function foeHasAura(t, spell) { const x = t && t.effects.find(function (y) { return y.spell === spell; }); return x ? x.stacks || 1 : 0; }
   function foeEvents(st, e, now, s) {
@@ -251,19 +246,19 @@
     if (k.flags.indexOf('auraNotPresent') !== -1 && foeHasAura(t, k.spell)) return false;
     if (k.flags.indexOf('targetCasting') !== -1 && !foeTargetCasting(t)) return false;
     if (sp.nextSwing) { if (e.foe.queued) return false; e.foe.queued = k; return true; }
-    foePay(e, sp, now);
-    if (sp.cast > 0) {
+    if (sp.cast > 0) { /* цена — в конце каста (Spell::cast, TakePower): прерванный каст маны не стоит */
       e.foe.cast = { k: k, tgt: t.id, end: now + sp.cast * (1 + castSlow(e)) }; /* castSlow — Дурманящий яд разбойника (224) */
       emit(st, { t: 'eskill', src: e.id, id: 'cs' + k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), end: Math.round((st.secHold + sp.cast * (1 + castSlow(e)) * (e.secRate || 1)) * 1000) / 1000 });
       return true;
     }
-    foeCast(st, e, k, s, t);
+    foePay(e, sp, now); foeCast(st, e, k, s, t);
     return true;
   }
   function foeCastEnd(st, e) {
-    const c = e.foe.cast, sp = foeSpell(c.k.spell); e.foe.cast = null;
+    const c = e.foe.cast, sp = foeSpell(c.k.spell); e.foe.cast = null; foePay(e, sp, e.foe.now);
+    emit(st, { t: 'eskill', src: e.id, id: 'cs' + c.k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), held: true });
     const t = byId(st, c.tgt), to = t && t.hp > 0 ? t : foeTarget(st, e, c.k, sp);
-    foeLand(st, e, sp, to, c.k.spell);
+    if (to || sp.lands !== 'target') foeLand(st, e, sp, to, c.k.spell);
   }
   function foeIcon(sp) { if (sp.school !== 'phys' && FOE_SCHOOL_ICONS[sp.school] && sp.effects.some(function (y) { return y.type === 'damage'; })) return FOE_SCHOOL_ICONS[sp.school]; const x = sp.effects.find(function (y) { return FOE_ICONS[y.type]; }); return x ? FOE_ICONS[x.type] : '✨'; }
   /* Мгновенное умение: событие eskill в секунду хода, затем эффекты. */
@@ -423,13 +418,12 @@
         case 'absorb': addEffect(t, { kind: 'shield', school: 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
         case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
-        case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Каст героя приходит в его же ход, между ходами
-           читается только канал («Адаптации Classic»): удар по герою с каналом его срывает. Запрет школы — откат всех умений этой школы (SKILL_SCHOOL, 205):
+        case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Между ходами герой читает канал или
+           каст длиннее хода (castHold, 130); умение без школы (Мощный удар) прервать нельзя. Запрет школы — откат всех умений этой школы (SKILL_SCHOOL, 205):
            ИИ классов откат соблюдают, полоса умений его показывает. */
           if (hostile && t.side === 'enemy') { if (!enemyCaster(t)) return; addEffect(t, { kind: 'silence', sec: x.secs, src: holder, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id }); return; } /* цель подконтрольного: немота, как от прерываний героев */
-          if (!hostile || !t.chan) return;
-          const sch = SKILL_SCHOOL[t.chan.skill];
-          log(st, e.name + ': «' + name + '» прерывает «' + t.chan.name + '» (' + t.name + ')' + (sch ? ', школа заперта на ' + foeSecs(x.secs) + ' с' : ''), 'bad'); chanStop(st, t, true);
+          const c = hostile && (t.chan || t.casting), sch = c && SKILL_SCHOOL[c.skill]; if (!c || (!sch && !t.chan)) return;
+          log(st, e.name + ': «' + name + '» прерывает «' + SKILLS[c.skill].name + '» (' + t.name + ')' + (sch ? ', школа заперта на ' + foeSecs(x.secs) + ' с' : ''), 'bad'); if (t.chan) chanStop(st, t, true); else castCut(st, t);
           if (sch && t.cd) Object.keys(SKILL_SCHOOL).forEach(function (k) { if (SKILL_SCHOOL[k] === sch) t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
           return;
         }
@@ -441,7 +435,7 @@
         case 'silence': { /* Classic: цель не читает заклинаний x.secs — все магические школы заперты (откат их умений, как у прерывания); начатый канал срывается */
           if (hostile && t.side === 'enemy') { if (!enemyCaster(t)) return; addEffect(t, { kind: 'silence', sec: x.secs, src: holder, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
           if (!hostile || t.pet || !t.cd) return;
-          if (t.chan && SKILL_SCHOOL[t.chan.skill]) chanStop(st, t, true);
+          if (t.chan && SKILL_SCHOOL[t.chan.skill]) chanStop(st, t, true); else if (t.casting && SKILL_SCHOOL[t.casting.skill]) castCut(st, t);
           Object.keys(SKILL_SCHOOL).forEach(function (k) { t.cd[k] = Math.max(t.cd[k] || 0, x.secs / TURN_SEC); });
           addEffect(t, { kind: 'fsilence', sec: x.secs, src: holder, spell: spell, name: name, icon: '🤐' }); emit(st, { t: 'debuff', tgt: t.id });
           log(st, t.name + ': «' + name + '» — без заклинаний ' + foeSecs(x.secs) + ' с', 'bad'); return;
@@ -460,7 +454,7 @@
   function foeFlee(st, e) {
     const f = e.foe;
     if (charmOf(e) || !f.cf.flee || f.flee || e.hp / e.maxHp * 100 > f.cf.flee.hp) return false;
-    f.flee = 'running'; f.queued = null; f.cast = null;
+    f.flee = 'running'; f.fledAt = f.turns; f.queued = null; f.cast = null;
     addEffect(e, { kind: 'flee', turns: 1, name: 'Убегает', icon: '🏃' });
     emit(st, { t: 'eskill', src: e.id, id: 'flee', name: 'Бегство', icon: '🏃' });
     log(st, e.name + ' убегает', 'yell');
@@ -575,7 +569,7 @@
       case 'castSpeed': return 'заклинания цели читаются на ' + (-p.min) + '% дольше, ' + foeSecs(x.secs) + ' с';
       case 'silence': return 'цель не может читать заклинания ' + foeSecs(x.secs) + ' с';
       case 'totem': { const t = foeSpell(x.spell); return 'тотем на ' + foeSecs(x.secs) + ' с, каждые ' + foeSecs(x.every) + ' с: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') + (t.lands === 'area' ? ' по всем вплотную' : t.lands === 'allies' ? ' всем своим' : ''); }
-      case 'interrupt': return 'прерывает поддерживаемое заклинание цели';
+      case 'interrupt': return 'прерывает заклинание цели';
       case 'suicide': return 'заклинатель погибает';
       case 'stance': { const ps = foeSpell(x.passive), y = ps && ps.effects[0]; return y ? 'наносит и получает на ' + (-CLASSIC.creatureSpellPoints(y, ps.levels, e.level).min) + '% меньше урона' : ''; }
       case 'proc': { const t = foeSpell(x.spell); return x.chance + (x.on === 'struck' ? '% когда его бьют вплотную' + (x.charges ? ' (зарядов: ' + x.charges + ')' : '') + ': ' : '% за удар: ') + (t ? (t.nameRu || t.name) + ' — ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') : ''); }
@@ -633,6 +627,6 @@
         text: (sp.nextSwing ? 'Вместо удара: ' : '') + (sp.behind ? 'в спину цели, которая бьёт другого: ' : '') + (sp.lands === 'area' ? (sp.radius > FOE_FAR ? 'всем: ' : 'всем вплотную: ') : sp.lands === 'pet' ? 'своему питомцу: ' : '') + what + (sp.cast > 0 ? '; произнесение ' + foeSecs(sp.cast) + ' с' : '') + '. ' + foeWhenText(k).replace(/^./, function (ch) { return ch.toUpperCase(); }) + (stop && k.via === 'list' ? ', пока здоровье выше ' + stop.hp + '%' : '') + (mana > 0 ? '; ' + mana + ' маны' : '') + '.' };
     });
     if (cf.offhand) out.push({ id: 'offhand', name: 'Бой двумя оружиями', icon: '⚔️', cond: true, cd: 0, text: 'Бьёт оружием в каждой руке: второй удар — вполсилы сразу за первым; промахивается чаще на 19%.' });
-    if (cf.flee) out.push({ id: 'flee', name: 'Бегство', icon: '🏃', cond: true, cd: 0, text: 'При здоровье не выше ' + cf.flee.hp + '% один раз убегает: ход бежит и не бьёт, затем возвращается' + (e.boss ? '.' : ' — в половине случаев с таким же врагом.') + ' Замедление, корни или оглушение не дают ему уйти.' });
+    if (cf.flee) out.push({ id: 'flee', name: 'Бегство', icon: '🏃', cond: true, cd: 0, text: 'При здоровье не выше ' + cf.flee.hp + '% один раз убегает: 6 с бежит и не бьёт, затем возвращается' + (e.boss ? '.' : ' — в половине случаев с таким же врагом.') + ' Замедление, корни или оглушение не дают ему уйти.' });
     return out;
   }

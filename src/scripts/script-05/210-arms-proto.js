@@ -15,7 +15,7 @@
     deflectionPerRank: 0.01, impalePerRank: 0.10,
     deepWounds: Object.freeze({ totalOfAtk: Object.freeze([0.20, 0.40, 0.60]), secs: 12 }), // Classic 12721: 12 с
     twoHandPerRank: 0.01, // предложение: автоатака и удары оружием
-    sweeping: Object.freeze({ rage: 30, cd: 5, charges: 5, secs: 20, consumeWithoutSecondTarget: false }), // Classic 12292 (Э4б): 30 ярости, перезарядка 30 с = 5 ходов по 6 с, 5 атак, 20 с (SpellDuration клиента); промах до хука не доходит и заряд не тратит
+    sweeping: Object.freeze({ rage: 30, cd: 5, charges: 5, secs: 20, consumeWithoutSecondTarget: false }), // Classic 12292 (Э4б): 30 ярости, перезарядка 30 с = 5 кругов по 6 с, 5 атак, 20 с (SpellDuration клиента); промах до хука не доходит и заряд не тратит
     saveKey: 'azerot.proto.arms.v1'
   });
   if (Object.prototype.hasOwnProperty.call(SKILLS, 'sweeping')) throw new Error('Inspect existing Sweeping Strikes metadata before applying prototype metadata');

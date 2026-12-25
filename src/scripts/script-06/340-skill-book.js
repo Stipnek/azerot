@@ -33,8 +33,8 @@
     const A = B.autoOf(cls, bookSpec) || sp.auto || B.AUTO_DEFAULT;
     const autoRow = Array.from(box.querySelectorAll('li')).find(function (li) { const s = li.querySelector('.scd'); return s && s.textContent === 'автоатака'; });
     list.push({ id: 'auto', tab: 'main', name: A.name, icon: wowIcon(A), available: true, meta: 'автоатака',
-      text: autoRow ? bookRowText(autoRow) : 'Каждый ход перед умением, ' + Math.round(B.AUTO_MULT * 100) + '% атаки' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.',
-      when: 'Каждый ход, перед умением. Бесплатно.' });
+      text: autoRow ? bookRowText(autoRow) : 'По скорости оружия, ' + Math.round(B.AUTO_MULT * 100) + '% атаки' + (A.hits > 1 ? ', в ' + A.hits + ' удара' : '') + '.',
+      when: 'Сама, по скорости оружия. Бесплатно.' });
     box.querySelectorAll('li[data-skill], li[data-integrated-skill], li[data-neutral-skill]').forEach(function (li) {
       const id = li.dataset.skill || li.dataset.integratedSkill || li.dataset.neutralSkill, d = B.SKILLS[id]; if (!d) return;
       const e = B.skillBook.entry(cls, id) || {}, available = li.dataset.available === 'true', t = li.textContent;

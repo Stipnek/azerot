@@ -54,8 +54,10 @@ function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, 
       if (agg.skills === null) { agg.skills = h.skills.slice(); agg.pids = (h.pids || []).slice(); agg.atk = h.atk;
         const a = B.autoOf(h.cls, h.spec); agg.autoName = a && a.name; agg.autoRanged = !!(a && a.ranged); }
       for (const f of h.effects) agg.startEffects[f.name || f.kind] = Math.max(agg.startEffects[f.name || f.kind] || 0, f.turns || 0);
+      const held = {}, watch = new Map();
       let last = null, g = 0;
-      while (!st.over && g++ < 8000) {
+      while (!st.over && g++ < 16000 / B.TURN_SEC) {
+        for (const e of st.enemies) held[e.id] = e.effects.filter(v => v.kind === 'stun' && watch.has(v)).map(v => watch.get(v)); /* two stuns at once: both run */ /* before the step: a stun that ends with the skipped turn is gone after it */
         for (const x of B.step(st)) {
           if (x.t === 'turn' && x.id === h.id) agg.turns++;
           if (x.t === 'skill' && x.src === h.id) { agg.casts[x.skill] = (agg.casts[x.skill] || 0) + 1; last = x.skill; }
@@ -65,10 +67,13 @@ function probe({ party, L, enemies, n = 20, hpMul = 1, atkMul = 1, subject = 0, 
             if (!agg.autoRanged && x.name === agg.autoName && h.role !== 'heal' && h.maxMana > 0 && h.mana / h.maxMana > 0.2 && isCaster(h)) agg.autoMeleeWithMana++; }
           if (x.t === 'dmg' && x.src === h.id && last && !x.dot) agg.dmgBySkill[last] = (agg.dmgBySkill[last] || 0) + x.amt;
           if (x.t === 'eskill' && x.id === 'approach') agg.approach++;
-          if (x.t === 'eskill' && x.id === 'stun') { const e = st.enemies.find(v => v.id === x.src); if (e) { agg.stunSkips++; const f = e.effects.find(v => v.kind === 'stun'); if (f && f.src === h.id) agg.stunSkipBy[f.name || 'stun'] = (agg.stunSkipBy[f.name || 'stun'] || 0) + 1; } }
+          if (x.t === 'eskill' && x.id === 'stun') { agg.stunSkips++; for (const w of held[x.src] || []) w.skips++; }
         }
         for (const f of h.effects) if ((f.turns || 0) >= PERMANENT && !(f.permanent && f.desc)) agg.longEffects[f.name || f.kind] = true; // a whole-fight effect must be marked permanent and described
-        for (const e of st.enemies) for (const f of e.effects) if (f.kind === 'stun' && f.src === h.id && !f.__seen) { f.__seen = 1; agg.stunApplied[f.name || 'stun'] = (agg.stunApplied[f.name || 'stun'] || 0) + 1; if (f.sec !== undefined) agg.stunExpect[f.name || 'stun'] = (agg.stunExpect[f.name || 'stun'] || 0) + Math.floor(f.sec / 6 + 1e-9); } /* E4b: a stun in seconds skips whole enemy turns only (shorter ones take seconds from the turn) */
+        /* A stun counts once it has run out on a living enemy: one cut short by a death or by damage that breaks it (brk) says nothing about its length. A stun in seconds skips whole enemy turns. */
+        for (const e of st.enemies) for (const f of e.effects) if (f.kind === 'stun' && f.src === h.id && !watch.has(f)) watch.set(f, { e, name: f.name || 'stun', skips: 0, expect: f.sec === undefined ? null : Math.floor(f.sec / B.TURN_SEC + 1e-9) });
+        for (const [f, w] of watch) { if (w.e.hp > 0 && w.e.effects.includes(f)) continue; watch.delete(f); if (w.e.hp <= 0 || (f.brk && f.sec > 1e-6)) continue;
+          agg.stunApplied[w.name] = (agg.stunApplied[w.name] || 0) + 1; agg.stunSkipBy[w.name] = (agg.stunSkipBy[w.name] || 0) + w.skips; if (w.expect !== null) agg.stunExpect[w.name] = (agg.stunExpect[w.name] || 0) + w.expect; }
       }
       agg.fights++;
       if (st.result === 'win') { agg.wins++; agg.hpLost += 1 - Math.max(0, h.hp) / h.maxHp; } else agg.hpLost += 1;

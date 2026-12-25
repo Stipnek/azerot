@@ -40,23 +40,23 @@ ok('race: a companion without one, or a race Classic lacks for the class, takes 
 
 /* rnd stubbed to 0 (weapon minimum) and to 1 (maximum) */
 const hit = (h, opt, r) => B.classicHit({ rnd: () => r }, h, opt);
-ok('white swings of a turn: weapon damage + AP/14 x speed, times 6 s / speed; ability: one blow at the normalized speed', () => {
+ok('white swings of a turn: weapon damage + AP/14 x speed, times the seconds of a turn / speed; ability: one blow at the normalized speed', () => {
   const h = battle({ cls: 'warrior', spec: 'arms', level: 10, race: 'human', weapons: { main: mace } }).heroes[0], ap = B.meleeAP(h); /* E4b: + Battle Shout from the fight's start */
   assert.equal(ap, h.classic.ap + B.battleShoutAp(h));
   assert.deepEqual(JSON.parse(JSON.stringify(h.classic.main)), { min: 8, max: 16, speed: 2.7, type: 'oneHand', kind: 'mace' });
-  near(hit(h, { auto: true }, 0), (8 + ap / 14 * 2.7) * 6 / 2.7, 'auto at the minimum');
-  near(hit(h, { auto: true }, 1), (16 + ap / 14 * 2.7) * 6 / 2.7, 'auto at the maximum');
+  near(hit(h, { auto: true }, 0), (8 + ap / 14 * 2.7) * C.TURN_SECONDS / 2.7, 'auto at the minimum');
+  near(hit(h, { auto: true }, 1), (16 + ap / 14 * 2.7) * C.TURN_SECONDS / 2.7, 'auto at the maximum');
   near(hit(h, {}, 0), 8 + ap / 14 * 2.4, 'ability: one-hand normalized 2.4');
   const t = battle({ cls: 'warrior', spec: 'arms', level: 10, race: 'human', weapons: { main: staff } }).heroes[0];
   near(hit(t, {}, 1), 9 + B.meleeAP(t) / 14 * 3.3, 'ability: two-hand normalized 3.3');
   const u = battle({ cls: 'warrior', spec: 'arms', level: 10, race: 'human' }).heroes[0];
-  near(hit(u, { auto: true }, 0), (1 + B.meleeAP(u) / 14 * 2) * 3, 'no weapon: 1-2 every 2.0 s');
+  near(hit(u, { auto: true }, 0), (1 + B.meleeAP(u) / 14 * 2) * C.TURN_SECONDS / 2, 'no weapon: 1-2 every 2.0 s');
   near(hit(u, {}, 0), 1 + B.meleeAP(u) / 14 * 2.4, 'no weapon ability: 2.4');
 });
 
 ok('dual wield: the off hand swings at half damage; a white swing misses 19% more (24% at equal level)', () => {
   const h = battle({ cls: 'rogue', spec: 'combat', level: 20, race: 'human', weapons: { main: dagger, off: dagger } }).heroes[0], ap = h.classic.ap;
-  const one = (3 + ap / 14 * 1.8) * 6 / 1.8;
+  const one = (3 + ap / 14 * 1.8) * C.TURN_SECONDS / 1.8;
   near(hit(h, { auto: true }, 0), one * 1.5, 'main + half off');
   near(hit(h, {}, 0), 3 + ap / 14 * 1.7, 'ability: main hand only, dagger 1.7');
   const e = { side: 'enemy', level: 20 };
@@ -70,17 +70,17 @@ ok('hunter: shoots with the ranged weapon and ranged attack power (2 x level + 2
   assert.equal(h.classic.rap, rap); assert.equal(h.classic.shoots, true);
   /* Э7: Aspect of the Hawk is on the whole fight from 10 (rank 2, level 18: +35 ranged attack power, spell 14318) */
   const hawk = h.effects.find(f => f.kind === 'aspect'); assert.equal(hawk.rap, 35); const shot = rap + 35;
-  near(hit(h, { auto: true }, 0), (6 + shot / 14 * 2.8) * 6 / 2.8, 'shots of a turn');
+  near(hit(h, { auto: true }, 0), (6 + shot / 14 * 2.8) * C.TURN_SECONDS / 2.8, 'shots of a turn');
   near(hit(h, {}, 1), 12 + shot / 14 * 2.8, 'aimed blow');
 });
 
 ok('cat and bear: weapon damage replaced by level x 0.85-1.25 per second of the form speed (CalculateMinMaxDamage)', () => {
   const c = battle({ cls: 'druid', spec: 'cat', level: 30, race: 'nelf' }).heroes[0], ap = c.classic.ap;
   assert.equal(ap, c.classic.stats.str * 2 + c.classic.stats.agi - 20 + C.rankAmount(B.CLASSIC_SPELLS.catform.ranks[0].ap, 30) + 1.5 * 30, 'cat AP: strength, agility, the bonus of Cat Form and Predatory Strikes 3/3 of the companion line');
-  near(hit(c, { auto: true }, 0), (30 * 0.85 + ap / 14) * 6, 'cat: speed 1.0, six swings');
+  near(hit(c, { auto: true }, 0), (30 * 0.85 + ap / 14) * C.TURN_SECONDS, 'cat: speed 1.0, a swing a second');
   near(hit(c, {}, 1), 30 * 1.25 * 2.4 + ap / 14 * 2.4, 'cat ability: normalized unarmed 2.4');
   const b = battle({ cls: 'druid', spec: 'bear', level: 30, race: 'nelf' }).heroes[0];
-  near(hit(b, { auto: true }, 1), (30 * 1.25 * 2.5 + b.classic.ap / 14 * 2.5) * 6 / 2.5, 'bear: speed 2.5');
+  near(hit(b, { auto: true }, 1), (30 * 1.25 * 2.5 + b.classic.ap / 14 * 2.5) * C.TURN_SECONDS / 2.5, 'bear: speed 2.5');
 });
 
 ok('attack table: melee 5% at equal level, 11% four levels up; spells 96% hit; talents lower the base miss', () => {
@@ -100,7 +100,7 @@ ok('in a fight: a warrior\'s melee miss is the enemy\'s dodge (and opens Overpow
   for (let seed = 1; seed <= 40; seed++) {
     const st = battle({ cls: 'warrior', spec: 'arms', level: 20, race: 'human', weapons: { main: staff } }, 20, seed), h = st.heroes[0];
     h.maxHp = h.hp = 1e6; st.enemies.forEach(e => { e.maxHp = e.hp = 1e7; });
-    for (let g = 0; g < 25 && !st.over; g++) { const evs = B.step(st), opNow = evs.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'overpower'); for (const e of evs) {
+    for (let g = 0; g < 50 / B.TURN_SEC && !st.over; g++) { const evs = B.step(st), opNow = evs.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'overpower'); for (const e of evs) {
       if (e.t === 'dmg' && e.src === h.id && e.dodge) dodge++; if (e.t === 'dmg' && e.src === h.id && e.miss && !opNow) miss++; /* Overpower cannot be dodged: it misses */
       if (e.t === 'skill' && e.src === h.id && e.skill === 'overpower') op++;
     } }

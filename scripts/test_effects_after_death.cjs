@@ -9,7 +9,7 @@ wa.effects.push({ kind: 'hot', amt: 50, turns: 4, src: pr.id, name: 'Обнов�
 boss.effects.push({ kind: 'dot', mult: 0.3, turns: 4, src: wl.id, name: 'Порча', icon: '☠️' });
 pr.hp = 0; pr.effects = []; wl.hp = 0; wl.effects = []; // both casters dead before their effects tick
 let healTick = false, dotTick = false, g = 0;
-while (!st.over && g++ < 60 && !(healTick && dotTick)) {
+while (!st.over && g++ < 120 / B.TURN_SEC && !(healTick && dotTick)) {
   const ev = B.step(st);
   if (ev.some(e => e.t === 'heal' && e.hot && e.src === pr.id && e.tgt === wa.id)) healTick = true;
   if (ev.some(e => e.t === 'dmg' && e.dot && e.src === wl.id && e.tgt === boss.id)) dotTick = true;

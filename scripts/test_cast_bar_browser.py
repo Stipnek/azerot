@@ -12,7 +12,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port  # battle at test speed (script-06/230)
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=16' % srv.server_port  # battle at test speed (script-06/230)
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/cast-bar'); out.mkdir(parents=True, exist_ok=True)
 coll = {'g1': {'cls': 'druid', 'n': 'Малфурион', 'sp': 'balance', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1},

@@ -131,7 +131,7 @@
     const all = st.heroes.length, fight = !S.amb && B.ENCOUNTERS[st.encounter], tail = tailHtml();
     const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b></span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
     resultShow(win ? 'Победа' : 'Поражение',
-      '<p>' + [fight ? esc(fight.name) : '', all < 2 ? '' : aliveN === all ? 'все живы' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', 'ходов: ' + st.actions].filter(Boolean).join(' · ') + '</p>' +
+      '<p>' + [fight ? esc(fight.name) : '', all < 2 ? '' : aliveN === all ? 'все живы' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', 'бой ' + secTxt(Math.round(st.sec || 0))].filter(Boolean).join(' · ') + '</p>' +
       (gain ? '<div class="res-gain">' + gain + '</div>' : '') +
       [ambTxt, S.amb ? '' : tip, qDone ? 'Задание выполнено: сдай его в журнале на карте.' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') +
       lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +

@@ -6,7 +6,7 @@
   Object.assign(api, { petAct: petAct, createPet: createPet, creatureOf: creatureOf }); /* Э7 К2: питомцы на телах Classic (090), для тестов */
   Object.assign(api, { BATTLE_TICK_SEC: BATTLE_TICK_SEC, chanTicks: chanTicks, autoSwingSec: autoSwingSec }); /* секунда боя (125), тики канала (130) */
   api.enemySkills = Object.freeze({ DATA: CREATURE_SPELLS, CHECK: FOE_CHECK, classicFoe: classicFoe, skillList: foeSkillList, armorPctOf: armorPctOf, swingSlowOf: swingSlowOf, outOfReach: foeOutOfReach, enemyCaster: enemyCaster, armorFlatOf: armorFlatOf, resistOf: foeResistOf, apFlat: foeApFlat, takenFlat: foeTakenFlat, dmgUp: foeDmgUp, statSync: foeStatSync, statAP: foeStatAP, apply: foeApply, land: foeLand, inMelee: foeMelee }); /* умения врагов Classic (165), для тестов */
-  Object.assign(api, { autoAttackText: autoAttackText, use: use, TURN_SEC: TURN_SEC, GCD: GCD, NEXT_SWING: NEXT_SWING, OFF_GCD: OFF_GCD, heldOff: heldOff, shackleUp: shackleUp, heroDotted: heroDotted, pushbackDelay: pushbackDelay, castSeconds: castSeconds, actionSeconds: actionSeconds, cdTurns: cdTurns, skillCooldown: skillCooldown, cdWait: cdWait, cdCut, dotTarget: dotTarget, channel: channel, chanState: chanState, isChannel: isChannel, chanGap: chanGap, heroClockStart: heroClockStart, heroClockEnd: heroClockEnd });
+  Object.assign(api, { autoAttackText: autoAttackText, use: use, TURN_SEC: TURN_SEC, ROUND_SEC: CLASSIC.ROUND_SECONDS, GCD: GCD, NEXT_SWING: NEXT_SWING, OFF_GCD: OFF_GCD, heldOff: heldOff, shackleUp: shackleUp, heroDotted: heroDotted, pushbackDelay: pushbackDelay, castSeconds: castSeconds, actionSeconds: actionSeconds, cdTurns: cdTurns, skillCooldown: skillCooldown, cdWait: cdWait, cdCut, dotTarget: dotTarget, channel: channel, chanState: chanState, isChannel: isChannel, chanGap: chanGap, heroClockStart: heroClockStart, heroClockEnd: heroClockEnd });
   Object.assign(api, { offHandMul: offHandMul, classicHero: classicHero, companionOutfit: companionOutfit, warriorStyle: warriorStyle, DRUID_BACKUP: DRUID_BACKUP, druidBackup: druidBackup, gearRatio: gearRatio, COMPANION_CAP: COMPANION_CAP, classicSpells: classicSpells, spellParts: spellParts, manaCostOf: manaCostOf, CLASSIC_SPELL_PARTS: CLASSIC_SPELL_PARTS, manaRegenOf: manaRegenOf, CLASSIC_SPELLS: CLASSIC_SPELLS, CLASSIC_SPELL_ANCHORS: CLASSIC_SPELL_ANCHORS, CLASSIC_OUTFITS: CLASSIC_OUTFITS, classicWeapon: classicWeapon, missChance: missChance, classicHit: classicHit, CLASSIC_RESOURCE_RANKS: CLASSIC_RESOURCE_RANKS, resourceRank: resourceRank, sunderArmor: sunderArmor, effTimeText: effTimeText, meleeAP: meleeAP, demoShare: demoShare, stunned: stunned, stunSecs: stunSecs, battleShoutAp: battleShoutAp, rankSecs: rankSecs, blockValue: blockValue, hasShield: hasShield, effectsEnd: effectsEnd, armorShare: armorShare, spellCritOf: spellCritOf }); /* STAT-01 Э2а */
   api.WEAPON_TYPES = WEAPON_TYPES; api.HERO_WEAPON = HERO_WEAPON; api.WEAPON_SPEC = WEAPON_SPEC; api.WARRIOR_TALENT_FX = WARRIOR_TALENT_FX;
   /* Шаг 3б: тестовые уровни 40–60 (0 — выключено). Только тесты и симуляторы. С потолком 60 (2026-12-10) ничего не меняет, оставлен для совместимости тестов. */
@@ -86,10 +86,10 @@
       if (id === 'ihs') return 'Удар героя требует на 1/2/3 ярости меньше (Classic).';
       if (id === 'deepwounds') return 'Крит оружием вызывает кровотечение: 20/40/60% удара оружием за 12 с (Classic).';
       if (id === 'sweeping') return 'Умение-талант: оружейные удары дополнительно поражают вторую цель.';
-      if (id === 'mortal') return 'Умение-талант: 180% урона цели, лечение цели −25% на 3 хода.';
+      if (id === 'mortal') return 'Умение-талант: 180% урона цели, лечение цели −50% на 10 с.';
       if (id === 'impcharge') return 'Рывок даёт ещё +3/+6 ярости (Classic).';
       if (id === 'impoverpower') return 'Шанс крита Превосходства +25/50% (Classic).';
-      if (id === 'imphamstring') return 'Подрезание сухожилий с шансом 5/10/15% обездвиживает не-босса на ход (Classic: на 5 с).';
+      if (id === 'imphamstring') return 'Подрезание сухожилий с шансом 5/10/15% обездвиживает не-босса на 5 с (Classic).';
       if (id === 'sword' || id === 'axe' || id === 'mace' || id === 'polearm') return 'Специализация на оружии: действует только с оружием этого типа.';
       return 'Эффект по Classic, адаптирован к автобою; баланс тестовый.';
     }

@@ -12,7 +12,7 @@
     const mainCls = opts.main && CLASSES[opts.main] ? opts.main : null;
     const lvl = opts.level || ENCOUNTERS[opts.encounter].level;
     const en = ENCOUNTERS[opts.encounter].enrage || null;
-    const st = { morbentsBane: opts.party.some(function(p){return !!p.morbentsBane;}), rnd, mainCls, enrage: en, enrageStacks: 0, level: lvl, lvlDiff: ENCOUNTERS[opts.encounter].level - lvl, encLevel: ENCOUNTERS[opts.encounter].level, actions: 0, over: false, result: null, log: [], events: [], heroes: [], enemies: [], uid: 0, encounter: opts.encounter, pets: [], petTargets: opts.party.length === 1 };
+    const st = { morbentsBane: opts.party.some(function(p){return !!p.morbentsBane;}), rnd, mainCls, enrage: enrageRule(en), enrageStacks: 0, level: lvl, lvlDiff: ENCOUNTERS[opts.encounter].level - lvl, encLevel: ENCOUNTERS[opts.encounter].level, actions: 0, over: false, result: null, log: [], events: [], heroes: [], enemies: [], uid: 0, encounter: opts.encounter, pets: [], petTargets: opts.party.length === 1 };
     opts.party.forEach(function (p) {
       const c = CLASSES[p.cls];
       const specKey = c.specs[p.spec] ? p.spec : c.def;
@@ -86,7 +86,7 @@
       if (c.felDomUsed) h.felDomUsed = true; /* Господство Скверны — раз за заход (229) */
       if (c.iceBlockUsed) h.iceBlockUsed = true; /* Ледяная глыба — раз за заход (226) */
       if (c.evocUsed) h.evocUsed = true; /* Прилив сил — раз за заход (226) */
-      if (c.longUsed && c.longUsed.length) { h.longUsed = {}; c.longUsed.forEach(function (s) { h.longUsed[s] = true; h.cd[s] = 99; }); } /* перезарядки 5–10 мин разбойника и друида — раз за заход (224, 223) */
+      if (c.longUsed && c.longUsed.length) { h.longUsed = {}; c.longUsed.forEach(function (s) { h.longUsed[s] = true; h.cd[s] = 99 * ROUND_TURNS; }); } /* перезарядки 5–10 мин разбойника и друида — раз за заход (224, 223) */
       if (h.maxMana) h.mana = Math.max(0, Math.min(h.maxMana, Number.isFinite(c.mana) ? c.mana : h.maxMana));
     });
     warlockStones(st); /* камни чернокнижника до боя — после здоровья из прошлой комнаты (229) */
@@ -147,7 +147,7 @@
     if (st.over || !ENEMIES[key]) return null;
     const e = spawnEnemy(st, key); e.pulled = true;
     const base = ENCOUNTERS[st.encounter].enrage;
-    if (st.enrage && base) { st.enrage = Object.assign({}, st.enrage, { after: st.actions + base.after }); st.enrageStacks = 0; }
+    if (st.enrage && base) { st.enrage = Object.assign({}, st.enrage, { after: st.actions + base.after * ROUND_TURNS }); st.enrageStacks = 0; }
     tankMeets(st, e);
     refreshAggro(st, e);
     log(st, 'Пулл: ' + e.name, 'yell');

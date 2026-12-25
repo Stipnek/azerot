@@ -94,7 +94,7 @@
     let tgts = r.me || r.ally ? pals : foes;
     if (!tgts.length && r.me) tgts = [actor.id];
     if (!tgts.length && r.area) tgts = (actor.side === 'hero' ? st.enemies : st.heroes.concat(st.pets)).filter(function (u) { return hpOf(u) > 0 && !u.ghost && toks[u.id]; }).map(function (u) { return u.id; });
-    if ((r.beam || r.rain) && !tgts.length) tgts = ids(fxTurn.filter(function (e) { return e.chan === key && e.t === 'dmg' && toks[e.tgt]; }));
+    if ((r.beam || r.rain) && !tgts.length) tgts = fxTurn.filter(function (e) { return e.t === 'chan' && e.id === actor.id && toks[e.on]; }).map(function (e) { return e.on; }); /* начало канала: урон придёт первым тиком */
     $('fx-over').dataset.play = key + ' ' + actor.id + ' ' + tgts.join(',');
     const D = Math.min(760, 600 / speed * 0.72), run = r.melee && tgts.length ? (r.stay ? 260 / speed : D * 0.45) : 0; let at = run;
     const spot = run && lunge(actor, tgts, run, r.stay ? 420 / speed : 0, r.stay ? 300 / speed : D * 0.55, r.spin);
@@ -135,6 +135,7 @@
 
   function animateStep(evs) {
     evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
+    evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
     evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
@@ -148,7 +149,6 @@
     const chanTick = after.find(function (e) { return e.chan && B.SKILLS[e.chan]; });
     const sk = after.find(function (e) { return e.t === 'skill'; }) || (chanTick ? { t: 'skill', skill: chanTick.chan } : null); /* тик канала в ходе героя по секундам (170) — с иконкой канала */
     const es = after.find(function (e) { return e.t === 'eskill'; });
-    if (es && es.id === 'approach' && actor.side === 'enemy') approachStep(actor);
     after.filter(function (e) { return e.t === 'eskill' && e.id === 'retreat' && e.ids; }).forEach(function (e) { e.ids.forEach(retreatStep); });
     after.filter(function (e) { return e.t === 'regroup'; }).forEach(function (e) { retreatStep(e.id); }); /* враг вернулся к танку (владелец 2026-12-09) */
     const effects = after.filter(function (e) { return e.t === 'dmg' || (e.t === 'heal' && e.amt > 0) || e.t === 'buff' || e.t === 'debuff'; });
@@ -166,24 +166,28 @@
     else if (skFx.length) playAction(actor, auto, skFx, false, autoSound(actor, auto));
   }
 
-  /* Owner 2026-11-28: the PLAY-19 «Сближение» turn is visible — the enemy token steps toward the heroes (a third of the way, at most
-     48 px) and stays there; it uses the separate CSS translate property, so later attack lunges (transform) still play. */
-  function approachStep(actor) {
+  /* Owner 2026-11-28: the «Сближение» is visible — the enemy token goes toward the heroes (a third of the way, at most 48 px) and stays there.
+     Live battle (owner 2026-12-25): it walks for as long as the enemy really runs — share is the part of the way behind him after the next
+     secs seconds, so a slowed enemy goes slower and a rooted one stands. The separate CSS translate property leaves transform to the lunges. */
+  function approachStep(actor, share, secs) {
     const t = toks[actor.id]; if (!t || !t.el) return;
     const foes = st.heroes.filter(function (h) { return h.hp > 0 && toks[h.id]; }); if (!foes.length) return;
-    const a = center(t.tc); let bx = 0, by = 0;
-    foes.forEach(function (h) { const c = center(toks[h.id].tc); bx += c.x; by += c.y; });
-    let dx = (bx / foes.length - a.x) / 3, dy = (by / foes.length - a.y) / 3; const len = Math.hypot(dx, dy) || 1;
-    if (len > 48) { dx *= 48 / len; dy *= 48 / len; }
     const prev = t.el.dataset.approach ? t.el.dataset.approach.split(',').map(Number) : [0, 0];
-    const to = [prev[0] + dx, prev[1] + dy]; t.el.dataset.approach = to.join(',');
-    const css = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; };
-    if (reduced || !t.el.animate) { t.el.style.translate = css(to); return; }
-    t.el.animate([{ translate: css(prev) }, { translate: css(to) }], { duration: Math.min(700, 600 / speed), easing: 'ease-out' }).onfinish = function () { t.el.style.translate = css(to); };
+    if (!t.walk) {
+      const a = center(t.tc); let bx = 0, by = 0;
+      foes.forEach(function (h) { const c = center(toks[h.id].tc); bx += c.x; by += c.y; });
+      const dx = (bx / foes.length - a.x) / 3, dy = (by / foes.length - a.y) / 3, len = Math.hypot(dx, dy) || 1, k = Math.min(1, 48 / len);
+      t.walk = { from: prev, by: [dx * k, dy * k] };
+    }
+    const to = [0, 1].map(function (i) { return t.walk.from[i] + t.walk.by[i] * share; }); t.el.dataset.approach = to.join(',');
+    if (share >= 1) t.walk = null;
+    const css = function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; };
+    t.el.style.translate = css(to);
+    if (!reduced && t.el.animate) t.el.animate([{ translate: css(prev) }, { translate: css(to) }], { duration: secs / speed * 1000 });
   }
   /* Step 3в: a ranged hero's retreat («Отход», Blink) opens the gap again — the enemy tokens it left go back to their place. */
   function retreatStep(id) {
-    const t = toks[id]; if (!t || !t.el || !t.el.dataset.approach) return;
+    const t = toks[id]; if (t) t.walk = null; if (!t || !t.el || !t.el.dataset.approach) return;
     const prev = t.el.dataset.approach.split(',').map(Number), css = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; };
     delete t.el.dataset.approach;
     if (reduced || !t.el.animate) { t.el.style.translate = ''; return; }

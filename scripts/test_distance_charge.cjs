@@ -8,7 +8,7 @@ const battle = (party, enc, seed) => B.createBattle({ encounter: enc || 'gnolls'
 /* A caster fight for the Charge and pushback checks: Elwynn «gnolls» has no healer since STAT-01 Э3 step 2 (owner); redridgeMystic casts
    Lightning Bolt and Healing Wave (Classic skills, 165). */
 B.ENCOUNTERS.__dc_caster = { name: 'dc', place: 'dc', type: 'solo', size: 1, level: 12, enemies: ['riverpawRunt', 'riverpawRunt', 'redridgeMystic'] };
-const until = (st, f, max) => { let g = 0; while (!st.over && g++ < (max || 200)) { B.step(st); if (f(st.events)) return st.events; } return null; };
+const until = (st, f, max) => { let g = 0; while (!st.over && g++ < (max || 200) * 2 / B.TURN_SEC) { B.step(st); if (f(st.events)) return st.events; } return null; };
 
 ok('Charge opens at 4 like the Classic trainer', () => {
   assert.ok(!battle([{ cls: 'warrior', spec: 'arms', level: 3, main: true }]).heroes[0].skills.includes('charge'));
@@ -20,7 +20,7 @@ ok('first warrior turn: Charge to the caster, +9 rage, 1-turn stun, no Charge da
     const st = battle([{ cls: 'warrior', spec: 'arms', level: 12, main: true, outfit: GREEN }, { cls: 'priest', spec: 'holy', level: 12, outfit: GREEN }], '__dc_caster', seed), h = st.heroes[0]; /* green set: equal hero speed (6 s budget) lets two runts act before a naked warrior */
     const mystic = st.enemies.find(e => e.key === 'redridgeMystic');
     let ev = null, g = 0;
-    while (!st.over && g++ < 50) { const before = h.rage, spent = h.totalRageSpent || 0; B.step(st); if (st.events.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge')) { ev = st.events; h.chargeGain = h.rage - before + (h.totalRageSpent || 0) - spent; break; } /* 6 s budget: the warrior spends rage after Charge in the same turn */ assert.ok(!st.events.some(e => e.src === h.id && e.t === 'skill'), 'Charge is the first ability'); }
+    while (!st.over && g++ < 100 / B.TURN_SEC) { const before = h.rage, spent = h.totalRageSpent || 0; B.step(st); if (st.events.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'charge')) { ev = st.events; h.chargeGain = h.rage - before + (h.totalRageSpent || 0) - spent; break; } /* 6 s budget: the warrior spends rage after Charge in the same turn */ assert.ok(!st.events.some(e => e.src === h.id && e.t === 'skill'), 'Charge is the first ability'); }
     assert.ok(ev, 'charged ' + seed);
     assert.equal(mystic.near, h.id);
     assert.ok(h.chargeGain >= 9, 'rage ' + h.chargeGain);
@@ -40,11 +40,11 @@ ok('Improved Charge adds +3/+6 rage to Charge, not at battle start', () => {
     const st = B.createBattle({ encounter: 'daily_wf_coast', level: 20, seed: 13, party: [{ cls: 'warrior', spec: 'arms', level: 20, main: true, proto: 'arms', integratedArms: true, talents: r ? { impcharge: r, imprend: 3, deflection: 2 } : {} }] }), h = st.heroes[0];
     assert.equal(h.impCharge || 0, r); assert.equal(h.rage || 0, 0, 'no rage at battle start');
     let g = 0, gain = null;
-    while (!st.over && g++ < 30) { const was = h.charged, before = h.rage, spent = h.totalRageSpent || 0; B.step(st); if (!was && h.charged) { gain = h.rage - before + (h.totalRageSpent || 0) - spent; break; } }
+    while (!st.over && g++ < 60 / B.TURN_SEC) { const was = h.charged, before = h.rage, spent = h.totalRageSpent || 0; B.step(st); if (!was && h.charged) { gain = h.rage - before + (h.totalRageSpent || 0) - spent; break; } }
     assert.ok(gain >= 9 + 3 * r, 'rage ' + gain + ' at rank ' + r);
   }
 });
-ok('approach: all-ranged party — one approach turn; aggro moving to another ranged hero costs another turn', () => {
+ok('approach: all-ranged party — the enemy runs up; aggro moving to another ranged hero makes it run again', () => {
   const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], 'daily_wf_coast', 3);
   const brute = st.enemies.find(e => e.ai === 'brute' || e.ai === 'classic'); /* a melee enemy: Westfall murlocs run on their Classic skills (165) */
   assert.ok(until(st, evs => evs.some(e => e.t === 'eskill' && e.src === brute.id && e.id === 'approach'), 40), 'first approach');
@@ -58,6 +58,32 @@ ok('approach: all-ranged party — one approach turn; aggro moving to another ra
     assert.ok(until(st, evs => evs.some(e => e.src === brute.id && (e.t === 'eskill' || e.t === 'dmg')), 20).some(e => e.src === brute.id && e.id === 'approach'), 'second approach after the aggro switch');
     assert.equal(brute.near, other.id);
   }
+});
+/* Seconds an enemy runs to a lone mage (25 yards at 8 yards a second, VMaNGOS speed_run 1.14286 x 7): prep sets the fight up, every(st, second) may change it. */
+const runTime = (prep, every) => {
+  B.ENCOUNTERS.__run = { name: 'run', place: 'dc', type: 'solo', size: 1, level: 20, enemies: ['riverpawRunt'] };
+  const st = battle([{ cls: 'mage', spec: 'frost', level: 20, main: true }], '__run', 5), h = st.heroes[0], e = st.enemies[0]; h.skills = []; h.maxHp = h.hp = e.maxHp = e.hp = 1e7; h.atk = 0;
+  prep(e, h, st); let from = null;
+  for (let g = 0; g < 4000; g++) {
+    B.step(st); const mine = st.events.filter(x => x.src === e.id); if (from === null && mine.some(x => x.id === 'approach')) from = st.sec;
+    if (from !== null && every) every(e, st.sec - from, h);
+    if (from !== null && !(e.approach > 0)) return st.sec - from;
+  }
+  throw new Error('never arrived');
+};
+const slowed = (e, pct, sec, src) => e.effects.push({ kind: 'slow', amt: 0, move: true, slowPct: pct, sec: sec || 99, src: src || 'h0', name: 'slow' + pct });
+const within = (v, want, msg) => assert.ok(Math.abs(v - want) <= B.TURN_SEC + 0.05, msg + ': ' + v.toFixed(2) + ' for ' + want);
+ok('approach in yards (owner 2026-12-25): 25 yards take 3.1 s; a slow stretches what is left, only the strongest counts, a boss is not slowed; roots and stuns stop the run; range talents add yards', () => {
+  const run = 25 / 8;
+  within(runTime(() => {}), run - B.TURN_SEC, 'plain'); /* the first half a second is run in the turn of the event */
+  within(runTime(e => slowed(e, 50)), 2 * run - B.TURN_SEC, 'half the speed from the start');
+  within(runTime(e => { slowed(e, 40); slowed(e, 50); }), 2 * run - B.TURN_SEC, 'slows do not stack');
+  within(runTime(e => { e.boss = true; slowed(e, 50); }), run - B.TURN_SEC, 'a boss runs on');
+  let once = false; within(runTime(() => { once = false; }, (e, t) => { if (!once && t >= 1) { once = true; slowed(e, 50); } }), 1 + 2 * (run - 1.5), 'a slow in the middle stretches only the rest');
+  once = false; within(runTime(() => {}, (e, t) => { if (!once && t >= 1) { once = true; e.effects.push({ kind: 'root', sec: 4, src: 'h0', name: 'Кольцо льда' }); } }), run - B.TURN_SEC + 4, 'roots stop the timer');
+  once = false; within(runTime(() => {}, (e, t) => { if (!once && t >= 1) { once = true; e.effects.push({ kind: 'stun', sec: 3, src: 'h0', name: 'Молот' }); } }), run - B.TURN_SEC + 3, 'a stun stops the timer');
+  within(runTime((e, h) => { h.reach = 0.2; }), (25 + 6) / 8 - B.TURN_SEC, 'range +20% of 30 yards');
+  within(runTime(e => { e.approach = 0; e.near = null; e.gap = 20; e.aggro = 'h0'; e.threat.h0 = 1; }), 20 / 8 - B.TURN_SEC, 'after Blink — 20 yards');
 });
 ok('party with a melee fighter: the first target is reached at once (as before)', () => {
   const st = battle([{ cls: 'rogue', spec: 'combat', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], 'daily_wf_coast', 3);
@@ -76,7 +102,7 @@ ok('pushback (owner 2026-12-10): a direct magic hit sets it too (was physical on
     const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }], '__dc_caster', seed), m = st.heroes[0];
     const mystic = st.enemies.find(e => e.key === 'redridgeMystic');
     let g = 0;
-    while (!st.over && g++ < 200) {
+    while (!st.over && g++ < 400 / B.TURN_SEC) {
       m.pushback = 0; B.step(st);
       const hits = st.events.filter(e => e.t === 'dmg' && e.tgt === m.id && e.amt > 0);
       if (hits.length === 1 && hits[0].src === mystic.id && !hits[0].dot && hits[0].fx) { assert.equal(m.pushback, 1, 'magic bolt seed ' + seed); magic++; }
@@ -90,7 +116,7 @@ ok('pushback as Classic (Spell::Delayed, 6 s budget): 1.0 s, then 0.2 s less per
   assert.deepEqual([0, 1, 2, 3, 5, 6].map(n => Math.round(B.pushbackDelay(n) * 10) / 10), [0, 1, 1.8, 2.4, 3, 3.2]);
   const one = (skill, hits, cls, spec) => {
     const st = battle([{ cls, spec, level: 40, main: true }], 'daily_wf_coast', 3), h = st.heroes[0];
-    h.inTurn = true; h.clock = 0; h.pushNow = hits; B.use(st, h, skill); return h;
+    h.inTurn = true; h.clock = 0; h.pushNow = hits; try { B.use(st, h, skill); } catch (e) { if (!e.castHold) throw e; h.clock = h.casting.end; } /* a cast longer than the turn: its end */ return h;
   };
   for (const id of ['fireblast', 'cone']) { const h = one(id, 2, 'mage', 'fire'); assert.equal(h.clock, 1.5, id + ' instant: GCD only'); assert.equal(h.pushNow, 2, 'not spent by an instant'); }
   let h = one('frostbolt', 1, 'mage', 'frost'); assert.equal(h.clock, B.castSeconds(h, 'frostbolt') + 1, 'Frostbolt +1 s'); assert.equal(h.pushNow, 0);
@@ -116,6 +142,8 @@ ok('kite kits as in the Classic trainer: Frost Nova 10 / Blink 20 for every mage
 });
 const solo = (cls, spec, level, seed) => { const st = battle([{ cls, spec, level, main: true }], 'gnolls', seed || 3); st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; }); return { st, h: st.heroes[0] }; }; /* 6 s budget: a hero kills a gnoll within one turn; these checks watch the enemy afterwards */
 const heroTurn = (st, h) => until(st, evs => evs.some(e => e.t === 'turn' && e.id === h.id), 40);
+/* The hero acts for some seconds: a cast runs over several turns. */
+const heroFor = (st, h, secs) => { for (let t = 0; t < secs; t += B.TURN_SEC) heroTurn(st, h); };
 ok('retreat: a held enemy in melee is left at the start of the ranged hero turn; it must approach again', () => {
   const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'classic');
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects.push({ kind: 'root', turns: 3, src: h.id, name: 'Кольцо льда' });
@@ -142,17 +170,17 @@ ok('mage: Frost Nova roots the enemies in melee with the mage (Classic: a 10-yar
   const { st: s2, h: m2 } = solo('mage', 'arcane', 20), e2 = s2.enemies.find(x => x.ai === 'classic');
   e2.near = m2.id; e2.approach = 0; e2.aggro = m2.id; e2.threat[m2.id] = 1e9; e2.effects = []; m2.cd.frostnova = 5;
   const ev = heroTurn(s2, m2);
-  assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'blink')); assert.equal(e2.near, null);
+  assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'blink')); assert.equal(e2.near, null); assert.equal(e2.gap, 20, 'Blink: 20 yards to run again');
 });
 ok('warlock: Fear on an ordinary enemy in melee — it skips 2 turns «В страхе»; never on a boss', () => {
   const { st, h } = solo('warlock', 'destro', 20), e = st.enemies.find(x => x.ai === 'classic');
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = [];
-  heroTurn(st, h);
+  for (let i = 0; i < 8 / B.TURN_SEC && !e.effects.some(f => f.fear); i++) heroTurn(st, h); /* 1.5 s of cast, a miss casts again */
   assert.ok(e.effects.some(f => f.kind === 'stun' && f.fear), 'feared');
   assert.ok(until(st, evs => evs.some(x => x.src === e.id && x.t === 'eskill'), 20).some(x => x.src === e.id && x.name === 'В страхе'));
   const b = battle([{ cls: 'warlock', spec: 'destro', level: 10, main: true }], 'hogger'), w = b.heroes[0], boss = b.enemies[0];
   boss.near = w.id; boss.approach = 0; boss.aggro = w.id; boss.threat[w.id] = 1e9;
-  heroTurn(b, w); assert.ok(!boss.effects.some(f => f.fear));
+  heroFor(b, w, 4); assert.ok(!boss.effects.some(f => f.fear));
 });
 ok('hunter: Wing Clip slows an enemy in melee, then the hunter steps back', () => {
   const { st, h } = solo('hunter', 'mm', 20), e = st.enemies.find(x => x.ai === 'classic');
@@ -174,7 +202,7 @@ ok('Э7: Шокирующий выстрел (Concussive Shot 5116, trainer 8) �
   assert.equal(B.skillCooldown('steady').sec, 12);
   const st = battle([{ cls: 'hunter', spec: 'bm', level: 8, main: true, weapons: { ranged: { dmg: [6, 12], speed: 2.8, weaponType: 'bow', twoHand: false } } }], 'gnolls', 3), h = st.heroes[0]; let casts = 0, last = -9, g = 0; /* Classic: a shot needs a ranged weapon */
   st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; });
-  while (!st.over && g++ < 200) { const before = h.cd.steady || 0; B.step(st); if ((h.cd.steady || 0) > before) { assert.ok(st.actions - last > 1, 'not on consecutive turns'); last = st.actions; casts++; } }
+  while (!st.over && g++ < 400 / B.TURN_SEC) { const before = h.cd.steady || 0; B.step(st); if ((h.cd.steady || 0) > before) { assert.ok(st.actions - last > 1, 'not on consecutive turns'); last = st.actions; casts++; } }
   assert.ok(casts >= 1, 'used');
 });
 ok('owner 2026-12-05: kiting only when the enemy\'s aggro is on that ranged hero, and never a boss (bosses are immune)', () => {
@@ -193,7 +221,7 @@ ok('owner 2026-12-05: bosses are immune to crowd control — no stun, fear, root
   for (let seed = 1; seed <= 6; seed++) {
     const st = B.createBattle({ encounter: 'vancleef', level: 20, seed, party: [{ cls: 'warrior', spec: 'prot', level: 20, main: true }, { cls: 'mage', spec: 'frost', level: 20 }, { cls: 'hunter', spec: 'surv', level: 20 }] });
     const bosses = st.enemies.filter(e => e.boss); assert.ok(bosses.length);
-    let g = 0, seen = false; while (!st.over && g++ < 400) { B.step(st); if (st.events.some(x => x.t === 'immune' && bosses.some(b => b.id === x.tgt) && x.name)) immune++; if (st.enemies.some(e => !e.boss && e.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)))) seen = true;
+    let g = 0, seen = false; while (!st.over && g++ < 800 / B.TURN_SEC) { B.step(st); if (st.events.some(x => x.t === 'immune' && bosses.some(b => b.id === x.tgt) && x.name)) immune++; if (st.enemies.some(e => !e.boss && e.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)))) seen = true;
       bosses.forEach(b => assert.ok(!b.effects.some(f => ['stun', 'root', 'slow'].includes(f.kind)), 'CC on a boss: ' + JSON.stringify(b.effects.map(f => f.name)))); }
   }
   assert.ok(immune > 0, 'immune events for the playback');
@@ -226,6 +254,6 @@ ok('owner 2026-12-09: a boss walked to the hunter; after the tank takes aggro ba
   assert.ok(seen >= 4, 'checked in ' + seen + ' fights');
   /* the tank never left: no regroup in an ordinary fight with a melee party */
   const st = B.createBattle({ encounter: 'hogger', level: 12, seed: 2, party: [{ cls: 'warrior', spec: 'prot', level: 12, main: true }, { cls: 'paladin', spec: 'ret', level: 12 }] });
-  let g = 0; while (!st.over && g++ < 300) { B.step(st); assert.ok(!st.events.some(x => x.t === 'regroup'), 'melee party: nothing to return from'); }
+  let g = 0; while (!st.over && g++ < 600 / B.TURN_SEC) { B.step(st); assert.ok(!st.events.some(x => x.t === 'regroup'), 'melee party: nothing to return from'); }
 });
 console.log(n, 'distance/Charge/kite checks passed');

@@ -30,7 +30,7 @@ try:
         pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
         pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
         # after the warrior's first turn (Charge) the Charge cell is darkened for the rest of the fight
-        pg.wait_for_function("()=>{const c=document.querySelector('#skillbar .ab[data-sk=\"charge\"]');if(!c||!c.classList.contains('unusable')||document.getElementById('skillbar').classList.contains('idle'))return false;document.getElementById('pause').click();return true}", timeout=60000)
+        pg.wait_for_function("()=>{const c=document.querySelector('#skillbar .ab[data-sk=\"charge\"]');if(!c||!c.classList.contains('unusable'))return false;document.getElementById('pause').click();return true}", timeout=60000)
         pg.wait_for_timeout(400)  # paused in the same moment: a fight against one enemy may end before a click from outside
         c = pg.evaluate(CELL, 'charge')
         assert c and 'unusable' in c['cls'] and c['tint'] == 'rgb(102, 102, 102)' and c['blend'] == 'multiply', c

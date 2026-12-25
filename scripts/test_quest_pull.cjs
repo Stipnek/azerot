@@ -17,7 +17,7 @@ ok('pullEnemy adds an enemy of the given type, marked pulled, with a pull event 
 });
 ok('the enrage timer starts over and its stacks clear on a pull', () => {
   const st = battle(3); let g = 0;
-  while (!st.over && g++ < 400 && !(st.enrageStacks > 0)) B.step(st);
+  while (!st.over && g++ < 800 / B.TURN_SEC && !(st.enrageStacks > 0)) B.step(st);
   if (st.over) return; /* the fight ended before enrage: nothing to reset on this seed */
   const at = st.actions;
   B.pullEnemy(st, 'koboldVermin');
@@ -33,7 +33,7 @@ ok('a pulled enemy joins the fight like the starting ones (tank threat 40, else 
   assert.equal(te.threat[t.heroes[0].id], 40); assert.equal(te.aggro, t.heroes[0].id);
   let acted = false, k = 0; while (!st.over && k++ < 300 && !acted) { B.step(st); acted = st.events.some(x => x.src === e.id); }
   assert.ok(acted || st.over, 'the pulled enemy acts');
-  let g = 0; while (!st.over && g++ < 2000) B.step(st);
+  let g = 0; while (!st.over && g++ < 4000 / B.TURN_SEC) B.step(st);
   assert.ok(st.over);
   if (st.result === 'win') assert.ok(e.hp <= 0, 'a win means the pulled enemy died too');
 });

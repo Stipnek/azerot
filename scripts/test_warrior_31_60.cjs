@@ -31,7 +31,7 @@ ok('Berserker Rage in a fight: used when the warrior is hit, does not take the t
   assert.ok(used >= 2, 'used ' + used); /* only below 60 rage: a fury warrior at 40 is usually above */ assert.ok(sameTurn >= used * 0.5, 'acts in the same turn ' + sameTurn + '/' + used);
   const after = (rank) => { const st = solo('fury', 60, ['looter'], 3), h = st.heroes[0]; assert.equal(h.wt.impberserker, 2, 'companion line takes 2/2 by 60');
     h.wt.impberserker = rank; h.skills = ['berserkerrage']; st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 5; });
-    let g = 0; while (!st.over && g++ < 200) { h.rage = 0; const ev = B.step(st); if (ev.some(e => e.t === 'skill' && e.skill === 'berserkerrage')) return h.rage; } return -1; };
+    let g = 0; while (!st.over && g++ < 400 / B.TURN_SEC) { h.rage = 0; const ev = B.step(st); if (ev.some(e => e.t === 'skill' && e.skill === 'berserkerrage')) return h.rage; } return -1; };
   const r0 = after(0), r2 = after(2); assert.ok(r0 >= 0 && Math.abs(r2 - r0 - 10) < 1e-6, r0 + ' → ' + r2);
 });
 ok('Whirlwind: weapon damage to at most 4 enemies, the target first; tank only against 3+', () => {
@@ -58,15 +58,15 @@ ok('Pummel: silences a caster for 2 turns when there is no Shield Bash (fury, ar
     assert.ok(sil >= 5, spec + ' silenced ' + sil); assert.equal(early, 0, spec + ' before 38');
   }
 });
-ok('Recklessness: every hit crits for 3 turns, damage taken +20%; once per fight', () => {
+ok('Recklessness: every hit crits for its time, damage taken +20%; once per fight', () => {
   const st = solo('fury', 50, ['looter'], 5), h = st.heroes[0], e = st.enemies[0];
   h.crit = 0; e.maxHp = e.hp = 1e7; h.effects.push({ kind: 'reckless', turns: 3 });
   const before = e.hp;
   let crits = 0, hits = 0; let g = 0;
   const on = () => h.effects.some(f => f.kind === 'reckless');
-  while (g++ < 30 && !st.over && on()) { const ev = B.step(st); if (!on()) break; for (const x of ev) if (x.t === 'dmg' && x.src === h.id && !x.dot && x.amt > 0) { hits++; if (x.crit) crits++; } }
+  while (g++ < 180 / B.TURN_SEC && !st.over && on()) { const ev = B.step(st); if (!on()) break; for (const x of ev) if (x.t === 'dmg' && x.src === h.id && !x.dot && x.amt > 0) { hits++; if (x.crit) crits++; } }
   assert.ok(hits >= 2 && crits === hits, crits + '/' + hits); assert.ok(e.hp < before);
-  const take = (rk) => { let sum = 0, hits = 0; for (let seed = 9; seed <= 14; seed++) { const s2 = solo('fury', 50, ['looter'], seed), x = s2.heroes[0]; x.maxHp = x.hp = 1e7; s2.enemies[0].maxHp = s2.enemies[0].hp = 1e7; if (rk) x.effects.push({ kind: 'reckless', turns: 999 }); x.skills = x.skills.filter(k => k !== 'recklessness'); let k = 0; while (!s2.over && k++ < 40) for (const v of B.step(s2)) if (v.t === 'dmg' && v.tgt === x.id && v.amt > 0) { sum += v.amt; hits++; } } return sum / hits; }; /* per landed hit over 6 fights: how often the enemy lands depends on the warrior's rage and choices */
+  const take = (rk) => { let sum = 0, hits = 0; for (let seed = 9; seed <= 14; seed++) { const s2 = solo('fury', 50, ['looter'], seed), x = s2.heroes[0]; x.maxHp = x.hp = 1e7; s2.enemies[0].maxHp = s2.enemies[0].hp = 1e7; if (rk) x.effects.push({ kind: 'reckless', turns: 999 }); x.skills = x.skills.filter(k => k !== 'recklessness'); let k = 0; while (!s2.over && k++ < 240) for (const v of B.step(s2)) if (v.t === 'dmg' && v.tgt === x.id && v.amt > 0) { sum += v.amt; hits++; } } return sum / hits; }; /* per landed hit over 6 fights: how often the enemy lands depends on the warrior's rage and choices */
   const a = take(false), b = take(true); assert.ok(b > a * 1.1 && b < a * 1.35, a + ' ' + b);
   let per = 0; for (let s = 1; s <= 6; s++) { const s3 = solo('fury', 50, ['looter', 'looter', 'looter'], s), id = s3.heroes[0].id; let c = 0; run(s3, ev => { c += ev.filter(v => v.t === 'skill' && v.skill === 'recklessness' && v.src === id).length; }); assert.ok(c <= 1, 'once ' + c); per += c; }
   assert.ok(per >= 3, 'used vs 3 enemies ' + per);

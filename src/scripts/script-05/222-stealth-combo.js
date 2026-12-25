@@ -28,7 +28,7 @@
   /* Начало хода и белые удары хода, начатого в незаметности: step (170) незаметному их не даёт, они бьют после первого удара (from — секунда
      хода, с которой он вышел из незаметности). */
   function comboTurn(h, foes) { if (h.turnStep) return; h.whitesDue = heroHidden(h); foes.forEach(function (e) { e.effects.forEach(function (f) { if (f.src === h.id) delete f.at; }); }); }
-  function hiddenWhites(st, h, from) { if (!h.whitesDue || heroHidden(h)) return; h.whitesDue = false; if (alive(st.enemies).length) autoAttack(st, h, { secs: Math.max(0, TURN_SEC - from) }); }
+  function hiddenWhites() {} /* первый белый удар после незаметности бьёт swingsTo (130) */
   function meleeStun(st, h, e, secs, group, name, icon, extra) {
     const s = e.boss || !group ? secs : stunSecs(e, secs, group);
     if (!(s > 0)) { (e.immuneQ || (e.immuneQ = [])).push(name); return; }

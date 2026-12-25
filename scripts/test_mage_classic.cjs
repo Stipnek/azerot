@@ -16,7 +16,8 @@ const rank = (k, l) => C.spellRank(SP[k].ranks, l);
 const plainOf = x => JSON.parse(JSON.stringify(x));
 const snap = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-mage-talents.json'), 'utf8'));
 const pulled = st => { const t = st.heroes.find(x => x.role === 'tank'); if (t) st.enemies.forEach(e => { e.threat[t.id] = 100; }); }; /* the tank has hit them: damage dealers do not wait (120 waitsForTank) */
-const turn = (st, h) => { st.heroes.forEach(x => { x.tm = x === h ? 2000 : 0; }); st.enemies.forEach(e => { e.tm = 0; }); return B.step(st); };
+const ROUND = B.ROUND_SEC / B.TURN_SEC; /* круг 6 с — три хода по 2 с (короткие ходы, владелец 2026-12-25) */
+const turn = (st, h) => { const ev = []; for (let i = 0; i < ROUND && !st.over; i++) { [...st.heroes, ...st.enemies].forEach(x => { x.tm = x === h ? 2000 : 0; }); ev.push(...B.step(st)); } return ev; };
 
 ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
   const want = { fireball: 1, frostarmor: 1, arcint: 1, frostbolt: 4, conjurewater: 4, fireblast: 6, conjurefood: 6, missiles: 8, polymorph: 8, frostnova: 10,
@@ -76,7 +77,7 @@ ok('Arcane Missiles (X25): one hit roll at application — the missiles themselv
     const st = battle([mage(24, { spec: 'arcane' })], s, ['murlocOracle']), h = st.heroes[0]; /* at 24 rank 3 (5 missiles) outruns Fireball per second */
     h.maxMana = h.mana = 1e5; st.enemies[0].hp = st.enemies[0].maxHp = 1e6; st.enemies[0].defBonus = 0.3; /* more misses to see */
     let g = 0, inChan = false;
-    while (!st.over && g++ < 60) for (const e of B.step(st)) {
+    while (!st.over && g++ < 120 / B.TURN_SEC) for (const e of B.step(st)) {
       if (e.t === 'skill' && e.src === h.id && e.skill === 'missiles') casts++;
       if (e.t === 'chan' && e.id === h.id && e.skill === 'missiles') inChan = true; /* a miss at application opens no channel */
       if (e.t === 'chanEnd' && e.id === h.id) inChan = false;
@@ -89,7 +90,7 @@ ok('Arcane Missiles (X25): one hit roll at application — the missiles themselv
 ok('slows touch only running: Frostbolt on an enemy walking up — amt 0, move, the Classic percent; the enemy attack speed is untouched', () => {
   const st = battle([mage(12, { spec: 'frost' })], 3), h = st.heroes[0];
   let slowed = null, g = 0;
-  while (!st.over && g++ < 40 && !slowed) { B.step(st); slowed = st.enemies.find(e => e.effects.some(f => f.kind === 'slow' && f.src === h.id)); }
+  while (!st.over && g++ < 80 / B.TURN_SEC && !slowed) { B.step(st); slowed = st.enemies.find(e => e.effects.some(f => f.kind === 'slow' && f.src === h.id)); }
   assert.ok(slowed, 'Frostbolt slowed an enemy');
   const f = slowed.effects.find(x => x.kind === 'slow' && x.src === h.id);
   assert.equal(f.amt, 0); assert.equal(f.move, true); assert.equal(f.slowPct, rank('frostbolt', 12).slow); assert.ok(f.sec > 0);
@@ -226,7 +227,7 @@ ok('Counterspell — like Shield Bash and Pummel: an enemy caster (not a boss) i
   assert.ok(i >= 0, 'Counterspell cast');
   const f = o.effects.find(x => x.kind === 'silence'); assert.ok(f && f.name === 'Антимагия'); assert.ok(f.sec >= 10 - 1e-9);
   assert.ok(!('end' in ev[i]), 'instant'); assert.ok(B.OFF_GCD.includes('counterspell'), 'StartRecoveryCategory 0');
-  assert.ok(ev.slice(i + 1).some(x => x.t === 'skill' && x.src === h.id), 'the mage casts on in the same second');
+  assert.ok(ev.slice(i + 1).some(x => (x.t === 'skill' && x.src === h.id || x.t === 'cast' && x.id === h.id) && x.at === ev[i].at), 'the mage casts on in the same second');
   const s2 = battle([mage(24, { spec: 'fire' })], 3, ['murlocOracle']); s2.enemies[0].boss = true; s2.enemies[0].near = null; s2.enemies[0].approach = 2;
   assert.ok(!turn(s2, s2.heroes[0]).some(x => x.t === 'skill' && x.skill === 'counterspell'), 'not on a boss (as Shield Bash)');
 });
@@ -289,7 +290,7 @@ ok('Remove Lesser Curse: an enemy curse on an ally comes off; the book-only spel
   const quiet = ['conjurewater', 'conjurefood', 'slowfall', 'detectmagic', 'amplifymagic', 'dampenmagic', 'manaagate', 'manajade', 'manacitrine', 'manaruby'];
   for (const lv of [20, 40, 60]) for (const spec of ['fire', 'arcane', 'frost']) {
     const b = battle([mage(lv, { spec })], lv, ['riverpawRunt', 'riverpawRunt']); let g = 0, cast = new Set();
-    while (!b.over && g++ < 400) B.step(b).forEach(x => { if (x.t === 'skill') cast.add(x.skill); });
+    while (!b.over && g++ < 800 / B.TURN_SEC) B.step(b).forEach(x => { if (x.t === 'skill') cast.add(x.skill); });
     for (const q of quiet) assert.ok(!cast.has(q), q + ' cast in a fight');
   }
 });
@@ -322,12 +323,12 @@ delete B.ENCOUNTERS.__mg;
 ok('the main spell stays in the school of the spec; an immune target gets another; Improved Counterspell adds 4 s after the lock', () => {
   B.ENCOUNTERS.__mg = { name: 'mg', place: 'mg', type: 'solo', size: 1, level: 20, enemies: [] };
   const casts = (spec, level, tune) => { const k = {}; for (let s = 1; s <= 4; s++) { const st = battle([mage(level, { spec })], s, ['skeletalHorror']), h = st.heroes[0], e = st.enemies[0]; e.maxHp *= 6; e.hp = e.maxHp; h.maxHp *= 20; h.hp = h.maxHp; if (tune) tune(st, h, e);
-    let g = 0; while (!st.over && g++ < 60) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
+    let g = 0; while (!st.over && g++ < 120 / B.TURN_SEC) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
   for (const L of [12, 24, 30]) { const k = casts('frost', L); assert.ok(k.frostbolt > 10, L + ': ' + JSON.stringify(k)); assert.ok(!k.fireball && !k.scorch, L + ': ' + JSON.stringify(k)); }
   const a = casts('arcane', 24); assert.ok(a.missiles > (a.fireball || 0) + (a.frostbolt || 0), JSON.stringify(a));
   const im = casts('frost', 24, (st, h, e) => { e.immune = { frost: true }; }); assert.ok((im.fireball || im.missiles) > 10 && !im.frostbolt, JSON.stringify(im));
   const lock = rank => { const st = battle([mage(30, { spec: 'arcane' })], 3, ['pillager']), h = st.heroes[0], e = st.enemies[0]; h.wt = { impcounter: rank }; h.hp = h.maxHp *= 20; e.hp = e.maxHp *= 20; let g = 0;
-    while (g++ < 40) { const ev = B.step(st); if (ev.some(x => x.t === 'skill' && x.skill === 'counterspell')) return Math.round(e.effects.find(f => f.kind === 'silence').sec); } return null; };
+    while (g++ < 80 / B.TURN_SEC) { const ev = B.step(st); if (ev.some(x => x.t === 'skill' && x.skill === 'counterspell')) return Math.round(e.effects.find(f => f.kind === 'silence').sec); } return null; };
   assert.equal(lock(2) - lock(0), 4);
 });
 console.log('mage classic passed: ' + n);
