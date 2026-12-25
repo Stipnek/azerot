@@ -54,9 +54,10 @@ ESCORT_MSG = {'start', 'wave', 'lost', 'safe'}
 # The full quest record of every game quest (the only source of quest records).
 # goalGate: turn-in only once the goals are done (310-turn-in.js); tutorial: an onboarding quest at the Goldshire instructor;
 # origin/source/adaptation: where the quest comes from; classicId, drop, gather: as named.
+# dungeon: the quest is done in the rooms of this dungeon (DUNGEONS, script-05/180): every kill there counts for it (questDungeonSync, 030-quest-progress.js).
 # action: a talk quest done in a game window instead of on the map (QUEST_ACTIONS in 260-world-content.js): tavern, party.
 QUEST_KEYS = {'t', 'd', 'e', 'npc', 'goals', 'englishName', 'classicId', 'drop', 'gather', 'origin', 'source', 'adaptation', 'goalGate', 'tutorial',
-              'action'}
+              'action', 'dungeon'}
 QUEST_ACTIONS = {'tavern', 'party'}
 ENC_KEYS = {'name', 'place', 'level', 'size', 'type', 'elite', 'enemies', 'text', 'tip', 'verb', 'enrage'}
 PLACE_KEYS = {'x', 'y', 'name', 'lx', 'ly', 'z'}  # a map pin: percent of the zone art, label offset, game zone key; label (default: the name), edge (a CSS class edge-<value> on the label, e.g. 'right') and svc (a service opened by the place marker: tavern or poly) are optional
@@ -238,6 +239,8 @@ def check_shape(g):
         out.append(f'unknown enc fields {sorted(set(e) - ENC_KEYS)}')
     if 'action' in q and (q['action'] not in QUEST_ACTIONS or e.get('type') != 'talk'):
         out.append(f'quest.action is one of {sorted(QUEST_ACTIONS)} on a talk quest')
+    if g.get('new') and ('dungeon' in q) != (e.get('type') == 'dungeon') or 'dungeon' in q and not q.get('goals'):
+        out.append('quest.dungeon (a key of DUNGEONS) goes with enc.type dungeon and goals')
     if not all(isinstance(q.get(f), str) and q[f] for f in ('t', 'd')):
         out.append('every game quest needs quest.t and quest.d')
     if g.get('new'):

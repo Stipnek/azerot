@@ -29,6 +29,7 @@
 | `rr_bellygrub` | An Unwelcome Guest | 24 | 18 | — | None |
 | `rr_bounty` | Blackrock Bounty | 25 | 20 | — | None |
 | `rr_keeshan` | Missing In Action | 25 | 19 | — | None |
+| `rr_stockade` | What Comes Around... | 25 | 22 | — | None |
 | `rr_tharil` | Tharil'zun (quest) | 25 | 18 | rr_menace | None |
 | `rr_fangore` | Wanted: Lieutenant Fangore (quest) | 26 | 15 | — | None |
 | `rr_gath` | Wanted: Gath'Ilzogg (quest) | 26 | 15 | — | None |
@@ -72,7 +73,7 @@
 | Blackrock Bounty (128) | 25 | в игре | `rr_bounty` |  |
 | Missing In Action (219) | 25 | в игре | `rr_keeshan` |  |
 | Tharil'zun (quest) (19) | 25 | в игре | `rr_tharil` |  |
-| What Comes Around... (386) | 25 | позже | — | Тюремный квартал (подземелье, сразу после шага 6) |
+| What Comes Around... (386) | 25 | в игре | `rr_stockade` |  |
 | Wanted: Gath'Ilzogg (quest) (169) | 26 | в игре | `rr_gath` |  |
 | Wanted: Lieutenant Fangore (quest) (180) | 26 | в игре | `rr_fangore` |  |
 | The True Masters (4183) | 54 | позже | — | Пылающие степи, ур. 54 |
@@ -80,4 +81,4 @@
 | The True Masters (4) (4186) | 54 | позже | — | то же |
 | The True Masters (5) (4223) | 54 | позже | — | то же |
 
-Итого: классовый (D24) 6, не нужен 4, в игре 26, позже 5.
+Итого: классовый (D24) 6, не нужен 4, в игре 27, позже 4.

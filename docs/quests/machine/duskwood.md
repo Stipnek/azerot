@@ -36,6 +36,7 @@
 | `cl_sven7` | Return to Sven | 25 | 20 | cl_sven6 | None |
 | `cl_totem` | The Totem of Infliction | 25 | 18 | — | None |
 | `cl_watch2` | The Night Watch (2) | 26 | 18 | cl_watch1 | None |
+| `dw_stockade` | Crime and Punishment (Classic) | 26 | 22 | — | None |
 | `cl_emb9` | Ghoulish Effigy (Classic) | 27 | 20 | cl_emb8 | None |
 | `cl_stalvan1` | The Legend of Stalvan (Classic) | 28 | 22 | — | None |
 | `cl_stalvan10` | The Legend of Stalvan (10) | 28 | 22 | cl_stalvan9 | None |
@@ -102,7 +103,7 @@
 | The Shadowy Figure (262) | 25 | в игре | `cl_sven3` |  |
 | The Shadowy Search Continues (265) | 25 | в игре | `cl_sven4` |  |
 | The Totem of Infliction (101) | 25 | в игре | `cl_totem` |  |
-| Crime and Punishment (Classic) (377) | 26 | позже | — | Тюремный квартал |
+| Crime and Punishment (Classic) (377) | 26 | в игре | `dw_stockade` |  |
 | The Night Watch (2) (57) | 26 | в игре | `cl_watch2` |  |
 | Ghoulish Effigy (Classic) (133) | 27 | в игре | `cl_emb9` |  |
 | Proving Your Worth (Classic) (323) | 28 | в игре | `cl_sven8` |  |
@@ -150,4 +151,4 @@
 | Shrouded in Nightmare (8446) | 60 | позже | — | рейд, ур. 60 |
 | The Nightmare's Corruption (8735) | 60 | позже | — | рейд, ур. 60 |
 
-Итого: не нужен 10, в игре 59, позже 10.
+Итого: не нужен 10, в игре 60, позже 9.

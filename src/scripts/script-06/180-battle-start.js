@@ -129,7 +129,7 @@
   function enterDungeon(dk) {
     if (!S.hero || S.walk || S.amb || run || playing || tavBusy || !$('battle').hidden) return false;
     const dungeon = B.DUNGEONS[dk];
-    if (!dungeon || S.party.length > dungeon.size) return false;
+    if (!dungeon || S.party.length > dungeon.size || hLevel('me') < (dungeon.minLevel || 1)) return false;
     if (!PLACES[dungeon.at]) return false;
     const hero = S.hero;
     travel(dungeon.at, function () {
@@ -154,7 +154,7 @@
     });
     if (changed) save();
   }
-  function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);const receipt={xp:0,saved:true,loot:null,money:0};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length,drop=B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(drop.items);receipt.money=drop.money;run.dmLootReady=true;run.loot.splice(before);for(const got of receipt.loot.items)run.loot.push({room:state.encounter,itemId:got.item.id,count:got.count});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}return receipt;}
+  function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);questDungeonSync(state);const receipt={xp:0,saved:true,loot:null,money:0};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length,drop=B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(drop.items);receipt.money=drop.money;run.dmLootReady=true;run.loot.splice(before);for(const got of receipt.loot.items)run.loot.push({room:state.encounter,itemId:got.item.id,count:got.count});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}return receipt;}
   /* Еда и вода для второго отдыха в подземелье (B.dungeonRests): ступень — лучшая у торговца по уровню героя, подходит и вещь выше ступенью. */
   function mealGoods(restores) { return gearItems.filter(function (i) { return i.kind === 'food' && i.restores === restores && (i.requiredLevel || 1) <= hLevel('me'); }).sort(function (a, b) { return (a.requiredLevel || 1) - (b.requiredLevel || 1) || a.price - b.price || a.id - b.id; }); }
   function mealBest(restores) { return mealGoods(restores).filter(function (i) { return i.buy; }).pop(); }

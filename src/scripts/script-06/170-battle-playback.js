@@ -318,7 +318,7 @@
   }
   function tick() {
     const mySt = st, evs = B.step(st);
-    questSyncKills(st).forEach(function (t) { addLine('Задание: ' + t, 'info'); });
+    questSyncKills(st).concat(questDungeonSync(st)).forEach(function (t) { addLine('Задание: ' + t, 'info'); });
     barCount(evs); payConsumables(evs);
     playTurn(evs, function () {
       if (st !== mySt) return;

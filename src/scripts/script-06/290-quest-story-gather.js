@@ -243,5 +243,6 @@
     if (ESCORT[k] && qState(k) === 1) return escortGo(k);
     if (runQuestAction(k, false)) return;
     const q = QUESTS[qIdx(k)], e = encOf(k);
+    if (q.dungeon) { travel(q.d, function () { S.qopen = false; renderMap(); dmOpenLobby(q.dungeon); }); return; } /* задание подземелья: дойти до входа, состав и начало — в его окне */
     travel(q.d, function () { if(e.type==='talk'){if(qState(k)===3)return;setQ(k,2);if((q.e||q.t)===q.d)turnIn(k);else renderMap();}else startBattle(); }); /* every talk quest completes on arrival */
   }

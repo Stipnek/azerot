@@ -29,6 +29,7 @@
 | `wt_nekrosh` | Defeat Nek'rosh | 32 | 23 | wt_gambit | None |
 | `wt_report` | Report to Captain Stoutfist | 28 | 23 | — | None |
 | `wt_ormer2` | Ormer's Revenge (2) | 27 | 22 | wt_ormer1 | None |
+| `wt_stockade` | The Fury Runs Deep | 27 | 22 | wt_ironwar | None |
 | `wt_past` | Uncovering the Past | 28 | 25 | — | None |
 | `wt_ormer3` | Ormer's Revenge (3) | 29 | 22 | wt_ormer2 | None |
 | `wt_crew` | The Cursed Crew (Classic) | 29 | 22 | — | None |
@@ -69,7 +70,7 @@
 | Report to Captain Stoutfist (473) | 26 | в игре | `wt_report` |  |
 | War Banners (464) | 26 | в игре | `wt_banners` |  |
 | Ormer's Revenge (2) (295) | 27 | в игре | `wt_ormer2` |  |
-| The Fury Runs Deep (378) | 27 | позже | — | подземелье (Тюрьма Штормграда) |
+| The Fury Runs Deep (378) | 27 | в игре | `wt_stockade` |  |
 | The Third Fleet (Classic) (288) | 27 | не нужен | — | купить мёд у трактирщика — нет торговли выпивкой |
 | Uncovering the Past (299) | 28 | в игре | `wt_past` |  |
 | Ormer's Revenge (3) (296) | 29 | в игре | `wt_ormer3` |  |
@@ -94,4 +95,4 @@
 | No Good Deed Goes Unpunished (85453) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 | Scale of the Dragon Lord (85446) | 60 | не нужен | — | Season of Discovery (1.15), не Classic 1.12 |
 
-Итого: не нужен 6, в игре 34, позже 10.
+Итого: не нужен 6, в игре 35, позже 9.
