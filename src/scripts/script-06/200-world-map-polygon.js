@@ -121,7 +121,7 @@
     const p = ev.target.closest('[data-ppat]'); if (p) { c.pattern = p.dataset.ppat; polyRender(); return; }
     const t = ev.target.closest('[data-plimit]'); if (t) { c.limit = Number(t.dataset.plimit); polyRender(); return; }
     if (ev.target.closest('#poly-go') && c.mode === 'heal' && !S.party.some(isHealerKey)) { tvToast('В отряде нет лекаря'); return; }
-    if (ev.target.closest('#poly-go')) { const cfg = Object.assign({}, c); polyClose(); lines = []; run = null; S.amb = null; beginBattle('test', null, cfg); }
+    if (ev.target.closest('#poly-go')) { const cfg = Object.assign({}, c); polyClose(); run = null; S.amb = null; beginBattle('test', null, cfg); }
   });
   /* Счёт пробы — по кругам в 6 с (B.ROUND_SEC): история запусков в сохранении остаётся сравнимой; на экране — в секунду. */
   const polyRounds = function (turns) { return Math.max(1, Math.ceil((turns || 0) * B.TURN_SEC / B.ROUND_SEC)); }, perSec = function (v) { return Math.round(v / B.ROUND_SEC).toLocaleString('ru-RU'); };
@@ -159,7 +159,7 @@
     const crow = rows.filter(function (r) { return r.total > 0; });
     const chart = T.mode === 'dps' ? polyChart(crow) + '<div class="pleg">' + crow.map(function (r) { return '<span><i style="background: var(--c-' + r.cls + ')"></i>' + esc(r.name) + '</span>'; }).join('') + '</div>' : '';
     resultShow('Полигон: итоги', '<p class="pnote">' + esc(POLY_MODE[T.mode][1]) + ', манекен ' + T.level + ' ур.' + (T.mode === 'dps' ? (T.count === 3 ? ', три цели' : ', одна цель') : '') + (T.mode === 'heal' ? ', урон: ' + POLY_PAT[T.pattern] : '') + '. ' + end + '.</p>' + body + chart, '<button class="btn" id="tagain">Ещё раз</button><button class="btn" id="tset">К настройкам</button><button class="btn" id="tback">На карту</button>');
-    $('log').classList.remove('open');
+    logOpen(false);
     $('tagain').onclick = function () { beginBattle('test', null, Object.assign({}, T)); };
     $('tset').onclick = function () { toPrep(); polyOpen(); };
     $('tback').onclick = toPrep;

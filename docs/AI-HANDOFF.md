@@ -13,6 +13,12 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - A ranged hero's retreat (`runFrom`, `distanceTurn`, `runTurn`, `script-05/160`): he runs 7 yards a second and does nothing meanwhile (`u.running`); from rooted, stunned or sleeping enemies the whole 25 yards, from slowed ones only the hunter (12 yards); a feared enemy runs away by itself. `pinned` is «cannot move», `heldByHeroes` also counts slows.
   - In turns: hero and pet cooldowns, enemy `atk`. In rounds of 6 s: hero `atk` and `healPow`, enemy cooldowns, effects with `turns`, the enrage. Texts and tests count seconds, never turns (`N * 2 / B.TURN_SEC`).
   - `?testspeed=256` is now really 256 times: a test that looks at the screen takes 8-32.
+- **The battle screen is calmer** (owner 2026-12-25; [decisions, bugs, frame rates](evidence/calm-battle-2026-12-25/README.md)). What a new session must know:
+  - No action banner. The main hero's cast bar is `#cast` above the skill bar, with the portrait of the target; companions have no cast bars. The red ring is his target, arrows come only from enemies on him, effect icons are over him and his target.
+  - Numbers and flashes are only his, his pet's and those on him (`isMine`, `script-06/130`); the effects of the others are drawn soft (`fxDo(fn, own)`, `fx.soft` in `src/core/spell-fx.js`). A browser test must wait for the main hero's numbers.
+  - The engine runs ahead of the screen: what the screen shows comes from the snapshot of its second (`seenShot`, `seen`), never from the live state.
+  - Tokens are painted once a frame (`paintTokens`). The live log keeps the last 100 lines, the whole log is in the results window.
+  - No frame rate lock: the owner wants smoothness. A desktop at x8 still had 22% of frames over 34 ms without a video card.
 - What a new session must know:
   - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](source-map.md).
   - The dark stone of all windows (`--ui-wall`, `scripts/build_window_stone.py`) is approved by the owner in this tone: do not change it.
@@ -29,9 +35,8 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. **The PR of the honest retreat** (branch `claude/live-battle`): merge only on the owner's word with green checks. After the new Deadmines are merged, measure the dungeons again (`sim_zone_balance.cjs`).
-   - **Another chat gets the full check of the battle and a calmer interface** (owner 2026-12-25: «чтобы не овервелмило»). Where it is crowded and which files own it: [live battle](evidence/live-battle-2026-12-25/README.md), «Для чата об интерфейсе боя».
-3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): ready, waits for the owner's word. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
+2. After the new Deadmines (live, #224 and #230), measure the dungeons again (`sim_zone_balance.cjs`).
+3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): merged as #230. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
 5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 

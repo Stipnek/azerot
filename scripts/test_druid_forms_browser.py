@@ -8,7 +8,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=16' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/druid-forms'); out.mkdir(parents=True, exist_ok=True)
 coll = {'g1': {'cls': 'warrior', 'n': 'Вариан', 'sp': 'prot', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 1},
@@ -19,7 +19,7 @@ def hero(spec, level, party):
             'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 ME = '.tok.hero:has(.crown)'
 # every 20 ms: the face of the figure, stealth, the place behind the enemy, the resource bars that show
-WATCH = """()=>{window.__df=[];window.__sl=0;window.__hit=()=>{const r=document.querySelector('.tok.hero:has(.crown)');return !!r&&!!r.dataset.behind&&(document.getElementById('fx-over').dataset.play||'').split(' ')[1]===r.dataset.id};setInterval(()=>{const r=document.querySelector('.tok.hero:has(.crown)');if(!r)return;
+WATCH = """()=>{window.__df=[];window.__sl=0;window.__hit=()=>{const r=document.querySelector('.tok.hero:has(.crown)');return !!r&&!!r.dataset.behind&&(document.getElementById('fx-over').dataset.play||'').split(' ')[1]===r.dataset.id};window.__struck=0;new MutationObserver(()=>{if(__hit()&&!__struck++)window.__at=__df.length+1}).observe(document.getElementById('fx-over'),{attributes:true,attributeFilter:['data-play']});/* every action: at x16 the next one replaces it within a frame */setInterval(()=>{const r=document.querySelector('.tok.hero:has(.crown)');if(!r)return;
   if(__hit())__sl++;const i=r.querySelector('.tc .az-class-face img');
   __df.push({alt:i&&i.alt,hid:r.classList.contains('stealthed'),foe:r.dataset.behind||null,bars:[...r.querySelectorAll('.bars .mp')].filter(e=>e.getClientRects().length).map(e=>e.classList.contains('rage')?'rage':e.classList.contains('energy')?'energy':'mana').join()})},20)}"""
 def fight(pg, h, mode, count):
@@ -43,10 +43,10 @@ try:
             pg.wait_for_timeout(500); pg.screenshot(path=str(out / (name + '-start.png')))
             if name == 'cat':
                 pg.wait_for_function('()=>document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(150); pg.screenshot(path=str(out / 'cat-walk.png'))
-                pg.wait_for_function('()=>__hit()', timeout=30000, polling=30); struck = pg.evaluate('()=>__df.length'); pg.screenshot(path=str(out / 'cat-strike.png'))
+                pg.wait_for_function('()=>__struck>0', timeout=30000, polling=30); struck = pg.evaluate('()=>__at'); pg.screenshot(path=str(out / 'cat-strike.png'))
                 pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(600)
             else: pg.wait_for_timeout(4000); pg.screenshot(path=str(out / (name + '-fight.png')))
-            r = pg.evaluate('()=>({df:__df,sl:__sl})'); df = r['df'][:struck]  # the cat: up to the strike — later in the fight she may leave the form to heal
+            r = pg.evaluate('()=>({df:__df,sl:__struck})'); df = r['df'][:struck]  # the cat: up to the strike — later in the fight she may leave the form to heal
             assert all(x['alt'] == alt for x in df), (name, {x['alt'] for x in df}); assert df[-1]['bars'] == bars, df[-1]
             if name == 'cat': assert df[5]['hid'] and not df[-1]['hid'] and any(x['foe'] for x in df) and r['sl'] > 0, 'Prowl, behind the enemy, slash'
             else: assert not any(x['hid'] or x['foe'] for x in df), name

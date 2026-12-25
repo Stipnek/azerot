@@ -35,7 +35,7 @@
     S.amb = { resume: resume, fail: o.fail, sneak: !!o.sneak, seen: !!o.seen, group: !!o.group };
     const wc = $('mapui').querySelector('.wcap'); if (wc) wc.remove();
     $('mapui').insertAdjacentHTML('beforeend', '<div class="ambx" role="status">' + gameIcon('fight') + ' ' + esc(o.banner || 'Засада!') + '</div>');
-    setTimeout(function () { run = null; lines = []; beginBattle('ambush', null); }, 900);
+    setTimeout(function () { run = null; beginBattle('ambush', null); }, 900);
   }
   function qPlace(q) { const s = qState(q.k); return s === 1 ? q.d : s === 2 ? (q.e || q.t) : q.t; }
   function placeQuests(pl) { return QUESTS.filter(function (q, i) { return qVisible(i) && qPlace(q) === pl; }); }

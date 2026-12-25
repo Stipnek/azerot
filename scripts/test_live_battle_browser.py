@@ -4,7 +4,7 @@ The engine seconds (`at`, `end`) are checked by scripts/test_battle_timeline.cjs
 - a level 15 fire mage at x1 (phone) and at x4 (wide screen): the cast bar lasts its engine seconds and is full when the spell lands (a cast cut by the
   enemy or by the end of the fight does not count); every number of direct damage is over the figures at its second (plus the missile flight);
   somebody else acts while the hero casts; nobody acts after dying; the battle lasts as long as its engine seconds;
-- the enemy cast bar stands over its figure;
+- the enemy cast bar stands over its figure, the hero's is the strip #cast over the skill bar (owner 2026-12-25);
 - a mage running from a frozen enemy: the «Отход» bar for the seconds of the run, no action of the hero, the enemy falls behind smoothly;
 - «Пауза» stops the bar and the numbers, and the fight goes on from the same place."""
 import functools, http.server, statistics, threading
@@ -28,7 +28,7 @@ WATCH = """()=>{const w=window.__w={ev:[],bars:[],nums:[],plays:[],late:[],st:nu
   Battle.step=function(s){const r=o.apply(this,arguments);if(!s.test&&!s.over|| s===w.st){w.st=s;w.steps++;r.forEach(e=>w.ev.push(Object.assign({cur:s.current},e)));}return r;};
   new MutationObserver(r=>r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&/[0-9]/.test(x.textContent)&&!x.classList.contains('tick'))w.nums.push({t:performance.now(),v:+x.textContent.match(/[0-9]+/)[0]})}))).observe(document.getElementById('fx'),{childList:true});
   new MutationObserver(()=>{const p=document.getElementById('fx-over').dataset.play;if(!p)return;const id=p.split(' ')[1],t=document.getElementById('t-'+id);w.plays.push({t:performance.now(),id});if(t&&t.classList.contains('dead'))w.late.push(p);}).observe(document.getElementById('fx-over'),{attributes:true,attributeFilter:['data-play']});
-  const open={};setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const c=t.querySelector('.cb');if(!c)return;const id=t.dataset.id,on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=parseFloat(i.style.width)||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
+  const open={};setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const id=t.dataset.id,c=id==='h0'?document.getElementById('cast'):t.querySelector('.cb');if(!c)return;const on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=parseFloat(i.style.width)||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
     if(b&&(!on||b.label!==label||!b.chan&&full<b.full-60)){b.end=performance.now();w.bars.push(b);delete open[id];}
     if(on&&!open[id]){const a=c.getBoundingClientRect(),f=t.querySelector('.tc').getBoundingClientRect();open[id]={id,label,chan:c.classList.contains('chan'),t:performance.now(),above:a.bottom<=f.top+1,full};}
     if(open[id])open[id].full=full;}),8);}"""
@@ -112,8 +112,8 @@ try:
             assert not why, why
         # Pause in the middle of a cast
         pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
-        BAR = "()=>{const c=document.querySelector('#t-h0 .cb');return c&&!c.hidden?parseFloat(c.querySelector('.az-spec-bar i').style.width)||0:null}"
-        pg.wait_for_function("()=>{const c=document.querySelector('#t-h0 .cb'),v=c&&!c.hidden?parseFloat(c.querySelector('.az-spec-bar i').style.width):0;if(v>20&&v<60){document.getElementById('pause').click();return true}return false}", timeout=60000, polling=16)
+        BAR = "()=>{const c=document.getElementById('cast');return c&&!c.hidden?parseFloat(c.querySelector('.az-spec-bar i').style.width)||0:null}"
+        pg.wait_for_function("()=>{const c=document.getElementById('cast'),v=c&&!c.hidden?parseFloat(c.querySelector('.az-spec-bar i').style.width):0;if(v>20&&v<60){document.getElementById('pause').click();return true}return false}", timeout=60000, polling=16)
         pg.wait_for_timeout(1000)  # what was already flying lands
         a = pg.evaluate("()=>({n:__w.nums.length,s:__w.steps})"); v = pg.evaluate(BAR); pg.screenshot(path=str(out / 'paused.png')); pg.wait_for_timeout(1500)
         c = pg.evaluate("()=>({n:__w.nums.length,s:__w.steps})")
@@ -122,9 +122,17 @@ try:
         assert not errors, errors
         print('ok pause holds the bar at %.0f%%' % v); pg.context.close()
         # The mage freezes the enemies with Frost Nova and runs (script-05/160); a long fight, so that they reach him
-        pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
-        pg.wait_for_function('()=>__w.st'); pg.evaluate("()=>{const s=__w.st;s.enemies.forEach(e=>{e.maxHp*=6;e.hp*=6});s.heroes.forEach(h=>{h.maxHp*=5;h.hp*=5});window.__r=[];setInterval(()=>{const c=document.querySelector('#t-h0 .cb'),on=c&&!c.hidden&&c.textContent.includes('Отход');if(on||__r.length&&__r[__r.length-1].on)__r.push({on,t:performance.now(),d:s.enemies.filter(e=>e.leftBy==='h0').map(e=>{const a=document.getElementById('t-'+e.id),v=getComputedStyle(a).translate.split(' ').map(parseFloat);return[e.id,Math.hypot(v[0]||0,v[1]||0)]})})},50)}")
-        pg.locator('[data-speed="2"]').click()
+        for _try in range(4):  # a fight whose engine gave no retreat is fought again; a retreat that is not shown still fails below
+            pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
+            pg.wait_for_function('()=>__w.st'); pg.evaluate("()=>{const s=__w.st;s.enemies.forEach(e=>{e.maxHp*=6;e.hp*=6});s.heroes.forEach(h=>{h.maxHp*=5;h.hp*=5});window.__r=[];setInterval(()=>{const c=document.getElementById('cast'),on=c&&!c.hidden&&c.textContent.includes('Отход');if(on||__r.length&&__r[__r.length-1].on)__r.push({on,t:performance.now(),d:s.enemies.filter(e=>e.leftBy==='h0').map(e=>{const a=document.getElementById('t-'+e.id),v=getComputedStyle(a).translate.split(' ').map(parseFloat);return[e.id,Math.hypot(v[0]||0,v[1]||0)]})})},50)}")
+            pg.locator('[data-speed="2"]').click()
+            pg.wait_for_function("()=>__r.length&&!__r[__r.length-1].on||!document.getElementById('result').hidden", timeout=90000)
+            if pg.evaluate("()=>__r.length>0||__w.ev.some(e=>e.t==='eskill'&&e.id==='retreat')"):
+                break
+            assert not errors, errors
+            pg.context.close()
+        else:
+            raise AssertionError('no retreat in four fights')
         pg.wait_for_function('()=>__r.length&&!__r[__r.length-1].on', timeout=60000); pg.wait_for_timeout(300)
         w = pg.evaluate("()=>({r:__r,ev:__w.ev})"); run = next(e for e in w['ev'] if e['t'] == 'eskill' and e['id'] == 'retreat' and e.get('secs'))
         rows = w['r'][:next(i for i, x in enumerate(w['r']) if not x['on'])]; shown = (rows[-1]['t'] - rows[0]['t']) / 1000 * 2
