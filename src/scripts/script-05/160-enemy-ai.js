@@ -103,7 +103,7 @@
       }
       if (e.near === t.id) return false;
       e.approach = approachTurns(); e.setOff = true; e.near = t.id; e.approachSlowed = false;
-      if (t.reach && st.rnd() < t.reach) { e.approach += approachTurns(); log(st, t.name + ' держится дальше: ' + e.name + ' подходит на ход дольше', 'info'); } /* Досягаемость Света/Тьмы (владелец 2026-12-04) */
+      if (t.reach && st.rnd() < t.reach) { e.approach += approachTurns(); log(st, t.name + ' держится дальше: ' + e.name + ' подходит дольше', 'info'); } /* Досягаемость Света/Тьмы (владелец 2026-12-04) */
     }
     if (!e.boss && e.effects.some(function (f) { return f.kind === 'root' && f.src && String(f.src).charAt(0) === 'h'; })) { /* босса корни героев не держат (владелец 2026-12-05) */
       emit(st, { t: 'eskill', src: e.id, id: 'root', name: 'Скован', icon: '🧊' }); log(st, e.name + ' скован и не может подойти', 'info'); return true;

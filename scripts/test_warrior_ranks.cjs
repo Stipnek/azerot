@@ -102,7 +102,9 @@ const arena = (L, enemies, party, seed) => {
 };
 const W = (spec, L, extra) => Object.assign({ cls: 'warrior', spec, level: L, main: true, weapons: { main: { dmg: [40, 60], speed: 2.6, type: 'sword2h', hand: 'two', twoHand: true } } }, extra || {});
 /* the enemy acts next (largest time meter) */
-const enemyTurn = (st, e) => { [...st.heroes, ...st.enemies].forEach(u => { u.tm = 0; }); e.tm = 1e9; e.cd = { smash: 99 }; return B.step(st); }; /* plain swings: the brute's Smash held on cooldown */
+const enemyTurn = (st, e) => { [...st.heroes, ...st.enemies].forEach(u => { u.tm = 0; }); e.tm = 1e9; e.cd = { smash: 99 }; return B.step(st); };
+/* a round of 6 s: three turns of 2 s in a row, the events on one clock (short turns, owner 2026-12-25) */
+const enemyRound = (st, e) => { const all = []; let base; for (let i = 0; i < B.ROUND_SEC / B.TURN_SEC; i++) { const ev = enemyTurn(st, e), at = ev.find(x => x.t === 'turn').at; if (base === undefined) base = at; ev.forEach(x => { x.at += base + i * B.TURN_SEC - at; }); all.push(...ev); } return all; }; /* plain swings: the brute's Smash held on cooldown */
 
 ok('weapon speed of each blow from the client effect: 17 real speed, 121 normalized (spec §4)', () => {
   for (const [skill, d] of Object.entries(RANKS)) for (const r of d.ranks) {
@@ -121,7 +123,7 @@ ok('Battle Shout: the rank\'s melee attack power by level (Classic 15→20, 35�
   assert.equal(st.heroes[0].rage, 0, 'shouted for no rage');
 });
 
-ok('Demoralizing Shout: enemy damage −min(X, its attack power) × 6 / 14 a turn, the strongest shout only', () => {
+ok('Demoralizing Shout: enemy damage −min(X, its attack power) × seconds of the turn / 14, the strongest shout only', () => {
   const L = 30, st = arena(L, ['riverpawRunt', 'riverpawRunt'], [W('fury', L)]);
   st.test = true; st.series = []; st.hlog = []; st.rnd = () => 0.5;
   const h = st.heroes[0], e = st.enemies[0]; h.hp = h.maxHp = 1e9; h.effects = []; h.parryBase = 0; h.dodgeBase = 0;
@@ -129,9 +131,9 @@ ok('Demoralizing Shout: enemy damage −min(X, its attack power) × 6 / 14 a tur
   const hitH = () => B.creatureSchools.damage(st, e, h, 1, {});
   const plainD = hitH(), x = ppl(B.resourceRank('demoshout', L).ap, L);
   e.effects.push({ kind: 'demo', ap: x, sec: 30 });
-  const cut = Math.min(x, e.meleeAP) * 6 / 14;
+  const cut = Math.min(x, e.meleeAP) * B.TURN_SEC / 14;
   near(B.demoShare(e), 1 - cut / e.atk, 'share'); near(hitH(), plainD * (1 - cut / e.atk), 'damage');
-  e.effects[0].ap = 1e6; near(B.demoShare(e), 1 - e.meleeAP * 6 / 14 / e.atk, 'not below the creature\'s attack power');
+  e.effects[0].ap = 1e6; near(B.demoShare(e), 1 - e.meleeAP * B.TURN_SEC / 14 / e.atk, 'not below the creature\'s attack power');
   /* the AI's shout: the rank, 30 s; a weaker shout does not replace it */
   let seen = null;
   for (let s = 0; s < 10 && !seen; s++) {
@@ -141,7 +143,7 @@ ok('Demoralizing Shout: enemy damage −min(X, its attack power) × 6 / 14 a tur
   assert.ok(seen, 'the warrior shouts'); assert.equal(seen.ap, x); assert.ok(seen.sec > 24 && seen.sec <= 30, String(seen.sec));
 });
 
-ok('durations on the fight clock: a stun shorter than a turn takes its seconds from the enemy\'s turn', () => {
+ok('durations on the fight clock: a stun takes its seconds from the enemy\'s round', () => {
   const L = 30, st = arena(L, ['riverpawRunt'], [W('fury', L)]);
   st.test = true; st.series = []; st.hlog = []; st.rnd = () => 0.5;
   const h = st.heroes[0], e = st.enemies[0]; h.hp = h.maxHp = 1e9; h.effects = []; h.parryBase = 0; h.dodgeBase = 0; e.hp = e.maxHp = 1e9;
@@ -150,19 +152,19 @@ ok('durations on the fight clock: a stun shorter than a turn takes its seconds f
   const first = ev => { const t0 = ev.find(x => x.t === 'turn').at, d = ev.find(x => x.t === 'dmg' && x.src === e.id); return d ? d.at - t0 : null; };
   const swings = from => Math.ceil((6 - from) / e.attackTime - 1e-9), one = ev => dealt(ev) / ev.filter(x => x.t === 'dmg' && x.src === e.id).length;
   assert.ok(e.foe, 'riverpawRunt is a Classic enemy of Elwynn');
-  const ev0 = enemyTurn(st, e), full = dealt(ev0), blow = one(ev0);
-  near(full, blow * swings(0), 'a whole turn: 6 s / attack time swings');
+  const ev0 = enemyRound(st, e), full = dealt(ev0), blow = one(ev0);
+  near(full, blow * swings(0), 'a whole round: 6 s / attack time swings');
   e.effects.push({ kind: 'stun', sec: 1, src: h.id, name: 'Рывок' });
-  const ev1 = enemyTurn(st, e);
+  const ev1 = enemyRound(st, e);
   near(first(ev1), 1, 'Charge stun 1 s: the first swing at second 1'); near(dealt(ev1), blow * swings(1), 'the swings of the 5 s left');
   assert.ok(!e.effects.some(f => f.kind === 'stun'), 'gone after the turn');
   e.effects.push({ kind: 'stun', sec: 8, fear: true, src: h.id, name: 'Устрашающий крик' });
-  assert.equal(dealt(enemyTurn(st, e)), 0, 'fear 8 s: the whole first turn');
-  const ev2 = enemyTurn(st, e);
+  assert.equal(dealt(enemyRound(st, e)), 0, 'fear 8 s: the whole first round');
+  const ev2 = enemyRound(st, e);
   near(first(ev2), 2, 'and 2 s of the next: the first swing at second 2'); near(dealt(ev2), blow * swings(2), 'the swings of the 4 s left');
-  assert.equal(B.effTimeText({ kind: 'stun', sec: 7.2 }), '8\u00a0с'); assert.equal(B.effTimeText({ kind: 'stun', turns: 2 }), '2', 'other classes still in turns (X17)');
+  assert.equal(B.effTimeText({ kind: 'stun', sec: 7.2 }), '8\u00a0с'); assert.equal(B.effTimeText({ kind: 'stun', turns: 2 }), '12\u00a0с', 'an effect counted in rounds of 6 s');
   e.effects.push({ kind: 'stun', turns: 2, src: 'h9', name: 'old' });
-  assert.equal(dealt(enemyTurn(st, e)), 0, 'a stun in turns still skips the turn');
+  assert.equal(dealt(enemyRound(st, e)), 0, 'a stun in turns still skips the turn');
 });
 
 ok('diminishing returns of stuns against creatures: full, 50%, 25%, immune; reset 15 s after the last ends', () => {
@@ -187,7 +189,7 @@ ok('Retaliation answers each melee swing of the enemy\'s turn with a weapon blow
   st.test = true; st.series = []; st.hlog = []; st.rnd = () => 0.5;
   const h = st.heroes[0], e = st.enemies[0]; h.hp = h.maxHp = 1e9; h.parryBase = 0; h.dodgeBase = 0; e.hp = e.maxHp = 1e9; h.effects = [{ kind: 'retaliation', charges: 30, sec: 15, name: 'Возмездие' }];
   const before = st.events.length; B.creatureSchools.damage(st, e, h, 1, {});
-  const back = st.events.slice(before).filter(x => x.t === 'dmg' && x.src === h.id && x.tgt === e.id).length, n = Math.round(6 / e.attackTime);
+  const back = st.events.slice(before).filter(x => x.t === 'dmg' && x.src === h.id && x.tgt === e.id).length, n = Math.round(B.TURN_SEC / e.attackTime);
   assert.equal(back, n); assert.equal(h.effects[0].charges, 30 - n);
 });
 
@@ -207,16 +209,16 @@ ok('the AI applies the Classic effects and durations (spec §3)', () => {
   try {
     const kit = { arms: { proto: 'arms', integratedArms: true, talents: B.armsIntegrated.line(50) }, fury: { talents: B.specTalents.rules('warrior', 'fury').line(50) }, prot: { talents: B.specTalents.rules('warrior', 'prot').line(50), statBonuses: { shield: 1, block: 20 } } }; /* the tank wears a shield: Shield Block, Shield Slam */
     for (const spec of ['arms', 'fury', 'prot']) for (let s = 0; s < 6; s++) {
-      const st = arena(50, s < 3 ? ['riverpawRunt', 'riverpawRunt', 'riverpawRunt'] : ['riverpawRunt'], [W(spec, 50, kit[spec])].concat(spec === 'prot' ? [{ cls: 'priest', spec: 'holy', level: 50 }] : []), s * 7919 + 13); /* the tank sunders in a group */
+      const st = arena(50, s < 3 ? ['riverpawRunt', 'riverpawRunt', 'riverpawRunt'] : ['riverpawRunt'], [W(spec, 50, kit[spec])].concat(spec === 'prot' ? [{ cls: 'priest', spec: 'holy', level: 50 }] : []), s * 7919 + 13); if (spec === 'prot' && s === 5) Object.defineProperty(st.heroes[0], 'rage', { get: () => 60, set: () => {} }); /* the tank sunders in a group, with rage over Shield Slam */
       st.enemies.forEach(u => { u.maxHp *= 40; u.hp = u.maxHp; }); const w = st.heroes[0]; w.maxHp *= 50; w.hp = Math.round(w.maxHp * (s < 3 ? 0.35 : 1)); /* hurt: Shield Wall, Retaliation (Bloodrage needs 40%+); long fight: every effect; blows taken give rage */
       if (spec === 'fury' && s >= 3) w.rage = 100; /* Death Wish needs 10 + Bloodthirst 30 rage: with blows taken one by one (Classic enemies, 165) the fury warrior spends on Revenge and rarely pools 40 */
-      for (let g = 0; g < 600 && !st.over; g++) { B.step(st); look(st); }
+      for (let g = 0; g < 1800 && !st.over; g++) { B.step(st); look(st); }
     }
   } finally { B.setTestCap(0); }
   const secs = s => B.rankSecs(s, 50);
   assert.equal(seen.healred && seen.healred.amt, 0.5, 'Mortal Strike −50% healing'); assert.equal(seen.healred.sec, 10);
-  /* a buff the warrior puts on itself counts from its moment in the turn: Classic seconds + the turn clock then, minus 6 s at the turn's end */
-  const self = (f, x) => f && f.sec > x - 6 && f.sec <= x; /* seen after the step: the turn's end took 6 s back */
+  /* a buff the warrior puts on itself counts from its moment in the turn: Classic seconds + the turn clock then, minus the turn's 2 s at its end */
+  const self = (f, x) => f && f.sec > x - 2 * B.TURN_SEC && f.sec <= x + 1.5; /* seen after the step: the turn's end took its 2 s back; the seconds count from the end of the 1.5 s global cooldown, which may run past the turn */
   if (process.env.E4B_DEBUG) console.log(seen);
   assert.ok(seen.btheal && seen.btheal.charges <= 5 && seen.btheal.amt === 13 && self(seen.btheal, 8), 'Bloodthirst');
   assert.ok(self(seen.deathwish, 30), 'Death Wish 30 s');
@@ -284,7 +286,7 @@ ok('Shield Slam adds the block value; without a shield the AI uses no shield abi
   for (const shield of [true, false]) {
     const f = arena(L, ['riverpawRunt', 'riverpawRunt'], [W('prot', L, Object.assign(shield ? { statBonuses: { shield: 1, block: 30 } } : {}, kit)), { cls: 'priest', spec: 'holy', level: L }], 11);
     f.enemies.forEach(u => { u.maxHp *= 40; u.hp = u.maxHp; }); f.heroes[0].maxHp *= 50; f.heroes[0].hp = f.heroes[0].maxHp;
-    const used = new Set(); for (let g = 0; g < 400 && !f.over; g++) B.step(f).forEach(x => { if (x.t === 'skill' && x.src === f.heroes[0].id) used.add(x.skill); });
+    const used = new Set(); for (let g = 0; g < 1200 && !f.over; g++) B.step(f).forEach(x => { if (x.t === 'skill' && x.src === f.heroes[0].id) used.add(x.skill); });
     if (shield) assert.ok(used.has('shieldslam'), 'Shield Slam with a shield'); /* Shield Block: the AI scan above */
     else for (const s of ['shieldblock', 'shieldslam', 'shieldbash']) assert.ok(!used.has(s), s + ' without a shield');
   }
@@ -294,10 +296,10 @@ ok('Sweeping Strikes as in Classic (12292): 30 rage, 30 s cooldown, the next 5 m
   const S = B.armsProto.CONFIG.sweeping, tal = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/classic-warrior-talents.json'), 'utf8'));
   const text = JSON.stringify(tal).match(/Sweeping Strikes Talent (\d+) Rage Instant cast (\d+) sec cooldown[^"]*next (\d+) melee attacks/);
   assert.ok(text, 'Sweeping Strikes tooltip');
-  assert.deepEqual([S.rage, S.cd * 6, S.charges, S.secs], [+text[1], +text[2], +text[3], MISC['12292'].durationMs / 1000]);
+  assert.deepEqual([S.rage, S.cd * B.ROUND_SEC, S.charges, S.secs], [+text[1], +text[2], +text[3], MISC['12292'].durationMs / 1000]);
   const st = arena(40, ['riverpawRunt', 'riverpawRunt'], [W('arms', 40)]), h = st.heroes[0];
   h.sweepCharges = 5; h.sweepSec = S.secs;
-  for (let i = 0; i < 3; i++) { B.effectsEnd(st, h); assert.equal(h.sweepCharges, 5, 'still on after ' + 6 * (i + 1) + ' s'); }
+  for (let i = 0; i < 9; i++) { B.effectsEnd(st, h); assert.equal(h.sweepCharges, 5, 'still on after ' + B.TURN_SEC * (i + 1) + ' s'); }
   B.effectsEnd(st, h); assert.equal(h.sweepCharges, 0, 'gone after 20 s');
   const ai = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/150-hero-ai.js'), 'utf8'), w = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/220-warrior-classic.js'), 'utf8');
   assert.ok(!/case 'warrior_/.test(ai) && !/armsProtoAct/.test(w), 'every warrior goes through warriorTurn (spec §7)');

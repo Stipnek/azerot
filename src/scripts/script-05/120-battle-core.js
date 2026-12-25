@@ -436,7 +436,7 @@
   function stunCover(u) { return u.effects.reduce(function (a, f) { return f.kind === 'stun' && effectSecs(f) ? Math.max(a, f.cover === undefined ? Math.min(1, f.sec / CLASSIC.TURN_SECONDS) : f.cover) : a; }, 0); }
   function stunned(u) { return u.effects.some(function (f) { return f.kind === 'stun' && !effectSecs(f); }) || stunCover(u) >= 1 - 1e-9; }
   /* Оставшееся время эффекта для иконки и карточки (script-06): секунды («8 с») или ходы; без срока — пусто. */
-  function effTimeText(f) { if (!f || f.permanent || f.kind === 'enrage' || f.kind === 'shield') return ''; if (effectSecs(f)) return f.sec >= 60 ? Math.ceil(f.sec / 60 - 1e-9) + '\u00a0мин' : f.sec > 0 ? Math.ceil(f.sec - 1e-9) + '\u00a0с' : ''; /* минуты — как в WoW (бафф жертвы 30 мин, проклятия 2 мин) */ /* неразрывный пробел: на значке над фигуркой — одной строкой */ if (f.kind === 'mc') return f.left ? String(f.left) : ''; /* сколько ходов жрец ещё держит контроль (225) */ return f.turns ? String(Math.ceil(f.turns - 1e-6)) : ''; }
+  function effTimeText(f) { if (!f || f.permanent || f.kind === 'enrage' || f.kind === 'shield') return ''; if (effectSecs(f)) return f.sec >= 60 ? Math.ceil(f.sec / 60 - 1e-9) + '\u00a0мин' : f.sec > 0 ? Math.ceil(f.sec - 1e-9) + '\u00a0с' : ''; /* минуты — как в WoW (бафф жертвы 30 мин, проклятия 2 мин) */ /* неразрывный пробел: на значке над фигуркой — одной строкой */ const left = f.kind === 'mc' ? f.left * CLASSIC.TURN_SECONDS : (f.turns || 0) * CLASSIC.ROUND_SECONDS; /* mc — сколько жрец ещё держит контроль (225); turns — круги по 6 с */ return left > 0 ? Math.ceil(left - 1e-6) + '\u00a0с' : ''; }
   /* Убывание оглушений против существ (MaNGOS Zero SpellMgr GetDiminishingReturnsGroupType, DRTYPE_ALL): в одной группе по одной цели
      подряд — полностью, 50%, 25%, затем невосприимчивость; счёт сбрасывается через 15 с после конца последнего. Группы воина: вызванные
      (оглушение Рывка, Улучшенного реванша — DIMINISHING_TRIGGER_STUN) и прямые (Перехват, Оглушающий удар — DIMINISHING_CONTROL_STUN). */
@@ -506,7 +506,7 @@
     if (!(u.side === 'hero' && !u.pet && !u.dummy)) Object.keys(u.cd).forEach(function (k) { if (u.cd[k] > 0) u.cd[k] = Math.max(0, u.cd[k] - (u.pet ? 1 : 1 / ROUND_TURNS)); if (u.cd[k] < 1e-6) u.cd[k] = 0; }); /* у героя перезарядки идут по часам хода (cdTick, 130) */
     if (u.proto && u.tal && u.tal.anger > 0) gainRage(u, ARMS_PROTO.angerRage / ROUND_TURNS, 'anger');
     if (u.side === 'hero' && u.maxMana) {
-      u.mana = Math.min(u.maxMana, u.mana + manaRegenOf(u)); u.manaMark = u.mana; /* manaMark: мана в начале своего хода — потрачена ли в ход (решение 8) */
+      u.mana = Math.min(u.maxMana, u.mana + manaRegenOf(u)); /* правило пяти секунд — manaAgo (решение 8; 225, 130) */
       if (u.oom && u.mana >= u.maxMana * MANA_CFG.oomBack) u.oom = false;
     }
     const list = u.effects.slice();

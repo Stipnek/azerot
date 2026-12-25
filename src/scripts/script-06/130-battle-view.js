@@ -269,14 +269,12 @@ const SPR = {};
       return '<span class="chip' + (u.side === 'enemy' ? ' e' : '') + (i === 0 ? ' first' : '') + '" title="' + esc(u.name) + '">' + unitBadge(u) + '</span>';
     }).join('');
   }
-  function turnsWord(n) {
-    const a = n % 10, b = n % 100;
-    return n + (a === 1 && b !== 11 ? ' ход' : (a >= 2 && a <= 4 && (b < 10 || b >= 20) ? ' хода' : ' ходов'));
-  }
+  /* Ярость считается в действиях всех бойцов (160); на экране — примерные секунды: каждый живой действует раз в ход. */
+  function enrageSecs(n) { return Math.max(1, Math.round(n * B.TURN_SEC / Math.max(1, st.heroes.concat(st.pets || [], st.enemies).filter(function (u) { return u.hp > 0; }).length))); }
   function renderEnrage() {
     const el = $('enr');
     if (!st || !st.enrage || st.over) { el.textContent = ''; el.className = 'enr'; return; }
-    const n = B.enrageIn(st);
-    if (!st.enrageStacks) { el.className = 'enr' + (n <= 25 ? ' hot' : ''); el.textContent = 'Ярость врагов через ' + turnsWord(n); }
-    else { el.className = 'enr bad'; el.textContent = 'Враги в ярости: урон +' + Math.round(st.enrageStacks * st.enrage.step * 100) + '%, ещё рост через ' + turnsWord(n); }
+    const n = enrageSecs(B.enrageIn(st));
+    if (!st.enrageStacks) { el.className = 'enr' + (n <= 30 ? ' hot' : ''); el.textContent = 'Ярость врагов через ≈' + secTxt(n); }
+    else { el.className = 'enr bad'; el.textContent = 'Враги в ярости: урон +' + Math.round(st.enrageStacks * st.enrage.step * 100) + '%, ещё рост через ≈' + secTxt(n); }
   }

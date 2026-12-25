@@ -1,6 +1,6 @@
 'use strict';
 // STAT-01 Э2в, decision 5 (docs/stat-01-design-2026-12-12.md section 21): as in Classic a mage, priest or warlock has a ranged
-// auto-attack only with a wand. With a wand (6 s turn budget, owner 2026-12-13): shots fill the time of the turn not spent on spells —
+// auto-attack only with a wand. With a wand (turn budget, owner 2026-12-13): shots fill the time of the turn not spent on spells —
 // secs / wand speed shots of the wand's Classic damage (no attack power), magic, crit x1.5. Without a wand: a staff swing at close range, only on a turn without a spell. Caster companion sets carry
 // the Classic wand of the level (none before the first wand exists).
 const assert = require('node:assert/strict');
@@ -22,14 +22,14 @@ ok('caster sets carry a Classic wand; fighters and level 1 none', () => {
   assert.equal(B.companionOutfit('druid', 'balance', 30, 1).weapons.ranged, null, 'druids use no wands');
 });
 
-ok('with a wand (6 s budget, owner 2026-12-13): shots fill the free time of the turn — the whole turn without mana, the tail when the wand pays more per second', () => {
+ok('with a wand (owner 2026-12-13): shots fill the free time of the turn — the whole turn without mana, the tail when the wand pays more per second', () => {
   const wand = { weaponType: 'wand', dmg: [40, 76], speed: 2 };
-  /* no mana: the whole turn is wand time — 6 s / 2.0 s = 3 shots of Classic wand damage (no attack power) */
+  /* no mana: the whole turn is wand time — 2 s / 2.0 s = one shot of Classic wand damage (no attack power) */
   let { st, h } = fight({ weapons: { ranged: wand } }, 0); h.mana = 0; h.spiritMana = 0; h.manaGem = null; /* без самоцвета маны (Э7 маг ч. 2: Агат маны с 28) */
   let shots = [];
   for (let i = 0; i < 60 && !st.over; i++) { const ev = B.step(st); h.mana = 0; shots.push(...ev.filter(e => e.t === 'dmg' && e.src === h.id && e.auto && e.amt > 0 && !e.crit)); }
   assert.ok(shots.length > 5, 'wand shots');
-  for (const e of shots.slice(0, 4)) assert.ok(e.amt >= 3 * 40 * 0.9 && e.amt <= 3 * 76 * 1.25, 'three shots of the wand in a turn (a fire vulnerability may stack): ' + e.amt);
+  for (const e of shots.slice(0, 4)) assert.ok(e.amt >= 40 * 0.9 && e.amt <= 76 * 1.25, 'a whole shot of the wand (a fire vulnerability may stack): ' + e.amt);
   /* a wand that pays more than the spells: the mage casts, then shoots the tail and ends the turn at exactly 6 s (no debt) */
   ({ st, h } = fight({ weapons: { ranged: Object.assign({}, wand, { dmg: [4000, 4000] }) } }, 0));
   let tails = 0;

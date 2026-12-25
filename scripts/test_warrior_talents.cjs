@@ -45,7 +45,7 @@ assert.ok(triggered >= 10, 'Last Stand is pressed in hard fights: ' + triggered)
 { // the end of the effect: health loses the bonus, never below 1; a dead warrior loses nothing more
   const st = B.createBattle({ encounter: '__lst', level: 28, main: 'warrior', seed: 13, party: [{ cls: 'warrior', spec: 'prot', level: 28, main: true, talents: plain(P.line(28)) }] });
   const h = st.heroes[0], base = h.maxHp, bonus = Math.round(base * 0.3);
-  const end = hp => { h.maxHp = base + bonus; h.hp = hp; h.effects = [{ kind: 'laststand', amt: bonus, sec: 6 }]; B.effectsEnd(st, h); return [h.hp, h.maxHp, h.effects.length]; };
+  const end = hp => { h.maxHp = base + bonus; h.hp = hp; h.effects = [{ kind: 'laststand', amt: bonus, sec: B.TURN_SEC }]; B.effectsEnd(st, h); return [h.hp, h.maxHp, h.effects.length]; };
   assert.deepEqual(end(bonus + 50), [50, base, 0]);
   assert.deepEqual(end(bonus - 5), [1, base, 0]);
   assert.deepEqual(end(0), [0, base, 0]);

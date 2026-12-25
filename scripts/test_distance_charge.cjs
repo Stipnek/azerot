@@ -90,7 +90,7 @@ ok('pushback as Classic (Spell::Delayed, 6 s budget): 1.0 s, then 0.2 s less per
   assert.deepEqual([0, 1, 2, 3, 5, 6].map(n => Math.round(B.pushbackDelay(n) * 10) / 10), [0, 1, 1.8, 2.4, 3, 3.2]);
   const one = (skill, hits, cls, spec) => {
     const st = battle([{ cls, spec, level: 40, main: true }], 'daily_wf_coast', 3), h = st.heroes[0];
-    h.inTurn = true; h.clock = 0; h.pushNow = hits; B.use(st, h, skill); return h;
+    h.inTurn = true; h.clock = 0; h.pushNow = hits; try { B.use(st, h, skill); } catch (e) { if (!e.castHold) throw e; h.clock = h.casting.end; } /* a cast longer than the turn: its end */ return h;
   };
   for (const id of ['fireblast', 'cone']) { const h = one(id, 2, 'mage', 'fire'); assert.equal(h.clock, 1.5, id + ' instant: GCD only'); assert.equal(h.pushNow, 2, 'not spent by an instant'); }
   let h = one('frostbolt', 1, 'mage', 'frost'); assert.equal(h.clock, B.castSeconds(h, 'frostbolt') + 1, 'Frostbolt +1 s'); assert.equal(h.pushNow, 0);

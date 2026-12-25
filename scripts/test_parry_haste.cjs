@@ -26,8 +26,8 @@ ok('in a fight the won seconds are spent by the next white swings and make them 
     for (let seed = 1; seed <= 40; seed++) {
       const st = B.createBattle({ encounter: 'kobold_camp', level: 20, seed, main: 'warrior', party: green([{ cls: 'warrior', spec: 'prot', level: 20, race: 'human', main: true }]) }), h = st.heroes[0];
       st.enemies.forEach(e => { e.maxHp = e.hp = 1e7; }); h.maxHp = h.hp = 1e7; h.parryBase = 0;
-      for (let g = 0, turns = 0; turns < 6 && g < 200; g++) {
-        if (give) h.parryGain = { main: 3, off: 0, all: { main: 0, off: 0 } };
+      for (let g = 0, turns = 0; turns < 18 && g < 600; g++) {
+        if (give) h.parryGain = { main: B.autoSwingSec(h) / 2, off: 0, all: { main: 0, off: 0 } };
         const ev = B.step(st), auto = ev.some(x => x.t === 'auto' && x.src === h.id);
         if (auto) { turns++; if (give) assert.equal(h.parryGain.main, 0, 'spent'); }
         ev.forEach(x => { if (x.t === 'dmg' && x.src === h.id && x.auto) dmg += x.amt; });
@@ -36,6 +36,6 @@ ok('in a fight the won seconds are spent by the next white swings and make them 
     return dmg;
   };
   const k = run(true) / run(false);
-  assert.ok(k > 1.35 && k < 1.65, 'three seconds more in a six-second turn: +50%, got ' + k);
+  assert.ok(k > 1.35 && k < 1.65, 'half a swing more for each swing: +50%, got ' + k);
 });
 console.log(n + ' tests passed');

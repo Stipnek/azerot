@@ -16,7 +16,8 @@ const rank = (k, l) => C.spellRank(SP[k].ranks, l);
 const plainOf = x => JSON.parse(JSON.stringify(x));
 const snap = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-mage-talents.json'), 'utf8'));
 const pulled = st => { const t = st.heroes.find(x => x.role === 'tank'); if (t) st.enemies.forEach(e => { e.threat[t.id] = 100; }); }; /* the tank has hit them: damage dealers do not wait (120 waitsForTank) */
-const turn = (st, h) => { st.heroes.forEach(x => { x.tm = x === h ? 2000 : 0; }); st.enemies.forEach(e => { e.tm = 0; }); return B.step(st); };
+const ROUND = B.ROUND_SEC / B.TURN_SEC; /* круг 6 с — три хода по 2 с (короткие ходы, владелец 2026-12-25) */
+const turn = (st, h) => { const ev = []; for (let i = 0; i < ROUND && !st.over; i++) { [...st.heroes, ...st.enemies].forEach(x => { x.tm = x === h ? 2000 : 0; }); ev.push(...B.step(st)); } return ev; };
 
 ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
   const want = { fireball: 1, frostarmor: 1, arcint: 1, frostbolt: 4, conjurewater: 4, fireblast: 6, conjurefood: 6, missiles: 8, polymorph: 8, frostnova: 10,
@@ -226,7 +227,7 @@ ok('Counterspell — like Shield Bash and Pummel: an enemy caster (not a boss) i
   assert.ok(i >= 0, 'Counterspell cast');
   const f = o.effects.find(x => x.kind === 'silence'); assert.ok(f && f.name === 'Антимагия'); assert.ok(f.sec >= 10 - 1e-9);
   assert.ok(!('end' in ev[i]), 'instant'); assert.ok(B.OFF_GCD.includes('counterspell'), 'StartRecoveryCategory 0');
-  assert.ok(ev.slice(i + 1).some(x => x.t === 'skill' && x.src === h.id), 'the mage casts on in the same second');
+  assert.ok(ev.slice(i + 1).some(x => (x.t === 'skill' && x.src === h.id || x.t === 'cast' && x.id === h.id) && x.at === ev[i].at), 'the mage casts on in the same second');
   const s2 = battle([mage(24, { spec: 'fire' })], 3, ['murlocOracle']); s2.enemies[0].boss = true; s2.enemies[0].near = null; s2.enemies[0].approach = 2;
   assert.ok(!turn(s2, s2.heroes[0]).some(x => x.t === 'skill' && x.skill === 'counterspell'), 'not on a boss (as Shield Bash)');
 });

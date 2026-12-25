@@ -41,7 +41,8 @@ for (const [cls, spec, dmgSkills] of [['priest', 'holy', ['swp', 'holyfire', 'sm
   ok(cls + ' healer: an ally forecast below half gets healed', () => {
     const st = B.createBattle({ encounter: '__hf', level: 20, main: 'warrior', seed: 3, party: green([{ cls: 'warrior', spec: 'prot', level: 20, race: 'human' }, { cls, spec, level: 20 }]) }), [w, h] = st.heroes;
     assert.ok(toTurnOf(st, h)); w.hp = Math.round(w.maxHp * 0.3); const before = w.hp;
-    const ev = B.step(st); assert.ok(ev.some(x => x.t === 'heal' && x.src === h.id && x.tgt === w.id) || w.effects.some(f => f.kind === 'shield' && f.src === h.id), JSON.stringify(ev.filter(x => x.src === h.id)));
+    const ev = []; for (let g = 0, own = 0; g < 60 && own < 3 && !st.over && !ev.some(x => x.t === 'heal' && x.src === h.id && x.tgt === w.id) && !w.effects.some(f => f.kind === 'shield' && f.src === h.id); g++) { w.hp = before; const e = B.step(st); if (st.current === h.id) own++; ev.push(...e); } /* a heal may take a cast of several turns */
+    assert.ok(ev.some(x => x.t === 'heal' && x.src === h.id && x.tgt === w.id) || w.effects.some(f => f.kind === 'shield' && f.src === h.id), JSON.stringify(ev.filter(x => x.src === h.id)));
     assert.ok(w.hp >= before || w.effects.some(f => f.kind === 'shield'));
   });
 }

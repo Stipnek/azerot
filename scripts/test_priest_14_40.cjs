@@ -60,7 +60,7 @@ ok('Shackle Undead (20): a second undead (not a boss, not the focus) skips turns
    frequent; Greater Heal takes the big wounds, urgent or not. */
 ok('Greater Heal (40): under heavy hits it takes the big wounds — more often than Flash Heal; not before 40', () => {
   const count = (lv) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle(party(lv), lv, ['starvingDireWolf', 'starvingDireWolf', 'starvingDireWolf'], s), p = st.heroes[1];
-    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 3; /* the wolves act by Classic since Duskwood went Classic (2026-12-22): a white swing every attack time, no old burst skills — three wolves ×3 make the heavy, spread hits; ×5 two wolves gave Flash Heal the edge (urgent wounds) */ }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
+    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 5; /* the wolves act by Classic since Duskwood went Classic (2026-12-22): a white swing every attack time, no old burst skills — three wolves ×5 make the heavy, spread hits (×3 until the short turns of 2026-12-25: the priest now answers a wound every 2 s, not every 6 s, and it stays smaller); ×5 two wolves gave Flash Heal the edge (urgent wounds) */ }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
   const a = count(40), b = count(39);
   assert.ok((a.greatheal || 0) >= 5 && a.greatheal > (a.flashheal || 0), JSON.stringify(a)); assert.equal(b.greatheal || 0, 0);
 });

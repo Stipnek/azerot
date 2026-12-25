@@ -25,20 +25,22 @@ const pet = c => c === 'hunter' ? 'wolf' : c === 'warlock' ? 'voidwalker' : null
 const party = (i, lv) => green([specs[i], specs[(i + 5) % specs.length], specs[(i + 11) % specs.length]].map(([c, s], k) => ({ cls: c, spec: s, level: lv, main: !k, pet: pet(c) })));
 const battles = [];
 for (const [enc, lv] of [['daily_wf_coast', 15], ['vancleef', 19], ['dw_nightwatch', 30], ['dw_nightwatch', 60]]) for (let i = 0; i < specs.length; i++) battles.push(run({ encounter: enc, level: lv, main: specs[i][0], seed: i * 131 + lv, party: party(i, lv) }));
+B.ENCOUNTERS.__bz = { name: 'bz', place: 'bz', type: 'group', size: 2, level: 30, enemies: ['looter', 'looter', 'looter', 'looter'] }; /* four enemies held by a tank: Blizzard */
+for (let s = 1; s <= 6; s++) battles.push(run({ encounter: '__bz', level: 30, main: 'mage', seed: s, party: green([{ cls: 'mage', spec: 'frost', level: 30, main: true }, { cls: 'warrior', spec: 'prot', level: 30 }]) }));
 
 ok('every event has a battle second, a number from 0 up', () => {
   for (const { rows } of battles) for (const { e } of rows) assert.ok(typeof e.at === 'number' && Number.isFinite(e.at) && e.at >= 0, JSON.stringify(e));
 });
 
-ok('one tick of readiness is 0.6 s: a hero without haste turns every 6 s, an enemy every 6 s × 100 / speed', () => {
-  assert.equal(B.BATTLE_TICK_SEC, 0.6);
+ok('one tick of readiness is 0.2 s: a hero without haste turns every 2 s, an enemy every 2 s × 100 / speed', () => {
+  assert.equal(B.BATTLE_TICK_SEC, 0.2);
   let heroGaps = 0, foeGaps = 0;
   for (const { st, rows } of battles) {
     /* Gaps between two turns that both start at the unit's own speed (no haste, slow, Flurry or Enrage around them). */
     const turns = {}; rows.forEach(r => { if (r.e.t === 'turn') (turns[r.e.id] = turns[r.e.id] || []).push(r); });
     const gaps = (u, sec) => { const t = turns[u.id] || []; let c = 0; for (let k = 1; k < t.length; k++) { if (Math.abs(t[k].rate - 100 / u.spd) > 1e-9 || Math.abs(t[k - 1].rate - 100 / u.spd) > 1e-9) continue; near(t[k].e.at - t[k - 1].e.at, sec, u.name + ' turn gap'); c++; } return c; };
-    for (const h of st.heroes) if (!h.pet && !h.dummy && ['priest', 'mage', 'warlock', 'paladin', 'hunter'].includes(h.cls)) heroGaps += gaps(h, 6); /* warrior, rogue, druid: Flurry and haste between turns */
-    for (const e of st.enemies) if (!e.flags.enraged) foeGaps += gaps(e, 6 * 100 / e.spd);
+    for (const h of st.heroes) if (!h.pet && !h.dummy && ['priest', 'mage', 'warlock', 'paladin', 'hunter'].includes(h.cls)) heroGaps += gaps(h, B.TURN_SEC); /* warrior, rogue, druid: Flurry and haste between turns */
+    for (const e of st.enemies) if (!e.flags.enraged) foeGaps += gaps(e, B.TURN_SEC * 100 / e.spd);
   }
   assert.ok(heroGaps > 450 && foeGaps > 200, heroGaps + ' / ' + foeGaps); /* sample size; the coast fights act by Classic enemy skills since 2026-12-20 (498 hero gaps) */
 });
@@ -59,38 +61,39 @@ ok('time never goes back for one participant: its own turn and its channel ticks
 
 /* A cast ends at most its own length later than it would (pushback, Spell::Delayed, is capped at the cast time: spendTime, 130).
    The one known exception (engine, not the stamps): the paladin AI judges and puts the seal back up in one decision (227 judge + sealUp),
-   and the 6 s budget is checked before a decision, so a seal right after Judgement can start up to 1.5 s past the turn. */
+   and the turn budget is checked before a decision, so a seal right after Judgement can start up to 1.5 s past the turn. */
 /* The cast time without the effects the hero ended the fight with (Presence of Mind waiting for its spell makes the next cast instant). */
 const castOf = (h, s) => B.castSeconds(Object.assign({}, h, { effects: [] }), s);
 const SEALS = ['crusader', 'sealcrusader', 'seallight', 'sealwisdom', 'sealjustice', 'seal'];
-ok('a hero turn: every action starts inside its 6 s (but a paladin seal right after Judgement); a cast that does not fit ends in the next turn', () => {
+ok('a hero turn: every action starts inside its turn (but a paladin seal right after Judgement); a cast that does not fit ends in the next turn', () => {
   let casts = 0, acts = 0, seals = 0;
   for (const { st, rows } of battles) {
     const start = {}, rate = {}, prev = {}, last = {}, over = {};
     for (const { e, cur, acted, rate: r } of rows) {
       if (e.t === 'turn') { start[e.id] = e.at; rate[e.id] = r; prev[e.id] = null; over[e.id] = Math.max(0, (last[e.id] || 0) - e.at); }
       const who = e.chan ? e.src : acted && (e.src === cur || e.id === cur) ? cur : null; if (who) last[who] = Math.max(last[who] || 0, e.end !== undefined ? e.end : e.at);
+      if (e.t === 'cast' && e.id === cur) { casts++; const h = st.heroes.find(x => x.id === cur); assert.ok(e.end - e.at < (2 * castOf(h, e.skill)) * rate[cur] + 2e-3 && (e.end - start[cur]) / rate[cur] > B.TURN_SEC - 2e-3, h.cls + ' ' + e.skill + ' runs past its turn'); }
       if (e.t !== 'skill' || !acted || e.src !== cur) continue;
       const h = st.heroes.find(x => x.id === cur); if (!h || h.pet) continue;
       /* haste gained between turns can start a turn before the last cast or channel of the previous one ended: the stamps of this turn
          are then pushed by that overlap, time never goes back for one participant (heroSec, 125; stamps only, the fight is the same) */
       const off = (e.at - start[cur]) / rate[cur], push = over[cur] / rate[cur]; acts++;
-      if (off >= 6 - EPS && h.cls === 'paladin' && SEALS.includes(e.skill) && prev[cur] && prev[cur].skill === 'judgement' && off < 6 + 1.5 + EPS) seals++;
-      else assert.ok(off - push < 6 - EPS, h.cls + ' ' + e.skill + ' starts at ' + off + ' (pushed by ' + push + ')');
+      if (off >= B.TURN_SEC - EPS && h.cls === 'paladin' && SEALS.includes(e.skill) && prev[cur] && prev[cur].skill === 'judgement' && off < B.TURN_SEC + 1.5 + EPS) seals++;
+      else assert.ok(off - push < B.TURN_SEC - EPS, h.cls + ' ' + e.skill + ' starts at ' + off + ' (pushed by ' + push + ')');
       if (e.end !== undefined) { casts++; const end = (e.end - start[cur]) / rate[cur]; assert.ok(e.end >= e.at - EPS && end < off + 2 * castOf(h, e.skill) + 2e-3 /* the stamps are rounded to 1 ms (battleStamp, 125) */, h.cls + ' ' + e.skill + ' ends at ' + end + ' start ' + off + ' cast ' + castOf(h, e.skill) + ' rate ' + rate[cur]); }
       prev[cur] = e;
     }
   }
-  assert.ok(acts > 2000 && casts > 300 && seals < acts / 100, acts + ' / ' + casts + ' / ' + seals);
+  assert.ok(acts > 2000 && casts > 300 && seals < acts / 20, acts + ' / ' + casts + ' / ' + seals);
 });
 
 ok('a cast of X seconds: the effect comes X seconds after the start (Fireball, Frostbolt, Shadow Bolt on a dummy)', () => {
   for (const [cls, spec, skill] of [['mage', 'fire', 'fireball'], ['mage', 'frost', 'frostbolt'], ['warlock', 'destro', 'shadowbolt']]) {
     const { st, rows } = dummy(cls, spec, 30), h = st.heroes[0], X = B.castSeconds(h, skill);
     assert.ok(X >= 2, skill + ' ' + X);
-    const at = rows.findIndex(r => r.e.t === 'skill' && r.e.skill === skill), s = rows[at].e;
+    const at = rows.findIndex(r => r.e.t === 'cast' && r.e.skill === skill && !rows.slice(rows.indexOf(r) + 1).slice(0, 40).some(x => x.e.t === 'castEnd')), s = rows[at].e; /* a cast longer than the turn: its start event */
     near(s.end - s.at, X, skill + ' cast');
-    const hit = rows.slice(at + 1).find(r => r.e.t === 'dmg' && r.e.src === h.id);
+    const done = rows.findIndex((r, i) => i > at && r.e.t === 'skill' && r.e.skill === skill), hit = rows.slice(done + 1).find(r => r.e.t === 'dmg' && r.e.src === h.id && !r.e.dot);
     near(hit.e.at, s.end, skill + ' damage at the end of the cast');
   }
 });

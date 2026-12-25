@@ -20,7 +20,8 @@ const battle = (party, seed, enemies) => { Object.assign(B.ENCOUNTERS.__dr, { le
 const lineOf = (spec, level) => { const T = level >= 10 && B.specTalents.rules('druid', spec); return T ? T.line(level) : undefined; };
 const druid = (level, spec, x) => Object.assign({ cls: 'druid', spec: spec || 'balance', level, main: true, race: 'nelf', talents: lineOf(spec || 'balance', level) }, x || {});
 const mate = (cls, spec, level) => ({ cls, spec, level, race: 'human' });
-const turn = (st, h) => { [...st.heroes, ...st.enemies].forEach(x => { x.tm = x === h ? 2000 : 0; }); return B.step(st); };
+const ROUND = B.ROUND_SEC / B.TURN_SEC; /* круг 6 с — три хода по 2 с (короткие ходы, владелец 2026-12-25) */
+const turn = (st, h, prep) => { const ev = []; for (let i = 0; i < ROUND && !st.over; i++) { if (prep) prep(); [...st.heroes, ...st.enemies].forEach(x => { x.tm = x === h ? 2000 : 0; }); ev.push(...B.step(st)); } return ev; };
 const used = (ev, h) => ev.filter(e => e.t === 'skill' && (!h || e.src === h.id)).map(e => e.skill);
 const tank = (st, hp) => st.enemies.forEach(e => { e.hp = e.maxHp = hp || 1e6; });
 const rank = (k, l) => C.spellRank(SP[k].ranks, l);
@@ -165,7 +166,7 @@ ok('Feral talents: Heart of the Wild, Predatory Strikes, Thick Hide, Sharpened C
 ok('bear tank: Growl on the enemy that hits another, Challenging Roar on three; Enrage for rage, Demoralizing Roar on the attackers, Swipe on three, Maul on one', () => {
   const mk = (n, level) => { const st = battle([druid(level || 30, 'bear'), mate('priest', 'holy', level || 30)], 7, Array(n).fill('riverpawRunt')); tank(st); always(st); const h = st.heroes[0]; st.enemies.forEach(e => { e.approach = 0; e.near = h.id; e.atk = 0.01; }); return { st, h, p: st.heroes[1] }; };
   const a = mk(1); a.st.enemies[0].aggro = a.p.id; a.st.enemies[0].threat[a.p.id] = 1e6; assert.ok(used(turn(a.st, a.h), a.h).includes('roar')); assert.equal(a.st.enemies[0].aggro, a.h.id);
-  const b = mk(3); b.st.enemies.forEach(e => { e.aggro = b.p.id; }); assert.ok(used(turn(b.st, b.h), b.h).includes('challroar')); assert.ok(b.st.enemies.every(e => e.aggro === b.h.id)); assert.ok(b.h.longUsed.challroar, 'once per fight');
+  const b = mk(3); assert.ok(used(turn(b.st, b.h, () => { b.h.rage = Math.max(15, b.h.rage); /* its price */ if (!b.h.longUsed) b.st.enemies.forEach(e => { e.aggro = b.p.id; }); }), b.h).includes('challroar')); assert.ok(b.st.enemies.every(e => e.aggro === b.h.id)); assert.ok(b.h.longUsed.challroar, 'once per fight');
   const c = mk(3); melee(c.st, c.h); c.h.rage = 0; const u = used(turn(c.st, c.h), c.h); assert.ok(u.includes('bearenrage') && eff(c.h, 'ragegen') && eff(c.h, 'armorpct').amt === -0.27, 'Enrage: ' + u);
   c.h.rage = 100; const v = used(turn(c.st, c.h), c.h); assert.ok(v.includes('demoroar') || u.includes('demoroar')); const f = eff(c.st.enemies[0], 'demo'); assert.equal(f.ap, C.rankAmount(rank('demoroar', 30).ap, 30)); assert.ok(v.includes('swipe'), 'Swipe on three: ' + v);
   const d = mk(1); melee(d.st, d.h); d.h.rage = 100; d.h.cd = { demoroar: 9, feralfire: 9 }; assert.ok(used(turn(d.st, d.h), d.h).includes('maul'));

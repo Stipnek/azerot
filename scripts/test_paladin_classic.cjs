@@ -175,7 +175,7 @@ ok('Might adds attack power, Wisdom mana per 5 s, Kings 10% of every attribute; 
     const [p, w, m] = st.heroes, P = PC, snap = h => ({ hp: h.maxHp, mana: h.maxMana, ap: h.classic.ap, crit: h.crit, armor: h.armorValue, str: h.classic.stats.str, wis: h.palWisdom || 0 });
     const w0 = snap(w), m0 = snap(m);
     P.bless(st, p, w, 'bmight'); assert.equal(w.classic.ap, w0.ap + 85, 'Might rank 4 (32): +85 attack power'); assert.equal(w.maxHp, w0.hp);
-    P.bless(st, p, m, 'bwisdom'); assert.ok(Math.abs(m.palWisdom - 20 * 6 / 5 * m.manaUnit) < 1e-9, 'Wisdom rank 3 (34): 20 mana per 5 s');
+    P.bless(st, p, m, 'bwisdom'); assert.ok(Math.abs(m.palWisdom - 20 * B.classic.TURN_SECONDS / 5 * m.manaUnit) < 1e-9, 'Wisdom rank 3 (34): 20 mana per 5 s');
     P.bless(st, p, w, 'bkings'); assert.ok(Math.abs(w.classic.stats.str - w0.str * 1.1) < 1e-9); assert.ok(w.maxHp > w0.hp && w.crit > w0.crit);
     for (const h of [w, m]) for (const f of h.effects.filter(x => x.kind === 'bless')) P.unbless(h, f);
     const w1 = snap(w), m1 = snap(m); for (const k of Object.keys(w0)) { assert.ok(Math.abs(w1[k] - w0[k]) <= 1e-6, 'warrior ' + k + ' back'); assert.ok(Math.abs((m1[k] || 0) - (m0[k] || 0)) <= 1e-6, 'mage ' + k + ' back'); }

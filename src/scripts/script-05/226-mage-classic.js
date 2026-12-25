@@ -401,8 +401,8 @@
     /* Ожог: Улучшенный ожог — Уязвимость к огню до 5 слоёв на долгой цели (22959: +3% урона огнём за слой, 30 с); остаток хода короче
        Огненного шара — Ожог (1,5 с). */
     const fv = t.effects.find(function (f) { return f.kind === 'firevuln'; });
-    const shortTurn = h.castReady ? h.castReady === 'scorch' : clocked(h) && roundLeft(h) < castSeconds(h, 'fireball') - 1e-9;
-    if (fireOk && sk('scorch') && ((T.impscorch && lives && (!fv || fv.stacks < 5 || fv.sec < 6)) || (shortTurn && main && main.s === 'fireball'))) {
+    const shortTurn = clocked(h) && roundLeft(h) < castSeconds(h, 'fireball') - 1e-9;
+    if (fireOk && sk('scorch') && (h.castReady === 'scorch' || (T.impscorch && lives && (!fv || fv.stacks < 5 || fv.sec < 6)) || (shortTurn && main && main.s === 'fireball'))) {
       go('scorch'); hit('scorch', t, P.scorch.d);
       if (T.impscorch && hitOk && t.hp > 0 && st.rnd() < [0, 0.33, 0.66, 1][T.impscorch]) { const v = t.effects.find(function (f) { return f.kind === 'firevuln'; }); if (v) { v.stacks = Math.min(5, v.stacks + 1); v.sec = 30 + (t.inTurn ? t.clock || 0 : 0); } else addEffect(t, { kind: 'firevuln', amt: 0.03, stacks: 1, sec: 30, src: h.id, name: 'Уязвимость к огню', icon: SKILLS.scorch.icon }); }
       return;

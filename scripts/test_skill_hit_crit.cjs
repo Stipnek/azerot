@@ -8,6 +8,7 @@ const { green } = require('./lib_green_outfit.cjs');
 const CREATURES = require('../src/generated/classic-creatures.json');
 let n = 0; const ok = (name, f) => { B.setTestCap(60); try { f(); } finally { B.setTestCap(0); } n++; console.log('ok', name); };
 const battle = (party, enemies, level, seed) => { B.ENCOUNTERS.__hc = { name: 'hc', place: 'hc', type: 'solo', size: party.length, level, enemies }; return B.createBattle({ encounter: '__hc', level, main: party[0].cls, seed: seed * 7919 + 13, party: green(party.map((p, i) => Object.assign({ level, main: !i }, p))) }); };
+const rich = st => { const step = st; Object.defineProperty(step.heroes[0], 'rage', { get: () => 100, set: () => {} }); return step; }; /* rage never runs out: the choice of the AI, not the income */
 const run = (st, each, max) => { let g = 0; while (!st.over && g++ < (max || 400)) { const ev = B.step(st); each(ev, st); } return st; };
 const long = (st, k) => { st.enemies.forEach(e => { e.hp = e.maxHp = Math.round(e.hp * k); }); return st; };
 
@@ -35,8 +36,8 @@ ok('a skill without damage misses sometimes and then leaves nothing on the targe
 });
 ok('a blocked white blow never crits (one roll table), an unblocked one does', () => {
   let blocked = 0, crits = 0;
-  for (let s = 1; s <= 12; s++) { const st = long(battle([{ cls: 'warrior', spec: 'prot' }], ['nightbaneRunner', 'nightbaneRunner'], 30, s), 30); st.heroes[0].hp = st.heroes[0].maxHp = 1e9;
-    run(st, ev => { for (const x of ev) if (x.t === 'dmg' && x.auto && x.src[0] === 'e' && x.tgt === 'h0') { if (x.blocked) { blocked++; assert.ok(!x.crit, 'a blocked blow crits'); } else if (x.crit) crits++; } }, 160); }
+  for (let s = 1; s <= 12; s++) { const st = long(battle([{ cls: 'warrior', spec: 'prot' }], ['nightbaneRunner', 'nightbaneRunner'], 30, s), 30 * 3); st.heroes[0].hp = st.heroes[0].maxHp = 1e9;
+    run(st, ev => { for (const x of ev) if (x.t === 'dmg' && x.auto && x.src[0] === 'e' && x.tgt === 'h0') { if (x.blocked) { blocked++; assert.ok(!x.crit, 'a blocked blow crits'); } else if (x.crit) crits++; } }, 480); }
   assert.ok(blocked > 80, 'blocked ' + blocked); assert.ok(crits > 10, 'crits ' + crits);
 });
 ok('the undead do not fear: every undead of the game by its Classic data, and nobody wastes a turn on it', () => {
@@ -51,7 +52,7 @@ ok('the undead do not fear: every undead of the game by its Classic data, and no
 });
 ok('Cleave: against two free enemies instead of Heroic Strike and Slam, hits both; never next to a sheep', () => {
   let cleaves = 0, second = 0, single = 0;
-  for (let s = 1; s <= 20; s++) run(battle([{ cls: 'warrior', spec: 'arms' }, { cls: 'priest', spec: 'holy' }], ['nightbaneRunner', 'nightbaneRunner'], 24, s), (ev, st) => { ev.forEach((x, i) => { if (x.t !== 'skill' || x.src !== 'h0') return;
+  for (let s = 1; s <= 20; s++) run(rich(long(battle([{ cls: 'warrior', spec: 'arms' }, { cls: 'priest', spec: 'holy' }], ['nightbaneRunner', 'nightbaneRunner'], 24, s), 3)), (ev, st) => { ev.forEach((x, i) => { if (x.t !== 'skill' || x.src !== 'h0') return;
     if (x.skill === 'cleave') { cleaves++; if (new Set(ev.slice(i + 1).filter(y => y.t === 'dmg' && y.src === 'h0' && !y.auto && !y.dot).map(y => y.tgt)).size > 1) second++; }
     if (x.skill === 'heroicstrike' && st.enemies.filter(e => e.hp > 0).length > 1) single++; }); });
   assert.ok(cleaves >= 10, 'cleaves ' + cleaves); assert.ok(second >= cleaves * 0.8, 'both hit ' + second + ' of ' + cleaves); assert.equal(single, 0, 'Heroic Strike with two enemies');

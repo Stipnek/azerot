@@ -158,16 +158,17 @@ ok('mana: the Classic pool in units of game costs — the anchor skill costs its
   }
 });
 
-ok('spirit before a turn (decision 8): full after a turn without spending, the talent share after spending', () => {
+ok('spirit before a turn (decision 8, the five-second rule): full when nothing was spent for five seconds, the talent share before that', () => {
   const h = battle({ cls: 'priest', spec: 'holy', level: 30, race: 'human' }).heroes[0];
-  h.castRegen = 0; h.manaMark = 40; h.mana = 40;
+  h.castRegen = 0; h.manaAgo = 5 + B.TURN_SEC;
   near(B.manaRegenOf(h), h.spiritMana, 'no spending: full spirit mana');
-  h.mana = 30;
+  h.manaAgo = 5 + B.TURN_SEC / 2; near(B.manaRegenOf(h), h.spiritMana / 2, 'the five seconds ended in the middle of the turn');
+  h.manaAgo = 5;
   near(B.manaRegenOf(h), 0, 'spent: nothing without talents');
   h.castRegen = 0.15;
   near(B.manaRegenOf(h), h.spiritMana * 0.15, 'Meditation 3/3: 15% while casting');
   const core = fs.readFileSync(path.join(ROOT, 'src/scripts/script-05/120-battle-core.js'), 'utf8');
-  assert.ok(/u\.mana = Math\.min\(u\.maxMana, u\.mana \+ manaRegenOf\(u\)\); u\.manaMark = u\.mana;/.test(core), 'the turn start marks the mana the turn begins with');
+  assert.ok(/u\.mana = Math\.min\(u\.maxMana, u\.mana \+ manaRegenOf\(u\)\);/.test(core), 'the turn start brings it');
 });
 
 ok('spell power coefficients (Classic 1.12): cast/3.5, duration/15, hybrids split, area a third, below 20 a penalty', () => {

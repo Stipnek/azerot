@@ -23,7 +23,7 @@
   Object.keys(PETS).forEach(function (k) { PETS[k].level = CLASSIC.petSummonLevel(k); });
   function petCd(skill) { const r = CLASSIC.petSpellRank(skill, CLASSIC.MAX_LEVEL); return Math.ceil(r.cd / CLASSIC.TURN_SECONDS); } /* перезарядка у всех рангов одна */
   Object.assign(SKILLS, {
-    pfireball: { name: 'Огненная стрела', icon: '🔥', cd: petCd('pfireball'), text: 'Огонь: урон ранга Classic, каст 2 с — до 3 за ход, пока есть мана' },
+    pfireball: { name: 'Огненная стрела', icon: '🔥', cd: petCd('pfireball'), text: 'Огонь: урон ранга Classic, каст 2 с, пока есть мана' },
     pfireshield: { name: 'Огненный щит', icon: '🛡️', cd: petCd('pfireshield'), text: 'На хозяине 3 мин: каждый удар ближнего боя по нему наносит ударившему урон огнём ранга (с 14 ур.)' },
     ptorment: { name: 'Мучение', icon: '😡', cd: petCd('ptorment'), text: 'Угроза ранга Classic по врагу, что бьёт не танка; без урона (с 10 ур.)' },
     psuffering: { name: 'Страдание', icon: '😖', cd: petCd('psuffering'), text: 'Угроза ранга Classic по всем врагам, что бьют не танка; без урона (с 24 ур.)' },
@@ -49,7 +49,7 @@
   };
   Object.assign(SKILLS, {
     r_emfh: { name: 'Каждый за себя', icon: '🛡️', cd: 10, text: 'Снимает все эффекты замедления движения и все эффекты, вызывающие потерю контроля над персонажем.' },
-    r_stoneform: { name: 'Каменная форма', icon: '🗿', cd: 8, text: 'Снимает кровотечения и яды, +10% к броне на 3 хода' },
+    r_stoneform: { name: 'Каменная форма', icon: '🗿', cd: 8, text: 'Снимает кровотечения и яды, +10% к броне на 8 с' },
     r_escape: { name: 'Мастер побега', icon: '🪢', cd: 6, text: 'Снимает замедление и обездвиживание' },
     r_meld: { name: 'Слияние с тенью', icon: '👤', cd: 2, text: 'Начинает бой незаметным: до первого действия враги выбирают других' },
   });

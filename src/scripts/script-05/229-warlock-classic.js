@@ -357,8 +357,8 @@
     const sum = pet && !petUp ? WARLOCK_CLASSIC.summon[pet.spec] : null; /* после жертвы до боя демона нет — не призывает */
     /* Господство Скверны — один быстрый призыв (владелец 2026-12-18): раз за бой, в подземелье — раз за заход (felDomUsed в carry, 180;
        отдых обновляет, как «Ни шагу назад»); остальные призывы — полный каст. */
-    if (sum) {
-      if (has('feldom') && !h.cd.feldom && !h.felDomUsed && !h.felDomNow) { use(st, h, 'feldom'); h.felDomNow = true; h.felDomUsed = true; }
+    if (sum && !castElse(h, sum)) { /* дочитывает начатое — призыв после */
+      if (has('feldom') && !h.cd.feldom && !h.felDomUsed && !h.felDomNow && !h.castReady) { use(st, h, 'feldom'); h.felDomNow = true; h.felDomUsed = true; }
       const c = warlockManaCost(h, sum);
       if (!(c && h.maxMana && h.mana < c)) { go(sum); h.felDomNow = false; warlockSummoned(st, h, pet); return; }
       if (lifeTap()) return; /* маны на призыв мало — Жизнеотвод, пока здоровья больше половины */

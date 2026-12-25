@@ -17,7 +17,8 @@ B.ENCOUNTERS.__rg = { name: 'rg', place: 'rg', type: 'solo', size: 1, level: 20,
 const battle = (party, seed, enemies) => { Object.assign(B.ENCOUNTERS.__rg, { level: party[0].level, size: party.length, enemies: enemies || ['riverpawRunt'] }); return B.createBattle({ encounter: '__rg', level: party[0].level, main: party[0].cls, seed: seed || 1, party }); };
 const rogue = (level, x) => Object.assign({ cls: 'rogue', spec: 'combat', level, main: true, race: 'human', weapons: { main: dagger, off: dagger } }, x || {});
 const mate = (cls, spec, level) => ({ cls, spec, level, race: 'human' });
-const turn = (st, h) => { [...st.heroes, ...st.enemies].forEach(x => { x.tm = x === h ? 2000 : 0; }); return B.step(st); };
+const ROUND = B.ROUND_SEC / B.TURN_SEC; /* круг 6 с — три хода по 2 с (короткие ходы, владелец 2026-12-25) */
+const turn = (st, h, prep) => { const ev = []; for (let i = 0; i < ROUND && !st.over; i++) { if (prep) prep(); [...st.heroes, ...st.enemies].forEach(x => { x.tm = x === h ? 2000 : 0; }); ev.push(...B.step(st)); } return ev; };
 const unhide = h => { h.effects = h.effects.filter(f => f.kind !== 'hidden'); };
 const used = ev => ev.filter(e => e.t === 'skill').map(e => e.skill);
 const tank = (st, hp) => st.enemies.forEach(e => { e.hp = e.maxHp = hp || 1e6; });
@@ -84,7 +85,7 @@ ok('display mark: a blow from stealth or at the back carries `back` (enemy id), 
   const marks = ev => ev.filter(e => (e.t === 'skill' || e.t === 'auto') && e.src === 'h0').map(e => e.back || '');
   const st = battle([rogue(20)]), h = st.heroes[0], e = st.enemies[0]; tank(st); st.rnd = () => 0.5; e.aggro = h.id;
   const first = marks(turn(st, h)); assert.equal(first[0], e.id, 'from stealth'); e.effects = []; e.aggro = h.id; h.skills = ['sinister'];
-  assert.ok(marks(turn(st, h)).every(x => !x), 'in the face'); e.aggro = 'h1'; const m = marks(turn(st, h)); assert.ok(m.length > 1 && m.every(x => x === e.id), 'he hits another: ' + m);
+  assert.ok(marks(turn(st, h)).every(x => !x), 'in the face'); const m = marks(turn(st, h, () => { e.aggro = 'h1'; })); assert.ok(m.length > 1 && m.every(x => x === e.id), 'he hits another: ' + m);
 });
 
 ok('poison choice: any trained poison on each weapon, none, or the default while the pick is not open yet; the hero tab shows the pick', () => {
@@ -105,7 +106,7 @@ ok('travel in stealth: speed by the rank and Camouflage; Pick Pocket by the MaNG
 
 ok('dagger abilities need a dagger: a sword rogue never uses Backstab or Ambush', () => {
   const st = battle([rogue(24, { weapons: { main: sword, off: dagger } }), mate('warrior', 'prot', 24)]); tank(st); st.heroes.forEach(x => { x.hp = x.maxHp = 1e6; });
-  const seen = []; for (let i = 0; i < 60; i++) B.step(st).forEach(e => { if (e.t === 'skill' && e.src === 'h0') seen.push(e.skill); });
+  const seen = []; for (let i = 0; i < 60 * ROUND; i++) B.step(st).forEach(e => { if (e.t === 'skill' && e.src === 'h0') seen.push(e.skill); });
   assert.ok(seen.length > 15 && !seen.includes('backstab') && !seen.includes('ambush'), seen.join());
 });
 
@@ -150,7 +151,7 @@ ok('Evasion: once in a fight, in a dungeon once a run; Preparation returns it', 
   const st = battle([rogue(20)]), h = st.heroes[0]; tank(st); unhide(h); let k = 0;
   for (let i = 0; i < 20; i++) { h.hp = Math.round(h.maxHp * 0.3); st.enemies[0].aggro = h.id; k += used(turn(st, h)).filter(s => s === 'evasion').length; } assert.equal(k, 1); assert.equal(h.longUsed.evasion, true);
   const p = battle([rogue(30, { spec: 'subt', talents: B.specTalents.rules('rogue', 'subt').line(30) })]), s = p.heroes[0]; tank(p); unhide(s); assert.ok(s.skills.includes('preparation')); const u = [];
-  for (let i = 0; i < 12; i++) { s.hp = Math.round(s.maxHp * 0.3); p.enemies[0].aggro = s.id; u.push(...used(turn(p, s))); } assert.equal(u.filter(x => x === 'evasion').length, 2); assert.equal(u.filter(x => x === 'preparation').length, 1);
+  for (let i = 0; i < 12; i++) { s.hp = Math.round(s.maxHp * 0.3); p.enemies[0].aggro = s.id; p.enemies[0].effects = []; /* the enemy never acts here: a stun on it would never end */ u.push(...used(turn(p, s))); } assert.equal(u.filter(x => x === 'evasion').length, 2); assert.equal(u.filter(x => x === 'preparation').length, 1);
 });
 
 ok('Vanish and Feint only in a party: threat dropped and the next blow from stealth again; Feint when there is a tank', () => {

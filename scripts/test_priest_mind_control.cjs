@@ -18,7 +18,7 @@ ok('learned at 30 by all three specs', () => {
     assert.ok(solo(30, ['looter'], 1, spec).heroes[0].skills.includes('mindcontrol'));
   }
 });
-ok('the controlled enemy hits only its own side, the party never hits it, the priest skips its turns while holding (at most 4)', () => {
+ok('the controlled enemy hits only its own side, the party never hits it, the priest skips its turns while holding (at most 24 s: 12 turns)', () => {
   let casts = 0, mcHits = 0, wins = 0;
   for (let s = 1; s <= 12; s++) {
     const st = solo(30, ['looter', 'looter'], s), p = st.heroes[0]; let g = 0, run = 0;
@@ -35,7 +35,7 @@ ok('the controlled enemy hits only its own side, the party never hits it, the pr
         if (held && stillHeld && !(recast > i) && x.t === 'dmg' && x.tgt === held.id && x.amt > 0) assert.equal(st.enemies.some(e => e.id === x.src), true, 'only enemies hit the controlled one');
         if (held && stillHeld && x.t === 'dmg' && x.src === held.id && x.amt > 0) { mcHits++; /* control may wear off at the start of its own turn */ assert.ok(st.enemies.some(e => e.id === x.tgt), 'it hits its own side'); }
       }
-      if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && !x.hot && !x.dot && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); /* a tick of an earlier Renew or DoT is not an action */ assert.ok(run <= 4, 'held ' + run); }
+      if (ev.some(x => x.t === 'eskill' && x.id === 'mc' && x.src === p.id)) { run++; assert.ok(!ev.some(x => x.src === p.id && !x.hot && !x.dot && (x.t === 'skill' || x.t === 'dmg' || x.t === 'heal')), 'the priest does not act while holding'); /* a tick of an earlier Renew or DoT is not an action */ assert.ok(run <= 12, 'held ' + run); }
       else if (ev.some(x => x.t === 'turn' && x.id === p.id)) run = 0;
     }
     if (st.result === 'win') wins++;
@@ -117,7 +117,7 @@ ok('the enemies it hurt fight it, not the party, with their abilities; after the
     const st = hardFight(['nightbaneRunner', 'nightbaneWeaver', 'nightbaneWeaver'], s); let g = 0, was = null;
     while (!st.over && g++ < 4000) {
       const e = st.enemies.find(charmed), hurt = e ? st.enemies.filter(x => x.hp > 0 && x.mcAgg === e.id).map(x => x.id) : [], ev = B.step(st);
-      if (e && charmed(e) && e.hp > 0) for (const x of ev) if (hurt.includes(x.src) && x.t === 'dmg' && !x.dot && x.amt > 0) { seen++; assert.equal(x.tgt, e.id, 'a rival leaves the controlled one'); if (!x.auto) skills++; }
+      if (e && charmed(e) && e.hp > 0) for (const x of ev) if (hurt.includes(x.src) && x.t === 'dmg' && !x.dot && x.amt > 0 && !ev.some(y => y.t === 'eskill' && y.held && y.src === x.src) /* a cast begun before keeps its target */) { seen++; assert.equal(x.tgt, e.id, 'a rival leaves the controlled one'); if (!x.auto) skills++; }
       if (was && !charmed(was) && was.hp > 0) for (const x of ev) if (x.t === 'dmg' && !x.dot && x.tgt === was.id && x.src[0] === 'e' && x.src !== was.id) assert.fail('hit by its own side after the control');
       if (was && !charmed(was)) { back += st.enemies.every(x => !x.mcAgg) ? 1 : 0; was = null; } if (e && charmed(e)) was = e;
     }
@@ -136,8 +136,8 @@ ok('it leaves the sheep alone; with only sheep left nobody is taken', () => {
   assert.ok(polys > 0); assert.equal(hits, 0);
 });
 ok('under control its white hits come 25% slower (Classic)', () => { const e = taken(hardFight(['nightbaneRunner', 'nightbaneRunner', 'nightbaneRunner'], 1)); assert.equal(e.effects.find(f => f.kind === 'mc').swingSlow, 0.25); });
-ok('the icon shows how many turns the priest still holds', () => {
-  const st = hardFight(['nightbaneRunner', 'nightbaneRunner', 'nightbaneRunner'], 1), e = taken(st), f = e.effects.find(x => x.kind === 'mc'); let g = 0; assert.equal(B.effTimeText(f), '4');
-  while (!st.over && g++ < 200 && charmed(e)) { const ev = B.step(st), p = st.heroes.find(h => h.id === f.src); if (charmed(e) && ev.some(x => x.t === 'eskill' && x.id === 'mc')) assert.equal(B.effTimeText(f), p.mcTurns < 4 ? String(4 - p.mcTurns) : ''); }
+ok('the icon shows how many seconds the priest still holds', () => {
+  const st = hardFight(['nightbaneRunner', 'nightbaneRunner', 'nightbaneRunner'], 1), e = taken(st), f = e.effects.find(x => x.kind === 'mc'); let g = 0; assert.equal(B.effTimeText(f), '24\u00a0с');
+  while (!st.over && g++ < 200 && charmed(e)) { const ev = B.step(st), p = st.heroes.find(h => h.id === f.src); if (charmed(e) && ev.some(x => x.t === 'eskill' && x.id === 'mc')) assert.equal(B.effTimeText(f), p.mcTurns < 12 ? 24 - 2 * p.mcTurns + '\u00a0с' : ''); }
 });
 console.log('priest mind control passed:', n);

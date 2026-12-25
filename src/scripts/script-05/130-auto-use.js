@@ -111,7 +111,7 @@
     if (h.chan) chanHits(st, h); h.clock = h.debt || 0; h.debt = 0; h.inTurn = true; h.turnStep = 0; h.turnNo = (h.turnNo || 0) + 1; h.swingAt = h.swingAt || 0;
     const sc = stunCover(h) * TURN_SEC;
     if (sc > 1e-9 && sc < TURN_SEC - 1e-9) { h.clock = Math.max(h.clock, sc); h.swingAt = Math.max(h.swingAt, sc); log(st, h.name + ': оглушение отнимает ' + Math.round(sc * 10) / 10 + ' с хода', 'info'); }
-    h.effAt = h.clock; if (h.chan) chanRun(st, h, Math.min(TURN_SEC, h.clock));
+    h.effAt = Math.min(h.clock, TURN_SEC); /* канал длиннее хода: секунда боя не забегает за этот ход (125) */ if (h.chan) chanRun(st, h, Math.min(TURN_SEC, h.clock));
     castRun(st, h);
   }
   /* Конец хода: свободное время уходит на перезарядки, лишнее — в долг. */
@@ -275,8 +275,8 @@
   /* Текст автоатаки для окна умений и карточки боя (один источник, правило 11). */
   function autoAttackText(cls, spec, a) {
     const caster = ['mage', 'priest', 'warlock'].indexOf(cls) !== -1 || (cls === 'druid' && !druidBeast(cls, spec));
-    if (caster) return 'В свободное от заклинаний время хода (6 с): с жезлом — выстрелы жезлом, по одному на скорость жезла; без жезла — удар посохом вблизи.';
-    return (cls === 'hunter' ? 'Выстрелы всё время хода (6 с), по одному на скорость оружия' : 'Белые удары всё время хода (6 с), по одному на скорость оружия') + (a && a.hits > 1 ? ', в ' + a.hits + ' удара' : '') + '; мгновенные умения их не останавливают, заклинание со временем произнесения — останавливает.';
+    if (caster) return 'В свободное от заклинаний время: с жезлом — выстрелы жезлом, по одному на скорость жезла; без жезла — удар посохом вблизи.';
+    return (cls === 'hunter' ? 'Выстрелы всё время боя, по одному на скорость оружия' : 'Белые удары всё время боя, по одному на скорость оружия') + (a && a.hits > 1 ? ', в ' + a.hits + ' удара' : '') + '; мгновенные умения их не останавливают, заклинание со временем произнесения — останавливает.';
   }
   function casterTurn(st, u) {
     const hidden = u.effects.some(function (f) { return f.kind === 'hidden'; });

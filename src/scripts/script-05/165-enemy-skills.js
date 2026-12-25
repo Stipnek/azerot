@@ -64,14 +64,14 @@
     return { min: Math.trunc(p.min * k), max: Math.trunc(p.max * k) };
   }
   function foeAmount(st, e, sp, x) { const p = foePoints(e, sp, x); return p.max > p.min ? p.min + Math.floor(st.rnd() * (p.max - p.min + 1)) : p.min; }
-  /* Начало хода врага Classic (step, 170): его следующие 6 с; бегство прошлого хода кончается. */
+  /* Начало хода врага Classic (step, 170): его следующие TURN_SECONDS секунд; каст сбивают оглушение и немота; бегство длится круг (ROUND_TURNS ходов). */
   function foeTurnBegin(st, e) {
     const f = e.foe; f.t += CLASSIC.TURN_SECONDS; f.turns++;
     if (f.cast && (stunCover(e) > 0 || stunned(e) || foeSpell(f.cast.k.spell).school !== 'phys' && e.effects.some(function (x) { return x.kind === 'silence'; }))) { log(st, e.name + ': «' + (foeSpell(f.cast.k.spell).nameRu || foeSpell(f.cast.k.spell).name) + '» прервано', 'good'); emit(st, { t: 'castEnd', id: e.id, cut: true }); f.cast = null; } /* каст длится несколько ходов: оглушение и немота его сбивают */
     if (f.flee === 'running' && f.turns - f.fledAt >= ROUND_TURNS) foeReturn(st, e);
   }
-  /* Ход врага Classic (enemyAct, 160): с секунды, когда кончилось оглушение, до конца хода — проверки списка и EventAI, удары. Каст, начатый
-     до конца хода, доигрывается в этом ходу, как у героя (130): его секунды сверх 6 с — долг следующего хода (debt). */
+  /* Ход врага Classic (enemyAct, 160): с секунды, когда кончилось оглушение, до конца хода — проверки списка и EventAI, удары. Каст длиннее
+     хода идёт через ходы остальных, как у героя (130), и его можно прервать. */
   function foeTurn(st, e) {
     const f = e.foe, T = CLASSIC.TURN_SECONDS, from = e.turnFrac !== undefined ? (1 - e.turnFrac) * T : 0;
     if (f.flee === 'running' || foeFlee(st, e)) return;
@@ -246,20 +246,19 @@
     if (k.flags.indexOf('auraNotPresent') !== -1 && foeHasAura(t, k.spell)) return false;
     if (k.flags.indexOf('targetCasting') !== -1 && !foeTargetCasting(t)) return false;
     if (sp.nextSwing) { if (e.foe.queued) return false; e.foe.queued = k; return true; }
-    foePay(e, sp, now);
-    if (sp.cast > 0) {
+    if (sp.cast > 0) { /* цена — в конце каста (Spell::cast, TakePower): прерванный каст маны не стоит */
       e.foe.cast = { k: k, tgt: t.id, end: now + sp.cast * (1 + castSlow(e)) }; /* castSlow — Дурманящий яд разбойника (224) */
       emit(st, { t: 'eskill', src: e.id, id: 'cs' + k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), end: Math.round((st.secHold + sp.cast * (1 + castSlow(e)) * (e.secRate || 1)) * 1000) / 1000 });
       return true;
     }
-    foeCast(st, e, k, s, t);
+    foePay(e, sp, now); foeCast(st, e, k, s, t);
     return true;
   }
   function foeCastEnd(st, e) {
-    const c = e.foe.cast, sp = foeSpell(c.k.spell); e.foe.cast = null;
+    const c = e.foe.cast, sp = foeSpell(c.k.spell); e.foe.cast = null; foePay(e, sp, e.foe.now);
     emit(st, { t: 'eskill', src: e.id, id: 'cs' + c.k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), held: true });
     const t = byId(st, c.tgt), to = t && t.hp > 0 ? t : foeTarget(st, e, c.k, sp);
-    foeLand(st, e, sp, to, c.k.spell);
+    if (to || sp.lands !== 'target') foeLand(st, e, sp, to, c.k.spell);
   }
   function foeIcon(sp) { if (sp.school !== 'phys' && FOE_SCHOOL_ICONS[sp.school] && sp.effects.some(function (y) { return y.type === 'damage'; })) return FOE_SCHOOL_ICONS[sp.school]; const x = sp.effects.find(function (y) { return FOE_ICONS[y.type]; }); return x ? FOE_ICONS[x.type] : '✨'; }
   /* Мгновенное умение: событие eskill в секунду хода, затем эффекты. */

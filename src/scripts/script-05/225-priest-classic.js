@@ -123,10 +123,10 @@
     h.mcHold = e.id; h.mcTurns = 0;
   }
   /* Тяжёлый ли бой (владелец 2026-12-23: контроль не должен затягивать лёгкий бой): сколько ходов отряду убивать врагов, делить на то, сколько
-     ходов врагам убивать отряд. От hard контроль спасает отряд, ниже — только тянет время (замеры — docs/evidence/battle-fixes-2026-12-23.md). */
+     ходов врагам убивать отряд (урон врага хранится за ход, героя — за круг в 6 с). От hard контроль спасает отряд, ниже — только тянет время (замеры — docs/evidence/battle-fixes-2026-12-23.md). */
   function fightHardness(st) {
     const hs = alive(st.heroes).filter(function (x) { return !x.dummy; }), foes = alive(st.enemies), sum = function (l, k) { return l.reduce(function (a, x) { return a + (x[k] || 0); }, 0); };
-    return sum(foes, 'hp') * sum(foes, 'atk') / Math.max(1, sum(hs, 'atk') * sum(hs, 'hp'));
+    return sum(foes, 'hp') * sum(foes, 'atk') * ROUND_TURNS / Math.max(1, sum(hs, 'atk') * sum(hs, 'hp'));
   }
   function mcRelease(st, h, why) {
     const e = h.mcHold ? byId(st, h.mcHold) : null; h.mcHold = null; h.mcTurns = 0;
@@ -297,7 +297,7 @@
     /* Контроль над разумом (владелец 2026-12-10: «может работать, если имеет смысл»): самый полезный гуманоид (charmWorth; не босс, не выше уровня жреца).
        Врагов двое — они дерутся между собой; больше — только если остальных держит отряд и на жреца никто не идёт (иначе третий бьёт жреца,
        лучше разбираться самому). ХП жреца от 50%, лекарю по прогнозу лечить некого. Один подконтрольный на отряд и только в тяжёлом бою (fightHardness). */
-    const mcC = foes.length >= 2 && foes.length <= 3 && !foes.some(function (e) { return hasEff(e, 'mc'); }) && fightHardness(st) >= MIND_CONTROL.hard && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e) && charmFoes(st, e).length > 0 /* остальные — овцы: драться подконтрольному не с кем */; }).sort(function (a, b) { return charmWorth(b) - charmWorth(a) || b.atk - a.atk; })[0] : null;
+    const mcC = foes.length >= 2 && foes.length <= 3 && !foes.some(function (e) { return hasEff(e, 'mc'); }) && (h.castReady === 'mindcontrol' || fightHardness(st) >= MIND_CONTROL.hard && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length)) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e) && charmFoes(st, e).length > 0 /* остальные — овцы: драться подконтрольному не с кем */; }).sort(function (a, b) { return charmWorth(b) - charmWorth(a) || b.atk - a.atk; })[0] : null;
     const mcT = mcC && (foes.length === 2 || foes.every(function (e) { return e === mcC || (e.aggro && e.aggro !== h.id); })) ? mcC : null;
     if (mcT && (!h.prep || h.prep.mc !== false) /* выключатель игрока */ && sk('mindcontrol')) { go('mindcontrol'); if (!lands('mindcontrol', mcT)) return finish(); charmStart(st, h, mcT); emit(st, { t: 'debuff', tgt: mcT.id }); log(st, h.name + ': «Контроль над разумом» — ' + mcT.name + ' дерётся за отряд', 'skill'); return finish(); }
     /* Сковывание нежити (20): вторая нежить (не босс, не цель отряда, без ДоТов героев — Х26, heroDotted 130) — до 3 ходов в оковах; урон их снимает,

@@ -1,5 +1,6 @@
 'use strict';
-// STAT-01 turn budget (owner 2026-12-13, docs/stat-01-design-2026-12-12.md section 23): a hero turn is 6 s of Classic time.
+// STAT-01 turn budget (owner 2026-12-13, docs/stat-01-design-2026-12-12.md section 23) on short turns (owner 2026-12-25): a hero turn is 2 s of Classic time, three turns are a round of 6 s.
+// A cast that does not fit goes on through the next turns (B.casting).
 // A spell costs its Classic cast time, an instant the 1.5 s global cooldown (1 s for energy skills); Heroic Strike, Cleave, Maul and
 // Raptor Strike wait for the next swing and spend no time; Classic cooldowns run on the turn clock in seconds; energy +20 per 2 s,
 // rage by the Classic 1.12 formula (MaNGOS Zero Player::RewardRage); all heroes act at speed 100; no free healer heal; DoT classes
@@ -23,17 +24,17 @@ ok('time of an action: Classic cast time, 1.5 s GCD for an instant, 1 s for ener
   assert.equal(B.actionSeconds(hero('priest', 'disc', 30).h, 'innerfocus'), 0, 'Inner Focus is off the GCD');
 });
 
-ok('cooldowns on the turn clock: Fire Blast (8 s) used at 0 s is ready 2 s into the next turn; talent cuts are Classic seconds', () => {
+ok('cooldowns on the turn clock: Fire Blast (8 s) used at 0 s is ready 8 s later; talent cuts are Classic seconds', () => {
   const { st, h } = hero('mage', 'fire', 30);
   h.inTurn = true; h.clock = 0; h.cd = {}; h.mana = h.maxMana;
   assert.notEqual(B.use(st, h, 'fireblast'), false);
-  near(h.clock, 1.5, 'clock after an instant'); near(h.cd.fireblast * 6, 6.5, 'cooldown left after the GCD');
-  near(B.cdTurns(h, 'fireblast'), 8 / 6, 'Classic 8 s in turns');
-  B.cdCut(h, 'fireblast', 2); near(h.cd.fireblast * 6, 4.5, 'a 2 s cut');
+  near(h.clock, 1.5, 'clock after an instant'); near(h.cd.fireblast * B.TURN_SEC, 6.5, 'cooldown left after the GCD');
+  near(B.cdTurns(h, 'fireblast'), 8 / B.TURN_SEC, 'Classic 8 s in turns');
+  B.cdCut(h, 'fireblast', 2); near(h.cd.fireblast * B.TURN_SEC, 4.5, 'a 2 s cut');
 });
 
-ok('energy 20 per 2 s = 60 a turn; rage by the Classic formula (7.5 x damage / conversion dealt, 2.5 x taken, Berserker Rage x1.3)', () => {
-  assert.equal(B.ENERGY_CFG.regen, 60);
+ok('energy 20 per 2 s = 20 a turn; rage by the Classic formula (7.5 x damage / conversion dealt, 2.5 x taken, Berserker Rage x1.3)', () => {
+  assert.equal(B.ENERGY_CFG.regen, 20 * B.TURN_SEC / 2);
   assert.equal(B.RAGE_CFG.autoFactor, 7.5); assert.equal(B.RAGE_CFG.takenFactor, 2.5); assert.equal(B.RAGE_CFG.berserkTaken, 1.3);
   near(B.rageConversion(60), 0.0091107836 * 3600 + 3.225598133 * 60 + 4.2652911, 'conversion at 60');
 });
@@ -58,9 +59,12 @@ ok('a caster fits several spells in a turn and carries an overrun into the next 
 
 ok('Heroic Strike waits for the next swing: the warrior still has time for an instant in the same turn', () => {
   const { st, h } = hero('warrior', 'arms', 20);
-  h.inTurn = true; h.clock = 0; h.cd = {}; h.rage = 100;
-  B.use(st, h, 'heroicstrike'); near(h.clock, 0, 'no time spent');
-  assert.ok(h.cd.heroicstrike > 0, 'ready again on the next swing');
+  h.inTurn = true; h.clock = 0; h.cd = {}; h.rage = 100; h.swingNow = true; /* the moment of the swing */
+  B.use(st, h, 'heroicstrike'); h.swingNow = false; near(h.clock, 0, 'no time spent');
+  B.ENCOUNTERS.__one = { name: 'one', place: 'test', type: 'solo', size: 1, level: 20, enemies: ['skeletalHorror'] };
+  const sw = hero('warrior', 'arms', 20, '__one'), every = B.autoSwingSec(sw.h); sw.h.maxHp = sw.h.hp = 1e7; sw.h.parryBase = 0; /* a parry hastens the swing */ let last = -1, strikes = 0;
+  for (let i = 0; i < 200; i++) { sw.h.rage = 100; const ev = B.step(sw.st), hs = ev.filter(e => e.t === 'skill' && e.skill === 'heroicstrike'), au = ev.filter(e => e.t === 'auto' && e.src === sw.h.id); strikes += hs.length; for (const e of hs) { assert.ok(!au.some(a => Math.abs(a.at - e.at) < 1e-3), 'instead of the white blow, not with it'); last = e.at; } }
+  assert.ok(strikes > 10 && strikes <= last / every + 1, 'once a swing: ' + strikes + ' in ' + last + ' s');
 });
 
 ok('multi-DoT: a warlock puts Corruption on a second enemy that lives long enough, a healer only on the party target', () => {
@@ -91,7 +95,7 @@ ok('the interface reads the cooldown the fight counts (skillCooldown = cdTurns):
   new (require('vm').Script)(ui, { filename: 'script-06' }); /* the interface script still parses */
 });
 
-ok('a hero waits within the turn for a cooldown that comes off before 6 s (owner card А) and then uses it', () => {
+ok('a hero waits within the turn for a cooldown that comes off before its end (owner card А) and then uses it', () => {
   B.ENCOUNTERS.__wait = { name: 'wait', place: 'test', type: 'solo', size: 1, level: 20, enemies: ['skeletalHorror'] }; /* a melee foe: no root */
   const { st, h } = hero('rogue', 'combat', 20, '__wait');
   h.skills = ['sinister']; h.effects = h.effects.filter(f => f.kind !== 'hidden'); /* only the ability on cooldown, already out of stealth (rogue 1.12) */
@@ -101,13 +105,13 @@ ok('a hero waits within the turn for a cooldown that comes off before 6 s (owner
     const ev = B.step(st); if (!ev.some(e => e.t === 'turn' && e.id === h.id)) continue;
     seen = true;
     assert.ok(ev.some(e => e.t === 'skill' && e.src === h.id && e.skill === 'sinister'), 'Sinister Strike used in the same turn');
-    near(h.stats.waitSec - w, 3, 'waited 3 s');
+    near(h.stats.waitSec - w, 1, 'waited 1 s: half a turn');
   }
   assert.ok(seen, 'the rogue had a turn');
-  h.inTurn = true; h.clock = 5; h.cd = { sinister: 0.5 };
+  h.inTurn = true; h.clock = B.TURN_SEC - 0.5; h.cd = { sinister: 0.5 };
   assert.equal(B.cdWait(h), 0, 'no wait past the end of the turn');
-  h.clock = 0; h.energy = 10; h.energyT = 0; h.wantEnergy = 45; assert.equal(B.cdWait(h), 4, 'without the energy — until the tick that brings it (+20 every 2 s, rogue 1.12)');
-  h.clock = 3; assert.equal(B.cdWait(h), 0, 'not past the end of the turn');
+  h.clock = 0; h.energy = 30; h.energyT = 1; h.wantEnergy = 45; assert.equal(B.cdWait(h), 1, 'without the energy — until the tick that brings it (+20 every 2 s, rogue 1.12)');
+  h.energy = 10; assert.equal(B.cdWait(h), 0, 'not past the end of the turn');
 });
 
 ok('paladin blessings at the start of a fight take no turn time (owner card Б): white swings and the turn stay', () => {
@@ -118,7 +122,8 @@ ok('paladin blessings at the start of a fight take no turn time (owner card Б):
   for (let i = 0; i < 20; i++) { ev = B.step(st); if (ev.some(e => e.t === 'turn' && e.id === p.id)) break; }
   assert.ok(ev.some(e => e.t === 'skill' && e.src === p.id && /^b(might|wisdom|kings|salv|light|sanct)$/.test(e.skill)), 'blessings on the first turn');
   assert.ok(ev.some(e => e.t === 'auto' && e.src === p.id), 'white swings in the same turn');
-  assert.ok((p.actSec || 0) < 6 && !(p.debt > 0), 'no debt from blessings: ' + p.actSec + ' s, debt ' + p.debt);
+  const own = ev.filter(e => e.t === 'skill' && e.src === p.id && !/^b(might|wisdom|kings|salv|light|sanct)$/.test(e.skill)).length;
+  assert.ok((p.actSec || 0) <= own * 1.5 + 1e-9, 'the time went to the other spells: ' + p.actSec + ' s for ' + own);
 });
 
 ok('bear tank (druid 1.12, 221): no Healing Touch with a healer in the party (stays in bear form), solo it leaves the form to heal; Maul when Swipe is short of rage', () => {
@@ -136,11 +141,11 @@ ok('bear tank (druid 1.12, 221): no Healing Touch with a healer in the party (st
   const solo = battle([{ cls: 'druid', spec: 'bear', level: 30, main: true }], '__bear');
   solo.enemies.forEach(e => { e.hp = e.maxHp = 1e6; e.atk = 1; });
   const s1 = solo.heroes[0];
-  const ev2 = turnOf(solo, s1, () => { s1.hp = Math.round(s1.maxHp * 0.2); s1.cd = {}; });
+  const low = () => { s1.hp = Math.round(s1.maxHp * 0.2); s1.cd = {}; }, ev2 = []; for (let i = 0; i < 3; i++) ev2.push(...turnOf(solo, s1, low)); /* a 3.5 s cast: two turns */
   assert.ok(ev2.some(e => e.t === 'skill' && e.src === s1.id && e.skill === 'htouch'), 'solo bear heals itself');
 });
 
-ok('channels tick over their time (owner cards Г and Х18 а): Hurricane from 4.5 s ticks in the enemy turns and the next turn; hits cut it; a dead target frees the hero', () => {
+ok('channels tick over their time (owner cards Г and Х18 а): Hurricane from 0.5 s ticks in the enemy turns and the next turns; hits cut it; a dead target frees the hero', () => {
   B.ENCOUNTERS.__chan = { name: 'chan', place: 'test', type: 'group', size: 5, level: 40, enemies: ['skeletalHorror', 'skeletalHorror', 'skeletalHorror'] };
   const start = (cls, spec, skill, at) => {
     const { st, h } = hero(cls, spec, 40, '__chan'); st.events = [];
@@ -148,24 +153,26 @@ ok('channels tick over their time (owner cards Г and Х18 а): Hurricane from 4
     const ticks = []; assert.notEqual(B.use(st, h, skill), false, skill);
     B.channel(st, h, skill, f => { ticks.push(f); }); return { st, h, ticks };
   };
-  const { st, h, ticks } = start('druid', 'balance', 'hurricane', 4.5);
+  const { st, h, ticks } = start('druid', 'balance', 'hurricane', 0.5);
   assert.equal(B.castSeconds(h, 'hurricane'), 10);
   assert.ok(st.events.some(e => e.t === 'chan' && e.skill === 'hurricane' && e.dur === 10), 'chan event with the channel time');
-  assert.equal(ticks.length, 1, 'one tick (5.5 s) inside the turn'); near(ticks[0], 0.1, 'a tick is a tenth');
-  B.heroClockEnd(h); near(h.debt, 8.5, 'the rest of the channel is the next turn debt');
+  assert.equal(ticks.length, 1, 'one tick (1.5 s) inside the turn'); near(ticks[0], 0.1, 'a tick is a tenth');
+  B.heroClockEnd(h); near(h.debt, 8.5, 'the rest of the channel is the debt of the next turns');
   const seen = [];
   for (const e of st.enemies) { B.chanGap(st, e); seen.push(ticks.length); }
-  assert.deepEqual(seen, [3, 4, 6], 'ticks arrive in each enemy turn (6 s shared by 3 enemy turns and the hero turn)');
-  B.heroClockStart(st, h); assert.equal(ticks.length, 7, 'the hero turn start: the ticks up to 6 s'); assert.ok(h.clock > 6, 'the whole turn is channelled');
-  B.heroClockEnd(h); near(h.debt, 2.5, 'debt left');
-  st.events = []; for (const e of st.enemies) B.chanGap(st, e); B.heroClockStart(st, h);
+  assert.deepEqual(seen, [2, 2, 3], 'ticks arrive in the enemy turns (2 s shared by 3 enemy turns and the hero turn)');
+  const next = (st, h) => { B.heroClockStart(st, h); const full = h.clock; B.heroClockEnd(h); for (const e of st.enemies) B.chanGap(st, e); return full; };
+  assert.ok(next(st, h) > B.TURN_SEC, 'the whole turn is channelled'); near(h.debt, 6.5, 'debt left'); assert.equal(ticks.length, 5);
+  st.events = []; next(st, h); next(st, h); next(st, h); near(h.debt, 0.5, 'half a second is left');
+  B.heroClockStart(st, h);
   assert.equal(ticks.length, 10, 'all ten ticks'); assert.ok(st.events.some(e => e.t === 'chanEnd' && !e.cut), 'chanEnd'); assert.equal(h.chan, null);
-  near(h.clock, 2.5, 'the hero acts after the channel ends');
+  near(h.clock, 0.5, 'the hero acts after the channel ends');
 
   const p = start('druid', 'balance', 'hurricane', 0);
-  assert.equal(p.ticks.length, 6, 'six ticks in the turn'); B.heroClockEnd(p.h); near(p.h.debt, 4, 'debt 4 s');
+  assert.equal(p.ticks.length, 2, 'two ticks in the turn'); B.heroClockEnd(p.h); near(p.h.debt, 8, 'debt 8 s');
   p.h.pushback = 2; p.st.events = []; B.chanGap(p.st, p.st.enemies[0]);
-  near(p.h.debt, 4 - 1.8, 'two hits cut 1.0 + 0.8 s'); for (const e of p.st.enemies.slice(1)) B.chanGap(p.st, e); B.heroClockStart(p.st, p.h);
+  near(p.h.debt, 8 - 1.8, 'two hits cut 1.0 + 0.8 s'); for (const e of p.st.enemies.slice(1)) B.chanGap(p.st, e);
+  for (let i = 0; i < 5 && p.h.chan; i++) next(p.st, p.h);
   assert.equal(p.ticks.length, 8, 'the cut channel loses its last ticks'); assert.ok(p.st.events.some(e => e.t === 'chanEnd' && e.cut), 'cut chanEnd'); assert.equal(p.h.pushNow, 0, 'the hits do not also delay the next cast');
 
   const m = (() => { const { st, h } = hero('priest', 'shadow', 40, '__chan'); h.inTurn = true; h.clock = 0; h.cd = {}; h.mana = h.maxMana; B.use(st, h, 'mindflay'); let k = 0; B.channel(st, h, 'mindflay', () => (++k === 1 ? undefined : false)); return { h, k }; })();
@@ -179,7 +186,7 @@ ok('a fight that ends in another unit turn closes the hero channel (review 2026-
   B.ENCOUNTERS.__chanEnd = { name: 'chan end', place: 'test', type: 'group', size: 3, level: 20, enemies: ['murloc', 'murloc', 'murloc'] };
   let covered = 0;
   for (let s = 0; s < 120; s++) {
-    const st = B.createBattle({ encounter: '__chanEnd', level: 20, seed: s * 7919 + 13, party: green([{ cls: 'mage', spec: 'frost', level: 20, main: true }, { cls: 'warrior', spec: 'prot', level: 20 }]) });
+    const st = B.createBattle({ encounter: '__chanEnd', level: 20, seed: s * 7919 + 13, party: green([{ cls: 'mage', spec: 'frost', level: 20, main: true }, { cls: 'warrior', spec: 'prot', level: 20 }, { cls: 'warrior', spec: 'arms', level: 20 }]) });
     const mage = st.heroes[0]; let g = 0, last = [];
     mage.maxMana = mage.mana = 1e5; /* keep it casting */
     mage.skills = mage.skills.filter(x => x !== 'polymorph'); /* Превращение (Э7 маг ч. 2) закрыло бы площадь — здесь проверяется канал Снежной бури */
