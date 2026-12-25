@@ -1,10 +1,10 @@
 """The Deadmines on the screen (owner 2026-12-25): the lobby (route, Johnson's chance, loot by boss), all twelve rooms with their own client pictures at 45%
-brightness (dungeon_rooms_page.py), and the entrance from level 10. Rules and numbers: test_deadmines.cjs."""
+brightness (dungeon_rooms_page.py), the entrance from level 10, and the quests given in Moonbrook. Rules and numbers: test_deadmines.cjs."""
 import functools, http.server, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from dungeon_rooms_page import VIEWS, check_rooms, enter
+from dungeon_rooms_page import KEY, VIEWS, check_rooms, enter
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -22,15 +22,37 @@ def look(pg, lobby):
     assert '2 необязательных' in text and 'встречается в 20% походов' in text and 'Эдвин ван Клиф 21 ур.' in text and "Рак'Зор 19 ур." in text, text
     lobby.locator('nav button', has_text='Добыча').click(); assert lobby.locator('[data-dm-loot] details').count() == 8, 'loot of the eight bosses only'
 
+SAVED = "()=>JSON.parse(localStorage.getItem('%s')).chars[0]" % KEY
+def quests(p):
+    b = p.chromium.launch(); errors = []
+    def world(**o):
+        pg = b.new_context(viewport=VIEWS['phone'], device_scale_factor=2).new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+        pg.goto(URL + '?testspeed=256', wait_until='load', timeout=180000); enter(pg, dict(HERO, **{'at': 'moonbrook', **o})); pg.locator('#bnav [data-tab="map"]').click(); return pg
+    pg = world(); pg.screenshot(path=str(out / 'quest-map.png')); pg.locator('#map [data-pl="moonbrook"]').first.click(); pg.locator('#jd [data-q]').first.wait_for()
+    assert {'wf_memories', 'wf_brother', 'wf_shredder'} <= set(pg.evaluate("()=>[...document.querySelectorAll('#jd [data-q]')].map(e=>e.dataset.q)")); pg.screenshot(path=str(out / 'quest-list.png'))
+    # the shredder quest leads to the lobby
+    pg.locator('#jd [data-q="wf_shredder"]').click(); pg.screenshot(path=str(out / 'quest-shredder.png')); pg.locator('#q-take').click(); pg.locator('#q-fight').wait_for(timeout=30000); pg.locator('#q-fight').click(); pg.locator('#dm-lobby[open]').wait_for(timeout=30000); pg.context.close()
+    # the group quest is fought at the entrance and turned in there
+    pg = world(party=['me', 'priest', 'mage'], q={'wf_memories': 1}, qprog={'wf_memories': [2]}); pg.evaluate("()=>{const B=Battle,make=B.createBattle;B.createBattle=function(o){const st=make(o);st.enemies.forEach(e=>{e.hp=1});return st}}")
+    pg.locator('#map [data-pl="moonbrook"]').first.click(); pg.locator('#jd [data-q="wf_memories"]').click(); pg.locator('#q-fight').click(); pg.wait_for_timeout(300); pg.screenshot(path=str(out / 'quest-fight.png')); pg.locator('#result:not([hidden])').wait_for(timeout=60000)
+    assert pg.evaluate(SAVED)['qprog']['wf_memories'] == [4] and pg.evaluate(SAVED)['q']['wf_memories'] == 2; pg.context.close()
+    # one run: the shredder gives his part, the bandanas of quest 214 count inside too
+    pg = world(at='deadm', q={'wf_shredder': 1, 'wf_silk': 1}); pg.evaluate("()=>{const B=Battle,make=B.createBattle,run=B.newRun;Math.random=()=>0;B.newRun=function(){const r=run.apply(this,arguments);r.rooms=['dm_mine','dm_sneed','vancleef'];return r};B.createBattle=function(o){const st=make(o);st.enemies.forEach(e=>{e.hp=1});return st}}")
+    pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click(); pg.locator('#result:not([hidden])').wait_for(timeout=60000); h = pg.evaluate(SAVED); assert h['qprog']['wf_silk'][0] >= 5, h['qprog'] # five of the room, more if a fleeing Overseer brings help
+    pg.locator('#result').evaluate('e=>{e.hidden=true}'); pg.evaluate("()=>document.getElementById('rnext').click()"); pg.locator('#result:not([hidden])').wait_for(timeout=60000)
+    text = pg.locator('#result').inner_text(); h = pg.evaluate(SAVED); assert 'Задание «Битва под землей» выполнено.' in text and h['q']['wf_shredder'] == 2, (text, h['q']); pg.screenshot(path=str(out / 'quest-done.png'))
+    assert not errors, errors; b.close(); return 'quests'
+
 def check(kind):
     with sync_playwright() as p:
+        if kind == 'quests': return quests(p)
         if kind != 'low': return check_rooms(p, URL, kind, HERO, ROOMS, out, look)
         b = p.chromium.launch(); pg = b.new_context(viewport=VIEWS['phone']).new_page(); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
         enter(pg, dict(HERO, level=9)); pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for()
         assert 'Вход с 10 уровня' in lobby.inner_text() and lobby.locator('[data-dm-start]').is_disabled(); b.close(); return kind
 
 try:
-    with ThreadPoolExecutor(3) as pool: done = list(pool.map(check, ['phone', 'pc', 'low']))
+    with ThreadPoolExecutor(4) as pool: done = list(pool.map(check, ['phone', 'pc', 'low', 'quests']))
     print('Deadmines on the screen passed:', ', '.join(done) + ':', len(ROOMS), 'rooms with their own pictures, lobby, entrance from level 10.')
 finally:
     srv.shutdown()

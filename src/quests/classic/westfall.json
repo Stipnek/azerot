@@ -1,7 +1,7 @@
 {
  "zone": "westfall",
  "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
- "retrieved": "2026-12-10",
+ "retrieved": "2026-12-25",
  "quests": [
   {
    "title": "CLUCK!",
@@ -673,6 +673,29 @@
    "postClassic": false
   },
   {
+   "title": "Collecting Memories",
+   "listLevel": "",
+   "repeatable": false,
+   "giver": "",
+   "subzone": "",
+   "prereq": [],
+   "flags": "",
+   "class": "",
+   "race": "",
+   "faction": "Alliance",
+   "zone": "Westfall",
+   "id": 168,
+   "name": "Collecting Memories",
+   "level": 18,
+   "req": 14,
+   "type": "Dungeon",
+   "xp": 1350,
+   "start": "Wilder Thistlenettle",
+   "end": "",
+   "objectives": "Retrieve 4 Miners' Union Cards and return them to {{npc||Wilder Thistlenettle}} in Stormwind.\n*Miners' Union Card (4)",
+   "postClassic": false
+  },
+  {
    "title": "The Defias Brotherhood (2)",
    "listLevel": "18",
    "repeatable": false,
@@ -867,6 +890,29 @@
    "postClassic": false
   },
   {
+   "title": "Oh Brother. . .",
+   "listLevel": "",
+   "repeatable": false,
+   "giver": "",
+   "subzone": "",
+   "prereq": [],
+   "flags": "",
+   "class": "",
+   "race": "",
+   "faction": "Alliance",
+   "zone": "Westfall",
+   "id": 167,
+   "name": "Oh Brother. . .",
+   "level": 20,
+   "req": 15,
+   "type": "Dungeon",
+   "xp": 1550,
+   "start": "Wilder Thistlenettle",
+   "end": "",
+   "objectives": "Bring Foreman Thistlenettle's Explorers' League Badge to Wilder Thistlenettle in Stormwind.\n*Thistlenettle's Badge",
+   "postClassic": false
+  },
+  {
    "title": "The Coastal Menace (Classic)",
    "listLevel": "20",
    "repeatable": false,
@@ -887,6 +933,29 @@
    "start": "Captain Grayson",
    "end": "",
    "objectives": "Bring a :Scale of Old Murk-Eye to Captain Grayson at the Westfall Lighthouse.\n*Scale of Old Murk-Eye",
+   "postClassic": false
+  },
+  {
+   "title": "Underground Assault",
+   "listLevel": "",
+   "repeatable": false,
+   "giver": "",
+   "subzone": "",
+   "prereq": [],
+   "flags": "",
+   "class": "",
+   "race": "",
+   "faction": "Alliance",
+   "zone": "Westfall",
+   "id": 2040,
+   "name": "Underground Assault",
+   "level": 20,
+   "req": 15,
+   "type": "Dungeon",
+   "xp": 1550,
+   "start": "Shoni the Shilent",
+   "end": "",
+   "objectives": "Retrieve the Gnoam Sprecklesprocket from the Deadmines and return it to Shoni the Shilent in Stormwind.\n*Gnoam Sprecklesprocket",
    "postClassic": false
   },
   {

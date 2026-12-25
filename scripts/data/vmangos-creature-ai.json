@@ -5559,6 +5559,115 @@
    ],
    "weapon": true
   },
+  "623": {
+   "name": "Skeletal Miner",
+   "unitClass": 1,
+   "spellListId": 6230,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 11976,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 16,
+     "delayRepeatMin": 12,
+     "delayRepeatMax": 19,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
+   "weapon": true
+  },
+  "624": {
+   "name": "Undead Excavator",
+   "unitClass": 1,
+   "spellListId": 6240,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 5137,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 0,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 17,
+     "scriptId": 0
+    }
+   ],
+   "events": []
+  },
+  "625": {
+   "name": "Undead Dynamiter",
+   "unitClass": 1,
+   "spellListId": 6250,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 7395,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 4,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 32,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
+   "weapon": true
+  },
+  "626": {
+   "name": "Foreman Thistlenettle",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 62601,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 1,
+     "params": [
+      30,
+      0,
+      36800,
+      40200
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 5219,
+        "datalong2": 1,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "628": {
    "name": "Black Ravager",
    "unitClass": 1,

@@ -105,7 +105,7 @@ AREA_AURA_PARTY = 35
 # Effects whose amount scales by EffectMultipleValue: health leech heals the caster by damage x it (Spell::EffectHealthLeech), power burn
 # deals mana burned x it (Spell::EffectPowerBurn).
 MULTIPLE_VALUE = {9, 62}
-AURA_TYPES = {3: 'dot', 7: 'fear', 8: 'hot', 9: 'atkSpeed', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
+AURA_TYPES = {53: 'dot', 3: 'dot', 7: 'fear', 8: 'hot', 9: 'atkSpeed', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
               34: 'maxHp', 36: 'stance', 39: 'immune', 42: 'proc', 51: 'blockPct', 52: 'critPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
               27: 'silence', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 AURA_STEALTH = 16
@@ -511,6 +511,8 @@ def typed_effects(sid, d, snap):
                 x.update(bp=h['bp'], die=h['die'], perLevel=h['perLevel'], levels=tr['levels'], period=e['period'] / 1000)
             elif kind in ('dot', 'hot'):
                 x.update(pts, period=e['period'] / 1000)
+                if e['aura'] == 53:  # SPELL_AURA_PERIODIC_LEECH: the caster is healed by the damage dealt (Draw of Thistlenettle)
+                    x['leech'] = True
             elif kind == 'stun':
                 x['breakOnDamage'] = d['mechanic'] == MECHANIC_KNOCKOUT
                 if d['mechanic'] == MECHANIC_BANISH:

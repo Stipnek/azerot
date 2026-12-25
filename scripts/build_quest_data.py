@@ -253,10 +253,12 @@ def check_shape(g):
         elif e['type'] == 'solo' and e['size'] == 1 and not q.get('goals') and not q.get('tutorial'):  # the tutorial dummy fight counts no kills
             out.append('a one-hero solo fight needs goals (owner 2026-12-05: every solo quest counts kills; test_quest_pull_browser.py)')
     for goal in q.get('goals', []):
-        if set(goal) - {'also'} != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not (isinstance(goal['count'], int) and goal['count'] > 0):
+        if set(goal) - {'also', 'inside'} != {'enemy', 'count', 'label', 'kind'} or goal['kind'] not in ('kill', 'collect') or not (isinstance(goal['count'], int) and goal['count'] > 0):
             out.append(f'goal {goal}: enemy, count, label, kind kill|collect')
         elif 'also' in goal and (goal['kind'] != 'collect' or not goal['also'] or goal['enemy'] in goal['also']):
             out.append(f'goal {goal}: also lists the other enemies that carry the same item')
+        elif 'inside' in goal and (goal['kind'] != 'collect' or not goal['inside'] or 'dungeon' in q or goal['enemy'] in goal['inside']):
+            out.append(f'goal {goal}: inside lists the enemies of a dungeon that carry the item of a quest fought outside it')
     gt = g.get('gather')
     if gt is not None:
         if gt.get('guarded') is not None and (not isinstance(gt['guarded'], bool) or not isinstance(gt.get('guard'), list) or not 1 <= len(gt['guard']) <= AMBUSH_MAX):
@@ -371,8 +373,8 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             drops = [own['needs'][i].get('drops', {}).get(str(entries[x['enemy']]['entry'])) if i is not None else None for x, i in zip(g['quest'].get('goals', []), goal_needs(g, own, entries))]
             if any(c is not None and c < 100 for c in drops):  # the chance in % that a killed enemy gives the item (creature_loot_template)
                 own_drops = [own['needs'][i]['drops'] if i is not None and 'drops' in own['needs'][i] else {} for i in goal_needs(g, own, entries)]
-                d['quest'] = dict(g['quest'], goals=[dict(x, drops={e: c[str(entries[e]['entry'])] for e in [x['enemy'], *x['also']]}) if 'also' in x else x for x, c in zip(g['quest']['goals'], own_drops)])
-                d['quest'] = dict(d['quest'], goals=[dict(x, drop=c) if c is not None and c < 100 and 'also' not in x else x for x, c in zip(d['quest']['goals'], drops)])
+                d['quest'] = dict(g['quest'], goals=[dict(x, drops={e: c[str(entries[e]['entry'])] for e in [x['enemy'], *x.get('also', []), *x.get('inside', [])]}) if 'also' in x or 'inside' in x else x for x, c in zip(g['quest']['goals'], own_drops)])
+                d['quest'] = dict(d['quest'], goals=[dict(x, drop=c) if c is not None and c < 100 and 'also' not in x and 'inside' not in x else x for x, c in zip(d['quest']['goals'], drops)])
         if g.get('enc'):
             fights[k] = {'new': True, 'enc': g['enc']} if g.get('new') else {'enc': g['enc']}
         if g.get('gather'):
