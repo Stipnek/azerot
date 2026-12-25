@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "bf4b65ec29a388d7e9d049fa2fea8913b1114b0d976c311733b5adbf513db404",
-  "note": "Regenerated 2026-12-25 (2 s turn instead of 6 s; docs/evidence/short-turns-2026-12-25/README.md). 300 of 300 rows changed against 3fd58e6, wins 265 -> 243: coast 100 -> 100, night watch 100 -> 100, VanCleef with three heroes instead of five 65 -> 43 (he now always lives to call his guards)."
+  "sha256": "607abb8152bccac17e75f848a1cb25de726de926564b6f5dfd5408e54cf0a3e3",
+  "note": "Regenerated 2026-12-25 (live battle: steps of 0.5 s, the run to a ranged hero in yards; docs/evidence/live-battle-2026-12-25/README.md). 300 of 300 rows changed."
 }

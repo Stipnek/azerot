@@ -1,5 +1,14 @@
 # AI handoff history (2026-11-25 … 2026-12-04)
 
+## 2026-12-25 (the 2 s turn, before the live battle)
+
+- **A turn is 2 seconds instead of 6** (owner 2026-12-25: «да, доводи ход 2 с до PR»): branch `claude/short-turns`, its PR waits for the owner's word. `CLASSIC.TURN_SECONDS` 2, `ROUND_SECONDS` 6 (`B.TURN_SEC`, `B.ROUND_SEC`). [Numbers and reasons](evidence/short-turns-2026-12-25/README.md). What a new session must know:
+  - A cast longer than the turn runs over the turns of the others: `castHold`, `castRun`, `castReady`, `castElse`, `castCut` (`script-05/130`); events `cast` (start), then `skill` with `held` at the end. Every new class branch that casts goes through `use`.
+  - Channel ticks come in the hero's own turns, before the `act` event; the display puts each at its second (`script-06/170` turnPlay).
+  - In turns: hero and pet cooldowns, enemy `atk`, pet damage. In rounds of 6 s: hero `atk` and `healPow`, enemy cooldowns, effects with `turns`, the enrage of a battle, the Polygon history. Texts show seconds only.
+  - A warrior keeps rage for a strong ready ability (`big`, `bigRage`, `script-05/220`): rage comes in small portions now.
+- x1 is no longer real time: the display goes as many times faster as there are fighters taking turns (`battlePace`, `script-06/230`); a browser test that measures seconds must divide by it.
+
 ## 2026-12-25 (before the short turns)
 
 ### State (2026-12-25)

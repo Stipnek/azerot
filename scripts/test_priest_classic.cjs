@@ -60,7 +60,7 @@ ok('Shadowform: tier-7 talent only (not before 40 on the line), it marks the her
 ok('Inner Focus: the spell cast with it costs no mana (a bug before the fix: the effect was taken off before the price)', () => {
   const D = B.specTalents.rules('priest', 'disc'); let seen = 0;
   B.ENCOUNTERS.__if = { name: 'if', place: 'if', type: 'group', size: 3, level: 24, enemies: ['skeletalHorror', 'skeletalHorror', 'starvingDireWolf', 'starvingDireWolf'] };
-  for (let s = 0; s < 10; s++) {
+  for (let s = 0; s < 30; s++) {
     const st = battle([{ cls: 'mage', spec: 'fire', level: 22, main: true }, { cls: 'warrior', spec: 'prot', level: 22 }, { cls: 'priest', spec: 'disc', level: 22, talents: plain(D.line(22)) }], '__if', s * 7919 + 13);
     const p = st.heroes.find(h => h.cls === 'priest'); assert.ok(p.skills.includes('innerfocus'));
     st.enemies.forEach(e => { e.atk *= 4; }); /* in the green set nobody drops below 65% against these enemies: no Inner Focus at all */

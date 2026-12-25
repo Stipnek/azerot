@@ -44,7 +44,7 @@ ok('Improved Charge adds +3/+6 rage to Charge, not at battle start', () => {
     assert.ok(gain >= 9 + 3 * r, 'rage ' + gain + ' at rank ' + r);
   }
 });
-ok('approach: all-ranged party — one approach turn; aggro moving to another ranged hero costs another turn', () => {
+ok('approach: all-ranged party — the enemy runs up; aggro moving to another ranged hero makes it run again', () => {
   const st = battle([{ cls: 'mage', spec: 'frost', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], 'daily_wf_coast', 3);
   const brute = st.enemies.find(e => e.ai === 'brute' || e.ai === 'classic'); /* a melee enemy: Westfall murlocs run on their Classic skills (165) */
   assert.ok(until(st, evs => evs.some(e => e.t === 'eskill' && e.src === brute.id && e.id === 'approach'), 40), 'first approach');
@@ -58,6 +58,32 @@ ok('approach: all-ranged party — one approach turn; aggro moving to another ra
     assert.ok(until(st, evs => evs.some(e => e.src === brute.id && (e.t === 'eskill' || e.t === 'dmg')), 20).some(e => e.src === brute.id && e.id === 'approach'), 'second approach after the aggro switch');
     assert.equal(brute.near, other.id);
   }
+});
+/* Seconds an enemy runs to a lone mage (25 yards at 8 yards a second, VMaNGOS speed_run 1.14286 x 7): prep sets the fight up, every(st, second) may change it. */
+const runTime = (prep, every) => {
+  B.ENCOUNTERS.__run = { name: 'run', place: 'dc', type: 'solo', size: 1, level: 20, enemies: ['riverpawRunt'] };
+  const st = battle([{ cls: 'mage', spec: 'frost', level: 20, main: true }], '__run', 5), h = st.heroes[0], e = st.enemies[0]; h.skills = []; h.maxHp = h.hp = e.maxHp = e.hp = 1e7; h.atk = 0;
+  prep(e, h, st); let from = null;
+  for (let g = 0; g < 4000; g++) {
+    B.step(st); const mine = st.events.filter(x => x.src === e.id); if (from === null && mine.some(x => x.id === 'approach')) from = st.sec;
+    if (from !== null && every) every(e, st.sec - from, h);
+    if (from !== null && !(e.approach > 0)) return st.sec - from;
+  }
+  throw new Error('never arrived');
+};
+const slowed = (e, pct, sec, src) => e.effects.push({ kind: 'slow', amt: 0, move: true, slowPct: pct, sec: sec || 99, src: src || 'h0', name: 'slow' + pct });
+const within = (v, want, msg) => assert.ok(Math.abs(v - want) <= B.TURN_SEC + 0.05, msg + ': ' + v.toFixed(2) + ' for ' + want);
+ok('approach in yards (owner 2026-12-25): 25 yards take 3.1 s; a slow stretches what is left, only the strongest counts, a boss is not slowed; roots and stuns stop the run; range talents add yards', () => {
+  const run = 25 / 8;
+  within(runTime(() => {}), run - B.TURN_SEC, 'plain'); /* the first half a second is run in the turn of the event */
+  within(runTime(e => slowed(e, 50)), 2 * run - B.TURN_SEC, 'half the speed from the start');
+  within(runTime(e => { slowed(e, 40); slowed(e, 50); }), 2 * run - B.TURN_SEC, 'slows do not stack');
+  within(runTime(e => { e.boss = true; slowed(e, 50); }), run - B.TURN_SEC, 'a boss runs on');
+  let once = false; within(runTime(() => { once = false; }, (e, t) => { if (!once && t >= 1) { once = true; slowed(e, 50); } }), 1 + 2 * (run - 1.5), 'a slow in the middle stretches only the rest');
+  once = false; within(runTime(() => {}, (e, t) => { if (!once && t >= 1) { once = true; e.effects.push({ kind: 'root', sec: 4, src: 'h0', name: 'Кольцо льда' }); } }), run - B.TURN_SEC + 4, 'roots stop the timer');
+  once = false; within(runTime(() => {}, (e, t) => { if (!once && t >= 1) { once = true; e.effects.push({ kind: 'stun', sec: 3, src: 'h0', name: 'Молот' }); } }), run - B.TURN_SEC + 3, 'a stun stops the timer');
+  within(runTime((e, h) => { h.reach = 0.2; }), (25 + 6) / 8 - B.TURN_SEC, 'range +20% of 30 yards');
+  within(runTime(e => { e.approach = 0; e.near = null; e.gap = 20; e.aggro = 'h0'; e.threat.h0 = 1; }), 20 / 8 - B.TURN_SEC, 'after Blink — 20 yards');
 });
 ok('party with a melee fighter: the first target is reached at once (as before)', () => {
   const st = battle([{ cls: 'rogue', spec: 'combat', level: 12, main: true }, { cls: 'priest', spec: 'holy', level: 12 }], 'daily_wf_coast', 3);
@@ -144,7 +170,7 @@ ok('mage: Frost Nova roots the enemies in melee with the mage (Classic: a 10-yar
   const { st: s2, h: m2 } = solo('mage', 'arcane', 20), e2 = s2.enemies.find(x => x.ai === 'classic');
   e2.near = m2.id; e2.approach = 0; e2.aggro = m2.id; e2.threat[m2.id] = 1e9; e2.effects = []; m2.cd.frostnova = 5;
   const ev = heroTurn(s2, m2);
-  assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'blink')); assert.equal(e2.near, null);
+  assert.ok(ev.some(x => x.t === 'skill' && x.skill === 'blink')); assert.equal(e2.near, null); assert.equal(e2.gap, 20, 'Blink: 20 yards to run again');
 });
 ok('warlock: Fear on an ordinary enemy in melee — it skips 2 turns «В страхе»; never on a boss', () => {
   const { st, h } = solo('warlock', 'destro', 20), e = st.enemies.find(x => x.ai === 'classic');

@@ -5,7 +5,7 @@ const B = require('./lib_engine_load.cjs')();
 const { green } = require('./lib_green_outfit.cjs');
 const fingerprint = require('./lib_flagoff_fingerprint.cjs');
 const P = B.armsProto;
-const run = (opts) => { const st = B.createBattle(opts); const ev = []; let g = 0; while (!st.over && g++ < 6000) { B.step(st); ev.push(...st.events); st.events.length = 0; } return { st, ev }; };
+const run = (opts, prep) => { const st = B.createBattle(opts); if (prep) prep(st); const ev = []; let g = 0; while (!st.over && g++ < 24000) { B.step(st); ev.push(...st.events); st.events.length = 0; } return { st, ev }; };
 const party30 = (talents, extra) => green([{ cls: 'warrior', spec: 'arms', level: 30, main: true, proto: 'arms', talents }, { cls: 'warrior', spec: 'arms', level: 30, proto: 'arms' }, { cls: 'priest', spec: 'holy', level: 30 }].concat(extra || []));
 const j = x => JSON.parse(JSON.stringify(x)); const deq = (a, b, m) => assert.deepEqual(j(a), j(b), m); // vm objects have a foreign prototype
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok', name); };
@@ -79,11 +79,11 @@ ok('Improved Rend multiplies the Rend bleed by rank', () => {
     assert.ok(f, 'rend applied'); assert.ok(Math.abs(f.mult - mult) < 1e-9, 'mult ' + f.mult); assert.equal(f.dur, B.rankSecs('rend', 15), 'Rend rank 2 at 10: 12 s');
   }
 });
-ok('Deep Wounds, Sweeping Strikes and parry use only eligible events (300 seeds)', () => {
+ok('Deep Wounds, Sweeping Strikes and parry use only eligible events (100 seeds, longer fights)', () => {
   const allowed = new Set(['auto', 'heroicstrike', 'cleave', 'slam', 'execute', 'mortal', 'overpower', 'hamstring', 'revenge', 'mockingblow', 'shieldbash']); // CLASS-01: Classic trainer weapon strikes
   let parries = 0, dw = 0, sweepAct = 0, sweepProc = 0;
-  for (let s = 0; s < 300; s++) {
-    const { ev } = run({ encounter: 'dw_nightwatch', level: 30, main: 'warrior', seed: s * 7919 + 13, party: party30(P.line(30)) });
+  for (let s = 0; s < 100; s++) {
+    const { ev } = run({ encounter: 'dw_nightwatch', level: 30, main: 'warrior', seed: s * 7919 + 13, party: party30(P.line(30)) }, st => st.enemies.forEach(e => { e.maxHp = e.hp = e.hp * 6; })); /* a longer fight: three weak enemies fall in 20 s, before 30 rage is there */
     const charges = {};
     for (const e of ev) {
       if (e.t === 'proc' && e.proc === 'deepwounds') { dw++; assert.ok(allowed.has(e.via), 'DW via ' + e.via); }
@@ -92,7 +92,7 @@ ok('Deep Wounds, Sweeping Strikes and parry use only eligible events (300 seeds)
       if (e.t === 'dmg' && e.parry) parries++;
     }
   }
-  assert.ok(dw > 0 && sweepAct > 0 && sweepProc > 0 && parries > 0, JSON.stringify({ dw, sweepAct, sweepProc, parries }));
+  console.log(JSON.stringify({ dw, sweepAct, sweepProc, parries })); assert.ok(dw > 0 && sweepAct > 0 && sweepProc > 0 && parries > 0, JSON.stringify({ dw, sweepAct, sweepProc, parries }));
 });
 /* Owner 2026-12-13: health is Classic (STAT-01 Э2), the tavern bonus and the accessory no longer add to it — only to role output. */
 ok('accessory experiment changes only role output; health and mana unchanged; pet gets it once; ignored without flag', () => {

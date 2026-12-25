@@ -17,10 +17,11 @@
   }
 
   /* PLAY-19 (владелец, 27 ноября): механики бега нет, поэтому дистанцию Classic передаём «сближением». Если в отряде только бойцы дальнего боя
-     (маг, жрец, чернокнижник, охотник, друид вне облика), враг ближнего боя первый свой ход тратит на подход — как в Classic, где кастер успевал
-     2–3 заклинания, пока враг бежал. Замедление или корни от героя во время подхода продлевают его на один ход (один раз). Враги-заклинатели
-     (ИИ mystic, hexer) и манекены не подходят. В отряде с бойцом ближнего боя или с питомцем враги сразу заняты им (как танк в Classic). APPROACH.turns для симуляторов. */
-  const APPROACH = { turns: 1, secs: 4, /* 30 м до дальника минус 5 м удара — 25 м, бег существа 8 м/с (VMaNGOS: speed_run 1,14286 × 7): 3,1 с, вверх до целого хода */ skipAi: ['mystic', 'hexer', 'dummy', 'tankdummy', 'srcdummy'] };
+     (маг, жрец, чернокнижник, охотник, друид вне облика), враг ближнего боя сначала бежит к ним — как в Classic, где кастер успевал
+     2–3 заклинания, пока враг бежал. Живой бой (владелец 2026-12-25): путь в ярдах, e.approach — сколько секунд бега осталось. Замедление от героя
+     растягивает остаток (−40% бега — в 1 / 0,6 раза), корни, страх и оглушение его останавливают, Скачок возвращает 20 ярдов. Враги-заклинатели
+     (ИИ mystic, hexer) и манекены не подходят. В отряде с бойцом ближнего боя или с питомцем враги сразу заняты им (как танк в Classic). APPROACH.yards 0 (симуляторы) — без подхода. */
+  const APPROACH = { yards: 25, /* 30 ярдов дальности заклинаний минус 5 ярдов удара */ range: 30, run: 8, /* ярдов в секунду: VMaNGOS speed_run 1,14286 × 7 */ blink: 20, /* Скачок 1953 */ skipAi: ['mystic', 'hexer', 'dummy', 'tankdummy', 'srcdummy'] };
   /* Owner 2026-11-28 (bug hunt): the imp casts from range, so it does not stop the approach (only melee pets hold enemies);
      Survival hunters fight in melee («Удар»), so they do not count as ranged. */
   const RANGED_PETS = { imp: true };
@@ -30,13 +31,18 @@
     return h.cls === 'druid' && !h.beast;
   }
   /* Шаг 3б (владелец 2026-12-03, «готов попробовать»): модель дистанции без координат. Враг ближнего боя помнит, с кем он вплотную (e.near).
-     Бойцы ближнего боя и питомцы подходят к врагу сами; к герою дальнего боя (rangedHero) враг тратит ход на «Сближение» — в начале боя отряда
+     Бойцы ближнего боя и питомцы подходят к врагу сами; к герою дальнего боя (rangedHero) враг бежит («Сближение») — в начале боя отряда
      из одних дальников (как раньше) и когда агро уходит на дальника, с которым он не вплотную. Первую цель в отряде с бойцом ближнего боя
      или питомцем враг берёт без подхода (как раньше). Рывок воина ставит цель вплотную к воину и отменяет её подход.
      Удар по заклинателю задерживает его следующий каст по правилу Classic (pushback, spendTime в 130: 1,0 с, затем на 0,2 с меньше;
      мгновенные — без задержки, канал — короче); охотник (не Выживание), к которому враг вплотную, — в мёртвой зоне: его урон ×DISTANCE.deadZone. */
-  /* Подход в ходах врага; замедление и Досягаемость продлевают его ещё на столько же. */
-  function approachTurns() { return APPROACH.turns > 0 ? Math.max(1, Math.round(APPROACH.turns * APPROACH.secs / CLASSIC.TURN_SECONDS)) : 0; }
+  /* Враг отправляется к дальнику t: секунды бега. Скачок оставил e.gap ярдов; таланты дальности (Досягаемость Света и Тьмы, Предел сил Природы) — +10/20% к 30 ярдам. */
+  function setOff(e, t) {
+    const yards = e.gap || APPROACH.yards + APPROACH.range * (t && t.reach || 0);
+    e.gap = 0; e.approach = e.run = APPROACH.yards > 0 ? yards / APPROACH.run : 0; e.setOff = true;
+  }
+  /* Доля скорости бега: сильнейшее замедление от героя (Classic: замедления не складываются); босса не замедлить. */
+  function runRate(e) { return e.boss ? 1 : 1 - e.effects.reduce(function (a, f) { return f.kind === 'slow' && String(f.src || '').charAt(0) === 'h' ? Math.max(a, f.slowPct || 50) : a; }, 0) / 100; }
   const DISTANCE = { deadZone: 0.7 };
   /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; такого врага дальник покидает (отход). */
   function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
@@ -61,15 +67,15 @@
   function approachAtStart(st, e) {
     const party = alive(st.heroes).filter(function (h) { return !h.pet && !h.dummy; });
     const meleePet = (st.pets || []).some(function (p) { return p.hp > 0 && !p.gone && !RANGED_PETS[p.spec]; });
-    return APPROACH.turns > 0 && APPROACH.skipAi.indexOf(e.ai) === -1 && party.length > 0 && !meleePet && party.every(rangedHero);
+    return APPROACH.yards > 0 && APPROACH.skipAi.indexOf(e.ai) === -1 && party.length > 0 && !meleePet && party.every(rangedHero);
   }
-  /* Враг идёт или пойдёт к дальнику h (агро на нём, ещё не вплотную) и замедление продлит его подход на ход (enemyApproach): по правилам
+  /* Враг идёт или пойдёт к дальнику h (агро на нём, ещё не вплотную) и замедление растянет его подход (enemyApproach): по правилам
      этого файла — сейчас подходит и ещё не замедлен, первый ход с подходом (approachAtStart) или смена цели на дальника не вплотную. */
   function approachComing(st, e, h) {
-    if (e.boss || !rangedHero(h) || !(APPROACH.turns > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
+    if (e.boss || !rangedHero(h) || !(APPROACH.yards > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
     if (e.approach === undefined) return firstTarget(st, e) === h && approachAtStart(st, e);
     if (e.aggro !== h.id) return false;
-    if (e.approach > 0) return !e.approachSlowed;
+    if (e.approach > 0) return runRate(e) === 1;
     return e.near !== h.id && e.near !== '*';
   }
   /* Цель первого подхода: агро, а до первого удара в одиночном бою — единственный герой (2026-12-10). */
@@ -86,12 +92,10 @@
     }
     if (e.approach === undefined) {
       e.near = '*';
-      e.approach = approachAtStart(st, e) ? approachTurns() : 0; e.setOff = true;
-      const rt = e.approach > 0 ? firstTarget(st, e) : null; /* 2026-12-10: в первый ход у врага ещё нет цели — в одиночном бою цель одна (Досягаемость работала только при смене цели) */
-      if (rt && rt.reach && st.rnd() < rt.reach) e.approach += approachTurns();
+      if (approachAtStart(st, e)) setOff(e, firstTarget(st, e)); else e.approach = 0;
     }
     if (!(e.approach > 0)) {
-      if (!(APPROACH.turns > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
+      if (!(APPROACH.yards > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
       const t = e.aggro ? byId(st, e.aggro) : null;
       if (!t || t.hp <= 0) return false;
       if (e.near === '*' || t.pet || t.side !== 'hero' || !rangedHero(t)) {
@@ -102,17 +106,12 @@
         e.near = t.id; return false;
       }
       if (e.near === t.id) return false;
-      e.approach = approachTurns(); e.setOff = true; e.near = t.id; e.approachSlowed = false;
-      if (t.reach && st.rnd() < t.reach) { e.approach += approachTurns(); log(st, t.name + ' держится дальше: ' + e.name + ' подходит дольше', 'info'); } /* Досягаемость Света/Тьмы (владелец 2026-12-04) */
+      setOff(e, t); e.near = t.id;
     }
     if (!e.boss && e.effects.some(function (f) { return f.kind === 'root' && f.src && String(f.src).charAt(0) === 'h'; })) { /* босса корни героев не держат (владелец 2026-12-05) */
       emit(st, { t: 'eskill', src: e.id, id: 'root', name: 'Скован', icon: '🧊' }); log(st, e.name + ' скован и не может подойти', 'info'); return true;
     }
-    e.approach--;
-    if (!e.boss && !e.approachSlowed && e.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && f.src && String(f.src).charAt(0) === 'h'; })) {
-      const slow = e.effects.reduce(function (a, f) { return f.kind === 'slow' ? Math.max(a, f.slowPct || 50) : a; }, 0);
-      e.approachSlowed = true; e.approach += Math.max(1, Math.round(approachTurns() * (slow ? slow / (100 - slow) : 1))); /* −40% бега — путь дольше в 1 / 0,6 раза */
-    }
+    e.approach = Math.max(0, e.approach - CLASSIC.TURN_SECONDS * runRate(e)); if (e.approach < 1e-9) e.approach = 0;
     e.walked = true;
     if (!e.setOff) return true; /* показ и журнал — в начале подхода */
     e.setOff = false;

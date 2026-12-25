@@ -324,7 +324,7 @@
       if (has('frostnova') && h.cd.frostnova && T.coldsnap && sk('coldsnap')) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
       const sl = !shackleUp(st) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
       if (sl) { const r = R(sl); go(sl); nearMe.forEach(function (e) { hit(sl, e, P[sl].d); if (hitOk && !e.boss) { chill(e, sl, r.slow, r.secs); e.near = h.id; } }); return; }
-      if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
+      if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
     }
     /* Превращение (как Сковывание нежити, 225): врагов 2–3 — второй зверь или гуманоид (не босс, не цель отряда, без ДоТов героев — Х26)
        выключен на секунды ранга; одно за раз (Classic: «Only one target can be polymorphed at a time»). После Кольца льда: урон Кольца
@@ -365,7 +365,7 @@
       return;
     }
     if (!t) return;
-    /* Враг идёт к магу: Ледяная стрела по нему — подойдёт на ход позже (замедление бега, 160). */
+    /* Враг идёт к магу: Ледяная стрела по нему — подойдёт позже (замедление бега, 160). */
     const coming = sk('frostbolt') ? foes.find(function (e) { return approachComing(st, e, h) && !heldOff(e) && !heldByHeroes(e) && !immuneTo(e, 'frost'); }) : null;
     if (coming) { const r = R('frostbolt'); go('frostbolt'); hit('frostbolt', coming, P.frostbolt.d); if (hitOk) chill(coming, 'frostbolt', r.slow, r.secs); return; }
     const lives = t.boss || foes.length >= 2 || t.hp > h.atkBase * 4;

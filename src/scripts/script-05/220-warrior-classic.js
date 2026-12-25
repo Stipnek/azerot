@@ -52,7 +52,7 @@
   function rankSecs(skill, level) { const r = resourceRank(skill, level || 1); return r && r.secs ? r.secs : 0; }
   /* Э4б, Деморализующий крик (1160…11556): сила атаки ближнего боя врага −X (ранг, Улучшенный деморализующий +8% за ранг); урон существа
      от силы атаки — min(X, сила атаки шаблона) / 14 за секунду атаки (Creature::UpdateDamagePhysical, сила атаки не ниже 0), то есть
-     −min(X, AP) × 2 / 14 за ход 2 с. Доля урона, которая остаётся: 1 − снижение / урон за ход (особые удары — в той же доле). */
+     −min(X, AP) / 14 в секунду. Доля урона, которая остаётся: 1 − снижение / урон за ход (особые удары — в той же доле). */
   function demoShare(e) {
     const f = e.effects.find(function (x) { return x.kind === 'demo'; }), cov = function (x) { return x.cover === undefined ? 1 : x.cover; };
     const taint = e.effects.reduce(function (a, x) { return a + (x.kind === 'taint' ? x.ap * x.stacks * cov(x) : 0); }, 0); /* Порченая кровь охотника Скверны (Э7 К2) */
@@ -169,9 +169,9 @@
     /* Боец с 40: ярость на Смертельный удар или Кровожадность держится всегда — Мощный удар и сбросы ярости берут только лишнее (как играют
        в Classic); прерывания, рывок, спасение союзника и дешёвое Кровопускание запас не ждут. */
     const main = tank ? null : has('mortal') ? 'mortal' : has('bloodthirst') ? 'bloodthirst' : null, needRage = function (s) { return (h.wt ? talentRageNeed(h, s) : RAGE_COST[s]) || 0; }, mainRage = main ? needRage(main) : 0;
-    /* Сильное умение, готовое к этому ходу или к следующему, — ярость копится на него (ход 2 с: ярость приходит понемногу, и дешёвые удары съели бы её
+    /* Сильное умение, готовое сейчас или через 2 с, — ярость копится на него (ярость приходит понемногу, и дешёвые удары съели бы её
        раньше): танку — Мощный удар щитом, бойцу против двоих и больше — Размашистые удары, затем Вихрь. */
-    const soon = function (s) { return has(s) && !(h.cd[s] > 1); }, sweeper = (h.integratedArms || h.proto === 'arms') && !h.sweepCharges;
+    const soon = function (s) { return has(s) && !(h.cd[s] > 2 / TURN_SEC); }, sweeper = (h.integratedArms || h.proto === 'arms') && !h.sweepCharges;
     const big = tank ? (soon('shieldslam') ? 'shieldslam' : null) : !multi ? null : sweeper && soon('sweeping') ? 'sweeping' : soon('whirlwind') ? 'whirlwind' : null;
     const bigRage = !big ? 0 : big === 'sweeping' ? ARMS_PROTO.sweeping.rage : needRage(big);
     const urgent = ['shieldbash', 'pummel', 'intercept', 'mockingblow', 'intimshout', 'piercinghowl', 'rend'];

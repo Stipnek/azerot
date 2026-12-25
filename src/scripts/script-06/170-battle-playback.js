@@ -225,6 +225,10 @@
       if (castEnd) put(t0, function () { const t = toks[actor.id]; if (t && t.bar && !t.bar.chan) t.bar.end = castEnd; }); /* удар задержал каст: полоса отходит назад, как в Classic */
       evs.forEach(function (e) { const u = e.tgt && B.byId(st, e.tgt); if (u && sim[u.id] !== undefined) move(sim, e, u); });
       units().forEach(function (u) { if (sim[u.id] === undefined) hp[u.id] = u.hp; else if (Math.abs(u.hp - sim[u.id]) > 0.01) fix[u.id] = u.hp - sim[u.id]; });
+      if (actor.walked && actor.run && !(actor.setOff)) { /* враг бежит к дальнику: фигурка идёт столько, сколько он бежит */
+        const share = 1 - (actor.approach || 0) / actor.run; if (!(actor.approach > 0)) actor.run = 0;
+        put(t0, function () { if (!down[actor.id]) approachStep(actor, share, B.TURN_SEC); });
+      }
       const fresh = logTake();
       put(end, function () { /* конец хода: брошенный каст, здоровье без своего события, строки расчёта */
         const t = toks[actor.id]; if (t && t.bar && !t.bar.chan && !c) castBarOff(t);
