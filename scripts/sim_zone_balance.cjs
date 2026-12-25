@@ -45,7 +45,7 @@ function fight(key, enemies, heroes, seed) {
   } finally { e.enemies = saved; }
 }
 
-const quests = G.quests.filter(q => { const e = B.ENCOUNTERS[q.k]; return e && !q.intro && (q.goals || (e.type !== 'talk' && e.enemies.length)) && !(q.goals ? q.goals.map(g => g.enemy) : e.enemies).some(x => B.enemyKind.isDummy(B.ENEMIES[x])); });
+const quests = G.quests.filter(q => { const e = B.ENCOUNTERS[q.k]; return e && !q.intro && e.type !== 'dungeon' && (q.goals || (e.type !== 'talk' && e.enemies.length)) && !(q.goals ? q.goals.map(g => g.enemy) : e.enemies).some(x => B.enemyKind.isDummy(B.ENEMIES[x])); });
 
 // Route: levels on arrival
 const WORLD = require('../src/generated/quest-data.json');
@@ -65,7 +65,7 @@ const arrive = {}, ground = {}, seen = {}; { const done = new Set(), all = G.que
     }
     const q = open[0], e = B.ENCOUNTERS[q.k], w = WORLD.quests[q.k].quest || {}, give = enc => { xp += B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xp), main: true, fights: true }])[0].xp; };
     for (const at of new Set([w.t, w.d, w.e || w.t])) { const p = WORLD.places[at]; if (p && p.explore && !seen[at]) { seen[at] = 1; give({ explore: p.explore }); } } // every place gives its experience once
-    arrive[q.k] = L; if (q.goals) q.goals.forEach(g => { for (let i = 0; i < g.foes; i++) give(Object.assign({}, e, { kills: [B.foeKill(e, g.enemy)] })); });
+    arrive[q.k] = L; if (q.goals && !(RUNS && w.dungeon)) q.goals.forEach(g => { /* the kills of a dungeon quest are those of the runs above */ for (let i = 0; i < g.foes; i++) give(Object.assign({}, e, { kills: [B.foeKill(e, g.enemy)] })); });
     give(e); done.add(q.k);
   }
 }

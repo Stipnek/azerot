@@ -1976,6 +1976,19 @@
    "type": "talk",
    "verb": "Искать"
   },
+  "dw_stockade": {
+   "classicXp": 2100,
+   "elite": true,
+   "enemies": [
+    "dextrenWard"
+   ],
+   "level": 26,
+   "name": "Преступление и наказание",
+   "place": "Тюрьма Штормграда",
+   "size": 5,
+   "text": "Советник Миллстайп из Темнолесья требует руку Декстрена Варда. Вард сидит в Тюрьме Штормграда.",
+   "type": "dungeon"
+  },
   "echo_raid": {
    "classicXp": 450,
    "enemies": [
@@ -2234,6 +2247,49 @@
    "text": "Найди трактирщика Фарли.",
    "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти.",
    "type": "talk"
+  },
+  "ew_bandanas": {
+   "classicXp": 2650,
+   "elite": true,
+   "enemies": [
+    "stockPrisoner",
+    "stockCaptive",
+    "stockInmate"
+   ],
+   "level": 26,
+   "name": "Цвет крови",
+   "place": "Тюрьма Штормграда",
+   "size": 5,
+   "text": "Никова Раскол просит принести 10 красных шерстяных бандан. Их носят узники Тюрьмы.",
+   "type": "dungeon"
+  },
+  "ew_riots": {
+   "classicXp": 2350,
+   "elite": true,
+   "enemies": [
+    "bazilThredd"
+   ],
+   "level": 29,
+   "name": "Бунтовщики в тюрьме",
+   "place": "Тюрьма Штормграда",
+   "size": 5,
+   "text": "Бунт в Тюрьме поднял Базиль Тредд. Убей его и принеси голову тюремщику Телвотеру.",
+   "type": "dungeon"
+  },
+  "ew_uprising": {
+   "classicXp": 2650,
+   "elite": true,
+   "enemies": [
+    "stockPrisoner",
+    "stockConvict",
+    "stockInsurgent"
+   ],
+   "level": 26,
+   "name": "Подавление бунта",
+   "place": "Тюрьма Штормграда",
+   "size": 5,
+   "text": "В Тюрьме бунт. Тюремщик Телвотер просит убить 10 узников, 8 каторжников и 8 мятежников из Братства Справедливости.",
+   "type": "dungeon"
   },
   "fargo": {
    "classicXp": 475,
@@ -3549,6 +3605,19 @@
    "text": "Передай ответ Вернеру.",
    "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти.",
    "type": "talk"
+  },
+  "rr_stockade": {
+   "classicXp": 2000,
+   "elite": true,
+   "enemies": [
+    "targorr"
+   ],
+   "level": 25,
+   "name": "Что происходит?",
+   "place": "Тюрьма Штормграда",
+   "size": 5,
+   "text": "Стражник Бертон просит принести голову Таргорра Ужасного: орк сидит в Тюрьме Штормграда.",
+   "type": "dungeon"
   },
   "rr_tharil": {
    "classicXp": 2550,
@@ -5410,6 +5479,19 @@
    "text": "Валстаг посылает тебя к капитану Крепкому Кулаку: тот собирает силы против Драконьей Пасти у раскопок.",
    "type": "talk"
   },
+  "wt_stockade": {
+   "classicXp": 2750,
+   "elite": true,
+   "enemies": [
+    "kamDeepfury"
+   ],
+   "level": 27,
+   "name": "Успокоить Гневливого",
+   "place": "Тюрьма Штормграда",
+   "size": 5,
+   "text": "Мотли Каменщик просит принести в Дун Модр голову Кама Гневливого. Дворф сидит в Тюрьме Штормграда.",
+   "type": "dungeon"
+  },
   "wt_team1": {
    "classicXp": 970,
    "enemies": [],
@@ -5508,6 +5590,7 @@
   "poly",
   "ew_redridge",
   "ew_stormwind",
+  "ew_stockade",
   "saldean",
   "furlbrow",
   "jangolode",
@@ -6574,6 +6657,15 @@
    "name": "Дорога в Красногорье",
    "x": 93,
    "y": 72.7,
+   "z": "elwynn"
+  },
+  "ew_stockade": {
+   "label": "Тюрьма",
+   "lx": 0,
+   "ly": -5,
+   "name": "Тюрьма Штормграда",
+   "x": 18.5,
+   "y": 46,
    "z": "elwynn"
   },
   "ew_stormwind": {
@@ -8567,6 +8659,94 @@
    "t": "abbey"
   },
   {
+   "d": "ew_stockade",
+   "dungeon": "stockade",
+   "e": "ew_stormwind",
+   "englishName": "Quell The Uprising",
+   "goals": [
+    {
+     "count": 10,
+     "enemy": "stockPrisoner",
+     "kind": "kill",
+     "label": "Узник из Братства Справедливости"
+    },
+    {
+     "count": 8,
+     "enemy": "stockConvict",
+     "kind": "kill",
+     "label": "Каторжник из Братства Справедливости"
+    },
+    {
+     "count": 8,
+     "enemy": "stockInsurgent",
+     "kind": "kill",
+     "label": "Мятежник из Братства Справедливости"
+    }
+   ],
+   "k": "ew_uprising",
+   "minLevel": 22,
+   "need": [],
+   "npc": "тюремщик Телвотер",
+   "t": "ew_stormwind"
+  },
+  {
+   "d": "ew_stockade",
+   "dungeon": "stockade",
+   "e": "ew_stormwind",
+   "englishName": "The Color of Blood",
+   "goals": [
+    {
+     "also": [
+      "stockCaptive",
+      "stockInmate",
+      "stockConvict",
+      "stockInsurgent",
+      "dextrenWard",
+      "bazilThredd",
+      "bruegal"
+     ],
+     "count": 10,
+     "drops": {
+      "bazilThredd": 80,
+      "bruegal": 80,
+      "dextrenWard": 40,
+      "stockCaptive": 80,
+      "stockConvict": 80,
+      "stockInmate": 80,
+      "stockInsurgent": 80,
+      "stockPrisoner": 80
+     },
+     "enemy": "stockPrisoner",
+     "kind": "collect",
+     "label": "Красная шерстяная бандана"
+    }
+   ],
+   "k": "ew_bandanas",
+   "minLevel": 22,
+   "need": [],
+   "npc": "Никова Раскол",
+   "t": "ew_stormwind"
+  },
+  {
+   "d": "ew_stockade",
+   "dungeon": "stockade",
+   "e": "ew_stormwind",
+   "englishName": "The Stockade Riots",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "bazilThredd",
+     "kind": "collect",
+     "label": "Голова Базиля Тредда"
+    }
+   ],
+   "k": "ew_riots",
+   "minLevel": 16,
+   "need": [],
+   "npc": "тюремщик Телвотер",
+   "t": "ew_stormwind"
+  },
+  {
    "d": "deadm",
    "k": "dungeon:deadmines",
    "minLevel": 14,
@@ -10107,6 +10287,25 @@
    "t": "dw_town"
   },
   {
+   "d": "ew_stockade",
+   "dungeon": "stockade",
+   "e": "lakeshire",
+   "englishName": "What Comes Around...",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "targorr",
+     "kind": "collect",
+     "label": "Голова Таргорра"
+    }
+   ],
+   "k": "rr_stockade",
+   "minLevel": 22,
+   "need": [],
+   "npc": "стражник Бертон",
+   "t": "lakeshire"
+  },
+  {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",
    "classicId": 56,
    "d": "dw_cemetery",
@@ -11241,6 +11440,25 @@
    "t": "dw_cross"
   },
   {
+   "d": "ew_stockade",
+   "dungeon": "stockade",
+   "e": "dw_town",
+   "englishName": "Crime and Punishment",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "dextrenWard",
+     "kind": "collect",
+     "label": "Рука Декстрена Варда"
+    }
+   ],
+   "k": "dw_stockade",
+   "minLevel": 22,
+   "need": [],
+   "npc": "советник Миллстайп",
+   "t": "dw_town"
+  },
+  {
    "d": "wt_angerfang",
    "e": "wt_dig",
    "englishName": "War Banners",
@@ -11818,6 +12036,27 @@
    "need": [],
    "npc": "Джеймс Халлоран",
    "t": "wt_inn"
+  },
+  {
+   "d": "ew_stockade",
+   "dungeon": "stockade",
+   "e": "wt_dunmodr",
+   "englishName": "The Fury Runs Deep",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "kamDeepfury",
+     "kind": "collect",
+     "label": "Голова Гневливого"
+    }
+   ],
+   "k": "wt_stockade",
+   "minLevel": 22,
+   "need": [
+    "wt_ironwar"
+   ],
+   "npc": "Мотли Каменщик",
+   "t": "wt_dunmodr"
   },
   {
    "d": "hb_estrand",
@@ -14731,6 +14970,11 @@
      52.5
     ]
    ]
+  ],
+  [
+   "ew_stormwind",
+   "ew_stockade",
+   []
   ],
   [
    "saldean",
