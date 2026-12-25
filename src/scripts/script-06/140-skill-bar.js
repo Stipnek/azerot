@@ -113,7 +113,7 @@
     return out;
   }
   function renderSkillBar() {
-    const cur = st.current ? B.byId(st, st.current) : null;
+    const cur = st.heroes.find(function (h) { return h.isMain && !h.dummy; }) || st.heroes[0]; /* живой бой: панель всегда главного героя */
     const el = $('skillbar');
     if (st.over) { el.innerHTML = ''; return; }
     /* Ход врага (или бой ещё не начался): панель остаётся та, что была, и гаснет. Пустая — до первого хода героя (враги ходят первыми) —

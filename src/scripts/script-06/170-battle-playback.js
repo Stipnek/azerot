@@ -292,16 +292,100 @@
     };
     playing = true; run();
   }
+  /* Живой бой: расчёт идёт ходами по 0,5 с чуть впереди экрана, события всех бойцов ложатся на одни часы (отметки at, end) и показываются
+     в свою секунду. Мёртвый на экране больше не действует и не получает ударов. */
   function tick() {
-    paceApply(); /* темп — по бойцам, что живы до хода (230) */
-    const mySt = st, evs = B.step(st);
-    questSyncKills(st).concat(questDungeonSync(st)).forEach(function (t) { addLine('Задание: ' + t, 'info'); });
-    barCount(evs); payConsumables(evs);
-    playTurn(evs, function () {
+    const mySt = st, items = [], down = {}, last = {}, hp = {};
+    let now = -0.6, calc = -1, prev = performance.now(), n = 0;
+    const units = function () { return st.heroes.concat(st.pets || [], st.enemies); };
+    const lead = function () { return Math.max(90, 380 / speed) * speed / 1000; };
+    units().forEach(function (u) { hp[u.id] = u.hp; }); hpView = hp;
+    const put = function (t, fn) { items.push({ t: t, n: n++, fn: fn }); };
+    const main = function () { return st.heroes.find(function (h) { return h.isMain; }) || st.heroes[0]; };
+    /* Урон и лечение со временем расчёт даёт каждые 0,5 с: здоровье идёт сразу, число — суммой раз в 2 с. */
+    const sums = {};
+    const ticks = function (evs) {
+      return evs.filter(function (e) {
+        if (!(e.t === 'dmg' && e.dot || e.t === 'heal' && e.hot) || e.chan) return true;
+        const k = [e.t, e.src, e.tgt, e.fx].join('|'), a = sums[k] || (sums[k] = { from: now, amt: 0, abs: 0 });
+        a.amt += e.amt || 0; a.abs += e.absorbed || 0; a.e = e;
+        if (now - a.from < 1.9 && !evs.some(function (x) { return x.t === 'death' && x.id === e.tgt; })) return false;
+        e.amt = a.amt; if (a.abs) e.absorbed = a.abs; delete sums[k]; return true;
+      });
+    };
+    const show = function (actor, actEv, evs, quiet) {
+      evs = evs.filter(function (e) { return e.t === 'revive' || !(e.tgt && down[e.tgt] && e.t !== 'heal'); });
+      const dead = actor && down[actor.id];
+      evs.forEach(function (e) {
+        if (e.t === 'revive') { delete down[e.id]; hp[e.id] = (B.byId(st, e.id) || {}).hp || 1; return; }
+        const u = e.tgt && B.byId(st, e.tgt); if (!u || hp[u.id] === undefined) return;
+        if (e.t === 'dmg') hp[u.id] = Math.max(0, hp[u.id] - (e.amt || 0));
+        if (e.t === 'heal' && !down[u.id]) hp[u.id] = Math.min(u.maxHp, hp[u.id] + (e.amt || 0));
+      });
+      window.__live = window.__live || { late: 0, acts: 0 }; if (actEv && !quiet) { __live.acts++; if (dead) __live.late++; }
+      evs = ticks(evs);
+      if (dead) evs = evs.filter(function (e) { return e.t !== 'skill' && e.t !== 'eskill' && e.t !== 'auto'; });
+      if (!evs.length) return;
+      if (actor) { stealthStep(actor, evs); formStep(actor, evs); }
+      const loud = actor && !quiet && !dead && (actor === main() || actor.side === 'enemy' && evs.some(function (e) { return e.t === 'eskill'; }));
+      applyEvents(actEv && !dead ? [actEv].concat(evs) : evs, true, { quiet: !loud });
+      evs.forEach(function (e) { if (e.t === 'death') { down[e.id] = true; hp[e.id] = 0; const t = toks[e.id]; if (t) castBarOff(t); } });
+      updateTokens();
+    };
+    const plan = function () {
+      const before = {}; units().forEach(function (u) { before[u.id] = u.hp; });
+      const evs = B.step(st); if (!evs.length) return;
+      questSyncKills(st).concat(questDungeonSync(st)).forEach(function (t) { addLine('Задание: ' + t, 'info'); });
+      barCount(evs); payConsumables(evs);
+      const t0 = evs[0].at, ai = evs.findIndex(function (e) { return e.t === 'act'; }), actEv = ai === -1 ? null : evs[ai], actor = B.byId(st, (actEv || evs[0]).id);
+      calc = Math.max(calc, t0); let end = t0;
+      const at = function (t, fn) { end = Math.max(end, t); put(t, fn); };
+      const rest = actEv ? evs.slice(ai + 1) : [], hero = actor && actor.side === 'hero' && !actor.pet;
+      const plain = !actEv || actor.ghost || actor.dummy || rest.some(function (e) { return e.t === 'eskill' && (e.id === 'stun' || e.id === 'root' || e.id === 'wait'); });
+      if (plain) { evs.forEach(function (e) { if (e.t !== 'act' && e.t !== 'turn') at(e.at || t0, function () { show(actor, null, [e], true); }); }); }
+      else {
+        const ci = hero ? evs.findIndex(function (e, i) { return i < ai && e.chan && e.src === actor.id; }) : -1, cut = ci === -1 ? ai : ci;
+        const pre = evs.slice(0, cut).filter(function (e) { return e.t !== 'turn'; }); if (pre.length) at(t0, function () { show(actor, null, pre, true); });
+        const parts = hero ? heroTurnParts(evs.slice(cut, ai).concat(rest)) : foeTurnParts(rest, actor, t0 + B.TURN_SEC * (actor.secRate || 1));
+        parts.forEach(function (p) {
+          const P = lead(), e0 = p.evs[0];
+          if (!p.act) { at(p.applyAt, function () { show(actor, actEv, p.evs, true); channel(actor, p); }); return; }
+          const s = Math.max(p.applyAt, Math.min((last[actor.id] || -9) + 0.25, p.applyAt + 0.25)); last[actor.id] = s;
+          if (p.start) { at(p.at, function () { if (down[actor.id]) return; const tk = toks[actor.id]; if (tk) { clearTimeout(tk.castT); tk.castOn = true; } aim(actor, p, (e0.end - p.at) / speed * 1000, true); }); return; }
+          if (!p.held && !p.swing && !p.cast) put(s - P, function () { if (!down[actor.id]) aim(actor, p, P / speed * 1000, false); });
+          else if (p.swing && sneaks(actor) || p.held && sneaks(actor)) put(s - P, function () { backStep(actor, p.evs, P / speed * 1000); });
+          at(s, function () { const tk = toks[actor.id]; if (p.held && tk) castBarOff(tk); const u = p.evs.find(function (e) { return e.t === 'skill' || e.t === 'eskill'; }); if (u && actor === main()) cdHide = null; show(actor, actEv, p.evs, false); channel(actor, p); });
+        });
+      }
+      const casting = actor && (actor.casting || actor.foe && actor.foe.cast), sim = {}, fix = {}, log = st.log.length;
+      units().forEach(function (u) { sim[u.id] = before[u.id] === undefined ? u.hp : before[u.id]; if (hp[u.id] === undefined) hp[u.id] = u.hp; });
+      evs.forEach(function (e) { const u = e.tgt && B.byId(st, e.tgt); if (!u || sim[u.id] === undefined) return; if (e.t === 'dmg') sim[u.id] = Math.max(0, sim[u.id] - (e.amt || 0)); if (e.t === 'heal') sim[u.id] = Math.min(u.maxHp, sim[u.id] + (e.amt || 0)); });
+      units().forEach(function (u) { if (Math.abs(u.hp - sim[u.id]) > 0.01) fix[u.id] = u.hp - sim[u.id]; });
+      put(end, function () { /* конец кусочка: брошенный каст, здоровье без своего события, строки расчёта */
+        const tk = actor && toks[actor.id]; if (tk && tk.castOn && !casting) castBarOff(tk);
+        Object.keys(fix).forEach(function (id) { if (!down[id]) hp[id] = Math.max(0, hp[id] + fix[id]); });
+        if (actor && !plain) backAfter(actor, evs);
+        if (logIdx < log) { while (logIdx < log) { const l = st.log[logIdx++]; if (!/пропускает ход/.test(l.text) || !lines.some(function (x) { return x.text === l.text; })) addLine(l.text, l.cls); } renderLog(); }
+      });
+    };
+    const aim = function (actor, p, ms, cast) { if (actor !== main() && !cast) { backStep(actor, p.evs, ms); return; } const off = telegraphOn(actor, { sq: p.sq, evs: p.evs, cast: cast }, ms, actor === main() ? 0 : 1e9); setTimeout(off, Math.min(ms, 600 / speed)); };
+    const channel = function (actor, p) {
+      const c = p.evs.find(function (e) { return e.t === 'chan' && e.id === actor.id; }), tk = toks[actor.id]; if (!c || !tk || !tk.cb || reduced || down[actor.id]) return;
+      const ms = (c.end - now) / speed * 1000; if (!(ms > 0)) return;
+      tk.casting = true; castBarSet(tk, c.skill, true, 100, c.name || '', '', 0); void tk.cb.offsetWidth; castBarSet(tk, c.skill, true, 0, c.name || '', '', ms);
+      clearTimeout(tk.castT); tk.castT = setTimeout(function () { tk.casting = false; castBarHide(tk); }, ms);
+    };
+    let drawn = 0;
+    const run = function () {
       if (st !== mySt) return;
-      playing = false; castSettle(B.byId(st, st.current));
-      updateTokens(); renderOrder(); renderEnrage(); renderPull();
-      if (st.over) finish(); else schedule();
-    });
+      paceApply(); const t = performance.now(); if (!paused) now += Math.min(0.25, (t - prev) / 1000) * speed; prev = t;
+      let g = 0; while (!st.over && calc < now + lead() + 0.3 && g++ < 200) plan();
+      items.sort(function (a, b) { return a.t - b.t || a.n - b.n; });
+      while (items.length && items[0].t <= now) { items.shift().fn(); if (st !== mySt) return; }
+      if (t - drawn > 200) { drawn = t; updateTokens(); renderSkillBar(); renderEnrage(); renderPull(); }
+      if (st.over && !items.length) { trackBd(Object.keys(sums).map(function (k) { const a = sums[k]; return Object.assign({}, a.e, { amt: a.amt, absorbed: a.abs }); })); playing = false; hpView = null; cdHide = null; updateTokens(); finish(); return; }
+      setTimeout(run, 16);
+    };
+    playing = true; run();
   }
 

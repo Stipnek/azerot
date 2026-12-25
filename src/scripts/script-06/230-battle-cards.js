@@ -233,7 +233,7 @@
   /* Темп Classic (владелец 2026-12-25): в WoW все бьют одновременно, у нас ходят по очереди, поэтому показ идёт быстрее во столько раз, сколько бойцов
      сейчас ходит, — весь бой на x1 длится столько же, сколько в Classic. Один герой против манекенов — время 1 к 1. Число живых меняется — темп
      считается заново перед каждым ходом (tick 170). x2–x8 ускоряют сверх этого. */
-  function battlePace() { return st ? Math.max(1, st.heroes.concat(st.pets || [], st.enemies).filter(function (u) { return u.hp > 0 && !u.totem && !u.dummy && !u.ghost && u.key !== 'dummy_dps'; }).length) : 1; }
+  function battlePace() { return 1; } /* живой бой: все действуют одновременно, x1 = 1 к 1 */
   function paceApply() { speed = TEST_SPEED || S.speed * battlePace(); }
   function speedApply() { paceApply(); document.querySelectorAll('[data-speed]').forEach(function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.speed) === S.speed)); }); }
   document.querySelectorAll('[data-speed]').forEach(function (b) {

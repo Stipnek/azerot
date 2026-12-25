@@ -221,7 +221,7 @@ const SPR = {};
       if (t.cp) t.cp.textContent = '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp);
       t.el.classList.toggle('dead', hp <= 0);
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
-      t.el.classList.toggle('act', st.current === u.id && !st.over && hp > 0);
+      t.el.classList.remove('act'); /* живой бой: «чей ход» нет */
       if (t.cb) castBarSync(u);
       stealthLook(u); formLook(u); /* 155 */
       const efs = hp > 0 ? u.effects : [];
@@ -274,7 +274,7 @@ const SPR = {};
   }
 
   function renderOrder() {
-    if (st.over) { $('order').innerHTML = ''; return; }
+    $('order').innerHTML = ''; if (st) return; /* живой бой: очереди ходов нет */
     $('order').innerHTML = B.turnOrder(st, 9).filter(function (id) { const u = B.byId(st, id); return u && !u.ghost; }).slice(0, 8).map(function (id, i) {
       const u = B.byId(st, id);
       return '<span class="chip' + (u.side === 'enemy' ? ' e' : '') + (i === 0 ? ' first' : '') + '" title="' + esc(u.name) + '">' + unitBadge(u) + '</span>';

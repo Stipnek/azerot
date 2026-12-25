@@ -13,7 +13,7 @@
 
   const MAX_LEVEL = 60;
   /* Owner decision 1 (2026-12-12): one turn is about 6 seconds of Classic time; a mana tick is 2 seconds. */
-  const TURN_SECONDS = 2, ROUND_SECONDS = 6, TICK_SECONDS = 2;
+  const TURN_SECONDS = 0.5, ROUND_SECONDS = 6, TICK_SECONDS = 2;
   /* Owner decision 9 and MaNGOS Zero: a physical crit doubles, a spell or heal crit is x1.5. */
   const CRIT_MULTIPLIER = Object.freeze({ physical: 2, spell: 1.5 });
   /* Unit::GetAPMultiplier with normalized = true: the weapon speed instant attacks use instead of the real one. */
