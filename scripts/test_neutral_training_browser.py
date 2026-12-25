@@ -86,6 +86,12 @@ def live_battle(page,cls,folder):
     stage(page,'battle: open polygon')
     page.locator('[data-poly]').click()
     stage(page,'battle: start polygon')
+    # At x256 the whole fight is over in less than a second, sooner than a slow machine gets from here to the pause button (CI 2026-12-25,
+    # warrior): the page itself presses the fight's own pause as soon as the bar shows the hero after the first action.
+    page.evaluate("""()=>{const bar=document.getElementById('skillbar'),p=document.getElementById('pause');
+     new MutationObserver((_,o)=>{const s=window.__neutralLiveBattle,h=s&&s.heroes.find(h=>h.isMain);
+      if(!h||!(s.actions>0)||s.over||!bar.querySelector('[data-sk="'+h.skills[0]+'"]'))return;
+      o.disconnect();if(p.textContent!=='Продолжить')p.click();}).observe(bar,{childList:true,subtree:true,attributes:true});}""")
     page.locator('#poly-go').click()
     stage(page,'battle: wait for observed native state')
     page.wait_for_function('!!window.__neutralLiveBattle')
@@ -100,11 +106,9 @@ def live_battle(page,cls,folder):
     assert actor['skills']==expected and len(expected)>=2,(actor,expected)
     first=actor['skills'][0]
     stage(page,'battle: open skill tooltip '+first)
-    # At x256 the bar is redrawn faster than a slow machine can press a tile, and on a pet's turn it shows the pet's skills (CI 2026-12-23,
-    # warlock): pause the fight with its own button while the bar shows the hero. force: the tile of the coming skill pulses without end
-    # (.ab.pre), so it never stands still; the press is still a real one and the card below must be this skill's.
-    page.wait_for_function("""(id)=>{const p=document.getElementById('pause'),on=!!document.querySelector('#skillbar [data-sk="'+id+'"]'),paused=p.textContent==='Продолжить';
-     if(paused&&on)return true;if(paused!==on)p.click();return false;}""",arg=first)
+    # The fight stands still (see above) with the hero's skills on the bar. force: the tile of the coming skill pulses without end (.ab.pre),
+    # so it never stands still; the press is still a real one and the card below must be this skill's.
+    page.wait_for_function("""(id)=>document.getElementById('pause').textContent==='Продолжить'&&!!document.querySelector('#skillbar [data-sk="'+id+'"]')""",arg=first)
     page.locator(f'#skillbar [data-sk="{first}"]').click(force=True)
     expect(page.locator('#card')).to_be_visible()
     expect(page.locator('#card h3')).to_contain_text(page.evaluate('(id)=>Battle.SKILLS[id].name',first))
