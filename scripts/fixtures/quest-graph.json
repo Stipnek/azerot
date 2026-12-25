@@ -549,6 +549,55 @@
    "minLevel": 1
   },
   {
+   "k": "ew_uprising",
+   "z": "elwynn",
+   "need": [],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "stockPrisoner",
+     "count": 10,
+     "foes": 10
+    },
+    {
+     "enemy": "stockConvict",
+     "count": 8,
+     "foes": 8
+    },
+    {
+     "enemy": "stockInsurgent",
+     "count": 8,
+     "foes": 8
+    }
+   ]
+  },
+  {
+   "k": "ew_bandanas",
+   "z": "elwynn",
+   "need": [],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "stockPrisoner",
+     "count": 10,
+     "foes": 14
+    }
+   ]
+  },
+  {
+   "k": "ew_riots",
+   "z": "elwynn",
+   "need": [],
+   "minLevel": 16,
+   "goals": [
+    {
+     "enemy": "bazilThredd",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
    "k": "dungeon:deadmines",
    "z": "westfall",
    "need": [
@@ -791,6 +840,45 @@
      "enemy": "defiasHenchman",
      "count": 10,
      "foes": 13
+    }
+   ]
+  },
+  {
+   "k": "wf_memories",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 14,
+   "goals": [
+    {
+     "enemy": "wf_undeadMiner",
+     "count": 4,
+     "foes": 4
+    }
+   ]
+  },
+  {
+   "k": "wf_brother",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 15,
+   "goals": [
+    {
+     "enemy": "wf_foreman",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
+   "k": "wf_shredder",
+   "z": "westfall",
+   "need": [],
+   "minLevel": 15,
+   "goals": [
+    {
+     "enemy": "shredder",
+     "count": 1,
+     "foes": 1
     }
    ]
   },
@@ -1614,6 +1702,19 @@
    "goals": []
   },
   {
+   "k": "rr_stockade",
+   "z": "elwynn",
+   "need": [],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "targorr",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
    "k": "cl_watch1",
    "z": "duskwood",
    "need": [],
@@ -2283,6 +2384,19 @@
    "goals": []
   },
   {
+   "k": "dw_stockade",
+   "z": "elwynn",
+   "need": [],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "dextrenWard",
+     "count": 1,
+     "foes": 1
+    }
+   ]
+  },
+  {
    "k": "wt_banners",
    "z": "wetlands_route",
    "need": [
@@ -2684,6 +2798,21 @@
      "enemy": "wt_ycroc",
      "count": 4,
      "foes": 14
+    }
+   ]
+  },
+  {
+   "k": "wt_stockade",
+   "z": "elwynn",
+   "need": [
+    "wt_ironwar"
+   ],
+   "minLevel": 22,
+   "goals": [
+    {
+     "enemy": "kamDeepfury",
+     "count": 1,
+     "foes": 1
     }
    ]
   },

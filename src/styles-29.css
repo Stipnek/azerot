@@ -401,7 +401,6 @@ dialog.az-full-gear>p{flex:none;margin:0;font-size:13px;line-height:1.25;text-al
 .az-cb-wrap.closes .az-cb-count{right:calc(36*var(--u))}.az-cb-wrap>.ui-close{top:calc(16*var(--u) - 22px);right:calc(18*var(--u) - 22px);background-size:calc(34*var(--u))}
 .az-cb-scroll{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9a24f transparent}.az-cb-scroll::-webkit-scrollbar{width:4px}.az-cb-scroll::-webkit-scrollbar-thumb{background:#c9a24f;border-radius:2px}
 .az-cb-grid{position:relative;width:calc(360*var(--u));height:calc(41*var(--rows)*var(--u));background:var(--ui-bag-row) 0 0/calc(360*var(--u)) calc(41*var(--u)) repeat-y}
-.az-cb-blank{position:absolute;left:calc((14 + 42*var(--last))*var(--u));right:calc(9*var(--u));bottom:0;height:calc(41*var(--u));background:var(--ui-bag-empty) 0 0/calc(336*var(--u)) 100%}
 .az-cb-slot{left:calc((17 + 42*var(--x))*var(--u));top:calc((1 + 41*var(--y))*var(--u));width:calc(36*var(--u));height:calc(36*var(--u))}
 .az-cb-foot{flex:none;height:calc(10*var(--u));background:var(--ui-bag-foot) 0 0/100% 100% no-repeat}
 .az-cb-slot.red img{filter:sepia(1) saturate(4) hue-rotate(-50deg) brightness(.75)}

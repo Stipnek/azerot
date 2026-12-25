@@ -30,6 +30,7 @@ ID_FIX = {'Rest and Relaxation': 2158, 'An Unwelcome Guest': 34, 'Princess Must 
           'Keep An Eye Out': 576, "The Captain's Chest (quest)": 8551, 'Hemet Nesingwary (quest)': 5762}
 # Classic 1.12 quests that the zone page of the wiki does not list (found by their givers in the VMaNGOS 1.12 database): quest page titles.
 UNLISTED = {'elwynn': ['Quell The Uprising', 'The Color of Blood', 'The Stockade Riots'],  # Stormwind has no map in the game: the Stockade quests are given at its gate in Elwynn (owner 2026-12-24)
+            'westfall': ['Collecting Memories', 'Oh Brother. . .', 'Underground Assault'],  # given in Stormwind too: in Moonbrook, at the entrance of the Deadmines (owner 2026-12-25)
             'duskwood': ['Awaiting Word'], 'stranglethorn': ['Hunting in Stranglethorn']}
 ZONES = {
     'elwynn': ('Elwynn Forest', 'Elwynn Forest (Classic) quests'),

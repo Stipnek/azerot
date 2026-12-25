@@ -36,6 +36,12 @@ for (let s = 1; s <= 200; s++) {
 }
 assert.ok(warded > 20, 'Quick Flame Ward in ' + warded + ' of 40 fights'); assert.ok(Math.abs(toss / seenCarvers - 0.3) < 0.16, 'axe toss ' + toss + ' of ' + seenCarvers);
 
+// the undead at the entrance (quests 167, 168): Classic levels; the Foreman drains life below 30% health: what he takes heals him (Draw of Thistlenettle)
+for (const [quest, key, low, high] of [['wf_memories', 'wf_undeadMiner', 17, 18], ['wf_memories', 'wf_undeadDynamiter', 17, 18], ['wf_brother', 'wf_foreman', 20, 20]]) { const E = B.ENCOUNTERS[quest], e = fight(quest).enemies.find(x => x.key === key); assert.ok(E.elite && e.level >= low && e.level <= high, key + ' ' + e.level); }
+const draw = SPELLS[5219].effects.find(x => x.type === 'dot'); assert.deepEqual([draw.leech, draw.period, draw.secs], [true, 2, 8]);
+const F = fight('wf_brother'), foreman = F.enemies[0]; foreman.hp = Math.round(foreman.maxHp * 0.25); F.heroes.forEach(h => { h.maxHp = h.hp = 1e6; h.atk = 1; });
+let healed = 0; for (let g = 0; g < 300 && !F.over && !healed; g++) { healed = B.step(F).filter(x => x.t === 'heal' && x.tgt === foreman.id && x.src === foreman.id).length; } assert.ok(healed, 'the Foreman is healed by his drain');
+
 // faces from the models with their sharp copies; music of the client's building: four bosses have their own, the mast room is Sneed's
 const script = L.source('src/scripts/script-06.txt'), has = f => fs.statSync(path.join(__dirname, '..', 'src/assets/icons', f)).size;
 for (const k of Object.keys(LEVELS)) { if (k === 'pirateCompanion') continue; const icon = new RegExp('\\b' + k + ": '(creature_\\d+)'").exec(script); assert.ok(icon, k + ' has its own face'); assert.ok(has(icon[1] + '.jpg') && has('sharp/' + icon[1] + '.webp')); }

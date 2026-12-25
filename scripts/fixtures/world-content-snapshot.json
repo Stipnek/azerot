@@ -4771,6 +4771,24 @@
    "type": "talk",
    "verb": "Собрать"
   },
+  "wf_brother": {
+   "classicXp": 1550,
+   "elite": true,
+   "enemies": [
+    "wf_foreman"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 20,
+   "name": "О, брат мой...",
+   "place": "Луноречье",
+   "size": 3,
+   "text": "Брат Чертополохха остался в шахте под Луноречьем, когда обвалился туннель. Он всегда носил амулет Лиги исследователей. Найди его или хотя бы принеси амулет.",
+   "type": "group"
+  },
   "wf_coast1": {
    "classicXp": 1450,
    "enemies": [
@@ -4857,6 +4875,26 @@
    "size": 1,
    "text": "Фермер Сальден просит сломать дозорных, которые захватили поля.",
    "type": "solo"
+  },
+  "wf_memories": {
+   "classicXp": 1350,
+   "elite": true,
+   "enemies": [
+    "wf_undeadMiner",
+    "wf_undeadDynamiter"
+   ],
+   "enrage": {
+    "after": 150,
+    "every": 10,
+    "step": 0.15
+   },
+   "level": 18,
+   "name": "Сбор воспоминаний",
+   "place": "Луноречье",
+   "size": 3,
+   "text": "Обвал в шахте под Луноречьем похоронил многих друзей Чертополохха. Он просит принести 4 карточки Союза шахтеров: по ним узнают погибших и известят семьи.",
+   "tip": "Подрывник бросает динамит во весь отряд.",
+   "type": "group"
   },
   "wf_militia1": {
    "classicXp": 910,
@@ -4997,6 +5035,19 @@
    "text": "Найди сундук капитана Сандерса и открой его: всё, что внутри, твоё.",
    "type": "talk",
    "verb": "Искать"
+  },
+  "wf_shredder": {
+   "classicXp": 1550,
+   "elite": true,
+   "enemies": [
+    "shredder"
+   ],
+   "level": 20,
+   "name": "Битва под землей",
+   "place": "Мёртвые копи",
+   "size": 5,
+   "text": "Гномреган захватили трогги. Чтобы пробиться к нему под землей, Шони нужен источник питания от исправного гоблинского крошшера. Такой стоит в глубине Мёртвых копей.",
+   "type": "dungeon"
   },
   "wf_silk": {
    "classicXp": 1250,
@@ -9058,8 +9109,30 @@
    "goals": [
     {
      "count": 10,
-     "drop": 80,
+     "drops": {
+      "defiasHenchman": 80,
+      "dmEvoker": 80,
+      "dmMiner": 80,
+      "dmOverseer": 80,
+      "dmSquallshaper": 80,
+      "dmTaskmaster": 80,
+      "dmWizard": 80,
+      "pirate": 80,
+      "vcBlackguard": 80,
+      "watchman": 80
+     },
      "enemy": "defiasHenchman",
+     "inside": [
+      "watchman",
+      "dmMiner",
+      "dmOverseer",
+      "dmEvoker",
+      "dmTaskmaster",
+      "dmWizard",
+      "dmSquallshaper",
+      "pirate",
+      "vcBlackguard"
+     ],
      "kind": "collect",
      "label": "Красная шелковая бандана"
     }
@@ -9072,6 +9145,65 @@
    "npc": "разведчица Риэль",
    "source": "https://warcraft.wiki.gg/wiki/Westfall_quests",
    "t": "sentinel"
+  },
+  {
+   "d": "moonbrook",
+   "e": "moonbrook",
+   "englishName": "Collecting Memories",
+   "goals": [
+    {
+     "also": [
+      "wf_undeadExcavator",
+      "wf_undeadDynamiter"
+     ],
+     "count": 4,
+     "enemy": "wf_undeadMiner",
+     "kind": "collect",
+     "label": "Карточка Союза шахтеров"
+    }
+   ],
+   "k": "wf_memories",
+   "minLevel": 14,
+   "need": [],
+   "npc": "Чертополохх Дикий",
+   "t": "moonbrook"
+  },
+  {
+   "d": "moonbrook",
+   "e": "moonbrook",
+   "englishName": "Oh Brother. . .",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "wf_foreman",
+     "kind": "collect",
+     "label": "Амулет Чертополоха"
+    }
+   ],
+   "k": "wf_brother",
+   "minLevel": 15,
+   "need": [],
+   "npc": "Чертополохх Дикий",
+   "t": "moonbrook"
+  },
+  {
+   "d": "deadm",
+   "dungeon": "deadmines",
+   "e": "moonbrook",
+   "englishName": "Underground Assault",
+   "goals": [
+    {
+     "count": 1,
+     "enemy": "shredder",
+     "kind": "collect",
+     "label": "Зубчатый спрек-механизм гномов"
+    }
+   ],
+   "k": "wf_shredder",
+   "minLevel": 15,
+   "need": [],
+   "npc": "Шони Молшунья",
+   "t": "moonbrook"
   },
   {
    "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.",

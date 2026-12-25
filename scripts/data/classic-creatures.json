@@ -1374,6 +1374,26 @@
    "basis": "named",
    "body": "vmangos"
   },
+  "wf_undeadMiner": {
+   "entry": 623,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "wf_undeadExcavator": {
+   "entry": 624,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "wf_undeadDynamiter": {
+   "entry": 625,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "wf_foreman": {
+   "entry": 626,
+   "basis": "named",
+   "body": "vmangos"
+  },
   "dmMiner": {
    "entry": 598,
    "basis": "name",

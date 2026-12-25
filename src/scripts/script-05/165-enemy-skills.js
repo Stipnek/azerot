@@ -399,7 +399,7 @@
           return;
         }
         case 'atkSpeed': addEffect(t, { kind: 'atkslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, magic: magic, name: name, icon: '🐌' }); return;
-        case 'dot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'dot', flat: pts() * ticks, mult: 1, sec: x.secs, dur: x.secs, school: sp.school, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, disease: sp.dispel === 'disease' || undefined, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🗡️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
+        case 'dot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'dot', flat: pts() * ticks, drain: x.leech, mult: 1, sec: x.secs, dur: x.secs, school: sp.school, src: e.id, spell: spell, poison: sp.dispel === 'poison' || undefined, disease: sp.dispel === 'disease' || undefined, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🗡️' }); emit(st, { t: 'debuff', tgt: t.id }); return; }
         case 'hot': { const ticks = Math.max(1, Math.round(x.secs / x.period)); addEffect(t, { kind: 'hot', perSec: pts() * ticks / x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '💚' }); emit(st, { t: 'buff', tgt: t.id }); log(st, e.name + ': «' + name + '» на ' + t.name, charm ? 'good' : 'bad'); return; }
         case 'root': /* корни на герое вплотную к врагу: бить его можно, отойти нельзя (distanceTurn, 160) */
           addEffect(t, { kind: 'root', inMelee: true, sec: x.secs, src: holder, spell: spell, magic: magic, name: name, icon: '🕸️' }); emit(st, { t: 'debuff', tgt: t.id }); return;
@@ -560,7 +560,7 @@
       case 'armorPct': return 'броня цели ' + n + '% на ' + foeSecs(x.secs) + ' с';
       case 'atkSpeed': if (sp.lands === 'self' && p.min < 0) return 'его удары медленнее на ' + (-p.min) + '%' + foeForSecs(x);
         return p.min > 0 ? 'атакует быстрее на ' + p.min + '% на ' + foeSecs(x.secs) + ' с' : 'атака цели медленнее на ' + (-p.min) + '% на ' + foeSecs(x.secs) + ' с';
-      case 'dot': return n + ' урона' + FOE_SCHOOL_RU[sp.school] + ' каждые ' + foeSecs(x.period) + ' с, ' + foeSecs(x.secs) + ' с' + (sp.dispel === 'poison' ? ' (яд)' : sp.dispel === 'disease' ? ' (болезнь)' : sp.dispel === 'magic' ? ' (магия)' : '');
+      case 'dot': return n + ' урона' + FOE_SCHOOL_RU[sp.school] + ' каждые ' + foeSecs(x.period) + ' с, ' + foeSecs(x.secs) + ' с' + (x.leech ? ', лечится на нанесённое' : '') + (sp.dispel === 'poison' ? ' (яд)' : sp.dispel === 'disease' ? ' (болезнь)' : sp.dispel === 'magic' ? ' (магия)' : '');
       case 'dmgDone': return p.min < 0 ? 'физический урон цели ' + n + ', ' + foeSecs(x.secs) + ' с' : x.charges ? 'следующий удар +' + n + ' урона' : 'каждый удар +' + n + ' урона' + foeForSecs(x);
       case 'takenPct': return 'получает на ' + (-p.min) + '% меньше урона' + foeForSecs(x);
       case 'openerPct': return 'первый удар из скрытности +' + n + '% урона';

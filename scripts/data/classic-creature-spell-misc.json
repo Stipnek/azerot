@@ -3655,6 +3655,49 @@
     }
    ]
   },
+  "5137": {
+   "name": "Call of the Grave",
+   "nameRu": "Зов могилы",
+   "castMs": 2000,
+   "durationMs": 60000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 32,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 2,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    1,
+    1,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 3,
+     "bp": 9,
+     "die": 1,
+     "perLevel": 10.0,
+     "period": 60000,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "5141": {
    "name": "Eject Sneed",
    "nameRu": "Выставить Снида",
@@ -4054,6 +4097,65 @@
       6,
       0
      ]
+    }
+   ]
+  },
+  "5219": {
+   "name": "Draw of Thistlenettle",
+   "nameRu": "Узы Чертополохха",
+   "castMs": 2000,
+   "durationMs": 8000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 32,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 53,
+     "bp": 29,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 2000,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 5.0
+    },
+    {
+     "effect": 6,
+     "aura": 26,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 5.0
     }
    ]
   },
@@ -7053,6 +7155,50 @@
       5,
       0
      ]
+    }
+   ]
+  },
+  "7395": {
+   "name": "Deadmines Dynamite",
+   "nameRu": "Динамит Мертвецких копей",
+   "castMs": 2000,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    17,
+    17,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 42,
+     "die": 15,
+     "perLevel": 3.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      16,
+      0
+     ],
+     "radius": 5.0
     }
    ]
   },

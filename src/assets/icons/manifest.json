@@ -550,6 +550,18 @@
    "bytes": 1718,
    "sha256": "13ace315fed09be40392f473437c9ec6fa9047618604cd9974cf4835b028bb7a"
   },
+  "creature_10628": {
+   "bytes": 2206,
+   "sha256": "e5aa69291fff9e71b82e8a1f9c9606d5fb45b2a92fdbba62015a735bb1c8d3a4"
+  },
+  "creature_10630": {
+   "bytes": 2096,
+   "sha256": "0616863905f320134d373acb3fb7b142940d925e6e94a9e3bdcd8bf27b8c68e2"
+  },
+  "creature_11402": {
+   "bytes": 2105,
+   "sha256": "7ce66b268e3372cb2fd9d146191f3d084c7e86518135ef2378134fb26db1faf2"
+  },
   "creature_1194": {
    "bytes": 2183,
    "sha256": "048c7f1e2316b87a88bab0f3c4049041f627dfce71066299dd28c48600998155"
@@ -717,6 +729,10 @@
   "creature_825": {
    "bytes": 1371,
    "sha256": "b7820c922b1689cf7844c86d170d463289c7ad007ba6194f1ca4f57b6f54fd2a"
+  },
+  "creature_829": {
+   "bytes": 2224,
+   "sha256": "2c1381dc33e1bc6b8e84a57784934a21353ed2046b8c86e7b6b1d9f7277b4287"
   },
   "creature_929": {
    "bytes": 1959,
@@ -2990,9 +3006,17 @@
    "bytes": 2083,
    "sha256": "f6bc0a4745296118b9a15a1d9c15ad17214b34de56992cded4e56d8a6102a9c4"
   },
+  "inv_pick_01": {
+   "bytes": 1274,
+   "sha256": "6809f411bf52c85feaef7c50b9472f61eaadc6d09dc3d21c46ca6b8f4cfd7727"
+  },
   "inv_pick_02": {
    "bytes": 1476,
    "sha256": "9445a55b2c56b9ac2f992e06db00b963b2662285b1c060cc7a4a330de194d33d"
+  },
+  "inv_pick_03": {
+   "bytes": 1458,
+   "sha256": "0327f523f0935c5e8055d8b8f3aef83f866038772190189d72b7332c56abb466"
   },
   "inv_potion_01": {
    "bytes": 1722,

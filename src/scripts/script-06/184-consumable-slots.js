@@ -19,10 +19,15 @@
   }
   function cleanCharges(c) { const out = {}; Object.keys(c && typeof c === 'object' ? c : {}).forEach(function (id) { const i = consumableItem(+id), n = c[id]; if (i && i.consumable.charges && Number.isInteger(n) && n > 0 && n < i.consumable.charges) out[id] = n; }); return out; }
   function heroSlots(dungeon) { return cleanSlots(S.hero).slice(0, B.CONSUMABLES.slots[dungeon ? 'dungeon' : 'battle']); }
+  /* Зачем нужна обычная еда и вода: второй отдых в подземелье без мага (dungeonSupplies, 180); что слабее товара торговца по уровню — уже не годится. */
+  function mealWord(i) {
+    const best = i.restores && mealBest(i.restores), what = i.restores === 'mana' ? 'это обычная вода' : 'это обычная еда';
+    return what + (best && (i.requiredLevel || 1) < (best.requiredLevel || 1) ? '. Для отдыха в подземелье она уже слаба: продай торговцу.' : '. Отряд без мага сам возьмёт её на втором отдыхе в подземелье.');
+  }
   /* Почему вещь нельзя вставить; пусто — можно. */
   function consumableWhy(i) {
-    if (i.questItem) return 'Предмет задания.';
-    if (!i.consumable) return i.kind === 'food' ? 'Обычная еда: для отдыха в подземелье, баффа не даёт.' : i.kind === 'gear' ? 'Это снаряжение.' : 'Не расходник.';
+    if (i.questItem) return 'В ячейку нельзя: это предмет задания.';
+    if (!i.consumable) return 'В ячейку нельзя: ' + (i.kind === 'gear' ? 'это снаряжение.' : i.kind !== 'food' ? 'это не расходник.' : 'сюда идут зелья, свитки и еда с усилением, а ' + mealWord(i));
     if ((i.requiredLevel || 1) > hLevel('me')) return 'Нужен уровень ' + i.requiredLevel + '.';
     if (i.consumable.mana && !i.consumable.health && !(B.classic.mana(S.hero.cls, hLevel('me'), 0) > 0)) return 'У героя нет маны.';
     return '';
