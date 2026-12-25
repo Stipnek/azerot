@@ -8,6 +8,8 @@ from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 import coin_assets
 
+ASSETS = dict(coin_assets.ASSETS)  # the real coins: setUp puts a small picture in their place
+
 class CoinAssetsTests(unittest.TestCase):
     def setUp(self):
         self.temp = TemporaryDirectory()
@@ -42,6 +44,13 @@ class CoinAssetsTests(unittest.TestCase):
         self.local(self.png)
         with patch.object(coin_assets, 'urlopen', side_effect=AssertionError('Unexpected network')):
             self.assertEqual(base64.b64decode(coin_assets.restore_coin(self.root, 'gold')), self.png)
+
+    def test_repository_has_every_coin(self):
+        root = Path(coin_assets.__file__).resolve().parents[1]
+        with patch.object(coin_assets, 'ASSETS', ASSETS), patch.object(coin_assets, 'urlopen', side_effect=AssertionError('Unexpected network')):
+            for key, (_, _, filename) in ASSETS.items():
+                self.assertTrue((root / 'src' / 'coin-assets' / filename).is_file(), filename)
+                coin_assets.restore_coin(root, key)
 
     def test_corrupt_local_png_fails_without_network(self):
         self.local(b'corrupt')
