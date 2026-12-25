@@ -19343,6 +19343,47 @@
    "list": [],
    "events": []
   },
+  "3947": {
+   "name": "Goblin Shipbuilder",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 394701,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "4065": {
    "name": "Blackrock Sentry",
    "unitClass": 1,
@@ -19458,29 +19499,6 @@
      ]
     }
    ],
-   "weapon": true
-  },
-  "4416": {
-   "name": "Defias Strip Miner",
-   "unitClass": 1,
-   "spellListId": 44160,
-   "aiName": "",
-   "list": [
-    {
-     "spellId": 6016,
-     "probability": 100,
-     "castTarget": 1,
-     "targetParam1": 0,
-     "targetParam2": 0,
-     "castFlags": 32,
-     "delayInitialMin": 2,
-     "delayInitialMax": 12,
-     "delayRepeatMin": 45,
-     "delayRepeatMax": 54,
-     "scriptId": 0
-    }
-   ],
-   "events": [],
    "weapon": true
   },
   "4417": {

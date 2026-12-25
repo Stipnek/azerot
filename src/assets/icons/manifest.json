@@ -634,10 +634,6 @@
    "bytes": 1636,
    "sha256": "900a116e433bcff9da9232206a4c39ecc07b2026721387441b787ce9e554fc80"
   },
-  "creature_2438": {
-   "bytes": 1893,
-   "sha256": "d4ec17021270d01b36b2ed74ffc3e64ae2d216197007624a7ba9d6dad2373978"
-  },
   "creature_2440": {
    "bytes": 1696,
    "sha256": "643766a61e8aa76ab117ca44f12b1fe5f89b70db30e9258474bb8f0a91043951"
@@ -681,6 +677,10 @@
   "creature_7111": {
    "bytes": 1797,
    "sha256": "cad256b9e7453aa72053a069edbae259af04b0247bdf2539aa66e120c62c62aa"
+  },
+  "creature_7112": {
+   "bytes": 1959,
+   "sha256": "046cfafc6c3e4b0323f074d4252e5441c462cf4862d9906e591857461145209e"
   },
   "creature_7113": {
    "bytes": 2214,

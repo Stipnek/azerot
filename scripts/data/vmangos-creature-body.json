@@ -630,26 +630,26 @@
     }
    }
   },
-  "4416": {
+  "3947": {
    "unitClass": 1,
    "attackTime": 2000,
-   "healthMultiplier": 1.0,
+   "healthMultiplier": 3.0,
    "levels": {
-    "18": {
-     "health": 417,
-     "mana": 0,
-     "minDamage": 24.92,
-     "maxDamage": 33.04,
-     "armor": 755,
-     "meleeAP": 64
-    },
     "19": {
-     "health": 449,
+     "health": 1347,
      "mana": 0,
-     "minDamage": 26.44,
-     "maxDamage": 35.05,
+     "minDamage": 47.32,
+     "maxDamage": 62.72,
      "armor": 789,
      "meleeAP": 68
+    },
+    "20": {
+     "health": 1452,
+     "mana": 0,
+     "minDamage": 50.01,
+     "maxDamage": 66.29,
+     "armor": 822,
+     "meleeAP": 70
     }
    }
   },

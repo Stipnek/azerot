@@ -17,7 +17,7 @@
     dummy_dps: 'none', dummy_tank: 'none', dummy_src: 'none', trainingDummy: 'none',
     watchman: 'humanoid', vcBlackguard: 'humanoid', pirateCompanion: 'beast', rhahkzor: 'humanoid', shredder: 'mechanical', sneed: 'humanoid', gilnid: 'humanoid', smite: 'humanoid', greenskin: 'humanoid', cookie: 'humanoid',
     stonetuskBoar: 'beast', koboldVermin: 'humanoid', timberWolf: 'beast', defiasThug: 'humanoid', murloc: 'humanoid', riverpawRunt: 'humanoid',
-    dmMiner: 'humanoid', dmOverseer: 'humanoid', dmEvoker: 'humanoid', dmWoodcarver: 'humanoid', dmCraftsman: 'humanoid', dmStripMiner: 'humanoid', dmTaskmaster: 'humanoid', dmWizard: 'humanoid', dmSquallshaper: 'humanoid', minerJohnson: 'humanoid',
+    dmMiner: 'humanoid', dmOverseer: 'humanoid', dmEvoker: 'humanoid', dmWoodcarver: 'humanoid', dmCraftsman: 'humanoid', dmShipbuilder: 'humanoid', dmTaskmaster: 'humanoid', dmWizard: 'humanoid', dmSquallshaper: 'humanoid', minerJohnson: 'humanoid',
     stockPrisoner: 'humanoid', stockCaptive: 'humanoid', stockInmate: 'humanoid', stockConvict: 'humanoid', stockInsurgent: 'humanoid', targorr: 'humanoid', dextrenWard: 'humanoid', kamDeepfury: 'humanoid', hamhock: 'humanoid', bazilThredd: 'humanoid', bruegal: 'humanoid',
     garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', youngGoretusk: 'beast', fleshripper: 'beast',
     harvester: 'mechanical', looter: 'humanoid', pillager: 'humanoid', trapper: 'humanoid', riverpawMiner: 'humanoid', murlocWarrior: 'humanoid', murlocNetter: 'humanoid',

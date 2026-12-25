@@ -32,7 +32,7 @@
     targorr: 'creature_517', dextrenWard: 'creature_2149', kamDeepfury: 'creature_825', hamhock: 'creature_3250', bazilThredd: 'creature_1621', bruegal: 'creature_2142', stockPrisoner: 'creature_2148', stockCaptive: 'creature_2144', stockInmate: 'creature_2146', stockConvict: 'creature_2145', stockInsurgent: 'creature_2147',
     /* Мёртвые копи: то же (владелец 2026-12-25) */
     rhahkzor: 'creature_14403', shredder: 'creature_1269', sneed: 'creature_7125', gilnid: 'creature_7124', smite: 'creature_2026', greenskin: 'creature_7113', cookie: 'creature_1305', vancleef: 'creature_2029', minerJohnson: 'creature_556',
-    watchman: 'creature_184', vcBlackguard: 'creature_2314', pirate: 'creature_2347', dmMiner: 'creature_308', dmOverseer: 'creature_2316', dmEvoker: 'creature_2318', dmWoodcarver: 'creature_7111', dmCraftsman: 'creature_7110', dmStripMiner: 'creature_2438', dmTaskmaster: 'creature_2440', dmWizard: 'creature_2447', dmSquallshaper: 'creature_2349',
+    watchman: 'creature_184', vcBlackguard: 'creature_2314', pirate: 'creature_2347', dmMiner: 'creature_308', dmOverseer: 'creature_2316', dmEvoker: 'creature_2318', dmWoodcarver: 'creature_7111', dmCraftsman: 'creature_7110', dmShipbuilder: 'creature_7112', dmTaskmaster: 'creature_2440', dmWizard: 'creature_2447', dmSquallshaper: 'creature_2349',
     pirateCompanion: 'ability_eyeoftheowl', /* значок призыва 5172, как у суккуба Морганта */
     splinterFistWarrior: 'achievement_reputation_ogre', al_mage: 'achievement_reputation_ogre', zzarcVul: 'achievement_reputation_ogre', gathIlzogg: 'achievement_reputation_ogre',
     harvester: 'inv_gizmo_02',

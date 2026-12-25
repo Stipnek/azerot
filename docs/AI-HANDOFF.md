@@ -31,7 +31,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 1. Bugs from the owner's play — first.
 2. **The PR of the honest retreat** (branch `claude/live-battle`): merge only on the owner's word with green checks. After the new Deadmines are merged, measure the dungeons again (`sim_zone_balance.cjs`).
    - **Another chat gets the full check of the battle and a calmer interface** (owner 2026-12-25: «чтобы не овервелмило»). Where it is crowded and which files own it: [live battle](evidence/live-battle-2026-12-25/README.md), «Для чата об интерфейсе боя».
-3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (8 rooms of three, VMaNGOS data, faces, room pictures) is ready and waits for the owner's word; PR 2 is quests 167, 168, 2040 and the bandanas inside. The run is far harder than the owner's targets: measured again on the live battle ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
+3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is ready and waits for the owner's word; PR 2 is quests 167, 168, 2040 and the bandanas inside. The run is far harder than the owner's targets: measured again on the live battle ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
 5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 

@@ -30,8 +30,8 @@ try:
             lobby=page.locator('#dm-lobby[open]')
             lobby.wait_for()
             assert page.locator('#battle').is_hidden()
-            assert '8 основных боёв' in lobby.inner_text()
-            assert lobby.locator('[data-dm-bosses] li').count()==10
+            assert '10 основных боёв' in lobby.inner_text()
+            assert lobby.locator('[data-dm-bosses] li').count()==12
             assert lobby.locator('[data-dm-loot] details').count()==8
             assert lobby.locator('[data-dm-loot] p').count()==63  # LOOT-03: every item of the Classic tables by room (6+10+6+8+7+8+6+12)
             text=lobby.locator('[data-dm-loot]').text_content()

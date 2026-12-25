@@ -658,7 +658,7 @@ ok('an aura without an end in Classic (duration -1) stays the whole fight: the B
 
 ok("Sneed's Shredder: its death lets Sneed out (Eject Sneed), the fight goes on; Terrify is for a hero other than its target", () => {
   const st = room('dm_sneed'), e = st.enemies[0]; e.hp = 1; B.creatureSchools.damage(st, st.heroes[0], e, 1, { flat: 1e6, type: 'magic', school: 'holy' });
-  assert.deepEqual(j(st.enemies.filter(x => x.hp > 0).map(x => x.key)), ['dmWoodcarver', 'dmWoodcarver', 'sneed']); assert.ok(!st.over); assert.ok(st.enemies.find(x => x.key === 'sneed').foe);
+  assert.deepEqual(j(st.enemies.filter(x => x.hp > 0).map(x => x.key)), ['sneed']); assert.ok(!st.over); assert.ok(st.enemies.find(x => x.key === 'sneed').foe);
   assert.equal(DATA.enemies.shredder.skills.find(s => DATA.spells[s.spell].name === 'Terrify').target, 'randomNotTop');
 });
 

@@ -12,7 +12,7 @@ const ROOMS=B.DUNGEONS.deadmines.rooms.concat(B.DUNGEONS.deadmines.optional),pla
 /* The Classic tables (VMaNGOS): one item of each boss group; ids and chances written out here as the owner's prompt gives them. */
 const GROUPS={dm_rhahk:[{5187:95,872:5}],dm_sneed:[{2169:90,1937:10},{5195:65,5194:35}],dm_gilnid:[{5199:55,1156:45}],dm_smite:[{5192:40,5196:40,7230:20}],
  dm_green:[{5201:40,10403:30,5200:30}],vancleef:[{5193:30,5202:30,5191:20,10399:20}],dm_cookie:[{5197:65,5198:35}],dm_johnson:[{5444:65,5443:35}]};
-const HALLS=B.DUNGEONS.deadmines.rooms.filter(k=>!GROUPS[k]);assert.deepEqual(plain(HALLS),['dm_mine','dm_tunnel'],'only two rooms have no boss');assert.deepEqual(plain(ROOMS.filter(k=>!HALLS.includes(k))).sort(),Object.keys(GROUPS).sort());
+const HALLS=B.DUNGEONS.deadmines.rooms.filter(k=>!GROUPS[k]);assert.deepEqual(plain(HALLS),['dm_mine','dm_mast','dm_tunnel','dm_deck'],'four rooms have no boss');assert.deepEqual(plain(ROOMS.filter(k=>!HALLS.includes(k))).sort(),Object.keys(GROUPS).sort());
 for(const dungeon of Object.values(B.DUNGEONS))for(const key of dungeon.rooms.concat(dungeon.optional||[])){const bosses=B.ENCOUNTERS[key].enemies.filter(k=>B.ENEMIES[k].boss);assert.ok(bosses.every(k=>(B.DUNGEON_LOOT[key]||[]).some(b=>b.enemy===k)),'every boss of a dungeon has a loot table: '+key);}
 const N=10000,rnd=B.makeRng?B.makeRng(20261223):(()=>{let x=20261223;return ()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};})();
 const near=(hits,chance,what)=>{const p=chance/100;assert.ok(Math.abs(hits-N*p)<=5*Math.sqrt(N*p*(1-p))+1,what+': '+hits+' of '+N+', expected '+chance+'%');};

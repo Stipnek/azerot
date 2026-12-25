@@ -31,7 +31,7 @@
     dmEvoker: { name: 'Вызыватель из Братства Справедливости', icon: '🔥' },
     dmWoodcarver: { name: 'Гоблин-древоруб', icon: '🪓' },
     dmCraftsman: { name: 'Гоблин-ремесленник', icon: '⚙️' },
-    dmStripMiner: { name: 'Горнорабочий из Братства Справедливости', icon: '⛏️' },
+    dmShipbuilder: { name: 'Гоблин-корабел', icon: '🔨' },
     dmTaskmaster: { name: 'Надсмотрщик из Братства Справедливости', icon: '💂' },
     dmWizard: { name: 'Волшебник из Братства Справедливости', icon: '🔥' },
     dmSquallshaper: { name: 'Ветроплет из Братства Справедливости', icon: '❄️' },
@@ -53,22 +53,26 @@
 
   const ENCOUNTERS = {
     test: { name: 'Полигон', place: 'Штормград', level: 20, size: 1, type: 'solo', elite: false, enemies: [], text: 'Тренировка: манекен не умирает', xp: 0 },
-    /* Мёртвые копи (docs/evidence/deadmines-2026-12-25/README.md): 8 комнат по три врага — выбор владельца 2026-12-25; соседи босса — те, кто стоит рядом с ним в Classic
-       (`creature` VMaNGOS, карта 36); уровни — ownLevels, как в Тюрьме ниже. */
+    /* Мёртвые копи (docs/evidence/deadmines-2026-12-25/README.md): 4 комнаты по пять элитных врагов и 6 боссов — выбор владельца 2026-12-25; с боссом те, кто в Classic
+       вступает в бой вместе с ним (`creature_groups` VMaNGOS, карта 36), у Рак'Зора и ван Клифа — кто стоит вплотную; уровни — ownLevels, как в Тюрьме ниже. */
     dm_mine: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Шахта', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 18, elite: true, xp: 0,
-      text: 'Первые трое из Братства', tip: 'Огненный столб Вызывателя бьёт всех, кто рядом: чтение 3 с, его можно прервать. Приказ Надзирателя ускоряет удары.', enemies: ['dmMiner', 'dmOverseer', 'dmEvoker'] },
+      text: 'Трое надзирателей и двое вызывателей', tip: 'Огненный столб Вызывателя бьёт всех, кто рядом: чтение 3 с, его можно прервать. Приказ Надзирателя ускоряет удары.', enemies: ['dmOverseer', 'dmOverseer', 'dmOverseer', 'dmEvoker', 'dmEvoker'] },
     dm_rhahk: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: "Рак'Зор", place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 0,
       text: 'Огр-прораб с двумя сторожами', tip: 'Сторожей убрать первыми: они стреляют. Удар Рак-Зора оглушает танка на 3 с.', enemies: ['rhahkzor', 'watchman', 'watchman'] },
     dm_johnson: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Шахтер Джонсон', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 0,
       text: 'Редкий: шахтёр и двое его людей', tip: 'Пронзенная броня снимает с танка три четверти брони на 20 с.', enemies: ['minerJohnson', 'dmMiner', 'dmMiner'] },
     dm_sneed: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Крошшер Снида', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 20, elite: true, xp: 0,
-      text: 'Крошшер с двумя древорубами, затем сам Снид', tip: 'Крошшер пугает случайного героя и замедляет заклинания. Когда он сломается, из него выйдет Снид. Древорубы бросают топор: оглушение 3 с.', enemies: ['shredder', 'dmWoodcarver', 'dmWoodcarver'] },
+      text: 'Крошшер, затем сам Снид', tip: 'Крошшер пугает случайного героя и замедляет заклинания. Когда он сломается, из него выйдет Снид.', enemies: ['shredder'] },
+    dm_mast: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Мачтовая мастерская', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 0,
+      text: 'Трое древорубов и двое ремесленников', tip: 'Древорубы бросают топор: оглушение 3 с. Жидкая руда ремесленника жжёт цель.', enemies: ['dmWoodcarver', 'dmWoodcarver', 'dmWoodcarver', 'dmCraftsman', 'dmCraftsman'] },
     dm_gilnid: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Гилнид', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 20, elite: true, xp: 0,
-      text: 'Гоблин из литейной и двое ремесленников', tip: 'Расплавленный металл жжёт цель и вдвое замедляет её удары.', enemies: ['gilnid', 'dmCraftsman', 'dmCraftsman'] },
+      text: 'Гоблин из литейной и ремесленник', tip: 'Расплавленный металл жжёт цель и вдвое замедляет её удары.', enemies: ['gilnid', 'dmCraftsman'] },
     dm_tunnel: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Туннель к бухте', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 0,
-      text: 'Трое из Братства у ворот бухты', tip: 'Волшебник сковывает льдом и бросает огненные шары: его прерывать первым.', enemies: ['dmStripMiner', 'dmTaskmaster', 'dmWizard'] },
+      text: 'Трое надсмотрщиков и двое волшебников', tip: 'Волшебник сковывает льдом и бросает огненные шары: его прерывать первым.', enemies: ['dmTaskmaster', 'dmTaskmaster', 'dmTaskmaster', 'dmWizard', 'dmWizard'] },
+    dm_deck: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Палуба', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 20, elite: true, xp: 0,
+      text: 'Трое корабелов и двое ветроплётов', tip: 'Кольцо льда Ветроплёта держит на месте 8 с, Огненный взрыв бьёт сразу, без чтения.', enemies: ['dmShipbuilder', 'dmShipbuilder', 'dmShipbuilder', 'dmSquallshaper', 'dmSquallshaper'] },
     dm_smite: { room: true, ownLevels: true, enrage: { after: 180, every: 10, step: 0.15 }, name: 'Мистер Каюк', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 20, elite: true, xp: 0,
-      text: 'Первый помощник и двое с корабля, меняет оружие', tip: 'На 66% и 33% здоровья Топот оглушает всех на 10 с, а он идёт к сундуку: сначала два топора, потом молот. Лечитесь до порога.', enemies: ['smite', 'pirate', 'dmSquallshaper'] },
+      text: 'Первый помощник и двое чёрных стражей, меняет оружие', tip: 'На 66% и 33% здоровья Топот оглушает всех на 10 с, а он идёт к сундуку: сначала два топора, потом молот. Лечитесь до порога.', enemies: ['smite', 'vcBlackguard', 'vcBlackguard'] },
     dm_green: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Капитан Зеленямс', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 20, elite: true, xp: 0,
       text: 'Капитан, пират и ветроплет', tip: 'Рассекающий удар бьёт двоих вплотную, гарпун отравляет случайного героя на минуту. Ветроплет замораживает на месте.', enemies: ['greenskin', 'pirate', 'dmSquallshaper'] },
     dm_cookie: { room: true, ownLevels: true, enrage: { after: 140, every: 10, step: 0.15 }, name: 'Пирожок', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 20, elite: true, xp: 0,
