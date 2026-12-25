@@ -19,15 +19,14 @@
   }
   function cleanCharges(c) { const out = {}; Object.keys(c && typeof c === 'object' ? c : {}).forEach(function (id) { const i = consumableItem(+id), n = c[id]; if (i && i.consumable.charges && Number.isInteger(n) && n > 0 && n < i.consumable.charges) out[id] = n; }); return out; }
   function heroSlots(dungeon) { return cleanSlots(S.hero).slice(0, B.CONSUMABLES.slots[dungeon ? 'dungeon' : 'battle']); }
-  /* Зачем нужна обычная еда и вода: второй отдых в подземелье без мага (dungeonSupplies, 180); что слабее товара торговца по уровню — уже не годится. */
-  function mealWord(i) {
-    const best = i.restores && mealBest(i.restores), what = i.restores === 'mana' ? 'это обычная вода' : 'это обычная еда';
-    return what + (best && (i.requiredLevel || 1) < (best.requiredLevel || 1) ? '. Для отдыха в подземелье она уже слаба: продай торговцу.' : '. Отряд без мага сам возьмёт её на втором отдыхе в подземелье.');
-  }
+  /* Обычная еда и вода: ячейки «После боя» (186); в подземелье без мага — ещё и второй отдых (dungeonSupplies, 180). */
+  function mealText(i) { return 'Раненые ' + (i.restores === 'mana' ? 'пьют её' : 'едят её') + ' сами после боя, пока идёшь или ждёшь; новый бой прервёт. В подземелье без мага — для второго отдыха.'; }
   /* Почему вещь нельзя вставить; пусто — можно. */
-  function consumableWhy(i) {
+  function consumableWhy(i, meal) {
     if (i.questItem) return 'В ячейку нельзя: это предмет задания.';
-    if (!i.consumable) return 'В ячейку нельзя: ' + (i.kind === 'gear' ? 'это снаряжение.' : i.kind !== 'food' ? 'это не расходник.' : 'сюда идут зелья, свитки и еда с усилением, а ' + mealWord(i));
+    if (meal) return i.restores !== meal || !i.meal ? 'В эту ячейку идёт обычная ' + (meal === 'mana' ? 'вода.' : 'еда.') : (i.requiredLevel || 1) > hLevel('me') ? 'Нужен уровень ' + i.requiredLevel + '.' : '';
+    if (i.meal) return 'Это обычная ' + (i.restores === 'mana' ? 'вода: её ставят' : 'еда: её ставят') + ' в ячейку «После боя».';
+    if (!i.consumable) return 'В ячейку нельзя: ' + (i.kind === 'gear' ? 'это снаряжение.' : i.kind !== 'food' ? 'это не расходник.' : 'сюда идут зелья, свитки и еда с усилением.');
     if ((i.requiredLevel || 1) > hLevel('me')) return 'Нужен уровень ' + i.requiredLevel + '.';
     if (i.consumable.mana && !i.consumable.health && !(B.classic.mana(S.hero.cls, hLevel('me'), 0) > 0)) return 'У героя нет маны.';
     return '';
@@ -44,7 +43,7 @@
   function liveBuffs() { return cleanBuffs(S.hero && S.hero.buffs).filter(function (b) { return b.left > 0; }); }
 
   /* Ряд ячеек: «Отряд», окно подземелья и между комнатами. */
-  function slotButtons() {
+  function slotButtons(meals) {
     const always = B.CONSUMABLES.slots.battle;
     const cells = heroSlots(true).map(function (id, n) {
       const i = consumableItem(id), left = i ? inventoryCount(S.hero.items, id) : 0, on = i && liveBuffs().find(function (b) { return b.id === id; }), where = n < always ? '' : ', только в подземелье';
@@ -53,11 +52,18 @@
         (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' + (on ? '<i>' + battlesWord(on.left) + '</i>' : '') : '<span aria-hidden="true">+</span>') + '</button>';
     });
     const group = function (from, to, label) { return '<div class="az-con-group"><div>' + cells.slice(from, to).join('') + '</div><span aria-hidden="true">' + label + '</span></div>'; };
-    return group(0, always, 'В любом бою') + group(always, cells.length, 'Только в подземелье');
+    return (meals ? mealButtons() : '') + group(0, always, 'В любом бою') + group(always, cells.length, 'Только в подземелье');
   }
-  function slotRow() { return S.hero ? '<div class="az-con"><p class="sect">Расходники</p><div class="az-con-row" role="group" aria-label="Расходники">' + slotButtons() + '</div></div>' : ''; }
-  function slotPanel(k) { return k !== 'me' || !S.hero ? '' : '<div class="az-spec az-spec-party" data-prep="consumables">' + slotRow() + '</div>'; }
-  function slotRefresh() { document.querySelectorAll('.az-con-row').forEach(function (d) { d.innerHTML = slotButtons(); }); }
+  function mealButtons() {
+    return '<div class="az-con-group"><div>' + cleanMeals(S.hero).map(function (id, n) {
+      const i = mealItem(id), left = i ? inventoryCount(S.hero.items, id) : 0;
+      return '<button type="button" class="ui-slot az-con-slot' + (i ? left ? '' : ' spent' : ' empty') + '" data-con-slot="' + MEAL_KINDS[n] + '" aria-haspopup="dialog" aria-label="' + esc(i ? i.name + ', в сумке ' + left : 'Пустая ячейка: выбрать ' + (n ? 'воду' : 'еду')) + '">' +
+        (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' : '<span aria-hidden="true">+</span>') + '</button>';
+    }).join('') + '</div><span aria-hidden="true">После боя: еда и вода</span></div>';
+  }
+  function slotRow(meals) { return S.hero ? '<div class="az-con"><p class="sect">Расходники</p><div class="az-con-row" role="group" aria-label="Расходники"' + (meals ? ' data-meals' : '') + '>' + slotButtons(meals) + '</div></div>' : ''; }
+  function slotPanel(k) { return k !== 'me' || !S.hero ? '' : '<div class="az-spec az-spec-party" data-prep="consumables">' + slotRow(true) + '</div>'; }
+  function slotRefresh() { document.querySelectorAll('.az-con-row').forEach(function (d) { d.innerHTML = slotButtons('meals' in d.dataset); }); }
   /* Что сейчас действует — линия над характеристиками героя. */
   function buffLine() {
     const list = liveBuffs(); if (!list.length) return '';
@@ -66,8 +72,9 @@
 
   /* Окно сумки для ячейки: сначала расходники, остальное — красное. */
   let slotBag = null, slotAt = null;
+  function slotItemAt(n) { const m = MEAL_KINDS.indexOf(n); return (m !== -1 ? cleanMeals(S.hero)[m] : heroSlots(true)[n]) || 0; }
   function openSlotBag(button) {
-    const n = +button.dataset.conSlot; slotAt = { n: n, sel: heroSlots(true)[n] || 0 };
+    const at = button.dataset.conSlot, meal = MEAL_KINDS.indexOf(at) !== -1 ? at : '', n = meal || +at; slotAt = { n: n, meal: meal, sel: slotItemAt(n) };
     if (run && run.state === 'between') { clearTimeout(autoTimer); run.dmAutoPaused = true; }
     if (!slotBag) {
       slotBag = document.createElement('dialog'); slotBag.id = 'az-con-bag'; slotBag.className = 'az-con-dlg'; slotBag.setAttribute('aria-label', 'Выбор расходника'); document.body.append(slotBag);
@@ -84,26 +91,30 @@
   }
   /* Та же сумка, что в «Экипировке» (bagFrame, 360), и та же подсказка; владелец 2026-12-24: «просто копировать сумку, которая уже есть… ток слотов больше». */
   function slotBagRender() {
-    const h = S.hero, bagHas = function (i) { return i.questItem ? inventoryCount(h.items, i.id) : bagItemCount(h, i); }; /* надетое — не в сумке, как в «Экипировке» */
-    const own = gearItems.concat(worldQuestItems()).filter(function (i, n, all) { return bagHas(i) > 0 && all.indexOf(i) === n; }), inSlot = heroSlots(true)[slotAt.n];
-    const list = own.filter(function (i) { return !consumableWhy(i); }).concat(own.filter(function (i) { return consumableWhy(i); })), any = list.some(function (i) { return !consumableWhy(i); });
-    const sel = list.find(function (i) { return i.id === slotAt.sel; }) || consumableItem(slotAt.sel), why = sel ? consumableWhy(sel) : '', old = slotBag.querySelector('.az-cb-scroll'), scroll = old ? old.scrollTop : 0;
+    const h = S.hero, meal = slotAt.meal, bagHas = function (i) { return i.questItem ? inventoryCount(h.items, i.id) : bagItemCount(h, i); }; /* надетое — не в сумке, как в «Экипировке» */
+    const own = gearItems.concat(worldQuestItems()).filter(function (i, n, all) { return bagHas(i) > 0 && all.indexOf(i) === n; }), inSlot = slotItemAt(slotAt.n);
+    const list = own.filter(function (i) { return !consumableWhy(i, meal); }).concat(own.filter(function (i) { return consumableWhy(i, meal); })), any = list.some(function (i) { return !consumableWhy(i, meal); });
+    const sel = list.find(function (i) { return i.id === slotAt.sel; }) || (meal ? mealItem : consumableItem)(slotAt.sel), why = sel ? consumableWhy(sel, meal) : '', old = slotBag.querySelector('.az-cb-scroll'), scroll = old ? old.scrollTop : 0;
     slotBag.innerHTML = '<div class="az-gv" data-only="bag"><div class="az-cf-tip" role="status"></div></div>';
     const box = slotBag.firstChild, tip = slotBag.querySelector('.az-cf-tip'), line = function (text, cls) { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; tip.append(s); };
     box.prepend(bagFrame(list.map(function (i) { return { item: i, count: bagHas(i) }; }), function (b, c) {
-      const no = consumableWhy(c.item); b.dataset.conItem = c.item.id; if (no) { b.classList.add('red'); b.setAttribute('aria-label', b.getAttribute('aria-label') + '. ' + no); }
+      const no = consumableWhy(c.item, meal); b.dataset.conItem = c.item.id; if (no) { b.classList.add('red'); b.setAttribute('aria-label', b.getAttribute('aria-label') + '. ' + no); }
       b.setAttribute('aria-pressed', String(!!sel && sel.id === c.item.id));
     }, 'Закрыть сумку'));
-    if (!sel) line(any ? 'Нажми на расходник, чтобы прочитать, что он делает.' : 'Расходников в сумке нет. Они выпадают из врагов и даются за задания.', 'n');
+    if (!sel) line(any ? 'Нажми на ' + (meal ? 'вещь' : 'расходник') + ', чтобы прочитать, что ' + (meal ? 'она' : 'он') + ' делает.' : meal ? 'В сумке нет обычной ' + (meal === 'mana' ? 'воды' : 'еды') + ' по уровню. Её продаёт торговец.' : 'Расходников в сумке нет. Они выпадают из врагов и даются за задания.', 'n');
     else {
       const name = document.createElement('b'); name.textContent = sel.name; name.style.color = sel.color || '#fff'; tip.append(name);
       (sel.effects || []).forEach(function (e) { line((e.kind === 'use' ? 'Использование: ' : e.kind === 'hit' ? 'При попадании: ' : 'Если на персонаже: ') + e.text, 'g'); });
-      line(why || consumableText(sel), why ? 'r' : 'y');
+      line(why || (meal ? mealText : consumableText)(sel), why ? 'r' : 'y');
       if (sel.id === inSlot || !why) { const acts = document.createElement('div'); acts.className = 'az-cf-acts'; acts.innerHTML = '<button type="button" class="btn az-equip-action" data-con-put="' + (sel.id === inSlot ? 0 : sel.id) + '">' + (sel.id === inSlot ? 'Убрать из ячейки' : 'Вставить') + '</button>'; tip.append(acts); }
     }
     azGearFit(slotBag); slotBag.querySelector('.az-cb-scroll').scrollTop = scroll;
   }
   function putInSlot(n, id) {
+    if (S.hero && MEAL_KINDS.indexOf(n) !== -1) {
+      const i = mealItem(id); if (id && (!i || consumableWhy(i, n))) return;
+      S.hero.meals = cleanMeals(S.hero); S.hero.meals[MEAL_KINDS.indexOf(n)] = id; vitalsNow(); save(); slotRefresh(); vitalsRefresh(); return;
+    }
     if (!S.hero || (id && (!consumableItem(id) || consumableWhy(consumableItem(id))))) return;
     S.hero.slots = cleanSlots(S.hero).map(function (x, m) { return m === n ? id : x === id ? 0 : x; }); /* одна вещь — в одной ячейке */
     save(); slotRefresh();

@@ -5,7 +5,9 @@
  body.navon #world:not([hidden]){min-height:0;overflow:hidden}
  body.navon .w-head{flex:0 0 auto;gap:2px 9px;font-size:11px;line-height:1.2;margin:0;padding-right:38px;max-height:42px;overflow:hidden}
  body.navon .w-head b{font-size:18px;line-height:1.1}
- body.navon .w-head .xpbar{height:14px;margin:2px 4px}
+ body.navon .w-head .xpbar{flex:1 1 24%;height:14px;margin:2px 4px}
+ body.navon .w-head .vit-head{flex:2 1 48%;flex-wrap:nowrap;margin:0}body.navon .w-head .vit-bar{height:14px}body.navon .w-head .vit-bar>span{font-size:11px;line-height:14px}
+ body.navon .w-head .vit-head img{width:16px;height:16px}
  body.navon .w-head .xpbar span{font-size:11px;line-height:14px}
  body.navon #map .town,body.navon #map[data-zone="elwynn"] .town{font-size:9px;line-height:1.1;padding:1px 3px}
  body.navon #map .qn{width:28px;font-size:10px;padding:1px}

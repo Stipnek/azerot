@@ -44,7 +44,7 @@ def quests(_):
         pg.locator('#jd [data-q="ew_uprising"]').click(); pg.screenshot(path=str(out / 'quest.png')); pg.locator('#q-take').click(); pg.locator('#q-fight').wait_for(timeout=30000)
         assert pg.evaluate(SAVED)['q']['ew_uprising'] == 1; pg.locator('#q-fight').click(); pg.locator('#dm-lobby[open]').wait_for(timeout=30000); assert pg.evaluate(SAVED)['at'] == 'ew_stockade'; pg.context.close()
         # one run with all six taken: enemies fall at the first blow, every bandana drops
-        pg = world(q=dict({k: 1 for k in QUESTS}, wt_ironwar=3)); pg.evaluate("()=>{const B=Battle,make=B.createBattle;Math.random=()=>0;window.__fights=[];B.createBattle=function(o){const st=make(o);if(o.party.length>1){st.enemies.forEach(e=>{e.hp=1});__fights.push(st)}return st}}")
+        pg = world(q=dict({k: 1 for k in QUESTS}, wt_ironwar=3)); pg.evaluate("()=>{const B=Battle,make=B.createBattle;Math.random=()=>0;window.__fights=[];B.createBattle=function(o){const st=make(o);if(o.party.length>1&&!o.preview){st.enemies.forEach(e=>{e.hp=1});__fights.push(st)}return st}}")
         pg.locator('#dm-map-entry').click(); pg.locator('[data-dm-start]').click()
         for n in range(8):
             pg.locator('#result:not([hidden])').wait_for(timeout=60000); text = pg.locator('#result').inner_text(); q = pg.evaluate(SAVED)

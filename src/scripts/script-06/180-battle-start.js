@@ -155,18 +155,23 @@
     if (changed) save();
   }
   function settleDungeonRoom(state){if(!run||!state||state.test||!['win','lose'].includes(state.result))return null;if(dungeonRoomReceipts.has(state))return dungeonRoomReceipts.get(state);if(state.encounter!==B.roomKey(run))return null;const ledger=run.dmReceipts||(run.dmReceipts=new Map()),key=run.idx+':'+state.encounter;if(ledger.has(key))return ledger.get(key);questDungeonSync(state);const receipt={xp:0,saved:true,loot:null,money:0};ledger.set(key,receipt);dungeonRoomReceipts.set(state,receipt);const before=run.loot.length,drop=B.endRoom(run,state);if(state.result==='win'){receipt.loot=dmGrant(drop.items);receipt.money=drop.money;run.dmLootReady=true;run.loot.splice(before);for(const got of receipt.loot.items)run.loot.push({room:state.encounter,itemId:got.item.id,count:got.count});const reward=giveXp(B.ENCOUNTERS[state.encounter]);receipt.xp=reward.main;syncLevel();try{receipt.saved=save()===true;}catch(_){receipt.saved=false;}}return receipt;}
-  /* Еда и вода для второго отдыха в подземелье (B.dungeonRests): ступень — лучшая у торговца по уровню героя, подходит и вещь выше ступенью. */
+  /* Еда и вода для второго отдыха в подземелье (B.dungeonRests): по одной на героя, сначала лучшая. Лучшая ступень торговца по уровню
+     героя восстанавливает всё, старая — своё число из Classic (владелец 2026-12-25: «использовать старое, просто оно восстанавливает меньше»). */
   function mealGoods(restores) { return gearItems.filter(function (i) { return i.kind === 'food' && i.restores === restores && (i.requiredLevel || 1) <= hLevel('me'); }).sort(function (a, b) { return (a.requiredLevel || 1) - (b.requiredLevel || 1) || a.price - b.price || a.id - b.id; }); }
   function mealBest(restores) { return mealGoods(restores).filter(function (i) { return i.buy; }).pop(); }
   function dungeonSupplies(party) {
-    const need = B.dungeonMeals(party), items = [];
+    const need = B.dungeonMeals(party), items = [], give = { health: [], mana: [] }; /* give — сколько даёт каждая штука, null — всё */
     if (!S.hero || !party.length) return null;
     for (const [restores, count] of [['health', need.food], ['mana', need.water]]) {
       let left = count; const from = count && mealBest(restores).requiredLevel || 1;
-      for (const i of mealGoods(restores)) { if (!left || (i.requiredLevel || 1) < from) continue; const n = Math.min(left, inventoryCount(S.hero.items, i.id)); if (n) { items.push([i.id, n]); left -= n; } }
+      const lv = function (i) { return i.requiredLevel || 1; };
+      for (const i of mealGoods(restores).sort(function (a, b) { return lv(b) - lv(a) || a.price - b.price || a.id - b.id; })) {
+        const n = Math.min(left, inventoryCount(S.hero.items, i.id)); if (!n) continue;
+        items.push([i.id, n]); left -= n; for (let k = 0; k < n; k++) give[restores].push(lv(i) < from ? i.meal[0] : null);
+      }
       if (left) return null;
     }
-    return { items: items };
+    return { items: items, give: give, weak: give.health.concat(give.mana).some(function (x) { return x !== null; }) };
   }
   /* Отряд съел запас на отдыхе — вещи уходят из сумки сразу и один раз. */
   function paySupplies() {
@@ -193,7 +198,7 @@
     const q56=QUESTS[qIdx(S.enc)];if(!S.amb&&!test&&encKey===S.enc)prepareQuestEnemies(q56);
     const enc = B.ENCOUNTERS[encKey];
     startBuffs(test); barPrepare();
-    st = B.createBattle({ party: partyArg(), main: S.main, encounter: encKey, level: S.level, carry: carry || undefined, test: test || undefined });
+    st = B.createBattle({ party: partyArg(), main: S.main, encounter: encKey, level: S.level, carry: carry || !test && S.hero && vitalsFight() || undefined, test: test || undefined });
     barBegin();
     st.questK = !S.amb && !test && !run && encKey === S.enc && q56 && q56.goals && q56.goals.length && qState(S.enc) === 1 ? S.enc : null; /* owner 2026-12-05: убийства целей засчитываются сразу */
     st.questPull = !st.questK ? false : questSoloEnc(enc) ? true : questGroupEnc(enc) ? 'group' : false; /* пулл в одиночных и (владелец 2026-12-09) групповых заданиях */

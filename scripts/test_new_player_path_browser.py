@@ -90,7 +90,8 @@ def fight(pg, cls, where):
         failures.append('%s / %s: a hit is logged after «Победа!»: %s' % (cls, where, lines[-4:]))
     if cls in CASTERS and res and res['staff'] and not res['oom']:
         failures.append('%s / %s: caster swung the staff %d times without running out of mana' % (cls, where, res['staff']))
-    pg.locator('#back').click(); pg.wait_for_timeout(400)
+    # Health and mana stay after a fight (owner 2026-12-25): the player rests on the result until full, here the clock is moved a quarter of an hour ahead.
+    pg.evaluate('()=>{const now=Date.now;Date.now=()=>now()+9e5}'); pg.locator('#back').click(); pg.wait_for_timeout(400)
     if os.environ.get('NP_TIMING'):
         print('  %s %.1fs' % (where, time.time() - t0), flush=True)
     return res

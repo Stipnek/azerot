@@ -67,7 +67,7 @@
     return party.some(function (p) { return p.cls === 'mage' && p.level >= from; });
   }
   /* Второй отдых — всем (владелец 2026-12-23: «другие должны соответствовать… мага не берёшь — не проходишь, это тупо»): маг кормит и поит отряд
-     бесплатно, без мага — еда и вода из сумки, по одной на героя, вода — тем, у кого есть мана. supplies — запас из сумки ({ items: [[id, штук]] })
+     бесплатно, без мага — еда и вода из сумки, по одной на героя, вода — тем, у кого есть мана. supplies — запас из сумки ({ items: [[id, штук]], give: { health, mana } — сколько даёт каждая штука, null — всё })
      или null; больше одного лишнего отдыха не бывает. */
   function dungeonRests(dk, party, supplies) { return DUNGEONS[dk].rests + (hasWaterMage(party) || supplies ? 1 : 0); }
   function dungeonMeals(party) { return { food: party.length, water: party.filter(function (p) { return CLASSIC.mana(p.cls, p.level, 0) > 0; }).length }; }
@@ -77,6 +77,7 @@
      здоровья; последним — лечение. Кого не воскресили, тот добегает сам, как дух от кладбища, к
      самому бою: половина здоровья и маны (RETURN), вылечить его не успевают (владелец 2026-12-23: встают все, но с жрецом или паладином лучше). carry меняется на месте; возвращает, кто что сделал. */
   const AID_HEALERS = Object.freeze(['priest', 'druid', 'paladin']);
+  const RECOVERY_WORLD = __AZEROT_CORE_RECOVERY__(CLASSIC, __AZEROT_DATA_RECOVERY__); /* src/core/recovery.js: здоровье и мана вне боя */
   const RETURN = Object.freeze({ hp: 0.5, mana: 0.5 });
   const RESURRECT = Object.freeze({ priest: 'resurrection', paladin: 'redemption' });
   function partyAid(heroes, carry) {
@@ -128,7 +129,7 @@
       st.heroes.forEach(function (h) { const ls = (h.effects || []).find(function (f) { return f.kind === 'laststand'; }); if (ls) { lastStandOff(h, ls); h.effects = h.effects.filter(function (f) { return f !== ls; }); } }); /* Последний рубеж спадает до следующей комнаты */
       run.carry = st.heroes.map(function (h) {
         const alive = h.hp > 0;
-        return { hp: alive ? Math.min(h.maxHp, h.hp + h.maxHp * rc.hp) : 0, maxHp: h.maxHp, mana: !alive ? h.mana : h.maxMana ? Math.min(h.maxMana, h.mana + h.maxMana * rc.mana) : 0, maxMana: h.maxMana, lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h), sacrificed: !!warlockSacrificeOf(h) };
+        return { hp: alive ? Math.min(h.maxHp, h.hp + h.maxHp * rc.hp) : 0, maxHp: h.maxHp, unit: h.manaUnit, mana: !alive ? h.mana : h.maxMana ? Math.min(h.maxMana, h.mana + h.maxMana * rc.mana) : 0, maxMana: h.maxMana, lastStandUsed: !!h.lastStandUsed, soulstoneUsed: !!h.soulstoneUsed, felDomUsed: !!h.felDomUsed, iceBlockUsed: !!h.iceBlockUsed, evocUsed: !!h.evocUsed, longUsed: longUsedOf(h), sacrificed: !!warlockSacrificeOf(h) };
       });
       run.aid = run.idx + 1 < run.rooms.length ? partyAid(st.heroes, run.carry) : [];
       run.idx++;
@@ -148,8 +149,15 @@
   function restRun(run) {
     if (run.rests <= 0 || !run.carry) return false;
     if (run.supplies && run.rests === 1) run.supplies.used = true; /* сначала обычный отдых, запас из сумки — последним */
+    const give = run.supplies && run.rests === 1 && run.supplies.give, after = run.carry.map(function (x) { return { hp: x.maxHp, mana: x.maxMana }; });
+    /* старая еда восстанавливает своё число Classic: лучшая штука — тому, кому не хватает больше всех */
+    const portions = function (list, key, max, unit) {
+      run.carry.map(function (x, i) { return i; }).filter(function (i) { return run.carry[i][max] > 0; }).sort(function (a, b) { return run.carry[b][max] - run.carry[b][key] - run.carry[a][max] + run.carry[a][key] || a - b; })
+        .forEach(function (i, n) { const x = run.carry[i]; if (list[n] != null) after[i][key] = Math.min(x[max], x[key] + list[n] * unit(x)); });
+    };
+    if (give) { portions(give.health, 'hp', 'maxHp', function () { return 1; }); portions(give.mana, 'mana', 'maxMana', function (x) { return x.unit || 1; }); }
     run.rests--; run.usedRest++;
-    run.carry = run.carry.map(function (x) { return { hp: x.maxHp, maxHp: x.maxHp, mana: x.maxMana, maxMana: x.maxMana, lastStandUsed: false, soulstoneUsed: false, felDomUsed: false, iceBlockUsed: false, evocUsed: false, sacrificed: !!x.sacrificed }; }); /* отдых обновляет «Ни шагу назад» (владелец, 27 ноября), камень души и Господство Скверны (то же правило, Э7); бафф жертвы держится весь заход */
+    run.carry = run.carry.map(function (x, i) { return { hp: after[i].hp, maxHp: x.maxHp, unit: x.unit, mana: after[i].mana, maxMana: x.maxMana, lastStandUsed: false, soulstoneUsed: false, felDomUsed: false, iceBlockUsed: false, evocUsed: false, sacrificed: !!x.sacrificed }; }); /* отдых обновляет «Ни шагу назад» (владелец, 27 ноября), камень души и Господство Скверны (то же правило, Э7); бафф жертвы держится весь заход */
     return true;
   }
   function autoDecide(run) {

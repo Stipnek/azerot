@@ -38,6 +38,7 @@ DATA_FILES = {
     'CLASSIC_CREATURES': 'classic-creatures.json',  # scripts/build_classic_data.py (STAT-01: Classic creatures of the enemies)
     'CLASSIC_OUTFITS': 'classic-outfits.json',  # scripts/build_classic_data.py (STAT-01: companion full sets from Classic items)
     'START_OUTFITS': 'start-outfits.json',  # scripts/build_start_outfits.py (STAT-01 E2v: Classic starting outfits by race and class)
+    'RECOVERY': 'recovery.json',  # scripts/build_recovery_data.py (food and water a new hero starts with, a mage's conjured food and water)
     'CLASSIC_SPELLS': 'classic-spells.json',  # scripts/build_classic_data.py (STAT-01 E2b: Classic ranks of the anchor spells)
     'CLASSIC_COOLDOWNS': 'classic-cooldowns.json',  # scripts/build_classic_data.py (6 s turn budget: Classic cooldowns of rage and energy abilities)
     'CLASSIC_RESOURCE_RANKS': 'classic-resource-ranks.json',  # scripts/build_classic_data.py (STAT-01 E4: Classic trainer ranks of the warrior's rage abilities)
@@ -125,7 +126,7 @@ def inline_data(data, root):
 
 def inline_core(data, root):
     data = inline_data(data, root)
-    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js'}
+    modules = {MARKER: 'ability-progression.js', b'__AZEROT_CORE_TALENTS__': 'talents.js', b'__AZEROT_CORE_WORLD_MAPS__': 'world-maps.js', b'__AZEROT_CORE_ENEMIES__': 'enemies.js', b'__AZEROT_CORE_CLASSIC_STATS__': 'classic-stats.js', b'__AZEROT_CORE_SPELL_FX__': 'spell-fx.js', b'__AZEROT_CORE_RECOVERY__': 'recovery.js'}
     for marker, filename in modules.items():
         if marker not in data:
             continue

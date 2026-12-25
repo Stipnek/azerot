@@ -18,7 +18,7 @@ h.items=Object.fromEntries(invented.map(id=>[id,2]).concat([[1433,1],[6085,1]]))
 assert.deepEqual({...vm.runInContext('cleanInventory(h.items)',c)},{1433:1,6085:1});assert.deepEqual({...vm.runInContext('cleanGear(h)',c)},{chest:1433});
 /* LOOT-04: the merchant sells the white goods of the Classic vendors (scripts/build_vendor_goods.py), food and water; grey drops are not sold */
 const goods=require('../src/generated/vendor-goods.json');
-const sold=items.filter(i=>vm.runInContext('vendorItemPrice('+i.id+')',c)>0);assert.deepEqual([...sold.map(i=>i.id)].sort((a,b)=>a-b),Object.keys(goods).map(Number).concat([159,422,1179,4541,4656]).sort((a,b)=>a-b));
+const sold=items.filter(i=>vm.runInContext('vendorItemPrice('+i.id+')',c)>0);assert.deepEqual([...sold.map(i=>i.id)].sort((a,b)=>a-b),Object.keys(goods).map(Number).concat([159,422,1179,1205,1645,1707,1708,3927,4541,4656,8766]).sort((a,b)=>a-b));
 for(const i of sold)if(!i.buy)assert.ok(i.color==='#ffffff'&&(i.armorFlat||i.dmg)&&i.price>0&&i.price<goods[i.id],'a white piece that sells for less than it costs: '+i.id+' '+i.name);
 for(const id of invented.concat(2954,1433))assert.equal(vm.runInContext('buyVendorItem(h,'+id+')',c).ok,false,'not for sale: '+id);
 assert.equal(vm.runInContext('buyVendorItem(h,847)',c).ok,true);assert.equal(h.money,98251);

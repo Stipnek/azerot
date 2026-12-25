@@ -45,6 +45,12 @@
     priest: [4, 12.5], mage: [4, 12.5], paladin: [5, 15], hunter: [5, 15], druid: [5, 15], warlock: [5, 15], shaman: [5, 17]
   });
 
+  /* Unit::GetRegenHPPerSpirit (VMaNGOS; MaNGOS Zero OCTRegenHPPerSpirit has the same numbers): health per 2-second tick from spirit, outside battle. */
+  const SPIRIT_HEALTH = Object.freeze({
+    druid: [0.11, 1], hunter: [0.43, -5.5], mage: [0.11, 1], paladin: [0.25, 0], priest: [0.15, 1.4], rogue: [0.84, -13],
+    shaman: [0.28, -3.6], warlock: [0.12, 1.5], warrior: [1.26, -22.6]
+  });
+
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function level(l) {
     if (!Number.isInteger(l) || l < 1) throw new RangeError('Level must be a positive integer: ' + l);
@@ -150,6 +156,11 @@
     if (!own(SPIRIT_MANA, cls)) return 0;
     const r = SPIRIT_MANA[cls];
     return spi / r[0] + r[1];
+  }
+  function spiritHealthPerTick(cls, spi) {
+    if (!own(SPIRIT_HEALTH, cls)) throw new Error('Unknown Classic class: ' + cls);
+    const r = SPIRIT_HEALTH[cls];
+    return Math.max(0, spi * r[0] + r[1]);
   }
   function spiritManaPerTurn(cls, spi) { return spiritManaPerTick(cls, spi) * TURN_SECONDS / TICK_SECONDS; }
 
@@ -335,7 +346,7 @@
     baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, baseHealth: baseHealth, shieldBlockValue: shieldBlockValue, mana: mana,
     meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit, feralHit: feralHit, swingsPerTurn: swingsPerTurn,
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,
-    spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
+    spiritHealthPerTick: spiritHealthPerTick, spiritManaPerTick: spiritManaPerTick, spiritManaPerTurn: spiritManaPerTurn, spellRank: spellRank, rankAmount: rankAmount,
     armorReduction: armorReduction, meleeMissChance: meleeMissChance, spellHitChance: spellHitChance, meleeTable: meleeTable,
     creature: creature, creatureAt: creatureAt, creatureInFight: creatureInFight, creatureLevel: creatureLevel, creatureSpellPoints: creatureSpellPoints,
     PET_REGEN: PET_REGEN, HUNTER_PET_HAPPY: HUNTER_PET_HAPPY, pet: pet, petSummonLevel: petSummonLevel, petManaPerTurn: petManaPerTurn, petFocusPerTurn: petFocusPerTurn, petSpellRank: petSpellRank

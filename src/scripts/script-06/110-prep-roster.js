@@ -2,12 +2,15 @@
   function previewStats(k) {
     const keys = S.hero ? S.party.slice() : battleParty().slice();
     if (keys.indexOf(k) === -1) keys.push(k);
+    return partyHeroes(keys)[keys.indexOf(k)];
+  }
+  function partyHeroes(keys) {
     const party = keys.map(function (key) { const g = tavRec(key); return {
       ...armsLoadout(key), cls: clsOf(key), spec: specKey(key), level: hLevel(key), main: S.hero ? key === 'me' : key === S.main,
       race: key === 'me' ? S.hero && S.hero.race : g && g.race,
       statBonuses:equipmentStats(key), weapon:equippedWeapon(key), weapons:equippedWeapons(key), outfit:companionRarity(key), stars:g?g.k:undefined, rb: tavBonus(g), pet: petFor(key), prep: prepArg(key), consumables: key === 'me' && S.hero ? { buffs: liveBuffs().map(function (b) { const i = consumableItem(b.id); return { id: i.id, name: i.name, use: i.consumable }; }) } : undefined /* стиль воина меняет комплект (182) */
     }; });
-    return B.createBattle({ party: party, main: S.main, encounter: 'test', level: S.level, seed: 1 }).heroes[keys.indexOf(k)];
+    return B.createBattle({ party: party, main: S.main, encounter: 'test', level: S.level, seed: 1, preview: true /* расчёт для экрана, не бой */ }).heroes;
   }
   function kStats(k) {
     const h = previewStats(k);
@@ -37,6 +40,7 @@
     if (g) h += '<span class="ln"><span class="it"><span class="ts">' + starsTxt(g.k) + '</span> ' + RAR[g.r].n + '</span> · <span class="it">+' + Math.round(tavBonus(g) * 100) + '% к комплекту</span></span>';
     h += '<span class="ln">' + ['Ур. ' + hLevel(k), 'ХП ' + x.hp, x.role === 'heal' ? 'Лечение ' + x.heal : 'Атака ' + x.atk, B.PRIMARY_NAMES[x.primary.key] + ' ' + Math.round(x.primary.values[x.primary.key] * x.primaryMultiplier)].concat(x.mana ? ['Мана ' + x.mana] : [], x.maxEnergy ? ['Энергия ' + x.energy + ' / ' + x.maxEnergy] : []).map(function (t) { return '<span class="it">' + esc(t) + '</span>'; }).join(' · ') + '</span>'; /* владелец 2026-12-05: строки не обрезаются многоточием, переносятся целыми пунктами */
     if (pr && pr.need) h += '<span class="xpb" title="Опыт ' + pr.cur + ' / ' + pr.need + '"><i style="width:' + Math.round(pr.cur / pr.need * 100) + '%"></i></span>';
+    if (S.hero) h += vitalsHtml('card', k);
     h += '<div class="pt-acts">';
     if (!me) h += '<button class="' + (on ? 'btn' : 'go') + '" data-hero="' + k + '">' + (on ? 'Убрать из отряда' : 'В отряд') + '</button>';
     h += '</div>';
@@ -62,12 +66,12 @@
       const k = S.party[i];
       if (k) {
         const cc = B.CLASSES[clsOf(k)], me = k === 'me', g = tavRec(k);
-        sh += '<button class="slot ui-card' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + '' + '" aria-label="' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span></button>';
+        sh += '<button class="slot ui-card' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + '' + '" aria-label="' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span>' + vitalsHtml('mini', k) + '</button>';
       } else if (i < cap) sh += '<button type="button" class="slot ui-card empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
       else sh += '<div class="slot ui-card lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
     }
     $('slots').innerHTML = sh; if (typeof renderFightCharges === 'function') renderFightCharges();
-    $('pt-card').innerHTML = heroCard(S.ptSel);
+    $('pt-card').innerHTML = heroCard(S.ptSel); vitalsRefresh($('prep'));
     /* фильтры */
     const F = S.ptF || (S.ptF = { role: 'all', cls: 'all', sort: 'rar' });
     $('pt-flt').innerHTML = PT_ROLES.map(function (r) { return '<button class="ui-tab" data-flt="' + r[0] + '" aria-pressed="' + (F.role === r[0]) + '">' + r[1] + '</button>'; }).join('') +
