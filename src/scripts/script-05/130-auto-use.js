@@ -115,7 +115,7 @@
   function heroClockStart(st, h) {
     if (h.chan) chanHits(st, h); h.clock = h.debt || 0; h.debt = 0; h.inTurn = true; h.turnStep = 0; h.turnNo = (h.turnNo || 0) + 1; h.swingAt = h.swingAt || 0;
     const sc = stunCover(h) * TURN_SEC;
-    if (sc > 1e-9 && sc < TURN_SEC - 1e-9) { h.clock = Math.max(h.clock, sc); h.swingAt = Math.max(h.swingAt, sc); log(st, h.name + ': оглушение отнимает ' + Math.round(sc * 10) / 10 + ' с хода', 'info'); }
+    if (sc > 1e-9 && sc < TURN_SEC - 1e-9) { h.clock = Math.max(h.clock, sc); h.swingAt = Math.max(h.swingAt, sc); }
     h.effAt = Math.min(h.clock, TURN_SEC); /* канал длиннее хода: секунда боя не забегает за этот ход (125) */ if (h.chan) { chanRun(st, h, Math.min(TURN_SEC, h.clock)); h.effAt = Math.min(h.clock, TURN_SEC); } /* цели нет — время канала вернулось */
     castRun(st, h);
   }

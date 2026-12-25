@@ -35,8 +35,8 @@ hook = r'''
   window.__pullReady = function () { return !!S.hero; };
   window.__pullKill = function () { const e = st.enemies.find(function (x) { return x.hp > 0; }); e.hp = 0; renderPull(); return e.key; };
   window.__pullTitle = function () { const b = document.getElementById('pull'); return b ? b.title : ''; };
-  window.__pullFoeTurn = function () { st.current = st.enemies[0].id; renderSkillBar(); const b = document.getElementById('pull'); let o = 1, n = b; while (n) { o *= +getComputedStyle(n).opacity; n = n.parentElement; } const c = document.querySelector('#skillbar .abrow .ab:not(.pullc)'); let oc = 1; n = c; while (n) { oc *= +getComputedStyle(n).opacity; n = n.parentElement; } return { idle: $('skillbar').classList.contains('idle'), pull: o, other: oc }; };
-  window.__pullPause = function (v) { paused = v; if (!v) schedule(); };
+  window.__pullFoeTurn = function () { st.current = st.enemies[0].id; renderSkillBar(); const b = document.getElementById('pull'); let o = 1, n = b; while (n) { o *= +getComputedStyle(n).opacity; n = n.parentElement; } const c = document.querySelector('#skillbar .abrow .ab:not(.pullc)'); let oc = 1; n = c; while (n) { oc *= +getComputedStyle(n).opacity; n = n.parentElement; } return { pull: o, other: oc }; };
+  window.__pullPause = function (v) { paused = v; };
   window.__pullEnough = function (v) { const q = QUESTS[qIdx(st.questK)]; S.hero.qprog = S.hero.qprog || {}; if (v) S.hero.qprog[st.questK] = q.goals.map(function (g) { return g.count; }); else delete S.hero.qprog[st.questK]; renderPull(); };
 '''
 html = html.replace(anchor, hook + anchor, 1)
@@ -45,7 +45,7 @@ hero = {'id': 'pull-browser', 'name': 'Пуллер', 'race': 'human', 'cls': 'w
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # battle at test speed (script-06/230): enemy turns last their 6 s since 2026-12-19
+url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # battle at test speed (script-06/230): the fight goes second by second
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -73,9 +73,9 @@ try:
             sz = pg.evaluate('''()=>{const p=document.getElementById('pull').getBoundingClientRect(),o=document.querySelector('#skillbar .abrow .ab:not(.pullc):not(.sit)').getBoundingClientRect();return {p:p.width,o:o.width,lb:(document.querySelector('#pull .pull-lb')||{}).textContent}}''')
             assert sz['lb'] == 'Пулл' and sz['p'] > sz['o'] * 1.1, ('labelled and a little bigger', sz)
             if name == 'phone': pg.wait_for_timeout(700); pg.screenshot(path='test-results/quest-pull/pull-phone-on.png')
-            # owner 2026-12-05: «кнопка пула всё ещё серая когда ход врага — не должно быть так»: only the hero's skills dim
+            # owner 2026-12-05: «кнопка пула всё ещё серая когда ход врага — не должно быть так»; in the live battle nothing on the bar dims
             ft = pg.evaluate('()=>window.__pullFoeTurn()')
-            assert ft['idle'] and ft['pull'] > 0.99 and ft['other'] < 0.6, ('enemy turn: skills dim, pull stays bright', ft)
+            assert ft['pull'] > 0.99 and ft['other'] > 0.99, ('an enemy acts: the pull and the skills stay bright', ft)
             if name == 'phone' and os.environ.get('SHOT_DIR'): pg.screenshot(path=os.environ['SHOT_DIR'] + '/pull-foe-turn.png')
             pg.evaluate('()=>window.__pullActions(40)')
             pg.locator('#pull').click()

@@ -20,7 +20,7 @@ const api = ctx.api;
 for (const k of ['bd-attack', 'bd-dmg', 'bd-heal', 'bd-taken', 'bd-dot', 'bd-hot', 'bd-other'])
   assert.match(ctx.AZ_ASSET_REGISTRY.assets['effect:' + k].url, /^https:\/\/wow\.zamimg\.com\/images\/wow\/icons\/large\/[a-z0-9_]+\.jpg$/, 'WoW icon for ' + k);
 
-/* the battle screen applies a hero turn in two parts (auto-attack, then the skill), each with the act event: same split as playTurn */
+/* the battle screen applies a hero turn in two parts (auto-attack, then the skill), each with the act event: the same split as the display parts (script-06/170) */
 function parts(evs) {
   const i = evs.findIndex(e => e.t === 'act'); if (i === -1) return [evs];
   const rest = evs.slice(i + 1), ai = rest.findIndex(e => e.t === 'auto'); if (ai === -1) return [evs];

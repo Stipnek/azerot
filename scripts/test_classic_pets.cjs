@@ -129,7 +129,7 @@ ok('engine: Consume Shadows in a fight below half health: 10 s channel, a tick e
   const st = battle('warlock', 'voidwalker', 26), p = st.pets[0], r = C.petSpellRank('pconsume', 26), e = st.enemies[0];
   p.hp = Math.round(p.maxHp * 0.6); B.petAct(st, p);
   assert.equal(p.channel, undefined, 'not above half health');
-  p.hp = Math.round(p.maxHp * 0.3); p.pw = p.maxPw; const pw0 = p.pw, low = p.hp, ehp = e.hp;
+  p.debt = p.castDebt = 0; p.hp = Math.round(p.maxHp * 0.3); p.pw = p.maxPw; const pw0 = p.pw, low = p.hp, ehp = e.hp;
   const act = secs => { for (let i = 0; i < secs / C.TURN_SECONDS; i++) B.petAct(st, p); };
   st.events = []; B.petAct(st, p); assert.ok(p.pw <= pw0 - r.cost + C.petManaPerTurn(p.body.stats.spi), 'mana once at the start'); act(2 - C.TURN_SECONDS);
   assert.equal(p.hp, Math.min(p.maxHp, low + r.tick), 'a tick every 2 s');
@@ -157,7 +157,7 @@ ok('engine: Seduction only on a humanoid that is not the focus, broken by damage
 
 ok('engine: Tainted Blood takes attack power from each strike of the attacker, up to 5 stacks', () => {
   const st = battle('warlock', 'felhunter', 40), p = st.pets[0], e = st.enemies[0];
-  B.petAct(st, p);
+  for (let i = 0; i < 3 / C.TURN_SECONDS && !p.effects.length; i++) B.petAct(st, p); /* Spell Lock may take the first global cooldown */
   const tb = p.effects.find(f => f.kind === 'tainted'); assert.equal(tb.ap, 23); assert.equal(tb.sec, 60);
   st.rnd = () => 0.5; p.hp = p.maxHp; const share0 = B.demoShare(e);
   B.creatureSchools.damage(st, e, p, 1, { noCrit: true });

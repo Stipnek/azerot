@@ -25,16 +25,15 @@
     if (word === 'блок' || ((word === 'уклонение' || word === 'парирование') && !hits[0].fx) || (word === 'промах' && st.log.slice(-12).some(function (l) { return l.text === u.name + ' промахивается'; }))) return '';
     return head + B.byId(st, ids[0]).name + ', ' + (word || sum) + (hits.some(function (e) { return e.crit; }) ? ', крит' : '');
   }
-  /* o.track — события для итога боя вместо evs (белые удары хода, разнесённые показом по скорости оружия: в итог идут исходные, один раз);
-     o.quiet — без смены баннера (белый удар, пока виден баннер прошлого действия). */
-  function applyEvents(evs, holdLog, o) {
+  /* o.quiet — без смены баннера (белый удар, пока виден баннер прошлого действия). */
+  function applyEvents(evs, o) {
     o = o || {};
-    trackBd(o.track || evs);
+    trackBd(evs);
     barProcs(evs);
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
     if (actIdx !== -1) {
       const actEv = evs[actIdx], u = B.byId(st, actEv.id), after = evs.slice(actIdx + 1);
-      if (u && u.ghost) { while (logIdx < st.log.length) { const l = st.log[logIdx++]; addLine(l.text, l.cls); } renderLog(); animateStep(evs); return; }
+      if (u && u.ghost) { animateStep(evs); return; }
       const chanTick = after.find(function (e) { return e.chan && B.SKILLS[e.chan]; });
       const sk = after.find(function (e) { return e.t === 'skill' && B.OFF_GCD.indexOf(e.skill) === -1; }) || after.find(function (e) { return e.t === 'skill'; }) || (chanTick ? { t: 'skill', skill: chanTick.chan } : null); /* мгновенное вне ГКД (Присутствие разума, Внутреннее сосредоточение) не называет урон хода: имя — у основного умения; тик канала в ходе героя по секундам (turnPlay) — по имени канала */
       const es = after.find(function (e) { return e.t === 'eskill'; });
@@ -75,7 +74,6 @@
         addLine(s0.name + ': «' + nm2 + '» по ' + v.name + ', ' + amt2, s0.side === 'hero' ? 'h' : 'e');
       });
     }
-    if (!holdLog) while (logIdx < st.log.length) { const l = st.log[logIdx++]; addLine(l.text, l.cls); }
     evs.forEach(function (e) { if (e.t === 'oom') say(B.byId(st, e.id), 'oom'); });
     renderLog();
     animateStep(evs);
@@ -149,10 +147,10 @@
   /* Живой бой (владелец 2026-12-25): все бойцы действуют одновременно, x1 — секунда в секунду, x2–x8 — ускорение. Расчёт идёт ходами по 0,5 с
      чуть впереди экрана (ahead), части ходов всех бойцов ложатся на одни часы now и показываются в свою секунду. Пауза останавливает часы.
      Погибший на экране больше не действует и не получает ударов. */
-  const LIVE = Object.freeze({ intro: 0.6, ahead: 0.3, gap: 0.25, sums: 2, frame: 16, hud: 200, skip: 1 }); /* gap — между действиями бойца в одну секунду; sums — раз во сколько секунд показана сумма урона со временем; skip — самый длинный скачок часов (вкладка была скрыта) */
+  const LIVE = Object.freeze({ intro: 0.6, ahead: 0.3, gap: 0.25, sums: 2, frame: 16, hud: 200, skip: 1, outro: 0.9 }); /* gap — между действиями бойца в одну секунду; sums — раз во сколько секунд показана сумма урона со временем; skip — самый длинный скачок часов (вкладка была скрыта); outro — долёт последнего удара до итога боя */
   function playBattle() {
     const mySt = st, items = [], down = {}, last = {}, hp = {}, sums = {};
-    let now = -LIVE.intro, calc = -1, prev = performance.now(), n = 0, drawn = 0;
+    let now = -LIVE.intro, calc = -1, prev = performance.now(), n = 0, drawn = 0, close = null;
     const units = function () { return st.heroes.concat(st.pets || [], st.enemies); };
     const me = st.heroes.find(function (h) { return h.isMain; }) || st.heroes[0];
     const lead = function () { return Math.max(90, 380 / speed) * speed / 1000; }; /* квадратик «что сейчас будет» перед мгновенным действием */
@@ -182,7 +180,7 @@
       if (!evs.length) return;
       stealthStep(actor, evs); formStep(actor, evs);
       const loud = !quiet && !dead && (actor === me || actor.side === 'enemy' && evs.some(function (e) { return e.t === 'eskill'; })); /* баннер — действия своего героя и умения врагов */
-      fxTurn = evs; applyEvents(actEv && !dead ? [actEv].concat(evs) : evs, true, { quiet: !loud });
+      fxTurn = evs; applyEvents(actEv && !dead ? [actEv].concat(evs) : evs, { quiet: !loud });
       evs.forEach(function (e) {
         if (e.t === 'death') { down[e.id] = true; hp[e.id] = 0; }
         if ((e.t === 'death' || e.t === 'chanEnd') && toks[e.id]) castBarOff(toks[e.id]);
@@ -218,16 +216,16 @@
           at(s, function () { if (p.held && toks[actor.id]) castBarOff(toks[actor.id]); show(actor, actEv, p.evs, false); });
         });
       }
-      const c = actor.casting || actor.foe && actor.foe.cast, castEnd = actor.casting ? till + actor.casting.end * (actor.secRate || 1) : 0; /* часы каста героя — от начала следующего хода */
+      const c = actor.casting || actor.foe && actor.foe.cast, castEnd = actor.casting && !evs.some(function (e) { return e.t === 'cast'; }) ? till + actor.casting.end * (actor.secRate || 1) : 0; /* каст, начатый раньше; его часы — от начала следующего хода */
       if (castEnd) put(t0, function () { const t = toks[actor.id]; if (t && t.bar && !t.bar.chan) t.bar.end = castEnd; }); /* удар задержал каст: полоса отходит назад, как в Classic */
       evs.forEach(function (e) { const u = e.tgt && B.byId(st, e.tgt); if (u && sim[u.id] !== undefined) move(sim, e, u); });
       units().forEach(function (u) { if (sim[u.id] === undefined) hp[u.id] = u.hp; else if (Math.abs(u.hp - sim[u.id]) > 0.01) fix[u.id] = u.hp - sim[u.id]; });
-      const log = st.log.length;
+      const fresh = logTake();
       put(end, function () { /* конец хода: брошенный каст, здоровье без своего события, строки расчёта */
         const t = toks[actor.id]; if (t && t.bar && !t.bar.chan && !c) castBarOff(t);
         Object.keys(fix).forEach(function (id) { if (!down[id]) hp[id] = Math.max(0, hp[id] + fix[id]); });
         if (!idle) backAfter(actor, evs);
-        if (logIdx < log) { while (logIdx < log) { const l = st.log[logIdx++]; addLine(l.text, l.cls); } renderLog(); }
+        if (fresh.length) { fresh.forEach(function (l) { addLine(l.text, l.cls); }); renderLog(); }
       });
     };
     const run = function () {
@@ -238,7 +236,8 @@
       while (items.length && items[0].t <= now) { items.shift().fn(); if (st !== mySt) return; }
       castBarsAt(now);
       if (t - drawn > LIVE.hud) { drawn = t; updateTokens(); renderSkillBar(); renderEnrage(); renderPull(); }
-      if (st.over && !items.length) {
+      if (st.over && !items.length && close === null) close = now + LIVE.outro;
+      if (close !== null && now >= close) {
         trackBd(Object.keys(sums).map(function (k) { const a = sums[k]; return Object.assign({}, a.e, { amt: a.amt, absorbed: a.absorbed }); })); /* недосчитанные суммы — в итоги боя */
         playing = false; hpView = null; updateTokens(); finish(); return;
       }

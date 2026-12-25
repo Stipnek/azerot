@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),{createRequire}=require('node:module');
 const fixturePath=path.resolve(__dirname,'test_spec15_transition.cjs');
 const extra=`
-vm.runInContext(['neutralTrainingText','neutralTrainingSkillsHtml','armsHeroPanel','skillsHtml','integratedUnitPassives','previewStats','kStats'].map(fn).join(';'),context);
+vm.runInContext(['neutralTrainingText','neutralTrainingSkillsHtml','armsHeroPanel','skillsHtml','integratedUnitPassives','previewStats','kStats','secTxt'].map(fn).join(';'),context);
 sandbox.wowIcon=()=>'<i></i>';sandbox.passivesOf=sp=>sp.passives||(sp.passive?[sp.passive]:[]);
 sandbox.esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 sandbox.liveBuffs=()=>[];sandbox.ARMS_HERO_MODE=true;sandbox.SPEC_LEVEL=10;sandbox.specPickShow=()=>{};

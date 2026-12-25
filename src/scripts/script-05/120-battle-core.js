@@ -4,7 +4,7 @@
   function byId(st, id) { return all(st).find(function (u) { return u.id === id; }); }
   function hasEff(u, kind, src) { return u.effects.some(function (f) { return f.kind === kind && (!src || f.src === src); }); }
   function emit(st, ev) { ev.at = battleStamp(st); st.events.push(ev); } /* секунда боя (125) */
-  function log(st, text, cls) { st.log.push({ text, cls: cls || '' }); if (st.log.length > 80) st.log.shift(); }
+  function log(st, text, cls) { st.log.push({ text, cls: cls || '' }); st.logged = (st.logged || 0) + 1; if (st.log.length > 80) st.log.shift(); }
 
   /* Кого бьёт враг (Classic 1.12, VMaNGOS ThreatContainer::selectNextVictim): Провокация — того, кто её применил; иначе враг держится нынешней
      цели, пока другой не наберёт больше 110% её угрозы вплотную к врагу или больше 130% издали. Нынешняя цель погибла, скрылась или потеряла
@@ -35,11 +35,13 @@
     const tanks = pullTanks(st).filter(function (h) { return !stunned(h); });
     return tanks.length > 0 && !freeFoes(st).some(function (e) { return tankStruck(e, tanks); });
   }
+  /* Почему боец не действует — одной строкой журнала на всё время, а не на каждый ход в 0,5 с. */
+  function lostLog(st, u, why) { if (u.lostWhy === why) return; u.lostWhy = why; log(st, u.name + ' ' + why, 'info'); }
   /* Ход пропущен в ожидании танка; незаметный разбойник с целью для Ошеломления ходит — оно не начинает бой. */
   function waitTurn(st, u) {
     if (!waitsForTank(st, u) || (u.tankWait || 0) >= TANK_PULL.wait || (isRogue(u) && heroHidden(u) && rogueSapTarget(st, u))) { u.tankWait = 0; return false; }
     u.tankWait = (u.tankWait || 0) + 1;
-    emit(st, { t: 'eskill', src: u.id, id: 'wait', name: 'Ждёт танка', icon: '⏳' }); log(st, u.name + ' ждёт первого удара танка', 'info'); return true;
+    emit(st, { t: 'eskill', src: u.id, id: 'wait', name: 'Ждёт танка', icon: '⏳' }); lostLog(st, u, 'ждёт первого удара танка'); return true;
   }
   function addThreat(e, h, amt) {
     if (!e || e.side !== 'enemy' || !h || h.side !== 'hero') return;

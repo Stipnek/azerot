@@ -143,7 +143,7 @@ ok('bear tank (druid 1.12, 221): no Healing Touch with a healer in the party (st
   const ev = turnOf(grp, b, () => { b.hp = Math.round(b.maxHp * 0.2); b.cd = {}; });
   const mine = ev.filter(e => e.t === 'skill' && e.src === b.id).map(e => e.skill);
   assert.ok(!mine.includes('htouch'), 'no Healing Touch with a healer: ' + mine);
-  const ev3 = turnOf(grp, b, () => { b.hp = b.maxHp; b.rage = B.RAGE_COST.maul; b.swingDebt = 6; /* no white swings: rage stays below Swipe */ b.cd = { bearenrage: 9, demoroar: 9 }; b.lastMainRageSkill = 'maul'; grp.enemies.forEach(e => { e.aggro = b.id; }); });
+  const ev3 = turnOf(grp, b, () => { b.hp = b.maxHp; b.rage = B.RAGE_COST.maul; b.debt = b.swingAt = 0; /* the moment of a swing */ b.cd = { bearenrage: 9, demoroar: 9 }; b.lastMainRageSkill = 'maul'; grp.enemies.forEach(e => { e.aggro = b.id; }); });
   const m3 = ev3.filter(e => e.t === 'skill' && e.src === b.id).map(e => e.skill);
   assert.ok(m3.includes('maul') && !m3.includes('swipe'), 'Maul with rage short of Swipe: ' + m3);
   const solo = battle([{ cls: 'druid', spec: 'bear', level: 30, main: true }], '__bear');
@@ -188,7 +188,7 @@ ok('channels tick over their time (owner cards Г and Х18 а): Hurricane from 0
 ok('a fight that ends in another unit turn closes the hero channel (review 2026-12-14: the green bar stayed on the «Победа» screen)', () => {
   // Mage 20 Frost (Blizzard, an 8 s channel: Э7 mage 1.12) with a Protection warrior companion against three murlocs: the companion kills
   // the last enemy while the blizzard still ticks into the other turns. The engine must close the channel when the fight ends.
-  // (The old Mage 8 case no longer spans turns: two 3 s Arcane Missiles fill the 6 s turn exactly.)
+  // While the channel runs the enemies have one health in the companions' turns and full health in the mage's, so that a companion strikes last.
   B.ENCOUNTERS.__chanEnd = { name: 'chan end', place: 'test', type: 'group', size: 3, level: 20, enemies: ['murloc', 'murloc', 'murloc'] };
   let covered = 0;
   for (let s = 0; s < 120; s++) {
@@ -196,7 +196,7 @@ ok('a fight that ends in another unit turn closes the hero channel (review 2026-
     const mage = st.heroes[0]; let g = 0, last = [];
     mage.maxMana = mage.mana = 1e5; /* keep it casting */
     mage.skills = mage.skills.filter(x => x !== 'polymorph'); /* Превращение (Э7 маг ч. 2) закрыло бы площадь — здесь проверяется канал Снежной бури */
-    while (!st.over && g++ < 20000) last = B.step(st);
+    while (!st.over && g++ < 20000) { last = B.step(st); const id = (last.find(e => e.t === 'turn') || {}).id; if (mage.chan) st.enemies.forEach(e => { if (e.hp > 0) e.hp = id === mage.id || id === st.heroes[1].id ? 1 : e.maxHp; }); }
     assert.equal(mage.chan, null, 'seed ' + s + ': no channel after the end'); assert.equal(B.chanState(mage), null, 'seed ' + s + ': no channel bar');
     const turn = last.find(e => e.t === 'turn');
     if (st.result === 'win' && turn && turn.id !== mage.id && last.some(e => e.t === 'chanEnd' && e.id === mage.id && e.cut)) covered++; /* ended in the companion's or an enemy's turn mid-channel */

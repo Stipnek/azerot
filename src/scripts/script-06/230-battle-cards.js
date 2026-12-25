@@ -23,7 +23,7 @@
       case 'castslow': return 'заклинания читаются на ' + pc(-(f.amt || 0)) + ' дольше';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
-      case 'stun': return f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': секунды эффекта отнимаются от его хода' : 'пропускает ход';
+      case 'stun': return f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': не действует' : 'не действует';
       case 'silence': return 'не использует умения, бьёт только обычным ударом';
       case 'weak': return 'наносит на 15% меньше урона';
       case 'weakened': return 'на эту цель нельзя наложить «Слово силы: Щит»';
@@ -191,7 +191,7 @@
     const heroSk = u.side === 'hero' && B.SKILLS[sid] === d; /* перезарядка умения героя — секунды Classic (skillCdTxt), у врага — круги по 6 с (cdTxt) */
     const chg = u.charging && u.charging[sid], cdLine = String(sid).indexOf('passive') === 0 ? 'пассивно' : chg ? fightChargeRule(sid) + ', заряжается: ' + chg.have + ' из ' + chg.need + ' боёв' : ((heroSk ? skillHasCd(sid) : d.cd) ? (fightChargeRule(sid) || (heroSk ? skillCdTxt(sid) : cdTxt(d.cd))) + (left ? (left >= 99 || (!heroSk && d.cd >= 99) ? ', использовано' : ', ещё ' + secTxt(left)) : ', готово') : 'без перезарядки');
     showCard(false, '<div class="az-card-h"><span class="az-card-ei">' + (u.side === 'enemy' ? foeActIcon(d) : wowIcon(d)) + '</span><div><h3>' + esc(d.name) + '</h3><div class="sb">' + esc(u.name) + (u.side === 'hero' ? ' · ' + esc(u.specName) : '') + '</div></div></div>' +
-      '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdLine + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen + ' за свой ход.</p>' : ''));
+      '<p class="skd">' + esc(u.neutralTraining ? neutralTrainingText(sid,d.text) : d.text) + '</p><div class="m">' + cdLine + (d.mana ? ', мана ' + d.mana + (u.maxMana ? ' (сейчас ' + Math.round(u.mana) + ')' : '') : '') + (u.maxRage && d.rage !== undefined ? ', ярость ' + integratedRageText(u,sid) + ' (сейчас ' + Math.floor(u.rage) + ')' + (!B.canPayRage(u, sid) ? ' — недостаточно ярости' : '') : '') + (u.maxEnergy && d.energy !== undefined ? ', энергия ' + d.energy + ' (сейчас ' + Math.floor(u.energy) + ')' + (!B.canPayEnergy(u, sid) ? ' — недостаточно энергии' : '') : '') + '</div>' + (u.maxEnergy ? '<p class="m">Энергия: ' + Math.floor(u.energy) + ' / ' + u.maxEnergy + '. Восстанавливается ' + B.ENERGY_CFG.regen * 2 / B.TURN_SEC + ' за 2 с.</p>' : ''));
   }
   $('skillbar').addEventListener('click', function (ev) {
     const a = ev.target.closest('.ab[data-sk]'); if (a) openSkill(a.dataset.sk);

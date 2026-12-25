@@ -1,0 +1,126 @@
+"""Live battle (owner 2026-12-25): everybody acts at once on one clock, x1 is one battle second a real second, x2-x8 speed it up.
+Combined build, Chromium, isolated synthetic saves, quest fight «wf_militia2» (a Defias Pillager casts Fireball of the VMaNGOS spell list).
+The engine seconds (`at`, `end`) are checked by scripts/test_battle_timeline.cjs; here only the screen against them:
+- a level 15 fire mage at x1 (phone) and at x4 (wide screen): the cast bar lasts its engine seconds and is full when the spell lands (a cast cut by the
+  enemy or by the end of the fight does not count); every number of direct damage is over the figures at its second (plus the missile flight);
+  somebody else acts while the hero casts; nobody acts after dying; the battle lasts as long as its engine seconds;
+- the enemy cast bar stands over its figure;
+- «Пауза» stops the bar and the numbers, and the fight goes on from the same place."""
+import functools, http.server, statistics, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from lib_journal import pick_quest
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = 'http://127.0.0.1:%d/combined.html?ambush=0' % srv.server_port  # real speed is what this test measures
+KEY = 'azeroth-arms-hero-v1'
+out = Path('test-results/live-battle'); out.mkdir(parents=True, exist_ok=True)
+HERO = {'id': 'live-1', 'name': 'Секунда', 'race': 'human', 'cls': 'mage', 'level': 15, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
+        'specs': {'me': 'fire', 'mage': 'fire'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
+        'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
+# Engine events of the fight on screen, the cast bars (start, end, how full, over the figure or not), numbers and actions with the page clock.
+WATCH = """()=>{const w=window.__w={ev:[],bars:[],nums:[],plays:[],late:[],st:null,steps:0},o=Battle.step;
+  Battle.step=function(s){const r=o.apply(this,arguments);if(!s.test&&!s.over|| s===w.st){w.st=s;w.steps++;r.forEach(e=>w.ev.push(Object.assign({cur:s.current},e)));}return r;};
+  new MutationObserver(r=>r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&/[0-9]/.test(x.textContent)&&!x.classList.contains('tick'))w.nums.push({t:performance.now(),v:+x.textContent.match(/[0-9]+/)[0]})}))).observe(document.getElementById('fx'),{childList:true});
+  new MutationObserver(()=>{const p=document.getElementById('fx-over').dataset.play;if(!p)return;const id=p.split(' ')[1],t=document.getElementById('t-'+id);w.plays.push({t:performance.now(),id});if(t&&t.classList.contains('dead'))w.late.push(p);}).observe(document.getElementById('fx-over'),{attributes:true,attributeFilter:['data-play']});
+  const open={};setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const c=t.querySelector('.cb');if(!c)return;const id=t.dataset.id,on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=parseFloat(i.style.width)||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
+    if(b&&(!on||b.label!==label||!b.chan&&full<b.full-60)){b.end=performance.now();w.bars.push(b);delete open[id];}
+    if(on&&!open[id]){const a=c.getBoundingClientRect(),f=t.querySelector('.tc').getBoundingClientRect();open[id]={id,label,chan:c.classList.contains('chan'),t:performance.now(),above:a.bottom<=f.top+1,full};}
+    if(open[id])open[id].full=full;}),8);}"""
+
+
+def fight(b, vp, speed):
+    pg = b.new_context(viewport=vp).new_page(); errors = []
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+    pg.goto(URL.rsplit('/', 1)[0] + '/seed-save', wait_until='load')  # the save is put on a small page of the same server, so the game loads once
+    pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem(d.k,JSON.stringify(d.s))}", {'k': KEY, 's': {'chars': [dict(HERO, hxp={'me': XP})], 'cur': 'live-1', 'hardcoreTold': True, 'sound': False, 'compAll': False, 'allQ': True, 'speed': speed}})
+    pg.goto(URL, wait_until='load', timeout=180000)
+    pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+    pg.locator('#bnav [data-tab="map"]').click(); pick_quest(pg, 'wf_militia2')
+    pg.locator('#q-take, #q-fight').first.wait_for(state='visible', timeout=20000)
+    if pg.locator('#q-take').is_visible():
+        pg.locator('#q-take').click()
+    pg.evaluate(WATCH); pg.locator('#q-fight').click(); pg.locator('[data-speed="%d"]' % speed).wait_for(state='visible', timeout=60000)
+    assert pg.locator('[data-speed="%d"]' % speed).get_attribute('aria-pressed') == 'true', 'the saved speed'
+    return pg, errors
+
+
+def check(w, speed, tag):
+    ev, turn = w['ev'], w['turn']
+    hero = [b for b in w['bars'] if b['id'] == 'h0' and not b['chan']]
+    casts = [e for e in ev if e['t'] == 'cast' and e['id'] == 'h0']; cuts = [e['at'] for e in ev if e['t'] == 'castEnd' and e['id'] == 'h0']
+    lands = [e for e in ev if e['t'] == 'skill' and e['src'] == 'h0' and e.get('held')]
+    pairs = []  # (cast, its landing, its bar), in order; a cast without a landing was cut or left
+    for k, c in enumerate(casts):
+        till = casts[k + 1]['at'] if k + 1 < len(casts) else 1e9
+        land = next((x for x in lands if c['at'] < x['at'] <= till + 1e-6 and x['skill'] == c['skill']), None)
+        if land and k < len(hero):
+            pairs.append((c, land, hero[k]))
+    assert len(pairs) >= 3, (tag, 'casts with their bars', len(casts), len(hero), cuts)
+    zero = statistics.median(b['t'] / 1000 - c['at'] / speed for c, _, b in pairs)  # the page second of the battle second 0
+    for c, land, bar in pairs:
+        want, got = (land['at'] - c['at']) / speed, (bar['end'] - bar['t']) / 1000
+        assert abs(got - want) < 0.2, (tag, 'the bar lasts the cast', c['skill'], round(got, 2), round(want, 2))
+        assert bar['full'] >= 90, (tag, 'the bar is full when the spell lands', c['skill'], bar['full'])
+    # numbers of direct damage at their seconds
+    hits = [e for e in ev if e['t'] == 'dmg' and not e.get('dot') and (e.get('amt') or 0) >= 1]; lost = []
+    for e in hits:
+        t = zero + e['at'] / speed
+        if not any(-0.15 < n['t'] / 1000 - t < 1.1 and abs(n['v'] - e['amt']) <= 1 for n in w['nums']):
+            lost.append((e['src'], e['tgt'], e['amt'], e.get('absorbed'), e.get('fx') or e.get('skill'), e['at'], [(round((n['t'] / 1000 - zero) * speed, 2), n['v']) for n in w['nums'] if abs(n['v'] - e['amt']) <= 1]))
+    assert hits and len(lost) <= 0.1 * len(hits), (tag, 'numbers at their second', len(hits), lost)
+    # somebody else acts while the hero casts
+    both = sum(1 for p in w['plays'] if p['id'] != 'h0' and any(b['t'] + 50 < p['t'] < b['end'] - 50 for _, _, b in pairs))
+    assert both >= 1, (tag, 'an enemy acts during the hero cast', both)
+    assert not w['late'], (tag, 'nobody acts after dying', w['late'])
+    last = max(e['at'] for e in ev if e['t'] in ('dmg', 'death', 'skill'))
+    span, want = w['done'] / 1000 - zero, last / speed
+    assert -0.3 < span - want < 2.5, (tag, 'the fight lasts its engine seconds', round(span, 1), round(want, 1))  # + the last flight and the result
+    foe = [b for b in w['bars'] if b['id'][0] == 'e']
+    assert foe and all(b['above'] for b in foe), (tag, 'enemy cast bars over the figures', foe[:3])
+    return '%s: %d casts, %d of %d numbers, %d enemy actions during casts, %.1f s on screen for %.1f s' % (tag, len(pairs), len(hits) - len(lost), len(hits), both, span, last)
+
+
+XP = 0
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(); pg.route('https://**/*', lambda r: r.abort()); pg.goto(URL, wait_until='load', timeout=180000)
+        XP = pg.evaluate('()=>Battle.xpAt(15)'); assert pg.evaluate('()=>Battle.TURN_SEC') == 0.5; pg.close()
+        for speed, vp in ((1, {'width': 412, 'height': 915}), (4, {'width': 1280, 'height': 800})):
+            why = None
+            for _try in range(3):  # a fight that is over before three whole casts is fought again
+                pg, errors = fight(b, vp, speed)
+                pg.locator('#result').wait_for(state='visible', timeout=120000)
+                w = pg.evaluate("()=>({ev:__w.ev,bars:__w.bars,nums:__w.nums,plays:__w.plays,late:__w.late,done:performance.now(),turn:Battle.TURN_SEC})")
+                assert not errors, errors
+                pg.screenshot(path=str(out / ('x%d-result.png' % speed)))
+                try:
+                    print('ok', check(w, speed, 'x%d' % speed)); why = None
+                except AssertionError as e:
+                    why = e
+                    if 'casts with their bars' not in str(e):
+                        raise
+                pg.context.close()
+                if not why:
+                    break
+            assert not why, why
+        # Pause in the middle of a cast
+        pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
+        BAR = "()=>{const c=document.querySelector('#t-h0 .cb');return c&&!c.hidden?parseFloat(c.querySelector('.az-spec-bar i').style.width)||0:null}"
+        pg.wait_for_function("()=>{const c=document.querySelector('#t-h0 .cb'),v=c&&!c.hidden?parseFloat(c.querySelector('.az-spec-bar i').style.width):0;if(v>20&&v<60){document.getElementById('pause').click();return true}return false}", timeout=60000, polling=16)
+        pg.wait_for_timeout(1000)  # what was already flying lands
+        a = pg.evaluate("()=>({n:__w.nums.length,s:__w.steps})"); v = pg.evaluate(BAR); pg.screenshot(path=str(out / 'paused.png')); pg.wait_for_timeout(1500)
+        c = pg.evaluate("()=>({n:__w.nums.length,s:__w.steps})")
+        assert v and pg.evaluate(BAR) == v and a == c, ('the pause stops the bar, the numbers and the engine', v, pg.evaluate(BAR), a, c)
+        pg.locator('#pause').click(); pg.wait_for_function('(s)=>__w.steps>s', arg=c['s'], timeout=5000)
+        assert not errors, errors
+        print('ok pause holds the bar at %.0f%%' % v)
+        b.close()
+finally:
+    srv.shutdown()
+print('Live battle passed: one clock for everybody, x1 is real time, full cast bars, numbers at their second, nobody acts after dying, the pause stops it all.')

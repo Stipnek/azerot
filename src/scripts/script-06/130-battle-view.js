@@ -152,11 +152,13 @@ const SPR = {};
     b.classList.toggle('unusable', !k); b.setAttribute('aria-disabled', k ? 'false' : 'true');
     b.title = k ? 'Пулл: подтянуть ещё врага (' + B.ENEMIES[k].name + ')' : st && st.questPull === 'group' && st.enemies.filter(function (e) { return e.hp > 0 && !e.ghost; }).length < 5 ? 'Пулл: все нужные враги уже в бою' : 'Пулл: на поле уже 5 врагов';
   }
+  /* Новые строки расчёта: сам журнал хранит последние 80, st.logged — счёт всех. */
+  function logTake() { const fresh = Math.min(st.log.length, (st.logged || 0) - logIdx); logIdx = st.logged || 0; return fresh > 0 ? st.log.slice(-fresh) : []; }
   function doPull() {
     const k = questPullKey(st); if (!k) return;
     const e = B.pullEnemy(st, k); if (!e) return;
     placePulled(e); syncFoes(); updateTokens();
-    while (logIdx < st.log.length) { const l = st.log[logIdx++]; addLine(l.text, l.cls); }
+    logTake().forEach(function (l) { addLine(l.text, l.cls); });
     renderLog(); renderEnrage(); renderPull(); drawAggro();
   }
   function syncFoes() {
