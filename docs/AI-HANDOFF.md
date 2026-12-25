@@ -5,7 +5,11 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## State (2026-12-25)
 
 - **The Stockade is live** (#219, #220, #221): 8 rooms and Bruegal (20%), six quests, the entrance in Elwynn from level 15, room pictures of the client at 45% brightness, 10 stones a boss here and in the Deadmines. [Plan and decisions](evidence/dungeons-2026-12-24/stockade-plan.md).
-- **The battle does not feel like WoW** (owner 2026-12-25), measured in [battle-feel](evidence/battle-feel-2026-12-25.md): a monster dies before it can answer, because a hero acts 6 seconds in a row. The pace of the display and the damage of two monsters are fixed in the pace PR (branch `claude/fervent-bardeen-63l449`). The short turns are the current task, in a chat of their own.
+- **A turn is 2 seconds instead of 6** (owner 2026-12-25: «да, доводи ход 2 с до PR»): branch `claude/short-turns`, its PR waits for the owner's word. `CLASSIC.TURN_SECONDS` 2, `ROUND_SECONDS` 6 (`B.TURN_SEC`, `B.ROUND_SEC`). [Numbers and reasons](evidence/short-turns-2026-12-25/README.md). What a new session must know:
+  - A cast longer than the turn runs over the turns of the others: `castHold`, `castRun`, `castReady`, `castElse`, `castCut` (`script-05/130`); events `cast` (start), then `skill` with `held` at the end. Every new class branch that casts goes through `use`.
+  - Channel ticks come in the hero's own turns, before the `act` event; the display puts each at its second (`script-06/170` turnPlay).
+  - In turns: hero and pet cooldowns, enemy `atk`, pet damage. In rounds of 6 s: hero `atk` and `healPow`, enemy cooldowns, effects with `turns`, the enrage of a battle, the Polygon history. Texts show seconds only.
+  - A warrior keeps rage for a strong ready ability (`big`, `bigRage`, `script-05/220`): rage comes in small portions now.
 - x1 is no longer real time: the display goes as many times faster as there are fighters taking turns (`battlePace`, `script-06/230`); a browser test that measures seconds must divide by it.
 - What a new session must know:
   - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](source-map.md).
@@ -23,13 +27,14 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. **Short turns** of about 1.5–2 s: chapter 4 of [battle-feel](evidence/battle-feel-2026-12-25.md). A trial fight and numbers go to the owner before any merge.
+2. **The PR of the 2 s turn**: merge only on the owner's word with green checks. After the new Deadmines are merged, measure the dungeons again (`sim_zone_balance.cjs`).
 3. **The Deadmines again**: room pictures from the client model at 45%, the run's composition (questions 1–3 in [dungeons](evidence/dungeons-2026-12-24.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
 5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 
 ## Open owner questions
 
+- With a 2 s turn the rogue and the cat stay behind the enemy while they strike from there, instead of returning every turn: keep?
 - The «rest» of Classic (double kill experience after an inn): make it?
 1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.
 2. Teleport: Stormwind needs a Rune of Teleportation (17031) in Classic — skip or charge?
