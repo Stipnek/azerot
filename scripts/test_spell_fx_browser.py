@@ -23,7 +23,7 @@ WATCH = """()=>{window.__w={plays:[],cost:[],drawn:0,ground:0,early:[],late:[],b
   const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>raf(t=>{const a=performance.now();f(t);if(f.name==='fxFrame')w.cost.push(performance.now()-a)});
   const lit=c=>{const s=document.createElement('canvas');s.width=40;s.height=80;const g=s.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,40,80);const d=g.getImageData(0,0,40,80).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>8)n++;return n};window.__lit=()=>[lit(under),lit(over)];
   setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const i=t.querySelector('.hp i');if(i)w.bar[t.dataset.id]=i.style.width}),15);
-  setInterval(()=>{if(lit(over)>2)w.drawn++;},200)}"""
+  setInterval(()=>{if(lit(over)>2)w.drawn++;},50)/* a party fight goes 7-8 times faster than the clock (230 battlePace): a flash is shorter than 0.2 s */}"""
 # a real pack of five Classic enemies instead of the dummy: the polygon's start with another encounter; 20x health, so that the fight does not end before what the test waits for
 PACK = """(key)=>{const make=Battle.createBattle,E=Battle.ENCOUNTERS[key],five=Object.assign({},E,{enemies:E.enemies.concat(E.enemies,E.enemies).slice(0,5)});Battle.ENCOUNTERS[key]=five;
   Battle.createBattle=o=>{const st=make.call(Battle,Object.assign({},o,{encounter:key,test:undefined}));st.heroes.concat(st.enemies).forEach(u=>{u.hp*=20;u.maxHp*=20});return st}}"""
@@ -58,12 +58,12 @@ try:
             if speed == 1 and w['early']:
                 still, fell = sum(a == c for _, a, c in w['early']), sum(a != c for _, a, c in w['late']); print('  bars: missiles', len(w['early']), 'bar still at 0.12 s of the battle', still, 'moved by 0.9 s', fell)
                 assert still >= 0.75 * len(w['early']) and fell > 0, ('the bar waits for the missile', w['early'])
-            print('ok', name, 'x%d' % speed, len(w['plays']), 'plays of', len(keys), 'recipes; frames', len(cost), 'JS per frame, ms: median %.1f, p95 %.1f, max %.1f' % (cost[len(cost) // 2], cost[int(len(cost) * .95)], cost[-1]))
+            print('ok', name, 'x%d' % speed, len(w['plays']), 'plays of', len(keys), 'recipes; seen drawn', w['drawn'], 'frames', len(cost), 'JS per frame, ms: median %.1f, p95 %.1f, max %.1f' % (cost[len(cost) // 2], cost[int(len(cost) * .95)], cost[-1]))
             print('  ', ' '.join(sorted(keys))); pg.context.close()
         pg = page(b, PHONE); fight(pg, 'c', 'rr_morganth'); pg.locator('[data-speed="4"]').click()
         pg.wait_for_function("()=>/^pconsecrate/.test(document.getElementById('fx-over').dataset.play||'')", timeout=120000, polling=15); pg.locator('[data-speed="1"]').click()
+        pg.wait_for_function("()=>__lit()[0]>20&&!document.getElementById('t-'+__w.plays.find(x=>/^pconsecrate/.test(x)).split(' ')[1]).getAnimations().length", timeout=6000, polling=15)
         for j in range(8): pg.screenshot(path=str(out / ('consecrate-%d.png' % j))); pg.wait_for_timeout(150)
-        pg.wait_for_function("()=>__lit()[0]>20&&!document.getElementById('t-'+__w.plays.find(x=>/^pconsecrate/.test(x)).split(' ')[1]).getAnimations().length", timeout=6000, polling=50)
         assert not pg.errors, pg.errors; print('ok consecration burns on after the paladin is back'); pg.context.close()
         pg = page(b, PHONE, 'reduce'); fight(pg, 'a', 'rr_morganth'); pg.locator('[data-speed="4"]').click(); pg.wait_for_timeout(6000); w = pg.evaluate('()=>({w:__w,lit:__lit()})')
         assert w['lit'] == [0, 0] and not w['w']['cost'] and w['w']['numbers'] > 3 and not pg.errors, ('reduced motion: numbers only', w['lit'], w['w']['numbers'], pg.errors); print('ok reduced motion')
