@@ -1,6 +1,8 @@
 # AI handoff history (2026-11-25 … 2026-12-04)
 
-## 2026-12-25 (before health and mana outside battle)
+## 2026-12-25 (before the calmer battle screen)
+
+### State (2026-12-25)
 
 - **The Stockade is live** (#219, #220, #221): 8 rooms and Bruegal (20%), six quests, the entrance in Elwynn from level 15, room pictures of the client at 45% brightness, 10 stones a boss here and in the Deadmines. [Plan and decisions](evidence/dungeons-2026-12-24/stockade-plan.md).
 - **The battle is live** (owner 2026-12-25): everybody acts at once, x1 is one second for a second. Merged as #225; #223 (the 2 s turn) is closed, it was inside. [Numbers and reasons](evidence/live-battle-2026-12-25/README.md). What a new session must know:

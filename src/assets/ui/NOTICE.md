@@ -38,6 +38,7 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
   - `panel-button-up.png`, `panel-button-down.png`, `panel-button-disabled.png` — `Buttons/UI-Panel-Button-Up`, `-Down`, `-Disabled`, the area 0,0–80,22 of 128×32 (`UIPanelButtonTemplate`);
   - `help-tab-active.png`, `help-tab-inactive.png` — `HelpFrame/HelpFrameTab-Active`, `-Inactive`, the visible area;
   - `bar-border.png` — `PaperDollInfoFrame/UI-Character-Skills-BarBorder`, the visible area (`SkillFrame.xml`).
+  - `cast-bar-border.png` — `CastingBar/UI-CastingBar-Border`, the visible area 22,16–234,48 of 256×64 (`CastingBarFrame.xml`), the frame of the hero's cast bar in battle;
   - `window-border.png` — `DialogFrame/UI-DialogBox-Border`, the eight 32×32 pieces of the edge file put together as a 96×96 frame (`StaticPopup.xml`, `GameMenuFrame.xml`);
   - `panel-border.png` — `Tooltips/UI-Tooltip-Border`, the eight 16×16 pieces as a 48×48 frame (`OptionsFrameTemplates.xml`);
   - `select-border.png` — `Buttons/UI-MicroButton-Hilight`, the visible area, the gold frame of a chosen card;

@@ -91,11 +91,12 @@
     evs.forEach(function (e) {
       if (e.t !== 'proc' || !PROC_INFO[e.proc]) return;
       const p = PROC_INFO[e.proc], t = toks[e.src], u = B.byId(st, e.src); if (!t) return;
+      if (u) addLine(u.name + ': сработало «' + p[1] + '»', 'info');
+      if (!isMine(e.src)) return;
       const c = center(t.tc), s = document.createElement('span');
       s.className = 'ffct az-proc'; s.innerHTML = wowIcon({ azIconKey: p[0], name: p[1] });
       s.style.left = c.x + 'px'; s.style.top = (c.y - 30) + 'px'; $('fx').appendChild(s);
       setTimeout(function () { s.remove(); }, 1100);
-      if (u) addLine(u.name + ': сработало «' + p[1] + '»', 'info');
     });
   }
   /* SLICE1_SKILL_BAR_END */
@@ -121,8 +122,9 @@
     was.forEach(function (e, i) { if (e.id !== 'pull' && e.outerHTML !== now[i].outerHTML) e.replaceWith(now[i]); });
   }
   function renderSkillBar() {
-    const u = st.heroes.find(function (h) { return h.isMain && !h.dummy; }) || st.heroes.find(function (h) { return !h.dummy && !h.pet; }), el = $('skillbar'); /* живой бой: панель всегда главного героя */
-    if (st.over || !u) { el.innerHTML = ''; return; }
+    if (st.over && playing) return; /* расчёт кончился раньше показа: панель гаснет с последним ударом */
+    const u = meHero(), el = $('skillbar'); /* живой бой: панель всегда главного героя */
+    if (st.over || !u || u.dummy) { el.innerHTML = ''; return; }
     barUid = u.id;
     let pr = '';
     let h = '<div class="wico" title="' + esc(u.name) + '" style="--tc: var(--c-' + u.cls + ')"><span aria-hidden="true">' + unitBadge(u) + '</span>' + (u.maxCp ? '<i>' + '●'.repeat(u.cp) + '○'.repeat(u.maxCp - u.cp) + '</i>' : '') + '</div>';

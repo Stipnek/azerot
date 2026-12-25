@@ -1,5 +1,5 @@
 """Owner 2026-12-04 (Garrick bounty): a unit killed by a periodic tick at the start of its own turn must show the cause
-(banner and a log line «Hero: «Effect» по Target, N» before «… погибает»). Combined build, isolated synthetic save; the polygon
+(a log line «Hero: «Effect» по Target, N» before «… погибает»). Combined build, isolated synthetic save; the polygon
 fight is turned into an ordinary fight with a 30 HP dummy carrying the hero's Corruption. The dummy moves first, so the hero or the imp
 cannot kill it before the tick, and the tick is always lethal (2026-12-05: the test failed when a weak first tick left the kill to the imp).
 The fight level is set to the hero's (2026-12-10): the polygon fight is level 20 and the hero 12, so with st.test removed every DoT tick
@@ -26,7 +26,7 @@ try:
     pg.evaluate(HOOK); pg.locator('#poly-go').click()
     pg.wait_for_function("()=>/погибает/.test(document.getElementById('log').textContent)",timeout=60000); pg.wait_for_timeout(200)
     pg.screenshot(path=str(out/'phone.png'))
-    lines=[l.strip() for l in pg.locator('#log').inner_text().split('\n') if l.strip()]
+    lines=[l.strip() for l in pg.locator('#log p').all_text_contents()]
     i=next(i for i,l in enumerate(lines) if l.endswith('погибает'))
     assert i>0 and lines[i-1]=='Нокс: «Порча» по Манекен, 30', lines
     assert not errs, errs

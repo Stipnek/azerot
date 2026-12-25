@@ -1,5 +1,5 @@
 """The fight fits every screen (owner 2026-12-24: «на всех худо бедных телефонах», «процентно уменьшить иконки»). A Deadmines room with five heroes on
-seven screens: portraits, bars and the boss frame do not cover each other, the plate of the action is on the screen, buttons are 44 px or more; the
+seven screens: portraits, bars and the boss frame do not cover each other, the cast bar of the hero is on the screen and covers no figure, buttons are 44 px or more; the
 chosen speed is kept after a reload; the window after the fight keeps its buttons inside while the middle scrolls. Built game, synthetic save."""
 import functools, http.server, threading
 from pathlib import Path
@@ -21,8 +21,8 @@ const hit=(a,b,k)=>Math.min(a.r,b.r)-Math.max(a.l,b.l)>k&&Math.min(a.b,b.b)-Math
 const toks=[...document.querySelectorAll('#tokens .tok:not(.pet):not([data-behind])')].map(e=>({n:e.className+' '+(e.dataset.id||''),face:box(e.querySelector('.tc')),bars:box(e.querySelector('.bars'))}));
 toks.forEach((a,i)=>toks.forEach((b,j)=>{if(i===j)return;if(i<j&&hit(a.face,b.face,3))bad.push(['faces',a.n,b.n]);if(tall&&hit(a.bars,b.face,3))bad.push(['bars under a face',a.n,b.n])}));
 const boss=document.querySelector('#bossbar .wtf-hp'),bf=document.querySelector('.tok.boss .tc');if(!boss||!bf)bad.push('no boss');else if(hit(box(boss),box(bf),2))bad.push('the boss frame covers the boss');
-const now=box(document.getElementById('now'));if(now.l<0||now.r>W+.5||now.b>H+.5||now.t<0)bad.push(['plate',now]);toks.forEach(a=>{if(hit(a.face,now,tall?3:8))bad.push(['plate over',a.n])});
-document.querySelectorAll('.hud.tr button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width&&(r.height<44||r.width<(W<350?39:43.5)||r.left<0||r.right>W+.5))bad.push(['button',b.textContent,r.width,r.height])});
+const now=box(document.getElementById('cast'));if(now.l<0||now.r>W+.5||now.b>H+.5||now.t<0)bad.push(['cast bar',now]);document.querySelectorAll('#tokens .tok .tc').forEach(e=>{if(hit(box(e),now,3))bad.push(['cast bar over',e.parentElement.className])});const lb=box(document.getElementById('logbtn'));document.querySelectorAll('#skillbar .ab,.hud.tr button,.enr,.room').forEach(e=>{if(e.offsetWidth&&hit(box(e),lb,2))bad.push(['the log button over',e.className])});
+document.querySelectorAll('.hud.tr button,#logbtn').forEach(b=>{const r=b.getBoundingClientRect();if(r.width&&(r.height<44||r.width<(W<350?39:43.5)||r.left<0||r.right>W+.5))bad.push(['button',b.textContent,r.width,r.height])});
 document.querySelectorAll('.tok[data-behind] .tc').forEach(e=>{const r=box(e);if(r.l<0||r.r>W)bad.push(['behind the edge',r.l,r.r])});return {n:document.querySelectorAll('#tokens .tok:not(.pet)').length,bad}}"""
 RESULT = """()=>{const w=document.getElementById('result').getBoundingClientRect(),bad=[],q=document.querySelector('.res-body');if(w.top<0||w.bottom>innerHeight+.5||w.left<0||w.right>innerWidth+.5)bad.push(['window',w.top,w.bottom]);
 document.querySelectorAll('#result .btns button').forEach(b=>{const r=b.getBoundingClientRect();if(r.height<44||r.bottom>w.bottom||r.left<w.left||r.right>w.right||b.scrollWidth>b.clientWidth+1)bad.push([b.textContent,r.top,r.bottom,b.scrollWidth,b.clientWidth])});
@@ -47,7 +47,7 @@ try:
                 pg.screenshot(path=str(out / f'{name}-{w}x{h}.png')); yield (w, h), got
         fight(URL); pg.locator('#tokens .tok').first.wait_for(timeout=20000)
         assert pg.locator('[data-speed="1"]').get_attribute('aria-pressed') == 'true', 'the first fight goes in real time'
-        pg.locator('[data-speed="4"]').click(); pg.wait_for_function("()=>document.querySelector('#now .tx')?.innerText.includes(':')", timeout=30000); pg.locator('#pause').click()
+        pg.locator('[data-speed="4"]').click(); pg.wait_for_function("()=>document.querySelectorAll('#log p').length>8", timeout=30000); pg.locator('#pause').click()
         for size, got in screens('fight', LAYOUT):
             assert got['n'] >= 7 and not got['bad'], (size, got)
         fight(URL + '?testspeed=256')
@@ -59,4 +59,4 @@ try:
         b.close()
 finally:
     srv.shutdown()
-print('Battle screen passed: nothing covers anything on', len(SCREENS), 'screens, the plate and the buttons are in view, the speed is kept.')
+print('Battle screen passed: nothing covers anything on', len(SCREENS), 'screens, the cast bar and the buttons are in view, the speed is kept.')

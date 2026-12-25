@@ -178,13 +178,12 @@
   function newDungeonRun() { const party = partyArg().map(function (p) { return Object.assign(p, { consumables: undefined }); }); /* пропуск забега расходников не тратит; бой комнаты берёт их сам (beginBattle) */ return B.newRun(S.enc.slice(8), party, S.main, S.level, (Math.random() * 1e9) >>> 0, dungeonSupplies(party)); }
   function startBattle() {
     clearTimeout(autoTimer);
-    if (S.amb) { run = null; lines = []; beginBattle('ambush', null); return; }
+    if (S.amb) { run = null; beginBattle('ambush', null); return; }
     if (isDungeon(S.enc)) {
       run = newDungeonRun();
-      lines = [];
       beginBattle(B.roomKey(run), null);
     } else {
-      run = null; lines = [];
+      run = null;
       beginBattle(S.enc, null);
     }
   }
@@ -202,14 +201,14 @@
     speedApply(); logIdx = 0; paused = false; cardPause = null; saidLow = {}; bd = {}; bdDeaths = []; bdLast = {}; bdTab = 'dmg'; playing = false;
     $('pause').textContent = 'Пауза'; $('quit').textContent = test ? 'Стоп' : 'Выйти';
     $('result').hidden = true; $('card').hidden = true; $('result').innerHTML = '';
-    $('log').classList.remove('open');
+    logClear();
     battleShow();
     buildTokens(); renderPull();
     addLine(enc.name + ', ' + enc.place + '. Ваш герой ' + S.level + ' ур.', 'skill');
+    if (enc.text) addLine(enc.text, 'info');
     const mu = st.heroes.find(function (h) { return h.isMain; }); if (mu) addLine(mu.name + ': «В бой!»', 'say');
     st.heroes.forEach(function (h) { (h.effects || []).forEach(function (f) { if (f.permanent && f.desc && (!f.src || f.src === h.id) && !(f.kind === 'stance' && f.name === 'Боевая стойка')) addLine(h.name + ': «' + f.name + '»', 'info'); /* owner 2026-12-04: battle log short, the effect text lives in the book */ }); }); /* bug hunt 1.2; CLASS-01: the party's Battle Shout once, by the warrior */
     renderLog();
-    battleNote({ icon: gameIcon('wait'), title: 'Бой начинается', line: esc(enc.text) });
     barSoon = null; $('skillbar').innerHTML = ''; renderSkillBar(); /* Б2: панель героя с начала боя, погашенная до его хода (140) */
     renderRoom();
     updateTokens(); renderEnrage();

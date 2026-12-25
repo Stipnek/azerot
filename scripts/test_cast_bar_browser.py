@@ -1,8 +1,8 @@
-"""Owner 2026-12-13 (cards Г and Х18 а): the cast bar under a hero in the combined build, Chromium, isolated synthetic save.
-Polygon «Урон» at level 30 (Arcane mage, Balance druid, Shadow priest, Arms warrior): a spell with a cast time shows the bar under its
-hero — yellow, filling; a channel (Arcane Missiles, Mind Flay) shows it green, draining as the ticks land, with the ability name and the
-seconds left, and it stays while other units take their turns. The bar is the spec-switch bar (.az-spec-bar, styles.css), with the
-ability icon. Presentation only — channel ticks are in scripts/test_turn_budget.cjs."""
+"""Owner 2026-12-13 (cards Г and Х18 а) and 2026-12-25 (calm battle screen): the cast bar of the main hero in the combined build, Chromium,
+isolated synthetic save. Polygon «Урон» at level 30 (Arcane mage, Balance druid, Shadow priest, Arms warrior): a spell with a cast time
+fills the yellow strip over the skill bar, a channel (Arcane Missiles) shows it green, draining as the ticks land, with the name and the
+seconds left; it stays while other units act. The strip has the spell icon, the full name, the frame of the 1.12 cast bar and the face of
+the target; the companions have no bars. Presentation only — channel ticks are in scripts/test_turn_budget.cjs."""
 import functools, http.server, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -21,10 +21,10 @@ coll = {'g1': {'cls': 'druid', 'n': 'Малфурион', 'sp': 'balance', 'br':
 hero = {'id': 'cast-1', 'name': 'Каст', 'race': 'human', 'cls': 'mage', 'level': 30, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3'],
         'specs': {'me': 'arcane', 'mage': 'arcane', 'g1': 'balance', 'g2': 'shadow', 'g3': 'arms'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {},
         'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
-WATCH = """()=>{window.__cb=[];setInterval(()=>{document.querySelectorAll('.tok .cb').forEach(c=>{if(c.hidden)return;const b=c.querySelector('.az-spec-bar');
-  window.__cb.push({id:c.closest('.tok').dataset.id,chan:c.classList.contains('chan'),w:parseFloat(b.querySelector('i').style.width),label:b.getAttribute('aria-label'),
-  fill:getComputedStyle(b.querySelector('i')).backgroundColor,icon:!!c.querySelector('.cb-ic img, .cb-ic')&&c.querySelector('.cb-ic').innerHTML.length>0,
-  foe:/foe/.test(document.getElementById('now').className),below:c.getBoundingClientRect().top>=c.closest('.tok').querySelector('.tc').getBoundingClientRect().bottom-1});});},20);}"""
+WATCH = """()=>{window.__cb=[];window.__others=0;const o=document.getElementById('fx-over');new MutationObserver(()=>{if(!/ h0 /.test(o.dataset.play)&&!document.getElementById('cast').hidden)__others++}).observe(o,{attributes:true,attributeFilter:['data-play']});
+  setInterval(()=>{const c=document.getElementById('cast');if(c.hidden)return;const b=c.querySelector('.az-spec-bar'),n=b.querySelector('b span'),r=c.getBoundingClientRect(),s=document.getElementById('skillbar').getBoundingClientRect();
+  __cb.push({chan:c.classList.contains('chan'),w:parseFloat(b.querySelector('i').style.width),label:b.getAttribute('aria-label'),whole:n.scrollWidth<=n.clientWidth+1,frame:getComputedStyle(b,'::after').borderImageSource.startsWith('url('),
+  fill:getComputedStyle(b.querySelector('i')).backgroundColor,icon:c.querySelector('.cb-ic').innerHTML.length>0,face:c.querySelector('.cb-on').dataset.on||'',over:r.bottom<=s.top+1,mates:document.querySelectorAll('.tok.hero .cb').length});},20);}"""
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -46,21 +46,23 @@ try:
                 return cb, y, g
             for _ in range(400):
                 cb, y, g = seen()
-                if y and any(c['foe'] or c['id'] != g[0]['id'] for c in g[1:]) and len({c['w'] for c in g}) > 1:
+                if y and pg.evaluate('()=>__others') and len({c['w'] for c in g}) > 1 and any(c['face'] for c in cb):
                     break
                 pg.wait_for_timeout(250)
             assert y, 'a yellow cast bar was shown'
             assert all(c['fill'] == 'rgb(255, 180, 0)' for c in y), ('cast fill colour', {c['fill'] for c in y})
             assert g, 'a green channel bar was shown'
             assert all(c['fill'] == 'rgb(0, 180, 0)' for c in g), ('channel fill colour', {c['fill'] for c in g})
-            names = pg.evaluate("()=>[Battle.SKILLS.missiles.name,Battle.SKILLS.mindflay.name]")
+            names = pg.evaluate("()=>[Battle.SKILLS.missiles.name]")
             assert any(any(n in c['label'] for n in names) and ' с' in c['label'] for c in g), ('channel label: name and seconds', {c['label'] for c in g})
             assert len({c['w'] for c in g}) > 1, 'the channel bar drains'
-            assert all(c['icon'] and c['below'] for c in cb), 'icon shown, bar under the figure'
+            wrong = [c for c in cb if not (c['icon'] and c['over'] and c['whole'] and c['frame'] and not c['mates'])]
+            assert not wrong, (wrong[:3], 'icon, whole name and the 1.12 frame, over the skill bar, no bars of companions')
+            assert any(c['face'].startswith('e') for c in cb), 'the face of the target'
             assert not errors, errors
             pg.screenshot(path=str(out / (name + '.png')))
             print('ok', name, len(y), 'cast samples,', len(g), 'channel samples:', sorted({c['label'] for c in g})[:4])
         b.close()
 finally:
     srv.shutdown()
-print('Cast bar passed: yellow cast fills, green channel drains with name and seconds, under the hero.')
+print('Cast bar passed: yellow cast fills, green channel drains with name and seconds, over the skill bar, with the face of the target.')

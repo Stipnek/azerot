@@ -35,16 +35,17 @@
     spellFx.draw(fxCanvas('fx-under'), 'under'); spellFx.draw(fxCanvas('fx-over'), 'over');
     if (spellFx.load()) fxRaf = requestAnimationFrame(fxFrame);
   }
-  /* Перед каждым рисованием: свежие места фигурок, меньше частиц в большом бою, кадры идут, пока есть что рисовать. */
-  function fxDo(fn) {
+  /* own === false — не про своего героя: рисуется бледнее. Перед каждым рисованием: свежие места фигурок, меньше частиц в большом бою, кадры идут, пока есть что рисовать. */
+  function fxDo(fn, own) {
     if (!spellFx || !st) return 0;
+    spellFx.soft = own === false;
     fxSeen = {}; fxStage = null;
     const crowd = st.heroes.concat(st.pets, st.enemies).filter(function (u) { return u.hp > 0; }).length > 6; spellFx.density = crowd ? 0.6 : 1; spellFx.k = crowd ? 0.85 : 1;
     const out = fn(spellFx); if (!fxRaf) { fxPrev = performance.now(); fxRaf = requestAnimationFrame(fxFrame); } return out;
   }
   function fxClear() { if (spellFx) { spellFx.clear(); fxAt = {}; fxDo(function () {}); } }
-  function fxCast(actor, key, ms) { if (key) fxDo(function (fx) { fx.cast(actor.id, key, ms / 1000 * speed); }); }
-  function fxSelf(id, key) { if (toks[id]) fxDo(function (fx) { fx.launch(key, id, [id]); fx.land(key, id, id); }); }
+  function fxCast(actor, key, ms) { if (key) fxDo(function (fx) { fx.cast(actor.id, key, ms / 1000 * speed); }, isMine(actor.id)); }
+  function fxSelf(id, key) { if (toks[id]) fxDo(function (fx) { fx.launch(key, id, [id]); fx.land(key, id, id); }, isMine(id)); }
   /* Рецепт заклинания врага: Classic (cs + номер, script-05/165) — по данным заклинания, прежние умения — по смыслу. */
   const FX_ENEMY = { bolt: 'wrath', curse: 'weakness', molten: 'immolate', heal: 'htouch', smash: 'slam', crush: 'slam' };
   function fxFoeKey(id) { const n = /^cs(\d+)$/.exec(id || ''), sp = n && B.enemySkills.DATA.spells[n[1]]; return sp && spellFx ? spellFx.foe(n[1], sp) : FX_ENEMY[id] || null; }
@@ -73,15 +74,16 @@
   function hitFx(e) {
     if (!st) return;
     const tgt = B.byId(st, e.tgt); if (!tgt || !toks[e.tgt]) return;
+    const own = isMine(e.src, e.tgt); /* цифры и вспышки — только своего героя и по нему (владелец 2026-12-25), остальное — в журнале */
     if (e.t === 'dmg') {
       const shown = e.immune ? 'Иммунитет' : e.blocked && !e.amt && !e.absorbed ? 'Блок' : e.miss ? 'Промах' : e.dodge ? 'Уклонение' : e.parry ? 'Парирование' : (e.amt ? ((tgt.side === 'hero' ? '−' : '') + Math.round(e.amt) + (e.absorbed ? ' (щит ' + Math.round(e.absorbed) + ')' : '')) : ('щит ' + Math.round(e.absorbed)));
-      float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
+      if (own) float(e.tgt, shown, (tgt.side === 'hero' && e.amt ? 'hurt' : '') + (e.crit ? ' crit' : '') + (e.dot ? ' tick' : '') + (tgt.side === 'enemy' && !e.auto && e.amt ? ' skill' : ''));
       if (!e.dot && e.amt) setPose(e.tgt, 'hit', 340);
-      if (e.dot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); });
-      if (!reduced && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
+      if (e.dot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own);
+      if (own && !reduced && !e.dot && !e.dodge && !e.miss) toks[e.tgt].tc.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-5px)', filter: 'brightness(2) saturate(.3)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], { duration: 260 });
     } else if (e.t === 'heal' && e.amt > 0) {
-      float(e.tgt, '+' + Math.round(e.amt), 'heal' + (e.crit ? ' crit' : '') + (e.hot ? ' tick' : ''));
-      if (e.hot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); });
+      if (own) float(e.tgt, '+' + Math.round(e.amt), 'heal' + (e.crit ? ' crit' : '') + (e.hot ? ' tick' : ''));
+      if (e.hot) fxDo(function (fx) { fx.tick(e.tgt, fxTone(e)); }, own);
     }
   }
   function fxLater(ms, fn) { const mySt = st; setTimeout(function () { if (st === mySt && st) fn(); }, Math.max(0, ms)); }
@@ -89,6 +91,7 @@
   function playAction(actor, key, effects, chan, heard) {
     const land = function () { if (heard && (chan || !(r && (r.beam || r.rain)))) soundLand(heard, chan, effects); effects.forEach(function (e) { hpLand(e); hitFx(e); }); updateTokens(); };
     const r = spellFx && spellFx.skills[key]; if (!r) { land(); return 0; }
+    const mine = isMine(actor.id) || effects.some(function (e) { return isMine(null, e.tgt); });
     const own = effects.filter(function (e) { return (!e.src || e.src === actor.id) && toks[e.tgt]; }), ids = function (a) { return a.map(function (e) { return e.tgt; }).filter(function (id, i, l) { return l.indexOf(id) === i; }); };
     const foes = ids(own.filter(function (e) { return B.byId(st, e.tgt).side !== actor.side; })), pals = ids(own.filter(function (e) { return B.byId(st, e.tgt).side === actor.side; }));
     let tgts = r.me || r.ally ? pals : foes;
@@ -98,9 +101,9 @@
     $('fx-over').dataset.play = key + ' ' + actor.id + ' ' + tgts.join(',');
     const D = Math.min(760, 600 / speed * 0.72), run = r.melee && tgts.length ? (r.stay ? 260 / speed : D * 0.45) : 0; let at = run;
     const spot = run && lunge(actor, tgts, run, r.stay ? 420 / speed : 0, r.stay ? 300 / speed : D * 0.55, r.spin);
-    if (r.beam || r.rain) fxDo(function (fx) { fx.channel(key, actor.id, tgts, 1.5); });
+    if (r.beam || r.rain) fxDo(function (fx) { fx.channel(key, actor.id, tgts, 1.5); }, mine);
     else if (!chan || r.missile) {
-      const go = function () { fxDo(function (fx) { if (r.stay && spot) fxSeen[actor.id] = Object.assign({}, fxUnit(actor.id), spot); fx.launch(key, actor.id, tgts); }); }; /* spot — место у врагов, куда добежал */
+      const go = function () { fxDo(function (fx) { if (r.stay && spot) fxSeen[actor.id] = Object.assign({}, fxUnit(actor.id), spot); fx.launch(key, actor.id, tgts); }, mine); }; /* spot — место у врагов, куда добежал */
       if (r.stay) fxLater(run, go); else go();
       at = Math.max(run, 0) + spellFx.travel(key) / speed * 1000;
     }
@@ -117,7 +120,7 @@
       fxDo(function (fx) {
         tgts.forEach(function (id) { const es = own.filter(function (e) { return e.tgt === id; }); if (es.length ? es.some(good) : r.me) fx.land(key, actor.id, id, { crit: es.some(function (e) { return e.crit; }), pow: chan && !r.missile ? 0.5 : 0 }); });
         if (!r.me && !r.ally) pals.forEach(function (id) { if (own.some(function (e) { return e.tgt === id && e.t === 'heal' && e.amt > 0; })) fx.land('echo_heal', actor.id, id); });
-      });
+      }, mine);
       land();
     });
     return at;
@@ -127,7 +130,7 @@
     const t = toks[actor.id], a = center(t.tc), all = go + hold + back, part = hold ? 0.8 : 0.62; let bx = 0, by = 0;
     tgts.forEach(function (id) { const c = center(toks[id].tc); bx += c.x / tgts.length; by += c.y / tgts.length; });
     const dx = (bx - a.x) * part, dy = t.tc.classList.contains('spr') ? 0 : (by - a.y) * part;
-    const near = 'translate(calc(-50% + ' + dx + 'px), calc(-100% + ' + dy + 'px))', home = 'translate(-50%, -100%)';
+    const size = actor.pet ? ' scale(.62)' : '', near = 'translate(calc(-50% + ' + dx + 'px), calc(-100% + ' + dy + 'px))' + size, home = 'translate(-50%, -100%)' + size; /* размер питомца (.tok.pet, styles.css) */
     t.el.animate([{ transform: home, easing: 'ease-in' }, { transform: near, offset: go / all }, { transform: near, offset: (go + hold) / all, easing: 'ease-out' }, { transform: home }], { duration: all });
     if (spin) t.tc.animate([{ rotate: '0deg' }, { rotate: '720deg' }], { duration: hold, delay: go });
     return { x: a.x + dx, y: a.y + dy };
@@ -135,9 +138,9 @@
 
   function animateStep(evs) {
     evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
-    evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
-    evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
-    evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
+    evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); if (isMine(e.id)) setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
+    evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
+    evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt] && (e.tgt === aimId || isMine(e.src, e.tgt))) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
     const pre = actIdx === -1 ? evs : evs.slice(0, actIdx);
     pre.forEach(function (e) { if (e.t === 'dmg' || e.t === 'heal') hitFx(e); });
@@ -177,7 +180,7 @@
     if (!t.walk) {
       const a = center(t.tc); let bx = 0, by = 0;
       foes.forEach(function (h) { const c = center(toks[h.id].tc); bx += c.x; by += c.y; });
-      const dx = (bx / foes.length - a.x) / 3, dy = (by / foes.length - a.y) / 3, len = Math.hypot(dx, dy) || 1, k = Math.min(1, 48 / len);
+      const dx = (bx / foes.length - a.x) / 3, dy = (by / foes.length - a.y) / 3, len = Math.hypot(dx, dy) || 1, k = Math.min(1, 48 / len, dx ? walkRoom(actor, prev[0]) / Math.abs(dx) : 1);
       t.walk = { from: prev, by: [dx * k, dy * k] };
     }
     const to = [0, 1].map(function (i) { return t.walk.from[i] + t.walk.by[i] * share; }); t.el.dataset.approach = to.join(',');
@@ -185,6 +188,17 @@
     const css = function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; };
     t.el.style.translate = css(to);
     if (!reduced && t.el.animate) t.el.animate([{ translate: css(prev) }, { translate: css(to) }], { duration: secs / speed * 1000 });
+  }
+  /* Широкий экран: враги стоят в один ряд — подходящий останавливается перед живым соседом, а не поверх него. */
+  function walkRoom(actor, from) {
+    if (PORTRAIT_MQ.matches || actor.side !== 'enemy') return Infinity;
+    const el = toks[actor.id].el, x = el.offsetLeft + from, wide = toks[actor.id].tc.offsetWidth; let room = Infinity;
+    st.enemies.forEach(function (o) {
+      const t = toks[o.id]; if (o === actor || o.ghost || hpOf(o) <= 0 || !t || !t.tc) return;
+      const at = t.el.offsetLeft + (t.walk ? t.walk.from[0] + t.walk.by[0] : t.el.dataset.approach ? Number(t.el.dataset.approach.split(',')[0]) : 0);
+      if (at < x) room = Math.min(room, Math.max(0, x - at - (wide + t.tc.offsetWidth) / 2));
+    });
+    return room;
   }
   /* Step 3в: Blink and a feared enemy open the gap at once — the enemy tokens it left go back to their place. */
   function retreatStep(id) {
@@ -194,6 +208,19 @@
     if (reduced || !t.el.animate) { t.el.style.translate = ''; return; }
     t.el.animate([{ translate: css(prev) }, { translate: '0px 0px' }], { duration: Math.min(700, 600 / speed), easing: 'ease-out' }).onfinish = function () { t.el.style.translate = ''; };
   }
-  function addLine(text, cls) { lines.push({ text: text, cls: cls }); if (lines.length > 14) lines.shift(); }
-  function renderLog() { $('log').innerHTML = lines.map(function (l) { return '<p class="' + l.cls + '">' + esc(l.text) + '</p>'; }).join(''); }
-
+  /* Журнал боя — весь бой с секундами: в бою открывается кнопкой «Журнал» и идёт дальше сам (владелец 2026-12-25), после боя — в окне
+     итогов (210). logAt — секунда показанного (часы боя, 170). */
+  const LOG_LIVE = 100; /* строк на экране в бою: длинный список замедлял каждый кадр */
+  let logAt = 0, logShown = 0;
+  function addLine(text, cls) { lines.push({ text: text, cls: cls, at: logAt }); }
+  function logTime(s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
+  function logHtml(list, time) { return list.map(function (l) { return '<p class="' + l.cls + '">' + (time ? '<time>' + logTime(l.at) + '</time> ' : '') + esc(l.text) + '</p>'; }).join(''); }
+  function renderLog() {
+    const el = $('log'), fresh = lines.slice(Math.max(logShown, lines.length - LOG_LIVE)); if (!fresh.length) return;
+    logShown = lines.length;
+    const open = el.classList.contains('open'), low = open && el.scrollHeight - el.scrollTop - el.clientHeight < 24; /* отмотал вверх — журнал не дёргает вниз */
+    el.insertAdjacentHTML('beforeend', logHtml(fresh)); for (let extra = el.childElementCount - LOG_LIVE; extra > 0; extra--) el.firstElementChild.remove();
+    if (low) el.scrollTop = el.scrollHeight;
+  }
+  function logClear() { lines = []; logAt = logShown = 0; $('log').innerHTML = ''; logOpen(false); }
+  function logOpen(on) { $('log').classList.toggle('open', on); $('logbtn').setAttribute('aria-expanded', String(on)); if (on) $('log').scrollTop = $('log').scrollHeight; }

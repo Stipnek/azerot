@@ -12,15 +12,15 @@
   let st = null, timer = null, speed = 1, paused = false, cardPause = null, toks = {}, lines = [], logIdx = 0, shownFoes = 0, saidLow = {};
   const GROUND = 72;
   const PORTRAIT_MQ = window.matchMedia ? window.matchMedia('(orientation: portrait)') : { matches: false };
-  /* Телефон: ряды снизу вверх — передний ряд героев (стоит на плашке действия), задний, враги, второй ряд врагов. Расстояния — в единицах боя
+  /* Телефон: ряды снизу вверх — передний ряд героев (стоит над полосой каста), задний, враги, второй ряд врагов. Расстояния — в единицах боя
      (--u, styles.css #stage), по высоте фигурки с полосами и эффектами, чтобы соседние ряды не налезали; нет места — сжимаются поровну. */
   const HERO_P = [[50, 0], [22, 0], [78, 0], [36, 1], [64, 1]];
   const FOE_P = [[50, 0], [24, 0], [76, 0], [37, 1], [63, 1]];
   const FOE_P_BOSS = [[50, 0], [18, 0], [82, 0], [30, 1], [70, 1]];
   function portraitRows() {
-    const f = $('tokens').getBoundingClientRect(), u = $('now').offsetHeight && parseFloat(getComputedStyle($('now')).columnGap) / .6; /* --u в пикселях: просвет плашки — .6 */
+    const f = $('tokens').getBoundingClientRect(), u = $('cast').offsetHeight && parseFloat(getComputedStyle($('cast')).columnGap) / .6; /* --u в пикселях: просвет полосы каста — .6 */
     if (!u || !f.height) return { hero: [72, 62], foe: [46, 36] };
-    const front = $('now').getBoundingClientRect().top - f.top - 1.9 * u, boss = st.enemies.some(function (e) { return e.boss; });
+    const front = $('cast').getBoundingClientRect().top - f.top - 1.9 * u, boss = st.enemies.some(function (e) { return e.boss; });
     const rows = [st.heroes.length > 3 ? 13.3 : 9.5, 14.8, st.enemies.length > 3 ? 11.4 : 0], sum = rows[0] + rows[1] + rows[2];
     const room = front - 8 - Math.max(48, 6 * u) - (boss ? 20.5 + 15.7 : 13.8 + 13.3) * u; /* сверху — кнопки и рамка босса, под ними фигурка врага с полосами */
     const k = Math.max(.6, Math.min(1, room / sum / u)) * u, pc = function (y) { return y / f.height * 100; };
@@ -52,7 +52,6 @@
   function stageRect() { return $('stage').getBoundingClientRect(); }
   function center(el) { const f = stageRect(), r = el.getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2 }; }
   function topPoint(el) { const f = stageRect(), r = el.getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top - 3 }; }
-  function colorName(u) { return '<span style="color: ' + (u.side === 'hero' ? 'var(--c-' + u.cls + ')' : '#ff8b7a') + '">' + esc(u.name) + '</span>'; }
   function say(u, kind) {
     if (!u || u.side !== 'hero') return;
     const a = (SAY[u.cls] || {})[kind]; if (!a || !a.length) return;
@@ -76,7 +75,7 @@ const SPR = {};
   document.documentElement.style.setProperty('--az-namebg', 'url("' + ELITE_FRAME.nameBg + '")');
   document.documentElement.style.setProperty('--az-res', 'url("' + ELITE_FRAME.resist + '")'); /* иконки сопротивлений окна персонажа 1.12 */
   /* Текстуры общих деталей интерфейса (src/styles.css, «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА»; владелец 2026-12-24). */
-  Object.entries({ btn: 'btnUp', 'btn-down': 'btnDown', 'btn-off': 'btnOff', 'tab-on': 'helpTabOn', 'tab-off': 'helpTabOff', close: 'close', bar: 'barBorder', win: 'winBorder', panel: 'panelBorder', select: 'selectBorder', check: 'checkBox', mark: 'checkMark', thumb: 'sliderThumb', plate: 'winTitle', 'item-name': 'itemName', line: 'breakLine', 'slot-empty': 'mfSlot', stone: 'stone', quest: 'questWin', 'quest-book': 'questBook', 'quest-take': 'questTake', 'quest-turn': 'questTurn',
+  Object.entries({ btn: 'btnUp', 'btn-down': 'btnDown', 'btn-off': 'btnOff', 'tab-on': 'helpTabOn', 'tab-off': 'helpTabOff', close: 'close', bar: 'barBorder', 'cast-bar': 'castBar', win: 'winBorder', panel: 'panelBorder', select: 'selectBorder', check: 'checkBox', mark: 'checkMark', thumb: 'sliderThumb', plate: 'winTitle', 'item-name': 'itemName', line: 'breakLine', 'slot-empty': 'mfSlot', stone: 'stone', quest: 'questWin', 'quest-book': 'questBook', 'quest-take': 'questTake', 'quest-turn': 'questTurn',
     'bag-head': 'bagHead', 'bag-row': 'bagRow', 'bag-foot': 'bagFoot', 'bag-icon': 'bagIcon', slot: 'itemBorder', stats: 'statBox', 'look-prev': 'lookPrev', 'look-next': 'lookNext', gender: 'gender' }).forEach(function (v) { document.documentElement.style.setProperty('--ui-' + v[0], 'url("' + ELITE_FRAME[v[1]] + '")'); });
   const CON_COLOR = { red: '#ff2020', orange: '#ff8040', yellow: '#ffff00', green: '#40c040', grey: '#808080' };
   function tokHtml(u, p) {
@@ -84,21 +83,34 @@ const SPR = {};
     const spr = false;
     return '<div class="tok' + (foe ? ' foe' : ' hero') + (u.pet ? ' pet' : '') + (spr ? ' hasspr' : '') + (u.boss ? ' boss' : '') + '" id="t-' + u.id + '" data-id="' + u.id + '" style="left: ' + p[0] + '%; top: ' + p[1] + '%;' + (foe ? '' : ' --tc: var(--c-' + (u.pet ? u.ownerCls : u.cls) + ');') + '">' +
       '<div class="bfs"></div><div class="bars"><div class="hp"><i></i><b></b></div>' + (u.maxMana ? '<div class="mp"><i></i></div>' : '') + (u.maxRage ? '<div class="mp rage" role="meter" aria-label="Ярость" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Ярость 0 / 100 — накапливается от ударов, расходуется умениями"><i></i></div>' : '') + (u.maxEnergy ? '<div class="mp energy" role="meter" aria-label="Энергия" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" title="Энергия 100 / 100 — тратится на умения"><i></i></div>' : '') + (u.maxCp ? '<div class="cpp"></div>' : '') + '</div>' +
-      '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div>' + (((u.side === 'hero' && !u.pet) || u.foe) && !u.dummy ? '<div class="cb" hidden><span class="cb-ic" aria-hidden="true"></span><div class="az-spec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div></div>' : '') + '</div>';
+      '<div class="tc' + (spr ? ' spr' : '') + '"' + (spr ? ' data-pose="idle"' : '') + (spr && u.race && RACES[u.race] ? ' style="--rx: ' + RACES[u.race].rx + '; --ry: ' + RACES[u.race].ry + '"' : '') + ' role="button" aria-label="' + esc(u.name) + '">' + (spr ? sprHtml(u.cls) : unitBadge(u)) + (u.isMain ? '<span class="crown" aria-hidden="true">★</span>' : '') + '<span class="warnb" aria-hidden="true">!</span></div><div class="shadow"></div>' + (u.foe && !u.dummy ? '<div class="cb" hidden><span class="cb-ic" aria-hidden="true"></span><div class="az-spec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div></div>' : '') + '</div>';
   }
   function bindTok(u) {
     if (u.ghost) return;
     const el = $('t-' + u.id);
-    toks[u.id] = { el: el, cb: el.querySelector('.cb'), tc: el.querySelector('.tc'), hp: el.querySelector('.hp i'), sh: el.querySelector('.hp b'), mp: el.querySelector('.mp:not(.rage):not(.energy) i'), ep: el.querySelector('.energy i'), rp: el.querySelector('.rage i'), cp: el.querySelector('.cpp'), bf: el.querySelector('.bfs') };
+    toks[u.id] = { el: el, cb: u === meHero() ? $('cast') : el.querySelector('.cb'), tc: el.querySelector('.tc'), hp: el.querySelector('.hp i'), sh: el.querySelector('.hp b'), mp: el.querySelector('.mp:not(.rage):not(.energy) i'), ep: el.querySelector('.energy i'), rp: el.querySelector('.rage i'), cp: el.querySelector('.cpp'), bf: el.querySelector('.bfs') };
   }
-  /* Полоса каста под героем (владелец 2026-12-13, карточка Г, вид — полоса смены спека) и над врагом Classic: каст — жёлтая, заполняется;
-     канал — зелёная, тает. Идёт по часам боя (castBarsAt из playBattle, 170): t.bar — { from, end } в секундах боя, поэтому паузу и скорость
-     держит сама, а задержанный ударом каст отодвигает end. */
+  /* Полоса каста: своего героя — над панелью умений (#cast), как в 1.12, с портретом цели на конце (владелец 2026-12-25, вариант Б с целью
+     из В), врага Classic — над ним; у спутников полос нет. Каст — жёлтая, заполняется; канал — зелёная, тает. Идёт по часам боя
+     (castBarsAt из playBattle, 170): t.bar — { from, end } в секундах боя, поэтому паузу и скорость держит сама, а задержанный ударом
+     каст отодвигает end. */
   function castBarStart(u, skill, from, end, chan, name, icon) {
-    const t = toks[u.id], d = B.SKILLS[skill]; if (!t || !t.cb || reduced || !(end > from)) return;
+    const t = toks[u.id], d = B.SKILLS[skill]; if (!t || !t.cb || !(end > from)) return;
     t.bar = { from: from, end: end, chan: chan, name: d ? d.name : name || '' };
     t.cb.querySelector('.cb-ic').innerHTML = icon !== undefined ? icon : wowIcon(d || {});
+    if (u === meHero()) castFace(null);
     t.cb.hidden = false; t.cb.classList.toggle('chan', !!chan); castBarDraw(t, from);
+  }
+  /* Портрет того, на кого идёт каст. Расчёт выбирает цель, когда каст кончается: до этого у боевого заклинания — нынешняя цель героя
+     (castGuess), у лечения — пусто; точная приходит с концом каста (target, 170). */
+  function castFace(id) {
+    const el = $('cast').querySelector('.cb-on'), u = id && B.byId(st, id), key = u && u.id !== meHero().id ? u.id : ''; if (el.dataset.on === key) return;
+    el.dataset.on = key; el.classList.toggle('foe', !!key && u.side === 'enemy'); el.style.setProperty('--fc', key && u.side === 'hero' ? 'var(--c-' + u.cls + ')' : ''); el.innerHTML = key ? unitBadge(u) : '';
+  }
+  function castGuess(skill) {
+    const r = spellFx && spellFx.skills[skill]; if (!r || r.me || r.ally) return null;
+    const foes = st.enemies.filter(function (e) { return !e.ghost && hpOf(e) > 0; });
+    return foes.some(function (e) { return e.id === aimId; }) ? aimId : foes.length === 1 ? foes[0].id : null;
   }
   function castBarDraw(t, now) {
     const b = t.bar, bar = t.cb.querySelector('.az-spec-bar'), left = Math.max(0, Math.min(1, (b.end - now) / (b.end - b.from))), pct = (b.chan ? left : 1 - left) * 100;
@@ -109,6 +121,8 @@ const SPR = {};
   function castBarsAt(now) { Object.keys(toks).forEach(function (id) { if (toks[id].bar) castBarDraw(toks[id], now); }); }
   /* Каст сбит, брошен или кончился: полосы больше нет. */
   function castBarOff(t) { t.bar = null; if (t.cb) t.cb.hidden = true; }
+  /* Каст, начатый до секунды at, кончился; начатый позже — уже следующий. */
+  function castBarDone(id, at) { const t = toks[id]; if (t && t.bar && !t.bar.chan && t.bar.from < at - 1e-6) castBarOff(t); }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
   function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] === 36 || q[0] === 64 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }
   /* Двое врагов без босса встают поровну по сторонам — места 1 и 2 (на телефоне слева и справа), а не «посередине и слева» (владелец
@@ -119,7 +133,7 @@ const SPR = {};
   }
   function buildTokens() {
     spreadPair();
-    toks = {}; hpHeld = {}; fxClear(); soundClear(); soundWarm();
+    toks = {}; hpHeld = {}; aimId = seen = null; tokDirty = false; $('cast').hidden = true; fxClear(); soundClear(); soundWarm();
     const hs = st.heroes.slice().sort(function (a, b) { return heroRank(a) - heroRank(b); });
     $('tokens').innerHTML = hs.map(function (h, i) { return tokHtml(h, heroPos(i)); }).join('') + st.pets.map(function (p) { return tokHtml(p, petPos(hs, p)); }).join('') + st.enemies.map(function (e, i) { return e.ghost ? '<div id="t-' + e.id + '" hidden><i class="tc"></i></div>' : tokHtml(e, foePos(foeSlotOf(e, i))); }).join('');
     st.heroes.concat(st.pets, st.enemies).forEach(bindTok);
@@ -174,20 +188,40 @@ const SPR = {};
     relayout(); /* с четвёртым врагом ряды стоят иначе (portraitRows) */
   }
 
+  /* Свой герой: за ним следит экран боя — его полоса каста и панель, цифры и вспышки в полную силу, стрелки от его врагов. */
+  function meHero() { return st.heroes.find(function (h) { return h.isMain && !h.dummy; }) || st.heroes.find(function (h) { return !h.dummy; }) || st.heroes[0]; }
+  /* Его ли это событие: бьёт он или его питомец, или цель — он сам. */
+  function isMine(src, tgt) { const me = meHero(), u = src && B.byId(st, src); return !!me && (tgt === me.id || src === me.id || !!u && !!u.pet && u.owner === me.id); }
+  /* Враг, которого бьёт свой герой, — красное кольцо, как у выбранной цели в 1.12; держится, пока враг жив или герой не сменил цель. */
+  let aimId = null;
+  function heroAim(id) { if (aimId === id) return; aimId = id; updateTokens(); }
+  /* Эффекты и цели врагов на момент показанных событий: расчёт идёт впереди экрана (170). Павший в расчёте — с прежними, пока жив на экране. */
+  let seen = null;
+  function seenShot() {
+    const s = { aggro: Object.assign({}, seen && seen.aggro), efs: Object.assign({}, seen && seen.efs) };
+    st.heroes.concat(st.pets, st.enemies).forEach(function (u) { if (u.hp <= 0) return; s.aggro[u.id] = u.aggro; s.efs[u.id] = u.effects.map(function (f) { return Object.assign({}, f); }); });
+    return s;
+  }
+  function efsOf(u) { return seen && seen.efs[u.id] || u.effects; }
   /* ХП на экране — на момент показанных событий (hpView, часы боя 170); вне показа — ХП расчёта. */
   let hpView = null;
   /* Цвет здоровья по доле, как HealthBar_OnValueChanged 1.12: зелёный — жёлтый на половине — красный. */
   function hpColor(v) { return v > .5 ? 'rgb(' + Math.round((1 - v) * 510) + ',255,0)' : 'rgb(255,' + Math.round(Math.max(0, v) * 510) + ',0)'; }
   function hpOf(u) { if (hpHeld[u.id]) return hpHeld[u.id].hp; return hpView && hpView[u.id] !== undefined ? hpView[u.id] : u.hp; }
+  let tokDirty = false;
   function updateTokens() {
-    syncFoes();
+    if (!playing) { paintTokens(); return; }
+    tokDirty = true; Object.keys(toks).forEach(function (id) { const u = B.byId(st, id); if (u) toks[id].hpShown = hpOf(u); });
+  }
+  function paintTokens() {
+    tokDirty = false; syncFoes(); const me = meHero();
     st.heroes.concat(st.pets, st.enemies).forEach(function (u) {
       const t = toks[u.id]; if (!t) return;
       const hp = t.hpShown = hpOf(u);
       const p = Math.max(0, hp / u.maxHp * 100);
       t.hp.style.width = p + '%'; t.hp.style.setProperty('--hp-color', hpColor(p / 100));
       t.el.classList.toggle('low', p > 0 && p <= 20);
-      const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
+      const sh = efsOf(u).find(function (f) { return f.kind === 'shield'; });
       t.sh.style.left = p + '%'; t.sh.style.width = (sh ? Math.min(100 - p, sh.amt / u.maxHp * 100) : 0) + '%';
       if (t.mp) t.mp.style.width = Math.max(0, u.mana / u.maxMana * 100) + '%';
       if (t.rp) { const value = Math.max(0, Math.min(u.maxRage, Number.isFinite(u.rage) ? u.rage : 0)); t.rp.parentElement.hidden = !u.maxRage; /* друид вне облика */ t.rp.style.width = (u.maxRage ? value / u.maxRage * 100 : 0) + '%'; t.rp.parentElement.setAttribute('aria-valuenow', Number(value.toFixed(2))); t.rp.parentElement.title = 'Ярость ' + Math.floor(value) + ' / ' + u.maxRage + ' — накапливается от ударов, расходуется умениями'; }
@@ -197,17 +231,18 @@ const SPR = {};
       if (hp <= 0 && t.tc.dataset.pose && t.tc.dataset.pose !== 'dead') setPose(u.id, 'dead');
       t.el.classList.remove('act'); /* живой бой: «чей ход» нет */
       stealthLook(u); formLook(u); /* 155 */
-      const efs = hp > 0 ? u.effects : [];
+      t.el.classList.toggle('aim', u.id === aimId && hp > 0);
+      const efs = hp > 0 && (u === me || u.id === aimId) ? efsOf(u) : []; /* значки — у своего героя и его цели, остальные — в карточке */
       /* владелец 2026-12-05: значки эффектов над фигурками — иконки WoW, как в карточке (cardEffIcon, 230-battle-cards.js); нет иконки — прежний значок */
-      const auras = effAuras(efs); /* эффекты одного заклинания — один значок (230) */
+      const foeMade = function (g) { const s = g[0].src && B.byId(st, g[0].src); return s && s.side !== u.side ? 0 : 1; };
+      const auras = effAuras(efs).sort(function (a, b) { return foeMade(a) - foeMade(b); }); /* эффекты одного заклинания — один значок (230); первыми — от противника: их не прячет «+N» */
       const shown = auras.slice(0, 3).map(function (g) { const f = g[0]; return '<span class="bf">' + cardEffIcon(f) + (B.effTimeText(f) ? '<i>' + B.effTimeText(f).replace(/\s*мин/, 'м').replace(/\s*с$/, '') + '</i>' : '') + '</span>'; }).join(''); /* коротко, «2м» и «10», — подписи соседних значков не налезают */
       const bfHtml = shown + (auras.length > 3 ? '<span class="bf">+' + (auras.length - 3) + '</span>' : '');
       if (t.bfHtml !== bfHtml) { t.bf.innerHTML = bfHtml; t.bfHtml = bfHtml; } /* не пересоздавать картинки иконок без изменений */
       if (u.side === 'enemy') t.el.classList.toggle('warn', hp > 0 && u.eskills.some(function (s) { return !s.cond && (u.cd[s.id] || 0) <= 1; }));
       if (u.side === 'hero' && !u.pet && !u.dummy && hp > 0 && hp / u.maxHp < 0.25 && !saidLow[u.id]) { saidLow[u.id] = true; say(u, 'low'); }
     });
-    updateBoss();
-    drawAggro();
+    updateBoss(); if (!playing) drawAggro();
   }
   function updateBoss() {
     const boss = st.enemies.find(function (e) { return e.boss && hpOf(e) > 0; }) || st.enemies.find(function (e) { return e.boss; });
@@ -230,25 +265,27 @@ const SPR = {};
     $('bb-p').innerHTML = ph.map(function (p) { return '<u style="left: ' + (p.at * 100) + '%" title="' + esc(p.name) + '"></u>'; }).join('');
   }
 
+  /* Стрелка — от каждого врага, который бьёт своего героя (владелец 2026-12-25); остальные цели — в карточке врага. */
   function drawAggro() {
     const svg = $('aggro'), f = stageRect();
     svg.setAttribute('viewBox', '0 0 ' + f.width + ' ' + f.height);
     let out = '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="#ff5a4a"/></marker></defs>';
-    if (!st.over) st.enemies.forEach(function (e) {
-      if (e.ghost || e.hp <= 0 || !e.aggro || !toks[e.id] || !toks[e.aggro]) return;
-      const tg = B.byId(st, e.aggro); if (!tg || tg.hp <= 0) return;
-      const a = topPoint(toks[e.id].el), b = topPoint(toks[e.aggro].el);
+    const me = meHero();
+    if (me && hpOf(me) > 0 && toks[me.id] && (playing || !st.over)) st.enemies.forEach(function (e) {
+      if (e.ghost || hpOf(e) <= 0 || !toks[e.id] || (seen && e.id in seen.aggro ? seen.aggro[e.id] : e.aggro) !== me.id) return;
+      const a = topPoint(toks[e.id].el), b = topPoint(toks[me.id].el);
       const lift = Math.max(24, f.height * 0.2 + Math.abs(a.x - b.x) * 0.08);
       const cx = (a.x + b.x) / 2, cy = Math.min(a.y, b.y) - lift;
-      const taunted = e.effects.some(function (x) { return x.kind === 'taunt'; });
+      const taunted = efsOf(e).some(function (x) { return x.kind === 'taunt'; });
       out += '<path d="M' + a.x + ' ' + a.y + ' Q' + cx + ' ' + cy + ' ' + b.x + ' ' + b.y + '" fill="none" stroke="#ff5a4a" stroke-width="' + (taunted ? 3 : 2) + '" stroke-dasharray="' + (taunted ? '0' : '6 5') + '" stroke-opacity=".9" marker-end="url(#ah)"/>';
     });
-    svg.innerHTML = out;
+    if (svg.dataset.at !== out) { svg.dataset.at = out; svg.innerHTML = out; }
   }
 
   /* Ярость считается в действиях всех бойцов (160); на экране — примерные секунды. */
   function enrageSecs(n) { return Math.max(1, Math.round(n * B.TURN_SEC / Math.max(1, st.heroes.concat(st.pets || [], st.enemies).filter(function (u) { return u.hp > 0; }).length))); }
   function renderEnrage() {
+    if (st && st.over && playing) return; /* расчёт кончился раньше показа */
     const el = $('enr');
     if (!st || !st.enrage || st.over) { el.textContent = ''; el.className = 'enr'; return; }
     const n = enrageSecs(B.enrageIn(st));

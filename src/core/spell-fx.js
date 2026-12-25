@@ -7,7 +7,7 @@
      channel(умение, кто, [цели], секунды)        — луч или дождь по площади; повторный вызов продлевает
      tick(id, цвет)                               — тик ДоТа или ХоТа
    release — launch и land одним вызовом (демо docs/demos/battle-fx). density — доля частиц (1 — до 3 целей, 0.6 — бой 5 на 5),
-   k — размер снарядов. Рецепт каждого умения — SKILL_FX, заклинания врага — foeRecipe. */
+   k — размер снарядов. soft — следующие рисунки бледнее (не про своего героя), без тряски экрана. Рецепт каждого умения — SKILL_FX, заклинания врага — foeRecipe. */
 (function () {
 function createSpellFx(unit) {
   const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
@@ -20,8 +20,12 @@ function createSpellFx(unit) {
     phys: ['#ffffff', '#fff0cf', '#d8c49a', '#5d4c33'], blood: ['#ffd0c0', '#ff4a30', '#c01010', '#4a0404'],
     moon: ['#ffffff', '#d5e4ff', '#8fb0ff', '#3b4fc0'], poison: ['#f0ffc0', '#a6e83a', '#5fa814', '#213f08'], fel: ['#eaffc8', '#8dff5a', '#2fb52a', '#0a3a12']
   };
-  const fx = { density: 1, shake: 0, k: 1 };
+  const fx = { density: 1, shake: 0, k: 1, soft: false };
+  const SOFT = .45; /* яркость чужих эффектов */
   let parts = [], acts = [], timers = [];
+  /* Всё, что родилось из рисунка (частицы, таймеры), той же яркости, что он сам. */
+  const as = (o, fn) => { const was = fx.soft; fx.soft = o.soft; fn(); fx.soft = was; };
+  const shake = v => { if (!fx.soft) fx.shake = Math.max(fx.shake, v); };
 
   /* ---------- текстуры: рисуются один раз ---------- */
   const texs = {};
@@ -44,7 +48,7 @@ function createSpellFx(unit) {
   const skullT = (light, dark) => tex('k' + light, 64, 72, g => { g.drawImage(glowT(dark), -8, -4, 80, 80); g.fillStyle = light; g.beginPath(); g.ellipse(32, 28, 21, 21, 0, 0, TAU); g.fill(); g.fillRect(21, 42, 22, 16); g.fillStyle = '#12041f'; g.beginPath(); g.ellipse(23, 30, 6.5, 7.5, .25, 0, TAU); g.ellipse(41, 30, 6.5, 7.5, -.25, 0, TAU); g.fill(); g.beginPath(); g.moveTo(32, 37); g.lineTo(28.5, 44); g.lineTo(35.5, 44); g.fill(); for (let i = 0; i < 4; i++) g.fillRect(23.5 + i * 5, 50, 1.8, 9); });
 
   /* ---------- частицы ---------- */
-  function part(o) { if (parts.length < 900) parts.push(Object.assign({ vx: 0, vy: 0, t: 0, life: .5, s0: 6, s1: 0, rot: 0, vr: 0, drag: 1, grav: 0, add: true, a: 1 }, o)); }
+  function part(o) { if (parts.length < 900) parts.push(Object.assign({ vx: 0, vy: 0, t: 0, life: .5, s0: 6, s1: 0, rot: 0, vr: 0, drag: 1, grav: 0, add: true, a: 1, soft: fx.soft }, o)); }
   const count = n => { const v = n * fx.density; return Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); };
   function flame(x, y, s, vx, vy, pal) { const c = PAL[pal || 'fire']; part({ x, y, vx, vy, tex: puffT(c[1], (Math.random() * 3) | 0), tex2: puffT(c[2], 1), tex3: puffT(c[3], 2), s0: s, s1: s * .45, life: rnd(.28, .55), rot: rnd(0, TAU), vr: rnd(-3, 3), grav: -70, drag: .94 }); }
   function smoke(x, y, s, col, vx, vy, life) { part({ x, y, vx: vx || 0, vy: vy || -18, tex: puffT(col || '#2a2320', (Math.random() * 3) | 0), s0: s * .6, s1: s * 1.5, life: life || rnd(.5, .9), rot: rnd(0, TAU), vr: rnd(-1, 1), add: false, a: .6, drag: .95 }); }
@@ -61,8 +65,8 @@ function createSpellFx(unit) {
   }
 
   /* ---------- длящиеся рисунки ---------- */
-  function act(life, draw, o) { const a = Object.assign({ t: 0, life, draw, layer: 'over' }, o); acts.push(a); return a; }
-  const after = (sec, fn) => timers.push({ t: sec, fn });
+  function act(life, draw, o) { const a = Object.assign({ t: 0, life, draw, layer: 'over', soft: fx.soft }, o); acts.push(a); return a; }
+  const after = (sec, fn) => timers.push({ t: sec, fn, soft: fx.soft });
   function img(g, t, x, y, w, h, rot, alpha) { g.globalAlpha = clamp(alpha === undefined ? 1 : alpha); if (rot) { g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(t, -w / 2, -h / 2, w, h); g.restore(); } else g.drawImage(t, x - w / 2, y - h / 2, w, h); }
   const add = g => { g.globalCompositeOperation = 'lighter'; }, over = g => { g.globalCompositeOperation = 'source-over'; };
   function flash(x, y, r, pal, life, star) { const c = PAL[pal]; act(life || .3, (g, k) => { const s = r * (1 + k * .7); add(g); img(g, glowT(c[2]), x, y, s * 2.6, s * 2.6, 0, (1 - k) * .9); img(g, glowT(c[0]), x, y, s * 1.3, s * 1.3, 0, (1 - k) * (1 - k)); if (star) img(g, starT(c[1]), x, y, s * 3 * star, s * 3 * star, k * .5, 1 - k); }); }
@@ -183,7 +187,7 @@ function createSpellFx(unit) {
   const recipe = id => SKILL_FX[id];
   fx.land = function (id, from, tgt, o) {
     o = o || {}; const s = recipe(id), c = (o.crit ? 1.4 : 1) * (o.pow || (s.shots ? .7 : s.beam ? .5 : s.rain ? .45 : 1)), u = unit(tgt); if (!s || !u) return;
-    if (s.hit) HIT[s.hit](u, c); if (s.mark) s.mark(u, c, from); if (s.state) s.state.forEach(q => STATE[q[0]](tgt, q[1], q[2])); if (o.crit) fx.shake = Math.max(fx.shake, .28);
+    if (s.hit) HIT[s.hit](u, c); if (s.mark) s.mark(u, c, from); if (s.state) s.state.forEach(q => STATE[q[0]](tgt, q[1], q[2])); if (o.crit) shake(.28);
   };
   fx.travel = id => { const s = recipe(id); return !s ? 0 : s.missile ? s.dur || .42 : s.delay || 0; };
   fx.launch = function (id, from, tgts) {
@@ -205,17 +209,25 @@ function createSpellFx(unit) {
     for (let j = 0; j < (s.shots || 1); j++) after(j * .2, () => { const t = fx.launch(id, from, tgts); after(t, () => tgts.forEach(hit)); });
   };
   fx.step = function (dt) {
-    timers.forEach(t => { t.t -= dt; }); const due = timers.filter(t => t.t <= 0); timers = timers.filter(t => t.t > 0); due.forEach(t => t.fn());
-    acts.slice().forEach(a => { a.t += dt; if (a.step && a.t < a.life) a.step(a, dt); }); const dead = acts.filter(a => a.t >= a.life); acts = acts.filter(a => a.t < a.life); dead.forEach(a => { if (a.end) a.end(); });
-    const done = []; parts.forEach(p => { p.t += dt; const d = Math.pow(p.drag, dt * 60); p.vx *= d; p.vy = p.vy * d + p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.trail && Math.random() < .7) flame(p.x, p.y, 15, 0, 0); if (p.t >= p.life && p.end) done.push(p); }); parts = parts.filter(p => p.t < p.life); done.forEach(p => p.end());
+    timers.forEach(t => { t.t -= dt; }); const due = timers.filter(t => t.t <= 0); timers = timers.filter(t => t.t > 0); due.forEach(t => as(t, t.fn));
+    acts.slice().forEach(a => { a.t += dt; if (a.step && a.t < a.life) as(a, () => a.step(a, dt)); }); const dead = acts.filter(a => a.t >= a.life); acts = acts.filter(a => a.t < a.life); dead.forEach(a => { if (a.end) as(a, a.end); });
+    const done = []; parts.forEach(p => { p.t += dt; const d = Math.pow(p.drag, dt * 60); p.vx *= d; p.vy = p.vy * d + p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.trail && Math.random() < .7) as(p, () => flame(p.x, p.y, 15, 0, 0)); if (p.t >= p.life && p.end) done.push(p); }); parts = parts.filter(p => p.t < p.life); done.forEach(p => as(p, p.end));
     fx.shake = Math.max(0, fx.shake - dt);
   };
-  fx.draw = function (g, layer) {
-    g.save(); acts.forEach(a => { if (a.layer === layer) a.draw(g, a.t / a.life, a); });
-    if (layer === 'over') for (const pass of [false, true]) { if (pass) add(g); else over(g); parts.forEach(p => { if (p.add !== pass) return; const k = p.t / p.life, s = p.s1 === undefined ? p.s0 : lerp(p.s0, p.s1, k), T = p.tex3 ? (k < .3 ? p.tex : k < .65 ? p.tex2 : p.tex3) : p.tex, rot = p.face ? Math.atan2(p.vy, p.vx) + (p.turn || 0) : p.rot; img(g, T, p.x, p.y, s * (p.sx || 1), s * (p.sy || 1), rot, p.a * Math.min(1, (1 - k) * 2)); }); }
+  function drawPart(g, p) { const k = p.t / p.life, s = p.s1 === undefined ? p.s0 : lerp(p.s0, p.s1, k), T = p.tex3 ? (k < .3 ? p.tex : k < .65 ? p.tex2 : p.tex3) : p.tex, rot = p.face ? Math.atan2(p.vy, p.vx) + (p.turn || 0) : p.rot; img(g, T, p.x, p.y, s * (p.sx || 1), s * (p.sy || 1), rot, p.a * Math.min(1, (1 - k) * 2)); }
+  function drawAll(g, layer, soft) {
+    g.save(); acts.forEach(a => { if (a.layer === layer && a.soft === soft) a.draw(g, a.t / a.life, a); });
+    if (layer === 'over') for (const pass of [false, true]) { if (pass) add(g); else over(g); parts.forEach(p => { if (p.add === pass && p.soft === soft) drawPart(g, p); }); }
     g.restore(); g.globalAlpha = 1; over(g);
+  }
+  /* Холст пуст: сначала бледные рисунки, весь холст гаснет до SOFT, поверх — свои в полную силу. */
+  fx.draw = function (g, layer) {
+    if (acts.some(a => a.soft && a.layer === layer) || layer === 'over' && parts.some(p => p.soft)) {
+      drawAll(g, layer, true); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.globalAlpha = SOFT; g.fillStyle = '#000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore();
+    }
+    drawAll(g, layer, false);
   };
-  fx.clear = () => { parts = []; acts = []; timers = []; fx.shake = 0; };
+  fx.clear = () => { parts = []; acts = []; timers = []; fx.shake = 0; fx.soft = false; };
   fx.load = () => parts.length + acts.length + timers.length;
 
   /* ---------- рецепты умений ----------
@@ -265,12 +277,12 @@ function createSpellFx(unit) {
     heroic: strike(.75, 2.6), heroicstrike: strike(.75, 2.6), cleave: strike(.2, 3), sweeping: rage('phys'),
     charge: { melee: 1, self: u => dust(u, 14), hit: 'phys', mark: u => ring(u.x, u.y, 10, u.r * 1.9, 'phys', .3, { w: 6 }), state: [['stun', 1.3]] },
     mortal: { melee: 1, mark: (u, c) => slash(u.x, u.y, u.r * 3.1 * c, .85, 'blood', { w: u.r * .42, life: .4 }), hit: 'blood' },
-    execute: { melee: 1, mark: (u, c) => { slash(u.x, u.y - 6, u.r * 3.5 * c, 1.45, 'phys', { w: u.r * .5, life: .42, bend: .16 }); after(.07, () => { burst(u.x, u.y, 'blood', 16, 280, { drop: true }); ring(u.x, u.y, 10, u.r * 2.1, 'blood', .4, { w: 7 }); }); fx.shake = .22; }, hit: 'blood' },
+    execute: { melee: 1, mark: (u, c) => { slash(u.x, u.y - 6, u.r * 3.5 * c, 1.45, 'phys', { w: u.r * .5, life: .42, bend: .16 }); after(.07, () => { burst(u.x, u.y, 'blood', 16, 280, { drop: true }); ring(u.x, u.y, 10, u.r * 2.1, 'blood', .4, { w: 7 }); }); shake(.22); }, hit: 'blood' },
     whirlwind: { melee: 1, stay: 1, spin: 1, area: 1, delay: .16, self: u => { act(.62, (g, k) => { const R = u.r * (1.4 + 2.6 * out3(k)), v = 1 - k * k; g.lineCap = 'round'; for (let j = 0; j < 3; j++) { const q = k * 15 + j * TAU / 3; for (let i = 0; i < 9; i++) { const e = q - i * .11; over(g); g.globalAlpha = v * (1 - i / 9) * .35; g.strokeStyle = '#4a4030'; g.lineWidth = 13 - i; g.beginPath(); g.ellipse(u.x, u.y + 4, R, R * .5, 0, e - .13, e); g.stroke(); add(g); g.globalAlpha = v * (1 - i / 9); g.strokeStyle = i < 3 ? '#ffffff' : '#ffe9bd'; g.lineWidth = 7 - i * .6; g.stroke(); } } }); dust(u, 10); }, mark: cut(.2, 2.2), hit: 'phys' },
-    thunder: { melee: 1, stay: 1, area: 1, delay: .14, self: u => { wave('phys', 190, 16)(u); after(.08, () => wave('moon', 175, 7)(u)); act(.9, (g, k) => { g.save(); g.translate(u.x, ground(u)); g.scale(1, .42); over(g); g.globalAlpha = 1 - k; g.lineCap = 'round'; for (const [w, col] of [[7, '#160d05'], [2.4, '#bcd4ff']]) { g.strokeStyle = col; g.lineWidth = w; for (let i = 0; i < 9; i++) { const q = i * TAU / 9 + .3; g.beginPath(); g.moveTo(Math.cos(q) * 14, Math.sin(q) * 14); for (let j = 1; j < 5; j++) { const e = q + Math.sin(i * 5 + j * 3) * .22, d = 14 + j * 31 * out3(clamp(k * 4)); g.lineTo(Math.cos(e) * d, Math.sin(e) * d); } g.stroke(); } } g.restore(); }, { layer: 'under' }); fx.shake = .3; }, hit: 'phys', mark: u => burst(u.x, u.y, 'moon', 8, 180, { streak: true }) },
+    thunder: { melee: 1, stay: 1, area: 1, delay: .14, self: u => { wave('phys', 190, 16)(u); after(.08, () => wave('moon', 175, 7)(u)); act(.9, (g, k) => { g.save(); g.translate(u.x, ground(u)); g.scale(1, .42); over(g); g.globalAlpha = 1 - k; g.lineCap = 'round'; for (const [w, col] of [[7, '#160d05'], [2.4, '#bcd4ff']]) { g.strokeStyle = col; g.lineWidth = w; for (let i = 0; i < 9; i++) { const q = i * TAU / 9 + .3; g.beginPath(); g.moveTo(Math.cos(q) * 14, Math.sin(q) * 14); for (let j = 1; j < 5; j++) { const e = q + Math.sin(i * 5 + j * 3) * .22, d = 14 + j * 31 * out3(clamp(k * 4)); g.lineTo(Math.cos(e) * d, Math.sin(e) * d); } g.stroke(); } } g.restore(); }, { layer: 'under' }); shake(.3); }, hit: 'phys', mark: u => burst(u.x, u.y, 'moon', 8, 180, { streak: true }) },
     slam: strike(1.3, 3), overpower: strike(-.7, 2.8), revenge: strike(2.4, 2.6), mockingblow: strike(.4, 2.4), bloodthirst: strike(.6, 2.8, 'blood', 'blood'),
     rend: strike(-.8, 2.6, 'blood', 'blood'), hamstring: strike(.1, 2.4, 'blood', 'blood'), sunder: strike(1.2, 2.5, 'phys', 'phys', { mark: (u, c) => { cut(1.2, 2.5)(u, c); ring(u.x, u.y, u.r * 1.3, u.r * .8, 'phys', .3, { w: 4 }); } }), disarm: strike(2.2, 2.3),
-    shieldslam: { melee: 1, hit: 'phys', mark: u => { ring(u.x, u.y, 8, u.r * 2, 'phys', .32, { w: 9 }); fx.shake = .2; } }, shieldbash: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.6, 'phys', .3, { w: 7 }) },
+    shieldslam: { melee: 1, hit: 'phys', mark: u => { ring(u.x, u.y, 8, u.r * 2, 'phys', .32, { w: 9 }); shake(.2); } }, shieldbash: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.6, 'phys', .3, { w: 7 }) },
     pummel: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.5, 'phys', .28, { w: 6 }) }, concussion: { melee: 1, hit: 'phys', state: [['stun', 1.6]] }, intercept: { melee: 1, self: u => dust(u, 14), hit: 'phys', state: [['stun', 1.3]] },
     taunt: shout('fire', { me: 0 }), challshout: shout('fire', { me: 0, area: 1 }), demoshout: shout('blood', { me: 0, area: 1 }), piercinghowl: shout('phys', { me: 0, area: 1 }), intimshout: shout('shadow', { me: 0, area: 1, state: [['fear', 1.6]] }),
     wall: shell('phys'), shieldblock: parry(), retaliation: parry(), laststand: rage('holy'), bloodrage: rage('blood'), berserkerrage: rage('blood'), recklessness: rage('blood'), deathwish: rage('blood'),
@@ -298,7 +310,7 @@ function createSpellFx(unit) {
     flamestrike: { cast: 'fire', area: 1, tone: 'fire', mark: u => { pillar(u.x, ground(u), u.r * 1.5, 170, 'fire', .6); rune(u.x, ground(u), 46, 'fire', 1); for (let i = count(16); i > 0; i--) flame(u.x + rnd(-1, 1) * u.r, ground(u), rnd(18, 34), rnd(-10, 10), rnd(-220, -90)); } },
     blastwave: { cast: 'fire', area: 1, self: (u, id, t) => { reach(u, t, 'fire', 20); for (let i = count(26); i > 0; i--) { const a = rnd(0, TAU); flame(u.x, u.y, rnd(20, 34), Math.cos(a) * 320, Math.sin(a) * 220); } }, delay: .2, hit: 'fire', tone: 'fire' },
     frostbolt: { cast: 'frost', missile: 'frost', size: 12, dur: .4, hit: 'frost', state: [['chill', 1.8]], tone: 'frost' },
-    frostnova: { area: 1, self: (u, id, t) => { reach(u, t, 'frost', 20); flash(u.x, u.y, u.r * 1.2, 'frost', .35); burst(u.x, ground(u) - 8, 'frost', 26, 340, { shard: true, grav: 60 }); fx.shake = .2; }, delay: .2, state: [['frozen', 2]], tone: 'frost' },
+    frostnova: { area: 1, self: (u, id, t) => { reach(u, t, 'frost', 20); flash(u.x, u.y, u.r * 1.2, 'frost', .35); burst(u.x, ground(u) - 8, 'frost', 26, 340, { shard: true, grav: 60 }); shake(.2); }, delay: .2, state: [['frozen', 2]], tone: 'frost' },
     cone: { area: 1, delay: .18, self: (u, id, t) => { const m = middle(t), a = Math.atan2(m.y - u.y, m.x - u.x); burst(u.x, u.y, 'frost', 44, 620, { dir: a, spread: .55, shard: true, grav: 0 }); for (let i = count(16); i > 0; i--) { const q = a + rnd(-.5, .5), v = rnd(200, 480); smoke(u.x, u.y, 38, '#cdeeff', Math.cos(q) * v, Math.sin(q) * v, .5); } }, hit: 'frost', state: [['chill', 1.4]], tone: 'frost' },
     missiles: { cast: 'arcane', missile: 'arcane', shots: 5, size: 8, dur: .4, hit: 'arcane', tone: 'arcane' }, blizzard: { cast: 'frost', rain: 'ice', state: [['chill', .7]], tone: 'frost' },
     arcexplosion: { area: 1, self: (u, id, t) => { flash(u.x, u.y, u.r * 1.2, 'arcane', .35, 1.4); reach(u, t, 'arcane', 15); }, delay: .18, hit: 'arcane', tone: 'arcane' },
@@ -314,7 +326,7 @@ function createSpellFx(unit) {
     intimidation: { hit: 'phys', state: [['stun', 1.6]] }, scarebeast: gate(), bwrath: rage('blood'), rapidfire: rage('phys'), mendpet: heal('nature', 120, { chan: 1 }), revivepet: heal('nature', 200),
     /* разбойник */
     sinister: strike(-.6, 2.4, 'blood', 'phys'), hemorrhage: strike(-.6, 2.7, 'blood', 'blood'), ghostlystrike: strike(-.6, 2.7, 'shadow', 'phys'), riposte: strike(2.3, 2.5), feint: strike(2.6, 1.8), exposearmor: strike(1.2, 2.4), garrote: strike(0, 2.2, 'blood', 'blood'), rupture: strike(-.9, 2.8, 'blood', 'blood'),
-    backstab: { melee: 1, mark: (u, c) => { cut(.8, 2.5, 'phys', .24, .1)(u, c); after(.05, () => cut(2.35, 2.5, 'phys', .24, .1)(u, c)); }, hit: 'blood' }, ambush: { melee: 1, mark: (u, c) => { cut(.8, 3, 'blood', .34, .1)(u, c); after(.05, () => cut(2.35, 3, 'phys', .3, .1)(u, c)); fx.shake = .15; }, hit: 'blood' },
+    backstab: { melee: 1, mark: (u, c) => { cut(.8, 2.5, 'phys', .24, .1)(u, c); after(.05, () => cut(2.35, 2.5, 'phys', .24, .1)(u, c)); }, hit: 'blood' }, ambush: { melee: 1, mark: (u, c) => { cut(.8, 3, 'blood', .34, .1)(u, c); after(.05, () => cut(2.35, 3, 'phys', .3, .1)(u, c)); shake(.15); }, hit: 'blood' },
     eviscerate: { melee: 1, mark: (u, c) => { for (let i = 0; i < 3; i++) after(i * .06, () => slash(u.x, u.y + (i - 1) * u.r * .42, u.r * 2.7 * c, .25 - i * .25, 'blood', { w: u.r * .3, life: .36 })); }, hit: 'blood' },
     cheapshot: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.5, 'phys', .26, { w: 6 }), state: [['stun', 1.6]] }, kidneyshot: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.7, 'blood', .28, { w: 7 }), state: [['stun', 1.8]] }, sap: { melee: 1, hit: 'phys', state: [['stun', 1.8]] }, gouge: strike(.1, 1.8, 'blood', 'phys', { state: [['stun', 1.4]] }), kick: { melee: 1, hit: 'phys', mark: u => ring(u.x, u.y, 8, u.r * 1.5, 'phys', .28, { w: 6 }) },
     blind: { mark: u => { for (let i = count(14); i > 0; i--) smoke(u.x + rnd(-14, 14), u.y + rnd(-14, 6), 30, pick(['#e8d8a0', '#8a7a50']), rnd(-60, 60), rnd(-40, 10), .9); flash(u.x, u.y, u.r * .7, 'phys', .3, 1); }, state: [['stun', 1.6]] },

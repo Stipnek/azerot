@@ -146,12 +146,11 @@
   function skipRun() { if (!autoAllowed()) return;
     run = newDungeonRun();
     B.simulateRun(run); paySupplies(); vitalsAfterRun();
-    clearTimeout(timer); clearTimeout(autoTimer); st = null; lines = [];
+    clearTimeout(timer); clearTimeout(autoTimer); st = null; logClear();
     battleShow();
     $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
-    $('bossbar').classList.remove('on'); $('card').hidden = true; $('log').classList.remove('open'); $('log').innerHTML = '';
+    $('bossbar').classList.remove('on'); $('card').hidden = true; $('cast').hidden = true;
     sceneShow();
-    battleNote({ icon: gameIcon('skip'), title: 'Забег пропущен', line: 'Итог рассчитан сразу' });
     const ok = run.state === 'cleared';
     if (ok && qState(S.enc) === 1) setQ(S.enc, 2);
     resultShow(ok ? 'Победа' : run.state === 'exit' ? 'Вы вышли' : 'Поражение', ...runSummaryHtml());
