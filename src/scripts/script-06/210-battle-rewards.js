@@ -126,8 +126,7 @@
     let ambTxt = '';
     if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = rollCoins(st, []), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта' + (acu ? ', +' + moneyTxt(acu) : '') + '. Путь свободен.'; }
     else if (S.amb) ambTxt = (S.amb.sneak ? 'Враги победили:' : 'Засада не отбита:') + ' ничего не потеряно, попробуй ещё раз.';
-    battleNote({ icon: gameIcon(win ? 'win' : 'death'), title: win ? 'Победа' : 'Поражение', line: 'Итоги на экране' });
-    $('skillbar').innerHTML = '';
+    $('skillbar').innerHTML = ''; $('cast').hidden = true; logOpen(false);
     const all = st.heroes.length, fight = !S.amb && B.ENCOUNTERS[st.encounter], tail = tailHtml();
     const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b></span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
     resultShow(win ? 'Победа' : 'Поражение',
@@ -135,7 +134,8 @@
       (gain ? '<div class="res-gain">' + gain + '</div>' : '') +
       [ambTxt, S.amb ? '' : tip, qDone ? 'Задание выполнено: сдай его в журнале на карте.' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') +
       lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
-      '<details class="res-sum"' + (win ? '' : ' open') + '><summary class="btn">Урон, лечение, полученное</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' + tail[0], tail[1]);
+      '<details class="res-sum"' + (win ? '' : ' open') + '><summary class="btn">Урон, лечение, полученное</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' +
+      '<details class="res-sum" data-log><summary class="btn">Журнал боя</summary><div class="res-log fightlog ui-panel">' + logHtml(lines, true) + '</div></details>' + tail[0], tail[1]);
   }
   /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. */
   function resultShow(title, body, buttons) {

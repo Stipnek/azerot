@@ -14,7 +14,7 @@
   function formStep(actor, evs) { evs.forEach(function (e) { if (e.src === actor.id && e.t === 'skill' && FORM_ICONS[e.skill]) formSet(actor, e.skill, true); else if (e.formOff && e.tgt === actor.id) { formSet(actor, null, true); fxSelf(actor.id, 'bearform'); } }); }
   /* Разбойник и кошка за спиной врага (владелец 2026-12-23: «показать анимацией, что разбойник зашёл врагу за спину и бьёт оттуда»).
      Расчёт помечает умение и белые удары со спины полем back (id врага, script-05/222). Перед таким ударом фигурка полупрозрачной
-     обходит врага сбоку и встаёт за ним: на телефоне — над врагом (герои внизу), на широком экране — справа от него. Выпад (150) идёт
+     обходит врага сбоку и встаёт за ним: на телефоне — над врагом (герои внизу), на широком экране — справа от него, а если там живой враг — над целью. Выпад (150) идёт
      уже оттуда. Удар в лицо по врагу или BACK_IDLE секунд без удара со спины возвращают её на место. Сдвиг — отдельное свойство translate, как «Сближение»
      (approachStep), выпад — transform. «Уменьшить движение» — без перехода. */
   const BACK_MS = 420, BACK_IDLE = 4;
@@ -36,7 +36,8 @@
     const stage = stageRect(), box = t.el.offsetParent.getBoundingClientRect(), high = t.el.offsetHeight, b = restRect(f, f.el, box), fc = restRect(f, f.tc, box);
     const x = box.left + t.el.offsetLeft, y = box.top + t.el.offsetTop; /* место фигурки по вёрстке: идущий выпад и сдвиг не мешают */
     let to, side;
-    if (PORTRAIT_MQ.matches) {
+    const crowd = !PORTRAIT_MQ.matches && st.enemies.some(function (e) { const o = toks[e.id]; if (e.id === foeId || e.ghost || hpOf(e) <= 0 || !o) return false; const d = o.el.offsetLeft - f.el.offsetLeft; return d > 0 && d < fc.width * 1.9; });
+    if (PORTRAIT_MQ.matches || crowd) {
       const boss = $('bossbar').getBoundingClientRect(), top = Math.max(boss.height ? boss.bottom : 0, stage.top) + 6;
       const over = b.top - 6 - high >= top; /* над врагом нет места (дальний ряд) — за плечом */
       to = over ? [fc.left + fc.width / 2 - x, b.top - 6 - y] : [(fc.left + fc.width / 2 < stage.left + stage.width / 2 ? -1 : 1) * fc.width * 0.95 + fc.left + fc.width / 2 - x, Math.max(top + high, fc.top + fc.height * 0.45) - y];

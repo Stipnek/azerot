@@ -29,7 +29,7 @@ FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-b
          'pageBg': 'page-button-bg.png', 'pagePrev': 'page-prev.png', 'pageNext': 'page-next.png', 'pagePrevOff': 'page-prev-off.png', 'pageNextOff': 'page-next-off.png', 'close': 'close-button.png',
          # shared interface parts (owner 2026-12-24): red button, tab, bar border; cut to the area the 1.12 XML uses
          'btnUp': 'panel-button-up.png', 'btnDown': 'panel-button-down.png', 'btnOff': 'panel-button-disabled.png',
-         'helpTabOn': 'help-tab-active.png', 'helpTabOff': 'help-tab-inactive.png', 'barBorder': 'bar-border.png',
+         'helpTabOn': 'help-tab-active.png', 'helpTabOff': 'help-tab-inactive.png', 'barBorder': 'bar-border.png', 'castBar': 'cast-bar-border.png',
          # windows, panels and choice cards, check box and slider (owner 2026-12-24)
          'winBorder': 'window-border.png', 'panelBorder': 'panel-border.png', 'selectBorder': 'select-border.png',
          'winTitle': 'window-title.png', 'itemName': 'item-name-frame.png', 'breakLine': 'horizontal-break.png',

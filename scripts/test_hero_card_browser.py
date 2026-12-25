@@ -45,8 +45,8 @@ try:
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
             pg.locator('[data-pmode="tank"]').click(); pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
-            # wait until the priest's shield is on someone, so the card shows a spell effect as well as the stance and the shout
-            pg.wait_for_function("()=>document.querySelectorAll('#tokens .tok.hero').length>=5&&[...document.querySelectorAll('#tokens .tok.hero .bfs')].some(x=>x.children.length>=3)", timeout=60000)
+            # badges are over the main hero and his target only (owner 2026-12-25); three of them: a spell effect as well as the stance and the shout
+            pg.wait_for_function("()=>document.querySelectorAll('#tokens .tok.hero').length>=5&&document.querySelector('#t-h0 .bfs').children.length>=3", timeout=60000)
             # owner 2026-12-05: effect badges over the figures are WoW icons, as on the card
             bf = pg.evaluate("()=>[...document.querySelectorAll('#tokens .tok.hero .bfs .bf')].filter(x=>!/^\\+/.test(x.textContent)).map(x=>!!x.querySelector('.az-skill-icon img'))")
             assert bf and all(bf), ('effect badge without a WoW icon', bf)

@@ -164,7 +164,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .cr-bot input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
 
 :root { --c-rogue: #fff468; }
-.banner, .logbox, .card, .tok { --c-rogue: #fff468; }
+#stage { --c-rogue: #fff468; }
 .sel { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; margin-top: 8px; align-items: start; }
 @media (max-width: 720px) { .sel { grid-template-columns: 1fr; } }
 .sel-fig { align-items: center; }
@@ -291,7 +291,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .ffct.hurt { color: #ff6b5a; } .ffct.heal { color: #6dff7a; } .ffct.crit { font-size: calc(3.1 * var(--u)); } .ffct.tick { font-size: calc(1.7 * var(--u)); opacity: .9; }
 @keyframes frise { from { transform: translate(-50%, -30%); opacity: 0; } 12% { opacity: 1; } to { transform: translate(-50%, -190%); opacity: 0; } }
 
-.banner, .logbox, .card, .tok { --c-warrior: #c69b6d; --c-paladin: #f48cba; --c-priest: #f2efe8; --c-druid: #ff7c0a; --c-mage: #3fc7eb; --c-hunter: #aad372; --c-warlock: #9a9bf0; }
+#stage { --c-warrior: #c69b6d; --c-paladin: #f48cba; --c-priest: #f2efe8; --c-druid: #ff7c0a; --c-mage: #3fc7eb; --c-hunter: #aad372; --c-warlock: #9a9bf0; }
 .hud { position: absolute; z-index: 6; }
 .hud.tl { left: 1.4cqw; top: 1.4cqw; display: grid; gap: calc(.6 * var(--u)); max-width: 46cqw; }
 .hud.tr { right: 1.4cqw; top: 1.4cqw; display: flex; gap: .5cqw; }
@@ -312,25 +312,29 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .bossbar .bb i { position: absolute; inset: 0 auto 0 0; background: #d9473a; transition: width .3s; }
 .bossbar .bb u { position: absolute; top: 0; bottom: 0; width: 2px; background: #ffb23d; }
 .bossbar .bt { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(1.3 * var(--u)); font-weight: 700; text-shadow: 0 1px 2px #000; }
-/* Плашка действия (battleNote, script-06/170): портрет — значок — портрет, справа имя с действием и исход словами. Высота одна, чтобы не прыгала. */
-.banner { --face: max(30px, 4.8cqw); position: absolute; z-index: 6; box-sizing: border-box; left: 35cqw; width: 44cqw; bottom: calc(7.4cqw + var(--pad, 0px)); height: max(50px, 7.2cqw); display: flex; gap: .7cqw; align-items: center; padding: 0 .8cqw; }
-.banner .face { flex: none; position: relative; width: var(--face); height: var(--face); border-radius: 50%; display: grid; place-items: center; font-size: calc(var(--face) * .5); }
-.banner .face > .az-badge { --az-size: calc(var(--face) - 4px); width: 100%; height: 100%; }
-.banner .face:has(> .az-crw) { border: 2px solid var(--fc, #d9473a); box-sizing: border-box; }
-.banner .ic { flex: none; width: calc(var(--face) * .56); height: calc(var(--face) * .56); display: grid; place-items: center; font-size: calc(var(--face) * .4); }
-.banner:not(:has(.face)) .ic { width: calc(var(--face) * .8); height: calc(var(--face) * .8); }
-.banner .ic > :is(img, .az-skill-icon) { width: 100%; height: 100%; min-width: 0; border-radius: 3px; object-fit: cover; }
-.banner .tx { flex: 1; min-width: 0; max-height: 100%; overflow: hidden; line-height: 1.12; font-size: max(12px, 1.6cqw); }
-.banner .tx > b { display: block; font-weight: 400; color: var(--ui-gold); white-space: nowrap; }
-.banner .tx > b:has(.by) { display: flex; white-space: pre; } .banner .by { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* длинное имя сокращается, действие видно всегда */
-.banner .l2 { display: block; font-size: 1.05em; color: #fff; }
-.banner .l2 b { font-weight: 700; } .banner .l2 .up { color: #6dff7a; }
-.banner .l2 .m { opacity: .8; } .banner .l2 .m :is(img, .az-skill-icon) { display: inline-block; width: 1.15em; height: 1.15em; min-width: 0; vertical-align: -.2em; }
-/* Журнал боя: рамка панели; высота — целое число строк, чтобы верхняя не резалась. */
-.logbox { --rows: 4; position: absolute; z-index: 6; box-sizing: border-box; left: 1.4cqw; bottom: calc(1.4cqw + var(--pad, 0px)); width: 27cqw; height: calc(var(--rows) * 1.3em + 13px); padding: 0 .7cqw 3px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; font-size: max(11px, 1.35cqw); line-height: 1.3; cursor: pointer; }
-.logbox.open { --rows: 14; width: 46cqw; z-index: 9; }
-.logbox p { margin: 0; flex: none; }
-.logbox .h { color: #f3e9d0; } .logbox .e { color: #ff8b7a; } .logbox .heal { color: #7dff8b; } .logbox .yell { color: #ffb23d; font-weight: 700; } .logbox .bad { color: #ff8b7a; } .logbox .good { color: #7dff8b; } .logbox .skill { color: #e6c46a; } .logbox .say { color: #9fd0ff; font-style: italic; }
+/* Полоса каста своего героя (castBarStart, script-06/130) над панелью умений: рамка CastingBarFrame 1.12 (полоса 13 точек, рамка вокруг 32,
+   --h — высота полосы), слева значок заклинания, справа портрет цели. Без каста место остаётся: по нему встают ряды фигурок. */
+.castbar { --h: max(15px, 1.7cqw); position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(8.3cqw + var(--pad, 0px)); width: 32cqw; display: flex; align-items: center; justify-content: center; gap: calc(.6 * var(--u)); pointer-events: none; }
+.castbar[hidden] { display: flex !important; visibility: hidden; }
+.castbar .cb-ic { flex: none; width: calc(var(--h) + 6px); height: calc(var(--h) + 6px); display: grid; place-items: center; margin-right: calc(var(--h) * .5); }
+.castbar .cb-ic > :is(img, .az-skill-icon) { width: 100%; height: 100%; min-width: 0; display: block; object-fit: cover; }
+.castbar .az-spec-bar { flex: 1; height: var(--h); border: 0; background: #000a; overflow: visible; }
+.castbar .az-spec-bar i { background: var(--az-sb) 0 0 / 100% 100%, #ffb400; background-blend-mode: multiply; }
+.castbar.chan .az-spec-bar i { background-color: #00b400; }
+.castbar .az-spec-bar::after { content: ''; position: absolute; inset: calc(var(--h) * -.77) calc(var(--h) * -.65) calc(var(--h) * -.69); border: solid transparent; border-width: calc(var(--h) * .85) calc(var(--h) * .92) calc(var(--h) * .77); border-image: var(--ui-cast-bar) 33 36 30 stretch; pointer-events: none; }
+.castbar .az-spec-bar b { z-index: 1; display: flex; justify-content: center; gap: .5em; padding: 0 .4em; font: 700 max(12px, calc(var(--h) * .72))/var(--h) var(--ui-text); }
+.castbar .az-spec-bar b span:first-child { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.castbar .cb-on { flex: none; position: relative; width: calc(var(--h) + 14px); height: calc(var(--h) + 14px); margin: -7px 0 -7px calc(var(--h) * .5); border-radius: 50%; display: grid; place-items: center; font-size: var(--h); }
+.castbar .cb-on > .az-badge { --az-size: calc(var(--h) + 10px); width: 100%; height: 100%; }
+.castbar .cb-on.foe { border: 2px solid #ff2020; box-sizing: border-box; }
+#logbtn { position: absolute; z-index: 6; left: 1.4cqw; bottom: 1.4cqw; min-width: 84px; }
+/* Журнал боя: в бою (кнопка «Журнал») — над фигурками, бой виден и идёт; в итогах — весь, с секундами. */
+.logbox { display: none; position: absolute; z-index: 9; box-sizing: border-box; left: 1.4cqw; top: 10.5cqw; width: 31cqw; height: 16cqw; padding: 0 .7cqw 3px; font-size: max(12px, 1.2cqw); line-height: 1.3; cursor: pointer; }
+.logbox.open { display: block; }
+.fightlog { overflow-y: auto; overscroll-behavior: contain; }
+.res-log { max-height: 46vh; margin: 6px 0 2px; padding: 2px 6px; text-align: left; font-size: 14px; line-height: 1.35; user-select: text; -webkit-user-select: text; }
+.fightlog p, .res-body .fightlog p { margin: 0; } .fightlog time { color: #a89a7c; font-variant-numeric: tabular-nums; }
+.fightlog .h { color: #f3e9d0; } .fightlog .e { color: #ff8b7a; } .fightlog .heal { color: #7dff8b; } .fightlog .yell { color: #ffb23d; font-weight: 700; } .fightlog .bad { color: #ff8b7a; } .fightlog .good { color: #7dff8b; } .fightlog .skill { color: #e6c46a; } .fightlog .say { color: #9fd0ff; font-style: italic; }
 .skillbar { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(1.4 * var(--u)); display: flex; gap: calc(.7 * var(--u)); align-items: flex-end; }
 .skillbar .who { align-self: center; font-size: calc(1.4 * var(--u)); background: rgba(20,14,8,.72); border-radius: calc(.5 * var(--u)); padding: calc(.3 * var(--u)) calc(.8 * var(--u)); white-space: nowrap; margin-right: calc(.3 * var(--u)); }
 .ab { position: relative; width: calc(5.2 * var(--u)); height: calc(5.2 * var(--u)); border: calc(.3 * var(--u)) solid #8a6a32; border-radius: calc(.7 * var(--u)); background: rgba(20,14,8,.82); display: grid; place-items: center; font-size: calc(2.8 * var(--u)); overflow: hidden; }
@@ -357,13 +361,12 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
   .rot { display: none; }
   #battle { display: block; min-height: 0; }
   #stage { --u: max(5px, min(2.1vw, (var(--vh100) - 56px) / 83, (var(--vh100) - 8px) / 89)); --top: max(48px, calc(6 * var(--u))); width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; }
-  .hud.tl { left: 2cqw; top: calc(env(safe-area-inset-top, 0px) + 2cqw + var(--top)); max-width: 96cqw; }
+  .hud.tl { left: 2cqw; top: calc(env(safe-area-inset-top, 0px) + 2cqw + var(--top)); max-width: calc(94cqw - 96px); }
   .hud.tr { left: 2cqw; right: 2cqw; top: calc(env(safe-area-inset-top, 0px) + 2cqw); gap: 3px; }
   .hud.tr .btn { min-width: min(calc(var(--top) - 4px), 12.4cqw); min-height: calc(var(--top) - 4px); font-size: max(13px, calc(1.8 * var(--u))); }
-  .banner { --face: calc(6 * var(--u)); left: 50%; transform: translateX(-50%); width: min(96cqw, calc(62 * var(--u))); height: max(70px, calc(9.8 * var(--u))); bottom: calc(6.9 * var(--u) + var(--pad, 0px)); gap: calc(.6 * var(--u)); padding: 0 calc(.8 * var(--u)); }
-  .banner .tx { font-size: max(13px, calc(1.76 * var(--u))); line-height: 1.1; margin-left: calc(.4 * var(--u)); } .banner .tx > b, .banner .tx > b:has(.by) { display: block; white-space: normal; } .banner .l2 { font-size: 1.12em; }
-  .logbox { --rows: 3; left: 2cqw; width: 96cqw; bottom: calc(6.9 * var(--u) + var(--pad, 0px)); padding: 0 1.6cqw 3px; font-size: max(12px, calc(1.48 * var(--u))); }
-  .logbox.open { --rows: 14; width: 96cqw; }
+  .castbar { --h: max(18px, calc(2.6 * var(--u))); width: min(88cqw, calc(46 * var(--u))); bottom: calc(8.4 * var(--u) + var(--pad, 0px)); }
+  #logbtn { left: auto; right: 2cqw; bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 2cqw + var(--top) + 2px); }
+  .logbox { left: 2cqw; width: 96cqw; top: calc(env(safe-area-inset-top, 0px) + 2cqw + var(--top) + 56px); height: calc(20 * var(--u)); padding: 0 1.6cqw 3px; font-size: max(13px, calc(1.6 * var(--u))); }
   .skillbar { left: 2cqw; right: 2cqw; transform: none; width: auto; bottom: calc(1.4 * var(--u)); justify-content: center; flex-wrap: nowrap; }
   .journal { display: flex; flex-direction: column; }
   #fsb { top: calc(env(safe-area-inset-top, 0px) + 6px); bottom: auto; }
@@ -374,13 +377,6 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 @media (orientation: portrait) and (max-height: 620px) { .res .btns > .btn:not(#rdetour) { flex-basis: 28%; font-size: 14px; } }
 @media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rdetour) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; font-size: 16px; white-space: nowrap; } }
 body:has(#battle:not([hidden]) :is(#result, #card):not([hidden])) #fsb { display: none; }
-/* журнал боя — только на высоком экране, под плашкой; плашка видна всегда */
-@media (orientation: portrait) and (min-aspect-ratio: 1/2) {
-  .logbox { display: none; }
-}
-@media (orientation: portrait) and (max-aspect-ratio: 1/2) {
-  .banner { bottom: calc(7.4 * var(--u) + 3 * 1.3 * max(12px, 1.48 * var(--u)) + 13px + var(--pad, 0px)); }
-}
 #fsb { position: fixed; right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 70; width: 44px; height: 44px; padding: 0; }
 body.navon .wrap { padding-bottom: 78px; }
 .cg { color: var(--coin-g); font-weight: 700; } .cs { color: var(--coin-s); font-weight: 700; } .cm { color: var(--coin-c); font-weight: 700; }
@@ -459,6 +455,8 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .skillbar .ab { cursor: pointer; }
 .ab.pre { animation: abpre .22s ease-in-out infinite alternate; z-index: 2; }
 @keyframes abpre { from { box-shadow: 0 0 .6cqw .1cqw #ffd75e; } to { box-shadow: 0 0 2.6cqw .9cqw #ffd75e; transform: scale(1.14); border-color: #fff; } }
+/* Цель своего героя (heroAim, script-06/130). */
+.tok.aim .tc { box-shadow: 0 0 0 calc(.4 * var(--u)) #ff2020, 0 0 calc(1.6 * var(--u)) calc(.5 * var(--u)) #ff2020; }
 .tc.tgt { box-shadow: 0 0 0 calc(.35 * var(--u)) #ff5a4a, 0 0 calc(1.6 * var(--u)) calc(.4 * var(--u)) #ff5a4a !important; }
 .tc.tgt.ally { box-shadow: 0 0 0 calc(.35 * var(--u)) #6dff7a, 0 0 calc(1.6 * var(--u)) calc(.4 * var(--u)) #6dff7a !important; }
 .tc.spr.tgt { box-shadow: none !important; }
@@ -472,7 +470,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .wico { align-self: center; position: relative; width: calc(4.2 * var(--u)); height: calc(4.2 * var(--u)); border-radius: 50%; background: rgba(20,14,8,.8); border: calc(.25 * var(--u)) solid var(--tc, #8a6a32); display: grid; place-items: center; font-size: calc(2.4 * var(--u)); flex: none; }
 .wico i { position: absolute; bottom: calc(-1.1 * var(--u)); left: 50%; transform: translateX(-50%); font-style: normal; font-size: calc(1 * var(--u)); white-space: nowrap; }
 @media (orientation: landscape) {
-  #skillbar { flex-direction: row !important; align-items: flex-end !important; transform: translateX(calc(-50% + 3.4cqw)); }
+  #skillbar { flex-direction: row !important; align-items: flex-end !important; }
   .pasrow { order: 2; align-self: center; margin-left: .3cqw; }
 }
 :root { --c-dummy: #4caf50; } .qn.pol .mk { border-color: #7fd1ff; color: #7fd1ff; overflow: hidden; } .qn.pol .mk img { width: 100%; height: 100%; display: block; } .prow { display: flex; flex-wrap: wrap; gap: 6px; } .pchip { border: 1px solid #8a7a5a; background: #2b2216; color: #f3e9d0; border-radius: 16px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; } .pchip[aria-pressed="true"] { background: #c9a24f; color: #1c140a; border-color: #ffd75e; font-weight: 700; } .phist { margin: 0; padding-left: 18px; font-size: 13px; display: grid; gap: 6px; } .ptab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 8px 0; } .ptab th, .ptab td { padding: 5px 5px; text-align: right; border-bottom: 1px solid #5b4a2a; } .ptab th:first-child, .ptab td:first-child { text-align: left; } .ptab .up { color: #7fe08a; } .ptab .dn { color: #ff8a7a; } .pnote { font-size: 13px; margin: 4px 0; } .pchart { width: 100%; height: auto; margin: 6px 0; background: #1b140c; border-radius: 8px; } .pscroll { overflow-x: auto; } .ptab td:first-child { white-space: nowrap; } .ptab th { white-space: nowrap; font-size: 12px; } .pleg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin: 2px 0 8px; } .pleg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; } .pasbox { margin-left: auto; align-self: center; display: flex; padding: .6cqw; border: .3cqw solid #5b4a2a; border-radius: 1.2cqw; background: rgba(10,8,4,.45); } .ab.pass { opacity: .6; filter: grayscale(.55); border-style: dotted; border-color: #6e6048; cursor: default; } .ab.racial { opacity: .85; filter: none; border-style: solid; cursor: pointer; } .ab.racial::after { content: "раса"; } .ab.racial.oncd { opacity: .45; filter: grayscale(.6); } .ab.pass::after { content: "пассив"; position: absolute; left: 0; right: 0; bottom: .08em; text-align: center; font-size: .30em; line-height: 1; font-weight: 700; color: #cbbf9d; text-shadow: 0 1px 2px #000; }

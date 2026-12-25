@@ -213,7 +213,10 @@
     const t = ev.target.closest('.tok'); if (!t || !st) return;
     openCard(t.dataset.id);
   });
-  $('log').addEventListener('click', function () { $('log').classList.toggle('open'); });
+  $('logbtn').addEventListener('click', function () { logOpen(!$('log').classList.contains('open')); });
+  $('log').addEventListener('click', function () { logOpen(false); });
+  /* Журнал в итогах открывается с конца: там видно, от чего бой проигран. */
+  $('result').addEventListener('toggle', function (ev) { const d = ev.target, box = d.open && d.matches('[data-log]') && d.querySelector('.res-log'); if (box) { box.scrollTop = box.scrollHeight; d.scrollIntoView({ block: 'nearest' }); } }, true);
 
   $('pause').addEventListener('click', function () {
     if (!st || st.over) return;

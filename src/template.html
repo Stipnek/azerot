@@ -160,8 +160,9 @@
         <button class="btn hb" data-speed="8" aria-pressed="false">x8</button>
         <button class="btn hb" id="quit">Выйти</button>
       </div>
-      <div class="banner ui-panel" id="now" aria-live="polite"></div>
-      <div class="logbox ui-panel" id="log" role="log" aria-label="Журнал боя"></div>
+      <div class="castbar" id="cast" hidden><span class="cb-ic" aria-hidden="true"></span><div class="az-spec-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div><span class="cb-on" aria-hidden="true"></span></div>
+      <button class="btn" id="logbtn" aria-controls="log" aria-expanded="false">Журнал</button>
+      <div class="logbox fightlog ui-panel" id="log" role="log" aria-label="Журнал боя"></div>
       <div class="skillbar" id="skillbar"></div>
       <div class="card ui-win" id="card" hidden></div>
       
