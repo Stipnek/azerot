@@ -1,5 +1,5 @@
 {
- "about": "Which Classic 1.12 creature (MaNGOS Zero creature_template entry) each enemy of the game is. Read by scripts/build_classic_data.py (STAT-01 stage E1, docs/stat-01-design-2026-12-12.md). basis: quest = an objective of that Classic quest (quest_template ReqCreatureOrGOId, checked by the generator); named = a unique NPC of that English name; name = the same Russian name in the MaNGOS Zero ruRU translation; name-en = the English name of the creature our older Russian name stands for. Rule (one for all): every level the enemy is fought at in the game is within levelTolerance of the creature's Classic level range, otherwise the enemy is listed in unmapped with the reason, for the owner to decide in stage E3.",
+ "about": "Which Classic 1.12 creature (MaNGOS Zero creature_template entry) each enemy of the game is. Read by scripts/build_classic_data.py (STAT-01 stage E1, docs/stat-01-design-2026-12-12.md). basis: quest = an objective of that Classic quest (quest_template ReqCreatureOrGOId, checked by the generator); named = a unique NPC of that English name; name = the same Russian name in the MaNGOS Zero ruRU translation; name-en = the English name of the creature our older Russian name stands for. Rule (one for all): every level the enemy is fought at in the game is within levelTolerance of the creature's Classic level range, otherwise the enemy is listed in unmapped with the reason, for the owner to decide in stage E3. body: vmangos = health, damage, attack time, armor and mana are those of VMaNGOS, the reference for 1.12 (scripts/data/vmangos-creature-body.json); without it they are of MaNGOS Zero, whose elites of 20+ hit up to twice as hard (docs/PLAN.md Х31).",
  "levelTolerance": 4,
  "creatures": {
   "al_argus": {
@@ -1304,6 +1304,61 @@
   "dun_mangeclaw": {
    "entry": 1961,
    "basis": "named"
+  },
+  "stockPrisoner": {
+   "entry": 1706,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "stockCaptive": {
+   "entry": 1707,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "stockInmate": {
+   "entry": 1708,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "stockConvict": {
+   "entry": 1711,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "stockInsurgent": {
+   "entry": 1715,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "targorr": {
+   "entry": 1696,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "dextrenWard": {
+   "entry": 1663,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "kamDeepfury": {
+   "entry": 1666,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "hamhock": {
+   "entry": 1717,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "bazilThredd": {
+   "entry": 1716,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "bruegal": {
+   "entry": 1720,
+   "basis": "named",
+   "body": "vmangos"
   }
  },
  "unmapped": {

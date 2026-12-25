@@ -570,6 +570,46 @@
    "bytes": 2186,
    "sha256": "0b42926de647c341c7908dc7b17e8765a186d157b69a2ef76c66953165540ecf"
   },
+  "creature_1621": {
+   "bytes": 1617,
+   "sha256": "c61baeb449c922ba15e8497bbee1ad200f22080090f6ee996debb5f4df1c08a3"
+  },
+  "creature_2142": {
+   "bytes": 1848,
+   "sha256": "acbf0c67c93dc40f512e17a53e3bb4f94f6cd46ee900203ea100e2458948880e"
+  },
+  "creature_2144": {
+   "bytes": 1800,
+   "sha256": "f194b2204d139a93ce11a8557a35fefc4e1568c7bfe1ed9a0436e46e8a9627d0"
+  },
+  "creature_2145": {
+   "bytes": 1706,
+   "sha256": "df99f7f0a8de6dbb328efbb9adee1dd0b2c78ab0dc473efa2977932e8cc64230"
+  },
+  "creature_2146": {
+   "bytes": 1701,
+   "sha256": "20cc2ebd7b4e8e7d078ebfd3b786955a7a1dfc22bad0bd5c96c8543ffa76a0f6"
+  },
+  "creature_2147": {
+   "bytes": 1798,
+   "sha256": "a9f9d38d46d8b88b73dc166e7e34568a10b5d5d1324fec74ce5c0a56da81d5f0"
+  },
+  "creature_2148": {
+   "bytes": 1741,
+   "sha256": "3756e24a8df65a4260d08ddbd004a483f868eea32a133ce0876709d78d7c8a28"
+  },
+  "creature_2149": {
+   "bytes": 1619,
+   "sha256": "ddc0eb1554cfe69d095fbaf08bade6a2b4e17da7c891b157dc57b16b34ce6aa2"
+  },
+  "creature_3250": {
+   "bytes": 2053,
+   "sha256": "a32712d8b7bdde39ca3bea0121f3954da1556aa76ee97006f91f9bb2b98ea379"
+  },
+  "creature_517": {
+   "bytes": 1745,
+   "sha256": "9b3648583ae1e82cf4ab1ab473ea52e6d91ce58a66fa4f5c1f4290d72f144335"
+  },
   "creature_606": {
    "bytes": 2095,
    "sha256": "c3a6c6257266396989a73942f175979a29e884249e344105f00abecbf9626961"
@@ -601,6 +641,10 @@
   "creature_764": {
    "bytes": 2137,
    "sha256": "f9f79d616fbfb1f413b6e0f13a84201913bb6a3ff3d3686a186aea278467cf40"
+  },
+  "creature_825": {
+   "bytes": 1371,
+   "sha256": "b7820c922b1689cf7844c86d170d463289c7ad007ba6194f1ca4f57b6f54fd2a"
   },
   "creature_929": {
    "bytes": 1959,
@@ -2454,6 +2498,14 @@
    "bytes": 2367,
    "sha256": "eba6e465b06253d176b0724bb04851c32f7da687ad1f85e64dbd44a7d48e4f60"
   },
+  "inv_misc_head_dwarf_01": {
+   "bytes": 2005,
+   "sha256": "4878bd3873f6fa3dddfe50e155760441c016c8cc9650bfccc902fa8de17ec844"
+  },
+  "inv_misc_head_human_01": {
+   "bytes": 1973,
+   "sha256": "70a9f6a36e8949a14a4856e5e54220a114455135fa2df84f379667d7aa43826c"
+  },
   "inv_misc_head_kobold_01": {
    "bytes": 1778,
    "sha256": "27ffc8be9dc0fc7f9375208d3cd2c5285e65a552a0e48e2efcf75f569e526a0d"
@@ -2461,6 +2513,10 @@
   "inv_misc_head_murloc_01": {
    "bytes": 1938,
    "sha256": "5676e5d1650e2f4646a77a872b2a3cc5518a4f59875356520767ca9b1a2f108c"
+  },
+  "inv_misc_head_orc_01": {
+   "bytes": 1877,
+   "sha256": "443e8d2cfafe1c6b4975fd637ea414babb5aba179b907982876a112e431e29b1"
   },
   "inv_misc_head_quillboar_01": {
    "bytes": 1705,
@@ -3770,6 +3826,10 @@
    "bytes": 1326,
    "sha256": "527b3669d3d6548b76c5879251ddd86091315f1232dc824a9ca27294bb393326"
   },
+  "inv_weapon_shortblade_18": {
+   "bytes": 1130,
+   "sha256": "7b3e1cd42fff1e2a8f070496424f73753937a2c62467de14acce2e2202b4009c"
+  },
   "inv_weapon_shortblade_25": {
    "bytes": 1574,
    "sha256": "0c43817ba8241c576534a4b4b1ef5c161eec37bb0ceeedbeaf9c82d53818b68f"
@@ -4309,6 +4369,10 @@
   "spell_nature_bloodlust": {
    "bytes": 2142,
    "sha256": "10405011eeb1eb4489e58564a924df5766c9bc85cbb7b76faf88394c36d8a363"
+  },
+  "spell_nature_chainlightning": {
+   "bytes": 1871,
+   "sha256": "592e7d1d74baaac9341f396384c574d5f9d6c0917b77822e2f0030104209bf6c"
   },
   "spell_nature_corrosivebreath": {
    "bytes": 2246,

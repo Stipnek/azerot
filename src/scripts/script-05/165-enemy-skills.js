@@ -274,14 +274,16 @@
     foeLand(st, e, sp, t, k.spell);
   }
   /* Заклинание по площади вокруг врага (Кольцо льда) — все герои и питомцы вплотную, дальше FOE_FAR (Топот) — все; цепь (Рассекающий удар:
-     EffectChainTarget целей) — цель и случайные другие вплотную; остальное — по цели. */
+     EffectChainTarget целей) — цель и случайные другие рядом с ней: вплотную к врагу или, как она, поодаль (Цепная молния); остальное — по цели, а эффект с пометкой area
+     (страх Устрашающего крика) — ещё и по всем, кто вплотную. */
   function foeLand(st, e, sp, t, spell) {
     if (sp.lands === 'area') (charmOf(e) ? charmFoes(st, e) : alive(st.heroes).concat(alive(st.pets || []), charmRival(st, e) || [])).filter(function (h) { return sp.radius > FOE_FAR || foeMelee(e, h); }).forEach(function (h) { foeApply(st, e, sp, h, spell); });
     else if (sp.lands === 'allies') foeAllies(st, e).forEach(function (a) { foeApply(st, e, sp, a, spell); }); /* свои вокруг (Дух-целитель) */
     else {
-      const chain = sp.effects.reduce(function (a, x) { return Math.max(a, x.chain || 1); }, 1), more = chain > 1 ? foeVictims(st, e).filter(function (h) { return h !== t && foeMelee(e, h); }) : [];
+      const chain = sp.effects.reduce(function (a, x) { return Math.max(a, x.chain || 1); }, 1), more = chain > 1 ? foeVictims(st, e).filter(function (h) { return h !== t && foeMelee(e, h) === foeMelee(e, t); }) : [], wide = sp.effects.filter(function (x) { return x.area; }), less = sp.effects.reduce(function (a, x) { return a * (x.chainMult || 1); }, 1);
       foeApply(st, e, sp, t, spell);
-      for (let i = 1; i < chain && more.length && e.hp > 0; i++) foeApply(st, e, sp, more.splice(Math.floor(st.rnd() * more.length), 1)[0], spell);
+      if (wide.length) foeVictims(st, e).filter(function (h) { return h !== t && foeMelee(e, h); }).forEach(function (h) { foeApply(st, e, Object.assign({}, sp, { effects: wide }), h, spell); });
+      for (let i = 1; i < chain && more.length && e.hp > 0; i++) foeApply(st, e, sp, more.splice(Math.floor(st.rnd() * more.length), 1)[0], spell, Math.pow(less, i));
     }
     if (e.hp > 0 && sp.effects.some(function (x) { return x.type === 'suicide'; })) { log(st, e.name + ': «' + (sp.nameRu || sp.name) + '» — погибает сам', ''); kill(st, e); } /* Подрыв: заклинатель погибает */
   }
@@ -339,7 +341,7 @@
     return !!r;
   }
   /* Эффекты заклинания на цели (spell — id: его аура на цели). */
-  function foeApply(st, e, sp, t, spell) {
+  function foeApply(st, e, sp, t, spell, share) { /* share — доля урона следующей цели цепи (dmgMultiplier заклинания) */
     if (!sp || !t || t.hp <= 0) return;
     const name = sp.nameRu || sp.name, hostile = sideNow(t) !== sideNow(e), charm = charmOf(e), magic = sp.dispel === 'magic' && !(charm && !hostile) || undefined; /* доброе умение подконтрольного лекарь не снимает */
     const holder = charm && hostile ? charm.src : e.id; /* контроль подконтрольного — контроль отряда (heldByHeroes, 160) */
@@ -351,7 +353,7 @@
       /* урон оружием (Удар в спину, Разрыв мышц): белый удар + N, × процент (Spell::EffectWeaponDmg); иначе — число заклинания */
       const amt = dmgFx ? foeAmount(st, e, sp, dmgFx) : (foeWhite(st, e) + (wpn ? foeAmount(st, e, sp, wpn) : 0)) * (wpct ? foeAmount(st, e, sp, wpct) / 100 : 1);
       const n0 = st.events.length;
-      const dealt = damage(st, e, t, 1, { flat: amt, type: sp.school === 'phys' ? 'phys' : 'magic', school: sp.school === 'phys' ? undefined : sp.school, blow: true, fx: name });
+      const dealt = damage(st, e, t, 1, { flat: amt * (share || 1), type: sp.school === 'phys' ? 'phys' : 'magic', school: sp.school === 'phys' ? undefined : sp.school, blow: true, fx: name });
       const ev = st.events.slice(n0).find(function (x) { return x.t === 'dmg' && x.src === e.id && x.tgt === t.id; });
       if (ev && (ev.miss || ev.dodge || ev.parry || ev.immune)) return;
       if (sp.melee && dealt > 0) foeProcs(st, e, t, 'hit');
@@ -559,7 +561,7 @@
   function foeEffectText(e, sp, x) {
     const p = foePoints(e, sp, x), n = p.min === p.max ? String(p.min) : p.min + '–' + p.max;
     switch (x.type) {
-      case 'damage': return n + ' урона' + FOE_SCHOOL_RU[sp.school];
+      case 'damage': return n + ' урона' + FOE_SCHOOL_RU[sp.school] + (x.chain ? ', до ' + x.chain + ' целей рядом' + (x.chainMult ? ', каждой следующей на ' + Math.round(100 - x.chainMult * 100) + '% меньше' : '') : '');
       case 'stun': return (x.group === 'banish' ? 'изгнание ' + foeSecs(x.secs) + ' с: не действует и не получает урона' : 'оглушение ' + foeSecs(x.secs) + ' с') + (x.breakOnDamage ? ' (урон снимает)' : '');
       case 'armorPct': return 'броня цели ' + n + '% на ' + foeSecs(x.secs) + ' с';
       case 'atkSpeed': if (sp.lands === 'self' && p.min < 0) return 'его удары медленнее на ' + (-p.min) + '%' + foeForSecs(x);
@@ -626,7 +628,7 @@
     const stop = cf.skills.find(function (k) { return k.clearList; }); /* Тень мага Аргуса: с этого порога список не читает */
     const out = shown.filter(function (k) { return k.event !== 'death' || foeSpell(k.spell).effects.length; }).map(function (k) { /* смерть огра Дробящего Хребта — не умение: её слышит Вожак */
       const sp = foeSpell(k.spell), mana = foeManaCost(e, sp);
-      const what = sp.effects.map(function (x) { return foeEffectText(e, sp, x); }).filter(Boolean).join(', ');
+      const what = sp.effects.map(function (x) { const text = foeEffectText(e, sp, x); return text && x.area ? text + ' всем вплотную' : text; }).filter(Boolean).join(', ');
       return { id: 'cs' + k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), cond: true, cd: 0,
         text: (sp.nextSwing ? 'Вместо удара: ' : '') + (sp.behind ? 'в спину цели, которая бьёт другого: ' : '') + (sp.lands === 'area' ? (sp.radius > FOE_FAR ? 'всем: ' : 'всем вплотную: ') : sp.lands === 'pet' ? 'своему питомцу: ' : '') + what + (sp.cast > 0 ? '; произнесение ' + foeSecs(sp.cast) + ' с' : '') + '. ' + foeWhenText(k).replace(/^./, function (ch) { return ch.toUpperCase(); }) + (stop && k.via === 'list' ? ', пока здоровье выше ' + stop.hp + '%' : '') + (mana > 0 ? '; ' + mana + ' маны' : '') + '.' };
     });

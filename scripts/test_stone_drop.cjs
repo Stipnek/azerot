@@ -9,7 +9,7 @@ const helper=source.slice(cleanStart,cleanEnd)+source.slice(begin,end);
 function fixture(){
  const h={tav:{st:10,coll:{}}},env={roll:0,saved:[]},math=Object.create(Math);math.random=()=>env.roll;
  const c={h,env,Math:math,S:{hero:h},tavOf:()=>h.tav,
- B:{ENCOUNTERS:{low:{level:2,enemies:['timberWolf']},pair:{level:2,enemies:['timberWolf','timberWolf']},room:{level:20,enemies:['bandit']},first:{level:1,enemies:['timberWolf']},dummy:{level:2,enemies:['trainingDummy']},tutorial_team:{level:2,enemies:['timberWolf']}}},
+ B:{DUNGEON_LOOT:{boss:[{}]},ENCOUNTERS:{boss:{level:20,enemies:['ogre','bandit']},low:{level:2,enemies:['timberWolf']},pair:{level:2,enemies:['timberWolf','timberWolf']},room:{level:20,enemies:['bandit']},first:{level:1,enemies:['timberWolf']},dummy:{level:2,enemies:['trainingDummy']},tutorial_team:{level:2,enemies:['timberWolf']}}},
  save:()=>{env.saved.push(JSON.stringify(h));return true;}};
  vm.createContext(c);vm.runInContext(helper,c);return c;
 }
@@ -33,5 +33,8 @@ c=fixture();c.h.tav.st=Number.MAX_SAFE_INTEGER;r=credit(c,battle());assert.equal
 c=fixture();c.h.tav=null;assert.equal(credit(c,battle()).failed,true);
 c=fixture();c.S.hero=null;assert.equal(credit(c,battle()),null);
 c=fixture();r=credit(c,battle());c.receipt=r;assert.ok(vm.runInContext('stoneDropHtml(receipt)',c).includes('<b>+1</b>'));assert.equal(vm.runInContext('stoneDropHtml(null)',c),'');
+/* a dungeon boss: ten stones every run (owner 2026-12-24), the 1% of every kill on top; a lost fight and a second settlement give nothing */
+c=fixture();c.env.roll=0.9;s=battle('boss',[{key:'ogre',hp:0},{key:'bandit',hp:0}]);assert.equal(credit(c,s).stones,10);assert.equal(credit(c,s).stones,10);assert.equal(c.h.tav.st,20);
+c.env.roll=0;assert.equal(credit(c,battle('boss',[{key:'ogre',hp:0},{key:'bandit',hp:0}])).stones,11);s=battle('boss');s.result='lose';assert.equal(credit(c,s),null);assert.equal(c.h.tav.st,31);
 assert.ok(source.includes('const stoneDrop = creditStoneDrop(st);'));assert.ok(source.includes('stoneDropHtml(stoneDrop)'));
 console.log('Stone drop tests passed: combined syntax, original-enemy eligibility, training exclusions, capped probability, existing wallet credit, no rerolls or double grants, actual cleanTav reload normalization, save errors and rendering. Not a full browser gameplay test.');

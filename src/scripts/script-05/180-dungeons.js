@@ -7,6 +7,13 @@
       detours: { dm_cookie: { button: 'Зайти к Куки перед Ван Клифом', next: 'К Куки', name: 'Куки' } },
       text: 'Шесть боссов подряд, ХП и мана переносятся, отдохнуть можно один раз, с магом — два',
       tip: 'Мана отряда расходуется на весь забег. После каждого босса можно идти дальше, отдохнуть или выйти с лутом.' },
+    /* rare — шанс необязательной комнаты в процентах за поход: Бругал стоит в Classic с шансом 20% (pool_creature VMaNGOS). minLevel — вход Classic (areatrigger_teleport). */
+    stockade: { name: 'Тюрьма Штормграда', place: 'Штормград', type: 'dungeon', size: 5, level: 25, minLevel: 15, elite: true, rests: 1, xpNote: true,
+      rooms: ['stock_hall', 'stock_targorr', 'stock_north', 'stock_ward', 'stock_south', 'stock_kam', 'stock_hamhock', 'stock_thredd'], optional: ['stock_bruegal'], rare: { stock_bruegal: 20 },
+      flip: true, into: 'В Тюрьму Штормграда', lootText: 'Своих вещей у боссов почти нет, как в Classic: редкая синяя — с Бругала, остальное — общая добыча мира.',
+      detours: { stock_bruegal: { button: 'Напасть на Бругала перед Треддом', next: 'К Бругалу', name: 'Бругал Железный Кулак' } },
+      text: 'Восемь комнат, пять боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два',
+      tip: 'Мана отряда расходуется на весь забег. После каждой комнаты можно идти дальше, отдохнуть или выйти с добычей.' },
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
   const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;
@@ -41,11 +48,11 @@
     const c = Object.prototype.hasOwnProperty.call(WORLD_LOOT.coins, key) ? WORLD_LOOT.coins[key] : null;
     return c ? c[0] + Math.floor(rnd() * (c[1] - c[0] + 1)) : 0;
   }
-  /* Добыча комнаты: вещи и деньги каждого босса отдельно (Крошилка и Снид — два существа). */
+  /* Добыча комнаты: вещи (как у обычного врага, со случайным свойством) и деньги каждого босса отдельно (Крошилка и Снид — два существа). */
   function rollRoomLoot(key, rnd) {
     const out = { items: [], money: 0 };
     (DUNGEON_LOOT[key] || []).forEach(function (boss) {
-      out.items.push.apply(out.items, rollLootTable(boss.loot, rnd));
+      out.items.push.apply(out.items, rollLootTable(boss.loot, rnd).map(function (l) { return [l[0], l[1], rollSuffix(l[0], rnd)]; }));
       out.money += boss.gold[0] + Math.floor(rnd() * (boss.gold[1] - boss.gold[0] + 1));
     });
     return out;
@@ -99,9 +106,11 @@
     carry.forEach(function (c, i) { if (c.hp > 0) return; c.hp = c.maxHp * RETURN.hp; c.mana = (c.maxMana || 0) * RETURN.mana; did.push({ act: 'return', target: i }); });
     return did;
   }
+  /* Необязательные комнаты этого похода: обычная есть всегда, редкая (rare) — со своим шансом. Свой счёт случайных чисел: добычу и бои он не сдвигает. */
+  function rareRooms(D, seed) { const rnd = makeRng(seed); return (D.optional || []).filter(function (k) { return !D.rare || D.rare[k] === undefined || rnd() * 100 < D.rare[k]; }); }
   function newRun(dk, party, main, level, seed, supplies) {
     const D = DUNGEONS[dk], own = hasWaterMage(party) ? null : supplies || null, rests = dungeonRests(dk, party, own);
-    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, supplies: own, /* еда и вода из сумки: used — съедены на отдыхе */ carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0 };
+    return { dk: dk, D: D, party: party, main: main, level: level, rooms: D.rooms.slice(), idx: 0, rests: rests, restsMax: rests, supplies: own, /* еда и вода из сумки: used — съедены на отдыхе */ found: rareRooms(D, (seed || 1) + 17), carry: null, aid: [], state: 'room', loot: [], xp: 0, kills: 0, seed: seed || 1, rnd: makeRng((seed || 1) + 99), usedRest: 0 };
   }
   function roomKey(run) { return run.rooms[run.idx]; }
   function startRoom(run, seed) {
@@ -114,7 +123,7 @@
       run.kills++;
       run.xp += xpFor(run.level, ENCOUNTERS[key]);
       drop = rollRoomLoot(key, run.rnd);
-      drop.items.forEach(function (d) { run.loot.push({ room: key, itemId: d[0], count: d[1] }); });
+      drop.items.forEach(function (d) { run.loot.push({ room: key, itemId: d[0], count: d[1], suffix: d[2] }); });
       const rc = RECOVERY;
       st.heroes.forEach(function (h) { const ls = (h.effects || []).find(function (f) { return f.kind === 'laststand'; }); if (ls) { lastStandOff(h, ls); h.effects = h.effects.filter(function (f) { return f !== ls; }); } }); /* Последний рубеж спадает до следующей комнаты */
       run.carry = st.heroes.map(function (h) {

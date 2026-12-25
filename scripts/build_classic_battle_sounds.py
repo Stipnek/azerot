@@ -8,7 +8,7 @@ Shots are not in a weapon table: the kits were found by their file names (sound/
 Output: scripts/data/classic-battle-sounds.json and src/assets/audio/{weapons,ambience}/<FileDataID>.ogg, music/<FileDataID>.mp3 (bytes unchanged; the site names the music .ogg, the bytes are MP3). Several files of one list are variants: play one at random.
 Music: every track of a mood (owner 2026-12-24); MUSIC_FILES would limit it, the full list stays in "music[..].all".
 
-Run (network, ffprobe):  mkdir D; for t in WeaponSwingSounds2 WeaponImpactSounds ItemSubClass SoundKitEntry AreaTable SoundAmbience ZoneMusic;
+Run (network, ffprobe):  mkdir D; for t in WeaponSwingSounds2 WeaponImpactSounds ItemSubClass SoundKitEntry AreaTable WMOAreaTable SoundAmbience ZoneMusic;
   do curl -s "https://wago.tools/db2/$t/csv?build=1.15.9.71313" -o D/$t.csv; done;  python3 scripts/build_classic_battle_sounds.py D 1.15.9.71313
 World of Warcraft sounds are copyright Blizzard Entertainment (src/assets/audio/NOTICE.md); no licence is granted.
 """
@@ -30,6 +30,10 @@ SHOT = {'bow': {'load': 1144, 'fire': 1146, 'impact': 4296}, 'gun': {'load': 114
         'wand': {'arcane': 5414, 'fire': 5415, 'holy': 5416, 'nature': 5418, 'frost': 5417, 'shadow': 5419}}
 # zone or dungeon of the game -> AreaTable (all of them: scripts/test_battle_sound_tables.cjs); the clip of the ambience plays in a loop
 AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood': 10, 'stormwind': 1519, 'wetlands_route': 11, 'hillsbrad': 267, 'alterac': 36, 'arathi': 45, 'stranglethorn': 33, 'dunmorogh': 1, 'tirisfal': 85, 'deadmines': 1581}
+# Places whose sounds the client keeps on the building (AreaTable is empty there): WMOAreaTable, WMOID and WMOGroupID; -1 is the whole building.
+# The Stockade is building 723 (map 34, docs/evidence/dungeon-render-2026-12-24/README.md). Its boss rooms with music of their own: the part of the building
+# (WMO group, MOGP uniqueID) the boss stands in (`creature` of VMaNGOS); Kam's and Bruegal's cells have none, there the music of the building plays.
+WMO = {'stockade': (723, -1), 'stock_targorr': (723, 2815), 'stock_ward': (723, 7267), 'stock_hamhock': (723, 2821), 'stock_thredd': (723, 2822)}
 
 
 def main(folder, build):
@@ -50,8 +54,10 @@ def main(folder, build):
     shots = {w: {k: kit(i) for k, i in v.items()} for w, v in SHOT.items()}
     areas, amb, mus = ({r['ID']: r for r in rd(t)} for t in ('AreaTable', 'SoundAmbience', 'ZoneMusic'))
     zones, music = {}, {}
-    for zone, area in AREA.items():
-        a = areas[str(area)]; s, m = amb[a['AmbienceID']], mus[a['ZoneMusic']]; mood = m['SetName'].replace('Zone-', '')
+    parts = {(int(r['WMOID']), int(r['WMOGroupID'])): r for r in rd('WMOAreaTable') if r['NameSetID'] == '0'}
+    for zone, area in [*AREA.items(), *WMO.items()]:
+        a = areas[str(area)] if zone in AREA else parts[area]; whole = a if zone in AREA else parts[area[0], -1]
+        s, m = amb[whole['AmbienceID']], mus[a['ZoneMusic']]; mood = m['SetName'].replace('Zone-', '')
         zones[zone] = {'area': area, 'name': a['AreaName_lang'], 'day': kit(s['AmbienceID_0']), 'night': kit(s['AmbienceID_1']), 'music': mood}
         both = [kit(m['Sounds_0']), kit(m['Sounds_1'])]
         music[mood] = {'day': both[0], 'night': both[1], 'all': list(dict.fromkeys(both[0] + both[1]))}

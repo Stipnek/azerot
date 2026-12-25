@@ -1,6 +1,6 @@
 {
  "source": "VMaNGOS spell_template (https://github.com/vmangos/core 6ac8a74, world dump and migrations as in scripts/data/vmangos-creature-ai.json), the row of the highest build up to 5875; cast time, duration and range by their index and Russian names from the Classic Era client 1.15.9.71313 tables (https://wago.tools/db2/<table>/csv?build=1.15.9.71313: SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)",
- "retrieved": "2026-12-24",
+ "retrieved": "2026-12-25",
  "spells": {
   "53": {
    "name": "Backstab",
@@ -172,6 +172,51 @@
       21,
       0
      ]
+    }
+   ]
+  },
+  "421": {
+   "name": "Chain Lightning",
+   "nameRu": "Цепная молния",
+   "castMs": 2500,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 65536,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 280,
+   "powerType": 0,
+   "levels": [
+    32,
+    32,
+    37
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 190,
+     "die": 27,
+     "perLevel": 1.9,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ],
+     "chain": 3,
+     "chainMult": 0.7
     }
    ]
   },
@@ -625,6 +670,63 @@
      "aura": 0,
      "bp": 44,
      "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "1766": {
+   "name": "Kick",
+   "nameRu": "Пинок",
+   "castMs": 0,
+   "durationMs": 5000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327696,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 2,
+   "mana": 25,
+   "powerType": 3,
+   "levels": [
+    12,
+    12,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 14,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 68,
+     "aura": 0,
+     "bp": 0,
+     "die": 0,
      "perLevel": 0.0,
      "period": 0,
      "trigger": 0,
@@ -5214,6 +5316,49 @@
      "perLevel": 0.0,
      "period": 0,
      "trigger": 11920,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "6547": {
+   "name": "Rend",
+   "nameRu": "Кровопускание",
+   "castMs": 0,
+   "durationMs": 15000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327696,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 15,
+   "defense": 2,
+   "mana": 100,
+   "powerType": 1,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 3,
+     "bp": 8,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 3000,
+     "trigger": 0,
      "misc": 0,
      "targets": [
       6,
@@ -10215,6 +10360,79 @@
     }
    ]
   },
+  "19134": {
+   "name": "Intimidating Shout",
+   "nameRu": "Устрашающий крик",
+   "castMs": 0,
+   "durationMs": 8000,
+   "range": [
+    0.0,
+    10.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 327696,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 5,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 1,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 100,
+   "procCharges": 0,
+   "procMask": 664232,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 64,
+     "aura": 0,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 29544,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 7,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 8.0
+    },
+    {
+     "effect": 6,
+     "aura": 31,
+     "bp": 24,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 8.0
+    }
+   ]
+  },
   "19816": {
    "name": "Fireball",
    "nameRu": "Огненный шар",
@@ -10990,6 +11208,49 @@
      "effect": 2,
      "aura": 0,
      "bp": 113,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "29544": {
+   "name": "Intimidating Shout",
+   "nameRu": "Устрашающий крик",
+   "castMs": 0,
+   "durationMs": 8000,
+   "range": [
+    0.0,
+    10.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 0,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 5,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 1,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 0,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": -1,
      "die": 1,
      "perLevel": 0.0,
      "period": 0,

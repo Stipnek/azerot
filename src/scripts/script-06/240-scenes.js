@@ -24,4 +24,11 @@
     const cx = Math.min(Math.max(Number(m.dataset.x) / 100 * mw, w / 2), mw - w / 2), cy = Math.min(Math.max(Number(m.dataset.y) / 100 * mh, h / 2), mh - h / 2);
     m.style.width = mw + 'px'; m.style.height = mh + 'px'; m.style.left = (w / 2 - cx) + 'px'; m.style.top = (h / 2 - cy) + 'px';
   }
-  function sceneShow() { $('scene').innerHTML = sceneMapHtml(); sceneMapFit(); }
+  /* Комната подземелья (владелец 2026-12-24): рендер её 3D-модели из клиента, свой у каждой комнаты, для телефона и для ПК; яркость 60% (styles.css).
+     Комната без картинки показывает карту, как бой на местности. */
+  const ROOM_ART = __AZEROT_DATA_ROOM_ART__;
+  function sceneRoomHtml() {
+    const art = run && ROOM_ART[B.roomKey(run)];
+    return art ? '<picture class="scene-room"><source media="(orientation:landscape)" srcset="' + art.pc + '"><img src="' + art.phone + '" alt="" decoding="async"></picture>' : '';
+  }
+  function sceneShow() { const room = sceneRoomHtml(); $('scene').classList.toggle('in-room', !!room); $('scene').innerHTML = room || sceneMapHtml(); sceneMapFit(); }

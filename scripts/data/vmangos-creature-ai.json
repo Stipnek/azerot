@@ -12,7 +12,7 @@
    "migrations": "sql/migrations/*_world.sql",
    "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"
   },
-  "retrieved": "2026-12-24"
+  "retrieved": "2026-12-25"
  },
  "warriorMeleeDamage": [
   1.57945,
@@ -4945,20 +4945,6 @@
       [
        {
         "delay": 0,
-        "command": 0,
-        "datalong": 0,
-        "datalong2": 0,
-        "datalong3": 0,
-        "datalong4": 0,
-        "target_type": 0,
-        "data_flags": 0,
-        "dataint": 7798,
-        "dataint2": 0,
-        "dataint3": 0,
-        "dataint4": 0
-       },
-       {
-        "delay": 0,
         "command": 15,
         "datalong": 8599,
         "datalong2": 0,
@@ -4967,6 +4953,20 @@
         "target_type": 0,
         "data_flags": 4,
         "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 7798,
         "dataint2": 0,
         "dataint3": 0,
         "dataint4": 0
@@ -5680,20 +5680,6 @@
       [
        {
         "delay": 0,
-        "command": 15,
-        "datalong": 5200,
-        "datalong2": 0,
-        "datalong3": 0,
-        "datalong4": 0,
-        "target_type": 0,
-        "data_flags": 4,
-        "dataint": 0,
-        "dataint2": 0,
-        "dataint3": 0,
-        "dataint4": 0
-       },
-       {
-        "delay": 0,
         "command": 0,
         "datalong": 0,
         "datalong2": 0,
@@ -5702,6 +5688,20 @@
         "target_type": 0,
         "data_flags": 0,
         "dataint": 1048,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 5200,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
         "dataint2": 0,
         "dataint3": 0,
         "dataint4": 0
@@ -7363,12 +7363,12 @@
       [
        {
         "delay": 0,
-        "command": 44,
-        "datalong": 2,
-        "datalong2": 1,
+        "command": 15,
+        "datalong": 8817,
+        "datalong2": 0,
         "datalong3": 0,
         "datalong4": 0,
-        "target_type": 0,
+        "target_type": 1,
         "data_flags": 0,
         "dataint": 0,
         "dataint2": 0,
@@ -7377,12 +7377,12 @@
        },
        {
         "delay": 0,
-        "command": 15,
-        "datalong": 8817,
-        "datalong2": 0,
+        "command": 44,
+        "datalong": 2,
+        "datalong2": 1,
         "datalong3": 0,
         "datalong4": 0,
-        "target_type": 1,
+        "target_type": 0,
         "data_flags": 0,
         "dataint": 0,
         "dataint2": 0,
@@ -7408,12 +7408,12 @@
       [
        {
         "delay": 0,
-        "command": 44,
-        "datalong": 1,
-        "datalong2": 1,
+        "command": 15,
+        "datalong": 8818,
+        "datalong2": 2,
         "datalong3": 0,
         "datalong4": 0,
-        "target_type": 0,
+        "target_type": 1,
         "data_flags": 0,
         "dataint": 0,
         "dataint2": 0,
@@ -7422,12 +7422,12 @@
        },
        {
         "delay": 0,
-        "command": 15,
-        "datalong": 8818,
-        "datalong2": 2,
+        "command": 44,
+        "datalong": 1,
+        "datalong2": 1,
         "datalong3": 0,
         "datalong4": 0,
-        "target_type": 1,
+        "target_type": 0,
         "data_flags": 0,
         "dataint": 0,
         "dataint2": 0,
@@ -13142,6 +13142,208 @@
    ],
    "weapon": true
   },
+  "1663": {
+   "name": "Dextren Ward",
+   "unitClass": 1,
+   "spellListId": 16630,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 19134,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 22,
+     "scriptId": 0
+    },
+    {
+     "spellId": 11976,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 4,
+     "delayInitialMax": 7,
+     "delayRepeatMin": 9,
+     "delayRepeatMax": 21,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 166301,
+     "type": 11,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7165,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 166304,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "1666": {
+   "name": "Kam Deepfury",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 166601,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      1200,
+      5900,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7164,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 166602,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 13,
+     "params": [
+      0,
+      10000,
+      9300,
+      24600
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8242,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 1,
+        "data_flags": 8,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 166604,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
   "1693": {
    "name": "Loch Crocolisk",
    "unitClass": 1,
@@ -13149,6 +13351,754 @@
    "aiName": "",
    "list": [],
    "events": []
+  },
+  "1696": {
+   "name": "Targorr the Dread",
+   "unitClass": 1,
+   "spellListId": 16960,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 3391,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 12,
+     "delayRepeatMin": 13,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 169602,
+     "type": 4,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 674,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 169603,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      30,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 8599,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 2,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 2384,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "1706": {
+   "name": "Defias Prisoner",
+   "unitClass": 1,
+   "spellListId": 17060,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 1766,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 14,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 20,
+     "scriptId": 0
+    },
+    {
+     "spellId": 6713,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 1,
+     "delayInitialMin": 1,
+     "delayInitialMax": 25,
+     "delayRepeatMin": 8,
+     "delayRepeatMax": 33,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 170603,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 170604,
+     "type": 11,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 22,
+        "datalong": 17,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "1707": {
+   "name": "Defias Captive",
+   "unitClass": 1,
+   "spellListId": 17070,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7159,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 4,
+     "delayRepeatMin": 2,
+     "delayRepeatMax": 7,
+     "scriptId": 0
+    },
+    {
+     "spellId": 3427,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 8,
+     "delayInitialMax": 13,
+     "delayRepeatMin": 1,
+     "delayRepeatMax": 9,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 170703,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "1708": {
+   "name": "Defias Inmate",
+   "unitClass": 1,
+   "spellListId": 17080,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6547,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 1,
+     "delayInitialMax": 16,
+     "delayRepeatMin": 14,
+     "delayRepeatMax": 36,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 170801,
+     "type": 11,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 7165,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 170803,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "1711": {
+   "name": "Defias Convict",
+   "unitClass": 1,
+   "spellListId": 17110,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 6253,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 2,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 11,
+     "delayRepeatMax": 23,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 171101,
+     "type": 11,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 674,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 171103,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "1715": {
+   "name": "Defias Insurgent",
+   "unitClass": 1,
+   "spellListId": 17150,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 9128,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 7,
+     "delayInitialMax": 23,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 33,
+     "scriptId": 0
+    },
+    {
+     "spellId": 13730,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 6,
+     "delayInitialMax": 30,
+     "delayRepeatMin": 17,
+     "delayRepeatMax": 35,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 171503,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "weapon": true
+  },
+  "1716": {
+   "name": "Bazil Thredd",
+   "unitClass": 1,
+   "spellListId": 17160,
+   "aiName": "EventAI",
+   "list": [
+    {
+     "spellId": 7964,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 15,
+     "delayRepeatMax": 25,
+     "scriptId": 0
+    },
+    {
+     "spellId": 9128,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 8,
+     "delayInitialMax": 10,
+     "delayRepeatMin": 26,
+     "delayRepeatMax": 30,
+     "scriptId": 0
+    }
+   ],
+   "events": [
+    {
+     "id": 171601,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 0,
+     "params": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 674,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": 171602,
+     "type": 0,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 2,
+     "params": [
+      1000,
+      1000,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1386,
+        "dataint2": 1387,
+        "dataint3": 1388,
+        "dataint4": 1390
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1391,
+        "dataint2": 1392,
+        "dataint3": 1393,
+        "dataint4": 1394
+       }
+      ],
+      [
+       {
+        "delay": 0,
+        "command": 0,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 1386,
+        "dataint2": 1387,
+        "dataint3": 1394,
+        "dataint4": 1395
+       }
+      ]
+     ]
+    },
+    {
+     "id": 171605,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "offhand": true,
+   "weapon": true
+  },
+  "1717": {
+   "name": "Hamhock",
+   "unitClass": 2,
+   "spellListId": 17170,
+   "aiName": "",
+   "list": [
+    {
+     "spellId": 6742,
+     "probability": 100,
+     "castTarget": 0,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 32,
+     "delayInitialMin": 5,
+     "delayInitialMax": 9,
+     "delayRepeatMin": 10,
+     "delayRepeatMax": 10,
+     "scriptId": 0
+    },
+    {
+     "spellId": 421,
+     "probability": 100,
+     "castTarget": 1,
+     "targetParam1": 0,
+     "targetParam2": 0,
+     "castFlags": 0,
+     "delayInitialMin": 5,
+     "delayInitialMax": 8,
+     "delayRepeatMin": 12,
+     "delayRepeatMax": 19,
+     "scriptId": 0
+    }
+   ],
+   "events": [],
+   "weapon": true
+  },
+  "1720": {
+   "name": "Bruegal Ironknuckle",
+   "unitClass": 1,
+   "spellListId": 0,
+   "aiName": "EventAI",
+   "list": [],
+   "events": [
+    {
+     "id": 172001,
+     "type": 2,
+     "phaseMask": 0,
+     "chance": 100,
+     "flags": 4,
+     "params": [
+      15,
+      0,
+      0,
+      0
+     ],
+     "actions": [
+      [
+       {
+        "delay": 0,
+        "command": 47,
+        "datalong": 0,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 0,
+        "dataint": 0,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       }
+      ]
+     ]
+    }
+   ]
   },
   "1725": {
    "name": "Defias Watchman",
@@ -17338,20 +18288,6 @@
        },
        {
         "delay": 0,
-        "command": 15,
-        "datalong": 5402,
-        "datalong2": 0,
-        "datalong3": 0,
-        "datalong4": 0,
-        "target_type": 0,
-        "data_flags": 4,
-        "dataint": 0,
-        "dataint2": 0,
-        "dataint3": 0,
-        "dataint4": 0
-       },
-       {
-        "delay": 0,
         "command": 0,
         "datalong": 0,
         "datalong2": 0,
@@ -17360,6 +18296,20 @@
         "target_type": 0,
         "data_flags": 0,
         "dataint": 1113,
+        "dataint2": 0,
+        "dataint3": 0,
+        "dataint4": 0
+       },
+       {
+        "delay": 0,
+        "command": 15,
+        "datalong": 5402,
+        "datalong2": 0,
+        "datalong3": 0,
+        "datalong4": 0,
+        "target_type": 0,
+        "data_flags": 4,
+        "dataint": 0,
         "dataint2": 0,
         "dataint3": 0,
         "dataint4": 0

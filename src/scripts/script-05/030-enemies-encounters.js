@@ -25,6 +25,18 @@
     /* Призывы боёв подземелья (Classic, 165): охрана Ван Клифа на 50% здоровья и птица пирата. */
     vcBlackguard: { name: 'Черный страж из Братства Справедливости', icon: '💂', hp: 650, atk: 90, armor: 0.15 },
     pirateCompanion: { name: 'Спутник Братства Справедливости', icon: '🦜', hp: 300, atk: 40, armor: 0.05 },
+    /* Тюрьма Штормграда: имена, уровни, здоровье, урон, броня — CLASSIC_CREATURES, умения — classic-creature-spells.json (VMaNGOS 1.12). */
+    stockPrisoner: { name: 'Узник из Братства Справедливости', icon: '🥷' },
+    stockCaptive: { name: 'Пленник из Братства Справедливости', icon: '🥷' },
+    stockInmate: { name: 'Заключенный из Братства Справедливости', icon: '🥷' },
+    stockConvict: { name: 'Каторжник из Братства Справедливости', icon: '🥷' },
+    stockInsurgent: { name: 'Мятежник из Братства Справедливости', icon: '🥷' },
+    targorr: { name: 'Таргорр Ужасный', icon: '👹', boss: true },
+    dextrenWard: { name: 'Декстрен Вард', icon: '⛓️', boss: true },
+    kamDeepfury: { name: 'Кам Гневливый', icon: '🛡️', boss: true },
+    hamhock: { name: 'Хрупконог', icon: '👹', boss: true },
+    bazilThredd: { name: 'Базиль Тредд', icon: '🗡️', boss: true },
+    bruegal: { name: 'Бругал Железный Кулак', icon: '👊', boss: true },
   };
   const ENEMY_KIND = __AZEROT_CORE_ENEMIES__; /* src/core/enemies.js: isDummy, isTrainingTarget */
 
@@ -44,6 +56,26 @@
       text: 'Необязательный: мурлок-повар', tip: 'Кислота жжёт всех, кто вплотную. После половины здоровья лечит себя.', enemies: ['cookie'] },
     vancleef: { room: true, enrage: { after: 180, every: 10, step: 0.15 }, name: 'Эдвин ван Клиф', place: 'Мёртвые копи', type: 'dungeon', size: 5, level: 19, elite: true, xp: 2600, text: 'Бьёт сериями ударов, на 50% здоровья зовёт двух чёрных стражей',
       tip: 'Взмах — ещё два удара подряд по танку. Когда придут стражи, пригодится урон по всем.', enemies: ['vancleef'] },
+    /* Тюрьма Штормграда (docs/evidence/dungeons-2026-12-24/stockade-plan.md, раздел 2): 8 комнат по три врага — выбор владельца; соседи босса — те, кто стоит рядом с ним в Classic;
+       у каждого врага свой уровень Classic (ownLevels). Уровень комнаты — уровень босса, в залах — уровень её врагов. */
+    stock_hall: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Зал Тюрьмы', place: 'Штормград', type: 'dungeon', size: 5, level: 24, elite: true, xp: 0,
+      text: 'Первые трое бунтовщиков', tip: 'Узник прерывает чтение заклинаний и выбивает оружие. Пленник бьёт в спину.', enemies: ['stockPrisoner', 'stockPrisoner', 'stockCaptive'] },
+    stock_targorr: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Таргорр Ужасный', place: 'Штормград', type: 'dungeon', size: 5, level: 24, elite: true, xp: 0,
+      text: 'Орк и двое бунтовщиков', tip: 'Взмах — ещё два удара подряд. Ниже 30% здоровья Таргорр впадает в исступление: бьёт сильнее и чаще.', enemies: ['targorr', 'stockPrisoner', 'stockCaptive'] },
+    stock_north: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Северное крыло', place: 'Штормград', type: 'dungeon', size: 5, level: 24, elite: true, xp: 0,
+      text: 'Трое бунтовщиков у камер', tip: 'Кровопускание Заключенного режет 15 с, Зараженная рана Пленника усиливает весь урон по цели.', enemies: ['stockPrisoner', 'stockCaptive', 'stockInmate'] },
+    stock_ward: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Декстрен Вард', place: 'Штормград', type: 'dungeon', size: 5, level: 26, elite: true, xp: 0,
+      text: 'Осквернитель могил и двое бунтовщиков', tip: 'Устрашающий крик останавливает на 8 с цель и всех, кто бьётся вплотную.', enemies: ['dextrenWard', 'stockPrisoner', 'stockInmate'] },
+    stock_south: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Южное крыло', place: 'Штормград', type: 'dungeon', size: 5, level: 25, elite: true, xp: 0,
+      text: 'Трое бунтовщиков у камер', tip: 'Оплеуха Каторжника оглушает на 2 с. Крики Мятежника усиливают своих и ослабляют ваши удары.', enemies: ['stockConvict', 'stockConvict', 'stockInsurgent'] },
+    stock_kam: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Кам Гневливый', place: 'Штормград', type: 'dungeon', size: 5, level: 27, elite: true, xp: 0,
+      text: 'Дворф Черного Железа и двое бунтовщиков', tip: 'Кам сражается в обороне и оглушает щитом. Убирайте сначала бунтовщиков.', enemies: ['kamDeepfury', 'stockInsurgent', 'stockConvict'] },
+    stock_hamhock: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Хрупконог', place: 'Штормград', type: 'dungeon', size: 5, level: 28, elite: true, xp: 0,
+      text: 'Огр и двое Мятежников', tip: 'Цепная молния бьёт до трёх героев рядом: чтение 2,5 с, его можно прервать. Кровожадность ускоряет удары.', enemies: ['hamhock', 'stockInsurgent', 'stockInsurgent'] },
+    stock_thredd: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Базиль Тредд', place: 'Штормград', type: 'dungeon', size: 5, level: 29, elite: true, xp: 0,
+      text: 'Главарь бунта и двое бунтовщиков', tip: 'Дымовая шашка оглушает на 4 с, Боевой крик усиливает удары.', enemies: ['bazilThredd', 'stockInsurgent', 'stockConvict'] },
+    stock_bruegal: { room: true, ownLevels: true, enrage: { after: 170, every: 10, step: 0.15 }, name: 'Бругал Железный Кулак', place: 'Штормград', type: 'dungeon', size: 5, level: 26, elite: true, xp: 0,
+      text: 'Редкий: дворф-кулачный боец', tip: 'Умений у него нет, только кулаки. Роняет одну из трёх синих вещей.', enemies: ['bruegal'] },
   };
   const TYPE_NAMES = { solo: 'Соло-квест', group: 'Групповой квест', dungeon: 'Данж', talk: 'Разговор' };
 

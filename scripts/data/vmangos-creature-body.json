@@ -1,0 +1,223 @@
+{
+ "source": {
+  "dump": {
+   "repo": "https://github.com/brotalnia/database",
+   "commit": "fc4af48",
+   "file": "world_full_14_june_2021.7z",
+   "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"
+  },
+  "core": {
+   "repo": "https://github.com/vmangos/core",
+   "commit": "6ac8a74",
+   "migrations": "sql/migrations/*_world.sql",
+   "server": "src/game/Objects/Creature.cpp SelectLevel"
+  }
+ },
+ "creatures": {
+  "1663": {
+   "unitClass": 1,
+   "attackTime": 2400,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "26": {
+     "health": 2250,
+     "mana": 0,
+     "minDamage": 75.39,
+     "maxDamage": 99.93,
+     "armor": 1026,
+     "meleeAP": 90
+    }
+   }
+  },
+  "1666": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "27": {
+     "health": 2400,
+     "mana": 0,
+     "minDamage": 65.35,
+     "maxDamage": 86.62,
+     "armor": 1061,
+     "meleeAP": 92
+    }
+   }
+  },
+  "1696": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "24": {
+     "health": 1953,
+     "mana": 0,
+     "minDamage": 58.63,
+     "maxDamage": 77.72,
+     "armor": 959,
+     "meleeAP": 84
+    }
+   }
+  },
+  "1706": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "23": {
+     "health": 1815,
+     "mana": 0,
+     "minDamage": 56.22,
+     "maxDamage": 74.52,
+     "armor": 925,
+     "meleeAP": 80
+    },
+    "24": {
+     "health": 1953,
+     "mana": 0,
+     "minDamage": 58.63,
+     "maxDamage": 77.72,
+     "armor": 959,
+     "meleeAP": 84
+    }
+   }
+  },
+  "1707": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "23": {
+     "health": 1815,
+     "mana": 0,
+     "minDamage": 56.22,
+     "maxDamage": 74.52,
+     "armor": 925,
+     "meleeAP": 80
+    },
+    "24": {
+     "health": 1953,
+     "mana": 0,
+     "minDamage": 58.63,
+     "maxDamage": 77.72,
+     "armor": 959,
+     "meleeAP": 84
+    }
+   }
+  },
+  "1708": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "24": {
+     "health": 1953,
+     "mana": 0,
+     "minDamage": 58.63,
+     "maxDamage": 77.72,
+     "armor": 959,
+     "meleeAP": 84
+    },
+    "25": {
+     "health": 2097,
+     "mana": 0,
+     "minDamage": 60.9,
+     "maxDamage": 80.73,
+     "armor": 992,
+     "meleeAP": 86
+    }
+   }
+  },
+  "1711": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "24": {
+     "health": 1953,
+     "mana": 0,
+     "minDamage": 58.63,
+     "maxDamage": 77.72,
+     "armor": 959,
+     "meleeAP": 84
+    },
+    "25": {
+     "health": 2097,
+     "mana": 0,
+     "minDamage": 60.9,
+     "maxDamage": 80.73,
+     "armor": 992,
+     "meleeAP": 86
+    }
+   }
+  },
+  "1715": {
+   "unitClass": 1,
+   "attackTime": 2600,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "25": {
+     "health": 2097,
+     "mana": 0,
+     "minDamage": 79.17,
+     "maxDamage": 104.95,
+     "armor": 992,
+     "meleeAP": 86
+    },
+    "26": {
+     "health": 2250,
+     "mana": 0,
+     "minDamage": 81.67,
+     "maxDamage": 108.26,
+     "armor": 1026,
+     "meleeAP": 90
+    }
+   }
+  },
+  "1716": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "29": {
+     "health": 2715,
+     "mana": 0,
+     "minDamage": 98.34,
+     "maxDamage": 130.35,
+     "armor": 1127,
+     "meleeAP": 100
+    }
+   }
+  },
+  "1717": {
+   "unitClass": 2,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "28": {
+     "health": 2196,
+     "mana": 756,
+     "minDamage": 91.96,
+     "maxDamage": 121.9,
+     "armor": 903,
+     "meleeAP": 90
+    }
+   }
+  },
+  "1720": {
+   "unitClass": 1,
+   "attackTime": 2000,
+   "healthMultiplier": 3.0,
+   "levels": {
+    "26": {
+     "health": 2250,
+     "mana": 0,
+     "minDamage": 88.69,
+     "maxDamage": 117.57,
+     "armor": 1026,
+     "meleeAP": 90
+    }
+   }
+  }
+ }
+}

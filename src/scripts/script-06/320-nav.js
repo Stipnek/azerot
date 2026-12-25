@@ -3,7 +3,7 @@
   window.AzerotPcView = PC_VIEW;
   PC_VIEW.addEventListener('change', function () { if (!$('create').hidden) renderCreate(); if (!S.hero || $('bnav').hidden) return; if (S.tab === 'hero') renderHero(); else if (S.tab === 'book') renderBook(); });
   function navOff() { $('bnav').hidden = true; document.body.classList.remove('navon', 'qlock'); $('world').hidden = true; }
-  function battleShow() { window.AzerothAudio.world(soundPlace()); window.AzerothAudio.battle(true); navOff(); $('prep').hidden = true; $('battle').hidden = false; }
+  function battleShow() { window.AzerothAudio.world(soundPlace(), run ? B.roomKey(run) : ''); window.AzerothAudio.battle(true); navOff(); $('prep').hidden = true; $('battle').hidden = false; }
   function showWorld(tab) {
     window.AzerothAudio.world(soundPlace()); window.AzerothAudio.battle(false);
     if (tab !== 'map') document.body.classList.remove('qlock');

@@ -118,7 +118,7 @@
   /* LOOT-03: добыча боссов Classic (бросок — B.endRoom) падает в сумку без фильтра по классу, как в Classic. */
   function dmGrant(drops){
     const items=[];let failed=!S.hero;
-    if(S.hero)for(const [id,count] of drops){if(addInventoryItem(S.hero,id,count))items.push({item:questLootItem(id),count});else failed=true;}
+    if(S.hero)for(const [base,count,suffix] of drops){const item=suffix?suffixItem(suffix*SUFFIX_ID+base):questLootItem(base);if(item&&addInventoryItem(S.hero,item.id,count))items.push({item,count});else failed=true;}
     return {items,failed};
   }
   function dmReceipt(state){

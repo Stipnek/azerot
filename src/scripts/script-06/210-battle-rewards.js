@@ -40,6 +40,7 @@
   }
   const stoneDropReceipts = new WeakMap();
   const STONE_DROP_CHANCE = 0.01;
+  const BOSS_STONES = 10; /* за босса подземелья в каждом походе (владелец 2026-12-24); комната с боссом — та, у которой есть своя добыча */
   function rollStoneDrop(state, random) {
     random = random || Math.random;
     if (!state || state.test || state.result !== 'win' || /^tutorial/.test(state.encounter || '')) return 0;
@@ -58,7 +59,7 @@
     if (stoneDropReceipts.has(state)) return stoneDropReceipts.get(state);
     const receipt = { stones: 0, saved: true, failed: false };
     stoneDropReceipts.set(state, receipt);
-    const amount = rollStoneDrop(state);
+    const amount = rollStoneDrop(state) + (B.DUNGEON_LOOT[state.encounter] ? BOSS_STONES : 0);
     if (!amount) return receipt;
     const wallet = tavOf();
     if (!wallet || !Number.isSafeInteger(wallet.st) || wallet.st < 0 || !Number.isSafeInteger(wallet.st + amount)) { receipt.failed = true; return receipt; }

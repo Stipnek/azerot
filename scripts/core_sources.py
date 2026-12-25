@@ -85,10 +85,25 @@ def place_sounds(root):
     files.update(sound_files(root, 'music', {f for m in music.values() for ids in m.values() for f in ids}))
     return json.dumps({'zones': zones, 'music': music, 'files': files}, separators=(',', ':')).encode()
 
-SOUND_TABLES = {'SPELL_SOUND': spell_sounds, 'BATTLE_SOUND': battle_sounds, 'PLACE_SOUND': place_sounds}
+# Pictures of the dungeon rooms behind the battle (script-06/240): src/assets/rooms/<ENCOUNTERS key>-{phone,pc}.webp, renders of the client's 3D model
+# of the room (docs/evidence/dungeon-render-2026-12-24/README.md, final.py), not darkened: the style does that.
+def room_art(root):
+    art = {}
+    for path in sorted((Path(root) / 'src/assets/rooms').glob('*.webp')):
+        room, _, screen = path.stem.rpartition('-')
+        raw = path.read_bytes()
+        if screen not in ('phone', 'pc') or raw[:4] != b'RIFF' or raw[8:12] != b'WEBP':
+            raise ValueError('Not a room picture: ' + path.name)
+        art.setdefault(room, {})[screen] = 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii')
+    for room, pictures in art.items():
+        if len(pictures) != 2:
+            raise ValueError('A room needs a phone and a PC picture: ' + room)
+    return json.dumps(art, separators=(',', ':')).encode()
+
+ASSET_TABLES = {'SPELL_SOUND': spell_sounds, 'BATTLE_SOUND': battle_sounds, 'PLACE_SOUND': place_sounds, 'ROOM_ART': room_art}
 
 def inline_data(data, root):
-    for key, table in SOUND_TABLES.items():
+    for key, table in ASSET_TABLES.items():
         marker = DATA_PREFIX + key.encode() + b'__'
         if data.count(marker) > 1:
             raise ValueError('Duplicate data marker: ' + key)

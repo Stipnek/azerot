@@ -5,6 +5,7 @@
   "53": "ability_backstab",
   "122": "spell_frost_frostnova",
   "184": "spell_fire_immolation",
+  "421": "spell_nature_chainlightning",
   "547": "spell_nature_magicimmunity",
   "674": "ability_dualwield",
   "744": "spell_nature_corrosivebreath",
@@ -15,6 +16,7 @@
   "959": "spell_nature_magicimmunity",
   "992": "spell_shadow_shadowwordpain",
   "1672": "ability_warrior_shieldbash",
+  "1766": "ability_kick",
   "1768": "ability_kick",
   "1776": "ability_gouge",
   "2054": "spell_holy_heal",
@@ -106,6 +108,7 @@
   "6440": "ability_upgrademoonglaive",
   "6524": "spell_nature_earthquake",
   "6533": "ability_ensnare",
+  "6547": "ability_gouge",
   "6548": "ability_gouge",
   "6595": "ability_backstab",
   "6607": "ability_criticalstrike",
@@ -205,6 +208,7 @@
   "15970": "spell_nature_sleep",
   "17207": "ability_whirlwind",
   "18072": "inv_gauntlets_05",
+  "19134": "ability_golemthunderclap",
   "19816": "spell_fire_flamebolt",
   "20792": "spell_frost_frostbolt02",
   "20793": "spell_fire_flamebolt",
@@ -220,6 +224,7 @@
   "24450": "ability_druid_supriseattack",
   "25085": "spell_fire_fire",
   "26364": "spell_nature_lightning",
-  "26369": "spell_nature_lightning"
+  "26369": "spell_nature_lightning",
+  "29544": "ability_golemthunderclap"
  }
 }
