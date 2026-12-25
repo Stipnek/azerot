@@ -65,9 +65,9 @@ try:
                 assert r['first'] == (i == 0) and r['badge'] and r['ic'], ('death row', r)
                 at = re.search(r'(?:(\d+) мин ?)?(?:(\d+) с)?$', r['txt'].strip()); secs = int(at.group(1) or 0) * 60 + int(at.group(2) or 0); assert 0 < secs <= d['sec'] + 6, (r, d['sec'])
             pg.screenshot(path=str(out / (name + '-summary.png')))
-            assert pg.locator('.res-sum').evaluate('d=>d.open') == (d['result'] != 'win'), 'the bars are open after a defeat, one tap away after a victory'
+            assert pg.locator('.res-sum:has(#az-sum)').evaluate('d=>d.open') == (d['result'] != 'win'), 'the bars are open after a defeat, one tap away after a victory'
             if d['result'] == 'win':
-                pg.locator('.res-sum > summary').click()
+                pg.locator('.res-sum:has(#az-sum) > summary').click()
             for k in ('dmg', 'heal', 'taken'):
                 pg.locator('[data-bdtab="%s"]' % k).click()
                 t = pg.evaluate(TAB)
