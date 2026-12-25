@@ -13,7 +13,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=16' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=4' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/hero-card'); out.mkdir(parents=True, exist_ok=True)
 coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1},
@@ -44,7 +44,7 @@ try:
             pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
-            # 20x health: at x16 the party fell within two seconds, and an enemy with nobody left to hit has no target on its card
+            # 20x health: the party fell within seconds of the page, and an enemy with nobody left to hit has no target on its card
             pg.evaluate("()=>{const f=Battle.createBattle;Battle.createBattle=function(){const s=f.apply(this,arguments);s.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20});return s}}")
             pg.locator('[data-pmode="tank"]').click(); pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
             # badges are over the main hero and his target only (owner 2026-12-25); three of them: a spell effect as well as the stance and the shout
