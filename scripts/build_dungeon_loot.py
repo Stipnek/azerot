@@ -5,6 +5,7 @@ their money (creature_template gold_min..gold_max, copper) and their loot table;
 (src/game/LootMgr.cpp; script-05/180-dungeons.js rollLootTable). A table is {rows, refs, groups}:
   rows    [item, chance %, min, max]   every row has its own roll (LootStoreItem::Roll);
   refs    [chance %, times, table]     a reference_loot_template (mincountOrRef < 0): its own roll, then the table is processed maxcount times;
+          a table the ordinary enemies use too is named, not repeated: its rows are world-loot.json «shared» (run build_world_loot.py first);
   groups  [[item, chance %, min, max]] one roll per group, at most one item (LootGroup::Roll); rows with chance 0 share what the others leave.
 The items themselves go the way of the quest rewards (LOOT-01): Wowhead Classic tooltips parsed by scripts/loot_extract.py, game records made by
 loot_item of scripts/build_quest_data.py in src/generated/quest-data.json «items» — run that generator after this one.
@@ -33,7 +34,11 @@ OUT = ROOT / 'src/generated/dungeon-loot.json'
 DUNGEONS = {
     'deadmines': {'dm_rhahk': ['rhahkzor'], 'dm_sneed': ['shredder', 'sneed'], 'dm_gilnid': ['gilnid'], 'dm_smite': ['smite'], 'dm_green': ['greenskin'],
                   'vancleef': ['vancleef'], 'dm_cookie': ['cookie']},
+    'stockade': {'stock_targorr': ['targorr'], 'stock_ward': ['dextrenWard'], 'stock_kam': ['kamDeepfury'], 'stock_hamhock': ['hamhock'], 'stock_thredd': ['bazilThredd'],
+                 'stock_bruegal': ['bruegal']},
 }
+# Tables many creatures of the world share (random suffixes among them) live in world-loot.json: a boss names them, as an ordinary enemy does.
+WORLD_SNAPSHOT, WORLD = ROOT / 'scripts/data/classic-world-loot.json', ROOT / 'src/generated/world-loot.json'
 PATCH = 10  # 1.12
 STAT_TYPES = {3: 'agility', 4: 'strength', 5: 'intellect', 6: 'spirit', 7: 'stamina'}
 # Fields compared between Wowhead Classic (the 1.15 client) and item_template of 1.12.
@@ -74,8 +79,13 @@ def item_records(socket, cache, ids):
     return items
 
 
-def collect(socket, cache, enemies):
-    """Creatures (enemy key -> entry), their reference tables (followed to the end) and items; also for scripts/build_world_loot.py."""
+def recipe(it):
+    """A recipe without the item it makes: its tooltip shows both."""
+    return dict({k: it[k] for k in ('name', 'quality', 'icon', 'englishName', 'server') if k in it}, recipe=True, sellPrice=it['server'].get('sellPrice', 0))
+
+
+def collect(socket, cache, enemies, known=()):
+    """known: references kept elsewhere, not followed. Creatures (enemy key -> entry), their reference tables (followed to the end) and items; also for scripts/build_world_loot.py."""
     entries = {entry: k for k, entry in enemies.items()}
     creatures, tables = {}, {}
     for e, name, loot_id, low, high in sql(socket, f'select entry, name, loot_id, gold_min, gold_max from creature_template c where entry in ({",".join(map(str, sorted(entries)))}) '
@@ -84,18 +94,22 @@ def collect(socket, cache, enemies):
     rows = loot_rows(socket, 'creature_loot_template', {c['loot'] for c in creatures.values()})
     for c in creatures.values():
         c['rows'] = rows[c.pop('loot')]
-    todo = {-r['min'] for c in creatures.values() for r in c['rows'] if r['min'] < 0}
+    todo = {-r['min'] for c in creatures.values() for r in c['rows'] if r['min'] < 0} - set(known)
     while todo:
         found = loot_rows(socket, 'reference_loot_template', todo)
         tables.update(found)
-        todo = {-r['min'] for t in found.values() for r in t if r['min'] < 0} - set(tables)
+        todo = {-r['min'] for t in found.values() for r in t if r['min'] < 0} - set(tables) - set(known)
     ids = sorted({r['item'] for t in [c['rows'] for c in creatures.values()] + list(tables.values()) for r in t if r['min'] > 0})
     return creatures, tables, item_records(socket, cache, ids)
 
 
 def export(socket, cache):
     known = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
-    creatures, tables, items = collect(socket, cache, {k: known[k]['entry'] for rooms in DUNGEONS.values() for keys in rooms.values() for k in keys})
+    creatures, tables, items = collect(socket, cache, {k: known[k]['entry'] for rooms in DUNGEONS.values() for keys in rooms.values() for k in keys},
+                                      map(int, json.loads(WORLD_SNAPSHOT.read_text(encoding='utf-8'))['references']))
+    for e, cls in sql(socket, f'select entry, class from item_template i where entry in ({",".join(items)}) and patch = (select max(patch) from item_template x where x.entry = i.entry and x.patch <= {PATCH})'):
+        if int(cls) == 9:
+            items[e] = recipe(items[e])
     SNAPSHOT.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': dict(VMANGOS_CORE, server='src/game/LootMgr.cpp'), 'items': TIP, 'retrieved': time.strftime('%Y-%m-%d')},
                                     'creatures': creatures, 'references': {str(k): tables[k] for k in sorted(tables)}, 'items': items}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(f'{SNAPSHOT.relative_to(ROOT)}: {len(creatures)} creatures, {len(tables)} references, {len(items)} items')
@@ -119,7 +133,13 @@ def table(rows, snap, where, only=None):
         if r['min'] < 0:
             if r['chance'] < 0 or r['condition']:
                 raise SystemExit(f'{where}: reference {-r["min"]} with a quest or a condition is not supported')
-            if only is None:
+            if only is not None:
+                continue
+            if str(-r['min']) in snap['world']:
+                key = str(-r['min']) + (f':{r["group"]}' if r['group'] else '')
+                if key in snap['shared']:  # absent: every row of it is left out
+                    refs.append([r['chance'], r['max'], key])
+            else:
                 refs.append([r['chance'], r['max'], table(snap['references'][str(-r['min'])], snap, f'reference {-r["min"]}', r['group'] or None)])
             continue
         why = left_out(r, snap['items'][str(r['item'])])
@@ -143,6 +163,8 @@ def table(rows, snap, where, only=None):
 
 
 def build(snap):
+    snap['world'] = json.loads(WORLD_SNAPSHOT.read_text(encoding='utf-8'))['references']
+    snap['shared'] = json.loads(WORLD.read_text(encoding='utf-8'))['shared']
     for iid, it in snap['items'].items():
         for f in COMPARED:
             if (it.get(f) or 0) != (it['server'].get(f) or 0):

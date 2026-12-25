@@ -79,7 +79,7 @@ def suffix(name, texts):
 def as_in_1_12(it):
     """The item with the numbers of 1.12 where the 1.15 client of Wowhead Classic differs; a recipe without the item it makes (its tooltip shows both)."""
     if it['server']['class'] == 9:
-        return dict({k: it[k] for k in ('name', 'quality', 'icon', 'englishName', 'server') if k in it}, recipe=True, sellPrice=it['server'].get('sellPrice', 0))
+        return boss.recipe(it)
     it = dict(it)
     for f in boss.COMPARED:
         if (it.get(f) or 0) != (it['server'].get(f) or 0):

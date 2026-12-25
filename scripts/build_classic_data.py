@@ -57,6 +57,7 @@ FILES = {
 }
 MAPPING = ROOT / 'scripts' / 'data' / 'classic-creatures.json'
 OUT_STATS = ROOT / 'src' / 'generated' / 'classic-stats.json'
+BODIES = ROOT / 'scripts' / 'data' / 'vmangos-creature-body.json'  # --db: numbers of the creatures marked body: vmangos
 OUT_CREATURES = ROOT / 'src' / 'generated' / 'classic-creatures.json'
 OUT_OUTFITS = ROOT / 'src' / 'generated' / 'classic-outfits.json'
 OUT_OUTFITS_EVIDENCE = ROOT / 'docs' / 'evidence' / 'classic-outfits.md'
@@ -193,6 +194,35 @@ def build_stats(texts):
     }
 
 
+def refresh_bodies(socket, mapping):
+    """Snapshot BODIES: the creatures marked body: vmangos at every level of theirs, as Creature::SelectLevel of vmangos/core sets them (Creature.cpp):
+    health, mana, armor and attack power = creature_classlevelstats x the multipliers of creature_template, a swing = melee_damage x damage_multiplier -+ damage_variance."""
+    from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP, sql
+    entries = sorted(c['entry'] for c in mapping['creatures'].values() if c.get('body') == 'vmangos')
+    out = {}
+    for r in sql(socket, 'select c.entry, c.unit_class, c.base_attack_time, c.health_multiplier, l.level, l.health, l.mana * c.mana_multiplier, l.armor * c.armor_multiplier, l.attack_power, '
+                         'l.melee_damage * c.damage_multiplier, c.damage_variance from creature_template c join creature_classlevelstats l on l.class = c.unit_class and l.level between c.level_min and c.level_max '
+                         f'where c.entry in ({",".join(map(str, entries))}) and c.patch = (select max(patch) from creature_template x where x.entry = c.entry and x.patch <= 10) order by c.entry, l.level'):
+        entry, cls, time = map(int, r[:3])
+        health_mult, level, health, mana, armor, ap, dmg, variance = map(float, r[3:])
+        body = out.setdefault(str(entry), {'unitClass': cls, 'attackTime': time, 'healthMultiplier': health_mult, 'levels': {}})
+        body['levels'][str(int(level))] = {'health': int(health * health_mult + .5), 'mana': int(mana + .5), 'minDamage': round(dmg * (1 - variance), 2), 'maxDamage': round(dmg * (1 + variance), 2),
+                                           'armor': int(armor + .5), 'meleeAP': int(ap)}
+    if sorted(map(int, out)) != entries:
+        raise SystemExit('not in the VMaNGOS creature_template: ' + str(set(entries) - set(map(int, out))))
+    BODIES.write_text(json.dumps({'source': {'dump': VMANGOS_DUMP, 'core': dict(VMANGOS_CORE, server='src/game/Objects/Creature.cpp SelectLevel')}, 'creatures': out}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+
+
+def vmangos_body(record, key, unit_class):
+    """The creature with its VMaNGOS numbers; levels: every level of its Classic range."""
+    body = json.loads(BODIES.read_text(encoding='utf-8'))['creatures'].get(str(record['entry']))
+    if not body or sorted(map(int, body['levels'])) != list(range(record['minLevel'], record['maxLevel'] + 1)) or body['unitClass'] != unit_class:
+        raise SystemExit(f'{key}: creature {record["entry"]} is not in {BODIES.relative_to(ROOT)} with its levels and class: run --db')
+    low = body['levels'][str(record['minLevel'])]
+    record.update(healthMultiplier=number(body['healthMultiplier']), damageMultiplier=1, minMeleeDmg=low['minDamage'], maxMeleeDmg=low['maxDamage'], attackTime=body['attackTime'],
+                  armor=low['armor'], meleeAttackPower=low['meleeAP'], levels=body['levels'])
+
+
 def build_creatures(texts, mapping):
     templates = {int(r['Entry']): r for r in sql_rows(texts['creature_template'], 'creature_template')}
     quests = {int(r['entry']): {int(r['ReqCreatureOrGOId%d' % i]) for i in range(1, 5)} for r in sql_rows(texts['quest_template'], 'quest_template')}
@@ -233,6 +263,8 @@ def build_creatures(texts, mapping):
             record['quest'] = link['quest']
         if link.get('meleeFromClassBase'):
             record['meleeFromClassBase'] = True  # placeholder melee in the DB: core takes the class-level formula
+        if link.get('body') == 'vmangos':
+            vmangos_body(record, key, int(t['UnitClass']))
         creatures[key] = record
     class_level = {}
     for r in sql_rows(texts['creature_template_classlevelstats'], 'creature_template_classlevelstats'):
@@ -243,7 +275,7 @@ def build_creatures(texts, mapping):
         if sorted(table)[:63] != list(range(1, 64)):
             raise SystemExit(f'creature class {cls}: levels must start at 1-63')
     return {
-        'about': 'Classic 1.12 creatures of the game\'s enemies from MaNGOS Zero (scripts/build_classic_data.py from scripts/data/classic-creatures.json; formulas: src/core/classic-stats.js).',
+        'about': 'Classic 1.12 creatures of the game\'s enemies from MaNGOS Zero, those with levels from VMaNGOS (scripts/build_classic_data.py from scripts/data/classic-creatures.json; formulas: src/core/classic-stats.js).',
         'source': {'repo': REPO, 'commit': COMMIT, 'files': [FILES[k][0] for k in ('creature_template', 'creature_template_classlevelstats', 'quest_template', 'creature_names_ru')]},
         'classLevelOrder': ['health', 'mana', 'armor', 'meleeAttackPower', 'damage'],
         'classLevel': {cls: [table[l] for l in range(1, 64)] for cls, table in sorted(class_level.items())},
@@ -1810,11 +1842,14 @@ def dump(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--raw', help='directory for the downloaded MaNGOS Zero SQL files')
+    parser.add_argument('--db', help='socket of a MariaDB with the VMaNGOS world database (docs/source-map.md) to refresh ' + str(BODIES.relative_to(ROOT)))
     parser.add_argument('--check', action='store_true', help='fail if the committed files differ from a fresh build')
     parser.add_argument('--refresh-tooltips', action='store_true', help='download the Wowhead Classic spell tooltips again into ' + str(SPELL_TOOLTIPS.relative_to(ROOT)))
     parser.add_argument('--teach-csv', help='SpellEffect table downloaded from ' + TEACH_URL + ' to refresh ' + str(TRAINER_TEACH.relative_to(ROOT)))
     args = parser.parse_args()
     mapping = json.loads(MAPPING.read_text(encoding='utf-8'))
+    if args.db:
+        refresh_bodies(args.db, mapping)
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(args.raw) if args.raw else Path(tmp)
         raw.mkdir(parents=True, exist_ok=True)

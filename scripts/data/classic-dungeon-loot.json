@@ -13,7 +13,7 @@
    "server": "src/game/LootMgr.cpp"
   },
   "items": "https://nether.wowhead.com/classic/tooltip/item/{id}?dataEnv=4&locale={loc}",
-  "retrieved": "2026-12-23"
+  "retrieved": "2026-12-25"
  },
  "creatures": {
   "vancleef": {
@@ -478,6 +478,1378 @@
     }
    ]
   },
+  "dextrenWard": {
+   "entry": 1663,
+   "name": "Dextren Ward",
+   "gold": [
+    135,
+    181
+   ],
+   "rows": [
+    {
+     "item": 422,
+     "chance": 5.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 929,
+     "chance": 2.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1205,
+     "chance": 3.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2909,
+     "chance": -40.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3385,
+     "chance": 1.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3628,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30008,
+     "chance": 5.0,
+     "group": 0,
+     "min": -30008,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30094,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30094,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30095,
+     "chance": 37.0,
+     "group": 0,
+     "min": -30095,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "kamDeepfury": {
+   "entry": 1666,
+   "name": "Kam Deepfury",
+   "gold": [
+    31,
+    205
+   ],
+   "rows": [
+    {
+     "item": 3640,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30008,
+     "chance": 5.0,
+     "group": 0,
+     "min": -30008,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30094,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30094,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30095,
+     "chance": 43.0,
+     "group": 0,
+     "min": -30095,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30096,
+     "chance": 2.5,
+     "group": 0,
+     "min": -30096,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30097,
+     "chance": 10.0,
+     "group": 0,
+     "min": -30097,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30098,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30098,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "targorr": {
+   "entry": 1696,
+   "name": "Targorr the Dread",
+   "gold": [
+    123,
+    266
+   ],
+   "rows": [
+    {
+     "item": 1205,
+     "chance": 3.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3630,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3770,
+     "chance": 5.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30008,
+     "chance": 20.0,
+     "group": 0,
+     "min": -30008,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30094,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30094,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30099,
+     "chance": 2.5,
+     "group": 0,
+     "min": -30099,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30100,
+     "chance": 36.0,
+     "group": 0,
+     "min": -30100,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "bazilThredd": {
+   "entry": 1716,
+   "name": "Bazil Thredd",
+   "gold": [
+    170,
+    368
+   ],
+   "rows": [
+    {
+     "item": 422,
+     "chance": 4.1397,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 785,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 804,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 857,
+     "chance": 0.036,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 858,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 929,
+     "chance": 0.8279,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1205,
+     "chance": 2.3398,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1206,
+     "chance": 0.34,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1478,
+     "chance": 0.48,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1529,
+     "chance": 0.036,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1705,
+     "chance": 0.432,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1711,
+     "chance": 0.24,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1712,
+     "chance": 0.34,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2290,
+     "chance": 0.22,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2450,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2453,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2455,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 7.8834,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 2601,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2770,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2771,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2835,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2836,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2909,
+     "chance": -80.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2926,
+     "chance": -100.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2996,
+     "chance": 0.06,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2997,
+     "chance": 0.08,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3355,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3356,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3385,
+     "chance": 0.54,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3393,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3396,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3608,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3611,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3770,
+     "chance": 0.1,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3871,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4292,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 19.9784,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 4346,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4349,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4350,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4409,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4412,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4414,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4538,
+     "chance": 0.12,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4542,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4606,
+     "chance": 0.18,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4633,
+     "chance": 0.6839,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5504,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5543,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5575,
+     "chance": 0.06,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5576,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6045,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6211,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6375,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6390,
+     "chance": 0.12,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6391,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6454,
+     "chance": 0.06,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 7091,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 7364,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 10407,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 10424,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 11039,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 11098,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 11165,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30008,
+     "chance": 5.0,
+     "group": 0,
+     "min": -30008,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30009,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30009,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30011,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30011,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30014,
+     "chance": 0.025,
+     "group": 0,
+     "min": -30014,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30015,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30015,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30016,
+     "chance": 0.025,
+     "group": 0,
+     "min": -30016,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30022,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30022,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30040,
+     "chance": 5.0,
+     "group": 0,
+     "min": -30040,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30054,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30054,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30055,
+     "chance": 0.025,
+     "group": 0,
+     "min": -30055,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30056,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30056,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30057,
+     "chance": 0.025,
+     "group": 0,
+     "min": -30057,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "hamhock": {
+   "entry": 1717,
+   "name": "Hamhock",
+   "gold": [
+    147,
+    286
+   ],
+   "rows": [
+    {
+     "item": 804,
+     "chance": 0.0407,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 929,
+     "chance": 1.7108,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1205,
+     "chance": 3.0143,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1206,
+     "chance": 0.46,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1478,
+     "chance": 0.6,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1529,
+     "chance": 0.0407,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1705,
+     "chance": 0.3259,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1711,
+     "chance": 0.52,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1712,
+     "chance": 0.38,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2290,
+     "chance": 0.38,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2449,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 10.1426,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 2883,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3385,
+     "chance": 0.6925,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3394,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3396,
+     "chance": 0.06,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3611,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3770,
+     "chance": 5.3768,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3830,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 3872,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4296,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 23.8697,
+     "group": 0,
+     "min": 1,
+     "max": 3,
+     "condition": 0
+    },
+    {
+     "item": 4348,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4350,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4352,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4410,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4412,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4606,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4633,
+     "chance": 0.3666,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5543,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5575,
+     "chance": 0.0407,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5576,
+     "chance": 0.0407,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5774,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 5972,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6045,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6211,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6375,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 6454,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 7090,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 7091,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 7364,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 7449,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 10424,
+     "chance": 0.04,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 10601,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 11081,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 11098,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 11165,
+     "chance": 0.02,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30009,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30009,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30011,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30011,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30013,
+     "chance": 0.05,
+     "group": 0,
+     "min": -30013,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30014,
+     "chance": 0.025,
+     "group": 0,
+     "min": -30014,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30015,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30015,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30016,
+     "chance": 0.025,
+     "group": 0,
+     "min": -30016,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30040,
+     "chance": 5.0,
+     "group": 0,
+     "min": -30040,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30054,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30054,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30055,
+     "chance": 0.025,
+     "group": 0,
+     "min": -30055,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30056,
+     "chance": 1.0,
+     "group": 0,
+     "min": -30056,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
+  "bruegal": {
+   "entry": 1720,
+   "name": "Bruegal Ironknuckle",
+   "gold": [
+    210,
+    279
+   ],
+   "rows": [
+    {
+     "item": 1205,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 12.0,
+     "group": 0,
+     "min": 1,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 2909,
+     "chance": -80.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 4306,
+     "chance": 18.0,
+     "group": 0,
+     "min": 1,
+     "max": 2,
+     "condition": 0
+    },
+    {
+     "item": 4542,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 30101,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30101,
+     "max": 1,
+     "condition": 0
+    }
+   ]
+  },
   "gilnid": {
    "entry": 1763,
    "name": "Gilnid",
@@ -688,6 +2060,182 @@
     "condition": 0
    }
   ],
+  "30094": [
+   {
+    "item": 1478,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 1711,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 1712,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 2289,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 2290,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30095": [
+   {
+    "item": 2592,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 2,
+    "condition": 0
+   },
+   {
+    "item": 4306,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 2,
+    "condition": 0
+   }
+  ],
+  "30096": [
+   {
+    "item": 929,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 3385,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30097": [
+   {
+    "item": 1205,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 4542,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30098": [
+   {
+    "item": 2280,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30099": [
+   {
+    "item": 929,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 3358,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30100": [
+   {
+    "item": 2589,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 5,
+    "condition": 0
+   },
+   {
+    "item": 2592,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 4,
+    "condition": 0
+   },
+   {
+    "item": 4306,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 3,
+    "condition": 0
+   }
+  ],
+  "30101": [
+   {
+    "item": 2941,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 2942,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 3228,
+    "chance": 0.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
   "30102": [
    {
     "item": 1156,
@@ -728,6 +2276,26 @@
     "sellPrice": 6
    }
   },
+  "422": {
+   "name": "Дворфийский мягкий сыр",
+   "quality": 1,
+   "icon": "inv_misc_food_07",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 552 ед. здоровья за 24 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Dwarven Mild",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 25
+   }
+  },
   "730": {
    "name": "Глаз мурлока",
    "quality": 1,
@@ -738,6 +2306,64 @@
    "server": {
     "quality": 1,
     "sellPrice": 16
+   }
+  },
+  "785": {
+   "name": "Магороза",
+   "quality": 1,
+   "icon": "inv_jewelry_talisman_03",
+   "stack": 20,
+   "sellPrice": 20,
+   "englishName": "Mageroyal",
+   "server": {
+    "quality": 1,
+    "sellPrice": 20
+   }
+  },
+  "804": {
+   "name": "Большой синий мешок",
+   "quality": 1,
+   "icon": "inv_misc_bag_10_blue",
+   "invType": "bag",
+   "bagSlots": 10,
+   "sellPrice": 2500,
+   "englishName": "Large Blue Sack",
+   "server": {
+    "quality": 1,
+    "sellPrice": 2500
+   }
+  },
+  "857": {
+   "name": "Большой красный мешок",
+   "quality": 1,
+   "icon": "inv_misc_bag_10_red",
+   "invType": "bag",
+   "bagSlots": 10,
+   "sellPrice": 2500,
+   "englishName": "Large Red Sack",
+   "server": {
+    "quality": 1,
+    "sellPrice": 2500
+   }
+  },
+  "858": {
+   "name": "Простое лечебное зелье",
+   "quality": 1,
+   "icon": "inv_potion_50",
+   "requiredLevel": 3,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполнение 140 в 180 ед. здоровья. (2 Мин Восстановление)"
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 25,
+   "englishName": "Lesser Healing Potion",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 3,
+    "sellPrice": 25
    }
   },
   "872": {
@@ -767,6 +2393,26 @@
      55
     ],
     "strength": 7
+   }
+  },
+  "929": {
+   "name": "Лечебное зелье",
+   "quality": 1,
+   "icon": "inv_potion_51",
+   "requiredLevel": 12,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполнение 280 в 360 ед. здоровья. (2 Мин Восстановление)"
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 75,
+   "englishName": "Healing Potion",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 12,
+    "sellPrice": 75
    }
   },
   "1156": {
@@ -808,6 +2454,122 @@
     "quality": 1,
     "requiredLevel": 5,
     "sellPrice": 6
+   }
+  },
+  "1205": {
+   "name": "Дынный сок",
+   "quality": 1,
+   "icon": "inv_drink_09",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполнение 835.2 ед. маны за 24 сек. Действие эффекта прерывается, если персонаж встает с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Melon Juice",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 25
+   }
+  },
+  "1206": {
+   "name": "Моховой агат",
+   "quality": 2,
+   "icon": "inv_misc_gem_emerald_02",
+   "stack": 20,
+   "sellPrice": 400,
+   "englishName": "Moss Agate",
+   "server": {
+    "quality": 2,
+    "sellPrice": 400
+   }
+  },
+  "1478": {
+   "name": "Охранный свиток II",
+   "quality": 1,
+   "icon": "inv_scroll_07",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Улучшение брони на 120 ед. в течение 30 мин."
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 62,
+   "englishName": "Scroll of Protection II",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 62
+   }
+  },
+  "1529": {
+   "name": "Нефрит",
+   "quality": 2,
+   "icon": "inv_misc_gem_stone_01",
+   "stack": 20,
+   "sellPrice": 700,
+   "englishName": "Jade",
+   "server": {
+    "quality": 2,
+    "sellPrice": 700
+   }
+  },
+  "1705": {
+   "name": "Малый лунный камень",
+   "quality": 2,
+   "icon": "inv_misc_gem_crystal_01",
+   "stack": 20,
+   "sellPrice": 600,
+   "englishName": "Lesser Moonstone",
+   "server": {
+    "quality": 2,
+    "sellPrice": 600
+   }
+  },
+  "1711": {
+   "name": "Свиток выносливости II",
+   "quality": 1,
+   "icon": "inv_scroll_07",
+   "requiredLevel": 20,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Повышение выносливости цели на 8 ед. на 30 мин."
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 75,
+   "englishName": "Scroll of Stamina II",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 20,
+    "sellPrice": 75
+   }
+  },
+  "1712": {
+   "name": "Свиток духа II",
+   "quality": 1,
+   "icon": "inv_scroll_01",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Повышение духа цели на 7 ед. на 30 мин."
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 62,
+   "englishName": "Scroll of Spirit II",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 62
    }
   },
   "1738": {
@@ -903,6 +2665,37 @@
     ]
    }
   },
+  "2280": {
+   "name": "Трость Кэма",
+   "quality": 2,
+   "icon": "inv_staff_06",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "agility": 3,
+   "intellect": 8,
+   "dmg": [
+    41,
+    62
+   ],
+   "speed": 2.8,
+   "requiredLevel": 22,
+   "bind": "equip",
+   "sellPrice": 4023,
+   "englishName": "Kam's Walking Stick",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 22,
+    "sellPrice": 4023,
+    "speed": 2.8,
+    "dmg": [
+     41,
+     62
+    ],
+    "agility": 3,
+    "intellect": 8
+   }
+  },
   "2287": {
    "name": "Окорок",
    "quality": 1,
@@ -921,6 +2714,102 @@
     "quality": 1,
     "requiredLevel": 5,
     "sellPrice": 6
+   }
+  },
+  "2289": {
+   "name": "Свиток силы II",
+   "quality": 1,
+   "icon": "inv_scroll_02",
+   "requiredLevel": 25,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Увеличение силы на 9 ед. в течение 30 мин."
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 87,
+   "englishName": "Scroll of Strength II",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 25,
+    "sellPrice": 87
+   }
+  },
+  "2290": {
+   "name": "Свиток интеллекта II",
+   "quality": 1,
+   "icon": "inv_scroll_01",
+   "requiredLevel": 20,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Повышение интеллекта цели на 8 ед. на 30 мин."
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 75,
+   "englishName": "Scroll of Intellect II",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 20,
+    "sellPrice": 75
+   }
+  },
+  "2449": {
+   "name": "Землекорень",
+   "quality": 1,
+   "icon": "inv_misc_herb_07",
+   "stack": 20,
+   "sellPrice": 20,
+   "englishName": "Earthroot",
+   "server": {
+    "quality": 1,
+    "sellPrice": 20
+   }
+  },
+  "2450": {
+   "name": "Остротерн",
+   "quality": 1,
+   "icon": "inv_misc_root_01",
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Briarthorn",
+   "server": {
+    "quality": 1,
+    "sellPrice": 25
+   }
+  },
+  "2453": {
+   "name": "Синячник",
+   "quality": 1,
+   "icon": "inv_misc_herb_01",
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Bruiseweed",
+   "server": {
+    "quality": 1,
+    "sellPrice": 25
+   }
+  },
+  "2455": {
+   "name": "Слабое зелье маны",
+   "quality": 1,
+   "icon": "inv_potion_70",
+   "requiredLevel": 5,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполнение 140 в 180 ед. маны. (2 Мин Восстановление)"
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 10,
+   "englishName": "Minor Mana Potion",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 5,
+    "sellPrice": 10
    }
   },
   "2589": {
@@ -947,6 +2836,66 @@
     "sellPrice": 33
    }
   },
+  "2601": {
+   "name": "Выкройка: серое шерстяное одеяние",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Gray Woolen Robe",
+   "server": {
+    "quality": 2,
+    "sellPrice": 100
+   },
+   "recipe": true,
+   "sellPrice": 100
+  },
+  "2770": {
+   "name": "Медная руда",
+   "quality": 1,
+   "icon": "inv_ore_copper_01",
+   "stack": 10,
+   "sellPrice": 5,
+   "englishName": "Copper Ore",
+   "server": {
+    "quality": 1,
+    "sellPrice": 5
+   }
+  },
+  "2771": {
+   "name": "Оловянная руда",
+   "quality": 1,
+   "icon": "inv_ore_tin_01",
+   "stack": 10,
+   "sellPrice": 25,
+   "englishName": "Tin Ore",
+   "server": {
+    "quality": 1,
+    "sellPrice": 25
+   }
+  },
+  "2835": {
+   "name": "Грубый камень",
+   "quality": 1,
+   "icon": "inv_stone_06",
+   "stack": 20,
+   "sellPrice": 2,
+   "englishName": "Rough Stone",
+   "server": {
+    "quality": 1,
+    "sellPrice": 2
+   }
+  },
+  "2836": {
+   "name": "Необработанный камень",
+   "quality": 1,
+   "icon": "inv_stone_09",
+   "stack": 20,
+   "sellPrice": 15,
+   "englishName": "Coarse Stone",
+   "server": {
+    "quality": 1,
+    "sellPrice": 15
+   }
+  },
   "2874": {
    "name": "Неотосланное письмо",
    "quality": 1,
@@ -961,6 +2910,280 @@
     "startQuest": 373
    }
   },
+  "2883": {
+   "name": "Чертеж: смертоносный бронзовый короткий кинжал",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Plans: Deadly Bronze Poniard",
+   "server": {
+    "quality": 2,
+    "sellPrice": 375
+   },
+   "recipe": true,
+   "sellPrice": 375
+  },
+  "2909": {
+   "name": "Красная шерстяная бандана",
+   "quality": 1,
+   "icon": "inv_misc_bandana_03",
+   "questItem": true,
+   "stack": 20,
+   "englishName": "Red Wool Bandana",
+   "server": {
+    "quality": 1
+   }
+  },
+  "2926": {
+   "name": "Голова Базиля Тредда",
+   "quality": 1,
+   "icon": "inv_misc_head_human_01",
+   "questItem": true,
+   "englishName": "Head of Bazil Thredd",
+   "server": {
+    "quality": 1
+   }
+  },
+  "2941": {
+   "name": "Тюремная заточка",
+   "quality": 3,
+   "icon": "inv_weapon_shortblade_18",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "agility": 5,
+   "stamina": 2,
+   "dmg": [
+    21,
+    39
+   ],
+   "speed": 1.8,
+   "requiredLevel": 21,
+   "bind": "pickup",
+   "sellPrice": 3552,
+   "englishName": "Prison Shank",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 21,
+    "sellPrice": 3552,
+    "speed": 1.8,
+    "dmg": [
+     21,
+     39
+    ],
+    "agility": 5,
+    "stamina": 2
+   }
+  },
+  "2942": {
+   "name": "Железный кастет",
+   "quality": 3,
+   "icon": "inv_gauntlets_04",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "fist",
+   "dmg": [
+    19,
+    37
+   ],
+   "speed": 1.7,
+   "requiredLevel": 21,
+   "bind": "pickup",
+   "sellPrice": 3663,
+   "englishName": "Iron Knuckles",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 21,
+    "sellPrice": 3663,
+    "speed": 1.7,
+    "dmg": [
+     19,
+     37
+    ]
+   }
+  },
+  "2996": {
+   "name": "Рулон льняной ткани",
+   "quality": 1,
+   "icon": "inv_fabric_linen_02",
+   "stack": 10,
+   "sellPrice": 40,
+   "englishName": "Bolt of Linen Cloth",
+   "server": {
+    "quality": 1,
+    "sellPrice": 40
+   }
+  },
+  "2997": {
+   "name": "Рулон шерсти",
+   "quality": 1,
+   "icon": "inv_fabric_wool_03",
+   "stack": 10,
+   "sellPrice": 100,
+   "englishName": "Bolt of Woolen Cloth",
+   "server": {
+    "quality": 1,
+    "sellPrice": 100
+   }
+  },
+  "3228": {
+   "name": "Взломанные кандалы",
+   "quality": 3,
+   "icon": "inv_bracer_02",
+   "invType": "wrist",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 89,
+   "strength": 3,
+   "stamina": 7,
+   "requiredLevel": 21,
+   "bind": "pickup",
+   "sellPrice": 1098,
+   "englishName": "Jimmied Handcuffs",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 21,
+    "sellPrice": 1098,
+    "armor": 89,
+    "strength": 3,
+    "stamina": 7
+   }
+  },
+  "3355": {
+   "name": "Дикий сталецвет",
+   "quality": 1,
+   "icon": "inv_misc_flower_01",
+   "stack": 20,
+   "sellPrice": 50,
+   "englishName": "Wild Steelbloom",
+   "server": {
+    "quality": 1,
+    "sellPrice": 50
+   }
+  },
+  "3356": {
+   "name": "Королевская кровь",
+   "quality": 1,
+   "icon": "inv_misc_herb_03",
+   "stack": 20,
+   "sellPrice": 30,
+   "englishName": "Kingsblood",
+   "server": {
+    "quality": 1,
+    "sellPrice": 30
+   }
+  },
+  "3358": {
+   "name": "Кадгаров ус",
+   "quality": 1,
+   "icon": "inv_misc_herb_08",
+   "stack": 20,
+   "sellPrice": 175,
+   "englishName": "Khadgar's Whisker",
+   "server": {
+    "quality": 1,
+    "sellPrice": 175
+   }
+  },
+  "3385": {
+   "name": "Простое зелье маны",
+   "quality": 1,
+   "icon": "inv_potion_71",
+   "requiredLevel": 14,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполнение 280 в 360 ед. маны. (2 Мин Восстановление)"
+    }
+   ],
+   "stack": 5,
+   "sellPrice": 30,
+   "englishName": "Lesser Mana Potion",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 14,
+    "sellPrice": 30
+   }
+  },
+  "3393": {
+   "name": "Рецепт: cлабый эликсир сопротивления магии",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "englishName": "Recipe: Minor Magic Resistance Potion",
+   "server": {
+    "quality": 1,
+    "sellPrice": 250
+   },
+   "recipe": true,
+   "sellPrice": 250
+  },
+  "3394": {
+   "name": "Рецепт: эликсир сопротивления яду",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "englishName": "Recipe: Elixir of Poison Resistance",
+   "server": {
+    "quality": 1,
+    "sellPrice": 250
+   },
+   "recipe": true,
+   "sellPrice": 250
+  },
+  "3396": {
+   "name": "Рецепт: эликсир ловкости I ступени",
+   "quality": 2,
+   "icon": "inv_scroll_03",
+   "englishName": "Recipe: Elixir of Lesser Agility",
+   "server": {
+    "quality": 2,
+    "sellPrice": 250
+   },
+   "recipe": true,
+   "sellPrice": 250
+  },
+  "3608": {
+   "name": "Чертеж: тяжелый железный молот",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Plans: Mighty Iron Hammer",
+   "server": {
+    "quality": 2,
+    "sellPrice": 500
+   },
+   "recipe": true,
+   "sellPrice": 500
+  },
+  "3611": {
+   "name": "Чертеж: зеленые железные сапоги",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Plans: Green Iron Boots",
+   "server": {
+    "quality": 2,
+    "sellPrice": 500
+   },
+   "recipe": true,
+   "sellPrice": 500
+  },
+  "3628": {
+   "name": "Рука Декстрена Варда",
+   "quality": 1,
+   "icon": "inv_gauntlets_09",
+   "questItem": true,
+   "englishName": "Hand of Dextren Ward",
+   "server": {
+    "quality": 1
+   }
+  },
+  "3630": {
+   "name": "Голова Таргорра",
+   "quality": 1,
+   "icon": "inv_misc_head_orc_01",
+   "questItem": true,
+   "englishName": "Head of Targorr",
+   "server": {
+    "quality": 1
+   }
+  },
   "3637": {
    "name": "Голова ван Клифа",
    "quality": 1,
@@ -970,6 +3193,168 @@
    "server": {
     "quality": 1
    }
+  },
+  "3640": {
+   "name": "Голова Гневливого",
+   "quality": 1,
+   "icon": "inv_misc_head_dwarf_01",
+   "questItem": true,
+   "englishName": "Head of Deepfury",
+   "server": {
+    "quality": 1
+   }
+  },
+  "3770": {
+   "name": "Баранья котлета",
+   "quality": 1,
+   "icon": "inv_misc_food_14",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 552 ед. здоровья за 24 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Mutton Chop",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 25
+   }
+  },
+  "3830": {
+   "name": "Рецепт: эликсир стойкости",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "englishName": "Recipe: Elixir of Fortitude",
+   "server": {
+    "quality": 1,
+    "sellPrice": 500
+   },
+   "recipe": true,
+   "sellPrice": 500
+  },
+  "3871": {
+   "name": "Чертеж: золотые чешуйчатые наплечники",
+   "quality": 3,
+   "icon": "inv_scroll_03",
+   "englishName": "Plans: Golden Scale Shoulders",
+   "server": {
+    "quality": 3,
+    "sellPrice": 850
+   },
+   "recipe": true,
+   "sellPrice": 850
+  },
+  "3872": {
+   "name": "Чертеж: золотые чешуйчатые поножи",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Plans: Golden Scale Leggings",
+   "server": {
+    "quality": 2,
+    "sellPrice": 800
+   },
+   "recipe": true,
+   "sellPrice": 800
+  },
+  "4292": {
+   "name": "Выкройка: зеленая шерстяная сумка",
+   "quality": 2,
+   "icon": "inv_scroll_03",
+   "englishName": "Pattern: Green Woolen Bag",
+   "server": {
+    "quality": 2,
+    "sellPrice": 200
+   },
+   "recipe": true,
+   "sellPrice": 200
+  },
+  "4296": {
+   "name": "Выкройка: темные кожаные наплечники",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Dark Leather Shoulders",
+   "server": {
+    "quality": 2,
+    "sellPrice": 525
+   },
+   "recipe": true,
+   "sellPrice": 525
+  },
+  "4306": {
+   "name": "Шелковый материал",
+   "quality": 1,
+   "icon": "inv_fabric_silk_01",
+   "stack": 20,
+   "sellPrice": 150,
+   "englishName": "Silk Cloth",
+   "server": {
+    "quality": 1,
+    "sellPrice": 150
+   }
+  },
+  "4346": {
+   "name": "Выкройка: тяжелый шерстяной плащ",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Heavy Woolen Cloak",
+   "server": {
+    "quality": 2,
+    "sellPrice": 100
+   },
+   "recipe": true,
+   "sellPrice": 100
+  },
+  "4348": {
+   "name": "Выкройка: перчатки Феникса",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Phoenix Gloves",
+   "server": {
+    "quality": 2,
+    "sellPrice": 175
+   },
+   "recipe": true,
+   "sellPrice": 175
+  },
+  "4349": {
+   "name": "Выкройка: штаны Феникса",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Phoenix Pants",
+   "server": {
+    "quality": 2,
+    "sellPrice": 175
+   },
+   "recipe": true,
+   "sellPrice": 175
+  },
+  "4350": {
+   "name": "Выкройка: туфли из паутины",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Spider Silk Slippers",
+   "server": {
+    "quality": 2,
+    "sellPrice": 200
+   },
+   "recipe": true,
+   "sellPrice": 200
+  },
+  "4352": {
+   "name": "Выкройка: сапоги Заклинателя",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Boots of the Enchanter",
+   "server": {
+    "quality": 2,
+    "sellPrice": 275
+   },
+   "recipe": true,
+   "sellPrice": 275
   },
   "4359": {
    "name": "Горсть медных винтов",
@@ -995,6 +3380,74 @@
     "sellPrice": 12
    }
   },
+  "4409": {
+   "name": "Чертеж: малый сефориевый заряд",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Schematic: Small Seaforium Charge",
+   "server": {
+    "quality": 2,
+    "sellPrice": 200
+   },
+   "recipe": true,
+   "sellPrice": 200
+  },
+  "4410": {
+   "name": "Чертеж: теневые очки",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Schematic: Shadow Goggles",
+   "server": {
+    "quality": 2,
+    "sellPrice": 250
+   },
+   "recipe": true,
+   "sellPrice": 250
+  },
+  "4412": {
+   "name": "Чертеж: лунная винтовка",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Schematic: Moonsight Rifle",
+   "server": {
+    "quality": 2,
+    "sellPrice": 375
+   },
+   "recipe": true,
+   "sellPrice": 375
+  },
+  "4414": {
+   "name": "Чертеж: портативный бронзовый миномет",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Schematic: Portable Bronze Mortar",
+   "server": {
+    "quality": 2,
+    "sellPrice": 462
+   },
+   "recipe": true,
+   "sellPrice": 462
+  },
+  "4538": {
+   "name": "Дикий арбуз",
+   "quality": 1,
+   "icon": "inv_misc_food_22",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 552 ед. здоровья за 24 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Snapvine Watermelon",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 25
+   }
+  },
   "4541": {
    "name": "Свежевыпеченный хлеб",
    "quality": 1,
@@ -1013,6 +3466,57 @@
     "quality": 1,
     "requiredLevel": 5,
     "sellPrice": 6
+   }
+  },
+  "4542": {
+   "name": "Подмокший кукурузный хлеб",
+   "quality": 1,
+   "icon": "inv_misc_food_08",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 552 ед. здоровья за 24 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Moist Cornbread",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 25
+   }
+  },
+  "4606": {
+   "name": "Губчатые сморчки",
+   "quality": 1,
+   "icon": "inv_mushroom_08",
+   "requiredLevel": 15,
+   "effects": [
+    {
+     "kind": "use",
+     "text": "Восполняет 552 ед. здоровья за 24 сек. Действие прерывается, если встать с места."
+    }
+   ],
+   "stack": 20,
+   "sellPrice": 25,
+   "englishName": "Spongy Morel",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 15,
+    "sellPrice": 25
+   }
+  },
+  "4633": {
+   "name": "Тяжелый бронзовый сейф",
+   "quality": 2,
+   "icon": "inv_misc_ornatebox",
+   "sellPrice": 70,
+   "englishName": "Heavy Bronze Lockbox",
+   "server": {
+    "quality": 2,
+    "sellPrice": 70
    }
   },
   "5187": {
@@ -1375,6 +3879,18 @@
     "stamina": 5
    }
   },
+  "5504": {
+   "name": "Пикантное мясо моллюска",
+   "quality": 1,
+   "icon": "inv_misc_food_51",
+   "stack": 10,
+   "sellPrice": 22,
+   "englishName": "Tangy Clam Meat",
+   "server": {
+    "quality": 1,
+    "sellPrice": 22
+   }
+  },
   "5523": {
    "name": "Небольшой сушеный моллюск",
    "quality": 1,
@@ -1385,6 +3901,56 @@
     "quality": 1,
     "sellPrice": 15
    }
+  },
+  "5543": {
+   "name": "Чертеж: радужный молот",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Plans: Iridescent Hammer",
+   "server": {
+    "quality": 2,
+    "sellPrice": 450
+   },
+   "recipe": true,
+   "sellPrice": 450
+  },
+  "5575": {
+   "name": "Большая зеленая сумка",
+   "quality": 1,
+   "icon": "inv_misc_bag_10_green",
+   "invType": "bag",
+   "bagSlots": 10,
+   "sellPrice": 2500,
+   "englishName": "Large Green Sack",
+   "server": {
+    "quality": 1,
+    "sellPrice": 2500
+   }
+  },
+  "5576": {
+   "name": "Большой коричневый мешок",
+   "quality": 1,
+   "icon": "inv_misc_bag_10",
+   "invType": "bag",
+   "bagSlots": 10,
+   "sellPrice": 2500,
+   "englishName": "Large Brown Sack",
+   "server": {
+    "quality": 1,
+    "sellPrice": 2500
+   }
+  },
+  "5774": {
+   "name": "Выкройка: зеленая шелковая сума",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Green Silk Pack",
+   "server": {
+    "quality": 2,
+    "sellPrice": 275
+   },
+   "recipe": true,
+   "sellPrice": 275
   },
   "5784": {
    "name": "Склизкая чешуя мурлока",
@@ -1397,6 +3963,42 @@
     "quality": 1,
     "sellPrice": 75
    }
+  },
+  "5972": {
+   "name": "Выкройка: тонкие кожаные штаны",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Fine Leather Pants",
+   "server": {
+    "quality": 2,
+    "sellPrice": 375
+   },
+   "recipe": true,
+   "sellPrice": 375
+  },
+  "6045": {
+   "name": "Чертеж: железный противовес",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Plans: Iron Counterweight",
+   "server": {
+    "quality": 2,
+    "sellPrice": 650
+   },
+   "recipe": true,
+   "sellPrice": 650
+  },
+  "6211": {
+   "name": "Рецепт: эликсир силы огра",
+   "quality": 1,
+   "icon": "inv_scroll_03",
+   "englishName": "Recipe: Elixir of Ogre's Strength",
+   "server": {
+    "quality": 1,
+    "sellPrice": 450
+   },
+   "recipe": true,
+   "sellPrice": 450
   },
   "6289": {
    "name": "Сырой илистый луциан",
@@ -1417,6 +4019,78 @@
     "requiredLevel": 5,
     "sellPrice": 1
    }
+  },
+  "6375": {
+   "name": "Формула чар для наручей: дух II",
+   "quality": 2,
+   "icon": "inv_misc_note_01",
+   "englishName": "Formula: Enchant Bracer - Lesser Spirit",
+   "server": {
+    "quality": 2,
+    "sellPrice": 250
+   },
+   "recipe": true,
+   "sellPrice": 250
+  },
+  "6390": {
+   "name": "Выкройка: стильная синяя рубашка",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Stylish Blue Shirt",
+   "server": {
+    "quality": 2,
+    "sellPrice": 150
+   },
+   "recipe": true,
+   "sellPrice": 150
+  },
+  "6391": {
+   "name": "Выкройка: стильная зеленая рубашка",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Stylish Green Shirt",
+   "server": {
+    "quality": 2,
+    "sellPrice": 150
+   },
+   "recipe": true,
+   "sellPrice": 150
+  },
+  "6454": {
+   "name": "Учебник: сильное противоядие",
+   "quality": 2,
+   "icon": "inv_misc_book_03",
+   "englishName": "Manual: Strong Anti-Venom",
+   "server": {
+    "quality": 2,
+    "sellPrice": 225
+   },
+   "recipe": true,
+   "sellPrice": 225
+  },
+  "7090": {
+   "name": "Выкройка: зеленая шелковая броня",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Green Silk Armor",
+   "server": {
+    "quality": 2,
+    "sellPrice": 250
+   },
+   "recipe": true,
+   "sellPrice": 250
+  },
+  "7091": {
+   "name": "Выкройка: перчатки истинной веры",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Truefaith Gloves",
+   "server": {
+    "quality": 2,
+    "sellPrice": 250
+   },
+   "recipe": true,
+   "sellPrice": 250
   },
   "7230": {
    "name": "Грозный молот Ударра",
@@ -1449,6 +4123,18 @@
     "agility": 4
    }
   },
+  "7364": {
+   "name": "Выкройка: тяжелые перчатки Земли",
+   "quality": 2,
+   "icon": "inv_scroll_03",
+   "englishName": "Pattern: Heavy Earthen Gloves",
+   "server": {
+    "quality": 2,
+    "sellPrice": 550
+   },
+   "recipe": true,
+   "sellPrice": 550
+  },
   "7365": {
    "name": "Зубчатый спрек-механизм гномов",
    "quality": 1,
@@ -1458,6 +4144,18 @@
    "server": {
     "quality": 1
    }
+  },
+  "7449": {
+   "name": "Выкройка: мглистые кожаные поножи",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Pattern: Dusky Leather Leggings",
+   "server": {
+    "quality": 2,
+    "sellPrice": 625
+   },
+   "recipe": true,
+   "sellPrice": 625
   },
   "8490": {
    "name": "Кошачья клетка (сиамская кошка)",
@@ -1521,6 +4219,96 @@
     "armor": 45,
     "strength": 5
    }
+  },
+  "10407": {
+   "name": "Разбойничьи наплечные щитки",
+   "quality": 1,
+   "icon": "inv_shoulder_23",
+   "invType": "shoulder",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 122,
+   "requiredLevel": 16,
+   "sellPrice": 431,
+   "englishName": "Raider's Shoulderpads",
+   "server": {
+    "quality": 1,
+    "requiredLevel": 16,
+    "sellPrice": 431,
+    "armor": 122
+   }
+  },
+  "10424": {
+   "name": "Чертеж: посеребренные бронзовые поножи",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Plans: Silvered Bronze Leggings",
+   "server": {
+    "quality": 2,
+    "sellPrice": 750
+   },
+   "recipe": true,
+   "sellPrice": 750
+  },
+  "10601": {
+   "name": "Чертеж: яркоглазые очки",
+   "quality": 2,
+   "icon": "inv_scroll_06",
+   "englishName": "Schematic: Bright-Eye Goggles",
+   "server": {
+    "quality": 2,
+    "sellPrice": 500
+   },
+   "recipe": true,
+   "sellPrice": 500
+  },
+  "11039": {
+   "name": "Формула чар для плаща: ловкость I",
+   "quality": 2,
+   "icon": "inv_misc_note_01",
+   "englishName": "Formula: Enchant Cloak - Minor Agility",
+   "server": {
+    "quality": 2,
+    "sellPrice": 200
+   },
+   "recipe": true,
+   "sellPrice": 200
+  },
+  "11081": {
+   "name": "Формула чар для щита: броня",
+   "quality": 2,
+   "icon": "inv_misc_note_01",
+   "englishName": "Formula: Enchant Shield - Lesser Protection",
+   "server": {
+    "quality": 2,
+    "sellPrice": 200
+   },
+   "recipe": true,
+   "sellPrice": 200
+  },
+  "11098": {
+   "name": "Формула чар для плаща: сопротивление темной магии I",
+   "quality": 2,
+   "icon": "inv_misc_note_01",
+   "englishName": "Formula: Enchant Cloak - Lesser Shadow Resistance",
+   "server": {
+    "quality": 2,
+    "sellPrice": 500
+   },
+   "recipe": true,
+   "sellPrice": 500
+  },
+  "11165": {
+   "name": "Формула чар для оружия: начинающий убийца элементалей",
+   "quality": 2,
+   "icon": "inv_misc_note_01",
+   "englishName": "Formula: Enchant Weapon - Lesser Elemental Slayer",
+   "server": {
+    "quality": 2,
+    "sellPrice": 750
+   },
+   "recipe": true,
+   "sellPrice": 750
   },
   "14166": {
    "name": "Наручи пирата",

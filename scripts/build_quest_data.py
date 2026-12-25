@@ -537,7 +537,8 @@ def dungeon_items():
     def walk(table):
         ids.update(r[0] for rows in [table.get('rows', []), *table.get('groups', [])] for r in rows)
         for ref in table.get('refs', []):
-            walk(ref[2])
+            if isinstance(ref[2], dict):  # a named table is one of world-loot.json: world_items()
+                walk(ref[2])
     for bosses in json.loads(DUNGEON_LOOT.read_text(encoding='utf-8')).values():
         for boss in bosses:
             walk(boss['loot'])

@@ -89,15 +89,26 @@ def fetch(names):
     write_manifest()
 
 
+# display id -> centre of the head and half the side of the crop on Wowhead's 300x300 picture
+HEADS = {517: (149, 54, 33), 2149: (151, 32, 28), 825: (151, 46, 33), 3250: (149, 45, 43), 1621: (151, 32, 28), 2142: (150, 39, 33),
+         2148: (151, 34, 28), 2144: (151, 33, 28), 2146: (151, 34, 28), 2145: (150, 34, 28), 2147: (151, 34, 28)}
+
+
+def face(display):
+    x, y, r = HEADS.get(display, (140, 76, 68))
+    return x - r, y - r, x + r, y + r
+
+
 def portrait(ids):
     """creature_<display id>.jpg: the head of the creature on Wowhead's picture of its Classic model (a creature without an icon in WoW: troggs,
-    owner 2026-12-24). The crop box fits the trogg model. Needs Pillow; the display id is display_id1 of creature_template."""
+    owner 2026-12-24). HEADS: where the head is on that picture, so the face is in the middle of the round frame (owner 2026-12-24, all new enemies);
+    a new model gets its row here. The default box fits the trogg model. Needs Pillow; the display id is display_id1 of creature_template."""
     import io
     import urllib.request
     from PIL import Image
     for i in map(int, ids):
         body = urllib.request.urlopen(PORTRAIT.format(folder=i % 256, id=i), timeout=30).read()
-        im = Image.open(io.BytesIO(body)).convert('RGBA').crop((72, 8, 208, 144))
+        im = Image.open(io.BytesIO(body)).convert('RGBA').crop(face(i))
         back = Image.new('RGBA', im.size, (34, 28, 24, 255))
         back.alpha_composite(im)
         back.convert('RGB').resize((56, 56), Image.LANCZOS).save(DIR / f'creature_{i}.jpg', quality=92)

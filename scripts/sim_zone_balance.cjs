@@ -1,6 +1,6 @@
 'use strict';
 // Balance REPORT (not a regression gate; owner 2026-12-24, PLAN item 6): every quest fight of every zone and the Deadmines, for all 24 specializations.
-// Run: node scripts/sim_zone_balance.cjs [N=12] [--cls warrior,mage] [--ahead 0] [--arrive] [--runs 3] [--route] [--json out.json]   (one process per class keeps it under a minute)
+// Run: node scripts/sim_zone_balance.cjs [N=12] [--cls warrior,mage] [--ahead 0] [--arrive] [--runs 3] [--route] [--dungeon stockade [--levels 22,25]] [--json out.json]   (one process per class keeps it under a minute)
 // Hero: in the reference gear of the level (scripts/lib_reference_gear.cjs: quest rewards, the vendor within the purse; no enemy drops),
 //   the companion talent line, hunter with a wolf, warlock with an imp. Level: the quest's own (--ahead adds levels; --arrive takes the hero's real level when the quest opens on the route).
 // Solo goal quests start with 1-2 enemies, as the game does (soloPack), with --hardcore 1-3: the seeds take 1, 2 (, 3) in turn, `by` keeps them apart.
@@ -8,7 +8,7 @@
 // Group quests: a party of the quest's size with a tank and a healer, common companions of the hero's level.
 // The route line: the hero's level on arrival in each quest (lowest quest first, Classic XP for kills and quests, no ambushes; extra kills only when no quest is open: `ground`).
 // Dungeons (owner 2026-12-24: every check of experience and levelling takes at least three runs, and the quests of the dungeon): each dungeon of the game is run --runs times (3; 0 - none)
-//   one level below its own, its quest is turned in once, and the hero wears its loot in the quests after. --route prints only the route.
+//   one level below its own, its quest is turned in once, and the hero wears its loot in the quests after. --route prints only the route; --dungeon runs only that dungeon, at --levels.
 // Seeds: s*7919+13.
 const B = require('./lib_engine_load.cjs')(), lib = require('./lib_reference_gear.cjs'), G = require('./fixtures/quest-graph.json');
 const args = process.argv.slice(2), opt = (k, d) => args.includes(k) ? args[args.indexOf(k) + 1] : d;
@@ -75,9 +75,10 @@ console.log('Route, hero level minus quest level: ' + BANDS.map(([a, b]) => { co
   + '; extra kills to reach a level: ' + (Object.entries(ground).map(([l, n]) => l + ' - ' + n).join(', ') || 'none'));
 if (args.includes('--route')) process.exit();
 
+const ONLY = opt('--dungeon'), LEVELS = opt('--levels');
 const rows = [], dungeon = [], t0 = Date.now();
 for (const cls of CLS) for (const spec of Object.keys(B.CLASSES[cls].specs)) {
-  for (const q of quests) {
+  if (!ONLY) for (const q of quests) {
     const e = B.ENCOUNTERS[q.k], solo = e.size === 1 && e.type !== 'dungeon', L = args.includes('--arrive') ? arrive[q.k] : Math.min(B.XPC.cap, e.level + AHEAD);
     if (L < S10 && spec !== B.CLASSES[cls].def) continue;
     const mates = party(cls, spec, L, e.size, RUNS ? DUNGEON_GEAR : GEAR), by = {}; let win = 0, lost = 0;
@@ -87,16 +88,16 @@ for (const cls of CLS) for (const spec of Object.keys(B.CLASSES[cls].specs)) {
     }
     rows.push({ k: q.k, z: q.z, L, size: e.size, arrive: arrive[q.k], goals: !!q.goals, cls, spec, win: win / N, lost: lost / N, by, enemies: q.goals ? q.goals.map(g => g.enemy) : e.enemies });
   }
-  for (const [dk, D] of Object.entries(B.DUNGEONS)) for (const L of [-1, 1, 3, 6].map(d => D.level + d)) for (const [name, gear] of [['quests', GEAR], ['dungeon', DUNGEON_GEAR]]) {
-    let clear = 0; for (let s = 0; s < N; s++) { const r = B.newRun(dk, JSON.parse(JSON.stringify(party(cls, spec, L, 5, gear))), cls, L, s * 7919 + 13); B.simulateRun(r); clear += r.state === 'cleared'; }
-    dungeon.push({ dungeon: dk, cls, spec, L, gear: name, clear: clear / N });
+  for (const [dk, D] of Object.entries(B.DUNGEONS).filter(([k]) => !ONLY || k === ONLY)) for (const L of LEVELS ? LEVELS.split(',').map(Number) : [-1, 1, 3, 6].map(d => D.level + d)) for (const [name, gear] of [['quests', GEAR], ['dungeon', DUNGEON_GEAR]]) {
+    let clear = 0, kills = 0; for (let s = 0; s < N; s++) { const r = B.newRun(dk, JSON.parse(JSON.stringify(party(cls, spec, L, 5, gear))), cls, L, s * 7919 + 13); B.simulateRun(r); clear += r.state === 'cleared'; kills += r.kills; }
+    dungeon.push({ dungeon: dk, cls, spec, L, gear: name, clear: clear / N, kills: kills / N });
   }
 }
 const pct = x => String(Math.round(x * 100)).padStart(3) + '%', avg = a => a.reduce((s, r) => s + r.win, 0) / a.length;
 for (const cls of CLS) for (const spec of Object.keys(B.CLASSES[cls].specs)) {
   const mine = rows.filter(r => r.cls === cls && r.spec === spec);
   console.log((cls + ' ' + spec).padEnd(17) + [...new Set(mine.map(r => r.z))].map(z => { const s = mine.filter(r => r.z === z && r.size === 1), g = mine.filter(r => r.z === z && r.size > 1); return `${z} ${s.length ? pct(avg(s)) : '-'}/${g.length ? pct(avg(g)) : '-'}`; }).join(' | ')
-    + Object.keys(B.DUNGEONS).map(dk => ` | ${dk} ` + dungeon.filter(d => d.dungeon === dk && d.cls === cls && d.spec === spec).map(d => d.L + d.gear[0] + pct(d.clear)).join(' ')).join(''));
+    + Object.keys(B.DUNGEONS).filter(k => !ONLY || k === ONLY).map(dk => ` | ${dk} ` + dungeon.filter(d => d.dungeon === dk && d.cls === cls && d.spec === spec).map(d => d.L + d.gear[0] + pct(d.clear)).join(' ')).join(''));
 }
 console.log(`${rows.length} rows, N=${N}, ${Math.round((Date.now() - t0) / 1000)} s`);
 const out = opt('--json'); if (out) require('node:fs').writeFileSync(out, JSON.stringify({ N, AHEAD, arrive, ground, rows, dungeon }));

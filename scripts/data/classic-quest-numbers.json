@@ -1,5 +1,5 @@
 {
- "source": {"dump": {"repo": "https://github.com/brotalnia/database", "commit": "fc4af48", "file": "world_full_14_june_2021.7z", "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"}, "core": {"repo": "https://github.com/vmangos/core", "commit": "6ac8a74", "migrations": "sql/migrations/*_world.sql", "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"}, "table": "quest_template and creature_loot_template, patch 1.12", "retrieved": "2026-12-24"},
+ "source": {"dump": {"repo": "https://github.com/brotalnia/database", "commit": "fc4af48", "file": "world_full_14_june_2021.7z", "sha256": "56040a3edecd9a9dabe328ba368f609933a2501a3ecabe68080892266f8c4212"}, "core": {"repo": "https://github.com/vmangos/core", "commit": "6ac8a74", "migrations": "sql/migrations/*_world.sql", "server": "src/game/AI/CreatureAI.cpp, CreatureEventAI.cpp, Maps/ScriptCommands.cpp, Objects/Creature.cpp, Spells/Spell.cpp"}, "table": "quest_template and creature_loot_template, patch 1.12", "retrieved": "2026-12-25"},
  "quests": {
   "5": {"money": 0, "xp": 390, "level": 20, "minLevel": 17, "choice": [], "fixed": []},
   "6": {"money": 0, "xp": 335, "level": 5, "minLevel": 2, "choice": [6076, 60, 3070], "fixed": []},

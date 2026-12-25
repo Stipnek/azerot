@@ -377,14 +377,14 @@ SPELL_BUILD_MAX = 5875  # 1.12.1: the spell_template row of the highest build no
 
 def snapshot_spell(t, socket, sid):
     eff = [f'{c}{n}' for n in (1, 2, 3) for c in ('effect', 'effectApplyAuraName', 'effectBasePoints', 'effectBaseDice', 'effectDieSides', 'effectDicePerLevel', 'effectRealPointsPerLevel',
-                                                    'effectAmplitude', 'effectTriggerSpell', 'effectMiscValue', 'effectImplicitTargetA', 'effectImplicitTargetB', 'effectMultipleValue', 'effectRadiusIndex', 'effectChainTarget')]
+                                                    'effectAmplitude', 'effectTriggerSpell', 'effectMiscValue', 'effectImplicitTargetA', 'effectImplicitTargetB', 'effectMultipleValue', 'effectRadiusIndex', 'effectChainTarget', 'dmgMultiplier')]
     cols = ['name', 'school', 'dispel', 'mechanic', 'dmgClass', 'attributes', 'attributesEx', 'attributesEx2', 'customFlags', 'castingTimeIndex', 'durationIndex',
             'rangeIndex', 'powerType', 'manaCost', 'baseLevel', 'spellLevel', 'maxLevel', 'procFlags', 'procChance', 'procCharges', 'stackAmount'] + eff
     rows = sql(socket, f'select {", ".join(cols)} from spell_template where entry = {sid} and build <= {SPELL_BUILD_MAX} order by build desc limit 1')
     if not rows:
         raise SystemExit(f'spell {sid} is not in the VMaNGOS spell_template')
     r = dict(zip(cols, rows[0]))
-    n = {k: (v if k == 'name' else float(v) if 'PerLevel' in k or 'MultipleValue' in k else int(v)) for k, v in r.items()}
+    n = {k: (v if k == 'name' else float(v) if 'PerLevel' in k or 'MultipleValue' in k or 'dmgMultiplier' in k else int(v)) for k, v in r.items()}
     dur = t['duration'].get(str(n['durationIndex']), {})
     rng = t['range'].get(str(n['rangeIndex']), {})
     effects = []
@@ -398,7 +398,8 @@ def snapshot_spell(t, socket, sid):
                         'misc': n[f'effectMiscValue{k}'], 'targets': [n[f'effectImplicitTargetA{k}'], n[f'effectImplicitTargetB{k}']],
                         **({'mult': n[f'effectMultipleValue{k}']} if n[f'effect{k}'] in MULTIPLE_VALUE else {}),
                         **({'radius': float(t['radius'][str(n[f'effectRadiusIndex{k}'])]['Radius'])} if n[f'effectRadiusIndex{k}'] else {}),
-                        **({'chain': n[f'effectChainTarget{k}']} if n[f'effectChainTarget{k}'] > 1 else {})})
+                        **({'chain': n[f'effectChainTarget{k}']} if n[f'effectChainTarget{k}'] > 1 else {}),
+                        **({'chainMult': n[f'dmgMultiplier{k}']} if n[f'effectChainTarget{k}'] > 1 and n[f'dmgMultiplier{k}'] != 1 else {})})
     return {
         'name': n['name'], 'nameRu': t['ru'].get(str(sid), {}).get('Name_lang', ''),
         'castMs': int(t['cast'].get(str(n['castingTimeIndex']), {}).get('Base') or 0), 'durationMs': int(dur.get('Duration') or 0),
@@ -483,6 +484,8 @@ def typed_effects(sid, d, snap):
             if not kind:
                 raise SystemExit(f'spell {sid} ({d["name"]}): aura {e["aura"]} is not handled by the game yet')
             x = {'type': kind, 'secs': secs}
+            if e['targets'] == AREA_AROUND_CASTER and spell_target(sid, d) == 'target':
+                x['area'] = True  # Intimidating Shout: the target is stunned, everyone around is feared
             if e['aura'] == 23:  # periodic trigger: the triggered spell's damage every period (Volatile Infection)
                 tr = snap[str(e['trigger'])]
                 if e['period'] == d['durationMs']:  # one pulse: the triggered spell itself (Whirlwind of the Kurzen Elite)
@@ -560,7 +563,7 @@ def typed_effects(sid, d, snap):
         elif kind == 'summon':  # the creature joins its summoner's fight (owner 2026-12-20: Morganth's Succubus and Minion)
             out.append({'type': kind, 'enemy': summoned_enemy(sid, e['misc']), 'pet': e['effect'] == 56, 'count': e['bp'] + e['die']})  # amount = creatures
         else:
-            out.append(dict(pts, type=kind, **({'chain': e['chain']} if e.get('chain') else {}), **({'mult': e['mult']} if e['effect'] in MULTIPLE_VALUE else {})))
+            out.append(dict(pts, type=kind, **{k: e[k] for k in ('chain', 'chainMult') if e.get(k)}, **({'mult': e['mult']} if e['effect'] in MULTIPLE_VALUE else {})))
     return out
 
 

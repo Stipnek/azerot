@@ -231,7 +231,9 @@
     if (!c) return null;
     const l = lvl === undefined ? c.minLevel : level(lvl), table = CREATURES.classLevel[String(c.unitClass)];
     if (!table || !table[l - 1]) throw new RangeError('No Classic creature base numbers for class ' + c.unitClass + ' at level ' + l);
-    const base = table[l - 1];
+    const base = table[l - 1], body = c.levels && c.levels[l]; /* VMaNGOS: its own row for every level of the creature */
+    if (body) return { key: key, entry: c.entry, level: l, rank: c.rank, type: c.type, school: c.school, health: body.health, mana: body.mana,
+      minDamage: body.minDamage, maxDamage: body.maxDamage, attackTime: c.attackTime / 1000, armor: body.armor, meleeAP: body.meleeAP, resist: Object.assign({}, c.resist || {}) };
     return {
       key: key, entry: c.entry, level: l, rank: c.rank, type: c.type, school: c.school,
       health: Math.max(1, Math.trunc(base[0] * c.healthMultiplier)), mana: Math.trunc(base[1] * c.powerMultiplier),
@@ -267,7 +269,7 @@
       : near === l ? 1 : classDamage(table, l, a.attackTime) / classDamage(table, near, a.attackTime);
     const arm = near === l || !table[near - 1][2] ? 1 : table[l - 1][2] / table[near - 1][2];
     return Object.assign(a, { minDamage: a.minDamage * dmg, maxDamage: a.maxDamage * dmg, armor: Math.round(a.armor * arm),
-      perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, meleeAP: c.meleeFromClassBase || near !== l ? table[l - 1][3] : c.meleeAttackPower, real: true });
+      perTurn: (a.minDamage + a.maxDamage) / 2 * dmg * TURN_SECONDS / a.attackTime, meleeAP: a.meleeAP !== undefined ? a.meleeAP : c.meleeFromClassBase || near !== l ? table[l - 1][3] : c.meleeAttackPower, real: true });
   }
 
   /* Unit::CalculateSpellDamage (Unit.cpp): the amount of a creature's spell effect at the caster's level — the level clamped to the

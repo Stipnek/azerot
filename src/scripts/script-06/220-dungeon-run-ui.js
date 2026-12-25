@@ -26,8 +26,9 @@
   /* Итог забега и экран между комнатами: [середина окна, кнопки] для resultShow. */
   function runSummaryHtml() {
     if (run.state === 'cleared') setCleared(run.dk);
+    const bosses = function (rooms) { return rooms.filter(function (k) { return B.DUNGEON_LOOT[k]; }).length; };
     const loot = lootStacks(run.loot.map(function (l) { return { item: questLootItem(l.itemId), count: l.count }; }));
-    return ['<div class="ui-line"></div><h3>' + (run.state === 'cleared' ? 'Подземелье пройдено' : run.state === 'exit' ? 'Отряд вышел с добычей' : 'Забег окончен') + '</h3><p>Боссов убито: ' + run.kills + ' из ' + run.rooms.length + ' · опыт: ' + run.xp + ' · отдыхов: ' + run.usedRest + '</p>' +
+    return ['<div class="ui-line"></div><h3>' + (run.state === 'cleared' ? 'Подземелье пройдено' : run.state === 'exit' ? 'Отряд вышел с добычей' : 'Забег окончен') + '</h3><p>Боссов убито: ' + bosses(run.rooms.slice(0, run.kills)) + ' из ' + bosses(run.rooms) + ' · опыт: ' + run.xp + ' · отдыхов: ' + run.usedRest + '</p>' +
       (loot.length ? '<h3>' + (run.dmLootReady ? 'Добыча с боссов' : 'Трофеи боссов (справочно, не в сумке)') + '</h3><div class="ui-items">' + loot.map(function (l) { return azItemReceiptHtml(l.item, l.count, true); }).join('') + '</div>' : ''),
       '<button class="btn" id="again">Новый забег</button><button class="btn" id="back">На карту</button>'];
   }
@@ -48,15 +49,21 @@
   function dmCanGear(){return !!S.hero&&!!run&&['between','cleared'].includes(run.state);}
   function dmOpenGear(){if(!dmCanGear())return false;clearTimeout(autoTimer);run.dmAutoPaused=true;const activeRun=run,hero=S.hero;if(!dungeonGearDialog){dungeonGearDialog=document.createElement('dialog');dungeonGearDialog.className='az-sheet';dungeonGearDialog.setAttribute('aria-label','Экипировка между боями');document.body.append(dungeonGearDialog);}const d=dungeonGearDialog;d.innerHTML='<p role="status"></p><div data-dm-bag data-close-label="Вернуться к забегу"></div>';const repaint=saved=>{if(run!==activeRun||S.hero!==hero||!dmCanGear()){d.close();return;}d.querySelector('[role=status]').textContent=saved===false?'Не удалось сохранить изменения. Не закрывайте игру.':'Смена вещей не восстанавливает здоровье и ману. Автопереход приостановлен до следующего боя.';renderGearPanel(d.querySelector('[data-dm-bag]'),null,repaint);};if(!d.open)d.showModal();if(typeof window!=='undefined')window.AzerotEquipmentWindow?.decorate(d,d.querySelector('[data-dm-bag]'));repaint();return true;}
   /* Необязательная комната, которую предлагают прямо перед последним боссом, пока в неё не зашли. */
-  function dmDetour(){if(!run||run.state!=='between'||run.idx!==run.rooms.length-1)return null;const d=B.DUNGEONS[run.dk],key=(d.optional||[]).find(k=>!run.rooms.includes(k)&&B.ENCOUNTERS[k]);return key?Object.assign({key},d.detours[key]):null;}
+  function dmDetour(){if(!run||run.state!=='between'||run.idx!==run.rooms.length-1)return null;const d=B.DUNGEONS[run.dk],key=run.found.find(k=>!run.rooms.includes(k)&&B.ENCOUNTERS[k]);return key?Object.assign({key},d.detours[key]):null;}
   function dmAddDetour(){const way=dmDetour();if(!way||dungeonGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,0,way.key);if($('rdetour'))$('rdetour').disabled=true;if($('rnext'))$('rnext').textContent=way.next;if($('rnextname'))$('rnextname').textContent='Дальше: '+way.name;if($('runstat'))$('runstat').textContent=statusLine()+' Следующий бой — '+way.name+'. Дополнительного отдыха нет.';renderRoom();return true;}
   function dmMountControls(){if(!dmCanGear())return;const host=$('result'),put=(id,text,fn)=>{if(host.querySelector('#'+id))return;const b=gearButton(text,fn);b.id=id;(host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host).append(b);};put('rgear','Сумка и вещи',dmOpenGear);const way=dmDetour();if(way)put('rdetour',way.button,dmAddDetour);}
   /* Все вещи комнаты из таблиц движка (один источник) с шансом за победу: сначала группы боссов, потом строки со своим шансом; общие строки двух боссов складываются. */
   function dmLootList(room){
     const out=new Map(),add=([id,chance,,most],part)=>{const old=out.get(id),p=part*chance/100;out.set(id,{id,chance:old?1-(1-old.chance)*(1-p):p,count:Math.max(most,old?old.count:0)});};
-    const walk=(table,part,groups)=>{for(const [chance,times,ref] of table.refs||[])for(let n=0;n<times;n++)walk(ref,part*chance/100,groups);for(const row of groups?(table.groups||[]).flat():table.rows||[])add(row,part);};
+    const walk=(table,part,groups)=>{for(const [chance,times,ref] of table.refs||[])if(typeof ref!=='string')for(let n=0;n<times;n++)walk(ref,part*chance/100,groups);for(const row of groups?(table.groups||[]).flat():table.rows||[])add(row,part);};
     for(const groups of [true,false])for(const boss of B.DUNGEON_LOOT[room]||[])walk(boss.loot,1,groups);
     return [...out.values()];
+  }
+  /* Общая добыча мира с боссов комнаты (именные таблицы WORLD_LOOT.shared — сотни вещей): шанс зелёной и синей вещи вместо списка. */
+  function dmWorldLoot(room){
+    const expect=(table,color)=>[...(table.rows||[]),...(table.groups||[]).flat()].reduce((a,r)=>a+(questLootItem(r[0])?.color===color?r[1]/100:0),0)+(table.refs||[]).reduce((a,[chance,times,ref])=>a+chance/100*times*expect(B.WORLD_LOOT.shared[ref],color),0);
+    const named=(B.DUNGEON_LOOT[room]||[]).flatMap(boss=>(boss.loot.refs||[]).filter(ref=>typeof ref[2]==='string'));
+    return [['зелёная','#1eff00'],['синяя','#0070dd']].map(([name,color])=>[name,1-named.reduce((left,[chance,times,ref])=>left*Math.pow(1-chance/100*expect(B.WORLD_LOOT.shared[ref],color),times),1)]).filter(([,chance])=>chance>0);
   }
   function dmChance(part){const n=part*100;return (n<1?n.toFixed(2):String(Math.round(n))).replace('.',',')+'%';}
   let dmLobby=null,dmLobbyHero=null,dmLobbyPrevious=null,dmLobbyStarting=false,dmLobbyDungeon='';
@@ -75,7 +82,7 @@
     ['Отряд','Боссы','Добыча','Правила'].forEach((label,i)=>{const b=gearButton(label,()=>select(i));b.className='ui-tab';b.setAttribute('aria-controls','az-dm-panel-'+i);panels[i].id='az-dm-panel-'+i;tabs.push(b);nav.append(b);});
     select(Math.min(3,Math.max(0,Number(dmLobby.dataset.dmTab)||0)));
     const level=hLevel('me'),below=level<d.level,over=S.party.length>d.size,allowed=dmLobbyAllowed();
-    dmLobby.querySelector('.az-dm-meta').innerHTML='<div class="az-dm-stat ui-panel '+(below?'az-warn':'')+'"><small>Уровень героя</small><strong>'+level+' <span>/ рекоменд. '+d.level+'</span></strong><small>'+(below?'Ниже рекомендации':'Уровень подходит')+'</small></div><div class="az-dm-stat ui-panel"><small>Маршрут</small><strong>'+rooms.length+' <span>основных боёв</span></strong><small>'+optional.length+' по выбору</small></div><div class="az-dm-stat ui-panel"><small>Запас отряда</small><strong>'+rests+' <span>'+(rests===1?'полный отдых':rests>=2&&rests<=4?'полных отдыха':'полных отдыхов')+'</span></strong><small>'+(mage?'С водой мага':bag?'С едой из сумки':'Между боями')+'</small></div>';
+    dmLobby.querySelector('.az-dm-meta').innerHTML='<div class="az-dm-stat ui-panel '+(below?'az-warn':'')+'"><small>Уровень героя</small><strong>'+level+' <span>/ рекоменд. '+d.level+'</span></strong><small>'+(below?'Ниже рекомендации':'Уровень подходит')+'</small></div><div class="az-dm-stat ui-panel"><small>Маршрут</small><strong>'+rooms.length+' <span>основных боёв</span></strong><small>'+optional.length+' по выбору'+(optional.length&&optional.every(k=>d.rare&&d.rare[k])?', если встретится':'')+'</small></div><div class="az-dm-stat ui-panel"><small>Запас отряда</small><strong>'+rests+' <span>'+(rests===1?'полный отдых':rests>=2&&rests<=4?'полных отдыха':'полных отдыхов')+'</span></strong><small>'+(mage?'С водой мага':bag?'С едой из сумки':'Между боями')+'</small></div>';
     dmLobby.querySelector('.az-dm-count').textContent=S.party.length+' / '+d.size+' занято';
     const party=dmLobby.querySelector('[data-dm-party]'),roles={tank:0,heal:0,dd:0};
     S.party.forEach((k,i)=>{const cls=clsOf(k),sp=B.specOf(cls,specKey(k));roles[sp.role]++;const b=i===0?document.createElement('div'):gearButton('',()=>{if(dmLobbyAllowed())azOpen(i,b);});b.className='az-dm-member ui-card';b.dataset.dmSlot=String(i);b.innerHTML='<span class="az-dm-portrait">'+classBadge(cls,specKey(k))+'</span><span><small>'+ (i===0?'Вы · лидер':'В отряде · заменить')+'</small><strong>'+esc(heroName(k)||B.CLASSES[cls].name)+'</strong><small>'+hLevel(k)+' ур. · '+esc(RN[sp.role])+'</small></span>';party.append(b);});
@@ -85,7 +92,8 @@
     const order=rooms.slice();order.splice(Math.max(0,order.length-1),0,...optional);
     for(const k of order){
       const e=B.ENCOUNTERS[k],opt=optional.includes(k),first=k===rooms[0],li=document.createElement('li');li.className='ui-panel';li.dataset.stage=opt?'optional':first?'next':'later';
-      li.innerHTML='<span class="az-dm-step" aria-hidden="true">'+(opt?'◇':String(rooms.indexOf(k)+1).padStart(2,'0'))+'</span><div><strong>'+esc(e.name)+'</strong><small>'+e.level+' ур. · '+(opt?'Необязательный перед финалом':first?'Первый бой':'Ожидает впереди')+'</small><small>'+esc(e.tip||e.text||'')+'</small></div>';route.append(li);
+      li.innerHTML='<span class="az-dm-step" aria-hidden="true">'+(opt?'◇':String(rooms.indexOf(k)+1).padStart(2,'0'))+'</span><div><strong>'+esc(e.name)+'</strong><small>'+e.level+' ур. · '+(opt?'Необязательный перед финалом'+(d.rare&&d.rare[k]?', встречается в '+d.rare[k]+'% походов':''):first?'Первый бой':'Ожидает впереди')+'</small><small>'+esc(e.tip||e.text||'')+'</small></div>';route.append(li);
+      if(!B.DUNGEON_LOOT[k])continue;
       const details=document.createElement('details');details.className='ui-panel';details.innerHTML='<summary>'+esc(e.name)+' <small>варианты предметов</small></summary>';
       for(const {id,chance,count} of dmLootList(k)){
         const item=questLootItem(id),p=document.createElement('p');p.className='az-dm-item ui-item-row';
@@ -94,6 +102,7 @@
         const [note,cls]=on?['Уже надето','n']:owned?['Уже есть в сумке','n']:!gear?['Можно продать торговцу','n']:!wear?['Для другого класса, можно продать','r']:level>=(item.requiredLevel||0)?['Подходит вашему герою','g']:['Подходит, но нужен уровень '+item.requiredLevel,'r'];
         p.innerHTML='<span class="ui-slot" aria-hidden="true">'+azItemIconHtml(item)+'</span><span class="ui-name"><b style="color:'+esc(item.color)+'">'+esc(item.name)+(count>1?' ×1–'+count:'')+'</b>'+['Шанс '+dmChance(chance),...lines].map(line=>'<small>'+esc(line)+'</small>').join('')+'<small class="'+cls+'">'+esc(note)+'</small></span>';details.append(p);
       }
+      const world=dmWorldLoot(k);if(world.length){const p=document.createElement('p');p.className='hint';p.textContent='Из общей добычи мира: '+world.map(([name,chance])=>name+' вещь — '+dmChance(chance)).join(', ')+'.';details.append(p);}
       loot.append(details);
     }
     const footer=dmLobby.querySelector('footer'),note=document.createElement('div');note.className='az-dm-ready';note.id='az-dm-readiness';note.innerHTML='<strong>'+(over?'Слишком большой отряд':!allowed?'Начало недоступно':below?'Можно начать · уровень ниже рекомендации':'Можно начать')+'</strong><small>'+(over?'Уберите лишних участников через занятый слот.':!allowed?'Дождитесь окончания текущего действия.':!roles.heal?'Лекаря нет. Далее: путь ко входу и первый бой.':'Далее: путь ко входу и первый бой.')+'</small>';footer.append(note);
