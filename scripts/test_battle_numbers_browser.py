@@ -35,8 +35,8 @@ try:
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
             pg.locator('[data-pmode="tank"]').click(); pg.evaluate(WATCH)
-            # 20x health: the fight does not end before a crit is seen
-            pg.evaluate('()=>{const make=Battle.createBattle;Battle.createBattle=function(){const st=make.apply(this,arguments);st.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20});return st}}')
+            # 20x health: the fight does not end before a crit is seen; +25% crit of the main hero: only his numbers are on the screen (owner 2026-12-25)
+            pg.evaluate('()=>{const make=Battle.createBattle;Battle.createBattle=function(){const st=make.apply(this,arguments);st.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20;if(u.isMain)u.crit+=.25});return st}}')
             pg.locator('#poly-go').click()
             pg.locator('[data-speed="2"]').click()
             pg.wait_for_function("""()=>{const f=window.__fx,k=new Set(f.s);
