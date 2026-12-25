@@ -67,15 +67,14 @@
   /* Начало хода врага Classic (step, 170): его следующие 6 с; бегство прошлого хода кончается. */
   function foeTurnBegin(st, e) {
     const f = e.foe; f.t += CLASSIC.TURN_SECONDS; f.turns++;
-    if (e.secLast > st.sec) st.sec = e.secLast; /* его действия — не раньше конца каста, доигранного после прошлых 6 с (foeTurn); ход отмечен началом 6 с */
-    if (f.flee === 'running') foeReturn(st, e);
+    if (f.cast && (stunCover(e) > 0 || stunned(e) || foeSpell(f.cast.k.spell).school !== 'phys' && e.effects.some(function (x) { return x.kind === 'silence'; }))) { log(st, e.name + ': «' + (foeSpell(f.cast.k.spell).nameRu || foeSpell(f.cast.k.spell).name) + '» прервано', 'good'); emit(st, { t: 'castEnd', id: e.id, cut: true }); f.cast = null; } /* каст длится несколько ходов: оглушение и немота его сбивают */
+    if (f.flee === 'running' && f.turns - f.fledAt >= ROUND_TURNS) foeReturn(st, e);
   }
   /* Ход врага Classic (enemyAct, 160): с секунды, когда кончилось оглушение, до конца хода — проверки списка и EventAI, удары. Каст, начатый
      до конца хода, доигрывается в этом ходу, как у героя (130): его секунды сверх 6 с — долг следующего хода (debt). */
   function foeTurn(st, e) {
-    const f = e.foe, T = CLASSIC.TURN_SECONDS, from = Math.max(e.turnFrac !== undefined ? (1 - e.turnFrac) * T : 0, f.debt || 0);
-    f.debt = 0;
-    if (foeFlee(st, e)) return;
+    const f = e.foe, T = CLASSIC.TURN_SECONDS, from = e.turnFrac !== undefined ? (1 - e.turnFrac) * T : 0;
+    if (f.flee === 'running' || foeFlee(st, e)) return;
     const n0 = Math.round(from / FOE_CHECK.step), n1 = Math.round(T / FOE_CHECK.step);
     if (f.swing < f.t + from) f.swing = f.t + from;
     for (let i = n0; i < n1 && e.hp > 0 && !st.over && alive(st.heroes).length; i++) {
@@ -91,10 +90,6 @@
       if (!f.cast && !f.swap && now >= f.swing - 1e-9 && !f.ranged) { if (foeSwing(st, e, now)) { f.swing = now + e.attackTime * swingSlowOf(e); if (f.offhand) f.off = now + FOE_OFFHAND.delay; } } /* Боевое неистовство, Исступление (165) */
       if (!f.cast && !f.swap && f.off && now >= f.off - 1e-9) { f.off = 0; foeOffhand(st, e); }
       battleRelease(st);
-    }
-    if (f.cast && e.hp > 0 && !st.over) {
-      const s = f.cast.end - f.t; f.now = f.cast.end; st.secHold = e.secLast = heroSecAhead(e, s); f.debt = s - T; /* secLast: следующий ход врага отмечен не раньше конца каста (125) */
-      foeCastEnd(st, e); battleRelease(st);
     }
   }
   /* Тотемы врага (SUMMON_TOTEM: Дух-целитель и Тотем магмы знахарей, Опаляющий тотем шаманов): тотем повторяет своё заклинание каждые
@@ -262,6 +257,7 @@
   }
   function foeCastEnd(st, e) {
     const c = e.foe.cast, sp = foeSpell(c.k.spell); e.foe.cast = null;
+    emit(st, { t: 'eskill', src: e.id, id: 'cs' + c.k.spell, name: sp.nameRu || sp.name, icon: foeIcon(sp), held: true });
     const t = byId(st, c.tgt), to = t && t.hp > 0 ? t : foeTarget(st, e, c.k, sp);
     foeLand(st, e, sp, to, c.k.spell);
   }
@@ -460,7 +456,7 @@
   function foeFlee(st, e) {
     const f = e.foe;
     if (charmOf(e) || !f.cf.flee || f.flee || e.hp / e.maxHp * 100 > f.cf.flee.hp) return false;
-    f.flee = 'running'; f.queued = null; f.cast = null;
+    f.flee = 'running'; f.fledAt = f.turns; f.queued = null; f.cast = null;
     addEffect(e, { kind: 'flee', turns: 1, name: 'Убегает', icon: '🏃' });
     emit(st, { t: 'eskill', src: e.id, id: 'flee', name: 'Бегство', icon: '🏃' });
     log(st, e.name + ' убегает', 'yell');

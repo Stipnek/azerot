@@ -165,7 +165,7 @@
     const allies = alive(st.heroes).filter(function (x) { return !x.dummy || healer; }), others = allies.filter(function (x) { return x !== h && !x.pet && !x.dummy; });
     const has = function (s) { return h.skills.indexOf(s) !== -1 && (!h.beast || FERAL_CLASSIC.human.indexOf(s) !== -1); }, R = function (s) { return druidRank(h, s); };
     const know = function (s) {
-      if (!has(s) || h.cd[s]) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s)) return false;
       const c = druidManaCost(h, s); if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return true;
     };
@@ -238,7 +238,7 @@
     if (!healer) {
       /* Боец лечит (союзник или сам ниже 40% ХП, не чаще раза в 2 хода); облик совуха ради этого снимает, только если лекаря в отряде нет. */
       const low = allies.filter(function (a) { return !a.pet; }).sort(function (a, b) { return pct(a) - pct(b); })[0], free = !h.form || !others.some(function (x) { return x.role === 'heal'; });
-      if (low && free && pct(low) < OFF_HEAL.pct && !(h.offHealAt > h.drTurn - 2) && (know('htouch') || know('regrowth'))) { druidFormOff(st, h); if (bestHeal(low, true)) { h.offHealAt = h.drTurn; return; } }
+      if (low && free && pct(low) < OFF_HEAL.pct && !(h.offHealAt > h.drTurn - 2 * ROUND_TURNS) && (know('htouch') || know('regrowth'))) { druidFormOff(st, h); if (bestHeal(low, true)) { h.offHealAt = h.drTurn; return; } }
       if (attackers.length && pct(h) < DRUID_CLASSIC.selfHot && !myHot(h, 'rejuv') && sk('rejuv')) { cast('rejuv', h); return; }
     }
     /* Озарение 29166: мана от духа +400% и при чтении, 20 с — кому маны нужнее. */

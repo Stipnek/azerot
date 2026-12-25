@@ -176,7 +176,6 @@
   function hunterRevive(st, h, pet) {
     const T = h.wt || {}, r = hunterRank(h, 'revivepet');
     if (!use(st, h, 'revivepet')) return false;
-    if (T.imprevive) { const cut = 3 * T.imprevive; h.clock -= Math.min(cut, h.clock); }
     pet.hp = Math.max(1, Math.round(pet.maxHp * (r.health + 15 * (T.imprevive || 0)) / 100)); pet.dead = false; pet.effects = []; pet.cd = {};
     st.enemies.forEach(function (e) { if (e.threat) delete e.threat[pet.id]; });
     emit(st, { t: 'revive', id: pet.id }); log(st, h.name + ': «' + SKILLS.revivepet.name + '» — ' + pet.name + ' снова в бою', 'good');
@@ -191,7 +190,7 @@
     const T = h.wt || {}, t = focusEnemy(st), pet = hunterPet(st, h), petUp = pet && pet.hp > 0;
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s] || !weaponReady(h, s)) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s) || !weaponReady(h, s)) return false;
       if (!h.classic.ranged && HUNTER_CLASSIC.needRanged.indexOf(s) !== -1) return false; /* Classic: «Requires Ranged Weapon» у выстрелов и укусов */
       const c = hunterManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
@@ -276,7 +275,7 @@
       addEffect(t, { kind: 'hmark', rap: Math.round(r.rap * (1 + 0.03 * (T.impmark || 0))), sec: r.secs, src: h.id, name: SKILLS.huntersmark.name, icon: SKILLS.huntersmark.icon }); emit(st, { t: 'debuff', tgt: t.id }); return;
     }
     /* Укус змеи: мультидот (dotTarget), не на почти мёртвую цель. */
-    const sting = sk('serpent') ? dotTarget(st, h, SKILLS.serpent.name, 3) : null;
+    const sting = sk('serpent') ? dotTarget(st, h, SKILLS.serpent.name, 3 * ROUND_TURNS) : null;
     if (sting && pct(sting) > 0.25) {
       const r = R('serpent') || CLASSIC.spellRank(CLASSIC_SPELLS.serpent.ranks, h.level); use(st, h, 'serpent'); if (!skillLands(st, h, sting, 'phys', 'serpent')) return;
       addEffect(sting, { kind: 'dot', mult: 1, sec: r.dur, dur: r.dur, src: h.id, skill: 'serpent', name: SKILLS.serpent.name, icon: SKILLS.serpent.icon }); emit(st, { t: 'debuff', tgt: sting.id }); return;

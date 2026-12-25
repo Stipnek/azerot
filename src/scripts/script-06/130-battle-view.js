@@ -105,6 +105,7 @@ const SPR = {};
   function castBarHide(t) { if (t.cb && !t.cb.hidden) { t.cb.hidden = true; t.cbSkill = null; } }
   function castBarSync(u) {
     const t = toks[u.id]; if (!t || !t.cb || t.casting) return;
+    if (t.castOn) { if (u.hp > 0) return; t.castOn = false; } /* каст идёт и в чужие ходы (170) */
     const c = u.hp > 0 && B.chanState(u);
     if (!c) { castBarHide(t); return; }
     castBarSet(t, c.skill, true, c.left / c.dur * 100, c.name, secTxt(Math.round(c.left * 10) / 10).replace('.', ','), 450);
@@ -122,7 +123,7 @@ const SPR = {};
     const t = toks[u.id]; if (!t || !t.cb || reduced) return;
     t.casting = true;
     castBarSet(t, ev.id, false, 0, ev.name || '', '', 0, foeActIcon(ev)); void t.cb.offsetWidth; castBarSet(t, ev.id, false, 100, ev.name || '', '', ms, foeActIcon(ev));
-    clearTimeout(t.castT); t.castT = setTimeout(function () { t.casting = false; castBarHide(t); }, ms);
+    clearTimeout(t.castT); t.castT = setTimeout(function () { t.casting = false; if (!t.castOn) castBarHide(t); }, ms);
   }
   function foeSlots() { return st.enemies.some(function (e) { return e.boss; }) ? FOE_X_BOSS : FOE_X; }
   function petPos(hs, p) { const i = Math.max(0, hs.findIndex(function (h) { return h.id === p.owner; })), q = heroPos(i); return PORTRAIT_MQ.matches ? [q[0] + (q[0] < 50 ? -1 : 1) * (q[0] === 36 || q[0] === 64 ? 22 : 12), q[1] - 1] : [q[0], q[1] + 9]; }

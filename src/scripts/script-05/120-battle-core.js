@@ -25,7 +25,7 @@
      есть живой танк и ещё хотя бы один герой. Танк ходит первым (раньше него — только Ошеломление из незаметности, 222) и бьёт по разу каждого
      врага (tankTarget, 130); бойцы и их питомцы берут врага, которого танк уже ударил (focusEnemy, 130), а пока такого нет — ждут, но не
      больше TANK_PULL.wait ходов подряд. Лекарь не ждёт. Начальная угроза TANK_PULL.threat — враг встречает танка; больше неё — танк его ударил. */
-  const TANK_PULL = Object.freeze({ threat: 40, wait: 2 });
+  const TANK_PULL = Object.freeze({ threat: 40, wait: 2 * ROUND_TURNS });
   function tankMeets(st, e) { st.heroes.forEach(function (h) { if (h.role === 'tank' && h.hp > 0) e.threat[h.id] = TANK_PULL.threat; }); }
   function pullTanks(st) { const a = alive(st.heroes).filter(function (h) { return !h.dummy; }); return a.length > 1 ? a.filter(function (h) { return h.role === 'tank'; }) : []; }
   function tankStruck(e, tanks) { return tanks.some(function (h) { return (e.threat[h.id] || 0) > TANK_PULL.threat; }); }
@@ -92,7 +92,7 @@
     if (x.hp <= 0) return false;
     if (st.test || st.rnd() >= missChance(h, x, type, { type: type, skill: skill, hitBonus: hitBonus || 0, school: SKILL_SCHOOL[skill] || 'phys' })) return true;
     const dodge = meleeDodge(h, type); emit(st, Object.assign({ t: 'dmg', src: h.id, tgt: x.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: false }, dodge ? { dodge: true } : { miss: true }));
-    if (dodge) { log(st, x.name + ' уклоняется от удара', ''); if (h.skills && h.skills.indexOf('overpower') !== -1) h.overpowerReady = 2; }
+    if (dodge) { log(st, x.name + ' уклоняется от удара', ''); if (h.skills && h.skills.indexOf('overpower') !== -1) h.overpowerReady = REACTIVE_TURNS; }
     return false;
   }
   /* Попал ли по цели x последний удар или заклинание героя: n0 — число событий до него. Промахнулся — его дебаф не ложится. */
@@ -185,7 +185,7 @@
     if (!st.test && !opt.refl && !opt.dot && !opt.noMiss && (src.side !== tgt.side || (src.side === 'enemy' && src !== tgt)) && st.rnd() < missChance(src, tgt, type, opt)) { /* noMiss: тик канала-ауры (Похищение жизни и души, 229) — попадание проверено при наложении */
       if (meleeDodge(src, type) && !opt.noDodge) { /* решение 11: промах вплотную показывается как уклонение и открывает Превосходство */
         emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', '');
-        if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = 2;
+        if (src.skills && src.skills.indexOf('overpower') !== -1) src.overpowerReady = REACTIVE_TURNS;
       } else emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, miss: true });
       return 0;
     }
@@ -199,17 +199,17 @@
       if (ms > 0 && st.rnd() < ms) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, miss: true }); log(st, src.name + ' промахивается', 'good'); return 0; }
       const deter = tgt.effects.find(function (f) { return f.kind === 'deter'; }); /* Сдерживание охотника (19263): +25% уклонения и парирования */
       const free = canDodge(tgt), dg = !free ? 0 : tgt.effects.reduce(function (a, f) { return a + (f.kind === 'dodge' ? f.amt : 0); }, 0) + (tgt.dodgeBase || 0) + (deter ? deter.dodge : 0);
-      if (dg > 0 && st.rnd() < dg) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', 'good'); if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns; hunterAvoided(tgt, 'dodge'); rogueAvoided(st, tgt, 'dodge'); return 0; }
+      if (dg > 0 && st.rnd() < dg) { emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, dodge: true }); log(st, tgt.name + ' уклоняется от удара', 'good'); if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = REACTIVE_TURNS; hunterAvoided(tgt, 'dodge'); rogueAvoided(st, tgt, 'dodge'); return 0; }
       const pr = canParry(tgt) ? (tgt.parryBase || 0) + (deter ? deter.parry : 0) : 0;
       if (pr > 0 && st.rnd() < pr) {
-        if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = PROT_CFG.revengeTurns;
+        if (tgt.skills && tgt.skills.indexOf('revenge') !== -1) tgt.revengeReady = REACTIVE_TURNS;
         parryHaste(st, tgt); hunterAvoided(tgt, 'parry'); rogueAvoided(st, tgt, 'parry');
         emit(st, {t:'dmg',src:src.id,tgt:tgt.id,amt:0,absorbed:0,crit:false,dot:false,auto:!!opt.auto,parry:true}); log(st,tgt.name+' парирует удар','good'); return 0;
       }
       const sblk = tgt.cls === 'warrior' ? tgt.effects.find(function (f) { return f.kind === 'sblock'; }) : null;
       if (free && tgt.shieldBlock && st.rnd() < paladinBlockChance(tgt)) { blocked = true; emit(st, { t: 'block', src: src.id, tgt: tgt.id }); log(st, tgt.name + ' блокирует удар щитом', 'good'); paladinBlocked(st, tgt, src); } /* паладин-танк со щитом (Classic) */
       else if (free && tgt.cls === 'warrior' && hasShield(tgt) && st.rnd() < PROT_CFG.blockChance + (tgt.blockBonus || 0) + (sblk ? SHIELD_BLOCK.chance : 0)) {
-        blocked = true; tgt.revengeReady = PROT_CFG.revengeTurns;
+        blocked = true; tgt.revengeReady = REACTIVE_TURNS;
         if (sblk && --sblk.charges <= 0) tgt.effects = tgt.effects.filter(function (f) { return f !== sblk; });
         if (tgt.blockRage && st.rnd() < tgt.blockRage) gainRage(tgt, 1, 'block');
         emit(st,{t:'block',src:src.id,tgt:tgt.id}); log(st,tgt.name+' блокирует удар щитом','good');
@@ -436,7 +436,7 @@
   function stunCover(u) { return u.effects.reduce(function (a, f) { return f.kind === 'stun' && effectSecs(f) ? Math.max(a, f.cover === undefined ? Math.min(1, f.sec / CLASSIC.TURN_SECONDS) : f.cover) : a; }, 0); }
   function stunned(u) { return u.effects.some(function (f) { return f.kind === 'stun' && !effectSecs(f); }) || stunCover(u) >= 1 - 1e-9; }
   /* Оставшееся время эффекта для иконки и карточки (script-06): секунды («8 с») или ходы; без срока — пусто. */
-  function effTimeText(f) { if (!f || f.permanent || f.kind === 'enrage' || f.kind === 'shield') return ''; if (effectSecs(f)) return f.sec >= 60 ? Math.ceil(f.sec / 60 - 1e-9) + '\u00a0мин' : f.sec > 0 ? Math.ceil(f.sec - 1e-9) + '\u00a0с' : ''; /* минуты — как в WoW (бафф жертвы 30 мин, проклятия 2 мин) */ /* неразрывный пробел: на значке над фигуркой — одной строкой */ if (f.kind === 'mc') return f.left ? String(f.left) : ''; /* сколько ходов жрец ещё держит контроль (225) */ return f.turns ? String(f.turns) : ''; }
+  function effTimeText(f) { if (!f || f.permanent || f.kind === 'enrage' || f.kind === 'shield') return ''; if (effectSecs(f)) return f.sec >= 60 ? Math.ceil(f.sec / 60 - 1e-9) + '\u00a0мин' : f.sec > 0 ? Math.ceil(f.sec - 1e-9) + '\u00a0с' : ''; /* минуты — как в WoW (бафф жертвы 30 мин, проклятия 2 мин) */ /* неразрывный пробел: на значке над фигуркой — одной строкой */ if (f.kind === 'mc') return f.left ? String(f.left) : ''; /* сколько ходов жрец ещё держит контроль (225) */ return f.turns ? String(Math.ceil(f.turns - 1e-6)) : ''; }
   /* Убывание оглушений против существ (MaNGOS Zero SpellMgr GetDiminishingReturnsGroupType, DRTYPE_ALL): в одной группе по одной цели
      подряд — полностью, 50%, 25%, затем невосприимчивость; счёт сбрасывается через 15 с после конца последнего. Группы воина: вызванные
      (оглушение Рывка, Улучшенного реванша — DIMINISHING_TRIGGER_STUN) и прямые (Перехват, Оглушающий удар — DIMINISHING_CONTROL_STUN). */
@@ -503,8 +503,8 @@
 
   function startTurn(st, u) {
     if (u.maxEnergy && !comboFighter(u)) u.energy = Math.min(u.maxEnergy, Math.max(0, Number.isFinite(u.energy) ? u.energy : 0) + ENERGY_CFG.regen);
-    if (!(u.side === 'hero' && !u.pet && !u.dummy)) Object.keys(u.cd).forEach(function (k) { if (u.cd[k] > 0) u.cd[k]--; }); /* у героя перезарядки идут по часам хода (cdTick, 130) */
-    if (u.proto && u.tal && u.tal.anger > 0) gainRage(u, ARMS_PROTO.angerRage, 'anger');
+    if (!(u.side === 'hero' && !u.pet && !u.dummy)) Object.keys(u.cd).forEach(function (k) { if (u.cd[k] > 0) u.cd[k] = Math.max(0, u.cd[k] - (u.pet ? 1 : 1 / ROUND_TURNS)); if (u.cd[k] < 1e-6) u.cd[k] = 0; }); /* у героя перезарядки идут по часам хода (cdTick, 130) */
+    if (u.proto && u.tal && u.tal.anger > 0) gainRage(u, ARMS_PROTO.angerRage / ROUND_TURNS, 'anger');
     if (u.side === 'hero' && u.maxMana) {
       u.mana = Math.min(u.maxMana, u.mana + manaRegenOf(u)); u.manaMark = u.mana; /* manaMark: мана в начале своего хода — потрачена ли в ход (решение 8) */
       if (u.oom && u.mana >= u.maxMana * MANA_CFG.oomBack) u.oom = false;
@@ -516,13 +516,13 @@
       if (u.effects.indexOf(f) === -1) continue;
       const src = f.src ? byId(st, f.src) : null;
       if (effectSecs(f)) f.cover = Math.min(1, Math.max(0, f.sec) / CLASSIC.TURN_SECONDS);
-      if (f.kind === 'dot' && src && !(src.cls === 'warlock' && warlockTick(st, src, u, f))) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.agony ? f.mult * warlockAgonyShare(f) : effectSecs(f) ? f.mult * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.mult; f.tick = (f.tick || 0) + 1; const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, fx: f.name, skill: f.skill, flat: f.flat, school: f.school, threatBonus: f.threatBonus }); /* flat — весь урон ранга (ловушки и Укус виверны охотника, 228); тик берёт свою долю множителем */ if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); if (f.drain && dd > 0 && src.hp > 0) heal(st, src, src, dd, { hot: true, noCrit: true, fx: f.name }); /* Вытягивание жизни (229) */ }
+      if (f.kind === 'dot' && src && !(src.cls === 'warlock' && warlockTick(st, src, u, f))) { const mm = f.ramp ? f.ramp[Math.min(f.tick || 0, f.ramp.length - 1)] : f.agony ? f.mult * warlockAgonyShare(f) : effectSecs(f) ? f.mult * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.mult / ROUND_TURNS; f.tick = (f.tick || 0) + 1; const dd = damage(st, src, u, mm, { type: f.bleed ? 'phys' : 'magic', dot: true, pure: !!f.bleed, fx: f.name, skill: f.skill, flat: f.flat, school: f.school, threatBonus: f.threatBonus }); /* flat — весь урон ранга (ловушки и Укус виверны охотника, 228); тик берёт свою долю множителем */ if (f.vt && dd) alive(st.heroes).forEach(function (x) { if (x.maxMana) x.mana = Math.min(x.maxMana, x.mana + dd * 0.05); }); if (f.drain && dd > 0 && src.hp > 0) heal(st, src, src, dd, { hot: true, noCrit: true, fx: f.name }); /* Вытягивание жизни (229) */ }
       if (f.kind === 'ragegen') gainRage(u, f.per * f.cover * CLASSIC.TURN_SECONDS, 'regen'); /* Кровавая ярость: ярость за покрытые секунды хода (Э4б) */
       if (f.kind === 'furyregen') druidRegenTick(st, u, f, f.cover * CLASSIC.TURN_SECONDS); /* Неистовое восстановление (221): ярость в здоровье */
-      if (f.kind === 'hot' && src) heal(st, src, u, f.perSec ? f.perSec * f.cover * CLASSIC.TURN_SECONDS : f.dur ? f.amt * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.amt, { hot: true, fx: f.name }); /* perSec — лечение в секунду за покрытые секунды хода (Обновление врага Classic, 165) */ /* owner 2026-12-04: effects cast before death keep ticking until they expire */
+      if (f.kind === 'hot' && src) heal(st, src, u, f.perSec ? f.perSec * f.cover * CLASSIC.TURN_SECONDS : f.dur ? f.amt * f.cover * CLASSIC.TURN_SECONDS / f.dur : f.amt / ROUND_TURNS, { hot: true, fx: f.name }); /* perSec — лечение в секунду за покрытые секунды хода (Обновление врага Classic, 165) */ /* owner 2026-12-04: effects cast before death keep ticking until they expire */
     }
     if (u.hp <= 0) return;
     if (u.side === 'enemy') { const sc = stunCover(u); if (sc > 0 && sc < 1) u.turnFrac = 1 - sc; }
-    u.effects = u.effects.filter(function (f) { if (f.kind === 'enrage' || effectSecs(f)) return true; f.turns--; if (f.turns <= 0 && f.kind === 'bless') paladinUnbless(u, f); return f.turns > 0; });
+    u.effects = u.effects.filter(function (f) { if (f.kind === 'enrage' || effectSecs(f)) return true; f.turns -= 1 / ROUND_TURNS; const on = f.turns > 1e-6; if (!on && f.kind === 'bless') paladinUnbless(u, f); return on; });
   }
 

@@ -138,6 +138,8 @@
       return '<button type="button" class="az-res' + (sel === s ? ' on' : '') + '" data-res="' + s + '" aria-label="' + esc('Сопротивление: ' + C.SCHOOLS[s] + ' ' + v) + '"><i style="background-position:0 ' + (RES_SPRITE[s] * 12.87).toFixed(2) + '%"></i><b' + (v && v !== '∞' ? ' class="up"' : '') + '>' + v + '</b></button>';
     }).join('') + '</div>';
   }
+  /* Перезарядка способности врага хранится в раундах по 6 с (120), показ — в секундах; «раз за бой» (99) — без отсчёта. */
+  function foeCdLeft(u, id) { return Math.ceil(Math.min(99, (u.cd[id] || 0) * B.ROUND_SEC) - 1e-6); }
   function battleHeroCard(u) {
     const foe = u.side === 'enemy', k = cardKey(u), owner = u.pet ? B.byId(st, u.owner) : null, c = !foe && B.CLASSES[u.cls], tgt = foe && u.aggro && B.byId(st, u.aggro);
     const sub = foe ? u.level + ' ур.' + (u.creature && u.creature !== 'none' && B.creatureSchools ? ' · ' + B.creatureSchools.TYPES[u.creature] : '') + (u.boss ? ' · босс' : '')  : u.pet ? 'Питомец' + (owner ? ' · ' + owner.name : '') : (c ? c.name : '') + ' · ' + (u.neutralTraining ? 'без специализации' : u.specName) + ' · ' + u.level + ' ур.';
@@ -145,7 +147,7 @@
     const face = u.pet || !c ? '<span class="az-card-emo">' + unitBadge(u) + '</span>' : classBadge(u.cls, u.neutralTraining ? '' : u.spec);
     /* враг: его способности — иконка (с ходами до готовности), название, коротко что делает */
     const esk = foe ? (u.eskills || []).map(function (s) {
-      const left = Math.ceil(u.cd[s.id] || 0); /* перезарядка героя по часам хода — дробная; показ в ходах вверх */
+      const left = foeCdLeft(u, s.id);
       return '<li' + (left ? ' class="az-card-cd"' : '') + '><span class="az-card-ei">' + cardEffIcon({ name: s.name, icon: s.icon, id: s.id }) + (left ? '<i>' + left + '</i>' : '') + '</span><span class="az-card-en"><b>' + esc(s.name) + '</b>' + (s.text ? '<small>' + esc(s.text) + '</small>' : '') + '</span></li>';
     }).join('') : '';
     const sh = u.effects.find(function (f) { return f.kind === 'shield'; });
@@ -182,7 +184,7 @@
     let d, left;
     if (u.side === 'hero' && sid === 'auto') { const A = presentationAuto(u); d = { name: A.name, icon: A.icon, azIconKey: azKey(A), cd: 0, text: 'Автоатака. ' + B.autoAttackText(u.cls, u.spec, A) }; left = 0; }
     else if (u.side === 'hero' && String(sid).indexOf('passive') === 0) { const ps = integratedUnitPassives(u).concat(u.racePassive ? [u.racePassive] : [])[Number(String(sid).split(':')[1]) || 0]; d = { name: ps.name, icon: ps.icon, azIconKey: azKey(ps), cd: 0, text: ps.text }; left = 0; }
-    else if (u.side === 'hero') { d = B.SKILLS[sid]; left = Math.ceil(u.cd[sid] || 0); }
+    else if (u.side === 'hero') { d = B.SKILLS[sid]; left = Math.ceil((u.cd[sid] || 0) * B.TURN_SEC - 1e-6); }
     else if (sid === 'atk') { d = { name: 'Атака', id: 'atk', cd: 0, text: 'Обычный удар по цели, которую враг выбрал.' }; left = 0; }
     else { d = (u.eskills || []).find(function (x) { return x.id === sid; }); left = u.cd[sid] || 0; }
     if (!d) return;

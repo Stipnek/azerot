@@ -131,7 +131,7 @@
       const A = presentationAuto(u);
       if (!barMap[u.id]) h += '<div class="ab auto" data-sk="auto" title="' + esc(A.name) + '"><span aria-hidden="true">' + wowIcon(A) + '</span></div>';
       h += barIds(u).map(function (s) {
-        const d = B.SKILLS[s], left = cdHide && cdHide.id === u.id && cdHide.sk === s ? 0 : Math.ceil(u.cd[s] || 0), nomana = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.mana && u.maxMana && u.mana < d.mana, norage = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.rage !== undefined && !B.canPayRage(u, s), noenergy = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.energy !== undefined && !B.canPayEnergy(u, s);
+        const d = B.SKILLS[s], left = cdHide && cdHide.id === u.id && cdHide.sk === s ? 0 : Math.ceil((u.cd[s] || 0) * B.TURN_SEC - 1e-6), nomana = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.mana && u.maxMana && u.mana < d.mana, norage = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.rage !== undefined && !B.canPayRage(u, s), noenergy = !(cdHide && cdHide.id === u.id && cdHide.sk === s) && d.energy !== undefined && !B.canPayEnergy(u, s);
         /* владелец 2026-12-05: как панель WoW Classic — умение, которое сейчас нельзя применить (Рывок после начала боя, Реванш и Превосходство без условия), затемнено; не хватает ресурса — значок синеет */
         const chg = u.charging && u.charging[s], charged = !chg && !left && B.paladinClassic && B.paladinClassic.FIGHT_CHARGE[s]; if (chg || charged) fightChargeStyle(); /* владелец 2026-12-06: заряд боями */
         const unusable = (s === 'charge' && u.charged) || (s === 'revenge' && !(u.revengeReady > 0)) || (s === 'overpower' && !(u.overpowerReady > 0)), nores = !unusable && (nomana || norage || noenergy);
@@ -142,8 +142,8 @@
     } else {
       h += '<div class="ab auto foe" data-sk="atk" title="Атака"><span aria-hidden="true">' + foeActIcon({ id: 'atk', name: 'Атака' }) + '</span></div>';
       h += u.eskills.map(function (s) {
-        const left = cdHide && cdHide.id === u.id && cdHide.sk === s.id ? 0 : Math.ceil(u.cd[s.id] || 0);
-        return '<div class="ab" data-sk="' + s.id + '"><span aria-hidden="true">' + foeActIcon(s) + '</span><span class="sw" style="--p: ' + (left ? left / (s.cd || 1) * 100 : 0) + '%"></span><span class="cdn">' + (left || '') + '</span></div>';
+        const left = cdHide && cdHide.id === u.id && cdHide.sk === s.id ? 0 : foeCdLeft(u, s.id);
+        return '<div class="ab" data-sk="' + s.id + '"><span aria-hidden="true">' + foeActIcon(s) + '</span><span class="sw" style="--p: ' + (left ? Math.min(100, left / ((s.cd || 1) * B.ROUND_SEC) * 100) : 0) + '%"></span><span class="cdn">' + (left || '') + '</span></div>';
       }).join('');
     }
     el.innerHTML = pr + '<div class="abrow">' + h + '</div>';

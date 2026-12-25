@@ -36,7 +36,7 @@
        удары паладина его продлевают. */
     jor: 1.0, socPpm: 7, solPpm: 20, sojPpm: 5, sorFast: 1.5, sorSlow: 4, judgeSecs: 10,
     holylight: 1.6, flash: 0.85, exorcism: 2.2, hammer: 2.0, holywrath: 1.2, hshockHeal: 1.3, hshockDmg: 1.4, 
-    forbear: 10, bopTurns: 2, offHealGap: 2,
+    forbear: 10, bopTurns: 2, offHealGap: 2 * ROUND_TURNS,
     undead: ['undead', 'demon'], cast: ['holylight', 'flash', 'hammer', 'holywrath', 'turnundead'] };
   /* Ауры (владелец 2026-12-06): работает та, что больше всего подходит спеку; ауры сопротивления убраны. Уровни тренера Classic;
      Аура святости — талант Воздаяния. Второй паладин в отряде берёт следующую по списку своего спека: одинаковые не складываются. */
@@ -354,7 +354,7 @@
     const T = h.wt || {}, C = PALADIN_CLASSIC, healer = !h.neutralTraining && h.role === 'heal', tank = !h.neutralTraining && h.role === 'tank';
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s]) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s)) return false;
       const c = paladinManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return true;
@@ -445,7 +445,7 @@
     } else if (!h.offHealAt || h.offHealAt <= h.paTurn - C.offHealGap) {
       const x = people.filter(function (a) { return a !== h; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
       if (x && pct(x) < OFF_HEAL.pct && bestHeal(x, true)) { h.offHealAt = h.paTurn; return done(); }
-      if (pct(h) < 0.35 && !(h.selfHealAt > h.paTurn - 3) && bestHeal(h, true)) { h.selfHealAt = h.paTurn; h.offHealAt = h.paTurn; return done(); }
+      if (pct(h) < 0.35 && !(h.selfHealAt > h.paTurn - 3 * ROUND_TURNS) && bestHeal(h, true)) { h.selfHealAt = h.paTurn; h.offHealAt = h.paTurn; return done(); }
     }
     /* Благословение истекло (50 ходов) — паладин обновляет его за ману в свой ход, одно за ход. */
     const rebless = people.map(function (x) { return x.effects.some(function (f) { return f.kind === 'bless' && f.src === h.id; }) ? null : [x, paladinBlessFor(st, h, x)]; }).find(function (r) { return r && r[1] && sk(r[1]); });

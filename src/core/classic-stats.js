@@ -13,7 +13,7 @@
 
   const MAX_LEVEL = 60;
   /* Owner decision 1 (2026-12-12): one turn is about 6 seconds of Classic time; a mana tick is 2 seconds. */
-  const TURN_SECONDS = 6, TICK_SECONDS = 2;
+  const TURN_SECONDS = 2, ROUND_SECONDS = 6, TICK_SECONDS = 2;
   /* Owner decision 9 and MaNGOS Zero: a physical crit doubles, a spell or heal crit is x1.5. */
   const CRIT_MULTIPLIER = Object.freeze({ physical: 2, spell: 1.5 });
   /* Unit::GetAPMultiplier with normalized = true: the weapon speed instant attacks use instead of the real one. */
@@ -330,7 +330,7 @@
   }
 
   return Object.freeze({
-    MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
+    MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, ROUND_SECONDS: ROUND_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
     NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, FERAL_SPEED: FERAL_SPEED, OFF_HAND_DAMAGE: OFF_HAND_DAMAGE, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
     baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, baseHealth: baseHealth, shieldBlockValue: shieldBlockValue, mana: mana,
     meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit, feralHit: feralHit, swingsPerTurn: swingsPerTurn,

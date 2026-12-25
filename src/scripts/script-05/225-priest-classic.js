@@ -52,8 +52,8 @@
     if (u.effects && u.effects.some(function (f) { return f.kind === 'soulregen'; })) { m *= 2; cast = Math.max(cast, 0.5); } /* Улучшенное похищение души (18371: +100%, при чтении — 50%; 229) */
     const sac = u.cls === 'warlock' ? warlockSacrificeOf(u) : null, flat = (sac && sac.mana ? u.maxMana * sac.mana : 0) + (u.palWisdom || 0); /* Благословение мудрости паладина (227); */ /* Демоническое жертвоприношение охотника Скверны: % маны за ход (229) */
     if (u.spiritMana === undefined) return MANA_CFG.regen * m + flat;
-    const spent = u.manaMark !== undefined && u.mana < u.manaMark;
-    return u.spiritMana * m * (spent ? cast : 1) + flat;
+    const full = u.manaAgo === undefined ? 1 : Math.min(1, Math.max(0, (u.manaAgo - 5) / CLASSIC.TURN_SECONDS)); /* доля прошлого хода после пяти секунд без трат (manaAgo — use, 130) */
+    return u.spiritMana * m * (full + (1 - full) * cast) + flat;
   }
   function priestClassicSetup(st, opts) {
     st.heroes.forEach(function (h, i) {
@@ -92,7 +92,7 @@
      умениями Classic (165): лекарь лечит отряд, заклинатель бьёт заклинаниями, боец — оружием, белые удары на 25% реже. Отряд его не бьёт; враг,
      которого он задел, бьёт его, а не отряд (charmRival). Жрец отпускает контроль: через 4 своих хода (Classic: до 60 с), когда бить больше
      некого, жреца оглушили, у него меньше 35% ХП или лекарю надо срочно лечить. После контроля враг дерётся как прежде. */
-  const MIND_CONTROL = { turns: 4, selfPct: 0.35, urgent: 0.25, swingSlow: 0.25, hard: 1.5 };
+  const MIND_CONTROL = { turns: 4 * ROUND_TURNS, selfPct: 0.35, urgent: 0.25, swingSlow: 0.25, hard: 1.5 };
   function charmOf(u) { return u.side === 'enemy' && u.effects ? u.effects.find(function (f) { return f.kind === 'mc'; }) || null : null; }
   /* За кого существо сейчас: подконтрольный — за отряд. */
   function sideNow(u) { return charmOf(u) ? 'hero' : u.side; }
@@ -169,7 +169,7 @@
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const holySpell = function (s) { return PRIEST_CLASSIC.holy.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s]) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s)) return false;
       if (sf && holySpell(s)) return false; /* Облик Тьмы: заклинания Света недоступны (Classic) */
       const c = priestManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
@@ -267,12 +267,12 @@
     };
     /* Подлечивание не-лекарем в отряде (владелец 2026-12-05: «прист … видит, что кто-то проседает, накидывает на него хил»): союзник ниже 40% ХП —
        щит или лечение, не чаще раза в 2 хода; в одиночку жрец по-прежнему лечит только себя. */
-    if (!healer && others.length && !(h.offHealAt > h.prTurn - 2)) {
+    if (!healer && others.length && !(h.offHealAt > h.prTurn - 2 * ROUND_TURNS)) {
       const x = allies.filter(function (a) { return !a.pet && !a.dummy; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
       if (x && pct(x) < OFF_HEAL.pct && (shieldOn(x) || bestHeal(x, true))) { h.offHealAt = h.prTurn; return finish(); }
     }
     /* Боец лечит себя прямым лечением только в крайнем случае (ниже 35% ХП, не чаще раза в 3 хода): иначе лечение меньше входящего урона и бой не кончается. */
-    if (!healer && pct(h) < 0.35 && !(h.selfHealAt > h.prTurn - 3) && bestHeal(h, true)) { h.selfHealAt = h.prTurn; return finish(); }
+    if (!healer && pct(h) < 0.35 && !(h.selfHealAt > h.prTurn - 3 * ROUND_TURNS) && bestHeal(h, true)) { h.selfHealAt = h.prTurn; return finish(); }
     if (!healer && attackers.length && pct(h) < 0.8 && sk('renew') && !hasEff(h, 'hot', h.id)) { go('renew'); hot(st, h, h, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3, classicRankOf(h, 'renew').dur); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
     if (healer) {
       /* Владелец 2026-12-09/10: лечит, если по прогнозу до следующего хода жреца кто-то окажется ниже 50% ХП (healNeedy, 150);

@@ -166,7 +166,7 @@
   }
   function warlockArmorEffect(h, id) {
     const r = warlockRank(h, id), armor = warlockNum(h, r.armor), regen = warlockNum(h, r.regen);
-    return { kind: 'hot', amt: regen * CLASSIC.TURN_SECONDS / 5, turns: 999, permanent: true, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon, desc: '+' + armor + ' к броне, ' + regen + ' здоровья раз в 5 с' };
+    return { kind: 'hot', amt: regen * CLASSIC.ROUND_SECONDS / 5, turns: 999, permanent: true, src: h.id, name: SKILLS[id].name, icon: SKILLS[id].icon, desc: '+' + armor + ' к броне, ' + regen + ' здоровья раз в 5 с' };
   }
   /* Связка души (19028): доля урона врага по чернокнижнику уходит демону, пока демон жив; демон не умирает от неё раньше, чем мог бы
      (весь остаток — ему, если доля больше его здоровья, демон гибнет). Возвращает урон, оставшийся чернокнижнику. */
@@ -244,7 +244,7 @@
   /* Бафф жертвы демона (18788; имена 1.12 — 18789…18792, ruRU): эффект боя и подпись в «Отряде» (script-06, api.warlockClassic.sacrificeBuff). */
   function warlockSacrificeBuff(spec, level) {
     const r = warlockRank({ level: level }, 'sacrifice'), per = CLASSIC.TURN_SECONDS / r.period, names = { imp: 'Горящее желание', voidwalker: 'Выносливость скверны', succubus: 'Прикосновение Тени', felhunter: 'Энергия Скверны' };
-    const s = spec === 'imp' ? { school: 'fire', pct: r.fire } : spec === 'succubus' ? { school: 'shadow', pct: r.shadow } : spec === 'felhunter' ? { mana: r.manaRegen / 100 * per } : { hp: r.hpRegen / 100 * per };
+    const s = spec === 'imp' ? { school: 'fire', pct: r.fire } : spec === 'succubus' ? { school: 'shadow', pct: r.shadow } : spec === 'felhunter' ? { mana: r.manaRegen / 100 * per } : { hp: r.hpRegen / 100 * CLASSIC.ROUND_SECONDS / r.period };
     const desc = s.hp ? r.hpRegen + '% здоровья раз в ' + r.period + ' с' : s.mana ? r.manaRegen + '% маны раз в ' + r.period + ' с' : (s.school === 'fire' ? 'Урон огнём' : 'Урон Тьмой') + ' +' + s.pct + '%';
     return { kind: s.hp ? 'hot' : 'sacrifice', amt: 0, sec: r.secs, name: names[spec] || SKILLS.sacrifice.name, icon: SKILLS.sacrifice.icon, sacrifice: s, desc: desc };
   }
@@ -270,7 +270,7 @@
     const T = h.wt || {}, t = focusEnemy(st), pet = warlockPet(st, h), petUp = pet && pet.hp > 0, P = CLASSIC_SPELL_PARTS;
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s]) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s)) return false;
       const c = warlockManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return true;
@@ -424,11 +424,11 @@
       }
     }
     /* ДоТы — мультидот (dotTarget, 130): Жертвенный огонь (прямой удар и горение), Порча, Вытягивание жизни (лечит чернокнижника). */
-    const imo = sk('immolate') ? dotTarget(st, h, SKILLS.immolate.name, 3) : null;
+    const imo = sk('immolate') ? dotTarget(st, h, SKILLS.immolate.name, 3 * ROUND_TURNS) : null;
     if (imo && pct(imo) > 0.2) { go('immolate'); if (hit('immolate', imo, P.immolate.d) > 0 && imo.hp > 0) dotOn('immolate', imo); return; }
-    const cor = sk('corruption') ? dotTarget(st, h, SKILLS.corruption.name, 3) : null;
+    const cor = sk('corruption') ? dotTarget(st, h, SKILLS.corruption.name, 3 * ROUND_TURNS) : null;
     if (cor && pct(cor) > 0.2) { go('corruption'); if (landed('corruption', cor)) dotOn('corruption', cor); return; }
-    const sip = sk('siphon') ? dotTarget(st, h, SKILLS.siphon.name, 3) : null;
+    const sip = sk('siphon') ? dotTarget(st, h, SKILLS.siphon.name, 3 * ROUND_TURNS) : null;
     if (sip && pct(sip) > 0.2) { go('siphon'); if (!landed('siphon', sip)) return; dotOn('siphon', sip); sip.effects[sip.effects.length - 1].drain = true; return; }
     /* Поджигание — сжигает свой Жертвенный огонь на цели; Огонь души — цель проживёт долгий каст. */
     const myImo = t.effects.find(function (f) { return f.kind === 'dot' && f.skill === 'immolate' && f.src === h.id; });
@@ -436,7 +436,7 @@
     const sf = R('soulfire');
     if (sk('soulfire') && sf && t.hp > warlockNum(h, sf.direct.max) * 1.5) { go('soulfire'); hit('soulfire', t, P.soulfire.d); pyro(t); return; }
     /* Основное заклинание — Стрела Тьмы. Жгучая боль — только в остаток хода, куда Стрела не помещается, или цель невосприимчива к Тьме. */
-    const sbCast = castSeconds(h, 'shadowbolt'), shortTurn = clocked(h) && turnLeft(h) < sbCast - 1e-9;
+    const sbCast = castSeconds(h, 'shadowbolt'), shortTurn = h.castReady ? h.castReady === 'searing' : clocked(h) && roundLeft(h) < sbCast - 1e-9;
     if (sk('searing') && (shortTurn || !has('shadowbolt') || immuneTo(t, 'shadow'))) { go('searing'); hit('searing', t, P.searing.d); return; } /* «Causes a high amount of threat»: числа нет ни в spell_threat MaNGOS Zero, ни в SpellEffect клиента — угроза обычная (вопрос владельцу) */
     if (sk('shadowbolt')) { go('shadowbolt'); hit('shadowbolt', t, P.shadowbolt.d); }
   }

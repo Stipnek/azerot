@@ -66,7 +66,7 @@
     if (r === 'r_meld') { h.effects = h.effects.filter(function (f) { return !f.meld; }); return; } /* любое действие снимает Слияние с тенью */
     const foes = alive(st.enemies); if (!foes.length) return;
     const fromFoe = function (f) { const o = byId(st, f.src); return o && o.side === 'enemy'; };
-    const go = function () { h.cd[r] = SKILLS[r].cd; emit(st, { t: 'skill', src: h.id, skill: r }); };
+    const go = function () { h.cd[r] = SKILLS[r].cd * ROUND_TURNS; emit(st, { t: 'skill', src: h.id, skill: r }); };
     if (r === 'r_emfh') {
       // WotLK exception: remove existing movement/control effects, never grant immunity.
       const isRacialControl = function (f) { return ['stun', 'root', 'slow', 'silence'].indexOf(f.kind) !== -1; };
@@ -130,12 +130,14 @@
     const foes = alive(st.enemies); if (!foes.length) return;
     const owner = byId(st, p.owner), lv = p.level, d = PETS[p.spec];
     p.pw = Math.min(p.maxPw, p.pw + (p.pwType === 'focus' ? CLASSIC.petFocusPerTurn() * (p.focusMul || 1) : CLASSIC.petManaPerTurn(p.body.stats.spi))); /* focusMul — Звериная дисциплина охотника (228) */
-    let left = CLASSIC.TURN_SECONDS, casting = 0;
+    if (p.debt === undefined) { const lead = p.spec === 'imp' && CLASSIC.petSpellRank('pfireball', lv); p.debt = lead ? Math.max(0, lead.cast - ((p.castCut && p.castCut.pfireball) || 0)) : 0; } /* бес: огненная стрела прилетает в конце каста */
+    let left = CLASSIC.TURN_SECONDS - p.debt, casting = Math.max(0, p.castDebt || 0); p.debt = p.castDebt = 0;
+    const settle = function () { p.debt = Math.max(0, -left); p.castDebt = Math.max(0, casting - CLASSIC.TURN_SECONDS); };
     const rankOf = function (s) { return p.skills.indexOf(s) !== -1 && !p.cd[s] ? CLASSIC.petSpellRank(s, lv) : null; };
     /* Таланты чернокнижника на демона (229, warlockClassicSetup): skillMul — сила умения, castCut и cdCut — секунды каста и перезарядки. */
     const M = function (s) { return (p.skillMul && p.skillMul[s]) || 1; };
     const usep = function (s, r) {
-      const cast = r ? Math.max(0, r.cast - ((p.castCut && p.castCut[s]) || 0)) : 0, t = Math.max(PET_GCD, cast); if (left < t - 1e-9) return false;
+      const cast = r ? Math.max(0, r.cast - ((p.castCut && p.castCut[s]) || 0)) : 0, t = Math.max(PET_GCD, cast); if (left <= 1e-9) return false;
       if (r) { const c = petCost(p, r); if (p.pw < c) return false; p.pw -= c; }
       left -= t; if (cast) casting += cast;
       const cut = p.cdCut && p.cdCut[s]; p.cd[s] = cut && r && r.cd ? Math.ceil(Math.max(0, r.cd - cut) / CLASSIC.TURN_SECONDS) : SKILLS[s].cd; emit(st, { t: 'skill', src: p.id, skill: s }); return true;
@@ -161,7 +163,7 @@
         }
         r = rankOf('pfireball');
         while (r && alive(st.enemies).length && usep('pfireball', r)) spell('pfireball', r, target(), 'magic');
-        return; /* бес не бьёт вплотную: держится на расстоянии и кастует (Classic) */
+        settle(); return; /* бес не бьёт вплотную: держится на расстоянии и кастует (Classic) */
       }
       case 'voidwalker': {
         /* Поглощение теней (владелец 2026-12-16, вариант 2): в Classic — только вне боя; у нас и в бою, когда здоровья меньше половины.
@@ -172,7 +174,7 @@
           const n = Math.min(p.channel.ticks, Math.floor(left / p.channel.period + 1e-9));
           for (let i = 0; i < n; i++) heal(st, p, p, p.channel.tick * M('pconsume'), { hot: true, noCrit: true, fx: SKILLS.pconsume.name });
           p.channel.ticks -= n; left -= n * p.channel.period; casting += n * p.channel.period;
-          if (p.channel.ticks > 0) return; /* весь ход в канале */
+          if (p.channel.ticks > 0) { settle(); return; } /* весь ход в канале */
           delete p.channel;
         }
         /* Мучение и Страдание — по правилу угрозы питомца (onTank, loose выше). */
@@ -215,6 +217,9 @@
         break;
       }
     }
-    const sh = p.effects.find(function (f) { return f.shell; }), secs = (CLASSIC.TURN_SECONDS - casting) / (sh ? sh.shell : 1), t = target(); /* Панцирный щит: удары реже */
-    if (secs > 0 && t && t.hp > 0) { swingMark(p, casting, p.attackTime * (sh ? sh.shell : 1)); /* удары хода для показа (130) */ emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon }); damage(st, p, t, prowl(), { type: 'phys', auto: true, secs: secs }); }
+    settle();
+    const sh = p.effects.find(function (f) { return f.shell; }), every = p.attackTime * (sh ? sh.shell : 1); /* Панцирный щит: удары реже */
+    p.swingIn = (p.swingIn || 0) + Math.min(CLASSIC.TURN_SECONDS, casting);
+    for (; p.swingIn < CLASSIC.TURN_SECONDS - 1e-9; p.swingIn += every) { const t = target(); if (!t || t.hp <= 0) break; swingMark(p, p.swingIn, 0); /* целый удар на своё время атаки */ emit(st, { t: 'auto', src: p.id, name: d.auto.name, icon: d.auto.icon }); damage(st, p, t, prowl(), { type: 'phys', auto: true, secs: p.attackTime }); }
+    p.swingIn = Math.max(0, p.swingIn - CLASSIC.TURN_SECONDS);
   }

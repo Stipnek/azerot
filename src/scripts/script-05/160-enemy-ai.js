@@ -20,7 +20,7 @@
      (маг, жрец, чернокнижник, охотник, друид вне облика), враг ближнего боя первый свой ход тратит на подход — как в Classic, где кастер успевал
      2–3 заклинания, пока враг бежал. Замедление или корни от героя во время подхода продлевают его на один ход (один раз). Враги-заклинатели
      (ИИ mystic, hexer) и манекены не подходят. В отряде с бойцом ближнего боя или с питомцем враги сразу заняты им (как танк в Classic). APPROACH.turns для симуляторов. */
-  const APPROACH = { turns: 1, skipAi: ['mystic', 'hexer', 'dummy', 'tankdummy', 'srcdummy'] };
+  const APPROACH = { turns: 1, secs: 4, /* 30 м до дальника минус 5 м удара — 25 м, бег существа 8 м/с (VMaNGOS: speed_run 1,14286 × 7): 3,1 с, вверх до целого хода */ skipAi: ['mystic', 'hexer', 'dummy', 'tankdummy', 'srcdummy'] };
   /* Owner 2026-11-28 (bug hunt): the imp casts from range, so it does not stop the approach (only melee pets hold enemies);
      Survival hunters fight in melee («Удар»), so they do not count as ranged. */
   const RANGED_PETS = { imp: true };
@@ -35,6 +35,8 @@
      или питомцем враг берёт без подхода (как раньше). Рывок воина ставит цель вплотную к воину и отменяет её подход.
      Удар по заклинателю задерживает его следующий каст по правилу Classic (pushback, spendTime в 130: 1,0 с, затем на 0,2 с меньше;
      мгновенные — без задержки, канал — короче); охотник (не Выживание), к которому враг вплотную, — в мёртвой зоне: его урон ×DISTANCE.deadZone. */
+  /* Подход в ходах врага; замедление и Досягаемость продлевают его ещё на столько же. */
+  function approachTurns() { return APPROACH.turns > 0 ? Math.max(1, Math.round(APPROACH.turns * APPROACH.secs / CLASSIC.TURN_SECONDS)) : 0; }
   const DISTANCE = { deadZone: 0.7 };
   /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; такого врага дальник покидает (отход). */
   function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
@@ -77,15 +79,16 @@
     return party.length === 1 ? party[0] : null;
   }
   function enemyApproach(st, e) {
+    if (e.foe && e.foe.cast) return false; /* дочитывает каст */
     if (e.foe && foeKeepsRange(st, e)) { /* враг Classic с дальним заклинанием не подходит, пока может его применить (165, решение В13) */
       if (e.approach === undefined) { e.approach = 0; e.near = approachAtStart(st, e) ? null : '*'; }
       return false;
     }
     if (e.approach === undefined) {
       e.near = '*';
-      e.approach = approachAtStart(st, e) ? APPROACH.turns : 0;
+      e.approach = approachAtStart(st, e) ? approachTurns() : 0; e.setOff = true;
       const rt = e.approach > 0 ? firstTarget(st, e) : null; /* 2026-12-10: в первый ход у врага ещё нет цели — в одиночном бою цель одна (Досягаемость работала только при смене цели) */
-      if (rt && rt.reach && st.rnd() < rt.reach) e.approach++;
+      if (rt && rt.reach && st.rnd() < rt.reach) e.approach += approachTurns();
     }
     if (!(e.approach > 0)) {
       if (!(APPROACH.turns > 0) || APPROACH.skipAi.indexOf(e.ai) !== -1) return false;
@@ -99,15 +102,20 @@
         e.near = t.id; return false;
       }
       if (e.near === t.id) return false;
-      e.approach = APPROACH.turns; e.near = t.id; e.approachSlowed = false;
-      if (t.reach && st.rnd() < t.reach) { e.approach++; log(st, t.name + ' держится дальше: ' + e.name + ' подходит на ход дольше', 'info'); } /* Досягаемость Света/Тьмы (владелец 2026-12-04) */
+      e.approach = approachTurns(); e.setOff = true; e.near = t.id; e.approachSlowed = false;
+      if (t.reach && st.rnd() < t.reach) { e.approach += approachTurns(); log(st, t.name + ' держится дальше: ' + e.name + ' подходит на ход дольше', 'info'); } /* Досягаемость Света/Тьмы (владелец 2026-12-04) */
     }
     if (!e.boss && e.effects.some(function (f) { return f.kind === 'root' && f.src && String(f.src).charAt(0) === 'h'; })) { /* босса корни героев не держат (владелец 2026-12-05) */
       emit(st, { t: 'eskill', src: e.id, id: 'root', name: 'Скован', icon: '🧊' }); log(st, e.name + ' скован и не может подойти', 'info'); return true;
     }
     e.approach--;
-    if (!e.boss && !e.approachSlowed && e.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && f.src && String(f.src).charAt(0) === 'h'; })) { e.approachSlowed = true; e.approach++; }
+    if (!e.boss && !e.approachSlowed && e.effects.some(function (f) { return (f.kind === 'slow' || f.kind === 'root') && f.src && String(f.src).charAt(0) === 'h'; })) {
+      const slow = e.effects.reduce(function (a, f) { return f.kind === 'slow' ? Math.max(a, f.slowPct || 50) : a; }, 0);
+      e.approachSlowed = true; e.approach += Math.max(1, Math.round(approachTurns() * (slow ? slow / (100 - slow) : 1))); /* −40% бега — путь дольше в 1 / 0,6 раза */
+    }
     e.walked = true;
+    if (!e.setOff) return true; /* показ и журнал — в начале подхода */
+    e.setOff = false;
     emit(st, { t: 'eskill', src: e.id, id: 'approach', name: 'Сближение', icon: '🏃' });
     log(st, e.name + ' сближается', 'info');
     return true;
@@ -148,6 +156,8 @@
     }
   }
 
+  /* Ярость боя записана в действиях круга (030). */
+  function enrageRule(en) { return en ? Object.assign({}, en, { after: en.after * ROUND_TURNS, every: en.every * ROUND_TURNS }) : en; }
   function enrageIn(st) {
     if (!st.enrage) return null;
     if (st.actions < st.enrage.after) return st.enrage.after - st.actions;

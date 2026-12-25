@@ -195,10 +195,10 @@
     const foes = alive(st.enemies); if (!foes.length) return;
     comboTurn(h, foes);
     h.wantEnergy = 0;
-    if (h.holdTurn) { if (h.turnStep) return; h.holdTurn = false; }
+    if (heroHeld(h)) return;
     const T = function (id) { return rogueT(h, id); }, R = function (s) { return rogueRank(h, s); }, C = ROGUE_CLASSIC, t = comboTarget(st, h);
     const has = function (s) { return h.skills.indexOf(s) !== -1; }, once = function (s) { return C.onceLong.indexOf(s) !== -1; };
-    const ready = function (s) { return has(s) && !h.cd[s] && weaponReady(h, s); };
+    const ready = function (s) { return has(s) && !h.cd[s] && !castElse(h, s) && weaponReady(h, s); };
     const sk = function (s) { return ready(s) && canPayEnergy(h, s); };
     const go = function (s) { if (!use(st, h, s)) return false; if (once(s)) (h.longUsed = h.longUsed || {})[s] = true; if (s === 'vanish' || s === 'blind') cdCut(h, s, 45 * T('elusiveness')); if (s === 'evasion') cdCut(h, s, 45 * T('endurance')); return true; };
     const self = function (s, eff) { addEffect(h, Object.assign({ src: h.id, name: SKILLS[s].name, icon: SKILLS[s].icon }, eff)); emit(st, { t: 'buff', tgt: h.id }); };
@@ -213,7 +213,7 @@
         go('sap'); h.sapped = true;
         const keep = T('impsap') && st.rnd() < 0.30 * T('impsap');
         if (strike('sap', sap)) { meleeStun(st, h, sap, R('sap').secs, null, SKILLS.sap.name, SKILLS.sap.icon, { brk: true }); log(st, h.name + ': «' + SKILLS.sap.name + '» — ' + sap.name, 'skill'); if (keep) heroHide(h, 'stealth'); }
-        if (waitsForTank(st, h)) { h.holdTurn = true; return; } /* дальше бой начинает танк (120) */
+        if (waitsForTank(st, h)) { h.holdSec = TURN_SEC; return; } /* дальше бой начинает танк (120) */
         whites(); return;
       }
       if (sk('premeditation')) { go('premeditation'); comboAdd(h, t, R('premeditation').combo); return; }
@@ -281,9 +281,9 @@
     /* Приёмы серии. Призрачный удар — когда бьют; Парализующий удар — один на один, здоровья меньше 60%, последним ударом хода: белые
        удары остановлены, враг теряет секунды своего хода (урон снял бы паралич). */
     if (attackers.length && sk('ghostlystrike')) { go('ghostlystrike'); if (strike('ghostlystrike', t)) self('ghostlystrike', { kind: 'dodge', amt: R('ghostlystrike').dodge / 100, sec: R('ghostlystrike').secs }); return; }
-    const main = back ? 'backstab' : has('hemorrhage') && !(dagger && others.length) ? 'hemorrhage' : 'sinister', ticks = Math.floor(((h.energyT || 0) + turnLeft(h)) / ENERGY_TICK.secs);
+    const main = back ? 'backstab' : has('hemorrhage') && !(dagger && others.length) ? 'hemorrhage' : 'sinister', ticks = Math.floor(((h.energyT || 0) + roundLeft(h)) / ENERGY_TICK.secs);
     if (!others.length && foes.length === 1 && attackers.length && pct(h) < 0.6 && sk('gouge') && !heroDotted(t) && !t.boss && h.energy + ENERGY_TICK.energy * ticks < R('gouge').energy + rogueEnergyCost(h, main)) {
-      go('gouge'); if (strike('gouge', t) && t.hp > 0) { meleeStun(st, h, t, R('gouge').secs + 0.5 * T('impgouge'), null, SKILLS.gouge.name, SKILLS.gouge.icon, { brk: true, gouge: true }); h.holdTurn = true; }
+      go('gouge'); if (strike('gouge', t) && t.hp > 0) { meleeStun(st, h, t, R('gouge').secs + 0.5 * T('impgouge'), null, SKILLS.gouge.name, SKILLS.gouge.icon, { brk: true, gouge: true }); h.holdSec = (h.clock || 0) - GCD.energy + R('gouge').secs + 0.5 * T('impgouge'); }
       return;
     }
     if (!canPayEnergy(h, main)) { h.wantEnergy = rogueEnergyCost(h, main); return; }
