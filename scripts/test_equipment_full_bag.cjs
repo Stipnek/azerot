@@ -18,16 +18,16 @@ assert.deepEqual(['mainhand','offhand','ranged'].map(k=>[at(k).x,at(k).y]),[[122
 assert.equal(at('back').tex,'Chest','1.12 back slot uses the chest picture');assert.equal(at('finger2').tex,'RFinger');
 // every slot picture is in the generated texture set
 const F=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','src/generated/elite-frame.json'),'utf8'));
-for(const s of c.CF)assert.ok(F['ps'+s.tex],s.tex);for(const k of ['cfTL','cfTR','cfBL','cfBR','bagHead','bagRow','bagFoot','bagEmpty','bagIcon','itemBorder','statBox','lookPrev','lookNext'])assert.ok(F[k].startsWith('data:image/webp;base64,'),k);
-// the bag (owner 2026-12-24): 8 cells in a row, as many cells as things, the count of 80; the empty end of the last row is covered
+for(const s of c.CF)assert.ok(F['ps'+s.tex],s.tex);for(const k of ['cfTL','cfTR','cfBL','cfBR','bagHead','bagRow','bagFoot','bagIcon','itemBorder','statBox','lookPrev','lookNext'])assert.ok(F[k].startsWith('data:image/webp;base64,'),k);
+// the bag (owner 2026-12-24): 8 cells in a row, as many cells as things, the count of 80; the last row ends in empty slots (owner 2026-12-25)
 const g=ui.indexOf('  const BAG_CELLS='),e8=ui.indexOf('  /* Красная ячейка',g);assert.ok(g>=0&&e8>g);
 const el=()=>({classList:{add(){}},style:{set:{},setProperty(k,v){this.set[k]=v;}},dataset:{},attrs:{},kids:[],innerHTML:'',setAttribute(k,v){this.attrs[k]=v;},insertAdjacentHTML(_,h){this.innerHTML+=h;},append(x){this.kids.push(x);},querySelector(){return this.grid=this.grid||el();}});
 const bag={document:{createElement:el},esc:String,azItemIconHtml:()=>'<img>'};vm.createContext(bag);vm.runInContext(ui.slice(g,e8)+';this.bagFrame=bagFrame;',bag);
 const things=n=>Array.from({length:n},(_,k)=>({item:{id:k+1,name:'Вещь '+k},count:k?1:3}));
-for(const [n,rows,last,word] of [[0,1,0,'0 вещей'],[1,1,1,'1 вещь'],[8,1,8,'8 вещей'],[11,2,3,'11 вещей'],[80,10,8,'80 вещей']]){
+for(const [n,rows,word] of [[0,1,'0 вещей'],[1,1,'1 вещь'],[8,1,'8 вещей'],[11,2,'11 вещей'],[80,10,'80 вещей']]){
   const w=bag.bagFrame(things(n),()=>{}),cells=w.grid.kids;
   assert.equal(cells.length,n);assert.equal(w.attrs['aria-label'],'Сумка: '+word+' из 80');assert.ok(w.innerHTML.includes('>'+n+' / 80<')&&w.innerHTML.includes('--rows:'+rows));
-  assert.equal(/az-cb-blank" style="--last:(\d)/.exec(w.innerHTML)?.[1],last<8?String(last):undefined);
+  assert.ok(!w.innerHTML.includes('az-cb-blank'),'nothing covers the empty slots');
   if(n>8)assert.deepEqual([cells[8].style.set['--x'],cells[8].style.set['--y']],[0,1]);
 }
 // decoration: classes, scroll lock released on close, one listener per dialog

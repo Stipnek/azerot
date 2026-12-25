@@ -660,6 +660,22 @@
     2042
    ]
   },
+  "167": {
+   "title": "Oh Brother. . .",
+   "fixed": [
+    [
+     1893,
+     1
+    ]
+   ]
+  },
+  "168": {
+   "title": "Collecting Memories",
+   "choice": [
+    2037,
+    2036
+   ]
+  },
   "169": {
    "title": "Wanted: Gath'Ilzogg (quest)"
   },
@@ -1953,6 +1969,13 @@
     ]
    ]
   },
+  "2040": {
+   "title": "Underground Assault",
+   "choice": [
+    7606,
+    7607
+   ]
+  },
   "2158": {
    "title": "Rest and Relaxation",
    "choice": [
@@ -2976,6 +2999,23 @@
    "sellPrice": 362,
    "englishName": "Lucky Trousers"
   },
+  "1893": {
+   "name": "Месть горняка",
+   "quality": 2,
+   "icon": "inv_pick_03",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "axe2h",
+   "spirit": 6,
+   "dmg": [
+    36,
+    55
+   ],
+   "speed": 3.5,
+   "bind": "pickup",
+   "sellPrice": 1775,
+   "englishName": "Miner's Revenge"
+  },
   "1970": {
    "name": "Восстанавливающий бальзам",
    "quality": 1,
@@ -3021,6 +3061,34 @@
    "bind": "pickup",
    "sellPrice": 967,
    "englishName": "Ambassador's Boots"
+  },
+  "2036": {
+   "name": "Пыльные шахтерские перчатки",
+   "quality": 2,
+   "icon": "inv_gauntlets_05",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 46,
+   "agility": 2,
+   "strength": 3,
+   "bind": "pickup",
+   "sellPrice": 258,
+   "englishName": "Dusty Mining Gloves"
+  },
+  "2037": {
+   "name": "Сапоги проходчика",
+   "quality": 2,
+   "icon": "inv_boots_01",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 111,
+   "spirit": 2,
+   "stamina": 3,
+   "bind": "pickup",
+   "sellPrice": 469,
+   "englishName": "Tunneler's Boots"
   },
   "2041": {
    "name": "Мундир Западного Края",
@@ -5697,6 +5765,35 @@
    "bind": "pickup",
    "sellPrice": 5000,
    "englishName": "Torch of Holy Flame"
+  },
+  "7606": {
+   "name": "Снежные рукавицы",
+   "quality": 2,
+   "icon": "inv_gauntlets_04",
+   "invType": "hands",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 109,
+   "strength": 5,
+   "bind": "pickup",
+   "sellPrice": 557,
+   "englishName": "Polar Gauntlets"
+  },
+  "7607": {
+   "name": "Соболий жезл",
+   "quality": 2,
+   "icon": "inv_staff_02",
+   "invType": "ranged",
+   "itemClass": "weapon",
+   "subtype": "wand",
+   "dmg": [
+    21,
+    40
+   ],
+   "speed": 1.8,
+   "bind": "pickup",
+   "sellPrice": 1399,
+   "englishName": "Sable Wand"
   },
   "10547": {
    "name": "Лагерный нож",

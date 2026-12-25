@@ -29,8 +29,11 @@
 | `db2` | The Defias Brotherhood (2) | 18 | 14 | db1 | None |
 | `db3` | The Defias Brotherhood (5) | 18 | 14 | db2 | None |
 | `db4` | The Defias Brotherhood (6) | 18 | 14 | db3 | None |
+| `wf_memories` | Collecting Memories | 18 | 14 | — | None |
 | `wf_coast1` | The Coast Isn't Clear (Classic) | 19 | 10 | — | None |
+| `wf_brother` | Oh Brother. . . | 20 | 15 | — | None |
 | `wf_coast2` | The Coastal Menace (Classic) | 20 | 15 | — | None |
+| `wf_shredder` | Underground Assault | 20 | 15 | — | None |
 | `dungeon:deadmines` | The Defias Brotherhood (7) | 22 | 14 | db4 | None |
 | `cl_stalvan2` | The Legend of Stalvan (2) | 28 | 22 | cl_stalvan1 | None |
 | `cl_stalvan3` | The Legend of Stalvan (3) | 28 | 22 | cl_stalvan2 | None |
@@ -65,6 +68,7 @@
 | Keeper of the Flame (Classic) (103) | 16 | в игре | `wf_flame` |  |
 | Red Silk Bandanas (214) | 17 | в игре | `wf_silk` |  |
 | The People's Militia (3) (14) | 17 | в игре | `wf_militia3` |  |
+| Collecting Memories (168) | 18 | в игре | `wf_memories` |  |
 | The Defias Brotherhood (2) (132) | 18 | в игре | `db2` |  |
 | The Defias Brotherhood (3) (135) | 18 | не нужен | — | шаг в Штормграде вырезан, цепочка сокращена |
 | The Defias Brotherhood (4) (141) | 18 | не нужен | — | шаг в Штормграде вырезан, цепочка сокращена |
@@ -73,7 +77,9 @@
 | The Defias Brotherhood (quest) (65) | 18 | в игре | `db1` |  |
 | The Coast Isn't Clear (Classic) (152) | 19 | в игре | `wf_coast1` |  |
 | Mathias and the Defias (2360) | 20 | классовый (D24) | — |  |
+| Oh Brother. . . (167) | 20 | в игре | `wf_brother` |  |
 | The Coastal Menace (Classic) (104) | 20 | в игре | `wf_coast2` |  |
+| Underground Assault (2040) | 20 | в игре | `wf_shredder` |  |
 | The Defias Brotherhood (7) (166) | 22 | в игре | `dungeon:deadmines` |  |
 | Klaven's Tower (quest) (2359) | 24 | классовый (D24) | — |  |
 | The Tome of Valor (3) (1650) | 25 | классовый (D24) | — |  |
@@ -88,4 +94,4 @@
 | Sweet Amber (4) (51) | 44 | позже | — | то же |
 | Sweet Amber (5) (53) | 44 | позже | — | то же |
 
-Итого: классовый (D24) 5, не нужен 10, в игре 28, позже 5.
+Итого: классовый (D24) 5, не нужен 10, в игре 31, позже 5.

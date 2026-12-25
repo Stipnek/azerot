@@ -11,7 +11,7 @@ function fn(name) {
   for (let i = source.indexOf('{', start); i < source.length; i++) { if (source[i] === '{') depth++; if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1); }
   throw new Error('Unclosed ' + name);
 }
-const names = ['isDungeon', 'questGoalFoes', 'questGoalDrop', 'questGoalFoe', 'questGoalHits', 'questFoesLeft', 'questProgress', 'questKillsDone', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
+const names = ['isDungeon', 'questGoalFoes', 'questGoalCarries', 'questGoalDrop', 'questGoalFoe', 'questGoalHits', 'questFoesLeft', 'questProgress', 'questKillsDone', 'questGoalsDone', 'questAllKills', 'questKillRec', 'questKillEnc', 'questSyncKills', 'questFinishKills', 'recordQuestVictory'];
 function ctx(quest) {
   const given = [];
   const c = vm.createContext({ B, S: { hero: { qprog: {} } }, QUESTS: [quest], qIdx: () => 0, given, GATHER: {}, elwynnGatherHave: () => 0,
@@ -57,6 +57,12 @@ const lvl = B.ENCOUNTERS.wf_pie.level, one = Math.round(B.mobXp(10, lvl, false) 
   const hits = key => [...vm.runInContext('questGoalHits(QUESTS[0],[],"' + key + '")', c)];
   assert.deepEqual([hits('youngGoretusk'), hits('fleshripper'), hits('murloc')], [[], [0], []]);
   assert.equal(vm.runInContext('questFoesLeft(QUESTS[0].goals[0],0)', c), 17, 'the average chance of 6%');
+}
+{ // the item is also carried inside a dungeon (214): those enemies count, but never join the fight outside
+  const c = ctx({ k: 'wf_silk', goals: [{ enemy: 'defiasHenchman', inside: ['dmOverseer'], count: 10, label: 'a', kind: 'collect', drops: { defiasHenchman: 80, dmOverseer: 80 } }] });
+  c.Math = Object.assign(Object.create(Math), { random: () => 0.79 });
+  assert.deepEqual([...vm.runInContext('questGoalHits(QUESTS[0],[],"dmOverseer")', c)], [0]); assert.deepEqual([...vm.runInContext('questGoalFoes(QUESTS[0].goals[0])', c)], ['defiasHenchman']);
+  c.Math = Object.assign(Object.create(Math), { random: () => 0.81 }); assert.deepEqual([...vm.runInContext('questGoalHits(QUESTS[0],[],"dmOverseer")', c)], []);
 }
 { // quest already complete: extra pulled kills still give XP
   const c = ctx(quest); c.S.hero.qprog.wf_pie = [2];

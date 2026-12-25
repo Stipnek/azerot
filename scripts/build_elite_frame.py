@@ -38,7 +38,7 @@ FILES = {'frame': 'target-elite.png', 'bar': 'status-bar.png', 'nameBg': 'name-b
          'checkBox': 'check-box.png', 'checkMark': 'check-mark.png', 'sliderThumb': 'slider-thumb.png',
          # character window and bag (SLOT-01, owner 2026-12-11: «как в WoW»), 1.12 PaperDollFrame.xml and ContainerFrame.xml
          'cfTL': 'character-topleft.png', 'cfTR': 'character-topright.png', 'cfBL': 'character-botleft.png', 'cfBR': 'character-botright.png',
-         'bagHead': 'bag-head.png', 'bagRow': 'bag-row.png', 'bagFoot': 'bag-foot.png', 'bagEmpty': 'bag-empty.png',  # scripts/build_character_parts.py
+         'bagHead': 'bag-head.png', 'bagRow': 'bag-row.png', 'bagFoot': 'bag-foot.png',  # scripts/build_character_parts.py
          'bagIcon': 'backpack-button.png', 'itemBorder': 'item-button-border.png', 'statBox': 'stat-box.png', 'lookPrev': 'look-prev.png', 'lookNext': 'look-next.png', 'gender': 'gender-buttons.png',
          **{'ps' + s: 'paperdoll-slot-' + s.lower() + '.png' for s in ('Head', 'Neck', 'Shoulder', 'Chest', 'Shirt', 'Tabard', 'Wrists', 'Hands', 'Waist', 'Legs',
                                                                     'Feet', 'Finger', 'RFinger', 'Trinket', 'MainHand', 'SecondaryHand', 'Ranged')}}

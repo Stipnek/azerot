@@ -47,7 +47,7 @@ with sync_playwright() as p:
     ids = [int(x.get_attribute('data-con-item')) for x in bag.locator('.az-cb-slot').all()]; red = [int(x.get_attribute('data-con-item')) for x in bag.locator('.az-cb-slot.red').all()]
     assert set(red) == {1710, 4540, 6215, 2953} and ids[-4:] == red and len(ids) == 11, (ids, red) # level 21, bread, gear
     assert bag.locator('.az-cb-count').inner_text() == '11 / 80' and len({round(x.bounding_box()['y']) for x in bag.locator('.az-cb-slot').all()}) == 2, 'the bag of «Экипировка»: 8 cells in a row, only the taken ones'
-    cell(6215).click(); assert 'Это снаряжение' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0; cell(1710).click(); assert 'Нужен уровень 21' in bag.inner_text()
+    cell(6215).click(); assert 'это снаряжение' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0; cell(4540).click(); assert 'В ячейку нельзя' in bag.inner_text() and ('на втором отдыхе' in bag.inner_text() or 'продай торговцу' in bag.inner_text()), 'ordinary food says why and what it is for'; cell(1710).click(); assert 'Нужен уровень 21' in bag.inner_text()
     cell(954).click(); assert 'на 5 ед. в течение 30 мин' in bag.inner_text() and '10 боёв' in bag.inner_text(); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / 'bag.png'))
     assert pg.evaluate("()=>getComputedStyle(document.getElementById('az-con-bag'),'::backdrop').backgroundColor") == 'rgba(0, 0, 0, 0.733)'
     bag.locator('[data-con-put]').click(); put(1, 858); put(2, 3385); put(3, 1711)

@@ -76,7 +76,7 @@ def main():
         name = Path(file).stem
         if name in quarters or a.names and name not in a.names:
             continue
-        save(sharpen(model, Image.open(folder / file), wrap=name in ('bag-row', 'bag-empty')), folder, name)
+        save(sharpen(model, Image.open(folder / file), wrap=name == 'bag-row'), folder, name)
 
 
 if __name__ == '__main__':

@@ -5,7 +5,7 @@ and repeat the middle, a row repeats the pair of cells. Nothing is drawn by hand
 PaperDollFrame.xml puts on top of each other (TexCoords 0-.125, .125-.195 stretched, .484-.609 of the height, 0-.898 of the width).
 
 Inputs in src/assets/ui (names in NOTICE.md): bag-components.png, stat-background.png
-Outputs beside them: bag-head.png, bag-row.png, bag-foot.png, bag-empty.png, stat-box.png
+Outputs beside them: bag-head.png, bag-row.png, bag-foot.png, stat-box.png
 Not run by the build or CI (needs Pillow); after it run scripts/build_elite_frame.py.
 Run: python3 scripts/build_character_parts.py
 """
@@ -56,9 +56,8 @@ def main():
     box.paste(stat.crop((0, 0, 115, 16)), (0, 0))
     box.paste(stat.crop((0, 16, 115, 25)).resize((115, 53)), (0, 16))
     box.paste(stat.crop((0, 62, 115, 77)), (0, 69))
-    leather = bag.crop((114, 128, 158, 160)).resize((56, 41), Image.Resampling.BICUBIC)
     for name, image in {'bag-head': head(bag), 'bag-row': row(bag, 181, 41), 'bag-foot': row(bag, 169, 10),
-                        'bag-empty': tiled(leather, 336), 'stat-box': box}.items():
+                        'stat-box': box}.items():
         image.save(UI / (name + '.png'), optimize=True)
         print(name + '.png', image.size)
 

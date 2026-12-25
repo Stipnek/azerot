@@ -295,9 +295,9 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .hud { position: absolute; z-index: 6; }
 .hud.tl { left: 1.4cqw; top: 1.4cqw; display: grid; gap: calc(.6 * var(--u)); max-width: 46cqw; }
 .hud.tr { right: 1.4cqw; top: 1.4cqw; display: flex; gap: .5cqw; }
-.hud.tr .btn { min-width: 44px; padding: 0; } .hud.tr #pause { min-width: 94px; }
+.hud.tr .btn { min-width: 44px; padding: 0; } .hud.tr #pause { min-width: 94px; } .hud.tr #quit { min-width: 66px; }
 .hud.tr #quit { order: -1; margin-right: auto; } /* «Выйти» отдельно от скорости: не нажать случайно */
-@media (max-width: 350px) { .hud.tr { --ui-btn-side: 6px; } .hud.tr .btn { min-width: 40px; font-size: 13px; } .hud.tr #pause { min-width: 84px; } }
+@media (max-width: 350px) { .hud.tr { --ui-btn-side: 6px; } .hud.tr .btn { min-width: 40px; font-size: 13px; } .hud.tr #pause { min-width: 84px; } .hud.tr #quit { min-width: 40px; } }
 .hud.tc2 { left: 50%; transform: translateX(-50%); top: 8cqw; width: 34cqw; display: none; }
 .hud.tc2.on { display: block; }
 
@@ -342,16 +342,16 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .ab .cdn { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: calc(2.2 * var(--u)); color: #fff; text-shadow: 0 1px 2px #000; }
 .ab.used { border-color: #ffd75e; box-shadow: 0 0 calc(1.4 * var(--u)) #ffd75e; }
 
-/* Итоги боя (resultShow, script-06/210): середина прокручивается, кнопки всегда внизу, главная — последняя и крупная. */
+/* Итоги боя (resultShow, script-06/210): середина прокручивается, кнопки всегда внизу, главная — последняя. */
 .res { position: absolute; z-index: 14; left: 50%; top: calc(50% + 14px + env(safe-area-inset-top, 0px) / 2); transform: translate(-50%, -50%); width: min(100% - 12px, 460px); max-height: calc(100% - 42px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; padding: 14px 2px 2px; font-size: 15px; line-height: 1.35; text-align: center; }
 #stage:has(> #result:not([hidden]))::after { content: ''; position: absolute; inset: 0; z-index: 13; background: #000a; pointer-events: none; }
-.res-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 2px; }
+.res-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px; }
 .res-body p { margin: 4px 0; } .res h3 { font-size: 20px; line-height: 1.15; margin: 10px 0 4px; } .res .ui-line + h3 { font-size: 23px; margin-top: 0; }
 .res-gain { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 16px; font-size: 17px; } .res-gain p { flex: 1 1 100%; font-size: 14px; }
 .res [role="alert"] { color: var(--bad); }
 .res-body .ui-item { text-align: left; }
 .res-sum { margin-top: 10px; } .res-sum > *, .ui-item > * { box-sizing: border-box; } .res-sum > summary { display: grid; place-items: center; list-style: none; } .res-sum > summary::-webkit-details-marker { display: none; }
-.res > .btns { flex: none; display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 8px 2px 0; }
+.res > .btns { flex: none; display: flex; flex-wrap: wrap; gap: 8px 6px; padding: 8px 2px 0; } .res .btn, .res .go { min-height: 48px; font-size: 16px; } /* все кнопки итогов одного размера (владелец 2026-12-25) */
 .res .btns > button { flex: 1 1 40%; } .res .btns > :is(.go, #rdetour) { flex-basis: 100%; } .res #rexit { order: 1; } .res #rdetour { order: 2; } .res .btns > .go { order: 3; }
 .mrow { position: relative; height: 26px; margin: 0 4px 9px; cursor: pointer; }
 .mfill { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0 / 100% 100%, var(--cc); background-blend-mode: multiply; opacity: .8; }
@@ -375,7 +375,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
   body:has(#battle:not([hidden])) #fsb { display: none; }
 }
 @media (orientation: portrait) and (max-height: 620px) { .res .btns > .btn:not(#rdetour) { flex-basis: 28%; font-size: 14px; } }
-@media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rdetour) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; font-size: 16px; white-space: nowrap; } }
+@media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rdetour) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; white-space: nowrap; } }
 body:has(#battle:not([hidden]) :is(#result, #card):not([hidden])) #fsb { display: none; }
 #fsb { position: fixed; right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 70; width: 44px; height: 44px; padding: 0; }
 body.navon .wrap { padding-bottom: 78px; }

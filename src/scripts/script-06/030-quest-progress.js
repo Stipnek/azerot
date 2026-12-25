@@ -2,9 +2,11 @@
      бросает своё; убийство без вещи цель не двигает, опыт за него идёт. questGoalHits — какие цели двинул этот убитый. */
   /* Одну вещь носят несколько видов врагов (g.also, 470): подходит любой, у каждого свой шанс (g.drops); на бой и «Пулл» вид — случайный. */
   function questGoalFoes(g){return g.also?[g.enemy].concat(g.also):[g.enemy];}
+  /* g.inside (214) — враги подземелья, с которых падает вещь задания, выполняемого снаружи: на бой и «Пулл» их не берут. */
+  function questGoalCarries(g,key){return questGoalFoes(g).concat(g.inside||[]).indexOf(key)>=0;}
   function questGoalDrop(g,key){return g.drops?g.drops[key]:g.drop;}
   function questGoalFoe(g){const a=questGoalFoes(g);return a.length>1?a[Math.floor(Math.random()*a.length)]:a[0];}
-  function questGoalHits(q,p,key){const hit=[];q.goals.forEach(function(g,i){if(questGoalFoes(g).indexOf(key)<0||(p[i]||0)>=g.count)return;const drop=questGoalDrop(g,key);if(drop){if(Math.random()*100<drop)hit.push(i);}else if(!hit.some(function(j){return !questGoalDrop(q.goals[j],key);}))hit.push(i);});return hit;}
+  function questGoalHits(q,p,key){const hit=[];q.goals.forEach(function(g,i){if(!questGoalCarries(g,key)||(p[i]||0)>=g.count)return;const drop=questGoalDrop(g,key);if(drop){if(Math.random()*100<drop)hit.push(i);}else if(!hit.some(function(j){return !questGoalDrop(q.goals[j],key);}))hit.push(i);});return hit;}
   /* Сколько врагов цели ещё понадобится: с шансом — в среднем; босса — одного. */
   function questFoesLeft(g,have){const n=Math.max(0,g.count-(have||0)),en=B.ENEMIES[g.enemy],a=questGoalFoes(g),drop=a.reduce(function(s,k){return s+(questGoalDrop(g,k)||100);},0)/a.length;return drop<100&&!(en&&en.boss)?Math.ceil(n*100/drop):n;}
   function questProgress(q){const p=S.hero&&S.hero.qprog&&S.hero.qprog[q.k]||[];return (q.goals||[]).some(function(g,i){return p[i]>g.count;})?p.map(function(v,i){return q.goals[i]?Math.min(v,q.goals[i].count):v;}):p;}/* владелец 2026-12-09: «Ночной дозор» сокращён (В62: не больше 10 на цель) — старый прогресс выше новой цели показывается как выполненный */
@@ -32,9 +34,9 @@
   /* Элитное задание (владелец 2026-12-24) начинается с двух врагов, остальных игрок подтягивает «Пуллом»: против пяти элитных Classic отряд из трёх не выигрывал ни разу. */
   const QUEST_ELITE_PACK=2;
   function questGroupEnc(e0){return !!e0&&e0.size>1&&e0.type!=='dungeon';}
-  /* Задания подземелья (поле dungeon: 387, 388, 391, 386, 377, 378 — Тюрьма): убитые в его комнатах идут в счёт всем взятым заданиям сразу, как в WoW,
+  /* Задания подземелья (поле dungeon: 387, 388, 391, 386, 377, 378 — Тюрьма, 2040 — копи) и задания снаружи, вещь которых носят и враги внутри (g.inside): убитые в его комнатах идут в счёт всем взятым заданиям сразу, как в WoW,
      и остаются, если отряд потом проиграл или вышел. Опыт за врагов даёт комната (settleDungeonRoom, 180). */
-  function dungeonQuests(dk){return QUESTS.filter(function(q){return q.dungeon===dk&&qState(q.k)===1;});}
+  function dungeonQuests(dk){return QUESTS.filter(function(q){return qState(q.k)===1&&(q.dungeon===dk||(q.goals||[]).some(function(g){return g.inside;}));});}
   function questDungeonSync(state){if(!run||!state||state.test||!S.hero)return [];const h=S.hero,took=dungeonQuests(run.dk),out=[];if(!took.length)return out;h.qprog=h.qprog||{};state.enemies.forEach(function(e){if(e.hp>0||e.qCounted||e.totem)return;e.qCounted=true;took.forEach(function(q){const p=questProgress(q).slice(),hit=questGoalHits(q,p,e.key);if(!hit.length)return;hit.forEach(function(i){p[i]=(p[i]||0)+1;out.push(q.goals[i].label+': '+p[i]+' / '+q.goals[i].count);});h.qprog[q.k]=p;(state.qDungeon=state.qDungeon||new Set()).add(q.k);if(questGoalsDone(q))h.q[q.k]=2;});});if(out.length)save();return out;}
   function questSyncKills(state){if(!state||!state.questK||!S.hero)return [];const q=QUESTS[qIdx(state.questK)];if(!q||!q.goals||!q.goals.length)return [];const h=S.hero;h.qprog=h.qprog||{};const p=questProgress(q).slice(),hit=[];state.enemies.forEach(function(e){if(e.hp>0||e.qCounted||e.totem)return;e.qCounted=true;if(!e.ghost)(state.qKills=state.qKills||[]).push(questKillRec(q.k,e.key));questGoalHits(q,p,e.key).forEach(function(i){p[i]=(p[i]||0)+1;hit.push(i);});});if(hit.length){h.qprog[q.k]=p;state.qGained=(state.qGained||0)+hit.length;save();}return hit.map(function(i){return q.goals[i].label+': '+p[i]+' / '+q.goals[i].count;});}
   function questFinishKills(state){const q=QUESTS[qIdx(state.questK)];questSyncKills(state);if(!state.goalsCounted){state.goalsCounted=true;const kills=state.qKills||[];if(kills.length){giveXp(questKillEnc(state.questK,kills));syncLevel();save();}}return questGoalsDone(q);}
