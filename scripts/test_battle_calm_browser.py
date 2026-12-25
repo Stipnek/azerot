@@ -92,7 +92,7 @@ try:
         for _try in range(3):
             pg, errors = fight(b, {'width': 1280, 'height': 800}, {'cls': 'hunter', 'race': 'dwarf', 'level': 15, 'party': ['me'], 'specs': {'me': 'bm'}, 'at': 'beach'}, None, 4)
             pg.evaluate("()=>{__c.st.heroes.concat(__c.st.pets,__c.st.enemies).forEach(u=>{u.maxHp*=3;u.hp*=3})}")
-            r = result(pg); log = pg.locator('#log p').all_text_contents(); assert not errors, errors
+            r = result(pg); log = pg.locator('.res-log p').all_text_contents(); assert pg.locator('#log p').count() <= 100, 'the live log is short: a long one slows every frame'; assert not errors, errors
             casts = [e for e in r['ev'] if e['t'] == 'dmg' and e.get('fx') == 'Огненный шар' and not e.get('dot') and e.get('amt') and str(e['src']).startswith('e')]
             pg.context.close()
             if casts:

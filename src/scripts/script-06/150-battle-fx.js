@@ -210,14 +210,17 @@
   }
   /* Журнал боя — весь бой с секундами: в бою открывается кнопкой «Журнал» и идёт дальше сам (владелец 2026-12-25), после боя — в окне
      итогов (210). logAt — секунда показанного (часы боя, 170). */
-  let logAt = 0;
+  const LOG_LIVE = 100; /* строк на экране в бою: длинный список замедлял каждый кадр */
+  let logAt = 0, logShown = 0;
   function addLine(text, cls) { lines.push({ text: text, cls: cls, at: logAt }); }
   function logTime(s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
   function logHtml(list, time) { return list.map(function (l) { return '<p class="' + l.cls + '">' + (time ? '<time>' + logTime(l.at) + '</time> ' : '') + esc(l.text) + '</p>'; }).join(''); }
   function renderLog() {
-    const el = $('log'), fresh = lines.slice(el.childElementCount); if (!fresh.length) return;
+    const el = $('log'), fresh = lines.slice(Math.max(logShown, lines.length - LOG_LIVE)); if (!fresh.length) return;
+    logShown = lines.length;
     const open = el.classList.contains('open'), low = open && el.scrollHeight - el.scrollTop - el.clientHeight < 24; /* отмотал вверх — журнал не дёргает вниз */
-    el.insertAdjacentHTML('beforeend', logHtml(fresh)); if (low) el.scrollTop = el.scrollHeight;
+    el.insertAdjacentHTML('beforeend', logHtml(fresh)); for (let extra = el.childElementCount - LOG_LIVE; extra > 0; extra--) el.firstElementChild.remove();
+    if (low) el.scrollTop = el.scrollHeight;
   }
-  function logClear() { lines = []; logAt = 0; $('log').innerHTML = ''; logOpen(false); }
+  function logClear() { lines = []; logAt = logShown = 0; $('log').innerHTML = ''; logOpen(false); }
   function logOpen(on) { $('log').classList.toggle('open', on); $('logbtn').setAttribute('aria-expanded', String(on)); if (on) $('log').scrollTop = $('log').scrollHeight; }
