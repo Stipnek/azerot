@@ -317,6 +317,7 @@
     playing = true; run();
   }
   function tick() {
+    paceApply(); /* темп — по бойцам, что живы до хода (230) */
     const mySt = st, evs = B.step(st);
     questSyncKills(st).concat(questDungeonSync(st)).forEach(function (t) { addLine('Задание: ' + t, 'info'); });
     barCount(evs); payConsumables(evs);

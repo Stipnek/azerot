@@ -1,4 +1,4 @@
-"""Owner 2026-12-18: the battle goes turn by turn and a hero's turn is shown whole, in its own seconds — x1 is real time 1:1, x2/x4/x8 speed it up,
+"""Owner 2026-12-18: the battle goes turn by turn and a hero's turn is shown whole, in its own seconds — x1 is the pace of Classic (owner 2026-12-25: as many times faster than the clock as there are fighters taking turns; one hero at dummies — 1:1), x2/x4/x8 speed it up,
 every skill is seen. Combined build, Chromium, isolated synthetic save. Polygon «Урон», a level 30 mage alone:
 - one dummy, Fire: Fireball — the yellow cast bar starts at the start of the cast (the banner «Готовится» may wait up to 0.5 s while the
   damage banner of the previous action stays, owner 2026-12-19), the damage number over the dummy comes one cast time later (Battle.castSeconds of the same hero) — at x1 and, a later cast, at x4 in a quarter of the time;
@@ -39,9 +39,9 @@ SPY = """()=>{const o=Battle.step;Battle.step=function(s){window.__st=s;return o
   new MutationObserver(r=>{r.forEach(m=>{const e=m.target;if(e.classList.contains('pre')&&!/\\bpre\\b/.test(m.oldValue||''))window.__sq.push(performance.now());});}).observe(document.getElementById('skillbar'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class']});}"""
 # Every engine turn with the page clock at the moment the display gets it (the display starts the turn right away, the next one after its
 # end and the pause between turns), and the red numbers over the party (damage taken), for the enemy turns.
-FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const r=o.apply(this,arguments),u=Battle.byId(s,s.current);window.__fs=s;
+FOE = """()=>{const o=Battle.step;window.__tr=[];Battle.step=function(s){const pace=Math.max(1,s.heroes.concat(s.pets||[],s.enemies).filter(u=>u.hp>0&&!u.totem&&!u.dummy).length);const r=o.apply(this,arguments),u=Battle.byId(s,s.current);window.__fs=s;
   const t0=(r.find(e=>e.t==='turn')||{at:0}).at;
-  window.__tr.push({t:performance.now(),id:s.current,side:u?u.side:'',pet:!!(u&&u.pet),rate:u?u.secRate:1,sw:u&&u.swing?u.swing:null,
+  window.__tr.push({t:performance.now(),pace:pace,id:s.current,side:u?u.side:'',pet:!!(u&&u.pet),rate:u?u.secRate:1,sw:u&&u.swing?u.swing:null,
     hits:r.filter(e=>e.t==='dmg'&&e.src===s.current&&!e.dot&&!e.chan).map(e=>({tgt:e.tgt,amt:e.amt,s:e.at-t0,fx:e.fx||''})),sk:r.some(e=>e.t==='eskill'&&e.src===s.current),cc:r.some(e=>e.t==='eskill'&&(e.id==='stun'||e.id==='root'))});return r;};
   window.__hu=[];new MutationObserver(r=>{r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&x.classList.contains('hurt'))window.__hu.push({t:performance.now(),v:(x.textContent.match(/[0-9]+/)||[null])[0]*1});}));}).observe(document.getElementById('fx'),{childList:true});}"""
 classic_hero = {'id': 'foe-2', 'name': 'Страж', 'race': 'human', 'cls': 'warrior', 'level': 9, 'xpCurve': 2, 'hxp': {}, 'party': ['me'],
@@ -52,27 +52,28 @@ caster_hero = {'id': 'foe-3', 'name': 'Щит', 'race': 'human', 'cls': 'paladin
                'zone': 'westfall', 'at': 'beach', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 # Enemy casts: the engine event (eskill with `end`, script-05/165) with the page clock, and the moments a cast bar over an enemy starts
 # (its fill goes from 0 %), with the bar and figure boxes (the bar stands over the figure).
-FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){const r=o.apply(this,arguments);r.forEach(e=>{if(e.t==='eskill'&&e.end!==undefined)window.__ec.push({t:performance.now(),secs:e.end-e.at,name:e.name,hit:r.some(x=>x.t==='dmg'&&x.src===e.src&&x.fx===e.name&&x.amt>0)});});return r;};
+FOE_CAST = """()=>{const o=Battle.step;window.__ec=[];Battle.step=function(s){const pace=Math.max(1,s.heroes.concat(s.pets||[],s.enemies).filter(u=>u.hp>0&&!u.totem&&!u.dummy).length);const r=o.apply(this,arguments);r.forEach(e=>{if(e.t==='eskill'&&e.end!==undefined)window.__ec.push({t:performance.now(),pace:pace,secs:e.end-e.at,name:e.name,hit:r.some(x=>x.t==='dmg'&&x.src===e.src&&x.fx===e.name&&x.amt>0)});});return r;};
   window.__fc=[];new MutationObserver(r=>{r.forEach(m=>{const i=m.target;if(i.tagName!=='I'||!i.parentElement||!i.parentElement.classList.contains('az-spec-bar'))return;const cb=i.closest('.cb'),tok=cb&&cb.closest('.tok.foe');
     if(tok&&/width: 0%/.test(m.oldValue||'')){const a=cb.getBoundingClientRect(),b=tok.querySelector('.tc').getBoundingClientRect();window.__fc.push({t:performance.now(),label:i.parentElement.getAttribute('aria-label')||'',cbBottom:a.bottom,tcTop:b.top,shown:!cb.hidden});}});}).observe(document.getElementById('tokens'),{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['style']});}"""
 
 GAP_S = lambda speed: max(0.3, 0.15 * min(speed, 8)) / speed  # pause between turns on screen = pause between actions (170 actionGap, owner 2026-12-19)
 
-def foe_turns(w, speed, delay):
-    """Enemy turns shown whole at `speed`: (turn length on screen, expected, hits [(s from the turn start, value)], expected second of every
+def foe_turns(w, button):
+    """Enemy turns shown whole: (turn length on screen, expected, hits [(s from the turn start, value)], expected second of every
     hit on screen, expected count)  for every enemy turn with one target, the first swing landed (the misses after it are not waited for), no skill and no stun, root or
-    fear; the pause between turns is `delay` s. Every swing is its own event at its engine second (e.at, script-05/165)."""
+    fear; `button` is the speed button; the display goes as many times faster as there are fighters taking turns (230 battlePace), so a battle lasts as long as in Classic. Every swing is its own event at its engine second (e.at, script-05/165)."""
     res, tr = [], w['tr']
     for a, b in zip(tr, tr[1:]):
         if a['side'] != 'enemy' or not a['sw'] or a['cc'] or a['sw']['from'] > 0:
             continue
+        speed = button * a['pace']; delay = GAP_S(speed)
         hu = [(x['t'], x['v']) for x in w['hu'] if a['t'] <= x['t'] < b['t']]
         if a['sk'] or len({x['tgt'] for x in a['hits']}) != 1:
             continue
         exp = [x['s'] / speed for x in a['hits'] if x['amt']]  # a miss, dodge or parry shows a word, not a number
         if not exp or not a['hits'][0]['amt']:
             continue
-        res.append(((b['t'] - a['t']) / 1000 - delay, 6 * a['rate'] / speed, [((t - a['t']) / 1000, v) for t, v in hu], exp, len(exp)))
+        res.append(((b['t'] - a['t']) / 1000 - delay, 6 * a['rate'] / speed, [((t - a['t']) / 1000, v) for t, v in hu], exp, len(exp), speed))
     return res
 
 CAST = "()=>{const st=Battle.createBattle({party:[{cls:'mage',spec:'fire',level:30,main:true,race:'human',outfit:1}],main:'mage',level:30,encounter:'test',seed:1,test:{mode:'dps',level:30,count:1,limit:30}});return Battle.castSeconds(st.heroes[0],'fireball');}"
@@ -182,22 +183,23 @@ try:
                 t_from = pg.evaluate('()=>performance.now()')
                 for _ in range(240):
                     fw = pg.evaluate('(t)=>({tr:__tr.filter(x=>x.t>=t),hu:__hu.filter(x=>x.t>=t),over:!!(window.__fs&&__fs.over)})', t_from)
-                    got = [x for x in foe_turns(fw, speed, GAP_S(speed)) if x[4] >= 2][:1]
+                    got = [x for x in foe_turns(fw, speed) if x[4] >= 2][:1]
                     if got or (fw['over'] and fw['tr']):  # before the first turn __fs may still be another, finished battle state
                         break
                     pg.wait_for_timeout(250)
                 if got:
                     break
             assert got, ('x%d: an enemy turn with its hits' % speed, fw)
-            span, want, hu, exp, n = got[0]
+            span, want, hu, exp, n, pace = got[0]
             tag = 'x%d' % speed
+            assert pace >= 2 * speed, (tag + ': a hero and an enemy — at least twice as fast as the clock', pace)
             if speed == 1:
                 pg.screenshot(path=str(out / 'x1-enemy-turn.png'))
             assert abs(span - want) < 0.25 / max(1, speed / 2), (tag + ': an enemy turn lasts its 6 s', round(span, 2), round(want, 2))
             assert len(hu) == n, (tag + ': every hit of the turn shown', n, hu)
             # every hit lands at its engine second; the first one, after the skill square (and the enemy skill, if any)
             at = [round(t, 2) for t, _ in hu]
-            first = (2 * max(90, 380 / speed) + max(300, 150 * min(speed, 8))) / speed / 1000  # skill square, enemy skill, pause, hit square (170); the number floats up to ~0.2 s later (150 animateStep)
+            first = (2 * max(90, 380 / pace) + max(300, 150 * min(pace, 8)) / pace) / 1000  # skill square, enemy skill, pause, hit square (170); the number floats up to ~0.2 s later (150 animateStep)
             assert at[0] < max(exp[0], 0) + first + 0.3, (tag + ': the first hit at its second', at, first, exp)
             assert all(abs(t - exp[k]) < 0.25 for k, t in enumerate(at) if k), (tag + ': every hit at its second', [round(x, 2) for x in exp], at)
             foes[tag] = (round(span, 2), round(want, 2), n, at, [round(x, 2) for x in exp])
@@ -218,7 +220,7 @@ try:
                         ec = [x for x in wc['ec'] if x['t'] <= c['t'] + 50]
                         land = next((h for h in wc['hu'] if h['t'] > c['t']), None)
                         if ec and ec[-1]['hit'] and land:
-                            got = (c, (land['t'] - c['t']) / 1000, ec[-1]['secs']); break
+                            got = (c, (land['t'] - c['t']) / 1000, ec[-1]['secs'], ec[-1]['pace'] * speed); break
                     if got or wc['over']:
                         break
                     pg.wait_for_timeout(250)
@@ -226,13 +228,13 @@ try:
                 if got:
                     break
             assert got, ('x%d: an enemy cast bar and its damage' % speed, wc)
-            c, d, secs = got
+            c, d, secs, pace = got
             if speed == 1:
                 pg.screenshot(path=str(out / 'x1-enemy-cast.png'))
             assert c['shown'] and c['cbBottom'] <= c['tcTop'] + 1, ('x%d: the enemy cast bar stands over its figure' % speed, c)
-            fly = min(760, 600 / speed * 0.72) / 1000  # the missile flies after the cast ends, then the number (150 animateStep: D)
-            assert secs / speed - 0.1 < d < secs / speed + fly + 0.25, ('x%d: the enemy cast lands one cast time after its bar starts (and the missile flight)' % speed, round(d, 2), secs / speed, round(fly, 2), c['label'])
-            foe_cast['x%d' % speed] = (c['label'], round(d, 2), round(secs / speed, 2))
+            fly = min(760, 600 / pace * 0.72) / 1000  # the missile flies after the cast ends, then the number (150 animateStep: D)
+            assert secs / pace - 0.1 < d < secs / pace + fly + 0.25, ('x%d: the enemy cast lands one cast time after its bar starts (and the missile flight)' % speed, round(d, 2), secs / pace, round(fly, 2), c['label'])
+            foe_cast['x%d' % speed] = (c['label'], round(d, 2), round(secs / pace, 2))
         assert not errors, errors
         print('ok enemy cast bar %s (label, on screen s, expected s)' % foe_cast)
         print('ok enemy turns %s (on screen: turn s, expected s, hits, hit s from the turn start, expected hit s)' % foes)

@@ -371,7 +371,8 @@
   "koboldVermin": {
    "entry": 6,
    "basis": "quest",
-   "quest": 7
+   "quest": 7,
+   "body": "vmangos"
   },
   "koboldWorker": {
    "entry": 257,
@@ -1210,7 +1211,8 @@
   "dun_trogg": {
    "entry": 707,
    "basis": "quest",
-   "quest": 170
+   "quest": 170,
+   "body": "vmangos"
   },
   "dun_burly": {
    "entry": 724,
