@@ -14,7 +14,8 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port; KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/spell-fx'); out.mkdir(parents=True, exist_ok=True)
-PARTY = {'a': [('paladin', 'prot', 'Утер', 'human'), ('warrior', 'fury', 'Вариан', 'human'), ('mage', 'fire', 'Джайна', 'human'), ('priest', 'holy', 'Тиранда', 'nelf'), ('hunter', 'mm', 'Аллерия', 'nelf')],
+PARTY = {'m': [('mage', 'frost', 'Джайна', 'human')],
+         'a': [('paladin', 'prot', 'Утер', 'human'), ('warrior', 'fury', 'Вариан', 'human'), ('mage', 'fire', 'Джайна', 'human'), ('priest', 'holy', 'Тиранда', 'nelf'), ('hunter', 'mm', 'Аллерия', 'nelf')],
          'c': [('warrior', 'arms', 'Вариан', 'human'), ('paladin', 'holy', 'Утер', 'human'), ('paladin', 'prot', 'Туралион', 'human'), ('priest', 'holy', 'Тиранда', 'nelf'), ('paladin', 'ret', 'Тирион', 'human')],
          'b': [('druid', 'bear', 'Малфурион', 'nelf'), ('rogue', 'combat', 'Тень', 'human'), ('warlock', 'destro', 'Нокс', 'human'), ('priest', 'shadow', 'Анна', 'human'), ('mage', 'frost', 'Кадгар', 'human')]}
 WATCH = """()=>{window.__w={plays:[],cost:[],drawn:0,ground:0,early:[],late:[],bar:{},numbers:0,old:0};const w=__w,over=document.getElementById('fx-over'),under=document.getElementById('fx-under');
@@ -29,8 +30,8 @@ PACK = """(key)=>{const make=Battle.createBattle,E=Battle.ENCOUNTERS[key],five=O
   Battle.createBattle=o=>{const st=make.call(Battle,Object.assign({},o,{encounter:key,test:undefined}));st.heroes.concat(st.enemies).forEach(u=>{u.hp*=20;u.maxHp*=20});return st}}"""
 def fight(pg, party, pack, level=40):
     s = PARTY[party]; coll = {'g%d' % i: {'cls': c, 'n': n, 'sp': sp, 'br': 2, 'r': 2, 'k': 1, 'race': r, 't': i} for i, (c, sp, n, r) in enumerate(s) if i}
-    specs = {'me': s[0][1], s[0][0]: s[0][1], **{'g%d' % i: s[i][1] for i in range(1, 5)}}
-    hero = {'id': 'fx-1', 'name': s[0][2], 'race': s[0][3], 'cls': s[0][0], 'level': level, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3', 'g4'], 'specs': specs,
+    specs = {'me': s[0][1], s[0][0]: s[0][1], **{'g%d' % i: s[i][1] for i in range(1, len(s))}}
+    hero = {'id': 'fx-1', 'name': s[0][2], 'race': s[0][3], 'cls': s[0][0], 'level': level, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3', 'g4'][:len(s)], 'specs': specs,
             'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'elwynn', 'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
     pg.goto(URL, wait_until='load', timeout=180000)
     pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
@@ -55,11 +56,13 @@ try:
             w = pg.evaluate('()=>__w'); keys = {x.split(' ')[0] for x in w['plays']}; kinds |= keys; cost = sorted(w['cost'])
             assert not pg.errors, pg.errors; assert w['old'] == 0, 'old flying icons, rings or flashes'
             assert w['drawn'] > 5 and w['numbers'] > 10, ('canvas draws, numbers stay', w['drawn'], w['numbers'])
-            if speed == 1 and w['early']:
-                still, fell = sum(a == c for _, a, c in w['early']), sum(a != c for _, a, c in w['late']); print('  bars: missiles', len(w['early']), 'bar still at 0.12 s of the battle', still, 'moved by 0.9 s', fell)
-                assert still >= 0.75 * len(w['early']) and fell > 0, ('the bar waits for the missile', w['early'])
             print('ok', name, 'x%d' % speed, len(w['plays']), 'plays of', len(keys), 'recipes; frames', len(cost), 'JS per frame, ms: median %.1f, p95 %.1f, max %.1f' % (cost[len(cost) // 2], cost[int(len(cost) * .95)], cost[-1]))
             print('  ', ' '.join(sorted(keys))); pg.context.close()
+        # a mage alone (with a party the others hit the target in the same moment): the health bar waits for the missile
+        pg = page(b, PHONE); fight(pg, 'm', 'rr_morganth'); pg.locator('[data-speed="1"]').click()
+        pg.wait_for_function("()=>__w.late.filter(x=>x[0]==='frostbolt').length>=4||!document.getElementById('result').hidden", timeout=60000); w = pg.evaluate('()=>__w')
+        early, late = ([x for x in w[k] if x[0] == 'frostbolt'] for k in ('early', 'late')); still, fell = sum(a == c for _, a, c in early), sum(a != c for _, a, c in late)
+        assert len(late) >= 3 and still >= 0.75 * len(early) and fell >= 0.5 * len(late), ('the bar waits for the missile', early, late); print('ok missiles', len(early), 'bar still at 0.12 s', still, 'moved by 0.9 s', fell); pg.context.close()
         pg = page(b, PHONE); fight(pg, 'c', 'rr_morganth'); pg.locator('[data-speed="4"]').click()
         pg.wait_for_function("()=>/^pconsecrate/.test(document.getElementById('fx-over').dataset.play||'')", timeout=120000, polling=15); pg.locator('[data-speed="1"]').click()
         for j in range(8): pg.screenshot(path=str(out / ('consecrate-%d.png' % j))); pg.wait_for_timeout(150)

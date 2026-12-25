@@ -11,7 +11,7 @@ import os
 import http.server
 from pathlib import Path
 import threading
-ROUND_TURNS = 3  # the enrage of a battle is written in rounds of 6 s, a turn is 2 s
+ROUND_TURNS = 12  # the enrage of a battle is written in rounds of 6 s, a turn is 0.5 s
 from playwright.sync_api import sync_playwright
 from browser_test_page import page_dir  # instrumented page served from disk, not through page.route (12 s a load)
 
@@ -36,7 +36,7 @@ hook = r'''
   window.__pullKill = function () { const e = st.enemies.find(function (x) { return x.hp > 0; }); e.hp = 0; renderPull(); return e.key; };
   window.__pullTitle = function () { const b = document.getElementById('pull'); return b ? b.title : ''; };
   window.__pullFoeTurn = function () { st.current = st.enemies[0].id; renderSkillBar(); const b = document.getElementById('pull'); let o = 1, n = b; while (n) { o *= +getComputedStyle(n).opacity; n = n.parentElement; } const c = document.querySelector('#skillbar .abrow .ab:not(.pullc)'); let oc = 1; n = c; while (n) { oc *= +getComputedStyle(n).opacity; n = n.parentElement; } return { pull: o, other: oc }; };
-  window.__pullPause = function (v) { paused = v; };
+  window.__pullPause = function (v) { paused = v; if (!v) schedule(); };
   window.__pullEnough = function (v) { const q = QUESTS[qIdx(st.questK)]; S.hero.qprog = S.hero.qprog || {}; if (v) S.hero.qprog[st.questK] = q.goals.map(function (g) { return g.count; }); else delete S.hero.qprog[st.questK]; renderPull(); };
 '''
 html = html.replace(anchor, hook + anchor, 1)
@@ -45,7 +45,7 @@ hero = {'id': 'pull-browser', 'name': 'Пуллер', 'race': 'human', 'cls': 'w
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=page_dir(html)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=256'  # battle at test speed (script-06/230): the fight goes second by second
+url = 'http://127.0.0.1:' + str(server.server_port) + '/?testspeed=32'  # battle at test speed (script-06/230): slow enough to press «Пулл» between two kills
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()

@@ -40,12 +40,12 @@ try:
             if motion == 'no-preference': pg.wait_for_function('()=>__hit()', timeout=30000, polling=30)
             else: pg.wait_for_timeout(500)
             pg.screenshot(path=str(out / (name + '-strike.png')))
-            # he keeps his place behind while he strikes from there (a turn is 2 s: no running to and fro) ...
+            # he keeps his place behind while he strikes from there (no running to and fro) ...
             pg.evaluate('()=>{window.__steps=0;window.__face=false;const o=Battle.step;Battle.step=function(){const r=o.apply(this,arguments);__steps++;if(__face)r.forEach(e=>{delete e.back});return r}}')
-            t0 = pg.evaluate('()=>performance.now()'); pg.wait_for_function('()=>__steps>=8', timeout=60000)
+            t0 = pg.evaluate('()=>performance.now()'); pg.wait_for_function('()=>__steps>=60', timeout=60000)
             assert pg.evaluate('(t)=>__rb.filter(x=>x.t>t).every(x=>x.foe)', t0), 'behind between his turns'
             # ... and comes back when he strikes from the front
-            pg.evaluate('()=>{__face=true}'); pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(700)
+            pg.evaluate('()=>{__face=true}'); pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.locator('#pause').click(); pg.wait_for_timeout(700)  # paused: his next lunge would move the figure
             r = pg.evaluate('()=>({rb:__rb,sl:__sl})'); rb = r['rb']; back = [x for x in rb if x['foe']]
             assert rb[0]['hid'] and rb[0]['op'] < 0.6 and not rb[-1]['hid'], ('hidden, then seen', rb[0], rb[-1])
             far = max(back, key=lambda x: (x['foe'][1] - x['me'][1]) if vp['width'] < 800 else (x['me'][0] - x['foe'][0]))

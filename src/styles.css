@@ -464,7 +464,6 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .tc.spr.tgt { box-shadow: none !important; }
 .tc.spr.tgt .spi { filter: drop-shadow(0 0 .25cqw #ff5a4a) drop-shadow(0 0 .25cqw #ff5a4a) drop-shadow(0 0 .9cqw #ff5a4a) !important; }
 .tc.spr.tgt.ally .spi { filter: drop-shadow(0 0 .25cqw #6dff7a) drop-shadow(0 0 .25cqw #6dff7a) drop-shadow(0 0 .9cqw #6dff7a) !important; }
-.ab.auto.foe::after { content: "атака"; }
 .ab.auto { border-style: dashed; border-color: #c9a24f; } #skillbar { flex-direction: column; align-items: stretch !important; gap: calc(.8 * var(--u)) !important; }
 .abrow { display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: calc(.74 * var(--u)); }
 .pasrow { display: flex; justify-content: flex-end; }

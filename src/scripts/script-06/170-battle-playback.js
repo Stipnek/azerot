@@ -86,9 +86,9 @@
 
   /* Квадратик того, что сейчас будет, подсветка цели и (note) баннер «Готовится»; у каста — сияние и звук на ms. Возвращает снятие подсветки. */
   function telegraphOn(actor, part, ms, note) {
+    if (note) barSoon = part.sq;
     renderSkillBar();
     backStep(actor, part.evs, ms); /* разбойник и кошка заходят за спину или возвращаются (155) */
-    const el = $('skillbar').querySelector('[data-sk="' + part.sq + '"]'); if (el) el.classList.add('pre');
     const tg = [];
     part.evs.forEach(function (e) { if ((e.t === 'dmg' || e.t === 'heal' || e.t === 'buff' || e.t === 'debuff') && e.tgt && e.tgt !== actor.id && !e.dot && !e.hot && tg.indexOf(e.tgt) === -1 && toks[e.tgt]) tg.push(e.tgt); });
     tg.forEach(function (id) { const t = B.byId(st, id); toks[id].tc.classList.add('tgt'); if (t && t.side === actor.side) toks[id].tc.classList.add('ally'); });
@@ -100,7 +100,7 @@
     if (note) battleNote({ who: actor, on: tg.length === 1 ? B.byId(st, tg[0]) : null, icon: ic, name: nm, pre: true, line: names.length ? 'Цель: ' + (names.length <= 2 ? esc(names.join(', ')) : names.length + ' цели') : 'Готовится' });
     if (part.cast) { fxCast(actor, actor.side === 'hero' ? part.sq : fxFoeKey(part.sq), ms); soundHold(actor.id, soundFoeKey(part.sq), 'precast', ms); } /* сияние у рук (150) и звук (175) на время каста */
     return function () {
-      if (el) el.classList.remove('pre');
+      if (note && barSoon === part.sq) { barSoon = null; const el = $('skillbar').querySelector('.ab.pre'); if (el) el.classList.remove('pre'); }
       tg.forEach(function (id) { if (toks[id]) toks[id].tc.classList.remove('tgt', 'ally'); });
     };
   }
@@ -204,7 +204,12 @@
       const till = t0 + B.TURN_SEC * (actor.secRate || 1), idle = !actEv || actor.ghost || actor.dummy || rest.some(function (e) { return e.t === 'eskill' && (e.id === 'stun' || e.id === 'root' || e.id === 'wait'); });
       let end = t0; calc = Math.max(calc, t0);
       const at = function (t, fn) { end = Math.max(end, t); put(t, fn); };
-      if (idle) evs.forEach(function (e) { if (e.t !== 'act' && e.t !== 'turn') at(e.at, function () { show(actor, null, [e], true); }); });
+      if (idle) {
+        const own = evs.filter(function (e) { return e.t !== 'act' && e.t !== 'turn'; });
+        own.map(function (e) { return e.at; }).filter(function (t, i, all) { return all.indexOf(t) === i; }).forEach(function (t) { /* события одной секунды — вместе: смертельный тик и смерть */
+          at(t, function () { show(actor, null, own.filter(function (e) { return e.at === t; }), true); });
+        });
+      }
       else {
         const ci = hero ? evs.findIndex(function (e, i) { return i < ai && e.chan && e.src === actor.id; }) : -1, cut = ci === -1 ? ai : ci; /* тики канала с прошлого хода расчёт выдаёт до act */
         const pre = evs.slice(0, cut).filter(function (e) { return e.t !== 'turn'; }); if (pre.length) at(t0, function () { show(actor, null, pre, true); });
