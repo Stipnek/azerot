@@ -5,11 +5,12 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## State (2026-12-25)
 
 - **The Stockade is live** (#219, #220, #221): 8 rooms and Bruegal (20%), six quests, the entrance in Elwynn from level 15, room pictures of the client at 45% brightness, 10 stones a boss here and in the Deadmines. [Plan and decisions](evidence/dungeons-2026-12-24/stockade-plan.md).
-- **The battle is live** (owner 2026-12-25): everybody acts at once, x1 is one second for a second. Branch `claude/live-battle`, its PR waits for the owner's word; it contains the commits of PR #223 (the 2 s turn). [Numbers and reasons](evidence/live-battle-2026-12-25/README.md). What a new session must know:
+- **The battle is live** (owner 2026-12-25): everybody acts at once, x1 is one second for a second. Merged as #225; #223 (the 2 s turn) is closed, it was inside. [Numbers and reasons](evidence/live-battle-2026-12-25/README.md). What a new session must know:
   - `CLASSIC.TURN_SECONDS` 0.5 (`B.TURN_SEC`), `ROUND_SECONDS` 6 (`B.ROUND_SEC`), 12 turns a round. The engine still goes by turns of half a second; every event carries its battle second `at`, a cast and a channel also `end`.
   - The display (`playBattle`, `script-06/170`) steps the engine a little ahead and shows the parts of all fighters on one clock `now`; the pause stops the clock; the dead are cut off (`down`). There is no turn queue, `battlePace`, `playTurn` or dimmed skill bar any more: the bar is always the main hero's.
   - A cast runs over the turns of the others: `castHold`, `castRun`, `castReady`, `castElse`, `castCut` (`script-05/130`). Every new class branch that casts goes through `use`.
   - The run to a ranged hero is in yards (`APPROACH`, `setOff`, `runRate`, `script-05/160`): `e.approach` is the seconds of running left; slows stretch it, roots and stuns stop it, Blink gives 20 yards (`e.gap`), range talents add `h.reach`.
+  - A ranged hero's retreat (`runFrom`, `distanceTurn`, `runTurn`, `script-05/160`): he runs 7 yards a second and does nothing meanwhile (`u.running`); from rooted, stunned or sleeping enemies the whole 25 yards, from slowed ones only the hunter (12 yards); a feared enemy runs away by itself. `pinned` is «cannot move», `heldByHeroes` also counts slows.
   - In turns: hero and pet cooldowns, enemy `atk`. In rounds of 6 s: hero `atk` and `healPow`, enemy cooldowns, effects with `turns`, the enrage. Texts and tests count seconds, never turns (`N * 2 / B.TURN_SEC`).
   - `?testspeed=256` is now really 256 times: a test that looks at the screen takes 8-32.
 - What a new session must know:
@@ -28,14 +29,14 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. **The PR of the live battle**: merge only on the owner's word with green checks; then close #223 (it is inside). After the new Deadmines are merged, measure the dungeons again (`sim_zone_balance.cjs`).
+2. **The PR of the honest retreat** (branch `claude/live-battle`): merge only on the owner's word with green checks. After the new Deadmines are merged, measure the dungeons again (`sim_zone_balance.cjs`).
+   - **Another chat gets the full check of the battle and a calmer interface** (owner 2026-12-25: «чтобы не овервелмило»). Where it is crowded and which files own it: [live battle](evidence/live-battle-2026-12-25/README.md), «Для чата об интерфейсе боя».
 3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (8 rooms of three, VMaNGOS data, faces, room pictures) is ready and waits for the owner's word; PR 2 is quests 167, 168, 2040 and the bandanas inside. The run is far harder than the owner's targets: measured again on the live battle ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
 5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 
 ## Open owner questions
 
-- Retreat (a slowed or rooted enemy at a ranged hero): the hero gets the whole 25 yards at once and for free (decision of 2026-12-03). In Classic he runs for that time and does not cast. Make it honest?
 - The rogue and the cat stay behind the enemy while they strike from there: keep?
 - The «rest» of Classic (double kill experience after an inn): make it?
 1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.

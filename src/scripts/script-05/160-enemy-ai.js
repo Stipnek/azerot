@@ -21,7 +21,7 @@
      2–3 заклинания, пока враг бежал. Живой бой (владелец 2026-12-25): путь в ярдах, e.approach — сколько секунд бега осталось. Замедление от героя
      растягивает остаток (−40% бега — в 1 / 0,6 раза), корни, страх и оглушение его останавливают, Скачок возвращает 20 ярдов. Враги-заклинатели
      (ИИ mystic, hexer) и манекены не подходят. В отряде с бойцом ближнего боя или с питомцем враги сразу заняты им (как танк в Classic). APPROACH.yards 0 (симуляторы) — без подхода. */
-  const APPROACH = { yards: 25, /* 30 ярдов дальности заклинаний минус 5 ярдов удара */ range: 30, run: 8, /* ярдов в секунду: VMaNGOS speed_run 1,14286 × 7 */ blink: 20, /* Скачок 1953 */ skipAi: ['mystic', 'hexer', 'dummy', 'tankdummy', 'srcdummy'] };
+  const APPROACH = { yards: 25, /* 30 ярдов дальности заклинаний минус 5 ярдов удара */ range: 30, run: 8, /* ярдов в секунду: VMaNGOS speed_run 1,14286 × 7 */ hero: 7, /* бег игрока, VMaNGOS baseMoveSpeed */ shotGap: 12, /* охотник от замедленного: выйти из мёртвой зоны и успеть выстрелить (замер 2026-12-25: 0, 6 и 12 ярдов) */ blink: 20, /* Скачок 1953 */ skipAi: ['mystic', 'hexer', 'dummy', 'tankdummy', 'srcdummy'] };
   /* Owner 2026-11-28 (bug hunt): the imp casts from range, so it does not stop the approach (only melee pets hold enemies);
      Survival hunters fight in melee («Удар»), so they do not count as ranged. */
   const RANGED_PETS = { imp: true };
@@ -44,22 +44,50 @@
   /* Доля скорости бега: сильнейшее замедление от героя (Classic: замедления не складываются); босса не замедлить. */
   function runRate(e) { return e.boss ? 1 : 1 - e.effects.reduce(function (a, f) { return f.kind === 'slow' && String(f.src || '').charAt(0) === 'h' ? Math.max(a, f.slowPct || 50) : a; }, 0) / 100; }
   const DISTANCE = { deadZone: 0.7 };
-  /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; такого врага дальник покидает (отход). */
+  /* Шаг 3в: враг удержан героем — оглушён, в страхе, в корнях или замедлен эффектом героя; его дальник снова не удерживает, от него отходит. */
   function heldByHeroes(e) { return e.effects.some(function (f) { return f.kind === 'stun' || ((f.kind === 'root' || f.kind === 'slow') && f.src && String(f.src).charAt(0) === 'h'); }); }
   /* Враг вплотную к заклинателю: near или дошедший первым сближением (near '*', walked — ударит своим ходом). */
   function atCaster(e, h) { return !(e.approach > 0) && (e.near === h.id || (e.near === '*' && e.walked && e.aggro === h.id)); }
-  /* Дальник отходит от скованных врагов сразу, во время ГКД (Кольцо льда 226, Гнев деревьев 223). */
-  function stepBack(st, h, held) { held.forEach(function (e) { e.near = null; e.walked = false; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: held.map(function (e) { return e.id; }) }); log(st, h.name + ' отходит', 'info'); }
+  /* Отход дальника (владелец 2026-12-25: «герой бежал и не кастовал»): герой бежит APPROACH.hero ярдов в секунду и в это время не колдует и не стреляет;
+     глобальная перезарядка идёт (Кольцо льда — и сразу бегом, как в Classic). От врага в корнях, оглушённого или усыплённого — на всю дальность; замедленный
+     гонится следом: от него бегает только охотник, на shotGap ярдов (заклинатель за это время теряет больше, чем выигрывает). Не бежит, если рядом враг, который не отстанет: не удержан или босс (владелец 2026-12-05: босса не закайтить),
+     и от врага с дальним заклинанием. Начатый каст дочитывает. */
+  function pinned(e) { return e.effects.some(function (f) { return f.kind === 'stun' || f.kind === 'root' && String(f.src || '').charAt(0) === 'h'; }); }
+  function fullGap(h) { return APPROACH.yards + APPROACH.range * (h.reach || 0); }
+  function runFrom(st, u) {
+    if (!(APPROACH.yards > 0) || u.pet || u.dummy || !rangedHero(u) || u.casting || u.chan || stunned(u) || u.effects.some(function (f) { return f.kind === 'root'; })) return []; /* в корнях (Сеть, Кольцо льда врага Classic) не отойти */
+    /* начинает бежать, только если есть смысл: враг удержан ещё хотя бы GCD.base секунд и за это время не добежит свободный */
+    const need = u.running ? 0 : GCD.base, foes = alive(st.enemies).filter(function (e) { return e.aggro ? e.aggro === u.id : e.walked && firstTarget(st, e) === u; }); /* без агро — первый подход к одинокому герою */
+    const lasts = function (f) { return f.sec === undefined || f.sec >= need; }, mine = function (f) { return String(f.src || '').charAt(0) === 'h'; };
+    const slower = function (e) {
+      if (e.boss) return false;
+      return e.effects.some(function (f) { return lasts(f) && (f.kind === 'stun' || f.kind === 'root' && mine(f) || u.cls === 'hunter' && f.kind === 'slow' && mine(f) && (1 - (f.slowPct || 50) / 100) * APPROACH.run < APPROACH.hero); });
+    };
+    const on = foes.filter(function (e) { return (atCaster(e, u) || e.leftBy === u.id && e.approach > 0) && !e.effects.some(function (f) { return f.fear; }); });
+    if (!on.length || on.some(function (e) { return !slower(e); }) || foes.some(function (e) { return on.indexOf(e) === -1 && !slower(e) && (e.approach > 0 ? e.approach < need * runRate(e) : !e.aggro); })) return [];
+    return on.filter(function (e) { return !(e.foe && foeKeepsRange(st, e)) && (e.approach || 0) * APPROACH.run < (pinned(e) ? fullGap(u) : APPROACH.shotGap) - 1e-9; });
+  }
+  /* Ход бегущего героя (170). secs — сколько он пробежит, для полосы «Отход» на экране (script-06/170). */
+  function runTurn(st, u) {
+    if (!u.runNew) return; u.runNew = false;
+    const secs = Math.max.apply(null, st.enemies.filter(function (e) { return e.leftBy === u.id; }).map(function (e) { return pinned(e) ? fullGap(u) / APPROACH.hero : APPROACH.shotGap / (APPROACH.hero - runRate(e) * APPROACH.run); }));
+    emit(st, { t: 'eskill', src: u.id, id: 'retreat', name: 'Отход', icon: '↩️', secs: Math.ceil(secs / CLASSIC.TURN_SECONDS) * CLASSIC.TURN_SECONDS }); log(st, u.name + ' отходит', 'info');
+  }
   function distanceTurn(st, u) {
     u.pushNow = u.pushback || 0; u.pushback = 0;
-    if (!u.pet && rangedHero(u) && !u.effects.some(function (f) { return f.kind === 'root'; })) { /* в корнях (Сеть, Кольцо льда врага Classic) не отойти */
-      const held = alive(st.enemies).filter(function (e) { return e.near === u.id && !(e.approach > 0) && !e.boss && e.aggro === u.id && heldByHeroes(e); }); /* владелец 2026-12-05 (Золотозуб): от врага, который ещё идёт к дальнику, отходить не от чего; кайт — только когда агро врага на этом дальнике и только обычного врага: босса не закайтить */
-      if (held.length) {
-        held.forEach(function (e) { e.near = null; e.walked = false; });
-        emit(st, { t: 'eskill', src: u.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: held.map(function (e) { return e.id; }) });
-        log(st, u.name + ' отходит', 'info'); /* Э7: бесплатный «Рык» питомца при отходе убран — Рык теперь умение питомца с угрозой ранга Classic (090) */
-      }
-    }
+    if (!u.pet && rangedHero(u)) alive(st.enemies).filter(function (e) { return e.aggro === u.id && !e.boss && atCaster(e, u) && e.effects.some(function (f) { return f.fear; }); }).forEach(function (e) { /* враг в страхе убегает сам: герой стоит и колдует */
+      e.near = null; e.walked = false; emit(st, { t: 'regroup', id: e.id, tgt: u.id }); log(st, e.name + ' убегает в страхе', 'info');
+    });
+    const from = runFrom(st, u);
+    u.runNew = from.length > 0 && !u.running;
+    if (!from.length && u.running) st.enemies.forEach(function (e) { if (e.leftBy === u.id) e.leftBy = null; });
+    u.running = from.length > 0;
+    from.forEach(function (e) {
+      if (e.leftBy !== u.id) { e.leftBy = u.id; e.near = u.id; e.walked = true; e.setOff = true; }
+      e.run = fullGap(u) / APPROACH.run;
+      e.approach = Math.min(e.run, (e.approach || 0) + CLASSIC.TURN_SECONDS * APPROACH.hero / APPROACH.run);
+    });
+    if (u.running) u.swingAt = Math.max(u.swingAt || 0, CLASSIC.TURN_SECONDS); /* выстрел ждёт, пока герой остановится */
     u.deadZone = u.cls === 'hunter' && u.spec !== 'surv' && alive(st.enemies).some(function (e) { return e.near === u.id && e.aggro === u.id && !(e.approach > 0); });
   }
   /* Первый ход врага — сближение: отряд из одних дальников и без питомца ближнего боя (с питомцем сближения нет: в Classic враг шёл на
@@ -102,15 +130,16 @@
         /* Владелец 2026-12-09: враг подошёл к дальнику, потом танк (или питомец) перехватил агро — враг возвращается к центру, к танку.
            Только событие для показа (retreatStep в script-06/150), ход врага и случайные числа не меняются. e.walked — фигурка врага сдвинута
            «Сближением» (approachStep); сбрасывается здесь и при отходе дальника (retreat). Рывок воина тоже ставит near на воина — возврат тот же. */
-        if (e.walked) { e.walked = false; emit(st, { t: 'regroup', id: e.id, tgt: t.id }); log(st, e.name + ' возвращается к ' + t.name, 'info'); }
+        if (e.walked && (t.pet || !rangedHero(t))) { e.walked = false; emit(st, { t: 'regroup', id: e.id, tgt: t.id }); log(st, e.name + ' возвращается к ' + t.name, 'info'); }
         e.near = t.id; return false;
       }
       if (e.near === t.id) return false;
       setOff(e, t); e.near = t.id;
     }
     if (!e.boss && e.effects.some(function (f) { return f.kind === 'root' && f.src && String(f.src).charAt(0) === 'h'; })) { /* босса корни героев не держат (владелец 2026-12-05) */
-      emit(st, { t: 'eskill', src: e.id, id: 'root', name: 'Скован', icon: '🧊' }); log(st, e.name + ' скован и не может подойти', 'info'); return true;
+      if (!e.rootTold) { e.rootTold = true; emit(st, { t: 'eskill', src: e.id, id: 'root', name: 'Скован', icon: '🧊' }); log(st, e.name + ' скован и не может подойти', 'info'); } return true; /* один раз за корни */
     }
+    e.rootTold = false;
     e.approach = Math.max(0, e.approach - CLASSIC.TURN_SECONDS * runRate(e)); if (e.approach < 1e-9) e.approach = 0;
     e.walked = true;
     if (!e.setOff) return true; /* показ и журнал — в начале подхода */

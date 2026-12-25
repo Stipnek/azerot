@@ -205,7 +205,7 @@
       return cast(pick.s, x);
     };
     const attackers = foes.filter(function (e) { return e.aggro === h.id && !heldOff(e); });
-    const close = attackers.filter(function (e) { return !e.boss && atCaster(e, h) && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; });
+    const close = attackers.filter(function (e) { return !e.boss && atCaster(e, h) && !pinned(e); }).sort(function (a, b) { return b.atk - a.atk; });
     /* Дубовая кожа 22812: бьют вплотную, здоровья меньше половины — физический урон −20%, чтение дольше на 1 с, удары реже на 25%, 15 с. */
     if (sk('barkskin') && pct(h) < DRUID_CLASSIC.barkHp && attackers.some(function (e) { return atCaster(e, h) && e.type !== 'magic'; })) { const r = R('barkskin'); go('barkskin'); buff(h, 'barkskin', { kind: 'wall', phys: true, mult: 1 - r.reduce / 100, slower: r.slower, swingSlow: 0.25, sec: r.secs }); return; }
     const need = healer ? healNeedy(st, h, allies) : [];
@@ -250,7 +250,7 @@
     /* Враг вплотную, ничем не удержан: Гнев деревьев (сильнейший, лучше не цель отряда) — друид отходит; Природный захват — пока бьют. */
     const root = sk('entangle') ? close.filter(function (e) { return pct(e) > DRUID_CLASSIC.rootHp && !immuneTo(e, 'nature'); }).sort(function (a, b) { return (a === t) - (b === t); })[0] : null;
     if (close.length && sk('natgrasp') && !druidEff(h, 'natgrasp')) { const r = R('natgrasp'); go('natgrasp'); buff(h, 'natgrasp', { kind: 'natgrasp', chance: Math.min(1, r.chance / 100 + [0, 0.15, 0.30, 0.45, 0.65][T.impnatgrasp || 0]), roots: CLASSIC_SPELLS.entangle.ranks[r.roots - 1], sec: r.secs }); return; }
-    if (root) { go('entangle'); if (lands('entangle', root)) { druidRoots(st, h, root, R('entangle')); if (close.length === 1) stepBack(st, h, foes.filter(function (e) { return atCaster(e, h) && e.effects.some(function (f) { return f.kind === 'root'; }); })); /* последний свободный скован — отход от всех скованных */ } return; }
+    if (root) { go('entangle'); if (lands('entangle', root)) { druidRoots(st, h, root, R('entangle')); } return; }
     /* Спячка 2637 — как Превращение (226). */
     const zz = sk('hibernate') ? ccTarget(foes, t, DRUID_CLASSIC.sleep, function (f) { return f.sleep && f.src === h.id; }) : null;
     if (zz) { const r = R('hibernate'); go('hibernate'); if (lands('hibernate', zz)) { addEffect(zz, { kind: 'stun', brk: true, sleep: true, sec: r.secs, src: h.id, name: SKILLS.hibernate.name, icon: SKILLS.hibernate.icon }); emit(st, { t: 'debuff', tgt: zz.id }); log(st, h.name + ': «' + SKILLS.hibernate.name + '» — ' + zz.name + ' спит', 'skill'); } return; }

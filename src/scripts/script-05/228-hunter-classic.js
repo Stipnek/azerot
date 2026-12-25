@@ -241,7 +241,7 @@
     /* Отход стреляющего охотника от врага вплотную (обычного, не босса): Подрезать крылья (вплотную), Дезориентирующий выстрел, Шокирующий выстрел. */
     /* Шокирующий выстрел по врагу, который идёт к охотнику: замедление растягивает подход (модель дистанции, 160) — как в Classic, где
        охотник встречает бегущего врага выстрелами. */
-    const coming = h.classic.shoots ? foes.filter(function (e) { return e.aggro === h.id && e.near !== h.id && APPROACH.skipAi.indexOf(e.ai) === -1 && !e.boss && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* агро на охотнике, а враг не вплотную — следующим ходом он идёт к охотнику (enemyApproach, 160) */
+    const coming = h.classic.shoots ? foes.filter(function (e) { return e.aggro === h.id && (e.near !== h.id || e.approach > 0) && APPROACH.skipAi.indexOf(e.ai) === -1 && !e.boss && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* агро на охотнике, а враг не вплотную — следующим ходом он идёт к охотнику (enemyApproach, 160) */
     if (coming && sk('steady')) { const r = R('steady'); use(st, h, 'steady'); if (move(coming, 'steady', r.secs) && T.impconcussive && st.rnd() < 0.04 * T.impconcussive) addEffect(coming, { kind: 'stun', sec: stunSecs(coming, 3, 'trigger'), src: h.id, name: 'Улучшенный контузящий выстрел', icon: SKILLS.steady.icon }); return; }
     const kite = h.classic.shoots ? close.filter(function (e) { return !e.boss && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (kite) {

@@ -209,6 +209,7 @@
   function heroTurnLoop(st, u) {
     for (let i = 0; i < TURN_ACTIONS && u.clock < TURN_SEC - 1e-9 && u.hp > 0 && alive(st.enemies).length; i++) {
       if (i > 0 && wandTail(st, u)) break;
+      if (i > 0 && runFrom(st, u).length) break; /* каст дочитан, враг рядом удержан — герой отходит (160) */
       u.turnStep = i;
       if (!spellCaster(u)) { swingsTo(st, u, u.clock + 1e-9); if (st.over || !alive(st.enemies).length) break; }
       const a = u.actCount || 0, n = st.events.length;
