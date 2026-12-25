@@ -1,5 +1,41 @@
 # AI handoff history (2026-11-25 … 2026-12-04)
 
+## 2026-12-24 (night, the interface and the start of the Stockade)
+
+### State (2026-12-24, night)
+
+- **The interface in one WoW Classic 1.12 look is PR #211** (PLAN «Сейчас» item 0, parts 1–9; rule 16). The owner approved merging it as one pull request (2026-12-24). It was reviewed first: 15 findings fixed, small leftovers are PLAN Х44. Game rules, ids and save keys are unchanged. New save fields: `hero.gender`, `hero.look` (`'female-2'`), `speed`; old saves open as before.
+- What a new session must know:
+  - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](../source-map.md).
+  - The dark stone of all windows (`--ui-wall`, `scripts/build_window_stone.py`) is approved by the owner in this tone: do not change it.
+  - The game shows 3x copies of the 1.12 textures: `src/assets/ui/sharp`, `src/assets/talents/sharp`, `src/assets/icons/sharp` (portraits only), made by `scripts/sharpen_ui_textures.py` with the tool of the maps. A new texture, enemy or class icon needs its copy: the build stops without it. Slices of `border-image` are 3x the 1.12 numbers.
+  - Creation: race, class, then «Внешность и имя» (gender and five looks); the Horde is shown and answers «в разработке». Test: `scripts/test_hero_creation_browser.py`.
+  - Checked by eye in Chromium only, 320 to 1366 wide, upright and on the side. Safari was not available.
+- Owner's decisions not to propose again: no hero, party or pet frames in battle; the look of the battle field stays; no emoji; the small boss frame on phones; «Характеристики» window as it is.
+- **The Stockade is in work** (owner 2026-12-24, the ban is lifted). The owner's decisions are at the top of the [plan](../evidence/dungeons-2026-12-24/stockade-plan.md). PR 1 (dungeons on `DUNGEONS` data, the game unchanged) is on branch `claude/fervent-bardeen-63l449`, not opened, waits for the owner's «да». The room pictures for the fights are shown, not in the game yet ([render](../evidence/dungeon-render-2026-12-24/README.md)). Next: PR 2 (enemies, skills, weapons, loot, sounds, rooms, pictures, portraits, 10 stones a boss here and in the Deadmines, balance), then PR 3 (quests, the entrance at Stormwind gates from level 15).
+- **Owner's rule: every check of experience and levelling takes at least three runs of each dungeon and its quests** (`sim_zone_balance.cjs`, `--runs 3` by default). Experience is 100% of Classic (`XP_GAIN` 1).
+- A synthetic save of level 10+ in the hero build needs `hardcoreTold: true`, or the hint covers the page.
+- Run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`. Python browser tests in the cloud: a venv with `playwright==<the Node version>`; `test_entry_preview.py` needs `build_entry_preview.py` first. Tests that measure real time fail when the machine is busy: run them alone before calling them broken.
+- `lib_engine_load.cjs` resolves sources from the current folder: to measure another worktree, run node **from inside it**. Measure balance with `outfit: 0`, otherwise the heroes are undressed.
+- A new zone or dungeon without sound fails `scripts/test_battle_sound_tables.cjs`; the order is PLAN rule 12. A new interface icon goes to `UI_ICON` (`script-06/100`), a new effect name to the list in `script-06/230`, a new ability needs a recipe in `SKILL_FX`.
+
+### Next
+
+1. Bugs from the owner's play — first.
+2. The interface: #211 is merged. The computer layout is PR #215 (PLAN «Сейчас» item 0; chapter «КОМПЬЮТЕР» of `styles-29.css`), approved by the owner to go live after Dun Morogh PR 3 (#216). Then the small leftovers, PLAN Х44. Later the findings of the night report: enemy damage in the log and banner (Б2, Б4), «Герой» shows the old strength, agility and intellect (Б3), new skills are not shown at 10 (Б5), melee damage of enemies from VMaNGOS (Г1).
+3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](../stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
+4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
+
+### Open owner questions
+
+- The «rest» of Classic (double kill experience after an inn): make it?
+- Summoning stones in a dungeon run: only 1% per enemy (0.11 a run), the vendor sells them for the loot (up to 133 a run). Proposed: 1 stone from every boss; the rule of 16 November gives none for repeats.
+1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.
+2. Teleport: Stormwind needs a Rune of Teleportation (17031) in Classic — skip or charge?
+3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
+4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?
+5. Still open: PLAN Х24, Х25.
+
 ## 2026-12-24 (evening, experience and the start of the interface)
 
 ### State (2026-12-24, evening)

@@ -2,9 +2,11 @@
 
 Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
 
-## State (2026-12-24, night)
+## State (2026-12-25)
 
-- **The interface in one WoW Classic 1.12 look is PR #211** (PLAN «Сейчас» item 0, parts 1–9; rule 16). The owner approved merging it as one pull request (2026-12-24). It was reviewed first: 15 findings fixed, small leftovers are PLAN Х44. Game rules, ids and save keys are unchanged. New save fields: `hero.gender`, `hero.look` (`'female-2'`), `speed`; old saves open as before.
+- **The Stockade is live** (#219, #220, #221): 8 rooms and Bruegal (20%), six quests, the entrance in Elwynn from level 15, room pictures of the client at 45% brightness, 10 stones a boss here and in the Deadmines. [Plan and decisions](evidence/dungeons-2026-12-24/stockade-plan.md).
+- **The battle does not feel like WoW** (owner 2026-12-25), measured in [battle-feel](evidence/battle-feel-2026-12-25.md): a monster dies before it can answer, because a hero acts 6 seconds in a row. The pace of the display and the damage of two monsters are fixed in the pace PR (branch `claude/fervent-bardeen-63l449`). The short turns are the current task, in a chat of their own.
+- x1 is no longer real time: the display goes as many times faster as there are fighters taking turns (`battlePace`, `script-06/230`); a browser test that measures seconds must divide by it.
 - What a new session must know:
   - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](source-map.md).
   - The dark stone of all windows (`--ui-wall`, `scripts/build_window_stone.py`) is approved by the owner in this tone: do not change it.
@@ -12,7 +14,6 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - Creation: race, class, then «Внешность и имя» (gender and five looks); the Horde is shown and answers «в разработке». Test: `scripts/test_hero_creation_browser.py`.
   - Checked by eye in Chromium only, 320 to 1366 wide, upright and on the side. Safari was not available.
 - Owner's decisions not to propose again: no hero, party or pet frames in battle; the look of the battle field stays; no emoji; the small boss frame on phones; «Характеристики» window as it is.
-- **The Stockade is in work** (owner 2026-12-24, the ban is lifted). The owner's decisions are at the top of the [plan](evidence/dungeons-2026-12-24/stockade-plan.md). PR 1 (dungeons on `DUNGEONS` data, the game unchanged) is on branch `claude/fervent-bardeen-63l449`, not opened, waits for the owner's «да». The room pictures for the fights are shown, not in the game yet ([render](evidence/dungeon-render-2026-12-24/README.md)). Next: PR 2 (enemies, skills, weapons, loot, sounds, rooms, pictures, portraits, 10 stones a boss here and in the Deadmines, balance), then PR 3 (quests, the entrance at Stormwind gates from level 15).
 - **Owner's rule: every check of experience and levelling takes at least three runs of each dungeon and its quests** (`sim_zone_balance.cjs`, `--runs 3` by default). Experience is 100% of Classic (`XP_GAIN` 1).
 - A synthetic save of level 10+ in the hero build needs `hardcoreTold: true`, or the hint covers the page.
 - Run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`. Python browser tests in the cloud: a venv with `playwright==<the Node version>`; `test_entry_preview.py` needs `build_entry_preview.py` first. Tests that measure real time fail when the machine is busy: run them alone before calling them broken.
@@ -22,14 +23,14 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-2. The interface: #211 is merged. The computer layout is PR #215 (PLAN «Сейчас» item 0; chapter «КОМПЬЮТЕР» of `styles-29.css`), approved by the owner to go live after Dun Morogh PR 3 (#216). Then the small leftovers, PLAN Х44. Later the findings of the night report: enemy damage in the log and banner (Б2, Б4), «Герой» shows the old strength, agility and intellect (Б3), new skills are not shown at 10 (Б5), melee damage of enemies from VMaNGOS (Г1).
-3. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. Owner rule: reuse the windows the game already has.
-4. Classic dungeons by level, each with its bosses, loot and sounds; first the list and the check of unobtainable items. The Stockade (22–30) is what Classic itself has for the 25–31 hole.
+2. **Short turns** of about 1.5–2 s: chapter 4 of [battle-feel](evidence/battle-feel-2026-12-25.md). A trial fight and numbers go to the owner before any merge.
+3. **The Deadmines again**: room pictures from the client model at 45%, the run's composition (questions 1–3 in [dungeons](evidence/dungeons-2026-12-24.md)).
+4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
+5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 
 ## Open owner questions
 
 - The «rest» of Classic (double kill experience after an inn): make it?
-- Summoning stones in a dungeon run: only 1% per enemy (0.11 a run), the vendor sells them for the loot (up to 133 a run). Proposed: 1 stone from every boss; the rule of 16 November gives none for repeats.
 1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.
 2. Teleport: Stormwind needs a Rune of Teleportation (17031) in Classic — skip or charge?
 3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
