@@ -59,6 +59,10 @@ for (const [cls, from] of [['paladin', 12], ['priest', 10]]) for (const l of [fr
   B.restRun(r); assert.ok(!r.supplies.used, 'the usual rest comes first'); B.restRun(r); assert.equal(r.supplies.used, true); assert.equal(B.restRun(r), false);
   const m = B.newRun('deadmines', party(20, 'warrior', 'mage'), 'warrior', 20, 1, s()); assert.equal(m.rests, 2); assert.equal(m.supplies, null, 'the mage feeds the party for free');
   assert.deepEqual(JSON.parse(JSON.stringify(B.dungeonMeals(party(20, 'warrior', 'rogue', 'priest', 'druid')))), { food: 4, water: 2 }); }
+// Old food (owner 2026-12-25): a piece gives its Classic number, the best piece goes to the hero who lacks most; null is the best tier: everything.
+{ const r = B.newRun('deadmines', party(20, 'warrior', 'priest'), 'warrior', 20, 1, { items: [], give: { health: [null, 243.6], mana: [436.8] } }), hurt = () => [{ hp: 100, maxHp: 900, mana: 0, maxMana: 0, unit: 1 }, { hp: 200, maxHp: 600, mana: 5, maxMana: 100, unit: 0.1 }];
+  r.carry = hurt(); B.restRun(r); assert.deepEqual([r.carry[0].hp, r.carry[1].hp, r.carry[1].mana], [900, 600, 100], 'the usual rest is full');
+  r.carry = hurt(); B.restRun(r); assert.equal(r.carry[0].hp, 900); assert.ok(Math.abs(r.carry[1].hp - 443.6) < 1e-6); assert.ok(Math.abs(r.carry[1].mana - 48.68) < 1e-6); assert.equal(r.carry[0].mana, 0); }
 // The paladin raises the priest first; the priest then heals the living.
 { const { run, c } = won(party(20, 'warrior', 'paladin', 'priest'), 20, [[0, 0], [0.5, 1], [0, 0]]);
   assert.equal(run.aid[0].by, 1); assert.equal(run.aid[0].target, 2); assert.equal(run.aid[run.aid.length - 1].act, 'heal'); assert.equal(c[2].hp, c[2].maxHp); }

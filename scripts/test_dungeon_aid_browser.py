@@ -49,7 +49,7 @@ try:
         pg, meta, aid = room(['paladin'], [0], 'paladin')
         assert '1 полный отдых' in meta and 'Искупление' in aid and 'лечит отряд до 100%' in aid, aid
         pg, meta, aid = room(['rogue'], [1], 'nobody', items={'4541': 9}, meals=[4541, 0], vitals={'at': 9e12, 'who': {'me': {'hp': 0.1, 'mana': 1}}})
-        assert aid.endswith(' возвращается без воскрешения: 50% здоровья и маны.') and '1 полный отдых' in meta, (aid, meta)
+        assert aid.endswith(' возвращается без воскрешения: 50% здоровья и маны.') and '2 полных отдыха' in meta, (aid, meta) # old bread in the bag is a second rest too
         eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; left = pg.evaluate(eaten); pg.wait_for_timeout(2500); assert pg.evaluate(eaten) == left, 'between the rooms the slots after a battle wait'
         # no mage: bread and water from the merchant are the second rest, eaten only when it is taken
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
@@ -63,6 +63,10 @@ try:
         assert '2 полных отдыха' in meta and 'С едой из сумки' in meta, meta
         rest = pg.locator('#rrest'); rest.click(); assert pg.evaluate(SAVED)[0]['422'] == 5 and 'с едой из сумки' in rest.inner_text(), rest.inner_text()
         pg.screenshot(path=str(out / 'bag-rest.png')); rest.click(); left = pg.evaluate(SAVED)[0]; assert (left['422'], left['1205']) == (2, 4) and rest.is_disabled(), left
+        # food of the levels before: the same second rest, but it gives its own number only
+        pg, meta, aid = room(['rogue', 'warlock'], [1], 'old', items={'4541': 3, '1179': 1})
+        assert '2 полных отдыха' in meta and 'на старой еде, неполный' in meta, meta
+        pg.locator('#rrest').click(); rest = pg.locator('#rrest'); assert 'со старой едой' in rest.inner_text(), rest.inner_text(); rest.click(); left = pg.evaluate(SAVED)[0]; assert '4541' not in left and '1179' not in left, left
         assert not errors, errors
         b.close()
 finally:
