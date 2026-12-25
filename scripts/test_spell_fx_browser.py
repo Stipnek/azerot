@@ -26,9 +26,9 @@ WATCH = """()=>{window.__w={plays:[],cost:[],drawn:0,ground:0,early:[],late:[],b
   setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const i=t.querySelector('.hp i');if(i)w.bar[t.dataset.id]=i.style.width}),15);
   setInterval(()=>{if(lit(over)>2)w.drawn++;},200)}"""
 # a real pack of five Classic enemies instead of the dummy: the polygon's start with another encounter; 20x health, so that the fight does not end before what the test waits for
-PACK = """(key)=>{const make=Battle.createBattle,E=Battle.ENCOUNTERS[key],five=Object.assign({},E,{enemies:E.enemies.concat(E.enemies,E.enemies).slice(0,5)});Battle.ENCOUNTERS[key]=five;
+PACK = """([key,count])=>{const make=Battle.createBattle,E=Battle.ENCOUNTERS[key],five=Object.assign({},E,{enemies:E.enemies.concat(E.enemies,E.enemies).slice(0,count)});Battle.ENCOUNTERS[key]=five;
   Battle.createBattle=o=>{const st=make.call(Battle,Object.assign({},o,{encounter:key,test:undefined}));st.heroes.concat(st.enemies).forEach(u=>{u.hp*=20;u.maxHp*=20});return st}}"""
-def fight(pg, party, pack, level=40):
+def fight(pg, party, pack, level=40, count=5):
     s = PARTY[party]; coll = {'g%d' % i: {'cls': c, 'n': n, 'sp': sp, 'br': 2, 'r': 2, 'k': 1, 'race': r, 't': i} for i, (c, sp, n, r) in enumerate(s) if i}
     specs = {'me': s[0][1], s[0][0]: s[0][1], **{'g%d' % i: s[i][1] for i in range(1, len(s))}}
     hero = {'id': 'fx-1', 'name': s[0][2], 'race': s[0][3], 'cls': s[0][0], 'level': level, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'g1', 'g2', 'g3', 'g4'][:len(s)], 'specs': specs,
@@ -38,7 +38,7 @@ def fight(pg, party, pack, level=40):
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
     pg.locator('[data-pmode="tank"]').click()
-    if pack: pg.evaluate(PACK, pack)
+    if pack: pg.evaluate(PACK, [pack, count])
     pg.evaluate(WATCH); pg.locator('#poly-go').click()
 def page(b, vp, motion='no-preference'):
     pg = b.new_context(viewport=vp, reduced_motion=motion).new_page(); pg.errors = []
@@ -58,8 +58,8 @@ try:
             assert w['drawn'] > 5 and w['numbers'] > 10, ('canvas draws, numbers stay', w['drawn'], w['numbers'])
             print('ok', name, 'x%d' % speed, len(w['plays']), 'plays of', len(keys), 'recipes; frames', len(cost), 'JS per frame, ms: median %.1f, p95 %.1f, max %.1f' % (cost[len(cost) // 2], cost[int(len(cost) * .95)], cost[-1]))
             print('  ', ' '.join(sorted(keys))); pg.context.close()
-        # a mage alone (with a party the others hit the target in the same moment): the health bar waits for the missile
-        pg = page(b, PHONE); fight(pg, 'm', 'rr_morganth'); pg.locator('[data-speed="1"]').click()
+        # a mage alone (with a party the others hit the target in the same moment): the health bar waits for the missile; one enemy, because against five the mage casts Blizzard and hardly any Frostbolt
+        pg = page(b, PHONE); fight(pg, 'm', 'rr_morganth', count=1); pg.locator('[data-speed="1"]').click()
         pg.wait_for_function("()=>__w.late.filter(x=>x[0]==='frostbolt').length>=4||!document.getElementById('result').hidden", timeout=60000); w = pg.evaluate('()=>__w')
         early, late = ([x for x in w[k] if x[0] == 'frostbolt'] for k in ('early', 'late')); still, fell = sum(a == c for _, a, c in early), sum(a != c for _, a, c in late)
         assert len(late) >= 3 and still >= 0.75 * len(early) and fell >= 0.5 * len(late), ('the bar waits for the missile', early, late); print('ok missiles', len(early), 'bar still at 0.12 s', still, 'moved by 0.9 s', fell); pg.context.close()
