@@ -127,8 +127,8 @@ assert.equal(hogger.level, 11);
 assert.equal(hogger.health, 730); // (11,1,222,...) x 3.29279 = 730.999 -> 730 (the template's MinLevelHealth says 731)
 assert.deepEqual([hogger.minDamage, hogger.maxDamage, hogger.attackTime, hogger.armor, hogger.rank, hogger.type], [35, 35, 2, 528, 'elite', 'humanoid']);
 const rhahk = C.creatureAt('rhahkzor');
-assert.equal(rhahk.health, 4501); // (19,1,449,...) x 10.0267
-near(rhahk.minDamage, 48 * 2.45, 'template damage x DamageMultiplier');
+assert.equal(rhahk.health, 4490); // VMaNGOS 1.12: (19,1,449,...) x 10
+assert.equal(rhahk.minDamage, 119.68, 'damage of the VMaNGOS snapshot (vmangos-creature-body.json)');
 assert.equal(rhahk.attackTime, 3.5);
 assert.equal(C.creatureAt('wt_bluegill', 21).health, Math.trunc(creatures.classLevel['1'][20][0] * creatures.creatures.wt_bluegill.healthMultiplier));
 assert.equal(C.creatureAt('al_warmonger', 40).health, Math.trunc(1524 * 3.03838)); // (40,1,1524,...)

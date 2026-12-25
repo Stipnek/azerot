@@ -28,7 +28,7 @@ SOURCES = {'creature_template': FILES['creature_template'], 'item_template': FIL
 KIND = {0: 'axe', 1: 'axe2h', 2: 'bow', 3: 'gun', 4: 'mace', 5: 'mace2h', 6: 'polearm', 7: 'sword', 8: 'sword2h', 10: 'staff', 13: 'fist', 14: 'mace', 15: 'dagger', 16: 'thrown', 18: 'crossbow', 19: 'wand'}
 
 # creature entry -> items in the main and off hand: creature_equip_template of the VMaNGOS world database (dump and migrations as below, patch 1.12)
-VMANGOS = {643: (3494, 11506), 2434: (2711, 0), 511: (6233, 0), 646: (2179, 0), 2149: (1900, 0), 2624: (1908, 0), 1134: (0, 0)}
+VMANGOS = {643: (3494, 11506), 2434: (2711, 0), 511: (6233, 0), 646: (2179, 0), 2149: (1900, 0), 2624: (1908, 0), 3586: (1910, 0), 1134: (0, 0)}
 # Mr. Smite: MaNGOS Zero gives him his last weapon at once; VMaNGOS starts with the scimitar (owner 2026-12-24: «Смайту саблю») and boss_mr_smite.cpp
 # (VMANGOS_CORE) changes it: step of the fight (SCRIPTED of build_creature_spells.py, `foe.step` of the engine) -> main and off hand
 # The young wendigo (1134): MaNGOS Zero gives it a mace, VMaNGOS leaves its claws bare, as those of the grown one.

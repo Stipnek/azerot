@@ -55,7 +55,7 @@
     if (enc.rooms) return enc.rooms.reduce(function (a, r) { return a + xpFor(heroLvl, ENCOUNTERS[r]); }, 0);
     if (enc.explore) return Math.round(exploreXp(heroLvl, enc.explore) * XP_GAIN); /* открытое место */
     if (enc.kills) return enc.kills.reduce(function (a, k) { return a + Math.round(mobXp(heroLvl, k.level || enc.level, k.elite) * XP_GAIN); }, 0); /* убийства целей квеста */
-    if (enc.room) return (enc.enemies || []).reduce(function (a, k) { return a + Math.round(mobXp(heroLvl, foeLevel(enc, k), !!enc.elite) * XP_GAIN); }, 0); /* комната подземелья, засада */
+    if (enc.room) return (enc.enemies || []).reduce(function (a, k) { return a + Math.round(mobXp(heroLvl, foeLevel(enc, k), !!enc.elite && foeKill(enc, k).elite) * XP_GAIN); }, 0); /* комната подземелья, засада */
     return Math.round(questXpBase(enc) * questOverLevel(heroLvl, enc.level) * XP_GAIN);
   }
   /* кто сколько получил за квест: мейн 100%, компаньон в бою 125% (пока ниже мейна), остальной ростер 100% */

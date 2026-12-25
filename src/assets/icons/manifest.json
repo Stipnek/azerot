@@ -454,14 +454,6 @@
    "bytes": 2177,
    "sha256": "b818645d62c44c3c00be87ef87f7377dd5b29a85a8edf3a6d3bf720a016b634a"
   },
-  "achievement_boss_bazil_thredd": {
-   "bytes": 1659,
-   "sha256": "6427f1606ea47128bd0e73f981ba4ea676d55e8f2eb3738b600db17017a18117"
-  },
-  "achievement_boss_edwinvancleef": {
-   "bytes": 2039,
-   "sha256": "40166663f604375caf0edbccbe2c84ee261928c25853b6c039b87319ebc2c6c9"
-  },
   "achievement_boss_onyxia": {
    "bytes": 1737,
    "sha256": "f35369ba728a215758889fd9ccf8dee7a169245c389af0e5335eb0173e96c5b0"
@@ -485,10 +477,6 @@
   "achievement_character_orc_male": {
    "bytes": 2012,
    "sha256": "44fae27e3d3079cb2aa5231f0ed69a4168baab3b9ace91546874a0cfe5519014"
-  },
-  "achievement_character_tauren_male": {
-   "bytes": 1915,
-   "sha256": "6318529ed80bf2c85382260ef83c74521133d9adda8edd46c0b0c8ea3da849b0"
   },
   "achievement_character_troll_male": {
    "bytes": 1843,
@@ -566,6 +554,18 @@
    "bytes": 2183,
    "sha256": "048c7f1e2316b87a88bab0f3c4049041f627dfce71066299dd28c48600998155"
   },
+  "creature_1269": {
+   "bytes": 2315,
+   "sha256": "be86878913dba3c2807ee121e93ec1ee81e9f426538f3f3745de7445edfabf5f"
+  },
+  "creature_1305": {
+   "bytes": 2623,
+   "sha256": "408af495932a45f6b47c7a298dc7292fa8f8eb1da7a93edcf4cfdb349df3eb53"
+  },
+  "creature_14403": {
+   "bytes": 1757,
+   "sha256": "3a469fd3d2d11bab3940624ee26dbe6d9efd8181a6c4ca99356b4483bec55d5e"
+  },
   "creature_160": {
    "bytes": 2186,
    "sha256": "0b42926de647c341c7908dc7b17e8765a186d157b69a2ef76c66953165540ecf"
@@ -573,6 +573,18 @@
   "creature_1621": {
    "bytes": 1617,
    "sha256": "c61baeb449c922ba15e8497bbee1ad200f22080090f6ee996debb5f4df1c08a3"
+  },
+  "creature_184": {
+   "bytes": 1639,
+   "sha256": "10abe222d0c16a55dfae06597dbd6d8009b93e7eddf5546d53d8a308bac31725"
+  },
+  "creature_2026": {
+   "bytes": 1576,
+   "sha256": "16cf6157faaa2ae2add307330b306647da3d2f3186105a70913fb15aa52d6928"
+  },
+  "creature_2029": {
+   "bytes": 2029,
+   "sha256": "afe30a253997253984485db16be59fa9d19370d635530da7db6e4a488b6f3420"
   },
   "creature_2142": {
    "bytes": 1848,
@@ -602,6 +614,42 @@
    "bytes": 1619,
    "sha256": "ddc0eb1554cfe69d095fbaf08bade6a2b4e17da7c891b157dc57b16b34ce6aa2"
   },
+  "creature_2314": {
+   "bytes": 1580,
+   "sha256": "baa9c57b135eb4151dba2730d71e1330ac9ff59472b683dd0ebdd573af1a75d6"
+  },
+  "creature_2316": {
+   "bytes": 1707,
+   "sha256": "9af457f11dbc8f0ff7995e96f4792c97ff337e8f8594c3701ca355bc0da29767"
+  },
+  "creature_2318": {
+   "bytes": 1659,
+   "sha256": "958cd27b2d8684f2e8f966bd17563d41769cd66b00bc944f34656b9eacc296be"
+  },
+  "creature_2347": {
+   "bytes": 1839,
+   "sha256": "38f4588c1da27ce9ca7da22ef72fef899304f74b2e2cc514504d955caa3303e2"
+  },
+  "creature_2349": {
+   "bytes": 1636,
+   "sha256": "900a116e433bcff9da9232206a4c39ecc07b2026721387441b787ce9e554fc80"
+  },
+  "creature_2438": {
+   "bytes": 1893,
+   "sha256": "d4ec17021270d01b36b2ed74ffc3e64ae2d216197007624a7ba9d6dad2373978"
+  },
+  "creature_2440": {
+   "bytes": 1696,
+   "sha256": "643766a61e8aa76ab117ca44f12b1fe5f89b70db30e9258474bb8f0a91043951"
+  },
+  "creature_2447": {
+   "bytes": 2087,
+   "sha256": "82b2dd392a4f49b00165838d754882d3359efd2f29a4a86945fa8e193c24fa2f"
+  },
+  "creature_308": {
+   "bytes": 2000,
+   "sha256": "02b832624015463e3375b9e2f8390238d3a355bacf11aca51c1d16a96dda98f9"
+  },
   "creature_3250": {
    "bytes": 2053,
    "sha256": "a32712d8b7bdde39ca3bea0121f3954da1556aa76ee97006f91f9bb2b98ea379"
@@ -609,6 +657,10 @@
   "creature_517": {
    "bytes": 1745,
    "sha256": "9b3648583ae1e82cf4ab1ab473ea52e6d91ce58a66fa4f5c1f4290d72f144335"
+  },
+  "creature_556": {
+   "bytes": 1900,
+   "sha256": "1eb171b808002b1fda166378204b1ced1b317eafaf68e6d38252cece48cb1913"
   },
   "creature_606": {
    "bytes": 2095,
@@ -621,6 +673,26 @@
   "creature_6921": {
    "bytes": 1706,
    "sha256": "933c3f63089e5bfc431ffe91561c9dcb6c630986d1e9eda5d58b33145664f8b3"
+  },
+  "creature_7110": {
+   "bytes": 1825,
+   "sha256": "6f2751dba4786a4decc718e8fec38a85e0b5ef87ca48a7fb7a475161e7f22598"
+  },
+  "creature_7111": {
+   "bytes": 1797,
+   "sha256": "cad256b9e7453aa72053a069edbae259af04b0247bdf2539aa66e120c62c62aa"
+  },
+  "creature_7113": {
+   "bytes": 2214,
+   "sha256": "6fe7629004c337e53d598bb1c50a70991f8d28134b3dba8cdd09ac8a1a328c45"
+  },
+  "creature_7124": {
+   "bytes": 1962,
+   "sha256": "3049c2822185ed0a83dfac3abfc7e5f3f82254521af4797710011010631d7bc8"
+  },
+  "creature_7125": {
+   "bytes": 1752,
+   "sha256": "25823979e0651ca8045b6c3cf5ef4e29a2f50fda6553c8f3a50bc10dcea2a0c7"
   },
   "creature_721": {
    "bytes": 2160,

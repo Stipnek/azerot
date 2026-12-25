@@ -24,22 +24,18 @@
      но не отрубленные головы (inv_misc_head_* — для квестовых предметов «принеси голову»): кобольды — свеча, мурлоки — Оракулы мурлоков,
      огры — Огры (репутация), гноллы — гиена, воргены — чёрный лютоволк, нежить — «Воскрешение мёртвых»/портреты нежити. Манекены — эмодзи. */
   const ENEMY_WOW_ICON = {
-    vancleef: 'achievement_boss_edwinvancleef',
-    pirate: 'inv_misc_bandana_03',
     defiasThug: 'inv_leather_a_03defias', defiasBandit: 'inv_leather_a_03defias', defiasSmuggler: 'inv_leather_a_03defias', looter: 'inv_leather_a_03defias', pillager: 'inv_leather_a_03defias', trapper: 'inv_leather_a_03defias', courier: 'inv_leather_a_03defias',
     garrick: 'achievement_character_human_male', morgan: 'achievement_character_human_male', defiasHenchman: 'achievement_character_human_male',
     koboldVermin: 'inv_misc_candle_01', koboldWorker: 'inv_misc_candle_01', koboldLaborer: 'inv_misc_candle_01', koboldTunneler: 'inv_misc_candle_01', koboldMiner: 'inv_misc_candle_01', goldtooth: 'inv_misc_candle_01',
-    murloc: 'achievement_reputation_murlocoracle', murlocWarrior: 'achievement_reputation_murlocoracle', murlocNetter: 'achievement_reputation_murlocoracle', murlocOracle: 'achievement_reputation_murlocoracle', oldMurkEye: 'achievement_reputation_murlocoracle', murlocTidehunter: 'achievement_reputation_murlocoracle', murlocShorestriker: 'achievement_reputation_murlocoracle', murlocFlesheater: 'achievement_reputation_murlocoracle', murlocNightcrawler: 'achievement_reputation_murlocoracle', murlocTidecaller: 'achievement_reputation_murlocoracle', cookie: 'achievement_reputation_murlocoracle', bluegillRaider: 'achievement_reputation_murlocoracle',
+    murloc: 'achievement_reputation_murlocoracle', murlocWarrior: 'achievement_reputation_murlocoracle', murlocNetter: 'achievement_reputation_murlocoracle', murlocOracle: 'achievement_reputation_murlocoracle', oldMurkEye: 'achievement_reputation_murlocoracle', murlocTidehunter: 'achievement_reputation_murlocoracle', murlocShorestriker: 'achievement_reputation_murlocoracle', murlocFlesheater: 'achievement_reputation_murlocoracle', murlocNightcrawler: 'achievement_reputation_murlocoracle', murlocTidecaller: 'achievement_reputation_murlocoracle', bluegillRaider: 'achievement_reputation_murlocoracle',
     /* Тюрьма Штормграда: лицо с модели самого врага (владелец 2026-12-24), icon_assets.py --portrait */
     targorr: 'creature_517', dextrenWard: 'creature_2149', kamDeepfury: 'creature_825', hamhock: 'creature_3250', bazilThredd: 'creature_1621', bruegal: 'creature_2142', stockPrisoner: 'creature_2148', stockCaptive: 'creature_2144', stockInmate: 'creature_2146', stockConvict: 'creature_2145', stockInsurgent: 'creature_2147',
-    watchman: 'achievement_boss_bazil_thredd', vcBlackguard: 'achievement_boss_bazil_thredd',
+    /* Мёртвые копи: то же (владелец 2026-12-25) */
+    rhahkzor: 'creature_14403', shredder: 'creature_1269', sneed: 'creature_7125', gilnid: 'creature_7124', smite: 'creature_2026', greenskin: 'creature_7113', cookie: 'creature_1305', vancleef: 'creature_2029', minerJohnson: 'creature_556',
+    watchman: 'creature_184', vcBlackguard: 'creature_2314', pirate: 'creature_2347', dmMiner: 'creature_308', dmOverseer: 'creature_2316', dmEvoker: 'creature_2318', dmWoodcarver: 'creature_7111', dmCraftsman: 'creature_7110', dmStripMiner: 'creature_2438', dmTaskmaster: 'creature_2440', dmWizard: 'creature_2447', dmSquallshaper: 'creature_2349',
     pirateCompanion: 'ability_eyeoftheowl', /* значок призыва 5172, как у суккуба Морганта */
-    rhahkzor: 'achievement_reputation_ogre', splinterFistWarrior: 'achievement_reputation_ogre', al_mage: 'achievement_reputation_ogre', zzarcVul: 'achievement_reputation_ogre', gathIlzogg: 'achievement_reputation_ogre',
-    shredder: 'inv_gizmo_02', harvester: 'inv_gizmo_02',
-    sneed: 'inv_misc_gear_01',
-    gilnid: 'inv_gizmo_01',
-    smite: 'achievement_character_tauren_male',
-    greenskin: 'inv_misc_bandana_01',
+    splinterFistWarrior: 'achievement_reputation_ogre', al_mage: 'achievement_reputation_ogre', zzarcVul: 'achievement_reputation_ogre', gathIlzogg: 'achievement_reputation_ogre',
+    harvester: 'inv_gizmo_02',
     stonetuskBoar: 'ability_hunter_pet_boar', porcineEntourage: 'ability_hunter_pet_boar', princess: 'ability_hunter_pet_boar', youngGoretusk: 'ability_hunter_pet_boar',
     riverpawRunt: 'ability_hunter_pet_hyena', riverpawOutrunner: 'ability_hunter_pet_hyena', riverpawGnoll: 'ability_hunter_pet_hyena', riverpawMiner: 'ability_hunter_pet_hyena', redridgeMongrel: 'ability_hunter_pet_hyena', redridgePoacher: 'ability_hunter_pet_hyena', redridgeBrute: 'ability_hunter_pet_hyena', redridgeDrudger: 'ability_hunter_pet_hyena', redridgeMystic: 'ability_hunter_pet_hyena', shadowhideGnoll: 'ability_hunter_pet_hyena', shadowhideWarrior: 'ability_hunter_pet_hyena', shadowhideBrute: 'ability_hunter_pet_hyena', hogger: 'ability_hunter_pet_hyena', fangore: 'ability_hunter_pet_hyena',
     timberWolf: 'ability_hunter_pet_wolf', prowler: 'ability_hunter_pet_wolf', coyote: 'ability_hunter_pet_wolf', starvingDireWolf: 'ability_hunter_pet_wolf', blackRavager: 'ability_hunter_pet_wolf', rabidDireWolf: 'ability_hunter_pet_wolf', yowler: 'ability_hunter_pet_wolf',

@@ -24,7 +24,8 @@ assert.deepEqual([15, 16, 17, 18, 19, 20, 25].map(l => B.xpFor(l, q10)), [1000, 
 assert.equal(B.mobXp(10, 10, false), 95); assert.equal(B.mobXp(10, 10, true), 190); assert.equal(B.mobXp(10, 12, false), 105);
 assert.equal(B.mobXp(10, 3, false), 0, 'gray mob'); assert.equal(B.mobXp(20, 18, false), Math.round(145 * (1 - 2 / 11)));
 assert.equal(B.xpFor(10, Object.assign({}, B.ENCOUNTERS.wf_pie, { kills: [{ elite: false }, { elite: true }] })), gain(B.mobXp(10, 12, false)) + gain(B.mobXp(10, 12, true)), 'quest-fight kills give mob XP');
-assert.equal(B.xpFor(19, B.ENCOUNTERS.dm_rhahk), B.ENCOUNTERS.dm_rhahk.enemies.length * gain(B.mobXp(19, 18, true)), 'Deadmines room: elite mob XP');
+assert.equal(B.xpFor(19, B.ENCOUNTERS.dm_rhahk), gain(B.mobXp(19, 19, true)) + 2 * gain(B.mobXp(19, B.foeLevel(B.ENCOUNTERS.dm_rhahk, 'watchman'), true)), 'Deadmines room: elite mob XP, every enemy at its own Classic level');
+assert.equal(B.xpFor(18, B.ENCOUNTERS.dm_mine), ['dmMiner', 'dmOverseer', 'dmEvoker'].reduce((a, k) => a + gain(B.mobXp(18, B.foeLevel(B.ENCOUNTERS.dm_mine, k), k !== 'dmMiner')), 0), 'the Defias Miner is not elite in Classic: no x2 for him');
 // An enemy of a quest: x2 by the Classic rank of the creature, not by the game's «boss» mark (owner 2026-12-24: experience «как в классике»)
 { const e = B.ENCOUNTERS.al_warmongers, one = key => B.xpFor(34, Object.assign({}, e, { kills: [B.foeKill(e, key)] }));
   assert.equal(B.ENEMIES.al_warmonger.boss || false, false); assert.deepEqual(JSON.parse(JSON.stringify(B.foeKill(e, 'al_warmonger'))), { level: 40, elite: true });

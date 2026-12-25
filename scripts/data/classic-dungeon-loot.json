@@ -1899,6 +1899,56 @@
      "condition": 0
     }
    ]
+  },
+  "minerJohnson": {
+   "entry": 3586,
+   "name": "Miner Johnson",
+   "gold": [
+    128,
+    172
+   ],
+   "rows": [
+    {
+     "item": 414,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 1179,
+     "chance": 4.0,
+     "group": 0,
+     "min": 1,
+     "max": 1,
+     "condition": 0
+    },
+    {
+     "item": 2589,
+     "chance": 13.0,
+     "group": 0,
+     "min": 1,
+     "max": 5,
+     "condition": 0
+    },
+    {
+     "item": 2592,
+     "chance": 17.0,
+     "group": 0,
+     "min": 1,
+     "max": 4,
+     "condition": 0
+    },
+    {
+     "item": 30120,
+     "chance": 100.0,
+     "group": 0,
+     "min": -30120,
+     "max": 1,
+     "condition": 0
+    }
+   ]
   }
  },
  "references": {
@@ -2248,6 +2298,24 @@
    {
     "item": 5199,
     "chance": 55.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   }
+  ],
+  "30120": [
+   {
+    "item": 5443,
+    "chance": 35.0,
+    "group": 1,
+    "min": 1,
+    "max": 1,
+    "condition": 0
+   },
+   {
+    "item": 5444,
+    "chance": 65.0,
     "group": 1,
     "min": 1,
     "max": 1,
@@ -3877,6 +3945,48 @@
     "armor": 42,
     "spirit": 11,
     "stamina": 5
+   }
+  },
+  "5443": {
+   "name": "Позолоченный кулачный щит",
+   "quality": 3,
+   "icon": "inv_shield_02",
+   "invType": "shield",
+   "itemClass": "armor",
+   "subtype": "shield",
+   "armor": 471,
+   "agility": 2,
+   "stamina": 5,
+   "requiredLevel": 15,
+   "bind": "pickup",
+   "sellPrice": 1067,
+   "englishName": "Gold-plated Buckler",
+   "server": {
+    "quality": 3,
+    "requiredLevel": 15,
+    "sellPrice": 1067,
+    "armor": 471,
+    "stamina": 5,
+    "agility": 2
+   }
+  },
+  "5444": {
+   "name": "Шахтерская накидка",
+   "quality": 2,
+   "icon": "inv_misc_cape_11",
+   "invType": "back",
+   "armor": 16,
+   "stamina": 3,
+   "requiredLevel": 14,
+   "bind": "pickup",
+   "sellPrice": 548,
+   "englishName": "Miner's Cape",
+   "server": {
+    "quality": 2,
+    "requiredLevel": 14,
+    "sellPrice": 548,
+    "armor": 16,
+    "stamina": 3
    }
   },
   "5504": {
