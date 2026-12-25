@@ -225,7 +225,7 @@
     if (sk('elunegrace') && pct(h) < 0.7 && attackers.some(function (e) { return e.type !== 'magic'; })) { go('elunegrace'); addEffect(h, { kind: 'dodge', amt: 0.10, sec: PRIEST_SECS.elunegrace, src: h.id, name: SKILLS.elunegrace.name, icon: SKILLS.elunegrace.icon }); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
     const scareMe = fearable(attackers);
     const scareAll = fearable(foes);
-    const nearMe = scareMe.filter(function (e) { return e.near === h.id && !(e.approach > 0) && !heldByHeroes(e); });
+    const nearMe = scareMe.filter(function (e) { return e.near === h.id && !(e.approach > 0) && !pinned(e); });
     if (sk('pscream') && (scareMe.length >= 2 || (nearMe.length && pct(h) < 0.75) || (healer && low && pct(low) < 0.6 && scareAll.length >= 2))) {
       go('pscream'); if (T.imppscream) cdCut(h, 'pscream', 2 * T.imppscream);
       /* Classic: ранг 1 (14 ур.) пугает 2 врагов, ранг 2 (28) — 3; сначала тех, кто бьёт жреца, затем самых сильных. */

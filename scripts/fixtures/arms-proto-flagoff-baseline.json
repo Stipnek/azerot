@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "607abb8152bccac17e75f848a1cb25de726de926564b6f5dfd5408e54cf0a3e3",
+  "sha256": "79af01f34491cce2ce82a15a3fd75a53207eec0c62ddb53cd8bdae704f75fc8d",
   "note": "Regenerated 2026-12-25 (live battle: steps of 0.5 s, the run to a ranged hero in yards; docs/evidence/live-battle-2026-12-25/README.md). 300 of 300 rows changed."
 }

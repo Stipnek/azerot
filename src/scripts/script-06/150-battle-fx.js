@@ -169,10 +169,11 @@
   /* Owner 2026-11-28: the «Сближение» is visible — the enemy token goes toward the heroes (a third of the way, at most 48 px) and stays there.
      Live battle (owner 2026-12-25): it walks for as long as the enemy really runs — share is the part of the way behind him after the next
      secs seconds, so a slowed enemy goes slower and a rooted one stands. The separate CSS translate property leaves transform to the lunges. */
-  function approachStep(actor, share, secs) {
+  function approachStep(actor, share, secs, back) {
     const t = toks[actor.id]; if (!t || !t.el) return;
     const foes = st.heroes.filter(function (h) { return h.hp > 0 && toks[h.id]; }); if (!foes.length) return;
     const prev = t.el.dataset.approach ? t.el.dataset.approach.split(',').map(Number) : [0, 0];
+    if (!t.walk && back) t.walk = { from: [0, 0], by: prev }; /* the hero runs from him (170): he is left behind by the same way */
     if (!t.walk) {
       const a = center(t.tc); let bx = 0, by = 0;
       foes.forEach(function (h) { const c = center(toks[h.id].tc); bx += c.x; by += c.y; });
@@ -185,7 +186,7 @@
     t.el.style.translate = css(to);
     if (!reduced && t.el.animate) t.el.animate([{ translate: css(prev) }, { translate: css(to) }], { duration: secs / speed * 1000 });
   }
-  /* Step 3в: a ranged hero's retreat («Отход», Blink) opens the gap again — the enemy tokens it left go back to their place. */
+  /* Step 3в: Blink and a feared enemy open the gap at once — the enemy tokens it left go back to their place. */
   function retreatStep(id) {
     const t = toks[id]; if (t) t.walk = null; if (!t || !t.el || !t.el.dataset.approach) return;
     const prev = t.el.dataset.approach.split(',').map(Number), css = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; };

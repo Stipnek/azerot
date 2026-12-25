@@ -111,8 +111,8 @@
     const parts = []; let cur = null;
     rest.forEach(function (e) {
       if (e.t === 'cast') { parts.push({ at: e.at, applyAt: e.at, evs: [e], sq: e.skill, act: true, start: true }); return; }
-      if (e.t === 'skill' || e.t === 'auto') {
-        cur = { held: e.held, at: e.at, applyAt: e.t === 'skill' && e.end !== undefined ? e.end : e.at, evs: [e], sq: e.skill || 'auto', cast: e.t === 'skill' && e.end !== undefined, act: true };
+      if (e.t === 'skill' || e.t === 'auto' || e.id === 'retreat' && e.secs) {
+        cur = { held: e.held, at: e.at, applyAt: e.t === 'skill' && e.end !== undefined ? e.end : e.at, evs: [e], sq: e.skill || e.id || 'auto', cast: e.t === 'skill' && e.end !== undefined, act: true };
         parts.push(cur); return;
       }
       if (cur && Math.abs(e.at - cur.applyAt) < 1e-6) { cur.evs.push(e); return; }
@@ -221,11 +221,17 @@
           at(s, function () { if (p.held && toks[actor.id]) castBarOff(toks[actor.id]); show(actor, actEv, p.evs, false); });
         });
       }
-      const c = actor.casting || actor.foe && actor.foe.cast, castEnd = actor.casting && !evs.some(function (e) { return e.t === 'cast'; }) ? till + actor.casting.end * (actor.secRate || 1) : 0; /* каст, начатый раньше; его часы — от начала следующего хода */
+      const c = actor.casting || actor.foe && actor.foe.cast || actor.running, castEnd = actor.casting && !evs.some(function (e) { return e.t === 'cast'; }) ? till + actor.casting.end * (actor.secRate || 1) : 0; /* каст, начатый раньше; его часы — от начала следующего хода */
       if (castEnd) put(t0, function () { const t = toks[actor.id]; if (t && t.bar && !t.bar.chan) t.bar.end = castEnd; }); /* удар задержал каст: полоса отходит назад, как в Classic */
       evs.forEach(function (e) { const u = e.tgt && B.byId(st, e.tgt); if (u && sim[u.id] !== undefined) move(sim, e, u); });
       units().forEach(function (u) { if (sim[u.id] === undefined) hp[u.id] = u.hp; else if (Math.abs(u.hp - sim[u.id]) > 0.01) fix[u.id] = u.hp - sim[u.id]; });
-      if (actor.walked && actor.run && !(actor.setOff)) { /* враг бежит к дальнику: фигурка идёт столько, сколько он бежит */
+      evs.slice(0, Math.max(0, ai)).forEach(function (e) { if (e.t === 'regroup') put(t0, function () { retreatStep(e.id); }); }); /* враг в страхе убежал */
+      if (actor.running) { /* герой бежит (160): враги, от которых он отходит, отстают, под героем — полоса «Отход» */
+        const run = evs.find(function (e) { return e.id === 'retreat' && e.secs; });
+        if (run) put(t0, function () { if (!down[actor.id]) castBarStart(actor, null, t0, t0 + run.secs, false, run.name, foeActIcon(run)); });
+        st.enemies.forEach(function (e) { if (e.leftBy === actor.id && e.hp > 0) { const share = 1 - e.approach / e.run; put(t0, function () { if (!down[e.id]) approachStep(e, share, B.TURN_SEC, true); }); } });
+      }
+      if (actor.walked && actor.run && !actor.setOff && !(actor.leftBy && (B.byId(st, actor.leftBy) || {}).running)) { /* враг бежит к дальнику: фигурка идёт столько, сколько он бежит */
         const share = 1 - (actor.approach || 0) / actor.run; if (!(actor.approach > 0)) actor.run = 0;
         put(t0, function () { if (!down[actor.id]) approachStep(actor, share, B.TURN_SEC); });
       }

@@ -149,9 +149,34 @@ ok('retreat: a held enemy in melee is left at the start of the ranged hero turn;
   e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects.push({ kind: 'root', turns: 3, src: h.id, name: 'Кольцо льда' });
   const ev = heroTurn(st, h);
   assert.ok(ev.some(x => x.t === 'eskill' && x.src === h.id && x.id === 'retreat'), 'retreat event');
-  assert.notEqual(e.near, h.id);
+  assert.ok(e.approach > 0 && e.approach < 1, 'half a second of running, not the whole gap');
   e.effects = e.effects.filter(f => f.kind !== 'root');
   assert.ok(until(st, evs => evs.some(x => x.src === e.id && (x.t === 'eskill' || x.t === 'dmg')), 20).some(x => x.src === e.id && x.id === 'approach'), 'approach again');
+});
+/* Owner 2026-12-25: the hero runs (7 yards a second, VMaNGOS baseMoveSpeed) and does not act meanwhile. The hero stands with the enemy at him; the run is watched to its end. */
+const runAway = (cls, spec, kind, more, second) => {
+  B.ENCOUNTERS.__away = { name: 'away', place: 'dc', type: 'solo', size: 1, level: 20, enemies: ['riverpawRunt', 'riverpawRunt'] };
+  const st = battle([{ cls, spec, level: 20, main: true }], '__away', 5), h = st.heroes[0]; h.maxHp = h.hp = 1e7; h.skills = h.skills.filter(s => !['frostnova', 'blink', 'cone', 'polymorph', 'fear', 'howl', 'deathcoil', 'steady', 'scatter'].includes(s)); /* no other control */
+  st.enemies.forEach((e, i) => { e.maxHp = e.hp = 1e7; e.near = h.id; e.approach = 0; e.aggro = h.id; e.threat[h.id] = 1e9; e.effects = i && second ? [] : [Object.assign({ kind, sec: 60, src: h.id, name: 'удержан' }, more)]; });
+  let ran = 0, acts = 0, best = 0, started = false;
+  for (let i = 0; i < 40; i++) { const ev = heroTurn(st, h); if (!h.running) { if (started) break; continue; } started = true; ran += B.TURN_SEC; acts += ev.filter(x => x.src === h.id && (x.t === 'skill' || x.t === 'auto' || x.t === 'dmg') || x.t === 'cast' && x.id === h.id).length; best = Math.max(best, st.enemies[0].approach * 8); }
+  return { ran, acts, yards: best };
+};
+ok('the hero runs from held enemies for real seconds and neither casts nor shoots meanwhile', () => {
+  let r = runAway('mage', 'fire', 'root'); within(r.ran, 25 / 7, 'rooted: the whole 25 yards'); assert.equal(r.acts, 0, 'no action while running'); assert.ok(Math.abs(r.yards - 25) < 0.01, 'yards ' + r.yards);
+  r = runAway('mage', 'fire', 'stun', { brk: true, poly: true }); within(r.ran, 25 / 7, 'polymorphed'); assert.equal(r.acts, 0);
+  r = runAway('hunter', 'mm', 'slow', { amt: 0, move: true, slowPct: 50 }); within(r.ran, 12 / (7 - 4), 'a slowed enemy runs after the hunter: 3 yards a second are won'); assert.equal(r.acts, 0);
+  assert.equal(runAway('mage', 'fire', 'slow', { amt: 0, move: true, slowPct: 50 }).ran, 0, 'a caster does not run from a slowed enemy');
+  assert.equal(runAway('mage', 'fire', 'stun', { fear: true }).ran, 0, 'a feared enemy runs away by itself');
+  assert.equal(runAway('warlock', 'destro', 'root', {}, true).ran, 0, 'no run while a free enemy stands near');
+});
+ok('an enemy that reached a lone caster stays at him (no «возвращается»), and the log says «скован» once per roots, not every half a second', () => {
+  const { st, h } = solo('mage', 'fire', 20); h.maxHp = h.hp = 1e7; h.skills = []; let back = 0, told = 0, hit = 0;
+  for (let i = 0; i < 400 && !hit; i++) { B.step(st); st.events.forEach(x => { if (x.t === 'regroup') back++; if (x.t === 'dmg' && x.tgt === h.id && !x.dot) hit++; }); }
+  assert.ok(hit); assert.equal(back, 0);
+  const e = st.enemies.find(x => x.ai === 'classic'); st.enemies.forEach(x => { if (x !== e) x.hp = 0; }); e.near = h.id; e.approach = 3; e.aggro = h.id; e.effects = [{ kind: 'root', sec: 6, src: h.id, name: 'Кольцо льда' }];
+  for (let i = 0; i < 16; i++) { B.step(st); told += st.events.filter(x => x.src === e.id && x.id === 'root').length; }
+  assert.equal(told, 1);
 });
 ok('a rooted enemy cannot approach', () => {
   const { st, h } = solo('mage', 'fire', 20), e = st.enemies.find(x => x.ai === 'classic');
