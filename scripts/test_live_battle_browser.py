@@ -5,6 +5,7 @@ The engine seconds (`at`, `end`) are checked by scripts/test_battle_timeline.cjs
   enemy or by the end of the fight does not count); every number of direct damage is over the figures at its second (plus the missile flight);
   somebody else acts while the hero casts; nobody acts after dying; the battle lasts as long as its engine seconds;
 - the enemy cast bar stands over its figure;
+- a mage running from a frozen enemy: the «Отход» bar for the seconds of the run, no action of the hero, the enemy falls behind smoothly;
 - «Пауза» stops the bar and the numbers, and the fight goes on from the same place."""
 import functools, http.server, statistics, threading
 from pathlib import Path
@@ -51,7 +52,7 @@ def fight(b, vp, speed):
 
 def check(w, speed, tag):
     ev, turn = w['ev'], w['turn']
-    hero = [b for b in w['bars'] if b['id'] == 'h0' and not b['chan']]
+    hero = [b for b in w['bars'] if b['id'] == 'h0' and not b['chan'] and b['label'] != 'Отход']
     casts = [e for e in ev if e['t'] == 'cast' and e['id'] == 'h0']; cuts = [e['at'] for e in ev if e['t'] == 'castEnd' and e['id'] == 'h0']
     lands = [e for e in ev if e['t'] == 'skill' and e['src'] == 'h0' and e.get('held')]
     pairs = []  # (cast, its landing, its bar), in order; a cast without a landing was cut or left
@@ -119,7 +120,21 @@ try:
         assert v and pg.evaluate(BAR) == v and a == c, ('the pause stops the bar, the numbers and the engine', v, pg.evaluate(BAR), a, c)
         pg.locator('#pause').click(); pg.wait_for_function('(s)=>__w.steps>s', arg=c['s'], timeout=5000)
         assert not errors, errors
-        print('ok pause holds the bar at %.0f%%' % v)
+        print('ok pause holds the bar at %.0f%%' % v); pg.context.close()
+        # The mage freezes the enemies with Frost Nova and runs (script-05/160); a long fight, so that they reach him
+        pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
+        pg.wait_for_function('()=>__w.st'); pg.evaluate("()=>{const s=__w.st;s.enemies.forEach(e=>{e.maxHp*=6;e.hp*=6});s.heroes.forEach(h=>{h.maxHp*=5;h.hp*=5});window.__r=[];setInterval(()=>{const c=document.querySelector('#t-h0 .cb'),on=c&&!c.hidden&&c.textContent.includes('Отход');if(on||__r.length&&__r[__r.length-1].on)__r.push({on,t:performance.now(),d:s.enemies.filter(e=>e.leftBy==='h0').map(e=>{const a=document.getElementById('t-'+e.id),v=getComputedStyle(a).translate.split(' ').map(parseFloat);return[e.id,Math.hypot(v[0]||0,v[1]||0)]})})},50)}")
+        pg.locator('[data-speed="2"]').click()
+        pg.wait_for_function('()=>__r.length&&!__r[__r.length-1].on', timeout=60000); pg.wait_for_timeout(300)
+        w = pg.evaluate("()=>({r:__r,ev:__w.ev})"); run = next(e for e in w['ev'] if e['t'] == 'eskill' and e['id'] == 'retreat' and e.get('secs'))
+        rows = w['r'][:next(i for i, x in enumerate(w['r']) if not x['on'])]; shown = (rows[-1]['t'] - rows[0]['t']) / 1000 * 2
+        assert 0.4 <= shown <= run['secs'] + 0.6, ('the bar lasts the run', shown, run['secs'])
+        acts = [e for e in w['ev'] if run['at'] + 0.01 < e['at'] < run['at'] + shown - 0.6 and (e['t'] in ('skill', 'auto') and e.get('src') == 'h0' or e['t'] == 'cast' and e['id'] == 'h0')]
+        assert not acts, ('the hero does not act while he runs', acts)
+        foe = next(i for i, _ in rows[len(rows) // 2]['d']); way = [d for x in rows for i, d in x['d'] if i == foe]
+        assert way[0] - way[-1] > 5 and all(q <= p + 1.5 for p, q in zip(way, way[1:])), ('the enemy falls behind smoothly', way)
+        assert not errors, errors
+        print('ok retreat: %.1f s of running, the enemy falls behind by %.0f px' % (shown, way[0] - way[-1]))
         b.close()
 finally:
     srv.shutdown()

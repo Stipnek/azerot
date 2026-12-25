@@ -16,9 +16,10 @@ def hero(party, **o):
     return dict({'id': 'da-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'] + party, 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
             'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **o)
 # __starts: health at the start of each fight of the party of four (the screens also make one-hero battles to read numbers).
-# Enemies of every room die at the first blow; `lost` — indexes of the heroes who end the room dead.
+# Enemies of every room, those that a fleeing guard brings too, die at the first blow; `lost` — indexes of the heroes who end the room dead.
 SHORT = """(lost)=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];
-B.createBattle=function(o){const st=make(o);if(o.party.length===4)window.__starts.push(st.heroes.map(h=>Math.round(h.hp)));st.enemies.forEach(e=>{e.hp=1});return st};
+B.createBattle=function(o){const st=make(o);if(o.party.length===4)window.__starts.push(st.heroes.map(h=>Math.round(h.hp)));return st};
+const step=B.step;B.step=function(st){if(st.heroes.length>1)st.enemies.forEach(e=>{if(e.hp>1)e.hp=1});return step.apply(this,arguments)};
 B.endRoom=function(run,st){st.heroes.forEach((h,i)=>{h.hp=lost.includes(i)?0:Math.max(1,Math.round(h.maxHp*0.2))});return end(run,st)}}"""
 try:
     with sync_playwright() as p:
