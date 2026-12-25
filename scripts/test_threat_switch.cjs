@@ -15,9 +15,9 @@ const make = () => {
 // the target after a refresh with the given threat (refreshAggro is not exported: its source runs with small stand-ins)
 const core = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/scripts/script-05/120-battle-core.js'), 'utf8');
 const src = core.slice(core.indexOf('  const THREAT_SWITCH ='), core.indexOf('  function addThreat('));
-const refresh = new Function('RANGED_PETS', 'rangedHero', 'targetsOf', 'byId', 'charmOf', 'charmRival', src + '\nreturn refreshAggro;')({ imp: true },
+const refresh = new Function('RANGED_PETS', 'rangedHero', 'targetsOf', 'byId', 'charmOf', 'charmRival', 'ROUND_TURNS', src + '\nreturn refreshAggro;')({ imp: true },
   h => h.cls === 'hunter' ? h.spec !== 'surv' : ['mage', 'priest', 'warlock'].includes(h.cls),
-  st => st.heroes.concat(st.pets || []).filter(h => h.hp > 0 && !h.effects.some(f => f.kind === 'hidden')), (st, id) => st.heroes.concat(st.pets || []).find(h => h.id === id), () => null, () => null); /* nobody is under Mind Control here */
+  st => st.heroes.concat(st.pets || []).filter(h => h.hp > 0 && !h.effects.some(f => f.kind === 'hidden')), (st, id) => st.heroes.concat(st.pets || []).find(h => h.id === id), () => null, () => null, 3); /* nobody is under Mind Control here */
 const after = (c, held, threat) => { c.e.aggro = held.id; c.e.threat = {}; for (const [h, v] of threat) c.e.threat[h.id] = v; refresh(c.st, c.e); return c.e.aggro; };
 
 ok('melee: 110% keeps the target, more than 110% takes it', () => {
@@ -43,7 +43,7 @@ ok('Taunt in a fight: the threat of the present target, not of the first by thre
   let seen = 0;
   for (let seed = 1; seed <= 30; seed++) {
     const c = make(), { st, e, tank, rogue, mage } = c; st.enemies.forEach(x => { x.maxHp = x.hp = 1e7; }); st.heroes.forEach(h => { h.maxHp = h.hp = 1e7; });
-    for (let g = 0; g < 60 && !st.over; g++) {
+    for (let g = 0; g < 120 / B.TURN_SEC && !st.over; g++) {
       e.effects = e.effects.filter(f => f.kind !== 'taunt'); e.aggro = rogue.id; e.threat = { [rogue.id]: 1e6, [mage.id]: 1.2e6, [tank.id]: 5 };
       const ev = B.step(st);
       if (ev.some(x => x.t === 'skill' && x.skill === 'taunt' && x.src === tank.id)) { assert.ok(e.threat[tank.id] >= 1e6 && e.threat[tank.id] < 1.1e6, 'got ' + e.threat[tank.id]); assert.equal(e.aggro, tank.id); seen++; break; }

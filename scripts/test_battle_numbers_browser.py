@@ -11,7 +11,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
         pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory='preview'))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port  # battle at test speed (script-06/230)
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=16' % srv.server_port  # battle at test speed (script-06/230)
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/battle-numbers'); out.mkdir(parents=True, exist_ok=True)
 coll = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1},
@@ -34,12 +34,16 @@ try:
             pg.evaluate("(d)=>{const h=d.h;for(const k of h.party)h.hxp[k]=Battle.xpAt(h.level);localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false}))}", {'k': KEY, 'h': hero})
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
-            pg.locator('[data-pmode="tank"]').click(); pg.evaluate(WATCH); pg.locator('#poly-go').click()
+            pg.locator('[data-pmode="tank"]').click(); pg.evaluate(WATCH)
+            # 20x health: the fight does not end before a crit is seen
+            pg.evaluate('()=>{const make=Battle.createBattle;Battle.createBattle=function(){const st=make.apply(this,arguments);st.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20});return st}}')
+            pg.locator('#poly-go').click()
             pg.locator('[data-speed="2"]').click()
             pg.wait_for_function("""()=>{const f=window.__fx,k=new Set(f.s);
               return f.n.some(n=>/ crit/.test(n.c)&&!/heal|hurt/.test(n.c))&&f.n.some(n=>/heal/.test(n.c))&&f.n.some(n=>/hurt/.test(n.c))&&
-                k.has('swing')&&k.size>=6&&f.pet>0}""", timeout=150000, polling=200)
+                k.has('swing')&&k.size>=6}""", timeout=150000, polling=200)
             fx = pg.evaluate('()=>({n:__fx.n,s:__fx.s,pad:[...__fx.pad],bar:[...__fx.bar],pet:__fx.pet})')
+            assert fx['pet'] == 0, 'the bar stays with the main hero while the imp acts (live battle)'
             # owner 2026-12-02 (sector 4 video): the screen jumped on the imp's turn — the stage padding and the bar height never change mid-fight
             assert len(fx['pad']) == 1 and len(fx['bar']) == 1, ('battle layout jumps', fx['pad'], fx['bar']); pg.screenshot(path=str(out / (name + '.png')))
             for n in fx['n']:

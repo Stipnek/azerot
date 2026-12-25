@@ -1,6 +1,6 @@
-  /* Владелец 2026-12-06: cd 99 в движке — «раз за бой» (бой короче 99 ходов), так и пишем. */
-  function cdTxt(cd, brief) { return !cd ? (brief ? '' : 'без перезарядки') : cd >= 99 ? 'раз за бой' : 'перезарядка ' + cd + (brief ? '' : ' х.'); }
-  /* Перезарядка умения героя (B.skillCooldown — то же, что считает бой): секунды Classic или ходы игры. */
+  /* Перезарядка в кругах по 6 с (умения врагов и те, у которых нет числа Classic) — в секундах. Владелец 2026-12-06: cd 99 — «раз за бой», так и пишем. */
+  function cdTxt(cd, brief) { return !cd ? (brief ? '' : 'без перезарядки') : cd >= 99 ? 'раз за бой' : 'перезарядка ' + secTxt(cd * B.ROUND_SEC); }
+  /* Перезарядка умения героя (B.skillCooldown — то же, что считает бой): секунды Classic или круги игры. */
   function secTxt(sec) { return sec < 60 ? sec + ' с' : sec % 60 ? Math.floor(sec / 60) + ' мин ' + sec % 60 + ' с' : sec / 60 + ' мин'; }
   function skillCdTxt(id, brief) { const c = B.skillCooldown(id); return c.sec === undefined ? cdTxt(c.turns, brief) : !c.sec ? (brief ? '' : 'без перезарядки') : 'перезарядка ' + secTxt(c.sec); }
   function skillHasCd(id) { const c = B.skillCooldown(id); return !!(c.sec || c.turns); }

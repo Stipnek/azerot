@@ -15,9 +15,9 @@
   /* Разбойник и кошка за спиной врага (владелец 2026-12-23: «показать анимацией, что разбойник зашёл врагу за спину и бьёт оттуда»).
      Расчёт помечает умение и белые удары со спины полем back (id врага, script-05/222). Перед таким ударом фигурка полупрозрачной
      обходит врага сбоку и встаёт за ним: на телефоне — над врагом (герои внизу), на широком экране — справа от него. Выпад (150) идёт
-     уже оттуда. Удар в лицо по врагу или конец хода возвращают её на место. Сдвиг — отдельное свойство translate, как «Сближение»
+     уже оттуда. Удар в лицо по врагу или BACK_IDLE секунд без удара со спины возвращают её на место. Сдвиг — отдельное свойство translate, как «Сближение»
      (approachStep), выпад — transform. «Уменьшить движение» — без перехода. */
-  const BACK_MS = 420;
+  const BACK_MS = 420, BACK_IDLE = 4;
   function backMove(t, to, side, ms) {
     const px = function (p) { return Math.round(p[0]) + 'px ' + Math.round(p[1]) + 'px'; }, from = t.backAt || [0, 0];
     t.backAt = to; if (t.backAnim) t.backAnim.cancel();
@@ -37,7 +37,7 @@
     const x = box.left + t.el.offsetLeft, y = box.top + t.el.offsetTop; /* место фигурки по вёрстке: идущий выпад и сдвиг не мешают */
     let to, side;
     if (PORTRAIT_MQ.matches) {
-      const order = $('order').getBoundingClientRect(), boss = $('bossbar').getBoundingClientRect(), top = Math.max(order.bottom || 0, boss.height ? boss.bottom : 0, stage.top) + 6;
+      const boss = $('bossbar').getBoundingClientRect(), top = Math.max(boss.height ? boss.bottom : 0, stage.top) + 6;
       const over = b.top - 6 - high >= top; /* над врагом нет места (дальний ряд) — за плечом */
       to = over ? [fc.left + fc.width / 2 - x, b.top - 6 - y] : [(fc.left + fc.width / 2 < stage.left + stage.width / 2 ? -1 : 1) * fc.width * 0.95 + fc.left + fc.width / 2 - x, Math.max(top + high, fc.top + fc.height * 0.45) - y];
       const half = t.el.offsetWidth * .42; to[0] = Math.max(stage.left + half, Math.min(stage.right - half, to[0] + x)) - x; /* у крайнего врага не уезжает за край экрана */
@@ -48,8 +48,15 @@
   }
   function backHome(id, ms) {
     const t = toks[id]; if (!t || !t.backOf) return;
-    t.backOf = null; delete t.el.dataset.behind;
+    t.backOf = null; t.backIdle = 0; delete t.el.dataset.behind;
     backMove(t, null, t.backSide, ms);
+  }
+  /* Конец хода: за спиной остаётся, пока бьёт оттуда; цель погибла, бой кончился
+     или BACK_IDLE секунд без удара со спины — возвращается. */
+  function backAfter(actor, evs) {
+    const t = toks[actor.id]; if (!t || !t.backOf) return;
+    const foe = B.byId(st, t.backOf); t.backIdle = evs.some(function (e) { return e.back && e.src === actor.id; }) ? 0 : (t.backIdle || 0) + 1;
+    if (st.over || !foe || foe.hp <= 0 || t.backIdle * B.TURN_SEC >= BACK_IDLE) backHome(actor.id, BACK_MS / speed);
   }
   /* Перед действием хода (telegraphOn, 170): удар со спины — зайти за врага, удар в лицо — вернуться. Действие на себя места не меняет. */
   function sneaks(u) { return u.side === 'hero' && (u.cls === 'rogue' || u.beast === 'cat'); }

@@ -14,10 +14,9 @@ import argparse
 import hashlib
 import json
 import tempfile
-import urllib.request
 from pathlib import Path
 
-from build_classic_data import FILES, RAW, REPO, COMMIT, sql_rows
+from build_classic_data import FILES, REPO, COMMIT, download, sql_rows
 from build_creature_spells import VMANGOS_CORE, VMANGOS_DUMP
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,12 +36,10 @@ STEPS = {646: {1: (2183, 2183), 2: (10756, 0)}}
 
 
 def tables(raw):
+    download(raw, SOURCES)
     out = {}
     for name, (path, sha) in SOURCES.items():
         local = Path(raw) / Path(path).name
-        if not local.exists():
-            with urllib.request.urlopen(RAW + path, timeout=120) as response:
-                local.write_bytes(response.read())
         data = local.read_bytes()
         if hashlib.sha256(data).hexdigest() != sha:
             raise SystemExit(f'{local}: SHA256 differs from the pinned file')

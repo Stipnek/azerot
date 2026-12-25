@@ -55,14 +55,14 @@ ok('Growl: Classic threat ranks 50/65/110/170/240/320/415, never on an enemy the
   for (let seed = 1; seed <= 12; seed++) {
     const st = battle([{ cls: 'warrior', spec: 'prot', level: 20, main: true }, hunter(20, { main: false })], seed), tank = st.heroes[0], pet = st.pets[0];
     let g = 0;
-    while (!st.over && g++ < 60) {
+    while (!st.over && g++ < 120 / B.TURN_SEC) {
       const before = Object.fromEntries(st.enemies.map(e => [e.id, e.aggro]));
       B.step(st);
       for (const ev of st.events) if (ev.t === 'debuff' && st.current === pet.id && st.events.some(x => x.t === 'skill' && x.skill === 'pgrowl')) assert.notEqual(before[ev.tgt], tank.id, 'growled an enemy held by the tank');
     }
   }
   const solo = battle([hunter(20)], 3); let growls = 0, g = 0;
-  while (!solo.over && g++ < 60) { B.step(solo); growls += solo.events.filter(x => x.t === 'skill' && x.skill === 'pgrowl').length; }
+  while (!solo.over && g++ < 120 / B.TURN_SEC) { B.step(solo); growls += solo.events.filter(x => x.t === 'skill' && x.skill === 'pgrowl').length; }
   assert.ok(growls > 0, 'solo: the pet growls');
 });
 
@@ -71,7 +71,7 @@ ok('Revive Pet: no coming back by itself; the hunter casts it (10 s, all base ma
     const st = battle([hunter(30, { spec: 'bm', talents: imp ? { endurance: 5, imprevive: 2 } : {} })], 5), h = st.heroes[0], pet = st.pets[0];
     st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; });
     pet.hp = 0; let g = 0, revived = false;
-    while (!st.over && g++ < 40 && !revived) { B.step(st); if (st.events.some(x => x.t === 'skill' && x.src === h.id && x.skill === 'revivepet')) revived = true; else if (st.current !== h.id) assert.ok(pet.hp <= 0 || revived, 'no auto-revive'); }
+    while (!st.over && g++ < 80 / B.TURN_SEC && !revived) { B.step(st); if (st.events.some(x => x.t === 'skill' && x.src === h.id && x.skill === 'revivepet')) revived = true; else if (st.current !== h.id) assert.ok(pet.hp <= 0 || revived, 'no auto-revive'); }
     assert.ok(revived, 'cast'); assert.equal(pet.hp > 0, true);
     const again = battle([hunter(30, { spec: 'bm', talents: imp ? { endurance: 5, imprevive: 2 } : {} })], 5), h2 = again.heroes[0], p2 = again.pets[0];
     p2.hp = 0; p2.dead = true; h2.mana = h2.maxMana; const m0 = h2.mana;
@@ -92,7 +92,7 @@ ok('before the fight (first turn, free): Wyvern Sting puts a second enemy to sle
   const st = battle([hunter(40, { spec: 'surv', main: false })], 9), h = st.heroes[0];
   assert.ok(h.skills.includes('wyvern'));
   let g = 0;
-  while (!st.over && g++ < 10 && !h.openerDone) B.step(st);
+  while (!st.over && g++ < 20 / B.TURN_SEC && !h.openerDone) B.step(st);
   const slept = st.enemies.find(e => e.effects.some(f => f.sleep));
   assert.ok(slept, 'a second enemy sleeps'); {
     const r = rank('wyvern', 40); const f = slept.effects.find(x => x.sleep);
@@ -114,7 +114,7 @@ ok('Deterrence: +25% dodge and parry (19263) for 10 s; Counterattack opens after
 
 ok('shots and stings need a ranged weapon (Classic «Requires Ranged Weapon»): without one the hunter never casts them', () => {
   const st = battle([hunter(20, { weapons: {} })], 4), h = st.heroes[0]; let g = 0;
-  while (!st.over && g++ < 60) { B.step(st); for (const ev of st.events) if (ev.t === 'skill' && ev.src === h.id) assert.ok(!H.CONFIG.needRanged.includes(ev.skill), ev.skill); }
+  while (!st.over && g++ < 120 / B.TURN_SEC) { B.step(st); for (const ev of st.events) if (ev.t === 'skill' && ev.src === h.id) assert.ok(!H.CONFIG.needRanged.includes(ev.skill), ev.skill); }
 });
 
 ok('talent trees: the three Classic tabs, companion lines valid at every level, closed nodes have no mechanic', () => {
@@ -143,7 +143,7 @@ ok('pet families (owner 2026-12-17, PET-01): Turtle, Cat, Wolf, Owl on one body 
   const sh = C.petSpellRank('pshell', 20), pr = C.petSpellRank('pprowl', 50), sc = C.petSpellRank('pscreech', 24);
   assert.deepEqual([sh.taken, sh.slower, sh.secs, sh.cd, pr.pct, sc.ap, sc.secs], [50, 43, 12, 180, 50, 50, 4], 'Shell Shield 26064, Prowl 24453, Screech 24577');
   /* Shell Shield below half health: damage taken x0.5; Prowl: the first attack +%; Screech: −attack power of the enemies near the owl */
-  const t = battle([hunter(20, { pet: 'turtle' })], 5), tp = t.pets[0]; tp.hp = Math.round(tp.maxHp * 0.4); B.petAct(t, tp);
+  const t = battle([hunter(20, { pet: 'turtle' })], 5), tp = t.pets[0]; tp.hp = Math.round(tp.maxHp * 0.4); for (let i = 0; i < 2 / B.TURN_SEC; i++) B.petAct(t, tp); /* 2 s */
   assert.ok(tp.effects.some(f => f.kind === 'wall' && f.mult === 0.5 && f.shell === 1.43 && f.sec === 12), 'Shell Shield');
   const c = battle([hunter(50, { pet: 'cat' })], 5); assert.equal(c.pets[0].prowl, 50, 'Prowl on before the fight');
   B.petAct(c, c.pets[0]); assert.equal(c.pets[0].prowl, undefined, 'spent on the first attack');
@@ -154,7 +154,7 @@ ok('pet families (owner 2026-12-17, PET-01): Turtle, Cat, Wolf, Owl on one body 
 ok('traps before the fight: the player\'s choice (Отряд), Frost Trap 28 slows every enemy but a boss; no choice — the automatic pick', () => {
   assert.deepEqual([...H.TRAPS], ['immotrap', 'freezetrap', 'frosttrap', 'explotrap']);
   const fr = rank('frosttrap', 28); assert.deepEqual([fr.spell, fr.secs, fr.slow, fr.mana], [13809, 30, 60, 60]);
-  const run = (trap, lv) => { const st = battle([hunter(lv || 34, { trap })], 5); let g = 0; while (!st.heroes[0].openerDone && g++ < 50) B.step(st); return st; };
+  const run = (trap, lv) => { const st = battle([hunter(lv || 34, { trap })], 5); let g = 0; while (!st.heroes[0].openerDone && g++ < 100 / B.TURN_SEC) B.step(st); return st; };
   const f = run('frosttrap'); assert.ok(f.enemies.every(e => e.effects.some(x => x.kind === 'slow' && x.move && x.slowPct === 60 && x.name === B.SKILLS.frosttrap.name)), 'Frost Trap');
   const z = run('freezetrap'); assert.equal(z.enemies.filter(e => e.effects.some(x => x.freeze)).length, 1, 'Freezing Trap: one enemy');
   const i = run('immotrap'); assert.ok(i.enemies.some(e => e.effects.some(x => x.skill === 'immotrap')), 'Immolation Trap');
@@ -188,8 +188,9 @@ ok('X28: Scare Beast — like Polymorph and Shackle (X26), never on a beast with
   const run = dot => { const st = battle([hunter(20)], 7, ['timberWolf', 'timberWolf']), h = st.heroes[0], [a, b] = st.enemies;
     for (const e of [a, b]) { e.near = null; e.approach = 2; e.hp = e.maxHp = 5000; } a.hp = 4000;
     if (dot) b.effects.push({ kind: 'dot', mult: 1, sec: 15, dur: 15, src: h.id, skill: 'serpent', name: 'Укус змеи' });
-    h.openerDone = true; st.heroes.forEach(x => { x.tm = x === h ? 2000 : 0; }); (st.pets || []).forEach(x => { x.tm = 0; }); st.enemies.forEach(e => { e.tm = 0; });
-    return B.step(st).filter(x => x.t === 'skill' && x.src === h.id).map(x => x.skill); };
+    h.openerDone = true; const ev = [];
+    for (let i = 0; i < 2 / B.TURN_SEC; i++) { st.heroes.forEach(x => { x.tm = x === h ? 2000 : 0; }); (st.pets || []).forEach(x => { x.tm = 0; }); st.enemies.forEach(e => { e.tm = 0; }); ev.push(...B.step(st)); } /* 2 s: the 1.5 s cast */
+    return ev.filter(x => (x.t === 'skill' || x.t === 'cast') && (x.src || x.id) === h.id).map(x => x.skill); };
   assert.ok(run(false).includes('scarebeast'), 'without a DoT the hunter scares the second beast as before');
   assert.ok(!run(true).includes('scarebeast'), 'no Scare Beast on a beast with a hero DoT');
 });

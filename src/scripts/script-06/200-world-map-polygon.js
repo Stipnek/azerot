@@ -101,15 +101,15 @@
   function polyRender() {
     const c = S.polyCfg;
     const chip = function (attr, val, label, on) { return '<button class="pchip" ' + attr + '="' + val + '" aria-pressed="' + on + '">' + label + '</button>'; };
-    let h = '<h3>Полигон Штормграда</h3><p class="hint">Тренировочный бой без наград: отряд берётся тот, что сейчас. «Ход» здесь ход вашего героя.</p>';
+    let h = '<h3>Полигон Штормграда</h3><p class="hint">Тренировочный бой без наград: отряд берётся тот, что сейчас.</p>';
     h += '<p class="sect">Манекен</p><div class="prow">' + Object.keys(POLY_MODE).map(function (k) { return chip('data-pmode', k, gameIcon(POLY_MODE[k][0]) + ' ' + POLY_MODE[k][1], c.mode === k); }).join('') + '</div><p class="hint">' + esc(POLY_MODE[c.mode][2]) + '</p>';
     h += '<p class="sect">Уровень манекена</p><div class="prow">' + POLY_LV.map(function (l) { return chip('data-plevel', l, l, c.level === l); }).join('') + '</div>';
     if (c.mode === 'dps') h += '<p class="sect">Цели</p><div class="prow">' + chip('data-pcount', 1, 'Одна цель', c.count === 1) + chip('data-pcount', 3, 'Три цели', c.count === 3) + '</div>';
     if (c.mode === 'heal') h += '<p class="sect">Урон по манекену</p><div class="prow">' + Object.keys(POLY_PAT).map(function (k) { return chip('data-ppat', k, POLY_PAT[k], c.pattern === k); }).join('') + '</div>';
-    h += '<p class="sect">Длительность</p><div class="prow">' + chip('data-plimit', 30, '30 ходов', c.limit === 30) + chip('data-plimit', 60, '60 ходов', c.limit === 60) + chip('data-plimit', 0, 'Без ограничения', c.limit === 0) + '</div>';
+    h += '<p class="sect">Длительность</p><div class="prow">' + chip('data-plimit', 30, '3 мин', c.limit === 30) + chip('data-plimit', 60, '6 мин', c.limit === 60) + chip('data-plimit', 0, 'Без ограничения', c.limit === 0) + '</div>';
     h += '<div class="prow"><button class="btn" id="poly-go">Начать</button></div>'; 
     const hist = ((S.hero && S.hero.tests) || []).slice(-5).reverse();
-    if (hist.length) h += '<p class="sect">Последние запуски</p><ul class="phist">' + hist.map(function (r) { return '<li><b>' + esc(POLY_MODE[r.mode][1]) + ', ' + r.level + ' ур., ' + (r.limit ? r.limit + ' ходов' : r.turns + ' ходов') + '</b>' + (r.mode === 'dps' ? ', ' + (r.count === 3 ? '3 цели' : '1 цель') : '') + '<br>' + r.rows.map(function (x) { return esc(x.name) + ' (' + esc(x.specName) + '): ' + (r.mode === 'dps' ? Math.round(x.avg) + '/ход' : r.mode === 'heal' ? Math.round(x.healAvg) + '/ход' : 'урона принято ' + Math.round(x.taken)); }).join('; ') + '</li>'; }).join('') + '</ul>';
+    if (hist.length) h += '<p class="sect">Последние запуски</p><ul class="phist">' + hist.map(function (r) { return '<li><b>' + esc(POLY_MODE[r.mode][1]) + ', ' + r.level + ' ур., ' + secTxt((r.limit || r.turns) * B.ROUND_SEC) + '</b>' + (r.mode === 'dps' ? ', ' + (r.count === 3 ? '3 цели' : '1 цель') : '') + '<br>' + r.rows.map(function (x) { return esc(x.name) + ' (' + esc(x.specName) + '): ' + (r.mode === 'dps' ? perSec(x.avg) + '/с' : r.mode === 'heal' ? perSec(x.healAvg) + '/с' : 'урона принято ' + Math.round(x.taken)); }).join('; ') + '</li>'; }).join('') + '</ul>';
     $('polybody').innerHTML = h;
   }
   $('polysheet').addEventListener('click', function (ev) {
@@ -123,10 +123,12 @@
     if (ev.target.closest('#poly-go') && c.mode === 'heal' && !S.party.some(isHealerKey)) { tvToast('В отряде нет лекаря'); return; }
     if (ev.target.closest('#poly-go')) { const cfg = Object.assign({}, c); polyClose(); lines = []; run = null; S.amb = null; beginBattle('test', null, cfg); }
   });
+  /* Счёт пробы — по кругам в 6 с (B.ROUND_SEC): история запусков в сохранении остаётся сравнимой; на экране — в секунду. */
+  const polyRounds = function (turns) { return Math.max(1, Math.ceil((turns || 0) * B.TURN_SEC / B.ROUND_SEC)); }, perSec = function (v) { return Math.round(v / B.ROUND_SEC).toLocaleString('ru-RU'); };
   function polyMetrics() {
     return st.heroes.filter(function (h) { return !h.dummy; }).map(function (h) {
-      const turns = Math.max(1, h.stats.turns || 0), per = new Array(turns).fill(0), mine = st.series.filter(function (x) { return x[1] === h.id; });
-      let crit = 0; mine.forEach(function (x) { const i = Math.min(turns, Math.max(1, x[0])) - 1; per[i] += x[2]; crit += x[3]; });
+      const turns = polyRounds(h.stats.turns), per = new Array(turns).fill(0), mine = st.series.filter(function (x) { return x[1] === h.id; });
+      let crit = 0; mine.forEach(function (x) { const i = Math.min(turns, polyRounds(x[0])) - 1; per[i] += x[2]; crit += x[3]; });
       const total = per.reduce(function (a, b) { return a + b; }, 0), W = Math.min(5, turns);
       let peak = 0; for (let i = 0; i + W <= turns; i++) { let sm = 0; for (let j = 0; j < W; j++) sm += per[i + j]; peak = Math.max(peak, sm / W); }
       const f5 = per.slice(0, W).reduce(function (a, b) { return a + b; }, 0) / W;
@@ -140,7 +142,7 @@
     const N = Math.max.apply(null, rows.map(function (r) { return r.per.length; })), mx = Math.max(1, Math.max.apply(null, sm.map(function (a) { return Math.max.apply(null, a.concat([0])); })));
     if (N < 2) return '';
     const lines = rows.map(function (r, k) { return '<polyline fill="none" stroke-width="2" stroke="var(--c-' + r.cls + ')" points="' + sm[k].map(function (v, i) { return (8 + i / (N - 1) * 284).toFixed(1) + ',' + (96 - v / mx * 84).toFixed(1); }).join(' ') + '"/>'; }).join('');
-    return '<svg class="pchart" viewBox="0 0 300 104" role="img" aria-label="График урона по ходам"><line x1="8" y1="96" x2="292" y2="96" stroke="#8a7a5a" stroke-width="1"/><text x="8" y="10" font-size="9" fill="#bfae86">урон за ход, пик ' + Math.round(mx) + '</text>' + lines + '</svg>';
+    return '<svg class="pchart" viewBox="0 0 300 104" role="img" aria-label="График урона по времени"><line x1="8" y1="96" x2="292" y2="96" stroke="#8a7a5a" stroke-width="1"/><text x="8" y="10" font-size="9" fill="#bfae86">урон в секунду, пик ' + perSec(mx) + '</text>' + lines + '</svg>';
   }
   function finishTest() {
     clearTimeout(timer);
@@ -148,12 +150,12 @@
     const same = function (r) { return r.mode === T.mode && r.level === T.level && r.limit === T.limit && r.count === T.count && r.pattern === T.pattern; };
     const prev = hist.slice().reverse().find(same);
     const delta = function (key, val) { if (!prev) return '<td>—</td>'; const o = prev.rows.find(function (x) { return x.key === key; }); const pv = o && (T.mode === 'heal' ? o.healAvg : o.avg); if (!pv) return '<td>—</td>'; const d = (val / pv - 1) * 100; return '<td class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(1) + '%</td>'; };
-    const end = st.result === 'lose' ? 'Отряд погиб на ходу ' + st.mainTurns : (T.limit && st.mainTurns >= T.limit ? 'Проба закончена: ' + st.mainTurns + ' ходов' : 'Остановлено на ходу ' + st.mainTurns);
+    const at = secTxt(st.mainTurns * B.TURN_SEC), end = st.result === 'lose' ? 'Отряд погиб через ' + at : (T.limit && st.mainTurns * B.TURN_SEC >= T.limit * B.ROUND_SEC ? 'Проба закончена: ' + at : 'Остановлено через ' + at);
     const f0 = function (v) { return Math.round(v).toLocaleString('ru-RU'); };
     let body = '';
-    if (T.mode === 'dps') body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>В ход</th><th>Пик (5)</th><th>10 ходов</th><th>Крит</th><th>Δ</th></tr>' + rows.filter(function (r) { return r.total > 0 || r.role !== 'heal'; }).map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.avg) + '</td><td>' + f0(r.peak) + '</td><td>' + f0(r.first10) + '</td><td>' + Math.round(r.crit * 100) + '%</td>' + delta(r.key, r.avg) + '</tr>'; }).join('') + '</table></div>';
-    else if (T.mode === 'heal') body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Лечение</th><th>В ход</th><th>Перелечено</th><th>Δ</th></tr>' + rows.filter(function (r) { return r.heal > 0 || r.role === 'heal'; }).map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.heal) + '</td><td>' + f0(r.healAvg) + '</td><td>' + Math.round(r.overPct * 100) + '%</td>' + delta(r.key, r.healAvg) + '</tr>'; }).join('') + '</table></div><p class="pnote">Манекен погиб раз: <b>' + st.dummyDeaths + '</b> (после смерти воскресает).</p>';
-    else body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Принято урона</th><th>В ход</th><th>Состояние</th></tr>' + rows.map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.taken) + '</td><td>' + f0(r.taken / r.turns) + '</td><td>' + (r.dead ? 'погиб' : 'жив') + '</td></tr>'; }).join('') + '</table></div>';
+    if (T.mode === 'dps') body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>В секунду</th><th>Пик за 30 с</th><th>Первая минута</th><th>Крит</th><th>Δ</th></tr>' + rows.filter(function (r) { return r.total > 0 || r.role !== 'heal'; }).map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + perSec(r.avg) + '</td><td>' + perSec(r.peak) + '</td><td>' + perSec(r.first10) + '</td><td>' + Math.round(r.crit * 100) + '%</td>' + delta(r.key, r.avg) + '</tr>'; }).join('') + '</table></div>';
+    else if (T.mode === 'heal') body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Лечение</th><th>В секунду</th><th>Перелечено</th><th>Δ</th></tr>' + rows.filter(function (r) { return r.heal > 0 || r.role === 'heal'; }).map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.heal) + '</td><td>' + perSec(r.healAvg) + '</td><td>' + Math.round(r.overPct * 100) + '%</td>' + delta(r.key, r.healAvg) + '</tr>'; }).join('') + '</table></div><p class="pnote">Манекен погиб раз: <b>' + st.dummyDeaths + '</b> (после смерти воскресает).</p>';
+    else body = '<div class="pscroll"><table class="ptab"><tr><th>Герой</th><th>Принято урона</th><th>В секунду</th><th>Состояние</th></tr>' + rows.map(function (r) { return '<tr><td>' + classBadge(r.cls,r.spec || (r.key ? r.key.split('.')[1] : null)) + ' ' + esc(r.name) + '<br><small>' + esc(r.specName) + '</small></td><td>' + f0(r.taken) + '</td><td>' + perSec(r.taken / r.turns) + '</td><td>' + (r.dead ? 'погиб' : 'жив') + '</td></tr>'; }).join('') + '</table></div>';
     const crow = rows.filter(function (r) { return r.total > 0; });
     const chart = T.mode === 'dps' ? polyChart(crow) + '<div class="pleg">' + crow.map(function (r) { return '<span><i style="background: var(--c-' + r.cls + ')"></i>' + esc(r.name) + '</span>'; }).join('') + '</div>' : '';
     resultShow('Полигон: итоги', '<p class="pnote">' + esc(POLY_MODE[T.mode][1]) + ', манекен ' + T.level + ' ур.' + (T.mode === 'dps' ? (T.count === 3 ? ', три цели' : ', одна цель') : '') + (T.mode === 'heal' ? ', урон: ' + POLY_PAT[T.pattern] : '') + '. ' + end + '.</p>' + body + chart, '<button class="btn" id="tagain">Ещё раз</button><button class="btn" id="tset">К настройкам</button><button class="btn" id="tback">На карту</button>');
@@ -161,5 +163,5 @@
     $('tagain').onclick = function () { beginBattle('test', null, Object.assign({}, T)); };
     $('tset').onclick = function () { toPrep(); polyOpen(); };
     $('tback').onclick = toPrep;
-    if (S.hero) { S.hero.tests = (S.hero.tests || []).concat([{ t: Date.now(), mode: T.mode, level: T.level, limit: T.limit, count: T.count, pattern: T.pattern, turns: st.mainTurns, rows: rows.map(function (r) { return { key: r.key, name: r.name, specName: r.specName, avg: Math.round(r.avg), peak: Math.round(r.peak), first5: Math.round(r.first5), first10: Math.round(r.first10), total: Math.round(r.total), healAvg: Math.round(r.healAvg), taken: Math.round(r.taken) }; }) }]).slice(-8); save(); }
+    if (S.hero) { S.hero.tests = (S.hero.tests || []).concat([{ t: Date.now(), mode: T.mode, level: T.level, limit: T.limit, count: T.count, pattern: T.pattern, turns: polyRounds(st.mainTurns), rows: rows.map(function (r) { return { key: r.key, name: r.name, specName: r.specName, avg: Math.round(r.avg), peak: Math.round(r.peak), first5: Math.round(r.first5), first10: Math.round(r.first10), total: Math.round(r.total), healAvg: Math.round(r.healAvg), taken: Math.round(r.taken) }; }) }]).slice(-8); save(); }
   }

@@ -12,14 +12,15 @@ const a = src.indexOf('  /* SLICE1_SUMMARY_BEGIN'), z = src.indexOf('  /* SLICE1
 assert.ok(a > 0 && z > a, 'summary block present');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const icon = d => d && d.name ? '<i data-ic="' + esc(d.azIconKey || d.name) + '"></i>' : '';
-const ctx = vm.createContext({ B, st: null, bd: {}, esc, AZ_ASSET_REGISTRY: { assets: {} }, console,
+const secTxt = s => s + ' с';
+const ctx = vm.createContext({ B, secTxt, st: null, bd: {}, esc, AZ_ASSET_REGISTRY: { assets: {} }, console,
   wowIcon: icon, cardEffIcon: d => icon(d), autoEventIcon: e => icon({ name: e.name }), presentationAuto: () => ({ name: 'pet' }), unitBadge: u => '<b>' + esc(u.cls) + '</b>' });
 vm.runInContext(src.slice(a, z) + '\nthis.api={trackBd,bdHtml,bdMeterHtml,bdDeathsHtml,get deaths(){return bdDeaths},reset(){bd={};this.bd=bd;bdDeaths=[];bdLast={};bdTab="dmg"},get bd(){return bd},setTab(t){bdTab=t}};', ctx);
 const api = ctx.api;
 for (const k of ['bd-attack', 'bd-dmg', 'bd-heal', 'bd-taken', 'bd-dot', 'bd-hot', 'bd-other'])
   assert.match(ctx.AZ_ASSET_REGISTRY.assets['effect:' + k].url, /^https:\/\/wow\.zamimg\.com\/images\/wow\/icons\/large\/[a-z0-9_]+\.jpg$/, 'WoW icon for ' + k);
 
-/* the battle screen applies a hero turn in two parts (auto-attack, then the skill), each with the act event: same split as playTurn */
+/* the battle screen applies a hero turn in two parts (auto-attack, then the skill), each with the act event: the same split as the display parts (script-06/170) */
 function parts(evs) {
   const i = evs.findIndex(e => e.t === 'act'); if (i === -1) return [evs];
   const rest = evs.slice(i + 1), ai = rest.findIndex(e => e.t === 'auto'); if (ai === -1) return [evs];
@@ -58,7 +59,7 @@ for (const [enc, lv, party] of runs) for (let seed = 0; seed < 6; seed++) {
   }
   assert.deepEqual(Array.from(api.deaths, d => d.id), order, where + ': deaths in order, once each');
   deaths += order.length;
-  api.deaths.forEach(d => { assert.ok(d.turn >= 1 && d.turn <= st.actions, where + ': death turn'); assert.ok(d.by && d.nm && d.icon && d.amt > 0, where + ': cause of death ' + JSON.stringify(d)); });
+  api.deaths.forEach(d => { assert.ok(d.at >= 0 && d.at <= Math.round(st.sec) + 6, where + ': death second'); assert.ok(d.by && d.nm && d.icon && d.amt > 0, where + ': cause of death ' + JSON.stringify(d)); });
   for (const t of ['dmg', 'heal', 'taken']) { api.setTab(t); const html = api.bdMeterHtml(); assert.match(html, /data-bdtab="dmg"[^>]*aria-pressed="(true|false)"/); assert.ok(html.includes('aria-pressed="true"'), 'active tab'); }
   if (api.deaths.length) assert.match(api.bdDeathsHtml(), /<li class="first">/, where + ': first death highlighted');
   else assert.equal(api.bdDeathsHtml(), '', where + ': no deaths block when nobody fell');

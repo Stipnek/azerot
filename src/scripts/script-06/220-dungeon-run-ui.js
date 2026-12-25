@@ -148,7 +148,7 @@
     B.simulateRun(run); paySupplies();
     clearTimeout(timer); clearTimeout(autoTimer); st = null; lines = [];
     battleShow();
-    $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('order').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
+    $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
     $('bossbar').classList.remove('on'); $('card').hidden = true; $('log').classList.remove('open'); $('log').innerHTML = '';
     sceneShow();
     battleNote({ icon: gameIcon('skip'), title: 'Забег пропущен', line: 'Итог рассчитан сразу' });

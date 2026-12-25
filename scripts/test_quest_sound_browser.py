@@ -22,8 +22,9 @@ hook = r'''
   };
 '''
 html = html.replace(anchor, hook + anchor, 1)
+# __sndAt: the moment the sound is heard, by the page clock; the wait left when it is started depends on how long its file was decoded
 AUDIO = """(()=>{window.__snd=[];window.__sndAt=[];const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
-  const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer){window.__snd.push(Math.round(this.buffer.duration*10)/10);window.__sndAt.push(Math.round(((arguments[0]||0)>0?arguments[0]-this.context.currentTime:0)*10)/10);}return s.apply(this,arguments);};})()"""
+  const s=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){if(this.buffer){window.__snd.push(Math.round(this.buffer.duration*10)/10);window.__sndAt.push(performance.now()/1000+Math.max(0,(arguments[0]||0)-this.context.currentTime));}return s.apply(this,arguments);};})()"""
 hero = {'id': 'qsound-browser', 'name': 'Слушатель', 'race': 'human', 'cls': 'warrior', 'level': 5, 'xpCurve': 2, 'hxp': {'me': 6000}, 'party': ['me'], 'specs': {'me': 'prot'},
         'tav': {'st': 0, 'coll': {}}, 'q': {'tutorial_team': 3}, 'qprog': {}, 'zone': 'elwynn', 'at': 'goldshire', 'onboarding': False,
         'intro': {'elwynn': 1}, 'items': {}, 'gear': {}, 'money': 0}
@@ -57,7 +58,7 @@ try:
         pg.wait_for_function('(n)=>window.__snd.length>=n+2', arg=n0, timeout=10000)
         assert pg.evaluate('()=>window.__qs.level()') == L0 + 1, 'the turn-in gave a level'
         snd, at = pg.evaluate('window.__snd')[n0:], pg.evaluate('window.__sndAt')[n0:]
-        assert snd == [8.6, 4.4] and at[0] == 0 and 5.0 <= at[1] <= 5.6, ('quest sound first, level-up after it', snd, at)
+        assert snd == [8.6, 4.4] and 5.0 <= at[1] - at[0] <= 5.6, ('quest sound first, level-up after it', snd, at[1] - at[0])
         # sound off: taking and turning in another quest plays nothing
         pg.evaluate('()=>window.__qs.sound(false)')
         k2 = pg.evaluate('()=>window.__qs.pick()'); assert k2
@@ -65,7 +66,7 @@ try:
         pg.evaluate('(k)=>window.__qs.turn(k)', k2); pg.wait_for_timeout(800)
         assert len(pg.evaluate('window.__snd')) == n0 + 2, ('sound off still played', pg.evaluate('window.__snd'))
         assert not errors, errors
-        print('ok', k, k2, pg.evaluate('window.__snd'))
+        print('ok', k, k2, pg.evaluate('window.__snd'), 'level-up after %.2f s' % (at[1] - at[0]))
         b.close()
 finally:
     server.shutdown()

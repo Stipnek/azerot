@@ -22,10 +22,20 @@ function arena(enemies, L, party, seed) {
   return st;
 }
 /* The enemy acts next; returns its events (with the hero's turn after it when asked). */
-const enemyTurn = (st, e) => { [...st.heroes, ...st.enemies].forEach(u => { u.tm = 0; }); e.tm = 1e9; return B.step(st); };
-const heroTurn = (st, h) => { [...st.heroes, ...st.enemies].forEach(u => { u.tm = 0; }); h.tm = 1e9; return B.step(st); };
-const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.enemies.forEach(e => { e.hp = e.maxHp = 1e9; }); };
+const ROUND = B.ROUND_SEC / B.TURN_SEC; /* a round of 6 s = three turns of 2 s (short turns, owner 2026-12-25) */
 const t0 = ev => ev.find(x => x.t === 'turn').at;
+const oneTurn = (st, u) => { [...st.heroes, ...st.enemies].forEach(x => { x.tm = 0; }); u.tm = 1e9; return B.step(st); };
+/* The turns of a round follow one another: the seconds of the events are put on one clock from the first turn (nobody else acts between). */
+const round = (st, u) => {
+  const all = []; let base;
+  for (let i = 0; i < ROUND && !st.over; i++) {
+    const ev = oneTurn(st, u), at = t0(ev); if (base === undefined) base = at;
+    const by = base + i * B.TURN_SEC - at; ev.forEach(x => { if (x.at !== undefined) x.at += by; if (x.end !== undefined) x.end += by; }); all.push(...ev);
+  }
+  return all;
+};
+const enemyTurn = round, heroTurn = round;
+const sturdy = st => { st.heroes.forEach(h => { h.hp = h.maxHp = 1e9; }); st.enemies.forEach(e => { e.hp = e.maxHp = 1e9; }); };
 
 ok('every enemy of Elwynn, Westfall, Redridge and Duskwood has its Classic entry; the data names its VMaNGOS source', () => {
   assert.deepEqual(j(DATA.zones), ['elwynn', 'westfall', 'lochmodan', 'redridge', 'duskwood', 'wetlands_route', 'hillsbrad', 'alterac', 'arathi', 'stranglethorn', 'dunmorogh']);
@@ -112,8 +122,8 @@ ok('Snap Kick (creature_spells 65%, first delay 4 s, repeat 5-9 s): replaces the
   const tm = e.foe.timers[0]; assert.ok(tm.next >= 4.8 + 5 - 1e-9 && tm.next <= 4.8 + 9 + 1e-9, 'repeat 5-9 s after the cast: ' + tm.next);
   /* the hero's next turn starts 2 s late */
   const hv = heroTurn(st, h), first = hv.find(x => x.src === h.id && (x.t === 'auto' || x.t === 'skill'));
-  assert.ok(first && first.at - t0(hv) >= 2 - 1e-6, 'stunned 2 s of its turn: ' + (first && first.at - t0(hv)));
-  assert.ok(st.log.some(l => /оглушение отнимает 2 с хода/.test(l.text)));
+  assert.ok(first && first.at - t0(hv) >= 2 - 1e-6, 'stunned for 2 s: ' + (first && first.at - t0(hv)));
+  assert.ok(!oneTurn(st, h).some(x => x.t === 'eskill' && x.id === 'stun'), 'the stun is over');
 });
 
 ok('a failed chance resets the repeat delay (SPELL_FAILED_TRY_AGAIN); a stun shortens on repeats (diminishing returns)', () => {
@@ -225,26 +235,27 @@ ok('Defias Pillager: Frost Armor already on, Fireball every 2 s with its 3 s cas
   const mana = e.mana, ev = enemyTurn(st, e), fb = ev.filter(x => x.t === 'eskill' && x.id === 'cs19816');
   assert.ok(fb.length >= 1, 'a Fireball'); near(fb[0].end - fb[0].at, 3, '3 s cast');
   const sp = DATA.spells[19816], m = DATA.warriorMeleeDamage, k = m[13] / m[19];
-  const hit = ev.find(x => x.t === 'dmg' && x.fx === 'Огненный шар'); assert.ok(hit, 'it lands');
+  const hit = ev.find(x => x.t === 'dmg' && x.fx === 'Огненный шар'); assert.ok(hit, 'it lands'); const landed = ev.filter(x => x.t === 'dmg' && x.fx === 'Огненный шар').length;
   const lo = Math.trunc((sp.effects[0].bp + 1) * k), hi = Math.trunc((sp.effects[0].bp + sp.effects[0].die) * k);
   assert.ok(hit.amt <= Math.round(hi * 1.5) && hit.amt > 0, 'damage x melee(14) / melee(20): ' + lo + '-' + hi + ', got ' + hit.amt);
   assert.ok(hi < sp.effects[0].bp + 1, 'scaled below the level-20 table');
-  assert.equal(mana - e.mana, 90 * fb.length + 0, '90 mana a Fireball');
+  assert.equal(mana - e.mana, 90 * landed, '90 mana a Fireball, paid when the cast ends');
   assert.ok(!ev.some(x => x.t === 'dmg' && x.src === e.id && !x.fx), 'no white swing: its main spell is ranged (CF_MAIN_RANGED_SPELL)');
   e.mana = 0; const ev2 = turnsUntil(st, e, x => x.some(y => y.t === 'dmg' && y.src === e.id && !y.fx), 2);
   assert.ok(ev2, 'out of mana: it swings in melee');
 });
 
-ok('A cast begun before the end of the enemy turn lands in that turn, like a hero cast; its seconds past 6 s are the next turn\'s debt', () => {
-  const st = arena(['pillager'], 14); sturdy(st); const e = st.enemies[0]; st.rnd = () => 0.5;
-  const ev = enemyTurn(st, e), t0 = ev.find(x => x.t === 'turn').at, fb = ev.filter(x => x.t === 'eskill' && x.id === 'cs19816');
-  const lands = ev.filter(x => x.t === 'dmg' && x.fx === 'Огненный шар');
-  assert.equal(lands.length, fb.length, 'every Fireball begun in the turn lands in it');
-  const last = fb[fb.length - 1]; assert.ok(last.end - t0 > 6, 'the last one runs past the 6 s of the turn: ' + (last.end - t0));
-  near(lands[lands.length - 1].at, last.end, 'and lands at its end');
-  assert.ok(!e.foe.cast, 'no cast carried into the next turn'); near(e.foe.debt, last.end - t0 - 6, 'debt of the next turn');
-  const ev2 = enemyTurn(st, e), t1 = ev2.find(x => x.t === 'turn').at, first = ev2.find(x => x.t === 'eskill' && x.id === 'cs19816');
-  assert.ok(first && first.at - t1 >= last.end - t0 - 6 - 1e-6, 'the next turn acts after its debt');
+ok('a cast longer than a turn goes on through the turns of the others and lands at its end; a stun or silence cuts it, and a cut cast costs no mana', () => {
+  const pull = () => { const st = arena(['pillager'], 14); sturdy(st); st.rnd = () => 0.5; const e = st.enemies[0]; let ev = []; for (let i = 0; i < 8 / B.TURN_SEC && !e.foe.cast; i++) ev = oneTurn(st, e); return { st, e, ev }; };
+  const a = pull(), start = a.ev.find(x => x.t === 'eskill' && x.id === 'cs19816'), end = start.end - t0(a.ev);
+  assert.ok(end > B.TURN_SEC, 'a 3 s cast runs past the turn: ' + end); assert.ok(!a.ev.some(x => x.t === 'dmg' && x.fx === 'Огненный шар'), 'not landed yet');
+  let ev, left = end - B.TURN_SEC; for (; left > B.TURN_SEC - 1e-6; left -= B.TURN_SEC) oneTurn(a.st, a.e);
+  ev = oneTurn(a.st, a.e); const hit = ev.find(x => x.t === 'dmg' && x.fx === 'Огненный шар'); assert.ok(hit, 'lands in a later turn'); near(hit.at - t0(ev), left, 'at its end');
+  assert.ok(ev.some(x => x.t === 'eskill' && x.id === 'cs19816' && x.held), 'the end of the cast has its event');
+  for (const kind of ['stun', 'silence']) {
+    const b = pull(), mana = b.e.mana; b.e.effects.push({ kind, sec: 4, src: 'h0', name: 'x' }); const cut = oneTurn(b.st, b.e);
+    assert.ok(cut.some(x => x.t === 'castEnd' && x.id === b.e.id && x.cut) && !b.e.foe.cast, kind + ' cuts the cast'); assert.ok(b.e.mana >= mana, 'no mana spent');
+  }
 });
 
 ok('Pillager against a ranged party: it does not walk in while it can cast; out of mana it walks in', () => {
@@ -583,9 +594,23 @@ ok('Dragonmaw Centurion: Shield Bash interrupts a channel and locks its school 6
   assert.ok(h.chan, 'channeling'); st.rnd = () => 0.5;
   ES.apply(st, e, bash, h, 1672);
   assert.equal(h.chan, null, 'channel cut'); assert.ok(st.log.some(x => /прерывает «[^»]+» \(.+\), школа заперта на 6 с/.test(x.text)));
-  near(h.cd.mindblast, 1, 'shadow locked one turn (6 s)'); near(h.cd.swp, 1, 'shadow word: pain too'); assert.ok(!(h.cd.lesserheal > 0), 'holy free');
+  near(h.cd.mindblast, ROUND, 'shadow locked 6 s (three turns)'); near(h.cd.swp, ROUND, 'shadow word: pain too'); assert.ok(!(h.cd.lesserheal > 0), 'holy free');
   const st2 = arena(['wt_dmcenturion'], 40, PARTY(40)); foesOnly(st2); const h2 = st2.heroes[0]; h2.cd = {};
   ES.apply(st2, st2.enemies[0], bash, h2, 1672); assert.ok(!Object.values(h2.cd).some(v => v > 0), 'no channel: no lock');
+});
+
+ok('Shield Bash interrupts a cast that runs over the turns of the others (2 s turn), at once, and locks its school; a physical cast is not interrupted', () => {
+  const bash = DATA.spells[1672], start = (cls, spec, skill) => {
+    const st = arena(['wt_dmcenturion'], 40, [{ cls, spec, level: 40, main: true, race: 'human'}]); foesOnly(st); const h = st.heroes[0];
+    h.inTurn = true; h.clock = 1.5; h.cd = {}; h.effects = []; h.mana = h.maxMana; h.rage = 100; h.pushNow = 0; h.casting = null;
+    try { B.use(st, h, skill); } catch (x) { if (!x.castHold) throw x; }
+    h.inTurn = false; st.rnd = () => 0.5; assert.equal(h.casting && h.casting.skill, skill, 'casting ' + skill); st.events.length = 0;
+    ES.apply(st, st.enemies[0], bash, h, 1672); return { st, h };
+  };
+  const p = start('priest', 'shadow', 'mindblast');
+  assert.equal(p.h.casting, null, 'the cast is cut'); assert.ok(p.st.events.some(x => x.t === 'castEnd' && x.cut && x.skill === 'mindblast'));
+  near(p.h.cd.swp, ROUND, 'shadow locked 6 s'); assert.ok(p.st.log.some(x => /прерывает «Взрыв разума»/.test(x.text)));
+  const w = start('warrior', 'fury', 'slam'); assert.equal(w.h.casting.skill, 'slam', 'Slam goes on'); assert.ok(!Object.values(w.h.cd).some(v => v > 1), 'no lock');
 });
 
 ok('Balgaras the Foul: his Voidwalker Minion (summoned out of the fight) is in the fight from the start', () => {
@@ -642,7 +667,7 @@ ok('Mr. Smite (boss_mr_smite of VMaNGOS): below 66% Stomp stuns everybody 10 s, 
   enemyTurn(st, e); assert.ok(!e.foe.swap && !e.foe.offhand);
   hurt(e, 65); let ev = enemyTurn(st, e); assert.ok(ev0(ev, 'cs6432'), 'Stomp'); assert.equal(blows(ev).filter(x => x.at >= ev0(ev, 'cs6432').at).length, 0, 'no blow with the Stomp');
   assert.ok(st.heroes.every(h => h.effects.some(f => f.kind === 'stun' && f.sec === 10)), 'ranged heroes too (45 yd)');
-  const at = e.foe.swap.end; near(at - ev0(ev, 'cs6432').at + t0(ev) - (e.foe.t), 13, 'pause', 0.11);
+  const at = e.foe.swap.end; near(at - ev0(ev, 'cs6432').at + t0(ev) - (e.foe.t - (ROUND - 1) * B.TURN_SEC), 13, 'pause', 0.11);
   ev = enemyTurn(st, e); assert.equal(blows(ev).length, 0, 'at the chest'); assert.ok(turnsUntil(st, e, x => !!ev0(x, 'cs6440'), 3), 'two axes');
   assert.ok(e.foe.offhand && e.effects.some(f => f.spell === 6440 && f.amt === 10)); assert.equal(e.phases[0].flag, 'cs6440'); assert.ok(e.flags.cs6440 && !e.flags.cs6436);
   const two = blows(enemyTurn(st, e)).length; assert.ok(two >= 5, 'both hands in 6 s: ' + two);
@@ -690,7 +715,7 @@ ok('Totems of the Witherbark Witch Doctor and the Boulderfist Shaman: Healing Wa
   const ward = () => alive(st).filter(u => u.totem), alive = s => s.enemies.filter(u => u.hp > 0);
   assert.equal(ward().length, 1, 'the totem is a target'); assert.deepEqual([ward()[0].hp, ward()[0].key], [5, null]); assert.ok(!B.turnOrder(st, 9).includes(ward()[0].id), 'a totem has no turn');
   const st2 = B.createBattle({ encounter: 'ar_gold', level: 60, seed: 3, party: green([{ cls: 'warrior', spec: 'arms', level: 60, main: true, race: 'human' }]) }), d = st2.enemies.find(u => u.key === 'ar_doctor') || st2.enemies[0];
-  ES.apply(st2, d, DATA.spells[8190], d, 8190); const tm = st2.enemies.find(u => u.totem); let broke = false; for (let i = 0; i < 40 && !st2.over; i++) if (B.step(st2).some(x => x.t === 'death' && x.id === tm.id)) broke = true;
+  ES.apply(st2, d, DATA.spells[8190], d, 8190); const tm = st2.enemies.find(u => u.totem); let broke = false; for (let i = 0; i < 400 / B.TURN_SEC && !st2.over; i++) if (B.step(st2).some(x => x.t === 'death' && x.id === tm.id)) broke = true;
   assert.ok(broke, 'the hero breaks it or it falls with its owner'); assert.ok(st2.over && st2.result === 'win', 'a totem does not hold the battle');
   assert.ok(e.eskills.some(k => /тотем на 30 с, каждые 3 с: лечит .* всем своим/.test(k.text)), JSON.stringify(j(e.eskills)));
 });

@@ -224,7 +224,7 @@
     const T = h.wt || {}, t = focusEnemy(st), P = CLASSIC_SPELL_PARTS;
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s]) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s)) return false;
       const c = mageManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
       return true;
@@ -324,7 +324,7 @@
       if (has('frostnova') && h.cd.frostnova && T.coldsnap && sk('coldsnap')) { go('coldsnap'); MAGE_CLASSIC.frost.forEach(function (s) { if (s !== 'iceblock') h.cd[s] = 0; }); emit(st, { t: 'buff', tgt: h.id }); return; }
       const sl = !shackleUp(st) && (sk('cone') ? 'cone' : sk('blastwave') ? 'blastwave' : null);
       if (sl) { const r = R(sl); go(sl); nearMe.forEach(function (e) { hit(sl, e, P[sl].d); if (hitOk && !e.boss) { chill(e, sl, r.slow, r.secs); e.near = h.id; } }); return; }
-      if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
+      if (sk('blink')) { go('blink'); close.forEach(function (x) { x.near = null; x.walked = false; x.gap = APPROACH.blink; }); emit(st, { t: 'eskill', src: h.id, id: 'retreat', name: 'Отход', icon: '↩️', ids: close.map(function (x) { return x.id; }) }); log(st, h.name + ': «' + SKILLS.blink.name + '» — прочь от врагов', 'skill'); return; }
     }
     /* Превращение (как Сковывание нежити, 225): врагов 2–3 — второй зверь или гуманоид (не босс, не цель отряда, без ДоТов героев — Х26)
        выключен на секунды ранга; одно за раз (Classic: «Only one target can be polymorphed at a time»). После Кольца льда: урон Кольца
@@ -365,7 +365,7 @@
       return;
     }
     if (!t) return;
-    /* Враг идёт к магу: Ледяная стрела по нему — подойдёт на ход позже (замедление бега, 160). */
+    /* Враг идёт к магу: Ледяная стрела по нему — подойдёт позже (замедление бега, 160). */
     const coming = sk('frostbolt') ? foes.find(function (e) { return approachComing(st, e, h) && !heldOff(e) && !heldByHeroes(e) && !immuneTo(e, 'frost'); }) : null;
     if (coming) { const r = R('frostbolt'); go('frostbolt'); hit('frostbolt', coming, P.frostbolt.d); if (hitOk) chill(coming, 'frostbolt', r.slow, r.secs); return; }
     const lives = t.boss || foes.length >= 2 || t.hp > h.atkBase * 4;
@@ -401,8 +401,8 @@
     /* Ожог: Улучшенный ожог — Уязвимость к огню до 5 слоёв на долгой цели (22959: +3% урона огнём за слой, 30 с); остаток хода короче
        Огненного шара — Ожог (1,5 с). */
     const fv = t.effects.find(function (f) { return f.kind === 'firevuln'; });
-    const shortTurn = clocked(h) && turnLeft(h) < castSeconds(h, 'fireball') - 1e-9;
-    if (fireOk && sk('scorch') && ((T.impscorch && lives && (!fv || fv.stacks < 5 || fv.sec < 6)) || (shortTurn && main && main.s === 'fireball'))) {
+    const shortTurn = clocked(h) && roundLeft(h) < castSeconds(h, 'fireball') - 1e-9;
+    if (fireOk && sk('scorch') && (h.castReady === 'scorch' || (T.impscorch && lives && (!fv || fv.stacks < 5 || fv.sec < 6)) || (shortTurn && main && main.s === 'fireball'))) {
       go('scorch'); hit('scorch', t, P.scorch.d);
       if (T.impscorch && hitOk && t.hp > 0 && st.rnd() < [0, 0.33, 0.66, 1][T.impscorch]) { const v = t.effects.find(function (f) { return f.kind === 'firevuln'; }); if (v) { v.stacks = Math.min(5, v.stacks + 1); v.sec = 30 + (t.inTurn ? t.clock || 0 : 0); } else addEffect(t, { kind: 'firevuln', amt: 0.03, stacks: 1, sec: 30, src: h.id, name: 'Уязвимость к огню', icon: SKILLS.scorch.icon }); }
       return;

@@ -17,7 +17,7 @@
      который успеет ходить (не оглушён, не подходит), бьёт свою цель на оценку удара (атака, слабость, броня, стойка, разница уровней, ×margin
      на разброс и криты); тики вражеских DoT на героях. Лечить нужно, если по прогнозу союзник окажется ниже HEAL_AI.pct ХП (щит учтён);
      иначе лекарь бьёт или контролит (жрец, паладин, друид). Порог 50% — вариант по умолчанию (владелец 2026-12-10, «да»). */
-  const HEAL_AI = { pct: 0.5, margin: 1.15, look: 24, dpsMana: 0.5 }; /* dpsMana: в отряде лекарь бьёт, только пока маны не меньше половины — остальное бережёт на лечение */
+  const HEAL_AI = { pct: 0.5, margin: 1.15, look: 24 * ROUND_TURNS, dpsMana: 0.5 }; /* dpsMana: в отряде лекарь бьёт, только пока маны не меньше половины — остальное бережёт на лечение */
   function enemyHitGuess(st, e, t) {
     const phys = (e.type || 'phys') !== 'magic';
     let a = e.atk * HEAL_AI.margin;
@@ -29,9 +29,9 @@
   }
   function healForecast(st, h) {
     const inc = {}, add = function (id, v) { inc[id] = (inc[id] || 0) + v; };
-    const order = turnOrder(st, HEAL_AI.look);
+    const order = turnOrder(st, HEAL_AI.look); let own = 0; /* прогноз — на круг вперёд: каст лечения длиннее хода */
     for (let i = 0; i < order.length; i++) {
-      const u = byId(st, order[i]); if (u === h) break; if (!u || u.hp <= 0) continue;
+      const u = byId(st, order[i]); if (u === h) { if (++own >= ROUND_TURNS) break; continue; } if (!u || u.hp <= 0) continue;
       if (u.side === 'enemy') {
         if (u.effects.some(function (f) { return f.kind === 'stun'; }) || u.approach > 0) continue;
         const t = u.aggro ? byId(st, u.aggro) : null; if (!t || t.hp <= 0 || t.side !== 'hero') continue;

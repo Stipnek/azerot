@@ -32,9 +32,12 @@ from pathlib import Path
 import argparse
 import functools
 import hashlib
+import http.client
 import json
 import re
+import shutil
 import sys
+import tarfile
 import tempfile
 import time
 import urllib.request
@@ -43,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMIT = '325948a78015794e6cc626212bc19fee70c805b2'
 REPO = 'https://github.com/mangoszero/database'
 RAW = 'https://raw.githubusercontent.com/mangoszero/database/' + COMMIT + '/'
+ARCHIVE = 'https://codeload.github.com/mangoszero/database/tar.gz/' + COMMIT  # the same files, 36 MB
 FILES = {
     'player_levelstats': ('World/Setup/FullDB/player_levelstats.sql', '98df0b74303c30f93c302304267d6d58a403aea1ff0fb7a37dd56da47a1266e2'),
     'player_classlevelstats': ('World/Setup/FullDB/player_classlevelstats.sql', 'b54dcc1e2a9e2c01f6984bb888878aae50646fb79da9c98cec39d11005f79e8d'),
@@ -91,20 +95,52 @@ RANKS = {0: 'normal', 1: 'elite', 2: 'rareelite', 3: 'worldboss', 4: 'rare'}
 BASES = ('quest', 'named', 'name', 'name-en')
 
 
+def get(url, target, pauses):
+    """url -> target file. Tries again after each pause; the last error goes up, a missing file (4xx except 429) at once."""
+    for pause in pauses + (None,):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response, open(target, 'wb') as out:
+                shutil.copyfileobj(response, out)
+            if response.length:
+                raise OSError(f'{response.length} bytes are missing')
+            return
+        except (OSError, http.client.HTTPException) as error:
+            code = getattr(error, 'code', None)
+            if pause is None or (code is not None and 400 <= code < 500 and code != 429):
+                raise
+            time.sleep(pause)
+
+
+def download(raw_dir, files):
+    """The files of the pinned commit missing in raw_dir. raw.githubusercontent.com answers 503 at times for longer than a retry can
+    wait (2026-12-25, twice in one day), so what it does not give is taken from the archive of the same commit on another GitHub host."""
+    raw_dir = Path(raw_dir)
+    missing = {path: raw_dir / Path(path).name for path, _ in files.values() if not (raw_dir / Path(path).name).exists()}
+    part = raw_dir / 'download.part'
+    try:
+        for path, local in list(missing.items()):
+            get(RAW + path, part, (3, 10))
+            part.replace(local)
+            del missing[path]
+        return
+    except (OSError, http.client.HTTPException) as error:
+        print(f'cannot download {RAW + path}: {error}; taking the archive {ARCHIVE}', file=sys.stderr)
+    try:
+        get(ARCHIVE, part, (10, 30))
+        with tarfile.open(part) as archive:
+            for path, local in missing.items():
+                local.write_bytes(archive.extractfile(f'database-{COMMIT}/{path}').read())
+    except (OSError, http.client.HTTPException, tarfile.TarError, KeyError) as error:
+        raise SystemExit(f'cannot download {ARCHIVE}: {error}') from error
+    finally:
+        part.unlink(missing_ok=True)
+
+
 def fetch(raw_dir):
+    download(raw_dir, FILES)
     texts = {}
     for key, (path, sha) in FILES.items():
         local = Path(raw_dir) / Path(path).name
-        for attempt in range(3):
-            if local.exists():
-                break
-            try:
-                with urllib.request.urlopen(RAW + path, timeout=120) as response:
-                    local.write_bytes(response.read())
-            except OSError as error:
-                if attempt == 2:
-                    raise SystemExit(f'cannot download {RAW + path}: {error}') from error
-                time.sleep(5 * (attempt + 1))
         data = local.read_bytes()
         if hashlib.sha256(data).hexdigest() != sha:
             raise SystemExit(f'{local}: SHA256 differs from the pinned MaNGOS Zero file {path} at {COMMIT[:7]}')

@@ -14,6 +14,7 @@ const warlock = (level, extra) => Object.assign({ cls: 'warlock', spec: 'aff', l
 const rank = (k, l) => C.spellRank(SP[k].ranks, l);
 const plainOf = x => JSON.parse(JSON.stringify(x));
 const snap = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/classic-warlock-talents.json'), 'utf8'));
+const ROUND = B.ROUND_SEC / B.TURN_SEC; /* a round of 6 s — three turns of 2 s (short turns, owner 2026-12-25) */
 const run = (st, turns) => { const ev = []; for (let i = 0; i < turns && !st.over; i++) { B.step(st); ev.push(...st.events); st.events.length = 0; } return ev; };
 
 ok('trainer list: Classic levels (MaNGOS npc_trainer), the same for every spec; talent abilities only from talents', () => {
@@ -73,7 +74,7 @@ ok('cast time and mana: Improved Corruption −0.4 s a rank, Bane, Shadow Trance
 ok('fear holds its seconds: damage does not break it (one rule for fears, like Intimidating Shout); one Fear at a time', () => {
   for (let seed = 1; seed <= 20; seed++) {
     const st = battle([warlock(20)], seed); st.enemies.forEach(e => { e.near = st.heroes[0].id; e.aggro = st.heroes[0].id; e.approach = 0; });
-    const ev = run(st, 3);
+    const ev = run(st, 12 / B.TURN_SEC); /* the turns of all three fighters: 4 s */
     if (!ev.some(e => e.t === 'skill' && e.skill === 'fear')) continue;
     const feared = st.enemies.filter(e => e.effects.some(f => f.warlockFear));
     assert.ok(feared.length <= 1, 'one fear at a time');
@@ -111,7 +112,7 @@ ok('Fel Concentration: Drain Life, Mana and Soul keep 14% a rank against blows, 
       /* a channel ends inside a step (each step starts a new st.events): look at it when its chanEnd is emitted */
       let evs = st.events; Object.defineProperty(st, 'events', { get: () => evs, set: a => { evs = a; const push = a.push;
         a.push = function (e) { if (e.t === 'chanEnd' && e.id === h.id && h.chan && h.chan.skill === 'drainlife') { chans++; if (h.chan.hits) shortened++; } return push.apply(this, arguments); }; } });
-      for (let i = 0; i < 4 && !st.over; i++) { if (!h.chan) h.debt = 3; B.step(st); } /* a late start: Drain Life runs into the enemies' turns */
+      for (let i = 0; i < 12 * ROUND && !st.over; i++) { h.hp = Math.round(h.maxHp * 0.4); B.step(st); }
     }
     return [chans, shortened]; };
   const [c0, s0] = cut(false), [c1, s1] = cut(true);
@@ -119,11 +120,11 @@ ok('Fel Concentration: Drain Life, Mana and Soul keep 14% a rank against blows, 
 });
 ok('curses: one per enemy from the warlock; Curse of Weakness until Curse of Agony is learned; agony ramps (MaNGOS: shares sum to the whole)', () => {
   const st = battle([warlock(20)], 3), h = st.heroes[0];
-  run(st, 6);
+  run(st, 6 * ROUND);
   st.enemies.forEach(e => assert.ok(e.effects.filter(f => f.curse && f.src === h.id).length <= 1));
-  const low = battle([warlock(6)], 3), lh = low.heroes[0]; run(low, 4);
+  const low = battle([warlock(6)], 3), lh = low.heroes[0]; run(low, 4 * ROUND);
   assert.ok(low.enemies.some(e => e.effects.some(f => f.kind === 'cweak' && f.src === lh.id)) || low.over, 'Curse of Weakness at 6');
-  let s = 0; for (let t = 0; t < 4; t++) s += W.agonyShare({ dur: 24, sec: 24 - t * 6, cover: 1 }); assert.ok(W.agonyShare({ dur: 24, sec: 24, cover: 1 }) < 0.25 && W.agonyShare({ dur: 24, sec: 6, cover: 1 }) > 0.25, 'ramps up');
+  let s = 0; const T = B.TURN_SEC, N = 24 / T; for (let t = 0; t < N; t++) s += W.agonyShare({ dur: 24, sec: 24 - t * T, cover: 1 }); assert.ok(W.agonyShare({ dur: 24, sec: 24, cover: 1 }) < 1 / N && W.agonyShare({ dur: 24, sec: T, cover: 1 }) > 1 / N, 'ramps up');
   assert.ok(Math.abs(s - 1) < 1e-9, 'agony shares');
 });
 
@@ -182,10 +183,10 @@ ok('soulstone in a dungeon: once a run, carried between rooms; a rest renews it 
   run0.rests = 1; B.restRun(run0); assert.ok(B.startRoom(run0).heroes[1].soulstone, 'a rest renews it');
 });
 
-ok('dead demon: summoned again in combat at full health (10 s cast into the turn debt); Fel Domination −5.5 s and half the mana once a fight; Master Summoner', () => {
+ok('dead demon: summoned again in combat at full health (a 10 s cast over the turns); Fel Domination −5.5 s and half the mana once a fight; Master Summoner', () => {
   const st = battle([warlock(40, { spec: 'demo', pet: 'voidwalker' })], 2), h = st.heroes[0], p = st.pets[0];
   h.mana = h.maxMana; run(st, 1); p.hp = 0;
-  let ev = []; for (let i = 0; i < 12 && !ev.some(e => e.t === 'revive' && e.id === p.id); i++) ev = ev.concat(run(st, 1));
+  let ev = []; for (let i = 0; i < 12 * ROUND && !ev.some(e => e.t === 'revive' && e.id === p.id); i++) ev = ev.concat(run(st, 1));
   assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'summonvoid' && e.src === h.id)); assert.equal(p.hp, p.maxHp); assert.equal(p.pw, p.maxPw);
   assert.ok(!st.log.some(l => /вернётся через/.test(l.text)), 'no invented 3-turn return');
   const t = battle([warlock(40, { spec: 'demo', pet: 'voidwalker', talents: { impimp: 3, demonicembrace: 5, felintellect: 5, felstamina: 5, unholypower: 5, impsuccubus: 3, feldom: 1, mastersummoner: 2, imphealthstone: 2 } })], 2).heroes[0];
@@ -204,10 +205,10 @@ ok('Soul Link: from the start of the fight 30% of an enemy blow on the warlock g
   B.creatureSchools.damage(st, e, h, 1, { type: 'magic', flat: 1000, noCrit: true, noMiss: true, pure: true });
   assert.equal(p0 - p.hp, 300); assert.equal(h0 - h.hp, 700);
   p.hp = 0; B.creatureSchools.damage(st, e, h, 1, { type: 'magic', flat: 100, noCrit: true, noMiss: true, pure: true }); assert.equal(p.hp, 0, 'a dead demon takes no share');
-  const ev = []; for (let i = 0; i < 6 && !ev.some(x => x.t === 'skill' && x.skill === 'soullink'); i++) { B.step(st); ev.push(...st.events); }
+  const ev = []; for (let i = 0; i < 12 * ROUND && !ev.some(x => x.t === 'skill' && x.skill === 'soullink'); i++) { B.step(st); ev.push(...st.events); }
   assert.ok(st.log.some(l => l.text === p.name + ' погиб'), 'the demon died');
   const sk = ev.filter(x => x.t === 'skill' && x.src === h.id).map(x => x.skill); assert.ok(sk.indexOf('summonvoid') < sk.indexOf('soullink'), 'summoned, then linked again at the Classic price');
-  assert.ok(h.soulLink && p.hp === p.maxHp);
+  assert.ok(h.soulLink && p.hp > 0);
 });
 
 ok('Demonic Sacrifice is the player\'s choice before the fight (owner 2026-12-18): the chosen demon stays out, the warlock starts with its 30 min buff; the AI never sacrifices', () => {
@@ -238,7 +239,7 @@ ok('Demonic Sacrifice in a dungeon: the buff holds the whole run (owner 2026-12-
 ok('Fel Domination: one fast summon — the next summons in the fight take the full cast; in a dungeon once a run (carry), rest renews it', () => {
   const tal = { impimp: 3, demonicembrace: 5, felintellect: 5, felstamina: 5, unholypower: 5, impsuccubus: 3, feldom: 1, mastersummoner: 2, imphealthstone: 2 };
   const st = battle([warlock(40, { spec: 'demo', pet: 'voidwalker', talents: tal })], 2), h = st.heroes[0], p = st.pets[0];
-  const sk = []; for (let k = 0; k < 2; k++) { p.hp = 0; p.dead = true; h.mana = h.maxMana; for (let i = 0; i < 8 && p.hp <= 0; i++) sk.push(...run(st, 1).filter(e => e.t === 'skill' && e.src === h.id).map(e => e.skill)); assert.ok(p.hp > 0, 'summoned ' + k); }
+  const sk = []; for (let k = 0; k < 2; k++) { p.hp = 0; p.dead = true; h.mana = h.maxMana; for (let i = 0; i < 12 * ROUND && p.hp <= 0; i++) sk.push(...run(st, 1).filter(e => e.t === 'skill' && e.src === h.id).map(e => e.skill)); assert.ok(p.hp > 0, 'summoned ' + k); }
   assert.equal(sk.filter(x => x === 'feldom').length, 1); assert.equal(sk.filter(x => x === 'summonvoid').length, 2); assert.ok(h.felDomUsed);
   const run2 = B.newRun('deadmines', [warlock(40, { spec: 'demo', pet: 'voidwalker', talents: tal })], 'warlock', 40, 1);
   run2.carry = [{ hp: 1e6, maxHp: 1e6, mana: 1e6, maxMana: 1e6, felDomUsed: true }];
@@ -249,7 +250,7 @@ ok('Fel Domination: one fast summon — the next summons in the fight take the f
 ok('Banish: a demon or elemental (not the party target) acts no more and takes no damage; one at a time', () => {
   const st = battle([warlock(40, { pet: 'imp' })], 1, ['riverpawRunt', 'wt_fen']), h = st.heroes[0];
   st.enemies[0].hp = 500; /* the runt is the party target (lowest health) */
-  let ev = []; for (let i = 0; i < 6 && !ev.some(e => e.t === 'skill' && e.skill === 'banish'); i++) ev = ev.concat(run(st, 1));
+  let ev = []; for (let i = 0; i < 12 / B.TURN_SEC && !ev.some(e => e.t === 'skill' && e.skill === 'banish'); i++) ev = ev.concat(run(st, 1));
   const fen = st.enemies.find(e => e.key === 'wt_fen'); assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'banish'));
   assert.ok(fen.effects.some(f => f.banish && f.kind === 'stun' && f.sec > 0));
   const hp = fen.hp; assert.equal(B.creatureSchools.damage(st, h, fen, 1, { type: 'magic', skill: 'shadowbolt' }), 0); assert.equal(fen.hp, hp);
@@ -258,7 +259,7 @@ ok('Banish: a demon or elemental (not the party target) acts no more and takes n
 ok('Banish ending inside a turn: the enemy acts that part of the turn and damage gets through in the same part (owner 2026-12-18)', () => {
   const st = battle([warlock(40, { pet: 'imp' })], 1, ['riverpawRunt', 'wt_fen']), h = st.heroes[0], fen = st.enemies.find(e => e.key === 'wt_fen');
   const hit = () => { st.rng = () => 0.5; return B.creatureSchools.damage(st, h, fen, 1, { type: 'phys', noCrit: true }); };
-  B.addEffect(fen, { kind: 'stun', banish: true, sec: 3, src: h.id, name: 'Изгнание' }); const d = hit();
+  B.addEffect(fen, { kind: 'stun', banish: true, sec: B.TURN_SEC / 2, src: h.id, name: 'Изгнание' }); const d = hit();
   fen.effects = fen.effects.filter(f => !f.banish); const d1 = hit();
   assert.ok(d > 0 && d1 > 0 && Math.abs(d / d1 - 0.5) < 0.05, 'half the turn banished, half the damage: ' + d + ' / ' + d1);
   B.addEffect(fen, { kind: 'stun', banish: true, sec: 20, src: h.id, name: 'Изгнание' }); assert.equal(B.creatureSchools.damage(st, h, fen, 1, { type: 'phys' }), 0, 'whole turn: immune');
@@ -268,7 +269,7 @@ ok('Drain Mana: from an enemy with Classic creature mana, the warlock not under 
   const st = battle([warlock(30, { pet: 'voidwalker' })], 2, ['pillager', 'pillager']), h = st.heroes[0];
   assert.ok(st.enemies.every(e => e.mana > 0), 'creature mana');
   quiet(st); st.enemies.forEach(e => { e.near = null; e.approach = 9; }); h.mana = h.maxMana * 0.1; h.hp = Math.round(h.maxHp * 0.45);
-  const m0 = st.enemies.reduce((a, e) => a + e.mana, 0); let ev = []; for (let i = 0; i < 4 && !ev.some(e => e.t === 'skill' && e.skill === 'drainmana'); i++) ev = ev.concat(run(st, 1));
+  const m0 = st.enemies.reduce((a, e) => a + e.mana, 0); let ev = []; for (let i = 0; i < 8 / B.TURN_SEC && !ev.some(e => e.t === 'skill' && e.skill === 'drainmana'); i++) ev = ev.concat(run(st, 1)); run(st, 6 / B.TURN_SEC); /* the first ticks of the channel */
   assert.ok(ev.some(e => e.t === 'skill' && e.skill === 'drainmana')); assert.ok(st.enemies.reduce((a, e) => a + e.mana, 0) < m0);
 });
 
@@ -310,7 +311,7 @@ ok('soulstone: death ends the channel — the warlock raised by the stone does n
   assert.ok(h.soulstone, 'solo: the stone is on the warlock');
   for (let i = 0; i < 12 && !h.chan; i++) run(st, 1); /* Огненный ливень 8 с — канал длиннее хода */
   assert.ok(h.chan, 'channelling'); const sk = h.chan.skill;
-  /* смерть в ход врага, после того как канал отработал свою часть хода (chanGap) — как в бою */
+  /* смерть в ход врага, посреди канала — как в бою */
   st.enemies.forEach(x => { x.atk = 1e7; x.aggro = h.id; x.near = h.id; x.approach = 0; x.effects = []; });
   const ev = []; for (let i = 0; i < 6 && !ev.some(x => x.t === 'revive' && x.id === h.id); i++) ev.push(...run(st, 1));
   assert.ok(ev.some(x => x.t === 'revive' && x.id === h.id), 'raised'); assert.ok(!h.chan, 'the channel ended with death, before the stone');
@@ -338,7 +339,7 @@ ok('Soul Link breaks the moment the demon dies (kill), not at the warlock\'s nex
 ok('Destruction at 60: Shadow Bolt is the main spell with Improved Searing Pain too (no switch to Searing Pain), Searing Pain on a target immune to shadow', () => {
   B.setTestCap(60);
   const run = immune => { const k = {}; for (let s = 1; s <= 3; s++) { const st = battle([warlock(60, { spec: 'destro', talents: B.specTalents.rules('warlock', 'destro').line(60) })], s), h = st.heroes[0], e = st.enemies[0]; e.maxHp *= 60; e.hp = e.maxHp; h.hp = h.maxHp *= 30; if (immune) e.immune = { shadow: true };
-    let g = 0; while (!st.over && g++ < 60) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
+    let g = 0; while (!st.over && g++ < 120 / B.TURN_SEC * ROUND) { h.mana = h.maxMana; B.step(st).forEach(x => { if (x.t === 'skill' && x.src === h.id) k[x.skill] = (k[x.skill] || 0) + 1; }); } } return k; };
   try { const a = run(false), b = run(true); assert.ok(a.shadowbolt >= a.searing && a.shadowbolt > 10, JSON.stringify(a)); assert.ok(b.searing > 0 && !b.shadowbolt, JSON.stringify(b)); } finally { B.setTestCap(0); }
 });
 

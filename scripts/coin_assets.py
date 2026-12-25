@@ -1,7 +1,7 @@
 """Prepare embedded WoW coins without GitHub REST API requests.
 
-Prefer source PNGs in src/coin-assets, then a verified build cache.
-Until source PNGs are vendored, clean builds fetch pinned raw files.
+The source PNGs are in src/coin-assets (the pinned files, checked by their Git
+SHA). Without them: a verified build cache, then the pinned raw files.
 The generated game contains data URIs and does not fetch these images.
 Artwork originates from World of Warcraft; the mirror is not a license grant.
 """

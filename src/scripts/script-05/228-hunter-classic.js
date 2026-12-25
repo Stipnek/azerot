@@ -176,7 +176,6 @@
   function hunterRevive(st, h, pet) {
     const T = h.wt || {}, r = hunterRank(h, 'revivepet');
     if (!use(st, h, 'revivepet')) return false;
-    if (T.imprevive) { const cut = 3 * T.imprevive; h.clock -= Math.min(cut, h.clock); }
     pet.hp = Math.max(1, Math.round(pet.maxHp * (r.health + 15 * (T.imprevive || 0)) / 100)); pet.dead = false; pet.effects = []; pet.cd = {};
     st.enemies.forEach(function (e) { if (e.threat) delete e.threat[pet.id]; });
     emit(st, { t: 'revive', id: pet.id }); log(st, h.name + ': «' + SKILLS.revivepet.name + '» — ' + pet.name + ' снова в бою', 'good');
@@ -191,7 +190,7 @@
     const T = h.wt || {}, t = focusEnemy(st), pet = hunterPet(st, h), petUp = pet && pet.hp > 0;
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s] || !weaponReady(h, s)) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s) || !weaponReady(h, s)) return false;
       if (!h.classic.ranged && HUNTER_CLASSIC.needRanged.indexOf(s) !== -1) return false; /* Classic: «Requires Ranged Weapon» у выстрелов и укусов */
       const c = hunterManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
@@ -240,9 +239,9 @@
       e.threat[h.id] = Math.max(0, (e.threat[h.id] || 0) + r.threat); refreshAggro(st, e); emit(st, { t: 'eskill', src: h.id, id: 'disengage', name: SKILLS.disengage.name, icon: SKILLS.disengage.icon }); return;
     }
     /* Отход стреляющего охотника от врага вплотную (обычного, не босса): Подрезать крылья (вплотную), Дезориентирующий выстрел, Шокирующий выстрел. */
-    /* Шокирующий выстрел по врагу, который идёт к охотнику: замедление продлевает подход на ход (модель дистанции, 160) — как в Classic, где
+    /* Шокирующий выстрел по врагу, который идёт к охотнику: замедление растягивает подход (модель дистанции, 160) — как в Classic, где
        охотник встречает бегущего врага выстрелами. */
-    const coming = h.classic.shoots ? foes.filter(function (e) { return e.aggro === h.id && e.near !== h.id && APPROACH.skipAi.indexOf(e.ai) === -1 && !e.boss && !(e.approach > 0 && e.approachSlowed) && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* агро на охотнике, а враг не вплотную — следующим ходом он идёт к охотнику (enemyApproach, 160) */
+    const coming = h.classic.shoots ? foes.filter(function (e) { return e.aggro === h.id && e.near !== h.id && APPROACH.skipAi.indexOf(e.ai) === -1 && !e.boss && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null; /* агро на охотнике, а враг не вплотную — следующим ходом он идёт к охотнику (enemyApproach, 160) */
     if (coming && sk('steady')) { const r = R('steady'); use(st, h, 'steady'); if (move(coming, 'steady', r.secs) && T.impconcussive && st.rnd() < 0.04 * T.impconcussive) addEffect(coming, { kind: 'stun', sec: stunSecs(coming, 3, 'trigger'), src: h.id, name: 'Улучшенный контузящий выстрел', icon: SKILLS.steady.icon }); return; }
     const kite = h.classic.shoots ? close.filter(function (e) { return !e.boss && !heldByHeroes(e); }).sort(function (a, b) { return b.atk - a.atk; })[0] : null;
     if (kite) {
@@ -276,7 +275,7 @@
       addEffect(t, { kind: 'hmark', rap: Math.round(r.rap * (1 + 0.03 * (T.impmark || 0))), sec: r.secs, src: h.id, name: SKILLS.huntersmark.name, icon: SKILLS.huntersmark.icon }); emit(st, { t: 'debuff', tgt: t.id }); return;
     }
     /* Укус змеи: мультидот (dotTarget), не на почти мёртвую цель. */
-    const sting = sk('serpent') ? dotTarget(st, h, SKILLS.serpent.name, 3) : null;
+    const sting = sk('serpent') ? dotTarget(st, h, SKILLS.serpent.name, 3 * ROUND_TURNS) : null;
     if (sting && pct(sting) > 0.25) {
       const r = R('serpent') || CLASSIC.spellRank(CLASSIC_SPELLS.serpent.ranks, h.level); use(st, h, 'serpent'); if (!skillLands(st, h, sting, 'phys', 'serpent')) return;
       addEffect(sting, { kind: 'dot', mult: 1, sec: r.dur, dur: r.dur, src: h.id, skill: 'serpent', name: SKILLS.serpent.name, icon: SKILLS.serpent.icon }); emit(st, { t: 'debuff', tgt: sting.id }); return;
@@ -299,7 +298,7 @@
     if (sk('aimed') && (t.boss || pct(t) > 0.3)) { use(st, h, 'aimed'); shot('aimed', t); return; }
     if (sk('arcshot')) { use(st, h, 'arcshot'); shot('arcshot', t, 1.2, { type: 'magic' }); if (T.imparcane) cdCut(h, 'arcshot', 0.2 * T.imparcane); return; }
   }
-  /* Узы духа (талант): охотник и питомец — 2% здоровья за 10 с; в ход — 1,2% (6 с). */
+  /* Узы духа (талант): охотник и питомец — 2% здоровья за 10 с; в ход — 0,4% (2 с). */
   function hunterSpiritBond(st, u) {
     const h = u.pet ? byId(st, u.owner) : u; if (!h || h.cls !== 'hunter' || !(h.wt && h.wt.spiritbond)) return;
     const pet = hunterPet(st, h); if (!pet || pet.hp <= 0) return;

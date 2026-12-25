@@ -33,7 +33,7 @@ TAB = """()=>{const r=document.getElementById('result'),st=window.__sumSt,u=id=>
       stat:Math.round(u(m.dataset.bd).stats[k]||0),badge:!!m.querySelector('.az-badge, img'),
       parts:[...bd.querySelectorAll('.brow')].map(b=>({ic:!!b.querySelector('.az-sum-ic img, .az-sum-ic .az-card-emo'),v:+((b.querySelector('i')||{}).textContent||'0').split(' ')[0],n:(b.querySelector('em')||{}).textContent||''})),
       uses:[...bd.querySelectorAll('.az-sum-use')].map(x=>!!x.querySelector('img'))}})}}"""
-DEATHS = """()=>{const st=window.__sumSt;return {dead:st.heroes.filter(h=>h.hp<=0&&!h.dummy).length,actions:st.actions,result:st.result,
+DEATHS = """()=>{const st=window.__sumSt;return {dead:st.heroes.filter(h=>h.hp<=0&&!h.dummy).length,sec:st.sec,result:st.result,
   rows:[...document.querySelectorAll('#result .az-sum-deaths li')].map(li=>({first:li.classList.contains('first'),badge:!!li.querySelector('.az-sum-dead .az-badge'),
   ic:!!li.querySelector('.az-sum-ic img, .az-sum-ic .az-card-emo'),txt:li.innerText}))}}"""
 video = bool(os.environ.get('SUMMARY_VIDEO'))
@@ -63,7 +63,7 @@ try:
             assert len(d['rows']) == d['dead'], ('every fallen hero is listed', d)
             for i, r in enumerate(d['rows']):
                 assert r['first'] == (i == 0) and r['badge'] and r['ic'], ('death row', r)
-                turn = int(re.search(r'ход (\d+)', r['txt']).group(1)); assert 1 <= turn <= d['actions'], r
+                at = re.search(r'(?:(\d+) мин ?)?(?:(\d+) с)?$', r['txt'].strip()); secs = int(at.group(1) or 0) * 60 + int(at.group(2) or 0); assert 0 < secs <= d['sec'] + 6, (r, d['sec'])
             pg.screenshot(path=str(out / (name + '-summary.png')))
             assert pg.locator('.res-sum').evaluate('d=>d.open') == (d['result'] != 'win'), 'the bars are open after a defeat, one tap away after a victory'
             if d['result'] == 'win':

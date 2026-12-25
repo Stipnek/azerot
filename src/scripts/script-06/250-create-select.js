@@ -41,7 +41,7 @@
     clearTimeout(crGalleryTimer); crGalleryTimer = null; crGalleryEpoch++;
   }
   function crAbilityCard(d, type, cooldown) {
-    return '<article class="creator-ability"><div class="creator-ability-icon">' + wowIcon(d) + '</div><div><small>' + type + '</small><h3>' + esc(d.name) + '</h3><p>' + esc(d.text) + '</p>' + (cooldown ? '<span class="creator-cd">Восстановление: ' + cooldown + ' ходов</span>' : '') + '</div></article>';
+    return '<article class="creator-ability"><div class="creator-ability-icon">' + wowIcon(d) + '</div><div><small>' + type + '</small><h3>' + esc(d.name) + '</h3><p>' + esc(d.text) + '</p>' + (cooldown ? '<span class="creator-cd">Восстановление: ' + secTxt(cooldown * B.ROUND_SEC) + '</span>' : '') + '</div></article>';
   }
   function startCrGallery(race, cls, hostId) {
     const host = $(hostId || 'cr-stage'), epoch = crGalleryEpoch, keys = cls ? AZ_ASSET_REGISTRY.raceClassGallery[race+':'+cls] || [] : AZ_ASSET_REGISTRY.creationGalleryByRace[race] || [];
@@ -130,7 +130,7 @@ function skillinfoKit(cls,spec,q){
   let tal=[];try{const r=B.specTalents.rules(cls,spec);if(r)tal=r.slots(60,{}).map(function(x){return one(x.id,x.unlockLevel,true);});}catch(_){}
   const seen={};return {base:base.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);}),talents:tal.filter(function(x){return x&&!seen[x.id]&&(seen[x.id]=1);})};
 }
-function skillinfoAbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability ui-card" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+a.cd+' ходов':'')+'</small></span></button>';}).join('')+'</div><p class="skillinfo-hint">Наведи, выбери клавиатурой или нажми на способность для пояснения её эффекта в автобатлере.</p>';}
+function skillinfoAbilityRow(race,er){const arr=[{type:'Пассивная',data:er.passive,cd:0},{type:'Активная',data:B.SKILLS[er.active],cd:B.SKILLS[er.active].cd}];return '<div class="skillinfo-abilities" role="group" aria-label="Расовые способности">'+arr.map(function(a,i){return '<button type="button" class="skillinfo-ability ui-card" data-skillinfo-kind="ability" data-skillinfo-race="'+race+'" data-skillinfo-index="'+i+'"><span aria-hidden="true">'+wowIcon(a.data)+'</span><span>'+esc(a.data.name)+'<small>'+a.type+(a.cd?' · '+secTxt(a.cd*B.ROUND_SEC):'')+'</small></span></button>';}).join('')+'</div><p class="skillinfo-hint">Наведи, выбери клавиатурой или нажми на способность для пояснения её эффекта в автобатлере.</p>';}
 
 function renderCreate() {
 /*FACTION_CONTEXT*/Promise.resolve().then(function(){try{const c={race:CR.race,cls:CR.cls,step:CR.step};window.__factionInitialContext=c;window.dispatchEvent(new CustomEvent('faction-context',{detail:c}));}catch(e){console.warn('factionpick context',e);}});

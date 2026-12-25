@@ -1,6 +1,6 @@
 {
   "engineSource": "src/scripts/script-05/ (parts glued in name order)",
   "scenarios": 300,
-  "sha256": "cd278338e977f752e65ac645d73a4944b082ea492c064b4004570d918d2f34f3",
-  "note": "Regenerated 2026-12-25 (Deadmines by VMaNGOS: VanCleef starts with two Defias Blackguards, health and damage of 1.12; docs/evidence/deadmines-2026-12-25/README.md). Only the 100 rows of vancleef changed, the other 200 are the same."
+  "sha256": "f71d404ddf5c03691ee5f568d9c5ada8f151a41ccfc09acbf3ae1f3496502eb5",
+  "note": "Regenerated 2026-12-25 (live battle: steps of 0.5 s, the run to a ranged hero in yards; docs/evidence/live-battle-2026-12-25/README.md). 300 of 300 rows changed. Again for the Deadmines by VMaNGOS (VanCleef starts with two Defias Blackguards, health and damage of 1.12; docs/evidence/deadmines-2026-12-25/README.md): only the 100 rows of vancleef changed."
 }

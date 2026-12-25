@@ -58,7 +58,7 @@ ok('auras: the spec aura works by itself, like a warrior stance (owner 2026-12-0
 ok('resistance auras: one per spec (Holy Shadow 52, Retribution Frost 55, Protection Fire 58), first turn of every fight like a shout, no stacking, gone with the paladin', () => {
   const RA = ['shadowaura', 'frostaura', 'fireaura'];
   const run = party => { const st = battle(party); st.enemies.forEach(e => { e.hp = e.maxHp = 1e6; }); /* the fight outlasts every paladin's first turn */ let g = 0; const cast = []; const pals = st.heroes.filter(h => h.cls === 'paladin');
-    while (!st.over && g++ < 40 && !pals.every(h => h.blessDone)) { B.step(st); st.events.forEach(e => { if (e.t === 'skill' && RA.includes(e.skill)) cast.push(e.skill); }); st.events.length = 0; } return { st, cast }; };
+    while (!st.over && g++ < 80 / B.TURN_SEC && !pals.every(h => h.blessDone)) { B.step(st); st.events.forEach(e => { if (e.t === 'skill' && RA.includes(e.skill)) cast.push(e.skill); }); st.events.length = 0; } return { st, cast }; };
   withCap(() => {
     assert.deepEqual(plain(run([{ cls: 'paladin', spec: 'holy', level: 51, main: true }]).cast), [], 'not before 52');
     const ref = battle([{ cls: 'mage', spec: 'fire', level: 52, main: true }, { cls: 'warrior', spec: 'arms', level: 52 }]).heroes[1];
@@ -118,7 +118,7 @@ ok('seal: put on before the pull, so the first weapon swing already procs it', (
 ok('Exorcism, Turn Undead, Holy Wrath: only against undead and demons', () => {
   B.ENCOUNTERS.__pal_u = { name: 'u', place: 'u', type: 'group', size: 3, level: 25, enemies: ['skeletalHorror', 'skeletalHorror', 'skeletalHorror'] };
   B.ENCOUNTERS.__pal_h = { name: 'h', place: 'h', type: 'group', size: 3, level: 25, enemies: ['koboldVermin', 'koboldVermin', 'koboldVermin'] };
-  const count = (enc, ids) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle([{ cls: 'paladin', spec: 'ret', level: 25, main: true }, { cls: 'warrior', spec: 'prot', level: 25 }, { cls: 'priest', spec: 'holy', level: 25 }], enc, s); let g = 0; while (!st.over && g++ < 3000) { B.step(st); st.events.forEach(e => { if (e.t === 'skill' && e.src === st.heroes[0].id && ids.includes(e.skill)) c[e.skill] = (c[e.skill] || 0) + 1; }); st.events.length = 0; } } return c; };
+  const count = (enc, ids) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle([{ cls: 'paladin', spec: 'ret', level: 25, main: true }, { cls: 'warrior', spec: 'prot', level: 25 }, { cls: 'priest', spec: 'holy', level: 25 }], enc, s); let g = 0; while (!st.over && g++ < 6000 / B.TURN_SEC) { B.step(st); st.events.forEach(e => { if (e.t === 'skill' && e.src === st.heroes[0].id && ids.includes(e.skill)) c[e.skill] = (c[e.skill] || 0) + 1; }); st.events.length = 0; } } return c; };
   try {
     const u = count('__pal_u', ['exorcism', 'turnundead']), h = count('__pal_h', ['exorcism', 'turnundead']);
     assert.ok(u.exorcism > 0, 'Exorcism against skeletons: ' + JSON.stringify(u));
@@ -132,7 +132,7 @@ ok('Purify removes an enemy poison from an ally (synthetic poison, step 5 brings
   const w = st.heroes[1], foe = st.enemies[0];
   w.effects.push({ kind: 'dot', poison: true, mult: 0.1, turns: 5, src: foe.id, name: 'Синтетический яд', icon: '☠' });
   let removed = false, g = 0;
-  while (!st.over && g++ < 40 && !removed) { B.step(st); removed = st.events.some(e => e.t === 'skill' && e.skill === 'purify' && e.src === st.heroes[0].id); st.events.length = 0; }
+  while (!st.over && g++ < 80 / B.TURN_SEC && !removed) { B.step(st); removed = st.events.some(e => e.t === 'skill' && e.skill === 'purify' && e.src === st.heroes[0].id); st.events.length = 0; }
   assert.ok(removed, 'Purify cast'); assert.ok(!w.effects.some(f => f.poison), 'poison gone');
 });
 
@@ -175,7 +175,7 @@ ok('Might adds attack power, Wisdom mana per 5 s, Kings 10% of every attribute; 
     const [p, w, m] = st.heroes, P = PC, snap = h => ({ hp: h.maxHp, mana: h.maxMana, ap: h.classic.ap, crit: h.crit, armor: h.armorValue, str: h.classic.stats.str, wis: h.palWisdom || 0 });
     const w0 = snap(w), m0 = snap(m);
     P.bless(st, p, w, 'bmight'); assert.equal(w.classic.ap, w0.ap + 85, 'Might rank 4 (32): +85 attack power'); assert.equal(w.maxHp, w0.hp);
-    P.bless(st, p, m, 'bwisdom'); assert.ok(Math.abs(m.palWisdom - 20 * 6 / 5 * m.manaUnit) < 1e-9, 'Wisdom rank 3 (34): 20 mana per 5 s');
+    P.bless(st, p, m, 'bwisdom'); assert.ok(Math.abs(m.palWisdom - 20 * B.classic.TURN_SECONDS / 5 * m.manaUnit) < 1e-9, 'Wisdom rank 3 (34): 20 mana per 5 s');
     P.bless(st, p, w, 'bkings'); assert.ok(Math.abs(w.classic.stats.str - w0.str * 1.1) < 1e-9); assert.ok(w.maxHp > w0.hp && w.crit > w0.crit);
     for (const h of [w, m]) for (const f of h.effects.filter(x => x.kind === 'bless')) P.unbless(h, f);
     const w1 = snap(w), m1 = snap(m); for (const k of Object.keys(w0)) { assert.ok(Math.abs(w1[k] - w0[k]) <= 1e-6, 'warrior ' + k + ' back'); assert.ok(Math.abs((m1[k] || 0) - (m0[k] || 0)) <= 1e-6, 'mage ' + k + ' back'); }
@@ -195,7 +195,7 @@ ok('Sanctuary takes 10 off every hit, Sacrifice moves 45 of a hit to the paladin
 ok('Blessing of Protection: a hurt ally under melee blows gets it', () => {
   B.ENCOUNTERS.__bp = { name: 'b', place: 'b', type: 'group', size: 3, level: 25, enemies: ['skeletalHorror', 'skeletalHorror'] }; let k = 0;
   for (let s = 0; s < 6; s++) { const st = battle([{ cls: 'paladin', spec: 'ret', level: 25, main: true, outfit: 1 }, { cls: 'mage', spec: 'fire', level: 25, outfit: 1 }], '__bp', s + 1), m = st.heroes[1]; let g = 0;
-    while (!st.over && g++ < 60) { if (m.hp > 0) m.hp = Math.round(m.maxHp * 0.25); st.enemies.forEach(e => { e.hp = e.maxHp; e.aggro = m.id; }); B.step(st); k += st.events.filter(e => e.t === 'skill' && e.skill === 'bprot').length; st.events.length = 0; } }
+    while (!st.over && g++ < 120 / B.TURN_SEC) { if (m.hp > 0) m.hp = Math.round(m.maxHp * 0.25); st.enemies.forEach(e => { e.hp = e.maxHp; e.aggro = m.id; }); B.step(st); k += st.events.filter(e => e.t === 'skill' && e.skill === 'bprot').length; st.events.length = 0; } }
   assert.ok(k > 0, 'cast ' + k);
 });
 

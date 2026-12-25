@@ -1,6 +1,6 @@
   /* SLICE1_SUMMARY_BEGIN: шаг 3, сектор 6 (В96) — итоги боя: игрок видит, почему выиграл или проиграл. Из событий боя, по каждому герою
      и питомцу: урон, лечение и полученный урон по умениям (источникам) с числом применений; умения без урона и лечения — иконками ×N;
-     гибели по порядку — кто, от чего (иконка умения врага), сколько, на каком ходу. Суммы совпадают с h.stats. Только показ. */
+     гибели по порядку — кто, от чего (иконка умения врага), сколько, на какой секунде боя. Суммы совпадают с h.stats. Только показ. */
   [['bd-attack', 'Атака', 'ability_meleedamage'], ['bd-dmg', 'Урон', 'inv_sword_04'], ['bd-heal', 'Лечение', 'spell_holy_heal'], ['bd-taken', 'Получено', 'inv_shield_06'],
    ['bd-dot', 'Урон со временем', 'spell_shadow_curse'], ['bd-hot', 'Лечение со временем', 'spell_nature_rejuvenation'], ['bd-other', 'Прочее', 'inv_misc_gear_01']].forEach(function (a) {
     if (!AZ_ASSET_REGISTRY.assets['effect:' + a[0]]) AZ_ASSET_REGISTRY.assets['effect:' + a[0]] = { name: a[1], icon: a[2], url: 'https://wow.zamimg.com/images/wow/icons/large/' + a[2] + '.jpg', category: 'passive', verified: false };
@@ -30,7 +30,7 @@
       else if ((e.t === 'dmg' || e.t === 'heal') && e.amt > 0) {
         const src = B.byId(st, e.src), tgt = B.byId(st, e.tgt), kind = e.t, per = e.dot || e.hot;
         let name, icon;
-        if (e.chan && B.SKILLS[e.chan]) { name = B.SKILLS[e.chan].name; icon = wowIcon(B.SKILLS[e.chan]) || bdIcon('bd-other', name); } /* тик канала (130), в том числе в чужой ход */
+        if (e.chan && B.SKILLS[e.chan]) { name = B.SKILLS[e.chan].name; icon = wowIcon(B.SKILLS[e.chan]) || bdIcon('bd-other', name); } /* тик канала (130) */
         else if (per && !e.fx && e.src === cur && skd) { name = skd.name; icon = skd.icon; } /* первый тик «Обновления» идёт вместе с умением */
         else if (per) { name = e.fx || (kind === 'dmg' ? 'Урон со временем' : 'Лечение со временем'); icon = bdFx(name, kind === 'dmg' ? 'bd-dot' : 'bd-hot'); }
         else if (e.src === cur && skd) { name = skd.name; icon = skd.icon; }
@@ -45,7 +45,7 @@
       }
       else if (e.t === 'death') {
         const u = B.byId(st, e.id);
-        if (u && u.side === 'hero' && !u.dummy && !bdDeaths.some(function (d) { return d.id === e.id; })) bdDeaths.push(Object.assign({ id: e.id, turn: st.actions }, bdLast[e.id] || {}));
+        if (u && u.side === 'hero' && !u.dummy && !bdDeaths.some(function (d) { return d.id === e.id; })) bdDeaths.push(Object.assign({ id: e.id, at: Math.round(e.at || 0) }, bdLast[e.id] || {}));
       }
     });
   }
@@ -75,7 +75,7 @@
       const u = B.byId(st, d.id); if (!u) return '';
       return '<li' + (i === 0 ? ' class="first"' : '') + '><span class="az-sum-dead">' + bdFace(u) + '</span><b>' + bdFirst(u) + '</b><span class="az-sum-arrow" aria-label="от">←</span>' +
         (d.icon ? '<b class="az-sum-ic">' + d.icon + '</b><span class="az-sum-by">' + esc(d.nm || '') + '<small>' + esc(d.by || '') + (d.amt ? ' · ' + Math.round(d.amt) : '') + '</small></span>' : '<span class="az-sum-by">—</span>') +
-        '<span class="az-sum-turn">ход ' + d.turn + '</span></li>';
+        '<span class="az-sum-turn">' + secTxt(d.at) + '</span></li>';
     }).join('') + '</ol>';
   }
   function bdMeterHtml() {

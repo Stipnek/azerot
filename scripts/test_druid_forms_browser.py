@@ -8,7 +8,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
+URL = 'http://127.0.0.1:%d/combined.html?testspeed=16' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/druid-forms'); out.mkdir(parents=True, exist_ok=True)
 coll = {'g1': {'cls': 'warrior', 'n': 'Вариан', 'sp': 'prot', 'br': 2, 'r': 2, 'k': 1, 'race': 'human', 't': 1},
@@ -38,14 +38,15 @@ try:
         for name, level, party, alt, bars in CASES:
             c = b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2); pg = c.new_page(); errors = []
             pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
+            struck = None
             fight(pg, hero({'direbear': 'bear', 'moonkin': 'balance'}.get(name, name), level, party), 'tank', 0)
             pg.wait_for_timeout(500); pg.screenshot(path=str(out / (name + '-start.png')))
             if name == 'cat':
                 pg.wait_for_function('()=>document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(150); pg.screenshot(path=str(out / 'cat-walk.png'))
-                pg.wait_for_function('()=>__hit()', timeout=30000, polling=30); pg.screenshot(path=str(out / 'cat-strike.png'))
+                pg.wait_for_function('()=>__hit()', timeout=30000, polling=30); struck = pg.evaluate('()=>__df.length'); pg.screenshot(path=str(out / 'cat-strike.png'))
                 pg.wait_for_function('()=>!document.querySelector(".tok[data-behind]")', timeout=60000); pg.wait_for_timeout(600)
             else: pg.wait_for_timeout(4000); pg.screenshot(path=str(out / (name + '-fight.png')))
-            r = pg.evaluate('()=>({df:__df,sl:__sl})'); df = r['df']
+            r = pg.evaluate('()=>({df:__df,sl:__sl})'); df = r['df'][:struck]  # the cat: up to the strike — later in the fight she may leave the form to heal
             assert all(x['alt'] == alt for x in df), (name, {x['alt'] for x in df}); assert df[-1]['bars'] == bars, df[-1]
             if name == 'cat': assert df[5]['hid'] and not df[-1]['hid'] and any(x['foe'] for x in df) and r['sl'] > 0, 'Prowl, behind the enemy, slash'
             else: assert not any(x['hid'] or x['foe'] for x in df), name

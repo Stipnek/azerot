@@ -25,7 +25,7 @@ ok('Cure Disease removes an enemy disease from an ally; Abolish Disease (32) als
   assert.ok(skillsOf(st, p.id, 30).includes('curedisease')); assert.ok(!w.effects.some(f => f.disease));
   const s2 = battle(party(32), 32, ['looter'], 3), w2 = s2.heroes[0], p2 = s2.heroes[1]; s2.enemies[0].maxHp = s2.enemies[0].hp = 1e6;
   w2.effects.push({ kind: 'dot', disease: true, mult: 0.01, turns: 99, src: s2.enemies[0].id, name: 'Чума' });
-  let g = 0, used = false; while (!used && g++ < 60) for (const x of B.step(s2)) if (x.t === 'skill' && x.src === p2.id && x.skill === 'abolishdisease') used = true;
+  let g = 0, used = false; while (!used && g++ < 120 / B.TURN_SEC) for (const x of B.step(s2)) if (x.t === 'skill' && x.src === p2.id && x.skill === 'abolishdisease') used = true;
   assert.ok(used && !w2.effects.some(f => f.disease)); assert.ok(w2.effects.some(f => f.kind === 'abolish'));
   B.addEffect(w2, { kind: 'dot', disease: true, mult: 0.01, turns: 9, src: s2.enemies[0].id, name: 'Чума-2' });
   assert.ok(!w2.effects.some(f => f.disease), 'a new disease does not stick under Abolish Disease');
@@ -60,7 +60,7 @@ ok('Shackle Undead (20): a second undead (not a boss, not the focus) skips turns
    frequent; Greater Heal takes the big wounds, urgent or not. */
 ok('Greater Heal (40): under heavy hits it takes the big wounds — more often than Flash Heal; not before 40', () => {
   const count = (lv) => { const c = {}; for (let s = 1; s <= 6; s++) { const st = battle(party(lv), lv, ['starvingDireWolf', 'starvingDireWolf', 'starvingDireWolf'], s), p = st.heroes[1];
-    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 3; /* the wolves act by Classic since Duskwood went Classic (2026-12-22): a white swing every attack time, no old burst skills — three wolves ×3 make the heavy, spread hits; ×5 two wolves gave Flash Heal the edge (urgent wounds) */ }); let g = 0; while (!st.over && g++ < 300) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
+    st.enemies.forEach(e => { e.maxHp = e.hp = e.maxHp * 6; e.atk *= 5; /* the wolves act by Classic since Duskwood went Classic (2026-12-22): a white swing every attack time, no old burst skills — three wolves ×5 make the heavy, spread hits (×3 until the short turns of 2026-12-25: the priest now answers a wound every 2 s, not every 6 s, and it stays smaller); ×5 two wolves gave Flash Heal the edge (urgent wounds) */ }); let g = 0; while (!st.over && g++ < 600 / B.TURN_SEC) for (const x of B.step(st)) if (x.src === p.id && x.t === 'skill') c[x.skill] = (c[x.skill] || 0) + 1; } return c; };
   const a = count(40), b = count(39);
   assert.ok((a.greatheal || 0) >= 5 && a.greatheal > (a.flashheal || 0), JSON.stringify(a)); assert.equal(b.greatheal || 0, 0);
 });
@@ -70,7 +70,7 @@ ok('while a Shackle holds, no hero hits an area (Classic): mage, paladin, druid,
     for (let s = 1; s <= 4; s++) {
       const st = battle([{ cls, spec, level: 30 }, { cls: 'warrior', spec: 'prot', level: 30 }], 30, ['skeletalHorror', 'skeletalHorror', 'skeletalHorror'], s), h = st.heroes[0];
       st.enemies.forEach(e => { e.maxHp = e.hp = 1e6; }); const e = st.enemies[2];
-      let g = 0; while (!st.over && g++ < 120) { e.hp = e.maxHp; if (!e.effects.some(f => f.brk)) e.effects.push({ kind: 'stun', brk: true, shackle: true, turns: 99, src: 'hX', name: 'Сковывание нежити' }); for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && skills.includes(x.skill)) aoe++; }
+      let g = 0; while (!st.over && g++ < 240 / B.TURN_SEC) { e.hp = e.maxHp; if (!e.effects.some(f => f.brk)) e.effects.push({ kind: 'stun', brk: true, shackle: true, turns: 99, src: 'hX', name: 'Сковывание нежити' }); for (const x of B.step(st)) if (x.t === 'skill' && x.src === h.id && skills.includes(x.skill)) aoe++; }
     }
     assert.equal(aoe, 0, cls + ' ' + spec);
   }

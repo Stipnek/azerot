@@ -52,8 +52,8 @@
     if (u.effects && u.effects.some(function (f) { return f.kind === 'soulregen'; })) { m *= 2; cast = Math.max(cast, 0.5); } /* Улучшенное похищение души (18371: +100%, при чтении — 50%; 229) */
     const sac = u.cls === 'warlock' ? warlockSacrificeOf(u) : null, flat = (sac && sac.mana ? u.maxMana * sac.mana : 0) + (u.palWisdom || 0); /* Благословение мудрости паладина (227); */ /* Демоническое жертвоприношение охотника Скверны: % маны за ход (229) */
     if (u.spiritMana === undefined) return MANA_CFG.regen * m + flat;
-    const spent = u.manaMark !== undefined && u.mana < u.manaMark;
-    return u.spiritMana * m * (spent ? cast : 1) + flat;
+    const full = u.manaAgo === undefined ? 1 : Math.min(1, Math.max(0, (u.manaAgo - 5) / CLASSIC.TURN_SECONDS)); /* доля прошлого хода после пяти секунд без трат (manaAgo — use, 130) */
+    return u.spiritMana * m * (full + (1 - full) * cast) + flat;
   }
   function priestClassicSetup(st, opts) {
     st.heroes.forEach(function (h, i) {
@@ -92,7 +92,7 @@
      умениями Classic (165): лекарь лечит отряд, заклинатель бьёт заклинаниями, боец — оружием, белые удары на 25% реже. Отряд его не бьёт; враг,
      которого он задел, бьёт его, а не отряд (charmRival). Жрец отпускает контроль: через 4 своих хода (Classic: до 60 с), когда бить больше
      некого, жреца оглушили, у него меньше 35% ХП или лекарю надо срочно лечить. После контроля враг дерётся как прежде. */
-  const MIND_CONTROL = { turns: 4, selfPct: 0.35, urgent: 0.25, swingSlow: 0.25, hard: 1.5 };
+  const MIND_CONTROL = { turns: 4 * ROUND_TURNS, selfPct: 0.35, urgent: 0.25, swingSlow: 0.25, hard: 1.5 };
   function charmOf(u) { return u.side === 'enemy' && u.effects ? u.effects.find(function (f) { return f.kind === 'mc'; }) || null : null; }
   /* За кого существо сейчас: подконтрольный — за отряд. */
   function sideNow(u) { return charmOf(u) ? 'hero' : u.side; }
@@ -123,10 +123,10 @@
     h.mcHold = e.id; h.mcTurns = 0;
   }
   /* Тяжёлый ли бой (владелец 2026-12-23: контроль не должен затягивать лёгкий бой): сколько ходов отряду убивать врагов, делить на то, сколько
-     ходов врагам убивать отряд. От hard контроль спасает отряд, ниже — только тянет время (замеры — docs/evidence/battle-fixes-2026-12-23.md). */
+     ходов врагам убивать отряд (урон врага хранится за ход, героя — за круг в 6 с). От hard контроль спасает отряд, ниже — только тянет время (замеры — docs/evidence/battle-fixes-2026-12-23.md). */
   function fightHardness(st) {
     const hs = alive(st.heroes).filter(function (x) { return !x.dummy; }), foes = alive(st.enemies), sum = function (l, k) { return l.reduce(function (a, x) { return a + (x[k] || 0); }, 0); };
-    return sum(foes, 'hp') * sum(foes, 'atk') / Math.max(1, sum(hs, 'atk') * sum(hs, 'hp'));
+    return sum(foes, 'hp') * sum(foes, 'atk') * ROUND_TURNS / Math.max(1, sum(hs, 'atk') * sum(hs, 'hp'));
   }
   function mcRelease(st, h, why) {
     const e = h.mcHold ? byId(st, h.mcHold) : null; h.mcHold = null; h.mcTurns = 0;
@@ -163,13 +163,13 @@
   function worthDispel(f) { return !((f.kind === 'atkslow' || f.kind === 'slow') && effectSecs(f) && f.sec <= TURN_SEC); }
   /* Один ИИ на всех жрецов (Свет и Послушание — лекарь, Тьма и учебный набор — боец, который лечит себя сам). */
   function priestTurn(st, h) {
-    const foes = alive(st.enemies); if (!foes.length) return; if (!h.turnStep) h.prTurn = (h.prTurn || 0) + 1; /* счёт ходов, не действий (бюджет 6 с) */
+    const foes = alive(st.enemies); if (!foes.length) return; if (!h.turnStep) h.prTurn = (h.prTurn || 0) + 1; /* счёт ходов, не действий */
     const T = h.wt || {}, healer = !h.neutralTraining && h.role === 'heal', sf = !!h.shadowform;
     const t = focusEnemy(st), multi = foes.length >= 2, low = lowestAlly(st), allies = alive(st.heroes).filter(function (x) { return !x.dummy || healer; });
     const has = function (s) { return h.skills.indexOf(s) !== -1; };
     const holySpell = function (s) { return PRIEST_CLASSIC.holy.indexOf(s) !== -1; };
     const sk = function (s) {
-      if (!has(s) || h.cd[s]) return false;
+      if (!has(s) || h.cd[s] || castElse(h, s)) return false;
       if (sf && holySpell(s)) return false; /* Облик Тьмы: заклинания Света недоступны (Classic) */
       const c = priestManaCost(h, s);
       if (c && h.maxMana && h.mana < c) { h.oomHit = true; return false; }
@@ -267,12 +267,12 @@
     };
     /* Подлечивание не-лекарем в отряде (владелец 2026-12-05: «прист … видит, что кто-то проседает, накидывает на него хил»): союзник ниже 40% ХП —
        щит или лечение, не чаще раза в 2 хода; в одиночку жрец по-прежнему лечит только себя. */
-    if (!healer && others.length && !(h.offHealAt > h.prTurn - 2)) {
+    if (!healer && others.length && !(h.offHealAt > h.prTurn - 2 * ROUND_TURNS)) {
       const x = allies.filter(function (a) { return !a.pet && !a.dummy; }).sort(function (a, b) { return pct(a) - pct(b); })[0];
       if (x && pct(x) < OFF_HEAL.pct && (shieldOn(x) || bestHeal(x, true))) { h.offHealAt = h.prTurn; return finish(); }
     }
     /* Боец лечит себя прямым лечением только в крайнем случае (ниже 35% ХП, не чаще раза в 3 хода): иначе лечение меньше входящего урона и бой не кончается. */
-    if (!healer && pct(h) < 0.35 && !(h.selfHealAt > h.prTurn - 3) && bestHeal(h, true)) { h.selfHealAt = h.prTurn; return finish(); }
+    if (!healer && pct(h) < 0.35 && !(h.selfHealAt > h.prTurn - 3 * ROUND_TURNS) && bestHeal(h, true)) { h.selfHealAt = h.prTurn; return finish(); }
     if (!healer && attackers.length && pct(h) < 0.8 && sk('renew') && !hasEff(h, 'hot', h.id)) { go('renew'); hot(st, h, h, 'renew', h.healPow * PRIEST_CLASSIC.renew * (1 + 0.05 * (T.imprenew || 0)) * healMul('renew'), 3, classicRankOf(h, 'renew').dur); emit(st, { t: 'buff', tgt: h.id }); return finish(); }
     if (healer) {
       /* Владелец 2026-12-09/10: лечит, если по прогнозу до следующего хода жреца кто-то окажется ниже 50% ХП (healNeedy, 150);
@@ -297,7 +297,7 @@
     /* Контроль над разумом (владелец 2026-12-10: «может работать, если имеет смысл»): самый полезный гуманоид (charmWorth; не босс, не выше уровня жреца).
        Врагов двое — они дерутся между собой; больше — только если остальных держит отряд и на жреца никто не идёт (иначе третий бьёт жреца,
        лучше разбираться самому). ХП жреца от 50%, лекарю по прогнозу лечить некого. Один подконтрольный на отряд и только в тяжёлом бою (fightHardness). */
-    const mcC = foes.length >= 2 && foes.length <= 3 && !foes.some(function (e) { return hasEff(e, 'mc'); }) && fightHardness(st) >= MIND_CONTROL.hard && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e) && charmFoes(st, e).length > 0 /* остальные — овцы: драться подконтрольному не с кем */; }).sort(function (a, b) { return charmWorth(b) - charmWorth(a) || b.atk - a.atk; })[0] : null;
+    const mcC = foes.length >= 2 && foes.length <= 3 && !foes.some(function (e) { return hasEff(e, 'mc'); }) && (h.castReady === 'mindcontrol' || fightHardness(st) >= MIND_CONTROL.hard && pct(h) >= 0.5 && !(healer && healNeedy(st, h, allies).length)) ? foes.filter(function (e) { return !e.boss && creatureOf(e) === 'humanoid' && (e.level || 0) <= h.level && !hasEff(e, 'stun') && !heldOff(e) && charmFoes(st, e).length > 0 /* остальные — овцы: драться подконтрольному не с кем */; }).sort(function (a, b) { return charmWorth(b) - charmWorth(a) || b.atk - a.atk; })[0] : null;
     const mcT = mcC && (foes.length === 2 || foes.every(function (e) { return e === mcC || (e.aggro && e.aggro !== h.id); })) ? mcC : null;
     if (mcT && (!h.prep || h.prep.mc !== false) /* выключатель игрока */ && sk('mindcontrol')) { go('mindcontrol'); if (!lands('mindcontrol', mcT)) return finish(); charmStart(st, h, mcT); emit(st, { t: 'debuff', tgt: mcT.id }); log(st, h.name + ': «Контроль над разумом» — ' + mcT.name + ' дерётся за отряд', 'skill'); return finish(); }
     /* Сковывание нежити (20): вторая нежить (не босс, не цель отряда, без ДоТов героев — Х26, heroDotted 130) — до 3 ходов в оковах; урон их снимает,
@@ -312,7 +312,7 @@
     const holyFire = function () { if (!sk('holyfire') || myDot(t, SKILLS.holyfire.name)) return false; go('holyfire'); if (hit('holyfire', t, 2.0) > 0 && t.hp > 0) { const d = classicRankOf(h, 'holyfire').dur; addEffect(t, { kind: 'dot', mult: CLASSIC_SPELL_PARTS.holyfire.o, sec: d, dur: d, src: h.id, name: SKILLS.holyfire.name, icon: SKILLS.holyfire.icon, skill: 'holyfire' }); } return true; };
     const smite = function () { if (!sk('smiteh')) return false; go('smiteh'); hit('smiteh', t, 1.2); return true; };
     /* Лекарь бьёт Светом (Священный огонь, Кара) и вешает Слово Тьмы: Боль; Взрыв разума и Пытка разума — у бойца. */
-    /* Бюджет 6 с: лекарь успевает 2–3 заклинания урона за ход; как в Classic, он не бьёт цель живого танка, пока его угроза не ниже половины
+    /* Как в Classic: лекарь не бьёт цель живого танка, пока его угроза не ниже половины
        угрозы танка (иначе цель уходит на лекаря). */
     const tankUp = st.heroes.find(function (x) { return x.role === 'tank' && x.hp > 0 && !x.pet; });
     const th = function (x) { return (t.threat && t.threat[x.id]) || 0; };

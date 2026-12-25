@@ -108,7 +108,7 @@
     h.wantEnergy = 0;
     const form = druidFormSkill(h.beast, h.level), others = alive(st.heroes).filter(function (x) { return x !== h && !x.dummy && !x.pet; });
     const cost = function (s) { return h.skills.indexOf(s) === -1 ? Infinity : druidManaCost(h, s); };
-    if (!others.some(function (x) { return x.role === 'heal'; }) && !(h.offHealAt > h.drTurn - 2) && others.concat(h).some(function (x) { return pct(x) < OFF_HEAL.pct; }) && h.mana >= cost('htouch') + cost(form)) {
+    if (!others.some(function (x) { return x.role === 'heal'; }) && !(h.offHealAt > h.drTurn - 2 * ROUND_TURNS) && others.concat(h).some(function (x) { return pct(x) < OFF_HEAL.pct; }) && h.mana >= cost('htouch') + cost(form)) {
       const n = h.actCount || 0; druidTurn(st, h); if ((h.actCount || 0) !== n) return;
     }
     if (!h.form) { if (h.mana >= cost(form) && !h.cd[form]) { use(st, h, form); beastFormOn(st, h, form); emit(st, { t: 'buff', tgt: h.id }); log(st, h.name + ': «' + SKILLS[form].name + '»', 'skill'); } return; }
@@ -117,7 +117,7 @@
   /* Общее у двух обликов: проверка умения, удар с угрозой ранга, эффект на себя, Волшебный огонь (сила зверя). */
   function feralKit(st, h, foes, others) {
     const T = h.wt || {}, has = function (s) { return h.skills.indexOf(s) !== -1; }, R = function (s) { return druidRank(h, s); };
-    const K = { T: T, has: has, R: R, sk: function (s) { return has(s) && !h.cd[s] && canPayRage(h, s) && canPayEnergy(h, s); } };
+    const K = { T: T, has: has, R: R, sk: function (s) { return has(s) && !h.cd[s] && !castElse(h, s) && canPayRage(h, s) && canPayEnergy(h, s); } };
     K.threat = function (s, x) { const n = R(s).flatThreat; if (n && x.hp > 0) addThreat(x, h, n * h.threatMult); };
     K.strike = function (s, x, hit, free) { const ok = comboStrike(st, h, s, x, { rank: R(s), finisher: s === 'bite', refund: h.maxEnergy && !free ? energyCost(h, s) : 0, hit: hit }); if (ok) K.threat(s, x); return ok; };
     K.self = function (s, eff) { addEffect(h, Object.assign({ src: h.id, name: SKILLS[s].name, icon: SKILLS[s].icon }, eff)); emit(st, { t: 'buff', tgt: h.id }); };
