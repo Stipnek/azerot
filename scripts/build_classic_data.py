@@ -250,10 +250,11 @@ def refresh_bodies(socket, mapping):
 
 
 def vmangos_body(record, key, unit_class):
-    """The creature with its VMaNGOS numbers; levels: every level of its Classic range."""
+    """The creature with its VMaNGOS numbers; levels: every level of its range, VMaNGOS's too (MaNGOS Zero has the Defias Evoker at 16-18, VMaNGOS at 17-18)."""
     body = json.loads(BODIES.read_text(encoding='utf-8'))['creatures'].get(str(record['entry']))
-    if not body or sorted(map(int, body['levels'])) != list(range(record['minLevel'], record['maxLevel'] + 1)) or body['unitClass'] != unit_class:
-        raise SystemExit(f'{key}: creature {record["entry"]} is not in {BODIES.relative_to(ROOT)} with its levels and class: run --db')
+    if not body or body['unitClass'] != unit_class:
+        raise SystemExit(f'{key}: creature {record["entry"]} is not in {BODIES.relative_to(ROOT)} with its class: run --db')
+    record.update(minLevel=min(map(int, body['levels'])), maxLevel=max(map(int, body['levels'])))
     low = body['levels'][str(record['minLevel'])]
     record.update(healthMultiplier=number(body['healthMultiplier']), damageMultiplier=1, minMeleeDmg=low['minDamage'], maxMeleeDmg=low['maxDamage'], attackTime=body['attackTime'],
                   armor=low['armor'], meleeAttackPower=low['meleeAP'], levels=body['levels'])

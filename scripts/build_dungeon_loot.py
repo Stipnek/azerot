@@ -32,7 +32,7 @@ SNAPSHOT = ROOT / 'scripts/data/classic-dungeon-loot.json'
 OUT = ROOT / 'src/generated/dungeon-loot.json'
 # dungeon -> room (ENCOUNTERS key) -> bosses of the room (enemy keys of classic-creatures.json); each boss drops its own loot.
 DUNGEONS = {
-    'deadmines': {'dm_rhahk': ['rhahkzor'], 'dm_sneed': ['shredder', 'sneed'], 'dm_gilnid': ['gilnid'], 'dm_smite': ['smite'], 'dm_green': ['greenskin'],
+    'deadmines': {'dm_rhahk': ['rhahkzor'], 'dm_johnson': ['minerJohnson'], 'dm_sneed': ['shredder', 'sneed'], 'dm_gilnid': ['gilnid'], 'dm_smite': ['smite'], 'dm_green': ['greenskin'],
                   'vancleef': ['vancleef'], 'dm_cookie': ['cookie']},
     'stockade': {'stock_targorr': ['targorr'], 'stock_ward': ['dextrenWard'], 'stock_kam': ['kamDeepfury'], 'stock_hamhock': ['hamhock'], 'stock_thredd': ['bazilThredd'],
                  'stock_bruegal': ['bruegal']},

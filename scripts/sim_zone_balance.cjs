@@ -25,7 +25,7 @@ function party(cls, spec, L, size, gear) {
   const role = L < S10 ? 'dd' : B.CLASSES[cls].specs[spec].role, out = [hero(cls, spec, L, gear)], add = (c, s) => out.push({ cls: c, spec: s, level: L, outfit: 0, race: RACE[c] || 'human', pet: PET[c] });
   if (size > 1 && role !== 'tank') add('warrior', 'prot');
   if (size > 1 && role !== 'heal') add('priest', 'holy');
-  for (const [c, s] of [['mage', 'fire'], ['rogue', 'combat']]) if (out.length < size) add(c, s);
+  for (const [c, s] of [['mage', 'fire'], ['rogue', 'combat'], ['hunter', 'mm']]) if (out.length < size) add(c, s); // a tank or a healer brings three damage dealers
   return out;
 }
 const goalList = (q, cap, solo) => { // prepareQuestEnemies: solo takes the kinds in turn, a group quest fills them in order

@@ -695,14 +695,14 @@ ok('Captain Greenskin: Cleave hits his target and one more hero next to him; the
 });
 
 ok('Defias Pirate: his Companion may be there at the pull (70%) and gets his Attack (+50% attack speed, 15 s)', () => {
-  let with_ = 0; for (let seed = 1; seed <= 30; seed++) with_ += room('dm_green', seed).enemies.filter(x => x.key === 'pirateCompanion').length; assert.ok(with_ > 30 && with_ < 54, '2 pirates × 30 × 70%: ' + with_);
+  let with_ = 0; for (let seed = 1; seed <= 30; seed++) with_ += room('dm_green', seed).enemies.filter(x => x.key === 'pirateCompanion').length; assert.ok(with_ > 13 && with_ < 29, '1 pirate × 30 × 70%: ' + with_);
   const st = room('dm_green', 7); foesOnly(st); const p = st.enemies.find(x => x.key === 'pirate' && st.enemies.some(y => y.summoner === x.id)), c = st.enemies.find(y => y.summoner === p.id);
   assert.ok(turnsUntil(st, p, () => c.effects.some(f => f.spell === 7389 && f.kind === 'atkslow' && f.amt < 0), 2), 'Attack on the pet'); assert.ok(!p.effects.some(f => f.spell === 7389));
 });
 
-ok('Edwin VanCleef: two Defias Blackguards at 50% once, no pirates and no Backstab', () => {
-  const st = room('vancleef'), e = st.enemies[0]; e.maxHp = e.hp = 1e9; for (let i = 0; i < 3; i++) enemyTurn(st, e); assert.equal(st.enemies.length, 1);
-  hurt(e, 49); for (let i = 0; i < 4; i++) enemyTurn(st, e); assert.deepEqual(j(st.enemies.slice(1).map(x => x.key)), ['vcBlackguard', 'vcBlackguard']); assert.ok(e.flags.cs5200);
+ok('Edwin VanCleef: two Defias Blackguards beside him, two more at 50% once, no pirates and no Backstab', () => {
+  const st = room('vancleef'), e = st.enemies[0]; e.maxHp = e.hp = 1e9; for (let i = 0; i < 3; i++) enemyTurn(st, e); assert.equal(st.enemies.length, 3);
+  hurt(e, 49); for (let i = 0; i < 4; i++) enemyTurn(st, e); assert.deepEqual(j(st.enemies.slice(1).map(x => x.key)), ['vcBlackguard', 'vcBlackguard', 'vcBlackguard', 'vcBlackguard']); assert.ok(e.flags.cs5200);
 });
 
 ok('Totems of the Witherbark Witch Doctor and the Boulderfist Shaman: Healing Ward 3 s apart for 30 s, Magma Totem on everyone near every 2 s for 20 s, Searing Totem on the target; gone with the owner', () => {

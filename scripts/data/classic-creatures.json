@@ -202,7 +202,8 @@
   },
   "cookie": {
    "entry": 645,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "courier": {
    "entry": 550,
@@ -280,7 +281,8 @@
   },
   "gilnid": {
    "entry": 1763,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "goldtooth": {
    "entry": 327,
@@ -288,7 +290,8 @@
   },
   "greenskin": {
    "entry": 647,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "harvester": {
    "entry": 114,
@@ -596,11 +599,13 @@
   },
   "pirate": {
    "entry": 657,
-   "basis": "name"
+   "basis": "name",
+   "body": "vmangos"
   },
   "pirateCompanion": {
    "entry": 3450,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "plagueSpreader": {
    "entry": 604,
@@ -656,7 +661,8 @@
   },
   "rhahkzor": {
    "entry": 644,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "riverpawGnoll": {
    "entry": 117,
@@ -709,7 +715,8 @@
   },
   "shredder": {
    "entry": 642,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "skeletalFiend": {
    "entry": 531,
@@ -748,11 +755,13 @@
   },
   "smite": {
    "entry": 646,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "sneed": {
    "entry": 643,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "splinterFistWarrior": {
    "entry": 212,
@@ -1014,15 +1023,18 @@
   },
   "vancleef": {
    "entry": 639,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "vcBlackguard": {
    "entry": 636,
-   "basis": "named"
+   "basis": "named",
+   "body": "vmangos"
   },
   "watchman": {
    "entry": 1725,
-   "basis": "name-en"
+   "basis": "name-en",
+   "body": "vmangos"
   },
   "wf_highwayman": {
    "entry": 122,
@@ -1359,6 +1371,56 @@
   },
   "bruegal": {
    "entry": 1720,
+   "basis": "named",
+   "body": "vmangos"
+  },
+  "dmMiner": {
+   "entry": 598,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dmOverseer": {
+   "entry": 634,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dmEvoker": {
+   "entry": 1729,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dmWoodcarver": {
+   "entry": 641,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dmCraftsman": {
+   "entry": 1731,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dmShipbuilder": {
+   "entry": 3947,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dmTaskmaster": {
+   "entry": 4417,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dmWizard": {
+   "entry": 4418,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "dmSquallshaper": {
+   "entry": 1732,
+   "basis": "name",
+   "body": "vmangos"
+  },
+  "minerJohnson": {
+   "entry": 3586,
    "basis": "named",
    "body": "vmangos"
   }

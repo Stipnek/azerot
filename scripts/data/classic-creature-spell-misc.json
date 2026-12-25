@@ -73,6 +73,49 @@
     }
    ]
   },
+  "113": {
+   "name": "Chains of Ice",
+   "nameRu": "Ледяные оковы",
+   "castMs": 1500,
+   "durationMs": 15000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 16,
+   "attributes0": 1073807360,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 7,
+   "defense": 1,
+   "mana": 20,
+   "powerType": 0,
+   "levels": [
+    10,
+    10,
+    0
+   ],
+   "procChance": 100,
+   "procCharges": 0,
+   "procMask": 664232,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 26,
+     "bp": -1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "122": {
    "name": "Frost Nova",
    "nameRu": "Кольцо льда",
@@ -904,6 +947,49 @@
      "misc": 0,
      "targets": [
       21,
+      0
+     ]
+    }
+   ]
+  },
+  "2138": {
+   "name": "Fire Blast",
+   "nameRu": "Огненный взрыв",
+   "castMs": 0,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    20.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 65536,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 115,
+   "powerType": 0,
+   "levels": [
+    22,
+    22,
+    27
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 102,
+     "die": 25,
+     "perLevel": 1.4,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
       0
      ]
     }
@@ -3525,6 +3611,50 @@
     }
    ]
   },
+  "5115": {
+   "name": "Battle Command",
+   "nameRu": "Боевой приказ",
+   "castMs": 0,
+   "durationMs": 6000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 8,
+   "attributes0": 262144,
+   "behind": false,
+   "dispel": 1,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 138,
+     "bp": 49,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      30
+     ],
+     "radius": 10.0
+    }
+   ]
+  },
   "5141": {
    "name": "Eject Sneed",
    "nameRu": "Выставить Снида",
@@ -3565,6 +3695,65 @@
       18,
       0
      ]
+    }
+   ]
+  },
+  "5159": {
+   "name": "Melt Ore",
+   "nameRu": "Жидкая руда",
+   "castMs": 1500,
+   "durationMs": 20000,
+   "range": [
+    0.0,
+    5.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 16,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 11,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    18,
+    18,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 3,
+     "bp": 6,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 1000,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 5.0
+    },
+    {
+     "effect": 6,
+     "aura": 33,
+     "bp": -41,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      22,
+      15
+     ],
+     "radius": 5.0
     }
    ]
   },
@@ -5223,6 +5412,106 @@
     }
    ]
   },
+  "6466": {
+   "name": "Axe Toss",
+   "nameRu": "Метание топора",
+   "castMs": 0,
+   "durationMs": 3000,
+   "range": [
+    0.0,
+    20.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 18,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 12,
+   "defense": 3,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    18,
+    18,
+    18
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 58,
+     "aura": 0,
+     "bp": 61,
+     "die": 17,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 12,
+     "bp": 0,
+     "die": 0,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "6467": {
+   "name": "Unarmed Woodcutter",
+   "nameRu": "Невооруженный дровосек",
+   "castMs": 0,
+   "durationMs": 180000,
+   "range": [
+    0.0,
+    0.0
+   ],
+   "schoolMask": 1,
+   "attributes0": 67109264,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 0,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    0,
+    0,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 6,
+     "aura": 13,
+     "bp": -8,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1,
+     "targets": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
   "6524": {
    "name": "Ground Tremor",
    "nameRu": "Дрожание земли",
@@ -5589,6 +5878,63 @@
      "period": 0,
      "trigger": 0,
      "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
+  "6685": {
+   "name": "Piercing Shot",
+   "nameRu": "Пронзающий выстрел",
+   "castMs": 0,
+   "durationMs": 15000,
+   "range": [
+    5.0,
+    30.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 4194322,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 3,
+   "mana": 0,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 58,
+     "aura": 0,
+     "bp": -1,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    },
+    {
+     "effect": 6,
+     "aura": 22,
+     "bp": -581,
+     "die": 1,
+     "perLevel": -28.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 1,
      "targets": [
       6,
       0
@@ -8493,6 +8839,49 @@
     }
    ]
   },
+  "9053": {
+   "name": "Fireball",
+   "nameRu": "Огненный шар",
+   "castMs": 3000,
+   "durationMs": 0,
+   "range": [
+    0.0,
+    40.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 589824,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 90,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 63,
+     "die": 23,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      6,
+      0
+     ]
+    }
+   ]
+  },
   "9080": {
    "name": "Hamstring",
    "nameRu": "Подрезать сухожилия",
@@ -9164,6 +9553,65 @@
       0,
       0
      ]
+    }
+   ]
+  },
+  "11829": {
+   "name": "Flamestrike",
+   "nameRu": "Огненный столб",
+   "castMs": 3000,
+   "durationMs": 8000,
+   "range": [
+    0.0,
+    30.0
+   ],
+   "schoolMask": 4,
+   "attributes0": 589824,
+   "behind": false,
+   "dispel": 0,
+   "mechanic": 0,
+   "defense": 1,
+   "mana": 260,
+   "powerType": 0,
+   "levels": [
+    20,
+    20,
+    0
+   ],
+   "procChance": 101,
+   "procCharges": 0,
+   "procMask": 0,
+   "stack": 0,
+   "effects": [
+    {
+     "effect": 2,
+     "aura": 0,
+     "bp": 75,
+     "die": 13,
+     "perLevel": 0.0,
+     "period": 0,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      16,
+      0
+     ],
+     "radius": 5.0
+    },
+    {
+     "effect": 27,
+     "aura": 3,
+     "bp": 15,
+     "die": 1,
+     "perLevel": 0.0,
+     "period": 2000,
+     "trigger": 0,
+     "misc": 0,
+     "targets": [
+      28,
+      0
+     ],
+     "radius": 5.0
     }
    ]
   },

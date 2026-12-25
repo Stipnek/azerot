@@ -64,17 +64,18 @@ TARGETS = {0: 'self', 1: 'victim', 2: 'second', 3: 'last', 4: 'random', 5: 'rand
 CAST_FLAGS = {0x001: 'interrupt', 0x002: 'triggered', 0x004: 'force', 0x008: 'ranged', 0x010: 'unreachable', 0x020: 'auraNotPresent',
               0x040: 'onlyMelee', 0x080: 'notMelee', 0x100: 'targetCasting'}
 # EventAI events the game runs (CreatureEventAI.h EventAI_Type) and their params (ms, %, yards, spell); event flags EFLAG_*.
-EVENTS = {0: 'timer', 1: 'timerOoc', 2: 'hp', 4: 'aggro', 6: 'death', 8: 'spellHit', 9: 'range', 11: 'spawn', 24: 'targetAura', 27: 'ownMissingAura', 28: 'targetMissingAura'}
+EVENTS = {0: 'timer', 1: 'timerOoc', 2: 'hp', 4: 'aggro', 6: 'death', 8: 'spellHit', 9: 'range', 11: 'spawn', 16: 'timer', 24: 'targetAura', 27: 'ownMissingAura', 28: 'targetMissingAura'}
+EVENT_FRIEND_MISSING = 16  # EVENT_T_FRIENDLY_MISSING_BUFF: a timer that waits until a friend within the range lacks the aura
 SKIP_EVENTS = {7: 'evade (back home)', 33: 'victim rooted: movement only (no positions in the game)'}
 SKIP_OWN_AURA = {636: 'Defias Blackguard goes back into Stealth'}
 EVENT_FLAGS = {0x01: 'repeatable', 0x02: 'randomAction', 0x04: 'notCasting', 0x08: 'checkResult'}
 # Script commands (ScriptCommands.h): 15 cast, 47 flee, 44 set phase; the rest speak, emote or move and do not touch the fight.
 CMD_CAST, CMD_FLEE, CMD_PHASE = 15, 47, 44
 CMD_GENERIC, CMD_SPELL_LIST = 39, 55  # start a generic script; replace the creature_spells list (no list: the creature stops casting it)
-GENERIC_SKIP = {0, 1}  # words and emotes of a generic script
+GENERIC_SKIP = {0, 1, 3, 20}  # words, emotes and moves of a generic script
 GENERIC_ON = {42, 43}  # melee attack and combat movement switched on (datalong 1): what a creature without a ranged spell does in the game anyway
 CMD_REMOVE_AURA = 14  # removes the aura of a spell from the creature (with a spell of ADAPTED: skipped, its aura is never on the creature)
-SKIP_COMMANDS = {0: 'talk', 1: 'emote', 19: 'set equipment (looks only)', 20: 'movement', 22: 'set faction (every enemy of the fight is hostile already)', 39: 'start a generic script (generic_ok)',
+SKIP_COMMANDS = {0: 'talk', 1: 'emote', 3: 'move to a point', 19: 'set equipment (looks only)', 20: 'movement', 22: 'set faction (every enemy of the fight is hostile already)', 39: 'start a generic script (generic_ok)',
                  50: 'call for help (allies in range join the fight: in the game every enemy of the fight already fights)'}
 SCHOOLS = {1: 'phys', 2: 'holy', 4: 'fire', 8: 'nature', 16: 'frost', 32: 'shadow', 64: 'arcane'}
 DISPEL = {0: None, 1: 'magic', 2: 'curse', 3: 'disease', 4: 'poison'}
@@ -319,6 +320,11 @@ def event_skills(events, entry):
         base = {'event': EVENTS[typ], 'chance': ev['chance'], 'eventFlags': flags_of(ev['flags'], EVENT_FLAGS)}
         if ev['phaseMask']:
             base['phaseMask'] = ev['phaseMask']
+        if typ == EVENT_FRIEND_MISSING:  # tried until a friend lacks the aura, then every p[2]..p[3] ms; p[1] is the search radius
+            if any(c['command'] != CMD_CAST or c['datalong'] != p[0] or c['target_type'] or c['data_flags'] for c in real):
+                raise SystemExit(f'creature {entry}: event {ev["id"]} does something else than cast the missing buff on the friend it found')
+            out += [dict(base, init=[0, 0], repeat=[p[2] / 1000, p[3] / 1000], eventFlags=base['eventFlags'] + ['checkResult'], spell=c['datalong'], via='event', target='friendMissingBuff', flags=flags_of(c['datalong2'], CAST_FLAGS)) for c in real]
+            continue
         if typ in (0, 1):
             base.update(init=[p[0] / 1000, p[1] / 1000], repeat=[p[2] / 1000, p[3] / 1000])
         elif typ == 2:
@@ -331,6 +337,7 @@ def event_skills(events, entry):
             base.update(range=[p[0], p[1]], repeat=[p[2] / 1000, p[3] / 1000])
         elif typ in (24, 27, 28):
             base.update(aura=p[0], stacks=p[1], repeat=[p[2] / 1000, p[3] / 1000])
+        first = len(out)
         for c in real:
             if c['delay']:
                 raise SystemExit(f'creature {entry}: event {ev["id"]} has a delayed command (not run by the game yet)')
@@ -353,6 +360,12 @@ def event_skills(events, entry):
                 out.append(dict(base, via='event', flags=[], phase=c['datalong'], phaseMode='set' if int(entry) in PHASE_SET else ['set', 'add', 'sub'][c['datalong2']]))
             else:
                 raise SystemExit(f'creature {entry}: event {ev["id"]} has script command {c["command"]} (not run by the game yet)')
+        if ev['chance'] < 100 and len(out) - first > 1:  # one roll for the whole script: the first command sets the phase the rest wait for
+            if any(e['phaseMask'] for e in events) or any('phase' in x for x in out) or 'spell' not in out[first]:
+                raise SystemExit(f'creature {entry}: event {ev["id"]} rolls its chance once for several commands and the phase is taken (not run by the game yet)')
+            out[first].update(phase=1, phaseMode='set')
+            for x in out[first + 1:]:
+                x.update(chance=100, phaseMask=1)
     if int(entry) in PHASE_SET:  # one event sets the phase and casts: one skill, so that its timer and mask are the same for both
         casts = [x for x in out if 'spell' in x and x.get('phaseMask')]
         for x in casts:

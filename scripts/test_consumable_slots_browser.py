@@ -70,7 +70,7 @@ with sync_playwright() as p:
     pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby'); assert lobby.locator('[data-con-slot]').count() == 4
     lobby.locator('[data-con-slot="0"]').scroll_into_view_if_needed(); pg.wait_for_timeout(200); pg.screenshot(path=str(OUT / 'dungeon.png'))
     lobby.locator('[data-con-slot="0"]').click(); assert bag.is_visible(); bag.locator('.ui-close').click(); lobby.locator('[data-dm-start]').click()
-    pg.wait_for_function("()=>window.__arg&&window.__enc==='dm_rhahk'", timeout=60000); a = pg.evaluate('()=>window.__arg')
+    pg.wait_for_function("()=>window.__arg&&window.__enc==='dm_mine'", timeout=60000); a = pg.evaluate('()=>window.__arg')
     assert [x['id'] for x in a['buffs']] == [954, 1711] and [x['id'] for x in a['items']] == [858, 3385], a
     assert not errors, errors
     b.close()

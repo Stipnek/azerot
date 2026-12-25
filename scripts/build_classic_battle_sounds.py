@@ -33,7 +33,9 @@ AREA = {'elwynn': 12, 'redridge': 44, 'westfall': 40, 'lochmodan': 38, 'duskwood
 # Places whose sounds the client keeps on the building (AreaTable is empty there): WMOAreaTable, WMOID and WMOGroupID; -1 is the whole building.
 # The Stockade is building 723 (map 34, docs/evidence/dungeon-render-2026-12-24/README.md). Its boss rooms with music of their own: the part of the building
 # (WMO group, MOGP uniqueID) the boss stands in (`creature` of VMaNGOS); Kam's and Bruegal's cells have none, there the music of the building plays.
-WMO = {'stockade': (723, -1), 'stock_targorr': (723, 2815), 'stock_ward': (723, 7267), 'stock_hamhock': (723, 2821), 'stock_thredd': (723, 2822)}
+# The Deadmines are building 500 (map 36, docs/evidence/deadmines-2026-12-25/README.md): the hall of Rhahk'Zor, the Mast Room, the Goblin Foundry and VanCleef's cabin.
+WMO = {'stockade': (723, -1), 'stock_targorr': (723, 2815), 'stock_ward': (723, 7267), 'stock_hamhock': (723, 2821), 'stock_thredd': (723, 2822),
+       'dm_rhahk': (500, 203), 'dm_sneed': (500, 246), 'dm_mast': (500, 246), 'dm_gilnid': (500, 214), 'vancleef': (500, 210)}
 
 
 def main(folder, build):

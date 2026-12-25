@@ -11,12 +11,13 @@
   const BLEED_IMMUNE_TYPES = Object.freeze({ mechanical: true, elemental: true });
   const MAGIC_SCHOOLS = Object.freeze({ holy: 'Свет', fire: 'Огонь', frost: 'Лёд', nature: 'Природа', shadow: 'Тьма', arcane: 'Тайная магия' });
   /* Типы по Classic: Братство, кобольды, гноллы, мурлоки, орки, огры, воргены Ночной Погибели — гуманоиды; Дозорный полей, Жнец-4000 и
-     Крошилка — механизмы; скелеты, вурдалаки и Сшиватель — нежить; Чёрный дракончик — дракон. Слуга Илгалара (819) — демон,
+     Крошшер Снида — механизмы; скелеты, вурдалаки и Сшиватель — нежить; Чёрный дракончик — дракон. Слуга Илгалара (819) — демон,
      Морбент Скверн (1200) — гуманоид: CreatureType в MaNGOS Zero, как в classic-creatures.json. */
   const ENEMY_CREATURE = {
     dummy_dps: 'none', dummy_tank: 'none', dummy_src: 'none', trainingDummy: 'none',
     watchman: 'humanoid', vcBlackguard: 'humanoid', pirateCompanion: 'beast', rhahkzor: 'humanoid', shredder: 'mechanical', sneed: 'humanoid', gilnid: 'humanoid', smite: 'humanoid', greenskin: 'humanoid', cookie: 'humanoid',
     stonetuskBoar: 'beast', koboldVermin: 'humanoid', timberWolf: 'beast', defiasThug: 'humanoid', murloc: 'humanoid', riverpawRunt: 'humanoid',
+    dmMiner: 'humanoid', dmOverseer: 'humanoid', dmEvoker: 'humanoid', dmWoodcarver: 'humanoid', dmCraftsman: 'humanoid', dmShipbuilder: 'humanoid', dmTaskmaster: 'humanoid', dmWizard: 'humanoid', dmSquallshaper: 'humanoid', minerJohnson: 'humanoid',
     stockPrisoner: 'humanoid', stockCaptive: 'humanoid', stockInmate: 'humanoid', stockConvict: 'humanoid', stockInsurgent: 'humanoid', targorr: 'humanoid', dextrenWard: 'humanoid', kamDeepfury: 'humanoid', hamhock: 'humanoid', bazilThredd: 'humanoid', bruegal: 'humanoid',
     garrick: 'humanoid', goldtooth: 'humanoid', princess: 'beast', hogger: 'humanoid', vancleef: 'humanoid', pirate: 'humanoid', youngGoretusk: 'beast', fleshripper: 'beast',
     harvester: 'mechanical', looter: 'humanoid', pillager: 'humanoid', trapper: 'humanoid', riverpawMiner: 'humanoid', murlocWarrior: 'humanoid', murlocNetter: 'humanoid',

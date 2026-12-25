@@ -1,0 +1,32 @@
+<!doctype html><body style="margin:0;background:#000"><script type="module">
+import * as T from './three.js';
+T.ColorManagement.enabled=false;
+const D=await (await fetch('scene.json')).json(), P=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.outputColorSpace=T.LinearSRGBColorSpace;R.setPixelRatio(1);R.setSize(P.w,P.h);document.body.append(R.domElement);
+const S=new T.Scene(),ld=new T.TextureLoader(),tc={};const wait=[];
+const tex=t=>tc[t]||(tc[t]=(()=>{let x;wait.push(new Promise(r=>{x=ld.load(t+'.png',r,undefined,r)}));x.wrapS=x.wrapT=T.RepeatWrapping;x.flipY=false;x.anisotropy=16;x.generateMipmaps=true;return x})());
+const fogC=new T.Color(P.fog||0x05070c);
+const mat=(t,o)=>new T.ShaderMaterial({uniforms:{m:{value:tex(t)},k:{value:new T.Color(...(o.k||[1,1,1]))},g:{value:o.gain||1},a:{value:o.amb??0},at:{value:o.at||0},F:{value:fogC},fd:{value:P.fd||0.012}},
+ vertexShader:`attribute vec3 c0;varying vec2 u;varying vec3 c;varying vec3 n;varying float d;void main(){u=uv;c=c0;n=normalize(mat3(modelMatrix)*normal);vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}`,
+ fragmentShader:`uniform sampler2D m;uniform vec3 k,F;uniform float g,a,at,fd;varying vec2 u;varying vec3 c;varying vec3 n;varying float d;void main(){vec4 t=texture2D(m,u);if(t.a<at)discard;float s=${o.dood?'.8+.25*n.z+.12*n.x':'1.'};vec3 l=(c*k+a)*g*s;vec3 r=t.rgb*l;${o.add?'gl_FragColor=vec4(r*t.a,t.a);':'gl_FragColor=vec4(mix(F,r,exp(-d*fd)),t.a);'}}`,
+ side:o.two?T.DoubleSide:T.FrontSide,transparent:!!(o.add||o.alpha),depthWrite:!(o.add||o.alpha),blending:o.add?T.AdditiveBlending:T.NormalBlending});
+const insts=[];for(const I of D.inst){const R0=new T.Group();R0.position.set(...I.p);R0.quaternion.set(...I.q);S.add(R0);insts.push([R0,I]);const W=D.wmo[I.f];
+for(const g of W.groups){const G=new T.BufferGeometry(),n=g.v.length/3,c=new Float32Array(n*3);
+ if(g.c)for(let i=0;i<n;i++){c[i*3]=g.c[i*4+2]/255;c[i*3+1]=g.c[i*4+1]/255;c[i*3+2]=g.c[i*4]/255}
+ else{const E=P.ext||[.34,.36,.42];for(let i=0;i<n;i++){const s=.62+.3*g.n[i*3+2]+.12*g.n[i*3];for(let j=0;j<3;j++)c[i*3+j]=E[j]*s}}
+ G.setAttribute('position',new T.Float32BufferAttribute(g.v,3));G.setAttribute('uv',new T.Float32BufferAttribute(g.uv.slice(0,n*2),2));G.setAttribute('c0',new T.BufferAttribute(c,3));G.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));G.setIndex(g.i);
+ const ms=g.b.map(b=>{const m=W.mats[b[2]];return mat(m.tex,{gain:P.gain||2,amb:P.amb??0.1,two:m.flags&4,at:m.blend===1?.5:0,alpha:m.blend>=2})});g.b.forEach((b,i)=>G.addGroup(b[0],b[1],i));R0.add(new T.Mesh(G,ms));
+ if(g.liq){const q=g.liq,V=[],X=[];for(let y=0;y<q.ny;y++)for(let x=0;x<q.nx;x++)V.push(q.p[0]+x*4.16666,q.p[1]+y*4.16666,q.h[y*q.nx+x]);for(let y=0;y<q.ny-1;y++)for(let x=0;x<q.nx-1;x++){if((q.t[y*(q.nx-1)+x]&15)===15)continue;const a=y*q.nx+x;X.push(a,a+1,a+q.nx,a+1,a+q.nx+1,a+q.nx)}const L=new T.BufferGeometry();L.setAttribute('position',new T.Float32BufferAttribute(V,3));L.setIndex(X);R0.add(new T.Mesh(L,new T.MeshBasicMaterial({color:P.water||0x0d2226,transparent:true,opacity:.8,side:T.DoubleSide})))}}}
+const mg={};for(const [k,m] of Object.entries(D.models)){const n=m.v.length/3;mg[k]=m.b.map(b=>{const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(m.v,3));G.setAttribute('normal',new T.Float32BufferAttribute(m.n,3));G.setAttribute('uv',new T.Float32BufferAttribute(m.uv,2));G.setAttribute('c0',new T.BufferAttribute(new Float32Array(n*3).fill(1),3));G.setIndex(b.i);return [G,b]})}
+const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,200,110,.95)');gr.addColorStop(.12,'rgba(255,140,40,.55)');gr.addColorStop(.4,'rgba(200,80,20,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);const glow=new T.CanvasTexture(cv);
+const FL=P.flames||{199820:[0,0,.55,2.4],189854:0,198329:[0,0,.2,1.1],198327:[0,0,.2,1.1],197419:[0,0,-.6,1.6],197418:[0,0,-.9,2],197420:[0,0,-.4,1.2],189287:[0,0,1.2,3]};
+const put=(R0,d,c)=>{const q=new T.Quaternion(...d.q);for(const [G,b] of mg[d.m]||[]){if(!b.t)continue;const add=b.blend>=3||(b.blend===2&&(b.f&1||b.f&16));const M=new T.Mesh(G,mat(b.t,{dood:1,k:b.f&1?[1,1,1]:c,gain:b.f&1?1:(P.dg||2),amb:b.f&1?0:.06,at:b.blend===1?.5:0,two:b.f&4,add,alpha:b.blend===2}));M.position.set(...d.p);M.quaternion.copy(q);M.scale.setScalar(d.s);R0.add(M);}
+ const f=FL[d.m];if(f){const s=new T.Sprite(new T.SpriteMaterial({map:glow,blending:T.AdditiveBlending,depthWrite:false}));const o=new T.Vector3(f[0],f[1],f[2]).multiplyScalar(d.s).applyQuaternion(q);s.position.set(d.p[0]+o.x,d.p[1]+o.y,d.p[2]+o.z);s.scale.setScalar(f[3]);R0.add(s)}};
+for(const [R0,I] of insts)for(const d of D.wmo[I.f].dood){const c=d.c.slice(0,3).map(v=>v/255);put(R0,d,c)}
+for(const d of D.dood)put(S,d,P.od||[.42,.4,.4]);
+if(P.ter){const Q=await (await fetch('ter.json')).json(),L=new T.Vector3(...(P.sun||[.3,.3,.9])).normalize(),E=P.tc||[.34,.38,.46];
+Q.chunks.forEach((c,k)=>{const G=new T.BufferGeometry(),n=c.v.length/3,a=new Float32Array(n*3);for(let i=0;i<n;i++){const s=.45+.55*Math.max(0,c.n[i*3]*L.x+c.n[i*3+1]*L.y+c.n[i*3+2]*L.z);for(let j=0;j<3;j++)a[i*3+j]=E[j]*s}
+G.setAttribute('position',new T.Float32BufferAttribute(c.v,3));G.setAttribute('uv',new T.Float32BufferAttribute(c.uv,2));G.setAttribute('c0',new T.BufferAttribute(a,3));G.setAttribute('normal',new T.Float32BufferAttribute(c.n,3));G.setIndex(c.i);const m=mat('ter-'+k,{gain:P.gain||2,amb:.02,two:1});tc['ter-'+k].wrapS=tc['ter-'+k].wrapT=T.ClampToEdgeWrapping;S.add(new T.Mesh(G,m))});
+for(const [x,y,h,w,z] of Q.water){const G=new T.PlaneGeometry(h,w),M=new T.Mesh(G,new T.MeshBasicMaterial({color:P.sea||0x0e2a33,transparent:true,opacity:.86,side:T.DoubleSide}));M.position.set(x-h/2,y-w/2,z);S.add(M)}}
+const C=new T.PerspectiveCamera(P.fov,P.w/P.h,.1,400);C.up.set(0,0,1);C.position.set(...P.eye);C.lookAt(...P.at);await Promise.all(wait);R.render(S,C);R.render(S,C);document.title='ok';
+</script>
