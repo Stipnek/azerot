@@ -18,6 +18,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - Numbers and flashes are only his, his pet's and those on him (`isMine`, `script-06/130`); the effects of the others are drawn soft (`fxDo(fn, own)`, `fx.soft` in `src/core/spell-fx.js`). A browser test must wait for the main hero's numbers.
   - The engine runs ahead of the screen: what the screen shows comes from the snapshot of its second (`seenShot`, `seen`), never from the live state.
   - Tokens are painted once a frame (`paintTokens`). The live log keeps the last 100 lines, the whole log is in the results window.
+  - A browser test that looks inside a fight takes `?testspeed=4`-`8` (the x4/x8 button multiplies it): at 16-32 a slow CI machine sees the fight already over. To check, throttle the page with CDP `Emulation.setCPUThrottlingRate` 4.
   - No frame rate lock: the owner wants smoothness. A desktop at x8 still had 22% of frames over 34 ms without a video card.
 - What a new session must know:
   - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](source-map.md).
@@ -35,6 +36,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
+   - Smoothness of the battle (owner 2026-12-25: «чтобы не дергалось и плавно было»): #231 is live; next, measure the places of the tokens less often (`getBoundingClientRect` took about 1 s of 6 on a desktop at x8), a separate PR with the frame rates before and after.
 2. After the new Deadmines (live, #224 and #230), measure the dungeons again (`sim_zone_balance.cjs`).
 3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): merged as #230. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
