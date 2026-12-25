@@ -122,9 +122,17 @@ try:
         assert not errors, errors
         print('ok pause holds the bar at %.0f%%' % v); pg.context.close()
         # The mage freezes the enemies with Frost Nova and runs (script-05/160); a long fight, so that they reach him
-        pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
-        pg.wait_for_function('()=>__w.st'); pg.evaluate("()=>{const s=__w.st;s.enemies.forEach(e=>{e.maxHp*=6;e.hp*=6});s.heroes.forEach(h=>{h.maxHp*=5;h.hp*=5});window.__r=[];setInterval(()=>{const c=document.getElementById('cast'),on=c&&!c.hidden&&c.textContent.includes('Отход');if(on||__r.length&&__r[__r.length-1].on)__r.push({on,t:performance.now(),d:s.enemies.filter(e=>e.leftBy==='h0').map(e=>{const a=document.getElementById('t-'+e.id),v=getComputedStyle(a).translate.split(' ').map(parseFloat);return[e.id,Math.hypot(v[0]||0,v[1]||0)]})})},50)}")
-        pg.locator('[data-speed="2"]').click()
+        for _try in range(4):  # a fight whose engine gave no retreat is fought again; a retreat that is not shown still fails below
+            pg, errors = fight(b, {'width': 412, 'height': 915}, 1)
+            pg.wait_for_function('()=>__w.st'); pg.evaluate("()=>{const s=__w.st;s.enemies.forEach(e=>{e.maxHp*=6;e.hp*=6});s.heroes.forEach(h=>{h.maxHp*=5;h.hp*=5});window.__r=[];setInterval(()=>{const c=document.getElementById('cast'),on=c&&!c.hidden&&c.textContent.includes('Отход');if(on||__r.length&&__r[__r.length-1].on)__r.push({on,t:performance.now(),d:s.enemies.filter(e=>e.leftBy==='h0').map(e=>{const a=document.getElementById('t-'+e.id),v=getComputedStyle(a).translate.split(' ').map(parseFloat);return[e.id,Math.hypot(v[0]||0,v[1]||0)]})})},50)}")
+            pg.locator('[data-speed="2"]').click()
+            pg.wait_for_function("()=>__r.length&&!__r[__r.length-1].on||!document.getElementById('result').hidden", timeout=90000)
+            if pg.evaluate("()=>__r.length>0||__w.ev.some(e=>e.t==='eskill'&&e.id==='retreat')"):
+                break
+            assert not errors, errors
+            pg.context.close()
+        else:
+            raise AssertionError('no retreat in four fights')
         pg.wait_for_function('()=>__r.length&&!__r[__r.length-1].on', timeout=60000); pg.wait_for_timeout(300)
         w = pg.evaluate("()=>({r:__r,ev:__w.ev})"); run = next(e for e in w['ev'] if e['t'] == 'eskill' and e['id'] == 'retreat' and e.get('secs'))
         rows = w['r'][:next(i for i, x in enumerate(w['r']) if not x['on'])]; shown = (rows[-1]['t'] - rows[0]['t']) / 1000 * 2
