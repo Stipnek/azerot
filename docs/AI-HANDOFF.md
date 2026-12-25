@@ -24,7 +24,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 1. Bugs from the owner's play — first.
 2. **Short turns** of about 1.5–2 s: chapter 4 of [battle-feel](evidence/battle-feel-2026-12-25.md). A trial fight and numbers go to the owner before any merge.
-3. **The Deadmines again**: room pictures from the client model at 45%, the run's composition (questions 1–3 in [dungeons](evidence/dungeons-2026-12-24.md)).
+3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (8 rooms of three, VMaNGOS data, faces, room pictures) is ready and waits for the owner's word; PR 2 is quests 167, 168, 2040 and the bandanas inside. The run is far harder than the owner's targets: measure again after the short turns ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
 5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 
