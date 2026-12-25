@@ -87,16 +87,16 @@ for (const cls of CLS) for (const spec of Object.keys(B.CLASSES[cls].specs)) {
     }
     rows.push({ k: q.k, z: q.z, L, size: e.size, arrive: arrive[q.k], goals: !!q.goals, cls, spec, win: win / N, lost: lost / N, by, enemies: q.goals ? q.goals.map(g => g.enemy) : e.enemies });
   }
-  for (const L of [18, 20, 22, 25]) for (const [name, gear] of [['quests', GEAR], ['dungeon', DUNGEON_GEAR]]) {
-    let clear = 0; for (let s = 0; s < N; s++) { const r = B.newRun('deadmines', JSON.parse(JSON.stringify(party(cls, spec, L, 5, gear))), cls, L, s * 7919 + 13); B.simulateRun(r); clear += r.state === 'cleared'; }
-    dungeon.push({ cls, spec, L, gear: name, clear: clear / N });
+  for (const [dk, D] of Object.entries(B.DUNGEONS)) for (const L of [-1, 1, 3, 6].map(d => D.level + d)) for (const [name, gear] of [['quests', GEAR], ['dungeon', DUNGEON_GEAR]]) {
+    let clear = 0; for (let s = 0; s < N; s++) { const r = B.newRun(dk, JSON.parse(JSON.stringify(party(cls, spec, L, 5, gear))), cls, L, s * 7919 + 13); B.simulateRun(r); clear += r.state === 'cleared'; }
+    dungeon.push({ dungeon: dk, cls, spec, L, gear: name, clear: clear / N });
   }
 }
 const pct = x => String(Math.round(x * 100)).padStart(3) + '%', avg = a => a.reduce((s, r) => s + r.win, 0) / a.length;
 for (const cls of CLS) for (const spec of Object.keys(B.CLASSES[cls].specs)) {
   const mine = rows.filter(r => r.cls === cls && r.spec === spec);
   console.log((cls + ' ' + spec).padEnd(17) + [...new Set(mine.map(r => r.z))].map(z => { const s = mine.filter(r => r.z === z && r.size === 1), g = mine.filter(r => r.z === z && r.size > 1); return `${z} ${s.length ? pct(avg(s)) : '-'}/${g.length ? pct(avg(g)) : '-'}`; }).join(' | ')
-    + ' | DM ' + dungeon.filter(d => d.cls === cls && d.spec === spec).map(d => d.L + d.gear[0] + pct(d.clear)).join(' '));
+    + Object.keys(B.DUNGEONS).map(dk => ` | ${dk} ` + dungeon.filter(d => d.dungeon === dk && d.cls === cls && d.spec === spec).map(d => d.L + d.gear[0] + pct(d.clear)).join(' ')).join(''));
 }
 console.log(`${rows.length} rows, N=${N}, ${Math.round((Date.now() - t0) / 1000)} s`);
 const out = opt('--json'); if (out) require('node:fs').writeFileSync(out, JSON.stringify({ N, AHEAD, arrive, ground, rows, dungeon }));

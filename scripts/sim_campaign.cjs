@@ -102,14 +102,14 @@ if (only.includes('feel')) for (const r of feel) console.log(`| ${r.level} | ${r
 const Q = G.quests.filter(q => B.ENCOUNTERS[q.k] && !q.intro);
 const done = new Set(); let xpMain = 0, xpComp = 0; const route = [];
 for (let guard = 0; guard < 200 && only.includes('campaign'); guard++) {
-  const Lm = B.levelOf(xpMain);
+  const Lm = B.levelOf(xpMain), dk = Object.keys(B.DUNGEONS).filter(k => Lm >= B.DUNGEONS[k].level - 2).pop(); // the last dungeon of his level
   const open = Q.filter(q => !done.has(q.k) && q.need.every(n => done.has(n) || !Q.some(x => x.k === n)) && (!q.minLevel || Lm >= q.minLevel));
   open.sort((a, b) => B.ENCOUNTERS[a.k].level - B.ENCOUNTERS[b.k].level || a.k.localeCompare(b.k));
-  if ((!open.length || B.ENCOUNTERS[open[0].k].level > Lm) && Lm >= 17 && Lm < B.XPC.cap) { // Deadmines run fills the gap
+  if ((!open.length || B.ENCOUNTERS[open[0].k].level > Lm) && dk && Lm < B.XPC.cap) { // a dungeon run fills the gap
     const runs = [], mk = (cls, spec, main) => ({ cls, spec, level: Lm, main, race: 'human', pet: cls === 'hunter' ? 'wolf' : cls === 'warlock' ? 'imp' : undefined });
-    for (const cls of CLS) { let c = 0; for (let s = 0; s < Math.max(4, N >> 2); s++) { const run = B.newRun('deadmines', [mk(cls, DD[cls], true), mk('warrior', 'prot'), mk('priest', 'holy'), mk('mage', 'fire'), mk('rogue', 'combat')], cls, Lm, s * 7919 + 13); B.simulateRun(run); if (run.state === 'cleared') c++; } runs.push(c / Math.max(4, N >> 2)); }
-    const clear = avg(runs, x => x), xp = B.dungeonXp(Lm, 'deadmines');
-    route.push({ k: 'deadmines run', zone: 'westfall', type: 'dungeon', size: 5, encLevel: 19, mainLevel: Lm, compLevel: B.levelOf(xpComp), dungeon: { clear, xp }, fights: [] });
+    for (const cls of CLS) { let c = 0; for (let s = 0; s < Math.max(4, N >> 2); s++) { const run = B.newRun(dk, [mk(cls, DD[cls], true), mk('warrior', 'prot'), mk('priest', 'holy'), mk('mage', 'fire'), mk('rogue', 'combat')], cls, Lm, s * 7919 + 13); B.simulateRun(run); if (run.state === 'cleared') c++; } runs.push(c / Math.max(4, N >> 2)); }
+    const clear = avg(runs, x => x), xp = B.dungeonXp(Lm, dk);
+    route.push({ k: dk + ' run', zone: dk, type: 'dungeon', size: 5, encLevel: B.DUNGEONS[dk].level, mainLevel: Lm, compLevel: B.levelOf(xpComp), dungeon: { clear, xp }, fights: [] });
     if (clear < 0.2) { route[route.length - 1].dungeon.stuck = true; break; } // below 20% clears the path is stuck; 20-50% means retries (owner: the Deadmines should be hard)
     xpMain += xp; xpComp += xp; continue;
   }
@@ -129,7 +129,7 @@ for (let guard = 0; guard < 200 && only.includes('campaign'); guard++) {
 if (only.includes('campaign')) console.log('\n## 2. Campaign path (own level on arrival; every fight won; size-3 quests with main + free companion; Deadmines fills gaps from 17)\n');
 if (only.includes('campaign')) console.log('| quest | type | quest lvl | own lvl (main/comp) | enemies per fight | win avg | worst class | HP lost avg |');
 if (only.includes('campaign')) console.log('|---|---|---|---|---|---|---|---|');
-for (const s of route) { if (s.dungeon) { console.log(`| deadmines run | dungeon/5 | 18-19 | ${s.mainLevel}/${s.compLevel} | full run, party of 5 | ${pct(s.dungeon.clear)} cleared | — | +${s.dungeon.xp} XP${s.dungeon.stuck ? ' (stuck: <20% clears)' : s.dungeon.clear < 0.5 ? ' (hard: retries expected)' : ''} |`); continue; } for (const f of s.fights) {
+for (const s of route) { if (s.dungeon) { console.log(`| ${s.k} | dungeon/5 | ${s.encLevel} | ${s.mainLevel}/${s.compLevel} | full run, party of 5 | ${pct(s.dungeon.clear)} cleared | — | +${s.dungeon.xp} XP${s.dungeon.stuck ? ' (stuck: <20% clears)' : s.dungeon.clear < 0.5 ? ' (hard: retries expected)' : ''} |`); continue; } for (const f of s.fights) {
   if (f.enemies.some(x => B.enemyKind.isDummy(B.ENEMIES[x]))) continue;
   const r = rate(s.k, f.enemies, cls => s.size === 1 ? [hero(cls, f.mainLevel)] : [hero(cls, f.mainLevel), freeComp(cls, s.compLevel)]);
   const w = r.reduce((a, x) => x.win < a.win ? x : a);
@@ -181,15 +181,16 @@ if (only.includes('group')) {
 }
 // Section 4: Deadmines (owner 2026-11-27: hard without gear at the dungeon level). Party: main + prot warrior + holy priest + fire mage + combat rogue.
 const dungeon = [];
-if (only.includes('dungeon')) {
+if (only.includes('dungeon')) for (const [dk, D] of Object.entries(B.DUNGEONS)) {
   const run = (L, rb, geared) => { let c = 0, n = 0; const M = Math.max(4, N >> 2);
     for (const cls of CLS) for (let s = 0; s < M; s++) { const mk = (c2, sp, main, ex) => Object.assign({ cls: c2, spec: sp, level: L, main, race: 'human', pet: c2 === 'hunter' ? 'wolf' : c2 === 'warlock' ? 'imp' : undefined }, ex || {});
-      const r = B.newRun('deadmines', [mk(cls, DD[cls], true, geared ? gear(cls, L) : {}), mk('warrior', 'prot', false, { rb }), mk('priest', 'holy', false, { rb }), mk('mage', 'fire', false, { rb }), mk('rogue', 'combat', false, { rb })], cls, L, s * 7919 + 13);
+      const r = B.newRun(dk, [mk(cls, DD[cls], true, geared ? gear(cls, L) : {}), mk('warrior', 'prot', false, { rb }), mk('priest', 'holy', false, { rb }), mk('mage', 'fire', false, { rb }), mk('rogue', 'combat', false, { rb })], cls, L, s * 7919 + 13);
       B.simulateRun(r); n++; if (r.state === 'cleared') c++; } return c / n; };
-  console.log('\n## 4. Deadmines full run (party of 5; cleared share over 8 main classes; Classic creatures)\n');
-  console.log('| party | 18 | 19 | 20 | 21 | 24 | 30 |'); console.log('|---|---|---|---|---|---|---|');
-  for (const [name, rb, geared] of [['no gear, common companions', 0, false], ['main in the best Deadmines gear', 0, true], ['main geared, rare companions (rb 0.08)', 0.08, true]]) {
-    const row = { name, rates: [18, 19, 20, 21, 24, 30].map(L => run(L, rb, geared)) }; dungeon.push(row);
+  const levels = [-1, 0, 1, 2, 5, 11].map(d => D.level + d);
+  console.log(`\n## 4. ${dk} full run (party of 5; cleared share over 8 main classes; Classic creatures)\n`);
+  console.log(`| party | ${levels.join(' | ')} |`); console.log('|---' + '|---'.repeat(levels.length) + '|');
+  for (const [name, rb, geared] of [['no gear, common companions', 0, false], ['main in the best gear', 0, true], ['main geared, rare companions (rb 0.08)', 0.08, true]]) {
+    const row = { dungeon: dk, name, rates: levels.map(L => run(L, rb, geared)) }; dungeon.push(row);
     console.log(`| ${name} | ${row.rates.map(pct).join(' | ')} |`); }
 }
 if (jsonOut) require('node:fs').writeFileSync(jsonOut, JSON.stringify({ N, feel, route, groups, dungeon }, null, 1));

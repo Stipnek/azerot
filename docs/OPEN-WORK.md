@@ -152,7 +152,7 @@ Suggested order for the next sessions: (1) quick UI/text fixes PLAY-05, 06, 08, 
 | DM-06 | Short action «Зайти к Куки» with explanation «Необязательный бой перед Ван Клифом». | Decision (wording) |
 | AUDIO-01 | Separate Deadmines music, smooth entry/exit transitions, shared sound settings, no restart between bosses. Asset choice/rights open. | Approved |
 | ENTRY-01 | Entry screen: locally bundled font, safe-zone composition, background seams/borders, Safari and real-device check. | Partial |
-| STOCK-01 | Stockade stays deferred; mirrored entrance art does not authorize it. | Deferred |
+| STOCK-01 | The Stockade, second dungeon, by Classic 1.12 (the deferral was lifted by the owner 2026-12-24): [plan](evidence/dungeons-2026-12-24/stockade-plan.md). | In progress |
 
 ## Platform and release
 

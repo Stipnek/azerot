@@ -113,6 +113,6 @@
   $('chk-auto').addEventListener('change', function () { S.auto = $('chk-auto').checked; save(); });
   $('chk-test').addEventListener('change', function () { S.testClear = $('chk-test').checked; if (!S.testClear) { S.auto = false; clearTimeout(autoTimer); } save(); updateRunOpts(); });
   $('skipbtn').addEventListener('click', function () {
-    if (battleParty().length > encOf(S.enc).size) { $('jmsg').textContent = 'В Мёртвые копи идёт до 5 героев.'; return; }
+    if (battleParty().length > encOf(S.enc).size) { $('jmsg').textContent = B.DUNGEONS[S.enc.slice(8)].into + ' идёт до ' + encOf(S.enc).size + ' героев.'; return; }
     skipRun();
   });

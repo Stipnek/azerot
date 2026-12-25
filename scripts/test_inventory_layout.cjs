@@ -8,5 +8,6 @@ assert.equal(c.azGearSlotIcon({slot:'legs'}),'M7 5h18v22h-7l-2-13-2 13H7z');asse
 // SLOT-01: the cells of ContainerFrame 1.12 (17 + 42·col, 41 px a row) on the frame of 8 cells; the bag itself — test_equipment_full_bag.cjs
 const css=fs.readFileSync(require('node:path').join(__dirname,'..','src/styles-29.css'),'utf8');
 assert.ok(css.includes('.az-cb-slot{left:calc((17 + 42*var(--x))*var(--u));top:calc((1 + 41*var(--y))*var(--u));width:calc(36*var(--u));height:calc(36*var(--u))}'));
-assert.equal(source.split("const group=host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host;group.append(b);").length-1,2);
+/* both dungeon buttons (bag, optional room) go through one helper into the group of «next» */
+assert.ok(source.includes("(host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host).append(b);"));for(const id of ['rgear','rdetour'])assert.ok(source.includes("put('"+id+"',"));
 console.log('Inventory layout source regressions passed: slot icons, ContainerFrame bag columns and rows. Browser geometry and appearance require separate verification.');

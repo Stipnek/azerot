@@ -27,7 +27,7 @@ def main():
         raise SystemExit('Combined build identity changed or source commit mismatch')
     if game.count('id="pa-entry"') != 1 or game.count('window.__AZEROT_ARMS_HERO__=true;') != 1:
         raise SystemExit('Release must include entry and hero integration exactly once')
-    if 'id="az-clean-crest"' not in game or '</html>' not in game.lower() or 'function dmOpenLobby()' not in game:
+    if 'id="az-clean-crest"' not in game or '</html>' not in game.lower() or 'function dmOpenLobby(' not in game:
         raise SystemExit('Incomplete source build or missing lobby hotfix')
     loader = (ROOT / 'index.html').read_text(encoding='utf-8')
     for anchor in ('?v=573crest', '__PA_PART_BYTES__', '<!--PA_ENTRY_MARKUP-->', '<!--PA_ENTRY_STYLE-->'):

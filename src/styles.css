@@ -350,7 +350,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .res-body .ui-item { text-align: left; }
 .res-sum { margin-top: 10px; } .res-sum > *, .ui-item > * { box-sizing: border-box; } .res-sum > summary { display: grid; place-items: center; list-style: none; } .res-sum > summary::-webkit-details-marker { display: none; }
 .res > .btns { flex: none; display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 8px 2px 0; }
-.res .btns > button { flex: 1 1 40%; } .res .btns > :is(.go, #rcookie) { flex-basis: 100%; } .res #rexit { order: 1; } .res #rcookie { order: 2; } .res .btns > .go { order: 3; }
+.res .btns > button { flex: 1 1 40%; } .res .btns > :is(.go, #rdetour) { flex-basis: 100%; } .res #rexit { order: 1; } .res #rdetour { order: 2; } .res .btns > .go { order: 3; }
 .mrow { position: relative; height: 26px; margin: 0 4px 9px; cursor: pointer; }
 .mfill { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0 / 100% 100%, var(--cc); background-blend-mode: multiply; opacity: .8; }
 .mtxt { position: absolute; inset: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; font-size: 14px; font-weight: 700; color: #fff; text-shadow: 0 0 2px #000, 1px 1px 1px #000; }
@@ -373,8 +373,8 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
   body.navon #fsb { bottom: auto; }
   body:has(#battle:not([hidden])) #fsb { display: none; }
 }
-@media (orientation: portrait) and (max-height: 620px) { .res .btns > .btn:not(#rcookie) { flex-basis: 28%; font-size: 14px; } }
-@media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rcookie) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; font-size: 16px; white-space: nowrap; } }
+@media (orientation: portrait) and (max-height: 620px) { .res .btns > .btn:not(#rdetour) { flex-basis: 28%; font-size: 14px; } }
+@media (orientation: landscape) { .res { width: min(100% - 12px, 680px); } .res .btns > :is(button, #rdetour) { flex: 1 1 18%; } .res .btns > .go { flex: 1 0 auto; font-size: 16px; white-space: nowrap; } }
 body:has(#battle:not([hidden]) :is(#result, #card):not([hidden])) #fsb { display: none; }
 /* журнал боя — только на высоком экране, под плашкой; плашка видна всегда */
 @media (orientation: portrait) and (min-aspect-ratio: 1/2) {
