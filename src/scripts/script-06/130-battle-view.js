@@ -119,6 +119,17 @@ const SPR = {};
     else { castBarSet(t, skill, false, 0, name, '', 0); void t.cb.offsetWidth; castBarSet(t, skill, false, 100, name, '', ms); }
     clearTimeout(t.castT); t.castT = setTimeout(function () { t.casting = false; }, ms);
   }
+  /* Ход, в котором каст кончится, начался: полоса с нынешнего места доходит до конца ровно к своей секунде (раньше длительность была прикидкой:
+     чужие ходы шли быстрее, и заклинание срабатывало при полупустой полосе; владелец 2026-12-25). */
+  function castBarFinish(t, ms) {
+    if (reduced || !t.castOn || !t.cb || t.cb.hidden) return;
+    const fill = t.cb.querySelector('.az-spec-bar i'), all = fill.parentElement.getBoundingClientRect().width, now = all ? fill.getBoundingClientRect().width / all * 100 : 0;
+    t.cb.style.setProperty('--cb-ms', '0ms'); fill.style.width = now + '%'; void fill.offsetWidth;
+    t.cb.style.setProperty('--cb-ms', Math.max(0, ms) + 'ms'); fill.style.width = '100%';
+  }
+  /* Каст сбит, брошен или кончился: полосы больше нет. */
+  function castBarOff(t) { t.castOn = false; t.casting = false; castBarHide(t); }
+  function castSettle(u) { const t = u && toks[u.id]; if (t && t.castOn && !u.casting && !(u.foe && u.foe.cast)) castBarOff(t); }
   function castFillFoe(u, ev, ms) {
     const t = toks[u.id]; if (!t || !t.cb || reduced) return;
     t.casting = true;

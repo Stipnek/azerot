@@ -256,7 +256,7 @@
       const off = telegraphOn(actor, { sq: p.sq, evs: p.evs, cast: true }, ms); setTimeout(off, 600 / speed);
       if (tk) tk.castOn = true;
     };
-    const castDone = function () { const tk = toks[actor.id]; if (tk) { tk.castOn = false; tk.casting = false; castBarHide(tk); } };
+    const castDone = function () { const tk = toks[actor.id]; if (tk) castBarOff(tk); };
     const acts = []; let swingLed = false; /* враг: квадратик — перед первым ударом хода, следующие удары — в свои секунды без него */
     parts.forEach(function (p) {
       if (!p.act) { /* тик канала и эффекты без нового действия — сразу в свою секунду */ const x = { t: p.applyAt }; items.push({ t: p.applyAt, fn: function () { apply(p, x); }, x: x }); return; }
@@ -272,6 +272,7 @@
       let off = null;
       if (x.lead > 0) items.push({ t: s, fn: function () { off = telegraphOn(actor, x.p, x.lead / speed * 1000, shownAt + HOLD / speed - performance.now()); } });
       x.t = s + x.lead;
+      if (x.p.held && toks[actor.id]) castBarFinish(toks[actor.id], (x.t - from) / speed * 1000);
       items.push({ t: x.t, fn: function () { if (off) off(); if (x.p.start) castStart(x.p); else { if (x.p.held) castDone(); apply(x.p, x); } }, x: x });
     });
     const applies = items.filter(function (it) { return it.x; });
@@ -298,7 +299,7 @@
     barCount(evs); payConsumables(evs);
     playTurn(evs, function () {
       if (st !== mySt) return;
-      playing = false;
+      playing = false; castSettle(B.byId(st, st.current));
       updateTokens(); renderOrder(); renderEnrage(); renderPull();
       if (st.over) finish(); else schedule();
     });

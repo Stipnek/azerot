@@ -77,6 +77,10 @@ def foe_turns(w, button):
         res.append(((b['t'] - a['t']) / 1000, TURN * a['rate'] / speed, [((t - a['t']) / 1000, v) for t, v in hu], exp, len(exp), speed))
     return res
 
+# How full the hero's cast bar is when it goes away; a cast cut by the enemy, and an end with the hero or the fight, do not count.
+BAR = """()=>{window.__ends=[];let w=0,cut=0;const o=Battle.step;Battle.step=function(s){const r=o.apply(this,arguments);if(s===window.__fs&&(s.over||r.some(e=>e.t==='castEnd')||(!s.heroes[0].casting&&!r.some(e=>e.t==='skill'&&e.held))))cut=performance.now();return r;};
+  setInterval(()=>{const c=document.querySelector('.tok.hero .cb');if(!c)return;if(c.hidden){if(w&&performance.now()-cut>1500)__ends.push(Math.round(w));w=0;return;}
+    const i=c.querySelector('.az-spec-bar i');w=i.getBoundingClientRect().width/Math.max(1,i.parentElement.getBoundingClientRect().width)*100;},16);}"""
 CAST = "()=>{const st=Battle.createBattle({party:[{cls:'mage',spec:'fire',level:30,main:true,race:'human',outfit:1}],main:'mage',level:30,encounter:'test',seed:1,test:{mode:'dps',level:30,count:1,limit:30}});return Battle.castSeconds(st.heroes[0],'fireball');}"
 
 def casts(w, name, secs):
@@ -238,6 +242,15 @@ try:
             fly = min(760, 600 / pace * 0.72) / 1000  # the missile flies after the cast ends, then the number (150 animateStep: D)
             assert want - 0.15 < d < want + fly + 0.3, ('x%d: the enemy cast lands one cast time after its bar starts (and the missile flight)' % speed, round(d, 2), round(want, 2), round(fly, 2), c['label'])
             foe_cast['x%d' % speed] = (c['label'], round(d, 2), round(want, 2))
+        # A hero's cast over the turns of the others (owner 2026-12-25: the bar must not break off half way): when the spell lands, the bar is full.
+        quest_fight(dict(caster_hero, id='bar-1', cls='mage', specs={'me': 'fire', 'mage': 'fire'}), 'wf_militia2')
+        pg.evaluate(BAR); pg.locator('[data-speed="1"]').click()
+        for _ in range(120):
+            pg.wait_for_timeout(250); bars = pg.evaluate('()=>__ends')
+            if len(bars) >= 4:
+                break
+        assert len(bars) >= 2 and all(x >= 90 for x in bars), ('the cast bar is full when the spell lands', bars)
+        print('ok the hero cast bar is full at the landing, %', bars)
         assert not errors, errors
         print('ok enemy cast bar %s (label, on screen s, expected s)' % foe_cast)
         print('ok enemy turns %s (on screen: turn s, expected s, hits, hit s from the turn start, expected hit s)' % foes)

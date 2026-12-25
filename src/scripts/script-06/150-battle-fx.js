@@ -135,6 +135,7 @@
 
   function animateStep(evs) {
     evs.forEach(function (e) { if (e.t === 'chanEnd') { soundRelease(e.id); fxDo(function (fx) { fx.stopChannel(e.id); }); } });
+    evs.forEach(function (e) { if (e.t === 'castEnd' && toks[e.id]) { soundRelease(e.id); castBarOff(toks[e.id]); setTimeout(function () { float(e.id, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); } }); /* каст героя сбит (castCut, 130) */
     evs.forEach(function (e) { if (e.t === 'immune' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Иммунитет', 'immune'); }, Math.min(500, 380 / speed)); }); /* владелец 2026-12-05: контроль на босса не лёг */
     evs.forEach(function (e) { if (e.t === 'locked' && toks[e.tgt]) setTimeout(function () { float(e.tgt, 'Прервано', 'immune'); }, Math.min(500, 380 / speed)); }); /* враг Classic: блок школы (script-05/165, владелец 2026-12-19 В6) */
     const actIdx = evs.findIndex(function (e) { return e.t === 'act'; });
