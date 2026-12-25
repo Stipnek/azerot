@@ -297,7 +297,7 @@ h1, h2 { font-family: var(--ui-title); font-weight: 400; margin: 0; }
 .hud.tr { right: 1.4cqw; top: 1.4cqw; display: flex; gap: .5cqw; }
 .hud.tr .btn { min-width: 44px; padding: 0; } .hud.tr #pause { min-width: 94px; } .hud.tr #quit { min-width: 66px; }
 .hud.tr #quit { order: -1; margin-right: auto; } /* «Выйти» отдельно от скорости: не нажать случайно */
-@media (max-width: 350px) { .hud.tr { --ui-btn-side: 6px; } .hud.tr .btn { min-width: 40px; font-size: 13px; } .hud.tr #pause { min-width: 84px; } }
+@media (max-width: 350px) { .hud.tr { --ui-btn-side: 6px; } .hud.tr .btn { min-width: 40px; font-size: 13px; } .hud.tr #pause { min-width: 84px; } .hud.tr #quit { min-width: 40px; } }
 .hud.tc2 { left: 50%; transform: translateX(-50%); top: 8cqw; width: 34cqw; display: none; }
 .hud.tc2.on { display: block; }
 
