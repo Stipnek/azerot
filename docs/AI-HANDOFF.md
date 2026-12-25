@@ -4,6 +4,11 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-25)
 
+- **Health and mana outside battle** (owner 2026-12-25), branch `claude/sleepy-clarke-q17bfu`: ready, no PR yet. [Rules and numbers](evidence/recovery-2026-12-25/README.md). What a new session must know:
+  - The rules are `src/core/recovery.js` (`B.recovery`), the game side is `script-06/186`: `hero.vitals` (shares of the maximum, nobody in `who` = full), `hero.meals` (food, water), `starterMeals`. Time is counted lazily up to `Date.now()`; it stands during a fight and between the rooms of a dungeon.
+  - The screen reads maximums from a preview battle (`partyHeroes`, `encounter: 'test', preview: true`) once a second while somebody is hurt: a test that hooks `createBattle` must skip `preview`.
+  - A test that plays several fights in a row meets the next one wounded: move `Date.now` ahead as `test_new_player_path_browser.py` does. A synthetic save needs `starterMeals: 1`, or it gets the starter food.
+
 - **The Stockade is live** (#219, #220, #221): 8 rooms and Bruegal (20%), six quests, the entrance in Elwynn from level 15, room pictures of the client at 45% brightness, 10 stones a boss here and in the Deadmines. [Plan and decisions](evidence/dungeons-2026-12-24/stockade-plan.md).
 - **The battle is live** (owner 2026-12-25): everybody acts at once, x1 is one second for a second. Merged as #225; #223 (the 2 s turn) is closed, it was inside. [Numbers and reasons](evidence/live-battle-2026-12-25/README.md). What a new session must know:
   - `CLASSIC.TURN_SECONDS` 0.5 (`B.TURN_SEC`), `ROUND_SECONDS` 6 (`B.ROUND_SEC`), 12 turns a round. The engine still goes by turns of half a second; every event carries its battle second `at`, a cast and a channel also `end`.
@@ -29,9 +34,10 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
+   - **The PR of health and mana outside battle**: open and merge only on the owner's word.
 2. **The PR of the honest retreat** (branch `claude/live-battle`): merge only on the owner's word with green checks. After the new Deadmines are merged, measure the dungeons again (`sim_zone_balance.cjs`).
    - **Another chat gets the full check of the battle and a calmer interface** (owner 2026-12-25: «чтобы не овервелмило»). Where it is crowded and which files own it: [live battle](evidence/live-battle-2026-12-25/README.md), «Для чата об интерфейсе боя».
-3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): ready, waits for the owner's word. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
+3. **The Deadmines again** is live (#224, #230): PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot). The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
 5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 
@@ -39,7 +45,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 - The rogue and the cat stay behind the enemy while they strike from there: keep?
 - The «rest» of Classic (double kill experience after an inn): make it?
-1. Melon Juice (1205, level 15) and the tiers from 25: Russian text and icons from Wowhead are needed to sell them.
+1. The warning before a fight comes on below 60% health and 50% mana: too low for a warrior (evidence of recovery) — raise it?
 2. Teleport: Stormwind needs a Rune of Teleportation (17031) in Classic — skip or charge?
 3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
 4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?

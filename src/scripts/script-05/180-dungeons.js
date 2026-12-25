@@ -77,6 +77,7 @@
      здоровья; последним — лечение. Кого не воскресили, тот добегает сам, как дух от кладбища, к
      самому бою: половина здоровья и маны (RETURN), вылечить его не успевают (владелец 2026-12-23: встают все, но с жрецом или паладином лучше). carry меняется на месте; возвращает, кто что сделал. */
   const AID_HEALERS = Object.freeze(['priest', 'druid', 'paladin']);
+  const RECOVERY_WORLD = __AZEROT_CORE_RECOVERY__(CLASSIC, __AZEROT_DATA_RECOVERY__); /* src/core/recovery.js: здоровье и мана вне боя */
   const RETURN = Object.freeze({ hp: 0.5, mana: 0.5 });
   const RESURRECT = Object.freeze({ priest: 'resurrection', paladin: 'redemption' });
   function partyAid(heroes, carry) {

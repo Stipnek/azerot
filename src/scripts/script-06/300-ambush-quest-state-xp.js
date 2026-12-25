@@ -82,7 +82,7 @@
     const sh = B.xpShares(e, heroes);
     sh.forEach(function (s) { S.hero.hxp[s.cls] = (S.hero.hxp[s.cls] || 0) + s.xp; });
     let mainUp = 0, others = 0;
-    keys.forEach(function (k) { const l = hLevel(k); if (l > before[k]) { if (k === 'me') mainUp = l; else others++; } });
+    keys.forEach(function (k) { const l = hLevel(k); if (l > before[k]) { vitalsLevelUp(k); if (k === 'me') mainUp = l; else others++; } });
     if (mainUp) { const after = learnedSkillIds(), fresh = skillsBefore && after ? after.filter(function (a) { return !skillsBefore.some(function (b) { return b.id === a.id && b.rank >= a.rank; }); }) : [];
       fresh.forEach(function (a) { bookNew[a.id] = 1; a.up = skillsBefore.some(function (b) { return b.id === a.id; }); }); setTimeout(function () { levelUpFx(mainUp, fresh); }, 250); }
     return { main: sh.find(function (s) { return s.cls === 'me'; }).xp, mainUp: mainUp, others: others };

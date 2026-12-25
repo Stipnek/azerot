@@ -105,6 +105,7 @@
     endBuffs(st); /* гибель героя снимает свитки и еду (184) */
     const win = st.result === 'win', xpBefore = S.hero && S.hero.hxp.me || 0;
     const dungeonRoom = run ? settleDungeonRoom(st) : null;
+    if (!run || run.state !== 'between') vitalsAfterBattle(st); /* здоровье и мана остаются (186) */
     if (typeof settleFightCharges === 'function' && settleFightCharges(st)) { try { save(); } catch (_) {} }
     const battleCoins = creditBattleCoins(st, dungeonRoom);
     const worldDrop = creditWorldDrop(st);
@@ -132,7 +133,7 @@
     const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b></span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
     resultShow(win ? 'Победа' : 'Поражение',
       '<p>' + [fight ? esc(fight.name) : '', all < 2 ? '' : aliveN === all ? 'все живы' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', 'бой ' + secTxt(Math.round(st.sec || 0))].filter(Boolean).join(' · ') + '</p>' +
-      (gain ? '<div class="res-gain">' + gain + '</div>' : '') +
+      (gain ? '<div class="res-gain">' + gain + '</div>' : '') + (run && run.state === 'between' ? '' : vitalsHtml('after') + (S.amb || run ? '' : vitalsHtml('warn'))) +
       [ambTxt, S.amb ? '' : tip, qDone ? 'Задание выполнено: сдай его в журнале на карте.' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') +
       lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
       '<details class="res-sum"' + (win ? '' : ' open') + '><summary class="btn">Урон, лечение, полученное</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' + tail[0], tail[1]);
@@ -140,7 +141,7 @@
   /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. */
   function resultShow(title, body, buttons) {
     $('result').innerHTML = '<h2 class="ui-title">' + title + '</h2><div class="res-body">' + body + '</div><div class="btns">' + buttons + '</div>';
-    $('result').hidden = false;
+    $('result').hidden = false; vitalsRefresh($('result'));
     bindTail();
   }
 

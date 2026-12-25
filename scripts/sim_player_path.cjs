@@ -11,6 +11,10 @@
 //   (the non-boss enemies the route fights at that level, or at the nearest level below). Target: the worst spec of the class wins >= 70%.
 // Section path: every quest fight on the route for every class (damage spec; --allspecs: every spec from 10).
 //   Flags: ERROR (exception), HANG (no end in 20000 steps), ODD (other result), HARD (win < 50%), EASY (always won, < 15% HP lost).
+// Section walk (only with --only walk): the solo quest fights of the route up to level 20 one after another, health and mana carried over by the game's own rules
+//   (B.recovery, B.partyAid), against «full before every fight» as it was before 2026-12-25. 1-2 enemies a fight, up to 6 tries; money: coins, quests, sold loot; bought: only food
+//   and water, whenever a quest starts and the bag holds less than 10. N runs a class (3 or more). Policies: before; rush: 5 s between the fights of a quest, 20 s between quests;
+//   warn: also waits until the warning of the game is gone (RESTAT); wait: waits until full; nofood: rush without food; nofoodwait: until full, no food. Columns are averages of a run.
 // Seeds: s*7919+13 for s in 0..N-1. --json rows carry secs: the average battle second of the last turn (fight length).
 const fs = require('node:fs');
 const B = require('./lib_engine_load.cjs')();
@@ -130,6 +134,64 @@ if (ONLY.has('path')) {
       report.path.push({ k: s.k, size: s.size, encLevel: s.encLevel, L: f.mainLevel, Lc: s.compLevel, enemies: en.join(','), cls, spec, ...r, flag });
       console.log([s.k, 'size ' + s.size, 'q' + s.encLevel, 'L' + f.mainLevel + '/' + s.compLevel, cls + ':' + spec, en.join(','), pct(r.win), 'lost ' + pct(r.lost), flag, r.err].filter(Boolean).join(' | '));
     }
+  }
+}
+if (ONLY.has('walk')) {
+  const QD = require('../src/generated/quest-data.json'), HEALERS = new Set(['priest', 'druid', 'paladin']);
+  const goods = kind => Object.values(QD.items).filter(i => i.buy && i.restores === kind).sort((a, b) => (a.requiredLevel || 1) - (b.requiredLevel || 1));
+  const GOODS = { health: goods('health'), mana: goods('mana') };
+  const probe = (cls, L) => B.createBattle({ encounter: route[0].k, level: L, main: cls, seed: 1, party: [JSON.parse(JSON.stringify(hero(cls, L, DD[cls])))] }).heroes[0];
+  const walk = (cls, policy, run) => {
+    let seed = run * 7919 + 13; const rnd = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
+    const full = policy === 'before', food = ['rush', 'warn', 'wait'].includes(policy), waits = policy.endsWith('wait') || policy === 'warn', bag = {}, o = { fights: 0, deaths: 0, stuck: 0, food: 0, water: 0, spent: 0, money: 0, wait: 0, hurt: 0, broke: 0, level: 1 };
+    let xp = 0, share = { hp: 1, mana: 1 }, meal = { health: null, mana: null }, stats = {};
+    if (food) B.recovery.starter(RACE[cls] || 'human', cls).forEach(([id, n]) => { bag[id] = n; });
+    const L = () => Math.min(20, B.levelOf(xp)), at = l => stats[l] = stats[l] || probe(cls, l);
+    const slot = kind => Object.keys(bag).map(id => QD.items[id]).filter(i => i.restores === kind && bag[i.id] > 0 && (i.requiredLevel || 1) <= L()).sort((a, b) => b.meal[0] - a.meal[0])[0];
+    const pass = secs => {
+      const h = at(L()), spi = h.classic.stats.spi, m = { level: L(), hp: share.hp * h.maxHp, maxHp: h.maxHp, mana: share.mana * h.maxMana, maxMana: h.maxMana, unit: h.manaUnit || 1, meal, hpTick: B.classic.spiritHealthPerTick(cls, spi), manaTick: B.classic.spiritManaPerTick(cls, spi) };
+      B.recovery.pass([m], secs, (x, kind) => {
+        const own = cls === 'mage' && B.recovery.conjured(L(), kind, L()); if (own) return { id: 'mage', count: 1, ...own };
+        const i = food && slot(kind); return i ? { id: i.id, amount: i.meal[0], secs: i.meal[1], level: i.requiredLevel || 1, count: bag[i.id] } : null;
+      }, id => { if (id === 'mage') return; bag[id]--; o[QD.items[id].restores === 'health' ? 'food' : 'water']++; });
+      share = { hp: m.hp / m.maxHp, mana: m.maxMana ? m.mana / m.maxMana : 1 };
+    };
+    const low = () => policy === 'warn' ? weak() : share.hp < 1 || share.mana < 1, weak = () => share.hp < B.RESTAT.hp || share.mana < B.RESTAT.mana;
+    const oneFight = (k, enemies, gap) => {
+      for (let t = 0; t < 6; t++) {
+        if (!full) { pass(gap); for (let g = 0; waits && low() && g < 300; g++) { pass(2); o.wait += 2; } if (weak()) o.hurt++; }
+        const l = L(), e = B.ENCOUNTERS[k], old = e.enemies, h = at(l); let st; e.enemies = enemies;
+        try { st = B.createBattle({ encounter: k, level: l, main: cls, seed: 1 + Math.floor(rnd() * 1e9), party: [JSON.parse(JSON.stringify(hero(cls, l, DD[cls])))], carry: full ? undefined : [{ hp: Math.max(1, share.hp * h.maxHp), mana: share.mana * h.maxMana }] }); let g = 0; while (!st.over && g++ < GUARD) B.step(st); } finally { e.enemies = old; }
+        const m = st.heroes[0], c = { hp: Math.max(0, m.hp), maxHp: m.maxHp, mana: m.mana, maxMana: m.maxMana }; o.fights++; meal = { health: null, mana: null };
+        B.partyAid([m], [c]); share = { hp: c.hp / c.maxHp, mana: c.maxMana ? c.mana / c.maxMana : 1 }; if (!full) pass(0);
+        if (st.result !== 'win') { o.deaths++; continue; }
+        for (const x of enemies) { o.money += B.rollEnemyCoins(x, rnd); for (const [id, n] of B.rollEnemyLoot(x, rnd)) { const i = QD.items[id]; if (!i) continue; if (food && i.meal) bag[id] = (bag[id] || 0) + n; else o.money += (i.price || 0) * n; } }
+        return;
+      }
+      o.stuck++;
+    };
+    const gain = x => { const was = L(); xp += x; if (L() > was) share = { hp: 1, mana: 1 }; };
+    for (const s of route) {
+      if (L() >= 20) break; const e = B.ENCOUNTERS[s.k], solo = e.size === 1 && e.type !== 'dungeon', q = QD.quests[s.k], mine = enc => gain(B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xp), main: true, fights: true }])[0].xp);
+      if (food) for (const kind of ['health', 'mana']) {
+        if (kind === 'health' ? HEALERS.has(cls) || cls === 'mage' && L() >= 6 : !at(L()).maxMana || cls === 'mage' && L() >= 4) continue;
+        const i = GOODS[kind].filter(x => (x.requiredLevel || 1) <= L()).slice(-(+process.env.TIER || 1))[0], have = () => Object.keys(bag).reduce((a, id) => a + (QD.items[id].restores === kind && (QD.items[id].requiredLevel || 1) <= L() ? bag[id] : 0), 0);
+        while (have() < 10 && o.money >= i.buy[1]) { o.money -= i.buy[1]; o.spent += i.buy[1]; bag[i.id] = (bag[i.id] || 0) + i.buy[0]; }
+        if (!have()) o.broke++;
+      }
+      const real = list => solo && !list.some(x => B.enemyKind.isDummy(B.ENEMIES[x])); let gap = 20;
+      if (s.goalFights) { const left = s.goalFights.flatMap(f => f.enemies); while (left.length) { const n = solo ? 1 + Math.floor(rnd() * 2) : 5, en = left.splice(0, n); if (real(en)) { oneFight(s.k, en, gap); gap = 5; } mine(Object.assign({}, e, { xpMult: 0.12 * en.length })); } }
+      else if (e.type !== 'talk' && e.enemies.length && real(e.enemies)) oneFight(s.k, e.enemies, gap);
+      mine(e); o.money += q && q.money || 0;
+    }
+    o.level = L(); return o;
+  };
+  console.log('\n== walk: solo fights to level 20, health and mana carried over; ' + N + ' runs ==');
+  report.walk = [];
+  for (const cls of CLS) for (const policy of ['before', 'rush', 'warn', 'wait', 'nofood', 'nofoodwait']) {
+    const rs = Array.from({ length: N }, (_, i) => walk(cls, policy, i + 1)), row = { cls, policy }; for (const k of Object.keys(rs[0])) row[k] = Math.round(rs.reduce((a, r) => a + r[k], 0) / N * 10) / 10;
+    row.wait = Math.round(row.wait / row.fights * 10) / 10; report.walk.push(row);
+    console.log(cls.padEnd(8) + policy.padEnd(11) + Object.keys(row).slice(2).map(k => k + ' ' + row[k]).join(' | '));
   }
 }
 if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(report, null, 1));

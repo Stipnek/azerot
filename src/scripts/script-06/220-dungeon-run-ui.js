@@ -3,10 +3,10 @@
     return 'Отряд: ХП ' + Math.round(x.avgHp * 100) + '%, павших ' + x.dead + (x.minMana === null ? '' : ', мана лекаря ' + Math.round(x.minMana * 100) + '%') + '. Отдыхов осталось: ' + run.rests + '.';
   }
   /* Кто воскресил и вылечил отряд после комнаты (B.partyAid): павших с одним спасителем — одной фразой. */
-  function aidLine() {
-    const name = function (i) { const p = run.party[i]; return p.nm || B.CLASSES[p.cls].name; };
-    const raised = new Map(), out = [], back = (run.aid || []).filter(function (a) { return a.act === 'return'; }).map(function (a) { return name(a.target); });
-    (run.aid || []).forEach(function (a) {
+  function aidLine() { return aidText(run.aid || [], function (i) { const p = run.party[i]; return p.nm || B.CLASSES[p.cls].name; }); }
+  function aidText(aid, name) {
+    const raised = new Map(), out = [], back = aid.filter(function (a) { return a.act === 'return'; }).map(function (a) { return name(a.target); });
+    aid.forEach(function (a) {
       if (a.act === 'return') return;
       if (a.act === 'heal') { out.push(name(a.by) + ' лечит отряд до 100%.'); return; }
       const key = a.by + a.spell; if (!raised.has(key)) { raised.set(key, []); out.push({ a: a, names: raised.get(key) }); }
@@ -106,7 +106,7 @@
       loot.append(details);
     }
     const footer=dmLobby.querySelector('footer'),note=document.createElement('div');note.className='az-dm-ready';note.id='az-dm-readiness';note.innerHTML='<strong>'+(young?'Вход с '+d.minLevel+' уровня':over?'Слишком большой отряд':!allowed?'Начало недоступно':below?'Можно начать · уровень ниже рекомендации':'Можно начать')+'</strong><small>'+(young?'Как в Classic: герой ещё мал для этого подземелья.':over?'Уберите лишних участников через занятый слот.':!allowed?'Дождитесь окончания текущего действия.':!roles.heal?'Лекаря нет. Далее: путь ко входу и первый бой.':'Далее: путь ко входу и первый бой.')+'</small>';footer.append(note);
-    const start=gearButton('Начать забег',()=>{if(!dmLobbyAllowed()||S.hero!==dmLobbyHero||S.party.length>d.size)return;dmLobbyStarting=true;dmLobby.close();if(!enterDungeon(dk)){dmLobbyStarting=false;dmOpenLobby(dk);}});start.dataset.dmStart='';start.disabled=!allowed||over||young;start.setAttribute('aria-describedby',note.id);footer.append(start);
+    const start=gearButton('Начать забег',()=>{if(!dmLobbyAllowed()||S.hero!==dmLobbyHero||S.party.length>d.size)return;dmLobbyStarting=true;dmLobby.close();if(!enterDungeon(dk)){dmLobbyStarting=false;dmOpenLobby(dk);}});start.dataset.dmStart='';start.disabled=!allowed||over||young;start.setAttribute('aria-describedby',note.id);note.insertAdjacentHTML('beforeend',vitalsHtml('warn','',true));vitalsRefresh(note);footer.append(start);
     if(oldSlot!==null){const slot=party.querySelector('button[data-dm-slot="'+oldSlot+'"]')||party.querySelector('button[data-dm-add]');if(slot&&!slot.closest('[hidden]'))slot.focus();}
   }
   function dmOpenLobby(dk){if(!B.DUNGEONS[dk]||!dmLobbyAllowed())return false;if(dmLobby?.open){dmLobbyRender();return true;}if(!dmLobby){dmLobby=document.createElement('dialog');dmLobby.id='dm-lobby';dmLobby.className='az-sheet az-review ui-win';document.body.append(dmLobby);dmLobby.addEventListener('close',()=>{if(!dmLobbyStarting&&S.hero===dmLobbyHero)S.enc=dmLobbyPrevious;dmLobbyHero=null;dmLobbyPrevious=null;});}dmLobbyDungeon=dk;dmLobby.setAttribute('aria-label','Подготовка: '+B.DUNGEONS[dk].name);dmLobbyHero=S.hero;dmLobbyPrevious=S.enc;dmLobbyStarting=false;S.enc='dungeon:'+dk;S.qopen=false;$('qsheet').hidden=true;document.body.classList.remove('qlock');dmLobby.dataset.dmTab='0';dmLobby.showModal();dmLobbyRender();dmLobby.querySelector('.az-dm-close').focus();return true;}
@@ -130,7 +130,7 @@
   }
   function runExit() {
     clearTimeout(autoTimer);
-    run.state = 'exit';
+    run.state = 'exit'; vitalsAfterRun();
     resultShow('Вы вышли', ...runSummaryHtml());
   }
   function autoStep() { if (!autoAllowed()) return;
@@ -145,7 +145,7 @@
   }
   function skipRun() { if (!autoAllowed()) return;
     run = newDungeonRun();
-    B.simulateRun(run); paySupplies();
+    B.simulateRun(run); paySupplies(); vitalsAfterRun();
     clearTimeout(timer); clearTimeout(autoTimer); st = null; lines = [];
     battleShow();
     $('tokens').innerHTML = ''; $('aggro').innerHTML = ''; $('skillbar').innerHTML = ''; $('enr').textContent = ''; $('room').textContent = '';
@@ -160,6 +160,7 @@
   function toPrep() {
     S.polyOn = false;
     const amb = S.amb, won = !!(st && st.result === 'win');
+    if (vitalsFighting()) vitalsAfterBattle(st); else if (run && run.state === 'between') vitalsAfterRun(); /* ушёл посреди боя или похода */
     clearTimeout(timer); clearTimeout(autoTimer); st = null; run = null; S.amb = null; playing = false;
     showWorld('map');
     if (amb && won && amb.resume) amb.resume();

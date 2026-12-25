@@ -1,0 +1,46 @@
+'use strict';
+// Health and mana outside battle (owner 2026-12-25): the shared module src/core/recovery.js in the built engine, Classic numbers and our rules of eating on the move.
+const assert = require('node:assert/strict'), fs = require('node:fs');
+const B = require('./lib_engine_load.cjs')();
+const R = B.recovery, ITEMS = JSON.parse(fs.readFileSync(__dirname + '/../src/generated/quest-data.json', 'utf8')).items;
+const man = o => Object.assign({ level: 20, hp: 100, maxHp: 1000, mana: 0, maxMana: 0, unit: 1, hpTick: 0, manaTick: 0, meal: {} }, o);
+const bag = (health, mana, stock) => [(m, kind) => { const i = ITEMS[kind === 'health' ? health : mana]; return i ? { id: i.id, amount: i.meal[0], secs: i.meal[1], level: i.requiredLevel || 1, count: stock[i.id] || 0 } : null; }, id => { stock[id]--; }];
+let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok ' + name); };
+ok('Classic regeneration by spirit (GameObjects OCTRegenHPPerSpt / OCTRegenMPPerSpt), never negative', () => {
+  for (const cls of Object.keys(B.CLASSES)) { const a = B.classic.spiritHealthPerTick(cls, 20), b = B.classic.spiritHealthPerTick(cls, 60); assert.ok(a >= 0 && b > a, cls); assert.ok(B.classic.spiritHealthPerTick(cls, 0) >= 0, cls); }
+  assert.ok(B.classic.spiritHealthPerTick('warrior', 40) > B.classic.spiritHealthPerTick('priest', 40), 'a warrior grows health faster than a priest');
+});
+ok('food ticks every 2 seconds in real time; one piece gives the number written on it and only one is charged', () => {
+  const stock = { 422: 5 }, m = man({ maxHp: 700 }), [amount, secs] = ITEMS[422].meal, [p, e] = bag(422, 0, stock);
+  assert.equal(R.pass([m], 0, p, e), 0); assert.equal(m.hp, 100, 'nothing at once'); assert.equal(stock[422], 4); assert.equal(m.meal.health.id, 422);
+  R.pass([m], 7, p, e); assert.ok(Math.abs(m.hp - 100 - 3 * amount / Math.round(secs / 2)) < 1e-6, 'three ticks in 7 s'); assert.equal(R.pass([m], 7, p, e), 6, 'the odd second waits for the next time');
+  const one = man({ maxHp: 100 + amount }); const s1 = { 422: 1 }; R.pass([one], 600, ...bag(422, 0, s1)); assert.ok(Math.abs(one.hp - one.maxHp) < 1e-6); assert.equal(s1[422], 0);
+});
+ok('the next piece only when at least half of it is missing; the rest grows by spirit; full — nothing is eaten', () => {
+  const amount = ITEMS[422].meal[0];
+  for (const [lack, eaten] of [[amount * 0.49, 0], [amount * 0.5, 1], [0, 0], [amount * 1.6, 2], [amount * 1.4, 1]]) { const stock = { 422: 9 }, m = man({ hp: 2000 - lack, maxHp: 2000 }); R.pass([m], 600, ...bag(422, 0, stock)); assert.equal(9 - stock[422], eaten, 'lack ' + lack); }
+  const m = man({ hp: 990, hpTick: 3 }); R.pass([m], 8, () => null); assert.equal(m.hp, 1000);
+});
+ok('stops at the end of the stock; the level of the food holds; mana is counted in the units of Classic', () => {
+  const s = { 422: 2 }, m = man({ maxHp: 9000 }); R.pass([m], 3600, ...bag(422, 0, s)); assert.equal(s[422], 0); assert.ok(Math.abs(m.hp - 100 - 2 * ITEMS[422].meal[0]) < 1e-6);
+  const low = man({ level: 14 }), s2 = { 422: 2 }; R.pass([low], 600, ...bag(422, 0, s2)); assert.equal(s2[422], 2); assert.equal(low.hp, 100);
+  const w = man({ hp: 1000, maxMana: 500, unit: 0.1 }), s3 = { 1205: 1 }; R.pass([w], 600, ...bag(0, 1205, s3)); assert.ok(Math.abs(w.mana - ITEMS[1205].meal[0] * 0.1) < 1e-6);
+});
+ok('a closed game: hours pass at once and end full', () => {
+  const m = man({ hpTick: 1, maxMana: 100, manaTick: 0.5 }), t = Date.now(); R.pass([m], 86400 * 365, () => null); assert.ok(R.full(m)); assert.ok(Date.now() - t < 200);
+  assert.equal(R.pass([man()], -50, () => null), 0, 'a clock turned back gives nothing');
+});
+ok('the mage of the party: water from 4, food from 6, the best rank the eater may take', () => {
+  assert.equal(R.conjured(3, 'mana', 3), null); assert.equal(R.conjured(4, 'mana', 4).from, 4); assert.equal(R.conjured(5, 'health', 5), null); assert.equal(R.conjured(6, 'health', 6).from, 6);
+  assert.ok(R.conjured(20, 'mana', 20).amount > R.conjured(20, 'mana', 4).amount, 'a low companion drinks a lower rank');
+});
+ok('a new hero: 4 food, casters 2 water more, warriors and rogues food only; every item exists in the game', () => {
+  const kinds = (race, cls) => R.starter(race, cls).map(x => (assert.ok(ITEMS[x[0]] && ITEMS[x[0]].meal, race + ' ' + cls + ' ' + x[0]), ITEMS[x[0]].restores + x[1])).join();
+  assert.equal(kinds('human', 'warrior'), 'health4'); assert.equal(kinds('human', 'rogue'), 'health4'); assert.equal(kinds('human', 'mage'), 'health4,mana2');
+});
+ok('help after a fight is the same as in a dungeon: a healer heals the living, the dead without one get up with half', () => {
+  const H = (cls, role) => ({ cls, role, level: 20, manaUnit: 1 }), C = (hp, mana) => ({ hp, maxHp: 100, mana, maxMana: 100 });
+  let c = [C(10, 40), C(30, 100)]; B.partyAid([H('warrior', 'dps'), H('priest', 'healer')], c); assert.equal(c[0].hp, 100); assert.equal(c[0].mana, 40);
+  c = [C(0, 0)]; B.partyAid([H('rogue', 'dps')], c); assert.deepEqual([c[0].hp, c[0].mana], [50, 50]);
+});
+console.log(n + ' recovery rules passed');

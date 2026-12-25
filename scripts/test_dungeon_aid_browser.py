@@ -14,11 +14,11 @@ KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/dungeon-aid'); out.mkdir(parents=True, exist_ok=True)
 def hero(party, **o):
     return dict({'id': 'da-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 24, 'xpCurve': 2, 'hxp': {}, 'party': ['me'] + party, 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
-            'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}, **o)
+            'money': 0, 'q': {}, 'zone': 'westfall', 'at': 'sentinel', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'starterMeals': 1, 'tav': {'st': 0, 'coll': {}}}, **o)
 # __starts: health at the start of each fight of the party of four (the screens also make one-hero battles to read numbers).
 # Enemies of every room, those that a fleeing guard brings too, die at the first blow; `lost` — indexes of the heroes who end the room dead.
 SHORT = """(lost)=>{const B=Battle,make=B.createBattle,end=B.endRoom;window.__starts=[];
-B.createBattle=function(o){const st=make(o);if(o.party.length===4)window.__starts.push(st.heroes.map(h=>Math.round(h.hp)));return st};
+B.createBattle=function(o){const st=make(o);if(o.party.length===4&&o.encounter!=='test')window.__starts.push(st.heroes.map(h=>Math.round(h.hp)));return st};
 const step=B.step;B.step=function(st){if(st.heroes.length>1)st.enemies.forEach(e=>{if(e.hp>1)e.hp=1});return step.apply(this,arguments)};
 B.endRoom=function(run,st){st.heroes.forEach((h,i)=>{h.hp=lost.includes(i)?0:Math.max(1,Math.round(h.maxHp*0.2))});return end(run,st)}}"""
 try:
@@ -48,20 +48,21 @@ try:
         assert all(x > 0 for x in pg.evaluate('()=>window.__starts[1]')), 'everybody fights the next room'
         pg, meta, aid = room(['paladin'], [0], 'paladin')
         assert '1 полный отдых' in meta and 'Искупление' in aid and 'лечит отряд до 100%' in aid, aid
-        pg, meta, aid = room(['rogue'], [1], 'nobody')
+        pg, meta, aid = room(['rogue'], [1], 'nobody', items={'4541': 9}, meals=[4541, 0], vitals={'at': 9e12, 'who': {'me': {'hp': 0.1, 'mana': 1}}})
         assert aid.endswith(' возвращается без воскрешения: 50% здоровья и маны.') and '1 полный отдых' in meta, (aid, meta)
+        eaten = "()=>JSON.parse(localStorage.getItem('%s')).chars[0].items['4541']" % KEY; left = pg.evaluate(eaten); pg.wait_for_timeout(2500); assert pg.evaluate(eaten) == left, 'between the rooms the slots after a battle wait'
         # no mage: bread and water from the merchant are the second rest, eaten only when it is taken
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
         def shop(pg):
             pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu button', has_text='Торговец').first.click()
-            for n in ('Дворфийский мягкий сыр', 'Ледяное молоко'):
+            for n in ('Дворфийский мягкий сыр', 'Дынный сок'):
                 pg.locator('.az-mf-item', has_text=n).locator('.az-mf-slot').click(); pg.screenshot(path=str(out / 'vendor.png'))
                 go = pg.locator('.az-mf-tip .az-mf-btn'); assert 'Купить 5 шт.' in go.inner_text(), go.inner_text(); go.click()
-            pg.screenshot(path=str(out / 'vendor-bought.png')); assert pg.evaluate(SAVED) == [{'422': 5, '1179': 5}, 375], pg.evaluate(SAVED); pg.locator('.az-mf-close').click()
+            pg.screenshot(path=str(out / 'vendor-bought.png')); assert pg.evaluate(SAVED) == [{'422': 5, '1205': 5}, 0], pg.evaluate(SAVED); pg.locator('.az-mf-close').click()
         pg, meta, aid = room(['rogue', 'warlock'], [1], 'bag', shop, money=1000)
         assert '2 полных отдыха' in meta and 'С едой из сумки' in meta, meta
         rest = pg.locator('#rrest'); rest.click(); assert pg.evaluate(SAVED)[0]['422'] == 5 and 'с едой из сумки' in rest.inner_text(), rest.inner_text()
-        pg.screenshot(path=str(out / 'bag-rest.png')); rest.click(); left = pg.evaluate(SAVED)[0]; assert (left['422'], left['1179']) == (2, 4) and rest.is_disabled(), left
+        pg.screenshot(path=str(out / 'bag-rest.png')); rest.click(); left = pg.evaluate(SAVED)[0]; assert (left['422'], left['1205']) == (2, 4) and rest.is_disabled(), left
         assert not errors, errors
         b.close()
 finally:

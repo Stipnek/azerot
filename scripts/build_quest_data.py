@@ -527,6 +527,12 @@ def loot(game, zones_loot, rewards, dungeon):
         # what it restores: a rest in a dungeon takes food and water; food that leaves a buff is kept for the buff (STAT-01 decisions 17, 18)
         if d['kind'] == 'food' and not any(re.search(r'сыт|вынослив|дух', e['text'], re.I) for e in d['effects']):
             d['restores'] = 'mana' if any('ед. маны' in e['text'] for e in d['effects']) else 'health'
+            # [amount, seconds] of one piece, from its Classic text: meals after a battle (src/core/recovery.js)
+            m = next((m for m in (re.search(r'([\d.]+) ед\. \S+ за (\d+) сек', e['text']) for e in d['effects']) if m), None)
+            if m:
+                d['meal'] = [float(m.group(1)), int(m.group(2))]
+            else:
+                errors.append(f'item {iid} {d["name"]}: no amount and seconds in its text')
         if not (ROOT / 'src/assets/icons' / (d['icon'] + '.jpg')).is_file():
             errors.append(f'item {iid} {d["name"]}: icon {d["icon"]} is not vendored (python3 scripts/icon_assets.py --fetch {d["icon"]})')
         if d['kind'] == 'gear' and not d.get('slot'):
