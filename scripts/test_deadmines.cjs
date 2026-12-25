@@ -37,6 +37,7 @@ assert.ok(warded > 20, 'Quick Flame Ward in ' + warded + ' of 40 fights'); asser
 // faces from the models with their sharp copies; music of the client's building: four rooms have their own
 const script = L.source('src/scripts/script-06.txt'), has = f => fs.statSync(path.join(__dirname, '..', 'src/assets/icons', f)).size;
 for (const k of Object.keys(LEVELS)) { if (k === 'pirateCompanion') continue; const icon = new RegExp('\\b' + k + ": '(creature_\\d+)'").exec(script); assert.ok(icon, k + ' has its own face'); assert.ok(has(icon[1] + '.jpg') && has('sharp/' + icon[1] + '.webp')); }
+const art = JSON.parse(/const ROOM_ART = (\{.*?\});/.exec(script)[1]); all.forEach(k => assert.ok(/^data:image\/webp/.test(art[k].phone) && /^data:image\/webp/.test(art[k].pc), k + ' has a phone and a PC picture'));
 const zones = require('./data/classic-battle-sounds.json').zones; assert.deepEqual(all.filter(k => zones[k]), ['dm_rhahk', 'dm_sneed', 'dm_gilnid', 'vancleef']);
 assert.equal(new Set(['deadmines', 'dm_rhahk', 'dm_sneed', 'dm_gilnid', 'vancleef'].map(k => zones[k].music)).size, 5, 'each has its own mood');
 console.log('The Deadmines: 24 enemies at Classic levels, Johnson in ' + (seen / N * 100).toFixed(1) + '% of runs, ward ' + warded + '/40, axe toss ' + toss + '/' + seenCarvers + ', faces and music.');

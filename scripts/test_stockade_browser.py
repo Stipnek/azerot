@@ -5,42 +5,27 @@ import functools, http.server, json, threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from dungeon_rooms_page import KEY, VIEWS, check_rooms, enter
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(Path(__file__).resolve().parents[1] / 'preview')))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = 'http://127.0.0.1:%d/combined.html' % srv.server_port
-KEY = 'azeroth-arms-hero-v1'
 out = Path('test-results/stockade'); out.mkdir(parents=True, exist_ok=True)
 HERO = {'id': 'st-1', 'name': 'Проверка', 'race': 'human', 'cls': 'warrior', 'level': 25, 'xpCurve': 2, 'hxp': {}, 'party': ['me', 'priest', 'mage', 'rogue', 'hunter'], 'specs': {'me': 'prot'}, 'items': {}, 'gear': {},
         'money': 0, 'q': {}, 'zone': 'elwynn', 'at': 'ew_stormwind', 'intro': {'elwynn': 1, 'westfall': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': {}}}
 ROOMS = ['stock_hall', 'stock_targorr', 'stock_north', 'stock_ward', 'stock_south', 'stock_kam', 'stock_hamhock', 'stock_thredd', 'stock_bruegal']
-VIEWS = {'phone': {'width': 412, 'height': 915}, 'pc': {'width': 1440, 'height': 810}}
-SCENE = """()=>{const p=document.querySelector('.scene-room'),i=p.querySelector('img');return i.complete&&i.naturalWidth?{w:i.naturalWidth,h:i.naturalHeight,filter:getComputedStyle(i).filter+getComputedStyle(p).filter,src:i.currentSrc.length+i.currentSrc.slice(-80)}:null}"""
+
+def look(pg, lobby):
+    text = ' '.join(lobby.inner_text().split()); assert 'Тюрьма Штормграда' in text and '8 основных боёв' in text and 'если встретится' in text, text
+    lobby.locator('nav button', has_text='Боссы').click(); text = ' '.join(lobby.inner_text().split())
+    assert 'встречается в 20% походов' in text and 'Базиль Тредд 29 ур.' in text and 'Таргорр Ужасный 24 ур.' in text, text
+    lobby.locator('nav button', has_text='Добыча').click(); assert lobby.locator('[data-dm-loot] details').count() == 6, 'loot of the six bosses only'
 
 def check(kind):
     with sync_playwright() as p:
-        b = p.chromium.launch(); errors, seen = [], set()
-        pg = b.new_context(viewport=VIEWS[kind]).new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
-        pg.goto(URL, wait_until='load', timeout=180000)
-        for room in ROOMS:
-            pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(25)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}", {'k': KEY, 'h': dict(HERO, at='ew_stockade')})
-            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').wait_for(timeout=30000)
-            pg.evaluate("(k)=>{const n=Battle.newRun;Battle.newRun=function(){const r=n.apply(this,arguments);r.rooms=[k];return r}}", room)
-            pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for()
-            if room == ROOMS[0]:
-                text = ' '.join(lobby.inner_text().split()); assert 'Тюрьма Штормграда' in text and '8 основных боёв' in text and 'если встретится' in text, text
-                lobby.locator('nav button', has_text='Боссы').click(); text = ' '.join(lobby.inner_text().split())
-                assert 'встречается в 20% походов' in text and 'Базиль Тредд 29 ур.' in text and 'Таргорр Ужасный 24 ур.' in text, text
-                lobby.locator('nav button', has_text='Добыча').click(); assert lobby.locator('[data-dm-loot] details').count() == 6, 'loot of the six bosses only'
-                pg.screenshot(path=str(out / (kind + '-lobby.png')))
-            lobby.locator('[data-dm-start]').click(); pg.locator('.scene-room img').first.wait_for(timeout=30000)
-            s = pg.wait_for_function(SCENE, timeout=30000).json_value()
-            assert (s['h'] > s['w']) == (kind == 'phone'), (room, s['w'], s['h']); assert 'brightness(0.45)' in s['filter'], (room, s['filter']); seen.add(s['src'])
-            pg.screenshot(path=str(out / (kind + '-' + room + '.png')))
-        assert len(seen) == len(ROOMS), 'every room has its own picture'; assert not errors, errors
-        b.close(); return kind
+        return check_rooms(p, URL, kind, dict(HERO, at='ew_stockade'), ROOMS, out, look)
 QUESTS = {'rr_stockade': [1], 'dw_stockade': [1], 'wt_stockade': [1], 'ew_uprising': [10, 8, 8], 'ew_bandanas': [10], 'ew_riots': [1]}
 SAVED = "()=>JSON.parse(localStorage.getItem('%s')).chars[0]" % KEY
 
@@ -50,8 +35,7 @@ def quests(_):
         def world(**o):
             pg = b.new_context(viewport=VIEWS['phone'], device_scale_factor=2).new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
             pg.goto(URL + '?testspeed=256', wait_until='load', timeout=180000); h = dict(HERO, **o)
-            pg.evaluate("(d)=>{const h=d.h;h.party.forEach(k=>{h.hxp[k]=Battle.xpAt(h.level)});localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:true}))}", {'k': KEY, 'h': h})
-            pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').wait_for(timeout=30000); pg.locator('#bnav [data-tab="map"]').click(); return pg
+            enter(pg, h); pg.locator('#bnav [data-tab="map"]').click(); return pg
         # level 14: the door is closed as in Classic; the entrance is seen, no quest is offered yet
         pg = world(level=14); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.wait_for(); assert 'Вход с 15 уровня' in lobby.inner_text() and lobby.locator('[data-dm-start]').is_disabled(); pg.screenshot(path=str(out / 'level-14.png')); pg.context.close()
         # the gate offers its three quests; one is taken from the journal and leads to the lobby
