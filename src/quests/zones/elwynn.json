@@ -58,9 +58,15 @@
   {"k": "rr_shoes2", "classic": 119, "need": ["rr_shoes1"], "minLevel": 13, "new": true, "quest": {"t": "goldshire", "d": "lakeshire", "e": "lakeshire", "npc": "кузнец Аргус", "goals": [], "englishName": "Return to Verner", "source": "https://warcraft.wiki.gg/wiki/Redridge_Mountains_quests", "adaptation": "Бои малыми группами; трофеи 1 за подходящего поверженного врага; награды по экономике автобатлера. Сбор и поиск — взаимодействия без отдельной мини-игры.", "goalGate": true}, "enc": {"name": "Доставка подков", "place": "Приозерье", "level": 18, "size": 1, "type": "talk", "enemies": [], "text": "Передай ответ Вернеру.", "tip": "Счётчики сохраняются; после каждого боя можно продолжить или уйти."}},
   {"k": "stoutmantle", "classic": 109, "need": [], "minLevel": 9, "new": true, "quest": {"t": "goldshire", "d": "sentinel", "npc": "маршал Дугхан"}, "enc": {"name": "Доклад Гриану Камнегриву", "place": "Сторожевой холм", "level": 10, "size": 1, "type": "talk", "enemies": [], "text": "Дробитель побеждён. Теперь путь ведёт в Западный край", "tip": "Просто поговори: боя не будет."}},
   {"k": "thomas_report", "classic": 39, "need": ["report_thomas"], "minLevel": 7, "new": true, "quest": {"t": "thomas", "d": "goldshire", "npc": "страж Томас"}, "enc": {"name": "Донесение Томаса", "place": "Златоземье", "level": 10, "text": "Расскажи маршалу Дугхану о гибели Рольфа и Малакая: мурлоков на востоке не сдержать", "type": "talk", "size": 1, "tip": "Просто поговори: боя не будет.", "enemies": []}},
-  {"k": "threat", "classic": 783, "need": [], "minLevel": 1, "new": true, "quest": {"t": "abbey", "d": "abbey", "npc": "помощник шерифа Виллем"}, "enc": {"name": "Внутренняя угроза", "place": "Североземье", "level": 1, "size": 1, "type": "talk", "enemies": [], "text": "Кобольды лезут на землю аббатства. Помощник шерифа просит поговорить с маршалом", "tip": "Просто поговори: боя не будет."}}
+  {"k": "threat", "classic": 783, "need": [], "minLevel": 1, "new": true, "quest": {"t": "abbey", "d": "abbey", "npc": "помощник шерифа Виллем"}, "enc": {"name": "Внутренняя угроза", "place": "Североземье", "level": 1, "size": 1, "type": "talk", "enemies": [], "text": "Кобольды лезут на землю аббатства. Помощник шерифа просит поговорить с маршалом", "tip": "Просто поговори: боя не будет."}},
+  {"k": "ew_uprising", "classic": 387, "need": [], "minLevel": 22, "new": true, "quest": {"t": "ew_stormwind", "d": "ew_stockade", "e": "ew_stormwind", "npc": "тюремщик Телвотер", "goals": [{"count": 10, "enemy": "stockPrisoner", "kind": "kill", "label": "Узник из Братства Справедливости"}, {"count": 8, "enemy": "stockConvict", "kind": "kill", "label": "Каторжник из Братства Справедливости"}, {"count": 8, "enemy": "stockInsurgent", "kind": "kill", "label": "Мятежник из Братства Справедливости"}], "dungeon": "stockade", "englishName": "Quell The Uprising"}, "enc": {"name": "Подавление бунта", "place": "Тюрьма Штормграда", "level": 26, "size": 5, "type": "dungeon", "elite": true, "enemies": ["stockPrisoner", "stockConvict", "stockInsurgent"], "text": "В Тюрьме бунт. Тюремщик Телвотер просит убить 10 узников, 8 каторжников и 8 мятежников из Братства Справедливости."}},
+  {"k": "ew_bandanas", "classic": 388, "need": [], "minLevel": 22, "new": true, "quest": {"t": "ew_stormwind", "d": "ew_stockade", "e": "ew_stormwind", "npc": "Никова Раскол", "goals": [{"count": 10, "enemy": "stockPrisoner", "also": ["stockCaptive", "stockInmate", "stockConvict", "stockInsurgent", "dextrenWard", "bazilThredd", "bruegal"], "kind": "collect", "label": "Красная шерстяная бандана"}], "dungeon": "stockade", "englishName": "The Color of Blood"}, "enc": {"name": "Цвет крови", "place": "Тюрьма Штормграда", "level": 26, "size": 5, "type": "dungeon", "elite": true, "enemies": ["stockPrisoner", "stockCaptive", "stockInmate"], "text": "Никова Раскол просит принести 10 красных шерстяных бандан. Их носят узники Тюрьмы."}},
+  {"k": "ew_riots", "classic": 391, "need": [], "minLevel": 16, "new": true, "quest": {"t": "ew_stormwind", "d": "ew_stockade", "e": "ew_stormwind", "npc": "тюремщик Телвотер", "goals": [{"count": 1, "enemy": "bazilThredd", "kind": "collect", "label": "Голова Базиля Тредда"}], "dungeon": "stockade", "englishName": "The Stockade Riots"}, "enc": {"name": "Бунтовщики в тюрьме", "place": "Тюрьма Штормграда", "level": 29, "size": 5, "type": "dungeon", "elite": true, "enemies": ["bazilThredd"], "text": "Бунт в Тюрьме поднял Базиль Тредд. Убей его и принеси голову тюремщику Телвотеру."}, "note": "Classic: после 373 и 389 (письмо ван Клифа, разговоры в Штормграде); цепочка пропущена (владелец 2026-12-24)"}
  ],
  "classic": [
+  {"id": 391, "title": "The Stockade Riots", "level": 29, "status": "game", "key": "ew_riots"},
+  {"id": 388, "title": "The Color of Blood", "level": 26, "status": "game", "key": "ew_bandanas"},
+  {"id": 387, "title": "Quell The Uprising", "level": 26, "status": "game", "key": "ew_uprising"},
   {"id": 783, "title": "A Threat Within", "level": 1, "status": "game", "key": "threat"},
   {"id": 16, "title": "Give Gerard a Drink", "level": 1, "status": "cut", "why": "нужна родниковая вода с торговца — механики нет; владелец 2026-12-10: выкинуть"},
   {"id": 5261, "title": "Eagan Peltskinner (quest)", "level": 2, "status": "game", "key": "ef_eagan"},
@@ -179,7 +185,8 @@
   "tavern": {"x": 28.5, "y": 31, "name": "Таверна: призыв героев", "label": "Таверна", "lx": 0, "ly": -5, "z": "elwynn", "svc": "tavern"},
   "poly": {"x": 23, "y": 38, "name": "Полигон: тренировочные манекены", "label": "Полигон", "lx": 0, "ly": -5, "z": "elwynn", "svc": "poly"},
   "ew_redridge": {"x": 93, "y": 72.7, "name": "Дорога в Красногорье", "label": "Красногорье ›", "lx": 0, "ly": -5, "edge": "right", "z": "elwynn"},
-  "ew_stormwind": {"x": 32, "y": 50, "name": "Ворота Штормграда", "label": "Штормград ›", "lx": 0, "ly": -5, "z": "elwynn"}
+  "ew_stormwind": {"x": 32, "y": 50, "name": "Ворота Штормграда", "label": "Штормград ›", "lx": 0, "ly": -5, "z": "elwynn"},
+  "ew_stockade": {"x": 18.5, "y": 46, "name": "Тюрьма Штормграда", "label": "Тюрьма", "lx": 0, "ly": -5, "z": "elwynn"}
  },
  "roads": [
   ["abbey", "echo"],
@@ -209,7 +216,8 @@
   ["eastvale", "village", [[80.5, 56]]],
   ["goldshire", "crystal", [[45, 68.5], [49, 70]]],
   ["thomas", "ew_redridge", [[77.5, 70.5], [81, 73.5], [87, 74.5]]],
-  ["goldshire", "ew_stormwind", [[39.5, 60], [37, 56], [33.5, 52.5]]]
+  ["goldshire", "ew_stormwind", [[39.5, 60], [37, 56], [33.5, 52.5]]],
+  ["ew_stormwind", "ew_stockade"]
  ],
  "enemies": {
   "ef_lurker": {"base": "murloc", "set": {"name": "Мурлок-скрытень"}},

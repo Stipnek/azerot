@@ -2,7 +2,7 @@
 
 Сгенерировано `scripts/build_quest_data.py --report` из снимка `src/quests/classic/rewards.json` (вики + Wowhead Classic) и правок `src/quests/loot.json`. Не править руками.
 
-Квестов с наградой: 121; предметов: 223.
+Квестов с наградой: 139; предметов: 264.
 
 ## Награды по квестам
 
@@ -18,6 +18,21 @@
 | `ar_plague5` | Hints of a New Plague? (5) (661) | Пыльные одеяния, Поножи легкой походки | — |
 | `ar_salvage` | Deep Sea Salvage (662) | — | Боевой молот Черной Воды |
 | `ar_treasure2` | Sunken Treasure (2) (666) | Гномский шокер, Сервомеханический кузнечный молот | — |
+| `dun_boarhunt` | The Boar Hunter (183) | Дворфийские матерчатые брюки, Дворфийские кожаные штаны | — |
+| `dun_evershine2` | Return to Bellowfiz (320) | Острый топор, Корявый короткий посох, Лагерный нож | — |
+| `dun_herd` | Protecting the Herd (314) | Брюки фермера, Мягкий кожаный мундир, Молот Холодной долины | — |
+| `dun_hold` | Frostmane Hold (quest) (287) | Одеяние Теплой Зимы, Каменный кулачный щит | — |
+| `dun_journal` | The Stolen Journal (218) | Дворфийский каплевидный щит, Гладкий дорожный посох | — |
+| `dun_outfitters` | Dwarven Outfitters (179) | Перчатки охотника на кроликов, Перчатки охотника на волков, Перчатки охотника на вепрей | — |
+| `dun_pilot` | The Lost Pilot (Classic) (419) | — | Дружинный осадный жилет |
+| `dun_recomb` | Operation Recombobulation (Classic) (412) | Перчатки водителя, Заляпанный маслом плащ | — |
+| `dun_revenge` | A Pilot's Revenge (Classic) (417) | Кинжал ремесленника, Компактный молот | — |
+| `dun_ribs` | Beer Basted Boar Ribs (quest) (384) | — | Кабаньи ребрышки в пиве ×5, Рецепт: кабаньи ребрышки в пиве |
+| `dun_stash` | Tundra MacGrann's Stolen Stash (312) | Железнокованные наручи, Шерстяные полуперчатки | — |
+| `dun_stout` | The Perfect Stout (315) | Плащ из козьего меха, Сплетенные из плюща наручи | — |
+| `dun_supplies` | Supplies to Tannok (2160) | Жесткая солонина, Освежающая ключевая вода | — |
+| `dun_threat` | A New Threat (Dun Morogh) (170) | Медвежья шаль, Крестьянский пояс, Снеговые сапоги | — |
+| `dun_whelps` | The Troll Cave (182) | Секач Старой Наковальни, Молот Старой Наковальни, Нож Старой Наковальни, Деревянный молот Старой Наковальни | Целебная трава ×3 |
 | `cl_cakes` | Dusky Crab Cakes (Classic) (93) | — | Рецепт: пирожок из паучатины |
 | `cl_emb15` | Bride of the Embalmer (253) | — | Оплечье Чести, Рыцарский щит Темнолесья |
 | `cl_grave2` | Morgan Ladimore (quest) (227) | — | "Роман о Моргане Ладиморе" |
@@ -31,6 +46,7 @@
 | `cl_watch3` | The Night Watch (3) (58) | Нагрудный патронташ Ночного Дозора, Колчан Ночного Дозора, Джутовый мешок Ночного Дозора | — |
 | `cl_wolves` | Wolves at Our Heels (Classic) (226) | — | Взрывпакет ×5 |
 | `cl_worgen4` | Worgen in the Woods (Classic, 4) (223) | Плащ веры, Щит Веры | Освященный жезл |
+| `dw_stockade` | Crime and Punishment (Classic) (377) | Сапоги посла, Кольчужные поножи Темнолесья | — |
 | `echo_raid` | Skirmish at Echo Ridge (21) | Пояс экипировщика, Сапоги экипировщика, Перчатки экипировщика | — |
 | `ef_bounty` | Bounty on Murlocs (46) | Длинный штык, Твердая металлическая дубина, Видавший виды меч | — |
 | `ef_candles` | Kobold Candles (60) | — | Горящая восковая палочка ×5 |
@@ -81,6 +97,7 @@
 | `rr_lunch3` | Delivering Daffodils (131) | — | Соте из рыбы-луны ×10 |
 | `rr_morganth` | Morganth (quest) (249) | — | Оплечье Розы |
 | `rr_poach` | Murloc Poachers (150) | — | Дворфийская удочка |
+| `rr_stockade` | What Comes Around... (386) | Длинный меч Люцина, Упрочненный посох из корня | — |
 | `rr_tharil` | Tharil'zun (quest) (19) | Закаленный огнем кулачный щит, Крушитель орков | — |
 | `rr_tools` | The Lost Tools (125) | — | Накладки из жесткой кожи ×2 |
 | `rr_whelps` | Underbelly Scales (122) | Сапоги из черного дракончика, Перчатки из черного дракончика | — |
@@ -129,6 +146,7 @@
 | `wt_ooze` | Digging Through the Ooze (470) | — | Сумка, покрытая грязью |
 | `wt_ormer3` | Ormer's Revenge (3) (296) | Погибель ящеров, Броня Погибели ящеров, Карьерный жезл | Рецепт: невероятно вкусный омлет |
 | `wt_past` | Uncovering the Past (299) | — | Шелковое оплечье Гамна |
+| `wt_stockade` | The Fury Runs Deep (378) | Пояс Опоры, Головокрушитель | — |
 
 ## Вырезано по решениям владельца
 
@@ -141,4 +159,4 @@
 | `lm_challenge` | Тонкая матерчатая рубашка (859) | рубашки и накидки не нужны (владелец 2026-12-10, решение 3) |
 | `wf_sander4` | Рубашка капитана Сандерса (3342) | рубашки и накидки не нужны (владелец 2026-12-10, решение 3) |
 
-Виды предметов: bag 8, buff 4, food 17, gear 170, misc 8, potion 4, recipe 12.
+Виды предметов: bag 8, buff 4, food 20, gear 207, misc 8, potion 4, recipe 13.

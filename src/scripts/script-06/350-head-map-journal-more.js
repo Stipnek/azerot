@@ -39,7 +39,7 @@
     const jorder = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort0).concat(jvis.filter(function (q) { return encOf(q.k).size > 1; }).sort(jsort0));
     if (!S.qsel || qIdx(S.qsel) === -1 || !jvis.some(function (q) { return q.k === S.qsel; })) S.qsel = jorder[0].k; /* верхний в журнале */
     const byPl = {};
-    vis.forEach(function (q) { if(isDungeon(q.k))return; const p = qPlace(q); (byPl[p] = byPl[p] || []).push(q); });
+    vis.forEach(function (q) { if(isDungeon(q.k)||q.dungeon&&qState(q.k)===1)return;/* на входе стоит значок подземелья (220) */ const p = qPlace(q); (byPl[p] = byPl[p] || []).push(q); });
     const selQ = vis.find(function (q) { return q.k === S.qsel; });
     const selPl = S.qopen ? (S.hub || (selQ ? qPlace(selQ) : null)) : null;
     $('map').innerHTML = MAP_SVG + towns + Object.keys(byPl).map(function (pl) {

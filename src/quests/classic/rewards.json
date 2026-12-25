@@ -1,6 +1,6 @@
 {
  "source": "quest_template of VMaNGOS 1.12 (scripts/data/classic-quest-numbers.json); nether.wowhead.com Classic tooltips (ruRU, enUS)",
- "retrieved": "2026-12-24",
+ "retrieved": "2026-12-25",
  "quests": {
   "5": {
    "title": "Jitters' Growling Gut"
@@ -1303,6 +1303,14 @@
   "313": {
    "title": "The Grizzled Den (quest)"
   },
+  "314": {
+   "title": "Protecting the Herd",
+   "choice": [
+    10549,
+    2817,
+    3103
+   ]
+  },
   "315": {
    "title": "The Perfect Stout",
    "choice": [
@@ -1379,6 +1387,20 @@
   "349": {
    "title": "Stranglethorn Fever (Classic)"
   },
+  "377": {
+   "title": "Crime and Punishment (Classic)",
+   "choice": [
+    2033,
+    2906
+   ]
+  },
+  "378": {
+   "title": "The Fury Runs Deep",
+   "choice": [
+    3562,
+    1264
+   ]
+  },
   "384": {
    "title": "Beer Basted Boar Ribs (quest)",
    "fixed": [
@@ -1405,6 +1427,22 @@
     ]
    ]
   },
+  "386": {
+   "title": "What Comes Around...",
+   "choice": [
+    3400,
+    1317
+   ]
+  },
+  "387": {
+   "title": "Quell The Uprising"
+  },
+  "388": {
+   "title": "The Color of Blood"
+  },
+  "391": {
+   "title": "The Stockade Riots"
+  },
   "400": {
    "title": "Tools for Steelgrill"
   },
@@ -1418,11 +1456,24 @@
     3153
    ]
   },
+  "413": {
+   "title": "Shimmer Stout (quest)"
+  },
+  "414": {
+   "title": "Stout to Kadrell"
+  },
   "416": {
    "title": "Rat Catching",
    "choice": [
     3158,
     860
+   ]
+  },
+  "417": {
+   "title": "A Pilot's Revenge (Classic)",
+   "choice": [
+    2218,
+    1009
    ]
   },
   "418": {
@@ -1438,8 +1489,23 @@
     ]
    ]
   },
+  "419": {
+   "title": "The Lost Pilot (Classic)",
+   "fixed": [
+    [
+     3151,
+     1
+    ]
+   ]
+  },
   "420": {
    "title": "Senir's Observations (2)"
+  },
+  "432": {
+   "title": "Those Blasted Troggs! (Classic)"
+  },
+  "433": {
+   "title": "The Public Servant (Classic)"
   },
   "436": {
    "title": "Ironband's Excavation"
@@ -2257,6 +2323,23 @@
    "sellPrice": 144,
    "englishName": "Well-used Sword"
   },
+  "1009": {
+   "name": "Компактный молот",
+   "quality": 2,
+   "icon": "inv_hammer_08",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "mace",
+   "stamina": 1,
+   "dmg": [
+    11,
+    21
+   ],
+   "speed": 2.3,
+   "bind": "pickup",
+   "sellPrice": 490,
+   "englishName": "Compact Hammer"
+  },
   "1010": {
    "name": "Корявый короткий посох",
    "quality": 1,
@@ -2517,6 +2600,24 @@
    "sellPrice": 82,
    "englishName": "Bag of Marbles"
   },
+  "1264": {
+   "name": "Головокрушитель",
+   "quality": 2,
+   "icon": "inv_mace_07",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "strength": 8,
+   "stamina": 3,
+   "dmg": [
+    32,
+    49
+   ],
+   "speed": 2.3,
+   "bind": "pickup",
+   "sellPrice": 3671,
+   "englishName": "Headbasher"
+  },
   "1273": {
    "name": "Лесная кольчуга",
    "quality": 2,
@@ -2627,6 +2728,24 @@
    "bind": "pickup",
    "sellPrice": 715,
    "englishName": "Smith's Trousers"
+  },
+  "1317": {
+   "name": "Упрочненный посох из корня",
+   "quality": 2,
+   "icon": "inv_staff_16",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "staff",
+   "strength": 1,
+   "spirit": 8,
+   "dmg": [
+    44,
+    67
+   ],
+   "speed": 3.3,
+   "bind": "pickup",
+   "sellPrice": 3500,
+   "englishName": "Hardened Root Staff"
   },
   "1319": {
    "name": "Кольцо Железной воли",
@@ -2889,6 +3008,20 @@
    "sellPrice": 8827,
    "englishName": "Archeus"
   },
+  "2033": {
+   "name": "Сапоги посла",
+   "quality": 2,
+   "icon": "inv_boots_08",
+   "invType": "feet",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 59,
+   "agility": 4,
+   "stamina": 4,
+   "bind": "pickup",
+   "sellPrice": 967,
+   "englishName": "Ambassador's Boots"
+  },
   "2041": {
    "name": "Мундир Западного Края",
    "quality": 3,
@@ -3074,6 +3207,23 @@
    "bind": "pickup",
    "sellPrice": 25,
    "englishName": "Anvilmar Knife"
+  },
+  "2218": {
+   "name": "Кинжал ремесленника",
+   "quality": 2,
+   "icon": "inv_weapon_shortblade_05",
+   "invType": "onehand",
+   "itemClass": "weapon",
+   "subtype": "dagger",
+   "agility": 1,
+   "dmg": [
+    8,
+    15
+   ],
+   "speed": 1.7,
+   "bind": "pickup",
+   "sellPrice": 501,
+   "englishName": "Craftsman's Dagger"
   },
   "2224": {
    "name": "Кинжал ополчения",
@@ -3348,6 +3498,19 @@
    "stack": 20,
    "englishName": "Lightforge Ingot"
   },
+  "2817": {
+   "name": "Мягкий кожаный мундир",
+   "quality": 2,
+   "icon": "inv_shirt_10",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 62,
+   "stamina": 2,
+   "bind": "pickup",
+   "sellPrice": 201,
+   "englishName": "Soft Leather Tunic"
+  },
   "2842": {
    "name": "Серебряный слиток",
    "quality": 2,
@@ -3468,6 +3631,20 @@
    "bind": "pickup",
    "sellPrice": 53,
    "englishName": "Goat Fur Cloak"
+  },
+  "2906": {
+   "name": "Кольчужные поножи Темнолесья",
+   "quality": 2,
+   "icon": "inv_pants_03",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 163,
+   "strength": 6,
+   "spirit": 6,
+   "bind": "pickup",
+   "sellPrice": 1810,
+   "englishName": "Darkshire Mail Leggings"
   },
   "2907": {
    "name": "Дворфийский двуручный дровокол",
@@ -3635,6 +3812,36 @@
    "bind": "pickup",
    "sellPrice": 11,
    "englishName": "Ensign Cloak"
+  },
+  "3103": {
+   "name": "Молот Холодной долины",
+   "quality": 2,
+   "icon": "inv_hammer_15",
+   "invType": "twohand",
+   "itemClass": "weapon",
+   "subtype": "mace2h",
+   "strength": 1,
+   "spirit": 1,
+   "dmg": [
+    18,
+    27
+   ],
+   "speed": 2.7,
+   "bind": "pickup",
+   "sellPrice": 466,
+   "englishName": "Coldridge Hammer"
+  },
+  "3151": {
+   "name": "Дружинный осадный жилет",
+   "quality": 1,
+   "icon": "inv_chest_chain",
+   "invType": "chest",
+   "itemClass": "armor",
+   "subtype": "mail",
+   "armor": 102,
+   "bind": "pickup",
+   "sellPrice": 87,
+   "englishName": "Siege Brigade Vest"
   },
   "3152": {
    "name": "Перчатки водителя",
@@ -3837,6 +4044,23 @@
    "sellPrice": 1250,
    "englishName": "Ooze-covered Bag"
   },
+  "3400": {
+   "name": "Длинный меч Люцина",
+   "quality": 2,
+   "icon": "inv_sword_20",
+   "invType": "mainhand",
+   "itemClass": "weapon",
+   "subtype": "sword",
+   "stamina": 4,
+   "dmg": [
+    22,
+    42
+   ],
+   "speed": 2.5,
+   "bind": "pickup",
+   "sellPrice": 2761,
+   "englishName": "Lucine Longsword"
+  },
   "3431": {
    "name": "Укрепленный костью кожаный доспех",
    "quality": 2,
@@ -3944,6 +4168,20 @@
    "bind": "pickup",
    "sellPrice": 895,
    "englishName": "Resilient Poncho"
+  },
+  "3562": {
+   "name": "Пояс Опоры",
+   "quality": 2,
+   "icon": "inv_belt_05",
+   "invType": "waist",
+   "itemClass": "armor",
+   "subtype": "leather",
+   "armor": 50,
+   "agility": 4,
+   "stamina": 2,
+   "bind": "pickup",
+   "sellPrice": 823,
+   "englishName": "Belt of Vindication"
   },
   "3566": {
    "name": "Броня Погибели ящеров",
@@ -5475,6 +5713,20 @@
    "bind": "pickup",
    "sellPrice": 81,
    "englishName": "Camping Knife"
+  },
+  "10549": {
+   "name": "Брюки фермера",
+   "quality": 2,
+   "icon": "inv_pants_13",
+   "invType": "legs",
+   "itemClass": "armor",
+   "subtype": "cloth",
+   "armor": 20,
+   "spirit": 1,
+   "stamina": 1,
+   "bind": "pickup",
+   "sellPrice": 162,
+   "englishName": "Rancher's Trousers"
   },
   "10550": {
    "name": "Шерстяные полуперчатки",

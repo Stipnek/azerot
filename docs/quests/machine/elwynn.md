@@ -59,10 +59,13 @@
 | `rr_shoes2` | Return to Verner | 18 | 13 | rr_shoes1 | None |
 | `rr_eye2` | A Watchful Eye | 21 | 20 | — | None |
 | `rr_eye1` | Theocritus' Retrieval | 23 | 15 | — | None |
+| `ew_bandanas` | The Color of Blood | 26 | 22 | — | None |
+| `ew_uprising` | Quell The Uprising | 26 | 22 | — | None |
 | `cl_stalvan4` | The Legend of Stalvan (4) | 28 | 22 | cl_stalvan3 | None |
 | `cl_stalvan7` | The Legend of Stalvan (7) | 28 | 22 | cl_stalvan4 | None |
 | `cl_stalvan8` | The Legend of Stalvan (8) | 28 | 22 | cl_stalvan7 | None |
 | `cl_stalvan9` | The Legend of Stalvan (9) | 28 | 22 | cl_stalvan8 | None |
+| `ew_riots` | The Stockade Riots | 29 | 16 | — | None |
 
 ## Квесты Classic зоны и решения
 
@@ -156,10 +159,13 @@
 | Rethban Ore (quest) (347) | 24 | не нужен | — | беготня по столице |
 | Return to Kristoff (346) | 24 | не нужен | — | беготня по столице |
 | Morganth (quest) (249) | 26 | в игре | `rr_morganth` |  |
+| Quell The Uprising (387) | 26 | в игре | `ew_uprising` |  |
+| The Color of Blood (388) | 26 | в игре | `ew_bandanas` |  |
 | The Legend of Stalvan (4) (69) | 28 | в игре | `cl_stalvan4` |  |
 | The Legend of Stalvan (5) (70) | 28 | не нужен | — | шаг в Штормграде вырезан, цепочка сокращена |
 | The Legend of Stalvan (7) (74) | 28 | в игре | `cl_stalvan7` |  |
 | The Legend of Stalvan (8) (75) | 28 | в игре | `cl_stalvan8` |  |
 | The Legend of Stalvan (9) (78) | 28 | в игре | `cl_stalvan9` |  |
+| The Stockade Riots (391) | 29 | в игре | `ew_riots` |  |
 
-Итого: классовый (D24) 25, не нужен 13, в игре 54, позже 1.
+Итого: классовый (D24) 25, не нужен 13, в игре 57, позже 1.

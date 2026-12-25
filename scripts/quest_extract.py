@@ -29,7 +29,8 @@ ID_FIX = {'Rest and Relaxation': 2158, 'An Unwelcome Guest': 34, 'Princess Must 
           "Krazek's Cookery": 210, 'Return to Corporal Kaleb': 622, 'Scaring Shaky': 606, 'Return to MacKinley': 607, 'Up to Snuff': 587,
           'Keep An Eye Out': 576, "The Captain's Chest (quest)": 8551, 'Hemet Nesingwary (quest)': 5762}
 # Classic 1.12 quests that the zone page of the wiki does not list (found by their givers in the VMaNGOS 1.12 database): quest page titles.
-UNLISTED = {'duskwood': ['Awaiting Word'], 'stranglethorn': ['Hunting in Stranglethorn']}
+UNLISTED = {'elwynn': ['Quell The Uprising', 'The Color of Blood', 'The Stockade Riots'],  # Stormwind has no map in the game: the Stockade quests are given at its gate in Elwynn (owner 2026-12-24)
+            'duskwood': ['Awaiting Word'], 'stranglethorn': ['Hunting in Stranglethorn']}
 ZONES = {
     'elwynn': ('Elwynn Forest', 'Elwynn Forest (Classic) quests'),
     'westfall': ('Westfall', 'Westfall quests'),
