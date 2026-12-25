@@ -38,6 +38,7 @@ try:
 
         def fight(url):
             pg.set_viewport_size({'width': 384, 'height': 740}); pg.goto(url, wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
+            pg.evaluate("()=>{const r=Battle.DUNGEONS.deadmines.rooms;if(r[0]==='dm_mine')r.shift()}")  # the run starts at Rhahk'Zor: the boss frame is checked too
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('#dm-map-entry').click(); pg.locator('#dm-lobby [data-dm-start]').click()
 
         def screens(name, js):
