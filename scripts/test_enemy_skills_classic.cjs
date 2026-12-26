@@ -764,4 +764,12 @@ ok('Damage wakes the hero from Sleep, Crash of Waves, Presence of Death and Inti
   }
 });
 
+/* A tutorial dummy is a target only (owner 2026-12-26, «манекены дерутся»): it never strikes nor comes closer, and the fight is won; the tank's dummy of the training ground still strikes. */
+{
+  for (const k of ['tutorial_train', 'tutorial_team']) for (const cls of ['warrior', 'mage']) {
+    const st = B.createBattle({ encounter: k, level: 1, main: cls, seed: 3, party: [{ cls, level: 1, main: true, race: 'human' }].concat(k === 'tutorial_team' ? [{ cls: 'priest', spec: 'holy', level: 1, race: 'human' }] : []) });
+    let g = 0; while (!st.over && g++ < 20000) for (const x of B.step(st)) assert.ok(!(['auto', 'dmg', 'skill', 'eskill', 'miss', 'dodge', 'parry'].includes(x.t) && st.enemies.some(e => e.id === x.src)), k + ': a dummy acts: ' + x.t);
+    assert.equal(st.result, 'win', k); assert.ok(st.heroes.every(h => h.hp === h.maxHp), k + ': nobody is hurt');
+  }
+}
 console.log('enemy skills (Classic) passed: ' + n);

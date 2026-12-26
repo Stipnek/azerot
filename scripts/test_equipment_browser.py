@@ -80,6 +80,7 @@ def run(browser, label, viewport):
         cf = dialog.locator('.az-cf-wrap').bounding_box()
         assert cf['x'] >= -1 and cf['x'] + cf['width'] <= viewport['width'] + 1, cf
         assert dialog.evaluate('(e) => e.scrollHeight <= e.clientHeight + 1'), 'only the bag scrolls'
+        assert dialog.evaluate('(e) => { const s = e.querySelector(".az-cb-scroll"), g = s.querySelector(".az-cb-grid"); return s.scrollHeight <= Math.max(s.clientHeight, g.offsetHeight) + 1; }'), 'the bag scrolls past its cells'
         expect(dialog.locator('.az-cb-count')).to_have_text('3 / 80')
         expect(dialog.locator('.az-cf-stats > div')).to_have_count(2)
         expect(dialog.locator('.az-cf-name')).to_have_count(0)  # owner 2026-12-24: icons at the slots, the rest in the tooltip

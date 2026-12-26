@@ -52,6 +52,15 @@ try:
             assert len({x for x, _ in cells}) == 1 and pg.evaluate(BOX, '#pt-card')['l'] > cells[0][0], (size, cells)
             pg.screenshot(path=str(out / f'desktop-{size[0]}.png')); pg.locator('#az-services-toggle').click(); pg.wait_for_timeout(250); middle(pg, '#az-services-menu', size); pg.keyboard.press('Escape')
             pg.context.close()
+        # the bag scrolls over its cells only: the frames of the last row, drawn larger than a cell, are no more place to scroll to (owner 2026-12-26, a cut row and a hole under it)
+        for size in ((1366, 768), (1920, 950), (1000, 600)):
+            pg = start(*size); pg.evaluate("()=>document.querySelector('#bnav [data-tab=\"hero\"]')?.click()"); pg.locator('#w-hero .az-cb-scroll').first.wait_for(state='attached')
+            for rows in (1, 6, 10):
+                r = pg.evaluate('''n=>{const g=document.querySelector('#w-hero .az-cb-grid'),s=g.parentElement,c=g.querySelector('.az-cb-slot')||g.appendChild(Object.assign(document.createElement('button'),{className:'az-cb-slot'}));
+                  g.style.setProperty('--rows',n);c.style.setProperty('--x',0);c.style.setProperty('--y',n-1);s.scrollTop=1e5;
+                  const b=e=>e.getBoundingClientRect().bottom;return {end:Math.abs(b(g)-b(s)),foot:Math.abs(b(s)-g.closest('.az-cb-wrap').querySelector('.az-cb-foot').getBoundingClientRect().top),top:s.scrollTop}}''', rows)
+                assert r['end'] < 1.5 and r['foot'] < 1.5 and (rows > 1 or r['top'] < 1), (size, rows, 'a hole under the cells of the bag', r)
+            pg.context.close()
         # the wheel keeps the place under the cursor; equipment on «Герой» changes the numbers beside it at once
         pg = start(1366, 768); at = "()=>{const s=document.getElementById('mapsc').getBoundingClientRect(),m=document.getElementById('map').getBoundingClientRect();return [(s.left+500-m.left)/m.width,(s.top+300-m.top)/m.height,m.width]}"
         f = pg.evaluate(BOX, '#mapsc'); pg.mouse.move(f['l'] + 500, f['t'] + 300); one = pg.evaluate(at); pg.mouse.wheel(0, -200); pg.wait_for_timeout(300); two = pg.evaluate(at)
