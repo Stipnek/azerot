@@ -33,7 +33,7 @@
   function still(box) {
     const ms = outMs(); if (!ms || box.closest('[hidden]')) return;
     if (box.uiBack) box.uiBack();
-    const old = box.cloneNode(true); old.removeAttribute('id'); old.inert = true; old.setAttribute('aria-hidden', 'true');
+    const old = box.cloneNode(true); old.removeAttribute('id'); old.querySelectorAll('[id]').forEach(function (x) { x.removeAttribute('id'); }); old.inert = true; old.setAttribute('aria-hidden', 'true');
     box.after(old); box.style.display = 'none';
     const back = function () { win.clearTimeout(timer); old.remove(); box.style.display = ''; if (box.uiBack === back) box.uiBack = null; }, timer = win.setTimeout(back, ms);
     box.uiBack = back;
