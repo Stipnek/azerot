@@ -51,7 +51,4 @@
     if (!Object.prototype.hasOwnProperty.call(ENERGY_COST, skill)) return true;
     return !!h.maxEnergy && Number.isFinite(h.energy) && h.energy + 1e-9 >= energyCost(h, skill);
   }
-  function energyBlocked(h, skill) {
-    return h.skills.indexOf(skill) !== -1 && !h.cd[skill] && !canPayEnergy(h, skill);
-  }
 

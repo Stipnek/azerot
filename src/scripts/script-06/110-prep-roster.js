@@ -22,13 +22,6 @@
   function unitPower(h) { return h.maxHp / 10 + (h.role === 'heal' ? h.healPow : h.atk); } /* то же для готового бойца (partyHeroes) */
   const PT_ROLES = [['all', 'Все'], ['tank', 'Танки'], ['heal', 'Лекари'], ['dd', 'Бойцы']];
   const PT_SORT = [['rar', 'Редкость'], ['lvl', 'Уровень'], ['pow', 'Рейтинг'], ['stars', 'Звёзды'], ['name', 'Имя'], ['new', 'Новые']];
-  function rosterTile(k) {
-    const c = B.CLASSES[clsOf(k)], g = tavRec(k), on = S.party.indexOf(k) !== -1;
-    const rc = g ? RAR[g.r].c : 'var(--line)';
-    return '<button class="rt ui-card ui-rare' + (on ? ' on' : '') + (S.ptSel === k ? ' sel' : '') + '" data-sel="' + k + '" style="--rc:' + rc + '" aria-label="' + esc(heroName(k) + ', ' + c.name + ', ' + hLevel(k) + ' уровень' + (on ? ', в отряде' : '')) + '">' +
-      '<span class="ri" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="rn" style="color:' + (g ? RAR[g.r].c : 'inherit') + '">' + esc(heroName(k) || c.name) + '</span>' +
-      '<span class="rl">' + esc(B.specOf(clsOf(k), specKey(k)).name) + ' · ' + hLevel(k) + '</span>' + (g ? '<span class="rs" aria-hidden="true">' + '★'.repeat(g.k) + '</span>' : '') + '</button>';
-  }
   function heroCard(k) {
     const ck = clsOf(k), c = B.CLASSES[ck]; if (!c) return '';
     const g = tavRec(k), me = k === 'me', sk = specKey(k), sp = B.specOf(ck, sk), x = kStats(k), on = S.party.indexOf(k) !== -1;

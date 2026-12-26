@@ -80,7 +80,6 @@
         }
         return;
       case 'paladin_prot': {
-        const looseE = foes.filter(function (e) { return e.aggro && e.aggro !== h.id && !e.mcAgg; }).sort(function (a, b) { return b.atk - a.atk; })[0];
         if (sk('holyshield') && pct(h) < 0.65 && !h.effects.some(function (f) { return f.kind === 'reflect' && !f.permanent; })) { use(st, h, 'holyshield'); mitig(h, 'holyshield', 0.7, 3); addEffect(h, { kind: 'reflect', amt: 0.3, turns: 3, src: h.id, name: 'Святой щит', icon: '🔰' }); return; }
         if (sk('pjudgement')) { const jt = tankTarget(st, h); use(st, h, 'pjudgement'); damage(st, h, jt, 1.0, { type: 'magic', threatBonus: 1.5 }); if (jt.hp > 0) addEffect(jt, { kind: 'weak', turns: 3, src: h.id, name: 'Правосудие', icon: '⚖️' }); return; }
         const stunT = foes.filter(function (e) { return !e.boss && !e.effects.some(function (f) { return f.kind === 'stun'; }); }).sort(function (a, b) { return b.atk - a.atk; })[0];

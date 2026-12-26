@@ -6,12 +6,6 @@
   let specPick = null, specCast = null;
   function specSwitchAllowed() { return !!S.hero && ARMS_HERO_MODE && canSpecialize('me') && Object.keys(B.CLASSES[S.main].specs).length > 1; }
   function specInCombat() { return !!(st && !st.over) || !!run || playing; }
-  function specPoints(key) {
-    const lv = hLevel('me');
-    if (S.main === 'warrior' && key === 'arms') { const v = B.armsIntegrated.validate(armsHeroData(S.hero, lv), lv); return v.ok ? v.spent + '/' + v.budget : ''; }
-    const R = B.specTalents && B.specTalents.rules(S.main, key); if (!R) return '';
-    const v = R.validate(specTalentData(S.hero, key, lv), lv); return v.spent + '/' + v.budget;
-  }
   function specIcon(key, size) {
     /* Владелец, 27 ноября: на карточке — только иконка спека (без иконки класса), маленькая. */
     const c = B.CLASSES[S.main], name = AZ_SPEC_ICONS[S.main] && AZ_SPEC_ICONS[S.main][key];

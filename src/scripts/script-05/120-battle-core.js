@@ -518,6 +518,7 @@
       if (u.oom && u.mana >= u.maxMana * MANA_CFG.oomBack) u.oom = false;
     }
     itemHealthTick(u); /* здоровье за 5 с от вещей (236) */
+    hunterSpiritBond(st, u); /* талант охотника (228) */
     const list = u.effects.slice();
     for (let i = 0; i < list.length; i++) {
       const f = list[i];
