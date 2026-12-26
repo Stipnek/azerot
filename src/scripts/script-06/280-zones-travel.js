@@ -260,7 +260,7 @@
   }
   /* Любое перемещение героя (взять квест, выполнить, сдать, поговорить): шанс засады 5% на каждую зону пути.
      Место в другой зоне — дорогой до перехода и дальше; «Пропустить» пропускает весь остаток пути (S.trip.skip), кроме засады. */
-  function travel(pl, done) { S.trip = { skip: false, goal: PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name }; tripStep(pl, function () { S.trip = null; done(); }); }
+  function travel(pl, done, goal) { S.trip = { skip: false, goal: goal || (PLACES[pl].z === heroZone() ? '' : ZONES[PLACES[pl].z].name) }; tripStep(pl, function () { S.trip = null; done(); }); }
   function tripStep(pl, done) {
     const leg = PLACES[pl].z === heroZone() ? null : (worldRoute(pl) || [])[0], stop = leg ? leg.from : pl;
     S.view = heroZone();
