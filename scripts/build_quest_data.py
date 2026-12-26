@@ -597,6 +597,12 @@ def vendor_items():
     return items()
 
 
+def auction_items():
+    """Items the auction is to sell (scripts/build_auction_items.py, made of the database); nothing sells or drops them yet."""
+    from build_auction_items import auction_items as items  # that module reads this one
+    return items()
+
+
 def loot_report(game, classic, rewards, per_quest, items, cut):
     used = {i for r in per_quest.values() for i in r['choice'] + [f[0] for f in r['fixed']]}
     items = {i: d for i, d in items.items() if i in used}  # quest rewards only: the dungeon loot is in docs/loot/deadmines.md
@@ -671,7 +677,7 @@ def main(argv):
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
-    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**rare_items(), **vendor_items(), **world_items(), **dungeon_items()})
+    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**auction_items(), **rare_items(), **vendor_items(), **world_items(), **dungeon_items()})
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
     data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links, coins, bag_prices(rewards))
