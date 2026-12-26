@@ -106,7 +106,7 @@
     const own = gearItems.filter(function (i) { return bagItemCount(h, i) > 0 && canEquipQuestGear(h, i) && gearSlotReady(i) && (i.requiredLevel || 0) <= lv; });
     if (vitalsEntered < 0.7) return 'Герой вышел в бой раненым: здоровья было ' + Math.round(vitalsEntered * 100) + '%. ' + mealAdvice();
     const off = gearItemIn(h, 'offhand'), hand = { warrior: 'mainhand', paladin: 'mainhand', rogue: 'mainhand', hunter: 'ranged' }[h.cls], held = hand && gearItemIn(h, hand); /* остальные бьют заклинаниями */
-    const arms = hand && own.filter(function (i) { return gearKeyAllowed(h, i, hand) && !(hand === 'mainhand' && i.twoHand && off) && itemDps(i) > (held ? itemDps(held) : 0) * 1.05; }).sort(function (a, b) { return itemDps(b) - itemDps(a); })[0];
+    const arms = hand && own.filter(function (i) { return gearKeyAllowed(h, i, hand) && !(hand === 'mainhand' && i.twoHand && off) && itemDps(i) > (held ? itemDps(held) : 0) * 1.05 && gearBetterKeys(h, i).indexOf(hand) !== -1; }).sort(function (a, b) { return itemDps(b) - itemDps(a); })[0];
     if (arms) return 'В сумке есть оружие сильнее: «' + arms.name + '». Надень его: «Герой» → «Экипировка».';
     if (!(off && off.shield) && own.some(function (i) { return i.shield; })) return !styleItems('shield') ? 'В сумке есть щит, но к нему нужно одноручное оружие. Его продаёт торговец.'
       : 'В сумке есть щит: с ним враги бьют слабее. ' + (h.cls === 'warrior' ? 'Включи его: «Отряд» → «Стиль боя» → «Щит».' : 'Надень его: «Герой» → «Экипировка».');
@@ -128,11 +128,11 @@
     if (vitalsEntered < 0.7 && (!run || state.encounter === run.rooms[0])) return tip('Отряд вышел в бой раненым: здоровья было в среднем ' + Math.round(vitalsEntered * 100) + '%. ' + mealAdvice(true));
     if (!heals.length) return tip('В бою не было лекаря: отряд получил ' + sum('taken') + ' урона, а вылечил\u00a0' + sum('heal') + '.', teamFix('heal'), 'Лекарем может быть жрец, паладин или друид.');
     if (!tanks.length) return tip('В бою не было танка: удары врагов принимали остальные.', teamFix('tank'), 'Танком может быть воин, паладин или друид.');
+    if (foe > lv + 1) return tip(foeTip(foe, lv)); /* раньше гибели и маны: они — следствие */
     if (heals.length === 1 && fell === heals[0]) return tip('Первым погиб лекарь: ' + fell.name + when + '. Дальше лечить было некому.');
     const dry = heals.find(function (h) { return h.maxMana && h.mana < h.maxMana * 0.1; });
     if (dry) return tip('У лекаря кончилась мана: ' + dry.name + '.', teamFix('heal', dry), 'Нужен лекарь или бойцы уровнем выше.');
     if (fell && fell.role === 'tank') return tip('Первым погиб танк: ' + fell.name + when + '.', teamFix('tank', fell), fell.level < lv ? 'Он ниже тебя уровнем.' : 'Отряду нужен ещё уровень.');
-    if (foe > lv + 1) return tip(foeTip(foe, lv));
     if (state.enrageStacks > 0) return tip('Бой затянулся, и враги вошли в ярость: не хватило урона.', tanks.length > 1 || heals.length > 1 ? teamFix('dd') : null, 'Отряду нужен ещё уровень.');
     return tip('Отряду не хватило сил: он получил ' + sum('taken') + ' урона, а вылечил\u00a0' + sum('heal') + '. Вернись, когда поднимешь уровень.');
   }

@@ -214,6 +214,8 @@
   function bagItemCount(hero, item) {
     return Math.max(0, inventoryCount(hero.items, item.id) - gearWornKeys(hero, item).length);
   }
+  /* SLOT-01: снятие, если вещь надета и запасной копии нет; иначе — надевание в ячейку по умолчанию (свободную или первую). */
+  function azGearRemoving(hero,item){return gearWornKeys(hero,item).length>0&&!bagItemCount(hero,item);}
   function addInventoryItem(hero, id, count) {
     if (!hero || !gearItems.some(function (item) { return item.id === id; }) || !Number.isSafeInteger(count) || count <= 0) return false;
     const total = inventoryCount(hero.items, id) + count;
@@ -246,24 +248,59 @@
   }
   /* Вещь, которую сменит новая в этой ячейке; под двуручным оружием левая рука пуста, но сменится двуручное. */
   function gearReplaced(hero, key) { return gearItemIn(hero, key) || (key === 'offhand' && !gearKeyFree(hero, key) ? gearItemIn(hero, 'mainhand') : null); }
-  /* В сколько ячеек вещь просится: пустая, оружие с большим уроном в секунду, броня с большей бронёй (gearDiff). Щит и двуручное или второе оружие
-     не сравнить: щит берёт только пустую левую руку, в том числе под двуручным. */
-  function gearBetterKeys(hero, item) {
-    if (!canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return [];
-    const weapon = function (i) { return !!i.weaponType && !i.shield; };
-    return gearEquipKeys(hero, item).filter(function (key) {
-      const old = gearReplaced(hero, key); if (!old) return true;
-      if (weapon(old) !== weapon(item)) return !gearItemIn(hero, key);
-      return gearDiff(item, old).some(function (d) { return d.up && d.label === (weapon(item) ? 'Урон в секунду' : 'Броня'); });
-    });
+  /* Лучше ли вещь надетой, решает прогноз боя, а не числа вещи: герой собирается тем же расчётом, что «Если надеть» и сам бой (partyHeroes), до и после
+     смены. Поэтому класс и специализация учтены сами: облику зверя урон оружия ничего не даёт, охотнику его даёт дальнобойное, дух в бою не работает.
+     heroForce — чем герой силён: life — сколько физического урона выдержит (здоровье, броня, уклонение), hp, damage — урон автоатаки в секунду с критом;
+     у того, кто бьёт и лечит заклинаниями, вместо него mana (интеллект) и wand — выстрелы жезлом; blade — кинжал для Удара в спину разбойника. */
+  function unitDps(u) { return B.classicHit({ rnd: function () { return .5; } }, u, { auto: true }) / B.TURN_SEC; }
+  function heroForce(u) {
+    const c = u.classic, spells = u.type === 'magic' && u.role !== 'tank' /* паладин «Защиты» бьёт оружием */, wand = c.ranged && c.ranged.kind === 'wand' ? c.ranged : null;
+    return { life: u.maxHp / (1 - B.armorShare(u)) / (1 - (u.dodgeBase || 0)), hp: u.maxHp, damage: spells ? 0 : unitDps(u) * (1 + (u.crit || 0) * (B.classic.CRIT_MULTIPLIER.physical - 1)),
+      mana: u.resource === 'mana' ? B.classic.mana(u.cls, u.level, c.stats.int) : 0, wand: wand ? (wand.min + wand.max) / 2 / wand.speed : 0,
+      blade: u.cls === 'rogue' && c.main && c.main.type === 'dagger' && u.skills.indexOf('backstab') !== -1 ? 1 : 0 };
   }
-  /* Хлам — серые вещи (качество 0 Classic) с ценой. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
+  /* Прогноз помнится, пока на герое то же самое: сдача задания и окно торговца спрашивают о десятках вещей по нескольку раз. */
+  const GEAR_NOTICE = 0.03; /* потеря до 3% — незаметная: −1 к характеристике на 20 уровне */
+  let gearTrials = { of: '', now: null, by: new Map() };
+  /* 'better' — что-то выросло, ничто заметно не упало, и рост больше потери; 'mixed' — одно выросло, другое упало; 'worse' — не выросло ничего. gain — на
+     сколько долей выросло всё вместе. Пустая ячейка — всегда лучше, если вещь не снимает другую. */
+  function gearVerdict(hero, item, key) {
+    const own = hero.gear, force = function (gear) { hero.gear = gear; try { return heroForce(partyHeroes(['me'])[0]); } finally { hero.gear = own; } };
+    const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me')]), id = item.id + ':' + key;
+    if (gearTrials.of !== of) gearTrials = { of: of, now: force(own), by: new Map() };
+    if (gearTrials.by.has(id)) return gearTrials.by.get(id);
+    const trial = { items: hero.items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: 'worse', gain: 0 };
+    if (equipGear(trial, item, key)) {
+      const now = gearTrials.now, then = force(trial.gear); let up = 0, down = 0;
+      Object.keys(now).forEach(function (k) { const d = (then[k] - now[k]) / (now[k] || then[k] || 1); out.gain += d; up = Math.max(up, d); down = Math.max(down, -d); });
+      if (own && own.mainhand && !trial.gear.mainhand) down = Math.max(down, 1); /* вещь левой руки сняла двуручное: правая рука пуста */
+      const fits = down <= GEAR_NOTICE && (gearKeyFree(hero, key) || up > down + 1e-9);
+      out.is = fits ? 'better' : up > 1e-9 ? 'mixed' : 'worse';
+    }
+    gearTrials.by.set(id, out); return out;
+  }
+  /* Ячейки, где вещь лучше надетой: кнопка «Надеть» у добычи; unsure — и те, где спорно: «Продать весь хлам» такое не продаёт. */
+  function gearBetterKeys(hero, item, unsure) {
+    if (!canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return [];
+    const keys = gearEquipKeys(hero, item), two = (gearItemIn(hero, 'mainhand') || {}).twoHand; /* одноручное вместо двуручного — в правую руку */
+    return keys.filter(function (key) { if (key === 'offhand' && two && keys.length > 1) return false; const is = gearVerdict(hero, item, key).is; return is === 'better' || !!unsure && is === 'mixed'; });
+  }
+  /* Ячейка для кнопки «Надеть» у добычи: из тех, где вещь лучше, пустая, а если пустой нет — с худшей вещью (оружие — по урону в секунду, остальное — где
+     прирост больше). Где надевание сняло бы ещё и вещь другой руки (двуручное — щит или левое оружие, левая рука — двуручное), кнопки нет: это игрок
+     решает в карточке вещи. */
+  function gearWearKey(hero, item) {
+    if (!hero || bagItemCount(hero, item) < 1) return null;
+    const worth = function (key) { const old = gearItemIn(hero, key); return !old ? -Infinity : old.weaponType && !old.shield ? itemDps(old) : -gearVerdict(hero, item, key).gain; };
+    return gearBetterKeys(hero, item).filter(function (key) { return key === 'offhand' ? !(gearItemIn(hero, 'mainhand') || {}).twoHand : !(key === 'mainhand' && item.twoHand && gearItemIn(hero, 'offhand')); })
+      .map(function (key) { return [key, worth(key)]; }).sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0; }).map(function (x) { return x[0]; })[0] || null;
+  }
+  /* Хлам — серые вещи (качество 0 Classic) с ценой. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), спорное — тоже, столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
      сырьё — ткань, руда, кожа — в Classic белое и сюда не попадает. */
   const JUNK_COLOR = '#9d9d9d';
   function junkItems(hero) {
     const kept = [].concat(hero.slots || [], hero.meals || []);
     return gearItems.filter(function (i) { return i.color === JUNK_COLOR && i.price > 0 && !i.questItem && kept.indexOf(i.id) === -1 && bagItemCount(hero, i) > 0; })
-      .map(function (i) { const count = bagItemCount(hero, i) - gearBetterKeys(hero, i).length; return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });
+      .map(function (i) { const count = bagItemCount(hero, i) - gearBetterKeys(hero, i, true).length; return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });
   }
   /* Дешёвое продаётся первым: если видов хлама больше 12, в выкупе остаётся самое дорогое. */
   function sellJunk(hero) {

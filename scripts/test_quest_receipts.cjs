@@ -20,9 +20,9 @@ function fixture(key='kobold_camp',options={}){
  qStones:()=>6,tavOf:()=>tv,setQ:(k,v)=>{hero.q[k]=v;},qRepN:k=>hero.rep[k]||0,
  syncLevel(){},save:()=>{events.saved=JSON.stringify(hero);return options.save!==false;},
  qVisible:()=>false,renderHead(){},renderMap(){},renderJournal(){events.journal++;},$:()=>node,moneyHtml:n=>'<span>'+n+'</span>',
- tvToast:(html,duration)=>events.toasts.push({html,duration})};
+ tvToast:(html,duration,acts)=>events.toasts.push({html,duration,acts}),azItemIconHtml:()=>'<svg></svg>'};
  c.window=c;c.matchMedia=()=>({matches:false,addEventListener(){}});
- vm.createContext(c);vm.runInContext(code,c);c.key=key;
+ require('./lib_hero_preview.cjs')(B,c,options.spec);vm.createContext(c);vm.runInContext(code,c);c.key=key;
  return {c,hero,tv,events,turn(){vm.runInContext('turnIn(key)',c);}};
 }
 const D=JSON.parse(JSON.stringify(vm.runInContext('QUEST_DATA',fixture().c)));
@@ -32,11 +32,11 @@ f.turn();assert.equal(f.events.xp,1);assert.equal(f.c.S.money,40);assert.equal(f
 f=fixture('cl_sven15',{cls:'priest',spec:'holy'});assert.deepEqual(D.quests.cl_sven15.loot,{choice:[2954,2953,1282],fixed:[[7344,1]]});
 f.turn();assert.equal(f.events.xp,0,'a choice is required');assert.equal(f.c.S.qsel,'cl_sven15','an automatic hand-in opens the quest card for the choice');assert.equal(f.c.S.qopen,true);f.turn();assert.equal(f.events.journal,1,'with the card open the journal is redrawn');assert.equal(f.hero.q.cl_sven15,2);assert.deepEqual({...f.hero.items},{});
 assert.equal(vm.runInContext('selectQuestGear(S.hero,key,2954)',f.c),true);f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.items[2954],1);assert.equal(f.hero.items[7344],1);assert.equal(f.hero.items[2953],undefined);
-assert.ok(f.events.toasts[0].html.includes('Кюлоты Ночного Дозора'));assert.ok(f.events.toasts[0].html.includes('Факел Божественного пламени'));assert.ok(f.events.toasts[0].html.includes('Выносливость +9'));assert.equal(JSON.parse(f.events.saved).items[7344],1);
+assert.ok(f.events.toasts[0].html.includes('Кюлоты Ночного Дозора'));assert.ok(f.events.toasts[0].html.includes('Факел Божественного пламени'));assert.ok(f.events.toasts[0].html.includes('Ячейка пуста')&&f.events.toasts[0].html.includes('data-loot-wear'),'the pants go to an empty slot: the button is in the notice');assert.equal(JSON.parse(f.events.saved).items[7344],1);
 for(const state of [0,1,3]){f=fixture('cl_kabobs',{state});f.turn();assert.equal(f.events.xp,0);assert.equal(f.events.toasts.length,0);assert.deepEqual({...f.hero.items},{});}
 f=fixture('cl_kabobs',{goals:false});f.turn();assert.equal(f.events.xp,0);assert.deepEqual({...f.hero.items},{});
 // several fixed rewards with counts (food ×4 and its recipe) go to the bag together
-f=fixture('cl_kabobs');f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.items[1017],4);assert.equal(f.hero.items[2701],1);assert.equal(f.events.toasts[0].duration,6500);
+f=fixture('cl_kabobs');f.turn();assert.equal(f.events.xp,1);assert.equal(f.hero.items[1017],4);assert.equal(f.hero.items[2701],1);assert.equal(f.events.toasts[0].duration,6500);assert.deepEqual([...f.events.toasts[0].acts],[],'a notice with items catches the touches');
 // overflow of one reward: nothing is granted, the quest is not turned in
 f=fixture('cl_sven15',{cls:'warrior',spec:'prot',items:{7344:Number.MAX_SAFE_INTEGER}});vm.runInContext('selectQuestGear(S.hero,key,2953)',f.c);f.turn();
 assert.equal(f.events.xp,0);assert.equal(f.hero.q.cl_sven15,2);assert.deepEqual({...f.hero.items},{7344:Number.MAX_SAFE_INTEGER});assert.equal(f.c.S.money,0);assert.ok(f.events.toasts[0].html.includes('Квест не сдан'));
