@@ -25,15 +25,15 @@
   function flightMaster(k) { return B.flightPaths.points[k].npc + ', ' + hearthName(k); }
   function flightRow(r) {
     const p = PLACES[r.place], over = r.route ? r.route.stops.slice(1, -1) : [], poor = r.route && r.route.cost > S.money;
-    const note = !r.route ? 'сначала дойди пешком: ' + hearthName(r.need) : poor ? 'не хватает денег' : over.length ? 'через ' + over.map(hearthName).join(', ') : '';
+    const note = !r.route ? 'не открыт: ' + hearthName(r.need) : poor ? 'не хватает денег' : over.length ? 'через ' + over.map(hearthName).join(', ') : '';
     return '<button type="button" class="ui-card flight-row" data-fly="' + r.place + '"' + (r.route && !poor ? '' : ' disabled') + '><span><b>' + esc(hearthName(r.place)) + '</b><small>' + esc(ZONES[p.z].name + (note ? ' · ' + note : '')) + '</small></span>' + (r.route ? '<span class="flight-cost">' + moneyHtml(r.route.cost) + '</span>' : '') + '</button>';
   }
   function flightRender() {
     const from = flightFrom(), here = from === S.hero.at, known = flightKnown(), points = B.flightPaths.points;
     const rows = B.flights.list(points, B.flightPaths.paths, known, from), rest = Object.keys(points).filter(function (k) { return !known[k] && k !== from; });
-    $('flightbody').innerHTML = '<h3>Полёты</h3><p class="hint">' + (here ? esc(flightMaster(from)) + '. Куда летим?' : 'Сначала дойдём до ближайшего укротителя грифонов: ' + esc(flightMaster(from)) + '.') + ' Деньги: ' + moneyHtml(S.money) + '</p>'
-      + (rows.length ? '<div class="flight-list">' + rows.map(flightRow).join('') + '</div>' : '<p>Лететь пока некуда: нужны две точки.</p>')
-      + (rest.length ? '<p class="hint">Новая точка открывается, когда герой дойдёт до укротителя грифонов. Ещё не открыты: ' + rest.map(function (k) { return esc(hearthName(k)); }).join(', ') + '.</p>' : '');
+    $('flightbody').innerHTML = '<h3>Полёты</h3><p class="hint">' + (here ? '' : 'Идти к: ') + esc(flightMaster(from)) + ' · ' + moneyHtml(S.money) + '</p>'
+      + (rows.length ? '<div class="flight-list">' + rows.map(flightRow).join('') + '</div>' : '<p>Лететь некуда</p>')
+      + (rest.length ? '<p class="hint">Не открыты: ' + rest.map(function (k) { return esc(hearthName(k)); }).join(', ') + '</p>' : '');
   }
   function flightOpen() {
     if (!elwynnGatherFree() || S.trip) return;
@@ -63,7 +63,7 @@
   }
   function flightTake(from, to, skip) {
     const r = B.flights.route(B.flightPaths.paths, flightKnown(), from, to);
-    if (!r || r.cost > S.money) { renderMap(); tvToast(r ? 'На полёт не хватает денег.' : 'Туда отсюда не долететь.'); return; }
+    if (!r || r.cost > S.money) { renderMap(); tvToast(r ? 'Не хватает денег' : 'Туда не долететь'); return; }
     const land = function () {
       restNow(); /* отдых за время до полёта считается по старому месту */
       S.money -= r.cost;

@@ -58,7 +58,7 @@ try:
                 # every stat is explained in «Подробно»
                 pg.locator('#w-hero button', has_text='Подробно').click()
                 helptxt = pg.locator('dialog[open]').inner_text()
-                for l in ('Сила, Ловкость, Интеллект', 'Сила атаки', 'Крит', 'Скорость', 'Здоровье', 'Броня', 'Парирование', 'Сопротивления', 'Ресурс'):
+                for l in ('Сила, Ловкость', 'Ловкость', 'Интеллект', 'Сила атаки', 'Крит', 'Скорость', 'Здоровье', 'Броня', 'Парирование', 'Сопротивления', 'Ярость'):
                     assert l + ' —' in helptxt or l + '.' in helptxt, (l, helptxt)
                 assert 'Сила лечения' not in helptxt, 'healer-only line'
                 pg.locator('dialog[open] button', has_text='Закрыть').click()

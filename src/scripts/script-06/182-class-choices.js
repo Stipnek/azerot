@@ -7,8 +7,7 @@
   function mcPanel(k) {
     if (clsOf(k) !== 'priest') return '';
     const sk = B.SKILLS.mindcontrol, from = trainerLevel(B.PRIEST_TRAINER, 'mindcontrol'), open = hLevel(k) >= from, on = prepOf(k).mc !== false;
-    return choicePanel(k, 'mc', sk.name, [{ id: 'on', name: 'Включён', icon: prepIcon(wowIcon(sk)), open: open, from: from }, { id: 'off', name: 'Выключен', icon: prepIcon(wowIcon(sk)), open: open, from: from }], open ? (on ? 'on' : 'off') : '',
-      !open ? '' : on ? 'В тяжёлом бою, когда врагов 2–3: гуманоид не выше уровня жреца дерётся за отряд. Жрец в это время не действует.' : 'Жрец только лечит и бьёт сам.');
+    return choicePanel(k, 'mc', sk.name, [{ id: 'on', name: 'Включён', icon: prepIcon(wowIcon(sk)), open: open, from: from }, { id: 'off', name: 'Выключен', icon: prepIcon(wowIcon(sk)), open: open, from: from }], open ? (on ? 'on' : 'off') : '');
   }
   /* Стиль воина. Спутник одет в комплект нужного стиля; главный герой надевает лучшее оружие и щит из своей сумки. */
   const STYLE_NAMES = { two: 'Двуручное', shield: 'Щит', dual: 'Два оружия' }, STYLE_ICONS = { two: 'styleTwo', shield: 'styleShield', dual: 'fight' };
@@ -33,14 +32,14 @@
       const late = s === 'dual' && lv < dual, no = me && !late && s !== on && !styleItems(s); bare = bare || no;
       return { id: s, name: STYLE_NAMES[s], icon: prepIcon(gameIcon(STYLE_ICONS[s])), open: !late && !no, from: dual, note: no ? styleLack(s) : '' };
     });
-    return choicePanel(k, 'style', 'Стиль боя', opts, on, me ? 'Надевает лучшее подходящее из сумки.' : 'Комплект спутника меняется под стиль.');
+    return choicePanel(k, 'style', 'Стиль боя', opts, on);
   }
   function backupPanel(k) {
     if (clsOf(k) !== 'druid') return '';
     const lv = hLevel(k), role = (B.CLASSES.druid.specs[specKey(k)] || {}).role, on = prepOf(k).backup, F = B.DRUID_BACKUP;
     const opts = [['tank', 'Танк'], ['heal', 'Лекарь']].filter(function (x) { return x[0] !== role; }).map(function (x) { return { id: x[0], name: x[1], icon: prepIcon(gameIcon(x[0])), open: lv >= F[x[0]], from: F[x[0]] }; }); /* владелец 2026-12-23: две кнопки, без «Нет»; повторное нажатие снимает выбор */
     const now = opts.some(function (o) { return o.id === on && o.open; }) ? on : 'none';
-    return choicePanel(k, 'backup', 'Подстраховка', opts, now, now === 'none' ? 'Не выбрана: друид роль не меняет.' : 'Погибнет ' + (now === 'tank' ? 'танк' : 'лекарь') + ' — друид заменит его до конца боя. В чужой роли он слабее. Нажми ещё раз, чтобы снять.');
+    return choicePanel(k, 'backup', 'Подстраховка', opts, now);
   }
   /* Аура паладина (владелец 2026-12-23): одна на отряд, как в Classic; без выбора — по специализации. */
   function auraKnown(k) { const T = armsLoadout(k).talents, P = B.paladinClassic; return P.auraKnown(hLevel(k), T || {}).filter(function (id) { return hLevel(k) >= SPEC_LEVEL || id !== 'sanctaura'; }); }
@@ -61,4 +60,4 @@
     setPrep(k, id, id === 'mc' ? v === 'on' : id === 'backup' && prepOf(k).backup === v ? 'none' : v);
   }
   /* Карточка задания: нежить и демоны — цели Экзорцизма и Гнева небес паладина. */
-  function undeadNote(e) { return (e.enemies || []).some(function (x) { return B.ENEMIES[x] && B.ENEMIES[x].creature === 'undead'; }) ? '<p class="hint" data-undead>Нежить — паладин силён.</p>' : ''; }
+  function undeadNote(e) { return (e.enemies || []).some(function (x) { return B.ENEMIES[x] && B.ENEMIES[x].creature === 'undead'; }) ? '<p class="hint" data-undead>Нежить: паладин сильнее</p>' : ''; }

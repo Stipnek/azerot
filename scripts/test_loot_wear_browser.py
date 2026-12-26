@@ -45,7 +45,7 @@ with sync_playwright() as p:
         toast = pg.locator('#gtoast.on')
         def turn_in():
             enter(hero(q={'wf_stew1': 3, 'wf_stew2': 2}, qprog={'wf_stew2': [3, 3, 3, 3]})); pick_quest(pg, 'wf_stew2'); pg.locator('#q-turn').click(); toast.wait_for(); pg.wait_for_timeout(450)
-        turn_in(); rows = toast.locator('[data-loot]'); assert rows.count() == 3 and 'И ещё 1 — в сумке' in toast.inner_text(), toast.inner_text()
+        turn_in(); rows = toast.locator('[data-loot]'); assert rows.count() == 3 and 'Ещё 1' in toast.inner_text(), toast.inner_text()
         assert sorted(rows.evaluate_all('n=>n.slice(0,2).map(x=>+x.dataset.loot)')) == [MITTS, KNIFE] and toast.locator('[data-loot-wear]').count() == 2; fits(toast, toast); shot('notice')
         wear(toast, MITTS).click(); assert 'Надето' in row(toast, MITTS).inner_text() and not wear(toast, MITTS).count(); assert saved()['gear'] == {'mainhand': THIEF, 'hands': MITTS}, saved()['gear']; shot('notice-worn')
         wear(toast, KNIFE).click(); assert saved()['gear']['offhand'] == KNIFE, 'the empty hand'
@@ -73,7 +73,7 @@ with sync_playwright() as p:
             assert not wear(res, HAMMER).count(), 'a two-hander would take off both weapons'
             if how == 'button':
                 wear(res, REAVER).scroll_into_view_if_needed(); fits(res.locator('.ui-items'), res); shot('room'); wear(res, REAVER).click(); assert 'Надето' in row(res, REAVER).inner_text(); shot('room-worn')
-                row(res, GLOVES).locator('[data-loot-open]').click(); tip.wait_for(); assert 'Перчатки в золотую крапинку' in tip.inner_text() and 'Смена вещей не восстанавливает' in gear.inner_text(); shot('room-card')
+                row(res, GLOVES).locator('[data-loot-open]').click(); tip.wait_for(); assert 'Перчатки в золотую крапинку' in tip.inner_text() and 'Не удалось' not in gear.inner_text(); shot('room-card')
                 tip.locator('button', has_text='Надеть').click(); cross.click(); assert 'Надето' in row(res, GLOVES).inner_text() and not res.locator('[data-loot-wear]').count(), 'the list follows the bag'
             else:
                 pg.locator('#rgear').click(); gear.locator('.az-cb-slot[data-item-id="%d"]' % REAVER).click(); tip.locator('[data-gear-key="offhand"]').click()

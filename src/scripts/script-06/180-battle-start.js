@@ -44,7 +44,6 @@
     const pk = petFor(k), pd = pk && B.PETS[pk], lv = hLevel(k), list = cls === 'hunter' ? HUNTER_PETS : PET_CHOICE.slice().sort(function (a, b) { return B.PETS[a].level - B.PETS[b].level; });
     const opts = list.map(function (o) { return { id: o, name: B.PETS[o].name, icon: prepIcon(petWowIcon(o)), open: o === pk || (petFree(k) && petOpen(k, o)), from: Math.max(B.PETS[o].level, PET_SELECTION_LEVEL) }; });
     let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Питомец</p>' + (cls === 'hunter' && petFree(k) ? '<button type="button" class="sp" data-cpet="none" data-pk="' + esc(k) + '" aria-pressed="' + !pk + '">Без питомца</button>' : '') + '</div>';
-    if (!petFree(k)) h += '<p class="hint">' + (cls === 'hunter' ? 'Питомца охотник приручает на ' + PET_SELECTION_LEVEL + ' уровне.' : 'До ' + PET_SELECTION_LEVEL + ' уровня — только бес.') + '</p>';
     h += prepCards('Питомец', 'data-cpet', k, opts, pk);
     if (pd) h += '<ul class="az-book-grid">' + pd.skills.map(function (x) { const from = petSkillLevel(x); const r = B.classic.petSpellRank(x, Math.max(lv, from || 1)); return prepSkill(x, !from || lv >= from, from, r && r.cd ? 'перезарядка ' + (r.cd >= 60 ? r.cd / 60 + ' мин' : r.cd + ' с') : 'без перезарядки'); }).join('') + '</ul>';
     return '<div class="az-spec az-spec-party" data-prep="pet">' + h + '</div>';
@@ -64,13 +63,13 @@
   function sacFor(k) { return sacOpen(k) && !!(S.hero && S.hero.sacrifices && S.hero.sacrifices[k] === true); }
   function sacPanel(k) {
     if (!sacOpen(k)) return '';
-    const on = sacFor(k), pk = petFor(k), pd = pk && B.PETS[pk], t = armsLoadout(k).talents || {};
+    const on = sacFor(k), pk = petFor(k);
     const opts = [{ id: 'keep', name: 'Демон в бою', /* владелец 2026-12-18: коротко — «Охотник Скверны в бою» не влезал; какой демон — видно по иконке */ icon: pk ? prepIcon(petWowIcon(pk)) : '', open: true },
       { id: 'sacrifice', name: 'В жертву', icon: prepIcon(wowIcon(B.SKILLS.sacrifice)), open: !!pk }];
     let h = '<div class="az-spec-head"><p class="sect" style="margin:0">Жертвоприношение до боя</p></div>';
     h += prepCards('Жертвоприношение', 'data-csac', k, opts, on ? 'sacrifice' : 'keep');
     /* Подпись — бафф Classic выбранного демона одной строкой: плитка книги переносила длинное название по слогам (владелец 2026-12-18). */
-    if (on && pk) { const bf = B.warlockClassic.sacrificeBuff(pk, hLevel(k)); h += '<p class="hint">' + esc(pd.name + ' не выходит в бой. «' + bf.name + '»: ' + bf.desc.charAt(0).toLowerCase() + bf.desc.slice(1) + ', ' + bf.secs / 60 + ' мин.') + (t.soullink ? ' Без демона Связка души не действует.' : '') + '</p>'; }
+    if (on && pk) { const bf = B.warlockClassic.sacrificeBuff(pk, hLevel(k)); h += '<p class="hint">' + esc('«' + bf.name + '»: ' + bf.desc.charAt(0).toLowerCase() + bf.desc.slice(1) + ', ' + bf.secs / 60 + ' мин.') + '</p>'; }
     return '<div class="az-spec az-spec-party" data-prep="sacrifice">' + h + '</div>';
   }
   /* Яды до боя (владелец 2026-12-08): по выбору на каждое оружие, на весь бой; уровни тренера Classic. Правило выбора — B.rogueClassic.coat (224). */

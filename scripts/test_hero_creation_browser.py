@@ -41,7 +41,7 @@ try:
             # the Horde: a grey card, a tap only opens the message
             horde = pg.locator('[data-faction=horde]'); assert horde.get_attribute('aria-disabled') == 'true'
             horde.tap(force=True); box = pg.locator('#cr-horde'); box.wait_for()
-            assert 'Орда пока в разработке' in box.inner_text(); box.locator('button').tap(); assert not box.is_visible()
+            assert 'Орда пока недоступна' in box.inner_text(); box.locator('button').tap(); assert not box.is_visible()
             pg.locator('#cr-go').tap(); look('class')
             assert not pg.locator('#cr-factions').is_visible()
             pg.locator('[data-crcls=mage]').tap(); pg.locator('#cr-go').tap(); look('look and name')

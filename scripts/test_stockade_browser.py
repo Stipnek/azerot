@@ -19,9 +19,9 @@ ROOMS = ['stock_hall', 'stock_targorr', 'stock_north', 'stock_ward', 'stock_sout
 BORROWED = 2  # stock_passage, stock_cells: `art` in ENCOUNTERS
 
 def look(pg, lobby):
-    text = ' '.join(lobby.inner_text().split()); assert 'Тюрьма Штормграда' in text and '10 основных боёв' in text and 'если встретится' in text, text
+    text = ' '.join(lobby.inner_text().split()); assert 'Тюрьма Штормграда' in text and '10 основных боёв' in text and '1 по выбору' in text, text
     lobby.locator('nav button', has_text='Боссы').click(); text = ' '.join(lobby.inner_text().split())
-    assert 'встречается в 20% походов' in text and 'Базиль Тредд 29 ур.' in text and 'Таргорр Ужасный 24 ур.' in text, text
+    assert 'Необязательный · 20%' in text and 'Базиль Тредд 29 ур.' in text and 'Таргорр Ужасный 24 ур.' in text, text
     lobby.locator('nav button', has_text='Добыча').click(); assert lobby.locator('[data-dm-loot] details').count() == 6, 'loot of the six bosses only'
 
 def check(kind):

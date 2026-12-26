@@ -84,17 +84,14 @@
     $('roster').innerHTML = catalogHTML(F);
     $('roster').scrollLeft=$('roster').dataset.filter===mobileFk?mobileScroll:0;$('roster').dataset.filter=mobileFk;
     $('ros-pager').innerHTML = '';
-    /* подсказка по составу */
+    /* состав по ролям */
     const roles = { tank: 0, heal: 0, dd: 0 };
     S.party.forEach(function (k) { roles[B.specOf(clsOf(k), specKey(k)).role]++; });
-    let hint = 'Танков ' + roles.tank + ', лекарей ' + roles.heal + ', бойцов ' + roles.dd + '. ';
-    if (!roles.tank) hint += 'Без танка враги бьют тех, кто наносит больше урона.';
-    else if (!roles.heal) hint += 'Без лекаря урон никто не восполнит.';
-    $('comp').textContent = hint;
+    $('comp').textContent = 'Танков ' + roles.tank + ' · лекарей ' + roles.heal + ' · бойцов ' + roles.dd;
     updateRunOpts();
-    if (S.party.length > cap) $('msg').textContent = 'На это задание идёт ' + (cap === 1 ? 'только 1 герой' : 'до ' + cap + ' героев') + '. Сейчас в отряде ' + S.party.length + ': убери лишних.';
+    if (S.party.length > cap) $('msg').textContent = cap === 1 ? 'Только 1 герой' : 'Не больше ' + cap + ' героев';
     $('pick').hidden = !S.pick;
-    if (S.pick) $('pick-t').textContent = (S.pick.own ? 'Состав только для «' : 'Состав для «') + encOf(S.enc).name + '»: до ' + cap + ' героев.' + (S.pick.own ? ' Сам отряд не изменится.' : '');
+    if (S.pick) $('pick-t').textContent = '«' + encOf(S.enc).name + '»: до ' + cap + ' героев';
     /* лента не требует расчёта страниц */
   }
 

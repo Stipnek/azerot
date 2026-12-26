@@ -58,7 +58,7 @@ ok('one receipt per fight: items in the bag, saved once, nothing on repeat; erro
   assert.ok(r.items.length); const bag = JSON.stringify(c.h.items), saves = c.saved.length; assert.equal(saves, 1);
   for (const e of r.items) assert.ok(c.h.items[e.item.id] >= e.count);
   assert.equal(run(c, 'creditWorldDrop(s)', { s }), r); assert.equal(JSON.stringify(c.h.items), bag); assert.equal(c.saved.length, saves); assert.deepEqual(c.h.gear, {});
-  const html = run(c, 'lootBoxHtml([null, r])', { r }); assert.ok(html.includes(r.items[0].item.name) && html.includes('Добыча, уже в сумке'));
+  const html = run(c, 'lootBoxHtml([null, r])', { r }); assert.ok(html.includes(r.items[0].item.name) && html.includes('<h3>Добыча</h3>'));
   const twice = run(c, 'lootBoxHtml([r, r])', { r }); assert.equal((twice.match(/data-loot=/g) || []).length, (html.match(/data-loot=/g) || []).length, 'the same item of the boss and of his guards is one row'); assert.ok(twice.includes('<small>' + r.items[0].count * 2 + '</small>'));
   assert.equal(run(c, 'lootBoxHtml([null])'), ''); assert.equal(run(c, 'lootBoxHtml([r])', { r: { items: [], saved: true, failed: false } }), '');
   assert.ok(run(c, 'lootBoxHtml([r])', { r: Object.assign({}, r, { saved: false }) }).includes('Не удалось сохранить')); assert.ok(run(c, 'lootBoxHtml([r])', { r: { items: [], saved: true, failed: true } }).includes('Не удалось добавить'));

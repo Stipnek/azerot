@@ -51,12 +51,12 @@ with sync_playwright() as p:
         # a flight with changes, skipped: 50 + 110
         window(); row('lm_thelsamar').click(); skip.click(); landed('lm_thelsamar'); assert at() == ('lochmodan', 'lm_thelsamar', 730), at(); login(); assert at() == ('lochmodan', 'lm_thelsamar', 730)
         # not at a master: the hero walks to the nearest one, «Пропустить» skips the walk and the flight; the visited point opens
-        enter(hero(at='wf_elwynn', flights={'ew_stormwind': 1})); window(); assert 'Сначала дойдём' in pg.locator('#flightbody').inner_text() and rows() == ['ew_stormwind']; row('ew_stormwind').click()
+        enter(hero(at='wf_elwynn', flights={'ew_stormwind': 1})); window(); assert 'Идти к: ' in pg.locator('#flightbody').inner_text() and rows() == ['ew_stormwind']; row('ew_stormwind').click()
         assert pg.locator('.wcap').inner_text().startswith('Идём: Тор, Сторожевой холм'); pg.locator('[data-walkskip]').first.click(); landed('ew_stormwind'); assert at()[2] == 890 and saved()['flights'] == {'ew_stormwind': 1, 'sentinel': 1}, saved()['flights']
         # from another tab
         enter(hero(flights=SOME)); pg.locator('#bnav [data-tab="hero"]').click(); window(); row('lakeshire').click(); skip.click(); landed('lakeshire'); assert at() == ('redridge', 'lakeshire', 790) and pg.locator('#w-map').is_visible()
         # no money and a point behind an unknown one are closed and say why
-        enter(hero(money=109, hearth={'home': 'goldshire'}, flights={'ew_stormwind': 1, 'lakeshire': 1, 'lm_thelsamar': 1})); window(); assert row('ew_stormwind').is_disabled() and 'не хватает денег' in row('ew_stormwind').inner_text(); assert row('lm_thelsamar').is_disabled() and 'сначала дойди пешком: Стальгорн' in row('lm_thelsamar').inner_text()
+        enter(hero(money=109, hearth={'home': 'goldshire'}, flights={'ew_stormwind': 1, 'lakeshire': 1, 'lm_thelsamar': 1})); window(); assert row('ew_stormwind').is_disabled() and 'не хватает денег' in row('ew_stormwind').inner_text(); assert row('lm_thelsamar').is_disabled() and 'не открыт: Стальгорн' in row('lm_thelsamar').inner_text()
         pg.locator('#flightclose').click(); assert pg.locator('#flightsheet').is_hidden(); window(); pg.keyboard.press('Escape'); assert pg.locator('#flightsheet').is_hidden()
         # the hearthstone is stopped by the window, as by any other action
         pg.locator('[data-hearth]').click(); assert pg.locator('.hearth-cast').count() == 1; window(); assert pg.locator('.hearth-cast').count() == 0; pg.locator('#flightclose').click()
@@ -64,10 +64,10 @@ with sync_playwright() as p:
         enter(hero(at='wf_elwynn', explored={}, flights={'ew_stormwind': 1})); pg.locator('[data-wm]').click(); pg.locator('[data-wmz="westfall"]').click()
         if pg.locator('[data-walkskip]').count() == 0: # the hero is in this zone: the world map only shows it
             enter(hero(zone='elwynn', at='goldshire', explored={}, flights={'ew_stormwind': 1})); pg.locator('[data-wm]').click(); pg.locator('[data-wmz="westfall"]').click()
-        pg.locator('[data-walkskip]').first.click(); landed('sentinel'); toast = pg.locator('#gtoast').inner_text(); assert 'Открыто: Сторожевой холм' in toast and 'Отсюда можно летать на грифонах' in toast, toast; assert saved()['flights']['sentinel'] == 1
+        pg.locator('[data-walkskip]').first.click(); landed('sentinel'); toast = pg.locator('#gtoast').inner_text(); assert 'Открыто: Сторожевой холм' in toast and 'Новая точка полёта' in toast, toast; assert saved()['flights']['sentinel'] == 1
         # an old save and a broken one: visited places are open
         enter(hero(explored={'sentinel': 1, 'dw_town': 1})); window(); assert rows() == ['ew_stormwind', 'dw_town'], rows()
-        enter(hero(flights='broken', explored={}, race='dwarf', zone='dunmorogh', at='dun_kharanos')); window(); assert rows() == [] and 'Лететь пока некуда' in pg.locator('#flightbody').inner_text()
+        enter(hero(flights='broken', explored={}, race='dwarf', zone='dunmorogh', at='dun_kharanos')); window(); assert rows() == [] and 'Лететь некуда' in pg.locator('#flightbody').inner_text()
         return enter, window, row, landed, at
     phone = page(viewport={'width': 390, 'height': 844}, device_scale_factor=2); run(phone, 'phone')
     pc = page(viewport={'width': 1366, 'height': 768}); run(pc, 'pc')

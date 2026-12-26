@@ -5,7 +5,7 @@ const vv=window.visualViewport;let typing=false;function view(){if(!vv)return;co
 document.addEventListener('focusin',e=>{if(e.target.id==='cr-name'){typing=true;$('create').classList.add('mobile-typing');view();}});
 document.addEventListener('focusout',e=>{if(e.target.id==='cr-name')setTimeout(()=>{if(document.activeElement!==$('cr-name')){typing=false;$('create').classList.remove('mobile-typing');view();}},100);});if(vv)vv.addEventListener('resize',view);
 let hold=null,suppress=0;function clear(){if(hold){hold.c.classList.remove('mobile-shake');hold=null;}}
-function pull(){const b=$('tav-pull');if(b&&!b.disabled){b.click();return;}const t=$('tav-result');if(t&&!t.querySelector('.mobile-notice')){const n=document.createElement('p');n.className='mobile-notice';n.setAttribute('role','status');n.textContent='Не хватает камней призыва. Нужно 50.';t.append(n);setTimeout(()=>n.remove(),2200);}}
+function pull(){const b=$('tav-pull');if(b&&!b.disabled){b.click();return;}const t=$('tav-result');if(t&&!t.querySelector('.mobile-notice')){const n=document.createElement('p');n.className='mobile-notice';n.setAttribute('role','status');n.textContent='Не хватает камней призыва';t.append(n);setTimeout(()=>n.remove(),2200);}}
 document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.tav-ready-card');if(!c||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;hold={c,x:e.clientX,y:e.clientY};c.classList.add('mobile-shake');});
 document.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>12){suppress=performance.now()+500;clear();}});
 document.addEventListener('pointerup',e=>{if(!hold)return;const ok=hold.c.contains(e.target);clear();suppress=performance.now()+500;if(ok)pull();});

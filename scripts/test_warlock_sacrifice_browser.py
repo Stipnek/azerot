@@ -78,7 +78,7 @@ with sync_playwright() as p:
     want = pg.evaluate("(l)=>Battle.warlockClassic.sacrificeBuff('voidwalker',l)", LEVEL)
     hint = blk.locator('.hint').inner_text()
     assert want['name'] == 'Выносливость скверны', want
-    assert hint.startswith('Демон Бездны не выходит в бой. «Выносливость скверны»:') and hint.endswith(', 30 мин.'), hint
+    assert hint.startswith('«Выносливость скверны»:') and hint.endswith(', 30 мин.'), hint
     blk.scroll_into_view_if_needed(); pg.wait_for_timeout(200)
     blk.screenshot(path=str(OUT / 'phone-block.png')); pg.screenshot(path=str(OUT / 'phone-party.png'))
 

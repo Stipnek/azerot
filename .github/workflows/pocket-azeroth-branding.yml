@@ -40,7 +40,6 @@ jobs:
               assert p.title=='Pocket Azeroth', (name,p.title)
               if name.startswith('src/'):
                   assert p.brands==['Pocket Azeroth','Pocket Azeroth'], p.brands
-                  assert 'Приключения в Азероте' in Path(name).read_text(encoding='utf-8')
           loader=Path('index.html').read_text(encoding='utf-8')
           assert loader.count('?v=573crest')==1
           assert '__AZEROT_RUNNING_BUILD__' in loader

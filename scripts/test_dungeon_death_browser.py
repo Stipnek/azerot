@@ -79,7 +79,7 @@ def scenario(b, view, **ctx):
     if view == 'phone':
         pg.locator('#rnext').wait_for()
         # the rules in the lobby; an old save; a broken record: the spirit still rises, the run is new
-        enter(pg, hero(p)); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.locator('nav button', has_text='Правила').click(); assert 'Гибель отряда' in lobby.inner_text() and 'в ту же комнату' in lobby.inner_text(); shot('rules')
+        enter(pg, hero(p)); pg.locator('#dm-map-entry').click(); lobby = pg.locator('#dm-lobby[open]'); lobby.locator('nav button', has_text='Правила').click(); assert 'Гибель отряда' in lobby.inner_text() and 'Та же комната' in lobby.inner_text(); shot('rules')
         for bad in ('x', {'dk': 'nowhere'}, dict(rec, idx=99)):
             enter(pg, hero(p, dungeon=bad)); pg.locator('#bnav').wait_for(state='visible'); assert not saved(pg).get('dungeon') and pg.locator('#battle').is_hidden(), bad
         # leaving a fight after a death: the run is over, as before

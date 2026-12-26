@@ -1,19 +1,17 @@
   /* Всё, чем одно подземелье отличается от другого, — здесь, код общий. at — место входа (PLACES); flip — значок входа зеркально;
-     into — «куда» для фразы об отряде; lootText — что роняют боссы; detours — кнопка и имя необязательной комнаты перед последним боссом. */
+     into — «куда» для фразы об отряде; detours — кнопка и имя необязательной комнаты перед последним боссом. */
   const DUNGEONS = {
     deadmines: { name: 'Мёртвые копи', place: 'Западный край', type: 'dungeon', size: 5, level: 19, minLevel: 10, elite: true, rests: 1, xpNote: true, /* владелец, 27 ноября: пока один отдых за заход (отдых обновляет «Ни шагу назад») */
       rooms: ['dm_mine', 'dm_rhahk', 'dm_sneed', 'dm_mast', 'dm_gilnid', 'dm_tunnel', 'dm_deck', 'dm_smite', 'dm_green', 'vancleef'], optional: ['dm_johnson', 'dm_cookie'], rare: { dm_johnson: 20 }, /* Джонсон стоит в 20% походов (pool_creature VMaNGOS) */
-      at: 'deadm', flip: false, into: 'В Мёртвые копи', lootText: 'С каждого босса падает одна вещь снаряжения, ткань и еда — отдельно.',
+      at: 'deadm', flip: false, into: 'В Мёртвые копи',
       detours: { dm_johnson: { button: 'Напасть на Джонсона перед ван Клифом', next: 'К Джонсону', name: 'Шахтер Джонсон' }, dm_cookie: { button: 'Зайти к Пирожку перед ван Клифом', next: 'К Пирожку', name: 'Пирожок' } },
-      text: 'Десять комнат, шесть боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два',
-      tip: 'Мана отряда расходуется на весь забег. После каждой комнаты можно идти дальше, отдохнуть или выйти с лутом.' },
+      text: 'Десять комнат, шесть боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два' },
     /* rare — шанс необязательной комнаты в процентах за поход: Бругал стоит в Classic с шансом 20% (pool_creature VMaNGOS). minLevel — вход Classic (areatrigger_teleport). */
     stockade: { name: 'Тюрьма Штормграда', place: 'Штормград', type: 'dungeon', size: 5, level: 25, minLevel: 15, elite: true, rests: 1, xpNote: true, at: 'ew_stockade', /* дверь Тюрьмы на карте Элвинна — areatrigger_teleport 503 VMaNGOS (19,9; 35,6), ниже — чтобы не лечь на значок полигона */
       rooms: ['stock_hall', 'stock_targorr', 'stock_north', 'stock_ward', 'stock_south', 'stock_kam', 'stock_passage', 'stock_hamhock', 'stock_cells', 'stock_thredd'], optional: ['stock_bruegal'], rare: { stock_bruegal: 20 },
-      flip: true, into: 'В Тюрьму Штормграда', lootText: 'Своих вещей у боссов почти нет, как в Classic: редкая синяя — с Бругала, остальное — общая добыча мира.',
+      flip: true, into: 'В Тюрьму Штормграда',
       detours: { stock_bruegal: { button: 'Напасть на Бругала перед Треддом', next: 'К Бругалу', name: 'Бругал Железный Кулак' } },
-      text: 'Десять комнат, пять боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два',
-      tip: 'Мана отряда расходуется на весь забег. После каждой комнаты можно идти дальше, отдохнуть или выйти с добычей.' },
+      text: 'Десять комнат, пять боссов, ХП и мана переносятся, отдохнуть можно один раз, с магом — два' },
   };
   /* LOOT-03 (владелец 2026-12-22): добыча боссов — таблицы Classic 1.12 (VMaNGOS), scripts/build_dungeon_loot.py: комната → боссы → деньги и таблица. */
   const DUNGEON_LOOT = __AZEROT_DATA_DUNGEON_LOOT__;

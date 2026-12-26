@@ -19,7 +19,7 @@
   }
   function restText() {
     const left = B.rest.left(S.hero.rest);
-    return (left ? 'Отдых: опыт за врагов двойной, запаса хватит ещё на +' + left + '.' : 'Отдых даёт двойной опыт за врагов.') + (restInn() ? ' Герой отдыхает: запас растёт, и когда игра закрыта.' : ' Чтобы копить запас, оставь героя в таверне или в городе: он растёт, и когда игра закрыта.');
+    return left ? 'Отдых: двойной опыт за врагов, ещё +' + left : restInn() ? 'Герой отдыхает' : 'Отдых — в таверне или городе';
   }
   function xpBarRefresh() { const el = document.querySelector('#w-head [data-xpbar]'), html = el && S.hero ? xpBarHtml() : ''; if (html && el._html !== html) { el.insertAdjacentHTML('afterend', html); el.nextElementSibling._html = html; el.remove(); } }
   document.addEventListener('click', function (ev) { if (S.hero && ev.target.closest('[data-xpbar]')) tvToast(esc(restText()), 5000); });

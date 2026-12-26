@@ -104,14 +104,12 @@
     for(const [school,value] of Object.entries(item.resist||{}))out.push(['+'+value+' к сопротивлению: '+({fire:'огонь',frost:'лёд',nature:'природа',shadow:'тьма',arcane:'тайная магия'}[school]||school),'']);
     for(const effect of item.effects||[])out.push([(effect.kind==='use'?'Использование: ':effect.kind==='hit'?'При попадании: ':'Если на персонаже: ')+effect.text,'g']);
     if(item.requiredLevel)out.push(['Требуется уровень '+item.requiredLevel,item.requiredLevel>classicHeroLevel(hero)?'r':'']);
-    if(item.kind==='gear'&&!canEquipQuestGear(hero,item))out.push(['Ваш класс не может это носить. Можно продать торговцу.','r']);
-    else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Эту вещь пока нельзя надеть; она лежит в сумке.','n']);
-    else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Оружие в левой руке — после навыка «Бой двумя оружиями».','n']);
-    else if(item.restores)out.push([mealText(item)+' Ячейка — во вкладке «Отряд».','n']);
-    else if(item.consumable)out.push([consumableText(item)+' Ячейки — во вкладке «Отряд».','n']);
-    else if(item.kind&&item.kind!=='gear')out.push(['Пока лежит в сумке; можно продать торговцу.','n']);
+    if(item.kind==='gear'&&!canEquipQuestGear(hero,item))out.push(['Не для вашего класса','r']);
+    else if(item.kind==='gear'&&!gearSlotReady(item))out.push(['Нельзя надеть','r']);
+    else if(item.kind==='gear'&&item.weaponType&&!item.shield&&item.slot==='offhand'&&!canDualWield(hero))out.push(['Требуется «Бой двумя оружиями»','r']);
+    else if(item.consumable)out.push([consumableText(item),'n']);
     const idle=item.kind==='gear'&&(item.effects||[]).filter(effect=>effect.idle).length; /* эффекты, которым в бою нет места (scripts/build_item_bonuses.py) */
-    if(idle)out.push([idle===item.effects.length?'В бою пока не работает: особый эффект.':'В бою пока не работает часть особых эффектов.','n']);
+    if(idle)out.push([idle===item.effects.length?'Особый эффект не действует':'Часть эффектов не действует','n']);
     return out;
   }
   function questLootRow(hero,item,count,radio){
@@ -134,7 +132,6 @@
     const current=resolveQuestGear(hero,key),turn=document.getElementById('q-turn');
     if(options.length){
       const title=document.createElement('h4');title.textContent=options.length>1?'Выбери одну награду':'Предметная награда';section.append(title);
-      const note=document.createElement('p');note.className='hint';note.textContent=options.length>1?'Можно взять любую. Что твой класс не носит — красным, такую вещь можно продать торговцу.':'Предмет попадёт в сумку, не надевается автоматически.';section.append(note);
       for(const item of options){
         let radio=null;
         if(options.length>1){radio=document.createElement('input');radio.type='radio';radio.name='elwynn-quest-gear';radio.checked=!!current&&current.id===item.id;radio.disabled=qState(key)!==2;radio.setAttribute('aria-label',item.name);radio.onchange=()=>{const y=document.querySelector('#jd .q-body')?.scrollTop||0;if(selectQuestGear(hero,key,item.id)){renderJournal();const q=document.querySelector('#jd .q-body');if(q)q.scrollTop=y;}};}
@@ -205,7 +202,7 @@
   }
   function bagsSoldNews(hero) {
     if (!hero.bagsSold) return;
-    tvToast('Вещей-сумок в игре больше нет. Сумки из твоего мешка проданы: ' + hero.bagsSold[0] + ' шт., ' + moneyHtml(hero.bagsSold[1]) + '.', 9000);
+    tvToast('Сумки проданы: ' + hero.bagsSold[0] + ' шт., ' + moneyHtml(hero.bagsSold[1]), 9000);
     delete hero.bagsSold; save();
   }
   function bagItemCount(hero, item) {

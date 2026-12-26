@@ -39,15 +39,15 @@ with sync_playwright() as p:
     slot = lambda n: pg.locator('.pt-card:visible [data-con-slot="%d"]' % n); bag = pg.locator('#az-con-bag'); cell = lambda i: bag.locator('[data-con-item="%d"]' % i)
     def put(n, i):
         slot(n).click(); cell(i).click(); bag.locator('[data-con-put]').click(); assert not bag.is_visible()
-    # an old save without the fields: empty slots; an empty bag says where consumables come from
+    # an old save without the fields: empty slots; an empty bag says so
     enter(hero({})); party(); assert pg.locator('.pt-card:visible .az-con-slot.empty').count() == 6 # food and water after a fight first (186)
-    slot(0).click(); assert 'Расходников в сумке нет' in bag.inner_text(); bag.locator('.ui-close').click()
+    slot(0).click(); assert 'Расходников нет' in bag.inner_text(); bag.locator('.ui-close').click()
     pg.locator('.pt-card:visible [data-prep="consumables"]').scroll_into_view_if_needed(); pg.screenshot(path=str(OUT / 'empty.png'))
     enter(hero(BAG)); party(); slot(0).click()
     ids = [int(x.get_attribute('data-con-item')) for x in bag.locator('.az-cb-slot').all()]; red = [int(x.get_attribute('data-con-item')) for x in bag.locator('.az-cb-slot.red').all()]
     assert set(red) == {1710, 4540, 6215, 2953} and ids[-4:] == red and len(ids) == 11, (ids, red) # level 21, bread, gear
     assert bag.locator('.az-cb-count').inner_text() == '11 / 80' and len({round(x.bounding_box()['y']) for x in bag.locator('.az-cb-slot').all()}) == 2, 'the bag of «Экипировка»: 8 cells in a row, only the taken ones'
-    cell(6215).click(); assert 'это снаряжение' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0; cell(4540).click(); assert 'её ставят в ячейку «После боя»' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0, 'ordinary food says where it goes'; cell(1710).click(); assert 'Нужен уровень 21' in bag.inner_text()
+    cell(6215).click(); assert 'Не расходник' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0; cell(4540).click(); assert 'Только «После боя»' in bag.inner_text() and bag.locator('[data-con-put]').count() == 0, 'ordinary food says where it goes'; cell(1710).click(); assert 'Нужен уровень 21' in bag.inner_text()
     cell(954).click(); assert 'на 5 ед. в течение 30 мин' in bag.inner_text() and '10 боёв' in bag.inner_text(); pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / 'bag.png'))
     assert pg.evaluate("()=>getComputedStyle(document.getElementById('az-con-bag'),'::backdrop').backgroundColor") == 'rgba(0, 0, 0, 0.733)'
     bag.locator('[data-con-put]').click(); put(1, 858); put(2, 3385); put(3, 1711)

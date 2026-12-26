@@ -57,23 +57,21 @@
             <div class="runopts ui-panel" id="runopts" hidden>
             <label class="chk"><input type="checkbox" id="chk-auto"> Авто-режим</label>
             <button class="btn" id="skipbtn">Пропустить забег</button>
-            <p class="hint" id="runnote"></p>
           </div>
           </div>
         </div>
-      <aside class="az-desktop-guide"><h2>Приключения в Азероте</h2><p>Выбери задание в журнале справа или нажми на метку на карте. Здесь появятся описание, цель и доступные действия.</p><p>Кнопка «Карта мира» открывает путешествия между доступными территориями. Герой, отряд и настройки находятся на панели навигации.</p></aside>
 </div>
       <div class="more hero" id="w-hero" hidden></div>
       <div class="more hero az-book" id="w-book" hidden></div>
       <div class="more" id="w-more" hidden>
         <div class="box"><p class="sect">Меню</p><button class="btn" id="tosel">К выбору персонажа</button></div>
-        <div class="box" id="play-mode"><p class="sect">Режим игры</p><label class="chk"><input type="checkbox" id="chk-hardcore" aria-describedby="hardcore-text"> Хардкор</label><p class="hint" id="hardcore-text">Включён: в одиночных заданиях и засадах на дороге нападают 1–3 врага. Выключен (обычная игра): 1–2 врага. Ещё врага можно позвать кнопкой «Пулл».</p></div>
-        <div class="box" id="az-settings"><p class="sect">Звук и музыка</p><label class="chk"><input type="checkbox" id="az-enabled" checked> Включить звук</label><label class="az-slider" for="az-master">Общая громкость<output id="az-master-value">100%</output><input type="range" id="az-master" min="0" max="100" value="100" aria-label="Общая громкость"></label><label class="chk"><input type="checkbox" id="az-musicEnabled" checked> Музыка</label><label class="az-slider" for="az-music">Громкость музыки<output id="az-music-value">30%</output><input type="range" id="az-music" min="0" max="100" value="30" aria-label="Громкость музыки"></label><label class="chk"><input type="checkbox" id="chk-snd"> Звуковые эффекты</label><label class="az-slider" for="az-sfx">Громкость эффектов<output id="az-sfx-value">100%</output><input type="range" id="az-sfx" min="0" max="100" value="100" aria-label="Громкость эффектов"></label><p class="hint" id="az-status" role="status"></p><p class="hint" id="az-time-status"></p><p class="hint">День: 06:00–18:00, ночь: 18:00–06:00 по местному времени устройства. В Западном Крае днём DayPlains01–02, ночью NightPlains01–02. В лесных зонах пока DayForest01–03.</p><p class="hint">Звук входа синтезированный, не оригинальная запись Blizzard. Настройки сохраняются.</p></div><div class="box"><p class="sect">Тест</p><label class="chk"><input type="checkbox" id="az-force-night"> Включить ночную музыку (тест)</label><p class="hint">Принудительно включает ночные треки. Сними галочку, чтобы вернуться к времени устройства. Пока ночные треки есть только для Западного Края.</p>
+        <div class="box" id="play-mode"><p class="sect">Режим игры</p><label class="chk"><input type="checkbox" id="chk-hardcore" aria-describedby="hardcore-text"> Хардкор</label><p class="hint" id="hardcore-text">В одиночку: 1–3 врага вместо 1–2</p></div>
+        <div class="box" id="az-settings"><p class="sect">Звук и музыка</p><label class="chk"><input type="checkbox" id="az-enabled" checked> Включить звук</label><label class="az-slider" for="az-master">Общая громкость<output id="az-master-value">100%</output><input type="range" id="az-master" min="0" max="100" value="100" aria-label="Общая громкость"></label><label class="chk"><input type="checkbox" id="az-musicEnabled" checked> Музыка</label><label class="az-slider" for="az-music">Громкость музыки<output id="az-music-value">30%</output><input type="range" id="az-music" min="0" max="100" value="30" aria-label="Громкость музыки"></label><label class="chk"><input type="checkbox" id="chk-snd"> Звуковые эффекты</label><label class="az-slider" for="az-sfx">Громкость эффектов<output id="az-sfx-value">100%</output><input type="range" id="az-sfx" min="0" max="100" value="100" aria-label="Громкость эффектов"></label><p class="hint" id="az-status" role="status"></p><p class="hint" id="az-time-status"></p></div><div class="box"><p class="sect">Тест</p><label class="chk"><input type="checkbox" id="az-force-night"> Включить ночную музыку (тест)</label>
           <div class="lvl">
             <button class="btn" id="lv-minus" aria-label="Понизить уровень"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button>
             <span class="lvl-v" id="lv-val" aria-live="polite"></span>
             <button class="btn" id="lv-plus" aria-label="Повысить уровень"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button>
-            <span class="lvl-n">тест: всем героям этот уровень (опыт сбрасывается)</span>
+            <span class="lvl-n">уровень всех героев, сброс опыта</span>
           </div>
           <label class="chk"><input type="checkbox" id="chk-allq"> Открыть все квесты</label>
           <label class="chk"><input type="checkbox" id="chk-allspecs"> Все спеки с любого уровня (тест)</label>
@@ -110,7 +108,7 @@
 </div>
 </div>
 </div></section>
-  <dialog id="cr-horde" class="ui-win" aria-label="Орда"><p>Орда пока в разработке.<br>Сейчас можно играть за Альянс.</p><button type="button" class="btn">ОК</button></dialog>
+  <dialog id="cr-horde" class="ui-win" aria-label="Орда"><p>Орда пока недоступна</p><button type="button" class="btn">ОК</button></dialog>
   <section id="create" hidden>
 <div class="wrap screen-shell">
 <header class="screen-head"><p class="brand">Pocket Azeroth</p><h1 class="cr-h">Создание героя</h1><div class="cr-factions" id="cr-factions" role="group" aria-label="Фракция"></div><div class="cr-steps" id="cr-steps"></div></header>
@@ -133,12 +131,6 @@
       <div class="pager" id="ros-pager"></div>
       <p class="hint" id="comp"></p>
       <div id="mainspec" hidden></div><div id="mspec" hidden></div>
-      <div hidden><details class="legend">
-            <summary>Что значат характеристики</summary>
-            <p><b>ХП</b> — сколько урона выдержит герой. <b>Атака</b> — сила ударов; у лекарей вместо неё <b>сила лечения</b>. <b>Мана</b> есть только у лекарей: каждое лечение её тратит, и без неё лекарь не лечит.</p>
-            <p><b>Броня</b> — на сколько процентов меньше физического урона. <b>Скорость</b> — как часто ходит герой: при 115 примерно на 15% чаще, чем при 100.</p>
-            <p><b>Уровень</b> у каждого героя свой: ХП, атака и лечение растут примерно на 6% за уровень, броня и скорость не меняются. Танк получает +8% ХП и −10% атаки; лекарь +4% ХП и +8% лечения, но −15% атаки; ДД — +4% атаки и −2% ХП. Разница уровней с врагом сильно влияет на исход боя. Опыт за квест: мейн 100%, компаньон в бою 125% (пока он ниже мейна), остальные герои 25%.</p>
-          </details></div>
     </div>
   </section>
 
@@ -173,12 +165,12 @@
 
 <div class="qsheet" id="polysheet" hidden><div class="qs-in ui-win" role="dialog" aria-modal="true" aria-label="Полигон"><button class="ui-close qclose" id="polyclose" type="button" aria-label="Закрыть">✕</button><div id="polybody"></div></div></div>
 <div class="qsheet" id="flightsheet" hidden><div class="qs-in ui-win" role="dialog" aria-modal="true" aria-label="Полёты"><button class="ui-close qclose" id="flightclose" type="button" aria-label="Закрыть">✕</button><div id="flightbody"></div></div></div>
-<div class="qsheet wmsheet" id="wmsheet" hidden><div class="qs-in wm-in ui-win" role="dialog" aria-modal="true" aria-label="Карта мира"><button class="ui-close qclose" id="wmclose" type="button" aria-label="Закрыть">✕</button><h2 class="wm-tt">Восточные королевства</h2><div class="wm-vp" id="wm-vp"><div class="wm-cv" id="wm-map"></div><div class="wm-zb"><button type="button" class="btn" data-wmzoom="1" aria-label="Приблизить"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button><button type="button" class="btn" data-wmzoom="-1" aria-label="Отдалить"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button><button type="button" class="btn" data-wmzoom="0" aria-label="Показать весь континент"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button></div></div><p class="hint wm-hint"><span class="pc-off">Двигай карту пальцем, приближай щипком или кнопками.</span><span class="pc-only">Двигай карту мышью, приближай колесом или кнопками.</span> Выбери открытую землю — герой пойдёт туда пешком. Уровни зон — как в классическом WoW.</p></div></div>
+<div class="qsheet wmsheet" id="wmsheet" hidden><div class="qs-in wm-in ui-win" role="dialog" aria-modal="true" aria-label="Карта мира"><button class="ui-close qclose" id="wmclose" type="button" aria-label="Закрыть">✕</button><h2 class="wm-tt">Восточные королевства</h2><div class="wm-vp" id="wm-vp"><div class="wm-cv" id="wm-map"></div><div class="wm-zb"><button type="button" class="btn" data-wmzoom="1" aria-label="Приблизить"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button><button type="button" class="btn" data-wmzoom="-1" aria-label="Отдалить"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button><button type="button" class="btn" data-wmzoom="0" aria-label="Показать весь континент"><svg class="ui-sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button></div></div></div></div>
 <div class="qsheet" id="tavsheet" hidden><div class="qs-in tav-in ui-win" role="dialog" aria-modal="true" aria-label="Таверна"><button class="ui-close qclose" id="tavclose" type="button" aria-label="Закрыть">✕</button>
 <h3 class="tav-h">Таверна Штормграда</h3>
 <div class="tav-top"><span class="tav-st" id="tav-stones"></span><button class="go" id="tav-pull">Призыв героя</button></div>
 <div id="tav-result"></div>
-<p class="hint tav-rule">Каждый дубль (тот же класс, спек и редкость): +1 ★, до пяти; шестой — следующая редкость. Каждая ★ после первой: +1% к комплекту вещей. Выше редкость — лучше сам комплект. <span id="tav-coll"></span></p>
+<p class="hint tav-rule" id="tav-coll"></p>
 </div></div>
 <audio id="az-a0" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_8bff6636176243c2f3030079b89ef19a30ac674a14e05489adcb731034d8c7c7__"></audio><audio id="az-a1" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_7bff58c9e4bb9b2a73985cbc0c983b00fb916ca707971472e51993e0b93b71c2__"></audio><audio id="az-a2" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_fe035fb05d0439a744dcbe7252e4249f2233f36b8c097fd620326b7ce4116e30__"></audio><audio id="az-a3" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_db2f11233a616624ad3a0def49e5167b756cb2840b2ce3ec1cfcf72ba47ef99c__"></audio><audio id="az-a4" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_a4d3878a1ea46eba70e3fc6b90ccc58d5affe75a71974f4048a9631acb124f87__"></audio><audio id="az-a5" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_c35533cdd12e9f8a38b742b88a1ecfae2da6ff47171fc0f7223cea28ceb73560__"></audio><audio id="az-a6" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_f0141d6f7dcd63c25b7876af521514ede7f70be76af72cea724ad7146890b884__"></audio><audio id="az-a7" preload="metadata" playsinline hidden src="data:audio/mpeg;base64,__AZEROT_HTML_ASSET_eedcb105f55c9fc893938a6c9b619eb8fb7e26cbfa842314236908228aff7ac8__"></audio><div id="az-entry" role="status" hidden><h2 id="az-entry-zone"></h2><p>Вход в мир…</p></div><script id="az-audio-controller">__AZEROT_SCRIPT_SOURCE_03__</script><script type="application/json" id="az-asset-manifest">__AZEROT_SCRIPT_SOURCE_04__</script>
 <script>__AZEROT_SCRIPT_SOURCE_05__</script>

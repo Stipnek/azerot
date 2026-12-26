@@ -146,12 +146,12 @@
     if (lowTold === S.hero.id || S.tab !== 'map' || $('world').hidden || !$('battle').hidden || S.walk || S.amb || S.trip || S.gatherBusy || tavBusy
       || document.querySelector('dialog[open], .qsheet:not([hidden]):not(#qsheet), #pop:not([hidden]), #gtoast.on, #lvup.on, #az-newskill:not([hidden]), #az-hardcore:not([hidden]), #az-specpick:not([hidden])')) return;
     const has = function (id) { return !!id && inventoryCount(S.hero.items, id) > 0; }, heals = function (i) { return !!(i && i.consumable && i.consumable.health); };
-    const bag = function (slot) { return function () { openSlotBag({ dataset: { conSlot: String(slot) } }); }; }, lack = [], acts = [];
-    if (!me.food && !has(mealSlots()[0]) && !(mageLevel() && B.recovery.conjured(mageLevel(), 'health', lv))) { lack.push('еды'); acts.push(mealSpare('health') ? { text: 'Добавить еду', run: bag('health') } : { text: 'К торговцу за едой', run: vendorOpen }); }
+    const bag = function (slot) { return function () { openSlotBag({ dataset: { conSlot: String(slot) } }); }; }, acts = [];
+    if (!me.food && !has(mealSlots()[0]) && !(mageLevel() && B.recovery.conjured(mageLevel(), 'health', lv))) acts.push(mealSpare('health') ? { text: 'Добавить еду', run: bag('health') } : { text: 'К торговцу за едой', run: vendorOpen });
     const slots = heroSlots(false), free = slots.findIndex(function (id) { return !has(id) && !liveBuffs().some(function (b) { return b.id === id; }); });
-    if (free !== -1 && !slots.some(function (id) { return has(id) && heals(consumableItem(id)); }) && gearItems.some(function (i) { return heals(i) && has(i.id) && !consumableWhy(i); })) { lack.push('зелья'); acts.push({ text: 'Добавить зелье', run: bag(free) }); }
+    if (free !== -1 && !slots.some(function (id) { return has(id) && heals(consumableItem(id)); }) && gearItems.some(function (i) { return heals(i) && has(i.id) && !consumableWhy(i); })) acts.push({ text: 'Добавить зелье', run: bag(free) });
     if (!acts.length) return;
-    lowTold = S.hero.id; tvToast('Мало здоровья: ' + Math.max(1, Math.round(me.hp * 100)) + '%<br>В ячейках нет ' + lack.join(' и '), 6000, acts);
+    lowTold = S.hero.id; tvToast('Мало здоровья: ' + Math.max(1, Math.round(me.hp * 100)) + '%', 6000, acts);
   }
   document.addEventListener('click', function () { if (S.walk) toastActsHide(); }); /* герой пошёл — впереди может быть бой */
   setInterval(function () { if (!S.hero || !S.hero.vitals || document.hidden || vitalsBusy()) return; if (vitalsLive || Object.keys(S.hero.vitals.who).length) vitalsRefresh(); lowSupplies(); }, 1000);

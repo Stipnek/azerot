@@ -55,7 +55,7 @@
         if (!n) return;
         const effect = armsHeroEffect(n.id);
         dialog.querySelector('[data-tree-inspector]').hidden = false;
-        dialog.querySelector('[data-tree-description]').textContent = n.ru + ': ' + (effect === 'Этот талант пока недоступен для изучения.' ? 'Описание эффекта ещё не проверено.' : effect) + (B.armsIntegrated.CONFIG.unavailable.includes(n.id) ? ' Узел закрыт в текущей реализации; причина требует отдельной проверки.' : '');
+        dialog.querySelector('[data-tree-description]').textContent = n.ru + ': ' + (effect === 'Недоступно' ? 'Описание эффекта ещё не проверено.' : effect) + (B.armsIntegrated.CONFIG.unavailable.includes(n.id) ? ' Узел закрыт в текущей реализации; причина требует отдельной проверки.' : '');
       });
     }
     if (!dialog.open) dialog.treeReturn = trigger;
@@ -88,7 +88,7 @@
   function talentRules(tree) { return !tree ? null : tree.live === 'armsIntegrated' ? B.armsIntegrated : tree.live === 'specTalents' && B.specTalents ? B.specTalents.rules(S.main, tree.id) : null; }
   function talentLive(tree) { return !!talentRules(tree) && ARMS_HERO_MODE && !!S.hero && specKey('me') === tree.id; }
   function talentSaved(tree, level) { return !S.hero || !talentRules(tree) ? {} : tree.live === 'armsIntegrated' ? armsHeroData(S.hero, level) : specTalentData(S.hero, tree.id, level); }
-  function talentEffect(tree, id) { const P = talentRules(tree); return tree.live === 'armsIntegrated' ? armsHeroEffect(id) : (P && P.effect(id)) || 'Этот талант пока недоступен для изучения.'; }
+  function talentEffect(tree, id) { const P = talentRules(tree); return tree.live === 'armsIntegrated' ? armsHeroEffect(id) : (P && P.effect(id)) || 'Недоступно'; }
   function talentNodes(tree) {
     const P = talentRules(tree);
     return tree.nodes.map(function (n) {
@@ -153,16 +153,16 @@
     if (sel) {
       const r = rankOf(sel), need = sel.baseline ? 0 : s0.perTier * (sel.row - 1), above = nodes.filter(function (n) { return n.row < sel.row; }).reduce(function (t, n) { return t + (s0.alloc[n.id] || 0); }, 0);
       const req = sel.req && nodes.find(function (n) { return n.id === sel.req; });
-      const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'В игре это базовое умение ветки: изучается само с ' + sel.baseline + ' уровня, очко не нужно.' : !s0.P ? 'Ветка «' + tree.name + '» пока только для просмотра: её таланты появятся позже.' : sel.unavailable ? 'Этот талант пока недоступен: такой механики в игре нет.' : talentEffect(tree, sel.id);
+      const desc = sel.baseline ? (B.SKILLS[sel.id] ? B.SKILLS[sel.id].text + '. ' : '') + 'Изучается на ' + sel.baseline + ' уровне' : !s0.P || sel.unavailable ? 'Недоступно' : talentEffect(tree, sel.id);
       const add = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, 1, s0.level).ok, del = !sel.baseline && s0.live && s0.P.change(s0.alloc, sel.id, -1, s0.level).ok;
       info = '<div class="tw-info ui-panel" role="dialog" aria-label="' + esc(sel.name) + '"><h3>' + esc(sel.name) + '</h3><p>Ранг ' + r + '/' + sel.max + '</p><p class="tw-desc">' + esc(desc) + '</p>'
-        + (!sel.baseline && s0.P && !s0.live ? '<p class="tw-need">Только для специализации «' + esc(tree.name) + '».</p>' : '')
-        + (need && above < need && s0.P ? '<p class="tw-need">Нужно ' + need + ' очков в ветке выше (сейчас ' + above + ').</p>' : '')
+        + (!sel.baseline && s0.P && !s0.live ? '<p class="tw-need">Требуется специализация «' + esc(tree.name) + '»</p>' : '')
+        + (need && above < need && s0.P ? '<p class="tw-need">Требуется очков в ветке: ' + need + ' (сейчас ' + above + ')</p>' : '')
         + (req && rankOf(req) < req.max ? '<p class="tw-need">Требуется: ' + esc(req.name) + ' ' + req.max + '/' + req.max + '.</p>' : '')
         + (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')
         + (s0.live && !sel.baseline ? '<div class="tw-acts"><button type="button" class="btn" data-tw-add aria-disabled="' + !add + '">Добавить ранг</button><button type="button" class="btn" data-tw-del aria-disabled="' + !del + '">Убрать ранг</button><button type="button" class="btn" data-tw-hide>Скрыть</button></div>' : '<div class="tw-acts"><button type="button" class="btn" data-tw-hide>Скрыть</button></div>') + '</div>';
     }
-    const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : (talentRules(tree) ? '' : 'Только просмотр · скоро') /* шаг 2: без надписи «Распределение — когда…» */;
+    const status = s0.live ? (s0.level < SPEC_LEVEL ? 'Таланты откроются на ' + SPEC_LEVEL + ' уровне' : 'Свободно очков: ' + Math.max(0, s0.budget - s0.spent)) : '';
     d.innerHTML = '<div class="tw-wrap"><div class="tw-main"><div class="tw-box"><div class="tw-frame"><h2 class="tw-title">' + esc(tree.name) + '</h2><p class="tw-status">' + esc(status) + '</p>'
       + '<div class="tw-portrait" aria-hidden="true">' + classBadge(S.main, specKey('me')) + '</div>'
       + '<button type="button" class="ui-close tw-x" data-tw-close aria-label="Закрыть таланты">✕</button>'
@@ -170,7 +170,7 @@
       + '<p class="tw-foot">' + (s0.P ? 'Потрачено в ветке: ' + s0.spent + ' из ' + s0.budget : 'Уровень ' + s0.level) + '</p></div></div></div>'
       + '<div class="tw-side"><div class="tw-tabs" role="group" aria-label="Ветки талантов">' + talentTrees().map(function (t) { return '<button type="button" class="ui-tab" data-tw-tab="' + esc(t.id) + '" aria-pressed="' + (t.id === tree.id) + '">' + esc(t.name) + '</button>'; }).join('') + '</div>'
       + '<div class="tw-bar">' + (s0.live ? '<button type="button" class="btn" data-tw-reset aria-disabled="' + !s0.spent + '">Сбросить очки</button>' : talentRules(tree) && specSwitchAllowed() ? '<button type="button" class="btn" data-spec-activate="' + esc(tree.id) + '" aria-disabled="' + !!specCast + '">Активировать</button>' : '') + '</div>'
-      + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '<p class="hint" style="color:#b6a98d;margin:0">Нажмите на талант, чтобы увидеть описание' + (s0.live ? ' и вложить очко' : '') + '.</p>')) + info + '</div></div>';
+      + (sel ? '' : (d.msg ? '<p class="tw-msg" role="status">' + esc(d.msg) + '</p>' : '')) + info + '</div></div>';
     if (specCast) specCastBar();
     talentFit();
   }
@@ -194,9 +194,9 @@
   function talentChange(delta, reset) {
     const d = talentDlg, tree = talentTrees().find(function (t) { return t.id === d.tree; }), s0 = talentState(tree);
     if (!s0.live) return;
-    if (st && !st.over) { d.msg = 'Таланты нельзя менять во время боя.'; return talentRender(); }
+    if (st && !st.over) { d.msg = 'Нельзя во время боя'; return talentRender(); }
     const r = reset ? { ok: true, alloc: {} } : s0.P.change(s0.alloc, d.sel, delta, s0.level);
-    if (!r.ok) { d.msg = delta < 0 ? 'Этот ранг нужен талантам ниже. Сначала снимите их.' : ((r.errors && r.errors[0]) || 'Сейчас это изменение недоступно.'); return talentRender(); }
+    if (!r.ok) { d.msg = delta < 0 ? 'Ранг нужен талантам ниже' : ((r.errors && r.errors[0]) || 'Недоступно'); return talentRender(); }
     const arms = tree.live === 'armsIntegrated', field = arms ? 'armsTalents' : 'specTalents';
     const had = Object.prototype.hasOwnProperty.call(S.hero, field), old = S.hero[field];
     if (arms) S.hero.armsTalents = Object.fromEntries(Object.entries(r.alloc));
@@ -271,38 +271,34 @@
       (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '" data-res-items="' + esc(JSON.stringify(u.classic && u.classic.gear && u.classic.gear.resist || {})) + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '</section>' : '') +
       sect('Ресурс', r.resource);
   }
-  /* Владелец 2026-12-09: «Характеристики» — все расписаны. Строки по движку (060-primary-stats, 120-battle-core): главная характеристика
-     даёт силу 0,5 + 0,5 × значение / база; интеллект — +1 маны; выносливость вещей — 10 здоровья; крит ×1,5 (таланты больше); броня режет
-     только физический урон; парирование — любой физический удар врага; скорость — частота ходов. Абзацы p.hint уходят в окно «Подробно» (script-16). */
+  /* «Подробно» (script-16 уносит сюда абзацы p.hint): что даёт каждая характеристика — в нескольких словах (владелец 2026-12-26: «минимизировать»). */
   /* STAT-01 Э2а: у героя с физическим уроном — сила атаки Classic; у заклинателя — основа заклинаний (до Э2б). */
   function physAp(u) { return u.classic && u.type !== 'magic' ? (u.classic.shoots ? u.classic.rap : u.classic.ap) : u.atk; }
   function statHelpHtml(u) {
-    const main = u.primary && B.PRIMARY_NAMES[u.primary.key], line = function (name, text) { return '<p class="hint az-st-help"><b>' + name + '</b> — ' + text + '</p>'; };
-    return '<p class="hint az-st-help">Показатели на начало боя с текущим отрядом и пассивками. Зелёное (+N) — выше, чем у героя без вещей и отряда, красное (−N) — ниже.</p>' +
-      line('Сила, Ловкость, Интеллект', 'главная характеристика' + (main ? ' (у героя — ' + esc(main) + ', выделена)' : '') + '. Как в Classic: Сила и Ловкость дают силу атаки (по классу), Ловкость — ещё крит, уклонение и броню, Интеллект — ману и крит заклинаний, Дух — ману со временем. Урон и лечение заклинаний от характеристик не растут — от уровня (ранга заклинания).') +
-      (u.role === 'heal' ? line('Сила лечения', 'как в Classic: опорное исцеление класса лечит ровно на свой высший ранг этого уровня, остальные — на свой процент от него.') : '') +
-      line(u.type === 'magic' ? 'Сила заклинаний' : 'Сила атаки', u.classic && u.type !== 'magic' ? 'как в Classic: удар оружием = урон оружия + сила атаки / 14 × скорость; автоатака — удар раз в скорость оружия, умение — свой процент от одного удара.' : 'как в Classic: опорное заклинание класса бьёт ровно на свой высший ранг этого уровня, остальные — на свой процент от него.') +
-      line('Крит', u.type === 'magic' ? 'как в Classic: от интеллекта и талантов; заклинание или исцеление срабатывает в 1,5 раза сильнее (некоторые таланты — больше).' : 'как в Classic: от ловкости и талантов; критический удар оружием — вдвое сильнее.') +
-      line('Скорость', 'как часто герой ходит: при скорости 110 — на 10% чаще, чем при 100.') +
-      line('Здоровье', 'как в Classic: базовое здоровье класса на уровне и выносливость — первые 20 единиц по 1, дальше по 10 здоровья.') +
-      line('Броня', 'как в Classic: броня вещей и 2 за каждую единицу ловкости; показано, на сколько процентов меньше физический урон врага своего уровня (враг выше уровнем пробивает больше); урон магией броня не уменьшает.') +
-      (u.parryBase ? line('Парирование', 'шанс полностью отбить физический удар врага.') : '') +
-      (B.creatureSchools ? line('Сопротивления', 'уменьшают урон магией своей школы; нажмите на значок — подробности.') : '');
+    const line = function (name, text) { return '<p class="hint az-st-help"><b>' + name + '</b> — ' + text + '</p>'; };
+    return line('Сила, Ловкость', 'сила атаки') + line('Ловкость', 'крит, уклонение, броня') + line('Интеллект', 'мана, крит заклинаний') +
+      (u.role === 'heal' ? line('Сила лечения', 'ранг исцеления') : '') +
+      line(u.type === 'magic' ? 'Сила заклинаний' : 'Сила атаки', u.classic && u.type !== 'magic' ? '14 = +1 урона в секунду' : 'ранг заклинания') +
+      line('Крит', u.type === 'magic' ? 'урон и лечение ×1,5' : 'урон ×2') +
+      line('Скорость', '110 — на 10% чаще') +
+      line('Здоровье', 'от выносливости') +
+      line('Броня', 'меньше физического урона') +
+      (u.parryBase ? line('Парирование', 'удар отбит') : '') +
+      (B.creatureSchools ? line('Сопротивления', 'меньше урона магией') : '');
   }
   function renderHero() {
     const c = S.hero; if (!c) { $('w-hero').innerHTML = ''; return; }
     const cl = B.CLASSES[S.main], sk = specKey('me'), sp = B.specOf(S.main, sk), lv = hLevel('me'), view = kStats('me'), unit = view.unit, hs = unit.neutralTraining ? {primary:view.primary} : B.heroStats(S.main, sk, lv);
     const p = B.levelProgress(c.hxp.me || 0), keys = Object.keys(cl.specs);
     const specNotice = !canSpecialize('me')
-      ? (armsLoadout('me').neutralTraining === true ? '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне.</p>' : '<p class="hint">Выбор специализации откроется на ' + SPEC_LEVEL + ' уровне. Сохранённый выбор: ' + esc(B.specOf(S.main, selectedSpec('me')).name) + '.</p>')
+      ? (armsLoadout('me').neutralTraining === true ? '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне.</p>' : '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне · ' + esc(B.specOf(S.main, selectedSpec('me')).name) + '.</p>')
       : '';
     $('w-hero').innerHTML =
       '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(RACES[c.race].name) + ', ' + esc(cl.name) + ' · ' + lv + ' ур.' + (p.need ? ' · опыт ' + p.cur + ' / ' + p.need : '') + '</div></div></div></div>' +
       (ARMS_HERO_MODE ? '' : ('<div class="box" data-hero-spec><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Без специализации' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +
       '<div class="box"><p class="sect">Характеристики</p>' + buffLine() + '<div class="hstats az-stsheet ui-panel">' + statSheetHtml('me', view, statBase('me')) +
-        '</div>' + statHelpHtml(unit) + '<p class="hint az-st-help"><b>Ресурс.</b> ' +
-        (view.mana ? 'Как в Classic: дух восстанавливает ' + Math.round(unit.spiritMana === undefined ? B.MANA_CFG.regen : unit.spiritMana) + ' маны каждые ' + B.TURN_SEC + ' с, если пять секунд мана не тратилась; иначе — только доля от талантов.' + (unit.itemMana ? ' Вещи дают ещё ' + statText(Math.round(unit.itemMana / B.TURN_SEC * 50) / 10) + ' маны каждые 5 с, и при чтении заклинаний тоже.' : '') : (unit.maxRage ? 'Бой начинается с 0 ярости. Успешные автоатаки и прямой входящий урон дают ярость. Ярость расходуется умениями; основной удар может ждать накопления ресурса.' : 'Энергия восстанавливается на ' + B.ENERGY_CFG.regen + ' каждые ' + B.TURN_SEC + ' с и тратится на умения. При нехватке остаётся бесплатная автоатака.')) + '</p></div>' +
-      '<div class="box"><p class="sect">Экипировка</p><p class="hint">Пока пусто: появится вместе со шмотом.</p></div>' +
+        '</div>' + statHelpHtml(unit) + '<p class="hint az-st-help"><b>' + (view.mana ? 'Мана' : unit.maxRage ? 'Ярость' : 'Энергия') + '</b> — ' +
+        (view.mana ? '+' + Math.round(unit.spiritMana === undefined ? B.MANA_CFG.regen : unit.spiritMana) + ' каждые ' + B.TURN_SEC + ' с от духа' + (unit.itemMana ? ', +' + statText(Math.round(unit.itemMana / B.TURN_SEC * 50) / 10) + ' каждые 5 с от вещей' : '') : unit.maxRage ? 'от ударов' : '+' + B.ENERGY_CFG.regen + ' каждые ' + B.TURN_SEC + ' с') + '</p></div>' +
       '';
   }
   /* Подсказка сопротивления в «Характеристиках» (владелец 2026-12-05, как подсказка WoW): значение, что делает, средний процент против врага своего уровня, источники. */
