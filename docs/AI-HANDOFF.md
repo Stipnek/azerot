@@ -4,14 +4,15 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-26)
 
-- **Night of 2026-12-26: the fixes after the playthrough.** #235 to #246 are merged. What each does: [PLAN.md](PLAN.md), «Сейчас»; tasks and rules: [next-work.md](evidence/playthrough-2026-12-25/next-work.md).
+- **Night of 2026-12-26: the fixes after the playthrough.** #235 to #248 are merged. #249 (rare enemies, draft) waits for the owner to see the mark. What each does: [PLAN.md](PLAN.md), «Сейчас»; tasks and rules: [next-work.md](evidence/playthrough-2026-12-25/next-work.md).
   - The owner's measure for every choice: content and numbers as in Classic, convenience as in the best phone game of 2026.
   - That night the owner allowed merging own green PRs, new look included («Я тебе доверяю, все вливай»). It is not a standing permission: ask again.
   - «Better than worn» is one rule: `gearVerdict`, `gearBetterKeys`, `gearWearKey` (`script-06/020`), a forecast by the battle's own calculation. A vm test of `script-06/020` needs `scripts/lib_hero_preview.cjs`, or it fails by chance when a weapon comes up.
   - A quest for fewer than five: `battleParty()` → `questParty()` (`script-06/070`); `S.party` and the save stay whole. The choice for one quest is `questPicks`, kept until reload.
+  - What worn items give is added up in one place, `src/core/item-bonuses.js`. After new items: `build_item_bonuses.py --db SOCKET`, then `build_quest_data.py`.
   - Rested experience: `src/core/rest.js` (`B.rest`), `script-06/188`, `hero.rest = { at, xp }`, the field `rest` of a place in the zone file.
   - Elite damage (1.5) is fixed (#244): mark an enemy `"body": "vmangos"` in `scripts/data/classic-creatures.json`, then `build_classic_data.py --db SOCKET --bodies`. The VMaNGOS dump and the core sources are assets of the DRAFT release `classic-data` of this repository (`gh api repos/{owner}/{repo}/releases`, then `releases/assets/{id}` with `Accept: application/octet-stream`); in the cloud `apt-get install mariadb-server p7zip-full`, run `mariadbd --skip-networking`, load the dump and the 1160 `*_world.sql`. The [report](evidence/elite-damage-2026-12-26/README.md) describes the state BEFORE the fix; the numbers after it are in PLAN.md.
-  - Waiting for the owner: the Deadmines (0 of 30 at level 19); items that do nothing (recipes, materials, spirit, equip effects: the table in next-work.md); pictures of the death, gryphons and rare enemies before their code.
+  - Waiting for the owner: the Deadmines (0 of 30 at level 19); items that do nothing (recipes, materials, lockboxes, 6 «Использование»: the table in next-work.md); the look of the rare enemies, the death and the gryphons before their merge.
 - **Health and mana outside battle** (owner 2026-12-25) is merged as #233. [Rules and numbers](evidence/recovery-2026-12-25/README.md). What a new session must know:
   - The rules are `src/core/recovery.js` (`B.recovery`), the game side is `script-06/186`: `hero.vitals` (shares of the maximum, nobody in `who` = full), `hero.meals` (food, water), `starterMeals`. Time is counted lazily up to `Date.now()`; it stands during a fight and between the rooms of a dungeon.
   - The screen reads maximums from a preview battle (`partyHeroes`, `encounter: 'test', preview: true`) once a second while somebody is hurt: a test that hooks `createBattle` must skip `preview`.
