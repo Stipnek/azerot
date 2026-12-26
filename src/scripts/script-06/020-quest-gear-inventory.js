@@ -214,6 +214,8 @@
   function bagItemCount(hero, item) {
     return Math.max(0, inventoryCount(hero.items, item.id) - gearWornKeys(hero, item).length);
   }
+  /* SLOT-01: снятие, если вещь надета и запасной копии нет; иначе — надевание в ячейку по умолчанию (свободную или первую). */
+  function azGearRemoving(hero,item){return gearWornKeys(hero,item).length>0&&!bagItemCount(hero,item);}
   function addInventoryItem(hero, id, count) {
     if (!hero || !gearItems.some(function (item) { return item.id === id; }) || !Number.isSafeInteger(count) || count <= 0) return false;
     const total = inventoryCount(hero.items, id) + count;
@@ -256,6 +258,14 @@
       if (weapon(old) !== weapon(item)) return !gearItemIn(hero, key);
       return gearDiff(item, old).some(function (d) { return d.up && d.label === (weapon(item) ? 'Урон в секунду' : 'Броня'); });
     });
+  }
+  /* Ячейка для кнопки «Надеть» у добычи: из тех, где вещь лучше (gearBetterKeys), пустая, а если пустой нет — с худшей вещью. Где надевание сняло бы
+     ещё и вещь другой руки (двуручное — щит или левое оружие, левая рука — двуручное), кнопки нет: это игрок решает в карточке вещи. */
+  function gearWearKey(hero, item) {
+    if (!hero || bagItemCount(hero, item) < 1) return null;
+    const worth = function (key) { const old = gearItemIn(hero, key); return !old ? -1 : old.weaponType && !old.shield ? itemDps(old) : old.armorFlat || 0; };
+    return gearBetterKeys(hero, item).filter(function (key) { return key === 'offhand' ? !(gearItemIn(hero, 'mainhand') || {}).twoHand : !(key === 'mainhand' && item.twoHand && gearItemIn(hero, 'offhand')); })
+      .sort(function (a, b) { return worth(a) - worth(b); })[0] || null;
   }
   /* Хлам — серые вещи (качество 0 Classic) с ценой. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
      сырьё — ткань, руда, кожа — в Classic белое и сюда не попадает. */

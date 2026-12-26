@@ -1,8 +1,6 @@
 
   const NIGHT_WATCH_PANTS={id:2954,name:'Штаны Ночного Дозора',englishName:'Night Watch Pantaloons',slot:'legs',armor:39,stamina:9,intellect:8,source:'https://classicdb.ch/?item=2954'};
   function azGearSlotIcon(i){return i.iconPath||({feet:'M8 4h11v13l7 4v6H5v-8h3z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z'})[i.slot]||'M5 5h22v22H5z';}
-  /* SLOT-01: снятие, если вещь надета и запасной копии нет; иначе — надевание в ячейку по умолчанию (свободную или первую). */
-  function azGearRemoving(hero,item){return gearWornKeys(hero,item).length>0&&!bagItemCount(hero,item);}
   /* Атака оружием в прогнозе — средний урон автоатаки в секунду по формуле самого боя (classicHit, script-05/120): оружие, сила атаки, левая рука.
      Число «Атака» движка (unit.atk) урона оружия не знает; у заклинателя (null) в прогнозе остаётся оно. */
   function heroDps(u){return u.classic&&u.type!=='magic'?Math.round(B.classicHit({rnd:()=>.5},u,{auto:true})/B.TURN_SEC*10)/10:null;}
@@ -93,7 +91,7 @@
     if(!S.hero)return;const h=S.hero,F=ELITE_FRAME;
     azGearViews=azGearViews||new WeakMap();let views=azGearViews.get(h);if(!views){views={};azGearViews.set(h,views);}
     const view=root.dataset.gearView||'hero',state=views[view]||(views[view]={sel:null});
-    if(selected)state.sel={id:selected.id};
+    if(selected)state.sel=bagItemCount(h,selected)||selected.questItem?{id:selected.id}:{id:selected.id,key:gearWornKeys(h,selected)[0]}; /* открыть карточку вещи: в сумке или надетой */
     const rerender=()=>renderGearPanel(root,null,onChange);
     const commit=(fn,after)=>()=>{if(S.hero!==h)return;if(!fn())return;state.sel=after||null;const saved=save()===true;renderHero();if(onChange)onChange(saved);else rerender();};
     const quest=worldQuestItems().filter(i=>inventoryCount(h.items,i.id)>0),bagGear=gearItems.filter(i=>bagItemCount(h,i)>0);
@@ -176,9 +174,30 @@
         gv.append(tip);
       }
     }
-    azGearFit(root);const bagBox=gv.querySelector('.az-cb-scroll');bagBox.scrollTop=scroll;
+    azGearFit(root);const bagBox=gv.querySelector('.az-cb-scroll');bagBox.scrollTop=scroll;if(selected)bagBox.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
     azTipPlace(gv);
   }
+  /* Добыча и награда в уведомлении и в итогах (lootRowHtml, 310): касание вещи открывает её карточку, «Надеть» надевает сразу (владелец 2026-12-26: «нажимаешь на
+     него и сразу к этой шмотке, чтобы надеть… или прям из уведомления надеть»). Где сумка закрыта — в бою и в пути — закрыто и это. */
+  function gearClosed(){return !S.hero||($('battle').hidden?!!(S.walk||S.amb||S.trip):$('result').hidden);}
+  function lootRefresh(id,fail){document.querySelectorAll('[data-loot]').forEach(row=>{const item=S.hero&&gearItems.find(i=>i.id===+row.dataset.loot);if(item)row.outerHTML=lootRowHtml(item,+row.dataset.count,item.id===id?fail:'');});}
+  function lootWear(item){
+    const h=S.hero,key=gearWearKey(h,item);if(!key)return '';
+    if(!retryVendorSave())return 'Не удалось сохранить прошлую покупку или продажу. Не закрывайте игру.';
+    if(!equipGear(h,item,key))return 'Эту вещь сейчас нельзя надеть.';
+    dmGearPause();const saved=save()===true;renderHero();if(S.tab==='party'&&$('battle').hidden)renderPrep();
+    return saved?'':'Надето, но не сохранено. Не закрывайте игру.';
+  }
+  function lootTap(ev){
+    const b=ev.target.closest&&ev.target.closest('[data-loot-open],[data-loot-wear]');
+    if(!b){const t=ev.target.closest&&ev.target.closest('#gtoast');if(t&&t.querySelector('[data-loot]'))toastHide();return;} /* касание мимо вещи убирает уведомление: под ним карта */
+    const id=+b.closest('[data-loot]').dataset.loot,item=gearItems.find(i=>i.id===id),toast=!!b.closest('#gtoast'),host=b.closest('#gtoast,#result');if(!item||!host)return;
+    if(gearClosed()){tvToast('Герой в пути: вещь лежит в сумке.');return;}
+    if(b.hasAttribute('data-loot-open')){if(toast)toastHide();if(!dmOpenGear(item))window.AzerotEquipmentWindow.open(null,item);return;}
+    lootRefresh(id,lootWear(item));host.querySelector('[data-loot="'+id+'"] [data-loot-open]')?.focus({preventScroll:true});
+    if(toast){clearTimeout(tvToastTm);tvToastTm=setTimeout(toastHide,host.querySelector('[data-loot-wear]')?6000:3000);} /* успеть увидеть «Надето» и надеть следующую */
+  }
+  if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',lootTap);document.addEventListener('close',ev=>{if(ev.target.matches&&ev.target.matches('dialog'))lootRefresh();},true);} /* окно сумки закрыто — вещи могли смениться */
   function gearButton(text,fn){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=text;b.onclick=fn;return b;}
   let vendorDialog;
   function vendorOpen(){
