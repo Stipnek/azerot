@@ -19,6 +19,7 @@
 .az-svc-action strong,.az-svc-action small{display:block;overflow-wrap:anywhere}
 .az-svc-action svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .az-svc-action svg{margin:auto}
+.az-svc-action img{width:1.8rem;height:1.8rem;margin:auto;border-radius:4px}
 .az-svc-arrow{font-size:1.3rem;line-height:1}
 .az-svc-disabled,.az-svc-action:disabled .az-svc-arrow{display:none}
 .az-svc-action:disabled .az-svc-disabled{display:block;color:var(--muted);font-size:.72rem}

@@ -304,6 +304,13 @@ def explore_levels(places):
     return out
 
 
+def continent_point(regions, x, y):
+    """World position (yards) -> per cent of the continent picture."""
+    n0, w0, n1, w1 = regions['eastern-kingdoms']
+    left, width, full = CONTINENT_BOX
+    return [round(((w1 - y) / (w1 - w0) * full - left) / width * 100, 2), round((n1 - x) / (n1 - n0) * 100, 2)]
+
+
 def world_links(zones, places):
     """Zones and roads on the continent map (scripts/data/classic-map-regions.json, yards): the box of every zone and the crossings
     (src/quests/zone-links.json) in percent of the continent picture, lengths in yards. Every zone must be reachable on foot."""
@@ -311,15 +318,13 @@ def world_links(zones, places):
     regions, sides = classic['regions'], classic['sides']
     links = json.loads((ROOT / 'src/quests/zone-links.json').read_text(encoding='utf-8'))['links']
     region_of = {zones[z]['map']['key']: z for z in ZONES}
-    n0, w0, n1, w1 = regions['eastern-kingdoms']
-    left, width, full = CONTINENT_BOX
 
     def world(zone, x, y):
         r = regions[zone]
         return r[2] - y / 100 * (r[2] - r[0]), r[3] - x / 100 * (r[3] - r[1])
 
     def picture(p):
-        return [round(((w1 - p[1]) / (w1 - w0) * full - left) / width * 100, 2), round((n1 - p[0]) / (n1 - n0) * 100, 2)]
+        return continent_point(regions, *p)
 
     def yards(a, b):
         return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
