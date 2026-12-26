@@ -128,11 +128,11 @@
     if (vitalsEntered < 0.7 && (!run || state.encounter === run.rooms[0])) return tip('Отряд вышел в бой раненым: здоровья было в среднем ' + Math.round(vitalsEntered * 100) + '%. ' + mealAdvice(true));
     if (!heals.length) return tip('В бою не было лекаря: отряд получил ' + sum('taken') + ' урона, а вылечил\u00a0' + sum('heal') + '.', teamFix('heal'), 'Лекарем может быть жрец, паладин или друид.');
     if (!tanks.length) return tip('В бою не было танка: удары врагов принимали остальные.', teamFix('tank'), 'Танком может быть воин, паладин или друид.');
+    if (foe > lv + 1) return tip(foeTip(foe, lv)); /* раньше гибели и маны: они — следствие */
     if (heals.length === 1 && fell === heals[0]) return tip('Первым погиб лекарь: ' + fell.name + when + '. Дальше лечить было некому.');
     const dry = heals.find(function (h) { return h.maxMana && h.mana < h.maxMana * 0.1; });
     if (dry) return tip('У лекаря кончилась мана: ' + dry.name + '.', teamFix('heal', dry), 'Нужен лекарь или бойцы уровнем выше.');
     if (fell && fell.role === 'tank') return tip('Первым погиб танк: ' + fell.name + when + '.', teamFix('tank', fell), fell.level < lv ? 'Он ниже тебя уровнем.' : 'Отряду нужен ещё уровень.');
-    if (foe > lv + 1) return tip(foeTip(foe, lv));
     if (state.enrageStacks > 0) return tip('Бой затянулся, и враги вошли в ярость: не хватило урона.', tanks.length > 1 || heals.length > 1 ? teamFix('dd') : null, 'Отряду нужен ещё уровень.');
     return tip('Отряду не хватило сил: он получил ' + sum('taken') + ' урона, а вылечил\u00a0' + sum('heal') + '. Вернись, когда поднимешь уровень.');
   }
