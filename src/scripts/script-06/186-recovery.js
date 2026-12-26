@@ -37,10 +37,10 @@
   function vitalsUnits() {
     const who = S.hero.vitals.who, team = partyTeam(), keys = team.concat(Object.keys(who).filter(function (k) { return team.indexOf(k) === -1 && B.CLASSES[clsOf(k)]; }));
     return partyHeroes(keys).map(function (h, n) {
-      const v = who[keys[n]] || { hp: 1, mana: 1 }, spi = h.classic.stats.spi, meal = {};
+      const v = who[keys[n]] || { hp: 1, mana: 1 }, spi = h.classic.stats.spi, g = h.classic.gear || {}, per = B.classic.TICK_SECONDS / 5, meal = {}; /* g — «за 5 с» от вещей */
       MEAL_KINDS.forEach(function (kind) { const f = v[MEAL_FIELD[kind]]; meal[kind] = f ? { id: f[0], left: f[1], per: f[2] } : null; });
       return { key: keys[n], hero: h, level: h.level, hp: v.hp * h.maxHp, maxHp: h.maxHp, mana: v.mana * h.maxMana, maxMana: h.maxMana, unit: h.manaUnit || 1, meal: meal,
-        hpTick: B.classic.spiritHealthPerTick(h.cls, spi), manaTick: B.classic.spiritManaPerTick(h.cls, spi) };
+        hpTick: B.classic.spiritHealthPerTick(h.cls, spi) + (g.healthPer5 || 0) * per, manaTick: B.classic.spiritManaPerTick(h.cls, spi) + (g.manaPer5 || 0) * per };
     });
   }
   function vitalsKeep(units) {

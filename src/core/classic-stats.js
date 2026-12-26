@@ -25,6 +25,7 @@
   /* Player init (UNIT_MOD_DAMAGE_OFFHAND, TOTAL_PCT): the off hand deals half damage. */
   const OFF_HAND_DAMAGE = 0.5;
   /* Unit::GetUnitDodgeChance / ParryChance / BlockChance / CriticalChance for creatures: 5% each; only humanoids parry. */
+  const DEFENSE_POINT = 0.0004; /* +1 защиты: по 0,04% промаха, уклонения, парирования, блока и от крита (Unit::GetUnitDodgeChance…) */
   const CREATURE_AVOIDANCE = Object.freeze({ dodge: 5, parry: 5, block: 5, crit: 5 });
 
   /* PlayerStats.cpp: agility per 1% of melee crit and of dodge, interpolated from level 1 to level 60. */
@@ -189,7 +190,7 @@
   /* Unit::MeleeMissChanceCalc, in percent. o: { victimIsPlayer, dualWield (a white swing with an off-hand weapon: +19),
      hitBonus (percent from talents) }. */
   function meleeMissChance(attackerLevel, victimLevel, o) {
-    const opt = o || {}, skillDiff = 5 * level(attackerLevel) - 5 * level(victimLevel);
+    const opt = o || {}, skillDiff = 5 * level(attackerLevel) + (opt.weaponSkill || 0) - 5 * level(victimLevel) - (opt.defense || 0); /* weaponSkill, defense — от вещей */
     let miss = 5 + (opt.dualWield ? 19 : 0);
     if (opt.victimIsPlayer) miss -= skillDiff * 0.04;
     else if (skillDiff < -10) miss -= (skillDiff + 10) * 0.4 - 2;
@@ -339,7 +340,7 @@
 
   return Object.freeze({
     MAX_LEVEL: MAX_LEVEL, TURN_SECONDS: TURN_SECONDS, ROUND_SECONDS: ROUND_SECONDS, TICK_SECONDS: TICK_SECONDS, CRIT_MULTIPLIER: CRIT_MULTIPLIER,
-    NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, FERAL_SPEED: FERAL_SPEED, OFF_HAND_DAMAGE: OFF_HAND_DAMAGE, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE,
+    NORMALIZED_SPEED: NORMALIZED_SPEED, UNARMED: UNARMED, FERAL_SPEED: FERAL_SPEED, OFF_HAND_DAMAGE: OFF_HAND_DAMAGE, CREATURE_AVOIDANCE: CREATURE_AVOIDANCE, DEFENSE_POINT: DEFENSE_POINT,
     baseStats: baseStats, healthFromStamina: healthFromStamina, manaFromIntellect: manaFromIntellect, health: health, baseHealth: baseHealth, shieldBlockValue: shieldBlockValue, mana: mana,
     meleeAttackPower: meleeAttackPower, rangedAttackPower: rangedAttackPower, weaponHit: weaponHit, feralHit: feralHit, swingsPerTurn: swingsPerTurn,
     meleeCrit: meleeCrit, dodge: dodge, spellCrit: spellCrit, armorFromAgility: armorFromAgility,

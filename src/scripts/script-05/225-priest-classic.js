@@ -50,7 +50,7 @@
     if (u.effects && u.effects.some(function (f) { return f.kind === 'spirittap'; })) { m *= 2; cast = Math.max(cast, PRIEST_CLASSIC.spiritTapCast); }
     const inn = u.effects && u.effects.find(function (f) { return f.kind === 'innervate'; }); if (inn) { const k = Math.min(1, inn.sec / CLASSIC.TURN_SECONDS); m *= 1 + inn.pct * k; cast = Math.max(cast, k); } /* Озарение друида (223): +400% и при чтении */
     if (u.effects && u.effects.some(function (f) { return f.kind === 'soulregen'; })) { m *= 2; cast = Math.max(cast, 0.5); } /* Улучшенное похищение души (18371: +100%, при чтении — 50%; 229) */
-    const sac = u.cls === 'warlock' ? warlockSacrificeOf(u) : null, flat = (sac && sac.mana ? u.maxMana * sac.mana : 0) + (u.palWisdom || 0); /* Благословение мудрости паладина (227); */ /* Демоническое жертвоприношение охотника Скверны: % маны за ход (229) */
+    const sac = u.cls === 'warlock' ? warlockSacrificeOf(u) : null, flat = (sac && sac.mana ? u.maxMana * sac.mana : 0) + (u.palWisdom || 0) + (u.itemMana || 0); /* Благословение мудрости паладина (227), мана за 5 с от вещей (110); */ /* Демоническое жертвоприношение охотника Скверны: % маны за ход (229) */
     if (u.spiritMana === undefined) return MANA_CFG.regen * m + flat;
     const full = u.manaAgo === undefined ? 1 : Math.min(1, Math.max(0, (u.manaAgo - 5) / CLASSIC.TURN_SECONDS)); /* доля прошлого хода после пяти секунд без трат (manaAgo — use, 130) */
     return u.spiritMana * m * (full + (1 - full) * cast) + flat;

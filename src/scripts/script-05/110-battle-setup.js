@@ -78,6 +78,7 @@
     mageClassicSetup(st); /* маг 1.12 (Э7, 226): Чародейский интеллект на отряд, доспех, таланты */
     rogueClassicSetup(st); /* разбойник 1.12 (Э7, 224): Незаметность, Парирование, яды */
     druidClassicSetup(st); /* друид 1.12 (Э7, 223): Знак дикой природы на отряд, Шипы, таланты, Облик лунного совуха */
+    itemDefenseSetup(st); /* защита и блок от вещей — поверх талантов (236) */
     if (opts.carry) st.heroes.forEach(function (h, i) {
       const c = opts.carry[i]; if (!c) return;
       h.hp = Math.max(0, Math.min(h.maxHp, c.hp));
@@ -113,12 +114,14 @@
     const a = autoOf(h.cls, h.neutralTraining ? null : h.spec);
     h.maxHp = h.hp = ch.hp; h.armorValue = ch.armor; h.armor = 0; h.spellCrit = ch.spellCrit; h.crit = ch.crit; h.dodgeBase = ch.dodge + (p.race === 'nelf' ? 0.01 : 0); /* Проворство ночного эльфа (Classic): +1% уклонения */
     /* Э2б: запас маны Classic (интеллект с вещами или комплекта) и мана от духа за ход — в единицах цены игры (classicSpells). */
-    const role = h.neutralTraining ? CLASSES[p.cls].specs[spec].role : h.role, power = outfit ? outfit.power : null;
-    const sp = h.maxMana ? classicSpells(p.cls, role, h.level, power) : null;
+    const role = h.neutralTraining ? CLASSES[p.cls].specs[spec].role : h.role, power = outfit ? outfit.power : null, own = outfit ? null : p.statBonuses || {};
+    const sp = h.maxMana ? classicSpells(p.cls, role, h.level, power || ITEM_BONUSES.spellPower(own)) : null; /* вещи героя: h.atk и h.healPow уже с ними (heroStats) */
     if (sp && power) { const bare = classicSpells(p.cls, role, h.level); h.atk *= sp.dmg.ref / bare.dmg.ref; if (sp.heal) h.healPow *= sp.heal.ref / bare.heal.ref; } /* сила заклинаний комплекта */
     if (sp) { h.maxMana = h.mana = Math.round(ch.mana * sp.manaUnit * (h.primaryMultiplier || 1)); h.spiritMana = ch.spiritMana * sp.manaUnit; h.spellSpread = sp.dmg.spread; h.healSpread = sp.heal ? sp.heal.spread : 0;
       h.spellBook = sp.book; h.manaUnit = sp.manaUnit; h.atkBase = sp.dmg.ref; h.healBase = sp.heal ? sp.heal.ref : 0; } /* раздел 18: ранг каждого заклинания */
-    h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, itemArmor: ch.armor - CLASSIC.armorFromAgility(ch.stats.agi), shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race, shield: ch.shield, blockValue: ch.blockValue };
+    h.classic = { ap: ch.meleeAP, rap: ch.rangedAP, main: ch.main, off: ch.off, ranged: ch.ranged, form: ch.form, itemArmor: ch.armor - CLASSIC.armorFromAgility(ch.stats.agi), shoots: !!a.ranged && a.type === 'phys', stats: ch.stats, race: ch.race, shield: ch.shield, blockValue: ch.blockValue, gear: own || {} };
+    if (own && own.resist) h.resist = Object.assign({}, own.resist);
+    if (own && own.manaPer5 && sp) h.itemMana = own.manaPer5 * CLASSIC.TURN_SECONDS / 5 * sp.manaUnit; /* мана за 5 с от вещей: за ход, и при чтении заклинаний (manaRegenOf, 225) */
   }
   function setupTest(st, T) {
     st.test = T; st.mainTurns = 0; st.series = []; st.hlog = []; st.dummyDeaths = 0; st.enrage = null;

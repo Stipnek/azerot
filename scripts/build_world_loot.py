@@ -6,7 +6,7 @@ Writes src/generated/world-loot.json (one line, inlined into the engine by scrip
   coins      enemy key -> [min, max] copper (creature_template gold_min, gold_max); beasts carry none;
   random     item id -> list of random properties of the item (item_template.random_property);
   lists      that list: [[property, chance %]] (item_enchantment_template); one is rolled when the item drops (GetItemEnchantMod);
-  suffixes   property -> {name: «со знаком медведя», strength, stamina…, effects} (ItemRandomProperties and SpellItemEnchantment of the client, ruRU).
+  suffixes   property -> {name: «со знаком медведя», strength, stamina…, resist, bonus (scripts/build_item_bonuses.py), effects} (ItemRandomProperties and SpellItemEnchantment of the client, ruRU).
 A dropped item with a suffix has the id SUFFIX_ID * property + item id (script-06/020 suffixItem): a plain number, so the save format does not change.
 The items themselves are game records in src/generated/quest-data.json «items» — run scripts/build_quest_data.py after this one.
 
@@ -26,6 +26,7 @@ import time
 
 import build_dungeon_loot as boss
 from build_creature_spells import CREATURES, VMANGOS_CORE, VMANGOS_DUMP, sql
+from build_item_bonuses import suffix_bonus
 from build_quest_data import LOOT_CUT, loot_kind
 from loot_extract import TIP
 
@@ -72,7 +73,10 @@ def suffix(name, texts):
         elif m and what != m.group(2) and what in SCHOOL:
             d.setdefault('resist', {})[SCHOOL[what]] = int(m.group(1))
         else:
-            d.setdefault('effects', []).append({'kind': 'equip', 'text': t})
+            known = suffix_bonus(t, d.setdefault('bonus', {}))
+            d.setdefault('effects', []).append({'kind': 'equip', 'text': t} if known else {'kind': 'equip', 'text': t, 'idle': True})
+    if not d.get('bonus', True):
+        del d['bonus']
     return d
 
 

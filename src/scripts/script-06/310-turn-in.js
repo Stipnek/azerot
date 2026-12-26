@@ -10,7 +10,7 @@
     const path=item.iconPath||paths[item.slot];
     const image=item.icon&&typeof azItemIconSrc==='function'?`<img src='${esc(azItemIconSrc(item.icon))}' width='38' height='38' alt='' aria-hidden='true' decoding='async'>`:path?`<svg width='38' height='38' viewBox='0 0 32 32' aria-hidden='true'><path d='${esc(path)}' fill='#bba47b' stroke='#f5d79d' stroke-width='1'/></svg>`:`<span aria-hidden='true'>?</span>`;
     const material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
-    const stats=[['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].filter(pair=>item[pair[0]]).map(pair=>pair[1]+' +'+item[pair[0]]);
+    const stats=B.itemBonuses.diff(item,{}).map(([label,n,unit])=>label+' '+(n>0?'+':'')+n+unit); /* все числа вещи, src/core/item-bonuses.js */
     if(item.dmg)stats.unshift('Урон '+item.dmg[0]+'–'+item.dmg[1]+(item.speed?', скорость '+item.speed.toFixed(2):''));
     const detail=[material,item.label,item.requiredLevel?'Требуется уровень '+item.requiredLevel:''].filter(Boolean).join(' · ');
     if(compact)return `<details class='ui-item'><summary class='ui-item-row'><span class='ui-slot'>${image}${count>1?`<small>${esc(String(count))}</small>`:''}</span><span class='ui-name'><b style='color:${color}'>${esc(item.name)}</b></span></summary><p>${esc(detail)}<br>${esc(stats.join(' · '))}</p></details>`;

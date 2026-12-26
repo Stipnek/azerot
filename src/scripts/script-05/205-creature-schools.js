@@ -73,9 +73,10 @@
     return Math.min(3, lo + (st.rnd() < x - lo ? 1 : 0)) * 0.25;
   }
   /* Сопротивления героя вне боя (окно героя): по школам — значение и источники. */
-  function heroResist(race) {
+  function heroResist(race, items) {
     const out = {}; RESIST_SCHOOLS.forEach(function (s) { out[s] = { value: 0, sources: [] }; });
     const r = RACE_RESIST[race]; if (r) Object.keys(r).forEach(function (s) { out[s].value += r[s]; out[s].sources.push({ name: RACES[race].name, value: r[s] }); });
+    Object.keys(items || {}).forEach(function (s) { if (out[s] && items[s]) { out[s].value += items[s]; out[s].sources.push({ name: 'Вещи', value: items[s] }); } });
     return out;
   }
   function creatureOf(u) { return u && u.side === 'enemy' && u.key && ENEMIES[u.key] ? ENEMIES[u.key].creature : null; }
