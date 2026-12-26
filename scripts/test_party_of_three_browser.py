@@ -14,8 +14,8 @@ KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/party-of-three'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);Object.keys(h.tav.coll).forEach(k=>h.hxp[k]=Battle.xpAt(d.low.includes(k)?h.level-4:h.level));if(d.who)h.vitals={at:Date.now(),who:d.who};localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:false}))}"
 # Every real fight goes the way the check needs: who fought is kept in window.__fights; the numbers of the fight are not the point here.
-HOOK = """(d)=>{window.__fights=window.__fights||[];window.__how=d;if(window.__hooked)return;window.__hooked=true;const o=Battle.createBattle;Battle.createBattle=function(a){const s=o.apply(this,arguments);if(a.encounter==='test')return s;const w=window.__how;
- window.__fights.push(a.party.map(p=>p.key));window.__last=s;let seed=7;s.rnd=()=>{seed=seed*48271%2147483647;return seed/2147483647}; /* the same fight every run */
+HOOK = """(d)=>{window.__fights=window.__fights||[];window.__how=d;if(window.__hooked)return;window.__hooked=true;const o=Battle.createBattle;Battle.createBattle=function(a){const s=o.call(this,Object.assign({},a,{seed:7}));/* the same foes and the same fight every run */if(a.encounter==='test')return s;const w=window.__how;
+ window.__fights.push(a.party.map(p=>p.key));window.__last=s;
  if(w.win)s.enemies.forEach(e=>{e.hp=1;e.atk=0});
  else{s.heroes.forEach(h=>{h.healPow=0;h.hp=w.items?Math.round(h.maxHp*.3):!w.first?1:h.pkey===w.first?1:h.maxHp;if(h.pkey===w.first)h.effects.push({kind:'dot',flat:999,mult:1,sec:30,dur:30,src:s.enemies[0].id,name:'Яд',school:'nature'});if(!w.items)h.items=[];if(w.dry&&h.role==='heal')Object.defineProperty(h,'mana',{get:()=>0,set(){},enumerable:true});else if(h.maxMana)h.maxMana=h.mana=99999});
   s.enemies.forEach(e=>{e.maxHp=e.hp=9999999;e.atk=w.items?20:w.first?80:99999;e.level=w.level||s.heroes[0].level})}

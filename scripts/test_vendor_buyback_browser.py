@@ -45,7 +45,7 @@ def tabs_fit(pg, viewport):
     """The words of a tab stand in the middle of its drawn frame: the 1.12 texture is 32 high, its inside ends at 23.7 (at 25.7 for the open tab)."""
     for size in ({'width': 320, 'height': 640}, {'width': 390, 'height': 844}, {'width': 1366, 'height': 768}, viewport):
         pg.set_viewport_size(size)
-        for tab in ('equipment', 'stones', 'sale', 'buyback'):
+        for tab in ('equipment', 'food', 'sale', 'buyback'):
             vendor(pg, tab)
             pg.wait_for_timeout(50)
             rows = pg.evaluate("""() => { const w = document.querySelector('.az-mf-wrap').getBoundingClientRect(), k = document.querySelector('.az-mf').getBoundingClientRect().width / 384;

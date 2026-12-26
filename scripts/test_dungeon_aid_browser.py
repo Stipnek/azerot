@@ -55,6 +55,7 @@ try:
         SAVED = "()=>{const h=JSON.parse(localStorage.getItem('%s')).chars[0];return [h.items,h.money]}" % KEY
         def shop(pg):
             pg.locator('#az-services-toggle').click(); pg.locator('#az-services-menu button', has_text='Торговец').first.click()
+            pg.locator('#vendor-tab-food').click()
             for n in ('Дворфийский мягкий сыр', 'Дынный сок'):
                 pg.locator('.az-mf-item', has_text=n).locator('.az-mf-slot').click(); pg.screenshot(path=str(out / 'vendor.png'))
                 go = pg.locator('.az-mf-tip .az-mf-btn'); assert 'Купить 5 шт.' in go.inner_text(), go.inner_text(); go.click()
