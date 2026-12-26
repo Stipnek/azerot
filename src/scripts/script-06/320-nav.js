@@ -7,7 +7,7 @@
   function showWorld(tab) {
     window.AzerothAudio.world(soundPlace()); window.AzerothAudio.battle(false);
     if (tab !== 'map') document.body.classList.remove('qlock');
-    if (tab !== 'party') S.pick = null;
+    if (tab !== 'party') pickEnd(true);
     S.tab = tab;
     $('create').hidden = true; $('battle').hidden = true; $('select').hidden = true;
     $('prep').hidden = tab !== 'party'; $('world').hidden = tab === 'party';

@@ -2,11 +2,17 @@
     const e = encOf(S.enc), bp = battleParty();
     if (!bp.length) { pickParty(); return; }
     if (e.type === 'talk') return;
-    if (bp.length > e.size) { pickParty(); return; }
     goDo(S.enc);
   }
-  /* Состав для открытого задания: вкладка «Отряд» сама пишет, сколько героев идёт и кого слишком много (renderPrep, 110). */
-  function pickParty() { S.pick = { prev: S.party.slice() }; showWorld('party'); }
+  /* Состав для открытого задания — вкладка «Отряд» (renderPrep, 110). own — задание меньше полного отряда: на вкладке те, кто пойдёт, выбор только
+     для этого задания, сам отряд не меняется (070). Иначе, как раньше, меняется отряд. Уйти со вкладки — то же, что «ОК». */
+  function pickParty() { const go = battleParty().slice(), own = encOf(S.enc).size < LIMIT; S.pick = { prev: S.party.slice(), own: own }; if (own) S.party = go; showWorld('party'); }
+  function pickEnd(keep) {
+    const p = S.pick, keys = S.party; if (!p) return;
+    S.pick = null; if (p.own || !keep) S.party = p.prev;
+    if (p.own && keep) questPickSet(keys);
+    save();
+  }
 
   /* ---------- battle ---------- */
   let bd = {};

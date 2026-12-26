@@ -8,7 +8,7 @@ const code=section('  const gearItems=','  function equipmentStats(')+section(' 
 function fixture(status=3){
  const key='dungeon:deadmines',hero={q:{[key]:status},hxp:{me:B.xpAt(20),g1:0,g2:B.xpAt(30)}},events={begins:[],travel:[],saved:[],buttons:[]},nodes={battle:{hidden:true}};
  const q={k:key,d:'deadm',rep:true};
- const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,playing:false,tavBusy:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{deadm:{z:'westfall'}},ZONES:{},
+ const c={B,S:{hero,chars:[hero],party:['me','g1'],main:'warrior',level:20,enc:'hogger',auto:false,amb:null,walk:null},run:null,st:null,playing:false,tavBusy:null,autoTimer:null,lines:[],QUESTS:[q],PLACES:{deadm:{z:'westfall'}},ZONES:{},
  document:{getElementById:id=>id==='hero-services'?{append:b=>events.buttons.push(b)}:null},
  gearButton:(text,fn)=>({textContent:text,onclick:fn}),$:id=>nodes[id],travel:(place,fn)=>{events.travel.push(place);fn();},vitalsLevelUp(){},clearTimeout(){},setTimeout(){},partyArg:()=>[],
  isDungeon:key=>key.startsWith('dungeon:'),questDungeonSync:()=>[],beginBattle:(key,carry)=>events.begins.push({key,carry}),rosterKeys:()=>['g1','g2'],learnedSkillIds:()=>null,bookNew:{},hLevel:key=>B.levelOf(hero.hxp[key]||0),

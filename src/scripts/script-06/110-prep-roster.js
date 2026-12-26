@@ -19,6 +19,7 @@
   }
 
   function kPower(k) { const x = kStats(k); return x.hp / 10 + (x.role === 'heal' ? x.heal : x.atk); }
+  function unitPower(h) { return h.maxHp / 10 + (h.role === 'heal' ? h.healPow : h.atk); } /* то же для готового бойца (partyHeroes) */
   const PT_ROLES = [['all', 'Все'], ['tank', 'Танки'], ['heal', 'Лекари'], ['dd', 'Бойцы']];
   const PT_SORT = [['rar', 'Редкость'], ['lvl', 'Уровень'], ['pow', 'Рейтинг'], ['stars', 'Звёзды'], ['name', 'Имя'], ['new', 'Новые']];
   function rosterTile(k) {
@@ -100,7 +101,7 @@
     updateRunOpts();
     if (S.party.length > cap) $('msg').textContent = 'На это задание идёт ' + (cap === 1 ? 'только 1 герой' : 'до ' + cap + ' героев') + '. Сейчас в отряде ' + S.party.length + ': убери лишних.';
     $('pick').hidden = !S.pick;
-    if (S.pick) $('pick-t').textContent = 'Состав для «' + encOf(S.enc).name + '»: до ' + cap + ' героев.';
+    if (S.pick) $('pick-t').textContent = (S.pick.own ? 'Состав только для «' : 'Состав для «') + encOf(S.enc).name + '»: до ' + cap + ' героев.' + (S.pick.own ? ' Сам отряд не изменится.' : '');
     /* лента не требует расчёта страниц */
   }
 

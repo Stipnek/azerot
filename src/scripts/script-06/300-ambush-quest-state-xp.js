@@ -75,7 +75,7 @@
   function qOpen(i) { return S.allQ || qNeedMet(QUESTS[i]); }
   function qVisible(i) { const q = QUESTS[i]; if (q.drop && !S.allQ) return qState(q.k) === 1 || qState(q.k) === 2; return S.allQ || (qNeedMet(q) && qState(q.k) !== 3); }
   function giveXp(e) {
-    const fighters = e.size === 1 ? ['me'] : S.party, keys = ['me'].concat(rosterKeys());
+    const fighters = e.size === 1 ? ['me'] : st ? battleParty() : S.party /* в бою — кто дрался, при сдаче — весь отряд */, keys = ['me'].concat(rosterKeys());
     const heroes = keys.map(function (k) { return { cls: k, level: hLevel(k), main: k === 'me', fights: fighters.indexOf(k) !== -1 }; });
     const before = {}; heroes.forEach(function (h) { before[h.cls] = h.level; });
     const skillsBefore = learnedSkillIds(); /* сектор 7: какие умения открылись с новым уровнем */
