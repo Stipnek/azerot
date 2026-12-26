@@ -79,7 +79,7 @@
     return bw;
   }
   /* Красная ячейка — герою нельзя это носить или рано использовать; зелья, еда и свитки по уровню — обычные. */
-  function itemRed(hero,item){return !item.questItem&&((item.requiredLevel||0)>classicHeroLevel(hero)||!['food','potion','buff','use','bag','misc'].includes(item.kind)&&!item.consumable&&!canEquipQuestGear(hero,item));}
+  function itemRed(hero,item){return !item.questItem&&((item.requiredLevel||0)>classicHeroLevel(hero)||!['food','potion','buff','use','misc'].includes(item.kind)&&!item.consumable&&!canEquipQuestGear(hero,item));}
   /* Герой в середине рамки: фигура, стрелки смены внешности (055) и характеристики под ним, как в PaperDollFrame 1.12. */
   function dollFigure(cf,h,change){
     const box=heroLookBox(h,change);box.classList.add('az-cf-model');

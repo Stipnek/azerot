@@ -81,7 +81,7 @@
     if(options.length===1)return options[0];
     return options.find(item=>item.id===elwynnQuestSelections.get(hero)?.get(key))||false;
   }
-  const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',bag:'Сумка',buff:'Усилитель',potion:'Зелье',misc:'Предмет'};
+  const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',buff:'Усилитель',potion:'Зелье',misc:'Предмет'};
   /* Строки описания предмета награды Classic: [текст, класс] — класс 'r' красным (нельзя носить), 'n' — заметка. */
   function itemDps(item){return Array.isArray(item.dmg)&&item.speed?(item.dmg[0]+item.dmg[1])/2/item.speed:0;}
   /* Чем вещь отличается от надетой — одно место для наград, сумки и торговца: [{label, value, up}]. Урон в секунду — только оружие против
@@ -196,6 +196,20 @@
   function cleanInventory(items) {
     Object.keys(items && typeof items === 'object' ? items : {}).forEach(function (id) { suffixItem(Number(id)); });
     return Object.fromEntries(gearItems.concat(worldQuestItems()).map(function (item) { return [item.id, inventoryCount(items, item.id)]; }).filter(function (entry) { return entry[1] > 0; }));
+  }
+  /* Вещей-сумок в игре больше нет (владелец 2026-12-26): за те, что лежат в старом сохранении, герой при загрузке получает цену продажи Classic
+     (QUEST_DATA.bags). hero.bagsSold = [штук, монет] лежит в сохранении, пока игрок не прочтёт об этом при входе в мир (bagsSoldNews). */
+  function sellOldBags(hero, raw) {
+    const told = raw && Array.isArray(raw.bagsSold) && raw.bagsSold.length === 2 && raw.bagsSold.every(function (n) { return Number.isSafeInteger(n) && n > 0; }) ? raw.bagsSold : [0, 0];
+    const now = Object.keys(QUEST_DATA.bags).reduce(function (sum, id) { const n = inventoryCount(raw && raw.items, id); return [sum[0] + n, sum[1] + n * QUEST_DATA.bags[id]]; }, [0, 0]);
+    if (now[0]) hero.money = (hero.money || 0) + now[1];
+    if (told[0] + now[0]) hero.bagsSold = [told[0] + now[0], told[1] + now[1]];
+    return hero;
+  }
+  function bagsSoldNews(hero) {
+    if (!hero.bagsSold) return;
+    tvToast('Вещей-сумок в игре больше нет. Сумки из твоего мешка проданы: ' + hero.bagsSold[0] + ' шт., ' + moneyHtml(hero.bagsSold[1]) + '.', 9000);
+    delete hero.bagsSold; save();
   }
   function bagItemCount(hero, item) {
     return Math.max(0, inventoryCount(hero.items, item.id) - gearWornKeys(hero, item).length);
