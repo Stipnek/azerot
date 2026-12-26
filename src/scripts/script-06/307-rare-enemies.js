@@ -59,7 +59,7 @@
     const p = rarePoint(r.key, r.n), near = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === p.z && ROADS.some(function (x) { return x[0] === k || x[1] === k; }); })
       .concat(ZONES[p.z].entry).sort(function (a, b) { return pdist(PLACES[a], p) - pdist(PLACES[b], p); })[0];
     const fight = function () { walkTo(p, function () { S.enc = r.key; startBattle(); }); };
-    if (heroZone() === p.z && pdist(mePos(), p) <= pdist(PLACES[near], p)) fight(); else travel(near, fight);
+    if (heroZone() === p.z && pdist(mePos(), p) <= pdist(PLACES[near], p)) fight(); else travel(near, fight, p.name);
   }
   /* Победа над редким врагом: опыт за убийство, как за врага задания, и время возрождения. */
   function rareWon(state) {

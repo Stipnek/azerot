@@ -56,7 +56,7 @@ def check(p, kind, w, h, scale):
     # a quest opened after it is a quest again
     q = pg.locator('#jl [data-q]').first; q.evaluate('e=>e.click()'); assert pg.locator('#rare-fight').count() == 0 and pg.locator('#jd h3').inner_text(); pg.locator('#qclose').click()
     # the walk, the fight, the win
-    before = saved(); mark(THUROS).evaluate('e=>e.click()'); pg.locator('#rare-fight').click(); pg.locator('.wcap').wait_for(state='visible'); shot('walk')
+    before = saved(); mark(THUROS).evaluate('e=>e.click()'); pg.locator('#rare-fight').click(); pg.locator('.wcap').wait_for(state='visible'); assert 'Идём: Турос Ловкорук' in pg.locator('.wcap').inner_text(), pg.locator('.wcap').inner_text(); shot('walk')
     while pg.locator('#battle').is_hidden():
         skip = pg.locator('[data-walkskip]'); skip.count() and skip.first.evaluate('e=>e.click()'); pg.wait_for_timeout(50)
     # the light behind the fight is the place of the enemy
