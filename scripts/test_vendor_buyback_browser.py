@@ -1,0 +1,143 @@
+"""The merchant buys all junk at once and sells the last twelve things back; bags of an old save become coins; the bag compares weapon damage.
+
+The built game (preview/index.html), synthetic isolated saves, a phone and a computer. Screenshots in test-results/vendor-buyback-browser/.
+"""
+import functools
+import http.server
+import json
+import threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+from browser_test_page import light_preview
+
+OUT = Path('test-results/vendor-buyback-browser')
+OUT.mkdir(parents=True, exist_ok=True)
+KEY = 'azeroth-ab-setup-v5'
+DATA = json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))
+ITEMS, BAGS = DATA['items'], DATA['bags']
+JUNK = [i for i, d in ITEMS.items() if d['color'] == '#9d9d9d' and d['kind'] == 'misc' and d['price']][:14]
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=light_preview()))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{server.server_port}/index.html?testspeed=256'
+# Boxes of the window parts, in the pixels of the 1.12 frame (384×512).
+BOX = """(sel) => { const f = document.querySelector('.az-mf').getBoundingClientRect(), k = f.width / 384;
+  return [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [(r.left - f.left) / k, (r.top - f.top) / k, (r.right - f.left) / k, (r.bottom - f.top) / k, r.height, e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1]; }); }"""
+
+
+def hero(pg):
+    return json.loads(pg.evaluate('(k)=>localStorage.getItem(k)', KEY))['chars'][0]
+
+
+def enter(pg):
+    pg.locator('#sel-enter').click()
+    pg.locator('#az-services-toggle').wait_for()
+
+
+def vendor(pg, tab):
+    if not pg.locator('dialog.az-mf-dialog[open]').count():
+        pg.locator('#az-services-toggle').click()
+        pg.locator('#az-services-menu button', has_text='Торговец').first.click()
+    pg.locator('#vendor-tab-' + tab).click()
+    pg.wait_for_selector(f'#vendor-tab-{tab}[aria-selected="true"]')
+
+
+def run(browser, name, viewport, phone):
+    pg = browser.new_context(viewport=viewport).new_page()
+    pg.set_default_timeout(20000)
+    errors = []
+    pg.on('pageerror', lambda e: errors.append(str(e)))
+    pg.route('https://**/*', lambda r: r.abort())
+    pg.goto(URL, wait_until='domcontentloaded', timeout=90000)
+    pg.wait_for_function('!!window.Battle')
+    items = {'5194': 1, '1819': 1, '1433': 3, '2589': 20, '1537': 1, '804': 1, **{i: 2 for i in JUNK}}
+    pg.evaluate("""({key, items}) => { const h = {id: 'buyback', name: 'Проверка', race: 'human', cls: 'warrior', level: 19, xpCurve: 2, hxp: {me: Battle.xpAt(19)}, party: ['me'], specs: {me: 'arms'},
+        talentsV: 2, items, gear: {mainhand: 5194, chest: 1433}, money: 1000, q: {}, zone: 'elwynn', at: 'goldshire', intro: {elwynn: 1}, starterKit: 1, starterMeals: 1, onboarding: false, tav: {st: 3, coll: {}}};
+        localStorage.setItem(key, JSON.stringify({chars: [h], cur: h.id, sound: false, compAll: false, hardcoreTold: true})); }""", {'key': KEY, 'items': items})
+    pg.reload(wait_until='domcontentloaded')
+
+    # the bags of the old save: coins, told once
+    enter(pg)
+    expect(pg.locator('#gtoast')).to_contain_text('Вещей-сумок в игре больше нет')
+    pg.wait_for_timeout(500)
+    pg.screenshot(path=str(OUT / f'{name}-old-bags.png'))
+    money = 1000 + BAGS['1537'] + BAGS['804']
+    h = hero(pg)
+    assert h['money'] == money and '1537' not in h['items'] and '804' not in h['items'] and 'bagsSold' not in h, (h['money'], h['items'], h.get('bagsSold'))
+    pg.reload(wait_until='domcontentloaded')
+    enter(pg)
+    assert 'Вещей-сумок' not in (pg.locator('#gtoast').text_content() if pg.locator('#gtoast').count() else ''), 'told once'
+    assert hero(pg)['money'] == money, 'paid once'
+
+    # the bag: a weapon against the worn one
+    pg.locator('#bnav [data-tab="hero"]').click()
+    if phone:
+        pg.locator('#w-hero').get_by_role('button', name='Экипировка', exact=True).click()
+    gear = pg.locator('dialog.az-full-gear[open]' if phone else '#w-hero .az-hero-gear')
+    gear.locator('.az-cb-slot[data-item-id="1819"]').click()
+    tip = gear.locator('.az-cf-tip')
+    expect(tip).to_contain_text('Урон в секунду -12,9')
+    text = tip.inner_text()
+    assert 'Урон в секунду: ' in text and 'Атака' not in text, text
+    pg.screenshot(path=str(OUT / f'{name}-compare.png'))
+    if phone:
+        gear.locator('.az-cf-close').click()
+
+    # all junk at once
+    vendor(pg, 'sale')
+    button = pg.locator('.az-mf-junk')
+    for size in ({'width': 320, 'height': 640}, {'width': 915, 'height': 412}, viewport):
+        pg.set_viewport_size(size)
+        pg.wait_for_timeout(100)
+        box, = pg.evaluate(BOX, '.az-mf-junk')
+        assert box[4] >= 43.5 and box[5] and box[0] >= 20 and box[2] <= 345 and box[1] >= 370 and box[3] <= 429, ('the button between the pages and the money', size, box)
+        assert all(b[5] for b in pg.evaluate(BOX, '.az-mf-tab')), 'the tabs hold their words'
+        assert pg.evaluate(BOX, '.az-mf-tab')[-1][2] <= 352, 'the tabs stay under the frame'
+    pg.screenshot(path=str(OUT / f'{name}-sale.png'))
+    button.click()
+    expect(pg.locator('.az-mf-status')).to_contain_text('Хлам продан')
+    assert pg.evaluate(BOX, '.az-mf-status')[0][5], 'the message fits'
+    sold = {'1819': 1, '1433': 2, **{i: 2 for i in JUNK}}  # the grey pick too; the worn vest stays
+    paid = sum(n * ITEMS[i]['price'] for i, n in sold.items())
+    h = hero(pg)
+    assert h['money'] == money + paid and h['items'] == {'5194': 1, '1433': 1, '2589': 20}, (h['money'], money + paid, h['items'])
+    assert not button.count(), 'no junk, no button'
+    pg.screenshot(path=str(OUT / f'{name}-sold.png'))
+
+    # twelve cells on one page, each thing for its own price
+    vendor(pg, 'buyback')
+    cells = pg.locator('.az-mf-item')
+    expect(cells).to_have_count(12)
+    assert max(b[3] for b in pg.evaluate(BOX, '.az-mf-slot')) <= 429, 'the last row stands above the money'
+    pg.screenshot(path=str(OUT / f'{name}-buyback.png'))
+    cells.nth(0).locator('.az-mf-slot').click()
+    first = max(sold, key=lambda i: sold[i] * ITEMS[i]['price'])  # the cheap things go first: the dearest is the last one sold
+    tip = pg.locator('.az-mf-tip')
+    expect(tip).to_contain_text(ITEMS[first]['name'])
+    expect(tip.locator('.az-mf-btn')).to_contain_text('Выкупить за')
+    pg.screenshot(path=str(OUT / f'{name}-buyback-tip.png'))
+    tip.locator('.az-mf-btn').click()
+    expect(pg.locator('.az-mf-status')).to_contain_text('Выкуплено: ')
+    expect(cells).to_have_count(11)
+    h = hero(pg)
+    assert h['items'][first] == sold[first] and h['money'] == money + paid - sold[first] * ITEMS[first]['price'], h
+
+    # as in Classic, leaving the game clears it
+    pg.reload(wait_until='domcontentloaded')
+    enter(pg)
+    vendor(pg, 'buyback')
+    expect(cells).to_have_count(0)
+    expect(pg.locator('.az-mf-empty')).to_contain_text('Здесь появятся проданные вещи')
+    assert not errors, errors
+    pg.context.close()
+    print('ok', name)
+
+
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for case in (('phone', {'width': 390, 'height': 844}, True), ('pc', {'width': 1366, 'height': 768}, False)):
+            run(b, *case)
+        b.close()
+finally:
+    server.shutdown()
+print('Merchant buyback browser check passed: bags of an old save, weapon comparison, all junk at once, twelve cells of buyback.')
