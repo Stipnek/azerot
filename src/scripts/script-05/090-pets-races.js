@@ -98,7 +98,7 @@
     if (has('vengeance')) { const v = src.effects.find(function (f) { return f.kind === 'veng'; }); if (v) { v.stacks = Math.min(3, v.stacks + 1); v.turns = 3; } else addEffect(src, { kind: 'veng', stacks: 1, turns: 3, src: src.id, name: 'Месть', icon: '😠' }); }
     if (has('primalfury') && src.maxCp) src.cp = Math.min(src.maxCp, src.cp + 1);
   }
-  function targetsOf(st) { let hs = alive(st.heroes); const vis = hs.filter(function (h) { return !h.effects.some(function (f) { return f.kind === 'hidden'; }); }); if (vis.length) hs = vis; return hs.concat(st.petTargets ? alive(st.pets || []) : []); }
+  function targetsOf(st) { let hs = alive(st.heroes); const own = hs.filter(function (h) { return !heroCharm(h); }); if (own.length || st.petTargets && alive(st.pets || []).length) hs = own; /* подчинённого врагом героя враги не бьют (165) */ const vis = hs.filter(function (h) { return !h.effects.some(function (f) { return f.kind === 'hidden'; }); }); if (vis.length) hs = vis; return hs.concat(st.petTargets ? alive(st.pets || []) : []); }
   /* Тело питомца на уровне хозяина (CLASSIC.pet). atk — средний урон ближнего боя за ход, как у врага; разброс — от мин. до макс. удара. */
   function createPet(st, owner, key) {
     const d = PETS[key]; if (!d) return null;
@@ -131,7 +131,17 @@
     const owner = byId(st, p.owner), lv = p.level, d = PETS[p.spec];
     p.pw = Math.min(p.maxPw, p.pw + (p.pwType === 'focus' ? CLASSIC.petFocusPerTurn() * (p.focusMul || 1) : CLASSIC.petManaPerTurn(p.body.stats.spi))); /* focusMul — Звериная дисциплина охотника (228) */
     if (p.debt === undefined) { const lead = p.spec === 'imp' && CLASSIC.petSpellRank('pfireball', lv); p.debt = lead ? Math.max(0, lead.cast - ((p.castCut && p.castCut.pfireball) || 0)) : 0; } /* бес: огненная стрела прилетает в конце каста */
-    let left = CLASSIC.TURN_SECONDS - p.debt, casting = Math.max(0, p.castDebt || 0); p.debt = p.castDebt = 0;
+    /* Оглушение, страх и овца врага: питомец стоит, замах тем временем подходит, канал сорван; кончились посреди хода — действует с этого места, как герой (130). */
+    const T = CLASSIC.TURN_SECONDS, held = stunned(p) ? 1 : stunCover(p);
+    if (held > 0) delete p.channel;
+    if (held >= 1) {
+      p.debt = Math.max(0, p.debt - T); p.castDebt = Math.max(0, (p.castDebt || 0) - T); p.swingIn = Math.max(0, (p.swingIn || 0) - T);
+      const why = p.effects.find(function (f) { return f.kind === 'stun' && (f.fear || f.pacify); }), what = !why ? 'Оглушён' : why.fear ? 'В страхе' : 'Овца';
+      emit(st, { t: 'eskill', src: p.id, id: 'stun', name: what, icon: !why ? '💫' : why.fear ? '😱' : '🐑' }); lostLog(st, p, what.toLowerCase()); return;
+    }
+    p.lostWhy = null;
+    if (held > 0) p.swingIn = Math.max(p.swingIn || 0, held * T);
+    let left = Math.min(T - p.debt, (1 - held) * T), casting = Math.max(0, p.castDebt || 0); p.debt = p.castDebt = 0;
     const settle = function () { p.debt = Math.max(0, -left); p.castDebt = Math.max(0, casting - CLASSIC.TURN_SECONDS); };
     const rankOf = function (s) { return p.skills.indexOf(s) !== -1 && !p.cd[s] ? CLASSIC.petSpellRank(s, lv) : null; };
     /* Таланты чернокнижника на демона (229, warlockClassicSetup): skillMul — сила умения, castCut и cdCut — секунды каста и перезарядки. */

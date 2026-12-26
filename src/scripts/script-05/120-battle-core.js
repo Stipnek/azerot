@@ -120,8 +120,8 @@
   }
   function spellCritOf(u) { return (u.spellCrit !== undefined ? u.spellCrit : (u.crit || 0)) + (u.effects ? u.effects.reduce(function (a, f) { return f.kind === 'spellcrit' ? a + f.amt : a; }, 0) : 0); } /* Аура лунного совуха (223) */
   /* Classic (VMaNGOS Unit.cpp GetUnitDodgeChance, GetUnitParryChance, GetUnitBlockChance): оглушённый не уклоняется, не парирует и не
-     блокирует; парируют только оружием в руке. Страх — не оглушение. */
-  function canDodge(u) { return !u.effects.some(function (f) { return f.kind === 'stun' && !f.fear; }); }
+     блокирует; парируют только оружием в руке. Страх и овца (pacify) — не оглушение. */
+  function canDodge(u) { return !u.effects.some(function (f) { return f.kind === 'stun' && !f.fear && !f.pacify; }); }
   function canParry(u) { return canDodge(u) && !(u.classic && (u.classic.form || !u.classic.main || disarmed(u))); }
   /* Парирование ускоряет следующий удар того, кто парировал (Classic 1.12, VMaNGOS Unit::DealMeleeDamage, VICTIMSTATE_PARRY): таймер замаха
      той руки, которая ударит раньше, — если до удара больше 60% времени замаха, минус 40%; если 20–60% — остаётся 20%; меньше — без изменений.
@@ -195,6 +195,7 @@
       } else emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: false, auto: !!opt.auto, miss: true });
       return 0;
     }
+    if (foeParries(st, src, tgt, type, opt)) return 0; /* враг Classic парирует (165) */
     if (st.pal && tgt.side === 'hero' && src.side === 'enemy' && paladinImmune(tgt, type)) { /* паладин: Божественная защита/щит, Благословение защиты */
       emit(st, { t: 'dmg', src: src.id, tgt: tgt.id, amt: 0, absorbed: 0, crit: false, dot: !!opt.dot, auto: !!opt.auto, immune: true }); log(st, tgt.name + ': невосприимчивость', 'good'); return 0;
     }
@@ -412,6 +413,7 @@
     totemsGone(st, u); /* тотемы гибнут с хозяином (165) */
     if (u.foe) foeDeath(st, u); /* события EventAI «смерть»: Снид из Крошилки, исступление Вожака Дробящего Хребта (165) */
     if (u.side === 'hero') st.enemies.forEach(function (e) { delete e.threat[u.id]; });
+    heroCharmCheck(st); /* Господство над разумом кончается (165) */
   }
 
   /* Владелец 2026-12-05: боссы невосприимчивы к контролю — оглушение, страх, корни, замедление на них не ложатся (warcraft.wiki.gg «Boss»: почти все боссы невосприимчивы к контролю). */

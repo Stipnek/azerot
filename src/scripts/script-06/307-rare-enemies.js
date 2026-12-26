@@ -2,6 +2,7 @@
      Данные — B.rares (scripts/build_rare_enemies.py). hero.rares = { враг: мс победы }. S.rare — чьё окно открыто: { key, n — номер места }.
      Портрет — враг того же вида (look): своих портретов у редких в игре нет. */
   Object.keys(B.rares).forEach(function (key) { ENEMY_WOW_ICON[key] = ENEMY_WOW_ICON[B.rares[key].look]; B.ENCOUNTERS[key].place = ZONES[B.rares[key].zone].name; });
+  Object.keys(B.rareMinions).forEach(function (key) { ENEMY_WOW_ICON[key] = ENEMY_WOW_ICON[B.rareMinions[key].look]; });
   function cleanRares(killed) { return B.rareSpawns.clean(killed, B.rares, Date.now()); }
   function rareSpot(key) { return B.rareSpawns.spot(key, B.rares[key], S.hero.rares = S.hero.rares || {}, Date.now()); }
   function rarePoint(key, n) { const p = B.rares[key].spots[n]; return { z: B.rares[key].zone, x: p[0], y: p[1], name: B.ENEMIES[key].name }; }
