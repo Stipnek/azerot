@@ -55,8 +55,10 @@
   }
   /* Привязка Classic (владелец 2026-12-26): вещь «при надевании» после первого надевания персональная, на аукцион её не выставить.
      hero.bound — { вещь: сколько штук уже надевали }; одинаковые вещи неразличимы, надевается сначала привязанная. Проданная торговцу и выкупленная остаётся персональной. */
+  /* ITEM_BINDS (scripts/build_item_binds.py): pickup — персональные при получении, equip — «при надевании», которых нет среди вещей аукциона. */
+  const ITEM_BINDS=__AZEROT_DATA_ITEM_BINDS__;
   let bindIds=null;
-  function gearBinds(item){bindIds=bindIds||new Set(B.auctionGoods.gear);return bindIds.has(item.baseId||item.id);}
+  function gearBinds(item){bindIds=bindIds||new Set(B.auctionGoods.gear.concat(ITEM_BINDS.equip));return bindIds.has(item.baseId||item.id);}
   function boundCount(hero,item){return Math.min(inventoryCount(hero.items,item.id),Math.max(hero.bound&&hero.bound[item.id]||0,gearWornKeys(hero,item).length));}
   function cleanBound(h){
     const raw=h.bound&&typeof h.bound==='object'&&!Array.isArray(h.bound)?h.bound:{},hero={items:cleanInventory(h.items),gear:cleanGear(h),bound:{}},out={};
@@ -326,8 +328,16 @@
   /* Хлам — серые вещи (качество 0 Classic) с ценой, а пока профессий нет, и рецепты с сырьём (craft: класс вещи Classic 9, 5 и 7, scripts/build_item_classes.py;
      владелец 2026-12-26); сырьё, которое в Classic просит ещё не сданное задание игры (quests), остаётся. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), спорное — тоже, столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются. */
   const JUNK_COLOR = '#9d9d9d';
-  /* Вещь ещё нужна герою: стоит в ячейке или её просит ещё не сданное задание. Торговец и аукцион (365) её не берут. */
+  /* Вещь ещё нужна герою: стоит в ячейке или её просит ещё не сданное задание. Торговец, аукцион и почта её не берут. */
   function itemKept(hero, item) { return [].concat(hero.slots || [], hero.meals || []).indexOf(item.id) !== -1 || !(item.quests || []).every(function (k) { return !!hero.q && hero.q[k] === 3; }); }
+  /* Что герой может отдать другому (аукцион 365, почта 366): вещи из сумки без персональных (hero.bound, ITEM_BINDS), надетых, стоящих в ячейках и нужных
+     заданию. tradePart — сколько штук уходит за раз: пачка Classic. */
+  function tradeFree(hero, item) {
+    if (ITEM_BINDS.pickup.indexOf(item.baseId || item.id) !== -1 || itemKept(hero, item)) return 0;
+    return inventoryCount(hero.items, item.id) - (gearBinds(item) ? boundCount(hero, item) : gearWornKeys(hero, item).length);
+  }
+  function tradeBag(hero) { return gearItems.filter(function (i) { return inventoryCount(hero.items, i.id) > 0 && tradeFree(hero, i) > 0; }); }
+  function tradePart(hero, item) { return Math.min(tradeFree(hero, item), item.stack || 1); }
   function junkItems(hero) {
     return gearItems.filter(function (i) { return (i.color === JUNK_COLOR || i.craft) && i.price > 0 && !i.questItem && !itemKept(hero, i) && bagItemCount(hero, i) > 0; })
       .map(function (i) { const count = bagItemCount(hero, i) - gearBetterKeys(hero, i, true).length; return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });

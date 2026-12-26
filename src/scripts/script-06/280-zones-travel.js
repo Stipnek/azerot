@@ -249,12 +249,16 @@
   /* Путь между зонами пешком (владелец 2026-12-23): по переходам LINKS (src/quests/zone-links.json) — кратчайший в ярдах.
      Возвращает переходы по порядку: { from, to, link, back }; пустой список — место в зоне героя, null — дороги нет. */
   function zoneYards(z) { return ZONES[z].box[2] / ZONES.elwynn.box[2]; } /* ширина карты зоны относительно Элвинна: одна скорость на всех картах */
-  function worldRoute(pl) {
+  const roadLens = {}; /* длина дороги между местами не меняется: считается один раз */
+  function roadBetween(a, b) { const k = a + ' ' + b; return roadLens[k] === undefined ? roadLens[k] = roadLen(roadPath(a, b)) : roadLens[k]; }
+  function worldRoute(pl) { const way = worldWay(pl); return way && way.legs; }
+  /* То же с длиной пути: { len, legs }. */
+  function worldWay(pl) {
     const goal = PLACES[pl].z, best = {}, todo = [{ z: heroZone(), at: null, len: 0, legs: [] }];
     while (todo.length) {
       todo.sort(function (a, b) { return a.len - b.len; });
-      const n = todo.shift(), inZone = function (k) { return (n.at ? roadLen(roadPath(n.at, k)) : routeLen(k)) * zoneYards(n.z); };
-      if (n.end) return n.legs;
+      const n = todo.shift(), inZone = function (k) { return (n.at ? roadBetween(n.at, k) : routeLen(k)) * zoneYards(n.z); };
+      if (n.end) return n;
       if (n.at) { if (best[n.at] <= n.len) continue; best[n.at] = n.len; }
       if (n.z === goal) todo.push({ end: true, len: n.len + inZone(pl), legs: n.legs });
       LINKS.forEach(function (l) {

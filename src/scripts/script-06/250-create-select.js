@@ -212,7 +212,7 @@ function renderCreate() {
     c.lastEntered = Math.max(Date.now(), ...S.chars.map(function(h) { return (h.lastEntered || 0) + 1; }));
     S.hero = c; S.main = c.cls; S.party = cleanParty(c.party, c.cls); S.specs = cleanSpecs(c.specs); S.level = c.level; syncLevel(); compFilter(); placeTraining();
     S.pick = null; S.qsel = null; S.view = null;
-    save(); showWorld('map'); spiritRun(); if (!c.spirit) dungeonResume(); auctionWelcome(); bagsSoldNews(c); if (specPickNeeded()) setTimeout(specPickShow, 400);
+    save(); showWorld('map'); spiritRun(); if (!c.spirit) dungeonResume(); auctionWelcome(); mailBadge(); bagsSoldNews(c); if (specPickNeeded()) setTimeout(specPickShow, 400);
   }
   $('sel-chars').addEventListener('click', function (ev) {
     const b = ev.target.closest('[data-char]'); if (!b) return;
@@ -221,17 +221,22 @@ function renderCreate() {
   $('sel-new').addEventListener('click', openCreate);
   $('sel-del').addEventListener('click', function () {
     const c = curChar(); if (!c) return;
-    $('del-t').textContent = 'Удалить персонажа «' + c.name + '» (' + c.level + ' ур., ' + B.CLASSES[c.cls].name + ')? Это нельзя отменить.' + (S.chars.length > 1 ? ' Золото и ресурсы перейдут персонажу «' + S.chars.filter(function (x) { return x.id !== c.id; })[0].name + '».' : ' Это ваш единственный персонаж: если удалить его, вы потеряете всё: золото, ресурсы, камни призыва и вещи.') + ' Введи УДАЛИТЬ, чтобы подтвердить.';
+    $('del-t').textContent = 'Удалить персонажа «' + c.name + '» (' + c.level + ' ур., ' + B.CLASSES[c.cls].name + ')? Это нельзя отменить.' + (S.chars.length > 1 ? ' Золото, ресурсы, камни призыва и письма перейдут персонажу «' + S.chars.filter(function (x) { return x.id !== c.id; })[0].name + '».' : ' Это ваш единственный персонаж: если удалить его, вы потеряете всё: золото, ресурсы, камни призыва и вещи.') + ' Введи УДАЛИТЬ, чтобы подтвердить.';
     $('sel-delbox').hidden = false; $('del-in').focus();
   });
   $('del-in').addEventListener('input', function () { $('del-yes').disabled = $('del-in').value.trim().toLowerCase() !== 'удалить'; });
   $('del-in').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('del-yes').click(); });
   $('sel-delbox').addEventListener('click', function (ev) { if (ev.target.id === 'sel-delbox' || ev.target.closest('#del-x')) closeDel(); });
   $('del-no').addEventListener('click', closeDel);
+  /* Удалён герой c: деньги (и те, что в ставках), ресурсы, камни призыва и невзятые письма — наследнику; окно удаления обещает то же. */
+  function inherit(heir, c) {
+    heir.money = (heir.money || 0) + (c.money || 0) + B.auction.held(c.auction); heir.res = (heir.res || 0) + (c.res || 0); heir.tav.st += c.tav.st;
+    heir.mail = MAIL.join(heir.mail, c.mail);
+  }
   $('del-yes').addEventListener('click', function () {
     const c = curChar(); if (!c || $('del-yes').disabled) return;
     S.chars = S.chars.filter(function (x) { return x.id !== c.id; });
-    if (S.chars[0]) { S.chars[0].money = (S.chars[0].money || 0) + (c.money || 0) + B.auction.held(c.auction); S.chars[0].res = (S.chars[0].res || 0) + (c.res || 0); }
+    if (S.chars[0]) inherit(S.chars[0], c);
     if (S.hero === c) S.hero = null;
     S.cur = S.chars[0] ? S.chars[0].id : null;
     closeDel(); save();
@@ -274,8 +279,6 @@ function renderCreate() {
     const name = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
     if (S.chars.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) { $('cr-msg').textContent = 'Имя «' + name + '» занято'; $('cr-name').focus(); return; }
     const c = { ...(ARMS_HERO_MODE ? { autoSpec15: { version: 1, roll: Math.random(), chosen: null }, talentsV: TALENTS_V } : {}), ...heroStart(CR.race), onboarding:true, id: newId(), name: name, race: CR.race, cls: CR.cls, ...cleanLook(CR), level: 1, party: startParty(CR.cls), specs: cleanSpecs(null), q: {}, hxp: cleanHxp({ level: 1, hxp: {}, xpCurve: 2 }), xpCurve: 2, names: cleanNames(null), dly: {}, res: 0, money: 0, tav: cleanTav(null) };
-    const from = curChar();
-    if (from) { c.money = from.money || 0; c.res = from.res || 0; from.money = 0; from.res = 0; }
     withStarterKit(c, null); /* PLAY-18 */
     S.chars.push(c); S.cur = c.id;
     save(); showSelect();
