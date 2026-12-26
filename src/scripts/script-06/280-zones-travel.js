@@ -197,12 +197,12 @@
   function routeLen(pl) { const pts = routeTo(pl); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
   /* Открытие места, как в Classic: опыт один раз на героя, когда он дошёл до места (B.exploreXp, область Classic — поле area места в файле зоны). */
   function exploreHere(at) {
-    const c = S.hero, p = PLACES[at];
-    if (!p || !p.explore || (c.explored = c.explored || {})[at]) return;
+    const c = S.hero, p = PLACES[at], flight = !!p && flightLearn(at); /* укротитель грифонов (308) */
+    if (!p || !p.explore || (c.explored = c.explored || {})[at]) { if (flight) tvToast('Открыта точка полёта: ' + esc(hearthName(at))); return; }
     c.explored[at] = 1;
     const xp = giveXp({ explore: p.explore, size: 1 }).main;
     syncLevel(); save();
-    if (xp) tvToast('Открыто: ' + esc(p.name) + '<br>+' + xp + ' опыта');
+    if (xp || flight) tvToast('Открыто: ' + esc(p.name) + (xp ? '<br>+' + xp + ' опыта' : '') + (flight ? '<br>Отсюда можно летать на грифонах' : ''));
   }
   /* Кружок мейна идёт по дорогам к месту pl. stopFrac > 0: остановиться на этой доле пути (засада). Пропустить путь — только кнопкой
      «Пропустить» (владелец 2026-12-11: касание карты, чтобы её подвинуть, пропускало путь, и квест начинался раньше, чем герой дошёл).
