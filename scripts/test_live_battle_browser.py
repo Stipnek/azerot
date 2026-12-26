@@ -28,7 +28,7 @@ WATCH = """()=>{const w=window.__w={ev:[],bars:[],nums:[],plays:[],late:[],st:nu
   Battle.step=function(s){const r=o.apply(this,arguments);if(!s.test&&!s.over|| s===w.st){w.st=s;w.steps++;r.forEach(e=>w.ev.push(Object.assign({cur:s.current},e)));}return r;};
   new MutationObserver(r=>r.forEach(m=>m.addedNodes.forEach(x=>{if(x.classList&&x.classList.contains('ffct')&&/[0-9]/.test(x.textContent)&&!x.classList.contains('tick'))w.nums.push({t:performance.now(),v:+x.textContent.match(/[0-9]+/)[0]})}))).observe(document.getElementById('fx'),{childList:true});
   new MutationObserver(()=>{const p=document.getElementById('fx-over').dataset.play;if(!p)return;const id=p.split(' ')[1],t=document.getElementById('t-'+id);w.plays.push({t:performance.now(),id});if(t&&t.classList.contains('dead'))w.late.push(p);}).observe(document.getElementById('fx-over'),{attributes:true,attributeFilter:['data-play']});
-  const open={};w.gaps=[];let seen=performance.now();setInterval(()=>{const now=performance.now();if(now-seen>50)w.gaps.push([seen,now]);seen=now;},8);setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const id=t.dataset.id,c=id==='h0'?document.getElementById('cast'):t.querySelector('.cb');if(!c)return;const on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=parseFloat(i.style.width)||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
+  const open={};w.gaps=[];let seen=performance.now();requestAnimationFrame(function frame(){const now=performance.now();if(now-seen>34)w.gaps.push([seen,now]);seen=now;requestAnimationFrame(frame);});setInterval(()=>document.querySelectorAll('.tok').forEach(t=>{const id=t.dataset.id,c=id==='h0'?document.getElementById('cast'):t.querySelector('.cb');if(!c)return;const on=!c.hidden,b=open[id],i=c.querySelector('.az-spec-bar i'),full=parseFloat(i.style.width)||0,label=c.querySelector('.az-spec-bar b span')?.textContent||'';
     if(b&&(!on||b.label!==label||!b.chan&&full<b.full-60)){b.end=performance.now();w.bars.push(b);delete open[id];}
     if(on&&!open[id]){const a=c.getBoundingClientRect(),f=t.querySelector('.tc').getBoundingClientRect();open[id]={id,label,chan:c.classList.contains('chan'),t:performance.now(),above:a.bottom<=f.top+1,full};}
     if(open[id])open[id].full=full;}),8);}"""
@@ -65,10 +65,10 @@ def check(w, speed, tag):
     zero = statistics.median(b['t'] / 1000 - c['at'] / speed for c, _, b in pairs)  # the page second of the battle second 0
     for c, land, bar in pairs:
         want, got = (land['at'] - c['at']) / speed, (bar['end'] - bar['t']) / 1000
-        # a page the machine did not let run (the gaps of an 8 ms timer) shows the bar longer by that time; a page that ran has 0.2 s
+        # frames the machine did not draw (gaps over two frames): the bar may last longer by that time and stop short of full by it; a page that drew them all has 0.2 s and 90%
         stall = sum(max(0, min(z, bar['end'] + 50) - max(a, bar['t'] - 50)) for a, z in w['gaps']) / 1000
         assert -0.2 < got - want < 0.2 + stall, (tag, 'the bar lasts the cast', c['skill'], round(got, 2), round(want, 2), 'the page stood', round(stall, 2))
-        assert bar['full'] >= 90, (tag, 'the bar is full when the spell lands', c['skill'], bar['full'])
+        assert bar['full'] >= 90 - 100 * stall / want, (tag, 'the bar is full when the spell lands', c['skill'], bar['full'], 'the page stood', round(stall, 2))
     # numbers of direct damage at their seconds
     hits = [e for e in ev if e['t'] == 'dmg' and not e.get('dot') and (e.get('amt') or 0) >= 1]; lost = []
     for e in hits:
