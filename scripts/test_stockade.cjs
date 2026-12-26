@@ -7,8 +7,16 @@ const all = [...D.rooms, ...D.optional], N = 4000;
 const party = () => [['warrior', 'prot'], ['priest', 'holy'], ['mage', 'fire'], ['rogue', 'combat'], ['hunter', 'mm']].map(([cls, spec], i) => ({ cls, spec, level: 25, main: !i, race: 'human' }));
 const fight = (room, seed) => B.createBattle({ encounter: room, level: 25, main: 'warrior', seed: seed || 5, party: party() });
 
-// 8 rooms of three, five bosses; every enemy at its own Classic level
-assert.equal(D.rooms.length, 8); assert.equal(D.rooms.flatMap(k => B.ENCOUNTERS[k].enemies).length, 24); assert.equal(D.minLevel, 15);
+// five bosses, each with his two Classic neighbours, and before every one of them a room of four ordinary enemies (owner 2026-12-26: «треш между боями с боссами», as in the Deadmines);
+// four, not five: docs/evidence/stockade-trash-2026-12-26/README.md. Every enemy at its own Classic level
+const foes = k => B.ENCOUNTERS[k].enemies, bossRoom = k => foes(k).some(e => B.ENEMIES[e].boss);
+assert.equal(D.rooms.length, 10); D.rooms.forEach((k, i) => { assert.equal(bossRoom(k), i % 2 === 1, k); assert.equal(foes(k).length, i % 2 ? 3 : 4, k); });
+// the kinds of each part of the Stockade as in Classic (06-stockade.md, stockade-plan.md section 1), and never more of a kind than stand there
+const HALL = ['stockPrisoner', 'stockCaptive'], NORTH = [...HALL, 'stockInmate'], SOUTH = ['stockInsurgent', 'stockInmate', 'stockConvict'];
+for (const [k, kinds] of Object.entries({ stock_hall: HALL, stock_north: NORTH, stock_south: SOUTH, stock_passage: SOUTH, stock_cells: SOUTH })) assert.ok(foes(k).every(e => kinds.includes(e)), k);
+const count = {}; D.rooms.flatMap(foes).forEach(e => { count[e] = (count[e] || 0) + 1; }); for (const [k, n] of Object.entries({ stockPrisoner: 22, stockCaptive: 21, stockInmate: 20, stockConvict: 8, stockInsurgent: 16 })) assert.ok(count[k] <= n, k + ' ' + count[k]);
+// «Подавление бунта» (387: 10 Prisoners, 8 Convicts, 8 Insurgents) still takes two runs
+assert.ok(2 * count.stockPrisoner >= 10 && 2 * count.stockConvict >= 8 && 2 * count.stockInsurgent >= 8); assert.equal(D.minLevel, 15);
 const LEVELS = { stockPrisoner: [23, 24], stockCaptive: [23, 24], stockInmate: [24, 25], stockConvict: [24, 25], stockInsurgent: [25, 26], targorr: [24, 24], dextrenWard: [26, 26], kamDeepfury: [27, 27], hamhock: [28, 28], bazilThredd: [29, 29], bruegal: [26, 26] };
 const HEALTH = { targorr: 1953, dextrenWard: 2250, kamDeepfury: 2400, hamhock: 2196, bazilThredd: 2715, bruegal: 2250 };
 const met = new Set();
@@ -19,7 +27,7 @@ for (const room of all) for (const e of fight(room).enemies) {
 assert.deepEqual([...met].sort(), Object.keys(LEVELS).sort());
 
 // Bruegal: in 20% of the runs, the same answer for the whole run; an optional room without a chance is always there
-let seen = 0; for (let s = 1; s <= N; s++) { const r = B.newRun('stockade', party(), 'warrior', 25, s * 7919 + 13); seen += r.found.length; assert.equal(r.rooms.length, 8); }
+let seen = 0; for (let s = 1; s <= N; s++) { const r = B.newRun('stockade', party(), 'warrior', 25, s * 7919 + 13); seen += r.found.length; assert.equal(r.rooms.length, 10); }
 assert.ok(Math.abs(seen - N * 0.2) < 5 * Math.sqrt(N * 0.16), 'Bruegal in ' + seen + ' of ' + N); assert.deepEqual(j(B.newRun('deadmines', party(), 'warrior', 25, 3).found), ['dm_cookie']);
 
 // loot: the tables shared with the world are named and exist; a suffix is rolled as for an ordinary enemy
@@ -44,11 +52,12 @@ assert.equal(SPELLS[421].effects[0].chain, 3); assert.equal(SPELLS[421].effects[
   hits.forEach((x, i) => { const h = st.heroes.find(h => h.id === x.tgt), n = st.events.length; h.effects = []; SK.apply(st, e, SPELLS[421], h, 421); const full = st.events.slice(n).find(y => y.t === 'dmg' && y.tgt === h.id).amt;
     assert.ok(Math.abs(x.amt / full - Math.pow(0.7, i)) < 0.02, i + ': ' + x.amt + ' of ' + full); }); }
 
-// pictures: every room has a phone and a PC picture; faces from the models with their sharp copies
+// pictures: every room has a phone and a PC picture, two of them the picture of a room of the same wing (ENCOUNTERS art), never twice in a row; faces from the models with their sharp copies
 const file = f => fs.statSync(path.join(__dirname, '..', f)).size, script = L.source('src/scripts/script-06.txt'), art = JSON.parse(/const ROOM_ART = (\{.*?\});/.exec(script)[1]);
-all.forEach(k => assert.ok(/^data:image\/webp/.test(art[k].phone) && /^data:image\/webp/.test(art[k].pc), k));
+const artOf = k => B.ENCOUNTERS[k].art || k; assert.deepEqual(all.filter(k => artOf(k) !== k), ['stock_passage', 'stock_cells']); D.rooms.forEach((k, i) => assert.ok(!i || artOf(k) !== artOf(D.rooms[i - 1]), k));
+all.map(artOf).forEach(k => assert.ok(/^data:image\/webp/.test(art[k].phone) && /^data:image\/webp/.test(art[k].pc), k));
 for (const k of Object.keys(LEVELS)) { const icon = new RegExp(k + ": '(creature_\\d+)'").exec(script); assert.ok(icon, k + ' has its own face'); assert.ok(file('src/assets/icons/' + icon[1] + '.jpg') && file('src/assets/icons/sharp/' + icon[1] + '.webp')); }
 // music of the client's building: four boss rooms have their own
 const zones = require('./data/classic-battle-sounds.json').zones, mood = k => zones[k].music;
 assert.deepEqual(['stockade', 'stock_targorr', 'stock_ward', 'stock_hamhock', 'stock_thredd'].map(mood), ['Moment-WarriorTerrace', 'Moment-Battle05', 'Moment-Battle02', 'Moment-Battle06', 'Moment-Battle06']); assert.ok(!zones.stock_kam && !zones.stock_bruegal);
-console.log('The Stockade: 24 enemies at Classic levels, Bruegal in ' + (seen / N * 100).toFixed(1) + '% of runs, shared loot with suffixes, Intimidating Shout, Chain Lightning, pictures and music.');
+console.log('The Stockade: ' + D.rooms.flatMap(foes).length + ' enemies at Classic levels, Bruegal in ' + (seen / N * 100).toFixed(1) + '% of runs, shared loot with suffixes, Intimidating Shout, Chain Lightning, pictures and music.');

@@ -11,8 +11,8 @@ def enter(pg, hero):
     pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click(); pg.locator('#bnav [data-tab="map"]').wait_for(timeout=30000)
 
 
-def check_rooms(playwright, url, kind, hero, rooms, out, look):
-    """look(pg, lobby) checks the lobby once, before the first room."""
+def check_rooms(playwright, url, kind, hero, rooms, out, look, borrowed=0):
+    """look(pg, lobby) checks the lobby once, before the first room; `borrowed` rooms show the picture of another one."""
     b = playwright.chromium.launch(); errors, seen = [], set()
     pg = b.new_context(viewport=VIEWS[kind]).new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('https://**/*', lambda r: r.abort())
     pg.goto(url, wait_until='load', timeout=180000)
@@ -26,5 +26,5 @@ def check_rooms(playwright, url, kind, hero, rooms, out, look):
         s = pg.wait_for_function(SCENE, timeout=30000).json_value()
         assert (s['h'] > s['w']) == (kind == 'phone'), (room, s['w'], s['h']); assert 'brightness(0.45)' in s['filter'], (room, s['filter']); seen.add(s['src'])
         pg.wait_for_timeout(300); pg.screenshot(path=str(out / (kind + '-' + room + '.png')))
-    assert len(seen) == len(rooms), 'every room has its own picture'; assert not errors, errors
+    assert len(seen) == len(rooms) - borrowed, 'every other room has its own picture'; assert not errors, errors
     b.close(); return kind
