@@ -43,7 +43,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-   - **After the playthrough**: two chats by [next-work.md](evidence/playthrough-2026-12-25/next-work.md); chat 1 starts with PR 1.1, chat 2 with PR 2.1. Only chat 1 edits PLAN and this file.
+   - **After the playthrough**: two chats by [next-work.md](evidence/playthrough-2026-12-25/next-work.md); chat 1 starts with PR 1.1, chat 2 with PR 2.1. The session that wrote the report leads both chats and alone edits PLAN and this file.
    - Smoothness of the battle (owner 2026-12-25: «чтобы не дергалось и плавно было»): #231 is live; next, measure the places of the tokens less often (`getBoundingClientRect` took about 1 s of 6 on a desktop at x8), a separate PR with the frame rates before and after.
 2. After the new Deadmines (live, #224 and #230), measure the dungeons again (`sim_zone_balance.cjs`).
 3. **The Deadmines again** is live: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): merged as #230. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
