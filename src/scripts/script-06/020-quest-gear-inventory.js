@@ -87,10 +87,10 @@
   /* Чем вещь отличается от надетой — одно место для наград, сумки и торговца: [{label, value, up}]. Урон в секунду — только оружие против
      оружия, разница тех же округлённых чисел, что стоят в подсказках. */
   function gearDiff(item,worn){
-    const rows=[['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(([stat,label])=>[label,(item[stat]||0)-(worn[stat]||0)]);
+    const rows=B.itemBonuses.diff(item,worn);
     const dps=[itemDps(item),itemDps(worn)].map(v=>Number(v.toFixed(1)));
     if(dps[0]&&dps[1])rows.unshift(['Урон в секунду',Math.round((dps[0]-dps[1])*10)/10]);
-    return rows.filter(row=>row[1]).map(([label,d])=>({label,value:(d>0?'+':'')+String(d).replace('.',','),up:d>0}));
+    return rows.filter(row=>row[1]).map(([label,d,unit])=>({label,value:(d>0?'+':'')+String(d).replace('.',',')+(unit||''),up:d>0}));
   }
   function questLootLines(hero,item){
     const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
@@ -110,8 +110,8 @@
     else if(item.restores)out.push([mealText(item)+' Ячейка — во вкладке «Отряд».','n']);
     else if(item.consumable)out.push([consumableText(item)+' Ячейки — во вкладке «Отряд».','n']);
     else if(item.kind&&item.kind!=='gear')out.push(['Пока лежит в сумке; можно продать торговцу.','n']);
-    const idle=[item.spirit&&'дух',item.resist&&'сопротивления',item.effects&&'особые эффекты'].filter(Boolean).join(', '); /* урон оружия работает с Э2а */
-    if(item.classic&&idle&&!item.restores&&!item.consumable)out.push(['В бою пока не работает: '+idle+'.','n']);
+    const idle=item.kind==='gear'&&(item.effects||[]).filter(effect=>effect.idle).length; /* эффекты, которым в бою нет места (scripts/build_item_bonuses.py) */
+    if(idle)out.push([idle===item.effects.length?'В бою пока не работает: особый эффект.':'В бою пока не работает часть особых эффектов.','n']);
     return out;
   }
   function questLootRow(hero,item,count,radio){
@@ -182,10 +182,7 @@
     const property = Math.floor(id / SUFFIX_ID), baseId = id % SUFFIX_ID, loot = B.WORLD_LOOT, base = gearItems.find(function (item) { return item.id === baseId; });
     const list = loot.lists[loot.random[baseId]], suffix = loot.suffixes[property];
     if (!base || !suffix || !list || !list.some(function (r) { return r[0] === property; })) return null;
-    const item = Object.assign({}, base, { id: id, baseId: baseId, name: base.name + ' ' + suffix.name });
-    for (const stat of ['armorFlat', 'stamina', 'strength', 'agility', 'intellect', 'spirit']) if (suffix[stat]) item[stat] = (base[stat] || 0) + suffix[stat];
-    if (suffix.resist) item.resist = Object.assign({}, base.resist, suffix.resist);
-    if (suffix.effects) item.effects = (base.effects || []).concat(suffix.effects);
+    const item = Object.assign(B.itemBonuses.withSuffix(base, suffix), { id: id, baseId: baseId, name: base.name + ' ' + suffix.name });
     gearItems.push(item); return item;
   }
   function worldQuestItems() {
@@ -249,14 +246,24 @@
   /* Вещь, которую сменит новая в этой ячейке; под двуручным оружием левая рука пуста, но сменится двуручное. */
   function gearReplaced(hero, key) { return gearItemIn(hero, key) || (key === 'offhand' && !gearKeyFree(hero, key) ? gearItemIn(hero, 'mainhand') : null); }
   /* Лучше ли вещь надетой, решает прогноз боя, а не числа вещи: герой собирается тем же расчётом, что «Если надеть» и сам бой (partyHeroes), до и после
-     смены. Поэтому класс и специализация учтены сами: облику зверя урон оружия ничего не даёт, охотнику его даёт дальнобойное, дух в бою не работает.
-     heroForce — чем герой силён: life — сколько физического урона выдержит (здоровье, броня, уклонение), hp, damage — урон автоатаки в секунду с критом;
-     у того, кто бьёт и лечит заклинаниями, вместо него mana (интеллект) и wand — выстрелы жезлом; blade — кинжал для Удара в спину разбойника. */
+     смены. Поэтому класс и специализация учтены сами: облику зверя урон оружия ничего не даёт, охотнику его даёт дальнобойное.
+     heroForce — чем герой силён: life — сколько физического урона выдержит (здоровье, броня, уклонение, защита вещей), hp — здоровье, damage — урон в
+     секунду с критом, меткостью и эффектами оружия «при попадании»; у того, кто бьёт и лечит заклинаниями, вместо него power — сила его заклинаний — и wand —
+     выстрелы жезлом; mana — запас и то, что вернётся за FORCE_SECS от духа и вещей; block и ward — доли: блок щитом и сопротивления; blade — кинжал для
+     Удара в спину разбойника. Здоровье от духа идёт только между боями и считается одним тиком: решает, когда остальное равно. Сила против вида существ
+     в прогноз не входит. */
+  const FORCE_SECS = 30; /* наше: примерно один бой */
   function unitDps(u) { return B.classicHit({ rnd: function () { return .5; } }, u, { auto: true }) / B.TURN_SEC; }
   function heroForce(u) {
-    const c = u.classic, spells = u.type === 'magic' && u.role !== 'tank' /* паладин «Защиты» бьёт оружием */, wand = c.ranged && c.ranged.kind === 'wand' ? c.ranged : null;
-    return { life: u.maxHp / (1 - B.armorShare(u)) / (1 - (u.dodgeBase || 0)), hp: u.maxHp, damage: spells ? 0 : unitDps(u) * (1 + (u.crit || 0) * (B.classic.CRIT_MULTIPLIER.physical - 1)),
-      mana: u.resource === 'mana' ? B.classic.mana(u.cls, u.level, c.stats.int) : 0, wand: wand ? (wand.min + wand.max) / 2 / wand.speed : 0,
+    const C = B.classic, c = u.classic, g = c.gear || {}, spells = u.type === 'magic' && u.role !== 'tank' /* паладин «Защиты» бьёт оружием */, wand = c.ranged && c.ranged.kind === 'wand' ? c.ranged : null;
+    const w = c.shoots ? c.ranged : c.main, skill = w && !c.form && w.skill || 0, ticks = FORCE_SECS / C.TICK_SECONDS, res = u.resist || {}, schools = B.creatureSchools.RESIST_SCHOOLS;
+    const hits = 1 - C.meleeMissChance(u.level, u.level, { hitBonus: g.hit || 0, weaponSkill: skill }) / 100;
+    const saved = (g.defense || 0) * C.DEFENSE_POINT * (u.parryBase ? 2 : 1); /* промах врага и парирование; уклонение от защиты уже в dodgeBase */
+    return { life: u.maxHp / (1 - B.armorShare(u)) / (1 - (u.dodgeBase || 0) - saved), hp: u.maxHp + (g.healthPer5 || 0) * FORCE_SECS / 5 + C.spiritHealthPerTick(u.cls, c.stats.spi),
+      damage: spells ? 0 : (unitDps(u) * (1 + ((u.crit || 0) + skill * C.DEFENSE_POINT) * (C.CRIT_MULTIPLIER.physical - 1)) + B.itemProcDps(u)) * hits,
+      power: spells && u.spellBook ? u.skills.reduce(function (a, s) { const b = u.spellBook[s]; return a + (b ? ['d', 'o', 'h', 'a'].reduce(function (n, k) { return n + (b[k] ? b[k].ref : 0); }, 0) : 0); }, 0) : 0,
+      mana: u.resource === 'mana' ? C.mana(u.cls, u.level, c.stats.int) + C.spiritManaPerTick(u.cls, c.stats.spi) * ticks + (g.manaPer5 || 0) * FORCE_SECS / 5 : 0, wand: wand ? (wand.min + wand.max) / 2 / wand.speed : 0,
+      block: 1 + (c.shield ? (g.blockChance || 0) / 100 + (g.defense || 0) * C.DEFENSE_POINT : 0), ward: 1 + schools.reduce(function (a, x) { return a + B.creatureSchools.resistAvg(res[x] || 0, u.level); }, 0) / schools.length,
       blade: u.cls === 'rogue' && c.main && c.main.type === 'dagger' && u.skills.indexOf('backstab') !== -1 ? 1 : 0 };
   }
   /* Прогноз помнится, пока на герое то же самое: сдача задания и окно торговца спрашивают о десятках вещей по нескольку раз. */
@@ -317,12 +324,14 @@
       if((used[item.id]||0)+1>items[item.id])continue;used[item.id]=(used[item.id]||0)+1;out[key]=item.id;}
     if(out.offhand&&gearItems.find(i=>i.id===out.mainhand)?.twoHand)delete out.offhand;return out;
   }
-  function equipmentStats(k){const out={};if(k!=='me'||!S.hero)return out;for(const key of GEAR_SLOT_KEYS){const i=gearItemIn(S.hero,key);if(!i||!gearKeyAllowed(S.hero,i,key)||!canEquipQuestGear(S.hero,i))continue;for(const stat of ['armorFlat','stamina','strength','agility','intellect','block'])if(i[stat])out[stat]=(out[stat]||0)+i[stat];if(i.shield)out.shield=1;}return out;}
+  /* Надетые вещи главного героя, которые действуют (ячейка и класс подходят): [ячейка, вещь]. */
+  function wornGear(){return GEAR_SLOT_KEYS.map(key=>[key,gearItemIn(S.hero,key)]).filter(([key,i])=>i&&gearKeyAllowed(S.hero,i,key)&&canEquipQuestGear(S.hero,i));}
+  function equipmentStats(k){return k!=='me'||!S.hero?{}:B.itemBonuses.sum(wornGear().map(x=>x[1]));} /* src/core/item-bonuses.js */
   /* Тип надетого оружия главного героя (шаг: типы оружия, 2026-12-04); у спутников снаряжения нет — движок берёт тип стартового оружия класса. */
   function equippedWeapon(k){if(k!=='me'||!S.hero)return undefined;const i=gearItems.find(x=>x.slot==='mainhand'&&S.hero.gear?.mainhand===x.id&&S.hero.items?.[x.id]&&canEquipQuestGear(S.hero,x));return i&&i.weaponType||null;}
   /* STAT-01 Э2а: числа надетого оружия главного героя (урон, скорость, тип) — движок считает удары Classic (classicWeapon, script-05/060).
      У спутников вещей нет; у вещи без чисел (стартовый комплект, оружие торговца) — null, движок бьёт без оружия, как в Classic. */
-  function equippedWeapons(k){if(k!=='me'||!S.hero)return undefined;const out={};for(const [key,hand] of [['mainhand','main'],['offhand','off'],['ranged','ranged']]){const i=gearItemIn(S.hero,key);if(i&&i.weaponType&&!i.shield&&gearKeyAllowed(S.hero,i,key)&&canEquipQuestGear(S.hero,i)&&Array.isArray(i.dmg))out[hand]={dmg:i.dmg.slice(),speed:i.speed,weaponType:i.weaponType,twoHand:!!i.twoHand};}return out;}
+  function equippedWeapons(k){return k!=='me'||!S.hero?undefined:B.itemBonuses.weapons(Object.fromEntries(wornGear()));}
   /* STAT-01 Э2а шаг 3: спутник одет в полный комплект Classic своего качества (редкость таверны, 0 — обычный); у главного героя — свои вещи. */
   function companionRarity(k){if(!S.hero||k==='me')return undefined;const g=tavRec(k);return g&&Number.isInteger(g.r)?g.r:0;}
   function hasMorbentsBane(){return !!S.hero&&[1,2].includes(qState('cl_sven15'));}

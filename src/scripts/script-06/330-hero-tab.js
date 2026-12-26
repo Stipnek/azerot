@@ -268,7 +268,7 @@
     };
     const sect = function (title, rows) { rows = rows.filter(Boolean); return rows.length ? '<section class="az-st-sec"><h4>' + title + '</h4>' + rows.map(row).join('') + '</section>' : ''; };
     return sect('Основные', r.main) + sect('Атака', r.attack) + sect('Защита', r.defence) +
-      (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '</section>' : '') +
+      (B.creatureSchools ? '<section class="az-st-sec az-st-res" data-res-sheet data-res-level="' + (u.level || 1) + '" data-res-race="' + esc(u.race || '') + '" data-res-items="' + esc(JSON.stringify(u.classic && u.classic.gear && u.classic.gear.resist || {})) + '"><h4>Сопротивления</h4>' + resistIconsHtml(u.resist, null, false) + '</section>' : '') +
       sect('Ресурс', r.resource);
   }
   /* Владелец 2026-12-09: «Характеристики» — все расписаны. Строки по движку (060-primary-stats, 120-battle-core): главная характеристика
@@ -296,14 +296,12 @@
     const specNotice = !canSpecialize('me')
       ? (armsLoadout('me').neutralTraining === true ? '<p class="hint">Специализация — на ' + SPEC_LEVEL + ' уровне.</p>' : '<p class="hint">Выбор специализации откроется на ' + SPEC_LEVEL + ' уровне. Сохранённый выбор: ' + esc(B.specOf(S.main, selectedSpec('me')).name) + '.</p>')
       : '';
-    const rk = S.hero && S.hero.race, rd = rk && B.RACES[rk];
-    const raceBox = !rd ? '' : '<div class="box"><p class="sect">Раса: ' + esc(rd.name) + '</p><ul class="sklist"><li>' + wowIcon(rd.passive) + ' <b>' + esc(rd.passive.name) + '</b> <small>пассивно</small><br><span class="hint">' + esc(racePassText(rk, S.main, S.specs.me)) + '</span></li>' + (rd.active ? '<li>' + wowIcon(B.SKILLS[rd.active]) + ' <b>' + esc(B.SKILLS[rd.active].name) + '</b> <small>перезарядка ' + B.SKILLS[rd.active].cd + ' х.</small><br><span class="hint">' + esc(B.SKILLS[rd.active].text) + '</span></li>' : '') + '</ul></div>';
     $('w-hero').innerHTML =
       '<div class="box"><div class="hhead" style="--cc: var(--c-' + S.main + ')"><span class="hpor" aria-hidden="true">' + classBadge(S.main, armsLoadout('me').neutralTraining === true ? '' : specKey('me')) + '</span><div><div class="hname">' + esc(c.name) + '</div><div class="hint">' + esc(RACES[c.race].name) + ', ' + esc(cl.name) + ' · ' + lv + ' ур.' + (p.need ? ' · опыт ' + p.cur + ' / ' + p.need : '') + '</div></div></div></div>' +
       (ARMS_HERO_MODE ? '' : ('<div class="box" data-hero-spec><p class="sect">' + (ARMS_HERO_MODE && lv < SPEC_LEVEL ? 'Без специализации' : 'Спек: ' + esc(sp.name) + ' <small>' + RN[sp.role] + '</small>') + '</p>' + specNotice + (talentTrees().length ? heroTreeButtons() : '') + '</div>')) +
       '<div class="box"><p class="sect">Характеристики</p>' + buffLine() + '<div class="hstats az-stsheet ui-panel">' + statSheetHtml('me', view, statBase('me')) +
         '</div>' + statHelpHtml(unit) + '<p class="hint az-st-help"><b>Ресурс.</b> ' +
-        (view.mana ? 'Как в Classic: дух восстанавливает ' + Math.round(unit.spiritMana === undefined ? B.MANA_CFG.regen : unit.spiritMana) + ' маны каждые ' + B.TURN_SEC + ' с, если пять секунд мана не тратилась; иначе — только доля от талантов.' : (unit.maxRage ? 'Бой начинается с 0 ярости. Успешные автоатаки и прямой входящий урон дают ярость. Ярость расходуется умениями; основной удар может ждать накопления ресурса.' : 'Энергия восстанавливается на ' + B.ENERGY_CFG.regen + ' каждые ' + B.TURN_SEC + ' с и тратится на умения. При нехватке остаётся бесплатная автоатака.')) + '</p></div>' +
+        (view.mana ? 'Как в Classic: дух восстанавливает ' + Math.round(unit.spiritMana === undefined ? B.MANA_CFG.regen : unit.spiritMana) + ' маны каждые ' + B.TURN_SEC + ' с, если пять секунд мана не тратилась; иначе — только доля от талантов.' + (unit.itemMana ? ' Вещи дают ещё ' + statText(Math.round(unit.itemMana / B.TURN_SEC * 50) / 10) + ' маны каждые 5 с, и при чтении заклинаний тоже.' : '') : (unit.maxRage ? 'Бой начинается с 0 ярости. Успешные автоатаки и прямой входящий урон дают ярость. Ярость расходуется умениями; основной удар может ждать накопления ресурса.' : 'Энергия восстанавливается на ' + B.ENERGY_CFG.regen + ' каждые ' + B.TURN_SEC + ' с и тратится на умения. При нехватке остаётся бесплатная автоатака.')) + '</p></div>' +
       '<div class="box"><p class="sect">Экипировка</p><p class="hint">Пока пусто: появится вместе со шмотом.</p></div>' +
       '';
   }
@@ -319,7 +317,7 @@
     document.querySelectorAll('.az-res.on').forEach(function (x) { x.classList.remove('on'); });
     if (was) { tip.hidden = true; return; }
     b.classList.add('on');
-    const lvl = Number(sec.dataset.resLevel) || 1, v = Number(b.querySelector('b').textContent) || 0, src = C.heroResist(sec.dataset.resRace)[s].sources;
+    const lvl = Number(sec.dataset.resLevel) || 1, v = Number(b.querySelector('b').textContent) || 0, src = C.heroResist(sec.dataset.resRace, JSON.parse(sec.dataset.resItems || '{}'))[s].sources;
     tip.innerHTML = '<b>Сопротивление ' + RES_DAT[s] + ' ' + v + '</b><span class="g">Уменьшает урон от атак, заклинаний и способностей ' + RES_GEN[s] + '.</span>' +
       '<span>Против врага ' + lvl + ' ур.: в среднем −' + Math.round(C.resistAvg(v, lvl) * 100) + '% урона ' + RES_INS[s] + '</span>' +
       src.map(function (x) { return '<span class="s">' + esc(x.name) + ': +' + x.value + '</span>'; }).join('');

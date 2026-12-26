@@ -45,7 +45,7 @@ assert.equal(c.h.money,1000);assert.equal(c.h.items[1433],3);assert.equal(c.h.it
   assert.deepEqual(junk({90012:1},{mainhand:90016},{cls:'paladin',spec:'ret'}).list(),{});assert.deepEqual(junk({90012:1},{mainhand:90016},{cls:'paladin',spec:'holy'}).list(),{90012:1});
   assert.deepEqual(junk({90012:1},{mainhand:90016},{cls:'druid',spec:'bear'}).list(),{90012:1},'a bear does not swing it');
   assert.deepEqual(junk({90018:1,90019:1},{ranged:90017,mainhand:90011},{cls:'hunter',spec:'mm'}).list(),{90019:1},'the gun shoots, the staff in the hands does not');
-  assert.deepEqual(junk({90013:1,90014:1},{finger1:90005,finger2:90005},{cls:'warrior',spec:'arms'}).list(),{90014:1},'stamina stays, spirit goes');
+  assert.deepEqual(junk({90013:1,90014:1},{finger1:90005,finger2:90005},{cls:'warrior',spec:'arms'}).list(),{},'stamina stays, and so does spirit: it brings health back between the fights');
   const f=junk({90001:2,90003:1,90004:1},{mainhand:90010,chest:1433}),sum=f.run('junkItems(h).reduce((s,j)=>s+j.price,0)');assert.deepEqual([plain(f.run('sellJunk(h)')),f.h.money],[{count:2,price:sum},1000+sum],'the button names what is paid');
   assert.deepEqual([f.h.items[90001],f.h.items[90003],f.h.items[90004]],[1,1,undefined]);assert.equal(f.run('junkItems(h).length'),0);assert.equal(f.run('sellInventoryItem(h,90001)'),true,'by hand'); }
 
@@ -86,8 +86,8 @@ assert.ok(source.includes('loaded.forEach(function (raw, c) { sellOldBags(c, raw
 
 /* one comparison of two things for the quest reward, the bag and the merchant */
 c=fixture();const diff=(a,b)=>plain(c.run('gearDiff(gearItems.find(i=>i.id==='+a+'),gearItems.find(i=>i.id==='+b+')).map(d=>[d.label,d.value,d.up])'));
-assert.deepEqual(diff(1819,5194),[['Урон в секунду','-12,9',false],['Выносливость','-8',false]],'Miner\'s pick against the Taskmaster Axe: 6.7 and 19.6');
+assert.deepEqual(diff(1819,5194),[['Урон в секунду','-12,9',false],['Выносливость','-8',false],['Дух','-8',false]],'Miner\'s pick against the Taskmaster Axe: 6.7 and 19.6');
 assert.deepEqual(diff(5194,1819)[0],['Урон в секунду','+12,9',true]);assert.equal(diff(1433,5194).some(d=>d[0]==='Урон в секунду'),false,'a vest is no weapon');
 assert.equal(source.split('gearDiff(item').length-1,5,'the function, its three windows and the loot');
-assert.equal(source.split("['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']").length-1,2,'gearDiff and the receipt, no copies of the comparison');
+assert.equal(source.split('itemBonuses.diff(').length-1,2,'gearDiff and the receipt, no copies of the comparison');
 console.log('Merchant buyback passed: junk, twelve cells, prices, old saves with bags, quest coins, one comparison.');
