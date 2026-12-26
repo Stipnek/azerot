@@ -1,6 +1,6 @@
 """Death outside a dungeon as in Classic (owner 2026-12-26): script-06/187-spirit-run.js on the combined build, phone 390x844 and PC 1366x768, isolated synthetic saves.
 A lost fight leaves the body where the hero fell; the spirit runs from the graveyard of the zone over a grey map and rises at the body with half of health and mana.
-The road can be skipped; a page closed on the results or on the road goes on; «Ещё раз» fights at once; a healer of the party, a win and a dungeon change nothing.
+The music of the dead plays on the road, the music of the zone after it. The road can be skipped; a page closed on the results or on the road goes on; «Ещё раз» fights at once; a healer of the party, a win and a dungeon change nothing.
 Frames: test-results/spirit."""
 import functools, http.server, threading
 from pathlib import Path
@@ -22,6 +22,7 @@ LOOK = """()=>{const m=document.getElementById('map'),me=document.getElementById
  return {zone:m.dataset.zone,grey:m.classList.contains('spirit')&&getComputedStyle(m).backgroundBlendMode,me:me&&at(me),now:me&&now(me),spirit:!!me&&me.classList.contains('spirit')&&+getComputedStyle(me).opacity,body:at(c),cap:(document.querySelector('#mapui .wcap')||{}).innerText||''}}"""
 MATE = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1}}
 FEDGE, GOLDSHIRE_YARD = [27, 86], [39.5, 60.5]
+MUSIC = "()=>document.getElementById('az-status').textContent"
 ALONE = 'ef_bounty'
 near = lambda a, b, d=0.2: all(abs(x - y) <= d for x, y in zip(a, b))
 def hero(**more):
@@ -58,9 +59,10 @@ def scenario(b, name, view, **ctx):
     assert pg.locator('#w-head .vit-hp').inner_text().startswith('1 / '), 'a spirit has 1 health'
     pg.wait_for_timeout(700); m = look(); assert not near(m['now'], GOLDSHIRE_YARD, .5) and not near(m['now'], FEDGE, .5), m
     pg.screenshot(path=str(OUT / (name + '-run.png')))
+    assert 'GhostMusic' in pg.evaluate(MUSIC), 'the music of the dead: ' + pg.evaluate(MUSIC)
     pg.locator('#bnav [data-tab="hero"]').click(); assert pg.locator('#w-map').is_visible(), 'the road is not left, as with walking'
     # a reload on the road: the run goes on, by itself, and ends at the body
-    enter(); assert near(look()['body'], FEDGE) and look()['grey']; alive(); s = risen('fedge')
+    enter(); assert near(look()['body'], FEDGE) and look()['grey'] and 'GhostMusic' in pg.evaluate(MUSIC); alive(); s = risen('fedge'); assert 'Элвиннский лес' in pg.evaluate(MUSIC) and 'GhostMusic' not in pg.evaluate(MUSIC), 'the zone plays again: ' + pg.evaluate(MUSIC)
     assert 'снова живы' in pg.locator('#gtoast').inner_text() and '50% здоровья и маны' in pg.locator('#gtoast').inner_text(); assert s['items']['4541'] == 5, 'now he eats'
     assert near(look()['me'], FEDGE); pg.wait_for_timeout(500); pg.screenshot(path=str(OUT / (name + '-risen.png')))
     # closed on the results; the road skipped by the button
@@ -72,7 +74,7 @@ def scenario(b, name, view, **ctx):
     if name == 'phone':
         enter(hero(level=32, zone='hillsbrad', at=None, pos={'x': 51.8, 'y': 52.6}, spirit={'z': 'alterac', 'x': 50, 'y': 80, 'at': 'al_foothills'}, vitals={'at': 1, 'who': {'me': {'hp': .5, 'mana': .5}}}))
         l = look(); assert l['zone'] == 'hillsbrad' and l['grey'] and l['body'] is None, l
-        pg.wait_for_function("()=>document.getElementById('map').dataset.zone==='alterac'"); assert look()['grey'] and near(look()['body'], [50, 80]); alive(); risen('al_foothills', 'alterac')
+        pg.wait_for_function("()=>document.getElementById('map').dataset.zone==='alterac'"); assert look()['grey'] and near(look()['body'], [50, 80]) and 'GhostMusic' in pg.evaluate(MUSIC); alive(); risen('al_foothills', 'alterac')
         # an ambush on the road: the body lies on the road, not in a place; the message comes when he stands up
         enter(hero(at='goldshire'), amb=True); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); over(); s = saved(); assert s['spirit'] and s['spirit']['at'] is None, s['spirit']
         body = [s['spirit']['x'], s['spirit']['y']]; pg.locator('#back').click(); assert near(look()['body'], body); pg.locator('[data-walkskip]').click(); alive(); risen(None); assert near(look()['me'], body) and 'Засада не отбита' in pg.locator('#jmsg').inner_text()
