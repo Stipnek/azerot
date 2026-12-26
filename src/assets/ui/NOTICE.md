@@ -8,6 +8,9 @@ collection the owner found; chosen by the owner on 2026-12-05. Each file is used
 
 - `target-elite.png` — `TargetingFrame/UI-TargetingFrame-Elite.PNG`, 256×128 (boss frame). Replaced on 2026-12-05 the
   earlier owner-supplied copy of the same texture, whose bytes matched no branch of the collection.
+- `target-rare.png` — `Interface/TargetingFrame/UI-TargetingFrame-Rare`, 256×128 (rare enemy frame, owner 2026-12-26): file 137021 of the
+  client 1.13.0.28211 on wago.tools, the same bytes in 1.15.9.71313, unpacked from BLP to PNG. As in 1.12.1
+  `TargetFrame_CheckClassification`: «rare» has this frame, «rareelite» the elite one.
 - `status-bar.png` — `TargetingFrame/UI-StatusBar.PNG`, 64×8, the texture of every health and resource bar, coloured
   by the resource as in Classic.
 - `name-background.png` — `TargetingFrame/UI-TargetingFrame-LevelBackground.PNG`, 64×64, the name background (red).
