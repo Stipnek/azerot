@@ -6,7 +6,8 @@
     const encounter = B.ENCOUNTERS[state.encounter], remaining = new Map();
     if (!encounter || !Array.isArray(encounter.enemies) || !Array.isArray(state.enemies)) return [];
     encounter.enemies.forEach(function (key) { remaining.set(key, (remaining.get(key) || 0) + 1); });
-    return state.enemies.filter(function (enemy) {
+    /* fallen — убитые в этой комнате подземелья до гибели отряда: их добыча ждала победы */
+    return (state.fallen || []).map(function (key) { return { key: key, hp: 0 }; }).concat(state.enemies).filter(function (enemy) {
       if (enemy.hp > 0 || !(remaining.get(enemy.key) > 0)) return false;
       remaining.set(enemy.key, remaining.get(enemy.key) - 1); return true;
     }).map(function (enemy) { return enemy.key; });

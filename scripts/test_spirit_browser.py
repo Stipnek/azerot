@@ -1,6 +1,6 @@
 """Death outside a dungeon as in Classic (owner 2026-12-26): script-06/187-spirit-run.js on the combined build, phone 390x844 and PC 1366x768, isolated synthetic saves.
 A lost fight leaves the body where the hero fell; the spirit runs from the graveyard of the zone over a grey map and rises at the body with half of health and mana.
-The music of the dead plays on the road, the music of the zone after it. The road can be skipped; a page closed on the results or on the road goes on; «Ещё раз» fights at once; a healer of the party, a win and a dungeon change nothing.
+The music of the dead plays on the road, the music of the zone after it. The road can be skipped; a page closed on the results or on the road goes on; «Ещё раз» fights at once; a healer of the party and a win change nothing. A dungeon: test_dungeon_death_browser.py.
 Frames: test-results/spirit."""
 import functools, http.server, threading
 from pathlib import Path

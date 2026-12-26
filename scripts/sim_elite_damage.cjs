@@ -7,10 +7,12 @@
 // --melee: a trial, the melee damage of these creatures times the number (memory only; the data of the game is changed by its generator).
 // --rares: every rare enemy of the maps (script-05/246), alone or up to three heroes, as the game does (docs/evidence/rare-enemies-2026-12-26).
 // --pack 5: a trial, the dungeon rooms without a boss hold this many enemies (their own kinds repeated).
+// --retries 20: after a wipe the party comes back to the same room, as the game does (B.dungeonRun, docs/evidence/dungeon-death-2026-12-26), up to so many times a run; the line adds the runs cleared
+//   without a wipe (what the win was before) and the wipes of the cleared ones: average, median, most.
 // Seeds: s*7919+13, the same for every variant.
 const B = require('./lib_engine_load.cjs')(), G = require('./fixtures/quest-graph.json'), GEAR = require('./lib_reference_gear.cjs')(B);
 const args = process.argv.slice(2), opt = (k, d) => args.includes(k) ? args[args.indexOf(k) + 1] : d, list = k => (opt(k, '') || '').split(',').filter(Boolean);
-const N = /^\d+$/.test(args[0] || '') ? +args[0] : 4, LEVELS = opt('--levels', '0,-2').split(',').map(Number), OUTFIT = +opt('--outfit', 0), GUARD = 20000;
+const N = /^\d+$/.test(args[0] || '') ? +args[0] : 4, LEVELS = opt('--levels', '0,-2').split(',').map(Number), OUTFIT = +opt('--outfit', 0), RETRIES = +opt('--retries', 0), GUARD = 20000;
 const MAINS = opt('--specs', '') === 'all' ? Object.keys(B.CLASSES).flatMap(c => Object.keys(B.CLASSES[c].specs).map(s => [c, s])) : [['warrior', 'arms'], ['warrior', 'prot'], ['priest', 'holy'], ['mage', 'fire'], ['rogue', 'combat']];
 const RACE = { druid: 'nelf', hunter: 'dwarf' }, PET = { hunter: 'wolf', warlock: 'imp' };
 for (const pair of list('--melee')) {
@@ -33,10 +35,11 @@ function play(st) { let g = 0; while (!st.over && g++ < GUARD) B.step(st); if (!
 function dungeonRun(dk, heroes, seed) {
   const run = B.newRun(dk, copy(heroes), heroes[0].cls, heroes[0].level, seed), rooms = [];
   while (run.state === 'room' || run.state === 'between') {
-    if (run.state === 'between') { const d = B.autoDecide(run); if (d === 'exit') { run.state = 'exit'; break; } if (d === 'rest') B.restRun(run); run.state = 'room'; continue; }
+    if (run.state === 'between') { const d = B.autoDecide(run); if (d === 'exit' && !RETRIES) { run.state = 'exit'; break; } if (d === 'rest') B.restRun(run); run.state = 'room'; continue; }
     const key = B.roomKey(run), st = B.startRoom(run), r = play(st); rooms.push(Object.assign({ key }, r)); B.endRoom(run, st);
+    if (run.state === 'wipe' && run.wipes <= RETRIES) run.state = 'between';
   }
-  return { win: run.state === 'cleared', dead: rooms.reduce((a, r) => a + r.dead, 0), secs: rooms.reduce((a, r) => a + r.secs, 0), hp: rooms[rooms.length - 1].hp, rests: run.usedRest, low: Math.min(...rooms.map(r => r.hp)), rooms, end: run.state === 'cleared' ? '' : rooms[rooms.length - 1].key };
+  return { win: run.state === 'cleared', dead: rooms.reduce((a, r) => a + r.dead, 0), secs: rooms.reduce((a, r) => a + r.secs, 0), hp: rooms[rooms.length - 1].hp, rests: run.usedRest, wipes: run.wipes, low: Math.min(...rooms.map(r => r.hp)), rooms, end: run.state === 'cleared' ? '' : rooms[rooms.length - 1].key };
 }
 function questFight(k, heroes, seed) {
   const e = B.ENCOUNTERS[k], q = G.quests.find(x => x.k === k), saved = e.enemies, type = e.type, foes = [];
@@ -52,8 +55,9 @@ function measure(k, own, size, fight) {
     const row = { k, level: own + d, n: all.length, win: won.length / all.length, dead: avg(all, r => r.dead), secs: avg(won, r => r.secs), hp: avg(won, r => r.hp), rests: avg(won, r => r.rests || 0), low: avg(won, r => r.low || 0), ends,
       byMain: Object.fromEntries(MAINS.map(m => [m.join(':'), all.filter(r => r.main === m.join(':') && r.win).length])) };
     if (all[0].rooms) { row.rooms = {}; all.forEach(r => r.rooms.forEach(x => { const y = row.rooms[x.key] = row.rooms[x.key] || { n: 0, win: 0, dead: 0, secs: 0, hp: 0 }; y.n++; y.win += x.win; y.dead += x.dead; y.secs += x.secs; y.hp += x.hp; })); }
+    if (RETRIES) { const w = won.map(r => r.wipes).sort((a, b) => a - b); row.first = w.filter(x => !x).length / all.length; row.wipes = avg(won, r => r.wipes); row.median = w[w.length >> 1] || 0; row.most = w[w.length - 1] || 0; }
     rows.push(row); const worst = Math.min(...Object.values(row.byMain));
-    console.log(`${k.padEnd(14)} L${String(row.level).padEnd(2)} n${row.n} | win ${(row.win * 100).toFixed(0).padStart(3)}% | dead ${row.dead.toFixed(1)} | ${row.secs.toFixed(0).padStart(4)} s | hp ${(row.hp * 100).toFixed(0).padStart(3)}%` + (MAINS.length > 5 ? ` | worst ${(worst / N * 100).toFixed(0)}% ${Object.keys(row.byMain).filter(m => row.byMain[m] === worst).slice(0, 3).join(' ')}` : '') + (all[0].rooms ? ` | lowest room ${(row.low * 100).toFixed(0)}% | rests ${row.rests.toFixed(1)} | ends ${JSON.stringify(ends)}` : ''));
+    console.log(`${k.padEnd(14)} L${String(row.level).padEnd(2)} n${row.n} | win ${(row.win * 100).toFixed(0).padStart(3)}% | dead ${row.dead.toFixed(1)} | ${row.secs.toFixed(0).padStart(4)} s | hp ${(row.hp * 100).toFixed(0).padStart(3)}%` + (MAINS.length > 5 ? ` | worst ${(worst / N * 100).toFixed(0)}% ${Object.keys(row.byMain).filter(m => row.byMain[m] === worst).slice(0, 3).join(' ')}` : '') + (all[0].rooms ? ` | lowest room ${(row.low * 100).toFixed(0)}% | rests ${row.rests.toFixed(1)} | ends ${JSON.stringify(ends)}` : '') + (RETRIES ? ` | without a wipe ${(row.first * 100).toFixed(0)}% | wipes ${row.wipes.toFixed(1)}, median ${row.median}, most ${row.most}` : ''));
   }
 }
 for (const dk of list('--dungeon')) measure(dk, B.DUNGEONS[dk].level, 5, (h, s) => dungeonRun(dk, h, s));

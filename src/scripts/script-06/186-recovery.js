@@ -32,7 +32,7 @@
   function mealSlots() { return cleanMeals(S.hero).map(function (id, n) { const spare = id && !inventoryCount(S.hero.items, id) && mealSpare(MEAL_KINDS[n]); return spare ? spare.id : id; }); }
   function mageLevel() { return S.party.reduce(function (a, k) { return clsOf(k) === 'mage' ? Math.max(a, hLevel(k)) : a; }, 0); }
   function vitalsFighting() { return !!(st && !st.over && !st.test); }
-  function vitalsBusy() { return vitalsFighting() || !!(run && run.state === 'between') || !!S.hero.spirit; } /* между комнатами подземелья — свои отдыхи; дух не ест */
+  function vitalsBusy() { return vitalsFighting() || !!(run && run.state === 'between') || !!S.hero.spirit || !!S.hero.dungeon; } /* между комнатами подземелья — свои отдыхи; дух не ест */
   /* Отряд и все, кто ещё не восстановился, на сохранённый миг. */
   function vitalsUnits() {
     const who = S.hero.vitals.who, team = partyTeam(), keys = team.concat(Object.keys(who).filter(function (k) { return team.indexOf(k) === -1 && B.CLASSES[clsOf(k)]; }));
@@ -81,7 +81,7 @@
     return carry.some(Boolean) ? carry : null;
   }
   /* Конец боя: list — [{ key, level, hp, maxHp, mana, maxMana }] его бойцов. Помощь отряду — та же, что между комнатами, потом раненые берутся за еду.
-     dead — погибли все, кто дрался, вне подземелья: героя некому воскресить — он станет духом (187) и за еду возьмётся, когда встанет. */
+     dead — погибли все, кто дрался: героя некому воскресить — он станет духом (187) и за еду возьмётся, когда встанет. */
   function vitalsAfter(list, dead) {
     if (!S.hero) return;
     const v = S.hero.vitals = S.hero.vitals || cleanVitals(null), units = vitalsUnits(), team = partyTeam(), part = units.filter(function (m) { return team.indexOf(m.key) !== -1; });
@@ -95,7 +95,7 @@
     vitalsAid = S.hero.spirit ? spiritText() : aidText(aid, function (n) { return heroName(part[n].key) || B.CLASSES[part[n].hero.cls].name; });
     vitalsAte = {}; v.at = Date.now(); if (S.hero.spirit) vitalsKeep(units); else vitalsPass(units, 0); S.hero.vitals.at = v.at; save();
   }
-  function vitalsAfterBattle(state) { if (state && !state.test) vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana }; }), !run && state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; })); }
+  function vitalsAfterBattle(state) { if (state && !state.test) vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana }; }), state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; })); }
   /* Выход из подземелья между комнатами или пропущенный забег: здоровье последней комнаты. */
   function vitalsAfterRun() { if (run && run.carry) vitalsAfter(run.carry.map(function (c, n) { return Object.assign({ key: run.party[n].key, level: run.party[n].level }, c, run.state === 'wipe' ? { hp: 0 } : null); })); }
   function vitalsLevelUp(k) { if (S.hero.vitals) delete S.hero.vitals.who[k]; }

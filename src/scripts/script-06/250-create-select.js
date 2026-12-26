@@ -212,7 +212,7 @@ function renderCreate() {
     c.lastEntered = Math.max(Date.now(), ...S.chars.map(function(h) { return (h.lastEntered || 0) + 1; }));
     S.hero = c; S.main = c.cls; S.party = cleanParty(c.party, c.cls); S.specs = cleanSpecs(c.specs); S.level = c.level; syncLevel(); compFilter(); placeTraining();
     S.pick = null; S.qsel = null; S.view = null;
-    save(); showWorld('map'); spiritRun(); bagsSoldNews(c); if (specPickNeeded()) setTimeout(specPickShow, 400);
+    save(); showWorld('map'); spiritRun(); if (!c.spirit) dungeonResume(); bagsSoldNews(c); if (specPickNeeded()) setTimeout(specPickShow, 400);
   }
   $('sel-chars').addEventListener('click', function (ev) {
     const b = ev.target.closest('[data-char]'); if (!b) return;
