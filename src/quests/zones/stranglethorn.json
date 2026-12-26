@@ -299,7 +299,7 @@
   "st_mistvale": {"x": 33.6, "y": 64.4, "name": "Мглистая долина", "lx": -5.9, "ly": 0, "z": "stranglethorn", "area": 1737},
   "st_bloodsail": {"x": 27.4, "y": 69.4, "name": "Лагерь Кровавого Паруса", "label": "Кровавый Парус", "lx": -5.6, "ly": 0, "z": "stranglethorn", "area": 1739},
   "st_crystal": {"x": 36.4, "y": 69.6, "name": "Хрустальное взморье", "lx": 0, "ly": 4, "z": "stranglethorn"},
-  "st_booty": {"x": 27, "y": 76.6, "name": "Пиратская бухта", "lx": -3, "ly": 5, "z": "stranglethorn", "area": 35},
+  "st_booty": {"x": 27, "y": 76.6, "name": "Пиратская бухта", "lx": -3, "ly": 5, "z": "stranglethorn", "area": 35, "rest": "inn"},
   "st_wildshore": {"x": 30.4, "y": 81.2, "name": "Пустынный берег", "lx": 0, "ly": 4, "z": "stranglethorn", "area": 43},
   "st_ships": {"x": 30.8, "y": 89, "name": "Корабли Кровавого Паруса", "lx": 0, "ly": 4, "z": "stranglethorn"}
  },

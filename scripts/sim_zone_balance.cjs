@@ -1,6 +1,6 @@
 'use strict';
 // Balance REPORT (not a regression gate; owner 2026-12-24, PLAN item 6): every quest fight of every zone and the Deadmines, for all 24 specializations.
-// Run: node scripts/sim_zone_balance.cjs [N=12] [--cls warrior,mage] [--ahead 0] [--arrive] [--runs 3] [--route] [--dungeon stockade [--levels 22,25]] [--json out.json]   (one process per class keeps it under a minute)
+// Run: node scripts/sim_zone_balance.cjs [N=12] [--cls warrior,mage] [--ahead 0] [--arrive] [--runs 3] [--route] [--rest 1 [--perkill 1] [--outside]] [--dungeon stockade [--levels 22,25]] [--json out.json]   (one process per class keeps it under a minute)
 // Hero: in the reference gear of the level (scripts/lib_reference_gear.cjs: quest rewards, the vendor within the purse; no enemy drops),
 //   the companion talent line, hunter with a wolf, warlock with an imp. Level: the quest's own (--ahead adds levels; --arrive takes the hero's real level when the quest opens on the route).
 // Solo goal quests start with 1-2 enemies, as the game does (soloPack), with --hardcore 1-3: the seeds take 1, 2 (, 3) in turn, `by` keeps them apart.
@@ -9,6 +9,8 @@
 // The route line: the hero's level on arrival in each quest (lowest quest first, Classic XP for kills and quests, no ambushes; extra kills only when no quest is open: `ground`).
 // Dungeons (owner 2026-12-24: every check of experience and levelling takes at least three runs, and the quests of the dungeon): each dungeon of the game is run --runs times (3; 0 - none)
 //   one level below its own, its quest is turned in once, and the hero wears its loot in the quests after. --route prints only the route; --dungeon runs only that dungeon, at --levels.
+// --rest H [--perkill M]: rested experience (B.rest, plan 1.4): the hero plays H hours a day, M minutes of play an enemy (1; the playthrough of 2026-12-25 took 0.25 at x8), and is left in a tavern
+//   for the rest of the day (--outside: anywhere else). The route line adds the days and the experience rest gave.
 // Seeds: s*7919+13.
 const B = require('./lib_engine_load.cjs')(), lib = require('./lib_reference_gear.cjs'), G = require('./fixtures/quest-graph.json');
 const args = process.argv.slice(2), opt = (k, d) => args.includes(k) ? args[args.indexOf(k) + 1] : d;
@@ -48,22 +50,29 @@ function fight(key, enemies, heroes, seed) {
 const quests = G.quests.filter(q => { const e = B.ENCOUNTERS[q.k]; return e && !q.intro && e.type !== 'dungeon' && (q.goals || (e.type !== 'talk' && e.enemies.length)) && !(q.goals ? q.goals.map(g => g.enemy) : e.enemies).some(x => B.enemyKind.isDummy(B.ENEMIES[x])); });
 
 // Route: levels on arrival
+const REST = opt('--rest') ? { hours: +opt('--rest'), perKill: +opt('--perkill', 1), pool: { at: 0, xp: 0 }, days: 0, minutes: 0, gave: 0, at: {} } : null;
 const WORLD = require('../src/generated/quest-data.json');
 const arrive = {}, ground = {}, seen = {}; { const done = new Set(), all = G.quests.filter(q => B.ENCOUNTERS[q.k]); let xp = 0;
+  const kill = (base, n) => { // the experience of n enemies; the played minutes bring the next night in the tavern
+    xp += base; if (!REST) return;
+    const more = B.rest.spend(REST.pool, base); xp += more; REST.gave += more; REST.minutes += n * REST.perKill;
+    while (REST.minutes >= REST.hours * 60 * (REST.days + 1)) { REST.days++; REST.pool.at = 0; B.rest.pass(REST.pool, (24 - REST.hours) * 3600000, !args.includes('--outside'), B.levelProgress(xp).need); }
+    for (const l of [10, 15, 20, 25, 30, 40]) if (!REST.at[l] && B.levelOf(xp) >= l) REST.at[l] = [REST.days, REST.gave, REST.minutes];
+  };
   const dungeons = RUNS ? Object.keys(B.DUNGEONS) : [];
   for (;;) {
     for (const k of dungeons.filter(d => B.levelOf(xp) >= B.DUNGEONS[d].level - 1)) {
       const D = B.DUNGEONS[k], classicXp = B.CLASSIC_QUEST_XP['dungeon:' + k];
-      for (let i = 0; i < RUNS; i++) for (const r of D.rooms.concat(D.optional || [])) xp += B.xpFor(B.levelOf(xp), B.ENCOUNTERS[r]);
+      for (let i = 0; i < RUNS; i++) for (const r of D.rooms.concat(D.optional || [])) kill(B.xpFor(B.levelOf(xp), B.ENCOUNTERS[r]), B.ENCOUNTERS[r].enemies.length);
       if (classicXp) xp += B.xpFor(B.levelOf(xp), { level: D.level, classicXp });
       dungeons.splice(dungeons.indexOf(k), 1);
     }
     const L = B.levelOf(xp), open = all.filter(q => !done.has(q.k) && q.need.every(n => done.has(n) || !all.some(x => x.k === n)) && (!q.minLevel || L >= q.minLevel)).sort((a, b) => B.ENCOUNTERS[a.k].level - B.ENCOUNTERS[b.k].level || a.k.localeCompare(b.k));
     if (!open.length) { // nothing is open yet: kill enemies of the own level up to the next quest's minLevel
       const next = Math.min(...all.filter(q => !done.has(q.k) && q.need.every(n => done.has(n) || !all.some(x => x.k === n))).map(q => q.minLevel || 0));
-      if (!Number.isFinite(next)) break; while (B.levelOf(xp) < next) { xp += Math.round(B.mobXp(L, L) * B.XP_GAIN); ground[next] = (ground[next] || 0) + 1; } continue;
+      if (!Number.isFinite(next)) break; while (B.levelOf(xp) < next) { kill(Math.round(B.mobXp(L, L) * B.XP_GAIN), 1); ground[next] = (ground[next] || 0) + 1; } continue;
     }
-    const q = open[0], e = B.ENCOUNTERS[q.k], w = WORLD.quests[q.k].quest || {}, give = enc => { xp += B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xp), main: true, fights: true }])[0].xp; };
+    const q = open[0], e = B.ENCOUNTERS[q.k], w = WORLD.quests[q.k].quest || {}, give = enc => { const got = B.xpShares(enc, [{ cls: 'me', level: B.levelOf(xp), main: true, fights: true }])[0].xp; if (B.killXp(enc)) kill(got, enc.kills.length); else xp += got; };
     for (const at of new Set([w.t, w.d, w.e || w.t])) { const p = WORLD.places[at]; if (p && p.explore && !seen[at]) { seen[at] = 1; give({ explore: p.explore }); } } // every place gives its experience once
     arrive[q.k] = L; if (q.goals && !(RUNS && w.dungeon)) q.goals.forEach(g => { /* the kills of a dungeon quest are those of the runs above */ for (let i = 0; i < g.foes; i++) give(Object.assign({}, e, { kills: [B.foeKill(e, g.enemy)] })); });
     give(e); done.add(q.k);
@@ -73,6 +82,7 @@ const arrive = {}, ground = {}, seen = {}; { const done = new Set(), all = G.que
 const BANDS = [[1, 9], [10, 14], [15, 19], [20, 24], [25, 29], [30, 34], [35, 40], [41, 60]];
 console.log('Route, hero level minus quest level: ' + BANDS.map(([a, b]) => { const v = Object.keys(arrive).filter(k => B.ENCOUNTERS[k].level >= a && B.ENCOUNTERS[k].level <= b); return a + '-' + b + ' ' + (v.reduce((s, k) => s + arrive[k] - B.ENCOUNTERS[k].level, 0) / v.length).toFixed(1); }).join(', ')
   + '; extra kills to reach a level: ' + (Object.entries(ground).map(([l, n]) => l + ' - ' + n).join(', ') || 'none'));
+if (REST) console.log('Rest, ' + REST.hours + ' h a day, ' + REST.perKill + ' min an enemy: ' + Object.entries(REST.at).map(([l, [d, x, m]]) => 'level ' + l + ' - day ' + (d + 1) + ', ' + (m / 60).toFixed(1) + ' h played, rest gave ' + x + ' (' + (x / B.xpAt(+l) * 100).toFixed(0) + '%)').join('; '));
 if (args.includes('--route')) process.exit();
 
 const ONLY = opt('--dungeon'), LEVELS = opt('--levels');

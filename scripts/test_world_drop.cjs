@@ -8,7 +8,7 @@ let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return see
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok ' + name); };
 function fixture(level) {
   const h = { cls: 'warrior', level: level || 20, items: {}, gear: {} }, saved = [], c = { B, S: { hero: h }, h, saved, hLevel: () => h.level, save: () => { saved.push(JSON.stringify(h)); return true; }, esc: s => String(s) };
-  vm.createContext(c); vm.runInContext(helper, c); return c;
+  require('./lib_hero_preview.cjs')(B, c); vm.createContext(c); vm.runInContext(helper, c); return c;
 }
 const run = (c, code, vars) => { Object.assign(c, vars); return vm.runInContext(code, c); };
 const enc = Object.keys(B.ENCOUNTERS).find(k => !/^tutorial|^dm_/.test(k) && B.ENCOUNTERS[k].enemies.length > 1 && B.ENCOUNTERS[k].enemies.every(e => W.creatures[e]));
