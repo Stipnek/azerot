@@ -1,5 +1,62 @@
 # AI handoff history (2026-11-25 … 2026-12-04)
 
+## 2026-12-25 (before the playthrough report)
+
+### State (2026-12-25)
+
+- **Health and mana outside battle** (owner 2026-12-25), branch `claude/sleepy-clarke-q17bfu`: ready, no PR yet. [Rules and numbers](../evidence/recovery-2026-12-25/README.md). What a new session must know:
+  - The rules are `src/core/recovery.js` (`B.recovery`), the game side is `script-06/186`: `hero.vitals` (shares of the maximum, nobody in `who` = full), `hero.meals` (food, water), `starterMeals`. Time is counted lazily up to `Date.now()`; it stands during a fight and between the rooms of a dungeon.
+  - The screen reads maximums from a preview battle (`partyHeroes`, `encounter: 'test', preview: true`) once a second while somebody is hurt: a test that hooks `createBattle` must skip `preview`.
+  - A test that plays several fights in a row meets the next one wounded: move `Date.now` ahead as `test_new_player_path_browser.py` does. A synthetic save needs `starterMeals: 1`, or it gets the starter food.
+
+- **The Stockade is live** (#219, #220, #221): 8 rooms and Bruegal (20%), six quests, the entrance in Elwynn from level 15, room pictures of the client at 45% brightness, 10 stones a boss here and in the Deadmines. [Plan and decisions](../evidence/dungeons-2026-12-24/stockade-plan.md).
+- **The battle is live** (owner 2026-12-25): everybody acts at once, x1 is one second for a second. Merged as #225; #223 (the 2 s turn) is closed, it was inside. [Numbers and reasons](../evidence/live-battle-2026-12-25/README.md). What a new session must know:
+  - `CLASSIC.TURN_SECONDS` 0.5 (`B.TURN_SEC`), `ROUND_SECONDS` 6 (`B.ROUND_SEC`), 12 turns a round. The engine still goes by turns of half a second; every event carries its battle second `at`, a cast and a channel also `end`.
+  - The display (`playBattle`, `script-06/170`) steps the engine a little ahead and shows the parts of all fighters on one clock `now`; the pause stops the clock; the dead are cut off (`down`). There is no turn queue, `battlePace`, `playTurn` or dimmed skill bar any more: the bar is always the main hero's.
+  - A cast runs over the turns of the others: `castHold`, `castRun`, `castReady`, `castElse`, `castCut` (`script-05/130`). Every new class branch that casts goes through `use`.
+  - The run to a ranged hero is in yards (`APPROACH`, `setOff`, `runRate`, `script-05/160`): `e.approach` is the seconds of running left; slows stretch it, roots and stuns stop it, Blink gives 20 yards (`e.gap`), range talents add `h.reach`.
+  - A ranged hero's retreat (`runFrom`, `distanceTurn`, `runTurn`, `script-05/160`): he runs 7 yards a second and does nothing meanwhile (`u.running`); from rooted, stunned or sleeping enemies the whole 25 yards, from slowed ones only the hunter (12 yards); a feared enemy runs away by itself. `pinned` is «cannot move», `heldByHeroes` also counts slows.
+  - In turns: hero and pet cooldowns, enemy `atk`. In rounds of 6 s: hero `atk` and `healPow`, enemy cooldowns, effects with `turns`, the enrage. Texts and tests count seconds, never turns (`N * 2 / B.TURN_SEC`).
+  - `?testspeed=256` is now really 256 times: a test that looks at the screen takes 8-32.
+- **The battle screen is calmer** (owner 2026-12-25; [decisions, bugs, frame rates](../evidence/calm-battle-2026-12-25/README.md)). What a new session must know:
+  - No action banner. The main hero's cast bar is `#cast` above the skill bar, with the portrait of the target; companions have no cast bars. The red ring is his target, arrows come only from enemies on him, effect icons are over him and his target.
+  - Numbers and flashes are only his, his pet's and those on him (`isMine`, `script-06/130`); the effects of the others are drawn soft (`fxDo(fn, own)`, `fx.soft` in `src/core/spell-fx.js`). A browser test must wait for the main hero's numbers.
+  - The engine runs ahead of the screen: what the screen shows comes from the snapshot of its second (`seenShot`, `seen`), never from the live state.
+  - Tokens are painted once a frame (`paintTokens`). The live log keeps the last 100 lines, the whole log is in the results window.
+  - A browser test that looks inside a fight takes `?testspeed=4`-`8` (the x4/x8 button multiplies it): at 16-32 a slow CI machine sees the fight already over. To check, throttle the page with CDP `Emulation.setCPUThrottlingRate` 4.
+  - No frame rate lock: the owner wants smoothness. A desktop at x8 still had 22% of frames over 34 ms without a video card.
+- What a new session must know:
+  - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](../source-map.md).
+  - The dark stone of all windows (`--ui-wall`, `scripts/build_window_stone.py`) is approved by the owner in this tone: do not change it.
+  - The game shows 3x copies of the 1.12 textures: `src/assets/ui/sharp`, `src/assets/talents/sharp`, `src/assets/icons/sharp` (portraits only), made by `scripts/sharpen_ui_textures.py` with the tool of the maps. A new texture, enemy or class icon needs its copy: the build stops without it. Slices of `border-image` are 3x the 1.12 numbers.
+  - Creation: race, class, then «Внешность и имя» (gender and five looks); the Horde is shown and answers «в разработке». Test: `scripts/test_hero_creation_browser.py`.
+  - Checked by eye in Chromium only, 320 to 1366 wide, upright and on the side. Safari was not available.
+- Owner's decisions not to propose again: no warning before a fight with little health; no hero, party or pet frames in battle; the look of the battle field stays; no emoji; the small boss frame on phones; «Характеристики» window as it is.
+- **Owner's rule: every check of experience and levelling takes at least three runs of each dungeon and its quests** (`sim_zone_balance.cjs`, `--runs 3` by default). Experience is 100% of Classic (`XP_GAIN` 1).
+- A synthetic save of level 10+ in the hero build needs `hardcoreTold: true`, or the hint covers the page.
+- Run all Node tests with `node scripts/run_node_tests.cjs`; a browser test of `index.html` or `arms-hero.html` serves it through `scripts/browser_test_page.py`. Python browser tests in the cloud: a venv with `playwright==<the Node version>`; `test_entry_preview.py` needs `build_entry_preview.py` first. Tests that measure real time fail when the machine is busy: run them alone before calling them broken.
+- `lib_engine_load.cjs` resolves sources from the current folder: to measure another worktree, run node **from inside it**. Measure balance with `outfit: 0`, otherwise the heroes are undressed.
+- A new zone or dungeon without sound fails `scripts/test_battle_sound_tables.cjs`; the order is PLAN rule 12. A new interface icon goes to `UI_ICON` (`script-06/100`), a new effect name to the list in `script-06/230`, a new ability needs a recipe in `SKILL_FX`.
+
+### Next
+
+1. Bugs from the owner's play — first.
+   - **The PR of health and mana outside battle**: open and merge only on the owner's word.
+   - Smoothness of the battle (owner 2026-12-25: «чтобы не дергалось и плавно было»): #231 is live; next, measure the places of the tokens less often (`getBoundingClientRect` took about 1 s of 6 on a desktop at x8), a separate PR with the frame rates before and after.
+2. After the new Deadmines (live, #224 and #230), measure the dungeons again (`sim_zone_balance.cjs`).
+3. **The Deadmines again** is live: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): merged as #230. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](../evidence/deadmines-2026-12-25/README.md)).
+4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
+5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](../stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
+
+### Open owner questions
+
+- The rogue and the cat stay behind the enemy while they strike from there: keep?
+- The «rest» of Classic (double kill experience after an inn): make it?
+2. Teleport: Stormwind needs a Rune of Teleportation (17031) in Classic — skip or charge?
+3. Redridge and Westfall harder after the Classic skills (ESK2 a, д) — accept as Classic or look in balance (item 6).
+4. Since the fallen come back with 50%, the second rest (mage's water, food) adds almost nothing in the runs (evidence, last section): keep as is?
+5. Still open: PLAN Х24, Х25.
+
 ## 2026-12-25 (before the calmer battle screen)
 
 ### State (2026-12-25)
