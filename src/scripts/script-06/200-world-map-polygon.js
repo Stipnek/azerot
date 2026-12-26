@@ -75,14 +75,14 @@
     window.addEventListener('resize', function () { if (!$('wmsheet').hidden) wmApply(); });
   })();
   /* Дорога через земли, которых в игре ещё нет (LINKS.way): герой идёт по карте мира с той же скоростью, что и по карте зоны.
-     Полёт (308) — тот же путь: speed — во сколько раз быстрее ходьбы, icon — значок у героя. */
+     Полёт (308) — тот же путь: speed — во сколько раз быстрее ходьбы, icon — значок у героя, link.len — ярды от старта у каждой точки way. */
   function walkContinent(leg, done) {
     if (S.trip && S.trip.skip) { done(); return; }
     const way = leg.back ? leg.link.way.slice().reverse() : leg.link.way, xs = way.map(function (p) { return p[0]; }), ys = way.map(function (p) { return p[1]; });
     wmOpen(); $('wmsheet').classList.add('walking');
-    const vp = $('wm-vp'), me = $('wm-me'), len = [0];
+    const vp = $('wm-vp'), me = $('wm-me'), len = leg.link.len || [0];
     if (leg.icon) { me.querySelectorAll('.me-form').forEach(function (el) { el.remove(); }); me.insertAdjacentHTML('beforeend', '<span class="me-flight">' + leg.icon + '</span>'); }
-    for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], (way[i][1] - way[i - 1][1]) * 2));
+    if (!leg.link.len) for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], (way[i][1] - way[i - 1][1]) * 2));
     const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     wmFocus(Math.max(1, Math.min(4, 70 / (x1 - x0 + 1), vp.clientHeight / vp.clientWidth * 35 / (y1 - y0 + 1))), [(x0 + x1) / 2, (y0 + y1) / 2]);
     $('wm-map').insertAdjacentHTML('beforeend', '<svg class="wm-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + way.join(' ') + '"/></svg>');

@@ -25,6 +25,22 @@ ok('a change of gryphons adds the prices up; only through known points', () => {
   same(F.route(paths, know('dun_ironforge', 'lm_thelsamar'), 'ew_stormwind', 'lm_thelsamar'), { stops: ['ew_stormwind', 'dun_ironforge', 'lm_thelsamar'], yards: 6215, cost: 160 });
   assert.equal(F.route(paths, know('lm_thelsamar'), 'ew_stormwind', 'lm_thelsamar'), null); assert.equal(F.route(paths, all, 'sentinel', 'sentinel'), null); assert.equal(F.route(paths, {}, 'sentinel', 'ew_stormwind'), null);
 });
+ok('the gryphon flies the points of TaxiPathNode, at 32 yards a second along the curve', () => {
+  const CURVES = json('scripts/data/classic-flight-curves.json'), id = (a, b) => Object.values(CURVES).find(c => c.flight && c.flight.join() === [MAP.points[a].node, MAP.points[b].node].join());
+  for (const [a, b, straight] of paths) {
+    const c = F.curve(B.flightPaths, [a, b]), src = id(a, b).points, end = c.way.length - 1, flown = src.slice(1).reduce((s, p, i) => s + Math.hypot(...p.map((v, k) => v - src[i][k])), 0);
+    assert.equal(c.way.length, src.length, a + b); assert.ok(Math.abs(c.len[end] - flown) <= 1 && flown > straight - 15, a + b + ' length'); assert.ok(c.len.every((v, i) => !i || v >= c.len[i - 1]));
+    for (const [at, p] of [[points[a].at, c.way[0]], [points[b].at, c.way[end]]]) assert.ok(Math.hypot(at[0] - p[0], at[1] - p[1]) < 0.15, a + b + ' starts and ends at the masters');
+  }
+  assert.equal(F.curve(B.flightPaths, ['ew_stormwind', 'dun_ironforge']).len.at(-1), 7748);
+});
+ok('with a change the gryphon does not land: it leaves and joins at the points of taxi_path_transitions', () => {
+  const at = (a, b) => paths.find(p => p[0] === a && p[1] === b)[4], cut = (a, i, j) => JSON.parse(JSON.stringify(a.slice(i, j).map(p => [p[0], p[1]])));
+  const a = at('sentinel', 'ew_stormwind'), b = at('ew_stormwind', 'dun_ironforge'), c = F.curve(B.flightPaths, ['sentinel', 'ew_stormwind', 'dun_ironforge']);
+  same(c.way, cut(a, 0, 25).concat(cut(b, 5))); assert.ok(c.len.at(-1) < a.at(-1)[2] + b.at(-1)[2]); assert.ok(c.len[25] - c.len[24] < 400, 'no jump: ' + (c.len[25] - c.len[24]));
+  // no row for this change: the last but one point and the second
+  const d = at('sentinel', 'lakeshire'), e = at('lakeshire', 'dw_town'); same(F.curve(B.flightPaths, ['sentinel', 'lakeshire', 'dw_town']).way, cut(d, 0, -1).concat(cut(e, 1)));
+});
 ok('a flight without a price is not sold', () => { const p = paths.map(r => r[1] === 'lakeshire' ? r.slice(0, 3).concat(null) : r); assert.equal(F.route(p, all, 'ew_stormwind', 'lakeshire'), null); });
 ok('with every point open the changes are those of the Classic client', () => {
   const place = id => Object.keys(MAP.points).find(k => MAP.points[k].node === id), differ = [];

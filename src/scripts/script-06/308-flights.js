@@ -1,6 +1,6 @@
   /* Полёты на грифонах (план 2.3): «Город» → «Полёты» — список известных точек с ценой; нажал — герой с отрядом летит. Правила — src/core/flights.js (B.flights),
      точки и цены Classic — B.flightPaths (scripts/build_flight_paths.py). hero.flights = { место: 1 } — известные точки. Полёт показан как дорога через чужие
-     земли (walkContinent, 200) со скоростью грифона. Деньги и новое место — одной записью при посадке: закрыл игру в пути — герой с деньгами там, откуда улетал. */
+     земли (walkContinent, 200) со скоростью грифона, по изгибам Classic (B.flights.curve). Деньги и новое место — одной записью при посадке: закрыл игру в пути — герой с деньгами там, откуда улетал. */
   function cleanFlights(known) { return known && typeof known === 'object' && !Array.isArray(known) ? B.flights.clean(known, B.flightPaths.points) : undefined; }
   /* Известные точки. Поля ещё нет (новый герой, старое сохранение): столица своей расы и места, где герой точно был, — открытые места,
      дом камня возвращения, взятые и сданные там задания. */
@@ -70,8 +70,8 @@
       crossZone(to, function () { renderHead(); mapZoomStep(0); zoneIntro(PLACES[to].z); });
     };
     if (skip || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
-    const quiet = flightSound();
-    walkContinent({ speed: B.flights.SPEED, icon: gameIcon('flight'), link: { name: 'Летим: ' + hearthName(to), yards: r.yards, way: r.stops.map(function (k) { return B.flightPaths.points[k].at; }) } }, function () { quiet(); land(); });
+    const quiet = flightSound(), c = B.flights.curve(B.flightPaths, r.stops);
+    walkContinent({ speed: B.flights.SPEED, icon: gameIcon('flight'), link: { name: 'Летим: ' + hearthName(to), yards: c.len[c.len.length - 1], way: c.way, len: c.len } }, function () { quiet(); land(); });
   }
   $('flightsheet').addEventListener('click', function (ev) {
     if (ev.target.id === 'flightsheet' || ev.target.closest('#flightclose')) { flightClose(); return; }
