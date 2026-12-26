@@ -131,7 +131,17 @@
     const owner = byId(st, p.owner), lv = p.level, d = PETS[p.spec];
     p.pw = Math.min(p.maxPw, p.pw + (p.pwType === 'focus' ? CLASSIC.petFocusPerTurn() * (p.focusMul || 1) : CLASSIC.petManaPerTurn(p.body.stats.spi))); /* focusMul — Звериная дисциплина охотника (228) */
     if (p.debt === undefined) { const lead = p.spec === 'imp' && CLASSIC.petSpellRank('pfireball', lv); p.debt = lead ? Math.max(0, lead.cast - ((p.castCut && p.castCut.pfireball) || 0)) : 0; } /* бес: огненная стрела прилетает в конце каста */
-    let left = CLASSIC.TURN_SECONDS - p.debt, casting = Math.max(0, p.castDebt || 0); p.debt = p.castDebt = 0;
+    /* Оглушение, страх и овца врага: питомец стоит, замах тем временем подходит, канал сорван; кончились посреди хода — действует с этого места, как герой (130). */
+    const T = CLASSIC.TURN_SECONDS, held = stunned(p) ? 1 : stunCover(p);
+    if (held > 0) delete p.channel;
+    if (held >= 1) {
+      p.debt = Math.max(0, p.debt - T); p.castDebt = Math.max(0, (p.castDebt || 0) - T); p.swingIn = Math.max(0, (p.swingIn || 0) - T);
+      const why = p.effects.find(function (f) { return f.kind === 'stun' && (f.fear || f.pacify); }), what = !why ? 'Оглушён' : why.fear ? 'В страхе' : 'Овца';
+      emit(st, { t: 'eskill', src: p.id, id: 'stun', name: what, icon: !why ? '💫' : why.fear ? '😱' : '🐑' }); lostLog(st, p, what.toLowerCase()); return;
+    }
+    p.lostWhy = null;
+    if (held > 0) p.swingIn = Math.max(p.swingIn || 0, held * T);
+    let left = Math.min(T - p.debt, (1 - held) * T), casting = Math.max(0, p.castDebt || 0); p.debt = p.castDebt = 0;
     const settle = function () { p.debt = Math.max(0, -left); p.castDebt = Math.max(0, casting - CLASSIC.TURN_SECONDS); };
     const rankOf = function (s) { return p.skills.indexOf(s) !== -1 && !p.cd[s] ? CLASSIC.petSpellRank(s, lv) : null; };
     /* Таланты чернокнижника на демона (229, warlockClassicSetup): skillMul — сила умения, castCut и cdCut — секунды каста и перезарядки. */
