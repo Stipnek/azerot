@@ -20,14 +20,13 @@
     }
     return auctionStock;
   }
-  function auctionSave() { vendorSavePending = save() !== true; renderHead(); }
   /* Досчитать торги до этой минуты и отдать герою его вещи и деньги. Возвращает новые итоги. */
   function auctionSettle() {
     const h = S.hero, shop = auctionShop(), fresh = !h.auction;
     if (fresh) h.auction = B.auction.start(Math.floor(Math.random() * 2147483648), Date.now(), shop);
     const news = B.auction.pass(h.auction, Date.now(), shop);
     news.forEach(function (e) { S.money += e.money; if (e.kind === 'won' || e.kind === 'back') addInventoryItem(h, e.id, e.n); });
-    if (fresh || news.length) auctionSave();
+    if (fresh || news.length) tradeSave();
     return news;
   }
   const AUCTION_NEWS = { won: 'Куплено', outbid: 'Перебили', sold: 'Продано', back: 'Не продано' };
@@ -58,13 +57,11 @@
     if (f.wear && (itemRed(hero, item) || item.consumable && consumableWhy(item))) return false;
     return !f.better || vendorBetter(hero, item);
   }
-  /* Что герой может выставить: вещи аукциона из сумки — без персональных (020, hero.bound), стоящих в ячейках и нужных заданию. */
-  function auctionFree(hero, item) { return inventoryCount(hero.items, item.id) - (gearBinds(item) ? boundCount(hero, item) : gearWornKeys(hero, item).length); }
+  /* Что герой может выставить: то, что можно отдать (tradeBag, 020), если этим торгует аукцион. */
   function auctionBag(hero) {
     const goods = new Set(B.auctionGoods.gear.concat(B.auctionGoods.use));
-    return gearItems.filter(function (i) { return goods.has(i.baseId || i.id) && i.price > 0 && !itemKept(hero, i) && auctionFree(hero, i) > 0; });
+    return tradeBag(hero).filter(function (i) { return goods.has(i.baseId || i.id) && i.price > 0; });
   }
-  function auctionPart(hero, item) { return Math.min(auctionFree(hero, item), item.stack || 1); }
   function auctionRows(hero) {
     const a = hero.auction, now = Date.now(), left = function (l) { return AUCTION_TIME[B.auction.time(l.end, now)]; };
     const lot = function (l) { return { key: 'lot:' + l.no, item: auctionItem(l.id), n: l.n, note: l.who === 2 ? 'Ваша ставка' : l.was ? 'Перебили' : left(l), cls: l.who === 2 ? 'g' : l.was ? 'r' : '', left: left(l), bid: l.bid || l.first, buy: l.buy, lot: l }; };
@@ -72,7 +69,7 @@
     if (auctionTab === 'lots') return [['', a.lots.filter(function (l) { return auctionShown(hero, auctionItem(l.id)); }).sort(AUCTION_SORT[auctionFilter.sort][1]).map(lot)]];
     if (auctionTab === 'bids') return [['', a.lots.filter(function (l) { return l.who === 2 || l.was; }).map(lot)], ['Итоги', ended(['won'])]];
     return [['На торгах', a.sales.map(function (l) { return { key: 'sale:' + l.no, item: auctionItem(l.id), n: l.n, note: left(l), buy: l.pay, sale: l }; })],
-      ['В сумке', auctionBag(hero).map(function (i) { const n = auctionPart(hero, i); return { key: 'bag:' + i.id, item: i, n: n, note: '', buy: B.auction.pay(i, n, auctionAsk), bag: i }; })], ['Итоги', ended(['sold', 'back'])]];
+      ['В сумке', auctionBag(hero).map(function (i) { const n = tradePart(hero, i); return { key: 'bag:' + i.id, item: i, n: n, note: '', buy: B.auction.pay(i, n, auctionAsk), bag: i }; })], ['Итоги', ended(['sold', 'back'])]];
   }
   function auctionRowHtml(hero, row) {
     const i = row.item, need = i.requiredLevel || 1, mark = row.mark = gearMark(hero, i), high = need > hLevel('me');
@@ -119,9 +116,9 @@
     if ((act === 'bid' || act === 'buy') && (!lot || sum !== (act === 'bid' ? B.auction.next(lot) : B.auction.buyCost(lot)))) { auctionDraw(news.length ? auctionLine(news[news.length - 1]) : lot ? 'Новая цена' : 'Лот ушёл'); return; }
     if (act === 'bid') { const cost = B.auction.bid(a, no, S.money); if (!cost) return; S.money -= cost; }
     else if (act === 'buy') { const got = B.auction.buy(a, no, S.money); if (!got) return; S.money -= got.cost; addInventoryItem(hero, got.id, got.n); auctionGot = { item: auctionItem(got.id), count: got.n }; say = AUCTION_NEWS.won; }
-    else if (act === 'sell') { const item = auctionBag(hero).find(function (i) { return i.id === no; }); if (!item) { auctionDraw(); return; } const n = auctionPart(hero, item); const dep = B.auction.deposit(item, n); if (S.money < dep) { auctionDraw(); return; } takeInventoryItem(hero, item.id, n); S.money -= dep; B.auction.sell(a, item.id, n, auctionShop(), auctionAsk); }
+    else if (act === 'sell') { const item = auctionBag(hero).find(function (i) { return i.id === no; }); if (!item) { auctionDraw(); return; } const n = tradePart(hero, item); const dep = B.auction.deposit(item, n); if (S.money < dep) { auctionDraw(); return; } takeInventoryItem(hero, item.id, n); S.money -= dep; B.auction.sell(a, item.id, n, auctionShop(), auctionAsk); }
     else { const l = B.auction.withdraw(a, no); if (l) addInventoryItem(hero, l.id, l.n); }
-    auctionSave(); auctionDraw(say);
+    tradeSave(); auctionDraw(say);
     if (auctionGot) auctionDialog.querySelector('.auction-list').scrollTop = 0;
   }
   function auctionWindow() {
@@ -147,22 +144,9 @@
     matchMedia('(min-width: 700px)').addEventListener('change', function () { if (d.open) auctionDraw(); });
     return d;
   }
-  function auctionHere() { return !!PLACES[S.hero.at] && !!PLACES[S.hero.at].auctioneer; }
-  /* Столица, до которой меньше границ (как ближайший укротитель в 308). */
-  function auctionNear() { return auctionTowns().map(function (k) { return { k: k, legs: worldRoute(k).length }; }).sort(function (a, b) { return a.legs - b.legs; })[0].k; }
-  /* Не в столице — сначала дойти до ближайшей обычной дорогой. */
-  function auctionOpen() {
-    if (!S.hero || S.trip || !elwynnGatherFree()) return;
-    if (!auctionHere()) { const to = auctionNear(); if (S.tab !== 'map') showWorld('map'); S.rare = null; travel(to, function () { if (auctionHere()) auctionOpen(); }, hearthName(to)); return; }
+  function auctionOpen() { townOpen('Аукцион', auctionShow); }
+  function auctionShow() {
     const news = auctionSettle(); auctionDialog = auctionDialog || auctionWindow(); auctionDialog.setAttribute('aria-label', 'Аукцион: ' + PLACES[S.hero.at].auctioneer);
     auctionPick = ''; auctionGot = null; if (!auctionDialog.open) auctionDialog.showModal();
     auctionDraw(news.map(auctionLine).pop());
   }
-  /* «Город»: не в столице кнопка называет ближайшую и ведёт туда. */
-  document.addEventListener('click', function (ev) {
-    if (!S.hero || !ev.target.closest('#az-services-toggle')) return;
-    document.querySelectorAll('#az-services-menu .az-svc-action').forEach(function (b) {
-      if (b.querySelector('strong').textContent !== 'Аукцион') return;
-      const here = auctionHere(); b.classList.toggle('az-svc-far', !here); if (!here) b.querySelector('.az-svc-disabled').textContent = hearthName(auctionNear());
-    });
-  }, true);

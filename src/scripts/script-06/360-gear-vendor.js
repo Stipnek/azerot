@@ -193,7 +193,7 @@
   function lootTap(ev){
     const b=ev.target.closest&&ev.target.closest('[data-loot-open],[data-loot-wear]');
     if(!b){const t=ev.target.closest&&ev.target.closest('#gtoast');if(t&&t.querySelector('[data-loot]'))toastHide();return;} /* касание мимо вещи убирает уведомление: под ним карта */
-    const id=+b.closest('[data-loot]').dataset.loot,item=gearItems.find(i=>i.id===id),toast=!!b.closest('#gtoast'),host=b.closest('#gtoast,#result,#auction');if(!item||!host)return;
+    const id=+b.closest('[data-loot]').dataset.loot,item=gearItems.find(i=>i.id===id),toast=!!b.closest('#gtoast'),host=b.closest('#gtoast,#result,#auction,#mail');if(!item||!host)return;
     if(gearClosed()){tvToast('Герой в пути');return;}
     if(b.hasAttribute('data-loot-open')){if(toast)toastHide();if(!dmOpenGear(item))window.AzerotEquipmentWindow.open(null,item);return;}
     lootRefresh(id,lootWear(item));host.querySelector('[data-loot="'+id+'"] [data-loot-open]')?.focus({preventScroll:true});
@@ -250,6 +250,8 @@
     S.money -= price; wallet.st += quantity;
     return finishVendorPurchase();
   }
+  /* Сделка аукциона и почты (365, 366): одна запись; не вышла — следующая сделка ждёт, пока retryVendorSave не запишет эту. */
+  function tradeSave() { vendorSavePending = save() !== true; renderHead(); }
   function retryVendorSave() {
     if (!vendorSavePending) return true;
     let persisted = false;
