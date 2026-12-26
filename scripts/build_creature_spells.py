@@ -515,6 +515,9 @@ def typed_effects(sid, d, snap):
                 if len(hits) != 1 or len(tr['effects']) != 1:
                     raise SystemExit(f'spell {sid}: periodic trigger of {e["trigger"]} that does more than damage')
                 h = hits[0]
+                if h['targets'] == AREA_AROUND_CASTER:  # Fire Shield: burns those around its bearer, not the bearer
+                    out.append({'type': 'pulse', 'spell': e['trigger'], 'every': e['period'] / 1000, 'secs': secs})
+                    continue
                 x.update(bp=h['bp'], die=h['die'], perLevel=h['perLevel'], levels=tr['levels'], period=e['period'] / 1000)
             elif kind in ('dot', 'hot'):
                 x.update(pts, period=e['period'] / 1000)

@@ -32,8 +32,7 @@ ok('skills under their Russian client names, every one with its picture; what th
   const D = B.enemySkills.DATA, own = read('src/generated/rare-enemies.json').skills, name = k => own.enemies[k].skills.filter(s => s.spell).map(s => D.spells[s.spell].nameRu);
   for (const [id, s] of Object.entries(own.spells)) { assert.match(s.nameRu, /^[А-ЯЁ]/, id); assert.ok(fs.existsSync(__dirname + '/../src/assets/icons/' + s.icon + '.jpg'), id + ' ' + s.icon); }
   assert.ok(name('rare_muad').includes('Шок')); assert.ok(name('rare_naraxis').includes('Паутина Нараксиса')); assert.ok(name('rare_ressan').includes('Грохот')); assert.ok(name('rare_leechwidow').includes('Яд смертоносной пиявки'));
-  // Fire Shield III would burn its own bearer: held back until the engine is right (heldBack of classic-rare-enemies.json)
-  for (const k of KEYS) assert.ok(own.enemies[k].skills.every(s => !MAP.heldBack[s.spell]), k);
+  assert.deepEqual(KEYS.filter(k => own.enemies[k].skills.some(s => s.spell === 2601)).length, 2, 'Fire Shield III: Lo\'Grosh and the second bearer');
 });
 ok('Muad really casts Shock; damage ends Sleep and Crystal Flash (auraInterruptFlags), not the spells without that flag', () => {
   const D = B.enemySkills.DATA, wakes = id => D.spells[id].effects.find(e => e.type === 'stun').breakOnDamage; assert.equal(wakes(700), true); assert.equal(wakes(5106), true); assert.equal(wakes(6253), false);

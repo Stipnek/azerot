@@ -6,7 +6,7 @@ Writes src/generated/rare-enemies.json (one line, inlined into the engine by scr
   creatures  the record of src/generated/classic-creatures.json (body: vmangos)
   skills     {enemies, spells} as in src/generated/classic-creature-spells.json; only the spells that file lacks
   loot       {creatures, shared, coins} as in src/generated/world-loot.json; only the shared tables that file lacks
-Which creature is which enemy: scripts/data/classic-rare-enemies.json (by hand; heldBack: spells the engine would play wrong). A rare creature on the map of a zone that is neither there nor
+Which creature is which enemy: scripts/data/classic-rare-enemies.json (by hand). A rare creature on the map of a zone that is neither there nor
 in its list «left» stops the build. The items go to quest-data.json (scripts/build_quest_data.py, run it after this one).
 
 Snapshot scripts/data/vmangos-rare-enemies.json: the VMaNGOS database (dump, migrations and rules of scripts/build_creature_spells.py; how to load it:
@@ -232,7 +232,7 @@ def skills(mapping, snap, left):
     for key, row, _ in rares(mapping):
         c = snap['behaviour'][str(row['entry'])]
         own, flee = own_skills(row['entry'], c, left)
-        why = {s['spell']: mapping['heldBack'].get(str(s['spell'])) or unplayable(s['spell'], spells) for s in own if 'spell' in s}
+        why = {s['spell']: unplayable(s['spell'], spells) for s in own if 'spell' in s}
         left += [(row['entry'], f'умение {sid} {w}') for sid, w in why.items() if w]
         own = [s for s in own if not why.get(s.get('spell')) and ai.plays(s, spells)]
         enemies[key] = dict({'entry': row['entry'], 'skills': own, 'flee': flee}, **{k: True for k in ('offhand', 'weapon') if c.get(k)})

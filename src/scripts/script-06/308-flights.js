@@ -49,6 +49,18 @@
     travel(from, function () { flightLearn(from); flightTake(from, to, !!(trip && trip.skip)); }, flightMaster(from));
     trip = S.trip;
   }
+  /* Крылья грифона в полёте: взмахи и парение звучат в те мс, что записаны в анимации его полёта в клиенте (mounts, 175). Возвращает остановку. */
+  function flightSound() {
+    const fly = SPELL_SOUND.mounts.gryphon.fly, all = fly.reduce(function (a, x) { return a + x.frequency; }, 0);
+    let x, left = 0, timers = [], voice = null;
+    const next = function () {
+      if (left < 1) { let r = Math.random() * all; x = fly.find(function (y) { r -= y.frequency; return r < 0; }) || fly[0]; left = x.repeat[0] + Math.floor(Math.random() * (x.repeat[1] - x.repeat[0] + 1)); }
+      left--; timers = [setTimeout(next, x.ms)];
+      ['flap', 'glide'].forEach(function (e) { (x[e] || []).forEach(function (ms) { timers.push(setTimeout(function () { voice = spellSound('mount:gryphon', e, 5) || voice; }, ms)); }); });
+    };
+    next();
+    return function () { timers.forEach(clearTimeout); soundStop(voice, 0.4); };
+  }
   function flightTake(from, to, skip) {
     const r = B.flights.route(B.flightPaths.paths, flightKnown(), from, to);
     if (!r || r.cost > S.money) { renderMap(); tvToast(r ? 'На полёт не хватает денег.' : 'Туда отсюда не долететь.'); return; }
@@ -58,7 +70,8 @@
       crossZone(to, function () { renderHead(); mapZoomStep(0); zoneIntro(PLACES[to].z); });
     };
     if (skip || matchMedia('(prefers-reduced-motion: reduce)').matches) { land(); return; }
-    walkContinent({ speed: B.flights.SPEED, icon: gameIcon('flight'), link: { name: 'Летим: ' + hearthName(to), yards: r.yards, way: r.stops.map(function (k) { return B.flightPaths.points[k].at; }) } }, land);
+    const quiet = flightSound();
+    walkContinent({ speed: B.flights.SPEED, icon: gameIcon('flight'), link: { name: 'Летим: ' + hearthName(to), yards: r.yards, way: r.stops.map(function (k) { return B.flightPaths.points[k].at; }) } }, function () { quiet(); land(); });
   }
   $('flightsheet').addEventListener('click', function (ev) {
     if (ev.target.id === 'flightsheet' || ev.target.closest('#flightclose')) { flightClose(); return; }

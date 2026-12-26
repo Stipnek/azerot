@@ -385,7 +385,7 @@ function createSpellFx(unit) {
     if (has('stun')) return { cast: pal, hit: pal, state: [['stun', 1.6]], tone: pal };
     if (sp.cast > 0 && far >= 30 && (has('damage') || has('leech')) && S !== 'holy') return { fire: SKILL_FX.fireball, frost: SKILL_FX.frostbolt, shadow: SKILL_FX.shadowbolt, arcane: SKILL_FX.arcshot }[S] || { cast: 'moon', missile: 'moon', size: 10, dur: .3, hit: 'moon', tone: 'moon' }; /* природа — молния */
     if (far >= 10 && has('weapon')) return arrow(pal);
-    if (has('absorb') || has('armorFlat')) return shell(S);
+    if (has('absorb') || has('armorFlat') || has('pulse')) return shell(S);
     if (has('damage') || has('leech') || has('manaBurn') || has('weapon')) return blast(pal === 'poison' ? 'poison' : S);
     if (has('dot') || has('takenFlat') || has('stat') || has('castSpeed') || far > 0) return pal === 'poison' ? { cast: 'poison', hit: 'poison', state: [['venom', 2]], tone: 'poison' } : curse(S === 'nature' ? 'nature' : S);
     return rage(S);

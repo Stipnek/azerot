@@ -8,7 +8,9 @@ World of Warcraft sounds are copyright Blizzard Entertainment, Inc. No licence i
 
 `quest-accept.ogg` is the World of Warcraft «iQuestActivate» sound (quest accepted), supplied by the project owner on 2026-12-05, bytes unchanged (4.0 s). `quest-accept.mp3` is the same sound converted with ffmpeg (libmp3lame, 64 kbit/s) as a fallback for browsers without Ogg Vorbis. `quest-complete.mp3` is the World of Warcraft «Quest Complete» sound (quest turned in), supplied by the owner on 2026-12-05 as an MP3, bytes unchanged (8.6 s; MP3 plays in every browser, so no Ogg copy). `scripts/build_quest_sound.py` inlines them into the game.
 
-`spells/<FileDataID>.ogg` (199 files) are World of Warcraft client sounds downloaded on 2026-12-23 from wow.zamimg.com/sound-ids, bytes unchanged, for the abilities and creature spells of the game (owner 2026-12-23: «собери звуки для эффектов»). Which sound belongs to which spell comes from the Classic client tables: `scripts/build_classic_spell_sounds.py`, `scripts/data/classic-spell-sounds.json`. Played in the battle by `script-06/175-skill-sound.js`, inlined by `scripts/core_sources.py`.
+`spells/<FileDataID>.ogg` (215 files) are World of Warcraft client sounds downloaded on 2026-12-23 from wow.zamimg.com/sound-ids, bytes unchanged, for the abilities and creature spells of the game (owner 2026-12-23: «собери звуки для эффектов»). Which sound belongs to which spell comes from the Classic client tables: `scripts/build_classic_spell_sounds.py`, `scripts/data/classic-spell-sounds.json`. Played in the battle by `script-06/175-skill-sound.js`, inlined by `scripts/core_sources.py`.
+
+`spells/568224.ogg` (the hearthstone's arrival) and `spells/564171.ogg`, `564172.ogg`, `564175.ogg`, `564176.ogg` (the wings of the gryphon) were downloaded on 2026-12-26 from the same place, bytes unchanged.
 
 `music/53519.mp3` (GhostMusic03, the spirit's run) was downloaded on 2026-12-26 from the same place, bytes unchanged.
 

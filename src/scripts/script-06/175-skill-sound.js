@@ -4,16 +4,17 @@
      земля и дождь, aura — если у попадания своего звука нет. Идут на шину эффектов (громкость эффектов, музыку не трогают).
      Владелец 2026-12-09: на x4 и x8 звуков нет — у 3–5 героев и мобов будет «галдёж». Разом — не больше SOUND_MAX. */
   const SPELL_SOUND = __AZEROT_DATA_SPELL_SOUND__;
-  const SOUND_GAIN = { precast: 0.3, cast: 0.45, missile: 0.25, impact: 0.5, channel: 0.35, area: 0.35, aura: 0.3 }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400;
+  const SOUND_GAIN = { precast: 0.3, cast: 0.45, missile: 0.25, impact: 0.5, channel: 0.35, area: 0.35, aura: 0.3, flap: 0.3, glide: 0.6 }, SOUND_MAX = 5, SOUND_SEC = 3.5, SOUND_LATE = 400;
   /* Удары без умения (владелец 2026-12-23: «найди звуки автоатак… они зависят от оружия»): scripts/data/classic-battle-sounds.json — взмах, попадание
      по материалу цели и крит, блок щитом, парирование — и оружие врагов, classic-creature-weapons.json. Ключ звука: 'blow:<оружие>' вблизи,
      'shot:bow', 'shot:gun', 'shot:wand:<школа>' издали. Своего звука у арбалета и метательного в клиенте нет — лук. */
   const BATTLE_SOUND = __AZEROT_DATA_BATTLE_SOUND__;
   const BLOW_GAIN = { swing: 0.32, fire: 0.36, load: 0.18, impact: 0.36, block: 0.36, parry: 0.36 };
+  const MAP_SOUND = /^(mount:|item:6948$)/; /* грифон (308) и камень возвращения (189): звучат на карте, скорость боя их не глушит */
   const blowHand = {};
   const soundBufs = {}, soundHeld = {};
   let soundVoices = [];
-  function soundOn() { return S.sound !== false && !document.hidden && speed < 4 && !!(window.AzerothAudio && window.AzerothAudio.effectsOutput) && !!(window.AudioContext || window.webkitAudioContext); }
+  function soundOn(key) { return S.sound !== false && !document.hidden && (speed < 4 || MAP_SOUND.test(key || '')) && !!(window.AzerothAudio && window.AzerothAudio.effectsOutput) && !!(window.AudioContext || window.webkitAudioContext); }
   function isBlow(key) { return /^(blow|shot):/.test(key || ''); }
   function blowTable(key) { const k = key.split(':'); return k[0] === 'blow' ? BATTLE_SOUND.weapons[k[1]] : k[1] === 'wand' ? { fire: BATTLE_SOUND.shots.wand[k[2]] || BATTLE_SOUND.shots.wand.arcane } : BATTLE_SOUND.shots[k[1]]; }
   /* Оружие врага из данных Classic; steps — чем он бьёт после смены оружия (Мистер Смайт: сабля, два топора, молот), foe.step — шаг боя (165). */
@@ -38,7 +39,7 @@
     if (!u || u.side !== 'hero' || u.pet || (u.classic && u.classic.form)) return 'flesh';
     return u.cls === 'warrior' || u.cls === 'paladin' ? (u.level >= 40 ? 'plate' : 'chain') : u.cls === 'hunter' && u.level >= 40 ? 'chain' : 'flesh';
   }
-  function soundEvents(key) { if (isBlow(key)) return blowTable(key); const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
+  function soundEvents(key) { if (isBlow(key)) return blowTable(key); if (/^mount:/.test(key || '')) return SPELL_SOUND.mounts[key.slice(6)].sounds; const n = /^foe:(\d+)$/.exec(key || ''); return n ? SPELL_SOUND.creatures[n[1]] : /^item:/.test(key) ? (SPELL_SOUND.items[key.slice(5)] || {}).sounds : (SPELL_SOUND.skills[key] || {}).sounds; }
   function soundFile(id) { return SPELL_SOUND.files[id] || BATTLE_SOUND.files[id]; }
   function soundBuf(ctx, id) {
     if (!soundBufs[id]) {
@@ -53,7 +54,7 @@
   }
   /* Один звук события. sec — сколько ему звучать: дальше затихает. Опоздавший к своему моменту (файл ещё качался) не играет. */
   function spellSound(key, event, sec) {
-    const list = soundOn() && (soundEvents(key) || {})[event]; if (!list) return null;
+    const list = soundOn(key) && (soundEvents(key) || {})[event]; if (!list) return null;
     const blow = isBlow(key); if (blow && soundVoices.length >= SOUND_MAX - 1) return null; /* белый удар не перебивает умения */
     if (soundVoices.length >= SOUND_MAX) { if (event === 'missile' || event === 'aura' || event === 'area') return null; soundStop(soundVoices[0], 0.15); }
     try {
@@ -61,7 +62,7 @@
       const ctx = actx, v = { ctx: ctx, off: false }, asked = performance.now(); soundVoices.push(v);
       soundBuf(ctx, list[Math.floor(Math.random() * list.length)]).then(function (buf) {
         if (v.off) return; if (performance.now() - asked > (event === 'precast' || event === 'channel' ? 1500 : SOUND_LATE)) { soundStop(v, 0); return; }
-        v.gain = ctx.createGain(); v.gain.gain.value = blow ? BLOW_GAIN[event] || (/^block/.test(event) ? BLOW_GAIN.block : /^parry/.test(event) ? BLOW_GAIN.parry : /^swing/.test(event) ? BLOW_GAIN.swing : BLOW_GAIN.impact) : SOUND_GAIN[event]; v.src = ctx.createBufferSource(); v.src.buffer = buf; v.src.connect(v.gain); v.gain.connect(window.AzerothAudio.effectsOutput(ctx));
+        v.gain = ctx.createGain(); v.gain.gain.value = blow ? BLOW_GAIN[event] || (/^block/.test(event) ? BLOW_GAIN.block : /^parry/.test(event) ? BLOW_GAIN.parry : /^swing/.test(event) ? BLOW_GAIN.swing : BLOW_GAIN.impact) : SOUND_GAIN[event]; v.src = ctx.createBufferSource(); v.src.buffer = buf; v.src.loop = event === 'precast' && MAP_SOUND.test(key); /* чтение камня дольше своего звука */ v.src.connect(v.gain); v.gain.connect(window.AzerothAudio.effectsOutput(ctx));
         v.src.onended = function () { v.off = true; soundVoices = soundVoices.filter(function (x) { return x !== v; }); }; v.src.start();
       }, function () { soundStop(v, 0); });
       setTimeout(function () { soundStop(v, 0.4); }, (sec || SOUND_SEC) * 1000);
