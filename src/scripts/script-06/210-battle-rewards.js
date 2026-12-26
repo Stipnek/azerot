@@ -169,6 +169,7 @@
     const battleCoins = creditBattleCoins(st, dungeonRoom);
     const worldDrop = creditWorldDrop(st);
     const stoneDrop = creditStoneDrop(st);
+    rareWon(st);
     const aliveN = st.heroes.filter(function (h) { return h.hp > 0; }).length;
     const tip = win ? null : defeatTip(st);
     const qDone = !S.amb && (!run || run.state === 'cleared') && qState(S.enc) === 1 && (st.questK ? questFinishKills(st) : win && recordQuestVictory(S.enc,st)); /* owner 2026-12-05: убийства засчитаны и при поражении */

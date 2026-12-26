@@ -431,7 +431,8 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .qn .mk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: #2b2216; border: 2px solid #ffd75e; color: #ffd75e; text-shadow: none; }
 .qn .mk { border-color: #ff9a1f; color: #ff9a1f; }
 .qn.lock { opacity: .7; } .qn .nmx { pointer-events: none; display: none; position: absolute; top: calc(100% - 1px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 132px; background: #000b; border-radius: 4px; padding: 1px 5px; } .qn.lft .nmx { transform: translateX(-12px); text-align: left; } .qn.rgt .nmx { left: auto; right: 50%; transform: translateX(12px); text-align: right; } .qn[aria-pressed="true"] { z-index: 3; } .qn[aria-pressed="true"] .nmx { display: block; } .qn.lock .mk { border-color: #999; color: #bbb; font-size: 14px; }
-.qn.taken .mk { border-color: #bbb; color: #ddd; }
+.qn.taken .mk, .qn.rare .mk { border-color: #bbb; color: #ddd; }
+.qn.rare .mk { position: relative; } /* портрет редкого врага (.az-crw) — в самом круге */
 .qn.turned .mk { border-color: #9fd27a; color: #9fd27a; }
 .qn[aria-pressed="true"] .mk { box-shadow: 0 0 0 3px #fff9; transform: scale(1.12); }
 .me { position: absolute; transform: translate(calc(-50% - 20px), calc(-50% + 14px)); transition: transform .2s; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; line-height: 1; background: #f3e9d0; border: 2px solid var(--cc, #ffd75e); box-shadow: 0 0 0 2px #000a, 0 2px 6px #000a; z-index: 4; pointer-events: none; }

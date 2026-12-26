@@ -198,14 +198,14 @@
     syncLevel(); save();
     if (xp) tvToast('Открыто: ' + esc(p.name) + '<br>+' + xp + ' опыта');
   }
-  /* Кружок мейна идёт по дорогам к месту pl. stopFrac > 0: остановиться на этой доле пути (засада). Пропустить путь — только кнопкой
+  /* Кружок мейна идёт по дорогам к месту pl; pl — точка { x, y, name }, а не ключ места: напрямик к ней (редкий враг, 307). stopFrac > 0: остановиться на этой доле пути (засада). Пропустить путь — только кнопкой
      «Пропустить» (владелец 2026-12-11: касание карты, чтобы её подвинуть, пропускало путь, и квест начинался раньше, чем герой дошёл). */
   function walkTo(pl, done, stopFrac) {
-    const c = S.hero, pts = routeTo(pl), seg = [];
+    const c = S.hero, open = typeof pl !== 'string', tp = open ? pl : PLACES[pl], at = open ? null : pl, pts = open ? [Object.assign({}, mePos()), { x: pl.x, y: pl.y }] : routeTo(pl), seg = [];
     let total = 0;
     for (let i = 1; i < pts.length; i++) { const d = pdist(pts[i - 1], pts[i]); seg.push(d); total += d; }
     const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); window.AzerothAudio.world(soundPlace()); exploreHere(at); };
-    if (total < 1) { end(pts[pts.length - 1], pl); done(false); return; }
+    if (total < 1) { end(pts[pts.length - 1], at); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
     const hurry = !!(S.trip && S.trip.skip);
     const ms = Math.max(300, goal * 1000 / (WALK_SPEED * walkMul()));
@@ -217,7 +217,7 @@
     }
     const last = cut[cut.length - 1];
     S.qopen = false; S.hub = null; renderMap();
-    const map = $('map'), tp = PLACES[pl];
+    const map = $('map');
     $('mapv').classList.add('walking'); mapFollow = true; mapZoomApply(pts[0].x, pts[0].y);
     map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span>');
     $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name)) + ' <button type="button" class="btn wskip" data-walkskip>Пропустить</button></div>'); /* в окне карты, а не на её слое: камера увозила кнопку за край */
@@ -231,7 +231,7 @@
       if (an) { an.onfinish = null; an.cancel(); }
       if (me) { me.style.left = last.x + '%'; me.style.top = last.y + '%'; me.classList.remove('mw'); }
       $('mapv').classList.remove('walking');
-      end(last, stopFrac ? null : pl); done(!!stopFrac);
+      end(last, stopFrac ? null : at); done(!!stopFrac);
     };
     S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } };
     if (hurry) { fin(); return; }

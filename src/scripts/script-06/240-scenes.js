@@ -5,6 +5,7 @@
      центр сдвигается внутрь, чтобы за краем не было пустоты. */
   const SCENE_ZOOM = 2.4; /* ширина карты — 2,4 ширины сцены (не меньше, чем нужно, чтобы закрыть её по высоте) */
   function scenePlace() {
+    if (S.hero && S.hero.pos && st && B.rares[st.encounter]) return { z: heroZone(), x: S.hero.pos.x, y: S.hero.pos.y }; /* редкий враг стоит не у места (307) */
     const at = S.hero && S.hero.at, p = at && PLACES[at];
     if (p && WORLD_MAP_ART[p.z]) return p;
     const z = heroZone(), entry = ZONES[z] && PLACES[ZONES[z].entry];

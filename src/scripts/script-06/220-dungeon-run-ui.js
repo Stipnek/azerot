@@ -54,11 +54,13 @@
   function dmDetour(){if(!run||run.state!=='between'||run.idx!==run.rooms.length-1)return null;const d=B.DUNGEONS[run.dk],key=run.found.find(k=>!run.rooms.includes(k)&&B.ENCOUNTERS[k]);return key?Object.assign({key},d.detours[key]):null;}
   function dmAddDetour(){const way=dmDetour();if(!way||dungeonGearDialog?.open)return false;clearTimeout(autoTimer);run.dmAutoPaused=true;run.rooms.splice(run.idx,0,way.key);if($('rdetour'))$('rdetour').disabled=true;if($('rnext'))$('rnext').textContent=way.next;if($('rnextname'))$('rnextname').textContent='Дальше: '+way.name;if($('runstat'))$('runstat').textContent=statusLine()+' Следующий бой — '+way.name+'. Дополнительного отдыха нет.';renderRoom();return true;}
   function dmMountControls(){if(!dmCanGear())return;const host=$('result'),put=(id,text,fn)=>{if(host.querySelector('#'+id))return;const b=gearButton(text,fn);b.id=id;(host.querySelector('#rnext')?.parentElement||host.querySelector('.btns')||host).append(b);};put('rgear','Сумка и вещи',()=>dmOpenGear());const way=dmDetour();if(way)put('rdetour',way.button,dmAddDetour);}
-  /* Все вещи комнаты из таблиц движка (один источник) с шансом за победу: сначала группы боссов, потом строки со своим шансом; общие строки двух боссов складываются. */
-  function dmLootList(room){
-    const out=new Map(),add=([id,chance,,most],part)=>{const old=out.get(id),p=part*chance/100;out.set(id,{id,chance:old?1-(1-old.chance)*(1-p):p,count:Math.max(most,old?old.count:0)});};
-    const walk=(table,part,groups)=>{for(const [chance,times,ref] of table.refs||[])if(typeof ref!=='string')for(let n=0;n<times;n++)walk(ref,part*chance/100,groups);for(const row of groups?(table.groups||[]).flat():table.rows||[])add(row,part);};
-    for(const groups of [true,false])for(const boss of B.DUNGEON_LOOT[room]||[])walk(boss.loot,1,groups);
+  /* Все вещи комнаты из таблиц движка (один источник) с шансом за победу. */
+  function dmLootList(room){return tableLootList((B.DUNGEON_LOOT[room]||[]).map(boss=>boss.loot));}
+  /* Вещи таблиц добычи с шансом: сначала группы, потом строки со своим шансом; одинаковые вещи складываются. named — заходить и в именные общие таблицы. */
+  function tableLootList(tables,named){
+    const out=new Map(),add=([id,chance,,most],part)=>{if(!id)return;const old=out.get(id),p=part*chance/100;out.set(id,{id,chance:old?1-(1-old.chance)*(1-p):p,count:Math.max(most,old?old.count:0)});};
+    const walk=(table,part,groups)=>{for(const [chance,times,ref] of table.refs||[]){const next=typeof ref!=='string'?ref:named&&B.WORLD_LOOT.shared[ref];if(next)for(let n=0;n<times;n++)walk(next,part*chance/100,groups);}for(const row of groups?(table.groups||[]).flat():table.rows||[])add(row,part);};
+    for(const groups of [true,false])for(const table of tables)walk(table,1,groups);
     return [...out.values()];
   }
   /* Общая добыча мира с боссов комнаты (именные таблицы WORLD_LOOT.shared — сотни вещей): шанс зелёной и синей вещи вместо списка. */

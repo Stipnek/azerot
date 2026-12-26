@@ -19,7 +19,7 @@ jobs:
           - part: spell-fx
             tests: test_spell_fx_browser test_desktop_layout_browser
           - part: rogue-walk
-            tests: test_rogue_behind_browser test_world_walk_browser test_recovery_browser test_rest_browser test_hearth_browser
+            tests: test_rogue_behind_browser test_world_walk_browser test_recovery_browser test_rest_browser test_hearth_browser test_rare_enemies_browser
           - part: calm-choices
             tests: test_battle_calm_browser test_class_choices_browser test_consumable_slots_browser
           - part: live-dungeons
