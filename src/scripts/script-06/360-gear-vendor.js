@@ -3,7 +3,7 @@
   function azGearSlotIcon(i){return i.iconPath||({feet:'M8 4h11v13l7 4v6H5v-8h3z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z'})[i.slot]||'M5 5h22v22H5z';}
   /* Атака оружием в прогнозе — средний урон автоатаки в секунду по формуле самого боя (classicHit, script-05/120): оружие, сила атаки, левая рука.
      Число «Атака» движка (unit.atk) урона оружия не знает; у заклинателя (null) в прогнозе остаётся оно. */
-  function heroDps(u){return u.classic&&u.type!=='magic'?Math.round(B.classicHit({rnd:()=>.5},u,{auto:true})/B.TURN_SEC*10)/10:null;}
+  function heroDps(u){return u.classic&&u.type!=='magic'?Math.round(unitDps(u)*10)/10:null;}
   function azGearPreview(item,key){const before=kStats('me'),hero=S.hero,previous=hero.gear;try{hero.gear=Object.assign({},previous);const worn=gearWornKeys(hero,item);if(azGearRemoving(hero,item))delete hero.gear[worn[worn.length-1]];else equipGear(hero,item,key||gearDefaultKey(hero,item));return {before,after:kStats('me')};}finally{hero.gear=previous;}}
   /* SLOT-01 (владелец 2026-12-11: «должно быть как в WoW… цвета и всё остальное», как окно торговца): окно персонажа — CharacterFrame 1.12
      (PaperDollFrame.xml: рамка 384×512 из UI-Character-CharacterTab-*, ячейки 37×37 слева x 21 и справа x 305 с шагом 41 от y 74, оружие x 122/164/206,

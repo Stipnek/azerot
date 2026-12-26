@@ -22,7 +22,7 @@ function fixture(key='kobold_camp',options={}){
  qVisible:()=>false,renderHead(){},renderMap(){},renderJournal(){events.journal++;},$:()=>node,moneyHtml:n=>'<span>'+n+'</span>',
  tvToast:(html,duration,acts)=>events.toasts.push({html,duration,acts}),azItemIconHtml:()=>'<svg></svg>'};
  c.window=c;c.matchMedia=()=>({matches:false,addEventListener(){}});
- vm.createContext(c);vm.runInContext(code,c);c.key=key;
+ require('./lib_hero_preview.cjs')(B,c,options.spec);vm.createContext(c);vm.runInContext(code,c);c.key=key;
  return {c,hero,tv,events,turn(){vm.runInContext('turnIn(key)',c);}};
 }
 const D=JSON.parse(JSON.stringify(vm.runInContext('QUEST_DATA',fixture().c)));
