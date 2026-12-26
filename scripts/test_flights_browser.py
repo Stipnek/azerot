@@ -43,7 +43,7 @@ with sync_playwright() as p:
         assert 'через Штормград, Стальгорн' in row('lm_thelsamar').inner_text(); boxes = [row(k).bounding_box() for k in rows()]; assert all(x['height'] >= 44 and x['x'] >= 0 and x['x'] + x['width'] <= pg.viewport_size['width'] for x in boxes), boxes
         assert pg.evaluate("()=>document.querySelector('#flightsheet .qs-in').scrollWidth<=document.querySelector('#flightsheet .qs-in').clientWidth")
         # one tap: the gryphon is on the world map, the money is still here; a page closed in the air loses nothing
-        row('lm_thelsamar').click(); skip.wait_for(); assert 'Летим: Телсамар' in pg.locator('#wm-cap').inner_text() and pg.locator('#wm-me .me-flight').count() == 1; pg.wait_for_timeout(900); pg.screenshot(path=str(OUT / ('flight-%s.png' % name)))
+        row('lm_thelsamar').click(); skip.wait_for(); assert len(pg.locator('.wm-route polyline').get_attribute('points').split()) > 80, 'the curves of the client'; assert 'Летим: Телсамар' in pg.locator('#wm-cap').inner_text() and pg.locator('#wm-me .me-flight').count() == 1; pg.wait_for_timeout(900); pg.screenshot(path=str(OUT / ('flight-%s.png' % name)))
         assert at() == ('westfall', 'sentinel', 1000), at(); login(); assert at() == ('westfall', 'sentinel', 1000)
         # the whole flight: place and money together, the hero stands on the new map, the head shows the money
         window(); row('ew_stormwind').click(); landed('ew_stormwind'); assert at() == ('elwynn', 'ew_stormwind', 890), at(); assert pg.locator('#wmsheet').is_hidden() and pg.locator('#map').get_attribute('data-zone') == 'elwynn'
