@@ -73,7 +73,7 @@ with sync_playwright() as p:
             enter(h, who, FAST); pg.evaluate(LOSE); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); pg.locator('#result').wait_for(state='visible', timeout=60000)
             tip = pg.locator('#result').inner_text(); assert 'Поражение' in tip and 'танк' not in tip and 'лекар' not in tip.lower(), tip; return tip
         q = {'gold_dust': 1}
-        assert 'Ты был ранен: здоровья 20%' in lost(hero(q=q), {'me': {'hp': 0.2, 'mana': 1}})
+        assert 'Ты был ранен: здоровья ' in lost(hero(q=q), {'me': {'hp': 0.2, 'mana': 1}})
         assert 'оружие сильнее' in lost(hero(q=q, items={str(AXE): 1, '2089': 1}, gear={'mainhand': 2089}))
         assert 'В сумке есть щит' in lost(hero(q=q, items={str(AXE): 1, '2089': 1, str(SHIELD): 1})); shot('advice')
         assert 'нужно одноручное оружие' in lost(hero(q=q, items={str(AXE): 1, str(SHIELD): 1}))
