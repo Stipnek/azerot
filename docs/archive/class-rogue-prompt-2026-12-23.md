@@ -22,7 +22,7 @@
 
 ## Как делали другие классы
 
-- Образец: PR #153 (маг: `script-05/226-mage-classic.js`, `src/talents/mage.json`, `test_mage_classic.cjs`) и [evidence мага](stat-01-mage-2026-12-18.md) — тот же набор файлов и разделов. Энергия и приёмы серии сейчас: `script-05/020`, `150` (`rogue_combat`, `rogue_assn`, `rogue_subt`), учебный ИИ `100`.
+- Образец: PR #153 (маг: `script-05/226-mage-classic.js`, `src/talents/mage.json`, `test_mage_classic.cjs`) и [evidence мага](../evidence/stat-01-mage-2026-12-18.md) — тот же набор файлов и разделов. Энергия и приёмы серии сейчас: `script-05/020`, `150` (`rogue_combat`, `rogue_assn`, `rogue_subt`), учебный ИИ `100`.
 - Данные: тренер разбойника уже в `scripts/data/classic-class-trainers.json`, подсказки — `classic-class-spell-tooltips.json` (у восьми первых рангов подсказки нет в этих двух снимках: 53, 5277, 674, 5171, 3127, 8676, 1943, 1856), таланты — `python3 scripts/fetch_class_talents.py rogue`, ранги — `SPELL_CHAINS` в `scripts/build_classic_data.py`.
 - Бой двумя оружиями с 10 уровня, требования к оружию (кинжал для «Удара в спину» и «Засады») — из Classic. Комплекты спутника и эталона героя проверить: нужен ли им кинжал.
 - Кровотечения и яды — с иммунитетами существ, как «Кровопускание»; контроль — по общим правилам (Х26, `heldOff`).

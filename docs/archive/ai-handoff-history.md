@@ -28,7 +28,7 @@
   - A browser test that looks inside a fight takes `?testspeed=4`-`8` (the x4/x8 button multiplies it): at 16-32 a slow CI machine sees the fight already over. To check, throttle the page with CDP `Emulation.setCPUThrottlingRate` 4.
   - No frame rate lock: the owner wants smoothness. A desktop at x8 still had 22% of frames over 34 ms without a video card.
 - What a new session must know:
-  - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](source-map.md).
+  - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](../source-map.md).
   - The dark stone of all windows (`--ui-wall`, `scripts/build_window_stone.py`) is approved by the owner in this tone: do not change it.
   - The game shows 3x copies of the 1.12 textures: `src/assets/ui/sharp`, `src/assets/talents/sharp`, `src/assets/icons/sharp` (portraits only), made by `scripts/sharpen_ui_textures.py` with the tool of the maps. A new texture, enemy or class icon needs its copy: the build stops without it. Slices of `border-image` are 3x the 1.12 numbers.
   - Creation: race, class, then «Внешность и имя» (gender and five looks); the Horde is shown and answers «в разработке». Test: `scripts/test_hero_creation_browser.py`.
@@ -48,7 +48,7 @@
 2. After the new Deadmines (live, #224 and #230), measure the dungeons again (`sim_zone_balance.cjs`).
 3. **The Deadmines again** is live: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): merged as #230. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](../evidence/deadmines-2026-12-25/README.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
-5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
+5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](../stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 
 ### Open owner questions
 
@@ -119,8 +119,8 @@
 
 ### State (2026-12-25)
 
-- **The Stockade is live** (#219, #220, #221): 8 rooms and Bruegal (20%), six quests, the entrance in Elwynn from level 15, room pictures of the client at 45% brightness, 10 stones a boss here and in the Deadmines. [Plan and decisions](evidence/dungeons-2026-12-24/stockade-plan.md).
-- **The battle is live** (owner 2026-12-25): everybody acts at once, x1 is one second for a second. Merged as #225; #223 (the 2 s turn) is closed, it was inside. [Numbers and reasons](evidence/live-battle-2026-12-25/README.md). What a new session must know:
+- **The Stockade is live** (#219, #220, #221): 8 rooms and Bruegal (20%), six quests, the entrance in Elwynn from level 15, room pictures of the client at 45% brightness, 10 stones a boss here and in the Deadmines. [Plan and decisions](../evidence/dungeons-2026-12-24/stockade-plan.md).
+- **The battle is live** (owner 2026-12-25): everybody acts at once, x1 is one second for a second. Merged as #225; #223 (the 2 s turn) is closed, it was inside. [Numbers and reasons](../evidence/live-battle-2026-12-25/README.md). What a new session must know:
   - `CLASSIC.TURN_SECONDS` 0.5 (`B.TURN_SEC`), `ROUND_SECONDS` 6 (`B.ROUND_SEC`), 12 turns a round. The engine still goes by turns of half a second; every event carries its battle second `at`, a cast and a channel also `end`.
   - The display (`playBattle`, `script-06/170`) steps the engine a little ahead and shows the parts of all fighters on one clock `now`; the pause stops the clock; the dead are cut off (`down`). There is no turn queue, `battlePace`, `playTurn` or dimmed skill bar any more: the bar is always the main hero's.
   - A cast runs over the turns of the others: `castHold`, `castRun`, `castReady`, `castElse`, `castCut` (`script-05/130`). Every new class branch that casts goes through `use`.
@@ -129,7 +129,7 @@
   - In turns: hero and pet cooldowns, enemy `atk`. In rounds of 6 s: hero `atk` and `healPow`, enemy cooldowns, effects with `turns`, the enrage. Texts and tests count seconds, never turns (`N * 2 / B.TURN_SEC`).
   - `?testspeed=256` is now really 256 times: a test that looks at the screen takes 8-32.
 - What a new session must know:
-  - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](source-map.md).
+  - Shared parts are the chapter «ОБЩИЕ ДЕТАЛИ ИНТЕРФЕЙСА» of `src/styles.css`; `scripts/test_ui_parts.cjs` stops a window that brings its own look. Where each part lives: [source-map.md](../source-map.md).
   - The dark stone of all windows (`--ui-wall`, `scripts/build_window_stone.py`) is approved by the owner in this tone: do not change it.
   - The game shows 3x copies of the 1.12 textures: `src/assets/ui/sharp`, `src/assets/talents/sharp`, `src/assets/icons/sharp` (portraits only), made by `scripts/sharpen_ui_textures.py` with the tool of the maps. A new texture, enemy or class icon needs its copy: the build stops without it. Slices of `border-image` are 3x the 1.12 numbers.
   - Creation: race, class, then «Внешность и имя» (gender and five looks); the Horde is shown and answers «в разработке». Test: `scripts/test_hero_creation_browser.py`.
@@ -145,10 +145,10 @@
 
 1. Bugs from the owner's play — first.
 2. **The PR of the honest retreat** (branch `claude/live-battle`): merge only on the owner's word with green checks. After the new Deadmines are merged, measure the dungeons again (`sim_zone_balance.cjs`).
-   - **Another chat gets the full check of the battle and a calmer interface** (owner 2026-12-25: «чтобы не овервелмило»). Where it is crowded and which files own it: [live battle](evidence/live-battle-2026-12-25/README.md), «Для чата об интерфейсе боя».
-3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): ready, waits for the owner's word. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
+   - **Another chat gets the full check of the battle and a calmer interface** (owner 2026-12-25: «чтобы не овервелмило»). Where it is crowded and which files own it: [live battle](../evidence/live-battle-2026-12-25/README.md), «Для чата об интерфейсе боя».
+3. **The Deadmines again**, branch `claude/deadmines-redo`: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): ready, waits for the owner's word. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](../evidence/deadmines-2026-12-25/README.md)).
 4. Melee damage of the other enemies from VMaNGOS (PLAN Х31), a separate decision of the owner.
-5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
+5. Item effects «Если на персонаже» (Э8, Ф4): [stat-01-design](../stat-01-design-2026-12-12.md), rows 15–16. The leftovers of the interface: PLAN Х44.
 
 ### Open owner questions
 
@@ -162,7 +162,7 @@
 
 ## 2026-12-25 (the 2 s turn, before the live battle)
 
-- **A turn is 2 seconds instead of 6** (owner 2026-12-25: «да, доводи ход 2 с до PR»): branch `claude/short-turns`, its PR waits for the owner's word. `CLASSIC.TURN_SECONDS` 2, `ROUND_SECONDS` 6 (`B.TURN_SEC`, `B.ROUND_SEC`). [Numbers and reasons](evidence/short-turns-2026-12-25/README.md). What a new session must know:
+- **A turn is 2 seconds instead of 6** (owner 2026-12-25: «да, доводи ход 2 с до PR»): branch `claude/short-turns`, its PR waits for the owner's word. `CLASSIC.TURN_SECONDS` 2, `ROUND_SECONDS` 6 (`B.TURN_SEC`, `B.ROUND_SEC`). [Numbers and reasons](../evidence/short-turns-2026-12-25/README.md). What a new session must know:
   - A cast longer than the turn runs over the turns of the others: `castHold`, `castRun`, `castReady`, `castElse`, `castCut` (`script-05/130`); events `cast` (start), then `skill` with `held` at the end. Every new class branch that casts goes through `use`.
   - Channel ticks come in the hero's own turns, before the `act` event; the display puts each at its second (`script-06/170` turnPlay).
   - In turns: hero and pet cooldowns, enemy `atk`, pet damage. In rounds of 6 s: hero `atk` and `healPow`, enemy cooldowns, effects with `turns`, the enrage of a battle, the Polygon history. Texts show seconds only.
@@ -465,7 +465,7 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 
 1. Bugs from the owner's play — first.
 2. Chat А: merge LOOT-04 after the owner's «да»; then the Protection warrior (30% at 20 in Deadmines gear) and what the owner picks from PLAN.
-3. Chat Б, one large job, reports to the owner once at the end: [prompt](../evidence/battle-and-map-prompt-2026-12-23.md) — features «Map» → battle sound on the files of chat А → variants of the battle look.
+3. Chat Б, one large job, reports to the owner once at the end: [prompt](battle-and-map-prompt-2026-12-23.md) — features «Map» → battle sound on the files of chat А → variants of the battle look.
 4. After chat Б — how the classes look in battle (the part the audit did not check).
 
 ### Open owner questions
@@ -495,8 +495,8 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 ### Next
 
 1. Bugs and wishes from the owner's play with the effects — first.
-2. **Look and sound of the battle** (owner 2026-12-23) in a chat with access to wago.tools and wow.zamimg.com: [prompt](../evidence/battle-look-sound-prompt-2026-12-23.md). It continues from the sounds branch: hits by weapon, ambience, music; then variants of the look for the owner. After it — class features PR 3 «Map» ([prompt](../evidence/class-features-prompt-2026-12-23.md)).
-3. **Audit of all classes and specs** (PLAN item 5а) in a separate chat: [prompt](../evidence/class-audit-prompt-2026-12-23.md). Then LOOT-05 and LOOT-04.
+2. **Look and sound of the battle** (owner 2026-12-23) in a chat with access to wago.tools and wow.zamimg.com: [prompt](battle-look-sound-prompt-2026-12-23.md). It continues from the sounds branch: hits by weapon, ambience, music; then variants of the look for the owner. After it — class features PR 3 «Map» ([prompt](class-features-prompt-2026-12-23.md)).
+3. **Audit of all classes and specs** (PLAN item 5а) in a separate chat: [prompt](class-audit-prompt-2026-12-23.md). Then LOOT-05 and LOOT-04.
 
 ## 2026-12-23 (class features, dungeon and battle)
 
@@ -514,8 +514,8 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 
 ### Next
 
-1. The paladin aura PR: the owner's «да» and merge → sounds and animation in a separate chat (PLAN item 7, write its prompt) → PR 3 «Map» (each merged only on the owner's «да») ([prompt](../evidence/class-features-prompt-2026-12-23.md)).
-2. **Audit of all classes and specs** (PLAN item 5а) in a separate chat, after the features: [prompt](../evidence/class-audit-prompt-2026-12-23.md).
+1. The paladin aura PR: the owner's «да» and merge → sounds and animation in a separate chat (PLAN item 7, write its prompt) → PR 3 «Map» (each merged only on the owner's «да») ([prompt](class-features-prompt-2026-12-23.md)).
+2. **Audit of all classes and specs** (PLAN item 5а) in a separate chat, after the features: [prompt](class-audit-prompt-2026-12-23.md).
 3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
 
 ### Open owner questions
@@ -541,8 +541,8 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 
 ### Next
 
-1. **Features of all classes** (PLAN «Сейчас» item 5) in a separate chat, three PRs (dungeon, battle, map): [prompt](../evidence/class-features-prompt-2026-12-23.md). The owner saw the table and said to start; no open questions.
-2. **Audit of all classes and specs** (item 5а) in a separate chat, after the features: [prompt](../evidence/class-audit-prompt-2026-12-23.md). The result is a document with findings and recommendations; fixes only after the owner picks them.
+1. **Features of all classes** (PLAN «Сейчас» item 5) in a separate chat, three PRs (dungeon, battle, map): [prompt](class-features-prompt-2026-12-23.md). The owner saw the table and said to start; no open questions.
+2. **Audit of all classes and specs** (item 5а) in a separate chat, after the features: [prompt](class-audit-prompt-2026-12-23.md). The result is a document with findings and recommendations; fixes only after the owner picks them.
 3. LOOT-05 (with pickpocketing items and locked boxes) and LOOT-04.
 
 ### Open owner questions
@@ -554,7 +554,7 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 
 ### State (2026-12-23)
 
-- **The rogue is done** on Classic 1.12, three PRs, the owner: «делай всего разбойника полностью… потом вливай в лайв»: #177 the class, #178 the display (behind the enemy, WoW numbers), part 3 — travel in stealth, pickpocketing, poison choice. Evidence: [class](evidence/stat-01-rogue-2026-12-23.md), [display](evidence/rogue-behind-2026-12-23.md), [travel](evidence/rogue-travel-2026-12-23.md).
+- **The rogue is done** on Classic 1.12, three PRs, the owner: «делай всего разбойника полностью… потом вливай в лайв»: #177 the class, #178 the display (behind the enemy, WoW numbers), part 3 — travel in stealth, pickpocketing, poison choice. Evidence: [class](../evidence/stat-01-rogue-2026-12-23.md), [display](../evidence/rogue-behind-2026-12-23.md), [travel](../evidence/rogue-travel-2026-12-23.md).
 - Code: `script-05/224-rogue-classic.js`, `script-06/155-battle-behind.js`, `script-06/305-stealth-travel.js`, the poison panel in `script-06/180`. Tests: `test_rogue_classic.cjs`, `test_rogue_behind_browser.py`, `test_rogue_travel_browser.py`.
 - The owner has not seen the frames before the merge: the display and the road card are a proposal, change them on feedback.
 - Acceptance (two enemies of the own level) is 20–50% at 14–20, below the 70% threshold; not tuned (rule 14) — balance, PLAN «Сейчас» item 6.
@@ -577,7 +577,7 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 ### State (2026-12-23)
 
 - main = `dc4af44` (#176 Deadmines loot, merged).
-- Branch `claude/youthful-lamport-eouxtx`: **rogue on Classic 1.12, part 1 of 3** (trainer to 60, 51 talents, energy ticks, combo points on a target, poisons, the fight opens from stealth, one AI). Waits for the owner's «да» (merging publishes). Evidence: [evidence/stat-01-rogue-2026-12-23.md](../evidence/stat-01-rogue-2026-12-23.md); prompt with the owner's decisions: [evidence/class-rogue-prompt-2026-12-23.md](../evidence/class-rogue-prompt-2026-12-23.md).
+- Branch `claude/youthful-lamport-eouxtx`: **rogue on Classic 1.12, part 1 of 3** (trainer to 60, 51 talents, energy ticks, combo points on a target, poisons, the fight opens from stealth, one AI). Waits for the owner's «да» (merging publishes). Evidence: [evidence/stat-01-rogue-2026-12-23.md](../evidence/stat-01-rogue-2026-12-23.md); prompt with the owner's decisions: [evidence/class-rogue-prompt-2026-12-23.md](class-rogue-prompt-2026-12-23.md).
 - Code: `script-05/224-rogue-classic.js`; test `scripts/test_rogue_classic.cjs`. A main hero without `talents` in `createBattle` has no talents, a companion gets the line.
 - `lib_reference_gear.cjs` now puts the better one-hander into the main hand (only the rogue at 10-11 changed).
 - `lib_engine_load.cjs` resolves sources from the current folder: to measure another worktree, run node **from inside it**.
@@ -609,7 +609,7 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 ### Next
 
 1. #176: owner said «да» (2026-12-23) → green CI, squash merge, check the publish run.
-2. **Rogue (Э7) in a separate chat**: [evidence/class-rogue-prompt-2026-12-23.md](../evidence/class-rogue-prompt-2026-12-23.md). Then the druid.
+2. **Rogue (Э7) in a separate chat**: [evidence/class-rogue-prompt-2026-12-23.md](class-rogue-prompt-2026-12-23.md). Then the druid.
 3. Class features (PLAN «Сейчас» item 5): all classes at once; first go through the recorded decisions (`docs/slice-1-work-map.md`, «Фишки классов») with the owner, some may change.
 4. After the classes: LOOT-05 (world loot, with random suffixes and the ordinary Deadmines enemies; chances in the evidence), then LOOT-04 (merchant; now two grey items and summon stones) — two tasks (owner 2026-12-23).
 
@@ -623,7 +623,7 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 ### State (2026-12-22, night)
 
 - main = `8d8c210` (#174 Hillsbrad; #173 Wetlands route and WoW icons of enemy actions before it).
-- Branch `claude/blissful-davinci-q9nw5n`: **the last enemy skills PR — Alterac and the Deadmines** (34 enemies, VMaNGOS), waits for the owner's «да». Evidence: [evidence/enemy-skills-alterac-deadmines-2026-12-22.md](evidence/enemy-skills-alterac-deadmines-2026-12-22.md).
+- Branch `claude/blissful-davinci-q9nw5n`: **the last enemy skills PR — Alterac and the Deadmines** (34 enemies, VMaNGOS), waits for the owner's «да». Evidence: [evidence/enemy-skills-alterac-deadmines-2026-12-22.md](../evidence/enemy-skills-alterac-deadmines-2026-12-22.md).
 - No enemy on invented skills is left on the quest path or in the dungeon; `test_enemy_skills_classic.cjs` checks it over quest fights, quest **goals** (they are put into the fight by `prepareQuestEnemies`, script-06/030 — six old enemies were alive there), escort waves, gather guards and dungeon rooms. Two are left in fights nothing reaches (PLAN Х33).
 - Engine 165: `foeDeath` (called from `kill`), weapon swap of Mr. Smite (`SCRIPTED` in the generator, `foe.swap`, `foe.offhand`), `clearList`, summons with a master, chain targets, Shield Wall, Prowl opener; an aura without an end now stays (it fell off after one turn).
 - The old-enemy turn display (equal shares, `classicCreature`) and the dead AI branches of 160 are removed.
@@ -668,7 +668,7 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 ### State (2026-12-22)
 
 - main = `ac5931e` (#169 VMaNGOS snapshot of every creature of every zone; #168 Redridge before it).
-- Branch `claude/zealous-johnson-2tccrg`: **enemy skills PR 4 — Duskwood** (VMaNGOS), pushed, PR not opened yet; waits for the owner's «да» (no video: owner 2026-12-22 «пару фоток и норм»; screenshots in `review-enemy-skills/duskwood/`, not in the repo). Evidence: [evidence/enemy-skills-duskwood-2026-12-22.md](evidence/enemy-skills-duskwood-2026-12-22.md).
+- Branch `claude/zealous-johnson-2tccrg`: **enemy skills PR 4 — Duskwood** (VMaNGOS), pushed, PR not opened yet; waits for the owner's «да» (no video: owner 2026-12-22 «пару фоток и норм»; screenshots in `review-enemy-skills/duskwood/`, not in the repo). Evidence: [evidence/enemy-skills-duskwood-2026-12-22.md](../evidence/enemy-skills-duskwood-2026-12-22.md).
 - New generator effects: weapon damage (17), fear (aura 7), crit % (52), stats by kind (aura 29 misc -1..4), school immunity without stun, summon count (= points), `ADAPTED` (spell and its removal skipped) + `bane` (Morbent's Bane at the pull). Skipped: model change (56), a proc that recasts the same spell on a friend of the target (Wandering Plague spread).
 - Engine 165: `statloss` by stat — AP on the fly (`foeStatAP`, `foeStatRAP`), health/mana/crit/spell crit/dodge/armor/spirit by `foeStatSync` (on apply and at every turn start, 170); fear = stun with `fear`, DR on players; `fimmune` (school immunity, checked in `damage`), `fcrit` (enemy crit), several summons.
 - Display fix (script-06/170): an old enemy's turn damage splits into equal shares (differ by at most 1).
@@ -693,7 +693,7 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 ### State (2026-12-20)
 
 - main = `1a573fb` (#168 enemy skills PR 3 — Redridge — merged and published 2026-12-20; #167, #166, #165 before it).
-- Branch `claude/zealous-johnson-2tccrg`: **enemy skills PR 3 — Redridge** (VMaNGOS) merged as #168; the branch is restarted from main for the plan record only. Effects of one spell from one caster show as one badge/one card row (`effAuras`, script-06/230). Evidence: [evidence/enemy-skills-redridge-2026-12-20.md](evidence/enemy-skills-redridge-2026-12-20.md).
+- Branch `claude/zealous-johnson-2tccrg`: **enemy skills PR 3 — Redridge** (VMaNGOS) merged as #168; the branch is restarted from main for the plan record only. Effects of one spell from one caster show as one badge/one card row (`effAuras`, script-06/230). Evidence: [evidence/enemy-skills-redridge-2026-12-20.md](../evidence/enemy-skills-redridge-2026-12-20.md).
 - New generator effects (`scripts/build_creature_spells.py`): health leech (9) and mana burn (62) with `EffectMultipleValue` in the snapshot, heal (10), summon guardian/pet (42/56 — the summoned creature is its own Classic enemy from `classic-creatures.json`), party aura (35, self on a creature), auras 14 (taken +N physical), 22 (school resistance), 39 (school immunity, with the stun = Banish, mechanic 18), 99 (attack power ±N); ignored 61, 84. Targets `random`, `randomNotTop`. Data errors of VMaNGOS go to `DATA_ERRORS` (owner's decision each).
 - Engine 165: Banish (stun + immunity, DR on players), summons into the fight (`foeSummon`, at the fight level), Enrage `dmgup` (+N every physical hit while up), attack speed up/down multiply (`swingSlowOf`), Classic enemy heals without the ±10% spread (110).
 - Owner decisions 2026-12-20: Gath'Ilzogg's 11792 «Opening Cage» event dropped; Morganth's succubus is in the fight from the pull and the Minion joins at 50% (fight up to 5 enemies).
@@ -717,7 +717,7 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 ## State (2026-12-20)
 
 - main = `d7ff6ed` (#166 enemy skills PR 2 — Westfall, VMaNGOS — merged and published 2026-12-20; #165 base + Elwynn before it).
-- Branch `claude/confident-bell-j49xxh`: **PR 2 — Westfall** (enemy skills from Classic data, reference **VMaNGOS**) merged as #166; the branch is restarted from main for the plan record only. Evidence: [evidence/enemy-skills-westfall-2026-12-20.md](evidence/enemy-skills-westfall-2026-12-20.md); review and decisions В1–В14: [enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md).
+- Branch `claude/confident-bell-j49xxh`: **PR 2 — Westfall** (enemy skills from Classic data, reference **VMaNGOS**) merged as #166; the branch is restarted from main for the plan record only. Evidence: [evidence/enemy-skills-westfall-2026-12-20.md](../evidence/enemy-skills-westfall-2026-12-20.md); review and decisions В1–В14: [enemy-skills-2026-12-19.md](../enemy-skills-2026-12-19.md).
 - Data: `scripts/build_creature_spells.py` reads the VMaNGOS snapshot `scripts/data/vmangos-creature-ai.json` (rebuild with `--db SOCKET` from a MariaDB of `brotalnia/database` `fc4af48` + `vmangos/core` `6ac8a74` world migrations — docs/source-map.md, «Умения врагов»); spell numbers — `spell_template` snapshot `classic-creature-spell-misc.json`. `ZONES = ['elwynn', 'westfall']`.
 - Engine `script-05/165-enemy-skills.js`: casts finish inside the enemy turn (seconds past 6 s are the next turn's `debt`, `e.secLast` keeps its clock monotonic), mob mana, scale-by-creature-level spells, ranged casters keep range (CF_MAIN_RANGED_SPELL), EventAI phases, roots/net, disarm, Frost Armor (+Chilled proc), Backstab only from behind (target hitting another), creature shield block, enemy crit ×2, flee help 50% (`FOE_FLEE_HELP`). School lock on a Classic enemy → «Прервано» (`lockQ` in `addEffect`, event `locked`, float in `150`). Enemy cast bar: `castFillFoe` (`script-06/130`), CSS `.tok.foe .cb`.
 - Balance: Westfall 11–20 worst spec 60.8% → 50.5% (paladin 77% → 49%) — tail ESK2, not tuned (Classic numbers).
@@ -736,12 +736,12 @@ One chat, one task (owner 2026-12-24). The order is PLAN «Сейчас», «Ч�
 
 ## Handoff 2026-12-19 (enemy skills review, before PR 1 code)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ## State (2026-12-19)
 
 - main = `af7b67c` (#163 enemy seconds, #164 plan). Nothing new merged.
-- Branch `claude/confident-bell-j49xxh`: review only, **no code**: [enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md) — every enemy of Elwynn and Westfall fights, ours vs Classic with sources (MaNGOS Zero `325948a` `creature_spells` + `creature_ai_scripts`, server `b7fface`, client 1.15.9 spell tables), what changes in the engine, mechanics needed, 14 owner questions.
+- Branch `claude/confident-bell-j49xxh`: review only, **no code**: [enemy-skills-2026-12-19.md](../enemy-skills-2026-12-19.md) — every enemy of Elwynn and Westfall fights, ours vs Classic with sources (MaNGOS Zero `325948a` `creature_spells` + `creature_ai_scripts`, server `b7fface`, client 1.15.9 spell tables), what changes in the engine, mechanics needed, 14 owner questions.
 - Key findings: MaNGOS Zero has no `spell1–4`; mob spells are `SpellListId` → `creature_spells` (delays in seconds, checked every 1.2 s) plus EventAI (every 0.5 s); Spell.dbc cooldowns do not apply to wild mobs; mob mana regen in combat is 17 per 2 s after 5 s; flee without help nearby = 7 s panic. 9 of 19 Elwynn enemies and 4 of 16 Westfall enemies have no skills in Classic. Enemy `spd` (88–125) is invented and changes how often an enemy turn comes (question В2). Hogger's and Old Murk-Eye's enrage are not in Classic.
 
 ## Next
@@ -751,16 +751,16 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Open owner questions
 
-1. Enemy skills review В1–В14 ([enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md), section 8).
+1. Enemy skills review В1–В14 ([enemy-skills-2026-12-19.md](../enemy-skills-2026-12-19.md), section 8).
 2. Still open: PLAN Х24, Х25.
 
 ## Handoff 2026-12-19 (after #163 merged, before the enemy skills review)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-19)
 
-- main = `421f68f`: #163 merged and published (owner: «открывай PR вливай»; 34 checks green, «Publish Azerot» succeeded). Enemy and pet turns in seconds: one display `turnPlay` (`script-06/170`) for hero, enemy and pet; a turn lasts the fighter's 6 s × `secRate`; the turn damage of an enemy (`perTurn`) and a pet's white hits are split into round(6 / attack time) equal hits one Classic attack time apart (`swingMark`, `script-05/130`); one pause `actionGap` between actions and turns; white hits named as in Classic (`AUTO_NAME`, `010`: «Атака», «Автоматическая стрельба», «Выстрел»). Engine unchanged (proof: [evidence/battle-enemy-seconds-2026-12-19.md](evidence/battle-enemy-seconds-2026-12-19.md)).
+- main = `421f68f`: #163 merged and published (owner: «открывай PR вливай»; 34 checks green, «Publish Azerot» succeeded). Enemy and pet turns in seconds: one display `turnPlay` (`script-06/170`) for hero, enemy and pet; a turn lasts the fighter's 6 s × `secRate`; the turn damage of an enemy (`perTurn`) and a pet's white hits are split into round(6 / attack time) equal hits one Classic attack time apart (`swingMark`, `script-05/130`); one pause `actionGap` between actions and turns; white hits named as in Classic (`AUTO_NAME`, `010`: «Атака», «Автоматическая стрельба», «Выстрел»). Engine unchanged (proof: [evidence/battle-enemy-seconds-2026-12-19.md](../evidence/battle-enemy-seconds-2026-12-19.md)).
 - Owner decisions: no x16; no cast bars for pets («никогда такого не было»).
 
 ### Next
@@ -774,12 +774,12 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Handoff 2026-12-19 (enemy seconds on the branch, before #163)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-19)
 
 - main = `a1aade6` (#158–#160 mage part 2, Х28, Dampen/Amplify; #162 plan).
-- Branch `claude/vibrant-albattani-ud7p1k` (pushed, **no PR yet**): enemy and pet turns in seconds ([task](battle-enemy-seconds-2026-12-19.md), [evidence](evidence/battle-enemy-seconds-2026-12-19.md)). One display `turnPlay` (`script-06/170`) for hero, enemy and pet; `swingMark` (`script-05/130`, called in `170-step` and `090 petAct`) marks from which second and how often a fighter hits — display only. Engine unchanged: event stream without `at`/`end` byte-identical (`5b503dde…`; after the white-hit renames — also without the `auto` event name, `3e242972…`), acceptance identical, arms baseline unchanged. Browser tests 2267 s vs 2304 s on main (all 39 green; `test_quest_pull_browser.py` moved to `?testspeed=64`).
+- Branch `claude/vibrant-albattani-ud7p1k` (pushed, **no PR yet**): enemy and pet turns in seconds ([task](../battle-enemy-seconds-2026-12-19.md), [evidence](../evidence/battle-enemy-seconds-2026-12-19.md)). One display `turnPlay` (`script-06/170`) for hero, enemy and pet; `swingMark` (`script-05/130`, called in `170-step` and `090 petAct`) marks from which second and how often a fighter hits — display only. Engine unchanged: event stream without `at`/`end` byte-identical (`5b503dde…`; after the white-hit renames — also without the `auto` event name, `3e242972…`), acceptance identical, arms baseline unchanged. Browser tests 2267 s vs 2304 s on main (all 39 green; `test_quest_pull_browser.py` moved to `?testspeed=64`).
 - Owner after the videos (2026-12-19): one pause for actions and turns (`actionGap`, `170`), Classic names of white hits (`AUTO_NAME`, `010`: «Атака», «Автоматическая стрельба», «Выстрел»), no x16, no cast bars for pets — done on the branch. Browser tests 2146 s vs 2304 s on main.
 - Videos x1/x4 and screenshots were sent to the owner (phone 412×915 ×2, `test-results/enemy-seconds/`, not in git).
 
@@ -795,17 +795,17 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Handoff 2026-12-19 (after #158–#160 merged; next: enemy seconds)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-19)
 
-- main = `65a8931`. Merged and published (owner: «если всё норм — вливай в лайв»): #158 mage part 2 (the rest of the Classic 1.12 trainer list, Polymorph, Counterspell, mana gem, Mana Shield, wards, Remove Lesser Curse; Х26), #159 Х28 (Scare Beast and succubus Seduction skip a target with hero DoTs), #160 Dampen/Amplify Magic before the fight by its make-up (`mageMagicSetup`, `226`, called after enemy spawn in `110`), Magic Attunement available. «Publish Azerot» succeeded for all three; the live build contains the new code. Record: [evidence/stat-01-mage-2-2026-12-19.md](evidence/stat-01-mage-2-2026-12-19.md).
+- main = `65a8931`. Merged and published (owner: «если всё норм — вливай в лайв»): #158 mage part 2 (the rest of the Classic 1.12 trainer list, Polymorph, Counterspell, mana gem, Mana Shield, wards, Remove Lesser Curse; Х26), #159 Х28 (Scare Beast and succubus Seduction skip a target with hero DoTs), #160 Dampen/Amplify Magic before the fight by its make-up (`mageMagicSetup`, `226`, called after enemy spawn in `110`), Magic Attunement available. «Publish Azerot» succeeded for all three; the live build contains the new code. Record: [evidence/stat-01-mage-2-2026-12-19.md](../evidence/stat-01-mage-2-2026-12-19.md).
 - The mage is complete for Э7. Acceptance: mage worst spec ≥ 78% on every level 9–20.
 - Stacked PRs merged with squash: each next branch needed `git merge origin/main` (docs conflicts; code identical). Next time prefer one branch per PR from fresh main.
 
 ### Next
 
-1. Enemy and pet turns in seconds ([battle-enemy-seconds-2026-12-19.md](battle-enemy-seconds-2026-12-19.md)) — done in a separate chat (prompt given 2026-12-19).
+1. Enemy and pet turns in seconds ([battle-enemy-seconds-2026-12-19.md](../battle-enemy-seconds-2026-12-19.md)) — done in a separate chat (prompt given 2026-12-19).
 2. Enemy skills from Classic data (Slice 1 step 5; owner 2026-12-19: before the druid): mob spells, cast times, cooldowns, health thresholds from MaNGOS Zero `creature_ai_scripts`; per-zone PRs, Elwynn and Westfall first; enemy casts as a cast bar in the enemy turn. Start only after the enemy-seconds PR is merged (same battle files). Now 151 of 156 enemies have one skill.
 3. Druid, rogue (Э7); Э8, Э9 after.
 
@@ -815,12 +815,12 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Handoff 2026-12-19 (mage part 2, Х28, Dampen/Amplify — before merge)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-19)
 
 - main = `96d334f` (#155 merged and published).
-- Branch `claude/brave-planck-mzy6hn` (from `96d334f`): **Э7 mage part 2** — the rest of the Classic 1.12 trainer list. PR open, **waiting for the owner's «да» after phone screenshots; do not merge without it**. Record: [evidence/stat-01-mage-2-2026-12-19.md](evidence/stat-01-mage-2-2026-12-19.md).
+- Branch `claude/brave-planck-mzy6hn` (from `96d334f`): **Э7 mage part 2** — the rest of the Classic 1.12 trainer list. PR open, **waiting for the owner's «да» after phone screenshots; do not merge without it**. Record: [evidence/stat-01-mage-2-2026-12-19.md](../evidence/stat-01-mage-2-2026-12-19.md).
   - Generator: 16 chains in `SPELL_CHAINS`, numbers in `mage_numbers` (`secs`, `restore`, `school`, `drain`, `taken`/`heal`); `--check` clean, only `classic-spells.json` changed.
   - `010` `MAGE_TRAINER` 32 skills (no teleports/portals). `226`: Counterspell (off GCD, non-boss caster, silence 10 s), Polymorph after Frost Nova (`stun` + `brk` + `poly`, 2–3 foes, beast/humanoid, not boss/target, no hero DoTs), Mana Shield (`drain`), Fire/Frost Ward (shared cd, reflect from talents, `120`), Remove Lesser Curse, mana gem (`mageGemUse`, called from `170` like the healthstone).
   - Х26 resolved: `heroDotted` (`130`) — Polymorph and priest Shackle never pick a target with the party's own DoTs.
@@ -829,7 +829,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ### Next
 
 1. Owner review of mage part 2 (screenshots sent); answer the open questions below; merge only on «да».
-2. Enemy and pet turns in seconds ([battle-enemy-seconds-2026-12-19.md](battle-enemy-seconds-2026-12-19.md)) — after mage part 2 unless the owner reorders.
+2. Enemy and pet turns in seconds ([battle-enemy-seconds-2026-12-19.md](../battle-enemy-seconds-2026-12-19.md)) — after mage part 2 unless the owner reorders.
 3. Druid, rogue (Э7); Э8, Э9 after.
 
 ### Open owner questions
@@ -840,12 +840,12 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Handoff 2026-12-19 (after #155 merged; next: mage part 2)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-19)
 
-- main = `fe18fcd`: #155 merged and published («Publish Azerot» success; the live site itself not opened). A hero's turn plays in its own seconds, x1 = real time 1:1, x2–x8 speed up; white hits at weapon speed; same-second actions one after another; `?testspeed=N` for tests. Records: [evidence/battle-realtime-2026-12-18.md](evidence/battle-realtime-2026-12-18.md) (#154, battle seconds in the engine), [evidence/battle-turn-display-2026-12-19.md](evidence/battle-turn-display-2026-12-19.md) (#155).
-- Owner 2026-12-19: enemy and pet turns in their own seconds, like the hero turn — **mandatory, later**: [battle-enemy-seconds-2026-12-19.md](battle-enemy-seconds-2026-12-19.md) (plan, length estimate: about twice as long). Х27 (paladin seal) — not fixed, owner decision.
+- main = `fe18fcd`: #155 merged and published («Publish Azerot» success; the live site itself not opened). A hero's turn plays in its own seconds, x1 = real time 1:1, x2–x8 speed up; white hits at weapon speed; same-second actions one after another; `?testspeed=N` for tests. Records: [evidence/battle-realtime-2026-12-18.md](../evidence/battle-realtime-2026-12-18.md) (#154, battle seconds in the engine), [evidence/battle-turn-display-2026-12-19.md](../evidence/battle-turn-display-2026-12-19.md) (#155).
+- Owner 2026-12-19: enemy and pet turns in their own seconds, like the hero turn — **mandatory, later**: [battle-enemy-seconds-2026-12-19.md](../battle-enemy-seconds-2026-12-19.md) (plan, length estimate: about twice as long). Х27 (paladin seal) — not fixed, owner decision.
 - Battle browser tests that do not measure real seconds run with `combined.html?testspeed=64` (`script-06/230`). A new battle browser test should do the same unless it checks x1–x8 timing.
 
 ### Next
@@ -861,12 +861,12 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Handoff 2026-12-19 (turn display PR 2, later merged as #155)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-19)
 
 - main = `ed9995f`: #154 merged (battle second `at`/`end` on every event; the deploy «Publish Azerot» succeeded).
-- Branch `claude/beautiful-davinci-2vn4vq` (from `ed9995f`): **PR 2 — a hero's turn shown whole, x1 = real time 1:1**. Owner 2026-12-19: «да на PR» (open the PR; merging needs a separate «да»). Details and numbers: [evidence/battle-turn-display-2026-12-19.md](evidence/battle-turn-display-2026-12-19.md).
+- Branch `claude/beautiful-davinci-2vn4vq` (from `ed9995f`): **PR 2 — a hero's turn shown whole, x1 = real time 1:1**. Owner 2026-12-19: «да на PR» (open the PR; merging needs a separate «да»). Details and numbers: [evidence/battle-turn-display-2026-12-19.md](../evidence/battle-turn-display-2026-12-19.md).
   - `script-06/170` `heroTurnPlay`: a hero's turn plays by the stamps on a display clock (speed x1–x8, pause stops it): telegraph before instants, cast bar for the cast's seconds, damage at `end`, channel ticks at their seconds, 0.5 s damage banner hold, carry of a cast past 6 s into the next turn. White hits (one number in the engine) split into equal swings at weapon speed in the seconds free of casts (`B.autoSwingSec`, `script-05/130`); the summary counts the original events once. Instants of the same second come at least 0.3 s apart.
   - `130` `hpView`: HP bars at the moment of the shown event. `150`: channel tick with its channel icon. `230`: `?testspeed=N` — test-only battle speed.
   - Engine unchanged: 450 battles, 65 448 events, hash `b227a7dd…` as on main.
@@ -885,7 +885,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Handoff 2026-12-18 (real-time battle PR 1, later merged as #154)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, real-time battle). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1, real-time battle). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-18)
 
@@ -894,7 +894,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - new part `src/scripts/script-05/125-battle-clock.js`, the one source of the battle second: one readiness tick = 6 s × `HERO_SPEED` / `TM` = 0.6 s; a turn starts at (ticks − overshoot / effSpd) × 0.6; inside a hero turn — `h.clock` × `secRate` (100 / effSpd at the turn start); channel ticks at their own second; time never goes back for one participant;
   - `emit` (`120`) stamps every event with `at` (seconds from the start, 1 ms); `skill` with a cast and `chan` also carry `end`; hooks in `nextActor`, `step`, `spendTime`, `spendGcd`, `autoAttack`, `use`, `channel`, `chanRun`, `heroClockStart/End` (`130`); API: `BATTLE_TICK_SEC`, `chanTicks`;
   - new test `scripts/test_battle_timeline.cjs` (7 checks); `docs/source-map.md` row for `125`.
-- Proof that the battle did not change: [evidence/battle-realtime-2026-12-18.md](evidence/battle-realtime-2026-12-18.md) — 450 battles, 65 448 events and the battle log byte for byte without `at`/`end`; `test_arms_proto` sha the same; `sim_player_path.cjs 20 --only accept` line for line; the HTML fingerprint differs only by this PR's code.
+- Proof that the battle did not change: [evidence/battle-realtime-2026-12-18.md](../evidence/battle-realtime-2026-12-18.md) — 450 battles, 65 448 events and the battle log byte for byte without `at`/`end`; `test_arms_proto` sha the same; `sim_player_path.cjs 20 --only accept` line for line; the HTML fingerprint differs only by this PR's code.
 - Checks run: all 89 `scripts/test_*.cjs`, `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py`, `icon_assets.py` — green. Browser tests not run (the UI does not read `at` yet; they are part of PR 2).
 - Size: about 60 lines of engine code and 130 lines of test.
 
@@ -914,7 +914,7 @@ Answered 2026-12-18: death on a shared timeline — moot, the battle is shown tu
 
 ## Handoff 2026-12-18 (mage part 1, later merged as #153)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-18)
 
@@ -927,7 +927,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - removed: invented spec passives (shatter, arcconc, arcinst), battle-start «Мана-щит» (`CLASS_TOOLS` now empty), mage training ward, old Presence of Mind (double damage), combust +40%, Arcane Power ×1.3 in `120`;
   - Frost Nova roots: direct damage breaks them (`brkHit`, `120`; Classic 122 «Damage caused may interrupt the effect»; DB2 has no flag or threshold, so «direct damage always» is the adaptation), DoT ticks and Blizzard (`periodic`) do not; the mage steps out of melee right after the nova (during its GCD); other roots unchanged (no damage clause in Classic);
   - names ruRU (Чародейские снаряды, Чародейский взрыв, Мощь тайной магии; effect names from Wowhead locale 7), icons in `script-04` (`skill:`), `100`/`230` (`effect:`), 6 icons vendored.
-- Evidence: [evidence/stat-01-mage-2026-12-18.md](evidence/stat-01-mage-2026-12-18.md). Acceptance: the mage's worst spec below 70% on 3 levels instead of 10 (18–20: 62–68% instead of 21–68%); Fire below 70% only at 20 (67%); Frost at 18–20 weaker than on main (62–70% vs 72–78%: the old frost lived on invented passives; owner: keep until the balance pass). Other classes line for line unchanged. Fingerprint: 105 of 300 rows changed, every one with a mage.
+- Evidence: [evidence/stat-01-mage-2026-12-18.md](../evidence/stat-01-mage-2026-12-18.md). Acceptance: the mage's worst spec below 70% on 3 levels instead of 10 (18–20: 62–68% instead of 21–68%); Fire below 70% only at 20 (67%); Frost at 18–20 weaker than on main (62–70% vs 72–78%: the old frost lived on invented passives; owner: keep until the balance pass). Other classes line for line unchanged. Fingerprint: 105 of 300 rows changed, every one with a mage.
 - Checks run: all `scripts/test_*.cjs` green (new `test_mage_classic.cjs`, 11 groups; 13 old tests updated for the 1.12 mage — see the evidence file); `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py`, `icon_assets.py`, `test_coin_assets.py` clean; `build_game.py`, `build_combined_preview.py` built; browser tests — see «Browser» below.
 - Size: about 820 added / 170 removed lines of code and tests (without generated data and assets) — part 1 only; part 2 is a separate PR.
 
@@ -954,7 +954,7 @@ Python-playwright 1.56 with the preinstalled Chromium 1243 linked as 1194 (`PLAY
 
 ## Handoff 2026-12-17 late night (warlock part 2, later merged as #151)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-17, late night)
 
@@ -968,7 +968,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - Fel Concentration (with Drain Mana) and Intensity also keep a channel against blows during it (owner 2026-12-18), `warlockKeepChance` in `229`, used by `chanHits` in `130`;
   - effect names as in Classic: «Воскрешение камнем души» (20707) and the four Demonic Sacrifice buffs, with `effect:` entries in the icon registry (`script-04`), icon `spell_shadow_soulgem` vendored.
 - Review fixes 2026-12-18 (branch `claude/cool-darwin-ra9y04`, on top of `f260bb9`): Curse of Exhaustion slows only running and is actually cast (`approachComing` in `160`); death ends a channel before the soulstone; the raised warlock gets Demon Skin/Armor back and loses Soul Link and Sacrifice; Soul Link breaks in `kill`. Owner 2026-12-18: no sacrifice with Soul Link; summons unlimited, Fel Domination once (a dungeon: once a run); the Sacrifice buff lasts its Classic 30 min (times from a minute shown in minutes). See the evidence file, section «Независимая проверка».
-- Evidence: [evidence/stat-01-warlock-2-2026-12-17.md](evidence/stat-01-warlock-2-2026-12-17.md) (sources, adaptations, acceptance). Acceptance: the warlock's worst spec ≥ 90% at every level 2–20 (13: 69 → 90); all of the gain comes from the stones (with them switched off the output equals main line for line). Other classes line-for-line unchanged.
+- Evidence: [evidence/stat-01-warlock-2-2026-12-17.md](../evidence/stat-01-warlock-2-2026-12-17.md) (sources, adaptations, acceptance). Acceptance: the warlock's worst spec ≥ 90% at every level 2–20 (13: 69 → 90); all of the gain comes from the stones (with them switched off the output equals main line for line). Other classes line-for-line unchanged.
 - Checks run: all 87 `scripts/test_*.cjs` green; `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py`, `icon_assets.py`, `test_coin_assets.py` clean; browser tests (python-playwright 1.56 linked to the preinstalled Chromium 1243) — see the evidence file. Screenshots: `test-results/warlock2-shots/` (412×915 ×2; not committed).
 
 ### Next
@@ -989,7 +989,7 @@ Future (PLAN «Записано на будущее», not now): one place for a
 
 ## Handoff 2026-12-17 night (warlock part 1 on its branch, later merged as #150)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-17, night)
 
@@ -1000,7 +1000,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
   - one AI with durations in seconds in `229-warlock-classic.js`: Demon Skin/Armor the whole fight, curses (one per enemy), DoTs, Fear and Howl holding their seconds, Death Coil, Drain Life/Soul (one hit roll at application), Life Tap, Dark Pact, Health Funnel, Hellfire, Rain of Fire, finishers;
   - demon talents act on the demon (`090`: `skillMul`, `castCut`, `cdCut`).
 - Owner decisions 2026-12-17: no soul shards; a healthstone for every party hero; the soulstone on the healer, once a fight; Firestone/Spellstone in Э8; a dead demon is resummoned in combat.
-- Evidence: [evidence/stat-01-warlock-2026-12-17.md](evidence/stat-01-warlock-2026-12-17.md). Acceptance: the warlock is below 70% only at 13 (Destruction 69%; before 45–65% at 13 and 16–20). The other classes are line-for-line unchanged.
+- Evidence: [evidence/stat-01-warlock-2026-12-17.md](../evidence/stat-01-warlock-2026-12-17.md). Acceptance: the warlock is below 70% only at 13 (Destruction 69%; before 45–65% at 13 and 16–20). The other classes are line-for-line unchanged.
 - After the owner's answers: 1.12 icons for Improved Succubus and Tainted Blood; hunter pet happiness ×1.25 on its spells too (hunter acceptance ±1–3%, all ≥ 70%).
 - Checks run: all `scripts/test_*.cjs` green (new `test_warlock_classic.cjs`); `build_classic_data.py --check`, `build_talent_window.py --check`, `check_source_edits.py` and `icon_assets.py` clean; 16 browser tests passed locally (python-playwright 1.63 on the preinstalled Chromium; CI uses 1.56). Screenshots: `test-results/warlock-shots/` (412×915 ×2; not committed).
 
@@ -1019,18 +1019,18 @@ Future (PLAN «Записано на будущее», not now): one place for a
 
 ## Handoff 2026-12-17 evening (#148 merged, #149 open)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-17, evening)
 
 - main = `95363df`: **#148 merged** by the owner's «да» (Э7 hunter part 1: Classic 1.12 trainer list and ranks to 60, three talent trees, AI `228-hunter-classic.js`, seconds, pet Growl on Classic threat ranks only on an enemy that does not hit the tank, Revive Pet). Pages publish started on `95363df` — check it went green.
 - **#149 open** (branch `claude/wizardly-newton-jqqcw4`, now based on main): hunter part 2 and 3 — four pet families (turtle, cat, wolf, owl; Classic skills, 1.12 family modifiers per Wowpedia), no hunter pet before 10, pet and trap chosen before the fight in «Отряд» (companions in their catalog card), Frost Trap, Distracting Shot with AI, Aspect of the Wild vs nature bosses, Scorpid Sting for future PvP, Aspect of the Cheetah ×1.3 on the map; new save field `traps`; docs tidy (PLAN facts as of 2026-12-17, INDEX, next-session prompt). Merge only on the owner's direct «да»; the session watching it may be gone — check CI yourself.
-- Evidence: [evidence/stat-01-hunter-2026-12-17.md](evidence/stat-01-hunter-2026-12-17.md) (parts 1–3, acceptance before/after). Hunter below 70% at 5, 8, 9 (no pet before 10): owner — keep, «так игралось в Classic».
+- Evidence: [evidence/stat-01-hunter-2026-12-17.md](../evidence/stat-01-hunter-2026-12-17.md) (parts 1–3, acceptance before/after). Hunter below 70% at 5, 8, 9 (no pet before 10): owner — keep, «так игралось в Classic».
 
 ### Next
 
 1. #149: CI green → owner «да» → merge.
-2. **Э7 warlock** (new chat, one PR ≤ ~1500 lines): Classic 1.12 trainer and ranks to 60 from the offline snapshots (`scripts/data/`, generator `scripts/build_classic_data.py`), three talent trees (`scripts/fetch_class_talents.py warlock --ru`), AI in its own part like `228-hunter-classic.js`, durations in seconds (Х17); the pattern is [warrior-classic-spec.md](warrior-classic-spec.md) and the hunter evidence. Demons already on Classic bodies (К2, #146/#147).
+2. **Э7 warlock** (new chat, one PR ≤ ~1500 lines): Classic 1.12 trainer and ranks to 60 from the offline snapshots (`scripts/data/`, generator `scripts/build_classic_data.py`), three talent trees (`scripts/fetch_class_talents.py warlock --ru`), AI in its own part like `228-hunter-classic.js`, durations in seconds (Х17); the pattern is [warrior-classic-spec.md](../warrior-classic-spec.md) and the hunter evidence. Demons already on Classic bodies (К2, #146/#147).
 3. Then mage, druid, rogue (owner 2026-12-17: all classes this week); Э8 items and Э9 consumables after.
 
 ### Open owner questions
@@ -1045,7 +1045,7 @@ Future (PLAN «Записано на будущее», not now): one place and s
 
 ## Handoff 2026-12-16 (Э7 data snapshots, before K2)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7 next). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1, Э7 next). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ## State (2026-12-16)
 
@@ -1076,13 +1076,13 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## Handoff 2026-12-15 (after #143, Э4б part 2 merged)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э4б). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1, Э4б). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-15)
 
 - main = `8bcfeac` (#143 merged and deployed 2026-12-15 on the owner's «да»: Э4б part 2 — shield block value, Last Stand, Sweeping Strikes, dead warrior AI removed; plan rule 15). Before it `eefd616` (#142, Э4б part 1).
 - Branch `claude/confident-carson-yjleey` = **Э4б part 2** — merged as PR #143: shield block value, Last Stand and Sweeping Strikes as in Classic, dead warrior AI removed, block value on the hero card, a shield in the simulator's Protection set.
-- Evidence: [evidence/stat-01-warrior-shield-2026-12-15.md](evidence/stat-01-warrior-shield-2026-12-15.md) — table, commands run, acceptance before/after, not done.
+- Evidence: [evidence/stat-01-warrior-shield-2026-12-15.md](../evidence/stat-01-warrior-shield-2026-12-15.md) — table, commands run, acceptance before/after, not done.
 - Owner 2026-12-15: «да делай все по войну» — paladin block stays −30% until Э6 (option «б»); «Доделывай все здесь» — all of it in PR #143; «по вопросам да и да» — a shield in the simulator's Protection set from 10, the block value on the hero card.
 
 ### What part 2 did (code)
@@ -1120,7 +1120,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 - **Э4б part 1 merged into main** (PR #142, owner 2026-12-15: «записать, что сделано, что не сделано, и влить в лайв»), on top of `4d61a3f` (#141, Э4). Branch `claude/dreamy-hopper-os1xvy` = the Э4б spec and data + part 1.
 - Before the merge CI `test (layout-battle)` was red: `test_battle_numbers_browser.py` met «Иммунитет» (diminishing stuns, approved style `.ffct.immune` #f2f2f2) and knew only four colours — the test now accepts it.
-- Evidence: [evidence/stat-01-warrior-effects-2026-12-15.md](evidence/stat-01-warrior-effects-2026-12-15.md) — what changed (table), commands run, acceptance before/after.
+- Evidence: [evidence/stat-01-warrior-effects-2026-12-15.md](../evidence/stat-01-warrior-effects-2026-12-15.md) — what changed (table), commands run, acceptance before/after.
 
 ### What part 1 did (code)
 
@@ -1144,13 +1144,13 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ### State (2026-12-14, after #141)
 
-- main = `4d61a3f`: PR #141 (Э4) merged on the owner's «да». Warrior rage abilities deal Classic rank damage and cost Classic rage; data `src/generated/classic-resource-ranks.json`, engine `resourceRank` (`script-05/060`), `rankHit` (`120`). Evidence: [evidence/stat-01-warrior-ranks-2026-12-14.md](evidence/stat-01-warrior-ranks-2026-12-14.md).
+- main = `4d61a3f`: PR #141 (Э4) merged on the owner's «да». Warrior rage abilities deal Classic rank damage and cost Classic rage; data `src/generated/classic-resource-ranks.json`, engine `resourceRank` (`script-05/060`), `rankHit` (`120`). Evidence: [evidence/stat-01-warrior-ranks-2026-12-14.md](../evidence/stat-01-warrior-ranks-2026-12-14.md).
 - Also in #141: `scripts/test_hero_card_browser.py` was flaky on main too (an open card holds the fight, so the enemy-card retries never let an effect land); the retry now closes the card and lets a turn play (8/8 local runs green).
-- Branch `claude/dreamy-hopper-os1xvy` on top of `4d61a3f`: data and docs for Э4б, no engine change (the `test_arms_proto.cjs` fight fingerprint is unchanged) — [warrior-classic-spec.md](warrior-classic-spec.md), generator fields `secs`/`ap`/`heals` in `classic-resource-ranks.json`, snapshots `classic-warrior-spell-misc.json`, `classic-shield-block.json`, `classic-warrior-talents.json`. No PR yet: Э4б's PR is opened from this branch.
+- Branch `claude/dreamy-hopper-os1xvy` on top of `4d61a3f`: data and docs for Э4б, no engine change (the `test_arms_proto.cjs` fight fingerprint is unchanged) — [warrior-classic-spec.md](../warrior-classic-spec.md), generator fields `secs`/`ap`/`heals` in `classic-resource-ranks.json`, snapshots `classic-warrior-spell-misc.json`, `classic-shield-block.json`, `classic-warrior-talents.json`. No PR yet: Э4б's PR is opened from this branch.
 
 ### Next: Э4б — the warrior's effects as in Classic
 
-The owner (2026-12-14): «вар уже должен быть на рельсах Classic» — Э4 moved only damage and rage; buffs, debuffs and durations are still the old ones. Everything needed is in [warrior-classic-spec.md](warrior-classic-spec.md): every mismatch with file:line, the Classic number and spell id, the sources inside the repository (no network needed), the MaNGOS creature-damage formula for Demoralizing Shout, weapon normalization per ability, diminishing returns of stuns, and the owner's answers (§6). All of §6 is decided (item 1, durations in seconds on the fight clock — owner «да» 2026-12-14). Buffs carried between fights and rebuffing are tail Х22, not Э4б.
+The owner (2026-12-14): «вар уже должен быть на рельсах Classic» — Э4 moved only damage and rage; buffs, debuffs and durations are still the old ones. Everything needed is in [warrior-classic-spec.md](../warrior-classic-spec.md): every mismatch with file:line, the Classic number and spell id, the sources inside the repository (no network needed), the MaNGOS creature-damage formula for Demoralizing Shout, weapon normalization per ability, diminishing returns of stuns, and the owner's answers (§6). All of §6 is decided (item 1, durations in seconds on the fight clock — owner «да» 2026-12-14). Buffs carried between fights and rebuffing are tail Х22, not Э4б.
 
 Also recorded this session: tails Х20 (fleeing mobs, Hamstring/Piercing Howl) and Х21 (Disarm after К4) in PLAN; world PvP stays the idea IDEA-01 in OPEN-WORK (figures walk in from the map edge, tap to fight, Classic PvP rules).
 
@@ -1193,7 +1193,7 @@ classic-shield-block.json, classic-warrior-talents.json) — генератор 
 
 - main = `cea132f` (#140 merged).
 - Branch `claude/dreamy-hopper-os1xvy` = the Э4 branch `claude/stat-01-warrior-ranks-1797210506` (simulator `sim_player_path.cjs`, `lib_reference_gear.cjs` fix) + Э4 itself. PR opened for the owner; merge only on the owner's explicit «да».
-- Э4 done in code: warrior rage abilities on Classic trainer ranks. Data: `scripts/build_classic_data.py` reads MaNGOS `npc_trainer` (pinned, SHA256), teaching spell → rank from `scripts/data/classic-trainer-teach.json` (Classic Era SpellEffect on wago.tools; the generator reads a curl-downloaded CSV via `--teach-csv`, wago refuses Python's downloader), numbers from Wowhead Classic tooltips (`nether.wowhead.com` is now reachable; snapshot `classic-resource-tooltips.json`) → `src/generated/classic-resource-ranks.json`. Engine: `resourceRank` (`script-05/060`), `rankHit` (`120`), callers in `220` use multiplier 1. Details and the before/after table: [evidence/stat-01-warrior-ranks-2026-12-14.md](evidence/stat-01-warrior-ranks-2026-12-14.md).
+- Э4 done in code: warrior rage abilities on Classic trainer ranks. Data: `scripts/build_classic_data.py` reads MaNGOS `npc_trainer` (pinned, SHA256), teaching spell → rank from `scripts/data/classic-trainer-teach.json` (Classic Era SpellEffect on wago.tools; the generator reads a curl-downloaded CSV via `--teach-csv`, wago refuses Python's downloader), numbers from Wowhead Classic tooltips (`nether.wowhead.com` is now reachable; snapshot `classic-resource-tooltips.json`) → `src/generated/classic-resource-ranks.json`. Engine: `resourceRank` (`script-05/060`), `rankHit` (`120`), callers in `220` use multiplier 1. Details and the before/after table: [evidence/stat-01-warrior-ranks-2026-12-14.md](../evidence/stat-01-warrior-ranks-2026-12-14.md).
 - Tests: all 84 node tests green; `test_level_notify_browser.py` (with a warrior 7→8 «Удар героя — ранг 2» case) green; `sim_player_path.cjs 5 --only path` 0 errors, 0 hangs. Python Playwright locally: `pip install playwright==1.63.0` matches the preinstalled Chromium.
 
 ### Open: Э4 acceptance failed
@@ -1272,7 +1272,7 @@ Earlier handoffs moved from [AI-HANDOFF.md](../AI-HANDOFF.md) on 2026-12-05. His
 
 ## Handoff 2026-12-13 (6 s review done, cards А–Г)
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 (turn budget, review table). Evidence: [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Design: [stat-01-design-2026-12-12.md](../stat-01-design-2026-12-12.md), section 23 (turn budget, review table). Evidence: [evidence/stat-01-turn-budget-2026-12-13.md](../evidence/stat-01-turn-budget-2026-12-13.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-13, 6 s turn budget: review done, cards А–Г done)
 
@@ -1293,7 +1293,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 ## Handoff 2026-12-13 (6 s turn budget ready, before the review)
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 for the turn budget. Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](../stat-01-design-2026-12-12.md), section 23 for the turn budget. Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-13, STAT-01: 6 s turn budget ready on its branch)
 
@@ -1301,7 +1301,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 - **Branch `claude/stat-01-turn-budget-1797188396`** (from Э3 `4eaf1ac`) = 6 s turn budget for all classes; draft PR into the Э3 branch. Owner decisions (7 cards) are in the PLAN journal and the table of design section 23.
 - Engine: hero turn clock in `script-05/130-auto-use.js` (`spendTime`, `spendGcd`, `heroClockStart`/`heroClockEnd`, `heroTurnLoop`, `casterTurn`, `wandTail`, `swingSeconds`, `cdTurns`/`cdTick`/`cdCut`, `dotTarget`); `170-step.js` starts and ends the clock; Classic energy and rage in `120-battle-core.js` (`ENERGY_CFG`, `RAGE_CFG`, `gainRage`); spell pushback is the Classic delay (`pushbackDelay`, `pushMul`), `CAST_INSTANT`/`castPushed`/`castNow` are gone; `HEALAUTO` is gone (UI text from `autoAttackText`); all heroes speed 100 (`HERO_SPEED`).
 - Data: `scripts/build_classic_data.py` now keeps `cd` (seconds) and `channel` per rank; `src/generated/classic-spells.json` regenerated (`--check` passes).
-- Class-rule probe: 10 known entries gone, 10 new as `STAT01-TURN` with reasons in [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Fingerprint baseline regenerated (300 of 300 changed, wins 204 → 204). A priest healer holds its damage filler on a live tank's target while its threat is at least half the tank's.
+- Class-rule probe: 10 known entries gone, 10 new as `STAT01-TURN` with reasons in [evidence/stat-01-turn-budget-2026-12-13.md](../evidence/stat-01-turn-budget-2026-12-13.md). Fingerprint baseline regenerated (300 of 300 changed, wins 204 → 204). A priest healer holds its damage filler on a live tank's target while its threat is at least half the tank's.
 
 ### Checks run (on the last commit)
 
@@ -1321,7 +1321,7 @@ MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators
 
 ## Handoff 2026-12-13 (STAT-01 Э3: all node tests green)
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](../stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-13, STAT-01 Э3: all node tests green)
 
@@ -1333,7 +1333,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
   2. Priest heal choice (`script-05/225-priest-classic.js`, `bestHeal`): the cheapest heal that covers the wound (urgent: Flash Heal → Heal → Greater Heal; otherwise Lesser Heal → Heal → Greater Heal), the biggest when none covers it. The separate Greater Heal branch and the low-mana Lesser Heal override are gone.
   3. One buff rule (owner: «будь последовательным»): long buffs free at the start, as if cast before the fight — Power Word: Fortitude, Divine Spirit (healer, every mana ally), Inner Fire. Exceptions are the short ones: paladin blessings cost mana, last 50 turns (`PALADIN_CLASSIC.blessTurns`, 5 min), expire through `paladinUnbless` (called from `startTurn` in `120-battle-core.js`) and are renewed by the paladin in its turn after healing; Battle Shout (`warriorShout`, `220-warrior-classic.js`) is shouted in combat for 10 rage, lasts 20 turns, a stronger shout (Improved Battle Shout) replaces a weaker one.
   4. `test_arms_proto` accessory experiment: role output changes, health and mana do not (Classic HP since Э2 has no tavern bonus).
-  5. Class-rule probe (`scripts/lib_class_probe.cjs`): heroes in the green set (old `starter()` removed), hard context enemies ×1.5 attack (`atkMul`). 7 known entries no longer occur (removed), 14 new recorded as `STAT01-GREEN` with reasons one by one in [evidence/stat-01-green-probe-2026-12-13.md](evidence/stat-01-green-probe-2026-12-13.md): group heals need area damage the probe lacks; Fear and Blessing of Protection are panic buttons; warrior Cleave/Hamstring/Thunder Clap and Hurricane wait for the Classic rage formula and the 6 s budget.
+  5. Class-rule probe (`scripts/lib_class_probe.cjs`): heroes in the green set (old `starter()` removed), hard context enemies ×1.5 attack (`atkMul`). 7 known entries no longer occur (removed), 14 new recorded as `STAT01-GREEN` with reasons one by one in [evidence/stat-01-green-probe-2026-12-13.md](../evidence/stat-01-green-probe-2026-12-13.md): group heals need area damage the probe lacks; Fear and Blessing of Protection are panic buttons; warrior Cleave/Hamstring/Thunder Clap and Hurricane wait for the Classic rage formula and the 6 s budget.
 - Other test updates: `test_spell_ranks` accepts the heal multipliers in the `bestHeal` list (`['pheal', 1.2]`); `test_warrior_tank` Sunder-in-party check over 10 fights (tank short of rage until Classic rage); arms-proto flag-off baseline regenerated twice (heal rule: 26 of 300 changed, wins 202 → 204; buff rule: 123 changed, wins 204 → 204). Battle Shout in combat moved a few warrior tests (each commented): Overpower crits over 100 fights, Berserker Rage ≥ 2 of 10, Improved Rend with only Rend in the kit, rage smoke test by peak rage, neutral training accepts the shout as the level-1 ability and free Fortitude without mana.
 
 ### Checks run (on the last commit)
@@ -1355,7 +1355,7 @@ MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators
 
 ## Handoff 2026-12-13 (STAT-01 Э3: red tests, 4 left for the owner)
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](../stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-13, STAT-01 Э3: red tests, 4 left for the owner)
 
@@ -1395,7 +1395,7 @@ MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators
 
 ## Handoff 2026-12-13 (STAT-01 Э3 step 2 done)
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](../stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-13, STAT-01 Э3 step 2 done)
 
@@ -1403,7 +1403,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 - **PR #137** (draft, head `claude/great-mccarthy-k78dpy`) = Э2. Not merged alone: it merges together with Э3 on the owner's word.
 - **Branch `claude/stat-01-enemies-1797177483`** (on top of Э2) = Э3, no PR yet (owner has not asked):
   - step 1 (`0bcd30c`, `7748678`): enemies on Classic creature numbers; curves removed.
-  - step 2 content (`bd77134`): 29 invented and aggregate enemies replaced by real Classic creatures of their zone and level, by the owner's answers in [evidence/stat-01-enemy-replacements-2026-12-13.md](evidence/stat-01-enemy-replacements-2026-12-13.md).
+  - step 2 content (`bd77134`): 29 invented and aggregate enemies replaced by real Classic creatures of their zone and level, by the owner's answers in [evidence/stat-01-enemy-replacements-2026-12-13.md](../evidence/stat-01-enemy-replacements-2026-12-13.md).
   - step 2 data (`8554087`): `build_classic_data.py` (152 mapped, only `trainingDummy` unmapped), `build_quest_data.py`, world snapshot. **Bug found and fixed:** clone `wt_mgnoll` still had base `gnollRunt` (removed key), so the game rejected wt_paws and wt_flint; base is now `riverpawRunt`. Snapshot diff checked field by field: only enemy replacements with their labels, texts and tips, wf_coast2 level 14 → 20, rr_howler 21 → 25, rr_assess 9 → 6+3, rr_baying 10 → 6+4; 220 quests, places, roads, zones unchanged.
   - step 2 tests (`763fd92`): old keys renamed in tests, simulators and `test_quest_mechanics_browser.py`; hunter pet `wolf` kept. Not a plain rename: probe mobs at 4/5 → Kobold Laborer / Tunneler (Vermin 1–2 is grey there); Pummel test uses `murlocOracle` (Riverpaw Outrunner is a brute); `test_distance_charge` has its own caster fight (Elwynn gnolls lost their healer); unmapped case in `test_classic_stats` uses `trainingDummy`; `test_battle_log_short` counts a unit name as at most 16 characters (real names are long); oracle tips counted by name; Keeshan's waves are Blackrock Trackers, catapult guards Dragonmaw Centurions; `fixtures/quest-graph.json` regenerated (was 81 quests; `sim_campaign` crashed).
 
@@ -1430,7 +1430,7 @@ MaNGOS Zero DB pinned at commit 325948a (raw SQL is downloaded by the generators
 
 ## Handoff 2026-12-13 (STAT-01 Э3 step 1 and step 2 WIP)
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Design of this work: [stat-01-design-2026-12-12.md](../stat-01-design-2026-12-12.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-13, STAT-01 Э3 step 1 done)
 
@@ -1449,12 +1449,12 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 
 ### Next
 
-**WIP `bd77134` (2026-12-13, not built or tested):** Э3 step 2 applied by the owner's answers (owner: fight at the creature's Classic level — wf_coast2 → 20, rr_howler → 25; goals split rr_assess 6+3, rr_baying 6+4; Elwynn gnoll healer removed; «Койот» from Wowhead ruRU; Defias Henchman as group boss). Done: engine enemies renamed to real creatures (script-05 030, 190, 200), types/schools (205), icons (script-06 100), ambush pools (300), summoner without default add (160), zone files (clones via base/set, fights, goals, labels, texts), mapping `scripts/data/classic-creatures.json` (only `trainingDummy` unmapped). Proposal and evidence: [evidence/stat-01-enemy-replacements-2026-12-13.md](evidence/stat-01-enemy-replacements-2026-12-13.md). Left: `build_classic_data.py`, `build_quest_data.py`, `test_world_content_snapshot.py --update`, build; rename old enemy keys in tests and sims (`lib_class_probe` MOBS etc.; `wolf` is also the hunter pet — keep it); all tests (baseline before step 2: 72 pass, the 10 red listed below).
+**WIP `bd77134` (2026-12-13, not built or tested):** Э3 step 2 applied by the owner's answers (owner: fight at the creature's Classic level — wf_coast2 → 20, rr_howler → 25; goals split rr_assess 6+3, rr_baying 6+4; Elwynn gnoll healer removed; «Койот» from Wowhead ruRU; Defias Henchman as group boss). Done: engine enemies renamed to real creatures (script-05 030, 190, 200), types/schools (205), icons (script-06 100), ambush pools (300), summoner without default add (160), zone files (clones via base/set, fights, goals, labels, texts), mapping `scripts/data/classic-creatures.json` (only `trainingDummy` unmapped). Proposal and evidence: [evidence/stat-01-enemy-replacements-2026-12-13.md](../evidence/stat-01-enemy-replacements-2026-12-13.md). Left: `build_classic_data.py`, `build_quest_data.py`, `test_world_content_snapshot.py --update`, build; rename old enemy keys in tests and sims (`lib_class_probe` MOBS etc.; `wolf` is also the hunter pet — keep it); all tests (baseline before step 2: 72 pass, the 10 red listed below).
 
 **Warlock note (owner 2026-12-13, for Э7):** with the 6 s budget an affliction warlock puts one instant DoT (1.5 s) on up to 4 targets per turn; Corruption is instant only with Improved Corruption 5/5. Decide then whether DoTs on several targets in one turn work like a healer's several heals.
 
 
-1. **Э3 step 2 — no invented enemies (owner, rule 14).** Proposal for the owner (2026-12-13, no code yet, waiting for answers to its 5 questions): [evidence/stat-01-enemy-replacements-2026-12-13.md](evidence/stat-01-enemy-replacements-2026-12-13.md). 29 keys in `unmapped` of `scripts/data/classic-creatures.json` (list with candidates there). Each encounter use (about 90, zone quest files) gets the real Classic creature of its zone and level: split aggregate keys (e.g. `kobold` → Kobold Vermin 6 / Worker 257 / Laborer 80; `gnollRunt`, `thief`, `wolf`, `boar` → Stonetusk Boar 113, `pirate`), replace invented ones (`bloodhowl`, `defiasCaptain`, `moonChief`, `vulture`, `dw_shade`, `dw_ghoul`, …) with the creature Classic has there. Names in Russian from the Classic ruRU client where the generator has them. A change of enemy name or count in a quest is content — show the owner the list before coding. `trainingDummy` stays (tutorial target).
+1. **Э3 step 2 — no invented enemies (owner, rule 14).** Proposal for the owner (2026-12-13, no code yet, waiting for answers to its 5 questions): [evidence/stat-01-enemy-replacements-2026-12-13.md](../evidence/stat-01-enemy-replacements-2026-12-13.md). 29 keys in `unmapped` of `scripts/data/classic-creatures.json` (list with candidates there). Each encounter use (about 90, zone quest files) gets the real Classic creature of its zone and level: split aggregate keys (e.g. `kobold` → Kobold Vermin 6 / Worker 257 / Laborer 80; `gnollRunt`, `thief`, `wolf`, `boar` → Stonetusk Boar 113, `pirate`), replace invented ones (`bloodhowl`, `defiasCaptain`, `moonChief`, `vulture`, `dw_shade`, `dw_ghoul`, …) with the creature Classic has there. Names in Russian from the Classic ruRU client where the generator has them. A change of enemy name or count in a quest is content — show the owner the list before coding. `trainingDummy` stays (tutorial target).
 2. Fix the 9 red tests; regenerate the arms flag-off baseline; run `test_new_player_path_browser.py`; party sims by zone.
 3. Merge path: PR for Э3 on top of #137; both merge together on the owner's word.
 4. Right after Э3 (owner 2026-12-13): **6 s turn budget** for every hero — a spell costs its cast time, an instant 1.5 s, an unfinished cast carries into the next turn; healers can heal several targets per turn. Separate PR.
@@ -1505,7 +1505,7 @@ Step 3 — companion full set (design section 16):
 
 ## Handoff 2026-12-12 (STAT-01 Э1 merged, Э2 started)
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-12, STAT-01 Э1 merged, Э2 started)
 
@@ -1547,7 +1547,7 @@ All 79 `scripts/test_*.cjs` pass; `scripts/check_source_edits.py` passes; `build
 
 main and live = `09079bd` (#134: plan reorder). This session changed documents only, on branch `claude/sweet-fermi-xxnd2c` (not merged, no PR): no source or script change, nothing to build.
 
-- [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md): the owner went through a 20-card decision deck and chose **full Classic 1.12 emulation** (heroes and enemies on Classic numbers, real skill ranks), not the earlier «share of Classic» model; sections 3–5 are superseded as a principle, the Classic formulas in them stay. Decision table at the top, stages Э1–Э9 in section 11.
+- [stat-01-design-2026-12-12.md](../stat-01-design-2026-12-12.md): the owner went through a 20-card decision deck and chose **full Classic 1.12 emulation** (heroes and enemies on Classic numbers, real skill ranks), not the earlier «share of Classic» model; sections 3–5 are superseded as a principle, the Classic formulas in them stay. Decision table at the top, stages Э1–Э9 in section 11.
 - PLAN «Сейчас»: п. 1 STAT-01 Э1–Э9 → п. 2 companion relic → п. 3 LOOT-04+05 vendor with refresh → hunter → class features → balance → skill effects. Journal row added. OPEN-WORK STAT-01, LOOT-02/04/05, PARTY-04 updated.
 
 ## Next
@@ -1638,11 +1638,11 @@ Branch with step 3b PR 2 (distance model + warrior Charge; details and numbers i
 
 ## Previous handoff (2026-12-04, after PRs #63–#65)
 
-Merged and live: **PR #63** (`4203ad0`, Publish green incl. deploy): the spec selector moved from «Герой» to the «Умения» book header (same cards and 2 s cast as «Отряд», no talents button there — the book has its «Таланты» tab; before 10 the line «Специализация — на 10 уровне»; «Отряд» unchanged; `script-16` finds the non-hero-mode spec box by `data-hero-spec`). **PR #64** (`ef91c4c`): `script-06` split into 38 parts `src/scripts/script-06/` (byte-identical build). **PR #65** (open at handoff, CI running): talent rules core `src/core/talents.js` (marker `__AZEROT_CORE_TALENTS__`, test `test_core_talents.cjs`; behaviour proven identical by a full rules dump and the battle fingerprint; HTML fingerprints changed). Owner decision 2026-12-04: stop architecture after #65 (the combat module is not needed now; extract modules only where a change runs into the code structure) and go to step 3b PR 2 (distance model + Charge). Next: [next-session-prompt.md](../next-session-prompt.md).
+Merged and live: **PR #63** (`4203ad0`, Publish green incl. deploy): the spec selector moved from «Герой» to the «Умения» book header (same cards and 2 s cast as «Отряд», no talents button there — the book has its «Таланты» tab; before 10 the line «Специализация — на 10 уровне»; «Отряд» unchanged; `script-16` finds the non-hero-mode spec box by `data-hero-spec`). **PR #64** (`ef91c4c`): `script-06` split into 38 parts `src/scripts/script-06/` (byte-identical build). **PR #65** (open at handoff, CI running): talent rules core `src/core/talents.js` (marker `__AZEROT_CORE_TALENTS__`, test `test_core_talents.cjs`; behaviour proven identical by a full rules dump and the battle fingerprint; HTML fingerprints changed). Owner decision 2026-12-04: stop architecture after #65 (the combat module is not needed now; extract modules only where a change runs into the code structure) and go to step 3b PR 2 (distance model + Charge). Next: [next-session-prompt.md](next-session-prompt.md).
 
 ## Previous handoff (2026-12-04, after PR #62, main `4092eca`)
 
-Steps 1–2 of stage 3 merged. Owner decision 2026-12-04: first move the spec selector out of «Герой» (it makes the hero tab shift on phones) into «Умения» (same cards as in «Отряд», in the book header); «Отряд» unchanged. Then split `script-06`. Details: [next-session-prompt.md](../next-session-prompt.md). No workflow ran on `4092eca` after the merge (publish did not run; site build is byte-identical).
+Steps 1–2 of stage 3 merged. Owner decision 2026-12-04: first move the spec selector out of «Герой» (it makes the hero tab shift on phones) into «Умения» (same cards as in «Отряд», in the book header); «Отряд» unchanged. Then split `script-06`. Details: [next-session-prompt.md](next-session-prompt.md). No workflow ran on `4092eca` after the merge (publish did not run; site build is byte-identical).
 
 ## Previous handoff (2026-12-04, architecture stage 3 step 2, branch `claude/eager-carson-7cddv9`)
 
@@ -1658,7 +1658,7 @@ Stage 1 analysis: [architecture-analysis-2026-12-03.md](architecture-analysis-20
 
 ## Previous handoff (2026-12-03, main `98ed53e`)
 
-**Released:** step 3b PR 1 (PR #57). **Owner decision: architecture first, then step 3b PR 2–3.** Stages, each its own PR: (1) read-only analysis of the edits manifests, build size and source-slicing tests, reconciled with the unfinished [architecture proposal](architecture-proposal-2026-11-28.md), [modularization notes](modularization-notes.md) and [core module contract](core-module-contract.md); (2) bake edits into the base with byte-identical built HTML (SHA256) and unchanged fight fingerprint; (3) modules into `src/core/` one per PR; (4) trimming only by an owner-approved list. **Next session: [next-session-prompt.md](../next-session-prompt.md).**
+**Released:** step 3b PR 1 (PR #57). **Owner decision: architecture first, then step 3b PR 2–3.** Stages, each its own PR: (1) read-only analysis of the edits manifests, build size and source-slicing tests, reconciled with the unfinished [architecture proposal](architecture-proposal-2026-11-28.md), [modularization notes](modularization-notes.md) and [core module contract](core-module-contract.md); (2) bake edits into the base with byte-identical built HTML (SHA256) and unchanged fight fingerprint; (3) modules into `src/core/` one per PR; (4) trimming only by an owner-approved list. **Next session: [next-session-prompt.md](next-session-prompt.md).**
 
 ## Current handoff (2026-12-03 late night, merged as PR #57)
 
@@ -1666,23 +1666,23 @@ Stage 1 analysis: [architecture-analysis-2026-12-03.md](architecture-analysis-20
 
 ## Current handoff (2026-12-03 night, main `28c42a7`)
 
-**Released 2026-12-03 (PR #54, Publish green):** step 3 sectors 7–8. Sector 7: «Новый уровень» plays the owner's WoW Level Up sound via the WebAudio effects bus (`scripts/build_level_sound.py`, `--check`); after it a centred «Новое умение» (WoW icon, name, button «Умения» — named like the menu tab, owner: names must be consistent everywhere) opens the book on that section, new tiles glow until their card is opened. Sector 8: hero stats as the Classic character sheet (Основные / Атака / Защита / Ресурс), base = hero alone without items and party effects, green/red with the difference in brackets, «От экипировки» removed. Tests `test_level_notify_browser.py`, `test_hero_stats_browser.py`. The live check from the session environment failed (`stipnek.github.io` unreachable); the owner will look in the live game later. Owner decision for step 3b: when the new talent rules (points from 10, 5 per tier) go live, **every existing hero's talents are reset, as in WoW after a talent patch**: points are refunded under the new rules and the player spends them again; the chosen spec stays. Heroes at 10–14 (no spec yet under the old rule) get the spec choice window. No conversion of old talent picks. **Next session: [next-session-prompt.md](../next-session-prompt.md)**, step 3b.
+**Released 2026-12-03 (PR #54, Publish green):** step 3 sectors 7–8. Sector 7: «Новый уровень» plays the owner's WoW Level Up sound via the WebAudio effects bus (`scripts/build_level_sound.py`, `--check`); after it a centred «Новое умение» (WoW icon, name, button «Умения» — named like the menu tab, owner: names must be consistent everywhere) opens the book on that section, new tiles glow until their card is opened. Sector 8: hero stats as the Classic character sheet (Основные / Атака / Защита / Ресурс), base = hero alone without items and party effects, green/red with the difference in brackets, «От экипировки» removed. Tests `test_level_notify_browser.py`, `test_hero_stats_browser.py`. The live check from the session environment failed (`stipnek.github.io` unreachable); the owner will look in the live game later. Owner decision for step 3b: when the new talent rules (points from 10, 5 per tier) go live, **every existing hero's talents are reset, as in WoW after a talent patch**: points are refunded under the new rules and the player spends them again; the chosen spec stays. Heroes at 10–14 (no spec yet under the old rule) get the spec choice window. No conversion of old talent picks. **Next session: [next-session-prompt.md](next-session-prompt.md)**, step 3b.
 
 ## Current handoff (2026-12-03 evening, live `d92f62d`)
 
-**Released 2026-12-03 (PR #52, Publish green):** step 3 sector 6 — battle summary (В96): deaths in order with the enemy ability, damage and turn; tabs Урон / Лечение / Получено with WoW icons; tap a hero → skills with uses and amounts. DoT/HoT events carry the effect name `fx` (presentation only, fingerprint unchanged). Tests `test_battle_summary.cjs`, `test_battle_summary_browser.py`. Notes for later in the work map (enemy abilities without WoW icons — Wowhead was blocked in this session; «Без танка» hint before spec 10). **Next session: [next-session-prompt.md](../next-session-prompt.md)**, sector 7.
+**Released 2026-12-03 (PR #52, Publish green):** step 3 sector 6 — battle summary (В96): deaths in order with the enemy ability, damage and turn; tabs Урон / Лечение / Получено with WoW icons; tap a hero → skills with uses and amounts. DoT/HoT events carry the effect name `fx` (presentation only, fingerprint unchanged). Tests `test_battle_summary.cjs`, `test_battle_summary_browser.py`. Notes for later in the work map (enemy abilities without WoW icons — Wowhead was blocked in this session; «Без танка» hint before spec 10). **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 7.
 
 ## Current handoff (2026-12-03, live `701faf4`)
 
-**Released 2026-12-03 (PR #50, Publish green, live `version.json` = `701faf4`):** step 3 sector 5 — battle card for heroes, pets and enemies (bars, effects with WoW icons, «Умения» opens the book over the card, fight paused; enemies show target and abilities). Earlier the same day: «Активировать» in the talent window (PR #48) and full-cell battle bar icons (PR #49). Owner decisions recorded in the work map: a distance model (far / approaching / in melee) for the warrior's Charge in step 3b, then ranged retreat and kiting (step 3c); quests in step 6 with packs of 3–5 instead of fights of 2 and progress by map points. **Next session: [next-session-prompt.md](../next-session-prompt.md)**, sector 6 (battle summary).
+**Released 2026-12-03 (PR #50, Publish green, live `version.json` = `701faf4`):** step 3 sector 5 — battle card for heroes, pets and enemies (bars, effects with WoW icons, «Умения» opens the book over the card, fight paused; enemies show target and abilities). Earlier the same day: «Активировать» in the talent window (PR #48) and full-cell battle bar icons (PR #49). Owner decisions recorded in the work map: a distance model (far / approaching / in melee) for the warrior's Charge in step 3b, then ranged retreat and kiting (step 3c); quests in step 6 with packs of 3–5 instead of fights of 2 and progress by map points. **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 6 (battle summary).
 
 ## Current handoff (2026-12-02 late night, live `1d36732`)
 
-**Released 2026-12-02 (PR #46, Publish green, live `version.json` = `1d36732`):** two small fixes from the owner: Improved Heroic Strike now has its Classic icon `ability_rogue_ambush`, and the «Таланты» tab in the skill book is shown only when the talent window can be opened (never for companions). Step 3 sector 4: floating numbers like WoW (white damage, yellow crit, green heal; damage taken by own heroes stays red, as in Classic, owner decision) and flashes in the WoW school colour on the target (presentation only, `FX_SCHOOL` in `script-06.…step3-numbers-fx`). A parry now floats «Парирование» instead of «щит 0». Fix found on the owner's video: the screen jumped on a pet's turn (an invisible passive-row placeholder on the pet's bar). New test `test_battle_numbers_browser.py`. **Next session: [next-session-prompt.md](../next-session-prompt.md)**, sector 5 (hero card in battle) onward. Local browser tests need `pip install playwright==1.63.0`. A short video (Playwright `record_video_dir`) caught a bug the screenshots missed: keep sending video for battle sectors.
+**Released 2026-12-02 (PR #46, Publish green, live `version.json` = `1d36732`):** two small fixes from the owner: Improved Heroic Strike now has its Classic icon `ability_rogue_ambush`, and the «Таланты» tab in the skill book is shown only when the talent window can be opened (never for companions). Step 3 sector 4: floating numbers like WoW (white damage, yellow crit, green heal; damage taken by own heroes stays red, as in Classic, owner decision) and flashes in the WoW school colour on the target (presentation only, `FX_SCHOOL` in `script-06.…step3-numbers-fx`). A parry now floats «Парирование» instead of «щит 0». Fix found on the owner's video: the screen jumped on a pet's turn (an invisible passive-row placeholder on the pet's bar). New test `test_battle_numbers_browser.py`. **Next session: [next-session-prompt.md](next-session-prompt.md)**, sector 5 (hero card in battle) onward. Local browser tests need `pip install playwright==1.63.0`. A short video (Playwright `record_video_dir`) caught a bug the screenshots missed: keep sending video for battle sectors.
 
 ## Current handoff (2026-12-02 night, live `5f56733`)
 
-**Released 2026-12-02 (PR #43, Publish green, live `version.json` = `5f56733`):** step 3 sectors 1–3 — bottom menu with WoW icons, skill book («Умения»: sections, cards with «У нас» / «Когда применяет» / «В WoW Classic», companions' books), battle skill bar 6 + 1 with the gold next-skill frame (D6), talents from «Отряд», spec selector without captions, tap a companion to remove it, Classic icons for every skill/aura/auto-attack. **Next session: [next-session-prompt.md](../next-session-prompt.md)** — step 3 sector 4 (numbers and school flashes) onward. Note: on 2026-12-02 GitHub delivered push/PR events to Actions with a long delay; manual `workflow_dispatch` runs worked meanwhile.
+**Released 2026-12-02 (PR #43, Publish green, live `version.json` = `5f56733`):** step 3 sectors 1–3 — bottom menu with WoW icons, skill book («Умения»: sections, cards with «У нас» / «Когда применяет» / «В WoW Classic», companions' books), battle skill bar 6 + 1 with the gold next-skill frame (D6), talents from «Отряд», spec selector without captions, tap a companion to remove it, Classic icons for every skill/aura/auto-attack. **Next session: [next-session-prompt.md](next-session-prompt.md)** — step 3 sector 4 (numbers and school flashes) onward. Note: on 2026-12-02 GitHub delivered push/PR events to Actions with a long delay; manual `workflow_dispatch` runs worked meanwhile.
 
 ## Current handoff (2026-12-02, live `6e32d1d`)
 
@@ -1783,21 +1783,21 @@ Combat and progression documents, remaining quest documents, archived audits (op
 
 # AI handoff
 
-Start here after [CLAUDE.md](../CLAUDE.md). Current plan: [slice-1-work-map.md](slice-1-work-map.md); requirements: [OPEN-WORK.md](OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md). Current plan: [slice-1-work-map.md](../slice-1-work-map.md); requirements: [OPEN-WORK.md](../OPEN-WORK.md); prompt for a new session: [next-session-prompt.md](next-session-prompt.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ## Next action (2026-12-11): SLOT-01 (LOOT-01 released)
 
-SLOT-01 on branch `claude/brave-curie-j21ct5` (from main `f771f11`, not merged, not live): PR 1 (17 slots, Classic dual wield, ring/trinket choice, D4 doll) done with tests, see the SLOT-01 row of [OPEN-WORK.md](OPEN-WORK.md); window remade as the WoW 1.12 CharacterFrame and bag (owner 2026-12-11); PR 2 (solo enemy attack in the reference gear of the level) done, see [evidence/slot-01/enemy-tuning-2026-12-11.md](evidence/slot-01/enemy-tuning-2026-12-11.md) (owner answered its questions 2026-12-11: keep, `rr_menace` one orc at a time, groups after LOOT-03/04/05, shirt/tabard frames removed). Next: owner review of the SLOT-01 pull request (no merge without approval).
+SLOT-01 on branch `claude/brave-curie-j21ct5` (from main `f771f11`, not merged, not live): PR 1 (17 slots, Classic dual wield, ring/trinket choice, D4 doll) done with tests, see the SLOT-01 row of [OPEN-WORK.md](../OPEN-WORK.md); window remade as the WoW 1.12 CharacterFrame and bag (owner 2026-12-11); PR 2 (solo enemy attack in the reference gear of the level) done, see [evidence/slot-01/enemy-tuning-2026-12-11.md](../evidence/slot-01/enemy-tuning-2026-12-11.md) (owner answered its questions 2026-12-11: keep, `rr_menace` one orc at a time, groups after LOOT-03/04/05, shirt/tabard frames removed). Next: owner review of the SLOT-01 pull request (no merge without approval).
 
 Owner input 2026-12-11 (interface, not yet scheduled): «делай красиво и по классике», use the best mobile interface ideas — references Raid: Shadow Legends and AFK Journey (vertical, closest to our game); WoW UI pieces from the texture/FrameXML repositories may be used; always show before/after screenshots; remember it is a pocket WoW. Visual direction stays with the owner: propose concrete changes with before/after, do not restyle on our own.
 
-Branch `claude/elegant-faraday-hkc6fo` (from main `e192112`; merged as PR #100, live `f771f11` since 2026-12-11): LOOT-01 Classic quest rewards — see the LOOT-01 row of [OPEN-WORK.md](OPEN-WORK.md) and [MACHINE.md](quests/MACHINE.md#награды-loot-01-2026-12-11). Owner check in play of the reward list (`docs/quests/machine/loot.md`) is still open. Next (owner 2026-12-11): SLOT-01 (all equipment slots) → LOOT-03 Deadmines loot as in Classic → LOOT-04 vendor → LOOT-05 world loot; also STAT-01 (spirit for healers, hit; design first) and LOOT-02 (buffs, auction house).
+Branch `claude/elegant-faraday-hkc6fo` (from main `e192112`; merged as PR #100, live `f771f11` since 2026-12-11): LOOT-01 Classic quest rewards — see the LOOT-01 row of [OPEN-WORK.md](../OPEN-WORK.md) and [MACHINE.md](../quests/MACHINE.md#награды-loot-01-2026-12-11). Owner check in play of the reward list (`docs/quests/machine/loot.md`) is still open. Next (owner 2026-12-11): SLOT-01 (all equipment slots) → LOOT-03 Deadmines loot as in Classic → LOOT-04 vendor → LOOT-05 world loot; also STAT-01 (spirit for healers, hit; design first) and LOOT-02 (buffs, auction house).
 
 ## Next action (2026-12-10, late night): quest revision, then step 5
 
-**Step 1 done (read-only), branch `claude/dreamy-fermi-5r8cl2`:** [evidence/quest-revision-2026-12-10](evidence/quest-revision-2026-12-10/README.md) — six confirmed bugs (Б1 Westfall locked behind Hogger, Б2 Defias chain needs Redridge 21, Б3 simulators miss `V56_LEVELS`, Б4 Eagan does not open Wolves, Б5 goal labels ≠ fight enemies, Б6 Redridge 18–26 visible from level 1), doc drift, nine owner questions and a per-quest table vs Classic. No fixes until the owner approves.
+**Step 1 done (read-only), branch `claude/dreamy-fermi-5r8cl2`:** [evidence/quest-revision-2026-12-10](../evidence/quest-revision-2026-12-10/README.md) — six confirmed bugs (Б1 Westfall locked behind Hogger, Б2 Defias chain needs Redridge 21, Б3 simulators miss `V56_LEVELS`, Б4 Eagan does not open Wolves, Б5 goal labels ≠ fight enemies, Б6 Redridge 18–26 visible from level 1), doc drift, nine owner questions and a per-quest table vs Classic. No fixes until the owner approves.
 
-**Done later the same day on the branch (owner approved each step):** bugs Б1–Б6; Classic XP table and cap 60, Classic quest and mob XP (every kill in a quest fight, pull grinding included); kill goals ≤ 10; 18 Elwynn quests back; talk quests complete on arrival; **quest machine** built ([docs/quests/MACHINE.md](quests/MACHINE.md): extractor `scripts/quest_extract.py` → zone files `src/quests/zones/` → generator `scripts/build_quest_data.py` → `src/generated/quest-data.json`, `quest-xp.json`, report `docs/quests/machine/`). Next: teach the machine new quests (place, NPC, text, goals, fight) and a shared gather mechanic, then import Westfall, Redridge, Duskwood through it and rerun the simulator. Then (owner: «еще одну зону чтобы мы закрыли пробелы в прокачке») Wetlands: 32 Classic quests, places and roads from the zone file, official ruRU names from Wowhead. Then Hillsbrad Foothills on the owner's map art (`src/assets/hillsbrad.png`, zone `hillsbrad` in `src/core/world-maps.js`): 9 quests; most Southshore quests belong to Alterac Mountains and Arathi, still to do. Not merged, not live.
+**Done later the same day on the branch (owner approved each step):** bugs Б1–Б6; Classic XP table and cap 60, Classic quest and mob XP (every kill in a quest fight, pull grinding included); kill goals ≤ 10; 18 Elwynn quests back; talk quests complete on arrival; **quest machine** built ([docs/quests/MACHINE.md](../quests/MACHINE.md): extractor `scripts/quest_extract.py` → zone files `src/quests/zones/` → generator `scripts/build_quest_data.py` → `src/generated/quest-data.json`, `quest-xp.json`, report `docs/quests/machine/`). Next: teach the machine new quests (place, NPC, text, goals, fight) and a shared gather mechanic, then import Westfall, Redridge, Duskwood through it and rerun the simulator. Then (owner: «еще одну зону чтобы мы закрыли пробелы в прокачке») Wetlands: 32 Classic quests, places and roads from the zone file, official ruRU names from Wowhead. Then Hillsbrad Foothills on the owner's map art (`src/assets/hillsbrad.png`, zone `hillsbrad` in `src/core/world-maps.js`): 9 quests; most Southshore quests belong to Alterac Mountains and Arathi, still to do. Not merged, not live.
 
 **Import through the machine (2026-12-10, owner «гоу учи машину и переноси квесты»):** the machine now restores with overrides, builds new quests (`new`, `quest`, `enc`, enemy clones) and shared map gathering (`gather`; Milly's Harvest and Poor Old Blanchy, Wowhead item icons vendored). 169 quests in game (83 restored, 5 new); every Classic quest of the four zones has a decision, Season of Discovery quests cut by the generator. Leveling simulator: `docs/evidence/quest-revision-2026-12-10/sim_leveling.cjs` → `leveling-sim.md` (quests alone reach about 18–21 by quest level 25; gaps need grinding). Open: balance of the new fights (Грубобрюх name and stats are a guess), restored talk steps that are fights in Classic.
 
@@ -1811,7 +1811,7 @@ Maps: the owner has map art for all these zones, in different formats (2026-12-1
 
 PR #95 was merged and published on 2026-12-10 (`8a4a60b`). It held the tank and healer AI, cast pushback, warrior 32–50 and priest 14–40 with Mind Control. Start step 5 from main on a new branch; merge or publish only on «вливай» / «в лайв».
 
-Next: **step 5, Elwynn and Westfall mobs** ([slice-1-work-map.md](slice-1-work-map.md), «Шаг 5»). Hooks left open by the warrior/priest work, which step 5 must feed:
+Next: **step 5, Elwynn and Westfall mobs** ([slice-1-work-map.md](../slice-1-work-map.md), «Шаг 5»). Hooks left open by the warrior/priest work, which step 5 must feed:
 - enemy diseases and magic debuffs, so that Cure/Abolish Disease and Dispel Magic (priest 14/18/32) and the paladin cleanses have something to remove (now they only fire on the few existing debuffs);
 - enemy mana for casters and healers, and the priest's Mana Burn 24 (not done);
 - enemy fears and stuns on heroes; then Berserker Rage gets its fear immunity (now only rage ×2 from damage taken), and Iron Will / Unbreakable Will can open;
@@ -1821,31 +1821,31 @@ Start by reading the step 5 section and asking the owner short questions; number
 
 ## Earlier next action (2026-12-10, evening)
 
-Branch `claude/eager-darwin-qnherr` (merged later, PR #95–#97), on top of the tank/healer work: warrior 32–50 and priest 14–40 trainer abilities (commit 083eb85) and priest Mind Control 30, AI-driven (08520d8). Numbers, new class-rule ids and three open owner questions (AoE vs Shackle, Mind Control strength, Greater Heal priority): [evidence/warrior-priest-31-60-2026-12-10](evidence/warrior-priest-31-60-2026-12-10/README.md). Merge only on the owner's command.
+Branch `claude/eager-darwin-qnherr` (merged later, PR #95–#97), on top of the tank/healer work: warrior 32–50 and priest 14–40 trainer abilities (commit 083eb85) and priest Mind Control 30, AI-driven (08520d8). Numbers, new class-rule ids and three open owner questions (AoE vs Shackle, Mind Control strength, Greater Heal priority): [evidence/warrior-priest-31-60-2026-12-10](../evidence/warrior-priest-31-60-2026-12-10/README.md). Merge only on the owner's command.
 
 ## Earlier next action (2026-12-10, later)
 
-Branch `claude/eager-darwin-qnherr` (merged later, PR #95–#97): pushback by any direct hit (instants exempt), Defensive Stance −10% taken, Protection AI and attack 62 → 75, healer AI by damage forecast (priest, paladin, druid), Reach fix — one commit per item with a test; numbers in [evidence/tank-healer-2026-12-10](evidence/tank-healer-2026-12-10/README.md). Next on the same branch: warrior and priest 31–60 by Classic 1.12 (trainer verified against warcraft.wiki.gg, talents, AI, book, tests). Merge only on the owner's command.
+Branch `claude/eager-darwin-qnherr` (merged later, PR #95–#97): pushback by any direct hit (instants exempt), Defensive Stance −10% taken, Protection AI and attack 62 → 75, healer AI by damage forecast (priest, paladin, druid), Reach fix — one commit per item with a test; numbers in [evidence/tank-healer-2026-12-10](../evidence/tank-healer-2026-12-10/README.md). Next on the same branch: warrior and priest 31–60 by Classic 1.12 (trainer verified against warcraft.wiki.gg, talents, AI, book, tests). Merge only on the owner's command.
 
 ## Earlier next action (2026-12-10)
 
-The 2026-12-09 quick fix pack (items а–ж) is done on branch `claude/blissful-brown-lctdkg` (merged later, PR #94): one commit per item with a test, details in «Шаг 4к» of [slice-1-work-map.md](slice-1-work-map.md). Waiting for the owner: review of the screenshots (stats sheet in two columns, pet icons) and the group-quest numbers ([evidence](evidence/feedback-2026-12-09/group-pack5-sim.md)), then PR / merge only on the owner's command. Next: warrior and priest to 60 with the tank and healer-AI work folded in.
+The 2026-12-09 quick fix pack (items а–ж) is done on branch `claude/blissful-brown-lctdkg` (merged later, PR #94): one commit per item with a test, details in «Шаг 4к» of [slice-1-work-map.md](../slice-1-work-map.md). Waiting for the owner: review of the screenshots (stats sheet in two columns, pet icons) and the group-quest numbers ([evidence](../evidence/feedback-2026-12-09/group-pack5-sim.md)), then PR / merge only on the owner's command. Next: warrior and priest to 60 with the tank and healer-AI work folded in.
 
 ## Previous next action (2026-12-09)
 
-When the owner says «продолжить работу», start with the quick fix pack from the 2026-12-09 feedback (seven items а–ж in [next-session-prompt.md](next-session-prompt.md); details, files and lines in «Шаг 4к» of [slice-1-work-map.md](slice-1-work-map.md)), then warrior and priest to 60 with the tank and healer-AI work folded in.
+When the owner says «продолжить работу», start with the quick fix pack from the 2026-12-09 feedback (seven items а–ж in [next-session-prompt.md](next-session-prompt.md); details, files and lines in «Шаг 4к» of [slice-1-work-map.md](../slice-1-work-map.md)), then warrior and priest to 60 with the tank and healer-AI work folded in.
 
 ## Current state (2026-12-06, PR #89)
 
-Live after PR #87 (paladin 1.12 to 60, vendor gear), PR #88 (post-play fixes, fight charges, class window at creation) and PR #89 (merchant window as WoW 1.12 MerchantFrame, test `test_vendor_frame_browser.py`). Details: steps «4д»–«4з» in [slice-1-work-map.md](slice-1-work-map.md). Owner is play-testing. Next: warrior and priest to 60 by Classic 1.12 (like the paladin), then step 5; Classic items after all quests («Потом»). Prompt for a new session: [next-session-prompt.md](next-session-prompt.md).
+Live after PR #87 (paladin 1.12 to 60, vendor gear), PR #88 (post-play fixes, fight charges, class window at creation) and PR #89 (merchant window as WoW 1.12 MerchantFrame, test `test_vendor_frame_browser.py`). Details: steps «4д»–«4з» in [slice-1-work-map.md](../slice-1-work-map.md). Owner is play-testing. Next: warrior and priest to 60 by Classic 1.12 (like the paladin), then step 5; Classic items after all quests («Потом»). Prompt for a new session: [next-session-prompt.md](next-session-prompt.md).
 
 ## Paladin 1.12 (2026-12-06, branch `ccr-3e6aaf91-p1mh4s`, merged in PR #87)
 
-Paladin by Classic 1.12 to 60 and removal of the general magic resistance `res` — see «Шаг 4д» in [slice-1-work-map.md](slice-1-work-map.md) and [paladin-classic-2026-12-05.md](paladin-classic-2026-12-05.md). All `scripts/test_*.cjs` pass; fingerprint baseline regenerated. Owner 2026-12-06: auras work like warrior stances (spec state, no picker, resistance auras removed) — done; merge after the owner sees the answers. Next after the owner: warrior and priest to 60, then step 5.
+Paladin by Classic 1.12 to 60 and removal of the general magic resistance `res` — see «Шаг 4д» in [slice-1-work-map.md](../slice-1-work-map.md) and [paladin-classic-2026-12-05.md](../paladin-classic-2026-12-05.md). All `scripts/test_*.cjs` pass; fingerprint baseline regenerated. Owner 2026-12-06: auras work like warrior stances (spec state, no picker, resistance auras removed) — done; merge after the owner sees the answers. Next after the owner: warrior and priest to 60, then step 5.
 
 ## Vendor gear (2026-12-06, merged in PR #87)
 
-Merchant sells 75 generated white items for all six slots, and the equipment window shows worn items as icon cells in the slot buttons. See «Шаг 4е» in [slice-1-work-map.md](slice-1-work-map.md).
+Merchant sells 75 generated white items for all six slots, and the equipment window shows worn items as icon cells in the slot buttons. See «Шаг 4е» in [slice-1-work-map.md](../slice-1-work-map.md).
 
 ## Current state (2026-12-05 evening, live `74bb141`)
 
@@ -1863,7 +1863,7 @@ Next: the owner is play-testing and will bring bugs and questions to a new sessi
 
 Branch `ccr-cb950983-oeleah` (not merged): owner decision on hybrid talents recorded (work map, «Потом»); «Шаг 4г» PR B — the term «Учебный набор» removed from every screen, battle unchanged (see work map).
 
-**Branch `ccr-cb950983-oeleah` after PR #85 (not merged, 2026-12-05 night):** `2c6ceb3` — Classic creature types for all 81 enemies (enemy card shows «24 ур. · Нежить»), magic schools and per-school resistances, bleeds do not stick to mechanicals/elementals (new part `script-05/205-creature-schools.js`, test `test_creature_schools.cjs`; all `test_*.cjs` green, battle fingerprint unchanged). Docs: owner decisions (hybrid talents, levelling pace, all Classic dungeons, the Stockade right after step 6, types/schools/paladin order) in the work map; paladin plan with 1.12 trainer, talents and tree layout in [paladin-classic-2026-12-05.md](paladin-classic-2026-12-05.md). Then resistances (Classic ratings, 0/25/50/75% steps, racial: dwarf frost 10, night elf nature 10, gnome arcane 10; «Сопротивления» block in the hero sheet with the 1.12 icons; cards show non-zero values). Next: the whole paladin (trainer, auras with player choice, blessings, Exorcism/Turn Undead, three talent trees) — released only when complete.
+**Branch `ccr-cb950983-oeleah` after PR #85 (not merged, 2026-12-05 night):** `2c6ceb3` — Classic creature types for all 81 enemies (enemy card shows «24 ур. · Нежить»), magic schools and per-school resistances, bleeds do not stick to mechanicals/elementals (new part `script-05/205-creature-schools.js`, test `test_creature_schools.cjs`; all `test_*.cjs` green, battle fingerprint unchanged). Docs: owner decisions (hybrid talents, levelling pace, all Classic dungeons, the Stockade right after step 6, types/schools/paladin order) in the work map; paladin plan with 1.12 trainer, talents and tree layout in [paladin-classic-2026-12-05.md](../paladin-classic-2026-12-05.md). Then resistances (Classic ratings, 0/25/50/75% steps, racial: dwarf frost 10, night elf nature 10, gnome arcane 10; «Сопротивления» block in the hero sheet with the 1.12 icons; cards show non-zero values). Next: the whole paladin (trainer, auras with player choice, blessings, Exorcism/Turn Undead, three talent trees) — released only when complete.
 
 Known flaky test: `test_dot_death_browser.py` failed once in CI on `265e683` (the dummy died from a wand hit before the Corruption tick; rerun passed).
 
@@ -1880,7 +1880,7 @@ Known flaky test: `test_dot_death_browser.py` failed once in CI on `265e683` (th
 
 ## Handoff replaced 2026-12-12 (cleanup chain #121–#133)
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–12). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–12). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ## Last session (2026-12-12, cleanup item 2.1)
 
@@ -1923,7 +1923,7 @@ Owner plays; bugs first (rule 6). Next: cleanup 2.3 г for the other zones (Wetl
 
 # AI handoff
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md) (Э2а steps 2–3 in detail there).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–13). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md) (Э2а steps 2–3 in detail there).
 
 ## State (2026-12-13, STAT-01 Э2б steps 1–2 on a branch)
 
@@ -1980,7 +1980,7 @@ main = `e25a5e8` (#136, Э1). Branch `claude/great-mccarthy-k78dpy` = Э2 work, 
 
 # AI handoff
 
-Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](OPEN-WORK.md). Design: [stat-01-design-2026-12-12.md](stat-01-design-2026-12-12.md), section 23 (turn budget, review table). Evidence: [evidence/stat-01-turn-budget-2026-12-13.md](evidence/stat-01-turn-budget-2026-12-13.md). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас», «Очередь», rules 1–14). Requirements: [OPEN-WORK.md](../OPEN-WORK.md). Design: [stat-01-design-2026-12-12.md](../stat-01-design-2026-12-12.md), section 23 (turn budget, review table). Evidence: [evidence/stat-01-turn-budget-2026-12-13.md](../evidence/stat-01-turn-budget-2026-12-13.md). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ## State (2026-12-13, 6 s turn budget: review done, cards А–Б–В fixed, Г waits for the owner)
 
@@ -2006,7 +2006,7 @@ Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single pl
 - main = `e657339` (#146 merged and deployed 2026-12-16: pets on Classic 1.12). Э4б (warrior) is done until items.
 - Branch `claude/upbeat-dirac-t8xb21`, PR #147 (merge only on the owner's «да»): voidwalker Consume Shadows also in combat below half health (owner's option 2; Classic rank, 10 s across two turns); Torment on an enemy not held by a tank, Suffering (24+, Classic ranks) on all such enemies; an enemy a tank holds is left alone (owner 2026-12-17). Voidwalker acceptance 13: 58 → 66%, 16–20 still below 70%. Evidence items 5 and 8. Hunter Growl gets the same tank rule in the hunter PR (PLAN Х23).
 - Branch `claude/e7-offline-data-1797392268` = Э7 step К2, **merged 2026-12-16** on the owner's «вливай в лайв» (check main and the Pages deploy at the start): three data commits (offline snapshots in `scripts/data/`: class trainers and pet skill lines, 1137 spell effects and durations, Wowhead tooltips of pet and class spells) and the K2 commit.
-- K2 done in code: pets on Classic 1.12 — `pet_levelstats` of MaNGOS Zero (imp 416, voidwalker 1860, succubus 1863, felhunter 417, hunter pet entry 1) in `src/generated/classic-pets.json` (`scripts/build_classic_data.py`, `build_pets`); formulas Pet.cpp/StatSystem.cpp in `src/core/classic-stats.js` (`pet`, `petSpellRank`, mana/focus per turn); engine `script-05/090` (pet turn of 6 s, spells on Classic ranks), `120` (`opt.flat`, Furious Howl, pet crit ×2, Fire Shield per strike); the ×0.33 imp multiplier gone. Evidence and before/after table: [evidence/stat-01-pets-2026-12-16.md](evidence/stat-01-pets-2026-12-16.md). Test: `scripts/test_classic_pets.cjs`; all 85 node tests green; flag-off fingerprint regenerated (wins 205 → 202); `stun:Лик смерти` added to known class-rule violations (STAT01-K2, explained in the evidence).
+- K2 done in code: pets on Classic 1.12 — `pet_levelstats` of MaNGOS Zero (imp 416, voidwalker 1860, succubus 1863, felhunter 417, hunter pet entry 1) in `src/generated/classic-pets.json` (`scripts/build_classic_data.py`, `build_pets`); formulas Pet.cpp/StatSystem.cpp in `src/core/classic-stats.js` (`pet`, `petSpellRank`, mana/focus per turn); engine `script-05/090` (pet turn of 6 s, spells on Classic ranks), `120` (`opt.flat`, Furious Howl, pet crit ×2, Fire Shield per strike); the ×0.33 imp multiplier gone. Evidence and before/after table: [evidence/stat-01-pets-2026-12-16.md](../evidence/stat-01-pets-2026-12-16.md). Test: `scripts/test_classic_pets.cjs`; all 85 node tests green; flag-off fingerprint regenerated (wins 205 → 202); `stun:Лик смерти` added to known class-rule violations (STAT01-K2, explained in the evidence).
 - Acceptance after K2 is below 70%: hunter at 13 and 16, warlock with the imp at 13 and 16–20 (old invented pet bodies were 3–7× larger).
 
 ## Next
@@ -2024,14 +2024,14 @@ Owner asked «на подумать»: hunter pet training (Beast Training) and 
 
 ## Handoff of 2026-12-17, morning (replaced 2026-12-17 evening)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1, Э7). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ### State (2026-12-17)
 
 - main = `9dadbba`: #146 (pets on Classic 1.12) and #147 (voidwalker Consume Shadows in combat, Torment and Suffering without pulling an enemy off the tank) both merged and deployed; pages.yml runs on `9dadbba` green.
 - Branch `claude/wizardly-newton-jqqcw4` = **Э7 hunter**, waiting for the owner's phone-screenshot approval and a direct «да»; no PR yet unless the owner asked for one (check). Trainer list Classic 1.12 (`HUNTER_TRAINER` in `010`, 20 abilities, ranks to 60 from `src/generated/classic-spells.json`), three talent trees 1.12 (`240`, snapshot `scripts/data/classic-hunter-talents.json`, window `src/talents/hunter.json`), AI and mechanics in `script-05/228-hunter-classic.js`, durations in seconds, ranged weapon required for shots. Pet: Growl (Classic threat ranks) only on an enemy that does not hit the tank — shared helpers with Torment in `090`; a dead hunter pet stays dead until Revive Pet; BM talents act on the pet (1.12 has no pet talents). The invented free pet taunt on hunter retreat (`160`) is gone.
 - Part 2 (on top of commit `562af61`, same branch; owner answers 2026-12-17): four families — turtle, cat, wolf, owl (`PETS` in `090`, `scripts/data/classic-pet-families.json` with warcraft.wiki.gg sources; family health/armor/damage modifiers 1.12 per Wowpedia, applied in `CLASSIC.pet()`); no hunter pet before level 10 (turtle from 15 — Classic creature level); Claw, Prowl, Shell Shield, Screech by Classic ranks; Frost Trap (28) added. Pre-fight choice of pet and trap moved out of the Hero tab into «Отряд» (`180-battle-start.js`: `petPanel`, `trapPanel`, skill popup `openPrepSkill`); a companion hunter chooses in its card (long press in «Каталог», `azInspectFill` in `120`). New save field `traps` (object per hero key) — owner informed.
-- Evidence and acceptance before/after: [evidence/stat-01-hunter-2026-12-17.md](evidence/stat-01-hunter-2026-12-17.md). After part 1 hunter worst spec ≥ 70% at 1–20 (13: 63 → 74%, 16: 67 → 75%); after part 2 (no pet before 10) 50% at 5, 57% at 8, 33% at 9 — owner 2026-12-17: not adapted, «так игралось в Classic»; every other class unchanged line for line. All 86 node tests and the browser tests listed in the evidence green; flag-off fingerprint wins 202 → 202.
+- Evidence and acceptance before/after: [evidence/stat-01-hunter-2026-12-17.md](../evidence/stat-01-hunter-2026-12-17.md). After part 1 hunter worst spec ≥ 70% at 1–20 (13: 63 → 74%, 16: 67 → 75%); after part 2 (no pet before 10) 50% at 5, 57% at 8, 33% at 9 — owner 2026-12-17: not adapted, «так игралось в Classic»; every other class unchanged line for line. All 86 node tests and the browser tests listed in the evidence green; flag-off fingerprint wins 202 → 202.
 
 ### Next
 
@@ -2054,12 +2054,12 @@ Future (PLAN «Записано на будущее», not now): one place and s
 
 ### AI handoff (2026-12-19/20)
 
-Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../CLAUDE.md) and [PLAN.md](PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](archive/ai-handoff-history.md).
+Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. Start here after [CLAUDE.md](../../CLAUDE.md) and [PLAN.md](../PLAN.md) (the single plan: «Сейчас» item 1). Earlier handoffs: [archive/ai-handoff-history.md](ai-handoff-history.md).
 
 ## State (2026-12-19)
 
 - main = `a265c99` (#165 enemy skills PR 1 — base + Elwynn, merged and published 2026-12-20).
-- Branch `claude/confident-bell-j49xxh`: enemy skills from Classic data, **PR 1 — engine base + Elwynn** (#165) merged; next is PR 2 (Westfall) from fresh main. Review and owner decisions В1–В14: [enemy-skills-2026-12-19.md](enemy-skills-2026-12-19.md) (section 8а). Evidence: [evidence/enemy-skills-elwynn-2026-12-19.md](evidence/enemy-skills-elwynn-2026-12-19.md).
+- Branch `claude/confident-bell-j49xxh`: enemy skills from Classic data, **PR 1 — engine base + Elwynn** (#165) merged; next is PR 2 (Westfall) from fresh main. Review and owner decisions В1–В14: [enemy-skills-2026-12-19.md](../enemy-skills-2026-12-19.md) (section 8а). Evidence: [evidence/enemy-skills-elwynn-2026-12-19.md](../evidence/enemy-skills-elwynn-2026-12-19.md).
 - Data: `scripts/build_creature_spells.py` (MaNGOS Zero database `325948a`, files pinned by SHA256; client 1.15.9 tables snapshot `scripts/data/classic-creature-spell-misc.json`) → `src/generated/classic-creature-spells.json`, embedded as `__AZEROT_DATA_CLASSIC_CREATURE_SPELLS__`. `ZONES = ['elwynn']` — PR 2 adds `westfall`.
 - Engine: `src/scripts/script-05/165-enemy-skills.js`. A creature listed in the data (`classicFoe`) gets `ai: 'classic'`, hero speed (6 s turn), no invented `skills`; `foeTurnBegin`/`foeTurn` (step 0.1 s, list every 1.2 s, events every 0.5 s, `CreatureAI::DoSpellsListCasts` failure rules), swings one by one (`foeSwing`, damage from `e.atk` × attackTime / 6 with `swingSpread`), next-swing skills, casts with `end` (path covered only by a synthetic node test: Elwynn has no cast-time spells), power cost and regen, hero stuns by Classic seconds with DR (`heroClockStart` partial stun), flee with copy-help (`foeFlee`/`foeReturn`, held by hero slows/roots/stuns).
 - Enemies not in the data (Westfall except the shared murloc, dungeons) keep the old invented skills until their PR.
