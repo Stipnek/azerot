@@ -575,6 +575,9 @@ body.navon .w-head { padding-right: 50px; }
 }
 #prep .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 #prep .slot { font: inherit; min-height: 66px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; position: relative; min-width: 0; }
+#prep .slot-cell { position: relative; display: grid; min-width: 0; }
+#prep .slot-cell > .slot { margin: 0; }
+#prep .slot-cell > .ui-close { top: -7px; right: -3px; width: 32px; height: 32px; background-position: 5px 1px; background-size: 32px; } /* видно около 17 px в углу, касание — 32 */
 #prep .slot .aur { position: absolute; right: 3px; top: 3px; font-size: 12px; line-height: 1; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { #prep .slot .aur { animation: none; } }
 .holdring { position: fixed; width: 80px; height: 80px; margin: -40px 0 0 -40px; pointer-events: none; z-index: 300; opacity: 0; }
