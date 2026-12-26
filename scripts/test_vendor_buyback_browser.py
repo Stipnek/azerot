@@ -41,6 +41,26 @@ def vendor(pg, tab):
     pg.wait_for_selector(f'#vendor-tab-{tab}[aria-selected="true"]')
 
 
+def tabs_fit(pg, viewport):
+    """The words of a tab stand in the middle of its drawn frame: the 1.12 texture is 32 high, its inside ends at 23.7 (at 25.7 for the open tab)."""
+    for size in ({'width': 320, 'height': 640}, {'width': 390, 'height': 844}, {'width': 1366, 'height': 768}, viewport):
+        pg.set_viewport_size(size)
+        for tab in ('equipment', 'stones', 'sale', 'buyback'):
+            vendor(pg, tab)
+            pg.wait_for_timeout(50)
+            rows = pg.evaluate("""() => { const w = document.querySelector('.az-mf-wrap').getBoundingClientRect(), k = document.querySelector('.az-mf').getBoundingClientRect().width / 384;
+              return [...document.querySelectorAll('.az-mf-tab')].map(e => { const t = e.getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(e); const r = q.getBoundingClientRect();
+                return { name: e.textContent, on: e.getAttribute('aria-selected') === 'true', top: (r.top - t.top) / k, bottom: (r.bottom - t.top) / k, left: (r.left - t.left) / k, right: (t.right - r.right) / k, high: t.height / k,
+                  lines: q.getClientRects().length, inside: t.left >= w.left - .5 && t.right <= w.right + .5 && t.bottom <= w.bottom + .5 && w.left >= 0 && w.right <= innerWidth && w.bottom <= innerHeight }; }); }""")
+            assert len(rows) == 4 and sum(r['on'] for r in rows) == 1, rows
+            for r in rows:
+                low, high = (0, 25.7) if r['on'] else (2.3, 23.7)
+                middle = (r['top'] + r['bottom']) / 2
+                assert r['top'] >= low and r['bottom'] <= high, ('the words touch the frame of the tab', size, r)
+                assert abs(middle - (14 if r['on'] else 13)) <= 1, ('the words are not in the middle', size, r)
+                assert r['left'] >= 17 and r['right'] >= 17 and r['lines'] == 1 and r['inside'] and r['high'] >= 31.9, (size, r)
+
+
 def run(browser, name, viewport, phone):
     pg = browser.new_context(viewport=viewport).new_page()
     pg.set_default_timeout(20000)
@@ -83,6 +103,8 @@ def run(browser, name, viewport, phone):
         gear.locator('.az-cf-close').click()
 
     # all junk at once
+    vendor(pg, 'sale')
+    tabs_fit(pg, viewport)
     vendor(pg, 'sale')
     button = pg.locator('.az-mf-junk')
     for size in ({'width': 320, 'height': 640}, {'width': 915, 'height': 412}, viewport):
