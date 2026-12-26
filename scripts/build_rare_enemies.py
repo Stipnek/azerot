@@ -10,19 +10,18 @@ Which creature is which enemy: scripts/data/classic-rare-enemies.json (by hand).
 in its list «left» stops the build. The items go to quest-data.json (scripts/build_quest_data.py, run it after this one).
 
 Snapshot scripts/data/vmangos-rare-enemies.json: the VMaNGOS database (dump, migrations and rules of scripts/build_creature_spells.py; how to load it:
-docs/source-map.md «Умения врагов»). Two things are not in that database and Wowhead was closed (2026-12-26), so they are derived, never guessed:
-  spells  cast time, duration, range and radius: spell_template holds only the row numbers of the client tables; their values are read off the
-          spells the game already has (classic-creature-spell-misc.json). A number or a Russian name nobody has yet leaves the skill out;
+docs/source-map.md «Умения врагов»). Two things are not in that database:
+  spells  cast time, duration, range and radius (spell_template holds only the row numbers) and the Russian name: the tables of the Classic Era client
+          in DIR (which and how to get them: scripts/build_creature_spells.py, --spell-csv); the icon: the Wowhead Classic tooltip;
   items   those the game lacked are made of item_template and locales_item; the text of an effect comes from an item with the same spell. Compared so with
           the 2783 items the game has: the numbers are the same, 102 names differ (an older translation).
 What is left out is printed with the reason (docs/evidence/rare-enemies-2026-12-26/README.md).
 
-  python3 scripts/build_rare_enemies.py [--check] [--db SOCKET]
+  python3 scripts/build_rare_enemies.py [--check] [--db SOCKET --spell-csv DIR]
 """
 from pathlib import Path
 import argparse
 import json
-import re
 import time
 
 import build_creature_spells as ai
@@ -37,7 +36,6 @@ MAPPING = ROOT / 'scripts/data/classic-rare-enemies.json'
 SNAPSHOT = ROOT / 'scripts/data/vmangos-rare-enemies.json'
 OUT = ROOT / 'src/generated/rare-enemies.json'
 REGIONS = ROOT / 'scripts/data/classic-map-regions.json'
-HERO_SKILLS = ROOT / 'src/scripts/script-05/010-classes-skills.js'
 RARE_RANKS = (2, 4)
 PATCH = boss.PATCH
 NEWEST = '(select max(patch) from {0} x where x.entry = {1}.entry and x.patch <= %d)' % PATCH
@@ -121,59 +119,21 @@ def item_records(socket, ids, known):
     return out
 
 
-def client_tables(socket, snap):
-    """Row number of a client table -> its value, read off the spells the game has (the module's description); the shape build_creature_spells.read_tables gives."""
-    out = {'ru': {}, 'cast': {}, 'duration': {}, 'range': {}, 'radius': {}}
-
-    def put(table, row, value):
-        if out[table].setdefault(row, value) != value:
-            raise SystemExit(f'client table {table}, row {row}: {out[table][row]} and {value}')
-    for r in sql(socket, f'select entry, castingTimeIndex, durationIndex, rangeIndex, effect1, effect2, effect3, effectRadiusIndex1, effectRadiusIndex2, effectRadiusIndex3 from spell_template s '
-                         f'where entry in ({",".join(snap)}) and build = (select max(build) from spell_template x where x.entry = s.entry and x.build <= {ai.SPELL_BUILD_MAX})'):
-        d = snap[r[0]]
-        put('cast', r[1], {'Base': d['castMs']}); put('duration', r[2], {'Duration': d['durationMs']}); put('range', r[3], dict(zip(('RangeMin_0', 'RangeMax_0'), d['range'])))
-        radii = [radius for effect, radius in zip(r[4:7], r[7:10]) if effect != '0']
-        for radius, e in zip(radii, d['effects']):
-            if radius != '0':
-                put('radius', radius, {'Radius': e['radius']})
-    return out
-
-
-def spell_names(mapping, snap):
-    """English -> Russian name: of a spell the enemies of the game already cast, or of a hero's skill that is the same ability (mapping «spellNames»)."""
-    skills = HERO_SKILLS.read_text(encoding='utf-8')
-    out = {}
-    for d in snap.values():
-        out.setdefault(d['name'], set()).add(d['nameRu'])
-    out = {k: next(iter(v)) for k, v in out.items() if len(v) == 1}
-    for name, skill in mapping['spellNames'].items():
-        out[name] = re.search(r"\b%s: \{ name: '([^']+)'" % skill, skills)[1]
-    return out
-
-
-def new_spells(socket, mapping, wanted):
-    """Snapshots of the spells the game lacks, with those they trigger -> (spells, icons, id -> why it could not be read)."""
-    snap, known_icons = load(ai.SNAPSHOT)['spells'], load(ai.ICONS)['icons']
-    tables, names = client_tables(socket, snap), spell_names(mapping, snap)
-    icon_of = {}
-    template = lambda ids, cols: sql(socket, f'select entry, {cols} from spell_template s where entry in ({",".join(map(str, ids))}) and build = (select max(build) from spell_template x where x.entry = s.entry and x.build <= {ai.SPELL_BUILD_MAX})')
-    for sid, icon in template(snap, 'spellIconId'):
-        if known_icons.get(sid):
-            icon_of.setdefault(icon, known_icons[sid])
-    out, icons, why, todo = {}, {}, {}, [s for s in wanted if str(s) not in snap]
+def new_spells(socket, folder, wanted):
+    """Snapshots of the spells the game lacks, with those they trigger, and their icons."""
+    snap, tables = load(ai.SNAPSHOT)['spells'], ai.read_tables(folder)
+    out, icons, todo = {}, {}, [s for s in wanted if str(s) not in snap]
     while todo:
         sid = todo.pop(0)
-        if str(sid) in out or str(sid) in why:
+        if str(sid) in out:
             continue
-        name, cast, duration, reach, icon, *radii = template([sid], 'name, castingTimeIndex, durationIndex, rangeIndex, spellIconId, effectRadiusIndex1, effectRadiusIndex2, effectRadiusIndex3')[0][1:]
-        lacks = [f'{t} {row}' for t, row in (('cast', cast), ('duration', duration), ('range', reach), *(('radius', r) for r in radii if r != '0')) if row not in tables[t]]
-        if lacks or name not in names:
-            why[str(sid)] = [name, 'нет строки таблицы клиента: ' + ', '.join(lacks) if lacks else 'нет русского имени']
-            continue
-        out[str(sid)] = dict(ai.snapshot_spell(tables, socket, sid), nameRu=names[name])
-        icons[str(sid)] = icon_of.get(icon)
+        out[str(sid)] = d = ai.snapshot_spell(tables, socket, sid)
+        if not d['nameRu']:
+            raise SystemExit(f'spell {sid} {d["name"]}: no Russian name in the client')
+        icons[str(sid)] = ai.wowhead_icon(sid)
         todo += [x for x in ai.spell_ids_of([{'spell': sid}], {**snap, **out}) if str(x) not in snap]
-    return out, icons, why
+    out = dict(sorted(out.items(), key=lambda kv: int(kv[0])))
+    return out, dict(sorted(icons.items(), key=lambda kv: int(kv[0])))
 
 
 def weapons(socket, entries):
@@ -190,7 +150,7 @@ def weapons(socket, entries):
     return {k: v for k, v in out.items() if v}
 
 
-def export(socket, mapping):
+def export(socket, folder, mapping):
     regions = load(REGIONS)['regions']
     entry_of = {row['entry']: k for k, row, _ in rares(mapping)}
     left = {int(e) for group in mapping['left'].values() for e in group}
@@ -214,12 +174,12 @@ def export(socket, mapping):
     loot, tables, ids = boss.collect(socket, None, {str(e): e for e in entries}, map(int, load(world.SNAPSHOT)['references']))
     boss.item_records = keep
     casts = sorted({s for e, c in behaviour.items() for s in ai.creature_spell_ids(dict(c, scriptName=None))})
-    spells, icons, why = new_spells(socket, mapping, casts)
+    spells, icons = new_spells(socket, folder, casts)
     short = lambda rows: [[r[k] for k in ('item', 'chance', 'group', 'min', 'max', 'condition')] for r in rows]
-    data = {'source': {'dump': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'retrieved': time.strftime('%Y-%m-%d'), 'spawn': ['guid', 'x', 'y', 'respawn min, s', 'respawn max, s'], 'row': ['item', 'chance', 'group', 'min (< 0: reference)', 'max', 'condition']},
+    data = {'source': {'dump': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'spells': ai.SPELL_TABLES + ' (SpellCastTimes, SpellDuration, SpellRange, SpellRadius, SpellName ruRU)', 'retrieved': time.strftime('%Y-%m-%d'), 'spawn': ['guid', 'x', 'y', 'respawn min, s', 'respawn max, s'], 'row': ['item', 'chance', 'group', 'min (< 0: reference)', 'max', 'condition']},
             'creatures': creatures, 'bodies': body_rows(socket, entries), 'spawns': spawns, 'weapons': weapons(socket, entries), 'behaviour': behaviour,
             'loot': {k: dict(c, rows=short(c['rows'])) for k, c in loot.items()}, 'references': {k: short(tables[k]) for k in sorted(tables)},
-            'items': item_records(socket, [i for i in ids if str(i) not in known], known), 'spells': spells, 'icons': icons, 'unread': why}
+            'items': item_records(socket, [i for i in ids if str(i) not in known], known), 'spells': spells, 'icons': icons}
     lines = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(str(k)), json.dumps(v, ensure_ascii=False, separators=(',', ':'))) for k, v in d.items()) + '\n }'
     SNAPSHOT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), lines(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
     print(f'{SNAPSHOT.relative_to(ROOT)}: {len(creatures)} creatures, {sum(map(len, spawns.values()))} spawn points, {len(data["items"])} new items, {len(spells)} new spells')
@@ -258,17 +218,15 @@ def own_skills(entry, c, left):
     return skills + ev, flee
 
 
-def unplayable(sid, spells, unread, seen=()):
+def unplayable(sid, spells, seen=()):
     """Why the game cannot play a spell (or one it triggers), or None."""
-    if str(sid) in unread:
-        return unread[str(sid)][0] + ': ' + unread[str(sid)][1]
     try:
         ai.typed_effects(sid, spells[str(sid)], spells)
     except SystemExit as why:
         return f'{spells[str(sid)]["name"]}: {why}'
     except KeyError as lacks:
         return f'{spells[str(sid)]["name"]}: запускает заклинание {lacks}, которого нет'
-    return next((w for x in ai.spell_ids_of([{'spell': sid}], spells)[1:] if x not in seen for w in [unplayable(x, spells, unread, (*seen, sid))] if w), None)
+    return next((w for x in ai.spell_ids_of([{'spell': sid}], spells)[1:] if x not in seen for w in [unplayable(x, spells, (*seen, sid))] if w), None)
 
 
 def skills(mapping, snap, left):
@@ -279,7 +237,7 @@ def skills(mapping, snap, left):
     for key, row, _ in rares(mapping):
         c = snap['behaviour'][str(row['entry'])]
         own, flee = own_skills(row['entry'], c, left)
-        why = {s['spell']: unplayable(s['spell'], spells, snap['unread']) for s in own if 'spell' in s}
+        why = {s['spell']: unplayable(s['spell'], spells) for s in own if 'spell' in s}
         left += [(row['entry'], f'умение {sid} {w}') for sid, w in why.items() if w]
         own = [s for s in own if not why.get(s.get('spell')) and ai.plays(s, spells)]
         enemies[key] = dict({'entry': row['entry'], 'skills': own, 'flee': flee}, **{k: True for k in ('offhand', 'weapon') if c.get(k)})
@@ -336,10 +294,13 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('--check', action='store_true')
     p.add_argument('--db', metavar='SOCKET')
+    p.add_argument('--spell-csv', metavar='DIR')
     a = p.parse_args()
     mapping = load(MAPPING)
     if a.db:
-        export(a.db, mapping)
+        if not a.spell_csv:
+            raise SystemExit('--db needs --spell-csv DIR (the client tables of scripts/build_creature_spells.py)')
+        export(a.db, a.spell_csv, mapping)
     snap = load(SNAPSHOT)
     data, left = build(mapping, snap)
     text = json.dumps(data, ensure_ascii=False, separators=(',', ':'))

@@ -44,21 +44,16 @@
 | Укротители, русские имена | `creature_template.npc_flags & 8`, `creature`, `locales_creature` |
 | 27 из 38 прямых перелётов | `taxi_path_transitions`: строка «A → B → C» называет перелёты A–B и B–C |
 | Скорость | `WaypointMovementGenerator.cpp`: 32 ярда в секунду; бег — `Unit.cpp`: 7 |
-| Остальные 11 перелётов и все цены | таблицы клиента 1.12 на [Keldurn](https://keldurn.com/en/classic/map/hillsbrad-foothills), [Warcraft Wiki](https://warcraft.wiki.gg/wiki/Flight_path/Eastern_Kingdoms), [Wowpedia](https://wowpedia.fandom.com/wiki/Flight_path/Eastern_Kingdoms), [metabot.gg](https://metabot.gg/en/wow-forever/flight-paths), [foreverquestlog.com](https://foreverquestlog.com/flight-paths/) |
+| Все 38 перелётов и цены | клиент Classic, таблица `TaxiPath`, сборка 1.13.0.28211 на [wago.tools](https://wago.tools/db2/TaxiPath?build=1.13.0.28211) |
 
-**Цены не из первых рук.** `TaxiPath.dbc` в базе нет, `wago.tools` и `keldurn.com` из этой сессии закрыты: числа взяты из выдержек этих страниц в поиске. У каждой строки `scripts/data/classic-flight-paths.json` стоят буквы источников:
+**Цены сверены с клиентом (2026-12-26).** Все 38 строк совпали, лишних и недостающих прямых перелётов между нашими точками нет. Самой сборки 1.12.1.5875 на wago.tools нет (ответ 400), взята самая старая из Classic, 1.13.0.28211. Что запись та же, что в 1.12:
 
-- `k` — клиент 1.12 (Keldurn), 19 строк;
-- `w` и `f` без `k` — вики более поздней версии игры и сборник WoW Forever, 19 строк. Там, где эти источники пересекаются с `k` (14 строк), цены совпали.
-- Один источник у восьми строк: Приозерье → Штормград и Пиратская бухта → Темнолесье (`w`), Опорный пункт → Южнобережье (`f`), три перелёта из Южнобережья и к нему из Стальгорна и Менетила (`k`).
-
-**Как сверить:** `TaxiPath.dbc` клиента 1.12.1, столбцы `FromTaxiNode`, `ToTaxiNode`, `Cost`. Числа — в `paths` файла `scripts/data/classic-flight-paths.json`, затем `python3 scripts/build_flight_paths.py`. Перелёт с ценой `null` не продаётся.
+- номера 27 путей, которые база VMaNGOS 1.12 называет в `taxi_path_transitions`, совпали с номерами клиента;
+- строки одинаковы в сборках 1.13.0.28211, 1.13.2.30073, 1.13.7.38704, 1.14.0.39802 и 1.15.8.63829.
 
 ## Чего нет
 
-- Изгибов пути (`TaxiPathNode.dbc`): грифон летит по прямой между точками, расстояние — по прямой.
-- Значка грифона (`ability_mount_gryphon_01`): Wowhead закрыт. Стоит перо `inv_feather_04` из репозитория, имя `flight` в `UI_ICON` (`script-06/100`) и строка «Полёты» в `script-17`.
-- Звука крыльев.
+- Изгибов пути (`TaxiPathNode`, на wago.tools есть): грифон летит по прямой между точками, расстояние — по прямой.
 - Точек в землях, которых нет в игре: Aerie Peak, Nethergarde Keep, Chillwind Camp, Light's Hope Chapel, Morgan's Vigil, Thorium Point.
 - Скидки за репутацию (сервер: 10% с «Почтения»): репутации столиц в игре не будет, решение владельца.
 

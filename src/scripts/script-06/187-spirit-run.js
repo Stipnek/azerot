@@ -26,7 +26,7 @@
   function spiritStep(after) {
     const s = S.hero.spirit, z = heroZone(), end = spiritPlace(s.z, s, true), leg = z === s.z ? null : (worldRoute(end) || [])[0], goal = leg ? spot(leg.from) : s;
     if (z !== s.z && !leg) { spiritRise(after); return; }
-    S.view = z; window.AzerothAudio.world(soundPlace(), 'spirit'); /* музыка духа — когда её файлы будут в таблице мест; пока музыка зоны */
+    S.view = z; window.AzerothAudio.world(soundPlace(), 'spirit'); /* музыка духа, фон зоны */
     walkTo({ x: goal.x, y: goal.y, way: B.spirit.way(roadLine(spiritPlace(z, mePos(), true), leg ? leg.from : end), mePos(), goal), caption: 'Дух бежит к телу', still: reduced }, function () {
       if (!leg) { spiritRise(after); return; }
       standAt(leg.to); spiritStep(after); /* тело за границей зоны: кладбище Альтерака — в Южнобережье */

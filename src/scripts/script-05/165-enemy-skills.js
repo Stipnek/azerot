@@ -68,7 +68,15 @@
   function foeTurnBegin(st, e) {
     const f = e.foe; f.t += CLASSIC.TURN_SECONDS; f.turns++;
     if (f.cast && (stunCover(e) > 0 || stunned(e) || foeSpell(f.cast.k.spell).school !== 'phys' && e.effects.some(function (x) { return x.kind === 'silence'; }))) { log(st, e.name + ': «' + (foeSpell(f.cast.k.spell).nameRu || foeSpell(f.cast.k.spell).name) + '» прервано', 'good'); emit(st, { t: 'castEnd', id: e.id, cut: true }); f.cast = null; } /* каст длится несколько ходов: оглушение и немота его сбивают */
+    foePulses(st, e);
     if (f.flee === 'running' && f.turns - f.fledAt >= ROUND_TURNS) foeReturn(st, e);
+  }
+  /* Огненный щит на враге: каждые every секунд заклинание бьёт тех, кто вплотную к носителю, — и пока тот оглушён. Секунды — срок эффекта (effectsEnd, 120). */
+  function foePulses(st, e) {
+    e.effects.filter(function (f) { return f.kind === 'fpulse'; }).forEach(function (f) {
+      const from = f.dur - f.sec, n = Math.floor(Math.min(f.dur, from + CLASSIC.TURN_SECONDS) / f.every + 1e-9) - Math.floor(from / f.every + 1e-9);
+      for (let i = 0; i < n && e.hp > 0 && alive(st.heroes).length; i++) foeLand(st, e, foeSpell(f.pulse), e, f.pulse);
+    });
   }
   /* Ход врага Classic (enemyAct, 160): с секунды, когда кончилось оглушение, до конца хода — проверки списка и EventAI, удары. Каст длиннее
      хода идёт через ходы остальных, как у героя (130), и его можно прервать. */
@@ -416,6 +424,7 @@
         case 'openerPct': addEffect(t, { kind: 'fopener', amt: pts() / 100, sec: x.secs, src: e.id, spell: spell, name: name, icon: '🐾' }); return;
         case 'proc': e.foe.procs = e.foe.procs.filter(function (p) { return p.left > 0; }); if (!e.foe.procs.some(function (p) { return p.spell === x.spell; })) e.foe.procs.push({ chance: x.chance, spell: x.spell, on: x.on, left: x.charges || Infinity }); return;
         case 'absorb': addEffect(t, { kind: 'shield', school: 'phys', amt: pts(), sec: x.secs, src: e.id, spell: spell, name: name, icon: '🛡️' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Моховая шкура: поглощает физический урон */
+        case 'pulse': addEffect(t, { kind: 'fpulse', pulse: x.spell, every: x.every, dur: x.secs, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🔥' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Огненный щит (foePulses) */
         case 'spellReflect': addEffect(t, { kind: 'spellreflect', chance: pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, name: name, icon: '🪞' }); emit(st, { t: 'buff', tgt: t.id }); return; /* Оберег от сглаза (damage, 120) */
         case 'castSpeed': addEffect(t, { kind: 'castslow', amt: -pts() / 100, sec: x.secs, src: e.id, spell: spell, magic: magic, curse: sp.dispel === 'curse' || undefined, name: name, icon: '🐢' }); emit(st, { t: 'debuff', tgt: t.id }); return; /* каст дольше (castSeconds, 130) */
         case 'interrupt': { /* Classic: прерывает заклинание, которое цель читает, и запирает его школу на x.secs. Между ходами герой читает канал или
@@ -568,6 +577,7 @@
       case 'spellReflect': return 'отражает заклинания (' + n + '%), ' + foeSecs(x.secs) + ' с';
       case 'castSpeed': return 'заклинания цели читаются на ' + (-p.min) + '% дольше, ' + foeSecs(x.secs) + ' с';
       case 'silence': return 'цель не может читать заклинания ' + foeSecs(x.secs) + ' с';
+      case 'pulse': { const t = foeSpell(x.spell); return 'каждые ' + foeSecs(x.every) + ' с бьёт всех вплотную: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).join(', ') + ', ' + foeSecs(x.secs) + ' с' + (sp.dispel === 'magic' ? ' (магия)' : ''); }
       case 'totem': { const t = foeSpell(x.spell); return 'тотем на ' + foeSecs(x.secs) + ' с, каждые ' + foeSecs(x.every) + ' с: ' + t.effects.map(function (y) { return foeEffectText(e, t, y); }).filter(Boolean).join(', ') + (t.lands === 'area' ? ' по всем вплотную' : t.lands === 'allies' ? ' всем своим' : ''); }
       case 'interrupt': return 'прерывает заклинание цели';
       case 'suicide': return 'заклинатель погибает';

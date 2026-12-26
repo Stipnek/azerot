@@ -587,6 +587,17 @@ ok('Ward of the Eye: reflects every spell cast at Captain Halyndor 6 s (100%), t
   assert.ok(h.hp < h.maxHp, 'back at the mage'); assert.ok(st.log.some(x => /отражает заклинание/.test(x.text)));
 });
 
+ok('Fire Shield II: burns those in melee every 3 s for 60 s (20 pulses of 3053), stunned or not; its bearer takes nothing', () => {
+  assert.deepEqual(j(DATA.spells[184].effects), [{ type: 'pulse', spell: 3053, every: 3, secs: 60 }]);
+  const st = arena(['rare_garneg'], 29, [{ cls: 'warrior', spec: 'arms', level: 29, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0]; st.heroes.forEach(h => { h.hp = h.maxHp = 1e6; });
+  st.rnd = () => 0.5; e.aggro = st.heroes[0].id; e.near = st.heroes[0].id; e.approach = 0; e.foe.timers = [];
+  B.addEffect(e, { kind: 'fpulse', pulse: 3053, every: 3, dur: 60, sec: 60, src: e.id, spell: 184, magic: true, name: 'Огненный щит II' });
+  B.addEffect(e, { kind: 'stun', sec: 10, src: st.heroes[0].id, name: 'Оглушение' });
+  const hits = []; for (let i = 0; i < 40; i++) enemyTurn(st, e).filter(x => x.t === 'dmg' && /Эффект Огненного щита/.test(x.fx || '')).forEach(x => hits.push(x));
+  assert.equal(hits.length, 20); assert.ok(hits.every(x => x.src === e.id && x.tgt === st.heroes[0].id), 'the hero in melee');
+  assert.ok(!e.effects.some(f => f.kind === 'fpulse'), 'over after 60 s'); assert.equal(e.hp, e.maxHp, 'the bearer is not burnt');
+});
+
 ok('Dragonmaw Centurion: Shield Bash interrupts a channel and locks its school 6 s (cooldown of every skill of the school); no channel — damage only', () => {
   const bash = DATA.spells[1672]; assert.ok(bash.effects.some(x => x.type === 'interrupt' && x.secs === 6));
   const st = arena(['wt_dmcenturion'], 40, [{ cls: 'priest', spec: 'shadow', level: 40, main: true, race: 'human' }]); foesOnly(st); const e = st.enemies[0], h = st.heroes[0];
