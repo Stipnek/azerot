@@ -28,7 +28,7 @@
     });
   }
   function qDoneFor(c,k){return c.q&&c.q[k]===3;}
-  function fixHeroPlace(c){if(!c)return;if(!ZONES[c.zone]||(c.at&&!PLACES[c.at])){c.zone='elwynn';c.at='goldshire';c.pos=spot('goldshire');}c.onboarding=!!c.onboarding;return c;}
+  function fixHeroPlace(c){if(!c)return;if(!ZONES[c.zone]||(c.at&&!PLACES[c.at])){c.zone='elwynn';c.at='goldshire';c.pos=spot('goldshire');}if(c.spirit&&PLACES[c.spirit.at]?.z!==c.spirit.z)c.spirit.at=null;c.onboarding=!!c.onboarding;return c;}
   function tutorialHire(){
     if(tavBusy){tavBusy.skip();return;}if(!tavernCanFree())return;
     const c=S.hero,cls=c.cls==='warrior'?'priest':'warrior',sp=cls==='priest'?'holy':'prot',id=newGid(),tv=tavOf(),br=1,s0=tv.st;

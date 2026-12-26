@@ -21,7 +21,7 @@
     });
   }
   function legacyGatherRenderMap() {
-    const Z = zoneSync();
+    const Z = zoneSync(); $('map').classList.toggle('spirit', !!(S.hero && S.hero.spirit)); /* карта духа серая (187) */
     const vis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jvis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jaway = QUESTS.filter(function (q, i) { return (qState(q.k) === 1 || qState(q.k) === 2) && qVisible(i) && qZone(q) !== Z; }); /* взятые, которые ведут в другую зону */

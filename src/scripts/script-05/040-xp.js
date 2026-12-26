@@ -62,6 +62,7 @@
   function killXp(enc) { return !!enc && !enc.explore && !!(enc.kills || enc.room); }
   const REST = __AZEROT_CORE_REST__; /* src/core/rest.js: отдых в таверне */
   const HEARTH = __AZEROT_CORE_HEARTH__; /* src/core/hearth.js: камень возвращения */
+  const SPIRIT = __AZEROT_CORE_SPIRIT__(__AZEROT_DATA_GRAVEYARDS__); /* src/core/spirit.js: дух бежит от кладбища к телу */
   /* кто сколько получил за квест: мейн 100%, компаньон в бою 125% (пока ниже мейна), остальной ростер 100% */
   function xpShares(enc, heroes) {
     const mainLv = (heroes.find(function (h) { return h.main; }) || { level: 1 }).level;

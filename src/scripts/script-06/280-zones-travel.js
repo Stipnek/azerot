@@ -132,7 +132,7 @@
   }
   function travelFormHtml() { return outsideSkill('travelform') ? '<span class="me-form">' + gameIcon('travelform') + '</span>' : ''; } /* видно только в пути */
   /* Дух гепарда (владелец 2026-12-17): охотник с 20 ур. ходит по карте быстрее на число ранга Classic (5118: +30%); у отряда на карте духа стаи нет. */
-  function walkMul() { if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const form = outsideSkill('travelform'); if (form) return 1 + form.speedPct / 100; const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
+  function walkMul() { if (S.hero.spirit) return B.spirit.speed(S.hero.race); if (sneakOn()) return sneakSpeed(); /* незаметность разбойника (305) */ const form = outsideSkill('travelform'); if (form) return 1 + form.speedPct / 100; const r = S.hero && S.hero.cls === 'hunter' ? B.hunterClassic.rank({ level: hLevel('me') }, 'cheetah') : null; return 1 + (r && r.level <= hLevel('me') ? r.speed / 100 : 0); }
   function pdist(a, b) { const dx = (a.x - b.x) * 4, dy = (a.y - b.y) * 5; return Math.sqrt(dx * dx + dy * dy); }
   /* Герой стоит ровно в месте и идёт ровно по дороге (координаты карты). Чтобы не закрывать маркер места, стоящий кружок сдвинут
      на постоянные пиксели в CSS (.me), а не в процентах карты: на увеличенной карте процентный сдвиг уводил его далеко от места. */
@@ -169,12 +169,12 @@
        old art is moved onto the hero's place once per session in any zone, not only in Elwynn. */
     if (!ELWYNN_ALIGNED.has(c)) {
       ELWYNN_ALIGNED.add(c);
-      c.pos = c.at && PLACES[c.at] && PLACES[c.at].z === heroZone() ? spot(c.at) : heroZone() === 'elwynn' ? null : c.pos;
+      c.pos = c.at && PLACES[c.at] && PLACES[c.at].z === heroZone() ? spot(c.at) : heroZone() === 'elwynn' && !c.spirit ? null : c.pos;
     }
     if (!c.pos) { c.at = qState('report_goldshire') === 3 ? 'goldshire' : 'abbey'; c.pos = spot(c.at); }
     return c.pos;
   }
-  function meHtml() { const c = S.hero; if (!c || heroZone() !== (S.mapZ || heroZone())) return ''; const p = mePos(); return '<div class="me' + (sneakOn() ? ' sneaking' : '') + '" id="me" style="left: ' + p.x + '%; top: ' + p.y + '%; --cc: var(--c-' + c.cls + ')" aria-hidden="true">' + classBadge(c.cls,effectiveSpec(c)) + travelFormHtml() + '</div>'; }
+  function meHtml() { const c = S.hero; if (!c || heroZone() !== (S.mapZ || heroZone())) return ''; const p = mePos(); return spiritBodyHtml() + '<div class="me' + (c.spirit ? ' spirit' : sneakOn() ? ' sneaking' : '') + '" id="me" style="left: ' + p.x + '%; top: ' + p.y + '%; --cc: var(--c-' + c.cls + ')" aria-hidden="true">' + classBadge(c.cls,effectiveSpec(c)) + (c.spirit ? '' : travelFormHtml()) + '</div>'; }
   function routeTo(pl) {
     const c = S.hero, from = mePos(), pts = [{ x: from.x, y: from.y }];
     let start = c.at && PLACES[c.at] ? c.at : null;
@@ -185,7 +185,13 @@
       if (start !== pl) pts.push(spot(start));
     }
     if (start === pl) pts.push(spot(pl));
-    else { const path = roadPath(start, pl); for (let i = 1; i < path.length; i++) { roadWay(path[i - 1], path[i]).forEach(function (w) { pts.push({ x: w[0], y: w[1] }); }); pts.push(spot(path[i])); } }
+    else pts.push.apply(pts, roadLine(start, pl).slice(1));
+    return pts;
+  }
+  /* Дорога от места a до места b точками, вместе с самими местами. */
+  function roadLine(a, b) {
+    const path = roadPath(a, b), pts = [spot(a)];
+    for (let i = 1; i < path.length; i++) { roadWay(path[i - 1], path[i]).forEach(function (w) { pts.push({ x: w[0], y: w[1] }); }); pts.push(spot(path[i])); }
     return pts;
   }
   function routeLen(pl) { const pts = routeTo(pl); let l = 0; for (let i = 1; i < pts.length; i++) l += pdist(pts[i - 1], pts[i]); return l; }
@@ -199,13 +205,14 @@
     if (xp) tvToast('Открыто: ' + esc(p.name) + '<br>+' + xp + ' опыта');
   }
   /* Кружок мейна идёт по дорогам к месту pl. stopFrac > 0: остановиться на этой доле пути (засада). Пропустить путь — только кнопкой
-     «Пропустить» (владелец 2026-12-11: касание карты, чтобы её подвинуть, пропускало путь, и квест начинался раньше, чем герой дошёл). */
+     «Пропустить» (владелец 2026-12-11: касание карты, чтобы её подвинуть, пропускало путь, и квест начинался раньше, чем герой дошёл).
+     pl — не место, а свой путь духа (187): { x, y — конец, way — точки, caption — подпись, still — стоять, а не скользить: «уменьшить движение» }. */
   function walkTo(pl, done, stopFrac) {
-    const c = S.hero, pts = routeTo(pl), seg = [];
+    const c = S.hero, own = typeof pl === 'object', tp = own ? pl : PLACES[pl], at = own ? null : pl, pts = own ? pl.way : routeTo(pl), seg = [];
     let total = 0;
     for (let i = 1; i < pts.length; i++) { const d = pdist(pts[i - 1], pts[i]); seg.push(d); total += d; }
     const end = function (p, at) { c.pos = { x: p.x, y: p.y }; c.at = at; S.walk = null; save(); window.AzerothAudio.world(soundPlace()); exploreHere(at); };
-    if (total < 1) { end(pts[pts.length - 1], pl); done(false); return; }
+    if (total < 1) { end(pts[pts.length - 1], at); done(false); return; }
     const goal = stopFrac ? total * stopFrac : total;
     const hurry = !!(S.trip && S.trip.skip);
     const ms = Math.max(300, goal * 1000 / (WALK_SPEED * walkMul()));
@@ -217,10 +224,10 @@
     }
     const last = cut[cut.length - 1];
     S.qopen = false; S.hub = null; renderMap();
-    const map = $('map'), tp = PLACES[pl];
+    const map = $('map');
     $('mapv').classList.add('walking'); mapFollow = true; mapZoomApply(pts[0].x, pts[0].y);
     map.insertAdjacentHTML('beforeend', '<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(function (p) { return p.x + ',' + p.y; }).join(' ') + '"/></svg><span class="dest" style="left: ' + tp.x + '%; top: ' + tp.y + '%"></span>');
-    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name)) + ' <button type="button" class="btn wskip" data-walkskip>Пропустить</button></div>'); /* в окне карты, а не на её слое: камера увозила кнопку за край */
+    $('mapui').insertAdjacentHTML('beforeend', '<div class="wcap" role="status">' + (tp.caption || 'Идём: ' + (S.trip && S.trip.goal ? esc(S.trip.goal) : esc(tp.label || tp.name))) + ' <button type="button" class="btn wskip" data-walkskip>Пропустить</button></div>'); /* в окне карты, а не на её слое: камера увозила кнопку за край */
     const me = $('me'); if (me) me.classList.add('mw');
     window.scrollTo(0, 0);
     let run2 = 0, an = null;
@@ -231,12 +238,12 @@
       if (an) { an.onfinish = null; an.cancel(); }
       if (me) { me.style.left = last.x + '%'; me.style.top = last.y + '%'; me.classList.remove('mw'); }
       $('mapv').classList.remove('walking');
-      end(last, stopFrac ? null : pl); done(!!stopFrac);
+      end(last, stopFrac ? null : at); done(!!stopFrac);
     };
     S.walk = { skip: function () { if (S.trip) S.trip.skip = true; fin(); } };
     if (hurry) { fin(); return; }
-    if (me && me.animate) { an = me.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' }); an.onfinish = fin; requestAnimationFrame(mapFollowHero); }
-    else setTimeout(fin, 300);
+    if (me && me.animate && !tp.still) { an = me.animate(kf, { duration: ms, easing: 'linear', fill: 'forwards' }); an.onfinish = fin; requestAnimationFrame(mapFollowHero); }
+    else setTimeout(fin, tp.still ? 1500 : 300);
   }
   /* Путь между зонами пешком (владелец 2026-12-23): по переходам LINKS (src/quests/zone-links.json) — кратчайший в ярдах.
      Возвращает переходы по порядку: { from, to, link, back }; пустой список — место в зоне героя, null — дороги нет. */
