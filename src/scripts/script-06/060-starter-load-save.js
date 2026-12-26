@@ -47,10 +47,11 @@
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved) {
+      const loaded = new Map(); /* герой → его запись в сохранении */
       if (encOf(saved.enc)) S.enc = saved.enc;
       S.auto = !!saved.auto; S.testClear = !!saved.testClear; S.allQ = !!saved.allQ; S.allSpecs = !!saved.allSpecs; S.ambTest = !!saved.ambTest; S.compAll = saved.compAll !== false; S.sound = saved.sound !== false; S.hardcore = !!saved.hardcore; S.hardcoreTold = !!saved.hardcoreTold; S.speed = [1, 2, 4, 8].indexOf(saved.speed) !== -1 ? saved.speed : 1;
-      if (Array.isArray(saved.chars)) S.chars = saved.chars.map(function (h) { const c = cleanChar(h); return c && withStarterKit(c, h); }).filter(Boolean); /* PLAY-18 */
-      else if (saved.hero) { const c = cleanChar(Object.assign({}, saved.hero, { level: saved.level, party: saved.party, specs: saved.specs })); if (c) S.chars = [withStarterKit(c, saved.hero)]; }
+      if (Array.isArray(saved.chars)) S.chars = saved.chars.map(function (h) { const c = cleanChar(h); if (c) loaded.set(c, h); return c && withStarterKit(c, h); }).filter(Boolean); /* PLAY-18 */
+      else if (saved.hero) { const c = cleanChar(Object.assign({}, saved.hero, { level: saved.level, party: saved.party, specs: saved.specs })); if (c) { loaded.set(c, saved.hero); S.chars = [withStarterKit(c, saved.hero)]; } }
       S.cur = S.chars.some(function (c) { return c.id === saved.cur; }) ? saved.cur : (S.chars[0] ? S.chars[0].id : null);
       /* Старые сохранения: общий кошелёк уходит активному персонажу. */
       const legacy = saved.money !== undefined && isFinite(+saved.money) ? Math.max(0, Math.round(+saved.money)) : S.chars.reduce(function (a, c) { return a + c.old; }, 0);
@@ -58,6 +59,7 @@
       S.chars.forEach(function (c) { if (c.money === null) c.money = 0; delete c.old; });
       const ac = S.chars.find(function (c) { return c.id === S.cur; });
       if (!hasNew && ac) ac.money = legacy;
+      loaded.forEach(function (raw, c) { sellOldBags(c, raw); }); /* после кошельков: деньги у каждого уже свои */
     }
   } catch (e) {}
   function save() {
