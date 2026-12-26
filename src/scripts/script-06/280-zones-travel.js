@@ -26,9 +26,10 @@
     const SVC={tavern:['data-tav','tavern'],poly:['data-poly','target']};
     const places=Object.keys(PLACES).filter(function(k){return PLACES[k].svc&&PLACES[k].z===S.mapZ;}).map(function(k){const p=PLACES[k],v=SVC[p.svc];return '<button class="qn pol" '+v[0]+'="1" style="left:'+p.x+'%;top:'+p.y+'%" aria-label="'+esc(p.name)+'"><span class="mk">'+gameIcon(v[1])+'</span></button>';}).join('');
     const go=S.mapZ&&S.mapZ!==heroZone()?'<button type="button" class="btn zgo" data-zgo="'+S.mapZ+'">Отправиться: '+esc(ZONES[S.mapZ].name)+'</button>':'';
-    $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+teleportButton();
+    $('mapui').innerHTML=mapZoomButtons()+go+worldMapButton()+(S.hero?'<div class="map-side">'+mapSideHtml()+'</div>'+hearthCastHtml():'');
     return dmEntranceHtml()+places;
   }
+  function mapSideHtml(){return teleportButton()+hearthButton();} /* переносы: столбик под «Картой мира» */
   /* Зум карты зоны (2026-12-11). Оригинальная карта Classic на телефоне слишком мала для маркеров:
      слой #map растягивается в MAP_ZOOM раз внутри прокручиваемого окна #mapsc, маркеры остаются своего размера.
      Двигать: пальцем (обычная прокрутка) или мышью; кнопки «+»/«−»/«◎» (к герою) в #mapui. Уровень по умолчанию зависит от ширины окна.
@@ -105,11 +106,15 @@
   }
   /* Место для музыки и фона (script-03): подземелье, Штормград (ворота и полигон), иначе зона героя. */
   function soundPlace() { return run ? run.dk : S.polyOn || (S.hero && S.hero.at === TELEPORT_AT) ? 'stormwind' : heroZone(); }
-  /* Переход границы: герой стоит на той же дороге с другой стороны (place — место новой зоны), next — продолжение пути. */
-  function crossZone(place, next) {
+  /* Герой теперь стоит в месте place (перенос, переход границы): место, зона, звук, сохранение. */
+  function standAt(place) {
     const c = S.hero, z = PLACES[place].z;
     c.zone = z; c.at = place; c.pos = spot(place); S.view = z; S.walk = null; S.qopen = false; S.hub = null; placeTraining();
-    window.AzerothAudio.world(soundPlace()); save(); exploreHere(place); renderMap(); next();
+    window.AzerothAudio.world(soundPlace()); save();
+  }
+  /* Переход границы: герой стоит на той же дороге с другой стороны (place — место новой зоны), next — продолжение пути. */
+  function crossZone(place, next) {
+    standAt(place); exploreHere(place); renderMap(); next();
   }
   /* Цепочка «Рыбья опасность» как в Классике: разговоры и поиск, без боёв (их бои — enc в src/quests/zones/elwynn.json). */
   const AMBUSH_P = 0.05;
@@ -120,7 +125,7 @@
      сразу, без дороги и засад, без руны. Друид с 30 ур. ходит в походном облике. */
   const TELEPORT_AT = 'ew_stormwind';
   function outsideSkill(id) { const d = B.skillBook.OUTSIDE[id]; return S.hero && S.hero.cls === d.cls && hLevel('me') >= d.level ? d : null; }
-  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="btn tpb" data-teleport aria-label="Телепортация: Штормград">' + gameIcon('teleport') + '<span>Штормград</span></button>' : ''; }
+  function teleportButton() { return outsideSkill('teleportstormwind') && S.hero.at !== TELEPORT_AT ? '<button type="button" class="btn" data-teleport aria-label="Телепортация: Штормград">' + gameIcon('teleport') + '<span>Штормград</span></button>' : ''; }
   function teleport() {
     if (!outsideSkill('teleportstormwind') || S.walk || S.amb || S.trip || S.gatherBusy) return;
     S.qsel = null; crossZone(TELEPORT_AT, function () { mapZoomStep(0); zoneIntro('elwynn'); });

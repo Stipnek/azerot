@@ -61,6 +61,7 @@
   /* Опыт за убитых врагов (не за задание и не за открытое место) — его удваивает отдых (REST). */
   function killXp(enc) { return !!enc && !enc.explore && !!(enc.kills || enc.room); }
   const REST = __AZEROT_CORE_REST__; /* src/core/rest.js: отдых в таверне */
+  const HEARTH = __AZEROT_CORE_HEARTH__; /* src/core/hearth.js: камень возвращения */
   /* кто сколько получил за квест: мейн 100%, компаньон в бою 125% (пока ниже мейна), остальной ростер 100% */
   function xpShares(enc, heroes) {
     const mainLv = (heroes.find(function (h) { return h.main; }) || { level: 1 }).level;

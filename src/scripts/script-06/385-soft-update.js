@@ -15,7 +15,7 @@
     button.type = 'button'; button.className = 'btn'; button.textContent = 'Обновить';
     panel.append(label, button); document.body.append(panel);
     function safe() {
-      return !!S.hero && !S.walk && !S.amb && !S.pick && !tavBusy && !run && !playing
+      return !!S.hero && !S.walk && !S.hearth && !S.amb && !S.pick && !tavBusy && !run && !playing
         && $('battle').hidden && $('create').hidden && $('select').hidden && !$('world').hidden
         && !document.querySelector('dialog[open], .qsheet:not([hidden]), #pop:not([hidden])');
     }
