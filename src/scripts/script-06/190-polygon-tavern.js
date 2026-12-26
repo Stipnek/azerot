@@ -34,13 +34,21 @@
     for (let i = 0; i < 5; i++) h += '<span class="tv-s' + (i < k ? ' on' : '') + (i === nw ? ' nw' : '') + '" style="--i:' + i + '">' + (i < k ? '★' : '☆') + '</span>';
     return h;
   }
-  function tvToast(html, ms) {
+  /* Уведомление сверху. acts — кнопки [{ text, run }]: касание прячет уведомление и делает run; такое уведомление ловит касания, пока видно, а
+     начало боя его убирает (toastActsHide). Без acts касания идут сквозь него. */
+  function tvToast(html, ms, acts) {
     let e = $('gtoast');
     if (!e) { e = document.createElement('div'); e.id = 'gtoast'; e.className = 'gtoast ui-panel'; e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite'); document.body.appendChild(e); }
-    e.innerHTML = html; clearTimeout(tvToastTm);
-    requestAnimationFrame(function () { e.classList.add('on'); });
-    tvToastTm = setTimeout(function () { e.classList.remove('on'); }, ms || 3400);
+    e.innerHTML = html; e.classList.toggle('acts', !!acts); e.inert = false; clearTimeout(tvToastTm);
+    if (acts) {
+      const row = document.createElement('div'); row.className = 'gtoast-acts'; e.append(row);
+      acts.forEach(function (a) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = a.text; b.onclick = function () { toastHide(); a.run(); }; row.append(b); });
+    }
+    requestAnimationFrame(function () { if (tvToastTm) e.classList.add('on'); });
+    tvToastTm = setTimeout(toastHide, ms || 3400);
   }
+  function toastHide() { const e = $('gtoast'); clearTimeout(tvToastTm); tvToastTm = 0; if (!e) return; e.classList.remove('on'); e.inert = e.classList.contains('acts'); }
+  function toastActsHide() { const e = $('gtoast'); if (e && e.classList.contains('acts')) toastHide(); }
   function tvFloat(html, cls) {
     const h = document.querySelector('#tavsheet .tav-top'); if (!h) return;
     const e = document.createElement('span'); e.className = 'tv-float ' + cls; e.innerHTML = html; h.appendChild(e);

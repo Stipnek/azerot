@@ -91,7 +91,7 @@
     if (run && run.state === 'between') { clearTimeout(autoTimer); run.dmAutoPaused = true; }
     if (!slotBag) {
       slotBag = document.createElement('dialog'); slotBag.id = 'az-con-bag'; slotBag.className = 'az-con-dlg'; slotBag.setAttribute('aria-label', 'Выбор расходника'); document.body.append(slotBag);
-      slotBag.addEventListener('close', function () { const back = slotAt && (document.querySelector('dialog[open] [data-con-slot="' + slotAt.n + '"]') || Array.from(document.querySelectorAll('[data-con-slot="' + slotAt.n + '"]')).find(function (x) { return x.offsetParent; })); /* ячейка есть и на карте (186) */ if (back) back.focus({ preventScroll: true }); });
+      slotBag.addEventListener('close', function () { const back = slotAt && document.querySelector('dialog[open] [data-con-slot="' + slotAt.n + '"], [data-con-slot="' + slotAt.n + '"]'); if (back) back.focus({ preventScroll: true }); });
       slotBag.addEventListener('click', function (ev) {
         if (ev.target === slotBag || ev.target.matches('.az-gv')) { slotBag.close(); return; }
         const b = ev.target.closest('button'); if (!b) return;
@@ -130,7 +130,7 @@
     }
     if (!S.hero || (id && (!consumableItem(id) || consumableWhy(consumableItem(id))))) return;
     S.hero.slots = cleanSlots(S.hero).map(function (x, m) { return m === n ? id : x === id ? 0 : x; }); /* одна вещь — в одной ячейке */
-    save(); slotRefresh(); vitalsRefresh();
+    save(); slotRefresh();
   }
   document.addEventListener('click', function (ev) { const b = ev.target.closest('[data-con-slot]'); if (b && S.hero) openSlotBag(b); });
 

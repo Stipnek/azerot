@@ -197,7 +197,7 @@
     S.polyOn = !!test;
     const q56=QUESTS[qIdx(S.enc)];if(!S.amb&&!test&&encKey===S.enc)prepareQuestEnemies(q56);
     const enc = B.ENCOUNTERS[encKey];
-    startBuffs(test); barPrepare();
+    toastActsHide(); startBuffs(test); barPrepare();
     st = B.createBattle({ party: partyArg(), main: S.main, encounter: encKey, level: S.level, carry: carry || !test && S.hero && vitalsFight() || undefined, test: test || undefined });
     barBegin();
     st.questK = !S.amb && !test && !run && encKey === S.enc && q56 && q56.goals && q56.goals.length && qState(S.enc) === 1 ? S.enc : null; /* owner 2026-12-05: убийства целей засчитываются сразу */

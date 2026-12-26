@@ -110,16 +110,11 @@
   /* Запас из ячеек; то, что герой ест сейчас, — с секундами. */
   function mealStock(m) {
     return mealSlots().map(function (id, n) {
-      const kind = MEAL_KINDS[n], f = m.meal[kind], i = mealItem(id); if (f && f.id !== id) return mealBuffs(Object.assign({}, m, { meal: { [kind]: f } }));
-      const left = i ? inventoryCount(S.hero.items, id) : 0, s = f ? f.left * B.recovery.TICK : 0;
-      if (!left && !f) return kind === 'mana' && !m.maxMana || mageLevel() && B.recovery.conjured(mageLevel(), kind, m.level) ? '' : outButton(kind, mealIcon(id || 'mage', kind), !i && mealSpare(kind) ? n ? 'Выбери воду' : 'Выбери еду' : n ? 'Вода кончилась' : 'Еда кончилась');
+      const kind = MEAL_KINDS[n], f = m.meal[kind], i = mealItem(id); if (f && f.id !== id) return mealBuffs(Object.assign({}, m, { meal: { [kind]: f } })); if (!i) return '';
+      const left = inventoryCount(S.hero.items, id), s = f ? f.left * B.recovery.TICK : 0;
       return '<span class="' + (f ? 'vit-buff' : 'vit-stock') + '" title="' + esc(i.name) + '" aria-label="' + esc(i.name + ', в сумке ' + left + (f ? ', действует ещё ' + s + ' с' : '')) + '">' + mealIcon(id, kind) + left + (f ? '<small>' + s + ' с</small>' : '') + '</span>';
-    }).join('') + heroSlots(true).map(function (id, n) { /* зелья и свитки: только те, что кончились */
-      const i = consumableItem(id); return !i || inventoryCount(S.hero.items, id) || liveBuffs().some(function (b) { return b.id === id; }) ? '' : outButton(n, '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="">', i.consumable.type === 'potion' ? 'Зелье кончилось' : 'Кончилось', i.name);
     }).join('');
   }
-  /* Запас кончился: кнопка на карте открывает сумку для этой ячейки (184). */
-  function outButton(slot, icon, text, name) { return '<button type="button" class="btn vit-out" data-con-slot="' + slot + '" aria-haspopup="dialog" aria-label="' + esc(text + (name ? ': ' + name : '') + '. Открыть сумку') + '">' + icon + ' ' + text + '</button>'; }
   function vitalsPart(el, units) {
     const kind = el.dataset.vitals, m = units.find(function (x) { return x.key === (el.dataset.key || 'me'); }); if (!m) return '';
     if (kind === 'head') return vitalsBars(m, true) + '<span class="vit-food">' + mealStock(m) + '</span>';
@@ -135,4 +130,22 @@
     const units = vitalsNow(); vitalsLive = Object.keys(S.hero.vitals.who).length > 0; list.forEach(function (el) { const html = vitalsPart(el, units); if (el._html !== html) { el._html = html; el.innerHTML = html; } });
   }
   function vitalsHtml(kind, key) { return '<span class="vit vit-' + kind + '" data-vitals="' + kind + '"' + (key ? ' data-key="' + esc(key) + '"' : '') + '></span>'; }
-  setInterval(function () { if (S.hero && S.hero.vitals && !document.hidden && !vitalsBusy() && (vitalsLive || Object.keys(S.hero.vitals.who).length)) vitalsRefresh(); }, 1000);
+  /* Мало здоровья, а в ячейке нет еды или зелья (владелец 2026-12-26: «когда меньше 35%, ненадолго появляется добавить зелье или еду… типа как окошко
+     с выполненным квестом»): на карте, один раз на каждое падение, само уходит; бою не мешает. Зелий у торговца нет — о них говорит, только когда зелье есть в сумке. */
+  const LOW_HEALTH = 0.35;
+  let lowTold = '';
+  function lowSupplies() {
+    const me = S.hero.vitals.who.me, lv = hLevel('me');
+    if (!me || me.hp >= LOW_HEALTH) { lowTold = ''; return; }
+    if (lowTold === S.hero.id || S.tab !== 'map' || $('world').hidden || !$('battle').hidden || S.walk || S.amb || S.trip || S.gatherBusy || tavBusy
+      || document.querySelector('dialog[open], .qsheet:not([hidden]):not(#qsheet), #pop:not([hidden]), #gtoast.on, #lvup.on, #az-newskill:not([hidden]), #az-hardcore:not([hidden]), #az-specpick:not([hidden])')) return;
+    const has = function (id) { return !!id && inventoryCount(S.hero.items, id) > 0; }, heals = function (i) { return !!(i && i.consumable && i.consumable.health); };
+    const bag = function (slot) { return function () { openSlotBag({ dataset: { conSlot: String(slot) } }); }; }, lack = [], acts = [];
+    if (!me.food && !has(mealSlots()[0]) && !(mageLevel() && B.recovery.conjured(mageLevel(), 'health', lv))) { lack.push('еды'); acts.push(mealSpare('health') ? { text: 'Добавить еду', run: bag('health') } : { text: 'К торговцу за едой', run: vendorOpen }); }
+    const slots = heroSlots(false), free = slots.findIndex(function (id) { return !has(id) && !liveBuffs().some(function (b) { return b.id === id; }); });
+    if (free !== -1 && !slots.some(function (id) { return has(id) && heals(consumableItem(id)); }) && gearItems.some(function (i) { return heals(i) && has(i.id) && !consumableWhy(i); })) { lack.push('зелья'); acts.push({ text: 'Добавить зелье', run: bag(free) }); }
+    if (!acts.length) return;
+    lowTold = S.hero.id; tvToast('Мало здоровья: ' + Math.max(1, Math.round(me.hp * 100)) + '%<br>В ячейках нет ' + lack.join(' и '), 6000, acts);
+  }
+  document.addEventListener('click', function () { if (S.walk) toastActsHide(); }); /* герой пошёл — впереди может быть бой */
+  setInterval(function () { if (!S.hero || !S.hero.vitals || document.hidden || vitalsBusy()) return; if (vitalsLive || Object.keys(S.hero.vitals.who).length) vitalsRefresh(); lowSupplies(); }, 1000);
