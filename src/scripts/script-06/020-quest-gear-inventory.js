@@ -270,7 +270,7 @@
     const hits = 1 - C.meleeMissChance(u.level, u.level, { hitBonus: g.hit || 0, weaponSkill: skill }) / 100;
     const saved = (g.defense || 0) * C.DEFENSE_POINT * (u.parryBase ? 2 : 1); /* промах врага и парирование; уклонение от защиты уже в dodgeBase */
     return { life: u.maxHp / (1 - B.armorShare(u)) / (1 - (u.dodgeBase || 0) - saved), hp: u.maxHp + (g.healthPer5 || 0) * FORCE_SECS / 5,
-      damage: spells ? 0 : (unitDps(u) * (1 + ((u.crit || 0) + skill * C.DEFENSE_POINT) * (C.CRIT_MULTIPLIER.physical - 1)) + B.itemProcDps(u)) * hits,
+      damage: spells || u.cls === 'hunter' && !c.ranged /* без лука нет выстрелов: первый — всегда рост */ ? 0 : (unitDps(u) * (1 + ((u.crit || 0) + skill * C.DEFENSE_POINT) * (C.CRIT_MULTIPLIER.physical - 1)) + B.itemProcDps(u)) * hits,
       power: spells && u.spellBook ? u.skills.reduce(function (a, s) { const b = u.spellBook[s]; return a + (b ? ['d', 'o', 'h', 'a'].reduce(function (n, k) { return n + (b[k] ? b[k].ref : 0); }, 0) : 0); }, 0) : 0,
       mana: mana ? C.mana(u.cls, u.level, c.stats.int) + C.spiritManaPerTick(u.cls, c.stats.spi) * ticks + (g.manaPer5 || 0) * FORCE_SECS / 5 : 0, side: wand ? (wand.min + wand.max) / 2 / wand.speed : spells && u.cls === 'paladin' ? unitDps(u) : 0,
       block: 1 + (c.shield ? (g.blockChance || 0) / 100 + (g.defense || 0) * C.DEFENSE_POINT : 0), ward: 1 + schools.reduce(function (a, x) { return a + B.creatureSchools.resistAvg(res[x] || 0, u.level); }, 0) / schools.length,

@@ -63,6 +63,7 @@ ok('the arrow stands where the thing helps in a fight: measured by the same figh
   const m = (worn, id, o) => fixture(worn, [id], o).mark(id), at = (cls, spec, level) => ({ hero: { cls, level }, spec }), arms = at('warrior', 'arms', 16);
   assert.equal(m({ mainhand: 1 }, 11304, arms), '', 'Fine Longbow for a warrior without a bow: he does not shoot, no wins for 32 silver'); assert.equal(fixture({ mainhand: 1 }, [11304], arms).key(11304), null, 'and no button');
   assert.equal(m({ mainhand: 1 }, 18, at('rogue', 'combat', 25)), '', 'nor does a rogue'); assert.equal(m({ mainhand: 1 }, 18, at('hunter', 'mm', 25)), 'up', 'a hunter does');
+  for (const level of [10, 25, 40]) assert.equal(m({ mainhand: 2024 }, 2504, at('hunter', 'mm', level)), 'up', 'the first bow of a hunter, the weakest one, with a strong two-hander in his hands');
   assert.equal(m({ mainhand: 6215 }, 2024, arms), 'up', 'Espadon for the staff of +2 agility and +2 stamina: 7 points of wins'); assert.equal(fixture({ mainhand: 6215 }, [2024], arms).key(2024), 'mainhand'); assert.equal(m({ mainhand: 2024 }, 6215, arms), 'down');
   assert.equal(m({ mainhand: 1 }, 6, arms), 'up', 'a shield for the empty hand'); assert.equal(m({ mainhand: 1 }, 6, at('rogue', 'combat', 25)), '', 'not for a rogue'); assert.equal(m({ mainhand: 4 }, 6, arms), 'down', 'a shield instead of the two-hander'); assert.equal(m({ mainhand: 1 }, 5, at('warrior', 'fury', 25)), 'up', 'a second weapon');
   assert.equal(m({ mainhand: 1 }, 5, arms), '', 'no second weapon before level 20');
