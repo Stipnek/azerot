@@ -4,7 +4,9 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 
 ## State (2026-12-25)
 
-- **Health and mana outside battle** (owner 2026-12-25), branch `claude/sleepy-clarke-q17bfu`: ready, no PR yet. [Rules and numbers](evidence/recovery-2026-12-25/README.md). What a new session must know:
+- **Playthrough by one human warrior, levels 1 to 25, is done** (owner 2026-12-25), branch `claude/ecstatic-bell-9t41x6`, no PR: [report](evidence/playthrough-2026-12-25/README.md) — 9 bugs with file and line, 14 nuisances, 10 improvements, ideas for the Classic spirit. No game code was changed. Fixes wait for the owner's choice from the report.
+  - Already said by the owner: a quest for three takes the tank, the healer and the hero by itself and gives the party back afterwards («Да»); «продать весь хлам» with the buyback of 12; bag items out of the game (coins at the Classic price is a proposal); filters and separate shops at the vendor; group quests as hard as in Classic (PLAN Х31).
+- **Health and mana outside battle** (owner 2026-12-25) is merged as #233. [Rules and numbers](evidence/recovery-2026-12-25/README.md). What a new session must know:
   - The rules are `src/core/recovery.js` (`B.recovery`), the game side is `script-06/186`: `hero.vitals` (shares of the maximum, nobody in `who` = full), `hero.meals` (food, water), `starterMeals`. Time is counted lazily up to `Date.now()`; it stands during a fight and between the rooms of a dungeon.
   - The screen reads maximums from a preview battle (`partyHeroes`, `encounter: 'test', preview: true`) once a second while somebody is hurt: a test that hooks `createBattle` must skip `preview`.
   - A test that plays several fights in a row meets the next one wounded: move `Date.now` ahead as `test_new_player_path_browser.py` does. A synthetic save needs `starterMeals: 1`, or it gets the starter food.
@@ -41,7 +43,7 @@ Contents of the start documents with line ranges: `python3 scripts/doc_toc.py`. 
 ## Next
 
 1. Bugs from the owner's play — first.
-   - **The PR of health and mana outside battle**: open and merge only on the owner's word.
+   - **The playthrough report**: the owner chooses what to fix; start with the nine bugs.
    - Smoothness of the battle (owner 2026-12-25: «чтобы не дергалось и плавно было»): #231 is live; next, measure the places of the tokens less often (`getBoundingClientRect` took about 1 s of 6 on a desktop at x8), a separate PR with the frame rates before and after.
 2. After the new Deadmines (live, #224 and #230), measure the dungeons again (`sim_zone_balance.cjs`).
 3. **The Deadmines again** is live: PR 1 (four rooms of five elites and six bosses with their Classic neighbours, VMaNGOS data, faces, room pictures) is live (#224); PR 2 is quests 167, 168, 2040 given in Moonbrook, the bandanas of 214 inside, and three interface fixes (equal buttons of the results, empty slots of the bag, why food does not go into a slot): merged as #230. The run is harder than the first targets; the owner keeps it («для первого инста это норм») ([decisions and numbers](evidence/deadmines-2026-12-25/README.md)).
