@@ -1,6 +1,6 @@
 # Фишки классов, PR 1: подземелье (2026-12-23)
 
-Задание — [class-features-prompt-2026-12-23.md](class-features-prompt-2026-12-23.md). Ветка `claude/happy-meitner-vyj40s` от main `ec4f45d` (#184).
+Задание — [class-features-prompt-2026-12-23.md](../archive/class-features-prompt-2026-12-23.md). Ветка `claude/happy-meitner-vyj40s` от main `ec4f45d` (#184).
 
 ## Что сделано
 

@@ -1,6 +1,6 @@
 # Changelog
 
-Released game changes (merge to main = release). Details per step: [docs/slice-1-work-map.md](docs/slice-1-work-map.md); PR numbers refer to github.com/Stipnek/azerot.
+Released game changes (merge to main = release). Details per step: [docs/slice-1-work-map.md](docs/slice-1-work-map.md); PR numbers refer to github.com/Stipnek/azerot. After 2026-12-05 the history is kept in the journal and «Сейчас» of [docs/PLAN.md](docs/PLAN.md), this file is closed.
 
 ## 2026-12-05 — play-test polish, Classic textures (PR #73–#79)
 

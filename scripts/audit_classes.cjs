@@ -1,5 +1,5 @@
 'use strict';
-// Class audit REPORT (owner 2026-12-23, docs/evidence/class-audit-prompt-2026-12-23.md): measures every specialization and every talent; changes nothing.
+// Class audit REPORT (owner 2026-12-23, docs/archive/class-audit-prompt-2026-12-23.md): measures every specialization and every talent; changes nothing.
 // Run: node scripts/audit_classes.cjs <class> [--part play|talents] [--n 12] [--levels 10,14,20,30,40,60] --out file.json   (one process per class)
 // play: heroes in the green Classic set of their level (lib_class_probe member) in six fights; per fight: win, seconds, HP lost, damage and healing per second by
 //   source, casts, share of white hits, share of turns without an action, mana left, first second below 10% mana.

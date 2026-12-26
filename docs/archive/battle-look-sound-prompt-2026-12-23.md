@@ -1,6 +1,6 @@
 # Промпт для чата: оформление и звук боя
 
-Проект azerot (stipnek/azerot). Прочитай CLAUDE.md, выполни `python3 scripts/doc_toc.py`, прочитай docs/AI-HANDOFF.md, правила, «Сейчас» и п. 7 в docs/PLAN.md, [spell-sounds-2026-12-23.md](spell-sounds-2026-12-23.md) и [spell-effects-2026-12-23.md](spell-effects-2026-12-23.md).
+Проект azerot (stipnek/azerot). Прочитай CLAUDE.md, выполни `python3 scripts/doc_toc.py`, прочитай docs/AI-HANDOFF.md, правила, «Сейчас» и п. 7 в docs/PLAN.md, [spell-sounds-2026-12-23.md](../evidence/spell-sounds-2026-12-23.md) и [spell-effects-2026-12-23.md](../evidence/spell-effects-2026-12-23.md).
 
 **Порядок и сдача работы** — в [общем промпте чата Б](battle-and-map-prompt-2026-12-23.md), он главнее. Сайты не нужны: файлы звуков и таблицу кладёт в репозиторий чат А; похожими не заменять.
 

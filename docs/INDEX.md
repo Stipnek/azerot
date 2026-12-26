@@ -1,6 +1,6 @@
 # Documentation index
 
-The single catalogue of project documentation. Updated 2026-12-17 against main `9dadbba` (live); contents with line ranges: `python3 scripts/doc_toc.py <file>`; the plan itself is [PLAN.md](PLAN.md). Documents that only describe past work were moved to [archive/](archive/) on 2026-12-05; git history keeps everything.
+The single catalogue of project documentation. Contents with line ranges: `python3 scripts/doc_toc.py <file>`; the plan itself is [PLAN.md](PLAN.md). Documents that only describe past work were moved to [archive/](archive/) on 2026-12-05; git history keeps everything.
 
 ## Start here
 
@@ -8,7 +8,7 @@ The single catalogue of project documentation. Updated 2026-12-17 against main `
 |---|---|
 | What the project is, legal status | [README](../README.md) |
 | **The single plan: now, next, open questions, loose ends, rules** | [PLAN.md](PLAN.md) |
-| AI assistant rules and the current state | [CLAUDE.md](../CLAUDE.md), [AI handoff](AI-HANDOFF.md), [next-session prompt](next-session-prompt.md) |
+| AI assistant rules and the current state | [CLAUDE.md](../CLAUDE.md), [AI handoff](AI-HANDOFF.md) |
 | Slice 1 step details with code addresses (reference, not the queue) | [slice-1-work-map.md](slice-1-work-map.md) |
 | How we work: branches, PRs, checks, release | [Workflow](WORKFLOW.md) |
 | Build, source layout, release pipeline | [Development guide](../DEVELOPMENT.md), [reading the effective source](reading-source.md), [source map](source-map.md) |
@@ -51,6 +51,7 @@ Release fact: the Pages workflow publishes `preview/combined.html` (entry screen
 | Balance | [enemy-curve-2026-11-23.md](enemy-curve-2026-11-23.md) | Implemented report | Owner decisions BAL-01…03 open. |
 | Quests | [quests/README.md](quests/README.md) first, then [ZONE-TEMPLATE](quests/ZONE-TEMPLATE.md), [audit](quests/quest-audit-2026-11-24.md), zones: [Elwynn](quests/elwynn.md), [Redridge](quests/redridge.md), [Wetlands](quests/wetlands.md) + [cards](quests/wetlands-cards.md), [Hillsbrad](quests/hillsbrad.md), [Tirisfal](quests/tirisfal.md), [Alterac](quests/alterac.md), [Silverpine](quests/silverpine.md); art prompts: [Hillsbrad](quests/hillsbrad-map-prompt.md), [Tirisfal](quests/tirisfal-map-prompt.md) | Research and templates | Westfall quests are step 6 of the work map. The audit corrects tirisfal.md (quests 367, 358). |
 | Evidence | [evidence/](evidence/) | STAT-01 records per stage (`stat-01-<system>-<date>.md`: sources, before/after acceptance, owner decisions), Classic outfits | Numbers describe their revision. |
+| Evidence without other links | [battle backgrounds](evidence/battle-backgrounds-2026-12-22.md), [battle look variants](evidence/battle-look-variants-2026-12-23.md), [battle sound](evidence/battle-sound-2026-12-23.md), [class features on the map](evidence/class-features-map-2026-12-23.md), [mind control](evidence/mind-control-2026-12-23.md), [project audit 2026-12-26](evidence/project-audit-2026-12-26/README.md) | Finished work | Numbers and owner decisions |
 
 ## Archive
 

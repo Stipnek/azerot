@@ -1,6 +1,6 @@
 # Azerot development guide
 
-Updated: 2026-12-11 against main `b48b69c` (live). What is done now and next: [the plan](docs/PLAN.md); last session: [AI handoff](docs/AI-HANDOFF.md).
+What is live, done now and next: [the plan](docs/PLAN.md); last session: [AI handoff](docs/AI-HANDOFF.md).
 
 ## Source of truth
 

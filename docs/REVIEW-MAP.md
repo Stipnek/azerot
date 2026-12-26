@@ -16,17 +16,17 @@ Start with [CLAUDE.md](../CLAUDE.md), [PLAN.md](PLAN.md), [AI-HANDOFF.md](AI-HAN
 | Interface (map, quests, battle view, book, hero, saves) | `src/scripts/script-06/` (source-map §4) |
 | Other script blocks | `src/scripts/script-NN.txt` (e.g. `script-16` equipment and windows) |
 | Core modules | `src/core/ability-progression.js`, `talents.js`, `world-maps.js`; `scripts/core_sources.py` |
-| Zone maps | `src/assets/<zone>.png` (1122×1402, shared frame by `scripts/apply_map_frame.py`), listed in `MAP_ASSETS` (`scripts/core_sources.py`) and `WORLD_MAP_ART` (`src/core/world-maps.js`); test `test_world_map_inlining.cjs` |
+| Zone maps | `src/assets/<zone>.png` (the Classic map, 1002×668, and its ×3 `.webp`), listed in `MAP_ASSETS` (`scripts/core_sources.py`) and `WORLD_MAP_ART` (`src/core/world-maps.js`); test `test_world_map_inlining.cjs` |
 | Quest machine | `src/quests/zones/*.json` → `scripts/build_quest_data.py` → `src/generated/quest-data.json`, `quest-xp.json`; [MACHINE.md](quests/MACHINE.md) |
 | Generated data | `src/generated/*.json` and their generators `scripts/build_*.py` |
-| Assets | `src/assets/` (icons, talents, ui textures, entry art), `src/css-assets/`, `src/html-assets/`; `scripts/icon_assets.py`, `coin_assets.py`, `css_assets.py`, `html_assets.py` |
+| Assets | `src/assets/` (icons, talents, ui textures, entry art), `src/html-assets/`; `scripts/icon_assets.py`, `coin_assets.py`, `css_assets.py`, `html_assets.py` |
 | Entry screen | `src/entry/`; `scripts/build_entry_preview.py`; [ENTRY-SCREEN.md](ENTRY-SCREEN.md) |
 | Build variants | `build_game.py` (index), `build_arms_hero.py`, `build_entry_preview.py`, `build_combined_preview.py` (released), `build_arms_proto.py`, `build_classic_art_preview.py` |
 | Release | `.github/workflows/pages.yml`, `scripts/package_site.py`; [DEVELOPMENT.md](../DEVELOPMENT.md) |
 
 ## Tests
 
-All under `scripts/`. Node tests (`test_*.cjs`, 74 on 2026-12-11) run in CI as a whole (`for test in scripts/test_*.cjs`). Browser tests (`test_*.py`, Playwright) run in named jobs of `.github/workflows/*.yml`. See `scripts/CI_POLICY.md`.
+All under `scripts/`. Node tests (`test_*.cjs`, 115 on 2026-12-26) run in CI as a whole (`scripts/run_node_tests.cjs`). Browser tests (`test_*.py`, Playwright) run in named jobs of `.github/workflows/*.yml`. See `scripts/CI_POLICY.md`.
 
 | Area | Files |
 |---|---|
