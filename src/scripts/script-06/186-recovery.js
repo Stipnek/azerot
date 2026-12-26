@@ -4,7 +4,7 @@
      закрытой игре. Расчёт — src/core/recovery.js (B.recovery).
      hero.meals = [id еды, id воды], 0 — пусто. hero.vitals = { at: мс, до которых посчитано, who: { ключ: { hp, mana — доли; food, water — что ест и пьёт:
      [id, осталось тиков, за тик] } } }; кого нет в who — полный, старое сохранение тоже. Полигон ничего не тратит и не меняет. */
-  let vitalsLive = false, vitalsAid = '', vitalsAte = {}, vitalsEntered = 1; /* vitalsEntered — с какой долей здоровья отряд начал бой, в среднем (совет после поражения, 210) */
+  let vitalsLive = false, vitalsAte = {}, vitalsEntered = 1; /* vitalsEntered — с какой долей здоровья отряд начал бой, в среднем (совет после поражения, 210) */
   function mealItem(id) { return id ? gearItems.find(function (i) { return i.id === id && i.meal && i.restores; }) || null : null; }
   function cleanMeals(h) { const list = h && Array.isArray(h.meals) ? h.meals : []; return MEAL_KINDS.map(function (kind, n) { const i = mealItem(list[n]); return i && i.restores === kind ? i.id : 0; }); }
   function cleanVitals(v) {
@@ -94,7 +94,6 @@
     const aid = B.partyAid(part.map(function (m) { return m.hero; }), part);
     if (dead && aid.some(function (a) { return a.act === 'return' && part[a.target].key === 'me'; })) spiritLeave();
     if (S.hero.spirit) stoneUp = stone;
-    vitalsAid = S.hero.spirit ? (stoneUp ? stoneText() : '') + spiritText() : aidText(aid, function (n) { return heroName(part[n].key) || B.CLASSES[part[n].hero.cls].name; });
     vitalsAte = {}; v.at = Date.now(); if (S.hero.spirit) vitalsKeep(units); else vitalsPass(units, 0); S.hero.vitals.at = v.at; save();
   }
   function vitalsAfterBattle(state) { if (state && !state.test) vitalsAfter(state.heroes.filter(function (h) { return h.pkey; }).map(function (h) { return { key: h.pkey, level: h.level, hp: h.hp, maxHp: h.maxHp, mana: h.mana, maxMana: h.maxMana }; }), state.result === 'lose' && state.heroes.every(function (h) { return h.hp <= 0 || h.dummy; }) && state.heroes); }
@@ -123,12 +122,12 @@
   }
   function vitalsPart(el, units) {
     const kind = el.dataset.vitals; let m = units.find(function (x) { return x.key === (el.dataset.key || 'me'); }); if (!m) return '';
-    if (S.hero.spirit) { if (kind === 'after') return '<p>' + esc(vitalsAid) + '</p>'; m = Object.assign({}, m, { hp: 1, mana: 0 }); } /* у духа, как в Classic, 1 здоровья; половина — когда встанет */
+    if (S.hero.spirit) { if (kind === 'after') return ''; m = Object.assign({}, m, { hp: 1, mana: 0 }); } /* у духа, как в Classic, 1 здоровья; половина — когда встанет */
     if (kind === 'head') return vitalsBars(m, true) + '<span class="vit-food">' + mealStock(m) + '</span>';
     if (kind === 'card') return vitalsBars(m, true) + '<span class="vit-food">' + mealBuffs(m) + '</span>';
     if (kind === 'mini') return vitalsBars(m, false);
     const ate = Object.keys(vitalsAte).map(function (id) { return '«' + mealItem(+id).name + '» ×' + vitalsAte[id]; });
-    return (vitalsAid ? '<p>' + esc(vitalsAid) + '</p>' : '') + units.filter(function (x) { return partyTeam().indexOf(x.key) !== -1 && (x.key === 'me' || !B.recovery.full(x)); }).map(function (x) {
+    return units.filter(function (x) { return partyTeam().indexOf(x.key) !== -1 && (x.key === 'me' || !B.recovery.full(x)); }).map(function (x) {
       return '<div class="vit-row"><b>' + esc(heroName(x.key) || B.CLASSES[x.hero.cls].name) + '</b>' + vitalsBars(x, true) + mealBuffs(x) + '</div>'; }).join('') +
       (ate.length ? '<p>Из сумки: ' + esc(ate.join(', ')) + '</p>' : '');
   }

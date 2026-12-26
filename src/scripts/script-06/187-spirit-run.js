@@ -4,7 +4,6 @@
      посреди пути ничего не теряет.
      В подземелье («да, как в классик») тело — у входа: там отряд встаёт, и поход идёт дальше с той же комнаты (hero.dungeon, src/core/dungeon-run.js). */
   function cleanSpirit(s) { return B.spirit.clean(s, ZONE_KEYS); }
-  function spiritText() { return S.hero.dungeon ? 'Дух сам добежит от кладбища ко входу в подземелье. Отряд встанет там с половиной здоровья и маны и продолжит с этой же комнаты.' : 'Дух сам добежит от кладбища к телу и встанет там с половиной здоровья и маны.'; }
   /* Ближайшее к точке p место зоны z; road — только стоящее на дороге. */
   function spiritPlace(z, p, road) {
     return Object.keys(PLACES).filter(function (k) { return PLACES[k].z === z && (!road || ROADS.some(function (r) { return r[0] === k || r[1] === k; })); }).sort(function (a, b) { return pdist(PLACES[a], p) - pdist(PLACES[b], p); })[0] || ZONES[z].entry;
@@ -21,16 +20,15 @@
   }
   /* Камень души после гибели всего отряда (Classic: окно смерти предлагает «Воспользоваться камнем души» или отпустить дух): враги ушли, тот, на ком камень,
      встаёт на месте боя с числами ранга и поднимает остальных, как после любого боя (B.partyAid). Кнопка есть, только если так встаёт и сам герой.
-     stoneUp — { who: здоровье отряда для hero.vitals, by: кто ставил камень, on: на ком он } до выбора в итогах; закрытая страница — дух бежит. */
+     stoneUp — { who: здоровье отряда для hero.vitals, by: кто ставил камень } до выбора в итогах; закрытая страница — дух бежит. */
   let stoneUp = null;
   function stoneAid(part, fighters) {
     const u = fighters.find(function (h) { return h.soulstone && part.some(function (m) { return m.key === h.pkey; }); }); if (!u) return null;
     const by = fighters.find(function (h) { return h.id === u.soulstone.src; }), team = part.map(function (m) { return Object.assign({}, m, { meal: {} }); }), m = team.find(function (x) { return x.key === u.pkey; });
     m.hp = Math.min(m.maxHp, u.soulstone.hp); m.mana = m.maxMana ? Math.min(m.maxMana, u.soulstone.mana * m.unit) : 0;
     if (B.partyAid(team.map(function (x) { return x.hero; }), team).some(function (a) { return a.act === 'return' && team[a.target].key === 'me'; })) return null;
-    return { units: team, by: by && by.pkey, on: u.pkey };
+    return { units: team, by: by && by.pkey };
   }
-  function stoneText() { return (stoneUp.on === 'me' ? 'На тебе камень души: можно встать прямо здесь.' : heroName(stoneUp.on) + ' — с камнем души: встанет прямо здесь и воскресит тебя.') + ' Или отпусти дух. '; }
   function stoneRise() {
     const s = stoneUp, c = S.hero; if (!s || !c.spirit) return; stoneUp = null;
     const rest = vitalsUnits().filter(function (m) { return !s.units.some(function (x) { return x.key === m.key; }); });

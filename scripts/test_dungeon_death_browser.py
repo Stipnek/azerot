@@ -53,7 +53,7 @@ def scenario(b, view, **ctx):
         for n in range(1, p['won'] + 1): over(pg, n); pg.locator('#rnext').click()
         return over(pg, p['won'] + 1)
     text = lose(); s = saved(pg); shot('lost')
-    assert text.upper().startswith('ПОРАЖЕНИЕ') and 'Дух сам добежит от кладбища ко входу в подземелье' in text and 'продолжит с этой же комнаты' in text and 'Новый забег' not in text, text
+    assert text.upper().startswith('ПОРАЖЕНИЕ') and 'Дух' not in text and 'Новый забег' not in text, text
     assert s['spirit'] == {'z': p['zone'], 'x': p['door'][0], 'y': p['door'][1], 'at': p['at']} and near([s['pos']['x'], s['pos']['y']], p['yard']), s['spirit']
     rec = s['dungeon']; assert rec['dk'] == p['dk'] and rec['idx'] == p['won'] and rec['left'] == {p['second']: p['left']}, rec
     assert s['tav']['st'] == 10, 'the stones of the first boss'; same = lambda: {k: saved(pg)[k] for k in ('hxp', 'items', 'money', 'q', 'qprog', 'dungeon', 'tav')}; was = same()
@@ -62,7 +62,7 @@ def scenario(b, view, **ctx):
     shot('run'); enter(pg); assert near(road(pg)['body'], p['door'])
     # the entrance: the same room, a half for everybody, nothing given twice
     pg.locator('#rnext').wait_for(); text = pg.locator('#result').inner_text(); shot('risen'); s = saved(pg)
-    assert p['name'] in text and f"побеждено {p['won']} из 10" in text and 'ХП 50%' in text and 'врагов в комнате: 1' in text, text
+    assert p['name'] in text and f" · {p['won']} из 10" in text and 'ХП 50%' in text and 'врагов: 1' in text, text
     assert not s['spirit'] and s['at'] == p['at'] and s['zone'] == p['zone'] and same() == was, (same(), was); assert starts(pg) == []
     enter(pg); pg.locator('#rnext').wait_for(); assert same() == was and 'ХП 50%' in pg.locator('#result').inner_text(), 'closed on this screen: the same screen'
     pg.evaluate("()=>{window.__lost=[]}"); pg.locator('#rnext').click(); over(pg, 1); assert starts(pg)[0][0] == p['second'] and starts(pg)[0][2] == p['left'] and all(.48 < x < .52 for x in starts(pg)[0][1]), starts(pg)
@@ -85,7 +85,7 @@ def scenario(b, view, **ctx):
         # leaving a fight after a death: the run is over, as before
         enter(pg, hero(p, dungeon=rec, vitals={'at': 1, 'who': {}}), [p['second']]); pg.locator('#rnext').click(); pg.wait_for_function('()=>window.__starts.length===1'); pg.locator('#quit').click(); pg.locator('#bnav').wait_for(state='visible'); s = saved(pg); assert s['dungeon'] is None and not s['spirit'], s['dungeon']
     # a soulstone on the healer: she stands up in the same room and raises the others, no road; the stone is once a run
-    text = lose({'party': ['me', 'priest', 'mage', 'rogue', 'warlock']}); assert 'с камнем души: встанет прямо здесь и воскресит тебя' in text, text
+    text = lose({'party': ['me', 'priest', 'mage', 'rogue', 'warlock']}); assert pg.locator('#stonerise').is_visible(), text
     shot('stone'); pg.locator('#stonerise').click(); pg.locator('#rnext').wait_for(); text = pg.locator('#result').inner_text(); shot('stone-risen'); s = saved(pg)
     assert p['name'] in text and not s['spirit'] and s['dungeon']['cd']['warlock'] == ['soulstoneUsed'] and not pg.evaluate(LOOK)['grey'], (text, s['dungeon'])
     pg.locator('#rnext').click(); text = over(pg, p['won'] + 2); assert starts(pg)[p['won'] + 1][0] == p['second'] and pg.locator('#stonerise').count() == 0, text

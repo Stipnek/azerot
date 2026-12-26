@@ -55,7 +55,7 @@ with sync_playwright() as p:
     enter(); now, full = head().locator('.vit-hp').inner_text().split(' / '); assert now == full, (now, full)
     # a healer of the party heals at once, nothing is eaten
     enter(hero(items={'4541': 6}, meals=[4541, 0], starterMeals=1, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}), hp=0.3); fight(); text = over()
-    assert ' лечит отряд до 100%' in text and 'Из сумки' not in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] == 6 and 'me' not in s['vitals']['who'], s
+    assert 'лечит' not in text and 'Из сумки' not in text, text; pg.screenshot(path=str(OUT / 'healer.png')); s = saved(); assert s['items']['4541'] == 6 and 'me' not in s['vitals']['who'], s
     # the polygon: full, nothing eaten, the wounds stay as they were; the look inside the fight takes a slow speed
     pg.goto(URL.replace('=256', '=4'), wait_until='load')
     enter(hero(starterMeals=1), {'me': {'hp': 0.2, 'mana': 1}}, hp=0.5); pg.evaluate("()=>{const o=Battle.createBattle;window.__poly=null;Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.test)window.__poly=[a.carry||null,s.heroes[0].hp/s.heroes[0].maxHp];return s}}")

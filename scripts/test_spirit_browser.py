@@ -47,9 +47,9 @@ def scenario(b, name, view, **ctx):
         v = s['vitals']['who']['me']; assert .5 <= v['hp'] < .7 and v['mana'] >= .5, v
         l = look(); assert not l['grey'] and l['body'] is None and l['spirit'] is False, l
         return s
-    # the fight is lost: the advice stays, no «Ещё раз», the body lies here, nobody eats yet
+    # the fight is lost: a few words of advice, no «Ещё раз», the body lies here, nobody eats yet
     enter(hero()); text = fight(); s = saved()
-    assert text.upper().startswith('ПОРАЖЕНИЕ') and 'Дух сам добежит от кладбища к телу' in text and pg.locator('#again').count() == 0 and pg.locator('#back').is_visible(), text
+    assert text.upper().startswith('ПОРАЖЕНИЕ') and 'Дух' not in text and pg.locator('#again').count() == 0 and pg.locator('#back').is_visible(), text
     assert pg.locator('#result p.hint').count() >= 1, 'the advice'
     assert s['spirit'] == {'z': 'elwynn', 'x': 27, 'y': 86, 'at': 'fedge'} and near([s['pos']['x'], s['pos']['y']], GOLDSHIRE_YARD) and s['at'] is None and s['items']['4541'] == 6 and s['money'] == 500, s
     pg.screenshot(path=str(OUT / (name + '-lost.png')))
@@ -72,7 +72,7 @@ def scenario(b, name, view, **ctx):
     over(); assert saved()['spirit']['at'] == 'fedge' and near([saved()['pos']['x']], [GOLDSHIRE_YARD[0]])
     # a soulstone (Classic: the window of death offers the stone or the release): stand up here with its rank 1, 400 health, or run
     lock = lambda: hero(cls='warlock', level=28, specs={'me': 'affli'}, items={}, meals=[0, 0]); up = pg.locator('#stonerise')
-    enter(lock()); text = fight(); assert 'На тебе камень души' in text and up.inner_text() == 'Встать с камнем души' and pg.locator('#back').inner_text() == 'Бежать с кладбища', text
+    enter(lock()); text = fight(); assert up.inner_text() == 'Встать с камнем души' and pg.locator('#back').inner_text() == 'Бежать с кладбища', text
     pg.wait_for_timeout(300); pg.screenshot(path=str(OUT / (name + '-stone.png'))); up.click(); pg.wait_for_function("()=>document.getElementById('gtoast').innerText.includes('Камень души')"); l, s = look(), saved()
     assert not l['grey'] and l['body'] is None and near(l['me'], FEDGE) and not s['spirit'] and s['at'] == 'fedge', (l, s['spirit'])
     hp = pg.locator('#w-head .vit-hp').inner_text().split(' / '); assert 400 <= int(hp[0]) < 440 and int(hp[1]) > 420, hp
@@ -88,7 +88,7 @@ def scenario(b, name, view, **ctx):
         enter(hero(at='goldshire'), amb=True); pick_quest(pg, 'hogger'); pg.locator('#q-fight').click(); over(); s = saved(); assert s['spirit'] and s['spirit']['at'] is None, s['spirit']
         body = [s['spirit']['x'], s['spirit']['y']]; pg.locator('#back').click(); assert near(look()['body'], body); pg.locator('[data-walkskip]').click(); alive(); risen(None); assert near(look()['me'], body) and 'Засада не отбита' in pg.locator('#jmsg').inner_text()
         # a solo task: the priest of the party did not fight and raises him; a win: no spirit
-        enter(hero(level=20, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, q={ALONE: 1})); assert '«Воскрешение»' in fight(ALONE) and not saved()['spirit'], saved()['spirit']
+        enter(hero(level=20, party=['me', 'g1'], tav={'st': 0, 'coll': MATE}, q={ALONE: 1})); fight(ALONE); assert not saved()['spirit'], saved()['spirit']
         enter(hero(), win=True); fight(); assert not saved()['spirit']
         # broken records open as a living hero; an unknown place is only a point
         for bad in ('x', 7, {'z': 'nowhere', 'x': 1, 'y': 1}, {'z': 'elwynn', 'x': None, 'y': 5}, {'z': 'elwynn', 'x': 500, 'y': 5}):

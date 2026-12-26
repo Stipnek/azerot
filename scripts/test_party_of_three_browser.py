@@ -87,20 +87,20 @@ with sync_playwright() as p:
         # one reason of a lost group fight and, where it can be mended, one button
         def lost(hr, how, who=None, low=()):
             enter(hr, who, low); fight(how); t = done(); assert 'Поражение' in t; return ' '.join(t.split())
-        t = lost(hero(party=['me', MAGE, TANK, ROGUE], tav=only(MAGE, TANK, ROGUE, PRIEST)), {}); assert 'не было лекаря: отряд получил' in t, t; b1 = pg.locator('#teamfix'); assert 'Взять: Мирелла' in b1.inner_text() and 'Торбин' not in b1.inner_text(), b1.inner_text(); b1.scroll_into_view_if_needed(); shot('advice')
+        t = lost(hero(party=['me', MAGE, TANK, ROGUE], tav=only(MAGE, TANK, ROGUE, PRIEST)), {}); assert 'Не было лекаря' in t, t; b1 = pg.locator('#teamfix'); assert 'Взять: Мирелла' in b1.inner_text() and 'Торбин' not in b1.inner_text(), b1.inner_text(); b1.scroll_into_view_if_needed(); shot('advice')
         assert b1.bounding_box()['height'] >= 44; b1.click(); assert 'На это задание пойдут' in done() and saved()['party'] == ['me', MAGE, TANK, ROGUE]; again(); pg.wait_for_function('window.__fights.length===2'); assert PRIEST in fights()[1] and TANK in fights()[1] and len(fights()[1]) == 3, fights()
-        t = lost(hero(party=['me', MAGE, TANK], tav=only(MAGE, TANK)), {}); assert 'не было лекаря' in t and 'жрец, паладин или друид' in t and pg.locator('#teamfix').count() == 0
-        t = lost(hero(party=['me', PRIEST, MAGE]), {}); assert 'не было танка' in t and 'Взять: Торбин' in t, t
-        t = lost(hero(party=['me', PRIEST, TANK]), {'first': PRIEST}); assert 'Первым погиб лекарь: Мирелла, в начале боя' in t and 'лечить было некому' in t, t
-        t = lost(hero(party=['me', PRIEST, TANK], tav=only(PRIEST, TANK, TANK2)), {'first': TANK}, low=(TANK,)); assert 'Первым погиб танк: Торбин' in t and 'танк 20 ур. Вместо: Торбин' in t, t
-        t = lost(hero(party=['me', PRIEST, TANK]), {'first': 'me', 'level': 25}); assert 'Враги выше тебя на 5 ур.' in t, t
-        t = lost(hero(party=['me', PRIEST, TANK]), {'dry': 1}); assert 'кончилась мана: Мирелла' in t, t
-        t = lost(hero(party=['me', PRIEST, TANK]), {}, {k: {'hp': .2, 'mana': 1} for k in ('me', PRIEST, TANK)}); assert 'вышел в бой раненым' in t, t
+        t = lost(hero(party=['me', MAGE, TANK], tav=only(MAGE, TANK)), {}); assert 'Не было лекаря' in t and pg.locator('#teamfix').count() == 0
+        t = lost(hero(party=['me', PRIEST, MAGE]), {}); assert 'Не было танка' in t and 'Взять: Торбин' in t, t
+        t = lost(hero(party=['me', PRIEST, TANK]), {'first': PRIEST}); assert 'Первым погиб лекарь' in t, t
+        t = lost(hero(party=['me', PRIEST, TANK], tav=only(PRIEST, TANK, TANK2)), {'first': TANK}, low=(TANK,)); assert 'Первым погиб танк' in t and 'танк 20 ур. Вместо: Торбин' in t, t
+        t = lost(hero(party=['me', PRIEST, TANK]), {'first': 'me', 'level': 25}); assert 'Враги выше на 5 ур.' in t, t
+        t = lost(hero(party=['me', PRIEST, TANK]), {'dry': 1}); assert 'У лекаря кончилась мана' in t, t
+        t = lost(hero(party=['me', PRIEST, TANK]), {}, {k: {'hp': .2, 'mana': 1} for k in ('me', PRIEST, TANK)}); assert 'Отряд был ранен' in t, t
 
         # a dungeon for five: the button puts the companion into the party itself; its window still takes a companion out
         enter(hero(party=['me', MAGE, TANK], tav=only(MAGE, TANK, PRIEST), zone='westfall', at='moonbrook', q={'db4': 3})); pg.evaluate(HOOK, {}); pg.locator('[data-dungeon-entry="deadmines"]').click()
         pg.locator('#dm-lobby [data-dm-slot="1"]').click(); assert pg.locator('.compbag-pick [data-remove]').is_visible(); pg.locator('.compbag-pick [data-close]').click()
-        pg.locator('#dm-lobby [data-dm-start]').click(); t = done(); assert 'не было лекаря' in t and 'Вместо' not in t, t
+        pg.locator('#dm-lobby [data-dm-start]').click(); t = done(); assert 'Не было лекаря' in t and 'Вместо' not in t, t
         pg.locator('#teamfix').click(); assert 'Теперь в отряде' in done() and saved()['party'] == ['me', MAGE, TANK, PRIEST]; back(); pg.locator('#rnext').click(); pg.wait_for_function('window.__fights.length===2'); assert fights()[1] == ['me', MAGE, TANK, PRIEST], fights()
 
         # what the consumables gave, in one line
