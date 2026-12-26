@@ -64,7 +64,7 @@ TARGETS = {0: 'self', 1: 'victim', 2: 'second', 3: 'last', 4: 'random', 5: 'rand
 CAST_FLAGS = {0x001: 'interrupt', 0x002: 'triggered', 0x004: 'force', 0x008: 'ranged', 0x010: 'unreachable', 0x020: 'auraNotPresent',
               0x040: 'onlyMelee', 0x080: 'notMelee', 0x100: 'targetCasting'}
 # EventAI events the game runs (CreatureEventAI.h EventAI_Type) and their params (ms, %, yards, spell); event flags EFLAG_*.
-EVENTS = {0: 'timer', 1: 'timerOoc', 2: 'hp', 4: 'aggro', 6: 'death', 8: 'spellHit', 9: 'range', 11: 'spawn', 16: 'timer', 24: 'targetAura', 27: 'ownMissingAura', 28: 'targetMissingAura'}
+EVENTS = {0: 'timer', 1: 'timerOoc', 2: 'hp', 4: 'aggro', 6: 'death', 8: 'spellHit', 9: 'range', 11: 'spawn', 12: 'targetHp', 16: 'timer', 24: 'targetAura', 27: 'ownMissingAura', 28: 'targetMissingAura'}
 EVENT_FRIEND_MISSING = 16  # EVENT_T_FRIENDLY_MISSING_BUFF: a timer that waits until a friend within the range lacks the aura
 SKIP_EVENTS = {7: 'evade (back home)', 33: 'victim rooted: movement only (no positions in the game)'}
 SKIP_OWN_AURA = {636: 'Defias Blackguard goes back into Stealth'}
@@ -86,7 +86,7 @@ MECHANIC_KNOCKOUT = 14  # Gouge: «incapacitated», broken by damage (SpellCateg
 AURA_INTERRUPT_DAMAGE = 0x2  # spell_template.auraInterruptFlags: damage taken ends the aura (Sleep, Crystal Flash)
 MECHANIC_STUN = 12
 # Diminishing group of a stun aura by mechanic (SpellEntry.cpp GetDiminishingReturnsGroup); without one the engine takes «knockout» for a stun damage ends, else «control»
-STUN_GROUP = {5: 'fear', 10: 'sleep', 18: 'banish'}
+STUN_GROUP = {5: 'fear', 10: 'sleep', 17: 'polymorph', 18: 'banish'}
 ALL_SCHOOLS = 127  # school mask of every school (SPELL_SCHOOL_MASK_ALL)
 # spell_template.attributes SPELL_ATTR_SCALES_WITH_CREATURE_LEVEL (SpellCaster.cpp CalculateSpellEffectValue): the amount x melee damage
 # of a warrior creature of the caster's level / of the spell's level (creature_classlevelstats class 1), except weapon % damage.
@@ -110,7 +110,7 @@ AREA_AURA_PARTY = 35
 MULTIPLE_VALUE = {9, 62}
 AURA_TYPES = {53: 'dot', 3: 'dot', 7: 'fear', 8: 'hot', 9: 'atkSpeed', 12: 'stun', 13: 'dmgDone', 14: 'takenFlat', 22: 'armorFlat', 23: 'dot', 26: 'root', 28: 'spellReflect', 29: 'stat',
               34: 'maxHp', 36: 'stance', 39: 'immune', 42: 'proc', 51: 'blockPct', 52: 'critPct', 65: 'castSpeed', 67: 'disarm', 69: 'absorb', 79: 'dealtPct', 87: 'takenPct',
-              27: 'silence', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
+              27: 'silence', 6: 'charm', 47: 'parryPct', 60: 'stun', 118: 'healTaken', 137: 'statPct', 99: 'apFlat', 101: 'armorPct', 138: 'atkSpeed'}
 AURA_STEALTH = 16
 # SPELL_EFFECT_PERSISTENT_AREA_AURA: a burning spot on the ground (Flame Spike). Nobody walks in the fight, so its periodic damage stays on
 # whom the spell hit for its whole time.
@@ -336,7 +336,7 @@ def event_skills(events, entry):
             continue
         if typ in (0, 1):
             base.update(init=[p[0] / 1000, p[1] / 1000], repeat=[p[2] / 1000, p[3] / 1000])
-        elif typ == 2:
+        elif typ in (2, 12):  # 12: health of the target
             base.update(hp=p[0], hpMin=p[1], repeat=[p[2] / 1000, p[3] / 1000])
         elif typ == 8:
             if p[1] != -1:
@@ -526,6 +526,8 @@ def typed_effects(sid, d, snap):
                 if e['aura'] == 53:  # SPELL_AURA_PERIODIC_LEECH: the caster is healed by the damage dealt (Draw of Thistlenettle)
                     x['leech'] = True
             elif kind == 'stun':
+                if e['aura'] == 60:  # SPELL_AURA_MOD_PACIFY_SILENCE (Polymorph: Sheep): neither blows nor spells, but it is no stun, the target still dodges
+                    x['pacify'] = True
                 x['breakOnDamage'] = d['mechanic'] == MECHANIC_KNOCKOUT or d.get('wakes', False)
                 if d['mechanic'] in STUN_GROUP or x['breakOnDamage'] and d['mechanic'] == MECHANIC_STUN:
                     x['group'] = STUN_GROUP.get(d['mechanic'], 'control')
@@ -544,7 +546,7 @@ def typed_effects(sid, d, snap):
                 x.update(pts)
                 if kind == 'armorFlat' and d['stack'] > 1:
                     x['stacks'] = d['stack']
-            elif kind == 'stat':
+            elif kind in ('stat', 'statPct'):
                 if e['misc'] not in STATS:
                     raise SystemExit(f'spell {sid}: stat {e["misc"]}')
                 x.update(pts, stat=STATS[e['misc']])
@@ -560,7 +562,9 @@ def typed_effects(sid, d, snap):
                 x.update(pts)
             elif kind == 'spellReflect':  # SPELL_AURA_REFLECT_SPELLS: chance (amount %) to reflect a spell cast at the bearer (Ward of the Eye)
                 x.update(pts)
-            elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct', 'critPct', 'castSpeed', 'maxHp'):
+            elif kind in ('dmgDone', 'atkSpeed', 'dealtPct', 'takenPct', 'blockPct', 'critPct', 'castSpeed', 'maxHp', 'charm', 'parryPct', 'healTaken'):  # charm: the highest level of the target
+                if kind == 'healTaken' and e['misc'] & (ALL_SCHOOLS - 1) != ALL_SCHOOLS - 1:
+                    raise SystemExit(f'spell {sid}: healing taken of school mask {e["misc"]} (only every school is handled)')
                 x.update(pts)
                 if kind == 'dmgDone':
                     x['charges'] = d['procCharges']
@@ -594,9 +598,12 @@ def typed_effects(sid, d, snap):
     return out
 
 
+OWN_ENEMIES = {}  # creature entry -> enemy of a list of its own (scripts/build_rare_enemies.py)
+
+
 def summoned_enemy(sid, entry):
     """The game's enemy that is the summoned creature (scripts/data/classic-creatures.json)."""
-    keys = [k for k, c in json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'].items() if c['entry'] == entry]
+    keys = [OWN_ENEMIES[entry]] if entry in OWN_ENEMIES else [k for k, c in json.loads(CREATURES.read_text(encoding='utf-8'))['creatures'].items() if c['entry'] == entry]
     if len(keys) != 1:
         raise SystemExit(f'spell {sid}: summoned creature {entry} is {len(keys)} enemies of the game (map it in scripts/data/classic-creatures.json)')
     return keys[0]

@@ -24,7 +24,7 @@
       case 'castslow': return 'заклинания читаются на ' + pc(-(f.amt || 0)) + ' дольше';
       case 'enrage': return 'урон врагов растёт';
       case 'slow': return 'скорость ниже на ' + pc(f.amt || 0.1) + ', ходит реже';
-      case 'stun': return f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': не действует' : 'не действует';
+      case 'stun': return f.pacify ? 'овца: не бьёт и не читает заклинаний' : f.banish ? 'изгнан: не действует и не получает урона' : f.sec !== undefined ? (f.fear ? 'в страхе' : 'оглушён') + ': не действует' : 'не действует';
       case 'silence': return 'не использует умения, бьёт только обычным ударом';
       case 'weak': return 'наносит на 15% меньше урона';
       case 'weakened': return 'на эту цель нельзя наложить «Слово силы: Щит»';
@@ -64,7 +64,9 @@
       case 'takenflat': return 'каждый физический удар по цели сильнее на ' + Math.round(f.amt || 0);
       case 'apflat': return 'сила атаки ' + Math.round(f.amt || 0);
       case 'fresist': return 'сопротивление +' + Math.round(f.amt || 0);
-      case 'statloss': return ({ str: 'сила', agi: 'ловкость', sta: 'выносливость', int: 'интеллект', spi: 'дух', all: 'все характеристики' })[f.stat] + ' −' + Math.round(f.amt || 0);
+      case 'statloss': return ({ str: 'сила', agi: 'ловкость', sta: 'выносливость', int: 'интеллект', spi: 'дух', all: 'все характеристики' })[f.stat] + ' −' + (f.pct ? pc(f.pct) : Math.round(f.amt || 0));
+      case 'herocharm': return 'подчинён врагом: бьёт своих';
+      case 'fparry': return 'парирует удары вплотную на ' + pc(f.amt || 0) + ' чаще';
       case 'fcrit': return 'шанс крита +' + Math.round((f.amt || 0) * 100) + '%';
       case 'fimmune': return 'невосприимчивость: ' + (f.schools || []).map(function (x) { return ({ fire: 'огонь', frost: 'лёд', nature: 'природа', shadow: 'Тьма', arcane: 'тайная магия', holy: 'свет' })[x] || x; }).join(', ');
       default: return '';
