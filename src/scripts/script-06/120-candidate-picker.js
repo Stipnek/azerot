@@ -78,10 +78,20 @@
   /* Карточка спутника в окне просмотра: без кнопок героя и выбора специализации (спек спутника задан выпадением). */
   function azInspectFill(box,k){box.innerHTML=heroCard(k);vitalsRefresh(box);box.querySelectorAll('[data-hero],[data-gohero],[data-spec]').forEach(n=>n.remove());}
   function azInspect(k,trigger){azInspectReturn=trigger||document.activeElement;const box=document.createElement('div');box.className='pt-card ui-panel';azInspectFill(box,k);azDetail.replaceChildren();const b=document.createElement('button');b.className='ui-close';b.textContent='Закрыть';b.onclick=()=>azDetail.close();azDetail.append(b,box);azDetail.showModal();}
+  /* Спутник в «Составе»: касание открывает карточку, из отряда убирает кнопка в ней (владелец 2026-12-26; раньше касание убирало сразу). */
+  function azInspectMember(k,trigger){
+    azInspect(k,trigger);
+    const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.leave=k;b.textContent='Убрать из отряда';
+    b.onclick=()=>{
+      azDetail.close();const i=S.party.indexOf(k);if(i<1)return;
+      S.party.splice(i,1);S.ptSel='me';completeTutorialParty();save();renderPrep();$('slots').children[Math.min(i,$('slots').children.length-1)]?.focus();
+    };
+    azDetail.append(b);
+  }
   $('prep').addEventListener('click', function (ev) {
     const empty=ev.target.closest('[data-empty-slot]'),slot=ev.target.closest('#slots button[data-sel]'),tile=ev.target.closest('#roster .rt');
     if(empty){azOpen(Number(empty.dataset.emptySlot),empty);return;}
-    if(slot&&slot.dataset.sel!=='me'){const i=S.party.indexOf(slot.dataset.sel);if(i>0){S.party.splice(i,1);S.ptSel='me';completeTutorialParty();save();renderPrep();const n=$('slots').children[Math.min(i,$('slots').children.length-1)];if(n)n.focus();}return;}
+    if(slot&&slot.dataset.sel!=='me'){azInspectMember(slot.dataset.sel,slot);return;}
     if(tile){azInspect(tile.dataset.sel);return;}
     const hero = ev.target.closest('[data-hero]');
     const spB = ev.target.closest('[data-spec]');

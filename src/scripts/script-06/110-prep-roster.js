@@ -66,7 +66,7 @@
       const k = S.party[i];
       if (k) {
         const cc = B.CLASSES[clsOf(k)], me = k === 'me', g = tavRec(k);
-        sh += '<button class="slot ui-card' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + '' + '" aria-label="' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span>' + vitalsHtml('mini', k) + '</button>';
+        sh += '<button class="slot ui-card' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + '' + '" aria-label="' + esc((me ? 'Вы: ' : 'Карточка спутника: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span>' + vitalsHtml('mini', k) + '</button>';
       } else if (i < cap) sh += '<button type="button" class="slot ui-card empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
       else sh += '<div class="slot ui-card lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
     }

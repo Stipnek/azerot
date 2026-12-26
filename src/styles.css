@@ -392,7 +392,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .mapw { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (max-width: 720px) { .mapw { grid-template-columns: 1fr; } }
 .map { position: relative; aspect-ratio: var(--map-ratio, 3 / 2); width: 100%; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; background: #6f9a4e center / cover no-repeat; } /* zone art: src/assets/<zone>.png via src/core/world-maps.js (2026-12-11) */
-.map-sc { position: absolute; inset: 0; overflow: hidden; } /* zoom (2026-12-11): #map is the layer inside, --mz times the frame */
+.map-sc { position: absolute; inset: 0; overflow: hidden; isolation: isolate; /* метки карты — под журналом и кнопками */ } /* zoom (2026-12-11): #map is the layer inside, --mz times the frame */
 .map.zoomed .map-sc { overflow: auto; overscroll-behavior: contain; scrollbar-width: none; cursor: grab; }
 .map-sc::-webkit-scrollbar { display: none; }
 .map-ly { position: relative; width: calc(var(--mz, 1) * 100%); aspect-ratio: var(--map-ratio, 3 / 2); background: center / 100% 100% no-repeat; }
@@ -649,7 +649,7 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .jq .lv { margin-left: auto; }
 .jl { position: relative; max-height: clamp(140px, calc(100dvh - 202px - 1.25 * (100vw - 24px)), 264px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
 .jgh { position: sticky; top: 0; z-index: 1; background: var(--panel); color: var(--gold); font-weight: 700; font-size: 12.5px; padding: 4px 2px 2px; border-top: 1px solid var(--line); }
-.jq .gm { font-size: 12px; margin-left: 4px; } 
+.jq .gm { font-size: 12px; margin-left: 4px; } .jq small { display: block; color: var(--muted); font-size: 12px; }
 .qsheet { position: fixed; inset: 0; z-index: 90; background: #0008; display: flex; align-items: flex-end; } .qsheet[hidden] { display: none; }
 .qs-in { position: relative; width: 100%; max-height: 80dvh; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
 
@@ -664,8 +664,9 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .vit-bar { display: block; flex: 1 1 78px; min-width: 0; height: 18px; } .vit-bar > i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #00a000; background-blend-mode: multiply; }
 .vit-mp > i { background-color: #1f4fff; } .ui-bar.vit-bar > span { font-size: 12px; line-height: 18px; white-space: nowrap; }
 .vit-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; flex: 1 1 100%; min-width: 0; padding: 0 4px; margin-top: 3px; }
-.vit-food { display: flex; align-items: center; gap: 8px; } .vit-food:empty { display: none; }
+.vit-food { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } .vit-food:empty { display: none; }
 .vit-stock, .vit-buff { display: inline-flex; align-items: center; gap: 4px; color: #fff; font-weight: 700; font-size: 13px; } .vit-stock img, .vit-buff img { width: 22px; height: 22px; }
+.vit-out { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 2px 8px; font-size: 13px; } .vit-out img { width: 20px; height: 20px; filter: grayscale(1); opacity: .6; }
 .vit-buff { position: relative; } .vit-buff img { outline: 1px solid var(--gold); } .vit-buff small { color: var(--gold); white-space: nowrap; font-size: 12px; }
 .vit-card { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 7px 4px; }
 .vit-mini { width: 84%; margin-top: 4px; } .vit-mini .vit-bar { height: 6px; } .vit-mini .vit-bar + .vit-bar { height: 4px; margin-top: 4px; } .vit-mini .ui-bar::after { inset: -2px; border-width: 3px; border-image-width: 4px 5px; }

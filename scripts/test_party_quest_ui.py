@@ -74,8 +74,10 @@ try:
                 page.screenshot(path=str(out/'picker-rarity.png'),full_page=True)
                 picker.locator('[data-candidate="ghighrare"]').click()
                 assert saved_hero(page)['party']==['me','ghighrare']
-                # Owner 2026-12-02: a tap on a companion in «Состав» removes it at once; «+» adds again.
+                # Owner 2026-12-26 (was: removes at once, 2026-12-02): a tap on a companion in «Состав» opens his card, its button removes him; «+» adds again.
                 page.locator('#slots button[data-sel="ghighrare"]').click()
+                assert saved_hero(page)['party']==['me','ghighrare']
+                page.locator('dialog[open] [data-leave="ghighrare"]').click()
                 assert saved_hero(page)['party']==['me'] and page.locator('#slots [data-sel="ghighrare"]').count()==0
                 page.locator('#slots button[data-sel="me"]').click()
                 assert saved_hero(page)['party']==['me'],'tapping your own hero does not remove it'

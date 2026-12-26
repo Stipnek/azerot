@@ -26,8 +26,9 @@
     const Z = zoneSync();
     const vis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
     const jvis = QUESTS.filter(function (q, i) { return qVisible(i) && qZone(q) === Z; });
+    const jaway = QUESTS.filter(function (q, i) { return (qState(q.k) === 1 || qState(q.k) === 2) && qVisible(i) && qZone(q) !== Z; }); /* взятые, которые ведут в другую зону */
     const towns = Object.keys(PLACES).filter(function (k) { return PLACES[k].z === Z; }).map(function (k) { const p = PLACES[k]; return '<i class="pin" style="left: ' + p.x + '%; top: ' + p.y + '%"></i><span class="town' + (p.edge ? ' edge-' + p.edge : '') + '" style="left: ' + (p.x + p.lx) + '%; top: ' + (p.y + p.ly) + '%">' + esc(p.label || p.name) + '</span>'; }).join('');
-    if (!jvis.length) {
+    if (!jvis.length && !jaway.length) {
       $('map').innerHTML = MAP_SVG + towns + polyBtn() + meHtml();
       $('jl').innerHTML = '';
       $('jd').innerHTML = emptyZoneHtml(Z);
@@ -36,8 +37,8 @@
       return;
     }
     const jsort0 = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
-    const jorder = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort0).concat(jvis.filter(function (q) { return encOf(q.k).size > 1; }).sort(jsort0));
-    if (!S.qsel || qIdx(S.qsel) === -1 || !jvis.some(function (q) { return q.k === S.qsel; })) S.qsel = jorder[0].k; /* верхний в журнале */
+    const jorder = jvis.filter(function (q) { return encOf(q.k).size === 1; }).sort(jsort0).concat(jvis.filter(function (q) { return encOf(q.k).size > 1; }).sort(jsort0), jaway.sort(jsort0));
+    if (!S.qsel || qIdx(S.qsel) === -1 || !jorder.some(function (q) { return q.k === S.qsel; })) S.qsel = jorder[0].k; /* верхний в журнале */
     const byPl = {};
     vis.forEach(function (q) { if(isDungeon(q.k)||q.dungeon&&qState(q.k)===1)return;/* на входе стоит значок подземелья (220) */ const p = qPlace(q); (byPl[p] = byPl[p] || []).push(q); });
     const selQ = vis.find(function (q) { return q.k === S.qsel; });
@@ -49,17 +50,21 @@
       const nm = L.length === 1 ? encOf(L[0].k).name : p.name + ': ' + qCount(L.length);
       return '<button class="qn ' + cls + '" style="left: ' + p.x + '%; top: ' + p.y + '%" data-pl="' + pl + '"' + (L.length === 1 ? ' data-q="' + L[0].k + '"' : '') + ' aria-pressed="' + (selPl === pl) + '" aria-label="' + esc(p.name + '. ' + (L.length === 1 ? encOf(L[0].k).name + ': ' + Q_WORD[sts[0]] : qCount(L.length))) + '"><span class="mk" aria-hidden="true">' + Q_MARK[s] + (cls.indexOf(' grp') !== -1 ? '<span class="grpb">' + gameIcon('group') + '</span>' : '') + '</span>' + (L.length > 1 ? '<span class="cnt" aria-hidden="true">' + L.length + '</span>' : '') + '<span class="nmx">' + esc(nm) + '</span></button>';
     }).join('') + polyBtn() + meHtml();
+    const jgo = function (q) { /* куда идти в другой зоне: сдать — когда всё сделано или осталось только поговорить */
+      const p = PLACES[qPlace(q)], turn = qState(q.k) === 2 || encOf(q.k).type === 'talk' && !GATHER[q.k] && (q.e || q.d) === q.d;
+      return '<small>' + (turn ? 'Сдать: ' : 'Выполнить: ') + esc(p.name + ', ' + ZONES[p.z].name) + '</small>';
+    };
     const jrow = function (q) {
       const e = encOf(q.k), s = qState(q.k), grp = e.size > 1;
-      return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + Q_MARK[s] + '</span>' + esc(e.name) + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
+      return '<button class="jq ui-card' + (grp ? ' grp' : '') + '" data-q="' + q.k + '" aria-pressed="' + (S.qsel === q.k) + '"><span class="st" aria-hidden="true">' + Q_MARK[s] + '</span>' + (qZone(q) === Z ? esc(e.name) : '<span>' + esc(e.name) + jgo(q) + '</span>') + (grp ? '<span class="gm" title="Групповой квест">' + gameIcon('group') + '</span>' : '') + lvBadge(e.level, e.elite) + '</button>';
     };
     const jsort = function (a, b) { return encOf(a.k).level - encOf(b.k).level || qIdx(a.k) - qIdx(b.k); };
     const jtrain = jvis.filter(function (q) { return q.tutorial; }).sort(jsort);
     const jsolo = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size === 1; }).sort(jsort);
     const jgrp = jvis.filter(function (q) { return !q.tutorial && encOf(q.k).size > 1; }).sort(jsort);
     const jkeep = $('jl').scrollTop;
-    $('jhandle').textContent = 'Журнал заданий · ' + jvis.length;
-    $('jl').innerHTML = (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '');
+    $('jhandle').textContent = 'Журнал заданий · ' + jorder.length;
+    $('jl').innerHTML = (jtrain.length ? '<div class="jgh">Обучение</div>' + jtrain.map(jrow).join('') : '') + jsolo.map(jrow).join('') + (jgrp.length ? '<div class="jgh">Групповые квесты</div>' + jgrp.map(jrow).join('') : '') + (jaway.length ? '<div class="jgh">В других зонах</div>' + jaway.map(jrow).join('') : '');
     $('jl').scrollTop = jkeep;
     const jsel = $('jl').querySelector('[aria-pressed="true"]');
     if (jsel && (jsel.offsetTop < jkeep || jsel.offsetTop + jsel.offsetHeight > jkeep + $('jl').clientHeight)) $('jl').scrollTop = Math.max(0, jsel.offsetTop - ($('jl').clientHeight - jsel.offsetHeight) / 2);
@@ -158,7 +163,7 @@
   }
   function renderMore() { azMountZoneReset(); azMountTestHeroes();
     $('lv-val').textContent = S.level;
-    $('chk-allq').checked = S.allQ; $('chk-allspecs').checked = !!S.allSpecs; $('chk-amb').checked = !!S.ambTest; $('chk-comp').checked = S.compAll !== false; $('chk-snd').checked = S.sound !== false; $('chk-hardcore').checked = !!S.hardcore;
+    $('chk-allq').checked = S.allQ; $('chk-allspecs').checked = !!S.allSpecs; $('chk-amb').checked = !!S.ambTest; $('chk-comp').checked = S.compAll !== false; $('chk-test').checked = S.testClear; $('chk-test').closest('label').hidden = !S.testClear && !TEST_SPEED; /* пропуск забега — для проверок: адрес с ?testspeed или уже включён */ $('chk-snd').checked = S.sound !== false; $('chk-hardcore').checked = !!S.hardcore;
     const c = S.hero;
     renderHead();
   }
@@ -184,7 +189,7 @@
     if (ev.target.closest('#q-take')) { goTake(k); return; }
     if (ev.target.closest('#q-go')) { goDo(k); return; }
     if (ev.target.closest('#q-turn')) { goTurn(k); return; }
-    if (ev.target.closest('#q-party')) { S.pick = { prev: S.party.slice() }; showWorld('party'); S.pick = S.pick || null; return; }
+    if (ev.target.closest('#q-party')) { pickParty(); return; }
     if (ev.target.closest('#q-fight')) { questFight(); return; }
     if (ev.target.closest('#tosel')) { showSelect(); return; }
   });

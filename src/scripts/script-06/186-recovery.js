@@ -4,7 +4,7 @@
      закрытой игре. Расчёт — src/core/recovery.js (B.recovery).
      hero.meals = [id еды, id воды], 0 — пусто. hero.vitals = { at: мс, до которых посчитано, who: { ключ: { hp, mana — доли; food, water — что ест и пьёт:
      [id, осталось тиков, за тик] } } }; кого нет в who — полный, старое сохранение тоже. Полигон ничего не тратит и не меняет. */
-  let vitalsLive = false, vitalsAid = '', vitalsAte = {};
+  let vitalsLive = false, vitalsAid = '', vitalsAte = {}, vitalsEntered = 1; /* vitalsEntered — с какой долей здоровья герой начал бой (совет после поражения, 210) */
   function mealItem(id) { return id ? gearItems.find(function (i) { return i.id === id && i.meal && i.restores; }) || null : null; }
   function cleanMeals(h) { const list = h && Array.isArray(h.meals) ? h.meals : []; return MEAL_KINDS.map(function (kind, n) { const i = mealItem(list[n]); return i && i.restores === kind ? i.id : 0; }); }
   function cleanVitals(v) {
@@ -27,6 +27,10 @@
     });
     hero.meals = slots; hero.starterMeals = 1; return hero;
   }
+  /* Ячейки еды и воды: своя кончилась — лучшая по уровню из сумки; выбор в hero.meals остаётся. */
+  function mealSpare(kind) { return mealGoods(kind).filter(function (i) { return inventoryCount(S.hero.items, i.id) > 0 && !consumableWhy(i, kind); }).pop() || null; }
+  function mealSlots() { return cleanMeals(S.hero).map(function (id, n) { const spare = id && !inventoryCount(S.hero.items, id) && mealSpare(MEAL_KINDS[n]); return spare ? spare.id : id; }); }
+  function mageLevel() { return S.party.reduce(function (a, k) { return clsOf(k) === 'mage' ? Math.max(a, hLevel(k)) : a; }, 0); }
   function vitalsFighting() { return !!(st && !st.over && !st.test); }
   function vitalsBusy() { return vitalsFighting() || !!(run && run.state === 'between'); } /* между комнатами подземелья — свои отдыхи */
   /* Отряд и все, кто ещё не восстановился, на сохранённый миг. */
@@ -49,12 +53,12 @@
     return units;
   }
   function vitalsPass(units, seconds) {
-    const slots = cleanMeals(S.hero), mage = units.reduce(function (a, m) { return m.hero.cls === 'mage' && S.party.indexOf(m.key) !== -1 ? Math.max(a, m.level) : a; }, 0); let ate = false;
+    const mage = mageLevel(); let slots = mealSlots(), ate = false;
     const done = B.recovery.pass(units, seconds, function (m, kind) {
       if (S.party.indexOf(m.key) === -1) return null; /* из сумки героя ест только его отряд */
       const own = mage && B.recovery.conjured(mage, kind, m.level); if (own) return { id: 'mage', amount: own.amount, secs: own.secs, level: own.level, count: 1 };
       const i = mealItem(slots[MEAL_KINDS.indexOf(kind)]); return i && { id: i.id, amount: i.meal[0], secs: i.meal[1], level: i.requiredLevel || 1, count: inventoryCount(S.hero.items, i.id) };
-    }, function (id) { if (id === 'mage') return; spendItem(id); vitalsAte[id] = (vitalsAte[id] || 0) + 1; ate = true; });
+    }, function (id) { if (id === 'mage') return; spendItem(id); vitalsAte[id] = (vitalsAte[id] || 0) + 1; ate = true; slots = mealSlots(); });
     vitalsKeep(units); if (ate) { save(); slotRefresh(); }
     return done;
   }
@@ -68,7 +72,8 @@
   }
   /* Начало боя: с чем каждый в него входит (carry боя, null — все полные). Еда обрывается. */
   function vitalsFight() {
-    const units = vitalsNow(), who = {}; if (!units.length) return null;
+    const units = vitalsNow(), who = {}; vitalsEntered = 1; if (!units.length) return null;
+    units.forEach(function (m) { if (m.key === 'me') vitalsEntered = m.hp / m.maxHp; });
     units.forEach(function (m) { m.meal = {}; who[m.key] = m; });
     vitalsKeep(units); S.hero.vitals.at = Date.now(); save();
     const carry = battleParty().map(function (k) { const m = who[k]; return !m || B.recovery.full(m) ? null : { hp: Math.max(1, Math.round(m.hp)), mana: Math.round(m.mana) }; });
@@ -104,12 +109,17 @@
   }
   /* Запас из ячеек; то, что герой ест сейчас, — с секундами. */
   function mealStock(m) {
-    return cleanMeals(S.hero).map(function (id, n) {
-      const kind = MEAL_KINDS[n], f = m.meal[kind], i = mealItem(id); if (f && f.id !== id) return mealBuffs(Object.assign({}, m, { meal: { [kind]: f } })); if (!i) return '';
-      const left = inventoryCount(S.hero.items, id), s = f ? f.left * B.recovery.TICK : 0;
+    return mealSlots().map(function (id, n) {
+      const kind = MEAL_KINDS[n], f = m.meal[kind], i = mealItem(id); if (f && f.id !== id) return mealBuffs(Object.assign({}, m, { meal: { [kind]: f } }));
+      const left = i ? inventoryCount(S.hero.items, id) : 0, s = f ? f.left * B.recovery.TICK : 0;
+      if (!left && !f) return kind === 'mana' && !m.maxMana || mageLevel() && B.recovery.conjured(mageLevel(), kind, m.level) ? '' : outButton(kind, mealIcon(id || 'mage', kind), !i && mealSpare(kind) ? n ? 'Выбери воду' : 'Выбери еду' : n ? 'Вода кончилась' : 'Еда кончилась');
       return '<span class="' + (f ? 'vit-buff' : 'vit-stock') + '" title="' + esc(i.name) + '" aria-label="' + esc(i.name + ', в сумке ' + left + (f ? ', действует ещё ' + s + ' с' : '')) + '">' + mealIcon(id, kind) + left + (f ? '<small>' + s + ' с</small>' : '') + '</span>';
+    }).join('') + heroSlots(true).map(function (id, n) { /* зелья и свитки: только те, что кончились */
+      const i = consumableItem(id); return !i || inventoryCount(S.hero.items, id) || liveBuffs().some(function (b) { return b.id === id; }) ? '' : outButton(n, '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="">', i.consumable.type === 'potion' ? 'Зелье кончилось' : 'Кончилось', i.name);
     }).join('');
   }
+  /* Запас кончился: кнопка на карте открывает сумку для этой ячейки (184). */
+  function outButton(slot, icon, text, name) { return '<button type="button" class="btn vit-out" data-con-slot="' + slot + '" aria-haspopup="dialog" aria-label="' + esc(text + (name ? ': ' + name : '') + '. Открыть сумку') + '">' + icon + ' ' + text + '</button>'; }
   function vitalsPart(el, units) {
     const kind = el.dataset.vitals, m = units.find(function (x) { return x.key === (el.dataset.key || 'me'); }); if (!m) return '';
     if (kind === 'head') return vitalsBars(m, true) + '<span class="vit-food">' + mealStock(m) + '</span>';

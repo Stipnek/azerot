@@ -1,10 +1,12 @@
   function questFight() {
     const e = encOf(S.enc), bp = battleParty();
-    if (!bp.length) { $('jmsg').textContent = 'Отряд пуст. Добавь героев во вкладке «Отряд».'; return; }
+    if (!bp.length) { pickParty(); return; }
     if (e.type === 'talk') return;
-    if (bp.length > e.size) { $('jmsg').textContent = 'На это задание идёт до ' + e.size + ' героев, а в отряде ' + bp.length + '. Нажми «Сменить состав».'; return; }
+    if (bp.length > e.size) { pickParty(); return; }
     goDo(S.enc);
   }
+  /* Состав для открытого задания: вкладка «Отряд» сама пишет, сколько героев идёт и кого слишком много (renderPrep, 110). */
+  function pickParty() { S.pick = { prev: S.party.slice() }; showWorld('party'); }
 
   /* ---------- battle ---------- */
   let bd = {};
