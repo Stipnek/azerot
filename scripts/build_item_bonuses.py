@@ -60,7 +60,7 @@ def export(socket):
     for entry, ppm in sql(socket, f'select entry, ppmRate from spell_proc_event where entry in ({",".join(map(str, spells))}) and ppmRate > 0'):
         spells[int(entry)]['ppm'] = float(ppm)
     data = {'source': {'dump': VMANGOS_DUMP, 'core': VMANGOS_CORE, 'patch': PATCH, 'build': 5875, 'retrieved': time.strftime('%Y-%m-%d'), 'spells of an item': ['spell', 'trigger: 0 use, 1 equip, 2 hit', 'procs per minute'],
-                       'effects': ['effect', 'aura', 'base points', 'die sides', 'amplitude, ms', 'misc value', 'triggered spell']}, 'items': items, 'spells': spells}
+                       'effects': ['effect', 'aura', 'base points', 'die sides', 'amplitude, ms', 'misc value', 'triggered spell']}, 'plain': {'items without resistances and spells': [i for i, d in items.items() if not d]}, 'items': {i: d for i, d in items.items() if d}, 'spells': spells}
     line = lambda d: '{\n' + ',\n'.join('  %s: %s' % (json.dumps(str(k)), json.dumps(v, ensure_ascii=False, separators=(',', ':'))) for k, v in sorted(d.items())) + '\n }'
     SNAPSHOT.write_text('{\n' + ',\n'.join(' %s: %s' % (json.dumps(k), line(v)) for k, v in data.items()) + '\n}\n', encoding='utf-8')
     print(f'{SNAPSHOT.relative_to(ROOT)}: {len(items)} items, {len(spells)} spells')
@@ -156,9 +156,9 @@ def strike_text(spell, rate):
 def item_bonuses(iid, texts):
     """{resist, bonus, procs, effects} of an item: effects are its texts, idle marks the ones that do nothing in the battle."""
     snap = snapshot()
-    if str(iid) not in snap['items']:
+    if str(iid) not in snap['items'] and iid not in snap['plain']['items without resistances and spells']:
         raise SystemExit(f'item {iid} is not in {SNAPSHOT.relative_to(ROOT)}: run scripts/build_item_bonuses.py --db SOCKET')
-    row, bonus, procs, blows = snap['items'][str(iid)], {}, [], []
+    row, bonus, procs, blows = snap['items'].get(str(iid), {}), {}, [], []
     works = {'equip': [], 'hit': [], 'use': []}
     for spell_id, trigger, ppm in row.get('spells', []):
         spell = snap['spells'].get(str(spell_id))
