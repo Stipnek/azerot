@@ -15,6 +15,7 @@
 | 7 | Значки вещей редких врагов: сейчас знак вопроса | имя значка — подсказка Wowhead, картинка — wow.zamimg.com | список ниже |
 | 8 | Русские имена умений редких врагов, около 30 | SpellName ruRU: wago.tools или nether.wowhead.com | [список](evidence/rare-enemies-2026-12-26/README.md), раздел «Чего нет» |
 | 9 | Рамка редкого врага `UI-TargetingFrame-Rare` | wago.tools | окно врага в бою; сначала показать владельцу |
+| 11 | **Значки 556 вещей для аукциона**: имя значка по номеру `display`, потом картинка | имя — `ItemDisplayInfo` на wago.tools (поле InventoryIcon), картинка — wow.zamimg.com | `src/assets/icons/`; имя вписать в `icon` в [missing-items.json](evidence/auction-2026-12-26/missing-items.json) |
 | 10 | Звук крыльев грифона, звук камня возвращения | wago.tools | полёт и чтение камня |
 
 Значки: `python3 scripts/icon_assets.py --fetch <имя>`.
@@ -23,4 +24,4 @@
 
 ## Промпт для этого чата
 
-> Прочитай CLAUDE.md, docs/AI-HANDOFF.md и docs/client-files-wanted.md. Проверь доступ к wow.zamimg.com, wago.tools и nether.wowhead.com. Сделай пункты 1, 2, 5, 6, 7 и 8 одним PR от свежего main; пункты 3, 4, 9 и 10 — если хватит места, иначе отдельно. Docs/PLAN.md и docs/AI-HANDOFF.md не меняй: их ведёт управляющий чат. Не вливай, покажи владельцу снимки и ссылку на PR.
+> Прочитай CLAUDE.md, docs/AI-HANDOFF.md и docs/client-files-wanted.md. Проверь доступ к wow.zamimg.com, wago.tools и nether.wowhead.com. Сначала пункт 11 отдельным PR: его ждёт аукцион. Потом пункты 1, 2, 5, 6, 7 и 8 одним PR от свежего main; пункты 3, 4, 9 и 10 — если хватит места, иначе отдельно. Docs/PLAN.md и docs/AI-HANDOFF.md не меняй: их ведёт управляющий чат. Не вливай, покажи владельцу снимки и ссылку на PR.
