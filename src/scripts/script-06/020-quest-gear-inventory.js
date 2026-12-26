@@ -84,6 +84,14 @@
   const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',bag:'Сумка',buff:'Усилитель',potion:'Зелье',misc:'Предмет'};
   /* Строки описания предмета награды Classic: [текст, класс] — класс 'r' красным (нельзя носить), 'n' — заметка. */
   function itemDps(item){return Array.isArray(item.dmg)&&item.speed?(item.dmg[0]+item.dmg[1])/2/item.speed:0;}
+  /* Чем вещь отличается от надетой — одно место для наград, сумки и торговца: [{label, value, up}]. Урон в секунду — только оружие против
+     оружия, разница тех же округлённых чисел, что стоят в подсказках. */
+  function gearDiff(item,worn){
+    const rows=[['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(([stat,label])=>[label,(item[stat]||0)-(worn[stat]||0)]);
+    const dps=[itemDps(item),itemDps(worn)].map(v=>Number(v.toFixed(1)));
+    if(dps[0]&&dps[1])rows.unshift(['Урон в секунду',Math.round((dps[0]-dps[1])*10)/10]);
+    return rows.filter(row=>row[1]).map(([label,d])=>({label,value:(d>0?'+':'')+String(d).replace('.',','),up:d>0}));
+  }
   function questLootLines(hero,item){
     const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
     const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
@@ -116,7 +124,7 @@
     const name=document.createElement('b');name.textContent=item.name;name.style.color=item.color;text.append(name);
     const worn=item.slot&&gearItemIn(hero,gearDefaultKey(hero,item));
     for(const [line,cls] of questLootLines(hero,item)){const node=document.createElement('small');node.className=cls||'';node.textContent=line;text.append(node);}
-    if(worn&&worn.id!==item.id&&wear){for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const delta=(item[stat]||0)-(worn[stat]||0);if(!delta)continue;const node=document.createElement('small');node.className=delta>0?'g compbag-up':'r compbag-down';node.textContent=label+' '+(delta>0?'+':'')+delta+' к надетому';text.append(node);}}
+    if(worn&&worn.id!==item.id&&wear)for(const d of gearDiff(item,worn)){const node=document.createElement('small');node.className=d.up?'g compbag-up':'r compbag-down';node.textContent=d.label+' '+d.value+' к надетому';text.append(node);}
     row.append(icon,text);return row;
   }
   function renderQuestGear(key) { if(S.hero?.qprog?.['az_test_paid:'+key]?.[0]===1)return;

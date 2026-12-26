@@ -3,6 +3,9 @@
   function azGearSlotIcon(i){return i.iconPath||({feet:'M8 4h11v13l7 4v6H5v-8h3z',chest:'M9 4 4 8l3 8 4-2v13h10V14l4 2 3-8-5-4-4 4h-6z',legs:'M7 5h18v22h-7l-2-13-2 13H7z',head:'M5 18v-5a11 11 0 0 1 22 0v5l-5 3v7l-6-3-6 3v-7z'})[i.slot]||'M5 5h22v22H5z';}
   /* SLOT-01: снятие, если вещь надета и запасной копии нет; иначе — надевание в ячейку по умолчанию (свободную или первую). */
   function azGearRemoving(hero,item){return gearWornKeys(hero,item).length>0&&!bagItemCount(hero,item);}
+  /* Атака оружием в прогнозе — средний урон автоатаки в секунду по формуле самого боя (classicHit, script-05/120): оружие, сила атаки, левая рука.
+     Число «Атака» движка (unit.atk) урона оружия не знает; у заклинателя (null) в прогнозе остаётся оно. */
+  function heroDps(u){return u.classic&&u.type!=='magic'?Math.round(B.classicHit({rnd:()=>.5},u,{auto:true})/B.TURN_SEC*10)/10:null;}
   function azGearPreview(item,key){const before=kStats('me'),hero=S.hero,previous=hero.gear;try{hero.gear=Object.assign({},previous);const worn=gearWornKeys(hero,item);if(azGearRemoving(hero,item))delete hero.gear[worn[worn.length-1]];else equipGear(hero,item,key||gearDefaultKey(hero,item));return {before,after:kStats('me')};}finally{hero.gear=previous;}}
   /* SLOT-01 (владелец 2026-12-11: «должно быть как в WoW… цвета и всё остальное», как окно торговца): окно персонажа — CharacterFrame 1.12
      (PaperDollFrame.xml: рамка 384×512 из UI-Character-CharacterTab-*, ячейки 37×37 слева x 21 и справа x 305 с шагом 41 от y 74, оружие x 122/164/206,
@@ -155,15 +158,17 @@
             else if(!keys.length&&item.slot==='offhand'&&item.weaponType)reasons.push('Оружие в левой руке — после навыка «Бой двумя оружиями».');
             if(reasons.length){for(const b of buttons)b.disabled=true;const r=line(reasons.join(' '),'r');r.classList.add('az-equip-reason');}
             else if(keys.length>1&&!free)line('Или коснись подсвеченной ячейки.','n');
-            const old=target?gearItemIn(h,target):null;
-            if(old&&old.id!==item.id&&!reasons.length){line('По сравнению с надетым «'+old.name+'»:','cmp');let any=false;
-              for(const [k,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const d=(item[k]||0)-(old[k]||0);if(d){any=true;line((d>0?'+':'')+d+' '+label,d>0?'g':'r');}}
-              if(!any)line('без разницы','');}
+            /* рядом с кнопками «Вместо …» — сравнение с каждой вещью, которую она заменит (в пустую левую руку при двуручном — с двуручным) */
+            const olds=reasons.length?[]:[...new Set((target?[target]:keys).map(k=>gearItemIn(h,k)||(k==='offhand'?gearItemIn(h,'mainhand'):null)))].filter(old=>old&&old.id!==item.id);
+            for(const old of olds){line('По сравнению с надетым «'+old.name+'»:','cmp');const diff=gearDiff(item,old);
+              for(const d of diff)line(d.label+' '+d.value,d.up?'g':'r');
+              if(!diff.length)line('без разницы','');}
           }
           /* прогноз на начало боя (сектор 8: только то, что работает в бою) */
           if(sel.key||(target&&!buttons.every(b=>b.disabled))){
             const p=sel.key?(()=>{const prev=h.gear,before=kStats('me');try{h.gear=Object.assign({},prev);delete h.gear[sel.key];return {before,after:kStats('me')};}finally{h.gear=prev;}})():azGearPreview(item,target),rowsOut=[];
-            for(const [k,label] of [['hp','ХП'],['atk','Атака'],['heal','Лечение'],['mana','Мана'],['armor','Броня, %']]){if(k==='heal'&&p.before.role!=='heal')continue;const v=x=>k==='armor'?Math.round(x.unit.armor*1000)/10:Math.round(x[k]||0),a=v(p.before),b=v(p.after),d=Math.round((b-a)*10)/10;if(d)rowsOut.push([label+': '+a+' → '+b+' ('+(d>0?'+':'')+d+')',d>0?'g':'r']);}
+            const values=x=>[['ХП',x.hp],heroDps(x.unit)===null?['Атака',x.atk]:['Урон в секунду',heroDps(x.unit)],x.role==='heal'?['Лечение',x.heal]:null,['Мана',x.mana||0],['Броня, %',Math.round(x.unit.armor*1000)/10]].filter(Boolean),after=values(p.after),num=v=>String(v).replace('.',',');
+            values(p.before).forEach(([label,a],n)=>{const b=after[n][1],d=Math.round((b-a)*10)/10;if(d)rowsOut.push([label+': '+num(a)+' → '+num(b)+' ('+(d>0?'+':'')+num(d)+')',d>0?'g':'r']);});
             if(rowsOut.length){line(sel.key?'Если снять (на начало боя):':'Если надеть (на начало боя):','cmp');for(const [t,c] of rowsOut)line(t,c);}
           }
           if(buttons.length){acts.append(...buttons);tip.append(acts);}
@@ -280,8 +285,7 @@
     if (!canEquipQuestGear(hero, item)) out.push('<span class="r">Не подходит вашему классу</span>');
     }
     if (row.act === 'buy' && worn && worn.id !== item.id) {
-      const gain = Math.round((itemDps(item) - itemDps(worn)) * 10) / 10;
-      const diff = [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(function (pair) { const d = (item[pair[0]] || 0) - (worn[pair[0]] || 0); return d ? '<span class="' + (d > 0 ? 'g' : 'r') + '">' + (d > 0 ? '+' : '') + d + ' ' + pair[1] + '</span>' : ''; }).join('') + (itemDps(item) && itemDps(worn) && gain ? '<span class="' + (gain > 0 ? 'g' : 'r') + '">' + (gain > 0 ? '+' : '') + String(gain).replace('.', ',') + ' урона в секунду</span>' : '');
+      const diff = gearDiff(item, worn).map(function (d) { return '<span class="' + (d.up ? 'g' : 'r') + '">' + esc(d.label + ' ' + d.value) + '</span>'; }).join('');
       out.push('<span class="cmp">По сравнению с надетым «' + esc(worn.name) + '»:</span>' + (diff || '<span>без разницы</span>'));
     }
     if (row.act === 'sell') out.push('<span class="g">В сумке: ' + row.count + '</span>');
