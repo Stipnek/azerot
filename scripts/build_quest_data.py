@@ -48,6 +48,21 @@ def shield_block(iid):
     if str(iid) not in _shield_block:
         raise SystemExit(f'shield {iid} is not in {SHIELD_BLOCK.relative_to(ROOT)}')
     return _shield_block[str(iid)]['block']
+
+
+# Recipes (class 9) and raw materials (5 reagents, 7 trade goods) of item_template 1.12, scripts/build_item_classes.py.
+ITEM_CLASSES = ROOT / 'scripts/data/classic-item-classes.json'
+_craft = None
+
+
+def craft_item(iid, it):
+    """A recipe, or a raw material without a use of its own: a sharpening stone or a scope is used, not only worked."""
+    global _craft
+    if _craft is None:
+        _craft = {i: int(k.split(':')[0]) for k, ids in json.loads(ITEM_CLASSES.read_text(encoding='utf-8'))['classes'].items() for i in ids}
+    return _craft.get(iid) == 9 or iid in _craft and not any(e['kind'] == 'use' for e in it.get('effects', []))
+
+
 STATUS = {'game': 'в игре', 'import': 'перенести', 'cut': 'не нужен', 'later': 'позже', 'class': 'классовый (D24)', 'doubt': 'решает владелец'}
 GAME_FIELDS = {'k', 'classic', 'need', 'minLevel', 'new', 'quest', 'enc', 'gather', 'escort', 'note'}
 GATHER_OPTIONAL = {'guard', 'guarded'}  # 2026-12-10: guarded nodes (Nek'rosh's Gambit): the first click on a node always fights its guard
@@ -391,6 +406,9 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
             d['escort'] = g['escort']
         if per_quest and k in per_quest:
             d['loot'] = per_quest[k]
+        for need in numbers.get(str(g.get('classic')), {}).get('needs', []):  # a thing the quest asks for in Classic is no junk until the quest is done
+            if (item := (items or {}).get(need.get('item'))) and item.get('craft') and k not in item.setdefault('quests', []):
+                item['quests'].append(k)
         quests[k] = d
         if value is not None:  # 0 is a real Classic reward (657: the quest gives no experience)
             xp[k] = value
@@ -488,6 +506,8 @@ def loot_item(iid, it):
     use = consumable(iid, it, kind)
     if use:
         d['consumable'] = use
+    if kind != 'gear' and craft_item(iid, it):
+        d['craft'] = True  # no professions yet: junk for the merchant (junkItems in script-06/020)
     d['price'] = it.get('sellPrice', 0)
     return d
 
