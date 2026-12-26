@@ -762,7 +762,7 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .auction-list .auction-info > .ui-slot, .auction-list .auction-text > b { display: none; }
 .auction-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 6px; } .auction-acts .btn { min-height: 50px; } .auction-acts .btn span { white-space: nowrap; } .auction-acts .btn > span { display: block; }
 .auction-side { grid-row: 3; display: none; min-height: 0; } .auction-foot { grid-row: 4; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; padding: 0 6px; font-weight: 700; } .auction-money, .auction-sum { white-space: nowrap; } .auction-say { min-width: 0; font-weight: 400; }
-.auction-ask { min-height: 44px; padding: 2px; color: var(--ui-gold); font: 400 14px/1.1 var(--ui-text); } .auction-ask[aria-pressed="true"] { color: #fff; }
+.auction-ask { min-height: 44px; padding: 2px; font: inherit; }
 .auction-empty { margin: 40px 0; text-align: center; color: var(--ui-gold); }
 @media (min-width: 700px) {
   #auction { width: min(820px, 100vw - 32px); height: min(600px, (100dvh - 44px) / var(--pc)); }
