@@ -3,6 +3,7 @@
   let azRarity='all',azSort='level';
   function azCandidateMeta(button){const key=button.dataset.candidate,g=tavRec(key);return {button,key,level:hLevel(key),rarity:g.r,stars:g.k,power:azSort==='power'?kPower(key):0};}
   function azCandidateCompare(a,b){
+    const gone=azGoneRank(a.key)-azGoneRank(b.key);if(gone)return gone;
     if(azSort==='power')return b.power-a.power||b.level-a.level||b.rarity-a.rarity||b.stars-a.stars||a.key.localeCompare(b.key);
     if(azSort==='rarity')return b.rarity-a.rarity||b.stars-a.stars||b.level-a.level||a.key.localeCompare(b.key);
     return b.level-a.level||b.rarity-a.rarity||b.stars-a.stars||a.key.localeCompare(b.key);
@@ -27,10 +28,11 @@
     selectControl('Сортировка спутников','data-picker-sort',[['level','По уровню'],['rarity','По редкости'],['power','По силе']],azSort,value=>{azSort=value;});
     list.before(controls);
   }
+  /* «Убрать из отряда» — только из окна подземелья: в «Составе» для этого крестик на ячейке (владелец 2026-12-26). */
   function azCandidatesBase(){
 
     const old=S.party[azSlot];
-    azPick.innerHTML='<header><h2>'+ (old?'Заменить: '+esc(heroName(old)):'Добавить спутника') +'</h2><button type="button" class="ui-close" data-close aria-label="Закрыть">Закрыть</button></header><div class="az-buttons">'+PT_ROLES.map(r=>'<button type="button" class="ui-tab" data-role="'+r[0]+'" aria-pressed="'+(azRole===r[0])+'">'+r[1]+'</button>').join('')+'</div><div class="az-candidates"></div>'+(old?'<button type="button" class="btn" data-remove>Убрать из отряда</button>':'');
+    azPick.innerHTML='<header><h2>'+ (old?'Заменить: '+esc(heroName(old)):'Добавить спутника') +'</h2><button type="button" class="ui-close" data-close aria-label="Закрыть">Закрыть</button></header><div class="az-buttons">'+PT_ROLES.map(r=>'<button type="button" class="ui-tab" data-role="'+r[0]+'" aria-pressed="'+(azRole===r[0])+'">'+r[1]+'</button>').join('')+'</div><div class="az-candidates"></div>'+(old&&dmLobby?.open?'<button type="button" class="btn" data-remove>Убрать из отряда</button>':'');
     const list=azPick.querySelector('.az-candidates');
     const keys=Object.keys(S.hero.tav?.coll||{}).filter(k=>clsOf(k)&&!S.party.includes(k)&&rosterKeys().includes(k)).filter(k=>azRole==='all'||B.specOf(clsOf(k),specKey(k)).role===azRole).sort((a,b)=>hLevel(b)-hLevel(a));
     for(const k of keys){const b=document.createElement('button');b.type='button';b.dataset.candidate=k;const cls=B.CLASSES[clsOf(k)],sp=B.specOf(clsOf(k),specKey(k));b.className='compbag-comp ui-card ui-rare';b.innerHTML='<span class="compbag-portrait">'+classBadge(clsOf(k),specKey(k))+'</span><b class="compbag-level" aria-label="Уровень '+hLevel(k)+'">'+hLevel(k)+'</b><strong>'+esc(heroName(k))+'</strong><small>'+esc(cls.name+' · '+sp.name)+'</small><span class="compbag-stars">'+esc(starsTxt(tavRec(k).k))+'</span>';list.append(b);}
@@ -38,7 +40,7 @@
   }
   function azOpen(i,trigger){if(i<1)return;azSlot=i;azRole='all';azRarity='all';azSort='level';azReturn=trigger;azCandidates();azPick.showModal();}
   azPick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close'))return azPick.close();if(b.dataset.role){azRole=b.dataset.role;azCandidates();azPick.querySelector('[aria-pressed=true]')?.focus();return;}
-    const k=b.dataset.candidate,old=S.party[azSlot];if(b.hasAttribute('data-remove')&&old&&old!=='me'){S.party.splice(azSlot,1);S.ptSel='me';}else if(k&&azSlot<maxSize()&&azSlot<=S.party.length&&tavRec(k)&&rosterKeys().includes(k)&&!S.party.includes(k)){if(old)S.party.splice(azSlot,1,k);else S.party.push(k);S.ptSel=k;}else return;completeTutorialParty();save();azPick.close();renderPrep();$('slots').children[Math.min(azSlot,$('slots').children.length-1)]?.focus();});
+    const k=b.dataset.candidate,old=S.party[azSlot];if(b.hasAttribute('data-remove')&&old&&old!=='me'){azPick.close();azLeave(old);return;}else if(k&&azSlot<maxSize()&&azSlot<=S.party.length&&tavRec(k)&&rosterKeys().includes(k)&&!S.party.includes(k)){if(old){S.party.splice(azSlot,1,k);azLeft(old);}else S.party.push(k);S.ptSel=k;}else return;completeTutorialParty();save();azPick.close();renderPrep();azSlotFocus(azSlot);});
   azPick.addEventListener('close',()=>{if(azReturn?.isConnected)azReturn.focus();});
   let azCandidateHold=null,azCandidateBlocked=null,azCandidateBlockUntil=0;
   function azCancelCandidateHold(){if(azCandidateHold){clearTimeout(azCandidateHold.timer);azCandidateHold=null;}}
@@ -76,34 +78,32 @@
   const azDetail=document.createElement('dialog');azDetail.className='az-sheet ui-win';azDetail.setAttribute('aria-label','Герой коллекции');document.body.append(azDetail);
   let azInspectReturn=null;azDetail.addEventListener('close',()=>{if(azInspectReturn?.isConnected&&azPick.open)azInspectReturn.focus({preventScroll:true});azInspectReturn=null;});
   /* Карточка спутника в окне просмотра: без кнопок героя и выбора специализации (спек спутника задан выпадением). */
-  function azInspectFill(box,k){box.innerHTML=heroCard(k);vitalsRefresh(box);box.querySelectorAll('[data-hero],[data-gohero],[data-spec]').forEach(n=>n.remove());}
+  function azInspectFill(box,k){box.innerHTML=heroCard(k);vitalsRefresh(box);box.querySelectorAll('[data-replace],[data-gohero],[data-spec]').forEach(n=>n.remove());}
   function azInspect(k,trigger){azInspectReturn=trigger||document.activeElement;const box=document.createElement('div');box.className='pt-card ui-panel';azInspectFill(box,k);azDetail.replaceChildren();const b=document.createElement('button');b.className='ui-close';b.textContent='Закрыть';b.onclick=()=>azDetail.close();azDetail.append(b,box);azDetail.showModal();}
+  /* Ячейки «Состава» (владелец 2026-12-26: «чтобы не раздражало убирать и ставить, но надо и инфу по персонажу»): касание спутника показывает его
+     карточку ниже, крестик в углу убирает сразу. Кого убрали или заменили — первым в списке «+», чтобы вернуть одним касанием. */
+  let azGone={hero:null,keys:[]};
+  function azGoneRank(k){const i=azGone.hero===S.hero?azGone.keys.indexOf(k):-1;return i===-1?azGone.keys.length:i;}
+  function azLeft(k){azGone={hero:S.hero,keys:[k].concat(azGone.hero===S.hero?azGone.keys.filter(x=>x!==k):[])};}
+  function azSlotFocus(i){const cell=$('slots').children[Math.min(i,$('slots').children.length-1)];if(cell)(cell.querySelector('.slot')||cell).focus();}
+  function azLeave(k){const i=S.party.indexOf(k);if(i<1)return;S.party.splice(i,1);azLeft(k);if(S.ptSel===k)S.ptSel='me';completeTutorialParty();save();renderPrep();azSlotFocus(i);}
   $('prep').addEventListener('click', function (ev) {
-    const empty=ev.target.closest('[data-empty-slot]'),slot=ev.target.closest('#slots button[data-sel]'),tile=ev.target.closest('#roster .rt');
+    const empty=ev.target.closest('[data-empty-slot]'),tile=ev.target.closest('#roster .rt');
     if(empty){azOpen(Number(empty.dataset.emptySlot),empty);return;}
-    if(slot&&slot.dataset.sel!=='me'){const i=S.party.indexOf(slot.dataset.sel);if(i>0){S.party.splice(i,1);S.ptSel='me';completeTutorialParty();save();renderPrep();const n=$('slots').children[Math.min(i,$('slots').children.length-1)];if(n)n.focus();}return;}
+    const leave=ev.target.closest('[data-leave]'),swap=ev.target.closest('[data-replace]');
+    if(leave){azLeave(leave.dataset.leave);return;}
+    if(swap){azOpen(S.party.indexOf(swap.dataset.replace),swap);return;}
     if(tile){azInspect(tile.dataset.sel);return;}
-    const hero = ev.target.closest('[data-hero]');
     const spB = ev.target.closest('[data-spec]');
     const sel = ev.target.closest('[data-sel]');
     const flt = ev.target.closest('[data-flt]');
     if (ev.target.closest('#pt-head')) { openAnalytics(); return; }
     if (ev.target.closest('[data-gohero]')) { showWorld('hero'); return; }
     if (flt) { S.ptF.role = flt.dataset.flt; S.rosPage = 0; renderPrep(); return; }
-    if (sel) { S.ptSel = sel.dataset.sel; $('msg').textContent = ''; renderPrep(); return; }
-    if (!hero && !spB) return;
+    if (sel) { const at = Array.from($('slots').children).indexOf(sel.parentElement); S.ptSel = sel.dataset.sel; $('msg').textContent = ''; renderPrep(); if (at !== -1) azSlotFocus(at); return; }
+    if (!spB) return;
     $('msg').textContent = '';
-    if (spB) { if(tavRec(spB.dataset.cls) || !canSpecialize(spB.dataset.cls))return; const cls = B.CLASSES[clsOf(spB.dataset.cls)]; if (!cls || !cls.specs[spB.dataset.spec]) return; S.specs[spB.dataset.cls] = spB.dataset.spec; }
-    else if (hero) {
-      const k = hero.dataset.hero, i = S.party.indexOf(k);
-      if (i !== -1) {
-        if (k === 'me') { $('msg').textContent = 'Ваш герой всегда в отряде.'; return; }
-        S.party.splice(i, 1);
-      } else if (S.party.length >= maxSize()) {
-        $('msg').textContent = maxSize() === 1 ? 'На это задание идёт один герой.' : 'Отряд полон (' + maxSize() + '). Сначала убери кого-нибудь.';
-        return;
-      } else S.party.push(k);
-    }
+    if(tavRec(spB.dataset.cls) || !canSpecialize(spB.dataset.cls))return; const cls = B.CLASSES[clsOf(spB.dataset.cls)]; if (!cls || !cls.specs[spB.dataset.spec]) return; S.specs[spB.dataset.cls] = spB.dataset.spec;
     save();
     renderPrep();
   });

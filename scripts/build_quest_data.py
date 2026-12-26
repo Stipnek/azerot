@@ -72,9 +72,10 @@ AMBUSH_MAX = 3  # escort waves and guards fight as a road ambush: 1-3 enemies (o
 GROUP_WAVE_MAX = 5  # waves of a group quest: as many as in a group quest fight (QUEST_GROUP_PACK, 030-quest-progress.js)
 # LOOT-01 (owner 2026-12-10, docs/OPEN-WORK.md): every Classic reward item; no shirts or tabards (3); health and mana
 # potions are back (owner 2026-12-12, STAT-01 decision 16: they go into the two consumable slots);
-# elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes, bags and other items go to the
+# elixirs, scrolls and other enhancers are buff items (5; they work from LOOT-02); food, recipes and other items go to the
 # bag as items and can be sold (owner 2026-12-11).
-LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)', 'quest': 'предмет для следующего шага цепочки: у нас шаг знает о нём сам'}
+# bags, quivers and ammo pouches: the game has one bag of 80 cells, a quest pays their Classic sell price instead (owner 2026-12-26).
+LOOT_CUT = {'shirt': 'рубашки и накидки не нужны (владелец 2026-12-10, решение 3)', 'bag': 'сумка в игре одна: вместо вещи — монеты, её цена продажи Classic (владелец 2026-12-26)', 'quest': 'предмет для следующего шага цепочки: у нас шаг знает о нём сам'}
 # Consumables of the slots (STAT-01 Э9, owner 2026-12-12 and 2026-12-24): the numbers come from the Classic text of the item.
 # potion — «Восполнение 70 в 90 ед. здоровья»; buff — scrolls, elixirs and food with «сытость»; use — an item thrown or rubbed on in the battle.
 POTION_NUMBERS = re.compile(r'(\d+) в (\d+) ед\. (здоровья|маны)')
@@ -174,8 +175,8 @@ def check(zones, snaps, new=False):
         for k, p in zones[z]['places'].items():
             if isinstance(m, dict) and p.get('z') != m.get('key'):
                 errors.append(f'{z}: place {k}: z must be the zone key {m.get("key")}')
-            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc', 'area'} or p.get('svc', 'tavern') not in ('tavern', 'poly') or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
-                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: tavern|poly, area: the Classic area), x and y in 0..100')
+            if not PLACE_KEYS <= set(p) <= PLACE_KEYS | {'label', 'edge', 'svc', 'area', 'rest'} or p.get('svc', 'tavern') not in ('tavern', 'poly') or p.get('rest', 'inn') not in ('inn', 'city') or not all(isinstance(p[f], (int, float)) for f in ('x', 'y', 'lx', 'ly')) or not 0 <= p['x'] <= 100 or not 0 <= p['y'] <= 100:
+                errors.append(f'{z}: place {k}: needs {sorted(PLACE_KEYS)} (and optional label, edge, svc: tavern|poly, area: the Classic area, rest: inn|city), x and y in 0..100')
         for r in zones[z]['roads']:
             way = r[2] if isinstance(r, list) and len(r) == 3 else []
             if not (isinstance(r, list) and len(r) in (2, 3) and all(isinstance(x, str) for x in r[:2])) or not (
@@ -356,7 +357,7 @@ def world_links(zones, places):
     return boxes, out
 
 
-def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None):
+def build(game, classic, enemies, places=None, roads=None, per_quest=None, items=None, zones=None, links=None, coins=None, bags=None):
     quests, xp, fights = {}, {}, {}
     numbers = classic_numbers()
     entries = json.loads(CREATURES.read_text(encoding='utf-8'))['creatures']
@@ -366,7 +367,7 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
         if g.get('new'):
             d['new'] = True
         if g.get('classic'):
-            d['money'] = numbers[str(g['classic'])]['money']
+            d['money'] = numbers[str(g['classic'])]['money'] + (coins or {}).get(k, 0)
         if g.get('quest'):
             d['quest'] = g['quest']
             own = numbers.get(str(g.get('classic')), {})
@@ -389,7 +390,7 @@ def build(game, classic, enemies, places=None, roads=None, per_quest=None, items
     # order: the game's quest list (journal ties sort by it): zones in ZONES order, quests in zone-file order.
     # zones, places and roads: the whole world map, in zone order (the game has no other source of them).
     data = json.dumps({'v': 1, 'zones': zones or [], 'places': places or {}, 'roads': roads or [], 'links': links or [], 'quests': quests, 'order': list(game),
-                       'items': {str(i): items[i] for i in sorted(items or {})}}, ensure_ascii=False, separators=(',', ':'))
+                       'items': {str(i): items[i] for i in sorted(items or {})}, 'bags': {str(i): bags[i] for i in sorted(bags or {})}}, ensure_ascii=False, separators=(',', ':'))
     # Fights belong to the engine (script-05/245-quest-fights.js builds them), so engine-only tests and simulators see the game's fights.
     fight_data = json.dumps({'enemies': enemies, 'fights': fights}, ensure_ascii=False, separators=(',', ':'))
     return data, json.dumps(xp, separators=(',', ':')), fight_data
@@ -471,7 +472,7 @@ def loot_item(iid, it):
         d['twoHand'] = True
     for src, dst in (('armor', 'armorFlat'), ('stamina', 'stamina'), ('strength', 'strength'), ('agility', 'agility'), ('intellect', 'intellect'),
                      ('spirit', 'spirit'), ('resist', 'resist'), ('dmg', 'dmg'), ('speed', 'speed'), ('requiredLevel', 'requiredLevel'),
-                     ('effects', 'effects'), ('flavor', 'flavor'), ('stack', 'stack'), ('bagSlots', 'bagSlots'), ('classes', 'classes')):
+                     ('effects', 'effects'), ('flavor', 'flavor'), ('stack', 'stack'), ('classes', 'classes')):
         if it.get(src) not in (None, 0, '', [], {}):
             d[dst] = it[src]
     use = consumable(iid, it, kind)
@@ -484,7 +485,7 @@ def loot_item(iid, it):
 def loot(game, zones_loot, rewards, dungeon):
     """quests[k].loot and the item table; cut and dropped entries for the report. Owner corrections (src/quests/loot.json):
     quests: {"<key>": {"choice": [ids], "fixed": [[id, n]]}} replaces a quest's rewards; items: {"<id>": {field: value}} patches an item."""
-    errors, per_quest, items, cut = [], {}, {}, []
+    errors, per_quest, items, cut, coins = [], {}, {}, [], {}
     if set(zones_loot) - LOOT_FIELDS:
         errors.append(f'loot.json: unknown fields {sorted(set(zones_loot) - LOOT_FIELDS)}')
     source = rewards['items']
@@ -503,6 +504,12 @@ def loot(game, zones_loot, rewards, dungeon):
             continue
         for iid in [i for i in choice if not keep(i)] + [i for i, _ in fixed if not keep(i)]:
             cut.append((k, iid, LOOT_CUT[loot_kind(source[str(iid)])]))
+        price = lambda iid: source[str(iid)].get('sellPrice', 0) if loot_kind(source[str(iid)]) == 'bag' else 0
+        paid = sum(price(i) * n for i, n in fixed)
+        if choice and not any(map(keep, choice)):  # a choice of bags only; next to other things the player takes one of those
+            paid += max(map(price, choice))
+        if paid:
+            coins[k] = paid
         choice = [i for i in choice if keep(i)]
         fixed = [f for f in fixed if keep(f[0])]
         if len(choice) == 1:
@@ -537,7 +544,13 @@ def loot(game, zones_loot, rewards, dungeon):
             errors.append(f'item {iid} {d["name"]}: icon {d["icon"]} is not vendored (python3 scripts/icon_assets.py --fetch {d["icon"]})')
         if d['kind'] == 'gear' and not d.get('slot'):
             errors.append(f'item {iid} {d["name"]}: gear without a slot')
-    return errors, per_quest, items, cut
+    return errors, per_quest, items, cut, coins
+
+
+def bag_prices(rewards):
+    """Sell price of every bag the game ever gave (quests, enemies): an old save gets it for the bags it holds (script-06/020 sellOldBags)."""
+    from build_world_loot import load as world_loot  # that module reads this one
+    return {int(i): it.get('sellPrice', 0) for source in (world_loot()['items'], rewards['items']) for i, it in source.items() if loot_kind(it) == 'bag'}
 
 
 def dungeon_items():
@@ -642,10 +655,10 @@ def main(argv):
     rewards = json.loads((ROOT / 'src/quests/classic/rewards.json').read_text(encoding='utf-8'))
     loot_path = ROOT / 'src/quests/loot.json'
     zones_loot = json.loads(loot_path.read_text(encoding='utf-8')) if loot_path.exists() else {}
-    loot_errors, per_quest, items, cut = loot(game, zones_loot, rewards, {**vendor_items(), **world_items(), **dungeon_items()})
+    loot_errors, per_quest, items, cut, coins = loot(game, zones_loot, rewards, {**vendor_items(), **world_items(), **dungeon_items()})
     if loot_errors:
         raise SystemExit('Quest machine checks failed:\n' + '\n'.join(loot_errors))
-    data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links)
+    data, xp, fight_data = build(game, classic, enemies, places, roads, per_quest, items, world, links, coins, bag_prices(rewards))
     if '--check' in argv:
         if any(not out.exists() or out.read_text(encoding='utf-8') != text for out, text in ((OUT_DATA, data), (OUT_XP, xp), (OUT_FIGHTS, fight_data))):
             raise SystemExit('Quest data is out of date: run python3 scripts/build_quest_data.py')

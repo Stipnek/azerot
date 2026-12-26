@@ -58,6 +58,9 @@
     if (enc.room) return (enc.enemies || []).reduce(function (a, k) { return a + Math.round(mobXp(heroLvl, foeLevel(enc, k), !!enc.elite && foeKill(enc, k).elite) * XP_GAIN); }, 0); /* комната подземелья, засада */
     return Math.round(questXpBase(enc) * questOverLevel(heroLvl, enc.level) * XP_GAIN);
   }
+  /* Опыт за убитых врагов (не за задание и не за открытое место) — его удваивает отдых (REST). */
+  function killXp(enc) { return !!enc && !enc.explore && !!(enc.kills || enc.room); }
+  const REST = __AZEROT_CORE_REST__; /* src/core/rest.js: отдых в таверне */
   /* кто сколько получил за квест: мейн 100%, компаньон в бою 125% (пока ниже мейна), остальной ростер 100% */
   function xpShares(enc, heroes) {
     const mainLv = (heroes.find(function (h) { return h.main; }) || { level: 1 }).level;

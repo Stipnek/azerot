@@ -40,7 +40,7 @@
   {"id": 6701, "title": "Syndicate Emblems", "level": 60, "status": "class", "why": "разбойник (Равенхольдт)"}
  ],
  "places": {
-  "hb_southshore": {"x": 51, "y": 54, "name": "Южнобережье", "label": "Южнобережье", "lx": 0, "ly": -5, "z": "hillsbrad", "area": 271},
+  "hb_southshore": {"x": 51, "y": 54, "name": "Южнобережье", "label": "Южнобережье", "lx": 0, "ly": -5, "z": "hillsbrad", "area": 271, "rest": "inn"},
   "hb_fields": {"x": 35, "y": 44, "name": "Поля Хилсбрада", "label": "Поля Хилсбрада", "lx": 0, "ly": -5, "z": "hillsbrad", "area": 286},
   "hb_southpoint": {"x": 20.5, "y": 49, "name": "Южная башня", "label": "Южная башня", "lx": 0, "ly": -5, "z": "hillsbrad", "area": 285},
   "hb_darrow": {"x": 52, "y": 35, "name": "Холм Дарроу", "label": "Холм Дарроу", "lx": 0, "ly": -5, "z": "hillsbrad", "area": 1056},

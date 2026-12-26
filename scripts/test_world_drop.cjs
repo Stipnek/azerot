@@ -8,7 +8,7 @@ let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return see
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok ' + name); };
 function fixture(level) {
   const h = { cls: 'warrior', level: level || 20, items: {}, gear: {} }, saved = [], c = { B, S: { hero: h }, h, saved, hLevel: () => h.level, save: () => { saved.push(JSON.stringify(h)); return true; }, esc: s => String(s) };
-  vm.createContext(c); vm.runInContext(helper, c); return c;
+  require('./lib_hero_preview.cjs')(B, c); vm.createContext(c); vm.runInContext(helper, c); return c;
 }
 const run = (c, code, vars) => { Object.assign(c, vars); return vm.runInContext(code, c); };
 const enc = Object.keys(B.ENCOUNTERS).find(k => !/^tutorial|^dm_/.test(k) && B.ENCOUNTERS[k].enemies.length > 1 && B.ENCOUNTERS[k].enemies.every(e => W.creatures[e]));
@@ -59,7 +59,7 @@ ok('one receipt per fight: items in the bag, saved once, nothing on repeat; erro
   for (const e of r.items) assert.ok(c.h.items[e.item.id] >= e.count);
   assert.equal(run(c, 'creditWorldDrop(s)', { s }), r); assert.equal(JSON.stringify(c.h.items), bag); assert.equal(c.saved.length, saves); assert.deepEqual(c.h.gear, {});
   const html = run(c, 'lootBoxHtml([null, r])', { r }); assert.ok(html.includes(r.items[0].item.name) && html.includes('Добыча, уже в сумке'));
-  const twice = run(c, 'lootBoxHtml([r, r])', { r }); assert.equal((twice.match(/<details/g) || []).length, (html.match(/<details/g) || []).length, 'the same item of the boss and of his guards is one row'); assert.ok(twice.includes('<small>' + r.items[0].count * 2 + '</small>'));
+  const twice = run(c, 'lootBoxHtml([r, r])', { r }); assert.equal((twice.match(/data-loot=/g) || []).length, (html.match(/data-loot=/g) || []).length, 'the same item of the boss and of his guards is one row'); assert.ok(twice.includes('<small>' + r.items[0].count * 2 + '</small>'));
   assert.equal(run(c, 'lootBoxHtml([null])'), ''); assert.equal(run(c, 'lootBoxHtml([r])', { r: { items: [], saved: true, failed: false } }), '');
   assert.ok(run(c, 'lootBoxHtml([r])', { r: Object.assign({}, r, { saved: false }) }).includes('Не удалось сохранить')); assert.ok(run(c, 'lootBoxHtml([r])', { r: { items: [], saved: true, failed: true } }).includes('Не удалось добавить'));
 });

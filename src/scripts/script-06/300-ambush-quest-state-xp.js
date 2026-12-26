@@ -75,17 +75,18 @@
   function qOpen(i) { return S.allQ || qNeedMet(QUESTS[i]); }
   function qVisible(i) { const q = QUESTS[i]; if (q.drop && !S.allQ) return qState(q.k) === 1 || qState(q.k) === 2; return S.allQ || (qNeedMet(q) && qState(q.k) !== 3); }
   function giveXp(e) {
-    const fighters = e.size === 1 ? ['me'] : S.party, keys = ['me'].concat(rosterKeys());
+    const fighters = e.size === 1 ? ['me'] : st ? battleParty() : S.party /* в бою — кто дрался, при сдаче — весь отряд */, keys = ['me'].concat(rosterKeys());
     const heroes = keys.map(function (k) { return { cls: k, level: hLevel(k), main: k === 'me', fights: fighters.indexOf(k) !== -1 }; });
     const before = {}; heroes.forEach(function (h) { before[h.cls] = h.level; });
     const skillsBefore = learnedSkillIds(); /* сектор 7: какие умения открылись с новым уровнем */
-    const sh = B.xpShares(e, heroes);
+    const sh = B.xpShares(e, heroes), own = sh.find(function (s) { return s.cls === 'me'; }).xp, more = B.killXp(e) ? restSpend(own) : 0; /* отдых (188): двойной только опыт за врагов */
+    if (more) sh.forEach(function (s) { s.xp += Math.round(s.xp * more / own); });
     sh.forEach(function (s) { S.hero.hxp[s.cls] = (S.hero.hxp[s.cls] || 0) + s.xp; });
     let mainUp = 0, others = 0;
     keys.forEach(function (k) { const l = hLevel(k); if (l > before[k]) { vitalsLevelUp(k); if (k === 'me') mainUp = l; else others++; } });
     if (mainUp) { const after = learnedSkillIds(), fresh = skillsBefore && after ? after.filter(function (a) { return !skillsBefore.some(function (b) { return b.id === a.id && b.rank >= a.rank; }); }) : [];
       fresh.forEach(function (a) { bookNew[a.id] = 1; a.up = skillsBefore.some(function (b) { return b.id === a.id; }); }); setTimeout(function () { levelUpFx(mainUp, fresh); }, 250); }
-    return { main: sh.find(function (s) { return s.cls === 'me'; }).xp, mainUp: mainUp, others: others };
+    return { main: own + more, rest: more, mainUp: mainUp, others: others };
   }
   const LEVEL_SOUND = __AZEROT_DATA_LEVEL_SOUND__;
   /* Новый уровень вашего героя: надпись на весь экран и звук WoW «Level Up» от владельца (src/assets/audio, встроен scripts/build_level_sound.py). */

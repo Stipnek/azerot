@@ -19,6 +19,7 @@
   }
 
   function kPower(k) { const x = kStats(k); return x.hp / 10 + (x.role === 'heal' ? x.heal : x.atk); }
+  function unitPower(h) { return h.maxHp / 10 + (h.role === 'heal' ? h.healPow : h.atk); } /* то же для готового бойца (partyHeroes) */
   const PT_ROLES = [['all', 'Все'], ['tank', 'Танки'], ['heal', 'Лекари'], ['dd', 'Бойцы']];
   const PT_SORT = [['rar', 'Редкость'], ['lvl', 'Уровень'], ['pow', 'Рейтинг'], ['stars', 'Звёзды'], ['name', 'Имя'], ['new', 'Новые']];
   function rosterTile(k) {
@@ -42,7 +43,7 @@
     if (pr && pr.need) h += '<span class="xpb" title="Опыт ' + pr.cur + ' / ' + pr.need + '"><i style="width:' + Math.round(pr.cur / pr.need * 100) + '%"></i></span>';
     if (S.hero) h += vitalsHtml('card', k);
     h += '<div class="pt-acts">';
-    if (!me) h += '<button class="' + (on ? 'btn' : 'go') + '" data-hero="' + k + '">' + (on ? 'Убрать из отряда' : 'В отряд') + '</button>';
+    if (!me && on) h += '<button type="button" class="btn" data-replace="' + k + '">Заменить</button>';
     h += '</div>';
     const ks = Object.keys(c.specs);
     const canSpec = me ? (canSpecialize(k) && ks.length > 1) : (!g && S.allSpecs && canSpecialize(k) && ks.length > 1);
@@ -56,7 +57,7 @@
     if (!S.hero) { $('roster').innerHTML = ''; return; }
     compFilter();
     const cap = maxSize();
-    if (!S.ptSel || (S.ptSel !== 'me' && !clsOf(S.ptSel))) S.ptSel = 'me';
+    if (!S.ptSel || S.party.indexOf(S.ptSel) === -1) S.ptSel = 'me';
     $('count').textContent = S.party.length + ' из ' + cap;
     $('count').classList.toggle('over', S.party.length > cap);
     /* слоты */
@@ -66,7 +67,7 @@
       const k = S.party[i];
       if (k) {
         const cc = B.CLASSES[clsOf(k)], me = k === 'me', g = tavRec(k);
-        sh += '<button class="slot ui-card' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + '' + '" aria-label="' + esc((me ? 'Вы: ' : 'Убрать из отряда: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span>' + vitalsHtml('mini', k) + '</button>';
+        sh += '<div class="slot-cell"><button type="button" class="slot ui-card' + (me ? ' mine' : '') + (S.ptSel === k ? ' sel' : '') + (i >= cap ? ' over' : '') + '" data-sel="' + k + '" style="--cc: var(--c-' + clsOf(k) + ')' + '' + '" aria-label="' + esc((me ? 'Вы: ' : 'Карточка спутника: ') + heroName(k) + ', ' + cc.name + ', ' + hLevel(k) + ' уровень') + '"><span class="si" aria-hidden="true">' + classBadge(clsOf(k), badgeSpec(k)) + '</span><span class="sn">' + esc(heroName(k)) + '</span>' + (me ? '<span class="you">вы</span>' : '') + '<span class="sl">' + esc(cc.name) + '\u00a0' + hLevel(k) + '</span>' + vitalsHtml('mini', k) + '</button>' + (me ? '' : '<button type="button" class="ui-close" data-leave="' + k + '" aria-label="' + esc('Убрать из отряда: ' + heroName(k)) + '" title="Убрать из отряда"></button>') + '</div>';
       } else if (i < cap) sh += '<button type="button" class="slot ui-card empty" data-empty-slot="'+i+'" aria-label="Добавить спутника"><span class="si">+</span><span class="sl">Добавить</span></button>';
       else sh += '<div class="slot ui-card lock" aria-hidden="true"><span class="si">' + gameIcon('lock') + '</span><span class="sl">лимит</span></div>';
     }
@@ -100,7 +101,7 @@
     updateRunOpts();
     if (S.party.length > cap) $('msg').textContent = 'На это задание идёт ' + (cap === 1 ? 'только 1 герой' : 'до ' + cap + ' героев') + '. Сейчас в отряде ' + S.party.length + ': убери лишних.';
     $('pick').hidden = !S.pick;
-    if (S.pick) $('pick-t').textContent = 'Состав для «' + encOf(S.enc).name + '»: до ' + cap + ' героев.';
+    if (S.pick) $('pick-t').textContent = (S.pick.own ? 'Состав только для «' : 'Состав для «') + encOf(S.enc).name + '»: до ' + cap + ' героев.' + (S.pick.own ? ' Сам отряд не изменится.' : '');
     /* лента не требует расчёта страниц */
   }
 

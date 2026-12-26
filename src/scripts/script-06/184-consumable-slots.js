@@ -18,7 +18,20 @@
     }).map(function (b) { return { id: b.id, left: b.left }; });
   }
   function cleanCharges(c) { const out = {}; Object.keys(c && typeof c === 'object' ? c : {}).forEach(function (id) { const i = consumableItem(+id), n = c[id]; if (i && i.consumable.charges && Number.isInteger(n) && n > 0 && n < i.consumable.charges) out[id] = n; }); return out; }
-  function heroSlots(dungeon) { return cleanSlots(S.hero).slice(0, B.CONSUMABLES.slots[dungeon ? 'dungeon' : 'battle']); }
+  /* Кончилась вещь ячейки — вместо неё работает лучшая такая же по действию из сумки, которой нет в других ячейках; выбор игрока в hero.slots остаётся
+     и вернётся, когда вещь снова появится. Действующий свиток или еда свою ячейку держат. */
+  function consumableKind(u) { return u.type === 'potion' ? 'potion' + (u.health ? ':health' : '') + (u.mana ? ':mana' : '') : u.group || u.effect; }
+  function heroSlots(dungeon) {
+    const own = cleanSlots(S.hero), has = function (id) { return inventoryCount(S.hero.items, id) > 0; }, on = liveBuffs().map(function (b) { return b.id; }), taken = own.filter(function (id) { return id && has(id); });
+    return own.map(function (id) {
+      if (!id || has(id) || on.indexOf(id) !== -1) return id;
+      const kind = consumableKind(consumableItem(id).consumable);
+      const spare = gearItems.filter(function (i) { return i.consumable && has(i.id) && taken.indexOf(i.id) === -1 && consumableKind(i.consumable) === kind && !consumableWhy(i); })
+        .sort(function (a, b) { return (b.requiredLevel || 1) - (a.requiredLevel || 1) || a.id - b.id; })[0];
+      if (!spare) return id;
+      taken.push(spare.id); return spare.id;
+    }).slice(0, B.CONSUMABLES.slots[dungeon ? 'dungeon' : 'battle']);
+  }
   /* Обычная еда и вода: ячейки «После боя» (186); в подземелье без мага — ещё и второй отдых (dungeonSupplies, 180). */
   function mealText(i) { return 'Раненые ' + (i.restores === 'mana' ? 'пьют её' : 'едят её') + ' сами после боя, пока идёшь или ждёшь; новый бой прервёт. В подземелье без мага — для второго отдыха.'; }
   /* Почему вещь нельзя вставить; пусто — можно. */
@@ -55,7 +68,7 @@
     return (meals ? mealButtons() : '') + group(0, always, 'В любом бою') + group(always, cells.length, 'Только в подземелье');
   }
   function mealButtons() {
-    return '<div class="az-con-group"><div>' + cleanMeals(S.hero).map(function (id, n) {
+    return '<div class="az-con-group"><div>' + mealSlots().map(function (id, n) {
       const i = mealItem(id), left = i ? inventoryCount(S.hero.items, id) : 0;
       return '<button type="button" class="ui-slot az-con-slot' + (i ? left ? '' : ' spent' : ' empty') + '" data-con-slot="' + MEAL_KINDS[n] + '" aria-haspopup="dialog" aria-label="' + esc(i ? i.name + ', в сумке ' + left : 'Пустая ячейка: выбрать ' + (n ? 'воду' : 'еду')) + '">' +
         (i ? '<img src="' + esc(azItemIconSrc(i.icon)) + '" alt="" decoding="async"><small>' + left + '</small>' : '<span aria-hidden="true">+</span>') + '</button>';
@@ -72,7 +85,7 @@
 
   /* Окно сумки для ячейки: сначала расходники, остальное — красное. */
   let slotBag = null, slotAt = null;
-  function slotItemAt(n) { const m = MEAL_KINDS.indexOf(n); return (m !== -1 ? cleanMeals(S.hero)[m] : heroSlots(true)[n]) || 0; }
+  function slotItemAt(n) { const m = MEAL_KINDS.indexOf(n); return (m !== -1 ? mealSlots()[m] : heroSlots(true)[n]) || 0; }
   function openSlotBag(button) {
     const at = button.dataset.conSlot, meal = MEAL_KINDS.indexOf(at) !== -1 ? at : '', n = meal || +at; slotAt = { n: n, meal: meal, sel: slotItemAt(n) };
     if (run && run.state === 'between') { clearTimeout(autoTimer); run.dmAutoPaused = true; }

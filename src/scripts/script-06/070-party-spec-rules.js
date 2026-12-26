@@ -1,6 +1,40 @@
   function maxSize() { return S.pick ? encOf(S.enc).size : 5; }
   function isHealerKey(k) { const c = B.CLASSES[clsOf(k)], sp = c && c.specs[specKey(k)]; return !!sp && sp.role === 'heal'; }
-  function battleParty() { if (S.polyOn) return S.polyCfg && S.polyCfg.mode === 'heal' ? S.party.filter(isHealerKey) : S.party; return (S.amb ? !S.amb.group : encOf(S.enc).size === 1) && S.main ? [S.hero ? 'me' : S.main] : S.party; }
+  function battleParty() { if (S.polyOn) return S.polyCfg && S.polyCfg.mode === 'heal' ? S.party.filter(isHealerKey) : S.party; return (S.amb ? !S.amb.group : encOf(S.enc).size === 1) && S.main ? [S.hero ? 'me' : S.main] : S.hero && !S.pick ? questParty() : S.party; }
+  /* Кто идёт на групповое задание (владелец 2026-12-26: «на задание до 3 героев игра сама берёт троих, а после боя возвращает весь отряд»). Предел
+     меньше полного отряда — идут не все, а S.party и сохранение не меняются. Сильнее всего выбор игрока для этого задания («Сменить состав»):
+     помнится, пока открыта страница и не изменился сам отряд. Бой ещё открыт («Ещё раз», «Следующий бой») — те же, кто дрался. */
+  let questPicks = {}; /* «id героя:задание» → { keys, party — отряд, при котором выбрано } */
+  function wholeParty() { return S.pick && S.pick.own ? S.pick.prev : S.party; }
+  function fightCap() { return (S.amb ? B.ENCOUNTERS.ambush : encOf(S.enc)).size; }
+  function questPick(id) { const p = questPicks[id], ok = rosterKeys(); return p && p.party === wholeParty().join() && p.keys.every(function (k) { return k === 'me' || ok.indexOf(k) !== -1; }) ? p.keys : null; }
+  function questParty() {
+    const cap = fightCap(), own = cap < LIMIT && questPick(S.hero.id + ':' + S.enc);
+    if (cap >= LIMIT || own) return own || S.party;
+    if (st && !st.test && st.encounter === (S.amb ? 'ambush' : S.enc)) return st.heroes.map(function (h) { return h.pkey; });
+    return S.party.length > cap ? autoParty(cap) : S.party;
+  }
+  function fightRole(k) { return B.specOf(clsOf(k), specKey(k)).role; }
+  /* Сначала роли, которых нет у героя, — танк и лекарь; герой сам танк или лекарь — боец; остальные места — самым сильным. */
+  function autoParty(cap) {
+    const heroes = partyHeroes(S.party), power = {}, out = ['me'], mine = fightRole('me'); S.party.forEach(function (k, i) { power[k] = unitPower(heroes[i]); });
+    const rest = S.party.filter(function (k) { return k !== 'me'; }).sort(function (a, b) { return power[b] - power[a]; });
+    const take = function (role) { const k = rest.find(function (x) { return out.indexOf(x) === -1 && (!role || fightRole(x) === role); }); if (k && out.length < cap) out.push(k); };
+    ['tank', 'heal', 'dd'].filter(function (r) { return r !== mine; }).forEach(take);
+    while (out.length < Math.min(cap, S.party.length)) take('');
+    return S.party.filter(function (k) { return out.indexOf(k) !== -1; });
+  }
+  /* Выбор для открытого задания; совпал с тем, что взяла бы игра, — не запоминается. */
+  function questPickSet(keys) {
+    const id = S.hero.id + ':' + S.enc, same = function (a, b) { return a.slice().sort().join() === b.slice().sort().join(); };
+    delete questPicks[id]; if (!same(keys, questParty())) questPicks[id] = { keys: keys.slice(), party: S.party.join() };
+  }
+  /* Отряд и те, кого игрок взял на задание со стороны: они тоже едят и лечатся после боя (186). */
+  function partyTeam() {
+    const out = wholeParty().slice(); if (!S.hero) return out;
+    Object.keys(questPicks).forEach(function (id) { if (id.indexOf(S.hero.id + ':') === 0) (questPick(id) || []).forEach(function (k) { if (out.indexOf(k) === -1) out.push(k); }); });
+    return out;
+  }
   function hLevel(k) { return S.hero && S.hero.hxp ? B.levelOf(S.hero.hxp[k] || 0) : S.level; }
   const SPEC_LEVEL = 10; /* шаг 3б (владелец 2026-12-03): спек и таланты с 10 в обоих режимах (D2) */
   const PET_SELECTION_LEVEL = 10;

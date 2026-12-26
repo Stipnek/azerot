@@ -13,6 +13,8 @@
   /* Стиль воина. Спутник одет в комплект нужного стиля; главный герой надевает лучшее оружие и щит из своей сумки. */
   const STYLE_NAMES = { two: 'Двуручное', shield: 'Щит', dual: 'Два оружия' }, STYLE_ICONS = { two: 'styleTwo', shield: 'styleShield', dual: 'fight' };
   function heroStyle() { const off = gearItemIn(S.hero, 'offhand'), main = gearItemIn(S.hero, 'mainhand'); return off && off.shield ? 'shield' : off && off.weaponType && main ? 'dual' : main && main.twoHand ? 'two' : ''; }
+  /* Почему стиль закрыт: щит в сумке есть — не хватает одноручного оружия к нему. */
+  function styleLack(style) { return style === 'shield' && gearItems.some(function (i) { return i.shield && inventoryCount(S.hero.items, i.id) > 0 && canEquipQuestGear(S.hero, i) && !((i.requiredLevel || 0) > hLevel('me')); }) ? 'нужно одноручное оружие' : 'нет в сумке'; }
   function styleItems(style) { /* [основная рука, левая рука] или null — надеть нечего */
     const h = S.hero, dps = function (i) { return (i.dmg[0] + i.dmg[1]) / 2 / i.speed; };
     const own = gearItems.filter(function (i) { return inventoryCount(h.items, i.id) > 0 && canEquipQuestGear(h, i) && !((i.requiredLevel || 0) > hLevel('me')); });
@@ -29,7 +31,7 @@
     const dual = B.CLASSIC_OUTFITS.dualWield.warrior, lv = hLevel(k), on = styleOf(k), me = k === 'me'; let bare = false;
     const opts = Object.keys(STYLE_NAMES).map(function (s) {
       const late = s === 'dual' && lv < dual, no = me && !late && s !== on && !styleItems(s); bare = bare || no;
-      return { id: s, name: STYLE_NAMES[s], icon: prepIcon(gameIcon(STYLE_ICONS[s])), open: !late && !no, from: dual, note: no ? 'нет в сумке' : '' };
+      return { id: s, name: STYLE_NAMES[s], icon: prepIcon(gameIcon(STYLE_ICONS[s])), open: !late && !no, from: dual, note: no ? styleLack(s) : '' };
     });
     return choicePanel(k, 'style', 'Стиль боя', opts, on, me ? 'Надевает лучшее подходящее из сумки.' : 'Комплект спутника меняется под стиль.');
   }

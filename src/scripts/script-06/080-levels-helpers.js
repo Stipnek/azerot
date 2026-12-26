@@ -33,13 +33,10 @@
   function dungeonLine(e) { return 'Боссы: ' + e.rooms.map(function (r) { return esc(B.ENCOUNTERS[r].name); }).join(', ') + '.' + (e.rests ? ' Отдыхов за забег: ' + e.rests + '.' : ''); }
   function updateRunOpts() {
     const box = $('runopts');
-    if (!isDungeon(S.enc)) { box.hidden = true; return; }
-    box.hidden = false;
-    const ok = autoAllowed();
-    $('chk-auto').checked = S.auto && ok; $('chk-auto').disabled = !ok;
-    $('chk-test').checked = S.testClear;
-    $('skipbtn').disabled = !ok; $('skipbtn').hidden = !ok; ($('chk-auto').closest('label') || $('chk-auto')).hidden = !ok; $('runnote').hidden = !ok; if (!ok) S.auto = false;
-    $('runnote').textContent = ok ? 'Авто выбирает после каждого босса: дальше, отдых или выйти. Пропуск сразу даёт итог забега.' : 'Автопробег и пропуск доступны только для тестирования.';
+    box.hidden = !autoAllowed(); /* автопробег и пропуск — только для проверок, галочка — «Ещё» → «Тест» (renderMore, 350) */
+    if (box.hidden) { if (isDungeon(S.enc)) S.auto = false; return; }
+    $('chk-auto').checked = S.auto;
+    $('runnote').textContent = 'Авто выбирает после каждого босса: дальше, отдых или выйти. Пропуск сразу даёт итог забега.';
   }
 
   function foeLine(e) {

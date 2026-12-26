@@ -81,9 +81,17 @@
     if(options.length===1)return options[0];
     return options.find(item=>item.id===elwynnQuestSelections.get(hero)?.get(key))||false;
   }
-  const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',bag:'Сумка',buff:'Усилитель',potion:'Зелье',misc:'Предмет'};
+  const LOOT_KIND={food:'Еда и питьё',recipe:'Рецепт',buff:'Усилитель',potion:'Зелье',misc:'Предмет'};
   /* Строки описания предмета награды Classic: [текст, класс] — класс 'r' красным (нельзя носить), 'n' — заметка. */
   function itemDps(item){return Array.isArray(item.dmg)&&item.speed?(item.dmg[0]+item.dmg[1])/2/item.speed:0;}
+  /* Чем вещь отличается от надетой — одно место для наград, сумки и торговца: [{label, value, up}]. Урон в секунду — только оружие против
+     оружия, разница тех же округлённых чисел, что стоят в подсказках. */
+  function gearDiff(item,worn){
+    const rows=[['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']].map(([stat,label])=>[label,(item[stat]||0)-(worn[stat]||0)]);
+    const dps=[itemDps(item),itemDps(worn)].map(v=>Number(v.toFixed(1)));
+    if(dps[0]&&dps[1])rows.unshift(['Урон в секунду',Math.round((dps[0]-dps[1])*10)/10]);
+    return rows.filter(row=>row[1]).map(([label,d])=>({label,value:(d>0?'+':'')+String(d).replace('.',','),up:d>0}));
+  }
   function questLootLines(hero,item){
     const out=[],material={cloth:'Ткань',leather:'Кожа',mail:'Кольчуга',plate:'Латы'}[item.armorType];
     const weapon=item.weaponType&&B.WEAPON_TYPES?B.WEAPON_TYPES[item.weaponType]:'';
@@ -116,7 +124,7 @@
     const name=document.createElement('b');name.textContent=item.name;name.style.color=item.color;text.append(name);
     const worn=item.slot&&gearItemIn(hero,gearDefaultKey(hero,item));
     for(const [line,cls] of questLootLines(hero,item)){const node=document.createElement('small');node.className=cls||'';node.textContent=line;text.append(node);}
-    if(worn&&worn.id!==item.id&&wear){for(const [stat,label] of [['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']]){const delta=(item[stat]||0)-(worn[stat]||0);if(!delta)continue;const node=document.createElement('small');node.className=delta>0?'g compbag-up':'r compbag-down';node.textContent=label+' '+(delta>0?'+':'')+delta+' к надетому';text.append(node);}}
+    if(worn&&worn.id!==item.id&&wear)for(const d of gearDiff(item,worn)){const node=document.createElement('small');node.className=d.up?'g compbag-up':'r compbag-down';node.textContent=d.label+' '+d.value+' к надетому';text.append(node);}
     row.append(icon,text);return row;
   }
   function renderQuestGear(key) { if(S.hero?.qprog?.['az_test_paid:'+key]?.[0]===1)return;
@@ -189,9 +197,25 @@
     Object.keys(items && typeof items === 'object' ? items : {}).forEach(function (id) { suffixItem(Number(id)); });
     return Object.fromEntries(gearItems.concat(worldQuestItems()).map(function (item) { return [item.id, inventoryCount(items, item.id)]; }).filter(function (entry) { return entry[1] > 0; }));
   }
+  /* Вещей-сумок в игре больше нет (владелец 2026-12-26): за те, что лежат в старом сохранении, герой при загрузке получает цену продажи Classic
+     (QUEST_DATA.bags). hero.bagsSold = [штук, монет] лежит в сохранении, пока игрок не прочтёт об этом при входе в мир (bagsSoldNews). */
+  function sellOldBags(hero, raw) {
+    const told = raw && Array.isArray(raw.bagsSold) && raw.bagsSold.length === 2 && raw.bagsSold.every(function (n) { return Number.isSafeInteger(n) && n > 0; }) ? raw.bagsSold : [0, 0];
+    const now = Object.keys(QUEST_DATA.bags).reduce(function (sum, id) { const n = inventoryCount(raw && raw.items, id); return [sum[0] + n, sum[1] + n * QUEST_DATA.bags[id]]; }, [0, 0]);
+    if (now[0]) hero.money = (hero.money || 0) + now[1];
+    if (told[0] + now[0]) hero.bagsSold = [told[0] + now[0], told[1] + now[1]];
+    return hero;
+  }
+  function bagsSoldNews(hero) {
+    if (!hero.bagsSold) return;
+    tvToast('Вещей-сумок в игре больше нет. Сумки из твоего мешка проданы: ' + hero.bagsSold[0] + ' шт., ' + moneyHtml(hero.bagsSold[1]) + '.', 9000);
+    delete hero.bagsSold; save();
+  }
   function bagItemCount(hero, item) {
     return Math.max(0, inventoryCount(hero.items, item.id) - gearWornKeys(hero, item).length);
   }
+  /* SLOT-01: снятие, если вещь надета и запасной копии нет; иначе — надевание в ячейку по умолчанию (свободную или первую). */
+  function azGearRemoving(hero,item){return gearWornKeys(hero,item).length>0&&!bagItemCount(hero,item);}
   function addInventoryItem(hero, id, count) {
     if (!hero || !gearItems.some(function (item) { return item.id === id; }) || !Number.isSafeInteger(count) || count <= 0) return false;
     const total = inventoryCount(hero.items, id) + count;
@@ -208,7 +232,80 @@
     if (!Number.isSafeInteger(money)) return false;
     const left = inventoryCount(hero.items, id) - n;
     if (left) hero.items[id] = left; else delete hero.items[id];
-    S.money = money; return true;
+    S.money = money; keepSold(hero, id, n, item.price * n); return true;
+  }
+  /* Выкуп, как в Classic (VMaNGOS Player.h BUYBACK_SLOT 69–81, Player.cpp AddItemToBuyBackSlot, ItemHandler.cpp HandleBuybackItem): 12 последних
+     продаж, стопка целиком и за ту же цену; тринадцатая вытесняет самую старую. В сохранение не пишется: в Classic выход из игры тоже
+     стирает выкуп (_SaveInventory). Последняя продажа — первая. */
+  const BUYBACK_SLOTS = 12, soldItems = new WeakMap();
+  let soldNo = 0; /* номер продажи: одну вещь можно продать дважды */
+  function buybackList(hero) { return soldItems.get(hero) || []; }
+  function keepSold(hero, id, count, price) { soldItems.set(hero, [{ id: id, count: count, price: price, no: ++soldNo }].concat(buybackList(hero)).slice(0, BUYBACK_SLOTS)); }
+  function buyBackItem(hero, sold) {
+    if (!hero || S.hero !== hero || typeof vendorSavePending === 'boolean' && vendorSavePending) return false;
+    if (buybackList(hero).indexOf(sold) === -1 || S.money < sold.price || !addInventoryItem(hero, sold.id, sold.count)) return false;
+    S.money -= sold.price; soldItems.set(hero, buybackList(hero).filter(function (x) { return x !== sold; })); return true;
+  }
+  /* Вещь, которую сменит новая в этой ячейке; под двуручным оружием левая рука пуста, но сменится двуручное. */
+  function gearReplaced(hero, key) { return gearItemIn(hero, key) || (key === 'offhand' && !gearKeyFree(hero, key) ? gearItemIn(hero, 'mainhand') : null); }
+  /* Лучше ли вещь надетой, решает прогноз боя, а не числа вещи: герой собирается тем же расчётом, что «Если надеть» и сам бой (partyHeroes), до и после
+     смены. Поэтому класс и специализация учтены сами: облику зверя урон оружия ничего не даёт, охотнику его даёт дальнобойное, дух в бою не работает.
+     heroForce — чем герой силён: life — сколько физического урона выдержит (здоровье, броня, уклонение), hp, damage — урон автоатаки в секунду с критом;
+     у того, кто бьёт и лечит заклинаниями, вместо него mana (интеллект) и wand — выстрелы жезлом; blade — кинжал для Удара в спину разбойника. */
+  function unitDps(u) { return B.classicHit({ rnd: function () { return .5; } }, u, { auto: true }) / B.TURN_SEC; }
+  function heroForce(u) {
+    const c = u.classic, spells = u.type === 'magic' && u.role !== 'tank' /* паладин «Защиты» бьёт оружием */, wand = c.ranged && c.ranged.kind === 'wand' ? c.ranged : null;
+    return { life: u.maxHp / (1 - B.armorShare(u)) / (1 - (u.dodgeBase || 0)), hp: u.maxHp, damage: spells ? 0 : unitDps(u) * (1 + (u.crit || 0) * (B.classic.CRIT_MULTIPLIER.physical - 1)),
+      mana: u.resource === 'mana' ? B.classic.mana(u.cls, u.level, c.stats.int) : 0, wand: wand ? (wand.min + wand.max) / 2 / wand.speed : 0,
+      blade: u.cls === 'rogue' && c.main && c.main.type === 'dagger' && u.skills.indexOf('backstab') !== -1 ? 1 : 0 };
+  }
+  /* Прогноз помнится, пока на герое то же самое: сдача задания и окно торговца спрашивают о десятках вещей по нескольку раз. */
+  const GEAR_NOTICE = 0.03; /* потеря до 3% — незаметная: −1 к характеристике на 20 уровне */
+  let gearTrials = { of: '', now: null, by: new Map() };
+  /* 'better' — что-то выросло, ничто заметно не упало, и рост больше потери; 'mixed' — одно выросло, другое упало; 'worse' — не выросло ничего. gain — на
+     сколько долей выросло всё вместе. Пустая ячейка — всегда лучше, если вещь не снимает другую. */
+  function gearVerdict(hero, item, key) {
+    const own = hero.gear, force = function (gear) { hero.gear = gear; try { return heroForce(partyHeroes(['me'])[0]); } finally { hero.gear = own; } };
+    const of = JSON.stringify([hero.id, own, classicHeroLevel(hero), specKey('me'), armsLoadout('me')]), id = item.id + ':' + key;
+    if (gearTrials.of !== of) gearTrials = { of: of, now: force(own), by: new Map() };
+    if (gearTrials.by.has(id)) return gearTrials.by.get(id);
+    const trial = { items: hero.items, gear: Object.assign({}, own), cls: hero.cls, level: classicHeroLevel(hero) }, out = { is: 'worse', gain: 0 };
+    if (equipGear(trial, item, key)) {
+      const now = gearTrials.now, then = force(trial.gear); let up = 0, down = 0;
+      Object.keys(now).forEach(function (k) { const d = (then[k] - now[k]) / (now[k] || then[k] || 1); out.gain += d; up = Math.max(up, d); down = Math.max(down, -d); });
+      if (own && own.mainhand && !trial.gear.mainhand) down = Math.max(down, 1); /* вещь левой руки сняла двуручное: правая рука пуста */
+      const fits = down <= GEAR_NOTICE && (gearKeyFree(hero, key) || up > down + 1e-9);
+      out.is = fits ? 'better' : up > 1e-9 ? 'mixed' : 'worse';
+    }
+    gearTrials.by.set(id, out); return out;
+  }
+  /* Ячейки, где вещь лучше надетой: кнопка «Надеть» у добычи; unsure — и те, где спорно: «Продать весь хлам» такое не продаёт. */
+  function gearBetterKeys(hero, item, unsure) {
+    if (!canEquipQuestGear(hero, item) || (item.requiredLevel || 0) > classicHeroLevel(hero)) return [];
+    const keys = gearEquipKeys(hero, item), two = (gearItemIn(hero, 'mainhand') || {}).twoHand; /* одноручное вместо двуручного — в правую руку */
+    return keys.filter(function (key) { if (key === 'offhand' && two && keys.length > 1) return false; const is = gearVerdict(hero, item, key).is; return is === 'better' || !!unsure && is === 'mixed'; });
+  }
+  /* Ячейка для кнопки «Надеть» у добычи: из тех, где вещь лучше, пустая, а если пустой нет — с худшей вещью (оружие — по урону в секунду, остальное — где
+     прирост больше). Где надевание сняло бы ещё и вещь другой руки (двуручное — щит или левое оружие, левая рука — двуручное), кнопки нет: это игрок
+     решает в карточке вещи. */
+  function gearWearKey(hero, item) {
+    if (!hero || bagItemCount(hero, item) < 1) return null;
+    const worth = function (key) { const old = gearItemIn(hero, key); return !old ? -Infinity : old.weaponType && !old.shield ? itemDps(old) : -gearVerdict(hero, item, key).gain; };
+    return gearBetterKeys(hero, item).filter(function (key) { return key === 'offhand' ? !(gearItemIn(hero, 'mainhand') || {}).twoHand : !(key === 'mainhand' && item.twoHand && gearItemIn(hero, 'offhand')); })
+      .map(function (key) { return [key, worth(key)]; }).sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0; }).map(function (x) { return x[0]; })[0] || null;
+  }
+  /* Хлам — серые вещи (качество 0 Classic) с ценой. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), спорное — тоже, столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
+     сырьё — ткань, руда, кожа — в Classic белое и сюда не попадает. */
+  const JUNK_COLOR = '#9d9d9d';
+  function junkItems(hero) {
+    const kept = [].concat(hero.slots || [], hero.meals || []);
+    return gearItems.filter(function (i) { return i.color === JUNK_COLOR && i.price > 0 && !i.questItem && kept.indexOf(i.id) === -1 && bagItemCount(hero, i) > 0; })
+      .map(function (i) { const count = bagItemCount(hero, i) - gearBetterKeys(hero, i, true).length; return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });
+  }
+  /* Дешёвое продаётся первым: если видов хлама больше 12, в выкупе остаётся самое дорогое. */
+  function sellJunk(hero) {
+    return junkItems(hero).sort(function (a, b) { return a.price - b.price; }).filter(function (j) { return sellInventoryItem(hero, j.item.id, j.count); })
+      .reduce(function (sum, j) { return { count: sum.count + j.count, price: sum.price + j.price }; }, { count: 0, price: 0 });
   }
   /* SLOT-01: старые сохранения (6 ячеек) переходят как есть — новые ячейки пусты. Вещь остаётся надетой, только если её тип подходит ячейке,
      класс её носит и копий хватает на все ячейки с ней. */

@@ -1,9 +1,17 @@
   function questFight() {
     const e = encOf(S.enc), bp = battleParty();
-    if (!bp.length) { $('jmsg').textContent = 'Отряд пуст. Добавь героев во вкладке «Отряд».'; return; }
+    if (!bp.length) { pickParty(); return; }
     if (e.type === 'talk') return;
-    if (bp.length > e.size) { $('jmsg').textContent = 'На это задание идёт до ' + e.size + ' героев, а в отряде ' + bp.length + '. Нажми «Сменить состав».'; return; }
     goDo(S.enc);
+  }
+  /* Состав для открытого задания — вкладка «Отряд» (renderPrep, 110). own — задание меньше полного отряда: на вкладке те, кто пойдёт, выбор только
+     для этого задания, сам отряд не меняется (070). Иначе, как раньше, меняется отряд. Уйти со вкладки — то же, что «ОК». */
+  function pickParty() { const go = battleParty().slice(), own = encOf(S.enc).size < LIMIT; S.pick = { prev: S.party.slice(), own: own }; if (own) S.party = go; showWorld('party'); }
+  function pickEnd(keep) {
+    const p = S.pick, keys = S.party; if (!p) return;
+    S.pick = null; if (p.own || !keep) S.party = p.prev;
+    if (p.own && keep) questPickSet(keys);
+    save();
   }
 
   /* ---------- battle ---------- */

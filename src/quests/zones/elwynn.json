@@ -167,7 +167,7 @@
   "abbey": {"x": 48.5, "y": 42, "name": "Североземье", "lx": 0, "ly": -5, "z": "elwynn"},
   "nvine": {"x": 54, "y": 48, "name": "Виноградники Североземья", "label": "Виноградники", "lx": 0, "ly": -5, "z": "elwynn"},
   "jasper": {"x": 61, "y": 53, "name": "Яшмовый рудник", "lx": 0, "ly": -5, "z": "elwynn", "area": 54},
-  "goldshire": {"x": 41.8, "y": 64.5, "name": "Златоземье", "lx": 0, "ly": -5, "z": "elwynn", "area": 87},
+  "goldshire": {"x": 41.8, "y": 64.5, "name": "Златоземье", "lx": 0, "ly": -5, "z": "elwynn", "area": 87, "rest": "inn"},
   "westbrook": {"x": 24.5, "y": 73.5, "name": "Вестбрук", "lx": 0, "ly": -5, "z": "elwynn", "area": 120},
   "fargo": {"x": 38.8, "y": 81, "name": "Шахта Фарго", "lx": 0, "ly": -5, "z": "elwynn", "area": 57},
   "stonefield": {"x": 33.5, "y": 84, "name": "Ферма Стоунфилд", "label": "Стоунфилд", "lx": 0, "ly": -5, "z": "elwynn", "area": 63},
@@ -185,8 +185,8 @@
   "tavern": {"x": 28.5, "y": 31, "name": "Таверна: призыв героев", "label": "Таверна", "lx": 0, "ly": -5, "z": "elwynn", "svc": "tavern"},
   "poly": {"x": 23, "y": 38, "name": "Полигон: тренировочные манекены", "label": "Полигон", "lx": 0, "ly": -5, "z": "elwynn", "svc": "poly"},
   "ew_redridge": {"x": 93, "y": 72.7, "name": "Дорога в Красногорье", "label": "Красногорье ›", "lx": 0, "ly": -5, "edge": "right", "z": "elwynn"},
-  "ew_stormwind": {"x": 32, "y": 50, "name": "Ворота Штормграда", "label": "Штормград ›", "lx": 0, "ly": -5, "z": "elwynn"},
-  "ew_stockade": {"x": 18.5, "y": 46, "name": "Тюрьма Штормграда", "label": "Тюрьма", "lx": 0, "ly": -5, "z": "elwynn"}
+  "ew_stormwind": {"x": 32, "y": 50, "name": "Ворота Штормграда", "label": "Штормград ›", "lx": 0, "ly": -5, "z": "elwynn", "rest": "city"},
+  "ew_stockade": {"x": 18.5, "y": 46, "name": "Тюрьма Штормграда", "label": "Тюрьма", "lx": 0, "ly": -5, "z": "elwynn", "rest": "city"}
  },
  "roads": [
   ["abbey", "echo"],

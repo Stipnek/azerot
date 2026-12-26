@@ -98,6 +98,65 @@
       const q = QUESTS[qIdx(k)], p = questProgress(q), name = '«' + encOf(k).name + '»';
       return qState(k) === 2 ? 'Задание ' + name + ' выполнено.' : name + ': ' + q.goals.map(function (g, i) { return (p[i] || 0) + ' / ' + g.count; }).join(', ') + '.'; }).join(' ');
   }
+  /* Совет после поражения. В одиночном задании — о самом герое, первое, что подходит: вышел раненым, вещи из сумки, зелье, уровень врагов. */
+  function mealAdvice(all) { return mageLevel() || (S.hero.vitals.who.me || {}).food || inventoryCount(S.hero.items, mealSlots()[0]) ? 'Подожди на карте, пока ' + (all ? 'раненые поедят.' : 'он поест.') : mealSpare('health') ? 'Поставь еду в ячейку «После боя» во вкладке «Отряд»: ' + (all ? 'раненые поедят сами.' : 'раненый поест сам.') : 'Купи еду у торговца: ' + (all ? 'раненые поедят сами после боя.' : 'раненый поест сам после боя.'); }
+  function foeTip(foe, lv) { return 'Враги выше тебя на ' + (foe - lv) + ' ур. Сначала сделай задания полегче и вернись.'; }
+  function soloTip(state) {
+    const h = S.hero, lv = hLevel('me'), foe = Math.max.apply(null, state.enemies.map(function (e) { return e.level || 0; }));
+    const own = gearItems.filter(function (i) { return bagItemCount(h, i) > 0 && canEquipQuestGear(h, i) && gearSlotReady(i) && (i.requiredLevel || 0) <= lv; });
+    if (vitalsEntered < 0.7) return 'Герой вышел в бой раненым: здоровья было ' + Math.round(vitalsEntered * 100) + '%. ' + mealAdvice();
+    const off = gearItemIn(h, 'offhand'), hand = { warrior: 'mainhand', paladin: 'mainhand', rogue: 'mainhand', hunter: 'ranged' }[h.cls], held = hand && gearItemIn(h, hand); /* остальные бьют заклинаниями */
+    const arms = hand && own.filter(function (i) { return gearKeyAllowed(h, i, hand) && !(hand === 'mainhand' && i.twoHand && off) && itemDps(i) > (held ? itemDps(held) : 0) * 1.05 && gearBetterKeys(h, i).indexOf(hand) !== -1; }).sort(function (a, b) { return itemDps(b) - itemDps(a); })[0];
+    if (arms) return 'В сумке есть оружие сильнее: «' + arms.name + '». Надень его: «Герой» → «Экипировка».';
+    if (!(off && off.shield) && own.some(function (i) { return i.shield; })) return !styleItems('shield') ? 'В сумке есть щит, но к нему нужно одноручное оружие. Его продаёт торговец.'
+      : 'В сумке есть щит: с ним враги бьют слабее. ' + (h.cls === 'warrior' ? 'Включи его: «Отряд» → «Стиль боя» → «Щит».' : 'Надень его: «Герой» → «Экипировка».');
+    const bare = own.find(function (i) { const key = !i.weaponType && !i.shield && gearDefaultKey(h, i); return key && gearKeyFree(h, key); });
+    if (bare) return 'В сумке лежит вещь для пустой ячейки: «' + bare.name + '». Надень её: «Герой» → «Экипировка».';
+    if (!heroSlots(false).some(function (id) { const i = consumableItem(id); return i && i.consumable.health && inventoryCount(h.items, id); }) && gearItems.some(function (i) { return i.consumable && i.consumable.health && inventoryCount(h.items, i.id) > 0 && !consumableWhy(i); })) return 'В сумке есть лечебное зелье. Поставь его в ячейку во вкладке «Отряд»: герой выпьет сам.';
+    if (foe > lv + 1) return foeTip(foe, lv);
+    if (state.enrageStacks > 0) return 'Бой затянулся, и враги вошли в ярость: не хватило урона. Нужно оружие лучше или ещё уровень.';
+    return 'Сделай сначала задания полегче или посмотри вещи у торговца: новый уровень и вещи решают больше всего.';
+  }
+  /* Отряд: первая из причин, которую видно по самому бою (владелец 2026-12-26: «после проигрыша лучше показывать советы»). fix — замена, которая её убирает:
+     { add, out, text }, кнопка под советом. */
+  function defeatTip(state) {
+    if (!run && S.hero && (S.amb ? !S.amb.group : (B.ENCOUNTERS[state.encounter] || {}).size === 1)) return S.amb ? null : { text: soloTip(state) };
+    const team = state.heroes.filter(function (h) { return !h.dummy; }), of = function (role) { return team.filter(function (h) { return h.role === role; }); }, sum = function (kind) { return Math.round(team.reduce(function (a, h) { return a + (h.stats[kind] || 0); }, 0)); };
+    const tanks = of('tank'), heals = of('heal'), first = bdDeaths[0], fell = first && team.find(function (h) { return h.id === first.id; }), lv = hLevel('me'), foe = Math.max.apply(null, state.enemies.map(function (e) { return e.level || 0; }));
+    const tip = function (text, fix, otherwise) { return { text: text + (fix || !otherwise ? '' : ' ' + otherwise), fix: fix }; }, when = first ? first.at ? ', через ' + secTxt(first.at) + ' боя' : ', в начале боя' : '';
+    if (!S.hero) return null;
+    if (vitalsEntered < 0.7 && (!run || state.encounter === run.rooms[0])) return tip('Отряд вышел в бой раненым: здоровья было в среднем ' + Math.round(vitalsEntered * 100) + '%. ' + mealAdvice(true));
+    if (!heals.length) return tip('В бою не было лекаря: отряд получил ' + sum('taken') + ' урона, а вылечил\u00a0' + sum('heal') + '.', teamFix('heal'), 'Лекарем может быть жрец, паладин или друид.');
+    if (!tanks.length) return tip('В бою не было танка: удары врагов принимали остальные.', teamFix('tank'), 'Танком может быть воин, паладин или друид.');
+    if (foe > lv + 1) return tip(foeTip(foe, lv)); /* раньше гибели и маны: они — следствие */
+    if (heals.length === 1 && fell === heals[0]) return tip('Первым погиб лекарь: ' + fell.name + when + '. Дальше лечить было некому.');
+    const dry = heals.find(function (h) { return h.maxMana && h.mana < h.maxMana * 0.1; });
+    if (dry) return tip('У лекаря кончилась мана: ' + dry.name + '.', teamFix('heal', dry), 'Нужен лекарь или бойцы уровнем выше.');
+    if (fell && fell.role === 'tank') return tip('Первым погиб танк: ' + fell.name + when + '.', teamFix('tank', fell), fell.level < lv ? 'Он ниже тебя уровнем.' : 'Отряду нужен ещё уровень.');
+    if (state.enrageStacks > 0) return tip('Бой затянулся, и враги вошли в ярость: не хватило урона.', tanks.length > 1 || heals.length > 1 ? teamFix('dd') : null, 'Отряду нужен ещё уровень.');
+    return tip('Отряду не хватило сил: он получил ' + sum('taken') + ' урона, а вылечил\u00a0' + sum('heal') + '. Вернись, когда поднимешь уровень.');
+  }
+  /* Кем исправить состав: самый сильный свободный спутник роли. weak — кого он сменит (только если сильнее его); иначе свободное место,
+     слабейший боец или второй танк или лекарь. Герой остаётся всегда. */
+  function teamFix(role, weak) {
+    const go = battleParty(), ok = rosterKeys(), own = S.party.concat(Object.keys(S.hero.tav && S.hero.tav.coll || {}));
+    const free = own.filter(function (k, i) { return own.indexOf(k) === i && go.indexOf(k) === -1 && ok.indexOf(k) !== -1 && clsOf(k) && fightRole(k) === role; }).sort(function (a, b) { return hLevel(b) - hLevel(a); }).slice(0, 12);
+    if (!free.length || weak && weak.pkey === 'me') return null;
+    const keys = go.concat(free), heroes = partyHeroes(keys), power = function (k) { return unitPower(heroes[keys.indexOf(k)]); }, best = function (list) { return list.slice().sort(function (a, b) { return power(b) - power(a); }); };
+    const add = best(free)[0]; let out = weak ? weak.pkey : null;
+    if (weak && power(add) <= power(out)) return null;
+    if (!weak && go.length >= fightCap()) {
+      const mates = best(go.filter(function (k) { return k !== 'me'; })).reverse(), twin = function (k) { return go.filter(function (x) { return fightRole(x) === fightRole(k); }).length > 1; };
+      out = role !== 'dd' && mates.find(function (k) { return fightRole(k) === 'dd'; }) || mates.find(function (k) { return fightRole(k) !== 'dd' && twin(k); }); if (!out) return null;
+    }
+    return { add: add, out: out, text: 'Взять: ' + heroName(add) + ', ' + RN[role].toLowerCase() + ' ' + hLevel(add) + ' ур.' + (out ? ' Вместо: ' + heroName(out) : '') };
+  }
+  /* Задание меньше полного отряда — замена только для него (070), иначе — в самом отряде. */
+  function teamFixDo(fix) {
+    const go = battleParty(), keys = fix.out ? go.map(function (k) { return k === fix.out ? fix.add : k; }) : go.concat(fix.add), own = fightCap() < LIMIT;
+    if (own) questPickSet(keys); else { S.party = keys; if (fix.out) azLeft(fix.out); save(); }
+    return (own ? 'На это задание пойдут: ' : 'Теперь в отряде: ') + fightersText(battleParty()) + '.';
+  }
   function finish() {
     clearTimeout(timer);
     barFinish(); renderPull();
@@ -111,32 +170,26 @@
     const worldDrop = creditWorldDrop(st);
     const stoneDrop = creditStoneDrop(st);
     const aliveN = st.heroes.filter(function (h) { return h.hp > 0; }).length;
-    const roles = { tank: 0, heal: 0 };
-    st.heroes.forEach(function (h) { if (roles[h.role] !== undefined) roles[h.role]++; });
-    const oomAny = st.heroes.some(function (h) { return h.maxMana && h.mana < h.maxMana * 0.1; });
-    let tip = '';
-    if (!win && st.enrageStacks > 0) tip = 'Бой затянулся, и враги вошли в ярость: не хватило урона' + (oomAny ? ', а у лекарей кончилась мана' : '') + '. Попробуй взять ещё одного бойца вместо второго лекаря или танка.';
-    else if (!win && !roles.tank) tip = 'Без танка враги бьют самых опасных героев. Поставь кого-то танком: воина, паладина или друида.';
-    else if (!win && !roles.heal) tip = 'Без лекаря отряд не восполняет урон. Поставь кого-то лекарем: жреца, паладина или друида.';
-    else if (!win) tip = 'Попробуй другой состав или вернись, когда отряд станет сильнее.'; /* step 4a: no leader-aura advice */
+    const tip = win ? null : defeatTip(st);
     const qDone = !S.amb && (!run || run.state === 'cleared') && qState(S.enc) === 1 && (st.questK ? questFinishKills(st) : win && recordQuestVictory(S.enc,st)); /* owner 2026-12-05: убийства засчитаны и при поражении */
     if (qDone) setQ(S.enc, 2);
     const xp = (S.hero && S.hero.hxp.me || 0) - xpBefore; /* сколько герой получил за этот бой; награда задания — при сдаче */
     let dropTxt = '';
     QUESTS.forEach(function (dq) { if (qDone && dq.drop === S.enc && qState(dq.k) === 0) { setQ(dq.k, 2); dropTxt = 'С гнолла выпал график сбора золота: квест «' + encOf(dq.k).name + '» взят, его сдают в Златоземье.'; } });
     let ambTxt = '';
-    if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = rollCoins(st, []), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта' + (acu ? ', +' + moneyTxt(acu) : '') + '. Путь свободен.'; }
+    if (S.amb && win) { const ae = B.ENCOUNTERS.ambush, acu = rollCoins(st, []), ar = giveXp(ae); S.money += acu; syncLevel(); save(); ambTxt = (S.amb.sneak ? 'Враги побеждены: +' : 'Засада отбита: +') + ar.main + ' опыта' + restGainText(ar.rest) + (acu ? ', +' + moneyTxt(acu) : '') + '. Путь свободен.'; }
     else if (S.amb) ambTxt = (S.amb.sneak ? 'Враги победили:' : 'Засада не отбита:') + ' ничего не потеряно, попробуй ещё раз.';
     $('skillbar').innerHTML = ''; $('cast').hidden = true; logOpen(false);
     const all = st.heroes.length, fight = !S.amb && B.ENCOUNTERS[st.encounter], tail = tailHtml();
-    const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b></span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
+    const gain = (S.amb ? '' : xp ? '<span>Опыт за бой: <b>' + xp + '</b>' + restGainText(st.restXp) + '</span>' : win ? '<span>Опыта за бой нет</span>' : '') + battleCoinsHtml(battleCoins) + stoneDropHtml(stoneDrop);
     resultShow(win ? 'Победа' : 'Поражение',
       '<p>' + [fight ? esc(fight.name) : '', all < 2 ? '' : aliveN === all ? 'все живы' : aliveN ? 'выжили ' + aliveN + ' из ' + all : 'никто не выжил', 'бой ' + secTxt(Math.round(st.sec || 0))].filter(Boolean).join(' · ') + '</p>' +
       (gain ? '<div class="res-gain">' + gain + '</div>' : '') + (run && run.state === 'between' ? '' : vitalsHtml('after')) +
-      [ambTxt, S.amb ? '' : tip, qDone ? 'Задание выполнено: сдай его в журнале на карте.' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') +
+      givenHtml(st) + [ambTxt, tip && tip.text, qDone ? 'Задание выполнено: сдай его в журнале на карте.' : '', dungeonQuestText(st), dropTxt].filter(Boolean).map(function (x) { return '<p class="hint">' + esc(x) + '</p>'; }).join('') + (tip && tip.fix ? '<div class="row res-fix"><button type="button" class="btn" id="teamfix">' + esc(tip.fix.text) + '</button></div>' : '') +
       lootBoxHtml([dmReceipt(st), worldDrop]) + bdDeathsHtml() +
       '<details class="res-sum"' + (win ? '' : ' open') + '><summary class="btn">Урон, лечение, полученное</summary><div id="az-sum">' + bdMeterHtml() + '</div></details>' +
       '<details class="res-sum" data-log><summary class="btn">Журнал боя</summary><div class="res-log fightlog ui-panel">' + logHtml(lines, true) + '</div></details>' + tail[0], tail[1]);
+    if (tip && tip.fix) $('teamfix').onclick = function () { const p = document.createElement('p'); p.className = 'hint'; p.setAttribute('role', 'status'); p.innerHTML = teamFixDo(tip.fix); this.parentElement.replaceWith(p); };
   }
   /* Окно итогов: табличка на рамке, середина прокручивается, кнопки всегда внизу. */
   function resultShow(title, body, buttons) {

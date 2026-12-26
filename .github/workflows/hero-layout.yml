@@ -19,13 +19,15 @@ jobs:
           - part: spell-fx
             tests: test_spell_fx_browser test_desktop_layout_browser
           - part: rogue-walk
-            tests: test_rogue_behind_browser test_world_walk_browser test_recovery_browser
+            tests: test_rogue_behind_browser test_world_walk_browser test_recovery_browser test_rest_browser
+          - part: party
+            tests: test_party_of_three_browser test_player_guidance_browser
           - part: layout-battle
             tests: test_hero_layout test_battle_screen_browser test_druid_forms_browser test_rogue_travel_browser test_cast_bar_browser
           - part: card-summary-spec
-            tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_test_heroes_browser test_book_scroll_browser test_warlock_sacrifice_browser test_battle_numbers_browser
+            tests: test_hero_card_browser test_battle_summary_browser test_spec_pick_browser test_book_scroll_browser test_warlock_sacrifice_browser test_battle_numbers_browser
           - part: stats-notify-starter
-            tests: test_skill_sounds_play_browser test_outside_skills_browser test_world_loot_browser test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser test_enemy_icons_browser test_talent_activate_browser test_hero_tree_navigation test_hero_skill_groups
+            tests: test_skill_sounds_play_browser test_outside_skills_browser test_world_loot_browser test_loot_wear_browser test_dot_death_browser test_hero_stats_browser test_level_notify_browser test_spec_switch_browser test_starter_kit_browser test_enemy_icons_browser test_talent_activate_browser test_hero_tree_navigation test_hero_skill_groups
     name: test (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4

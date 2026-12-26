@@ -48,6 +48,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-card:is([aria-pressed="true"], [aria-checked="true"], [aria-current], .sel, .az-spec-picked, .az-book-new) { border-image: var(--ui-select) 18 / 6px; background: linear-gradient(#493810, #271c0a); }
 .ui-card:disabled { cursor: default; opacity: .6; }
 /* .ui-title — табличка с названием на верхней рамке окна; .ui-line — узор между частями окна; .ui-slot — ячейка вещи (.empty — пустая);
+   .ui-item-act — строка с кнопкой справа, на всю ширину списка;
    .ui-item-row — вещь строкой: ячейка и имя на плашке (.ui-name; со свойствами — в small, .g хорошо, .r плохо, .n примечание); .ui-item — такая же строка, тап раскрывает свойства; .ui-items — список таких строк. */
 .ui-win > .ui-title { position: absolute; z-index: 2; left: 50%; top: -28px; transform: translateX(-50%); min-width: 150px; height: 40px; margin: 0; padding: 0 6px; border: solid transparent; border-width: 0 12px; border-image: var(--ui-plate) 0 42 fill / 0 14px / 0 stretch; font-size: 20px; line-height: 41px; text-align: center; white-space: nowrap; }
 .ui-line { height: 18px; margin: 12px 0 4px; background: var(--ui-line) 50% / 209px 18px no-repeat; }
@@ -62,6 +63,8 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); ou
 .ui-name { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; border: 5px solid transparent; border-image: var(--ui-item-name) 21 fill / 7px / 0 stretch; padding: 1px 3px 2px; font: 400 13px/1.3 var(--ui-text); text-align: left; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 10; }
 .ui-name > b { font-size: 13.5px; line-height: 1.12; } .ui-name > small { font-size: 13px; color: #e8dcc4; } .ui-name > .n { opacity: .8; } .ui-name > .r { color: #ff8b7a; } .ui-name > .g { color: #6dff7a; }
 .ui-name:has(> small) { display: block; padding: 3px 5px 4px; } .ui-name:has(> small) > b { display: block; margin-bottom: 1px; font-size: 15px; } .ui-name > small:is(.g, .r, .n) { display: block; } .ui-name > small + small:not(.g, .r, .n)::before { content: ' · '; }
+.ui-item > button.ui-item-row { flex: 1 1 0; box-sizing: border-box; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.ui-item-act { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; } .ui-item-act > .btn { flex: none; min-width: 84px; }
 .ui-item > p { margin: 3px 0 4px 2px; font-size: 13px; line-height: 1.35; } .ui-item[open] { grid-column: 1 / -1; }
 /* .ui-quest — окно задания 1.12: книга в круге, название на табличке (h3), строка под ней (.q-sub), пергамент (.q-body), кнопки на нижней полосе (.row). */
 .ui-quest { border: solid transparent; border-width: 89px 12px 10px 24px; border-image: var(--ui-quest) 246 120 270 234 fill / 89px 43px 98px 85px / 0 stretch; background: none; color: #24160a; font: 400 16px/1.35 var(--ui-text); }
@@ -392,7 +395,7 @@ body.navon .bnav { padding-right: 60px; padding-left: 60px; }
 .mapw { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (max-width: 720px) { .mapw { grid-template-columns: 1fr; } }
 .map { position: relative; aspect-ratio: var(--map-ratio, 3 / 2); width: 100%; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; background: #6f9a4e center / cover no-repeat; } /* zone art: src/assets/<zone>.png via src/core/world-maps.js (2026-12-11) */
-.map-sc { position: absolute; inset: 0; overflow: hidden; } /* zoom (2026-12-11): #map is the layer inside, --mz times the frame */
+.map-sc { position: absolute; inset: 0; overflow: hidden; isolation: isolate; /* метки карты — под журналом и кнопками */ } /* zoom (2026-12-11): #map is the layer inside, --mz times the frame */
 .map.zoomed .map-sc { overflow: auto; overscroll-behavior: contain; scrollbar-width: none; cursor: grab; }
 .map-sc::-webkit-scrollbar { display: none; }
 .map-ly { position: relative; width: calc(var(--mz, 1) * 100%); aspect-ratio: var(--map-ratio, 3 / 2); background: center / 100% 100% no-repeat; }
@@ -553,8 +556,9 @@ html:has(body.navon) { overscroll-behavior: none; }
   @keyframes tvhl { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 3px var(--gold), 0 0 16px var(--gold); } }
   .tv-tg { position: absolute; top: -8px; right: 6px; background: var(--gold); color: var(--on-gold); font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 9px; }
   .gtoast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); transform: translate(-50%, -160%); z-index: 300; max-width: min(92vw, 420px); padding: 8px 14px; font-size: 14px; text-align: center; opacity: 0; transition: transform .35s cubic-bezier(.2, 1.2, .4, 1), opacity .25s; pointer-events: none; }
-  .gtoast:has(.ui-items) { width: min(92vw, 300px); } .gtoast .ui-items { grid-template-columns: 1fr; }
-  .gtoast.on { transform: translate(-50%, 0); opacity: 1; }
+  .gtoast:has(.ui-items) { width: min(92vw, 360px); } .gtoast .ui-items { grid-template-columns: 1fr; } .gtoast .az-loot-receipt :is(h3, p) { margin: 5px 0; }
+  .gtoast.on { transform: translate(-50%, 0); opacity: 1; } .gtoast.acts.on { pointer-events: auto; }
+  .gtoast-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; } .gtoast-acts .btn { min-height: 44px; } .gtoast-acts:empty { display: none; } .gtoast.acts:not(:has(.ui-items)) { width: max-content; } @media (max-width: 440px) { .gtoast.acts { padding-inline: 8px; } .gtoast-acts .btn { padding-inline: 8px; font-size: 14px; } }
   .qn.ready .mk { position: relative; }
   .qn.ready .mk::after { content: ""; position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: #ffd75e; border: 2px solid #2b2216; animation: tvdot 1.6s ease-in-out infinite; }
   @keyframes tvdot { 50% { transform: scale(1.35); } }
@@ -575,6 +579,9 @@ body.navon .w-head { padding-right: 50px; }
 }
 #prep .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 #prep .slot { font: inherit; min-height: 66px; padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; position: relative; min-width: 0; }
+#prep .slot-cell { position: relative; display: grid; min-width: 0; }
+#prep .slot-cell > .slot { margin: 0; }
+#prep .slot-cell > .ui-close { top: -7px; right: -3px; width: 32px; height: 32px; background-position: 5px 1px; background-size: 32px; } /* видно около 17 px в углу, касание — 32 */
 #prep .slot .aur { position: absolute; right: 3px; top: 3px; font-size: 12px; line-height: 1; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { #prep .slot .aur { animation: none; } }
 .holdring { position: fixed; width: 80px; height: 80px; margin: -40px 0 0 -40px; pointer-events: none; z-index: 300; opacity: 0; }
@@ -649,7 +656,7 @@ body.navon #w-hero:not([hidden]) { flex: 1 1 auto; min-height: 0; overflow-y: au
 .jq .lv { margin-left: auto; }
 .jl { position: relative; max-height: clamp(140px, calc(100dvh - 202px - 1.25 * (100vw - 24px)), 264px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
 .jgh { position: sticky; top: 0; z-index: 1; background: var(--panel); color: var(--gold); font-weight: 700; font-size: 12.5px; padding: 4px 2px 2px; border-top: 1px solid var(--line); }
-.jq .gm { font-size: 12px; margin-left: 4px; } 
+.jq .gm { font-size: 12px; margin-left: 4px; } .jq small { display: block; color: var(--muted); font-size: 12px; }
 .qsheet { position: fixed; inset: 0; z-index: 90; background: #0008; display: flex; align-items: flex-end; } .qsheet[hidden] { display: none; }
 .qs-in { position: relative; width: 100%; max-height: 80dvh; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
 
@@ -659,6 +666,8 @@ body.qlock { overflow: hidden; } .journal .msg:empty { display: none; }
 .jq .st { color: #d9780a; }
 .xpbar { flex: 1 1 100%; height: 20px; margin: 6px 4px 3px; }
 .xpbar i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #94008c; background-blend-mode: multiply; } /* цвет опыта 1.12 */
+/* Отдых (script-06/188): отдохнувший — синяя полоса 1.12, бледная — запас, метка — его конец */
+.xpbar.rested i { background-color: #0063e0; } .xpbar em { position: absolute; top: 0; bottom: 0; background: #0063e059; } .xpbar em.mark { box-shadow: inset -3px 0 var(--gold); } .xpbar[data-xpbar] { cursor: pointer; }
 /* Здоровье, мана и еда вне боя (script-06/186) */
 .vit { display: block; } .vit:empty { display: none; }
 .vit-bar { display: block; flex: 1 1 78px; min-width: 0; height: 18px; } .vit-bar > i { position: absolute; inset: 0 auto 0 0; background: var(--az-sb) 0 0/100% 100%, #00a000; background-blend-mode: multiply; }

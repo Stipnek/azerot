@@ -17,7 +17,7 @@ c=fixture();c.env.fail=true;r=call(c,'buyVendorStones(h,10)');assert.equal(r.ok,
 assert.equal(call(c,'buyVendorStones(h,1)').ok,false);assert.equal(call(c,'buyVendorItem(h,847)').ok,false);c.h.items[847]=2;assert.equal(call(c,'sellInventoryItem(h,847)'),false);
 assert.equal(call(c,'retryVendorSave()'),false);assert.equal(c.h.money,9000);assert.equal(c.h.tav.st,15);c.env.fail=false;assert.equal(call(c,'retryVendorSave()'),true);assert.equal(c.vendorSavePending,false);assert.equal(c.h.money,9000);assert.equal(c.h.tav.st,15);assert.equal(call(c,'sellInventoryItem(h,847)'),true);assert.equal(c.h.items[847],1);
 c=fixture();c.save=()=>{throw Error('storage');};assert.equal(call(c,'buyVendorItem(h,847)').saved,false);assert.equal(c.vendorSavePending,true);
-assert.ok(source.includes("['equipment','Товары'],['stones','Камни призыва'],['sale','Продажа']"));assert.ok(source.includes('vendorSavePending=!saved'));
+assert.ok(source.includes("['equipment','Товары'],['stones','Камни призыва'],['sale','Продажа'],['buyback','Выкуп']"));assert.ok(source.includes('vendorSavePending=!saved'));
 // LOOT-04: the shop shows a class only what it wears: two best pieces of every kind for the level, then the next ones it has not grown to.
 { const f=fixture(1e6);f.hLevel=()=>f.h.level;const show=(cls,level)=>{f.h.cls=cls;f.h.level=level;return JSON.parse(call(f,'JSON.stringify(vendorGoods(h).map(i=>[i.id,i.slot,i.requiredLevel||1,i.armorType||i.weaponType]))'));};
   const kinds=(rows,l)=>{const n={};for(const r of rows)if(r[2]<=l)n[r[1]+r[3]]=(n[r[1]+r[3]]||0)+1;return n;};
