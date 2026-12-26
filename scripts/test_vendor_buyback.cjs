@@ -8,19 +8,38 @@ function fixture(items={},more={},spec){const h={cls:'warrior',level:20,money:10
   Object.defineProperty(c.S,'money',{get:()=>h.money,set:n=>{h.money=n;}});heroPreview(B,c,spec);vm.createContext(c);vm.runInContext(code,c);c.run=x=>vm.runInContext(x,c);return c;}
 const plain=x=>JSON.parse(JSON.stringify(x));
 
-/* junk: grey with a price; worn copies, things in the slots, raw materials and quest things stay */
-const grey=Object.values(data.items).filter(i=>i.color==='#9d9d9d'&&i.price>0),misc=grey.filter(i=>i.kind==='misc');
-const raw={2589:'Льняная ткань',2770:'Медная руда',2592:'Шерсть'};
-for(const id in raw)assert.ok(data.items[id]&&data.items[id].color==='#ffffff','white raw material: '+raw[id]);
-let c=fixture({1433:3,2589:20,2770:5,2592:7,2954:1,'quest:ef_bundle:wood':4,[misc[0].id]:6,[misc[1].id]:2},{gear:{chest:1433},slots:[misc[1].id,0,0,0],meals:[0,0]});
-assert.deepEqual(plain(c.run('junkItems(h).map(j=>[j.item.id,j.count])')).sort((a,b)=>a[0]-b[0]),[[1433,2],[misc[0].id,6]].sort((a,b)=>a[0]-b[0]));
-const paid=14*2+misc[0].price*6;
-assert.deepEqual(plain(c.run('sellJunk(h)')),{count:8,price:paid});assert.equal(c.h.money,1000+paid);
-assert.deepEqual(c.h.items,{1433:1,2589:20,2770:5,2592:7,2954:1,'quest:ef_bundle:wood':4,[misc[1].id]:2});
+/* junk: grey with a price, recipes and raw materials (owner 2026-12-26, no professions yet); worn copies, things in the slots and quest things stay */
+const grey=Object.values(data.items).filter(i=>i.color==='#9d9d9d'&&i.price>0),misc=grey.filter(i=>i.kind==='misc'&&!i.craft);
+const raw={2589:'Linen Cloth',2770:'Copper Ore',2592:'Wool Cloth'};
+for(const id in raw)assert.ok(data.items[id].englishName===raw[id]&&data.items[id].color==='#ffffff'&&data.items[id].craft,'raw material: '+raw[id]);
+let c=fixture({1433:3,2589:20,2770:5,2592:7,2954:1,'quest:ef_bundle:wood':4,[misc[0].id]:6,[misc[1].id]:2},{gear:{chest:1433},slots:[misc[1].id,2770,0,0],meals:[0,0]});
+const byId=l=>l.sort((a,b)=>a[0]-b[0]),sold0=[[1433,2],[misc[0].id,6],[2589,20],[2592,7]];
+assert.deepEqual(byId(plain(c.run('junkItems(h).map(j=>[j.item.id,j.count])'))),byId([...sold0]));
+const paid=sold0.reduce((sum,[id,n])=>sum+data.items[id].price*n,0);
+assert.deepEqual(plain(c.run('sellJunk(h)')),{count:35,price:paid});assert.equal(c.h.money,1000+paid);
+assert.deepEqual(c.h.items,{1433:1,2770:5,2954:1,'quest:ef_bundle:wood':4,[misc[1].id]:2});
 assert.deepEqual(plain(c.run('sellJunk(h)')),{count:0,price:0},'nothing left');
 /* and back, for the same price */
-assert.equal(c.run('buybackList(h).length'),2);while(c.run('buybackList(h).length'))assert.equal(c.run('buyBackItem(h,buybackList(h)[0])'),true);
-assert.equal(c.h.money,1000);assert.equal(c.h.items[1433],3);assert.equal(c.h.items[misc[0].id],6);
+assert.equal(c.run('buybackList(h).length'),4);while(c.run('buybackList(h).length'))assert.equal(c.run('buyBackItem(h,buybackList(h)[0])'),true);
+assert.equal(c.h.money,1000);assert.equal(c.h.items[1433],3);assert.equal(c.h.items[2589],20);assert.equal(c.h.items[misc[0].id],6);
+
+/* which things are recipes and raw materials: the class of item_template 1.12, not the name; what is used, eaten, drunk or worn is neither */
+{ const classes=require('./data/classic-item-classes.json').classes,cls={};for(const k in classes)for(const id of classes[k])cls[id]=+k.split(':')[0];
+  const items=Object.values(data.items),used=i=>(i.effects||[]).some(e=>e.kind==='use');
+  for(const i of items)assert.equal(!!i.craft,i.kind!=='gear'&&(cls[i.id]===9||!!cls[i.id]&&!used(i)),i.englishName);
+  assert.deepEqual([...new Set(items.filter(i=>i.craft).map(i=>i.kind))].sort(),['misc','recipe']);assert.ok(items.filter(i=>i.kind==='recipe').every(i=>i.craft&&i.price>0),'every recipe');
+  assert.equal(items.some(i=>i.craft&&i.consumable),false);
+  const all=fixture(Object.fromEntries(items.filter(i=>i.kind!=='gear').map(i=>[i.id,1])),{q:Object.fromEntries(Object.keys(data.quests).map(k=>[k,3]))});
+  const gone=new Set(plain(all.run('junkItems(h).map(j=>j.item.id)')));
+  for(const i of items.filter(i=>i.kind!=='gear'))assert.equal(gone.has(i.id),i.price>0&&(i.color==='#9d9d9d'||!!i.craft),i.englishName);
+  for(const id of [2863,4405,2725,4632,1127])assert.ok(data.items[id]&&!gone.has(id),data.items[id].englishName+' stays'); }
+/* a raw material a quest asks for in Classic (quest_template ReqItemId): stays until every such quest is turned in */
+{ const numbers=require('./data/classic-quest-numbers.json').quests,boar=769;assert.deepEqual([...data.items[boar].quests].sort(),['dun_jetsteam','pie']);
+  for(const i of Object.values(data.items))for(const k of i.quests||[])assert.ok(i.craft&&data.quests[k],i.englishName);
+  for(const [id,k] of [[723,'wf_pie'],[732,'wf_stew2'],[3712,'hb_turtle']])assert.deepEqual(data.items[id].quests,[k]);
+  assert.ok(numbers[22].needs.some(n=>n.item===723));
+  const left=q=>fixture({[boar]:4},{q}).run('junkItems(h).length');
+  assert.deepEqual([undefined,{},{pie:1},{pie:2,dun_jetsteam:3},{pie:3},{pie:3,dun_jetsteam:3}].map(left),[0,0,0,0,0,1],'not taken, taken, done, one of two turned in, both'); }
 
 /* grey gear better than the worn stays (owner 2026-12-26), and what only the player can weigh: by the forecast of the fight for his class; as many as there are cells; by hand it sells */
 { const add=[[90001,{slot:'mainhand',weaponType:'axe',hand:'Одноручное',dmg:[10,20],speed:2}],[90002,{slot:'mainhand',weaponType:'axe',hand:'Одноручное',dmg:[2,4],speed:2}],[90003,{slot:'chest',armorType:'cloth',armorFlat:50}],

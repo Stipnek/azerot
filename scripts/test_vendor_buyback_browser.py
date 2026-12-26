@@ -69,7 +69,7 @@ def run(browser, name, viewport, phone):
     pg.route('https://**/*', lambda r: r.abort())
     pg.goto(URL, wait_until='domcontentloaded', timeout=90000)
     pg.wait_for_function('!!window.Battle')
-    items = {'5194': 1, '1819': 1, '1433': 3, '2589': 20, '1537': 1, '804': 1, **{i: 2 for i in JUNK}}
+    items = {'5194': 1, '1819': 1, '1433': 3, '2589': 20, '728': 1, '723': 3, '1537': 1, '804': 1, **{i: 2 for i in JUNK}}
     pg.evaluate("""({key, items}) => { const h = {id: 'buyback', name: 'Проверка', race: 'human', cls: 'warrior', level: 19, xpCurve: 2, hxp: {me: Battle.xpAt(19)}, party: ['me'], specs: {me: 'arms'},
         talentsV: 2, items, gear: {mainhand: 5194, chest: 1433}, money: 1000, q: {}, zone: 'elwynn', at: 'goldshire', intro: {elwynn: 1}, starterKit: 1, starterMeals: 1, onboarding: false, tav: {st: 3, coll: {}}};
         localStorage.setItem(key, JSON.stringify({chars: [h], cur: h.id, sound: false, compAll: false, hardcoreTold: true})); }""", {'key': KEY, 'items': items})
@@ -118,10 +118,10 @@ def run(browser, name, viewport, phone):
     button.click()
     expect(pg.locator('.az-mf-status')).to_contain_text('Хлам продан')
     assert pg.evaluate(BOX, '.az-mf-status')[0][5], 'the message fits'
-    sold = {'1819': 1, '1433': 2, **{i: 2 for i in JUNK}}  # the grey pick too; the worn vest stays
+    sold = {'1819': 1, '1433': 2, '2589': 20, '728': 1, **{i: 2 for i in JUNK}}  # the grey pick, the linen and the recipe too; the worn vest and the livers of a quest not done stay
     paid = sum(n * ITEMS[i]['price'] for i, n in sold.items())
     h = hero(pg)
-    assert h['money'] == money + paid and h['items'] == {'5194': 1, '1433': 1, '2589': 20}, (h['money'], money + paid, h['items'])
+    assert h['money'] == money + paid and h['items'] == {'5194': 1, '1433': 1, '723': 3}, (h['money'], money + paid, h['items'])
     assert not button.count(), 'no junk, no button'
     pg.screenshot(path=str(OUT / f'{name}-sold.png'))
 

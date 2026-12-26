@@ -314,12 +314,13 @@
     return gearBetterKeys(hero, item).filter(function (key) { return key === 'offhand' ? !(gearItemIn(hero, 'mainhand') || {}).twoHand : !(key === 'mainhand' && item.twoHand && gearItemIn(hero, 'offhand')); })
       .map(function (key) { return [key, worth(key)]; }).sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0; }).map(function (x) { return x[0]; })[0] || null;
   }
-  /* Хлам — серые вещи (качество 0 Classic) с ценой. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), спорное — тоже, столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются;
-     сырьё — ткань, руда, кожа — в Classic белое и сюда не попадает. */
+  /* Хлам — серые вещи (качество 0 Classic) с ценой, а пока профессий нет, и рецепты с сырьём (craft: класс вещи Classic 9, 5 и 7, scripts/build_item_classes.py;
+     владелец 2026-12-26); сырьё, которое в Classic просит ещё не сданное задание игры (quests), остаётся. Серое снаряжение лучше надетого остаётся (владелец 2026-12-26), спорное — тоже, столько штук, сколько ячеек. Надетое (bagItemCount), вещи заданий (их нет в gearItems) и стоящее в ячейках остаются. */
   const JUNK_COLOR = '#9d9d9d';
+  function craftJunk(hero, item) { return !!item.craft && (item.quests || []).every(function (k) { return !!hero.q && hero.q[k] === 3; }); }
   function junkItems(hero) {
     const kept = [].concat(hero.slots || [], hero.meals || []);
-    return gearItems.filter(function (i) { return i.color === JUNK_COLOR && i.price > 0 && !i.questItem && kept.indexOf(i.id) === -1 && bagItemCount(hero, i) > 0; })
+    return gearItems.filter(function (i) { return (i.color === JUNK_COLOR || craftJunk(hero, i)) && i.price > 0 && !i.questItem && kept.indexOf(i.id) === -1 && bagItemCount(hero, i) > 0; })
       .map(function (i) { const count = bagItemCount(hero, i) - gearBetterKeys(hero, i, true).length; return { item: i, count: count, price: i.price * count }; }).filter(function (j) { return j.count > 0; });
   }
   /* Дешёвое продаётся первым: если видов хлама больше 12, в выкупе остаётся самое дорогое. */
