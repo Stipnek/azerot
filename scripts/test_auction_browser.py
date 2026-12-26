@@ -176,6 +176,12 @@ def trade(browser):
     pay = int(pg.locator('[data-auction-act="sell"]').get_attribute('data-sum'))
     expect(pg.locator('.auction-info')).to_contain_text('Залог')
     purse = hero(pg)['money']
+    pg.locator('[data-auction-ask="2"]').click()
+    assert int(pg.locator('[data-auction-act="sell"]').get_attribute('data-sum')) > pay
+    pg.locator('[data-auction-ask="0"]').click()
+    assert int(pg.locator('[data-auction-act="sell"]').get_attribute('data-sum')) < pay
+    pg.locator('[data-auction-ask="1"]').click()
+    expect(pg.locator('[data-auction-ask="1"]')).to_have_attribute('aria-pressed', 'true')
     pg.locator('[data-auction-act="sell"]').click()
     expect(pg.locator('[data-auction-tab="sell"]')).to_have_text('Продать · 1')
     h = hero(pg)

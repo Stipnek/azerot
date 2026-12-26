@@ -11,7 +11,7 @@ function hero(level, money, seed = 1) {
   h.pass = now => { const news = A.pass(h.a, now, h.shop); news.forEach(e => { h.money += e.money; if (e.kind === 'won' || e.kind === 'back') h.add(e.id, e.n); }); h.news.push(...news); return news; };
   h.bid = no => { const c = A.bid(h.a, no, h.money); h.money -= c; return c; };
   h.buy = no => { const g = A.buy(h.a, no, h.money); if (g) { h.money -= g.cost; h.add(g.id, g.n); } return g; };
-  h.sell = (id, k) => { h.bag[id] -= k; h.money -= A.deposit(S.find(id), k); return A.sell(h.a, id, k, h.shop); };
+  h.sell = (id, k) => { h.bag[id] -= k; h.money -= A.deposit(S.find(id), k); return A.sell(h.a, id, k, h.shop, 1); };
   return h;
 }
 
@@ -28,9 +28,9 @@ ok('the list is what the generator writes: no quest reward, nothing with a profe
 ok('prices: five, ten and twenty times the merchant, the first bid 60%, the hero gets a half less 5%', () => {
   const at = (color, price) => A.buyPrice({ color, price }, 1);
   assert.deepEqual([at('#1eff00', 1000), at('#0070dd', 1000), at('#a335ee', 1000), at('#ffffff', 1000)], [5000, 10000, 20000, 5000]);
-  assert.equal(A.buyPrice(items[1455], 1), 14700); assert.equal(A.pay(items[1455], 1), Math.floor(14700 * .5 * .95));
+  assert.equal(A.buyPrice(items[1455], 1), 14700); assert.equal(A.pay(items[1455], 1, 1), Math.floor(14700 * .5 * .95));
   assert.equal(A.buyPrice(items[858], 5), 630); assert.equal(at('#1eff00', 14), 70);
-  for (const id of B.auctionGoods.gear) { const i = items[id], b = A.buyPrice(i, 1), x = { 2: 5, 3: 10, 4: 20 }[A.quality(i)] * i.price; assert.ok(Math.abs(b / x - 1) <= .05, i.name + ' ' + b + ' ' + x); assert.ok(A.pay(i, 1) > i.price, 'more than the merchant pays'); }
+  for (const id of B.auctionGoods.gear) { const i = items[id], b = A.buyPrice(i, 1), x = { 2: 5, 3: 10, 4: 20 }[A.quality(i)] * i.price; assert.ok(Math.abs(b / x - 1) <= .05, i.name + ' ' + b + ' ' + x); assert.ok(A.pay(i, 1, 0) > i.price, 'more than the merchant pays'); }
 });
 ok('thousands of lots: 85, 14 and 1 per cent, the levels, 20-30 at once, one to twelve hours', () => {
   for (const level of [1, 16, 40, 60]) {
@@ -75,9 +75,11 @@ ok('rivals: the lower the bid and the better the item, the sooner; a lost bid co
   assert.ok(low > high * 2 && b > low * 1.5 && p > b, [low, high, b, p].join());
 });
 ok('the own item: sold for its price or given back in eight hours; blue sells better than green', () => {
-  const shop = S.at(20), blue = B.auctionGoods.gear.find(id => A.quality(items[id]) === 3), share = id => { let sold = 0; for (let k = 0; k < 600; k++) { const s = { seed: k, tick: 1000, no: 0, lots: [], sales: [], log: [] }, l = A.sell(s, id, 1, shop); assert.equal(l.pay, A.pay(items[id], 1));
+  const shop = S.at(20), blue = B.auctionGoods.gear.find(id => A.quality(items[id]) === 3), share = (id, ask = 1) => { let sold = 0; for (let k = 0; k < 600; k++) { const s = { seed: k, tick: 1000, no: 0, lots: [], sales: [], log: [] }, l = A.sell(s, id, 1, shop, ask); assert.equal(l.pay, A.pay(items[id], 1, ask));
     const news = A.pass(s, 1096 * A.STEP, shop); assert.equal(news.length, 1); assert.equal(s.sales.length, 0); if (news[0].kind === 'sold') { sold++; assert.equal(news[0].money, l.pay + l.dep); } else { assert.equal(news[0].kind, 'back'); assert.equal(news[0].money, 0); } } return sold / 600; };
-  const g = share(1455), b = share(blue); console.log('  sold in eight hours: green', g, 'blue', b); assert.ok(g > .62 && g < .76 && b > .79 && b < .92);
+  const g = share(1455), b = share(blue); const low = share(1455, 0), high = share(1455, 2); console.log('  a cheaper green', low, 'a dearer one', high); assert.ok(low > .88 && low < .96 && high > .27 && high < .39);
+  assert.ok(A.pay(items[1455], 1, 0) < A.pay(items[1455], 1, 1) && A.pay(items[1455], 1, 1) < A.pay(items[1455], 1, 2) && A.pay(items[1455], 1, 2) < A.buyPrice(items[1455], 1) * .7);
+  console.log('  sold in eight hours: green', g, 'blue', b); assert.ok(g > .62 && g < .76 && b > .79 && b < .92);
   const dep = Math.floor(items[1455].price * .2); assert.equal(A.deposit(items[1455], 1), dep); assert.equal(A.deposit({ price: 7 }, 1), 1); // Classic: 5% of the merchant's price for every two hours, eight hours here
   const h = hero(20, 5000); h.add(1455, 1); const l = h.sell(1455, 1); assert.equal(l.dep, dep); assert.equal(h.money, 5000 - dep, 'the deposit is lost when the piece is taken back'); assert.equal(h.bag[1455], 0); assert.equal(A.withdraw(h.a, l.no).id, 1455); assert.equal(A.withdraw(h.a, l.no), null, 'once');
 });
@@ -116,7 +118,7 @@ ok('the clock turned back: nothing is given, what goes on keeps its time', () =>
 });
 ok('a broken field', () => {
   for (const bad of [undefined, null, 5, 'x', [], {}, { seed: 1 }, { seed: -1, tick: 5 }, { seed: 1, tick: NaN }, { seed: 1.5, tick: 5 }]) assert.equal(A.clean(bad, known), undefined);
-  const lot = { no: 3, id: 1455, n: 1, first: 60, buy: 100, bid: 0, who: 0, end: 50 }, sale = { no: 4, id: 1455, n: 1, pay: 9, dep: 2, end: 60 };
+  const lot = { no: 3, id: 1455, n: 1, first: 60, buy: 100, bid: 0, who: 0, end: 50 }, sale = { no: 4, id: 1455, n: 1, pay: 9, dep: 2, ask: 2, end: 60 };
   const c = A.clean({ seed: 1, tick: 40, no: 1, extra: 1, log: [{ kind: 'gift', id: 1455, n: 1, money: 5 }, { kind: 'sold', id: 1455, n: 1, money: 5, x: 1 }], sales: [sale, { ...sale, no: 5, pay: -5 }, { ...sale, no: 6, end: 9999 }],
     lots: [lot, lot, { ...lot, no: 7, id: 1 }, { ...lot, no: 8, bid: 200, who: 2 }, { ...lot, no: 9, who: 2 }, { ...lot, no: 10, bid: 70 }, { ...lot, no: 11, n: 0 }, { ...lot, no: 12, end: 1e9 }, { ...lot, no: 13, who: 7, bid: 70 }, null, 'x'] }, known);
   assert.deepEqual(plain(c), { seed: 1, tick: 40, no: 4, lots: [lot], sales: [sale], log: [{ kind: 'sold', id: 1455, n: 1, money: 5 }] });

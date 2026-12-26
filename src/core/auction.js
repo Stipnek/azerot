@@ -5,7 +5,7 @@
      Время идёт тиками по STEP мс и досчитывается, когда спросят (pass), и за время закрытой игры. state — поле героя auction:
        { seed, tick — досчитанный тик, no — последний номер, lots, sales, log }
        lots:  { no, id, n — штук, first — первая ставка, buy — выкуп, bid — ставка сейчас (0 — нет), who — 0 никто, 1 соперник, 2 герой, was — героя перебили, end — тик }
-       sales: { no, id, n, pay — получит герой, dep — залог, end }
+       sales: { no, id, n, pay — получит герой, dep — залог, ask — цена: 0 дешевле, 1 обычная, 2 дороже, end }
        log:   { kind, id, n, money } — последние итоги, новые первыми: won, sold, back
      Деньги ставки у аукциона с той минуты, как она сделана; pass и действия только говорят, сколько вернуть, — кошелёк и сумка у игры.
      shop — что даёт игра: { pool, item(id) → запись вещи (price, color, stack), suffix(id, r) → id со случайным свойством }. */
@@ -17,13 +17,14 @@
   const QUALITY = { '#1eff00': 2, '#0070dd': 3, '#a335ee': 4 };
   const TIMES = { 2: 5, 3: 10, 4: 20 }, FIRST = 0.6, HALF = 0.5, CUT = 0.05, RAISE = 0.05, DEPOSIT = 0.05; /* CUT, RAISE и DEPOSIT — Classic: дом Альянса берёт 5%, шаг 5%, залог 5% цены торговца за каждые 2 часа */
   const BIDS = { 2: 0.014, 3: 0.03, 4: 0.05 }, BUYS = { 2: 0.0015, 3: 0.003, 4: 0.004 }, SOLD = { 2: 0.012, 3: 0.02, 4: 0.03 }; /* за тик: соперник перебьёт первую ставку, выкупит, купит вещь героя (за 8 часов — 69, 86 и 95%) */
+  const ASK = [[0.75, 2.2], [1, 1], [1.4, 0.35]]; /* наше: цена героя и во сколько раз чаще её берут */
   const TIME = [0.5, 2, 8], LOG = 8;
   function quality(item) { return QUALITY[item.color] || 2; } /* белые зелья и свитки — по цене зелёных */
   function whole(n) { return Number.isSafeInteger(n) && n >= 0; }
   /* Цена без мелочи: до серебра — как есть, до десяти — десятками меди, дальше — целое серебро. */
   function tidy(c) { const to = c < 100 ? 1 : c < 1000 ? 10 : 100; return Math.max(1, Math.round(c / to) * to); }
   function buyPrice(item, n) { return tidy(item.price * n * TIMES[quality(item)]); }
-  function pay(item, n) { return Math.max(1, Math.floor(buyPrice(item, n) * HALF * (1 - CUT) + 1e-6)); }
+  function pay(item, n, ask) { return Math.max(1, Math.floor(buyPrice(item, n) * HALF * ASK[ask][0] * (1 - CUT) + 1e-6)); }
   /* Залог (AuctionHouseMgr::GetAuctionDeposit): вернётся, если вещь купят; не купили или снял — пропал. */
   function deposit(item, n) { return Math.floor(item.price * n * SALE / (2 * HOUR) * DEPOSIT + 1e-6); }
   /* Следующая ставка; дошла до выкупа — ставить нечего, только выкупить. */
@@ -64,7 +65,7 @@
       return !gone && to < l.buy;
     });
     s.sales = s.sales.filter(function (l) {
-      if (t < l.end && roll(s.seed + ' продажа ' + l.no, t) >= SOLD[quality(shop.item(l.id))]) return true;
+      if (t < l.end && roll(s.seed + ' продажа ' + l.no, t) >= SOLD[quality(shop.item(l.id))] * ASK[l.ask][1]) return true;
       if (t < l.end) tell('sold', l, l.pay + l.dep); else tell('back', l, 0);
       return false;
     });
@@ -94,7 +95,7 @@
     const live = function (l, most) { const good = whole(l.no) && l.no > 0 && !seen[l.no] && whole(l.end) && l.end <= raw.tick + most; if (good) seen[l.no] = true; return good; };
     const lots = list(raw.lots, function (l) { return whole(l.first) && l.first > 0 && whole(l.buy) && l.buy >= l.first && whole(l.bid) && l.bid <= l.buy && [0, 1, 2].indexOf(l.who) !== -1 && !l.who === !l.bid && live(l, LIFE[1]); })
       .map(function (l) { return Object.assign({ no: l.no, id: l.id, n: l.n, first: l.first, buy: l.buy, bid: l.bid, who: l.who, end: l.end }, l.was ? { was: 1 } : {}); });
-    const sales = list(raw.sales, function (l) { return whole(l.pay) && l.pay > 0 && live(l, SALE); }).map(function (l) { return { no: l.no, id: l.id, n: l.n, pay: l.pay, dep: whole(l.dep) ? l.dep : 0, end: l.end }; });
+    const sales = list(raw.sales, function (l) { return whole(l.pay) && l.pay > 0 && live(l, SALE); }).map(function (l) { return { no: l.no, id: l.id, n: l.n, pay: l.pay, dep: whole(l.dep) ? l.dep : 0, ask: ASK[l.ask] ? l.ask : 1, end: l.end }; });
     const log = list(raw.log, function (l) { return ['won', 'sold', 'back'].indexOf(l.kind) !== -1 && whole(l.money); }).slice(0, LOG).map(function (l) { return { kind: l.kind, id: l.id, n: l.n, money: l.money }; });
     return { seed: raw.seed, tick: raw.tick, no: Object.keys(seen).reduce(function (a, n) { return Math.max(a, +n); }, whole(raw.no) ? raw.no : 0), lots: lots, sales: sales, log: log };
   }
@@ -113,7 +114,7 @@
     s.lots = s.lots.filter(function (x) { return x !== l; }); return { cost: cost, id: l.id, n: l.n };
   }
   /* Выставить вещь героя: из сумки её убирает и залог берёт игра. */
-  function sell(s, id, n, shop) { const l = { no: ++s.no, id: id, n: n, pay: pay(shop.item(id), n), dep: deposit(shop.item(id), n), end: s.tick + SALE }; s.sales.push(l); return l; }
+  function sell(s, id, n, shop, ask) { const l = { no: ++s.no, id: id, n: n, pay: pay(shop.item(id), n, ask), ask: ask, dep: deposit(shop.item(id), n), end: s.tick + SALE }; s.sales.push(l); return l; }
   /* Снять с торгов: вещь обратно или null, если её уже купили. */
   function withdraw(s, no) { const l = s.sales.find(function (x) { return x.no === no; }); if (!l) return null; s.sales = s.sales.filter(function (x) { return x !== l; }); return l; }
   return Object.freeze({ STEP: STEP, quality: quality, buyPrice: buyPrice, pay: pay, deposit: deposit, next: next, buyCost: buyCost, time: time, pool: pool, start: start, pass: pass, clean: clean, held: held, bid: bid, buy: buy, sell: sell, withdraw: withdraw });
