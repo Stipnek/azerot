@@ -98,11 +98,13 @@ with sync_playwright() as p:
         enter(hero(meals=[0, 0], party=['me', 'g4']), {'me': {'hp': 0.2, 'mana': 1}}); pg.wait_for_timeout(1500); assert toast.count() == 0, 'the mage of the party feeds everybody'
         enter(hero(meals=[BREAD, 0], q={'gold_dust': 1}), {'me': {'hp': 0.2, 'mana': 1}}, FAST); toast.wait_for(); pick_quest(pg, 'gold_dust'); pg.locator('#q-fight').click(); pg.locator('#battle').wait_for(state='visible'); assert toast.count() == 0, 'not over a fight'
 
-        # the skip of a dungeon run is for checks only; a save that already has it can turn it off
+        # the skip of a dungeon run is switched in «Ещё» → «Тест» only, never in the window of the quest, opened «Ещё» before or not
         dungeon = dict(zone='westfall', at='moonbrook', q={'dungeon:deadmines': 1, 'db4': 3})
         enter(hero(**dungeon)); pick_quest(pg, 'dungeon:deadmines'); assert pg.locator('#q-fight').is_visible() and not pg.locator('#runopts').is_visible() and pg.locator('#qsheet #chk-test').count() == 0
-        pg.locator('#qclose').click(); tab('more'); assert pg.locator('#chk-allq').is_visible() and pg.locator('#tav-give').is_visible() and not pg.locator('[data-test-hero]').count() and not pg.locator('#chk-test').is_visible()
-        enter(hero(**dungeon), testClear=True); pick_quest(pg, 'dungeon:deadmines'); assert pg.locator('#skipbtn').is_visible(); pg.locator('#qclose').click()
+        pg.locator('#qclose').click(); tab('more'); assert pg.locator('#chk-allq').is_visible() and pg.locator('#tav-give').is_visible() and not pg.locator('[data-test-hero]').count() and pg.locator('#chk-test').is_visible() and not pg.locator('#chk-test').is_checked()
+        assert 'Автопробег подземелий (тест)' in pg.locator('label:has(#chk-test)').inner_text()
+        pg.locator('#chk-test').check(); tab('map'); pick_quest(pg, 'dungeon:deadmines'); assert pg.locator('#skipbtn').is_visible() and pg.locator('#qsheet #chk-test').count() == 0; pg.locator('#qclose').click()
+        enter(hero(**dungeon), testClear=True); pick_quest(pg, 'dungeon:deadmines'); assert pg.locator('#skipbtn').is_visible() and pg.locator('#qsheet #chk-test').count() == 0; pg.locator('#qclose').click()
         tab('more'); pg.locator('#chk-test').uncheck(); tab('map'); pick_quest(pg, 'dungeon:deadmines'); assert not pg.locator('#runopts').is_visible()
 
         # a test hero made before the buttons were taken out stays and opens
