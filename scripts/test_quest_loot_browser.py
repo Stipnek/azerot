@@ -75,6 +75,7 @@ try:
             assert all(rows.evaluate_all('(n)=>n.map(x=>{const i=x.querySelector("img.az-item-icon");return !!i&&i.src.startsWith("data:image/jpeg")&&i.naturalWidth>0;})')), 'vendored item icons'
             expect(rows.nth(0)).to_contain_text('Ваш класс не может это носить')
             expect(rows.nth(2)).to_contain_text('Двуручное · Посох')
+            expect(rows.nth(2)).to_contain_text('Урон в секунду +')  # against the starter staff in hand (playthrough 2026-12-25, bug 2)
             turn = pg.locator('#q-turn')
             expect(turn).to_be_disabled()
             pg.screenshot(path=str(OUT / (name + '-hogger-choice.png')), full_page=True)
