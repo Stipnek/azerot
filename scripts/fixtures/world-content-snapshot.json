@@ -6349,6 +6349,7 @@
    "z": "dunmorogh"
   },
   "dun_ironforge": {
+   "auctioneer": "Аукционер Щитос",
    "explore": 7,
    "label": "Стальгорн ›",
    "lx": 0,
@@ -6773,6 +6774,7 @@
    "z": "elwynn"
   },
   "ew_stormwind": {
+   "auctioneer": "Аукционер Чилтон",
    "label": "Штормград ›",
    "lx": 0,
    "ly": -5,
