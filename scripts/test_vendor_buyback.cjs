@@ -78,6 +78,6 @@ assert.ok(source.includes('loaded.forEach(function (raw, c) { sellOldBags(c, raw
 c=fixture();const diff=(a,b)=>plain(c.run('gearDiff(gearItems.find(i=>i.id==='+a+'),gearItems.find(i=>i.id==='+b+')).map(d=>[d.label,d.value,d.up])'));
 assert.deepEqual(diff(1819,5194),[['Урон в секунду','-12,9',false],['Выносливость','-8',false]],'Miner\'s pick against the Taskmaster Axe: 6.7 and 19.6');
 assert.deepEqual(diff(5194,1819)[0],['Урон в секунду','+12,9',true]);assert.equal(diff(1433,5194).some(d=>d[0]==='Урон в секунду'),false,'a vest is no weapon');
-assert.equal(source.split('gearDiff(item').length-1,5,'the function, its three windows and the junk');
+assert.equal(source.split('gearDiff(item').length-1,6,'the function, its three windows, the junk and the loot');
 assert.equal(source.split("['armorFlat','Броня'],['stamina','Выносливость'],['strength','Сила'],['agility','Ловкость'],['intellect','Интеллект']").length-1,2,'gearDiff and the receipt, no copies of the comparison');
 console.log('Merchant buyback passed: junk, twelve cells, prices, old saves with bags, quest coins, one comparison.');
