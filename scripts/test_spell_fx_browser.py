@@ -27,7 +27,7 @@ WATCH = """()=>{window.__w={plays:[],cost:[],drawn:0,ground:0,early:[],late:[],b
   setInterval(()=>{if(lit(over)>2)w.drawn++;},200)}"""
 # a real pack of five Classic enemies instead of the dummy: the polygon's start with another encounter; 20x health, so that the fight does not end before what the test waits for
 PACK = """([key,count])=>{const make=Battle.createBattle,E=Battle.ENCOUNTERS[key],five=Object.assign({},E,{enemies:E.enemies.concat(E.enemies,E.enemies).slice(0,count)});Battle.ENCOUNTERS[key]=five;
-  Battle.createBattle=o=>{const st=make.call(Battle,Object.assign({},o,{encounter:key,test:undefined}));st.heroes.concat(st.enemies).forEach(u=>{u.hp*=20;u.maxHp*=20});return st}}"""
+  Battle.createBattle=o=>{const st=make.call(Battle,Object.assign({seed:7},o,{encounter:key,test:undefined}));st.heroes.concat(st.enemies).forEach(u=>{u.hp*=20;u.maxHp*=20});return st}}"""
 def fight(pg, party, pack, level=40, count=5):
     s = PARTY[party]; coll = {'g%d' % i: {'cls': c, 'n': n, 'sp': sp, 'br': 2, 'r': 2, 'k': 1, 'race': r, 't': i} for i, (c, sp, n, r) in enumerate(s) if i}
     specs = {'me': s[0][1], s[0][0]: s[0][1], **{'g%d' % i: s[i][1] for i in range(1, len(s))}}

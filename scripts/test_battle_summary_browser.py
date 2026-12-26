@@ -25,7 +25,7 @@ hero = {'id': 'sum-1', 'name': 'Бранн', 'race': 'dwarf', 'cls': 'warrior', 
         'zone': 'elwynn', 'at': 'fedge', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 # 6 s turns (owner 2026-12-13) and no free healer heal: a level-6 party may kill Hogger before anyone needs a heal, leaving the heal tab
 # empty, and a priest who opens the fight draws Hogger and dies to one Crush — the test's Hogger has 3x health and the tank acts first
-OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(){const s=o.apply(this,arguments);if(arguments[0].preview)return s;s.enemies.forEach(e=>{e.hp=e.maxHp=e.maxHp*3;});s.heroes[0].tm=999;window.__sumSt=s;return s;};}"
+OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(){const s=o.call(this,Object.assign({seed:7},arguments[0]));if(arguments[0].preview)return s;s.enemies.forEach(e=>{e.hp=e.maxHp=e.maxHp*3;});s.heroes[0].tm=999;window.__sumSt=s;return s;};}"
 TAB = """()=>{const r=document.getElementById('result'),st=window.__sumSt,u=id=>st.heroes.concat(st.pets||[]).find(x=>x.id===id);
   const k=r.querySelector('.az-sum-tab[aria-pressed="true"]').dataset.bdtab;
   return {k,tabs:[...r.querySelectorAll('.az-sum-tab')].map(t=>[t.dataset.bdtab,!!t.querySelector('img')]),

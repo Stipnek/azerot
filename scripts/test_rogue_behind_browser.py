@@ -17,7 +17,7 @@ hero = {'id': 'rb-1', 'name': 'Тень', 'race': 'human', 'cls': 'rogue', 'leve
         'specs': {'me': 'subt', 'rogue': 'subt', 'g1': 'prot', 'g2': 'holy'}, 'items': {}, 'gear': {}, 'money': 0, 'q': {}, 'zone': 'elwynn',
         'at': 'goldshire', 'intro': {'elwynn': 1}, 'onboarding': False, 'starterKit': 1, 'tav': {'st': 0, 'coll': coll}}
 # every 20 ms: where the rogue figure and his enemy stand, by their circles
-WATCH = """()=>{window.__rb=[];window.__sl=0;window.__hit=()=>{const r=document.querySelector('.tok.hero:has(.crown)');return !!r&&!!r.dataset.behind&&(document.getElementById('fx-over').dataset.play||'').split(' ')[1]===r.dataset.id};setInterval(()=>{const r=document.querySelector('.tok.hero:has(.crown)');if(!r)return;
+WATCH = """()=>{const make=Battle.createBattle;Battle.createBattle=function(a){return make.call(this,Object.assign({seed:7},a))};/* the same fight every run */window.__rb=[];window.__sl=0;window.__hit=()=>{const r=document.querySelector('.tok.hero:has(.crown)');return !!r&&!!r.dataset.behind&&(document.getElementById('fx-over').dataset.play||'').split(' ')[1]===r.dataset.id};setInterval(()=>{const r=document.querySelector('.tok.hero:has(.crown)');if(!r)return;
   if(__hit())__sl++;const c=e=>{const b=e.querySelector('.tc').getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2,b.width]};
   const f=r.dataset.behind&&document.getElementById('t-'+r.dataset.behind);__rb.push({t:performance.now(),me:c(r),foe:f?c(f):null,hid:r.classList.contains('stealthed'),op:+getComputedStyle(r).opacity,tr:r.style.translate,top:r.getBoundingClientRect().top})},20)}"""
 def fight(pg, mode, count):

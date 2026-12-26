@@ -45,7 +45,7 @@ try:
             pg.reload(wait_until='load'); pg.locator('#pa-enter').click(); pg.locator('#sel-enter').click()
             pg.locator('#bnav [data-tab="map"]').click(); pg.locator('[data-poly]').first.click(); pg.locator('#poly-go').wait_for(timeout=20000)
             # 20x health: the party fell within seconds of the page, and an enemy with nobody left to hit has no target on its card
-            pg.evaluate("()=>{const f=Battle.createBattle;Battle.createBattle=function(){const s=f.apply(this,arguments);s.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20});return s}}")
+            pg.evaluate("()=>{const f=Battle.createBattle;Battle.createBattle=function(a){const s=f.call(this,Object.assign({seed:7},a));s.heroes.forEach(u=>{u.hp*=20;u.maxHp*=20});return s}}")
             pg.locator('[data-pmode="tank"]').click(); pg.locator('#poly-go').click(); pg.locator('[data-speed="4"]').click()
             # badges are over the main hero and his target only (owner 2026-12-25); three of them: a spell effect as well as the stance and the shout
             pg.wait_for_function("()=>document.querySelectorAll('#tokens .tok.hero').length>=5&&document.querySelector('#t-h0 .bfs').children.length>=3", timeout=60000)

@@ -14,7 +14,7 @@ URL = 'http://127.0.0.1:%d/combined.html?testspeed=256' % srv.server_port
 KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/rest'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level)+d.cur;Object.keys(h.tav.coll).forEach(k=>h.hxp[k]=Battle.xpAt(h.level));if(d.rest)h.rest={at:Date.now()-d.rest[0]*3600e3,xp:d.rest[1]};localStorage.clear();localStorage.setItem(d.k,JSON.stringify({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:true}))}"
-OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(a){const s=o.apply(this,arguments);if(a.encounter!=='test')s.enemies.forEach(e=>{e.hp=1});return s}}"
+OBS = "()=>{const o=Battle.createBattle;Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.encounter!=='test')s.enemies.forEach(e=>{e.hp=1});return s}}"
 MATE = {'g1': {'cls': 'priest', 'n': 'Тиранда', 'sp': 'holy', 'br': 2, 'r': 2, 'k': 1, 'race': 'nightelf', 't': 1}}
 FEDGE = json.loads(Path('src/generated/quest-data.json').read_text(encoding='utf-8'))['places']['fedge']['explore']
 def hero(**more):

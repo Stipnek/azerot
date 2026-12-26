@@ -16,7 +16,7 @@ KEY = 'azeroth-arms-hero-v1'
 OUT = Path('test-results/player-guidance'); OUT.mkdir(parents=True, exist_ok=True)
 SEED = "(d)=>{const h=d.h;h.hxp.me=Battle.xpAt(h.level);Object.keys(h.tav.coll).forEach(k=>h.hxp[k]=Battle.xpAt(h.level));if(d.who)h.vitals={at:Date.now(),who:d.who};localStorage.clear();localStorage.setItem(d.k,JSON.stringify(Object.assign({chars:[h],cur:h.id,hardcoreTold:true,sound:false,compAll:false,allQ:false},d.save)))}"
 # Every real fight is lost at once: the advice is read, not the balance.
-LOSE = "()=>{const o=Battle.createBattle;Battle.createBattle=function(a){const s=o.apply(this,arguments);if(a.encounter!=='test'){s.heroes.forEach(h=>{h.hp=1;h.items=[]});s.enemies.forEach(e=>{e.maxHp=e.hp=99999;e.atk=9999;e.level=Math.min(e.level,s.heroes[0].level)})}return s}}"
+LOSE = "()=>{const o=Battle.createBattle;Battle.createBattle=function(a){const s=o.call(this,Object.assign({seed:7},a));if(a.encounter!=='test'){s.heroes.forEach(h=>{h.hp=1;h.items=[]});s.enemies.forEach(e=>{e.maxHp=e.hp=99999;e.atk=9999;e.level=Math.min(e.level,s.heroes[0].level)})}return s}}"
 mate = lambda cls, sp, name: {'cls': cls, 'n': name, 'sp': sp, 'br': 0, 'r': 0, 'k': 1, 'race': 'human', 't': 1}
 MATES = {'g1': mate('priest', 'holy', 'Элен'), 'g2': mate('warrior', 'prot', 'Торбин'), 'g3': mate('paladin', 'holy', 'Утер'), 'g4': mate('mage', 'fire', 'Джайна')}
 AXE, SWORD, SHIELD, BREAD, MUFFIN, POTION, POTION2 = 5194, 5191, 1547, 4541, 4542, 118, 858
